@@ -13,6 +13,8 @@ import { boxFrom } from '../core/aabb.js';
 import { DEPTH_TOL } from '../core/config.js';
 
 const _flashColor = new THREE.Color();
+const _rollQ = new THREE.Quaternion();
+const _Z = new THREE.Vector3(0, 0, 1);
 
 export class Combatant extends Actor {
   /**
@@ -36,6 +38,8 @@ export class Combatant extends Actor {
     this.damageTaken = 0;
     this._flash = { t: 0, dur: 1, color: new THREE.Color(1, 1, 1), strength: 1 };
     this.blink = 0;
+    /** Whole-body roll about world Z (radians, pivot at mid-height): held/thrown foes lie flat and tumble. */
+    this.roll = 0;
 
     this.model = opts.model || null;
     this.animator = null;
@@ -145,12 +149,20 @@ export class Combatant extends Actor {
     if (this._flash.t > 0) this._flash.t--;
     if (this.otgTicks > 0) this.otgTicks--;
     if (this.blink > 0) this.blink--;
+    if (this.roll && !this.fsm.is('grabbed', 'thrown')) { this.roll *= 0.72; if (Math.abs(this.roll) < 0.01) this.roll = 0; }
   }
 
   onHitstopTick() { if (this._flash.t > 0 && this.hitstop <= 1) this._flash.t--; }
 
   render(alpha, frameDt) {
     super.render(alpha, frameDt);
+    if (this.roll || this._rolled) {
+      const b = this.body, H = (this.height || 1.8) * 0.5, r = this.roll;
+      b.rotation.set(0, this.visualYaw, 0);
+      if (r) { _rollQ.setFromAxisAngle(_Z, r); b.quaternion.premultiply(_rollQ); }
+      b.position.x += H * Math.sin(r); b.position.y = H * (1 - Math.cos(r));
+      this._rolled = !!r;
+    }
     if (this.animator) {
       const vis = this.localTime + (this.hitstop > 0 ? 0 : alpha * (1 / 60));
       this.animator.render(vis);
@@ -180,7 +192,16 @@ export function reactionStates() {
         const run = a.attack;
         if (!run) return 'idle';
         if (run.def.air || !a.grounded) {
-          if (a.landedThisTick && (run.def.endOnLand !== false)) { a.endMove(); return a.fsm.has(run.def.landInto || 'land') ? (run.def.landInto || 'land') : 'idle'; }
+          if (a.landedThisTick && (run.def.endOnLand !== false)) {
+            const li = run.def.landInto || 'land';
+            a.endMove();
+            if (a.moves[li] && !a.fsm.has(li)) { // land into a MOVE (e.g. an air slam's shockwave)
+              a.game.bus.emit(EV.LAND, { actor: a, pos: a.pos, speed: Math.max(a.lastLandSpeed || 0, 9), slam: true });
+              a.startMove(li);
+              return undefined;
+            }
+            return a.fsm.has(li) ? li : 'idle';
+          }
         }
         if (a.onAttackTick) { const r = a.onAttackTick(run, dt); if (r) return r; }
         if (a.attack !== run) return undefined; // controller chained into a new move
@@ -222,12 +243,20 @@ export function reactionStates() {
         a.pos.y = Math.max(a.pos.y, 0.02);
         a.gravityScale = 1 + (a.juggle - 1) * 0.12;
         a.bounced = false;
+        // Ground bounce (air slam, MoveDef hit `bounce`): spike the victim into the floor; knockdown.update rebounds it.
+        a.groundBounce = ev && ev.hit && ev.hit.bounce > 0 ? ev.hit.bounce / Math.sqrt(a.weight) * (1 / (1 + (a.juggle - 1) * 0.18)) : 0;
+        if (a.groundBounce) { a.vel.y = -Math.max(9, Math.abs(a.vel.y)); a.vel.x *= 0.35; }
         a.play(ev && ev.killed ? 'death' : 'knockdown', { restart: true, fade: 0.05, fallback: ['knockdown', 'hit_high'] });
         a.bounceWalls = true;
         a.game.bus.emit(EV.KNOCKDOWN, { actor: a, by: ev ? ev.attacker : null });
       },
       update(a) {
         if (a.landedThisTick) {
+          if (a.groundBounce > 0) {
+            a.vel.y = a.groundBounce; a.groundBounce = 0; a.bounced = true; a.grounded = false;
+            a.game.bus.emit(EV.LAND, { actor: a, pos: a.pos, speed: Math.max(8, a.lastLandSpeed), body: true, bounce: true });
+            return undefined;
+          }
           if (!a.bounced && a.lastLandSpeed > 5.5) {
             a.bounced = true;
             a.vel.y = a.lastLandSpeed * 0.28; a.vel.x *= 0.5; a.grounded = false;
@@ -255,6 +284,62 @@ export function reactionStates() {
         return undefined;
       },
       exit(a) { a.juggle = 0; },
+    },
+    /** Held by a thrower (Hero 'throw' state writes our position every tick). data: { by } */
+    grabbed: {
+      tags: ['stunned', 'grabbed'],
+      enter(a, data) {
+        a.grabbedBy = data && data.by; a.grabTicks = 0;
+        a.solid = false; a.gravityScale = 0; a.vel.set(0, 0, 0);
+        if (a.grabbedBy) a.facing = -a.grabbedBy.facing;
+        a.play('grabbed', { restart: true, fade: 0.06, fallback: ['hit_high'] });
+      },
+      update(a) {
+        a.vel.set(0, 0, 0);
+        const by = a.grabbedBy;
+        // Thrower interrupted / gone → drop to the floor.
+        if (++a.grabTicks > 120 || !by || by.removed || !by.alive || !by.fsm.is('throw')) return 'knockdown';
+        return undefined;
+      },
+      exit(a) { a.solid = true; a.gravityScale = 1; a.grabbedBy = null; },
+    },
+    /** Flung by a throw: damages its own team on contact, takes the throw damage on landing. data: { by, dir, def, moveId } */
+    thrown: {
+      tags: ['stunned', 'air', 'thrown'],
+      enter(a, data) {
+        const d = (data && data.def) || {};
+        const fl = d.fling || {};
+        a.thrownBy = data && data.by; a.thrownDef = d; a.thrownDir = (data && data.dir) || 1;
+        a.thrownMove = (data && data.moveId) || 'throw';
+        a.thrownHit = new Set([a.id]);
+        a.vel.set(a.thrownDir * (fl.speed ?? 9) / Math.sqrt(a.weight), fl.vy ?? 5.5, 0);
+        a.grounded = false; a.pos.y = Math.max(a.pos.y, 0.05);
+        a.facing = -a.thrownDir;
+        a.solid = false; a.hurtable = false; a.bounceWalls = true; a.gravityScale = 1;
+        a.play('knockdown', { restart: true, fade: 0.05, fallback: ['hit_high'] });
+      },
+      update(a, dt) {
+        const g = a.game, d = a.thrownDef || {};
+        a.roll = Math.max(-2.4, Math.min(2.4, a.roll - a.thrownDir * 7 * dt)); // head-first tumble
+        // Bowling: every foe of the victim's own team it passes through takes the impact hit.
+        if (g.combat) for (const o of g.world.query({ team: a.team })) {
+          if (a.thrownHit.has(o.id) || !o.hurtable || !o.alive || o.removed) continue;
+          if (Math.abs(o.pos.x - a.pos.x) > (a.radius || 0.4) + (o.radius || 0.4) + 0.3) continue;
+          if (Math.abs(o.pos.z - a.pos.z) > DEPTH_TOL || a.pos.y > o.pos.y + (o.height || 1.8) * 0.9) continue;
+          a.thrownHit.add(o.id);
+          const dir = Math.sign(a.vel.x) || a.thrownDir;
+          g.combat.applyHit(a.thrownBy, o, { damage: 8, knockback: 5, launch: 5, knockdown: true, hitstop: 7, hitstun: 26, level: 'heavy', shake: 0.3, ...(d.impact || {}) }, { moveId: 'throw_impact', dir });
+          a.vel.x *= 0.75;
+        }
+        if (a.landedThisTick) {
+          a.hurtable = true; a.solid = true;
+          const ok = g.combat && a.alive && g.combat.applyHit(a.thrownBy, a, { damage: d.damage ?? 8, knockback: 2.2, launch: 3.4, knockdown: true, hitstop: 5, hitstun: 24, level: 'heavy', otg: true, shake: 0.32 }, { moveId: a.thrownMove, dir: Math.sign(a.vel.x) || a.thrownDir });
+          g.bus.emit(EV.LAND, { actor: a, pos: a.pos, speed: Math.max(7, a.lastLandSpeed), body: true });
+          if (!ok) return 'down';
+        }
+        return undefined;
+      },
+      exit(a) { if (a.alive) a.hurtable = true; a.solid = true; a.bounceWalls = false; a.thrownHit = null; },
     },
     getup: {
       tags: ['invuln'],

@@ -419,7 +419,8 @@ def clean_labels(labels, pairs, iters=3):
 def region_unwrap(ob, face_region, cfg, method="ANGLE_BASED"):
     """Artist-style charts for organic meshes: seams at region boundaries (e.g. dominant skin bone) plus one
     meridian cut per tube-like region on its hidden side, then angle-based unwrap and per-region density.
-    cfg: {region_id: dict(axis=(a, b) | None, ref=vec | None, density=float)} (ref = direction of the cut)."""
+    cfg: {region_id: dict(axis=(a, b) | None, ref=vec | None, density=float, halves=bool)} (ref = direction of
+    the cut; halves=True cuts at +ref and -ref)."""
     me = ob.data
     ensure_uv(ob)
     C = face_centers(ob)
@@ -440,7 +441,9 @@ def region_unwrap(ob, face_region, cfg, method="ANGLE_BASED"):
         d = d - np.outer(d @ ax, ax)
         x, y = d @ e1, d @ e2
         s = np.where(y >= 0, 1, -1)
-        side[np.nonzero(m)[0]] = np.where(x > 0, s, 0)
+        # one meridian cut on the `ref` side, or (halves=True) two cuts at +-ref -> two half-tubes, which keeps
+        # the widest charts (torso rings, head) from capping the atlas scale
+        side[np.nonzero(m)[0]] = s if c.get("halves") else np.where(x > 0, s, 0)
     bm = bmesh.new()
     bm.from_mesh(me)
     nseam = 0
@@ -635,6 +638,45 @@ def pack_atlas_skyline(obs, margin_px=4, res=2048, uv_name="UVMap"):
     fill = sum(it[3] * it[4] for it in items) * k * k
     log(f"skyline atlas: {len(items)} islands, scale {k:.3f}, bbox fill {fill*100:.1f}%")
     return fill
+
+
+def uv_coverage(obs, uv_name="UVMap"):
+    """True UV area covered by all faces of `obs` (0..1) — the honest atlas-efficiency number."""
+    tot = 0.0
+    for ob in obs:
+        _, Au = face_areas_3d_uv(ob, uv_name)
+        tot += float(Au.sum())
+    return tot
+
+
+def pack_atlas_shape(obs, margin_px=4, res=2048, uv_name="UVMap", fallback=True):
+    """Shape-aware atlas packing of all objects together (Blender's CONCAVE island packer, relative texel
+    density preserved, any rotation). Jagged decimated charts pack ~2x tighter than with bounding boxes.
+    Falls back to pack_atlas_skyline on older Blender builds. Returns true UV coverage."""
+    for ob in obs:
+        ensure_uv(ob, uv_name)
+    _object()
+    meshutil.select_only(obs, obs[0])
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.select_all(action="SELECT")
+    kw = dict(udim_source="CLOSEST_UDIM", rotate=True, rotate_method="ANY", scale=True, merge_overlap=False,
+              margin_method="FRACTION", margin=margin_px / res, pin=False, shape_method="CONCAVE")
+    ok = True
+    try:
+        bpy.ops.uv.pack_islands(**kw)
+    except TypeError:
+        try:
+            bpy.ops.uv.pack_islands(rotate=True, margin=margin_px / res)
+        except Exception as e:
+            log("pack_islands failed:", e)
+            ok = False
+    bpy.ops.object.mode_set(mode="OBJECT")
+    if not ok and fallback:
+        pack_atlas_skyline(obs, margin_px, res, uv_name)
+    cov = uv_coverage(obs, uv_name)
+    log(f"shape atlas: true UV coverage {cov*100:.1f}%")
+    return cov
 
 
 def pack_atlas(obs, margin=0.003, rotate=True):

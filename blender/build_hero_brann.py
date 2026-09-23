@@ -39,14 +39,16 @@ DEV = os.path.join(ROOT, "progress", "shots", "art-pipeline-brann", "dev")
 
 BRANN = dict(
     height=1.95, head_h=0.245,
-    shoulder_x=0.215, shoulder_z=1.585, clav_in_x=0.024,
+    shoulder_x=0.228, shoulder_z=1.585, clav_in_x=0.026,
     hip_x=0.098, hip_joint_z=0.99, pelvis_z=1.03,
     knee_z=0.535, ankle_z=0.092, foot_len=0.28, stance_x=0.118,
     spine_z=1.14, chest_z=1.33, neck_z=1.60, head_base_z=1.715,
     upperarm=0.335, forearm=0.29, hand=0.215,
     arm_down=40.0, arm_fwd=6.0, elbow_bend=10.0,
 )
-STYLE = dict(muscle=1.22, defin=1.0, fat=0.0, brow=1.15, jaw=1.08, scowl=1.0)
+STYLE = dict(muscle=1.30, defin=1.0, fat=0.0, chest=1.06, lats=1.2, traps=1.12, waist=0.93, delts=1.22, arm=1.12,
+             forearm=1.14, neck=1.2,
+             brow=1.15, jaw=1.1, scowl=1.0, cheek=1.05, chin=1.08, nose_bump=1.2, squint=1.2)
 MATERIALS = ["skin", "eye", "nail", "brow", "hair", "leather", "leather_dark", "fur", "bronze", "iron", "cloth", "sole"]
 WRIST_CUT_T = 0.90     # body forearm is cut here (inside the bracer); hands start at HAND_CUT_T
 HAND_CUT_T = 0.84
@@ -103,6 +105,8 @@ def body_sculpt(L, gear_on=True, parts=("torso", "arms", "legs", "head")):
         H = info["head"]["H"]
         ears = [Sphere(H(sx * 0.079, 0.012, -0.03), 0.034 * H.s) for sx in (1, -1)]
         gear.scalp_cap(S, snap, H, exclude=ears)
+    if "legs" in parts:
+        anatomy.separate_legs(S, L, top_z=LEG_GAP_TOP, gap=0.016)
     return S, info
 
 
@@ -117,13 +121,10 @@ def scars_and_paint(S, L, H):
     S.paint(Union(Sphere(H(0, -0.11, -0.07), 0.016 * H.s), Sphere(H(0.048, -0.07, -0.045), 0.02 * H.s),
                   Sphere(H(-0.048, -0.07, -0.045), 0.02 * H.s), Sphere(H(0.082, 0.012, -0.032), 0.03 * H.s),
                   Sphere(H(-0.082, 0.012, -0.032), 0.03 * H.s)), "blush", soft=0.02, value=0.8)
-    # --- battle scars: raised ridges + paint
-    face_scar = [H(0.021, -0.1, 0.034), H(0.03, -0.1, 0.012), H(0.036, -0.097, 0.002)]
-    face_scar2 = [H(0.043, -0.086, -0.036), H(0.049, -0.079, -0.056), H(0.053, -0.07, -0.07)]
-    for pts in (face_scar, face_scar2):
-        P = anatomy.surf_chain(S, pts, 0.0011, depth=0.0005, k=0.001)
-        S.paint(Chain(list(P), 0.0022), "scar", soft=0.0025)
-    S.sub(Capsule(H(0.033, -0.108, 0.013), H(0.036, -0.104, -0.002), 0.0022), 0.001)   # split eyebrow
+    # --- battle scars: a healed cut splitting the left brow, a slash across the right cheekbone
+    fwd = V(0, 1, 0)
+    scar_cut(S, [H(0.029, -0.2, 0.042), H(0.032, -0.2, 0.022), H(0.035, -0.2, 0.003)], fwd, r=0.0017)
+    scar_cut(S, [H(-0.043, -0.2, -0.036), H(-0.050, -0.2, -0.058), H(-0.056, -0.2, -0.080)], fwd, r=0.0015)
     T = anatomy.Frame(L)
     for i in range(3):
         o = i * 0.024
@@ -135,6 +136,16 @@ def scars_and_paint(S, L, H):
     S.paint(Chain(list(P), 0.003), "scar", soft=0.003)
 
 
+def scar_cut(S, raw, d, r=0.0016, depth=0.0007, paint_r=0.003):
+    """Healed cut: ray-traced onto the surface (robust in the brow/cheek folds), a shallow groove + pale paint."""
+    P = anatomy.surface_hit(S, raw, d)
+    P, _ = anatomy.resample(P, step=0.003)
+    P = anatomy.surface_hit(S, P - np.asarray(d) * 0.03, d)
+    N = S.grad(P)
+    S.sub(Chain(list(P + N * (r - depth)), r), 0.0008)
+    S.paint(Chain(list(P), paint_r), "scar", soft=0.0025)
+
+
 def harness(S, snap, L):
     """X-harness: two straps crossing on sternum and between the shoulder blades, bronze medallion."""
     T = anatomy.Frame(L)
@@ -142,7 +153,7 @@ def harness(S, snap, L):
         pts = [T(sx * 0.125, -0.3, 1.075), T(sx * 0.07, -0.3, 1.23), T(0, -0.3, 1.365), T(-sx * 0.075, -0.3, 1.47),
                T(-sx * 0.125, -0.12, 1.585), T(-sx * 0.14, 0.0, 1.66), T(-sx * 0.13, 0.1, 1.6),
                T(-sx * 0.075, 0.3, 1.47), T(0, 0.3, 1.37), T(sx * 0.07, 0.3, 1.23), T(sx * 0.125, 0.3, 1.075)]
-        gear.strap(S, snap, pts, width=0.052, thick=0.0075, mat="leather")
+        gear.strap(S, snap, pts, width=0.054, thick=0.0085, mat="leather_dark")
     gear.medallion(S, T(0, -0.3, 1.368), r=0.044)
     gear.medallion(S, T(0, 0.3, 1.37), r=0.034)
     for sx in (1, -1):
@@ -195,55 +206,77 @@ def surface_ring(S, c, z, r, n=64):
 
 def boot_fur(S, L, side, top=0.45):
     an = L["ankle_" + side]
-    ring = surface_ring(S, V(an[0], an[1] + 0.004, 0), top + 0.004, 0.12, n=48)
+    # start the ring just outside this boot: a wide ring projects tufts onto the OTHER leg (fused shins)
+    ring = surface_ring(S, V(an[0], an[1] + 0.004, 0), top + 0.004, 0.075, n=48)
     gear.fur_band(S, ring, n=24, rows=2, length=(0.038, 0.055), width=(0.02, 0.026), droop=0.5,
                   seed=31 if side == "L" else 32, k=0.007, row_dz=-0.013, row_out=0.006, curl=0.3, roll=0.016)
 
 
 # ============================================================================ hair
-def mane(S_body, L, H, lod="lo", seed=11):
-    """Heavy black mane: clumps rooted above the hairline sweep back over the skull and fall to the shoulder
-    blades; temples flare slightly; ears stay free. Same seed -> identical paths for the HI and LO versions."""
-    hc = H(0, 0.006, -0.004)
+MANE = dict(n=66, width=(0.058, 0.09), thick=(0.021, 0.031), clearance=0.58, clear_add=0.014, arc_steps=10,
+            fall_steps=22, fall_bend=0.3, wave=0.011, wave_len=0.22)
+
+
+def mane_clumps(S_body, L, H, seed=11):
+    """Heavy black mane, swept back: every clump arcs over the skull to the nape / behind the ears, then falls to
+    the shoulder blades; temple locks fall behind the ears onto the traps and frame the face. Deterministic."""
+    hc = H(0, 0.012, -0.006)
+
+    def azel(d):
+        return math.atan2(d[0], -d[1]), math.asin(max(-1.0, min(1.0, d[2])))
 
     def region(d):
-        az = math.atan2(d[0], -d[1])                     # 0 = front, +-pi = back
-        el = math.degrees(math.asin(max(-1.0, min(1.0, d[2]))))
-        el_min = -42.0 + 72.0 * ((1 + math.cos(az)) / 2) ** 1.3
-        if abs(abs(math.degrees(az)) - 88) < 26 and el < 16:     # keep the ears clear
+        az, el = azel(d)
+        el, azd = math.degrees(el), abs(math.degrees(az))
+        el_min = -30.0 + 62.0 * ((1 + math.cos(az)) / 2) ** 1.4     # hairline: high at the brow, low at the nape
+        if abs(azd - 90) < 24 and el < 18:                          # ears stay free
             return False
         return el > el_min
 
-    def flow_fn(p, g):
-        rel = (p - hc) / H.s
-        flare = min(abs(rel[0]) / 0.075, 1.0) * 0.6 * np.sign(rel[0])
-        return V(flare, 1.0, -0.22 - 0.5 * max(0.0, rel[1] / 0.1))
+    def exit_fn(d):
+        az, el = azel(d)
+        sgn = 1.0 if d[0] >= 0 else -1.0
+        azd = abs(az)
+        if math.radians(40) < azd < math.radians(100) and el < math.radians(26):
+            az1, el1 = sgn * math.radians(108), math.radians(-34)          # temple locks: behind the ear
+        else:
+            az1 = sgn * (azd + (math.pi - azd) * 0.72)
+            el1 = min(el - math.radians(12), math.radians(-30))
+        return V(math.sin(az1) * math.cos(el1), -math.cos(az1) * math.cos(el1), math.sin(el1))
 
     def length_fn(d):
-        az = math.atan2(d[0], -d[1])
+        az, el = azel(d)
         front = (1 + math.cos(az)) / 2
-        return 0.30 + 0.25 * front ** 0.8 + 0.05 * max(0.0, d[2])
+        return 0.36 + 0.24 * front ** 0.8 + 0.06 * max(0.0, d[2])
 
-    clumps = hair.groom(S_body, hc, None, region, n=64, seed=seed, flow_fn=flow_fn, length_fn=length_fn,
-                        width=(0.052, 0.078), thick=(0.013, 0.02), steps=32, gravity=0.85, stiff=0.88, hug=0.1,
-                        clearance=0.0045, clear_add=0.02, wave=0.011, wave_len=0.2)
-    rng = np.random.RandomState(seed + 1)
-    LS = hair.LockSet()
-    n_around, nseg = (12, 30) if lod == "hi" else (4, 9)
-    paths, kinds = [], []
-    for c in clumps:
-        Pp = hair.resample_path(c["path"], nseg)
-        wid = hair.taper_profile(nseg, c["width"] * 0.55, c["width"], tip_frac=0.58, root_frac=0.2)
-        thk = hair.taper_profile(nseg, c["thick"] * 0.8, c["thick"], tip_frac=0.5, root_frac=0.12)
-        LS.add(Pp, wid, thk, S_body.grad(Pp), n_around=n_around, lens=0.62 if lod == "hi" else 1.0,
-               twist=rng.uniform(-0.5, 0.5))
-        paths.append(c["path"])
-        kinds.append("mane")
-    return LS, paths, kinds
+    return hair.groom_swept(S_body, hc, region, exit_fn, length_fn, seed=seed, **MANE)
 
 
-def mane_locks(S_body, L, H, lod="lo", seed=11):
-    return mane(S_body, L, H, lod, seed)
+def mane_sculpts(S_body, L, H, seed=11):
+    clumps = mane_clumps(S_body, L, H, seed)
+    S_hi, meta = hair.clump_sculpt(clumps, mat="mane", materials=["mane"], detail="hi", grooves=3, seed=seed)
+    S_lo, _ = hair.clump_sculpt(clumps, mat="mane", materials=["mane"], detail="lo", seed=seed)
+    paths = [c["path"] for c in clumps]
+    return S_hi, S_lo, meta, paths, ["mane"] * len(paths)
+
+
+def mane_attrs(ob, meta, uv=False):
+    """along / lock_id / lateral / flow_* point attributes (+ 'lockuv' strand UVs on the HI mesh)."""
+    P = meshutil.get_verts(ob)
+    A = hair.path_attrs(P, meta)
+    for k in ("along", "lock_id", "lateral"):
+        meshutil.add_float_attr(ob, k, A[k].astype(np.float32))
+    for i, ax in enumerate("xyz"):
+        meshutil.add_float_attr(ob, "flow_" + ax, A["flow"][:, i].astype(np.float32))
+    if uv:
+        me = ob.data
+        lv = np.empty(len(me.loops), np.int32)
+        me.loops.foreach_get("vertex_index", lv)
+        u = (A["lateral"] + 1) * 0.5
+        v = A["along"] * 4.0
+        uvl = me.uv_layers.new(name="lockuv")
+        uvl.data.foreach_set("uv", np.stack([u[lv], v[lv]], axis=1).astype(np.float32).ravel())
+    return A
 
 
 # ============================================================================ previews
@@ -294,8 +327,8 @@ def preview_main(args):
                 mesh_sculpt(Sh, "hand_" + s, 0.0012, w - 0.16, w + 0.16)
             Sk, kinfo = kilt_parts(L)
             mesh_sculpt(Sk, "kilt", 0.003)
-            LS, _, _ = mane(S, L, info["head"]["H"])
-            clay_single(LS.to_object("mane"), "hair")
+            _, S_lo, _, _, _ = mane_sculpts(S, L, info["head"]["H"])
+            clay_single(mesh_sculpt(S_lo, "mane", 0.003, clay=False), "hair")
         views = [dict(target=(0, 0, 1.0), ortho=2.25, yaw=y, dist=6) for y in (0, 35, 90, 180)]
         preview.render_views(os.path.join(out, args.preview + ".png"), views, res=(620, 1000))
         if args.preview == "full":
@@ -340,8 +373,17 @@ PAL = dict(
 )
 HEAD_BOX = (V(-0.145, -0.155, 1.672), V(0.145, 0.16, 2.01))
 HAIR_CHAIN = 3
+FACE_DENSITY = 3.0          # texel density of the face chart relative to the body
 KILT_CHAIN = 3
 KILT_P = dict(top_z=1.055, hem_z=0.64, r_top=0.178, r_hem=0.272, squash=0.84)
+LEG_GAP_TOP = 0.89          # legs are cut apart below this (hidden by the kilt); the crotch above goes to hips
+
+
+def crotch_mask(P):
+    """Crotch bridge between the legs -> hips (never thigh_L <-> thigh_R across the seam)."""
+    ax = np.clip(1.0 - (np.abs(P[:, 0]) - 0.03) / 0.04, 0, 1)
+    az = np.clip(1.0 - np.abs(P[:, 2] - (LEG_GAP_TOP + 0.02)) / 0.09, 0, 1)
+    return ax * az * (np.abs(P[:, 1]) < 0.2)
 
 
 def kilt_chain_points(n=KILT_CHAIN):
@@ -404,11 +446,11 @@ def uv_regions(arm, names):
         h = M[:3, :3] @ np.array(b.head_local) + M[:3, 3]
         t = M[:3, :3] @ np.array(b.tail_local) + M[:3, 3]
         sx = 1.0 if nm.endswith("_L") else -1.0
-        ref, dens, axis = None, 1.0, (h, t)
+        ref, dens, axis, halves = None, 1.0, (h, t), False
         if nm in ("hips", "spine", "chest", "neck"):
-            axis, ref = (V(0, 0, h[2]), V(0, 0, t[2])), V(0, 1, 0)
+            axis, ref, halves = (V(0, 0, h[2]), V(0, 0, t[2])), V(1, 0, 0), True     # front/back, seams at flanks
         elif nm == "head":
-            axis, ref, dens = (V(0, 0.01, h[2]), V(0, 0.01, t[2])), V(0, 1, 0), 1.75
+            axis, ref, dens, halves = (V(0, 0.01, h[2]), V(0, 0.01, t[2])), V(1, 0, 0), 1.9, True   # seams behind ears
         elif nm.startswith(("upperarm", "forearm")):
             a = math.radians(40)
             ref = V(-sx * math.sin(a), 0.15, -math.cos(a))
@@ -416,7 +458,7 @@ def uv_regions(arm, names):
             ref = V(-sx, 0.35, 0)
         elif nm.startswith(("foot", "toe")):
             ref = V(0, 0, -1)
-        cfg[i] = dict(axis=axis, ref=ref, density=dens)
+        cfg[i] = dict(axis=axis, ref=ref, density=dens, halves=halves)
     return cfg
 
 
@@ -427,15 +469,22 @@ def skin_all(args, arm, L, H, S, body_lo, hands_lo, kilt_lo, mane_lo):
     rigid = skin.rigid_components(body_lo, np.isin(vm, metal_ids))
     body_bones = [b.name for b in arm.data.bones if b.use_deform and not b.name.startswith(("kilt_", "hair_"))]
     body_W = skin.skin(body_lo, arm, method=args.skin, S=S, allowed=body_bones,
-                       overrides=[(head_mask(L, H), "head")] +
+                       overrides=[(head_mask(L, H), "head"), (crotch_mask, "hips")] +
                                  [(wrist_mask(L, s, beyond=0.03), "hand_" + s) for s in ("L", "R")],
                        rigid=rigid)
     for s in ("L", "R"):
         skin.skin(hands_lo[s], arm, method="sdf", allowed=["forearm_" + s, "hand_" + s],
                   overrides=[(wrist_mask(L, s), "hand_" + s)], smooth=2)
-    kilt_bones = ["hips"] + [b.name for b in arm.data.bones if b.name.startswith("kilt_")]
+    kilt_bones = ["hips", "thigh_L", "thigh_R"] + [b.name for b in arm.data.bones if b.name.startswith("kilt_")]
     top = KILT_P["top_z"]
-    skin.skin(kilt_lo, arm, method="sdf", allowed=kilt_bones, power=3.0,
+
+    def kilt_post(P, names, W):
+        # chain weights only from hips + kilt_* (no distance-based thigh grab), then blend the hem to the thighs
+        for t in ("thigh_L", "thigh_R"):
+            W[:, names.index(t)] = 0.0
+        W, _ = skin.top_k(W, 4)
+        return skin.skirt_weights(P, names, W, top, KILT_P["hem_z"], share=0.55, seam=0.12)
+    skin.skin(kilt_lo, arm, method="sdf", allowed=kilt_bones, power=3.0, post=kilt_post,
               overrides=[(lambda P: np.clip((P[:, 2] - (top - 0.07)) / 0.05, 0, 1), "hips")])
     hair_bones = ["head", "neck", "chest"] + [b.name for b in arm.data.bones if b.name.startswith("hair_")]
     along = np.empty(len(mane_lo.data.vertices), np.float32)
@@ -450,6 +499,7 @@ def build(args):
     fast = args.fast
     res = 1024 if fast else 2048
     h_body, h_head, h_hand, h_kilt = (0.004, 0.0016, 0.0012, 0.003) if fast else (0.0021, 0.0009, 0.0007, 0.0016)
+    h_mane = 0.0018 if fast else 0.0011
     meshutil.clear_scene()
     device = pipeline.setup_cycles(args.device)
     L = rig.landmarks(BRANN)
@@ -461,8 +511,7 @@ def build(args):
     H = info["head"]["H"]
     Sk, kinfo = kilt_parts(L)
     Sh = {s: hand_sculpt(L, s)[0] for s in ("L", "R")}
-    LS_hi, paths, kinds = mane_locks(S, L, H, "hi")
-    LS_lo, _, _ = mane_locks(S, L, H, "lo")
+    Sm_hi, Sm_lo, mane_meta, paths, kinds = mane_sculpts(S, L, H)
     pipeline.log(f"sculpts ready {time.time()-t:.1f}s ({len(S.ops)} body ops)")
 
     # ---------------------------------------------------------------- rig
@@ -472,14 +521,19 @@ def build(args):
 
     # ---------------------------------------------------------------- HI bake sources
     t = time.time()
-    body_hi = pipeline.sculpt_mesh(S, "body_hi", h_body, drop_box=HEAD_BOX)
-    head_hi = pipeline.sculpt_mesh(S, "head_hi", h_head, HEAD_BOX[0] - 0.012, HEAD_BOX[1] + 0.012, keep_box=HEAD_BOX)
-    hands_hi = {}
-    for s in ("L", "R"):
-        w = L["wrist_" + s]
-        hands_hi[s] = pipeline.sculpt_mesh(Sh[s], "hand_hi_" + s, h_hand, w - 0.17, w + 0.17)
-    kilt_hi = pipeline.sculpt_mesh(Sk, "kilt_hi", h_kilt)
-    mane_hi = LS_hi.to_object("mane_hi")
+    if args.stage == "skin":
+        body_hi = head_hi = kilt_hi = mane_hi = None
+        hands_hi = {"L": None, "R": None}
+    else:
+        body_hi = pipeline.sculpt_mesh(S, "body_hi", h_body, drop_box=HEAD_BOX)
+        head_hi = pipeline.sculpt_mesh(S, "head_hi", h_head, HEAD_BOX[0] - 0.012, HEAD_BOX[1] + 0.012, keep_box=HEAD_BOX)
+        hands_hi = {}
+        for s in ("L", "R"):
+            w = L["wrist_" + s]
+            hands_hi[s] = pipeline.sculpt_mesh(Sh[s], "hand_hi_" + s, h_hand, w - 0.17, w + 0.17)
+        kilt_hi = pipeline.sculpt_mesh(Sk, "kilt_hi", h_kilt)
+        mane_hi = pipeline.sculpt_mesh(Sm_hi, "mane_hi", h_mane)
+        mane_attrs(mane_hi, mane_meta, uv=True)
     pipeline.log(f"HI meshes {time.time()-t:.1f}s")
 
     # ---------------------------------------------------------------- LO game meshes
@@ -496,7 +550,8 @@ def build(args):
         hands_lo[s] = pipeline.lowpoly(Sh[s], "hand_lo_" + s, 0.0018, args.hand_tris, w - 0.17, w + 0.17,
                                        symmetry=False)
     kilt_lo = pipeline.lowpoly(Sk, "kilt_lo", 0.0028, args.kilt_tris)
-    mane_lo = LS_lo.to_object("mane_lo")
+    mane_lo = pipeline.lowpoly(Sm_lo, "mane_lo", 0.003, args.mane_tris)
+    mane_attrs(mane_lo, mane_meta)
     los = [body_lo, hands_lo["L"], hands_lo["R"], kilt_lo, mane_lo]
     his = [body_hi, head_hi, hands_hi["L"], hands_hi["R"], kilt_hi, mane_hi]
     for o in los:
@@ -508,6 +563,25 @@ def build(args):
     t = time.time()
     body_W = skin_all(args, arm, L, H, S, body_lo, hands_lo, kilt_lo, mane_lo)
     pipeline.log(f"skinning {time.time()-t:.1f}s")
+    if args.stage == "skin":
+        for o in los:
+            skin.debug_dominant(o)
+            Pq = meshutil.get_verts(o, world=True)
+            Eq = pipeline.edges_of(o)
+            cr = (Pq[Eq[:, 0], 0] * Pq[Eq[:, 1], 0] < 0) & (Pq[Eq[:, 0], 2] < LEG_GAP_TOP)
+            if cr.any():
+                zz = Pq[Eq[cr, 0], 2]
+                pipeline.log(f"[midline] {o.name}: {int(cr.sum())} edges cross x=0 below the gap top; z "
+                             f"{np.percentile(zz, [0, 25, 50, 75, 100]).round(3).tolist()}")
+        for o in los:
+            pipeline.strip_for_export(o)
+        body = meshutil.join(los, "hero_brann_mesh")
+        skin.debug_dominant(body)
+        qa = skin.stretch_report(body, arm)
+        pipeline.log("stretch QA: " + json.dumps(qa))
+        pipeline.export_glb(args.out or os.path.join(ROOT, "progress", "tmp", "brann_skin_test.glb"), [arm, body],
+                            scene_name="hero_brann")
+        return
 
     # ---------------------------------------------------------------- UV atlas
     t = time.time()
@@ -524,7 +598,17 @@ def build(args):
     fl = np.stack([vdom[lv[ls + k]] for k in range(3)], axis=1)
     freg = np.where(fl[:, 1] == fl[:, 2], fl[:, 1], fl[:, 0])
     freg = pipeline.clean_labels(freg, pipeline.face_adjacency(body_lo), iters=3)
-    pipeline.region_unwrap(body_lo, freg, uv_regions(arm, names))
+    cfg = uv_regions(arm, names)
+    # the FACE gets its own chart at ~3x body texel density (close-ups, cut-ins); the scalp half under the mane
+    # gets less
+    hid = names.index("head")
+    Cf = pipeline.face_centers(body_lo)
+    face_id = len(names)
+    freg = np.where((freg == hid) & (Cf[:, 1] < H(0, -0.012, 0)[1]) & (Cf[:, 2] > H(0, 0, -0.16)[2]), face_id, freg)
+    freg = pipeline.clean_labels(freg, pipeline.face_adjacency(body_lo), iters=2)
+    cfg[face_id] = dict(axis=None, ref=None, density=FACE_DENSITY)
+    cfg[hid].update(density=1.1, ref=V(0, 1, 0), halves=False)
+    pipeline.region_unwrap(body_lo, freg, cfg)
     for s in ("L", "R"):
         o = hands_lo[s]
         allf = np.ones(len(o.data.polygons), bool)
@@ -533,9 +617,10 @@ def build(args):
     allf = np.ones(len(kilt_lo.data.polygons), bool)
     pipeline.smart_project_faces(kilt_lo, allf, angle=70.0)
     pipeline.normalize_density(kilt_lo, allf, 0.85)
-    for o, LS, dens in ((mane_lo, LS_lo, 0.8),):
-        pipeline.uv_from_attr_lockuv(o, [(pp * dens, ll * dens) for (pp, ll) in LS.dims])
-    fill = pipeline.pack_atlas_skyline(los, margin_px=6 if not fast else 4, res=res)
+    allf = np.ones(len(mane_lo.data.polygons), bool)
+    pipeline.smart_project_faces(mane_lo, allf, angle=78.0)
+    pipeline.normalize_density(mane_lo, allf, 0.72)
+    fill = pipeline.pack_atlas_shape(los, margin_px=6 if not fast else 4, res=res)
     report["uv_fill"] = fill
     pipeline.log(f"UV atlas {time.time()-t:.1f}s")
 
@@ -546,8 +631,8 @@ def build(args):
     for o, Sx in ((body_hi, S), (head_hi, S), (hands_hi["L"], Sh["L"]), (hands_hi["R"], Sh["R"]), (kilt_hi, Sk)):
         shaders.assign_bake_materials(o, Sx.materials)
         shaders.paint_mesh(o, Sx.materials, L, PAL, extra)
-    shaders.assign_bake_materials(mane_hi, ["locks"])
-    shaders.paint_mesh(mane_hi, ["locks"], L, PAL, extra, lock_kind="locks")
+    shaders.assign_bake_materials(mane_hi, ["mane"])
+    shaders.paint_mesh(mane_hi, ["mane"], L, PAL, extra)
     pipeline.log(f"painting {time.time()-t:.1f}s")
 
     # ---------------------------------------------------------------- bake
@@ -578,6 +663,9 @@ def build(args):
     body.data.polygons.foreach_set("material_index", np.zeros(len(body.data.polygons), np.int32))
     meshutil.select_only([body])
     report["tris_total"] = meshutil.tri_count(body)
+    qa = skin.stretch_report(body, arm)
+    report["stretch_qa"] = qa
+    pipeline.log("stretch QA: " + ", ".join(f"{k}: bad {v['bad']} soft {v['soft']}" for k, v in qa.items()))
     out = os.path.join(OUT_MODELS, "hero_brann.glb")
     pipeline.export_glb(out, [arm, body], scene_name="hero_brann")
     report["glb"] = out
@@ -634,10 +722,11 @@ def parse():
     ap.add_argument("--stage", default="all")
     ap.add_argument("--device", default="AUTO", help="AUTO|OPTIX|CUDA|CPU (bake)")
     ap.add_argument("--skin", default="sdf", help="sdf|heat (body weights; heat falls back to sdf)")
-    ap.add_argument("--body-tris", type=int, default=17000)
-    ap.add_argument("--head-tris", type=int, default=3600)
-    ap.add_argument("--hand-tris", type=int, default=1300)
-    ap.add_argument("--kilt-tris", type=int, default=3400)
+    ap.add_argument("--body-tris", type=int, default=16000)
+    ap.add_argument("--head-tris", type=int, default=5200)
+    ap.add_argument("--hand-tris", type=int, default=1150)
+    ap.add_argument("--kilt-tris", type=int, default=3000)
+    ap.add_argument("--mane-tris", type=int, default=5600)
     ap.add_argument("--save-blend", action="store_true")
     return ap.parse_args(argv)
 

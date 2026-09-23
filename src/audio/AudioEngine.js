@@ -89,6 +89,9 @@ export class AudioEngine {
     bus.on(EV.ATTACK_ACTIVE, (e) => this.play('swing', { pitch: e.hit && e.hit.level === 'heavy' ? 0.75 : 1 + this.game.fxRng.range(-0.08, 0.08), pan: this.panFor(e.actor) * 0.6, volume: 0.6 }));
     bus.on(EV.HIT, (e) => this.play(e.level === 'heavy' || e.knockdown ? 'hit_heavy' : 'hit_light', { pitch: 1 + this.game.fxRng.range(-0.1, 0.1), pan: this.panFor(e.target) * 0.6 }));
     bus.on(EV.LAND, (e) => { if (e.body || e.speed > 6) this.play('thud', { volume: e.body ? 0.9 : 0.5, pan: this.panFor(e.actor) * 0.5 }); });
+    bus.on(EV.CHARGE, (e) => { if (e.level) this.play('ui_move', { pitch: 0.7 + e.level * 0.25, volume: 0.35 + e.level * 0.12, pan: this.panFor(e.actor) * 0.5 }); });
+    bus.on(EV.GRAB, (e) => this.play('hit_light', { pitch: 0.7, volume: 0.5, pan: this.panFor(e.actor) * 0.5 }));
+    bus.on(EV.THROW, (e) => this.play('swing', { pitch: 0.6, volume: 0.8, pan: this.panFor(e.actor) * 0.6 }));
     bus.on(EV.POT_PICKUP, (e) => this.play(e.kind === 'food' ? 'pickup_food' : 'pickup_pot', { bus: 'ui' }));
     bus.on(EV.MAGIC_CAST, () => { this.play('magic_rise'); this.duck(0.6, 2); });
   }

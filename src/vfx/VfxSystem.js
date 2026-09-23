@@ -85,6 +85,15 @@ export class VfxSystem {
       this.spawn(id, { point: ev.point, dir: ev.dir, level: ev.level, damage: ev.damage, attacker: ev.attacker, target: ev.target, blocked: ev.blocked, killed: ev.killed });
     });
     bus.on(EV.LAND, (e) => { if (e.actor && (e.speed > 3 || e.body)) this.spawn('dust', { pos: e.actor.pos, amount: e.body ? 1.4 : Math.min(1.2, e.speed / 9), groundY: e.actor.groundY }); });
+    // Heavy charge levels: a glint that grows per level + a warm light pop on the hero.
+    bus.on(EV.CHARGE, (e) => {
+      const h = e.actor; if (!h || !e.level) return;
+      const col = ['#ffe2a8', '#ffb25a', '#fff6e0'][e.level - 1];
+      const pos = { x: h.pos.x + h.facing * 0.35, y: h.pos.y + (h.height || 1.8) * 0.72, z: h.pos.z };
+      this.spawn('sparkle', { pos, color: col, count: 6 + e.level * 6 });
+      this.light(pos, { color: e.level === 3 ? 0xfff0d0 : 0xffb060, intensity: 14 + e.level * 12, distance: 5, life: 0.18 });
+    });
+    bus.on(EV.THROW, (e) => { if (e.actor) this.spawn('dust', { pos: e.actor.pos, amount: 0.6, groundY: e.actor.groundY }); });
     bus.on(EV.FOOTSTEP, (e) => { if (e.actor && e.actor.fsm && e.actor.fsm.is('run')) this.spawn('dust', { pos: e.actor.pos, amount: 0.25, groundY: e.actor.groundY }); });
   }
 

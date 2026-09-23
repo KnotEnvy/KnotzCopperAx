@@ -1,0 +1,113 @@
+// Stage 1 props: boulders (3 displaced variants, instanced), broken rail/wattle fences along the road verge,
+// a wrecked cart, barrels, stumps. Wood pieces merge into one mesh per material.
+import * as THREE from 'three';
+import { timber, tube, panel, merge, rngFrom, V3, fbm2, vnoise } from './geo.js';
+import { terrainH } from './terrain.js';
+
+export function rockGeometry(seed, detail = 3) {
+  const g = new THREE.IcosahedronGeometry(1, detail);
+  const p = g.getAttribute('position'), v = new THREE.Vector3();
+  const rs = seed * 7.13;
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const n = fbm2(v.x * 1.3 + rs, v.y * 1.3 + v.z * 0.7, seed, 4);
+    const facet = Math.round(vnoise(v.x * 2.5 + rs, v.z * 2.5 - v.y, seed + 3) * 3) / 3;
+    v.multiplyScalar(0.72 + n * 0.5 + facet * 0.12);
+    v.y = v.y > 0 ? v.y * 0.75 : v.y * 0.35;
+    p.setXYZ(i, v.x * (1 + (seed % 3) * 0.12), v.y, v.z * 0.85);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+export function scatterRocks(ctx, mat, placements) {
+  const variants = [rockGeometry(1), rockGeometry(2), rockGeometry(5, 2)];
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  const meshes = [];
+  variants.forEach((geo, vi) => {
+    const list = placements.filter((p) => p.v === vi);
+    if (!list.length) return;
+    const im = new THREE.InstancedMesh(geo, mat, list.length);
+    list.forEach((p, i) => { e.set(p.tx || 0, p.yaw, p.tz || 0); q.setFromEuler(e); m4.compose(V3(p.x, p.y, p.z), q, V3(p.s * (p.sx || 1), p.s * (p.sy || 1), p.s)); im.setMatrixAt(i, m4); });
+    im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere(); im.name = 'rocks';
+    ctx.group.add(im); meshes.push(im);
+  });
+  return meshes;
+}
+
+/** Wood props (fences, cart, barrels, stumps) → one merged mesh. Returns fire/smoke spots. */
+export function buildWoodProps(ctx, mats, fx) {
+  const rng = rngFrom(53);
+  const wood = [];
+  const W = (a, b, r, o = {}) => wood.push(timber(a, b, { r, r2: r * 0.9, rng, sides: 5, seg: 3, mask: o.mask || (() => [0.35 + rng.next() * 0.3, 0, 0, 1]), ...o }));
+  // Rail fences behind the belt (z ≈ -3.7) in broken runs; a low wattle run in front at the far left/right.
+  const fenceRun = (x0, x1, z, broken) => {
+    let lastTop = null;
+    for (let x = x0; x <= x1; x += 2.1 + rng.next() * 0.4) {
+      const lean = (rng.next() - 0.5) * 0.25;
+      const h = 1.1 + rng.next() * 0.25;
+      const snapped = broken && rng.next() < 0.3;
+      const top = V3(x + lean * h, terrainH(x, z) + (snapped ? h * 0.5 : h), z + (rng.next() - 0.5) * 0.1);
+      W(V3(x, terrainH(x, z) - 0.2, z), top, 0.07, snapped ? { broken: 0.12 } : {});
+      if (lastTop && !snapped && rng.next() > (broken ? 0.35 : 0.1)) {
+        for (const k of [0.9, 0.5]) {
+          const a = V3(lastTop.x, lastTop.y * k - 0.05, lastTop.z + 0.06), b = V3(top.x, top.y * k - 0.05 + (rng.next() - 0.5) * 0.12, top.z + 0.06);
+          W(a, b, 0.045, { seg: 4, bow: 0.04 });
+        }
+      } else if (lastTop && rng.next() < 0.6) {
+        // a fallen rail on the ground
+        const a = V3(lastTop.x + 0.2, 0.05, z + 0.4 + rng.next() * 0.5);
+        W(a, a.clone().add(V3(1.7, 0.08, (rng.next() - 0.5) * 0.8)), 0.045);
+      }
+      lastTop = snapped ? null : top;
+    }
+  };
+  fenceRun(-18, 2, -3.75, true); fenceRun(9, 15, -3.8, true); fenceRun(33, 45, -3.7, true); fenceRun(58, 76, -3.8, true);
+  // Wrecked cart at the roadside (x ≈ 13, z ≈ -4.6): bed, one wheel on, one fallen, shafts in the dirt.
+  const cx = 13.2, cz = -4.9;
+  for (let i = 0; i < 6; i++) { const g = panel(2.6, 0.06, 0.26, { mask: () => [0.4 + i * 0.08, i > 3 ? 0.4 : 0, 0, 1] }); g.rotateX(0.02); g.rotateZ(0.22); g.translate(cx, 0.72 + 0.26 * 0.22 * 0, cz - 0.62 + i * 0.26); wood.push(g); }
+  W(V3(cx - 1.3, 0.5, cz - 0.7), V3(cx + 1.3, 1.08, cz - 0.7), 0.06); W(V3(cx - 1.3, 0.5, cz + 0.8), V3(cx + 1.3, 1.08, cz + 0.8), 0.06);
+  W(V3(cx + 1.2, 1.0, cz - 0.4), V3(cx + 3.4, 0.05, cz - 0.3), 0.05); W(V3(cx + 1.2, 1.0, cz + 0.5), V3(cx + 3.3, 0.05, cz + 0.9), 0.05, { broken: 0.1 });
+  const wheel = (x, y, z, rx, ry) => {
+    const pts = []; const rr = [];
+    for (let i = 0; i <= 16; i++) { const a = (i / 16) * Math.PI * 2; pts.push(V3(Math.cos(a) * 0.62, Math.sin(a) * 0.62, 0)); rr.push(0.06); }
+    const rim = tube(pts, rr, { sides: 5, cap: false, mask: () => [0.5, 0, 0, 1] });
+    const parts = [rim];
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; parts.push(timber(V3(0, 0, 0), V3(Math.cos(a) * 0.6, Math.sin(a) * 0.6, 0), { r: 0.03, rng, sides: 4, seg: 1, mask: () => [0.4, 0, 0, 1] })); }
+    parts.push(timber(V3(0, 0, -0.12), V3(0, 0, 0.12), { r: 0.1, rng, sides: 8, seg: 1 }));
+    const g = merge(parts); g.rotateX(rx); g.rotateY(ry); g.translate(x, y, z); wood.push(g);
+  };
+  wheel(cx - 0.6, 0.62, cz + 0.95, 0, 0.05);
+  wheel(cx - 2.3, 0.08, cz + 1.2, Math.PI / 2 - 0.12, 0.4);
+  // Barrels / crates near huts and the cart
+  const barrel = (x, z, tipped) => {
+    const pts = [], rr = [];
+    for (let i = 0; i <= 6; i++) { const t = i / 6; pts.push(V3(0, t * 0.9, 0)); rr.push(0.3 + Math.sin(t * Math.PI) * 0.06); }
+    const parts = [tube(pts, rr, { sides: 12, rng, mask: (t) => [0.08 + t * 0.35, 0, 0, 1] })];
+    // iron hoops (charred-black bands)
+    for (const hy of [0.12, 0.78]) { const hp = [], hr = []; for (let i = 0; i <= 14; i++) { const a = (i / 14) * Math.PI * 2; const R = 0.31 + Math.sin((hy / 0.9) * Math.PI) * 0.06; hp.push(V3(Math.cos(a) * R, hy, Math.sin(a) * R)); hr.push(0.018); } parts.push(tube(hp, hr, { sides: 4, cap: false, mask: () => [0.9, 0, 0, 1] })); }
+    const g = merge(parts);
+    if (tipped) { g.rotateZ(Math.PI / 2); g.translate(0.45, 0.33, 0); }
+    g.rotateY(rng.next() * 6); g.translate(x, terrainH(x, z), z); wood.push(g);
+  };
+  barrel(10.6, -4.3, false); barrel(11.3, -3.9, true); barrel(45.5, -4.4, false); barrel(24.2, -5.6, true);
+  for (const [x, z] of [[46.3, -4.0], [7.8, -5.9]]) {
+    // plank crate: slatted sides + corner battens
+    const parts = [];
+    for (let i = 0; i < 4; i++) { const s = panel(0.78, 0.16, 0.05, { mask: () => [0.12 + i * 0.05, 0, 0, 1] }); s.translate(0, 0.1 + i * 0.18, 0.37); for (let k = 0; k < 4; k++) { const c = s.clone(); c.rotateY((k * Math.PI) / 2); parts.push(c); } s.dispose(); }
+    const lid = panel(0.8, 0.05, 0.8, { mask: () => [0.3, 0, 0, 1] }); lid.translate(0, 0.72, 0); parts.push(lid);
+    for (const [cx, cz] of [[-0.38, -0.38], [0.38, -0.38], [-0.38, 0.38], [0.38, 0.38]]) { const b = panel(0.07, 0.74, 0.07, { mask: () => [0.25, 0, 0, 1] }); b.translate(cx, 0.37, cz); parts.push(b); }
+    const g = merge(parts); g.rotateY(rng.next()); g.translate(x, terrainH(x, z), z); wood.push(g);
+  }
+  // Burnt stumps (a couple smoulder)
+  for (const [x, z, sm] of [[-6, -5.5, 1], [21, -4.4, 0], [38, -5.2, 1], [52, 4.2, 0], [-2, 4.6, 0], [29, 4.8, 1]]) {
+    const r = 0.25 + rng.next() * 0.15, h = 0.4 + rng.next() * 0.5;
+    W(V3(x, terrainH(x, z) - 0.1, z), V3(x + 0.05, terrainH(x, z) + h, z), r, { sides: 7, broken: 0.15, mask: (t) => [0.6 + t * 0.4, t > 0.8 ? 0.9 : 0, 0, 1] });
+    if (sm) fx.smoke([x, terrainH(x, z) + h + 0.1, z], { puffs: 7, rise: 3.5, size: [0.4, 1.8], opacity: 0.3, life: 5, warm: 0.5 });
+  }
+  const g = merge(wood);
+  const m = new THREE.Mesh(g, mats.wood);
+  m.castShadow = true; m.receiveShadow = true; m.name = 'woodProps';
+  ctx.group.add(m);
+  return m;
+}

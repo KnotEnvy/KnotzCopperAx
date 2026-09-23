@@ -1,0 +1,13 @@
+{
+  "asset": "weapon_grudgebrand",
+  "device": "OPTIX",
+  "res": 1024,
+  "parts": {
+    "blade_lo": 286,
+    "hilt_lo": 2300
+  },
+  "uv_fill": 0.4020217402890879,
+  "tris": 2586,
+  "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\weapon_grudgebrand.glb",
+  "seconds": 105.39729571342468
+}

@@ -165,7 +165,7 @@ function defaultStates() {
       async enter(flow) { resetStage(flow.game); await backdrop(flow.game); flow.game.ui.card('HALL OF LEGENDS', 'HIGH SCORES', 4); flow.game.after(60 * 5, () => flow.go('title')); },
     },
     gameover: {
-      async enter(flow) { flow.game.ui.card('YOUR LEGEND ENDS HERE', 'GAME OVER', 5); flow.game.after(60 * 6, () => flow.go('title')); },
+      async enter(flow) { flow.game.ui.go(false); flow.game.ui.card('YOUR LEGEND ENDS HERE', 'GAME OVER', 5.5, { big: true }); flow.game.after(60 * 6, () => flow.go('title')); },
     },
   };
 }

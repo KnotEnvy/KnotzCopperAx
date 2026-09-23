@@ -55,11 +55,16 @@ export class UI {
 
   hideAll() { for (const id of [...this.screens.keys()]) this.hide(id); }
 
-  /** Stage title card. */
-  card(title, subtitle = '', seconds = 2.6) {
+  /** Stage title card. opts.big = the GAME OVER treatment (huge gold lettering over a dark veil; hides GO ▶). */
+  card(title, subtitle = '', seconds = 2.6, opts = {}) {
     if (this._card) this._card.remove();
     const el = document.createElement('div');
-    el.className = 'kca-card';
+    el.className = 'kca-card' + (opts.big ? ' big' : '');
+    if (opts.big) {
+      this.go(false);
+      if (!this._veil) { this._veil = document.createElement('div'); this._veil.className = 'kca-veil'; this.fxLayer.insertBefore(this._veil, this.fxLayer.firstChild); }
+      this._veil.classList.add('on');
+    }
     el.innerHTML = `<div class="kca-card-rule"></div><div class="kca-card-title">${title}</div><div class="kca-card-sub">${subtitle}</div><div class="kca-card-rule"></div>`;
     this.fxLayer.appendChild(el);
     this._card = el;
@@ -100,9 +105,9 @@ export class UI {
       const k = t < 0.35 ? t / 0.35 : t > life - 0.5 ? Math.max(0, (life - t) / 0.5) : 1;
       this._card.style.opacity = String(k);
       this._card.style.transform = `translate(-50%, -50%) scale(${0.96 + 0.04 * k})`;
-      if (t > life) { this._card.remove(); this._card = null; }
+      if (t > life) { this._card.remove(); this._card = null; if (this._veil) this._veil.classList.remove('on'); }
     }
   }
 
-  clearStage() { this.go(false); if (this._card) { this._card.remove(); this._card = null; } }
+  clearStage() { this.go(false); if (this._card) { this._card.remove(); this._card = null; } if (this._veil) this._veil.classList.remove("on"); }
 }

@@ -1,5 +1,6 @@
 // what=boss&id=<boss id>[&anim=clip][&phase=N] — bosses live in src/enemies/bosses/<id>.js ({ id, name, create(game, opts) → Actor }).
 // Until a boss module exists, shows a scaled iron marauder stand-in so the pipeline is testable.
+// __KCA.showcase: actor, play(clip), setYaw(deg), clips() (ARCHITECTURE §6).
 import { registries } from '../../core/registries.js';
 
 export default {
@@ -20,6 +21,12 @@ export default {
     const H = (actor && actor.height ? actor.height : 2) * (actor ? actor.body.scale.y : 1);
     ctx.orbit({ target: [0, H * 0.5, 0], distance: H * 2.4 + 1.5, height: 0.3, fov: 30 });
     if (actor) { ctx.turntable(actor, params.get('yaw') !== null ? { yaw: Number(params.get('yaw')) } : { speed: 16 }); if (actor.play) actor.play(params.anim || 'idle', { loop: true, fade: 0 }); }
-    ctx.expose({ actor, play: (c) => actor && actor.play && actor.play(c, { loop: true, restart: true }) });
+    const charId = actor ? (actor.character || actor.typeId || id) : id;
+    ctx.expose({
+      actor,
+      play: (c, o = {}) => !!(actor && actor.play && actor.play(c, { loop: true, restart: true, fade: 0.1, ...o }) !== false),
+      setYaw: (d) => { if (actor) ctx.turntable(actor, { yaw: d }); return d; },
+      clips: () => (game.anim ? game.anim.names({ rig: (actor && actor.model && actor.model.rig) || 'humanoid', character: charId }) : []),
+    });
   },
 };

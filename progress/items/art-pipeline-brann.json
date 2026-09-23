@@ -1,16 +1,16 @@
 {
   "id": "art-pipeline-brann",
-  "title": "Art pipeline + Brann",
+  "title": "Art pipeline + Hero: Brann (Blender)",
   "wave": "A",
   "status": "building",
   "iter": 1,
   "score": null,
   "verdict": null,
   "gap": "",
-  "note": "Resumed: auditing SDF sculpt lib; building remesh/UV/bake/skin/export pipeline, viewer + validator",
+  "note": "Resumed: fixing skin weights (per-part weighting), face/hair/bulk rework, Grudgebrand GLB, ART_PIPELINE.md",
   "shots": [],
   "clips": [],
   "history": [],
   "created": "2026-09-23T00:01:31.177Z",
-  "updated": "2026-09-23T05:06:05.389Z"
+  "updated": "2026-09-23T10:04:47.647Z"
 }

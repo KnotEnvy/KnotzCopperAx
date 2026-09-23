@@ -11,6 +11,7 @@
 //   rig.visibleRange(z) → { xMin, xMax }  horizontal view extents at depth z (spawners, screen clamp)
 //   rig.worldToScreen(v3) → { x, y, visible }  CSS pixels (UI anchors, damage numbers)
 //   rig.manual = true                   disables follow (showcase orbit cams set camera directly)
+//   rig.setFraming({ distance, height, lookHeight, fov, lead }) / resetFraming()   per-stage framing (stage build/dispose)
 import * as THREE from 'three';
 import { clamp, damp, lerp, noise1, DEG } from '../core/math.js';
 
@@ -58,6 +59,9 @@ export class CameraRig {
     return d;
   }
   clearDrama() { this._dramas.length = 0; }
+  /** Per-stage framing override ({ distance, height, lookHeight, fov, lead }); resetFraming() restores the default. */
+  setFraming(o = {}) { for (const k of ['fov', 'distance', 'height', 'lookHeight', 'lead']) if (o[k] !== undefined) this.base[k] = o[k]; }
+  resetFraming() { Object.assign(this.base, BASE); }
 
   /** Half width of the view at the focus plane for the current params. */
   halfWidth(p = this.current, zOffset = 0) {

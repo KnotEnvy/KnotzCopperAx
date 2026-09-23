@@ -57,6 +57,12 @@ const CSS = `
 .kca-card { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); text-align: center; opacity: 0; }
 .kca-card-title { font-size: 26px; letter-spacing: .6em; color: #e8c890; text-shadow: 0 3px 4px #000; }
 .kca-card-sub { font-size: 58px; letter-spacing: .12em; color: #fff0d6; text-shadow: 0 4px 8px #000, 0 0 30px rgba(255,140,60,.45); margin: 6px 0 10px; }
+.kca-card.big { top: 42%; }
+.kca-card.big .kca-card-title { white-space: nowrap; font-size: 30px; letter-spacing: .55em; color: #f3d9a4; }
+.kca-card.big .kca-card-sub { font-size: 132px; font-weight: 700; white-space: nowrap; letter-spacing: .06em; line-height: 1.05; margin: 10px 0 16px; background: linear-gradient(180deg, #fff6d2 0%, #ffd866 34%, #e09a34 58%, #8a4a16 86%, #5a2c0c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 3px 0 #3a1a06) drop-shadow(0 8px 10px rgba(0,0,0,.85)) drop-shadow(0 0 34px rgba(255,150,50,.5)); }
+.kca-card.big .kca-card-rule { width: 820px; height: 3px; background: linear-gradient(90deg, transparent, #f0b860, #fff0c0, #f0b860, transparent); }
+.kca-veil { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; background: radial-gradient(ellipse at 50% 42%, rgba(30,10,4,.25) 0%, rgba(12,4,2,.72) 60%, rgba(4,1,0,.92) 100%); }
+.kca-veil.on { opacity: 1; }
 .kca-card-rule { height: 2px; width: 520px; margin: 0 auto; background: linear-gradient(90deg, transparent, #c8874a, transparent); }
 .kca-toast { position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%); padding: 8px 18px; background: rgba(20,12,8,.8); border: 1px solid #7a5530; border-radius: 4px; font-size: 16px; letter-spacing: .1em; }
 /* ---------- screens */

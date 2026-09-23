@@ -42,7 +42,10 @@ export class Game {
     this._fps = { frames: 0, t0: performance.now(), value: 0 };
 
     this.bus = new EventBus();
-    this.bus.tickRef = () => this.tick;
+    // Events are stamped with the tick they belong to: game.tick once the step that emits them has finished
+    // (step() increments tick after the systems run), or the upcoming tick when emitted between steps. So
+    // __KCA.events(type, game.tick) read at any moment returns everything emitted after that read.
+    this.bus.tickRef = () => this.tick + 1;
     this.input = new InputManager();
     this.rng = new RNG(params.seed);
     this.fxRng = new RNG((params.seed * 7919) >>> 0);
@@ -110,8 +113,9 @@ export class Game {
     this._timers.push(t);
     return () => { t.dead = true; };
   }
-  /** Promise flavour of after(). */
-  wait(ticks) { return new Promise((r) => this.after(ticks, r)); }
+  /** Promise flavour of after(). The manual clock drains microtasks after a tick that resolved one, so an
+   *  `await game.wait(n)` continuation runs before the next tick exactly as it does in live play. */
+  wait(ticks) { return new Promise((r) => this.after(ticks, () => { this._waitFired = true; r(); })); }
   /** Seconds → ticks. */
   ticks(seconds) { return Math.round(seconds * TICK_HZ); }
 
@@ -204,7 +208,15 @@ export class Game {
   /** Manual clock: step the sim by `ms` of game time (fixed ticks), then render exactly one frame. */
   async advance(ms) {
     await this.flushPending();
-    this._advanceReal(Math.max(0, ms) / 1000);
+    // Tick-sized chunks (same result as one _advanceReal call). After a chunk in which a game.wait() promise
+    // resolved, let its continuation run (spells, flow scripts) before the next tick, as rAF play would.
+    let remaining = Math.max(0, ms) / 1000;
+    while (remaining > 1e-9) {
+      const c = Math.min(remaining, DT);
+      remaining -= c;
+      this._advanceReal(c);
+      if (this._waitFired) { this._waitFired = false; for (let i = 0; i < 16; i++) await null; } // eslint-disable-line no-await-in-loop
+    }
     this.renderFrame(Math.min(1, this.acc / DT), Math.max(0, ms) / 1000);
     await this.flushPending(2000);
   }

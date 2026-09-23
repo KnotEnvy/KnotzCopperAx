@@ -374,7 +374,7 @@ function setView(view) {
     case 'bust': target = boneWorld('chest').add(new THREE.Vector3(0, 0.25, 0)); fitH = 0.95; az = 25; pitch = 3; break;
     case 'hand': target = boneWorld('hand_R').lerp(boneWorld('socket_hand_R'), 0.5); fitH = 0.34; az = -55; pitch = 20; fov = 24; break;
     case 'hand-l': target = boneWorld('hand_L').lerp(boneWorld('socket_hand_L'), 0.5); fitH = 0.34; az = 55; pitch = 20; fov = 24; break;
-    case 'weapon': fitH = Math.max(size.y, size.z) * 1.1; az = 90; break;
+    case 'weapon': fitH = Math.max(size.y, size.z) * 1.1; az = 14; pitch = 6; break;          // show the flat of the blade
     case 'game': break;
     default: az = parseFloat(view) || 35;
   }

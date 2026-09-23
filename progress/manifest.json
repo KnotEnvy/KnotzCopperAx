@@ -2,6 +2,7 @@
   "items": [
     "foundation-engine",
     "references",
-    "art-pipeline-brann"
+    "art-pipeline-brann",
+    "lookdev-stage1"
   ]
 }

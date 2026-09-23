@@ -3,7 +3,9 @@
 //   8-way belt movement · double-tap run · jump (+ air control) · light string (continues only on hit; close
 //   branch → pommel/pommel/finisher, range branch → finisher) · heavy · run (dash) attack · jump attack ·
 //   run-jump attack · Death Stab (dash → jump → Light near the apex) · back attack (Light+Jump) ·
-//   dodge roll with i-frames + perfect dodge slow-mo · magic (tap = spend all pots, hold = pick a lower tier)
+//   dodge roll with i-frames + perfect dodge slow-mo · magic (tap = spend all pots, hold = pick a lower tier) ·
+//   heavy hold-to-charge (3 levels, MoveDef.charge) · air Heavy = ground-bouncing slam (air_slam → air_slam_land) ·
+//   close-string THROW (pommel_2 + Light while holding ←/→, cond 'aim' → the 'throw' state; kind:'throw' MoveDef)
 // Frame data is authoritative in characters/movesets/<id>.js (format: combat/MoveRunner.js, docs/ENGINE_API.md).
 // Extend by adding states with hero.fsm.define({...}) or by subclassing (def.heroClass); the controller hooks are
 // chooseGroundMove / chooseAirMove / cancelAllowed.
@@ -18,6 +20,16 @@ export const MAGIC_TAP_TICKS = 14;
 export const MAGIC_STEP_TICKS = 20;
 /** Perfect dodge: an attack that would have connected within this many ticks of the dodge start. */
 export const PERFECT_DODGE_TICKS = 6;
+/** Default heavy charge: hold ticks (after the charge starts) for levels 1..3, auto-release, and hit scaling. */
+export const CHARGE_DEFAULTS = Object.freeze({
+  at: 8, levels: [18, 42, 72], max: 150,
+  scale: [
+    { damage: 1.3, knockback: 1.15, launch: 1.05, hitstop: 2, shake: 1.2 },
+    { damage: 1.65, knockback: 1.3, launch: 1.15, hitstop: 4, shake: 1.45 },
+    { damage: 2.2, knockback: 1.55, launch: 1.3, hitstop: 6, shake: 1.8, guardBreak: true },
+  ],
+});
+const CHARGE_COLORS = ['#ffe2a8', '#ffb25a', '#fff6e0'];
 
 export class Hero extends Combatant {
   /**
@@ -97,6 +109,26 @@ export class Hero extends Combatant {
   /** Face the held horizontal direction (used when a move starts, classic turnaround). */
   faceInput() { const x = this.input.moveX(); if (x) this.facing = x; }
 
+  /** Can `v` be grabbed and thrown with throw move `def`? (bosses, riders and heavies over maxWeight cannot) */
+  canThrow(v, def = {}) {
+    return !!(v && v.alive && !v.removed && v.hurtable && v.grounded && v.fsm && v.fsm.has('grabbed') && !v.mountedOn
+      && !v.fsm.is('down', 'knockdown', 'getup', 'dead', 'grabbed', 'thrown') && v.kind !== 'boss'
+      && (v.def && v.def.throwable) !== false && (v.weight ?? 1) <= (def.maxWeight ?? 1.6));
+  }
+
+  /** Close-string throw: grab the foe the string is hitting (or the closest one) and fling it along the held direction. */
+  startThrow(id, run = null) {
+    const def = this.moves[id];
+    if (!def) return false;
+    let v = run && run.lastTarget;
+    if (!this.canThrow(v, def)) v = this.foeClose();
+    if (!this.canThrow(v, def)) return false;
+    const aim = Math.sign(this.input.moveX()) || this.facing;
+    this.endMove();
+    this.fsm.go('throw', { id, victim: v, dir: aim });
+    return true;
+  }
+
   /** Nearest standing foe in front within grab/pommel range (drives the close branch of the light string). */
   foeClose() {
     const r = this.stats.closeRange;
@@ -132,6 +164,8 @@ export class Hero extends Combatant {
   }
 
   chooseAirMove() {
+    // Heavy in the air = ground-bouncing slam (DESIGN §3). Not while riding.
+    if (this.moves.air_slam && !this.mountedOn && this.has('heavy') && this.pos.y > 0.35) { this.take('heavy'); this.startMove('air_slam'); return true; }
     if (this.take('light') || this.take('heavy')) {
       let id = 'jump_attack';
       if (this.runJump) id = this.moves.death_stab && !this.mountedOn && Math.abs(this.vel.y) < 3.2 ? 'death_stab' : 'run_jump_attack';
@@ -147,11 +181,19 @@ export class Hero extends Combatant {
     if (c.cond === 'far') return !this.foeClose();
     if (c.cond === 'air') return !this.grounded;
     if (c.cond === 'ground') return this.grounded;
+    if (c.cond === 'aim') return this.input.moveX() !== 0; // holding ← or → (throw aim)
     return true;
   }
 
   /** Called every attack tick before the runner advances: cancels + buffered strings. */
   onAttackTick(run) {
+    // Hold-to-charge: still holding the button when the move reaches `charge.at` → pause into 'charge'.
+    const ch = run.def.charge;
+    if (ch && !run.charged && run.frame === (ch.at ?? CHARGE_DEFAULTS.at) - 1 && this.input.isDown(run.def.chargeButton || 'heavy')) {
+      run.charged = true;
+      this.fsm.go('charge', { run });
+      return 'charge'; // stop attack.update from ticking the paused runner this tick
+    }
     for (const c of run.cancelsNow()) {
       if (!this.has(c.on)) continue;
       if (c.cond && !this.cancelAllowed(c)) continue;
@@ -159,7 +201,9 @@ export class Hero extends Combatant {
       if (c.into === '@dodge') { this.endMove(); this.fsm.go('dodge'); return 'dodge'; }
       if (c.into === '@jump') { this.endMove(); this.fsm.go('jump', { run: false }); return 'jump'; }
       if (c.into === '@idle') { this.endMove(); return 'idle'; }
-      if (this.moves[c.into]) { if (c.turn !== false) this.faceInput(); this.startMove(c.into); return undefined; }
+      const into = this.moves[c.into];
+      if (into && into.kind === 'throw') { if (this.startThrow(c.into, run)) return undefined; continue; } // nothing throwable → next cancel (kick)
+      if (into) { if (c.turn !== false) this.faceInput(); this.startMove(c.into); return undefined; }
     }
     return undefined;
   }
@@ -308,6 +352,100 @@ function heroStates() {
         return undefined;
       },
     },
+    /** Holding Heavy: the move is paused at its windup; 3 charge levels (flash + 'charge' event); release swings. */
+    charge: {
+      tags: ['busy', 'charging'],
+      enter(h, data) {
+        h.chargeRun = data && data.run;
+        h.chargeLevel = 0;
+        h.chargeCfg = { ...CHARGE_DEFAULTS, ...((h.chargeRun && h.chargeRun.def.charge) || {}) };
+        if (h.animator) h.animator.setSpeed(0.04); // hold the windup pose
+        h.vel.x *= 0.2; h.vel.z *= 0.2;
+      },
+      update(h, dt) {
+        const run = h.chargeRun, cfg = h.chargeCfg;
+        if (!run || h.attack !== run) return 'idle';
+        h.friction(22, dt);
+        const t = h.fsm.ticks;
+        // Level-ups: flash + camera tick + event (VFX/audio listen).
+        while (h.chargeLevel < 3 && t >= cfg.levels[h.chargeLevel]) {
+          h.chargeLevel++;
+          h.flash(CHARGE_COLORS[h.chargeLevel - 1], 9, 0.55 + h.chargeLevel * 0.15);
+          if (h.game.cameraRig && h.game.cameraRig.shake) h.game.cameraRig.shake(0.05 + h.chargeLevel * 0.04);
+          h.game.bus.emit(EV.CHARGE, { actor: h, level: h.chargeLevel, moveId: run.id });
+        }
+        // Sustained glow pulse while charged.
+        if (h.chargeLevel > 0 && t % 10 === 0 && h._flash.t <= 0) h.flash(CHARGE_COLORS[h.chargeLevel - 1], 5, 0.12 + h.chargeLevel * 0.06);
+        if (h.take('dodge')) { h.endMove(); h.fsm.go('dodge'); return undefined; }
+        const held = h.input.isDown(run.def.chargeButton || 'heavy');
+        if (!held || t >= cfg.max) {
+          const L = h.chargeLevel;
+          if (L > 0) {
+            run.scaleHits(cfg.scale[L - 1]);
+            run.id = `${run.id}_c${L}`;
+            h.game.bus.emit(EV.ATTACK_START, { actor: h, move: run.def, moveId: run.id, charge: L });
+          } else h.game.bus.emit(EV.CHARGE, { actor: h, level: 0, moveId: run.id });
+          h.fsm.go('attack', { id: run.id, resume: true });
+        }
+        return undefined;
+      },
+      exit(h, next) {
+        if (h.animator) h.animator.setSpeed(1);
+        if (next !== 'attack' && h.attack === h.chargeRun) h.endMove();
+        h.chargeRun = null;
+      },
+    },
+    /** Close-string throw (kind:'throw' MoveDef): grab → lift over the shoulder → fling along the aimed direction. */
+    throw: {
+      tags: ['busy', 'throwing'],
+      enter(h, data) {
+        const d = h.moves[data.id];
+        h.throwDef = d; h.throwId = data.id; h.throwVictim = data.victim; h.throwDir = data.dir || h.facing; h.throwT = 0;
+        const v = h.throwVictim;
+        h.faceToward(v);
+        h.throwFrom = { x: (v.pos.x - h.pos.x) * h.facing, z: v.pos.z - h.pos.z };
+        h.vel.set(0, 0, 0);
+        v.fsm.go('grabbed', { by: h });
+        h.play(d.anim || 'throw', { restart: true, fade: 0.05, duration: (d.total ?? 36) / 60, loop: false, fallback: d.animFallback || ['heavy'] });
+        h.game.bus.emit(EV.GRAB, { actor: h, victim: v, moveId: data.id });
+        h.game.bus.emit(EV.ATTACK_START, { actor: h, move: d, moveId: data.id });
+      },
+      update(h, dt) {
+        const d = h.throwDef, v = h.throwVictim, t = h.throwT++;
+        const grab = d.grab ?? 6, rel = d.release ?? 16, total = d.total ?? 36;
+        h.friction(24, dt);
+        if (t < rel) h.invuln = Math.max(h.invuln, 1);
+        if (v && v.fsm.is('grabbed') && v.grabbedBy === h) {
+          // Carry path in character space: hold at the grab point, then arc up over the head toward the aim side.
+          const back = h.throwDir !== h.facing;
+          const lift = d.lift || { x: 0.3, y: 1.7 };
+          const u = t < grab ? 0 : Math.min(1, (t - grab) / Math.max(1, rel - grab));
+          const e = u * u * (3 - 2 * u);
+          const x1 = back ? -lift.x : lift.x;
+          const fx = h.throwFrom.x + (x1 - h.throwFrom.x) * e;
+          v.pos.x = h.pos.x + h.facing * fx;
+          // Back throw: up over the head (peak lift.y) and down to ~0.7 lift.y behind the shoulder; forward: hoist to ~0.75 lift.y.
+          v.pos.y = back ? Math.sin(e * Math.PI * 0.75) * lift.y : Math.sin(e * Math.PI * 0.5) * lift.y * 0.75;
+          v.pos.z = h.pos.z + h.throwFrom.z * (1 - e);
+          v.grounded = false;
+          v.roll = -h.throwDir * e * Math.PI * 0.5; // lie flat overhead, head toward the throw
+          if (t === rel) {
+            v.fsm.go('thrown', { by: h, dir: h.throwDir, def: d, moveId: h.throwId });
+            h.game.bus.emit(EV.THROW, { actor: h, victim: v, dir: h.throwDir, moveId: h.throwId });
+            if (h.game.cameraRig && h.game.cameraRig.shake) h.game.cameraRig.shake(0.18);
+            if (back) h.facing = h.throwDir; // follow-through turns the hero toward the throw
+          }
+        }
+        if (t >= total) return 'idle';
+        if (t > rel + 8 && h.take('dodge')) { h.fsm.go('dodge'); return undefined; }
+        return undefined;
+      },
+      exit(h) {
+        const v = h.throwVictim;
+        if (v && v.fsm.is('grabbed') && v.grabbedBy === h) v.fsm.go('knockdown');
+        h.throwVictim = null;
+      },
+    },
     /** Magic button went down: a quick release casts everything (tap, GA1); holding steps the tier down (GA2). */
     magicSelect: {
       tags: ['busy'],
@@ -358,7 +496,8 @@ function heroStates() {
       enter(h) { h.alive = false; h.hurtable = false; h.deadTicks = 0; h.play('death', { fade: 0.2, fallback: ['down_loop'] }); },
       update(h) {
         h.deadTicks++;
-        if (h.deadTicks === 50) h.game.bus.emit(EV.PLAYER_DOWN, { player: h.playerIndex, hero: h });
+        // Short dead beat (the death fall already played): respawn / CONTINUE? follows ~0.4 s after the body settles.
+        if (h.deadTicks === 24) h.game.bus.emit(EV.PLAYER_DOWN, { player: h.playerIndex, hero: h });
         return undefined;
       },
     },

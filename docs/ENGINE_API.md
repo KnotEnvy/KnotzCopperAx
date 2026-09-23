@@ -41,7 +41,8 @@ game.tick / game.time                 sim ticks / seconds (freeze during global 
 game.hitstop(ticks)                   global freeze of every `freezable` system (camera, vfx, ui, audio keep running)
 actor.hitstop = n                     per-actor freeze (CombatSystem sets it on attacker + victim)
 game.slowmo(scale, holdSeconds, { inTime, out })   timeScale ramp (perfect dodge, final blow, magic)
-game.after(ticks, fn) → cancel        sim-clock timer;  await game.wait(ticks)
+game.after(ticks, fn) → cancel        sim-clock timer;  await game.wait(ticks)  (the manual clock runs the continuation
+                                      before the next tick, exactly like live play, so async choreography is deterministic)
 game.track(promise)                   make __KCA.advance() wait for an async load (spawns, lazy effects)
 game.addSystem({ name, order, update(dt), render?(alpha, frameDt), frozenUpdate?(dt), freezable?, dispose? })
 game.rng (gameplay, seeded by &seed)  game.fxRng (cosmetic only)
@@ -59,6 +60,8 @@ game.bus.emit('mounts:riderOff', { rider });    // your own events: namespace th
 ```
 
 Listener exceptions are caught and reported. A broken sound hook can't break combat.
+
+Every emit is also recorded (`bus.recent`, read with `__KCA.events(type, sinceTick)`). An event's `tick` is the value `game.tick` has once the step that emitted it finishes (`game.tick + 1` while a step runs, or the upcoming tick between steps). So `const t = game.tick; …; __KCA.events('jump', t)` returns everything emitted after `t` was read, including the very next stepped tick.
 
 ## 2. Actors, world, input
 
@@ -153,14 +156,14 @@ export default {
     ctx.vfx.spawn('magic_burst', { pos: hero.pos, element: 'fire', power: tier });
     await ctx.wait(20);                                            // sim ticks
     for (const e of ctx.enemies()) ctx.vfx.spawn('magic_burst', { pos: e.pos, element: 'fire', power: tier });
-    ctx.hitAll({ damage: [4, 8, 16, 24, 32, 40][tier - 1], knockdown: true, launch: 6, hitstop: 8 + tier });
+    ctx.hitAll({ damage: ctx.damage, knockdown: true, launch: 6, hitstop: 8 + tier });   // ctx.damage = canon tier total
     ctx.shake(0.6); ctx.flash({ color: '#ffc070', strength: 0.4 });
     await ctx.wait(30); cam.release();
   },
 };
 ```
 
-`ctx` = `{ game, hero, vfx, camera, combat, bus, rng, wait(ticks), enemies({ onScreen }), hit(target, hitData), hitAll(hitData, filter), drama(opts), darken(amount, seconds), slowmo(scale, hold), shake(t), flash({ color, strength, duration }) }`. Pots and tiers (DESIGN §2) are handled by `Hero`: `def.magic = { pots: 9, tiers: [1, 5, 6, 7, 8, 9] }` (pots needed per tier). A tap casts `hero.magicTier()` and spends everything. Holding Magic steps the tier down (`EV.MAGIC_SELECT`) and spends only that tier's cost. Test with `/?mode=showcase&what=magic&id=<hero>&tier=N` or `__KCA.debug.cast(1, tier)`.
+`ctx` = `{ game, hero, tier, damage, vfx, camera, combat, bus, rng, wait(ticks), enemies({ onScreen }), hit(target, hitData), hitAll(hitData, filter), drama(opts), darken(amount, seconds), slowmo(scale, hold), shake(t), flash({ color, strength, duration }) }`. **Damage is canon:** `ctx.damage` = `TIER_DAMAGE[tier]` (`magic/MagicSystem.js`: 4/8/16/24/32/40, DESIGN §2) is the total each enemy takes from one cast, and `hitData.damage` defaults to it. A multi-hit spell splits it (`ctx.hitAll({ damage: ctx.damage / 4 })` ×4). Magic ignores the difficulty and attacker multipliers; only the target's `damageTakenMul` applies. **Determinism:** a hero's spell book is preloaded (and `game.track()`ed) when the hero spawns, so `game.magic.cast()` starts synchronously and `magicCast` lands on the tick the cast begins. Keep heavy asset loading in `preload(ctx)`, not in `cast`. Pots and tiers (DESIGN §2) are handled by `Hero`: `def.magic = { pots: 9, tiers: [1, 5, 6, 7, 8, 9] }` (pots needed per tier). A tap casts `hero.magicTier()` and spends everything. Holding Magic steps the tier down (`EV.MAGIC_SELECT`) and spends only that tier's cost. Test with `/?mode=showcase&what=magic&id=<hero>&tier=N` or `__KCA.debug.cast(1, tier)`.
 
 ## 6. Author a clip
 
@@ -236,7 +239,13 @@ light_2: {
 }
 ```
 
-Hero move ids the controller uses: `light_1 → light_2 → (far) light_3 | (close) pommel_1 → pommel_2 → close_finisher`, `heavy`, `launcher` (Heavy after two lights), `run_attack` (double-tap then Light), `jump_attack`, `run_jump_attack`, `death_stab` (dash → jump → Light near the apex), `back_attack` (Light+Jump). The hit pipeline is `CombatSystem` (per-tick overlaps, one hit per swing per target) → `target.canBeHit(ev)` → `target.receiveHit(ev)` → attacker and victim hitstop → `EV.HIT`. Non-melee damage (projectiles, traps, spells) goes through `game.combat.applyHit(attacker, target, hitData)` / `areaHit(attacker, { box | center, radius, team }, hitData)`. Veto or modify hits with `combat.preHitHooks.push((ev) => false | void)` (blocking and guard specialists). Defence: `target.damageTakenMul` (Gorrim 0.85, Seraphine 1.1). Test with `/?mode=showcase&what=moveset&id=<hero>&debug=1` and `tools/scenarios/combo.mjs`.
+Hero move ids the controller uses: `light_1 → light_2 → (far) light_3 | (close) pommel_1 → pommel_2 → close_finisher` (kick) **or `throw`** (Light while holding ←/→, cancel `cond: 'aim'`), `heavy` (hold to charge), `launcher` (Heavy after two lights), `air_slam` → `air_slam_land` (Heavy in the air), `run_attack` (double-tap then Light), `jump_attack`, `run_jump_attack`, `death_stab` (dash → jump → Light near the apex), `back_attack` (Light+Jump).
+
+**Heavy charge** (`heavy.charge = { at, levels: [l1, l2, l3], max, scale? }`): if Heavy is still held when the move reaches frame `at`, the hero pauses in the `charge` state (windup pose held). Hold ticks `levels[i]` reach charge level i+1 (flash, small shake, `EV.CHARGE { actor, level }`). Release, or `max`, resumes the swing with its hit windows scaled by `scale[level-1]` (`{ damage, knockback, launch, hitstop (+ticks), shake, …extra hit fields }`; default `Hero.CHARGE_DEFAULTS`: ×1.3 / ×1.65 / ×2.2 damage, level 3 adds `guardBreak: true`). Charged hits report `moveId: 'heavy_c1'…'heavy_c3'`. Dodge cancels a charge. Any MoveDef can be chargeable (`chargeButton` defaults to `'heavy'`).
+
+**Air slam / ground bounce.** A hit field `bounce: v` spikes the victim into the floor, and it rebounds at `v` m/s (scaled by weight and juggle count, juggle-able). `landInto` may name a MOVE as well as a state: the air slam lands into `air_slam_land`, a shockwave move (`EV.LAND { slam: true }` fires).
+
+**Throw** (`kind: 'throw'` MoveDef, run by Hero's `throw` state, not MoveRunner): `{ grab, release, total, lift: { x, y }, fling: { speed, vy }, damage, impact: {hit data}, maxWeight }`. The victim (the foe the string last hit, else `hero.foeClose()`; `hero.canThrow(v)` rejects bosses, riders, `def.throwable === false` and `weight > maxWeight`, in which case the next cancel, the kick, runs instead) enters the shared `grabbed` state (the thrower writes its position; it lies flat via `actor.roll`), is released into `thrown` at `release` along the held direction (hold ← while facing right = over-the-shoulder throw behind you), damages every foe of its own team it passes through (`moveId: 'throw_impact'`, `impact` hit data), and takes `damage` on landing (`moveId: 'throw'`). Events: `EV.GRAB { actor, victim }`, `EV.THROW { actor, victim, dir }`. The `grabbed`/`thrown` states live in `Combatant` (every fighter has them), so an enemy grab (ogre) only needs a `throw`-named state on the enemy. The hit pipeline is `CombatSystem` (per-tick overlaps, one hit per swing per target) → `target.canBeHit(ev)` → `target.receiveHit(ev)` → attacker and victim hitstop → `EV.HIT`. Non-melee damage (projectiles, traps, spells) goes through `game.combat.applyHit(attacker, target, hitData)` / `areaHit(attacker, { box | center, radius, team }, hitData)`. Veto or modify hits with `combat.preHitHooks.push((ev) => false | void)` (blocking and guard specialists). Defence: `target.damageTakenMul` (Gorrim 0.85, Seraphine 1.1). Test with `/?mode=showcase&what=moveset&id=<hero>&debug=1` (now includes a level-3 charge, an air slam and a close-string throw), `tools/scenarios/combo.mjs` and `tools/scenarios/moves.mjs`.
 
 ## 8. Add a VFX effect
 
@@ -330,7 +339,14 @@ export default async (api) => {
 };
 ```
 
-Ready-made: `tools/scenarios/smoke.mjs` (load, walk, depth, attack, jump, land) and `tools/scenarios/combo.mjs` (light string, run attack, jump attack, Death Stab vs dummies). The full `__KCA` surface is in ARCHITECTURE §6.
+Ready-made: `tools/scenarios/smoke.mjs` (load, walk, depth, attack, jump, land), `tools/scenarios/combo.mjs` (light string, run attack, jump attack, Death Stab vs dummies) and `tools/scenarios/moves.mjs` (events stamping, first-cast determinism, canon spell damage per tier, heavy tap vs 3 charge levels, air slam + ground bounce, close-string throw vs kick; writes `moves.json`). The full `__KCA` surface is in ARCHITECTURE §6.
+
+Scenario gotchas:
+- `__KCA.events(type, sinceTick)` returns events with `tick > sinceTick`; pass the `game.tick` you read before acting (see §1). No `- 1` needed.
+- `advance(ms)` steps first and renders one frame at the end, and the UI writes the DOM in that render, so classes and text are current when it returns. CSS transitions still run on wall-clock time, so assert on classes/text, not on computed `opacity`.
+- `debug.pots(player, n)` **adds** n pots (clamped to the hero's max). `debug.cast(player, tier)` tops pots up to the tier's cost and casts it.
+- Heroes are clamped to the camera window (`boundsMode: 'screen'`): teleporting one far from the camera clamps it back, so place foes relative to the hero's position *after* a tick.
+- Another agent's edit can trigger a Vite full reload mid-capture ("Execution context was destroyed"); just re-run.
 
 ## 14. Rules of thumb
 

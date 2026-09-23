@@ -5,6 +5,8 @@ All shapes are authored for a reference 1.95 m heroic male (Brann) in Blender sp
 from lib/rig.landmarks(), so other humanoids (marauders, knights, ogres...) reuse them with
 different proportions and a `style` dict:
     muscle     overall muscle mass multiplier (1 = athletic, 1.25 = barbarian)
+    chest, lats, traps, waist, delts, arm, forearm, neck   per-mass multipliers (1 = default) for silhouettes:
+               V-taper = lats/delts/traps > 1 with waist < 1; ogre = waist > 1; lithe = all < 1
     defin      definition strength of grooves / separations (0..1.5)
     fat        belly / softness (0..1)
     brow, jaw, scowl   head character controls (1 = default)
@@ -20,6 +22,20 @@ import numpy as np
 
 from .sdf import (V, norm, basis, rot, axis_angle, Sphere, Ellipsoid, RoundCone, Capsule, RoundBox,
                   Torus, HalfSpace, Chain, Inter, Union, Diff, SymX, Offset, Shell, Displace)
+
+
+def surface_hit(S, P0, d, max_dist=0.3, iters=64):
+    """Sphere-trace rays from points P0 along direction d onto the sculpt surface (robust placement of
+    decals/scars/straps on faces with deep concavities, where gradient projection can land on the wrong fold)."""
+    P = np.array(P0, float).reshape(-1, 3)
+    d = norm(np.asarray(d, float))
+    t = np.zeros(len(P))
+    for _ in range(iters):
+        dist = S.dist(P + d * t[:, None])
+        if np.all(np.abs(dist) < 2e-5):
+            break
+        t = np.minimum(t + np.clip(dist, -0.02, 0.02) * 0.9, max_dist)
+    return P + d * t[:, None]
 
 REF = dict(pelvis_z=1.03, neck_z=1.60, shoulder_x=0.215, height=1.95, head_h=0.245)
 
@@ -118,28 +134,30 @@ def torso(S, L, st):
     df = st.get("defin", 1.0)
     fat = st.get("fat", 0.0)
     q = lambda v: v * (0.8 + 0.2 * m)        # muscle-scaled radius
+    ch, lt, tr, wa = st.get("chest", 1.0), st.get("lats", 1.0), st.get("traps", 1.0), st.get("waist", 1.0)
     # --- core masses -------------------------------------------------------------------------
-    E(S, T, (0, 0.012, 1.40), (q(0.172), 0.146, 0.21), k=0.0)                       # rib cage
-    E(S, T, (0, 0.05, 1.47), (q(0.165), 0.112, 0.13), k=0.04)                    # upper back
-    E(S, T, (0, -0.004, 1.19), (0.136 + 0.02 * fat, 0.108 + 0.03 * fat, 0.15), k=0.05)  # abdomen
-    E(S, T, (0, 0.03, 1.12), (0.142, 0.095, 0.11), k=0.05)                          # waist / lower back
-    E(S, T, (0, 0.016, 1.003), (0.163, 0.118, 0.108), k=0.05)                       # pelvis
+    E(S, T, (0, 0.012, 1.40), (q(0.172) * ch, 0.146 * (0.6 + 0.4 * ch), 0.21), k=0.0)  # rib cage
+    E(S, T, (0, 0.05, 1.47), (q(0.165) * ch, 0.112, 0.13), k=0.04)               # upper back
+    E(S, T, (0, -0.004, 1.19), ((0.136 + 0.02 * fat) * wa, 0.108 + 0.03 * fat, 0.15), k=0.05)  # abdomen
+    E(S, T, (0, 0.03, 1.12), (0.142 * wa, 0.095, 0.11), k=0.05)                     # waist / lower back
+    E(S, T, (0, 0.016, 1.003), (0.163 * (0.5 + 0.5 * wa), 0.118, 0.108), k=0.05)    # pelvis
     E(S, T, (0.07, 0.086, 0.958), (0.086, 0.07, 0.100), M=rot(0, -8, 0), k=0.035, sym=True)  # glutes
     E(S, T, (0.10, 0.06, 1.02), (0.06, 0.06, 0.07), k=0.04, sym=True)               # glute medius
     # --- lats (V-taper) + rear armpit ---------------------------------------------------------
-    S.add(SymX(RoundCone(T(0.152, 0.048, 1.455), T(0.088, 0.06, 1.165), T.s(q(0.082)), T.s(0.036),
-                         squash=(1.2, 0.74))), 0.04)
-    S.add(SymX(RoundCone(T(0.135, 0.075, 1.47), T(0.195, 0.04, 1.505), T.s(q(0.044)), T.s(0.04))), 0.03)
+    S.add(SymX(RoundCone(T(0.152 + 0.03 * (lt - 1), 0.048, 1.455), T(0.088 * wa, 0.06, 1.165), T.s(q(0.082) * lt),
+                         T.s(0.036), squash=(1.2, 0.74))), 0.04)
+    S.add(SymX(RoundCone(T(0.135, 0.075, 1.47), T(0.195, 0.04, 1.505), T.s(q(0.044) * lt), T.s(0.04))), 0.03)
     # --- trapezius -----------------------------------------------------------------------------
-    S.add(SymX(RoundCone(T(0.034, 0.05, 1.70), T(0.18, 0.026, 1.598), T.s(q(0.052)), T.s(0.044),
-                         squash=(1.0, 0.72), ref=(0, 0, 1))), 0.05)
-    E(S, T, (0.078, 0.046, 1.648), (q(0.062), 0.046, 0.05), M=rot(0, -18, 0), k=0.04, sym=True)  # upper-trap slope
-    E(S, T, (0, 0.096, 1.45), (q(0.11), 0.042, 0.155), k=0.045)                     # mid/lower traps
+    S.add(SymX(RoundCone(T(0.034, 0.05, 1.70 + 0.02 * (tr - 1)), T(0.18, 0.026, 1.598), T.s(q(0.052) * tr),
+                         T.s(0.044 * tr), squash=(1.0, 0.72), ref=(0, 0, 1))), 0.05)
+    E(S, T, (0.078, 0.046, 1.648 + 0.015 * (tr - 1)), (q(0.062) * tr, 0.046 * tr, 0.05 * tr), M=rot(0, -18, 0),
+      k=0.04, sym=True)                                                             # upper-trap slope
+    E(S, T, (0, 0.096, 1.45), (q(0.11) * tr, 0.042 * tr, 0.155), k=0.045)          # mid/lower traps
     # erectors + soft spinal groove
     S.add(SymX(RoundCone(T(0.034, 0.108, 1.30), T(0.038, 0.10, 1.06), T.s(0.032), T.s(0.036))), 0.035)
     # --- pectorals: squarish slabs, top tilted back, outer edge rising to the armpit ------------
     # dome: big ellipsoid whose front cap protrudes, clipped by a rising plane = defined lower border
-    pec = Inter(Ellipsoid(T(0.072, -0.052, 1.445), T.r(q(0.098), 0.108, 0.105), rot(0, 0, 12)),
+    pec = Inter(Ellipsoid(T(0.072, -0.052, 1.445), T.r(q(0.098) * ch, 0.108 * (0.7 + 0.3 * ch), 0.105), rot(0, 0, 12)),
                 HalfSpace(T(0, 0, 1.372), V(0.406, 0, -1.0)), k=0.014)
     S.add(SymX(pec, 0.016), 0.03)
     S.add(SymX(RoundCone(T(0.12, -0.098, 1.475), T(0.195, -0.048, 1.515), T.s(q(0.035)), T.s(0.033))), 0.022)
@@ -180,10 +198,10 @@ def torso_details(S, L, st):
                0.0032 * df)                                                         # under-pec line
         groove(S, [T(sx * 0.135, -0.2, 1.06), T(sx * 0.09, -0.2, 1.01), T(sx * 0.05, -0.2, 0.968)], 0.006,
                0.0022 * df)                                                         # iliac V
-        for i, z in enumerate((1.40, 1.358, 1.318)):                             # serratus fingers
+        for i, z in enumerate((1.40, 1.36, 1.322)):                              # serratus fingers (subtle)
             c = T(sx * (0.158 - 0.006 * i), -0.07 + 0.004 * i, z)
-            surf_chain(S, [c + V(sx * 0.012, 0.012, 0.006), c - V(sx * 0.012, 0.012, 0.006)], 0.0085,
-                       depth=0.0068, k=0.006)
+            surf_chain(S, [c + V(sx * 0.010, 0.014, 0.012), c - V(sx * 0.010, 0.014, 0.012)], 0.0075,
+                       depth=0.0064, k=0.008)
 
 
 # ============================================================================ ARMS
@@ -206,14 +224,17 @@ def arm(S, L, side, st):
     Lu = np.linalg.norm(el - sh)
     at = lambda t, ff=0.0, uu=0.0: sh + a * (t * Lu) + f * ff + up * uu
     M = np.stack([a, f, up], axis=1)
-    q = lambda v: v * (0.78 + 0.22 * m)
+    dl, am = st.get("delts", 1.0), st.get("arm", 1.0)
+    q0 = lambda v: v * (0.78 + 0.22 * m)
+    q = lambda v: q0(v) * am
+    qd = lambda v: q0(v) * dl
     # humerus core
-    S.add(RoundCone(at(-0.02), el, q(0.056), 0.046), 0.03)
-    # deltoid: 3 heads + cap
-    S.add(Ellipsoid(at(0.14, 0.0, 0.024), (0.10, q(0.072), q(0.066)), M), 0.03)
-    S.add(Ellipsoid(at(0.11, -0.034, 0.012), (0.085, q(0.05), q(0.054)), M), 0.025)
-    S.add(Ellipsoid(at(0.13, 0.038, 0.012), (0.085, q(0.05), q(0.054)), M), 0.025)
-    S.add(Ellipsoid(at(0.04, 0.0, 0.032), (0.055, q(0.065), 0.05), M), 0.03)
+    S.add(RoundCone(at(-0.02), el, q(0.056), 0.046 * am), 0.03)
+    # deltoid: 3 heads + cap (capped shoulders are the heroic silhouette)
+    S.add(Ellipsoid(at(0.14, 0.0, 0.024 * dl), (0.10 * (0.7 + 0.3 * dl), qd(0.072), qd(0.066)), M), 0.03)
+    S.add(Ellipsoid(at(0.11, -0.034 * dl, 0.012), (0.085, qd(0.05), qd(0.054)), M), 0.025)
+    S.add(Ellipsoid(at(0.13, 0.038 * dl, 0.012), (0.085, qd(0.05), qd(0.054)), M), 0.025)
+    S.add(Ellipsoid(at(0.04, 0.0, 0.032 * dl), (0.055, qd(0.065), 0.05 * dl), M), 0.03)
     ins = [at(0.36, -0.09, 0.0), at(0.43, -0.03, 0.06), at(0.40, 0.05, 0.06), at(0.33, 0.09, 0.0)]
     # biceps (front), triceps (back, horseshoe), brachialis (outer, near elbow)
     S.add(Ellipsoid(at(0.56, -q(0.034), -0.004), (0.14, q(0.043), q(0.042)), M), 0.022)
@@ -229,10 +250,12 @@ def arm(S, L, side, st):
     Lf = np.linalg.norm(wr - el)
     atf = lambda t, ff=0.0, uu=0.0: el + b * (t * Lf) + fb * ff + ub * uu
     Mf = np.stack([b, fb, ub], axis=1)
-    S.add(RoundCone(el, wr, q(0.056), 0.033, squash=(1.18, 0.8)), 0.03)
-    S.add(Ellipsoid(atf(0.27, -0.012, 0.018), (0.15, q(0.058), q(0.046)), Mf), 0.03)
-    S.add(Ellipsoid(atf(0.30, 0.02, -0.014), (0.16, q(0.05), q(0.044)), Mf), 0.03)
-    S.add(Ellipsoid(atf(0.12, -0.03, 0.022), (0.11, 0.034, 0.031), Mf), 0.03)
+    fa = st.get("forearm", 1.0)
+    qf = lambda v: q0(v) * fa
+    S.add(RoundCone(el, wr, qf(0.056), 0.033 * (0.6 + 0.4 * fa), squash=(1.18, 0.8)), 0.03)
+    S.add(Ellipsoid(atf(0.27, -0.012, 0.018), (0.15, qf(0.058), qf(0.046)), Mf), 0.03)
+    S.add(Ellipsoid(atf(0.30, 0.02, -0.014), (0.16, qf(0.05), qf(0.044)), Mf), 0.03)
+    S.add(Ellipsoid(atf(0.12, -0.03, 0.022), (0.11, 0.034 * fa, 0.031 * fa), Mf), 0.03)
     return dict(forearm_axis=b, forearm_f=fb, forearm_u=ub, at=at, atf=atf, grooves=info_grooves)
 
 
@@ -417,6 +440,13 @@ def leg(S, L, side, st):
     return dict(ats=ats, b=b, fb=fb, latb=latb, Ls=Ls, at=at)
 
 
+def separate_legs(S, L, top_z, gap=0.010, k=0.003):
+    """Guarantee the two legs are separate surfaces below `top_z` (keep it under a kilt/skirt/tabard): bulky
+    inner thighs, knees or boot trims otherwise fuse in the SDF, and one fused triangle between the legs tears
+    into a sheet in every run/kick/split. Call last, after boots and trims."""
+    S.sub(RoundBox(V(0, 0, top_z * 0.5 - 0.02), V(gap * 0.5, 0.35, top_z * 0.5 + 0.02), r=gap * 0.25), k)
+
+
 def foot(S, L, side):
     an, ball, toe = L["ankle_" + side], L["ball_" + side], L["toe_" + side]
     S.add(RoundCone(an, an + V(0, 0.035, -0.06), 0.036, 0.032), 0.02)
@@ -438,95 +468,136 @@ class HeadFrame:
         return V(*r) * self.s
 
 
+HEAD_STYLE = dict(brow=1.0, jaw=1.0, scowl=1.0, cheek=1.0, chin=1.0, nose_len=1.0, nose_w=1.0, nose_bump=1.0,
+                  lip=1.0, mouth_w=1.0, eye=1.0, squint=1.0, skull_w=1.0, skull_h=1.0, ear=1.0, fem=0.0)
+
+
 def head(S, L, st):
-    """Characterful heroic male head. Returns dict with eye centres/radius."""
+    """Parametric heroic head (Blender space, faces -Y). Built the way a sculptor blocks a bust: skull and
+    face planes first, then the brow bar, sockets with real eyeballs + lids, nose, muzzle and lips, jaw, ears.
+    style keys (1 = heroic male default, see HEAD_STYLE): brow (ridge mass), jaw (width/squareness), scowl
+    (inner-brow drop + lid tilt), cheek, chin, nose_len, nose_w, nose_bump (broken bridge), lip (fullness),
+    mouth_w, eye (eyeball size), squint (lid closure), skull_w, skull_h, ear, fem (0..1 softens everything:
+    smaller brow/jaw/nose, fuller lips, bigger eyes). Returns dict(H, eyes, eye_r, eye_fwd)."""
+    g = dict(HEAD_STYLE)
+    g.update({k: v for k, v in st.items() if k in HEAD_STYLE})
+    fem = g["fem"]
+    brow = g["brow"] * (1 - 0.55 * fem)
+    jaw = g["jaw"] * (1 - 0.12 * fem)
+    scowl = g["scowl"] * (1 - 0.7 * fem)
+    cheek, chin, lip = g["cheek"], g["chin"] * (1 - 0.25 * fem), g["lip"] * (1 + 0.35 * fem)
+    nl, nw, sq = g["nose_len"] * (1 - 0.1 * fem), g["nose_w"] * (1 - 0.2 * fem), g["squint"] * (1 - 0.6 * fem)
+    mw = g["mouth_w"]
     H = HeadFrame(L)
     s = H.s
-    brow = st.get("brow", 1.0)
-    jaw = st.get("jaw", 1.0)
-    scowl = st.get("scowl", 1.0)
-    # cranium (broad, rounded), occiput, forehead plane
-    S.add(Ellipsoid(H(0, 0.006, -0.004), H.r(0.080, 0.100, 0.100)), 0.03)
-    S.add(Ellipsoid(H(0, 0.012, 0.03), H.r(0.079, 0.092, 0.072)), 0.03)
-    S.add(Ellipsoid(H(0, 0.052, -0.035), H.r(0.068, 0.058, 0.07)), 0.03)
-    S.add(Ellipsoid(H(0, -0.058, 0.026), H.r(0.066, 0.034, 0.05)), 0.03)
-    # midface, lower face, jaw
-    S.add(Ellipsoid(H(0, -0.054, -0.052), H.r(0.058, 0.046, 0.062)), 0.028)
-    S.add(Ellipsoid(H(0, -0.047, -0.098), H.r(0.043 * jaw, 0.044, 0.042)), 0.03)
+    sw, sh = g["skull_w"], g["skull_h"]
+    # ---------------------------------------------------------------- skull
+    S.add(Ellipsoid(H(0, 0.016, 0.0), H.r(0.077 * sw, 0.100, 0.093 * sh)), 0.0)
+    S.add(Ellipsoid(H(0, 0.058, -0.028), H.r(0.066 * sw, 0.058, 0.066)), 0.03)            # occiput
+    S.add(Ellipsoid(H(0, -0.050, 0.030), H.r(0.066 * sw, 0.040, 0.056 * sh)), 0.03)       # forehead
     for sx in (1, -1):
-        S.add(Chain([H(sx * 0.054 * jaw, 0.004, -0.108), H(sx * 0.043 * jaw, -0.048, -0.125),
-                     H(sx * 0.02, -0.081, -0.135)], [0.0125 * s, 0.013 * s, 0.0145 * s]), 0.018)
-        S.add(RoundCone(H(sx * 0.062, 0.016, -0.058), H(sx * 0.054 * jaw, 0.004, -0.108), 0.013 * s, 0.0125 * s), 0.02)
-        S.add(Ellipsoid(H(sx * 0.052 * jaw, -0.018, -0.086), H.r(0.01, 0.019, 0.026)), 0.02)   # masseter
-    S.add(RoundBox(H(0, -0.084, -0.13), H.r(0.022, 0.0125, 0.015), r=0.0115 * s), 0.013)       # square chin
-    S.sub(Capsule(H(0, -0.0985, -0.128), H(0, -0.0985, -0.137), 0.0018 * s), 0.004 * s)       # cleft
-    # cheekbones + zygomatic arch + soft temple
+        S.sub(Ellipsoid(H(sx * 0.087 * sw, -0.034, 0.014), H.r(0.008, 0.022, 0.022)), 0.018)   # temples
+    # ---------------------------------------------------------------- face planes
+    S.add(Ellipsoid(H(0, -0.048, -0.050), H.r(0.060, 0.050, 0.060)), 0.028)                # maxilla / midface
+    S.add(Ellipsoid(H(0, -0.042, -0.098), H.r(0.047 * jaw, 0.046, 0.042)), 0.03)            # lower face mass
     for sx in (1, -1):
-        S.add(Ellipsoid(H(sx * 0.049, -0.068, -0.027), H.r(0.022, 0.016, 0.0145), rot(0, 0, sx * 25)), 0.016)
-        S.add(RoundCone(H(sx * 0.056, -0.058, -0.025), H(sx * 0.07, -0.01, -0.033), 0.008 * s, 0.006 * s), 0.016)
-        S.sub(Ellipsoid(H(sx * 0.086, -0.036, 0.016), H.r(0.008, 0.02, 0.02)), 0.02)
-    # muzzle
-    S.add(Ellipsoid(H(0, -0.08, -0.098), H.r(0.031, 0.021, 0.025)), 0.016)
-    # brow ridge (heavy) + glabella
-    by = 0.004 * (brow - 1)
-    S.add(Chain([H(-0.058, -0.072, 0.003), H(-0.031, -0.092 - by, -0.001), H(0, -0.094 - by, -0.005),
-                 H(0.031, -0.092 - by, -0.001), H(0.058, -0.072, 0.003)],
-                [0.009 * s, 0.0125 * s * brow, 0.011 * s, 0.0125 * s * brow, 0.009 * s]), 0.013)
-    S.add(Sphere(H(0, -0.096, -0.01), 0.0085 * s), 0.01)
-    # --- eyes: deep-set under the brow, hooded
-    eye_r = 0.0122 * s
+        # mandible: ramus (below the ear) -> gonion (square corner) -> jaw line -> chin corner
+        S.add(Chain([H(sx * 0.064, 0.018, -0.052), H(sx * 0.062 * jaw, 0.010, -0.106),
+                     H(sx * 0.047 * jaw, -0.042, -0.128), H(sx * 0.024 * chin, -0.078, -0.139)],
+                    [0.011 * s, 0.0145 * s, 0.014 * s, 0.0135 * s]), 0.018)
+        S.add(Ellipsoid(H(sx * 0.055 * jaw, -0.014, -0.084), H.r(0.011, 0.021, 0.028)), 0.02)   # masseter
+        # cheekbones: high, wide, with the zygomatic arch running back to the ear
+        S.add(Ellipsoid(H(sx * 0.051 * cheek, -0.066, -0.030), H.r(0.023, 0.017, 0.0145), rot(0, 0, sx * 24)), 0.016)
+        S.add(RoundCone(H(sx * 0.058 * cheek, -0.056, -0.028), H(sx * 0.071, -0.008, -0.036), 0.0085 * s, 0.0065 * s),
+              0.016)
+        # buccal hollow under the cheekbone (lean, hard face)
+        S.sub(Ellipsoid(H(sx * 0.057, -0.064, -0.071), H.r(0.009, 0.007, 0.011)), 0.02)
+    S.add(RoundBox(H(0, -0.084, -0.131), H.r(0.024 * chin, 0.0145, 0.016), r=0.0105 * s), 0.013)   # square chin
+    S.sub(Capsule(H(0, -0.0990, -0.127), H(0, -0.0990, -0.135), 0.0012 * s), 0.004 * s)           # cleft
+    # ---------------------------------------------------------------- brow bar (heavy, casts the sockets in shade)
+    by = 0.005 * (brow - 1)
+    dz = 0.0035 * scowl
+    S.add(Chain([H(-0.061, -0.072, 0.005), H(-0.034, -0.087 - by, 0.001), H(-0.012, -0.092 - by, -0.002 - dz),
+                 H(0, -0.093 - by, -0.004 - dz), H(0.012, -0.092 - by, -0.002 - dz), H(0.034, -0.087 - by, 0.001),
+                 H(0.061, -0.072, 0.005)],
+                [0.008 * s, 0.012 * s * brow, 0.011 * s * brow, 0.0105 * s, 0.011 * s * brow, 0.012 * s * brow,
+                 0.008 * s]), 0.012)
+    for sx in (1, -1):   # procerus / corrugator knots of the scowl
+        S.add(Ellipsoid(H(sx * 0.011, -0.100 - by, -0.006 - dz), H.r(0.008, 0.004, 0.005)), 0.006)
+    # ---------------------------------------------------------------- eyes: sockets, eyeballs, lids
+    eye_r = 0.0118 * s * g["eye"] * (1 + 0.08 * fem)
     eyes = []
     for sx in (1, -1):
-        ec = H(sx * 0.0325, -0.0665, -0.024)
-        S.sub(Ellipsoid(H(sx * 0.0325, -0.078, -0.023), H.r(0.0175, 0.014, 0.0125)), 0.009 * s)
+        ec = H(sx * 0.0325, -0.0640, -0.0235)
+        S.sub(Ellipsoid(H(sx * 0.0335, -0.080, -0.0225), H.r(0.0185, 0.017, 0.013)), 0.008 * s)   # socket
         S.add(Sphere(ec, eye_r), 0.0, mat="eye")
+        S.add(Sphere(ec + V(0, -0.0068, 0) * s, 0.0072 * s * g["eye"]), 0.0012, mat="eye")          # cornea bulge
         eyes.append(ec)
     for sx, ec in zip((1, -1), eyes):
-        tilt = 9.0 * scowl
-        nU = rot(-14, sx * -tilt, 0) @ V(0, 0, -1)
-        S.add(Inter(Sphere(ec, eye_r + 0.0018 * s), HalfSpace(ec + V(0, 0, -0.0006 * s), nU)), 0.001)
-        S.add(Inter(Sphere(ec + V(0, -0.0008, 0.0022) * s, eye_r + 0.0036 * s),
-                    HalfSpace(ec + V(0, 0, 0.0048 * s), nU)), 0.0028)
-        nD = rot(12, 0, 0) @ V(0, 0, 1)
-        S.add(Inter(Sphere(ec, eye_r + 0.0015 * s), HalfSpace(ec + V(0, 0, -0.0052 * s), nD)), 0.001)
-        S.add(Ellipsoid(ec + V(0, -0.0065, -0.0125) * s, H.r(0.012, 0.005, 0.0042)), 0.006)
-        S.add(Sphere(ec + V(sx * 0.0132, 0.0015, -0.0005) * s, 0.0042 * s), 0.004)
-    # --- nose (strong, slightly broken bridge)
-    S.add(RoundCone(H(0, -0.090, -0.013), H(0, -0.109, -0.064), 0.0082 * s, 0.0104 * s), 0.009)
-    S.add(Sphere(H(0.0015, -0.098, -0.032), 0.0072 * s), 0.008)
-    S.add(Sphere(H(0, -0.1085, -0.0715), 0.0124 * s), 0.006)
+        tilt = 7.0 * scowl
+        lid_t = 0.0021 * s
+        # lids = a skin shell over the whole eyeball, opened by an almond aperture (outer corner a touch higher);
+        # the scowl/squint plane lowers the upper lid over the top of the iris
+        open_up = (0.0034 - 0.0016 * (sq - 1)) * s
+        nU = rot(-16, sx * -tilt, 0) @ V(0, 0, -1)
+        ap = Ellipsoid(ec + V(0, -eye_r, 0.0003) * s, H.r(0.0130, 0.024, 0.0054 * (1.15 - 0.15 * sq)),
+                       rot(0, sx * -6.0, 0))
+        aperture = Inter(ap, HalfSpace(ec + V(0, 0, open_up), -nU))
+        S.add(Diff(Sphere(ec, eye_r + lid_t), aperture), 0.0012)
+        # hooded fold above the upper lid (tucked under the brow) and a soft lower-lid rim
+        S.add(Inter(Sphere(ec + V(0, -0.0004, 0.0022) * s, eye_r + 0.0034 * s),
+                    HalfSpace(ec + V(0, 0, open_up + 0.0046 * s), nU)), 0.0028)
+        nD = rot(14, sx * tilt * 0.4, 0) @ V(0, 0, 1)
+        S.add(Inter(Sphere(ec, eye_r + lid_t + 0.0004 * s), HalfSpace(ec + V(0, 0, -0.0068 * s), nD)), 0.0016)
+        S.add(Ellipsoid(ec + V(0, -0.0058, -0.0132) * s, H.r(0.0112, 0.0044, 0.0036)), 0.006)         # under-eye
+        S.add(Sphere(ec + V(-sx * 0.0128, -0.0030, -0.0014) * s, 0.0022 * s), 0.002)                 # inner canthus
+    # ---------------------------------------------------------------- nose (strong, straight, slightly broken)
+    tip = H(0, -0.1075 - 0.006 * (nl - 1), -0.070 - 0.004 * (nl - 1))
+    S.add(RoundCone(H(0, -0.090, -0.013), tip + V(0, 0.004, 0.006) * s, 0.0076 * s, 0.0094 * s * nw), 0.009)
+    S.add(Sphere(H(0.0012, -0.0985, -0.031), 0.0068 * s * g["nose_bump"]), 0.008)
+    S.add(Sphere(tip, 0.0112 * s * (0.9 + 0.1 * nw)), 0.006)
     for sx in (1, -1):
-        S.add(Sphere(H(sx * 0.0152, -0.0965, -0.0772), 0.0098 * s), 0.005)
-        S.add(Ellipsoid(H(sx * 0.011, -0.094, -0.05), H.r(0.007, 0.012, 0.018)), 0.008)
+        S.add(Ellipsoid(H(sx * 0.0112 * nw, -0.093, -0.050), H.r(0.0068, 0.012, 0.018)), 0.008)      # side walls
+        ala = H(sx * 0.0160 * nw, -0.0945, -0.0765)
+        S.add(Sphere(ala, 0.0088 * s * nw), 0.005)                                                  # alar wings
+        S.sub(Capsule(ala + V(sx * 0.006, 0.001, 0.007) * s, ala + V(sx * 0.0085, 0.004, -0.004) * s, 0.0011 * s),
+              0.002 * s)                                                                             # alar crease
+        # nostrils open DOWNWARD (invisible from the front)
+        S.sub(Ellipsoid(H(sx * 0.0080 * nw, -0.0985, -0.0845), H.r(0.0040, 0.0058, 0.0022), rot(-12, 0, sx * 18)),
+              0.0014)
+    # nasolabial folds
     for sx in (1, -1):
-        S.sub(Ellipsoid(H(sx * 0.0085, -0.0985, -0.0872), H.r(0.0042, 0.006, 0.0028), rot(-15, 0, sx * 20)), 0.0018)
-        S.sub(Capsule(H(sx * 0.0212, -0.1008, -0.071), H(sx * 0.0225, -0.0985, -0.083), 0.001 * s), 0.0022 * s)
-    # nasolabial folds: soft mass + gentle crease
+        S.add(RoundCone(H(sx * 0.0255, -0.0900, -0.074), H(sx * 0.0305, -0.0830, -0.1045), 0.0060 * s, 0.0052 * s),
+              0.016)
+    # ---------------------------------------------------------------- mouth: muzzle, bowed upper lip, full lower lip
+    S.add(Ellipsoid(H(0, -0.079, -0.101), H.r(0.029 * mw, 0.019, 0.025)), 0.02)
+    uw = 0.0235 * mw
     for sx in (1, -1):
-        S.add(RoundCone(H(sx * 0.026, -0.092, -0.074), H(sx * 0.031, -0.084, -0.104), 0.0075 * s, 0.0062 * s), 0.013)
-    # --- mouth: fuller lips, line, philtrum, sulcus
-    S.add(Chain([H(-0.0235, -0.0905, -0.1012), H(-0.012, -0.0988, -0.099), H(0, -0.1012, -0.098),
-                 H(0.012, -0.0988, -0.099), H(0.0235, -0.0905, -0.1012)],
-                [0.0028 * s, 0.0046 * s, 0.0047 * s, 0.0046 * s, 0.0028 * s]), 0.004)
-    S.add(Chain([H(-0.019, -0.0905, -0.1058), H(-0.008, -0.0968, -0.1077), H(0, -0.0982, -0.108),
-                 H(0.008, -0.0968, -0.1077), H(0.019, -0.0905, -0.1058)],
-                [0.003 * s, 0.0054 * s, 0.0057 * s, 0.0054 * s, 0.003 * s]), 0.004)
-    S.sub(Chain([H(-0.0255, -0.0915, -0.1034), H(-0.012, -0.1018, -0.1027), H(0, -0.1048, -0.1025),
-                 H(0.012, -0.1018, -0.1027), H(0.0255, -0.0915, -0.1034)], 0.00095 * s), 0.001 * s)
+        S.add(Ellipsoid(H(sx * 0.0098 * mw, -0.0968, -0.0996), H.r(0.0128 * mw, 0.0046 * lip, 0.0036 * lip),
+                        rot(0, sx * 10, sx * -14)), 0.003)                                        # upper lip halves
+        S.add(Capsule(H(sx * 0.0038, -0.0996, -0.0885), H(sx * 0.0044, -0.1000, -0.0955), 0.0010 * s), 0.004)  # philtrum
+        S.add(Ellipsoid(H(sx * 0.0085 * mw, -0.0950, -0.1076), H.r(0.0105 * mw, 0.0056 * lip, 0.0050 * lip),
+                        rot(0, sx * -8, sx * 12)), 0.004)                                         # lower lip halves
+        S.sub(Sphere(H(sx * (uw + 0.0008), -0.0908, -0.1044), 0.0018 * s), 0.0026)                   # corners
+        S.add(Sphere(H(sx * (uw + 0.0036), -0.0872, -0.1050), 0.0040 * s), 0.005)                   # modiolus
+    S.add(Sphere(H(0, -0.0996, -0.1003), 0.0031 * s * lip), 0.0025)                              # tubercle
+    S.add(Ellipsoid(H(0, -0.0958, -0.1080), H.r(0.0110 * mw, 0.0058 * lip, 0.0054 * lip)), 0.004)   # lower lip
+    S.sub(Chain([H(-uw - 0.001, -0.0912, -0.1048), H(-0.012, -0.0994, -0.1037), H(0, -0.1022, -0.1034),
+                 H(0.012, -0.0994, -0.1037), H(uw + 0.001, -0.0912, -0.1048)], 0.0008 * s), 0.0008 * s)
+    S.sub(Chain([H(-0.011, -0.0955, -0.1172), H(0, -0.0975, -0.1168), H(0.011, -0.0955, -0.1172)], 0.0022 * s),
+          0.008 * s)                                                                                   # sulcus
+    # ---------------------------------------------------------------- ears
+    es = g["ear"]
     for sx in (1, -1):
-        S.add(Capsule(H(sx * 0.004, -0.1008, -0.0878), H(sx * 0.0045, -0.1018, -0.0962), 0.0016 * s), 0.003)
-        S.add(Sphere(H(sx * 0.0265, -0.0895, -0.104), 0.0042 * s), 0.005)
-    S.sub(Chain([H(-0.014, -0.0975, -0.1165), H(0, -0.1, -0.1158), H(0.014, -0.0975, -0.1165)], 0.0035 * s), 0.008 * s)
-    # --- ears
-    for sx in (1, -1):
-        ear_c = H(sx * 0.079, 0.013, -0.032)
-        Mear = rot(-14, 0, sx * -12)
-        S.add(Ellipsoid(ear_c, H.r(0.011, 0.02, 0.031), Mear), 0.004)
-        S.add(Torus(ear_c + V(sx * 0.003, 0, 0.002) * s, 0.0165 * s, 0.0036 * s,
+        ear_c = H(sx * 0.079, 0.013, -0.033)
+        Mear = rot(-14, 0, sx * -14)
+        S.add(Ellipsoid(ear_c, H.r(0.011, 0.020 * es, 0.030 * es), Mear), 0.004)
+        S.add(Torus(ear_c + V(sx * 0.003, 0, 0.002) * s, 0.0162 * s * es, 0.0036 * s,
                     basis(V(sx * 1, 0, 0), V(0, 0, 1))[:, [1, 2, 0]]), 0.002)
-        S.sub(Ellipsoid(ear_c + V(sx * 0.008, -0.002, -0.004) * s, H.r(0.005, 0.011, 0.014), Mear), 0.003)
-        S.add(Sphere(ear_c + V(sx * 0.001, -0.002, -0.028) * s, 0.0068 * s), 0.004)
-    return dict(H=H, eyes=eyes, eye_r=eye_r)
+        S.sub(Ellipsoid(ear_c + V(sx * 0.0085, -0.002, -0.004) * s, H.r(0.005, 0.011, 0.014), Mear), 0.003)
+        S.add(Sphere(ear_c + V(sx * 0.0015, -0.0105, -0.012) * s, 0.0046 * s), 0.003)                  # tragus
+        S.add(Sphere(ear_c + V(sx * 0.001, -0.002, -0.028) * s, 0.0066 * s), 0.004)                    # lobe
+    return dict(H=H, eyes=eyes, eye_r=eye_r, eye_fwd=(0.0, -1.0, 0.0))
 
 
 def eyebrows(S, H, sx_list=(1, -1), scowl=1.0, thick=1.0):

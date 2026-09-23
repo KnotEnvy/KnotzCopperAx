@@ -20,6 +20,7 @@
 //       hits: 1, interval: 6,          multi-hit: re-hit the same target every `interval` ticks, up to `hits`
 //       dir: 0,                        0 = away from attacker, ±1 = force world direction, 'facing', 'back' (= −facing)
 //       reaction: 'hit_high'           victim's hitstun clip (default hit_high; e.g. 'hit_low')
+//       bounce: 0,                     >0 = GROUND BOUNCE: victim is spiked into the floor and rebounds at this m/s (juggle-able)
 //     }],
 //     move: [{ from: 2, to: 9, speed: 2.5, vy: 0, ease: 'out' }],  root motion along facing (m/s); vy sets vertical vel once at `from`
 //     cancels: [{ from: 10, to: 23, on: 'light', into: 'light_2', hit: true, cond: 'close' }],
@@ -33,6 +34,12 @@
 //     friction: 10,                    ground friction when no root motion window is active
 //     tracking: 0,                     depth homing toward the target during startup (m/s)
 //     next: 'light_2'                  documentation hint for strings (Hero uses cancels)
+//     landInto: 'land',                state OR move id started on landing (air moves), e.g. an air slam's shockwave move
+//     charge: { at, levels, max, scale }   hold-to-charge (Hero): holding the button at frame `at` pauses the move in the
+//                                      'charge' state; levels = hold ticks for charge 1..3; release resumes the move with
+//                                      its hit windows scaled by scale[level-1] (damage/knockback/launch/hitstop/shake mults)
+//     kind: 'throw'                    not run by MoveRunner: Hero's 'throw' state (grab → lift → fling), fields:
+//                                      { grab, release, total, lift:{x,y}, fling:{speed,vy}, damage, impact:{hit data}, maxWeight }
 //   }
 import { boxFrom, makeBox } from '../core/aabb.js';
 import { DEPTH_TOL } from '../core/config.js';
@@ -129,7 +136,15 @@ export class MoveRunner {
     return this.frame - log.frame >= w.interval;
   }
 
+  /** Replace this run's hit windows with scaled copies (charge levels). mul: { damage, knockback, launch, hitstop, shake, ...extra fields } */
+  scaleHits(mul) {
+    const { damage = 1, knockback = 1, launch = 1, hitstop = 0, shake = 1, ...extra } = mul || {};
+    this.wins = this.wins.map((w) => ({ ...w, ...extra, damage: w.damage * damage, knockback: w.knockback * knockback, launch: w.launch * launch,
+      hitstop: w.hitstop + hitstop, shake: w.shake == null ? w.shake : w.shake * shake }));
+  }
+
   registerHit(w, target) {
+    this.lastTarget = target;
     const m = this.hitLog[w.index];
     const log = m.get(target.id) || { count: 0, frame: 0 };
     log.count++; log.frame = this.frame;

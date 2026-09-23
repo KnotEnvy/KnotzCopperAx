@@ -1,8 +1,9 @@
 // what=enemy&id=<type>[&tier=rust|violet|iron][&anim=clip][&cam=full|close|game][&yaw=deg]
+// __KCA.showcase: actor, play(clip), setYaw(deg), clips() (ARCHITECTURE §6).
 export default {
   id: 'enemy',
   async setup(ctx) {
-    const { params } = ctx;
+    const { params, game } = ctx;
     const id = params.id || 'marauder';
     ctx.studio();
     const e = await ctx.enemy(id, { x: 0, z: 0, facing: 1, tier: params.get('tier'), puppet: true });
@@ -14,6 +15,11 @@ export default {
     const clip = params.anim || 'idle';
     e.play(clip, { loop: true, fade: 0 });
     ctx.label(`${e.def.name || id}${params.get('tier') ? ' · ' + params.get('tier') : ''} · ${clip}`);
-    ctx.expose({ actor: e, play: (c) => e.play(c, { loop: true, restart: true, fade: 0.1 }), setYaw: (d) => ctx.turntable(e, { yaw: d }) });
+    ctx.expose({
+      actor: e,
+      play: (c, o = {}) => { e.play(c, { loop: true, restart: true, fade: 0.1, ...o }); ctx.label(`${e.def.name || id} · ${c}`); return true; },
+      setYaw: (d) => { ctx.turntable(e, { yaw: d }); return d; },
+      clips: () => (game.anim ? game.anim.names({ rig: (e.model && e.model.rig) || 'humanoid', character: id }) : []),
+    });
   },
 };

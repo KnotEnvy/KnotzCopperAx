@@ -3,3 +3,5 @@ dist/
 *.blend1
 progress/tmp/
 .claude/worktrees/
+__pycache__/
+*.pyc

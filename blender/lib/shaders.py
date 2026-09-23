@@ -193,6 +193,41 @@ def p_locks(c, pal, kind="hair"):
     return out(c.n, rgb, rough)
 
 
+def p_mane(c, pal, key="hair"):
+    """SDF clump hair (lib/hair.clump_sculpt + path_attrs): per-clump value jitter, fine strand streaks across each
+    clump, darker clump edges/roots (depth), and a painted Kajiya-Kay style sheen along the flow so the mass reads
+    as glossy black hair under any light."""
+    along, lid, lat = c.attr("along"), c.attr("lock_id"), c.attr("lateral")
+    F = np.stack([c.attr("flow_x"), c.attr("flow_y"), c.attr("flow_z", 1.0)], axis=1)
+    F /= np.maximum(np.linalg.norm(F, axis=1, keepdims=True), 1e-9)
+    rnd = np.sin(lid * 12.9898 + 78.233) * 43758.5453
+    rnd = rnd - np.floor(rnd)
+    root = pal.get(key, srgb(30, 28, 33))
+    tip = pal.get(key + "_tip", srgb(62, 50, 46))
+    hi = pal.get(key + "_hi", srgb(104, 98, 112))
+    rgb = mix(np.tile(root, (c.n, 1)), tip, smooth01(along, 0.45, 1.0) * 0.55)
+    rgb *= (0.84 + 0.32 * rnd)[:, None]
+    wob = c.noise(26.0, 2, 41)
+    streak = 0.5 + 0.5 * np.sin(lat * 7.0 * math.pi + wob * 4.0 + rnd * 6.0)
+    fine = 0.5 + 0.5 * np.sin(lat * 19.0 * math.pi + wob * 7.0)
+    rgb *= (0.80 + 0.22 * streak + 0.08 * fine)[:, None]
+    Ld = np.array([0.30, -0.55, 0.78])
+    Ld /= np.linalg.norm(Ld)
+    Vw = np.array([0.0, -1.0, 0.25])
+    Vw /= np.linalg.norm(Vw)
+    Hh = Ld + Vw
+    Hh /= np.linalg.norm(Hh)
+    th = np.sum(F * Hh, axis=1)
+    kk = np.sqrt(np.clip(1 - th * th, 0, 1)) ** 60
+    lit = np.clip(c.N @ Ld + 0.25, 0, 1)
+    rgb = mix(rgb, hi, np.clip(0.55 * kk * lit * (0.55 + 0.45 * streak), 0, 1))
+    rgb *= (1 - 0.32 * smooth01(np.abs(lat), 0.55, 1.0))[:, None]                 # clump edges tuck into shade
+    rgb *= (0.62 + 0.38 * smooth01(along, 0.0, 0.14))[:, None]                    # roots in shadow
+    rgb = mix(rgb, rgb * 0.6, c.cav * 0.8)
+    rough = 0.44 + 0.14 * (1 - streak) + 0.08 * along
+    return out(c.n, rgb, np.clip(rough, 0.3, 0.75))
+
+
 def p_leather(c, pal, key="leather"):
     base = pal.get(key, srgb(122, 80, 52))
     worn = pal.get(key + "_worn", base * np.array([1.9, 1.75, 1.6]))
@@ -265,12 +300,12 @@ def p_emissive(c, pal):
 PAINTERS = {"skin": p_skin, "eye": p_eye, "nail": p_nail, "brow": p_brow, "hair": p_hairmass, "leather": p_leather,
             "leather_dark": p_leather_dark, "fur": p_fur_mass, "bronze": p_metal, "iron": p_iron, "cloth": p_cloth,
             "sole": p_sole, "rune": p_emissive,
-            "locks": lambda c, pal: p_locks(c, pal, "hair"), "furlocks": lambda c, pal: p_locks(c, pal, "fur")}
+            "mane": p_mane, "locks": lambda c, pal: p_locks(c, pal, "hair"), "furlocks": lambda c, pal: p_locks(c, pal, "fur")}
 
 # micro-detail recipe per material kind (node side)
 MICRO = {"skin": "pores", "eye": "none", "nail": "none", "brow": "strands_world", "hair": "strands_world",
          "leather": "grain", "leather_dark": "grain", "fur": "strands_world", "bronze": "hammered",
-         "iron": "hammered", "cloth": "weave", "sole": "grain", "rune": "none", "locks": "strands_uv",
+         "iron": "hammered", "cloth": "weave", "sole": "grain", "rune": "none", "locks": "strands_uv", "mane": "strands_uv",
          "furlocks": "strands_uv_fine"}
 
 

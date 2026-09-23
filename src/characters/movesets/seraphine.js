@@ -48,14 +48,21 @@ export default {
     pommel_2: {
       anim: 'pommel', animFallback: ['light_1'], startup: 3, active: 2, recovery: 10,
       hits: [{ box: POMMEL, damage: 2.5, hitstun: 24, knockback: 0.3, hitstop: 4, level: 'light', shake: 0.08 }],
-      cancels: [{ from: 5, to: 14, on: 'light', into: 'close_finisher', hit: true }, dodgeOnHit(5, 14)],
+      cancels: [{ from: 5, to: 14, on: 'light', into: 'throw', hit: true, cond: 'aim', turn: false }, { from: 5, to: 14, on: 'light', into: 'close_finisher', hit: true }, dodgeOnHit(5, 14)],
     },
     close_finisher: {
       anim: 'kick', animFallback: ['light_3'], startup: 6, active: 4, recovery: 18,
       hits: [{ box: { x: 0.8, y: 0.5, w: 1.2, h: 1.1, d: 0.8 }, damage: 6, hitstun: 22, knockback: 5, launch: 5.5, knockdown: true, hitstop: 8, level: 'heavy', shake: 0.24 }],
       move: [{ from: 2, to: 8, speed: 2.4, ease: 'out' }],
     },
+    throw: {
+      // Close string → hold ←/→ + Light: a spinning hip toss, fast and far (DESIGN §3). Hero 'throw' state.
+      kind: 'throw', anim: 'throw', animFallback: ['heavy'], grab: 5, release: 14, total: 32, maxWeight: 1.4,
+      lift: { x: 0.3, y: 1.6 }, fling: { speed: 9.5, vy: 3 }, damage: 6,
+      impact: { damage: 6, knockback: 5, launch: 5.5, hitstun: 24, hitstop: 6, level: 'heavy', shake: 0.28 },
+    },
     heavy: {
+      charge: { at: 7, levels: [16, 38, 64], max: 140 }, // hold Heavy: quickest charge of the three
       startup: 11, active: 5, recovery: 20,
       hits: [{ box: { x: 1.0, y: 0.4, w: 1.9, h: 1.35, d: 0.95 }, damage: 9, hitstun: 26, knockback: 4.8, launch: 7.0, knockdown: true, hitstop: 9, level: 'heavy', shake: 0.35 }],
       move: [{ from: 8, to: 16, speed: 4.0, ease: 'out' }],
@@ -66,6 +73,17 @@ export default {
       hits: [{ box: { x: 0.9, y: 0.2, w: 1.5, h: 1.8, d: 0.85 }, damage: 5, hitstun: 30, knockback: 0.6, launch: 10, knockdown: true, hitstop: 7, level: 'heavy', shake: 0.24 }],
       move: [{ from: 4, to: 10, speed: 2.2, ease: 'out' }],
       cancels: [{ from: 11, to: 29, on: 'jump', into: '@jump', hit: true }, dodgeOnHit(11, 29)],
+    },
+    air_slam: {
+      // Heavy in the air: twin-sabre dive. Fast plunge, highest bounce (best air game).
+      air: true, endOnLand: true, landInto: 'air_slam_land', anim: 'air_slam', animFallback: ['death_stab', 'jump_attack'],
+      startup: 5, active: 60, recovery: 0, gravity: 0.45,
+      move: [{ from: 0, to: 5, speed: 0.8, vy: 1.4 }, { from: 5, to: 65, speed: 1.6, vy: -17 }],
+      hits: [{ from: 5, to: 65, box: { x: 0.55, y: -0.7, w: 1.2, h: 1.45, d: 0.8 }, damage: 7, hitstun: 24, knockback: 1.4, bounce: 9, knockdown: true, hitstop: 6, level: 'heavy', otg: true, shake: 0.26 }],
+    },
+    air_slam_land: {
+      anim: 'land', animFallback: ['heavy'], startup: 0, active: 3, recovery: 14, friction: 30,
+      hits: [{ box: { x: 0.3, y: 0, w: 2.3, h: 0.6, d: 1.1 }, damage: 3, hitstun: 20, knockback: 2.8, launch: 4.5, knockdown: true, hitstop: 5, level: 'heavy', otg: true, shake: 0.36 }],
     },
     run_attack: {
       // Flying kick: high priority, widest reach of the three dash attacks.

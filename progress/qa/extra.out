@@ -1,0 +1,65 @@
+[scenario] FAIL Heavy hold-to-charge (DESIGN §3: 3 charge levels) hits harder than a tap {"tap":[],"charged":[["heavy",12]]}
+[scenario] FAIL Heavy in the air is a distinct SLAM (DESIGN §3) {"starts":["jump_attack"],"hits":[["jump_attack",7]]}
+[scenario] PASS dash-jump gives the long leap (≥1.6× walking-jump distance) {"walkJumpDx":2.77,"runJumpDx":5.32}
+[scenario] PASS combo counter shows hits + rank and ends after ~2.5 s idle {"during":{"txt":"2HITSD","on":true},"after3s":{"txt":"2HITSD","on":false,"op":"0"},"comboEndEvents":3}
+[scenario] SUMMARY 2/4 passed
+{
+  "ok": true,
+  "outDir": "D:\\JavaScript Games\\KnotzCopperAx\\progress\\shots\\foundation-engine\\qa\\extra",
+  "files": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "info": {
+    "ready": true,
+    "mode": "stage",
+    "fps": 130,
+    "drawCalls": 44,
+    "triangles": 62672,
+    "geometries": 26,
+    "textures": 48,
+    "programs": 33,
+    "actors": 2,
+    "enemies": 1,
+    "heroes": [
+      {
+        "id": 1,
+        "hero": "brann",
+        "hp": 48,
+        "maxHp": 48,
+        "x": 6.21,
+        "z": 0,
+        "y": 0,
+        "state": "idle",
+        "pots": 0,
+        "tier": 0,
+        "player": 1
+      }
+    ],
+    "tick": 1010,
+    "time": 16.833,
+    "timeScale": 1,
+    "stage": {
+      "id": "test",
+      "screen": 0,
+      "wave": 1,
+      "phase": "clear",
+      "screens": 1
+    },
+    "flow": "stage",
+    "session": [
+      {
+        "player": 1,
+        "hero": "brann",
+        "lives": 3,
+        "continues": 3,
+        "score": 98,
+        "bot": false,
+        "out": false,
+        "continue": null
+      }
+    ],
+    "quality": "high",
+    "errors": []
+  },
+  "seconds": 7.033
+}

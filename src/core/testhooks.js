@@ -7,7 +7,8 @@
 //   input.press(player, action, ms)       player: 1|2 ('p1'|'p2'); action: left right up down light heavy jump magic dodge start
 //   input.hold(player, action, down)      latch/unlatch · input.releaseAll()
 //   info()                                { fps, drawCalls, triangles, geometries, textures, programs, actors, errors[], mode, tick, heroes[], enemies, ... }
-//   events(type?, sinceTick?)             recent bus events [{type, tick, summary}]
+//   events(type?, sinceTick?)             recent bus events [{type, tick, summary}] with tick > sinceTick; an event's tick is
+//                                         game.tick after the step that emitted it, so since=game.tick (read now) = 'from now on'
 //   game                                  the live Game
 //   debug.spawn(type, x, z, opts)         enemy type id | 'pot' | 'food' | mount type → Promise<summary>
 //   debug.setHP(target, hp)               target: actor id | 'p1' | 'p2' | 'enemies'

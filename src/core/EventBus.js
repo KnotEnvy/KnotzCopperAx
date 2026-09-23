@@ -13,6 +13,9 @@ import { reportError } from './log.js';
  * - knockdown    { actor, by }  · getup { actor } · land { actor, pos, speed } · jump { actor } · footstep { actor, foot, pos }
  * - dodge        { actor, perfect, by? }                           perfect = an attack whiffed inside the dodge's first frames
  * - magicSelect  { hero, tier, pots }                              Magic held: tier cursor changed (HUD tier boxes)
+ * - charge       { actor, level, moveId }                          Heavy held: charge level 1..3 reached (flash); level 0 = released uncharged
+ * - grab         { actor, victim, moveId }                         thrower seized a foe (close string → throw)
+ * - throw        { actor, victim, dir, moveId }                    victim released (flies along dir; damages its own team on contact)
  * - spawn        { actor } · despawn { actor }
  * - magicCast    { hero, tier, spell } · magicEnd { hero, tier } · magicImpact { hero, tier, point }
  * - potPickup    { hero, kind:'pot'|'food', amount } · pickupSpawn { pickup }
@@ -36,7 +39,7 @@ export const EV = Object.freeze({
   GO: 'go', WAVE_START: 'waveStart', STAGE_START: 'stageStart', STAGE_CLEAR: 'stageClear', PLAYER_JOIN: 'playerJoin',
   PLAYER_DOWN: 'playerDown', PLAYER_OUT: 'playerOut', GAME_OVER: 'gameOver', BOSS_PHASE: 'bossPhase', BOSS_INTRO: 'bossIntro',
   COMBO: 'combo', COMBO_END: 'comboEnd', SCORE: 'score', FLOW_STATE: 'flowState', CAMERA: 'camera', MOUNT: 'mount', DISMOUNT: 'dismount',
-  MAGIC_SELECT: 'magicSelect', CONTINUE_START: 'continueStart', CONTINUE_TICK: 'continueTick', CONTINUE_TAKEN: 'continueTaken', RESPAWN: 'respawn',
+  MAGIC_SELECT: 'magicSelect', CHARGE: 'charge', GRAB: 'grab', THROW: 'throw', CONTINUE_START: 'continueStart', CONTINUE_TICK: 'continueTick', CONTINUE_TAKEN: 'continueTaken', RESPAWN: 'respawn',
 });
 
 export class EventBus {

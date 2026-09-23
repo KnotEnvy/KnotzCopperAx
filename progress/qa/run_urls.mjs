@@ -1,14 +1,14 @@
 // QA r1 (foundation-engine): run capture.mjs over a URL list sequentially and summarize errors + info.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-const OUT = 'progress/shots/foundation-engine/qa-r1';
+const OUT = process.argv[4] || 'progress/shots/foundation-engine/qa-r1';
 const list = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const summary = [];
 for (const [name, url, extra = []] of list) {
   const t0 = Date.now();
   const r = spawnSync('node', ['tools/capture.mjs', '--url', url, '--out', `${OUT}/${name}`, '--warm', '1500', ...extra], { encoding: 'utf8', timeout: 240000 });
   let j = null;
-  try { const s = r.stdout; j = JSON.parse(s.slice(s.indexOf('{'))); } catch (e) { j = { parseError: String(e), stdout: (r.stdout || '').slice(-1500), stderr: (r.stderr || '').slice(-800) }; }
+  try { const s = r.stdout; const li = s.lastIndexOf('\n{\n'); j = JSON.parse(s.slice(li >= 0 ? li + 1 : s.indexOf('{'))); } catch (e) { j = { parseError: String(e), stdout: (r.stdout || '').slice(-1500), stderr: (r.stderr || '').slice(-800) }; }
   const i = j.info || {};
   const row = { name, url, code: r.status, ok: j.ok, secs: ((Date.now() - t0) / 1000).toFixed(1), pageErrors: j.pageErrors, consoleErrors: j.consoleErrors,
     infoErrors: i.errors, fps: i.fps, drawCalls: i.drawCalls, triangles: i.triangles, actors: i.actors, enemies: i.enemies, mode: i.mode, flow: i.flow,

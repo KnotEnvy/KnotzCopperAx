@@ -4,6 +4,9 @@
 import * as THREE from 'three';
 import { PostFX } from './PostFX.js';
 import { Lighting } from './Lighting.js';
+import { installFog } from './fog.js';
+import { shared, noiseTexture } from './shaderlib.js';
+import { lookForActors } from './characterLook.js';
 
 /**
  * NaN/Inf guard for every built-in material: a single NaN pixel (degenerate normal, 0/0 in a light falloff)
@@ -24,6 +27,8 @@ export function installNanGuard() {
 export class Renderer {
   constructor(game, container) {
     installNanGuard();
+    installFog();
+    noiseTexture();
     this.game = game;
     this.container = container;
     this.quality = game.quality;
@@ -55,8 +60,11 @@ export class Renderer {
 
   setCamera(camera) {
     this.camera = camera;
-    if (!this.post) this.post = new PostFX(this.webgl, this.scene, camera, this.quality);
-    else this.post.setCamera(camera);
+    if (!this.post) {
+      this.post = new PostFX(this.webgl, this.scene, camera, this.quality);
+      this.lighting.post = this.post;
+      this.post.applyLook(this.lighting.look || {});
+    } else this.post.setCamera(camera);
     this.resize();
   }
 
@@ -93,6 +101,8 @@ export class Renderer {
 
   render(frameDt) {
     if (!this.camera) return;
+    shared.uTime.value = this.game.realTime ?? this.game.time ?? 0;
+    try { lookForActors(this.game.world); } catch (e) { /* cosmetic only */ }
     // Stage exposure × transient multiplier (magic darkening, flashes).
     if (this.post) this.post.exposure = (this.lighting.exposure ?? 1) * (this.exposureMul ?? 1);
     this.webgl.info.reset();

@@ -1,7 +1,11 @@
-// Post chain (pmndrs postprocessing): Render → [CA pulse] → [Exposure → Bloom → AgX tonemap → Grade → Vignette] → SMAA.
+// Post chain (pmndrs postprocessing): Render → [CA pulse] → [Exposure → Bloom → Tonemap (AgX) → Grade → Vignette] → SMAA.
 // Quality presets from core/config QUALITY. Look-dev owns this file; the public knobs are:
-//   post.exposure, post.bloom (BloomEffect), post.grade.set({ saturation, contrast, lift, gain, tint, split }),
-//   post.vignette (VignetteEffect), post.pulse({ ca, flash, desat, duration }) for magic/boss hits.
+//   post.exposure, post.bloom (BloomEffect), post.grade.set({ saturation, contrast, lift, gamma, gain, wb, vibrance,
+//   shadowTint, highlightTint, split, grain }), post.vignette (VignetteEffect),
+//   post.applyLook({ tonemap, grade, bloom: { intensity, threshold, smoothing, radius }, vignette: { offset, darkness }, grain })
+//   (Lighting.apply() calls applyLook with the stage preset), post.pulse({ ca, flash, desat, duration }) for magic/boss hits.
+// Grading happens in a perceptual (gamma 2.2) space after tonemapping, so lift/gamma/gain/contrast behave like a
+// colourist's wheels. Bloom thresholds are in HDR scene luminance: only emissive fire/embers/magic and the sun exceed them.
 import * as THREE from 'three';
 import {
   EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode,
@@ -27,51 +31,75 @@ class ExposureEffect extends Effect {
   }
 }
 
-// Post-tonemap grade in display space: lift/gain, saturation, contrast, split toning, desaturation pulse.
 const GRADE_FRAG = /* glsl */`
 uniform float saturation;
 uniform float contrast;
+uniform float vibrance;
 uniform vec3 lift;
+uniform vec3 gamma;
 uniform vec3 gain;
+uniform vec3 wb;
 uniform vec3 shadowTint;
 uniform vec3 highlightTint;
 uniform float splitAmount;
 uniform float desat;
+uniform float grain;
+uniform float gtime;
+float gLuma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
-  vec3 c = inputColor.rgb;
+  vec3 c = pow(max(inputColor.rgb * wb, vec3(0.0)), vec3(1.0 / 2.2));
   c = c * gain + lift * (1.0 - c);
-  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  vec3 split = mix(shadowTint, highlightTint, smoothstep(0.1, 0.9, l));
+  c = pow(max(c, vec3(0.0)), 1.0 / max(gamma, vec3(0.01)));
+  float l = gLuma(c);
+  vec3 split = mix(shadowTint, highlightTint, smoothstep(0.05, 0.8, l));
   c = mix(c, c * split * 2.0, splitAmount);
-  c = (c - 0.5) * contrast + 0.5;
-  l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  c = mix(vec3(l), c, saturation * (1.0 - desat));
-  outputColor = vec4(clamp(c, 0.0, 1.0), inputColor.a);
+  c = (c - 0.45) * contrast + 0.45;
+  l = gLuma(c);
+  float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
+  float vib = 1.0 + vibrance * (1.0 - clamp((mx - mn) * 2.5, 0.0, 1.0));
+  c = mix(vec3(l), c, saturation * vib * (1.0 - desat));
+  float n = fract(sin(dot(floor(uv * vec2(1920.0, 1080.0)) + fract(gtime * 7.31) * 113.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+  c += n * grain * (1.0 - abs(l - 0.45) * 1.3);
+  c = clamp(c, 0.0, 1.0);
+  outputColor = vec4(pow(c, vec3(2.2)), inputColor.a);
 }`;
+
+const GRADE_DEFAULTS = {
+  saturation: 1.06, contrast: 1.04, vibrance: 0.1, lift: [0, 0, 0], gamma: [1, 1, 1], gain: [1, 1, 1], wb: [1, 1, 1],
+  shadowTint: [0.47, 0.49, 0.54], highlightTint: [0.54, 0.5, 0.46], split: 0.12, grain: 0.025,
+};
 
 class GradeEffect extends Effect {
   constructor() {
+    const v3 = (a) => new THREE.Uniform(new THREE.Vector3(...a));
+    const d = GRADE_DEFAULTS;
     super('GradeEffect', GRADE_FRAG, {
       blendFunction: BlendFunction.SRC,
       uniforms: new Map([
-        ['saturation', new THREE.Uniform(1.08)], ['contrast', new THREE.Uniform(1.06)],
-        ['lift', new THREE.Uniform(new THREE.Vector3(0.0, 0.0, 0.0))], ['gain', new THREE.Uniform(new THREE.Vector3(1, 1, 1))],
-        ['shadowTint', new THREE.Uniform(new THREE.Vector3(0.46, 0.49, 0.56))], ['highlightTint', new THREE.Uniform(new THREE.Vector3(0.56, 0.5, 0.44))],
-        ['splitAmount', new THREE.Uniform(0.18)], ['desat', new THREE.Uniform(0)],
+        ['saturation', new THREE.Uniform(d.saturation)], ['contrast', new THREE.Uniform(d.contrast)], ['vibrance', new THREE.Uniform(d.vibrance)],
+        ['lift', v3(d.lift)], ['gamma', v3(d.gamma)], ['gain', v3(d.gain)], ['wb', v3(d.wb)],
+        ['shadowTint', v3(d.shadowTint)], ['highlightTint', v3(d.highlightTint)],
+        ['splitAmount', new THREE.Uniform(d.split)], ['desat', new THREE.Uniform(0)], ['grain', new THREE.Uniform(d.grain)], ['gtime', new THREE.Uniform(0)],
       ]),
     });
   }
+  update(renderer, inputBuffer, dt) { this.uniforms.get('gtime').value += dt || 0.016; }
+  /** Partial update; `reset: true` first restores the defaults. */
   set(o = {}) {
     const u = this.uniforms;
-    if (o.saturation !== undefined) u.get('saturation').value = o.saturation;
-    if (o.contrast !== undefined) u.get('contrast').value = o.contrast;
-    if (o.lift) u.get('lift').value.fromArray(o.lift);
-    if (o.gain) u.get('gain').value.fromArray(o.gain);
-    if (o.shadowTint) u.get('shadowTint').value.fromArray(o.shadowTint);
-    if (o.highlightTint) u.get('highlightTint').value.fromArray(o.highlightTint);
-    if (o.split !== undefined) u.get('splitAmount').value = o.split;
+    const src = o.reset ? { ...GRADE_DEFAULTS, ...o } : o;
+    for (const k of ['saturation', 'contrast', 'vibrance', 'grain']) if (src[k] !== undefined) u.get(k).value = src[k];
+    for (const k of ['lift', 'gamma', 'gain', 'wb', 'shadowTint', 'highlightTint']) if (src[k]) u.get(k).value.fromArray(src[k]);
+    if (src.split !== undefined) u.get('splitAmount').value = src.split;
   }
 }
+
+const TONEMAPS = { agx: ToneMappingMode.AGX, aces: ToneMappingMode.ACES_FILMIC, neutral: ToneMappingMode.NEUTRAL, reinhard: ToneMappingMode.REINHARD2, linear: ToneMappingMode.LINEAR };
+export const LOOK_DEFAULTS = {
+  tonemap: 'agx',
+  bloom: { intensity: 0.9, threshold: 1.1, smoothing: 0.3, radius: 0.72 },
+  vignette: { offset: 0.3, darkness: 0.5 },
+};
 
 export class PostFX {
   constructor(renderer, scene, camera, quality) {
@@ -81,11 +109,12 @@ export class PostFX {
     this.renderPass = new RenderPass(scene, camera);
     this.composer.addPass(this.renderPass);
 
+    const b = LOOK_DEFAULTS.bloom;
     this.exposureFx = new ExposureEffect();
-    this.bloom = new BloomEffect({ mipmapBlur: true, intensity: 0.85, luminanceThreshold: 0.92, luminanceSmoothing: 0.2, radius: 0.72, resolutionScale: quality.bloomResolution });
+    this.bloom = new BloomEffect({ mipmapBlur: true, intensity: b.intensity, luminanceThreshold: b.threshold, luminanceSmoothing: b.smoothing, radius: b.radius, resolutionScale: quality.bloomResolution });
     this.tonemap = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
     this.grade = new GradeEffect();
-    this.vignette = new VignetteEffect({ offset: 0.32, darkness: 0.52 });
+    this.vignette = new VignetteEffect({ offset: LOOK_DEFAULTS.vignette.offset, darkness: LOOK_DEFAULTS.vignette.darkness });
     this.ca = new ChromaticAberrationEffect({ offset: new THREE.Vector2(0, 0), radialModulation: true, modulationOffset: 0.3 });
     const fx = [this.exposureFx];
     if (quality.bloom) fx.push(this.bloom);
@@ -107,6 +136,22 @@ export class PostFX {
 
   get exposure() { return this.exposureFx.uniforms.get('exposure').value; }
   set exposure(v) { this.exposureFx.uniforms.get('exposure').value = v; }
+
+  /** Stage look (from the lighting preset). Missing parts fall back to LOOK_DEFAULTS / grade defaults. */
+  applyLook(look = {}) {
+    this.tonemap.mode = TONEMAPS[look.tonemap || LOOK_DEFAULTS.tonemap] ?? ToneMappingMode.AGX;
+    const g = { ...(look.grade || {}), reset: true };
+    if (look.grain !== undefined) g.grain = look.grain;
+    if (this.quality.name === 'low') g.grain = 0;
+    this.grade.set(g);
+    const b = { ...LOOK_DEFAULTS.bloom, ...(look.bloom || {}) };
+    this.bloom.intensity = b.intensity;
+    this.bloom.luminanceMaterial.threshold = b.threshold;
+    this.bloom.luminanceMaterial.smoothing = b.smoothing;
+    if (this.bloom.mipmapBlurPass) this.bloom.mipmapBlurPass.radius = b.radius;
+    const v = { ...LOOK_DEFAULTS.vignette, ...(look.vignette || {}) };
+    this.vignette.offset = v.offset; this.vignette.darkness = v.darkness;
+  }
 
   /** Short screen pulse for impacts / magic: { ca: 0..0.01, flash: 0..1, flashColor, desat: 0..1, duration: s } */
   pulse({ ca = 0.004, flash = 0, flashColor = null, desat = 0, duration = 0.25 } = {}) {

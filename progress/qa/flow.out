@@ -1,0 +1,112 @@
+[scenario] PASS __KCA surface matches ARCHITECTURE §6 {"ready":true,"setManualClock":"function","advance":"function","input":["function","function","function"],"events":"function","info":"function","game":true,"register":"function","debug":{"spawn":"function","setHP":"function","kill":"function","god":"function","pots":"function","cast":"function","timeScale":"function","hitstop":"function","hitboxes":"function","skinCheck":"function","actors":"function","heroes":"function","events":"function"},"missingDebug":[]}
+[scenario] PASS advance(500) steps 30 fixed ticks {"ticks":30}
+[scenario] FAIL events(type, sinceTick=game.tick) includes events from the next stepped tick {"direct":{"tickNow":60,"stamped":[60],"sinceNow":0,"sincePrev":1},"jumpPressNextTick":{"sinceT":0,"sinceTminus1":1,"tickAfter":61},"note":"bus stamps events with the pre-increment tick (Game.step increments after systems run)"}
+[scenario] PASS stage starts locked on screen 0 in fight phase {"stage":{"id":"stage1","screen":0,"wave":0,"phase":"fight","screens":3},"phase":"fight","lock":{"xMin":-3,"xMax":16},"camX":3.936051543766676,"heroes":[{"p":0,"x":3,"st":"idle","hp":48}],"enemies":2,"go":false}
+[scenario] PASS all waves cleared → screenClear + GO event + GO arrow shown + lock widened {"phase":"go","clear":1,"go":1,"goArrow":true,"wavesSeen":1,"lock0":{"xMin":-3,"xMax":16},"lock1":{"xMin":-3,"xMax":36}}
+[scenario] PASS camera follows the hero right and the next screen locks (screenLock idx 1, fight) {"camTrail":[[4.44,4.67,"go",0],[6.04,6.16,"go",0],[7.64,7.75,"go",0],[9.24,9.35,"go",0],[10.84,10.95,"go",0],[12.44,12.55,"go",0],[14.04,14.15,"go",0],[15.64,15.75,"go",0],[17.24,17.35,"go",0],[18.84,18.95,"go",0],[20.44,21.33,"fight",1],[22.04,22.74,"fight",1],[23.64,23.82,"fight",1],[25.24,25.36,"fight",1]],"locks":[{"index":1,"xMin":16,"xMax":36}],"s2":{"phase":"fight","screen":1,"lock":{"xMin":16,"xMax":36}}}
+[scenario] PASS camera/hero held by the screen lock {"heroX":33.63,"camX":29.06,"halfW":6.94,"lock":{"xMin":16,"xMax":36}}
+[scenario] PASS P2 drops in with START mid-stage (free hero, HUD slot filled) {"heroes":[[1,"brann",37],[2,"seraphine",48]],"playerJoin":1,"hud2":{"empty":false,"name":"SERAPHINE","blocks":3}}
+[scenario] PASS perf: stage 1, 2 heroes + ≥5 enemies within budget (≤400 draws, ≤1.5M tris) {"drawCalls":139,"triangles":262626,"geometries":41,"textures":56,"programs":39,"actors":10,"enemies":8,"heroes":2,"quality":"high"}
+[scenario] PASS HUD: 3 life blocks; 40/48 HP shows full, full, half {"fills":[0.96,0.96,0.48],"hp":40}
+[scenario] PASS ENGINE_API §1 game.after(ticks)/cancel fires on the sim clock {"at9":0,"at11":1,"cancelled":true,"waitIsPromise":true}
+[scenario] PASS ENGINE_API §1 game.hitstop(ticks) freezes game.tick {"tickDelta":0}
+[scenario] PASS ENGINE_API §1 bus.scope() listeners stop after dispose() {"calls":1}
+[scenario] PASS ENGINE_API §3 enemy.moveTo/stopMoving/attackWith/faceToward work {"api":[["moveTo","function"],["stopMoving","function"],["attackWith","function"],["faceToward","function"]],"moveToDx":-0.55,"attackWith":["swing"]}
+[scenario] PASS ENGINE_API §3 attack tokens: at most 2 attackers per player {"tokens":[true,true,false]}
+[scenario] PASS ENGINE_API §2 world.query near / world.sorted far→near {"near":1,"sorted":true}
+[scenario] PASS ENGINE_API §2 fsm.define + go custom state {"entered":true,"backToIdle":"idle"}
+[scenario] PASS ENGINE_API §2 input.virtual(1).press(action, TICKS) holds ~20 ticks {"heldTicks":20}
+[scenario] PASS ENGINE_API §1 game.rng / game.fxRng exist {"rng":"function","fxRng":"function"}
+[scenario] FAIL P1 death with 0 lives → CONTINUE? countdown shown and ticking (9…0) {"continueStart":1,"continueTicks":[8,7],"hudAt1_5s":{"on":false,"digit":"9","visible":false},"hudAt4_5s":{"on":true,"digit":"7","visible":true},"session":[{"player":1,"hero":"brann","lives":0,"continues":3,"score":34,"bot":false,"out":false,"continue":7},{"player":2,"hero":"seraphine","lives":1,"continues":3,"score":0,"bot":false,"out":false,"continue":null}]}
+[scenario] PASS START during countdown continues: hero back with 48 HP, continues−1 {"continueTaken":1,"p1":{"id":1,"hero":"brann","hp":48,"maxHp":48,"x":30.85,"z":0,"y":0,"state":"idle","pots":0,"tier":0,"player":1},"session":{"player":1,"hero":"brann","lives":3,"continues":2,"score":34,"bot":false,"out":false,"continue":null}}
+[scenario] PASS no continues left: playerOut, then GAME OVER when all players are out {"playerOut":[{"player":1}],"gameOver":1,"flow":{"flow":"gameover","goText":3}}
+[scenario] PASS no runtime errors in info().errors []
+[scenario] SUMMARY 21/23 passed
+{
+  "ok": true,
+  "outDir": "D:\\JavaScript Games\\KnotzCopperAx\\progress\\shots\\foundation-engine\\qa\\flow",
+  "files": [
+    "progress/shots/foundation-engine/qa/flow/go_arrow.png",
+    "progress/shots/foundation-engine/qa/flow/perf_2p.png",
+    "progress/shots/foundation-engine/qa/flow/continue.png",
+    "progress/shots/foundation-engine/qa/flow/gameover.png"
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "info": {
+    "ready": true,
+    "mode": "stage",
+    "fps": 6,
+    "drawCalls": 75,
+    "triangles": 96334,
+    "geometries": 47,
+    "textures": 60,
+    "programs": 40,
+    "actors": 2,
+    "enemies": 0,
+    "heroes": [
+      {
+        "id": 1,
+        "hero": "brann",
+        "hp": 0,
+        "maxHp": 48,
+        "x": 32.38,
+        "z": 0,
+        "y": 0,
+        "state": "dead",
+        "pots": 0,
+        "tier": 0,
+        "player": 1
+      },
+      {
+        "id": 9,
+        "hero": "seraphine",
+        "hp": 0,
+        "maxHp": 48,
+        "x": 29.76,
+        "z": 0,
+        "y": 0,
+        "state": "dead",
+        "pots": 0,
+        "tier": 0,
+        "player": 2
+      }
+    ],
+    "tick": 2225,
+    "time": 37.083,
+    "timeScale": 1,
+    "stage": {
+      "id": "stage1",
+      "screen": 1,
+      "wave": 1,
+      "phase": "go",
+      "screens": 3
+    },
+    "flow": "gameover",
+    "session": [
+      {
+        "player": 1,
+        "hero": "brann",
+        "lives": 0,
+        "continues": 0,
+        "score": 34,
+        "bot": false,
+        "out": true,
+        "continue": null
+      },
+      {
+        "player": 2,
+        "hero": "seraphine",
+        "lives": 0,
+        "continues": 0,
+        "score": 0,
+        "bot": false,
+        "out": true,
+        "continue": null
+      }
+    ],
+    "quality": "high",
+    "errors": []
+  },
+  "seconds": 10.569
+}

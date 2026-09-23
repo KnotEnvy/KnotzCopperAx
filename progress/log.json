@@ -1,5 +1,9 @@
 [
   {
+    "t": "2026-09-23T10:04:02.594Z",
+    "msg": "Wave A2 started: Brann art fix/elevate, engine QA, look-dev + Stage 1 (Ashen Wilds)"
+  },
+  {
     "t": "2026-09-23T00:01:30.808Z",
     "msg": "Scaffold ready: Vite + Three r186 + postprocessing, GPU headless capture (Edge/ANGLE D3D11), blind-compare + progress tooling"
   }

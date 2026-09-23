@@ -1,5 +1,35 @@
 // Stage 1 — Ashen Wilds: burned village outskirts at blood-red dusk (DESIGN.md §6).
-// Foundation baseline environment; the stage-1 environment agent replaces build()/lighting and extends screens.
+// Environment (look-dev/stage-1 agent): painted dusk sky + far ridges with a burning keep and smoke columns,
+// ruined palisade + watchtower, smouldering thatched huts, gnarled dead trees, wind-swept grass, boulders,
+// fences, a wrecked cart, crows, drifting embers and ash, slanting light shafts, and a rutted/puddled dirt road
+// along the playable belt. Helpers live in ./stage1/**. Wave script (screens) is unchanged.
+import * as THREE from 'three';
+import * as M from '../../render/materials.js';
+import { createFireKit } from '../../render/fire.js';
+import { createAmbient } from '../../render/particles.js';
+import { createShafts } from '../../render/shafts.js';
+import { createGrass, grassPushers } from '../../render/foliage.js';
+import { buildTerrain, terrainH, ROAD } from './stage1/terrain.js';
+import { buildHut } from './stage1/huts.js';
+import { buildPalisade, PALISADE_Z } from './stage1/palisade.js';
+import { treeGeometry, plantTrees } from './stage1/trees.js';
+import { scatterRocks, buildWoodProps } from './stage1/props.js';
+import { buildDistant } from './stage1/distant.js';
+import { buildCrows } from './stage1/crows.js';
+import { rngFrom, fbm2 } from './stage1/geo.js';
+
+const FRAMING = { height: 3.9, lookHeight: 1.6, distance: 13.8 };
+
+const HUTS = [
+  { x: -9.5, z: -9.8, yaw: 0.2, w: 5.2, collapse: 0.5, burning: 0.7, seed: 19 },
+  { x: 4.8, z: -10.4, yaw: 0.12, w: 5.6, d: 4.0, collapse: 0.75, holeU: 1.0, burning: 1, seed: 3 },
+  { x: 17.8, z: -8.4, yaw: -0.25, gutted: true, burning: 0.6, seed: 5 },
+  { x: 28.2, z: -12.8, yaw: -0.3, w: 6.0, d: 4.2, rise: 2.8, collapse: 1.0, holeU: -0.6, burning: 1, seed: 7 },
+  { x: 42.2, z: -9.4, yaw: 0.22, w: 5.2, collapse: 0.35, holeU: 1.2, burning: 0.7, seed: 11 },
+  { x: 55.8, z: -11.9, yaw: -0.12, w: 5.8, collapse: 0.8, burning: 1, seed: 13 },
+  { x: 68.5, z: -9.8, yaw: 0.3, gutted: true, burning: 0.5, seed: 17 },
+];
+
 export default {
   id: 'stage1',
   number: 1,
@@ -8,29 +38,146 @@ export default {
   zBand: [-2.6, 2.6],
   extents: [-3, 56],
   playerStart: { x: 3, z: 0 },
-  lighting: {
-    sky: { top: '#1d1f38', horizon: '#e0703c', bottom: '#2a1410', sunDir: [0.5, 0.08, -1], sunColor: '#ff8a40', sunGlow: 1.3, hazeHeight: 0.35 },
-    sun: { color: '#ffb27a', intensity: 3.4, dir: [0.45, 0.62, 0.64] },
-    hemi: { sky: '#6a78a8', ground: '#5a2a1a', intensity: 0.6 },
-    rim: { color: '#ff7a3a', intensity: 2.6, dir: [0.4, 0.35, -1] },
-    fog: { color: '#6a3a2c', near: 26, far: 110 },
-    env: { intensity: 0.5 },
-    exposure: 1.05,
-  },
+  lighting: { base: 'ashen-dusk' },
   async build(ctx) {
-    const { kit } = ctx;
-    kit.ground(ctx, { x0: -40, x1: 140, z0: -70, z1: 14, colorA: '#2a1a12', colorB: '#6a4428', seed: 3 });
-    kit.hills(ctx, { z: -95, height: 16, color: '#3a1c18', seed: 1, x0: -120, x1: 240 });
-    kit.hills(ctx, { z: -60, height: 7, color: '#2a1612', seed: 4, x0: -100, x1: 220 });
-    kit.rocks(ctx, { count: 70, x0: -20, x1: 90, z0: -30, z1: 10, avoidBand: [-3.2, 3.4], color: '#4a3a32' });
-    kit.rocks(ctx, { count: 18, x0: -5, x1: 60, z0: -3.4, z1: -2.8, scale: [0.3, 0.6], color: '#4a3a32' });
-    kit.deadTrees(ctx, { count: 26, x0: -20, x1: 100, z0: -34, z1: -6 });
-    kit.deadTrees(ctx, { count: 8, x0: -10, x1: 80, z0: 5, z1: 10 });
-    kit.grass(ctx, { count: 500, x0: -20, x1: 90, z0: -14, z1: 8, color: '#7a5a28' });
-    for (const [x, z, yaw] of [[8, -9, 0.2], [22, -12, -0.3], [31, -8, 0.5], [47, -11, 0.1]]) kit.hut(ctx, { x, z, yaw, burning: true });
-    const fl = kit.flicker(ctx, { pos: [22, 2.2, -8.5], color: '#ff7a2a', intensity: 30, distance: 16 });
-    const em = kit.embers(ctx, { rate: 26, x0: -12, x1: 12, z0: -8, z1: 4 });
-    return { update: kit.updaters([fl, em]) };
+    const { game, group } = ctx;
+    const q = ctx.quality || {};
+    const rng = rngFrom(1234);
+    if (game.cameraRig && game.cameraRig.setFraming) game.cameraRig.setFraming(FRAMING);
+
+    const mats = {
+      wood: M.wood({ color: '#3e3129', color2: '#5e4c3e', charColor: '#120e0d', emberIntensity: 5, char: 0.12 }),
+      daub: M.daub({ color: '#6e5e4c', color2: '#8a7662', soot: '#1e1916' }),
+      thatch: M.thatch({ color: '#6e5c40', color2: '#8e7a54', burnt: '#191411', emberIntensity: 6 }),
+      bark: M.bark({ color: '#2a221e', color2: '#4a3e36', charColor: '#120e0d' }),
+      rock: M.rock({ color: '#4e4844', color2: '#6a625a', top: '#5a5438', topAmount: 0.55 }),
+    };
+    const fx = createFireKit({ quality: q });
+    const farFx = createFireKit({ quality: q, fog: false, colors: { smokeCool: '#4a3246', smokeDark: '#23141d', smokeWarm: '#ff6a30' } });
+    const lightSpots = [];
+
+    buildTerrain(ctx);
+    buildDistant(ctx, farFx);
+
+    // ---- huts
+    for (const h of HUTS) {
+      const r = buildHut({ ...h, y: terrainH(h.x, h.z) - 0.04, mats });
+      group.add(r.group);
+      for (const f of r.flames) fx.flame(f.p.toArray(), { height: f.h, intensity: f.I });
+      for (const s of r.smoke) fx.smoke(s.p.toArray(), s);
+      for (const g of r.glows) fx.glow(g.p.toArray(), { size: g.s, color: g.c, intensity: g.I });
+      for (const s of r.sparks) fx.sparks(s.p.toArray(), { count: s.rate, radius: 1.6, rise: 2.6 });
+      lightSpots.push(...r.lights);
+    }
+    buildPalisade(ctx, mats, fx, lightSpots);
+
+    // ---- dead trees (mid-ground frame the belt; far ones stand on the hills behind the palisade)
+    const nearHut = (x, z, r) => HUTS.some((h) => Math.hypot(h.x - x, h.z - z) < r);
+    const tv = [treeGeometry(11, { height: 8.5 }), treeGeometry(23, { height: 7.5 }), treeGeometry(37, { height: 9.5, radius: 0.36 }), treeGeometry(41, { height: 6.5, radius: 0.24 })];
+    const farTv = [treeGeometry(51, { height: 7.5, lod: 1, levels: 2 }), treeGeometry(63, { height: 6.5, lod: 1, levels: 2 })];
+    const mid = [], far = [];
+    for (let x = -26; x < 90; x += 5.5 + rng.next() * 5) {
+      const z = -5.8 - rng.next() * 11;
+      if (nearHut(x, z, 4.8) || Math.abs(z - PALISADE_Z(x)) < 2) continue;
+      mid.push({ v: Math.floor(rng.next() * 4), x, y: terrainH(x, z) - 0.1, z, s: 0.85 + rng.next() * 0.45, yaw: rng.next() * 6.28, tilt: (rng.next() - 0.5) * 0.12 });
+    }
+    for (let i = 0; i < 90; i++) {
+      const x = -70 + rng.next() * 200, z = -26 - rng.next() * 55;
+      far.push({ v: Math.floor(rng.next() * 2), x, y: terrainH(x, z) - 0.2, z, s: 0.8 + rng.next() * 0.7, yaw: rng.next() * 6.28, tilt: (rng.next() - 0.5) * 0.15 });
+    }
+    plantTrees(ctx, mats.bark, tv, mid, 'deadTrees');
+    for (const im of plantTrees(ctx, mats.bark, farTv, far, 'farTrees')) im.castShadow = false; // outside the shadow frustum anyway
+
+    // ---- boulders
+    const rocks = [];
+    const addRock = (x, z, s, o = {}) => rocks.push({ v: Math.floor(rng.next() * 3), x, y: terrainH(x, z) - s * 0.15, z, s, yaw: rng.next() * 6.28, sy: o.sy ?? (0.6 + rng.next() * 0.5), sx: 0.8 + rng.next() * 0.5, tx: (rng.next() - 0.5) * 0.3 });
+    for (let i = 0; i < 46; i++) { const x = -30 + rng.next() * 120, z = -4.2 - rng.next() * 15; if (!nearHut(x, z, 3.5)) addRock(x, z, 0.3 + Math.pow(rng.next(), 2) * 1.3); }
+    for (let i = 0; i < 22; i++) { const x = -20 + rng.next() * 100, z = 3.9 + rng.next() * 4; addRock(x, z, 0.18 + rng.next() * 0.35, { sy: 0.5 }); }
+    for (let i = 0; i < 16; i++) { const x = -10 + rng.next() * 80, z = rng.next() < 0.5 ? -2.9 - rng.next() * 0.6 : 2.9 + rng.next() * 0.6; addRock(x, z, 0.1 + rng.next() * 0.16, { sy: 0.5 }); }
+    for (let i = 0; i < 30; i++) { const x = -60 + rng.next() * 180, z = -24 - rng.next() * 40; addRock(x, z, 0.8 + rng.next() * 2.2); }
+    scatterRocks(ctx, mats.rock, rocks);
+    buildWoodProps(ctx, mats, fx);
+
+    // ---- grass: dense field behind the belt, sparse tufts on the verges, a foreground band at the frame bottom
+    const roadHalf = ROAD.halfWidth + 0.35;
+    const density = (x, z) => {
+      const dz = Math.abs(z - ROAD.z);
+      if (dz < roadHalf) return 0;
+      let d = dz < 3.4 ? 0.18 + (dz - roadHalf) * 0.35 : 1;
+      if (nearHut(x, z, 3.4)) d *= 0.15;
+      const burnt = fbm2(x * 0.08, z * 0.08, 21, 3);
+      d *= 0.35 + 0.65 * Math.min(1, Math.max(0, (0.72 - burnt) * 3));
+      return d;
+    };
+    group.add(createGrass(rng, { x0: -34, x1: 96, z0: -17, z1: 7.6, density: 3.6, densityFn: density, y: terrainH, quality: q, height: [0.4, 0.95],
+      base: '#1f2218', tip: '#8a8a52', dry: '#a8905e', tints: ['#ffffff', '#e0e0c8', '#f0dcb4', '#c0c8a0', '#a8a078', '#8a8a6a'] }));
+    group.add(createGrass(rng, { x0: -60, x1: 130, z0: -44, z1: -17, density: 0.9, chunk: 32, densityFn: (x, z) => (Math.abs(z - PALISADE_Z(x)) < 1 ? 0 : 0.9), y: terrainH, quality: q, height: [0.6, 1.2], blades: 7,
+      base: '#2a261c', tip: '#8a7644', dry: '#a08a5a' }));
+
+    // ---- fire, smoke, sparks, far fires
+    const fxObj = fx.build(); if (fxObj) group.add(fxObj);
+    const farObj = farFx.build(); if (farObj) group.add(farObj);
+
+    // ---- light shafts slanting down from the sun side through the smoke
+    const shafts = [];
+    for (let x = -24; x < 96; x += 7 + rng.next() * 6) shafts.push({ pos: [x, 9 + rng.next() * 2.5, -20 - rng.next() * 7], length: 15 + rng.next() * 6, width: 1.2 + rng.next() * 2.2, intensity: 0.6 + rng.next() * 0.6, seed: rng.next() });
+    const sh = createShafts(shafts, { dir: [-0.42, -0.55, 0.72], color: '#ffb068', intensity: 0.75, quality: q });
+    if (sh) group.add(sh);
+
+    // ---- ambient embers + ash around the camera
+    const embers = createAmbient({ kind: 'ember', count: 420, box: [36, 7, 16], offset: [2, 0.1, -3], quality: q, velocity: [0.9, 0.7, 0.05], size: 0.13, intensity: 6 });
+    const ash = createAmbient({ kind: 'ash', count: 420, box: [36, 9, 18], offset: [2, 0, -3], quality: q, color: '#8a8084', color2: '#3a3238', size: 0.05, intensity: 0.7 });
+    group.add(embers.object, ash.object);
+
+    // ---- crows
+    const perches = [];
+    for (const x of [7.4, 22.6, 38.3, 50.2, -3.1]) perches.push([x, terrainH(x, PALISADE_Z(x)) + 3.55, PALISADE_Z(x), rng.next() * 6]);
+    buildCrows(ctx, [
+      { x: 12, y: 7.6, z: -36, r: 6, n: 4, speed: 0.32 },
+      { x: 44, y: 9.5, z: -52, r: 8, n: 5, speed: -0.26 },
+      { x: -6, y: 6.8, z: -30, r: 4.5, n: 3, speed: 0.38 },
+    ], perches);
+
+    // ---- pooled flicker lights (≤ 2) that follow the nearest fires
+    const lights = [new THREE.PointLight('#ff8a48', 0, 10, 2), new THREE.PointLight('#ff7a3a', 0, 9, 2)];
+    for (const l of lights) group.add(l);
+    const tmp = new THREE.Vector3();
+    const pushTargets = [];
+    let lt = 0;
+
+    const update = (dt, t) => {
+      const cam = game.cameraRig;
+      const fxX = cam ? cam.focus.x : 0;
+      lt += dt;
+      // nearest two fire spots to the camera focus
+      const sorted = lightSpots.slice().sort((a, b) => Math.abs(a.x - fxX) - Math.abs(b.x - fxX));
+      lights.forEach((l, i) => {
+        const s = sorted[i]; if (!s) { l.intensity = 0; return; }
+        if (l.position.distanceToSquared(s) > 4) l.position.copy(s); else l.position.lerp(s, 0.2);
+        const fl = 0.72 + 0.18 * Math.sin(lt * 9.3 + i * 2) * Math.sin(lt * 5.1 + i) + 0.1 * Math.sin(lt * 23.0 + i * 5);
+        l.intensity = (i === 0 ? 20 : 15) * fl;
+      });
+      if (cam && cam.camera) { embers.update(cam.camera, cam.focus, game.renderer ? game.renderer.height : 900); ash.update(cam.camera, cam.focus, game.renderer ? game.renderer.height : 900); }
+      // grass pushers: up to 4 actors nearest the focus
+      pushTargets.length = 0;
+      const actors = game.world && game.world.actors ? game.world.actors : [];
+      for (const a of actors) if ((a.kind === 'hero' || a.kind === 'enemy' || a.kind === 'mount') && !a.removed && a.pos) pushTargets.push(a);
+      pushTargets.sort((a, b) => Math.abs(a.pos.x - fxX) - Math.abs(b.pos.x - fxX));
+      for (let i = 0; i < 4; i++) {
+        const a = pushTargets[i];
+        if (a) grassPushers.value[i].set(a.pos.x, a.pos.z, 0.85, 1); else grassPushers.value[i].set(0, 0, 0, 0);
+      }
+      tmp.set(0, 0, 0);
+    };
+    update(0, 0);
+    return {
+      update,
+      groundAt: (x, z) => terrainH(x, z),
+      dispose() {
+        if (game.cameraRig && game.cameraRig.resetFraming) game.cameraRig.resetFraming();
+        for (const v of grassPushers.value) v.set(0, 0, 0, 0);
+      },
+    };
   },
   screens: [
     { x: [-3, 16], waves: [

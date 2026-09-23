@@ -264,3 +264,191 @@ def groom(sculpt, head_c, roots_dir, region_fn, n=110, seed=11, flow_fn=None, le
         out.append(dict(path=path, width=rng.uniform(*width), thick=rng.uniform(*thick), root_dir=cand[i],
                         normal=Ng[i]))
     return out
+
+
+# ============================================================================ sculpted clump hair (SDF)
+def _side_vectors(path, normal):
+    T = np.gradient(np.asarray(path, float), axis=0)
+    T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9)
+    Sd = np.cross(T, np.tile(normal, (len(path), 1)))
+    Sd /= np.maximum(np.linalg.norm(Sd, axis=1, keepdims=True), 1e-9)
+    return T, Sd
+
+
+def clump_sculpt(clumps, mat="hair", materials=("hair",), detail="hi", nseg=22, grooves=3, split_tips=True,
+                 tip_r=0.0011, k_clump=0.0035, k_mass=0.007, seed=5, tip_frac=0.55, root_frac=0.15):
+    """Heavy stylised hair as ONE watertight SDF volume (manes, beards, horse tails, fur ruffs).
+
+    Each clump from groom() becomes a flattened, tapering tube (width across the flow, thickness off the scalp)
+    smooth-unioned into the mass, so roots fuse into a solid cap while tips separate into points.
+    detail='hi' splits each clump into `grooves` sub-strands (fine grooves for the normal bake) and forks the
+    last third of every clump into two diverging tips; detail='lo' keeps one smooth tube per clump but the same
+    silhouette (forked tips included), for the game mesh. Returns (Sculpt, meta) where meta holds per-clump
+    resampled paths for path_attrs()."""
+    from .sdf import Sculpt, Chain, Union
+    rng = np.random.RandomState(seed)
+    S = Sculpt(materials=list(materials), default_mat=mat)
+    meta = []
+    for ci, c in enumerate(clumps):
+        P = resample_path(c["path"], nseg)
+        T, Sd = _side_vectors(P, c["normal"])
+        w, t = float(c["width"]), float(c["thick"])
+        thick = taper_profile(nseg, t * 0.75, t, tip_frac=tip_frac, root_frac=root_frac)
+        width = taper_profile(nseg, w * 0.8, w, tip_frac=tip_frac * 0.9, root_frac=root_frac)
+        thick = np.maximum(thick, tip_r * 2)
+        width = np.maximum(width, tip_r * 2)
+        ref = Sd[len(P) // 3]
+        parts = []
+        fork_at = int(nseg * rng.uniform(0.58, 0.72)) if split_tips else nseg
+        spread = rng.uniform(0.12, 0.22)
+
+        def tube(Q, wid, thk):
+            sq = float(np.clip(np.mean(wid[:max(2, len(wid) // 2)] / thk[:max(2, len(thk) // 2)]), 1.0, 4.0))
+            r = np.maximum(thk * 0.5, tip_r)
+            return Chain(list(Q), list(r), squash=(sq, 1.0), ref=tuple(ref), margin=0.02)
+
+        def strands(Q, wid, thk, lo_ok=True):
+            if detail == "lo" or grooves <= 1:
+                return [tube(Q, wid, thk)]
+            out = []
+            m = len(Q)
+            _, SdQ = _side_vectors(Q, c["normal"])
+            for g in range(grooves):
+                off = (g - (grooves - 1) / 2) / grooves               # -1/3 .. 1/3 of the width
+                jitter = rng.uniform(-0.12, 0.12)
+                Qg = Q + SdQ * (wid * (off + jitter / grooves))[:, None]
+                Qg = Qg + np.gradient(Q, axis=0) * 0.0                # keep the flow
+                out.append(tube(Qg, wid / grooves * 1.35, thk * rng.uniform(0.82, 1.0)))
+            return out
+
+        base_n = fork_at + 1
+        parts += strands(P[:base_n], width[:base_n], thick[:base_n])
+        if split_tips and fork_at < nseg - 2:
+            tail = P[fork_at:]
+            u = np.linspace(0, 1, len(tail))
+            for sgn in (1, -1):
+                drift = Sd[fork_at:] * (sgn * w * spread * u ** 1.3)[:, None]
+                Qt = tail + drift
+                parts += strands(Qt, width[fork_at:] * 0.66, thick[fork_at:] * 0.84)
+        S.add(Union(*parts, k=k_clump) if len(parts) > 1 else parts[0], k_mass)
+        meta.append(dict(path=P, side=Sd, tangent=T, width=w, thick=t, id=ci))
+    return S, meta
+
+
+def path_attrs(X, meta, chunk=6000):
+    """Per-point attributes from the nearest clump path sample: along (0 root..1 tip), lock_id, lateral
+    (-1..1 across the clump), flow tangent (3). Used by the hair painters and for root->head skin overrides."""
+    X = np.asarray(X, float)
+    Pp = np.concatenate([m["path"] for m in meta])
+    Tt = np.concatenate([m["tangent"] for m in meta])
+    Sd = np.concatenate([m["side"] for m in meta])
+    al = np.concatenate([np.linspace(0, 1, len(m["path"])) for m in meta])
+    lid = np.concatenate([np.full(len(m["path"]), m["id"], float) for m in meta])
+    wid = np.concatenate([np.full(len(m["path"]), m["width"], float) for m in meta])
+    n = len(X)
+    out = dict(along=np.empty(n), lock_id=np.empty(n), lateral=np.empty(n), flow=np.empty((n, 3)))
+    P2 = (Pp ** 2).sum(1)
+    for i in range(0, n, chunk):
+        x = X[i:i + chunk]
+        d2 = (x ** 2).sum(1)[:, None] - 2 * x @ Pp.T + P2[None, :]
+        j = np.argmin(d2, axis=1)
+        out["along"][i:i + chunk] = al[j]
+        out["lock_id"][i:i + chunk] = lid[j]
+        out["lateral"][i:i + chunk] = np.clip(np.sum((x - Pp[j]) * Sd[j], axis=1) / (wid[j] * 0.5), -1, 1)
+        out["flow"][i:i + chunk] = Tt[j]
+    return out
+
+
+def _slerp(a, b, t):
+    a, b = norm(a), norm(b)
+    om = math.acos(max(-1.0, min(1.0, float(np.dot(a, b)))))
+    if om < 1e-5:
+        return a
+    return (math.sin((1 - t) * om) * a + math.sin(t * om) * b) / math.sin(om)
+
+
+def scalp_radius(sculpt, c, dirs, r_max=0.3):
+    """Distance from an interior point c along each unit direction to the first surface exit (ray march)."""
+    dirs = np.asarray(dirs, float)
+    t = np.zeros(len(dirs))
+    done = np.zeros(len(dirs), bool)
+    for _ in range(200):
+        d = sculpt.dist(c + dirs * t[:, None])
+        done |= d >= 0
+        if done.all():
+            break
+        t = np.where(done, t, np.minimum(t + np.maximum(-d, 0.0008), r_max))
+    return t
+
+
+def groom_swept(sculpt, head_c, region_fn, exit_fn, length_fn, n=64, seed=11, width=(0.06, 0.09),
+                thick=(0.02, 0.03), clearance=0.4, clear_add=0.01, arc_steps=10, fall_steps=22, fall_bend=0.3,
+                wave=0.012, wave_len=0.2):
+    """Designed (not simulated) groom for swept-back manes / tails: every clump first ARCS over the scalp from its
+    root direction to exit_fn(root_dir) (a direction on the head, e.g. the nape), hugging the skull at
+    `clearance` x its thickness, then FALLS under gravity with body collision for the rest of length_fn(root_dir).
+    So no clump can ever flop over the face, whatever the proportions. Roots: golden-spiral directions from head_c
+    filtered by region_fn(dir). Returns groom()-compatible clump dicts (path, width, thick, root_dir, normal)."""
+    rng = np.random.RandomState(seed)
+    golden = math.pi * (3 - math.sqrt(5))
+    cand = []
+    N = n * 8
+    for i in range(N):
+        z = 1 - 2 * (i + 0.5) / N
+        r = math.sqrt(max(0, 1 - z * z))
+        a = i * golden
+        d = V(math.cos(a) * r, math.sin(a) * r, z)
+        if region_fn(d):
+            cand.append(d)
+    cand = np.array(cand)
+    if len(cand) > n:
+        cand = cand[np.linspace(0, len(cand) - 1, n).astype(int)]
+    m = len(cand)
+    W = rng.uniform(*width, size=m)
+    TH = rng.uniform(*thick, size=m)
+    LEN = np.array([length_fn(d) for d in cand]) * rng.uniform(0.9, 1.08, size=m)
+    ts = np.linspace(0, 1, arc_steps + 1)
+    DIRS = np.array([[_slerp(d0, exit_fn(d0), t) for t in ts] for d0 in cand])          # (m, k, 3)
+    rr = scalp_radius(sculpt, head_c, DIRS.reshape(-1, 3)).reshape(m, -1)
+    lift = TH[:, None] * clearance + clear_add * ts[None, :] ** 1.5
+    ARC = head_c + DIRS * (rr + lift)[..., None]
+    ARC[:, 0] = head_c + DIRS[:, 0] * (rr[:, 0] + TH * 0.15)[:, None]
+    arc_len = np.linalg.norm(np.diff(ARC, axis=1), axis=2).sum(axis=1)
+    rest = np.maximum(LEN - arc_len, 0.02)
+    ds = rest / fall_steps
+    P = ARC[:, -1].copy()
+    v = norm_rows(ARC[:, -1] - ARC[:, -2])
+    clear = TH * 0.55 + clear_add
+    g = V(0, 0, -1)
+    falls = []
+    for k in range(fall_steps):
+        v = norm_rows(v * (1 - fall_bend) + g * fall_bend)
+        P = P + v * ds[:, None]
+        for _ in range(3):
+            dd = sculpt.dist(P) - clear
+            bad = dd < 0
+            if not bad.any():
+                break
+            gr = sculpt.grad(P[bad])
+            P[bad] -= gr * dd[bad][:, None]
+            vb = v[bad]
+            v[bad] = norm_rows(vb - gr * np.minimum(np.sum(vb * gr, axis=1), 0)[:, None])
+        clear = clear + clear_add * 0.35 / fall_steps
+        falls.append(P.copy())
+    FALL = np.stack(falls, axis=1)
+    NRM = sculpt.grad(ARC[:, 0])
+    out = []
+    for i in range(m):
+        path = np.concatenate([ARC[i], FALL[i]])
+        nrm = NRM[i]
+        if wave > 0:
+            T = np.gradient(path, axis=0)
+            T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9)
+            side = np.cross(T, np.tile(nrm, (len(path), 1)))
+            side /= np.maximum(np.linalg.norm(side, axis=1, keepdims=True), 1e-9)
+            sl = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
+            ph = rng.uniform(0, 2 * math.pi)
+            amp = wave * np.clip((sl - arc_len[i] * 0.7) / 0.12, 0, 1)
+            path = path + side * (amp * np.sin(sl / wave_len * 2 * math.pi + ph))[:, None]
+        out.append(dict(path=path, width=float(W[i]), thick=float(TH[i]), root_dir=cand[i], normal=nrm))
+    return out

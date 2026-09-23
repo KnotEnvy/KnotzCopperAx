@@ -41,18 +41,21 @@ RICASSO = 0.10           # leather-wrapped ricasso length above the guard
 GRIP_TOP, GRIP_BOT = 0.046, -0.262
 POMMEL_Z = -0.300
 MATS = ["iron", "bronze", "leather_dark", "leather", "rune"]
+# Heroic read at gameplay distance (~180 px tall hero): a broad slab of a blade, not a realistic 7 cm longsword.
+WS = 1.55                # blade / ricasso / guard-block width scale
+GS = 1.22                # quillon span scale
 
 
 def width_fn(s):
     """Full blade width along s (0 base .. 1 tip): broad, slight waist, long taper, then the point."""
-    w = 0.074 - 0.006 * math.sin(min(s / 0.5, 1.0) * math.pi) - 0.022 * max(0.0, s - 0.35) / 0.53
-    if s > 0.88:
-        w *= max(0.0, 1.0 - (s - 0.88) / 0.12) ** 0.75
+    w = (0.074 - 0.005 * math.sin(min(s / 0.5, 1.0) * math.pi) - 0.016 * max(0.0, s - 0.35) / 0.53) * WS
+    if s > 0.86:
+        w *= max(0.0, 1.0 - (s - 0.86) / 0.14) ** 0.7
     return max(w, 0.0005)
 
 
 def thick_fn(s):
-    t = 0.0105 - 0.004 * s
+    t = 0.0145 - 0.005 * s
     if s > 0.9:
         t *= max(0.15, 1.0 - (s - 0.9) / 0.1)
     return t
@@ -66,17 +69,17 @@ def hilt_sculpt():
     S = Sculpt(materials=MATS, default_mat="bronze")
     # ---- crossguard: flattened bar, quillons curling toward the blade with knot terminals
     for sx in (1, -1):
-        pts = [V(0, 0, GUARD_Z), V(sx * 0.06, 0, GUARD_Z - 0.002), V(sx * 0.105, 0, GUARD_Z + 0.004),
-               V(sx * 0.14, 0, GUARD_Z + 0.02), V(sx * 0.155, 0, GUARD_Z + 0.042)]
-        S.add(Chain(pts, [0.016, 0.013, 0.011, 0.0105, 0.0095], squash=(0.72, 1.0), ref=(0, 1, 0)), 0.006, mat="bronze")
-        tc = V(sx * 0.150, 0, GUARD_Z + 0.058)
+        pts = [V(0, 0, GUARD_Z), V(sx * 0.06 * GS, 0, GUARD_Z - 0.002), V(sx * 0.105 * GS, 0, GUARD_Z + 0.004),
+               V(sx * 0.14 * GS, 0, GUARD_Z + 0.02), V(sx * 0.155 * GS, 0, GUARD_Z + 0.042)]
+        S.add(Chain(pts, [0.019, 0.016, 0.0135, 0.012, 0.011], squash=(0.72, 1.0), ref=(0, 1, 0)), 0.006, mat="bronze")
+        tc = V(sx * 0.150 * GS, 0, GUARD_Z + 0.058)
         S.add(Torus(tc, 0.015, 0.0062, basis(V(0, 1, 0), V(1, 0, 0))[:, [1, 2, 0]]), 0.004, mat="bronze")
         S.add(Sphere(tc + V(-sx * 0.004, 0, 0.002), 0.0085), 0.004, mat="bronze")
         # ridge along the top of each arm
-        S.add(Chain([V(sx * 0.03, 0, GUARD_Z + 0.012), V(sx * 0.1, 0, GUARD_Z + 0.014),
-                     V(sx * 0.138, 0, GUARD_Z + 0.03)], 0.0042), 0.004, mat="bronze")
+        S.add(Chain([V(sx * 0.03 * GS, 0, GUARD_Z + 0.014), V(sx * 0.1 * GS, 0, GUARD_Z + 0.016),
+                     V(sx * 0.138 * GS, 0, GUARD_Z + 0.032)], 0.0048), 0.004, mat="bronze")
     # central block with the knot boss on both faces
-    S.add(RoundBox(V(0, 0, GUARD_Z + 0.002), V(0.034, 0.02, 0.026), r=0.008), 0.008, mat="bronze")
+    S.add(RoundBox(V(0, 0, GUARD_Z + 0.002), V(0.034 * WS, 0.022, 0.028), r=0.009), 0.008, mat="bronze")
     for sy in (1, -1):
         c = V(0, sy * 0.021, GUARD_Z + 0.004)
         M = basis(V(1, 0, 0), V(0, 0, 1))
@@ -89,15 +92,15 @@ def hilt_sculpt():
         S.sub(Sphere(c + V(0, sy * 0.008, 0), 0.0035), 0.001)
     # ---- ricasso leather wrap + parrying lugs
     r0 = BLADE_Z0 + 0.012
-    S.add(RoundBox(V(0, 0, r0 + RICASSO / 2), V(0.036, 0.0085, RICASSO / 2), r=0.006), 0.002, mat="leather_dark")
+    S.add(RoundBox(V(0, 0, r0 + RICASSO / 2), V(0.036 * WS, 0.0105, RICASSO / 2), r=0.006), 0.002, mat="leather_dark")
     for k in range(6):   # wrap bands
         z = r0 + 0.008 + k * (RICASSO - 0.012) / 5
-        S.add(RoundBox(V(0, 0, z), V(0.0372, 0.0098, 0.0042), r=0.004), 0.0015, mat="leather_dark")
+        S.add(RoundBox(V(0, 0, z), V(0.0372 * WS, 0.0118, 0.0042), r=0.004), 0.0015, mat="leather_dark")
     for sx in (1, -1):
-        base = V(sx * 0.034, 0, r0 + RICASSO + 0.004)
+        base = V(sx * 0.034 * WS, 0, r0 + RICASSO + 0.004)
         S.add(Chain([base, base + V(sx * 0.02, 0, -0.006), base + V(sx * 0.03, 0, -0.022)],
                     [0.0075, 0.005, 0.0022], squash=(0.6, 1.0), ref=(0, 1, 0)), 0.004, mat="bronze")
-    S.add(RoundBox(V(0, 0, r0 + RICASSO + 0.004), V(0.0385, 0.0105, 0.0045), r=0.003), 0.002, mat="bronze")
+    S.add(RoundBox(V(0, 0, r0 + RICASSO + 0.004), V(0.0385 * WS, 0.0125, 0.0045), r=0.003), 0.002, mat="bronze")
     # ---- grip: core + spiral leather wrap + bronze rings
     S.add(Capsule(V(0, 0, GRIP_BOT), V(0, 0, GRIP_TOP), 0.0155), 0.0, mat="leather_dark")
     n = 160
@@ -169,7 +172,7 @@ def build(args):
                                         stations=st_lo, fuller=(0.03, 0.72, 0.24, 0.0))
     # ---------------------------------------------------------------- hilt HI / LO (SDF)
     S = hilt_sculpt()
-    lo_b, hi_b = V(-0.19, -0.05, POMMEL_Z - 0.07), V(0.19, 0.05, BLADE_Z0 + RICASSO + 0.06)
+    lo_b, hi_b = V(-0.23, -0.05, POMMEL_Z - 0.07), V(0.23, 0.05, BLADE_Z0 + RICASSO + 0.06)
     hilt_hi = pipeline.sculpt_mesh(S, "hilt_hi", 0.0009 if fast else 0.00045, lo_b, hi_b)
     hilt_lo = pipeline.lowpoly(S, "hilt_lo", 0.0016, args.weapon_hilt_tris if hasattr(args, "weapon_hilt_tris") else 2300,
                                lo_b, hi_b)

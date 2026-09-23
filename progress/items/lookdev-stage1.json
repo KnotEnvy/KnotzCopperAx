@@ -1,0 +1,16 @@
+{
+  "id": "lookdev-stage1",
+  "title": "Look-dev + Stage 1: Ashen Wilds",
+  "wave": "A",
+  "status": "building",
+  "iter": 1,
+  "score": null,
+  "verdict": null,
+  "gap": "",
+  "note": "Round 1: rebuilding render look (lighting presets, sky, grade, fog/shafts, materials lib) and Stage 1 environment",
+  "shots": [],
+  "clips": [],
+  "history": [],
+  "created": "2026-09-23T10:04:02.757Z",
+  "updated": "2026-09-23T10:04:50.858Z"
+}
