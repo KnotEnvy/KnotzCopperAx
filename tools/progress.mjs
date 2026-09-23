@@ -11,8 +11,10 @@
 // Paths for --shot/--clip must be relative to the project root (they are served by vite at /<path>).
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '..');
+// fileURLToPath decodes %20 (the project path contains a space; URL.pathname would write to "JavaScript%20Games").
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = path.join(root, 'progress');
 const itemsDir = path.join(dir, 'items');
 fs.mkdirSync(itemsDir, { recursive: true });

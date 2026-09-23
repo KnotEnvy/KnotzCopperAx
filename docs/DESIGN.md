@@ -19,7 +19,15 @@ A 3D side-scrolling fantasy beat-'em-up in Three.js. It's a spiritual successor 
 | Magic | **EARTH** — 4 levels | **FIRE** — 6 levels | **STORM/LIGHTNING** — 3 levels |
 | HP / speed | 100 / 1.0 | 85 / 1.2 (best jump) | 120 / 0.85 (small hurtbox) |
 
-**Magic ladder.** Each blue pot fills one bar, up to the hero's max bars. Casting consumes ALL bars, and the spell's tier equals the bars spent. Higher tiers are longer, bigger, and screen-clearing, with a full-screen cinematic. The camera pulls back, time slows for a beat, the world darkens, and the hero is lit by the spell.
+**Magic ladder (authentic GA thresholds, uneven with dead zones).**
+- Brann holds 6 pots: tier 1 = 1–2 pots, T2 = 3–4, T3 = 5, T4 = 6.
+- Seraphine holds 9: T1 = 1–4, T2 = 5, T3 = 6, T4 = 7, T5 = 8, T6 = 9.
+- Gorrim holds 4: T1 = 1, T2 = 2–3, T3 = 4.
+- Tier damage to every enemy on screen runs 4/8/16/24/32/40.
+- The HUD shows **numbered tier boxes that fill with pot icons**, not one bar per pot.
+- **Tap Magic** spends everything (GA1). **Hold Magic** scrolls down to a lower tier and spends only its cost (GA2 modern option).
+- Higher tiers are longer, bigger, and screen-clearing, with a full-screen cinematic. The camera pulls back, time slows for a beat, the world darkens, and the hero is lit by the spell. Close-up cut-ins of burning or shocked enemy faces appear on T3+.
+- 2P: if both players cast within 0.5 s, it becomes a combined **Knot Surge** team spell.
 - Brann EARTH: L1 *Tremor Shards* (ground cracks with spikes) · L2 *Stone Pillars* (a row of basalt columns erupts) · L3 *Boulder Rain* · L4 *Mountain's Wrath* (a colossal stone titan's fist smashes down; the whole screen quakes).
 - Seraphine FIRE: L1 *Flare Burst* · L2 *Fire Serpents* (twin homing flames) · L3 *Pillar Blaze* · L4 *Inferno Wave* · L5 *Drake of Cinders* (a fire dragon sweeps the screen) · L6 *Phoenix Sun* (a vast phoenix dives and the screen goes white-gold).
 - Gorrim STORM: L1 *Crackle* (bolts strike nearby foes) · L2 *Chain Tempest* (chain lightning plus a storm cloud) · L3 *Thunder Anvil* (a giant hammer of lightning slams from the sky).
@@ -30,13 +38,15 @@ Buttons: **Light**, **Heavy**, **Jump**, **Magic**, **Dodge**. Movement: 8-way o
 - Keyboard P2: Arrows move · Numpad1 light · Numpad2 heavy · Numpad3 jump · Numpad5 magic · Numpad0 dodge · NumpadEnter start.
 - Gamepad (standard mapping): X/□ light · Y/△ heavy · A/✕ jump · B/○ dodge · RB/R1 magic · LB/L1 dodge alt · Start.
 
-Classic moves (all heroes). These are mandatory because they define Golden Axe:
-- **Light string.** 3–4 hits, and the last hit knocks down. It is the attack-attack-attack cadence.
-- **Close grab and throw.** Walking into a stunned or close foe plus Light starts a pommel/knee beat. Light again or a direction throws the foe, and the throw hits others.
-- **Run.** Double-tap left/right. **Running attack** is a shoulder barge or flying kick. **Running jump attack** is a big leaping slash.
-- **Jump attack.** A diving down-thrust that can hit downed (OTG) foes.
-- **Back attack.** Light+Jump together hits behind (pommel or elbow) for crowd escape.
-- **Magic.** Uses the pots.
+Classic moves (all heroes). These are mandatory, faithful to the GA research in `docs/GOLDEN_AXE_NOTES.md`:
+- **Light string with two branches.** A combo only continues if the first hit connects.
+  - *At range:* swing, swing, then a thrust or chop that knocks down.
+  - *Close to a foe:* swing, swing, pommel knock, pommel knock, then a kick or **throw** (hold ← or → to aim it). A thrown foe damages the enemies it hits.
+- **Run.** Double-tap left/right. Each hero has a **unique dash attack** with its own priority: Brann's shoulder barge (low), Seraphine's flying kick (high, widest reach), Gorrim's headbutt. If two dashes meet (a Longmoan-type dash vs yours), they **dash-clash**.
+- **Jump attack.** A jumping slash that always knocks down. Jump height is fixed. Dash then jump gives the long leap.
+- **Death Stab.** Dash → jump → Light at the apex. A huge downward skull-splitting stab with big damage. Foes try to sidestep it in depth, and skeletons can do it to you.
+- **Back attack** (Light+Jump together). A signature high-damage move that always knocks down. Brann and Seraphine do an overhead swirl behind them; Gorrim does a long invulnerable backward roll-stab. It is disabled while mounted.
+- **Magic.** Uses the pots (see the ladder above).
 
 Modern additions:
 - **Heavy** (hold to charge, 3 levels of charge with a flash). Heavy after 2 lights is a **launcher**, and jump-cancel into **air combos** is possible. Heavy in the air is a **slam** that ground-bounces.
@@ -82,7 +92,8 @@ Each stage runs 3–6 "screens". Each screen locks the camera until its wave cle
 ## 7. Structure, rules, scoring
 - Title screen with an **attract mode** (AI demo play), then mode select: **Arcade** (1–2P), **Duel** (endless gauntlet arena, the Genesis "Duel" analogue), and Options (volume, difficulty, controls, graphics quality).
 - **Character select.** A 3D stage with the three heroes lit by torchlight. Each player picks independently.
-- Health bar per player. Health is split into segments like the original (bar blocks), plus a smooth modern bar. **Lives: 3 per credit. Continues: 3** (arcade 10 s countdown). Food restores health; pots feed magic.
+- **Life bars** follow GA: 3 bars per life at 16 HP each. Hits chip part of a bar, and a modern smooth drain plus damage-ghost shows inside the blocks. Per-hero defence: Gorrim takes ×0.85 damage and Seraphine ×1.1. **Lives: 3 per credit. Continues: 3.** When a player dies, their HUD slot counts down "CONTINUE? 9…0" while the partner keeps playing. Drop-in is allowed at any time, you may switch hero on continue, and GAME OVER uses big gold lettering. Food (meat) restores bars up to the cap of 3; pots feed magic.
+- **End-of-game YOUR STRENGTH / CLASS screen.** Shows score and deaths per stage. Strength = 30 + stage-weighted kill value / (deaths + 1), and ring-out kills count ×2. It has a letter-class ladder (A+++ … F) with a joke "percent of players" column, a sword cursor on your class, and "PERFECT!" for a no-death run. A per-stage rating (F…AA, SA) appears on the stage-clear tally.
 - **Score.** Points per hit (scaled by the move), KO bonus, combo/style multiplier, pots collected, time bonus, no-damage screen bonus, and stage-clear tally. Top-10 local high scores with initials.
 - **Environmental interactions.** Breakable crates, urns, and fences drop loot. Burning braziers can be kicked over to ignite foes. Cliff and edge ring-outs. Spike traps. Hanging lanterns and chains react to hits. Grass and cloth react to wind and to magic shockwaves. Puddles splash.
 
@@ -95,3 +106,18 @@ Each stage runs 3–6 "screens". Each screen locks the camera until its wave cle
 ## 9. Quality bar (critics compare against these)
 - **Core feel and feature completeness.** Golden Axe (arcade 1989), Golden Axe II, Revenge of Death Adder, and the Mega Drive port.
 - **Modern polish.** Streets of Rage 4 (hit feel and juice), TMNT: Shredder's Revenge (readability and co-op), Absolum (fantasy beat-'em-up art direction), Trine 5 (2.5D fantasy lighting and environments), Double Dragon Gaiden, and top Three.js showcase projects.
+
+## 10. Canon corrections & additions from research (authoritative; see docs/GOLDEN_AXE_NOTES.md)
+- **Mount rules.** No back attack or Death Stab while riding. Grunts jump-slash riders off. Ogres grab and toss unmounted players. The Cluckhorn tail whip has a turn-around wind-up. Drakes stand still while breathing. Only one Cinderwyrm fireball can be in flight at a time. Knights and ogres cannot ride. Beasts are lost between stages, and a player can dismount at will (Dodge+Jump).
+- **Thieves' Night (camps after stages 1–4).** While the heroes sleep, blue thieves steal pots from the players' current stock. Kick them before they escape to get the pots back plus extras. Green thieves bring meat (+2 bars, capped at 3). The last camp before the throne is a quiet rationing beat.
+- **Morvane Deathcoil script.** He forms from a swarm of snakes around his helmet on a pile of bones. His crouch plants a homing spark that crawls along the ground, and the crouch is his vulnerable window. He summons 4 elite purple skeletons. The captive Queen and her consort hang chained above the arena and are lowered at the end. Phase 2: after knocking a player down he casts that hero's own spell back, and his sparks split into 6. Finale: the Copper Ax tears free of his grip and impales him.
+- **Set pieces.**
+  - Opening: a dying messenger begs you on. A parchment-map interlude between stages shows the route; the tortoise swims and the eagle is revealed.
+  - Warnings and ambushes: a mid-stage sunset warns of the boss. A pincer ambush has a cleft you can hide in. Bosses wait until their grunts die.
+  - Traversal: villagers flee a mounted raider. A gap needs a dash-jump. **Ring-outs on pits and water in stages 2, 4, and 5** as well as the eagle. The stage 3 eagle delivers the heroes to the Serpent Keep. Statues come alive, and enemies burst through doors. A boulder chase rolls toward the camera in stage 4.
+  - Props and prisoners: crates with power-ups, destructible enemy projectiles, and rescuable chained prisoners who give an extra life.
+- **Elite ranks with our own pun.** Copper-corrosion titles: Sgt. Tarnish → Lt. Verdigris → Col. Patina → Gen. Oxide. Knights can't run or ride, and each of their hits costs a full bar. White skeletons are basic; purple skeletons use the full hero moveset at double damage.
+- **Duel mode.** 12 hand-authored escalating rounds, 8 life bars, no magic or healing, and enemy life bars on the HUD. Plus a 2P versus sub-mode.
+- **Co-op extras.** Relay throws. The **Partner Launch** (the GA3 "human slingshot": grab your partner and hurl them as a projectile). Combined Knot Surge team magic.
+- **Arcade flavour.** KO'd foes linger briefly and collapse. There are visceral grunts and screams. Credits gag: a grunt bats the credit text into the sky, and pots spell out END. The character select is staged in giant skeletal hands. HUD stage numbering follows the arcade (action stages and camps numbered 1–9).
+- **Stretch or hard mode.** A dungeon stage and the Death Bringer-style true final boss, plus a branching route choice on the map.
