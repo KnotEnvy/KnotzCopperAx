@@ -1,10 +1,13 @@
-"""Grudgebrand — Brann Stormhewn's two-handed greatsword (original design).
+"""Grudgebrand - Brann Stormhewn's two-handed greatsword (original design), round 2.
 
-Dark hammered steel blade with a bright polished edge bevel, a fuller carrying ember-glowing grudge runes,
-battle nicks; leather-wrapped ricasso with parrying lugs; bronze crossguard with knot-work boss and curled
-quillons; long leather grip with bronze rings; heavy bronze wheel pommel with an engraved knot.
+A real greatsword silhouette: ~1.40 m overall, a broad 9 -> 7.4 cm blade with a wide fuller carrying ember-glowing
+grudge runes and a bright polished edge bevel, battle nicks; a big STRAIGHT bronze crossguard (34 cm, squared
+flared terminals, knot-work boss on a langet block that sleeves the blade root); a 30 cm two-hand leather grip with
+bronze rings; a heavy bronze wheel pommel with an engraved knot. (r1 had curled quillons and a dark blade: it read
+as a sabre/rapier.)
 
-Grip point (right hand, just under the guard) at the origin, blade along +Z (Blender) = +Y (glTF).
+Grip point (right hand, just under the guard) at the origin, blade along +Z (Blender) = +Y (glTF); the left hand
+goes ~0.14 m below it (GRIP_L_Z) on the same axis.
 Run standalone:  blender -b --factory-startup -P blender/build_weapon_grudgebrand.py -- [--fast]
 (also called at the end of build_hero_brann.py).
 Outputs public/assets/models/weapon_grudgebrand.glb + public/assets/textures/brann_grudgebrand_*.png.
@@ -34,28 +37,26 @@ OUT_MODELS = os.path.join(ROOT, "public", "assets", "models")
 OUT_TEX = os.path.join(ROOT, "public", "assets", "textures")
 
 # ---------------------------------------------------------------------------- dimensions (metres)
-GUARD_Z = 0.066          # crossguard centre
-BLADE_Z0 = 0.078         # blade base (inside the guard)
-BLADE_LEN = 1.13
-RICASSO = 0.10           # leather-wrapped ricasso length above the guard
-GRIP_TOP, GRIP_BOT = 0.046, -0.262
-POMMEL_Z = -0.300
+GUARD_Z = 0.058          # crossguard centre
+BLADE_Z0 = 0.070         # blade base (inside the guard)
+BLADE_LEN = 0.995        # tip at ~1.065
+GRIP_TOP, GRIP_BOT = 0.044, -0.262
+GRIP_L_Z = -0.14         # left-hand grip point (two-hand hold)
+POMMEL_Z = -0.298        # pommel centre; end button bottom ~ -0.35 -> overall ~1.41 m
+GUARD_HALF = 0.172       # crossguard half span
 MATS = ["iron", "bronze", "leather_dark", "leather", "rune"]
-# Heroic read at gameplay distance (~180 px tall hero): a broad slab of a blade, not a realistic 7 cm longsword.
-WS = 1.55                # blade / ricasso / guard-block width scale
-GS = 1.22                # quillon span scale
 
 
 def width_fn(s):
-    """Full blade width along s (0 base .. 1 tip): broad, slight waist, long taper, then the point."""
-    w = (0.074 - 0.005 * math.sin(min(s / 0.5, 1.0) * math.pi) - 0.016 * max(0.0, s - 0.35) / 0.53) * WS
-    if s > 0.86:
-        w *= max(0.0, 1.0 - (s - 0.86) / 0.14) ** 0.7
+    """Full blade width along s (0 base .. 1 tip): 9 cm at the root, straight taper to 7.4 cm, then the point."""
+    w = 0.090 - 0.016 * min(s, 0.82) / 0.82
+    if s > 0.82:
+        w *= max(0.0, 1.0 - (s - 0.82) / 0.18) ** 0.72
     return max(w, 0.0005)
 
 
 def thick_fn(s):
-    t = 0.0145 - 0.005 * s
+    t = 0.0128 - 0.0042 * s
     if s > 0.9:
         t *= max(0.15, 1.0 - (s - 0.9) / 0.1)
     return t
@@ -67,88 +68,83 @@ def half_w(s):
 
 def hilt_sculpt():
     S = Sculpt(materials=MATS, default_mat="bronze")
-    # ---- crossguard: flattened bar, quillons curling toward the blade with knot terminals
+    # ---- crossguard: a heavy straight bar (flattened across the blade flat), squared flared terminals
     for sx in (1, -1):
-        pts = [V(0, 0, GUARD_Z), V(sx * 0.06 * GS, 0, GUARD_Z - 0.002), V(sx * 0.105 * GS, 0, GUARD_Z + 0.004),
-               V(sx * 0.14 * GS, 0, GUARD_Z + 0.02), V(sx * 0.155 * GS, 0, GUARD_Z + 0.042)]
-        S.add(Chain(pts, [0.019, 0.016, 0.0135, 0.012, 0.011], squash=(0.72, 1.0), ref=(0, 1, 0)), 0.006, mat="bronze")
-        tc = V(sx * 0.150 * GS, 0, GUARD_Z + 0.058)
-        S.add(Torus(tc, 0.015, 0.0062, basis(V(0, 1, 0), V(1, 0, 0))[:, [1, 2, 0]]), 0.004, mat="bronze")
-        S.add(Sphere(tc + V(-sx * 0.004, 0, 0.002), 0.0085), 0.004, mat="bronze")
-        # ridge along the top of each arm
-        S.add(Chain([V(sx * 0.03 * GS, 0, GUARD_Z + 0.014), V(sx * 0.1 * GS, 0, GUARD_Z + 0.016),
-                     V(sx * 0.138 * GS, 0, GUARD_Z + 0.032)], 0.0048), 0.004, mat="bronze")
-    # central block with the knot boss on both faces
-    S.add(RoundBox(V(0, 0, GUARD_Z + 0.002), V(0.034 * WS, 0.022, 0.028), r=0.009), 0.008, mat="bronze")
+        pts = [V(0, 0, GUARD_Z), V(sx * 0.06, 0, GUARD_Z), V(sx * 0.12, 0, GUARD_Z + 0.002),
+               V(sx * (GUARD_HALF - 0.016), 0, GUARD_Z + 0.005)]
+        S.add(Chain(pts, [0.0165, 0.0135, 0.0122, 0.0125], squash=(0.78, 1.0), ref=(0, 1, 0)), 0.006, mat="bronze")
+        tc = V(sx * (GUARD_HALF - 0.008), 0, GUARD_Z + 0.006)
+        S.add(RoundBox(tc, V(0.011, 0.0145, 0.022), r=0.005), 0.005, mat="bronze")          # flared block end
+        S.add(Sphere(tc + V(sx * 0.009, 0, 0), 0.0105), 0.004, mat="bronze")                  # end cap
+        S.sub(Torus(tc + V(sx * 0.0115, 0, 0), 0.0062, 0.0013,
+                    np.stack([V(0, 1, 0), V(0, 0, 1), V(sx, 0, 0)], axis=1)), 0.0008)       # engraved ring
+        # raised ridges along the top and bottom edges of each arm
+        for dz in (0.0105, -0.0105):
+            S.add(Chain([V(sx * 0.045, 0, GUARD_Z + dz), V(sx * 0.12, 0, GUARD_Z + dz + 0.002),
+                         V(sx * (GUARD_HALF - 0.022), 0, GUARD_Z + dz * 1.15 + 0.004)], 0.0036), 0.003, mat="bronze")
+    # central langet block (sleeves the blade root) with the knot boss on both faces
+    S.add(RoundBox(V(0, 0, GUARD_Z + 0.012), V(0.050, 0.0215, 0.034), r=0.009), 0.008, mat="bronze")
+    for sx in (1, -1):   # langet points running up onto the blade
+        S.add(Chain([V(sx * 0.03, 0, GUARD_Z + 0.03), V(sx * 0.018, 0, GUARD_Z + 0.07)], [0.0105, 0.004],
+                    squash=(0.9, 1.0), ref=(0, 1, 0)), 0.006, mat="bronze")
     for sy in (1, -1):
-        c = V(0, sy * 0.021, GUARD_Z + 0.004)
-        M = basis(V(1, 0, 0), V(0, 0, 1))
+        c = V(0, sy * 0.0205, GUARD_Z + 0.012)
         M = np.stack([V(1, 0, 0), V(0, 0, 1), V(0, sy, 0)], axis=1)
-        S.add(Ellipsoid(c, V(0.024, 0.024, 0.006), M), 0.004, mat="bronze")
+        S.add(Ellipsoid(c, V(0.027, 0.027, 0.006), M), 0.004, mat="bronze")
         for i in range(3):   # triquetra-like knot of three interleaved rings
             a = i * 2 * math.pi / 3 + math.pi / 2
-            cc = c + (V(math.cos(a), 0, math.sin(a)) * 0.0095) + V(0, sy * 0.004, 0)
-            S.add(Torus(cc, 0.0085, 0.0019, M), 0.0012, mat="bronze")
-        S.sub(Sphere(c + V(0, sy * 0.008, 0), 0.0035), 0.001)
-    # ---- ricasso leather wrap + parrying lugs
-    r0 = BLADE_Z0 + 0.012
-    S.add(RoundBox(V(0, 0, r0 + RICASSO / 2), V(0.036 * WS, 0.0105, RICASSO / 2), r=0.006), 0.002, mat="leather_dark")
-    for k in range(6):   # wrap bands
-        z = r0 + 0.008 + k * (RICASSO - 0.012) / 5
-        S.add(RoundBox(V(0, 0, z), V(0.0372 * WS, 0.0118, 0.0042), r=0.004), 0.0015, mat="leather_dark")
-    for sx in (1, -1):
-        base = V(sx * 0.034 * WS, 0, r0 + RICASSO + 0.004)
-        S.add(Chain([base, base + V(sx * 0.02, 0, -0.006), base + V(sx * 0.03, 0, -0.022)],
-                    [0.0075, 0.005, 0.0022], squash=(0.6, 1.0), ref=(0, 1, 0)), 0.004, mat="bronze")
-    S.add(RoundBox(V(0, 0, r0 + RICASSO + 0.004), V(0.0385 * WS, 0.0125, 0.0045), r=0.003), 0.002, mat="bronze")
-    # ---- grip: core + spiral leather wrap + bronze rings
-    S.add(Capsule(V(0, 0, GRIP_BOT), V(0, 0, GRIP_TOP), 0.0155), 0.0, mat="leather_dark")
-    n = 160
-    pts, pts2 = [], []
+            cc = c + (V(math.cos(a), 0, math.sin(a)) * 0.0105) + V(0, sy * 0.004, 0)
+            S.add(Torus(cc, 0.0095, 0.0021, M), 0.0012, mat="bronze")
+        S.sub(Sphere(c + V(0, sy * 0.008, 0), 0.0038), 0.001)
+    # ---- grip: two-hand length, core + spiral leather wrap + bronze rings (top, between the hands, bottom)
+    S.add(Capsule(V(0, 0, GRIP_BOT), V(0, 0, GRIP_TOP), 0.0168), 0.0, mat="leather_dark")
+    n = 200
+    pts = []
     for i in range(n + 1):
         t = i / n
         z = GRIP_BOT + 0.01 + (GRIP_TOP - GRIP_BOT - 0.02) * t
-        a = t * 2 * math.pi * 13
-        pts.append(V(math.cos(a) * 0.0155, math.sin(a) * 0.0155, z))
-    S.add(Chain(pts, 0.0036, margin=0.02), 0.002, mat="leather_dark")
-    for z in (GRIP_TOP, (GRIP_TOP + GRIP_BOT) / 2 - 0.02, GRIP_BOT):
-        S.add(Torus(V(0, 0, z), 0.0168, 0.0042), 0.0015, mat="bronze")
+        a = t * 2 * math.pi * 15
+        pts.append(V(math.cos(a) * 0.0168, math.sin(a) * 0.0168, z))
+    S.add(Chain(pts, 0.0038, margin=0.02), 0.002, mat="leather_dark")
+    for z in (GRIP_TOP - 0.002, (GRIP_TOP + GRIP_BOT) / 2 - 0.03, GRIP_BOT):
+        S.add(Torus(V(0, 0, z), 0.0182, 0.0046), 0.0015, mat="bronze")
     # ---- pommel: heavy wheel with a knot, end button
     pc = V(0, 0, POMMEL_Z)
-    Mp = np.stack([V(1, 0, 0), V(0, 0, 1), V(0, 1, 0)], axis=1)       # wheel plane = XZ (faces ±Y)
-    S.add(Capsule(V(0, 0, GRIP_BOT - 0.004), pc + V(0, 0, 0.03), 0.0125), 0.006, mat="bronze")
-    S.add(Ellipsoid(pc, V(0.043, 0.043, 0.0185), Mp), 0.006, mat="bronze")
-    S.add(Torus(pc, 0.037, 0.0085, Mp), 0.004, mat="bronze")
+    Mp = np.stack([V(1, 0, 0), V(0, 0, 1), V(0, 1, 0)], axis=1)       # wheel plane = XZ (faces +-Y)
+    S.add(Capsule(V(0, 0, GRIP_BOT - 0.004), pc + V(0, 0, 0.03), 0.0135), 0.006, mat="bronze")
+    S.add(Ellipsoid(pc, V(0.047, 0.047, 0.021), Mp), 0.006, mat="bronze")
+    S.add(Torus(pc, 0.041, 0.0092, Mp), 0.004, mat="bronze")
     for sy in (1, -1):
-        c = pc + V(0, sy * 0.017, 0)
+        c = pc + V(0, sy * 0.019, 0)
         for i in range(3):
             a = i * 2 * math.pi / 3 + math.pi / 2
-            cc = c + V(math.cos(a), 0, math.sin(a)) * 0.011
-            S.sub(Torus(cc, 0.0105, 0.0018, np.stack([V(1, 0, 0), V(0, 0, 1), V(0, sy, 0)], axis=1)), 0.0008)
-        S.add(Sphere(c + V(0, sy * 0.003, 0), 0.0075), 0.003, mat="bronze")
-    S.add(Sphere(pc + V(0, 0, -0.046), 0.011), 0.006, mat="bronze")
+            cc = c + V(math.cos(a), 0, math.sin(a)) * 0.012
+            S.sub(Torus(cc, 0.0115, 0.0019, np.stack([V(1, 0, 0), V(0, 0, 1), V(0, sy, 0)], axis=1)), 0.0008)
+        S.add(Sphere(c + V(0, sy * 0.003, 0), 0.0082), 0.003, mat="bronze")
+    S.add(Sphere(pc + V(0, 0, -0.05), 0.012), 0.006, mat="bronze")
     return S
 
 
 # ---------------------------------------------------------------------------- painters
 def p_blade(c, pal):
-    """Dark hammered steel, bright polished edge bevel, darker fuller, faint blue-black temper, runes glow."""
+    """Bright hammered steel with a mirror edge bevel, a darker satin fuller, faint blue temper; runes glow."""
     u = c.attr("blade_u")          # -1..1 across
     rune = c.paint("rune")
-    base = shaders.srgb(82, 84, 92)
+    base = shaders.srgb(172, 176, 184)
     n1 = c.noise(14.0, 3, 71)
     n2 = c.noise(160.0, 2, 72)
-    rgb = np.tile(base, (c.n, 1)) * (1.0 + 0.12 * n1 + 0.05 * n2)[:, None]
-    edge = shaders.smooth01(np.abs(u), 0.80, 0.94)
-    rgb = shaders.mix(rgb, shaders.srgb(196, 200, 206), edge)
-    fuller = shaders.smooth01(0.2 - np.abs(u), 0.0, 0.08)
-    rgb = shaders.mix(rgb, rgb * 0.55, fuller * 0.7)
-    rgb = shaders.mix(rgb, shaders.srgb(58, 64, 82), 0.25 * shaders.smooth01(n1, 0.2, 0.7))
+    rgb = np.tile(base, (c.n, 1)) * (1.0 + 0.08 * n1 + 0.04 * n2)[:, None]
+    edge = shaders.smooth01(np.abs(u), 0.80, 0.93)
+    rgb = shaders.mix(rgb, shaders.srgb(226, 230, 236), edge)
+    fuller = shaders.smooth01(0.22 - np.abs(u), 0.0, 0.05)
+    rgb = shaders.mix(rgb, shaders.srgb(108, 112, 124), fuller * 0.85)
+    rgb = shaders.mix(rgb, shaders.srgb(120, 130, 156), 0.18 * shaders.smooth01(n1, 0.25, 0.75))   # temper
     rgb = shaders.mix(rgb, shaders.srgb(70, 30, 18), rune)                      # scorched groove
-    rough = 0.36 + 0.1 * n1 - 0.2 * edge + 0.25 * rune
-    metal = 1.0 - 0.9 * rune
+    rough = 0.34 + 0.08 * n1 - 0.16 * edge + 0.1 * fuller + 0.25 * rune
+    # metalness < 1 on the flat: a dark arena env would render a pure metal black at gameplay distance
+    metal = (0.62 + 0.3 * edge + 0.1 * fuller) * (1.0 - 0.9 * rune)
     emit = rune
-    return shaders.out(c.n, rgb, np.clip(rough, 0.1, 0.9), metal, emit)
+    return shaders.out(c.n, rgb, np.clip(rough, 0.1, 0.9), np.clip(metal, 0, 1), emit)
 
 
 def build(args):
@@ -162,17 +158,17 @@ def build(args):
     # ---------------------------------------------------------------- blade HI / LO (bmesh)
     st_hi = np.concatenate([np.linspace(0, 0.88, 300), np.linspace(0.88, 1.0, 60)[1:]])
     blade_hi, co_hi = weapon.blade_mesh("blade_hi", BLADE_Z0, BLADE_LEN, width_fn, thick_fn, n_half=36,
-                                        stations=st_hi, fuller=(0.03, 0.72, 0.24, 0.42))
+                                        stations=st_hi, fuller=(0.05, 0.74, 0.25, 0.45))
     strokes = weapon.rune_strokes(seed=11, n=8, s0=0.13, s1=0.62, cell_u=0.13)
     weapon.engrave(blade_hi, co_hi, strokes, BLADE_LEN, half_w, width=0.0024, depth=0.0006)
     weapon.nick_edges(blade_hi, co_hi, seed=5, n=6, depth=0.0035, width=0.011, length=BLADE_LEN)
     meshutil.add_float_attr(blade_hi, "blade_u", co_hi[:, 1])
     st_lo = np.array([0, 0.06, 0.16, 0.28, 0.40, 0.52, 0.64, 0.74, 0.82, 0.88, 0.93, 0.97, 1.0])
     blade_lo, co_lo = weapon.blade_mesh("blade_lo", BLADE_Z0, BLADE_LEN, width_fn, thick_fn, n_half=4,
-                                        stations=st_lo, fuller=(0.03, 0.72, 0.24, 0.0))
+                                        stations=st_lo, fuller=(0.05, 0.74, 0.25, 0.0))
     # ---------------------------------------------------------------- hilt HI / LO (SDF)
     S = hilt_sculpt()
-    lo_b, hi_b = V(-0.23, -0.05, POMMEL_Z - 0.07), V(0.23, 0.05, BLADE_Z0 + RICASSO + 0.06)
+    lo_b, hi_b = V(-GUARD_HALF - 0.03, -0.05, POMMEL_Z - 0.075), V(GUARD_HALF + 0.03, 0.05, GUARD_Z + 0.1)
     hilt_hi = pipeline.sculpt_mesh(S, "hilt_hi", 0.0009 if fast else 0.00045, lo_b, hi_b)
     hilt_lo = pipeline.lowpoly(S, "hilt_lo", 0.0016, args.weapon_hilt_tris if hasattr(args, "weapon_hilt_tris") else 2300,
                                lo_b, hi_b)
@@ -187,7 +183,7 @@ def build(args):
     report["uv_fill"] = pipeline.pack_atlas(los, margin=0.006)
 
     # ---------------------------------------------------------------- materials, bake
-    pal = dict(bronze=shaders.srgb(206, 148, 76), bronze_patina=shaders.srgb(66, 128, 104), bronze_patina_amt=0.7,
+    pal = dict(bronze=shaders.srgb(214, 152, 74), bronze_patina=shaders.srgb(66, 128, 104), bronze_patina_amt=0.55,
                leather_dark=shaders.srgb(58, 36, 26), leather_dark_worn=shaders.srgb(120, 84, 60),
                iron=shaders.srgb(92, 94, 100))
     shaders.assign_bake_materials(hilt_hi, S.materials, prefix="wk_")

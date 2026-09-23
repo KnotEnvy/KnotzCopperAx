@@ -115,6 +115,44 @@ things that must move independently (kilt/skirt strips, mane, capes, hands). Aft
 7. **Export**: `pipeline.final_material` (one Principled material), `strip_for_export`, `meshutil.join`,
    `pipeline.export_glb(path, [armature, mesh])` (+Y up, skins, rest-position armature, 4 influences, no anim).
 
+## 4.1 Colour and value blocking (mandatory — Brann r1 FAILED on this)
+A character must read at gameplay distance (~180 px tall, AgX tone mapping, which **desaturates and lifts**) as
+**4+ clearly separated value groups**, the way Dota/Smite/SoR4 heroes do. In r1 Brann was one tan value head to toe
+(tan skin, tan leather kilt, tan boots, a "black" mane that measured neutral grey under its sheen) and lost the
+blind comparison at a glance. Rules:
+- Plan the value ladder first and write it as a comment above `PAL`. Brann: skin (bronze, albedo luma ~43%) >
+  crimson tartan kilt (~27%) > near-black leather harness/bracers/boots (~12-17%) > blue-black mane (~6%);
+  metals (bronze, steel) are the bright accents, fur a neutral grey-brown.
+- Neighbouring big shapes must differ in **value**, not just hue (a red kilt next to tan skin at the same
+  value still blobs together in greyscale). Rec.709 luma of saturated reds is low: crimson needs R ~200 to sit at
+  mid value.
+- Push saturation ~15-25% above the look you want: AgX pulls it back (lit skin albedo (172,112,78) rendered
+  as (179,136,113)).
+- Black hair: albedo ~(13,15,22) with roughness 0.6-0.75 and a small cool sheen (`hair_sheen` ~0.3,
+  `hair_hi` blue-grey). Low roughness + a grey sheen = grey hair at distance. No high-frequency
+  noise/cross-hatched micro normals on hair (reads as snakeskin/latex).
+- Painters read tunables from `PAL`: `<key>_rough`, `<key>_hi`, `<key>_hi_amt` (hair mass / brows),
+  `hair_sheen`, `tartan=(period, [(offset, width, rgb), ...])` (woven sett on `cloth`, world-space around the
+  hips), `browpaint` paint channel (painted brow hair under the sculpted brow), `scar` (pale, glossier, no dark
+  cavity — deep scar grooves bake a dark AO line that reads as dirt).
+- `gear.kilt_sculpt(..., strip_mats=("cloth",), flap_mat="leather_dark")` switches the strips from leather to
+  cloth (default = the r1 mixed leather strips).
+- **Verify**: viewer `view=game&grey=1` capture + `__KCA.viewer.probe()` (per-group mean L* of the rendered
+  pixels at named body points; groups should differ by >= ~10 L*).
+
+## 4.2 Weapons
+`lib/weapon.py`: `blade_mesh` (exact swept section, fuller, point), `rune_strokes` + `engrave` (emissive runes),
+`nick_edges`; hilts are SDF sculpts baked like characters. Grip point (dominant hand) at the origin, blade +Z in
+Blender (= +Y glTF), flat facing ±Y, edges ±X. Read at gameplay distance first:
+- A two-handed greatsword (Grudgebrand): ~1.40 m overall, blade 9 -> 7.4 cm with a wide fuller, a big STRAIGHT
+  crossguard (~34 cm) with block terminals, a ~30 cm two-hand grip + heavy pommel. Curled quillons read as a
+  sabre/rapier; a thin dark blade reads as a rapier.
+- Steel: bright albedo (~170-230), metalness ~0.6-0.9 (a pure metal renders black in a dark arena env).
+- Two-hand hold: left-hand grip point at weapon-local y = -0.14 (`GRIP_L_Z`). Both fists are sculpted `grip`.
+  The socket convention is NOT mirrored (+X = character right for both sockets), so a left fist on the same grip
+  must use the weapon frame half-turned about the blade axis (`Qw * Ry(180)`), otherwise the wrist needs ~170 deg
+  of twist (see `twoHandIK` in `tools/viewer.js`).
+
 ## 5. Rig contract (see `docs/ARCHITECTURE.md` §2/§3 — the source of truth)
 
 - Names exactly: `root, hips, spine, chest, neck, head [jaw], clavicle_L/R, upperarm_L/R, forearm_L/R, hand_L/R,
@@ -184,7 +222,10 @@ own list; clips for creatures use the same character-space axis convention (+X f
 
 - **Viewer** `/tools/viewer.html?model=<glb>&weapon=<glb>&pose=rest|apose|lunge|armsup|crouch|twist|ready&view=
   front|three-quarter|side|back|face|face-front|bust|hand|weapon|game&channel=albedo|normal|rough|metal|ao
-  &turntable=1&bones=1&wire=1&bg=studio|dusk` (supports `tools/capture.mjs`; `window.__KCA.viewer`).
+  &turntable=1&bones=1&wire=1&bg=studio|dusk&grey=1&lgrip=-0.14` (supports `tools/capture.mjs`;
+  `window.__KCA.viewer.{setPose, setView, probe, ik}`). `pose=ready` is a two-handed guard solved by IK (both arms
+  onto the grip, sword roll searched for minimal wrist strain, forearm absorbs pronation); `info().ik` reports miss
+  distance / reach / wrist strain. `grey=1` = greyscale value check; `probe()` = value groups (see §4.1).
 - **Clay previews** (`--preview head|full|hands`) to iterate on sculpt shape in ~20–90 s before any bake.
 - Build reports in `blender/out/`.
 

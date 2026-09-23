@@ -5,28 +5,32 @@
 export const PRESETS = {
   // Stage 1 — Ashen Wilds: blood-red dusk over a burned village. Sun low ahead-right; violet zenith; smoke haze.
   'ashen-dusk': {
+    // Value structure (r2): SKY + FIRE carry the saturated warm; the fight belt is a dark, cool ash grey-violet;
+    // combatants are lifted by an actor-only key + a pixel-width sun-gold silhouette rim, so every fighter reads as a
+    // lit shape against a darker, cooler ground (≥ 3:1). Distance falls off into blue-violet haze (cool counter-colour).
     sky: {
-      zenith: '#12132c', top: '#3b2a5c', horizon: '#a8506c', horizonSun: '#ff7a3c', bottom: '#241414',
-      sunDir: [0.3, 0.058, -1], sunColor: '#ff8a48', sunDisc: '#ffd890', sunDiscIntensity: 11, sunSize: 0.017, sunGlow: 1.25, hazeHeight: 0.4,
-      clouds: { cover: 0.58, color: '#2e2040', lit: '#ff7c50', scale: 1, speed: 0.0025, opacity: 0.94, band: [0.0, 0.035, 0.28, 0.62], stretch: [0.28, 1] },
+      zenith: '#0a0a1e', top: '#2c1432', horizon: '#9a2222', horizonSun: '#ff5418', bottom: '#1a0c0e',
+      sunDir: [0.3, 0.058, -1], sunColor: '#ff5e24', sunDisc: '#ffc27a', sunDiscIntensity: 11, sunSize: 0.017, sunGlow: 1.35, hazeHeight: 0.34,
+      clouds: { cover: 0.62, color: '#1e0c16', lit: '#ff4a22', scale: 1, speed: 0.0025, opacity: 0.95, band: [0.0, 0.035, 0.28, 0.62], stretch: [0.28, 1] },
     },
-    sun: { color: '#ffcf9e', intensity: 4.2, dir: [0.64, 0.66, 0.3], shadow: true, radius: 4, frustum: [-17, 17, 15, -11] },
-    fill: { color: '#4f5ed8', intensity: 0.5, dir: [-0.7, 0.3, 0.65] },
-    hemi: { sky: '#40438a', ground: '#22160f', intensity: 0.32 },
-    rim: { color: '#ff7a3a', intensity: 2.6, dir: [0.35, 0.06, -1] },
-    fog: { color: '#4a4262', near: 30, far: 340,
-      height: { density: 0.032, base: 0, falloff: 0.3, start: 22, max: 0.72, color: '#584c6a' },
-      sun: { color: '#ffa04a', strength: 0.62, power: 22 },
-      depthGrade: { start: 2.5, end: 25, dim: 0.42, desat: 0.4, tint: '#6a5a90' } },
-    env: { intensity: 0.26 },
+    sun: { color: '#ffd6b4', intensity: 2.3, dir: [0.64, 0.66, 0.3], shadow: true, radius: 4, frustum: [-17, 17, 15, -11] },
+    fill: { color: '#4a58d0', intensity: 0.42, dir: [-0.7, 0.3, 0.65] },
+    hemi: { sky: '#464a92', ground: '#16121a', intensity: 0.5 },
+    rim: { color: '#ff6a2a', intensity: 0.7, dir: [0.35, 0.06, -1] },
+    fog: { color: '#2e3050', near: 30, far: 320,
+      height: { density: 0.034, base: 0, falloff: 0.3, start: 22, max: 0.74, color: '#3c3a5c' },
+      sun: { color: '#ff6a2e', strength: 0.4, power: 20 },
+      depthGrade: { start: 2.5, end: 25, dim: 0.46, desat: 0.45, tint: '#4c4c86' } },
+    env: { intensity: 0.1 },
     exposure: 1.0,
     tonemap: 'agx',
-    grade: { saturation: 1.16, contrast: 1.2, vibrance: 0.12, lift: [0.0, 0.0, 0.015], gamma: [1, 1, 1.02], gain: [1.03, 1.0, 0.96],
-      shadowTint: [0.4, 0.46, 0.66], highlightTint: [0.58, 0.5, 0.42], split: 0.22 },
+    grade: { saturation: 1.02, contrast: 1.2, vibrance: 0.1, lift: [0.0, 0.0, 0.018], gamma: [1, 1, 1.03], gain: [1.02, 1.0, 0.98],
+      shadowTint: [0.38, 0.44, 0.7], highlightTint: [0.6, 0.5, 0.4], split: 0.34 },
     bloom: { intensity: 1.05, threshold: 1.2, smoothing: 0.35, radius: 0.75 },
-    vignette: { offset: 0.26, darkness: 0.58 },
-    grain: 0.03,
-    character: { rim: '#ffb46e', intensity: 1.5, power: 2.4, floor: 0.06, base: 0.25 },
+    vignette: { offset: 0.26, darkness: 0.6 },
+    grain: 0.02,
+    character: { rim: '#ffae4a', intensity: 0.3, power: 3.2, floor: 0.08, base: 0.3, edge: 3.8, width: 3.3, maxNdv: 0.6,
+      key: { color: '#ffd4a8', intensity: 1.7, dir: [0.45, 0.72, 0.75] }, ambient: '#7a84c0', ambientIntensity: 0.07 },
     wind: { dir: [1, 0.12], strength: 0.7, gust: 1 },
   },
   // Stage 2 — Shellback Crossing: misty lake morning, soft cool key, jade haze.
@@ -83,6 +87,6 @@ export const PRESETS = {
     hemi: { sky: '#26305a', ground: '#140e0a', intensity: 0.35 },
     rim: { color: '#7890d0', intensity: 1.6, dir: [0.2, 0.5, -1] },
     fog: { color: '#0e1220', near: 20, far: 120 },
-    grade: { saturation: 1.08, contrast: 1.1, split: 0.22 },
+    grade: { saturation: 1.02, contrast: 1.1, split: 0.22 },
   },
 };

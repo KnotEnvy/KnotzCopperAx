@@ -1,22 +1,56 @@
-// Character readability: a view-space Fresnel rim (biased toward the stage's rim-light side) plus a small ambient
-// floor, injected into every actor material so heroes and enemies always separate from the background, whatever
-// the stage lighting does. Renderer applies it automatically to hero/enemy/boss/mount actors (their `modelRoot`,
-// or `view` when there is no model). Opt out per material with material.userData.noCharacterLook = true.
+// Character readability ("character light rig"): every hero/enemy/boss/mount material gets, on top of the scene
+// lighting, (1) a pixel-width SILHOUETTE RIM — a sun-coloured edge whose width is measured in screen pixels
+// (fwidth of N·V), so it stays a crisp 2–3 px line at game distance instead of vanishing like a plain Fresnel —
+// biased toward the rim-light side, (2) a soft Fresnel glow, (3) an actor-only KEY light (unshadowed lambert, like a
+// light-linked character key in film/games) so combatants can be lit brighter than the ground they stand on, and
+// (4) a small ambient floor. Renderer applies it automatically to hero/enemy/boss/mount actors (their `modelRoot`).
+// Opt out per material with material.userData.noCharacterLook = true.
 // The emissive hit-flash in combat/Combatant.js keeps working (it drives material.emissive; this adds on top).
 //
-//   charUniforms.kRimColor / kRimParams (intensity, power, ambient floor, non-directional share) — set by Lighting.apply
-//   charUniforms.kRimDir — view-space direction toward the rim light, refreshed every frame by Lighting.update
-//   applyCharacterLook(root, { strength })  strength scales the rim (heroes 1, enemies ~0.7)
+//   charUniforms.kRimColor / kRimParams (fresnel intensity, power, ambient floor, non-directional share) — Lighting.apply
+//   charUniforms.kRimEdge  (edge intensity, width px, max N·V, interior-crease suppression)             — Lighting.apply
+//   charUniforms.kKeyColor (colour × intensity) / kKeyAmb (flat actor ambient, linear rgb)               — Lighting.apply
+//   charUniforms.kRimDir / kKeyDir — view-space directions, refreshed every frame by Lighting.update
+//   applyCharacterLook(root, { strength })  strength scales the rim (heroes/enemies/bosses 1, mounts 0.9)
 //   boostRim(root, amount)                  transient per-actor rim boost (e.g. hit confirm, magic cast glow)
+//   preset.character = { rim, intensity, power, floor, base, edge, width, maxNdv,
+//                        key: { color, intensity, dir:[x,y,z] (world, toward the light) }, ambient: '#hex', ambientIntensity }
 import * as THREE from 'three';
 
 export const charUniforms = {
   kRimColor: { value: new THREE.Color('#ffc090') },
   kRimParams: { value: new THREE.Vector4(0.8, 3.0, 0.05, 0.35) },
+  kRimEdge: { value: new THREE.Vector4(1.2, 2.5, 0.5, 0.0) },
   kRimDir: { value: new THREE.Vector3(0, 0.4, -1).normalize() },
+  kKeyColor: { value: new THREE.Color(0, 0, 0) },
+  kKeyDir: { value: new THREE.Vector3(0.5, 0.6, 0.6).normalize() },
+  kKeyAmb: { value: new THREE.Color(0, 0, 0) },
 };
+/** World-space key direction (toward the light); Lighting.update converts it to view space each frame. */
+export const charKeyWorldDir = new THREE.Vector3(0.5, 0.6, 0.6).normalize();
 
 const LIT = (m) => m && (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshToonMaterial);
+
+const FRAG = /* glsl */`{
+  vec3 kcv = normalize(vViewPosition);
+  float kndv = clamp(dot(normal, kcv), 0.0, 1.0);
+  // actor-only key + ambient (unshadowed): lifts combatants above the ground's value
+  float kkl = max(dot(normal, kKeyDir), 0.0);
+  outgoingLight += diffuseColor.rgb * (kKeyColor * (0.12 + 0.88 * kkl) + kKeyAmb);
+  // screen-space direction bias: brightest on the rim-light side and along top edges, never fully off
+  vec2 kn2 = normal.xy / max(length(normal.xy), 1e-4);
+  vec2 krd = normalize(kRimDir.xy + vec2(0.0, 0.55) + vec2(1e-4, 0.0));
+  float kcd = mix(kRimParams.w, 1.0, smoothstep(-0.55, 0.75, dot(kn2, krd)));
+  // soft Fresnel glow
+  float kcf = pow(1.0 - kndv, kRimParams.y);
+  // pixel-width silhouette edge: N·V falls to 0 at the silhouette; fwidth(N·V) = its change per pixel
+  float kfw = max(fwidth(kndv), 1e-4);
+  float kedge = 1.0 - smoothstep(kRimEdge.y * kfw * 0.45, kRimEdge.y * kfw, kndv);
+  kedge *= 1.0 - smoothstep(kRimEdge.z * 0.6, kRimEdge.z, kndv);
+  outgoingLight += kRimColor * kcd * kRimK * (kcf * kRimParams.x + kedge * kRimEdge.x);
+  outgoingLight = max(outgoingLight, diffuseColor.rgb * kRimParams.z);
+}
+`;
 
 export function applyCharacterLook(root, { strength = 1 } = {}) {
   if (!root) return;
@@ -33,25 +67,27 @@ export function applyCharacterLook(root, { strength = 1 } = {}) {
       const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
       m.onBeforeCompile = (shader, r) => {
         if (prev) prev.call(m, shader, r);
-        shader.uniforms.kRimColor = charUniforms.kRimColor;
-        shader.uniforms.kRimParams = charUniforms.kRimParams;
-        shader.uniforms.kRimDir = charUniforms.kRimDir;
+        for (const u in charUniforms) shader.uniforms[u] = charUniforms[u];
         shader.uniforms.kRimK = k;
         shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', '#include <common>\nuniform vec3 kRimColor;\nuniform vec4 kRimParams;\nuniform vec3 kRimDir;\nuniform float kRimK;')
-          .replace('#include <opaque_fragment>', `{
-  vec3 kcv = normalize(vViewPosition);
-  float kcf = pow(1.0 - clamp(dot(normal, kcv), 0.0, 1.0), kRimParams.y);
-  float kcd = mix(kRimParams.w, 1.0, smoothstep(-0.25, 0.65, dot(normal, kRimDir)));
-  outgoingLight += kRimColor * kcf * kcd * kRimParams.x * kRimK;
-  outgoingLight = max(outgoingLight, diffuseColor.rgb * kRimParams.z);
-}
-#include <opaque_fragment>`);
+          .replace('#include <common>', '#include <common>\nuniform vec3 kRimColor;\nuniform vec4 kRimParams;\nuniform vec4 kRimEdge;\nuniform vec3 kRimDir;\nuniform float kRimK;\nuniform vec3 kKeyColor;\nuniform vec3 kKeyDir;\nuniform vec3 kKeyAmb;')
+          .replace('#include <opaque_fragment>', FRAG + '#include <opaque_fragment>');
       };
-      m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|kcaChar';
+      m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|kcaChar2';
       m.needsUpdate = true;
     }
   });
+}
+
+/** Push preset.character into the shared uniforms (called by Lighting.apply). */
+export function setCharacterLook(c = {}) {
+  charUniforms.kRimColor.value.set(c.rim || '#ffc090');
+  charUniforms.kRimParams.value.set(c.intensity ?? 0.7, c.power ?? 3, c.floor ?? 0.04, c.base ?? 0.35);
+  charUniforms.kRimEdge.value.set(c.edge ?? 1.2, c.width ?? 2.5, c.maxNdv ?? 0.5, 0);
+  const key = c.key || {};
+  charUniforms.kKeyColor.value.set(key.color || '#ffffff').multiplyScalar(key.intensity ?? 0);
+  charKeyWorldDir.fromArray(key.dir || [0.5, 0.6, 0.6]).normalize();
+  charUniforms.kKeyAmb.value.set(c.ambient || '#ffffff').multiplyScalar(c.ambientIntensity ?? 0);
 }
 
 /** Multiply the rim of every character material under root (1 = normal). */
@@ -63,7 +99,7 @@ export function boostRim(root, amount = 1) {
   });
 }
 
-const ROLE = { hero: 1, boss: 0.8, enemy: 0.7, mount: 0.7 };
+const ROLE = { hero: 1, boss: 1, enemy: 1, mount: 0.9 };
 /** Called by Renderer each frame: patch any new actor model (cheap flag check per actor). */
 export function lookForActors(world) {
   if (!world || !world.actors) return;

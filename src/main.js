@@ -104,8 +104,9 @@ async function boot() {
 async function routeStage(game) {
   const players = [{ player: 0, heroId: params.p1 || 'brann', bot: params.botMask[0] }];
   if (params.p2) players.push({ player: 1, heroId: params.p2, bot: params.botMask[1] });
-  const pots = params.num('pots', 0);
-  for (const p of players) if (pots) p.magic = pots;
+  // &pots=N sets every hero's starting pots; without it, bots start with 3 so bot=1 runs show magic like attract mode.
+  const pots = params.num('pots', -1);
+  for (const p of players) { if (pots >= 0) p.magic = pots; else if (p.bot) p.magic = 3; }
   if (game.session) {
     game.session.reset();
     for (const p of players) game.session.join(p.player, p.heroId, { bot: p.bot });

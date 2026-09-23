@@ -85,7 +85,7 @@ def p_skin(c, pal):
     # warm SSS zones: blush masks, ridges on thin skin (ears, nose, knuckles), concavities go red
     blush = np.clip(c.paint("blush") + 0.5 * c.paint("warm"), 0, 1)
     rgb = mix(rgb, warm, 0.55 * blush)
-    rgb = mix(rgb, rgb * np.array([1.06, 0.74, 0.66]), 0.8 * c.cav)
+    rgb = mix(rgb, rgb * np.array([1.06, 0.74, 0.66]), 0.8 * c.cav * (1 - 0.75 * np.clip(c.paint("scar") * 1.5, 0, 1)))
     rgb = mix(rgb, rgb * np.array([1.10, 1.06, 0.98]), 0.35 * c.ridge)
     # painterly value gradient: lighter up top, a little darker & cooler toward the feet
     z = c.P[:, 2]
@@ -99,12 +99,17 @@ def p_skin(c, pal):
     lips = c.paint("lips")
     rgb = mix(rgb, pal.get("lips", srgb(150, 78, 66)), 0.75 * lips)
     scar = c.paint("scar")
-    rgb = mix(rgb, pal.get("scar", srgb(206, 150, 128)), 0.8 * scar)
+    rgb = mix(rgb, pal.get("scar", srgb(206, 150, 128)), 0.85 * np.clip(scar * 1.2, 0, 1))
+    # painted brow hair: fine strands along x (the sculpted brow sits on top; this gives a hairy, soft edge)
+    bp = c.paint("browpaint")
+    if bp.any():
+        strands = 0.5 + 0.5 * np.sin(c.P[:, 0] * 900.0 + 40.0 * c.P[:, 2] + 3.0 * c.noise(120.0, 2, 14))
+        rgb = mix(rgb, pal.get("brow", srgb(30, 24, 22)), np.clip(bp * (0.55 + 0.4 * strands), 0, 0.92))
     # war paint / tattoo channel (optional)
     tat = c.paint("tattoo")
     if tat.any():
         rgb = mix(rgb, pal.get("tattoo", srgb(40, 50, 70)), 0.85 * tat)
-    rough = 0.56 - 0.1 * c.paint("oily") + 0.08 * st - 0.14 * lips - 0.15 * scar + 0.04 * n2
+    rough = pal.get("skin_rough", 0.56) - 0.1 * c.paint("oily") + 0.08 * st - 0.14 * lips - 0.2 * scar + 0.04 * n2 + 0.2 * bp
     return out(c.n, rgb, np.clip(rough, 0.25, 0.9))
 
 
@@ -157,10 +162,11 @@ def p_hairmass(c, pal, base_key="hair"):
     base = pal.get(base_key, srgb(34, 31, 36))
     rgb = np.tile(base, (c.n, 1))
     n1 = c.noise(30.0, 3, 21)
-    rgb *= (1.0 + 0.25 * n1)[:, None]
-    rgb = mix(rgb, rgb * 0.55, c.cav)
-    rgb = mix(rgb, pal.get("hair_hi", srgb(78, 72, 80)), 0.35 * c.ridge)
-    return out(c.n, rgb, 0.48)
+    rgb *= (1.0 + 0.2 * n1)[:, None]
+    rgb = mix(rgb, rgb * 0.6, c.cav)
+    hi = pal.get(base_key + "_hi", pal.get("hair_hi", srgb(78, 72, 80)))
+    rgb = mix(rgb, hi, pal.get(base_key + "_hi_amt", 0.35) * c.ridge)
+    return out(c.n, rgb, pal.get(base_key + "_rough", 0.48))
 
 
 def p_brow(c, pal):
@@ -209,8 +215,8 @@ def p_mane(c, pal, key="hair"):
     rgb *= (0.84 + 0.32 * rnd)[:, None]
     wob = c.noise(26.0, 2, 41)
     streak = 0.5 + 0.5 * np.sin(lat * 7.0 * math.pi + wob * 4.0 + rnd * 6.0)
-    fine = 0.5 + 0.5 * np.sin(lat * 19.0 * math.pi + wob * 7.0)
-    rgb *= (0.80 + 0.22 * streak + 0.08 * fine)[:, None]
+    fine = 0.5 + 0.5 * np.sin(lat * 9.0 * math.pi + wob * 3.0 + rnd * 2.0)
+    rgb *= (0.84 + 0.16 * streak + 0.06 * fine)[:, None]
     Ld = np.array([0.30, -0.55, 0.78])
     Ld /= np.linalg.norm(Ld)
     Vw = np.array([0.0, -1.0, 0.25])
@@ -220,12 +226,13 @@ def p_mane(c, pal, key="hair"):
     th = np.sum(F * Hh, axis=1)
     kk = np.sqrt(np.clip(1 - th * th, 0, 1)) ** 60
     lit = np.clip(c.N @ Ld + 0.25, 0, 1)
-    rgb = mix(rgb, hi, np.clip(0.55 * kk * lit * (0.55 + 0.45 * streak), 0, 1))
+    rgb = mix(rgb, hi, np.clip(pal.get(key + "_sheen", 0.55) * kk * lit * (0.55 + 0.45 * streak), 0, 1))
     rgb *= (1 - 0.32 * smooth01(np.abs(lat), 0.55, 1.0))[:, None]                 # clump edges tuck into shade
     rgb *= (0.62 + 0.38 * smooth01(along, 0.0, 0.14))[:, None]                    # roots in shadow
     rgb = mix(rgb, rgb * 0.6, c.cav * 0.8)
-    rough = 0.44 + 0.14 * (1 - streak) + 0.08 * along
-    return out(c.n, rgb, np.clip(rough, 0.3, 0.75))
+    r0 = pal.get(key + "_rough", 0.44)
+    rough = r0 + 0.12 * (1 - streak) + 0.08 * along
+    return out(c.n, rgb, np.clip(rough, 0.3, 0.9))
 
 
 def p_leather(c, pal, key="leather"):
@@ -276,10 +283,32 @@ def p_iron(c, pal):
     return p_metal(c, pal, "iron")
 
 
+def tartan(u, v, base, sett):
+    """Woven tartan: warp and weft stripe patterns averaged (twill). sett = (period, [(offset, width, rgb), ...])
+    in metres; u/v in metres (around the body, height)."""
+    period, stripes = sett
+
+    def axis(t):
+        col = np.tile(np.asarray(base, float), (len(t), 1))
+        f = np.mod(t, period)
+        for off, w, rgb in stripes:
+            d = np.abs(np.mod(f - off + period / 2, period) - period / 2)
+            m = smooth01(w * 0.5 - d, -0.0012, 0.0012)
+            col = mix(col, rgb, m)
+        return col
+    return 0.5 * (axis(u) + axis(v))
+
+
 def p_cloth(c, pal):
     base = pal.get("cloth", srgb(118, 32, 26))
     n1 = c.noise(10.0, 3, 61)
-    rgb = np.tile(base, (c.n, 1)) * (1.0 + 0.18 * n1)[:, None]
+    sett = pal.get("tartan")
+    if sett is not None:
+        P = c.P
+        u = np.arctan2(P[:, 0], -(P[:, 1] - 0.015)) * 0.22            # arc length around the hips
+        rgb = tartan(u, P[:, 2], base, sett) * (1.0 + 0.12 * n1)[:, None]
+    else:
+        rgb = np.tile(base, (c.n, 1)) * (1.0 + 0.18 * n1)[:, None]
     rgb = mix(rgb, rgb * 0.45, c.cav)
     rgb = mix(rgb, np.minimum(base * 1.5, 1), 0.3 * c.ridge)
     return out(c.n, rgb, 0.86)
@@ -415,15 +444,15 @@ def _micro(nb, recipe, obj_co, uv):
         return None, None, None, 0.0
     if recipe == "pores":
         vor = nb.n("ShaderNodeTexVoronoi", feature="F1")
-        vor.inputs["Scale"].default_value = 520.0
+        vor.inputs["Scale"].default_value = 300.0     # r2: 520 aliased into a fishnet grid at 2K body density
         nb.link(obj_co, vor.inputs["Vector"])
         noi = nb.n("ShaderNodeTexNoise")
-        noi.inputs["Scale"].default_value = 140.0
+        noi.inputs["Scale"].default_value = 90.0
         noi.inputs["Detail"].default_value = 4.0
         nb.link(obj_co, noi.inputs["Vector"])
         h = nb.math("ADD", nb.math("MULTIPLY", vor.outputs["Distance"], 0.7), nb.math("MULTIPLY", noi.outputs["Fac"], 0.5))
         alb = nb.math("ADD", nb.math("MULTIPLY", noi.outputs["Fac"], 0.12), 0.94)
-        return h, alb, None, 0.00022
+        return h, alb, None, 0.0001
     if recipe == "grain":
         vor = nb.n("ShaderNodeTexVoronoi", feature="DISTANCE_TO_EDGE")
         vor.inputs["Scale"].default_value = 260.0
@@ -463,11 +492,14 @@ def _micro(nb, recipe, obj_co, uv):
         ph = nb.math("ADD", nb.math("MULTIPLY", sep.outputs["X"], k * 2 * math.pi),
                      nb.math("MULTIPLY", noi.outputs["Fac"], 5.0))
         s = nb.math("SINE", ph)
-        ph2 = nb.math("ADD", nb.math("MULTIPLY", sep.outputs["X"], k * 5.3 * math.pi), nb.math("MULTIPLY", sep.outputs["Y"], 9.0))
+        # second, finer strand set: along the flow only (a Y term here cross-hatched the locks into a
+        # perforated / snakeskin look)
+        ph2 = nb.math("ADD", nb.math("MULTIPLY", sep.outputs["X"], k * 2.7 * 2 * math.pi),
+                      nb.math("MULTIPLY", noi.outputs["Fac"], 3.0))
         s2 = nb.math("SINE", ph2)
-        h = nb.math("ADD", nb.math("MULTIPLY", s, 0.6), nb.math("MULTIPLY", s2, 0.3))
-        alb = nb.math("ADD", nb.math("MULTIPLY", h, 0.18), 1.0)
-        return h, alb, None, 0.0009 if recipe == "strands_uv" else 0.0012
+        h = nb.math("ADD", nb.math("MULTIPLY", s, 0.65), nb.math("MULTIPLY", s2, 0.25))
+        alb = nb.math("ADD", nb.math("MULTIPLY", h, 0.1), 1.0)
+        return h, alb, None, 0.0006 if recipe == "strands_uv" else 0.0012
     if recipe == "strands_world":
         wav = nb.n("ShaderNodeTexWave", wave_type="BANDS", bands_direction="Z")
         wav.inputs["Scale"].default_value = 60.0

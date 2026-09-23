@@ -107,7 +107,8 @@ function defaultStates() {
         const g = flow.game;
         g.session.reset();
         g.session.autoContinue = true;
-        const players = [{ player: 0, heroId: 'brann', bot: true }, { player: 1, heroId: 'gorrim', bot: true }];
+        // Demo heroes start with a magic stock so the attract loop shows spells too (the full DESIGN §3 moveset).
+        const players = [{ player: 0, heroId: 'brann', bot: true, magic: 3 }, { player: 1, heroId: 'gorrim', bot: true, magic: 2 }];
         for (const p of players) g.session.join(p.player, p.heroId, { bot: true });
         await startStage(g, { stage: '1', players, card: false });
         g.ui.toast('DEMO PLAY — PRESS START', ATTRACT_LENGTH);

@@ -2,13 +2,14 @@
   "id": "foundation-engine",
   "title": "Foundation engine",
   "wave": "A",
-  "status": "building",
+  "status": "passed",
   "iter": 3,
   "score": 7,
   "verdict": "FAIL",
   "gap": "Canon gaps: close-string THROW missing (kick only); Heavy charge + air slam missing; spell tier damage 17/26/35/44/53/62 vs canon 4/8/16/24/32/40; first cast waits on untracked spell import (nondeterministic under manual clock); events(sinceTick) off-by-one; enemy/boss showcase lack clips()/setYaw()",
-  "note": "QA fix pass",
+  "note": "QA fix pass: events stamping, close-string aimed throw + walk-in clinch, 3-level heavy charge, air slam ground bounce, canon spell damage, deterministic first cast, showcase clips, GAME OVER card, CONTINUE in 47 ticks, full-moveset bots, higher enemy pressure (grunt side-sign bug fixed). moves 8/8 x3, flow 3/3, qa_flow 23/23, attract 2/2",
   "shots": [
+    "progress/shots/foundation-engine/r3/attract_s0/sheet.png",
     "progress/shots/foundation-engine/qa/qa_sheet.png",
     "progress/shots/orchestrator/a1/shot.png",
     "progress/shots/foundation-engine/r1/stage1_coop_bot/sheet.png",
@@ -30,5 +31,5 @@
     }
   ],
   "created": "2026-09-23T00:01:30.928Z",
-  "updated": "2026-09-23T10:26:37.045Z"
+  "updated": "2026-09-23T18:13:41.162Z"
 }

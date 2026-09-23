@@ -13,14 +13,15 @@
 //   env:   { intensity }   exposure: 1.0   background: 'sky' | '#hex'
 //   tonemap: 'agx'|'aces'|'neutral'   grade: { saturation, contrast, vibrance, lift, gamma, gain, wb, shadowTint, highlightTint, split }
 //   bloom: { intensity, threshold, smoothing, radius }   vignette: { offset, darkness }   grain: 0..0.06
-//   character: { rim, intensity, power, floor, base }   (Fresnel rim on actors; see characterLook.js)
+//   character: { rim, intensity, power, floor, base, edge, width, maxNdv, key:{color,intensity,dir}, ambient, ambientIntensity }
+//              (actor-only rim edge + Fresnel + key light; see characterLook.js)
 //   wind: { dir:[x,z], strength, gust }                  (foliage, smoke, flames, particles)
 // }
 // lighting.preset is the fully merged result (safe to spread and re-apply). lighting.look is what PostFX receives.
 import * as THREE from 'three';
 import { Sky } from './Sky.js';
 import { applyFog } from './fog.js';
-import { charUniforms } from './characterLook.js';
+import { charUniforms, charKeyWorldDir, setCharacterLook } from './characterLook.js';
 import { shared } from './shaderlib.js';
 import { PRESETS } from './lightingPresets.js';
 
@@ -116,9 +117,7 @@ export class Lighting {
     this.sky.mesh.visible = p.background === undefined || p.background === 'sky';
     this.scene.background = this.sky.mesh.visible ? null : new THREE.Color(p.background);
     this.exposure = p.exposure ?? 1;
-    const c = p.character;
-    charUniforms.kRimColor.value.set(c.rim);
-    charUniforms.kRimParams.value.set(c.intensity ?? 0.7, c.power ?? 3, c.floor ?? 0.04, c.base ?? 0.35);
+    setCharacterLook(p.character);
     const w = p.wind;
     const wl = Math.hypot(w.dir[0], w.dir[1]) || 1;
     shared.uWind.value.set(w.dir[0] / wl, w.dir[1] / wl, w.strength ?? 0.5, w.gust ?? 0.8);
@@ -160,6 +159,7 @@ export class Lighting {
     if (camera) {
       this.sky.mesh.position.copy(camera.position);
       charUniforms.kRimDir.value.copy(this.rimDir).transformDirection(camera.matrixWorldInverse);
+      charUniforms.kKeyDir.value.copy(charKeyWorldDir).transformDirection(camera.matrixWorldInverse);
     }
   }
 }

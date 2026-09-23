@@ -19,8 +19,10 @@ export class Enemy extends Combatant {
       moves: def.moves || {}, x: opts.x, z: opts.z, facing: opts.facing ?? -1,
       hp: opts.hp ?? def.hp ?? 30, radius: def.radius ?? 0.36, height: def.height ?? 1.8,
       boundsMode: 'band', weight: def.weight ?? 1, mass: def.mass ?? 1.5,
+      downTicks: def.downTicks ?? 34, getupInvuln: def.getupInvuln ?? 20, // back up quicker than heroes (pressure)
     });
     this.speed = def.speed ?? 2.4;
+    this.getupTicks = def.getupTicks ?? 24; // quicker get-up than heroes (30)
     this.hurt.d = def.hurtDepth ?? DEPTH_TOL;
     this.target = null;
     this.brain = null;
@@ -108,7 +110,8 @@ function enemyStates() {
         const dx = t.x - e.pos.x, dz = (t.z ?? e.pos.z) - e.pos.z;
         const dist = Math.hypot(dx, dz);
         if (dist < 0.3 || e.fsm.ticks > 60 * 6) return 'idle';
-        e.vel.x = (dx / dist) * e.speed; e.vel.z = (dz / dist) * e.speed * 0.6;
+        const sp = e.speed * (e.def.enterSpeed ?? 1.35); // brisk walk-in: foes reach the fight quickly
+        e.vel.x = (dx / dist) * sp; e.vel.z = (dz / dist) * sp * 0.6;
         e.setFacing(dx);
         return undefined;
       },

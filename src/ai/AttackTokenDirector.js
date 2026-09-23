@@ -2,7 +2,7 @@
 // a time; everyone else circles, spaces or flanks. Difficulty tunes maxPerTarget and token hold times.
 //
 //   tokens.request(enemy, target) → true if the enemy holds (or was just granted) a token on target
-//   tokens.release(enemy)           give it back (after an attack, on hitstun, on death)
+//   tokens.release(enemy)           give it back (after an attack; update() also drops stunned/dead holders)
 //   tokens.holders(target)          Set of enemy ids
 export class AttackTokenDirector {
   constructor(game, { maxPerTarget = 2, holdTicks = 150 } = {}) {
@@ -44,7 +44,9 @@ export class AttackTokenDirector {
     for (const [tid, m] of this.byTarget) {
       for (const [eid, at] of m) {
         const e = w.byId.get(eid);
-        if (!e || !e.alive || e.removed || this.game.tick - at > this.holdTicks) { m.delete(eid); this.byEnemy.delete(eid); }
+        // A holder that got stunned/knocked down/grabbed gives its token back at once, so a waiting foe steps in.
+        const stunned = e && e.fsm && e.fsm.tagged('stunned');
+        if (!e || !e.alive || e.removed || stunned || this.game.tick - at > this.holdTicks) { m.delete(eid); this.byEnemy.delete(eid); }
       }
       if (!w.byId.get(tid)) this.byTarget.delete(tid);
     }

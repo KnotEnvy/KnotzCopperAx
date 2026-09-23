@@ -95,6 +95,7 @@ export class Combatant extends Actor {
   }
 
   endMove() {
+    if (this.attack && this.attack.armored) this.superArmor = 0;
     this.attack = null;
     this.moveId = null;
     this.gravityScale = 1;
@@ -129,6 +130,8 @@ export class Combatant extends Actor {
     this.flash(ev.level === 'magic' ? '#ffd9a0' : '#fff4e8', 4, ev.level === 'heavy' ? 0.8 : 0.5);
     if (ev.killed) this.alive = false;
     if (!ev.killed && this.superArmor > 0 && ev.damage < this.superArmor && !w.knockdown) return true;
+    // Clinch strikes (hit data `hold: true`) keep a grabbed victim in the thrower's hands: flinch only.
+    if (!ev.killed && w && w.hold && this.fsm.is('grabbed')) { this.play(w.reaction || 'hit_high', { restart: true, fade: 0.04, duration: 0.3 }); return true; }
     const airborne = !this.grounded || this.fsm.is('knockdown');
     if (this.attack) this.endMove();
     if (ev.attacker && this.grounded) this.facing = -ev.dir || this.facing;
@@ -213,7 +216,9 @@ export function reactionStates() {
         }
         return undefined;
       },
-      exit(a, next) { if (next !== 'attack' && a.attack && a.fsm.name !== 'attack') a.endMove(); },
+      // Leaving the attack state ends the move (a stale runner would keep its hit windows live), except a run the
+      // controller paused on purpose (Hero heavy charge sets run.paused and resumes it with go('attack')).
+      exit(a, next) { if (next !== 'attack' && a.attack && !a.attack.paused) a.endMove(); },
     },
     hitstun: {
       tags: ['stunned'],
@@ -285,10 +290,11 @@ export function reactionStates() {
       },
       exit(a) { a.juggle = 0; },
     },
-    /** Held by a thrower (Hero 'throw' state writes our position every tick). data: { by } */
+    /** Held by a thrower (Hero 'clinch'/'throw' states write our position every tick). data: { by } */
     grabbed: {
       tags: ['stunned', 'grabbed'],
       enter(a, data) {
+        if (a.attack) a.endMove();
         a.grabbedBy = data && data.by; a.grabTicks = 0;
         a.solid = false; a.gravityScale = 0; a.vel.set(0, 0, 0);
         if (a.grabbedBy) a.facing = -a.grabbedBy.facing;
@@ -298,7 +304,7 @@ export function reactionStates() {
         a.vel.set(0, 0, 0);
         const by = a.grabbedBy;
         // Thrower interrupted / gone → drop to the floor.
-        if (++a.grabTicks > 120 || !by || by.removed || !by.alive || !by.fsm.is('throw')) return 'knockdown';
+        if (++a.grabTicks > 150 || !by || by.removed || !by.alive || !by.fsm.is('throw', 'clinch')) return 'knockdown';
         return undefined;
       },
       exit(a) { a.solid = true; a.gravityScale = 1; a.grabbedBy = null; },
@@ -345,7 +351,7 @@ export function reactionStates() {
       tags: ['invuln'],
       enter(a) {
         a.invuln = Math.max(a.invuln, a.getupInvuln + 12);
-        a.getupTimer = 30;
+        a.getupTimer = a.getupTicks ?? 30;
         a.play('getup', { restart: true, fade: 0.1, duration: 0.5, fallback: ['idle'] });
         a.game.bus.emit(EV.GETUP, { actor: a });
       },

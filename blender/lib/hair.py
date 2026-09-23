@@ -276,7 +276,8 @@ def _side_vectors(path, normal):
 
 
 def clump_sculpt(clumps, mat="hair", materials=("hair",), detail="hi", nseg=22, grooves=3, split_tips=True,
-                 tip_r=0.0011, k_clump=0.0035, k_mass=0.007, seed=5, tip_frac=0.55, root_frac=0.15):
+                 tip_r=0.0011, k_clump=0.0035, k_mass=0.007, seed=5, tip_frac=0.55, root_frac=0.15,
+                 root_thick=0.75):
     """Heavy stylised hair as ONE watertight SDF volume (manes, beards, horse tails, fur ruffs).
 
     Each clump from groom() becomes a flattened, tapering tube (width across the flow, thickness off the scalp)
@@ -293,7 +294,8 @@ def clump_sculpt(clumps, mat="hair", materials=("hair",), detail="hi", nseg=22, 
         P = resample_path(c["path"], nseg)
         T, Sd = _side_vectors(P, c["normal"])
         w, t = float(c["width"]), float(c["thick"])
-        thick = taper_profile(nseg, t * 0.75, t, tip_frac=tip_frac, root_frac=root_frac)
+        # root_thick < 0.75 tapers each clump INTO the scalp (blunt roots read as flaps lifting off the crown)
+        thick = taper_profile(nseg, t * root_thick, t, tip_frac=tip_frac, root_frac=root_frac)
         width = taper_profile(nseg, w * 0.8, w, tip_frac=tip_frac * 0.9, root_frac=root_frac)
         thick = np.maximum(thick, tip_r * 2)
         width = np.maximum(width, tip_r * 2)

@@ -2,7 +2,8 @@
 // Each kind is ONE instanced draw call, animated entirely on the GPU from the shared kTime/kWind/kNoise uniforms.
 //
 //   const fx = createFireKit();                        // collect emitters first…
-//   fx.flame([x, y, z], { height, width, intensity, seed, speed })     // cylindrical billboard flame tongue (HDR, blooms)
+//   fx.flame([x, y, z], { height, width, intensity, seed, speed, layers, heat, soot })  // 3-layer billboard flame (envelope,
+//                                                    tongue, core; HDR, blooms) + heat-haze column + soot plume (off with false)
 //   fx.smoke([x, y, z], { puffs, rise, spread, size: [s0, s1], life, drift, opacity, warm, dark, seed })  // rising column
 //   fx.glow([x, y, z], { size, color, intensity, flicker })             // additive light-on-air halo
 //   const obj = fx.build();  group.add(obj);           // …then build (returns a Group, or null when empty)
@@ -47,6 +48,19 @@ void main() {
   float I = vSeed.y * (0.85 + 0.3 * sin(kTime * 11.0 * sp + vSeed.x * 40.0));
   vec3 o = col * I * a;
   gl_FragColor = vec4(min(o, vec3(40.0)), a);
+}`;
+
+// Heat haze above flames: faint rising streaks of warm light that waver (reads as shimmering hot air).
+const HEAT_F = /* glsl */`
+uniform sampler2D kNoise; uniform float kTime; uniform vec3 cHeat;
+varying vec2 vUv; varying vec4 vSeed;
+void main() {
+  float x = (vUv.x - 0.5) * 2.0, y = vUv.y;
+  float wob = (texture2D(kNoise, vec2(y * 0.6 + vSeed.x, kTime * 0.35 + vSeed.x)).r - 0.5) * 0.5 * y;
+  float st = texture2D(kNoise, vec2((x + wob) * 0.9 + vSeed.x * 3.0, y * 0.35 - kTime * 0.9)).b;
+  float env = (1.0 - smoothstep(0.2, 1.0, abs(x + wob))) * smoothstep(0.0, 0.25, y) * (1.0 - smoothstep(0.45, 1.0, y));
+  float a = env * smoothstep(0.45, 0.8, st) * vSeed.y;
+  gl_FragColor = vec4(cHeat * a * 0.22, a * 0.22);
 }`;
 
 const SMOKE_V = /* glsl */`
@@ -155,14 +169,26 @@ void main() {
 
 export function createFireKit({ colors = {}, quality = null, fog = true } = {}) {
   noiseTexture();
-  const flames = [], smokes = [], glows = [], sparks = [];
+  const flames = [], smokes = [], glows = [], sparks = [], heats = [];
   const lowQ = quality && quality.name === 'low';
   let rs = 12345;
   const rnd = () => ((rs = (rs * 16807) % 2147483647) / 2147483647);
   let seedN = 0;
   const nextSeed = () => ((seedN++ * 0.6180339887) % 1);
   return {
-    flame(pos, o = {}) { flames.push({ pos, h: o.height ?? 1.2, w: o.width ?? (o.height ?? 1.2) * 0.55, I: o.intensity ?? 4, seed: o.seed ?? nextSeed(), sp: o.speed ?? 1, lean: o.lean ?? 0 }); },
+    flame(pos, o = {}) {
+      const h = o.height ?? 1.2, w = o.width ?? h * 0.55, I = o.intensity ?? 4, seed = o.seed ?? nextSeed(), sp = o.speed ?? 1, lean = o.lean ?? 0;
+      const at = (dx, dy, dz) => [pos[0] + dx, pos[1] + dy, pos[2] + dz];
+      // three interfering layers instead of one card: a wide dim red envelope behind, the tongue, a hot narrow core
+      // in front (different seeds/speeds → the silhouette breaks up and the fire reads as a volume, not a sprite)
+      if (o.layers !== false) flames.push({ pos: at(-w * 0.08, -h * 0.02, -0.06), h: h * 0.88, w: w * 1.45, I: I * 0.32, seed: (seed + 0.37) % 1, sp: sp * 0.7, lean });
+      flames.push({ pos, h, w, I, seed, sp, lean });
+      if (o.layers !== false) flames.push({ pos: at(w * 0.05, 0, 0.06), h: h * 0.52, w: w * 0.5, I: I * 1.35, seed: (seed + 0.71) % 1, sp: sp * 1.35, lean });
+      // heat haze column above the tongue (faint additive shimmer) + a dark soot plume that catches the firelight
+      if (o.heat !== false && !lowQ) heats.push({ pos: at(0, h * 0.55, 0.02), h: h * 2.2, w: w * 1.7, I: Math.min(1, I / 5) * (o.heatIntensity ?? 1), seed });
+      if (o.soot !== false && !lowQ && h > 0.5) this.smoke(at(0, h * 0.75, -0.02), { puffs: o.sootPuffs ?? 5, rise: h * 3.2, spread: w * 0.9, size: [w * 0.45, w * 2.4], life: 2.4 + h * 0.4,
+        drift: 0.7, opacity: o.sootOpacity ?? 0.42, warm: 0.85, dark: 0.85, base: w * 0.15, seed: (seed + 0.53) % 1 });
+    },
     smoke(pos, o = {}) {
       const n = o.puffs ?? 14;
       const seed = o.seed ?? nextSeed();
@@ -178,7 +204,7 @@ export function createFireKit({ colors = {}, quality = null, fog = true } = {}) 
       const n = Math.round((o.count ?? 20) * (lowQ ? 0.5 : 1));
       for (let i = 0; i < n; i++) sparks.push({ pos: [pos[0] + (rnd() - 0.5) * (o.radius ?? 1), pos[1], pos[2] + (rnd() - 0.5) * (o.radius ?? 1) * 0.6], phase: rnd(), life: (o.life ?? 2.6) * (0.6 + rnd() * 0.8), rise: o.rise ?? 2.2, spread: o.spread ?? 1.2, seed: rnd(), size: (o.size ?? 0.07) * (0.6 + rnd() * 0.8) });
     },
-    counts: () => ({ flames: flames.length, smoke: smokes.length, glows: glows.length, sparks: sparks.length }),
+    counts: () => ({ flames: flames.length, smoke: smokes.length, glows: glows.length, sparks: sparks.length, heat: heats.length }),
     build() {
       if (!flames.length && !smokes.length && !glows.length && !sparks.length) return null;
       const g = new THREE.Group(); g.name = 'fireKit';
@@ -229,6 +255,18 @@ export function createFireKit({ colors = {}, quality = null, fog = true } = {}) 
         geo.setAttribute('iB', new THREE.InstancedBufferAttribute(B, 4));
         geo.setAttribute('iC', new THREE.InstancedBufferAttribute(C, 4));
         im.frustumCulled = false; im.renderOrder = 3; im.name = 'smoke';
+        g.add(im);
+      }
+      if (heats.length) {
+        const geo = new THREE.PlaneGeometry(1, 1, 1, 4); geo.translate(0, 0.5, 0);
+        const a = new Float32Array(heats.length * 4);
+        const mat = new THREE.ShaderMaterial({ vertexShader: FLAME_V, fragmentShader: HEAT_F,
+          uniforms: { kTime: shared.uTime, kWind: shared.uWind, kNoise: shared.uNoise, cHeat: { value: new THREE.Color(colors.heat || '#ff7a3a') } },
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, toneMapped: false });
+        const im = new THREE.InstancedMesh(geo, mat, heats.length);
+        heats.forEach((o, i) => { m4.compose(p.fromArray(o.pos), q, s.set(o.w, o.h, 1)); im.setMatrixAt(i, m4); a.set([o.seed, o.I, 1, 0], i * 4); });
+        geo.setAttribute('iSeed', new THREE.InstancedBufferAttribute(a, 4));
+        im.frustumCulled = false; im.renderOrder = 4; im.name = 'fireHeat';
         g.add(im);
       }
       if (flames.length) {

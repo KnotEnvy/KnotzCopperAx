@@ -6,23 +6,57 @@
 import * as THREE from 'three';
 import { rngFrom, fbm2 } from './geo.js';
 
-function ridge({ z, x0 = -520, x1 = 640, base = -30, h0, h1, freq, seed, top, bottom, step = 3, dip = null }) {
+function ridge({ z, x0 = -520, x1 = 640, base = -30, h0, h1, freq, seed, top, bottom, step = 3, dip = null, crag = 0, trees = 0, treeH = [2, 5], rim = null }) {
   const pos = [], col = [], idx = [];
   const cT = new THREE.Color(top), cB = new THREE.Color(bottom), c = new THREE.Color();
-  let i = 0;
-  for (let x = x0; x <= x1; x += step) {
+  const cR = rim ? new THREE.Color(rim) : null;
+  const rng = rngFrom(seed * 131 + 7);
+  const hAt = (x) => {
     const n = fbm2(x * freq, seed, seed, 5);
     const peak = Math.pow(fbm2(x * freq * 0.35, seed * 2.1, seed + 5, 3), 2.2);
     let h = h0 + (h1 - h0) * (n * 0.55 + peak * 0.9);
+    // rocky breaks: ridged high-frequency noise gives crags and shoulders instead of a smooth blob outline
+    if (crag) { const r = 1 - Math.abs(fbm2(x * freq * 5.5, seed + 3.3, seed + 9, 3) * 2 - 1); h += (Math.pow(r, 3) - 0.3) * crag; }
     // a saddle where the setting sun sits (keeps the disc visible over the camera's scroll range)
     if (dip) h = h0 * 0.5 + (h - h0 * 0.5) * (1 - dip[2] * Math.exp(-(((x - dip[0]) / dip[1]) ** 2)));
+    return h;
+  };
+  let i = 0;
+  for (let x = x0; x <= x1; x += step) {
+    const h = hAt(x);
     pos.push(x, base, z, x, h, z);
     c.copy(cB); col.push(c.r, c.g, c.b);
     c.copy(cB).lerp(cT, 0.92); col.push(c.r, c.g, c.b);
     if (i > 0) { const a = (i - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     i++;
   }
-  // haze band: an extra row just above the base blends the foot of the ridge into the horizon colour
+  // skyline fringe: clumps of dead trees / burnt pines along the crest (silhouette detail at every scroll position)
+  let v = pos.length / 3;
+  const tri = (ax, ay, bx, by, cx, cy, ca, cb) => {
+    pos.push(ax, ay, z + 0.5, bx, by, z + 0.5, cx, cy, z + 0.5);
+    col.push(ca.r, ca.g, ca.b, ca.r, ca.g, ca.b, cb.r, cb.g, cb.b);
+    idx.push(v, v + 1, v + 2); v += 3;
+  };
+  if (trees > 0) {
+    const cTop = new THREE.Color().copy(cB).lerp(cT, 0.97);
+    const cTip = cR ? new THREE.Color().copy(cTop).lerp(cR, 0.35) : cTop;
+    for (let x = x0; x <= x1; x += 1.2 + rng.next() * 3.2) {
+      const clump = fbm2(x * 0.02, seed + 1.7, seed + 2, 2);
+      if (clump < 1 - trees || (dip && Math.abs(x - dip[0]) < dip[1] * 0.35)) continue;
+      const hy = hAt(x) - 0.3, th = treeH[0] + rng.next() * (treeH[1] - treeH[0]) * (0.6 + clump * 0.6);
+      const lean = (rng.next() - 0.5) * 0.35 * th, w = th * (0.06 + rng.next() * 0.05);
+      if (rng.next() < 0.55) { // conifer (burnt pine)
+        const bw = th * (0.22 + rng.next() * 0.12);
+        tri(x - bw, hy + th * 0.15, x + bw, hy + th * 0.15, x + lean * 0.3, hy + th, cTop, cTip);
+        tri(x - w, hy, x + w, hy, x, hy + th * 0.3, cTop, cTop);
+      } else { // dead broadleaf: trunk + two forks
+        tri(x - w, hy, x + w, hy, x + lean, hy + th, cTop, cTip);
+        const fy = hy + th * (0.45 + rng.next() * 0.2), fl = th * (0.35 + rng.next() * 0.25);
+        tri(x + lean * 0.45 - w * 0.5, fy, x + lean * 0.45 + w * 0.5, fy, x + lean * 0.45 - fl * 0.7, fy + fl, cTop, cTip);
+        tri(x + lean * 0.6 - w * 0.4, fy + th * 0.1, x + lean * 0.6 + w * 0.4, fy + th * 0.1, x + lean + fl * 0.6, fy + th * 0.1 + fl * 0.8, cTop, cTip);
+      }
+    }
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -65,17 +99,21 @@ export function buildDistant(ctx, farFx) {
   const grp = new THREE.Group(); grp.name = 'distant';
   const mat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
   // far → near: lighter and closer to the horizon colour the farther it is
+  // far → near: cool blue-violet crests (the scene's cool counter-colour) whose feet sink into the blood-red horizon
+  // haze; each nearer layer is darker, with crags and a burnt-forest skyline so no ridge reads as a flat shape.
   const layers = [
-    { z: -420, h0: 14, h1: 62, freq: 0.006, seed: 3, top: '#8a4660', bottom: '#b85a64', dip: [155, 70, 0.85] },
-    { z: -300, h0: 8, h1: 26, freq: 0.011, seed: 7, top: '#5c2c48', bottom: '#94485a', dip: [120, 50, 0.7] },
-    { z: -165, h0: 1, h1: 11, freq: 0.02, seed: 11, top: '#34182c', bottom: '#6a3448' },
+    { z: -420, h0: 14, h1: 62, freq: 0.006, seed: 3, top: '#4c3c66', bottom: '#a23a36', dip: [155, 70, 0.85], crag: 5, trees: 0.25, treeH: [3, 7] },
+    { z: -300, h0: 8, h1: 26, freq: 0.011, seed: 7, top: '#2c2446', bottom: '#72283a', dip: [120, 50, 0.7], crag: 3.5, trees: 0.45, treeH: [3, 7], rim: '#c0402a' },
+    { z: -165, h0: 1, h1: 11, freq: 0.02, seed: 11, top: '#171324', bottom: '#3c1c2c', crag: 2, trees: 0.6, treeH: [2.5, 6], rim: '#8a2e2a' },
   ];
   for (const L of layers) { const m = new THREE.Mesh(ridge(L), mat); m.name = 'ridge'; m.renderOrder = -900; m.frustumCulled = false; grp.add(m); }
   // the keep on the middle ridge
-  const kx = 34, kz = -292, ky = 11, S = 0.8;
+  // on its own promontory between the near and middle ridges: large, low enough to clear the HUD, and right of
+  // centre on the first screen so the landmark reads from the start and drifts toward centre by the boss.
+  const kx = 57, kz = -212, ky = 1.5, S = 0.85;
   const W = (x, y, z) => [kx + x * S, ky + y * S, kz + z * S];
   const keepGrp = new THREE.Group(); keepGrp.position.set(kx, ky, kz); keepGrp.scale.setScalar(S); grp.add(keepGrp);
-  const keepMat = new THREE.MeshBasicMaterial({ color: '#2c1426', fog: false });
+  const keepMat = new THREE.MeshBasicMaterial({ color: '#1c1428', fog: false });
   const keep = new THREE.Mesh(keepGeometry(rng), keepMat);
   keep.name = 'keep'; keep.frustumCulled = false; keep.renderOrder = -890;
   keepGrp.add(keep);
@@ -93,7 +131,7 @@ export function buildDistant(ctx, farFx) {
   // crown fires + smoke columns + horizon glows (far kit: un-fogged, pre-hazed colours)
   const fires = [[3, 27.5, -1], [-22, 20.5, 0], [22, 18.5, 0], [-8, 25, -9], [12, 15, 1.5]];
   for (const [x, y, z] of fires) {
-    for (let i = 0; i < 3; i++) farFx.flame(W(x + (rng.next() - 0.5) * 3, y - 0.5, z + 5), { height: (4 + rng.next() * 4) * S, width: 3.5 * S, intensity: 2.6 });
+    for (let i = 0; i < 3; i++) farFx.flame(W(x + (rng.next() - 0.5) * 3, y - 0.5, z + 5), { height: (4 + rng.next() * 4) * S, width: 3.5 * S, intensity: 2.6, soot: false });
     farFx.glow(W(x, y + 2, z + 8), { size: 26 * S, color: '#ff4a14', intensity: 0.55, flicker: 0.15 });
   }
   farFx.smoke(W(3, 30, -2), { puffs: 30, rise: 95, size: [8, 42], life: 34, drift: 1.4, opacity: 0.62, warm: 0.5, dark: 0.55, base: 3 });

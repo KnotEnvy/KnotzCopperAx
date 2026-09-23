@@ -48,7 +48,8 @@ BRANN = dict(
 )
 STYLE = dict(muscle=1.30, defin=1.0, fat=0.0, chest=1.06, lats=1.2, traps=1.12, waist=0.93, delts=1.22, arm=1.12,
              forearm=1.14, neck=1.2,
-             brow=1.15, jaw=1.1, scowl=1.0, cheek=1.05, chin=1.08, nose_bump=1.2, squint=1.2)
+             brow=1.15, jaw=1.12, scowl=1.0, cheek=1.05, chin=1.1, nose_bump=1.1, squint=1.05, nose_len=0.76,
+             nose_w=0.92, lip=1.15, mouth_w=1.1, eye=1.1)
 MATERIALS = ["skin", "eye", "nail", "brow", "hair", "leather", "leather_dark", "fur", "bronze", "iron", "cloth", "sole"]
 WRIST_CUT_T = 0.90     # body forearm is cut here (inside the bracer); hands start at HAND_CUT_T
 HAND_CUT_T = 0.84
@@ -83,7 +84,7 @@ def body_sculpt(L, gear_on=True, parts=("torso", "arms", "legs", "head")):
     if "head" in parts:
         H = info["head"]["H"]
         anatomy.eyebrows(S, H, scowl=STYLE["scowl"], thick=1.2)
-        scars_and_paint(S, L, H)
+        scars_and_paint(S, L, H, info["head"])
     if not gear_on:
         return S, info
     snap = S.snapshot()
@@ -110,14 +111,17 @@ def body_sculpt(L, gear_on=True, parts=("torso", "arms", "legs", "head")):
     return S, info
 
 
-def scars_and_paint(S, L, H):
+def scars_and_paint(S, L, H, hi=None):
     # --- paint zones used by the skin shader (soft masks at hi-poly vertices)
     S.paint(Union(Ellipsoid(H(0, -0.07, -0.118), H.r(0.05, 0.05, 0.032)),
                   Ellipsoid(H(0.047, -0.045, -0.095), H.r(0.02, 0.05, 0.04)),
                   Ellipsoid(H(-0.047, -0.045, -0.095), H.r(0.02, 0.05, 0.04)),
                   Ellipsoid(H(0, -0.095, -0.09), H.r(0.028, 0.02, 0.01)), k=0.01), "stubble", soft=0.012)
-    S.paint(Union(Ellipsoid(H(0, -0.099, -0.0995), H.r(0.022, 0.008, 0.004)),
-                  Ellipsoid(H(0, -0.097, -0.1075), H.r(0.019, 0.008, 0.0048)), k=0.003), "lips", soft=0.003)
+    hi = hi or {}
+    dzm, lp, mw = hi.get("mouth_dz", 0.0), hi.get("lip", 1.0), hi.get("mouth_w", 1.0)
+    S.paint(Union(Ellipsoid(H(0, -0.099, -0.0995 + dzm), H.r(0.022 * mw, 0.009, 0.0042 * lp)),
+                  Ellipsoid(H(0, -0.097, -0.1078 + dzm), H.r(0.019 * mw, 0.009, 0.0052 * lp)), k=0.003), "lips",
+            soft=0.0028)
     S.paint(Union(Sphere(H(0, -0.11, -0.07), 0.016 * H.s), Sphere(H(0.048, -0.07, -0.045), 0.02 * H.s),
                   Sphere(H(-0.048, -0.07, -0.045), 0.02 * H.s), Sphere(H(0.082, 0.012, -0.032), 0.03 * H.s),
                   Sphere(H(-0.082, 0.012, -0.032), 0.03 * H.s)), "blush", soft=0.02, value=0.8)
@@ -129,14 +133,14 @@ def scars_and_paint(S, L, H):
     for i in range(3):
         o = i * 0.024
         pts = [T(-0.035 - o * 0.4, -0.2, 1.505 - o), T(-0.09 - o * 0.4, -0.2, 1.455 - o), T(-0.15 - o * 0.3, -0.2, 1.40 - o)]
-        P = anatomy.surf_chain(S, pts, [0.0016, 0.0024, 0.0014], depth=0.0011, k=0.0012)
-        S.paint(Chain(list(P), 0.0042), "scar", soft=0.004)
+        P = anatomy.surf_chain(S, pts, [0.0016, 0.0024, 0.0014], depth=0.0016, k=0.0014)
+        S.paint(Chain(list(P), 0.0048), "scar", soft=0.0035)
     arm_scar = [L["shoulder_L"] + V(0.1, -0.06, -0.05), L["shoulder_L"] + V(0.13, -0.07, -0.1)]
     P = anatomy.surf_chain(S, arm_scar, 0.0014, depth=0.0008, k=0.001)
     S.paint(Chain(list(P), 0.003), "scar", soft=0.003)
 
 
-def scar_cut(S, raw, d, r=0.0016, depth=0.0007, paint_r=0.003):
+def scar_cut(S, raw, d, r=0.0016, depth=0.00035, paint_r=0.0034):
     """Healed cut: ray-traced onto the surface (robust in the brow/cheek folds), a shallow groove + pale paint."""
     P = anatomy.surface_hit(S, raw, d)
     P, _ = anatomy.resample(P, step=0.003)
@@ -163,7 +167,7 @@ def harness(S, snap, L):
 def hand_sculpt(L, side):
     S = Sculpt(materials=MATERIALS, default_mat="skin")
     ai = anatomy.arm(S, L, side, STYLE)
-    anatomy.hand(S, L, side, "grip" if side == "R" else "relaxed", STYLE)
+    anatomy.hand(S, L, side, "grip", STYLE)          # r2: both fists close on the two-hand grip
     anatomy.hand_details(S, L, side)
     sc = L["P"]["hand"] / 0.2
     W = L["wrist_" + side]
@@ -175,7 +179,8 @@ def hand_sculpt(L, side):
 
 
 def kilt_parts(L):
-    S, info = gear.kilt_sculpt(L, MATERIALS, flap_mat="cloth", **{k: KILT_P[k] for k in ("top_z", "hem_z", "r_top",
+    S, info = gear.kilt_sculpt(L, MATERIALS, flap_mat="leather_dark", strip_mats=("cloth",),
+                               **{k: KILT_P[k] for k in ("top_z", "hem_z", "r_top",
                                                                                           "r_hem", "squash")})
     # wolf-pelt band over the kilt top, hanging from under the belt
     ring = surface_ring(S, V(0, 0.016, 0), 0.996, 0.24, n=72)
@@ -213,7 +218,8 @@ def boot_fur(S, L, side, top=0.45):
 
 
 # ============================================================================ hair
-MANE = dict(n=66, width=(0.058, 0.09), thick=(0.021, 0.031), clearance=0.58, clear_add=0.014, arc_steps=10,
+# r2: flatter, more numerous clumps hugging the scalp (r1's thick tubes floated off the crown = "rubber tubes")
+MANE = dict(n=78, width=(0.056, 0.086), thick=(0.016, 0.024), clearance=0.40, clear_add=0.008, arc_steps=10,
             fall_steps=22, fall_bend=0.3, wave=0.011, wave_len=0.22)
 
 
@@ -254,8 +260,9 @@ def mane_clumps(S_body, L, H, seed=11):
 
 def mane_sculpts(S_body, L, H, seed=11):
     clumps = mane_clumps(S_body, L, H, seed)
-    S_hi, meta = hair.clump_sculpt(clumps, mat="mane", materials=["mane"], detail="hi", grooves=3, seed=seed)
-    S_lo, _ = hair.clump_sculpt(clumps, mat="mane", materials=["mane"], detail="lo", seed=seed)
+    S_hi, meta = hair.clump_sculpt(clumps, mat="mane", materials=["mane"], detail="hi", grooves=3, seed=seed,
+                                   root_thick=0.4)
+    S_lo, _ = hair.clump_sculpt(clumps, mat="mane", materials=["mane"], detail="lo", seed=seed, root_thick=0.4)
     paths = [c["path"] for c in clumps]
     return S_hi, S_lo, meta, paths, ["mane"] * len(paths)
 
@@ -358,18 +365,27 @@ def preview_main(args):
 
 
 # ============================================================================ full build
+# Value / hue hierarchy (round 2): the r1 palette was one tan value head to toe (tan skin, tan leather kilt, the
+# mane greyed under its sheen). AgX desaturates and lifts, so albedos are pushed. Target albedo luma (sRGB,
+# Rec.709): skin ~43% > crimson tartan kilt ~27% > near-black leather ~16% > blue-black mane ~6%; bronze + steel
+# are the bright metal accents, wolf fur a neutral grey-brown.
 PAL = dict(
-    skin=shaders.srgb(172, 112, 78), skin_warm=shaders.srgb(190, 96, 72), skin_cool=shaders.srgb(118, 90, 80),
-    lips=shaders.srgb(146, 76, 64), scar=shaders.srgb(212, 158, 136),
-    iris=shaders.srgb(104, 138, 150), sclera=shaders.srgb(224, 214, 202),
-    hair=shaders.srgb(34, 31, 37), hair_tip=shaders.srgb(64, 52, 48), hair_hi=shaders.srgb(104, 98, 112),
-    brow=shaders.srgb(30, 26, 26),
-    leather=shaders.srgb(124, 80, 50), leather_worn=shaders.srgb(176, 128, 90),
-    leather_dark=shaders.srgb(66, 42, 30), leather_dark_worn=shaders.srgb(128, 92, 66),
-    fur=shaders.srgb(126, 108, 90), fur_root=shaders.srgb(56, 44, 36), fur_tip=shaders.srgb(214, 204, 186),
-    bronze=shaders.srgb(210, 146, 72), bronze_patina=shaders.srgb(70, 136, 112), bronze_patina_amt=0.8,
+    skin=shaders.srgb(178, 96, 54), skin_warm=shaders.srgb(188, 78, 50), skin_cool=shaders.srgb(112, 70, 54),
+    lips=shaders.srgb(128, 58, 48), scar=shaders.srgb(214, 150, 124), skin_rough=0.62,
+    iris=shaders.srgb(92, 132, 150), sclera=shaders.srgb(226, 216, 204),
+    hair=shaders.srgb(13, 15, 22), hair_tip=shaders.srgb(24, 24, 32), hair_hi=shaders.srgb(58, 70, 96),
+    hair_sheen=0.15, hair_rough=0.8, hair_hi_amt=0.08,        # engine rim light turned a glossier mane into a white cap
+    brow=shaders.srgb(20, 16, 16), brow_hi=shaders.srgb(40, 36, 36), brow_hi_amt=0.05, brow_rough=0.86,
+    leather=shaders.srgb(62, 40, 29), leather_worn=shaders.srgb(104, 72, 52),
+    leather_dark=shaders.srgb(40, 28, 23), leather_dark_worn=shaders.srgb(84, 60, 46),
+    fur=shaders.srgb(84, 76, 66), fur_root=shaders.srgb(30, 26, 24), fur_tip=shaders.srgb(140, 130, 114),
+    bronze=shaders.srgb(214, 150, 70), bronze_patina=shaders.srgb(70, 136, 112), bronze_patina_amt=0.6,
     iron=shaders.srgb(112, 112, 118), iron_patina=shaders.srgb(96, 60, 40),
-    cloth=shaders.srgb(120, 30, 24), sole=shaders.srgb(44, 32, 26),
+    cloth=shaders.srgb(158, 20, 28), sole=shaders.srgb(30, 22, 18),
+    # crimson tartan sett (period, stripes (offset, width, rgb)) in metres
+    # (r2 build 1 rendered the kilt at the SAME value as the skin under AgX -> kilt pushed ~0.6x in linear)
+    tartan=(0.092, [(0.0, 0.024, shaders.srgb(90, 12, 20)), (0.0, 0.0065, shaders.srgb(14, 12, 16)),
+                    (0.046, 0.0055, shaders.srgb(18, 40, 30)), (0.07, 0.0036, shaders.srgb(150, 112, 52))]),
 )
 HEAD_BOX = (V(-0.145, -0.155, 1.672), V(0.145, 0.16, 2.01))
 HAIR_CHAIN = 3
@@ -722,8 +738,8 @@ def parse():
     ap.add_argument("--stage", default="all")
     ap.add_argument("--device", default="AUTO", help="AUTO|OPTIX|CUDA|CPU (bake)")
     ap.add_argument("--skin", default="sdf", help="sdf|heat (body weights; heat falls back to sdf)")
-    ap.add_argument("--body-tris", type=int, default=16000)
-    ap.add_argument("--head-tris", type=int, default=5200)
+    ap.add_argument("--body-tris", type=int, default=16400)
+    ap.add_argument("--head-tris", type=int, default=6600)
     ap.add_argument("--hand-tris", type=int, default=1150)
     ap.add_argument("--kilt-tris", type=int, default=3000)
     ap.add_argument("--mane-tris", type=int, default=5600)

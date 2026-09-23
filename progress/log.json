@@ -1,5 +1,9 @@
 [
   {
+    "t": "2026-09-23T16:57:51.929Z",
+    "msg": "Wave A3: engine QA fixes (throws, heavy charge, air slam, canon magic dmg, determinism) + critic rounds for Brann and Stage 1"
+  },
+  {
     "t": "2026-09-23T10:04:02.594Z",
     "msg": "Wave A2 started: Brann art fix/elevate, engine QA, look-dev + Stage 1 (Ashen Wilds)"
   },

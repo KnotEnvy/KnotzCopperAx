@@ -9,6 +9,8 @@ export default async (api) => {
   const hero = async () => (await info()).heroes.find((h) => h.player === 1);
   const expect = (cond, msg) => { if (!cond) throw new Error('smoke: ' + msg); api.log('ok  ' + msg); };
 
+  // Movement smoke, not an AI test: park the enemies' brains (stage waves still spawn) so a swing can't knock the hero out of a jump.
+  await api.evalGame(() => { const g = window.__KCA.game; g.addSystem({ name: 'smoke-calm', order: 1, update() { for (const e of g.world.query({ team: 'enemies' })) e.brain = null; } }); });
   const i0 = await info();
   expect(i0.ready && i0.heroes.length >= 1, `mode '${i0.mode}' ready with a P1 hero (${i0.heroes.map((h) => h.hero).join(',')})`);
   const h0 = await hero();

@@ -5,7 +5,8 @@
 //   run-jump attack · Death Stab (dash → jump → Light near the apex) · back attack (Light+Jump) ·
 //   dodge roll with i-frames + perfect dodge slow-mo · magic (tap = spend all pots, hold = pick a lower tier) ·
 //   heavy hold-to-charge (3 levels, MoveDef.charge) · air Heavy = ground-bouncing slam (air_slam → air_slam_land) ·
-//   close-string THROW (pommel_2 + Light while holding ←/→, cond 'aim' → the 'throw' state; kind:'throw' MoveDef)
+//   close-string THROW (pommel_2 + Light while holding ←/→, cond 'aim' → the 'throw' state; kind:'throw' MoveDef) ·
+//   walk-in grab ('clinch': walk into a stunned foe, or push into a standing one) → knees → aimed THROW
 // Frame data is authoritative in characters/movesets/<id>.js (format: combat/MoveRunner.js, docs/ENGINE_API.md).
 // Extend by adding states with hero.fsm.define({...}) or by subclassing (def.heroClass); the controller hooks are
 // chooseGroundMove / chooseAirMove / cancelAllowed.
@@ -30,6 +31,16 @@ export const CHARGE_DEFAULTS = Object.freeze({
   ],
 });
 const CHARGE_COLORS = ['#ffe2a8', '#ffb25a', '#fff6e0'];
+/** Ticks (unfrozen) from the killing blow to PLAYER_DOWN (respawn / CONTINUE?), while the body is still settling. */
+export const DEATH_BEAT_TICKS = 42;
+/** Walk-in grab (clinch): ticks of walking into a standing foe before grabbing it (a stunned foe: CLINCH_STUN_TICKS). */
+export const CLINCH_PUSH_TICKS = 12;
+export const CLINCH_STUN_TICKS = 2;
+/** Clinch defaults (override per hero with a `clinch` entry in the moveset: { hold, knees, knee: hitData, anim }). */
+export const CLINCH_DEFAULTS = Object.freeze({
+  hold: 90, knees: 2, cool: 11, anim: 'grab', kneeAnim: 'knee',
+  knee: { damage: 3, hitstun: 22, knockback: 0, hitstop: 5, level: 'light', hold: true, shake: 0.12, reaction: 'hit_high' },
+});
 
 export class Hero extends Combatant {
   /**
@@ -129,6 +140,23 @@ export class Hero extends Combatant {
     return true;
   }
 
+  /** Walk-in grab: walking into a stunned foe (or pushing into a grabbable, non-attacking one) clinches it. */
+  tryClinch(d) {
+    const td = this.moves.throw;
+    if (!td || td.kind !== 'throw' || this.mountedOn || !d.x || !this.grounded) { this._clinchPush = 0; return false; }
+    const v = this.foeClose();
+    const contact = v && Math.sign(v.pos.x - this.pos.x) === d.x
+      && Math.abs(v.pos.x - this.pos.x) <= (this.radius || 0.36) + (v.radius || 0.4) + 0.24;
+    // A foe mid-swing can't be grabbed, except early in its windup (walking in beats a slow wind-up).
+    const swinging = !!v && v.fsm.is('attack') && !(v.attack && v.attack.frame < (v.attack.def.startup || 0) - 4 && !v.superArmor);
+    if (!contact || !this.canThrow(v, td) || swinging) { this._clinchPush = 0; return false; }
+    this._clinchPush = (this._clinchPush || 0) + 1;
+    if (this._clinchPush < (v.fsm.is('hitstun') ? CLINCH_STUN_TICKS : CLINCH_PUSH_TICKS)) return false;
+    this._clinchPush = 0;
+    this.fsm.go('clinch', { victim: v });
+    return true;
+  }
+
   /** Nearest standing foe in front within grab/pommel range (drives the close branch of the light string). */
   foeClose() {
     const r = this.stats.closeRange;
@@ -190,7 +218,7 @@ export class Hero extends Combatant {
     // Hold-to-charge: still holding the button when the move reaches `charge.at` → pause into 'charge'.
     const ch = run.def.charge;
     if (ch && !run.charged && run.frame === (ch.at ?? CHARGE_DEFAULTS.at) - 1 && this.input.isDown(run.def.chargeButton || 'heavy')) {
-      run.charged = true;
+      run.charged = true; run.paused = true; // paused: leaving 'attack' for 'charge' keeps the run
       this.fsm.go('charge', { run });
       return 'charge'; // stop attack.update from ticking the paused runner this tick
     }
@@ -225,6 +253,16 @@ export class Hero extends Combatant {
   }
 
   onDeath() { this.deathTicks = 0; }
+
+  update(dt) {
+    super.update(dt);
+    // Short dead beat: PLAYER_DOWN fires DEATH_BEAT_TICKS after the killing blow, whatever state the body is in.
+    if (this.alive) { this._downTicks = 0; this._downSent = false; }
+    else if (!this._downSent && ++this._downTicks >= DEATH_BEAT_TICKS) {
+      this._downSent = true;
+      this.game.bus.emit(EV.PLAYER_DOWN, { player: this.playerIndex, hero: this });
+    }
+  }
 }
 
 function heroStates() {
@@ -257,6 +295,7 @@ function heroStates() {
         if (h.chooseGroundMove()) return undefined;
         if (h.input.runDir) return 'run';
         const d = loco(h, dt, h.stats.walk, h.stats.walk * h.stats.depth);
+        if (h.tryClinch(d)) return undefined;
         // Cadence matched to ground speed, normalized by leg length so short heroes take quicker steps.
         if (h.animator) h.animator.setSpeed(Math.max(0.5, Math.hypot(h.vel.x, h.vel.z) / h.stats.walk) * (1.95 / (h.height || 1.8)) ** 0.5);
         if (!d.x && !d.z) return 'idle';
@@ -272,6 +311,7 @@ function heroStates() {
         if (h.take('jump')) { h.fsm.go('jump', { run: true }); return undefined; }
         if (h.take('dodge')) { h.fsm.go('dodge'); return undefined; }
         const d = h.moveDir();
+        if (h.tryClinch({ x: h.runDir, z: d.z })) return undefined; // ran into a foe and kept pushing → clinch
         h.vel.x += (h.runDir * h.stats.run - h.vel.x) * Math.min(1, 12 * dt);
         h.vel.z += (d.z * h.stats.walk * 0.5 - h.vel.z) * Math.min(1, 10 * dt);
         return undefined;
@@ -385,14 +425,67 @@ function heroStates() {
             run.id = `${run.id}_c${L}`;
             h.game.bus.emit(EV.ATTACK_START, { actor: h, move: run.def, moveId: run.id, charge: L });
           } else h.game.bus.emit(EV.CHARGE, { actor: h, level: 0, moveId: run.id });
+          run.paused = false;
           h.fsm.go('attack', { id: run.id, resume: true });
         }
         return undefined;
       },
       exit(h, next) {
         if (h.animator) h.animator.setSpeed(1);
+        if (h.chargeRun) h.chargeRun.paused = false;
         if (next !== 'attack' && h.attack === h.chargeRun) h.endMove();
         h.chargeRun = null;
+      },
+    },
+    /** Walk-in grab: hold the foe at arm's length. Light = knee (hold hit, up to `knees`), then Light/Heavy or
+     *  Light with ←/→ held = THROW along the held direction (the moveset's 'throw' move). The foe breaks free after `hold`. */
+    clinch: {
+      tags: ['busy', 'grabbing'],
+      enter(h, data) {
+        const v = h.clinchVictim = data && data.victim;
+        h.clinchCfg = { ...CLINCH_DEFAULTS, ...(h.moves.clinch || {}), knee: { ...CLINCH_DEFAULTS.knee, ...((h.moves.clinch && h.moves.clinch.knee) || {}) } };
+        h.clinchKnees = 0; h.clinchCool = 6; h.clinchQ = null;
+        h.faceToward(v);
+        h.vel.set(0, 0, 0);
+        h.clinchGap = Math.max(0.62, Math.min(0.85, Math.abs(v.pos.x - h.pos.x)));
+        v.fsm.go('grabbed', { by: h });
+        h.play(h.clinchCfg.anim, { restart: true, fade: 0.08, fallback: ['pommel', 'light_1', 'idle'] });
+        h.game.bus.emit(EV.GRAB, { actor: h, victim: v, moveId: 'clinch', clinch: true });
+      },
+      update(h, dt) {
+        const v = h.clinchVictim, cfg = h.clinchCfg;
+        h.friction(30, dt);
+        if (!v || !v.fsm.is('grabbed') || v.grabbedBy !== h) return 'idle';
+        // Hold the foe in front, feet on the ground, facing us.
+        v.pos.x = h.pos.x + h.facing * h.clinchGap; v.pos.z += (h.pos.z - v.pos.z) * 0.35; v.pos.y = 0; v.grounded = true;
+        v.facing = -h.facing; v.vel.set(0, 0, 0);
+        if (h.take('dodge')) return 'dodge'; // shove off (exit releases the foe)
+        if (h.fsm.ticks >= cfg.hold) { h.clinchBroke = true; return 'idle'; }
+        // Presses during the knee recovery are queued (mashing Light never drops an input).
+        const btn = h.take('heavy') ? 'heavy' : h.take('light') ? 'light' : null;
+        if (btn) h.clinchQ = h.clinchQ === 'heavy' ? 'heavy' : btn;
+        if (h.clinchCool > 0) { h.clinchCool--; return undefined; }
+        const aim = Math.sign(h.input.moveX());
+        const heavy = h.clinchQ === 'heavy', light = h.clinchQ === 'light';
+        h.clinchQ = null;
+        if (!heavy && !light) return undefined;
+        if (heavy || aim || h.clinchKnees >= cfg.knees) {
+          if (h.fsm.go('throw', { id: 'throw', victim: v, dir: aim || h.facing })) return undefined;
+        }
+        h.clinchKnees++;
+        h.clinchCool = cfg.cool;
+        h.play(cfg.kneeAnim, { restart: true, fade: 0.04, duration: cfg.cool / 60 + 0.1, loop: false, fallback: ['pommel', 'light_1'] });
+        h.game.bus.emit(EV.ATTACK_START, { actor: h, move: { hits: [cfg.knee] }, moveId: 'clinch_knee' });
+        if (h.game.combat) h.game.combat.applyHit(h, v, cfg.knee, { moveId: 'clinch_knee', dir: h.facing });
+        return undefined;
+      },
+      exit(h, next) {
+        const v = h.clinchVictim;
+        h.clinchVictim = null;
+        if (next === 'throw' || !v || !v.fsm.is('grabbed') || v.grabbedBy !== h) return;
+        // Released (dodge / hit / foe broke free): the foe staggers back a step.
+        v.fsm.go('hitstun', { hitstun: 12, knockback: h.clinchBroke ? 3 : 2, dir: h.facing });
+        if (h.clinchBroke) { h.vel.x = -h.facing * 2.2; h.clinchBroke = false; }
       },
     },
     /** Close-string throw (kind:'throw' MoveDef): grab → lift over the shoulder → fling along the aimed direction. */
@@ -496,8 +589,7 @@ function heroStates() {
       enter(h) { h.alive = false; h.hurtable = false; h.deadTicks = 0; h.play('death', { fade: 0.2, fallback: ['down_loop'] }); },
       update(h) {
         h.deadTicks++;
-        // Short dead beat (the death fall already played): respawn / CONTINUE? follows ~0.4 s after the body settles.
-        if (h.deadTicks === 24) h.game.bus.emit(EV.PLAYER_DOWN, { player: h.playerIndex, hero: h });
+        // PLAYER_DOWN is emitted by Hero.update (DEATH_BEAT_TICKS after the killing blow), not here.
         return undefined;
       },
     },

@@ -109,9 +109,13 @@ export default {
       d *= 0.35 + 0.65 * Math.min(1, Math.max(0, (0.72 - burnt) * 3));
       return d;
     };
-    group.add(createGrass(rng, { x0: -34, x1: 96, z0: -17, z1: 7.6, density: 3.6, densityFn: density, y: terrainH, quality: q, height: [0.4, 0.95],
-      base: '#1f2218', tip: '#8a8a52', dry: '#a8905e', tints: ['#ffffff', '#e0e0c8', '#f0dcb4', '#c0c8a0', '#a8a078', '#8a8a6a'] }));
-    group.add(createGrass(rng, { x0: -60, x1: 130, z0: -44, z1: -17, density: 0.9, chunk: 32, densityFn: (x, z) => (Math.abs(z - PALISADE_Z(x)) < 1 ? 0 : 0.9), y: terrainH, quality: q, height: [0.6, 1.2], blades: 7,
+    // r2 value re-key: ash-dusted, desaturated grass on the belt verges; a darker, cooler foreground band that frames
+    // the bottom of the screen; the warmer straw colour survives only in the mid-ground field behind the belt.
+    group.add(createGrass(rng, { x0: -34, x1: 96, z0: -17, z1: 3.4, density: 3.6, densityFn: density, y: terrainH, quality: q, height: [0.4, 0.95],
+      base: '#141418', tip: '#6e6c5c', dry: '#80725e', tints: ['#ffffff', '#e4e2dc', '#ece0cc', '#c8ccc0', '#b0aa9a', '#9a98a0'] }));
+    group.add(createGrass(rng, { x0: -34, x1: 96, z0: 3.4, z1: 7.6, density: 3.2, densityFn: density, y: terrainH, quality: q, height: [0.45, 1.05],
+      base: '#0c0c10', tip: '#4c4a46', dry: '#5a5048', tints: ['#ffffff', '#e0dcd8', '#d8d0c8', '#c0c4cc', '#a8a4a8'] }));
+    group.add(createGrass(rng, { x0: -60, x1: 130, z0: -44, z1: -17, density: 0.9, chunk: 32, densityFn: (x, z) => (Math.abs(z - PALISADE_Z(x)) < 1 ? 0 : 0.9), y: terrainH, quality: q, height: [0.6, 1.2], blades: 7, width: 0.075,
       base: '#2a261c', tip: '#8a7644', dry: '#a08a5a' }));
 
     // ---- fire, smoke, sparks, far fires

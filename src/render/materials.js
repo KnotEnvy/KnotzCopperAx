@@ -53,41 +53,54 @@ float kgPuddle = 0.0, kgRut = 0.0, kgRoad = 0.0, kgBurn = 0.0, kgH = 0.0;
 ${PAINT}`,
     albedo: `
   vec2 p = vKW.xz;
+  // Pixel footprint (m/px): fine detail fades out before it can alias into per-pixel speckle at game distance.
+  float kfp = max(length(fwidth(p)), 1e-5);
+  float fine = 1.0 - smoothstep(0.004, 0.011, kfp);
+  float midF = 1.0 - smoothstep(0.02, 0.06, kfp);
   vec4 nL = kN(p * 0.013);
   vec4 nM = kN(p * 0.061 + 0.31);
   vec4 nF = kN(p * 0.29 + 0.57);
   vec4 nX = kN(p * 1.37 + 0.13);
   float wob = (nL.r - 0.5) * 1.7 + (nM.g - 0.5) * 0.55;
   float dz = abs(p.y - kRoad.x + wob);
-  kgRoad = 1.0 - smoothstep(kRoad.y - kRoad.z, kRoad.y + kRoad.z, dz + (nF.b - 0.5) * 0.6);
+  kgRoad = 1.0 - smoothstep(kRoad.y - kRoad.z, kRoad.y + kRoad.z, dz + (nF.b - 0.5) * 0.6 * midF);
   float rutD = abs(dz - kRoad.w + (nM.r - 0.5) * 0.18);
-  kgRut = exp(-rutD * rutD / 0.05) * kgRoad;
+  kgRut = exp(-rutD * rutD / 0.07) * kgRoad;
   vec3 field = mix(kField, kField2, smoothstep(0.3, 0.72, nM.g));
-  field = mix(field, kVerge, smoothstep(0.42, 0.78, nF.r) * 0.55);
-  field = mix(field, kVerge * 1.12, smoothstep(0.56, 0.8, nL.r) * 0.6);
-  field *= 0.78 + 0.4 * smoothstep(0.2, 0.8, nM.a);
-  kgBurn = smoothstep(0.56, 0.7, nL.g * 0.62 + nM.r * 0.38) * kGOpt.y;
-  field = mix(field, kBurnt, kgBurn * (0.75 + 0.25 * nF.g));
-  vec3 rc = mix(kRoadC, kRoadC * 0.8, smoothstep(0.3, 0.8, nF.g));
-  rc = mix(rc, kRoadC * 1.12, smoothstep(0.6, 0.9, nM.b) * 0.6);
-  float peb = (1.0 - smoothstep(0.09, 0.2, nX.a)) * kgRoad * smoothstep(0.35, 0.6, nF.r);
-  rc = mix(rc, kRoadC * 1.28, peb * 0.55);
-  rc = mix(rc, kRoadD, kgRut * 0.55);
+  field = mix(field, kVerge, smoothstep(0.42, 0.78, nF.r) * 0.45);
+  field = mix(field, kVerge * 1.08, smoothstep(0.56, 0.8, nL.r) * 0.5);
+  field *= 0.82 + 0.32 * smoothstep(0.2, 0.8, nM.a);
+  kgBurn = smoothstep(0.52, 0.72, nL.g * 0.62 + nM.r * 0.38) * kGOpt.y;
+  field = mix(field, kBurnt, kgBurn * (0.8 + 0.2 * nF.g));
+  // road: broad painterly value shapes (wheel-worn centre, ash drifts, ruts) — no sub-pixel noise
+  vec3 rc = mix(kRoadC, kRoadC * 0.84, smoothstep(0.3, 0.8, nF.g) * midF);
+  rc = mix(rc, kRoadC * 1.1, smoothstep(0.55, 0.9, nM.b) * 0.5);
+  float peb = (1.0 - smoothstep(0.1, 0.22, nX.a)) * kgRoad * smoothstep(0.4, 0.65, nF.r) * fine;
+  rc = mix(rc, kRoadC * 1.18, peb * 0.35);
+  rc = mix(rc, kRoadD, kgRut * 0.6);
   float verge = kgRoad * (1.0 - kgRoad) * 4.0;
   vec3 col = mix(field, rc, kgRoad);
-  col = mix(col, kVerge * 0.85, verge * 0.35 * nF.b);
-  kgPuddle = smoothstep(0.66, 0.74, nM.b * 0.75 + nF.r * 0.4) * smoothstep(0.35, 0.85, kgRut) * kGOpt.x * kgRoad;
-  col *= 0.8 + 0.4 * nX.b;
+  col = mix(col, kVerge * 0.8, verge * 0.3 * mix(0.5, nF.b, midF));
+  // puddles: soft-edged pools in the ruts, ringed by darker wet soil (no hard decal edges)
+  float pz = nM.b * 0.75 + nL.b * 0.35;
+  float wet = smoothstep(0.52, 0.72, pz) * smoothstep(0.15, 0.7, kgRut) * kGOpt.x * kgRoad;
+  kgPuddle = smoothstep(0.64, 0.8, pz) * smoothstep(0.35, 0.85, kgRut) * kGOpt.x * kgRoad;
+  col *= mix(1.0, 0.86 + 0.28 * nX.b, fine);
+  col *= 0.94 + 0.12 * nF.b * midF;
   col = kPaint(col, vKW, 1.0);
-  col = mix(col, col * 0.28, kgPuddle);
-  kgH = (nF.b * 0.025 + nX.b * 0.012 + peb * 0.012 - kgRut * 0.05 + (1.0 - kgRoad) * nM.r * 0.03) * (1.0 - kgPuddle) * kGOpt.w;
+  col = mix(col, col * 0.62, wet);
+  col = mix(col, col * 0.32, kgPuddle);
+  kgH = (nF.b * 0.02 * midF + nX.b * 0.01 * fine + peb * 0.01 - kgRut * 0.045 + (1.0 - kgRoad) * nM.r * 0.03) * (1.0 - kgPuddle) * kGOpt.w;
+  kgPuddle = max(kgPuddle, wet * 0.35);
   diffuseColor.rgb *= col;`,
-    rough: `roughnessFactor = mix(roughnessFactor, 0.05, kgPuddle); roughnessFactor = mix(roughnessFactor, 0.72, kgRut * 0.4);`,
+    rough: `roughnessFactor = mix(roughnessFactor, 0.26, kgPuddle); roughnessFactor = mix(roughnessFactor, 0.78, kgRut * 0.35);`,
     bump: `normal = kBump(-vViewPosition, normal, kgH, 1.0, faceDirection);`,
     emissive: `
-  vec4 nE = kN(vKW.xz * 0.9 + 0.71);
-  float em = smoothstep(0.83, 0.95, nE.r) * smoothstep(0.35, 0.9, kgBurn) * kGOpt.z;
-  totalEmissiveRadiance += kEmberC * em * kFlick(vKW) * (1.0 - kgRoad);`,
+  // smouldering ground: soft glowing beds in the burnt patches (radial falloff, no hard edges), kept off the road
+  vec4 nE = kN(vKW.xz * 0.37 + 0.71);
+  float em = pow(smoothstep(0.7, 1.0, nE.r), 3.0) * smoothstep(0.62, 0.98, kgBurn) * kGOpt.z * 0.55;
+  float offRoad = smoothstep(kRoad.y + 0.6, kRoad.y + 1.6, kRoad.x - vKW.z); // only BEHIND the belt, never the foreground bank
+  totalEmissiveRadiance += kEmberC * em * (0.6 + 0.4 * kFlick(vKW)) * offRoad;`,
   });
 }
 
@@ -134,16 +147,26 @@ function woody(o, kind) {
   vec3 c = mix(kWoodA, kWoodB, smoothstep(0.25, 0.8, gr * 0.7 + gr2 * 0.3));
   ${bark ? 'c *= 0.55 + 0.65 * smoothstep(0.3, 0.75, gr);' : 'c *= 0.8 + 0.3 * gr2;'}
   kwCh = clamp(vKM.r + kWOpt.x, 0.0, 1.0);
-  float cell = texture2D(kNoise, vec2(g.x * 2.2, g.y * 0.9) + 0.21).a;
-  kwCrack = smoothstep(0.42, 0.62, cell);
-  vec3 chr = kChar * (0.7 + 0.6 * (1.0 - kwCrack)) * (0.8 + 0.4 * gr2);
+  // Alligatored char: longitudinal splits along the grain + short transverse checks (iso-lines of two stretched
+  // noises, anti-aliased with fwidth), dark blocks between them with a grey ash bloom. Embers live ONLY in the
+  // thin fissures (kwCrack), never as broad cell blotches.
+  float cA = texture2D(kNoise, vec2(g.x * 2.4, g.y * 0.22) + 0.21).r;
+  float cB = texture2D(kNoise, vec2(g.x * 0.7, g.y * 1.9) + 0.63).g;
+  float lA = 1.0 - smoothstep(0.0, max(0.022, fwidth(cA) * 1.2), abs(cA - 0.5));
+  float lB = (1.0 - smoothstep(0.0, max(0.02, fwidth(cB) * 1.2), abs(cB - 0.5))) * smoothstep(0.3, 0.6, texture2D(kNoise, g * vec2(1.3, 0.8) + 0.4).b);
+  kwCrack = max(lA, lB * 0.85) * smoothstep(0.45, 0.85, kwCh);
+  float ash = smoothstep(0.45, 0.8, texture2D(kNoise, vec2(g.x * 1.1, g.y * 0.4) + 0.11).b);
+  vec3 chr = kChar * (0.75 + 0.5 * gr2) + vec3(0.06, 0.058, 0.062) * ash * 0.6;
   c = mix(c, chr, smoothstep(0.0, 0.7, kwCh));
-  kwH = (${bark ? 'gr * 0.05 + gr2 * 0.015' : 'gr * 0.012 + gr2 * 0.006'}) + kwCh * (1.0 - kwCrack) * 0.02;
+  c = mix(c, kChar * 0.35, kwCrack);
+  kwH = (${bark ? 'gr * 0.05 + gr2 * 0.015' : 'gr * 0.012 + gr2 * 0.006'}) - kwCrack * 0.012 * kwCh;
   kwH *= kWOpt.z;
   diffuseColor.rgb *= kPaint(c, vKW, 0.8);`,
     rough: `roughnessFactor = mix(roughnessFactor, 0.97, kwCh);`,
     bump: `normal = kBump(-vViewPosition, normal, kwH, 1.0, faceDirection);`,
-    emissive: `totalEmissiveRadiance += kWEmber * kwCrack * kwCrack * smoothstep(0.35, 1.0, kwCh) * vKM.g * kWOpt.y * kFlick(vKW);`,
+    emissive: `
+  float hot = smoothstep(0.35, 0.75, texture2D(kNoise, vKUv * vec2(0.9, 0.3) + kTime * vec2(0.0, 0.012)).r);
+  totalEmissiveRadiance += kWEmber * kwCrack * (0.15 + 0.85 * hot) * vKM.g * kWOpt.y * kFlick(vKW);`,
   });
 }
 export const wood = (o = {}) => woody(o, 'wood');

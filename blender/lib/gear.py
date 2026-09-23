@@ -202,8 +202,10 @@ def scalp_cap(S, snap_head, H, thick=0.007, front_z=0.062, back_z=-0.12, exclude
 
 # ----------------------------------------------------------------------------- kilt (separate sculpt)
 def kilt_sculpt(L, materials, top_z=1.055, hem_z=0.64, r_top=0.178, r_hem=0.272, squash=0.84, n_strips=12,
-                thick=0.0036, seed=5, front_flap=True, flap_mat="leather_dark"):
-    """Pteruges-style kilt: layered leather strips on an elliptic frustum + bronze studs + front/back flaps.
+                thick=0.0036, seed=5, front_flap=True, flap_mat="leather_dark",
+                strip_mats=("leather_dark", "leather", "leather")):
+    """Pteruges-style kilt: layered strips on an elliptic frustum + bronze studs + front/back flaps.
+    strip_mats cycles per strip (e.g. ("cloth",) = a cloth/tartan kilt, the default = mixed leather strips).
     Returns (Sculpt, info) - meshed separately from the body and skinned to kilt_* chains."""
     from .sdf import Sculpt, Shell
     rng = np.random.RandomState(seed)
@@ -230,7 +232,7 @@ def kilt_sculpt(L, materials, top_z=1.055, hem_z=0.64, r_top=0.178, r_hem=0.272,
         mid = V(math.sin(a_c), -math.cos(a_c), 0)
         lo = V(-0.34, -0.34, hz - 0.03)
         hi = V(0.34, 0.34, top_z + 0.03)
-        S.add(Bounded(reg, lo, hi), 0.0, mat="leather" if (i % 3) else "leather_dark")
+        S.add(Bounded(reg, lo, hi), 0.0, mat=strip_mats[i % len(strip_mats)])
         # studs down the strip
         for zz in np.linspace(hz + 0.05, top_z - 0.08, 3):
             f = (top_z + 0.05 - zz) / (top_z + 0.05 - (hz - 0.06))

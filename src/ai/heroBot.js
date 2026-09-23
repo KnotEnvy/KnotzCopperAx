@@ -2,7 +2,8 @@
 // (used by &bot=1 captures and title-screen attract mode). Approaches the nearest enemy, lines up in depth,
 // runs when far, strings lights (ending close strings in aimed throws), mixes in heavies (some charged), air
 // slams and jump attacks on downed foes, run attacks and Death Stabs from a dash, back attacks when flanked,
-// dodges incoming swings, casts magic into crowds, and walks right when the stage shows GO. The attract mode
+// dodges incoming swings, casts magic into crowds, walks into foes to clinch → knee → throw, and walks right
+// when the stage shows GO. The attract mode
 // therefore shows the whole DESIGN §3 grammar.
 //   game.addSystem(new HeroBotSystem(game)); system.attach(hero, { skill: 0.8 })
 export class HeroBot {
@@ -17,6 +18,11 @@ export class HeroBot {
     this.string = 0;
     this.queue = [];
     this.lastRunTick = -999;
+    this.runSeqUntil = 0;
+    this.lastDodge = -999;
+    this.grabUntil = 0;
+    this.closeUntil = 0;
+    this.uses = {};
   }
 
   hold(dirs) {
@@ -33,7 +39,8 @@ export class HeroBot {
     this.queue = this.queue.filter((q) => q.at > g.tick);
     if (!h.alive || h.removed) { this.hold([]); return; }
     if (this.cool > 0) this.cool--;
-    const enemies = g.world.query({ team: 'enemies', filter: (e) => e.hurtable });
+    // Leave foes a partner is holding or throwing alone (so co-op throws land).
+    const enemies = g.world.query({ team: 'enemies', filter: (e) => e.hurtable && !(e.fsm && e.fsm.is('grabbed', 'thrown') && e.grabbedBy !== h) });
     if (!enemies.length) {
       const adv = g.levels && g.levels.canAdvance && g.levels.canAdvance();
       this.hold(adv ? ['right'] : []);
@@ -50,24 +57,43 @@ export class HeroBot {
     const busy = h.fsm.tagged('busy') || h.fsm.is('attack');
     const dirs = [];
     if (Math.abs(dz) > 0.2) dirs.push(dz < 0 ? 'up' : 'down');
-    const reach = 1.35;
+    const reach = this.closeUntil > g.tick ? 0.7 : 1.35; // close pick: get chest-to-chest so the string branches close
     if (adx > reach) dirs.push(dirX);
-    else if (adx < 0.55) dirs.push(dx > 0 ? 'left' : 'right');
+    else if (adx < (this.closeUntil > g.tick ? 0.4 : 0.55)) dirs.push(dx > 0 ? 'left' : 'right');
     const aimKeep = this.aimUntil > g.tick ? [this.aimDir] : []; // throw aim stays held until the Light is read
-    if (busy) this.hold([...dirs.filter((d) => d === 'up' || d === 'down'), ...aimKeep]);
-    else this.hold([...dirs.filter((d) => !aimKeep.length || (d !== 'left' && d !== 'right')), ...aimKeep]);
+    const horiz = (d) => d === 'left' || d === 'right';
+    if (this.runSeqUntil > g.tick) this.hold(dirs.filter((d) => !horiz(d))); // the double-tap owns ←/→
+    else if (busy) this.hold([...dirs.filter((d) => !horiz(d)), ...aimKeep]);
+    else this.hold([...dirs.filter((d) => !aimKeep.length || !horiz(d)), ...aimKeep]);
 
-    // Run toward far targets (double-tap through the same input path).
-    if (!busy && adx > 4.6 && h.grounded && g.tick - this.lastRunTick > 90 && !h.fsm.is('run')) {
-      this.lastRunTick = g.tick;
-      this.dev.hold(dirX, false); this.held.delete(dirX);
-      this.tap(dirX, 3);
-      this.later(5, () => { this.dev.hold(dirX, true); this.held.add(dirX); });
+    // Walk-in grab: in a clinch, knee once or twice, then throw toward the bigger crowd (or forward).
+    if (h.fsm.is('clinch')) {
+      if (this.cool <= 0) {
+        if (h.clinchKnees >= (this.kneesWanted ?? 1)) {
+          const left = enemies.filter((e) => e !== h.clinchVictim && e.pos.x < h.pos.x).length, right = enemies.filter((e) => e !== h.clinchVictim && e.pos.x > h.pos.x).length;
+          const aim = left > right ? 'left' : right > left ? 'right' : (h.facing > 0 ? 'right' : 'left');
+          this.aimDir = aim; this.aimUntil = g.tick + 14; this.hold([aim]); this.later(1, () => this.tap('light'));
+        } else this.tap('light');
+        this.cool = 14;
+      }
+      return;
     }
+    if (this.grabUntil > g.tick && !busy) { this.hold([dirX, ...dirs.filter((d) => !horiz(d))]); return; } // push into the foe
+
+    // Run toward targets a few steps away (a real double-tap: release, tap, press again within 14 ticks). From a run:
+    // Light = dash attack; jump at 3–4.4 m then Light near the apex = Death Stab.
+    if (!busy && this.runSeqUntil <= g.tick && adx > 3.4 && adx < 9 && Math.abs(dz) < 0.5 && h.grounded && g.tick - this.lastRunTick > 150 && !h.fsm.is('run') && rng.chance(0.08)) {
+      this.lastRunTick = g.tick;
+      this.runSeqUntil = g.tick + 9;
+      this.later(2, () => this.tap(dirX, 3));
+      this.later(7, () => { this.dev.hold(dirX, true); this.held.add(dirX); });
+    }
+    if (h.fsm.is('run') && !this.runPlan) { this.runPlan = (this.uses.dash || 0) <= (this.uses.stab || 0) ? 'dash' : 'stab'; this.use(this.runPlan); }
+    if (!h.fsm.is('run', 'jump', 'fall')) this.runPlan = null;
     if (h.fsm.is('run') && adx < 2.4 && Math.abs(dz) < 0.35 && this.cool <= 0) { this.tap('light'); this.cool = 30; return; }
 
     // Dash → jump → Light near the apex = Death Stab; plain dash near the foe = run attack.
-    if (h.fsm.is('run') && adx > 3.0 && adx < 4.4 && Math.abs(dz) < 0.3 && this.cool <= 0 && rng.chance(0.35 * this.skill)) { this.tap('jump'); this.cool = 20; return; }
+    if (h.fsm.is('run') && this.runPlan === 'stab' && adx > 3.0 && adx < 4.4 && Math.abs(dz) < 0.3 && this.cool <= 0 && rng.chance(0.35 * this.skill)) { this.tap('jump'); this.cool = 20; return; }
     if (h.fsm.is('jump', 'fall') && h.runJump && Math.abs(h.vel.y) < 3 && !h.attack) { this.tap('light'); return; }
     // Airborne: strike on the way down (slam onto downed / clustered foes).
     if (h.fsm.is('jump', 'fall') && h.vel.y < 1 && adx < 1.8 && Math.abs(dz) < 0.4 && !h.attack) { this.tap(target.fsm.is('down') || rng.chance(0.3) ? 'heavy' : 'light'); return; }
@@ -75,7 +101,8 @@ export class HeroBot {
     // Close string: end on an aimed THROW (toward the bigger crowd side) about half the time.
     if (h.moveId === 'pommel_2' && h.attack && h.attack.anyHit && !this.throwAimed) {
       this.throwAimed = true;
-      if (rng.chance(0.55)) {
+      if (rng.chance(this.uses.aimThrow ? 0.55 : 0.9)) {
+        this.use('aimThrow');
         const left = enemies.filter((e) => e !== target && e.pos.x < h.pos.x).length, right = enemies.filter((e) => e !== target && e.pos.x > h.pos.x).length;
         const aim = left > right ? 'left' : right > left ? 'right' : (h.facing > 0 ? 'left' : 'right');
         this.aimDir = aim; this.aimUntil = g.tick + 8; this.hold([aim]); this.later(1, () => this.tap('light')); this.cool = 50; return;
@@ -83,17 +110,17 @@ export class HeroBot {
     }
     if (h.moveId !== 'pommel_2') this.throwAimed = false;
 
-    // Read incoming swings: dodge an enemy attack that is about to become active nearby.
-    if (!busy && this.cool <= 0 && h.grounded) {
-      const threat = enemies.find((e) => e.attack && e.attack.frame < (e.attack.def.startup || 0) - 2 && Math.abs(e.pos.x - h.pos.x) < 2 && Math.abs(e.pos.z - h.pos.z) < 0.5);
-      if (threat && rng.chance(0.3 * this.skill)) { this.hold([]); this.tap('dodge'); this.cool = 26; return; }
+    // Read incoming swings: dodge an enemy attack that is about to become active nearby (reactive: ignores `cool`).
+    if (!busy && h.grounded && g.tick - this.lastDodge > 40) {
+      const threat = enemies.find((e) => e.attack && e.attack.frame < (e.attack.def.startup || 0) - 2 && Math.abs(e.pos.x - h.pos.x) < 2.2 && Math.abs(e.pos.z - h.pos.z) < 0.55);
+      if (threat && rng.chance((this.uses.dodge ? 0.1 : 0.3) * this.skill)) { this.use('dodge'); this.lastDodge = g.tick; this.hold([]); this.tap('dodge'); this.cool = 26; return; }
     }
     // Magic into a crowd (or with a full stock).
     const near = enemies.filter((e) => Math.abs(e.pos.x - h.pos.x) < 7 && !e.fsm.is('down')).length;
-    if (!busy && h.grounded && h.pots > 0 && this.cool <= 0 && (near >= 3 || (h.pots >= h.maxPots && near >= 2)) && rng.chance(0.03)) { this.tap('magic'); this.cool = 90; return; }
+    if (!busy && h.grounded && h.pots > 0 && this.cool <= 0 && (near >= 3 || (near >= 2 && h.magicTier() >= 2) || (h.pots >= h.maxPots && near >= 1)) && rng.chance(0.03)) { this.tap('magic'); this.cool = 90; return; }
     // Flanked: back attack (Light+Jump) on the foe behind.
-    const behind = enemies.find((e) => Math.sign(e.pos.x - h.pos.x) === -h.facing && Math.abs(e.pos.x - h.pos.x) < 1.3 && Math.abs(e.pos.z - h.pos.z) < 0.4 && !e.fsm.is('down'));
-    if (!busy && behind && this.cool <= 0 && h.moves.back_attack && rng.chance(0.25 * this.skill)) { this.tap('light'); this.tap('jump'); this.cool = 36; return; }
+    const behind = enemies.find((e) => Math.sign(e.pos.x - h.pos.x) === -h.facing && Math.abs(e.pos.x - h.pos.x) < 1.5 && Math.abs(e.pos.z - h.pos.z) < 0.4 && !e.fsm.is('down'));
+    if (!busy && behind && this.cool <= 0 && h.moves.back_attack && rng.chance((this.uses.back ? 0.25 : 0.6) * this.skill)) { this.use('back'); this.tap('light'); this.tap('jump'); this.cool = 36; return; }
 
     // Mid-string: press Light exactly when the move offers a Light cancel (it connected), like a player reading the hit.
     if (h.attack && h.attack.anyHit && h.attack.cancelsNow().some((c) => c.on === 'light')) {
@@ -107,12 +134,30 @@ export class HeroBot {
     if (target.fsm.is('down') && h.grounded && rng.chance(0.5)) { this.tap('jump'); this.later(14, () => this.tap(rng.chance(0.5) ? 'heavy' : 'light')); this.cool = 40; return; }
     const crowd = enemies.filter((e) => Math.abs(e.pos.x - h.pos.x) < 1.6 && Math.abs(e.pos.z - h.pos.z) < 0.6).length;
     if (crowd >= 3 && rng.chance(0.08 * this.skill)) { this.tap('dodge'); this.cool = 24; return; }
-    const r = rng.next();
-    if (h.moves.heavy && h.moves.heavy.charge && r < 0.08 * this.skill) { this.hold([]); this.tap('heavy', 58); this.cool = 90; return; } // charged (level 2)
-    if (h.moves.heavy && r < 0.2 * this.skill) { this.tap('heavy'); this.cool = 40; return; }
+    if (this.closeUntil > g.tick) { this.closeUntil = 0; this.tap('light'); this.cool = 30; return; } // stepped in: close string
+    // Opener: weighted pick, techniques this bot hasn't shown yet ×4, so a demo shows the whole grammar early.
+    const opts = [['light', 0.5]];
+    if (h.moves.heavy) opts.push(['heavy', 0.1]);
+    // Charge only with breathing room (nobody else within 3 m), like a player would.
+    const crowded = enemies.some((e) => e !== target && Math.abs(e.pos.x - h.pos.x) < 3 && Math.abs(e.pos.z - h.pos.z) < 1);
+    if (h.moves.heavy && h.moves.heavy.charge && !crowded) opts.push(['charge', 0.12]);
+    if (h.moves.throw && !target.fsm.is('down', 'knockdown', 'getup')) opts.push(['clinch', 0.12]);
+    if (h.moves.air_slam) opts.push(['slam', 0.07]);
+    if (h.moves.pommel_1) opts.push(['close', 0.13]);
+    let sum = 0; for (const o of opts) { o[1] *= this.uses[o[0]] ? 1 : 4; sum += o[1]; }
+    let r = rng.next() * sum, pick = 'light';
+    for (const [k, w] of opts) { if ((r -= w) <= 0) { pick = k; break; } }
+    this.use(pick);
+    if (pick === 'heavy') { this.tap('heavy'); this.cool = 40; return; }
+    if (pick === 'charge') { this.hold([]); this.tap('heavy', 58); this.cool = 90; return; } // charged (level 2)
+    if (pick === 'clinch') { this.grabUntil = g.tick + 45; this.kneesWanted = rng.int(0, 2); return; } // walk into it
+    if (pick === 'slam') { this.tap('jump'); this.later(16, () => this.tap('heavy')); this.cool = 50; return; }
+    if (pick === 'close') { this.closeUntil = g.tick + 40; return; } // step in to pommel range first
     this.tap('light'); // opener; the string continues above on hit
     this.cool = 30;
   }
+
+  use(k) { this.uses[k] = (this.uses[k] || 0) + 1; }
 
   dispose() { this.hold([]); this.dev.releaseAll(); }
 }

@@ -3,7 +3,7 @@
 //        --scenario tools/scenarios/moves.mjs --out progress/shots/foundation-engine/r3/moves_brann --sheet --every 1
 // Checks: events(type, game.tick) stamping · first magic cast is synchronous/deterministic · canon spell damage per
 // tier (4/8/16/24/32/40) · Heavy tap vs 3-level charge · air Heavy = slam with ground bounce · close string →
-// aimed THROW that damages the foe it hits. Writes moves.json (checks) next to the frames; frames of the throw,
+// aimed THROW that damages the foe it hits · walk-in grab (clinch) → knees → throw. Writes moves.json (checks) next to the frames; frames of the throw,
 // charge and slam go to the contact sheet.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -122,6 +122,26 @@ export default async (api) => {
   await api.advance(1200);
   const kickMoves = (await evs('attackStart', t0)).filter((e) => String(e.summary.actor).startsWith('hero')).map((e) => e.summary.moveId);
   ok('no aim → close string ends in the kick (close_finisher)', kickMoves.slice(-1)[0] === 'close_finisher' && !kickMoves.includes('throw'), { moves: kickMoves });
+
+  // ---------------------------------------------------------------- 7. walk-in grab (clinch) → knees → throw forward into another foe
+  await api.advance(1000); await clear(); await place(6);
+  const held = await foe(6.95), front = await foe(9.2); await T(3);
+  const hpH0 = await hp(held), hpF0 = await hp(front);
+  t0 = await tick();
+  await api.hold(1, 'right', true);
+  let clinchAt = -1;
+  for (let i = 0; i < 40 && clinchAt < 0; i++) { await T(1); if (await E(() => window.__KCA.game.world.query({ kind: 'hero' })[0].fsm.is('clinch'))) clinchAt = i; }
+  await api.hold(1, 'right', false);
+  await api.frames(1, 16.7, 'clinch');
+  for (let i = 0; i < 2; i++) { await api.press(1, 'light', 50); await T(16); }
+  await api.press(1, 'light', 50);
+  await api.frames(3, 120, 'clinch');
+  await api.advance(1500);
+  const cGrabs = (await evs('grab', t0)).map((e) => e.summary.moveId), cThrows = (await evs('throw', t0)).map((e) => e.summary.dir);
+  const cHits = (await heroHits(t0)).map((h) => h[0]);
+  const hpH1 = await hp(held), hpF1 = await hp(front);
+  ok('walk-in grab: pushing into a foe clinches it; Light = knees, 3rd Light = throw that bowls the foe ahead', clinchAt >= 0 && cGrabs.includes('clinch') && cHits.filter((m) => m === 'clinch_knee').length === 2 && cThrows[0] === 1 && cHits.includes('throw_impact') && hpH1 < hpH0 && hpF1 < hpF0,
+    { clinchAfterTicks: clinchAt, grabs: cGrabs, hits: cHits, throwDir: cThrows, heldHp: [hpH0, hpH1], frontHp: [hpF0, hpF1] });
 
   const info = await E(() => window.__KCA.info());
   R.errors = info.errors;

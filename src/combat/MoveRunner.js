@@ -28,7 +28,9 @@
 //                                      this move connected; whiff:true = only if it missed; cond = controller predicate
 //                                      (Hero.cancelAllowed: 'close' | 'far' | 'air' | 'ground'); turn:false = keep facing
 //     clash: 'low'|'mid'|'high',       dash-attack priority (dash-clash rules, DESIGN §3)
-//     invuln: [from, to],  armor: 0,   i-frames window; hits taken below `armor` damage don't interrupt
+//     invuln: [from, to],              i-frames window
+//     armor: 6 | { from, to, damage },  super armor: during [from, to) (default 0..startup) hits dealing < damage (and
+//                                      not knockdown) hurt but don't interrupt the move (Combatant.superArmor)
 //     air: false, endOnLand: true, landInto: 'land',   aerial moves end when grounded
 //     gravity: 1,                      gravity scale while the move runs
 //     friction: 10,                    ground friction when no root motion window is active
@@ -106,6 +108,11 @@ export class MoveRunner {
       a.vel.z = Math.sign(dz) * Math.min(Math.abs(dz) / dt, d.tracking);
     }
     if (d.invuln && f >= d.invuln[0] && f < d.invuln[1]) a.invuln = Math.max(a.invuln, 1);
+    if (d.armor) { // super armor window (default: the whole startup); Combatant.endMove clears it
+      const A = typeof d.armor === 'number' ? { damage: d.armor } : d.armor;
+      a.superArmor = f >= (A.from ?? 0) && f < (A.to ?? d.startup ?? 0) ? A.damage : 0;
+      this.armored = true;
+    }
     if (f >= this.total - 1) this.done = true;
   }
 

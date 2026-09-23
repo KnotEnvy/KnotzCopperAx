@@ -1757,3 +1757,1476 @@ ERROR: 0:172: 'dFdy' : no matching overloaded function found
 (210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
 (209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
 (210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m12:55:34 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m12:56:04 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m12:58:30 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m12:59:15 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m12:59:37 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:00:01 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:01:01 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:01:55 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:02:58 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/combat/Combatant.js[22m
+[2m1:02:58 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/characters/Hero.js[22m
+[2m1:03:10 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:03:33 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/characters/Hero.js[22m
+[2m1:04:11 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:05:28 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:05:40 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:06:11 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:06:53 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/characters/Hero.js[22m
+[2m1:07:03 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:09:08 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:09:54 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:10:58 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/characters/Hero.js[22m
+[2m1:11:09 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:12:32 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:13:06 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/render/characterLook.js[22m
+[2m1:13:24 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/render/Lighting.js[22m
+[2m1:13:33 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:14:15 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/render/lightingPresets.js[22m
+[2m1:14:55 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/render/materials.js[22m
+[2m1:15:18 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/levels/stages/stage1/terrain.js[22m
+[2m1:15:18 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/levels/stages/stage1.js[22m
+[2m1:15:34 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/render/contactShadow.js[22m
+[2m1:15:59 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:17:40 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/render/characterLook.js[22m
+[2m1:17:59 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:19:14 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:19:48 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:20:02 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/ai/behaviours/grunt.js[22m
+[2m1:20:15 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/ai/behaviours/grunt.js[22m
+[2m1:20:15 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/enemies/types/marauder.js[22m
+[2m1:20:28 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:20:36 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/ai/heroBot.js[22m
+[2m1:20:36 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/game/Flow.js[22m
+[2m1:20:36 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/main.js[22m
+[2m1:21:12 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/render/lightingPresets.js[22m
+[2m1:21:48 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:23:10 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:24:02 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/combat/MoveRunner.js[22m
+[2m1:24:02 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/combat/Combatant.js[22m
+[2m1:24:02 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/enemies/Enemy.js[22m
+[2m1:24:20 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/enemies/types/marauder.js[22m
+[2m1:25:05 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:26:00 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/ai/AttackTokenDirector.js[22m
+[2m1:26:00 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/enemies/types/marauder.js[22m
+[2m1:26:58 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/ai/behaviours/grunt.js[22m
+[2m1:27:17 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/render/materials.js[22m
+[2m1:27:49 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/render/lightingPresets.js[22m
+[2m1:27:49 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/levels/stages/stage1.js[22m
+[2m1:28:05 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:28:29 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/ai/heroBot.js[22m
+[2m1:29:01 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/render/materials.js[22m
+[2m1:29:18 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:32:27 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/render/materials.js[22m
+[2m1:32:41 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/ai/heroBot.js[22m
+[2m1:33:17 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/levels/stages/stage1/distant.js[22m
+[2m1:34:57 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/render/fire.js[22m
+[2m1:35:17 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/enemies/spawnEnemy.js[22m
+[2m1:35:17 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/ai/heroBot.js[22m
+[2m1:35:47 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/levels/stages/stage1/distant.js[22m
+[2m1:36:25 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:36:25 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:36:29 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:38:30 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/ai/heroBot.js[22m
+[2m1:38:39 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/levels/stages/stage1/distant.js[22m
+[2m1:38:39 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/render/materials.js[22m
+[2m1:38:58 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:41:22 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/characters/Hero.js[22m
+[2m1:41:29 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/render/lightingPresets.js[22m
+[2m1:41:29 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/render/characterLook.js[22m
+[2m1:41:29 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/levels/stages/stage1/terrain.js[22m
+[2m1:41:43 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:44:07 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:44:08 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:44:49 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/ai/heroBot.js[22m
+[2m1:45:13 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:46:51 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/ai/heroBot.js[22m
+[2m1:46:51 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/ai/heroBot.js[22m
+[2m1:48:02 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/enemies/spawnEnemy.js[22m
+[2m1:48:02 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/ai/behaviours/grunt.js[22m
+[2m1:48:02 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:50:30 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/characters/Hero.js[22m
+[2m1:50:30 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/ai/heroBot.js[22m
+[2m1:50:55 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:51:30 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:30 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:30 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:30 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:33 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:33 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:33 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:35 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:35 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:35 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:37 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:37 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:37 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:40 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:40 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:42 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:42 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:44 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:44 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:44 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:44 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:47 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:47 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:47 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:47 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:49 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:49 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:49 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:49 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:52 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:52 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:52 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:52 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:55 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:55 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:55 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:55 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:57 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:57 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:57 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:57 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:59 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:59 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:51:59 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:01 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:01 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:01 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:04 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:walk.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:298:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:04 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:04 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:07 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:07 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:09 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:09 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:12 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:12 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:12 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:12 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:15 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:15 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:15 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:15 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:18 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:18 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:18 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:18 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:21 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:21 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:21 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:21 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:23 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:23 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:23 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:23 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:26 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:26 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:26 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:26 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:29 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:29 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:29 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:29 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:32 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:32 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:32 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:32 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:33 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:33 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:33 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:33 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:35 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:35 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:35 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:35 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[KCA:fsm:run.update] TypeError: Cannot read properties of null (reading 'fsm')
+    at Hero.tryClinch (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:151:24)
+    at Object.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:314:15)
+    at StateMachine.update (http://127.0.0.1:5173/src/core/StateMachine.js:46:48)
+    at Hero.update (http://127.0.0.1:5173/src/core/Actor.js?t=1790183734304:97:25)
+    at Hero.update (http://127.0.0.1:5173/src/combat/Combatant.js?t=1790184242315:150:11)
+    at Hero.update (http://127.0.0.1:5173/src/characters/Hero.js?t=1790185830575:258:11)
+    at World.update (http://127.0.0.1:5173/src/core/World.js?t=1790159598672:71:11)
+    at Object.update (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:63:34)
+    at Game.step (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:147:56)
+    at Game._advanceReal (http://127.0.0.1:5173/src/core/Game.js?t=1790159598672:178:14)
+[2m1:52:37 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/characters/Hero.js[22m
+[2m1:53:23 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m1:54:39 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/combat/Combatant.js[22m
+[2m1:54:39 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/enemies/Enemy.js[22m
+[2m1:54:39 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/ai/behaviours/grunt.js[22m
+[2m1:55:27 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:00:36 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:02:38 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:03:49 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:03:56 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:04:02 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:04:02 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:07:35 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/ai/heroBot.js[22m
+[2m2:10:14 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:10:16 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:12:00 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:13:59 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:17:29 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:17:51 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:18:14 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:18:34 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:18:53 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:20:06 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:21:16 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:24:56 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:28:09 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:51:41 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m2:53:41 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m3:04:32 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mtools/viewer.js[22m
+[2m3:04:52 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m3:10:10 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mtools/viewer.js[22m
+[2m3:17:20 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m3:19:36 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mtools/viewer.js[22m
+[2m3:20:15 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m3:21:30 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mtools/viewer.js[22m
+[2m3:22:14 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m3:24:42 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m3:25:47 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mtools/viewer.js[22m
+[2m4:00:01 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m4:00:16 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m4:00:29 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m4:00:40 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m4:00:52 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m4:02:34 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m4:03:13 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m4:03:50 PM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[2m4:05:12 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mtools/viewer.js[22m

@@ -34,6 +34,11 @@ export async function spawnEnemy(game, id, opts = {}) {
     }
   } catch (e) { reportError(`enemy:${id}.create`, e); return null; }
   if (!actor) return null;
+  // Co-op scaling: +60% HP per extra hero for spawns without an explicit hp (stage waves), so a 2-player crowd
+  // lives long enough to push back. def.coopHp overrides the factor (0 = none, bosses set their own).
+  const heroes = game.world.query({ kind: 'hero' }).length;
+  const coop = def.coopHp ?? (actor.kind === 'boss' ? 0 : 0.6);
+  if (opts.hp === undefined && heroes > 1 && coop > 0) { actor.maxHp = Math.round(actor.maxHp * (1 + coop * (heroes - 1))); actor.hp = actor.maxHp; }
   if (def.behaviour && !actor.brain) {
     const beh = await registries.behaviours.load(def.behaviour);
     if (beh) { try { actor.brain = beh.create(actor, game, def.ai || {}); } catch (e) { reportError(`behaviour:${def.behaviour}`, e); } }

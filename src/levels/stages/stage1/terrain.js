@@ -34,8 +34,9 @@ export function buildTerrain(ctx) {
   g.computeVertexNormals();
   const mat = M.ground({
     road: { z: ROAD.z, halfWidth: ROAD.halfWidth, soft: 0.5, rut: 0.78 },
-    roadColor: '#86817a', rutColor: '#4a443e', field: '#434a30', field2: '#54502f', verge: '#7a7048', burnt: '#1e1c1c',
-    puddles: 0.85, burn: 1, embers: 1, emberIntensity: 3.5,
+    // r2 value re-key: cool ash grey-violet belt, ~30% darker than r1, so lit combatants separate from the ground.
+    roadColor: '#58545f', rutColor: '#2a2830', field: '#383836', field2: '#44403c', verge: '#5a5450', burnt: '#151318',
+    puddles: 0.8, burn: 1, embers: 1, emberIntensity: 3.2,
   });
   const mesh = new THREE.Mesh(g, mat);
   mesh.receiveShadow = true;
