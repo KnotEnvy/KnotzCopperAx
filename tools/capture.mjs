@@ -1,0 +1,196 @@
+#!/usr/bin/env node
+// KnotzCopperAx capture tool — drives the REAL running game in headless Edge (GPU/ANGLE D3D11)
+// and produces screenshots, frame sequences, contact sheets and short MP4 clips.
+//
+// Usage examples (dev server must be running on http://127.0.0.1:5173 — `npm run dev`):
+//   node tools/capture.mjs --url "/?mode=showcase&what=hero&id=brann" --out progress/shots/hero-brann/r1
+//   node tools/capture.mjs --url "/?mode=stage&stage=1&p1=brann&bot=1" --out progress/shots/stage1/r1 --frames 90 --step 33 --every 1 --mp4 --sheet
+//   node tools/capture.mjs --url "/?mode=showcase&what=hero&id=gorrim" --scenario tools/scenarios/combo.mjs --out ...
+//
+// Options:
+//   --url <path|full url>   page to open (relative paths are resolved against --host)
+//   --host <origin>         default http://127.0.0.1:5173
+//   --out <dir>             output directory (created). Files: shot.png, frame_000.png..., sheet.png, clip.mp4, report.json
+//   --size WxH              viewport, default 1600x900
+//   --warm <ms>             game-time to advance before the first capture (default 500)
+//   --frames <n>            capture n frames (default 1 = single shot.png)
+//   --step <ms>             game-time advanced between frames (default 33 ≈ 30fps clip)
+//   --every <k>             only keep every k-th frame as PNG for the sheet (clip still uses all) (default: auto)
+//   --sheet                 compose a contact sheet (sheet.png) from kept frames (max 12 tiles)
+//   --mp4                   encode all frames to clip.mp4 via ffmpeg (30fps)
+//   --scenario <file.mjs>   custom script: export default async (api) => {}  (see below)
+//   --eval <js>             JS evaluated in page after ready (before warm)
+//   --realtime              do NOT use manual clock (for perf checks); frames taken with wall-clock waits
+//   --timeout <ms>          ready timeout (default 90000)
+//   --keep-frames           keep individual frame PNGs even when --mp4 (default: keep only sheet frames)
+//
+// Scenario api: { page, advance(ms), shot(name), frames(n, stepMs, prefix), evalGame(fn|string, arg), press(player, action, ms),
+//                 hold(player, action, down), log(msg), outDir }
+//   Game-side contract (implemented in src/core/testhooks.js): window.__KCA = {
+//     ready: Promise, setManualClock(bool), advance(ms): Promise, input: { press(p, action, ms), hold(p, action, down) },
+//     info(): object (fps, drawCalls, triangles, errors...) }
+//
+// Exit code 0 on success; non-zero if the page failed to become ready. Page errors are listed in report.json
+// and printed to stdout — ALWAYS read them.
+
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+
+const argv = process.argv.slice(2);
+const opt = {};
+for (let i = 0; i < argv.length; i++) {
+  const a = argv[i];
+  if (!a.startsWith('--')) continue;
+  const k = a.slice(2);
+  const nxt = argv[i + 1];
+  if (nxt === undefined || nxt.startsWith('--')) opt[k] = true;
+  else { opt[k] = nxt; i++; }
+}
+
+const host = opt.host || 'http://127.0.0.1:5173';
+let url = opt.url || '/';
+if (!/^https?:/.test(url)) url = host.replace(/\/$/, '') + (url.startsWith('/') ? url : '/' + url);
+const realtime = !!opt.realtime;
+if (!realtime) url += (url.includes('?') ? '&' : '?') + 'capture=1';
+const outDir = path.resolve(opt.out || 'progress/tmp/capture');
+fs.mkdirSync(outDir, { recursive: true });
+const [W, H] = String(opt.size || '1600x900').split('x').map(Number);
+const warm = Number(opt.warm ?? 500);
+const nFrames = Number(opt.frames ?? 1);
+const step = Number(opt.step ?? 33);
+const timeout = Number(opt.timeout ?? 90000);
+const wantSheet = !!opt.sheet;
+const wantMp4 = !!opt.mp4;
+const every = Number(opt.every || (nFrames > 12 ? Math.ceil(nFrames / 12) : 1));
+
+const report = { url, outDir, size: [W, H], consoleErrors: [], pageErrors: [], warnings: [], files: [], info: null, ok: false };
+const t0 = Date.now();
+
+const browser = await chromium.launch({
+  headless: true,
+  channel: 'msedge',
+  args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'],
+});
+const context = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+const page = await context.newPage();
+page.on('console', (m) => {
+  const t = m.type();
+  if (t === 'error') report.consoleErrors.push(m.text().slice(0, 800));
+  else if (t === 'warning') { if (report.warnings.length < 30) report.warnings.push(m.text().slice(0, 300)); }
+  else if (opt.verbose) console.log('[page]', m.text());
+});
+page.on('pageerror', (e) => report.pageErrors.push(String(e && e.stack || e).slice(0, 1500)));
+
+async function finish(code) {
+  try { report.info = await page.evaluate(() => (window.__KCA && window.__KCA.info) ? window.__KCA.info() : null); } catch {}
+  report.seconds = (Date.now() - t0) / 1000;
+  report.ok = code === 0;
+  fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(report, null, 2));
+  console.log(JSON.stringify({ ok: report.ok, outDir, files: report.files, pageErrors: report.pageErrors, consoleErrors: report.consoleErrors.slice(0, 15), info: report.info, seconds: report.seconds }, null, 2));
+  await browser.close();
+  process.exit(code);
+}
+
+try {
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout });
+  await page.waitForFunction(() => window.__KCA && window.__KCA.ready, null, { timeout });
+  await page.evaluate(() => window.__KCA.ready);
+  // Vite error overlay means a compile error somewhere — report it loudly.
+  const overlay = await page.evaluate(() => {
+    const o = document.querySelector('vite-error-overlay');
+    return o && o.shadowRoot ? o.shadowRoot.textContent.slice(0, 1500) : null;
+  });
+  if (overlay) report.pageErrors.push('VITE OVERLAY: ' + overlay);
+} catch (e) {
+  report.pageErrors.push('READY FAILED: ' + e.message.split('\n')[0]);
+  try { await page.screenshot({ path: path.join(outDir, 'failed.png') }); report.files.push(path.join(outDir, 'failed.png')); } catch {}
+  await finish(2);
+}
+
+if (!realtime) await page.evaluate(() => window.__KCA.setManualClock && window.__KCA.setManualClock(true));
+if (opt.eval) await page.evaluate(opt.eval);
+
+const advance = async (ms) => {
+  if (realtime) { await page.waitForTimeout(ms); return; }
+  await page.evaluate((m) => window.__KCA.advance(m), ms);
+};
+const rel = (p) => path.relative(process.cwd(), p).replace(/\\/g, '/');
+const shot = async (name) => {
+  const p = path.join(outDir, name.endsWith('.png') ? name : name + '.png');
+  await page.screenshot({ path: p });
+  report.files.push(rel(p));
+  return p;
+};
+const frameFiles = [];
+const frames = async (n, stepMs = step, prefix = 'frame') => {
+  const list = [];
+  for (let i = 0; i < n; i++) {
+    await advance(stepMs);
+    const p = path.join(outDir, `${prefix}_${String(frameFiles.length).padStart(4, '0')}.png`);
+    await page.screenshot({ path: p });
+    frameFiles.push(p); list.push(p);
+  }
+  return list;
+};
+const api = {
+  page, outDir, advance, shot, frames,
+  evalGame: (fn, arg) => page.evaluate(fn, arg),
+  press: (p, action, ms = 80) => page.evaluate(([p, a, m]) => window.__KCA.input.press(p, a, m), [p, action, ms]),
+  hold: (p, action, down = true) => page.evaluate(([p, a, d]) => window.__KCA.input.hold(p, a, d), [p, action, down]),
+  log: (m) => console.log('[scenario]', m),
+};
+
+try {
+  if (warm > 0) await advance(warm);
+  if (opt.scenario) {
+    const mod = await import(pathToFileURL(path.resolve(opt.scenario)).href);
+    await mod.default(api);
+  } else if (nFrames <= 1) {
+    await shot('shot');
+  } else {
+    await frames(nFrames, step);
+  }
+} catch (e) {
+  report.pageErrors.push('CAPTURE FAILED: ' + (e.stack || e.message).slice(0, 1200));
+  try { await shot('failed'); } catch {}
+  await finish(3);
+}
+
+// Post-process frames: sheet + mp4
+if (frameFiles.length) {
+  const kept = frameFiles.filter((_, i) => i % every === 0).slice(0, 12);
+  if (wantSheet) {
+    const sharp = (await import('sharp')).default;
+    const tileW = 640, tileH = Math.round(640 * H / W);
+    const cols = kept.length <= 4 ? kept.length : (kept.length <= 6 ? 3 : 4);
+    const rows = Math.ceil(kept.length / cols);
+    const comps = await Promise.all(kept.map(async (f, i) => ({
+      input: await sharp(f).resize(tileW, tileH).png().toBuffer(),
+      left: (i % cols) * (tileW + 6), top: Math.floor(i / cols) * (tileH + 6),
+    })));
+    const sheetPath = path.join(outDir, 'sheet.png');
+    await sharp({ create: { width: cols * (tileW + 6) - 6, height: rows * (tileH + 6) - 6, channels: 3, background: '#111' } })
+      .composite(comps).png().toFile(sheetPath);
+    report.files.push(rel(sheetPath));
+  }
+  if (wantMp4) {
+    const listFile = path.join(outDir, 'frames.txt');
+    fs.writeFileSync(listFile, frameFiles.map((f) => `file '${f.replace(/\\/g, '/')}'\nduration ${(step / 1000).toFixed(4)}`).join('\n'));
+    const mp4 = path.join(outDir, 'clip.mp4');
+    const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', listFile,
+      '-vf', `fps=30,scale=${Math.min(W, 1280)}:-2`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '23', '-movflags', '+faststart', mp4], { encoding: 'utf8' });
+    if (r.status === 0) report.files.push(rel(mp4)); else report.warnings.push('ffmpeg failed: ' + (r.stderr || '').slice(0, 400));
+    fs.rmSync(listFile, { force: true });
+  }
+  // Keep only sheet frames (save disk) unless asked otherwise
+  if (!opt['keep-frames']) {
+    const keep = new Set(kept);
+    for (const f of frameFiles) if (!keep.has(f)) fs.rmSync(f, { force: true });
+  }
+  for (const f of kept) report.files.push(rel(f));
+}
+
+await finish(0);
