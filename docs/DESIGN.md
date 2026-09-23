@@ -17,7 +17,7 @@ A 3D side-scrolling fantasy beat-'em-up in Three.js. It's a spiritual successor 
 | Weapon | Two-handed greatsword *Grudgebrand* | Twin curved sabres *Dawn & Dusk* | The **Copper Ax**, a double-bit copper-and-rune greataxe |
 | Look | Bronze skin, black mane, fur-trimmed kilt, leather harness, bracers, battle scars | Auburn braid, scale-leather armour, crimson sash, gold circlet, war paint | Copper-red braided beard with brass knots, horned iron helm, chainmail, massive bracers |
 | Magic | **EARTH** — 4 levels | **FIRE** — 6 levels | **STORM/LIGHTNING** — 3 levels |
-| HP / speed | 100 / 1.0 | 85 / 1.2 (best jump) | 120 / 0.85 (small hurtbox) |
+| Life / speed | 3 bars (48 HP) / 1.0 | 3 bars, takes ×1.1 dmg / 1.2 (best jump) | 3 bars, takes ×0.85 dmg / 0.85 (small hurtbox) |
 
 **Magic ladder (authentic GA thresholds, uneven with dead zones).**
 - Brann holds 6 pots: tier 1 = 1–2 pots, T2 = 3–4, T3 = 5, T4 = 6.

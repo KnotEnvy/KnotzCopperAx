@@ -1,0 +1,94 @@
+// Seraphine's frame data: fast startup, shorter reach, lighter damage, best air game (twin sabres).
+// Same string grammar as brann.js (continues on hit; close → pommels → finisher, range → finisher).
+const BOX = { x: 0.9, y: 0.5, w: 1.45, h: 1.15, d: 0.8 };
+const POMMEL = { x: 0.55, y: 0.7, w: 0.85, h: 0.85, d: 0.7 };
+const lightHit = { box: BOX, damage: 4, hitstun: 18, knockback: 1.1, hitstop: 4, level: 'light', shake: 0.08 };
+const dodgeOnHit = (from, to) => ({ from, to, on: 'dodge', into: '@dodge', hit: true });
+
+export default {
+  id: 'seraphine',
+  moves: {
+    light_1: {
+      startup: 4, active: 3, recovery: 12,
+      hits: [lightHit],
+      move: [{ from: 1, to: 7, speed: 2.6, ease: 'out' }],
+      cancels: [
+        { from: 0, to: 3, on: 'jump', into: 'back_attack' },
+        { from: 6, to: 18, on: 'light', into: 'light_2', hit: true },
+        { from: 6, to: 18, on: 'heavy', into: 'heavy', hit: true },
+        dodgeOnHit(6, 18),
+      ],
+    },
+    light_2: {
+      startup: 4, active: 3, recovery: 12,
+      hits: [lightHit],
+      move: [{ from: 1, to: 7, speed: 2.4, ease: 'out' }],
+      cancels: [
+        { from: 6, to: 18, on: 'light', into: 'pommel_1', hit: true, cond: 'close' },
+        { from: 6, to: 18, on: 'light', into: 'light_3', hit: true, cond: 'far' },
+        { from: 6, to: 18, on: 'heavy', into: 'launcher', hit: true },
+        dodgeOnHit(6, 18),
+      ],
+    },
+    light_3: {
+      // Spinning double slash (two hit windows), the second knocks down.
+      startup: 6, active: 8, recovery: 18,
+      hits: [
+        { from: 6, to: 9, box: { ...BOX, w: 1.6 }, damage: 3, hitstun: 20, knockback: 0.6, hitstop: 4, level: 'light', shake: 0.08 },
+        { from: 10, to: 14, box: { ...BOX, x: 1.0, w: 1.7 }, damage: 5, hitstun: 22, knockback: 4.2, launch: 6, knockdown: true, hitstop: 8, level: 'heavy', shake: 0.26 },
+      ],
+      move: [{ from: 3, to: 12, speed: 3.2, ease: 'out' }],
+      cancels: [dodgeOnHit(14, 31)],
+    },
+    pommel_1: {
+      anim: 'pommel', animFallback: ['light_2'], startup: 3, active: 2, recovery: 10,
+      hits: [{ box: POMMEL, damage: 2.5, hitstun: 22, knockback: 0.3, hitstop: 4, level: 'light', shake: 0.08 }],
+      cancels: [{ from: 5, to: 14, on: 'light', into: 'pommel_2', hit: true }, dodgeOnHit(5, 14)],
+    },
+    pommel_2: {
+      anim: 'pommel', animFallback: ['light_1'], startup: 3, active: 2, recovery: 10,
+      hits: [{ box: POMMEL, damage: 2.5, hitstun: 24, knockback: 0.3, hitstop: 4, level: 'light', shake: 0.08 }],
+      cancels: [{ from: 5, to: 14, on: 'light', into: 'close_finisher', hit: true }, dodgeOnHit(5, 14)],
+    },
+    close_finisher: {
+      anim: 'kick', animFallback: ['light_3'], startup: 6, active: 4, recovery: 18,
+      hits: [{ box: { x: 0.8, y: 0.5, w: 1.2, h: 1.1, d: 0.8 }, damage: 6, hitstun: 22, knockback: 5, launch: 5.5, knockdown: true, hitstop: 8, level: 'heavy', shake: 0.24 }],
+      move: [{ from: 2, to: 8, speed: 2.4, ease: 'out' }],
+    },
+    heavy: {
+      startup: 11, active: 5, recovery: 20,
+      hits: [{ box: { x: 1.0, y: 0.4, w: 1.9, h: 1.35, d: 0.95 }, damage: 9, hitstun: 26, knockback: 4.8, launch: 7.0, knockdown: true, hitstop: 9, level: 'heavy', shake: 0.35 }],
+      move: [{ from: 8, to: 16, speed: 4.0, ease: 'out' }],
+      cancels: [{ from: 16, to: 35, on: 'jump', into: '@jump', hit: true }, dodgeOnHit(16, 35)],
+    },
+    launcher: {
+      anim: 'launcher', animFallback: ['heavy'], startup: 7, active: 4, recovery: 18,
+      hits: [{ box: { x: 0.9, y: 0.2, w: 1.5, h: 1.8, d: 0.85 }, damage: 5, hitstun: 30, knockback: 0.6, launch: 10, knockdown: true, hitstop: 7, level: 'heavy', shake: 0.24 }],
+      move: [{ from: 4, to: 10, speed: 2.2, ease: 'out' }],
+      cancels: [{ from: 11, to: 29, on: 'jump', into: '@jump', hit: true }, dodgeOnHit(11, 29)],
+    },
+    run_attack: {
+      // Flying kick: high priority, widest reach of the three dash attacks.
+      clash: 'high', startup: 4, active: 9, recovery: 16,
+      hits: [{ box: { x: 1.0, y: 0.6, w: 1.9, h: 1.2, d: 0.8 }, damage: 6, hitstun: 22, knockback: 4.6, launch: 4.5, knockdown: true, hitstop: 7, level: 'heavy', shake: 0.22 }],
+      move: [{ from: 0, to: 12, speed: 8.2, vy: 2.5 }, { from: 12, to: 22, speed: 8.2, ease: 'out' }],
+    },
+    jump_attack: {
+      air: true, endOnLand: true, landInto: 'land', startup: 3, active: 40, recovery: 0,
+      hits: [{ from: 3, to: 43, box: { x: 0.6, y: -0.3, w: 1.25, h: 1.35, d: 0.8 }, damage: 6, hitstun: 22, knockback: 2.8, launch: 3.5, knockdown: true, hitstop: 5, level: 'heavy', otg: true, shake: 0.14 }],
+    },
+    run_jump_attack: {
+      air: true, endOnLand: true, landInto: 'land', anim: 'run_jump_attack', animFallback: ['jump_attack'], startup: 3, active: 40, recovery: 0,
+      hits: [{ from: 3, to: 43, box: { x: 0.8, y: -0.3, w: 1.5, h: 1.45, d: 0.85 }, damage: 8, hitstun: 24, knockback: 4.6, launch: 4, knockdown: true, hitstop: 7, level: 'heavy', otg: true, shake: 0.24 }],
+    },
+    death_stab: {
+      air: true, endOnLand: true, landInto: 'land', anim: 'death_stab', animFallback: ['jump_attack'], startup: 6, active: 45, recovery: 0,
+      move: [{ from: 0, to: 6, speed: 1.4, vy: 1.4 }, { from: 6, to: 51, speed: 2.4, vy: -13 }],
+      hits: [{ from: 6, to: 51, box: { x: 0.5, y: -0.7, w: 1.0, h: 1.3, d: 0.7 }, damage: 13, hitstun: 30, knockback: 2.5, launch: 3, knockdown: true, hitstop: 11, level: 'heavy', otg: true, shake: 0.45 }],
+    },
+    back_attack: {
+      anim: 'back_attack', animFallback: ['heavy'], startup: 3, active: 5, recovery: 14,
+      hits: [{ box: { x: -0.75, y: 0.5, w: 1.3, h: 1.3, d: 0.8 }, damage: 7, hitstun: 22, knockback: 4, launch: 4, knockdown: true, hitstop: 6, level: 'heavy', shake: 0.16, dir: 'back' }],
+    },
+  },
+};

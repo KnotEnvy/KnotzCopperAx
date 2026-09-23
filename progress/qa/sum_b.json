@@ -1,0 +1,278 @@
+[
+  {
+    "name": "sc_hero_brann",
+    "url": "/?mode=showcase&what=hero&id=brann&anim=walk",
+    "code": 0,
+    "ok": true,
+    "secs": "5.9",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 0,
+    "drawCalls": 33,
+    "triangles": 67860,
+    "actors": 1,
+    "enemies": 0,
+    "mode": "showcase",
+    "flow": "boot",
+    "heroes": [
+      "brann@0,0,0 puppet hp48/48"
+    ],
+    "stage": null
+  },
+  {
+    "name": "sc_hero_brann_ph",
+    "url": "/?mode=showcase&what=hero&id=brann&anim=walk&placeholder=1",
+    "code": 0,
+    "ok": true,
+    "secs": "6.1",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 0,
+    "drawCalls": 35,
+    "triangles": 33902,
+    "actors": 1,
+    "enemies": 0,
+    "mode": "showcase",
+    "flow": "boot",
+    "heroes": [
+      "brann@0,0,0 puppet hp48/48"
+    ],
+    "stage": null
+  },
+  {
+    "name": "sc_hero_seraphine",
+    "url": "/?mode=showcase&what=hero&id=seraphine&anim=light_1",
+    "code": 0,
+    "ok": true,
+    "secs": "6.1",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 0,
+    "drawCalls": 41,
+    "triangles": 33142,
+    "actors": 1,
+    "enemies": 0,
+    "mode": "showcase",
+    "flow": "boot",
+    "heroes": [
+      "seraphine@0,0,0 puppet hp48/48"
+    ],
+    "stage": null
+  },
+  {
+    "name": "sc_hero_gorrim",
+    "url": "/?mode=showcase&what=hero&id=gorrim&anim=taunt&cam=close",
+    "code": 0,
+    "ok": true,
+    "secs": "6.2",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 0,
+    "drawCalls": 34,
+    "triangles": 34150,
+    "actors": 1,
+    "enemies": 0,
+    "mode": "showcase",
+    "flow": "boot",
+    "heroes": [
+      "gorrim@0,0,0 puppet hp48/48"
+    ],
+    "stage": null
+  },
+  {
+    "name": "sc_enemy_marauder",
+    "url": "/?mode=showcase&what=enemy&id=marauder&tier=iron&anim=walk",
+    "code": 0,
+    "ok": true,
+    "secs": "7.6",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 0,
+    "drawCalls": 35,
+    "triangles": 29166,
+    "actors": 1,
+    "enemies": 1,
+    "mode": "showcase",
+    "flow": "boot",
+    "heroes": [],
+    "stage": null
+  },
+  {
+    "name": "sc_mount",
+    "url": "/?mode=showcase&what=mount&id=cluckhorn",
+    "code": 0,
+    "ok": true,
+    "secs": "6.3",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 1,
+    "drawCalls": 58,
+    "triangles": 10886,
+    "actors": 1,
+    "enemies": 0,
+    "mode": "showcase",
+    "flow": "boot",
+    "heroes": [],
+    "stage": null
+  },
+  {
+    "name": "sc_boss",
+    "url": "/?mode=showcase&what=boss&id=morvane",
+    "code": 0,
+    "ok": true,
+    "secs": "7.8",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 0,
+    "drawCalls": 35,
+    "triangles": 29166,
+    "actors": 1,
+    "enemies": 1,
+    "mode": "showcase",
+    "flow": "boot",
+    "heroes": [],
+    "stage": null
+  },
+  {
+    "name": "sc_moveset_brann",
+    "url": "/?mode=showcase&what=moveset&id=brann",
+    "code": 0,
+    "ok": true,
+    "secs": "9.8",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 2,
+    "drawCalls": 49,
+    "triangles": 132532,
+    "actors": 4,
+    "enemies": 3,
+    "mode": "showcase",
+    "flow": "boot",
+    "heroes": [
+      "brann@-1.13,0,0 attack hp48/48"
+    ],
+    "stage": {
+      "id": "test",
+      "screen": -1,
+      "wave": -1,
+      "phase": "idle",
+      "screens": 1
+    }
+  },
+  {
+    "name": "sc_moveset_gorrim",
+    "url": "/?mode=showcase&what=moveset&id=gorrim",
+    "code": 0,
+    "ok": true,
+    "secs": "8.6",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 2,
+    "drawCalls": 51,
+    "triangles": 99230,
+    "actors": 4,
+    "enemies": 3,
+    "mode": "showcase",
+    "flow": "boot",
+    "heroes": [
+      "gorrim@-1.19,0,0 attack hp48/48"
+    ],
+    "stage": {
+      "id": "test",
+      "screen": -1,
+      "wave": -1,
+      "phase": "idle",
+      "screens": 1
+    }
+  },
+  {
+    "name": "sc_magic_brann4",
+    "url": "/?mode=showcase&what=magic&id=brann&tier=4",
+    "code": 0,
+    "ok": true,
+    "secs": "11.0",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 2,
+    "drawCalls": 101,
+    "triangles": 217728,
+    "actors": 6,
+    "enemies": 5,
+    "mode": "showcase",
+    "flow": "boot",
+    "heroes": [
+      "brann@1,0,0 magic hp48/48"
+    ],
+    "stage": {
+      "id": "stage1",
+      "screen": -1,
+      "wave": -1,
+      "phase": "idle",
+      "screens": 3
+    }
+  },
+  {
+    "name": "sc_magic_seraphine6",
+    "url": "/?mode=showcase&what=magic&id=seraphine&tier=6",
+    "code": 0,
+    "ok": true,
+    "secs": "10.6",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 2,
+    "drawCalls": 109,
+    "triangles": 183010,
+    "actors": 6,
+    "enemies": 5,
+    "mode": "showcase",
+    "flow": "boot",
+    "heroes": [
+      "seraphine@1,0,0 magic hp48/48"
+    ],
+    "stage": {
+      "id": "stage1",
+      "screen": -1,
+      "wave": -1,
+      "phase": "idle",
+      "screens": 3
+    }
+  },
+  {
+    "name": "sc_magic_gorrim3",
+    "url": "/?mode=showcase&what=magic&id=gorrim&tier=3",
+    "code": 0,
+    "ok": true,
+    "secs": "10.6",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 2,
+    "drawCalls": 103,
+    "triangles": 184426,
+    "actors": 6,
+    "enemies": 5,
+    "mode": "showcase",
+    "flow": "boot",
+    "heroes": [
+      "gorrim@1,0,0 magic hp48/48"
+    ],
+    "stage": {
+      "id": "stage1",
+      "screen": -1,
+      "wave": -1,
+      "phase": "idle",
+      "screens": 3
+    }
+  }
+]

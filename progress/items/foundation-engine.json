@@ -1,0 +1,23 @@
+{
+  "id": "foundation-engine",
+  "title": "Foundation engine",
+  "wave": "A",
+  "status": "building",
+  "iter": 1,
+  "score": null,
+  "verdict": null,
+  "gap": "",
+  "note": "Round 1 complete: main.js + lazy isolated services, all URL modes/showcases/scenarios pass with 0 errors; canon HP/pots/string/Death Stab; ENGINE_API.md; Brann GLB auto-loaded but its skin weights are broken (asset side, see notes)",
+  "shots": [
+    "progress/shots/foundation-engine/r1/stage1_coop_bot/sheet.png",
+    "progress/shots/foundation-engine/r1/combo_brann/sheet.png",
+    "progress/shots/foundation-engine/r1/stage1_bot/sheet.png"
+  ],
+  "clips": [
+    "progress/shots/foundation-engine/r1/stage1_coop_bot/clip.mp4",
+    "progress/shots/foundation-engine/r1/stage1_bot/clip.mp4"
+  ],
+  "history": [],
+  "created": "2026-09-23T00:01:30.928Z",
+  "updated": "2026-09-23T06:02:38.937Z"
+}

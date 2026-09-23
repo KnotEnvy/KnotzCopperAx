@@ -1,0 +1,33 @@
+{
+  "asset": "hero_brann",
+  "device": "OPTIX",
+  "fast": true,
+  "res": 1024,
+  "parts": {
+    "body_lo": 17000,
+    "hand_lo_L": 1300,
+    "hand_lo_R": 1300,
+    "kilt_lo": 3400,
+    "mane_lo": 5304,
+    "fur_lo": 3192
+  },
+  "tris_total": 31496,
+  "uv_fill": 0.3040099841553372,
+  "textures": {
+    "albedo": [
+      1024,
+      1024
+    ],
+    "orm": [
+      1024,
+      1024
+    ],
+    "normal": [
+      1024,
+      1024
+    ]
+  },
+  "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\hero_brann.glb",
+  "glb_mb": 1.8694,
+  "seconds": 336.07828855514526
+}

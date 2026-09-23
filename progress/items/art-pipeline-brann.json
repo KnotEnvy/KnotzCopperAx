@@ -1,0 +1,16 @@
+{
+  "id": "art-pipeline-brann",
+  "title": "Art pipeline + Brann",
+  "wave": "A",
+  "status": "building",
+  "iter": 1,
+  "score": null,
+  "verdict": null,
+  "gap": "",
+  "note": "Resumed: auditing SDF sculpt lib; building remesh/UV/bake/skin/export pipeline, viewer + validator",
+  "shots": [],
+  "clips": [],
+  "history": [],
+  "created": "2026-09-23T00:01:31.177Z",
+  "updated": "2026-09-23T05:06:05.389Z"
+}

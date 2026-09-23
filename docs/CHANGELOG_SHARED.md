@@ -1,3 +1,4 @@
 # Shared-file changelog
 
 - 2026-09-22 foundation-engine: `tools/progress.mjs` computed its root with `new URL(import.meta.url).pathname`, which keeps `%20`, so every agent's progress JSON went to `D:\JavaScript%20Games\KnotzCopperAx\progress\` instead of the real folder. Switched to `fileURLToPath`. I copied the misplaced items/manifest/log into `progress/`. The stray `D:\JavaScript%20Games` folder is still there (left in place, not deleted).
+- 2026-09-23 foundation-engine: filled the FOUNDATION sections of `docs/ARCHITECTURE.md` (§3 axis convention, §4 boot/registries/services/events, §5 extra params + `what=rigtest`, §6 full `__KCA` API). **Contract change:** character-space +Z is the character's RIGHT (right-handed), not left as the draft said. New how-to guide: `docs/ENGINE_API.md`. New scenarios: `tools/scenarios/smoke.mjs`, `tools/scenarios/combo.mjs`.

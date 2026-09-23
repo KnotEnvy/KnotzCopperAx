@@ -1,0 +1,326 @@
+[
+  {
+    "name": "title",
+    "url": "/?mode=title",
+    "code": 0,
+    "ok": true,
+    "secs": "6.5",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 0,
+    "drawCalls": 44,
+    "triangles": 31576,
+    "actors": 0,
+    "enemies": 0,
+    "mode": "title",
+    "flow": "title",
+    "heroes": [],
+    "stage": {
+      "id": "stage1",
+      "screen": -1,
+      "wave": -1,
+      "phase": "idle",
+      "screens": 3
+    }
+  },
+  {
+    "name": "stage1",
+    "url": "/?mode=stage&stage=1&p1=brann",
+    "code": 0,
+    "ok": true,
+    "secs": "8.8",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 2,
+    "drawCalls": 48,
+    "triangles": 95294,
+    "actors": 3,
+    "enemies": 2,
+    "mode": "stage",
+    "flow": "stage",
+    "heroes": [
+      "brann@3,0,0 idle hp48/48"
+    ],
+    "stage": {
+      "id": "stage1",
+      "screen": 0,
+      "wave": 0,
+      "phase": "fight",
+      "screens": 3
+    }
+  },
+  {
+    "name": "stage2",
+    "url": "/?mode=stage&stage=2&p1=seraphine",
+    "code": 0,
+    "ok": true,
+    "secs": "8.1",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 2,
+    "drawCalls": 49,
+    "triangles": 36308,
+    "actors": 3,
+    "enemies": 2,
+    "mode": "stage",
+    "flow": "stage",
+    "heroes": [
+      "seraphine@3,0,0 idle hp48/48"
+    ],
+    "stage": {
+      "id": "stage2",
+      "screen": 0,
+      "wave": 0,
+      "phase": "fight",
+      "screens": 3
+    }
+  },
+  {
+    "name": "stage3",
+    "url": "/?mode=stage&stage=3&p1=gorrim",
+    "code": 0,
+    "ok": true,
+    "secs": "8.0",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 2,
+    "drawCalls": 35,
+    "triangles": 33042,
+    "actors": 3,
+    "enemies": 2,
+    "mode": "stage",
+    "flow": "stage",
+    "heroes": [
+      "gorrim@3,0,0 idle hp48/48"
+    ],
+    "stage": {
+      "id": "stage3",
+      "screen": 0,
+      "wave": 0,
+      "phase": "fight",
+      "screens": 3
+    }
+  },
+  {
+    "name": "stage4",
+    "url": "/?mode=stage&stage=4&p1=brann&p2=gorrim",
+    "code": 0,
+    "ok": true,
+    "secs": "8.6",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 2,
+    "drawCalls": 43,
+    "triangles": 96492,
+    "actors": 4,
+    "enemies": 2,
+    "mode": "stage",
+    "flow": "stage",
+    "heroes": [
+      "brann@3,0,0 idle hp48/48",
+      "gorrim@4.2,1,0 idle hp48/48"
+    ],
+    "stage": {
+      "id": "stage4",
+      "screen": 0,
+      "wave": 0,
+      "phase": "fight",
+      "screens": 3
+    }
+  },
+  {
+    "name": "stage5",
+    "url": "/?mode=stage&stage=5&p1=seraphine",
+    "code": 0,
+    "ok": true,
+    "secs": "8.8",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 2,
+    "drawCalls": 41,
+    "triangles": 32088,
+    "actors": 3,
+    "enemies": 2,
+    "mode": "stage",
+    "flow": "stage",
+    "heroes": [
+      "seraphine@3,0,0 idle hp48/48"
+    ],
+    "stage": {
+      "id": "stage5",
+      "screen": 0,
+      "wave": 0,
+      "phase": "fight",
+      "screens": 2
+    }
+  },
+  {
+    "name": "bonus",
+    "url": "/?mode=stage&stage=bonus&p1=brann",
+    "code": 0,
+    "ok": true,
+    "secs": "8.5",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 2,
+    "drawCalls": 37,
+    "triangles": 72286,
+    "actors": 1,
+    "enemies": 0,
+    "mode": "stage",
+    "flow": "stage",
+    "heroes": [
+      "brann@-1.5,0,0 idle hp48/48"
+    ],
+    "stage": {
+      "id": "bonus",
+      "screen": -1,
+      "wave": -1,
+      "phase": "idle",
+      "screens": 0
+    }
+  },
+  {
+    "name": "duel",
+    "url": "/?mode=stage&stage=duel&p1=gorrim",
+    "code": 0,
+    "ok": true,
+    "secs": "7.9",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 2,
+    "drawCalls": 34,
+    "triangles": 33472,
+    "actors": 2,
+    "enemies": 1,
+    "mode": "stage",
+    "flow": "stage",
+    "heroes": [
+      "gorrim@-3,0,0 idle hp48/48"
+    ],
+    "stage": {
+      "id": "duel",
+      "screen": 0,
+      "wave": 0,
+      "phase": "fight",
+      "screens": 1
+    }
+  },
+  {
+    "name": "test",
+    "url": "/?mode=stage&stage=test&p1=brann",
+    "code": 0,
+    "ok": true,
+    "secs": "8.4",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 2,
+    "drawCalls": 33,
+    "triangles": 66008,
+    "actors": 3,
+    "enemies": 2,
+    "mode": "stage",
+    "flow": "stage",
+    "heroes": [
+      "brann@-2,0,0 idle hp48/48"
+    ],
+    "stage": {
+      "id": "test",
+      "screen": 0,
+      "wave": 0,
+      "phase": "fight",
+      "screens": 1
+    }
+  },
+  {
+    "name": "stage1_low",
+    "url": "/?mode=stage&stage=1&p1=brann&quality=low",
+    "code": 0,
+    "ok": true,
+    "secs": "9.6",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 2,
+    "drawCalls": 45,
+    "triangles": 95251,
+    "actors": 3,
+    "enemies": 2,
+    "mode": "stage",
+    "flow": "stage",
+    "heroes": [
+      "brann@3,0,0 idle hp48/48"
+    ],
+    "stage": {
+      "id": "stage1",
+      "screen": 0,
+      "wave": 0,
+      "phase": "fight",
+      "screens": 3
+    }
+  },
+  {
+    "name": "stage1_bot2p",
+    "url": "/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&placeholder=1",
+    "code": 0,
+    "ok": true,
+    "secs": "9.9",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 2,
+    "drawCalls": 67,
+    "triangles": 90394,
+    "actors": 4,
+    "enemies": 2,
+    "mode": "stage",
+    "flow": "stage",
+    "heroes": [
+      "brann@3,0,0 idle hp48/48",
+      "seraphine@4.2,1,0 idle hp48/48"
+    ],
+    "stage": {
+      "id": "stage1",
+      "screen": 0,
+      "wave": 0,
+      "phase": "fight",
+      "screens": 3
+    }
+  },
+  {
+    "name": "stage1_debug",
+    "url": "/?mode=stage&stage=1&p1=gorrim&debug=1&screen=1",
+    "code": 0,
+    "ok": true,
+    "secs": "9.9",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "infoErrors": [],
+    "fps": 2,
+    "drawCalls": 58,
+    "triangles": 62078,
+    "actors": 4,
+    "enemies": 3,
+    "mode": "stage",
+    "flow": "stage",
+    "heroes": [
+      "gorrim@22,0,0 idle hp48/48"
+    ],
+    "stage": {
+      "id": "stage1",
+      "screen": 1,
+      "wave": 0,
+      "phase": "fight",
+      "screens": 3
+    }
+  }
+]

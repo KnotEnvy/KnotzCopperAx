@@ -38,12 +38,13 @@ optional chains (secondary motion): hair_1..N (child of head), beard_1..N (child
 - Creature rigs (mounts, dragons, eagle, tortoise) define their own bone sets in `docs/ART_PIPELINE.md`.
 
 ## 3. Animation contract
-- Clips are **authored in code** (`src/anim/clips/*.js`) as keyframes of **character-space rotation offsets from rest** (degrees, XYZ order, character space: +X = forward (facing dir), +Y = up, +Z = character's left, **(FOUNDATION confirms the exact axis convention)**), plus hips translation offsets in metres. A retarget helper converts these to bone-local quaternions using each bone's rest world orientation. The same clip then works on the JS placeholder rig and on every Blender GLB whose rest pose follows §2, regardless of per-bone local axes.
+- Clips are **authored in code** (`src/anim/clips/*.js`) as keyframes of **character-space rotation offsets from rest** (degrees, Euler order `'XYZ'`), plus hips translation offsets in metres. A retarget helper (`src/anim/retarget.js`) converts these to bone-local quaternions using each bone's rest orientation measured relative to the model root. The same clip then works on the JS placeholder rig and on every Blender GLB whose rest pose follows §2, regardless of per-bone local axes or armature node scale/rotation (verified by `?mode=showcase&what=rigtest`: max joint error 0 over every clip).
+- **Axis convention (confirmed by FOUNDATION; right-handed):** character space **+X = forward (facing), +Y = up, +Z = the character's RIGHT**. (The draft said "+Z = left", which would be left-handed.) The model faces +Z in glTF, so char → model is `(x, y, z) → (−z, y, x)`. Signs: a rotation about **+Z** swings a hanging limb forward/up (raise arm or thigh forward, curl forearm) and tips the torso back, so a forward lean is **−Z** and a knee bend is **−Z** on the shin. **+Y** turns to the character's left. **+X** rolls the top toward the character's right; a hanging left arm abducts with +X and a right arm with −X. Mirroring L↔R: swap `_L/_R` and negate X and Y. Rotations are applied at the joint in FK order, in the rest frame (a child's offset is carried by its posed parent). `hips` translations are in character space on a reference rig with hips at 1.0 m and scale with the rig's hip height. `src/anim/poseKit.js` builds offsets from plain direction vectors (`arm('R', { upper, fore, blade, edge })`, `leg('L', { thigh, shin, toe })`) so most keys never need raw Euler angles. Worked example: `docs/ENGINE_API.md` §Clips.
 - The runtime supports crossfades, additive layers (breathing, hit-react flinch, look-at), procedural secondary chains (hair, beard, cape, kilt springs), foot IK/planting for idle, animation events (`footstep`, `swingStart`, `hitFrame`), and per-actor time scale for hitstop.
 - **Combat timing is authoritative in move data** (`src/characters/movesets/*.js`) in ticks. Clips are authored to match those ticks, and the Animator can time-warp a clip to a move's duration.
 - Required clip names per humanoid (extend freely): `idle, walk, run, jump_up, jump_fall, land, light_1, light_2, light_3, light_4, heavy, heavy_charge, launcher, air_light, air_heavy_slam, jump_attack, run_attack, run_jump_attack, back_attack, grab, grab_hit, throw, dodge_roll, sidestep, hit_high, hit_low, knockdown, down_loop, getup, launched, death, magic_cast, taunt, victory, mount, dismount, ride_idle, ride_attack`.
 
-## 4. Runtime architecture (FOUNDATION fills in the precise APIs)
+## 4. Runtime architecture (precise APIs: `docs/ENGINE_API.md`)
 ```
 src/main.js                 boot: parse URL mode, create Game, route to screen/showcase
 src/core/                   Game loop, clock (fixed step, timeScale, hitstop, manual clock), Input (kb+gamepad, buffers,
@@ -63,7 +64,32 @@ src/levels/                 LevelDirector (screens, locks, waves, GO arrow, trig
 src/ui/                     HUD, title, attract, character select, pause, options, continue, results/tally, high scores, stage cards
 src/audio/                  WebAudio engine, synthesized SFX bank, procedural music sequencer, mixer/ducking
 src/game/                   GameSession (players, lives, continues, score), flow state machine (screens), save/high scores
+src/showcase/               showcase framework (Showcase.js ctx helpers) + kinds/<what>.js
 ```
+
+**Boot & isolation.** `main.js` installs `window.__KCA`, creates `Game` (core), then imports every service module **lazily through `safeImport`**: `render/Renderer`, `render/CameraRig`, `assets/AssetLoader`, `anim/ClipLibrary`, `combat/CombatSystem`, `combat/ComboCounter`, `vfx/VfxSystem`, `magic/MagicSystem`, `audio/AudioEngine`, `ui/UI`, `ai/AISystem`, `ai/heroBot`, `mounts/MountSystem`, `levels/LevelDirector`, `game/GameSession`, `game/Flow`, `game/Pickup`, `game/debugHooks`. A module that fails to import or construct is logged (`__KCA.info().errors`, console) and replaced by a null service from `src/core/services.js` with the same API, so a broken VFX file removes sparks but not gameplay. Enemies are imported lazily by the level director and showcases, so a broken `enemies/**` file only breaks spawns. Content modules are found by auto-discovery registries (`src/core/registries.js`, Vite `import.meta.glob`, lazy, each load wrapped in try/catch): drop a file into the folder, never edit an index. Files starting with `_` are private helpers and are not registered.
+
+| Registry (`registries.X`) | Folder | Default export |
+|---|---|---|
+| `heroes` | `src/characters/heroes/<id>.js` | hero definition (stats, proportions, palette, asset id, moveset id, magic pots/tiers) |
+| `movesets` | `src/characters/movesets/<id>.js` | `{ id, moves: { moveId: MoveDef } }` (60 Hz frame data) |
+| `enemies` | `src/enemies/types/<id>.js` | enemy type (stats, visuals, `behaviour`, `ai`, `moves`, `tiers`, optional `create`) |
+| `behaviours` | `src/ai/behaviours/<id>.js` | `{ id, create(enemy, game, params) → { update(dt) } }` |
+| `bosses` | `src/enemies/bosses/<id>.js` | `{ id, name, create(game, opts) → Actor }` |
+| `stages` | `src/levels/stages/<id>.js` | stage module (`zBand`, `extents`, `lighting`, `build(ctx)`, `screens`, `next`) |
+| `props` | `src/levels/props/<id>.js` | `{ id, create(ctx, opts) }` |
+| `spells` | `src/magic/spells/<id>.js` | spell book `{ id, element, maxTier, tiers, cast(ctx, hero, tier) }` |
+| `effects` | `src/vfx/effects/<id>.js` | `{ id, preload?(vfx), spawn(vfx, opts) }` |
+| `mounts` | `src/mounts/types/<id>.js` | `{ id, name, hp, speed, attacks, create?(game, opts, { Mount, def }) }` |
+| `clips` | `src/anim/clips/<id>.js` | clip set `{ rig, character?, priority?, clips: { name: ClipDef } }` |
+| `screens` | `src/ui/screens/<id>.js` | `{ id, create(ui, opts) → { el, update?, dispose?, onAction? } }` |
+| `showcase` | `src/showcase/kinds/<what>.js` | `{ id, setup(ctx) }` |
+| `sfx` / `music` | `src/audio/banks/<id>.js` / `src/audio/music/<id>.js` | `{ id, sounds: { name(ctx, out, opts) } }` / `{ id, start(engine, opts) → { stop() } }` |
+| `pickups` | `src/game/pickups/<id>.js` | `{ id, build(ctx), onCollect(game, hero, pickup), glint? }` |
+
+**Services on `game`** (any optional one may be a null stub): `renderer` (Renderer: `scene`, `envGroup`, `lighting`, `post`, `webgl`), `cameraRig`/`camera`, `world`, `bus`, `input`, `rng`/`fxRng`, `assets`, `anim`, `combat`, `combo`, `vfx`, `magic`, `audio`, `ui`, `ai`, `bots`, `mounts`, `levels`, `session`, `flow`, `spawnPickup(kind, x, z, opts)`. Systems run in `order` each 60 Hz tick: bots −10 · input 0 · timers 5 · ai 10 · world 20 · mounts 25 · combat 30 · combo 35 · level 40 · magic 45 · session 50 · flow 55 · vfx 60 · showcase 70 · camera 80 · ui 90 · audio 95 · debugDraw 99. Global hitstop (`game.hitstop(ticks)`) skips `freezable` systems; per-actor hitstop (`actor.hitstop`) freezes one actor; `game.slowmo(scale, hold)` ramps `game.timeScale`; `game.after(ticks, fn)` and `game.wait(ticks)` are sim-clock timers.
+
+**Events** (`game.bus`; the catalogue and payloads live in `src/core/EventBus.js` `EV`): `hit, whiff, attackStart, attackActive, ko, knockdown, getup, land, jump, footstep, dodge, spawn, despawn, magicSelect, magicCast, magicEnd, magicImpact, potPickup, pickupSpawn, screenLock, screenClear, go, waveStart, stageStart, stageClear, playerJoin, playerDown, playerOut, respawn, continueStart, continueTick, continueTaken, gameOver, bossPhase, bossIntro, combo, comboEnd, score, flowState, camera, mount, dismount`. Use `bus.scope()` so listeners die with your stage or showcase, and namespace new private events (`'mounts:riderOff'`).
 
 ## 5. URL modes (every subsystem must be showcase-able in isolation)
 - `/?mode=title` is the full game from the title screen (the default when no mode is given).
@@ -74,10 +100,14 @@ src/game/                   GameSession (players, lives, continues, score), flow
   - `what=magic&id=<hero>&tier=N` casts a spell vs a group of dummies.
   - `what=stage&id=<stageId>&cam=<preset>` does an environment flythrough or a fixed camera.
   - `what=vfx&id=<effect>`, `what=ui&id=<screen>`, `what=ai&id=<scenario>`, `what=audio`.
+  - `what=rigtest&id=<hero>&anim=<clip>` compares one clip on the placeholder rig and on a scrambled-axes, scaled-armature copy (retarget check).
+- Extra params: `&debug=1` (hitbox/hurtbox/band overlay + error toasts), `&pots=N` (stage mode: start with N magic pots), `&difficulty=easy|normal|hard`, `&nopost`, `&mute`, `&nocache` (bust the GLB cache), `&placeholder=1` (force procedural characters even when GLBs exist).
 - `&capture=1` is appended by the capture tool, which enables the manual clock and hides the cursor. `&quality=low|high`.
 
 ## 6. Test hooks: `window.__KCA` (src/core/testhooks.js)
-`ready: Promise` resolves when the requested mode has fully loaded (assets and shaders compiled). `setManualClock(bool)` · `advance(ms): Promise` (steps the sim by fixed ticks, then renders exactly one frame) · `input.press(player, action, ms)` / `input.hold(player, action, down)` with actions `left right up down light heavy jump magic dodge start` · `info()` returns `{fps, drawCalls, triangles, geometries, textures, actors, errors[]}` · `game` (the live Game) · plus mode-specific helpers registered by subsystems (e.g. `__KCA.showcase.play(clip)`, `__KCA.debug.spawn(type, x, z)`, `__KCA.debug.setHP`). **(FOUNDATION fills in)**
+`ready: Promise` resolves when the requested mode has fully loaded (assets and shaders compiled, two frames rendered). `setManualClock(bool)` (on by default with `&capture=1`) · `advance(ms): Promise` (waits for tracked async loads, steps the sim by fixed 60 Hz ticks, renders exactly one frame) · `input.press(player, action, ms)` (holds for `ms` of SIM time, one press edge), `input.hold(player, action, down)`, `input.releaseAll()`, with `player` 1|2 and actions `left right up down light heavy jump magic dodge start`. These go through the players' virtual devices, the SAME path as keyboard and gamepad (buffers, double-tap run) · `events(type?, sinceTick?)` → recent bus events `[{ type, tick, summary }]` (actors appear as `kind:type#id`) · `info()` → `{ ready, mode, fps, drawCalls, triangles, geometries, textures, programs, actors, enemies, heroes: [{ id, hero, hp, maxHp, x, y, z, state, pots, tier, player }], tick, time, timeScale, stage: { id, screen, wave, phase, screens }, flow, session, quality, errors[] }` · `game` (the live Game) · `register(ns, obj)`.
+`debug.*` (src/game/debugHooks.js): `spawn(type, x, z, opts)` (enemy type, pickup `'pot'`/`'food'`, or mount id) · `setHP(target, hp)` · `kill(target='enemies')` (target: actor id, `'p1'`, `'p2'`, `'enemies'`) · `god(on)` · `pots(player, n)` · `cast(player, tier)` · `timeScale(s)` · `hitstop(ticks)` · `hitboxes(on)` (debug overlay) · `skinCheck(target='p1')` (CPU-skins the actor's mesh in its current pose and reports stretched triangles by bone pair, to catch bad GLB weights) · `actors()` · `heroes()` · `events(type)`.
+`showcase.*` is registered per kind via `ctx.expose()`: hero/enemy/boss → `play(clip)`, `setYaw(deg)`, `clips()`, `actor`; moveset → `actor`, `dummies`; magic → `cast(tier)`; vfx → `fire()`, `effects()`; ai → `tokens()`; audio → `play(name)`, `sounds()`; rigtest → `compare()`, `play(clip)`, `clips()`. Ready-made scenarios: `tools/scenarios/smoke.mjs` and `tools/scenarios/combo.mjs` (see `docs/ENGINE_API.md` §Scenarios).
 
 ## 7. Capture, compare & progress tooling
 - `node tools/capture.mjs --url "<mode url>" --out progress/shots/<item>/r<N> [--frames 60 --step 33 --sheet --mp4] [--scenario tools/scenarios/<x>.mjs] [--size 1600x900]` runs headless **Edge on the real GPU** and prints JSON with files, page errors, and perf info. **Always read the printed pageErrors and consoleErrors.** View PNGs with the Read tool.

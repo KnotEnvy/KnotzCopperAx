@@ -1,0 +1,54 @@
+// Attack-token director (DESIGN.md §4): at most `maxPerTarget` enemies may commit to attacking one player at
+// a time; everyone else circles, spaces or flanks. Difficulty tunes maxPerTarget and token hold times.
+//
+//   tokens.request(enemy, target) → true if the enemy holds (or was just granted) a token on target
+//   tokens.release(enemy)           give it back (after an attack, on hitstun, on death)
+//   tokens.holders(target)          Set of enemy ids
+export class AttackTokenDirector {
+  constructor(game, { maxPerTarget = 2, holdTicks = 150 } = {}) {
+    this.game = game;
+    this.maxPerTarget = maxPerTarget;
+    this.holdTicks = holdTicks;
+    this.byTarget = new Map(); // targetId → Map(enemyId → grantedTick)
+    this.byEnemy = new Map();  // enemyId → targetId
+  }
+
+  holders(target) { return this.byTarget.get(target.id) || new Map(); }
+
+  has(enemy) { return this.byEnemy.has(enemy.id); }
+
+  request(enemy, target) {
+    if (!target) return false;
+    const cur = this.byEnemy.get(enemy.id);
+    if (cur === target.id) return true;
+    if (cur !== undefined) this.release(enemy);
+    let m = this.byTarget.get(target.id);
+    if (!m) this.byTarget.set(target.id, (m = new Map()));
+    if (m.size >= this.maxPerTarget) return false;
+    m.set(enemy.id, this.game.tick);
+    this.byEnemy.set(enemy.id, target.id);
+    return true;
+  }
+
+  release(enemy) {
+    const t = this.byEnemy.get(enemy.id);
+    if (t === undefined) return;
+    this.byEnemy.delete(enemy.id);
+    const m = this.byTarget.get(t);
+    if (m) m.delete(enemy.id);
+  }
+
+  /** Expire stale tokens and drop removed/dead holders. */
+  update() {
+    const w = this.game.world;
+    for (const [tid, m] of this.byTarget) {
+      for (const [eid, at] of m) {
+        const e = w.byId.get(eid);
+        if (!e || !e.alive || e.removed || this.game.tick - at > this.holdTicks) { m.delete(eid); this.byEnemy.delete(eid); }
+      }
+      if (!w.byId.get(tid)) this.byTarget.delete(tid);
+    }
+  }
+
+  clear() { this.byTarget.clear(); this.byEnemy.clear(); }
+}
