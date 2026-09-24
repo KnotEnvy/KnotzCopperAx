@@ -7,7 +7,7 @@
   "score": 4.3,
   "verdict": "FAIL",
   "gap": "Brann is one undifferentiated tan value: lit skin (179,136,113), kilt (148,114,93), boots and harness all sit in the same ~20deg orange hue, and the 'black' mane measures neutral grey (82,77,77) under its sheen, so at game distance he is a beige blob with a grey cap (lost the blind at a glance to Dota/Smite colour blocking). Repaint the albedo/ORM with a real value+hue hierarchy: bronze skin, near-black leather harness/bracers, dark oiled boots, a saturated crimson/tartan kilt, true blue-black mane with higher roughness; verify with a greyscale game-view capture showing >=4 separated value groups.",
-  "note": "R2: repaint albedo/ORM value+hue hierarchy, greatsword rebuild, face/hair/grip fixes",
+  "note": "resumed after cutoff: relaunching release build#2 (darker kilt, saturated bronze skin, face nose/lips, rough blue-black mane)",
   "shots": [
     "progress/shots/critic-brann/r1/three-quarter/shot.png",
     "progress/shots/orchestrator/a4/shot.png"
@@ -26,5 +26,5 @@
     }
   ],
   "created": "2026-09-23T00:01:31.177Z",
-  "updated": "2026-09-23T18:46:21.285Z"
+  "updated": "2026-09-23T21:53:42.520Z"
 }

@@ -6,6 +6,7 @@
 // Baked clips are cached per rig instance key (asset) + set + name.
 import { registries } from '../core/registries.js';
 import { bakeClip, resolveMirror } from './clipBaker.js';
+import { profileFor } from './profiles.js';
 import { reportError } from '../core/log.js';
 
 export class ClipLibrary {
@@ -48,13 +49,13 @@ export class ClipLibrary {
   }
 
   /** Baked THREE.AnimationClip for a RigInfo (cached). */
-  clip(name, rigInfo, { rig = 'humanoid', character = null } = {}) {
+  clip(name, rigInfo, { rig = 'humanoid', character = null, profile = null } = {}) {
     const found = this.def(name, { rig, character });
     if (!found) return null;
-    const key = `${rigInfo.key}|${found.set}|${name}`;
+    const key = `${rigInfo.key}|${character || ''}|${found.set}|${name}`;
     let c = this.baked.get(key);
     if (!c) {
-      try { c = bakeClip(name, found.def, rigInfo); } catch (e) { reportError(`clip:${name}`, e); return null; }
+      try { c = bakeClip(name, found.def, rigInfo, profile || profileFor(character)); } catch (e) { reportError(`clip:${name}`, e); return null; }
       c.userData.def = found.def;
       this.baked.set(key, c);
     }

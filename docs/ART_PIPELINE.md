@@ -124,12 +124,14 @@ blind comparison at a glance. Rules:
   crimson tartan kilt (~27%) > near-black leather harness/bracers/boots (~12-17%) > blue-black mane (~6%);
   metals (bronze, steel) are the bright accents, fur a neutral grey-brown.
 - Neighbouring big shapes must differ in **value**, not just hue (a red kilt next to tan skin at the same
-  value still blobs together in greyscale). Rec.709 luma of saturated reds is low: crimson needs R ~200 to sit at
-  mid value.
+  value still blobs together in greyscale). Rec.709 luma of saturated reds is low, but AgX lifts them: Brann's
+  first crimson kilt (158,20,28) rendered at the SAME grey value as the bronze skin; the tartan base had to drop to
+  ~(90,12,20) with near-black and dark-green over-checks to sit a clear step below the skin.
 - Push saturation ~15-25% above the look you want: AgX pulls it back (lit skin albedo (172,112,78) rendered
   as (179,136,113)).
-- Black hair: albedo ~(13,15,22) with roughness 0.6-0.75 and a small cool sheen (`hair_sheen` ~0.3,
-  `hair_hi` blue-grey). Low roughness + a grey sheen = grey hair at distance. No high-frequency
+- Black hair: albedo ~(13,15,22) with roughness ~0.8 and a very small cool sheen (`hair_sheen` 0.15,
+  `hair_hi_amt` 0.08, `hair_hi` blue-grey). Low roughness + a grey sheen = grey hair at distance, and the engine's
+  actor rim light turns a glossy mane into a white cap (r2 build#1). No high-frequency
   noise/cross-hatched micro normals on hair (reads as snakeskin/latex).
 - Painters read tunables from `PAL`: `<key>_rough`, `<key>_hi`, `<key>_hi_amt` (hair mass / brows),
   `hair_sheen`, `tartan=(period, [(offset, width, rgb), ...])` (woven sett on `cloth`, world-space around the
@@ -139,6 +141,11 @@ blind comparison at a glance. Rules:
   cloth (default = the r1 mixed leather strips).
 - **Verify**: viewer `view=game&grey=1` capture + `__KCA.viewer.probe()` (per-group mean L* of the rendered
   pixels at named body points; groups should differ by >= ~10 L*).
+
+- **Material winner gotcha** (`sdf.Sculpt`): `S.add(prim, k)` with `mat=None` keeps whatever material already won
+  at that point. A shell added over a coloured primitive (eyelids over the eyeball, a strap over a buckle) inherits
+  the coloured material unless you pass `mat=` explicitly. Brann r1/r2 had 'goggle eyes' because every eyelid point
+  was still `eye` (sclera): lids are now `mat="skin"`.
 
 ## 4.2 Weapons
 `lib/weapon.py`: `blade_mesh` (exact swept section, fuller, point), `rune_strokes` + `engrave` (emissive runes),
@@ -152,6 +159,11 @@ Blender (= +Y glTF), flat facing ±Y, edges ±X. Read at gameplay distance first
   The socket convention is NOT mirrored (+X = character right for both sockets), so a left fist on the same grip
   must use the weapon frame half-turned about the blade axis (`Qw * Ry(180)`), otherwise the wrist needs ~170 deg
   of twist (see `twoHandIK` in `tools/viewer.js`).
+- **Attachment nodes (contract)**: every weapon GLB exports empty nodes as children of its mesh node, in the
+  weapon frame: `grip_main` (origin, dominant hand), `grip_offhand` (two-handed weapons only: where the off hand
+  holds; the engine's two-hand IK target), `blade_tip` / `head_tip` (point of the blade / axe head, for trails and
+  reach). Create them as Blender empties parented to the joined mesh and pass them to `pipeline.export_glb`
+  (see the export block of `build_weapon_grudgebrand.py`). Log any new node name in `docs/CHANGELOG_SHARED.md`.
 
 ## 5. Rig contract (see `docs/ARCHITECTURE.md` §2/§3 — the source of truth)
 
@@ -186,6 +198,13 @@ Each creature build script documents its `landmarks` dict and exports with `CONT
 own list; clips for creatures use the same character-space axis convention (+X forward, +Y up, +Z right).
 
 ## 6. Weighting rules (why characters don't tear)
+
+> **Spring chains are live.** `src/anim/springs.js` drives `hair_*`, `beard_*`, `kilt_F/B/L/R_*`, `cape_*`,
+> `tail_*` as independent spring-damper chains (kilt limit 58 deg, thigh collision). Neighbouring chains diverge, so a
+> skirt/cape weighted hard per chain tears between them (Brann r2 build#1 `heavy`: 12 stretched tris
+> `kilt_B_1 <-> kilt_R_1`). Share each level's weight between the two nearest chains with a cosine partition around
+> the garment axis (`kilt_angular_blend` in `build_hero_brann.py`: 1 on a chain, 0.5/0.5 half-way). Same for capes
+> with several columns and for hair clumps sharing one mesh.
 
 `skin.skin(ob, arm, method, S, allowed, overrides, rigid, post, restrict=True)`:
 1. **Per part.** Every separate mesh is weighted only against the bones that may move it:
@@ -238,3 +257,17 @@ own list; clips for creatures use the same character-space axis convention (+X f
 4. Iterate shape with `--preview`; then `--fast --stage skin` until `stretch_report` is clean; then `--fast`;
    check in viewer + engine; then the release build.
 5. Add the asset to `src/assets/manifest.js` (additive, `{ kind: 'character', weapon: '<weapon id>' }`).
+6. Acceptance before hand-off: viewer `view=three-quarter|back|face|game` + `view=game&grey=1` (4+ value groups,
+   `probe()`), engine `what=showcase` walk/light_1 sheet with `__KCA.debug.skinCheck()` = 0 bad tris, tri budget (§2).
+
+### 8.1 Roster notes (next builds from `blender/lib`)
+- **Seraphine** (amazon, sword + shield or spear): proportions dict with longer legs / narrower shoulders, female
+  `anatomy.torso` masses via STYLE, `hair.groom_swept` with a braid (clumps along one path), bronze scale/leather
+  armour pieces as `gear` sculpts. Value plan: tanned skin (light), pale/red hair (mid-light), dark leather, bronze.
+- **Gorrim** (dwarf, battle-axe): short proportions (head ~1/4.5 of height), huge hands, beard = `hair` clumps from
+  the jaw (keep the mouth region clear), chainmail painter on cloth UVs. Axe = `weapon.py` head sculpt + haft,
+  nodes `grip_main`/`grip_offhand`/`head_tip`.
+- **Enemies** (grunts, amazons, skeletons, knights, giants): same body pipeline; reuse rig + weighting rules; a
+  skeleton = `anatomy` bone SDFs only (no skin mass), paint bone ivory vs rusted iron for value separation.
+- **Mounts** (chicken-leg / blue dragon / red dragon): §5.1 creature rig (`beast_biped` / `beast_quad` + `wings`); the rider socket is `socket_saddle`.
+

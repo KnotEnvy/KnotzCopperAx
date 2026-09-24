@@ -8,6 +8,23 @@
   },
   "uv_fill": 0.39729064365510647,
   "tris": 2586,
+  "nodes": {
+    "grip_main": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "grip_offhand": [
+      0.0,
+      0.0,
+      -0.14000000059604645
+    ],
+    "blade_tip": [
+      0.0,
+      0.0,
+      1.065000057220459
+    ]
+  },
   "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\weapon_grudgebrand.glb",
-  "seconds": 194.0806667804718
+  "seconds": 224.0572247505188
 }

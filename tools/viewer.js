@@ -44,7 +44,8 @@ const P = {
   bg: Q.get('bg') || 'studio',
   channel: Q.get('channel') || '',
   grey: Q.get('grey') === '1',
-  lgrip: parseFloat(Q.get('lgrip') || '-0.14'),
+  lgrip: parseFloat(Q.get('lgrip') || '-0.14'),     // overridden by the weapon's `grip_offhand` node unless &lgrip is given
+  lgripFromUrl: Q.has('lgrip'),
 };
 
 const errors = [];
@@ -488,6 +489,10 @@ async function loadAll() {
   const gltf = await loader.loadAsync(P.model);
   const model = gltf.scene;
   prepMeshes(model);
+  // a prop (weapon GLB: grip at the origin, no skin) stands on its lowest point instead of sinking into the floor
+  let skinnedRoot = false;
+  model.traverse((o) => { if (o.isSkinnedMesh) skinnedRoot = true; });
+  if (!skinnedRoot) model.position.y = -new THREE.Box3().setFromObject(model, true).min.y + 0.002;
   holder.add(model);
   state.model = model;
   state.rig = new Rig(model);
@@ -504,6 +509,11 @@ async function loadAll() {
     se.o.add(w);
     state.weapons.push(w);
     state.stats.weapon = modelStats(wg, w);
+    const off = w.getObjectByName('grip_offhand');
+    if (off && sock === 'socket_hand_R') {
+      state.stats.weapon.nodes = ['grip_main', 'grip_offhand', 'blade_tip'].filter((n) => w.getObjectByName(n));
+      if (!P.lgripFromUrl) P.lgrip = off.position.y;
+    }
   }
   if (P.channel) { useDebugMaterials(model); for (const w of state.weapons) useDebugMaterials(w); }
   if (P.bones) {

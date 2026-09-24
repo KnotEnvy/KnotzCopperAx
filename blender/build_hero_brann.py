@@ -48,8 +48,8 @@ BRANN = dict(
 )
 STYLE = dict(muscle=1.30, defin=1.0, fat=0.0, chest=1.06, lats=1.2, traps=1.12, waist=0.93, delts=1.22, arm=1.12,
              forearm=1.14, neck=1.2,
-             brow=1.15, jaw=1.12, scowl=1.0, cheek=1.05, chin=1.1, nose_bump=1.1, squint=1.05, nose_len=0.76,
-             nose_w=0.92, lip=1.15, mouth_w=1.1, eye=1.1)
+             brow=1.2, jaw=1.1, scowl=1.05, cheek=1.05, chin=1.1, nose_bump=1.0, squint=1.3, nose_len=0.72,
+             nose_w=1.12, lip=1.3, mouth_w=1.18, eye=1.1)
 MATERIALS = ["skin", "eye", "nail", "brow", "hair", "leather", "leather_dark", "fur", "bronze", "iron", "cloth", "sole"]
 WRIST_CUT_T = 0.90     # body forearm is cut here (inside the bracer); hands start at HAND_CUT_T
 HAND_CUT_T = 0.84
@@ -402,6 +402,26 @@ def crotch_mask(P):
     return ax * az * (np.abs(P[:, 1]) < 0.2)
 
 
+def kilt_angular_blend(P, names, W):
+    """The engine drives kilt_F/L/B/R_* as independent spring chains (src/anim/springs.js, limit 58 deg), so
+    hard per-chain weights tear the skirt between neighbouring chains (build r2#1 heavy: 12 stretched tris
+    kilt_B_1 <-> kilt_R_1). Keep each vertex's per-LEVEL chain weight, but share it between the two nearest
+    chains with a cosine partition around the kilt axis (1 on a chain, 0.5/0.5 half-way between two)."""
+    k = KILT_P
+    theta = np.arctan2(P[:, 0], -(P[:, 1] - 0.016) / k["squash"])
+    sides = (("F", 0.0), ("L", math.pi / 2), ("B", math.pi), ("R", -math.pi / 2))
+    part = np.stack([np.maximum(np.cos(theta - a), 0.0) ** 1.6 for _, a in sides], axis=1)
+    part /= np.maximum(part.sum(axis=1, keepdims=True), 1e-6)
+    W = W.copy()
+    for i in range(1, KILT_CHAIN + 1):
+        cols = [names.index(f"kilt_{sd}_{i}") if f"kilt_{sd}_{i}" in names else -1 for sd, _ in sides]
+        if min(cols) < 0:
+            continue
+        level = W[:, cols].sum(axis=1)
+        W[:, cols] = level[:, None] * part
+    return W
+
+
 def kilt_chain_points(n=KILT_CHAIN):
     k = KILT_P
     out = {}
@@ -498,6 +518,7 @@ def skin_all(args, arm, L, H, S, body_lo, hands_lo, kilt_lo, mane_lo):
         # chain weights only from hips + kilt_* (no distance-based thigh grab), then blend the hem to the thighs
         for t in ("thigh_L", "thigh_R"):
             W[:, names.index(t)] = 0.0
+        W = kilt_angular_blend(P, names, W)
         W, _ = skin.top_k(W, 4)
         return skin.skirt_weights(P, names, W, top, KILT_P["hem_z"], share=0.55, seam=0.12)
     skin.skin(kilt_lo, arm, method="sdf", allowed=kilt_bones, power=3.0, post=kilt_post,

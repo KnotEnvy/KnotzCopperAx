@@ -1,19 +1,31 @@
-// VfxSystem (game.vfx): effect registry front-end + shared particle pools + pooled flash lights.
+// VfxSystem (game.vfx): effect registry front-end + shared GPU pools + event wiring. Everything is instanced
+// (one draw call per pool) and shader-shaped; quality=low halves counts (vfx.scale) and capacities.
 //
 //   vfx.spawn(id, opts)     run src/vfx/effects/<id>.js → effect.spawn(vfx, opts). Sync if preloaded, else queued.
-//   vfx.add / vfx.alpha     ParticlePool (additive / alpha-blended) → pool.emit({...})
-//   vfx.light(pos, { color, intensity, distance, life })   short-lived point-light flash (fixed pool, no shader recompiles)
-//   vfx.group               THREE.Group for effect meshes (rings, decals) → vfx.track(obj, life, update?)
-//   vfx.rng                 cosmetic RNG (game.fxRng)
-// Default bus wiring (hit → spark, land → dust, footstep → puff) lives in vfx/ScreenFx.js + here.
-// Particles simulate on render frames with frameDt × game.timeScale, so slow-mo is smooth and hitstop
-// doesn't freeze sparks.
+//   vfx.add / vfx.alpha     ParticlePool: additive HDR (sparks, embers, motes) / LIT alpha (dust, smoke: albedo colours)
+//   vfx.shape / vfx.shapeLit ShapePool: shaped quads (glow ring star slash line crack bolt flame ripple flare dustring disc),
+//                           billboard | ground-plane | axial. shapeLit = albedo lit by the stage lights (dust rings, stains)
+//   vfx.debris              DebrisPool: lit instanced rock chips / splinters with bounce  → vfx.debris.burst({...})
+//   vfx.trails              TrailSystem: weapon ribbons, auto-driven from move hit windows; start/stop/swingDir API
+//   vfx.light(pos, o)       tiny warm fill pop (clamped: ≤ 6 intensity, ≤ 2.6 m) — never a ground pool
+//   vfx.track(obj, life, update?)  keep an Object3D alive for `life` s   ·  vfx.emitter(life, fn(t01, dt, age))
+//   vfx.delay(seconds, fn)  render-clock timer (slow-mo aware)  ·  vfx.rng (cosmetic)  ·  vfx.scale
+//   vfx.palette(actor|element) · vfx.dustColor() · vfx.debrisColor() · vfx.groundY(actor|pos) · vfx.camBasis()
+// Default bus wiring is in _wire(); camera/post/material juice per hit weight lives in ScreenFx.js.
+// Particles simulate on render frames with frameDt × game.timeScale (smooth slow-mo; hitstop does not freeze sparks —
+// shaped impacts instead HOLD their peak for the hitstop duration via `hold`).
 import * as THREE from 'three';
 import { ParticlePool } from './ParticleSystem.js';
+import { ShapePool } from './ShapeFx.js';
+import { DebrisPool } from './Debris.js';
+import { TrailSystem } from './Trails.js';
+import { PALETTES, paletteOf } from './palette.js';
 import { registries } from '../core/registries.js';
 import { reportError } from '../core/log.js';
 import { EV } from '../core/EventBus.js';
 import { ScreenFx } from './ScreenFx.js';
+
+const COMBO_MILESTONES = new Set([10, 20, 30, 50, 75, 100, 150, 200]);
 
 export class VfxSystem {
   constructor(game) {
@@ -24,22 +36,32 @@ export class VfxSystem {
     this.rng = game.fxRng;
     this.scale = game.quality.particleScale;
     const cap = game.quality.maxParticles;
+    const low = this.scale < 1;
     this.add = new ParticlePool({ capacity: Math.round(cap * 0.6), additive: true, name: 'vfx_add' });
-    this.alpha = new ParticlePool({ capacity: Math.round(cap * 0.4), additive: false, name: 'vfx_alpha' });
+    this.alpha = new ParticlePool({ capacity: Math.round(cap * 0.4), additive: false, lit: true, name: 'vfx_alpha' });
+    this.shape = new ShapePool({ capacity: low ? 200 : 400, additive: true, name: 'vfx_shape' });
+    this.shapeLit = new ShapePool({ capacity: low ? 60 : 120, additive: false, lit: true, name: 'vfx_shape_lit' });
+    this.debris = new DebrisPool({ capacity: low ? 80 : 180, shadows: !low });
     this.group = new THREE.Group();
     this.group.name = 'vfx';
-    this.group.add(this.alpha.mesh, this.add.mesh);
+    this.scope = game.bus.scope();
+    this.trails = new TrailSystem(this);
+    this.group.add(this.shapeLit.mesh, this.alpha.mesh, this.debris.mesh, this.trails.mesh, this.shape.mesh, this.add.mesh);
     game.scene.add(this.group);
     this.tracked = [];
+    this.emitters = [];
+    this.timers = [];
     this.lights = [];
     for (let i = 0; i < 3; i++) {
-      const l = new THREE.PointLight(0xffc080, 0, 8, 2);
+      const l = new THREE.PointLight(0xffc080, 0, 2.5, 2);
       l.castShadow = false;
       this.group.add(l);
       this.lights.push({ light: l, t: 0, life: 0, base: 0 });
     }
-    this.queue = [];
-    this.scope = game.bus.scope();
+    this._cam = { right: new THREE.Vector3(1, 0, 0), up: new THREE.Vector3(0, 1, 0), fwd: new THREE.Vector3(0, 0, -1) };
+    this._dust = new THREE.Color('#5c4c3e');
+    this._debris = new THREE.Color('#4a3e34');
+    this._dustStage = null;
     this.screen = new ScreenFx(game, this);
     this._wire();
   }
@@ -61,14 +83,17 @@ export class VfxSystem {
     return null;
   }
 
-  /** Short point-light flash from the fixed pool (steals the oldest). */
-  light(pos, { color = 0xffc080, intensity = 30, distance = 7, life = 0.12 } = {}) {
+  /**
+   * Tiny warm fill pop from a fixed pool (steals the oldest). Clamped so it can only kiss nearby surfaces:
+   * intensity ≤ 6, distance ≤ 2.6 m, decay 2 — hits read from shapes, not from lights on the road.
+   */
+  light(pos, { color = 0xffc080, intensity = 3, distance = 2, life = 0.1 } = {}) {
     let slot = this.lights.find((s) => s.t >= s.life) || this.lights.reduce((a, b) => (a.t / a.life > b.t / b.life ? a : b));
     slot.light.position.set(pos.x, pos.y, pos.z);
     slot.light.color.set(color);
-    slot.light.distance = distance;
-    slot.base = intensity; slot.t = 0; slot.life = life;
-    slot.light.intensity = intensity;
+    slot.light.distance = Math.min(2.6, distance);
+    slot.base = Math.min(6, intensity); slot.t = 0; slot.life = life;
+    slot.light.intensity = slot.base;
   }
 
   /** Keep an Object3D alive for `life` seconds, calling update(obj, t01, dt) each frame, then remove it. */
@@ -78,31 +103,108 @@ export class VfxSystem {
     return obj;
   }
 
+  /** Per-frame emitter callback for `life` seconds: fn(t01, dt, age). Return false to stop early. */
+  emitter(life, fn) { const e = { life, t: 0, fn }; this.emitters.push(e); return e; }
+
+  /** Render-clock timer (scaled by timeScale, independent of hitstop). */
+  delay(seconds, fn) { this.timers.push({ t: seconds, fn }); }
+
+  // ------------------------------------------------------------ helpers for effects
+  palette(actorOrElement) { return typeof actorOrElement === 'string' ? (PALETTES[actorOrElement] || PALETTES.neutral) : paletteOf(actorOrElement); }
+
+  groundY(a) {
+    if (!a) return 0;
+    if (a.groundY !== undefined && a.groundY !== null) return a.groundY;
+    const w = this.game.world;
+    if (w && w.groundAt && a.x !== undefined) { try { return w.groundAt(a.x, a.z) || 0; } catch { return 0; } }
+    return 0;
+  }
+
+  /** Terrain dust albedo: stage `vfx.dust` if given, else derived from the stage's hemisphere ground colour. */
+  dustColor() { this._refreshStageTint(); return this._dust; }
+  debrisColor() { this._refreshStageTint(); return this._debris; }
+
+  _refreshStageTint() {
+    const lv = this.game.levels, st = lv && lv.stage;
+    if (!st || st === this._dustStage) return;
+    this._dustStage = st;
+    const v = st.vfx || {};
+    if (v.dust) this._dust.set(v.dust);
+    else {
+      const g = st.lighting && st.lighting.hemi && st.lighting.hemi.ground;
+      this._dust.set('#8e7e6c');
+      if (g) this._dust.lerp(new THREE.Color(g), 0.22);
+    }
+    if (v.debris) this._debris.set(v.debris); else this._debris.copy(this._dust).multiplyScalar(0.72);
+  }
+
+  camBasis() {
+    const cam = this.game.camera;
+    if (cam) {
+      const e = cam.matrixWorld.elements;
+      this._cam.right.set(e[0], e[1], e[2]).normalize();
+      this._cam.up.set(e[4], e[5], e[6]).normalize();
+      this._cam.fwd.set(-e[8], -e[9], -e[10]).normalize();
+    }
+    return this._cam;
+  }
+
+  // ------------------------------------------------------------ event wiring
   _wire() {
     const bus = this.scope;
     bus.on(EV.HIT, (ev) => {
       const id = (ev.hit && ev.hit.spark) || 'hit_spark';
-      this.spawn(id, { point: ev.point, dir: ev.dir, level: ev.level, damage: ev.damage, attacker: ev.attacker, target: ev.target, blocked: ev.blocked, killed: ev.killed });
+      this.spawn(id, {
+        point: ev.point, dir: ev.dir, level: ev.level, damage: ev.damage, attacker: ev.attacker, target: ev.target, blocked: ev.blocked,
+        killed: ev.killed, knockdown: ev.knockdown, launch: ev.launch, otg: ev.otg, moveId: ev.moveId, hitstop: ev.hitstop,
+        bounce: ev.hit && ev.hit.bounce, element: ev.hit && ev.hit.element,
+      });
     });
-    bus.on(EV.LAND, (e) => { if (e.actor && (e.speed > 3 || e.body)) this.spawn('dust', { pos: e.actor.pos, amount: e.body ? 1.4 : Math.min(1.2, e.speed / 9), groundY: e.actor.groundY }); });
-    // Heavy charge levels: a glint that grows per level + a warm light pop on the hero.
-    bus.on(EV.CHARGE, (e) => {
-      const h = e.actor; if (!h || !e.level) return;
-      const col = ['#ffe2a8', '#ffb25a', '#fff6e0'][e.level - 1];
-      const pos = { x: h.pos.x + h.facing * 0.35, y: h.pos.y + (h.height || 1.8) * 0.72, z: h.pos.z };
-      this.spawn('sparkle', { pos, color: col, count: 6 + e.level * 6 });
-      this.light(pos, { color: e.level === 3 ? 0xfff0d0 : 0xffb060, intensity: 14 + e.level * 12, distance: 5, life: 0.18 });
+    bus.on(EV.LAND, (e) => {
+      if (!e.actor) return;
+      if (e.body || e.slam || e.speed > 3) this.spawn('land_impact', { actor: e.actor, speed: e.speed, body: e.body, slam: e.slam, bounce: e.bounce });
     });
-    bus.on(EV.THROW, (e) => { if (e.actor) this.spawn('dust', { pos: e.actor.pos, amount: 0.6, groundY: e.actor.groundY }); });
-    bus.on(EV.FOOTSTEP, (e) => { if (e.actor && e.actor.fsm && e.actor.fsm.is('run')) this.spawn('dust', { pos: e.actor.pos, amount: 0.25, groundY: e.actor.groundY }); });
+    bus.on(EV.CHARGE, (e) => { if (e.actor && e.level) this.spawn('charge_glint', { actor: e.actor, level: e.level }); });
+    bus.on(EV.THROW, (e) => { if (e.actor) this.spawn('dust', { pos: e.actor.pos, amount: 0.6, groundY: this.groundY(e.actor) }); });
+    bus.on(EV.FOOTSTEP, (e) => {
+      const a = e.actor;
+      if (!a || !a.fsm) return;
+      if (a.fsm.is('run')) this.spawn('dust', { pos: a.pos, amount: 0.32, groundY: this.groundY(a), dir: -(a.facing || 1), kind: 'step' });
+      else if (a.kind === 'hero' && this.scale >= 1 && a.fsm.is('walk')) this.spawn('dust', { pos: a.pos, amount: 0.12, groundY: this.groundY(a), kind: 'step' });
+    });
+    bus.on(EV.DODGE, (e) => { if (e.actor) this.spawn(e.perfect ? 'time_ripple' : 'dodge_dust', { actor: e.actor }); });
+    bus.on(EV.GETUP, (e) => { if (e.actor) this.spawn('dust', { pos: e.actor.pos, amount: 0.45, groundY: this.groundY(e.actor), kind: 'getup' }); });
+    bus.on(EV.KO, (e) => { if (e.actor) this.spawn('ko_wisp', { actor: e.actor, by: e.by }); });
+    bus.on(EV.POT_PICKUP, (e) => { if (e.hero) this.spawn('pickup_burst', { hero: e.hero, kind: e.kind, amount: e.amount }); });
+    bus.on(EV.COMBO, (e) => {
+      if (!e || !COMBO_MILESTONES.has(e.count)) return;
+      const hero = this.game.world.query({ kind: 'hero' }).find((h) => h.playerIndex === e.player);
+      if (hero) this.spawn('combo_flourish', { actor: hero, count: e.count, rank: e.rank });
+    });
   }
 
   update() {}
 
   render(alpha, frameDt) {
     const dt = Math.min(0.1, frameDt) * this.game.timeScale;
+    for (let i = 0; i < this.timers.length; i++) {
+      const tm = this.timers[i];
+      tm.t -= dt;
+      if (tm.t <= 0) { this.timers.splice(i--, 1); try { tm.fn(); } catch (e) { reportError('vfx.delay', e); } }
+    }
+    for (let i = 0; i < this.emitters.length; i++) {
+      const em = this.emitters[i];
+      em.t += dt;
+      let keep = em.t < em.life;
+      try { if (em.fn(Math.min(1, em.t / em.life), dt, em.t) === false) keep = false; } catch (e) { reportError('vfx.emitter', e); keep = false; }
+      if (!keep) this.emitters.splice(i--, 1);
+    }
+    this.trails.update(dt);
     this.add.update(dt);
     this.alpha.update(dt);
+    this.shape.update(dt);
+    this.shapeLit.update(dt);
+    this.debris.update(dt);
     for (const s of this.lights) {
       if (s.t < s.life) { s.t += dt; const k = Math.max(0, 1 - s.t / s.life); s.light.intensity = s.base * k * k; }
       else s.light.intensity = 0;
@@ -122,10 +224,14 @@ export class VfxSystem {
   }
 
   clear() {
-    this.add.clear(); this.alpha.clear();
+    this.add.clear(); this.alpha.clear(); this.shape.clear(); this.shapeLit.clear(); this.debris.clear(); this.trails.clear();
+    this.emitters.length = 0; this.timers.length = 0;
     for (const tr of this.tracked) this.group.remove(tr.obj);
     this.tracked.length = 0;
   }
 
-  dispose() { this.scope.dispose(); this.clear(); this.game.scene.remove(this.group); }
+  dispose() {
+    this.scope.dispose(); this.clear(); this.game.scene.remove(this.group);
+    for (const p of [this.add, this.alpha, this.shape, this.shapeLit, this.debris, this.trails]) p.dispose();
+  }
 }

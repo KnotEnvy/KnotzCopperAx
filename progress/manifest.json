@@ -3,6 +3,8 @@
     "foundation-engine",
     "references",
     "art-pipeline-brann",
-    "lookdev-stage1"
+    "lookdev-stage1",
+    "anim-movesets",
+    "vfx-hitfx"
   ]
 }

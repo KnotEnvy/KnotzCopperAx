@@ -1,357 +1,378 @@
-// Base humanoid clip set (rough but correct). The animation specialist replaces or overrides these;
-// per-character overrides go in their own files ({ rig:'humanoid', character:'brann', priority:10, clips:{...} }).
-// Convention: see anim/retarget.js (character space +X fwd, +Y up, +Z right; Euler XYZ degrees).
-// Attack clips are keyed in 60 Hz frames (f) to match characters/movesets/*.js; the Animator time-warps
-// them to the move's actual length anyway.
-import { arm, leg, pose } from '../poseKit.js';
+// Base humanoid clip set (generic one-handed fighter + the SHARED reaction set every humanoid uses).
+// Heroes override locomotion/attacks in hero_<id>.js (priority 10); enemy archetypes in enemy_<style>.js.
+// Convention: anim/retarget.js (character space +X fwd, +Y up, +Z right; Euler XYZ degrees); authoring kit: _kit.js.
+// Reactions are keyed so they read from the side (the belt-scroller camera): big, clear silhouettes, snap on
+// frame 2, weight through the legs, and airborne poses that hold until the combat code lands the body.
+import { arm, leg, pose, dir, W, torso, feet, gait, swingArm } from './_kit.js';
 
-// ------------------------------------------------------------------ shared poses
-const guardArms = pose(
-  arm('R', { upper: [0.35, -0.85, 0.42], fore: [0.92, 0.32, 0.12], blade: [0.45, 0.88, -0.12], edge: [1, -0.4, 0] }),
-  arm('L', { upper: [0.28, -0.9, -0.38], fore: [0.85, 0.38, -0.12] }),
-);
-const guardLegs = pose(
-  leg('L', { thigh: [0.25, -1, -0.12], shin: [0.04, -1, -0.1], toe: [1, -0.22, -0.1] }),
-  leg('R', { thigh: [-0.2, -1, 0.15], shin: [-0.36, -1, 0.1], toe: [1, -0.3, 0.25] }),
-);
-const guardTorso = { spine: [0, -10, -4], chest: [0, -8, -2], neck: [0, 8, 2], head: [0, 9, 3] };
-const GUARD = pose(guardArms, guardLegs, guardTorso);
-const GUARD_HIPS = [0, -0.03, 0];
+// ------------------------------------------------------------------ shared poses (generic one-hander)
+const ST = feet([0.16, 0, -0.04, 0, 8], [-0.17, 0, 0.07, 0, 26]);
+const ST_W = feet([0.26, 0, -0.05, 0, 6], [-0.26, 0, 0.09, 0, 30]);
+const G_T = torso({ pelvis: -10, yaw: 4, pitch: -8, look: 0.9 });
+const G_W = W([0.34, -0.32, 0.44], dir(8, 52), [0, 0, 1]);
+const G_HL = [0.34, -0.36, -0.32];
+const GUARD = { pose: G_T, hips: [0, -0.08, 0], ...ST, wpn: G_W, handL: G_HL };
+const g = (f, x = {}) => ({ f, ...GUARD, ...x });
+const NEUTRAL = { pose: torso({ pitch: -4 }), hips: [0, -0.06, 0], ...ST, wpn: W([0.25, -0.5, 0.45], dir(20, 10), [0, 0, 1]), handL: [0.2, -0.55, -0.35] };
 
-const lungeLegs = pose(
-  leg('L', { thigh: [0.6, -1, -0.12], shin: [0.08, -1, -0.1], toe: [1, -0.2, -0.1] }),
-  leg('R', { thigh: [-0.5, -1, 0.14], shin: [-0.7, -1, 0.1], toe: [0.8, -0.6, 0.2] }),
+// Lying on the back (hips tipped back ~86°, feet toward facing). FK limbs: they ride with the body.
+const LY_LEGS = pose(
+  leg('L', { thigh: [0.32, -1, -0.2], shin: [-0.06, -1, -0.13], toe: [0.95, -0.2, -0.25] }),
+  leg('R', { thigh: [0.12, -1, 0.24], shin: [0.08, -1, 0.2], toe: [0.95, -0.25, 0.3] }),
 );
+const LY_ARMS = pose(arm('L', { upper: [-0.25, -0.4, -0.88], fore: [0.05, -0.2, -0.98] }), arm('R', { upper: [-0.3, -0.3, 0.9], fore: [0.2, -0.1, 0.97], blade: [0.3, -0.2, 0.93] }));
+const LYING = { pose: pose({ hips: [0, 0, 86], spine: [0, 0, 3], chest: [0, 0, 2], neck: [0, 0, -12], head: [0, 14, -8] }, LY_LEGS, LY_ARMS), hips: [-0.1, -0.84, 0] };
+const FLY_BACK = pose({ hips: [0, 0, 74], spine: [0, 0, 8], chest: [0, 0, 8], neck: [0, 0, 10], head: [0, 0, 14] },
+  leg('L', { thigh: [0.75, -0.65, -0.15], shin: [0.2, -1, -0.12], toe: [0.9, 0.3, -0.1] }), leg('R', { thigh: [0.45, -0.9, 0.18], shin: [-0.2, -1, 0.15], toe: [0.8, 0.4, 0.1] }),
+  arm('L', { upper: [0.1, 0.55, -0.83], fore: [-0.3, 0.8, -0.5] }), arm('R', { upper: [0.1, 0.6, 0.8], fore: [-0.3, 0.85, 0.45], blade: [-0.5, 0.8, 0.3] }));
 
-// Lying on the back (hips tipped back ~88°, feet toward facing direction).
-const LYING = pose(
-  { hips: [0, 0, 88], spine: [0, 0, 2], chest: [0, 0, 0], neck: [0, 0, -12], head: [0, 10, -6] },
-  leg('L', { thigh: [0.35, -1, -0.18], shin: [-0.12, -1, -0.12], toe: [0.3, 0.9, -0.1] }),
-  leg('R', { thigh: [0.12, -1, 0.2], shin: [0.02, -1, 0.16], toe: [0.3, 0.9, 0.2] }),
-  arm('L', { upper: [-0.15, -0.55, -0.82], fore: [-0.1, -0.25, -0.95] }),
-  arm('R', { upper: [-0.15, -0.5, 0.85], fore: [-0.25, -0.1, 0.96], blade: [-0.2, -0.1, 1] }),
-);
-const LYING_HIPS = [-0.1, -0.84, 0];
-
-// ------------------------------------------------------------------ procedural gait (walk / run)
-function gait({ period, thighAmp, kneeAmp, kneeBase, bob, lean, armAmp, twist, elbow = 20, weaponAmp = 0.35, spread = 0.1, keys = 8 }) {
-  const D = Math.PI / 180;
-  const out = [];
-  for (let i = 0; i < keys; i++) {
-    const ph = (i / keys) * Math.PI * 2;
-    const legDir = (p, side) => {
-      const a = thighAmp * Math.sin(p) * D;
-      const k = (kneeBase + kneeAmp * Math.pow(Math.max(0, Math.cos(p)), 1.4)) * D;
-      const s = side === 'L' ? -1 : 1;
-      const thigh = [Math.sin(a), -Math.cos(a), s * spread];
-      const shin = [Math.sin(a - k), -Math.cos(a - k), s * spread * 0.8];
-      const toeA = a - k * 0.35 + (Math.cos(p) > 0 ? 0.25 : -0.1);
-      const toe = [Math.cos(toeA - 0.35), Math.sin(toeA - 0.35), s * 0.08];
-      return leg(side, { thigh, shin, toe });
-    };
-    const swingL = -armAmp * Math.sin(ph) * D, swingR = armAmp * weaponAmp * Math.sin(ph) * D;
-    const armL = arm('L', {
-      upper: [Math.sin(swingL), -Math.cos(swingL), -0.32],
-      fore: [Math.sin(swingL + elbow * D), -Math.cos(swingL + elbow * D), -0.25],
-    });
-    const armR = arm('R', {
-      upper: [0.3 + Math.sin(swingR), -0.88, 0.4],
-      fore: [0.9, 0.3 + Math.sin(swingR) * 0.3, 0.12],
-      blade: [0.5, 0.85, -0.1], edge: [1, -0.4, 0],
-    });
-    out.push({
-      t: (i / keys) * period,
-      pose: pose(legDir(ph, 'L'), legDir(ph + Math.PI, 'R'), armL, armR, {
-        hips: [0, twist * 0.5 * Math.sin(ph), 0],
-        spine: [0, -twist * Math.sin(ph) - 6, lean],
-        chest: [0, -twist * 0.6 * Math.sin(ph) - 4, lean * 0.5],
-        neck: [0, twist * 0.8 * Math.sin(ph) + 6, -lean * 0.6],
-        head: [0, 4, -lean * 0.3],
-      }),
-      hips: [0, bob * 0.5 * Math.cos(2 * ph) - bob * 0.5, 0],
-    });
-  }
-  return out;
-}
+// ------------------------------------------------------------------ locomotion
+const walkKeys = gait({ P: 0.72, v: 2.4, duty: 0.56, cx: 0.34, lift: 0.12, heel: 0.1, bob: 0.025, hipsY: -0.07, twist: 7, lean: -6,
+  upper: (ph) => { const s = Math.sin(ph * Math.PI * 2); return { wpn: W([0.3 + s * 0.08, -0.36, 0.44], dir(12 + s * 6, 48), [0, 0, 1]), pose: swingArm('L', -22 * s, 28, 0.3) }; } });
+const runKeys = gait({ P: 0.56, v: 5.6, duty: 0.3, cx: 0.4, lift: 0.28, heel: 0.1, bob: 0.045, hipsY: -0.1, twist: 11, lean: -15, flight: 0.1,
+  upper: (ph) => { const s = Math.sin(ph * Math.PI * 2); return { wpn: W([0.2 + s * 0.22, -0.3, 0.44], dir(40 + s * 30, 30), [0, 0, 1]), pose: swingArm('L', -48 * s, 80, 0.25) }; } });
 
 export default {
   rig: 'humanoid',
   priority: 0,
   clips: {
     idle: {
-      duration: 1.8, loop: true,
-      keys: [
-        { t: 0, pose: GUARD, hips: GUARD_HIPS },
-        { t: 0.9, pose: pose(GUARD, { spine: [0, -11, -2.5], chest: [0, -8, -0.5], neck: [0, 8, 1], ...arm('L', { upper: [0.26, -0.9, -0.4], fore: [0.84, 0.42, -0.12] }) }), hips: [0, -0.042, 0] },
-      ],
+      frames: 120, loop: true, plant: 1, breathe: 1, tags: ['idle'],
+      keys: [g(0), g(60, { pose: torso({ pelvis: -11, yaw: 5, pitch: -9.5, look: 0.9 }), hips: [0.01, -0.09, 0], handL: [0.33, -0.38, -0.33] }), g(120)],
     },
-    walk: {
-      duration: 0.84, loop: true,
-      keys: gait({ period: 0.84, thighAmp: 30, kneeAmp: 52, kneeBase: 8, bob: 0.035, lean: -5, armAmp: 24, twist: 7 }),
-      events: [{ n: 0.25, name: 'footstep', foot: 'L' }, { n: 0.75, name: 'footstep', foot: 'R' }],
-    },
-    run: {
-      duration: 0.52, loop: true,
-      keys: gait({ period: 0.52, thighAmp: 48, kneeAmp: 100, kneeBase: 18, bob: 0.06, lean: -15, armAmp: 48, twist: 12, elbow: 75, weaponAmp: 0.5 }),
-      events: [{ n: 0.25, name: 'footstep', foot: 'L' }, { n: 0.75, name: 'footstep', foot: 'R' }],
-    },
+    walk: { duration: 0.72, loop: true, keys: walkKeys, events: [{ n: 0.02, name: 'footstep', foot: 'L' }, { n: 0.52, name: 'footstep', foot: 'R' }] },
+    run: { duration: 0.56, loop: true, keys: runKeys, events: [{ n: 0.02, name: 'footstep', foot: 'L' }, { n: 0.52, name: 'footstep', foot: 'R' }] },
     jump_up: {
-      duration: 0.32, loop: false,
+      frames: 20,
       keys: [
-        { t: 0, pose: pose(GUARD, lungeLegs), hips: [0, -0.12, 0] },
-        { t: 0.12, pose: pose(guardArms, { spine: [0, -6, 6], chest: [0, -4, 4], neck: [0, 6, -4] },
-          leg('L', { thigh: [0.5, -1, -0.1], shin: [-0.4, -1, -0.1], toe: [0.6, -0.8, 0] }),
-          leg('R', { thigh: [-0.1, -1, 0.1], shin: [-0.2, -1, 0.1], toe: [0.4, -0.9, 0] }),
-          arm('L', { upper: [0.3, 0.3, -0.9], fore: [0.5, 0.8, -0.3] })), hips: [0, 0.02, 0] },
-        { t: 0.32, pose: pose(guardArms, { spine: [0, -6, -4], chest: [0, -4, -2] },
-          leg('L', { thigh: [0.8, -0.8, -0.1], shin: [-0.2, -1, -0.1], toe: [1, -0.3, 0] }),
-          leg('R', { thigh: [0.2, -1, 0.1], shin: [-0.7, -0.8, 0.1], toe: [0.5, -0.8, 0] }),
-          arm('L', { upper: [0.2, 0.1, -1], fore: [0.6, 0.6, -0.4] })), hips: [0, 0, 0] },
+        { f: 0, pose: torso({ pitch: -18 }), hips: [0, -0.2, 0], ...ST_W, wpn: G_W, handL: G_HL },
+        { f: 4, ease: 'out', pose: torso({ pitch: -4 }), hips: [0.02, 0.02, 0], ...feet([0.1, 0.02, -0.04, -40, 8], [-0.12, 0.04, 0.07, -50, 20]), wpn: W([0.3, 0.1, 0.44], dir(20, 70), [0, 0, 1]), handL: [0.3, 0.25, -0.4] },
+        { f: 20, ease: 'inOut', pose: torso({ pitch: -10 }), hips: [0.02, 0.0, 0], ...feet([0.26, 0.36, -0.04, 10, 8], [-0.04, 0.2, 0.07, -20, 20]), wpn: W([0.3, 0.2, 0.44], dir(10, 72), [0, 0, 1]), handL: [0.36, 0.05, -0.38] },
       ],
     },
     jump_fall: {
-      duration: 0.6, loop: true,
+      frames: 36, loop: true,
       keys: [
-        { t: 0, pose: pose(guardArms, { spine: [0, -6, -6], chest: [0, -4, -2], neck: [0, 6, 4] },
-          leg('L', { thigh: [0.7, -0.9, -0.12], shin: [-0.1, -1, -0.1], toe: [1, -0.4, 0] }),
-          leg('R', { thigh: [0.1, -1, 0.12], shin: [-0.5, -1, 0.1], toe: [0.6, -0.8, 0] }),
-          arm('L', { upper: [0.1, -0.2, -1], fore: [0.4, 0.4, -0.8] })) },
-        { t: 0.3, pose: pose(guardArms, { spine: [0, -6, -4], chest: [0, -4, -1], neck: [0, 6, 3] },
-          leg('L', { thigh: [0.6, -1, -0.12], shin: [0, -1, -0.1], toe: [1, -0.4, 0] }),
-          leg('R', { thigh: [0.05, -1, 0.12], shin: [-0.4, -1, 0.1], toe: [0.6, -0.8, 0] }),
-          arm('L', { upper: [0.1, -0.1, -1], fore: [0.4, 0.5, -0.8] })) },
+        { f: 0, pose: torso({ pitch: -6 }), hips: [0, 0, 0], ...feet([0.24, 0.14, -0.04, 12, 8], [-0.1, 0.06, 0.07, -8, 20]), wpn: W([0.32, 0.12, 0.44], dir(15, 62), [0, 0, 1]), handL: [0.3, 0.2, -0.45] },
+        { f: 18, pose: torso({ pitch: -4 }), hips: [0, 0, 0], ...feet([0.22, 0.1, -0.04, 14, 8], [-0.12, 0.03, 0.07, -4, 20]), wpn: W([0.33, 0.16, 0.45], dir(15, 66), [0, 0, 1]), handL: [0.3, 0.26, -0.47] },
       ],
     },
     land: {
-      duration: 0.3, loop: false,
+      frames: 16, plant: 1,
       keys: [
-        { t: 0, pose: pose(guardArms, { spine: [0, -8, -18], chest: [0, -6, -6], neck: [0, 6, 10] },
-          leg('L', { thigh: [0.75, -0.7, -0.15], shin: [-0.45, -0.9, -0.1], toe: [1, -0.15, -0.1] }),
-          leg('R', { thigh: [0.3, -0.95, 0.18], shin: [-0.6, -0.8, 0.12], toe: [1, -0.25, 0.2] })), hips: [0, -0.2, 0] },
-        { t: 0.3, pose: GUARD, hips: GUARD_HIPS, ease: 'inOut' },
+        { f: 0, pose: torso({ pitch: -24 }), hips: [0.04, -0.26, 0], ...ST_W, wpn: W([0.4, -0.42, 0.44], dir(20, 20), [0, 0, 1]), handL: [0.35, -0.5, -0.4] },
+        { f: 3, ease: 'out', pose: torso({ pitch: -26 }), hips: [0.05, -0.28, 0], ...ST_W },
+        g(16, { ease: 'inOut' }),
       ],
     },
+
+    // ------------------------------------------------------------------ generic one-handed attacks
     light_1: {
-      frames: 23, loop: false,
+      frames: 23,
       keys: [
-        { f: 0, pose: GUARD, hips: GUARD_HIPS },
-        { f: 5, pose: pose(guardLegs, { spine: [0, -24, 2], chest: [0, -18, 2], neck: [0, 22, 0], head: [0, 12, 0] },
-          arm('R', { upper: [-0.25, -0.35, 0.9], fore: [-0.3, 0.35, 0.88], blade: [-0.35, 0.3, 1], edge: [1, 0, 0] }),
-          arm('L', { upper: [0.45, -0.7, -0.45], fore: [0.9, 0.3, 0.1] })), hips: [-0.03, -0.05, 0], ease: 'inOut' },
-        { f: 7, pose: pose(lungeLegs, { spine: [0, 14, -10], chest: [0, 14, -5], neck: [0, -12, 4], head: [0, -8, 4] },
-          arm('R', { upper: [0.92, -0.2, 0.35], fore: [1, 0.02, 0.05], blade: [1, 0.04, -0.2], edge: [0.1, 0, -1] }),
-          arm('L', { upper: [-0.3, -0.85, -0.45], fore: [0.1, -0.8, -0.5] })), hips: [0.12, -0.09, 0], ease: 'outCubic' },
-        { f: 10, pose: pose(lungeLegs, { spine: [0, 30, -12], chest: [0, 22, -6], neck: [0, -24, 4], head: [0, -12, 4] },
-          arm('R', { upper: [0.7, -0.35, -0.45], fore: [0.35, -0.12, -0.95], blade: [0.2, -0.15, -1], edge: [-1, 0, -0.1] }),
-          arm('L', { upper: [-0.4, -0.8, -0.4], fore: [0, -0.8, -0.6] })), hips: [0.14, -0.1, 0], ease: 'linear' },
-        { f: 16, pose: pose(lungeLegs, { spine: [0, 26, -9], chest: [0, 18, -5], neck: [0, -20, 3] },
-          arm('R', { upper: [0.6, -0.45, -0.4], fore: [0.4, -0.2, -0.9], blade: [0.3, -0.25, -0.95], edge: [-1, 0, 0] }),
-          arm('L', { upper: [-0.3, -0.85, -0.4], fore: [0.1, -0.8, -0.5] })), hips: [0.12, -0.09, 0] },
-        { f: 23, pose: GUARD, hips: GUARD_HIPS, ease: 'inOut' },
+        g(0),
+        { f: 4, ease: 'out', pose: torso({ pelvis: -24, yaw: -22, pitch: -2 }), hips: [-0.03, -0.1, 0], wpn: W([0.02, 0.35, 0.55], dir(150, 50), [0, 0, 1]), handL: [0.45, -0.2, -0.2] },
+        { f: 6, ease: 'in', pose: torso({ pelvis: 6, yaw: 8, pitch: -12 }), hips: [0.1, -0.12, 0], wpn: W([0.7, 0.05, 0.18], dir(0, -8), [0, 0.7, 0.7]), handL: [0.1, -0.45, -0.4], ...feet([0.3, 0, -0.04, 0, 8], [-0.25, 0, 0.07, 0, 26]) },
+        { f: 10, ease: 'out', pose: torso({ pelvis: 18, yaw: 18, pitch: -14 }), hips: [0.12, -0.13, 0], wpn: W([0.55, -0.25, -0.2], dir(-50, -40), [0, 0.7, -0.7]) },
+        { f: 16, pose: torso({ pelvis: 12, yaw: 12, pitch: -12 }), hips: [0.1, -0.12, 0], wpn: W([0.5, -0.3, -0.1], dir(-40, -30), [0, 0.7, -0.7]) },
+        g(23, { ease: 'inOut', plant: 1 }),
       ],
-      events: [{ f: 5, name: 'swing' }],
+      events: [{ f: 4, name: 'swing' }, { f: 6, name: 'impact' }],
     },
     light_2: {
-      frames: 23, loop: false,
+      frames: 23,
       keys: [
-        { f: 0, pose: pose(lungeLegs, { spine: [0, 26, -9], chest: [0, 18, -5], neck: [0, -20, 3] }, arm('R', { upper: [0.6, -0.45, -0.4], fore: [0.4, -0.2, -0.9], blade: [0.3, -0.25, -0.95] }), arm('L', { upper: [-0.3, -0.85, -0.4], fore: [0.1, -0.8, -0.5] })), hips: [0.12, -0.09, 0] },
-        { f: 4, pose: pose(lungeLegs, { spine: [0, 34, -6], chest: [0, 26, -3], neck: [0, -28, 2] },
-          arm('R', { upper: [0.45, -0.3, -0.85], fore: [-0.1, 0.45, -0.9], blade: [-0.2, 0.4, -1], edge: [1, 0, 0] }),
-          arm('L', { upper: [-0.4, -0.8, -0.4], fore: [-0.1, -0.8, -0.55] })), hips: [0.1, -0.1, 0], ease: 'inOut' },
-        { f: 6, pose: pose(lungeLegs, { spine: [0, 0, -12], chest: [0, 0, -6], neck: [0, 0, 4] },
-          arm('R', { upper: [0.95, -0.15, 0.2], fore: [1, 0.1, 0.1], blade: [1, 0.12, 0.25], edge: [0, 0, 1] }),
-          arm('L', { upper: [-0.2, -0.9, -0.4], fore: [0.2, -0.8, -0.5] })), hips: [0.16, -0.1, 0], ease: 'outCubic' },
-        { f: 9, pose: pose(lungeLegs, { spine: [0, -28, -10], chest: [0, -20, -5], neck: [0, 24, 3] },
-          arm('R', { upper: [0.3, -0.4, 0.9], fore: [0.2, 0.05, 1], blade: [0, 0.05, 1], edge: [1, 0, 0] }),
-          arm('L', { upper: [0.3, -0.8, -0.5], fore: [0.8, 0.2, -0.2] })), hips: [0.16, -0.1, 0], ease: 'linear' },
-        { f: 15, pose: pose(lungeLegs, { spine: [0, -24, -8], chest: [0, -16, -4], neck: [0, 20, 2] },
-          arm('R', { upper: [0.25, -0.5, 0.85], fore: [0.3, 0, 0.95], blade: [0.2, 0.2, 0.95] }),
-          arm('L', { upper: [0.3, -0.85, -0.45], fore: [0.85, 0.3, -0.15] })), hips: [0.12, -0.08, 0] },
-        { f: 23, pose: GUARD, hips: GUARD_HIPS, ease: 'inOut' },
+        { f: 0, pose: torso({ pelvis: 14, yaw: 12, pitch: -12 }), hips: [0.08, -0.12, 0], ...ST, wpn: W([0.5, -0.3, -0.1], dir(-40, -30), [0, 0.7, -0.7]), handL: G_HL },
+        { f: 3, ease: 'out', pose: torso({ pelvis: 22, yaw: 24, pitch: -10 }), hips: [0.04, -0.12, 0], wpn: W([0.2, -0.1, -0.5], dir(-150, 10), [0, 0.7, -0.7]) },
+        { f: 5, ease: 'in', pose: torso({ pelvis: -4, yaw: -8, pitch: -10 }), hips: [0.1, -0.11, 0], wpn: W([0.7, 0.1, 0.1], dir(10, 10), [0, -0.7, 0.7]), ...feet([0.28, 0, -0.04, 0, 8], [-0.25, 0, 0.07, 0, 26]) },
+        { f: 9, ease: 'out', pose: torso({ pelvis: -18, yaw: -20, pitch: -8 }), hips: [0.1, -0.1, 0], wpn: W([0.4, 0.2, 0.55], dir(80, 25), [0, -0.7, 0.7]) },
+        g(23, { ease: 'inOut', plant: 1 }),
       ],
-      events: [{ f: 4, name: 'swing' }],
+      events: [{ f: 3, name: 'swing' }, { f: 5, name: 'impact' }],
     },
     light_3: {
-      frames: 34, loop: false,
+      frames: 34,
       keys: [
-        { f: 0, pose: GUARD, hips: GUARD_HIPS },
-        { f: 7, pose: pose({ spine: [0, -6, 10], chest: [0, -4, 8], neck: [0, 4, -8], head: [0, 2, -6] },
-          leg('L', { thigh: [0.35, -1, -0.12], shin: [0.05, -1, -0.1], toe: [0.8, -0.6, -0.1] }),
-          leg('R', { thigh: [-0.25, -1, 0.14], shin: [-0.35, -1, 0.1], toe: [0.6, -0.8, 0.2] }),
-          arm('R', { upper: [-0.05, 1, 0.3], fore: [-0.55, 0.85, 0.1], blade: [-0.85, 0.45, 0], edge: [0, 1, 0] }),
-          arm('L', { upper: [0.05, 1, -0.25], fore: [-0.45, 0.85, 0.05] })), hips: [-0.05, 0.03, 0], ease: 'inOut' },
-        { f: 9, pose: pose(lungeLegs, { spine: [0, 4, -24], chest: [0, 2, -12], neck: [0, -2, 16], head: [0, 0, 10] },
-          arm('R', { upper: [0.95, -0.25, 0.2], fore: [0.75, -0.65, 0.05], blade: [0.7, -0.72, 0], edge: [0.6, -0.4, 0] }),
-          arm('L', { upper: [0.95, -0.25, -0.15], fore: [0.8, -0.6, 0.1] })), hips: [0.2, -0.2, 0], ease: 'outExpo' },
-        { f: 14, pose: pose(lungeLegs, { spine: [0, 4, -28], chest: [0, 2, -14], neck: [0, -2, 18], head: [0, 0, 10] },
-          arm('R', { upper: [0.85, -0.5, 0.2], fore: [0.6, -0.8, 0.05], blade: [0.55, -0.85, 0], edge: [0.6, -0.4, 0] }),
-          arm('L', { upper: [0.85, -0.5, -0.15], fore: [0.65, -0.75, 0.1] })), hips: [0.22, -0.24, 0] },
-        { f: 24, pose: pose(lungeLegs, { spine: [0, 0, -20], chest: [0, 0, -10], neck: [0, 0, 12] },
-          arm('R', { upper: [0.7, -0.7, 0.3], fore: [0.8, -0.3, 0.1], blade: [0.7, 0.3, 0] }),
-          arm('L', { upper: [0.4, -0.85, -0.35], fore: [0.8, 0, -0.1] })), hips: [0.14, -0.14, 0] },
-        { f: 34, pose: GUARD, hips: GUARD_HIPS, ease: 'inOut' },
+        g(0),
+        { f: 6, ease: 'out', pose: torso({ pelvis: -8, yaw: -8, pitch: 12, look: 1 }), hips: [-0.04, -0.05, 0], wpn: W([0.0, 0.95, 0.3], dir(175, 40), [0, 0, 1]), handL: [0.4, 0.3, -0.3], ...feet([0.24, 0.08, -0.04, 10, 8], [-0.2, 0.02, 0.07, -12, 26]) },
+        { f: 8, ease: 'in', pose: torso({ pelvis: 6, yaw: 4, pitch: -26 }), hips: [0.16, -0.2, 0], wpn: W([0.72, 0.1, 0.15], dir(0, -25), [0, 0, 1]), handL: [0.2, -0.4, -0.45], ...feet([0.42, 0, -0.04, 0, 8], [-0.36, 0, 0.07, 0, 26]) },
+        { f: 12, ease: 'out', pose: torso({ pelvis: 8, yaw: 4, pitch: -34 }), hips: [0.18, -0.25, 0], wpn: W([0.6, -0.3, 0.15], dir(0, -55), [0, 0, 1]) },
+        { f: 20, pose: torso({ pelvis: 8, yaw: 4, pitch: -30 }), hips: [0.17, -0.23, 0], wpn: W([0.58, -0.32, 0.18], dir(0, -52), [0, 0, 1]) },
+        g(34, { ease: 'inOut', plant: 1 }),
       ],
-      events: [{ f: 7, name: 'swing' }, { f: 9, name: 'impact' }],
+      events: [{ f: 6, name: 'swing' }, { f: 8, name: 'impact' }],
     },
-    heavy: {
-      frames: 42, loop: false,
-      keys: [
-        { f: 0, pose: GUARD, hips: GUARD_HIPS },
-        { f: 12, pose: pose(guardLegs, { spine: [0, -40, 4], chest: [0, -28, 4], neck: [0, 36, -2], head: [0, 20, 0] },
-          arm('R', { upper: [-0.55, 0.2, 0.8], fore: [-0.7, 0.55, 0.45], blade: [-0.7, 0.55, 0.4], edge: [0.3, 0, 1] }),
-          arm('L', { upper: [-0.3, 0.1, 0.9], fore: [-0.6, 0.6, 0.5] })), hips: [-0.08, -0.1, 0], ease: 'inOut' },
-        { f: 15, pose: pose(lungeLegs, { spine: [0, 20, -12], chest: [0, 18, -6], neck: [0, -16, 4] },
-          arm('R', { upper: [1, -0.1, 0.1], fore: [1, 0, -0.1], blade: [1, 0.05, -0.3], edge: [0, 0, -1] }),
-          arm('L', { upper: [0.95, -0.1, -0.2], fore: [1, 0, -0.2] })), hips: [0.2, -0.12, 0], ease: 'outExpo' },
-        { f: 19, pose: pose(lungeLegs, { spine: [0, 42, -14], chest: [0, 30, -8], neck: [0, -34, 4] },
-          arm('R', { upper: [0.45, -0.3, -0.85], fore: [0.1, -0.15, -1], blade: [-0.2, -0.15, -1], edge: [-1, 0, 0] }),
-          arm('L', { upper: [0.4, -0.3, -0.9], fore: [0.05, -0.1, -1] })), hips: [0.24, -0.14, 0], ease: 'linear' },
-        { f: 30, pose: pose(lungeLegs, { spine: [0, 38, -10], chest: [0, 26, -6], neck: [0, -30, 3] },
-          arm('R', { upper: [0.4, -0.45, -0.8], fore: [0.2, -0.3, -0.95], blade: [0, -0.3, -1] }),
-          arm('L', { upper: [0.35, -0.5, -0.8], fore: [0.1, -0.3, -0.95] })), hips: [0.2, -0.12, 0] },
-        { f: 42, pose: GUARD, hips: GUARD_HIPS, ease: 'inOut' },
-      ],
-      events: [{ f: 12, name: 'swing' }],
-    },
+    heavy: { alias: 'light_3', frames: 42 },
     run_attack: {
-      frames: 29, loop: false,
+      frames: 29,
       keys: [
-        { f: 0, pose: pose({ spine: [0, -10, -18], chest: [0, -6, -8] }, lungeLegs,
-          arm('R', { upper: [-0.1, -0.6, 0.8], fore: [0.3, 0.1, 0.95], blade: [0.4, 0.2, 0.9] }), arm('L', { upper: [0.6, -0.4, -0.6], fore: [0.9, 0.2, -0.2] })), hips: [0.1, -0.12, 0] },
-        { f: 5, pose: pose({ spine: [0, 10, -24], chest: [0, 8, -10], neck: [0, -8, 14] }, lungeLegs,
-          arm('R', { upper: [1, -0.05, 0.25], fore: [1, 0.05, 0.05], blade: [1, 0.02, 0], edge: [0, -1, 0] }),
-          arm('L', { upper: [-0.4, -0.7, -0.6], fore: [-0.1, -0.8, -0.6] })), hips: [0.24, -0.16, 0], ease: 'outCubic' },
-        { f: 12, pose: pose({ spine: [0, 12, -22], chest: [0, 8, -10], neck: [0, -8, 12] }, lungeLegs,
-          arm('R', { upper: [0.95, -0.1, 0.25], fore: [1, 0, 0], blade: [1, 0, 0] }),
-          arm('L', { upper: [-0.4, -0.7, -0.6], fore: [-0.1, -0.8, -0.6] })), hips: [0.22, -0.15, 0] },
-        { f: 29, pose: GUARD, hips: GUARD_HIPS, ease: 'inOut' },
+        { f: 0, pose: torso({ pelvis: -10, yaw: -14, pitch: -18 }), hips: [0.06, -0.14, 0], ...ST_W, wpn: W([0.0, 0.2, 0.55], dir(160, 30), [0, 0, 1]), handL: [0.4, -0.2, -0.3] },
+        { f: 5, ease: 'in', pose: torso({ pelvis: 12, yaw: 14, pitch: -22 }), hips: [0.2, -0.16, 0], wpn: W([0.78, 0.0, 0.15], dir(0, -5), [0, 0.7, 0.7]), handL: [0.1, -0.4, -0.45], ...feet([0.4, 0, -0.04, 0, 8], [-0.4, 0.05, 0.07, -20, 26]) },
+        { f: 13, pose: torso({ pelvis: 16, yaw: 16, pitch: -20 }), hips: [0.2, -0.16, 0], wpn: W([0.7, -0.1, -0.1], dir(-30, -15), [0, 0.7, 0.7]) },
+        g(29, { ease: 'inOut', plant: 1 }),
       ],
       events: [{ f: 3, name: 'swing' }],
     },
     jump_attack: {
-      frames: 24, loop: false,
+      frames: 44,
       keys: [
-        { f: 0, pose: pose({ spine: [0, -4, 4], chest: [0, 0, 2] },
-          leg('L', { thigh: [0.8, -0.6, -0.12], shin: [-0.3, -1, -0.1], toe: [0.6, -0.8, 0] }),
-          leg('R', { thigh: [0.5, -0.9, 0.12], shin: [-0.6, -0.8, 0.1], toe: [0.5, -0.8, 0] }),
-          arm('R', { upper: [0.1, 1, 0.3], fore: [-0.3, 0.95, 0.1], blade: [-0.3, 0.95, 0] }),
-          arm('L', { upper: [0.1, 1, -0.3], fore: [-0.3, 0.95, -0.1] })) },
-        { f: 5, pose: pose({ spine: [0, 0, -22], chest: [0, 0, -12], neck: [0, 0, 18] },
-          leg('L', { thigh: [0.9, -0.4, -0.12], shin: [0.1, -1, -0.1], toe: [0.8, -0.6, 0] }),
-          leg('R', { thigh: [0.4, -0.95, 0.12], shin: [-0.5, -0.85, 0.1], toe: [0.5, -0.8, 0] }),
-          arm('R', { upper: [0.7, -0.7, 0.25], fore: [0.45, -0.9, 0.05], blade: [0.35, -1, 0], edge: [1, 0, 0] }),
-          arm('L', { upper: [0.7, -0.7, -0.2], fore: [0.45, -0.9, 0.05] })), ease: 'outCubic' },
-        { f: 24, pose: pose({ spine: [0, 0, -22], chest: [0, 0, -12], neck: [0, 0, 18] },
-          leg('L', { thigh: [0.9, -0.4, -0.12], shin: [0.1, -1, -0.1], toe: [0.8, -0.6, 0] }),
-          leg('R', { thigh: [0.4, -0.95, 0.12], shin: [-0.5, -0.85, 0.1], toe: [0.5, -0.8, 0] }),
-          arm('R', { upper: [0.7, -0.7, 0.25], fore: [0.45, -0.9, 0.05], blade: [0.35, -1, 0], edge: [1, 0, 0] }),
-          arm('L', { upper: [0.7, -0.7, -0.2], fore: [0.45, -0.9, 0.05] })) },
+        { f: 0, pose: torso({ pitch: 6 }), hips: [0, 0, 0], ...feet([0.3, 0.35, -0.04, 10, 8], [-0.05, 0.2, 0.07, -20, 20]), wpn: W([0.05, 0.8, 0.35], dir(170, 40), [0, 0, 1]), handL: [0.4, 0.2, -0.35] },
+        { f: 4, ease: 'in', pose: torso({ pitch: -24 }), hips: [0.05, 0, 0], ...feet([0.36, 0.32, -0.04, 10, 8], [-0.12, 0.12, 0.07, -20, 20]), wpn: W([0.7, -0.05, 0.12], dir(0, -40), [0, 0, 1]), handL: [0.1, -0.2, -0.5] },
+        { f: 9, ease: 'out', pose: torso({ pitch: -26 }), hips: [0.05, 0, 0], wpn: W([0.55, -0.35, 0.1], dir(0, -62), [0, 0, 1]) },
+        { f: 44, pose: torso({ pitch: -22 }), hips: [0.05, 0, 0], wpn: W([0.55, -0.3, 0.1], dir(0, -58), [0, 0, 1]) },
       ],
-      events: [{ f: 3, name: 'swing' }],
+      events: [{ f: 2, name: 'swing' }],
     },
+    air_light: { alias: 'jump_attack' },
+    run_jump_attack: { alias: 'jump_attack' },
+    death_stab: { alias: 'jump_attack' },
+    air_slam: { alias: 'jump_attack' },
+    air_heavy_slam: { alias: 'jump_attack' },
+    air_slam_land: { alias: 'land', frames: 21 },
+    launcher: { alias: 'light_2' },
+    back_attack: { alias: 'light_2' },
+    pommel: { alias: 'light_2' },
+    heavy_charge: { frames: 40, loop: true, keys: [{ f: 0, pose: torso({ pelvis: -24, yaw: -22, pitch: -2 }), hips: [-0.05, -0.14, 0], ...ST_W, wpn: W([0.02, 0.4, 0.55], dir(155, 50), [0, 0, 1]), handL: [0.45, -0.15, -0.2] }] },
+    kick: {
+      frames: 31,
+      keys: [
+        g(0),
+        { f: 4, ease: 'out', pose: torso({ pitch: 6 }), hips: [-0.04, -0.06, 0], ...feet([0.12, 0, -0.04, 0, 10], [0.2, 0.45, 0.05, 20, 0]), wpn: W([0.1, -0.2, 0.55], dir(160, 20), [0, 0, 1]), handL: [0.45, -0.1, -0.3] },
+        { f: 7, ease: 'outCubic', pose: torso({ pitch: 18 }), hips: [-0.1, -0.06, 0], ...feet([0.1, 0, -0.04, 0, 10], [0.86, 0.5, 0.03, 70, 0]), wpn: W([0.0, -0.3, 0.55], dir(170, 10), [0, 0, 1]), handL: [0.5, 0.0, -0.3] },
+        { f: 11, pose: torso({ pitch: 16 }), hips: [-0.1, -0.06, 0], ...feet([0.1, 0, -0.04, 0, 10], [0.8, 0.46, 0.03, 60, 0]) },
+        { f: 18, ease: 'inOut', pose: torso({ pitch: 2 }), hips: [0, -0.07, 0], ...feet([0.12, 0, -0.04, 0, 10], [0.25, 0.25, 0.06, 10, 10]) },
+        g(31, { ease: 'inOut', plant: 1 }),
+      ],
+      events: [{ f: 4, name: 'swing' }],
+    },
+    grab: {
+      frames: 40, loop: true,
+      keys: [
+        { f: 0, pose: torso({ pitch: -8, yaw: 6 }), hips: [0, -0.1, 0], ...ST_W, wpn: W([0.1, -0.5, 0.45], dir(170, -30), [0, 0, 1]), handL: [0.72, 0.1, -0.05] },
+        { f: 20, pose: torso({ pitch: -10, yaw: 4 }), hips: [0.01, -0.11, 0], ...ST_W, wpn: W([0.1, -0.52, 0.45], dir(170, -32), [0, 0, 1]), handL: [0.7, 0.05, -0.05] },
+      ],
+    },
+    knee: {
+      frames: 17,
+      keys: [
+        { f: 0, pose: torso({ pitch: -8, yaw: 6 }), hips: [0, -0.1, 0], ...ST_W, wpn: W([0.1, -0.5, 0.45], dir(170, -30), [0, 0, 1]), handL: [0.72, 0.1, -0.05] },
+        { f: 5, ease: 'outCubic', pose: torso({ pitch: -16, yaw: 2 }), hips: [0.06, -0.06, 0], ...feet([0.26, 0, -0.05, 0, 6], [0.42, 0.55, 0.04, -30, 0]), handL: [0.62, -0.1, -0.05] },
+        { f: 9, pose: torso({ pitch: -14 }), hips: [0.05, -0.07, 0], ...feet([0.26, 0, -0.05, 0, 6], [0.36, 0.45, 0.05, -25, 0]) },
+        { f: 17, ease: 'inOut', pose: torso({ pitch: -8, yaw: 6 }), hips: [0, -0.1, 0], ...ST_W, handL: [0.72, 0.1, -0.05] },
+      ],
+      events: [{ f: 5, name: 'impact' }],
+    },
+    grab_hit: { alias: 'knee' },
+    throw: {
+      frames: 38,
+      keys: [
+        { f: 0, ...NEUTRAL },
+        { f: 6, ease: 'out', pose: torso({ pitch: -18 }), hips: [0.02, -0.2, 0], ...ST_W, wpn: W([0.6, 0.0, 0.3], dir(160, -40), [0, 0, 1]), handL: [0.65, 0.0, -0.2] },
+        { f: 14, ease: 'inOut', pose: torso({ pitch: 14 }), hips: [-0.02, -0.06, 0], wpn: W([0.25, 0.95, 0.2], dir(170, 10), [0, 0, 1]), handL: [0.25, 0.95, -0.2] },
+        { f: 18, ease: 'in', pose: torso({ pitch: -22 }), hips: [0.1, -0.14, 0], ...feet([0.36, 0, -0.05, 0, 6], [-0.3, 0.04, 0.09, -20, 30]), wpn: W([0.7, 0.4, 0.25], dir(20, 30), [0, 0, 1]), handL: [0.7, 0.4, -0.2] },
+        { f: 26, pose: torso({ pitch: -18 }), hips: [0.1, -0.13, 0], wpn: W([0.55, -0.1, 0.3], dir(10, 0), [0, 0, 1]), handL: [0.55, -0.1, -0.3] },
+        g(38, { ease: 'inOut', plant: 1 }),
+      ],
+      events: [{ f: 18, name: 'impact' }],
+    },
+    throw_back: { alias: 'throw' },
     dodge_roll: {
-      frames: 24, loop: false,
+      frames: 22, goalSpace: 'chest', grip: 0,
       keys: [
-        { f: 0, pose: pose(GUARD, { hips: [0, 0, -10] }), hips: [0, -0.1, 0] },
-        { f: 5, pose: pose({ hips: [0, 0, -80], spine: [0, 0, -30], chest: [0, 0, -20], neck: [0, 0, -25] },
-          leg('L', { thigh: [0.95, -0.2, -0.12], shin: [-0.6, -0.8, -0.1] }), leg('R', { thigh: [0.9, -0.3, 0.12], shin: [-0.6, -0.8, 0.1] }),
-          arm('R', { upper: [0.6, -0.6, 0.4], fore: [0.3, 0.6, 0.3], blade: [0.2, 0.9, 0.3] }), arm('L', { upper: [0.6, -0.6, -0.4], fore: [0.3, 0.6, -0.3] })), hips: [0.1, -0.5, 0] },
-        { f: 11, pose: pose({ hips: [0, 0, -190], spine: [0, 0, -30], chest: [0, 0, -20], neck: [0, 0, -25] },
-          leg('L', { thigh: [0.95, -0.2, -0.12], shin: [-0.7, -0.7, -0.1] }), leg('R', { thigh: [0.9, -0.3, 0.12], shin: [-0.7, -0.7, 0.1] }),
-          arm('R', { upper: [0.6, -0.6, 0.4], fore: [0.3, 0.6, 0.3], blade: [0.2, 0.9, 0.3] }), arm('L', { upper: [0.6, -0.6, -0.4], fore: [0.3, 0.6, -0.3] })), hips: [0.15, -0.55, 0] },
-        { f: 17, pose: pose({ hips: [0, 0, -300], spine: [0, 0, -24], chest: [0, 0, -14], neck: [0, 0, -10] },
-          leg('L', { thigh: [0.8, -0.6, -0.12], shin: [-0.6, -0.8, -0.1] }), leg('R', { thigh: [0.6, -0.8, 0.12], shin: [-0.7, -0.7, 0.1] }),
-          arm('R', { upper: [0.5, -0.8, 0.4], fore: [0.8, 0.3, 0.2], blade: [0.5, 0.8, 0] }), arm('L', { upper: [0.5, -0.8, -0.4], fore: [0.8, 0.3, -0.2] })), hips: [0.1, -0.35, 0] },
-        { f: 24, pose: pose(GUARD, { hips: [0, 0, -360] }), hips: GUARD_HIPS, ease: 'out' },
+        { f: 0, pose: torso({ pitch: -20 }), hips: [0.02, -0.25, 0], ...ST_W, wpn: W([0.3, -0.3, 0.45], dir(170, -10), [0, 0, 1]), handL: [0.35, -0.3, -0.4] },
+        { f: 4, ease: 'in', pose: pose({ hips: [0, 0, -70], spine: [0, 0, -30], chest: [0, 0, -20], neck: [0, 0, -30] }, leg('L', { thigh: [1, 0.1, -0.12], shin: [-0.5, -0.9, -0.1] }), leg('R', { thigh: [0.9, -0.2, 0.12], shin: [-0.6, -0.8, 0.1] })), hips: [0.15, -0.5, 0] },
+        { f: 10, pose: pose({ hips: [0, 0, -185], spine: [0, 0, -32], chest: [0, 0, -22], neck: [0, 0, -30] }, leg('L', { thigh: [1, 0.25, -0.12], shin: [-0.7, -0.7, -0.1] }), leg('R', { thigh: [1, 0.15, 0.12], shin: [-0.7, -0.7, 0.1] })), hips: [0.2, -0.56, 0] },
+        { f: 16, pose: pose({ hips: [0, 0, -300], spine: [0, 0, -26], chest: [0, 0, -16], neck: [0, 0, -12] }, leg('L', { thigh: [0.9, -0.4, -0.12], shin: [-0.6, -0.8, -0.1] }), leg('R', { thigh: [0.7, -0.7, 0.12], shin: [-0.7, -0.7, 0.1] })), hips: [0.12, -0.36, 0] },
+        { f: 22, ease: 'out', pose: pose({ hips: [0, 0, -360] }, torso({ pitch: -14 }), leg('L', { thigh: [0.3, -1, -0.1], shin: [-0.1, -1, -0.1] }), leg('R', { thigh: [-0.2, -1, 0.1], shin: [-0.4, -1, 0.1] })), hips: [0.02, -0.12, 0] },
       ],
     },
-    hit_high: {
-      frames: 22, loop: false,
+    sidestep: {
+      frames: 22, plant: 0.6,
       keys: [
-        { f: 0, pose: GUARD, hips: GUARD_HIPS },
-        { f: 3, pose: pose(guardLegs, { spine: [4, -4, 14], chest: [2, 0, 10], neck: [0, 0, 16], head: [6, 0, 14] },
-          arm('R', { upper: [0.5, -0.6, 0.65], fore: [0.8, 0.4, 0.4], blade: [0.3, 0.9, 0.3] }),
-          arm('L', { upper: [0.45, -0.5, -0.75], fore: [0.8, 0.3, -0.5] })), hips: [-0.08, -0.05, 0], ease: 'outExpo' },
-        { f: 9, pose: pose(guardLegs, { spine: [2, -6, 8], chest: [1, -4, 6], neck: [0, 4, 8], head: [3, 4, 6] }, guardArms), hips: [-0.06, -0.05, 0] },
-        { f: 22, pose: GUARD, hips: GUARD_HIPS, ease: 'inOut' },
+        g(0),
+        { f: 5, ease: 'out', pose: torso({ pitch: -22, roll: 14, yaw: -10 }), hips: [-0.06, -0.3, 0.1], ...ST_W },
+        { f: 12, pose: torso({ pitch: -18, roll: 10, yaw: -8 }), hips: [-0.05, -0.26, 0.08] },
+        g(22, { ease: 'inOut' }),
+      ],
+    },
+
+    // ------------------------------------------------------------------ SHARED REACTIONS (grip released)
+    hit_high: {
+      frames: 22, grip: 0, look: 0, plant: 0.8,
+      keys: [
+        { f: 0, ...NEUTRAL },
+        { f: 2, ease: 'outExpo', pose: pose(torso({ pitch: 18, yaw: -9, roll: -4, look: 0 }), { head: [6, -6, 22], neck: [0, 0, 10] }), hips: [-0.07, -0.1, 0],
+          wpn: W([0.32, -0.12, 0.66], dir(85, -8), [0, 1, 0]), handL: [0.28, -0.1, -0.66] },
+        { f: 7, pose: pose(torso({ pitch: 12, yaw: -6, roll: -3, look: 0 }), { head: [4, -4, 14] }), hips: [-0.08, -0.11, 0], wpn: W([0.3, -0.28, 0.6], dir(60, -5), [0, 1, 0]), handL: [0.3, -0.3, -0.6] },
+        { f: 14, ease: 'inOut', pose: torso({ pitch: 4, yaw: -3 }), hips: [-0.04, -0.09, 0], wpn: W([0.3, -0.35, 0.5], dir(20, 30), [0, 0, 1]), handL: [0.3, -0.35, -0.45] },
+        { f: 22, ease: 'inOut', ...NEUTRAL },
+      ],
+    },
+    hit_high_alt: {  // gut punch: fold forward
+      frames: 22, grip: 0, look: 0, plant: 0.8,
+      keys: [
+        { f: 0, ...NEUTRAL },
+        { f: 2, ease: 'outExpo', pose: pose(torso({ pitch: -26, yaw: 6, look: 0.3 }), { head: [0, 4, -14] }), hips: [-0.1, -0.16, 0], wpn: W([0.3, -0.3, 0.3], dir(60, -20), [0, 0, 1]), handL: [0.32, -0.35, -0.1] },
+        { f: 8, pose: pose(torso({ pitch: -22, yaw: 4, look: 0.3 }), { head: [0, 2, -10] }), hips: [-0.1, -0.15, 0] },
+        { f: 15, ease: 'inOut', pose: torso({ pitch: -8 }), hips: [-0.05, -0.1, 0] },
+        { f: 22, ease: 'inOut', ...NEUTRAL },
+      ],
+    },
+    hit_low: {
+      frames: 22, grip: 0, look: 0, plant: 0.8,
+      keys: [
+        { f: 0, ...NEUTRAL },
+        { f: 2, ease: 'outExpo', pose: pose(torso({ pitch: -12, roll: 10, yaw: 12, look: 0.3 }), { head: [-6, 0, 6] }), hips: [-0.04, -0.2, 0.03], ...feet([0.2, 0, -0.02, 0, 8], [-0.14, 0.04, 0.05, -20, 10]),
+          wpn: W([0.3, -0.1, 0.6], dir(60, 30), [0, 0, 1]), handL: [0.3, -0.4, -0.5] },
+        { f: 9, pose: torso({ pitch: -10, roll: 7, yaw: 8, look: 0.3 }), hips: [-0.05, -0.18, 0.02] },
+        { f: 22, ease: 'inOut', ...NEUTRAL },
       ],
     },
     knockdown: {
-      frames: 44, loop: false,
+      frames: 30, grip: 0, look: 0, springs: 1,
       keys: [
-        { f: 0, pose: pose(guardLegs, { spine: [0, 0, 18], chest: [0, 0, 12], neck: [0, 0, 18], head: [0, 0, 10] }, arm('R', { upper: [0.7, -0.2, 0.7], fore: [0.8, 0.5, 0.3], blade: [0.3, 1, 0] }), arm('L', { upper: [0.7, -0.2, -0.7], fore: [0.8, 0.5, -0.3] })), hips: [-0.05, -0.05, 0] },
-        { f: 10, pose: pose({ hips: [0, 0, 40], spine: [0, 0, 10], chest: [0, 0, 6], neck: [0, 0, -10] },
-          leg('L', { thigh: [0.6, -1, -0.15], shin: [0.2, -1, -0.1] }), leg('R', { thigh: [0.4, -1, 0.15], shin: [0, -1, 0.1] }),
-          arm('R', { upper: [0.6, 0.3, 0.75], fore: [0.3, 0.8, 0.5], blade: [0, 1, 0.3] }), arm('L', { upper: [0.6, 0.3, -0.75], fore: [0.3, 0.8, -0.5] })), hips: [-0.05, -0.15, 0] },
-        { f: 22, pose: pose({ hips: [0, 0, 78], spine: [0, 0, 6], chest: [0, 0, 2], neck: [0, 0, -16] },
-          leg('L', { thigh: [0.6, -1, -0.15], shin: [0.3, -1, -0.1] }), leg('R', { thigh: [0.5, -1, 0.15], shin: [0.2, -1, 0.1] }),
-          arm('R', { upper: [0.3, 0.1, 0.95], fore: [0, 0.4, 0.9], blade: [-0.2, 0.3, 1] }), arm('L', { upper: [0.3, 0.1, -0.95], fore: [0, 0.4, -0.9] })), hips: [-0.08, -0.55, 0] },
-        { f: 30, pose: pose(LYING, { hips: [0, 0, 92] }, leg('L', { thigh: [0.55, -1, -0.18], shin: [0.1, -1, -0.12] }), leg('R', { thigh: [0.45, -1, 0.2], shin: [0.15, -1, 0.16] })), hips: [-0.1, -0.84, 0], ease: 'in' },
-        { f: 36, pose: pose(LYING, { hips: [0, 0, 86] }), hips: [-0.1, -0.8, 0] },
-        { f: 44, pose: LYING, hips: LYING_HIPS },
+        { f: 0, pose: pose(torso({ pitch: 22, look: 0 }), { head: [0, 0, 24] }), hips: [-0.08, -0.08, 0], ...ST, wpn: W([0.35, 0.1, 0.62], dir(60, 60), [0, 0, 1]), handL: [0.35, 0.1, -0.62] },
+        { f: 7, ease: 'out', pose: pose({ hips: [0, 0, 34], spine: [0, 0, 12], chest: [0, 0, 10], neck: [0, 0, 8], head: [0, 0, 16] },
+          leg('L', { thigh: [0.55, -0.9, -0.15], shin: [0.1, -1, -0.12], toe: [0.8, -0.5, 0] }), leg('R', { thigh: [0.3, -1, 0.15], shin: [-0.2, -1, 0.12], toe: [0.8, -0.5, 0] }),
+          arm('L', { upper: [0.3, 0.5, -0.8], fore: [-0.1, 0.9, -0.4] }), arm('R', { upper: [0.3, 0.55, 0.78], fore: [-0.1, 0.9, 0.4], blade: [-0.4, 0.8, 0.4] })), hips: [-0.06, -0.3, 0] },
+        { f: 16, ease: 'inOut', pose: FLY_BACK, hips: [-0.08, -0.72, 0] },
+        { f: 30, pose: pose(FLY_BACK, { hips: [0, 0, 80], head: [0, 6, 10] }), hips: [-0.09, -0.78, 0] },
       ],
-      events: [{ f: 30, name: 'bodyfall' }],
+    },
+    launched: {  // vertical pop-up (launcher): chest to the sky, limbs trailing, juggle-ready
+      frames: 30, grip: 0, look: 0,
+      keys: [
+        { f: 0, pose: pose(torso({ pitch: 20, look: 0 }), { head: [0, 0, 26] }), hips: [-0.03, -0.1, 0], ...ST, wpn: W([0.3, 0.2, 0.6], dir(40, 70), [0, 0, 1]), handL: [0.3, 0.2, -0.6] },
+        { f: 6, ease: 'out', pose: pose({ hips: [0, 0, 28], spine: [0, 0, 16], chest: [0, 0, 14], neck: [0, 0, 12], head: [0, 0, 22] },
+          leg('L', { thigh: [0.1, -1, -0.2], shin: [-0.6, -0.8, -0.15], toe: [0.3, -0.9, 0] }), leg('R', { thigh: [-0.2, -1, 0.2], shin: [-0.7, -0.7, 0.15], toe: [0.2, -0.9, 0] }),
+          arm('L', { upper: [-0.1, 0.7, -0.7], fore: [-0.3, 0.9, -0.3] }), arm('R', { upper: [-0.1, 0.75, 0.65], fore: [-0.3, 0.9, 0.3], blade: [-0.6, 0.7, 0.2] })), hips: [-0.03, -0.2, 0] },
+        { f: 30, pose: pose({ hips: [0, 0, 52], spine: [0, 0, 14], chest: [0, 0, 12], neck: [0, 0, 8], head: [0, 0, 14] },
+          leg('L', { thigh: [0.4, -0.9, -0.2], shin: [-0.3, -1, -0.15], toe: [0.6, -0.7, 0] }), leg('R', { thigh: [0.1, -1, 0.2], shin: [-0.5, -0.9, 0.15], toe: [0.5, -0.8, 0] }),
+          arm('L', { upper: [0.0, 0.6, -0.8], fore: [-0.2, 0.9, -0.4] }), arm('R', { upper: [0.0, 0.65, 0.76], fore: [-0.2, 0.9, 0.4], blade: [-0.5, 0.8, 0.3] })), hips: [-0.05, -0.4, 0] },
+      ],
+    },
+    spiked: {  // ground-bounce: slammed face-down, then flipping onto the back on the rebound
+      frames: 34, grip: 0, look: 0,
+      keys: [
+        { f: 0, pose: pose({ hips: [0, 0, -70], spine: [0, 0, -12], chest: [0, 0, -10], neck: [0, 0, 20], head: [0, 0, 18] },
+          leg('L', { thigh: [-0.2, -1, -0.3], shin: [-0.5, -0.9, -0.2] }), leg('R', { thigh: [-0.3, -1, 0.3], shin: [-0.6, -0.8, 0.2] }),
+          arm('L', { upper: [0.3, 0.3, -0.9], fore: [0.6, 0.2, -0.8] }), arm('R', { upper: [0.3, 0.3, 0.9], fore: [0.6, 0.2, 0.8] })), hips: [0.05, -0.7, 0] },
+        { f: 8, pose: pose({ hips: [0, 0, -84], spine: [0, 0, -6], chest: [0, 0, -4], neck: [0, 0, 16], head: [0, 0, 10] },
+          leg('L', { thigh: [-0.25, -1, -0.35], shin: [-0.4, -0.9, -0.25] }), leg('R', { thigh: [-0.35, -1, 0.35], shin: [-0.5, -0.9, 0.25] }),
+          arm('L', { upper: [0.4, 0.1, -0.9], fore: [0.8, 0.1, -0.6] }), arm('R', { upper: [0.4, 0.1, 0.9], fore: [0.8, 0.1, 0.6] })), hips: [0.05, -0.8, 0] },
+        { f: 22, ease: 'inOut', pose: pose(FLY_BACK, { hips: [0, 0, -200] }), hips: [0, -0.5, 0] },
+        { f: 34, ease: 'out', pose: pose(FLY_BACK, { hips: [0, 0, -280] }), hips: [-0.08, -0.72, 0] },
+      ],
+    },
+    thrown: {  // flung head-first (the combat code also rolls the whole body): starfish flail
+      frames: 40, loop: true, grip: 0, look: 0,
+      keys: [
+        { f: 0, pose: pose({ spine: [0, 0, 12], chest: [0, 0, 10], neck: [0, 0, 14], head: [0, 0, 16] },
+          leg('L', { thigh: [0.4, -0.9, -0.45], shin: [0.1, -1, -0.4], toe: [0.7, -0.6, -0.2] }), leg('R', { thigh: [-0.2, -0.9, 0.45], shin: [-0.6, -0.8, 0.35], toe: [0.4, -0.9, 0.2] }),
+          arm('L', { upper: [0.2, 0.5, -0.85], fore: [0.5, 0.7, -0.5] }), arm('R', { upper: [-0.2, 0.6, 0.8], fore: [-0.5, 0.8, 0.3], blade: [-0.7, 0.7, 0] })), hips: [0, -0.35, 0] },
+        { f: 20, pose: pose({ spine: [0, 0, 16], chest: [0, 0, 12], neck: [0, 0, 18], head: [0, 0, 20] },
+          leg('L', { thigh: [-0.2, -0.9, -0.45], shin: [-0.6, -0.8, -0.35], toe: [0.4, -0.9, -0.2] }), leg('R', { thigh: [0.4, -0.9, 0.45], shin: [0.1, -1, 0.4], toe: [0.7, -0.6, 0.2] }),
+          arm('L', { upper: [-0.2, 0.6, -0.8], fore: [-0.5, 0.8, -0.3] }), arm('R', { upper: [0.2, 0.5, 0.85], fore: [0.5, 0.7, 0.5], blade: [0.7, 0.6, 0.2] })), hips: [0, -0.35, 0] },
+      ],
+    },
+    grabbed: {  // held by a grappler: claw at the arm, legs dangling and kicking
+      frames: 36, loop: true, grip: 0, look: 0, flinch: 1.4,
+      keys: [
+        { f: 0, pose: pose(torso({ pitch: 10, yaw: 6, look: 0 }), { head: [0, 8, 16] },
+          leg('L', { thigh: [0.25, -1, -0.15], shin: [-0.3, -1, -0.12], toe: [0.4, -0.9, 0] }), leg('R', { thigh: [0.05, -1, 0.15], shin: [-0.1, -1, 0.12], toe: [0.4, -0.9, 0] }),
+          arm('L', { upper: [0.75, 0.25, -0.3], fore: [0.8, 0.55, 0.15] }), arm('R', { upper: [0.7, 0.2, 0.4], fore: [0.85, 0.5, -0.1], blade: [0.3, -0.9, 0.2] })), hips: [-0.03, -0.04, 0] },
+        { f: 18, pose: pose(torso({ pitch: 13, yaw: -4, look: 0 }), { head: [0, -6, 20] },
+          leg('L', { thigh: [0.0, -1, -0.15], shin: [-0.1, -1, -0.12], toe: [0.4, -0.9, 0] }), leg('R', { thigh: [0.3, -1, 0.15], shin: [-0.35, -1, 0.12], toe: [0.4, -0.9, 0] }),
+          arm('L', { upper: [0.7, 0.35, -0.35], fore: [0.75, 0.6, 0.1] }), arm('R', { upper: [0.75, 0.3, 0.35], fore: [0.8, 0.55, -0.15], blade: [0.3, -0.9, 0.2] })), hips: [-0.03, -0.03, 0] },
+      ],
     },
     down_loop: {
-      duration: 2.2, loop: true,
-      keys: [
-        { t: 0, pose: LYING, hips: LYING_HIPS },
-        { t: 1.1, pose: pose(LYING, { chest: [0, 0, -2], neck: [0, 0, -14] }), hips: [-0.1, -0.835, 0] },
-      ],
+      duration: 2.2, loop: true, grip: 0, look: 0, plant: 0, breathe: 1,
+      keys: [{ t: 0, ...LYING }, { t: 1.1, pose: pose(LYING.pose, { chest: [0, 0, -1], neck: [0, 2, -14] }), hips: [-0.1, -0.835, 0] }],
     },
     getup: {
-      frames: 32, loop: false,
+      frames: 30, grip: 0, look: 0.5,
       keys: [
-        { f: 0, pose: LYING, hips: LYING_HIPS },
-        { f: 10, pose: pose({ hips: [0, 0, 55], spine: [0, 0, -28], chest: [0, 0, -18], neck: [0, 0, -10] },
-          leg('L', { thigh: [0.95, -0.35, -0.2], shin: [-0.3, -1, -0.12], toe: [1, 0, 0] }), leg('R', { thigh: [0.6, -0.8, 0.2], shin: [-0.2, -1, 0.15], toe: [1, 0, 0] }),
-          arm('R', { upper: [-0.5, -0.85, 0.3], fore: [-0.2, -1, 0.1], blade: [0.3, 0.2, 1] }), arm('L', { upper: [-0.5, -0.85, -0.3], fore: [-0.2, -1, -0.1] })), hips: [-0.06, -0.62, 0] },
-        { f: 20, pose: pose({ hips: [0, 0, 0], spine: [0, -6, -26], chest: [0, -4, -12], neck: [0, 6, 18] },
-          leg('L', { thigh: [0.87, -0.5, -0.18], shin: [-0.42, -0.9, -0.12], toe: [1, -0.15, 0] }), leg('R', { thigh: [0.5, -0.87, 0.2], shin: [-0.6, -0.8, 0.14], toe: [1, -0.3, 0] }),
-          arm('R', { upper: [0.4, -0.85, 0.4], fore: [0.8, 0.1, 0.2], blade: [0.5, 0.8, 0] }), arm('L', { upper: [0.5, -0.8, -0.35], fore: [0.8, 0.1, -0.2] })), hips: [0, -0.26, 0] },
-        { f: 32, pose: GUARD, hips: GUARD_HIPS, ease: 'inOut' },
+        { f: 0, ...LYING },
+        { f: 8, ease: 'out', pose: pose({ hips: [0, 0, 48], spine: [0, 0, -26], chest: [0, 0, -18], neck: [0, 0, -12], head: [0, 0, -4] },
+          leg('L', { thigh: [0.95, -0.3, -0.2], shin: [-0.2, -1, -0.12], toe: [1, 0.1, 0] }), leg('R', { thigh: [0.6, -0.8, 0.22], shin: [-0.1, -1, 0.15], toe: [1, 0, 0] }),
+          arm('L', { upper: [-0.55, -0.8, -0.3], fore: [-0.2, -1, -0.1] }), arm('R', { upper: [-0.55, -0.8, 0.3], fore: [-0.2, -1, 0.1], blade: [0.4, 0.1, 0.9] })), hips: [-0.06, -0.66, 0] },
+        { f: 16, ease: 'inOut', pose: torso({ pitch: -30 }), hips: [0.02, -0.42, 0], ...feet([0.3, 0, -0.06, 0, 8], [-0.34, 0.02, 0.08, -55, 20]), wpn: W([0.35, -0.6, 0.5], dir(20, 0), [0, 0, 1]), handL: [0.45, -0.5, -0.3] },
+        { f: 23, ease: 'inOut', pose: torso({ pitch: -16 }), hips: [0.01, -0.2, 0], ...ST_W },
+        { f: 30, ease: 'inOut', ...NEUTRAL, plant: 1 },
       ],
     },
     death: {
-      frames: 60, loop: false,
+      frames: 60, grip: 0, look: 0, breathe: 0,
       keys: [
-        { f: 0, pose: pose(guardLegs, { spine: [0, 0, 20], chest: [0, 0, 14], neck: [0, 0, 20], head: [0, 0, 12] }, arm('R', { upper: [0.7, -0.2, 0.7], fore: [0.8, 0.5, 0.3], blade: [0.3, 1, 0] }), arm('L', { upper: [0.7, -0.2, -0.7], fore: [0.8, 0.5, -0.3] })), hips: [-0.05, -0.05, 0] },
-        { f: 16, pose: pose({ hips: [0, 0, 45], spine: [0, 0, 12], chest: [0, 0, 8], neck: [0, 0, -8] },
-          leg('L', { thigh: [0.6, -1, -0.15], shin: [0.2, -1, -0.1] }), leg('R', { thigh: [0.4, -1, 0.15], shin: [0, -1, 0.1] }),
-          arm('R', { upper: [0.6, 0.3, 0.75], fore: [0.3, 0.8, 0.5], blade: [0, 1, 0.3] }), arm('L', { upper: [0.6, 0.3, -0.75], fore: [0.3, 0.8, -0.5] })), hips: [-0.05, -0.2, 0] },
-        { f: 34, pose: pose(LYING, { hips: [0, 0, 92] }), hips: [-0.1, -0.84, 0], ease: 'in' },
-        { f: 42, pose: pose(LYING, { hips: [0, 0, 86] }), hips: [-0.1, -0.8, 0] },
-        { f: 60, pose: pose(LYING, { neck: [0, 20, -4], head: [0, 20, 0] }), hips: LYING_HIPS },
+        { f: 0, pose: pose(torso({ pitch: 24, yaw: -10, look: 0 }), { head: [8, -10, 28] }), hips: [-0.08, -0.09, 0], ...ST, wpn: W([0.35, 0.1, 0.62], dir(60, 60), [0, 0, 1]), handL: [0.35, 0.1, -0.62] },
+        { f: 10, ease: 'out', pose: pose({ hips: [0, 0, 30], spine: [4, 0, 10], chest: [4, 0, 10], neck: [0, 0, 6], head: [0, 12, 20] },
+          leg('L', { thigh: [0.5, -0.9, -0.15], shin: [0.1, -1, -0.12], toe: [0.8, -0.5, 0] }), leg('R', { thigh: [0.3, -1, 0.15], shin: [-0.3, -1, 0.12], toe: [0.8, -0.5, 0] }),
+          arm('L', { upper: [0.2, 0.5, -0.84], fore: [-0.1, 0.9, -0.4] }), arm('R', { upper: [0.2, 0.55, 0.8], fore: [-0.1, 0.9, 0.4], blade: [-0.4, 0.8, 0.4] })), hips: [-0.06, -0.3, 0] },
+        { f: 22, ease: 'in', pose: FLY_BACK, hips: [-0.08, -0.74, 0] },
+        { f: 34, ease: 'outCubic', pose: pose(LYING.pose, { hips: [0, 0, 92] }), hips: [-0.1, -0.86, 0] },
+        { f: 42, pose: pose(LYING.pose, { hips: [0, 0, 85] }), hips: [-0.1, -0.82, 0] },
+        { f: 60, ease: 'inOut', pose: pose(LYING.pose, { neck: [0, 20, -6], head: [0, 24, -2] }), hips: LYING.hips },
       ],
-      events: [{ f: 34, name: 'bodyfall' }],
     },
+
+    // ------------------------------------------------------------------ magic / taunt / victory / riding
     magic_cast: {
-      frames: 50, loop: false,
+      frames: 50, grip: 0,
       keys: [
-        { f: 0, pose: GUARD, hips: GUARD_HIPS },
-        { f: 12, pose: pose(guardLegs, { spine: [0, 0, -18], chest: [0, 0, -10], neck: [0, 0, 14] },
-          arm('R', { upper: [0.6, -0.8, 0.3], fore: [0.4, -0.5, -0.4], blade: [0.2, 0.9, 0] }), arm('L', { upper: [0.6, -0.8, -0.3], fore: [0.4, -0.5, 0.4] })), hips: [0, -0.18, 0] },
-        { f: 22, pose: pose({ spine: [0, 0, 12], chest: [0, 0, 8], neck: [0, 0, 14], head: [0, 0, 10] },
-          leg('L', { thigh: [0.1, -1, -0.25], shin: [0, -1, -0.2] }), leg('R', { thigh: [-0.05, -1, 0.25], shin: [0, -1, 0.2] }),
-          arm('R', { upper: [0.2, 1, 0.45], fore: [0.1, 1, 0.3], blade: [0, 1, 0] }), arm('L', { upper: [0.2, 1, -0.45], fore: [0.1, 1, -0.3] })), hips: [0, 0.02, 0], ease: 'outCubic' },
-        { f: 40, pose: pose({ spine: [0, 0, 10], chest: [0, 0, 6], neck: [0, 0, 12], head: [0, 0, 8] },
-          leg('L', { thigh: [0.1, -1, -0.25], shin: [0, -1, -0.2] }), leg('R', { thigh: [-0.05, -1, 0.25], shin: [0, -1, 0.2] }),
-          arm('R', { upper: [0.25, 1, 0.5], fore: [0.15, 1, 0.35], blade: [0, 1, 0] }), arm('L', { upper: [0.25, 1, -0.5], fore: [0.15, 1, -0.35] })), hips: [0, 0.02, 0] },
-        { f: 50, pose: GUARD, hips: GUARD_HIPS, ease: 'inOut' },
+        g(0),
+        { f: 12, ease: 'out', pose: torso({ pitch: -20 }), hips: [0, -0.2, 0], ...ST_W, wpn: W([0.3, -0.3, 0.3], dir(0, 80), [0, 0, 1]), handL: [0.3, -0.3, -0.25] },
+        { f: 22, ease: 'outCubic', pose: torso({ pitch: 14, look: 0.3 }), hips: [0, 0.03, 0], ...feet([0.1, 0, -0.08, 0, 10], [-0.1, 0, 0.1, 0, 20]), wpn: W([0.1, 1.0, 0.4], dir(0, 88), [0, 0, 1]), handL: [0.1, 1.0, -0.4] },
+        { f: 40, pose: torso({ pitch: 11, look: 0.3 }), hips: [0, 0.02, 0], wpn: W([0.12, 0.98, 0.42], dir(0, 86), [0, 0, 1]), handL: [0.12, 0.98, -0.42] },
+        g(50, { ease: 'inOut' }),
       ],
       events: [{ f: 22, name: 'castPeak' }],
     },
     victory: {
-      duration: 1.6, loop: true,
+      frames: 96, loop: true, grip: 0, breathe: 1,
       keys: [
-        { t: 0, pose: pose({ spine: [0, -12, 6], chest: [0, -8, 4], neck: [0, 10, 8], head: [0, 6, 10] },
-          leg('L', { thigh: [0.2, -1, -0.25], shin: [0.05, -1, -0.2] }), leg('R', { thigh: [-0.1, -1, 0.25], shin: [-0.1, -1, 0.2] }),
-          arm('R', { upper: [0.2, 1, 0.35], fore: [0.1, 1, 0.1], blade: [0.1, 1, 0], edge: [1, 0, 0] }), arm('L', { upper: [0.1, -0.9, -0.45], fore: [0.5, -0.2, 0.5] })) },
-        { t: 0.8, pose: pose({ spine: [0, -12, 8], chest: [0, -8, 5], neck: [0, 10, 10], head: [0, 6, 12] },
-          leg('L', { thigh: [0.2, -1, -0.25], shin: [0.05, -1, -0.2] }), leg('R', { thigh: [-0.1, -1, 0.25], shin: [-0.1, -1, 0.2] }),
-          arm('R', { upper: [0.25, 1, 0.3], fore: [0.12, 1, 0.08], blade: [0.12, 1, 0], edge: [1, 0, 0] }), arm('L', { upper: [0.1, -0.9, -0.45], fore: [0.5, -0.2, 0.5] })), hips: [0, 0.01, 0] },
+        { f: 0, pose: torso({ pitch: 8, yaw: -10, look: 0.4, hp: 10 }), hips: [0, -0.02, 0], ...feet([0.12, 0, -0.1, 0, 12], [-0.1, 0, 0.12, 0, 20]), wpn: W([0.2, 1.0, 0.3], dir(5, 85), [0, 0, 1]), handL: [0.25, -0.35, -0.45] },
+        { f: 48, pose: torso({ pitch: 10, yaw: -12, look: 0.4, hp: 12 }), hips: [0, -0.01, 0], ...feet([0.12, 0, -0.1, 0, 12], [-0.1, 0, 0.12, 0, 20]), wpn: W([0.22, 1.02, 0.28], dir(0, 86), [0, 0, 1]), handL: [0.25, -0.33, -0.47] },
+      ],
+    },
+    // Riding: rider origin = the saddle point; pelvis sits on it, legs straddle the beast.
+    ride_idle: {
+      frames: 60, loop: true, grip: 0,
+      keys: [
+        { f: 0, pose: pose(torso({ pitch: -10 }), leg('L', { thigh: [0.65, -0.45, -0.6], shin: [0.1, -1, -0.25], toe: [0.9, -0.3, -0.1] }), leg('R', { thigh: [0.65, -0.45, 0.6], shin: [0.1, -1, 0.25], toe: [0.9, -0.3, 0.1] })),
+          hips: [0, -0.9, 0], wpn: W([0.4, -0.25, 0.4], dir(10, 55), [0, 0, 1]), handL: [0.55, -0.45, -0.1] },
+        { f: 30, pose: pose(torso({ pitch: -12 }), leg('L', { thigh: [0.65, -0.47, -0.6], shin: [0.12, -1, -0.25], toe: [0.9, -0.3, -0.1] }), leg('R', { thigh: [0.65, -0.47, 0.6], shin: [0.12, -1, 0.25], toe: [0.9, -0.3, 0.1] })),
+          hips: [0, -0.91, 0], wpn: W([0.42, -0.27, 0.4], dir(10, 52), [0, 0, 1]), handL: [0.55, -0.47, -0.1] },
+      ],
+    },
+    ride_attack: {
+      frames: 26, grip: 0,
+      keys: [
+        { f: 0, pose: pose(torso({ pitch: -10 }), leg('L', { thigh: [0.65, -0.45, -0.6], shin: [0.1, -1, -0.25] }), leg('R', { thigh: [0.65, -0.45, 0.6], shin: [0.1, -1, 0.25] })), hips: [0, -0.9, 0], wpn: W([0.4, -0.25, 0.4], dir(10, 55), [0, 0, 1]), handL: [0.55, -0.45, -0.1] },
+        { f: 5, ease: 'out', pose: torso({ pitch: 8, yaw: -20 }), wpn: W([0.0, 0.9, 0.4], dir(170, 40), [0, 0, 1]) },
+        { f: 8, ease: 'in', pose: torso({ pitch: -24, yaw: 10 }), wpn: W([0.75, -0.1, 0.35], dir(10, -35), [0, 0, 1]) },
+        { f: 14, pose: torso({ pitch: -26, yaw: 12 }), wpn: W([0.6, -0.45, 0.3], dir(0, -60), [0, 0, 1]) },
+        { f: 26, ease: 'inOut', pose: torso({ pitch: -10 }), wpn: W([0.4, -0.25, 0.4], dir(10, 55), [0, 0, 1]) },
+      ],
+      events: [{ f: 5, name: 'swing' }],
+    },
+    mount: {
+      frames: 24, grip: 0,
+      keys: [
+        { f: 0, ...NEUTRAL },
+        { f: 6, ease: 'out', pose: torso({ pitch: -24 }), hips: [0, -0.3, 0], ...ST_W },
+        { f: 14, ease: 'out', pose: pose(torso({ pitch: -6 }), leg('L', { thigh: [0.4, -0.8, -0.3], shin: [-0.3, -1, -0.2] }), leg('R', { thigh: [0.1, 0.3, 0.9], shin: [0.2, -0.5, 0.9] })), hips: [0, -0.4, 0], wpn: W([0.4, 0.1, 0.4], dir(10, 70), [0, 0, 1]), handL: [0.5, -0.2, -0.2] },
+        { f: 24, ease: 'inOut', pose: pose(torso({ pitch: -10 }), leg('L', { thigh: [0.65, -0.45, -0.6], shin: [0.1, -1, -0.25] }), leg('R', { thigh: [0.65, -0.45, 0.6], shin: [0.1, -1, 0.25] })), hips: [0, -0.9, 0], wpn: W([0.4, -0.25, 0.4], dir(10, 55), [0, 0, 1]), handL: [0.55, -0.45, -0.1] },
+      ],
+    },
+    dismount: {
+      frames: 24, grip: 0,
+      keys: [
+        { f: 0, pose: pose(torso({ pitch: -10 }), leg('L', { thigh: [0.65, -0.45, -0.6], shin: [0.1, -1, -0.25] }), leg('R', { thigh: [0.65, -0.45, 0.6], shin: [0.1, -1, 0.25] })), hips: [0, -0.9, 0], wpn: W([0.4, -0.25, 0.4], dir(10, 55), [0, 0, 1]), handL: [0.55, -0.45, -0.1] },
+        { f: 8, ease: 'out', pose: pose(torso({ pitch: 4 }), leg('L', { thigh: [0.3, -0.9, -0.25], shin: [-0.3, -1, -0.2] }), leg('R', { thigh: [0.1, -0.9, 0.25], shin: [-0.4, -1, 0.2] })), hips: [0, -0.2, 0], wpn: W([0.4, 0.3, 0.45], dir(10, 70), [0, 0, 1]), handL: [0.3, 0.3, -0.5] },
+        { f: 16, pose: torso({ pitch: -24 }), hips: [0.02, -0.28, 0], ...ST_W },
+        { f: 24, ease: 'inOut', ...NEUTRAL },
       ],
     },
   },
 };
-

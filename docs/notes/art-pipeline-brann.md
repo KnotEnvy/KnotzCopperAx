@@ -56,3 +56,21 @@ Engine clips (src/anim, animation agent) hold the sword one-handed + walk carry 
   is not mirrored, so a same-frame left hand needs ~170 deg of wrist twist). Test: miss 0, wrist strain R16/L29 deg.
 - [r2 ckpt 3] release build #1 DONE (52 min, 27300 tris, stretch QA bad 0 except split 1). weapon 2586 tris. NEXT: captures/probe.
 - [r2 ckpt 4] build#1 engine: colour blocking reads (red tartan, dark harness/boots, black mane) + skinCheck 0 (walk/light_1/idle/run/heavy). Fixes for build#2: kilt 0.6x darker (was same grey value as skin), skin more saturated, nose_len .76, lip 1.15, hair roots tapered (root_thick .4), hair rough .8/sheen .15 (engine rim = white cap), pores micro 520->300 & bump /2 (fishnet aliasing), darker fur.
+- [r2 ckpt 5, resumed after 2nd cutoff] build#2 had died mid-bake (no GLB). Weapon GLB now carries empty nodes
+  `grip_main` (origin), `grip_offhand` (glTF y=-0.14, left-hand two-hand IK target), `blade_tip` (y=1.065), children
+  of the mesh node. Weapon rebuilt (2586 tris). Release build#3 (`-- --no-weapon`) launched -> progress/tmp/brann_r2_build3.log.
+- [r2 ckpt 6] face clay preview (current code) = troll/bulldog: bug eyes proud of the lids, puffy under-eye +
+  cheek pads, jowly lower face as wide as the cheekbones, narrow carrot nose with a ball tip, stacked philtrum
+  bumps + tiny mouth. Killed build#3 (would bake that face). Face rework via `--preview face --out <scratch>` first.
+  Viewer: reads `grip_offhand` from the weapon GLB (lgrip), un-skinned props stand on the ground.
+- [r2 ckpt 7] ROOT CAUSE of goggle eyes: `Sculpt.add(..., mat=None)` keeps the previous material winner, so every
+  eyelid point stayed 'eye' (sclera) after the eyeball op -> lids now `mat="skin"` (anatomy.head). Face tweaks:
+  narrower/crisper jaw chain + masseter (no jowls), lower face + chin 6 mm shorter, deeper-set eyes (-1.8 mm), smaller
+  under-eye pads, broader nose bridge, smaller ball tip/alae, subtle philtrum, softer cleft, softer nasolabials.
+  STYLE: brow 1.2 jaw 1.1 scowl 1.05 squint 1.3 nose_len .72 nose_w 1.12 lip 1.3 mouth_w 1.18. Backup of pre-edit
+  anatomy: progress/tmp/anatomy_r2_preface.py. Launching release build#4 -> progress/tmp/brann_r2_build4.log.
+- [r2 ckpt 8] engine now drives kilt springs (src/anim/springs.js, limit 58): build#1 heavy = 12 stretched
+  kilt_B_1<->kilt_R_1. Fix: `kilt_angular_blend` (cosine partition of each level's chain weight between the two
+  nearest chains). Fast skin-stage QA ok (kick 2 / split 3 bad in the FAST mesh; engine metric to verify).
+  Verify scenario: progress/tmp/brann_verify.mjs (skinCheck over 9 clips + walk/light_1 poses.png).
+  Release build#4 relaunched (face + kilt) ~19:05 -> progress/tmp/brann_r2_build4.log.

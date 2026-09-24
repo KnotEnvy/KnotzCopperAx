@@ -221,8 +221,23 @@ def build(args):
     bpy.context.view_layer.update()
     ob = meshutil.join(los, "weapon_grudgebrand")
     report["tris"] = meshutil.tri_count(ob)
+    # attachment empties (glTF nodes, children of the mesh node, identity rotation = weapon frame):
+    #   grip_main    right (main) hand grip point = origin (just under the guard)
+    #   grip_offhand left (off) hand grip point, same axis, GRIP_L_Z below  -> two-hand IK target
+    #   blade_tip    point of the blade (trail FX / reach)
+    empties = []
+    for name, z in (("grip_main", 0.0), ("grip_offhand", GRIP_L_Z), ("blade_tip", BLADE_Z0 + BLADE_LEN)):
+        e = bpy.data.objects.new(name, None)
+        e.empty_display_type = "PLAIN_AXES"
+        e.empty_display_size = 0.03
+        bpy.context.scene.collection.objects.link(e)
+        e.location = (0.0, 0.0, z)
+        e.parent = ob
+        empties.append(e)
+    report["nodes"] = {e.name: list(e.location) for e in empties}
+    bpy.context.view_layer.update()
     out = os.path.join(OUT_MODELS, "weapon_grudgebrand.glb")
-    pipeline.export_glb(out, [ob], scene_name="weapon_grudgebrand")
+    pipeline.export_glb(out, [ob] + empties, scene_name="weapon_grudgebrand")
     report["glb"] = out
     report["seconds"] = time.time() - T0
     pipeline.write_json(os.path.join(HERE, "out", "grudgebrand_report.json"), report)
