@@ -48,8 +48,8 @@ BRANN = dict(
 )
 STYLE = dict(muscle=1.30, defin=1.0, fat=0.0, chest=1.06, lats=1.2, traps=1.12, waist=0.93, delts=1.22, arm=1.12,
              forearm=1.14, neck=1.2,
-             brow=1.2, jaw=1.1, scowl=1.05, cheek=1.05, chin=1.1, nose_bump=1.0, squint=1.3, nose_len=0.72,
-             nose_w=1.12, lip=1.3, mouth_w=1.18, eye=1.1)
+             brow=1.2, jaw=1.04, scowl=1.05, cheek=1.05, chin=1.1, nose_bump=1.0, squint=1.6, nose_len=0.72,
+             nose_w=1.12, lip=1.3, mouth_w=1.18, eye=1.0)
 MATERIALS = ["skin", "eye", "nail", "brow", "hair", "leather", "leather_dark", "fur", "bronze", "iron", "cloth", "sole"]
 WRIST_CUT_T = 0.90     # body forearm is cut here (inside the bracer); hands start at HAND_CUT_T
 HAND_CUT_T = 0.84
@@ -140,7 +140,7 @@ def scars_and_paint(S, L, H, hi=None):
     S.paint(Chain(list(P), 0.003), "scar", soft=0.003)
 
 
-def scar_cut(S, raw, d, r=0.0016, depth=0.00035, paint_r=0.0034):
+def scar_cut(S, raw, d, r=0.0016, depth=0.00035, paint_r=0.0022):
     """Healed cut: ray-traced onto the surface (robust in the brow/cheek folds), a shallow groove + pale paint."""
     P = anatomy.surface_hit(S, raw, d)
     P, _ = anatomy.resample(P, step=0.003)
@@ -371,20 +371,20 @@ def preview_main(args):
 # are the bright metal accents, wolf fur a neutral grey-brown.
 PAL = dict(
     skin=shaders.srgb(178, 96, 54), skin_warm=shaders.srgb(188, 78, 50), skin_cool=shaders.srgb(112, 70, 54),
-    lips=shaders.srgb(128, 58, 48), scar=shaders.srgb(214, 150, 124), skin_rough=0.62,
+    lips=shaders.srgb(128, 58, 48), scar=shaders.srgb(188, 118, 96), skin_rough=0.62,
     iris=shaders.srgb(92, 132, 150), sclera=shaders.srgb(226, 216, 204),
     hair=shaders.srgb(13, 15, 22), hair_tip=shaders.srgb(24, 24, 32), hair_hi=shaders.srgb(58, 70, 96),
     hair_sheen=0.15, hair_rough=0.8, hair_hi_amt=0.08,        # engine rim light turned a glossier mane into a white cap
     brow=shaders.srgb(20, 16, 16), brow_hi=shaders.srgb(40, 36, 36), brow_hi_amt=0.05, brow_rough=0.86,
-    leather=shaders.srgb(62, 40, 29), leather_worn=shaders.srgb(104, 72, 52),
-    leather_dark=shaders.srgb(40, 28, 23), leather_dark_worn=shaders.srgb(84, 60, 46),
+    leather=shaders.srgb(38, 26, 20), leather_worn=shaders.srgb(72, 52, 40),
+    leather_dark=shaders.srgb(22, 17, 15), leather_dark_worn=shaders.srgb(50, 40, 34),
     fur=shaders.srgb(84, 76, 66), fur_root=shaders.srgb(30, 26, 24), fur_tip=shaders.srgb(140, 130, 114),
     bronze=shaders.srgb(214, 150, 70), bronze_patina=shaders.srgb(70, 136, 112), bronze_patina_amt=0.6,
     iron=shaders.srgb(112, 112, 118), iron_patina=shaders.srgb(96, 60, 40),
-    cloth=shaders.srgb(158, 20, 28), sole=shaders.srgb(30, 22, 18),
+    cloth=shaders.srgb(112, 14, 22), sole=shaders.srgb(30, 22, 18),
     # crimson tartan sett (period, stripes (offset, width, rgb)) in metres
     # (r2 build 1 rendered the kilt at the SAME value as the skin under AgX -> kilt pushed ~0.6x in linear)
-    tartan=(0.092, [(0.0, 0.024, shaders.srgb(90, 12, 20)), (0.0, 0.0065, shaders.srgb(14, 12, 16)),
+    tartan=(0.092, [(0.0, 0.024, shaders.srgb(60, 8, 14)), (0.0, 0.0065, shaders.srgb(14, 12, 16)),
                     (0.046, 0.0055, shaders.srgb(18, 40, 30)), (0.07, 0.0036, shaders.srgb(150, 112, 52))]),
 )
 HEAD_BOX = (V(-0.145, -0.155, 1.672), V(0.145, 0.16, 2.01))

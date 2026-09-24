@@ -125,12 +125,22 @@ export class Animator {
       return true;
     }
     if (this.post) this.post.begin(); // new bindings must capture FK values, not post-processed ones
+    const requested = name;
     let action = this._action(name);
     if (!action && o.fallback) {
       for (const f of o.fallback) { action = this._action(f); if (action) { name = f; break; } }
     }
     if (!action) return false;
     const clip = action.getClip();
+    // QA trace (opt-in: globalThis.__KCA_animTrace = []): every play, the clip set that served it and whether the
+    // fallback list was used — tools/scenarios/anim_audit.mjs asserts no move ends on a fallback / generic clip.
+    const tr = globalThis.__KCA_animTrace;
+    if (tr && tr.length < 20000) {
+      let set = null;
+      try { set = this.library.def(name, { rig: this.rig, character: this.character })?.set || null; } catch (e) { /* trace only */ }
+      const ac = this.actor;
+      tr.push({ actor: ac ? ac.id : null, character: this.character, move: ac ? ac.moveId || null : null, state: ac && ac.fsm ? ac.fsm.name : null, requested, played: name, set, fallback: requested !== name });
+    }
     const prev = this.cur;
     let useAlt = false;
     if (prev && prev.name === name) useAlt = prev.action === action; // restart same clip → crossfade from its twin

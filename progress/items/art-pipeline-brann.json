@@ -2,17 +2,20 @@
   "id": "art-pipeline-brann",
   "title": "Art pipeline + Hero: Brann (Blender)",
   "wave": "A",
-  "status": "building",
+  "status": "critic",
   "iter": 2,
-  "score": 4.3,
+  "score": 6.3,
   "verdict": "FAIL",
-  "gap": "Brann is one undifferentiated tan value: lit skin (179,136,113), kilt (148,114,93), boots and harness all sit in the same ~20deg orange hue, and the 'black' mane measures neutral grey (82,77,77) under its sheen, so at game distance he is a beige blob with a grey cap (lost the blind at a glance to Dota/Smite colour blocking). Repaint the albedo/ORM with a real value+hue hierarchy: bronze skin, near-black leather harness/bracers, dark oiled boots, a saturated crimson/tartan kilt, true blue-black mane with higher roughness; verify with a greyscale game-view capture showing >=4 separated value groups.",
+  "gap": "The mane reads as a slab of dripping black wax, not hair: vertical carved grooves with dark alpha-gap holes between clumps, a flat uniform glossy sheen, and no strand tapering or volume break at the crown (confirmed in fresh back-view capture progress/shots/critic/art-pipeline-brann-r2/crop_backhair.png). Rebuild the mane clumps with tapered strand silhouettes, close the inter-clump gaps, and vary roughness/AO between clumps so it reads as groomed hair instead of melted wax at both game distance and close-up.",
   "note": "resumed after cutoff: relaunching release build#2 (darker kilt, saturated bronze skin, face nose/lips, rough blue-black mane)",
   "shots": [
+    "progress/shots/critic/art-pipeline-brann-r2/v_34/shot.png",
+    "progress/shots/art-pipeline-brann/r2c/sheet_viewer.png",
     "progress/shots/critic-brann/r1/three-quarter/shot.png",
     "progress/shots/orchestrator/a4/shot.png"
   ],
   "clips": [
+    "progress/shots/critic/art-pipeline-brann-r2/anim_walk/clip.mp4",
     "progress/shots/critic-brann/r1/anim_light_1/clip.mp4"
   ],
   "history": [
@@ -23,8 +26,16 @@
       "verdict": "FAIL",
       "gap": "Brann is one undifferentiated tan value: lit skin (179,136,113), kilt (148,114,93), boots and harness all sit in the same ~20deg orange hue, and the 'black' mane measures neutral grey (82,77,77) under its sheen, so at game distance he is a beige blob with a grey cap (lost the blind at a glance to Dota/Smite colour blocking). Repaint the albedo/ORM with a real value+hue hierarchy: bronze skin, near-black leather harness/bracers, dark oiled boots, a saturated crimson/tartan kilt, true blue-black mane with higher roughness; verify with a greyscale game-view capture showing >=4 separated value groups.",
       "shot": "progress/shots/critic-brann/r1/three-quarter/shot.png"
+    },
+    {
+      "t": "2026-09-24T06:53:18.943Z",
+      "iter": 2,
+      "score": 6.3,
+      "verdict": "FAIL",
+      "gap": "The mane reads as a slab of dripping black wax, not hair: vertical carved grooves with dark alpha-gap holes between clumps, a flat uniform glossy sheen, and no strand tapering or volume break at the crown (confirmed in fresh back-view capture progress/shots/critic/art-pipeline-brann-r2/crop_backhair.png). Rebuild the mane clumps with tapered strand silhouettes, close the inter-clump gaps, and vary roughness/AO between clumps so it reads as groomed hair instead of melted wax at both game distance and close-up.",
+      "shot": "progress/shots/critic/art-pipeline-brann-r2/v_34/shot.png"
     }
   ],
   "created": "2026-09-23T00:01:31.177Z",
-  "updated": "2026-09-23T21:53:42.520Z"
+  "updated": "2026-09-24T06:53:18.943Z"
 }

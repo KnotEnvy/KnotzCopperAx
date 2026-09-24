@@ -2,15 +2,43 @@
   "id": "anim-movesets",
   "title": "Animation: systems + all hero movesets",
   "wave": "B",
-  "status": "building",
-  "iter": 1,
-  "score": null,
-  "verdict": null,
-  "gap": "",
-  "note": "Started: Animator v2 (grip IK, springs, layers) + per-hero clip sets",
-  "shots": [],
-  "clips": [],
-  "history": [],
+  "status": "critic",
+  "iter": 2,
+  "score": 7,
+  "verdict": "FAIL",
+  "gap": "Seraphine's dual-blade near-face swings still send the tapered weapon trail directly across her own face (ms-seraphine frame_0012, crop_face.png crosses nose/mouth height) -- the hips->head self-occlusion capsule mask that fixed this class of bug for Brann's two-hand greatsword (round 1 gap) evidently does not cover Seraphine's twin-dagger rig/grip geometry at this swing angle, so the exact 'trail blots out the wielder's own face' failure survives for a second hero. Recompute/extend the self-mask capsule (or its per-character offset) for Seraphine and re-verify against a full pose-sheet sweep of her attacks, not just Brann's.",
+  "note": "r2: weapon trail rebuilt as tapered grip-pivot crescent w/ self-occlusion mask (no more face-covering wedge); brawl capture warmed past stage card",
+  "shots": [
+    "progress/shots/critic/anim-movesets-r2/ms-seraphine/crop_face.png",
+    "progress/shots/anim-movesets/ms-brann-r3/trail_arc.png",
+    "progress/shots/critic/anim-movesets-r1/brawl/frame_0035.png",
+    "progress/shots/anim-movesets/g2/poses.png",
+    "progress/shots/orchestrator/b1/shot.png"
+  ],
+  "clips": [
+    "progress/shots/critic/anim-movesets-r2/brawl/clip.mp4",
+    "progress/shots/anim-movesets/ms-brann-r3/clip.mp4",
+    "progress/shots/critic/anim-movesets-r1/brawl/clip.mp4",
+    "progress/shots/anim-movesets/ms-gorrim-r2/clip.mp4"
+  ],
+  "history": [
+    {
+      "t": "2026-09-24T04:44:40.613Z",
+      "iter": 1,
+      "score": 6.5,
+      "verdict": "FAIL",
+      "gap": "Weapon swing trail VFX is a flat, hard-edged, untextured white wedge/cone that balloons on full extension and blots out the hero's own face/torso (see ms-brann frame_0004/frame_0008) -- reads as a render glitch, not a shaped blade-swoosh, and fails the no-plain-shapes VFX rule; rebuild it as a camera-facing tapered ribbon with alpha falloff (reuse the shaped-trail work from vfx-hitfx) and cull it from the head hitbox.",
+      "shot": "progress/shots/critic/anim-movesets-r1/brawl/frame_0035.png"
+    },
+    {
+      "t": "2026-09-24T05:28:54.270Z",
+      "iter": 2,
+      "score": 7,
+      "verdict": "FAIL",
+      "gap": "Seraphine's dual-blade near-face swings still send the tapered weapon trail directly across her own face (ms-seraphine frame_0012, crop_face.png crosses nose/mouth height) -- the hips->head self-occlusion capsule mask that fixed this class of bug for Brann's two-hand greatsword (round 1 gap) evidently does not cover Seraphine's twin-dagger rig/grip geometry at this swing angle, so the exact 'trail blots out the wielder's own face' failure survives for a second hero. Recompute/extend the self-mask capsule (or its per-character offset) for Seraphine and re-verify against a full pose-sheet sweep of her attacks, not just Brann's.",
+      "shot": "progress/shots/critic/anim-movesets-r2/ms-seraphine/crop_face.png"
+    }
+  ],
   "created": "2026-09-23T21:54:22.702Z",
-  "updated": "2026-09-23T21:57:44.481Z"
+  "updated": "2026-09-24T05:28:54.270Z"
 }

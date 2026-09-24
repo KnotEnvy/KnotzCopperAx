@@ -38,3 +38,27 @@ Owner: lead VFX agent. Files: `src/vfx/**`, `src/showcase/kinds/vfx.js`.
 - Capture gotcha: `advance(ms)` renders ONE frame; VfxSystem clamps frameDt to 0.1 s → effects look like they linger.
   Step 33 ms in scenarios (tools/scenarios/vfx.mjs does).
 - Numbers: brawl drawCalls 146, tris 582K (vfx = 7 draw calls total: add, alpha, shape, shapeLit, debris, trails, +lights).
+
+## Round 2 (2026-09-24) — critic r1 FAIL: full-body victim flash, no weight/element colour identity
+- ROOT CAUSE of "statues": Combatant.flash()/Hero charge flash drive material.emissive on the WHOLE body (Combatant
+  receiveHit 0.5/0.8, Hero charge level-up 0.7–1.0). Fix without touching combat/characters: src/vfx/HitFlash.js
+  patches every actor flash material (onBeforeCompile chain + cache key '|kcaHitFlash1', same pattern as
+  characterLook) so while a hit/charge is active the flash emissive is masked by a falloff sphere around the impact
+  point (tracked in the victim's model space; world point → viewMatrix in the shader, no lag). Inert otherwise.
+  ScreenFx.onHit → vfx.hitFlash.hit(target, ev.point, {color, strength, radius per weight (HIT_JUICE.fr), gain 1.5}).
+  EV.CHARGE → mask follows the weapon-hand socket while chargeLevel>0 (radius 0.3+0.08·lv).
+  Verified A/B in live brawl (progress/tmp/hfprobe3/cmp.png: r1 behaviour = peach statue, r2 = local glow at the hand).
+- Colour identity: palette.KIND_PALETTES (light white-gold · heavy amber · knockdown crimson · ko gold+blood · throw
+  earthen · otg orange) + hitPalette(kind, attacker, element); enemies hitting heroes = enemy red. Element palettes
+  re-saturated (earth ochre→jade, fire orange→blood, storm cyan→violet). Magic = element MOTIF in hit_spark
+  ELEMENT_FX: fire flame tongues+embers+smoke, storm forked bolts+sky strike+flare, earth 6-ray star+erupting rock
+  shards+glowing crack+dust wave. Physical hits with hit.element get a small element accent.
+- ShapeFx additive shader: hot zones now brighten IN HUE, only h² core goes white (was: 85% mix to white → every
+  motif read as the same white star). Heavy+ stars/slashes/speed lines use mid→tail colours.
+- Light hit bigger: X-tick of two crossing blade lines + 1.6 m 4-point glint + mini speed lines. Throw: flattened
+  impact star at the hips + double ring + crack + dust wave.
+- Trails: element-tinted body from the head on (was near-white = read as blade steel), thin white-hot leading line,
+  HDR ×1.45, greatsword span 0.55/persist 0.26, sabre 0.36/0.17, copperax 0.45/0.24.
+- Showcase: kinds magic_earth / magic_fire / magic_storm (id=hits cycles 10 kinds).
+- Evidence: progress/shots/vfx-hitfx/r2d/sheet_a.png + sheet_b.png (close), r2-game/sheet_a.png (game cam),
+  r2-brawl2/hits.png + clip.mp4 (live 2-hero bot brawl, 143 draw calls / 566K tris, 0 errors).

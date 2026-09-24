@@ -3,6 +3,7 @@
 // the flying kick. Frames match characters/movesets/seraphine.js (strike pose on the first ACTIVE tick).
 // Weapon goals: W(at, blade, flat) for Dawn, WL(...) for Dusk; `at` from the posed chest in arm lengths.
 import { dir, W, torso, pose, gait, leg, feet } from './_kit.js';
+import { rideSet } from './_ride.js';
 
 const WL = W;
 // ----------------------------------------------------------------------------------------------- stances
@@ -45,6 +46,8 @@ const run = gait({
 export default {
   rig: 'humanoid', character: 'seraphine', priority: 10,
   clips: {
+    // riding: Dawn raised, Dusk held low along the flank (no reins — knees steer); a falling cut from the saddle
+    ...rideSet({ carry: W([0.46, -0.02, 0.36], dir(10, 40), [0, 0.3, 1]), carryL: W([0.3, -0.36, -0.42], dir(160, -30), [0, 0.3, -1]), up: W([0.0, 0.86, 0.36], dir(170, 40), [0, 0, 1]), hit: W([0.8, 0.02, 0.3], dir(10, -24), [0, 0, 1]), follow: W([0.56, -0.42, -0.1], dir(-40, -50), [0, 0, 1]) }),
     idle: {  // fencer's bounce, two per second
       frames: 60, loop: true, plant: 1, breathe: 0.8, tags: ['idle'],
       keys: [

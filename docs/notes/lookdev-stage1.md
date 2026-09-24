@@ -41,3 +41,29 @@ burning keep small/late; salmon-pink instead of blood-red; no cool counter-colou
   122 draws, 558k tris. quality=low 103 draws/424k. 0 page/console errors everywhere.
   Next round ideas: real heat distortion (post refraction from a heat mask), keep closer to the frame centre, far-field grass
   aliasing (maybe MSAA on high), more directional rim (shadow-side base 0.3 still reads a little like an outline).
+
+## Round 3 (critic FAIL r2, avg 6.5) — gap: uniform gold outline on every fighter + warm actor key gilds everyone
+- Private no-HMR server: scratchpad/vite.look.config.mjs on :5183 (5188 was taken). Scenarios in progress/tmp/:
+  lookdev-brawlmeasure.mjs (now also cP60), lookdev-variants2.mjs (KCA_VARS=[[keyScale,ambScale,shRad,shOp,wrap],..]
+  measures several char-look settings on ONE frame), lookdev-rimdiff.mjs (KCA_GREEN=1 → debug), lookdev-perf.mjs
+  (realtime GPU timer-query bisect; rAF fps is vsync-quantised 60/30 in headless Edge — use GPU ms p10).
+  lookdev-sum.cjs / -crop.cjs / -diffcrop.cjs helpers.
+- m1 characterLook: rim now DIRECTIONAL — kcd = smoothstep(.1,.7, N·key) * smoothstep(.25,.85, n2·key2d), no floor
+  (base 0). Key dir moved lateral [0.78,0.52,0.36] (old [0.45,0.72,0.75] projected mostly UP on screen, so lying/tilted
+  bodies still got rims on nearly every side). Debug: charUniforms.kRimEdge.w=1 → red = lit rim, blue = suppressed.
+  New uniform kKeyWrap (preset key.wrap). Preset: rim '#ffdcb0' edge 2.8 width 2.6 fresnel .35; key '#fff3e8' 3.0
+  wrap .35; ambient '#a0a6d0' .42 (neutral key → local colour survives; purple/red/teal/olive read at 25%).
+- Contrast finding: whole-body mean WCAG saturates ~3 even at 5x key (AgX + dark albedos: rust marauder median .03);
+  ground floor ~.02-.026 is mostly post/fog, road albedo −30% only moved Lg .032→.026. r3_m4: mean WCAG 2.1–3.6
+  (heroes 2.9–3.3, marauders 2.1–2.6, r2 same metric 1.8–3.1).
+- Road: darker ('#4a4751'), + cart-track crowns, long ash drifts, charcoal debris flecks (materials.js ground).
+- Foreground grass band thinned (z 3.4–6.4, density 1.5, clumped, height .22–.55), receiveShadow false (+far field).
+- Perf (1080p high, contended GPU): GPU p10 base 14.5 ms, noShadow 8.0, noPost 10.4, grass/shafts/fire ~0.
+- Perf root cause: the key's shadow PASS itself (~4 ms GPU at 1080p, fixed per-pass cost; casters subset/receive-off
+  made no difference; freeze saved 4-5 ms). Fix: Lighting.update adaptive shadow refresh — smoothed frame time >18.5 ms
+  → shadow map every 2nd frame, <14 ms → every frame; ?shadowrate=1|2 forces; capture=1 forces 1. Rate 2: GPU median
+  16.2 → 13.8 ms (draws 142 → 96 on skipped frames). Post ≈ 4 ms (CA pass + main + SMAA) — next lever.
+- r3 final (r3_m5, 1600x900, 7 combatants x 2 frames, VFX hidden): WCAG mean heroes 2.87–3.24, marauders 2.1–3.6;
+  rim only on key side (verified via debug red/blue); 0 page/console errors. Clip r3_clip (90f/33ms).
+- NOT DONE r3 (next): whole-body WCAG ≥3 for dark-albedo marauders needs albedo lift (enemy art) or a darker ground
+  floor (post/fog lift); flames smoke/heat shimmer and far-hill detail untouched this round; CA pass merge for post cost.

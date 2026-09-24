@@ -3,7 +3,7 @@
 // bends away from up to 4 "pushers" (actors) via grassPushers.
 //
 //   createGrass(rng, { x0, x1, z0, z1, density (tufts/m²), densityFn(x, z) → 0..1, height: [a, b], blades, width,
-//                      base, tip, dry, burnt (hex colours), chunk (m), quality, castShadow }) → THREE.Group
+//                      base, tip, dry, burnt (hex colours), chunk (m), quality, castShadow, receiveShadow (default true) }) → THREE.Group
 //   grassPushers.value[i].set(x, z, radius, strength)   (unused slots: radius 0)
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -122,7 +122,7 @@ export function createGrass(rng, o = {}) {
         tint.copy(tints[Math.floor(rng.next() * tints.length)]).lerp(base, rng.next() * 0.3);
         im.setColorAt(i, tint);
       });
-      im.castShadow = !!o.castShadow; im.receiveShadow = true;
+      im.castShadow = !!o.castShadow; im.receiveShadow = o.receiveShadow !== false;
       im.computeBoundingSphere();
       im.name = 'grassChunk';
       g.add(im);

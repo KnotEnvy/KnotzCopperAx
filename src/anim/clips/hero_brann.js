@@ -4,6 +4,7 @@
 // grip lock) except where a key sets grip: 0 (kick, throw, grabs, run).
 // Weapon goals: W(at, blade, flat) — `at` = right-hand grip point from the posed chest in arm lengths.
 import { dir, W, torso, pose, gait, arm, feet } from './_kit.js';
+import { rideSet } from './_ride.js';
 
 // ----------------------------------------------------------------------------------------------- stances
 const ST = feet([0.22, 0, -0.03, 0, 6], [-0.23, 0, 0.07, 0, 30]);            // guard: left foot leads
@@ -38,6 +39,8 @@ const run = gait({
 export default {
   rig: 'humanoid', character: 'brann', priority: 10,
   clips: {
+    // riding: greatsword carried one-handed, blade up; a big one-armed overhead hack from the saddle
+    ...rideSet({ carry: W([0.34, -0.1, 0.44], dir(10, 62), [0, 0, 1]), up: W([-0.05, 0.9, 0.36], dir(170, 40), [0, 0, 1]), hit: W([0.78, 0.0, 0.34], dir(10, -30), [0, 0, 1]), follow: W([0.6, -0.42, 0.3], dir(0, -62), [0, 0, 1]) }),
     idle: {
       frames: 150, loop: true, plant: 1, breathe: 1, tags: ['idle'],
       keys: [

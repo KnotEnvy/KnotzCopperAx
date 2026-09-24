@@ -3,18 +3,22 @@
   "title": "Look-dev + Stage 1: Ashen Wilds",
   "wave": "A",
   "status": "critic",
-  "iter": 2,
-  "score": 6.5,
+  "iter": 3,
+  "score": 6.4,
   "verdict": "FAIL",
-  "gap": "Value gap is fixed, but the fix is a uniform gold outline (characterLook fwidth silhouette edge, same width on every side, including the shadow side) plus a warm actor key light. Together they gild every combatant into the same sun-gold/tan. Heroes and olive marauders are no longer told apart by local colour, and overlapping fighters (motion f40) fuse into one gold clump. Measured WCAG char-vs-ground is 2.2-3.8, with 8/12 samples under 3:1. Fix: make the rim directional (key-side only, taper to 0 on the shadow side, no base floor). Cut the actor key's warm tint so local albedo survives (marauder olive/rust vs hero skin/steel). Separate hero from enemy with a value/hue offset rather than the outline. Verify: 50% downscale of a 4-fighter overlap still names each fighter by colour, and WCAG is at least 3:1 on every actor.",
-  "note": "R2: value re-key. The belt ground is now dark cool ash grey-violet (ground L 0.013-0.033 vs 0.105 in r1). The actor-only key plus a pixel-width sun-gold silhouette rim makes every combatant a lit shape: char/ground luminance ratio 4.3-8.6 over 7 combatants (r1: 0.6-1.6). Also: road AA (fwidth-faded fine terms, soft puddles), thin-fissure wood embers, 3-layer flames with heat haze and soot, crag and tree-line ridges with a cool counter-colour, a blood-red sky, a bigger keep visible from screen 0, and neutral contact shadows. 60 fps at 1080p, 122 draw calls, 558k triangles. Open issue, not in this item's files: hit_spark flash/ring/point light makes the white/blue domes.",
+  "gap": "The r2 fix (directional rim + neutral key) genuinely restored local hue separation (marauder olive vs hero skin/red-kilt is now legible, confirmed in progress/shots/lookdev-stage1/r3crit_motion/frame_0040-45.png), but it did not fix the round-2 verify bar: fresh WCAG char-vs-ground measurement (progress/shots/lookdev-stage1/r3crit_metrics/metrics.json, 21 actor samples across 3 frames) shows 13/21 (62%) still under 3:1, marauders as low as 2.19-2.53, and the actor key is strong enough to clip skin highlights toward pure white (Brann's sunlit chest samples R=255 in r3crit_w3000/shot.png at x648,y465, ~2.3% of the character bbox near-clipped). Fix: lower actor key intensity further (stop highlight clipping) while darkening the ground ring's shadow-side luminance (post/fog lift, not just albedo) so the WCAG floor actually clears 3:1 on every actor, marauders included. Verify: rerun lookdev-brawlmeasure.mjs and confirm 0/21 samples under 3:1, and confirm no R/G/B channel clips at 253+ on any actor's lit surface.",
+  "note": "r3: directional key-side rim (no floor), neutral actor key w/ wrap, darker road + crowns/drifts/debris, thin fg grass, adaptive shadow refresh (-2.4ms GPU)",
   "shots": [
+    "progress/shots/lookdev-stage1/r3crit_w9000/shot.png",
+    "progress/shots/lookdev-stage1/r3_clip/frame_0088.png",
     "progress/shots/lookdev-stage1/critic_r2/motion/frame_0040.png",
     "progress/shots/lookdev-stage1/r2_clip/frame_0088.png",
     "progress/shots/lookdev-stage1/critic_r1_w9000/shot.png",
     "progress/shots/orchestrator/a3/shot.png"
   ],
   "clips": [
+    "progress/shots/lookdev-stage1/r3crit_motion/clip.mp4",
+    "progress/shots/lookdev-stage1/r3_clip/clip.mp4",
     "progress/shots/lookdev-stage1/critic_r2/motion/clip.mp4",
     "progress/shots/lookdev-stage1/r2_clip/clip.mp4",
     "progress/shots/lookdev-stage1/critic_r1_motion/clip.mp4"
@@ -35,8 +39,16 @@
       "verdict": "FAIL",
       "gap": "Value gap is fixed, but the fix is a uniform gold outline (characterLook fwidth silhouette edge, same width on every side, including the shadow side) plus a warm actor key light. Together they gild every combatant into the same sun-gold/tan. Heroes and olive marauders are no longer told apart by local colour, and overlapping fighters (motion f40) fuse into one gold clump. Measured WCAG char-vs-ground is 2.2-3.8, with 8/12 samples under 3:1. Fix: make the rim directional (key-side only, taper to 0 on the shadow side, no base floor). Cut the actor key's warm tint so local albedo survives (marauder olive/rust vs hero skin/steel). Separate hero from enemy with a value/hue offset rather than the outline. Verify: 50% downscale of a 4-fighter overlap still names each fighter by colour, and WCAG is at least 3:1 on every actor.",
       "shot": "progress/shots/lookdev-stage1/critic_r2/motion/frame_0040.png"
+    },
+    {
+      "t": "2026-09-24T05:34:39.901Z",
+      "iter": 3,
+      "score": 6.4,
+      "verdict": "FAIL",
+      "gap": "The r2 fix (directional rim + neutral key) genuinely restored local hue separation (marauder olive vs hero skin/red-kilt is now legible, confirmed in progress/shots/lookdev-stage1/r3crit_motion/frame_0040-45.png), but it did not fix the round-2 verify bar: fresh WCAG char-vs-ground measurement (progress/shots/lookdev-stage1/r3crit_metrics/metrics.json, 21 actor samples across 3 frames) shows 13/21 (62%) still under 3:1, marauders as low as 2.19-2.53, and the actor key is strong enough to clip skin highlights toward pure white (Brann's sunlit chest samples R=255 in r3crit_w3000/shot.png at x648,y465, ~2.3% of the character bbox near-clipped). Fix: lower actor key intensity further (stop highlight clipping) while darkening the ground ring's shadow-side luminance (post/fog lift, not just albedo) so the WCAG floor actually clears 3:1 on every actor, marauders included. Verify: rerun lookdev-brawlmeasure.mjs and confirm 0/21 samples under 3:1, and confirm no R/G/B channel clips at 253+ on any actor's lit surface.",
+      "shot": "progress/shots/lookdev-stage1/r3crit_w9000/shot.png"
     }
   ],
   "created": "2026-09-23T10:04:02.757Z",
-  "updated": "2026-09-23T18:14:57.669Z"
+  "updated": "2026-09-24T05:34:39.901Z"
 }

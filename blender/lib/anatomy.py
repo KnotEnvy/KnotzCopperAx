@@ -504,7 +504,7 @@ def head(S, L, st):
         # mandible: ramus (below the ear) -> gonion (square corner) -> jaw line -> chin corner
         S.add(Chain([H(sx * 0.063, 0.018, -0.052), H(sx * 0.058 * jaw, 0.008, -0.104),
                      H(sx * 0.042 * jaw, -0.044, -0.124), H(sx * 0.022 * chin, -0.078, -0.134)],
-                    [0.0095 * s, 0.0110 * s, 0.0102 * s, 0.0112 * s]), 0.011)
+                    [0.0090 * s, 0.0098 * s, 0.0090 * s, 0.0100 * s]), 0.014)
         S.add(Ellipsoid(H(sx * 0.051 * jaw, -0.014, -0.082), H.r(0.0080, 0.018, 0.023)), 0.014)  # masseter
         # cheekbones: high, wide, with the zygomatic arch running back to the ear
         S.add(Ellipsoid(H(sx * 0.052 * cheek, -0.062, -0.031), H.r(0.022, 0.016, 0.0125), rot(0, 0, sx * 24)), 0.011)
@@ -513,7 +513,7 @@ def head(S, L, st):
         # buccal hollow under the cheekbone (lean, hard face)
         S.sub(Ellipsoid(H(sx * 0.055, -0.062, -0.070), H.r(0.011, 0.009, 0.014)), 0.018)
     S.add(RoundBox(H(0, -0.084, -0.1255), H.r(0.023 * chin, 0.0145, 0.0150), r=0.0105 * s), 0.013)  # square chin
-    S.sub(Capsule(H(0, -0.0985, -0.1225), H(0, -0.0985, -0.1285), 0.0014 * s), 0.006 * s)         # cleft
+    S.sub(Ellipsoid(H(0, -0.0990, -0.1255), H.r(0.0032, 0.0016, 0.0050)), 0.006)                 # soft cleft
     # ---------------------------------------------------------------- brow bar (heavy, casts the sockets in shade)
     by = 0.005 * (brow - 1)
     dz = 0.0035 * scowl
@@ -528,7 +528,7 @@ def head(S, L, st):
     eye_r = 0.0118 * s * g["eye"] * (1 + 0.08 * fem)
     eyes = []
     for sx in (1, -1):
-        ec = H(sx * 0.0325, -0.0622, -0.0235)
+        ec = H(sx * 0.0325, -0.0606, -0.0240)       # r2b: 1.6 mm deeper-set (eyes read proud/goggly)
         S.sub(Ellipsoid(H(sx * 0.0335, -0.080, -0.0225), H.r(0.0185, 0.017, 0.013)), 0.008 * s)   # socket
         S.add(Sphere(ec, eye_r), 0.0, mat="eye")
         S.add(Sphere(ec + V(0, -0.0068, 0) * s, 0.0072 * s * g["eye"]), 0.0012, mat="eye")          # cornea bulge
@@ -538,12 +538,12 @@ def head(S, L, st):
         lid_t = 0.0017 * s
         # lids = a skin shell over the whole eyeball, opened by an almond aperture (outer corner a touch higher);
         # the scowl/squint plane lowers the upper lid over the top of the iris
-        open_up = (0.0034 - 0.0016 * (sq - 1)) * s
+        open_up = (0.0034 - 0.0024 * (sq - 1)) * s
         nU = rot(-16, sx * -tilt, 0) @ V(0, 0, -1)
         # aperture narrower than the eyeball and shallow in depth: it must not wrap round the sides of the ball
         # (r2: a 0.013-wide x 0.024-deep aperture opened the whole silhouette = round goggle eyes)
         ap = Ellipsoid(ec + V(0, -eye_r, 0.0003) * s, H.r(0.0122 * g["eye"], 0.018,
-                                                           0.0050 * g["eye"] * (1.15 - 0.15 * sq)),
+                                                           0.0050 * g["eye"] * (1.25 - 0.28 * sq)),
                        rot(0, sx * -6.0, 0))
         aperture = Inter(ap, HalfSpace(ec + V(0, 0, open_up), -nU))
         # mat='skin' is REQUIRED: an add with mat=None keeps the previous winner, and every lid point was 'eye'
@@ -555,7 +555,7 @@ def head(S, L, st):
         nD = rot(14, sx * tilt * 0.4, 0) @ V(0, 0, 1)
         S.add(Inter(Sphere(ec, eye_r + lid_t + 0.0004 * s), HalfSpace(ec + V(0, 0, -0.0068 * s), nD)), 0.0016,
               mat="skin")
-        S.add(Ellipsoid(ec + V(0, -0.0052, -0.0130) * s, H.r(0.0100, 0.0030, 0.0027)), 0.004, mat="skin")  # under-eye
+        S.add(Ellipsoid(ec + V(0, -0.0048, -0.0128) * s, H.r(0.0090, 0.0018, 0.0022)), 0.005, mat="skin")  # under-eye
         S.add(Sphere(ec + V(-sx * 0.0128, -0.0030, -0.0014) * s, 0.0022 * s), 0.002, mat="skin")    # inner canthus
     # ---------------------------------------------------------------- nose (strong, straight, slightly broken)
     dzn = 0.032 * (1.0 - nl)            # nose_len < 1 lifts the tip / alae / nostrils (shorter nose)
@@ -575,7 +575,7 @@ def head(S, L, st):
     for sx in (1, -1):                  # domal tip-defining points: a shaped tip instead of a ball
         S.add(Sphere(tip + V(sx * 0.0040, -0.0020, -0.0004) * s, 0.0060 * s), 0.004)
     for sx in (1, -1):
-        S.add(Ellipsoid(Hn(sx * 0.0112 * nw, -0.093, -0.050), H.r(0.0068, 0.012, 0.018)), 0.008)      # side walls
+        S.add(Ellipsoid(Hn(sx * 0.0100 * nw, -0.093, -0.050), H.r(0.0052, 0.011, 0.017)), 0.009)      # side walls
         ala = Hn(sx * 0.0160 * nw, -0.0945, -0.0765)
         S.add(Sphere(ala, 0.0066 * s * nw), 0.006)                                                  # alar wings
         S.sub(Capsule(ala + V(sx * 0.006, 0.001, 0.007) * s, ala + V(sx * 0.0085, 0.004, -0.004) * s, 0.0011 * s),
@@ -585,8 +585,8 @@ def head(S, L, st):
               0.0014)
     # nasolabial folds
     for sx in (1, -1):
-        S.add(RoundCone(Hn(sx * 0.0250, -0.0890, -0.074), Hm(sx * 0.0300, -0.0825, -0.1040), 0.0040 * s, 0.0034 * s),
-              0.011)
+        S.add(RoundCone(Hn(sx * 0.0250, -0.0880, -0.074), Hm(sx * 0.0295, -0.0815, -0.1040), 0.0026 * s, 0.0020 * s),
+              0.014)
     # ---------------------------------------------------------------- mouth: muzzle, bowed upper lip, full lower lip
     S.add(Ellipsoid(Hm(0, -0.0775, -0.1015), H.r(0.029 * mw, 0.0165, 0.024)), 0.02)
     uw = 0.0235 * mw
@@ -594,15 +594,15 @@ def head(S, L, st):
         S.add(Ellipsoid(Hm(sx * 0.0098 * mw, -0.0966, -0.0998), H.r(0.0128 * mw, 0.0044 * lip ** 0.5,
                                                                           0.0038 * lip ** 0.5),
                         rot(0, sx * 10, sx * -8)), 0.003)                                        # upper lip halves
-        S.add(Capsule(Hm(sx * 0.0036, -0.0986, -0.0890), Hm(sx * 0.0042, -0.0990, -0.0952), 0.0005 * s), 0.003)  # philtrum
         S.add(Ellipsoid(Hm(sx * 0.0085 * mw, -0.0950, -0.1076), H.r(0.0105 * mw, 0.0056 * lip, 0.0050 * lip),
                         rot(0, sx * -8, sx * 12)), 0.004)                                         # lower lip halves
-        S.sub(Sphere(Hm(sx * (uw + 0.0008), -0.0908, -0.1044), 0.0018 * s), 0.0026)                   # corners
-        S.add(Sphere(Hm(sx * (uw + 0.0036), -0.0872, -0.1050), 0.0040 * s), 0.005)                   # modiolus
-    S.add(Sphere(Hm(0, -0.0996, -0.1003), 0.0031 * s * lip), 0.0025)                              # tubercle
+        S.sub(Sphere(Hm(sx * (uw + 0.0004), -0.0910, -0.1044), 0.0015 * s), 0.0035)                   # corners
+        S.add(Sphere(Hm(sx * (uw + 0.0036), -0.0868, -0.1050), 0.0026 * s), 0.008)                   # modiolus
+    S.sub(Ellipsoid(Hm(0, -0.1000, -0.0928), H.r(0.0034, 0.0020, 0.0058)), 0.004)                 # philtrum groove
+    S.add(Sphere(Hm(0, -0.0994, -0.1003), 0.0024 * s * lip), 0.004)                               # tubercle
     S.add(Ellipsoid(Hm(0, -0.0958, -0.1080), H.r(0.0110 * mw, 0.0058 * lip, 0.0054 * lip)), 0.004)   # lower lip
-    S.sub(Chain([Hm(-uw - 0.001, -0.0912, -0.1048), Hm(-0.012, -0.0994, -0.1037), Hm(0, -0.1022, -0.1034),
-                 Hm(0.012, -0.0994, -0.1037), Hm(uw + 0.001, -0.0912, -0.1048)], 0.0008 * s), 0.0008 * s)
+    S.sub(Chain([Hm(-uw + 0.0015, -0.0915, -0.1047), Hm(-0.012, -0.0994, -0.1037), Hm(0, -0.1022, -0.1034),
+                 Hm(0.012, -0.0994, -0.1037), Hm(uw - 0.0015, -0.0915, -0.1047)], 0.0009 * s), 0.0010 * s)
     S.sub(Chain([Hm(-0.011, -0.0955, -0.1172), Hm(0, -0.0975, -0.1168), Hm(0.011, -0.0955, -0.1172)], 0.0022 * s),
           0.008 * s)                                                                                   # sulcus
     # ---------------------------------------------------------------- ears

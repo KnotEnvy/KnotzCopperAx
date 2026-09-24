@@ -29,8 +29,10 @@ export const PRESETS = {
     bloom: { intensity: 1.05, threshold: 1.2, smoothing: 0.35, radius: 0.75 },
     vignette: { offset: 0.26, darkness: 0.6 },
     grain: 0.02,
-    character: { rim: '#ffae4a', intensity: 0.3, power: 3.2, floor: 0.08, base: 0.3, edge: 3.8, width: 3.3, maxNdv: 0.6,
-      key: { color: '#ffd4a8', intensity: 1.7, dir: [0.45, 0.72, 0.75] }, ambient: '#7a84c0', ambientIntensity: 0.07 },
+    // r3: rim is DIRECTIONAL (key side only, no floor) and near-white-warm; the actor key is near-neutral so each
+    // fighter keeps its local colour (red Brann / blue-violet Seraphine / tiered marauders) instead of all gilding.
+    character: { rim: '#ffdcb0', intensity: 0.35, power: 3.0, floor: 0.08, base: 0.0, edge: 2.8, width: 2.6, maxNdv: 0.6,
+      key: { color: '#fff3e8', intensity: 3.0, wrap: 0.35, dir: [0.78, 0.52, 0.36] }, ambient: '#a0a6d0', ambientIntensity: 0.42 },
     wind: { dir: [1, 0.12], strength: 0.7, gust: 1 },
   },
   // Stage 2 — Shellback Crossing: misty lake morning, soft cool key, jade haze.

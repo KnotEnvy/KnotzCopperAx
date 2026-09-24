@@ -146,6 +146,11 @@ blind comparison at a glance. Rules:
   at that point. A shell added over a coloured primitive (eyelids over the eyeball, a strap over a buckle) inherits
   the coloured material unless you pass `mat=` explicitly. Brann r1/r2 had 'goggle eyes' because every eyelid point
   was still `eye` (sclera): lids are now `mat="skin"`.
+- **No sub-voxel features**: a primitive thinner than ~2x the polygonize step (head h=0.9 mm) aliases into slots,
+  dotted lines and notches (Brann's 0.5 mm philtrum capsules read as two vertical cuts; a 1.4 mm chin-cleft capsule
+  read as a slot). Carve fine landmarks as a soft `S.sub(Ellipsoid(...), k)` with k >= 4 mm instead, and keep small
+  add-pads (modiolus, under-eye, nasolabial) under ~3 mm radius with wide blends or the face goes puffy/jowly.
+  Always check `--preview face` (clay, h=0.8 mm) before a 50-minute release build.
 
 ## 4.2 Weapons
 `lib/weapon.py`: `blade_mesh` (exact swept section, fuller, point), `rune_strokes` + `engrave` (emissive runes),

@@ -5,7 +5,8 @@
 // Other ids fire at centre with generic opts (pos, point, dir, element, power, actor = the hero).
 import { registries } from '../../core/registries.js';
 
-const HIT_KINDS = ['light', 'heavy', 'knockdown', 'ko', 'block', 'otg', 'throw', 'magic'];
+// magic_<element> = a magic hit forced to that element (earth/fire/storm read side by side)
+const HIT_KINDS = ['light', 'heavy', 'knockdown', 'ko', 'block', 'otg', 'throw', 'magic_earth', 'magic_fire', 'magic_storm'];
 
 export default {
   id: 'vfx',
@@ -24,13 +25,14 @@ export default {
     let n = 0;
     const fire = (kindOverride) => { // eslint-disable-line prefer-const
       n++;
-      const element = params.get('element') || undefined;
+      let element = params.get('element') || undefined;
       if (hitMode) {
-        const kind = kindOverride || params.get('kind') || (id === 'hits' ? HIT_KINDS[(n - 1) % HIT_KINDS.length] : (n % 2 ? 'light' : 'heavy'));
+        let kind = kindOverride || params.get('kind') || (id === 'hits' ? HIT_KINDS[(n - 1) % HIT_KINDS.length] : (n % 2 ? 'light' : 'heavy'));
+        if (kind.startsWith('magic_')) { element = kind.slice(6); kind = 'magic'; }
         const ev = {
           kind, point: { x: foe.pos.x - 0.15, y: kind === 'otg' || kind === 'throw' ? 0.35 : 1.15, z: foe.pos.z }, dir: 1, attacker: hero, target: foe,
           level: kind === 'magic' ? 'magic' : kind === 'light' ? 'light' : 'heavy', hitstop: kind === 'light' ? 5 : kind === 'ko' ? 12 : 8, element,
-          hit: { shake: null }, blocked: kind === 'block', killed: kind === 'ko', moveId: kind === 'throw' ? 'throw' : kind === 'otg' ? 'death_stab' : 'x',
+          hit: { shake: null, element }, blocked: kind === 'block', killed: kind === 'ko', moveId: kind === 'throw' ? 'throw' : kind === 'otg' ? 'death_stab' : 'x',
         };
         game.vfx.spawn('hit_spark', ev);
         game.vfx.screen.onHit(ev);

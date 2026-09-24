@@ -205,7 +205,9 @@ void main() {
   vec3 col = vCol.rgb * mix(1.0, 0.3, clamp(hot, 0.0, 1.0)) * vfxIrradiance(normalize(vN), vViewPos);
   gl_FragColor = vec4(col, a);` : `
   float mx = max(vCol.r, max(vCol.g, vCol.b));
-  vec3 col = mix(vCol.rgb, vec3(mx * 1.2), clamp(hot, 0.0, 1.0) * 0.85);
+  // r2: hot zones brighten IN HUE first and only the innermost core goes white (h²), so weights/elements keep colour.
+  float hh = clamp(hot, 0.0, 1.0);
+  vec3 col = mix(vCol.rgb * (1.0 + 0.35 * hh), vec3(mx * 1.2), hh * hh * 0.6);
   gl_FragColor = vec4(col * a, a * occ);`}
   ${lit ? '#include <fog_fragment>' : FOG_ADDITIVE}
 }`;

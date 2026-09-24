@@ -11,7 +11,7 @@
     "mane_lo": 5600
   },
   "tris_total": 27300,
-  "uv_fill": 0.4206388984174191,
+  "uv_fill": 0.42243498744190544,
   "textures": {
     "albedo": [
       2048,
@@ -43,7 +43,7 @@
         "spine <-> spine": 2,
         "chest <-> clavicle_L": 2,
         "chest <-> upperarm_L": 2,
-        "spine <-> upperarm_R": 1
+        "spine <-> upperarm_L": 1
       }
     },
     "overhead": {
@@ -60,57 +60,59 @@
       }
     },
     "kick": {
-      "bad": 0,
-      "soft": 46,
-      "where": null,
+      "bad": 2,
+      "soft": 48,
+      "where": [
+        0.018,
+        0.259,
+        0.596
+      ],
       "pairs": {
-        "hips <-> thigh_L": 8,
+        "hips <-> thigh_L": 9,
         "kilt_F_3 <-> thigh_R": 7,
         "kilt_B_3 <-> thigh_L": 6,
         "hips <-> hips": 5,
-        "thigh_L <-> thigh_L": 4,
-        "kilt_F_3 <-> thigh_L": 4
+        "kilt_B_3 <-> thigh_R": 5,
+        "kilt_F_3 <-> thigh_L": 5
       }
     },
     "crouch": {
       "bad": 0,
-      "soft": 29,
+      "soft": 27,
       "where": null,
       "pairs": {
         "hips <-> thigh_R": 10,
-        "hips <-> thigh_L": 8,
+        "hips <-> thigh_L": 9,
         "hips <-> hips": 4,
-        "thigh_L <-> thigh_L": 4,
-        "thigh_R <-> thigh_R": 3
+        "thigh_L <-> thigh_L": 2,
+        "thigh_R <-> thigh_R": 2
       }
     },
     "twist": {
       "bad": 0,
-      "soft": 1,
+      "soft": 0,
       "where": null,
-      "pairs": {
-        "clavicle_R <-> head": 1
-      }
+      "pairs": {}
     },
     "split": {
-      "bad": 1,
-      "soft": 46,
+      "bad": 3,
+      "soft": 47,
       "where": [
-        0.012,
-        -0.22,
-        0.577
+        0.016,
+        0.099,
+        0.59
       ],
       "pairs": {
-        "kilt_F_3 <-> thigh_R": 8,
+        "kilt_F_3 <-> thigh_R": 9,
         "kilt_B_3 <-> thigh_L": 6,
+        "kilt_F_3 <-> kilt_F_3": 5,
         "kilt_B_3 <-> thigh_R": 5,
         "kilt_F_3 <-> thigh_L": 5,
-        "kilt_B_3 <-> kilt_B_3": 5,
-        "hips <-> thigh_L": 4
+        "kilt_B_3 <-> kilt_B_3": 5
       }
     }
   },
   "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\hero_brann.glb",
-  "glb_mb": 3.343244,
-  "seconds": 3136.231057167053
+  "glb_mb": 3.261912,
+  "seconds": 1731.2881815433502
 }

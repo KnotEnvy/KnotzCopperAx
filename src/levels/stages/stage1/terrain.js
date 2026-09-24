@@ -34,8 +34,9 @@ export function buildTerrain(ctx) {
   g.computeVertexNormals();
   const mat = M.ground({
     road: { z: ROAD.z, halfWidth: ROAD.halfWidth, soft: 0.5, rut: 0.78 },
+    // r3: a further ~15% darker so every lit fighter clears 3:1; breakup (crowns/drifts/debris) in the ground shader.
     // r2 value re-key: cool ash grey-violet belt, ~30% darker than r1, so lit combatants separate from the ground.
-    roadColor: '#58545f', rutColor: '#2a2830', field: '#383836', field2: '#44403c', verge: '#5a5450', burnt: '#151318',
+    roadColor: '#4a4751', rutColor: '#23212a', field: '#322f33', field2: '#3b3836', verge: '#5a5450', burnt: '#151318',
     puddles: 0.8, burn: 1, embers: 1, emberIntensity: 3.2,
   });
   const mesh = new THREE.Mesh(g, mat);

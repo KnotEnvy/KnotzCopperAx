@@ -74,3 +74,31 @@ Engine clips (src/anim, animation agent) hold the sword one-handed + walk carry 
   nearest chains). Fast skin-stage QA ok (kick 2 / split 3 bad in the FAST mesh; engine metric to verify).
   Verify scenario: progress/tmp/brann_verify.mjs (skinCheck over 9 clips + walk/light_1 poses.png).
   Release build#4 relaunched (face + kilt) ~19:05 -> progress/tmp/brann_r2_build4.log.
+- [r2 ckpt 9, session 3] build#4 had died (session cutoff killed the child). Face clay preview still had slot-like
+  philtrum (0.5 mm capsules -> voxel notches), slot chin cleft, puffy modiolus/nasolabial pads. Fixes (anatomy.head):
+  philtrum = one soft sub groove, soft ellipsoid cleft, thinner nasolabials, smaller modiolus/under-eye pads, slimmer
+  nose side walls, mandible chain radii -10% + softer blend, mouth slit stops inside the corners; STYLE jaw 1.1->1.04.
+  Backup: progress/tmp/anatomy_r2_ckpt7.py. Release build#5 launched DETACHED (Start-Process, pid 82684, --no-weapon)
+  ~01:45 -> progress/tmp/brann_r2_build5.log. If a new session finds it dead, relaunch the same way (not a child shell).
+- [r2 ckpt 10] build#5 DONE 1814 s, 27300 tris, stretch QA bad kick 2 / split 3. NEXT: validate + viewer sheet + engine skinCheck.
+- [r2 ckpt 11] build#5 viewer (progress/shots/art-pipeline-brann/r2b/sheet_viewer.png): probe L* skin 52 / kilt 43 /
+  leather-boots 35 / hair 22 -> kilt & boots too close to skin. Eyes fine at crop (iris fills the aperture), forehead
+  scar = wide glossy pale stripe. Build#6 changes: leather (38,26,20)/worn (72,52,40), leather_dark (22,17,15), wear
+  0.55->0.42, grime now darkens; kilt cloth (112,14,22), tartan base (60,8,14); eyes 1.6 mm deeper, squint 1.6, eye 1.0;
+  scar paint_r 3.4->2.2 mm, mix .85->.7, gloss -0.2->-0.06. Build#6 DETACHED pid 76284 -> progress/tmp/brann_r2_build6.log.
+  Private no-HMR server: scratchpad vite.brann.config.mjs (plain object export, no `import 'vite'`) on :5177.
+  Shots script: HOST=http://127.0.0.1:5177 bash progress/tmp/brann_r2_shots.sh <outdir>.
+- [r2 ckpt 12] engine (build#5): skinCheck idle/jump/taunt 0, walk/run 3 + light 2-4 (thigh_L<->thigh_R, inner
+  thighs), heavy 13 (8 = kilt_B_1<->kilt_R_1: the springs.js chains diverge >25 cm at the waistband level -> anim
+  hand-off). WHITE CREAM CAP on the mane crown in-game = characterLook.js additive rim (kRimK=0 removes it, env off
+  does not; progress/shots/art-pipeline-brann/r2b/diag/diag.png) -> lookdev hand-off: scale rim by albedo luma.
+- [r2 ckpt 13] build#6 DONE 1731 s 27300 tris (stretch QA same as #5). NEXT: validate, viewer sheet r2c, engine verify.
+- [r2 ckpt 14, END of round 2] SHIPPED build#6 hero_brann.glb (27300 tris, validate OK) + weapon (2586 tris, OK).
+  Viewer probe L*: skin 52 / kilt 34-40 / boots 27-30, harness near-black / mane 21-24 -> 4 groups in
+  r2c/sheet_viewer.png (grey panel). Engine skinCheck: idle/jump/taunt 0, walk/run 3, light 2-4, heavy 13.
+  The walk thigh_L<->thigh_R tris = KILT back-centre hem (rest z=-0.26, y=0.60): two hem verts 3 cm apart get
+  opposite dominant thighs (0.44 R vs 0.50 L) -> seam blend of skin.skirt_weights not reaching them (the
+  kilt_angular_blend runs after it? check order at build_hero_brann.py:~521) — r3 fix: blend thighs->hips/kilt_B at
+  |x|<0.06 on the back/front hem, then rebuild. heavy kilt_B_1<->kilt_R_1 = springs.js chains diverging (anim).
+  Hand-offs: lookdev (characterLook.js additive rim -> cream cap on the dark mane crown: scale rim by albedo luma);
+  anim (heavy kilt spring divergence; one-hand hold -> use weapon node grip_offhand for the left hand).

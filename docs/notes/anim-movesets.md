@@ -41,3 +41,34 @@ Owner: src/anim/** . Progress item: anim-movesets.
   Brann (pommel_1/2 kick throw(+back) grab knee air_slam air_slam_land jump_up/fall land death_stab jump_attack
   run_attack run_jump_attack back_attack dodge_roll sidestep taunt victory magic_cast mount/ride), then base
   reactions, Seraphine, Gorrim, clubber.
+- [session 2 audit] Found on disk (committed 0b5841e): hero_brann.js is actually COMPLETE for all combat/state clips
+  (pommel_1/2 kick grab knee throw throw_back jump_up/fall land land_heavy jump_attack run_jump_attack death_stab
+  air_slam air_slam_land run_attack back_attack dodge_roll sidestep taunt victory magic_cast); hero_seraphine.js
+  complete likewise; humanoid_base.js has the shared reactions (hit_high(+alt) hit_low knockdown launched spiked thrown
+  grabbed down_loop getup death) + generic ride_idle/ride_attack/mount/dismount. Pose sheets b2 (brann), s1 (seraphine).
+  REMAINING: hero ride clips, `blocked` + `tumble` reactions, hero_gorrim.js, enemy_clubber.js, fallback ledger, verify.
+- [session 2 ckpt] WROTE: clips/hero_gorrim.js (full list, C(at,haft,axis) bit-leads-swing helper, backward roll-stab
+  back_attack in goalSpace chest), clips/enemy_clubber.js (character ['marauder']: idle walk run swing smash jab taunt),
+  clips/_ride.js rideSet() → hero ride_idle/ride_attack/mount/dismount in all 3 hero files, humanoid_base blocked +
+  tumble(alias thrown). Animator: opt-in trace globalThis.__KCA_animTrace. tools/scenarios/anim_audit.mjs = coverage
+  audit (moves via startMove, FSM clips w/ FSM fallback lists, reactions on hero + marauder, bake check).
+  Private server: scratchpad vite.anim.config.mjs on :5188 (hmr false).
+- [session 2 ckpt] anim_audit PASS for brann/seraphine/gorrim (0 fallbacks, every move served by hero_<id>, clubber moves
+  by enemy_clubber, 53 clips bake per character, 0 page/console errors) → progress/shots/anim-movesets/audit_<hero>/.
+  BUG FIXED in tools/scenarios/anim_poses.mjs: Animator.render clamps one render step to 0.25 s, so tiles past f15 were
+  frozen at f15 in ALL earlier sheets (b1/b2/s1) — now advances in ≤8-tick chunks. Gorrim sheets g1/g2 reviewed: reads.
+- [session 2 DONE r1] Moveset showcases ms-{brann,seraphine,gorrim}-r2 (sheet + clip.mp4, 0 errors) and in-game bot
+  brawl brawl-r2 (stage 1, gorrim+seraphine bots vs marauders: clubber clips + shared reactions live, 0 errors).
+  NEXT (r2 ideas): per-hero death/hit variants, Brann back_attack → true overhead swirl, grapple victim poses per
+  thrower, wire `blocked` when combat adds guard/clank, re-shoot Brann/Seraphine pose sheets with the fixed tool.
+- [r2 ckpt 1] Critic r1 FAIL gap = weapon trail flat white wedge occluding Brann's face. Trails.js (VFX-owned, logged in
+  CHANGELOG_SHARED) rebuilt: tapered crescent (outer edge = tip path, inner edge = tip + span*(1-u)^taper toward the
+  blade; span/taper per weapon style), camera-facing bend when swing plane is edge-on, soft onset at the blade,
+  self-occlusion mask (owner hips→head capsule projected to view space per vertex attr `body`, fragment fade).
+  Private server: session scratchpad vite.anim.config.mjs on :5188. Brawl captures: --warm 3200 (stage card 2.6 s).
+- [r2 ckpt 2] Trail verified in ms-brann-r3 (0 errors): overhead heavy = smooth crescent that arcs over (not through)
+  the head, horizontal swings notch around the torso. Added grip-pivot slerp between samples (SUB 5) — fast swings
+  were polygonal chords. Alpha ×1.05, slower white→tint ramp.
+- [r2 DONE] brawl-r3 (brann+gorrim bots, --warm 3200): no title card in frames, 0 errors. Progress → review iter 2,
+  shot ms-brann-r3/trail_arc.png, clip ms-brann-r3/clip.mp4. Not fixed (not my files): stage card duration
+  (ui/UI.js card / levels stage1.js), dummy material (enemies/types/dummy.js + placeholder rig), brawl bunching (ai).

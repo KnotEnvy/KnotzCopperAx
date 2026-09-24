@@ -145,6 +145,18 @@ export class Lighting {
   /** Called every render with the camera focus + camera; keeps the sun's shadow frustum on the action. */
   update(focus, camera) {
     this.focus.copy(focus);
+    // Adaptive shadow refresh (r3 perf): the key's shadow pass costs ~4 ms GPU at 1080p on a GTX 1650 Ti-class GPU.
+    // When the smoothed frame time says we're missing 60 Hz, re-render the shadow map every 2nd frame (the matrix is
+    // captured with the map, so a skipped frame is only a 16 ms lag, never a misaligned shadow); back to every frame
+    // once there's headroom. ?shadowrate=1|2 forces a rate (capture=1 runs force 1).
+    const now = performance.now(), fdt = this._lastT ? Math.min(100, now - this._lastT) : 16.7; this._lastT = now;
+    this._ft = this._ft ? this._ft + (fdt - this._ft) * 0.05 : fdt;
+    if (!this._forcedRate) { const q = new URLSearchParams(location.search); this._forcedRate = +q.get('shadowrate') || (q.has('capture') ? 1 : -1); } // manual-clock captures: every frame
+    if (this._forcedRate > 0) this.shadowEvery = this._forcedRate;
+    else if (this._ft > 18.5) this.shadowEvery = 2; else if (this._ft < 14) this.shadowEvery = 1;
+    this._frame = (this._frame || 0) + 1;
+    const sh = this.sun.shadow; sh.autoUpdate = false;
+    if ((this.shadowEvery || 1) <= 1 || this._frame % this.shadowEvery === 0) sh.needsUpdate = true;
     // Texel snapping: quantize the focus along the light's view plane.
     const size = this.quality.shadowMapSize;
     const cam = this.sun.shadow.camera;

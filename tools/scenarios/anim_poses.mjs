@@ -20,8 +20,9 @@ export default async (api) => {
   for (const { clip, frames } of spec) {
     for (const f of frames) {
       await api.evalGame(([c, e]) => { if (e) (0, eval)(e); window.__KCA.showcase.play(c, { loop: false, fade: 0, restart: true }); }, [clip, process.env.ANIM_EVAL || '']);
-      // advance exactly f ticks (plus one render); 0 still renders the first frame
-      await api.advance(Math.max(1, f) * (1000 / 60) - (f === 0 ? 1000 / 60 - 1 : 0));
+      // advance exactly f ticks in chunks of <= 8 (Animator.render clamps one render step to 0.25 s); 0 renders frame 0
+      if (f === 0) await api.advance(1);
+      for (let left = f; left > 0; left -= 8) await api.advance(Math.min(8, left) * (1000 / 60));
       const buf = await api.page.screenshot({ clip: { x: cx, y: cy, width: cw, height: ch } });
       const label = Buffer.from(`<svg width="${tileW}" height="22"><rect width="100%" height="100%" fill="#000" opacity="0.6"/><text x="6" y="16" font-family="Consolas,monospace" font-size="15" fill="#ffd27a">${clip} f${f}</text></svg>`);
       tiles.push(await sharp(buf).resize(tileW, tileH).composite([{ input: label, top: 0, left: 0 }]).png().toBuffer());

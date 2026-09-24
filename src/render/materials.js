@@ -78,6 +78,18 @@ ${PAINT}`,
   float peb = (1.0 - smoothstep(0.1, 0.22, nX.a)) * kgRoad * smoothstep(0.4, 0.65, nF.r) * fine;
   rc = mix(rc, kRoadC * 1.18, peb * 0.35);
   rc = mix(rc, kRoadD, kgRut * 0.6);
+  // r3 belt breakup — reads at game distance (all terms >= ~10 cm, faded by footprint):
+  // raised cart-track crowns beside each rut (lighter, catch the key), long ash drifts streaked along the road
+  // toward the verges, and scattered charcoal/debris flecks (burnt thatch, splinters) in dark clusters.
+  float crown = exp(-pow(abs(dz - kRoad.w) - 0.34, 2.0) / 0.018) * kgRoad * (0.55 + 0.45 * nM.g);
+  rc = mix(rc, kRoadC * 1.22, crown * 0.45);
+  vec4 nD = kN(vec2(p.x * 0.045, p.y * 0.55) + 0.19);
+  float drift = smoothstep(0.58, 0.8, nD.r * 0.8 + nF.a * 0.2) * smoothstep(0.35, 1.25, dz) * kgRoad;
+  rc = mix(rc, vec3(0.2, 0.195, 0.215), drift * 0.55);
+  vec4 nB = kN(p * 2.3 + 0.41);
+  float deb = (1.0 - smoothstep(0.08, 0.16, nB.g)) * smoothstep(0.55, 0.8, nM.a) * midF;
+  rc = mix(rc, kRoadD * 0.55, deb * 0.8 * kgRoad);
+  field = mix(field, kBurnt, deb * 0.6 * (1.0 - kgRoad));
   float verge = kgRoad * (1.0 - kgRoad) * 4.0;
   vec3 col = mix(field, rc, kgRoad);
   col = mix(col, kVerge * 0.8, verge * 0.3 * mix(0.5, nF.b, midF));
@@ -90,7 +102,7 @@ ${PAINT}`,
   col = kPaint(col, vKW, 1.0);
   col = mix(col, col * 0.62, wet);
   col = mix(col, col * 0.32, kgPuddle);
-  kgH = (nF.b * 0.02 * midF + nX.b * 0.01 * fine + peb * 0.01 - kgRut * 0.045 + (1.0 - kgRoad) * nM.r * 0.03) * (1.0 - kgPuddle) * kGOpt.w;
+  kgH = (nF.b * 0.02 * midF + nX.b * 0.01 * fine + peb * 0.01 + crown * 0.02 + deb * 0.012 - kgRut * 0.05 + (1.0 - kgRoad) * nM.r * 0.03) * (1.0 - kgPuddle) * kGOpt.w;
   kgPuddle = max(kgPuddle, wet * 0.35);
   diffuseColor.rgb *= col;`,
     rough: `roughnessFactor = mix(roughnessFactor, 0.26, kgPuddle); roughnessFactor = mix(roughnessFactor, 0.78, kgRut * 0.35);`,

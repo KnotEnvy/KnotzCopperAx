@@ -8,18 +8,20 @@
 //   pulse         renderer.post.pulse({ ca, desat, flash }) chromatic pulse on heavy+
 //   ko            last enemy of a wave: brief global slow-mo + punch (the "final blow" beat)
 import { EV } from '../core/EventBus.js';
-import { hitKind, paletteOf } from './palette.js';
+import { hitKind, hitPalette } from './palette.js';
 
 export const HIT_JUICE = {
-  //            shake  punch        pulse CA  desat  victim flash strength / decay ticks
-  light: { shake: 0.1, punch: 0, pt: 0, ca: 0, desat: 0, flash: 0.1, fticks: 4 },
-  block: { shake: 0.07, punch: 0, pt: 0, ca: 0, desat: 0, flash: 0.06, fticks: 3 },
-  heavy: { shake: 0.2, punch: 0.03, pt: 8, ca: 0.0022, desat: 0, flash: 0.16, fticks: 6 },
-  magic: { shake: 0.18, punch: 0.025, pt: 8, ca: 0.003, desat: 0, flash: 0.16, fticks: 6 },
-  otg: { shake: 0.22, punch: 0.035, pt: 9, ca: 0.0025, desat: 0, flash: 0.16, fticks: 6 },
-  knockdown: { shake: 0.26, punch: 0.045, pt: 10, ca: 0.0034, desat: 0.05, flash: 0.2, fticks: 7 },
-  throw: { shake: 0.28, punch: 0.04, pt: 10, ca: 0.003, desat: 0, flash: 0.18, fticks: 6 },
-  ko: { shake: 0.34, punch: 0.065, pt: 14, ca: 0.0055, desat: 0.14, flash: 0.3, fticks: 10 },
+  // r2: victim flash is LOCAL (HitFlash: falloff sphere of radius `fr` m around the contact point), so strengths are
+  // higher than r1's full-body values — they only light a hand-sized hot spot.
+  //            shake  punch        pulse CA  desat  victim flash strength / decay ticks / radius
+  light: { shake: 0.12, punch: 0.012, pt: 5, ca: 0, desat: 0, flash: 0.55, fticks: 5, fr: 0.34 },
+  block: { shake: 0.07, punch: 0, pt: 0, ca: 0, desat: 0, flash: 0.35, fticks: 3, fr: 0.26 },
+  heavy: { shake: 0.2, punch: 0.03, pt: 8, ca: 0.0022, desat: 0, flash: 0.75, fticks: 7, fr: 0.44 },
+  magic: { shake: 0.2, punch: 0.03, pt: 8, ca: 0.0032, desat: 0, flash: 0.85, fticks: 8, fr: 0.6 },
+  otg: { shake: 0.22, punch: 0.035, pt: 9, ca: 0.0025, desat: 0, flash: 0.7, fticks: 7, fr: 0.42 },
+  knockdown: { shake: 0.26, punch: 0.045, pt: 10, ca: 0.0034, desat: 0.05, flash: 0.85, fticks: 8, fr: 0.5 },
+  throw: { shake: 0.3, punch: 0.045, pt: 10, ca: 0.003, desat: 0, flash: 0.6, fticks: 7, fr: 0.6 },
+  ko: { shake: 0.34, punch: 0.065, pt: 14, ca: 0.0055, desat: 0.14, flash: 1.0, fticks: 11, fr: 0.62 },
 };
 
 export class ScreenFx {
@@ -37,9 +39,11 @@ export class ScreenFx {
     // Victim material flash: element-tinted warm white for heroes' hits, hot red-white when a hero is struck.
     const t = ev.target;
     if (t && t.flash && J.flash > 0) {
-      const pal = paletteOf(ev.attacker);
+      const pal = hitPalette(kind, ev.attacker, ev.hit && ev.hit.element);
       const col = kind === 'block' ? '#d6e4ff' : pal.hot;
-      t.flash(col, J.fticks, J.flash);
+      const point = kind === 'throw' && t.pos ? { x: t.pos.x, y: (ev.point ? ev.point.y : 0.4), z: t.pos.z } : ev.point;
+      if (this.vfx.hitFlash && point) this.vfx.hitFlash.hit(t, point, { color: col, ticks: J.fticks, strength: J.flash, radius: J.fr, gain: 1.5 });
+      else t.flash(col, J.fticks, Math.min(0.3, J.flash * 0.3));
     }
     const cam = this.game.cameraRig;
     if (cam) {

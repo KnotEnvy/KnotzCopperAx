@@ -316,6 +316,22 @@ export default {
       ],
     },
 
+    // blocked / clanked: the attack bounces off a guard or armour — weapon kicked up and away, body rocked back
+    // onto the rear foot, a stagger step, then a shake-off back to guard.
+    blocked: {
+      frames: 24, grip: 0, look: 0.6, plant: 0.6,
+      keys: [
+        { f: 0, ...NEUTRAL },
+        { f: 2, ease: 'outExpo', pose: pose(torso({ pitch: 14, yaw: 14, roll: -3, look: 0.4 }), { head: [0, 6, 10] }), hips: [-0.08, -0.08, 0],
+          ...feet([0.18, 0.02, -0.04, 6, 8], [-0.26, 0, 0.08, 0, 26]), wpn: W([0.2, 0.46, 0.6], dir(150, 58), [0, 0, 1]), handL: [0.26, -0.1, -0.56] },
+        { f: 7, pose: pose(torso({ pitch: 10, yaw: 10, roll: -2, look: 0.5 }), { head: [0, 4, 6] }), hips: [-0.1, -0.1, 0],
+          ...feet([0.1, 0, -0.04, 0, 8], [-0.3, 0, 0.08, 0, 26]), wpn: W([0.16, 0.36, 0.6], dir(160, 50), [0, 0, 1]), handL: [0.24, -0.2, -0.54] },
+        { f: 15, ease: 'inOut', pose: torso({ pitch: -2, yaw: 4, look: 0.8 }), hips: [-0.03, -0.09, 0], ...ST, wpn: W([0.3, -0.1, 0.5], dir(30, 40), [0, 0, 1]), handL: [0.32, -0.3, -0.4] },
+        { f: 24, ease: 'inOut', ...NEUTRAL },
+      ],
+    },
+    tumble: { alias: 'thrown' },
+
     // ------------------------------------------------------------------ magic / taunt / victory / riding
     magic_cast: {
       frames: 50, grip: 0,

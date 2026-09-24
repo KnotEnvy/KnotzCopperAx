@@ -113,9 +113,12 @@ export default {
     // the bottom of the screen; the warmer straw colour survives only in the mid-ground field behind the belt.
     group.add(createGrass(rng, { x0: -34, x1: 96, z0: -17, z1: 3.4, density: 3.6, densityFn: density, y: terrainH, quality: q, height: [0.4, 0.95],
       base: '#141418', tip: '#6e6c5c', dry: '#80725e', tints: ['#ffffff', '#e4e2dc', '#ece0cc', '#c8ccc0', '#b0aa9a', '#9a98a0'] }));
-    group.add(createGrass(rng, { x0: -34, x1: 96, z0: 3.4, z1: 7.6, density: 3.2, densityFn: density, y: terrainH, quality: q, height: [0.45, 1.05],
+    // r3: the foreground band is thinned + lowered (it was ~20% of the frame of dark blades): sparse low tufts in
+    // clumps that let the charred bank + debris read, and ~60% fewer blades to shade near the camera.
+    const fgDensity = (x, z) => density(x, z) * (0.25 + 0.75 * Math.max(0, fbm2(x * 0.22, z * 0.3, 41, 2) * 2 - 0.7));
+    group.add(createGrass(rng, { x0: -34, x1: 96, z0: 3.4, z1: 6.4, density: 1.5, densityFn: fgDensity, y: terrainH, quality: q, height: [0.22, 0.55], receiveShadow: false,
       base: '#0c0c10', tip: '#4c4a46', dry: '#5a5048', tints: ['#ffffff', '#e0dcd8', '#d8d0c8', '#c0c4cc', '#a8a4a8'] }));
-    group.add(createGrass(rng, { x0: -60, x1: 130, z0: -44, z1: -17, density: 0.9, chunk: 32, densityFn: (x, z) => (Math.abs(z - PALISADE_Z(x)) < 1 ? 0 : 0.9), y: terrainH, quality: q, height: [0.6, 1.2], blades: 7, width: 0.075,
+    group.add(createGrass(rng, { x0: -60, x1: 130, z0: -44, z1: -17, density: 0.9, chunk: 32, densityFn: (x, z) => (Math.abs(z - PALISADE_Z(x)) < 1 ? 0 : 0.9), y: terrainH, quality: q, height: [0.6, 1.2], blades: 7, width: 0.075, receiveShadow: false,
       base: '#2a261c', tip: '#8a7644', dry: '#a08a5a' }));
 
     // ---- fire, smoke, sparks, far fires

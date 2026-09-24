@@ -24,6 +24,7 @@ import { registries } from '../core/registries.js';
 import { reportError } from '../core/log.js';
 import { EV } from '../core/EventBus.js';
 import { ScreenFx } from './ScreenFx.js';
+import { HitFlash } from './HitFlash.js';
 
 const COMBO_MILESTONES = new Set([10, 20, 30, 50, 75, 100, 150, 200]);
 
@@ -62,6 +63,7 @@ export class VfxSystem {
     this._dust = new THREE.Color('#5c4c3e');
     this._debris = new THREE.Color('#4a3e34');
     this._dustStage = null;
+    this.hitFlash = new HitFlash(game);
     this.screen = new ScreenFx(game, this);
     this._wire();
   }
@@ -164,7 +166,17 @@ export class VfxSystem {
       if (!e.actor) return;
       if (e.body || e.slam || e.speed > 3) this.spawn('land_impact', { actor: e.actor, speed: e.speed, body: e.body, slam: e.slam, bounce: e.bounce });
     });
-    bus.on(EV.CHARGE, (e) => { if (e.actor && e.level) this.spawn('charge_glint', { actor: e.actor, level: e.level }); });
+    bus.on(EV.CHARGE, (e) => {
+      if (!e.actor || !e.level) return;
+      this.spawn('charge_glint', { actor: e.actor, level: e.level });
+      // Charge flashes (Hero.flash, whole body) are masked to a glow gathering around the weapon hand.
+      const a = e.actor, sock = a.model && a.model.sockets && (a.model.sockets.R || a.model.sockets.L);
+      if (sock) {
+        const wp = new THREE.Vector3();
+        this.hitFlash.hit(a, sock.getWorldPosition(wp), { radius: 0.3 + e.level * 0.08, gain: 1.0,
+          follow: () => sock.getWorldPosition(wp), until: () => a.chargeLevel > 0 && a.alive !== false });
+      }
+    });
     bus.on(EV.THROW, (e) => { if (e.actor) this.spawn('dust', { pos: e.actor.pos, amount: 0.6, groundY: this.groundY(e.actor) }); });
     bus.on(EV.FOOTSTEP, (e) => {
       const a = e.actor;
@@ -220,6 +232,7 @@ export class VfxSystem {
         this.tracked.splice(i--, 1);
       }
     }
+    this.hitFlash.render(dt);
     this.screen.render(frameDt);
   }
 
@@ -228,6 +241,7 @@ export class VfxSystem {
     this.emitters.length = 0; this.timers.length = 0;
     for (const tr of this.tracked) this.group.remove(tr.obj);
     this.tracked.length = 0;
+    this.hitFlash.clear();
   }
 
   dispose() {

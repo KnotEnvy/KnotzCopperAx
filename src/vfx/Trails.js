@@ -12,50 +12,72 @@ import * as THREE from 'three';
 import { EV } from '../core/EventBus.js';
 import { FOG_ADDITIVE } from './glsl.js';
 
-const MAX_TRAILS = 12, MAX_RAW = 14, SUB = 3, MAX_PTS = (MAX_RAW - 1) * SUB + 1;
+const MAX_TRAILS = 12, MAX_RAW = 14, SUB = 5, MAX_PTS = (MAX_RAW - 1) * SUB + 1;
 
-/** Per weapon kind: blade span along the weapon's long axis (0 = grip, 1 = tip), persistence, opacity. */
+/** Per weapon kind: blade span along the weapon's long axis (0 = grip, 1 = tip), persistence, opacity.
+ *  `span` = max ribbon width (m) at the head (next to the blade); the ribbon tapers to a point (`taper` exponent)
+ *  toward the tail, so a swing reads as a crescent swoosh, never a filled fan. */
 export const TRAIL_STYLES = {
-  greatsword: { base: 0.3, tip: 1.03, persist: 0.2, alpha: 0.9, width: 1, minSpeed: 3.5, fullSpeed: 10 },
-  sabre: { base: 0.5, tip: 1.02, persist: 0.13, alpha: 0.75, width: 1, minSpeed: 4, fullSpeed: 11 },
-  copperax: { base: 0.6, tip: 1.06, persist: 0.2, alpha: 0.95, width: 1, minSpeed: 3.5, fullSpeed: 10 },
-  club: { base: 0.45, tip: 1.0, persist: 0.1, alpha: 0.4, minSpeed: 4, fullSpeed: 10 },
-  default: { base: 0.4, tip: 1.0, persist: 0.1, alpha: 0.5, minSpeed: 4, fullSpeed: 10 },
+  greatsword: { base: 0.42, tip: 1.03, span: 0.55, taper: 1.25, persist: 0.26, alpha: 1.0, width: 1, minSpeed: 3.5, fullSpeed: 10 },
+  sabre: { base: 0.5, tip: 1.02, span: 0.36, taper: 1.4, persist: 0.17, alpha: 0.9, width: 1, minSpeed: 4, fullSpeed: 11 },
+  copperax: { base: 0.6, tip: 1.06, span: 0.45, taper: 1.3, persist: 0.24, alpha: 1.0, width: 1, minSpeed: 3.5, fullSpeed: 10 },
+  club: { base: 0.45, tip: 1.0, span: 0.26, taper: 1.6, persist: 0.1, alpha: 0.4, minSpeed: 4, fullSpeed: 10 },
+  default: { base: 0.4, tip: 1.0, span: 0.3, taper: 1.5, persist: 0.1, alpha: 0.5, minSpeed: 4, fullSpeed: 10 },
 };
 
+// Self-occlusion guard: each vertex carries its owner's head+torso capsule projected to view space
+// (body.xy = hips-end, body.zw = head-end, tuv.z = radius, all divided by -z). The fragment fades the ribbon to 0
+// inside that capsule, so a swing never paints over the wielder's own face/torso.
 const VERT = /* glsl */`
 attribute vec4 color;
-attribute vec2 tuv;
+attribute vec3 tuv;
+attribute vec4 body;
 varying vec4 vColor;
-varying vec2 vT;
+varying vec3 vT;
+varying vec4 vBody;
+varying vec3 vView;
 #include <fog_pars_vertex>
 void main() {
-  vColor = color; vT = tuv;
+  vColor = color; vT = tuv; vBody = body;
   vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+  vView = mvPosition.xyz;
   gl_Position = projectionMatrix * mvPosition;
   #include <fog_vertex>
 }`;
 const FRAG = /* glsl */`
 varying vec4 vColor;
-varying vec2 vT;   // x: 0 head → 1 tail, y: 0 base → 1 tip
+varying vec3 vT;   // x: 0 head → 1 tail, y: 0 inner → 1 tip edge, z: body capsule radius (projected)
+varying vec4 vBody;
+varying vec3 vView;
 #include <fog_pars_fragment>
 void main() {
   float v = vT.y, u = vT.x;
-  // Smear profile across the blade: transparent toward the grip, a luminous band near the edge, a thin hot
-  // leading line right at the tip edge; along the ribbon it falls off fast behind the head.
-  float edge = smoothstep(0.0, 0.6, v) * (1.0 - smoothstep(0.95, 1.0, v));
-  float body = pow(smoothstep(0.05, 0.95, v), 1.8);
-  float a = vColor.a * edge * body * (1.0 - u * 0.5);
+  // Crescent profile: feathered inner edge, luminous band toward the tip edge, a thin hot leading line; along
+  // the ribbon a soft onset at the blade (no hard straight wall) and a fast falloff behind the head.
+  float edge = smoothstep(0.0, 0.55, v) * (1.0 - smoothstep(0.93, 1.0, v));
+  float body = pow(smoothstep(0.02, 0.95, v), 1.6);
+  float onset = mix(0.35, 1.0, smoothstep(0.0, 0.07, u));
+  float a = vColor.a * edge * body * onset * (1.0 - u * 0.45);
+  // Owner head/torso capsule mask (projected space).
+  if (vT.z > 0.0) {
+    vec2 p = vView.xy / max(0.05, -vView.z);
+    vec2 ab = vBody.zw - vBody.xy;
+    float h = clamp(dot(p - vBody.xy, ab) / max(1e-6, dot(ab, ab)), 0.0, 1.0);
+    float d = length(p - vBody.xy - ab * h);
+    a *= smoothstep(vT.z * 0.8, vT.z * 1.45, d);
+  }
   if (a < 0.003) discard;
-  float hot = smoothstep(0.84, 0.97, v) * (1.0 - smoothstep(0.0, 0.35, u));
+  // r2: element-coloured body (HDR, blooms) + a THIN white-hot leading line, so the smear never reads as blade steel.
+  float hot = smoothstep(0.86, 0.985, v) * (1.0 - smoothstep(0.0, 0.5, u));
   float mx = max(vColor.r, max(vColor.g, vColor.b));
-  vec3 col = mix(vColor.rgb, vec3(mx * 1.15), hot * 0.7);
-  gl_FragColor = vec4(col * a, a * 0.12);
+  vec3 col = mix(vColor.rgb * 1.45, vec3(mx * 1.9), hot * 0.9);
+  gl_FragColor = vec4(col * a, a * 0.05);
   ${FOG_ADDITIVE}
 }`;
 
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _inv = new THREE.Matrix4(), _box = new THREE.Box3(), _m = new THREE.Matrix4();
-const _c = new THREE.Color();
+const _c = new THREE.Color(), _d = new THREE.Vector3(), _vd = new THREE.Vector3(), _tg = new THREE.Vector3(), _sd = new THREE.Vector3();
+const _h0 = new THREE.Vector3(), _h1 = new THREE.Vector3(), _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion();
 
 function catmull(p0, p1, p2, p3, t, out) {
   const t2 = t * t, t3 = t2 * t;
@@ -78,8 +100,9 @@ export class TrailSystem {
     const geo = new THREE.BufferGeometry();
     this.aPos = new THREE.BufferAttribute(new Float32Array(V * 3), 3).setUsage(THREE.DynamicDrawUsage);
     this.aCol = new THREE.BufferAttribute(new Float32Array(V * 4), 4).setUsage(THREE.DynamicDrawUsage);
-    this.aUv = new THREE.BufferAttribute(new Float32Array(V * 2), 2).setUsage(THREE.DynamicDrawUsage);
-    geo.setAttribute('position', this.aPos); geo.setAttribute('color', this.aCol); geo.setAttribute('tuv', this.aUv);
+    this.aUv = new THREE.BufferAttribute(new Float32Array(V * 3), 3).setUsage(THREE.DynamicDrawUsage);
+    this.aBody = new THREE.BufferAttribute(new Float32Array(V * 4), 4).setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute('position', this.aPos); geo.setAttribute('color', this.aCol); geo.setAttribute('tuv', this.aUv); geo.setAttribute('body', this.aBody);
     const idx = new Uint16Array(MAX_TRAILS * (MAX_PTS - 1) * 6);
     geo.setIndex(new THREE.BufferAttribute(idx, 1).setUsage(THREE.DynamicDrawUsage));
     geo.setDrawRange(0, 0);
@@ -208,7 +231,7 @@ export class TrailSystem {
         if (actor.removed || !run || run.done || (arm.move && run.def !== arm.move)) this.armed.delete(actor);
       }
     }
-    const pos = this.aPos.array, col = this.aCol.array, uv = this.aUv.array, idx = this.geo.index.array;
+    const pos = this.aPos.array, col = this.aCol.array, uv = this.aUv.array, bod = this.aBody.array, idx = this.geo.index.array;
     let v = 0, ii = 0;
     for (let k = 0; k < this.trails.length; k++) {
       const t = this.trails[k];
@@ -238,7 +261,15 @@ export class TrailSystem {
         const s0 = S[Math.max(0, i - 1)], s1 = S[i], s2 = S[i + 1], s3 = S[Math.min(n - 1, i + 2)];
         for (let j = 0; j < SUB; j++) {
           const u = j / SUB, q = P[np++];
-          catmull(s0.b, s1.b, s2.b, s3.b, u, q.b); catmull(s0.t, s1.t, s2.t, s3.t, u, q.t);
+          catmull(s0.b, s1.b, s2.b, s3.b, u, q.b);
+          // Blade vector rotates about the grip (slerp), so fast 60 Hz samples sweep a true arc instead of chords.
+          _h0.subVectors(s1.t, s1.b); _h1.subVectors(s2.t, s2.b);
+          const l0 = _h0.length(), l1 = _h1.length();
+          if (l0 > 1e-5 && l1 > 1e-5) {
+            _q0.setFromUnitVectors(_h0.multiplyScalar(1 / l0), _h1.multiplyScalar(1 / l1));
+            _q1.identity().slerp(_q0, u);
+            q.t.copy(_h0).applyQuaternion(_q1).multiplyScalar(l0 + (l1 - l0) * u).add(q.b);
+          } else catmull(s0.t, s1.t, s2.t, s3.t, u, q.t);
           q.age = s1.age + (s2.age - s1.age) * u; q.sp = s1.sp + (s2.sp - s1.sp) * u;
         }
       }
@@ -247,18 +278,41 @@ export class TrailSystem {
       const c0 = _c.set(st.col0), r0 = c0.r, g0 = c0.g, b0 = c0.b;
       const c1 = _c.set(st.col1), r1 = c1.r, g1 = c1.g, b1 = c1.b;
       const v0 = v;
+      const cam = this.game.camera;
+      const bc = this._bodyCapsule(t, cam); // [ax, ay, bx, by, r] projected, r = 0 → no mask
+      const span = st.span ?? 0.35, taper = st.taper ?? 1.4;
       for (let i = 0; i < np; i++) {
         const q = P[i];
         const u = Math.min(1, q.age / persist);
         const velK = Math.min(1, Math.max(0, (q.sp - st.minSpeed) / (st.fullSpeed - st.minSpeed)));
-        const al = st.alpha * 0.75 * (1 - u) ** 2 * velK * (i === 0 ? 0.6 : 1);
-        _b.copy(q.b).lerp(q.t, u * 0.55); // tail thins toward the tip edge
-        const cr = r0 + (r1 - r0) * Math.min(1, u * 2.4), cg = g0 + (g1 - g0) * Math.min(1, u * 2.4), cb = b0 + (b1 - b0) * Math.min(1, u * 2.4);
+        const al = Math.min(1, st.alpha * 1.05 * (1 - u) ** 1.7 * velK * (i === 0 ? 0.6 : 1));
+        // Tapered ribbon: the outer edge follows the tip path; the inner edge sits `w` in from the tip toward the
+        // blade (widest at the head, a point at the tail). When the swing plane turns edge-on to the camera the
+        // inner direction bends toward the camera-facing side vector so the ribbon keeps a readable width.
+        _d.subVectors(q.b, q.t); const bl = _d.length(); if (bl > 1e-5) _d.multiplyScalar(1 / bl); else _d.set(0, -1, 0);
+        const w = Math.min(bl, span) * (1 - u) ** taper;
+        if (cam) {
+          _vd.subVectors(q.t, cam.position).normalize();
+          const qa = P[Math.max(0, i - 1)].t, qb = P[Math.min(np - 1, i + 1)].t;
+          _tg.subVectors(qa, qb);
+          _sd.crossVectors(_tg, _vd);
+          const sl = _sd.length();
+          if (sl > 1e-6) {
+            _sd.multiplyScalar(1 / sl); if (_sd.dot(_d) < 0) _sd.negate();
+            const dv = _d.dot(_vd), f = Math.sqrt(Math.max(0, 1 - dv * dv)); // on-screen fraction of the inner dir
+            const k = Math.min(1, Math.max(0, (0.6 - f) / 0.4));
+            if (k > 0) _d.lerp(_sd, k * k * (3 - 2 * k)).normalize();
+          }
+        }
+        _b.copy(q.t).addScaledVector(_d, w);
+        const cu = Math.min(1, 0.5 + u * 1.5); // element tint from the head on (white only on the hot edge)
+        const cr = r0 + (r1 - r0) * cu, cg = g0 + (g1 - g0) * cu, cb = b0 + (b1 - b0) * cu;
         for (let e = 0; e < 2; e++) {
           const p = e ? q.t : _b;
           pos[v * 3] = p.x; pos[v * 3 + 1] = p.y; pos[v * 3 + 2] = p.z;
           col[v * 4] = cr; col[v * 4 + 1] = cg; col[v * 4 + 2] = cb; col[v * 4 + 3] = al;
-          uv[v * 2] = u; uv[v * 2 + 1] = e;
+          uv[v * 3] = u; uv[v * 3 + 1] = e; uv[v * 3 + 2] = bc[4];
+          bod[v * 4] = bc[0]; bod[v * 4 + 1] = bc[1]; bod[v * 4 + 2] = bc[2]; bod[v * 4 + 3] = bc[3];
           v++;
         }
       }
@@ -269,8 +323,32 @@ export class TrailSystem {
       }
     }
     this.geo.setDrawRange(0, ii);
-    for (const at of [this.aPos, this.aCol, this.aUv]) { at.clearUpdateRanges(); at.addUpdateRange(0, Math.max(1, v) * at.itemSize); at.needsUpdate = true; }
+    for (const at of [this.aPos, this.aCol, this.aUv, this.aBody]) { at.clearUpdateRanges(); at.addUpdateRange(0, Math.max(1, v) * at.itemSize); at.needsUpdate = true; }
     this.geo.index.clearUpdateRanges(); this.geo.index.addUpdateRange(0, Math.max(1, ii)); this.geo.index.needsUpdate = true;
+  }
+
+  /** Owner's hips→head capsule in projected view space ([ax, ay, bx, by, r]; r = 0 disables the mask). */
+  _bodyCapsule(t, cam) {
+    const out = t._bc || (t._bc = [0, 0, 0, 0, 0]);
+    out[4] = 0;
+    if (!cam || t.style.selfMask === false) return out;
+    if (t._hipN === undefined) {
+      const bones = t.actor.model && t.actor.model.rigInfo && t.actor.model.rigInfo.bones;
+      t._hipN = (bones && bones.get('hips')?.node) || null;
+      t._headN = (bones && bones.get('head')?.node) || null;
+    }
+    if (!t._hipN || !t._headN) return out;
+    t._hipN.getWorldPosition(_h0); t._headN.getWorldPosition(_h1);
+    const L = _h0.distanceTo(_h1);
+    if (L < 0.05) return out;
+    _h0.y += L * 0.12; _h1.y += L * 0.3; // torso starts above the belt; include the crown of the head
+    const r = L * 0.34;
+    cam.updateMatrixWorld();
+    _h0.applyMatrix4(cam.matrixWorldInverse); _h1.applyMatrix4(cam.matrixWorldInverse);
+    const z0 = Math.max(0.05, -_h0.z), z1 = Math.max(0.05, -_h1.z);
+    out[0] = _h0.x / z0; out[1] = _h0.y / z0; out[2] = _h1.x / z1; out[3] = _h1.y / z1;
+    out[4] = r / ((z0 + z1) * 0.5);
+    return out;
   }
 
   clear() { this.trails.length = 0; this.armed.clear(); this.geo.setDrawRange(0, 0); }

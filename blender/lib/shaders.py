@@ -99,7 +99,7 @@ def p_skin(c, pal):
     lips = c.paint("lips")
     rgb = mix(rgb, pal.get("lips", srgb(150, 78, 66)), 0.75 * lips)
     scar = c.paint("scar")
-    rgb = mix(rgb, pal.get("scar", srgb(206, 150, 128)), 0.85 * np.clip(scar * 1.2, 0, 1))
+    rgb = mix(rgb, pal.get("scar", srgb(206, 150, 128)), 0.7 * np.clip(scar * 1.2, 0, 1))
     # painted brow hair: fine strands along x (the sculpted brow sits on top; this gives a hairy, soft edge)
     bp = c.paint("browpaint")
     if bp.any():
@@ -109,7 +109,7 @@ def p_skin(c, pal):
     tat = c.paint("tattoo")
     if tat.any():
         rgb = mix(rgb, pal.get("tattoo", srgb(40, 50, 70)), 0.85 * tat)
-    rough = pal.get("skin_rough", 0.56) - 0.1 * c.paint("oily") + 0.08 * st - 0.14 * lips - 0.2 * scar + 0.04 * n2 + 0.2 * bp
+    rough = pal.get("skin_rough", 0.56) - 0.1 * c.paint("oily") + 0.08 * st - 0.14 * lips - 0.06 * scar + 0.04 * n2 + 0.2 * bp
     return out(c.n, rgb, np.clip(rough, 0.25, 0.9))
 
 
@@ -243,10 +243,10 @@ def p_leather(c, pal, key="leather"):
     n2 = c.noise(55.0, 2, 32)
     rgb *= (1.0 + 0.16 * n1 + 0.06 * n2)[:, None]
     wear = np.clip(c.ridge * 1.3 + 0.25 * smooth01(n2, 0.3, 0.8), 0, 1)
-    rgb = mix(rgb, worn, 0.55 * wear)
+    rgb = mix(rgb, worn, 0.42 * wear)       # r2: 0.55 + a light grime lifted boots to mid-brown (same value as skin)
     rgb = mix(rgb, rgb * 0.5, 0.75 * c.cav)
     grime = smooth01(-c.P[:, 2], -c.x.get("z_knee", 0.5), -0.1) * 0.25
-    rgb = mix(rgb, srgb(60, 48, 40), grime)
+    rgb = mix(rgb, srgb(24, 19, 16), grime)
     rough = 0.62 + 0.12 * n1 - 0.12 * wear
     return out(c.n, rgb, np.clip(rough, 0.3, 0.9))
 
