@@ -5,6 +5,9 @@
     "art-pipeline-brann",
     "lookdev-stage1",
     "anim-movesets",
-    "vfx-hitfx"
+    "vfx-hitfx",
+    "hero-seraphine",
+    "magic-vfx",
+    "ui-flow"
   ]
 }

@@ -1,21 +1,27 @@
 // Flow (game.flow): the arcade state machine (DESIGN §7)
-//   boot → title ⇄ attract (AI demo after idle) → select → stage(1) → bonus → stage(2) → … → stage(5) → ending
-//   → highscore → title,   plus gameover (all players out) and duel.
-// Each state is { enter(flow, data), exit?(flow), update?(flow, dt) }. Extend/replace states with
-// flow.define({ name: {...} }) — the UI agent owns the screens they show, the ending/highscore agent replaces those.
+//   boot → title ⇄ attract (AI demo after idle, DEMO PLAY banner) → select (3D skeletal hands) → map (route to
+//   stage 1) → stage(1) → tally → bonus camp → map → stage(2) → … → stage(5) → tally → ending → ranking → highscore
+//   → title;  gameover (all players out) → ranking → highscore → title;  duel (select → gauntlet);  hall (view scores).
+//   Pause: START during a stage (flow.pause()/resume()) freezes the sim via game.freeze and shows ui 'pause'.
+// Each state is { enter(flow, data), exit?(flow), update?(flow, dt) }. Extend/replace states with flow.define({...}).
+// Also installs game.stats (RunStats) and applies saved Settings (volume, difficulty).
 import { EV } from '../core/EventBus.js';
 import { registries } from '../core/registries.js';
 import { HERO_IDS } from '../core/config.js';
 import { startStage, resetStage } from './StageRunner.js';
 import { reportError } from '../core/log.js';
+import { RunStats } from './RunStats.js';
+import * as Settings from './Settings.js';
 
 /** Arcade order: action stages with a Thieves' Night camp after stages 1–4 (DESIGN §10). */
 export const ARCADE_SEQUENCE = ['1', 'bonus', '2', 'bonus', '3', 'bonus', '4', 'bonus', '5'];
 /** Seconds of title-screen idle before the attract demo starts, and how long the demo runs. */
 export const ATTRACT_IDLE = 25;
 export const ATTRACT_LENGTH = 45;
+const PAUSE_FREEZE = 1e9;
 
 const norm = (s) => String(s).replace(/^stage/, '');
+const isAction = (id) => /^[1-5]$/.test(norm(id));
 
 export class Flow {
   constructor(game) {
@@ -26,11 +32,22 @@ export class Flow {
     this.data = null;
     this.seqIndex = 0;
     this.picks = [];
+    this.mode = 'arcade';
     this.stateTime = 0;
+    this.paused = false;
     this.states = defaultStates();
+    try { game.stats = new RunStats(game); game.addSystem(game.stats); } catch (e) { reportError('flow.stats', e); }
+    try { Settings.apply(game); } catch (e) { reportError('flow.settings', e); }
     this.scope = game.bus.scope();
     this.scope.on(EV.STAGE_CLEAR, () => this.onStageClear());
-    this.scope.on(EV.GAME_OVER, () => this.go('gameover'));
+    this.scope.on(EV.GAME_OVER, () => { if (this.state === 'stage') this.go('gameover'); });
+    this._startGuard = -1;
+    this.scope.on(EV.CONTINUE_TAKEN, () => { this._startGuard = game.tick; });
+    this.scope.on(EV.PLAYER_JOIN, () => { this._startGuard = game.tick; });
+    this.scope.on(EV.BOSS_INTRO, (e) => {
+      const b = e.boss || {}; const d = b.def || {};
+      if (game.ui && game.ui.bossCard) game.ui.bossCard((d.name || b.name || 'BOSS').toUpperCase(), d.title || d.epithet || b.title || '');
+    });
   }
 
   define(states) { Object.assign(this.states, states); }
@@ -40,6 +57,7 @@ export class Flow {
     const prev = this.state;
     const s = this.states[name];
     if (!s) { reportError('flow', new Error(`unknown flow state '${name}'`)); return; }
+    if (this.paused) this.resume();
     try { if (this.states[prev] && this.states[prev].exit) this.states[prev].exit(this, name); } catch (e) { reportError(`flow:${prev}.exit`, e); }
     this.state = name;
     this.data = data;
@@ -50,23 +68,65 @@ export class Flow {
     await this.game.track(p);
   }
 
-  /** Stage cleared → next entry of the arcade sequence (direct ?mode=stage URLs continue from their stage). */
+  // ------------------------------------------------------------------ pause
+  async pause(player = 0) {
+    const g = this.game;
+    if (this.paused || this.state !== 'stage') return;
+    this.paused = true;
+    this._freezeBefore = g.freeze;
+    g.freeze = PAUSE_FREEZE;
+    g.input.releaseAll && g.input.releaseAll();
+    if (g.audio && g.audio.duck) g.audio.duck(0.6, 0.2);
+    await g.ui.show('pause', {
+      player,
+      onResume: () => this.resume(),
+      onOptions: () => g.ui.show('options', { onClose: () => g.ui.hide('options') }),
+      onQuit: () => { this.resume(); this.go('title'); },
+    });
+  }
+
+  resume() {
+    if (!this.paused) return;
+    this.paused = false;
+    const g = this.game;
+    g.ui.hide('options'); g.ui.hide('pause');
+    if (g.freeze >= PAUSE_FREEZE - 1e6) g.freeze = 0;
+  }
+
+  /** Stage cleared → tally (action stages) → next entry of the arcade sequence. */
   onStageClear() {
     if (this.state !== 'stage') return;
     const g = this.game;
+    const stageId = this.data && this.data.stage;
     g.after(150, () => {
       if (this.state !== 'stage') return;
       if (this.seqIndex < 0) return; // stage not part of the arcade run (test / duel): stay
-      this.seqIndex++;
-      if (this.seqIndex >= ARCADE_SEQUENCE.length) this.go('ending');
-      else this.go('stage', { stage: ARCADE_SEQUENCE[this.seqIndex], players: this.picks });
+      if (isAction(stageId)) this.go('tally', { stage: stageId });
+      else this.advance();
     });
+  }
+
+  /** Move to the next arcade-sequence entry (map interlude before each action stage after a camp). */
+  advance() {
+    this.seqIndex++;
+    if (this.seqIndex >= ARCADE_SEQUENCE.length) { this.go('ending'); return; }
+    const next = ARCADE_SEQUENCE[this.seqIndex];
+    if (isAction(next)) this.go('map', { from: Number(next) - 1, to: Number(next), then: { stage: next, players: this.picks } });
+    else this.go('stage', { stage: next, players: this.picks });
   }
 
   update(dt) {
     this.stateTime += dt;
     const s = this.states[this.state];
     if (s && s.update) s.update(this, dt);
+    // START during play = pause (not for bots, not the press that continued / dropped in this tick).
+    if (this.state === 'stage' && !this.paused && this.game.tick !== this._startGuard && this.game.tick !== this._startGuard + 1) {
+      const sess = this.game.session, ins = this.game.input.players;
+      for (let i = 0; i < ins.length; i++) {
+        const p = sess && sess.players[i];
+        if (p && p.active && !p.bot && !p.out && p.continueTimer < 0 && ins[i].pressed('start')) { this.game.track(this.pause(i)); break; }
+      }
+    }
   }
 
   dispose() { this.scope.dispose(); }
@@ -82,24 +142,44 @@ async function backdrop(g) {
   g.cameraRig.snap();
 }
 
+async function heroDefs() { return (await Promise.all(HERO_IDS.map((id) => registries.heroes.load(id)))).filter(Boolean); }
+
+/** After a run: ranking → highscore entry → title. */
+function endRun(flow) {
+  const g = flow.game;
+  if (g.stats) g.stats.close();
+  const players = g.session.players.filter((p) => p.active && !p.bot).map((p) => p.index);
+  flow.go('ranking', { players: players.length ? players : [0] });
+}
+
 function defaultStates() {
   return {
     boot: { enter() {} },
     title: {
-      async enter(flow) {
+      async enter(flow, data) {
         const g = flow.game;
         resetStage(g);
         g.session.reset();
+        if (g.stats) g.stats.beginRun();
+        Settings.apply(g);
         await backdrop(g);
-        await g.ui.show('title', { onSelect: (mode, player) => flow.go(mode === 'duel' ? 'duel' : mode === 'options' ? 'title' : 'select', { player }) });
+        const open = (id) => g.ui.show(id, { onClose: () => g.ui.hide(id) });
+        await g.ui.show('title', {
+          skipPress: !!(data && data.menu),
+          onSelect: (mode, player) => {
+            if (mode === 'options') open('options');
+            else if (mode === 'highscores') flow.go('hall');
+            else { flow.mode = mode === 'duel' ? 'duel' : 'arcade'; flow.go('select', { player }); }
+          },
+        });
       },
       update(flow, dt) {
         const g = flow.game, r = g.cameraRig;
         r.focus.x += dt * 0.6; r.prevFocus.x = r.focus.x;
-        if (g.input.players.some((p) => ['start', 'light', 'jump', 'up', 'down'].some((a) => p.pressed(a)))) flow.stateTime = 0;
-        if (flow.stateTime > ATTRACT_IDLE && !g.params.capture) flow.go('attract');
+        if (g.input.players.some((p) => ['start', 'light', 'jump', 'up', 'down', 'left', 'right'].some((a) => p.pressed(a)))) flow.stateTime = 0;
+        if (flow.stateTime > ATTRACT_IDLE && !g.params.capture && !g.ui.screens.has('options')) flow.go('attract');
       },
-      exit(flow) { flow.game.ui.hide('title'); flow.game.cameraRig.clearDrama(); },
+      exit(flow) { flow.game.ui.hide('title'); flow.game.ui.hide('options'); flow.game.cameraRig.clearDrama(); },
     },
     /** Attract mode: AI demo play (two bots) until START or timeout. */
     attract: {
@@ -111,30 +191,55 @@ function defaultStates() {
         const players = [{ player: 0, heroId: 'brann', bot: true, magic: 3 }, { player: 1, heroId: 'gorrim', bot: true, magic: 2 }];
         for (const p of players) g.session.join(p.player, p.heroId, { bot: true });
         await startStage(g, { stage: '1', players, card: false });
-        g.ui.toast('DEMO PLAY — PRESS START', ATTRACT_LENGTH);
+        g.ui.demo(true);
       },
       update(flow) {
         const g = flow.game;
-        if (flow.stateTime > ATTRACT_LENGTH || g.input.players.some((p) => p.pressed('start'))) flow.go('title');
+        if (flow.stateTime > ATTRACT_LENGTH) flow.go('hall', { attract: true });
+        else if (g.input.players.some((p) => p.pressed('start'))) flow.go('title', { menu: true });
       },
-      exit(flow) { flow.game.session.autoContinue = false; },
+      exit(flow) { flow.game.session.autoContinue = false; flow.game.ui.demo(false); },
+    },
+    /** Hall of Legends (view-only high scores): from the title menu or as the attract loop's second half. */
+    hall: {
+      async enter(flow, data) {
+        const g = flow.game;
+        resetStage(g); await backdrop(g);
+        await g.ui.show('highscore', { entries: [], hold: data && data.attract ? 10 : 30, onDone: () => flow.go('title', { menu: !(data && data.attract) }) });
+      },
+      update(flow) { const g = flow.game, r = g.cameraRig; r.focus.x += 0.01; r.prevFocus.x = r.focus.x; },
+      exit(flow) { flow.game.ui.hide('highscore'); flow.game.cameraRig.clearDrama(); },
     },
     select: {
-      async enter(flow) {
+      async enter(flow, data) {
         const g = flow.game;
-        const heroes = (await Promise.all(HERO_IDS.map((id) => registries.heroes.load(id)))).filter(Boolean);
+        resetStage(g);
+        const heroes = await heroDefs();
         await g.ui.show('select', {
-          heroes,
+          heroes, player: (data && data.player) || 0,
+          onBack: () => flow.go('title', { menu: true }),
           onConfirm: (picks) => {
             flow.picks = picks.map((p) => ({ player: p.player, heroId: p.heroId, bot: false }));
             g.session.reset();
             for (const p of flow.picks) g.session.join(p.player, p.heroId);
+            if (g.stats) g.stats.beginRun();
+            if (flow.mode === 'duel') { flow.seqIndex = -1; flow.go('stage', { stage: 'duel', players: flow.picks.slice(0, 1) }); return; }
             flow.seqIndex = 0;
-            flow.go('stage', { stage: ARCADE_SEQUENCE[0], players: flow.picks });
+            flow.go('map', { from: 0, to: 1, then: { stage: ARCADE_SEQUENCE[0], players: flow.picks } });
           },
         });
       },
       exit(flow) { flow.game.ui.hide('select'); },
+    },
+    /** Parchment-map interlude: route animates to the next location, then the stage starts. */
+    map: {
+      async enter(flow, data) {
+        const g = flow.game;
+        resetStage(g);
+        g.renderer.lighting.apply({ sky: { top: '#050302', horizon: '#0a0604', bottom: '#050302', sunGlow: 0 }, fog: { color: '#050302', near: 1, far: 2 } });
+        await g.ui.show('map', { from: data.from, to: data.to, onDone: () => flow.go('stage', data.then) });
+      },
+      exit(flow) { flow.game.ui.hide('map'); },
     },
     stage: {
       async enter(flow, data) {
@@ -144,29 +249,70 @@ function defaultStates() {
         // Beasts are lost between stages and fresh credits keep their score (session persists).
         await startStage(g, { stage: data.stage, players: data.players, screen: data.screen || 0 });
       },
+      exit(flow) { flow.resume(); },
     },
-    duel: {
+    /** Stage-clear tally over the cleared stage; bonuses are banked into the session score. */
+    tally: {
       async enter(flow) {
         const g = flow.game;
-        flow.picks = [{ player: 0, heroId: 'brann', bot: false }];
-        flow.seqIndex = -1;
-        g.session.reset();
-        g.session.join(0, 'brann');
-        await startStage(g, { stage: 'duel', players: flow.picks });
+        g.ui.go(false);
+        const rec = g.stats && g.stats.cur;
+        if (!rec) { flow.advance(); return; }
+        const players = g.session.players.filter((p) => p.active).map((p) => p.index);
+        await g.ui.show('tally', {
+          rec, players,
+          onDone: (res) => {
+            for (const r of res) g.session.addScore(r.player, r.bonus, 'tally');
+            rec.ratings = res;
+            if (norm(rec.id) === '5') { g.ui.hide('tally'); flow.go('ending'); } else flow.advance();
+          },
+        });
       },
+      exit(flow) { flow.game.ui.hide('tally'); },
+    },
+    duel: {
+      async enter(flow) { flow.mode = 'duel'; flow.go('select', { player: 0 }); },
     },
     ending: {
       async enter(flow) {
         const g = flow.game;
-        g.ui.card('THE COPPER AX IS RESTORED', 'THE END', 6);
-        g.after(60 * 7, () => flow.go('highscore'));
+        g.ui.card('THE COPPER AX IS RESTORED', 'THE END', 6, { big: true });
+        g.after(60 * 7, () => { if (flow.state === 'ending') endRun(flow); });
       },
     },
-    highscore: {
-      async enter(flow) { resetStage(flow.game); await backdrop(flow.game); flow.game.ui.card('HALL OF LEGENDS', 'HIGH SCORES', 4); flow.game.after(60 * 5, () => flow.go('title')); },
-    },
     gameover: {
-      async enter(flow) { flow.game.ui.go(false); flow.game.ui.card('YOUR LEGEND ENDS HERE', 'GAME OVER', 5.5, { big: true }); flow.game.after(60 * 6, () => flow.go('title')); },
+      async enter(flow) {
+        const g = flow.game;
+        g.ui.go(false);
+        // Whatever stage the run died on, the GAME OVER moment is graded into the same firelit ashen dusk as the
+        // title / select / tally screens (the next stage load or the ranking ledger re-applies its own lighting).
+        try { g.renderer.lighting.apply({ base: 'ashen-dusk', exposure: 0.9 }); } catch (e) { /* lighting optional */ }
+        g.ui.card('YOUR LEGEND ENDS HERE', 'GAME OVER', 5.5, { big: true });
+        g.after(60 * 6, () => { if (flow.state === 'gameover') endRun(flow); });
+      },
+    },
+    /** YOUR STRENGTH / CLASS ledger. */
+    ranking: {
+      async enter(flow, data) {
+        const g = flow.game;
+        const heroes = {}; for (const p of g.session.players) if (p.active) heroes[p.index] = p.heroId;
+        const snapshot = g.session.players.map((p) => ({ ...p, actor: null }));
+        resetStage(g);
+        g.renderer.lighting.apply({ sky: { top: '#050302', horizon: '#0a0604', bottom: '#050302', sunGlow: 0 }, fog: { color: '#050302', near: 1, far: 2 } });
+        await g.ui.show('ranking', { run: g.stats ? g.stats.run : null, players: data.players, heroes, onDone: () => {
+          const reached = g.stats && g.stats.run.stages.length ? g.stats.run.stages[g.stats.run.stages.length - 1].id : '1';
+          flow.go('highscore', { entries: snapshot.filter((p) => p.active && !p.bot).map((p) => ({ player: p.index, score: p.score, hero: p.heroId, stage: reached })) });
+        } });
+      },
+      exit(flow) { flow.game.ui.hide('ranking'); },
+    },
+    highscore: {
+      async enter(flow, data) {
+        const g = flow.game;
+        resetStage(g); await backdrop(g);
+        await g.ui.show('highscore', { entries: (data && data.entries) || [], onDone: () => flow.go('title') });
+      },
+      exit(flow) { flow.game.ui.hide('highscore'); flow.game.cameraRig.clearDrama(); },
     },
   };
 }

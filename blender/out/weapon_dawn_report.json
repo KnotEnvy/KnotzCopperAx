@@ -1,0 +1,25 @@
+{
+  "asset": "weapon_dawn",
+  "device": "OPTIX",
+  "res": 1024,
+  "parts": {
+    "blade_lo": 310,
+    "hilt_lo": 1700
+  },
+  "uv_fill": 0.23198821220205154,
+  "tris": 2010,
+  "nodes": {
+    "grip_main": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "blade_tip": [
+      -0.05000000074505806,
+      0.0,
+      0.7960000038146973
+    ]
+  },
+  "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\weapon_dawn.glb",
+  "seconds": 267.9966313838959
+}

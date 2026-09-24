@@ -8,8 +8,14 @@ export const cnt = (vfx, n) => Math.max(1, Math.round(n * vfx.scale));
 export const arr = (p) => [p.x, p.y, p.z];
 
 /** Tight hot core glow (the "contact point"). size = diameter in metres. */
-export function coreGlow(vfx, p, { size = 0.35, color = '#fff4e0', tail = '#ffb060', intensity = 2.2, life = 0.07, hold = 0 } = {}) {
-  vfx.shape.emit({ shape: 'glow', pos: arr(p), size: [size, size], grow: [0.7, 1.15], life, hold, color: [color, tail], intensity, p0: [2.6, 0.9] });
+export function coreGlow(vfx, p, { size = 0.35, color = '#fff4e0', tail = '#ffb060', intensity = 2.2, life = 0.07, hold = 0, core = 0.4 } = {}) {
+  vfx.shape.emit({ shape: 'glow', pos: arr(p), size: [size, size], grow: [0.7, 1.15], life, hold, color: [color, tail], intensity, p0: [2.6, core] });
+}
+
+/** Angular comic impact burst (straight-edged spikes, hollows out from the centre — no white blob). */
+export function impactBurst(vfx, p, { size = 1.6, spikes = 7, valley = 0.42, color = ['#ffc450', '#d8400a'], intensity = 1.5, life = 0.16, hold = 0, rot = null, stretch = 1, occ } = {}) {
+  vfx.shape.emit({ shape: 'burst', pos: arr(p), size: [size * stretch, size], grow: [0.7, 1.12], ease: 'out', life, hold, rot: rot ?? vfx.rng.range(0, Math.PI),
+    color, intensity, alpha: [1, 0], p0: [spikes, valley, 0.12, 0], p1: [spikes, valley * 0.8, 0.06, 0.88], seed: vfx.rng.range(0, 1), occ });
 }
 
 /** Directional spark spray: streaks in a cone around `dir` (unit Vector3-like). */

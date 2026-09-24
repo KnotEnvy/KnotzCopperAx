@@ -39,6 +39,9 @@ export async function spawnPlayerHero(game, p, { x = null, z = null, dropIn = fa
   return hero;
 }
 
+/** Title-card wording (UI copy) for stage names that read better with an article. */
+const CARD_NAMES = { 'Ashen Wilds': 'The Ashen Wilds' };
+
 export async function startStage(game, { stage = '1', players = [], screen = 0, script = true, card = true } = {}) {
   resetStage(game);
   const mod = await game.levels.load(stage, { script });
@@ -54,7 +57,7 @@ export async function startStage(game, { stage = '1', players = [], screen = 0, 
   game.cameraRig.snap();
   if (game.ui) {
     game.ui.hud.show(true);
-    if (card && mod.name) game.ui.card(mod.subtitle || '', mod.name, 2.8);
+    if (card && mod.name) game.ui.card(mod.subtitle || '', CARD_NAMES[mod.name] || mod.name, 3.2);
   }
   game.levels.start(screen);
   return { stage: mod, heroes };

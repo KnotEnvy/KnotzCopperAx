@@ -13,10 +13,14 @@
 // Determinism: spell books are preloaded (and game.track()ed) when a hero spawns, so cast() runs synchronously:
 // magicCast is emitted on the tick the hero enters the cast, under the manual clock and in live play alike.
 //   ctx.drama(opts) → handle (camera pull-back; see CameraRig.drama) · ctx.darken(amount, seconds) (world dim)
-//   ctx.slowmo(scale, hold) · ctx.shake(t) · ctx.flash({ color, strength, duration })
+//   ctx.slowmo(scale, hold) · ctx.shake(t) · ctx.flash({ color, strength, duration }) · ctx.darkHold(amount) → release()
+// magic-vfx r1: game.magic.spellLight(hero, color, intensity) (caster lit by the spell), game.magic.cutIn (T3+ face
+// close-up inset, CutIn.js), Knot Surge (2 heroes cast within 0.5 s → knotSurge.js). Spell books use SpellKit.js.
 import { registries } from '../core/registries.js';
 import { EV } from '../core/EventBus.js';
 import { reportError } from '../core/log.js';
+import * as THREE from 'three';
+import { CutIn } from './CutIn.js';
 
 /** Canon damage each enemy takes from one cast, by tier (index 1..6; DESIGN §2). */
 export const TIER_DAMAGE = Object.freeze([0, 4, 8, 16, 24, 32, 40]);
@@ -30,6 +34,17 @@ export class MagicSystem {
     this.active = null;
     this._dark = { t: 0, dur: 0, amount: 0 };
     this._preloaded = new Map();
+    // Spell light: the caster is lit by the spell while the world darkens. Created up-front (intensity 0) so the
+    // first cast never changes the scene's light count (no shader recompile hitch).
+    this.light = new THREE.PointLight(0xffc080, 0, 7, 1.6);
+    this.light.castShadow = false;
+    this.light.name = 'magic_spellLight';
+    this._light = { hero: null, target: 0, cur: 0 };
+    if (game.scene) game.scene.add(this.light);
+    this.cutIn = null;
+    try { this.cutIn = new CutIn(game); } catch (e) { reportError('magic.cutIn', e); }
+    this._recent = [];   // [{ hero, tick }] for the 2P Knot Surge window
+    this.surges = 0;
     // Preload a hero's spell book the moment the hero exists (tracked, so __KCA.advance waits for it).
     game.bus.on(EV.SPAWN, ({ actor } = {}) => {
       if (actor && actor.kind === 'hero' && actor.def && actor.def.magic) this.preload([actor.def.magic.spell || actor.typeId]);
@@ -77,6 +92,7 @@ export class MagicSystem {
       },
       drama: (opts) => (g.cameraRig ? g.cameraRig.drama(opts) : { release() {} }),
       darken: (amount = 0.45, seconds = 1) => { this._dark = { t: 0, dur: seconds, amount }; },
+      darkHold: (amount) => this.darkHold(amount),
       slowmo: (scale, hold) => g.slowmo(scale, hold),
       shake: (t) => g.cameraRig && g.cameraRig.shake(t),
       flash: ({ color = '#ffffff', strength = 0.6, duration = 0.3 } = {}) => g.renderer && g.renderer.post && g.renderer.post.pulse({ flash: strength, flashColor: color, duration }),
@@ -97,7 +113,26 @@ export class MagicSystem {
     return this.game.track(this.preload([id]).then(([b]) => this._run(hero, def, b, tier)));
   }
 
+  /** Hold the world darkened until the returned release() (the stronger of overlapping holds wins). */
+  darkHold(amount = 0.4) {
+    const d = { t: 0, dur: 1e9, amount: Math.max(amount, this._dark.dur > 0 && this._dark.t < this._dark.dur ? this._dark.amount : 0) };
+    this._dark = d;
+    return () => { if (this._dark === d) d.dur = Math.min(d.dur, d.t); };
+  }
+
+  /** Light `hero` with the spell (colour, intensity; 0 fades it out). */
+  spellLight(hero, color, intensity) {
+    this._light.hero = hero; this._light.target = intensity;
+    if (intensity > 0) this.light.color.set(color);
+  }
+
   async _run(hero, def, book, tier) {
+    // 2P Knot Surge: a second hero casting within 0.5 s (30 ticks) of another's cast braids the two spells.
+    const now = this.game.tick;
+    this._recent = this._recent.filter((c) => now - c.tick <= 30 && c.hero !== hero);
+    const partner = this._recent.find((c) => c.hero.kind === 'hero' && c.hero.alive !== false);
+    this._recent.push({ hero, tick: now, tier });
+    if (partner) { this._recent = []; this.knotSurge(partner.hero, hero, partner.tier, tier); }
     const t = Math.min(tier, book ? book.maxTier || tier : tier);
     this.game.bus.emit(EV.MAGIC_CAST, { hero, tier: t, spell: def.spell, damage: tierDamage(t) });
     this.active = { hero, tier: t };
@@ -110,7 +145,26 @@ export class MagicSystem {
 
   update() {}
 
+  /** Combined team spell (both heroes' elements braided into one screen-wide knot). Runs alongside both casts. */
+  async knotSurge(a, b, ta = 1, tb = 1) {
+    this.surges++;
+    this.game.bus.emit('magic:knotSurge', { heroes: [a, b] });
+    try {
+      const mod = await import('./knotSurge.js');
+      await mod.default(this.ctx(b, Math.max(ta, tb)), a, b);
+    } catch (e) { reportError('magic.knotSurge', e); }
+  }
+
   render(alpha, frameDt) {
+    // Spell light follows its caster (chest height, toward the camera) and eases in/out.
+    const L = this._light;
+    L.cur += (L.target - L.cur) * Math.min(1, frameDt * 8);
+    if (L.hero && !L.hero.removed && L.cur > 0.01) {
+      const h = L.hero;
+      this.light.position.set(h.pos.x + (h.facing || 1) * 0.5, h.pos.y + 1.7, h.pos.z + 1.3);
+      this.light.intensity = L.cur;
+    } else this.light.intensity = 0;
+    if (this.cutIn) this.cutIn.update(frameDt);
     // World darkening envelope for cinematic casts (ease in 0.15 s, hold, ease out 0.3 s).
     const d = this._dark;
     const r = this.game.renderer;

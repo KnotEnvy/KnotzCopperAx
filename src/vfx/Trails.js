@@ -19,7 +19,7 @@ const MAX_TRAILS = 12, MAX_RAW = 14, SUB = 5, MAX_PTS = (MAX_RAW - 1) * SUB + 1;
  *  toward the tail, so a swing reads as a crescent swoosh, never a filled fan. */
 export const TRAIL_STYLES = {
   greatsword: { base: 0.42, tip: 1.03, span: 0.55, taper: 1.25, persist: 0.26, alpha: 1.0, width: 1, minSpeed: 3.5, fullSpeed: 10 },
-  sabre: { base: 0.5, tip: 1.02, span: 0.36, taper: 1.4, persist: 0.17, alpha: 0.9, width: 1, minSpeed: 4, fullSpeed: 11 },
+  sabre: { base: 0.5, tip: 1.02, span: 0.36, taper: 1.4, persist: 0.17, alpha: 0.9, width: 1, minSpeed: 4, fullSpeed: 11, maskScale: 1.35 },
   copperax: { base: 0.6, tip: 1.06, span: 0.45, taper: 1.3, persist: 0.24, alpha: 1.0, width: 1, minSpeed: 3.5, fullSpeed: 10 },
   club: { base: 0.45, tip: 1.0, span: 0.26, taper: 1.6, persist: 0.1, alpha: 0.4, minSpeed: 4, fullSpeed: 10 },
   default: { base: 0.4, tip: 1.0, span: 0.3, taper: 1.5, persist: 0.1, alpha: 0.5, minSpeed: 4, fullSpeed: 10 },
@@ -64,7 +64,9 @@ void main() {
     vec2 ab = vBody.zw - vBody.xy;
     float h = clamp(dot(p - vBody.xy, ab) / max(1e-6, dot(ab, ab)), 0.0, 1.0);
     float d = length(p - vBody.xy - ab * h);
-    a *= smoothstep(vT.z * 0.8, vT.z * 1.45, d);
+    // r3: radius swells toward the head end (faces are the worst offenders) and the fade band is wider.
+    float rr = vT.z * mix(0.9, 1.6, h);
+    a *= smoothstep(rr * 0.85, rr * 1.55, d);
   }
   if (a < 0.003) discard;
   // r2: element-coloured body (HDR, blooms) + a THIN white-hot leading line, so the smear never reads as blade steel.
@@ -341,8 +343,9 @@ export class TrailSystem {
     t._hipN.getWorldPosition(_h0); t._headN.getWorldPosition(_h1);
     const L = _h0.distanceTo(_h1);
     if (L < 0.05) return out;
-    _h0.y += L * 0.12; _h1.y += L * 0.3; // torso starts above the belt; include the crown of the head
-    const r = L * 0.34;
+    _h0.y += L * 0.1; _h1.y += L * 0.36; // torso starts above the belt; include the crown of the head
+    // per-character: slim/fast wielders (twin sabres sweep past the face) get a wider guard via style.maskScale
+    const r = Math.max(0.2, L * 0.36) * (t.style.maskScale ?? 1);
     cam.updateMatrixWorld();
     _h0.applyMatrix4(cam.matrixWorldInverse); _h1.applyMatrix4(cam.matrixWorldInverse);
     const z0 = Math.max(0.05, -_h0.z), z1 = Math.max(0.05, -_h1.z);

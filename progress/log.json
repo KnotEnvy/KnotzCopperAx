@@ -1,5 +1,9 @@
 [
   {
+    "t": "2026-09-24T12:09:12.786Z",
+    "msg": "Wave B3 (breadth first): Seraphine hero art, magic spells for all 3 heroes + VFX fixes, full front-end UI/flow"
+  },
+  {
     "t": "2026-09-24T03:56:54.316Z",
     "msg": "Wave B2: finish animation movesets; VFX critic; look-dev r3 (directional rim, perf); Brann r2 finish. Paced to fit usage windows (2 chains, Sonnet critics, medium effort)."
   },

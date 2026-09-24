@@ -1,0 +1,22 @@
+{
+  "id": "magic-vfx",
+  "title": "Magic spells + VFX",
+  "wave": "B",
+  "status": "review",
+  "iter": 1,
+  "score": null,
+  "verdict": null,
+  "gap": "",
+  "note": "13 spell tiers choreographed (SpellKit, rock/hammer meshes, T3+ cut-in inset, Knot Surge); hit motifs per weight; fire ghost fixed; trail mask per-char; canon dmg PASS x3 heroes",
+  "shots": [
+    "progress/shots/magic-vfx/r2/all.png",
+    "progress/shots/magic-vfx/review3.png",
+    "progress/shots/magic-vfx/hits1/sheet_a.png"
+  ],
+  "clips": [
+    "progress/shots/magic-vfx/r3/phoenix_mp4/clip.mp4"
+  ],
+  "history": [],
+  "created": "2026-09-24T12:09:13.068Z",
+  "updated": "2026-09-24T14:07:39.509Z"
+}

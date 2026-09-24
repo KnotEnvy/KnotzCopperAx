@@ -8,6 +8,8 @@ import { registries } from '../core/registries.js';
 import { reportError } from '../core/log.js';
 import { Hud } from './Hud.js';
 import { injectStyles } from './styles.js';
+import { forge } from './lettering.js';
+import { rule } from './art.js';
 
 export class UI {
   constructor(game, container) {
@@ -29,7 +31,8 @@ export class UI {
     this._card = null;
     this._go = document.createElement('div');
     this._go.className = 'kca-go';
-    this._go.innerHTML = '<span>GO</span><i></i>';
+    const chev = '<svg viewBox="0 0 40 64"><path d="M6 6 L34 32 L6 58" fill="none" stroke="#1c0a02" stroke-width="15" stroke-linejoin="miter"/><path d="M6 6 L34 32 L6 58" fill="none" stroke="#ffc860" stroke-width="9" stroke-linejoin="miter"/></svg>';
+    this._go.innerHTML = `<span class="word">${forge('GO', { metal: 'gold', track: 10, glint: 1.6 })}</span><span class="arrows">${chev}${chev}${chev}</span>`;
     this.fxLayer.appendChild(this._go);
     this._scope = game.bus.scope();
   }
@@ -55,7 +58,7 @@ export class UI {
 
   hideAll() { for (const id of [...this.screens.keys()]) this.hide(id); }
 
-  /** Stage title card. opts.big = the GAME OVER treatment (huge gold lettering over a dark veil; hides GO ▶). */
+  /** Stage title card: kicker ('STAGE 1') over the forged stage name. opts.big = the GAME OVER treatment. */
   card(title, subtitle = '', seconds = 2.6, opts = {}) {
     if (this._card) this._card.remove();
     const el = document.createElement('div');
@@ -65,11 +68,39 @@ export class UI {
       if (!this._veil) { this._veil = document.createElement('div'); this._veil.className = 'kca-veil'; this.fxLayer.insertBefore(this._veil, this.fxLayer.firstChild); }
       this._veil.classList.add('on');
     }
-    el.innerHTML = `<div class="kca-card-rule"></div><div class="kca-card-title">${title}</div><div class="kca-card-sub">${subtitle}</div><div class="kca-card-rule"></div>`;
+    const big = !!opts.big;
+    el.innerHTML = `<div class="ribbon">${title ? `<div class="kicker">${forge(title, { metal: big ? 'ivory' : 'bronze', track: 22 })}</div>` : ''}${rule({ width: big ? 900 : 760, metal: 'bronze' })}
+      <div class="main kca-card-sub"><span class="kca-sr">${subtitle}</span>${forge(subtitle, { metal: opts.metal || (big ? 'gold' : 'copper'), track: big ? 12 : 10, glint: big ? 3 : 2.2 })}</div>${rule({ width: big ? 900 : 760, metal: 'bronze' })}</div>`;
+    el.dataset.title = title; el.dataset.sub = subtitle;
     this.fxLayer.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('in'));
     this._card = el;
     el.dataset.life = String(seconds);
     el.dataset.t = '0';
+    return el;
+  }
+
+  /** Boss intro name card: a blood-red band slashes in with the forged name + epithet. */
+  bossCard(name, epithet = '', seconds = 3.2) {
+    if (this._boss) this._boss.remove();
+    const el = document.createElement('div');
+    el.className = 'kca-boss';
+    el.innerHTML = `<div class="band"></div><div class="txt"><div class="ep">${epithet}</div><div class="nm">${forge(name, { metal: 'ember', track: 12, glint: 2 })}</div></div>`;
+    this.fxLayer.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('in'));
+    this._boss = el;
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); if (this._boss === el) this._boss = null; }, 600); }, seconds * 1000);
+    return el;
+  }
+
+  /** Attract-mode banner (DEMO PLAY · PRESS START). */
+  demo(on) {
+    if (on && !this._demo) {
+      this._demo = document.createElement('div');
+      this._demo.innerHTML = `<div class="kca-demo"><div class="bg"></div><div class="d">${forge('DEMO PLAY', { metal: 'gold', track: 16, glint: 2.5 })}</div><div class="p">${forge('PRESS START', { metal: 'gold', track: 14 })}</div></div>
+        <div class="kca-demo-logo">${forge('KNOTZ COPPER AX', { metal: 'copper', track: 10 })}</div>`;
+      this.fxLayer.appendChild(this._demo);
+    } else if (!on && this._demo) { this._demo.remove(); this._demo = null; }
   }
 
   go(on) { this._go.classList.toggle('on', !!on); }
@@ -92,7 +123,9 @@ export class UI {
     // Feed screens with press edges from both players (same PlayerInput path as gameplay).
     const ins = this.game.input.players;
     for (let i = 0; i < ins.length; i++) {
-      for (const a of ['left', 'right', 'up', 'down', 'light', 'heavy', 'jump', 'magic', 'dodge', 'start']) if (ins[i].pressed(a)) this.dispatch(i, a);
+      // Edge = down now, up last input update. Same as pressed() during play, and still one edge per press while the
+      // sim tick is frozen (pause uses game.freeze, so game.tick does not advance).
+      for (const a of ['left', 'right', 'up', 'down', 'light', 'heavy', 'jump', 'magic', 'dodge', 'start']) if (ins[i].down[a] && !ins[i].prev[a]) this.dispatch(i, a);
     }
   }
 
@@ -104,10 +137,16 @@ export class UI {
       this._card.dataset.t = String(t);
       const k = t < 0.35 ? t / 0.35 : t > life - 0.5 ? Math.max(0, (life - t) / 0.5) : 1;
       this._card.style.opacity = String(k);
-      this._card.style.transform = `translate(-50%, -50%) scale(${0.96 + 0.04 * k})`;
+      this._card.style.transform = `translate(-50%, -50%) scale(${0.97 + 0.03 * k})`;
       if (t > life) { this._card.remove(); this._card = null; if (this._veil) this._veil.classList.remove('on'); }
     }
   }
 
-  clearStage() { this.go(false); if (this._card) { this._card.remove(); this._card = null; } if (this._veil) this._veil.classList.remove("on"); }
+  clearStage() {
+    this.go(false); this.demo(false);
+    if (this._card) { this._card.remove(); this._card = null; }
+    if (this._boss) { this._boss.remove(); this._boss = null; }
+    if (this._veil) this._veil.classList.remove('on');
+    if (this.hud && this.hud.trackBoss) this.hud.trackBoss(null);
+  }
 }

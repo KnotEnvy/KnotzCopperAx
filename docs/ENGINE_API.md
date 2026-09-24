@@ -294,7 +294,7 @@ export default {
 };
 ```
 
-`await game.ui.show('pause', opts)` · `ui.hide(id)` · `ui.hud.show(true)` · `ui.card(title, subtitle, seconds)` · `ui.go(on)` · `ui.toast(text)`. The HUD (`ui/Hud.js`) reads `game.session`: life blocks of 16 HP, numbered magic tier boxes, lives, score, `CONTINUE? 9…0`, combo. Styles go in `ui/styles.js`. The flow states that show screens are in `game/Flow.js`; replace or extend them with `game.flow.define({ ... })`. Preview with `/?mode=showcase&what=ui&id=<screen|hud|go|card>`.
+`await game.ui.show('pause', opts)` · `ui.hide(id)` · `ui.hud.show(true)` · `ui.card(title, subtitle, seconds, { big })` · `ui.bossCard(name, epithet)` (also fired automatically by `EV.BOSS_INTRO { boss }` using `boss.def.name/title`; the HUD then shows a boss life bar) · `ui.demo(on)` · `ui.go(on)` · `ui.toast(text)`. Display lettering: `forge(text, { metal, glint })` from `ui/lettering.js` (vector, no fonts); ornaments in `ui/art.js`; menus/panels in `ui/widgets.js`. Screens: title · select (3D skeletal-hands set, `ui/select3d.js`) · map · tally · ranking · highscore · pause · options. Flow extras: `game.flow.pause()/resume()`, `game.stats` (RunStats: per-stage kills/deaths/pots/damage → tally, rating, YOUR STRENGTH), `game/HighScores.js`, `game/Settings.js`. The HUD (`ui/Hud.js`) reads `game.session`: life blocks of 16 HP, numbered magic tier boxes, lives, score, `CONTINUE? 9…0`, combo. Styles go in `ui/styles.js`. The flow states that show screens are in `game/Flow.js`; replace or extend them with `game.flow.define({ ... })`. Preview with `/?mode=showcase&what=ui&id=<screen|hud|go|card>`.
 
 ## 10. Add a showcase kind
 

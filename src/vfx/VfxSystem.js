@@ -38,9 +38,9 @@ export class VfxSystem {
     this.scale = game.quality.particleScale;
     const cap = game.quality.maxParticles;
     const low = this.scale < 1;
-    this.add = new ParticlePool({ capacity: Math.round(cap * 0.6), additive: true, name: 'vfx_add' });
+    this.add = new ParticlePool({ capacity: Math.round(cap * 0.6) + (low ? 600 : 2000), additive: true, name: 'vfx_add' }); // + headroom for top-tier spells
     this.alpha = new ParticlePool({ capacity: Math.round(cap * 0.4), additive: false, lit: true, name: 'vfx_alpha' });
-    this.shape = new ShapePool({ capacity: low ? 200 : 400, additive: true, name: 'vfx_shape' });
+    this.shape = new ShapePool({ capacity: low ? 400 : 1000, additive: true, name: 'vfx_shape' });
     this.shapeLit = new ShapePool({ capacity: low ? 60 : 120, additive: false, lit: true, name: 'vfx_shape_lit' });
     this.debris = new DebrisPool({ capacity: low ? 80 : 180, shadows: !low });
     this.group = new THREE.Group();

@@ -1,0 +1,97 @@
+{
+  "asset": "hero_seraphine",
+  "device": "OPTIX",
+  "fast": false,
+  "res": 2048,
+  "parts": {
+    "body_lo": 15600,
+    "hand_lo_L": 1150,
+    "hand_lo_R": 1150,
+    "kilt_lo": 3000,
+    "hair_lo": 6800
+  },
+  "tris_total": 27700,
+  "uv_fill": 0.4790949497807922,
+  "textures": {
+    "albedo": [
+      2048,
+      2048
+    ],
+    "orm": [
+      2048,
+      2048
+    ],
+    "normal": [
+      2048,
+      2048
+    ]
+  },
+  "stretch_qa": {
+    "arms_down": {
+      "bad": 0,
+      "soft": 0,
+      "where": null,
+      "pairs": {}
+    },
+    "reach": {
+      "bad": 0,
+      "soft": 3,
+      "where": null,
+      "pairs": {
+        "chest <-> upperarm_L": 2,
+        "chest <-> upperarm_R": 1
+      }
+    },
+    "overhead": {
+      "bad": 0,
+      "soft": 2,
+      "where": null,
+      "pairs": {
+        "chest <-> chest": 1,
+        "chest <-> upperarm_R": 1
+      }
+    },
+    "kick": {
+      "bad": 0,
+      "soft": 15,
+      "where": null,
+      "pairs": {
+        "hips <-> thigh_L": 6,
+        "kilt_B_3 <-> thigh_R": 3,
+        "kilt_B_3 <-> thigh_L": 3,
+        "kilt_F_3 <-> thigh_R": 2,
+        "thigh_L <-> thigh_L": 1
+      }
+    },
+    "crouch": {
+      "bad": 0,
+      "soft": 10,
+      "where": null,
+      "pairs": {
+        "hips <-> thigh_R": 4,
+        "hips <-> thigh_L": 4,
+        "thigh_L <-> thigh_L": 1,
+        "hips <-> hips": 1
+      }
+    },
+    "twist": {
+      "bad": 0,
+      "soft": 0,
+      "where": null,
+      "pairs": {}
+    },
+    "split": {
+      "bad": 0,
+      "soft": 12,
+      "where": null,
+      "pairs": {
+        "kilt_B_3 <-> thigh_R": 5,
+        "kilt_B_3 <-> thigh_L": 5,
+        "kilt_F_3 <-> thigh_R": 2
+      }
+    }
+  },
+  "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\hero_seraphine.glb",
+  "glb_mb": 3.451004,
+  "seconds": 3444.357628107071
+}

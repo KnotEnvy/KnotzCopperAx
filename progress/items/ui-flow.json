@@ -1,0 +1,31 @@
+{
+  "id": "ui-flow",
+  "title": "UI + game flow screens",
+  "wave": "B",
+  "status": "building",
+  "iter": 2,
+  "score": 6.5,
+  "verdict": "FAIL",
+  "gap": "Overlay text collides with underlying UI text across multiple screens: HUD CONTINUE? countdown overlaps and hides the P2 name (SERAPHINE clipped to just 'NE'), the tally rating badge overlaps its own RATING label (reads BATING), and the ranking PERFECT! banner slashes across and obscures the stage-by-stage score/kills/deaths table. Give each overlay (rating letter, PERFECT stamp, CONTINUE countdown) a reserved layout slot/backdrop instead of absolute-positioning it directly over live HUD/UI text.",
+  "note": "All screens + flow built: forged vector lettering/knotwork, title+attract DEMO PLAY, 3D skeletal-hand select (2P, no dupes), stage/boss/GO cards, parchment map interlude, tally+ratings, GAME OVER, YOUR STRENGTH/CLASS, initials+top10, pause/options, HUD w/ live portraits. ui-flow.mjs 25/25 PASS, flow.mjs 3/3.",
+  "shots": [
+    "progress/shots/ui-flow-critic/r1/flow/07_hud.png",
+    "progress/shots/ui-flow/r7/sheet.png"
+  ],
+  "clips": [
+    "progress/shots/ui-flow-critic/r1/title/sheet.png",
+    "progress/shots/ui-flow/r8/select-clip/clip.mp4"
+  ],
+  "history": [
+    {
+      "t": "2026-09-24T14:11:44.911Z",
+      "iter": 1,
+      "score": 6.5,
+      "verdict": "FAIL",
+      "gap": "Overlay text collides with underlying UI text across multiple screens: HUD CONTINUE? countdown overlaps and hides the P2 name (SERAPHINE clipped to just 'NE'), the tally rating badge overlaps its own RATING label (reads BATING), and the ranking PERFECT! banner slashes across and obscures the stage-by-stage score/kills/deaths table. Give each overlay (rating letter, PERFECT stamp, CONTINUE countdown) a reserved layout slot/backdrop instead of absolute-positioning it directly over live HUD/UI text.",
+      "shot": "progress/shots/ui-flow-critic/r1/flow/07_hud.png"
+    }
+  ],
+  "created": "2026-09-24T12:09:13.233Z",
+  "updated": "2026-09-24T14:12:25.052Z"
+}

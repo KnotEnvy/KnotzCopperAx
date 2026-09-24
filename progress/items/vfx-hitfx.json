@@ -2,12 +2,12 @@
   "id": "vfx-hitfx",
   "title": "VFX: hit feedback + effect library",
   "wave": "B",
-  "status": "critic",
+  "status": "review",
   "iter": 2,
   "score": 4.5,
   "verdict": "FAIL",
   "gap": "The magic_fire hit VFX renders a broken-looking duplicated/smeared ghost of the victim's own body silhouette radiating from the impact point (reproducible in progress/shots/critic/vfx-hitfx-r2/showcase/magic_fire_a.png and magic_fire_b.png) -- reads as a rendering bug, not a flame effect. Beyond that glitch, light/heavy/knockdown/ko/otg/magic_earth hits are still visually near-identical generic white-line starbursts with a blown-out white core, distinguished only by the ground-ring tint color -- the claimed per-weight/element motif differentiation did not land.",
-  "note": "r2: localized victim flash (HitFlash shader mask, charge too), per-weight + element palettes/motifs, hue-preserving hot cores, trails tinted",
+  "note": "gaps fixed in magic-vfx r1 (fire ghost, weight motifs, trail mask)",
   "shots": [
     "progress/shots/critic/vfx-hitfx-r2/brawl/frame_0032.png",
     "progress/shots/vfx-hitfx/r2d/sheet_b.png",
@@ -37,5 +37,5 @@
     }
   ],
   "created": "2026-09-23T21:54:22.996Z",
-  "updated": "2026-09-24T07:25:44.552Z"
+  "updated": "2026-09-24T14:07:39.945Z"
 }

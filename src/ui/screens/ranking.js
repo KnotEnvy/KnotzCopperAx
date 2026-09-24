@@ -1,0 +1,61 @@
+// End-of-game YOUR STRENGTH / CLASS screen (DESIGN §7, after GA's ranking): a parchment ledger with score and
+// deaths per stage, the strength formula and value, and the class ladder (A+++ … F) with a joke "percent of players"
+// column; a sword cursor slides down the ladder to your class; PERFECT! stamps for a no-death clear.
+// 2P runs show each player in turn. opts: { run (RunStats.run), players: [0,1], heroes: {0:'brann'}, onDone() }
+import { forge } from '../lettering.js';
+import { sword, rule } from '../art.js';
+import { h, fmt, CONFIRM } from '../widgets.js';
+import { strength, CLASSES } from '../../game/RunStats.js';
+
+export default {
+  id: 'ranking',
+  create(ui, opts = {}) {
+    const run = opts.run || { stages: [] };
+    const players = (opts.players && opts.players.length ? opts.players : [0]);
+    const el = h('<div class="kca-rank"></div>');
+    let idx = 0, t = 0, finished = false, S = null, cur = null, meRow = null, perf = null;
+    const render = () => {
+      const p = players[idx];
+      S = strength(run, p);
+      const rows = S.rows.map((r) => `<tr><td>${r.num ? `Stage ${r.num}` : r.id === 'bonus' ? 'Thieves’ Night' : r.id}</td><td>${fmt(r.score)}</td><td>${r.kills}</td><td>${r.deaths}</td></tr>`).join('');
+      const tot = S.rows.reduce((a, r) => ({ s: a.s + r.score, k: a.k + r.kills, d: a.d + r.deaths }), { s: 0, k: 0, d: 0 });
+      const hero = (opts.heroes && opts.heroes[p]) || '';
+      el.innerHTML = `<div class="sheet kca-parch">
+        <div><h2>${forge('YOUR STRENGTH', { metal: 'bronze', track: 14 })}</h2>
+          <div style="text-align:center;margin:-4px 0 10px;font-variant:small-caps;letter-spacing:.3em;color:#6a3c14">${players.length > 1 ? `${p + 1}P · ` : ''}${hero}</div>
+          <table><thead><tr><th>Stage</th><th>Score</th><th>Kills</th><th>Deaths</th></tr></thead><tbody>${rows || '<tr><td colspan="4">— no stages —</td></tr>'}
+          <tr class="tot"><td>Total</td><td>${fmt(tot.s)}</td><td>${tot.k}</td><td>${tot.d}</td></tr></tbody></table>
+          <div class="strength">Strength ${forge(String(S.value), { metal: 'copper', track: 6 })}</div>
+          <div class="formula">30 + stage-weighted kills ÷ (deaths + 1) · ring-outs count double</div></div>
+        <div><h2>${forge('CLASS', { metal: 'bronze', track: 14 })}</h2>
+          <div style="position:relative"><table class="kca-ladder"><thead><tr><th>Class</th><th style="text-align:left">Title</th><th>Players</th></tr></thead><tbody>
+          ${CLASSES.map((c) => `<tr class="${c.id === S.cls.id ? 'me' : ''}" data-c="${c.id}"><td class="c">${c.id}</td><td class="t">${c.title}</td><td>${c.pct}%</td></tr>`).join('')}</tbody></table>
+          <div class="cur">${sword({ size: 54 })}</div></div></div>
+        <div class="foot${S.perfect ? ' has-perfect' : ''}">${S.perfect
+          ? `${rule({ width: 340 })}<div class="perfect"><div class="seal">${forge('PERFECT!', { metal: 'ember', track: 8, glint: 1.4 })}<small>no life lost · the realm remembers</small></div></div>${rule({ width: 340 })}`
+          : rule({ width: 700 })}</div></div>`;
+      cur = el.querySelector('.cur'); meRow = el.querySelector('tr.me'); perf = el.querySelector('.perfect');
+      cur.style.top = '20px';
+      t = 0;
+    };
+    render();
+    if (opts.t0) t = Math.min(opts.t0, 8); // showcase: preview a later moment
+    const fit = () => { const sh = el.querySelector('.sheet'); if (!sh) return; const k = Math.min(1, (innerWidth - 40) / 1180, (innerHeight - 40) / (sh.offsetHeight || 700)); sh.style.setProperty('--fit', k.toFixed(3)); };
+    requestAnimationFrame(fit);
+    const next = () => {
+      if (idx < players.length - 1) { idx++; render(); requestAnimationFrame(fit); return; }
+      if (finished) return; finished = true; if (opts.onDone) opts.onDone();
+    };
+    return {
+      el, get result() { return S; },
+      update(dt) {
+        if (finished) return;
+        t += Math.min(dt, 0.5);
+        if (t > 0.6 && meRow && cur && !cur.dataset.set) { cur.dataset.set = '1'; cur.style.top = `${meRow.offsetTop + meRow.offsetHeight / 2 - 13}px`; }
+        if (t > 1.4 && S && S.perfect && perf && !perf.classList.contains('on')) perf.classList.add('on');
+        if (t > 9) next();
+      },
+      onAction(player, action) { if (CONFIRM.includes(action) && t > 0.8) next(); return true; },
+    };
+  },
+};

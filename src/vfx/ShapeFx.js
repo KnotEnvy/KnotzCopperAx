@@ -3,7 +3,7 @@
 // driven by its life progress t (0..1) and 4 shape params that ease from p0 → p1 over life.
 //
 //   pool.emit({
-//     shape: 'glow'|'ring'|'star'|'slash'|'line'|'crack'|'bolt'|'flame'|'ripple'|'flare'|'dustring'|'disc',
+//     shape: 'glow'|'ring'|'star'|'slash'|'line'|'crack'|'bolt'|'flame'|'ripple'|'flare'|'dustring'|'disc'|'burst'|'orb',
 //     mode:  'billboard' (camera-facing, rot/spin) | 'plane' (world plane: normal, default ground [0,1,0]) |
 //            'axial' (long axis = dir, width faces the camera: slashes, speed lines, bolts, flame tongues),
 //     pos: [x,y,z], vel?, drag?, gravity?,
@@ -19,7 +19,7 @@
 import * as THREE from 'three';
 import { NOISE, LIT, FOG_ADDITIVE, litUniforms } from './glsl.js';
 
-export const SHAPE_IDS = { glow: 0, ring: 1, star: 2, slash: 3, line: 4, crack: 5, bolt: 6, flame: 7, ripple: 8, flare: 9, dustring: 10, disc: 11 };
+export const SHAPE_IDS = { glow: 0, ring: 1, star: 2, slash: 3, line: 4, crack: 5, bolt: 6, flame: 7, ripple: 8, flare: 9, dustring: 10, disc: 11, burst: 12, orb: 13 };
 const MODE_IDS = { billboard: 0, plane: 1, axial: 2 };
 const EASE = [
   (t) => 1 - (1 - t) ** 3,                                   // out
@@ -31,12 +31,13 @@ const EASE = [
 const EASE_IDS = { out: 0, in: 1, inout: 2, linear: 3, back: 4 };
 // Default occlusion (premultiplied 'over' amount, 0..0.9) per shape: silhouettes that must read on pale bodies
 // cover more; big soft/ground shapes stay nearly additive.
-const DEF_OCC = { glow: 0.2, ring: 0.1, star: 0.6, slash: 0.6, line: 0.5, crack: 0.3, bolt: 0.5, flame: 0.12, ripple: 0.1, flare: 0.3, disc: 0 };
+const DEF_OCC = { glow: 0.2, ring: 0.1, star: 0.6, slash: 0.6, line: 0.5, crack: 0.3, bolt: 0.5, flame: 0.12, ripple: 0.1, flare: 0.3, disc: 0, burst: 0.55, orb: 0.15 };
 // Default shape params per shape (p0 when not given).
 const DEF_P = {
   glow: [2.2, 0.6, 0, 0], ring: [0.2, 0.25, 0.5, 1], star: [8, 22, 1, 0.6], slash: [0.35, 0.22, 0.5, 1],
   line: [0.35, 1, 1, 0], crack: [1, 0.06, 0.6, 7], bolt: [0.35, 0.05, 0.08, 0], flame: [0.6, 0.6, 1.5, 0.8],
   ripple: [0.3, 0.05, 0.12, 0.6], flare: [0.08, 0.2, 0, 0], dustring: [0.3, 0.15, 0, 0.5], disc: [2, 0, 0, 0],
+  burst: [7, 0.42, 0.12, 0], orb: [0.6, 0.5, 2.0, 0.5],
 };
 
 const VERT = /* glsl */`
@@ -196,6 +197,27 @@ void main() {
     float dens = (band + fill) * smoothstep(0.3, 0.75, n * 0.8 + n2 * 0.35);
     dens *= smoothstep(P.z, P.z + 0.3, n + 0.2 * band);
     a = clamp(dens, 0.0, 1.0) * smoothstep(1.0, 0.85, d);
+  } else if (s == 12) {    // BURST: angular comic impact polygon (straight-edged spikes of random length), hollowing
+    //                         from the centre out over life (never a white blob).  P: spikes, valley radius, rim, hollow
+    float N = max(3.0, floor(P.x + 0.5));
+    float sec = (ang / 6.2831853 + 0.5) * N;
+    float id = floor(sec), f = fract(sec);
+    float L = mix(0.55, 1.0, vfxH11(id + floor(seed * 97.0)));
+    float tri = 1.0 - abs(f * 2.0 - 1.0);
+    float R = mix(P.y * mix(0.8, 1.0, L), L, tri) * 0.98;
+    float edge = R - d;
+    float fill = smoothstep(0.0, 0.012, edge);
+    float hole = smoothstep(P.w * R - 0.015, P.w * R + 0.05, d);
+    float rim = 1.0 - smoothstep(0.0, P.z, edge);
+    a = fill * hole * mix(0.55, 1.0, rim);
+    hot = rim * fill * hole * 0.7;
+  } else if (s == 13) {    // ORB: fireball / energy sphere with a noisy churning limb.  P: radius, turbulence, speed, core
+    float n = vfxFbm(p * 2.2 + vec2(seed * 11.0, -t * P.z * 3.0));
+    float r = P.x * (0.85 + (n - 0.5) * P.y);
+    float body = 1.0 - smoothstep(r * 0.7, r, d);
+    float halo = exp(-max(0.0, d - r * 0.8) * 9.0) * 0.35;
+    a = max(body, halo) * smoothstep(1.0, 0.9, d);
+    hot = (1.0 - smoothstep(0.0, r * 0.75, d)) * P.w * (0.8 + 0.4 * n);
   } else {                 // DISC  P: falloff
     a = pow(max(0.0, 1.0 - d), P.x);
   }
@@ -207,7 +229,8 @@ void main() {
   float mx = max(vCol.r, max(vCol.g, vCol.b));
   // r2: hot zones brighten IN HUE first and only the innermost core goes white (h²), so weights/elements keep colour.
   float hh = clamp(hot, 0.0, 1.0);
-  vec3 col = mix(vCol.rgb * (1.0 + 0.35 * hh), vec3(mx * 1.2), hh * hh * 0.6);
+  // r3: coloured cores — the white lift is capped so no motif blows out to a pure-white disc.
+  vec3 col = mix(vCol.rgb * (1.0 + 0.45 * hh), vec3(mx * 1.1), hh * hh * 0.3);
   gl_FragColor = vec4(col * a, a * occ);`}
   ${lit ? '#include <fog_fragment>' : FOG_ADDITIVE}
 }`;
