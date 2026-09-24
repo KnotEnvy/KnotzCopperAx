@@ -5,7 +5,7 @@
 //   T4 Mountain's Wrath the ground quakes, a colossal stone titan's fist descends and smashes the screen (cut-in)
 // Damage stays canon: every foe on screen takes exactly ctx.damage in total (S.strike ledger).
 import { spellKit } from '../SpellKit.js';
-import { rockField } from '../meshes.js';
+import { rockField, preloadTitanFist } from '../meshes.js';
 import { groundRing, dustRing, debris, crackDecal, dustPuffs, embers, coreGlow } from '../../vfx/effects/_lib.js';
 
 const VEIN = '#b8e860';
@@ -138,10 +138,13 @@ async function mountainsWrath(S) {
   // the fist descends: slow reveal from the sky, then a violent slam
   const fist = rockField(vfx, 'fist', { glow: '#ffc060' });
   fist.glow(1.6);
-  const SC = 2.2, y0 = gy + 16, yHit = gy - 0.1;
-  const T_REVEAL = 0.55, T_SLAM = 0.13;
-  fist.add({ pos: { x: cx, y: y0, z: cz - 0.4 }, scale: [SC, SC, SC], yaw: 0.15, tilt: [-0.62, 0.12], rise: 0.001, hold: T_REVEAL + T_SLAM + 0.9, sink: 0.7, sinkDepth: SC * 1.2,
-    update: (it, a) => {
+  const SC = 2.6, y0 = gy + 16, yHit = gy + 0.05;
+  const T_REVEAL = 0.55, T_SLAM = 0.13, tick0 = g.tick;
+  fist.add({ pos: { x: cx, y: y0, z: cz + 0.2 }, scale: [SC, SC * 0.85, SC], yaw: -0.12 * S.F, tilt: [-0.32, 0.06 * S.F], rise: 0.001, hold: T_REVEAL + T_SLAM + 0.9, sink: 0.7, sinkDepth: SC * 1.2,
+    update: (it) => {
+      // driven by the SIM clock (the impact is scheduled on sim ticks; the render clock lags under slow-mo, which
+      // made the fist arrive AFTER its own impact in r1 → read as a tower rising out of the spikes)
+      const a = (g.tick - tick0) / 60;
       if (a < T_REVEAL) { const k = a / T_REVEAL; it.y = y0 - (y0 - (gy + 7)) * (1 - (1 - k) ** 2); }
       else if (a < T_REVEAL + T_SLAM) { const k = (a - T_REVEAL) / T_SLAM; it.y = gy + 7 - (gy + 7 - yHit) * k * k; }
       else it.y = yHit;
@@ -154,21 +157,23 @@ async function mountainsWrath(S) {
   // IMPACT
   const P = { x: cx, y: gy + 0.8, z: cz + 0.4 };
   g.slowmo(0.25, 0.35, { out: 0.35 });
-  S.g.renderer && S.g.renderer.post && S.g.renderer.post.pulse({ flash: 0.55, flashColor: '#ffe8a0', ca: 0.006, duration: 0.45 });
+  S.g.renderer && S.g.renderer.post && S.g.renderer.post.pulse({ flash: 0.3, flashColor: '#ffe8a0', ca: 0.006, duration: 0.4 });
   g.cameraRig && g.cameraRig.shake(1.0);
   g.cameraRig && g.cameraRig.punch(0.12, 14);
-  S.fx.pop(P, 2.2);
+  S.fx.pop({ x: P.x, y: gy + 0.4, z: P.z + 1.4 }, 1.1);
+  vfx.light({ x: cx, y: gy + 1.4, z: cz + 2.4 }, { color: '#ffc27a', intensity: 6, distance: 2.6, life: 1.3 });   // key-light the knuckles
+  fist.glow(2.6);
   vfx.shape.emit({ shape: 'flare', pos: [P.x, P.y, P.z + 0.5], size: [18, 1.2], life: 0.35, color: ['#fff0b0', S.pal.mid], intensity: 1.8, p0: [0.06, 0.12] });
   for (let k = 0; k < 3; k++) groundRing(vfx, cx, gy, cz, { radius: 5 + k * 3, color: [S.pal.hot, S.pal.tail], intensity: 1.1 - k * 0.25, life: 0.5 + k * 0.15, delay: k * 0.07 });
   crackDecal(vfx, cx, gy, cz, { radius: 5.5, glow: S.pal.mid, glowIntensity: 2.4, life: 3 });
   dustRing(vfx, cx, gy, cz, { radius: 6, alpha: 0.9, life: 1.6, n: 28, size: [0.6, 1.8], stretchX: 1.5 });
   debris(vfx, cx, gy, cz, { n: 40, speed: [3, 9], up: [5, 11], size: [0.08, 0.26] });
   // shockwave of spikes rippling outward
-  for (let ring = 1; ring <= 3; ring++) {
-    const n = 5 + ring * 3;
+  for (let ring = 2; ring <= 4; ring++) {   // ring 1 skipped: nothing hides the fist itself
+    const n = 3 + ring * 3;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * 6.28 + S.r.range(-0.2, 0.2), R = ring * 2.1;
-      spikeCluster(S, cx + Math.cos(a) * R * 1.4, cz + Math.sin(a) * R * 0.45, { n: 2, h: 1.6 - ring * 0.25, delay: ring * 0.08, hold: 0.8 });
+      spikeCluster(S, cx + Math.cos(a) * R * 1.2, cz + Math.sin(a) * R * 0.3, { n: 2, h: 1.9 - ring * 0.3, delay: ring * 0.08, hold: 0.8 });
     }
   }
   foes.sort((a, b) => Math.abs(a.pos.x - cx) - Math.abs(b.pos.x - cx));
@@ -190,7 +195,11 @@ export default {
   element: 'earth',
   maxTier: 4,
   tiers: { 1: { name: 'Tremor Shards' }, 2: { name: 'Stone Pillars' }, 3: { name: 'Boulder Rain' }, 4: { name: "Mountain's Wrath" } },
-  preload(ctx) { if (ctx.vfx && ctx.vfx.group) for (const k of ['spike', 'column', 'boulder', 'fist']) rockField(ctx.vfx, k, { glow: VEIN }); },
+  async preload(ctx) {
+    if (!ctx.vfx || !ctx.vfx.group) return;
+    for (const k of ['spike', 'column', 'boulder', 'fist']) rockField(ctx.vfx, k, { glow: VEIN });
+    await preloadTitanFist(ctx.vfx);
+  },
   async cast(ctx, hero, tier) {
     const S = spellKit(ctx, hero, { element: 'earth', maxTier: 4 });
     const fn = [null, tremorShards, stonePillars, boulderRain, mountainsWrath][tier] || tremorShards;

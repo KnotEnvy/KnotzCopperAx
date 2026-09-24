@@ -6,6 +6,7 @@
 //     update(dt), dispose() }
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createFireKit } from '../render/fire.js';
 import { noiseTexture, normalFromNoise } from '../assets/proceduralTextures.js';
 import { createHero } from '../characters/spawnHero.js';
@@ -81,6 +82,23 @@ function handGeometry(mirror = 1, seed = 0) {
   return geo;
 }
 
+/** Sculpted hand GLB (blender/build_ui_skeletal_hand.py; right hand, hand units, COLOR_0 age tint) → geometry
+ *  pair [left (mirrored, winding flipped), right], already scaled. null when the asset is missing/broken. */
+async function loadHandGLB() {
+  try {
+    const gltf = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL || '/'}assets/models/ui_skeletal_hand.glb`);
+    let src = null;
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse((o) => { if (!src && o.isMesh) src = o; });
+    if (!src) return null;
+    const right = src.geometry.clone().applyMatrix4(src.matrixWorld);
+    right.scale(HAND_SCALE, HAND_SCALE, HAND_SCALE);
+    const left = right.clone().scale(-1, 1, 1);
+    if (left.index) { const a = left.index.array; for (let i = 0; i < a.length; i += 3) { const t = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = t; } left.index.needsUpdate = true; }
+    return [left, right];
+  } catch (e) { return null; }
+}
+
 function puppet(a) {
   a.brain = null;
   if (a.input) a.input = { consume: () => false, buffered: () => false, isDown: () => false, pressed: () => false, moveX: () => 0, moveZ: () => 0, runDir: 0, virtual: a.input.virtual };
@@ -99,8 +117,10 @@ export async function buildSelectSet(game, heroIds) {
   const boneMap = noiseTexture({ size: 256, scale: 10, octaves: 5, seed: 31, colorA: '#8a7a60', colorB: '#efe2c4' });
   const boneN = normalFromNoise({ size: 256, scale: 14, octaves: 4, seed: 9, strength: 2.5 });
   const boneMat = new THREE.MeshStandardMaterial({ color: '#f2ead8', map: boneMap, normalMap: boneN, roughness: 0.62, metalness: 0.0 });
+  const glb = await loadHandGLB();
+  const sculptMat = glb && new THREE.MeshStandardMaterial({ color: '#e4e0d2', vertexColors: true, roughness: 0.66, metalness: 0.0 });
   HAND_X.forEach((x, i) => {
-    const m = new THREE.Mesh(handGeometry(i === 0 ? -1 : 1, i), boneMat);
+    const m = glb ? new THREE.Mesh(glb[i === 0 ? 0 : 1], sculptMat) : new THREE.Mesh(handGeometry(i === 0 ? -1 : 1, i), boneMat);
     // Turned 3/4 so palm, curled fingers and thumb overlap like a real hand (a flat front view reads as a candelabrum).
     m.position.set(x, 0, 0); m.rotation.y = [0.55, 0.38, -0.55][i] ?? 0;
     m.castShadow = true; m.receiveShadow = true;

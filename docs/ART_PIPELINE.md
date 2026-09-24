@@ -99,6 +99,11 @@ things that must move independently (kilt/skirt strips, mane, capes, hands). Aft
    attributes; materials become face material indices.
 2. **LO** game meshes: `pipeline.lowpoly(S, name, h, tris, regions=[(mask_fn, tris)])` — coarse polygonize,
    exact per-region budgets (the face gets its own), collapse-decimate with X symmetry, triangulate.
+   Optional `clean=fn(ob)` hook runs on the raw polygonized mesh before decimation (hero-seraphine r2 uses it to
+   drop loose specks / internal bubbles left by smooth-max cut corners). **Cut-edge rule** (Seraphine r1 FAIL: torn
+   shards): cut a gear shell with cutters whose surface meets the body at a steep angle (never a capsule coaxial
+   with a limb or a ball concentric with a dome), and put rolled rims on the KEPT side only
+   (`Inter(Offset(snap, t+e), Diff(Offset(C, w), C))`) -- a `Shell(C)` rim hovers over bare skin.
 3. **Skin before UV** (charts follow the dominant bone): see §6.
 4. **UV**: `region_unwrap(body, face_region=dominant bone, cfg)` gives artist-style charts with a meridian cut on
    the hidden side of every limb (`uv_regions` in the Brann script); `smart_project_faces` + `normalize_density`

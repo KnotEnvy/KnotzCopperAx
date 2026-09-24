@@ -3,14 +3,27 @@
   "title": "Hero: Seraphine Vey (Blender)",
   "wave": "B",
   "status": "building",
-  "iter": 1,
-  "score": null,
-  "verdict": null,
-  "gap": "",
+  "iter": 2,
+  "score": 5.2,
+  "verdict": "FAIL",
+  "gap": "Broken/torn pauldron-backing geometry at the neckline/right shoulder: non-manifold jagged shards floating disconnected from the mesh with a visible hole, seen from both front and back (progress/shots/critic/hero-seraphine-r1/v_34, v_back). Rebuild that shoulder patch as sealed, continuous geometry.",
   "note": "fast build in engine, skinCheck 0; release build running",
-  "shots": [],
-  "clips": [],
-  "history": [],
+  "shots": [
+    "progress/shots/critic/hero-seraphine-r1/v_34/shot.png"
+  ],
+  "clips": [
+    "progress/shots/critic/hero-seraphine-r1/ingame/frame_0027.png"
+  ],
+  "history": [
+    {
+      "t": "2026-09-24T18:31:54.118Z",
+      "iter": 1,
+      "score": 5.2,
+      "verdict": "FAIL",
+      "gap": "Broken/torn pauldron-backing geometry at the neckline/right shoulder: non-manifold jagged shards floating disconnected from the mesh with a visible hole, seen from both front and back (progress/shots/critic/hero-seraphine-r1/v_34, v_back). Rebuild that shoulder patch as sealed, continuous geometry.",
+      "shot": "progress/shots/critic/hero-seraphine-r1/v_34/shot.png"
+    }
+  ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-09-24T13:41:43.682Z"
+  "updated": "2026-09-24T18:32:48.421Z"
 }

@@ -4,6 +4,7 @@
 //   T3 Thunder Anvil  the sky splits; a colossal hammer of lightning forms and slams the whole screen (cut-in)
 // Damage stays canon (SpellKit ledger: exactly ctx.damage per foe per cast).
 import { spellKit } from '../SpellKit.js';
+import { emblem, EMBLEM_COLORS } from '../emblems.js';
 import { energyHammer } from '../meshes.js';
 import { groundRing, crackDecal, sparkSpray, dustRing, debris } from '../../vfx/effects/_lib.js';
 
@@ -67,7 +68,7 @@ async function thunderAnvil(S) {
   const rg = g.cameraRig ? g.cameraRig.visibleRange() : { xMin: cx - 10, xMax: cx + 10 };
   S.fx.cloud((rg.xMin + rg.xMax) / 2, 8, rg.xMax - rg.xMin + 4, 3.2);
   // sky splits: a few bolts rake the clouds
-  for (let i = 0; i < 3; i++) S.fx.bolt({ x: S.r.range(rg.xMin, rg.xMax), y: 0, z: -2 }, { width: 0.9, delay: i * 0.1, ring: false });
+  for (let i = 0; i < 3; i++) S.fx.bolt({ x: S.r.range(rg.xMin, rg.xMax), y: 5, z: -3.5 }, { width: 0.6, delay: i * 0.1, ring: false, bg: true, height: 5 });
   axUp(S);
   // the hammer forms high above
   const { mesh, material } = energyHammer();
@@ -94,12 +95,15 @@ async function thunderAnvil(S) {
   await S.wait(Math.round(SLAM * 60));
   // SLAM: blinding flash, shockwave, the storm grounds through every foe
   const post = g.renderer && g.renderer.post;
-  if (post) post.pulse({ flash: 0.75, flashColor: '#e4f6ff', ca: 0.008, desat: 0.15, duration: 0.55 });
+  if (post) post.pulse({ flash: 0.35, flashColor: '#c8e8ff', ca: 0.008, desat: 0.1, duration: 0.4 });
   g.slowmo(0.25, 0.35, { out: 0.35 });
   g.cameraRig && g.cameraRig.shake(1.0);
   g.cameraRig && g.cameraRig.punch(0.12, 14);
-  S.fx.pop({ x: cx, y: gy + 0.8, z: 0.4 }, 2.2);
-  vfx.shape.emit({ shape: 'flare', pos: [cx, gy + 0.8, 0.6], size: [22, 1.3], life: 0.4, color: [pal.core, pal.mid], intensity: 2, p0: [0.05, 0.12] });
+  // PAYOFF core: an angular storm-star with a bolt rune punched through it (hard silhouette, ink rim) instead of
+  // the r1 additive pop that blew to a white smear; gold-halo bolts (complementary) cage every foe
+  emblem(vfx, 'star', { pos: { x: cx, y: gy + 2.2, z: 0.2 }, size: [6.5, 6.5], grow: 0.3, life: 0.75, rise: 0.08, burn: 0.5, intensity: 1.0, wob: 0.25, colors: EMBLEM_COLORS.storm, renderOrder: 19 });
+  S.fx.pop({ x: cx, y: gy + 0.8, z: -0.4 }, 1.0);
+  vfx.shape.emit({ shape: 'flare', pos: [cx, gy + 0.8, 0.6], size: [22, 0.8], life: 0.3, color: [pal.hot, pal.mid], intensity: 1.2, p0: [0.05, 0.12] });
   for (let k = 0; k < 3; k++) groundRing(vfx, cx, gy, 0, { radius: 5 + k * 3.5, color: [pal.hot, pal.tail], intensity: 1.2 - k * 0.3, life: 0.5 + k * 0.15, delay: k * 0.07 });
   crackDecal(vfx, cx, gy, 0, { radius: 5.5, glow: pal.mid, glowIntensity: 2.6, life: 2.6 });
   dustRing(vfx, cx, gy, 0, { radius: 6, alpha: 0.8, life: 1.4, n: 24, size: [0.5, 1.5], stretchX: 1.5 });
@@ -107,7 +111,7 @@ async function thunderAnvil(S) {
   // ground arcs racing out from the anvil to every foe
   for (const e of foes) {
     S.fx.arcBetween({ x: cx, y: gy + 0.3, z: 0.3 }, S.chest(e), { width: 1.0, life: 0.3 });
-    S.fx.bolt(S.chest(e), { width: 1.5, height: 8, delay: 0.04 });
+    S.fx.bolt(S.chest(e), { width: 1.5, height: 8, delay: 0.04, accent: ['#ffe070', '#ff9a20'] });
     S.strike(e, 1, { final: true, launch: 11, knockback: 5, hitstop: 12, from: { x: cx } });
     S.fx.shock(e, 1.2);
   }

@@ -21,6 +21,8 @@ import { EV } from '../core/EventBus.js';
 import { reportError } from '../core/log.js';
 import * as THREE from 'three';
 import { CutIn } from './CutIn.js';
+import { warmEmblems } from './emblems.js';
+import { energyHammer } from './meshes.js';
 
 /** Canon damage each enemy takes from one cast, by tier (index 1..6; DESIGN §2). */
 export const TIER_DAMAGE = Object.freeze([0, 4, 8, 16, 24, 32, 40]);
@@ -51,12 +53,28 @@ export class MagicSystem {
     });
   }
 
+  /** Compile the spell-prop shaders (emblems, Thunder Anvil hammer) with one invisible frame at stage load,
+   *  so the first big cast never hitches on a program link. */
+  _warm() {
+    if (this._warmed || !this.game.vfx || !this.game.camera) return;
+    this._warmed = true;
+    try {
+      warmEmblems(this.game.vfx);
+      const { mesh, material } = energyHammer();
+      const c = this.game.camera;
+      mesh.position.set(c.position.x, c.position.y, c.position.z - 4); mesh.scale.setScalar(0.001);
+      material.uniforms.uA.value = 0;
+      this.game.vfx.track(mesh, 0.1, null, { dispose: true });
+    } catch (e) { reportError('magic.warm', e); }
+  }
+
   /** Load (and run the optional preload hook of) spell books. Tracked; safe to call repeatedly. */
   preload(ids) {
     return Promise.all(ids.map((id) => {
       if (!this._preloaded.has(id)) {
         const p = registries.spells.load(id).then(async (s) => {
           if (s && s.preload) try { await s.preload(this.ctx()); } catch (e) { reportError(`spell:${id}.preload`, e); }
+          this._warm();
           return s;
         });
         this._preloaded.set(id, p);

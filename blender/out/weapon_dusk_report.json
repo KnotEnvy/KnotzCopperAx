@@ -6,7 +6,7 @@
     "blade_lo": 310,
     "hilt_lo": 1700
   },
-  "uv_fill": 0.2343799760708788,
+  "uv_fill": 0.26399920548514344,
   "tris": 2010,
   "nodes": {
     "grip_main": [
@@ -15,11 +15,11 @@
       0.0
     ],
     "blade_tip": [
-      -0.05000000074505806,
+      -0.08799999952316284,
       0.0,
       0.7960000038146973
     ]
   },
   "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\weapon_dusk.glb",
-  "seconds": 312.4570417404175
+  "seconds": 299.660742521286
 }

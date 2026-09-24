@@ -1,0 +1,32 @@
+{
+  "asset": "weapon_copperax",
+  "device": "OPTIX",
+  "res": 512,
+  "tris_lo": 2900,
+  "uv_fill": 0.4232460468830932,
+  "tris": 2900,
+  "nodes": {
+    "grip_main": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "grip_offhand": [
+      0.0,
+      0.0,
+      -0.3400000035762787
+    ],
+    "head_tip": [
+      0.0,
+      0.0,
+      0.7950000166893005
+    ],
+    "bit_edge": [
+      0.0,
+      -0.2849999964237213,
+      0.5600000023841858
+    ]
+  },
+  "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\weapon_copperax.glb",
+  "seconds": 340.9646637439728
+}

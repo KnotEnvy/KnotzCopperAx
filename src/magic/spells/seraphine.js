@@ -7,6 +7,7 @@
 //   T6 Phoenix Sun      a vast phoenix forms in the sky and dives; the screen goes white-gold (cut-in)
 // Damage stays canon (SpellKit ledger: exactly ctx.damage per foe per cast).
 import { spellKit } from '../SpellKit.js';
+import { emblem, EMBLEM_COLORS } from '../emblems.js';
 import { groundRing, embers, smoke, crackDecal, coreGlow } from '../../vfx/effects/_lib.js';
 
 const FIRE_TINT = '#ffb050';
@@ -143,12 +144,17 @@ async function drakeOfCinders(S) {
     const u = Math.max(0, Math.min(1, t / T));
     return { x: xs + (xe - xs) * u, y: 5.2 - Math.sin(u * Math.PI) * 3.2 + Math.sin(u * 14) * 0.25, z: -0.8 + Math.sin(u * 5) * 0.8 };
   };
+  // a real dragon HEAD silhouette leads the body (horns, open jaw, fangs), ink-rimmed so it reads at distance
+  emblem(vfx, 'drake', { size: [4.6, 2.9], life: T + 0.05, rise: 0.2, burn: 0.06, intensity: 1.0, wob: 0.35, flick: 1.6, flipX: D < 0, colors: EMBLEM_COLORS.fire, renderOrder: 18,
+    follow: (age) => { const t = Math.min(T, age), p = path(t + 0.05), q = path(t - 0.05);
+      const rot = D > 0 ? Math.atan2(p.y - q.y, p.x - q.x) : Math.atan2(q.y - p.y, q.x - p.x);
+      return { x: p.x + D * 0.9, y: p.y + 0.25, z: p.z + 0.4, rot: Math.max(-0.6, Math.min(0.6, rot)) }; } });
   vfx.emitter(T + SEGS * LAG, (u, dt, age) => {
     for (let i = 0; i < SEGS; i++) {
       const t = age - i * LAG;
       if (t < 0 || t > T) continue;
       const p = path(t), q = path(t - 0.03), s = 1 - i / SEGS;
-      vfx.shape.emit({ shape: 'orb', pos: [p.x, p.y, p.z], size: [0.5 + s * 1.7, 0.5 + s * 1.7], life: 0.05, color: [i < 2 ? pal.core : pal.hot, pal.mid], intensity: 1.4 + s, p0: [0.6, 0.7, 3, 0.6], occ: 0.1 });
+      vfx.shape.emit({ shape: 'orb', pos: [p.x, p.y, p.z], size: [0.5 + s * 1.7, 0.5 + s * 1.7], life: 0.05, color: [pal.hot, pal.mid], intensity: i < 2 ? 0.5 : 0.9 + s * 0.6, p0: [0.6, 0.7, 3, 0.6], occ: 0.1 });
       if (i % 2 === 0) feather(vfx, pal, p, q.x - p.x, q.y - p.y + 0.02, 1.2 + s * 2.2, 0.5 + s * 0.9, { life: 0.22, intensity: 2.4 });
       if (i === 3) {
         // wings: fans of flame feathers that flap
@@ -197,23 +203,25 @@ async function phoenixSun(S) {
     const k = Math.min(1, (age - FORM) / DIVE);
     return { x: cx, y: 5.4 - 4.6 * k * k, z: -1.2 + 1.2 * k };
   };
+  // the bird itself is a defined heraldic silhouette (ink-rimmed toon flame), the feathers are licks around it
+  emblem(vfx, 'phoenix', { size: [9.5, 9.5], life: FORM + DIVE + 0.04, rise: 0.4, burn: 0.08, intensity: 1.3, wob: 0.6, colors: EMBLEM_COLORS.fire,
+    follow: (age) => { const p = body(age), dive = age > FORM, k = dive ? Math.min(1, (age - FORM) / DIVE) : 0;
+      return { x: p.x, y: p.y + 0.4, z: p.z + 0.3, sx: 1 - 0.45 * k + Math.sin(age * 7) * 0.04, sy: 1 + 0.15 * k }; } });
   vfx.emitter(FORM + DIVE, (u, dt, age) => {
     const p = body(age), grow = Math.min(1, age / 0.45), dive = age > FORM;
     const spread = dive ? 1 - Math.min(1, (age - FORM) / DIVE) * 0.55 : 1;
     const flap = Math.sin(age * 7) * 0.18;
-    vfx.shape.emit({ shape: 'orb', pos: [p.x, p.y, p.z], size: [2.4 * grow, 3.0 * grow], life: 0.05, color: [pal.core, pal.hot], intensity: 2.2, p0: [0.6, 0.6, 3, 0.9], occ: 0.1 });
-    // head + crest
-    feather(vfx, pal, { x: p.x, y: p.y + 0.9 * grow, z: p.z }, 0, 1, 1.4 * grow, 0.6, { life: 0.05, hot: pal.core });
+    vfx.shape.emit({ shape: 'orb', pos: [p.x, p.y, p.z - 0.3], size: [2.0 * grow, 2.4 * grow], life: 0.05, color: [pal.hot, pal.mid], intensity: 0.6, p0: [0.6, 0.6, 3, 0.9], occ: 0.1 });
     // wings: 9 primaries per side sweeping out and up (fold as it dives)
     for (const side of [1, -1]) {
       for (let w = 0; w < 9; w++) {
         const a = (0.1 + w * 0.13 + flap) * spread;
         const root = { x: p.x + side * (0.8 + w * 0.8) * grow * spread, y: p.y + Math.sin(a) * w * 0.5 * grow, z: p.z };
-        feather(vfx, pal, root, side * Math.cos(a + 0.5), Math.sin(a + 0.5) + 0.3, (2.4 + w * 0.4) * grow, 0.8, { life: 0.05, intensity: 2.4 });
+        if (w % 2) feather(vfx, pal, { x: root.x * 1.08 - p.x * 0.08, y: root.y, z: p.z - 0.4 }, side * Math.cos(a + 0.5), Math.sin(a + 0.5) + 0.3, (2.4 + w * 0.4) * grow, 0.6, { life: 0.05, intensity: 0.9 });
       }
     }
     // tail streamers
-    for (let t = 0; t < 4; t++) feather(vfx, pal, { x: p.x, y: p.y - 1.2 * grow, z: p.z }, (t - 1.5) * 0.35, dive ? 1.2 : -1, 4.5 * grow, 0.8, { life: 0.07, intensity: 2.2 });
+    for (let t = 0; t < 4; t++) feather(vfx, pal, { x: p.x, y: p.y - 3.4 * grow, z: p.z - 0.3 }, (t - 1.5) * 0.35, dive ? 1.2 : -1, 3.0 * grow, 0.6, { life: 0.07, intensity: 1.0 });
     if (S.r.range(0, 1) < 0.8) vfx.add.emit({ pos: [p.x + S.r.range(-4, 4) * grow, p.y + S.r.range(-1, 1), p.z], vel: [0, -S.r.range(0.5, 2), 0], life: S.r.range(0.5, 1), size: [0.06, 0.02], color: [pal.hot, pal.tail], intensity: 3, shape: 'ember', drag: 0.8 });
   });
   await S.wait(Math.round(FORM * 60));
@@ -222,15 +230,18 @@ async function phoenixSun(S) {
   // SUN: white-gold screen, a blazing sun sphere, pillars of fire under every foe
   const gy = S.gy(cx, 0);
   const post = g.renderer && g.renderer.post;
-  if (post) post.pulse({ flash: 0.85, flashColor: '#fff2c8', ca: 0.007, desat: 0.2, duration: 0.7 });
+  if (post) post.pulse({ flash: 0.4, flashColor: '#ffd890', ca: 0.007, desat: 0.1, duration: 0.45 });
   g.slowmo(0.25, 0.4, { out: 0.4 });
   g.cameraRig && g.cameraRig.shake(1.0);
   g.cameraRig && g.cameraRig.punch(0.1, 14);
-  vfx.shape.emit({ shape: 'orb', pos: [cx, gy + 1.8, 0.2], size: [4, 4], grow: [0.5, 3.4], life: 0.9, color: [pal.core, pal.tail], alpha: [1, 0], intensity: 1.6, p0: [0.5, 0.5, 2, 0.8], p1: [0.9, 0.9, 2, 0], occ: 0.05 });
-  vfx.shape.emit({ shape: 'flare', pos: [cx, gy + 1.5, 0.6], size: [24, 1.6], life: 0.5, color: ['#fff4d0', pal.mid], intensity: 2, p0: [0.06, 0.12] });
+  // PAYOFF: a flame-corona SUN with the phoenix emblem rising out of it: hard silhouettes, ink rims, toon bands
+  // (the r1 additive orb + core glow + 0.85 flash flattened this exact frame to a white smear)
+  emblem(vfx, 'sun', { pos: { x: cx, y: gy + 2.4, z: -0.6 }, size: [8.5, 8.5], grow: 0.35, life: 0.9, rise: 0.1, burn: 0.55, intensity: 1.2, colors: EMBLEM_COLORS.fireDeep, rot: 0 });
+  emblem(vfx, 'phoenix', { size: [8.5, 8.5], life: 1.0, rise: 0.14, burn: 0.55, intensity: 1.35, wob: 0.7, colors: EMBLEM_COLORS.fire, renderOrder: 18,
+    follow: (age) => ({ x: cx, y: gy + 3.0 + age * 2.2, z: 0.2, sx: 1 + age * 0.25, sy: 1 + age * 0.25 }) });
+  vfx.shape.emit({ shape: 'flare', pos: [cx, gy + 1.5, 0.6], size: [24, 1.0], life: 0.35, color: [pal.hot, pal.mid], intensity: 1.2, p0: [0.06, 0.12] });
   for (let k = 0; k < 3; k++) groundRing(vfx, cx, gy, 0, { radius: 6 + k * 3.5, color: [pal.hot, pal.tail], intensity: 1.2 - k * 0.3, life: 0.6 + k * 0.15, delay: k * 0.08 });
   crackDecal(vfx, cx, gy, 0, { radius: 5, glow: pal.mid, glowIntensity: 2.2, life: 3 });
-  coreGlow(vfx, { x: cx, y: gy + 1.5, z: 0.5 }, { size: 6, color: pal.core, tail: pal.mid, intensity: 1.6, life: 0.3, core: 0.3 });
   for (const e of foes) {
     S.fx.flameColumn(e.pos.x, e.pos.z, { height: 6.5, width: 1.5, life: 1.1, delay: S.r.range(0, 0.08) });
     S.strike(e, 1, { final: true, launch: 11, knockback: 5, hitstop: 12, from: { x: cx } });

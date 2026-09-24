@@ -41,6 +41,17 @@ export async function spawnPlayerHero(game, p, { x = null, z = null, dropIn = fa
 
 /** Title-card wording (UI copy) for stage names that read better with an article. */
 const CARD_NAMES = { 'Ashen Wilds': 'The Ashen Wilds' };
+/** Arcade run order (mirrors Flow.ARCADE_SEQUENCE; kept here to avoid an import cycle). */
+const ARCADE = ['1', 'bonus', '2', 'bonus', '3', 'bonus', '4', 'bonus', '5'];
+
+/** Arcade stage number 1–9 (camps count, as in Golden Axe) for a stage id; null outside the arcade run. */
+export function arcadeStageNumber(game, stageId) {
+  const id = String(stageId).replace(/^stage/, '');
+  const f = game && game.flow;
+  if (f && f.mode === 'arcade' && f.seqIndex >= 0 && ARCADE[f.seqIndex] === id) return f.seqIndex + 1;
+  const i = ARCADE.indexOf(id);
+  return i >= 0 && id !== 'bonus' ? i + 1 : null;
+}
 
 export async function startStage(game, { stage = '1', players = [], screen = 0, script = true, card = true } = {}) {
   resetStage(game);
@@ -57,7 +68,9 @@ export async function startStage(game, { stage = '1', players = [], screen = 0, 
   game.cameraRig.snap();
   if (game.ui) {
     game.ui.hud.show(true);
-    if (card && mod.name) game.ui.card(mod.subtitle || '', CARD_NAMES[mod.name] || mod.name, 3.2);
+    const num = arcadeStageNumber(game, stage);
+    if (game.ui.hud.setStage) game.ui.hud.setStage(num, mod.name || '');
+    if (card && mod.name) game.ui.card(num != null && mod.subtitle !== 'FINAL STAGE' ? `STAGE ${num}` : (mod.subtitle || ''), CARD_NAMES[mod.name] || mod.name, 3.2);
   }
   game.levels.start(screen);
   return { stage: mod, heroes };

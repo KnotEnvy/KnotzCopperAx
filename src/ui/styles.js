@@ -11,7 +11,7 @@ const CSS = `
   --body: "Constantia", "Palatino Linotype", "Book Antiqua", Palatino, "Iowan Old Style", Georgia, serif;
   position: fixed; inset: 0; pointer-events: none; font-family: var(--body); color: var(--ivory); user-select: none; z-index: 5; }
 .kca-ui * { box-sizing: border-box; }
-.kca-layer { position: absolute; inset: 0; }
+.kca-layer { position: absolute; inset: 0; zoom: var(--uiz, 1); }
 .kca-screen { position: absolute; inset: 0; pointer-events: auto; }
 .forge { display: inline-block; overflow: visible; vertical-align: middle; height: 1em; width: auto; }
 .kca-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -134,7 +134,16 @@ const CSS = `
 .kca-combo.p2 .bar { transform-origin: right; }
 .kca-combo .pop { animation: kca-combopop .18s ease-out; }
 @keyframes kca-combopop { from { transform: scale(1.45) rotate(-4deg); } }
-.kca-stagelabel { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: .4em; color: #d8c09a; text-shadow: 0 2px 3px #000; font-variant: small-caps; }
+.kca-stageplate { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); display: none; flex-direction: column; align-items: center; gap: 3px; min-width: 132px; padding: 12px 22px 8px; margin-top: -16px; box-sizing: border-box;
+  background: linear-gradient(#2a170b, #110803); border: 1.5px solid #b07a3e; border-top: 0; border-radius: 0 0 10px 10px; box-shadow: 0 0 0 1.5px #0e0703, inset 0 -1px 0 rgba(255,210,150,.22), 0 6px 14px rgba(0,0,0,.6); }
+.kca-stageplate.on { display: flex; }
+.kca-stageplate::before, .kca-stageplate::after { content: ''; position: absolute; top: 22px; width: 9px; height: 9px; transform: rotate(45deg); background: linear-gradient(135deg, #ffe6a8, #b8702c); border: 1.5px solid #1a0a02; }
+.kca-stageplate::before { left: 7px; } .kca-stageplate::after { right: 7px; }
+.kca-stageplate .cap .forge { height: 13px; display: block; }
+.kca-stageplate .num .forge { height: 40px; display: block; filter: drop-shadow(0 2px 2px #000); }
+.kca-stageplate.nonum .num { display: none; }
+.kca-stageplate .sn { max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; letter-spacing: .24em; color: #d8c09a; font-variant: small-caps; text-shadow: 0 1px 2px #000; }
+.kca-stageplate .sn:empty { display: none; }
 .kca-bosshp { position: absolute; bottom: 38px; left: 50%; width: 640px; transform: translateX(-50%); display: none; }
 .kca-bosshp.on { display: block; animation: kca-in .5s ${EASE}; }
 .kca-bosshp .nm { text-align: center; margin-bottom: 4px; } .kca-bosshp .nm .forge { height: 20px; }
@@ -336,6 +345,7 @@ const CSS = `
 .kca-rank th { font-weight: 400; font-variant: small-caps; letter-spacing: .25em; font-size: 13px; color: #6a3c14; border-bottom: 2px solid #8a5a2a; padding: 4px 6px; text-align: right; }
 .kca-rank td { padding: 5px 6px; border-bottom: 1px solid rgba(120,70,30,.25); text-align: right; font-variant-numeric: tabular-nums; }
 .kca-rank th:first-child, .kca-rank td:first-child { text-align: left; }
+.kca-rank td .sn { display: inline-block; width: 22px; margin-right: 8px; text-align: center; font-weight: 700; color: #8a2a10; border-right: 1px solid rgba(120,70,30,.35); }
 .kca-rank tr.tot td { border-top: 2px solid #8a5a2a; border-bottom: 0; font-weight: 700; }
 .kca-rank .strength { margin-top: 16px; display: flex; align-items: baseline; justify-content: center; gap: 16px; font-variant: small-caps; letter-spacing: .3em; color: #5a3010; }
 .kca-rank .strength .forge { height: 58px; }

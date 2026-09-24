@@ -11,6 +11,7 @@
 //   S.fx.*                         effect blocks (bolt, arcBetween, flameColumn, fireball, crackRun, quake, cloud …)
 import * as THREE from 'three';
 import { groundRing, dustRing, dustPuffs, debris, crackDecal, smoke, embers, sparkSpray, coreGlow, impactBurst } from '../vfx/effects/_lib.js';
+import { emblem, EMBLEM_COLORS } from './emblems.js';
 
 const _v = new THREE.Vector3();
 
@@ -112,20 +113,23 @@ export function spellKit(ctx, hero, { element, maxTier }) {
         dustRing(vfx, x, y, z, { radius: 2 + tier * 0.3, alpha: 0.6, life: 0.9 });
       },
       /** Lightning strike from the sky onto p (forked main bolt + glow bolt + ground flare + sparks). */
-      bolt(p, { height = 9, width = 1.2, life = 0.22, delay = 0, branches = 2, ring = true } = {}) {
+      bolt(p, { height = 9, width = 1.2, life = 0.22, delay = 0, branches = 2, ring = true, bg = false, accent = null } = {}) {
+        // bg: a dim violet sky bolt that sits BEHIND the spell read · accent: [hot, mid] complementary halo colour
+        const I = bg ? 0.35 : 1, cMain = bg ? [pal.mid, pal.tail] : [pal.core, pal.hot], cGlow = accent || (bg ? [pal.tail, pal.tail] : [pal.mid, pal.tail]);
         const y0 = gy(p.x, p.z);
         const top = { x: p.x + r.range(-1.2, 1.2), y: y0 + height, z: p.z - 0.3 };
         const L = Math.hypot(p.x - top.x, p.y - top.y), dx = (p.x - top.x) / L, dy = (p.y - top.y) / L;
         const mid = [(p.x + top.x) / 2, (p.y + top.y) / 2, (p.z + top.z) / 2 + 0.1];
         const seed = r.range(0, 1);
-        vfx.shape.emit({ shape: 'bolt', mode: 'axial', pos: mid, dir: [dx, dy, 0], size: [L, width], life, delay, color: [pal.hot, pal.mid], alpha: [1, 0.2], intensity: 2.6, ease: 'linear', seed, p0: [0.3, 0.05, 0.1, 0.6], occ: 0.3 });
-        vfx.shape.emit({ shape: 'bolt', mode: 'axial', pos: mid, dir: [dx, dy, 0], size: [L, width * 2.4], life: life * 1.2, delay, color: [pal.mid, pal.tail], alpha: [0.7, 0], intensity: 1.2, ease: 'linear', seed, p0: [0.3, 0.02, 0.25, 0.8] });
+        vfx.shape.emit({ shape: 'bolt', mode: 'axial', pos: mid, dir: [dx, dy, 0], size: [L, width], life, delay, color: cMain, alpha: [1, 0.2], intensity: 2.6 * I, ease: 'linear', seed, p0: [0.3, 0.05, 0.1, 0.6], occ: 0.3 });
+        vfx.shape.emit({ shape: 'bolt', mode: 'axial', pos: mid, dir: [dx, dy, 0], size: [L, width * 2.4], life: life * 1.2, delay, color: cGlow, alpha: [0.7, 0], intensity: (accent ? 0.9 : 1.2) * I, ease: 'linear', seed, p0: [0.3, 0.02, 0.25, 0.8] });
         for (let b = 0; b < branches; b++) {
           const t0 = r.range(0.3, 0.7), bx = top.x + (p.x - top.x) * t0, by = top.y + (p.y - top.y) * t0;
           const a = Math.atan2(dy, dx) + r.range(0.4, 0.9) * (r.range(0, 1) < 0.5 ? -1 : 1), bl = r.range(1.2, 2.6);
           vfx.shape.emit({ shape: 'bolt', mode: 'axial', pos: [bx + Math.cos(a) * bl / 2, by + Math.sin(a) * bl / 2, p.z], dir: [Math.cos(a), Math.sin(a), 0], size: [bl, width * 0.6], life: life * 0.8, delay: delay + 0.02,
             color: [pal.hot, pal.mid], alpha: [0.9, 0], intensity: 1.8, ease: 'linear', seed: r.range(0, 1), p0: [0.45, 0.04, 0.08, 0.7] });
         }
+        if (bg) return;
         vfx.delay(delay, () => {
           vfx.shape.emit({ shape: 'flare', pos: [p.x, y0 + 0.4, p.z + 0.2], size: [4, 0.5], life: 0.18, color: [pal.hot, pal.mid], intensity: 1.6, p0: [0.07, 0.2] });
           if (ring) groundRing(vfx, p.x, y0, p.z, { radius: 1.6, color: [pal.hot, pal.tail], intensity: 0.8, life: 0.3 });
@@ -146,14 +150,18 @@ export function spellKit(ctx, hero, { element, maxTier }) {
       /** Fire column erupting at (x,z): stacked flame tongues + base ring + embers + smoke. */
       flameColumn(x, z, { height = 4, width = 1.2, life = 0.8, delay = 0 } = {}) {
         const y = gy(x, z);
-        const n = Math.round(12 * Math.min(1.5, height / 4));
+        // the column's BODY is a hard-edged, ink-rimmed flame emblem (a defined silhouette that never blows to
+        // white); a few thin additive licks + embers around it keep it alive
+        emblem(vfx, 'pillar', { pos: { x, y: y - 0.25, z: z + 0.05 }, anchor: 'bottom', size: [width * 1.35, height], life: life * 0.95, rise: 0.12, burn: 0.6, wob: 1.4,
+          delay, intensity: 1.05, colors: element === 'fire' ? EMBLEM_COLORS.fireDeep : EMBLEM_COLORS.storm });
+        const n = Math.round(4 * Math.min(1.5, height / 4));
         for (let i = 0; i < n; i++) {
-          const h = height * r.range(0.45, 1), w = width * r.range(0.6, 1.1);
-          vfx.shape.emit({ shape: 'flame', mode: 'axial', pos: [x + r.range(-0.25, 0.25) * width, y + h * 0.48, z + r.range(-0.15, 0.2)], dir: [r.range(-0.08, 0.08), 1, 0], size: [h, w], grow: [0.3, 1.05], growY: [0.7, 0.4],
-            life: life * r.range(0.6, 1), delay: delay + r.range(0, 0.12), color: [pal.hot, pal.tail], alpha: [1, 0], intensity: 3.0, p0: [0.6, 0.6, 2.2, 0.9], seed: r.range(0, 1), occ: 0, vel: [0, r.range(0.5, 2), 0], drag: 1 });
+          const h = height * r.range(0.35, 0.8), w = width * r.range(0.25, 0.45), sx = (i % 2 ? 1 : -1) * r.range(0.35, 0.6) * width;
+          vfx.shape.emit({ shape: 'flame', mode: 'axial', pos: [x + sx, y + h * 0.48, z + 0.1], dir: [sx * 0.08, 1, 0], size: [h, w], grow: [0.3, 1.05], growY: [0.7, 0.4],
+            life: life * r.range(0.5, 0.8), delay: delay + r.range(0.03, 0.15), color: [pal.hot, pal.tail], alpha: [0.8, 0], intensity: 1.2, p0: [0.6, 0.6, 2.2, 0.9], seed: r.range(0, 1), occ: 0, vel: [0, r.range(0.5, 2), 0], drag: 1 });
         }
         vfx.delay(delay, () => {
-          vfx.shape.emit({ shape: 'orb', pos: [x, y + 0.5, z + 0.1], size: [width * 1.8, width * 1.2], grow: [0.4, 1.3], life: 0.3, color: [pal.hot, pal.mid], alpha: [1, 0], intensity: 1.5, p0: [0.6, 0.5, 3, 0.6], p1: [0.9, 0.9, 3, 0] });
+          vfx.shape.emit({ shape: 'orb', pos: [x, y + 0.4, z + 0.1], size: [width * 1.4, width * 0.8], grow: [0.4, 1.3], life: 0.2, color: [pal.hot, pal.mid], alpha: [0.7, 0], intensity: 0.8, p0: [0.6, 0.5, 3, 0.6], p1: [0.9, 0.9, 3, 0] });
           groundRing(vfx, x, y, z, { radius: width * 1.4, color: [pal.hot, pal.tail], intensity: 0.9, life: 0.4 });
           crackDecal(vfx, x, y, z, { radius: width * 0.9, glow: pal.mid, glowIntensity: 1.2, life: 1.8 });
           embers(vfx, { x, y: y + 0.5, z }, { n: 14, dir: 0, speed: [-1, 1], up: [2, 6], color: [pal.hot, pal.tail], intensity: 3.4, life: [0.6, 1.4], gravity: -1, spread: 1 });
@@ -209,7 +217,7 @@ export function spellKit(ctx, hero, { element, maxTier }) {
         }
         vfx.emitter(secs, () => {
           if (r.range(0, 1) > 0.12) return;
-          vfx.shape.emit({ shape: 'glow', pos: [cx + r.range(-w / 2, w / 2), cy + r.range(-0.3, 0.6), -1.4], size: [r.range(2, 4), r.range(1.5, 3)], life: 0.12, color: [pal.hot, pal.mid], intensity: 0.9, p0: [1.6, 0.2], occ: 0 });
+          vfx.shape.emit({ shape: 'glow', pos: [cx + r.range(-w / 2, w / 2), cy + r.range(-0.3, 0.6), -1.4], size: [r.range(2, 4), r.range(1.5, 3)], life: 0.12, color: [pal.tail, pal.tail], intensity: 0.45, p0: [1.6, 0.2], occ: 0 });
         });
       },
       /** Fireball flying from a → b over secs (orb + trailing flame/embers), onHit at arrival. arc = height bow. */

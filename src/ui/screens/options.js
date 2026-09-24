@@ -25,7 +25,7 @@ export default {
       <div class="kca-controls"><h4>Controls</h4>
         <span>Move <b>WASD</b> · <b>Arrows</b></span><span>Light <b>J</b> · <b>Num1</b> · <b>X</b></span><span>Heavy <b>K</b> · <b>Num2</b> · <b>Y</b></span>
         <span>Jump <b>L/Space</b> · <b>Num3</b> · <b>A</b></span><span>Magic <b>I</b> · <b>Num5</b> · <b>RB</b></span><span>Dodge <b>U</b> · <b>Num0</b> · <b>B/LB</b></span>
-        <span>Start <b>Enter/Esc</b> · <b>NumEnter</b> · <b>Start</b></span><span>Run <b>double-tap</b></span><span>Mount <b>walk into a beast</b></span></div>`);
+        <span>Start <b>Enter</b> · <b>NumEnt</b> · <b>Start</b></span><span>Run <b>double-tap</b></span><span>Mount <b>walk into a beast</b></span></div>`);
     const rowsEl = p.querySelector('.rows');
     const rowEls = ROWS.map((r) => { const d = h(`<div class="kca-orow" data-id="${r.id}"><span class="k">${r.k}</span><span class="v"></span></div>`); rowsEl.appendChild(d); return d; });
     let sel = 0;

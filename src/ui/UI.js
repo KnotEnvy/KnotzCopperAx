@@ -26,6 +26,10 @@ export class UI {
     this.hudLayer = this.layer('kca-layer kca-hud-layer');
     this.screenLayer = this.layer('kca-layer kca-screen-layer');
     this.fxLayer = this.layer('kca-layer kca-fx-layer');
+    // Resolution scaling: every layer is authored at 1600x900 and zoomed UP on larger viewports (1080p → 1.2,
+    // 1440p → 1.6) so panels, cards and the HUD keep the same share of the screen; never scaled below 1.
+    const zoom = () => { const z = Math.max(1, Math.min(innerWidth / 1600, innerHeight / 900)); this.zoom = z; this.root.style.setProperty('--uiz', z.toFixed(3)); };
+    zoom(); addEventListener('resize', zoom);
     this.hud = new Hud(this, this.hudLayer);
     this.screens = new Map();
     this._card = null;

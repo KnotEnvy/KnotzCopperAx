@@ -33,3 +33,27 @@ chain), kilt_[FBLR]_N only -> braid = hair_1..5, sash tails live on the kilt_L c
   hair 44 vs skin 48 L*). Release#1 detached pid 79948 -> progress/tmp/sera_rel1.log (09:35).
   Private server: scratchpad vite.sera.config.mjs :5183 (restart it after a NEW glb file appears: vite caches the public
   file list when watch=null). Shots: HOST=http://127.0.0.1:5183 bash progress/tmp/sera_shots.sh <outdir>.
+
+## Round 2 (critic r1 FAIL 5.2: torn pauldron/neckline shards)
+- Root cause (measured: loose-component count of the polygonized upper torso at LO h=3.6 mm): r1 had 25 islands --
+  the armhole rims (Shell(capsule) bands, outer half hovering 10 mm over bare skin, 230 verts each), a floating neck
+  rim ring (158 verts) and deltoid slivers (capsule coaxial with the arm grazed the deltoid; the near-horizontal neck
+  plane grazed the traps). LO decimation tore those into the shards the critic saw.
+- Fix: `neck_cutter` (funnel ∩ above tilted plane) + `arm_cutter` (ball r .165 centred lateral-low of the joint +
+  capsule) -> cut surfaces meet the body steeply; rims are one-sided bands on the kept side
+  (Inter(Offset(snap,t+e), Diff(Offset(C,w),C))); buckled leather shoulder straps + bronze buckle plates over the
+  yoke. Result: 0 floating islands (only 1-cell internal bubbles, d>0 at centre) -> `drop_islands` removes them
+  from body_hi and (via new additive `pipeline.lowpoly(clean=)` hook) the raw LO mesh before decimation.
+- Also found: belt buckle projection started at y -0.3 and missed -> 174-vert box floating 17 cm in front of the
+  pelvis (fixed, start y -0.15). Lib larynx knob on the throat carved out.
+- Weapons: broad flared scimitar (4.8 -> 6.4 cm yelman, sag 8.8 cm, spine 8.6 mm) instead of the 3.7 cm foil.
+- Face: low brow ridges (0.45 mm) under the paint, claw scars incised 0.3 mm.
+- Release#2 launched (--no-weapon) -> progress/tmp/sera_rel2.log; weapons -> progress/tmp/sera_weap2.log.
+- Diag script: scratchpad sera_diag.py (component census + clay shoulder views).
+- [ckpt r2-1] release#2 DONE 2992 s, 27700 tris, body_hi 1 component (33 bubbles dropped), body_lo 1 component (16 dropped), stretch bad 0 all poses. Weapons rebuilt (2010 tris each).
+- [ckpt r2-2] Viewer shots of release#2 (progress/shots/hero-seraphine/r2): geometry sealed (GLB clay render clean),
+  BUT shoulder yoke / pauldron top still showed skin-coloured confetti = UV FOLDS: GLB UV-overlap census 2227 faces,
+  top clusters all x±0.1 z1.4-1.5. (r1 'pale shards' were largely this too.) Fix: `uv_overlap_faces` +
+  `fix_uv_overlaps` (per-region fold detection after region_unwrap -> smart-project those faces +1 ring at the
+  region density) + post-pack overlap log. New `--stage uv` QA stage (no HI/bake) -> progress/tmp/sera_uv.log.
+  Private server now :5157 (scratchpad vite.sera2.config.mjs); 5183/5186 were taken.

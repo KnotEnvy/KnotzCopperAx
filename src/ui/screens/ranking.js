@@ -7,6 +7,9 @@ import { sword, rule } from '../art.js';
 import { h, fmt, CONFIRM } from '../widgets.js';
 import { strength, CLASSES } from '../../game/RunStats.js';
 
+// Ledger labels: arcade position (1–9, camps count) + the stage's short name.
+const STAGE_NAMES = { 1: 'Ashen Wilds', 2: 'Shellback Crossing', 3: 'Eaglespine Skies', 4: 'Serpent Keep Gates', 5: 'Throne of Coils' };
+
 export default {
   id: 'ranking',
   create(ui, opts = {}) {
@@ -17,7 +20,7 @@ export default {
     const render = () => {
       const p = players[idx];
       S = strength(run, p);
-      const rows = S.rows.map((r) => `<tr><td>${r.num ? `Stage ${r.num}` : r.id === 'bonus' ? 'Thieves’ Night' : r.id}</td><td>${fmt(r.score)}</td><td>${r.kills}</td><td>${r.deaths}</td></tr>`).join('');
+      const rows = S.rows.map((r, i) => `<tr><td><span class="sn">${i + 1}</span>${r.id === 'bonus' ? 'Thieves’ Night' : STAGE_NAMES[r.num] || `Stage ${r.num || r.id}`}</td><td>${fmt(r.score)}</td><td>${r.kills}</td><td>${r.deaths}</td></tr>`).join('');
       const tot = S.rows.reduce((a, r) => ({ s: a.s + r.score, k: a.k + r.kills, d: a.d + r.deaths }), { s: 0, k: 0, d: 0 });
       const hero = (opts.heroes && opts.heroes[p]) || '';
       el.innerHTML = `<div class="sheet kca-parch">
@@ -40,7 +43,7 @@ export default {
     };
     render();
     if (opts.t0) t = Math.min(opts.t0, 8); // showcase: preview a later moment
-    const fit = () => { const sh = el.querySelector('.sheet'); if (!sh) return; const k = Math.min(1, (innerWidth - 40) / 1180, (innerHeight - 40) / (sh.offsetHeight || 700)); sh.style.setProperty('--fit', k.toFixed(3)); };
+    const fit = () => { const sh = el.querySelector('.sheet'); if (!sh) return; const z = ui.zoom || 1; const k = Math.min(1, (innerWidth / z - 40) / 1180, (innerHeight / z - 72) / (sh.offsetHeight || 700)); sh.style.setProperty('--fit', k.toFixed(3)); };
     requestAnimationFrame(fit);
     const next = () => {
       if (idx < players.length - 1) { idx++; render(); requestAnimationFrame(fit); return; }

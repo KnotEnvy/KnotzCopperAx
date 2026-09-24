@@ -48,6 +48,10 @@ export default async (api) => {
   const card = await E(() => { const c = document.querySelector('.kca-card'); return c && { t: c.dataset.title, s: c.dataset.sub }; });
   ok('stage title card', card && /STAGE 1/.test(card.t) && /Ashen Wilds/i.test(card.s), card);
   await api.shot('06_stage_card');
+  const pl1 = await E(() => { const p = document.querySelector('.kca-stageplate'); return p && { on: p.classList.contains('on'), key: p.parentNode && window.__KCA && document.querySelector('.kca-stageplate .sn').textContent, num: (window.__KCA.game || {}).ui ? window.__KCA.game.ui.hud.stageKey : null }; });
+  ok('HUD arcade stage plate = 1', pl1 && pl1.on && /^1\|/.test(String(pl1.num)), pl1);
+  const ai = await E(() => { const g = window.__KCA.game; return g.ai && g.ai.tokens && { max: g.ai.tokens.maxPerTarget, hold: g.ai.tokens.holdTicks, d: g.ai.difficulty }; });
+  ok('difficulty drives AI attack tokens', ai && ai.max === ({ easy: 1, normal: 2, hard: 3 })[ai.d], ai);
   await api.advance(3000);
   const hud = await E(() => ({ names: [...document.querySelectorAll('.kca-pp:not(.empty) .kca-name svg')].map((s) => s.getAttribute('aria-label')), blocks: document.querySelectorAll('.kca-pp.p1 .kca-block').length, portraits: document.querySelectorAll('.kca-medal .face img').length }));
   ok('HUD shows both heroes with 3 life blocks', hud.names.length === 2 && hud.blocks === 3, hud);
@@ -76,6 +80,8 @@ export default async (api) => {
   await walk(3200); await api.shot('09b_map2');
   await press(1, 'light', 200); await press(1, 'light', 200);
   ok('map → stage 2', await until(async () => (await flow()) === 'stage' && /2$/.test(String(await E(() => window.__KCA.info().stage.id))), 30000), await E(() => window.__KCA.info().stage.id));
+  const pl3 = await E(() => { const p = document.querySelector('.kca-stageplate'); return p && { on: p.classList.contains('on'), key: p.parentNode && window.__KCA && document.querySelector('.kca-stageplate .sn').textContent, num: (window.__KCA.game || {}).ui ? window.__KCA.game.ui.hud.stageKey : null }; });
+  ok('HUD arcade stage plate = 3 (stage 2 after camp)', pl3 && /^3\|/.test(String(pl3.num)), pl3);
   await api.advance(1500);
   // GAME OVER.
   await E(() => { const k = window.__KCA, s = k.game.session; for (const p of s.players) { p.lives = 1; p.continues = 0; } k.debug.kill('p1'); k.debug.kill('p2'); });

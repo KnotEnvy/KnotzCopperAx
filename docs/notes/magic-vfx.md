@@ -58,7 +58,37 @@ Architecture (all src/magic):
   seraphine, gorrim. Phoenix Sun clip: progress/shots/magic-vfx/r3/phoenix_mp4/clip.mp4.
 - (Note: 1 moves.mjs check "events(type, game.tick) includes the next stepped tick" fails — foundation-owned, not magic.)
 
+## Round 2 (critic r1 FAIL 5.3: payoff frame = white smear + soft cut-in)
+- NEW `src/magic/emblems.js`: hard-edged, ink-rimmed, toon-banded flame SILHOUETTES (camera-facing quad, canvas-drawn
+  2-channel mask: R = sharp coverage/ink rim, G = wide blur → core/hot/mid bands; animated fbm lick + burn-out
+  dissolve with ember edge; premultiplied OVER blend, so overlaps never sum to white). Kinds: pillar, phoenix, sun,
+  star (angular storm burst; the punched bolt rune read as an eye → removed), drake (dragon head: horns, open jaw, fangs, eye slit). `warmEmblems` + a hammer
+  frame are drawn invisibly at spell preload (MagicSystem._warm) → no first-cast shader compile (Thunder Anvil too).
+- flameColumn body = pillar emblem (fireDeep palette) + 4 thin additive licks (was 12–18 additive tongues @3.0).
+  Phoenix Sun: phoenix emblem IS the bird during flight (feathers dimmed to licks), payoff = sun corona + rising
+  phoenix emblem, flash 0.85→0.4, r1 orb/coreGlow removed. Drake: dragon-head emblem leads the body.
+- Gorrim Thunder Anvil: storm-star emblem core (pop 2.2→1.0, flash 0.75→0.35); sky bolts = `bolt({bg:true})` dim violet,
+  behind (z -3.5); cloud flashes violet 0.45; spell bolts get a complementary gold halo (`accent`).
+- CutIn r2: RT 1024×292 MSAA4 + DepthTexture; auto-exposure from the RT mip at the face; depth-masked subject vs a
+  flat comic backdrop (speed lines + element motif never over the face); ink = depth-jump silhouette + luminance
+  edges; 3-band cel posterise; output capped 0.95 (under bloom threshold → crisp). Camera 3/4 FRONT (view ray blended
+  with victim facing), dist 3.3 m → head + shoulders + flung arms read.
+- Titan fist: `blender/build_fx_titanfist.py` (SDF sculpt: 4 fingers × 3 phalanges + knuckle bumps, wrapped thumb,
+  heel, wrist, forearm + cuffs, fbm stone) → public/assets/models/fx_titan_fist.glb (9k tris); meshes.preloadTitanFist
+  swaps it into the fist InstancedMesh (box-projected UVs for the vein map). BUG FIXED: fist motion ran on the render
+  clock and arrived AFTER its sim-scheduled impact (read as a tower rising from the spikes) → now sim-tick driven;
+  ring-1 spikes removed so nothing hides the fist; knuckle key light; lighter stone.
+- Evidence: progress/shots/magic-vfx/r4/{ser_t6c,gor_t3b,bra_t4c}/sheet.png, ser_cut/gor_cut frames (cut-in).
+
+- VERIFIED r2: all 13 tiers (progress/shots/magic-vfx/r4all/) 0 page/console errors, 0 dark frames (mean-lum scan,
+  brann_t3 included). In-game stage 1 Seraphine T6 + Gorrim (Knot Surge): surge true, damage [46,39], max 226 draw
+  calls (r1 243), 618K tris, 0 errors (r4/ingame/). Phoenix clip: r4/phoenix_mp4/clip.mp4.
+
 ## Open / next
+- Titan fist reads as fist + forearm now (lit knuckles, curled fingers, thumb) but the forearm still dominates the
+  frame at the gameplay camera; next: shorter forearm / arm emerging from a dust portal, or a lower camera at slam.
+- Pillar emblems' core band reads a little flat cream at the wide top-tier camera; could add inner ink tongues.
+- Marauder face is low-detail, so the cut-in reads as "figure blasted, arms flung" more than a facial expression.
 - Titan fist still reads more "stone tower" than fist at gameplay distance: needs a proper sculpted GLB (Blender) or
   a lower camera during the slam. Drake body could use a real head silhouette (horns/jaw shape) instead of orb chain.
 - energyHammer compiles its shader on the first Thunder Anvil (possible 1-frame hitch): pre-warm in preload.

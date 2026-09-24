@@ -2,21 +2,49 @@
   "id": "magic-vfx",
   "title": "Magic spells + VFX",
   "wave": "B",
-  "status": "review",
-  "iter": 1,
-  "score": null,
-  "verdict": null,
-  "gap": "",
-  "note": "13 spell tiers choreographed (SpellKit, rock/hammer meshes, T3+ cut-in inset, Knot Surge); hit motifs per weight; fire ghost fixed; trail mask per-char; canon dmg PASS x3 heroes",
+  "status": "critic",
+  "iter": 3,
+  "score": 7.2,
+  "verdict": "FAIL",
+  "gap": "During Gorrim's Thunder Anvil (tier 3) mid-cast telegraph, a large axis-aligned rectangular prism (~1/3 screen wide) with a squiggly white lightning-scribble texture flatly mapped onto its faces appears floating over the caster for a full beat (frame_0024.png in this round's capture) -- it reads exactly as an unstyled bounding-box/placeholder primitive, not a spell shape, and instantly breaks the illusion the r2 emblem-silhouette work was built to fix. Fix: replace the box-primitive 'storm cage' telegraph (src/magic/spells/gorrim.js / SpellKit fx.cloud or bolt bg-mode) with a shaped volumetric cage (vertical bolt lattice on a cylinder/dome, or the same ink-rimmed emblem technique used for the payoff star) so no flat rectangular solid is ever visible.",
+  "note": "r2: emblem silhouettes (ink-rimmed toon flame shapes) replace additive white smear at payoffs; comic cut-in r2 (depth mask, ink, auto-exposure, 3/4 front); Blender titan fist GLB + sim-clock slam fix; drake head; Gorrim gold-accent bolts vs dim violet sky",
   "shots": [
+    "progress/shots/critic/magic-vfx-r2/gor_t3/frame_0024.png",
+    "progress/shots/critic/magic-vfx-r2/ser_t6/frame_0040.png",
+    "progress/shots/critic/magic-vfx-r2/bra_t4/frame_0044.png",
+    "progress/shots/magic-vfx/r4/ser_t6c/sheet.png",
+    "progress/shots/magic-vfx/r4/gor_t3b/sheet.png",
+    "progress/shots/magic-vfx/r4/bra_t4c/sheet.png",
+    "progress/shots/magic-vfx/r4/ser_cut/frame_0002.png",
+    "progress/shots/magic-vfx/r4/gor_cut/frame_0002.png",
+    "progress/shots/magic-vfx-critic1/seraphine_t6/frame_0040.png",
     "progress/shots/magic-vfx/r2/all.png",
     "progress/shots/magic-vfx/review3.png",
     "progress/shots/magic-vfx/hits1/sheet_a.png"
   ],
   "clips": [
+    "progress/shots/critic/magic-vfx-r2/ser_t6/clip.mp4",
+    "progress/shots/magic-vfx/r4/phoenix_mp4/clip.mp4",
     "progress/shots/magic-vfx/r3/phoenix_mp4/clip.mp4"
   ],
-  "history": [],
+  "history": [
+    {
+      "t": "2026-09-24T18:31:51.622Z",
+      "iter": 1,
+      "score": 5.3,
+      "verdict": "FAIL",
+      "gap": "The cinematic payoff moment (peak VFX + T3+ comic cut-in inset) is the least readable frame in the whole spell: additive glow blows to a flat white blob exactly where the phoenix/fire core or lightning-cage center should read as a shape, and the cut-in RT is too soft/low-contrast to identify as hands/face within 1 second -- blind comparison ranked it below Absolum, Hades II AND the 1989 Golden Axe arcade sprite for shape clarity. Fix: give the core a defined silhouette (mesh-based flame/phoenix shape instead of raw additive bloom capped by intensity alone) and raise contrast/edge definition on the cut-in RT.",
+      "shot": "progress/shots/magic-vfx-critic1/seraphine_t6/frame_0040.png"
+    },
+    {
+      "t": "2026-09-24T19:46:49.231Z",
+      "iter": 3,
+      "score": 7.2,
+      "verdict": "FAIL",
+      "gap": "During Gorrim's Thunder Anvil (tier 3) mid-cast telegraph, a large axis-aligned rectangular prism (~1/3 screen wide) with a squiggly white lightning-scribble texture flatly mapped onto its faces appears floating over the caster for a full beat (frame_0024.png in this round's capture) -- it reads exactly as an unstyled bounding-box/placeholder primitive, not a spell shape, and instantly breaks the illusion the r2 emblem-silhouette work was built to fix. Fix: replace the box-primitive 'storm cage' telegraph (src/magic/spells/gorrim.js / SpellKit fx.cloud or bolt bg-mode) with a shaped volumetric cage (vertical bolt lattice on a cylinder/dome, or the same ink-rimmed emblem technique used for the payoff star) so no flat rectangular solid is ever visible.",
+      "shot": "progress/shots/critic/magic-vfx-r2/gor_t3/frame_0024.png"
+    }
+  ],
   "created": "2026-09-24T12:09:13.068Z",
-  "updated": "2026-09-24T14:07:39.509Z"
+  "updated": "2026-09-24T19:46:49.231Z"
 }

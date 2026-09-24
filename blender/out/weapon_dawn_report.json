@@ -6,7 +6,7 @@
     "blade_lo": 310,
     "hilt_lo": 1700
   },
-  "uv_fill": 0.23198821220205154,
+  "uv_fill": 0.2619273235922397,
   "tris": 2010,
   "nodes": {
     "grip_main": [
@@ -15,11 +15,11 @@
       0.0
     ],
     "blade_tip": [
-      -0.05000000074505806,
+      -0.08799999952316284,
       0.0,
       0.7960000038146973
     ]
   },
   "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\weapon_dawn.glb",
-  "seconds": 267.9966313838959
+  "seconds": 242.4936773777008
 }

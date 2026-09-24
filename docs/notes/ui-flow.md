@@ -45,3 +45,16 @@ Known gaps / next:
 - Credits counter is cosmetic (free play). HUD arcade stage numbering (1–9) not shown yet.
 - Boss card + HUD boss bar trigger on EV.BOSS_INTRO { boss } (boss.def.name / def.title) — boss agents must emit it.
 - Map: some labels touch their icons (Eaglespine); fine print.
+
+## Round 2 (critic r1 FAILED: overlay collisions)
+- Found already in source (prior r2 session, pre-cutoff): CONTINUE? now replaces the dead player's life/score rows in-slot (.kca-pp.cont), tally rating = own plaque column (.kca-rate caption band + well), ranking PERFECT! = seal in reserved footer (.foot.has-perfect). Verifying with scratchpad/ui-r2-audit.sh (1280x720 + 1920x1080, all ids) → progress/shots/ui-flow/r2b/<run>/<size>/<id>.
+- Private server :5186 (scratchpad/vite.ui.config.mjs --port 5186).
+- TODO r2: HUD stage numbering 1–9, difficulty → AI aggression, skeletal-hand GLB, audit fixes.
+- r2 milestone A: overlay fixes VERIFIED at 1280x720 (progress/shots/ui-flow/r2b/sheet_a1.png): CONTINUE? in-slot box, SERAPHINE plate intact; tally RATING plaque column; ranking PERFECT! seal in footer.
+- HUD arcade stage plate (Hud.setStage(num,name), .kca-stageplate hanging top-centre); StageRunner.arcadeStageNumber() (1–9, camps count) drives HUD + stage card kicker + tally kicker; ranking ledger rows numbered 1–9 with stage names.
+- Difficulty → AI: Settings.DIFFICULTY.{attackers,hold} retune game.ai.tokens.maxPerTarget/holdTicks live (1/2/3 attackers).
+- Skeletal hand GLB: blender/build_ui_skeletal_hand.py (SDF anatomy: flared bases, waisted shafts, bicondylar heads, spade tufts, carpals, radius/ulna; open joint gaps; COLOR_0 cavity/joint grime) → public/assets/models/ui_skeletal_hand.glb (36k tris, 15 s build). select3d loadHandGLB() mirrors for left hand; procedural fallback kept.
+- Server 5186 died mid-audit; private server now :5187. Audit re-run → r2b/audit2.
+- r2 milestone B (final): UI zoom — .kca-layer zoom: var(--uiz) set in UI.js = max(1, min(w/1600, h/900)) (1080p → 1.2); ranking fit + map marker divide by ui.zoom. Options "Start" controls label shortened (was wrapping). Map labels get a parchment halo; map kicker uses arcade numbering.
+- Audits: r2b/audit2/sheet_1280x720.png, r2b/audit3/sheet_1920x1080.png (all 15 ids, 0 page/console errors). Real flow: r2b/flow 28/28 PASS (new checks: stage plate 1 → 3, AI tokens follow difficulty).
+- Remaining: hands still read slightly "beaded" at joints (vertex grime only, no baked AO/normal map); grunt P.aggression is per-behaviour (AI-owned) — only token count/hold is driven by difficulty.

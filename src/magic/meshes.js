@@ -80,8 +80,45 @@ function fistGeo() {
 }
 
 const GEOS = { spike: spikeGeo, column: columnGeo, boulder: boulderGeo, fist: fistGeo };
+
+/** Box-projected UVs (per-face dominant axis) so the vein emissive map wraps a sculpted GLB without seams mattering. */
+function boxUV(geo, scale = 0.5) {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  g.computeVertexNormals();
+  const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i += 3) {
+    let nx = 0, ny = 0, nz = 0;
+    for (let k = 0; k < 3; k++) { nx += Math.abs(n.getX(i + k)); ny += Math.abs(n.getY(i + k)); nz += Math.abs(n.getZ(i + k)); }
+    for (let k = 0; k < 3; k++) {
+      const x = p.getX(i + k), y = p.getY(i + k), z = p.getZ(i + k);
+      const [u, v] = nx >= ny && nx >= nz ? [z, y] : ny >= nz ? [x, z] : [x, y];
+      uv[(i + k) * 2] = u * scale; uv[(i + k) * 2 + 1] = v * scale;
+    }
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return g;
+}
+
+let _fistGLB = null;
+/** Swap the procedural fist for the sculpted GLB (blender/build_fx_titanfist.py). Safe to call repeatedly. */
+export function preloadTitanFist(vfx) {
+  if (!_fistGLB) {
+    _fistGLB = import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) =>
+      new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL || '/'}assets/models/fx_titan_fist.glb`)).then((gltf) => {
+      let geo = null;
+      gltf.scene.updateMatrixWorld(true);
+      gltf.scene.traverse((o) => { if (!geo && o.isMesh) geo = o.geometry.clone().applyMatrix4(o.matrixWorld); });
+      return geo ? boxUV(geo, 0.45) : null;
+    }).catch(() => null);
+  }
+  return _fistGLB.then((geo) => {
+    if (!geo) return;
+    const f = rockField(vfx, 'fist');
+    if (f.mesh.geometry !== geo) { f.mesh.geometry.dispose(); f.mesh.geometry = geo; }
+  });
+}
 const CAPS = { spike: 96, column: 40, boulder: 40, fist: 2 };
-const TINT = { spike: '#5a5046', column: '#34302c', boulder: '#4a4038', fist: '#8a8070' };
+const TINT = { spike: '#5a5046', column: '#34302c', boulder: '#4a4038', fist: '#a0937e' };
 
 const fields = new WeakMap();
 

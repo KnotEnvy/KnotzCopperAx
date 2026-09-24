@@ -2,13 +2,15 @@
   "id": "ui-flow",
   "title": "UI + game flow screens",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 2,
-  "score": 6.5,
+  "score": 6.7,
   "verdict": "FAIL",
-  "gap": "Overlay text collides with underlying UI text across multiple screens: HUD CONTINUE? countdown overlaps and hides the P2 name (SERAPHINE clipped to just 'NE'), the tally rating badge overlaps its own RATING label (reads BATING), and the ranking PERFECT! banner slashes across and obscures the stage-by-stage score/kills/deaths table. Give each overlay (rating letter, PERFECT stamp, CONTINUE countdown) a reserved layout slot/backdrop instead of absolute-positioning it directly over live HUD/UI text.",
-  "note": "All screens + flow built: forged vector lettering/knotwork, title+attract DEMO PLAY, 3D skeletal-hand select (2P, no dupes), stage/boss/GO cards, parchment map interlude, tally+ratings, GAME OVER, YOUR STRENGTH/CLASS, initials+top10, pause/options, HUD w/ live portraits. ui-flow.mjs 25/25 PASS, flow.mjs 3/3.",
+  "gap": "Map screen label/icon collision: the Eaglespine Skies stage label is overlapped by the mountain-range glyph linework and the red route dash/X-marker cuts straight through the letters (reads as 'EAGLESRINE SKIES' at a glance) -- the same overlay-collision defect class that failed round 1 on HUD/tally/ranking (now fixed there) has resurfaced unaddressed on the map screen. Give the stage label a clear halo/backdrop or offset it below the icon cluster so route lines and mountain strokes never cross the glyphs.",
+  "note": "r2: overlay collisions fixed (in-slot CONTINUE, tally rating plaque column, ranking PERFECT seal footer); arcade stage plate 1-9; difficulty drives AI tokens; sculpted skeletal-hand GLB; resolution-scaled UI zoom; audit 1280/1920 clean; ui-flow scenario 28/28",
   "shots": [
+    "progress/shots/ui-flow-critic/r1/map/shot.png",
+    "progress/shots/ui-flow/r2b/audit3/sheet_1920x1080.png",
     "progress/shots/ui-flow-critic/r1/flow/07_hud.png",
     "progress/shots/ui-flow/r7/sheet.png"
   ],
@@ -24,8 +26,24 @@
       "verdict": "FAIL",
       "gap": "Overlay text collides with underlying UI text across multiple screens: HUD CONTINUE? countdown overlaps and hides the P2 name (SERAPHINE clipped to just 'NE'), the tally rating badge overlaps its own RATING label (reads BATING), and the ranking PERFECT! banner slashes across and obscures the stage-by-stage score/kills/deaths table. Give each overlay (rating letter, PERFECT stamp, CONTINUE countdown) a reserved layout slot/backdrop instead of absolute-positioning it directly over live HUD/UI text.",
       "shot": "progress/shots/ui-flow-critic/r1/flow/07_hud.png"
+    },
+    {
+      "t": "2026-09-24T18:14:45.808Z",
+      "iter": 1,
+      "score": 6.5,
+      "verdict": "FAIL",
+      "gap": "Overlay collisions: CONTINUE? over partner name, rating letter over caption, PERFECT! stamp over table",
+      "shot": "progress/shots/ui-flow-critic/r1/flow/07_hud.png"
+    },
+    {
+      "t": "2026-09-24T19:20:47.909Z",
+      "iter": 2,
+      "score": 6.7,
+      "verdict": "FAIL",
+      "gap": "Map screen label/icon collision: the Eaglespine Skies stage label is overlapped by the mountain-range glyph linework and the red route dash/X-marker cuts straight through the letters (reads as 'EAGLESRINE SKIES' at a glance) -- the same overlay-collision defect class that failed round 1 on HUD/tally/ranking (now fixed there) has resurfaced unaddressed on the map screen. Give the stage label a clear halo/backdrop or offset it below the icon cluster so route lines and mountain strokes never cross the glyphs.",
+      "shot": "progress/shots/ui-flow-critic/r1/map/shot.png"
     }
   ],
   "created": "2026-09-24T12:09:13.233Z",
-  "updated": "2026-09-24T14:12:25.052Z"
+  "updated": "2026-09-24T19:20:47.909Z"
 }

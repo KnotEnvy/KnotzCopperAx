@@ -4,9 +4,11 @@
 const KEY = 'kca.settings.v1';
 export const DEFAULTS = { master: 8, music: 6, sfx: 9, difficulty: 'normal', quality: 'high' };
 export const DIFFICULTY = {
-  easy: { enemies: 0.7, players: 1.15, label: 'Squire' },
-  normal: { enemies: 1, players: 1, label: 'Warrior' },
-  hard: { enemies: 1.35, players: 0.9, label: 'Legend' },
+  // enemies/players = team damage scale; attackers = how many enemies may commit to one hero at once (attack tokens,
+  // DESIGN §4); hold = ticks a token is held before it must be passed on (longer = more sustained pressure).
+  easy: { enemies: 0.7, players: 1.15, attackers: 1, hold: 110, label: 'Squire' },
+  normal: { enemies: 1, players: 1, attackers: 2, hold: 150, label: 'Warrior' },
+  hard: { enemies: 1.35, players: 0.9, attackers: 3, hold: 190, label: 'Legend' },
 };
 let cur = null;
 
@@ -38,4 +40,8 @@ export function apply(game) {
   const d = DIFFICULTY[pd] ? pd : s.difficulty;
   const D = DIFFICULTY[d] || DIFFICULTY.normal;
   if (game.combat && game.combat.damageScale) { game.combat.damageScale.enemies = D.enemies; game.combat.damageScale.players = D.players; }
+  // AI aggression: retune the live attack-token director so the option changes enemy pressure immediately.
+  const tk = game.ai && game.ai.tokens;
+  if (tk && typeof tk.maxPerTarget === 'number') { tk.maxPerTarget = D.attackers; tk.holdTicks = D.hold; }
+  if (game.ai) game.ai.difficulty = d;
 }

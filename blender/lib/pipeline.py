@@ -208,12 +208,14 @@ def decimate_regions(ob, regions, symmetry=True):
         log(f"  region decimate {ob.name}: {tin} -> ~{target} (mesh {cur} -> {meshutil.tri_count(ob)})")
 
 
-def lowpoly(S, name, h, target_tris, lo=None, hi=None, regions=None, symmetry=True, smooth=0):
+def lowpoly(S, name, h, target_tris, lo=None, hi=None, regions=None, symmetry=True, smooth=0, clean=None):
     """Game mesh: coarse polygonize -> optional smoothing -> collapse-decimate to the triangle budget.
     regions: optional [(vertex_mask_fn, tris)] decimated first (e.g. the face gets a denser budget), then the
     whole mesh is decimated to target_tris."""
     v, q, t = sdf.polygonize(S, h, lo, hi, log=lambda m: log(m))
     ob = meshutil.mesh_from_numpy(name, v, q, t)
+    if clean is not None:          # optional hook on the raw polygonized mesh (e.g. drop loose specks) -- additive
+        clean(ob)
     if smooth:
         meshutil.smooth_verts(ob, iters=smooth, factor=0.4)
     if regions:

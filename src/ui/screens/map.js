@@ -63,7 +63,7 @@ export function mapSVG(from, to) {
   const done = legs.slice(0, from).map((d) => `<path d="${d}" stroke="${INK}" stroke-width="3.2" stroke-dasharray="10 8" fill="none" stroke-linecap="round"/>`).join('');
   const future = legs.slice(to).map((d) => `<path d="${d}" stroke="${INK}" stroke-width="2" stroke-dasharray="2 9" fill="none" stroke-linecap="round" opacity=".45"/>`).join('');
   const locs = LOCATIONS.slice(1).map((L) => `<g class="loc${L.id === to ? ' next' : ''}${L.id <= from ? ' seen' : ''}" data-id="${L.id}">${ICONS[L.icon](L.x, L.y)}
-    <text x="${L.x}" y="${L.y + 34}" text-anchor="middle" font-family="Palatino Linotype, Book Antiqua, Georgia, serif" font-size="19" font-variant="small-caps" letter-spacing="3" fill="${INK}">${L.name}</text>
+    <text x="${L.x}" y="${L.y + 34}" text-anchor="middle" font-family="Palatino Linotype, Book Antiqua, Georgia, serif" font-size="19" font-variant="small-caps" letter-spacing="3" fill="${INK}" stroke="#ecdcb4" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${L.name}</text>
     ${L.id <= from ? `<path d="M${L.x - 14} ${L.y - 8} l28 16 M${L.x + 14} ${L.y - 8} l-28 16" stroke="#8a1a08" stroke-width="3.5" opacity=".75"/>` : ''}</g>`).join('');
   const camps = CAMPS.slice(0, 4).map(([x, y], i) => (i > 0 ? `<path d="M${x - 10} ${y + 6} l10 -16 l10 16 z M${x} ${y - 10} v16" fill="#e4cc98" stroke="${INK}" stroke-width="1.6" opacity=".8"/>` : '')).join('');
   const star = (cx, cy, r) => { let d = ''; for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 - Math.PI / 2, rr = i % 4 === 0 ? r : i % 2 === 0 ? r * 0.55 : r * 0.28; d += `${i ? 'L' : 'M'}${(cx + Math.cos(a) * rr).toFixed(1)} ${(cy + Math.sin(a) * rr).toFixed(1)}`; } return `<path d="${d}Z" fill="#e8d2a4" stroke="${INK}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${r * 0.12}" fill="${INK}"/><text x="${cx}" y="${cy - r - 8}" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="${INK}">N</text>`; };
@@ -93,7 +93,7 @@ export default {
     const el = h(`<div class="kca-map"><div class="sheet kca-parch">${mapSVG(from, to)}
       <div class="title">${forge('THE ROAD TO THE SERPENT THRONE', { metal: 'bronze', track: 12 })}</div>
       <div class="marker" style="position:absolute;left:0;top:0;width:54px;height:56px;transform:translate(-100px,-100px)">${knot({ size: 54, band: 8, metal: 'copper', ring: false })}</div>
-      <div class="cap"><div class="k">Stage ${to}</div>${forge(L.name, { metal: 'copper', track: 12, glint: 2.4 })}</div></div></div>`);
+      <div class="cap"><div class="k">Stage ${to * 2 - 1}</div>${forge(L.name, { metal: 'copper', track: 12, glint: 2.4 })}</div></div></div>`);
     const sheet = el.querySelector('.sheet');
     const mask = el.querySelector('.legmask'), marker = el.querySelector('.marker'), cap = el.querySelector('.cap');
     const svg = el.querySelector('svg.mapsvg');
@@ -112,7 +112,8 @@ export default {
         const pt = mask.getPointAtLength(len * e);
         const r = svg.getBoundingClientRect(), sr = sheet.getBoundingClientRect();
         const sc = Math.max(r.width / 1600, r.height / 900), ox = (r.width - 1600 * sc) / 2, oy = (r.height - 900 * sc) / 2;
-        marker.style.transform = `translate(${r.left - sr.left + ox + pt.x * sc - 27}px, ${r.top - sr.top + oy + pt.y * sc - 60}px)`;
+        const uz = ui.zoom || 1; // rects are visual px; the marker lives inside the zoomed layer
+        marker.style.transform = `translate(${(r.left - sr.left + ox + pt.x * sc) / uz - 27}px, ${(r.top - sr.top + oy + pt.y * sc) / uz - 60}px)`;
       } catch { /* not laid out yet */ }
       cap.style.opacity = String(Math.max(0, Math.min(1, (t - T1 + 0.3) / 0.5)));
       cap.style.transform = `translateY(${(1 - Math.min(1, Math.max(0, (t - T1 + 0.3) / 0.5))) * 16}px)`;

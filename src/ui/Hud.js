@@ -27,6 +27,10 @@ export class Hud {
       this.el.appendChild(c);
       return { el: c, n: c.querySelector('.n'), r: c.querySelector('.r'), bar: c.querySelector('.bar'), t: 0, count: 0, rank: null };
     });
+    // Arcade stage plate (1–9, camps count, as in GA): its own reserved slot top-centre between the two panels.
+    this.stagePlate = h(`<div class="kca-stageplate"><div class="cap">${forge('STAGE', { metal: 'ivory', track: 16 })}</div><div class="num"></div><div class="sn"></div></div>`);
+    this.el.appendChild(this.stagePlate);
+    this.stageKey = null;
     this.boss = { el: h(`<div class="kca-bosshp"><div class="nm"></div><div class="bar"><i class="g"></i><i class="f"></i></div></div>`), actor: null, hp: 0, ghost: 0 };
     this.el.appendChild(this.boss.el);
     this.portraits = new Map(); // heroId → dataURL (set by ui/portraits.js)
@@ -70,6 +74,18 @@ export class Hud {
   }
 
   show(on) { this.el.classList.toggle('on', !!on); }
+
+  /** Arcade stage number (1–9; null hides the numeral, e.g. test stages / duel) and the stage's short name. */
+  setStage(num, name = '') {
+    const key = `${num}|${name}`;
+    if (key === this.stageKey) return;
+    this.stageKey = key;
+    const P = this.stagePlate;
+    P.classList.toggle('on', num != null || !!name);
+    P.classList.toggle('nonum', num == null);
+    P.querySelector('.num').innerHTML = num != null ? forge(String(num), { metal: 'gold', track: 0, glint: 1.2 }) : '';
+    P.querySelector('.sn').textContent = name;
+  }
 
   /** Register a rendered portrait for a hero id (called by ui/portraits.js). */
   setPortrait(heroId, url) { this.portraits.set(heroId, url); for (const P of this.panels) P.state.portrait = null; }

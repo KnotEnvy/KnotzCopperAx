@@ -335,7 +335,10 @@ PAINTERS = {"skin": p_skin, "eye": p_eye, "nail": p_nail, "brow": p_brow, "hair"
 MICRO = {"skin": "pores", "eye": "none", "nail": "none", "brow": "strands_world", "hair": "strands_world",
          "leather": "grain", "leather_dark": "grain", "fur": "strands_world", "bronze": "hammered",
          "iron": "hammered", "cloth": "weave", "sole": "grain", "rune": "none", "locks": "strands_uv", "mane": "strands_uv",
-         "furlocks": "strands_uv_fine"}
+         "furlocks": "strands_uv_fine", "mail": "chainmail"}
+# hero-gorrim (additive): 'chainmail' = riveted ring lattice around the vertical body axis (rows along Z, rings
+# staggered every other row), node-side so it stays crisp at any mesh resolution. Tunables (metres) below.
+MAIL = dict(pitch_u=0.0086, pitch_v=0.0062, ring=0.36, wire=0.13, axis_y=0.0, radius=0.2)
 
 
 def paint_mesh(ob, materials, L, pal, extra=None, painters=None, lock_kind=None):
@@ -500,6 +503,25 @@ def _micro(nb, recipe, obj_co, uv):
         h = nb.math("ADD", nb.math("MULTIPLY", s, 0.65), nb.math("MULTIPLY", s2, 0.25))
         alb = nb.math("ADD", nb.math("MULTIPLY", h, 0.1), 1.0)
         return h, alb, None, 0.0006 if recipe == "strands_uv" else 0.0012
+    if recipe == "chainmail":
+        sep = nb.n("ShaderNodeSeparateXYZ")
+        nb.link(obj_co, sep.inputs[0])
+        ny = nb.math("MULTIPLY", nb.math("SUBTRACT", sep.outputs["Y"], MAIL["axis_y"]), -1.0)
+        ang = nb.math("ARCTAN2", sep.outputs["X"], ny)
+        u = nb.math("MULTIPLY", ang, MAIL["radius"] / MAIL["pitch_u"])
+        v = nb.math("MULTIPLY", sep.outputs["Z"], 1.0 / MAIL["pitch_v"])
+        row = nb.math("FLOOR", v)
+        odd = nb.math("FLOORED_MODULO", row, 2.0)
+        u2 = nb.math("ADD", u, nb.math("MULTIPLY", odd, 0.5))
+        fu = nb.math("SUBTRACT", nb.math("FRACT", u2), 0.5)
+        fv = nb.math("MULTIPLY", nb.math("SUBTRACT", nb.math("FRACT", v), 0.5), MAIL["pitch_v"] / MAIL["pitch_u"])
+        d = nb.math("SQRT", nb.math("ADD", nb.math("MULTIPLY", fu, fu), nb.math("MULTIPLY", fv, fv)))
+        dev = nb.math("ABSOLUTE", nb.math("SUBTRACT", d, MAIL["ring"]))
+        ring = nb.math("SUBTRACT", 1.0, nb.math("MINIMUM", nb.math("DIVIDE", dev, MAIL["wire"]), 1.0))
+        h = nb.math("POWER", ring, 0.6)
+        alb = nb.math("ADD", nb.math("MULTIPLY", h, 0.7), 0.42)
+        rough = nb.math("MULTIPLY", nb.math("SUBTRACT", 0.6, h), 0.35)
+        return h, alb, rough, 0.0009
     if recipe == "strands_world":
         wav = nb.n("ShaderNodeTexWave", wave_type="BANDS", bands_direction="Z")
         wav.inputs["Scale"].default_value = 60.0

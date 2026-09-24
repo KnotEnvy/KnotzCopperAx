@@ -1,5 +1,13 @@
 [
   {
+    "t": "2026-09-24T18:14:45.984Z",
+    "msg": "Wave B4: Seraphine + Magic critic loops, UI overlay fix, then Gorrim hero art"
+  },
+  {
+    "t": "2026-09-24T18:13:49.921Z",
+    "msg": "B3 done: Seraphine GLB, 13 spell tiers, full front-end flow. UI critic 6.5 (overlay collisions). B4: critics + fixes, Gorrim art."
+  },
+  {
     "t": "2026-09-24T12:09:12.786Z",
     "msg": "Wave B3 (breadth first): Seraphine hero art, magic spells for all 3 heroes + VFX fixes, full front-end UI/flow"
   },

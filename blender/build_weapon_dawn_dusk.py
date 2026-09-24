@@ -5,7 +5,7 @@ S-guard with a sun-disc boss, dark leather wrap, sun-ray pommel; faint ember sun
 Dusk (left hand): dark blued steel with a bright honed edge, crescent-moon guard in blackened steel, crimson cord
 wrap, crescent pommel; crimson runes.
 
-Both: ~0.93 m overall, blade 0.76 m (3.7 -> 3.0 cm, sagitta ~5 cm toward the back), one-hand grip 13 cm.
+Both: ~0.93 m overall, blade 0.76 m (4.8 cm flaring to 6.4 cm yelman, sagitta ~9 cm toward the back), one-hand grip 13 cm.
 Grip point at the origin, blade along +Z (Blender) = +Y (glTF), flat facing +-Y, cutting edge +X (convex side).
 Nodes: grip_main (origin), blade_tip. Outputs public/assets/models/weapon_dawn.glb, weapon_dusk.glb and
 public/assets/textures/seraphine_{dawn,dusk}_*.png.
@@ -38,21 +38,25 @@ OUT_TEX = os.path.join(ROOT, "public", "assets", "textures")
 GUARD_Z = 0.03
 BLADE_Z0 = 0.036
 BLADE_LEN = 0.76
-SAG = 0.05                 # curvature (x offset of the tip toward -X, the back of the blade)
+SAG = 0.088                # curvature (x offset of the tip toward -X, the back of the blade)
 GRIP_TOP, GRIP_BOT = 0.018, -0.112
 POMMEL_Z = -0.128
 MATS = ["iron", "bronze", "leather_dark", "cloth", "rune"]
 
 
 def width_fn(s):
-    w = 0.037 - 0.007 * min(s, 0.8) / 0.8
-    if s > 0.8:
-        w *= max(0.0, 1.0 - (s - 0.8) / 0.2) ** 0.6
+    """r2 (critic: 'thin fencing foil / needle-line at game distance'): a broad scimitar blade that FLARES toward
+    the tip (yelman, 4.8 -> 6.4 cm at 72 %) before a fast clipped point -- a heavy brute-blade silhouette that
+    reads at the game camera, true to Golden Axe."""
+    if s < 0.72:
+        w = 0.048 + 0.016 * (s / 0.72) ** 1.3
+    else:
+        w = 0.064 * max(0.0, 1.0 - (s - 0.72) / 0.28) ** 0.72
     return max(w, 0.0005)
 
 
 def thick_fn(s):
-    t = 0.0072 - 0.0026 * s
+    t = 0.0086 - 0.0030 * s
     if s > 0.9:
         t *= max(0.2, 1.0 - (s - 0.9) / 0.1)
     return t

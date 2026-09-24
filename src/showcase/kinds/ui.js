@@ -35,6 +35,7 @@ export default {
     };
     if (['hud', 'go', 'card', 'boss', 'gameover', 'demo', 'pause', 'tally'].includes(id)) {
       const [h1, h2] = await withHud();
+      if (ui.hud && ui.hud.setStage) ui.hud.setStage(Number(p('stage', 1)), p('sname', 'Ashen Wilds'));
       if (id === 'go') ui.go(true);
       if (id === 'card') ui.card('STAGE 1', 'The Ashen Wilds', 999);
       if (id === 'boss') ui.bossCard('THE BRUTE BROTHERS', 'Butchers of the Ashen Wilds', 999);
