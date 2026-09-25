@@ -2,13 +2,15 @@
   "id": "lookdev-stage1",
   "title": "Look-dev + Stage 1: Ashen Wilds",
   "wave": "A",
-  "status": "building",
+  "status": "critic",
   "iter": 4,
-  "score": 6.4,
+  "score": 7,
   "verdict": "FAIL",
-  "gap": "The r2 fix (directional rim + neutral key) genuinely restored local hue separation (marauder olive vs hero skin/red-kilt is now legible, confirmed in progress/shots/lookdev-stage1/r3crit_motion/frame_0040-45.png), but it did not fix the round-2 verify bar: fresh WCAG char-vs-ground measurement (progress/shots/lookdev-stage1/r3crit_metrics/metrics.json, 21 actor samples across 3 frames) shows 13/21 (62%) still under 3:1, marauders as low as 2.19-2.53, and the actor key is strong enough to clip skin highlights toward pure white (Brann's sunlit chest samples R=255 in r3crit_w3000/shot.png at x648,y465, ~2.3% of the character bbox near-clipped). Fix: lower actor key intensity further (stop highlight clipping) while darkening the ground ring's shadow-side luminance (post/fog lift, not just albedo) so the WCAG floor actually clears 3:1 on every actor, marauders included. Verify: rerun lookdev-brawlmeasure.mjs and confirm 0/21 samples under 3:1, and confirm no R/G/B channel clips at 253+ on any actor's lit surface.",
+  "gap": "Blind-compared against Trine 5 (trine5_dusk-fires.jpg) and SOR4 (sor4_rain-dusk-atmosphere.jpg): ours ranked clearly below both on atmospheric depth. The r3->r4 contrast/clipping fix genuinely worked (fresh measurement, 21/21 actor samples WCAG>=3.05, 0 skin/metal channel clipping >=253, metal now reads as steel with form not a flat wash - see progress/shots/lookdev-stage1/r4crit_metrics/metrics.json and r4crit_w9000/shot.png char crop), but the scene still reads as 3 flat stacked layers (character band / burning-hut cutout / hill silhouette) with no volumetric haze or depth falloff tying them together, so it looks like a diorama next to the modern refs' fog-and-firelight atmosphere. Fix: add a depth-based fog gradient (denser + cool-shifted with distance, picking up ember-light scatter near the burning hut) plus softer falloff/DOF on the fence/dead-tree midground and hill silhouette so depth reads continuously, matching how Trine 5's plaza glow visibly scatters into the air. Verify: rerun the blind pair vs trine5_dusk-fires.jpg and confirm ours ranks equal or better on atmospheric depth specifically.",
   "note": "r3: directional rim restored local colour; open gap: 62% of actor samples <3:1 WCAG, skin highlight clipping",
   "shots": [
+    "progress/shots/lookdev-stage1/r4crit_w9000/shot.png",
+    "progress/shots/lookdev-stage1/r4_final_brawl.png",
     "progress/shots/orchestrator/b2/shot.png",
     "progress/shots/lookdev-stage1/r3crit_w9000/shot.png",
     "progress/shots/lookdev-stage1/r3_clip/frame_0088.png",
@@ -18,6 +20,8 @@
     "progress/shots/orchestrator/a3/shot.png"
   ],
   "clips": [
+    "progress/shots/lookdev-stage1/r4crit_clip/clip.mp4",
+    "progress/shots/lookdev-stage1/r4_clip/clip.mp4",
     "progress/shots/lookdev-stage1/r3crit_motion/clip.mp4",
     "progress/shots/lookdev-stage1/r3_clip/clip.mp4",
     "progress/shots/lookdev-stage1/critic_r2/motion/clip.mp4",
@@ -48,8 +52,16 @@
       "verdict": "FAIL",
       "gap": "The r2 fix (directional rim + neutral key) genuinely restored local hue separation (marauder olive vs hero skin/red-kilt is now legible, confirmed in progress/shots/lookdev-stage1/r3crit_motion/frame_0040-45.png), but it did not fix the round-2 verify bar: fresh WCAG char-vs-ground measurement (progress/shots/lookdev-stage1/r3crit_metrics/metrics.json, 21 actor samples across 3 frames) shows 13/21 (62%) still under 3:1, marauders as low as 2.19-2.53, and the actor key is strong enough to clip skin highlights toward pure white (Brann's sunlit chest samples R=255 in r3crit_w3000/shot.png at x648,y465, ~2.3% of the character bbox near-clipped). Fix: lower actor key intensity further (stop highlight clipping) while darkening the ground ring's shadow-side luminance (post/fog lift, not just albedo) so the WCAG floor actually clears 3:1 on every actor, marauders included. Verify: rerun lookdev-brawlmeasure.mjs and confirm 0/21 samples under 3:1, and confirm no R/G/B channel clips at 253+ on any actor's lit surface.",
       "shot": "progress/shots/lookdev-stage1/r3crit_w9000/shot.png"
+    },
+    {
+      "t": "2026-09-25T10:31:02.370Z",
+      "iter": 4,
+      "score": 7,
+      "verdict": "FAIL",
+      "gap": "Blind-compared against Trine 5 (trine5_dusk-fires.jpg) and SOR4 (sor4_rain-dusk-atmosphere.jpg): ours ranked clearly below both on atmospheric depth. The r3->r4 contrast/clipping fix genuinely worked (fresh measurement, 21/21 actor samples WCAG>=3.05, 0 skin/metal channel clipping >=253, metal now reads as steel with form not a flat wash - see progress/shots/lookdev-stage1/r4crit_metrics/metrics.json and r4crit_w9000/shot.png char crop), but the scene still reads as 3 flat stacked layers (character band / burning-hut cutout / hill silhouette) with no volumetric haze or depth falloff tying them together, so it looks like a diorama next to the modern refs' fog-and-firelight atmosphere. Fix: add a depth-based fog gradient (denser + cool-shifted with distance, picking up ember-light scatter near the burning hut) plus softer falloff/DOF on the fence/dead-tree midground and hill silhouette so depth reads continuously, matching how Trine 5's plaza glow visibly scatters into the air. Verify: rerun the blind pair vs trine5_dusk-fires.jpg and confirm ours ranks equal or better on atmospheric depth specifically.",
+      "shot": "progress/shots/lookdev-stage1/r4crit_w9000/shot.png"
     }
   ],
   "created": "2026-09-23T10:04:02.757Z",
-  "updated": "2026-09-25T07:47:56.393Z"
+  "updated": "2026-09-25T10:31:02.370Z"
 }

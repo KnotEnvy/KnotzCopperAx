@@ -2,15 +2,30 @@
   "id": "stage2-env",
   "title": "Stage 2: Shellback Crossing",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 1,
-  "score": null,
-  "verdict": null,
-  "gap": "",
+  "score": 4.5,
+  "verdict": "FAIL",
+  "gap": "The colossal living tortoise the stage is named for does not read: the one head reveal (screen 2) is an unrecognizable brown-green rock blob with no visible eyes, beak, or shell-plate texture, and the playable ground on every other screen looks like ordinary farmland/hillside beneath a wooden dock village, not a creature's carapace. Sculpt/texture the head with clear tortoise anatomy (beaked mouth, eye with lid, scute-textured skin) and add visible shell-plate seams/scute texture to the walkable ground so screens 0-1 (before the head is visible) still read as standing on a shell.",
   "note": "started: layout + tortoise asset",
-  "shots": [],
-  "clips": [],
-  "history": [],
+  "shots": [
+    "progress/shots/stage2-env/r1critic/reveal2/s2_1.png",
+    "progress/shots/stage2-env/r1/grid.png"
+  ],
+  "clips": [
+    "progress/shots/stage2-env/r1critic/clip/clip.mp4",
+    "progress/shots/stage2-env/r1/clip/clip.mp4"
+  ],
+  "history": [
+    {
+      "t": "2026-09-25T10:10:04.221Z",
+      "iter": 1,
+      "score": 4.5,
+      "verdict": "FAIL",
+      "gap": "The colossal living tortoise the stage is named for does not read: the one head reveal (screen 2) is an unrecognizable brown-green rock blob with no visible eyes, beak, or shell-plate texture, and the playable ground on every other screen looks like ordinary farmland/hillside beneath a wooden dock village, not a creature's carapace. Sculpt/texture the head with clear tortoise anatomy (beaked mouth, eye with lid, scute-textured skin) and add visible shell-plate seams/scute texture to the walkable ground so screens 0-1 (before the head is visible) still read as standing on a shell.",
+      "shot": "progress/shots/stage2-env/r1critic/reveal2/s2_1.png"
+    }
+  ],
   "created": "2026-09-25T07:47:54.055Z",
-  "updated": "2026-09-25T07:53:39.309Z"
+  "updated": "2026-09-25T10:10:04.221Z"
 }

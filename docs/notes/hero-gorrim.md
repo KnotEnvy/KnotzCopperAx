@@ -51,3 +51,15 @@ goal = local Z), haft +Y. Clips: src/anim/clips/hero_gorrim.js (both hands on ha
 - [r2 ckpt 2] r5 clay: both eyes read, no mouth pit, moustache lobes read; BUT tall side-lock slabs at eye level + L/R asymmetric (rng). Fix: hairline az72/96 -> -20/-12, per-mirror-pair rng, slimmer side locks; kilt partition cos^1.0. preview r6 running
 - [r2 ckpt 3] r6 clay: symmetric, both eyes clear, walrus moustache + lip, but beard too narrow (bare jaw). r7: side hairline -15/-6
 - [r2 ckpt 4] r7 clay approved (beard to cheeks, both eyes clear, walrus moustache + lower lip). RELEASE r2 (--no-weapon) running -> progress/tmp/gorrim_rel2.log (bash pid 30920), ~66 min
+- [CRITIC r2, iter 2, score 7.3, FAIL] (separate critic agent, did not build) release r2 GLB (04:44, 4.3MB, 26898 tris)
+  verified in real running engine (private vite :5192, no errors, skinCheck clean per builder notes). Face IS much
+  improved from r1: both eyes read clearly, symmetric beard/hairline, walrus moustache present, no torn/floating
+  geometry. Blind comparison (progress/compare/hero-gorrim-r2critic, refs dota2 turntable / smite2 lineup / GA
+  Vallejo cover) ranked ours 6/10 vs modern refs 7-9/10 -> below bar, auto-FAIL condition. In-game stage1 and
+  engine showcase(walk) shots read well at distance (good silhouette, dynamic lighting, no errors). LARGEST GAP:
+  at close range (front.png face crop / mouth crop) the two moustache strand-clusters converge below the nose
+  into a dark vertical cleft that reads as an orifice-like slit, plus a near-black horizontal shadow line spans
+  the full face width right above it (between nose base and moustache top) -- reads uncanny on select-portrait /
+  cutscene-distance shots. Fix: merge the converging moustache strands into one continuous mass with a subtle
+  centre part (kill the negative-space gap), and warm-shade/close the skin sliver between mouth and moustache
+  instead of leaving it near-black. Shots: progress/shots/hero-gorrim/r2critic/. Progress updated iter 2.

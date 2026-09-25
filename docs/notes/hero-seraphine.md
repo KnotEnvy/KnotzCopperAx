@@ -91,3 +91,19 @@ fading to skin tone within ~1cm, no flat-opacity band across the forehead.
 Secondary: hair-cap crown still has visible dark crevices between clump strands at the part (not a hole, just reads
 busy/lumpy up close); viewer's flat grey studio lighting undersells the model vs the dramatic/rim-lit references —
 not a model defect, but consider a rim light in tools/viewer.html for future hero-art comparisons.
+
+## Round 3 (targeted: forehead band + crown crevices)
+- Diagnosis: the "rose forehead band" is the ember war-paint `tattoo` band (face_paint.band, half-height 10.5 mm =
+  21 mm tall over lid->brow at 0.85 opacity), not the brow paint. No texture-only re-bake path exists (paints are
+  HI-mesh attributes) -> full release (~50 min).
+- Fix: band -> graded narrow ember mask hugging the lid/lash line: core half 3.6 mm (value .92, soft 1.6 mm) + halo
+  half 6 mm (value .4, soft 3.8 mm); winged up to the temples. Crown: p_hair lifts p_mane root-shade/cavity/edge
+  darkening on up-facing hair above head_base+0.11 (CROWN_Z global set in body_sculpt).
+- [ckpt r3-1] release#5 launched pid 22416 (--no-weapon) -> progress/tmp/sera_rel5.log
+- [ckpt r3-2] release#5 finished (see log)
+- [ckpt r3-3] release#5 DONE 2783 s, 27660 tris, validate OK, stretch bad 0, geom QA clean. Shots progress/shots/hero-seraphine/r3
+  (v_face, v_34, ingame; only favicon 404): forehead band GONE (clean skin brow->hairline); remaining: the narrow
+  mask continues as a thin line over the nose bridge (blindfold-string read) -> r3b opens it at |x|<0.42*eye_x.
+  Crown clumps: slightly lighter, still geometric lumps (sculpt-level, not texture). Release#6 launched for r3b.
+- [ckpt r3-4] release#6 (r3b) DONE 1245 s, validate OK, stretch bad 0. Shots progress/shots/hero-seraphine/r3b (v_face, v_34, ingame; no page errors, only favicon 404). Forehead clean; bridge line now fainter but still faintly present (gap 0.42*eye_x too small -- widen to ~0.7 next round if flagged). Private vite :5163 stopped. Status -> critic.
+  NOTE: my private vite on :5163 never bound (port already held by another agent's vite.ui.config server, pid 93152 -- NOT mine, left running); captures were served by that server from the same project root (public/ read from disk, so shots show the new GLB). Next time pick a port and check it's free first.

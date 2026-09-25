@@ -55,6 +55,9 @@ const FRAG = /* glsl */`{
   float kkl = max(dot(normal, kKeyDir), 0.0);
   outgoingLight += kalb * (1.0 - kMet) * (kKeyColor * (kKeyWrap + (1.0 - kKeyWrap) * kkl) + kKeyAmb);
   vec3 kF0 = mix(vec3(0.04), diffuseColor.rgb, kMet);
+  // dark baked metal (e.g. blackened chainmail, albedo ~0.1 lin) would read as a black hole under a key-only studio:
+  // floor its reflectance for the ACTOR key terms only (same readability floor idea as the diffuse albedo lift)
+  kF0 *= mix(1.0, clamp(kKeyTone.x * 1.4 / max(dot(kF0, vec3(0.2126, 0.7152, 0.0722)), 1e-3), 1.0, 3.0), kMet);
   vec3 kH = normalize(kKeyDir + kcv);
   float kA = kRgh * kRgh;
   float kSh = 2.0 / max(kA * kA, 1e-3) - 2.0;
@@ -62,7 +65,15 @@ const FRAG = /* glsl */`{
   vec3 kFr = kF0 + (1.0 - kF0) * pow(1.0 - max(dot(kH, kcv), 0.0), 5.0);
   outgoingLight += kFr * kKeyColor * min(kD * kkl, kKeyTone.z);
   // metal "studio" reflection: a soft key-side gradient (not flat) so curved plate reads as form, at a mid-tone
-  outgoingLight += kF0 * kMet * kKeyTone.w * (kKeyAmb + kKeyColor * 0.1 * (0.15 + 0.85 * kkl * kkl));
+  // r4b: a procedural 'studio' environment in the REFLECTION direction (bright soft-box on the key side, a faint sky
+  // band above, dark floor below), neutral in hue (key colour, luminance-normalised) with a touch of ambient tint.
+  // Rough metal blurs it toward its mean. Gives plate/chainmail FORM at a mid-tone instead of a flat tinted wash.
+  vec3 kR = reflect(-kcv, normal);
+  float kst = smoothstep(-0.35, 1.0, dot(kR, kKeyDir));
+  float kstu = 0.05 + 0.62 * kst * kst + 0.14 * smoothstep(-0.1, 0.7, kR.y);
+  kstu = mix(kstu, 0.24, kRgh * 0.55);
+  vec3 kKn = kKeyColor / max(dot(kKeyColor, vec3(0.2126, 0.7152, 0.0722)), 1e-3);
+  outgoingLight += kF0 * kMet * kKeyTone.w * (kstu * mix(kKn, vec3(1.0), 0.5) + kKeyAmb * 0.35);
   // DIRECTIONAL (r3): the rim is sunlight catching the key side of the silhouette, not an outline. Weight by how much
   // the surface faces the key (3D, so interior creases facing away never light up) and by the key's screen-space side;
   // tapers to 0 on the shadow side. kRimParams.w = residual floor (0 = none).
@@ -116,14 +127,14 @@ export function applyCharacterLook(root, { strength = 1 } = {}) {
           .replace('#include <common>', '#include <common>\nuniform vec3 kRimColor;\nuniform vec4 kRimParams;\nuniform vec4 kRimEdge;\nuniform vec3 kRimDir;\nuniform float kRimK;\nuniform vec3 kKeyColor;\nuniform vec3 kKeyDir;\nuniform vec3 kKeyAmb;\nuniform float kKeyWrap;\nuniform vec4 kKeyTone;\nuniform vec2 kClamp;')
           .replace('#include <opaque_fragment>', FRAG + '#include <opaque_fragment>');
       };
-      m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|kcaChar4';
+      m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|kcaChar4c';
       m.needsUpdate = true;
     }
   });
 }
 
 /** Push preset.character into the shared uniforms (called by Lighting.apply). */
-export function setCharacterLook(c = {}) {
+export function setCharacterLook(c = {}, { bloomThreshold = 1.1 } = {}) {
   charUniforms.kRimColor.value.set(c.rim || '#ffc090');
   charUniforms.kRimParams.value.set(c.intensity ?? 0.7, c.power ?? 3, c.floor ?? 0.04, c.base ?? 0.35);
   charUniforms.kRimEdge.value.set(c.edge ?? 1.2, c.width ?? 2.5, c.maxNdv ?? 0.5, 0);
@@ -132,7 +143,9 @@ export function setCharacterLook(c = {}) {
   charKeyWorldDir.fromArray(key.dir || [0.5, 0.6, 0.6]).normalize();
   charUniforms.kKeyWrap.value = key.wrap ?? 0.12;
   charUniforms.kKeyTone.value.set(key.albedoFloor ?? 0, key.albedoLiftMax ?? 1, key.specMax ?? 2, key.metalAmbient ?? 0.5);
-  charUniforms.kClamp.value.set(c.clamp?.knee ?? 1.2, c.clamp?.max ?? 2.4);
+  // default shoulder sits under the stage's bloom threshold, so ANY GLB's metal/skin holds a highlight without blooming
+  const cmax = c.clamp?.max ?? bloomThreshold * 0.85;
+  charUniforms.kClamp.value.set(Math.min(c.clamp?.knee ?? cmax * 0.62, cmax * 0.95), cmax);
   charUniforms.kKeyAmb.value.set(c.ambient || '#ffffff').multiplyScalar(c.ambientIntensity ?? 0);
 }
 

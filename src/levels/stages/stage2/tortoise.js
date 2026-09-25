@@ -10,7 +10,7 @@ const DEG = Math.PI / 180;
 
 export const TORTOISE = {
   neck: { pos: [72, -2.6, -17], heading: 50 },            // heading: degrees from +X toward -Z
-  turn: { neck_1: [-16, 4], neck_2: [-4, 8], neck_3: [3, 10], head: [8, 14] },   // [pitch, yaw] degrees per bone (−pitch = up, +yaw = toward +Z)
+  turn: { neck_1: [-6, 10], neck_2: [4, 12], neck_3: [10, 14], head: [22, 24] },   // [pitch, yaw] degrees per bone (−pitch = up, +yaw = toward +Z)
   headScale: 1.2,
   leg: { pos: [76.5, -2.6, -0.5], period: 11 },
 };
@@ -30,7 +30,7 @@ function tortoiseMaterial() {
       diffuseColor.rgb *= 1.0 - 0.4 * kTWet;
     }`,
     rough: 'roughnessFactor = mix(roughnessFactor, 0.3, kTWet);',
-    emissive: 'totalEmissiveRadiance += vec3(1.0, 0.62, 0.22) * vGlow * 1.6;',
+    emissive: 'totalEmissiveRadiance += vec3(1.0, 0.62, 0.22) * vGlow * 4.5;',
   });
   return m;
 }

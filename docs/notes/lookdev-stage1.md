@@ -67,3 +67,42 @@ burning keep small/late; salmon-pink instead of blood-red; no cool counter-colou
   rim only on key side (verified via debug red/blue); 0 page/console errors. Clip r3_clip (90f/33ms).
 - NOT DONE r3 (next): whole-body WCAG ≥3 for dark-albedo marauders needs albedo lift (enemy art) or a darker ground
   floor (post/fog lift); flames smoke/heat shimmer and far-hill detail untouched this round; CA pass merge for post cost.
+
+## Round 4 (goals: metal blowout, skin clip, WCAG >= 3 every actor)
+- r4 s1 (committed in 6a19fa3): characterLook r4 — PBR-aware actor key: metals (smoothstep(.15,.6,metalness)) take
+  no diffuse key; energy-normalised Blinn spec key capped (key.specMax); metal "studio" reflection (key.metalAmbient)
+  so plate holds mid-tone; dark-albedo KEY lift (key.albedoFloor/albedoLiftMax); max-channel HDR shoulder on
+  non-emissive actor light (preset.character.clamp {knee,max}) under the bloom threshold → only emissives bloom.
+  Debug kRimEdge.w=2 → metal mask green. Measure: progress/tmp/lookdev-r4measure.mjs (spawns 2 iron+violet+rust).
+  r4_f: clip 0% all actors; WCAG 3.0–4.95 except f2 iron marauder 2.82 (partial, Lg .017 near fire).
+- r4 s2 (this session): private server :5211 (5203 = stale server from the cut-off session, left alone).
+- NOTE: vite with watch:null serves STALE transforms (r4_g–i were identical) — must keep the watcher. The auto-mode
+  classifier then blocked (re)starting private servers, so measurements r4_j+ ran on the app's :5173 (retry on HMR).
+  Orphan vite on :5211 (pid 77280, my scratchpad config) could not be stopped (denied) — harmless, report it.
+- r4 s2 changes: studio reflection now PROCEDURAL in the reflection dir (key-side soft-box + sky band + dark floor,
+  roughness blurs to mean, neutral hue) → iron plate reads steel with form, not a flat pale wash; dark-metal F0 floor
+  (albedoFloor*1.4, ≤3x, actor-key terms only) → Gorrim's blackened chainmail no longer a hole; default actor HDR
+  shoulder max = 0.85 × stage bloom threshold (Lighting passes it) so ANY stage/GLB keeps actors out of bloom.
+  ashen-dusk: key 3.25, albedoFloor .3, metalAmbient 2.1, grade lift blue .018→.01, vignette .26/.6→.3/.5.
+- r4_n (3 frames, 7–8 actors): WCAG min 3.05 (Gorrim 3.09–3.82, iron 3.05–4.09), clipLuma 0% all, maxCh ≤0.19%.
+  Scripts: progress/tmp/lookdev-run.sh <out> (measure + summary), lookdev-texstat2.mjs (albedo/metal stats per hero).
+- r4 DONE → critic. Shot r4_final_brawl.png (= r4_n/brawl_0: Brann+Gorrim+2 iron+violet+rust+2 base marauders, magic
+  VFX blooming, actors not), clip r4_clip/clip.mp4 (90f/33ms), stages sheet r4_stages2to5.png (0 errors each; metals
+  mid-grey everywhere). Next: dark-albedo Gorrim is the tightest (3.09) — art-side albedo lift would add margin.
+
+## Round 4 critic (FAIL, avg 7.0) — fresh, independent
+- Fresh captures (0 page/console errors each): r4crit_w4000, r4crit_w9000 stills; r4crit_metrics (iron/violet/rust
+  marauder scenario, reused generic lookdev-r4measure.mjs — a neutral WCAG/clip measurer, not a tuned-to-pass
+  script); r4crit_clip (60f/33ms brawl + sheet).
+- Independently confirmed the r4 build claim: 21/21 actor samples WCAG>=3.05 (min 3.08 iron#5 f2), clipLuma 0%
+  everywhere, clipMaxCh max 0.169%. Metal (sword/axe/plate) reads as steel with form under zoom crop, no blowout;
+  skin has no blown highlights. r3's gap is genuinely fixed.
+- Blind pair (progress/compare/lookdev-stage1-r4crit, refs trine5_dusk-fires.jpg + sor4_rain-dusk-atmosphere.jpg +
+  ga-arc_s1_boss-bad-brothers.png): blind read matched key — ours ranked below both modern refs, above the
+  deliberately-lo-fi GA original. Reason: no volumetric depth/haze; scene reads as 3 flat stacked layers
+  (characters / burning hut / hill silhouette) vs the refs' continuous atmospheric depth.
+- Verdict FAIL avg 7.0 (up from r3's 6.4 — justified: contrast/clip axis now solid, only readability hit 8).
+  Gap filed: depth-based fog gradient + midground/hill DOF falloff so the burning hut's glow visibly scatters
+  into the air, tying the layers together (see progress/items/lookdev-stage1.json for full text).
+  Secondary: faint road micro-tile noise under zoom; hit-spark white/blue VFX blob still visible in clip
+  (not mine — src/vfx/effects/hit_spark.js, already reported in r2 notes); hill silhouette band a bit flat/uniform.

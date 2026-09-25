@@ -157,6 +157,8 @@ def body_sculpt(L, gear_on=True, parts=("torso", "arms", "legs", "head")):
             anatomy.foot(S, L, s)
     if "head" in parts:
         info["head"] = sera_head(S, L)
+        global CROWN_Z
+        CROWN_Z = float(L["head"][2])
     if "torso" in parts and "arms" in parts:
         anatomy.torso_details(S, L, STYLE)
     for s, ai in info["arms"].items():
@@ -337,16 +339,22 @@ def face_paint(S, L, H, hi):
     ex = float(abs(eyes[0][0]))
     s = H.s
 
-    def band(X, Y, Z):
-        ax = np.abs(X) / (ex * 2.2)
-        zc = ez + 0.0015 * s + 0.016 * s * ax ** 2          # sweeps up toward the temples
-        half = (0.0105 - 0.0035 * np.clip(ax, 0, 1.3)) * s   # tapers to the temples
-        dz = np.abs(Z - zc) - half
-        dx = np.abs(X) - ex * 2.25
-        dy = (Y - (ey + 0.03 * s))                           # only the front of the face
-        return np.maximum(np.maximum(dz, dx), dy)
+    # r3 (critic r2: the 21 mm flat band read as a rose sunburn stripe across the forehead): a narrow ember mask
+    # hugging the lid / lash line, graded (dense core + faint halo) so it fades to skin within ~1 cm below the brow.
+    def band_fn(half0, half1):
+        def band(X, Y, Z):
+            ax = np.abs(X) / (ex * 2.2)
+            zc = ez + 0.0008 * s + 0.014 * s * ax ** 2          # sweeps up toward the temples (winged)
+            half = (half0 - half1 * np.clip(ax, 0, 1.3)) * s    # tapers to the temples
+            dz = np.abs(Z - zc) - half
+            dx = np.abs(X) - ex * 2.2
+            dy = (Y - (ey + 0.03 * s))                           # only the front of the face
+            dn = 0.42 * ex - np.abs(X)                           # r3b: open over the nose bridge (two winged masks,
+            return np.maximum(np.maximum(np.maximum(dz, dx), dy), dn)   # not a blindfold line across the nasion)
+        return band
     c = H(0, 0, 0)
-    S.paint(Func(band, c - 0.15, c + 0.15), "tattoo", soft=0.0022)
+    S.paint(Func(band_fn(0.0036, 0.0016), c - 0.15, c + 0.15), "tattoo", soft=0.0016, value=0.92)
+    S.paint(Func(band_fn(0.0060, 0.0022), c - 0.15, c + 0.15), "tattoo", soft=0.0038, value=0.4)
     # claw marks under the LEFT eye (character left = +X)
     d = V(0, 1, 0)
     for i in range(3):
@@ -866,12 +874,22 @@ def p_gem(c, pal):
     return shaders.out(c.n, rgb, 0.12, 0.0, 0.25)
 
 
+CROWN_Z = None      # head-base z (L["head"]), set by body_sculpt (crown mask in p_hair)
+
+
 def p_hair(c, pal):
     """p_mane + per-clump roughness variation (groomed hair: some clumps catch more light than others)."""
     rgb, rough, metal, emit = shaders.p_mane(c, pal, "hair")
     lid = c.attr("lock_id")
     rnd = np.sin(lid * 7.123 + 11.7) * 24634.6345
     rnd = rnd - np.floor(rnd)
+    # r3 (critic r2: dark crevices between clumps at the crown part read busy/lumpy): on the up-facing crown, give
+    # back most of p_mane's root shade + cavity darkening so the cap reads as one smooth glossy mass
+    if CROWN_Z is not None:
+        crown = shaders.smooth01(c.N[:, 2], 0.35, 0.8) * shaders.smooth01(c.P[:, 2], CROWN_Z + 0.11, CROWN_Z + 0.15)
+        root = 0.62 + 0.38 * shaders.smooth01(c.attr("along"), 0.0, 0.14)
+        lift = 1.0 + crown * (0.75 * (1.0 / root - 1.0) + 0.45 * c.cav + 0.12 * shaders.smooth01(np.abs(c.attr("lateral")), 0.55, 1.0))
+        rgb = np.clip(rgb * lift[:, None], 0, 1)
     return rgb, np.clip(rough + 0.14 * (rnd - 0.5), 0.35, 0.9), metal, emit
 
 

@@ -3,17 +3,20 @@
   "title": "Hero: Seraphine Vey (Blender)",
   "wave": "B",
   "status": "critic",
-  "iter": 2,
-  "score": 7.3,
+  "iter": 3,
+  "score": 6.3,
   "verdict": "FAIL",
-  "gap": "The painted brow-shadow has spread into a solid rose/pink horizontal band across the whole forehead (from hairline to brow), reading as a sunburn stripe or bruise rather than subtle contour shading; visible in the three-quarter viewer shot and blind-comparison tile against Dota2/Smite2 hero renders. Narrow the brow paint to a soft gradient hugging just the brow ridge (fade to skin tone within ~1cm) instead of a flat-opacity band spanning the forehead.",
+  "gap": "The ember eyeshadow/paint mask still runs as a visible diagonal reddish streak directly across both eyes at the eyelid/lash line, continuing from the left brow across the nose bridge and up over the right eyelid toward the temple (see progress/tmp/streak_crop.png, cropped from progress/shots/critic/hero-seraphine-r3/v_face/shot.png) -- it reads as a scar or dirt smear slashing across the eyes rather than subtle war-paint, and it now sits ON the eyes themselves (worse for face appeal than the r2 forehead band, which was fully fixed this round). Confine the mask strictly to the orbital socket above the lash line and below the brow -- it must never cross the eyelid or nose-bridge at eye height.",
   "note": "r2 release#4: sealed geometry (geom QA 0 boundary/non-manifold), UV folds fixed, face eyes w/ iris+lids (no pits), skinCheck 0 walk/light_1",
   "shots": [
+    "progress/shots/critic/hero-seraphine-r3/v_34/shot.png",
+    "progress/shots/hero-seraphine/r3b/v_face/shot.png",
     "progress/shots/critic/hero-seraphine-r2/v_34/shot.png",
     "progress/shots/hero-seraphine/r2b/sheet_viewer.png",
     "progress/shots/critic/hero-seraphine-r1/v_34/shot.png"
   ],
   "clips": [
+    "progress/shots/critic/hero-seraphine-r3/ingame/shot.png",
     "progress/shots/critic/hero-seraphine-r2/ingame/shot.png",
     "progress/shots/critic/hero-seraphine-r1/ingame/frame_0027.png"
   ],
@@ -33,8 +36,16 @@
       "verdict": "FAIL",
       "gap": "The painted brow-shadow has spread into a solid rose/pink horizontal band across the whole forehead (from hairline to brow), reading as a sunburn stripe or bruise rather than subtle contour shading; visible in the three-quarter viewer shot and blind-comparison tile against Dota2/Smite2 hero renders. Narrow the brow paint to a soft gradient hugging just the brow ridge (fade to skin tone within ~1cm) instead of a flat-opacity band spanning the forehead.",
       "shot": "progress/shots/critic/hero-seraphine-r2/v_34/shot.png"
+    },
+    {
+      "t": "2026-09-25T11:03:02.017Z",
+      "iter": 3,
+      "score": 6.3,
+      "verdict": "FAIL",
+      "gap": "The ember eyeshadow/paint mask still runs as a visible diagonal reddish streak directly across both eyes at the eyelid/lash line, continuing from the left brow across the nose bridge and up over the right eyelid toward the temple (see progress/tmp/streak_crop.png, cropped from progress/shots/critic/hero-seraphine-r3/v_face/shot.png) -- it reads as a scar or dirt smear slashing across the eyes rather than subtle war-paint, and it now sits ON the eyes themselves (worse for face appeal than the r2 forehead band, which was fully fixed this round). Confine the mask strictly to the orbital socket above the lash line and below the brow -- it must never cross the eyelid or nose-bridge at eye height.",
+      "shot": "progress/shots/critic/hero-seraphine-r3/v_34/shot.png"
     }
   ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-09-25T05:43:07.104Z"
+  "updated": "2026-09-25T11:03:02.017Z"
 }

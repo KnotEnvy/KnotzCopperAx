@@ -117,7 +117,8 @@ export class Lighting {
     this.sky.mesh.visible = p.background === undefined || p.background === 'sky';
     this.scene.background = this.sky.mesh.visible ? null : new THREE.Color(p.background);
     this.exposure = p.exposure ?? 1;
-    setCharacterLook(p.character);
+    // r4: actors never reach the bloom threshold unless the preset says otherwise (only emissives/fire/magic bloom)
+    setCharacterLook(p.character, { bloomThreshold: p.bloom?.threshold ?? 1.1 });
     const w = p.wind;
     const wl = Math.hypot(w.dir[0], w.dir[1]) || 1;
     shared.uWind.value.set(w.dir[0] / wl, w.dir[1] / wl, w.strength ?? 0.5, w.gust ?? 0.8);

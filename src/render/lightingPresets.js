@@ -24,15 +24,15 @@ export const PRESETS = {
     env: { intensity: 0.1 },
     exposure: 1.0,
     tonemap: 'agx',
-    grade: { saturation: 1.02, contrast: 1.2, vibrance: 0.1, lift: [0.0, 0.0, 0.018], gamma: [1, 1, 1.03], gain: [1.02, 1.0, 0.98],
+    grade: { saturation: 1.02, contrast: 1.2, vibrance: 0.1, lift: [0.0, 0.0, 0.01], gamma: [1, 1, 1.03], gain: [1.02, 1.0, 0.98],
       shadowTint: [0.38, 0.44, 0.7], highlightTint: [0.6, 0.5, 0.4], split: 0.34 },
     bloom: { intensity: 1.05, threshold: 1.2, smoothing: 0.35, radius: 0.75 },
-    vignette: { offset: 0.26, darkness: 0.6 },
+    vignette: { offset: 0.3, darkness: 0.5 }, // r4: lighter corners so edge-of-screen fighters keep ≥3:1
     grain: 0.02,
     // r3: rim is DIRECTIONAL (key side only, no floor) and near-white-warm; the actor key is near-neutral so each
     // fighter keeps its local colour (red Brann / blue-violet Seraphine / tiered marauders) instead of all gilding.
     character: { rim: '#ffdcb0', intensity: 0.35, power: 3.0, floor: 0.08, base: 0.0, edge: 2.8, width: 2.6, maxNdv: 0.6,
-      key: { color: '#fff3e8', intensity: 3.0, wrap: 0.35, dir: [0.78, 0.52, 0.36], albedoFloor: 0.22, albedoLiftMax: 4, specMax: 2, metalAmbient: 3.0 },
+      key: { color: '#fff3e8', intensity: 3.25, wrap: 0.35, dir: [0.78, 0.52, 0.36], albedoFloor: 0.3, albedoLiftMax: 4, specMax: 2, metalAmbient: 2.1 },
       ambient: '#a0a6d0', ambientIntensity: 0.5, clamp: { knee: 0.65, max: 1.0 } },
     wind: { dir: [1, 0.12], strength: 0.7, gust: 1 },
   },

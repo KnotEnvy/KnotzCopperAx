@@ -76,8 +76,8 @@ export function shellH(x, z) {
 export function shellMaterial(o = {}) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0, envMapIntensity: 0.5 });
   const U = {
-    kScA: { value: new THREE.Color(o.plate || '#4e4c3e') }, kScB: { value: new THREE.Color(o.plate2 || '#6c6552') },
-    kScSeam: { value: new THREE.Color(o.seam || '#16180f') }, kScMoss: { value: new THREE.Color(o.moss || '#3a5424') },
+    kScA: { value: new THREE.Color(o.plate || '#564c32') }, kScB: { value: new THREE.Color(o.plate2 || '#7a6a46') },
+    kScSeam: { value: new THREE.Color(o.seam || '#16180f') }, kScMoss: { value: new THREE.Color(o.moss || '#44682a') },
     kScLich: { value: new THREE.Color(o.lichen || '#9aa696') }, kScWet: { value: new THREE.Color(o.wet || '#1e2622') },
     kScOpt: { value: new THREE.Vector4(o.scale ?? 5.2, LIP_Z, ZC, 0) },
   };
@@ -109,12 +109,12 @@ float kScH; float kScMossAmt; float kScWetAmt;
   vec3 c = mix(kScA, kScB, v.z * 0.75 + n1.r * 0.35);
   c = mix(c, c * vec3(1.18, 1.02, 0.78), smoothstep(0.6, 0.1, v.x) * (0.35 + 0.4 * v.z));
   c = mix(c, c * vec3(0.86, 0.95, 1.02), smoothstep(0.25, 0.05, e) * 0.6);
-  c *= 0.9 + 0.08 * rings + 0.08 * (n3.g - 0.5);
+  c *= 0.93 + 0.035 * rings + 0.1 * (n3.g - 0.5);
   float areola = smoothstep(0.55, 0.05, v.x) * 0.12;   // lighter, smoother plate centres
   c = mix(c, kScB * 1.15, areola);
   // belt: walked-smooth, paler along the lane; dome: more moss
   float onBelt = smoothstep(-3.6, -2.6, vKW.z) * (1.0 - smoothstep(2.6, 3.2, vKW.z)) * step(vKW.y, 0.25);
-  float moss = smoothstep(0.55, 0.8, n1.g * 0.6 + n2.r * 0.5 + seam * 0.35) * mix(0.55, 0.15, onBelt);
+  float moss = smoothstep(0.5, 0.78, n1.g * 0.6 + n2.r * 0.5 + seam * 0.35) * mix(0.8, 0.22, onBelt);
   moss = max(moss, seam * mix(0.95, 0.55, onBelt) * smoothstep(0.3, 0.6, n2.b + 0.15));
   kScMossAmt = moss;
   c = mix(c, kScMoss * (0.75 + 0.5 * n3.r), moss);
