@@ -1,8 +1,8 @@
 {
   "asset": "enemy_thief",
   "device": "OPTIX",
-  "fast": true,
-  "res": 1024,
+  "fast": false,
+  "res": 2048,
   "parts": {
     "body": 7200,
     "hand_L": 600,
@@ -17,184 +17,118 @@
       "stretch_qa": {
         "arms_down": {
           "bad": 0,
-          "soft": 151,
-          "pairs": {
-            "hand_L <-> spine": 36,
-            "shin_R <-> upperarm_R": 29,
-            "hand_R <-> spine": 22,
-            "forearm_R <-> hips": 19,
-            "clavicle_L <-> hand_L": 8,
-            "upperarm_R <-> upperarm_R": 6
-          }
+          "soft": 0,
+          "pairs": {}
         },
         "reach": {
-          "bad": 151,
-          "soft": 194,
+          "bad": 0,
+          "soft": 18,
           "pairs": {
-            "hand_L <-> spine": 36,
-            "shin_R <-> upperarm_R": 29,
-            "hand_R <-> spine": 22,
-            "forearm_R <-> hips": 19,
-            "clavicle_L <-> hand_L": 12,
-            "clavicle_R <-> spine": 9
+            "clavicle_L <-> spine": 7,
+            "spine <-> upperarm_L": 6,
+            "spine <-> upperarm_R": 3,
+            "clavicle_R <-> spine": 2
           }
         },
         "overhead": {
-          "bad": 139,
-          "soft": 179,
+          "bad": 0,
+          "soft": 5,
           "pairs": {
-            "hand_L <-> spine": 36,
-            "shin_R <-> upperarm_R": 29,
-            "hand_R <-> spine": 22,
-            "forearm_R <-> hips": 19,
-            "clavicle_L <-> hand_L": 11,
-            "hand_L <-> upperarm_R": 7
+            "spine <-> upperarm_L": 3,
+            "spine <-> upperarm_R": 2
           }
         },
         "kick": {
-          "bad": 50,
-          "soft": 53,
+          "bad": 0,
+          "soft": 1,
           "pairs": {
-            "shin_R <-> upperarm_R": 29,
-            "chest <-> shin_R": 9,
-            "shin_R <-> spine": 7,
-            "clavicle_R <-> shin_R": 4,
-            "hand_L <-> shin_R": 2,
-            "clavicle_L <-> shin_R": 1
+            "kilt_F_2 <-> thigh_R": 1
           }
         },
         "crouch": {
-          "bad": 51,
-          "soft": 53,
-          "pairs": {
-            "shin_R <-> upperarm_R": 29,
-            "chest <-> shin_R": 9,
-            "shin_R <-> spine": 7,
-            "clavicle_R <-> shin_R": 4,
-            "hand_L <-> shin_R": 2,
-            "clavicle_L <-> shin_R": 1
-          }
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
         },
         "twist": {
-          "bad": 17,
-          "soft": 179,
+          "bad": 0,
+          "soft": 33,
           "pairs": {
-            "shin_R <-> upperarm_R": 29,
-            "hand_L <-> spine": 23,
-            "chest <-> spine": 20,
-            "forearm_R <-> hips": 19,
-            "clavicle_L <-> head": 14,
-            "hand_R <-> spine": 12
+            "clavicle_L <-> head": 18,
+            "clavicle_R <-> head": 15
           }
         },
         "split": {
-          "bad": 3,
-          "soft": 54,
+          "bad": 0,
+          "soft": 2,
           "pairs": {
-            "shin_R <-> upperarm_R": 29,
-            "chest <-> shin_R": 9,
-            "shin_R <-> spine": 7,
-            "clavicle_R <-> shin_R": 4,
-            "hand_L <-> shin_R": 2,
-            "clavicle_L <-> shin_R": 1
+            "kilt_F_2 <-> thigh_R": 1,
+            "kilt_B_2 <-> thigh_R": 1
           }
         }
       },
       "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_thief_blue.glb",
-      "glb_mb": 1.388152,
-      "seconds": 815.8793003559113
+      "glb_mb": 2.393528,
+      "seconds": 861.8747382164001
     },
     "green": {
       "tris": 11400,
       "stretch_qa": {
         "arms_down": {
           "bad": 0,
-          "soft": 151,
-          "pairs": {
-            "hand_L <-> spine": 36,
-            "shin_R <-> upperarm_R": 29,
-            "hand_R <-> spine": 22,
-            "forearm_R <-> hips": 19,
-            "clavicle_L <-> hand_L": 8,
-            "upperarm_R <-> upperarm_R": 6
-          }
+          "soft": 0,
+          "pairs": {}
         },
         "reach": {
-          "bad": 151,
-          "soft": 194,
+          "bad": 0,
+          "soft": 18,
           "pairs": {
-            "hand_L <-> spine": 36,
-            "shin_R <-> upperarm_R": 29,
-            "hand_R <-> spine": 22,
-            "forearm_R <-> hips": 19,
-            "clavicle_L <-> hand_L": 12,
-            "clavicle_R <-> spine": 9
+            "clavicle_L <-> spine": 7,
+            "spine <-> upperarm_L": 6,
+            "spine <-> upperarm_R": 3,
+            "clavicle_R <-> spine": 2
           }
         },
         "overhead": {
-          "bad": 139,
-          "soft": 179,
+          "bad": 0,
+          "soft": 5,
           "pairs": {
-            "hand_L <-> spine": 36,
-            "shin_R <-> upperarm_R": 29,
-            "hand_R <-> spine": 22,
-            "forearm_R <-> hips": 19,
-            "clavicle_L <-> hand_L": 11,
-            "hand_L <-> upperarm_R": 7
+            "spine <-> upperarm_L": 3,
+            "spine <-> upperarm_R": 2
           }
         },
         "kick": {
-          "bad": 50,
-          "soft": 53,
+          "bad": 0,
+          "soft": 1,
           "pairs": {
-            "shin_R <-> upperarm_R": 29,
-            "chest <-> shin_R": 9,
-            "shin_R <-> spine": 7,
-            "clavicle_R <-> shin_R": 4,
-            "hand_L <-> shin_R": 2,
-            "clavicle_L <-> shin_R": 1
+            "kilt_F_2 <-> thigh_R": 1
           }
         },
         "crouch": {
-          "bad": 51,
-          "soft": 53,
-          "pairs": {
-            "shin_R <-> upperarm_R": 29,
-            "chest <-> shin_R": 9,
-            "shin_R <-> spine": 7,
-            "clavicle_R <-> shin_R": 4,
-            "hand_L <-> shin_R": 2,
-            "clavicle_L <-> shin_R": 1
-          }
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
         },
         "twist": {
-          "bad": 17,
-          "soft": 179,
+          "bad": 0,
+          "soft": 33,
           "pairs": {
-            "shin_R <-> upperarm_R": 29,
-            "hand_L <-> spine": 23,
-            "chest <-> spine": 20,
-            "forearm_R <-> hips": 19,
-            "clavicle_L <-> head": 14,
-            "hand_R <-> spine": 12
+            "clavicle_L <-> head": 18,
+            "clavicle_R <-> head": 15
           }
         },
         "split": {
-          "bad": 3,
-          "soft": 54,
+          "bad": 0,
+          "soft": 2,
           "pairs": {
-            "shin_R <-> upperarm_R": 29,
-            "chest <-> shin_R": 9,
-            "shin_R <-> spine": 7,
-            "clavicle_R <-> shin_R": 4,
-            "hand_L <-> shin_R": 2,
-            "clavicle_L <-> shin_R": 1
+            "kilt_F_2 <-> thigh_R": 1,
+            "kilt_B_2 <-> thigh_R": 1
           }
         }
       },
       "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_thief_green.glb",
-      "glb_mb": 1.382208,
-      "seconds": 1034.6559987068176
+      "glb_mb": 2.38736,
+      "seconds": 686.2130696773529
     }
   },
   "kilt": {
@@ -205,16 +139,16 @@
     "squash": 0.9284669267807274,
     "cy": -0.003991852185185801
   },
-  "islands_dropped": 6,
+  "islands_dropped": 9,
   "geom_qa": {
     "body": {
       "components": 1,
-      "smallest_component_verts": 3584,
+      "smallest_component_verts": 3598,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.03293,
+      "signed_volume_m3": 0.03252,
       "validate_repaired": false
     },
     "hand_L": {
@@ -268,7 +202,7 @@
       "validate_repaired": false
     }
   },
-  "uv_refolded": 1814,
-  "uv_fill": 0.40305093866663816,
-  "seconds": 3053.5983741283417
+  "uv_refolded": 505,
+  "uv_fill": 0.5031875040411626,
+  "seconds": 2521.286022424698
 }

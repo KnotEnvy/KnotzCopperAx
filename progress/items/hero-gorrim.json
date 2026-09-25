@@ -2,15 +2,27 @@
   "id": "hero-gorrim",
   "title": "Hero: Gorrim Knotbeard (Blender)",
   "wave": "B",
-  "status": "queued",
-  "iter": 0,
-  "score": null,
-  "verdict": null,
-  "gap": "",
-  "note": "",
-  "shots": [],
+  "status": "critic",
+  "iter": 1,
+  "score": 6,
+  "verdict": "FAIL",
+  "gap": "Face reads broken at close range: the left eye is fully swallowed by the cheek/beard mass (only one eye visible, an asymmetric uncanny half-face) and the mouth is a small dark circular hole punched under the nose instead of a lip/moustache shape -- fix by pulling the beard mass off the left eye socket and sculpting a proper mouth cavity (or full moustache cover), this is the hero-select money shot and it currently looks like a modelling defect, not a stylistic choice.",
+  "note": "RELEASE: hero_gorrim.glb 26.9k tris 4.3MB validate OK, stretch QA bad 0; weapon_copperax 2.9k; engine skinCheck walk max 3 / light_1 max 21 (kilt chain seams only, body 0). r2 todo: face (mouth mail hole, one eye hidden), camo-looking fur, horn tip facets, mail too bright in stage",
+  "shots": [
+    "progress/shots/critic/hero-gorrim-r1/viewer_3q/shot.png",
+    "progress/shots/hero-gorrim/rel/ingame/shot.png"
+  ],
   "clips": [],
-  "history": [],
+  "history": [
+    {
+      "t": "2026-09-25T06:11:20.436Z",
+      "iter": 1,
+      "score": 6,
+      "verdict": "FAIL",
+      "gap": "Face reads broken at close range: the left eye is fully swallowed by the cheek/beard mass (only one eye visible, an asymmetric uncanny half-face) and the mouth is a small dark circular hole punched under the nose instead of a lip/moustache shape -- fix by pulling the beard mass off the left eye socket and sculpting a proper mouth cavity (or full moustache cover), this is the hero-select money shot and it currently looks like a modelling defect, not a stylistic choice.",
+      "shot": "progress/shots/critic/hero-gorrim-r1/viewer_3q/shot.png"
+    }
+  ],
   "created": "2026-09-24T18:14:45.615Z",
-  "updated": "2026-09-24T18:14:45.615Z"
+  "updated": "2026-09-25T06:11:20.436Z"
 }

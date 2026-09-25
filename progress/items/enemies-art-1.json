@@ -2,15 +2,28 @@
   "id": "enemies-art-1",
   "title": "Enemies art 1: Pot Thief + Ashen Marauder tiers",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 1,
-  "score": null,
-  "verdict": null,
-  "gap": "",
+  "score": 4.7,
+  "verdict": "FAIL",
+  "gap": "Iron-tier marauder's steel armor (helmet, pauldrons, cuirass, mace) overexposes to a near-solid white bloom blob under the actual stage-1 dusk lighting, destroying its form/silhouette and clashing with the graded scene, even though the same model reads fine in the flat isolated showcase viewer -- fix the metal material's roughness/metalness (or clamp specular/emissive/bloom response) so the armor holds mid-tone value under real stage lighting, verified with a fresh in-game capture, not just the showcase turntable.",
   "note": "planning: tiers as per-tier GLBs from one bake; writing build scripts",
-  "shots": [],
+  "shots": [
+    "progress/shots/critic/enemies-art-1-r1/stage1_with_enemies/with_enemies.png",
+    "progress/shots/critic/enemies-art-1-r1/marauder_iron/shot.png",
+    "progress/shots/enemies-art-1/r1/marauder_tiers_lineup.png"
+  ],
   "clips": [],
-  "history": [],
+  "history": [
+    {
+      "t": "2026-09-25T07:44:45.041Z",
+      "iter": 1,
+      "score": 4.7,
+      "verdict": "FAIL",
+      "gap": "Iron-tier marauder's steel armor (helmet, pauldrons, cuirass, mace) overexposes to a near-solid white bloom blob under the actual stage-1 dusk lighting, destroying its form/silhouette and clashing with the graded scene, even though the same model reads fine in the flat isolated showcase viewer -- fix the metal material's roughness/metalness (or clamp specular/emissive/bloom response) so the armor holds mid-tone value under real stage lighting, verified with a fresh in-game capture, not just the showcase turntable.",
+      "shot": "progress/shots/critic/enemies-art-1-r1/stage1_with_enemies/with_enemies.png"
+    }
+  ],
   "created": "2026-09-24T23:15:21.124Z",
-  "updated": "2026-09-25T00:24:53.478Z"
+  "updated": "2026-09-25T07:44:45.041Z"
 }

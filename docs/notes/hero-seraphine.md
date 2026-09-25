@@ -70,3 +70,24 @@ chain), kilt_[FBLR]_N only -> braid = hair_1..5, sash tails live on the kilt_L c
   Release#3 restarted with these (19:5x) -> progress/tmp/sera_rel3.log. NOTE: `taskkill /IM blender.exe` also
   killed a second blender pid 85268 that may have been another agent's job -- never use /IM again, kill by PID.
 - release#3 relaunch detached pid 89628 (first run died EXIT 127 at kilt_hi attrs -- external kill?)
+- [ckpt r2-5] (resumed 00:40 9/25) rel3 died mid-bake (no process). Release#4 relaunched pid 65372 -> progress/tmp/sera_rel4.log
+- [ckpt r2-6] release#4 DONE 2960s 27660 tris, validate OK, stretch bad 0, post-pack overlap 315 (margin adjacency)
+- [ckpt r2-7] Shots r2b (private vite :5171, stopped): viewer sheet_viewer.png (face: green iris + lids, no pits; faint
+  pale forehead ring remains; hair cap top still lumpy), engine sheet_engine.png walk/light_1 skinCheck stretched 0,
+  no page/console errors, in-game stage 1 still. Probe L*: skin 48 / hair 40.5 / leather 39.5 / scale 30.5 / bronze 74.
+  Next if re-iterated: smoother hair cap top, remove forehead ring, separate hair vs leather value (both ~40).
+
+## Critic r2 (FAIL 7.3, avg of craft 7 / lighting_render 7 / readability 8 / juice_feel 7 / fidelity 8 / innovation 7)
+Fresh captures: progress/shots/critic/hero-seraphine-r2/ (v_34, v_back, v_game, e_walk, e_light_1, ingame). No page/console
+errors besides a harmless favicon 404. Geometry is now sealed — huge win over r1 (no torn/floating shards visible front
+or back), hands have proper fingers, eyes have iris+lids (no pits), in-game stage-1 shot reads great at distance
+(silhouette clear, colour story pops against the dusk/fire backdrop). Blind vs refs/modern/dota2_3d-hero-turntable.jpg +
+smite2_3d-stylized-hero-lineup.jpg + ga-art_vallejo-cover-ga3.jpg (progress/compare/hero-seraphine-r2): ours ranked
+clearly below all three in polish.
+Largest gap: the brow-shadow paint has spread into a solid rose/pink band across the ENTIRE forehead (hairline to
+brow), not just the brow ridge — reads like a sunburn stripe/bruise at any zoom (see
+progress/shots/critic/hero-seraphine-r2/forehead_crop.png). Narrow it to a soft gradient hugging just the brow bone,
+fading to skin tone within ~1cm, no flat-opacity band across the forehead.
+Secondary: hair-cap crown still has visible dark crevices between clump strands at the part (not a hole, just reads
+busy/lumpy up close); viewer's flat grey studio lighting undersells the model vs the dramatic/rim-lit references —
+not a model defect, but consider a rim light in tools/viewer.html for future hero-art comparisons.

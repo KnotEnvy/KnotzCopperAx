@@ -259,7 +259,8 @@ def rope_belt(S, snap):
     ring = []
     for i in range(49):
         a = i / 48 * 2 * math.pi
-        ring.append(V(math.sin(a) * 0.3, -math.cos(a) * 0.3, BELT_Z + 0.004 * math.sin(3 * a)))
+        # start INSIDE the waist: project() then walks out to the torso (a 0.3 m ring snapped onto the A-pose hands)
+        ring.append(V(math.sin(a) * 0.06, -math.cos(a) * 0.05, BELT_Z + 0.004 * math.sin(3 * a)))
     P = S.project(np.array(ring), offset=0.004)
     S.add(Chain(list(P), 0.0085, margin=0.02), 0.002, mat="rope")
     # knot + pouch on the right hip

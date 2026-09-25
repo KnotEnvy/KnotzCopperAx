@@ -25,3 +25,21 @@ public/assets/textures/enemy_thief*/enemy_marauder*; visual fields of src/enemie
   = thin shells (Diff(Offset(snap,t_out),Offset(snap,t_in))) with body weights TRANSFERRED from nearest body LO verts.
   Chains: HI = real torus links, LO = tube on the same path (links live in the normal/AO bake). Thin shells need
   charkit.trace_in (march from outside) for studs/spikes -- ray_hit from inside the body returns the origin.
+- [ckpt 2] session 2: marauder --preview tiers finished (2120 s) -> dev/marauder_tiers.png reviewed: 4 tiers read by
+  value+hue+silhouette (straw small horns/yellow tabard; rust iron cap+bandolier/orange; violet skull-horn helm+X chains;
+  iron big horns+plate cuirass+pauldrons+knee cops). Approved -> starting full build/export.
+- marauder full build launched: Windows PID 75372, log progress/tmp/marauder_full.log (70264 = someone else's blender)
+- private vite: port 5177, Windows PID 49792 (config in scratchpad, hmr false)
+- thief: viewer showed rope BELT ring (r=0.3 projected) snapping onto the A-pose hands -> star of rope to the wrists. Fixed ring to start inside waist (0.06x0.05). thief --preview full relaunched PID 93640 (log thief_prev2.log); then full non-fast export needed.
+- [ckpt 3] thief preview OK (no rope star). thief full export launched (log thief_full.log); marauder full still running.
+- [ckpt 4] thief FULL (non-fast) exported blue/green 11400 tris 2.4 MB (2521 s). Marauder full still baking.
+- thief viewer r1/thief_sacks.png OK (belt fixed). validate: only 'hips at pelvis height' 0.35 (gnome legs + tall hood tip, by design).
+- [ckpt 5] marauder straw exported 10819 tris, validate OK, in-engine skinCheck 0 stretched (6 clips). thief skinCheck run.
+- rust exported 13039 tris (984 s).
+- [ckpt 6] marauder ALL 4 tiers exported (6458 s): straw 10819 / rust 13039 / violet 13231 / iron 13793 tris. Next: validate, viewer grey lineup, showcase sheet+skin, stage brawl.
+- viewer lineup r1/marauder_tiers_lineup.png (colour+grey) reviewed: tiers separate by value (straw light / rust mid / violet dark+bone skull / iron bright plate) + silhouette. validate: rust/violet/iron only 'height' FAIL = horns (body 1.86 m).
+- [ckpt 7] DONE round 1: in-engine showcase skinCheck 0 stretched for all 4 tiers + both thieves (idle/walk/light_1/light_3/hit/knockdown);
+  pose sheets r1/sheet_{straw,iron}/poses.png (grip holds, no tearing); stage 1 brawl r1/stage1_brawl/brawl.png with all tiers +
+  blue thief spawned, 0 page/console errors. Private vite stopped. Progress -> review.
+  Open: thief belly skin gap between tunic and kilt reads as bare midriff (intentional-ish; critic call); violet/iron horns
+  push GLB height to 2.06/2.09 m (validator 'height' only).

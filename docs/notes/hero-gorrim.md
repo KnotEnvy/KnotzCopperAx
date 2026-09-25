@@ -33,3 +33,16 @@ goal = local Z), haft +Y. Clips: src/anim/clips/hero_gorrim.js (both hands on ha
   body_post (strip arm wts below armpit |x|<.33, thigh wts above z .70) + head mask excludes fur verts.
   Running: r4 clay preview (prev4.log), fast skin stage (skin1.log -> progress/tmp/gorrim_skin_test.glb).
   Engine walk/light_1 sheets f3/eng_* not yet viewed.
+- [ckpt 7] session 3: skin1 test was cut off (session limit) at LO stage; r4 clay OK (silhouette/mantle/beard fan
+  read). Skipping separate skin test -> RELEASE build (includes body_post + head mask fixes) -> progress/tmp/gorrim_rel.log.
+- [ckpt 8] release running (PID 65372 or 70264 - verify), at HI meshes ~01:32
+- [ckpt 9] RELEASE hero DONE 3992 s, 26899 tris, 4.3 MB, validate OK, stretch bad 0 all poses.
+- [ckpt 10] session 3 verification (shots progress/shots/hero-gorrim/rel/): validate hero OK; weapon validate FAILS
+  heuristic 'blade along +Y' (pommel -0.487 vs reach 0.796; contract haft -0.46..0.66 two-hand axe -> by design,
+  tools/validate-glb.mjs is sword-tuned). Engine skinCheck (skin_g.mjs): walk max 3, light_1 max 21 -- ALL kilt
+  chain seams (kilt_B_1<->kilt_R_1 etc.), body tears 1762 -> 0. In-game stage1 loads GLB, no page errors.
+  R2 LIST: (1) mouth reads as a grey mail hole under the nose -> dark lip/mouth cavity or moustache cover;
+  (2) left eye hidden by cheek/beard mass (face appeal); (3) fur albedo reads camo (large blotches) -> finer
+  strand-direction clumps, darker; (4) horn tips faceted -> more ring segments near tip; (5) mail/kilt too bright
+  in stage lighting (reads white) -> mail albedo ~100; (6) kilt seam stretch: soften cos^1.6 partition (->1.0) +
+  weight Laplacian on kilt_lo, or ask anim to clamp kilt spring divergence. Private vite 5191 stopped.

@@ -7,12 +7,76 @@
     "body_lo": 15600,
     "hand_lo_L": 1150,
     "hand_lo_R": 1150,
-    "kilt_lo": 3000,
-    "hair_lo": 6800
+    "kilt_lo": 2966,
+    "hair_lo": 6794
   },
   "islands_dropped": 16,
-  "tris_total": 27700,
-  "uv_fill": 0.4997008494550203,
+  "geom_qa": {
+    "body_lo": {
+      "components": 1,
+      "smallest_component_verts": 7786,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.10224,
+      "validate_repaired": false
+    },
+    "hand_lo_L": {
+      "components": 1,
+      "smallest_component_verts": 575,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.0005,
+      "validate_repaired": false
+    },
+    "hand_lo_R": {
+      "components": 1,
+      "smallest_component_verts": 575,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.0005,
+      "validate_repaired": false
+    },
+    "kilt_lo": {
+      "components": 3,
+      "smallest_component_verts": 137,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00263,
+      "validate_repaired": false
+    },
+    "hair_lo": {
+      "components": 1,
+      "smallest_component_verts": 3397,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00231,
+      "validate_repaired": false
+    },
+    "body_hi": {
+      "components": 1,
+      "smallest_component_verts": 775695,
+      "boundary_edges": 244,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 19,
+      "signed_volume_m3": 0.09282,
+      "validate_repaired": false
+    }
+  },
+  "tris_total": 27660,
+  "uv_refolded": 3464,
+  "uv_fill": 0.4200413243937864,
+  "uv_overlap_after_pack": 315,
   "textures": {
     "albedo": [
       2048,
@@ -65,12 +129,12 @@
     },
     "crouch": {
       "bad": 0,
-      "soft": 8,
+      "soft": 9,
       "where": null,
       "pairs": {
         "hips <-> thigh_L": 4,
+        "hips <-> thigh_R": 2,
         "thigh_L <-> thigh_L": 2,
-        "hips <-> thigh_R": 1,
         "hips <-> hips": 1
       }
     },
@@ -92,6 +156,6 @@
     }
   },
   "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\hero_seraphine.glb",
-  "glb_mb": 3.536464,
-  "seconds": 2992.1576857566833
+  "glb_mb": 3.814972,
+  "seconds": 2960.0318236351013
 }

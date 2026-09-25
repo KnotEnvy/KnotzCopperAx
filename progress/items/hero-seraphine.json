@@ -2,16 +2,19 @@
   "id": "hero-seraphine",
   "title": "Hero: Seraphine Vey (Blender)",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 2,
-  "score": 5.2,
+  "score": 7.3,
   "verdict": "FAIL",
-  "gap": "Broken/torn pauldron-backing geometry at the neckline/right shoulder: non-manifold jagged shards floating disconnected from the mesh with a visible hole, seen from both front and back (progress/shots/critic/hero-seraphine-r1/v_34, v_back). Rebuild that shoulder patch as sealed, continuous geometry.",
-  "note": "fast build in engine, skinCheck 0; release build running",
+  "gap": "The painted brow-shadow has spread into a solid rose/pink horizontal band across the whole forehead (from hairline to brow), reading as a sunburn stripe or bruise rather than subtle contour shading; visible in the three-quarter viewer shot and blind-comparison tile against Dota2/Smite2 hero renders. Narrow the brow paint to a soft gradient hugging just the brow ridge (fade to skin tone within ~1cm) instead of a flat-opacity band spanning the forehead.",
+  "note": "r2 release#4: sealed geometry (geom QA 0 boundary/non-manifold), UV folds fixed, face eyes w/ iris+lids (no pits), skinCheck 0 walk/light_1",
   "shots": [
+    "progress/shots/critic/hero-seraphine-r2/v_34/shot.png",
+    "progress/shots/hero-seraphine/r2b/sheet_viewer.png",
     "progress/shots/critic/hero-seraphine-r1/v_34/shot.png"
   ],
   "clips": [
+    "progress/shots/critic/hero-seraphine-r2/ingame/shot.png",
     "progress/shots/critic/hero-seraphine-r1/ingame/frame_0027.png"
   ],
   "history": [
@@ -22,8 +25,16 @@
       "verdict": "FAIL",
       "gap": "Broken/torn pauldron-backing geometry at the neckline/right shoulder: non-manifold jagged shards floating disconnected from the mesh with a visible hole, seen from both front and back (progress/shots/critic/hero-seraphine-r1/v_34, v_back). Rebuild that shoulder patch as sealed, continuous geometry.",
       "shot": "progress/shots/critic/hero-seraphine-r1/v_34/shot.png"
+    },
+    {
+      "t": "2026-09-25T05:43:07.104Z",
+      "iter": 2,
+      "score": 7.3,
+      "verdict": "FAIL",
+      "gap": "The painted brow-shadow has spread into a solid rose/pink horizontal band across the whole forehead (from hairline to brow), reading as a sunburn stripe or bruise rather than subtle contour shading; visible in the three-quarter viewer shot and blind-comparison tile against Dota2/Smite2 hero renders. Narrow the brow paint to a soft gradient hugging just the brow ridge (fade to skin tone within ~1cm) instead of a flat-opacity band spanning the forehead.",
+      "shot": "progress/shots/critic/hero-seraphine-r2/v_34/shot.png"
     }
   ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-09-24T23:38:03.010Z"
+  "updated": "2026-09-25T05:43:07.104Z"
 }
