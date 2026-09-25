@@ -1,0 +1,534 @@
+[
+ {
+  "name": "whoosh_greatsword",
+  "peakDb": -0.6,
+  "rmsDb": -16.7,
+  "dur": 0.55,
+  "gain": 0.9
+ },
+ {
+  "name": "whoosh_greatsword_heavy",
+  "peakDb": -0.4,
+  "rmsDb": -16,
+  "dur": 0.8,
+  "gain": 1
+ },
+ {
+  "name": "whoosh_sabre",
+  "peakDb": -11.1,
+  "rmsDb": -30.2,
+  "dur": 0.3,
+  "gain": 0.75
+ },
+ {
+  "name": "whoosh_axe",
+  "peakDb": -1,
+  "rmsDb": -17.7,
+  "dur": 0.45,
+  "gain": 0.9
+ },
+ {
+  "name": "whoosh_axe_heavy",
+  "peakDb": -0.9,
+  "rmsDb": -16.1,
+  "dur": 0.7,
+  "gain": 1
+ },
+ {
+  "name": "whoosh_fist",
+  "peakDb": -10,
+  "rmsDb": -29.7,
+  "dur": 0.22,
+  "gain": 0.6
+ },
+ {
+  "name": "whoosh_blade",
+  "peakDb": -9.3,
+  "rmsDb": -29.1,
+  "dur": 0.35,
+  "gain": 0.7
+ },
+ {
+  "name": "whoosh_club",
+  "peakDb": -1.4,
+  "rmsDb": -16.6,
+  "dur": 0.5,
+  "gain": 0.85
+ },
+ {
+  "name": "hit_light",
+  "peakDb": 3.4,
+  "rmsDb": -20.1,
+  "dur": 0.35,
+  "gain": 0.85
+ },
+ {
+  "name": "hit_slash",
+  "peakDb": -7.3,
+  "rmsDb": -31.6,
+  "dur": 0.3,
+  "gain": 0.55
+ },
+ {
+  "name": "hit_heavy",
+  "peakDb": 6,
+  "rmsDb": -14.5,
+  "dur": 0.7,
+  "gain": 1
+ },
+ {
+  "name": "hit_ko",
+  "peakDb": 4.8,
+  "rmsDb": -16,
+  "dur": 2,
+  "gain": 1
+ },
+ {
+  "name": "hit_block",
+  "peakDb": 6.8,
+  "rmsDb": -19.9,
+  "dur": 0.8,
+  "gain": 0.85
+ },
+ {
+  "name": "hit_otg",
+  "peakDb": 7.5,
+  "rmsDb": -17.5,
+  "dur": 0.5,
+  "gain": 0.95
+ },
+ {
+  "name": "hit_magic",
+  "peakDb": 0.2,
+  "rmsDb": -19.6,
+  "dur": 0.45,
+  "gain": 0.7
+ },
+ {
+  "name": "body_fall",
+  "peakDb": 3,
+  "rmsDb": -17.7,
+  "dur": 0.8,
+  "gain": 0.9
+ },
+ {
+  "name": "body_impact",
+  "peakDb": 3.1,
+  "rmsDb": -15.3,
+  "dur": 0.9,
+  "gain": 1
+ },
+ {
+  "name": "grab",
+  "peakDb": -5.8,
+  "rmsDb": -26.7,
+  "dur": 0.35,
+  "gain": 0.7
+ },
+ {
+  "name": "throw",
+  "peakDb": -1.1,
+  "rmsDb": -16.7,
+  "dur": 0.7,
+  "gain": 0.9
+ },
+ {
+  "name": "charge",
+  "peakDb": -7.3,
+  "rmsDb": -24.5,
+  "dur": 0.5,
+  "gain": 0.55
+ },
+ {
+  "name": "magic_rise",
+  "peakDb": -9.3,
+  "rmsDb": -25,
+  "dur": 1.2,
+  "gain": 0.8
+ },
+ {
+  "name": "magic_earth",
+  "peakDb": 5.7,
+  "rmsDb": -12,
+  "dur": 5.5,
+  "gain": 1
+ },
+ {
+  "name": "magic_fire",
+  "peakDb": -0.5,
+  "rmsDb": -18.2,
+  "dur": 5.5,
+  "gain": 1
+ },
+ {
+  "name": "magic_storm",
+  "peakDb": 8.8,
+  "rmsDb": -17.4,
+  "dur": 5.5,
+  "gain": 1
+ },
+ {
+  "name": "impact_earth",
+  "peakDb": 2.2,
+  "rmsDb": -23.2,
+  "dur": 2.5,
+  "gain": 1
+ },
+ {
+  "name": "impact_fire",
+  "peakDb": 1.7,
+  "rmsDb": -21.5,
+  "dur": 2.5,
+  "gain": 1
+ },
+ {
+  "name": "impact_storm",
+  "peakDb": 8.3,
+  "rmsDb": -18.9,
+  "dur": 3,
+  "gain": 1
+ },
+ {
+  "name": "pickup_pot",
+  "peakDb": -3.9,
+  "rmsDb": -23,
+  "dur": 1.2,
+  "gain": 0.7
+ },
+ {
+  "name": "pickup_food",
+  "peakDb": -12.2,
+  "rmsDb": -28.5,
+  "dur": 1.4,
+  "gain": 0.8
+ },
+ {
+  "name": "step_dirt",
+  "peakDb": -0.7,
+  "rmsDb": -22.3,
+  "dur": 0.3,
+  "gain": 0.5
+ },
+ {
+  "name": "step_wood",
+  "peakDb": -6.5,
+  "rmsDb": -27,
+  "dur": 0.3,
+  "gain": 0.5
+ },
+ {
+  "name": "step_stone",
+  "peakDb": -4.3,
+  "rmsDb": -28,
+  "dur": 0.3,
+  "gain": 0.5
+ },
+ {
+  "name": "step_water",
+  "peakDb": -10,
+  "rmsDb": -32,
+  "dur": 0.3,
+  "gain": 0.5
+ },
+ {
+  "name": "jump",
+  "peakDb": -12,
+  "rmsDb": -32.6,
+  "dur": 0.3,
+  "gain": 0.55
+ },
+ {
+  "name": "land",
+  "peakDb": -0.5,
+  "rmsDb": -20.5,
+  "dur": 0.35,
+  "gain": 0.7
+ },
+ {
+  "name": "land_heavy",
+  "peakDb": 5.9,
+  "rmsDb": -15.1,
+  "dur": 0.9,
+  "gain": 0.95
+ },
+ {
+  "name": "dodge",
+  "peakDb": -11.1,
+  "rmsDb": -31,
+  "dur": 0.35,
+  "gain": 0.6
+ },
+ {
+  "name": "dodge_perfect",
+  "peakDb": 1.7,
+  "rmsDb": -17.3,
+  "dur": 2,
+  "gain": 0.95
+ },
+ {
+  "name": "splash",
+  "peakDb": 1.1,
+  "rmsDb": -21.5,
+  "dur": 1.4,
+  "gain": 1
+ },
+ {
+  "name": "ui_move",
+  "peakDb": -5.1,
+  "rmsDb": -27.4,
+  "dur": 0.25,
+  "gain": 0.55
+ },
+ {
+  "name": "ui_back",
+  "peakDb": -8.8,
+  "rmsDb": -28.6,
+  "dur": 0.3,
+  "gain": 0.5
+ },
+ {
+  "name": "ui_confirm",
+  "peakDb": 2.8,
+  "rmsDb": -22.9,
+  "dur": 1.2,
+  "gain": 0.7
+ },
+ {
+  "name": "ui_coin",
+  "peakDb": -10.3,
+  "rmsDb": -30.3,
+  "dur": 1,
+  "gain": 0.65
+ },
+ {
+  "name": "ui_ready",
+  "peakDb": 3.9,
+  "rmsDb": -18.6,
+  "dur": 1.5,
+  "gain": 0.8
+ },
+ {
+  "name": "go",
+  "peakDb": -2.2,
+  "rmsDb": -21.9,
+  "dur": 1.6,
+  "gain": 0.8
+ },
+ {
+  "name": "lock",
+  "peakDb": 1.2,
+  "rmsDb": -15.7,
+  "dur": 1.2,
+  "gain": 0.85
+ },
+ {
+  "name": "ui_tick",
+  "peakDb": -10.6,
+  "rmsDb": -30.1,
+  "dur": 0.5,
+  "gain": 0.6
+ },
+ {
+  "name": "ui_stamp",
+  "peakDb": 1.7,
+  "rmsDb": -16.8,
+  "dur": 0.8,
+  "gain": 0.9
+ },
+ {
+  "name": "boss_stinger",
+  "peakDb": 2.9,
+  "rmsDb": -18.6,
+  "dur": 3.5,
+  "gain": 0.9
+ },
+ {
+  "name": "player_down",
+  "peakDb": 3.9,
+  "rmsDb": -18.7,
+  "dur": 3,
+  "gain": 0.9
+ },
+ {
+  "name": "thief_cackle",
+  "peakDb": -3.5,
+  "rmsDb": -23.7,
+  "dur": 1.1,
+  "gain": 0.8
+ },
+ {
+  "name": "vo_brann_effort",
+  "peakDb": -4.3,
+  "rmsDb": -19.5,
+  "dur": 0.32,
+  "gain": 0.55
+ },
+ {
+  "name": "vo_brann_hurt",
+  "peakDb": -1.1,
+  "rmsDb": -18.3,
+  "dur": 0.45,
+  "gain": 0.7
+ },
+ {
+  "name": "vo_brann_death",
+  "peakDb": -0.7,
+  "rmsDb": -14.3,
+  "dur": 1.3,
+  "gain": 0.7
+ },
+ {
+  "name": "vo_brann_cry",
+  "peakDb": 0,
+  "rmsDb": -13,
+  "dur": 1,
+  "gain": 0.7
+ },
+ {
+  "name": "vo_gorrim_effort",
+  "peakDb": -2.8,
+  "rmsDb": -19.2,
+  "dur": 0.32,
+  "gain": 0.55
+ },
+ {
+  "name": "vo_gorrim_hurt",
+  "peakDb": -1.1,
+  "rmsDb": -18.6,
+  "dur": 0.45,
+  "gain": 0.7
+ },
+ {
+  "name": "vo_gorrim_death",
+  "peakDb": -1.2,
+  "rmsDb": -15.4,
+  "dur": 1.3,
+  "gain": 0.7
+ },
+ {
+  "name": "vo_gorrim_cry",
+  "peakDb": 0.5,
+  "rmsDb": -14.1,
+  "dur": 1,
+  "gain": 0.7
+ },
+ {
+  "name": "vo_seraphine_effort",
+  "peakDb": -2.8,
+  "rmsDb": -17.1,
+  "dur": 0.32,
+  "gain": 0.55
+ },
+ {
+  "name": "vo_seraphine_hurt",
+  "peakDb": 1.1,
+  "rmsDb": -12.6,
+  "dur": 0.45,
+  "gain": 0.7
+ },
+ {
+  "name": "vo_seraphine_death",
+  "peakDb": 2.7,
+  "rmsDb": -12.1,
+  "dur": 1.3,
+  "gain": 0.7
+ },
+ {
+  "name": "vo_seraphine_cry",
+  "peakDb": 3.1,
+  "rmsDb": -10.9,
+  "dur": 1,
+  "gain": 0.7
+ },
+ {
+  "name": "vo_thief_effort",
+  "peakDb": -2,
+  "rmsDb": -17,
+  "dur": 0.32,
+  "gain": 0.55
+ },
+ {
+  "name": "vo_thief_hurt",
+  "peakDb": 0.1,
+  "rmsDb": -15.1,
+  "dur": 0.45,
+  "gain": 0.7
+ },
+ {
+  "name": "vo_thief_death",
+  "peakDb": 0.8,
+  "rmsDb": -15.1,
+  "dur": 1.3,
+  "gain": 0.7
+ },
+ {
+  "name": "vo_thief_cry",
+  "peakDb": 0.8,
+  "rmsDb": -12.2,
+  "dur": 1,
+  "gain": 0.7
+ },
+ {
+  "name": "vo_marauder_effort",
+  "peakDb": -3.5,
+  "rmsDb": -21.1,
+  "dur": 0.32,
+  "gain": 0.55
+ },
+ {
+  "name": "vo_marauder_hurt",
+  "peakDb": -1.9,
+  "rmsDb": -19.5,
+  "dur": 0.45,
+  "gain": 0.7
+ },
+ {
+  "name": "vo_marauder_death",
+  "peakDb": -1.4,
+  "rmsDb": -16.4,
+  "dur": 1.3,
+  "gain": 0.7
+ },
+ {
+  "name": "vo_marauder_cry",
+  "peakDb": -0.9,
+  "rmsDb": -15.7,
+  "dur": 1,
+  "gain": 0.7
+ },
+ {
+  "name": "vo_enemy_effort",
+  "peakDb": -3.7,
+  "rmsDb": -19.5,
+  "dur": 0.32,
+  "gain": 0.55
+ },
+ {
+  "name": "vo_enemy_hurt",
+  "peakDb": -2.5,
+  "rmsDb": -19.2,
+  "dur": 0.45,
+  "gain": 0.7
+ },
+ {
+  "name": "vo_enemy_death",
+  "peakDb": -1.1,
+  "rmsDb": -17,
+  "dur": 1.3,
+  "gain": 0.7
+ },
+ {
+  "name": "vo_enemy_cry",
+  "peakDb": 0.4,
+  "rmsDb": -13.8,
+  "dur": 1,
+  "gain": 0.7
+ },
+ {
+  "name": "roar",
+  "peakDb": 3.2,
+  "rmsDb": -14.9,
+  "dur": 2.8,
+  "gain": 1
+ }
+]

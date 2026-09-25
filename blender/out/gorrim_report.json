@@ -54,19 +54,19 @@
     },
     "beard_lo": {
       "components": 2,
-      "smallest_component_verts": 219,
+      "smallest_component_verts": 215,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00363,
+      "signed_volume_m3": 0.00367,
       "validate_repaired": false
     }
   },
   "tris_total": 26898,
   "uv_refolded": 1510,
-  "uv_fill": 0.4514148393962095,
-  "uv_overlap_after_pack": 255,
+  "uv_fill": 0.44576709542286747,
+  "uv_overlap_after_pack": 231,
   "textures": {
     "albedo": [
       2048,
@@ -168,6 +168,6 @@
     }
   },
   "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\hero_gorrim.glb",
-  "glb_mb": 4.308428,
-  "seconds": 2309.761860370636
+  "glb_mb": 4.323548,
+  "seconds": 1735.7981233596802
 }

@@ -3,12 +3,13 @@
   "title": "Hero: Seraphine Vey (Blender)",
   "wave": "B",
   "status": "critic",
-  "iter": 3,
+  "iter": 4,
   "score": 6.3,
   "verdict": "FAIL",
   "gap": "The ember eyeshadow/paint mask still runs as a visible diagonal reddish streak directly across both eyes at the eyelid/lash line, continuing from the left brow across the nose bridge and up over the right eyelid toward the temple (see progress/tmp/streak_crop.png, cropped from progress/shots/critic/hero-seraphine-r3/v_face/shot.png) -- it reads as a scar or dirt smear slashing across the eyes rather than subtle war-paint, and it now sits ON the eyes themselves (worse for face appeal than the r2 forehead band, which was fully fixed this round). Confine the mask strictly to the orbital socket above the lash line and below the brow -- it must never cross the eyelid or nose-bridge at eye height.",
   "note": "r2 release#4: sealed geometry (geom QA 0 boundary/non-manifold), UV folds fixed, face eyes w/ iris+lids (no pits), skinCheck 0 walk/light_1",
   "shots": [
+    "progress/shots/hero-seraphine/r4/v_face/shot.png",
     "progress/shots/critic/hero-seraphine-r3/v_34/shot.png",
     "progress/shots/hero-seraphine/r3b/v_face/shot.png",
     "progress/shots/critic/hero-seraphine-r2/v_34/shot.png",
@@ -47,5 +48,5 @@
     }
   ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-09-25T11:03:02.017Z"
+  "updated": "2026-09-25T11:41:14.858Z"
 }

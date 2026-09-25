@@ -226,8 +226,9 @@ def dwarf_face(S, L, hi):
     # r2: a full, pouting lower lip pushed forward so it reads under the moustache's centre V (no mouth pit)
     pout = Ellipsoid(H(0, -0.1065, -0.1125 + dzm), H.r(0.0165, 0.0085, 0.0058))
     S.add(pout, 0.005)
-    S.paint(Union(Ellipsoid(H(0, -0.099, -0.0995 + dzm), H.r(0.024, 0.009, 0.0045)),
-                  Ellipsoid(H(0, -0.097, -0.1078 + dzm), H.r(0.021, 0.009, 0.0055)),
+    # r3: the upper-lip sliver between nose and moustache is warm blush skin (was dark 'lips' -> near-black band)
+    S.paint(Ellipsoid(H(0, -0.099, -0.0915 + dzm), H.r(0.05, 0.02, 0.012)), "blush", soft=0.008, value=1.0)
+    S.paint(Union(Ellipsoid(H(0, -0.097, -0.1078 + dzm), H.r(0.021, 0.009, 0.0055)),
                   Offset(pout, 0.002), k=0.003), "lips", soft=0.003)
 
 
@@ -638,6 +639,20 @@ def beard_design(S_body, L, H, seed=29):
             P = _collide(S_body, P, th * 0.45)
             clumps.append(dict(path=P, width=w, thick=th, root_dir=norm(P[0] - hc),
                                normal=norm(V(sx * 0.3, -1, 0.1))))
+        # r3: centre drape strands (one continuous walrus mass over the mouth, subtle centre part only)
+        for i, (x0, dy, w, th) in enumerate(((0.004, 0.0, 0.017, 0.0095), (0.011, 0.002, 0.016, 0.009))):
+            raw = np.array([H(sx * x0, -0.1175 + dy, -0.0885), H(sx * (x0 + 0.002), -0.1285 + dy, -0.1035),
+                            H(sx * (x0 + 0.003), -0.1285 + dy, -0.1215), H(sx * (x0 + 0.002), -0.1245 + dy, -0.1405)])
+            P, _ = anatomy.resample(raw, step=0.005)
+            P = _collide(S_body, P, th * 0.45)
+            clumps.append(dict(path=P, width=w, thick=th, root_dir=norm(P[0] - hc), normal=V(0, -1, 0.05)))
+    # r3: solid bridge / drape / nose-tuck cores: no negative-space cleft between the lobes, no skin pocket
+    mous.append(([H(-0.024, -0.1235, -0.0975), H(0, -0.1275, -0.0985), H(0.024, -0.1235, -0.0975)],
+                 [0.0115, 0.0125, 0.0115]))
+    mous.append(([H(0, -0.1205, -0.0915), H(0, -0.1285, -0.1065), H(0, -0.1275, -0.1225), H(0, -0.1235, -0.1405)],
+                 [0.009, 0.0125, 0.012, 0.0105]))
+    mous.append(([H(-0.044, -0.0945, -0.0895), H(-0.022, -0.1035, -0.0875), H(0, -0.1095, -0.0880),
+                  H(0.022, -0.1035, -0.0875), H(0.044, -0.0945, -0.0895)], [0.0065, 0.0068, 0.0068, 0.0068, 0.0065]))
     # ---- bushy brows: short clumps along the brow ridge sweeping up / outward
     for sx in (1, -1):
         for i, x0 in enumerate((0.008, 0.02, 0.032, 0.045, 0.057)):

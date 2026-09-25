@@ -1,0 +1,19 @@
+{
+  "id": "audio",
+  "title": "Audio: SFX bank + procedural music",
+  "wave": "B",
+  "status": "critic",
+  "iter": 1,
+  "score": null,
+  "verdict": null,
+  "gap": "",
+  "note": "76 layered SFX (6 banks, seeded variants, auto gain staging), mixer (buses/duck/EQ/limiter, peaks <= -1.6 dBFS), 6 adaptive cues on one motif; in-game event reaction verified",
+  "shots": [
+    "progress/audio/r4/sheet_music.png",
+    "progress/audio/r4/sheet_sfx.png"
+  ],
+  "clips": [],
+  "history": [],
+  "created": "2026-09-25T11:04:48.191Z",
+  "updated": "2026-09-25T11:59:10.629Z"
+}

@@ -37,3 +37,20 @@ public/assets/models/env_stage2_*.glb, public/assets/textures/env_stage2_*.
   grid.png). 0 page/console errors. Draw calls 76-126, tris 243-468k (low: 72 / 202k). Realtime headless fps 6 vs
   stage1 7 on the same contended machine (not stage-specific). :5174 server stopped (config kept for round 2).
   Open: HUD/card says "STAGE 3" (arcadeStageNumber in StageRunner, not ours); thief/skeleton waves pending AI.
+- r2 m1 (round 2, critic avg 4.5 — "doesn't read as tortoise"): shell.js material rewritten → warped HEX scutes
+  (kScHex, SCUTE 5 m; dome plates x1/0.62 bigger via aSc attribute + DOME_K), dark umber rims → horn → ochre areola,
+  growth-annuli ridges (fwidth-faded), deep seams w/ moss, marginal scutes on the lip (one per 4.3 m scallop), sparse
+  barnacle clusters on the wet lip. Dome geometry bulges = flat-topped hex plates (domeEdge). Grass tufts only in seams
+  (scuteEdge in stage2.js). Blender head r2: leaner neck, big blunt head, hooked beak, eye with lids/iris/pupil/
+  catchlight (COLOR_0.a 0.5 iris glow / 1.0 catchlight), deep transverse neck wrinkles, grey-tan hide ≠ shell,
+  5 claws (mat 'claw'); `--preview` renders a workbench sheet to progress/tmp/stage2_tortoise_preview.png.
+  Pose: neck heading -60 (arches over the belt end toward camera), turn n1[-10,13] n2[2,16] n3[8,16] head[12,18].
+  Tried a hind leg for screen 0 — camera sees only a thin water strip, removed. Tools: progress/tmp/stage2-tour.mjs
+  (all screens), stage2-headsearch.mjs (numeric head-facing search at the reveal). :5174 server running.
+  NOTE: other agent's AudioEngine imports missing MusicDirector.js (500 on audio import) — not ours.
+- r2 m2 DONE: verification in progress/shots/stage2-env/r2 (tour scr0/1/2_0/2_1/3 + grid.png, reveal_clip 90f mp4,
+  clip 90f mp4 screen 0, low, perf). 0 page/console errors. dc 104-136, tris 412-486k (low 75 / 207k). :5174 stopped.
+  Reveal now reads as a tortoise (hooked beak, lidded eye, wrinkled neck). Open for r3: dome behind the belt still
+  reads as brown hills with green seam lines (plates too pillowy/uniform) — try flatter plates + stronger rim/core
+  contrast + rings on the dome; eye iris reads cream at distance (lower glow/boost amber); head not visible on
+  screens 0-1 (geometry: head x~74-86 vs camera x<=26) — would need a background cue (e.g. far herd tortoise).

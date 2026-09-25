@@ -63,3 +63,6 @@ goal = local Z), haft +Y. Clips: src/anim/clips/hero_gorrim.js (both hands on ha
   cutscene-distance shots. Fix: merge the converging moustache strands into one continuous mass with a subtle
   centre part (kill the negative-space gap), and warm-shade/close the skin sliver between mouth and moustache
   instead of leaving it near-black. Shots: progress/shots/hero-gorrim/r2critic/. Progress updated iter 2.
+- [r3 ckpt 0] session 5 (round 3) started: fix moustache cleft + dark sliver. progress building iter 3.
+- [r3 ckpt 1] edits: centre drape strands + bridge/drape/nose-tuck moustache cores; upper-lip paint lips->blush. face preview r8 (prev8.log)
+- [r3 ckpt 2] r8 clay approved (moustache one mass tucked to nose, no cleft/pocket). RELEASE r3 (--no-weapon) -> progress/tmp/gorrim_rel3.log ~66 min

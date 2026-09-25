@@ -64,9 +64,12 @@ def smooth01(a, b, x):
 
 
 # neck spine (Blender coords). Joint positions double as bone heads.
+# r2: a leaner, longer-looking neck (reads as neck, not a rock column) under a bigger, blunter head.
 NECK = [V(0, 0.42, -0.12), V(0, 0.0, 0.04), V(0, -0.55, 0.30), V(0, -1.05, 0.60), V(0, -1.45, 0.82), V(0, -1.78, 0.93)]
-NECK_R = [0.56, 0.54, 0.47, 0.41, 0.365, 0.34]
-HEAD_C = V(0, -2.02, 1.02)
+NECK_R = [0.5, 0.46, 0.39, 0.33, 0.29, 0.275]
+HEAD_C = V(0, -2.05, 1.03)
+EYE = (0.25, -2.27, 1.07)          # |x|, y, z of the eyeball centre
+EYE_R = 0.084
 
 
 def neck_param(X, Y, Z):
@@ -90,6 +93,9 @@ def neck_param(X, Y, Z):
     return s, best
 
 
+S_HEAD = 1.72      # arc length where the neck becomes the head
+
+
 def skin_field(base, seam_amp, scale_fn, seed):
     """Wrap `base` with a scale/plate relief: grooves along voronoi seams (+d = pushed in) and a slight dome per scale."""
     def fn(X, Y, Z):
@@ -99,84 +105,105 @@ def skin_field(base, seam_amp, scale_fn, seed):
         if not np.any(near):
             return d
         x, y, z = X[near], Y[near], Z[near]
-        sz = scale_fn(x, y, z)
+        sz, amp = scale_fn(x, y, z)
         e, _ = cells(x, y, z, sz, seed)
         groove = 1.0 - smooth01(0.0, 0.16 * sz, e)
         dome = smooth01(0.1 * sz, 0.45 * sz, e)
         out = d.copy()
-        out[near] = d[near] + seam_amp * sz * (groove * 0.9 - dome * 0.25)
+        out[near] = d[near] + seam_amp * amp * sz * (groove * 0.9 - dome * 0.25)
         return out
     return Bounded(Func(fn, base.lo - 0.05, base.hi + 0.05), base.lo - 0.05, base.hi + 0.05)
 
 
 def neck_scale(x, y, z):
+    """(scale size, relief amount): tiny pebbles in the neck folds, big armour plates on the crown/cheeks."""
     s, _ = neck_param(x, y, z)
-    crown = smooth01(0.0, 0.25, z - HEAD_C[2] - 0.05) * smooth01(1.9, 2.3, s)
-    return 0.032 + 0.05 * crown + 0.012 * smooth01(1.0, 0.0, s)
+    head = smooth01(S_HEAD - 0.1, S_HEAD + 0.15, s)
+    crown = smooth01(-0.05, 0.12, z - HEAD_C[2]) * head
+    size = 0.024 + 0.062 * crown + 0.02 * head * (1 - crown)
+    amp = 0.35 + 0.65 * head
+    return size, amp
 
 
 def build_head():
-    S = Sculpt(materials=("skin", "beak", "eye"), default_mat="skin")
+    S = Sculpt(materials=("skin", "beak", "eye", "claw"), default_mat="skin")
     parts = []
-    parts.append(Chain(NECK, NECK_R, squash=(0.92, 1.0), ref=(0, 0, 1), k=0.04))
-    parts.append(Ellipsoid(V(0, -0.85, 0.2), V(0.34, 0.55, 0.3)))                      # dewlap mass under the throat
-    parts.append(Ellipsoid(V(0, -1.35, 0.6), V(0.25, 0.35, 0.24)))
-    # cranium + snout (blunt, wedge-ish), cheeks, jaw
-    parts.append(Ellipsoid(HEAD_C, V(0.37, 0.5, 0.31)))
-    parts.append(Ellipsoid(V(0, -2.36, 0.96), V(0.28, 0.27, 0.24)))
-    parts.append(Ellipsoid(V(0.19, -2.12, 0.9), V(0.17, 0.26, 0.2)))
-    parts.append(Ellipsoid(V(-0.19, -2.12, 0.9), V(0.17, 0.26, 0.2)))
-    parts.append(Ellipsoid(V(0, -2.2, 0.74), V(0.27, 0.38, 0.14)))                     # lower jaw
-    body = Union(*parts, k=0.09)
+    parts.append(Chain(NECK, NECK_R, squash=(0.9, 1.0), ref=(0, 0, 1), k=0.04))
+    parts.append(Ellipsoid(V(0, -0.8, 0.18), V(0.26, 0.55, 0.2)))                        # loose throat skin / dewlap
+    parts.append(Ellipsoid(V(0, -1.4, 0.62), V(0.22, 0.3, 0.2)))
+    # cranium: blunt rounded box, flat broad crown, strong cheeks; snout wedge; heavy lower jaw
+    parts.append(Ellipsoid(HEAD_C, V(0.34, 0.47, 0.29)))
+    parts.append(Ellipsoid(V(0, -2.0, 1.2), V(0.27, 0.36, 0.12)))                       # flat crown shield
+    parts.append(Ellipsoid(V(0, -2.4, 0.98), V(0.22, 0.26, 0.23)))                      # snout
+    for sx in (-1, 1):
+        parts.append(Ellipsoid(V(sx * 0.2, -2.1, 0.9), V(0.18, 0.3, 0.2)))              # cheeks
+        parts.append(Ellipsoid(V(sx * 0.2, -1.85, 0.8), V(0.14, 0.2, 0.16)))            # jaw hinge (tympanum)
+    parts.append(Ellipsoid(V(0, -2.22, 0.74), V(0.26, 0.42, 0.13)))                     # lower jaw
+    body = Union(*parts, k=0.08)
 
-    # wrinkle folds: rings around the neck, deepest at the base where the skin bunches out of the shell
+    # deep transverse wrinkle folds around the neck (narrow dark creases between puffy rolls), crossed by
+    # shallower oblique creases; the folds bunch up and deepen toward the shell and fade on the head
     def folds(X, Y, Z):
         X, Y, Z = np.broadcast_arrays(X, Y, Z)
         d = body.d(X, Y, Z)
-        near = np.abs(d) < 0.08
+        near = np.abs(d) < 0.09
         if not np.any(near):
             return d
-        s, _ = neck_param(X[near], Y[near], Z[near])
-        w = smooth01(1.75, 1.2, s) * (0.35 + 0.65 * smooth01(0.9, 0.05, s))
-        ph = s * 38.0 + 1.3 * np.sin(X[near] * 9.0 + s * 3.0)
+        x, y, z = X[near], Y[near], Z[near]
+        s, _ = neck_param(x, y, z)
+        w = smooth01(S_HEAD + 0.05, S_HEAD - 0.35, s) * (0.45 + 0.55 * smooth01(1.2, 0.1, s))
+        ang = np.arctan2(x, z - 0.3 * s)
+        ph = s * 31.0 + 0.9 * np.sin(ang * 3.0 + s * 4.0) + 0.5 * sdf.fbm(x, y, z, 2, 5.0, seed=8)
+        crease = np.exp(-(np.abs(np.sin(ph)) / 0.22) ** 2)                 # 1 in the crease, 0 on the roll
+        roll = np.abs(np.cos(ph)) ** 0.7
+        ph2 = s * 52.0 + ang * 5.0
+        crease2 = np.exp(-(np.abs(np.sin(ph2)) / 0.18) ** 2) * smooth01(0.3, 0.7, sdf.fbm(x, y, z, 2, 4.0, seed=12))
         out = d.copy()
-        out[near] = d[near] + 0.018 * w * (np.abs(np.sin(ph)) - 0.5)
+        out[near] = d[near] + w * (0.034 * crease - 0.012 * roll + 0.012 * crease2)
         return out
     folded = Bounded(Func(folds, body.lo - 0.05, body.hi + 0.05), body.lo - 0.05, body.hi + 0.05)
-    skin = skin_field(folded, 0.22, neck_scale, 5)
-    S.add(Displace(skin, 0.006, 11.0, octaves=2, seed=3), 0.0, "skin")
+    skin = skin_field(folded, 0.26, neck_scale, 5)
+    S.add(Displace(skin, 0.005, 13.0, octaves=2, seed=3), 0.0, "skin")
 
-    # beak: keratin sheath with a hooked tip, cutting mouth line, nostrils
-    beak_u = Union(Ellipsoid(V(0, -2.47, 0.86), V(0.235, 0.2, 0.12)), RoundCone(V(0, -2.5, 0.86), V(0, -2.66, 0.73), 0.11, 0.035), k=0.05)
-    S.add(beak_u, 0.04, "beak")
-    S.add(Ellipsoid(V(0, -2.38, 0.7), V(0.24, 0.24, 0.085)), 0.04, "beak")               # lower beak
-    S.sub(Ellipsoid(V(0, -2.3, 0.785), V(0.3, 0.44, 0.012)), 0.012)                      # mouth line
+    # beak: big hooked keratin sheath overhanging the lower beak, a deep gape line running back under the eye
+    upper = Union(Ellipsoid(V(0, -2.5, 0.93), V(0.2, 0.2, 0.17)),
+                  RoundCone(V(0, -2.6, 0.92), V(0, -2.73, 0.67), 0.11, 0.032), k=0.06)
+    S.add(upper, 0.045, "beak")
+    S.add(Ellipsoid(V(0, -2.43, 0.715), V(0.185, 0.19, 0.075)), 0.04, "beak")               # lower beak
+    S.sub(Ellipsoid(V(0, -2.28, 0.8), V(0.33, 0.47, 0.016)), 0.01)                        # gape line
+    S.sub(Ellipsoid(V(0, -2.62, 0.775), V(0.12, 0.1, 0.03)), 0.015)                       # gape under the hook
     for sx in (-1, 1):
-        S.sub(Sphere(V(sx * 0.05, -2.6, 0.99), 0.022), 0.01)                              # nostrils
-        # eye: socket, ball, heavy brow ridge + lids
-        E = V(sx * 0.265, -2.24, 1.1)
-        S.sub(Sphere(E, 0.09), 0.02)
-        S.add(Sphere(E + V(-sx * 0.012, 0.0, 0.0), 0.068), 0.0, "eye")
-        S.add(Capsule(E + V(-sx * 0.1, 0.1, 0.12), E + V(sx * 0.03, -0.1, 0.07), 0.055), 0.05, "skin")      # brow
-        S.add(Capsule(E + V(-sx * 0.02, 0.07, 0.035), E + V(-sx * 0.0, -0.07, 0.03), 0.04), 0.02, "skin")   # upper lid (heavy)
-        S.add(Capsule(E + V(-sx * 0.01, 0.06, -0.05), E + V(-sx * 0.0, -0.06, -0.045), 0.03), 0.02, "skin") # lower lid
-    S.paint_mat(Union(Ellipsoid(V(0, -2.47, 0.86), V(0.25, 0.22, 0.135)), RoundCone(V(0, -2.5, 0.86), V(0, -2.66, 0.73), 0.125, 0.045), Ellipsoid(V(0, -2.38, 0.69), V(0.25, 0.25, 0.1)), k=0.03), "beak")
+        S.sub(Sphere(V(sx * 0.055, -2.62, 1.0), 0.026), 0.01)                             # nostrils
+        E = V(sx * EYE[0], EYE[1], EYE[2])
+        S.sub(Sphere(E + V(-sx * 0.01, 0, 0), EYE_R + 0.03), 0.02)                         # socket
+        S.add(Sphere(E, EYE_R), 0.0, "eye")                                              # eyeball
+        S.add(Capsule(E + V(-sx * 0.07, 0.13, 0.12), E + V(sx * 0.015, -0.11, 0.09), 0.065), 0.05, "skin")   # brow ridge
+        # heavy upper lid covering the top third of the ball, thinner lower lid (sleepy, ancient)
+        S.add(Capsule(E + V(sx * 0.01, 0.075, 0.05), E + V(sx * 0.018, -0.075, 0.048), 0.05), 0.018, "skin")
+        S.add(Capsule(E + V(sx * 0.005, 0.07, -0.058), E + V(sx * 0.012, -0.07, -0.056), 0.032), 0.016, "skin")
+    S.paint_mat(Union(Ellipsoid(V(0, -2.5, 0.93), V(0.215, 0.215, 0.185)), RoundCone(V(0, -2.6, 0.92), V(0, -2.73, 0.67), 0.125, 0.045),
+                      Ellipsoid(V(0, -2.43, 0.705), V(0.2, 0.205, 0.09)), k=0.03), "beak")
     for sx in (-1, 1):
-        S.paint_mat(Sphere(V(sx * 0.253, -2.24, 1.1), 0.074), "eye")
+        S.paint_mat(Sphere(V(sx * EYE[0], EYE[1], EYE[2]), EYE_R + 0.006), "eye")
     return S
 
 
 def build_leg():
-    S = Sculpt(materials=("skin",), default_mat="skin")
-    col = Chain([V(0, 0.05, 0.1), V(0, 0, -0.35), V(0, -0.08, -0.8), V(0, -0.12, -1.15)], [0.3, 0.27, 0.24, 0.25], squash=(0.8, 1.0), ref=(0, -1, 0), k=0.05)
-    foot = Ellipsoid(V(0, -0.2, -1.22), V(0.27, 0.3, 0.1))
-    claws = [RoundCone(V(x, -0.36, -1.2), V(x * 1.2, -0.5, -1.25), 0.05, 0.02) for x in (-0.16, -0.06, 0.05, 0.15)]
-    body = Union(col, foot, *claws, k=0.04)
+    """Elephantine foreleg: a column of big overlapping armour scales on the front, pebbly behind, a broad
+    flat foot with five heavy hooked claws."""
+    S = Sculpt(materials=("skin", "beak", "eye", "claw"), default_mat="skin")
+    col = Chain([V(0, 0.05, 0.1), V(0, 0, -0.35), V(0, -0.08, -0.8), V(0, -0.12, -1.12)], [0.3, 0.27, 0.23, 0.25], squash=(0.8, 1.0), ref=(0, -1, 0), k=0.05)
+    foot = Ellipsoid(V(0, -0.2, -1.2), V(0.29, 0.31, 0.11))
+    body = Union(col, foot, k=0.05)
 
     def leg_scale(x, y, z):
         front = smooth01(0.0, -0.2, y)             # big armour scales on the front (-Y) face
-        return 0.03 + 0.05 * front
-    S.add(Displace(skin_field(body, 0.3, leg_scale, 9), 0.005, 12.0, octaves=2, seed=4), 0.0, "skin")
+        return 0.028 + 0.06 * front, 1.0
+    S.add(Displace(skin_field(body, 0.34, leg_scale, 9), 0.005, 12.0, octaves=2, seed=4), 0.0, "skin")
+    for x in (-0.19, -0.095, 0.0, 0.095, 0.19):
+        c = RoundCone(V(x, -0.36, -1.19), V(x * 1.25, -0.56, -1.3), 0.062, 0.018)
+        S.add(c, 0.02, "claw")
+        S.paint_mat(RoundCone(V(x, -0.4, -1.2), V(x * 1.25, -0.57, -1.3), 0.07, 0.024), "claw")
     return S
 
 
@@ -187,69 +214,105 @@ def srgb(h):
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 
 
+def mix(a, b, t):
+    t = np.asarray(t)[:, None] if np.ndim(t) == 1 else t
+    return a * (1 - t) + b * t
+
+
 def paint(ob, S, kind):
+    """COLOR_0 rgb = albedo with AO + crevice darkening baked in; a = emissive mask (0.5 = amber iris glow,
+    1.0 = eye catchlight)."""
     me = ob.data
     P = meshutil.get_verts(ob)
     N = pipeline.vertex_normals(ob)
     n = len(P)
-    # AO from the field (3 probes along the normal)
     occ = np.zeros(n)
-    for dk, wk in ((0.015, 0.5), (0.04, 0.3), (0.09, 0.2)):
+    for dk, wk in ((0.012, 0.45), (0.035, 0.35), (0.09, 0.2)):
         f = S.dist(P + N * dk)
         occ += wk * np.clip((dk - f) / dk, 0, 1)
-    ao = np.clip(1.0 - occ * 1.3, 0.25, 1.0)
+    ao = np.clip(1.0 - occ * 1.5, 0.18, 1.0)
+    crevice = np.clip((0.012 - S.dist(P + N * 0.012)) / 0.012, 0, 1)      # sharp crease darkening
     X, Y, Z = P[:, 0], P[:, 1], P[:, 2]
-    if kind == "head":
-        s, _ = neck_param(X, Y, Z)
-        sz = neck_scale(X, Y, Z)
-    else:
-        s = np.zeros(n)
-        sz = 0.03 + 0.05 * smooth01(0.0, -0.2, Y)
-    e, cid = cells(X, Y, Z, sz, 5 if kind == "head" else 9)
-    seam = 1.0 - smooth01(0.0, 0.2 * sz, e)
     nz = N[:, 2]
     noise = sdf.fbm(X, Y, Z, 3, 6.0, seed=11)
-    base = srgb("#5d5c4a") * (0.8 + 0.4 * cid)[:, None]
-    base = base * (0.85 + 0.3 * noise)[:, None]
-    throat = smooth01(-0.1, -0.6, nz)[:, None]
-    base = base * (1 - throat) + srgb("#8e7f5c") * throat
-    lighttop = smooth01(0.2, 0.9, nz)[:, None] * 0.25
-    base = base * (1 - lighttop) + srgb("#8a8a74") * lighttop
-    col = base * (1 - 0.6 * seam)[:, None]
-    # moss + lichen on up-facing surfaces (heavier on the neck base, and the crown)
-    mossn = sdf.fbm(X, Y, Z, 4, 4.0, seed=23)
-    moss = smooth01(0.35, 0.85, nz) * smooth01(0.45, 0.62, mossn + 0.12 * seam)
+    fine = sdf.fbm(X, Y, Z, 2, 30.0, seed=13)
     if kind == "head":
-        moss *= 0.6 + 0.4 * smooth01(1.2, 0.2, s)
+        s, _ = neck_param(X, Y, Z)
+        sz, _a = neck_scale(X, Y, Z)
+        head = smooth01(S_HEAD - 0.1, S_HEAD + 0.15, s)
     else:
-        moss *= smooth01(-0.7, -0.1, Z)
-    col = col * (1 - moss[:, None]) + srgb("#48662a") * moss[:, None] * (0.8 + 0.4 * noise[:, None])
-    lich = smooth01(0.66, 0.74, sdf.fbm(X, Y, Z, 3, 9.0, seed=41)) * (1 - moss) * smooth01(-0.2, 0.5, nz)
-    col = col * (1 - 0.7 * lich[:, None]) + srgb("#a9b39a") * 0.7 * lich[:, None]
-    # wet waterline darkening on the leg / neck base
+        s = np.zeros(n)
+        sz = 0.028 + 0.06 * smooth01(0.0, -0.2, Y)
+        head = np.zeros(n)
+    e, cid = cells(X, Y, Z, sz, 5 if kind == "head" else 9)
+    seam = 1.0 - smooth01(0.0, 0.2 * sz, e)
+    # leathery grey-tan hide (distinct from the olive-horn carapace): paler on the throat and under the jaw,
+    # darker weathered slate on the crown plates and the leg armour
+    hide = srgb("#8c8068") * (0.86 + 0.28 * noise)[:, None]
+    hide = mix(hide, srgb("#b8a47c"), smooth01(-0.1, -0.7, nz) * 0.85)
+    plates = srgb("#5d5646") * (0.78 + 0.45 * cid)[:, None]
+    platew = head * smooth01(-0.2, 0.5, nz) if kind == "head" else smooth01(0.0, -0.2, Y)
+    col = mix(hide, plates, platew * 0.9)
+    col = col * (1 - 0.55 * seam * (0.4 + 0.6 * platew))[:, None]
+    col = col * (0.92 + 0.16 * fine)[:, None]
+    col = col * (1 - 0.6 * crevice)[:, None]
+    # sparse moss + pale lichen only where the hide meets the shell and on the crown (an ancient beast)
+    mossn = sdf.fbm(X, Y, Z, 4, 4.0, seed=23)
+    moss = smooth01(0.45, 0.9, nz) * smooth01(0.52, 0.66, mossn + 0.1 * seam)
+    moss *= (smooth01(0.8, 0.2, s) + 0.5 * head) if kind == "head" else smooth01(-0.5, 0.0, Z)
+    col = mix(col, srgb("#4f6a2c") * (0.8 + 0.4 * noise)[:, None], moss * 0.85)
+    lich = smooth01(0.68, 0.75, sdf.fbm(X, Y, Z, 3, 9.0, seed=41)) * (1 - moss) * smooth01(-0.2, 0.5, nz)
+    col = mix(col, srgb("#b3b9a0"), lich * 0.45)
     if kind == "leg":
-        wet = smooth01(-0.55, -0.8, Z)
-        col = col * (1 - 0.45 * wet[:, None])
+        col = col * (1 - 0.4 * smooth01(-0.55, -0.85, Z))[:, None]
     glow = np.zeros(n)
     if "mat_id" in me.attributes:
         mid = np.zeros(n, np.float32)
         me.attributes["mat_id"].data.foreach_get("value", mid)
-        beak = (np.abs(mid - 1) < 0.5)
-        eye = (np.abs(mid - 2) < 0.5)
-        bk = srgb("#2c2824") * (0.8 + 0.5 * noise)[:, None]
-        edge = smooth01(0.6, 0.9, sdf.fbm(X, Y, Z, 2, 20.0, seed=5))[:, None]
-        bk = bk * (1 - edge * 0.5) + srgb("#5e5446") * edge * 0.5
+        beak = np.abs(mid - 1) < 0.5
+        eye = np.abs(mid - 2) < 0.5
+        claw = np.abs(mid - 3) < 0.5
+        # beak: near-black keratin, worn pale horn toward the cutting edge and the hook tip, fine growth striations
+        bk = srgb("#2a2420") * (0.8 + 0.4 * noise)[:, None]
+        edge = np.clip(smooth01(0.87, 0.8, Z) + smooth01(-2.62, -2.72, Y), 0, 1) * (Z > 0.76)
+        edge = np.maximum(edge, smooth01(0.7, 0.745, Z) * (Z < 0.79))
+        bk = mix(bk, srgb("#a08c66"), edge * 0.8)
+        bk = bk * (0.85 + 0.3 * (0.5 + 0.5 * np.sin(Z * 180.0 + fine * 3)))[:, None]
         col[beak] = bk[beak]
-        # amber iris with a dark slit pupil, lit wet highlight comes from the renderer
-        E = np.stack([np.sign(X) * 0.265, np.full(n, -2.24), np.full(n, 1.1)], -1)
-        r = np.linalg.norm(P - E, axis=1)
-        out = (P - E) / np.maximum(r[:, None], 1e-6)
-        pupil = smooth01(0.28, 0.18, np.abs(out[:, 1] + 0.0)) * smooth01(0.1, 0.35, np.abs(out[:, 0]))
-        iris = srgb("#d49a34") * (1 - pupil)[:, None] + srgb("#120d08") * pupil[:, None]
-        col[eye] = iris[eye]
-        glow[eye] = (1 - pupil[eye]) * 0.8
+        # eye: amber iris ring, round black pupil, dark limbal ring, one fixed catchlight (upper front)
+        sx = np.sign(X)
+        E = np.stack([sx * EYE[0], np.full(n, EYE[1]), np.full(n, EYE[2])], -1)
+        o = (P - E) / np.maximum(np.linalg.norm(P - E, axis=1)[:, None], 1e-6)
+        look = np.stack([sx * 0.9, np.full(n, -0.42), np.full(n, 0.05)], -1)
+        look /= np.linalg.norm(look[0])
+        c = np.sum(o * look, axis=1)                                        # 1 at the pupil centre
+        pupil = smooth01(0.945, 0.965, c)
+        iris = smooth01(0.8, 0.84, c)
+        ic = mix(srgb("#e0a238") * (0.8 + 0.3 * fine)[:, None], srgb("#7a3e10"), smooth01(0.92, 0.75, c) * 0.6)
+        ec = mix(srgb("#15100c"), ic, iris)
+        ec = mix(ec, srgb("#050403"), pupil)
+        hl = np.stack([sx * 0.62, np.full(n, -0.55), np.full(n, 0.56)], -1)
+        hl /= np.linalg.norm(hl[0])
+        catch = smooth01(0.985, 0.995, np.sum(o * hl, axis=1))
+        ec = mix(ec, np.ones(3), catch)
+        col[eye] = ec[eye]
+        glow[eye] = np.maximum(iris * (1 - pupil) * 0.5, catch)[eye]
+        ao[eye] = np.maximum(ao[eye], 0.75)
+        # claws: pale horn, darker at the root
+        ck = mix(srgb("#3a3228"), srgb("#c2b08a"), smooth01(-0.38, -0.55, Y))
+        col[claw] = ck[claw]
     col = col * ao[:, None]
     meshutil.add_color_attr(ob, "Col", np.concatenate([col, glow[:, None]], axis=1).astype(np.float32))
+
+
+def preview(objs, out):
+    from lib import preview as pv
+    importlib.reload(pv)
+    pv.setup_workbench("VERTEX")
+    views = [dict(target=(0, -2.25, 0.95), dist=3.2, yaw=-38, pitch=8, lens=60),
+             dict(target=(0, -1.6, 0.7), dist=6.5, yaw=-90, pitch=4, lens=50),
+             dict(target=(2.0, -0.2, -0.65), dist=3.2, yaw=-30, pitch=6, lens=50)]
+    pv.render_views(out, views, res=(640, 640))
 
 
 # ----------------------------------------------------------------------------- rig
@@ -303,10 +366,10 @@ def mesh_from(S, name, target, lo=None, hi=None):
 def main():
     meshutil.clear_scene()
     Sh = build_head()
-    neck = mesh_from(Sh, "tortoise_neck", 16000 if FAST else 26000)
+    neck = mesh_from(Sh, "tortoise_neck", 18000 if FAST else 30000)
     paint(neck, Sh, "head")
     Sl = build_leg()
-    leg = mesh_from(Sl, "tortoise_leg", 4000 if FAST else 7000)
+    leg = mesh_from(Sl, "tortoise_leg", 5000 if FAST else 8000)
     paint(leg, Sl, "leg")
     for ob in (neck, leg):
         me = ob.data
@@ -315,6 +378,9 @@ def main():
                 me.attributes.remove(a)
         for p in me.polygons:
             p.use_smooth = True
+    if "--preview" in ARGV:
+        leg.location = (2.0, 0, 0)
+        preview([neck, leg], os.path.join(ROOT, "progress", "tmp", "stage2_tortoise_preview.png"))
     arm = rig_neck(neck)
     leg.location = (2.0, 0, 0)      # side by side in the file; the stage places each node itself
     meshutil.select_only([arm, neck, leg], arm)

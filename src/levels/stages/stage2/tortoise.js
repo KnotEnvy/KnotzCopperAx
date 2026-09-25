@@ -9,9 +9,9 @@ import { patchStandard } from '../../../render/shaderlib.js';
 const DEG = Math.PI / 180;
 
 export const TORTOISE = {
-  neck: { pos: [72, -2.6, -17], heading: 50 },            // heading: degrees from +X toward -Z
-  turn: { neck_1: [-6, 10], neck_2: [4, 12], neck_3: [10, 14], head: [22, 24] },   // [pitch, yaw] degrees per bone (−pitch = up, +yaw = toward +Z)
-  headScale: 1.2,
+  neck: { pos: [72, -2.6, -17], heading: -60 },            // heading: degrees from +X toward -Z
+  turn: { neck_1: [-10, 13], neck_2: [2, 16], neck_3: [8, 16], head: [12, 18] },   // [pitch, yaw] degrees per bone (−pitch = up, +yaw = toward +Z)
+  headScale: 1.15,
   leg: { pos: [76.5, -2.6, -0.5], period: 11 },
 };
 
@@ -29,8 +29,8 @@ function tortoiseMaterial() {
       kTWet = smoothstep(0.3, -1.2, vKW.y);
       diffuseColor.rgb *= 1.0 - 0.4 * kTWet;
     }`,
-    rough: 'roughnessFactor = mix(roughnessFactor, 0.3, kTWet);',
-    emissive: 'totalEmissiveRadiance += vec3(1.0, 0.62, 0.22) * vGlow * 4.5;',
+    rough: 'roughnessFactor = mix(roughnessFactor, 0.3, kTWet); roughnessFactor = mix(roughnessFactor, 0.12, step(0.2, vGlow));',
+    emissive: 'totalEmissiveRadiance += vec3(1.0, 0.62, 0.22) * min(vGlow, 0.6) * 1.1 + vec3(1.0, 0.97, 0.9) * smoothstep(0.85, 0.98, vGlow) * 2.5;',
   });
   return m;
 }
@@ -75,12 +75,25 @@ export async function buildTortoise(ctx, { splash } = {}) {
   legPivot.position.set(...T.leg.pos); legPivot.rotation.y = yawOf(0);
   if (legMesh) { legMesh.position.set(0, 0, 0); legMesh.rotation.set(0, 0, 0); legMesh.scale.setScalar(10); legInner.add(legMesh); }
   legPivot.add(legInner); group.add(legPivot);
-
   const rest = {};
   for (const k of Object.keys(bones)) rest[k] = bones[k].quaternion.clone();
   const q = new THREE.Quaternion(), e = new THREE.Euler();
   let lift = 0, liftT = 0, liftTarget = 0;
   const foot = new THREE.Vector3(), prevFootY = { v: 0 };
+  const stroke = (ph) => {
+    let fwd, out;
+    if (ph < 0.4) { const u = ph / 0.4, s = u * u * (3 - 2 * u); fwd = -15 + 95 * s; out = 35 + 25 * Math.sin(u * Math.PI); }
+    else if (ph < 0.5) { const u = (ph - 0.4) / 0.1; fwd = 80 - 25 * u; out = 35 - 5 * u; }
+    else { const u = (ph - 0.5) / 0.5, s = u * u * (3 - 2 * u); fwd = 55 - 70 * s; out = 30 + 5 * s; }
+    return [fwd, out];
+  };
+  const footSplash = (mesh, prev, big) => {
+    foot.copy(footLocal).applyMatrix4(mesh.matrixWorld);
+    const wy = -1.0;
+    if (splash && prev.v > wy + 0.2 && foot.y <= wy + 0.2) splash(foot.x, wy + 0.1, foot.z, big);
+    if (splash && prev.v < wy - 0.1 && foot.y >= wy - 0.1) splash(foot.x, wy + 0.1, foot.z, big * 0.6);
+    prev.v = foot.y;
+  };
   const footLocal = new THREE.Vector3(0, -1.1, 0.25);   // model space (x10 applied by the mesh scale)
 
   const api = {
@@ -103,21 +116,11 @@ export async function buildTortoise(ctx, { splash } = {}) {
         e.set(pitch, 0, yaw); q.setFromEuler(e);
         b.quaternion.copy(rest[name]).multiply(q);
       }
-      // leg stroke: phase 0..0.4 rises + sweeps forward out of the water, 0.4..0.5 plunge, 0.5..1 pulls back under
-      const P = T.leg.period, ph = ((t / P) % 1 + 1) % 1;
-      let fwd, out;
-      if (ph < 0.4) { const u = ph / 0.4, s = u * u * (3 - 2 * u); fwd = -15 + 95 * s; out = 35 + 25 * Math.sin(u * Math.PI); }
-      else if (ph < 0.5) { const u = (ph - 0.4) / 0.1; fwd = 80 - 25 * u; out = 35 - 5 * u; }
-      else { const u = (ph - 0.5) / 0.5, s = u * u * (3 - 2 * u); fwd = 55 - 70 * s; out = 30 + 5 * s; }
+      // leg strokes: phase 0..0.4 rises + sweeps forward out of the water, 0.4..0.5 plunge, 0.5..1 pulls back under
+      const [fwd, out] = stroke(((t / T.leg.period) % 1 + 1) % 1);
       legInner.rotation.set(-fwd * DEG, 0, -out * DEG, 'ZXY');
       legPivot.updateMatrixWorld(true);
-      if (legMesh) {
-        foot.copy(footLocal).applyMatrix4(legMesh.matrixWorld);
-        const wy = -1.0;
-        if (splash && prevFootY.v > wy + 0.2 && foot.y <= wy + 0.2) splash(foot.x, wy + 0.1, foot.z, 2.2);
-        if (splash && prevFootY.v < wy - 0.1 && foot.y >= wy - 0.1) splash(foot.x, wy + 0.1, foot.z, 1.3);
-        prevFootY.v = foot.y;
-      }
+      if (legMesh) footSplash(legMesh, prevFootY, 2.2);
       if (bones.head) bones.head.getWorldPosition(api.headWorld);
     },
   };

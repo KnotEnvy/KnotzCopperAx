@@ -15,7 +15,7 @@ export const BELT = { near: 2.7, far: -3.0 };
 export const FRONT = { x0: 72, len: 12 };    // rim arcs in over [72, 84]
 export const BACK = { x0: -20, len: 16 };
 
-const scallop = (x) => { const f = ((x / 4.3) % 1 + 1) % 1; return 0.12 * Math.pow(Math.sin(f * Math.PI), 0.5) - 0.05; };
+const scallop = (x) => { const f = ((x / 4.3) % 1 + 1) % 1; return 0.2 * Math.pow(Math.sin(f * Math.PI), 0.6) - 0.09; };
 
 /** Loft squeeze factor (1 along the straight flank, → 0 at the front/back tips). */
 export function squeeze(x) {
@@ -48,18 +48,24 @@ const PROFILE = profile();
 const domeY = (u, H) => H * Math.pow(Math.sin(u * Math.PI / 2), 1.5);
 const rearY = (r, H) => H - (r - 1) * (r - 1) * (H + 4.5);
 
-/** Scute voronoi in world XZ (JS twin of the shader's; used for geometric bulges on the dome). */
-function cell2(x, z, s) {
-  const px = x / s, pz = z / s, ix = Math.floor(px), iz = Math.floor(pz);
-  let f1 = 9, f2 = 9;
-  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
-    const cx = ix + i, cz = iz + j;
-    const h = Math.sin(cx * 127.1 + cz * 311.7) * 43758.5453, h2 = Math.sin(cx * 269.5 + cz * 183.3) * 43758.5453;
-    const qx = cx + 0.5 + 0.38 * Math.sin(h), qz = cz + 0.5 + 0.38 * Math.sin(h2);
-    const d = Math.hypot(px - qx, pz - qz);
-    if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) f2 = d;
-  }
-  return (f2 - f1) * s * 0.5;
+/** Scute lattice (JS twin of the shader's kScHex): warped hexagonal plates in (x, z + 0.6 y) / SCUTE metres.
+ * Returns the distance to the nearest seam in metres (0 on a seam, SCUTE/2 at a plate centre). */
+export const SCUTE = 5.0;
+const SQ3 = 1.7320508;
+const fmod = (a, b) => a - b * Math.floor(a / b);
+export const DOME_K = 0.62;
+/** Seam distance (metres) on the dome's larger plates. */
+export function domeEdge(x, z, y = 0) { return hexEdge(x * DOME_K, (z + y * 0.6) * DOME_K + 7.3) / DOME_K; }
+export function scuteEdge(x, z, y = 0) { return z < -3.05 ? domeEdge(x, z, y) : hexEdge(x, z + y * 0.6); }
+function hexEdge(sx, sz) {
+  let u = sx / SCUTE, v = sz / SCUTE;
+  const wu = 0.09 * Math.sin(1.7 * v + 0.8 * Math.sin(1.1 * u)), wv = 0.09 * Math.sin(1.5 * u + 2.1 + 0.7 * Math.sin(1.3 * v));
+  u += wu; v += wv;
+  const ax = fmod(u, 1) - 0.5, ay = fmod(v, SQ3) - SQ3 / 2;
+  const bx = fmod(u - 0.5, 1) - 0.5, by = fmod(v - SQ3 / 2, SQ3) - SQ3 / 2;
+  const [gx, gy] = ax * ax + ay * ay < bx * bx + by * by ? [ax, ay] : [bx, by];
+  const px = Math.abs(gx), py = Math.abs(gy);
+  return (0.5 - Math.max(px, px * 0.5 + py * 0.8660254)) * SCUTE;
 }
 
 /** World height of the shell at (x, z) (mesh-exact on the belt; approximate elsewhere). */
@@ -76,65 +82,106 @@ export function shellH(x, z) {
 export function shellMaterial(o = {}) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0, envMapIntensity: 0.5 });
   const U = {
-    kScA: { value: new THREE.Color(o.plate || '#564c32') }, kScB: { value: new THREE.Color(o.plate2 || '#7a6a46') },
-    kScSeam: { value: new THREE.Color(o.seam || '#16180f') }, kScMoss: { value: new THREE.Color(o.moss || '#44682a') },
-    kScLich: { value: new THREE.Color(o.lichen || '#9aa696') }, kScWet: { value: new THREE.Color(o.wet || '#1e2622') },
-    kScOpt: { value: new THREE.Vector4(o.scale ?? 5.2, LIP_Z, ZC, 0) },
+    kScEdge: { value: new THREE.Color(o.edge || '#2c2016') }, kScMid: { value: new THREE.Color(o.plate || '#6e5232') },
+    kScCore: { value: new THREE.Color(o.core || '#8e6e3c') }, kScSeam: { value: new THREE.Color(o.seam || '#0e0d08') },
+    kScMoss: { value: new THREE.Color(o.moss || '#4a6c28') }, kScBarn: { value: new THREE.Color(o.barnacle || '#c4c0ae') },
+    kScWet: { value: new THREE.Color(o.wet || '#1a201c') },
+    kScOpt: { value: new THREE.Vector4(SCUTE, LIP_Z, ZC, 0) },
   };
   patchStandard(m, {
-    key: 'kcaShell2', uniforms: U,
+    key: 'kcaShell3', uniforms: U,
+    vertHead: 'attribute vec2 aSc; varying vec2 vSc;',
+    vertMain: 'vSc = aSc;',
     fragHead: /* glsl */`
-uniform vec3 kScA, kScB, kScSeam, kScMoss, kScLich, kScWet; uniform vec4 kScOpt;
-vec3 kVor(vec2 p) {                 // x = F1, y = edge distance (F2-F1)/2, z = cell hash
-  vec2 ip = floor(p), fp = fract(p); float f1 = 9.0, f2 = 9.0, id = 0.0;
+uniform vec3 kScEdge, kScMid, kScCore, kScSeam, kScMoss, kScBarn, kScWet; uniform vec4 kScOpt; varying vec2 vSc;
+// warped hexagonal scute lattice: x = seam distance (cell units, 0.5 at the centre), yz = cell id
+vec3 kScHex(vec2 q) {
+  q += 0.09 * vec2(sin(1.7 * q.y + 0.8 * sin(1.1 * q.x)), sin(1.5 * q.x + 2.1 + 0.7 * sin(1.3 * q.y)));
+  const vec2 r = vec2(1.0, 1.7320508);
+  vec2 a = mod(q, r) - r * 0.5, b = mod(q - r * 0.5, r) - r * 0.5;
+  vec2 g = dot(a, a) < dot(b, b) ? a : b;
+  vec2 p = abs(g);
+  return vec3(0.5 - max(p.x, p.x * 0.5 + p.y * 0.8660254), q - g);
+}
+vec2 kVor2(vec2 p) {                 // x = F1, y = cell hash
+  vec2 ip = floor(p), fp = fract(p); float f1 = 9.0, id = 0.0;
   for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
     vec2 c = vec2(float(i), float(j)), cp = ip + c;
-    vec2 o = 0.5 + 0.38 * sin(vec2(sin(dot(cp, vec2(127.1, 311.7))) * 43758.5453, sin(dot(cp, vec2(269.5, 183.3))) * 43758.5453));
+    vec2 o = 0.5 + 0.36 * sin(vec2(sin(dot(cp, vec2(127.1, 311.7))) * 43758.5453, sin(dot(cp, vec2(269.5, 183.3))) * 43758.5453));
     float d = length(c + o - fp);
-    if (d < f1) { f2 = f1; f1 = d; id = fract(sin(dot(cp, vec2(12.9898, 78.233))) * 43758.5453); } else if (d < f2) f2 = d;
+    if (d < f1) { f1 = d; id = fract(sin(dot(cp, vec2(12.9898, 78.233))) * 43758.5453); }
   }
-  return vec3(f1, (f2 - f1) * 0.5, id);
+  return vec2(f1, id);
 }
-float kScH; float kScMossAmt; float kScWetAmt;
+float kScH; float kScMossAmt; float kScWetAmt; float kScPolish;
 `,
     albedo: /* glsl */`
   float s = kScOpt.x;
-  vec2 p = vec2(vKW.x, vKW.z + vKW.y * 0.6) / s;
-  vec3 v = kVor(p);
-  float e = v.y * s;                                   // metres to the seam
-  float seam = 1.0 - smoothstep(0.03, 0.16, e);
-  float rings = 0.5 + 0.5 * sin(e * 26.0 + v.z * 6.0);
-  rings = smoothstep(0.25, 0.9, rings) * smoothstep(0.1, 0.5, e);
-  vec4 n1 = kN(vKW.xz * 0.045), n2 = kN(vKW.xz * 0.31 + 0.3), n3 = kN(vKW.xz * 1.7);
-  vec3 c = mix(kScA, kScB, v.z * 0.75 + n1.r * 0.35);
-  c = mix(c, c * vec3(1.18, 1.02, 0.78), smoothstep(0.6, 0.1, v.x) * (0.35 + 0.4 * v.z));
-  c = mix(c, c * vec3(0.86, 0.95, 1.02), smoothstep(0.25, 0.05, e) * 0.6);
-  c *= 0.93 + 0.035 * rings + 0.1 * (n3.g - 0.5);
-  float areola = smoothstep(0.55, 0.05, v.x) * 0.12;   // lighter, smoother plate centres
-  c = mix(c, kScB * 1.15, areola);
-  // belt: walked-smooth, paler along the lane; dome: more moss
-  float onBelt = smoothstep(-3.6, -2.6, vKW.z) * (1.0 - smoothstep(2.6, 3.2, vKW.z)) * step(vKW.y, 0.25);
-  float moss = smoothstep(0.5, 0.78, n1.g * 0.6 + n2.r * 0.5 + seam * 0.35) * mix(0.8, 0.22, onBelt);
-  moss = max(moss, seam * mix(0.95, 0.55, onBelt) * smoothstep(0.3, 0.6, n2.b + 0.15));
+  vec4 n1 = kN(vKW.xz * 0.045), n2 = kN(vKW.xz * 0.31 + 0.3), n3 = kN(vKW.xz * 1.7 + vKW.y * 0.3);
+  // plates: hex scutes on the deck/dome; on the rolled lip + side wall: the marginal scutes (one per scallop)
+  vec3 hx = kScHex(vSc / s);
+  float e = hx.x * s;                                   // metres to the seam
+  float idh = fract(sin(dot(hx.yz, vec2(12.9898, 78.233))) * 43758.5453);
+  float lip = smoothstep(2.62, 2.9, vKW.z) * step(-4.0, vKW.z) + smoothstep(-0.12, -0.3, vKW.y) * step(-4.0, vKW.z);
+  lip = clamp(lip, 0.0, 1.0);
+  float mu = fract(vKW.x / 4.3);
+  float em = min(min(mu, 1.0 - mu) * 4.3, max(0.0, vKW.z - 2.72) * 3.0 + 0.0);   // marginal: seams at the scallop valleys + along the deck edge
+  float idm = fract(sin(floor(vKW.x / 4.3) * 91.7) * 4375.5);
+  float dome = step(vKW.z, -3.05) * step(-4.0 - 40.0, vKW.z);
+  e /= mix(1.0, ${DOME_K.toFixed(3)}, dome);
+  e = min(e, abs(vKW.z + 3.05) + step(0.6, vKW.y) * 9.0);         // costal/marginal seam along the back of the deck
+  e = mix(e, em, step(0.5, lip)); idh = mix(idh, idm, step(0.5, lip));
+  float seam = 1.0 - smoothstep(0.03, 0.11, e);                     // the deep groove
+  float bevel = smoothstep(0.06, 0.7, e);                           // plate shoulder rolling into the groove
+  float en = e / (0.5 * s / mix(1.0, ${DOME_K.toFixed(3)}, dome));             // 0 on the seam .. 1 at the plate centre
+  float core = smoothstep(0.52, 0.84, en + (n2.g - 0.5) * 0.14);   // areola (the old first-year plate)
+  // growth annuli: concentric raised ridges parallel to the plate edge, crowded near the rim, gone on the areola
+  float rp = e / (0.26 + 0.14 * smoothstep(0.2, 1.6, e)) + idh * 3.0;
+  float ringS = 0.5 + 0.5 * cos(rp * 6.2831853);
+  float ringMask = smoothstep(0.1, 0.24, e) * (1.0 - core) * (1.0 - smoothstep(0.2, 0.45, fwidth(rp)));
+  float ridge = smoothstep(0.55, 1.0, ringS) * ringMask;
+  float furrow = smoothstep(0.4, 0.0, ringS) * ringMask;
+  vec3 c = mix(kScEdge, kScMid, smoothstep(0.03, 0.4, en) * smoothstep(0.02, 0.3, e));
+  c = mix(c, kScCore * (0.85 + 0.3 * n3.r), core * (0.45 + 0.3 * idh));
+  c *= mix(0.84, 1.12, idh) * (0.9 + 0.2 * n1.r);
+  c *= 1.0 + 0.07 * ridge - 0.12 * furrow;
+  c *= 0.89 + 0.14 * n3.g;
+  // radiating streaks from the areola (horn grain)
+  c *= 0.95 + 0.07 * sin(atan(vSc.x / s - hx.y, vSc.y / s - hx.z) * 23.0 + idh * 40.0) * (1.0 - core) * bevel;
+  // deck: walked-smooth, polished + paler in the lane; dome: weathered, lichen
+  float onBelt = smoothstep(-3.6, -2.6, vKW.z) * (1.0 - smoothstep(2.6, 3.0, vKW.z)) * step(vKW.y, 0.25);
+  kScPolish = onBelt * bevel * (1.0 - furrow);
+  // moss: packed in the seams (thicker on the dome), creeping a little over the plate rims; patches on the dome
+  float mossSeam = 1.0 - smoothstep(0.04, 0.2 + 0.28 * n2.r, e);
+  float moss = mossSeam * mix(0.95, 0.7, onBelt) * smoothstep(0.25, 0.55, n2.b + 0.2);
+  moss = max(moss, smoothstep(0.66, 0.8, n1.g * 0.6 + n2.r * 0.5) * (1.0 - onBelt) * 0.8);
+  moss *= 1.0 - lip * 0.7;
   kScMossAmt = moss;
-  c = mix(c, kScMoss * (0.75 + 0.5 * n3.r), moss);
-  c = mix(c, kScSeam, seam * (1.0 - moss * 0.55));
-  float lich = smoothstep(0.78, 0.84, n2.g) * smoothstep(0.5, 0.7, n1.b) * (1.0 - moss) * (1.0 - seam);
-  c = mix(c, kScLich * 0.7, lich * 0.35);
-  // wet near the water: the marginal lip and the side wall below it
-  float wet = smoothstep(2.3, 3.4, vKW.z) * step(-3.0, vKW.z);
-  wet = max(wet, smoothstep(-0.25, -0.7, vKW.y));
-  kScWetAmt = wet;
-  c = mix(c, c * 0.45 + kScWet * 0.3, wet * 0.8);
-  // waterline slime / barnacle band on the wall
-  float band = smoothstep(-0.55, -0.9, vKW.y) * smoothstep(-1.6, -1.1, vKW.y);
-  c = mix(c, vec3(0.05, 0.07, 0.045) + n3.r * 0.03, band * 0.7);
+  c = mix(c, kScSeam, seam * 0.9);
+  c = mix(c, kScMoss * (0.7 + 0.6 * n3.r), moss);
+  // barnacle crusts: on the wet lip + wall and creeping along the seams near the water
+  vec2 bq = vec2(vKW.x, vKW.z + vKW.y * 1.3) * 7.0;
+  vec2 bv = kVor2(bq);
+  float barnZone = clamp(lip * smoothstep(-1.25, -0.9, vKW.y) + mossSeam * smoothstep(1.4, 2.6, vKW.z) * 0.8, 0.0, 1.0);
+  barnZone *= smoothstep(0.64, 0.8, n2.g + 0.1 * lip);
+  float barn = step(0.62, bv.y) * barnZone;
+  float cone = smoothstep(0.46, 0.12, bv.x) * barn;
+  float hole = smoothstep(0.14, 0.07, bv.x) * barn;
+  c = mix(c, kScBarn * (0.75 + 0.35 * bv.y), cone * 0.9);
+  c = mix(c, kScSeam * 2.0, hole * 0.7);
+  // wet: the marginal lip + side wall; slime band at the waterline
+  float wet = clamp(smoothstep(2.9, 3.5, vKW.z) * step(-3.0, vKW.z) + smoothstep(-0.25, -0.7, vKW.y), 0.0, 1.0);
+  kScWetAmt = wet * (1.0 - cone);
+  c = mix(c, c * 0.5 + kScWet * 0.25, wet * 0.75 * (1.0 - cone));
+  float band = smoothstep(-0.6, -0.95, vKW.y) * smoothstep(-1.6, -1.1, vKW.y);
+  c = mix(c, vec3(0.05, 0.075, 0.045) + n3.r * 0.03, band * 0.75 * (1.0 - cone));
   diffuseColor.rgb = c;
-  kScH = -seam * 0.07 + rings * 0.004 + areola * 0.05 + n3.b * 0.006 + moss * 0.01;
+  kScH = bevel * 0.07 + core * 0.02 - seam * 0.05 + ridge * 0.008 - furrow * 0.005 + moss * 0.012 + n3.b * 0.004 + cone * 0.045 - hole * 0.04;
 `,
     rough: /* glsl */`
-  roughnessFactor = mix(0.78, 0.9, kScMossAmt);
-  roughnessFactor = mix(roughnessFactor, 0.28, kScWetAmt);
+  roughnessFactor = mix(0.74, 0.92, kScMossAmt);
+  roughnessFactor = mix(roughnessFactor, 0.5, kScPolish * 0.6);
+  roughnessFactor = mix(roughnessFactor, 0.26, kScWetAmt);
 `,
     bump: /* glsl */`
   normal = kBump(-vViewPosition, normal, kScH, 1.0, faceDirection);
@@ -149,7 +196,8 @@ export function buildShell(ctx, o = {}) {
   const nx = Math.ceil((x1 - x0) / dx);
   const np = PROFILE.length;
   const pos = new Float32Array((nx + 1) * np * 3);
-  let k3 = 0;
+  const sc = new Float32Array((nx + 1) * np * 2);
+  let k3 = 0, k2 = 0;
   for (let i = 0; i <= nx; i++) {
     const x = x0 + (i / nx) * (x1 - x0);
     const k = Math.max(0.004, squeeze(x));
@@ -160,10 +208,13 @@ export function buildShell(ctx, o = {}) {
       if (kind === 'w' || kind === 'l') { z = ZC + (zc - ZC + scallop(x)) * k; y = t; }
       else if (kind === 'd') y = domeY(t, H) * kh;
       else if (kind === 'r') y = rearY(t, H) * kh;
+      // scute lattice coords (pre-bulge, so seams sit in the grooves); the dome's vertebral/costal plates are ~1.6x bigger
+      const big = kind === 'd' || kind === 'r';
+      sc[k2++] = big ? x * DOME_K : x; sc[k2++] = big ? (z + y * 0.6) * DOME_K + 7.3 : z + y * 0.6;
       if (kind === 'd' || kind === 'r') {
         // scute bulges on the dome (not on the fight shelf)
-        const e = cell2(x, z, 6.4);
-        y += (0.55 * smooth(0.0, 1.6, e) - 0.2) * smooth(0.02, 0.2, t) + (fbm2(x * 0.15, z * 0.15, 5, 2) - 0.5) * 0.4 * smooth(0.1, 0.5, t);
+        const e = domeEdge(x, z, y);
+        y += (0.55 * smooth(0.0, 1.1, e) + 0.2 * smooth(1.0, 3.5, e) - 0.3 * (1 - smooth(0.0, 0.3, e))) * smooth(0.02, 0.2, t) + (fbm2(x * 0.15, z * 0.15, 5, 2) - 0.5) * 0.15 * smooth(0.1, 0.5, t);
       }
       pos[k3++] = x; pos[k3++] = y; pos[k3++] = z;
     }
@@ -175,6 +226,7 @@ export function buildShell(ctx, o = {}) {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aSc', new THREE.BufferAttribute(sc, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
   // orient faces up (flip if the winding came out downward)

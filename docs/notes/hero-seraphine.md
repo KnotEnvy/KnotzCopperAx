@@ -107,3 +107,12 @@ not a model defect, but consider a rim light in tools/viewer.html for future her
   Crown clumps: slightly lighter, still geometric lumps (sculpt-level, not texture). Release#6 launched for r3b.
 - [ckpt r3-4] release#6 (r3b) DONE 1245 s, validate OK, stretch bad 0. Shots progress/shots/hero-seraphine/r3b (v_face, v_34, ingame; no page errors, only favicon 404). Forehead clean; bridge line now fainter but still faintly present (gap 0.42*eye_x too small -- widen to ~0.7 next round if flagged). Private vite :5163 stopped. Status -> critic.
   NOTE: my private vite on :5163 never bound (port already held by another agent's vite.ui.config server, pid 93152 -- NOT mine, left running); captures were served by that server from the same project root (public/ read from disk, so shots show the new GLB). Next time pick a port and check it's free first.
+
+## Round 4 (critic r3 avg 6.3: diagonal red streak across both eyes)
+- Root cause: r3 mask was a Z-slab centred at eyeball height (zc = ez + 0.8 mm) -> painted lid corners + bridge flanks.
+- Fix: face_paint -> per-eye `socket_fn` mask strictly above lash line (+1.1 mm) and <= 13.5-16.5 mm (well below brow),
+  u in [-9.2, 15.2] mm from eye centre (never on the bridge), graded (core .85 / crease .38) + one crisp outer wing
+  Chain toward the temple. Claw marks unchanged.
+- [ckpt r4-1] release#7 launched pid 90632 (--no-weapon) -> progress/tmp/sera_rel7.log (stdout buffered until exit)
+- [ckpt r4-2] release#7 DONE 1882 s, 27660 tris, stretch bad 0 all poses
+- [ckpt r4-3] Shots progress/shots/hero-seraphine/r4 (v_face, eye_crop, v_34, ingame, sheet; no page errors, only favicon 404): streak gone, bridge clean, eyeshadow confined to upper lids + outer wing. vite :5147 (mine) stopped. Status -> critic.

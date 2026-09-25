@@ -1,0 +1,86 @@
+{
+  "host": "http://127.0.0.1:5191",
+  "when": "2026-09-25T11:30:52.252Z",
+  "renders": {
+    "sfx_weapons": {
+      "peakDb": -2.01,
+      "lufsI": -16.7,
+      "lufsSTmax": -17.5,
+      "rmsDb": -20,
+      "crestDb": 17.9,
+      "overMinus1dB": 0,
+      "seconds": 13.16,
+      "markers": 8,
+      "renderMs": 19249
+    },
+    "sfx_hits": {
+      "peakDb": -1.61,
+      "lufsI": -18.4,
+      "lufsSTmax": -18.5,
+      "rmsDb": -22.7,
+      "crestDb": 21.1,
+      "overMinus1dB": 0,
+      "seconds": 23.21,
+      "markers": 12,
+      "renderMs": 33901
+    },
+    "sfx_movement": {
+      "peakDb": -1.95,
+      "lufsI": -20,
+      "lufsSTmax": -16.9,
+      "rmsDb": -23.8,
+      "crestDb": 21.8,
+      "overMinus1dB": 0,
+      "seconds": 20.17,
+      "markers": 10,
+      "renderMs": 15271
+    },
+    "sfx_magic": {
+      "peakDb": -1.61,
+      "lufsI": -14.7,
+      "lufsSTmax": -10.9,
+      "rmsDb": -18.3,
+      "crestDb": 16.7,
+      "overMinus1dB": 0,
+      "seconds": 44.51,
+      "markers": 9,
+      "renderMs": 84531
+    },
+    "sfx_ui": {
+      "peakDb": -1.8,
+      "lufsI": -18.1,
+      "lufsSTmax": -18.8,
+      "rmsDb": -22.8,
+      "crestDb": 21,
+      "overMinus1dB": 0,
+      "seconds": 36.14,
+      "markers": 12,
+      "renderMs": 45307
+    },
+    "sfx_voices": {
+      "peakDb": -1.99,
+      "lufsI": -14,
+      "lufsSTmax": -12.5,
+      "rmsDb": -18.4,
+      "crestDb": 16.4,
+      "overMinus1dB": 0,
+      "seconds": 53.02,
+      "markers": 25,
+      "renderMs": 59568
+    },
+    "music_stage1_adaptive": {
+      "peakDb": -1.85,
+      "lufsI": -9.2,
+      "lufsSTmax": -8.7,
+      "rmsDb": -10.4,
+      "crestDb": 8.6,
+      "overMinus1dB": 0,
+      "seconds": 32,
+      "markers": 4,
+      "renderMs": 164124
+    }
+  },
+  "errors": [
+    "FAILED: page.evaluate: Target crashed "
+  ]
+}

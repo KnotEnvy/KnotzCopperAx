@@ -2,8 +2,8 @@
   "id": "hero-gorrim",
   "title": "Hero: Gorrim Knotbeard (Blender)",
   "wave": "B",
-  "status": "critic",
-  "iter": 2,
+  "status": "building",
+  "iter": 3,
   "score": 7.3,
   "verdict": "FAIL",
   "gap": "Moustache strand-clusters converge below the nose into a dark vertical cleft that reads as an unappealing orifice-like slit at close range (select portrait / cutscene distance), with a near-black horizontal shadow gap spanning the full face width above it; merge the converging strands into one continuous moustache mass with a subtle centre part (no negative-space gap) and warm-shade the skin between mouth and moustache instead of leaving it near-black.",
@@ -33,5 +33,5 @@
     }
   ],
   "created": "2026-09-24T18:14:45.615Z",
-  "updated": "2026-09-25T09:43:19.305Z"
+  "updated": "2026-09-25T11:41:48.753Z"
 }

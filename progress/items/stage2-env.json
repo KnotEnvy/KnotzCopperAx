@@ -3,16 +3,19 @@
   "title": "Stage 2: Shellback Crossing",
   "wave": "B",
   "status": "critic",
-  "iter": 1,
-  "score": 4.5,
+  "iter": 2,
+  "score": 5.2,
   "verdict": "FAIL",
-  "gap": "The colossal living tortoise the stage is named for does not read: the one head reveal (screen 2) is an unrecognizable brown-green rock blob with no visible eyes, beak, or shell-plate texture, and the playable ground on every other screen looks like ordinary farmland/hillside beneath a wooden dock village, not a creature's carapace. Sculpt/texture the head with clear tortoise anatomy (beaked mouth, eye with lid, scute-textured skin) and add visible shell-plate seams/scute texture to the walkable ground so screens 0-1 (before the head is visible) still read as standing on a shell.",
+  "gap": "At normal gameplay-camera framing (screens 0,1,2-combat,3) nothing reads as a giant tortoise: the deck floor is a flat dirt-field texture with green seam lines (no shell bulge/plate relief/keratin sheen), and the head/shell silhouette is only visible for one scripted drama-camera cut on screen 2 -- make the ordinary belt view unmistakably a shell (stronger plate relief+specular on the deck, a persistent background cue like a distant head or shell horizon on every screen) instead of gating the tortoise read behind a single cutscene.",
   "note": "started: layout + tortoise asset",
   "shots": [
+    "progress/tmp/critic-stage2-r2/tour/scr1.png",
+    "progress/shots/stage2-env/r2/tour/grid.png",
     "progress/shots/stage2-env/r1critic/reveal2/s2_1.png",
     "progress/shots/stage2-env/r1/grid.png"
   ],
   "clips": [
+    "progress/shots/stage2-env/r2/reveal_clip/clip.mp4",
     "progress/shots/stage2-env/r1critic/clip/clip.mp4",
     "progress/shots/stage2-env/r1/clip/clip.mp4"
   ],
@@ -24,8 +27,16 @@
       "verdict": "FAIL",
       "gap": "The colossal living tortoise the stage is named for does not read: the one head reveal (screen 2) is an unrecognizable brown-green rock blob with no visible eyes, beak, or shell-plate texture, and the playable ground on every other screen looks like ordinary farmland/hillside beneath a wooden dock village, not a creature's carapace. Sculpt/texture the head with clear tortoise anatomy (beaked mouth, eye with lid, scute-textured skin) and add visible shell-plate seams/scute texture to the walkable ground so screens 0-1 (before the head is visible) still read as standing on a shell.",
       "shot": "progress/shots/stage2-env/r1critic/reveal2/s2_1.png"
+    },
+    {
+      "t": "2026-09-25T11:51:44.797Z",
+      "iter": 2,
+      "score": 5.2,
+      "verdict": "FAIL",
+      "gap": "At normal gameplay-camera framing (screens 0,1,2-combat,3) nothing reads as a giant tortoise: the deck floor is a flat dirt-field texture with green seam lines (no shell bulge/plate relief/keratin sheen), and the head/shell silhouette is only visible for one scripted drama-camera cut on screen 2 -- make the ordinary belt view unmistakably a shell (stronger plate relief+specular on the deck, a persistent background cue like a distant head or shell horizon on every screen) instead of gating the tortoise read behind a single cutscene.",
+      "shot": "progress/tmp/critic-stage2-r2/tour/scr1.png"
     }
   ],
   "created": "2026-09-25T07:47:54.055Z",
-  "updated": "2026-09-25T10:10:04.221Z"
+  "updated": "2026-09-25T11:51:44.797Z"
 }

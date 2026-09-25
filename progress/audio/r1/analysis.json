@@ -1,0 +1,117 @@
+{
+  "host": "http://127.0.0.1:5191",
+  "when": "2026-09-25T11:24:40.759Z",
+  "renders": {
+    "sfx_weapons": {
+      "peakDb": -1.74,
+      "lufsI": -16.5,
+      "lufsSTmax": -16,
+      "rmsDb": -18.9,
+      "crestDb": 17.2,
+      "overMinus1dB": 0,
+      "seconds": 13.16,
+      "markers": 8,
+      "renderMs": 7018
+    },
+    "sfx_hits": {
+      "peakDb": -1.03,
+      "lufsI": -17.5,
+      "lufsSTmax": -17.2,
+      "rmsDb": -21.5,
+      "crestDb": 20.5,
+      "overMinus1dB": 0,
+      "seconds": 23.21,
+      "markers": 12,
+      "renderMs": 17548
+    },
+    "sfx_movement": {
+      "peakDb": -1.67,
+      "lufsI": -18.7,
+      "lufsSTmax": -15.3,
+      "rmsDb": -22.8,
+      "crestDb": 21.1,
+      "overMinus1dB": 0,
+      "seconds": 20.17,
+      "markers": 10,
+      "renderMs": 6673
+    },
+    "sfx_magic": {
+      "peakDb": -0.95,
+      "lufsI": -13.2,
+      "lufsSTmax": -10,
+      "rmsDb": -15.8,
+      "crestDb": 14.8,
+      "overMinus1dB": 1,
+      "seconds": 44.51,
+      "markers": 9,
+      "renderMs": 56047
+    },
+    "sfx_ui": {
+      "peakDb": -1.51,
+      "lufsI": -16.7,
+      "lufsSTmax": -16.4,
+      "rmsDb": -21.3,
+      "crestDb": 19.8,
+      "overMinus1dB": 0,
+      "seconds": 36.14,
+      "markers": 12,
+      "renderMs": 38980
+    },
+    "sfx_voices": {
+      "peakDb": -1.68,
+      "lufsI": -12.7,
+      "lufsSTmax": -11.2,
+      "rmsDb": -17,
+      "crestDb": 15.3,
+      "overMinus1dB": 0,
+      "seconds": 53.02,
+      "markers": 25,
+      "renderMs": 62625
+    }
+  },
+  "errors": [],
+  "sfx": {
+    "count": 76,
+    "rawPeakMax": 8.8,
+    "rawOver0dB": [
+      "hit_light 3.4",
+      "hit_heavy 6",
+      "hit_ko 4.8",
+      "hit_block 6.8",
+      "hit_otg 7.5",
+      "hit_magic 0.2",
+      "body_fall 3",
+      "body_impact 3.1",
+      "magic_earth 5.7",
+      "magic_storm 8.8",
+      "impact_earth 2.2",
+      "impact_fire 1.7",
+      "impact_storm 8.3",
+      "land_heavy 5.9",
+      "dodge_perfect 1.7",
+      "splash 1.1",
+      "ui_confirm 2.8",
+      "ui_ready 3.9",
+      "lock 1.2",
+      "ui_stamp 1.7",
+      "boss_stinger 2.9",
+      "player_down 3.9",
+      "vo_gorrim_cry 0.5",
+      "vo_seraphine_hurt 1.1",
+      "vo_seraphine_death 2.7",
+      "vo_seraphine_cry 3.1",
+      "vo_thief_hurt 0.1",
+      "vo_thief_death 0.8",
+      "vo_thief_cry 0.8",
+      "vo_enemy_cry 0.4",
+      "roar 3.2"
+    ],
+    "quietest": [
+      "jump -32.6",
+      "step_water -32",
+      "hit_slash -31.6",
+      "dodge -31",
+      "ui_coin -30.3"
+    ]
+  }
+}

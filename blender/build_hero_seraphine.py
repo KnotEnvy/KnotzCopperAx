@@ -339,22 +339,37 @@ def face_paint(S, L, H, hi):
     ex = float(abs(eyes[0][0]))
     s = H.s
 
-    # r3 (critic r2: the 21 mm flat band read as a rose sunburn stripe across the forehead): a narrow ember mask
-    # hugging the lid / lash line, graded (dense core + faint halo) so it fades to skin within ~1 cm below the brow.
-    def band_fn(half0, half1):
-        def band(X, Y, Z):
-            ax = np.abs(X) / (ex * 2.2)
-            zc = ez + 0.0008 * s + 0.014 * s * ax ** 2          # sweeps up toward the temples (winged)
-            half = (half0 - half1 * np.clip(ax, 0, 1.3)) * s    # tapers to the temples
-            dz = np.abs(Z - zc) - half
-            dx = np.abs(X) - ex * 2.2
-            dy = (Y - (ey + 0.03 * s))                           # only the front of the face
-            dn = 0.42 * ex - np.abs(X)                           # r3b: open over the nose bridge (two winged masks,
-            return np.maximum(np.maximum(np.maximum(dz, dx), dy), dn)   # not a blindfold line across the nasion)
-        return band
+    # r4 (critic r3: the r3 mask was a Z-slab centred on the eyeball height -> it painted the lid corners and the
+    # bridge flanks = a diagonal red streak across both eyes). Now the paint lives strictly INSIDE each orbital
+    # socket: above the lash line (+1.1 mm clearance) and >= 9 mm below the brow, never inward of 4 mm from the
+    # inner canthus (nothing on the bridge), plus one crisp graphic wing flicking from the outer corner to the temple.
+    lash_u = np.array([-0.012, -0.006, 0.0, 0.007, 0.0135, 0.017])
+    lash_w = np.array([0.002, 0.0052, 0.0062, 0.0052, 0.0036, 0.0052])
+
+    def socket_fn(ecx, thick):
+        sx = 1.0 if ecx > 0 else -1.0
+
+        def sock(X, Y, Z):
+            u = sx * (X - ecx) / s                              # head-local, + = toward the temple
+            w = (Z - ez) / s
+            lo = np.interp(u, lash_u, lash_w) + 0.0011          # clear of the lid edge / lash line
+            hi_ = lo + thick * (1.0 - 0.35 * np.clip((u - 0.004) / 0.011, 0, 1))
+            hi_ = np.minimum(hi_, 0.0135 + 0.003 * np.clip(u / 0.015, 0, 1))   # stays well below the brow
+            d = np.maximum(np.maximum(lo - w, w - hi_), np.maximum(-0.0092 - u, u - 0.0152)) * s
+            dy = Y - (ey + 0.03 * s)                            # front of the face only
+            return np.maximum(d, dy)
+        return sock
     c = H(0, 0, 0)
-    S.paint(Func(band_fn(0.0036, 0.0016), c - 0.15, c + 0.15), "tattoo", soft=0.0016, value=0.92)
-    S.paint(Func(band_fn(0.0060, 0.0022), c - 0.15, c + 0.15), "tattoo", soft=0.0038, value=0.4)
+    for e in eyes:
+        # graded: dense ember along the lid, fading up into the crease
+        S.paint(Func(socket_fn(float(e[0]), 0.0034), c - 0.15, c + 0.15), "tattoo", soft=0.0010, value=0.85)
+        S.paint(Func(socket_fn(float(e[0]), 0.0068), c - 0.15, c + 0.15), "tattoo", soft=0.0018, value=0.38)
+        # crisp outer wing: from the outer lash corner up and out toward the temple (outside the eye, not across it)
+        sx = 1.0 if e[0] > 0 else -1.0
+        raw = np.array([e + V(sx * uu, -0.02, ww) * s for uu, ww in ((0.0150, 0.0060), (0.0195, 0.0086),
+                                                                   (0.0240, 0.0114), (0.0280, 0.0138))])
+        P = anatomy.surface_hit(S, raw, V(0, 1, 0))
+        S.paint(Chain(list(P), [0.0019 * s, 0.0016 * s, 0.0011 * s, 0.0005 * s]), "tattoo", soft=0.0009, value=0.9)
     # claw marks under the LEFT eye (character left = +X)
     d = V(0, 1, 0)
     for i in range(3):

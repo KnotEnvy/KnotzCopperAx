@@ -12,14 +12,15 @@ import * as THREE from 'three';
 import { createShafts } from '../../render/shafts.js';
 import { createAmbient } from '../../render/particles.js';
 import { createGrass, grassPushers } from '../../render/foliage.js';
-import { buildShell, shellH, crestH } from './stage2/shell.js';
+import { buildShell, shellH, crestH, scuteEdge } from './stage2/shell.js';
 import { buildWater, buildSpray, buildSplashes } from './stage2/water.js';
 import { buildVillage, HUTS } from './stage2/village.js';
 import { buildDistant } from './stage2/distant.js';
 import { buildTortoise } from './stage2/tortoise.js';
 import { createRingOuts } from './stage2/ringout.js';
 import { buildCrows } from './stage1/crows.js';
-import { rngFrom, fbm2 } from './stage1/geo.js';
+import { rngFrom, fbm2, smooth } from './stage1/geo.js';
+const smooth01 = smooth;
 import { rimZ, WATER_Y } from './stage2/shell.js';
 
 const FRAMING = { height: 4.6, lookHeight: 1.2, distance: 14.5 };
@@ -106,8 +107,10 @@ export default {
     const nearHut = (x, z, r) => HUTS.some((h) => Math.hypot(h.x - x, h.z - z) < r);
     const domeDensity = (x, z) => {
       if (z > -5.1 || nearHut(x, z, 3.6)) return 0;
+      // moss tufts live in the scute seams (a few patches on the plates), not as a hillside lawn
+      const e = scuteEdge(x, z, shellH(x, z));
       const n = fbm2(x * 0.09, z * 0.09, 31, 3);
-      return Math.max(0, (n - 0.5) * 3) * (z < -3.6 ? 1 : 0.2);
+      return (e < 0.42 ? 1.6 * smooth01(0.35, 0.55, n) : Math.max(0, (n - 0.66) * 2)) * (z < -3.6 ? 1 : 0.2);
     };
     group.add(createGrass(rng, { x0: -24, x1: 80, z0: -24, z1: -5, density: low ? 0.7 : 1.1, densityFn: domeDensity, y: shellH, quality: q, height: [0.25, 0.7],
       base: '#10180f', tip: '#5e7a44', dry: '#8a8a5a', tints: ['#ffffff', '#e0ecd8', '#c8dcc0', '#d8d8b0', '#a8c0a8'], receiveShadow: true }));
@@ -201,7 +204,7 @@ export default {
       onEnter({ game }) {
         // SET PIECE: the crest has dropped — Old Shellfather lifts his head out of the mist.
         const cam = game.cameraRig;
-        if (cam && cam.drama) cam.drama({ focus: { x: 62, y: 2.5, z: -10 }, yaw: -40, distance: 34, height: 6.5, lookHeight: 4.5, fov: 34, in: 1.6, hold: 2.6, out: 1.6, priority: 3 });
+        if (cam && cam.drama) cam.drama({ focus: { x: 66, y: 5, z: -7 }, yaw: -40, distance: 44, height: 7, lookHeight: 6, fov: 34, in: 1.6, hold: 2.6, out: 1.6, priority: 3 });
         if (active && active.tortoise) active.tortoise.reveal(3.2);
         game.bus.emit('stage2:reveal', {});
       },
