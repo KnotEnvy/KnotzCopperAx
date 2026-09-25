@@ -2,8 +2,8 @@
   "id": "hero-gorrim",
   "title": "Hero: Gorrim Knotbeard (Blender)",
   "wave": "B",
-  "status": "critic",
-  "iter": 1,
+  "status": "building",
+  "iter": 2,
   "score": 6,
   "verdict": "FAIL",
   "gap": "Face reads broken at close range: the left eye is fully swallowed by the cheek/beard mass (only one eye visible, an asymmetric uncanny half-face) and the mouth is a small dark circular hole punched under the nose instead of a lip/moustache shape -- fix by pulling the beard mass off the left eye socket and sculpting a proper mouth cavity (or full moustache cover), this is the hero-select money shot and it currently looks like a modelling defect, not a stylistic choice.",
@@ -24,5 +24,5 @@
     }
   ],
   "created": "2026-09-24T18:14:45.615Z",
-  "updated": "2026-09-25T06:11:20.436Z"
+  "updated": "2026-09-25T07:48:07.427Z"
 }

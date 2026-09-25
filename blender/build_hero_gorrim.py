@@ -218,13 +218,17 @@ def dwarf_face(S, L, hi):
     S.add(Sphere(tip + V(0, 0.001, 0.001), 0.0128 * s), 0.008)                     # bulb
     for sx in (1, -1):
         S.add(Sphere(H(sx * 0.0215, -0.093, -0.0755 + dzn), 0.0095 * s), 0.007)      # big alae
-        S.add(Ellipsoid(H(sx * 0.046, -0.078, -0.047), H.r(0.017, 0.013, 0.014)), 0.012)   # cheek apples
+        S.add(Ellipsoid(H(sx * 0.049, -0.071, -0.060), H.r(0.015, 0.011, 0.012)), 0.012)   # cheek apples (r2: lower)
     S.paint(Union(Sphere(tip, 0.02 * s), Sphere(H(0.046, -0.078, -0.047), 0.022 * s),
                   Sphere(H(-0.046, -0.078, -0.047), 0.022 * s), Sphere(H(0.08, 0.012, -0.032), 0.03 * s),
                   Sphere(H(-0.08, 0.012, -0.032), 0.03 * s)), "blush", soft=0.02, value=1.0)
     dzm = hi["mouth_dz"]
+    # r2: a full, pouting lower lip pushed forward so it reads under the moustache's centre V (no mouth pit)
+    pout = Ellipsoid(H(0, -0.1065, -0.1125 + dzm), H.r(0.0165, 0.0085, 0.0058))
+    S.add(pout, 0.005)
     S.paint(Union(Ellipsoid(H(0, -0.099, -0.0995 + dzm), H.r(0.024, 0.009, 0.0045)),
-                  Ellipsoid(H(0, -0.097, -0.1078 + dzm), H.r(0.021, 0.009, 0.0055)), k=0.003), "lips", soft=0.003)
+                  Ellipsoid(H(0, -0.097, -0.1078 + dzm), H.r(0.021, 0.009, 0.0055)),
+                  Offset(pout, 0.002), k=0.003), "lips", soft=0.003)
 
 
 def trousers(S, snap, L):
@@ -403,7 +407,7 @@ def helm(S, L, hi):
                b0 + V(sx * 0.094, -0.078, 0.148) * s]
         P, _ = anatomy.resample(np.array(pts), step=0.006)
         f = np.linspace(0, 1, len(P))
-        R = (0.027 * (1 - f) ** 0.8 + 0.0025) * s
+        R = (0.027 * (1 - f) ** 0.8 + 0.0038) * s
         S.add(Chain(list(P), list(R)), 0.004, mat="horn")
         for j in range(3, int(len(P) * 0.7), 3):          # growth rings
             tn = norm(P[min(j + 1, len(P) - 1)] - P[j - 1])
@@ -564,7 +568,7 @@ def beard_design(S_body, L, H, seed=29):
     def el_line(azd):
         a = abs(azd)
         xs = [0, 12, 30, 50, 72, 96]
-        ys = [-49, -47, -34, -18, 2, 6]
+        ys = [-49, -47, -39, -30, -15, -6]   # r2: hairline off the eye sockets / no sideburn slabs at eye level
         return float(np.interp(a, xs, ys))
     golden = math.pi * (3 - math.sqrt(5))
     cand = []
@@ -581,14 +585,21 @@ def beard_design(S_body, L, H, seed=29):
         cand.append(d)
     cand = np.array(cand)
     n_beard = 128
-    if len(cand) > n_beard:
-        cand = cand[np.linspace(0, len(cand) - 1, n_beard).astype(int)]
+    # r2: mirror-symmetric roots (the golden spiral is not: one cheek grew a taller lock wall over the left eye)
+    cand = cand[cand[:, 0] >= 0.01]
+    if len(cand) > n_beard // 2:
+        cand = cand[np.linspace(0, len(cand) - 1, n_beard // 2).astype(int)]
+    cand = np.concatenate([cand, cand * V(-1, 1, 1)])
     rr = hair.scalp_radius(S_body, hc, cand)
     clumps = []
     down = V(0, 0, -1)
-    for d, r in zip(cand, rr):
+    nh = len(cand) // 2
+    rng_main = rng
+    for ci, (d, r) in enumerate(zip(cand, rr)):
         if r > 0.16 * s:
             continue
+        rng = np.random.RandomState(seed * 7919 + ci % nh)      # r2: mirrored pair = identical jitter
+        mx = 1.0 if ci < nh else -1.0
         root = hc + d * r
         nrm = S_body.grad(root[None])[0]
         az, el = _azel(d)
@@ -596,24 +607,35 @@ def beard_design(S_body, L, H, seed=29):
         side = "L" if az > 0 else "R"
         tb = float(np.clip((abs(math.degrees(az)) - 10.0) / 42.0, 0, 1))
         tb = tb * tb * (3 - 2 * tb)
-        g = G["C"] * (1 - tb) + G[side] * tb + V(rng.uniform(-0.01, 0.01), 0, rng.uniform(-0.006, 0.01))
+        g = G["C"] * (1 - tb) + G[side] * tb + V(mx * rng.uniform(-0.01, 0.01), 0, rng.uniform(-0.006, 0.01))
         g = g + S_body.grad(g[None])[0] * (0.012 * math.sin(math.pi * tb))
         bulk = 0.03 + 0.018 * math.cos(az) + rng.uniform(-0.004, 0.006)
-        ctl = root + nrm * bulk + down * 0.045 + V(0, -0.012, 0)
+        hi_f = float(np.clip((math.degrees(el) + 44.0) / 30.0, 0, 1))   # r2: upper-cheek roots lie flatter
+        bulk *= 1.0 - 0.55 * hi_f
+        ctl = root + nrm * bulk + down * (0.045 + 0.02 * hi_f) + V(0, -0.012, 0)
         th = rng.uniform(0.016, 0.024)
         P = _bezier(root, ctl, g, 18)
         f = np.linspace(0, 1, len(P))
         P[1:] = _collide(S_body, P[1:], th * 0.55 + 0.003 + 0.01 * np.sin(math.pi * f[1:]) ** 0.7)
-        clumps.append(dict(path=P, width=rng.uniform(0.032, 0.046), thick=th, root_dir=d, normal=nrm))
+        side_f = float(np.clip((abs(math.degrees(az)) - 55.0) / 30.0, 0, 1))    # r2: slimmer side locks
+        clumps.append(dict(path=P, width=rng.uniform(0.032, 0.046) * (1 - 0.3 * side_f), thick=th * (1 - 0.25 * side_f),
+                           root_dir=d, normal=nrm))
+    rng = rng_main
     n_mass = len(clumps)
-    # ---- moustache: from under the nose, out along the upper lip, drooping past the mouth corners into the beard
+    # ---- moustache (r2): a full walrus mass tucked under the nose, out over the upper lip (well forward of the
+    # beard front, so the mouth never reads as a pit) and sweeping down past the mouth corners into the beard.
+    # Strand clumps on top of a solid core (core chains in meta 'mous').
+    mous = []
     for sx in (1, -1):
-        for i, (x0, w, th) in enumerate(((0.005, 0.026, 0.015), (0.016, 0.028, 0.016), (0.027, 0.024, 0.014))):
-            raw = np.array([H(sx * x0, -0.1035, -0.080), H(sx * (x0 + 0.02), -0.106, -0.088),
-                            H(sx * 0.047, -0.1, -0.1), H(sx * 0.058, -0.09, -0.13), H(sx * 0.062, -0.085, -0.165)])
+        spine = [H(sx * 0.003, -0.1115, -0.0885), H(sx * 0.022, -0.1225, -0.0965), H(sx * 0.044, -0.1195, -0.1085),
+                 H(sx * 0.060, -0.1100, -0.1330), H(sx * 0.066, -0.1040, -0.1650)]
+        mous.append((spine, [0.0085, 0.0125, 0.0125, 0.0105, 0.0085]))
+        for i, (dz, dy, w, th) in enumerate(((0.004, -0.004, 0.024, 0.012), (-0.002, -0.006, 0.026, 0.013),
+                                             (-0.008, -0.004, 0.022, 0.011), (0.0, 0.002, 0.02, 0.01))):
+            raw = np.array([p + V(0, dy * (0.3 + 0.7 * min(1.0, j / 2)), dz * (1 - j / 5)) for j, p in enumerate(spine)])
+            raw[0] = raw[0] + V(sx * 0.004 * i, 0, 0)
             P, _ = anatomy.resample(raw, step=0.005)
             P = _collide(S_body, P, th * 0.45)
-            P[0] = S_body.project(P[:1], offset=-0.002)[0]
             clumps.append(dict(path=P, width=w, thick=th, root_dir=norm(P[0] - hc),
                                normal=norm(V(sx * 0.3, -1, 0.1))))
     # ---- bushy brows: short clumps along the brow ridge sweeping up / outward
@@ -680,14 +702,15 @@ def beard_design(S_body, L, H, seed=29):
         lines[key] = C
     # solid core volume under the clumps: no see-through gaps between locks (critic rule), bulges forward
     core = [([H(0, -0.068, -0.142), H(0, -0.098, -0.185), (H(0, -0.098, -0.185) + G["C"]) / 2, G["C"]],
-             [0.024, 0.04, 0.034, 0.022])]
+             [0.024, 0.04, 0.034, 0.022]),
+            ([H(0, -0.100, -0.1215), H(0, -0.112, -0.140), H(0, -0.118, -0.165)], [0.0075, 0.013, 0.02])]  # r2 chin
     for sx, key in ((1, "L"), (-1, "R")):        # r2: fill the fan between the centre and side gathers
         mid = (G["C"] + G[key]) / 2
         core.append(([H(sx * 0.03, -0.085, -0.15), H(sx * 0.036, -0.1, -0.19), (H(sx * 0.036, -0.1, -0.19) + mid) / 2,
                       mid], [0.026, 0.036, 0.032, 0.024]))
         core.append(([H(sx * 0.064, -0.02, -0.08), H(sx * 0.064, -0.06, -0.14), (H(sx * 0.06, -0.075, -0.17) + G[key]) / 2,
                       G[key]], [0.018, 0.028, 0.026, 0.019]))
-    return clumps, braid, rings, lines, dict(n_mass=n_mass, n_face=n_face, G=G, core=core)
+    return clumps, braid, rings, lines, dict(n_mass=n_mass, n_face=n_face, G=G, core=core, mous=mous)
 
 
 def _torus_frame(t):
@@ -709,6 +732,8 @@ def beard_sculpts(S_body, L, H, seed=29):
         Ss.extend(Sb)
         for pts, rad in meta_info["core"]:
             Ss.add(Displace(Chain([V(p) for p in pts], rad), 0.003, 70.0, 2, seed=5), 0.012, mat="mane")
+        for pts, rad in meta_info["mous"]:           # r2 moustache core (tight blend: keeps the two-lobed shape)
+            Ss.add(Displace(Chain([V(p) for p in pts], rad), 0.0015, 90.0, 2, seed=7), 0.006, mat="mane")
         for kind, c, t, r in rings:
             M = _torus_frame(t)
             if kind == "top":            # wide brass knot ring: band + two beads
@@ -762,12 +787,12 @@ PAL = dict(
     leather_dark=shaders.srgb(24, 18, 15), leather_dark_worn=shaders.srgb(56, 44, 36),
     bronze=shaders.srgb(196, 112, 64), bronze_patina=shaders.srgb(64, 150, 122), bronze_patina_amt=0.45,
     iron=shaders.srgb(78, 80, 86), iron_patina=shaders.srgb(70, 46, 34),
-    mail=shaders.srgb(134, 136, 144), mail_rust=shaders.srgb(96, 62, 42),
+    mail=shaders.srgb(104, 106, 114), mail_rust=shaders.srgb(96, 62, 42),
     copper=shaders.srgb(206, 104, 58), copper_hi=shaders.srgb(246, 170, 116),
     copper_patina=shaders.srgb(64, 158, 128), copper_patina_amt=0.45,
     brass=shaders.srgb(226, 176, 84), brass_patina=shaders.srgb(70, 136, 112), brass_patina_amt=0.25,
     quilt=shaders.srgb(34, 74, 66), fur=shaders.srgb(50, 40, 33), fur_root=shaders.srgb(22, 18, 16),
-    fur_tip=shaders.srgb(120, 102, 84),
+    fur_tip=shaders.srgb(94, 80, 66),
     horn=shaders.srgb(222, 206, 172), horn_tip=shaders.srgb(70, 58, 46),
     cloth=shaders.srgb(44, 32, 26), sole=shaders.srgb(28, 22, 18),
 )
@@ -850,8 +875,16 @@ def p_hair(c, pal):
 
 
 def p_fur(c, pal):
-    rgb, rough, metal, emit = shaders.p_fur_mass(c, pal)
-    return rgb, rough, metal, emit
+    """r2: bear fur as fine strand-direction streaks (critic: the lib's isotropic fbm blotches read as camo):
+    world noise stretched ~8x along Z, tips lifted on the tuft ridges only, roots dark in the cavities."""
+    P = c.P
+    st = sdf.fbm(P[:, 0], P[:, 1], P[:, 2] * 0.12, 2, 260.0, seed=43)
+    n1 = c.noise(22.0, 2, 41)
+    rgb = np.tile(pal["fur"], (c.n, 1)) * (0.92 + 0.1 * n1)[:, None]
+    tipw = np.clip(0.3 * shaders.smooth01(st, 0.0, 0.6) + 0.5 * shaders.smooth01(c.ridge, 0.15, 0.8), 0, 0.7)
+    rgb = shaders.mix(rgb, pal["fur_tip"], tipw)
+    rgb = shaders.mix(rgb, pal["fur_root"], 0.85 * shaders.smooth01(c.cav + 0.15 * st, 0.05, 0.5))
+    return shaders.out(c.n, rgb, np.clip(0.82 + 0.08 * st, 0.6, 0.95), 0.0)
 
 
 PAINTERS = {"mail": p_mail, "copper": p_copper, "brass": p_brass, "iron": p_iron, "quilt": p_quilt, "horn": p_horn,
@@ -937,7 +970,7 @@ def kilt_angular_blend(P, names, W):
     k = KILT_P
     theta = np.arctan2(P[:, 0], -(P[:, 1] - k["cy"]) / k["squash"])
     sides = (("F", 0.0), ("L", math.pi / 2), ("B", math.pi), ("R", -math.pi / 2))
-    part = np.stack([np.maximum(np.cos(theta - a), 0.0) ** 1.6 for _, a in sides], axis=1)
+    part = np.stack([np.maximum(np.cos(theta - a), 0.0) ** 1.0 for _, a in sides], axis=1)
     part /= np.maximum(part.sum(axis=1, keepdims=True), 1e-6)
     W = W.copy()
     for i in range(1, KILT_CHAIN + 1):

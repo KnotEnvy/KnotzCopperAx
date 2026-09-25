@@ -1,5 +1,9 @@
 [
   {
+    "t": "2026-09-25T07:47:54.198Z",
+    "msg": "B6 done: Seraphine 7.3, Gorrim 6.0, enemies 4.7. B7: look-dev r4 (metal/skin exposure), Gorrim face, Seraphine brow, Stage 2 Shellback Crossing"
+  },
+  {
     "t": "2026-09-25T04:37:15.064Z",
     "msg": "B5: UI map labels + Anvil fixed; Gorrim/Seraphine/enemies builds cut off by usage limit — resuming (CONTINUED) in B6"
   },

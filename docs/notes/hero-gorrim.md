@@ -46,3 +46,8 @@ goal = local Z), haft +Y. Clips: src/anim/clips/hero_gorrim.js (both hands on ha
   strand-direction clumps, darker; (4) horn tips faceted -> more ring segments near tip; (5) mail/kilt too bright
   in stage lighting (reads white) -> mail albedo ~100; (6) kilt seam stretch: soften cos^1.6 partition (->1.0) +
   weight Laplacian on kilt_lo, or ask anim to clamp kilt spring divergence. Private vite 5191 stopped.
+- [r2 ckpt 0] session 4 (round 2) started. Critic 6.0: face (left eye swallowed, mouth = dark hole). progress building iter 2.
+- [r2 ckpt 1] edits: cheek apples lower, beard mirror-symmetric + hairline lower + flatter upper roots, walrus moustache (core+strands), lower-lip pout + chin fill, horn tip r, mail albedo 104, local p_fur streaks. face preview -> dev/r5 (prev5.log)
+- [r2 ckpt 2] r5 clay: both eyes read, no mouth pit, moustache lobes read; BUT tall side-lock slabs at eye level + L/R asymmetric (rng). Fix: hairline az72/96 -> -20/-12, per-mirror-pair rng, slimmer side locks; kilt partition cos^1.0. preview r6 running
+- [r2 ckpt 3] r6 clay: symmetric, both eyes clear, walrus moustache + lip, but beard too narrow (bare jaw). r7: side hairline -15/-6
+- [r2 ckpt 4] r7 clay approved (beard to cheeks, both eyes clear, walrus moustache + lower lip). RELEASE r2 (--no-weapon) running -> progress/tmp/gorrim_rel2.log (bash pid 30920), ~66 min

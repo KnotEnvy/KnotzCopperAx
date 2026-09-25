@@ -2,8 +2,8 @@
   "id": "lookdev-stage1",
   "title": "Look-dev + Stage 1: Ashen Wilds",
   "wave": "A",
-  "status": "critic",
-  "iter": 3,
+  "status": "building",
+  "iter": 4,
   "score": 6.4,
   "verdict": "FAIL",
   "gap": "The r2 fix (directional rim + neutral key) genuinely restored local hue separation (marauder olive vs hero skin/red-kilt is now legible, confirmed in progress/shots/lookdev-stage1/r3crit_motion/frame_0040-45.png), but it did not fix the round-2 verify bar: fresh WCAG char-vs-ground measurement (progress/shots/lookdev-stage1/r3crit_metrics/metrics.json, 21 actor samples across 3 frames) shows 13/21 (62%) still under 3:1, marauders as low as 2.19-2.53, and the actor key is strong enough to clip skin highlights toward pure white (Brann's sunlit chest samples R=255 in r3crit_w3000/shot.png at x648,y465, ~2.3% of the character bbox near-clipped). Fix: lower actor key intensity further (stop highlight clipping) while darkening the ground ring's shadow-side luminance (post/fog lift, not just albedo) so the WCAG floor actually clears 3:1 on every actor, marauders included. Verify: rerun lookdev-brawlmeasure.mjs and confirm 0/21 samples under 3:1, and confirm no R/G/B channel clips at 253+ on any actor's lit surface.",
@@ -51,5 +51,5 @@
     }
   ],
   "created": "2026-09-23T10:04:02.757Z",
-  "updated": "2026-09-24T12:09:13.417Z"
+  "updated": "2026-09-25T07:47:56.393Z"
 }
