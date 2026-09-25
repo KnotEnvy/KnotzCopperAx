@@ -58,3 +58,11 @@ Known gaps / next:
 - r2 milestone B (final): UI zoom — .kca-layer zoom: var(--uiz) set in UI.js = max(1, min(w/1600, h/900)) (1080p → 1.2); ranking fit + map marker divide by ui.zoom. Options "Start" controls label shortened (was wrapping). Map labels get a parchment halo; map kicker uses arcade numbering.
 - Audits: r2b/audit2/sheet_1280x720.png, r2b/audit3/sheet_1920x1080.png (all 15 ids, 0 page/console errors). Real flow: r2b/flow 28/28 PASS (new checks: stage plate 1 → 3, AI tokens follow difficulty).
 - Remaining: hands still read slightly "beaded" at joints (vertex grime only, no baked AO/normal map); grunt P.aggression is per-behaviour (AI-owned) — only token count/hold is driven by difficulty.
+
+## Round 3 (critic r2 6.7: map "Eaglespine" label cut by peaks/route/X)
+- Map labels moved to a crisp top layer `<g class="labels">` (outside the ink filter, after all linework) on opaque swallowtail plaques (drop shadow + inner hairline; next destination = red-rimmed plaque, red ink). Plaques refit to measured text (getComputedTextLength) on the first frame.
+- Placement table LABEL_AT in map.js puts each label on the side no route leg uses: Wilds above, Shellback lower-right, Eaglespine right of peaks, Keep below, Throne above.
+- Title + caption (STAGE n kicker + forged name) get a radial parchment wash (::before, isolation) so coastlines never cross the letters; kicker margin +6px.
+- Verified: progress/shots/ui-flow/r3/b_map_5_{1600x900,1280x720}, map_3_* (0 errors). Private server :5188.
+- Sweep (r3/sweep/1600x900, 15 ids, 0 errors; sheets r3/sheetA-C.png): tally/high-score/entry kickers were tight on the forged titles and the tally divider knot clipped STAGE CLEAR, so the kicker is now line-height 0 with a 9px gap and the heading gets a 12px margin (r3/kick2.png). Other screens were clean.
+- Real flow r3/flow: all PASS, 0 errors. Stopping the :5188 server.

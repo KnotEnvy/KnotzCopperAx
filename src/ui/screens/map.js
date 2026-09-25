@@ -15,6 +15,21 @@ export const LOCATIONS = [
 ];
 const CAMPS = [[160, 730], [420, 600], [725, 400], [1040, 395], [1280, 360]];
 const INK = '#4a2610';
+// Label plaques: every location name sits on an opaque swallowtail ribbon drawn ABOVE all map linework (outside the
+// ink filter, so letters stay crisp), and each is placed on the side of its icon that no route leg passes through
+// (legs arrive from the lower-left and leave to the right, so: Wilds above, Shellback lower-right, Eaglespine right,
+// Keep below, Throne above). cx/cy = plaque centre in 1600x900 map units.
+const LABEL_AT = { 1: [270, 560], 2: [730, 588], 3: [null, 250], 4: [1170, 522], 5: [1400, 128] };
+const PLQ_H = 30;
+const estW = (name) => Math.round(name.length * 12.6 + 44);
+export function plaquePath(cx, cy, w) {
+  const a = cx - w / 2, b = cx + w / 2, t = cy - PLQ_H / 2, u = cy + PLQ_H / 2;
+  return `M${a} ${t}H${b}L${b - 9} ${cy}L${b} ${u}H${a}L${a + 9} ${cy}Z`;
+}
+function labelPos(L) {
+  const [cx, cy] = LABEL_AT[L.id];
+  return cx == null ? [L.x + 82 + estW(L.name) / 2, cy] : [cx, cy]; // Eaglespine: left edge clear of the peaks
+}
 let seedv = 1;
 const rnd = () => ((seedv = (seedv * 16807) % 2147483647) / 2147483647);
 
@@ -63,8 +78,15 @@ export function mapSVG(from, to) {
   const done = legs.slice(0, from).map((d) => `<path d="${d}" stroke="${INK}" stroke-width="3.2" stroke-dasharray="10 8" fill="none" stroke-linecap="round"/>`).join('');
   const future = legs.slice(to).map((d) => `<path d="${d}" stroke="${INK}" stroke-width="2" stroke-dasharray="2 9" fill="none" stroke-linecap="round" opacity=".45"/>`).join('');
   const locs = LOCATIONS.slice(1).map((L) => `<g class="loc${L.id === to ? ' next' : ''}${L.id <= from ? ' seen' : ''}" data-id="${L.id}">${ICONS[L.icon](L.x, L.y)}
-    <text x="${L.x}" y="${L.y + 34}" text-anchor="middle" font-family="Palatino Linotype, Book Antiqua, Georgia, serif" font-size="19" font-variant="small-caps" letter-spacing="3" fill="${INK}" stroke="#ecdcb4" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${L.name}</text>
     ${L.id <= from ? `<path d="M${L.x - 14} ${L.y - 8} l28 16 M${L.x + 14} ${L.y - 8} l-28 16" stroke="#8a1a08" stroke-width="3.5" opacity=".75"/>` : ''}</g>`).join('');
+  const labels = LOCATIONS.slice(1).map((L) => {
+    const [cx, cy] = labelPos(L), w = estW(L.name), nx = L.id === to;
+    return `<g class="lbl${nx ? ' next' : ''}" data-id="${L.id}" data-cx="${cx}" data-cy="${cy}">
+      <path class="plq" d="${plaquePath(cx, cy + 2.5, w)}" fill="${INK}" opacity=".35"/>
+      <path class="plq" d="${plaquePath(cx, cy, w)}" fill="${nx ? '#f4e6c0' : '#ecdcb4'}" stroke="${nx ? '#8a1a08' : INK}" stroke-width="${nx ? 2.4 : 1.8}" stroke-linejoin="round"/>
+      <path class="plq in" d="${plaquePath(cx, cy, w - 14)}" transform="translate(${cx} ${cy}) scale(1 .72) translate(${-cx} ${-cy})" fill="none" stroke="${INK}" stroke-width=".8" opacity=".55"/>
+      <text x="${cx}" y="${cy + 6.5}" text-anchor="middle" font-family="Palatino Linotype, Book Antiqua, Georgia, serif" font-size="19" font-variant="small-caps" letter-spacing="3" fill="${nx ? '#6a1406' : INK}">${L.name}</text></g>`;
+  }).join('');
   const camps = CAMPS.slice(0, 4).map(([x, y], i) => (i > 0 ? `<path d="M${x - 10} ${y + 6} l10 -16 l10 16 z M${x} ${y - 10} v16" fill="#e4cc98" stroke="${INK}" stroke-width="1.6" opacity=".8"/>` : '')).join('');
   const star = (cx, cy, r) => { let d = ''; for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 - Math.PI / 2, rr = i % 4 === 0 ? r : i % 2 === 0 ? r * 0.55 : r * 0.28; d += `${i ? 'L' : 'M'}${(cx + Math.cos(a) * rr).toFixed(1)} ${(cy + Math.sin(a) * rr).toFixed(1)}`; } return `<path d="${d}Z" fill="#e8d2a4" stroke="${INK}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${r * 0.12}" fill="${INK}"/><text x="${cx}" y="${cy - r - 8}" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="${INK}">N</text>`; };
   return `<svg class="mapsvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
@@ -81,7 +103,8 @@ export function mapSVG(from, to) {
     <path class="leg" d="${legs[Math.max(0, to - 1)]}" stroke="#8a1a08" stroke-width="4.2" stroke-dasharray="12 8" fill="none" stroke-linecap="round" mask="url(#legMask)"/>
     ${locs}${star(150, 170, 58)}
     <path d="M1180 780 q60 -30 120 0 q60 30 120 0" stroke="${INK}" stroke-width="2" fill="none"/><path d="M1300 760 q24 -40 60 -30 q-10 20 -30 24" stroke="${INK}" stroke-width="2" fill="#d8c08a"/>
-  </g></svg>`;
+  </g>
+  <g class="labels">${labels}</g></svg>`;
 }
 
 export default {
@@ -100,11 +123,29 @@ export default {
     let len = 0; try { len = mask.getTotalLength(); } catch { len = 800; }
     mask.style.strokeDasharray = `${len} ${len}`; mask.style.strokeDashoffset = String(len);
     cap.style.opacity = '0';
+    // Refit each plaque to its measured text (the estimate only has to be close enough for the first frame).
+    let fitted = false;
+    const fit = () => {
+      if (fitted) return;
+      for (const g of el.querySelectorAll('g.lbl')) {
+        const tx = g.querySelector('text'); let tw = 0; try { tw = tx.getComputedTextLength(); } catch { return; }
+        if (!tw) return;
+        let cx = Number(g.dataset.cx); const cy = Number(g.dataset.cy), w = Math.ceil(tw + 46);
+        const L = LOCATIONS[Number(g.dataset.id)];
+        if (LABEL_AT[L.id][0] == null) cx = L.x + 82 + w / 2; // keep the Eaglespine plaque's left edge fixed
+        tx.setAttribute('x', cx);
+        const ps = g.querySelectorAll('path.plq');
+        ps[0].setAttribute('d', plaquePath(cx, cy + 2.5, w)); ps[1].setAttribute('d', plaquePath(cx, cy, w));
+        ps[2].setAttribute('d', plaquePath(cx, cy, w - 14)); ps[2].setAttribute('transform', `translate(${cx} ${cy}) scale(1 .72) translate(${-cx} ${-cy})`);
+      }
+      fitted = true;
+    };
     let t = 0, finished = false;
     const T0 = 1.0, T1 = 3.6, END = 6.2;
     if (opts.t0) t = Math.min(opts.t0, END - 0.5); // showcase: preview a later moment
     const done = () => { if (finished) return; finished = true; if (opts.onDone) opts.onDone(); };
     const step = () => {
+      fit();
       const k = Math.max(0, Math.min(1, (t - T0) / (T1 - T0)));
       const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       mask.style.strokeDashoffset = String(len * (1 - e));

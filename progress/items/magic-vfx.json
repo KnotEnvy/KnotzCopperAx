@@ -7,8 +7,12 @@
   "score": 7.2,
   "verdict": "FAIL",
   "gap": "During Gorrim's Thunder Anvil (tier 3) mid-cast telegraph, a large axis-aligned rectangular prism (~1/3 screen wide) with a squiggly white lightning-scribble texture flatly mapped onto its faces appears floating over the caster for a full beat (frame_0024.png in this round's capture) -- it reads exactly as an unstyled bounding-box/placeholder primitive, not a spell shape, and instantly breaks the illusion the r2 emblem-silhouette work was built to fix. Fix: replace the box-primitive 'storm cage' telegraph (src/magic/spells/gorrim.js / SpellKit fx.cloud or bolt bg-mode) with a shaped volumetric cage (vertical bolt lattice on a cylinder/dome, or the same ink-rimmed emblem technique used for the payoff star) so no flat rectangular solid is ever visible.",
-  "note": "r2: emblem silhouettes (ink-rimmed toon flame shapes) replace additive white smear at payoffs; comic cut-in r2 (depth mask, ink, auto-exposure, 3/4 front); Blender titan fist GLB + sim-clock slam fix; drake head; Gorrim gold-accent bolts vs dim violet sky",
+  "note": "r3: Thunder Anvil hammer = lathed storm-cage war-hammer (glass core, ink rim, jagged bolt lattice) + vertical cage bolts; storm-star emblem gets inked facet spokes; Inferno Wave crest = pillar emblems, wash removed; 13-tier sweep 0 errors",
   "shots": [
+    "progress/shots/magic-vfx/r5/gor_t3c/sheet.png",
+    "progress/shots/magic-vfx/r5/sweep/E_fix.png",
+    "progress/shots/magic-vfx/r5/sweep/D_gor.png",
+    "progress/shots/magic-vfx/r5/ser_t4_lum4/quad.png",
     "progress/shots/critic/magic-vfx-r2/gor_t3/frame_0024.png",
     "progress/shots/critic/magic-vfx-r2/ser_t6/frame_0040.png",
     "progress/shots/critic/magic-vfx-r2/bra_t4/frame_0044.png",
@@ -23,8 +27,8 @@
     "progress/shots/magic-vfx/hits1/sheet_a.png"
   ],
   "clips": [
-    "progress/shots/critic/magic-vfx-r2/ser_t6/clip.mp4",
     "progress/shots/magic-vfx/r4/phoenix_mp4/clip.mp4",
+    "progress/shots/critic/magic-vfx-r2/ser_t6/clip.mp4",
     "progress/shots/magic-vfx/r3/phoenix_mp4/clip.mp4"
   ],
   "history": [
@@ -46,5 +50,5 @@
     }
   ],
   "created": "2026-09-24T12:09:13.068Z",
-  "updated": "2026-09-24T19:46:49.231Z"
+  "updated": "2026-09-25T00:19:40.571Z"
 }

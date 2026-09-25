@@ -198,7 +198,7 @@ def body_sculpt(L, gear_on=True, parts=("torso", "arms", "legs", "head")):
             gear.bracer(S, snap, L, s, info["arms"][s], t0=0.3, t1=0.975, thick=0.011)
             gambeson_sleeve(S, snap, L, s)
     if "torso" in parts:
-        hauberk(S, snap, L)
+        hauberk(S, snap, L, info.get("head", {}).get("H"))
         belt_and_buckle(S, snap, L)
     if "head" in parts:
         helm(S, L, info["head"])
@@ -285,7 +285,7 @@ def gambeson_sleeve(S, snap, L, side):
           0.003, mat="quilt")
 
 
-def hauberk(S, snap, L):
+def hauberk(S, snap, L, H=None):
     """Chainmail shirt: torso shell with short sleeves, cut steeply at the neckline and mid upper arm, a copper
     ring hem at each sleeve and round the neck; the skirt is a separate mesh (mail_skirt) on the kilt chains."""
     t = 0.012
@@ -301,6 +301,8 @@ def hauberk(S, snap, L):
     below = HalfSpace(V(0, 0, L["neck"][2] + 0.1), V(0, 0, 1))
     top = HalfSpace(V(0, 0, BELT_Z - 0.03), V(0, 0, -1))
     reg = Diff(Inter(Offset(snap, t), below, top, k=0.004), C, k=0.004)
+    if H is not None:   # r3: the dwarf chin sits on the chest -> the mail shell was wrapping the mouth / chin
+        reg = Diff(reg, Ellipsoid(H(0, -0.055, -0.12), H.r(0.075, 0.075, 0.085)), k=0.006)
     S.add(Bounded(reg, lo, hi), 0.0, mat="mail")
     for c, a in rims:                      # copper ring hem on the kept side of the sleeve cut
         band = Inter(Offset(snap, t + 0.003), Slab(c - a * 0.007, a, 0.0065), Sphere(c, 0.16), k=0.0015)
@@ -361,10 +363,15 @@ def helm(S, L, hi):
         p = hc + d * 0.2
         p = p - nrm * float(np.dot(p - (c1 + nrm * 0.011), nrm))
         ring.append(p)
-    for i, p in enumerate(S.project(np.array(ring), offset=0.0)):
+    cb = c1 + nrm * 0.011
+    hcp = hc - nrm * float(np.dot(hc - cb, nrm))
+    for i in range(22):
         a = (i + 0.5) / 22 * 2 * math.pi
         if abs(math.sin(a)) > 0.93:        # skip the ear / horn zone
             continue
+        d = ring[i] - hcp
+        d = norm(d - nrm * float(np.dot(d, nrm)))
+        p = ray_hit(S, hcp, d, r_max=0.25)   # r2: first exit in the band plane = ON the band (no floaters)
         S.add(Sphere(p, 0.0042), 0.001, mat="brass")
     # ribs (spangen) + crest, riveted
     top = H(0, 0.008, 0.125)
@@ -409,55 +416,61 @@ def helm(S, L, hi):
 
 
 def fur_mantle(S, L, seed=41):
-    """Dark bear-fur mantle over the shoulders and back (front left open for the beard)."""
+    """Dark bear-fur shoulder mantle (r2): a thick lumpy fur shell draped over the traps, shoulder tops and upper
+    back (hem low at the back, high at the front, open in front for the beard), a ragged ring of tapered tufts
+    along the hem, copper disc brooches at the two front corners."""
     rng = np.random.RandomState(seed)
+    snap = S.snapshot()
     nk = L["neck"]
-    c0 = V(0, 0.03, float(nk[2]) + 0.05)
-    a0, a1 = math.radians(58), math.radians(302)
-    na = 96
-    angs = np.linspace(a0, a1, na)
-    RP, RN = [], []
-    for a in angs:                       # collar line: rays from inside the neck down-out onto the traps/shoulders
-        d = V(math.sin(a) * 1.0, -math.cos(a) * 0.85, -0.62)
-        p = ray_hit(S, c0, d)
-        RP.append(p)
-        RN.append(norm(S.grad(p[None])[0] * V(1, 1, 0.5)))
-    RP, RN = np.array(RP), np.array(RN)
-
-    def ring(a):
-        f = np.clip((a - a0) / (a1 - a0), 0, 1) * (na - 1)
-        i0 = int(min(f, na - 2))
-        t = f - i0
-        return RP[i0] * (1 - t) + RP[i0 + 1] * t, norm(RN[i0] * (1 - t) + RN[i0 + 1] * t)
+    nz = float(nk[2])
+    n_up = norm(V(0, 0.45, 1))
+    cpl = V(0, 0, nz - 0.115)
+    cell = V(0, 0.02, nz - 0.07)
+    front = Inter(HalfSpace(V(0, -0.035, 0), V(0, 1, 0)), Slab(V(0, 0, 0), V(1, 0, 0), 0.115))
+    reg = Inter(Offset(snap, 0.024), Ellipsoid(cell, V(0.43, 0.27, 0.22)), HalfSpace(cpl, -n_up),
+                HalfSpace(V(0, 0, nz + 0.13), V(0, 0, 1)), k=0.012)
+    # r3: the old z-cap at neck+3.5 cm sliced the fur off the tops of the (high) traps/delts; keep the head clear
+    # with a neck capsule instead so the mantle sits ON the shoulders and rolls up round the back of the neck
+    neck_hole = Capsule(V(0, float(nk[1]) - 0.005, nz - 0.04), V(0, float(nk[1]) + 0.01, nz + 0.4), 0.084)
+    reg = Diff(Diff(reg, front, k=0.014), neck_hole, k=0.01)
     down = V(0, 0, -1)
-    roll = []
-    rr = []
-    for i in range(70):
-        a = a0 + (a1 - a0) * i / 69
-        p, nrm = ring(a)
-        end = min(i, 69 - i) / 8.0
-        roll.append(V(p) + V(nrm) * 0.016)
-        rr.append(0.034 * min(1.0, 0.45 + end) * (0.88 + 0.24 * rng.rand()))
-    S.add(Chain(roll, rr, margin=0.04), 0.016, mat="fur")
-    for r in range(3):
-        n = 40 - 4 * r
+    tufts = []
+    for row in range(2):
+        n = 34 - 6 * row
         for i in range(n):
-            a = a0 + (a1 - a0) * (i + 0.5 * (r % 2) + rng.uniform(-0.25, 0.25)) / n
-            p, nrm = ring(a)
-            p = V(p) + down * (0.03 * r) + V(nrm) * (0.02 + 0.01 * r)
-            nrm = norm(V(nrm))
-            Lc = rng.uniform(0.075, 0.11) * (1.0 - 0.12 * r)
-            w = rng.uniform(0.032, 0.045)
+            a = math.radians(38 + (322 - 38) * (i + 0.5 * row + rng.uniform(-0.3, 0.3)) / n)
+            d = V(math.sin(a), -math.cos(a), 0)
+            ze = cpl[2] - 0.45 * (-math.cos(a) * 0.2) + 0.012 + 0.02 * row
+            hit = ray_hit(S, V(0, 0.02, ze), d, r_max=0.5)
+            nrm = S.grad(hit[None])[0]
+            nrm = norm(V(nrm[0], nrm[1], nrm[2] * 0.4))
+            p = hit + nrm * (0.02 + 0.006 * row)
+            Lc = rng.uniform(0.05, 0.08) * (1.0 - 0.3 * row)
+            w = rng.uniform(0.028, 0.04)
             tang = norm(np.cross(V(0, 0, 1), nrm))
-            d = norm(nrm * 0.5 + down * 0.5 + tang * rng.uniform(-0.3, 0.3))
-            pts, rad = [p - nrm * 0.006], [w * 0.8]
-            q, v = pts[0].copy(), d
-            for j, ts in enumerate((1.0, 0.8, 0.5, 0.22)):
-                v = norm(v + down * 0.14 + nrm * 0.05)
+            v = norm(down * 0.8 + nrm * 0.35 + tang * rng.uniform(-0.25, 0.25))
+            pts, rad = [p - nrm * 0.008], [w * 0.8]
+            q = pts[0].copy()
+            for ts in (0.95, 0.72, 0.45, 0.18):
+                v = norm(v + down * 0.12 + nrm * 0.04)
                 q = q + v * (Lc / 4)
                 pts.append(q.copy())
                 rad.append(w * ts)
-            S.add(Chain(pts, rad, squash=(0.6, 1.0), ref=tuple(nrm)), 0.009, mat="fur")
+            tufts.append((pts, rad, nrm))
+    brooch = []
+    for sx in (1, -1):                   # copper disc brooches pinning the front corners
+        hit = ray_hit(S, V(sx * 0.15, 0.0, nz - 0.055), V(sx * 0.25, -1, 0.1))
+        nrm = S.grad(hit[None])[0]
+        brooch.append((hit + nrm * 0.03, nrm))
+    lo, hi = V(-0.46, -0.3, nz - 0.33), V(0.46, 0.32, nz + 0.16)
+    S.add(Bounded(Displace(reg, 0.0045, 26.0, 3, seed=seed), lo, hi), 0.012, mat="fur")
+    for pts, rad, nrm in tufts:
+        S.add(Chain(pts, rad, squash=(0.55, 1.0), ref=tuple(nrm)), 0.01, mat="fur")
+    for c, nrm in brooch:
+        M = basis(nrm)[:, [1, 2, 0]]
+        S.add(Torus(c, 0.022, 0.0065, M), 0.003, mat="copper")
+        S.add(Sphere(c + nrm * 0.002, 0.016), 0.004, mat="copper")
+        S.add(Sphere(c + nrm * 0.011, 0.0075), 0.002, mat="brass")
 
 
 def hand_sculpt(L, side):
@@ -579,8 +592,12 @@ def beard_design(S_body, L, H, seed=29):
         root = hc + d * r
         nrm = S_body.grad(root[None])[0]
         az, el = _azel(d)
-        key = "C" if abs(math.degrees(az)) < 26 else ("L" if az > 0 else "R")
-        g = G[key] + V(rng.uniform(-0.012, 0.012), 0, rng.uniform(-0.006, 0.01))
+        # r2: gather targets blend continuously C -> side so the locks form one closed fan (no V-gap under the chin)
+        side = "L" if az > 0 else "R"
+        tb = float(np.clip((abs(math.degrees(az)) - 10.0) / 42.0, 0, 1))
+        tb = tb * tb * (3 - 2 * tb)
+        g = G["C"] * (1 - tb) + G[side] * tb + V(rng.uniform(-0.01, 0.01), 0, rng.uniform(-0.006, 0.01))
+        g = g + S_body.grad(g[None])[0] * (0.012 * math.sin(math.pi * tb))
         bulk = 0.03 + 0.018 * math.cos(az) + rng.uniform(-0.004, 0.006)
         ctl = root + nrm * bulk + down * 0.045 + V(0, -0.012, 0)
         th = rng.uniform(0.016, 0.024)
@@ -664,7 +681,10 @@ def beard_design(S_body, L, H, seed=29):
     # solid core volume under the clumps: no see-through gaps between locks (critic rule), bulges forward
     core = [([H(0, -0.068, -0.142), H(0, -0.098, -0.185), (H(0, -0.098, -0.185) + G["C"]) / 2, G["C"]],
              [0.024, 0.04, 0.034, 0.022])]
-    for sx, key in ((1, "L"), (-1, "R")):
+    for sx, key in ((1, "L"), (-1, "R")):        # r2: fill the fan between the centre and side gathers
+        mid = (G["C"] + G[key]) / 2
+        core.append(([H(sx * 0.03, -0.085, -0.15), H(sx * 0.036, -0.1, -0.19), (H(sx * 0.036, -0.1, -0.19) + mid) / 2,
+                      mid], [0.026, 0.036, 0.032, 0.024]))
         core.append(([H(sx * 0.064, -0.02, -0.08), H(sx * 0.064, -0.06, -0.14), (H(sx * 0.06, -0.075, -0.17) + G[key]) / 2,
                       G[key]], [0.018, 0.028, 0.026, 0.019]))
     return clumps, braid, rings, lines, dict(n_mass=n_mass, n_face=n_face, G=G, core=core)
@@ -735,18 +755,18 @@ PAL = dict(
     skin=shaders.srgb(214, 138, 100), skin_warm=shaders.srgb(210, 92, 76), skin_cool=shaders.srgb(140, 100, 90),
     lips=shaders.srgb(150, 66, 58), scar=shaders.srgb(222, 160, 136), skin_rough=0.6,
     iris=shaders.srgb(70, 120, 150), sclera=shaders.srgb(224, 214, 200),
-    hair=shaders.srgb(132, 36, 10), hair_tip=shaders.srgb(176, 66, 20), hair_hi=shaders.srgb(226, 128, 70),
+    hair=shaders.srgb(160, 50, 16), hair_tip=shaders.srgb(200, 86, 30), hair_hi=shaders.srgb(226, 128, 70),
     hair_sheen=0.16, hair_rough=0.74, hair_hi_amt=0.08,
     brow=shaders.srgb(120, 38, 14), brow_hi=shaders.srgb(170, 70, 34), brow_hi_amt=0.05, brow_rough=0.85,
     leather=shaders.srgb(40, 27, 20), leather_worn=shaders.srgb(82, 58, 42),
     leather_dark=shaders.srgb(24, 18, 15), leather_dark_worn=shaders.srgb(56, 44, 36),
     bronze=shaders.srgb(196, 112, 64), bronze_patina=shaders.srgb(64, 150, 122), bronze_patina_amt=0.45,
     iron=shaders.srgb(78, 80, 86), iron_patina=shaders.srgb(70, 46, 34),
-    mail=shaders.srgb(176, 178, 184), mail_rust=shaders.srgb(96, 62, 42),
+    mail=shaders.srgb(134, 136, 144), mail_rust=shaders.srgb(96, 62, 42),
     copper=shaders.srgb(206, 104, 58), copper_hi=shaders.srgb(246, 170, 116),
     copper_patina=shaders.srgb(64, 158, 128), copper_patina_amt=0.45,
     brass=shaders.srgb(226, 176, 84), brass_patina=shaders.srgb(70, 136, 112), brass_patina_amt=0.25,
-    quilt=shaders.srgb(34, 74, 66), fur=shaders.srgb(58, 46, 38), fur_root=shaders.srgb(22, 18, 16),
+    quilt=shaders.srgb(34, 74, 66), fur=shaders.srgb(50, 40, 33), fur_root=shaders.srgb(22, 18, 16),
     fur_tip=shaders.srgb(120, 102, 84),
     horn=shaders.srgb(222, 206, 172), horn_tip=shaders.srgb(70, 58, 46),
     cloth=shaders.srgb(44, 32, 26), sole=shaders.srgb(28, 22, 18),
@@ -761,7 +781,7 @@ def p_mail(c, pal):
     rust = np.clip(0.8 * shaders.smooth01(c.cav, 0.05, 0.5) + 0.3 * shaders.smooth01(n1, 0.35, 0.85), 0, 1)
     rgb = shaders.mix(rgb, pal["mail_rust"], 0.5 * rust)
     rgb = shaders.mix(rgb, rgb * 0.45, 0.55 * c.cav)
-    metal = 0.72 * (1 - 0.6 * rust)
+    metal = 0.6 * (1 - 0.6 * rust)
     return shaders.out(c.n, rgb, np.clip(0.42 + 0.1 * n1 + 0.25 * rust, 0.2, 0.9), metal)
 
 
@@ -1012,8 +1032,32 @@ def skin_all(args, arm, L, H, S, body_lo, hands_lo, kilt_lo, beard_lo, g_c):
     rigid = skin.rigid_components(body_lo, np.isin(vm, metal_ids))
     body_bones = [b.name for b in arm.data.bones if b.use_deform and not b.name.startswith(("kilt_", "hair_",
                                                                                               "beard_"))]
-    body_W = skin.skin(body_lo, arm, method=args.skin, S=S, allowed=body_bones,
-                       overrides=[(head_mask(L, H), "head"), (crotch_mask, "hips")] +
+    fur_v = (vm == S.materials.index("fur")).astype(float)
+    hm = head_mask(L, H)
+
+    def head_no_fur(P):                   # r3: the mantle's neck roll was forced to 'head' (clavicle<->head tears)
+        return hm(P) * (1.0 - fur_v)
+
+    def body_post(P, names, W):
+        """r3 (engine skinCheck: thigh<->upperarm / spine<->upperarm tears on the barrel flanks): below the armpit
+        the flank is equidistant to spine, thigh and upperarm bones -> strip arm weights from the torso volume
+        and thigh weights above the belt; renormalise onto the spine chain."""
+        W = W.copy()
+        ax = np.abs(P[:, 0])
+        flank = np.clip((0.95 - P[:, 2]) / 0.05, 0, 1) * np.clip((0.33 - ax) / 0.04, 0, 1)
+        for nm in names:
+            if nm.startswith(("upperarm_", "forearm_")):
+                W[:, names.index(nm)] *= (1.0 - flank)
+        above = np.clip((P[:, 2] - 0.70) / 0.06, 0, 1)
+        for nm in ("thigh_L", "thigh_R"):
+            if nm in names:
+                W[:, names.index(nm)] *= (1.0 - above)
+        tot = W.sum(1)
+        fb = names.index("spine") if "spine" in names else names.index("hips")
+        W[tot < 1e-6, fb] = 1.0
+        return W / np.maximum(W.sum(1, keepdims=True), 1e-9)
+    body_W = skin.skin(body_lo, arm, method=args.skin, S=S, allowed=body_bones, post=body_post,
+                       overrides=[(head_no_fur, "head"), (crotch_mask, "hips")] +
                                  [(wrist_mask(L, s, beyond=0.03), "hand_" + s) for s in ("L", "R")],
                        rigid=rigid)
     for s in ("L", "R"):
@@ -1040,6 +1084,123 @@ def skin_all(args, arm, L, H, S, body_lo, hands_lo, kilt_lo, beard_lo, g_c):
 
 
 # ============================================================================ build
+# ---- QA helpers ported from build_hero_seraphine.py r2 (UV fold repair + geometry QA)
+def uv_overlap_faces(ob, freg=None, res=1024, min_dist=0.03):
+    """Faces whose UVs land on the same texel as a face >= min_dist away in 3D (within the same region when freg is
+    given -- regions are unpacked and overlap each other before packing). r2: the angle-based unwrap folded the
+    shoulder-yoke / pauldron-top charts over the arm & neck skin -> the bake wrote skin into the yoke = the
+    'torn shards' look (albedo confetti) the critic saw."""
+    me = ob.data
+    ls, lt, lv, uv, lf = pipeline.loop_arrays(ob)
+    co = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    nf = len(ls)
+    T = np.stack([ls, ls + 1, ls + 2], 1)
+    U = uv[T]
+    C = co[lv[T]].mean(1)
+    bs = np.array([(a, b, 1 - a - b) for a in np.linspace(0.05, 0.9, 5) for b in np.linspace(0.05, 0.9 - a, 3)])
+    groups = [np.arange(nf)] if freg is None else [np.nonzero(freg == r)[0] for r in np.unique(freg)]
+    bad = np.zeros(nf, bool)
+    for g in groups:
+        if len(g) < 2:
+            continue
+        Ug = U[g]
+        lo = Ug.reshape(-1, 2).min(0)
+        span = max(float((Ug.reshape(-1, 2).max(0) - lo).max()), 1e-9)
+        R = res if freg is None else 512
+        px = np.einsum("sk,fkd->fsd", bs, (Ug - lo) / span)
+        ij = np.clip((px * R).astype(np.int64), 0, R - 1)
+        key = (ij[..., 1] * R + ij[..., 0]).reshape(-1)
+        fid = np.repeat(g, len(bs))
+        o = np.argsort(key, kind="stable")
+        k2, f2 = key[o], fid[o]
+        first = np.r_[True, k2[1:] != k2[:-1]]
+        f0 = f2[first][np.cumsum(first) - 1]
+        far = np.linalg.norm(C[f2] - C[f0], axis=1) > min_dist
+        bad[f2[far]] = True
+        bad[f0[far]] = True
+    return bad
+
+
+def fix_uv_overlaps(ob, freg, cfg):
+    """Re-chart folded faces (+1 ring) of each region with smart project at that region's density."""
+    isl, _ = pipeline.uv_islands(ob)
+    ls = np.empty(len(ob.data.polygons), np.int32)
+    ob.data.polygons.foreach_get("loop_start", ls)
+    bad = uv_overlap_faces(ob, isl[ls])      # folds inside one chart (charts overlap each other before packing)
+    if not bad.any():
+        return 0
+    me = ob.data
+    ls, lt, lv, uv, lf = pipeline.loop_arrays(ob)
+    T = lv[np.stack([ls, ls + 1, ls + 2], 1)]
+    vb = np.zeros(len(me.vertices), bool)
+    vb[T[bad].reshape(-1)] = True
+    ring = vb[T].any(1)
+    n = 0
+    for r in np.unique(freg[ring]):
+        m = ring & (freg == r)
+        pipeline.smart_project_faces(ob, m, angle=60.0)
+        pipeline.normalize_density(ob, m, cfg.get(int(r), {}).get("density", 1.0))
+        n += int(m.sum())
+    pipeline.log(f"{ob.name}: re-charted {n} folded faces ({int(bad.sum())} overlapping)")
+    return n
+
+
+def geom_qa(ob):
+    """r2 geometry QA (critic r1: torn shards): loose components, boundary edges (holes), non-manifold edges,
+    inconsistently wound edges (flipped normals), degenerate faces, signed volume (inverted = negative), and
+    whether mesh.validate() had to repair anything."""
+    me = ob.data
+    ls = np.empty(len(me.polygons), np.int32)
+    lt = np.empty(len(me.polygons), np.int32)
+    me.polygons.foreach_get("loop_start", ls)
+    me.polygons.foreach_get("loop_total", lt)
+    lv = np.empty(len(me.loops), np.int32)
+    me.loops.foreach_get("vertex_index", lv)
+    lf = np.repeat(np.arange(len(ls)), lt)
+    nxt = np.arange(len(lv)) + 1
+    last = np.zeros(len(lv), bool)
+    last[ls + lt - 1] = True
+    nxt[last] = ls[lf[last]]
+    a, b = lv, lv[nxt]
+    key = np.minimum(a, b).astype(np.int64) * (1 << 32) + np.maximum(a, b)
+    u, inv, cnt = np.unique(key, return_inverse=True, return_counts=True)
+    fwd = np.bincount(inv, weights=(a < b).astype(float), minlength=len(u))
+    manifold = cnt == 2
+    flipped = int((manifold & ((fwd == 0) | (fwd == 2))).sum())
+    co = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    tri = lt == 3
+    T = lv[np.stack([ls, ls + 1, ls + 2], 1)[tri]]
+    P0, P1, P2 = co[T[:, 0]], co[T[:, 1]], co[T[:, 2]]
+    area = 0.5 * np.linalg.norm(np.cross(P1 - P0, P2 - P0), axis=1)
+    vol = float(np.einsum("ij,ij->i", P0, np.cross(P1, P2)).sum() / 6.0)
+    # components over shared vertices
+    E = np.stack([a, b], 1)
+    lab = np.arange(len(me.vertices))
+    for _ in range(4000):
+        m = np.minimum(lab[E[:, 0]], lab[E[:, 1]])
+        new = lab.copy()
+        np.minimum.at(new, E[:, 0], m)
+        np.minimum.at(new, E[:, 1], m)
+        new = new[new]
+        if np.array_equal(new, lab):
+            break
+        lab = new
+    used = np.unique(lv)
+    comps, ccnt = np.unique(lab[used], return_counts=True)
+    me2 = me.copy()
+    repaired = bool(me2.validate(verbose=False))
+    bpy.data.meshes.remove(me2)
+    r = dict(components=int(len(comps)), smallest_component_verts=int(ccnt.min()) if len(ccnt) else 0,
+             boundary_edges=int((cnt == 1).sum()), nonmanifold_edges=int((cnt > 2).sum()), flipped_edges=flipped,
+             degenerate_faces=int((area < 1e-10).sum()), signed_volume_m3=round(vol, 5), validate_repaired=repaired)
+    pipeline.log(f"geom QA {ob.name}: " + json.dumps(r))
+    return r
+
+
 def drop_islands(ob, h, min_verts=64):
     """Delete loose mesh islands smaller than min_verts (scaled to the polygonize step h vs 3.6 mm)."""
     import bmesh
@@ -1133,6 +1294,11 @@ def build(args):
                                 clean=lambda o: drop_islands(o, 0.0024, min_verts=40))
     beard_attrs(beard_lo, beard_meta)
     los = [body_lo, hands_lo["L"], hands_lo["R"], kilt_lo, beard_lo]
+    for o in los:                         # post-decimation stray tris (Seraphine r2)
+        drop_islands(o, 0.0036, min_verts=24)
+        o.data.validate()
+    report["geom_qa"] = {o.name: geom_qa(o) for o in los}
+    pipeline.log("geom QA: " + json.dumps(report["geom_qa"]))
     his = [body_hi, head_hi, hands_hi["L"], hands_hi["R"], kilt_hi, beard_hi]
     for o in los:
         report["parts"][o.name] = meshutil.tri_count(o)
@@ -1175,6 +1341,7 @@ def build(args):
     cfg[face_id] = dict(axis=None, ref=None, density=FACE_DENSITY)
     cfg[hid].update(density=1.2, ref=V(0, 1, 0), halves=False)
     pipeline.region_unwrap(body_lo, freg, cfg)
+    report["uv_refolded"] = sum(fix_uv_overlaps(body_lo, freg, cfg) for _ in range(3))
     for s in ("L", "R"):
         o = hands_lo[s]
         allf = np.ones(len(o.data.polygons), bool)
@@ -1188,6 +1355,8 @@ def build(args):
     pipeline.normalize_density(beard_lo, allf, 0.95)
     fill = pipeline.pack_atlas_shape(los, margin_px=6 if not fast else 4, res=res)
     report["uv_fill"] = fill
+    report["uv_overlap_after_pack"] = int(uv_overlap_faces(body_lo).sum())
+    pipeline.log(f"UV overlap after pack (body_lo faces): {report['uv_overlap_after_pack']}")
     pipeline.log(f"UV atlas {time.time()-t:.1f}s")
 
     # ---------------------------------------------------------------- paint

@@ -1,5 +1,6 @@
 // Ashen Marauder: the grunt (Heninger/Longmoan analogue). Club/mace; colour tiers raise HP + aggression.
-// Placeholder visuals until an art agent ships public/assets/models/enemy_marauder.glb.
+// Visuals (enemies-art-1): enemy_marauder.glb = the untiered/straw grunt; each tier has its own GLB (colour AND gear
+// escalation) + weapon GLB via src/assets/manifest.js: straw club, rust mace, violet flanged mace, iron spiked mace.
 export default {
   id: 'marauder',
   name: 'Ashen Marauder',
@@ -29,10 +30,10 @@ export default {
     },
   },
   tiers: {
-    straw: { hp: 26, palette: { cloth: '#8b7f4a' }, ai: { aggression: 0.4 } },
-    rust: { hp: 40, palette: { cloth: '#8a3f22', armor: '#6b2d18' }, ai: { aggression: 0.65, reaction: 12 } },
-    violet: { hp: 52, speed: 2.8, palette: { cloth: '#553070', armor: '#3a2250' }, ai: { aggression: 0.75, reaction: 10 } },
-    iron: { hp: 70, palette: { cloth: '#50545c', armor: '#3a3e46' }, style: { hair: 'none', helm: 'cap', armor: 'plate', bracers: 'metal', pants: true, pauldron: 'both' }, ai: { aggression: 0.85, reaction: 8 } },
+    straw: { asset: 'enemy_marauder_straw', weapon: 'club', hp: 26, palette: { cloth: '#8b7f4a' }, ai: { aggression: 0.4 } },
+    rust: { asset: 'enemy_marauder_rust', weapon: 'mace', hp: 40, palette: { cloth: '#8a3f22', armor: '#6b2d18' }, ai: { aggression: 0.65, reaction: 12 } },
+    violet: { asset: 'enemy_marauder_violet', weapon: 'mace', hp: 52, speed: 2.8, palette: { cloth: '#553070', armor: '#3a2250' }, ai: { aggression: 0.75, reaction: 10 } },
+    iron: { asset: 'enemy_marauder_iron', weapon: 'mace', hp: 70, palette: { cloth: '#50545c', armor: '#3a3e46' }, style: { hair: 'none', helm: 'cap', armor: 'plate', bracers: 'metal', pants: true, pauldron: 'both' }, ai: { aggression: 0.85, reaction: 8 } },
   },
   score: { hit: 10, ko: 200 },
 };

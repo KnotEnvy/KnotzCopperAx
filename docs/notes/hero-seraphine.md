@@ -57,3 +57,16 @@ chain), kilt_[FBLR]_N only -> braid = hair_1..5, sash tails live on the kilt_L c
   `fix_uv_overlaps` (per-region fold detection after region_unwrap -> smart-project those faces +1 ring at the
   region density) + post-pack overlap log. New `--stage uv` QA stage (no HI/bake) -> progress/tmp/sera_uv.log.
   Private server now :5157 (scratchpad vite.sera2.config.mjs); 5183/5186 were taken.
+- [ckpt r2-3] (resumed session) fold detection now per UV ISLAND (region-level check flagged smart-project charts
+  that overlap only before packing -> refold count grew 4.7k->8k). Now converges: 1671 -> 10 -> 0. Post-pack
+  overlap @1024 321 / @2048 87 / @4096 16 = texel-adjacency at the margin, not folds (shoulder cluster gone).
+  New `geom_qa()` (components, boundary/non-manifold/flipped edges, degenerate faces, signed volume, validate)
+  -> report["geom_qa"] for every LO part + body_hi. Found kilt_lo 12 + hair_lo 3 stray 3-vert tris after
+  decimation -> post-LO `drop_islands(min_verts=24)` + validate. Now all LO parts: 0 boundary / 0 non-manifold /
+  0 flipped / 0 degenerate, body 1 component. Release#3 -> progress/tmp/sera_rel3.log (started 19:3x).
+- [ckpt r2-4] Face appeal (clay preview): eyes were pits with a bead at the bottom + a round 'third eye' pit between
+  the brows (nasion sub cut through the brow). Eyes 5 mm forward in a wide shallow almond socket, upper lid lower
+  (open_up 4.8 mm), nasion sub removed, brow paint overpainted with fine strokes (lib zebra period 7 mm).
+  Release#3 restarted with these (19:5x) -> progress/tmp/sera_rel3.log. NOTE: `taskkill /IM blender.exe` also
+  killed a second blender pid 85268 that may have been another agent's job -- never use /IM again, kill by PID.
+- release#3 relaunch detached pid 89628 (first run died EXIT 127 at kilt_hi attrs -- external kill?)

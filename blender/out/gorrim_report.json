@@ -1,0 +1,188 @@
+{
+  "asset": "hero_gorrim",
+  "device": "OPTIX",
+  "fast": true,
+  "res": 1024,
+  "parts": {
+    "body_lo": 14800,
+    "hand_lo_L": 1150,
+    "hand_lo_R": 1150,
+    "kilt_lo": 2400,
+    "beard_lo": 7400
+  },
+  "islands_dropped": 18,
+  "geom_qa": {
+    "body_lo": {
+      "components": 1,
+      "smallest_component_verts": 7390,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.17261,
+      "validate_repaired": false
+    },
+    "hand_lo_L": {
+      "components": 1,
+      "smallest_component_verts": 575,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00075,
+      "validate_repaired": false
+    },
+    "hand_lo_R": {
+      "components": 1,
+      "smallest_component_verts": 575,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00075,
+      "validate_repaired": false
+    },
+    "kilt_lo": {
+      "components": 1,
+      "smallest_component_verts": 1200,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00618,
+      "validate_repaired": false
+    },
+    "beard_lo": {
+      "components": 2,
+      "smallest_component_verts": 201,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.0042,
+      "validate_repaired": false
+    }
+  },
+  "tris_total": 26900,
+  "uv_refolded": 1130,
+  "uv_fill": 0.4084044899580449,
+  "uv_overlap_after_pack": 257,
+  "textures": {
+    "albedo": [
+      1024,
+      1024
+    ],
+    "orm": [
+      1024,
+      1024
+    ],
+    "normal": [
+      1024,
+      1024
+    ]
+  },
+  "stretch_qa": {
+    "arms_down": {
+      "bad": 0,
+      "soft": 65,
+      "where": null,
+      "pairs": {
+        "thigh_L <-> upperarm_L": 27,
+        "thigh_R <-> upperarm_R": 22,
+        "spine <-> upperarm_R": 6,
+        "spine <-> upperarm_L": 3,
+        "upperarm_L <-> upperarm_L": 3,
+        "upperarm_R <-> upperarm_R": 3
+      }
+    },
+    "reach": {
+      "bad": 39,
+      "soft": 205,
+      "where": [
+        -0.003,
+        0.001,
+        0.796
+      ],
+      "pairs": {
+        "spine <-> upperarm_L": 29,
+        "spine <-> upperarm_R": 27,
+        "thigh_L <-> upperarm_L": 27,
+        "clavicle_L <-> head": 24,
+        "thigh_R <-> upperarm_R": 22,
+        "clavicle_R <-> head": 16
+      }
+    },
+    "overhead": {
+      "bad": 37,
+      "soft": 196,
+      "where": [
+        -0.003,
+        -0.002,
+        0.796
+      ],
+      "pairs": {
+        "spine <-> upperarm_R": 27,
+        "spine <-> upperarm_L": 27,
+        "thigh_L <-> upperarm_L": 27,
+        "thigh_R <-> upperarm_R": 22,
+        "clavicle_R <-> head": 14,
+        "clavicle_L <-> head": 14
+      }
+    },
+    "kick": {
+      "bad": 0,
+      "soft": 101,
+      "where": null,
+      "pairs": {
+        "hips <-> hips": 35,
+        "thigh_L <-> upperarm_L": 25,
+        "hips <-> thigh_L": 12,
+        "kilt_F_3 <-> thigh_R": 9,
+        "kilt_B_3 <-> thigh_L": 7,
+        "kilt_B_3 <-> thigh_R": 5
+      }
+    },
+    "crouch": {
+      "bad": 0,
+      "soft": 104,
+      "where": null,
+      "pairs": {
+        "thigh_L <-> upperarm_L": 26,
+        "thigh_R <-> upperarm_R": 21,
+        "spine <-> spine": 14,
+        "hips <-> thigh_L": 13,
+        "hips <-> thigh_R": 10,
+        "neck <-> spine": 6
+      }
+    },
+    "twist": {
+      "bad": 0,
+      "soft": 216,
+      "where": null,
+      "pairs": {
+        "clavicle_R <-> head": 47,
+        "clavicle_L <-> head": 45,
+        "thigh_L <-> upperarm_L": 27,
+        "thigh_R <-> upperarm_R": 22,
+        "neck <-> spine": 17,
+        "head <-> neck": 14
+      }
+    },
+    "split": {
+      "bad": 0,
+      "soft": 95,
+      "where": null,
+      "pairs": {
+        "thigh_L <-> upperarm_L": 24,
+        "thigh_R <-> upperarm_R": 19,
+        "kilt_B_3 <-> thigh_R": 10,
+        "kilt_B_3 <-> thigh_L": 9,
+        "kilt_F_3 <-> thigh_R": 9,
+        "hips <-> hips": 8
+      }
+    }
+  },
+  "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\hero_gorrim.glb",
+  "glb_mb": 2.369236,
+  "seconds": 1427.1540231704712
+}

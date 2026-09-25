@@ -94,3 +94,20 @@ Architecture (all src/magic):
 - energyHammer compiles its shader on the first Thunder Anvil (possible 1-frame hitch): pre-warm in preload.
 - Knot Surge bonus hit lands while many foes are already down (rejected) — schedule it before the spells' finals.
 - Cut-in inset draw calls are not in __KCA.info (Renderer resets info after); magic.mjs adds cutIn.lastCalls.
+
+## Round 3 (critic r2 FAIL 7.2: Thunder Anvil hammer read as a flat box/placeholder)
+- energyHammer (meshes.js) rebuilt: head = LatheGeometry dwarf war-hammer (flared octagonal-ish striking faces,
+  waist, centre collar) + tapered haft + pommel; shader = glassy storm CAGE (dim violet core alpha ~0.1, cel rim
+  bands, thin ink outline, bright jagged axial bolt ribs re-jagged at 20 Hz + face rings, spiral haft wrap),
+  premultiplied OVER, FrontSide. Gorrim T3: uCol=pal.tail (violet), uHot=pal.hot; + vertical cage bolts flickering
+  on a ring around the head while it forms/slams. Evidence: progress/shots/magic-vfx/r5/gor_t3c/sheet.png.
+- Private server: scratchpad/vite.magic-r3.config.mjs port 5214 (5193/5197 are taken by others).
+- Sweep script: scratchpad/magic_sweep_r5.sh → progress/shots/magic-vfx/r5/sweep/<hero>_t<n>/sheet.png
+- Sweep r3 (all 13 tiers, 45 frames @66 ms, sheets progress/shots/magic-vfx/r5/sweep/{A_brann,B_ser,C_ser,D_gor,E_fix}.png):
+  0 page/console errors. Other fixes from the sweep: (1) storm 'star' emblem centre read as a flat pale disc → the
+  mask now has 8 zig-zag facet spokes + inner ring cut out (ink lines inside the shape via the rim band);
+  (2) Seraphine T4 Inferno Wave: whole-screen tan wash + additive white wall → wave CREST = ranks of ink-rimmed
+  pillar emblems every 0.1 s (3 lanes/dir), additive tongues 6→4 lanes at intensity 3→0.5, flash 0.25→0.05.
+  Note: PostFX.pulse decays on render frameDt, so under capture's manual clock a pulse lingers far longer than in
+  play (was the "stuck" wash) — keep spell flashes small. Draw calls ~180.
+- Open: Inferno Wave still blooms warm where crest emblems overlap near the caster; brann/gorrim t1–2 fine.

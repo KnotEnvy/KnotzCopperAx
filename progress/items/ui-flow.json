@@ -3,12 +3,13 @@
   "title": "UI + game flow screens",
   "wave": "B",
   "status": "critic",
-  "iter": 2,
+  "iter": 3,
   "score": 6.7,
   "verdict": "FAIL",
   "gap": "Map screen label/icon collision: the Eaglespine Skies stage label is overlapped by the mountain-range glyph linework and the red route dash/X-marker cuts straight through the letters (reads as 'EAGLESRINE SKIES' at a glance) -- the same overlay-collision defect class that failed round 1 on HUD/tally/ranking (now fixed there) has resurfaced unaddressed on the map screen. Give the stage label a clear halo/backdrop or offset it below the icon cluster so route lines and mountain strokes never cross the glyphs.",
   "note": "r2: overlay collisions fixed (in-slot CONTINUE, tally rating plaque column, ranking PERFECT seal footer); arcade stage plate 1-9; difficulty drives AI tokens; sculpted skeletal-hand GLB; resolution-scaled UI zoom; audit 1280/1920 clean; ui-flow scenario 28/28",
   "shots": [
+    "progress/shots/ui-flow/r3/b_map_5_1600x900/shot.png",
     "progress/shots/ui-flow-critic/r1/map/shot.png",
     "progress/shots/ui-flow/r2b/audit3/sheet_1920x1080.png",
     "progress/shots/ui-flow-critic/r1/flow/07_hud.png",
@@ -45,5 +46,5 @@
     }
   ],
   "created": "2026-09-24T12:09:13.233Z",
-  "updated": "2026-09-24T19:20:47.909Z"
+  "updated": "2026-09-24T23:40:51.110Z"
 }

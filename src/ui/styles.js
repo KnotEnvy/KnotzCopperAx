@@ -304,6 +304,8 @@ const CSS = `
 /* ---------- tally */
 .kca-tally .kca-panel { padding: 26px 50px 22px; width: 820px; display: flex; flex-direction: column; gap: 6px; animation: kca-in .4s ${EASE}; }
 .kca-tally .hd { text-align: center; } .kca-tally .hd .k .forge { height: 22px; } .kca-tally .hd .m .forge { height: 50px; }
+.kca-tally .hd .k, .kca-hs .hd .k { line-height: 0; margin-bottom: 9px; } .kca-tally .hd { margin-bottom: 12px; } .kca-hs .hd .forge { display: block; margin: 0 auto; }
+.kca-tally .hd .m .forge, .kca-hs .hd > .forge { display: block; margin: 0 auto; }
 .kca-tcols { display: grid; gap: 40px; margin-top: 6px; }
 .kca-tally .kca-panel.duo { width: min(1160px, 94vw); }
 .kca-tally .kca-panel.duo .kca-trow { font-size: 15px; letter-spacing: .12em; }
@@ -332,10 +334,14 @@ const CSS = `
 @keyframes kca-unroll { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
 .kca-map svg.mapsvg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .kca-map .route { stroke-dasharray: 3000; stroke-dashoffset: 3000; }
-.kca-map .cap { position: absolute; left: 0; right: 0; bottom: 5%; text-align: center; }
-.kca-map .cap .k { font-size: 15px; letter-spacing: .5em; color: #5a3010; font-variant: small-caps; }
+.kca-map .cap { position: absolute; left: 0; right: 0; bottom: 3.5%; text-align: center; pointer-events: none; }
+.kca-map .cap::before, .kca-map .title::before { content: ''; position: absolute; left: 50%; top: 50%; width: 760px; height: 150%; transform: translate(-50%, -50%); z-index: -1;
+  background: radial-gradient(closest-side, rgba(234,217,176,.98) 62%, rgba(234,217,176,.9) 76%, rgba(234,217,176,0) 100%); }
+.kca-map .cap, .kca-map .title { isolation: isolate; }
+.kca-map .cap .k { font-size: 15px; letter-spacing: .5em; color: #5a3010; font-variant: small-caps; margin-bottom: 6px; }
 .kca-map .cap .forge { height: 52px; filter: drop-shadow(0 2px 1px rgba(60,20,0,.5)); }
-.kca-map .title { position: absolute; top: 5%; left: 0; right: 0; text-align: center; } .kca-map .title .forge { height: 34px; }
+.kca-map .title { position: absolute; top: 5%; left: 0; right: 0; text-align: center; padding: 6px 0; }
+.kca-map .title::before { width: 860px; height: 170%; } .kca-map .title .forge { height: 34px; }
 
 /* ---------- ranking (YOUR STRENGTH) */
 .kca-rank { background: radial-gradient(ellipse at 50% 30%, #1e1008, #070302 80%); display: grid; place-items: center; }

@@ -5,7 +5,7 @@
 //   const f = rockField(vfx, 'spike'|'column'|'boulder'|'fist', { glow: '#7cff9a' })
 //   f.add({ pos:{x,y,z}, scale:[sx,sy,sz], yaw, tilt:[x,z], rise, hold, sink, delay, vel:[..], gravity, spin:[..],
 //           onLand(inst), sinkDepth }) → inst      (rise: seconds to erupt out of the ground; sink: crumble back down)
-//   f.glow(v)   vein emissive (0..)       energyHammer(vfx) → { mesh, material } (additive shader, uniform uT/uA)
+//   f.glow(v)   vein emissive (0..)       energyHammer() → { mesh, material } (lathed storm-cage hammer, uniforms uT/uA/uCol/uHot/uInk)
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -187,31 +187,54 @@ export function rockField(vfx, kind, { glow = '#8dff9e' } = {}) {
   return f;
 }
 
-/** Additive lightning-hammer mesh (Thunder Anvil): box head + haft with a crackling energy shader. */
+/** Storm-hammer mesh (Thunder Anvil). The head is a LATHED dwarf war-hammer (flared octagonal striking faces, pinched
+ *  waist, centre collar), never a box; the shader draws it as a toon-banded storm CAGE: dim violet core, cel rim bands,
+ *  a thin ink outline, and a crackling bolt lattice (8 jagged axial ribs + face rings, spiral-wrapped haft). */
 export function energyHammer() {
-  const head = new THREE.BoxGeometry(3.4, 1.7, 1.7, 6, 3, 3);
-  const haft = new THREE.CylinderGeometry(0.22, 0.26, 4.6, 8, 8); haft.translate(0, 3.1, 0);
-  const pom = new THREE.OctahedronGeometry(0.45, 0); pom.translate(0, 5.5, 0);
-  const geo = mergeGeometries([head.toNonIndexed(), haft.toNonIndexed(), pom.toNonIndexed()]);
+  const P = [[0, -1.9], [0.62, -1.9], [0.86, -1.8], [0.98, -1.58], [0.98, -1.22], [0.84, -1.04], [0.74, -0.8], [0.7, -0.42],
+    [0.8, -0.3], [0.82, 0], [0.8, 0.3], [0.7, 0.42], [0.74, 0.8], [0.84, 1.04], [0.98, 1.22], [0.98, 1.58], [0.86, 1.8], [0.62, 1.9], [0, 1.9]];
+  const head = new THREE.LatheGeometry(P.map(([r, y]) => new THREE.Vector2(r, y)), 16);
+  head.rotateZ(Math.PI / 2); head.rotateX(Math.PI / 16);
+  const haft = new THREE.CylinderGeometry(0.2, 0.25, 4.6, 12, 10); haft.translate(0, 3.1, 0);
+  const pom = new THREE.OctahedronGeometry(0.42, 1); pom.scale(1, 1.3, 1); pom.translate(0, 5.6, 0);
+  const strip = (g) => { const n = g.toNonIndexed(); for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); return n; };
+  const geo = mergeGeometries([strip(head), strip(haft), strip(pom)]);
   const material = new THREE.ShaderMaterial({
-    uniforms: { uT: { value: 0 }, uA: { value: 0 }, uCol: { value: new THREE.Color('#58c8ff') }, uHot: { value: new THREE.Color('#e8f8ff') } },
-    vertexShader: `varying vec3 vP; varying vec3 vN; varying vec3 vV;
-      void main(){ vP = position; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform float uT; uniform float uA; uniform vec3 uCol; uniform vec3 uHot; varying vec3 vP; varying vec3 vN; varying vec3 vV;
+    uniforms: { uT: { value: 0 }, uA: { value: 0 }, uCol: { value: new THREE.Color('#4a28e0') }, uHot: { value: new THREE.Color('#bfeaff') },
+      uInk: { value: new THREE.Color('#05031c') } },
+    vertexShader: `varying vec3 vP; varying vec3 vN; varying vec3 vV; varying vec2 vUv;
+      void main(){ vP = position; vUv = uv; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform float uT; uniform float uA; uniform vec3 uCol; uniform vec3 uHot; uniform vec3 uInk; varying vec3 vP; varying vec3 vN; varying vec3 vV; varying vec2 vUv;
       float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,45.164))) * 43758.5453); }
       float n3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
         return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),
                    mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
+      float line(float d, float w){ return 1.0 - smoothstep(w, w * 2.4, d); }
       void main(){
-        float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.0);
-        float n = n3(vP * 2.3 + vec3(0.0, uT * 6.0, uT * 2.0));
-        float veins = 1.0 - smoothstep(0.0, 0.07, abs(n - 0.5));
-        float flick = 0.75 + 0.25 * sin(uT * 70.0 + vP.y * 3.0);
-        vec3 c = uCol * (0.25 + fres * 1.6) + uHot * veins * 2.2 * flick;
-        float a = uA * clamp(0.18 + fres * 0.9 + veins, 0.0, 1.0);
-        gl_FragColor = vec4(c * a, a * 0.25);
+        float fres = 1.0 - abs(dot(normalize(vN), normalize(vV)));
+        float haft = step(1.0, vP.y);
+        float t = floor(uT * 20.0);                       // bolts re-jag at 20 Hz (hand-drawn crackle, not a smooth warp)
+        // head: 8 jagged axial ribs + rings at the flares/collar; haft: a double spiral wrap
+        float along = mix(vP.x, vP.y, haft);
+        float jit = (n3(vec3(along * 7.0, vUv.x * 8.0, t)) - 0.5) * 0.9 + (abs(fract(along * 2.6 + t * 0.37) - 0.5) - 0.25) * 0.5;
+        float rib = abs(fract(vUv.x * mix(8.0, 3.0, haft) + jit + mix(0.0, along * 0.9, haft)) - 0.5);
+        float ribs = line(0.5 - rib, 0.016);
+        float ax = abs(vP.x);
+        float rings = (1.0 - haft) * line(min(min(abs(ax - 1.22), abs(ax - 1.58)), abs(ax - 0.36)) + (n3(vec3(vUv.x * 40.0, t, 1.0)) - 0.5) * 0.05, 0.012);
+        float gate = step(0.38, n3(vec3(along * 1.6 - uT * 11.0, vUv.x * 8.0, 3.0)));   // crackle travels along the ribs
+        float lat = max(ribs * gate, rings * (0.55 + 0.45 * gate));
+        // toon bands: dim core, bright storm rim band, thin ink outline at the silhouette
+        float band = fres < 0.45 ? 0.1 : (fres < 0.72 ? 0.35 : 1.0);
+        float ink = smoothstep(0.84, 0.9, fres);
+        vec3 body = mix(uCol * 0.6, mix(uCol, uHot, 0.35), step(0.7, fres)) * (0.35 + band);
+        float a = 0.1 + band * 0.5;
+        vec3 c = body * a;
+        c = mix(c, uInk, ink); a = mix(a, 0.95, ink);
+        float flick = 0.8 + 0.2 * sin(uT * 60.0 + along * 4.0);
+        c += mix(uHot, vec3(1.0), 0.5) * lat * 2.6 * flick * (1.0 - ink); a = min(1.0, a + lat * 0.3);
+        gl_FragColor = vec4(c * uA, a * uA);
       }`,
-    transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, side: THREE.DoubleSide,
+    transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, side: THREE.FrontSide,
   });
   const mesh = new THREE.Mesh(geo, material);
   mesh.renderOrder = 18; mesh.frustumCulled = false;

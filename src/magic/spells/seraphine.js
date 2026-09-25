@@ -26,7 +26,7 @@ async function flareBurst(S) {
   for (let i = 0; i < 14; i++) {
     const a = (i / 14) * 6.28;
     vfx.shape.emit({ shape: 'flame', mode: 'axial', pos: [h.pos.x + Math.cos(a) * 0.9, gy + 0.7 + Math.sin(a) * 0.5, h.pos.z + 0.1], dir: [Math.cos(a), Math.sin(a) * 0.6 + 0.4, 0], size: [1.6, 0.55], grow: [0.4, 1.6], vel: [Math.cos(a) * 5, 1, 0], drag: 3,
-      life: 0.4, color: [S.pal.hot, S.pal.tail], alpha: [1, 0], intensity: 3, p0: [0.6, 0.6, 2.4, 0.9], seed: S.r.range(0, 1), occ: 0 });
+      life: 0.4, color: [S.pal.hot, S.pal.tail], alpha: [0.8, 0], intensity: 0.5, p0: [0.6, 0.6, 2.4, 0.9], seed: S.r.range(0, 1), occ: 0 });
   }
   groundRing(vfx, h.pos.x, gy, h.pos.z, { radius: 4.5, color: [S.pal.hot, S.pal.tail], intensity: 1.3, life: 0.45 });
   for (const e of S.alive()) {
@@ -102,12 +102,24 @@ async function infernoWave(S) {
   const speed = 10, x0 = h.pos.x;
   const reach = Math.max(rg.xMax - x0, x0 - rg.xMin) + 1.5;
   const secs = reach / speed;
-  ctx_flash(S, 0.25);
+  ctx_flash(S, 0.05, "#ff9040");
+  // r3: the wave CREST is a rank of ink-rimmed pillar emblems (defined flame silhouettes) dropped every ~0.1 s at the
+  // front; the additive tongues behind it are dimmed so the wave never blooms into a flat white smear
+  const crest = { 1: -1, [-1]: -1 };
   vfx.emitter(secs, (u, dt, age) => {
     for (const dir of [1, -1]) {
       const fx = x0 + dir * (0.8 + age * speed);
-      for (let k = 0; k < 6; k++) {
-        const z = -2.6 + (k + S.r.range(0, 1)) * (5.2 / 6), y = S.gy(fx, z), hgt = S.r.range(2.4, 4.4) * (1 - u * 0.3);
+      const step = Math.floor(age / 0.1);
+      if (step !== crest[dir]) {
+        crest[dir] = step;
+        for (const z of [-1.6, 0.1, 1.7]) {
+          const hh = S.r.range(2.6, 3.8) * (1 - u * 0.35);
+          emblem(vfx, 'pillar', { pos: { x: fx + S.r.range(-0.25, 0.25), y: S.gy(fx, z) - 0.2, z: z + S.r.range(-0.3, 0.3) }, anchor: 'bottom', size: [hh * 0.42, hh],
+            life: 0.42, rise: 0.08, burn: 0.55, wob: 1.6, intensity: 1.0, colors: EMBLEM_COLORS.fireDeep });
+        }
+      }
+      for (let k = 0; k < 4; k++) {
+        const z = -2.6 + (k + S.r.range(0, 1)) * (5.2 / 4), y = S.gy(fx, z), hgt = S.r.range(2.4, 4.4) * (1 - u * 0.3);
         vfx.shape.emit({ shape: 'flame', mode: 'axial', pos: [fx + S.r.range(-0.3, 0.3), y + hgt * 0.48, z], dir: [dir * 0.35, 1, 0], size: [hgt, hgt * 0.45], grow: [0.5, 1.1], life: S.r.range(0.3, 0.5),
           color: [pal.hot, pal.tail], alpha: [1, 0], intensity: 3, p0: [0.6, 0.6, 2.4, 0.9], seed: S.r.range(0, 1), occ: 0, vel: [dir * 2.5, 0.6, 0], drag: 2 });
       }

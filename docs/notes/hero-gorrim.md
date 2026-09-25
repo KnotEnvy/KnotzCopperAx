@@ -8,3 +8,28 @@ goal = local Z), haft +Y. Clips: src/anim/clips/hero_gorrim.js (both hands on ha
 
 ## Checkpoints
 - [ckpt 0] session 1 started (no prior work existed). Reading lib.
+- [ckpt 1] (session 2 reconstruct) session 1 actually wrote build_hero_gorrim.py (~1300 lines, full pipeline incl.
+  preview/skin/build), build_weapon_copper_ax.py; weapon_copperax.glb built (fast? res 512, 2900 tris, 341 s);
+  clay preview full.png/full_upper.png rendered 15:57 (299 s). Hero GLB NOT yet built.
+- [ckpt 2] critic of session-1 clay (full.png): fur mantle only a strip across the back + floating lumps at the
+  armpits; V-shaped see-through gap under the chin between cheek masses and braids; helm band rivets floating at
+  the back of the neck; tiny specks near the hips. Fixes r2: fur_mantle rewritten (fur shell over traps/shoulder
+  tops/back, tilted hem, 2 rows of tapered tufts, copper brooches); beard gathers blend C->side (closed fan) + extra
+  core fill chains; rivets ray-cast in the band plane. fast build #1 (pre-fix code) running -> progress/tmp/gorrim_fast1.log.
+- [ckpt 3] fast build #1 (old mantle/beard) passes sculpt/HI(532 s)/LO(317 s)/skin; tris body 14800 hands 2x1150
+  kilt 2400 beard 7400 = 26900 (+ax 2900 = 29.8k). GOTCHAS: --out must be ABSOLUTE (Blender cwd); Snapshot has no
+  dist/grad -> ray-cast the Sculpt before adding. Private vite: scratchpad/vite.gorrim.config.mjs :5191.
+- [ckpt 4] fast#1 was NOT a crash: Seraphine agent's `taskkill /IM blender.exe` killed it (their notes). r2 clay:
+  mantle reads (back), beard gap closed; BUT z-cap at neck+3.5 cm sliced fur off the shoulder tops -> r3 neck
+  capsule instead (preview r3 at h 5 mm running). Ported Seraphine r2 QA into my build: uv_overlap_faces /
+  fix_uv_overlaps / geom_qa + post-LO drop_islands(24)+validate. fast#2 (r2 sculpt, pre-QA code) running.
+- [ckpt 5] r3 clay OK: fur mantle now sits on the shoulders/back, bulky dwarf silhouette, beard closed fan + 3 braids.
+  fast#3 (r3 + QA) running -> progress/tmp/gorrim_fast3.log.
+- [ckpt 6] fast#3 DONE 1427 s, 26900 tris, geom QA all parts 0 boundary/non-manifold/flipped, body 1 comp;
+  validate-glb OK (h 1.431 incl horns). Viewer f3: reads well; mail too bright (lightest value) -> mail 134,
+  metal .6; beard brighter (160,50,16), fur darker. Mail shell wrapped the chin/mouth (dwarf chin on chest) ->
+  hauberk Diff ellipsoid at the jaw. Engine skinCheck total 1762: thigh_L<->upperarm_L / spine<->upperarm on
+  barrel FLANKS (z .8, |x| .2: equidistant bones) + clavicle<->head (mantle neck roll inside head_mask). Fix:
+  body_post (strip arm wts below armpit |x|<.33, thigh wts above z .70) + head mask excludes fur verts.
+  Running: r4 clay preview (prev4.log), fast skin stage (skin1.log -> progress/tmp/gorrim_skin_test.glb).
+  Engine walk/light_1 sheets f3/eng_* not yet viewed.

@@ -235,14 +235,16 @@ def sera_head(S, L):
     eye_r = 0.0145 * s
     eyes = []
     for sx in (1, -1):
-        ec = H(sx * 0.0335, -0.0592, -0.0225)
-        S.sub(Ellipsoid(H(sx * 0.034, -0.078, -0.0215), H.r(0.015, 0.008, 0.011)), 0.01 * s)
+        # r2 face appeal: eyes 5 mm further forward in a wide shallow almond socket (r1/r2 read as pits with a
+        # bead at the bottom)
+        ec = H(sx * 0.0335, -0.0642, -0.0225)
+        S.sub(Ellipsoid(H(sx * 0.034, -0.080, -0.0215), H.r(0.019, 0.007, 0.0115), rot(0, sx * -6.0, 0)), 0.012 * s)
         S.add(Sphere(ec, eye_r), 0.0, mat="eye")
         S.add(Sphere(ec + V(0, -0.0068, 0) * s, 0.0072 * s), 0.0012, mat="eye")
         eyes.append(ec)
     for sx, ec in zip((1, -1), eyes):
         lid_t = 0.0016 * s
-        open_up = 0.006 * s
+        open_up = 0.0048 * s          # r2: lid lower -> almond, not a round stare
         nU = rot(-14, sx * -6, 0) @ V(0, 0, -1)
         ap = Ellipsoid(ec + V(0, -eye_r, 0.0004) * s, H.r(0.0162, 0.018, 0.0084), rot(0, sx * -8.0, 0))
         aperture = Inter(ap, HalfSpace(ec + V(0, 0, open_up), -nU))
@@ -261,7 +263,7 @@ def sera_head(S, L):
         S.paint(Chain(list(P), [0.0011 * s, 0.0014 * s, 0.0015 * s, 0.0015 * s, 0.0013 * s, 0.0007 * s]), "lash",
                 soft=0.0012)
     # ---- nose: short, straight, slight lift, narrow bridge with a clear nasion
-    S.sub(Ellipsoid(H(0, -0.092, -0.016), H.r(0.008, 0.003, 0.006)), 0.006)
+    # (r2: the nasion dent cut through the brow surface -> a round pit/'third eye' between the brows; removed)
     tip = H(0, -0.1005, -0.059)
     S.add(RoundCone(H(0, -0.0885, -0.03), tip + V(0, 0.004, 0.006) * s, 0.0044 * s, 0.0064 * s), 0.006)
     S.add(Sphere(tip, 0.0072 * s), 0.006)
@@ -876,6 +878,10 @@ def p_hair(c, pal):
 def p_skin(c, pal):
     """lib p_skin + a dark lash line (clear eyes at gameplay distance) and a soft edge on the war paint."""
     rgb, rough, metal, emit = shaders.p_skin(c, pal)
+    bp = c.paint("browpaint")
+    if bp.any():     # r2: fine hair strokes over the lib's 7 mm zebra stripes
+        fine = 0.5 + 0.5 * np.sin(c.P[:, 0] * 5200.0 + 900.0 * c.P[:, 2] + 2.0 * c.noise(400.0, 2, 21))
+        rgb = shaders.mix(rgb, pal.get("brow", shaders.srgb(70, 30, 20)), np.clip(bp * (0.8 + 0.15 * fine), 0, 0.95))
     lash = c.paint("lash")
     if lash.any():
         rgb = shaders.mix(rgb, shaders.srgb(22, 12, 10), np.clip(lash * 1.2, 0, 0.95))
@@ -1140,7 +1146,10 @@ def uv_overlap_faces(ob, freg=None, res=1024, min_dist=0.03):
 
 def fix_uv_overlaps(ob, freg, cfg):
     """Re-chart folded faces (+1 ring) of each region with smart project at that region's density."""
-    bad = uv_overlap_faces(ob, freg)
+    isl, _ = pipeline.uv_islands(ob)
+    ls = np.empty(len(ob.data.polygons), np.int32)
+    ob.data.polygons.foreach_get("loop_start", ls)
+    bad = uv_overlap_faces(ob, isl[ls])      # folds inside one chart (charts overlap each other before packing)
     if not bad.any():
         return 0
     me = ob.data
@@ -1157,6 +1166,61 @@ def fix_uv_overlaps(ob, freg, cfg):
         n += int(m.sum())
     pipeline.log(f"{ob.name}: re-charted {n} folded faces ({int(bad.sum())} overlapping)")
     return n
+
+
+def geom_qa(ob):
+    """r2 geometry QA (critic r1: torn shards): loose components, boundary edges (holes), non-manifold edges,
+    inconsistently wound edges (flipped normals), degenerate faces, signed volume (inverted = negative), and
+    whether mesh.validate() had to repair anything."""
+    me = ob.data
+    ls = np.empty(len(me.polygons), np.int32)
+    lt = np.empty(len(me.polygons), np.int32)
+    me.polygons.foreach_get("loop_start", ls)
+    me.polygons.foreach_get("loop_total", lt)
+    lv = np.empty(len(me.loops), np.int32)
+    me.loops.foreach_get("vertex_index", lv)
+    lf = np.repeat(np.arange(len(ls)), lt)
+    nxt = np.arange(len(lv)) + 1
+    last = np.zeros(len(lv), bool)
+    last[ls + lt - 1] = True
+    nxt[last] = ls[lf[last]]
+    a, b = lv, lv[nxt]
+    key = np.minimum(a, b).astype(np.int64) * (1 << 32) + np.maximum(a, b)
+    u, inv, cnt = np.unique(key, return_inverse=True, return_counts=True)
+    fwd = np.bincount(inv, weights=(a < b).astype(float), minlength=len(u))
+    manifold = cnt == 2
+    flipped = int((manifold & ((fwd == 0) | (fwd == 2))).sum())
+    co = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    tri, quad = lt == 3, lt == 4          # (HI meshes are quads: fan them)
+    T = lv[np.concatenate([np.stack([ls, ls + 1, ls + 2], 1)[tri | quad],
+                           np.stack([ls, ls + 2, ls + 3], 1)[quad]])]
+    P0, P1, P2 = co[T[:, 0]], co[T[:, 1]], co[T[:, 2]]
+    area = 0.5 * np.linalg.norm(np.cross(P1 - P0, P2 - P0), axis=1)
+    vol = float(np.einsum("ij,ij->i", P0, np.cross(P1, P2)).sum() / 6.0)
+    # components over shared vertices
+    E = np.stack([a, b], 1)
+    lab = np.arange(len(me.vertices))
+    for _ in range(4000):
+        m = np.minimum(lab[E[:, 0]], lab[E[:, 1]])
+        new = lab.copy()
+        np.minimum.at(new, E[:, 0], m)
+        np.minimum.at(new, E[:, 1], m)
+        new = new[new]
+        if np.array_equal(new, lab):
+            break
+        lab = new
+    used = np.unique(lv)
+    comps, ccnt = np.unique(lab[used], return_counts=True)
+    me2 = me.copy()
+    repaired = bool(me2.validate(verbose=False))
+    bpy.data.meshes.remove(me2)
+    r = dict(components=int(len(comps)), smallest_component_verts=int(ccnt.min()) if len(ccnt) else 0,
+             boundary_edges=int((cnt == 1).sum()), nonmanifold_edges=int((cnt > 2).sum()), flipped_edges=flipped,
+             degenerate_faces=int((area < 1e-10).sum()), signed_volume_m3=round(vol, 5), validate_repaired=repaired)
+    pipeline.log(f"geom QA {ob.name}: " + json.dumps(r))
+    return r
 
 
 def drop_islands(ob, h, min_verts=64):
@@ -1254,7 +1318,10 @@ def build(args):
     los = [body_lo, hands_lo["L"], hands_lo["R"], kilt_lo, hair_lo]
     his = [body_hi, head_hi, hands_hi["L"], hands_hi["R"], kilt_hi, hair_hi]
     for o in los:
+        drop_islands(o, 0.0036, min_verts=24)     # post-decimation specks (kilt/hair had 3-vert stray tris)
+        o.data.validate(verbose=False)
         report["parts"][o.name] = meshutil.tri_count(o)
+    report["geom_qa"] = {o.name: geom_qa(o) for o in los + ([body_hi] if body_hi is not None else [])}
     report["tris_total"] = int(sum(report["parts"].values()))
     pipeline.log(f"LO meshes {time.time()-t:.1f}s tris={report['parts']} total={report['tris_total']}")
 
@@ -1315,6 +1382,13 @@ def build(args):
         u, c = np.unique(cc, axis=0, return_counts=True)
         pipeline.log("  overlap clusters: " + ", ".join(f"{(u[i] * 0.05).round(2).tolist()}x{c[i]}"
                                                          for i in np.argsort(-c)[:10]))
+    if args.stage == "uv":
+        isl, _ = pipeline.uv_islands(body_lo)
+        ls_ = np.empty(len(body_lo.data.polygons), np.int32)
+        body_lo.data.polygons.foreach_get("loop_start", ls_)
+        pipeline.log(f"  post-pack intra-island folds: {int(uv_overlap_faces(body_lo, isl[ls_]).sum())}; "
+                     f"global @2048: {int(uv_overlap_faces(body_lo, res=2048).sum())}; "
+                     f"@4096: {int(uv_overlap_faces(body_lo, res=4096).sum())}")
     if args.stage == "uv":          # r2 QA stage: LO + skin + UV atlas only (no HI / bake / export)
         return
     pipeline.log(f"UV atlas {time.time()-t:.1f}s")

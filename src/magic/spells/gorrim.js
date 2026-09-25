@@ -76,7 +76,7 @@ async function thunderAnvil(S) {
   mesh.position.set(cx, yTop, -0.4);
   mesh.rotation.set(0, 0.25, 0.05);
   mesh.scale.setScalar(0.4);
-  material.uniforms.uCol.value.set(pal.mid); material.uniforms.uHot.value.set(pal.core);
+  material.uniforms.uCol.value.set(pal.tail); material.uniforms.uHot.value.set(pal.hot);
   const FORM = 0.6, SLAM = 0.14, HOLD = 0.35;
   vfx.track(mesh, FORM + SLAM + HOLD + 0.5, (m, t01, dt) => {
     const age = t01 * (FORM + SLAM + HOLD + 0.5);
@@ -84,6 +84,12 @@ async function thunderAnvil(S) {
     if (age < FORM) { const k = age / FORM; m.scale.setScalar(0.6 + 1.2 * (1 - (1 - k) ** 3)); m.rotation.z = 0.05 - k * 0.5; material.uniforms.uA.value = Math.min(1, k * 1.6); }
     else if (age < FORM + SLAM) { const k = (age - FORM) / SLAM; m.position.y = yTop - (yTop - yHit) * k * k; m.rotation.z = -0.45 + 0.5 * k; m.scale.setScalar(1.8); }
     else { m.position.y = yHit; m.rotation.z = 0.05; material.uniforms.uA.value = Math.max(0, 1 - (age - FORM - SLAM) / (HOLD + 0.5)); }
+    // storm cage while it forms: short vertical bolts flicker on a ring around the head (a lattice, not a solid)
+    if (age < FORM + SLAM && S.r.range(0, 1) < 0.45) {
+      const a = S.r.range(0, 6.28), R = 1.7 * m.scale.x;
+      vfx.shape.emit({ shape: 'bolt', mode: 'axial', pos: [m.position.x + Math.cos(a) * R, m.position.y - 0.9 * m.scale.x, m.position.z + Math.sin(a) * R * 0.5], dir: [0, 1, 0], size: [1.2 * m.scale.x, 0.45], life: 0.07,
+        color: [pal.hot, pal.tail], intensity: 1.8, ease: 'linear', seed: S.r.range(0, 1), p0: [0.5, 0.05, 0.1, 0.6] });
+    }
     if (S.r.range(0, 1) < 0.5) {
       const a = S.r.range(0, 6.28), L = S.r.range(1, 2.4);
       vfx.shape.emit({ shape: 'bolt', mode: 'axial', pos: [m.position.x + Math.cos(a) * 1.2, m.position.y + Math.sin(a) * 1.2, m.position.z + 0.6], dir: [Math.cos(a), Math.sin(a), 0], size: [L, 0.5], life: 0.08,

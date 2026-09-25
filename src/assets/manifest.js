@@ -10,4 +10,11 @@ export default {
   hero_gorrim: { kind: 'character', weapon: 'weapon_copperax' },
   enemy_marauder: { kind: 'character', weapon: 'weapon_club' },
   enemy_dummy: { kind: 'character', weapon: null },
+  // enemies-art-1: marauder tier GLBs (gear + palette per tier) and the Pot Thief sack variants
+  enemy_marauder_straw: { kind: 'character', weapon: 'weapon_club' },
+  enemy_marauder_rust: { kind: 'character', weapon: 'weapon_mace' },
+  enemy_marauder_violet: { kind: 'character', weapon: 'weapon_mace_flanged' },
+  enemy_marauder_iron: { kind: 'character', weapon: 'weapon_mace_spiked' },
+  enemy_thief: { kind: 'character', weapon: null, notes: 'blue sack (magic pots)' },
+  enemy_thief_green: { kind: 'character', weapon: null, notes: 'green sack (meat)' },
 };

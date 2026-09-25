@@ -1,0 +1,16 @@
+{
+  "id": "enemies-art-1",
+  "title": "Enemies art 1: Pot Thief + Ashen Marauder tiers",
+  "wave": "B",
+  "status": "building",
+  "iter": 1,
+  "score": null,
+  "verdict": null,
+  "gap": "",
+  "note": "planning: tiers as per-tier GLBs from one bake; writing build scripts",
+  "shots": [],
+  "clips": [],
+  "history": [],
+  "created": "2026-09-24T23:15:21.124Z",
+  "updated": "2026-09-25T00:24:53.478Z"
+}

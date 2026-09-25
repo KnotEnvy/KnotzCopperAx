@@ -75,6 +75,17 @@ const DRAW = {
       pts.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.9);
     }
     poly(c, pts);
+    // r3: inked facet spokes (zig-zag, one per major point) so the core never reads as a flat pale disc: a thin
+    // cut in the sharp mask becomes an ink line inside the shape through the shader's rim band
+    c.globalCompositeOperation = 'destination-out';
+    c.lineWidth = 9; c.lineJoin = 'miter'; c.lineCap = 'butt';
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * TAU - Math.PI / 2, k = (i % 2 ? 1 : -1) * 0.09;
+      const P = (r, da) => [cx + Math.cos(a + da) * r, cy + Math.sin(a + da) * r * 0.9];
+      c.beginPath(); c.moveTo(...P(34, 0)); c.lineTo(...P(92, k)); c.lineTo(...P(128, -k)); c.lineTo(...P(196, 0)); c.stroke();
+    }
+    c.beginPath(); c.arc(cx, cy, 22, 0, TAU); c.lineWidth = 8; c.stroke();
+    c.globalCompositeOperation = 'source-over';
   } },
   drake: { w: 512, h: 320, draw(c) {
     // profile facing +x: skull + snout, open lower jaw, fangs, two swept horns, brow + neck spines, slit eye
