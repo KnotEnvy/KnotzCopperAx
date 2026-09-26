@@ -1,19 +1,26 @@
-// AI system hub (game.ai): attack tokens + crowd director hooks. Behaviours read game.ai.tokens.
-// Specialists extend via game.ai.directors.push({ update(dt, game) }) for flanking / crowd logic.
+// AI system hub (game.ai): attack tokens + the crowd director. Behaviours read game.ai.tokens / game.ai.director.
+// Specialists extend via game.ai.directors.push({ update(dt, game) }) for extra crowd logic (bosses, set pieces).
+//   game.ai.difficulty  'easy' | 'normal' | 'hard'
+//   game.ai.director    CrowdDirector (slots, co-op target split, pressure, thrown-ally reactions, anti-stunlock)
 import { AttackTokenDirector } from './AttackTokenDirector.js';
+import { CrowdDirector, DIFFICULTY } from './CrowdDirector.js';
 
 export class AISystem {
   constructor(game, { difficulty = 'normal' } = {}) {
     this.game = game;
     this.name = 'ai';
     this.order = 10;
-    const maxPerTarget = { easy: 1, normal: 2, hard: 3 }[difficulty] ?? 2;
-    this.tokens = new AttackTokenDirector(game, { maxPerTarget });
+    this.difficulty = DIFFICULTY[difficulty] ? difficulty : 'normal';
+    const cfg = DIFFICULTY[this.difficulty];
+    this.tokens = new AttackTokenDirector(game, { maxPerTarget: cfg.tokens, holdTicks: cfg.tokenHold });
+    this.director = new CrowdDirector(game, this, cfg);
+    this.tokens.capFor = (t) => this.director.tokenCap(t);
     this.directors = [];
   }
   update(dt) {
     this.tokens.update();
+    this.director.update(dt);
     for (const d of this.directors) d.update(dt, this.game);
   }
-  reset() { this.tokens.clear(); }
+  reset() { this.tokens.clear(); this.director.reset(); }
 }

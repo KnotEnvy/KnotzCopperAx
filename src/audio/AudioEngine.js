@@ -231,6 +231,8 @@ export class AudioEngine {
   }
 
   /** Screen-space pan for an actor (−1 left … +1 right). */
+  /** Per-creature voice name: roar_<typeId> when the bank has one, else the generic roar. */
+  creatureRoar(actor) { const n = actor && actor.typeId ? `roar_${actor.typeId}` : ''; return n && this.sounds && this.sounds.has(n) ? n : 'roar'; }
   panFor(actor) {
     const cam = this.game.cameraRig;
     if (!cam || !actor || !actor.pos || !cam.visibleRange) return 0;
@@ -361,10 +363,14 @@ export class AudioEngine {
     bus.on(EV.PLAYER_DOWN, (e) => { this.play('player_down', { volume: 0.85 }); this.vocal(e.hero, 'death', { cool: 0, volume: 0.9 }); this.duck(0.6, 1.2); });
     bus.on(EV.CONTINUE_TICK, () => this.play('ui_tick'));
     bus.on(EV.CONTINUE_TAKEN, () => this.play('ui_coin'));
-    bus.on(EV.BOSS_INTRO, () => { this.play('roar', { volume: 1 }); this.play('boss_stinger', { volume: 0.7, delay: 0.2 }); this.duck(0.8, 1.5); this.music.setBoss(true); });
+    bus.on(EV.BOSS_INTRO, (e) => { this.play(this.creatureRoar(e && e.boss), { volume: 1 }); this.play('boss_stinger', { volume: 0.7, delay: 0.2 }); this.duck(0.8, 1.5); this.music.setBoss(true); });
+    // Bizarrians: each beast has its own voice (roar_<typeId>); a steal/mount gets a call, a knock-off a sharper yelp.
+    if (EV.MOUNT) bus.on(EV.MOUNT, (e) => { if (e.mount) this.play(this.creatureRoar(e.mount), { pan: P(e.mount), volume: 0.75 }); });
+    if (EV.DISMOUNT) bus.on(EV.DISMOUNT, (e) => { if (e.knocked && e.mount) this.play(this.creatureRoar(e.mount), { pan: P(e.mount), volume: 0.6, pitch: 1.18 }); });
     bus.on(EV.BOSS_PHASE, () => { this.play('boss_stinger', { volume: 0.8 }); this.music.bump(2); });
     bus.on(EV.SPAWN, (e) => {
       const a = e.actor;
+      if (a && a.kind === 'mount') this.play(this.creatureRoar(a), { pan: P(a), volume: 0.8, delay: 0.3 });
       if (a && a.typeId === 'thief' && Math.random() < 0.8) this.play('thief_cackle', { pan: P(a), volume: 0.8, delay: 0.25 });
     });
     bus.on(EV.COMBO, (e) => this.music.combo(e.count || 0));

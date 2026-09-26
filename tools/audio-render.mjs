@@ -3,7 +3,9 @@
 // OfflineAudioContext inside headless Edge (the audio showcase's render API), then writes WAVs, loudness/peak analysis
 // (sample peak, BS.1770 K-weighted integrated LUFS, short-term max, crest) and waveform + spectrogram contact sheets.
 //
-//   node tools/audio-render.mjs [--host http://127.0.0.1:5173] [--out progress/audio/r1] [--only sfx|music] [--timeout 180000]
+//   node tools/audio-render.mjs [--host http://127.0.0.1:5173] [--out progress/audio/r1] [--only sfx|music] [--jobs sfx_hits,music_title] [--timeout 180000]
+//   The hits reel additionally yields zoom_hits_sub.png (heavy-hit excerpts, 20 Hz..2 kHz spectrogram) + analysis.subBand
+//   (40-90 Hz band level per 50 ms after each heavy hit: the sustained sub-thump check).
 //
 // Output: <out>/<name>.wav, <out>/analysis.json, <out>/sheet_sfx.png, <out>/sheet_music.png, <out>/sfx_stats.json
 import { chromium } from 'playwright';
@@ -23,6 +25,7 @@ const MUSIC_JOBS = [
   { name: 'music_stage1_adaptive', id: 'stage1', sec: 32, o: { levels: [[0, 0], [3, 1], [6, 2], [10, 3]] } },
   { name: 'music_stage1_boss_brawl', id: 'stage1', sec: 24, o: { levels: [[0, 2]], bossAt: 4, sfx: true } },
   { name: 'music_stage2_adaptive', id: 'stage2', sec: 32, o: { levels: [[0, 0], [4, 1], [8, 2], [11, 3]] } },
+  { name: 'music_stage2_boss', id: 'stage2', sec: 24, o: { levels: [[0, 2]], bossAt: 3 } },
   { name: 'music_title', id: 'title', sec: 30, o: {} },
   { name: 'music_camp', id: 'camp', sec: 30, o: {} },
   { name: 'music_gameover', id: 'gameover', sec: 12, o: {} },
@@ -93,7 +96,7 @@ function drawRow(px, y0, L, R, sr) {
   }
   // spectrogram: log-f 30 Hz..20 kHz, −100..−10 dB
   const N = 2048, win = new Float64Array(N).map((_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (N - 1)));
-  const f0 = 30, f1 = 20000, sy = y0 + HEAD + WAVE;
+  const [f0, f1] = SPEC_F, sy = y0 + HEAD + WAVE;
   const re = new Float64Array(N), im = new Float64Array(N);
   for (let x = 0; x < cols; x++) {
     const c = Math.floor(((x + 0.5) / cols) * n) - N / 2;
@@ -108,7 +111,7 @@ function drawRow(px, y0, L, R, sr) {
     }
   }
 }
-let SH = 0;
+let SH = 0, SPEC_F = [30, 20000];
 function set(px, x, y, c) { if (x < 0 || x >= W || y < 0 || y >= SH) return; const i = (y * W + x) * 3; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; }
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
@@ -126,10 +129,38 @@ async function sheet(file, rows) {
       svg += `<line x1="${x}" x2="${x}" y1="${y0 + HEAD}" y2="${y0 + HEAD + WAVE + SPEC}" stroke="#7fd0ff" stroke-opacity=".35"/>`;
       svg += `<text x="${x + 2}" y="${y0 + HEAD + 9 + (j % 3) * 10}" font-size="9" fill="#bfe6ff">${esc(m.name.replace(/^vo_/, ''))}</text>`;
     });
-    for (const f of [100, 1000, 10000]) { const yy = y0 + HEAD + WAVE + Math.round((1 - Math.log(f / 30) / Math.log(20000 / 30)) * (SPEC - 1)); svg += `<text x="${W - 34}" y="${yy}" font-size="9" fill="#ddd">${f >= 1000 ? f / 1000 + 'k' : f}</text>`; }
+    for (const f of SPEC_F[1] <= 4000 ? [40, 60, 90, 150, 300, 1000] : [100, 1000, 10000]) { const yy = y0 + HEAD + WAVE + Math.round((1 - Math.log(f / SPEC_F[0]) / Math.log(SPEC_F[1] / SPEC_F[0])) * (SPEC - 1)); svg += `<text x="${W - 34}" y="${yy}" font-size="9" fill="#ddd">${f >= 1000 ? f / 1000 + 'k' : f}</text>`; if (SPEC_F[1] <= 4000) svg += `<line x1="0" x2="${W - 38}" y1="${yy}" y2="${yy}" stroke="#fff" stroke-opacity=".12"/>`; }
   });
   svg += '</svg>';
   await sharp(px, { raw: { width: W, height: SH, channels: 3 } }).composite([{ input: Buffer.from(svg), top: 0, left: 0 }]).png().toFile(file);
+}
+
+// ------------------------------------------------------------------ heavy-hit sub-band check
+const HEAVY = ['hit_heavy', 'hit_ko', 'hit_block', 'body_impact', 'hit_light'];
+function rbj(type, f, q, sr) { // RBJ cookbook 2nd-order HP/LP
+  const w = 2 * Math.PI * f / sr, c = Math.cos(w), al = Math.sin(w) / (2 * q), a0 = 1 + al;
+  const b = type === 'lp' ? [(1 - c) / 2, 1 - c, (1 - c) / 2] : [(1 + c) / 2, -(1 + c), (1 + c) / 2];
+  return [b.map((v) => v / a0), [1, (-2 * c) / a0, (1 - al) / a0]];
+}
+function subBand(L, R, sr, markers) {
+  const m = new Float64Array(L.length); for (let i = 0; i < m.length; i++) m[i] = (L[i] + R[i]) / 2;
+  let x = m; for (const [t, f] of [['hp', 40], ['hp', 40], ['lp', 90], ['lp', 90]]) { const [b, a] = rbj(t, f, 0.707, sr); x = biquad(x, b, a); }
+  const out = [];
+  for (const mk of markers.filter((q) => HEAVY.includes(q.name))) {
+    const s0 = Math.floor(mk.t * sr), w = Math.floor(sr * 0.05), win = [];
+    for (let k = 0; k < 8; k++) { let e = 0; for (let i = s0 + k * w; i < s0 + (k + 1) * w && i < x.length; i++) e += x[i] * x[i]; win.push(+(10 * Math.log10(e / w + 1e-14) + 3.01).toFixed(1)); }
+    out.push({ name: mk.name, t: +mk.t.toFixed(2), band40_90_dBFS_per50ms: win });
+  }
+  return out;
+}
+async function zoomSheet(file, row) {
+  const sr = row.sr, pre = Math.floor(sr * 0.04), len = Math.floor(sr * 0.56), gap = Math.floor(sr * 0.06);
+  const pick = row.markers.filter((q) => HEAVY.includes(q.name)).slice(0, 12);
+  const n = pick.length * (len + gap), L = new Float32Array(n), R = new Float32Array(n), markers = [];
+  pick.forEach((mk, j) => { const s0 = Math.max(0, Math.floor(mk.t * sr) - pre), d = j * (len + gap); for (let i = 0; i < len && s0 + i < row.L.length; i++) { L[d + i] = row.L[s0 + i]; R[d + i] = row.R[s0 + i]; } markers.push({ name: mk.name, t: (d + pre) / sr }); });
+  const keep = SPEC_F; SPEC_F = [20, 2000];
+  await sheet(file, [{ name: 'hits zoom 20Hz-2kHz (0.56 s per excerpt; gridlines 40/60/90/150/300/1k)', L, R, sr, a: analyse(L, R, sr), markers }]);
+  SPEC_F = keep;
 }
 
 // ------------------------------------------------------------------ run
@@ -144,7 +175,8 @@ try {
   await page.waitForFunction(() => window.__KCA && window.__KCA.ready, null, { timeout });
   await page.evaluate(() => window.__KCA.ready);
   await page.waitForFunction(() => window.__KCA.showcase && window.__KCA.showcase.renderReel, null, { timeout: 60000 });
-  const jobs = [...(opt.only === 'music' ? [] : SFX_JOBS), ...(opt.only === 'sfx' ? [] : MUSIC_JOBS)];
+  const want = opt.jobs ? String(opt.jobs).split(',') : null;
+  const jobs = [...(opt.only === 'music' ? [] : SFX_JOBS), ...(opt.only === 'sfx' ? [] : MUSIC_JOBS)].filter((j) => !want || want.includes(j.name));
   const rows = { sfx: [], music: [] };
   for (const j of jobs) {
     const t = Date.now();
@@ -157,10 +189,15 @@ try {
     result.renders[j.name] = { ...a, markers: r.markers.length, renderMs: Date.now() - t };
     (j.kind === 'reel' ? rows.sfx : rows.music).push({ name: j.name, L: L.f, R: R.f, sr: r.sr, a, markers: r.markers });
     console.log(j.name, JSON.stringify(a));
+    if (j.name === 'sfx_hits') {
+      result.subBand = subBand(L.f, R.f, r.sr, r.markers);
+      await zoomSheet(path.join(outDir, 'zoom_hits_sub.png'), { L: L.f, R: R.f, sr: r.sr, markers: r.markers });
+      for (const b of result.subBand) console.log('  sub40-90', b.name.padEnd(12), b.band40_90_dBFS_per50ms.join(' '));
+    }
   }
   if (rows.sfx.length) await sheet(path.join(outDir, 'sheet_sfx.png'), rows.sfx);
   if (rows.music.length) await sheet(path.join(outDir, 'sheet_music.png'), rows.music);
-  if (opt.only !== 'music') {
+  if (opt.only !== 'music' && !want) {
     const st = await page.evaluate(() => window.__KCA.showcase.sfxStats());
     fs.writeFileSync(path.join(outDir, 'sfx_stats.json'), JSON.stringify(st, null, 1));
     const hot = st.filter((s) => s.peakDb > 0);

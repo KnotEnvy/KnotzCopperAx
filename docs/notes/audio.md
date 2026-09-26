@@ -35,3 +35,23 @@ Owner: audio agent. Files: src/audio/** (AudioEngine, mixer, dsp, banks/*, music
 - r4 (progress/audio/r4): every render peaks ≤ −1.6 dBFS, 0 samples over −1 dBFS. Music −17…−19 LUFS-I (camp −22), combat mix (stage1 boss + brawl SFX) −14.3 LUFS. Pre-mixer SFX peaks ≤ −0.5 dB after calibration.
 - Re-run: start private vite (:5191, scratchpad config), `node tools/audio-render.mjs --host http://127.0.0.1:5191 --out progress/audio/rN` (~12 min, run in background).
 - Known gaps / next: beast/mount roars only generic `roar`; per-stage surfaceAt hooks (stage audio.surfaceAt) not yet provided by stage owners (defaults: stage1 dirt, stage2 stone); no boss-specific cue (boss stems layer on the stage cue); formant voices are gestures, not words; prerender takes ~10–20 s after unlock under load (live-synth fallback meanwhile).
+
+## Round 2 (critic FAIL r1: heavy hits lack sustained 40-90 Hz sub) — checkpoint A
+- core.js: new subThump() layer (pitch-enveloped sine fStart→f in glide, flat hold, own setTargetAtTime tail, soft-sat + LP170, brown-noise air push) on hit_heavy (56 Hz, ~220 ms), hit_ko (46 Hz, ~350 ms), hit_block (72 Hz, ~160 ms); old long thumps shortened to 'knock' layers.
+- audio-render.mjs: --jobs filter; hits reel → zoom_hits_sub.png (20 Hz–2 kHz) + analysis.subBand (40–90 Hz dBFS per 50 ms after each heavy hit).
+- Quick check: `node tools/audio-render.mjs --host http://127.0.0.1:5191 --jobs sfx_hits --out progress/audio/r5`
+- r5 (hits only) VERIFIED: 40–90 Hz band dBFS per 50 ms — hit_heavy −14.6 −8.4 −6.8 −9.1 −12.9 −16.5 −21.6; hit_ko sustains ≥ −12 to 350 ms; hit_block −10.6 at 50–100 ms → −27 by 200 ms. Peak −1.61, 0 overs. zoom_hits_sub.png shows a separate sustained sub band under each crack.
+- Private server now :5188 (vite.audio2.config.mjs); :5191 is held by some other process — don't touch.
+## Checkpoint B (round 2 music)
+- _theme.js: SHELL_68 "Shellback Hymn" (E Dorian, stage 2's own tune, prog SHELL_PROG) + BOSS_44/BOSS_68 "The Warlord" villain leitmotif (Phrygian b2 + tritone) + BOSS_SHRIEK string answer.
+- stage2: bars 0–7 now the hymn (strings L0, harp L1, horn L2); motif stays in bars 8–15. Both stages' boss stems: bossBrass/bossHorn = leitmotif melody, bossPedal bass, bossShriek strings.
+- audio-render: new job music_stage2_boss. Full render r5 launched (log progress/audio/r5/render.log).
+## Checkpoint C (round 2 creatures)
+- voice.js: roar_cluckhorn / roar_emberdrake / roar_cinderwyrm / roar_tusker / roar_stormroc (levels.js targets); showcase voices reel includes roar_*.
+- AudioEngine: creatureRoar(actor) → roar_<typeId> or 'roar'; wired EV.SPAWN (kind mount), EV.MOUNT, EV.DISMOUNT (knocked, pitch 1.18), BOSS_INTRO uses e.boss typeId.
+- r5 full run was launched BEFORE checkpoint C → re-render sfx_voices after (r5v).
+## Status (end of round 2) — shipped
+- r5 full render: 0 overs everywhere, peaks ≤ −1.61 dBFS. Music −16.5…−18.4 LUFS-I (camp −22); stage1 boss+brawl combat mix now −12.7 LUFS-I (was −14.3: sub-thumps add weight). New music_stage2_boss −16.5.
+- r5v voices reel: 5 creature roars render, distinct spectra. In-game stage1 bot (progress/audio/ingame3): hit_heavy etc. played, 0 page/console errors.
+- Not yet verified live: mount-event roars (EV.MOUNT/DISMOUNT/SPAWN mount) — only code path + reel render.
+- Next ideas: per-boss unique leitmotif variants (currently one shared Warlord motif), words/lyrics-free barks per boss, stage 3+ cues.

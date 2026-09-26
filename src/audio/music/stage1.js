@@ -4,9 +4,9 @@
 //   1 foes on screen: taiko march, marching bass, rim, shaker, low-string riff
 //   2 heavy fight / combo 8+: brass motif + stabs, odaiko, anvil downbeats
 //   3 swarm / combo 20+ / boss: choir, high-string counter-line, 16th taiko
-//   boss stem: low brass ostinato, dissonant choir cluster, double odaiko (replaces the stabs)
+//   boss stem: 'The Warlord' leitmotif (low brass, _theme BOSS_44) + string shriek, dissonant choir cluster, double odaiko (replaces the stabs)
 import { cue, mel, melodyEv, drumEv, padEv, arpEv, bassEv, stabEv, section } from './_seq.js';
-import { MOTIF_44, PROG_44 } from './_theme.js';
+import { MOTIF_44, PROG_44, BOSS_44, BOSS_SHRIEK_44 } from './_theme.js';
 
 const B = 16;
 const PROG = ['Dm', 'Dm', 'Bb', 'A', 'Dm', 'Dm', 'Gm', 'A', ...PROG_44];
@@ -38,7 +38,9 @@ export default cue({
     { id: 'choir', inst: 'choir', lvl: 3, ev: padEv(PROG, B, { oct: 4, vel: 0.55 }), gain: 0.55, verb: 0.5, o: { vowel: 'a' } },
     { id: 'counter', inst: 'strings', lvl: 3, ev: section(melodyEv(COUNTER, B), 8, 16), gain: 0.4, verb: 0.4, o: { attack: 0.12, bright: 2600 } },
     { id: 'taiko16', inst: 'taiko', lvl: 3, ev: drumEv('x.o.x.o.x.o.x.oo', 46), gain: 0.5, verb: 0.15, pan: 0.2 },
-    { id: 'bossBrass', inst: 'brass', boss: true, ev: bassEv(['Dm', 'Dm', 'Eb', 'Dm'], B, 'X..x..x.X..x.xx.', { oct: 2, vel: 0.8 }), gain: 0.65, verb: 0.2 },
+    { id: 'bossBrass', inst: 'brass', boss: true, ev: melodyEv(BOSS_44, B, { vel: 1 }), gain: 0.7, verb: 0.2 },
+    { id: 'bossPedal', inst: 'bass', boss: true, ev: bassEv(['Dm', 'Dm', 'Bb', 'A'], B, 'X..x..x.X..x.xx.', { vel: 0.7 }), gain: 0.55 },
+    { id: 'bossShriek', inst: 'strings', boss: true, ev: melodyEv(BOSS_SHRIEK_44, B, { vel: 0.7 }), gain: 0.4, verb: 0.5, o: { attack: 0.05, bright: 3200 } },
     { id: 'bossChoir', inst: 'choir', boss: true, ev: BOSS_CLUSTER, gain: 0.5, verb: 0.6, o: { vowel: 'o' } },
     { id: 'bossDrums', inst: 'taiko', boss: true, ev: drumEv('X..X..X...X.X...', 36), gain: 0.8, verb: 0.3 },
   ],

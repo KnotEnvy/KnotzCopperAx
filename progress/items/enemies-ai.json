@@ -1,0 +1,20 @@
+{
+  "id": "enemies-ai",
+  "title": "Enemy AI: thieves, crowd director, behaviours",
+  "wave": "B",
+  "status": "critic",
+  "iter": 1,
+  "score": null,
+  "verdict": null,
+  "gap": "",
+  "note": "Crowd director (co-op split, surround slots, strike budget, combo pressure, thrown-ally dodge/brace, anti-stunlock, telegraphs) + thief/marauder tiers/skeleton/knight/ogre pair/viper behaviours; what=ai scenarios; ai_balance.mjs metrics",
+  "shots": [
+    "progress/shots/enemies-ai/r1/crowd/sheet.png"
+  ],
+  "clips": [
+    "progress/shots/enemies-ai/r1/crowd/clip.mp4"
+  ],
+  "history": [],
+  "created": "2026-09-25T14:32:30.297Z",
+  "updated": "2026-09-25T15:48:40.242Z"
+}

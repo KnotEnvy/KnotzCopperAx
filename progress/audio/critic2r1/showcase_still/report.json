@@ -1,0 +1,45 @@
+{
+  "url": "http://127.0.0.1:5199/?showcase=audio&capture=1",
+  "outDir": "D:\\JavaScript Games\\KnotzCopperAx\\progress\\audio\\critic2r1\\showcase_still",
+  "size": [
+    1600,
+    900
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "warnings": [
+    "THREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision\n(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision\n(210,82-106): warning X4122: sum of 1 "
+  ],
+  "files": [
+    "progress/audio/critic2r1/showcase_still/shot.png"
+  ],
+  "info": {
+    "ready": true,
+    "mode": "title",
+    "fps": 0,
+    "drawCalls": 105,
+    "triangles": 467870,
+    "geometries": 69,
+    "textures": 32,
+    "programs": 67,
+    "actors": 0,
+    "enemies": 0,
+    "heroes": [],
+    "tick": 30,
+    "time": 0.5,
+    "timeScale": 1,
+    "stage": {
+      "id": "stage1",
+      "screen": -1,
+      "wave": -1,
+      "phase": "idle",
+      "screens": 3
+    },
+    "flow": "title",
+    "session": [],
+    "quality": "high",
+    "errors": []
+  },
+  "ok": true,
+  "seconds": 28.284
+}

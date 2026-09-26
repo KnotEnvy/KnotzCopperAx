@@ -308,6 +308,9 @@ def hauberk(S, snap, L, H=None):
     reg = Diff(Inter(Offset(snap, t), below, top, k=0.004), C, k=0.004)
     if H is not None:   # r3: the dwarf chin sits on the chest -> the mail shell was wrapping the mouth / chin
         reg = Diff(reg, Ellipsoid(H(0, -0.055, -0.12), H.r(0.075, 0.075, 0.085)), k=0.006)
+        # r3b: the shell still poked out round the upper lip at |x| > 3 cm (grey mail band between nose and
+        # moustache, baked onto the moustache tuck core too) -> cut the whole mouth / upper-lip / cheek zone
+        reg = Diff(reg, Ellipsoid(H(0, -0.08, -0.095), H.r(0.095, 0.07, 0.05)), k=0.006)
     S.add(Bounded(reg, lo, hi), 0.0, mat="mail")
     for c, a in rims:                      # copper ring hem on the kept side of the sleeve cut
         band = Inter(Offset(snap, t + 0.003), Slab(c - a * 0.007, a, 0.0065), Sphere(c, 0.16), k=0.0015)

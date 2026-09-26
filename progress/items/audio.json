@@ -3,17 +3,45 @@
   "title": "Audio: SFX bank + procedural music",
   "wave": "B",
   "status": "critic",
-  "iter": 1,
-  "score": null,
-  "verdict": null,
-  "gap": "",
+  "iter": 2,
+  "score": 8.2,
+  "verdict": "PASS",
+  "gap": "Both stage bosses share one 'Warlord' leitmotif with no per-boss thematic variation (only tempo/key differ 4/4 vs 6/8), so distinct bosses don't get a unique musical identity the way SoR4/Trine 5 give each major foe its own motif.",
   "note": "76 layered SFX (6 banks, seeded variants, auto gain staging), mixer (buses/duck/EQ/limiter, peaks <= -1.6 dBFS), 6 adaptive cues on one motif; in-game event reaction verified",
   "shots": [
+    "progress/audio/critic2r1/zoom_hits_sub.png",
+    "progress/audio/r5/zoom_hits_sub.png",
+    "progress/compare/audio-critic1/sheet_sfx.png",
     "progress/audio/r4/sheet_music.png",
     "progress/audio/r4/sheet_sfx.png"
   ],
   "clips": [],
-  "history": [],
+  "history": [
+    {
+      "t": "2026-09-25T14:34:48.045Z",
+      "iter": 1,
+      "score": 7.5,
+      "verdict": "FAIL",
+      "gap": "Heavy hits (hit_heavy/hit_ko/hit_block) lack a distinct sustained sub-bass thump layer: spectrogram shows one broadband decaying transient (crack+noise fused) collapsing to silence within ~150-200ms, with only thin harmonic ring-lines above it, instead of SoR4-style layering of a separate 40-90Hz sine/noise sub-thump sustained 150-300ms under a sharp high-passed crack -- the hits read as a snap/tick, not a body blow with weight.",
+      "shot": "progress/compare/audio-critic1/sheet_sfx.png"
+    },
+    {
+      "t": "2026-09-25T14:34:59.439Z",
+      "iter": 1,
+      "score": 6.8,
+      "verdict": "FAIL",
+      "gap": "Heavy hits (hit_heavy/hit_ko/hit_block) lack a distinct sustained sub-bass thump layer: spectrogram shows one broadband decaying transient (crack+noise fused) collapsing to silence within ~150-200ms, with only thin harmonic ring-lines above it, instead of SoR4-style layering of a separate 40-90Hz sine/noise sub-thump sustained 150-300ms under a sharp high-passed crack -- the hits read as a snap/tick, not a body blow with weight.",
+      "shot": "progress/compare/audio-critic1/sheet_sfx.png"
+    },
+    {
+      "t": "2026-09-25T15:21:15.323Z",
+      "iter": 2,
+      "score": 8.2,
+      "verdict": "PASS",
+      "gap": "Both stage bosses share one 'Warlord' leitmotif with no per-boss thematic variation (only tempo/key differ 4/4 vs 6/8), so distinct bosses don't get a unique musical identity the way SoR4/Trine 5 give each major foe its own motif.",
+      "shot": "progress/audio/critic2r1/zoom_hits_sub.png"
+    }
+  ],
   "created": "2026-09-25T11:04:48.191Z",
-  "updated": "2026-09-25T11:59:10.629Z"
+  "updated": "2026-09-25T15:21:15.323Z"
 }

@@ -164,19 +164,19 @@ export function buildVillage(ctx, { ringZones, lightSpots }) {
   for (let x = -12; x < 69; x += 2.9) {
     const x2 = x + 2.9;
     if (inZone(x) || inZone(x2)) continue;
-    const z1 = railZ(x), z2 = railZ(x2);
-    T(V3(x, -0.3, z1), V3(x, 0.42, z1), 0.07, { sharpen: 0.08 });
-    woodG.push(timber(V3(x, 0.2, z1 + 0.02), V3(x2, 0.2, z2 + 0.02), { r: 0.085, r2: 0.08, rng, mask: wmask, sides: 6, bow: 0.01 }));
-    if (rng.next() < 0.5) rope(sagLine(V3(x, 0.4, z1), V3(x2, 0.4, z2), 0.12, 6), 0.018);
+    const z1 = railZ(x), z2 = railZ(x2), b1 = shellH(x, z1) - 0.12, b2 = shellH(x2, z2) - 0.12;
+    T(V3(x, b1, z1), V3(x, b1 + 0.72, z1), 0.07, { sharpen: 0.08 });
+    woodG.push(timber(V3(x, b1 + 0.5, z1 + 0.02), V3(x2, b2 + 0.5, z2 + 0.02), { r: 0.085, r2: 0.08, rng, mask: wmask, sides: 6, bow: 0.01 }));
+    if (rng.next() < 0.5) rope(sagLine(V3(x, b1 + 0.7, z1), V3(x2, b2 + 0.7, z2), 0.12, 6), 0.018);
   }
   for (const zn of ringZones) {
     for (const [x, s] of [[zn.x0, -1], [zn.x1, 1]]) {
       const z = railZ(x);
-      redG.push(timber(V3(x, -0.3, z), V3(x, 1.75, z), { r: 0.09, r2: 0.08, rng, mask: wmask, sides: 6 }));
+      redG.push(timber(V3(x, shellH(x, z) - 0.15, z), V3(x, 1.75, z), { r: 0.09, r2: 0.08, rng, mask: wmask, sides: 6 }));
       redG.push(timber(V3(x, 1.62, z), V3(x - s * 0.55, 1.68, z), { r: 0.045, rng, mask: wmask, sides: 5 }));
       lanterns.push({ x: x - s * 0.5, y: 1.64, z, len: 0.35, s: 0.7, red: true });
       // snapped rail stub pointing into the gap
-      woodG.push(timber(V3(x + s * 0.1, 0.2, z), V3(x - s * 0.9, 0.16, z + 0.08), { r: 0.08, rng, mask: wmask, sides: 6, broken: 0.15 }));
+      woodG.push(timber(V3(x + s * 0.1, shellH(x, z) + 0.45, z), V3(x - s * 0.9, shellH(x, z) + 0.41, z + 0.08), { r: 0.08, rng, mask: wmask, sides: 6, broken: 0.15 }));
       flagLines.push({ a: V3(x, 1.72, z), b: V3(x + s * 2.2, 3.1, BW.z1 + 0.15 + 0.6), sag: 0.35, red: true });
     }
   }

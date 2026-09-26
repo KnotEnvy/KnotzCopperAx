@@ -66,3 +66,6 @@ goal = local Z), haft +Y. Clips: src/anim/clips/hero_gorrim.js (both hands on ha
 - [r3 ckpt 0] session 5 (round 3) started: fix moustache cleft + dark sliver. progress building iter 3.
 - [r3 ckpt 1] edits: centre drape strands + bridge/drape/nose-tuck moustache cores; upper-lip paint lips->blush. face preview r8 (prev8.log)
 - [r3 ckpt 2] r8 clay approved (moustache one mass tucked to nose, no cleft/pocket). RELEASE r3 (--no-weapon) -> progress/tmp/gorrim_rel3.log ~66 min
+- [r3 ckpt 3] session 6: RELEASE r3 DONE 1736 s, 26898 tris, 4.3 MB, stretch bad 0. Next: validate + face crops + in-game.
+- [r3 ckpt 4] r3 release face crops (shots r3/face_*): cleft GONE (one moustache mass) BUT grey mail band nose->moustache = hauberk shell poking out round upper lip |x|>3cm (probe: grey texels z1.170-1.174). Fix: 2nd hauberk Diff ellipsoid H(0,-.08,-.095) r(.095,.07,.05). RELEASE r3b -> progress/tmp/gorrim_rel3b.log (~30 min). vite :5193 running (pid in scratchpad/vite3.pid).
+- [r3 ckpt 5] RELEASE r3b DONE 2848 s, 26898 tris, stretch bad 0. Next: validate + face crops.

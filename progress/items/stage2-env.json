@@ -3,18 +3,22 @@
   "title": "Stage 2: Shellback Crossing",
   "wave": "B",
   "status": "critic",
-  "iter": 2,
-  "score": 5.2,
+  "iter": 3,
+  "score": 4.8,
   "verdict": "FAIL",
-  "gap": "At normal gameplay-camera framing (screens 0,1,2-combat,3) nothing reads as a giant tortoise: the deck floor is a flat dirt-field texture with green seam lines (no shell bulge/plate relief/keratin sheen), and the head/shell silhouette is only visible for one scripted drama-camera cut on screen 2 -- make the ordinary belt view unmistakably a shell (stronger plate relief+specular on the deck, a persistent background cue like a distant head or shell horizon on every screen) instead of gating the tortoise read behind a single cutscene.",
+  "gap": "None of the 4 default belt screens read as fighting ON a living tortoise within 2s: the ground plane is a quilted hex-plate mud/moss hillside indistinguishable from rice-paddy terrain, and the one place the head/neck geometry appears (screen 3 background) renders as an unlit black wrinkled blob with no eye/beak readable, not a creature silhouette.",
   "note": "started: layout + tortoise asset",
   "shots": [
+    "progress/shots/stage2-env/critic-r3/scr2.png",
+    "progress/shots/stage2-env/r3/tour/grid.png",
     "progress/tmp/critic-stage2-r2/tour/scr1.png",
     "progress/shots/stage2-env/r2/tour/grid.png",
     "progress/shots/stage2-env/r1critic/reveal2/s2_1.png",
     "progress/shots/stage2-env/r1/grid.png"
   ],
   "clips": [
+    "progress/shots/stage2-env/critic-r3/clip/clip.mp4",
+    "progress/shots/stage2-env/r3/clip/clip.mp4",
     "progress/shots/stage2-env/r2/reveal_clip/clip.mp4",
     "progress/shots/stage2-env/r1critic/clip/clip.mp4",
     "progress/shots/stage2-env/r1/clip/clip.mp4"
@@ -35,8 +39,16 @@
       "verdict": "FAIL",
       "gap": "At normal gameplay-camera framing (screens 0,1,2-combat,3) nothing reads as a giant tortoise: the deck floor is a flat dirt-field texture with green seam lines (no shell bulge/plate relief/keratin sheen), and the head/shell silhouette is only visible for one scripted drama-camera cut on screen 2 -- make the ordinary belt view unmistakably a shell (stronger plate relief+specular on the deck, a persistent background cue like a distant head or shell horizon on every screen) instead of gating the tortoise read behind a single cutscene.",
       "shot": "progress/tmp/critic-stage2-r2/tour/scr1.png"
+    },
+    {
+      "t": "2026-09-25T15:18:10.326Z",
+      "iter": 3,
+      "score": 4.8,
+      "verdict": "FAIL",
+      "gap": "None of the 4 default belt screens read as fighting ON a living tortoise within 2s: the ground plane is a quilted hex-plate mud/moss hillside indistinguishable from rice-paddy terrain, and the one place the head/neck geometry appears (screen 3 background) renders as an unlit black wrinkled blob with no eye/beak readable, not a creature silhouette.",
+      "shot": "progress/shots/stage2-env/critic-r3/scr2.png"
     }
   ],
   "created": "2026-09-25T07:47:54.055Z",
-  "updated": "2026-09-25T11:51:44.797Z"
+  "updated": "2026-09-25T15:18:10.326Z"
 }

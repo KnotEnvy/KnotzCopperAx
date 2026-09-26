@@ -9,7 +9,7 @@ const EXACT = {
   pickup_pot: -7, pickup_food: -7,
   step_dirt: -13, step_wood: -13, step_stone: -13, step_water: -12, jump: -12, land: -7, land_heavy: -3, dodge: -8, dodge_perfect: -2.5, splash: -2.5,
   ui_move: -13, ui_back: -13, ui_confirm: -7, ui_coin: -8, ui_ready: -4.5, go: -4.5, lock: -3.5, ui_tick: -11, ui_stamp: -4.5, boss_stinger: -2.5, player_down: -3, thief_cackle: -7,
-  roar: -2,
+  roar: -2, roar_cinderwyrm: -2.5, roar_emberdrake: -3.5, roar_stormroc: -3.5, roar_tusker: -4, roar_cluckhorn: -4.5,
 };
 const SUFFIX = { effort: -9, hurt: -7, death: -5, cry: -5 };
 

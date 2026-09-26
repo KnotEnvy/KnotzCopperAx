@@ -5,6 +5,7 @@
 // forward, plunges with a splash), and reveal(): the head lifts out of the mist (screen-3 set piece).
 import * as THREE from 'three';
 import { patchStandard } from '../../../render/shaderlib.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const DEG = Math.PI / 180;
 
@@ -12,7 +13,11 @@ export const TORTOISE = {
   neck: { pos: [72, -2.6, -17], heading: -60 },            // heading: degrees from +X toward -Z
   turn: { neck_1: [-10, 13], neck_2: [2, 16], neck_3: [8, 16], head: [12, 18] },   // [pitch, yaw] degrees per bone (−pitch = up, +yaw = toward +Z)
   headScale: 1.15,
-  leg: { pos: [76.5, -2.6, -0.5], period: 11 },
+  // near-side legs. r3: a wading leg in the belt camera's foreground read as a grey boulder occluding the lane, so
+  // only the fore leg remains, beside the neck (seen from the reveal / screen-4 edge); `legacy` = the r2 swim stroke.
+  legs: [
+    { pos: [76.5, -2.6, -0.5], period: 11, phase: 0, scale: 1, yaw: 0, legacy: true },
+  ],
 };
 
 function tortoiseMaterial() {
@@ -66,29 +71,46 @@ export async function buildTortoise(ctx, { splash } = {}) {
   // neck rig: the whole GLB scene minus the leg
   const neckG = new THREE.Group(); neckG.name = 'shellfatherNeck';
   neckG.position.set(...T.neck.pos); neckG.rotation.y = yawOf(T.neck.heading); neckG.scale.setScalar(10);
-  if (legMesh) legMesh.removeFromParent();
+  if (legMesh) {
+    legMesh.removeFromParent();
+    // the belt camera sees the legs up close: weld + smooth the normals (the GLB leg comes in faceted)
+    try { const g = mergeVertices(legMesh.geometry, 1e-4); g.computeVertexNormals(); legMesh.geometry = g; } catch (e) { /* keep as authored */ }
+  }
   neckG.add(root);
   group.add(neckG);
-  // leg: pivot at the shoulder; heading +X; the stroke pitches it forward/up and rolls it outward (+Z)
-  const legPivot = new THREE.Group(); legPivot.name = 'shellfatherLeg';
-  const legInner = new THREE.Group();
-  legPivot.position.set(...T.leg.pos); legPivot.rotation.y = yawOf(0);
-  if (legMesh) { legMesh.position.set(0, 0, 0); legMesh.rotation.set(0, 0, 0); legMesh.scale.setScalar(10); legInner.add(legMesh); }
-  legPivot.add(legInner); group.add(legPivot);
+  // legs: pivot at the shoulder; heading +X; the stroke pitches it forward/up and rolls it outward (+Z)
+  const legs = T.legs.map((L, i) => {
+    const pivot = new THREE.Group(); pivot.name = 'shellfatherLeg' + i;
+    const inner = new THREE.Group();
+    const mesh = legMesh ? (i === 0 ? legMesh : legMesh.clone()) : null;
+    if (mesh) { mesh.position.set(0, 0, 0); mesh.rotation.set(0, 0, 0); mesh.scale.setScalar(10 * (L.scale || 1)); inner.add(mesh); }
+    pivot.add(inner); group.add(pivot);
+    return { L, pivot, inner, mesh, prev: { v: 0 } };
+  });
+  const legPivot = legs[0].pivot;
   const rest = {};
   for (const k of Object.keys(bones)) rest[k] = bones[k].quaternion.clone();
   const q = new THREE.Quaternion(), e = new THREE.Euler();
   let lift = 0, liftT = 0, liftTarget = 0;
-  const foot = new THREE.Vector3(), prevFootY = { v: 0 };
-  const stroke = (ph) => {
+  const foot = new THREE.Vector3();
+  // wading stroke: 0..0.45 the leg heaves up out of the lake and reaches forward (streaming water), 0.45..0.56 it
+  // slams down (splash), 0.56..1 it drags back under the surface. out > 90° = above the shoulder's horizontal.
+  const stroke = (ph, lo = 58, hi = 112, legacy = false) => {
     let fwd, out;
-    if (ph < 0.4) { const u = ph / 0.4, s = u * u * (3 - 2 * u); fwd = -15 + 95 * s; out = 35 + 25 * Math.sin(u * Math.PI); }
-    else if (ph < 0.5) { const u = (ph - 0.4) / 0.1; fwd = 80 - 25 * u; out = 35 - 5 * u; }
-    else { const u = (ph - 0.5) / 0.5, s = u * u * (3 - 2 * u); fwd = 55 - 70 * s; out = 30 + 5 * s; }
+    if (legacy) {
+      if (ph < 0.4) { const u = ph / 0.4, s = u * u * (3 - 2 * u); fwd = -15 + 95 * s; out = 35 + 25 * Math.sin(u * Math.PI); }
+      else if (ph < 0.5) { const u = (ph - 0.4) / 0.1; fwd = 80 - 25 * u; out = 35 - 5 * u; }
+      else { const u = (ph - 0.5) / 0.5, s = u * u * (3 - 2 * u); fwd = 55 - 70 * s; out = 30 + 5 * s; }
+      return [fwd, out];
+    }
+    if (ph < 0.45) { const u = ph / 0.45, s = u * u * (3 - 2 * u); fwd = -28 + 58 * s; out = lo + (hi - lo) * Math.pow(Math.sin(Math.min(1, u * 1.25) * Math.PI / 2), 1.4); }
+    else if (ph < 0.56) { const u = (ph - 0.45) / 0.11, s = u * u; fwd = 30 + 4 * u; out = hi - (hi - lo + 6) * s; }
+    else { const u = (ph - 0.56) / 0.44, s = u * u * (3 - 2 * u); fwd = 34 - 62 * s; out = lo - 6 + 6 * s; }
     return [fwd, out];
   };
   const footSplash = (mesh, prev, big) => {
     foot.copy(footLocal).applyMatrix4(mesh.matrixWorld);
+    prev.foot = prev.foot || new THREE.Vector3(); prev.foot.copy(foot);
     const wy = -1.0;
     if (splash && prev.v > wy + 0.2 && foot.y <= wy + 0.2) splash(foot.x, wy + 0.1, foot.z, big);
     if (splash && prev.v < wy - 0.1 && foot.y >= wy - 0.1) splash(foot.x, wy + 0.1, foot.z, big * 0.6);
@@ -97,7 +119,7 @@ export async function buildTortoise(ctx, { splash } = {}) {
   const footLocal = new THREE.Vector3(0, -1.1, 0.25);   // model space (x10 applied by the mesh scale)
 
   const api = {
-    neckG, legPivot, bones, T,
+    neckG, legPivot, legs, bones, T,
     headWorld: new THREE.Vector3(),
     reveal(seconds = 3.5) { liftTarget = 1; liftT = seconds; },
     lower() { liftTarget = 0; },
@@ -105,7 +127,6 @@ export async function buildTortoise(ctx, { splash } = {}) {
       // head/neck: breathing sway + turn toward the village; `lift` raises the head for the reveal
       neckG.position.set(...T.neck.pos); neckG.rotation.y = yawOf(T.neck.heading);
       if (bones.head) bones.head.scale.setScalar(T.headScale || 1);
-      legPivot.position.set(...T.leg.pos);
       lift += (liftTarget - lift) * Math.min(1, dt / Math.max(0.4, liftT * 0.35));
       const br = Math.sin(t * 0.42) * 0.5 + Math.sin(t * 0.23 + 1.3) * 0.5;
       for (const [name, [p, y]] of Object.entries(T.turn)) {
@@ -117,10 +138,15 @@ export async function buildTortoise(ctx, { splash } = {}) {
         b.quaternion.copy(rest[name]).multiply(q);
       }
       // leg strokes: phase 0..0.4 rises + sweeps forward out of the water, 0.4..0.5 plunge, 0.5..1 pulls back under
-      const [fwd, out] = stroke(((t / T.leg.period) % 1 + 1) % 1);
-      legInner.rotation.set(-fwd * DEG, 0, -out * DEG, 'ZXY');
-      legPivot.updateMatrixWorld(true);
-      if (legMesh) footSplash(legMesh, prevFootY, 2.2);
+      for (const g of legs) {
+        const L = g.L;
+        g.pivot.position.set(...L.pos); g.pivot.rotation.y = yawOf(L.yaw || 0);
+        if (g.mesh) g.mesh.scale.setScalar(10 * (L.scale || 1));
+        const [fwd, out] = stroke(((t / L.period + (L.phase || 0)) % 1 + 1) % 1, L.lo, L.hi, L.legacy);
+        g.inner.rotation.set(-fwd * DEG, 0, -out * DEG, 'ZXY');
+        g.pivot.updateMatrixWorld(true);
+        if (g.mesh) footSplash(g.mesh, g.prev, 2.2 * (L.scale || 1));
+      }
       if (bones.head) bones.head.getWorldPosition(api.headWorld);
     },
   };

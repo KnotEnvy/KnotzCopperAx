@@ -15,7 +15,7 @@ const CATS = {
   movement: (n) => n.startsWith('step_') || ['jump', 'land', 'land_heavy', 'dodge', 'dodge_perfect', 'splash'].includes(n),
   magic: (n) => n.startsWith('magic_') || n.startsWith('impact_') || n.startsWith('pickup_'),
   ui: (n) => n.startsWith('ui_') || ['go', 'lock', 'boss_stinger', 'player_down', 'thief_cackle'].includes(n),
-  voices: (n) => n.startsWith('vo_') || n === 'roar',
+  voices: (n) => n.startsWith('vo_') || n === 'roar' || n.startsWith('roar_'),
 };
 
 function b64(f32) {

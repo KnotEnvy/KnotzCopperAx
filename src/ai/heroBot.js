@@ -137,10 +137,13 @@ export class HeroBot {
     if (this.closeUntil > g.tick) { this.closeUntil = 0; this.tap('light'); this.cool = 30; return; } // stepped in: close string
     // Opener: weighted pick, techniques this bot hasn't shown yet ×4, so a demo shows the whole grammar early.
     const opts = [['light', 0.5]];
-    if (h.moves.heavy) opts.push(['heavy', 0.1]);
+    // A foe with a frontal guard (knight, skeleton) that has been blocking: favour heavies, charges and throws.
+    const guarded = !!(target.brain && target.brain.guard && (target.guardHits || 0) > 0);
+    if (guarded) opts[0][1] = 0.2;
+    if (h.moves.heavy) opts.push(['heavy', guarded ? 0.45 : 0.1]);
     // Charge only with breathing room (nobody else within 3 m), like a player would.
     const crowded = enemies.some((e) => e !== target && Math.abs(e.pos.x - h.pos.x) < 3 && Math.abs(e.pos.z - h.pos.z) < 1);
-    if (h.moves.heavy && h.moves.heavy.charge && !crowded) opts.push(['charge', 0.12]);
+    if (h.moves.heavy && h.moves.heavy.charge && !crowded) opts.push(['charge', guarded ? 0.3 : 0.12]);
     if (h.moves.throw && !target.fsm.is('down', 'knockdown', 'getup')) opts.push(['clinch', 0.12]);
     if (h.moves.air_slam) opts.push(['slam', 0.07]);
     if (h.moves.pommel_1) opts.push(['close', 0.13]);

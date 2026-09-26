@@ -17,6 +17,7 @@ import { buildWater, buildSpray, buildSplashes } from './stage2/water.js';
 import { buildVillage, HUTS } from './stage2/village.js';
 import { buildDistant } from './stage2/distant.js';
 import { buildTortoise } from './stage2/tortoise.js';
+import { buildHerd } from './stage2/herd.js';
 import { createRingOuts } from './stage2/ringout.js';
 import { buildCrows } from './stage1/crows.js';
 import { rngFrom, fbm2, smooth } from './stage1/geo.js';
@@ -25,7 +26,7 @@ import { rimZ, WATER_Y } from './stage2/shell.js';
 
 const FRAMING = { height: 4.6, lookHeight: 1.2, distance: 14.5 };
 export const RING_ZONES = [{ x0: 22, x1: 29 }, { x0: 44.5, x1: 48.5 }, { x0: 56, x1: 63 }];
-const SWAY = { tilt: 0.55, roll: 0.32, heave: 0.2 };   // degrees, degrees, metres
+const SWAY = { tilt: 0.9, roll: 0.6, heave: 0.32 };   // degrees, degrees, metres
 
 let active = null;   // current env (screen hooks reach the tortoise through it)
 
@@ -77,6 +78,7 @@ export default {
     const water = buildWater(ctx);
     worldInner.add(water.mesh);
     buildDistant(ctx, worldInner);
+    const herd = buildHerd(ctx, worldInner);
 
     const splashes = buildSplashes();
     group.add(splashes.object);
@@ -100,7 +102,7 @@ export default {
     try { tortoise = await buildTortoise(ctx, { splash }); } catch (e) { console.warn('[stage2] tortoise', e); }
     if (tortoise) {
       water.uniforms.kWaObs.value[0].set(84, -16, 3.5, 2.0);
-      water.uniforms.kWaObs.value[1].set(tortoise.legPivot.position.x + 2, tortoise.legPivot.position.z + 4, 3.5, 1.2);
+      tortoise.legs.forEach((g, i) => { if (i < 3) water.uniforms.kWaObs.value[1 + i].set(g.L.pos[0] + 2, g.L.pos[2] + 4, 3.2, 1.2); });
     }
 
     // ---- moss / fern tufts on the dome (teal-green), sparse moss along the far belt edge
@@ -114,7 +116,7 @@ export default {
     };
     group.add(createGrass(rng, { x0: -24, x1: 80, z0: -24, z1: -5, density: low ? 0.7 : 1.1, densityFn: domeDensity, y: shellH, quality: q, height: [0.25, 0.7],
       base: '#10180f', tip: '#5e7a44', dry: '#8a8a5a', tints: ['#ffffff', '#e0ecd8', '#c8dcc0', '#d8d8b0', '#a8c0a8'], receiveShadow: true }));
-    group.add(createGrass(rng, { x0: -14, x1: 76, z0: -3.3, z1: -2.75, density: 1.2, densityFn: (x) => (fbm2(x * 0.3, 3, 9, 2) > 0.5 ? 1 : 0), y: () => 0, quality: q, height: [0.12, 0.3],
+    group.add(createGrass(rng, { x0: -14, x1: 76, z0: -3.3, z1: -2.75, density: 1.2, densityFn: (x) => (fbm2(x * 0.3, 3, 9, 2) > 0.5 ? 1 : 0), y: shellH, quality: q, height: [0.12, 0.3],
       base: '#0c140c', tip: '#4a6a38', dry: '#6a7048', receiveShadow: true }));
 
     // ---- light shafts through the morning mist (sun low behind-left)
@@ -156,8 +158,14 @@ export default {
       const dip = Math.max(0, rollPh);
       spray.uniforms.uSurge.value = dip;
       village.swing(lt, -roll * 3 - tilt);
-      if (tortoise) tortoise.update(dt, lt, tilt);
+      if (tortoise) {
+        tortoise.update(dt, lt, tilt);
+        // churn foam follows each wading foot while it is near the surface
+        tortoise.legs.forEach((g, i) => { const f = g.prev.foot; if (!f || i > 2) return; const near = Math.max(0, 1 - Math.abs(f.y - WATER_Y) / 3.5);
+          water.uniforms.kWaObs.value[1 + i].set(f.x - 1.5, f.z, 2.6 + 1.6 * near, 0.5 + 1.2 * near); });
+      }
       splashes.update(dt);
+      herd.update(lt);
       ring.update(dt, dip);
       // lights
       const sorted = lightSpots.slice().sort((a, b) => Math.abs(a.x - fxX) - Math.abs(b.x - fxX));
@@ -174,7 +182,7 @@ export default {
     const env = {
       update,
       tortoise, ring, village,
-      groundAt: (x, z) => (z >= -3.0 && z <= 2.7 ? 0 : shellH(x, z)),
+      groundAt: (x, z) => shellH(x, z),
       crestAt: crestH,
       dispose() {
         if (game.cameraRig && game.cameraRig.resetFraming) game.cameraRig.resetFraming();

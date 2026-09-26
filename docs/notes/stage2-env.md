@@ -54,3 +54,38 @@ public/assets/models/env_stage2_*.glb, public/assets/textures/env_stage2_*.
   reads as brown hills with green seam lines (plates too pillowy/uniform) — try flatter plates + stronger rim/core
   contrast + rings on the dome; eye iris reads cream at distance (lower glow/boost amber); head not visible on
   screens 0-1 (geometry: head x~74-86 vs camera x<=26) — would need a background cue (e.g. far herd tortoise).
+- r3 m1 (round 3, critic avg 5.2 — "deck = flat dirt field, no creature cue in the belt frame"): the fight belt is now
+  real geometry: camber() (crown behind the lane, rolls ~0.5 m down to the near lip) + beltBulge() per-scute domes
+  (0.27 m, groove −0.08, tapered at the belt edges); groundAt = shellH everywhere (mesh-exact, dx 0.3, belt rows 0.22).
+  Lip profile lowered to meet the camber (−0.5 → −0.86 → wall), scallop amp 0.36. SPECKLE ROOT CAUSE: per-plate hash
+  idh used the float cell centre (per-pixel rounding → sin*43758 noise) — now snapped; that speckle was the "dirt" read.
+  Wider seams/moss, stronger stepped growth rings, keratin sheen roughness 0.4–0.64 varying, amber crown. Shell no longer
+  casts shadows. Legs: T.legs[] (hind x4.5, fore x58.5, shoulders under the lip, wading stroke lo/hi out angles); a leg
+  above the lip reads as a grey boulder occluding the lane → kept low (hi 89: churns at the surface) + foam follows feet.
+  herd.js: 5 small procedural tortoises in the lake mist (world group). Sway 0.9°/0.6°/0.32 m. Village near rail posts
+  follow shellH. Tools: progress/tmp/stage2-legtune.mjs, stage2-legsearch.mjs, stage2-speck.mjs, stage2-tour3.mjs.
+  Other agent's CrowdDirector.js had `g is not defined` console errors during r3 (not ours). :5174 server running.
+- r3 m2 DONE: foreground legs dropped (read as a grey boulder occluding the near lane even when half-submerged); single
+  fore leg back at [76.5,-2.6,-0.5] with the r2 stroke (`legacy`). Verification in progress/shots/stage2-env/r3 (tour
+  scr0-3 + grid.png, clip 90f mp4 + sheet screen 0, low, perf). 0 page errors, 0 own console errors (CrowdDirector
+  errors belong to the AI agent). dc 109-142, tris 320-505k (low 87 / 248k), realtime headless fps 5 (contended).
+  :5174 stopped. Open for r4: screens 0-2 still have no animal (head/leg) in the belt frame — the frame top is village,
+  so the herd only shows where sky opens; ideas: a leg authored for close range (scaled hide, claws, wet sheen) or a
+  submerged dark mass + churn under the near water strip; lower lookHeight to show more water.
+
+## CRITIC checkpoint — round 3 (iter 3)
+Verdict: FAIL, avg 4.8 (craft 5, lighting_render 5, readability 5, juice_feel 6, fidelity_to_brief 3, innovation 5).
+Fresh captures: progress/shots/stage2-env/critic-r3/{scr0..scr3}.png (stills, default belt framing via KCA_PLAN
+fast-forward) + clip/ (60f @ step33, sheet.png, clip.mp4, quality=low+perf=1). 0 pageErrors/consoleErrors both runs.
+Blind comparison progress/compare/stage2-env-r3 (A=GA turtle-village map, B=ours, C=Towerborne coast): blind
+ranking C > A > B — ours ranked below BOTH references in polish (flat/muddy grade, no depth colour separation vs C;
+less instantly legible about setting than the simple 16-bit map A).
+Largest gap: across all 4 default gameplay screens the belt/dome still reads as generic quilted mud-and-moss hills
+(rice-paddy/dune read), not a tortoise's shell — the "fighting on a living colossal tortoise" premise does not land
+within 2s on any screen. The one place head/neck geometry is visible (screen 3, far background right) renders as an
+unlit black wrinkled silhouette with no readable eye/beak/scale cue, easily mistaken for a rock outcrop — it needs
+rim/key light and a stronger beak/eye read, or a closer/lower camera moment where it's unmistakable.
+Secondary: lighting is flat and monochrome-brown throughout, no atmospheric depth grading between the belt
+(foreground) and dome (background) the way the modern reference separates warm sand / dark rock / vivid sea;
+ring-out marker posts (red/white) are a good, readable touch — keep them.
+No src/ or blender/ files touched. Private vite :5174 stopped after use (config kept).

@@ -1,0 +1,72 @@
+{
+  "url": "http://127.0.0.1:5188/?mode=stage&stage=1&p1=brann&bot=1&capture=1",
+  "outDir": "D:\\JavaScript Games\\KnotzCopperAx\\progress\\audio\\ingame3",
+  "size": [
+    1600,
+    900
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "warnings": [
+    "THREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision\n(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision\n(210,82-106): warning X4122: sum of 1 ",
+    "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.",
+    "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+  ],
+  "files": [
+    "progress/audio/ingame3/ingame.png"
+  ],
+  "info": {
+    "ready": true,
+    "mode": "stage",
+    "fps": 0,
+    "drawCalls": 120,
+    "triangles": 550124,
+    "geometries": 76,
+    "textures": 51,
+    "programs": 80,
+    "actors": 3,
+    "enemies": 2,
+    "heroes": [
+      {
+        "id": 1,
+        "hero": "brann",
+        "hp": 23,
+        "maxHp": 48,
+        "x": 7.88,
+        "z": 0.65,
+        "y": 0,
+        "state": "walk",
+        "pots": 0,
+        "tier": 0,
+        "player": 1
+      }
+    ],
+    "tick": 737,
+    "time": 12.283,
+    "timeScale": 1,
+    "stage": {
+      "id": "stage1",
+      "screen": 0,
+      "wave": 0,
+      "phase": "fight",
+      "screens": 3
+    },
+    "flow": "stage",
+    "session": [
+      {
+        "player": 1,
+        "hero": "brann",
+        "lives": 3,
+        "continues": 3,
+        "score": 173,
+        "bot": true,
+        "out": false,
+        "continue": null
+      }
+    ],
+    "quality": "high",
+    "errors": []
+  },
+  "ok": true,
+  "seconds": 66.522
+}

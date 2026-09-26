@@ -1,7 +1,7 @@
 // Combat SFX: weapon whooshes per weapon, hits by weight, blocks, OTG/death-stab, KO boom + ring, body impacts.
 // Every sound is layered (transient / body / sub / tail) and randomised through k.r() so each pre-rendered variant differs.
 // Legacy names kept for external callers: hit_light, hit_heavy (tally stamp), swing/thud/bodyfall are engine aliases.
-import { kit, S } from '../dsp.js';
+import { kit, S, noiseBuffer } from '../dsp.js';
 
 // ---- whooshes: band-limited noise with a filter sweep that follows the blade's arc; heavier = lower, longer, + sub hum.
 function whoosh(k, { f0, fPeak, f1, dur, q = 1.2, g = 0.9, sub = 0, color = 'pink', tail = 0 }) {
@@ -21,6 +21,33 @@ function crunch(k, { d = 0.12, g = 0.8, f = 900, drive = 6, t = 0 }) {
   // bone crackle: a few tiny clicks right after the transient
   const n = 2 + Math.floor(k.r(0, 3));
   for (let i = 0; i < n; i++) k.noise({ t: t + 0.004 + k.r(0, 0.05), a: 0.0003, d: 0.006, g: g * 0.5, filter: { type: 'highpass', f: 2500 } });
+}
+// Dedicated sub-thump (round 2): the "mass" of a body blow, independent of the crack transient.
+// Pitch-enveloped sine (fStart -> f in `glide`, then a slow sag) with a flat hold and its OWN exponential tail
+// (setTargetAtTime, tau), gently saturated for 2nd/3rd-harmonic translation on small speakers, low-passed so it
+// never smears the crack. A low-passed brown-noise "air push" rides the same envelope for texture.
+// Starts a few ms after the transient so the crack reads first, the weight lands under it (SoR4/Absolum layering).
+function subThump(k, { f = 58, fStart = f * 1.8, glide = 0.05, hold = 0.08, tau = 0.08, g = 1, t = 0.004, sat = 1.6, air = 0.45, lp = 170 }) {
+  const { ctx, P } = k, s = k.t0 + t, a = 0.006, h0 = s + a + hold, end = h0 + tau * 7;
+  const fl = f * k.r(0.94, 1.06);
+  const bus = k.filter('lowpass', lp, 0.6); // saturation harmonics above ~lp are removed
+  const sh = k.shaper(sat, bus);
+  const env = (node) => { const p = node.gain; p.setValueAtTime(0, s); p.linearRampToValueAtTime(g, s + a); p.setValueAtTime(g, h0); p.setTargetAtTime(0, h0, tau); };
+  const o = ctx.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(fStart * P, s);
+  o.frequency.exponentialRampToValueAtTime(fl * P, s + glide);
+  o.frequency.exponentialRampToValueAtTime(fl * 0.82 * P, end);
+  const e = ctx.createGain(); env(e); o.connect(e); e.connect(sh);
+  o.start(s); o.stop(end + 0.02);
+  if (air) {
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(ctx, 'brown'); src.loop = true;
+    {
+      const nf = k.filter('lowpass', fl * 1.4, 1.1, bus), ng = ctx.createGain(); ng.connect(nf);
+      const p = ng.gain; p.setValueAtTime(0, s); p.linearRampToValueAtTime(g * air, s + a); p.setValueAtTime(g * air, s + a + hold * 0.5); p.setTargetAtTime(0, s + a + hold * 0.5, tau * 0.7);
+      src.connect(ng); src.start(s, k.r(0, 0.5)); src.stop(end);
+    }
+  }
+  return end;
 }
 function ring(k, { f = 1150, d = 1.4, g = 0.35, t = 0 }) {
   k.metal({ f: f * k.r(0.95, 1.05), t, g, ratios: [1, 1.5, 2.43, 3.87, 5.1], decays: [d, d * 0.7, d * 0.45, d * 0.3, d * 0.2], gains: [1, 0.55, 0.4, 0.22, 0.15] });
@@ -58,7 +85,8 @@ export default {
       const k = kit(ctx, out, o);
       smack(k, { f: 1100, q: 0.8, d: 0.06, g: 1 });
       crunch(k, { d: 0.14, g: 0.9, f: 850, drive: 7 });
-      thump(k, { f: 105, fTo: 38, d: 0.42, g: 1.25 });
+      thump(k, { f: 120, fTo: 70, d: 0.1, g: 0.8 }); // knock (attack body)
+      subThump(k, { f: 56, fStart: 98, glide: 0.045, hold: 0.075, tau: 0.075, g: 1.15 }); // sustained 50-60 Hz weight
       k.tone({ type: 'triangle', f: k.r(170, 210), fTo: 80, a: 0.001, d: 0.16, g: 0.55, drive: 2 });
       k.noise({ color: 'brown', t: 0.02, a: 0.01, d: 0.28, g: 0.35, filter: { type: 'lowpass', f: 400 } });
     }),
@@ -67,7 +95,8 @@ export default {
       const k = kit(ctx, out, o);
       smack(k, { f: 900, q: 0.7, d: 0.08, g: 1 });
       crunch(k, { d: 0.2, g: 1, f: 700, drive: 9 });
-      thump(k, { f: 85, fTo: 28, d: 0.9, g: 1.4 });
+      thump(k, { f: 110, fTo: 60, d: 0.12, g: 0.9 }); // knock
+      subThump(k, { f: 46, fStart: 88, glide: 0.06, hold: 0.13, tau: 0.12, g: 1.3, air: 0.55 }); // KO boom: longest, deepest
       k.noise({ color: 'brown', a: 0.005, d: 0.7, g: 0.6, filter: { type: 'lowpass', f: 700, fTo: 120 } });
       k.tone({ type: 'sawtooth', f: 55, fTo: 30, a: 0.004, d: 0.5, g: 0.2, filter: { type: 'lowpass', f: 300 } });
       ring(k, { f: k.r(980, 1250), d: 1.6, g: 0.22, t: 0.005 });
@@ -79,6 +108,7 @@ export default {
       k.metal({ f: k.r(620, 900), g: 0.55, ratios: [1, 2.76, 5.4, 8.93, 11.3], decays: [0.55, 0.38, 0.22, 0.12, 0.08], gains: [1, 0.7, 0.45, 0.3, 0.2] });
       k.noise({ a: 0.001, d: 0.05, g: 0.5, filter: { type: 'bandpass', f: 2200, q: 2 } });
       thump(k, { f: 160, fTo: 90, d: 0.07, g: 0.5 });
+      subThump(k, { f: 72, fStart: 120, glide: 0.035, hold: 0.05, tau: 0.055, g: 0.85, air: 0.3, t: 0.003 }); // shield-arm shove: weight under the clank
     }),
     // OTG / death-stab: sharp crack + wet squelch
     hit_otg: S({ dur: 0.5, gain: 0.95, verb: 0.15, max: 3 }, (ctx, out, o) => {
