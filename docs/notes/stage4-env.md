@@ -1,0 +1,46 @@
+# stage4-env — Serpent Keep Gates (env + level script) notes / checkpoint
+
+Owner: stage4-env agent. Owns src/levels/stages/stage4.js, src/levels/stages/stage4/**, blender/build_env_stage4*.py,
+public/assets/models/env_stage4_*.glb, public/assets/textures/env_stage4_*.
+
+## Design (iter 1) — lessons from stage 2/3 critics: setting must read in the DEFAULT belt framing from second 1,
+## fighters 20-25% of frame height (keep BASE framing fov32/dist13.2/h4.5 → 7.6 m visible height), value-separated ground.
+- Staging is FRONTAL (camera looks -Z): the fortress face runs PARALLEL to the belt behind it (z≈-7..-9), so walls,
+  towers, gates, doors, gargoyles, banners all read face-on. Lightning silhouettes the great keep towers far behind.
+- Screens (x): 0 [-3,18] moat causeway: wet flagstone berm, moat in the near foreground (ring-out), curtain wall rising
+  from the back moat; 1 [18,38] the lowered DRAWBRIDGE (timber deck, chains up to the gatehouse winches), moat both
+  sides, near edge ring-out; clear → PORTCULLIS rises in the gatehouse (set piece) + foes pour out; foreground gate-arch
+  pillar passes the camera at x≈40 ("through the gate"); 2 [40,60] torch-lit courtyard (braziers, serpent statues, doors
+  in the back wall that foes BURST through, a gargoyle that comes alive = hook); 3 [60,80] BOULDER CHASE: carved stone
+  balls roll out of the upper gate TOWARD THE CAMERA across the belt (telegraph rumble/shadow, crush anyone);
+  4 [80,98] inner gate / boss arena (bossHook 'iron_chancellor_varkhul').
+- Blender kit env_stage4_kit.glb (blender/build_env_stage4_kit.py): wall, tower, gatehouse, portcullis, sigil, serpent
+  statue, gargoyle, brazier, door. COLOR_0 rgb = albedo (AO), a = mask 0 stone, .25 iron, .5 wood, .75 slate, 1 glow.
+- JS: rain streaks + splashes + moat ripples, lightning (own DirectionalLight + bolts + post pulse), torch pools baked
+  analytically into the stone/ground shaders (≤2 real flicker lights, re-seated on the torches nearest the camera).
+
+## Status log
+- iter1 start: notes created, plan above.
+- m1: blender/build_env_stage4_kit.py written + built (--fast 9 s; GLB 9 MB, ~135k tris total: wall 12k, tower 26k,
+  gatehouse 28k, serpent 9k, gargoyle 6k, sigil 5k). Preview progress/tmp/stage4_kit_preview.png reads OK.
+  FRAMING finding: BASE camera (h4.5 look1.2) frame top at a z=-8 wall is only y≈5 m → castle walls cropped. Use own
+  FRAMING {fov 34, dist 14, h 3.4, look 1.7} (fighters ~22%); wall modules sunk (base y≈-4 in the moat) so battlements
+  sit at the frame top; screen 0 = wide moat with the keep across the water (sky + lightning silhouette visible).
+- m2: JS written: stage4.js + stage4/{layout,shading,kit,ground,rain,storm,castle,fx,ringout,setpieces}.js. Private vite
+  :5174 (scratchpad vite.s4.config.mjs, hmr off; log progress/tmp/stage4-vite.log). Scenario progress/tmp/stage4-look.mjs
+  (KCA_TARGET screen fast-forward, KCA_SHOTS, KCA_CLIP). i1b: screen 0 keep-across-the-water silhouette READS; i1c: gate
+  drama reads (sigil, banners, gargoyles, bartizans). 0 page/console errors. dc 62-75, tris ~1.0M (far keep modules at
+  full res — TODO low-LOD kit variants). Fixed: env sun disc/horizonSun glare on wet ground, sun 0.8, splash opacity,
+  braziers off the gate axis, fire in the gate passages (portcullis silhouettes), kit stone de-violet + weathering.
+  NOTE: edit files with the Edit tool (shell sed/python edits trigger huge file-change notices).
+- m3: full kit build (27 s, 11 MB, + _lo LOD variants for the far keep). Mechanics verified (progress/tmp/stage4-mech.mjs,
+  stage4-dbg.mjs): moat ring-out fires (stage4:ringout), boulder rolls down the stair across the belt and crushes the
+  hero (hp 48→34), env.update never disabled. Final verification script: progress/tmp/stage4-final.sh <round>.
+- r1 DONE: progress/shots/stage4-env/r1/{tour/s0..s4 (warm 3000/9000 stills), clip (screen 0, 90f step33 mp4+sheet),
+  gateclip (screen 1 set piece 90f), low, perf}. 0 page/console errors everywhere. dc 80-105, tris 730-950k (high),
+  low same tris (kit not reduced on low), realtime headless fps 13 (contended). :5174 stopped (config in scratchpad).
+  Open for r2: drawbridge deck + portcullis barely read in the gate set piece (dark iron on dark arch — add warm rim /
+  brighter passage fire, lighter deck timber); tri count (per-region InstancedMesh splits for culling, lower-res near
+  towers); upper stair gate out of frame so boulders appear from the frame top (fine, but a telegraph marker would
+  help); moon-key specular still bright on wet flagstones in places; gargoyle SDF reads a bit like a lump at distance;
+  boss 'iron_chancellor_varkhul' does not exist yet (bossHook on screen 4, env.sp.openInner()).

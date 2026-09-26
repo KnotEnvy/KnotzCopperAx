@@ -1,0 +1,36 @@
+{
+  "id": "stage4-env",
+  "title": "Stage 4: Serpent Keep Gates",
+  "wave": "B",
+  "status": "critic",
+  "iter": 1,
+  "score": 5.83,
+  "verdict": "FAIL",
+  "gap": "Castle masonry reads as a toy-block grid: every wall, tower and gatehouse is one uniform brick size in clean saturated terracotta with crisp bevels, no mortar depth, no stone-size variation, staining, moss, rain streaks or wet darkening, so the fortress looks like LEGO/Minecraft instead of a storm-soaked keep (see crit1/s2/calm.png, zoom.png). Rebuild the kit stone as coursed ashlar with mixed block sizes, recessed mortar, rain-darkened top-down wetness gradient and grime streaks, and desaturate it toward cold grey so the torches warm it, not paint it orange",
+  "note": "r1 built: 5 screens, kit GLB, storm/rain/torch pools, drawbridge+portcullis, doors, gargoyle hook, boulder chase, moat ring-outs, Varkhul boss hook; 0 errors",
+  "shots": [
+    "progress/shots/stage4-env/crit1/s2/calm.png",
+    "progress/shots/stage4-env/r1/tour/s0/s0_0.png",
+    "progress/shots/stage4-env/r1/tour/s1/s1_0.png",
+    "progress/shots/stage4-env/r1/tour/s2/s2_0.png",
+    "progress/shots/stage4-env/r1/tour/s3/s3_0.png",
+    "progress/shots/stage4-env/r1/tour/s4/s4_0.png"
+  ],
+  "clips": [
+    "progress/shots/stage4-env/crit1/clip/clip.mp4",
+    "progress/shots/stage4-env/r1/clip/clip.mp4",
+    "progress/shots/stage4-env/r1/gateclip/clip.mp4"
+  ],
+  "history": [
+    {
+      "t": "2026-09-26T13:37:31.087Z",
+      "iter": 1,
+      "score": 5.83,
+      "verdict": "FAIL",
+      "gap": "Castle masonry reads as a toy-block grid: every wall, tower and gatehouse is one uniform brick size in clean saturated terracotta with crisp bevels, no mortar depth, no stone-size variation, staining, moss, rain streaks or wet darkening, so the fortress looks like LEGO/Minecraft instead of a storm-soaked keep (see crit1/s2/calm.png, zoom.png). Rebuild the kit stone as coursed ashlar with mixed block sizes, recessed mortar, rain-darkened top-down wetness gradient and grime streaks, and desaturate it toward cold grey so the torches warm it, not paint it orange",
+      "shot": "progress/shots/stage4-env/crit1/s2/calm.png"
+    }
+  ],
+  "created": "2026-09-26T11:38:28.978Z",
+  "updated": "2026-09-26T13:37:31.087Z"
+}

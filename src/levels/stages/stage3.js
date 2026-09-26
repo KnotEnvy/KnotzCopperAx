@@ -20,9 +20,12 @@ import { createRingOuts } from './stage3/ringout.js';
 import { createLooseFeathers } from './stage3/fx.js';
 import { createAmbient } from '../../render/particles.js';
 
-const FRAMING = { fov: 36, distance: 16, height: 5.6, lookHeight: 1.7, lead: 0 };
-const FOCUS_X = -0.5;                        // camera holds here: tail at the left edge, beak inside the right edge
-const LOCK = [-9.3, 8.3];                    // midpoint = FOCUS_X (camera clamp), heroes clamped by WALL below
+// r2: camera in + down (critic: fighters were ~8% of frame) — heroes ~22% of frame height like stage 1; the head/beak
+// stays in frame at the right, the far wing tips above the belt, the tail fan crops at the left edge.
+const FRAMING = { fov: 32, distance: 13.4, height: 4.3, lookHeight: 1.6, lead: 0 };
+const FOCUS_X = 0.9;                         // camera holds here: beak inside the right edge, tail fan cropped left
+const LOCK = [FOCUS_X - 7, FOCUS_X + 7];     // midpoint = FOCUS_X (camera clamp), heroes clamped by the walls below
+const WALK_X0 = -5.6;                        // tail-side wall (the rump beyond is only reachable as a ring-out)
 export const RING_ZONES = [
   { x0: -8.9, x1: -4.3, side: 1 },           // rump, camera side (behind the near wing's trailing edge)
   { x0: -8.9, x1: -5.2, side: -1 },          // rump, far side
@@ -32,12 +35,13 @@ const COLORS = {
   seaLit: '#ffd9a6', seaShade: '#8c84b0', haze: '#f2c292', sun: '#ffd49a', puffLit: '#fff0d6', puffShade: '#a08cb4',
 };
 const SPEED = 34;                             // flight speed (m/s) the world streams past at
-const wallX1 = (z) => 3.9 + 1.3 * THREE.MathUtils.smoothstep(Math.abs(z), 0.8, 2.0);
+const wallX1 = (z) => 2.7 + 0.9 * THREE.MathUtils.smoothstep(Math.abs(z), 0.8, 2.0);   // neck-side wall: fights stay on the lit back
 
 let active = null;
 
-function drop(type, x, z, o = {}) { return { type, x, z, delay: o.delay || 0, tier: o.tier, opts: { s3drop: true, ...(o.opts || {}) } }; }
-function climb(type, z, o = {}) { return { type, x: EAGLE.walk.x0 + 0.2, z, side: 'left', delay: o.delay || 0, tier: o.tier, opts: { enterFrom: { x: -5.2 + (o.dx || 0), z }, ...(o.opts || {}) } }; }
+const bx = (x) => Math.max(WALK_X0 + 0.4, Math.min(2.3, x));
+function drop(type, x, z, o = {}) { return { type, x: bx(x), z, delay: o.delay || 0, tier: o.tier, opts: { s3drop: true, ...(o.opts || {}) } }; }
+function climb(type, z, o = {}) { return { type, x: WALK_X0 - 2.2, z, side: 'left', delay: o.delay || 0, tier: o.tier, opts: { enterFrom: { x: WALK_X0 + 0.9 + (o.dx || 0), z }, ...(o.opts || {}) } }; }
 
 export default {
   id: 'stage3',
@@ -64,7 +68,7 @@ export default {
       shadowTint: [0.4, 0.4, 0.62], highlightTint: [0.64, 0.52, 0.36], split: 0.26 },
     bloom: { intensity: 0.9, threshold: 1.1, smoothing: 0.35, radius: 0.75 },
     vignette: { offset: 0.3, darkness: 0.45 },
-    character: { rim: '#ffd9a0', intensity: 0.4, power: 3.0, floor: 0.06, base: 0.0, edge: 2.7, width: 2.5, maxNdv: 0.6,
+    character: { rim: '#ffe6c0', intensity: 0.62, power: 3.0, floor: 0.06, base: 0.0, edge: 2.7, width: 2.5, maxNdv: 0.6,
       key: { color: '#fff0dc', intensity: 2.9, wrap: 0.35, dir: [-0.66, 0.56, 0.5] }, ambient: '#b0b4d4', ambientIntensity: 0.46 },
     wind: { dir: [-1, 0.05], strength: 1.2, gust: 1 },
   },
@@ -130,7 +134,8 @@ export default {
         const amt = air > 1.2 ? 0 : Math.min(1, 0.25 + sp * 0.18) * (1 - air / 1.2);
         feet.push([a.pos.x, a.pos.z, 0.95, amt]);
         // walls: the neck + tail ends of the back (the band clamps z)
-        if (a.kind === 'enemy' && a.typeId === 'thief' && !a._s3esc && (a.pos.x > wallX1(a.pos.z) + 0.5 || a.pos.x < EAGLE.walk.x0 - 0.5)) {
+        if (a.pos.x >= WALK_X0) a._s3in = 1;
+        if (a.kind === 'enemy' && a.typeId === 'thief' && !a._s3esc && a._s3in && (a.pos.x > wallX1(a.pos.z) + 0.5 || a.pos.x < WALK_X0 - 0.8)) {
           // a fleeing thief escapes by leaping off the eagle (its behaviour runs for the screen edge)
           a._s3esc = { vy: 4, vx: a.pos.x > 0 ? 3 : -6, y: (a.groundY || 0) + a.pos.y, t: 0 };
           a.skipPhysics = true; a.boundsMode = 'none'; a.hurtable = false; a.solid = false;
@@ -145,7 +150,8 @@ export default {
         if (!a.skipPhysics && !(a.kind === 'enemy' && a.typeId === 'thief')) {
           const x1 = wallX1(a.pos.z);
           if (a.pos.x > x1) { a.pos.x = x1; if (a.vel.x > 0) a.vel.x = 0; }
-          if (a.pos.x < EAGLE.walk.x0) { a.pos.x = EAGLE.walk.x0; if (a.vel.x < 0) a.vel.x = 0; }
+          const x0 = a._s3in || a.kind === 'hero' ? WALK_X0 : EAGLE.walk.x0;
+          if (a.pos.x < x0) { a.pos.x = x0; if (a.vel.x < 0) a.vel.x = 0; }
         }
         // drop-in arrivals: foes leap down onto the back from above the frame
         if (a.kind === 'enemy' && a.spawnOpts && a.spawnOpts.s3drop && !a._s3arr) {
@@ -178,13 +184,13 @@ export default {
         st.bankT = 7.5;
         screech(0.74);
         sky.arch.start(() => { if (cam && cam.shake) cam.shake(0.3); screech(0.7); });
-        if (cam && cam.drama) cam.drama({ distance: 17.5, height: 6.4, lookHeight: 3.2, fov: 40, in: 1.2, hold: 3.6, out: 1.6, priority: 2 });
+        if (cam && cam.drama) cam.drama({ distance: 16, height: 5.6, lookHeight: 2.6, fov: 38, in: 1.2, hold: 3.6, out: 1.6, priority: 2 });
         game.bus.emit('stage3:arch', {});
       },
       toKeep() {
         st.progressTarget = 1.0;
         screech(0.72);
-        if (cam && cam.drama) cam.drama({ distance: 19, height: 7.4, lookHeight: 3.6, fov: 40, in: 2.0, hold: 3.0, out: 1.6, priority: 2 });
+        if (cam && cam.drama) cam.drama({ distance: 17.5, height: 6.4, lookHeight: 3.0, fov: 40, in: 2.0, hold: 3.0, out: 1.6, priority: 2 });
         game.bus.emit('stage3:keep', {});
       },
       setProgress(p) { st.progressTarget = Math.max(st.progressTarget, p); },

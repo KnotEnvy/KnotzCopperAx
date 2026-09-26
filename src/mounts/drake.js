@@ -140,11 +140,19 @@ export function animateDrake(m, rig, dt, speed) {
   const amp = lerp(14, 34, run) * moving;
   // diagonal gait: front-left with hind-right
   const legs = [['L', 0], ['R', Math.PI]];
+  const biped = rig.source === 'glb';   // GLB r2 rig is a biped; the procedural fallback stays a quadruped
   for (const [L, off] of legs) {
     const p = ph + off, sw = Math.sin(p), lift = Math.max(0, Math.cos(p));
     R(`thigh_${L}`, -sw * amp, 0, 0);
     R(`shin_${L}`, -lift * amp * 0.9, 0, 0);
     R(`metatarsal_${L}`, lift * amp, 0, 0);
+    if (biped) {
+      // r2 GLB = theropod: the hind legs carry the stride; the small raised arms pump / flex a little
+      R(`thigh_${L}`, -sw * amp * 1.3, 0, 0); R(`shin_${L}`, -lift * amp * 1.1, 0, 0); R(`metatarsal_${L}`, lift * amp * 1.2, 0, 0);
+      const arm = Math.sin(p) * 8 * moving + Math.sin(t * 1.3 + m.id) * 3;
+      R(`upperarm_${L}`, arm, 0, 0); R(`forearm_${L}`, -arm * 0.6, 0, 0); R(`hand_${L}`, Math.sin(t * 2.1 + off) * 5, 0, 0);
+      continue;
+    }
     const q = p + Math.PI; const sw2 = Math.sin(q), lift2 = Math.max(0, Math.cos(q));
     R(`upperarm_${L}`, -sw2 * amp * 0.9, 0, 0);
     R(`forearm_${L}`, lift2 * amp * 1.1, 0, 0);

@@ -49,3 +49,22 @@ src/showcase/kinds/mount.js (turntable/attack demo + `scene=ride` sandbox), tool
 - Final captures: progress/shots/mounts/final/{contact.jpg, ride_cluckhorn/{clip.mp4,mounts.json}, ride_emberdrake/...}.
 - Private vite stopped. Known gaps: tusker placeholder visual; cluckhorn stretch_check reports ~130 edges in EXTREME
   test poses (rump/flank) — clean in real anim; no beast SFX (reuses whoosh/magic_fire); HUD badge unstyled by UI agent.
+
+## ROUND 2 (critic r1 4.83: drake primitive soup) — checkpoint r2.0
+- Plan: GA-faithful BIPED blue dragon (theropod stance, raised clawed arms, webbed head frills, no wings — ref
+  ga-art_bizarrians-official.png), full baked pipeline. New blender/build_mount_bake.py (bake_build: SDF hi/lo, SDF skin
+  or rigid, smart UV, 2048 atlas, Cycles bake, composite -> public/assets/textures/<asset>_*.png; monkeypatches
+  lib/shaders._micro with 'scales'/'plate'/'feather' recipes at runtime — no lib edits).
+- drake.js animateDrake needs a biped gait branch when rig.source==='glb' (GLB joints differ from the quad fallback).
+- r2.1: build_mount_emberdrake.py rewritten (biped, 12 jobs, ~24k tris). FAST bake 730 s OK (geom QA clean, stretch
+  pose1 19 edges). In-engine close still good (frill, teeth, saddle+gold rim, collar). Fixes applied: continuous belly
+  strip (paint_mat), flatter plates, spade tail, eyes pushed out of lids, stronger albedo breakup. drake.js: biped gait
+  branch (rig.source==='glb'). Release build log: blender/out/em_rel.log. NEXT: cinderwyrm (DRAKE=cinderwyrm), cluckhorn.
+- r2.2: cluckhorn rewritten to baked pipeline (layered feather ellipsoids ~300, tail scutes, club plates, bridle, spiked collar). Clay preview OK after fixes; release log blender/out/cl_rel.log.
+- r2.3: emberdrake release #1 done (23.9k tris, 4.1MB, 3030 s!). Eye fix (protruding) + wider stirrup leathers -> rebuilding em_rel2.log + cinderwyrm cw_rel.log concurrently with cluckhorn (cl_rel.log; its Snapshot saddle took 1750 s).
+- r2.4: in-game ride emberdrake (release #1): progress/shots/mounts/r2/ride_emberdrake (0 errors, rider seated, knockoff/mount/hits OK; stillMountedAfterAttacks=false = AI knocked hero off).
+- r2.5: cluckhorn release #1 (24.0k tris, 6478 s) close shot: blanket fragmented over feathers, coin-like feathers. Fixed: tack conforms to BASE snapshot (pre-feather), no feathers under blanket/breast, longer flatter feathers, denser neck ruff, wider lid slit -> cl_rel2.log
+- r2.6: emberdrake FINAL (eyes visible, 23.9k tris, 4.05MB). Shots: progress/shots/mounts/r2/em_final/shot.png, em_vs_ref.jpg. Waiting: cw_rel.log, cl_rel2.log.
+- r2.7: cinderwyrm rebuilt (23.95k). mounts_rules pass on emberdrake+cinderwyrm (progress/shots/mounts/r2/rules_*).
+- r2.8: cluckhorn rel2 good (smooth blanket, layered feathers, ruff). Rump sickle plume = jagged shards -> removed, rebuilding cl_rel3.log. ride_cluckhorn capture OK (0 errors).
+- r2.9 SHIPPED for review: contact progress/shots/mounts/r2/contact.jpg; vite 5139 stopped. Known: cluckhorn small jagged feather shards at rear edge of blanket; belly plates read as bold bands; stretch_check extreme poses cluckhorn ~100 edges (long decimated edges under blanket).

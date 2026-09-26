@@ -6,9 +6,10 @@
   "iter": 4,
   "score": 6.67,
   "verdict": "FAIL",
-  "gap": "Contact spacing collapses: at melee range attackers stack into one overlapping clump on the SAME side of the hero (viper sheet tiles 3-6: two maidens occupy one spot and are floored by a single swing; coop/crowd tiles 9-12: 3-4 foes piled on one point) while the rest idle at the frame edge. Enforce min 1.1 m separation + L/R/depth slot occupancy at strike time so a crowd pincers from both sides and one swing hits at most 1-2.",
+  "gap": "Screen-space stacking: euclidean spacing is fixed (crowd minPair 1.11 m, 0 <1 m, both-sides 22/22) but attackers hold depth-offset slots in the SAME screen column as the hero/each other, so under the side camera 3-4 bodies merge into one blob (crowd 13/35 and coop 42/79 contact frames have two foes <0.6 m apart in x; coop 29/79 a foe within 0.6 m x of the hero). Make slots x-separated (min ~0.8 m screen-x between engaged foes, depth attackers offset in x too) so every attacker has a readable silhouette lane.",
   "note": "r3: tank token/strike priority + knight reach/tracking/armour; knight lands hits solo (5/14) and in crowd (2/6); crowd 11 hits / 73 dmg per hero-min",
   "shots": [
+    "progress/shots/enemies-ai/critic-r4/crowd/frame_0045.png",
     "progress/shots/enemies-ai/r4/crowd/sheet.png",
     "progress/shots/enemies-ai/critic-r3/crowd/sheet.png",
     "progress/shots/enemies-ai/r3/crowd/sheet.png",
@@ -18,6 +19,7 @@
     "progress/shots/enemies-ai/r1/crowd/sheet.png"
   ],
   "clips": [
+    "progress/shots/enemies-ai/critic-r4/crowd/clip.mp4",
     "progress/shots/enemies-ai/r4/crowd/clip.mp4",
     "progress/shots/enemies-ai/critic-r3/crowd/clip.mp4",
     "progress/shots/enemies-ai/r3/crowd/clip.mp4",
@@ -50,8 +52,16 @@
       "verdict": "FAIL",
       "gap": "Contact spacing collapses: at melee range attackers stack into one overlapping clump on the SAME side of the hero (viper sheet tiles 3-6: two maidens occupy one spot and are floored by a single swing; coop/crowd tiles 9-12: 3-4 foes piled on one point) while the rest idle at the frame edge. Enforce min 1.1 m separation + L/R/depth slot occupancy at strike time so a crowd pincers from both sides and one swing hits at most 1-2.",
       "shot": "progress/shots/enemies-ai/critic-r3/crowd/sheet.png"
+    },
+    {
+      "t": "2026-09-26T12:38:28.555Z",
+      "iter": 4,
+      "score": 6.67,
+      "verdict": "FAIL",
+      "gap": "Screen-space stacking: euclidean spacing is fixed (crowd minPair 1.11 m, 0 <1 m, both-sides 22/22) but attackers hold depth-offset slots in the SAME screen column as the hero/each other, so under the side camera 3-4 bodies merge into one blob (crowd 13/35 and coop 42/79 contact frames have two foes <0.6 m apart in x; coop 29/79 a foe within 0.6 m x of the hero). Make slots x-separated (min ~0.8 m screen-x between engaged foes, depth attackers offset in x too) so every attacker has a readable silhouette lane.",
+      "shot": "progress/shots/enemies-ai/critic-r4/crowd/frame_0045.png"
     }
   ],
   "created": "2026-09-25T14:32:30.297Z",
-  "updated": "2026-09-26T11:37:08.483Z"
+  "updated": "2026-09-26T12:38:28.555Z"
 }

@@ -3,16 +3,20 @@
   "title": "Stage 3: Eaglespine Skies",
   "wave": "B",
   "status": "critic",
-  "iter": 1,
-  "score": 5.5,
+  "iter": 2,
+  "score": 5.75,
   "verdict": "FAIL",
-  "gap": "Fighters are ~75 px tall (8% of the 900 px frame) on a brown-on-brown feather deck, and the fight drifts to the neck base where they merge into the neck; move the camera in/down to about 20-25% hero height, keeping the head and the far-wing tips in frame (e.g. crop the tail), and add a value/colour separation (cooler lit deck lane or rim light) so fighters pop within 1 s",
+  "gap": "The whole frame is one beige-tan value band: cream marauders, cream/tan deck feathers, and peach fog sky share the same hue and value, so in the clip the melee reads as beige mush at thumbnail size and the eagle does not separate from the sky. Grade the stage for contrast: a deeper, cooler sky (blue-violet above the cloud sea, cold rim from above), darker saturated umber deck with a clearly lit spine lane, and a warm key rim on the fighters, so fighters, bird and sky sit on three distinct value planes",
   "note": "r1: eagle-back arena (fixed framing; head/beak right, far wing + splayed primaries behind belt, near wing lower frame), procedural layered feathers w/ wingbeat bend + flutter + foot ruffle, Blender neck/head/jaw, cloud sea shells + puffs + spires + streaks, arch bank set piece, keep finale, rump ring-outs, drop-in arrivals",
   "shots": [
+    "progress/shots/stage3-env/critic-r2/s0/shot.png",
+    "progress/shots/stage3-env/r2/clip/s0_1.png",
     "progress/shots/stage3-env/critic-r1/fin2/fight_16.png",
     "progress/shots/stage3-env/r1/clip/s0_0.png"
   ],
   "clips": [
+    "progress/shots/stage3-env/critic-r2/clip/clip.mp4",
+    "progress/shots/stage3-env/r2/clip/clip.mp4",
     "progress/shots/stage3-env/critic-r1/clip/clip.mp4",
     "progress/shots/stage3-env/r1/clip/clip.mp4"
   ],
@@ -24,8 +28,16 @@
       "verdict": "FAIL",
       "gap": "Fighters are ~75 px tall (8% of the 900 px frame) on a brown-on-brown feather deck, and the fight drifts to the neck base where they merge into the neck; move the camera in/down to about 20-25% hero height, keeping the head and the far-wing tips in frame (e.g. crop the tail), and add a value/colour separation (cooler lit deck lane or rim light) so fighters pop within 1 s",
       "shot": "progress/shots/stage3-env/critic-r1/fin2/fight_16.png"
+    },
+    {
+      "t": "2026-09-26T11:52:35.978Z",
+      "iter": 2,
+      "score": 5.75,
+      "verdict": "FAIL",
+      "gap": "The whole frame is one beige-tan value band: cream marauders, cream/tan deck feathers, and peach fog sky share the same hue and value, so in the clip the melee reads as beige mush at thumbnail size and the eagle does not separate from the sky. Grade the stage for contrast: a deeper, cooler sky (blue-violet above the cloud sea, cold rim from above), darker saturated umber deck with a clearly lit spine lane, and a warm key rim on the fighters, so fighters, bird and sky sit on three distinct value planes",
+      "shot": "progress/shots/stage3-env/critic-r2/s0/shot.png"
     }
   ],
   "created": "2026-09-26T08:57:31.381Z",
-  "updated": "2026-09-26T10:12:02.848Z"
+  "updated": "2026-09-26T11:52:35.978Z"
 }

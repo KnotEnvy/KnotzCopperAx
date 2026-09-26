@@ -3,18 +3,26 @@
   "title": "Bizarrians: ride/steal gameplay + beasts",
   "wave": "B",
   "status": "critic",
-  "iter": 1,
-  "score": 4.83,
+  "iter": 2,
+  "score": 5.17,
   "verdict": "FAIL",
-  "gap": "Emberdrake (and to a lesser degree Cluckhorn) reads as primitive-soup programmer art: flat untextured vertex-colour blue body with no scales/belly plates/skin breakup, paddle-disc tail tip, flat-slab wing flaps, cone teeth, glowing-dot eyes and a plain tan box saddle. Re-sculpt the drake with a GA Blue Dragon silhouette (crest frills, scaled back ridge, clawed feet, belly plates) and a real texture set (scale normal + albedo breakup + ORM) so at game distance it matches the official bizarrian art.",
-  "note": "ride/steal gameplay + rules verified in-game; GLB cluckhorn/emberdrake/cinderwyrm (Blender, skinned), tusker placeholder",
+  "gap": "Cluckhorn plumage is torn cardboard: neck/breast feathers are flat single-sided cut-outs with dark see-through gaps between them, jagged shard feathers on the rump, and the eye is a black pinhole. Replace with a continuous feathered-skin base (feather-group masses sculpted into the body mesh + normal-baked feather detail, only a few overlapping hero cards with thickness/backfaces closed), and give it a real readable eye (iris+highlight in a lidded socket).",
+  "note": "r2: baked-atlas re-sculpt (GA biped Emberdrake/Cinderwyrm, feathered Cluckhorn); gameplay rules re-verified",
   "shots": [
+    "progress/shots/mounts/critic-r2/cluckhorn_close/shot.png",
+    "progress/shots/mounts/r2/contact.jpg",
+    "progress/shots/mounts/r2/em_vs_ref.jpg",
+    "progress/shots/mounts/r2/em_final/shot.png",
+    "progress/shots/mounts/r2/cl_final/shot.png",
     "progress/shots/mounts/critic-r1/ride_best.png",
     "progress/shots/mounts/final/contact.jpg",
     "progress/shots/mounts/r2/cl3/trio.jpg",
     "progress/shots/mounts/r2/em_duo.jpg"
   ],
   "clips": [
+    "progress/shots/mounts/critic-r2/ride_emberdrake/clip.mp4",
+    "progress/shots/mounts/r2/ride_emberdrake/clip.mp4",
+    "progress/shots/mounts/r2/ride_cluckhorn/clip.mp4",
     "progress/shots/mounts/critic-r1/ride_emberdrake/clip.mp4",
     "progress/shots/mounts/final/ride_cluckhorn/clip.mp4",
     "progress/shots/mounts/final/ride_emberdrake/clip.mp4"
@@ -27,8 +35,16 @@
       "verdict": "FAIL",
       "gap": "Emberdrake (and to a lesser degree Cluckhorn) reads as primitive-soup programmer art: flat untextured vertex-colour blue body with no scales/belly plates/skin breakup, paddle-disc tail tip, flat-slab wing flaps, cone teeth, glowing-dot eyes and a plain tan box saddle. Re-sculpt the drake with a GA Blue Dragon silhouette (crest frills, scaled back ridge, clawed feet, belly plates) and a real texture set (scale normal + albedo breakup + ORM) so at game distance it matches the official bizarrian art.",
       "shot": "progress/shots/mounts/critic-r1/ride_best.png"
+    },
+    {
+      "t": "2026-09-26T15:12:05.297Z",
+      "iter": 2,
+      "score": 5.17,
+      "verdict": "FAIL",
+      "gap": "Cluckhorn plumage is torn cardboard: neck/breast feathers are flat single-sided cut-outs with dark see-through gaps between them, jagged shard feathers on the rump, and the eye is a black pinhole. Replace with a continuous feathered-skin base (feather-group masses sculpted into the body mesh + normal-baked feather detail, only a few overlapping hero cards with thickness/backfaces closed), and give it a real readable eye (iris+highlight in a lidded socket).",
+      "shot": "progress/shots/mounts/critic-r2/cluckhorn_close/shot.png"
     }
   ],
   "created": "2026-09-26T08:57:31.037Z",
-  "updated": "2026-09-26T10:46:16.629Z"
+  "updated": "2026-09-26T15:12:05.297Z"
 }

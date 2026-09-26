@@ -31,3 +31,6 @@ public/assets/models/env_stage3_*.glb, public/assets/textures/env_stage3_*.
   Open for r2: far-wing covert rows still read as stepped slats at grazing angles (try continuous covert "blanket" under-
   layer painted with feather pattern + fewer, bigger coverts); neck feather rows read as rings; Serpent Keep barely visible
   until the finale; magic dramas (other systems) shift the fixed framing — fine; HUD shows "STAGE 5" (arcade number, not ours).
+- r2 start: framing fov32/d13.2/h4.3/look1.45, FOCUS_X 0.6, WALK_X0 -5.9, neck wall 2.7..3.6; pale 'down' lane (FT.edge cool tint) along spine + darker mantle; rim 0.62. vite :5186 running.
+- r2 m1: framing final fov32/d13.4/h4.3/look1.6, FOCUS_X 0.9, WALK_X0 -5.6; head pose scale .82 yaw -52 lean +0.3 (EAGLE.head.lean, reared + turned to camera → beak in frame). Stills r2/d OK (heroes ~23% frame, pale lane reads). Probe progress/tmp/stage3-head.mjs. Next: clip + 50% thumb check.
+- r2 DONE: progress/shots/stage3-env/r2/clip (s0_0/s0_1 stills, s0_1_half thumb, 90f mp4 + sheet), 0 errors, dc 80 / 356k tris. :5186 stopped. Open: neck ring rows, far-wing stepped slats, WALK_X0 fights hug the left frame edge; cream-tunic marauders have less contrast on the pale lane.

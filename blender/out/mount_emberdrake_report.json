@@ -1,0 +1,142 @@
+{
+  "seat": [
+    0,
+    1.6025746805307717,
+    0.03
+  ],
+  "asset": "mount_emberdrake",
+  "res": 2048,
+  "fast": false,
+  "parts": {
+    "body": 15196,
+    "crest": 1630,
+    "teeth": 1000,
+    "jaw": 1500,
+    "eyes": 360,
+    "saddle": 2502,
+    "collar": 600,
+    "claw_h_L": 330,
+    "claw_f_L": 240,
+    "claw_h_R": 330,
+    "claw_f_R": 240
+  },
+  "geom_qa": {
+    "body": {
+      "components": 1,
+      "smallest_component_verts": 7600,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.61161,
+      "validate_repaired": false
+    },
+    "crest": {
+      "components": 6,
+      "smallest_component_verts": 29,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00673,
+      "validate_repaired": false
+    },
+    "teeth": {
+      "components": 1,
+      "smallest_component_verts": 502,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00071,
+      "validate_repaired": false
+    },
+    "jaw": {
+      "components": 16,
+      "smallest_component_verts": 14,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 6,
+      "signed_volume_m3": 0.00407,
+      "validate_repaired": false
+    },
+    "eyes": {
+      "components": 2,
+      "smallest_component_verts": 81,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 12,
+      "signed_volume_m3": 0.00026,
+      "validate_repaired": false
+    },
+    "saddle": {
+      "components": 3,
+      "smallest_component_verts": 37,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.02659,
+      "validate_repaired": false
+    },
+    "collar": {
+      "components": 1,
+      "smallest_component_verts": 300,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00523,
+      "validate_repaired": false
+    },
+    "claw_h_L": {
+      "components": 3,
+      "smallest_component_verts": 55,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00025,
+      "validate_repaired": false
+    },
+    "claw_f_L": {
+      "components": 3,
+      "smallest_component_verts": 41,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 6e-05,
+      "validate_repaired": false
+    },
+    "claw_h_R": {
+      "components": 3,
+      "smallest_component_verts": 56,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00025,
+      "validate_repaired": false
+    },
+    "claw_f_R": {
+      "components": 3,
+      "smallest_component_verts": 41,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 6e-05,
+      "validate_repaired": false
+    }
+  },
+  "device": "OPTIX",
+  "uv_fill": 0.353562741080133,
+  "tris": 23928,
+  "stretch_worst": 15,
+  "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\mount_emberdrake.glb",
+  "glb_mb": 4.05,
+  "seconds": 5204
+}

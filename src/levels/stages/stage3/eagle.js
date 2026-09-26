@@ -29,7 +29,7 @@ export const EAGLE = {
     far: { sweep: 12, dihedral: 0.05, amp: 0.19 },
   },
   tail: { base: [-9.7, -0.62, 0], len: 6.4, spread: 42, cock: 14 },
-  head: { base: [4.85, -0.55, -0.4], scale: 1.05, yaw: 10, pitch: 0 },
+  head: { base: [4.85, -0.55, -0.4], scale: 0.82, yaw: -52, pitch: 0, lean: 0.3 },   // r2: neck reared back + turned toward the camera so the beak stays in the tighter frame
   beat: { period: 4.4, heave: 0.2, roll: 0.9, pitch: 0.6 },
 };
 
@@ -101,15 +101,27 @@ function buildBody(rng, ringZones) {
       let type = flank ? FT.covert : FT.contour, len = 0.84 * (1 - 0.3 * tailT), wid = 0.54 * (1 - 0.3 * tailT);
       if (neckT > rng.next() * 0.9 + 0.1 && Math.abs(phi) < 1.4) { type = FT.gold; len *= 1.15; wid *= 0.85; }
       if (lip) { type = FT.edge; len *= 1.12; }
+      // r2 fight lane: pale cool down along the spine where the fighters stand (value separation from the dark
+      // mantle around it) — soft-edged in z, faded out toward the tail rump and the neck base
+      const laneX = THREE.MathUtils.smoothstep(x, -7.4, -5.6) * (1 - THREE.MathUtils.smoothstep(x, 2.6, 4.2));
+      const lane = laneX * (1 - THREE.MathUtils.smoothstep(Math.abs(p0.z), 1.35, 2.35));
+      const rl = rng.next();
+      const down = !lip && type !== FT.gold && lane > 0.15 + 0.7 * rl;
+      if (down) { type = FT.edge; len *= 0.9; wid *= 1.05; }
       // scapulars: big overlapping feathers over the wing roots
       if (Math.abs(phi) > 0.55 && Math.abs(phi) < 1.15 && x > -3.6 && x < 3.8) { len *= 1.55; wid *= 1.3; }
       const r = rng.next();
       const patch = 0.88 + 0.12 * Math.sin(x * 0.9 + p0.z * 1.3) + 0.08 * Math.sin(x * 2.3 - p0.z * 0.7);
       const shade = (0.5 + 0.26 * r) * patch * (0.92 + 0.16 * Math.sin(col * 1.7 + p0.z * 0.4));
-      const warm = type === FT.gold ? [1.05, 0.98, 0.9] : [1.02 * shade, 0.97 * shade, 0.9 * shade];
+      // mantle around the lane goes darker so the pale lane (and the fighters on it) pop
+      const mantle = 1 - 0.32 * laneX * THREE.MathUtils.smoothstep(Math.abs(p0.z), 1.9, 2.9) * (1 - lane);
+      const dv = 0.86 + 0.14 * r;
+      const warm = type === FT.gold ? [1.05, 0.98, 0.9]
+        : down ? [0.96 * dv, 0.97 * dv, 1.0 * dv]
+        : [1.02 * shade * mantle, 0.97 * shade * mantle, 0.9 * shade * mantle];
       const r2 = rng.next();
       list.push({ p: [p0.x + (r2 - 0.5) * 0.14, p0.y, p0.z], d: [d[0], d[1], d[2] + (r - 0.5) * 0.3], n: n0.toArray(), len: len * (0.9 + 0.2 * r2), wid, type, tint: warm, rand: r,
-        flut: lip ? 1.0 : 0.08 + 0.25 * Math.abs(side) + 0.2 * tailT, lift: 0.085 + 0.03 * r, cup: 0.3, arch: 0.02, twist: (r - 0.5) * 0.12 });
+        flut: lip ? 1.0 : down ? 0.14 : 0.08 + 0.25 * Math.abs(side) + 0.2 * tailT, lift: 0.085 + 0.03 * r, cup: 0.3, arch: 0.02, twist: (r - 0.5) * 0.12 });
     }
   }
   return { hull, feathers: buildFeathers(list, { nv: 5 }), count: list.length };
@@ -285,6 +297,7 @@ export async function buildEagle(ctx, { ringZones = [] } = {}) {
       neckRoot.position.fromArray(EAGLE.head.base);
       neckRoot.scale.setScalar(EAGLE.head.scale);
       neckRoot.rotation.y = THREE.MathUtils.degToRad(EAGLE.head.yaw);
+      neckRoot.rotation.z = EAGLE.head.lean || 0;
       res.root.traverse((o) => {
         if (o.isMesh) { prepHeadGeometry(o.geometry); o.material = headMat; o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; }
         if (o.name === 'eagle_head') head = o;
@@ -353,7 +366,7 @@ export async function buildEagle(ctx, { ringZones = [] } = {}) {
         head.quaternion.copy(head0).multiply(qa.setFromEuler(eu));
       }
       if (jaw && jaw0) { eu.set(0, 0, -jawA); jaw.quaternion.copy(jaw0).multiply(qa.setFromEuler(eu)); }
-      if (neckRoot) neckRoot.rotation.z = 0.03 * Math.sin(phase + 1.6) * amp;
+      if (neckRoot) neckRoot.rotation.z = (EAGLE.head.lean || 0) + 0.03 * Math.sin(phase + 1.6) * amp;
     },
     /** World-space rest→posed height of the deck (walk plane). */
     groundAt(x, z) {
