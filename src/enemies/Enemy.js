@@ -249,7 +249,8 @@ export class Enemy extends Combatant {
     const d = run.def, f = run.frame + 1; // frame about to run
     // Chains (enemy strings): def.chain = { into, at, hit: true, chance } → continue into the next move.
     const ch = d.chain;
-    if (ch && !run._chained && f >= ch.at && (!ch.hit || run.anyHit) && this.moves[ch.into]) {
+    const hot = this.game.ai && this.game.ai.director && run.target && this.game.ai.director.heat(run.target) > 1.0; // over the damage budget: no follow-up
+    if (ch && !run._chained && !hot && f >= ch.at && (!ch.hit || run.anyHit) && this.moves[ch.into]) {
       run._chained = true;
       if (this.game.rng.chance(ch.chance ?? 0.7)) { this.startMove(ch.into, { target: this.target }); return undefined; }
     }

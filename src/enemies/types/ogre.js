@@ -18,6 +18,7 @@ export default {
   canRetreat: false,
   stunBonus: 4,
   strikeWeight: 1.8,
+  threat: 2.5,          // CrowdDirector shared pressure cap (elite ≥ 1.5)
   armorDamage: 9,
   downTicks: 44,
   weapon: 'mace',

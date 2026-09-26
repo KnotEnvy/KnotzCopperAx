@@ -3,12 +3,14 @@
   "title": "Stage 2: Shellback Crossing",
   "wave": "B",
   "status": "critic",
-  "iter": 3,
-  "score": 4.8,
+  "iter": 4,
+  "score": 5.3,
   "verdict": "FAIL",
-  "gap": "None of the 4 default belt screens read as fighting ON a living tortoise within 2s: the ground plane is a quilted hex-plate mud/moss hillside indistinguishable from rice-paddy terrain, and the one place the head/neck geometry appears (screen 3 background) renders as an unlit black wrinkled blob with no eye/beak readable, not a creature silhouette.",
-  "note": "started: layout + tortoise asset",
+  "gap": "Screen 0 (the very first belt screen players see) has zero tortoise cue at all -- just domed hex plates, huts and water, indistinguishable from a paddy-field hillside; and where the head IS visible (screens 1-3) it reads as a pale, eyeless-lidded worm/snake poking up behind a hut roof, not an anatomically connected tortoise head -- no visible neck-to-shell connection, no legs in frame, proportions too slender/serpentine for a colossal chelonian.",
+  "note": "r4 redirected staging: belt on the crest, water both sides, huge domed ringed scutes, head always in frame (rim-lit, glowing blinking eye), foreground leg rake",
   "shots": [
+    "progress/shots/stage2-env/critic-r4/scr1_final.png",
+    "progress/shots/stage2-env/r4/grid.png",
     "progress/shots/stage2-env/critic-r3/scr2.png",
     "progress/shots/stage2-env/r3/tour/grid.png",
     "progress/tmp/critic-stage2-r2/tour/scr1.png",
@@ -17,6 +19,7 @@
     "progress/shots/stage2-env/r1/grid.png"
   ],
   "clips": [
+    "progress/shots/stage2-env/r4/clip/clip.mp4",
     "progress/shots/stage2-env/critic-r3/clip/clip.mp4",
     "progress/shots/stage2-env/r3/clip/clip.mp4",
     "progress/shots/stage2-env/r2/reveal_clip/clip.mp4",
@@ -47,8 +50,16 @@
       "verdict": "FAIL",
       "gap": "None of the 4 default belt screens read as fighting ON a living tortoise within 2s: the ground plane is a quilted hex-plate mud/moss hillside indistinguishable from rice-paddy terrain, and the one place the head/neck geometry appears (screen 3 background) renders as an unlit black wrinkled blob with no eye/beak readable, not a creature silhouette.",
       "shot": "progress/shots/stage2-env/critic-r3/scr2.png"
+    },
+    {
+      "t": "2026-09-26T01:00:18.965Z",
+      "iter": 4,
+      "score": 5.3,
+      "verdict": "FAIL",
+      "gap": "Screen 0 (the very first belt screen players see) has zero tortoise cue at all -- just domed hex plates, huts and water, indistinguishable from a paddy-field hillside; and where the head IS visible (screens 1-3) it reads as a pale, eyeless-lidded worm/snake poking up behind a hut roof, not an anatomically connected tortoise head -- no visible neck-to-shell connection, no legs in frame, proportions too slender/serpentine for a colossal chelonian.",
+      "shot": "progress/shots/stage2-env/critic-r4/scr1_final.png"
     }
   ],
   "created": "2026-09-25T07:47:54.055Z",
-  "updated": "2026-09-25T15:18:10.326Z"
+  "updated": "2026-09-26T01:00:18.965Z"
 }

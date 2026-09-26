@@ -57,6 +57,7 @@ export default async (api) => {
   const out = { seconds: secs, heroes, god, perHeroMinute: { enemyHits: +(T.enemyHits / hm).toFixed(1), enemyDamage: +(T.enemyDamage / hm).toFixed(1), heroHits: +(T.heroHits / hm).toFixed(1), virtualHeroKOs: +((T.enemyDamage / 48) / hm).toFixed(2) }, ...T, rises: undefined };
   const info = await E(() => { const i = window.__KCA.info(); return { fps: i.fps, drawCalls: i.drawCalls, triangles: i.triangles, errors: i.errors.slice(-6) }; });
   out.info = info;
+  out.director = await E(() => { const d = window.__KCA.game.ai && window.__KCA.game.ai.director; return d ? { ...d.stats, heatPeak: +(d.stats.heatPeak || 0).toFixed(2) } : null; });
   api.log('BALANCE ' + JSON.stringify(out));
   fs.writeFileSync(path.join(api.outDir, 'ai_balance.json'), JSON.stringify(out, null, 2));
 };

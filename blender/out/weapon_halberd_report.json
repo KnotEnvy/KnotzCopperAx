@@ -1,0 +1,39 @@
+{
+  "asset": "weapon_halberd",
+  "tris": 2600,
+  "uv_fill": 0.38216978059938334,
+  "geom_qa": {
+    "components": 1,
+    "smallest_component_verts": 1302,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "flipped_edges": 0,
+    "degenerate_faces": 12,
+    "signed_volume_m3": 0.00343,
+    "validate_repaired": false
+  },
+  "seconds": 519.145810842514,
+  "mb": 0.537504,
+  "nodes": {
+    "grip_main": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "grip_offhand": [
+      0.0,
+      0.0,
+      -0.34
+    ],
+    "head_tip": [
+      0.2,
+      0.0,
+      1.14
+    ],
+    "blade_tip": [
+      0.0,
+      0.0,
+      1.5
+    ]
+  }
+}

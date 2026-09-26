@@ -26,7 +26,7 @@ function carapace() {
     const scal = 1 + 0.035 * Math.pow(Math.abs(Math.sin(a * 11)), 0.5) * (1 - y);
     x *= 8.5 * scal; z *= 6.4 * scal; y = y * 4.6 - 0.35 * (1 - y) * (1 - y);
     p.setXYZ(i, x, y, z);
-    sc[i * 2] = x * 0.62; sc[i * 2 + 1] = (z + y * 0.9) * 0.62 + 7.3;
+    sc[i * 2] = x * 0.85; sc[i * 2 + 1] = z * 1.05 + Math.sign(z) * y * 0.4;
   }
   g.setAttribute('aSc', new THREE.BufferAttribute(sc, 2));
   g.computeVertexNormals();
@@ -60,7 +60,7 @@ export function buildHerd(ctx, parent) {
   const low = (ctx.quality || {}).name === 'low';
   const shellG = carapace();
   const nh = neckHead();
-  const shellM = shellMaterial({ edge: '#2a2418', plate: '#5a4c32', core: '#7a6a44' });
+  const shellM = shellMaterial({ small: true });
   const hideM = new THREE.MeshStandardMaterial({ color: '#6a6452', roughness: 0.75 });
   const eyeM = new THREE.MeshStandardMaterial({ color: '#201008', emissive: '#ff9a40', emissiveIntensity: 0.6, roughness: 0.3 });
   const wakeM = new THREE.MeshBasicMaterial({ color: '#dfe8e2', transparent: true, opacity: 0.55, depthWrite: false, fog: true });

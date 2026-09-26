@@ -10,18 +10,15 @@ import { buildHut } from '../stage1/huts.js';
 import { timber, tube, panel, merge, xform, rngFrom, V3 } from '../stage1/geo.js';
 import { shellH, rimZ } from './shell.js';
 
+// r4: few, small stilt huts on the FAR slope of the crest (stilts lashed down to the costal plates), spaced ~16 m so
+// the shell crest and the open water beyond it stay visible between them.
 export const HUTS = [
-  { x: -8.5, z: -7.2, yaw: 0.1, w: 4.8, d: 3.6, seed: 21 },
-  { x: 3.5, z: -9.0, yaw: -0.08, w: 5.4, d: 3.8, rise: 2.8, seed: 3 },
-  { x: 12.8, z: -6.6, yaw: 0.16, w: 4.4, d: 3.4, seed: 5 },
-  { x: 22.5, z: -10.2, yaw: -0.2, w: 5.8, d: 4.0, rise: 3.0, seed: 7 },
-  { x: 31.0, z: -7.0, yaw: 0.05, w: 4.6, d: 3.5, seed: 11 },
-  { x: 40.5, z: -9.4, yaw: 0.22, w: 5.2, d: 3.8, seed: 13 },
-  { x: 49.0, z: -6.8, yaw: -0.1, w: 4.4, d: 3.4, seed: 17 },
-  { x: 58.5, z: -8.6, yaw: 0.12, w: 5.0, d: 3.6, rise: 2.6, seed: 19 },
-  { x: -1.5, z: -14.5, yaw: 0.3, w: 4.8, d: 3.6, seed: 23 },
-  { x: 17.0, z: -15.5, yaw: -0.25, w: 5.2, d: 3.8, seed: 29 },
-  { x: 34.5, z: -15.0, yaw: 0.2, w: 4.6, d: 3.4, seed: 31 },
+  { x: -7.5, z: -6.1, yaw: 0.08, w: 3.8, d: 3.0, seed: 21 },
+  { x: 11.5, z: -6.1, yaw: -0.06, w: 4.2, d: 3.2, seed: 3 },
+  { x: 29.0, z: -6.1, yaw: 0.1, w: 3.8, d: 3.0, seed: 7 },
+  { x: 44.5, z: -6.1, yaw: -0.12, w: 4.4, d: 3.2, seed: 13 },
+  { x: 60.0, z: -6.1, yaw: 0.06, w: 3.8, d: 3.0, seed: 19 },
+  { x: 74.0, z: -6.1, yaw: -0.1, w: 3.6, d: 2.9, seed: 29 },
 ];
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -58,7 +55,8 @@ export function buildVillage(ctx, { ringZones, lightSpots }) {
     const corner = (u, v) => [h.x + u * cs + v * sn, h.z - u * sn + v * cs];
     let top = -9;
     for (const [u, v] of [[-hw, -hd], [hw, -hd], [-hw, hd], [hw, hd], [0, 0]]) { const [x, z] = corner(u, v); top = Math.max(top, shellH(x, z)); }
-    const floor = top + 1.1 + rng.next() * 0.6;
+    // r4: low fishing shacks perched over the far slope (roofs stay at the horizon line, under the head)
+    const floor = Math.max(0.2, top * 0.3) + 0.2 + rng.next() * 0.2;
     // stilts + cross braces
     const posts = [];
     for (const [u, v] of [[-hw, -hd], [hw, -hd], [-hw, hd], [hw, hd], [0, -hd], [0, hd]]) {
@@ -78,7 +76,7 @@ export function buildVillage(ctx, { ringZones, lightSpots }) {
       plank(x, floor + 0.03, z, 0.27, hd * 2 + 0.5, h.yaw);
     }
     platforms.push({ x: h.x, z: h.z, y: floor, front: corner(0, hd + 0.3), hw, yaw: h.yaw });
-    const r = buildHut({ ...h, y: floor + 0.06, mats, burning: 0, char: 0, collapse: 0 }, rng);
+    const r = buildHut({ wallH: 1.55, rise: 1.25, ...h, y: floor + 0.06, mats, burning: 0, char: 0, collapse: 0 }, rng);
     group.add(r.group);
     // eave lanterns (front corners) + door glow
     for (const s of [-1, 1]) {
@@ -97,7 +95,7 @@ export function buildVillage(ctx, { ringZones, lightSpots }) {
   }
 
   // ---- rope bridges between neighbouring platforms (front row → back row and along the rows)
-  const pairs = [[0, 8], [1, 8], [2, 3], [3, 9], [4, 3], [4, 10], [5, 10], [6, 5], [7, 6], [1, 2]];
+  const pairs = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]];
   for (const [ia, ib] of pairs) {
     const A = platforms[ia], B = platforms[ib];
     if (!A || !B) continue;
@@ -122,45 +120,33 @@ export function buildVillage(ctx, { ringZones, lightSpots }) {
     if ((ia + ib) % 2 === 0) flagLines.push({ a: a.clone().add(V3(0, 1.7, 0)), b: b.clone().add(V3(0, 1.7, 0)), sag: sag * 0.6 });
   }
 
-  // ---- boardwalk behind the belt (z ≈ -3.5 … -4.9), raised on short posts, with gaps and steps
-  const BW = { z0: -3.45, z1: -4.9, y: 0.28 };
-  const bwY = (x) => Math.max(BW.y, shellH(x, BW.z1) + 0.22);
-  for (let x = -12; x < 67; x += 0.29) {
-    if ((x > 7.8 && x < 9.2) || (x > 36.2 && x < 37.6)) continue;
-    const zc = (BW.z0 + BW.z1) / 2 + Math.sin(x * 0.07) * 0.1;
-    woodG.push(xform(panel(0.26, 0.05, BW.z0 - BW.z1 + (rng.next() - 0.5) * 0.12), { pos: [x, bwY(x) + (rng.next() - 0.5) * 0.015, zc], rot: [(rng.next() - 0.5) * 0.02, (rng.next() - 0.5) * 0.04, 0] }));
-  }
-  for (let x = -12; x < 67; x += 2.4) {
-    for (const z of [BW.z0 + 0.1, BW.z1 - 0.1]) T(V3(x, -0.25, z), V3(x, bwY(x), z), 0.07);
-    T(V3(x - 1.2, bwY(x - 1.2) - 0.12, BW.z0 + 0.1), V3(x + 1.2, bwY(x + 1.2) - 0.12, BW.z0 + 0.1), 0.06, { sides: 4 });
-    // back handrail posts + rail (keeps the far edge of the boardwalk from looking like a ledge)
-    T(V3(x, bwY(x), BW.z1 - 0.05), V3(x, bwY(x) + 1.0, BW.z1 - 0.05), 0.05);
-  }
-  for (let x = -12; x < 64.6; x += 2.4) T(V3(x, bwY(x) + 0.95, BW.z1 - 0.05), V3(x + 2.4, bwY(x + 2.4) + 0.95, BW.z1 - 0.05), 0.04, { sides: 4, bow: 0.01 });
-  // lantern poles along the boardwalk (every ~7 m), crates/barrels stacked against the rail
-  for (let x = -9; x < 66; x += 6.5 + rng.next() * 2) {
-    const z = BW.z1 + 0.15;
-    T(V3(x, -0.3, z), V3(x, 3.1, z), 0.075);
-    T(V3(x, 2.95, z), V3(x + 0.9, 3.05, z + 0.25), 0.045);
-    lanterns.push({ x: x + 0.85, y: 3.02, z: z + 0.25, len: 0.55, s: 1 });
-    lightSpots.push(new THREE.Vector3(x + 0.85, 2.3, z + 0.6));
-    if (rng.next() < 0.7) {
-      const px = x + 1.4 + rng.next() * 1.4;
-      props.push({ kind: 'crate', x: px, y: bwY(px) + 0.03, z: BW.z1 + 0.55, yaw: rng.next() * 0.4, s: 0.85 + rng.next() * 0.3 });
-      if (rng.next() < 0.6) props.push({ kind: 'barrel', x: px + 0.9, y: bwY(x) + 0.03, z: BW.z1 + 0.5, yaw: rng.next() * 3, s: 0.9 });
-      if (rng.next() < 0.35) props.push({ kind: 'crate', x: px + 0.1, y: bwY(x) + 0.03 + 0.62, z: BW.z1 + 0.55, yaw: rng.next(), s: 0.65 });
+  // ---- r4: no continuous boardwalk (it walled off the crest). Lantern poles lashed to the far vertebral edge, a few
+  // crates/barrels roped down on the crest behind the lane.
+  const BW = { z1: -3.35 };
+  for (let x = -9; x < 76; x += 8 + rng.next() * 3) {
+    const z = BW.z1, g = shellH(x, z) - 0.1;
+    T(V3(x, g, z), V3(x, g + 3.3, z), 0.075);
+    T(V3(x, g + 3.15, z), V3(x + 0.9, g + 3.25, z + 0.25), 0.045);
+    rope([V3(x - 0.5, shellH(x - 0.5, z + 0.3) + 0.05, z + 0.3), V3(x, g + 1.1, z)], 0.02);
+    rope([V3(x + 0.5, shellH(x + 0.5, z - 0.4) + 0.05, z - 0.4), V3(x, g + 1.1, z)], 0.02);
+    lanterns.push({ x: x + 0.85, y: g + 3.22, z: z + 0.25, len: 0.55, s: 1 });
+    lightSpots.push(new THREE.Vector3(x + 0.85, g + 2.5, z + 0.6));
+    if (rng.next() < 0.6) {
+      const px = x + 1.4 + rng.next() * 1.4, pz = -2.95;
+      props.push({ kind: 'crate', x: px, y: shellH(px, pz) + 0.03, z: pz, yaw: rng.next() * 0.4, s: 0.85 + rng.next() * 0.3 });
+      if (rng.next() < 0.6) props.push({ kind: 'barrel', x: px + 0.9, y: shellH(px + 0.9, pz) + 0.03, z: pz + 0.05, yaw: rng.next() * 3, s: 0.9 });
     }
   }
   // prayer flags strung between the boardwalk poles and the huts' ridges (the village skyline)
-  for (let i = 0; i < HUTS.length - 1; i++) {
+  for (let i = 0; i < 0; i++) {   // r4: no ridge-top flag lines (they curtained the sky strip that holds the head)
     const A = platforms[i], B = platforms[i + 1];
-    if (!A || !B || Math.abs(A.x - B.x) > 14) continue;
+    if (!A || !B || Math.abs(A.x - B.x) > 20) continue;
     flagLines.push({ a: V3(A.x, A.y + 4.2, A.z), b: V3(B.x, B.y + 4.2, B.z), sag: 0.9 });
   }
 
   // ---- near lip: low log rail on stubby posts, broken off at the ring-out zones (red warning posts + bells)
   const inZone = (x) => ringZones.some((z) => x > z.x0 - 0.2 && x < z.x1 + 0.2);
-  const railZ = (x) => Math.min(rimZ(x) - 0.3, 3.3);
+  const railZ = (x) => Math.min(rimZ(x) - 0.75, 2.95);
   for (let x = -12; x < 69; x += 2.9) {
     const x2 = x + 2.9;
     if (inZone(x) || inZone(x2)) continue;

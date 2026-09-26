@@ -89,3 +89,28 @@ Secondary: lighting is flat and monochrome-brown throughout, no atmospheric dept
 (foreground) and dome (background) the way the modern reference separates warm sand / dark rock / vivid sea;
 ring-out marker posts (red/white) are a good, readable touch — keep them.
 No src/ or blender/ files touched. Private vite :5174 stopped after use (config kept).
+
+## Round 4 (REDIRECTED composition by orchestrator)
+- r4 start: belt on the CREST (far slope drops to water 3.5 m behind the belt, near rim curls to water), FEW HUGE
+  plates (vertebral 7 m row on the belt, costals behind, marginals at the rim) with bold growth-ring bands, head always
+  in frame (long procedural neck tube + GLB head placed per camera x far in the -Z mist, rim-lit, eye glow + blink),
+  foreground foreleg sweep at the camera-side rim. Framing lowered (height 4.1 / look 1.5 / dist 15) so the sky strip
+  can hold the head.
+- r4 m1: shell.js REWRITTEN (crest profile: camber crown, far slope farY(d) to water ~z −5.5, near marginal curl to
+  water ~z 3.7; plate lattice plate(x,w) vertebral PV 7 / costal / marginal PM 3.5 with soft-min rounded corners +
+  zigzag V/C seam; geometric domes bulge(); material kcaShell4 stepped umber→olive→ochre→tan bands + thin growth
+  lines + baked dome shading; ends(x) rounds front/back into the lake). herd.js aSc remapped. village.js: 6 low shacks
+  at z −6.1 (wallH 1.75 rise 1.5), bridges between consecutive huts, no boardwalk, lantern poles at z −3.35, no
+  ridge flags. tortoise.js REWRITTEN: GLB head S=14 placed along the BASE camera ray at ndc (0.22,0.6)→(0.18,0.56),
+  dist 150→86 over focus x 4→64 (keeps it between stage card + P2 HUD, above hut roofs); head material fog=false +
+  own haze + rim + tint/sat; eye glow sprite + blink; foreground leg (S 5, period 10.5, lower-right, foot z 5).
+  stage2.js: FRAMING 4.1/1.5/15, zBand [-2.4,2.1], seam grass on far slope, foam obs neck_2/leg.
+  Private vite :5174 PID 95816 (started r4). Tools: progress/tmp/stage2-dbg4/5.mjs (numeric probes).
+- r4 m2: head visible screens 1-3 (warm, glowing eye) — screen 0 was veiled by fog banks at z −40..−150 → banks moved
+  behind the head band (z < −150), far head dist 150→128, ndc y 0.65. Huts lowered (wallH 1.55 rise 1.25). Head tint
+  1.4/1.05/0.66 sat 1.9 haze 0.1. Leg: no darkening (still reads lumpy/faceted up close — known issue).
+  Verification → progress/shots/stage2-env/r4 (scr0-3, grid.png, clip/ 90f low+perf mp4+sheet).
+- r4 m3 DONE: head visible on all 4 screens (screen 0: neck + head partly under the P2 HUD top edge). 0 page/console
+  errors. dc 104-111, tris ~381-391k. progress → critic iter 4. :5174 (PID 95816) stopped; config kept.
+  Open for r5: fore leg reads lumpy/faceted up close (needs a close-range leg in Blender: smooth scales, pale claws);
+  screen-0 head could sit ~0.05 ndc lower to clear the HUD; belt plate tops a little uniform tan.

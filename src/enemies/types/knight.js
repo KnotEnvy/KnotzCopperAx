@@ -3,6 +3,8 @@
 // punishes dash-ins, an armoured overhead chop. Can't run or ride; every hit costs a full life bar (16), so every
 // attack has a long, loud telegraph and a real recovery window.
 // VISUAL FIELDS (asset, proportions, palette, style, weapon) are PLACEHOLDERS for the art agent (enemy_knight).
+// enemies-art-2: tiers select enemy_knight_<tier>.glb (silver = Lt., red = Col., gold = Gen.); halberd =
+// weapon_halberd via the manifest ('spear' stays as the procedural fallback kind).
 export default {
   id: 'knight',
   name: 'Hollow Knight',
@@ -18,6 +20,7 @@ export default {
   canRetreat: false,
   stunBonus: 2,
   strikeWeight: 1.7,   // after a knight swing, the director holds other attackers off this hero for longer
+  threat: 2.5,          // CrowdDirector shared pressure cap (elite ≥ 1.5)
   downTicks: 40,
   weapon: 'spear',
   proportions: { shoulderW: 0.27, chestR: [0.24, 0.18], waistR: [0.19, 0.15], hipR: [0.18, 0.14], upperArmR: 0.075, foreArmR: 0.066, thighR: 0.1, shinR: 0.085, headR: 0.12 },
@@ -52,9 +55,9 @@ export default {
     },
   },
   tiers: {
-    silver: {},
-    red: { hp: 84, speed: 1.9, palette: { armor: '#7a2a24', accent: '#d0a040' }, ai: { aggression: 0.65, reaction: 12, cooldown: [50, 96] } },
-    gold: { hp: 100, speed: 2.0, palette: { armor: '#a08030', metal: '#c8a860', accent: '#5a1a14' }, ai: { aggression: 0.72, reaction: 10, cooldown: [44, 88] } },
+    silver: { asset: 'enemy_knight_silver' },   // Lt.
+    red: { asset: 'enemy_knight_red', hp: 84, speed: 1.9, palette: { armor: '#7a2a24', accent: '#d0a040' }, ai: { aggression: 0.65, reaction: 12, cooldown: [50, 96] } },
+    gold: { asset: 'enemy_knight_gold', hp: 100, speed: 2.0, palette: { armor: '#a08030', metal: '#c8a860', accent: '#5a1a14' }, ai: { aggression: 0.72, reaction: 10, cooldown: [44, 88] } },
   },
   score: { hit: 20, ko: 500 },
 };

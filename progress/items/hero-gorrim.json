@@ -2,13 +2,14 @@
   "id": "hero-gorrim",
   "title": "Hero: Gorrim Knotbeard (Blender)",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 3,
-  "score": 7.3,
+  "score": 5.7,
   "verdict": "FAIL",
-  "gap": "Moustache strand-clusters converge below the nose into a dark vertical cleft that reads as an unappealing orifice-like slit at close range (select portrait / cutscene distance), with a near-black horizontal shadow gap spanning the full face width above it; merge the converging strands into one continuous moustache mass with a subtle centre part (no negative-space gap) and warm-shade the skin between mouth and moustache instead of leaving it near-black.",
+  "gap": "In any non-frontal view (three-quarter, and likely most cutscene/combat camera angles) the brow, nose bridge and near eye fuse into one undifferentiated pink-red lump with no socket or bridge definition -- the near eye nearly disappears into the mass and the face reads as melted/monstrous rather than a heroic dwarf. Model a real brow ridge with a defined supraorbital groove separating it from the nose, and sculpt the nose as its own volume (bridge + separate ala/wings) so both eyes stay legibly separate from surrounding flesh at 3/4 and profile angles, not just head-on.",
   "note": "RELEASE: hero_gorrim.glb 26.9k tris 4.3MB validate OK, stretch QA bad 0; weapon_copperax 2.9k; engine skinCheck walk max 3 / light_1 max 21 (kilt chain seams only, body 0). r2 todo: face (mouth mail hole, one eye hidden), camo-looking fur, horn tip facets, mail too bright in stage",
   "shots": [
+    "progress/shots/hero-gorrim/r3critic/three-quarter/shot.png",
     "progress/shots/hero-gorrim/r2critic/eng_walk/shot.png",
     "progress/shots/critic/hero-gorrim-r1/viewer_3q/shot.png",
     "progress/shots/hero-gorrim/rel/ingame/shot.png"
@@ -30,8 +31,16 @@
       "verdict": "FAIL",
       "gap": "Moustache strand-clusters converge below the nose into a dark vertical cleft that reads as an unappealing orifice-like slit at close range (select portrait / cutscene distance), with a near-black horizontal shadow gap spanning the full face width above it; merge the converging strands into one continuous moustache mass with a subtle centre part (no negative-space gap) and warm-shade the skin between mouth and moustache instead of leaving it near-black.",
       "shot": "progress/shots/hero-gorrim/r2critic/eng_walk/shot.png"
+    },
+    {
+      "t": "2026-09-26T00:11:48.178Z",
+      "iter": 3,
+      "score": 5.7,
+      "verdict": "FAIL",
+      "gap": "In any non-frontal view (three-quarter, and likely most cutscene/combat camera angles) the brow, nose bridge and near eye fuse into one undifferentiated pink-red lump with no socket or bridge definition -- the near eye nearly disappears into the mass and the face reads as melted/monstrous rather than a heroic dwarf. Model a real brow ridge with a defined supraorbital groove separating it from the nose, and sculpt the nose as its own volume (bridge + separate ala/wings) so both eyes stay legibly separate from surrounding flesh at 3/4 and profile angles, not just head-on.",
+      "shot": "progress/shots/hero-gorrim/r3critic/three-quarter/shot.png"
     }
   ],
   "created": "2026-09-24T18:14:45.615Z",
-  "updated": "2026-09-25T15:24:19.147Z"
+  "updated": "2026-09-26T00:11:48.178Z"
 }

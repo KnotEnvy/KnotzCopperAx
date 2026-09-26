@@ -15,6 +15,7 @@ export default {
   palette: { skin: '#c89a78', hair: '#1c1612', cloth: '#2a4a3a', leather: '#4a3222', boots: '#2e2218', metal: '#a08850', accent: '#b08a3a', eyes: '#1a120c', armor: '#2f5a52' },
   style: { hair: 'braid', helm: 'circlet', armor: 'scale', bracers: 'leather', pants: false, sash: true },
   behaviour: 'viper',
+  threat: 1.5,          // CrowdDirector shared pressure cap (elite ≥ 1.5)
   ai: { spacing: 2.7, attackRange: 2.1, reaction: 9, aggression: 0.7, cooldown: [50, 96], depthTol: 0.4, rush: 1.3, agility: 1.6, feint: 0.15, taunt: 0.05, retreatHp: 0.4, retreatChance: 0.7, leap: 0.4, flip: 0.55, dash: 0.25 },
   moves: {
     poke: {

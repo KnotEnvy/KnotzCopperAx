@@ -1,0 +1,246 @@
+{
+  "asset": "enemy_knight",
+  "device": "OPTIX",
+  "fast": false,
+  "res": 2048,
+  "parts": {
+    "body": 8344,
+    "hand_L": 520,
+    "hand_R": 520,
+    "kilt": 799,
+    "helm_silver": 1656,
+    "pauldron_silver_L": 650,
+    "pauldron_silver_R": 650,
+    "helm_red": 1676,
+    "pauldron_red_L": 650,
+    "pauldron_red_R": 650,
+    "helm_gold": 1684,
+    "pauldron_gold_L": 650,
+    "pauldron_gold_R": 650
+  },
+  "tiers": {
+    "silver": {
+      "tris": 13239,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "reach": {
+          "bad": 0,
+          "soft": 21,
+          "pairs": {
+            "chest <-> spine": 6,
+            "spine <-> upperarm_R": 4,
+            "clavicle_L <-> spine": 3,
+            "chest <-> upperarm_R": 2,
+            "chest <-> clavicle_L": 2,
+            "clavicle_L <-> neck": 1
+          }
+        },
+        "overhead": {
+          "bad": 0,
+          "soft": 17,
+          "pairs": {
+            "spine <-> upperarm_R": 4,
+            "clavicle_L <-> spine": 3,
+            "clavicle_L <-> neck": 2,
+            "chest <-> chest": 2,
+            "chest <-> clavicle_L": 2,
+            "chest <-> spine": 2
+          }
+        },
+        "kick": {
+          "bad": 0,
+          "soft": 22,
+          "pairs": {
+            "hips <-> thigh_L": 9,
+            "hips <-> hips": 4,
+            "kilt_B_2 <-> thigh_R": 4,
+            "thigh_L <-> thigh_L": 3,
+            "kilt_B_2 <-> kilt_B_2": 2
+          }
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 26,
+          "pairs": {
+            "hips <-> thigh_R": 9,
+            "hips <-> thigh_L": 8,
+            "hips <-> hips": 5,
+            "thigh_R <-> thigh_R": 2,
+            "thigh_L <-> thigh_L": 2
+          }
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 1,
+          "pairs": {
+            "clavicle_L <-> head": 1
+          }
+        },
+        "split": {
+          "bad": 0,
+          "soft": 35,
+          "pairs": {
+            "kilt_B_2 <-> kilt_B_2": 12,
+            "hips <-> thigh_L": 6,
+            "hips <-> thigh_R": 5,
+            "kilt_F_2 <-> kilt_F_2": 5,
+            "kilt_B_2 <-> thigh_R": 4,
+            "hips <-> hips": 3
+          }
+        }
+      },
+      "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_knight_silver.glb",
+      "glb_mb": 3.041848,
+      "seconds": 2306.771845817566
+    }
+  },
+  "kilt": {
+    "top_z": 1.09,
+    "hem_z": 0.5,
+    "r_top": 0.2879547210094337,
+    "r_hem": 0.3225092875305658,
+    "squash": 0.7544849738437618,
+    "cy": 0.00247780408491112,
+    "yf": -0.20277970606407916,
+    "yb": 0.2077353142339014
+  },
+  "islands_dropped": 22,
+  "geom_qa": {
+    "body": {
+      "components": 17,
+      "smallest_component_verts": 27,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.21455,
+      "validate_repaired": false
+    },
+    "hand_L": {
+      "components": 1,
+      "smallest_component_verts": 260,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00195,
+      "validate_repaired": false
+    },
+    "hand_R": {
+      "components": 1,
+      "smallest_component_verts": 260,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00195,
+      "validate_repaired": false
+    },
+    "kilt": {
+      "components": 2,
+      "smallest_component_verts": 194,
+      "boundary_edges": 2,
+      "nonmanifold_edges": 2,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00226,
+      "validate_repaired": false
+    },
+    "helm_silver": {
+      "components": 1,
+      "smallest_component_verts": 830,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.01734,
+      "validate_repaired": false
+    },
+    "pauldron_silver_L": {
+      "components": 1,
+      "smallest_component_verts": 323,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.0022,
+      "validate_repaired": false
+    },
+    "pauldron_silver_R": {
+      "components": 1,
+      "smallest_component_verts": 323,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.0022,
+      "validate_repaired": false
+    },
+    "helm_red": {
+      "components": 1,
+      "smallest_component_verts": 838,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.01841,
+      "validate_repaired": false
+    },
+    "pauldron_red_L": {
+      "components": 1,
+      "smallest_component_verts": 327,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00318,
+      "validate_repaired": false
+    },
+    "pauldron_red_R": {
+      "components": 1,
+      "smallest_component_verts": 327,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 1,
+      "signed_volume_m3": 0.00319,
+      "validate_repaired": false
+    },
+    "helm_gold": {
+      "components": 1,
+      "smallest_component_verts": 844,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.01966,
+      "validate_repaired": false
+    },
+    "pauldron_gold_L": {
+      "components": 1,
+      "smallest_component_verts": 327,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00356,
+      "validate_repaired": false
+    },
+    "pauldron_gold_R": {
+      "components": 1,
+      "smallest_component_verts": 327,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 1,
+      "signed_volume_m3": 0.00356,
+      "validate_repaired": false
+    }
+  },
+  "uv_refolded": 1765,
+  "uv_fill_silver": 0.4132599248091554
+}

@@ -74,7 +74,7 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       const aggr = d ? d.aggression(e, t, P.aggression + rankAggro) : P.aggression;
       const c = { t, dx, dz, adx, adz, aggr, rng, game, e, P, tick, mounted: !!t.mountedOn, punish: heroOpen(t),
         behind: Math.sign(e.pos.x - t.pos.x) === -(t.facing || 1), heroBusy: !!(t.fsm && t.fsm.is('down', 'getup', 'dead')) };
-      c.canStrike = d ? d.canStrike(t) : true; // offensive specials respect the per-hero strike budget
+      c.canStrike = d ? d.canStrike(t, false, e) : true; // offensive specials respect the per-hero strike budget
       const tk = tokens();
       // Retreat when hurt: one foe per hero backs off to catch its breath, then returns.
       if (tick < retreatUntil) {
@@ -83,7 +83,7 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         const side = Math.sign(e.pos.x - t.pos.x) || 1;
         e.moveTo(t.pos.x + side * P.spacing * 2.3, clampZ(game, t.pos.z + orbit * 1.8), 1.05);
         e.faceToward(t);
-        if (adx < 1.1 && adz < P.depthTol && hooks.choose) { const m = hooks.choose(c); if (m) { e.attackWith(m, t); retreatUntil = 0; cooldown = cool(aggr); } }
+        if (adx < 1.1 && adz < P.depthTol && hooks.choose && (!d || d.canStrike(t, true, e))) { const m = hooks.choose(c); if (m) { e.attackWith(m, t); retreatUntil = 0; cooldown = cool(aggr); } }
         return;
       }
       if (e.hp < e.maxHp * P.retreatHp && tick > nextRetreat && e.def.canRetreat !== false) {
@@ -116,7 +116,7 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
             return;
           }
           // Strike budget: attacks on one hero are spaced out (never two swings landing on the same frame).
-          if (d && !d.canStrike(t, c.punish)) { e.stopMoving(); e.faceToward(t); return; }
+          if (d && !d.canStrike(t, c.punish, e)) { e.stopMoving(); e.faceToward(t); return; }
           let m = c.mounted && e.moves.jump_slash ? 'jump_slash' : hooks.choose ? hooks.choose(c) : Object.keys(e.moves)[0];
           if (m && e.attackWith(m, t)) { cooldown = cool(aggr); if (tk) tk.release(e); return; }
         }

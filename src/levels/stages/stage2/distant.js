@@ -139,10 +139,11 @@ export function buildDistant(ctx, world) {
   const stackMesh = new THREE.Mesh(merge(stacks), rockNear); stackMesh.name = 'seaStacks'; world.add(stackMesh);
   const pineMat = new THREE.MeshStandardMaterial({ color: '#1e2e26', roughness: 1 });
   const pineMesh = new THREE.Mesh(merge(pines), pineMat); pineMesh.name = 'pines'; world.add(pineMesh);
+  // r4: fog banks sit BEHIND the tortoise head band (z < -150) so they backlight it instead of veiling it
   // fog banks: over the lake between the stacks, hugging the far shore, and low mist over the near water
   const banks = [];
-  for (let i = 0; i < (q.name === 'low' ? 18 : 30); i++) banks.push({ x: -120 + rng.next() * 300, y: 2 + rng.next() * 10, z: -40 - rng.next() * 110, size: 18 + rng.next() * 26, aspect: 2.2 + rng.next() * 1.6, opacity: 0.35 + rng.next() * 0.3, drift: 0.4 + rng.next() * 0.5 });
-  for (let i = 0; i < 12; i++) banks.push({ x: -150 + rng.next() * 330, y: 10 + rng.next() * 16, z: -140 - rng.next() * 60, size: 40 + rng.next() * 30, aspect: 3, opacity: 0.5, drift: 0.25 });
+  for (let i = 0; i < (q.name === 'low' ? 18 : 30); i++) banks.push({ x: -120 + rng.next() * 300, y: 2 + rng.next() * 10, z: -150 - rng.next() * 80, size: 18 + rng.next() * 26, aspect: 2.2 + rng.next() * 1.6, opacity: 0.35 + rng.next() * 0.3, drift: 0.4 + rng.next() * 0.5 });
+  for (let i = 0; i < 12; i++) banks.push({ x: -150 + rng.next() * 330, y: 10 + rng.next() * 16, z: -160 - rng.next() * 60, size: 40 + rng.next() * 30, aspect: 3, opacity: 0.5, drift: 0.25 });
   const lowMist = [];
   for (let i = 0; i < (q.name === 'low' ? 10 : 18); i++) lowMist.push({ x: -40 + rng.next() * 150, y: -0.4, z: 5.5 + rng.next() * 5, size: 3 + rng.next() * 2.5, aspect: 4.5, opacity: 0.22 + rng.next() * 0.12, drift: 0.9 });
   const fog = buildFogBanks(banks); world.add(fog);

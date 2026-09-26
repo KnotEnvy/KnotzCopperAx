@@ -6,6 +6,10 @@
 //     (they try to break the combo); a hit on the hero vents it
 //   - thrown-ally reactions: allies in the flight path of a thrown enemy dodge aside in depth or brace
 //   - anti-stunlock limit and difficulty scaling (tokens, reaction time, aggression)
+//   - SHARED PRESSURE CAP per hero (r2): every type's strike budget is tuned alone, so a mixed elite crowd (knight +
+//     skeleton + viper + marauders) used to stack up. Now (a) token holders' summed def.threat ≤ cfg.threatCap and at
+//     most cfg.eliteCap elites (threat ≥ 1.5) hold a token / swing at one hero at once, and (b) a damage-rate governor
+//     (rolling ~10 s window vs cfg.dmgPerMin) stretches the strike gap while a hero is taking more than the budget.
 //   - retreat budget (at most one hurt foe backs off per hero at a time) and shared group state (Brute Brothers)
 // API used by behaviours (src/ai/_kit.js wraps it):
 //   director.targetFor(e) · director.slotFor(e, t) → { side, dz, ring } · director.aggression(e, t, base)
@@ -15,10 +19,14 @@
 import { EV } from '../core/EventBus.js';
 
 export const DIFFICULTY = {
-  easy: { tokens: 1, tokenHold: 130, reaction: 1.35, aggro: 0.8, stunLimit: 14, dodge: 0.25, brace: 0.35, strikeGap: 130, pressureToken: false },
-  normal: { tokens: 2, tokenHold: 150, reaction: 1.0, aggro: 1.0, stunLimit: 10, dodge: 0.45, brace: 0.35, strikeGap: 96, pressureToken: false },
-  hard: { tokens: 3, tokenHold: 170, reaction: 0.75, aggro: 1.2, stunLimit: 8, dodge: 0.6, brace: 0.3, strikeGap: 60, pressureToken: true },
+  easy: { tokens: 1, tokenHold: 130, reaction: 1.35, aggro: 0.8, stunLimit: 14, dodge: 0.25, brace: 0.35, strikeGap: 130, pressureToken: false, threatCap: 2, eliteCap: 1, dmgPerMin: 42 },
+  normal: { tokens: 2, tokenHold: 150, reaction: 1.0, aggro: 1.0, stunLimit: 10, dodge: 0.45, brace: 0.35, strikeGap: 96, pressureToken: false, threatCap: 3, eliteCap: 1, dmgPerMin: 60 },
+  hard: { tokens: 3, tokenHold: 170, reaction: 0.75, aggro: 1.2, stunLimit: 8, dodge: 0.6, brace: 0.3, strikeGap: 60, pressureToken: true, threatCap: 4.5, eliteCap: 2, dmgPerMin: 100 },
 };
+
+const ELITE = 1.5;   // threat at/above which an enemy counts as an elite for cfg.eliteCap
+const HEAT_TAU = 10; // s — damage-rate governor window
+const HEAT_CEIL = 1.2; // heat at/above which new strikes on that hero are held (chains too: Enemy.js)
 
 // Slot table: side (±1 = right/left of the hero), dz (depth offset), ring (spacing multiplier). Near slots first.
 const SLOTS = [
@@ -52,6 +60,11 @@ export class CrowdDirector {
       }
     });
     this.lastStrike = new Map();
+    this._heat = new Map(); // heroId → decayed recent damage taken (τ = HEAT_TAU s)
+    this.scope.on(EV.HIT, (ev) => {
+      const a = ev.attacker, t = ev.target;
+      if (a && t && t.kind === 'hero' && a.team === 'enemies' && !ev.blocked) { this._heat.set(t.id, (this._heat.get(t.id) || 0) + (ev.damage || 0)); this.stats.heatPeak = Math.max(this.stats.heatPeak || 0, this.heat(t)); }
+    });
     this.scope.on(EV.ATTACK_START, (ev) => {
       const a = ev.actor;
       if (a && a.team === 'enemies' && a.kind !== 'boss' && a.target && a.target.kind === 'hero') this.lastStrike.set(a.target.id, { tick: game.tick, w: (a.def && a.def.strikeWeight) || 1 });
@@ -62,7 +75,7 @@ export class CrowdDirector {
     this.scope.on('ai:telegraph', () => this.stats.telegraphs++);
   }
 
-  reset() { this._pressure.clear(); this.groups.clear(); this.retreats.clear(); this.flying.length = 0; }
+  reset() { this._heat.clear(); this._pressure.clear(); this.groups.clear(); this.retreats.clear(); this.flying.length = 0; }
 
   heroes() { return this.game.world.query({ kind: 'hero' }).filter((h) => h.alive && !(h.fsm && h.fsm.is('dead'))); }
   engaged() { return this.game.world.query({ team: 'enemies' }).filter((e) => e.alive && e.brain && !(e.def && e.def.passive) && e.kind !== 'boss'); }
@@ -71,13 +84,47 @@ export class CrowdDirector {
   aggression(e, t, base = 0.6) { return Math.min(1.25, base * this.cfg.aggro * (1 + Math.min(0.5, this.pressure(t) / 40))); }
   reaction(ticks) { return Math.max(2, Math.round(ticks * this.cfg.reaction)); }
   tokenCap(t) { return Math.min(4, this.cfg.tokens + (this.cfg.pressureToken && this.pressure(t) > 22 ? 1 : 0)); }
-  /** Strike budget: minimum ticks between enemy attack starts on one hero (a punish window halves it). */
-  canStrike(t, punish = false) {
+  /** Threat of one enemy (def.threat; grunts 1, elite ranks +0.5). ≥ ELITE counts against cfg.eliteCap. */
+  threatOf(e) { return ((e && e.def && e.def.threat) || 1) + (e && e.eliteLevel ? 0.5 : 0); }
+  isElite(e) { return this.threatOf(e) >= ELITE; }
+  /** Recent damage heat vs the difficulty's damage budget: 1 = on budget, >1 = hero is being over-pressured. */
+  heat(t) { return t ? (this._heat.get(t.id) || 0) / (this.cfg.dmgPerMin / 60 * HEAT_TAU) : 0; }
+  /** Enemies (other than `except`) currently mid-swing on hero t. */
+  swinging(t, except) {
+    const out = [];
+    for (const o of this.engaged()) if (o !== except && o.target === t && o.fsm && o.fsm.is('attack')) out.push(o);
+    return out;
+  }
+  /** Token veto (AttackTokenDirector.canGrant): shared threat + elite caps over holders and live swingers. */
+  canGrant(e, t, holders) {
+    const w = this.game.world, seen = new Set();
+    let sum = 0, elites = 0, n = 0;
+    const add = (o) => { if (!o || o === e || seen.has(o.id)) return; seen.add(o.id); n++; sum += this.threatOf(o); if (this.isElite(o)) elites++; };
+    if (holders) for (const id of holders.keys()) add(w.byId.get(id));
+    for (const o of this.swinging(t, e)) add(o);
+    if (!n) return true; // the first attacker is always allowed (a lone ogre still fights)
+    if (this.isElite(e) && elites >= this.cfg.eliteCap) { this.stats.eliteHolds = (this.stats.eliteHolds || 0) + 1; return false; }
+    if (sum + this.threatOf(e) > this.cfg.threatCap) { this.stats.threatHolds = (this.stats.threatHolds || 0) + 1; return false; }
+    return true;
+  }
+  /** Strike budget: minimum ticks between enemy attack starts on one hero (a punish window halves it). Passing the
+   *  striker `e` also applies the elite concurrency cap (so token-free specials — dashes, leaps — obey it too). */
+  canStrike(t, punish = false, e = null) {
     if (!t) return false;
     const last = this.lastStrike.get(t.id) || { tick: -9999, w: 1 };
+    // Damage-rate governor: over budget → the gap stretches (up to ×3); a punish window no longer halves it.
+    const h = this.heat(t), gov = h > 1 ? Math.min(3, h * h) : 1;
     // A heavy hitter's swing (knight, ogre: def.strikeWeight) buys the hero a longer breather before the next one.
-    const gap = this.cfg.strikeGap * last.w * (punish ? 0.5 : 1) * (1 - Math.min(0.3, this.pressure(t) / 120));
-    return this.game.tick - last.tick >= gap;
+    const gap = this.cfg.strikeGap * last.w * gov * (punish && h <= 1 ? 0.5 : 1) * (1 - Math.min(0.3, this.pressure(t) / 120));
+    if (this.game.tick - last.tick < gap) return false;
+    // Hard ceiling: well over the damage budget → nobody starts a new strike on this hero until the heat vents.
+    if (h >= HEAT_CEIL) { this.stats.heatHolds = (this.stats.heatHolds || 0) + 1; return false; }
+    if (e && this.isElite(e)) {
+      let elites = 0;
+      for (const o of this.swinging(t, e)) if (this.isElite(o)) elites++;
+      if (elites >= this.cfg.eliteCap) return false;
+    }
+    return true;
   }
   stunLimit(e) { return this.cfg.stunLimit + (e && e.def && e.def.stunBonus ? e.def.stunBonus : 0); }
   group(name) { let g = this.groups.get(name); if (!g) this.groups.set(name, (g = { members: [] })); return g; }
@@ -105,6 +152,8 @@ export class CrowdDirector {
 
   update() {
     const g = this.game;
+    const hd = Math.exp(-1 / (60 * HEAT_TAU));
+    for (const [k, v] of this._heat) { const n = v * hd; if (n < 0.2) this._heat.delete(k); else this._heat.set(k, n); }
     for (const [k, v] of this._pressure) { const n = v * 0.985; if (n < 0.5) this._pressure.delete(k); else this._pressure.set(k, n); }
     if (g.tick % 15 === 0) this.assign();
     this.reactToThrows();

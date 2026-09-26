@@ -17,4 +17,12 @@ export default {
   enemy_marauder_iron: { kind: 'character', weapon: 'weapon_mace_spiked' },
   enemy_thief: { kind: 'character', weapon: null, notes: 'blue sack (magic pots)' },
   enemy_thief_green: { kind: 'character', weapon: null, notes: 'green sack (meat)' },
+  // enemies-art-2: Grave Skeleton tiers (shield embedded in the mesh) + Hollow Knight ranks
+  enemy_skeleton: { kind: 'character', weapon: 'weapon_sword_bone', notes: 'white' },
+  enemy_skeleton_white: { kind: 'character', weapon: 'weapon_sword_bone' },
+  enemy_skeleton_purple: { kind: 'character', weapon: 'weapon_sword_bone', notes: 'elite' },
+  enemy_knight: { kind: 'character', weapon: 'weapon_halberd', notes: 'silver / Lt.' },
+  enemy_knight_silver: { kind: 'character', weapon: 'weapon_halberd', notes: 'Lt.' },
+  enemy_knight_red: { kind: 'character', weapon: 'weapon_halberd', notes: 'Col.' },
+  enemy_knight_gold: { kind: 'character', weapon: 'weapon_halberd', notes: 'Gen.' },
 };

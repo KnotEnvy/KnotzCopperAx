@@ -1,0 +1,29 @@
+{
+  "asset": "weapon_sword_bone",
+  "tris": 1400,
+  "uv_fill": 0.2686779447312241,
+  "geom_qa": {
+    "components": 1,
+    "smallest_component_verts": 702,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "flipped_edges": 0,
+    "degenerate_faces": 0,
+    "signed_volume_m3": 0.00067,
+    "validate_repaired": false
+  },
+  "seconds": 346.2658214569092,
+  "mb": 0.292732,
+  "nodes": {
+    "grip_main": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "blade_tip": [
+      0.0,
+      0.0,
+      0.79
+    ]
+  }
+}

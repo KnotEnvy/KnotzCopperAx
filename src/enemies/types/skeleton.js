@@ -4,6 +4,8 @@
 // uses the hero grammar: 4-hit string, dash, jump slash and the Death Stab at double grunt damage.
 // VISUAL FIELDS (asset, proportions, palette, style, weapon, tiers' palette) are PLACEHOLDERS owned by the art agent
 // once enemy_skeleton.glb lands; behaviour/moves/ai/stats are enemies-ai.
+// enemies-art-2: enemy_skeleton.glb = white; tiers select enemy_skeleton_<tier>.glb (shield embedded, sword =
+// weapon_sword_bone via the manifest; 'sabre' stays as the procedural fallback kind).
 export default {
   id: 'skeleton',
   name: 'Grave Skeleton',
@@ -20,6 +22,7 @@ export default {
   behaviour: 'skeleton',
   reassemble: { ticks: 150, hp: 0.5, max: 2 },
   strikeWeight: 1.1,
+  threat: 1.5,          // CrowdDirector shared pressure cap (elite ≥ 1.5)
   ai: { spacing: 2.2, attackRange: 1.35, reaction: 11, aggression: 0.62, cooldown: [44, 90], guard: 0.5, moveset: ['slash', 'thrust'], jump: 0.25, dash: 0, deathStab: 0, feint: 0.08, taunt: 0.03, retreatHp: 0 },
   moves: {
     slash: {
@@ -78,8 +81,9 @@ export default {
     },
   },
   tiers: {
-    white: {},
+    white: { asset: 'enemy_skeleton_white' },
     purple: {
+      asset: 'enemy_skeleton_purple',
       hp: 46, speed: 3.0, damageMul: 1.25, reassemble: { ticks: 120, hp: 0.6, max: 3 },
       palette: { skin: '#b9a6d6', accent: '#5a2a8a', cloth: '#2a1f38', eyes: '#d060ff', armor: '#4a3c5c' },
       ai: { aggression: 0.8, reaction: 8, guard: 0.72, moveset: ['pslash_1', 'thrust'], jump: 0.3, dash: 0.35, deathStab: 0.45, feint: 0.14, cooldown: [28, 64] },

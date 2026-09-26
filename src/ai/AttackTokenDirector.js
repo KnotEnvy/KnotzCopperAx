@@ -5,6 +5,7 @@
 //   tokens.release(enemy)           give it back (after an attack; update() also drops stunned/dead holders)
 //   tokens.holders(target)          Map(enemyId → grantedTick)
 //   tokens.capFor(target) → n       optional hook (CrowdDirector: difficulty + combo pressure + co-op)
+//   tokens.canGrant(enemy, target, holders) → bool  optional veto (CrowdDirector: shared threat / elite caps)
 export class AttackTokenDirector {
   constructor(game, { maxPerTarget = 2, holdTicks = 150 } = {}) {
     this.game = game;
@@ -27,6 +28,7 @@ export class AttackTokenDirector {
     if (!m) this.byTarget.set(target.id, (m = new Map()));
     const cap = this.capFor ? this.capFor(target) : this.maxPerTarget;
     if (m.size >= cap) return false;
+    if (this.canGrant && !this.canGrant(enemy, target, m)) return false;
     m.set(enemy.id, this.game.tick);
     this.byEnemy.set(enemy.id, target.id);
     return true;

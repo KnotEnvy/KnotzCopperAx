@@ -2,12 +2,12 @@
   "id": "audio",
   "title": "Audio: SFX bank + procedural music",
   "wave": "B",
-  "status": "critic",
+  "status": "passed",
   "iter": 2,
-  "score": 8.2,
+  "score": 8.33,
   "verdict": "PASS",
   "gap": "Both stage bosses share one 'Warlord' leitmotif with no per-boss thematic variation (only tempo/key differ 4/4 vs 6/8), so distinct bosses don't get a unique musical identity the way SoR4/Trine 5 give each major foe its own motif.",
-  "note": "76 layered SFX (6 banks, seeded variants, auto gain staging), mixer (buses/duck/EQ/limiter, peaks <= -1.6 dBFS), 6 adaptive cues on one motif; in-game event reaction verified",
+  "note": "PASSED: layered synthesized SFX, mixer w/ ducking+limiter, adaptive procedural score. Next nicety: distinct boss motifs",
   "shots": [
     "progress/audio/critic2r1/zoom_hits_sub.png",
     "progress/audio/r5/zoom_hits_sub.png",
@@ -40,8 +40,16 @@
       "verdict": "PASS",
       "gap": "Both stage bosses share one 'Warlord' leitmotif with no per-boss thematic variation (only tempo/key differ 4/4 vs 6/8), so distinct bosses don't get a unique musical identity the way SoR4/Trine 5 give each major foe its own motif.",
       "shot": "progress/audio/critic2r1/zoom_hits_sub.png"
+    },
+    {
+      "t": "2026-09-26T00:01:31.030Z",
+      "iter": 2,
+      "score": 8.33,
+      "verdict": "PASS",
+      "gap": "Both stage bosses share one 'Warlord' leitmotif with no per-boss thematic variation (only tempo/key differ 4/4 vs 6/8), so distinct bosses don't get a unique musical identity the way SoR4/Trine 5 give each major foe its own motif.",
+      "shot": "progress/audio/critic2r1/zoom_hits_sub.png"
     }
   ],
   "created": "2026-09-25T11:04:48.191Z",
-  "updated": "2026-09-25T15:21:15.323Z"
+  "updated": "2026-09-26T00:01:31.030Z"
 }

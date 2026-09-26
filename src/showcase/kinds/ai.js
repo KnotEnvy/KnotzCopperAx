@@ -1,4 +1,6 @@
-// what=ai&id=<scenario>[&hero=brann][&p2=seraphine][&difficulty=easy|normal|hard][&stage=test] — AI / encounter scenarios.
+// what=ai&id=<scenario>[&hero=brann][&p2=seraphine][&difficulty=easy|normal|hard][&stage=<id>] — AI / encounter scenarios.
+//   Each scenario sits in a real stage (r2): skeleton → stage2, the rest → stage1
+//   mid-stage (x offset STAGE_AT); &stage=test restores the flat void.
 //   thief     bot hero vs a blue pot thief running in (then a green meat thief): cackle, keep-away, kick spills, escape
 //   camp      Thieves' Night: a resting hero with 5 pots; a blue thief sneaks in, steals 2 and bolts
 //   marauder  bot hero vs the four marauder tiers (straw, rust, violet, iron) + an elite Sgt. Tarnish
@@ -25,27 +27,32 @@ const SCEN = {
   duel: [['marauder', 4.5, 0, { tier: 'iron', opts: { elite: 4 } }]],
 };
 
+const STAGE_FOR = { skeleton: 'stage2' }; // bonus (Thieves' Night) extents ±8 pin a fleeing thief on-screen → camp/thief use stage1
+const STAGE_AT = { stage1: 22, stage2: 30, bonus: 0, test: 0 };
+
 export default {
   id: 'ai',
   async setup(ctx) {
     const { params, game } = ctx;
     const id = SCEN[params.id] ? params.id : 'crowd';
-    await ctx.stage(params.get('stage', 'test'));
-    const h = await ctx.hero(params.get('hero', 'brann'), { x: 0, z: 0 });
+    const stageId = params.get('stage', STAGE_FOR[id] || 'stage1');
+    await ctx.stage(stageId);
+    const ox = STAGE_AT[stageId] ?? 0;
+    const h = await ctx.hero(params.get('hero', 'brann'), { x: ox, z: 0 });
     const heroes = [h];
     if (id === 'coop' || params.get('p2')) {
-      const h2 = await ctx.hero(params.get('p2', 'seraphine'), { x: -1.5, z: 0.9, playerIndex: 1 });
+      const h2 = await ctx.hero(params.get('p2', 'seraphine'), { x: ox - 1.5, z: 0.9, playerIndex: 1 });
       heroes.push(h2);
     }
     h.godMode = id === 'tokens' || id === 'camp' || params.get('god') === '1';
     if (id === 'camp') { if (h.addPots) h.addPots(5); }
     else if (id !== 'tokens') for (const x of heroes) game.bots.attach(x, { skill: Number(params.get('skill', '0.85')) });
-    const spawn = async ([type, x, z, o]) => ctx.enemy(type, { x, z, tier: o.tier, opts: o.opts });
+    const spawn = async ([type, x, z, o]) => ctx.enemy(type, { x: x + ox, z, tier: o.tier, opts: o.opts });
     for (const s of SCEN[id]) {
       if (s[0] === '@') ctx.after(s[1], () => { const p = spawn(s[2]()); if (game.track) game.track(p); });
       else await spawn(s);
     }
-    ctx.gameCam(heroes, { lock: [-12, 12] });
+    ctx.gameCam(heroes, { lock: [ox - 12, ox + 12] });
     ctx.label(`ai · ${id}`);
     ctx.expose({
       tokens: () => [...game.ai.tokens.byTarget.values()].map((m) => m.size),

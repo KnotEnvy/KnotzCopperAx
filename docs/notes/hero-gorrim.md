@@ -69,3 +69,19 @@ goal = local Z), haft +Y. Clips: src/anim/clips/hero_gorrim.js (both hands on ha
 - [r3 ckpt 3] session 6: RELEASE r3 DONE 1736 s, 26898 tris, 4.3 MB, stretch bad 0. Next: validate + face crops + in-game.
 - [r3 ckpt 4] r3 release face crops (shots r3/face_*): cleft GONE (one moustache mass) BUT grey mail band nose->moustache = hauberk shell poking out round upper lip |x|>3cm (probe: grey texels z1.170-1.174). Fix: 2nd hauberk Diff ellipsoid H(0,-.08,-.095) r(.095,.07,.05). RELEASE r3b -> progress/tmp/gorrim_rel3b.log (~30 min). vite :5193 running (pid in scratchpad/vite3.pid).
 - [r3 ckpt 5] RELEASE r3b DONE 2848 s, 26898 tris, stretch bad 0. Next: validate + face crops.
+- [CRITIC r3, iter 3, score 5.7, FAIL] (separate critic agent, did not build) release r3b GLB verified in real
+  running engine (private vite :5197, zero pageErrors/consoleErrors across viewer front/three-quarter/back/game,
+  showcase walk+light_1, in-game stage1 duel). validate-glb.mjs: OK (26898 tris, 24 bones, weights clean, feet
+  grounded). Moustache cleft from r2 IS fixed -- one continuous mass, no orifice-like gap, no hauberk-shell
+  poking the lip. Back view (fur mantle, chainmail kilt, boots) reads as good AAA-indie craft. Blind comparison
+  (progress/compare/hero-gorrim-r3critic, refs SMITE2 hero lineup / Dota2 turntable / GA sprite roster) ranked
+  ours clearly below both modern 3D refs, and even below the 16-bit sprite roster on appeal -- auto-FAIL
+  condition. LARGEST GAP: in three-quarter view (crop_face_tq.png) the brow, nose bridge and near eye fuse into
+  one undifferentiated pink-red lump with no socket/bridge definition -- the near eye nearly vanishes into the
+  mass and the face reads as melted/monstrous rather than heroic dwarf; front view also shows eyebrows fused
+  into the nose as one arched blob with small bug-eyes. Fix: sculpt a real brow ridge with a supraorbital groove
+  separating it from a distinct nose volume (bridge + separate ala/wings), so both eyes stay legible from 3/4
+  and profile, not just head-on. SECONDARY: hands are still fingerless closed-loop mitten blobs (crop_hands_
+  front.png) -- needs 4-finger+thumb geometry, an old tell that predates this round but is now the 2nd-worst
+  issue since the face gap is fixed elsewhere. Also front-view eyes read too small/bulging (bug-eyed) even where
+  visible. Shots: progress/shots/hero-gorrim/r3critic/. Progress updated iter 3.

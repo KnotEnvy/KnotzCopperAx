@@ -1,0 +1,231 @@
+{
+  "asset": "enemy_skeleton",
+  "device": "OPTIX",
+  "fast": false,
+  "res": 2048,
+  "parts": {
+    "body": 7977,
+    "hand_L": 560,
+    "hand_R": 560,
+    "kilt": 700,
+    "shield_white": 1100,
+    "pauldron_L_white": 420,
+    "shield_purple": 1100,
+    "pauldron_L_purple": 420,
+    "pauldron_R": 420,
+    "helm": 847,
+    "breastplate": 600
+  },
+  "tiers": {
+    "white": {
+      "tris": 11437,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "reach": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "overhead": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "kick": {
+          "bad": 0,
+          "soft": 9,
+          "pairs": {
+            "kilt_B_2 <-> thigh_R": 9
+          }
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "split": {
+          "bad": 0,
+          "soft": 10,
+          "pairs": {
+            "kilt_B_2 <-> thigh_R": 10
+          }
+        }
+      },
+      "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_skeleton_white.glb",
+      "glb_mb": 2.3664,
+      "seconds": 1393.3386073112488
+    },
+    "purple": {
+      "tris": 13304,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "reach": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "overhead": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "kick": {
+          "bad": 0,
+          "soft": 9,
+          "pairs": {
+            "kilt_B_2 <-> thigh_R": 9
+          }
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "split": {
+          "bad": 0,
+          "soft": 10,
+          "pairs": {
+            "kilt_B_2 <-> thigh_R": 10
+          }
+        }
+      },
+      "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_skeleton_purple.glb",
+      "glb_mb": 2.748624,
+      "seconds": 2806.8192131519318
+    }
+  },
+  "islands_dropped": 3,
+  "geom_qa": {
+    "body": {
+      "components": 1,
+      "smallest_component_verts": 3939,
+      "boundary_edges": 42,
+      "nonmanifold_edges": 21,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.02907,
+      "validate_repaired": false
+    },
+    "hand_L": {
+      "components": 1,
+      "smallest_component_verts": 280,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00051,
+      "validate_repaired": false
+    },
+    "hand_R": {
+      "components": 1,
+      "smallest_component_verts": 280,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00051,
+      "validate_repaired": false
+    },
+    "kilt": {
+      "components": 2,
+      "smallest_component_verts": 151,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00126,
+      "validate_repaired": false
+    },
+    "shield_white": {
+      "components": 1,
+      "smallest_component_verts": 548,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.0069,
+      "validate_repaired": false
+    },
+    "pauldron_L_white": {
+      "components": 2,
+      "smallest_component_verts": 33,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00171,
+      "validate_repaired": false
+    },
+    "shield_purple": {
+      "components": 1,
+      "smallest_component_verts": 548,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00694,
+      "validate_repaired": false
+    },
+    "pauldron_L_purple": {
+      "components": 2,
+      "smallest_component_verts": 26,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00208,
+      "validate_repaired": false
+    },
+    "pauldron_R": {
+      "components": 2,
+      "smallest_component_verts": 26,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00204,
+      "validate_repaired": false
+    },
+    "helm": {
+      "components": 1,
+      "smallest_component_verts": 437,
+      "boundary_edges": 46,
+      "nonmanifold_edges": 12,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00161,
+      "validate_repaired": false
+    },
+    "breastplate": {
+      "components": 2,
+      "smallest_component_verts": 98,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00069,
+      "validate_repaired": false
+    }
+  },
+  "uv_refolded": 5961,
+  "uv_fill": 0.2846299761413555,
+  "seconds": 5183.226714372635
+}

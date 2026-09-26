@@ -24,7 +24,8 @@ import { rngFrom, fbm2, smooth } from './stage1/geo.js';
 const smooth01 = smooth;
 import { rimZ, WATER_Y } from './stage2/shell.js';
 
-const FRAMING = { height: 4.6, lookHeight: 1.2, distance: 14.5 };
+// r4: a flatter camera so the sky strip above the lake horizon can hold the tortoise's head
+const FRAMING = { height: 4.1, lookHeight: 1.5, distance: 15 };
 export const RING_ZONES = [{ x0: 22, x1: 29 }, { x0: 44.5, x1: 48.5 }, { x0: 56, x1: 63 }];
 const SWAY = { tilt: 0.9, roll: 0.6, heave: 0.32 };   // degrees, degrees, metres
 
@@ -35,7 +36,7 @@ export default {
   number: 2,
   name: 'Shellback Crossing',
   subtitle: 'STAGE 2',
-  zBand: [-2.4, 2.4],
+  zBand: [-2.4, 2.1],
   extents: [-3, 74],
   playerStart: { x: 3, z: 0 },
   lighting: {
@@ -100,24 +101,16 @@ export default {
     // ---- the tortoise (hero asset); optional so the stage still builds if the GLB is missing
     let tortoise = null;
     try { tortoise = await buildTortoise(ctx, { splash }); } catch (e) { console.warn('[stage2] tortoise', e); }
-    if (tortoise) {
-      water.uniforms.kWaObs.value[0].set(84, -16, 3.5, 2.0);
-      tortoise.legs.forEach((g, i) => { if (i < 3) water.uniforms.kWaObs.value[1 + i].set(g.L.pos[0] + 2, g.L.pos[2] + 4, 3.2, 1.2); });
-    }
 
-    // ---- moss / fern tufts on the dome (teal-green), sparse moss along the far belt edge
+    // ---- moss / fern tufts ONLY in the plate seams: along the far edge of the crest and down the costal slope
     const nearHut = (x, z, r) => HUTS.some((h) => Math.hypot(h.x - x, h.z - z) < r);
-    const domeDensity = (x, z) => {
-      if (z > -5.1 || nearHut(x, z, 3.6)) return 0;
-      // moss tufts live in the scute seams (a few patches on the plates), not as a hillside lawn
-      const e = scuteEdge(x, z, shellH(x, z));
-      const n = fbm2(x * 0.09, z * 0.09, 31, 3);
-      return (e < 0.42 ? 1.6 * smooth01(0.35, 0.55, n) : Math.max(0, (n - 0.66) * 2)) * (z < -3.6 ? 1 : 0.2);
+    const seamDensity = (x, z) => {
+      if (nearHut(x, z, 2.6) || shellH(x, z) < WATER_Y + 0.25) return 0;
+      const e = scuteEdge(x, z);
+      return e < 0.3 ? 1.4 * smooth01(0.3, 0.55, fbm2(x * 0.2, z * 0.2, 31, 3)) : 0;
     };
-    group.add(createGrass(rng, { x0: -24, x1: 80, z0: -24, z1: -5, density: low ? 0.7 : 1.1, densityFn: domeDensity, y: shellH, quality: q, height: [0.25, 0.7],
-      base: '#10180f', tip: '#5e7a44', dry: '#8a8a5a', tints: ['#ffffff', '#e0ecd8', '#c8dcc0', '#d8d8b0', '#a8c0a8'], receiveShadow: true }));
-    group.add(createGrass(rng, { x0: -14, x1: 76, z0: -3.3, z1: -2.75, density: 1.2, densityFn: (x) => (fbm2(x * 0.3, 3, 9, 2) > 0.5 ? 1 : 0), y: shellH, quality: q, height: [0.12, 0.3],
-      base: '#0c140c', tip: '#4a6a38', dry: '#6a7048', receiveShadow: true }));
+    group.add(createGrass(rng, { x0: -18, x1: 90, z0: -6.5, z1: -2.7, density: low ? 1.0 : 1.6, densityFn: seamDensity, y: shellH, quality: q, height: [0.2, 0.55],
+      base: '#10180f', tip: '#5e8a40', dry: '#8a8a5a', tints: ['#ffffff', '#e0ecd8', '#c8dcc0', '#d8d8b0'], receiveShadow: true }));
 
     // ---- light shafts through the morning mist (sun low behind-left)
     const shafts = [];
@@ -144,6 +137,7 @@ export default {
     const ring = createRingOuts(game, { zones: RING_ZONES, splash, shake: (t) => game.cameraRig && game.cameraRig.shake && game.cameraRig.shake(t) });
 
     let lt = 0;
+    const _v = new THREE.Vector3();
     const eu = new THREE.Euler();
     const update = (dt, t) => {
       lt += dt;
@@ -159,10 +153,12 @@ export default {
       spray.uniforms.uSurge.value = dip;
       village.swing(lt, -roll * 3 - tilt);
       if (tortoise) {
-        tortoise.update(dt, lt, tilt);
-        // churn foam follows each wading foot while it is near the surface
-        tortoise.legs.forEach((g, i) => { const f = g.prev.foot; if (!f || i > 2) return; const near = Math.max(0, 1 - Math.abs(f.y - WATER_Y) / 3.5);
-          water.uniforms.kWaObs.value[1 + i].set(f.x - 1.5, f.z, 2.6 + 1.6 * near, 0.5 + 1.2 * near); });
+        tortoise.update(dt, lt, tilt, fxX, cam && cam.camera);
+        // foam where the neck leaves the lake + churn around the raking fore leg
+        const nb = tortoise.bones.neck_2;
+        if (nb) { nb.getWorldPosition(_v); water.uniforms.kWaObs.value[0].set(_v.x, _v.z, 7, 3); }
+        const L = tortoise.leg;
+        if (L) { const near = Math.max(0, 1 - Math.abs(L.foot.y - WATER_Y) / 2.5); water.uniforms.kWaObs.value[1].set(L.foot.x, L.foot.z, 1.2 + 1.8 * near, near > 0.05 ? 0.4 + 1.2 * near : 0); }
       }
       splashes.update(dt);
       herd.update(lt);
@@ -212,8 +208,9 @@ export default {
       onEnter({ game }) {
         // SET PIECE: the crest has dropped — Old Shellfather lifts his head out of the mist.
         const cam = game.cameraRig;
-        if (cam && cam.drama) cam.drama({ focus: { x: 66, y: 5, z: -7 }, yaw: -40, distance: 44, height: 7, lookHeight: 6, fov: 34, in: 1.6, hold: 2.6, out: 1.6, priority: 3 });
+        // r4: the head is always in frame; entering screen 3 he lifts it and the camera leans toward him briefly
         if (active && active.tortoise) active.tortoise.reveal(3.2);
+        if (cam && cam.drama) cam.drama({ yaw: -12, distance: 17, height: 3.4, lookHeight: 2.6, fov: 34, in: 1.4, hold: 2.0, out: 1.4, priority: 3 });
         game.bus.emit('stage2:reveal', {});
       },
       waves: [

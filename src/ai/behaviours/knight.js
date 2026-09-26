@@ -32,11 +32,11 @@ export default {
       special(c) {
         if (antiCool > 0) antiCool--;
         // Counter after blocking: no token needed, it's a reaction.
-        if (counterDue && c.adx < 2.2 && c.adz < 0.5) { counterDue = false; return e.attackWith('counter', c.t); }
+        if (counterDue && c.adx < 2.2 && c.adz < 0.5 && (!game.ai || game.ai.director.canStrike(c.t, true, e))) { counterDue = false; return e.attackWith('counter', c.t); }
         if (game.tick - lastBlock > 40) counterDue = false;
         const t = c.t;
         const charging = t.fsm && t.fsm.is('run') && Math.sign(t.vel.x) === Math.sign(e.pos.x - t.pos.x);
-        if (antiCool <= 0 && charging && c.adx < 3.6 && c.adx > 1.2 && c.adz < 0.45) { antiCool = 150; return e.attackWith('thrust', t); }
+        if (antiCool <= 0 && charging && c.canStrike && c.adx < 3.6 && c.adx > 1.2 && c.adz < 0.45) { antiCool = 150; return e.attackWith('thrust', t); }
         return false;
       },
       choose(c) {

@@ -15,6 +15,7 @@ export class AISystem {
     this.tokens = new AttackTokenDirector(game, { maxPerTarget: cfg.tokens, holdTicks: cfg.tokenHold });
     this.director = new CrowdDirector(game, this, cfg);
     this.tokens.capFor = (t) => this.director.tokenCap(t);
+    this.tokens.canGrant = (e, t, holders) => this.director.canGrant(e, t, holders);
     this.directors = [];
   }
   update(dt) {
