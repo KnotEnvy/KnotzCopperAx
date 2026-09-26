@@ -5,3 +5,9 @@ progress/tmp/
 .claude/worktrees/
 __pycache__/
 *.pyc
+progress/shots/
+progress/compare/
+progress/qa/**/*.png
+progress/qa/**/*.mp4
+progress/devserver.log
+scratchpad/
