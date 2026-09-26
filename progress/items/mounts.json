@@ -1,0 +1,34 @@
+{
+  "id": "mounts",
+  "title": "Bizarrians: ride/steal gameplay + beasts",
+  "wave": "B",
+  "status": "critic",
+  "iter": 1,
+  "score": 4.83,
+  "verdict": "FAIL",
+  "gap": "Emberdrake (and to a lesser degree Cluckhorn) reads as primitive-soup programmer art: flat untextured vertex-colour blue body with no scales/belly plates/skin breakup, paddle-disc tail tip, flat-slab wing flaps, cone teeth, glowing-dot eyes and a plain tan box saddle. Re-sculpt the drake with a GA Blue Dragon silhouette (crest frills, scaled back ridge, clawed feet, belly plates) and a real texture set (scale normal + albedo breakup + ORM) so at game distance it matches the official bizarrian art.",
+  "note": "ride/steal gameplay + rules verified in-game; GLB cluckhorn/emberdrake/cinderwyrm (Blender, skinned), tusker placeholder",
+  "shots": [
+    "progress/shots/mounts/critic-r1/ride_best.png",
+    "progress/shots/mounts/final/contact.jpg",
+    "progress/shots/mounts/r2/cl3/trio.jpg",
+    "progress/shots/mounts/r2/em_duo.jpg"
+  ],
+  "clips": [
+    "progress/shots/mounts/critic-r1/ride_emberdrake/clip.mp4",
+    "progress/shots/mounts/final/ride_cluckhorn/clip.mp4",
+    "progress/shots/mounts/final/ride_emberdrake/clip.mp4"
+  ],
+  "history": [
+    {
+      "t": "2026-09-26T10:46:16.629Z",
+      "iter": 1,
+      "score": 4.83,
+      "verdict": "FAIL",
+      "gap": "Emberdrake (and to a lesser degree Cluckhorn) reads as primitive-soup programmer art: flat untextured vertex-colour blue body with no scales/belly plates/skin breakup, paddle-disc tail tip, flat-slab wing flaps, cone teeth, glowing-dot eyes and a plain tan box saddle. Re-sculpt the drake with a GA Blue Dragon silhouette (crest frills, scaled back ridge, clawed feet, belly plates) and a real texture set (scale normal + albedo breakup + ORM) so at game distance it matches the official bizarrian art.",
+      "shot": "progress/shots/mounts/critic-r1/ride_best.png"
+    }
+  ],
+  "created": "2026-09-26T08:57:31.037Z",
+  "updated": "2026-09-26T10:46:16.629Z"
+}

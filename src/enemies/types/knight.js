@@ -19,7 +19,7 @@ export default {
   cannotDodge: true,
   canRetreat: false,
   stunBonus: 2,
-  strikeWeight: 1.7,   // after a knight swing, the director holds other attackers off this hero for longer
+  strikeWeight: 2.1,   // after a knight swing, the director holds other attackers off this hero for longer
   threat: 2.5,          // CrowdDirector shared pressure cap (elite ≥ 1.5; ≥ 2.5 = tank → token/strike priority)
   downTicks: 40,
   weapon: 'spear',
@@ -32,25 +32,25 @@ export default {
     // Low wide sweep: jump it or step out in depth.
     sweep: {
       anim: 'heavy', animFallback: ['light_1'], startup: 22, active: 7, recovery: 30, teleLead: 13, whiffPause: 16, tracking: 1.6, armor: { from: 2, to: 22, damage: 9 },
-      hits: [{ box: { x: 1.25, y: 0, w: 2.8, h: 0.9, d: 1.35 }, damage: 14, hitstun: 26, knockback: 4.5, launch: 4, knockdown: true, hitstop: 10, level: 'heavy', reaction: 'hit_low', shake: 0.34 }],
+      hits: [{ box: { x: 1.25, y: 0, w: 2.8, h: 0.9, d: 1.35 }, damage: 11, hitstun: 26, knockback: 4.5, launch: 4, knockdown: true, hitstop: 10, level: 'heavy', reaction: 'hit_low', shake: 0.34 }],
       move: [{ from: 16, to: 26, speed: 1.6, ease: 'out' }],
     },
     // Reach thrust: long but narrow (sidestep it).
     thrust: {
       anim: 'run_attack', animFallback: ['light_1'], startup: 16, active: 6, recovery: 26, teleLead: 10, whiffPause: 12, tracking: 1.8, armor: { from: 2, to: 16, damage: 9 },
-      hits: [{ box: { x: 1.7, y: 0.7, w: 2.4, h: 0.8, d: 0.75 }, damage: 14, hitstun: 24, knockback: 4, launch: 3.2, knockdown: true, hitstop: 9, level: 'heavy', shake: 0.28 }],
+      hits: [{ box: { x: 1.7, y: 0.7, w: 2.4, h: 0.8, d: 0.75 }, damage: 11, hitstun: 24, knockback: 4, launch: 3.2, knockdown: true, hitstop: 9, level: 'heavy', shake: 0.28 }],
       move: [{ from: 12, to: 20, speed: 3.4, ease: 'out' }],
     },
     // Armoured overhead chop: light hits won't stop it; big punish window after a whiff.
     chop: {
       anim: 'light_3', animFallback: ['heavy'], startup: 28, active: 5, recovery: 34, armor: { from: 4, to: 27, damage: 9 }, teleLead: 15, whiffPause: 24, tracking: 1.4,
-      hits: [{ box: { x: 1.3, y: 0.2, w: 1.9, h: 1.8, d: 1.05 }, damage: 16, hitstun: 30, knockback: 5, launch: 5.2, knockdown: true, hitstop: 12, level: 'heavy', shake: 0.45 }],
+      hits: [{ box: { x: 1.3, y: 0.2, w: 1.9, h: 1.8, d: 1.05 }, damage: 12, hitstun: 30, knockback: 5, launch: 5.2, knockdown: true, hitstop: 12, level: 'heavy', shake: 0.45 }],
       move: [{ from: 20, to: 30, speed: 2.2, ease: 'out' }],
     },
     // Counter after blocking twice: quicker, shorter, still telegraphed.
     counter: {
       anim: 'light_1', startup: 12, active: 4, recovery: 26, teleLead: 9,
-      hits: [{ box: { x: 1.2, y: 0.5, w: 1.8, h: 1.2, d: 0.8 }, damage: 14, hitstun: 24, knockback: 4.2, launch: 3.5, knockdown: true, hitstop: 9, level: 'heavy', shake: 0.3 }],
+      hits: [{ box: { x: 1.2, y: 0.5, w: 1.8, h: 1.2, d: 0.8 }, damage: 11, hitstun: 24, knockback: 4.2, launch: 3.5, knockdown: true, hitstop: 9, level: 'heavy', shake: 0.3 }],
       move: [{ from: 6, to: 14, speed: 2.4, ease: 'out' }],
     },
   },

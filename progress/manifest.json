@@ -14,6 +14,8 @@
     "stage2-env",
     "audio",
     "enemies-ai",
-    "enemies-art-2"
+    "enemies-art-2",
+    "mounts",
+    "stage3-env"
   ]
 }

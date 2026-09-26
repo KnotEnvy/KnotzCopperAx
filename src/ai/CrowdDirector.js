@@ -14,6 +14,11 @@
 //     swung ~4× per 40 s in a mixed crowd). A tank that has wanted a token for STARVE ticks may pre-empt a
 //     non-swinging lower-threat holder, ignores the threat cap (not a swinging elite), and RESERVES the hero's next
 //     strike (others hold their swing until the tank commits or RESERVE ticks pass). Every hit still telegraphs.
+//   - CONTACT SPACING (r4): critic saw attackers pile onto one spot on one side while others parked at the frame
+//     edge. Now (a) the 2nd token holder on a hero is always given the opposite side (attackSide), a 3rd takes a
+//     depth-offset lane, (b) every enemy steers away from allies inside STEER m (steer) and a hard belt-plane
+//     constraint keeps foes ≥ SEP m apart (a mid-swing striker is the anchor, the other one yields), (c) slots that
+//     fall outside the camera view are penalised and circlers keep drifting in depth instead of parking.
 //   - retreat budget (at most one hurt foe backs off per hero at a time) and shared group state (Brute Brothers)
 // API used by behaviours (src/ai/_kit.js wraps it):
 //   director.targetFor(e) · director.slotFor(e, t) → { side, dz, ring } · director.aggression(e, t, base)
@@ -21,6 +26,7 @@
 //   director.requestRetreat(e, t, ticks) → bool · director.group(name) → shared object
 // Events: 'ai:react' { actor, order: 'dodge'|'brace', from }
 import { EV } from '../core/EventBus.js';
+import { viewRange } from './_kit.js';
 
 export const DIFFICULTY = {
   easy: { tokens: 1, tokenHold: 130, reaction: 1.35, aggro: 0.8, stunLimit: 14, dodge: 0.25, brace: 0.35, strikeGap: 130, pressureToken: false, threatCap: 2, eliteCap: 1, dmgPerMin: 42 },
@@ -34,6 +40,11 @@ const HEAT_CEIL = 1.2;
 const TANK = 2.5;     // threat at/above which an enemy is a tank (token priority)
 const STARVE = 80;    // ticks a tank may be denied a token before it gets priority
 const RESERVE = 110;  // ticks a starved tank's granted strike stays reserved // heat at/above which new strikes on that hero are held (chains too: Enemy.js)
+
+const SEP = 1.15;   // m — hard minimum spacing between two grounded foes (belt plane, euclidean)
+const DZW = 0.85;   // depth weight (<1: foes need MORE room in depth — depth-stacked foes overlap on screen)
+const STEER = 1.8;  // m — radius of the soft ally-avoidance steering
+const NOPUSH = ['thrown', 'grabbed', 'clinch', 'bones', 'rise', 'dead'];
 
 // Slot table: side (±1 = right/left of the hero), dz (depth offset), ring (spacing multiplier). Near slots first.
 const SLOTS = [
@@ -154,7 +165,10 @@ export class CrowdDirector {
     // Damage-rate governor: over budget → the gap stretches (up to ×3); a punish window no longer halves it.
     const h = this.heat(t), gov = h > 1 ? Math.min(3, h * h) : 1;
     // A heavy hitter's swing (knight, ogre: def.strikeWeight) buys the hero a longer breather before the next one.
-    const gap = this.cfg.strikeGap * last.w * gov * (punish && h <= 1 ? 0.5 : 1) * (1 - Math.min(0.3, this.pressure(t) / 120));
+    // r4: surround makes back-side strikes common; an elite striking from behind the hero waits a little longer
+    // (flanking stays a threat, but a pincer of heavies doesn't turn into free back hits).
+    const back = e && this.isElite(e) && Math.sign(e.pos.x - t.pos.x) === -(t.facing || 1) ? 1.35 : 1;
+    const gap = this.cfg.strikeGap * last.w * gov * back * (punish && h <= 1 ? 0.5 : 1) * (1 - Math.min(0.3, this.pressure(t) / 120));
     if (this.game.tick - last.tick < gap) return false;
     // A starved tank's reserved strike: everybody else holds their swing until it commits (or the hold lapses).
     const r = this._reserve.get(t.id);
@@ -202,8 +216,79 @@ export class CrowdDirector {
     for (const [k, v] of this._heat) { const n = v * hd; if (n < 0.2) this._heat.delete(k); else this._heat.set(k, n); }
     for (const [k, v] of this._pressure) { const n = v * 0.985; if (n < 0.5) this._pressure.delete(k); else this._pressure.set(k, n); }
     if (g.tick % 15 === 0) this.assign();
+    this.separate();
     if (g.tick % 60 === 0) for (const id of this._want.keys()) { const o = g.world.byId.get(id); if (!o || !o.alive || o.removed) this._want.delete(id); }
     this.reactToThrows();
+  }
+
+  /** Hard spacing constraint: no two grounded foes closer than SEP m. The one mid-swing holds its ground. */
+  separate() {
+    const list = this.game.world.query({ team: 'enemies' }).filter((e) => e.kind !== 'boss' && e.solid !== false && e.pos.y < 0.6 && !(e.fsm && e.fsm.is(...NOPUSH)));
+    let minD = Infinity;
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      for (let j = i + 1; j < list.length; j++) {
+        const b = list[j];
+        // Depth counts for less (DZW < 1) so two foes need extra room in depth: depth-stacked foes overlap on screen.
+        let dx = b.pos.x - a.pos.x, dz = (b.pos.z - a.pos.z) * DZW;
+        let d = Math.hypot(dx, dz);
+        if (d >= SEP) continue;
+        if (d < 1e-4) { dx = a.id < b.id ? 0.01 : -0.01; dz = 0.005; d = Math.hypot(dx, dz); }
+        const nx = dx / d, nz = dz / d, fix = (SEP - d) * (d < 0.75 ? 0.9 : 0.55); // deep overlap (knocked into a mate): resolve fast
+        const aa = a.fsm && a.fsm.is('attack'), ba = b.fsm && b.fsm.is('attack');
+        let wa = (b.mass || 1) / ((a.mass || 1) + (b.mass || 1));
+        if (aa && !ba) wa = 0.1; else if (ba && !aa) wa = 0.9;
+        a.pos.x -= nx * fix * wa; a.pos.z -= nz * fix * wa / DZW;
+        b.pos.x += nx * fix * (1 - wa); b.pos.z += nz * fix * (1 - wa) / DZW;
+        if (d < minD) minD = d;
+      }
+    }
+    this.stats.minSep = Math.min(this.stats.minSep ?? Infinity, minD);
+  }
+
+  /** Soft steering: shift a movement goal away from nearby allies (so foes flow around each other, not into). */
+  steer(e, gx, gz) {
+    let sx = 0, sz = 0;
+    for (const o of this.game.world.query({ team: 'enemies' })) {
+      if (o === e || o.kind === 'boss' || o.pos.y > 0.8) continue;
+      const dx = e.pos.x - o.pos.x, dz = e.pos.z - o.pos.z, d = Math.hypot(dx, dz);
+      if (d >= STEER || d < 1e-4) continue;
+      const k = (STEER - d) / STEER * 1.4;
+      sx += dx / d * k; sz += dz / d * k;
+    }
+    return { x: gx + sx, z: gz + sz * 1.2 };
+  }
+
+  /** Enemies other than e committed on hero t (token holders + live swingers). */
+  committed(t, e) {
+    const out = new Set(this.swinging(t, e));
+    const tk = this.ai.tokens;
+    if (tk) for (const id of tk.holders(t).keys()) { const o = this.game.world.byId.get(id); if (o && o !== e && o.alive && !o.removed) out.add(o); }
+    return [...out];
+  }
+
+  /** Attack lane for a committing foe: the side of the hero no other committed foe is using (surround, never a
+   *  pile-up), plus a depth offset when both sides are already taken. → { side, dz } */
+  attackSide(e, t) {
+    const own = Math.sign(e.pos.x - t.pos.x) || (e.aiSlot && e.aiSlot.side) || 1;
+    const busy = { 1: 0, '-1': 0 }, ex = Math.abs(e.pos.x - t.pos.x);
+    for (const o of this.committed(t, e)) {
+      const ox = Math.abs(o.pos.x - t.pos.x), s = Math.sign(o.pos.x - t.pos.x) || 1;
+      if (ox >= 3.2) continue;
+      // On my own side only a foe ahead of me (or mid-swing) owns the flank — the farther one yields, not both.
+      if (s === own && !(o.fsm && o.fsm.is('attack')) && (ox > ex || (Math.abs(ox - ex) < 0.05 && o.id > e.id))) continue;
+      busy[s]++;
+    }
+    if (!busy[own]) return { side: own, dz: 0 };
+    if (!busy[-own]) return { side: -own, dz: 0 };
+    const side = busy[own] <= busy[-own] ? own : -own;
+    return { side, dz: e.pos.z >= t.pos.z ? 0.3 : -0.3 };
+  }
+
+  /** Is side `side` of hero t already used by another committed foe? (token-free specials: leaps, dashes) */
+  sideBusy(e, t, side) {
+    for (const o of this.committed(t, e)) if (Math.sign(o.pos.x - t.pos.x) === side && Math.abs(o.pos.x - t.pos.x) < 2.0) return true;
+    return false;
   }
 
   /** Co-op split + slot assignment. */
@@ -234,17 +319,29 @@ export class CrowdDirector {
       const h = g.world.byId.get(hid);
       list.sort((a, b) => ((tk && tk.has(b)) - (tk && tk.has(a))) || dist(a, h) - dist(b, h));
       const used = new Set();
+      const side = { 1: 0, '-1': 0 };
+      let holders = 0;
       for (const e of list) {
         const sp = (e.def.ai && e.def.ai.spacing) || 2.2;
-        let best = 0, bc = Infinity;
+        const holder = tk && tk.has(e);
+        let best = -1, bc = Infinity;
         SLOTS.forEach((s, i) => {
           if (used.has(i)) return;
+          // 2nd token holder: forced to the opposite side of the 1st (both flanks attack; one swing can't sweep both).
+          if (holder && holders === 1 && side[s.side] > 0) return;
           const px = h.pos.x + s.side * sp * s.ring, pz = h.pos.z + s.dz;
-          const cross = Math.sign(e.pos.x - h.pos.x) !== s.side && Math.abs(e.pos.x - h.pos.x) > 0.6 ? 3.2 : 0;
-          const c = Math.hypot(px - e.pos.x, (pz - e.pos.z) * 1.3) + cross + i * 0.25;
+          const cross = !holder && Math.sign(e.pos.x - h.pos.x) !== s.side && Math.abs(e.pos.x - h.pos.x) > 0.6 ? 2.2 : 0;
+          const vr = viewRange(g, pz), off = px < vr.xMin + 2.0 || px > vr.xMax - 2.0 ? 8 : 0; // never park off-frame
+          // Waiting foes balance the flanks too (a crowd on one side only reads as a queue).
+          const bal = holder ? 0 : side[s.side] * 1.3;
+          const c = Math.hypot(px - e.pos.x, (pz - e.pos.z) * 1.3) + cross + off + bal + i * 0.25;
           if (c < bc) { bc = c; best = i; }
         });
+        if (best < 0) best = SLOTS.findIndex((s, i) => !used.has(i));
+        if (best < 0) best = 0;
         used.add(best);
+        side[SLOTS[best].side]++;
+        if (holder) holders++;
         e.aiSlot = SLOTS[best];
       }
     }

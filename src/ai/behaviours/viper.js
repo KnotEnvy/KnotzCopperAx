@@ -42,6 +42,9 @@ export default {
         if (leapCool <= 0 && adx > 3 && adx < 5.5 && rng.chance((p.leap ?? 0.4) * aggr * 0.05)) m = 'leap';
         else if (dashCool <= 0 && adx > 2.6 && adx < 4.6 && rng.chance((p.dash ?? 0.25) * aggr * 0.05)) m = 'dash';
         if (!m) return false;
+        // Don't dive onto a flank another foe is already using (r4 contact spacing).
+        const dir = game.ai && game.ai.director;
+        if (dir && dir.sideBusy && dir.sideBusy(e, t, Math.sign(e.pos.x - t.pos.x) || 1)) return false;
         if (tk && !tk.request(e, t)) return false;
         if (m === 'leap') leapCool = 200; else dashCool = 240;
         return e.attackWith(m, t);

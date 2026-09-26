@@ -17,8 +17,8 @@ body's hit-flash still works), a toothy grin over a dark mouth void; a barrel ri
 tattered rag loincloth (kilt chains F/B), two-bone forearms / shins with a real gap, knobbly joints, bony feet.
 Gear: rusted iron pauldron on the left shoulder over a leather pad, round wooden shield with an iron rim + boss
 strapped to the left forearm (rigid forearm_L), notched sword = weapon_sword_bone.glb (separate build).
-  white  : ivory bone, ember-orange eyes, warm wood shield, dusty red rags
-  purple : (elite) darker lilac-grey bone, violet eyes, horned blackened half-helm, second pauldron, broken
+  white  : warm ochre-ivory grave-dirty bone, ember-orange eyes, warm wood shield, dusty red rags
+  purple : (elite) dusky mauve bone, violet eyes, horned blackened half-helm, second pauldron, broken
            breastplate, black-violet shield + rags.
 """
 import os
@@ -550,8 +550,8 @@ def gear_bounds(name, L):
 # Eyes: emissive ember pinpoints (2nd material). Purple: lilac-grey bone ~48%, violet rags ~14%, blackened iron
 # ~20% with bright bone-horn tips, black-violet shield ~12% with a bright iron rim.
 PAL = dict(
-    bone=shaders.srgb(226, 214, 184), bone_dark=shaders.srgb(104, 88, 66), bone_grime=shaders.srgb(150, 128, 96),
-    teeth=shaders.srgb(214, 198, 160), void=shaders.srgb(14, 11, 12), void_glow=shaders.srgb(70, 26, 12),
+    bone=shaders.srgb(206, 180, 128), bone_dark=shaders.srgb(70, 50, 30), bone_grime=shaders.srgb(128, 98, 60),
+    bone_soil=shaders.srgb(92, 70, 46), teeth=shaders.srgb(200, 178, 124), void=shaders.srgb(14, 11, 12), void_glow=shaders.srgb(70, 26, 12),
     iron=shaders.srgb(128, 122, 116), iron_patina=shaders.srgb(132, 72, 36), iron_patina_amt=0.9,
     leather=shaders.srgb(62, 42, 28), leather_worn=shaders.srgb(118, 88, 62),
     cloth=shaders.srgb(104, 40, 30), wood=shaders.srgb(124, 84, 50), wood_dark=shaders.srgb(58, 38, 24),
@@ -560,8 +560,8 @@ PAL = dict(
 )
 TIER_PAL = {
     "white": {},
-    "purple": dict(bone=shaders.srgb(170, 156, 178), bone_dark=shaders.srgb(58, 44, 70),
-                   bone_grime=shaders.srgb(104, 88, 112), teeth=shaders.srgb(186, 172, 186),
+    "purple": dict(bone=shaders.srgb(168, 144, 150), bone_dark=shaders.srgb(48, 30, 52),
+                   bone_grime=shaders.srgb(104, 76, 100), bone_soil=shaders.srgb(66, 46, 64), teeth=shaders.srgb(180, 160, 150),
                    void=shaders.srgb(16, 8, 24), void_glow=shaders.srgb(70, 20, 110),
                    iron=shaders.srgb(104, 100, 112), iron_patina=shaders.srgb(66, 46, 76), iron_patina_amt=0.75,
                    cloth=shaders.srgb(62, 26, 90), wood=shaders.srgb(40, 28, 46), wood_dark=shaders.srgb(20, 14, 24),
@@ -574,10 +574,14 @@ def p_bone(c, pal, key="bone"):
     n1 = c.noise(9.0, 3, 101)
     n2 = c.noise(60.0, 2, 102)
     rgb = np.tile(pal[key], (c.n, 1)) * (0.93 + 0.08 * n1 + 0.04 * n2)[:, None]
-    blotch = shaders.smooth01(n1, 0.35, 0.8) * 0.35
+    # r2 (critic r1: bone and knight plate merged into one white value): warmer ochre-ivory, dirtier -- age
+    # blotches, grave soil rising from the feet, grime packed in every crevice; only worn ridges stay pale.
+    blotch = shaders.smooth01(n1, 0.25, 0.75) * 0.5
     rgb = shaders.mix(rgb, pal["bone_grime"], blotch)
-    rgb = shaders.mix(rgb, pal["bone_dark"], shaders.smooth01(c.cav, 0.04, 0.5) * 0.85)
-    rgb = shaders.mix(rgb, np.minimum(pal[key] * 1.12 + 0.03, 1), 0.45 * c.ridge)
+    soil = (1.0 - shaders.smooth01(c.P[:, 2], 0.1, 0.75)) * (0.35 + 0.35 * shaders.smooth01(n2, 0.1, 0.7))
+    rgb = shaders.mix(rgb, pal.get("bone_soil", pal["bone_grime"]), soil)
+    rgb = shaders.mix(rgb, pal["bone_dark"], shaders.smooth01(c.cav, 0.02, 0.4) * 0.92)
+    rgb = shaders.mix(rgb, np.minimum(pal[key] * 1.1 + 0.03, 1), 0.4 * c.ridge)
     crack = shaders.smooth01(np.abs(c.noise(22.0, 2, 103)), 0.0, 0.035)
     rgb = shaders.mix(rgb, pal["bone_dark"], (1 - crack) * 0.35 * shaders.smooth01(n2, 0.2, 0.6))
     return shaders.out(c.n, rgb, np.clip(0.62 - 0.12 * c.ridge + 0.06 * n1, 0.35, 0.8))

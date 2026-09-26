@@ -94,8 +94,8 @@
         }
       },
       "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_knight_silver.glb",
-      "glb_mb": 3.041848,
-      "seconds": 2306.771845817566
+      "glb_mb": 3.17488,
+      "seconds": 796.4264671802521
     },
     "red": {
       "tris": 13259,
@@ -172,8 +172,8 @@
         }
       },
       "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_knight_red.glb",
-      "glb_mb": 2.807176,
-      "seconds": 2513.5223722457886
+      "glb_mb": 3.012368,
+      "seconds": 1018.1281566619873
     },
     "gold": {
       "tris": 13267,
@@ -250,8 +250,8 @@
         }
       },
       "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_knight_gold.glb",
-      "glb_mb": 2.738928,
-      "seconds": 3456.9337010383606
+      "glb_mb": 2.867288,
+      "seconds": 1044.3524954319
     }
   },
   "kilt": {
@@ -401,5 +401,5 @@
   "uv_fill_silver": 0.4132599248091554,
   "uv_fill_red": 0.3983305507158505,
   "uv_fill_gold": 0.4020044810443921,
-  "seconds": 16769.94546198845
+  "seconds": 7105.770034790039
 }

@@ -16,9 +16,9 @@ body's hit-flash still works). Fused plate (cuirass with medial ridge + rolled r
 fan couters, vambraces, cuisses, fan poleyns, greaves, sabatons -- all Offset shells of one body snapshot, weighted
 like skin), dark mail at the joints, a tattered tabard (fused chest panel + kilt-chain skirt panels F/B with a
 trim border), belt, gauntlets gripping the halberd haft. Rank tiers (separate GLBs, per-tier UV pack):
-  silver (Lt.)  : bright steel, slate-blue tabard, iron trim, small blue horsehair tuft, standard pauldrons
-  red    (Col.) : steel, crimson tabard, brass trim, tall crimson crest, bigger pauldrons with haute-piece flanges
-  gold   (Gen.) : steel with gilded trim, black-violet tabard, huge ivory-gold plume + crown circlet, the biggest
+  silver (Lt.)  : blued steel + oxidised silver-blue pauldrons/cuirass, slate-blue tabard, iron trim, small blue horsehair tuft, standard pauldrons
+  red    (Col.) : blued steel + crimson-enamel pauldrons/cuirass, crimson tabard, brass trim, tall crimson crest, bigger pauldrons with haute-piece flanges
+  gold   (Gen.) : blued steel, gilded pauldrons/cuirass/helm + trim, black-violet tabard, huge ivory-gold plume + crown circlet, the biggest
                   pauldrons (haute-pieces + spikes).
 """
 import os
@@ -419,13 +419,16 @@ GEAR_TRIS = {"helm": 1700, "pauldron": 650}
 
 
 # ============================================================================ palette + painters
-# Value ladder (albedo luma): steel plate ~66% (holds mid-tone under the r4 actor key; crisp bright ridge/edge
-# highlights ~85%) > trim (iron ~40% / brass ~55% / gold ~62%, warmer hue) > tabard: slate ~22% / crimson ~18% /
-# black-violet ~9% > dark mail at the joints ~14% > leather belt ~10% > visor void ~3% (black hole in the face).
-# Plume = the rank's hue accent (blue / crimson / ivory-gold). Eyes: faint cold cyan pinpoints (2nd material).
+# Value ladder r2 (critic r1: plate read chalk-white = same value as skeleton bone under the stage 1 dusk key).
+# Plate is now mid-dark BLUED / blackened steel (albedo luma ~36%, metal 0.85, rough ~0.45) whose read comes from
+# the bright edge wear on ridges/rims (~75%) against dark cavities (~12%) -- real reflection contrast, never a pale
+# wash. Each rank owns a LARGE colour mass (pauldrons + cuirass + upper faulds; Gen. also the helm):
+#   Lt. = oxidised silver-blue plate, Col. = crimson enamel (glossy dielectric, chipped to steel on edges),
+#   Gen. = gilded plate. Trim: iron / brass / gold. Tabard slate / crimson / black-violet. Visor void ~3%.
 PAL = dict(
-    skin=shaders.srgb(58, 58, 64), skin_rough=0.6,
-    steel=shaders.srgb(182, 186, 194), trim=shaders.srgb(104, 104, 112), trim_patina=shaders.srgb(60, 56, 54),
+    skin=shaders.srgb(40, 40, 46), skin_rough=0.6,
+    steel=shaders.srgb(78, 84, 98), steel_edge=shaders.srgb(188, 194, 206),
+    trim=shaders.srgb(96, 96, 104), trim_patina=shaders.srgb(52, 48, 46),
     trim_patina_amt=0.3, bronze=shaders.srgb(170, 128, 66), bronze_patina=shaders.srgb(70, 60, 44),
     bronze_patina_amt=0.3, iron=shaders.srgb(90, 90, 96), iron_patina=shaders.srgb(80, 60, 44), iron_patina_amt=0.3,
     cloth=shaders.srgb(52, 64, 92), cloth_trim=shaders.srgb(170, 170, 176),
@@ -433,30 +436,78 @@ PAL = dict(
     leather_dark=shaders.srgb(34, 24, 18), leather_dark_worn=shaders.srgb(80, 60, 44),
     void=shaders.srgb(6, 7, 10), void_glow=shaders.srgb(20, 60, 80),
     plume=shaders.srgb(40, 74, 170), glow=(0.55, 0.9, 1.0), glow_strength=3.0,
+    # rank colour mass (enamel on pauldrons / cuirass / faulds)
+    enamel=shaders.srgb(120, 150, 186), enamel_dark=shaders.srgb(40, 54, 74), enamel_metal=0.8, enamel_rough=0.34,
+    enamel_helm=False,
 )
 TIER_PAL = {
     "silver": {},
     "red": dict(cloth=shaders.srgb(146, 22, 26), cloth_trim=shaders.srgb(206, 164, 72),
-                trim=shaders.srgb(196, 146, 66), trim_patina=shaders.srgb(90, 70, 40), plume=shaders.srgb(180, 22, 28)),
+                trim=shaders.srgb(196, 146, 66), trim_patina=shaders.srgb(90, 70, 40), plume=shaders.srgb(180, 22, 28),
+                enamel=shaders.srgb(168, 20, 24), enamel_dark=shaders.srgb(52, 6, 10), enamel_metal=0.05,
+                enamel_rough=0.26),
     "gold": dict(cloth=shaders.srgb(40, 22, 52), cloth_trim=shaders.srgb(218, 176, 76),
                  trim=shaders.srgb(226, 178, 74), trim_patina=shaders.srgb(120, 90, 40), trim_patina_amt=0.15,
-                 plume=shaders.srgb(236, 214, 150), steel=shaders.srgb(176, 176, 182)),
+                 plume=shaders.srgb(236, 214, 150), enamel=shaders.srgb(222, 164, 58),
+                 enamel_dark=shaders.srgb(86, 52, 18), enamel_metal=1.0, enamel_rough=0.3, enamel_helm=True),
 }
 
 
+def enamel_mask(c, pal):
+    """Which steel verts carry the rank colour: pauldron parts, the cuirass + upper faulds on the body (not arms,
+    not the gorget / legs), the helm for the Gen."""
+    part = c.x.get("part", "")
+    if part.startswith("pauldron"):
+        return np.ones(c.n, bool)
+    if part.startswith("helm"):
+        return np.full(c.n, bool(pal.get("enamel_helm")))
+    if part != "body":
+        return np.zeros(c.n, bool)
+    L = c.L
+    P = c.P
+    m = (P[:, 2] > 0.935) & (P[:, 2] < float(L["neck"][2]) - 0.035)
+    for s in ("L", "R"):
+        sh, el = L["shoulder_" + s], L["elbow_" + s]
+        ax = el - sh
+        ln = float(np.linalg.norm(ax))
+        ax = ax / ln
+        t = (P - sh) @ ax
+        d = np.linalg.norm(P - sh - np.outer(t, ax), axis=1)
+        m &= ~((t > 0.03) & (d < 0.14))
+    return m
+
+
 def p_plate(c, pal):
-    """Polished-but-battered plate: mid-tone steel, broad soft value variation, bright edge/ridge highlights, fine
-    scratches, darker grime in the cavities (never a flat pale wash)."""
+    """Blued / blackened battered plate: dark mid value, bright worn edges on every ridge + rim, fine bright
+    scratches, grime-black cavities, broad oil-slick value drift. Rank enamel mass where enamel_mask()."""
     n1 = c.noise(6.0, 3, 401)
     n2 = c.noise(70.0, 2, 402)
+    n3 = c.noise(14.0, 2, 406)
     scratch = shaders.smooth01(np.abs(c.noise(35.0, 1, 403)), 0.0, 0.02)
     base = pal["steel"]
-    rgb = np.tile(base, (c.n, 1)) * (0.94 + 0.1 * n1 + 0.03 * n2)[:, None]
-    rgb = shaders.mix(rgb, base * 0.42, shaders.smooth01(c.cav, 0.04, 0.5) * 0.8)
-    rgb = shaders.mix(rgb, np.minimum(base * 1.3 + 0.06, 1), 0.6 * c.ridge)
-    rgb = shaders.mix(rgb, np.minimum(base * 1.2, 1), (1 - scratch) * 0.25)
-    rough = 0.3 + 0.08 * n1 + 0.2 * c.cav - 0.1 * c.ridge
-    return shaders.out(c.n, rgb, np.clip(rough, 0.16, 0.7), np.full(c.n, 0.82))
+    edge = pal["steel_edge"]
+    rgb = np.tile(base, (c.n, 1)) * (0.9 + 0.16 * n1 + 0.04 * n2)[:, None]
+    rgb = shaders.mix(rgb, shaders.srgb(70, 70, 92), 0.25 * shaders.smooth01(n3, 0.2, 0.8))   # blued drift
+    wear = np.clip(c.ridge * 1.3 + 0.25 * shaders.smooth01(n2, 0.55, 0.9) * c.ridge, 0, 1)
+    rgb = shaders.mix(rgb, edge, 0.85 * wear)
+    rgb = shaders.mix(rgb, edge * 0.8, (1 - scratch) * 0.3 * (1 - c.cav))
+    rgb = shaders.mix(rgb, base * 0.28, shaders.smooth01(c.cav, 0.03, 0.45) * 0.9)
+    rough = 0.46 + 0.1 * n1 + 0.2 * c.cav - 0.22 * wear
+    metal = np.full(c.n, 0.85)
+    m = enamel_mask(c, pal)
+    if m.any():
+        en, ed = pal["enamel"], pal["enamel_dark"]
+        e = np.tile(en, (c.n, 1)) * (0.92 + 0.12 * n1 + 0.04 * n2)[:, None]
+        e = shaders.mix(e, ed, shaders.smooth01(c.cav, 0.03, 0.45) * 0.85)
+        e = shaders.mix(e, np.minimum(en * 1.25 + 0.04, 1), 0.35 * c.ridge)
+        chip = np.clip(shaders.smooth01(c.ridge, 0.45, 0.85) + 0.6 * shaders.smooth01(n2, 0.7, 0.85) * c.ridge, 0, 1)
+        e = shaders.mix(e, edge, chip * 0.9)                                   # chipped to bare steel on the edges
+        er = pal["enamel_rough"] + 0.08 * n1 + 0.15 * c.cav
+        em = pal["enamel_metal"] * (1 - chip) + 0.85 * chip
+        rgb = np.where(m[:, None], e, rgb)
+        rough = np.where(m, er, rough)
+        metal = np.where(m, em, metal)
+    return shaders.out(c.n, rgb, np.clip(rough, 0.18, 0.8), metal)
 
 
 def p_mail(c, pal):
@@ -660,7 +711,7 @@ def build(args):
                                                              res=res)
         for k in parts:
             for o in his[k]:
-                shaders.paint_mesh(o, sculpt_of[k].materials, L, pal, extra_p, painters=PAINTERS)
+                shaders.paint_mesh(o, sculpt_of[k].materials, L, pal, dict(extra_p, part=k), painters=PAINTERS)
         for o in all_hi + list(los.values()) + [glow_lo]:
             pipeline.set_ray_visibility(o, False)
         jobs = [(los[k], his[k]) + ext.get(k, (0.006, 0.016)) for k in parts]

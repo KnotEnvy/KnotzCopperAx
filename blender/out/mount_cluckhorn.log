@@ -1,0 +1,53 @@
+[pipe] [sdf] polygonize h=16.00mm grid=(np.int64(80), np.int64(215), np.int64(147)) chunks=34 inside=0 coarse=0.0s fine=0.4s mesh=0.0s -> 46832 verts 46830 quads 0 tris
+[pipe] mount_cluckhorn_body: 14000 tris
+[pipe] skin mount_cluckhorn_body: sdf, 25 bones, 7002 verts
+[pipe] [sdf] polygonize h=8.80mm grid=(np.int64(32), np.int64(69), np.int64(41)) chunks=4 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 3748 verts 3746 quads 0 tris
+[pipe] beak_up: 900 tris
+[pipe] [sdf] polygonize h=8.80mm grid=(np.int64(23), np.int64(47), np.int64(25)) chunks=2 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 1224 verts 1222 quads 0 tris
+[pipe] beak_lo: 500 tris
+[pipe] [sdf] polygonize h=8.00mm grid=(np.int64(17), np.int64(54), np.int64(63)) chunks=4 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 1554 verts 1550 quads 0 tris
+[pipe] comb: 700 tris
+[pipe] [sdf] polygonize h=5.60mm grid=(np.int64(64), np.int64(21), np.int64(21)) chunks=2 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 1212 verts 1208 quads 0 tris
+[pipe] eyes: 300 tris
+[pipe] [sdf] polygonize h=4.00mm grid=(np.int64(87), np.int64(15), np.int64(15)) chunks=3 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 268 verts 264 quads 0 tris
+[pipe] glint: 120 tris
+[pipe] [sdf] polygonize h=7.20mm grid=(np.int64(73), np.int64(65), np.int64(38)) chunks=4 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 4704 verts 4700 quads 0 tris
+[pipe] horns: 800 tris
+[pipe] [sdf] polygonize h=8.00mm grid=(np.int64(75), np.int64(75), np.int64(75)) chunks=8 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 8744 verts 8744 quads 0 tris
+[pipe] collar: 900 tris
+[pipe] [sdf] polygonize h=6.40mm grid=(np.int64(128), np.int64(117), np.int64(52)) chunks=19 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 5978 verts 5958 quads 0 tris
+[pipe] collar_spikes: 800 tris
+[pipe] [sdf] polygonize h=8.00mm grid=(np.int64(138), np.int64(85), np.int64(75)) chunks=23 inside=0 coarse=0.0s fine=0.1s mesh=0.0s -> 43260 verts 43258 quads 0 tris
+[pipe] blanket: 900 tris
+[pipe] [sdf] polygonize h=7.20mm grid=(np.int64(138), np.int64(97), np.int64(111)) chunks=28 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 21982 verts 21976 quads 0 tris
+[pipe] seat: 1300 tris
+[pipe] [sdf] polygonize h=5.60mm grid=(np.int64(198), np.int64(66), np.int64(148)) chunks=26 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 5100 verts 5094 quads 0 tris
+[pipe] brass: 700 tris
+[pipe] [sdf] polygonize h=7.20mm grid=(np.int64(71), np.int64(85), np.int64(66)) chunks=12 inside=0 coarse=0.0s fine=0.2s mesh=0.0s -> 17844 verts 17842 quads 0 tris
+[pipe] club: 1200 tris
+[pipe] [sdf] polygonize h=6.40mm grid=(np.int64(124), np.int64(90), np.int64(124)) chunks=22 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 13492 verts 13464 quads 0 tris
+[pipe] club_spikes: 1000 tris
+[pipe] [sdf] polygonize h=5.60mm grid=(np.int64(79), np.int64(37), np.int64(22)) chunks=2 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 1346 verts 1340 quads 0 tris
+[pipe] claws_L: 300 tris
+[pipe] [sdf] polygonize h=5.60mm grid=(np.int64(17), np.int64(38), np.int64(20)) chunks=1 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 498 verts 496 quads 0 tris
+[pipe] spur_L: 120 tris
+[pipe] [sdf] polygonize h=5.60mm grid=(np.int64(79), np.int64(37), np.int64(22)) chunks=2 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 1346 verts 1340 quads 0 tris
+[pipe] claws_R: 300 tris
+[pipe] [sdf] polygonize h=5.60mm grid=(np.int64(17), np.int64(38), np.int64(20)) chunks=1 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 498 verts 496 quads 0 tris
+[pipe] spur_R: 120 tris
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+06:20:41 | INFO: Starting glTF 2.0 export
+06:20:41 | WARNING: Mesh mount_cluckhorn is not valid, and may be exported wrongly
+06:20:41 | INFO: Extracting primitive: mount_cluckhorn
+06:20:42 | INFO: Primitives created: 2
+06:20:42 | INFO: Finished glTF 2.0 export in 0.2604796886444092 s
+
+[mount_cluckhorn] 24952 tris, 28 bones -> D:\JavaScript Games\KnotzCopperAx\public\assets\models\mount_cluckhorn.glb (0.82 MB)
+  stretch pose 0: 0 bad edges
+  stretch pose 1: 129 bad edges pairs=[(('hips', 'thigh_L'), 35), (('hips', 'thigh_R'), 31), (('hips', 'hips'), 27), (('spine_2', 'spine_2'), 12), (('spine_2', 'thigh_L'), 11), (('spine_2', 'thigh_R'), 6)] at~[0.09, 0.31, 1.06]
+  stretch pose 2: 47 bad edges pairs=[(('hips', 'thigh_L'), 18), (('hips', 'hips'), 17), (('hips', 'thigh_R'), 12)] at~[0.13, 0.88, 1.26]
+[cluckhorn] stretch worst=129  total 8s
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

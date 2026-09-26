@@ -74,14 +74,16 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       const aggr = d ? d.aggression(e, t, P.aggression + rankAggro) : P.aggression;
       const c = { t, dx, dz, adx, adz, aggr, rng, game, e, P, tick, mounted: !!t.mountedOn, punish: heroOpen(t),
         behind: Math.sign(e.pos.x - t.pos.x) === -(t.facing || 1), heroBusy: !!(t.fsm && t.fsm.is('down', 'getup', 'dead')) };
-      c.canStrike = d ? d.canStrike(t, false, e) : true; // offensive specials respect the per-hero strike budget
+      c.canStrike = d ? d.canStrike(t, false, e) : true;
+      c.flankBusy = !!(d && d.sideBusy && d.sideBusy(e, t, Math.sign(e.pos.x - t.pos.x) || 1)); // gap-closers skip a used flank // offensive specials respect the per-hero strike budget
       const tk = tokens();
       // Retreat when hurt: one foe per hero backs off to catch its breath, then returns.
       if (tick < retreatUntil) {
         mode = 'retreat';
         if (tk) tk.release(e);
         const side = Math.sign(e.pos.x - t.pos.x) || 1;
-        e.moveTo(t.pos.x + side * P.spacing * 2.3, clampZ(game, t.pos.z + orbit * 1.8), 1.05);
+        const rvr = viewRange(game, t.pos.z), rx = Math.max(rvr.xMin + 1.8, Math.min(rvr.xMax - 1.8, t.pos.x + side * Math.min(4.8, P.spacing * 2.3)));
+        e.moveTo(rx, clampZ(game, t.pos.z + orbit * 1.8), 1.05); // catch its breath in frame, not off at the edge
         e.faceToward(t);
         if (adx < 1.1 && adz < P.depthTol && hooks.choose && (!d || d.canStrike(t, true, e))) { const m = hooks.choose(c); if (m) { e.attackWith(m, t); retreatUntil = 0; cooldown = cool(aggr); } }
         return;
@@ -99,15 +101,13 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       const hasToken = wantsAttack && (tk ? tk.request(e, t) : true);
       if (hasToken) {
         mode = 'attack';
-        const slot = d ? d.slotFor(e) : { side: Math.sign(e.pos.x - t.pos.x) || 1 };
-        let side = Math.sign(e.pos.x - t.pos.x) || slot.side;
-        // Surround: two token holders on the same side → the farther one takes the other side.
-        if (tk) for (const id of tk.holders(t).keys()) {
-          const o = id !== e.id && game.world.byId.get(id);
-          if (o && Math.sign(o.pos.x - t.pos.x) === side && Math.abs(o.pos.x - t.pos.x) < adx && slot.side !== side) { side = slot.side; break; }
-        }
+        // Surround (r4): the director hands each committed foe a free flank (2nd attacker → the other side, a 3rd →
+        // a depth-offset lane), so attackers never pile onto one spot.
+        const lane = d && d.attackSide ? d.attackSide(e, t) : { side: Math.sign(e.pos.x - t.pos.x) || 1, dz: 0 };
+        const side = lane.side;
         const reach = (c.mounted && e.moves.jump_slash ? 1.7 : P.attackRange);
-        if (adx <= reach + 0.15 && adz < P.depthTol && adx > 0.3) {
+        const onSide = Math.sign(e.pos.x - t.pos.x) === side;
+        if (onSide && adx <= reach + 0.15 && adz < P.depthTol && adx > 0.3) {
           // Feint: step in, then hop back out of range (baits a whiff, which the brain then punishes).
           if (!c.punish && feintCool <= 0 && rng.chance(P.feint * aggr)) {
             feintCool = 240; cooldown = rng.int(10, 22);
@@ -120,17 +120,26 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
           let m = c.mounted && e.moves.jump_slash ? 'jump_slash' : hooks.choose ? hooks.choose(c) : Object.keys(e.moves)[0];
           if (m && e.attackWith(m, t)) { cooldown = cool(aggr); if (tk) tk.release(e); return; }
         }
-        const crossing = Math.sign(e.pos.x - t.pos.x) !== side && adx > 0.3;
-        e.moveTo(t.pos.x + side * reach * 0.85, crossing ? clampZ(game, t.pos.z + (e.pos.z >= t.pos.z ? 1.6 : -1.6)) : t.pos.z, P.rush);
+        const crossing = !onSide && adx > 0.3;
+        const ax = t.pos.x + side * reach * 0.85, az = crossing ? clampZ(game, t.pos.z + (e.pos.z >= t.pos.z ? 1.3 : -1.3)) : clampZ(game, t.pos.z + lane.dz);
+        const sg = d && d.steer && (crossing || adx > reach + 0.6) ? d.steer(e, ax, az) : { x: ax, z: az };
+        e.moveTo(sg.x, clampZ(game, sg.z), crossing ? Math.max(1.35, P.rush * 1.2) : P.rush); // flanking runs round briskly
         return;
       }
       mode = 'circle';
       const slot = d ? d.slotFor(e) : { side: Math.sign(e.pos.x - t.pos.x) || 1, dz: orbit, ring: 1 };
-      const ring = P.spacing * slot.ring + 0.35 * Math.sin((tick + e.id * 37) / 50);
-      const gx = t.pos.x + slot.side * ring;
+      // Waiting ring stays in the fight (≤ 3.6 m) — outer slots used to park foes at the frame edge.
+      const ring = Math.min(3.6, P.spacing * slot.ring) + 0.35 * Math.sin((tick + e.id * 37) / 50);
+      let gx = t.pos.x + slot.side * ring;
+      // Never wait off-frame: pull the slot well inside the visible range.
+      const vr = viewRange(game, t.pos.z + slot.dz);
+      gx = Math.max(vr.xMin + 2.0, Math.min(vr.xMax - 2.0, gx));
       // Going round to the far side: detour in depth instead of walking through the hero.
       const crossing = Math.sign(e.pos.x - t.pos.x) !== slot.side && adx < ring;
-      const gz = clampZ(game, crossing ? t.pos.z + (e.pos.z >= t.pos.z ? 1.7 : -1.7) : t.pos.z + slot.dz + orbit * 0.35);
+      // Waiting foes keep prowling: a slow depth drift so the ring breathes instead of parking.
+      const drift = 0.55 * Math.sin((tick + e.id * 53) / 85);
+      let gz = clampZ(game, crossing ? t.pos.z + (e.pos.z >= t.pos.z ? 1.7 : -1.7) : t.pos.z + slot.dz + orbit * 0.35 + drift);
+      if (d && d.steer) { const sg = d.steer(e, gx, gz); gx = sg.x; gz = clampZ(game, sg.z); }
       if (Math.hypot(gx - e.pos.x, gz - e.pos.z) > 0.25) e.moveTo(gx, gz, adx > P.spacing * 2.6 ? 1.35 : 0.72);
       else {
         e.stopMoving();

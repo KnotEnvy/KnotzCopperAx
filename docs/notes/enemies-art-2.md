@@ -48,3 +48,25 @@ weapon_halberd.glb, public/assets/textures/enemy_skeleton*/enemy_knight*; visual
   In-game Stage 1 lineup (qa/stage_lineup.mjs, now skinChecks EACH enemy by id) r3/ingame_lineup/lineup2.png: all 5 tiers 0 stretched, 0 page errors.
   ROUND 1 DELIVERED -> progress status review. r2 candidates: knight plate too bright/near-white in-game (lower albedo value / more roughness, darker 'hollow' steel), bone sword blade thin at game distance (widen, add notches), tabard colour reads small on silver.
   Private vite :5181 stopped at end of session 2.
+- [ckpt 11] (session 3, ROUND 2) critic r1 5.83: plate chalk-white in-game = same value as bone. Script changes:
+  knight PAL steel -> blued/blackened (78,84,98) metal .85 rough ~.46, bright edge wear (steel_edge) on ridges, dark
+  cavities; NEW rank enamel mass (enamel_mask(): pauldron parts + body cuirass/upper faulds z .935..neck-.035 minus
+  arms; Gen. also helm) -- silver-blue metal / crimson dielectric chipped to steel / gilded. paint_mesh extra now has
+  part=k. Skeleton bone -> ochre-ivory (206,180,128) + grave soil rising from feet + packed crevice grime; purple
+  dusky mauve. Painter unit test in Blender OK (scratch paint_test.py). RELEASE builds launched in parallel
+  (blender pids 15912/89144): progress/tmp/knight_r2.log (~3-4.5 h), progress/tmp/skel_r2.log (~1.5 h).
+  Next: when done -> validate-glb, private vite :5181, qa/stage_lineup.mjs on stage 1 + stage 2, 50% downscale check.
+- [ckpt 12] skel r2 (warm bone) BOTH tiers exported + validate OK (skel_r2.log). Private vite :5181 via scratchpad/vite.ea2.config.mjs (plain object, no vite import). Knight r2 release still baking.
+- [ckpt 13] knight silver r2 exported (796 s/tier, bakes fast when alone). Early stage-1 still r2/early_s1/lineup2.png:
+  knight now pale BLUE steel, skeleton still reads near-white. ROOT CAUSE (engine, not mine): stage-1 preset
+  character.key albedoFloor 0.3 (LINEAR luma) + liftMax 4 + key 3.25 + metalAmbient 2.1 (src/render/lightingPresets.js
+  l.35, characterLook.js l.52-76): every dielectric albedo with lin luma 0.075..0.3 is lifted to the same 0.3 -> value
+  separation from albedo is erased; metals get F0 floored to 0.42 luma (x3 max). Only HUE + metal-vs-dielectric survive.
+  => separation must be hue/saturation-led on stage 1; report to orchestrator (lighting owner).
+- [ckpt 14] look-dev probe qa/tint_test.mjs (material.color multiplier per spawned enemy): stage 2 (daylight) r2 steel reads DARK BLUED already (x0.42 = too dark navy); stage 1 stays pale until ~x0.3 (floor lift). Skeleton r2 reads warm ochre-cream on both. Decision: keep r2 steel value; ranks carried by enamel; flag preset.
+- [ckpt 15] ROUND 2 DELIVERED. Knight r2 release all tiers (7106 s alone; validate OK; stretch 0 bad), skeleton r2 both
+  tiers. In-game lineups r2/lineup_s1 + r2/lineup_s2 (0 page/console errors, skinCheck 0 all 5 tiers); composites
+  r2/lineup_s1_crop.png, r2/lineup_both.png (+ _50). Stage 2: dark blued steel / gilded Gen. / crimson Col. / ochre
+  bone separate clearly. Stage 1: Gen. gold + Col. crimson masses read; Lt. silver still pale cool-blue (preset lift),
+  separated from warm bone by hue. Private vite stopped. r3 candidates: bone sword blade width/notches; if lighting
+  owner lowers stage-1 albedoFloor, re-check Lt. value.

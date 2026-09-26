@@ -61,8 +61,8 @@
         }
       },
       "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_skeleton_white.glb",
-      "glb_mb": 2.3664,
-      "seconds": 1393.3386073112488
+      "glb_mb": 2.388776,
+      "seconds": 1032.538208246231
     },
     "purple": {
       "tris": 13304,
@@ -108,8 +108,8 @@
         }
       },
       "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_skeleton_purple.glb",
-      "glb_mb": 2.748624,
-      "seconds": 2806.8192131519318
+      "glb_mb": 2.745636,
+      "seconds": 1738.0614295005798
     }
   },
   "islands_dropped": 3,
@@ -227,5 +227,5 @@
   },
   "uv_refolded": 5961,
   "uv_fill": 0.2846299761413555,
-  "seconds": 5183.226714372635
+  "seconds": 3326.9627752304077
 }

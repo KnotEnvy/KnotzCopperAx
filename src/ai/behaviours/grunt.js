@@ -21,7 +21,7 @@ export default {
       },
       special(c) {
         if (dashCool > 0) dashCool--;
-        if (!set.has('dash') || dashCool > 0 || c.adx < 2.8 || c.adx > 5.5 || c.adz > 0.4 || c.heroBusy || c.mounted || !c.canStrike) return false;
+        if (!set.has('dash') || dashCool > 0 || c.adx < 2.8 || c.adx > 5.5 || c.adz > 0.4 || c.heroBusy || c.mounted || !c.canStrike || c.flankBusy) return false;
         const tk = game.ai && game.ai.tokens;
         if (!c.rng.chance((p.dash || 0) * c.aggr * 0.06)) return false;
         if (tk && !tk.request(e, c.t)) return false;

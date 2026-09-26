@@ -1,0 +1,83 @@
+[pipe] [sdf] polygonize h=16.00mm grid=(np.int64(61), np.int64(257), np.int64(114)) chunks=31 inside=0 coarse=0.0s fine=0.3s mesh=0.0s -> 40278 verts 40276 quads 0 tris
+[pipe] mount_emberdrake_body: 12500 tris
+[pipe] skin mount_emberdrake_body: sdf, 36 bones, 6252 verts
+[pipe] [sdf] polygonize h=8.00mm grid=(np.int64(77), np.int64(67), np.int64(44)) chunks=8 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 5464 verts 5456 quads 0 tris
+[pipe] horns: 900 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(74), np.int64(26), np.int64(19)) chunks=2 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 1464 verts 1460 quads 0 tris
+[pipe] eyes: 300 tris
+[pipe] [sdf] polygonize h=4.48mm grid=(np.int64(54), np.int64(70), np.int64(27)) chunks=4 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 2890 verts 2870 quads 0 tris
+[pipe] teeth_up: 500 tris
+[pipe] [sdf] polygonize h=7.20mm grid=(np.int64(33), np.int64(78), np.int64(33)) chunks=2 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 3832 verts 3830 quads 0 tris
+[pipe] jaw: 700 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(32), np.int64(45), np.int64(53)) chunks=4 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 2876 verts 2874 quads 0 tris
+[pipe] spike_neck_1_0.70: 160 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(32), np.int64(45), np.int64(53)) chunks=4 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 2876 verts 2874 quads 0 tris
+[pipe] spike_neck_2_0.82: 160 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(32), np.int64(43), np.int64(50)) chunks=4 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 2612 verts 2610 quads 0 tris
+[pipe] spike_neck_3_0.94: 160 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(32), np.int64(45), np.int64(53)) chunks=4 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 2876 verts 2874 quads 0 tris
+[pipe] spike_chest_0.46: 160 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(29), np.int64(37), np.int64(42)) chunks=2 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 1906 verts 1904 quads 0 tris
+[pipe] spike_spine_3_0.22: 160 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(32), np.int64(45), np.int64(53)) chunks=4 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 2876 verts 2874 quads 0 tris
+[pipe] spike_spine_1_-0.22: 160 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(35), np.int64(51), np.int64(62)) chunks=4 inside=0 coarse=0.0s fine=0.0s mesh=0.1s -> 3786 verts 3784 quads 0 tris
+[pipe] spike_hips_-0.44: 160 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(34), np.int64(49), np.int64(59)) chunks=4 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 3484 verts 3482 quads 0 tris
+[pipe] spike_hips_-0.62: 160 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(32), np.int64(44), np.int64(53)) chunks=4 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 2848 verts 2846 quads 0 tris
+[pipe] spike_tail_1_-0.83: 160 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(31), np.int64(42), np.int64(49)) chunks=4 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 2520 verts 2518 quads 0 tris
+[pipe] spike_tail_2_-1.11: 160 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(30), np.int64(40), np.int64(46)) chunks=2 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 2202 verts 2200 quads 0 tris
+[pipe] spike_tail_3_-1.39: 160 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(29), np.int64(37), np.int64(42)) chunks=1 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 1926 verts 1924 quads 0 tris
+[pipe] spike_tail_4_-1.65: 160 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(28), np.int64(35), np.int64(39)) chunks=1 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 1692 verts 1690 quads 0 tris
+[pipe] spike_tail_5_-1.89: 160 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(27), np.int64(32), np.int64(35)) chunks=1 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 1466 verts 1464 quads 0 tris
+[pipe] spike_tail_6_-2.11: 160 tris
+[pipe] [sdf] polygonize h=5.60mm grid=(np.int64(17), np.int64(81), np.int64(67)) chunks=6 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 7734 verts 7732 quads 0 tris
+[pipe] fin: 500 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(59), np.int64(36), np.int64(24)) chunks=2 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 1828 verts 1822 quads 0 tris
+[pipe] claw_h_L: 238 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(45), np.int64(30), np.int64(22)) chunks=2 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 1306 verts 1300 quads 0 tris
+[pipe] claw_f_L: 240 tris
+[pipe] [sdf] polygonize h=6.40mm grid=(np.int64(49), np.int64(63), np.int64(59)) chunks=8 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 5268 verts 5266 quads 0 tris
+[pipe] wingarm_L: 400 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(38), np.int64(138), np.int64(117)) chunks=12 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 12790 verts 12788 quads 0 tris
+[pipe] wingspar_L: 500 tris
+[pipe] [sdf] polygonize h=4.00mm grid=(np.int64(65), np.int64(209), np.int64(124)) chunks=40 inside=0 coarse=0.0s fine=0.1s mesh=0.0s -> 25818 verts 25804 quads 0 tris
+[pipe] membrane_L: 900 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(59), np.int64(36), np.int64(24)) chunks=2 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 1828 verts 1822 quads 0 tris
+[pipe] claw_h_R: 238 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(45), np.int64(30), np.int64(22)) chunks=2 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 1306 verts 1300 quads 0 tris
+[pipe] claw_f_R: 240 tris
+[pipe] [sdf] polygonize h=6.40mm grid=(np.int64(49), np.int64(63), np.int64(59)) chunks=8 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 5270 verts 5268 quads 0 tris
+[pipe] wingarm_R: 398 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(38), np.int64(138), np.int64(117)) chunks=12 inside=0 coarse=0.0s fine=0.1s mesh=0.0s -> 12724 verts 12722 quads 0 tris
+[pipe] wingspar_R: 498 tris
+[pipe] [sdf] polygonize h=4.00mm grid=(np.int64(65), np.int64(209), np.int64(124)) chunks=32 inside=0 coarse=0.0s fine=0.3s mesh=0.1s -> 25818 verts 25804 quads 0 tris
+[pipe] membrane_R: 900 tris
+[pipe] [sdf] polygonize h=7.20mm grid=(np.int64(121), np.int64(82), np.int64(58)) chunks=21 inside=0 coarse=0.0s fine=0.1s mesh=0.1s -> 31950 verts 31948 quads 0 tris
+[pipe] cloth: 900 tris
+[pipe] [sdf] polygonize h=7.20mm grid=(np.int64(126), np.int64(87), np.int64(104)) chunks=26 inside=0 coarse=0.0s fine=0.1s mesh=0.0s -> 18196 verts 18190 quads 0 tris
+[pipe] seat: 1100 tris
+[pipe] [sdf] polygonize h=4.80mm grid=(np.int64(210), np.int64(73), np.int64(159)) chunks=14 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 4598 verts 4596 quads 0 tris
+[pipe] brass: 600 tris
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+06:20:21 | INFO: Starting glTF 2.0 export
+06:20:21 | WARNING: Mesh mount_emberdrake is not valid, and may be exported wrongly
+06:20:21 | INFO: Extracting primitive: mount_emberdrake
+06:20:21 | INFO: Primitives created: 4
+06:20:21 | INFO: Finished glTF 2.0 export in 0.7847793102264404 s
+
+[mount_emberdrake] 24780 tris, 45 bones -> D:\JavaScript Games\KnotzCopperAx\public\assets\models\mount_emberdrake.glb (0.82 MB)
+  stretch pose 0: 0 bad edges
+  stretch pose 1: 0 bad edges
+  stretch pose 2: 0 bad edges
+[emberdrake] stretch worst=0  total 19s
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

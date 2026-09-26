@@ -32,7 +32,7 @@ export default {
       },
       special(c) {
         if (specialCool > 0) { specialCool--; return false; }
-        if (c.heroBusy || c.adz > 0.45 || !c.canStrike) return false;
+        if (c.heroBusy || c.adz > 0.45 || !c.canStrike || c.flankBusy) return false;
         const tk = game.ai && game.ai.tokens;
         const roll = c.rng.next() / Math.max(0.2, c.aggr);
         let m = null;
