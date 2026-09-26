@@ -6,6 +6,7 @@
 //   tokens.holders(target)          Map(enemyId → grantedTick)
 //   tokens.capFor(target) → n       optional hook (CrowdDirector: difficulty + combo pressure + co-op)
 //   tokens.canGrant(enemy, target, holders) → bool  optional veto (CrowdDirector: shared threat / elite caps)
+//   tokens.preempt(enemy, target, holders) → holderId | null  optional priority bump when the cap is full (r3 tanks)
 export class AttackTokenDirector {
   constructor(game, { maxPerTarget = 2, holdTicks = 150 } = {}) {
     this.game = game;
@@ -27,7 +28,12 @@ export class AttackTokenDirector {
     let m = this.byTarget.get(target.id);
     if (!m) this.byTarget.set(target.id, (m = new Map()));
     const cap = this.capFor ? this.capFor(target) : this.maxPerTarget;
-    if (m.size >= cap) return false;
+    if (m.size >= cap) {
+      // Priority hook (CrowdDirector.preempt): a starved tank may bump a lower-priority holder.
+      const bump = this.preempt ? this.preempt(enemy, target, m) : null;
+      if (bump == null) return false;
+      m.delete(bump); this.byEnemy.delete(bump);
+    }
     if (this.canGrant && !this.canGrant(enemy, target, m)) return false;
     m.set(enemy.id, this.game.tick);
     this.byEnemy.set(enemy.id, target.id);

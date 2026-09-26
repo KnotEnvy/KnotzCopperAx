@@ -96,6 +96,162 @@
       "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_knight_silver.glb",
       "glb_mb": 3.041848,
       "seconds": 2306.771845817566
+    },
+    "red": {
+      "tris": 13259,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "reach": {
+          "bad": 0,
+          "soft": 21,
+          "pairs": {
+            "chest <-> spine": 6,
+            "spine <-> upperarm_R": 4,
+            "clavicle_L <-> spine": 3,
+            "chest <-> upperarm_R": 2,
+            "chest <-> clavicle_L": 2,
+            "clavicle_L <-> neck": 1
+          }
+        },
+        "overhead": {
+          "bad": 0,
+          "soft": 17,
+          "pairs": {
+            "spine <-> upperarm_R": 4,
+            "clavicle_L <-> spine": 3,
+            "clavicle_L <-> neck": 2,
+            "chest <-> chest": 2,
+            "chest <-> clavicle_L": 2,
+            "chest <-> spine": 2
+          }
+        },
+        "kick": {
+          "bad": 0,
+          "soft": 22,
+          "pairs": {
+            "hips <-> thigh_L": 9,
+            "hips <-> hips": 4,
+            "kilt_B_2 <-> thigh_R": 4,
+            "thigh_L <-> thigh_L": 3,
+            "kilt_B_2 <-> kilt_B_2": 2
+          }
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 26,
+          "pairs": {
+            "hips <-> thigh_R": 9,
+            "hips <-> thigh_L": 8,
+            "hips <-> hips": 5,
+            "thigh_R <-> thigh_R": 2,
+            "thigh_L <-> thigh_L": 2
+          }
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 1,
+          "pairs": {
+            "clavicle_L <-> head": 1
+          }
+        },
+        "split": {
+          "bad": 0,
+          "soft": 35,
+          "pairs": {
+            "kilt_B_2 <-> kilt_B_2": 12,
+            "hips <-> thigh_L": 6,
+            "hips <-> thigh_R": 5,
+            "kilt_F_2 <-> kilt_F_2": 5,
+            "kilt_B_2 <-> thigh_R": 4,
+            "hips <-> hips": 3
+          }
+        }
+      },
+      "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_knight_red.glb",
+      "glb_mb": 2.807176,
+      "seconds": 2513.5223722457886
+    },
+    "gold": {
+      "tris": 13267,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "reach": {
+          "bad": 0,
+          "soft": 21,
+          "pairs": {
+            "chest <-> spine": 6,
+            "spine <-> upperarm_R": 4,
+            "clavicle_L <-> spine": 3,
+            "chest <-> upperarm_R": 2,
+            "chest <-> clavicle_L": 2,
+            "clavicle_L <-> neck": 1
+          }
+        },
+        "overhead": {
+          "bad": 0,
+          "soft": 17,
+          "pairs": {
+            "spine <-> upperarm_R": 4,
+            "clavicle_L <-> spine": 3,
+            "clavicle_L <-> neck": 2,
+            "chest <-> chest": 2,
+            "chest <-> clavicle_L": 2,
+            "chest <-> spine": 2
+          }
+        },
+        "kick": {
+          "bad": 0,
+          "soft": 22,
+          "pairs": {
+            "hips <-> thigh_L": 9,
+            "hips <-> hips": 4,
+            "kilt_B_2 <-> thigh_R": 4,
+            "thigh_L <-> thigh_L": 3,
+            "kilt_B_2 <-> kilt_B_2": 2
+          }
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 26,
+          "pairs": {
+            "hips <-> thigh_R": 9,
+            "hips <-> thigh_L": 8,
+            "hips <-> hips": 5,
+            "thigh_R <-> thigh_R": 2,
+            "thigh_L <-> thigh_L": 2
+          }
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 1,
+          "pairs": {
+            "clavicle_L <-> head": 1
+          }
+        },
+        "split": {
+          "bad": 0,
+          "soft": 35,
+          "pairs": {
+            "kilt_B_2 <-> kilt_B_2": 12,
+            "hips <-> thigh_L": 6,
+            "hips <-> thigh_R": 5,
+            "kilt_F_2 <-> kilt_F_2": 5,
+            "kilt_B_2 <-> thigh_R": 4,
+            "hips <-> hips": 3
+          }
+        }
+      },
+      "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_knight_gold.glb",
+      "glb_mb": 2.738928,
+      "seconds": 3456.9337010383606
     }
   },
   "kilt": {
@@ -242,5 +398,8 @@
     }
   },
   "uv_refolded": 1765,
-  "uv_fill_silver": 0.4132599248091554
+  "uv_fill_silver": 0.4132599248091554,
+  "uv_fill_red": 0.3983305507158505,
+  "uv_fill_gold": 0.4020044810443921,
+  "seconds": 16769.94546198845
 }

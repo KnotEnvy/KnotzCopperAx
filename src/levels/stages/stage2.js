@@ -156,7 +156,7 @@ export default {
         tortoise.update(dt, lt, tilt, fxX, cam && cam.camera);
         // foam where the neck leaves the lake + churn around the raking fore leg
         const nb = tortoise.bones.neck_2;
-        if (nb) { nb.getWorldPosition(_v); water.uniforms.kWaObs.value[0].set(_v.x, _v.z, 7, 3); }
+        if (nb) { nb.getWorldPosition(_v); water.uniforms.kWaObs.value[0].set(_v.x, _v.z, 12, 3); }
         const L = tortoise.leg;
         if (L) { const near = Math.max(0, 1 - Math.abs(L.foot.y - WATER_Y) / 2.5); water.uniforms.kWaObs.value[1].set(L.foot.x, L.foot.z, 1.2 + 1.8 * near, near > 0.05 ? 0.4 + 1.2 * near : 0); }
       }

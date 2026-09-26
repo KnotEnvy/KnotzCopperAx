@@ -42,3 +42,9 @@ weapon_halberd.glb, public/assets/textures/enemy_skeleton*/enemy_knight*; visual
 - [ckpt 5] skel r2 white viewer: pauldron STILL dark chrome (p_metal patina only in cavities; smooth dome = bare metal). NEW p_iron (rust crust majority, bare metal only on ridges) -> r3 release launched (skel_full3.log) in parallel with r2 purple (r3 finishes later, overwrites).
 - [ckpt 6] skel r3 white exported; engine showcase r3/e_skel_white/sheet.png OK (shield on forearm, sword in grip, 0 errors).
 - [ckpt 7] knight SILVER exported 13239 tris, build stretch 0 bad, engine skinCheck 0 (8 clips), showcase r1/e_knight_silver/sheet.png OK (halberd grip, plate mid-tone steel). Waiting red/gold + skel r3 purple; then stage lineup via qa/stage_lineup.mjs.
+- [ckpt 8] (session 2) skel r3 PURPLE verified: viewer r3/v_skel_purple_34 + showcase r3/e_skel_purple/sheet.png, 0 page errors (horned helm, 2 spiked pauldrons, breastplate, violet eyes, purple rag). Knight red/gold still baking (pid 86404, knight_full.log).
+- [ckpt 9] knight RED exported 13259 tris (stretch 0 bad). Gold baking.
+- [ckpt 10] knight GOLD exported 13267 tris. validate OK (red 2.19 m, gold 2.23 m incl. plume). Showcase r3/e_knight_red + e_knight_gold 0 errors.
+  In-game Stage 1 lineup (qa/stage_lineup.mjs, now skinChecks EACH enemy by id) r3/ingame_lineup/lineup2.png: all 5 tiers 0 stretched, 0 page errors.
+  ROUND 1 DELIVERED -> progress status review. r2 candidates: knight plate too bright/near-white in-game (lower albedo value / more roughness, darker 'hollow' steel), bone sword blade thin at game distance (widen, add notches), tabard colour reads small on silver.
+  Private vite :5181 stopped at end of session 2.

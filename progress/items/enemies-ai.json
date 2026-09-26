@@ -3,18 +3,22 @@
   "title": "Enemy AI: thieves, crowd director, behaviours",
   "wave": "B",
   "status": "critic",
-  "iter": 2,
-  "score": 6.83,
+  "iter": 3,
+  "score": 6.67,
   "verdict": "FAIL",
-  "gap": "Lethality gap from r1 is fixed and confirmed (fresh crowd run: 13.5 enemy hits / 63.2 dmg per hero-minute, vs prior 24/184.1 -- well under the <=90 target), but the fix overcorrected the knight: attacks=3, hits=0 across the full 40s mixed-elite run -- it never lands a single hit, so the intended tanky-pressure archetype reads as decorative rather than threatening and the difficulty curve is flat instead of ramped. Loosen knight strikeWeight (1.7x) or exempt tanks from the heat-ceiling stretch so it lands occasional hits.",
-  "note": "r2: shared per-hero pressure cap (threat/elite caps + damage-rate governor); crowd 15/87, 12/69, 18/76 dmg per hero-min (was 24/184); showcase now in real stages",
+  "gap": "Contact spacing collapses: at melee range attackers stack into one overlapping clump on the SAME side of the hero (viper sheet tiles 3-6: two maidens occupy one spot and are floored by a single swing; coop/crowd tiles 9-12: 3-4 foes piled on one point) while the rest idle at the frame edge. Enforce min 1.1 m separation + L/R/depth slot occupancy at strike time so a crowd pincers from both sides and one swing hits at most 1-2.",
+  "note": "r3: tank token/strike priority + knight reach/tracking/armour; knight lands hits solo (5/14) and in crowd (2/6); crowd 11 hits / 73 dmg per hero-min",
   "shots": [
+    "progress/shots/enemies-ai/critic-r3/crowd/sheet.png",
+    "progress/shots/enemies-ai/r3/crowd/sheet.png",
     "progress/shots/enemies-ai/r2critic/crowd/sheet.png",
     "progress/shots/enemies-ai/r2/crowd/sheet.png",
     "progress/tmp/critic/crowd/sheet.png",
     "progress/shots/enemies-ai/r1/crowd/sheet.png"
   ],
   "clips": [
+    "progress/shots/enemies-ai/critic-r3/crowd/clip.mp4",
+    "progress/shots/enemies-ai/r3/crowd/clip.mp4",
     "progress/shots/enemies-ai/r2critic/crowd/clip.mp4",
     "progress/shots/enemies-ai/r2/crowd/clip.mp4",
     "progress/tmp/critic/crowd/clip.mp4",
@@ -36,8 +40,16 @@
       "verdict": "FAIL",
       "gap": "Lethality gap from r1 is fixed and confirmed (fresh crowd run: 13.5 enemy hits / 63.2 dmg per hero-minute, vs prior 24/184.1 -- well under the <=90 target), but the fix overcorrected the knight: attacks=3, hits=0 across the full 40s mixed-elite run -- it never lands a single hit, so the intended tanky-pressure archetype reads as decorative rather than threatening and the difficulty curve is flat instead of ramped. Loosen knight strikeWeight (1.7x) or exempt tanks from the heat-ceiling stretch so it lands occasional hits.",
       "shot": "progress/shots/enemies-ai/r2critic/crowd/sheet.png"
+    },
+    {
+      "t": "2026-09-26T07:20:32.629Z",
+      "iter": 3,
+      "score": 6.67,
+      "verdict": "FAIL",
+      "gap": "Contact spacing collapses: at melee range attackers stack into one overlapping clump on the SAME side of the hero (viper sheet tiles 3-6: two maidens occupy one spot and are floored by a single swing; coop/crowd tiles 9-12: 3-4 foes piled on one point) while the rest idle at the frame edge. Enforce min 1.1 m separation + L/R/depth slot occupancy at strike time so a crowd pincers from both sides and one swing hits at most 1-2.",
+      "shot": "progress/shots/enemies-ai/critic-r3/crowd/sheet.png"
     }
   ],
   "created": "2026-09-25T14:32:30.297Z",
-  "updated": "2026-09-26T02:38:03.869Z"
+  "updated": "2026-09-26T07:20:32.629Z"
 }

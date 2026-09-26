@@ -16,6 +16,7 @@ export class AISystem {
     this.director = new CrowdDirector(game, this, cfg);
     this.tokens.capFor = (t) => this.director.tokenCap(t);
     this.tokens.canGrant = (e, t, holders) => this.director.canGrant(e, t, holders);
+    this.tokens.preempt = (e, t, holders) => this.director.preempt(e, t, holders);
     this.directors = [];
   }
   update(dt) {

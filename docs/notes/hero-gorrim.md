@@ -85,3 +85,15 @@ goal = local Z), haft +Y. Clips: src/anim/clips/hero_gorrim.js (both hands on ha
   front.png) -- needs 4-finger+thumb geometry, an old tell that predates this round but is now the 2nd-worst
   issue since the face gap is fixed elsewhere. Also front-view eyes read too small/bulging (bug-eyed) even where
   visible. Shots: progress/shots/hero-gorrim/r3critic/. Progress updated iter 3.
+- [r4 ckpt 0] session 7 (round 4) started: reproduce 3/4 brow/nose lump claim. progress building iter 4.
+- [r4 ckpt 1] REPRODUCED (r4/base_pair.png): brows = one flat shelf, bridge bump+brow bar one lump, beady eyes, uniform pink. edits: STYLE brow1.3 nose_bump1.15 eye1.12 squint1.08; dorsum RoundCone, alar crease, nasofacial + medial canthus + supraorbital grooves; 2 separate tufty brows; blush split; 'cool' paint + p_skin_gorrim (skin_shadow). face preview r9 (prev9.log)
+- [r4 ckpt 2] r9 clay approved (2 brows, bare glabella, dorsum ridge, sockets, crease; nasofacial groove softened). RELEASE r4 (--no-weapon) -> progress/tmp/gorrim_rel4.log; r3b GLB backup progress/tmp/hero_gorrim_r3b_backup.glb. vite :5198 (scratchpad/vite.gorrim4.pid)
+- [r4 ckpt 3] RELEASE r4 DONE 3808 s, 26900 tris, 4.31 MB, stretch bad 0. Next: validate + crops.
+- [r4 ckpt 4] validate OK; crops r4/face_trio.png (3/4 L, front, 3/4 R): both eyes legible at 3/4 both sides, 2 brows, distinct bridge. in-game stage1 no errors. REMAINING: dark grey slot between nose and beard (mouth line, pre-existing r3), brows read as smooth sausages (need strand breakup), hands still mittens, mail bright in stage. vite 5198 stopped. progress -> critic iter 4.
+- [CRITIC r4, iter 4, score 6.8, FAIL] (separate critic agent) release r4 GLB verified on private vite :5199; 0 pageErrors
+  (viewer console only a 404 resource), validate-glb OK, skinCheck walk/light_1/light_2/jump 0 stretched, heavy 11 (kilt_F<->kilt_R).
+  IMPROVED vs r3: two separate brows, blue eyes legible at 3/4 both sides, hands now closed fists with knuckles/fingers (nw_hand).
+  Blind (progress/compare/hero-gorrim-r4critic: dota2 turntable, torchlight3 heroes, GA roster) ours 7 vs modern 8-9 -> below bar.
+  LARGEST GAP: near-black horizontal slot/plate across the face between nose and moustache (nw_face-front) + clay-blob beard with no lock flow.
+  SECONDARY: in-game stage1 Gorrim reads washed near-white (mail/fur blown out vs Brann); viewer 'ready' pose axe head covers the face front/3-4;
+  showcase stance stiff/upright. Shots: progress/shots/hero-gorrim/r4critic/.

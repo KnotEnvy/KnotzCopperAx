@@ -34,6 +34,7 @@ export default async (api) => {
       const et = ty(who), tt = ty(tgt);
       if (type === 'spawn' && et) born[who] = tick;
       if (type === 'attackStart' && et) rec(et).attacks++;
+      if (type === 'grab' && et) rec(et).grabs = (rec(et).grabs || 0) + 1;
       if (type === 'hit' && et && String(tgt).startsWith('hero')) { T.enemyHits++; T.enemyDamage += dmg; rec(et).hits++; rec(et).damage += dmg; }
       if (type === 'hit' && String(who).startsWith('hero') && tt && !blocked) T.heroHits++;
       if (type === 'ko' && et) { T.kos++; rec(et).kos++; rec(et).ttk.push(((tick - (born[who] ?? t0)) / 60)); }

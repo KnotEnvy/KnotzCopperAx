@@ -114,3 +114,36 @@ No src/ or blender/ files touched. Private vite :5174 stopped after use (config 
   errors. dc 104-111, tris ~381-391k. progress → critic iter 4. :5174 (PID 95816) stopped; config kept.
   Open for r5: fore leg reads lumpy/faceted up close (needs a close-range leg in Blender: smooth scales, pale claws);
   screen-0 head could sit ~0.05 ndc lower to clear the HUD; belt plate tops a little uniform tan.
+
+## Round 5
+- r5 start: reproduced critic r4 in progress/shots/stage2-env/r5/pre (head = slender pale eel behind a hut roof, thin
+  mouth line, no neck-to-shell join, fg leg = lumpy rock) — claims (a)+(b) CONFIRMED.
+- r5 m1: Blender tortoise REBUILT (backup progress/tmp/build_env_stage2_tortoise.r4.py): massive near-horizontal neck
+  (r 0.66→0.44 model units, deep folds), broad blunt head (cranium 1.24 wide, hooded brow, lidded eye R .15, wide short
+  hooked beak, jowls + dewlap), NEW mesh `tortoise_rim` = carapace front (nuchal/marginal scallops, stepped growth-ring
+  scute bands umber→olive→ochre→tan→core painted in COLOR_0, moss seams, wet band + barnacles, dark recessed body),
+  leg r5 (smoother bigger scales, pale claws). Rig water line = model z −0.15 (WATER_Z). Build: full ~95 s, --fast ~45 s.
+  tortoise.js: rig placed by world offsets per focus (far {ox 38, z −102, S 10, yaw −60} → near {ox 37, z −97, S 10.5,
+  yaw −58}), root rides the lake (no more camera-ray head targeting); rim material neutral tint; eye glow sprite
+  S*0.32, emissive lowered; leg S 2.8, shoulder offset from the foot (T.leg.shoulder = [dx,dy,dz] rel. foot).
+  Tools: progress/tmp/stage2-tour5.mjs (KCA_T overrides + ndc probes), stage2-final5.sh. :5174 running (started r5).
+- r5 m2 DONE: verification progress/shots/stage2-env/r5/{tour (scr0-3 + grid.png), clip (90f mp4+sheet, screen 0),
+  low, perf}. 0 page/console errors. dc 104-105 (low 71), tris ~344k, realtime headless fps 4 (contended machine).
+  Every screen: carapace front (bold growth-ring scutes) top-right + massive neck from under the rim + broad head with
+  lidded amber eye, hooked beak. Screen 0 also: clawed foreleg rakes the near water lower-right (5 pale claws), splash
+  bursts toned down (1.2/1.3). :5174 stopped; config kept. progress → review iter 5.
+  Open for r6: head ~1 hut in size (2 huts won't fit above the roofs in the default framing); on screen 0 the beak is
+  behind the hut roof; the leg covers the lower-right lane ~60% of its 9 s cycle; head + rim a bit low-contrast
+  against the pale sky (maybe a darker hide or a stronger rim light).
+
+## CRITIC checkpoint — round 5 (iter 5)
+Verdict: FAIL, avg 5.5 (craft 6, lighting_render 5, readability 5, juice_feel 6, fidelity_to_brief 5, innovation 6).
+Captures: progress/shots/stage2-env/critic-r5/{tour/scr0-3 + grid.png + crops.png, clip (60f step33 sheet+mp4), low, perf}
+(p1=brann p2=seraphine bot=1, private vite :5189, stopped). 0 pageErrors/consoleErrors on all runs. perf realtime headless
+fps 8, dc 112 high / 75 low, tris 407-467k high / 273k low.
+Blind progress/compare/stage2-env-r5 (A=Towerborne, B=GA Turtle Village, C=ours scr1): A 9 > C 6 > B 6(period) —
+ours below the modern reference.
+Gap: head/neck reads as a separate grey animal in the lake behind a hut (no in-frame join to the deck, half under P2 HUD);
+belt plates read as terraced paddy mounds; screen-0 foreleg occludes lower-right lane for the whole clip.
+Secondary: heavy bloom/sun-glint glare on the far-left water and hazy desaturated grade flatten depth; screen-3 splash
+is a cluster of soft round white puffs over the lane (cotton-ball VFX); dark seam edges on plates show stair-step aliasing.

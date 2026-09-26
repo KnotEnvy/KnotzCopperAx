@@ -10,6 +10,10 @@
 //     skeleton + viper + marauders) used to stack up. Now (a) token holders' summed def.threat ≤ cfg.threatCap and at
 //     most cfg.eliteCap elites (threat ≥ 1.5) hold a token / swing at one hero at once, and (b) a damage-rate governor
 //     (rolling ~10 s window vs cfg.dmgPerMin) stretches the strike gap while a hero is taking more than the budget.
+//   - TANK PRIORITY (r3): tanks (def.tank or threat ≥ 2.5: knight, ogre) used to starve behind the caps (a knight
+//     swung ~4× per 40 s in a mixed crowd). A tank that has wanted a token for STARVE ticks may pre-empt a
+//     non-swinging lower-threat holder, ignores the threat cap (not a swinging elite), and RESERVES the hero's next
+//     strike (others hold their swing until the tank commits or RESERVE ticks pass). Every hit still telegraphs.
 //   - retreat budget (at most one hurt foe backs off per hero at a time) and shared group state (Brute Brothers)
 // API used by behaviours (src/ai/_kit.js wraps it):
 //   director.targetFor(e) · director.slotFor(e, t) → { side, dz, ring } · director.aggression(e, t, base)
@@ -26,7 +30,10 @@ export const DIFFICULTY = {
 
 const ELITE = 1.5;   // threat at/above which an enemy counts as an elite for cfg.eliteCap
 const HEAT_TAU = 10; // s — damage-rate governor window
-const HEAT_CEIL = 1.2; // heat at/above which new strikes on that hero are held (chains too: Enemy.js)
+const HEAT_CEIL = 1.2;
+const TANK = 2.5;     // threat at/above which an enemy is a tank (token priority)
+const STARVE = 80;    // ticks a tank may be denied a token before it gets priority
+const RESERVE = 110;  // ticks a starved tank's granted strike stays reserved // heat at/above which new strikes on that hero are held (chains too: Enemy.js)
 
 // Slot table: side (±1 = right/left of the hero), dz (depth offset), ring (spacing multiplier). Near slots first.
 const SLOTS = [
@@ -60,6 +67,8 @@ export class CrowdDirector {
       }
     });
     this.lastStrike = new Map();
+    this._want = new Map();    // tank id → tick it first asked for a token and was refused
+    this._reserve = new Map(); // heroId → { id, until } strike reserved for a starved tank
     this._heat = new Map(); // heroId → decayed recent damage taken (τ = HEAT_TAU s)
     this.scope.on(EV.HIT, (ev) => {
       const a = ev.attacker, t = ev.target;
@@ -67,7 +76,11 @@ export class CrowdDirector {
     });
     this.scope.on(EV.ATTACK_START, (ev) => {
       const a = ev.actor;
-      if (a && a.team === 'enemies' && a.kind !== 'boss' && a.target && a.target.kind === 'hero') this.lastStrike.set(a.target.id, { tick: game.tick, w: (a.def && a.def.strikeWeight) || 1 });
+      if (a && a.team === 'enemies' && a.kind !== 'boss' && a.target && a.target.kind === 'hero') {
+        this.lastStrike.set(a.target.id, { tick: game.tick, w: (a.def && a.def.strikeWeight) || 1 });
+        const r = this._reserve.get(a.target.id);
+        if (r && r.id === a.id) this._reserve.delete(a.target.id);
+      }
     });
     this.scope.on(EV.THROW, (ev) => { if (ev.victim && ev.victim.team === 'enemies') this.flying.push({ v: ev.victim, reacted: new Set(), t: game.tick }); });
     this.scope.on('ai:breakout', () => this.stats.breakouts++);
@@ -75,7 +88,7 @@ export class CrowdDirector {
     this.scope.on('ai:telegraph', () => this.stats.telegraphs++);
   }
 
-  reset() { this._heat.clear(); this._pressure.clear(); this.groups.clear(); this.retreats.clear(); this.flying.length = 0; }
+  reset() { this._want.clear(); this._reserve.clear(); this._heat.clear(); this._pressure.clear(); this.groups.clear(); this.retreats.clear(); this.flying.length = 0; }
 
   heroes() { return this.game.world.query({ kind: 'hero' }).filter((h) => h.alive && !(h.fsm && h.fsm.is('dead'))); }
   engaged() { return this.game.world.query({ team: 'enemies' }).filter((e) => e.alive && e.brain && !(e.def && e.def.passive) && e.kind !== 'boss'); }
@@ -87,6 +100,27 @@ export class CrowdDirector {
   /** Threat of one enemy (def.threat; grunts 1, elite ranks +0.5). ≥ ELITE counts against cfg.eliteCap. */
   threatOf(e) { return ((e && e.def && e.def.threat) || 1) + (e && e.eliteLevel ? 0.5 : 0); }
   isElite(e) { return this.threatOf(e) >= ELITE; }
+  isTank(e) { return !!(e && e.def && (e.def.tank || (e.def.threat || 0) >= TANK)); }
+  /** A tank that has been refused a token for STARVE ticks (it gets priority). */
+  starved(e) { const w = this._want.get(e.id); return w !== undefined && this.game.tick - w >= STARVE; }
+  _refuse(e) { if (this.isTank(e) && !this._want.has(e.id)) this._want.set(e.id, this.game.tick); return false; }
+  _granted(e, t) {
+    if (this.isTank(e) && this.starved(e)) { this._reserve.set(t.id, { id: e.id, until: this.game.tick + RESERVE }); this.stats.tankPriority = (this.stats.tankPriority || 0) + 1; }
+    this._want.delete(e.id);
+    return true;
+  }
+  /** Token cap full: a starved tank bumps the lowest-threat holder that isn't mid-swing (AttackTokenDirector hook). */
+  preempt(e, t, holders) {
+    if (!this.isTank(e) || !this.starved(e)) { this._refuse(e); return null; }
+    let best = null, bt = Infinity;
+    for (const id of holders.keys()) {
+      const o = this.game.world.byId.get(id);
+      if (!o || this.isTank(o) || (o.fsm && o.fsm.is('attack'))) continue;
+      const th = this.threatOf(o);
+      if (th < bt) { bt = th; best = id; }
+    }
+    return best;
+  }
   /** Recent damage heat vs the difficulty's damage budget: 1 = on budget, >1 = hero is being over-pressured. */
   heat(t) { return t ? (this._heat.get(t.id) || 0) / (this.cfg.dmgPerMin / 60 * HEAT_TAU) : 0; }
   /** Enemies (other than `except`) currently mid-swing on hero t. */
@@ -102,10 +136,15 @@ export class CrowdDirector {
     const add = (o) => { if (!o || o === e || seen.has(o.id)) return; seen.add(o.id); n++; sum += this.threatOf(o); if (this.isElite(o)) elites++; };
     if (holders) for (const id of holders.keys()) add(w.byId.get(id));
     for (const o of this.swinging(t, e)) add(o);
-    if (!n) return true; // the first attacker is always allowed (a lone ogre still fights)
-    if (this.isElite(e) && elites >= this.cfg.eliteCap) { this.stats.eliteHolds = (this.stats.eliteHolds || 0) + 1; return false; }
-    if (sum + this.threatOf(e) > this.cfg.threatCap) { this.stats.threatHolds = (this.stats.threatHolds || 0) + 1; return false; }
-    return true;
+    if (!n) return this._granted(e, t); // the first attacker is always allowed (a lone ogre still fights)
+    if (this.isTank(e) && this.starved(e)) {
+      // Priority: only another elite actually mid-swing on this hero keeps a starved tank waiting.
+      for (const o of this.swinging(t, e)) if (this.isElite(o)) return false;
+      return this._granted(e, t);
+    }
+    if (this.isElite(e) && elites >= this.cfg.eliteCap) { this.stats.eliteHolds = (this.stats.eliteHolds || 0) + 1; return this._refuse(e); }
+    if (sum + this.threatOf(e) > this.cfg.threatCap) { this.stats.threatHolds = (this.stats.threatHolds || 0) + 1; return this._refuse(e); }
+    return this._granted(e, t);
   }
   /** Strike budget: minimum ticks between enemy attack starts on one hero (a punish window halves it). Passing the
    *  striker `e` also applies the elite concurrency cap (so token-free specials — dashes, leaps — obey it too). */
@@ -117,6 +156,13 @@ export class CrowdDirector {
     // A heavy hitter's swing (knight, ogre: def.strikeWeight) buys the hero a longer breather before the next one.
     const gap = this.cfg.strikeGap * last.w * gov * (punish && h <= 1 ? 0.5 : 1) * (1 - Math.min(0.3, this.pressure(t) / 120));
     if (this.game.tick - last.tick < gap) return false;
+    // A starved tank's reserved strike: everybody else holds their swing until it commits (or the hold lapses).
+    const r = this._reserve.get(t.id);
+    if (r && e && r.id !== e.id) {
+      const o = this.game.world.byId.get(r.id);
+      if (o && o.alive && !o.removed && this.game.tick < r.until && !(o.fsm && o.fsm.tagged && o.fsm.tagged('stunned'))) return false;
+      this._reserve.delete(t.id);
+    }
     // Hard ceiling: well over the damage budget → nobody starts a new strike on this hero until the heat vents.
     if (h >= HEAT_CEIL) { this.stats.heatHolds = (this.stats.heatHolds || 0) + 1; return false; }
     if (e && this.isElite(e)) {
@@ -156,6 +202,7 @@ export class CrowdDirector {
     for (const [k, v] of this._heat) { const n = v * hd; if (n < 0.2) this._heat.delete(k); else this._heat.set(k, n); }
     for (const [k, v] of this._pressure) { const n = v * 0.985; if (n < 0.5) this._pressure.delete(k); else this._pressure.set(k, n); }
     if (g.tick % 15 === 0) this.assign();
+    if (g.tick % 60 === 0) for (const id of this._want.keys()) { const o = g.world.byId.get(id); if (!o || !o.alive || o.removed) this._want.delete(id); }
     this.reactToThrows();
   }
 

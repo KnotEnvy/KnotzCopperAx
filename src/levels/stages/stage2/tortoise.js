@@ -17,20 +17,20 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export const TORTOISE = {
-  S: 14,                                                   // head/neck scale (GLB authored at 1/10)
-  // head target (world) relative to the camera focus x: far = first screen, near = last screen
-  // placed along the BASE belt camera's ray through a fixed screen point (ndc), at a distance that closes in
-  // over the stage — the head keeps its spot in the frame (between the stage card and the P2 panel, above the
-  // hut roofs) while it grows and turns toward the camera. yaw = rig heading (deg), 0 = head faces +Z.
-  far: { ndc: [0.24, 0.65], dist: 128, yaw: -72 },
-  near: { ndc: [0.2, 0.6], dist: 86, yaw: -50 },
-  frame: { height: 4.1, lookHeight: 1.5, distance: 15, fov: 32, aspect: 16 / 9 },
+  // r5: the rig = carapace front (nuchal + marginal scutes) + massive neck leaving from under the rim + head. It rides
+  // the lake out in the right background of every belt frame (placed relative to the camera focus x): the shell's
+  // front quarter fills the right edge, the neck runs left out from under the rim, the head looks back at the players.
+  // ox = x offset from the focus, z = world z of the rig root (neck root), S = scale (GLB authored at 1/10),
+  // yaw = rig heading (deg, 0 = head faces +Z). far = first screen, near = last screen.
+  far: { ox: 38, z: -102, S: 10, yaw: -60 },
+  near: { ox: 37, z: -97, S: 10.5, yaw: -58 },
+  waterZ: -0.15,                                           // rig-space (model units) lake line, see the Blender script
   span: [4, 64],
-  turn: { neck_1: [0, 0], neck_2: [0, 0], neck_3: [0, 0], head: [0, 0] },   // [pitch, yaw] deg per bone (−pitch = up)
+  turn: { neck_1: [0, 0], neck_2: [2, 0], neck_3: [4, 0], head: [3, 0] },   // [pitch, yaw] deg per bone (−pitch = up)
   rim: { color: '#ffdca0', intensity: 2.2 },
   haze: { color: '#d0d6c8', amount: 0.1, start: 40, range: 300 },
-  tint: [1.4, 1.05, 0.66], sat: 1.9,
-  leg: { S: 5.0, period: 10.5, shoulder: [0, -6.5, 4.6], dx0: 6.6, dx1: 3.0, z: 5.0, peak: 0.9 },
+  tint: [0.92, 0.85, 0.7], sat: 1.3, legTint: [0.95, 0.92, 0.84],
+  leg: { S: 2.8, period: 9, shoulder: [2.2, -3.6, -2.2], dx0: 5.0, dx1: 3.0, z: 5.6, peak: 1.9 },
 };
 
 function tortoiseMaterial(T, { wet = false } = {}) {
@@ -57,8 +57,8 @@ function tortoiseMaterial(T, { wet = false } = {}) {
       ${wet ? 'kTWet = 1.0; c *= 0.95;' : 'kTWet = 0.0;'}
       diffuseColor.rgb = c;
     }`,
-    rough: 'roughnessFactor = mix(roughnessFactor, 0.22, kTWet); roughnessFactor = mix(roughnessFactor, 0.1, step(0.2, vGlow));',
-    emissive: 'totalEmissiveRadiance += (vec3(1.0, 0.55, 0.12) * min(vGlow, 0.6) * 4.0 + vec3(1.0, 0.97, 0.9) * smoothstep(0.85, 0.98, vGlow) * 3.0) * kTEye;',
+    rough: 'roughnessFactor = mix(roughnessFactor, 0.42, kTWet); roughnessFactor = mix(roughnessFactor, 0.1, step(0.2, vGlow));',
+    emissive: 'totalEmissiveRadiance += (vec3(1.0, 0.55, 0.12) * min(vGlow, 0.6) * 2.2 + vec3(1.0, 0.97, 0.9) * smoothstep(0.85, 0.98, vGlow) * 2.0) * kTEye;',
     fragEnd: /* glsl */`
     {
       float ndv = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
@@ -98,17 +98,19 @@ export async function buildTortoise(ctx, { splash } = {}) {
   const root = res && res.root;
   if (!root || res.source === 'placeholder') return null;
   const T = TORTOISE;
-  const headMat = tortoiseMaterial(T), legMat = tortoiseMaterial(T, { wet: true });
+  const headMat = tortoiseMaterial(T), legMat = tortoiseMaterial({ ...T, tint: T.legTint || T.tint }, { wet: true });
+  const rimMat = tortoiseMaterial({ ...T, tint: T.rimTint || [1.12, 1.02, 0.9], sat: T.rimSat || 1.15 });
   let legMesh = null, neckMesh = null;
   const bones = {};
   root.traverse((o) => {
     if (o.isMesh) { prepGeometry(o.geometry); o.material = headMat; o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; }
     if (o.name === 'tortoise_neck') neckMesh = o;
     if (o.name === 'tortoise_leg') legMesh = o;
+    if (o.name === 'tortoise_rim') o.material = rimMat;
     if (o.isBone) bones[o.name] = o;
   });
   const neckG = new THREE.Group(); neckG.name = 'shellfatherNeck';
-  neckG.scale.setScalar(T.S);
+  neckG.scale.setScalar(T.far.S);
   if (legMesh) {
     legMesh.removeFromParent();
     try { const g0 = legMesh.geometry.clone(); for (const k of Object.keys(g0.attributes)) if (k !== 'position' && k !== 'color' && k !== 'aGlow') g0.deleteAttribute(k); const g = mergeVertices(g0, 1e-3); g.computeVertexNormals(); legMesh.geometry = g; } catch (e) { /* keep as authored */ }
@@ -125,7 +127,7 @@ export async function buildTortoise(ctx, { splash } = {}) {
   if (bones.head) {
     const inv = bones.head.matrixWorld.clone().invert();
     const rootW = root.matrixWorld;
-    for (const s of [-1, 1]) eyeLocal.push(new THREE.Vector3(0.25 * s, 1.07, 2.27).applyMatrix4(rootW).applyMatrix4(inv));
+    for (const s of [-1, 1]) eyeLocal.push(new THREE.Vector3(0.5 * s, 0.7, 2.47).applyMatrix4(rootW).applyMatrix4(inv));
   }
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: '#ffffff', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
   sprite.name = 'shellfatherEyeGlow';
@@ -159,33 +161,21 @@ export async function buildTortoise(ctx, { splash } = {}) {
       const u = sm(T.span[0], T.span[1], focusX);
       const F = T.far, N = T.near;
       lift += (liftTarget - lift) * Math.min(1, dt / Math.max(0.4, liftT * 0.35));
-      const bob = Math.sin(t * 0.42) * 0.35 + Math.sin(t * 0.23 + 1.3) * 0.25;
-      {
-        const fr = T.frame, p = Math.atan2(fr.height - fr.lookHeight, fr.distance), ty = Math.tan(fr.fov * DEG / 2);
-        const nx = lerp(F.ndc[0], N.ndc[0], u), ny = lerp(F.ndc[1], N.ndc[1], u), D = lerp(F.dist, N.dist, u);
-        // dir = right * nx*tx + up * ny*ty + forward, camera pitched down by p
-        const dx = nx * ty * fr.aspect, dy = ny * ty * Math.cos(p) - Math.sin(p), dz = -ny * ty * Math.sin(p) - Math.cos(p);
-        const k = D / Math.hypot(dx, dz);
-        target.set(focusX + dx * k, fr.height + dy * k + bob + lift * 1.5, fr.distance + dz * k);
-      }
-      neckG.rotation.y = (lerp(F.yaw, N.yaw, u) + Math.sin(t * 0.13) * 4 + (sway || 0) * 20) * DEG;
+      const S = lerp(F.S, N.S, u);
+      neckG.scale.setScalar(S);
+      // the whole beast heaves gently in the swell (the shell is afloat) — rig root rides the lake line
+      const heave = Math.sin(t * 0.42) * 0.25 + Math.sin(t * 0.23 + 1.3) * 0.18;
+      neckG.position.set(focusX + lerp(F.ox, N.ox, u), -1.0 - T.waterZ * S + heave, lerp(F.z, N.z, u));
+      neckG.rotation.y = (lerp(F.yaw, N.yaw, u) + Math.sin(t * 0.13) * 1.5 + (sway || 0) * 8) * DEG;
       const br = Math.sin(t * 0.42) * 0.5 + Math.sin(t * 0.23 + 1.3) * 0.5;
       for (const [name, [p, y]] of Object.entries(T.turn)) {
         const b = bones[name]; if (!b) continue;
         const k = name === 'head' ? 1.4 : 1;
-        const pitch = (p + br * 1.6 * k - lift * (name === 'neck_1' ? 8 : name === 'neck_3' ? -6 : 0)) * DEG;
-        const yaw = (y + Math.sin(t * 0.17 + k) * 3 * k) * DEG;
+        const pitch = (p + br * 1.2 * k - lift * (name === 'neck_2' ? 3 : name === 'head' ? -3 : 0)) * DEG;
+        const yaw = (y + Math.sin(t * 0.17 + k) * 2.5 * k) * DEG;
         e.set(pitch, 0, yaw); q.setFromEuler(e);
         b.quaternion.copy(rest[name]).multiply(q);
       }
-      // move the rig so the head bone lands on the target (one correction per frame converges; first frame: several)
-      for (let it = 0; it < (inited ? 1 : 4); it++) {
-        neckG.updateMatrixWorld(true);
-        if (!bones.head) break;
-        bones.head.getWorldPosition(hw);
-        neckG.position.add(cp.copy(target).sub(hw));
-      }
-      inited = true;
       neckG.updateMatrixWorld(true);
       if (bones.head) bones.head.getWorldPosition(api.headWorld);
       // ---- blink every 3–7 s (lids are geometry; the glow shuts off + the sprite squashes)
@@ -199,9 +189,9 @@ export async function buildTortoise(ctx, { splash } = {}) {
         const eye = a.distanceToSquared(camera.position) < b.distanceToSquared(camera.position) ? a : b;
         const toCam = cp.copy(camera.position).sub(eye); const D = toCam.length();
         sprite.position.copy(eye).addScaledVector(toCam, 2.2 / D);
-        const s = T.S * 0.75 * (0.8 + 0.2 * Math.sin(t * 2.1));
+        const s = neckG.scale.x * (T.eyeGlow || 0.32) * (0.8 + 0.2 * Math.sin(t * 2.1));
         sprite.scale.set(s, s * (0.12 + 0.88 * open), 1);
-        sprite.material.opacity = 0.9 * open;
+        sprite.material.opacity = 0.55 * open;
       }
       // ---- foreground leg stroke
       if (leg) {
@@ -215,11 +205,11 @@ export async function buildTortoise(ctx, { splash } = {}) {
         else if (ph < 0.56) { const s = sm(0.12, 0.56, ph); fx = xs + lerp(L.dx0, L.dx1, s); fy = L.peak - 0.45 * Math.sin(s * Math.PI) + 0.12 * Math.sin(ph * 40); }
         else if (ph < 0.66) { const s = sm(0.56, 0.66, ph); fx = xs + L.dx1 - 0.6 * s; fy = lerp(L.peak, -5.0, s); }
         else { fx = xs + L.dx1; fy = -6; }
-        const sh = vX.set(fx + 2.5, L.shoulder[1], L.shoulder[2]);
+        const sh = vX.set(fx + L.shoulder[0], fy + L.shoulder[1], L.z + L.shoulder[2]);
         leg.foot.set(fx, fy, L.z);
         // orient: local −Y (leg axis) → shoulder→foot, local +Z (claws) → world −X (raking back) tilted toward camera
         vY.copy(sh).sub(leg.foot).normalize();                     // local +Y = foot → shoulder
-        vZ.set(-1, 0.2, 0.55).addScaledVector(vY, -vY.dot(vZ.set(-1, 0.2, 0.55))).normalize();
+        vZ.set(-1, -0.1, 0.4).addScaledVector(vY, -vY.dot(vZ.set(-1, -0.1, 0.4))).normalize();
         const vx2 = new THREE.Vector3().crossVectors(vY, vZ).normalize();
         mBasis.makeBasis(vx2, vY, vZ);
         leg.pivot.quaternion.setFromRotationMatrix(mBasis);
@@ -228,8 +218,8 @@ export async function buildTortoise(ctx, { splash } = {}) {
         leg.pivot.visible = fy > -5.5;
         // splashes crossing the surface
         const wy = -1.0;
-        if (splash && leg.prevY < wy + 0.1 && fy >= wy + 0.1) splash(fx, wy + 0.1, L.z, 2.4);
-        if (splash && leg.prevY > wy + 0.1 && fy <= wy + 0.1) splash(fx, wy + 0.1, L.z, 3.0);
+        if (splash && leg.prevY < wy + 0.1 && fy >= wy + 0.1) splash(fx, wy + 0.1, L.z, 1.2);
+        if (splash && leg.prevY > wy + 0.1 && fy <= wy + 0.1) splash(fx, wy + 0.1, L.z, 1.3);
         if (splash && ph > 0.14 && ph < 0.56 && fy < 0.6 && Math.floor(t * 5) !== Math.floor((t - dt) * 5)) splash(fx + 0.8, wy + 0.1, L.z - 0.3, 0.9);
         leg.prevY = fy;
       }

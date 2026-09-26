@@ -3,12 +3,14 @@
   "title": "Stage 2: Shellback Crossing",
   "wave": "B",
   "status": "critic",
-  "iter": 4,
-  "score": 5.3,
+  "iter": 5,
+  "score": 5.5,
   "verdict": "FAIL",
-  "gap": "Screen 0 (the very first belt screen players see) has zero tortoise cue at all -- just domed hex plates, huts and water, indistinguishable from a paddy-field hillside; and where the head IS visible (screens 1-3) it reads as a pale, eyeless-lidded worm/snake poking up behind a hut roof, not an anatomically connected tortoise head -- no visible neck-to-shell connection, no legs in frame, proportions too slender/serpentine for a colossal chelonian.",
+  "gap": "The colossal tortoise is still not the thing you stand on: the head/neck (grey, flat-lit, half under the P2 HUD) floats top-right behind a hut as a separate animal in the lake, with no visible join to the deck, while the belt plates read as terraced paddy/cheese-wheel mounds; and on screen 0 the 5-claw foreleg sits in the lower-right lane for the whole 2 s clip, occluding fighters. Make the neck visibly emerge from the SAME carapace the heroes stand on (continuous shell rim leading into the neck in-frame) and keep the leg out of the playable lane.",
   "note": "r4 redirected staging: belt on the crest, water both sides, huge domed ringed scutes, head always in frame (rim-lit, glowing blinking eye), foreground leg rake",
   "shots": [
+    "progress/shots/stage2-env/critic-r5/tour/scr1.png",
+    "progress/shots/stage2-env/r5/tour/grid.png",
     "progress/shots/stage2-env/critic-r4/scr1_final.png",
     "progress/shots/stage2-env/r4/grid.png",
     "progress/shots/stage2-env/critic-r3/scr2.png",
@@ -19,6 +21,8 @@
     "progress/shots/stage2-env/r1/grid.png"
   ],
   "clips": [
+    "progress/shots/stage2-env/critic-r5/clip/clip.mp4",
+    "progress/shots/stage2-env/r5/clip/clip.mp4",
     "progress/shots/stage2-env/r4/clip/clip.mp4",
     "progress/shots/stage2-env/critic-r3/clip/clip.mp4",
     "progress/shots/stage2-env/r3/clip/clip.mp4",
@@ -58,8 +62,16 @@
       "verdict": "FAIL",
       "gap": "Screen 0 (the very first belt screen players see) has zero tortoise cue at all -- just domed hex plates, huts and water, indistinguishable from a paddy-field hillside; and where the head IS visible (screens 1-3) it reads as a pale, eyeless-lidded worm/snake poking up behind a hut roof, not an anatomically connected tortoise head -- no visible neck-to-shell connection, no legs in frame, proportions too slender/serpentine for a colossal chelonian.",
       "shot": "progress/shots/stage2-env/critic-r4/scr1_final.png"
+    },
+    {
+      "t": "2026-09-26T06:24:28.709Z",
+      "iter": 5,
+      "score": 5.5,
+      "verdict": "FAIL",
+      "gap": "The colossal tortoise is still not the thing you stand on: the head/neck (grey, flat-lit, half under the P2 HUD) floats top-right behind a hut as a separate animal in the lake, with no visible join to the deck, while the belt plates read as terraced paddy/cheese-wheel mounds; and on screen 0 the 5-claw foreleg sits in the lower-right lane for the whole 2 s clip, occluding fighters. Make the neck visibly emerge from the SAME carapace the heroes stand on (continuous shell rim leading into the neck in-frame) and keep the leg out of the playable lane.",
+      "shot": "progress/shots/stage2-env/critic-r5/tour/scr1.png"
     }
   ],
   "created": "2026-09-25T07:47:54.055Z",
-  "updated": "2026-09-26T01:00:18.965Z"
+  "updated": "2026-09-26T06:24:28.709Z"
 }

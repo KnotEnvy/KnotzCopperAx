@@ -93,3 +93,40 @@
   (shot r2/crowd/sheet.png, clip r2/crowd/clip.mp4). Private vite 5179 STOPPED. Views used 4.
   Next ideas: ogre grab/toss distinct beat once art lands; stage2 skeleton at x30 has foreground tortoise/splash
   occlusion (consider STAGE_AT stage2 → ~40 after checking).
+
+## ROUND 3 (tank threat: "knight never lands a hit")
+- R3 S1: private vite 5186 (scratchpad/vite.ai3.config.mjs, PID 89788). Runner scratchpad/bal3.sh <tag> <ids..> →
+  progress/shots/enemies-ai/r3/bal_<tag>_<id>. BASELINE 40 s (per hero-min hits/dmg; type [attacks,hits,dmg,kos]):
+  knight(2 knights) 6/96 knight[8,4,64,2] · crowd 13.5/93 knight[4,2] skel[3,3] maraud[3,1] viper[3,3] ·
+  marauder 15/87.5 [13,10] · skeleton 13.5/64.9 [14,9] crumble 8/reas 6 · ogre 9/99 [8,6] · viper 18/70 [27,12].
+  => critic's "knight 3 attacks / 0 hits" does NOT reproduce as 0 hits (2/4 in crowd), but the real gap is the
+  same: knights attack far too rarely (4/40 s in crowd, 8/40 s for two knights solo) — starved by eliteCap/threatCap
+  and cooldown [120,190]. Plan: tank token priority (starved tank pre-empts a grunt holder + reserves the strike),
+  knight cooldown/tracking/depth boxes up; keep crowd ≤ 90 dmg.
+- R3 S2 WRITTEN: CrowdDirector tank priority (isTank threat≥2.5 / def.tank; STARVE 80 → preempt non-swinging
+  lower holder via new tokens.preempt hook (AISystem wires it), bypass threatCap, RESERVE 110-tick strike reserve;
+  stats.tankPriority). Knight: ai cooldown [66,118] aggr 0.55 depthTol 0.55 spacing 2.6; sweep/thrust startup armour
+  (<9 dmg), tracking 1.6/1.8/1.4, deeper boxes (sweep d1.35, thrust d0.75, chop d1.05); sweep/thrust/counter dmg 14,
+  chop 16. ai_balance: per-type `grabs`. Results 60 s: crowd 8/70.9 knight[6,2] maraud[5,3] viper[5,1] skel[4,2];
+  knight 5/72 [14,5]; ogre 8/90 [12,8, grabs 2]. Knight probe (scratchpad/knight_probe.mjs): misses = hero dodge or
+  heavy-interrupted chop (fair). Frequency limiter now = heat governor (dmgPerMin), by design.
+- R3 S3 RESULTS (60 s): crowd 11/73.1 knight[6,2] maraud[4,4] viper[6,2] skel[5,3] (2nd run, consistent) · coop
+  15.5/74.4 · camp: steal 1 + escape 1 · thief: spills 3, escapes 2 (loot flow OK). 0 page/console errors.
+  CAPTURE r3/crowd sheet+clip DONE (stage1 burning village, 0 err, 150 draws, looked good). GPU is shared → 240-frame
+  capture ≈ 19 min! Use short event-triggered clips: scratchpad/event_clip.mjs (EV_TYPE/EV_ACTOR/EV_N/EV_MAX).
+  r3/ogre 240-frame capture was left running (orphan). Views used 1.
+- R3 FINAL: sanity clips — r3/skeleton (crumble event clip; probe scratchpad/skel_probe.mjs: crumble→reform in 151
+  ticks, max 2 reforms then dead ✔), r3/ogre_grab (grab→overhead lift→toss ✔; ogres look pale/washed — art-owned),
+  thief loot flow ✔ (spills 3 / escapes 2; camp steal+escape). Progress → critic iter 3 (shot r3/crowd/sheet.png,
+  clip r3/crowd/clip.mp4). Private vite 5186 STOPPED. Views used 3. Orphan r3/ogre 240-frame capture (no mp4).
+
+## CRITIC r3 (2026-09-26)
+- Fresh 60f captures (served by the already-running vite on 5193 = another agent's vite.gorrim config, same project tree; my own vite failed strictPort and never ran; nothing killed) → progress/shots/enemies-ai/critic-r3/<id> for brawl crowd knight ogre
+  skeleton thief camp marauder viper coop tokens duel: 0 page/console errors each. Balance 40 s per hero-min hits/dmg:
+  crowd 10.5/88.1 (heatPeak 2.51, knight[4,2]) · knight 4.5/66 [10,3,44,3] · ogre 7.5/82.5 [8,5] grabs 1 · skeleton
+  13.5/64.9 crum 8/reas 6 · marauder 9/55 · viper 18/70 · coop 15/65 · thief spill 4/esc 2 · camp steal 1/esc 1.
+- Knight gap FIXED (knight sheet: halberd knockdown, pincer from both sides, waits on downed hero = fair).
+- Blind vs sor4_crowd-brawl + ga-arc_s1_forest-2p: ours below SoR4, ~equal/below GA. FAIL avg 6.67.
+- GAP: contact spacing — attackers stack on one point/side (viper tiles 3-6, coop/crowd tiles 9-12).
+  Secondary: ogre knocked flat by light string (no tank feel), support ogre parked half off-screen; camp hero stands
+  in combat stance in burning village (no sleeping/campfire night staging); skeleton showcase fight hidden behind hut.

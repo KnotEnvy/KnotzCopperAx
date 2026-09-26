@@ -3,12 +3,14 @@
   "title": "Hero: Gorrim Knotbeard (Blender)",
   "wave": "B",
   "status": "critic",
-  "iter": 3,
-  "score": 5.7,
+  "iter": 4,
+  "score": 6.8,
   "verdict": "FAIL",
-  "gap": "In any non-frontal view (three-quarter, and likely most cutscene/combat camera angles) the brow, nose bridge and near eye fuse into one undifferentiated pink-red lump with no socket or bridge definition -- the near eye nearly disappears into the mass and the face reads as melted/monstrous rather than a heroic dwarf. Model a real brow ridge with a defined supraorbital groove separating it from the nose, and sculpt the nose as its own volume (bridge + separate ala/wings) so both eyes stay legibly separate from surrounding flesh at 3/4 and profile angles, not just head-on.",
-  "note": "RELEASE: hero_gorrim.glb 26.9k tris 4.3MB validate OK, stretch QA bad 0; weapon_copperax 2.9k; engine skinCheck walk max 3 / light_1 max 21 (kilt chain seams only, body 0). r2 todo: face (mouth mail hole, one eye hidden), camo-looking fur, horn tip facets, mail too bright in stage",
+  "gap": "Face mouth region: a flat near-black horizontal slot/plate spans the full width between nose base and moustache top (nw_face-front), and the beard below reads as a lumpy clay blob with no strand/lock flow, so at portrait range the face reads as a nose sitting on a mail slot on a sponge. Replace the slot with a warm-shaded moustache root/upper-lip overlap and give the beard carded lock groups with strand-direction normals.",
+  "note": "r4: 2 separate brows, bare glabella, dorsum ridge + alar/nasofacial creases, deeper canthus/supraorbital groove, bigger open eyes, cool shadow skin painter",
   "shots": [
+    "progress/shots/hero-gorrim/r4critic/v_-35/shot.png",
+    "progress/shots/hero-gorrim/r4/face_trio.png",
     "progress/shots/hero-gorrim/r3critic/three-quarter/shot.png",
     "progress/shots/hero-gorrim/r2critic/eng_walk/shot.png",
     "progress/shots/critic/hero-gorrim-r1/viewer_3q/shot.png",
@@ -39,8 +41,16 @@
       "verdict": "FAIL",
       "gap": "In any non-frontal view (three-quarter, and likely most cutscene/combat camera angles) the brow, nose bridge and near eye fuse into one undifferentiated pink-red lump with no socket or bridge definition -- the near eye nearly disappears into the mass and the face reads as melted/monstrous rather than a heroic dwarf. Model a real brow ridge with a defined supraorbital groove separating it from the nose, and sculpt the nose as its own volume (bridge + separate ala/wings) so both eyes stay legibly separate from surrounding flesh at 3/4 and profile angles, not just head-on.",
       "shot": "progress/shots/hero-gorrim/r3critic/three-quarter/shot.png"
+    },
+    {
+      "t": "2026-09-26T08:54:03.011Z",
+      "iter": 4,
+      "score": 6.8,
+      "verdict": "FAIL",
+      "gap": "Face mouth region: a flat near-black horizontal slot/plate spans the full width between nose base and moustache top (nw_face-front), and the beard below reads as a lumpy clay blob with no strand/lock flow, so at portrait range the face reads as a nose sitting on a mail slot on a sponge. Replace the slot with a warm-shaded moustache root/upper-lip overlap and give the beard carded lock groups with strand-direction normals.",
+      "shot": "progress/shots/hero-gorrim/r4critic/v_-35/shot.png"
     }
   ],
   "created": "2026-09-24T18:14:45.615Z",
-  "updated": "2026-09-26T00:11:48.178Z"
+  "updated": "2026-09-26T08:54:03.011Z"
 }

@@ -2,15 +2,33 @@
   "id": "enemies-art-2",
   "title": "Enemies art 2: Grave Skeleton + Hollow Knight",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 1,
-  "score": null,
-  "verdict": null,
-  "gap": "",
-  "note": "session 1: plan + skeleton build script",
-  "shots": [],
+  "score": 5.83,
+  "verdict": "FAIL",
+  "gap": "In-game (Stage 1 dusk) the Hollow Knight plate renders as flat chalk-white/lavender with no metal response, and it has the same value as the skeleton bone. All 5 enemies merge into one white blob and silver/red/gold rank reads only from small tabard patches. Rebalance plate steel for the stage lighting: darker albedo value (~0.45-0.55 linear), higher roughness, env-reflection contrast. Give each rank a large readable colour mass (red/gold plate enamel or pauldrons, not only the tabard). Verify in a stage lineup still where skeleton and knights separate at a glance.",
+  "note": "r1 shipped: skeleton white/purple (11.4k/13.3k tris), knight silver/red/gold (13.2-13.3k), bone sword + halberd; in-game skinCheck 0 on all 5, 0 page errors",
+  "shots": [
+    "progress/shots/enemies-art-2/critic-r1/ingame/lineup2.png",
+    "progress/shots/enemies-art-2/r3/ingame_lineup/lineup2.png",
+    "progress/shots/enemies-art-2/r3/e_skel_purple/sheet.png",
+    "progress/shots/enemies-art-2/r3/e_skel_white/sheet.png",
+    "progress/shots/enemies-art-2/r1/e_knight_silver/sheet.png",
+    "progress/shots/enemies-art-2/r3/e_knight_red/sheet.png",
+    "progress/shots/enemies-art-2/r3/e_knight_gold/sheet.png",
+    "progress/shots/enemies-art-2/r3/v_skel_purple_34/shot.png"
+  ],
   "clips": [],
-  "history": [],
+  "history": [
+    {
+      "t": "2026-09-26T07:05:33.469Z",
+      "iter": 1,
+      "score": 5.83,
+      "verdict": "FAIL",
+      "gap": "In-game (Stage 1 dusk) the Hollow Knight plate renders as flat chalk-white/lavender with no metal response, and it has the same value as the skeleton bone. All 5 enemies merge into one white blob and silver/red/gold rank reads only from small tabard patches. Rebalance plate steel for the stage lighting: darker albedo value (~0.45-0.55 linear), higher roughness, env-reflection contrast. Give each rank a large readable colour mass (red/gold plate enamel or pauldrons, not only the tabard). Verify in a stage lineup still where skeleton and knights separate at a glance.",
+      "shot": "progress/shots/enemies-art-2/critic-r1/ingame/lineup2.png"
+    }
+  ],
   "created": "2026-09-26T00:01:31.435Z",
-  "updated": "2026-09-26T00:15:55.391Z"
+  "updated": "2026-09-26T07:05:33.469Z"
 }

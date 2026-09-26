@@ -60,8 +60,10 @@ GORRIM = dict(
 )
 STYLE = dict(muscle=1.38, defin=0.55, fat=0.35, chest=1.32, lats=1.12, traps=1.3, waist=1.28, delts=1.3, arm=1.28,
              forearm=1.62, neck=1.35,
-             brow=1.45, jaw=1.2, scowl=1.1, cheek=1.18, chin=1.1, nose_bump=1.5, squint=1.25, nose_len=1.12,
-             nose_w=1.55, lip=1.1, mouth_w=1.08, eye=1.02, skull_w=1.06, skull_h=1.0, ear=1.05, fem=0.0)
+             # r4: brow 1.45->1.3, nose_bump 1.5->1.15 (brow bar + bridge bump fused into one lump at 3/4),
+             # eye 1.02->1.12 / squint 1.25->1.08 (beady, near eye vanished at 3/4)
+             brow=1.3, jaw=1.2, scowl=1.1, cheek=1.18, chin=1.1, nose_bump=1.15, squint=1.08, nose_len=1.12,
+             nose_w=1.55, lip=1.1, mouth_w=1.08, eye=1.12, skull_w=1.06, skull_h=1.0, ear=1.05, fem=0.0)
 MATERIALS = ["skin", "eye", "nail", "brow", "hair", "leather", "leather_dark", "bronze", "iron", "mail", "copper",
              "brass", "quilt", "fur", "horn", "cloth", "sole"]
 BEARD_MATS = ["mane", "brass"]
@@ -216,12 +218,32 @@ def dwarf_face(S, L, hi):
     dzn = hi["nose_dz"]
     tip = H(0, -0.1070 - 0.004 * (STYLE["nose_len"] - 1), -0.070 + dzn)
     S.add(Sphere(tip + V(0, 0.001, 0.001), 0.0128 * s), 0.008)                     # bulb
+    # r4: a distinct nose volume -- a narrow dorsum ridge proud of the cheek planes from the nasion to the bulb
+    S.add(RoundCone(H(0, -0.0945, -0.030), tip + V(0, 0.006, 0.010) * s, 0.0046 * s, 0.0068 * s), 0.004)
     for sx in (1, -1):
-        S.add(Sphere(H(sx * 0.0215, -0.093, -0.0755 + dzn), 0.0095 * s), 0.007)      # big alae
-        S.add(Ellipsoid(H(sx * 0.049, -0.071, -0.060), H.r(0.015, 0.011, 0.012)), 0.012)   # cheek apples (r2: lower)
-    S.paint(Union(Sphere(tip, 0.02 * s), Sphere(H(0.046, -0.078, -0.047), 0.022 * s),
-                  Sphere(H(-0.046, -0.078, -0.047), 0.022 * s), Sphere(H(0.08, 0.012, -0.032), 0.03 * s),
-                  Sphere(H(-0.08, 0.012, -0.032), 0.03 * s)), "blush", soft=0.02, value=1.0)
+        S.add(Sphere(H(sx * 0.0215, -0.093, -0.0755 + dzn), 0.0086 * s), 0.006)      # big alae (r4: 9.5->8.6 mm)
+        # r4: alar crease + nasofacial groove: the alae / bridge side separate from the cheek apple
+        S.sub(Capsule(H(sx * 0.0305, -0.0895, -0.0655 + dzn), H(sx * 0.0290, -0.0925, -0.0835 + dzn), 0.0016 * s),
+              0.0028 * s)
+        S.sub(Capsule(H(sx * 0.0170, -0.0870, -0.0300), H(sx * 0.0215, -0.0880, -0.0560), 0.0017 * s), 0.0045 * s)
+        # r4: medial canthus pocket between the bridge and the eye (well in front of the eyeball)
+        S.sub(Ellipsoid(H(sx * 0.0165, -0.0865, -0.0255), H.r(0.0045, 0.0050, 0.0070)), 0.004)
+        # r4: supraorbital groove -- a soft crease under the brow bar above the upper lid (outer 2/3 of the eye)
+        S.sub(Capsule(H(sx * 0.0230, -0.0830, -0.0115), H(sx * 0.0470, -0.0760, -0.0085), 0.0021 * s), 0.004 * s)
+        S.add(Ellipsoid(H(sx * 0.051, -0.069, -0.063), H.r(0.0145, 0.0105, 0.0115)), 0.011)  # cheek apples (r4: lower)
+    # r4: blush split -- the nose is the reddest mass, cheeks a half-strength flush low on the apple, ears warm
+    S.paint(Sphere(tip, 0.02 * s), "blush", soft=0.016, value=1.0)
+    S.paint(Union(Sphere(H(0.050, -0.074, -0.060), 0.019 * s), Sphere(H(-0.050, -0.074, -0.060), 0.019 * s)),
+            "blush", soft=0.02, value=0.55)
+    S.paint(Union(Sphere(H(0.08, 0.012, -0.032), 0.03 * s), Sphere(H(-0.08, 0.012, -0.032), 0.03 * s)),
+            "blush", soft=0.02, value=0.8)
+    # r4: cool shadow zones (painter p_skin_gorrim): eye sockets, under-brow, bridge sides, temples, under the nose
+    cool = [Sphere(e, hi["eye_r"] * 1.75) for e in hi["eyes"]]
+    for sx in (1, -1):
+        cool += [Capsule(H(sx * 0.0165, -0.086, -0.022), H(sx * 0.021, -0.089, -0.058), 0.006 * s),
+                 Ellipsoid(H(sx * 0.075, -0.040, 0.004), H.r(0.012, 0.02, 0.02))]
+    cool.append(Ellipsoid(H(0, -0.094, -0.087 + dzn), H.r(0.018, 0.008, 0.005)))
+    S.paint(Union(*cool, k=0.004), "cool", soft=0.01, value=1.0)
     dzm = hi["mouth_dz"]
     # r2: a full, pouting lower lip pushed forward so it reads under the moustache's centre V (no mouth pit)
     pout = Ellipsoid(H(0, -0.1065, -0.1125 + dzm), H.r(0.0165, 0.0085, 0.0058))
@@ -658,14 +680,16 @@ def beard_design(S_body, L, H, seed=29):
                   H(0.022, -0.1035, -0.0875), H(0.044, -0.0945, -0.0895)], [0.0065, 0.0068, 0.0068, 0.0068, 0.0065]))
     # ---- bushy brows: short clumps along the brow ridge sweeping up / outward
     for sx in (1, -1):
-        for i, x0 in enumerate((0.008, 0.02, 0.032, 0.045, 0.057)):
-            yb = -0.103 + 0.0006 * i * i * 1.3
-            raw = np.array([H(sx * x0, yb, -0.004 + 0.002 * i), H(sx * (x0 + 0.01), yb - 0.008, 0.008 + 0.002 * i),
-                            H(sx * (x0 + 0.019), yb - 0.006, 0.02 + 0.001 * i)])
+        # r4: two separate brows (bare glabella between them so the nose bridge reads up to the brow), tapering
+        # tufts that sweep OUT + up instead of one flat shelf across the face
+        for i, x0 in enumerate((0.0135, 0.0235, 0.0335, 0.0435, 0.053)):
+            yb = -0.1005 + 0.0006 * i * i * 1.3
+            raw = np.array([H(sx * x0, yb, -0.006 + 0.0015 * i), H(sx * (x0 + 0.011), yb - 0.004, 0.002 + 0.002 * i),
+                            H(sx * (x0 + 0.021), yb + 0.001, 0.009 + 0.0025 * i)])
             P, _ = anatomy.resample(raw, step=0.004)
             P[0] = S_body.project(P[:1], offset=-0.0015)[0]
-            P[1:] = _collide(S_body, P[1:], 0.0045)
-            clumps.append(dict(path=P, width=0.017 - 0.001 * i, thick=0.0085, root_dir=norm(P[0] - hc),
+            P[1:] = _collide(S_body, P[1:], 0.0035)
+            clumps.append(dict(path=P, width=0.0135 - 0.0008 * i, thick=0.0068, root_dir=norm(P[0] - hc),
                                normal=V(0, -1, 0.3)))
     n_face = len(clumps)
     # ---- braids: from each gather point down the chest / belly, 3 strands, tuft below the end ring
@@ -796,6 +820,7 @@ def beard_attrs(ob, meta, uv=False):
 #   verdigris gambeson ~18% / dark bear fur ~14%  >  near-black leather belt, bracers, boots, trousers ~8-11%.
 PAL = dict(
     skin=shaders.srgb(214, 138, 100), skin_warm=shaders.srgb(210, 92, 76), skin_cool=shaders.srgb(140, 100, 90),
+    skin_shadow=shaders.srgb(132, 86, 88),
     lips=shaders.srgb(150, 66, 58), scar=shaders.srgb(222, 160, 136), skin_rough=0.6,
     iris=shaders.srgb(70, 120, 150), sclera=shaders.srgb(224, 214, 200),
     hair=shaders.srgb(160, 50, 16), hair_tip=shaders.srgb(200, 86, 30), hair_hi=shaders.srgb(226, 128, 70),
@@ -905,7 +930,19 @@ def p_fur(c, pal):
     return shaders.out(c.n, rgb, np.clip(0.82 + 0.08 * st, 0.6, 0.95), 0.0)
 
 
-PAINTERS = {"mail": p_mail, "copper": p_copper, "brass": p_brass, "iron": p_iron, "quilt": p_quilt, "horn": p_horn,
+def p_skin_gorrim(c, pal):
+    """r4: lib skin + value/hue structure so brow, nose and cheek never merge into one red mass: concavities
+    and the painted 'cool' zones (sockets, bridge sides, under-brow, temples) go cooler + darker, ridges
+    (nose dorsum, cheek tops, brow) take a warm light."""
+    rgb, rough, metal, emit = shaders.p_skin(c, pal)
+    cool = c.paint("cool")
+    shade = pal["skin_shadow"]
+    rgb = shaders.mix(rgb, shade, np.clip(0.55 * cool + 0.35 * c.cav, 0, 0.75))
+    rgb = shaders.mix(rgb, rgb * np.array([1.07, 1.02, 0.9]), np.clip(0.5 * c.ridge, 0, 0.4) * (1 - cool))
+    return rgb, rough, metal, emit
+
+
+PAINTERS = {"skin": p_skin_gorrim, "mail": p_mail, "copper": p_copper, "brass": p_brass, "iron": p_iron, "quilt": p_quilt, "horn": p_horn,
             "mane": p_hair, "fur": p_fur}
 
 
