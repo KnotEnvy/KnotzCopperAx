@@ -166,6 +166,23 @@ export function textureCap(id, quality) {
   return cap;
 }
 
+// Off-main-thread resize (texResize.worker.js); null when workers are unavailable → main-thread fallback.
+let _tw = null, _twSeq = 0; const _twJobs = new Map();
+function resizeWorker() {
+  if (_tw !== null) return _tw || null;
+  try {
+    _tw = new Worker(new URL('./texResize.worker.js', import.meta.url), { type: 'module' });
+    _tw.onmessage = (e) => { const j = _twJobs.get(e.data.id); if (!j) return; _twJobs.delete(e.data.id); if (e.data.out) j.res(e.data.out); else j.rej(Object.assign(new Error(e.data.error || 'resize failed'), { bmp: e.data.bmp })); };
+    _tw.onerror = () => { for (const j of _twJobs.values()) j.rej(new Error('worker error')); _twJobs.clear(); _tw = false; };
+  } catch (e) { _tw = false; }
+  return _tw || null;
+}
+function resizeOff(im, w, h) {
+  const W = typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap ? resizeWorker() : null;
+  if (!W) return createImageBitmap(im, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  return new Promise((res, rej) => { const id = ++_twSeq; _twJobs.set(id, { res, rej }); W.postMessage({ id, bmp: im, w, h }, [im]); });
+}
+
 async function fitTextures(gltf, cap, id) {
   if (!cap || typeof createImageBitmap === 'undefined' || !gltf.textures && !gltf.parser) return;
   const texs = new Set();
@@ -175,10 +192,11 @@ async function fitTextures(gltf, cap, id) {
   await Promise.all([...bySource.entries()].map(async ([src, ts]) => {
     const im = src.data, k = cap / Math.max(im.width, im.height);
     try {
-      const bmp = await createImageBitmap(im, { resizeWidth: Math.max(1, Math.round(im.width * k)), resizeHeight: Math.max(1, Math.round(im.height * k)), resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+      const off = typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap && resizeWorker();
+      const bmp = await resizeOff(im, Math.max(1, Math.round(im.width * k)), Math.max(1, Math.round(im.height * k)));
       src.data = bmp; src.needsUpdate = true;
-      if (im.close) im.close();
-    } catch (e) { warnOnce(`texfit:${id}`, `texture downscale failed for ${id}: ${e && e.message}`); }
+      if (!off && im.close) im.close(); // (the worker path transferred + closed the original)
+    } catch (e) { if (e && e.bmp) src.data = e.bmp; warnOnce(`texfit:${id}`, `texture downscale failed for ${id}: ${e && e.message}`); }
   }));
 }
 

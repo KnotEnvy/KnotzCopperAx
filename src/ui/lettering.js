@@ -108,11 +108,70 @@ function layout(text, track) {
   return { byW, sd, width: Math.max(1, x - track) };
 }
 
+// perf-1650 r2: forge() no longer inlines the SVG into the page. An inline SVG with feSpecularLighting is re-rasterised
+// by the GPU process (RasterDecoder) every time anything in its tile changes, and the SMIL glint changed it EVERY frame:
+// at 1080p that raster ate ~50 % of the GPU-process main thread and halved the WebGL frame rate. Now the static
+// lettering is an <img> of the same SVG (rasterised once per size and cached), and the glint is a CSS transform
+// animation on a masked overlay (compositor-only, zero raster). Same pixels; forgeSVG() still returns the inline SVG.
+const _urls = new Map();
+const svgUrl = (svg) => { let u = _urls.get(svg); if (!u) { u = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`; if (_urls.size > 400) _urls.clear(); _urls.set(svg, u); } return u; };
+let _cssDone = false;
+function forgeCSS() {
+  if (_cssDone || typeof document === 'undefined') return;
+  _cssDone = true;
+  const st = document.createElement('style');
+  st.id = 'kca-forge-css';
+  st.textContent = `span.forge { position: relative; line-height: 0; }
+span.forge > img, img.forge-i { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+img.forge { object-fit: fill; }
+.forge-gl { position: absolute; inset: 0; overflow: hidden; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.forge-gl > b { position: absolute; left: 0; top: 0; width: 100%; height: 100%; will-change: transform;
+  background: linear-gradient(106deg, rgba(255,255,255,0) 45%, rgba(255,251,232,.95) 50%, rgba(255,255,255,0) 55%);
+  animation: kca-forge-glint var(--gd, 4.5s) linear infinite; transform: translateX(-110%); }
+@keyframes kca-forge-glint { 0% { transform: translateX(-110%); } 40% { transform: translateX(110%); } 100% { transform: translateX(110%); } }`;
+  (document.head || document.documentElement).appendChild(st);
+}
+
 /**
- * Forged SVG lettering. opts: { metal, height (css px, or null → 1em), track (units), glint (bool|seconds),
- * className, rim (units of dark rim), bevel (0..2), shadow (bool) }
+ * Forged lettering as page markup (an <img> of the SVG, + a compositor glint overlay when opts.glint). Same options
+ * and output size/CSS hooks (class "forge forge-<metal> <className>") as forgeSVG().
  */
 export function forge(text, opts = {}) {
+  forgeCSS();
+  const { metal = 'copper', glint = false, className = '', title = null } = opts;
+  const P = forgeParts(text, { ...opts, glint: false });
+  const label = (title || text).replace(/"/g, '');
+  const src = svgUrl(P.svg);
+  if (!glint) return `<img class="forge forge-${metal} ${className}" src="${src}" style="${P.style}" role="img" alt="" aria-label="${label}" draggable="false" decoding="sync">`;
+  const glintDur = typeof glint === 'number' ? glint : 4.5;
+  const mask = svgUrl(P.mask);
+  return `<span class="forge forge-${metal} ${className}" style="${P.style}" role="img" aria-label="${label}"><img class="forge-i" src="${src}" alt="" draggable="false" decoding="sync"><i class="forge-gl" style="-webkit-mask-image:url('${mask}');mask-image:url('${mask}');--gd:${glintDur}s"><b></b></i></span>`;
+}
+
+/** Glint-free SVG string + CSS size style + the glint mask SVG (shared by forge / forgeSVG). */
+function forgeParts(text, opts) {
+  const { metal = 'copper', height = null, track = 8, rim = 7, bevel = 1 } = opts;
+  const id = 'f'; // standalone image documents: fixed ids keep identical lettering byte-identical (one cached raster)
+  const { byW, sd, width } = layout(text, track);
+  const pad = rim + 4;
+  const H = 100 + pad * 2 + (opts.descender ? 12 : 0);
+  const vb = `${-pad} ${-pad} ${width + pad * 2} ${H}`;
+  const stops = (METALS[metal] || METALS.copper).map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('');
+  const strokes = (delta, attrs) => [...byW].map(([w, d]) => `<path d="${d}" stroke-width="${w + delta}" ${attrs}/>`).join('');
+  const common = 'fill="none" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"';
+  const ar = `aspect-ratio:${(width + pad * 2).toFixed(1)}/${H}`;
+  const style = height ? `height:${height}px;width:auto;${ar}` : ar;
+  const rimC = RIMS[metal] || '#2a1204';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${(width + pad * 2).toFixed(1)}" height="${H}" preserveAspectRatio="none"><defs><linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="100" gradientUnits="userSpaceOnUse">${stops}</linearGradient><clipPath id="${id}c"><rect x="${-pad}" y="0" width="${width + pad * 2}" height="100"/></clipPath><clipPath id="${id}o"><rect x="${-pad}" y="${-rim * 0.6}" width="${width + pad * 2}" height="${100 + rim * 1.2}"/></clipPath><filter id="${id}b" x="-5%" y="-10%" width="110%" height="120%"><feGaussianBlur in="SourceAlpha" stdDeviation="${1.6 * bevel}" result="bl"/><feSpecularLighting in="bl" surfaceScale="${3.2 * bevel}" specularConstant="1.05" specularExponent="18" lighting-color="#fff4dc" result="sp"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="spc"/><feComposite in="SourceGraphic" in2="spc" operator="arithmetic" k1="0" k2="1" k3="0.85" k4="0"/></filter></defs><g clip-path="url(#${id}o)" stroke="${rimC}">${strokes(rim * 2, common)}<path d="${sd}" fill="${rimC}" stroke-width="${rim * 2}" stroke-linejoin="miter"/></g><g clip-path="url(#${id}c)" filter="url(#${id}b)"><g stroke="url(#${id}m)">${strokes(0, common)}</g><path d="${sd}" fill="url(#${id}m)"/></g></svg>`;
+  const mask = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${(width + pad * 2).toFixed(1)}" height="${H}" preserveAspectRatio="none"><defs><clipPath id="c"><rect x="${-pad}" y="0" width="${width + pad * 2}" height="100"/></clipPath></defs><g clip-path="url(#c)" stroke="#fff">${strokes(-3, common)}<path d="${sd}" fill="#fff"/></g></svg>`;
+  return { svg, mask, style };
+}
+
+/**
+ * Forged SVG lettering (inline <svg>, kept for tools/showcases). opts: { metal, height (css px, or null → 1em),
+ * track (units), glint (bool|seconds), className, rim (units of dark rim), bevel (0..2), shadow (bool) }
+ */
+export function forgeSVG(text, opts = {}) {
   const { metal = 'copper', height = null, track = 8, glint = false, className = '', rim = 7, bevel = 1, title = null } = opts;
   const id = `fg${++uid}`;
   const { byW, sd, width } = layout(text, track);

@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import {
   EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode,
-  VignetteEffect, SMAAEffect, SMAAPreset, Effect, BlendFunction, ChromaticAberrationEffect,
+  VignetteEffect, SMAAEffect, SMAAPreset, Effect, EffectAttribute, BlendFunction, ChromaticAberrationEffect,
 } from 'postprocessing';
 
 const EXPOSURE_FRAG = /* glsl */`
@@ -28,6 +28,31 @@ class ExposureEffect extends Effect {
       blendFunction: BlendFunction.SRC,
       uniforms: new Map([['exposure', new THREE.Uniform(1)], ['flashColor', new THREE.Uniform(new THREE.Color(1, 1, 1))], ['flash', new THREE.Uniform(0)]]),
     });
+  }
+}
+
+// perf-1650 r2: contrast-adaptive sharpen for reduced internal resolution (Low's 0.8 render scale, High's dynamic
+// resolution under load). The browser upscales the canvas bilinearly; sharpening the low-res frame first keeps edges
+// crisp. amount = 0 at native resolution (uniform branch: ~free, no program switch when DRS moves).
+const SHARPEN_FRAG = /* glsl */`
+uniform float amount;
+void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
+  if (amount <= 0.0) { outputColor = inputColor; return; }
+  vec3 c = inputColor.rgb;
+  vec3 n = texture2D(inputBuffer, uv + vec2(0.0, texelSize.y)).rgb;
+  vec3 s = texture2D(inputBuffer, uv - vec2(0.0, texelSize.y)).rgb;
+  vec3 e = texture2D(inputBuffer, uv + vec2(texelSize.x, 0.0)).rgb;
+  vec3 w = texture2D(inputBuffer, uv - vec2(texelSize.x, 0.0)).rgb;
+  vec3 mn = min(c, min(min(n, s), min(e, w))), mx = max(c, max(max(n, s), max(e, w)));
+  // CAS-style: sharpen less where the local contrast is already high (no halos on hard edges / HDR highlights)
+  vec3 k = sqrt(clamp(min(mn, 2.0 - mx) / max(mx, vec3(1e-4)), 0.0, 1.0)) * amount;
+  vec3 r = c + (4.0 * c - (n + s + e + w)) * k * 0.25;
+  outputColor = vec4(clamp(r, mn, mx), inputColor.a);
+}`;
+
+class SharpenEffect extends Effect {
+  constructor() {
+    super('SharpenEffect', SHARPEN_FRAG, { blendFunction: BlendFunction.SRC, attributes: EffectAttribute.CONVOLUTION, uniforms: new Map([['amount', new THREE.Uniform(0)]]) });
   }
 }
 
@@ -116,7 +141,8 @@ export class PostFX {
     this.grade = new GradeEffect();
     this.vignette = new VignetteEffect({ offset: LOOK_DEFAULTS.vignette.offset, darkness: LOOK_DEFAULTS.vignette.darkness });
     this.ca = new ChromaticAberrationEffect({ offset: new THREE.Vector2(0, 0), radialModulation: true, modulationOffset: 0.3 });
-    const fx = [this.exposureFx];
+    this.sharpen = new SharpenEffect();
+    const fx = [this.sharpen, this.exposureFx];
     if (quality.bloom) fx.push(this.bloom);
     fx.push(this.tonemap, this.grade, this.vignette);
     // The CA pulse pass sits BEFORE the main pass (it works fine on HDR input) so the pass that renders to screen
@@ -134,6 +160,9 @@ export class PostFX {
     }
     this._pulse = null;
   }
+
+  /** Sharpen strength for the current internal resolution scale (1 = native → off). */
+  setUpscale(scale) { this.sharpen.uniforms.get('amount').value = scale >= 0.99 ? 0 : Math.min(0.7, (1 - scale) * 2.6); }
 
   get exposure() { return this.exposureFx.uniforms.get('exposure').value; }
   set exposure(v) { this.exposureFx.uniforms.get('exposure').value = v; }

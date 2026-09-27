@@ -72,7 +72,9 @@ const t0 = Date.now();
 const browser = await chromium.launch({
   headless: true,
   channel: 'msedge',
-  args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'],
+  args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
+    // KCA_UNCAP=1 (perf-1650): no vsync / no rAF cap → frame time = real GPU/CPU throughput (A/B cost tables; use &fpscap=0)
+    ...(process.env.KCA_UNCAP === '1' ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : [])],
 });
 const context = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
 const page = await context.newPage();

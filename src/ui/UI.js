@@ -64,6 +64,14 @@ export class UI {
 
   /** Stage title card: kicker ('STAGE 1') over the forged stage name. opts.big = the GAME OVER treatment. */
   card(title, subtitle = '', seconds = 2.6, opts = {}) {
+    // perf-1650: the stage prewarm (assets/prewarm.js) builds + rasters this exact card under the loading curtain;
+    // reuse that element (restart its animation) instead of paying a fresh first raster the moment the curtain lifts
+    const w = this._card;
+    if (w && w.dataset.warm === '1' && !opts.big && w.dataset.title === String(title) && w.dataset.sub === String(subtitle)) {
+      delete w.dataset.warm; w.dataset.life = String(seconds); w.dataset.t = '0'; w.style.zIndex = '';
+      w.classList.remove('in'); void w.offsetWidth; requestAnimationFrame(() => w.classList.add('in'));
+      return w;
+    }
     if (this._card) this._card.remove();
     const el = document.createElement('div');
     el.className = 'kca-card' + (opts.big ? ' big' : '');

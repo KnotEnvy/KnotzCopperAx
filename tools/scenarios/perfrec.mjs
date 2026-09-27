@@ -150,7 +150,7 @@ export default async (api) => {
 };
 
 /** CPU profile → busy runs > 50 ms with their top inclusive functions. */
-function attribute(profile) {
+export function attribute(profile) {
   const byId = new Map(); for (const n of profile.nodes) byId.set(n.id, n);
   const parent = new Map(); for (const n of profile.nodes) for (const c of n.children || []) parent.set(c, n.id);
   const label = (n) => { const f = n.callFrame; const u = (f.url || '').replace(/^.*\/(src|node_modules|@fs)\//, '$1/').replace(/\?.*$/, ''); return `${f.functionName || '(anon)'} ${u}:${f.lineNumber + 1}`; };
@@ -165,7 +165,7 @@ function attribute(profile) {
   }
   if (cur) runs.push(cur);
   const out = [];
-  for (const r of runs.filter((x) => x.t1 - x.t0 > 50).sort((a, b) => (b.t1 - b.t0) - (a.t1 - a.t0)).slice(0, 6)) {
+  for (const r of runs.filter((x) => x.t1 - x.t0 > 50).sort((a, b) => (b.t1 - b.t0) - (a.t1 - a.t0)).slice(0, Number(process.env.ATTR_N || 6))) {
     const incl = new Map(), self = new Map();
     for (const id of r.samples) {
       const seen = new Set();

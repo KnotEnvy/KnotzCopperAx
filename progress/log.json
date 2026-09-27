@@ -1,5 +1,13 @@
 [
   {
+    "t": "2026-09-27T20:09:39.580Z",
+    "msg": "B19: perf r2 running SOLO (no parallel agents → no thermal throttling) with authority over scenery/spell/UI costs; target 60 fps @1080p High. Bosses r4 + camp r4 follow after perf QA."
+  },
+  {
+    "t": "2026-09-27T20:08:27.437Z",
+    "msg": "B18 perf r1: boss/stage-start freezes gone, 60 fps median @1600x900 High; 1080p High still GPU-bound in S2/S4/spells. Measurements were thermally throttled by parallel agents → perf r2 runs ALONE"
+  },
+  {
     "t": "2026-09-27T13:16:26.465Z",
     "msg": "B17: 2P completes on 3 continues; 1P narrowly fails at Morvane; boss-appearance longtasks 1–2.3 s + stage-reveal stalls; S3–S5 at 30 fps. B18: dedicated perf engineer, boss camera, camp thieves"
   },

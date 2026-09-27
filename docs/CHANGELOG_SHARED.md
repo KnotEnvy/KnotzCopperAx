@@ -88,3 +88,27 @@
   SVG as an `<img src="data:image/svg+xml,…">` or drawn to a canvas at the needed size) and animate the glint as a
   separate element/CSS transform + opacity (compositor-only); no animated clip-path over filtered content.
   Probe: `node tools/capture.mjs --realtime --host <yours> --url "/?mode=title&mute" --scenario tools/scenarios/revealtrace.mjs --out <dir>` (WP_STAGE=n).
+
+## 2026-09-27 — perf-1650 r2 (perf-only edits in non-owned files)
+- `src/ui/lettering.js` (UI): `forge()` now returns an `<img class="forge …">` of the same forged SVG (data URL, fixed
+  internal ids → identical lettering shares one cached raster) instead of an inline `<svg>`; `glint` becomes a
+  `<span class="forge …">` wrapper with the image + a CSS-transform glint overlay masked by the letter strokes
+  (compositor-only). Same class names / sizing hooks; `forgeSVG()` exports the old inline-SVG output. Why: the inline
+  SVG's feSpecularLighting filter was re-rasterized by the GPU process every frame (SMIL glint, HUD bar changes), ~50 %
+  of the GPU-process main thread at 1080p → halved WebGL fps.
+- `src/ui/styles.js` (UI): `will-change: transform` on `.kca-block i`, `.kca-bosshp .bar i`, `.kca-combo .bar`.
+- `tools/capture.mjs` (shared tool): env `KCA_UNCAP=1` adds `--disable-gpu-vsync --disable-frame-rate-limit`.
+- `src/ui/styles.js` (UI): `.kca-ui { will-change: transform }` — the UI gets its own compositor layer, so a WebGL canvas
+  resize (dynamic resolution step) no longer re-rasters the whole HUD with the page root.
+- `src/render/PostFX.js` (look-dev): new `SharpenEffect` (CAS-style, first in the main EffectPass, `amount` 0 at native
+  resolution) + `post.setUpscale(scale)` (Renderer calls it on resize with renderScale × DRS).
+- `src/core/config.js` (shared): `drsMin` High 0.85 → 0.72, Low 0.67 → 0.75 (fast-reacting DRS, see Renderer).
+- `src/levels/EnvKit.js` (levels): `groundTextures(o)` export (the cached textures `ground()` uses).
+- `src/levels/stages/bonus/env.js`, `src/levels/stages/bonus.js` (camp): `CAMP_GROUND` constant; camp module gains
+  `prefetch(game)` (pre-generates the ground textures + thief assets).
+- `src/assets/prewarm.js` (integration): `build()` awaits an optional `mod.prefetch(game)` of the stage module.
+- `src/game/Flow.js` (integration): tally `enter` calls `prefetchStage(next)` when the next arcade entry is a camp.
+- `src/ui/UI.js` (UI): `card()` reuses a card the stage prewarm pre-rastered under the curtain (`dataset.warm`, same
+  title/sub) — restarts its animation instead of building a second one.
+- `src/game/StageRunner.js` (integration): passes the stage card text/number to `prewarmStage({ card })`.
+- `src/ui/styles.js`: will-change on `.kca-card`, `.kca-card .main`, `.kca-boss .txt`, `.kca-combo .n/.r`.

@@ -263,6 +263,8 @@ function defaultStates() {
         const g = flow.game;
         g.ui.go(false);
         const rec = g.stats && g.stats.cur;
+        // perf-1650: build the camp's warm set while the tally is up (the map prefetches action stages)
+        { const nx = ARCADE_SEQUENCE[flow.seqIndex + 1]; if (nx && !isAction(nx)) prefetchStage(g, nx); }
         if (!rec) { flow.advance(); return; }
         const players = g.session.players.filter((p) => p.active).map((p) => p.index);
         await g.ui.show('tally', {

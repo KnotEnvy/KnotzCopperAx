@@ -13,6 +13,11 @@ export function mat(color, { rough = 0.85, metal = 0, map = null, normalMap = nu
 }
 
 /** Big textured ground strip covering the whole stage (plus margins). */
+/** The cached procedural textures ground() uses (perf-1650: lets a stage prefetch them before its build). */
+export function groundTextures({ scale = 6, seed = 2, contrast = 1.05, colorA = '#3a2a20', colorB = '#6a4a34', normalStrength = 1.1 } = {}) {
+  return { map: noiseTexture({ size: 512, scale, octaves: 5, seed, contrast, colorA, colorB }), nrm: normalFromNoise({ size: 256, scale: 16, octaves: 4, seed: seed + 3, strength: normalStrength }) };
+}
+
 export function ground(ctx, { x0 = -30, x1 = 120, z0 = -40, z1 = 12, colorA = '#3a2a20', colorB = '#6a4a34', scale = 6, seed = 2, repeat = 0.12, normalStrength = 1.1, rough = 0.95, contrast = 1.05 } = {}) {
   const w = x1 - x0, d = z1 - z0;
   const map = noiseTexture({ size: 512, scale, octaves: 5, seed, contrast, colorA, colorB }).clone();

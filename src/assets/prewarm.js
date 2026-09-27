@@ -68,6 +68,7 @@ async function build(game, id) {
   const t0 = performance.now();
   const mod = await registries.stages.load(id);
   if (!mod) return { id, actors: [], ms: 0 };
+  if (mod.prefetch) { try { await mod.prefetch(game); } catch (e) { reportError('prewarm.prefetch', e); } }
   const list = await warmList(game, mod);
   const E = await enemiesMod();
   const actors = [];
@@ -161,7 +162,7 @@ export function warmCurtain(game, on, fadeMs = 380) {
 }
 
 /** Compile + upload everything the current stage will draw. Resolves when the stage may start. */
-export async function prewarmStage(game, { stage } = {}) {
+export async function prewarmStage(game, { stage, card = null } = {}) {
   const g = game;
   const R = g.renderer;
   if ((g.params && g.params.get && g.params.get('prewarm') === '0') || !R || !R.camera) { warmCurtain(g, false, 200); return null; }
@@ -170,6 +171,11 @@ export async function prewarmStage(game, { stage } = {}) {
   const rep = { id, actors: 0, forced: 0, compileMs: 0, frames: 0, audioMs: 0, totalMs: 0 };
   warmCurtain(g, true);
   g.warming = true; // renderer DRS ignores these frames
+  // perf-1650 r2: no LIVE frames from here until the controlled warm frames: the guard is switched off below, and a live
+  // draw of any program still linking in the background blocks the main thread in getProgramParameter until the link
+  // finishes (traced 3–7.7 s longtasks under the curtain at the camp / stage 2 on a hot laptop). Renderer.render skips
+  // frames while g.warmHold is set; compileAsync below waits (non-blocking) for every link before it is cleared.
+  g.warmHold = true;
   // perf-1650: the program guard (render/programGuard.js) must not hide warm objects whose programs are still linking
   // — the two real frames below exist precisely to DRAW everything once (ANGLE builds its D3D shader variants and
   // uploads textures at the first draw, not at compile), so they would otherwise be skipped and paid for mid-fight.
@@ -251,6 +257,7 @@ export async function prewarmStage(game, { stage } = {}) {
       finally { R.webgl.setRenderTarget(prevRT); if (vgrp) vgrp.visible = vgVis; }
       if (!cut) break;
     }
+    g.warmHold = false;
     // The real cut-in path once (its own camera, MSAA target, vfx hidden, shadows frozen), then a main frame with the
     // panel up — exactly what a T3+ spell does, so neither the inset render nor the panel links programs mid-spell.
     const ci = g.magic && g.magic.cutIn;
@@ -270,21 +277,50 @@ export async function prewarmStage(game, { stage } = {}) {
     if (caPass) caPass.enabled = caWas;
   } catch (e) { reportError('prewarm', e); }
   finally {
+    g.warmHold = false;
     if (guard) guard.enabled = guardWas;
     for (const o of unculled) o.frustumCulled = true;
     for (const o of forced) o.visible = false;
     if (group.parent) group.parent.remove(group);
     for (const c of [...group.children]) group.remove(c);
   }
+  // perf-1650 r2: the stage title card (and the boss intro band) are the first DOM content with big drop-shadow /
+  // blur / masked-glint filters. Chrome's GPU raster (Skia on ANGLE) compiles a shader program per new filter kind at
+  // FIRST raster — traced 0.15–0.9 s of CrGpuMain raster flush right after the curtain lifted. Show both cards here,
+  // under the curtain (same text → the lettering images are decoded too), let the settle loop below absorb the raster,
+  // then remove them; the real cards reuse the compiled Skia programs.
+  const warmCards = [];
+  try {
+    const ui = g.ui;
+    if (ui && ui.card && card && card[1]) { const el = ui.card(card[0] || '', card[1], 60); if (el) { el.style.zIndex = '-1'; warmCards.push(el); warmCards.stageCard = el; } }
+    // …and the HUD itself (player panels, stage plate): its first raster was the other big post-curtain stall
+    if (ui && ui.hud && ui.hud.show) { ui.hud.show(true); if (ui.hud.setStage && card) ui.hud.setStage(card[2] ?? null, card[3] || ''); warmCards.hud = ui.hud; }
+    // combo counter + GO arrow (first shown mid-fight, same first-raster cost): fill them in, reset after the settle
+    if (ui && ui.hud && ui.hud.combos && ui.hud.combos[0]) {
+      const c = ui.hud.combos[0], F = await import('../ui/lettering.js');
+      c.n.innerHTML = F.forge('12', { metal: 'ivory', track: 4 }); c.r.innerHTML = F.forge('A', { metal: 'gold', track: 6 }); c.el.classList.add('on');
+      warmCards.combo = c;
+    }
+    if (ui && ui.go) { ui.go(true); warmCards.go = ui; }
+    if (ui && ui.bossCard) { const el = ui.bossCard('WARM', 'warm', 60); if (el) { el.style.zIndex = '-1'; warmCards.push(el); } }
+  } catch (e) { reportError('prewarm.cards', e); }
   // Settle: the GPU process may still be linking/uploading (ANGLE finishes some work lazily at first draw). Keep the
   // curtain up while the live loop renders the stage until frames arrive steadily (12 in a row < 34 ms; cap 15 s).
   const s0 = performance.now();
   { let ok = 0, last = performance.now();
-    while (ok < 12 && performance.now() - s0 < 15000) {
+    while ((ok < 12 || (warmCards.length && performance.now() - s0 < 1000)) && performance.now() - s0 < 15000) { // cards: let the 0.7 s wipe finish
       await new Promise((r) => requestAnimationFrame(() => r()));
       const now = performance.now(); ok = now - last < 34 ? ok + 1 : 0; last = now;
     } }
   rep.settleMs = Math.round(performance.now() - s0);
+  for (const el of warmCards) {
+    if (el === warmCards.stageCard && g.ui && g.ui._card === el) { el.dataset.warm = '1'; el.dataset.t = '0'; el.dataset.life = '60'; el.classList.remove('in'); el.style.opacity = '0'; continue; } // kept for UI.card() reuse
+    try { el.remove(); } catch (e) { /* gone */ }
+  }
+  if (warmCards.combo) { const c = warmCards.combo; c.el.classList.remove('on'); c.n.innerHTML = ''; c.r.innerHTML = ''; c.rank = null; c.count = 0; c.t = 0; }
+  if (warmCards.go) { try { warmCards.go.go(false); } catch (e) { /* ignore */ } }
+  if (warmCards.hud) { try { warmCards.hud.show(false); } catch (e) { /* ignore */ } }
+  if (g.ui) { if (warmCards.includes(g.ui._card) && g.ui._card !== warmCards.stageCard) g.ui._card = null; if (warmCards.includes(g.ui._boss)) g.ui._boss = null; }
   // HUD portraits (ui/portraits.js) render each hero's head once per page with a synchronous float readback — a
   // GPU flush + its own fog-less program variants. Do it now, behind the curtain, instead of 0.5 s into the stage.
   try {

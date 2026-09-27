@@ -58,8 +58,8 @@ export const QUALITY = {
   // perf-1650: renderScale = internal resolution × (canvas upscaled by the compositor); drsMin = floor of the dynamic
   // resolution safety net (render/Renderer.js, only engages when frames miss 60 Hz); pixelBudget caps the drawing
   // buffer (DPR included) at ~1080p worth of pixels so a 1440p/4K or 150 %-scaled screen doesn't render 2–4× 1080p.
-  high: { name: 'high', pixelRatio: Math.min(typeof devicePixelRatio !== 'undefined' ? devicePixelRatio : 1, 1.5), pixelBudget: 1920 * 1080 * 1.05, renderScale: 1, drsMin: 0.85, shadowMapSize: 2048, smaa: true, bloom: true, bloomResolution: 0.5, particleScale: 1, maxParticles: 6000, envResolution: 256 },
-  low: { name: 'low', pixelRatio: 1, pixelBudget: 1920 * 1080 * 1.05, renderScale: 0.8, drsMin: 0.67, shadowMapSize: 1024, smaa: true, smaaPreset: 'low', bloom: true, bloomResolution: 0.35, particleScale: 0.5, maxParticles: 2500, envResolution: 128 },
+  high: { name: 'high', pixelRatio: Math.min(typeof devicePixelRatio !== 'undefined' ? devicePixelRatio : 1, 1.5), pixelBudget: 1920 * 1080 * 1.05, renderScale: 1, drsMin: 0.72, shadowMapSize: 2048, smaa: true, bloom: true, bloomResolution: 0.5, particleScale: 1, maxParticles: 6000, envResolution: 256 },
+  low: { name: 'low', pixelRatio: 1, pixelBudget: 1920 * 1080 * 1.05, renderScale: 0.8, drsMin: 0.75, shadowMapSize: 1024, smaa: true, smaaPreset: 'low', bloom: true, bloomResolution: 0.35, particleScale: 0.5, maxParticles: 2500, envResolution: 128 },
 }[params.quality];
 
 /** Heroes known to the game (also discoverable via registries.heroes). */

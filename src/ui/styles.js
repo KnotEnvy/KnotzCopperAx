@@ -9,7 +9,8 @@ const CSS = `
 .kca-ui { --copper:#c8743a; --copper-hi:#ffc58a; --gold:#ffd070; --gold-hi:#fff0b8; --bronze:#8a6034; --bronze-dk:#3a2412; --ink:#140b06;
   --parch:#ecdcb6; --parch-dk:#b89868; --ivory:#f4e6c8; --ember:#ff7a30; --p1:#ff9a3c; --p2:#5fb2ff; --blood:#b3261a;
   --body: "Constantia", "Palatino Linotype", "Book Antiqua", Palatino, "Iowan Old Style", Georgia, serif;
-  position: fixed; inset: 0; pointer-events: none; font-family: var(--body); color: var(--ivory); user-select: none; z-index: 5; }
+  position: fixed; inset: 0; pointer-events: none; font-family: var(--body); color: var(--ivory); user-select: none; z-index: 5;
+  will-change: transform; } /* perf-1650: own compositor layer — a canvas resize (dynamic resolution) no longer re-rasters the whole HUD */
 .kca-ui * { box-sizing: border-box; }
 .kca-layer { position: absolute; inset: 0; zoom: var(--uiz, 1); }
 .kca-screen { position: absolute; inset: 0; pointer-events: auto; }
@@ -81,7 +82,7 @@ const CSS = `
 .kca-life { display: flex; gap: 3px; padding: 3px; background: linear-gradient(#3a2412, #1a0e06); border: 1.5px solid #9a6a3a; border-radius: 3px; box-shadow: 0 0 0 1.5px #0e0703, inset 0 1px 0 rgba(255,210,150,.25); }
 .kca-pp.p2 .kca-life { flex-direction: row-reverse; }
 .kca-block { position: relative; width: 98px; height: 20px; background: linear-gradient(#0a0503, #1c100a); border-radius: 2px; box-shadow: inset 0 2px 4px rgba(0,0,0,.9); overflow: hidden; }
-.kca-block i { position: absolute; inset: 0; transform-origin: left; }
+.kca-block i { position: absolute; inset: 0; transform-origin: left; will-change: transform; } /* perf-1650: per-frame scaleX stays on the compositor (no HUD re-raster) */
 .kca-pp.p2 .kca-block i { transform-origin: right; }
 .kca-block .ghost { background: linear-gradient(#fff6e0, #ffb080 60%, #d85a2a); }
 .kca-block .fill { background: linear-gradient(#fff2b0 0%, #ffd060 22%, #f08a2a 55%, #a8380c 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 0 rgba(80,20,0,.35); }
@@ -125,12 +126,13 @@ const CSS = `
 .kca-combo.p2 { flex-direction: row-reverse; transform: translateX(20px); }
 .kca-combo.on { opacity: 1; transform: none; }
 .kca-combo.muted { display: none; }
+.kca-combo .n, .kca-combo .r { will-change: transform; } /* perf-1650: hit pops animate on the compositor */
 .kca-combo .n .forge { height: 54px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.9)); }
 .kca-combo .l { padding-bottom: 6px; } .kca-combo .l .forge { height: 16px; }
 .kca-combo .r { margin-left: 6px; padding-bottom: 2px; } .kca-combo .r .forge { height: 40px; filter: drop-shadow(0 3px 3px #000) drop-shadow(0 0 14px rgba(255,120,40,.6)); }
 .kca-combo .r.knot .forge { height: 44px; animation: kca-knot 1.2s linear infinite; }
 @keyframes kca-knot { 0%,100% { filter: drop-shadow(0 3px 3px #000) drop-shadow(0 0 8px #ff6a20); transform: scale(1); } 50% { filter: drop-shadow(0 3px 3px #000) drop-shadow(0 0 22px #ffd070) brightness(1.3); transform: scale(1.08); } }
-.kca-combo .bar { position: absolute; left: 0; right: 0; bottom: -8px; height: 3px; background: linear-gradient(90deg, #ffd070, #ff6a20); transform-origin: left; }
+.kca-combo .bar { position: absolute; left: 0; right: 0; bottom: -8px; height: 3px; background: linear-gradient(90deg, #ffd070, #ff6a20); transform-origin: left; will-change: transform; }
 .kca-combo.p2 .bar { transform-origin: right; }
 .kca-combo .pop { animation: kca-combopop .18s ease-out; }
 @keyframes kca-combopop { from { transform: scale(1.45) rotate(-4deg); } }
@@ -148,7 +150,7 @@ const CSS = `
 .kca-bosshp.on { display: block; animation: kca-in .5s ${EASE}; }
 .kca-bosshp .nm { text-align: center; margin-bottom: 4px; } .kca-bosshp .nm .forge { height: 20px; }
 .kca-bosshp .bar { height: 14px; padding: 2px; border: 1.5px solid #9a6a3a; background: #120804; border-radius: 3px; box-shadow: 0 0 0 1.5px #0a0502; position: relative; }
-.kca-bosshp .bar i { position: absolute; inset: 2px; transform-origin: left; } .kca-bosshp .bar .g { background: #ffe8c8; } .kca-bosshp .bar .f { background: linear-gradient(#ff9a7a, #c8201a 55%, #600806); }
+.kca-bosshp .bar i { position: absolute; inset: 2px; transform-origin: left; will-change: transform; } .kca-bosshp .bar .g { background: #ffe8c8; } .kca-bosshp .bar .f { background: linear-gradient(#ff9a7a, #c8201a 55%, #600806); }
 
 /* ---------- GO arrow */
 .kca-go { position: absolute; right: 56px; top: 40%; display: flex; align-items: center; gap: 4px; opacity: 0; pointer-events: none; }
@@ -164,14 +166,14 @@ const CSS = `
 @keyframes kca-chev { 0%,100% { opacity: .25; transform: translateX(0); } 40% { opacity: 1; transform: translateX(10px); } }
 
 /* ---------- cards (stage title, boss, big) */
-.kca-card { position: absolute; left: 50%; top: 36%; transform: translate(-50%, -50%); text-align: center; opacity: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.kca-card { position: absolute; left: 50%; top: 36%; transform: translate(-50%, -50%); text-align: center; opacity: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; will-change: transform, opacity; }
 .kca-card .ribbon { position: relative; padding: 10px 70px 14px; }
 .kca-card .ribbon::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(14,7,3,.82) 18%, rgba(14,7,3,.82) 82%, transparent); }
 .kca-card .ribbon > * { position: relative; }
 .kca-card .kicker .forge { height: 26px; filter: drop-shadow(0 2px 3px #000); }
 .kca-card .main .forge { height: 76px; filter: drop-shadow(0 5px 5px rgba(0,0,0,.9)) drop-shadow(0 0 28px rgba(255,140,60,.35)); }
 .kca-card .orn-rule { width: 760px; }
-.kca-card .main { overflow: hidden; clip-path: inset(0 100% 0 0); }
+.kca-card .main { overflow: hidden; clip-path: inset(0 100% 0 0); will-change: transform; } /* perf-1650: own layer — the clip-path wipe no longer re-rasters the filtered lettering every frame */
 .kca-card.in .main { animation: kca-wipe .7s .12s cubic-bezier(.3,.8,.3,1) forwards; }
 @keyframes kca-wipe { to { clip-path: inset(0 0 0 0); } }
 .kca-card.big { top: 42%; }
@@ -194,7 +196,7 @@ const CSS = `
   border-top: 2px solid #c8401a; border-bottom: 2px solid #c8401a; box-shadow: 0 0 40px rgba(200,40,10,.35); }
 .kca-boss.in .band { animation: kca-band .45s cubic-bezier(.3,.9,.3,1) forwards; }
 @keyframes kca-band { to { transform: skewY(-4deg) scaleX(1); } }
-.kca-boss .txt { position: absolute; left: 14%; top: 18px; display: flex; flex-direction: column; gap: 8px; opacity: 0; transform: translateX(-60px); }
+.kca-boss .txt { position: absolute; left: 14%; top: 18px; display: flex; flex-direction: column; gap: 8px; opacity: 0; transform: translateX(-60px); will-change: transform, opacity; }
 .kca-boss.in .txt { animation: kca-slidein .6s .25s ${EASE} forwards; }
 @keyframes kca-slidein { to { opacity: 1; transform: none; } }
 .kca-boss .ep { font-size: 17px; letter-spacing: .5em; color: #ffb090; text-shadow: 0 2px 3px #000; font-variant: small-caps; }

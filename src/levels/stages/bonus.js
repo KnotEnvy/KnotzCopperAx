@@ -67,6 +67,12 @@ export default {
       ambient: '#6a78b0', ambientIntensity: 0.4, clamp: { knee: 0.65, max: 1.0 } },
     wind: { dir: [1, 0.1], strength: 0.25, gust: 0.3 },
   },
+  /** perf-1650: called by assets/prewarm.js prefetchStage() while the tally is up — the thief assets load before the
+   *  curtain drops. (The procedural ground textures are synchronous ~0.8 s of canvas work: they stay in build(),
+   *  behind the curtain, instead of freezing the tally animation.) */
+  async prefetch(game) {
+    try { const E = await import('../../enemies/spawnEnemy.js'); if (E.preloadEnemy) await E.preloadEnemy(game, 'thief'); } catch (e) { /* optional */ }
+  },
   async build(ctx) {
     const { game } = ctx;
     const cam = game.cameraRig;

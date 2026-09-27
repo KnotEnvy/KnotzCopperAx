@@ -9,6 +9,7 @@ import { shared, noiseTexture } from './shaderlib.js';
 import { lookForActors } from './characterLook.js';
 import { installPerfProbe } from './perfProbe.js';
 import { ProgramGuard } from './programGuard.js';
+import { StaticFreeze } from './staticFreeze.js';
 
 /**
  * NaN/Inf guard for every built-in material: a single NaN pixel (degenerate normal, 0/0 in a light falloff)
@@ -57,12 +58,32 @@ export function installLightSkip() {
   if (!okP || !okD) console.warn('[perf] light-skip patch: chunk layout changed (point ' + okP + ', dir ' + okD + ')');
 }
 
+/**
+ * Shadow-pass program churn fix (perf-1650 r2): three draws every shadow caster with ONE shared MeshDepthMaterial, so
+ * each switch between a skinned and a static (or instanced) caster flips its skinning/instancing state and three
+ * re-derives the program (getParameters + cache key: ~8 % of all main-thread JS in combat). Skinned and instanced
+ * casters get their own shared depth materials instead — same shader variants, same output, no per-draw lookups.
+ * Casters whose material needs three's per-material depth clone (alphaTest/alphaMap/displacement) are left alone.
+ */
+const _skinDepth = new THREE.MeshDepthMaterial(); _skinDepth.name = 'kca-depth-skinned';
+const _instDepth = new THREE.MeshDepthMaterial(); _instDepth.name = 'kca-depth-instanced';
+function assignCasterDepth(scene) {
+  scene.traverse((o) => {
+    if (!o.castShadow || o.customDepthMaterial !== undefined || !(o.isSkinnedMesh || o.isInstancedMesh)) return;
+    const ms = Array.isArray(o.material) ? o.material : [o.material];
+    if (ms.some((m) => !m || m.alphaTest > 0 || m.alphaMap || m.alphaToCoverage || (m.displacementMap && m.displacementScale !== 0) || (m.clippingPlanes && m.clippingPlanes.length))) return;
+    if (o.isInstancedMesh && (o.morphTexture || o.isSkinnedMesh)) return;
+    o.customDepthMaterial = o.isSkinnedMesh ? _skinDepth : _instDepth;
+  });
+}
+
 export class Renderer {
   constructor(game, container) {
     installNanGuard();
     if (!(game.params && game.params.get && game.params.get('lightskip') === '0')) installLightSkip();
     installFog();
     noiseTexture();
+    this._noDepthFix = !!(game.params && game.params.get && game.params.get('depthfix') === '0');
     this.game = game;
     this.container = container;
     this.quality = game.quality;
@@ -94,13 +115,16 @@ export class Renderer {
     this._onResize = () => this.resize();
     window.addEventListener('resize', this._onResize);
     try { this.perf = installPerfProbe(game, this); } catch (e) { this.perf = null; }
-    // Dynamic resolution safety net (High: ≥ 0.85, Low: ≥ 0.67). Engages only on SUSTAINED missed-60 Hz frames
-    // (> 20 % of the last ~1.5 s of gameplay over 20.5 ms; hitches, loads and menus are ignored), steps 0.075, and
-    // recovers once < 4 % of ~5 s of frames miss.
+    // Dynamic resolution (High: ≥ 0.72, Low: ≥ 0.75 × its 0.8 render scale). r2: steps down within ~0.4 s when
+    // ≥ 6 of the last 24 gameplay frames miss 60 Hz (0.05, or 0.1 when ≥ 14 miss; hitches > 80 ms, loads and menus are
+    // ignored), recovers 0.05 per 3 s of clean play (backing off ×2 when a step up doesn't hold). Below native, the
+    // post chain's adaptive sharpen (PostFX.setUpscale) keeps edges crisp through the browser's bilinear upscale.
     // Off in manual-clock captures and with &drs=0. renderer.drs.scale is readable (__KCA.game.renderer.drs).
-    this.drs = { scale: 1, min: this.quality.drsMin ?? 1, win: [], lastChange: 0, changes: 0, off: !!(game.params.capture || (game.params.get && game.params.get('drs') === '0')) };
+    this.drs = { scale: 1, min: this.quality.drsMin ?? 1, win: [], lastChange: 0, lastUp: 0, lastDown: 0, upWait: 3000, changes: 0, off: !!(game.params.capture || (game.params.get && game.params.get('drs') === '0')) };
     /** Late shader programs link in the background instead of freezing the frame (render/programGuard.js). */
     this.guard = game.params.get && game.params.get('guard') === '0' ? null : new ProgramGuard(this);
+    /** Static env pieces skip the per-frame matrix recompose (render/staticFreeze.js). */
+    this.freeze = game.params.get && game.params.get('freeze') === '0' ? null : new StaticFreeze(this.envGroup);
   }
 
   setCamera(camera) {
@@ -132,7 +156,7 @@ export class Renderer {
     this.webgl.setSize(w, h, false);
     this.webgl.domElement.style.width = '100%';
     this.webgl.domElement.style.height = '100%';
-    if (this.post) this.post.setSize(w, h);
+    if (this.post) { this.post.setSize(w, h); if (this.post.setUpscale) this.post.setUpscale((this.quality.renderScale || 1) * (this.drs ? this.drs.scale : 1)); }
     if (this.camera) { this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
     this.width = w; this.height = h;
   }
@@ -159,40 +183,54 @@ export class Renderer {
     const d = this.drs, g = this.game;
     if (d.off || g.manual || !g.perf) return;
     const ms = g.perf.dt * 1000;
-    if (!(ms > 0) || ms > 60) return; // hitches (loads, tab switches) are not a throughput signal
+    if (!(ms > 0) || ms > 80) return; // hitches (loads, tab switches) are not a throughput signal
     // only gameplay frames count: never scale down because of the map/title/tally screens or a stage load
     if (g.warming || (g.flow && g.flow.state && g.flow.state !== 'stage') || (g.levels && g.levels.phase && g.levels.phase !== 'fight' && g.levels.phase !== 'go')) return;
     const now = performance.now();
-    d.win.push(ms > 20.5 ? 1 : 0);
-    if (d.win.length > 480) d.win.shift();
-    if (now - d.lastChange < 2500) return;
+    // A frame that missed 60 Hz because the MAIN THREAD was slow (sim + game-side render JS, excluding this renderer's
+    // own call, > 9 ms — e.g. a heat-throttled laptop CPU) is not a GPU/fill problem: lowering the resolution would only
+    // blur the image. Only misses with a light main thread count toward stepping down.
+    const cpuOther = (g.perf.sim || 0) + Math.max(0, (g.perf.render || 0) - (this._rwPrev || 0));
+    d.win.push(ms > 20.5 && cpuOther < 9 ? 1 : 0);
+    if (d.win.length > 600) d.win.shift();
     const n = d.win.length;
-    if (n >= 90) {
-      let over = 0; for (let i = n - 90; i < n; i++) over += d.win[i];
-      if (over > 18 && d.scale > d.min + 1e-3) { d.scale = Math.max(d.min, d.scale - 0.075); this._drsApply(now); return; }
+    const missed = (k) => { let s = 0; for (let i = n - k; i < n; i++) s += d.win[i]; return s; };
+    // r2: react within ~0.4 s (6 of the last 24 frames missed 60 Hz; big step when badly behind) — spells, boss
+    // entrances and the laptop GPU's thermal clock dips are short, sharp load spikes
+    if (n >= 24 && now - d.lastChange > 400 && d.scale > d.min + 1e-3) {
+      const m = missed(24);
+      if (m >= 6) {
+        if (now - d.lastUp < 5000) d.upWait = Math.min(30000, d.upWait * 2); // the last step up didn't hold: back off
+        d.scale = Math.max(d.min, d.scale - (m >= 14 ? 0.1 : 0.05)); d.lastDown = now; this._drsApply(now); return;
+      }
     }
-    if (d.scale < 1 && n >= 300 && now - d.lastChange > 6000) { // headroom: < 4 % missed frames over the last ~5 s
-      let over = 0; for (let i = n - 300; i < n; i++) over += d.win[i];
-      if (over < 12) { d.scale = Math.min(1, d.scale + 0.075); this._drsApply(now); }
+    // recover in small steps after upWait (3 s, doubling on oscillation) of < 2 % missed frames
+    if (d.scale < 1 && n >= 180 && now - d.lastChange > d.upWait && missed(180) <= 3) {
+      if (now - d.lastDown > 15000) d.upWait = Math.max(3000, d.upWait / 2);
+      d.scale = Math.min(1, d.scale + 0.05); d.lastUp = now; this._drsApply(now);
     }
   }
 
   _drsApply(now) { const d = this.drs; d.lastChange = now; d.win.length = 0; d.changes++; this.resize(); }
 
   render(frameDt) {
-    if (!this.camera) return;
+    if (!this.camera || this.game.warmHold) return; // stage prewarm compiling behind the curtain (assets/prewarm.js)
+    const _rw0 = performance.now();
     this._updateDRS();
     shared.uTime.value = this.game.realTime ?? this.game.time ?? 0;
     try { lookForActors(this.game.world); } catch (e) { /* cosmetic only */ }
     // Stage exposure × transient multiplier (magic darkening, flashes).
     if (this.post) this.post.exposure = (this.lighting.exposure ?? 1) * (this.exposureMul ?? 1);
+    if (this.freeze) { try { this.freeze.update(); } catch (e) { try { this.freeze.releaseAll(); } catch (e2) { /* ignore */ } this.freeze = null; } }
     if (this.guard) { try { this.guard.update(this.scene, this.camera, this.post && this.postEnabled && this.post.composer ? this.post.composer.inputBuffer : null, this.game.levels ? this.game.levels.stage : null); } catch (e) { /* never block a frame */ } }
+    if (!this._noDepthFix && (this._depthTick = (this._depthTick || 0) + 1) % 20 === 1) { try { assignCasterDepth(this.scene); } catch (e) { this._noDepthFix = true; } }
     this.webgl.info.reset();
     const pf = this.perf;
     if (pf) pf.frameBegin();
     if (this.post && this.postEnabled) this.post.render(frameDt);
     else this.webgl.render(this.scene, this.camera);
     if (pf) pf.frameEnd();
+    this._rwPrev = performance.now() - _rw0;
     this.frameInfo.calls = this.webgl.info.render.calls;
     this.frameInfo.triangles = this.webgl.info.render.triangles;
   }

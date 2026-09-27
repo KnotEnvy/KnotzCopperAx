@@ -98,7 +98,9 @@ export async function startStage(game, { stage = '1', players = [], screen = 0, 
   // Props first (they are part of the opening frame), then compile/upload everything the stage will draw behind a
   // black curtain (src/assets/prewarm.js) so the first seconds, first spawns, first spell and the boss never hitch.
   if (script) { try { await game.levels.placeProps(); } catch (e) { reportError('stage.props', e); } }
-  if (script) { try { await prewarmStage(game, { stage }); } catch (e) { reportError('stage.prewarm', e); } }
+  const warmNum = arcadeStageNumber(game, stage);
+  const warmCard = card && mod.name ? [warmNum != null && mod.subtitle !== 'FINAL STAGE' ? `STAGE ${warmNum}` : (mod.subtitle || ''), CARD_NAMES[mod.name] || mod.name, warmNum, mod.name] : null;
+  if (script) { try { await prewarmStage(game, { stage, card: warmCard }); } catch (e) { reportError('stage.prewarm', e); } }
   if (game.ui) {
     game.ui.hud.show(true);
     const num = arcadeStageNumber(game, stage);

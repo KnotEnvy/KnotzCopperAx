@@ -17,6 +17,9 @@ export const CAMP = {
   seat: { x: -1.3, z: -2.25 },
 };
 
+/** Camp ground options (shared with bonus.js prefetch(), which pre-generates its textures during the tally). */
+export const CAMP_GROUND = { x0: -60, x1: 60, z0: -60, z1: 14, colorA: '#0a0907', colorB: '#221c12', scale: 7, seed: 41, repeat: 0.16, normalStrength: 0.55, rough: 1 };
+
 export function buildCampEnv(ctx, { quiet = false } = {}) {
   const { THREE: T = THREE, group, kit, game } = ctx;
   const q = ctx.quality || {};
@@ -24,7 +27,7 @@ export function buildCampEnv(ctx, { quiet = false } = {}) {
   const rng = rngFrom(4242);
 
   // ---- ground: dark loam with a trampled, ash-grey clearing (the fire light does the rest)
-  kit.ground(ctx, { x0: -60, x1: 60, z0: -60, z1: 14, colorA: '#0a0907', colorB: '#221c12', scale: 7, seed: 41, repeat: 0.16, normalStrength: 0.55, rough: 1 });
+  kit.ground(ctx, CAMP_GROUND);
 
 
   // ---- props (one merged mesh; DoubleSide because the canvas/blankets are single sheets)
