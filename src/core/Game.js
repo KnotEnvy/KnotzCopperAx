@@ -40,6 +40,9 @@ export class Game {
     this._timers = [];
     this._timeFx = null;
     this._fps = { frames: 0, t0: performance.now(), value: 0 };
+    /** Last live frame's CPU timings in ms (sim = fixed ticks, render = systems' render + Renderer), steps = ticks run. */
+    this.perf = { sim: 0, render: 0, steps: 0, dt: 0 };
+    this.frameHook = null; // (now, perf) => void — render/perfProbe.js recorder
 
     this.bus = new EventBus();
     // Events are stamped with the tick they belong to: game.tick once the step that emits them has finished
@@ -187,21 +190,39 @@ export class Game {
     if (this.running) return;
     this.running = true;
     let last = performance.now();
+    // Frame pacing (perf-1650): on a 120/144/165/240 Hz panel rAF fires 2–4× per 60 Hz tick; rendering every one of
+    // those frames multiplies the GPU load for no new simulation state (the sim is fixed 60 Hz). Render every k-th
+    // vsync, k = floor(refresh / 60) (144 Hz → 72 fps, 120 → 60, 240 → 60), which keeps pacing even. &fpscap=0 off.
+    const pace = this._pace = { iv: new Float32Array(61), n: 0, prev: 0, k: 1, count: 0, off: this.params.get && this.params.get('fpscap') === '0' };
     const loop = (now) => {
       if (!this.running) return;
       requestAnimationFrame(loop);
+      if (!pace.off) {
+        if (pace.prev) { pace.iv[pace.n++ % 61] = now - pace.prev; }
+        pace.prev = now;
+        if (pace.n >= 61 && (pace.n & 31) === 0) { const s = Array.from(pace.iv).sort((a, b) => a - b); const med = s[30]; pace.k = med > 2 && med < 12.5 ? Math.max(1, Math.floor(16.667 / med + 0.15)) : 1; }
+        if (pace.k > 1 && (pace.count++ % pace.k) !== 0) return;
+      }
       const realDt = Math.min(0.1, Math.max(0, (now - last) / 1000));
       last = now;
       const f = this._fps;
       if (now - f.t0 > 500) { f.value = (f.frames * 1000) / (now - f.t0); f.frames = 0; f.t0 = now; }
       if (this.manual) return; // capture drives advance()
+      // Per-frame CPU split (perf-1650): sim ticks vs render (systems + renderer). Read by render/perfProbe.js.
+      const P = this.perf, t0 = performance.now(), tk = this.tick + (this.frozenTicks || 0);
       this._advanceReal(realDt);
+      const t1 = performance.now();
       this.renderFrame(Math.min(1, this.acc / DT), realDt);
+      const t2 = performance.now();
+      P.sim = t1 - t0; P.render = t2 - t1; P.steps = this.tick + (this.frozenTicks || 0) - tk; P.dt = realDt;
+      if (this.frameHook) { try { this.frameHook(now, P); } catch (e) { this.frameHook = null; reportError('perf.frameHook', e); } }
     };
     requestAnimationFrame(loop);
   }
 
   stop() { this.running = false; }
+  /** Current render pacing divisor (1 = every vsync). */
+  get paceK() { return this._pace ? this._pace.k : 1; }
 
   setManualClock(on) { this.manual = !!on; }
 

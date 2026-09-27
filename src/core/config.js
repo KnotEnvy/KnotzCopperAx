@@ -13,6 +13,11 @@ export const GRAVITY = 22;
 /** Classic belt-scroller depth tolerance for melee (|Δz| ≤ this). */
 export const DEPTH_TOL = 0.45;
 
+/** Graphics quality saved by the Options menu (game/Settings.js, localStorage 'kca.settings.v1'), else 'high'. */
+function savedQuality() {
+  try { const s = JSON.parse(localStorage.getItem('kca.settings.v1') || 'null'); return s && s.quality === 'low' ? 'low' : 'high'; } catch { return 'high'; }
+}
+
 function parseParams(search) {
   const q = new URLSearchParams(search);
   const get = (k, d) => (q.has(k) ? q.get(k) : d);
@@ -36,7 +41,8 @@ function parseParams(search) {
     cam: get('cam', null),
     tier: num('tier', 1),
     capture,
-    quality: get('quality', 'high') === 'low' ? 'low' : 'high',
+    // &quality wins; otherwise the Options menu choice saved by game/Settings.js (captures ignore it: deterministic)
+    quality: get('quality', capture ? 'high' : savedQuality()) === 'low' ? 'low' : 'high',
     debug: bool('debug'),
     /** Free-form getter for subsystem-specific params (e.g. params.get('spin')). */
     get: (k, d = null) => get(k, d),
@@ -49,8 +55,11 @@ export const params = parseParams(typeof location !== 'undefined' ? location.sea
 
 /** Quality presets. Render/VFX read these; `quality=low` halves particles and shadow resolution. */
 export const QUALITY = {
-  high: { name: 'high', pixelRatio: Math.min(typeof devicePixelRatio !== 'undefined' ? devicePixelRatio : 1, 1.5), shadowMapSize: 2048, smaa: true, bloom: true, bloomResolution: 0.5, particleScale: 1, maxParticles: 6000, envResolution: 256 },
-  low: { name: 'low', pixelRatio: 1, shadowMapSize: 1024, smaa: false, bloom: true, bloomResolution: 0.35, particleScale: 0.5, maxParticles: 2500, envResolution: 128 },
+  // perf-1650: renderScale = internal resolution × (canvas upscaled by the compositor); drsMin = floor of the dynamic
+  // resolution safety net (render/Renderer.js, only engages when frames miss 60 Hz); pixelBudget caps the drawing
+  // buffer (DPR included) at ~1080p worth of pixels so a 1440p/4K or 150 %-scaled screen doesn't render 2–4× 1080p.
+  high: { name: 'high', pixelRatio: Math.min(typeof devicePixelRatio !== 'undefined' ? devicePixelRatio : 1, 1.5), pixelBudget: 1920 * 1080 * 1.05, renderScale: 1, drsMin: 0.85, shadowMapSize: 2048, smaa: true, bloom: true, bloomResolution: 0.5, particleScale: 1, maxParticles: 6000, envResolution: 256 },
+  low: { name: 'low', pixelRatio: 1, pixelBudget: 1920 * 1080 * 1.05, renderScale: 0.8, drsMin: 0.67, shadowMapSize: 1024, smaa: true, smaaPreset: 'low', bloom: true, bloomResolution: 0.35, particleScale: 0.5, maxParticles: 2500, envResolution: 128 },
 }[params.quality];
 
 /** Heroes known to the game (also discoverable via registries.heroes). */

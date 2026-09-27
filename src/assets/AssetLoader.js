@@ -45,6 +45,8 @@ export class AssetLoader {
         if (magic !== 0x46546c67) return null; // 'glTF'
         const base = this.url(id).replace(/[^/]*$/, '');
         const gltf = await this.loader.parseAsync(buf, base);
+        await fitTextures(gltf, textureCap(id, this.game && this.game.quality), id);
+        prepSkinnedBounds(gltf.scene);
         return gltf;
       } catch (e) {
         reportError(`asset:${id}`, e);
@@ -101,6 +103,7 @@ export class AssetLoader {
           proportions: proportionsFor(def.height || 1.8, def.proportions || {}),
           palette: def.palette, style: def.style, name: assetId,
         });
+        prepSkinnedBounds(proto.root);
         this.placeholders.set(key, proto);
       }
       root = skeletonClone(proto.root);
@@ -141,6 +144,54 @@ export class AssetLoader {
     w.traverse((o) => { if (o.isMesh) o.userData.sharedGeometry = true; });
     return w;
   }
+}
+
+// ------------------------------------------------------------------ perf-1650: texture budget
+// Blender exports 2048² albedo/normal/ORM atlases for every character and 1024² for weapons: ~64 MB of VRAM per
+// enemy/tier GLB (RGBA8 + mips) and ~1 GB per stage on a 4 GB GTX 1650 Ti, with multi-second driver stalls once VRAM
+// overcommits, plus a 60–80 ms upload per atlas on first draw. At game distance a character is ≤ ~350 px tall and
+// samples mip 1–2 of a 2K atlas anyway, so capping enemy/mount atlases at 1024 and weapons at 512 is invisible.
+// Heroes and bosses keep 2K on High (select-screen / cut-in / boss-intro close-ups). Low halves everything.
+// Override per asset with manifest[id].maxTexture.
+export function textureCap(id, quality) {
+  const low = quality && quality.name === 'low';
+  const m = manifest[id];
+  if (m && m.maxTexture) return low ? Math.max(256, m.maxTexture >> 1) : m.maxTexture;
+  const s = String(id || '');
+  let cap = 4096;
+  if (/^(hero_|boss_)/.test(s) && !/_(axe|flail|hammer|ball|weapon)/.test(s)) cap = 2048;
+  else if (/^(enemy_|mount_)/.test(s)) cap = 1024;
+  else if (/^weapon_|^boss_.*_(axe|flail|hammer|ball)/.test(s)) cap = 512;
+  if (low) cap = cap >= 4096 ? 2048 : Math.max(256, cap >> 1);
+  return cap;
+}
+
+async function fitTextures(gltf, cap, id) {
+  if (!cap || typeof createImageBitmap === 'undefined' || !gltf.textures && !gltf.parser) return;
+  const texs = new Set();
+  gltf.scene.traverse((o) => { for (const m of o.material ? [].concat(o.material) : []) for (const k in m) { const t = m[k]; if (t && t.isTexture) texs.add(t); } });
+  const bySource = new Map();
+  for (const t of texs) { const im = t.image; if (!im || !(im.width > cap || im.height > cap)) continue; if (!bySource.has(t.source)) bySource.set(t.source, []); bySource.get(t.source).push(t); }
+  await Promise.all([...bySource.entries()].map(async ([src, ts]) => {
+    const im = src.data, k = cap / Math.max(im.width, im.height);
+    try {
+      const bmp = await createImageBitmap(im, { resizeWidth: Math.max(1, Math.round(im.width * k)), resizeHeight: Math.max(1, Math.round(im.height * k)), resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+      src.data = bmp; src.needsUpdate = true;
+      if (im.close) im.close();
+    } catch (e) { warnOnce(`texfit:${id}`, `texture downscale failed for ${id}: ${e && e.message}`); }
+  }));
+}
+
+/** SkinnedMesh.computeBoundingSphere CPU-skins every vertex (5–15 ms per character mesh, on the first frame each
+ *  new actor is drawn — three needs it for depth sorting). Characters are never frustum-culled, so a padded
+ *  bind-pose sphere is all that is needed; clones inherit it (SkinnedMesh.copy). */
+function prepSkinnedBounds(root) {
+  root.traverse((o) => {
+    if (!o.isSkinnedMesh || o.boundingSphere) return;
+    const g = o.geometry; if (!g) return;
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    if (g.boundingSphere) { o.boundingSphere = g.boundingSphere.clone(); o.boundingSphere.radius *= 1.5; }
+  });
 }
 
 function cloneMats(root) {

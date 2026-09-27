@@ -1,0 +1,28 @@
+{
+  "id": "perf-1650",
+  "title": "Performance: GTX 1650 Ti — hitches + 60 fps",
+  "wave": "C",
+  "status": "critic",
+  "iter": 1,
+  "score": 3.5,
+  "verdict": "FAIL",
+  "gap": "1080p High does not hold 60: vsync-quantised GPU cost (scene 12-25 ms at DRS floor 0.85) drops S2/S4 combat and every top-tier cast/boss fight to 30/20/15 fps with 1%-lows 1-13 fps; DRS sits pinned at its 0.85 floor and cannot recover - needs a real GPU budget cut (scene content/overdraw) or a High DRS floor that actually reaches <=14 ms, plus smooth 45-60 pacing instead of hard 60->30 halving",
+  "note": "0 longtasks >200ms at boss/start/spells S1-S5 (was 1-2.3s); 1600x900 High p50 60 all stages (S4 30->59); 1080p S5 still GPU-bound 30; Low 1080p 60",
+  "shots": [
+    "progress/shots/perf-1650/critic_r1/s1_high_1600.png",
+    "progress/shots/perf-1650/r1_s5_high/shot.png"
+  ],
+  "clips": [],
+  "history": [
+    {
+      "t": "2026-09-27T20:06:50.821Z",
+      "iter": 1,
+      "score": 3.5,
+      "verdict": "FAIL",
+      "gap": "1080p High does not hold 60: vsync-quantised GPU cost (scene 12-25 ms at DRS floor 0.85) drops S2/S4 combat and every top-tier cast/boss fight to 30/20/15 fps with 1%-lows 1-13 fps; DRS sits pinned at its 0.85 floor and cannot recover - needs a real GPU budget cut (scene content/overdraw) or a High DRS floor that actually reaches <=14 ms, plus smooth 45-60 pacing instead of hard 60->30 halving",
+      "shot": "progress/shots/perf-1650/critic_r1/s1_high_1600.png"
+    }
+  ],
+  "created": "2026-09-27T13:16:26.205Z",
+  "updated": "2026-09-27T20:06:50.821Z"
+}

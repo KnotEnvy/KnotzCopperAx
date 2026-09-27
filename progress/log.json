@@ -1,5 +1,9 @@
 [
   {
+    "t": "2026-09-27T13:16:26.465Z",
+    "msg": "B17: 2P completes on 3 continues; 1P narrowly fails at Morvane; boss-appearance longtasks 1–2.3 s + stage-reveal stalls; S3–S5 at 30 fps. B18: dedicated perf engineer, boss camera, camp thieves"
+  },
+  {
     "t": "2026-09-27T08:18:53.477Z",
     "msg": "MILESTONE: Chapter 1 plays end-to-end in 1P and 2P with 0 errors — all 5 bosses beatable, 4 camps, ending, ranking, high scores. Perf: median 37–50 fps with first-use hitches; next: fixes + hitch prewarm"
   },

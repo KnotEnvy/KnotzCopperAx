@@ -135,3 +135,28 @@ src/anim/clips/boss_*.js · blender/build_boss_*.py · public/assets/models/boss
   NOT DONE / NEXT: audit of other bosses for the same key lift (captains/wyrm rider use regular knight/viper art —
   could apply bossLook to them too, needs a look check; Morvane/Varkhul looked OK in r3). Skin detail is subtle at
   game distance (could push mottle/scar contrast). Rebuild: blender/build_boss_brutes.py --q med (~75 min total).
+
+- S4 (2026-09-27, round 3 — critic r2 6.08: boss off-frame in 3/5 fights, hero-scale, bar over STAGE plate, 1P Morvane):
+  DONE CameraRig.setMode/clearMode additive hook (logged) + src/enemies/bosses/_camera.js bossCam (started in _hook.js
+  spawnBossWave; &bosscam=0 = old cam): lead boss in centre 68 %, pull-out ≤ ×1.3, 35 % arena-centre bias, arena soft
+  walls (WALL 0.5: members eased back inside once latched). NEW tools/scenarios/boss_cam.mjs (screen-x samples, heights,
+  HUD rects → boss_cam.json). s4 Varkhul old cam 75.9 % samples outside centre 70 % / 23 % off-frame → new 0 % / 0 %.
+  s1/s3/s5 0 %; s2 captains 9 % (flankers parked at the screen edges in the intro) → captains enter to vis ±4.3.
+  Heights (world Box3): Brann 1.97, Gorrim 1.43; Gor 3.47, Mog 3.27, Varkhul 2.81, Morvane 3.29, rider 2.04 (on wyrm)
+  → bosses already 1.4–1.75× hero; phase-2 Morvane now ×1.12 (was 1.08) + height ×1.08. bossRim() (_look.js) rim 1.4 on
+  boss-only art (Boss class, brutes 1.35, wyrm rider + wyrm).
+  HUD: .kca-bosshp sat INSIDE the top .kca-hud strip (over STAGE plate) → position fixed bottom 44 px (logged).
+  Morvane solo: cd ×1.12, summon 3 (0.8 dmg) skeletons, food roast drop at phase 2 (1 solo / n-1 co-op). NEW
+  tools/scenarios/boss_solo.mjs (NOGOD=1 real deaths). Old brain deaths 1/0/1 (dmg 62/13/47) vs new 1/0/0 (50/28/2), seeds 1-3.
+  Private vite :5147 = vite.bosses.config.mjs (root). Views used 1. Shots progress/shots/bosses/r5/.
+- S4 checkpoint B: grid views (views 3): brutes/Morvane/Varkhul now centred; stage 3 r2 cause = the eagle's head is a
+  FOREGROUND prop over the right third → wyrm_rider returns camera { wallRight: 0.56 } (bossCam wallLeft/Right = frame
+  fractions at the lock ends; Boss types may set def.camera). s3 rerun: rider 0.29–0.51 of frame, clear of the head.
+  bossScale() (_look.js): captains ×1.15, wyrm rider ×1.16 (per-instance modelRoot + height). Morvane summons ×0.8 dmg solo.
+  Running final: s2d, s3c (boss_cam) + s4clip (boss_stage_fight CLIPS spawn:150 step 100, sheet+mp4).
+- S4 DONE (views 4): final boss_cam: s1 0 %, s3 0 % (rider 0.30–0.51, scaled 2.40 m), s4 0 % (was 75.9 % / 23 % off),
+  s5 0 % (2P + solo), s2 captains 12.6 % out-of-70 — entrance walk-in + late fight both captains parked at opposite
+  arena walls (lock [52,74], hw 8.1; lead briefly 0.09–0.15 during a knockdown) — everyone stays in frame after entry.
+  NEXT: a group "leash" (non-lead captain kept within ~6 m of the hero centroid) would fix s2; 1P strict-arcade full
+  playthrough not re-run (only the Morvane solo probe). s4clip TTK 60.9 s, 0 errors. Vite :5147 stopped.
+  progress --status built --shot r5/grid_a.png --clip r5/s4clip/clip.mp4.

@@ -3,6 +3,7 @@
 // pincer from both sides) marching in from both flanks as one group boss. Showcase: &id=captains&scene=fight
 import { spawnEnemy } from '../spawnEnemy.js';
 import { groupBoss } from './_group.js';
+import { bossScale } from './_look.js';
 
 const NAME = 'Hollow Knight Captains', TITLE = 'Oathbound of the Drowned Shrine';
 
@@ -17,13 +18,13 @@ export default {
     const vis = game.cameraRig && game.cameraRig.visibleRange ? game.cameraRig.visibleRange(0) : { xMin: x - 9, xMax: x + 9 };
     const two = game.world.query({ kind: 'hero' }).length > 1;
     const spec = [
-      { tier: 'red', elite: 3, x: vis.xMax + 1.5, to: vis.xMax - 3, z: 0.8, facing: -1 },
-      { tier: 'gold', elite: 4, x: vis.xMin - 1.5, to: vis.xMin + 3, z: -1.0, facing: 1 },
+      { tier: 'red', elite: 3, x: vis.xMax + 1.5, to: vis.xMax - 4.3, z: 0.8, facing: -1 },
+      { tier: 'gold', elite: 4, x: vis.xMin - 1.5, to: vis.xMin + 4.3, z: -1.0, facing: 1 },
     ];
     const members = [];
     for (const s of spec) {
       const e = await spawnEnemy(game, 'knight', { x: s.x, z: s.z, facing: s.facing, tier: s.tier, elite: s.elite, hp: Math.round((two ? 1.5 : 1) * 190), enterFrom: { x: s.to, z: s.z } });
-      if (e) members.push(e);
+      if (e) { bossScale(e, 1.15); members.push(e); }   // captains stand a head over the rank-and-file (critic r2)
     }
     const G = groupBoss(game, { name: NAME, title: TITLE, typeId: 'knight', members, element: 'storm' });
     return {

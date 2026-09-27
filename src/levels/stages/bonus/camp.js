@@ -14,6 +14,9 @@ import { createCampHud } from './hud.js';
 import { CAMP } from './env.js';
 
 const HUNT_SECONDS = 20;
+// the firelit ring the thieves panic round (thief behaviour opts.camp): escapes only count past |x| > lit
+export const CAMP_RUN = { x: 0, z: -0.15, ax: 3.9, az: 1.65, lit: 5.6, minRun: 204 };
+const TAUNTS = ['NYEH!', 'HEE HEE!', 'MINE!', 'CATCH ME!'];
 const WAKE_FAILSAFE = 60 * 7;
 
 /** Per-instance scripted hero states (no controller input while in them). */
@@ -83,10 +86,10 @@ export function createCamp(game, env) {
     const vr = cam && cam.visibleRange ? cam.visibleRange(zz) : { xMin: -9, xMax: 9 };
     const x = side > 0 ? vr.xMax + 1.2 : vr.xMin - 1.2;
     try {
-      const pr = mod.spawnEnemy(game, 'thief', { x, z: zz, facing: -side, tier, steal, sack });
+      const pr = mod.spawnEnemy(game, 'thief', { x, z: zz, facing: -side, tier, steal, sack, camp: CAMP_RUN });
       if (game.track) game.track(pr);
       const e = await pr;
-      if (e) { S.live.add(e); S.spawned++; }
+      if (e) { S.live.add(e); if (!S.spawned++) S.firstSpawn = S.t; }
     } catch (err) { console.warn('[camp] thief', err); }
     S.pending--;
   };
@@ -101,8 +104,18 @@ export function createCamp(game, env) {
   });
   scope.on('ai:escape', (ev) => {
     if (ev && ev.actor) S.live.delete(ev.actor);
-    if (ev && ev.carried > 0 && (S.phase === 'hunt' || S.phase === 'wrap')) { S.escaped += ev.carried; if (S.phase === 'hunt') hud.toast('ESCAPED!'); }
+    if (ev && ev.carried > 0 && (S.phase === 'hunt' || S.phase === 'wrap')) {
+      S.escaped += ev.carried;
+      if (S.phase === 'hunt') { hud.toast('ESCAPED!'); if (ev.actor) hud.pop(`-${ev.carried}`, above(ev.actor, 1.1), 'lose', 'GOT AWAY'); }
+    }
   });
+  const above = (a, k = 1.2) => ({ x: a.pos.x, y: a.pos.y + (a.height || 1) * k, z: a.pos.z });
+  scope.on('ai:thiefSpill', (ev) => {
+    if (!ev || !ev.actor || !ev.n || (S.phase !== 'hunt' && S.phase !== 'sleep')) return;
+    hud.pop(`+${ev.n}`, above(ev.actor), ev.kind === 'food' ? 'food' : 'pot', ev.left > 0 ? 'SACK BURST!' : 'EMPTY!');
+    if (game.audio && game.audio.play) game.audio.play('ui_confirm', { bus: 'ui', volume: 0.35 });
+  });
+  scope.on('ai:taunt', (ev) => { if (ev && ev.actor && ev.actor.typeId === 'thief' && S.phase === 'hunt') hud.pop(TAUNTS[(S.t >> 3) % TAUNTS.length], above(ev.actor, 1.35), 'taunt'); });
   scope.on(EV.DESPAWN, (ev) => { if (ev && ev.actor) S.live.delete(ev.actor); });
   scope.on(EV.MAGIC_CAST, () => { S.casts++; });
   scope.on(EV.MAGIC_END, () => { S.casts = Math.max(0, S.casts - 1); S.magicEnd = S.t; });
@@ -148,10 +161,25 @@ export function createCamp(game, env) {
     hud.timer(null); hud.clearPops();
     for (const h of heroes()) freezeHero(h);
   };
+  // spilled pots/meat drift to the nearest hero (gently in the hunt, all of them in the wrap) so a kick always pays
+  const magnet = (all) => {
+    const hs = heroes(); if (!hs.length) return 0;
+    let n = 0;
+    for (const p of game.world.query({ kind: 'pickup' })) {
+      if (p.removed || p.pickupDelay > 0 || !p.grounded) { if (!p.removed) n++; continue; }
+      n++;
+      let b = null, bd = Infinity; for (const h of hs) { const d = Math.hypot(h.pos.x - p.pos.x, h.pos.z - p.pos.z); if (d < bd) { bd = d; b = h; } }
+      if (!b || (!all && bd > 2.4) || bd < 0.05) continue;
+      const sp = (all ? 7 : 3.2) / 60, k = Math.min(1, sp / bd);
+      p.pos.x += (b.pos.x - p.pos.x) * k; p.pos.z += (b.pos.z - p.pos.z) * k;
+    }
+    return n;
+  };
   const wrap = () => {
     S.wrapT++;
     const hs = heroes();
     for (const h of hs) freezeHero(h);
+    if (magnet(true) > 0 && S.wrapT < 200) return;
     // let spells in flight land and their set pieces (earth spires, bolts) clear before the card goes up
     const casting = S.casts > 0 || (game.magic && game.magic.active) || hs.some((h) => h.fsm.is('magic')) || S.t - S.magicEnd < 80;
     if (casting && S.wrapT < 300) return;
@@ -230,13 +258,15 @@ export function createCamp(game, env) {
           const inp = ins[h.playerIndex || 0];
           if (sp && !sp.bot && inp && ['light', 'heavy', 'jump', 'magic'].some((a) => inp.pressed && inp.pressed(a))) { wake('button'); break; }
         }
-        if (S.t > WAKE_FAILSAFE) wake('failsafe');
+        // failsafe: measured from the first thief actually arriving (asset streaming can delay the sneak-in)
+        if ((S.spawned && S.t - S.firstSpawn > WAKE_FAILSAFE - 90) || S.t > WAKE_FAILSAFE * 2) wake('failsafe');
       } else if (S.phase === 'hunt') {
         S.huntT++;
         const left = HUNT_SECONDS - S.huntT / 60;
         hud.timer(Math.max(0, left));
         const idle = !S.schedule.length && !S.pending && ![...S.live].some((e) => !e.removed);
         if (left <= 0 || (idle && S.huntT > 120)) endHunt();
+        magnet(false);
       } else if (S.phase === 'wrap') wrap();
       hud.update(dt);
     },

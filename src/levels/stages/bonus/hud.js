@@ -14,6 +14,10 @@ const CSS = `
 .kca-camp .fl.p0{left:12%}.kca-camp .fl.p1{right:12%}
 .kca-camp .fl.pot{color:#a8c8ff}.kca-camp .fl.food{color:#b4f090}.kca-camp .fl.lose{color:#ffb0a0;-webkit-text-stroke:1px #5a0a04}
 @keyframes kcaCampFl{from{transform:translateY(0);opacity:1}to{transform:translateY(-60px);opacity:0}}
+.kca-camp .wp{position:absolute;transform:translate(-50%,-100%);font-size:calc(34px*var(--uiz,1));font-weight:900;letter-spacing:.04em;white-space:nowrap;text-shadow:0 3px 0 #1a0c04,0 0 12px #000;-webkit-text-stroke:1.5px #1a0c04;animation:kcaCampWp 1.1s cubic-bezier(.2,1.6,.4,1) forwards}
+.kca-camp .wp small{display:block;font-size:.5em;letter-spacing:.2em;text-align:center}
+.kca-camp .wp.pot{color:#bcd8ff}.kca-camp .wp.food{color:#c8f49a}.kca-camp .wp.lose{color:#ff9a86}.kca-camp .wp.taunt{color:#ffe08a;font-size:calc(24px*var(--uiz,1))}
+@keyframes kcaCampWp{0%{transform:translate(-50%,-60%) scale(.3) rotate(-8deg);opacity:0}18%{transform:translate(-50%,-100%) scale(1.25) rotate(4deg);opacity:1}35%{transform:translate(-50%,-105%) scale(1) rotate(0)}80%{opacity:1}100%{transform:translate(-50%,-190%) scale(.95);opacity:0}}
 .kca-camp .toast{position:absolute;left:50%;top:32%;transform:translateX(-50%);animation:kcaCampFl 1.4s ease-out forwards}
 .kca-camp .toast svg{height:calc(34px*var(--uiz,1))}
 .kca-camp .veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(6,4,12,.55),rgba(3,2,6,.86) 75%);opacity:0}
@@ -60,7 +64,16 @@ export function createCampHud(game) {
       f.textContent = String(text).startsWith('-') ? `${text} POTS` : text; el.appendChild(f); setTimeout(() => f.remove(), 1400);
     },
     toast(text) { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = forge(text, { metal: 'iron', track: 8 }); el.appendChild(t); setTimeout(() => t.remove(), 1500); },
-    clearPops() { for (const f of el.querySelectorAll('.fl,.toast')) f.remove(); },
+    /** World-anchored comic pop (kick "+2 POP!", "-1 GONE", taunt "NYEH!"). pos = {x,y,z}. */
+    pop(text, pos, kind = 'pot', sub = '') {
+      const cam = game.cameraRig; if (!cam || !cam.worldToScreen || !pos) return;
+      const s = cam.worldToScreen(pos); if (!s.visible) return;
+      const f = document.createElement('div'); f.className = `wp ${kind}`;
+      f.style.left = `${Math.round(s.x)}px`; f.style.top = `${Math.round(s.y)}px`;
+      f.textContent = text; if (sub) { const sm = document.createElement('small'); sm.textContent = sub; f.appendChild(sm); }
+      el.appendChild(f); setTimeout(() => f.remove(), 1200);
+    },
+    clearPops() { for (const f of el.querySelectorAll('.fl,.toast,.wp')) f.remove(); },
     tally({ stolen, escaped = 0, rows, camp, outcome = 'caught' }) {
       tm.classList.remove('on'); tm.style.display = 'none'; api.clearPops();
       const veil = document.createElement('div'); veil.className = 'veil'; el.appendChild(veil);

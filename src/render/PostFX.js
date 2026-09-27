@@ -128,7 +128,8 @@ export class PostFX {
     this.mainPass = new EffectPass(camera, ...fx);
     this.composer.addPass(this.mainPass);
     if (quality.smaa) {
-      this.smaa = new SMAAEffect({ preset: SMAAPreset.HIGH });
+      // Low renders at 0.8× (upscaled): keep AA against shimmer, but the cheap preset (perf-1650)
+      this.smaa = new SMAAEffect({ preset: quality.smaaPreset === 'low' ? SMAAPreset.LOW : SMAAPreset.HIGH });
       this.composer.addPass(new EffectPass(camera, this.smaa));
     }
     this._pulse = null;

@@ -144,7 +144,7 @@ const CSS = `
 .kca-stageplate.nonum .num { display: none; }
 .kca-stageplate .sn { max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; letter-spacing: .24em; color: #d8c09a; font-variant: small-caps; text-shadow: 0 1px 2px #000; }
 .kca-stageplate .sn:empty { display: none; }
-.kca-bosshp { position: absolute; bottom: 38px; left: 50%; width: 640px; transform: translateX(-50%); display: none; }
+.kca-bosshp { position: fixed; bottom: 44px; left: 50%; width: min(640px, 58vw); transform: translateX(-50%); display: none; z-index: 2; } /* bosses r3: own bottom-centre slot (was inside the top HUD strip, over the STAGE plate) */
 .kca-bosshp.on { display: block; animation: kca-in .5s ${EASE}; }
 .kca-bosshp .nm { text-align: center; margin-bottom: 4px; } .kca-bosshp .nm .forge { height: 20px; }
 .kca-bosshp .bar { height: 14px; padding: 2px; border: 1.5px solid #9a6a3a; background: #120804; border-radius: 3px; box-shadow: 0 0 0 1.5px #0a0502; position: relative; }

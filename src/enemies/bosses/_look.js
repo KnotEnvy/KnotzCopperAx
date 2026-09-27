@@ -29,3 +29,23 @@ export function bossLook(root, { floor = 0.25, liftMax = 1.5, key = 0.72, wrap =
     }
   });
 }
+
+/** Boss silhouette separation (critic r2: bosses got lost among heroes + hit VFX): a stronger character rim on this
+ *  boss's own materials (boss-only GLBs — never call it on shared regular-enemy art). Hit-confirm boostRim() still
+ *  works on top (it scales from the new base). */
+export function bossRim(root, k = 1.4) {
+  if (!root) return;
+  if (!root.userData.kcaLook) applyCharacterLook(root, { strength: 1 });
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && m.userData.kcaRimK) { m.userData.kcaRimBase = k; m.userData.kcaRimK.value = k; }
+  });
+}
+
+/** Boss-size a regular-enemy body (group bosses built from shared art: captains, the wyrm rider). Per-instance
+ *  modelRoot scale + hurtbox height; moves/reach are unchanged (≤ 1.2 keeps the swings honest). */
+export function bossScale(actor, k = 1.15) {
+  if (!actor || !(k > 0)) return;
+  if (actor.modelRoot) actor.modelRoot.scale.multiplyScalar(k);
+  if (actor.height) actor.height *= k;
+}

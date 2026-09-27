@@ -56,7 +56,10 @@ export class VfxSystem {
     for (let i = 0; i < 3; i++) {
       const l = new THREE.PointLight(0xffc080, 0, 2.5, 2);
       l.castShadow = false;
-      this.group.add(l);
+      l.name = 'vfx_popLight';
+      // perf-1650: parented to the scene, not the vfx group — the spell cut-in hides the vfx group while it renders,
+      // and hiding 3 lights changed numPointLights (a second program for every lit material in the inset).
+      game.scene.add(l);
       this.lights.push({ light: l, t: 0, life: 0, base: 0 });
     }
     this._cam = { right: new THREE.Vector3(1, 0, 0), up: new THREE.Vector3(0, 1, 0), fwd: new THREE.Vector3(0, 0, -1) };
@@ -246,6 +249,7 @@ export class VfxSystem {
 
   dispose() {
     this.scope.dispose(); this.clear(); this.game.scene.remove(this.group);
+    for (const s of this.lights) this.game.scene.remove(s.light);
     for (const p of [this.add, this.alpha, this.shape, this.shapeLit, this.debris, this.trails]) p.dispose();
   }
 }

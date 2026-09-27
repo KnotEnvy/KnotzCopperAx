@@ -37,7 +37,7 @@ export default {
       const mul = phase2() ? 0.75 : 1;
       const base = { cleave: 150, sweep: 170, plant: 330, shadow: 420, summon: 1800, lunge: 300, mirror: 480 }[id] || 120;
       cool[id] = Math.round(base * mul);
-      cd = Math.round((rng.int(78, 118) + extra) * mul * (b.heroes().length > 1 ? 0.8 : 1));
+      cd = Math.round((rng.int(78, 118) + extra) * mul * (b.heroes().length > 1 ? 0.8 : 1.12));   // solo: a beat more air (r3 1P tune)
       lastMove = id;
       if (id === 'plant') b.vulnerable = 108;
       b.attackWith(id, t);
@@ -45,7 +45,7 @@ export default {
     };
     const brain = {
       get target() { return target; },
-      onPhase() { cd = 50; cool.lunge = 60; cool.plant = 90; },
+      onPhase() { cd = 50; cool.lunge = 60; cool.plant = 90; dropFood(); },
       update() {
         for (const k in cool) if (cool[k] > 0) cool[k]--;
         if (retarget > 0) retarget--;
@@ -114,20 +114,34 @@ export default {
       },
       dispose() { scope.dispose(); },
     };
+    // Mid-fight relief (GA roast + r3 1P tune): as the relic corrupts him, a roast tumbles from the throne dais toward
+    // the heroes — one for a solo hero (plus one per extra hero in co-op), dropped on the heroes' side of the arena.
+    function dropFood() {
+      if (!game.spawnPickup) return;
+      const hs = b.heroes();
+      const n = hs.length > 1 ? hs.length - 1 : 1;
+      const cx = hs.length ? hs.reduce((s2, h) => s2 + h.pos.x, 0) / hs.length : b.pos.x - 3;
+      const side = Math.sign(cx - b.pos.x) || -1;
+      for (let i = 0; i < n; i++) {
+        const x = b.pos.x + side * (2.2 + i * 0.9), z = clampZ(game, (i % 2 ? -0.6 : 0.5), 0.4);
+        game.track(game.spawnPickup('food', x, z, { y: 2.4, vx: side * 2.2, vy: 5.5, vz: 0, delay: 30, life: 60 * 30 }));
+      }
+    }
     async function summon() {
       const hs = b.heroes();
       const cx = hs.length ? hs.reduce((s, h) => s + h.pos.x, 0) / hs.length : b.pos.x;
       const band = game.world.band;
-      game.bus.emit('boss:summon', { boss: b, count: 4 });
+      const n = hs.length > 1 ? 4 : 3;   // solo: 3 (r3 1P tune — strict arcade failed narrowly at Morvane)
+      game.bus.emit('boss:summon', { boss: b, count: n });
       if (game.cameraRig && game.cameraRig.shake) game.cameraRig.shake(0.35);
       let mod = null;
       try { mod = await import('../../enemies/spawnEnemy.js'); } catch (e) { reportError('ai:morvane.summon', e); return; }
       const spots = [[-3.2, -0.9], [3.4, 0.9], [-2.2, 1.2], [2.4, -1.3]];
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < n; i++) {
         const x = cx + spots[i][0], z = clampZ(game, spots[i][1] + rng.range(-0.3, 0.3), 0.4);
         const p = mod.spawnEnemy(game, 'skeleton', { x, z, tier: 'purple', rise: true, facing: x > cx ? -1 : 1, summoned: true });
         game.track(p);
-        p.then((e) => { if (e) { b.addMinion(e); if (b.defeated && game.combat) game.combat.applyHit(b, e, { damage: 999, knockdown: true, level: 'magic' }, { moveId: 'boss_fall' }); } });
+        p.then((e) => { if (e) { if (n < 4) e.damageMul = (e.damageMul || 1) * 0.8; b.addMinion(e); if (b.defeated && game.combat) game.combat.applyHit(b, e, { damage: 999, knockdown: true, level: 'magic' }, { moveId: 'boss_fall' }); } });
         void band;
       }
     }

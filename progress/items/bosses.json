@@ -3,18 +3,22 @@
   "title": "Bosses: Brute Brothers → Morvane Deathcoil",
   "wave": "B",
   "status": "critic",
-  "iter": 2,
-  "score": 6.08,
+  "iter": 3,
+  "score": 6.33,
   "verdict": "FAIL",
-  "gap": "Arena camera does not frame the boss: in 3 of 5 in-stage fights the boss sits on/over the right screen edge (Brute knocked down half off-frame s1 t14, Varkhul fight at x>85% s4, Wyrm Rider half off-screen behind the eagle head s3) and Morvane/Brutes are hero-scale and occluded by heroes+hit VFX. Add a boss-fight camera that keeps the boss inside the centre 70% (lock/bias to arena centre, pull out to include all members) and give bosses a clear scale/rim separation.",
+  "gap": "Boss loses the silhouette fight mid-battle in 4 of 5 arenas: S2 Captains are stock 2.5 m knights (1.28x hero) with a foreground turtle claw over the arena; S3 Wyrm Rider fights dismounted at 2.37 m (1.2x hero) while the wyrm idles half off the left edge; S4 Varkhul is buried behind heroes and a foreground brazier covering ~30% of frame through the rally; S5 Morvane is stacked with both heroes in the left third. Give every boss a >=1.5x-hero silhouette that stays readable (keep the rider mounted / real captain art, fade foreground occluders inside the boss lock, bias heroes off the boss's screen position).",
   "note": "Brute Brothers r2: dedicated GOR/MOG boss GLBs + iron hammers, bossLook tone override; in-stage fight 0 errors TTK 69s",
   "shots": [
+    "progress/shots/bosses/crit3/cam1/t12.png",
+    "progress/shots/bosses/r5/grid_a.png",
     "progress/shots/bosses/crit2/stage1/t3.png",
     "progress/shots/bosses/r4/look4/t3.2.png",
     "progress/shots/bosses/critic1/stage5/f58.png",
     "progress/shots/bosses/r3/stage5/sheet.png"
   ],
   "clips": [
+    "progress/shots/bosses/crit3/fight5/clip.mp4",
+    "progress/shots/bosses/r5/s4clip/clip.mp4",
     "progress/shots/bosses/crit2/stage1/clip.mp4",
     "progress/shots/bosses/r4/fight1/clip.mp4",
     "progress/shots/bosses/critic1/stage5/clip.mp4",
@@ -36,8 +40,16 @@
       "verdict": "FAIL",
       "gap": "Arena camera does not frame the boss: in 3 of 5 in-stage fights the boss sits on/over the right screen edge (Brute knocked down half off-frame s1 t14, Varkhul fight at x>85% s4, Wyrm Rider half off-screen behind the eagle head s3) and Morvane/Brutes are hero-scale and occluded by heroes+hit VFX. Add a boss-fight camera that keeps the boss inside the centre 70% (lock/bias to arena centre, pull out to include all members) and give bosses a clear scale/rim separation.",
       "shot": "progress/shots/bosses/crit2/stage1/t3.png"
+    },
+    {
+      "t": "2026-09-27T15:50:16.079Z",
+      "iter": 3,
+      "score": 6.33,
+      "verdict": "FAIL",
+      "gap": "Boss loses the silhouette fight mid-battle in 4 of 5 arenas: S2 Captains are stock 2.5 m knights (1.28x hero) with a foreground turtle claw over the arena; S3 Wyrm Rider fights dismounted at 2.37 m (1.2x hero) while the wyrm idles half off the left edge; S4 Varkhul is buried behind heroes and a foreground brazier covering ~30% of frame through the rally; S5 Morvane is stacked with both heroes in the left third. Give every boss a >=1.5x-hero silhouette that stays readable (keep the rider mounted / real captain art, fade foreground occluders inside the boss lock, bias heroes off the boss's screen position).",
+      "shot": "progress/shots/bosses/crit3/cam1/t12.png"
     }
   ],
   "created": "2026-09-26T15:13:12.732Z",
-  "updated": "2026-09-27T11:19:39.267Z"
+  "updated": "2026-09-27T15:50:16.079Z"
 }

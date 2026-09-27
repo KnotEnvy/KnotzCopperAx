@@ -54,3 +54,37 @@
   foe (thieves) in the world, not only the current wave's. UI agent FYI: the stage intro card (ui.card: forged SVG
   lettering w/ feSpecularLighting + SMIL glint + clip-path wipe + CSS drop-shadows) measured ~30→6 fps while shown in
   headless Edge (noisy machine) — worth profiling; HUD portraits are now captured during prewarm (behind the curtain).
+- [bosses r3, 2026-09-27] `src/render/CameraRig.js` — additive framing MODE API: `rig.setMode({ desired(d, rig) → {x,z}|null, framing: { distance, height, lookHeight, fov }, blend })` / `rig.clearMode(mode?)`. desired() replaces the follow point (still clamped by lock/limits); framing blends in/out over `blend` s (base framing is untouched: `_framed()` = base ⊕ mode, used by render + _clampX). No behaviour change while no mode is set. Used by the boss-fight camera `src/enemies/bosses/_camera.js` (started by `_hook.js` spawnBossWave; `&bosscam=0` disables): keeps the lead boss in the centre 70 %, pulls out ≤ ×1.3 to hold the whole group, biases to the arena centre, soft arena walls for boss members. `src/ui/styles.js` line `.kca-bosshp` — the boss bar was absolutely positioned INSIDE the top `.kca-hud` strip (bottom:38px of the strip = over the STAGE plate); now `position: fixed; bottom: 44px` = its own bottom-centre slot. UI agent: restyle freely, keep it clear of the stage plate.
+- 2026-09-27 bonus-camp r3: src/ai/behaviours/thief.js — additive camp mode (spawn opts.camp): telegraphed panic run round the fire with a taunt kick-window, lit-radius escape, sack-burst kick feedback, capped camp knockback; 'ai:escape' gains { lit, runTicks }. Non-camp thieves unchanged.
+- 2026-09-27 perf-1650 (wave C, lead perf): **Program guard + constant light budget** (NEW src/render/programGuard.js,
+  run by Renderer.render): materials drawn for the first time are compiled non-blocking and their object is kept out
+  of the frame (layers mask 1<<30) until the program links — no more 1–2 s link freezes; the scene is padded to a
+  FIXED 8 point / 4 directional lights with zero-intensity pads so light-count changes never relink every lit shader.
+  **Everyone:** adding a 9th point light or 5th directional light prints a one-time `[perf] light budget exceeded`
+  warning (then every lit material relinks) — ask perf first. Do not use Object3D.layers mask 1<<30.
+  Object3D.prototype.add is wrapped (epoch counter only). `&guard=0` disables.
+- 2026-09-27 perf-1650: src/vfx/VfxSystem.js — the 3 pooled pop lights are parented to game.scene (not vfx.group) so
+  the cut-in (which hides vfx.group) doesn't change the light count. src/core/config.js (foundation): quality falls
+  back to the Options-menu setting saved in localStorage when no &quality; presets gain pixelBudget / renderScale /
+  drsMin. src/core/Game.js (loop timing, mine this wave): game.perf {sim, render, steps, dt} + game.frameHook;
+  high-refresh frame pacing (render every k-th vsync on >80 Hz panels; &fpscap=0 off). Renderer: dynamic resolution
+  safety net (renderer.drs; &drs=0 off), checkShaderErrors off unless &debug=1.
+- 2026-09-27 perf-1650: src/assets/AssetLoader.js — GLB textures are capped at load (enemy_/mount_ 1024, weapon_ and
+  boss weapons 512, hero_/boss_ 2048; Low halves; manifest[id].maxTexture overrides) — ~4× less VRAM per enemy type on
+  the 4 GB GTX 1650 Ti. SkinnedMesh bind-pose bounding spheres are pre-set (three otherwise CPU-skins every vertex on
+  the first draw of each actor). Art agents: authoring 2K atlases is still fine. prewarm.js: all clips of every warm
+  rig are pre-baked (idle slices at map time, rest behind the curtain); the guard + frustum culling are suspended in
+  the warm frames so every warm object is really drawn once. proceduralTextures.fbmField: bit-identical fast path.
+- 2026-09-27 perf-1650 → bonus-camp / level owners FYI: the camp transition spends ~1–1.2 s in bonus/env.js →
+  EnvKit.ground (canvas noise textures; now ~5× faster via fbmField) + synchronous program links for the camp's
+  materials on its first frame (the camp stage isn't prewarmed like arcade stages).
+- 2026-09-27 perf-1650 NEW tools: tools/scenarios/perfrec.mjs (per-frame CPU/GPU + CPU-profile attribution +
+  new-program diffs), gpuab.mjs / gpuburst.mjs / postburst.mjs (GPU A/B), `&perf=1` overlay (src/render/perfProbe.js).
+- 2026-09-27 perf-1650 → **UI agent, HIGH PRIORITY (reveal hitch)**: a Chrome trace of the stage-1 reveal shows the only
+  remaining post-curtain stalls are GPU-main-thread DOM raster flushes (RendererRasterWorker DoEndRasterCHROMIUM
+  0.2–0.8 s each, blocking WebGL frames) while the stage intro card is up. Cause: src/ui/lettering.js forge() SVGs with
+  the feSpecularLighting bevel filter AND the SMIL `<animate>` glint in the same SVG — every glint step (and the card's
+  clip-path wipe) re-rasterizes the whole filtered SVG. Suggested fix: rasterize the filtered lettering once (e.g. the
+  SVG as an `<img src="data:image/svg+xml,…">` or drawn to a canvas at the needed size) and animate the glint as a
+  separate element/CSS transform + opacity (compositor-only); no animated clip-path over filtered content.
+  Probe: `node tools/capture.mjs --realtime --host <yours> --url "/?mode=title&mute" --scenario tools/scenarios/revealtrace.mjs --out <dir>` (WP_STAGE=n).

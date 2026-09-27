@@ -5,7 +5,7 @@
 // GOR the Anvil + MOG the Butcher, blender/build_boss_brutes.py) — the ogre fighter kit with boss-only art. Showcase: /?mode=showcase&what=boss&id=brute_brothers&scene=fight
 import { spawnEnemy } from '../spawnEnemy.js';
 import { groupBoss } from './_group.js';
-import { bossLook } from './_look.js';
+import { bossLook, bossRim } from './_look.js';
 
 const NAME = 'The Brute Brothers', TITLE = 'Butchers of the Ashen Wilds';
 
@@ -23,7 +23,7 @@ export default {
     const members = [];
     for (let i = 0; i < 2; i++) {
       const e = await spawnEnemy(game, 'boss_brute', { x: vis.xMax + 1.8 + i * 1.2, z: zs[i], facing: -1, tier: tiers[i], hp: Math.round(hp[i] * (two ? 1.5 : 1)), group: 'brutes', enterFrom: { x: x - i * 1.6, z: zs[i] } });
-      if (e) { bossLook(e.modelRoot || e.view); members.push(e); }
+      if (e) { bossLook(e.modelRoot || e.view); bossRim(e.modelRoot || e.view, 1.35); members.push(e); }
     }
     const G = groupBoss(game, { name: NAME, title: TITLE, typeId: 'ogre', members, element: 'earth' });
     return {

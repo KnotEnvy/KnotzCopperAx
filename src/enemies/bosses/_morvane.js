@@ -48,7 +48,8 @@ export function morvaneScript() {
       coilTarget = 1; if (instant) coilGrow = 1;
       veins = 1;
       for (const m of b.flashMaterials) { if (m.userData.baseEmissive) { m.userData.baseEmissive.set('#1c8a3a'); m.userData.baseEmissiveIntensity = 0.35; m.emissive.set('#1c8a3a'); m.emissiveIntensity = 0.35; } }
-      if (b.modelRoot) b.modelRoot.scale.multiplyScalar(1.08);
+      if (b.modelRoot) b.modelRoot.scale.multiplyScalar(1.12);   // phase 2 towers (critic r2: larger phase 2)
+      b.height *= 1.08;
     },
     intro(b, t) {
       const g = b.game;

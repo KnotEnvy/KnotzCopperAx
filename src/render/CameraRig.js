@@ -12,6 +12,9 @@
 //   rig.worldToScreen(v3) → { x, y, visible }  CSS pixels (UI anchors, damage numbers)
 //   rig.manual = true                   disables follow (showcase orbit cams set camera directly)
 //   rig.setFraming({ distance, height, lookHeight, fov, lead }) / resetFraming()   per-stage framing (stage build/dispose)
+//   rig.setMode({ desired(d, rig) → {x, z} | null, framing: { distance, height, lookHeight, fov }, blend }) / clearMode(mode?)
+//        additive framing MODE (boss fights): desired() replaces the follow point (still lock/limit clamped) and the
+//        framing blends in over `blend` seconds (framing may be mutated each tick); clearMode blends back to base.
 import * as THREE from 'three';
 import { clamp, damp, lerp, noise1, DEG } from '../core/math.js';
 
@@ -41,6 +44,23 @@ export class CameraRig {
     this._lookAt = new THREE.Vector3();
     this._v = new THREE.Vector3();
     this.current = { ...BASE };
+    this.mode = null;
+    this._modeW = 0;
+    this._modeFraming = null;
+    this._modeBlend = 1;
+    this._fr = { ...BASE };
+  }
+
+  /** Additive framing mode (see header). Returns the mode; clearMode(mode) only clears if it is still the active one. */
+  setMode(mode) { this.mode = mode || null; if (mode) { this._modeFraming = mode.framing || null; this._modeBlend = mode.blend ?? 1; } return mode; }
+  clearMode(mode) { if (!mode || this.mode === mode) this.mode = null; }
+
+  /** base framing with the active mode's framing blended in (render + clamp use this). */
+  _framed(out = this._fr) {
+    Object.assign(out, this.base);
+    const f = this._modeFraming, w = this._modeW;
+    if (f && w > 0) { const e = w * w * (3 - 2 * w); for (const k of ['fov', 'distance', 'height', 'lookHeight']) if (f[k] !== undefined) out[k] = lerp(out[k], f[k], e); }
+    return out;
   }
 
   follow(targets) { this.targets = (Array.isArray(targets) ? targets : [targets]).filter(Boolean); }
@@ -80,11 +100,17 @@ export class CameraRig {
     let x = 0, z = 0, lead = 0;
     for (const t of alive) { x += t.pos.x; z += t.pos.z; lead += (t.facing || 0); }
     x /= alive.length; z /= alive.length; lead /= alive.length;
-    return { x: x + lead * this.base.lead, z };
+    const d = { x: x + lead * this.base.lead, z };
+    if (this.mode && this.mode.desired) {
+      let m = null;
+      try { m = this.mode.desired(d, this); } catch (e) { m = null; }
+      if (m) return m;
+    }
+    return d;
   }
 
   _clampX(x) {
-    const hw = this.halfWidth(this.base);
+    const hw = this.halfWidth(this._framed());
     let lo = this.limits.xMin + hw, hi = this.limits.xMax - hw;
     if (this.lock) { lo = Math.max(lo, this.lock.xMin + hw); hi = Math.min(hi, this.lock.xMax - hw); }
     if (lo > hi) return (lo + hi) / 2;
@@ -100,6 +126,8 @@ export class CameraRig {
   /** Sim tick. */
   update(dt) {
     this.prevFocus.copy(this.focus);
+    this._modeW = this.mode ? Math.min(1, this._modeW + dt / Math.max(0.05, this._modeBlend)) : Math.max(0, this._modeW - dt / Math.max(0.05, this._modeBlend));
+    if (!this.mode && this._modeW <= 0) this._modeFraming = null;
     if (!this.manual) {
       const d = this._desired();
       if (d) {
@@ -134,7 +162,7 @@ export class CameraRig {
       return;
     }
     const p = this.current;
-    Object.assign(p, this.base);
+    this._framed(p);
     let fx = lerp(this.prevFocus.x, this.focus.x, alpha), fz = lerp(this.prevFocus.z, this.focus.z, alpha), fy = 0;
     for (const d of this._dramas) {
       const e = d.w * d.w * (3 - 2 * d.w);

@@ -28,6 +28,11 @@ function valueNoise(x, y, period, seed) {
 
 /** Tileable fBm field as Float32Array (size×size) in ~[0,1]. */
 export function fbmField(size = 256, scale = 8, octaves = 4, seed = 1) {
+  // perf-1650 fast path (bit-identical): per octave, hash the p×p lattice once into a table instead of 4 hash2()
+  // calls + 4 wrap closures per pixel (a 512² 5-octave ground map took ~0.9 s on the main thread; now ~0.1 s).
+  let integral = true;
+  for (let o = 0, f = 1; o < octaves; o++, f *= 2) { const pp = scale * f; if (pp !== Math.floor(pp) || pp < 1 || pp > 4096) integral = false; }
+  if (integral) return fbmFieldFast(size, scale, octaves, seed);
   const out = new Float32Array(size * size);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     let amp = 0.5, f = 1, sum = 0, norm = 0;
@@ -38,6 +43,34 @@ export function fbmField(size = 256, scale = 8, octaves = 4, seed = 1) {
     }
     out[y * size + x] = sum / norm;
   }
+  return out;
+}
+
+function fbmFieldFast(size, scale, octaves, seed) {
+  const out = new Float32Array(size * size);
+  const acc = new Float64Array(size * size);
+  let amp = 0.5, f = 1, norm = 0;
+  for (let o = 0; o < octaves; o++) {
+    const p = scale * f, sd = seed + o * 17;
+    const T = new Float64Array(p * p);
+    for (let iy = 0; iy < p; iy++) for (let ix = 0; ix < p; ix++) T[iy * p + ix] = hash2(ix, iy, sd);
+    // per-column lattice x, fraction and smoothstep (same float expressions as valueNoise)
+    const X0 = new Int32Array(size), X1 = new Int32Array(size), U = new Float64Array(size);
+    for (let x = 0; x < size; x++) {
+      const px = (x / size) * p, x0 = Math.floor(px), fx = px - x0;
+      X0[x] = ((x0 % p) + p) % p; X1[x] = (((x0 + 1) % p) + p) % p; U[x] = fx * fx * (3 - 2 * fx);
+    }
+    for (let y = 0; y < size; y++) {
+      const py = (y / size) * p, y0 = Math.floor(py), fy = py - y0, v = fy * fy * (3 - 2 * fy);
+      const r0 = (((y0 % p) + p) % p) * p, r1 = ((((y0 + 1) % p) + p) % p) * p, row = y * size;
+      for (let x = 0; x < size; x++) {
+        const a = T[r0 + X0[x]], b = T[r0 + X1[x]], c = T[r1 + X0[x]], d = T[r1 + X1[x]], u = U[x];
+        acc[row + x] += amp * (a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v);
+      }
+    }
+    norm += amp; amp *= 0.5; f *= 2;
+  }
+  for (let i = 0; i < out.length; i++) out[i] = acc[i] / norm;
   return out;
 }
 
@@ -85,7 +118,7 @@ export function normalFromNoise({ size = 256, scale = 8, octaves = 4, seed = 7, 
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
       const dx = (at(x + 1, y) - at(x - 1, y)) * strength * size / 64;
       const dy = (at(x, y + 1) - at(x, y - 1)) * strength * size / 64;
-      const l = Math.hypot(dx, dy, 1);
+      const l = Math.sqrt(dx * dx + dy * dy + 1); // (Math.hypot is ~10× slower; same value to the last ulp or so)
       const i = (y * size + x) * 4;
       img.data[i] = (-dx / l * 0.5 + 0.5) * 255;
       img.data[i + 1] = (dy / l * 0.5 + 0.5) * 255;

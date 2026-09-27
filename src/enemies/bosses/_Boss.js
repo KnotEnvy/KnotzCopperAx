@@ -15,6 +15,7 @@
 import { Enemy } from '../Enemy.js';
 import { EV } from '../../core/EventBus.js';
 import { reportError } from '../../core/log.js';
+import { bossRim } from './_look.js';
 
 export class Boss extends Enemy {
   constructor(game, def, model, opts = {}) {
@@ -38,6 +39,7 @@ export class Boss extends Enemy {
       const k = (def.height * (def.hipRatio ?? 0.5)) / this.model.hipHeight;
       if (Number.isFinite(k) && k > 0.3 && k < 4) this.modelRoot.scale.multiplyScalar(k);
     }
+    if (this.model && this.model.source === 'glb') try { bossRim(this.modelRoot, def.rim ?? 1.4); } catch (e) { reportError('boss.rim', e); }
     this.fsm.define(bossStates());
     this.fsm.go(opts.skipIntro ? 'idle' : 'bossWait');
     if (opts.skipIntro) this.introDone = true;

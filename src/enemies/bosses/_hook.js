@@ -7,6 +7,7 @@
 // tokens?, begin() }; otherwise create(game, opts) → Actor is used (then beginIntro() if present).
 import { registries } from '../../core/registries.js';
 import { reportError } from '../../core/log.js';
+import { bossCam } from './_camera.js';
 
 export const DEFAULT_BOSS = { stage1: 'brute_brothers', stage2: 'captains', stage3: 'wyrm_rider', stage4: 'varkhul', stage5: 'morvane' };
 export const ALIAS = {
@@ -47,6 +48,7 @@ export async function spawnBossWave(game, director, hook) {
       for (const a of enc.actors || []) { a.inStage = true; director.waveActors.add(a); if (a.token) director.waveActors.add(a.token); }
       for (const t of enc.tokens || []) director.waveActors.add(t);
       if (enc.begin) enc.begin();
+      startCam(game, enc.lead || (enc.actors || [])[0], ax, enc.group ? () => enc.group.members : null, enc.camera);
       return enc;
     }
     const b = await mod.create(game, ctx);
@@ -55,6 +57,12 @@ export async function spawnBossWave(game, director, hook) {
     director.waveActors.add(b);
     if (b.token) director.waveActors.add(b.token);
     if (b.beginIntro) b.beginIntro();
+    startCam(game, b, ax, null, b.def && b.def.camera);
     return b;
   } catch (e) { reportError(`boss:${hook && hook.id}.spawn`, e); return null; }
+}
+
+function startCam(game, lead, arena, members, opts = null) {
+  if (!lead || param(game, 'bosscam') === '0') return;
+  try { if (game._bossCam) game._bossCam.stop(); bossCam(game, { ...(opts || {}), lead, arena, members }); } catch (e) { reportError('boss.camera', e); }
 }

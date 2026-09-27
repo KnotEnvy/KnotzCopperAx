@@ -37,7 +37,7 @@ const enemiesMod = () => safeImport(() => import('../enemies/spawnEnemy.js'), 'e
 const cache = new Map(); // stage id → Promise<{ id, actors: Actor[], ms }>
 
 /** Collect the warm list for a stage module: [{ type, tier, elite }], mounts, extra GLB ids. */
-async function warmList(game, mod) {
+export async function warmList(game, mod) {
   const enemies = new Map(), mounts = new Set(), gltf = new Set();
   const addEnemy = (type, tier, elite) => { const k = `${type}|${tier || ''}|${elite ? 1 : ''}`; if (!enemies.has(k)) enemies.set(k, { type, tier, elite }); };
   const screens = mod.screens || [];
@@ -89,7 +89,44 @@ async function build(game, id) {
     jobs.push(registries.pickups.load(pid).then((def) => { const m = def && def.build ? def.build({ game }) : null; if (m) actors.push({ view: m, kind: 'prop' }); }).catch(() => {}));
   }
   await cap(Promise.all(jobs), 45000);
-  return { id, actors, ms: Math.round(performance.now() - t0), list };
+  // Bake every clip each warm rig can play while the map is up (idle-time slices), not on the first swing/hit-react
+  // mid-fight: clipBaker solves IK per key at bake time (2–15 ms per clip, 40–70 clips per rig).
+  const bake = prebakeClips(game, actors, { idle: true });
+  return { id, actors, ms: Math.round(performance.now() - t0), list, bake };
+}
+
+/** Bake all clips for the rigs of `actors` (+ the live heroes) into the ClipLibrary cache, in ≤ 8 ms slices. */
+export function prebakeClips(game, actors, { idle = false, sliceMs = 8 } = {}) {
+  const lib = game.anim;
+  if (!lib || !lib.clip || !lib.names) return Promise.resolve({ baked: 0, ms: 0 });
+  const jobs = [], rigs = new Set();
+  const all = [...actors, ...(game.world ? game.world.query({ kind: 'hero', alive: false }) : [])];
+  for (const a of all) {
+    const an = a && a.animator; if (!an || !an.rigInfo) continue;
+    const k = `${an.rigInfo.key}|${an.rig}|${an.character || ''}`; if (rigs.has(k)) continue; rigs.add(k);
+    let names = []; try { names = lib.names({ rig: an.rig, character: an.character }); } catch (e) { /* none */ }
+    for (const n of names) jobs.push([n, an]);
+  }
+  const t0 = performance.now(); let i = 0, work = 0;
+  const slice = (deadline) => {
+    const s = performance.now();
+    while (i < jobs.length) {
+      const [n, an] = jobs[i++];
+      try { lib.clip(n, an.rigInfo, { rig: an.rig, character: an.character }); } catch (e) { /* reported by the lib */ }
+      const el = performance.now() - s;
+      if (deadline && deadline.timeRemaining ? deadline.timeRemaining() < 1 : el > sliceMs) break;
+    }
+    work += performance.now() - s;
+    return i >= jobs.length;
+  };
+  return new Promise((resolve) => {
+    const done = () => resolve({ baked: jobs.length, rigs: rigs.size, ms: Math.round(performance.now() - t0), workMs: Math.round(work) });
+    const next = () => {
+      if (idle && typeof requestIdleCallback !== 'undefined') requestIdleCallback((d) => (slice(d) ? done() : next()), { timeout: 200 });
+      else setTimeout(() => (slice(null) ? done() : next()), 0);
+    };
+    next();
+  });
 }
 
 /** Kick off loading + warm-actor building for a stage (idempotent). */
@@ -132,8 +169,14 @@ export async function prewarmStage(game, { stage } = {}) {
   const id = stageId(stage || (g.levels && g.levels.stage && g.levels.stage.id));
   const rep = { id, actors: 0, forced: 0, compileMs: 0, frames: 0, audioMs: 0, totalMs: 0 };
   warmCurtain(g, true);
+  g.warming = true; // renderer DRS ignores these frames
+  // perf-1650: the program guard (render/programGuard.js) must not hide warm objects whose programs are still linking
+  // — the two real frames below exist precisely to DRAW everything once (ANGLE builds its D3D shader variants and
+  // uploads textures at the first draw, not at compile), so they would otherwise be skipped and paid for mid-fight.
+  const guard = R.guard, guardWas = guard ? guard.enabled : false;
+  if (guard) { guard.enabled = false; if (guard.releaseAll) guard.releaseAll(); }
   const group = new THREE.Group(); group.name = 'prewarm';
-  const forced = [];
+  const forced = [], unculled = [];
   try {
     // Brann's earth spells draw from pooled rock fields created lazily on the first cast: create them now.
     if (g.vfx && g.world.query({ kind: 'hero', alive: false }).some((h) => h.typeId === 'brann')) {
@@ -143,6 +186,8 @@ export async function prewarmStage(game, { stage } = {}) {
     try { if (g.magic && g.magic.cutIn && g.magic.cutIn._attach) g.magic.cutIn._attach(); } catch (e) { /* optional */ }
     const pre = await cap(prefetchStage(g, id), 45000);
     const actors = (pre && pre.actors) || [];
+    // finish the clip prebake (started at map time) + the heroes' rigs, in fast slices behind the curtain
+    try { if (pre && pre.bake) await cap(pre.bake, 20000); rep.bake = await cap(prebakeClips(g, actors, { sliceMs: 30 }), 20000); } catch (e) { reportError('prewarm.bake', e); }
     // Warm actors in view around the camera focus (inside the shadow camera too).
     const f = g.cameraRig ? g.cameraRig.focus : { x: 0, z: 0 };
     actors.forEach((a, i) => {
@@ -153,6 +198,8 @@ export async function prewarmStage(game, { stage } = {}) {
       group.add(v);
     });
     rep.actors = actors.length;
+    rep.buildMs = pre && pre.ms;
+    rep.warmIds = actors.map((a) => (a.typeId || (a.def && a.def.id) || a.kind) + (a.tier ? ':' + a.tier : '')).join(' ');
     // A cut-in that fires in the same frame a new foe first appears draws it before the look/hit-flash patches are
     // applied (MagicSystem.render runs before Renderer.render): link that unpatched inset variant for each warm actor.
     const ciRT = g.magic && g.magic.cutIn && g.magic.cutIn.rt;
@@ -176,6 +223,13 @@ export async function prewarmStage(game, { stage } = {}) {
     R.scene.traverse((o) => { if (!o.visible && (o.isMesh || o.isPoints || o.isLine || o.isSprite) && !o.userData.noWarm) { forced.push(o); o.visible = true; } });
     for (const o of forced) { let p = o.parent; while (p && p !== R.scene) { if (!p.visible) { forced.push(p); p.visible = true; } p = p.parent; } }
     rep.forced = forced.length;
+    // draw everything in the warm frames even if off-camera (frustum culling would skip the very first draw)
+    // …and the WHOLE stage, not just what the start camera sees: ANGLE/D3D11 builds a program's real shader
+    // executables at its FIRST DRAW (per vertex layout / target), on the GPU main thread — a trace showed a 1.6 s
+    // GPUTask + GetProgramiv stall ~10 s into stage 1 when an env piece first scrolled into view (or into the shadow
+    // frustum). Two culling-free frames here pay that behind the curtain.
+    R.scene.traverseVisible((o) => { if ((o.isMesh || o.isPoints || o.isSprite || o.isLine) && o.frustumCulled) { o.frustumCulled = false; unculled.push(o); } });
+    for (const root of [group, ...forced]) root.traverse((o) => { if ((o.isMesh || o.isPoints || o.isSprite || o.isLine) && o.frustumCulled) { o.frustumCulled = false; unculled.push(o); } });
     group.updateMatrixWorld(true);
     const c0 = performance.now();
     // Compile for the variant that is actually drawn: the scene renders into PostFX's linear HDR buffer, not the
@@ -192,7 +246,7 @@ export async function prewarmStage(game, { stage } = {}) {
       try {
         if (t === cut && vgrp) vgrp.visible = false;
         R.webgl.setRenderTarget(t);
-        await cap(R.webgl.compileAsync(R.scene, R.camera), 10000);
+        await cap(R.webgl.compileAsync(R.scene, R.camera), 30000);
       } catch (e) { try { R.webgl.compile(R.scene, R.camera); } catch (e2) { reportError('prewarm.compile', e2); } }
       finally { R.webgl.setRenderTarget(prevRT); if (vgrp) vgrp.visible = vgVis; }
       if (!cut) break;
@@ -211,10 +265,13 @@ export async function prewarmStage(game, { stage } = {}) {
     // Post: the chromatic-aberration pulse pass is off until the first heavy hit/spell; link its program now.
     const caPass = R.post && R.post.caPass, caWas = caPass ? caPass.enabled : false;
     if (caPass) caPass.enabled = true;
-    for (let i = 0; i < 2; i++) { try { R.render(1 / 60); rep.frames++; } catch (e) { reportError('prewarm.render', e); break; } await new Promise((r) => requestAnimationFrame(() => r())); }
+    const sunSh = R.lighting && R.lighting.sun && R.lighting.sun.shadow;
+    for (let i = 0; i < 2; i++) { try { if (sunSh) sunSh.needsUpdate = true; R.render(1 / 60); rep.frames++; } catch (e) { reportError('prewarm.render', e); break; } await new Promise((r) => requestAnimationFrame(() => r())); }
     if (caPass) caPass.enabled = caWas;
   } catch (e) { reportError('prewarm', e); }
   finally {
+    if (guard) guard.enabled = guardWas;
+    for (const o of unculled) o.frustumCulled = true;
     for (const o of forced) o.visible = false;
     if (group.parent) group.parent.remove(group);
     for (const c of [...group.children]) group.remove(c);
@@ -249,6 +306,7 @@ export async function prewarmStage(game, { stage } = {}) {
   rep.totalMs = Math.round(performance.now() - t0);
   rep.doneAt = Math.round(performance.now());
   g.prewarmReport = rep;
+  g.warming = false;
   if (g.bus) g.bus.emit('prewarm:done', rep);
   warmCurtain(g, false);
   return rep;
