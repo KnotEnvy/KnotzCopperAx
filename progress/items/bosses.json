@@ -1,0 +1,16 @@
+{
+  "id": "bosses",
+  "title": "Bosses: Brute Brothers → Morvane Deathcoil",
+  "wave": "B",
+  "status": "building",
+  "iter": 1,
+  "score": null,
+  "verdict": null,
+  "gap": "",
+  "note": "Boss framework + Morvane full script (intro/phase2/finale) running on placeholder art; TTK 112s 2 bots; GLBs baking",
+  "shots": [],
+  "clips": [],
+  "history": [],
+  "created": "2026-09-26T15:13:12.732Z",
+  "updated": "2026-09-26T15:51:36.627Z"
+}

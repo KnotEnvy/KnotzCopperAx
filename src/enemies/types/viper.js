@@ -1,6 +1,7 @@
 // Viper Maiden (DESIGN §4, GA Amazons): agile whip-spear warrior. Pokes at range, leaps in with a diving slash,
 // backflips away when crowded or hit, lunges with an unblockable dash, and jump-slashes riders off their beasts.
-// VISUAL FIELDS (asset, proportions, palette, style, weapon) are PLACEHOLDERS for the art agent (enemy_viper).
+// VISUAL FIELDS: asset/tiers.asset/anim owned by enemies-art-3 (GLBs enemy_viper_<tier>); proportions/palette/style
+// only drive the procedural placeholder fallback.
 export default {
   id: 'viper',
   name: 'Viper Maiden',
@@ -10,7 +11,8 @@ export default {
   speed: 3.1,
   radius: 0.33,
   weight: 0.85,
-  weapon: 'spear',
+  weapon: 'spear',      // procedural fallback; GLB weapon = manifest weapon_whip_spear
+  anim: { blade: { R: 1.5, pommel: 0.6 } },   // whip-spear tip y 1.52, rattle butt -0.58
   proportions: { shoulderW: 0.19, chestR: [0.17, 0.12], waistR: [0.12, 0.1], hipR: [0.16, 0.12], upperArmR: 0.045, foreArmR: 0.038, thighR: 0.07, shinR: 0.052, headR: 0.108 },
   palette: { skin: '#c89a78', hair: '#1c1612', cloth: '#2a4a3a', leather: '#4a3222', boots: '#2e2218', metal: '#a08850', accent: '#b08a3a', eyes: '#1a120c', armor: '#2f5a52' },
   style: { hair: 'braid', helm: 'circlet', armor: 'scale', bracers: 'leather', pants: false, sash: true },
@@ -53,9 +55,11 @@ export default {
     },
   },
   tiers: {
-    jade: {},
-    crimson: { hp: 46, speed: 3.3, palette: { cloth: '#6a1e22', armor: '#5a2a2a' }, ai: { aggression: 0.8, reaction: 8, dash: 0.35 }, damageMul: 1.15 },
-    dusk: { hp: 54, speed: 3.4, palette: { cloth: '#2a2438', armor: '#3a2e50' }, ai: { aggression: 0.88, reaction: 7, dash: 0.4, leap: 0.5 }, damageMul: 1.25 },
+    jade: { asset: 'enemy_viper_jade' },
+    crimson: { asset: 'enemy_viper_crimson', hp: 46, speed: 3.3, palette: { cloth: '#6a1e22', armor: '#5a2a2a' }, ai: { aggression: 0.8, reaction: 8, dash: 0.35 }, damageMul: 1.15 },
+    dusk: { asset: 'enemy_viper_dusk', hp: 54, speed: 3.4, palette: { cloth: '#2a2438', armor: '#3a2e50' }, ai: { aggression: 0.88, reaction: 7, dash: 0.4, leap: 0.5 }, damageMul: 1.25 },
+    // Wyrm Rider boss look (enemies-art-3): visual only -- the boss agent sets its own stats.
+    captain: { asset: 'enemy_viper_captain' },
   },
   score: { hit: 15, ko: 300 },
 };

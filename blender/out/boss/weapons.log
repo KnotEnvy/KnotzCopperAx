@@ -1,0 +1,81 @@
+00:22.203  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+[pipe] cycles device: OPTIX
+[pipe] [sdf] polygonize h=0.60mm grid=(np.int64(1143), np.int64(176), np.int64(3110)) chunks=2008 inside=0 coarse=32.5s fine=523.7s mesh=4.0s -> 2054862 verts 2054860 quads 0 tris
+[pipe] boss_morvane_axe_hi: attrs 67.6s
+[pipe] [sdf] polygonize h=1.60mm grid=(np.int64(435), np.int64(72), np.int64(1172)) chunks=250 inside=0 coarse=1.5s fine=56.9s mesh=2.1s -> 288344 verts 288342 quads 0 tris
+[pipe] boss_morvane_axe_lo: dropped 0 islands < 101 verts (0 verts); 1 components kept
+[pipe] boss_morvane_axe_lo: 3600 tris
+[pipe] boss_morvane_axe_lo: dropped 0 islands < 20 verts (0 verts); 1 components kept
+[pipe] geom QA boss_morvane_axe_lo: {"components": 1, "smallest_component_verts": 1802, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00644, "validate_repaired": false}
+[pipe] shape atlas: true UV coverage 42.6%
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT boss_morvane_axe_lo <- ['boss_morvane_axe_hi'] 124.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT boss_morvane_axe_lo <- ['boss_morvane_axe_hi'] 89.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT boss_morvane_axe_lo <- ['boss_morvane_axe_hi'] 75.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL boss_morvane_axe_lo <- ['boss_morvane_axe_hi'] 25.6s
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+12:18:04 | INFO: Starting glTF 2.0 export
+12:18:04 | INFO: Extracting primitive: boss_morvane_axe_lo
+12:18:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+12:18:18 | INFO: Primitives created: 1
+12:18:18 | INFO: Finished glTF 2.0 export in 14.41199278831482 s
+
+[pipe] exported D:\JavaScript Games\KnotzCopperAx\public\assets\models\boss_morvane_axe.glb (0.56 MB)
+[pipe] DONE D:\JavaScript Games\KnotzCopperAx\public\assets\models\boss_morvane_axe.glb 3600 tris 1382s qa={'components': 1, 'smallest_component_verts': 1802, 'boundary_edges': 0, 'nonmanifold_edges': 0, 'flipped_edges': 0, 'degenerate_faces': 0, 'signed_volume_m3': 0.00644, 'validate_repaired': False}
+[pipe] cycles device: OPTIX
+[pipe] [sdf] polygonize h=0.60mm grid=(np.int64(209), np.int64(209), np.int64(1593)) chunks=663 inside=0 coarse=1.5s fine=32.9s mesh=1.7s -> 588050 verts 588050 quads 0 tris
+[pipe] boss_varkhul_flail_hi: attrs 12.1s
+[pipe] [sdf] polygonize h=1.60mm grid=(np.int64(84), np.int64(84), np.int64(603)) chunks=64 inside=0 coarse=0.0s fine=1.2s mesh=0.1s -> 82140 verts 82140 quads 0 tris
+[pipe] boss_varkhul_flail_lo: dropped 0 islands < 101 verts (0 verts); 1 components kept
+[pipe] boss_varkhul_flail_lo: 1400 tris
+[pipe] boss_varkhul_flail_lo: dropped 0 islands < 20 verts (0 verts); 1 components kept
+[pipe] geom QA boss_varkhul_flail_lo: {"components": 1, "smallest_component_verts": 700, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00181, "validate_repaired": false}
+[pipe] shape atlas: true UV coverage 47.0%
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT boss_varkhul_flail_lo <- ['boss_varkhul_flail_hi'] 15.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT boss_varkhul_flail_lo <- ['boss_varkhul_flail_hi'] 12.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT boss_varkhul_flail_lo <- ['boss_varkhul_flail_hi'] 68.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL boss_varkhul_flail_lo <- ['boss_varkhul_flail_hi'] 26.7s
+12:26:47 | INFO: Starting glTF 2.0 export
+12:26:47 | INFO: Extracting primitive: boss_varkhul_flail_lo
+12:26:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+12:26:51 | INFO: Primitives created: 1
+12:26:51 | INFO: Finished glTF 2.0 export in 4.168787240982056 s
+
+[pipe] exported D:\JavaScript Games\KnotzCopperAx\public\assets\models\boss_varkhul_flail.glb (0.45 MB)
+[pipe] DONE D:\JavaScript Games\KnotzCopperAx\public\assets\models\boss_varkhul_flail.glb 1400 tris 510s qa={'components': 1, 'smallest_component_verts': 700, 'boundary_edges': 0, 'nonmanifold_edges': 0, 'flipped_edges': 0, 'degenerate_faces': 0, 'signed_volume_m3': 0.00181, 'validate_repaired': False}
+[pipe] cycles device: OPTIX
+[pipe] [sdf] polygonize h=0.60mm grid=(np.int64(810), np.int64(810), np.int64(710)) chunks=1296 inside=223 coarse=2.2s fine=42.8s mesh=1.8s -> 1244132 verts 1244132 quads 0 tris
+[pipe] boss_varkhul_ball_hi: attrs 10.4s
+[pipe] [sdf] polygonize h=1.60mm grid=(np.int64(309), np.int64(309), np.int64(272)) chunks=176 inside=1 coarse=0.1s fine=3.8s mesh=0.2s -> 174680 verts 174680 quads 0 tris
+[pipe] boss_varkhul_ball_lo: dropped 0 islands < 101 verts (0 verts); 1 components kept
+[pipe] boss_varkhul_ball_lo: 1800 tris
+[pipe] boss_varkhul_ball_lo: dropped 0 islands < 20 verts (0 verts); 1 components kept
+[pipe] geom QA boss_varkhul_ball_lo: {"components": 1, "smallest_component_verts": 900, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 12, "signed_volume_m3": 0.0086, "validate_repaired": false}
+[pipe] shape atlas: true UV coverage 42.9%
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT boss_varkhul_ball_lo <- ['boss_varkhul_ball_hi'] 39.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT boss_varkhul_ball_lo <- ['boss_varkhul_ball_hi'] 43.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT boss_varkhul_ball_lo <- ['boss_varkhul_ball_hi'] 72.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL boss_varkhul_ball_lo <- ['boss_varkhul_ball_hi'] 18.8s
+12:36:30 | INFO: Starting glTF 2.0 export
+12:36:30 | INFO: Extracting primitive: boss_varkhul_ball_lo
+12:36:32 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+12:36:38 | INFO: Primitives created: 1
+12:36:39 | INFO: Finished glTF 2.0 export in 9.185651540756226 s
+
+[pipe] exported D:\JavaScript Games\KnotzCopperAx\public\assets\models\boss_varkhul_ball.glb (0.45 MB)
+[pipe] DONE D:\JavaScript Games\KnotzCopperAx\public\assets\models\boss_varkhul_ball.glb 1800 tris 587s qa={'components': 1, 'smallest_component_verts': 900, 'boundary_edges': 0, 'nonmanifold_edges': 0, 'flipped_edges': 0, 'degenerate_faces': 12, 'signed_volume_m3': 0.0086, 'validate_repaired': False}
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

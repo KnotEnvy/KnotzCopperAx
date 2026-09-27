@@ -1,0 +1,301 @@
+{
+  "asset": "boss",
+  "device": "OPTIX",
+  "fast": false,
+  "res": 2048,
+  "parts": {
+    "body": 8346,
+    "hand_L": 520,
+    "hand_R": 520,
+    "kilt": 797,
+    "helm_morvane": 3572,
+    "pauldron_morvane_L": 1090,
+    "pauldron_morvane_R": 1086,
+    "helm_varkhul": 3526,
+    "pauldron_varkhul_L": 1094,
+    "pauldron_varkhul_R": 1098
+  },
+  "tiers": {
+    "morvane": {
+      "tris": 16031,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "reach": {
+          "bad": 0,
+          "soft": 47,
+          "pairs": {
+            "chest <-> spine": 14,
+            "spine <-> upperarm_L": 9,
+            "clavicle_R <-> spine": 5,
+            "spine <-> upperarm_R": 4,
+            "chest <-> chest": 3,
+            "clavicle_R <-> clavicle_R": 3
+          }
+        },
+        "overhead": {
+          "bad": 0,
+          "soft": 33,
+          "pairs": {
+            "spine <-> upperarm_L": 8,
+            "clavicle_R <-> spine": 5,
+            "spine <-> upperarm_R": 5,
+            "chest <-> spine": 4,
+            "clavicle_R <-> clavicle_R": 3,
+            "clavicle_R <-> upperarm_R": 2
+          }
+        },
+        "kick": {
+          "bad": 0,
+          "soft": 29,
+          "pairs": {
+            "hips <-> thigh_L": 14,
+            "kilt_B_2 <-> thigh_R": 6,
+            "hips <-> hips": 4,
+            "kilt_B_2 <-> kilt_B_2": 3,
+            "thigh_L <-> thigh_L": 1,
+            "kilt_F_2 <-> kilt_F_2": 1
+          }
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 29,
+          "pairs": {
+            "hips <-> thigh_L": 11,
+            "hips <-> thigh_R": 8,
+            "spine <-> spine": 4,
+            "hips <-> hips": 3,
+            "thigh_R <-> thigh_R": 2,
+            "thigh_L <-> thigh_L": 1
+          }
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 10,
+          "pairs": {
+            "clavicle_R <-> head": 6,
+            "clavicle_R <-> spine": 3,
+            "clavicle_L <-> spine": 1
+          }
+        },
+        "split": {
+          "bad": 0,
+          "soft": 46,
+          "pairs": {
+            "kilt_B_2 <-> kilt_B_2": 17,
+            "kilt_F_2 <-> kilt_F_2": 12,
+            "kilt_B_2 <-> thigh_R": 7,
+            "hips <-> thigh_L": 6,
+            "hips <-> hips": 2,
+            "hips <-> thigh_R": 2
+          }
+        }
+      },
+      "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\boss_morvane.glb",
+      "glb_mb": 3.702188,
+      "seconds": 2509.502010345459
+    },
+    "varkhul": {
+      "tris": 16001,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "reach": {
+          "bad": 0,
+          "soft": 47,
+          "pairs": {
+            "chest <-> spine": 14,
+            "spine <-> upperarm_L": 9,
+            "clavicle_R <-> spine": 5,
+            "spine <-> upperarm_R": 4,
+            "chest <-> chest": 3,
+            "clavicle_R <-> clavicle_R": 3
+          }
+        },
+        "overhead": {
+          "bad": 0,
+          "soft": 33,
+          "pairs": {
+            "spine <-> upperarm_L": 8,
+            "clavicle_R <-> spine": 5,
+            "spine <-> upperarm_R": 5,
+            "chest <-> spine": 4,
+            "clavicle_R <-> clavicle_R": 3,
+            "clavicle_R <-> upperarm_R": 2
+          }
+        },
+        "kick": {
+          "bad": 0,
+          "soft": 29,
+          "pairs": {
+            "hips <-> thigh_L": 14,
+            "kilt_B_2 <-> thigh_R": 6,
+            "hips <-> hips": 4,
+            "kilt_B_2 <-> kilt_B_2": 3,
+            "thigh_L <-> thigh_L": 1,
+            "kilt_F_2 <-> kilt_F_2": 1
+          }
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 29,
+          "pairs": {
+            "hips <-> thigh_L": 11,
+            "hips <-> thigh_R": 8,
+            "spine <-> spine": 4,
+            "hips <-> hips": 3,
+            "thigh_R <-> thigh_R": 2,
+            "thigh_L <-> thigh_L": 1
+          }
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 10,
+          "pairs": {
+            "clavicle_R <-> head": 6,
+            "clavicle_R <-> spine": 3,
+            "clavicle_L <-> spine": 1
+          }
+        },
+        "split": {
+          "bad": 0,
+          "soft": 46,
+          "pairs": {
+            "kilt_B_2 <-> kilt_B_2": 17,
+            "kilt_F_2 <-> kilt_F_2": 12,
+            "kilt_B_2 <-> thigh_R": 7,
+            "hips <-> thigh_L": 6,
+            "hips <-> hips": 2,
+            "hips <-> thigh_R": 2
+          }
+        }
+      },
+      "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\boss_varkhul.glb",
+      "glb_mb": 3.080428,
+      "seconds": 10011.3371591568
+    }
+  },
+  "kilt": {
+    "top_z": 1.09,
+    "hem_z": 0.5,
+    "r_top": 0.2992138737453952,
+    "r_hem": 0.33511953859484267,
+    "squash": 0.7013190942494568,
+    "cy": 0.013495339257878658,
+    "yf": -0.18434906366411322,
+    "yb": 0.21133974217987053
+  },
+  "islands_dropped": 22,
+  "geom_qa": {
+    "body": {
+      "components": 17,
+      "smallest_component_verts": 27,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.2468,
+      "validate_repaired": false
+    },
+    "hand_L": {
+      "components": 1,
+      "smallest_component_verts": 260,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00204,
+      "validate_repaired": false
+    },
+    "hand_R": {
+      "components": 1,
+      "smallest_component_verts": 260,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 2,
+      "signed_volume_m3": 0.00204,
+      "validate_repaired": false
+    },
+    "kilt": {
+      "components": 2,
+      "smallest_component_verts": 192,
+      "boundary_edges": 2,
+      "nonmanifold_edges": 2,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00227,
+      "validate_repaired": false
+    },
+    "helm_morvane": {
+      "components": 1,
+      "smallest_component_verts": 1778,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.02838,
+      "validate_repaired": false
+    },
+    "pauldron_morvane_L": {
+      "components": 1,
+      "smallest_component_verts": 547,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00462,
+      "validate_repaired": false
+    },
+    "pauldron_morvane_R": {
+      "components": 1,
+      "smallest_component_verts": 545,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00462,
+      "validate_repaired": false
+    },
+    "helm_varkhul": {
+      "components": 1,
+      "smallest_component_verts": 1763,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.01942,
+      "validate_repaired": false
+    },
+    "pauldron_varkhul_L": {
+      "components": 1,
+      "smallest_component_verts": 545,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00392,
+      "validate_repaired": false
+    },
+    "pauldron_varkhul_R": {
+      "components": 1,
+      "smallest_component_verts": 547,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00392,
+      "validate_repaired": false
+    }
+  },
+  "uv_refolded": 2274,
+  "uv_fill_morvane": 0.35147863071464575,
+  "uv_fill_varkhul": 0.36578736230359926,
+  "seconds": 18219.200989723206
+}

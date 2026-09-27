@@ -1,12 +1,13 @@
 // Ogre Brute (DESIGN §4, GA Bad Brothers): hammer giant mini-boss, usually a pair ("the Brute Brothers": spawn two
 // with the same opts.group). Super-armoured swings, a ground-pound shockwave (jump it), a dash, and a grab that
 // lifts an unmounted hero and tosses them over its shoulder. Can't ride, can't be thrown.
-// VISUAL FIELDS (asset, proportions, palette, style, weapon) are PLACEHOLDERS for the art agent (enemy_ogre).
+// VISUAL FIELDS: asset/tiers.asset/anim/height owned by enemies-art-3 (GLBs enemy_ogre_<tier>); proportions/palette/
+// style only drive the procedural placeholder fallback.
 export default {
   id: 'ogre',
   name: 'Ogre Brute',
   asset: 'enemy_ogre',
-  height: 2.55,
+  height: 2.75,        // enemies-art-3: GLB is natively ~2.75 m (reference build x1.42)
   hp: 120,
   speed: 2.0,
   radius: 0.62,
@@ -21,7 +22,8 @@ export default {
   threat: 2.5,          // CrowdDirector shared pressure cap (elite ≥ 1.5)
   armorDamage: 9,
   downTicks: 44,
-  weapon: 'mace',
+  weapon: 'mace',       // procedural fallback; GLB weapon = manifest weapon_ogre_hammer
+  anim: { blade: { R: 1.2, pommel: 0.36 }, weight: 1.8, breathe: 1.3 },   // hammer head y 0.96, spike 1.28, butt -0.36
   proportions: { shoulderW: 0.36, chestR: [0.34, 0.26], waistR: [0.33, 0.27], hipR: [0.26, 0.2], upperArmR: 0.11, foreArmR: 0.1, thighR: 0.14, shinR: 0.115, neckR: 0.11, headR: 0.13 },
   palette: { skin: '#7c8a60', hair: '#1c1812', cloth: '#4a3524', leather: '#3a2a1c', boots: '#2a2018', metal: '#6c6258', accent: '#8a3a22', eyes: '#ffcc40', armor: '#4a3a2c' },
   style: { hair: 'none', helm: 'none', armor: 'harness', bracers: 'leather', pants: true, pauldron: 'L', furShoulder: 'R' },
@@ -54,9 +56,9 @@ export default {
     },
   },
   tiers: {
-    green: {},
-    silver: { hp: 140, palette: { skin: '#8a8e90', cloth: '#3a3e44' }, ai: { aggression: 0.68, reaction: 12 } },
-    red: { hp: 170, speed: 2.2, palette: { skin: '#9a5a44', cloth: '#5a2a1e' }, ai: { aggression: 0.78, reaction: 10, cooldown: [40, 86] }, damageMul: 1.15 },
+    green: { asset: 'enemy_ogre_green' },
+    silver: { asset: 'enemy_ogre_silver', hp: 140, palette: { skin: '#8a8e90', cloth: '#3a3e44' }, ai: { aggression: 0.68, reaction: 12 } },
+    red: { asset: 'enemy_ogre_red', hp: 170, speed: 2.2, palette: { skin: '#9a5a44', cloth: '#5a2a1e' }, ai: { aggression: 0.78, reaction: 10, cooldown: [40, 86] }, damageMul: 1.15 },
   },
   score: { hit: 25, ko: 1000 },
 };

@@ -1,0 +1,136 @@
+// Morvane Deathcoil brain (bosses agent). Not a behaviours-registry entry: types/boss_morvane.js attaches it.
+// Pattern AI: stalk the target at axe range, then pick a move by range/phase with per-move cooldowns:
+//   close  (|dx| < 2.7, |dz| < 0.9): cleave (overhead) / sweep (wide depth)          — long telegraphs
+//   mid/far                         : plant (homing spark; the crouch = vulnerable window) · shadow (eruptions)
+//   summon                          : 4 elite purple skeletons rise when none are alive (≤ 85 % HP, 30 s cooldown)
+//   phase 2                         : lunge (serpent-coil dash) · sparks split into 6 · mirror = after he floors a
+//                                     hero he casts that hero's own element back at every hero
+// Targets alternate between co-op heroes (never camps a downed hero; waits while the target is getting up).
+import { EV } from '../../core/EventBus.js';
+import { spark, eruption, stolenSpell, elementOf } from '../../enemies/bosses/_fx.js';
+import { reportError } from '../../core/log.js';
+import { clampZ } from '../_kit.js';
+
+export default {
+  id: 'morvane',
+  create(b, game) {
+    const rng = game.rng;
+    const cool = { cleave: 0, sweep: 0, plant: 120, shadow: 200, summon: 420, lunge: 0, mirror: 0 };
+    let cd = 70, target = null, retarget = 0, mirrorVictim = null, lastMove = null;
+    const scope = game.bus.scope();
+    scope.on(EV.HIT, (ev) => {
+      if (ev.attacker !== b || !ev.target || ev.target.kind !== 'hero' || b.phase < 2) return;
+      if ((ev.knockdown || (ev.hit && ev.hit.knockdown)) && !String(ev.moveId || '').startsWith('boss_stolen')) mirrorVictim = ev.target;
+    });
+    const phase2 = () => b.phase >= 2;
+    const pick = () => {
+      const hs = b.heroes().filter((h) => !h.fsm || !h.fsm.is('dead'));
+      if (!hs.length) return null;
+      const up = hs.filter((h) => !h.fsm || !h.fsm.is('down', 'getup', 'knockdown'));
+      const pool = up.length ? up : hs;
+      if (target && pool.includes(target) && retarget > 0) return target;
+      retarget = rng.int(300, 480);
+      const other = pool.filter((h) => h !== target);
+      return (other.length && rng.chance(0.7) ? other : pool).sort((a, c) => Math.abs(a.pos.x - b.pos.x) - Math.abs(c.pos.x - b.pos.x))[0];
+    };
+    const use = (id, t, extra = 0) => {
+      const mul = phase2() ? 0.75 : 1;
+      const base = { cleave: 150, sweep: 170, plant: 330, shadow: 420, summon: 1800, lunge: 300, mirror: 480 }[id] || 120;
+      cool[id] = Math.round(base * mul);
+      cd = Math.round((rng.int(78, 118) + extra) * mul * (b.heroes().length > 1 ? 0.8 : 1));
+      lastMove = id;
+      if (id === 'plant') b.vulnerable = 108;
+      b.attackWith(id, t);
+      game.bus.emit('boss:move', { boss: b, moveId: id });
+    };
+    const brain = {
+      get target() { return target; },
+      onPhase() { cd = 50; cool.lunge = 60; cool.plant = 90; },
+      update() {
+        for (const k in cool) if (cool[k] > 0) cool[k]--;
+        if (retarget > 0) retarget--;
+        target = pick();
+        b.target = target;
+        if (!target) { b.stopMoving(); return; }
+        const t = target, dx = t.pos.x - b.pos.x, adx = Math.abs(dx), adz = Math.abs(t.pos.z - b.pos.z);
+        const busy = t.fsm && t.fsm.is('down', 'getup', 'knockdown');
+        if (cd > 0) cd--;
+        // Mirror first: the knocked-down hero's own spell comes back (phase 2).
+        if (cd <= 0 && phase2() && mirrorVictim && cool.mirror <= 0) { const v = mirrorVictim; mirrorVictim = null; b.mirrorOf = v; use('mirror', t, 40); return; }
+        if (cd <= 0 && !busy) {
+          const summonOk = cool.summon <= 0 && b.liveMinions() === 0 && b.hp < b.maxHp * 0.85;
+          if (summonOk) { use('summon', t, 30); return; }
+          const close = adx < 2.7 && adz < 0.9;
+          const opts = [];
+          if (close) {
+            if (cool.cleave <= 0) opts.push(['cleave', 3]);
+            if (cool.sweep <= 0) opts.push(['sweep', adz > 0.45 ? 4 : 2.5]);
+            if (cool.plant <= 0) opts.push(['plant', 0.8]);
+          } else {
+            if (cool.plant <= 0) opts.push(['plant', adx > 4 ? 3 : 1.6]);
+            if (cool.shadow <= 0) opts.push(['shadow', 2]);
+            if (phase2() && cool.lunge <= 0 && adx > 2.8 && adx < 7.5 && adz < 0.8) opts.push(['lunge', 3]);
+          }
+          const filtered = opts.filter(([id]) => id !== lastMove || opts.length === 1);
+          if (filtered.length) {
+            let sum = 0; for (const o of filtered) sum += o[1];
+            let r = rng.range(0, sum), id = filtered[0][0];
+            for (const o of filtered) { r -= o[1]; if (r <= 0) { id = o[0]; break; } }
+            use(id, t);
+            return;
+          }
+        }
+        // Stalk: hold axe range on the target's lane (far range while the target is getting up — no wake-up camping).
+        const side = Math.sign(b.pos.x - t.pos.x) || 1;
+        const want = busy ? 3.6 : (cool.cleave <= 0 || cool.sweep <= 0 ? 2.0 : 3.0);
+        const gx = t.pos.x + side * want, gz = clampZ(game, t.pos.z, 0.3);
+        if (Math.hypot(gx - b.pos.x, gz - b.pos.z) > 0.35) b.moveTo(gx, gz, adx > 6 ? 1.3 : 0.85);
+        else { b.stopMoving(); b.faceToward(t); }
+      },
+      onAttackTick(run) {
+        const f = run.frame + 1, fx = b.fx;
+        if (!fx) return undefined;
+        try {
+          if (run.id === 'plant' && f === 22) {
+            const hs = b.heroes();
+            if (phase2()) {
+              for (let i = 0; i < 6; i++) spark(fx, b, hs[i % hs.length], { angle: (i - 2.5) * 0.36, speed: 3.0, turn: 1.3, damage: 6, life: 300 });
+            } else {
+              spark(fx, b, target, { speed: 3.5, turn: 2.1, damage: 9 });
+              if (hs.length > 1) spark(fx, b, hs.find((h) => h !== target) || target, { angle: 0.5, speed: 3.2, turn: 1.9, damage: 9 });
+            }
+            if (game.cameraRig && game.cameraRig.shake) game.cameraRig.shake(0.25);
+          }
+          if (run.id === 'shadow' && f === 22) {
+            const hs = b.heroes();
+            for (const h of hs) eruption(fx, b, { x: h.pos.x + (h.vel ? h.vel.x * 0.35 : 0), z: h.pos.z }, { delay: 52, radius: 1.25, damage: 9 });
+            const band = game.world.band;
+            eruption(fx, b, { x: (hs[0] ? hs[0].pos.x : b.pos.x) + rng.range(-3, 3), z: rng.range(band.zMin + 0.4, band.zMax - 0.4) }, { delay: 64, radius: 1.1, damage: 9 });
+          }
+          if (run.id === 'mirror' && f === 26) stolenSpell(fx, b, b.mirrorOf || target, elementOf(b.mirrorOf || target));
+          if (run.id === 'summon' && f === 28) summon();
+        } catch (e) { reportError('ai:morvane.attackTick', e); }
+        return undefined;
+      },
+      dispose() { scope.dispose(); },
+    };
+    async function summon() {
+      const hs = b.heroes();
+      const cx = hs.length ? hs.reduce((s, h) => s + h.pos.x, 0) / hs.length : b.pos.x;
+      const band = game.world.band;
+      game.bus.emit('boss:summon', { boss: b, count: 4 });
+      if (game.cameraRig && game.cameraRig.shake) game.cameraRig.shake(0.35);
+      let mod = null;
+      try { mod = await import('../../enemies/spawnEnemy.js'); } catch (e) { reportError('ai:morvane.summon', e); return; }
+      const spots = [[-3.2, -0.9], [3.4, 0.9], [-2.2, 1.2], [2.4, -1.3]];
+      for (let i = 0; i < 4; i++) {
+        const x = cx + spots[i][0], z = clampZ(game, spots[i][1] + rng.range(-0.3, 0.3), 0.4);
+        const p = mod.spawnEnemy(game, 'skeleton', { x, z, tier: 'purple', rise: true, facing: x > cx ? -1 : 1, summoned: true });
+        game.track(p);
+        p.then((e) => { if (e) { b.addMinion(e); if (b.defeated && game.combat) game.combat.applyHit(b, e, { damage: 999, knockdown: true, level: 'magic' }, { moveId: 'boss_fall' }); } });
+        void band;
+      }
+    }
+    return brain;
+  },
+};

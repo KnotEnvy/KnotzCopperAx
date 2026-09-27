@@ -1,0 +1,231 @@
+00:05.062  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+[pipe] cycles device: OPTIX
+[pipe] GridSDF (np.int64(430), np.int64(259), np.int64(216)) h=3.5mm (96 MB)
+[pipe] body grid SDF 41.2s
+[pipe] sculpts ready 55.5s (174 body ops)
+[pipe] [sdf] polygonize h=2.20mm grid=(np.int64(835), np.int64(469), np.int64(1028)) chunks=1063 inside=35 coarse=7.5s fine=95.3s mesh=0.6s -> 1420420 verts 1420354 quads 0 tris
+[pipe] body_hi: attrs 18.6s
+[pipe] body_hi: dropped 17 islands < 171 verts (1346 verts); 19 components kept
+[pipe] [sdf] polygonize h=0.90mm grid=(np.int64(387), np.int64(387), np.int64(387)) chunks=242 inside=0 coarse=0.4s fine=6.8s mesh=0.2s -> 241320 verts 241320 quads 0 tris
+[pipe] hand_hi_L: attrs 1.6s
+[pipe] [sdf] polygonize h=0.90mm grid=(np.int64(387), np.int64(387), np.int64(387)) chunks=225 inside=0 coarse=0.5s fine=7.7s mesh=0.3s -> 241236 verts 241236 quads 0 tris
+[pipe] hand_hi_R: attrs 1.7s
+[pipe] [sdf] polygonize h=1.60mm grid=(np.int64(384), np.int64(422), np.int64(491)) chunks=236 inside=0 coarse=2.3s fine=23.1s mesh=0.1s -> 223764 verts 223760 quads 0 tris
+[pipe] kilt_hi: attrs 1.4s
+[pipe] [sdf] polygonize h=1.10mm grid=(np.int64(555), np.int64(691), np.int64(646)) chunks=976 inside=46 coarse=5.9s fine=166.0s mesh=0.6s -> 1087346 verts 1087320 quads 0 tris
+[pipe] helm_morvane_hi: attrs 11.3s
+[pipe] helm_morvane_hi: dropped 10 islands < 428 verts (80 verts); 7 components kept
+[pipe] [sdf] polygonize h=1.10mm grid=(np.int64(555), np.int64(555), np.int64(555)) chunks=565 inside=0 coarse=20.5s fine=486.8s mesh=1.1s -> 897992 verts 896536 quads 0 tris
+[pipe] pauldron_morvane_L_hi: attrs 33.0s
+[pipe] pauldron_morvane_L_hi: dropped 1001 islands < 428 verts (26550 verts); 9 components kept
+[pipe] [sdf] polygonize h=1.10mm grid=(np.int64(555), np.int64(555), np.int64(555)) chunks=562 inside=0 coarse=30.1s fine=570.4s mesh=2.2s -> 897862 verts 896438 quads 0 tris
+[pipe] pauldron_morvane_R_hi: attrs 63.2s
+[pipe] pauldron_morvane_R_hi: dropped 944 islands < 428 verts (24896 verts); 12 components kept
+[pipe] [sdf] polygonize h=1.10mm grid=(np.int64(555), np.int64(691), np.int64(646)) chunks=690 inside=40 coarse=7.9s fine=184.6s mesh=1.6s -> 768240 verts 768228 quads 0 tris
+[pipe] helm_varkhul_hi: attrs 23.5s
+[pipe] helm_varkhul_hi: dropped 0 islands < 428 verts (0 verts); 7 components kept
+[pipe] [sdf] polygonize h=1.10mm grid=(np.int64(555), np.int64(555), np.int64(555)) chunks=510 inside=0 coarse=87.3s fine=1154.0s mesh=5.5s -> 791614 verts 790370 quads 0 tris
+[pipe] pauldron_varkhul_L_hi: attrs 59.9s
+[pipe] pauldron_varkhul_L_hi: dropped 877 islands < 428 verts (16806 verts); 8 components kept
+[pipe] [sdf] polygonize h=1.10mm grid=(np.int64(555), np.int64(555), np.int64(555)) chunks=504 inside=0 coarse=53.3s fine=641.6s mesh=1.2s -> 791202 verts 790026 quads 0 tris
+[pipe] pauldron_varkhul_R_hi: attrs 102.1s
+[pipe] pauldron_varkhul_R_hi: dropped 830 islands < 428 verts (15344 verts); 10 components kept
+[pipe] HI meshes 4237.8s
+[pipe] [sdf] polygonize h=3.60mm grid=(np.int64(514), np.int64(291), np.int64(632)) chunks=363 inside=0 coarse=4.5s fine=161.4s mesh=1.1s -> 529212 verts 529136 quads 0 tris
+[pipe] body_lo: dropped 22 islands < 64 verts (560 verts); 19 components kept
+[pipe]   region decimate body_lo: 49180 -> ~300 (mesh 1057240 -> 1008360)
+[pipe] body_lo: 8400 tris
+[pipe] [sdf] polygonize h=1.80mm grid=(np.int64(198), np.int64(198), np.int64(198)) chunks=74 inside=0 coarse=0.2s fine=3.2s mesh=0.1s -> 60170 verts 60170 quads 0 tris
+[pipe] hand_lo_L: 520 tris
+[pipe] [sdf] polygonize h=1.80mm grid=(np.int64(198), np.int64(198), np.int64(198)) chunks=77 inside=0 coarse=0.1s fine=3.1s mesh=0.1s -> 60124 verts 60124 quads 0 tris
+[pipe] hand_lo_R: 520 tris
+[pipe] [sdf] polygonize h=3.00mm grid=(np.int64(209), np.int64(229), np.int64(266)) chunks=87 inside=0 coarse=0.6s fine=26.7s mesh=0.1s -> 63464 verts 63460 quads 0 tris
+[pipe] kilt_lo: 798 tris
+[pipe] [sdf] polygonize h=2.60mm grid=(np.int64(240), np.int64(298), np.int64(279)) chunks=160 inside=0 coarse=1.8s fine=65.7s mesh=0.9s -> 193966 verts 193954 quads 0 tris
+[pipe] helm_morvane_lo: dropped 4 islands < 57 verts (32 verts); 7 components kept
+[pipe] helm_morvane_lo: 3600 tris
+[pipe] [sdf] polygonize h=2.60mm grid=(np.int64(240), np.int64(240), np.int64(240)) chunks=114 inside=0 coarse=5.3s fine=254.2s mesh=0.8s -> 157542 verts 156318 quads 0 tris
+[pipe] pauldron_morvane_L_lo: dropped 606 islands < 57 verts (5890 verts); 6 components kept
+[pipe] pauldron_morvane_L_lo: 1100 tris
+[pipe] [sdf] polygonize h=2.60mm grid=(np.int64(240), np.int64(240), np.int64(240)) chunks=116 inside=0 coarse=8.6s fine=234.6s mesh=0.3s -> 157554 verts 156268 quads 0 tris
+[pipe] pauldron_morvane_R_lo: dropped 635 islands < 57 verts (5964 verts); 8 components kept
+[pipe] pauldron_morvane_R_lo: 1100 tris
+[pipe] [sdf] polygonize h=2.60mm grid=(np.int64(240), np.int64(298), np.int64(279)) chunks=115 inside=0 coarse=0.6s fine=25.5s mesh=0.2s -> 136924 verts 136912 quads 0 tris
+[pipe] helm_varkhul_lo: dropped 0 islands < 57 verts (0 verts); 7 components kept
+[pipe] helm_varkhul_lo: 3600 tris
+[pipe] [sdf] polygonize h=2.60mm grid=(np.int64(240), np.int64(240), np.int64(240)) chunks=105 inside=0 coarse=4.5s fine=156.9s mesh=0.3s -> 138908 verts 137948 quads 0 tris
+[pipe] pauldron_varkhul_L_lo: dropped 478 islands < 57 verts (4592 verts); 4 components kept
+[pipe] pauldron_varkhul_L_lo: 1100 tris
+[pipe] [sdf] polygonize h=2.60mm grid=(np.int64(240), np.int64(240), np.int64(240)) chunks=105 inside=0 coarse=6.3s fine=124.4s mesh=0.1s -> 138848 verts 137846 quads 0 tris
+[pipe] pauldron_varkhul_R_lo: dropped 501 islands < 57 verts (4754 verts); 2 components kept
+[pipe] pauldron_varkhul_R_lo: 1100 tris
+[pipe] [sdf] polygonize h=1.50mm grid=(np.int64(70), np.int64(21), np.int64(21)) chunks=2 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 1328 verts 1324 quads 0 tris
+[pipe] glow_lo: 100 tris
+[pipe] body_lo: dropped 2 islands < 24 verts (31 verts); 17 components kept
+[pipe] hand_lo_L: dropped 0 islands < 24 verts (0 verts); 1 components kept
+[pipe] hand_lo_R: dropped 0 islands < 24 verts (0 verts); 1 components kept
+[pipe] kilt_lo: dropped 0 islands < 24 verts (0 verts); 2 components kept
+[pipe] helm_morvane_lo: dropped 6 islands < 24 verts (26 verts); 1 components kept
+[pipe] pauldron_morvane_L_lo: dropped 5 islands < 24 verts (15 verts); 1 components kept
+[pipe] pauldron_morvane_R_lo: dropped 7 islands < 24 verts (21 verts); 1 components kept
+[pipe] helm_varkhul_lo: dropped 6 islands < 24 verts (49 verts); 1 components kept
+[pipe] pauldron_varkhul_L_lo: dropped 3 islands < 24 verts (9 verts); 1 components kept
+[pipe] pauldron_varkhul_R_lo: dropped 1 islands < 24 verts (3 verts); 1 components kept
+[pipe] geom QA body_lo: {"components": 17, "smallest_component_verts": 27, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.2468, "validate_repaired": false}
+[pipe] geom QA hand_lo_L: {"components": 1, "smallest_component_verts": 260, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00204, "validate_repaired": false}
+[pipe] geom QA hand_lo_R: {"components": 1, "smallest_component_verts": 260, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 2, "signed_volume_m3": 0.00204, "validate_repaired": false}
+[pipe] geom QA kilt_lo: {"components": 2, "smallest_component_verts": 192, "boundary_edges": 2, "nonmanifold_edges": 2, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00227, "validate_repaired": false}
+[pipe] geom QA helm_morvane_lo: {"components": 1, "smallest_component_verts": 1778, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.02838, "validate_repaired": false}
+[pipe] geom QA pauldron_morvane_L_lo: {"components": 1, "smallest_component_verts": 547, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00462, "validate_repaired": false}
+[pipe] geom QA pauldron_morvane_R_lo: {"components": 1, "smallest_component_verts": 545, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00462, "validate_repaired": false}
+[pipe] geom QA helm_varkhul_lo: {"components": 1, "smallest_component_verts": 1763, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.01942, "validate_repaired": false}
+[pipe] geom QA pauldron_varkhul_L_lo: {"components": 1, "smallest_component_verts": 545, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00392, "validate_repaired": false}
+[pipe] geom QA pauldron_varkhul_R_lo: {"components": 1, "smallest_component_verts": 547, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00392, "validate_repaired": false}
+[pipe] LO meshes 1379.2s tris={'body': 8346, 'hand_L': 520, 'hand_R': 520, 'kilt': 797, 'helm_morvane': 3572, 'pauldron_morvane_L': 1090, 'pauldron_morvane_R': 1086, 'helm_varkhul': 3526, 'pauldron_varkhul_L': 1094, 'pauldron_varkhul_R': 1098}
+[pipe] skin body_lo: sdf, 21 bones, 4201 verts
+[pipe] skin hand_lo_L: sdf, 2 bones, 260 verts
+[pipe] skin hand_lo_R: sdf, 2 bones, 260 verts
+[pipe] skin kilt_lo: sdf, 11 bones, 403 verts
+[pipe] skinning 2.0s
+[pipe] region_unwrap body_lo: 22 regions, 1088 seam edges
+[pipe] body_lo: re-charted 2240 folded faces (963 overlapping)
+[pipe] body_lo: re-charted 34 folded faces (4 overlapping)
+[pipe] UV charts 12.3s
+[pipe] shape atlas: true UV coverage 35.1%
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi'] 200.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_L <- ['hand_hi_L'] 91.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_R <- ['hand_hi_R'] 72.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT kilt_lo <- ['kilt_hi'] 54.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT helm_morvane_lo <- ['helm_morvane_hi'] 56.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_morvane_L_lo <- ['pauldron_morvane_L_hi'] 54.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_morvane_R_lo <- ['pauldron_morvane_R_hi'] 57.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi'] 52.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_L <- ['hand_hi_L'] 50.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_R <- ['hand_hi_R'] 52.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT kilt_lo <- ['kilt_hi'] 49.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT helm_morvane_lo <- ['helm_morvane_hi'] 50.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_morvane_L_lo <- ['pauldron_morvane_L_hi'] 50.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_morvane_R_lo <- ['pauldron_morvane_R_hi'] 51.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi'] 77.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_L <- ['hand_hi_L'] 111.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_R <- ['hand_hi_R'] 80.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT kilt_lo <- ['kilt_hi'] 81.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT helm_morvane_lo <- ['helm_morvane_hi'] 131.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_morvane_L_lo <- ['pauldron_morvane_L_hi'] 158.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_morvane_R_lo <- ['pauldron_morvane_R_hi'] 116.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL body_lo <- ['body_hi'] 15.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL hand_lo_L <- ['hand_hi_L'] 10.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL hand_lo_R <- ['hand_hi_R'] 9.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL kilt_lo <- ['kilt_hi'] 9.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL helm_morvane_lo <- ['helm_morvane_hi'] 12.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL pauldron_morvane_L_lo <- ['pauldron_morvane_L_hi'] 10.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL pauldron_morvane_R_lo <- ['pauldron_morvane_R_hi'] 11.8s
+[pipe] [morvane] stretch QA: arms_down: bad 0 soft 0, reach: bad 0 soft 47, overhead: bad 0 soft 33, kick: bad 0 soft 29, crouch: bad 0 soft 29, twist: bad 0 soft 10, split: bad 0 soft 46
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+13:41:43 | INFO: Starting glTF 2.0 export
+13:41:43 | INFO: Extracting primitive: boss_morvane_mesh
+13:41:52 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+13:42:09 | INFO: Primitives created: 2
+13:42:09 | INFO: Finished glTF 2.0 export in 26.363870859146118 s
+
+[pipe] exported D:\JavaScript Games\KnotzCopperAx\public\assets\models\boss_morvane.glb (3.70 MB)
+[pipe] [morvane] DONE D:\JavaScript Games\KnotzCopperAx\public\assets\models\boss_morvane.glb (3.7 MB, 16031 tris) 2510s
+[pipe] shape atlas: true UV coverage 36.6%
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi'] 266.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_L <- ['hand_hi_L'] 160.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_R <- ['hand_hi_R'] 135.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT kilt_lo <- ['kilt_hi'] 159.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT helm_varkhul_lo <- ['helm_varkhul_hi'] 238.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_varkhul_L_lo <- ['pauldron_varkhul_L_hi'] 162.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_varkhul_R_lo <- ['pauldron_varkhul_R_hi'] 169.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi'] 145.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_L <- ['hand_hi_L'] 200.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_R <- ['hand_hi_R'] 242.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT kilt_lo <- ['kilt_hi'] 278.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT helm_varkhul_lo <- ['helm_varkhul_hi'] 372.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_varkhul_L_lo <- ['pauldron_varkhul_L_hi'] 547.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_varkhul_R_lo <- ['pauldron_varkhul_R_hi'] 262.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi'] 155.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_L <- ['hand_hi_L'] 210.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_R <- ['hand_hi_R'] 244.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT kilt_lo <- ['kilt_hi'] 257.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT helm_varkhul_lo <- ['helm_varkhul_hi'] 315.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_varkhul_L_lo <- ['pauldron_varkhul_L_hi'] 691.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_varkhul_R_lo <- ['pauldron_varkhul_R_hi'] 950.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL body_lo <- ['body_hi'] 103.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL hand_lo_L <- ['hand_hi_L'] 143.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL hand_lo_R <- ['hand_hi_R'] 280.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL kilt_lo <- ['kilt_hi'] 63.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL helm_varkhul_lo <- ['helm_varkhul_hi'] 120.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL pauldron_varkhul_L_lo <- ['pauldron_varkhul_L_hi'] 329.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL pauldron_varkhul_R_lo <- ['pauldron_varkhul_R_hi'] 342.9s
+[pipe] [varkhul] stretch QA: arms_down: bad 0 soft 0, reach: bad 0 soft 47, overhead: bad 0 soft 33, kick: bad 0 soft 29, crouch: bad 0 soft 29, twist: bad 0 soft 10, split: bad 0 soft 46
+16:26:35 | INFO: Starting glTF 2.0 export
+16:26:37 | INFO: Extracting primitive: boss_varkhul_mesh
+16:27:30 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+16:28:57 | INFO: Primitives created: 2
+16:28:58 | INFO: Finished glTF 2.0 export in 142.74312925338745 s
+
+[pipe] exported D:\JavaScript Games\KnotzCopperAx\public\assets\models\boss_varkhul.glb (3.08 MB)
+[pipe] [varkhul] DONE D:\JavaScript Games\KnotzCopperAx\public\assets\models\boss_varkhul.glb (3.1 MB, 16001 tris) 10011s
+[pipe] DONE boss ['morvane', 'varkhul'] in 18219s
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

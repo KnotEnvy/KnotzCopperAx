@@ -1,0 +1,224 @@
+// Boss base class (private helper; not a registry entry). Extends Enemy with everything a boss encounter needs:
+//   - kind 'boss' (CrowdDirector/tokens/throws ignore it), model scaled to def.height (GLBs are built at a 2.0 m rig)
+//   - scripted states: bossWait (hidden until the intro starts) → bossIntro (invulnerable, script.intro) → idle …
+//     phaseShift (invulnerable transformation, script.phaseShift) · the brain (src/ai/bosses/<id>.js) runs in idle/walk
+//   - HP phases: def.phases = [{ at: 0.5 }] — damage is clamped at a threshold until the phase change has played, so a
+//     burst can never skip a phase. EV.BOSS_PHASE { boss, phase } is emitted (music layers, UI).
+//   - poise: light hits never interrupt (superArmor = def.armorDamage); knockdowns are rationed (def.kdCooldown ticks
+//     between floors) and `vulnerable` windows (crouch plants) drop the armour and take def.vulnerableMul damage.
+//   - EV.BOSS_INTRO { boss } at the reveal beat (HUD boss bar + boss card + music); `boss:*` private events.
+//   - defeat: the killing blow freezes (hitstop), slow-mo, white KO flash + CA pulse, a drama zoom on the boss, every
+//     minion collapses, heroes are made safe, then script.finale(boss) plays before the stage may clear (the boss holds
+//     a 'finale token' in the level's waveActors until the finale ends).
+// Script object (per boss, passed as opts.script by the type's create): { intro(b, t) → bool done, phaseShift(b, t, phase)
+//   → bool done, finale(b) → Promise, onPhase?(b, phase), update?(b, dt), render?(b, alpha, frameDt), dispose?(b) }
+import { Enemy } from '../Enemy.js';
+import { EV } from '../../core/EventBus.js';
+import { reportError } from '../../core/log.js';
+
+export class Boss extends Enemy {
+  constructor(game, def, model, opts = {}) {
+    super(game, { ...def, kind: 'boss' }, model, { ...opts, enterFrom: null, rise: false });
+    this.kind = 'boss';
+    this.script = opts.script || {};
+    this.phase = opts.phase || 1;
+    this.phases = (def.phases || []).map((p, i) => ({ ...p, id: i + 2 }));
+    this.pendingPhase = null;
+    this.kdCool = 0;
+    this.vulnerable = 0;
+    this.removeOnDeath = false;
+    this.superArmor = def.armorDamage ?? 9;
+    this.minions = new Set();
+    this.showcase = !!opts.showcase;
+    this.introDone = false;
+    this.defeated = false;
+    this.token = { alive: true, removed: false, boss: this };
+    // Scale the model to the boss height (rigs are authored at ~2 m; placeholder rigs already honour def.height).
+    if (this.model && this.model.source === 'glb' && this.model.hipHeight) {
+      const k = (def.height * (def.hipRatio ?? 0.5)) / this.model.hipHeight;
+      if (Number.isFinite(k) && k > 0.3 && k < 4) this.modelRoot.scale.multiplyScalar(k);
+    }
+    this.fsm.define(bossStates());
+    this.fsm.go(opts.skipIntro ? 'idle' : 'bossWait');
+    if (opts.skipIntro) this.introDone = true;
+  }
+
+  get controllable() { return this.alive && this.introDone && this.fsm.is('idle', 'walk') && this.hitstop <= 0 && !this.pendingPhase; }
+
+  /** Start the intro now (the hook runner calls it; the showcase calls it on a timer). */
+  beginIntro() { if (this.fsm.is('bossWait')) this.fsm.go('bossIntro'); }
+
+  /** Reveal beat: boss card + HUD boss bar + music. */
+  announce() {
+    if (this._announced) return;
+    this._announced = true;
+    this.game.bus.emit(EV.BOSS_INTRO, { boss: this });
+  }
+
+  canBeHit(ev) {
+    if (this.fsm.is('bossWait', 'bossIntro', 'phaseShift') || this.defeated) return false;
+    return super.canBeHit(ev);
+  }
+
+  receiveHit(ev) {
+    const D = this.def;
+    if (this.vulnerable > 0 && ev.level !== 'magic') { ev.damage *= D.vulnerableMul ?? 1.5; }
+    // Knockdown rationing: a floored boss stays standing for kdCooldown ticks (hits flinch or are armoured).
+    if ((ev.knockdown || ev.launch > 0) && this.kdCool > 0 && this.vulnerable <= 0) { ev.knockdown = false; ev.launch = 0; ev.knockback = Math.min(ev.knockback || 0, 1.5); }
+    const armor = this.vulnerable > 0 ? 0 : (D.armorDamage ?? 9);
+    this.superArmor = armor;
+    // Phase threshold clamp: damage stops at the next phase line until the transformation has played.
+    const next = this.phases.find((p) => p.id === this.phase + 1);
+    if (next && !this.showcaseLock) {
+      const line = Math.ceil(this.maxHp * next.at);
+      if (this.hp - ev.damage <= line) {
+        ev.damage = Math.max(0, this.hp - line);
+        this.pendingPhase = next.id;
+        ev.knockdown = false; ev.launch = 0;
+      }
+    }
+    // Lethal blow: no ragdoll launch — the boss stays on its feet for its own defeat choreography.
+    if (this.alive && ev.damage >= this.hp && !this.godMode) {
+      this.lastHitBy = ev.attacker; this.hp = 0; this.damageTaken += ev.damage; ev.killed = true; this.alive = false;
+      this.flash('#ffffff', 10, 2.0);
+      if (this.attack) this.endMove();
+      this.beginDefeat(ev);
+      this.fsm.go('bossDying', ev);
+      return true;
+    }
+    const ok = super.receiveHit(ev);
+    if (ok && this.fsm.is('knockdown')) this.kdCool = D.kdCooldown ?? 360;
+    return ok;
+  }
+
+  // ---------------------------------------------------------------- minions (summons count toward the wave)
+  addMinion(e) {
+    if (!e) return;
+    this.minions.add(e);
+    const lv = this.game.levels;
+    if (lv && lv.waveActors && this.inStage) lv.waveActors.add(e);
+  }
+  liveMinions() { let n = 0; for (const m of this.minions) if (m.alive && !m.removed) n++; else this.minions.delete(m); return n; }
+
+  heroes() { return this.game.world.query({ kind: 'hero' }).filter((h) => h.alive && !h.removed); }
+
+  // ---------------------------------------------------------------- defeat
+  beginDefeat(ev) {
+    if (this.defeated) return;
+    this.defeated = true;
+    const g = this.game;
+    g.bus.emit('boss:defeat', { boss: this, by: ev && ev.attacker });
+    try {
+      g.hitstop(16);
+      g.slowmo(0.22, 1.5, { inTime: 0.05, out: 0.7 });
+      const post = g.renderer && g.renderer.post;
+      if (post && post.pulse) post.pulse({ flash: 1.0, flashColor: '#fff6e0', ca: 0.8, desat: 0.4, duration: 0.9 });
+      if (g.cameraRig && g.cameraRig.drama) this._defeatCam = g.cameraRig.drama({ focus: this, distance: 10, height: 3.2, fov: 30, lookHeight: this.height * 0.45, in: 0.2, hold: null, priority: 5 });
+      if (g.cameraRig && g.cameraRig.shake) g.cameraRig.shake(0.8);
+      if (g.vfx && g.vfx.spawn) {
+        const p = { x: this.pos.x, y: this.height * 0.55, z: this.pos.z };
+        g.vfx.spawn('hit_spark', { point: p, level: 'ko', dir: ev ? ev.dir : 1 });
+        g.vfx.spawn('fx_shockwave', { pos: { x: p.x, y: 0.02, z: p.z }, radius: 4, element: this.def.element || 'earth', dust: true, debris: 14 });
+      }
+      for (const h of this.heroes()) h.invuln = Math.max(h.invuln || 0, 60 * 12);
+      for (const e of g.world.query({ team: 'enemies' })) {
+        if (e === this || !e.alive || e.removed) continue;
+        if (g.combat) g.combat.applyHit(this, e, { damage: 999, knockdown: true, launch: 5, knockback: 3, level: 'magic', hitstop: 0 }, { moveId: 'boss_fall', dir: Math.sign(e.pos.x - this.pos.x) || 1 });
+      }
+    } catch (e) { reportError('boss.defeat', e); }
+  }
+
+  async runFinale() {
+    try { await (this.script.finale ? this.script.finale(this) : Boss.defaultFinale(this)); }
+    catch (e) { reportError(`boss:${this.typeId}.finale`, e); }
+    if (this._defeatCam) { this._defeatCam.release(); this._defeatCam = null; }
+    for (const h of this.heroes()) h.invuln = Math.min(h.invuln, 30);
+    this.token.alive = false;
+    this.game.bus.emit('boss:finaleDone', { boss: this });
+    if (!this.showcase) this.remove();
+  }
+
+  onDeath() {
+    super.onDeath();
+    if (!this._finaleStarted) { this._finaleStarted = true; this.runFinale(); }
+  }
+
+  /** Default finale (scripts override): collapse, linger, fade. */
+  static async defaultFinale(b) {
+    b.play('death', { restart: true, fade: 0.2, fallback: ['knockdown'] });
+    await b.game.wait(100);
+    for (let i = 0; i < 40; i++) { b.blink = 2; await b.game.wait(1); }
+  }
+
+  update(dt) {
+    if (this.kdCool > 0) this.kdCool--;
+    if (this.vulnerable > 0) { this.vulnerable--; if (this.vulnerable === 0) this.superArmor = this.def.armorDamage ?? 9; }
+    if (this.pendingPhase && this.alive && this.fsm.is('idle', 'walk', 'attack', 'hitstun', 'pause', 'block') && this.grounded) this.fsm.go('phaseShift', { phase: this.pendingPhase });
+    if (this.script.update) { try { this.script.update(this, dt); } catch (e) { reportError(`boss:${this.typeId}.update`, e); this.script.update = null; } }
+    super.update(dt);
+  }
+
+  render(alpha, frameDt) {
+    super.render(alpha, frameDt);
+    if (this.script.render) { try { this.script.render(this, alpha, frameDt); } catch (e) { reportError(`boss:${this.typeId}.render`, e); this.script.render = null; } }
+  }
+
+  onRemove() {
+    super.onRemove();
+    this.token.alive = false;
+    if (this.script.dispose) { try { this.script.dispose(this); } catch (e) { reportError(`boss:${this.typeId}.dispose`, e); } }
+  }
+}
+
+function bossStates() {
+  return {
+    bossWait: {
+      tags: ['busy', 'invuln'],
+      enter(b) { b.hurtable = false; b.solid = false; b.vel.set(0, 0, 0); b.view.visible = false; b.play('idle', { fade: 0 }); },
+      update(b, dt) { b.friction(20, dt); b.view.visible = false; return undefined; },
+      exit(b) { b.hurtable = true; b.solid = true; b.view.visible = true; },
+    },
+    bossIntro: {
+      tags: ['busy', 'invuln'],
+      enter(b) { b.hurtable = false; b.vel.set(0, 0, 0); b.game.bus.emit('boss:intro', { boss: b }); },
+      update(b, dt) {
+        b.friction(20, dt);
+        let done = true;
+        try { done = b.script.intro ? b.script.intro(b, b.fsm.ticks) : b.fsm.ticks > 60; } catch (e) { reportError(`boss:${b.typeId}.intro`, e); done = true; }
+        if (b.fsm.ticks === 20 && !b.script.intro) b.announce();
+        if (done || b.fsm.ticks > 60 * 12) return 'idle';
+        return undefined;
+      },
+      exit(b) { b.hurtable = true; b.introDone = true; b.announce(); b.invuln = Math.max(b.invuln, 20); },
+    },
+    bossDying: {
+      tags: ['busy', 'dead'],
+      enter(b, ev) {
+        b.hurtable = false; b.solid = false; b.vel.x = (ev && ev.dir ? ev.dir : -b.facing) * 1.2; b.vel.z = 0;
+        b.play(b.def.dyingAnim || 'hit_high', { restart: true, fade: 0.05, duration: 0.9, fallback: ['hit_high'] });
+        b.onDeath();
+      },
+      update(b, dt) { b.friction(6, dt); return undefined; },
+    },
+    phaseShift: {
+      tags: ['busy', 'invuln'],
+      enter(b, d) {
+        b.shiftTo = d.phase; b.hurtable = false; b.vel.set(0, 0, 0);
+        if (b.attack) b.endMove();
+        b.game.bus.emit('boss:phaseShift', { boss: b, phase: d.phase });
+      },
+      update(b, dt) {
+        b.friction(20, dt);
+        let done = true;
+        try { done = b.script.phaseShift ? b.script.phaseShift(b, b.fsm.ticks, b.shiftTo) : b.fsm.ticks > 60; } catch (e) { reportError(`boss:${b.typeId}.phaseShift`, e); done = true; }
+        if (done || b.fsm.ticks > 60 * 10) return 'idle';
+        return undefined;
+      },
+      exit(b) {
+        b.phase = b.shiftTo || b.phase + 1; b.pendingPhase = null; b.hurtable = true; b.invuln = Math.max(b.invuln, 30); b.kdCool = Math.max(b.kdCool, 600);
+        b.game.bus.emit(EV.BOSS_PHASE, { boss: b, phase: b.phase });
+        if (b.script.onPhase) try { b.script.onPhase(b, b.phase); } catch (e) { reportError(`boss:${b.typeId}.onPhase`, e); }
+      },
+    },
+  };
+}

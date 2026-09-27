@@ -25,4 +25,17 @@ export default {
   enemy_knight_silver: { kind: 'character', weapon: 'weapon_halberd', notes: 'Lt.' },
   enemy_knight_red: { kind: 'character', weapon: 'weapon_halberd', notes: 'Col.' },
   enemy_knight_gold: { kind: 'character', weapon: 'weapon_halberd', notes: 'Gen.' },
+  // enemies-art-3: Ogre Brute hide tiers (Brute Brothers = green + red) + Viper Maiden tiers (+ Wyrm Rider captain)
+  enemy_ogre: { kind: 'character', weapon: 'weapon_ogre_hammer', notes: 'green' },
+  enemy_ogre_green: { kind: 'character', weapon: 'weapon_ogre_hammer' },
+  enemy_ogre_red: { kind: 'character', weapon: 'weapon_ogre_hammer' },
+  enemy_ogre_silver: { kind: 'character', weapon: 'weapon_ogre_hammer' },
+  enemy_viper: { kind: 'character', weapon: 'weapon_whip_spear', notes: 'jade' },
+  enemy_viper_jade: { kind: 'character', weapon: 'weapon_whip_spear' },
+  enemy_viper_crimson: { kind: 'character', weapon: 'weapon_whip_spear' },
+  enemy_viper_dusk: { kind: 'character', weapon: 'weapon_whip_spear' },
+  enemy_viper_captain: { kind: 'character', weapon: 'weapon_whip_spear', notes: 'Wyrm Rider boss' },
+  // bosses: knight-kit boss armour (blender/build_boss_armor.py, 2 m reference rig; the game scales it) + boss weapons
+  boss_morvane: { kind: 'character', weapon: 'boss_morvane_axe', notes: 'Adder King, scaled to 3.0 m in game' },
+  boss_varkhul: { kind: 'character', weapon: 'boss_varkhul_flail', notes: 'Iron Chancellor, 2.6 m; ball + chain at runtime' },
 };

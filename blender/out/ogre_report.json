@@ -1,0 +1,195 @@
+{
+  "asset": "enemy_ogre",
+  "device": "OPTIX",
+  "fast": false,
+  "res": 2048,
+  "scale": 1.42,
+  "parts": {
+    "body": 9396,
+    "hand_L": 718,
+    "hand_R": 710,
+    "kilt": 1080,
+    "helm_cap": 1080,
+    "pauldron_L": 900,
+    "pauldron_R": 900
+  },
+  "tiers": {
+    "green": {
+      "tris": 12804,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 28,
+          "pairs": {
+            "spine <-> upperarm_R": 10,
+            "spine <-> upperarm_L": 7,
+            "clavicle_R <-> head": 3,
+            "clavicle_L <-> upperarm_L": 2,
+            "clavicle_R <-> clavicle_R": 2,
+            "clavicle_R <-> upperarm_R": 1
+          }
+        },
+        "reach": {
+          "bad": 3,
+          "soft": 83,
+          "pairs": {
+            "spine <-> upperarm_R": 22,
+            "spine <-> upperarm_L": 17,
+            "clavicle_R <-> head": 11,
+            "clavicle_L <-> head": 9,
+            "clavicle_R <-> clavicle_R": 6,
+            "clavicle_R <-> upperarm_R": 3
+          }
+        },
+        "overhead": {
+          "bad": 1,
+          "soft": 72,
+          "pairs": {
+            "spine <-> upperarm_R": 21,
+            "spine <-> upperarm_L": 15,
+            "clavicle_R <-> head": 7,
+            "clavicle_L <-> head": 5,
+            "clavicle_R <-> clavicle_R": 4,
+            "clavicle_L <-> upperarm_L": 3
+          }
+        },
+        "kick": {
+          "bad": 0,
+          "soft": 34,
+          "pairs": {
+            "spine <-> spine": 12,
+            "hips <-> thigh_L": 4,
+            "hips <-> hips": 4,
+            "kilt_F_2 <-> thigh_R": 4,
+            "kilt_B_2 <-> thigh_L": 4,
+            "kilt_F_2 <-> thigh_L": 3
+          }
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 37,
+          "pairs": {
+            "spine <-> spine": 25,
+            "hips <-> thigh_R": 6,
+            "hips <-> thigh_L": 3,
+            "thigh_R <-> thigh_R": 1,
+            "shin_L <-> thigh_L": 1,
+            "thigh_L <-> thigh_L": 1
+          }
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 45,
+          "pairs": {
+            "clavicle_R <-> head": 10,
+            "clavicle_R <-> spine": 8,
+            "spine <-> upperarm_R": 8,
+            "clavicle_L <-> head": 7,
+            "spine <-> upperarm_L": 5,
+            "clavicle_L <-> spine": 4
+          }
+        },
+        "split": {
+          "bad": 0,
+          "soft": 31,
+          "pairs": {
+            "spine <-> spine": 5,
+            "kilt_F_2 <-> thigh_R": 5,
+            "kilt_B_2 <-> thigh_R": 5,
+            "kilt_B_2 <-> thigh_L": 5,
+            "hips <-> hips": 3,
+            "kilt_F_2 <-> thigh_L": 3
+          }
+        }
+      },
+      "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_ogre_green.glb",
+      "glb_mb": 2.679084,
+      "seconds": 6786.515402317047
+    }
+  },
+  "kilt": {
+    "top_z": 0.99,
+    "hem_z": 0.5,
+    "r_top": 0.32988037251925995,
+    "r_hem": 0.3760636246719563,
+    "squash": 0.7024136819290295,
+    "cy": -0.00962410805382928,
+    "yf": -0.22733659511120252,
+    "yb": 0.20808837900354396
+  },
+  "islands_dropped": 13,
+  "geom_qa": {
+    "body": {
+      "components": 2,
+      "smallest_component_verts": 20,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.35975,
+      "validate_repaired": false
+    },
+    "hand_L": {
+      "components": 1,
+      "smallest_component_verts": 359,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00461,
+      "validate_repaired": false
+    },
+    "hand_R": {
+      "components": 1,
+      "smallest_component_verts": 355,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00437,
+      "validate_repaired": false
+    },
+    "kilt": {
+      "components": 2,
+      "smallest_component_verts": 111,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.01334,
+      "validate_repaired": false
+    },
+    "helm_cap": {
+      "components": 1,
+      "smallest_component_verts": 542,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00081,
+      "validate_repaired": false
+    },
+    "pauldron_L": {
+      "components": 2,
+      "smallest_component_verts": 53,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00575,
+      "validate_repaired": false
+    },
+    "pauldron_R": {
+      "components": 2,
+      "smallest_component_verts": 53,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00577,
+      "validate_repaired": false
+    }
+  },
+  "uv_refolded": 1244,
+  "uv_fill_green": 0.4504014832509099
+}

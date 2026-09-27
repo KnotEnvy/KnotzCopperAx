@@ -67,6 +67,9 @@ export class LevelDirector {
     for (const s of this.screens) for (const w of s.waves || []) for (const sp of w.spawns || []) if (sp.type) types.add(sp.type);
     const E = await enemies();
     if (E) await Promise.all([...types].map((t) => E.preloadEnemy(g, t)));
+    // Boss hooks (bosses agent, src/enemies/bosses/_hook.js): a boss screen gets one extra boss wave after its waves.
+    this.bossKit = await safeImport(() => import('../enemies/bosses/_hook.js'), 'bosses/_hook');
+    this.bossSpawned = new Set();
     this.phase = 'idle';
     return mod;
   }
@@ -98,7 +101,18 @@ export class LevelDirector {
     const s = this.screens[this.screenIndex];
     this.waveIndex++;
     const waves = s.waves || [];
-    if (this.waveIndex >= waves.length) { this.screenClear(); return; }
+    if (this.waveIndex >= waves.length) {
+      const hook = this.bossKit && this.bossSpawned && !this.bossSpawned.has(this.screenIndex) && this.bossKit.resolveHook(this.game, this.stage, this.screenIndex);
+      if (hook) {
+        this.bossSpawned.add(this.screenIndex);
+        this.waveActors.clear();
+        this.pendingSpawns++;
+        this.game.bus.emit(EV.WAVE_START, { screen: this.screenIndex, wave: this.waveIndex, boss: hook.id });
+        this.game.track(this.bossKit.spawnBossWave(this.game, this, hook).finally(() => { this.pendingSpawns--; }));
+        return;
+      }
+      this.screenClear(); return;
+    }
     const w = waves[this.waveIndex];
     this.waveActors.clear();
     this.game.bus.emit(EV.WAVE_START, { screen: this.screenIndex, wave: this.waveIndex });

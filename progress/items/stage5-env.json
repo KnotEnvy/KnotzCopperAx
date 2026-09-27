@@ -1,0 +1,35 @@
+{
+  "id": "stage5-env",
+  "title": "Stage 5: Throne of Coils",
+  "wave": "B",
+  "status": "critic",
+  "iter": 1,
+  "score": 5,
+  "verdict": "FAIL",
+  "gap": "The floor reads as a glowing green toy grid: every sett-border seam is an emissive neon line of equal brightness, so the floor is the brightest, busiest plane in the frame and flattens the three value planes (upper walls/back hall fall to near-black). Replace the emissive seams with recessed, dark, grimy grout (only occasional cracks catching witchfire near braziers) and move the light budget up onto the throne, serpent pillars and captives so the hall's architecture reads in the default belt framing.",
+  "note": "r2: 3 screens (gallery+door burst, statue gallery w/ statues-come-alive + abyss ring-out, throne arena w/ relic, captives, phase-2 crack pits); 0 errors; dc 80-119, tris 0.55-0.76M, realtime fps 42",
+  "shots": [
+    "progress/shots/stage5-env/critic-r1/s2/shot.png",
+    "progress/shots/stage5-env/r2/tour/s0/s0_0.png",
+    "progress/shots/stage5-env/r2/tour/s1/s1_0.png",
+    "progress/shots/stage5-env/r2/tour/s2/s2_0.png"
+  ],
+  "clips": [
+    "progress/shots/stage5-env/critic-r1/clip/clip.mp4",
+    "progress/shots/stage5-env/r2/statueclip/clip.mp4",
+    "progress/shots/stage5-env/r2/crackclip/clip.mp4",
+    "progress/shots/stage5-env/r2/clip/clip.mp4"
+  ],
+  "history": [
+    {
+      "t": "2026-09-26T17:08:36.376Z",
+      "iter": 1,
+      "score": 5,
+      "verdict": "FAIL",
+      "gap": "The floor reads as a glowing green toy grid: every sett-border seam is an emissive neon line of equal brightness, so the floor is the brightest, busiest plane in the frame and flattens the three value planes (upper walls/back hall fall to near-black). Replace the emissive seams with recessed, dark, grimy grout (only occasional cracks catching witchfire near braziers) and move the light budget up onto the throne, serpent pillars and captives so the hall's architecture reads in the default belt framing.",
+      "shot": "progress/shots/stage5-env/critic-r1/s2/shot.png"
+    }
+  ],
+  "created": "2026-09-26T15:13:12.537Z",
+  "updated": "2026-09-26T17:08:36.376Z"
+}

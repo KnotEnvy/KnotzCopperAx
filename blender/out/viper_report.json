@@ -1,0 +1,365 @@
+{
+  "asset": "enemy_viper",
+  "device": "OPTIX",
+  "fast": true,
+  "res": 1024,
+  "parts": {
+    "body": 8198,
+    "hand_L": 460,
+    "hand_R": 460,
+    "kilt": 1000,
+    "hood": 1700,
+    "hood_captain": 1970,
+    "pauldron_L": 478,
+    "pauldron_R": 480
+  },
+  "tiers": {
+    "jade": {
+      "tris": 12296,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "reach": {
+          "bad": 0,
+          "soft": 2,
+          "pairs": {
+            "chest <-> upperarm_L": 1,
+            "chest <-> spine": 1
+          }
+        },
+        "overhead": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "kick": {
+          "bad": 0,
+          "soft": 8,
+          "pairs": {
+            "hips <-> thigh_L": 3,
+            "kilt_B_2 <-> kilt_B_2": 2,
+            "thigh_L <-> thigh_L": 1,
+            "kilt_B_2 <-> thigh_R": 1,
+            "kilt_B_2 <-> thigh_L": 1
+          }
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 6,
+          "pairs": {
+            "hips <-> thigh_L": 3,
+            "hips <-> thigh_R": 2,
+            "thigh_L <-> thigh_L": 1
+          }
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "split": {
+          "bad": 0,
+          "soft": 20,
+          "pairs": {
+            "kilt_B_2 <-> kilt_B_2": 8,
+            "kilt_F_2 <-> kilt_F_2": 6,
+            "kilt_B_2 <-> thigh_L": 3,
+            "kilt_B_2 <-> thigh_R": 2,
+            "hips <-> thigh_L": 1
+          }
+        }
+      },
+      "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_viper_jade.glb",
+      "glb_mb": 1.642336,
+      "seconds": 579.0366497039795
+    },
+    "crimson": {
+      "tris": 12296,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "reach": {
+          "bad": 0,
+          "soft": 2,
+          "pairs": {
+            "chest <-> upperarm_L": 1,
+            "chest <-> spine": 1
+          }
+        },
+        "overhead": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "kick": {
+          "bad": 0,
+          "soft": 8,
+          "pairs": {
+            "hips <-> thigh_L": 3,
+            "kilt_B_2 <-> kilt_B_2": 2,
+            "thigh_L <-> thigh_L": 1,
+            "kilt_B_2 <-> thigh_R": 1,
+            "kilt_B_2 <-> thigh_L": 1
+          }
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 6,
+          "pairs": {
+            "hips <-> thigh_L": 3,
+            "hips <-> thigh_R": 2,
+            "thigh_L <-> thigh_L": 1
+          }
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "split": {
+          "bad": 0,
+          "soft": 20,
+          "pairs": {
+            "kilt_B_2 <-> kilt_B_2": 8,
+            "kilt_F_2 <-> kilt_F_2": 6,
+            "kilt_B_2 <-> thigh_L": 3,
+            "kilt_B_2 <-> thigh_R": 2,
+            "hips <-> thigh_L": 1
+          }
+        }
+      },
+      "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_viper_crimson.glb",
+      "glb_mb": 1.645716,
+      "seconds": 589.3476393222809
+    },
+    "dusk": {
+      "tris": 12296,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "reach": {
+          "bad": 0,
+          "soft": 2,
+          "pairs": {
+            "chest <-> upperarm_L": 1,
+            "chest <-> spine": 1
+          }
+        },
+        "overhead": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "kick": {
+          "bad": 0,
+          "soft": 8,
+          "pairs": {
+            "hips <-> thigh_L": 3,
+            "kilt_B_2 <-> kilt_B_2": 2,
+            "thigh_L <-> thigh_L": 1,
+            "kilt_B_2 <-> thigh_R": 1,
+            "kilt_B_2 <-> thigh_L": 1
+          }
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 6,
+          "pairs": {
+            "hips <-> thigh_L": 3,
+            "hips <-> thigh_R": 2,
+            "thigh_L <-> thigh_L": 1
+          }
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "split": {
+          "bad": 0,
+          "soft": 20,
+          "pairs": {
+            "kilt_B_2 <-> kilt_B_2": 8,
+            "kilt_F_2 <-> kilt_F_2": 6,
+            "kilt_B_2 <-> thigh_L": 3,
+            "kilt_B_2 <-> thigh_R": 2,
+            "hips <-> thigh_L": 1
+          }
+        }
+      },
+      "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_viper_dusk.glb",
+      "glb_mb": 1.627232,
+      "seconds": 490.98551297187805
+    },
+    "captain": {
+      "tris": 13046,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "reach": {
+          "bad": 0,
+          "soft": 2,
+          "pairs": {
+            "chest <-> upperarm_L": 1,
+            "chest <-> spine": 1
+          }
+        },
+        "overhead": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "kick": {
+          "bad": 0,
+          "soft": 8,
+          "pairs": {
+            "hips <-> thigh_L": 3,
+            "kilt_B_2 <-> kilt_B_2": 2,
+            "thigh_L <-> thigh_L": 1,
+            "kilt_B_2 <-> thigh_R": 1,
+            "kilt_B_2 <-> thigh_L": 1
+          }
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 6,
+          "pairs": {
+            "hips <-> thigh_L": 3,
+            "hips <-> thigh_R": 2,
+            "thigh_L <-> thigh_L": 1
+          }
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "split": {
+          "bad": 0,
+          "soft": 20,
+          "pairs": {
+            "kilt_B_2 <-> kilt_B_2": 8,
+            "kilt_F_2 <-> kilt_F_2": 6,
+            "kilt_B_2 <-> thigh_L": 3,
+            "kilt_B_2 <-> thigh_R": 2,
+            "hips <-> thigh_L": 1
+          }
+        }
+      },
+      "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_viper_captain.glb",
+      "glb_mb": 1.78928,
+      "seconds": 802.4069571495056
+    }
+  },
+  "kilt": {
+    "top_z": 0.99,
+    "hem_z": 0.5,
+    "r_top": 0.24861243602230837,
+    "r_hem": 0.3182239181085547,
+    "squash": 0.6203339324006202,
+    "cy": 0.018554044544984168,
+    "yf": -0.12366868553643197,
+    "yb": 0.1607767746264003
+  },
+  "islands_dropped": 642,
+  "geom_qa": {
+    "body": {
+      "components": 1,
+      "smallest_component_verts": 4083,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.11714,
+      "validate_repaired": false
+    },
+    "hand_L": {
+      "components": 1,
+      "smallest_component_verts": 232,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.0007,
+      "validate_repaired": false
+    },
+    "hand_R": {
+      "components": 1,
+      "smallest_component_verts": 230,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00069,
+      "validate_repaired": false
+    },
+    "kilt": {
+      "components": 4,
+      "smallest_component_verts": 116,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00414,
+      "validate_repaired": false
+    },
+    "hood": {
+      "components": 1,
+      "smallest_component_verts": 840,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00619,
+      "validate_repaired": false
+    },
+    "hood_captain": {
+      "components": 1,
+      "smallest_component_verts": 975,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00625,
+      "validate_repaired": false
+    },
+    "pauldron_L": {
+      "components": 1,
+      "smallest_component_verts": 229,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00064,
+      "validate_repaired": false
+    },
+    "pauldron_R": {
+      "components": 1,
+      "smallest_component_verts": 236,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00148,
+      "validate_repaired": false
+    }
+  },
+  "uv_refolded": 1842,
+  "uv_fill_jade": 0.3767742439495314,
+  "uv_fill_crimson": 0.37918786093054685,
+  "uv_fill_dusk": 0.37918785514003595,
+  "uv_fill_captain": 0.3670429588532571,
+  "seconds": 4155.025524139404
+}

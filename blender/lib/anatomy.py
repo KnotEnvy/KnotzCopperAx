@@ -459,7 +459,8 @@ class HeadFrame:
     def __init__(self, L):
         p = L["P"]
         self.s = p["head_h"] / REF["head_h"]
-        self.c = V(0, 0.012, p["height"] - 0.102 * self.s)
+        # enemies-art-3 (additive): optional P["head_dy"] shifts the head along Y (-Y = forward; ogre hunch)
+        self.c = V(0, 0.012 + p.get("head_dy", 0.0), p["height"] - 0.102 * self.s)
 
     def __call__(self, x, y, z):
         return self.c + V(x, y, z) * self.s

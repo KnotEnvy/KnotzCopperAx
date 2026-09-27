@@ -1,0 +1,83 @@
+# bosses (wave B) — Boss designer: scripts, encounters, boss art
+
+Owner files: src/enemies/bosses/** · src/enemies/types/boss_*.js · src/ai/bosses/** · src/showcase/kinds/boss.js ·
+src/anim/clips/boss_*.js · blender/build_boss_*.py · public/assets/models/boss_*.glb · public/assets/textures/boss_*.
+
+## Status log (checkpoint after every milestone)
+- S1 (2026-09-26): read docs. No stage5 notes/hooks yet (stage5.js = foundation baseline; stage5-env agent building
+  concurrently). Stage hooks found: stage2 screens[3].bossHook {id:'hollow_knight_captains'}, stage3 last screen
+  bossHook {id:'wyrm_riders'}, stage4 screens[4].bossHook {id:'iron_chancellor_varkhul', arena:{x:[80,99],gateX},
+  note: call env.sp.openInner() + storm.strike() on BOSS_INTRO}. stage1/stage5 have NO bossHook → boss hook runner
+  falls back to the LAST screen (brute_brothers / morvane).
+- Nobody consumed bossHook: LevelDirector clears the screen when waves are dead. Plan: ONE minimal additive edit in
+  LevelDirector (logged in CHANGELOG_SHARED): when a screen's waves are exhausted, ask src/enemies/bosses/_hook.js
+  for a boss wave (hook or last-screen default) → spawn it as a final wave (waveActors) → screen clears on its death.
+
+- S1 checkpoint A: WRITTEN _Boss.js (Boss class: bossWait/bossIntro/phaseShift/bossDying states, phase clamp,
+  poise/kdCool/vulnerable, defeat slow-mo/KO flash/drama, finale token), _fx.js (homing spark, eruption, stolenSpell,
+  bonePile, snakeSwarm, serpentCoils, cape, captives, arenaCracks, copperAxImpale), _morvane.js (script), _hook.js,
+  morvane.js (registry), types/boss_morvane.js, ai/bosses/morvane.js, anim/clips/boss_morvane.js (Brann clips +
+  crouch_plant/summon/cast/flail_spin/captive_hang), showcase kinds/boss.js (plinth | fight | intro), scenario
+  tools/scenarios/boss_fight.mjs (BOSS_MAX, BOSS_SHOTS, BOSS_GOD). LevelDirector boss-wave edit DONE (log pending).
+  Private vite :5147 (scratchpad/vite.boss.config.mjs, PID in scratchpad/vite.pid). Blender: preview OK (views 1);
+  RELEASE build of boss_morvane + boss_varkhul running (log blender/out/boss/release.log). Weapons script
+  blender/build_boss_weapons.py written, NOT run yet (run after armour release).
+- fight0 probe (placeholder art, 25 s): 0 errors, 93 draws; boss lost 200 HP/20 s, hero dmg 222/min → trimmed
+  (cooldown 66-108, cleave 12, sweep 10). Views used 2.
+
+- S1 checkpoint B: Varkhul (types/boss_varkhul.js, _varkhul.js with runtime flail chain+ball rig, ai/bosses/varkhul.js,
+  rally + shield wall at 60 %), group bosses (_group.js: proxy HUD bar, intro, defeatBeat, token) → brute_brothers.js,
+  captains.js, wyrm_rider.js written. CHANGELOG_SHARED logged (LevelDirector + manifest). NOTE: vite must be
+  restarted (--force) after adding src files (import.meta.glob) — restarted PID 51660.
+- fight1 (placeholder Morvane, 2 bots brann+gorrim, god): TTK 111.7 s ✔, phase 2 @75 s, summon, mirror ×2, lunge,
+  finale → captives lowered → finaleDone @122 s. 0 errors. Hero dmg 163/min (2 heroes) — a bit high.
+  brute_brothers & varkhul 20 s probes: 0 errors (varkhul introMark bug fixed: `??`).
+
+- In-stage hook checks (tools/scenarios/boss_stage.mjs, god bots, kills wave foes): stage1 screen 2 → Brute
+  Brothers intro + bar ✔ (129 draws), stage4 screen 4 → Varkhul ✔ (123 draws, card + bar, flail chain visible),
+  stage5 screen 2 → Morvane ✔ (97 draws, 1.07 M tris). Views used 4.
+
+- ART: boss_morvane.glb DONE (16k tris, 3.7 MB, stretch bad 0; release run 2510 s for the tier after ~70 min HI
+  meshes). boss_morvane_axe / boss_varkhul_flail / boss_varkhul_ball GLBs DONE. boss_varkhul.glb baking (same run).
+  Plinth r1 viewed (views 5): armour reads well (jade enamel pauldrons, gold trim, horns, cape); bone pile was toy
+  tan/spotty → darkened, fewer/smaller skulls. Varkhul balance: TTK 146 s → hp 470, wall = 2 silver knights hp 55,
+  summoned knights damageMul ×0.7, cooldowns up. Morvane cd 78-118.
+- r1 capture running: progress/shots/bosses/r1/morvane (clip 100 frames intro + event shots) — log r1_morvane.log.
+
+- r1 RESULTS (GLB art): Morvane fight TTK 112 s (2 bots, god), 0 errors, all beats fire (intro 3.1 s, summon,
+  phase 2 @66 s, stolen spell, defeat 111.6 s, captives lowered, finaleDone 122 s). Hero dmg 172/min for 2 heroes.
+  Fixes after viewing: Combatant.render forces modelRoot.visible=true every frame → boss hiding now uses
+  `b.view.visible`; intro cam tighter (9 m / 2.7 m), showcase intro begins at 0.3 s; phase shift grants kdCool 600
+  (he was floored right after transforming); coils shrink while he is down; scale material brighter (coils read black);
+  swarm snakes sinuous (were straight sticks). Debug found clip frames (api.frames 50 ms) did not show the rise —
+  use BOSS_CLIP_AT/BOSS_CLIP_STEP. Image views used 11 (budget reached).
+- KNOWN: bots attack during intros (bosses invulnerable, harmless); boss bar name overlaps the stage label at top
+  (UI-owned layout); Varkhul TTK re-probe pending after hp 470 tune; wyrm_rider 25 s probe had 0 hero dmg (rider
+  didn't engage in 25 s — check mounts' rider AI on the fight showcase).
+
+## How it works (for the next agent)
+- Registry `src/enemies/bosses/<id>.js`: morvane, varkhul (Boss actors via types/boss_<id>.js), brute_brothers,
+  captains, wyrm_rider (group encounters: `encounter(game, ctx) → { lead(proxy), actors, tokens, begin() }`).
+- Stage integration: `_hook.js` (DEFAULT_BOSS: stage1 brute_brothers, stage2 captains, stage3 wyrm_rider, stage4
+  varkhul, stage5 morvane; bossHook ids aliased). `&boss=0` disables, `&boss=<id>` overrides.
+- Showcase: `/?mode=showcase&what=boss&id=<id>` (plinth, `&phase=2`, `&anim=`), `&scene=fight` (bots, full
+  encounter; `&p2=none`, `&skip=1`, `&stage=`), `&scene=intro` (puppet heroes). Scenario tools/scenarios/boss_fight.mjs
+  (TTK / hero dmg / move counts → boss_fight.json) and boss_stage.mjs (stage hook).
+- Events: EV.BOSS_INTRO {boss}, EV.BOSS_PHASE {boss, phase}; private boss:intro|phaseShift|corrupt|move|spark|
+  eruption|summon|stolenSpell|defeat|relicFree|impaled|captivesLowered|finaleDone|rally|memberDown.
+- Stage hooks I READ if a stage exposes them (stage 5 agent: please provide on the env returned by build()):
+  `env.boss = { relic: {x,y,z}, arena: { x: [x0, x1] }, crack(level) (called at phase 2), captives: false (if the
+  stage hangs its own captives) }`. Stage 4: env.sp.openInner(), env.storm.strike() (called in Varkhul's intro).
+
+## Facts (don't re-read)
+- spawnEnemy(game, typeId, opts): def.create(game, opts, {Enemy, def}) for custom classes; kind 'boss' → no coop HP.
+- Enemy brain API: moveTo/stopMoving/attackWith/pause; brain.update only while controllable (idle/walk).
+  Enemy move fields: telegraph kinds normal|heavy|unblockable|grab, teleLead, shockwave {at,radius,x,hit},
+  grab {from,to,reach} + def.grab toss, armor, whiffPause, chain. CrowdDirector ignores kind 'boss' (no tokens).
+- HUD boss bar: EV.BOSS_INTRO {boss} → Hud.trackBoss reads actor.def.name, hp, maxHp, removed. Flow shows
+  ui.bossCard(def.name, def.title). Audio: BOSS_INTRO → roar_<typeId>|roar + stinger + music.setBoss(true);
+  BOSS_PHASE → stinger + music.bump(2).
+- MagicSystem ctx.enemies() is hard-wired to team 'enemies' → the "own spell cast back" is my own choreography
+  (vfx effects magic_burst/fx_bolt/fx_flame/fx_crack/fx_shockwave/fx_rock_burst/fx_smoke; elements earth|fire|storm)
+  + game.combat.applyHit on heroes.
+- Knight Blender kit (build_enemy_knight.py) full release build ≈ 50 min shared + ~15 min per tier bake.
