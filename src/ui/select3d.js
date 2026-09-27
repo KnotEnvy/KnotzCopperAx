@@ -186,6 +186,8 @@ export async function buildSelectSet(game, heroIds) {
     const hx = HAND_X[i] ?? i * 3;
     try {
       const h = await createHero(game, heroIds[i], { x: hx, z: -0.05, facing: hx > 0.1 ? -1 : 1, playerIndex: 0 });
+      // A fast confirm can leave 'select' while these load: never add display puppets into the next stage's world.
+      if (game.flow && game.flow.state !== 'select' && game.flow.state !== 'boot') { heroes.push(null); continue; }
       game.world.add(h); puppet(h);
       h.cheatYaw = hx === 0 ? 1.2 : 1.0;
       h.visualYaw = h.targetYaw();

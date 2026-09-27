@@ -5,7 +5,18 @@ import * as THREE from 'three';
 import { fxSystem, bonePile, snakeSwarm, serpentCoils, cape, captives, arenaCracks, copperAxImpale, WITCH } from './_fx.js';
 import { reportError } from '../../core/log.js';
 
-const envHook = (game) => { const env = game.levels && game.levels.env; return (env && (env.boss || env.bossHooks)) || null; };
+const envHook = (game) => {
+  const env = game.levels && game.levels.env;
+  if (!env) return null;
+  if (env.boss || env.bossHooks) return env.boss || env.bossHooks;
+  // Stage 5 (stage5-env): env.anchors (ARENA_ANCHORS) + env.arena runtime (crackAll auto on BOSS_PHASE 2, own captives).
+  if (env.arena && env.anchors) {
+    const A = env.anchors, R = env.arena;
+    return { arena: A.arena, relic: A.relic, swarm: A.swarm, captives: false, stageCracks: true, relicGroup: R.relic,
+      lowerCaptives: () => { try { R.lowerCaptives(); } catch (e) { reportError('stage5.lowerCaptives', e); } } };
+  }
+  return null;
+};
 
 export function morvaneScript() {
   let fx = null, pile = null, swarm = null, coils = null, capeFx = null, capt = null, cracks = null, cam = null;
@@ -13,7 +24,12 @@ export function morvaneScript() {
   const S = {
     async setup(b, opts = {}) {
       fx = b.fx = fxSystem(b);
-      pile = bonePile(fx, b.pos.x, b.pos.z - 0.2);
+      const H0 = envHook(b.game);
+      if (H0 && H0.swarm && !b.showcase) {  // rise from the stage's own bone pile
+        const band = b.game.world && b.game.world.band;
+        b.pos.x = H0.swarm.x; b.pos.z = band ? Math.max(band.zMin + 0.3, Math.min(band.zMax - 0.3, H0.swarm.z)) : H0.swarm.z;
+        if (b.prevPos) b.prevPos.copy(b.pos);
+      } else pile = bonePile(fx, b.pos.x, b.pos.z - 0.2);
       capeFx = cape(fx, b, { color: '#15241a', trim: '#a8822e', width: 1.0, length: 1.0, top: 0.8 });
       const H = envHook(b.game);
       if (opts.captives !== false && !(H && H.captives === false)) {
@@ -79,13 +95,12 @@ export function morvaneScript() {
         g.vfx.shape.emit({ shape: 'line', mode: 'axial', pos: [p.x, p.y, p.z], dir: [d.x, d.y, d.z], size: [L * 0.35, 0.18], life: 0.12, color: ['#ffe2b0', '#ff7a30'], intensity: 5 });
         g.vfx.add.emit({ pos: [p.x, p.y, p.z], vel: [d.x * 6, d.y * 6, d.z * 6], life: 0.4, size: [0.1, 0.02], color: ['#ffd8a0', WITCH.mid], intensity: 5 });
       }
-      if (t % 12 === 0) b.flash(t % 24 ? '#ff9a50' : WITCH.hot, 8, 1.2);
+      if (t % 24 === 0) b.flash(WITCH.hot, 6, 1.2);
       if (t === 60) { S.corrupt(b); if (g.audio && g.audio.play) g.audio.play('roar', { volume: 0.9, pitch: 0.7 }); }
       if (t === 100) {
         const A = envHook(g), band = g.levels && g.levels.stage && g.cameraRig ? g.cameraRig.visibleRange(0) : { xMin: b.pos.x - 8, xMax: b.pos.x + 8 };
         const x0 = (A && A.arena && A.arena.x) ? A.arena.x[0] : band.xMin + 1, x1 = (A && A.arena && A.arena.x) ? A.arena.x[1] : band.xMax - 1;
-        cracks = arenaCracks(fx, x0, x1);
-        cracks.burst();
+        if (!(A && A.stageCracks)) { cracks = arenaCracks(fx, x0, x1); cracks.burst(); }  // stage 5 cracks itself on BOSS_PHASE 2
         if (A && typeof A.crack === 'function') try { A.crack(2); } catch (e) { reportError('stage5.crack', e); }
         if (g.cameraRig && g.cameraRig.shake) g.cameraRig.shake(0.8);
         b.play('taunt', { restart: true, fade: 0.1 });
@@ -116,6 +131,8 @@ export function morvaneScript() {
       b.play('hit_high', { restart: true, fade: 0.1, duration: 1.2 });
       const rp = S.relicPos(b);
       g.bus.emit('boss:relicFree', { boss: b, pos: rp });
+      const HR = envHook(g);
+      if (HR && HR.relicGroup) HR.relicGroup.visible = false;  // the stage's hovering relic tears free → our flying ax
       const ax = await copperAxImpale(fx, b, { from: rp });
       b.play('taunt', { restart: true, fade: 0.05, speed: 0.5 });
       b.flash('#ff9a50', 40, 2);
@@ -133,8 +150,11 @@ export function morvaneScript() {
       b.view.visible = false;
       if (ax) { ax.position.set(b.pos.x, 0.9, b.pos.z + 0.2); ax.rotation.set(0, 0, Math.PI * 0.9); }
       if (swarm) { swarm.dispose(); swarm = null; }
-      if (capt) { capt.lower(3.2); g.bus.emit('boss:captivesLowered', { boss: b }); }
-      await g.wait(capt ? 220 : 60);
+      const HL = envHook(g);
+      if (capt) capt.lower(3.2); else if (HL && HL.lowerCaptives) HL.lowerCaptives();
+      const lowered = !!(capt || (HL && HL.lowerCaptives));
+      if (lowered) g.bus.emit('boss:captivesLowered', { boss: b });
+      await g.wait(lowered ? 220 : 60);
     },
     dispose(b) {
       if (cam) { cam.release(); cam = null; }

@@ -190,41 +190,53 @@ export default {
     if (typeof window !== 'undefined' && window.__KCA && window.__KCA.register) try { window.__KCA.register('stage2', env); } catch (e) { /* optional */ }
     return env;
   },
+  // ENCOUNTER SCRIPT (chapter1-integration, wave C). Skeletons RISE from the shell moss at graveRise points,
+  // the first Viper Maiden and Hollow Knight appear, an Emberdrake raider crosses the bridge (beast encounter),
+  // foes are pulled along the near lip for water ring-outs, and the Hollow Knight Captains wait for the last
+  // screen's grunts to fall (bossHook).
+  props: [
+    { prop: 'crate', x: 9.5, z: -1.9, loot: 'pot' }, { prop: 'urn', x: 23.5, z: -1.9, loot: 'food' },
+    { prop: 'barrel', x: 44.0, z: -2.0, loot: ['pot', 'food'] }, { prop: 'urn', x: 58.5, z: -1.8, loot: 'pot' },
+  ],
   screens: [
     { x: [-3, 15],
       waves: [
-        { spawns: [{ type: 'marauder', side: 'right', z: 0.8 }, { type: 'marauder', side: 'right', z: -1.1, delay: 40 }] },
-        { spawns: [{ type: 'marauder', side: 'left', z: 1.3 }, { type: 'marauder', side: 'right', z: -0.5, tier: 'rust', delay: 30 }, { pickup: 'pot', x: 11, z: -1.6, delay: 10 }] },
+        { delay: 30, spawns: [{ type: 'marauder', side: 'right', z: 0.8, tier: 'rust' }, { type: 'marauder', side: 'right', z: -1.1, delay: 40 }, { type: 'marauder', side: 'left', z: 1.2, delay: 70, coop: true }] },
+        { spawns: [{ type: 'skeleton', tier: 'white', x: 6, z: -1.8, rise: true }, { type: 'skeleton', tier: 'white', x: 11, z: 1.2, rise: true, delay: 40 }, { type: 'thief', side: 'left', z: 1.5, tier: 'blue', delay: 80 }] },
+        { spawns: [{ type: 'marauder', side: 'left', z: 1.3, tier: 'rust' }, { type: 'viper', side: 'right', z: -0.5, tier: 'jade', delay: 30 }, { type: 'skeleton', tier: 'white', x: 8, z: 0.4, rise: true, delay: 60, coop: true }] },
       ],
       graveRise: [{ x: 6, z: -1.8 }, { x: 11, z: 1.2 }] },
     { x: [15, 33],
-      onEnter() { /* ring-out zone 1 (x 22–29): foes come in along the near lip */ },
       waves: [
-        { spawns: [{ type: 'marauder', side: 'right', z: 1.9 }, { type: 'marauder', side: 'right', z: 1.2, delay: 20 }, { type: 'marauder', side: 'left', z: -0.6, tier: 'rust', delay: 60 }] },
-        { spawns: [{ type: 'marauder', side: 'right', z: 1.6, tier: 'rust' }, { type: 'marauder', side: 'left', z: 1.8, tier: 'violet', delay: 40 }, { pickup: 'food', x: 18, z: -1.5, delay: 30 }] },
+        // lip fight: foes arrive along the near (water) edge — throws and knockbacks ring them out
+        { spawns: [{ type: 'marauder', side: 'right', z: 1.9 }, { type: 'marauder', side: 'right', z: 1.4, tier: 'rust', delay: 20 }, { type: 'marauder', side: 'left', z: -0.6, tier: 'rust', delay: 60 }] },
+        // BEAST ENCOUNTER: an Emberdrake raider
+        { spawns: [{ mount: 'emberdrake', side: 'right', z: 0.3, opts: { rider: 'marauder', riderOpts: { tier: 'violet' } } }, { type: 'skeleton', tier: 'white', x: 20, z: -1.5, rise: true, delay: 50 }, { type: 'skeleton', tier: 'white', x: 26, z: 0.4, rise: true, delay: 80 }, { type: 'thief', side: 'left', z: -1.8, tier: 'green', delay: 110 }] },
+        { spawns: [{ type: 'viper', side: 'right', z: 1.6, tier: 'jade' }, { type: 'marauder', side: 'left', z: 1.8, tier: 'violet', delay: 40 }, { type: 'skeleton', tier: 'white', x: 30, z: -2.0, rise: true, delay: 70, coop: true }] },
       ],
       graveRise: [{ x: 20, z: -1.5 }, { x: 26, z: 0.4 }, { x: 30, z: -2.0 }] },
     { x: [33, 52],
       onEnter({ game }) {
-        // SET PIECE: the crest has dropped — Old Shellfather lifts his head out of the mist.
+        // SET PIECE (stage-2 env): the crest has dropped — Old Shellfather lifts his head out of the mist.
         const cam = game.cameraRig;
-        // r4: the head is always in frame; entering screen 3 he lifts it and the camera leans toward him briefly
         if (active && active.tortoise) active.tortoise.reveal(3.2);
         if (cam && cam.drama) cam.drama({ yaw: -12, distance: 17, height: 3.4, lookHeight: 2.6, fov: 34, in: 1.4, hold: 2.0, out: 1.4, priority: 3 });
         game.bus.emit('stage2:reveal', {});
       },
       waves: [
-        { delay: 200, spawns: [{ type: 'marauder', side: 'right', z: 0.4, tier: 'rust' }, { type: 'marauder', side: 'right', z: 1.8, delay: 25 }, { type: 'marauder', side: 'left', z: -1.4, delay: 50 }] },
-        { spawns: [{ type: 'marauder', side: 'right', z: 1.5, tier: 'violet' }, { type: 'marauder', side: 'left', z: 0.2, tier: 'rust', delay: 30 }, { pickup: 'pot', x: 47, z: -1.8, delay: 20 }] },
+        { delay: 200, spawns: [{ type: 'marauder', side: 'right', z: 0.4, tier: 'rust' }, { type: 'marauder', side: 'right', z: 1.8, delay: 25 }, { type: 'marauder', side: 'left', z: -1.4, tier: 'violet', delay: 50 }] },
+        // first Hollow Knight (guards frontal lights: use heavies, throws, back attacks)
+        { spawns: [{ type: 'knight', side: 'right', z: 0.6, tier: 'silver' }, { type: 'skeleton', tier: 'white', x: 37, z: -1.6, rise: true, delay: 40 }, { type: 'skeleton', tier: 'white', x: 42, z: 1.0, rise: true, delay: 70 }, { type: 'thief', side: 'left', z: 1.6, tier: 'blue', delay: 100 }] },
+        { spawns: [{ type: 'marauder', side: 'right', z: 1.5, tier: 'violet' }, { type: 'viper', side: 'left', z: 0.2, tier: 'jade', delay: 30 }, { type: 'skeleton', tier: 'white', x: 49, z: -0.8, rise: true, delay: 60, coop: true }] },
       ],
       graveRise: [{ x: 37, z: -1.6 }, { x: 42, z: 1.0 }, { x: 49, z: -0.8 }] },
     { x: [52, 74],
       waves: [
-        { spawns: [{ type: 'marauder', side: 'right', z: 1.6, tier: 'violet' }, { type: 'marauder', side: 'right', z: -1.0, tier: 'rust', delay: 30 }, { type: 'marauder', side: 'left', z: 1.9, delay: 60 }] },
-        { spawns: [{ type: 'marauder', side: 'right', z: 0.6, tier: 'iron' }, { type: 'marauder', side: 'left', z: 1.7, tier: 'violet', delay: 30 }, { type: 'marauder', side: 'right', z: -1.6, tier: 'rust', delay: 60 }] },
+        { spawns: [{ type: 'marauder', side: 'right', z: 1.6, tier: 'violet' }, { type: 'skeleton', tier: 'white', x: 55, z: -1.8, rise: true, delay: 30 }, { type: 'skeleton', tier: 'white', x: 61, z: 1.4, rise: true, delay: 50 }, { type: 'marauder', side: 'left', z: 1.9, tier: 'rust', delay: 60 }] },
+        { spawns: [{ type: 'marauder', side: 'right', z: 0.6, tier: 'iron', elite: 1 }, { type: 'viper', side: 'left', z: 1.7, tier: 'jade', delay: 30 }, { type: 'skeleton', tier: 'white', x: 67, z: -0.6, rise: true, delay: 60 }, { type: 'knight', side: 'right', z: -1.4, tier: 'silver', delay: 90, coop: true }] },
       ],
       graveRise: [{ x: 55, z: -1.8 }, { x: 61, z: 1.4 }, { x: 67, z: -0.6 }, { x: 70, z: 1.0 }],
-      bossHook: { id: 'hollow_knight_captains', note: 'Hollow Knight Captains arrive here once the boss exists (DESIGN §6).' } },
+      bossHook: { id: 'hollow_knight_captains', note: 'Hollow Knight Captains (bosses agent) — spawned after the last screen waves.' } },
   ],
   next: 'bonus',
 };

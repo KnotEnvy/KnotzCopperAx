@@ -2,6 +2,9 @@
 //   await startStage(game, { stage: '1', players: [{ player: 0, heroId: 'brann', bot: true, magic: 0 }], screen: 0 })
 //   await spawnPlayerHero(game, { player: 1, heroId: 'gorrim' }, { dropIn: true })   mid-stage join
 //   resetStage(game)   clear actors/effects/timers/env but keep services (showcases call this too)
+//   snapshotCarry(game) / session.players[i].carry = { pots, hp }: arcade carry-over between stages (DESIGN §7/§10:
+//   magic pots and life carry into the next stage and the camp; beasts do not). Flow snapshots at every stage
+//   clear; startStage applies it to the new heroes (hp floored at two life bars). Cleared by session.reset/join.
 import { createHero } from '../characters/spawnHero.js';
 import { reportError } from '../core/log.js';
 
@@ -39,6 +42,28 @@ export async function spawnPlayerHero(game, p, { x = null, z = null, dropIn = fa
   return hero;
 }
 
+export const CARRY_MIN_HP = 32; // two life bars: a near-dead clear is not a death sentence in the next stage
+
+/** Record each active session player's pots + hp from its live hero (call when a stage/camp ends). */
+export function snapshotCarry(game) {
+  const sess = game.session; if (!sess) return;
+  for (const p of sess.players) {
+    const h = p.actor;
+    if (!p.active || !h) continue;
+    const dead = !h.alive || h.hp <= 0;
+    p.carry = { pots: h.pots | 0, hp: dead ? h.maxHp : Math.round(h.hp), maxHp: h.maxHp };
+  }
+}
+
+/** Apply a session carry record to a freshly spawned hero. */
+export function applyCarry(game, hero, playerIndex) {
+  const sp = game.session && game.session.players[playerIndex];
+  const c = sp && sp.carry;
+  if (!c) return;
+  hero.pots = 0; hero.addPots(c.pots || 0);
+  if (c.hp != null) hero.hp = Math.max(Math.min(CARRY_MIN_HP, hero.maxHp), Math.min(hero.maxHp, c.hp));
+}
+
 /** Title-card wording (UI copy) for stage names that read better with an article. */
 const CARD_NAMES = { 'Ashen Wilds': 'The Ashen Wilds' };
 /** Arcade run order (mirrors Flow.ARCADE_SEQUENCE; kept here to avoid an import cycle). */
@@ -53,7 +78,7 @@ export function arcadeStageNumber(game, stageId) {
   return i >= 0 && id !== 'bonus' ? i + 1 : null;
 }
 
-export async function startStage(game, { stage = '1', players = [], screen = 0, script = true, card = true } = {}) {
+export async function startStage(game, { stage = '1', players = [], screen = 0, script = true, card = true, carry = false } = {}) {
   resetStage(game);
   const mod = await game.levels.load(stage, { script });
   const start = mod.playerStart || { x: 2, z: 0 };
@@ -61,7 +86,11 @@ export async function startStage(game, { stage = '1', players = [], screen = 0, 
   const sx = screens[screen] ? screens[screen].x[0] + (start.x - (screens[0] ? screens[0].x[0] : 0)) : start.x;
   const heroes = [];
   for (const p of players) {
-    try { heroes.push(await spawnPlayerHero(game, p, { x: sx + p.player * 1.2, z: (start.z || 0) + (p.player ? 1.0 : 0) })); } catch (e) { reportError('stage.hero', e); }
+    try {
+      const h = await spawnPlayerHero(game, p, { x: sx + p.player * 1.2, z: (start.z || 0) + (p.player ? 1.0 : 0) });
+      if (carry) applyCarry(game, h, p.player);
+      heroes.push(h);
+    } catch (e) { reportError('stage.hero', e); }
   }
   game.cameraRig.follow(heroes);
   if (screens[screen]) game.cameraRig.setLock(screens[screen].x[0], screens[screen].x[1]);

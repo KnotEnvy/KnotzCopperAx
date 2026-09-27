@@ -20,6 +20,8 @@
     "stage4-env",
     "stage5-env",
     "bosses",
-    "enemies-art-3"
+    "enemies-art-3",
+    "bonus-camp",
+    "chapter1-integration"
   ]
 }

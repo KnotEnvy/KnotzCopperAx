@@ -1,0 +1,32 @@
+{
+  "id": "bonus-camp",
+  "title": "Thieves' Night camp + ending sequence",
+  "wave": "C",
+  "status": "critic",
+  "iter": 1,
+  "score": 6.17,
+  "verdict": "FAIL",
+  "gap": "Camp tally card (the payoff of the theft/kick mechanic) is broken: the ESCAPED! popup overlaps CAMP 1 and the title; the card only lists 1P rows (2P's 2 recovered pots missing); the headline says THIEVES CAUGHT after 3 stolen, 1P 0 recovered; and lightning and magic circles keep firing through a translucent panel. Freeze combat/VFX at tally, clear popups, show per-player stolen/recovered/meat with net result and a verdict headline (CAUGHT vs GOT AWAY), and use an opaque plate.",
+  "note": "Thieves' Night camp (sleep→steal→wake→20s hunt→tally→clear; quiet camp 4) + Chapter 1 ending (throne relic → dawn/camp epilogue → credits + grunt bat gag → pots spell END → ranking). 0 errors.",
+  "shots": [
+    "progress/tmp/critic-bonus-camp/probe/t26.png",
+    "progress/shots/bonus-camp/end2/sheet.png",
+    "progress/shots/bonus-camp/r1/sheet.png"
+  ],
+  "clips": [
+    "progress/tmp/critic-bonus-camp/motion/clip.mp4",
+    "progress/shots/bonus-camp/r1/clip.mp4"
+  ],
+  "history": [
+    {
+      "t": "2026-09-27T06:51:18.843Z",
+      "iter": 1,
+      "score": 6.17,
+      "verdict": "FAIL",
+      "gap": "Camp tally card (the payoff of the theft/kick mechanic) is broken: the ESCAPED! popup overlaps CAMP 1 and the title; the card only lists 1P rows (2P's 2 recovered pots missing); the headline says THIEVES CAUGHT after 3 stolen, 1P 0 recovered; and lightning and magic circles keep firing through a translucent panel. Freeze combat/VFX at tally, clear popups, show per-player stolen/recovered/meat with net result and a verdict headline (CAUGHT vs GOT AWAY), and use an opaque plate.",
+      "shot": "progress/tmp/critic-bonus-camp/probe/t26.png"
+    }
+  ],
+  "created": "2026-09-27T04:40:37.692Z",
+  "updated": "2026-09-27T06:51:18.843Z"
+}

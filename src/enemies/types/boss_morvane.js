@@ -16,13 +16,14 @@ const HEAVY = { level: 'heavy', hitstop: 12, shake: 0.5 };
 export default {
   id: 'boss_morvane',
   kind: 'boss',
+  chapterFinal: true,
   name: 'Morvane Deathcoil',
   title: 'The Adder King',
   asset: 'boss_morvane',
   animCharacter: 'boss_morvane',
   anim: { grip: { twoHand: true, off: -0.32, flip: 'auto' }, blade: { R: 1.35, pommel: 0.42 }, weight: 1.8 },
   height: 3.0,
-  hp: 560,
+  hp: 510,
   coopHp: 0,
   coopScale: 0.55,          // +55 % HP per extra hero (applied in create)
   speed: 1.75,

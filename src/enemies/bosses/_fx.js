@@ -500,7 +500,7 @@ export async function copperAxImpale(fx, boss, { from = null } = {}) {
   shake(game, 0.9);
   if (game.renderer && game.renderer.post && game.renderer.post.pulse) game.renderer.post.pulse({ flash: 0.9, flashColor: '#ffd8a0', ca: 0.6, duration: 0.7 });
   if (v) {
-    v.shape.emit({ shape: 'burst', pos: [chest.x, chest.y, chest.z + 0.3], size: [4, 4], life: 0.5, color: ['#fff4d8', '#ff7020'], intensity: 7 });
+    v.shape.emit({ shape: 'burst', pos: [chest.x, chest.y, chest.z + 0.3], size: [2.2, 2.2], life: 0.3, color: ['#fff4d8', '#ff7020'], intensity: 7 });
     v.shape.emit({ shape: 'ring', pos: [chest.x, chest.y, chest.z + 0.3], size: [6, 6], life: 0.7, color: ['#ffd090', WITCH.mid], intensity: 4, grow: [0.2, 1.5] });
     for (let i = 0; i < 40; i++) v.add.emit({ pos: [chest.x, chest.y, chest.z], vel: [(Math.random() - 0.5) * 10, (Math.random() - 0.3) * 8, (Math.random() - 0.5) * 5], life: 0.9, size: [0.1, 0.01], color: ['#ffe8c0', '#ff5010'], intensity: 7, shape: 'spark', stretch: 0.03, gravity: 6 });
   }

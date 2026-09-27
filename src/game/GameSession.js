@@ -38,13 +38,13 @@ export class GameSession {
     this.scope.on(EV.PLAYER_DOWN, (e) => this.onPlayerDown(e.player, e.hero));
   }
 
-  _blank(i) { return { index: i, active: false, heroId: null, actor: null, lives: LIVES_PER_CREDIT, continues: CONTINUES, score: 0, bot: false, out: false, continueTimer: -1, deaths: 0 }; }
+  _blank(i) { return { index: i, active: false, heroId: null, actor: null, lives: LIVES_PER_CREDIT, continues: CONTINUES, score: 0, bot: false, out: false, continueTimer: -1, deaths: 0, carry: null }; }
 
   reset() { this.players = [0, 1].map((i) => this._blank(i)); }
 
   join(i, heroId, { bot = false } = {}) {
     const p = this.players[i];
-    Object.assign(p, { active: true, heroId, bot, out: false, continueTimer: -1 });
+    Object.assign(p, { active: true, heroId, bot, out: false, continueTimer: -1, carry: null });
     this.game.bus.emit(EV.PLAYER_JOIN, { player: i, heroId });
     return p;
   }

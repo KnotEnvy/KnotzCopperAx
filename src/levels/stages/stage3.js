@@ -40,8 +40,8 @@ const wallX1 = (z) => 2.7 + 0.9 * THREE.MathUtils.smoothstep(Math.abs(z), 0.8, 2
 let active = null;
 
 const bx = (x) => Math.max(WALK_X0 + 0.4, Math.min(2.3, x));
-function drop(type, x, z, o = {}) { return { type, x: bx(x), z, delay: o.delay || 0, tier: o.tier, opts: { s3drop: true, ...(o.opts || {}) } }; }
-function climb(type, z, o = {}) { return { type, x: WALK_X0 - 2.2, z, side: 'left', delay: o.delay || 0, tier: o.tier, opts: { enterFrom: { x: WALK_X0 + 0.9 + (o.dx || 0), z }, ...(o.opts || {}) } }; }
+function drop(type, x, z, o = {}) { return { type, x: bx(x), z, delay: o.delay || 0, tier: o.tier, coop: o.coop, opts: { s3drop: true, ...(o.opts || {}) } }; }
+function climb(type, z, o = {}) { return { type, x: WALK_X0 - 2.2, z, side: 'left', delay: o.delay || 0, tier: o.tier, coop: o.coop, opts: { enterFrom: { x: WALK_X0 + 0.9 + (o.dx || 0), z }, ...(o.opts || {}) } }; }
 
 export default {
   id: 'stage3',
@@ -205,37 +205,42 @@ export default {
     if (typeof window !== 'undefined' && window.__KCA && window.__KCA.register) try { window.__KCA.register('stage3', env); } catch (e) { /* optional */ }
     return env;
   },
+  // ENCOUNTER SCRIPT (chapter1-integration, wave C). Every foe lands on (drop) or climbs up (climb) the eagle's
+  // back; the rump is a ring-out edge (throws / knockbacks off the tail = instant KO). An Emberdrake raider climbs
+  // the tail (beast encounter), knights and purple skeletons escalate, then the Wyrm Rider lands (bossHook).
   screens: [
     { x: LOCK, trigger: -100,
       onEnter() { if (active) active.setProgress(0.05); },
       waves: [
-        { delay: 50, spawns: [drop('marauder', 1.5, -0.8), drop('marauder', 3.0, 1.2, { delay: 25 }), climb('marauder', 0.6, { delay: 70, tier: 'straw' })] },
-        { spawns: [drop('skeleton', 2.2, -1.3, { tier: 'white' }), climb('marauder', 1.6, { tier: 'rust', delay: 30 }), drop('marauder', 0.5, 1.8, { delay: 60 }), { pickup: 'pot', x: -1, z: -1.6, delay: 20 }] },
+        { delay: 50, spawns: [drop('marauder', 1.5, -0.8, { tier: 'rust' }), drop('marauder', 3.0, 1.2, { delay: 25 }), climb('marauder', 0.6, { delay: 70, tier: 'straw' }), climb('marauder', -1.2, { delay: 100, tier: 'rust', coop: true })] },
+        { spawns: [drop('skeleton', 2.2, -1.3, { tier: 'white' }), climb('marauder', 1.6, { tier: 'rust', delay: 30 }), drop('viper', 0.5, 1.8, { delay: 60, tier: 'jade' }), { pickup: 'pot', x: -1, z: -1.6, delay: 20 }] },
       ] },
     { x: LOCK, trigger: -100,
       onEnter() { if (active) active.setProgress(0.3); },
       waves: [
-        { delay: 60, spawns: [drop('skeleton', 2.6, 1.0), drop('skeleton', -6.8, -1.4, { delay: 20 }), climb('thief', -0.4, { tier: 'blue', delay: 50 })] },
+        { delay: 60, spawns: [drop('skeleton', 2.6, 1.0), drop('skeleton', -4.8, -1.4, { delay: 20 }), climb('thief', -0.4, { tier: 'blue', delay: 50 })] },
+        // BEAST ENCOUNTER: an Emberdrake raider scrambles up the tail feathers
+        { spawns: [{ mount: 'emberdrake', x: WALK_X0 - 2.2, z: 0.4, opts: { rider: 'viper', riderOpts: { tier: 'jade' }, enterFrom: { x: WALK_X0 + 1.4, z: 0.4, speed: 1.6 } } }, drop('marauder', 2.4, -1.6, { tier: 'violet', delay: 60 }), drop('marauder', 1.0, 1.6, { tier: 'rust', delay: 90, coop: true })] },
         { spawns: [drop('knight', 2.8, 0.2, { tier: 'silver' }), drop('marauder', -2.0, 1.9, { tier: 'violet', delay: 40 }), { pickup: 'food', x: -4, z: -1.2, delay: 30 }] },
       ] },
     { x: LOCK, trigger: -100,
       onEnter({ game }) {
-        // SET PIECE: the eagle screeches and banks steeply through a colossal stone arch
+        // SET PIECE (stage-3 env): the eagle screeches and banks steeply through a colossal stone arch
         if (active) { active.setProgress(0.55); active.bankThroughArch(); }
         void game;
       },
       waves: [
-        { delay: 470, spawns: [drop('skeleton', 1.5, -1.6, { tier: 'purple' }), drop('marauder', 3.0, 1.4, { tier: 'iron', delay: 20 }), climb('skeleton', 0.8, { delay: 50 })] },
+        { delay: 470, spawns: [drop('skeleton', 1.5, -1.6, { tier: 'purple' }), drop('marauder', 3.0, 1.4, { tier: 'iron', delay: 20 }), climb('skeleton', 0.8, { delay: 50 }), climb('marauder', -1.0, { tier: 'violet', delay: 90, coop: true })] },
         { spawns: [drop('knight', 2.5, -0.6, { tier: 'red' }), climb('marauder', 1.5, { tier: 'rust', delay: 30 }), climb('thief', -1.2, { tier: 'green', delay: 80 })] },
       ] },
     { x: LOCK, trigger: -100,
       onEnter() { if (active) active.setProgress(0.8); },
       onClear() { if (active) active.toKeep(); },
       waves: [
-        { delay: 60, spawns: [drop('viper', 2.2, 0.4), drop('skeleton', -6.5, 1.6, { tier: 'purple', delay: 25 }), drop('marauder', 3.2, -1.7, { tier: 'iron', delay: 50 })] },
-        { spawns: [drop('knight', 2.6, 0.2, { tier: 'gold' }), drop('viper', -2.5, -1.5, { delay: 40 }), climb('marauder', 1.8, { tier: 'violet', delay: 70 })] },
+        { delay: 60, spawns: [drop('viper', 2.2, 0.4, { tier: 'crimson' }), drop('skeleton', -4.6, 1.6, { tier: 'purple', delay: 25 }), drop('marauder', 3.2, -1.7, { tier: 'iron', delay: 50 })] },
+        { spawns: [drop('knight', 2.6, 0.2, { tier: 'gold' }), drop('viper', -2.5, -1.5, { delay: 40 }), climb('marauder', 1.8, { tier: 'violet', delay: 70 }), drop('skeleton', 0.4, 1.2, { tier: 'purple', delay: 100, coop: true })] },
       ],
-      bossHook: { id: 'wyrm_riders', note: 'Wyrm Riders (Viper Maiden captain on a Cinderwyrm) land on the back here once the boss exists (DESIGN §6).' } },
+      bossHook: { id: 'wyrm_riders', note: 'Wyrm Rider (Viper Maiden captain on a Cinderwyrm) lands on the back after the last screen grunts.' } },
   ],
   next: 'bonus',
 };

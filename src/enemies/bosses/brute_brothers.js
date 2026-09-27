@@ -18,7 +18,7 @@ export default {
     const x = ctx.x ?? 0;
     const vis = game.cameraRig && game.cameraRig.visibleRange ? game.cameraRig.visibleRange(0) : { xMin: x - 9, xMax: x + 9 };
     const two = game.world.query({ kind: 'hero' }).length > 1;
-    const hp = [190, 210], tiers = ['green', 'red'], zs = [0.9, -1.1];
+    const hp = [290, 330], tiers = ['green', 'red'], zs = [0.9, -1.1];
     const members = [];
     for (let i = 0; i < 2; i++) {
       const e = await spawnEnemy(game, 'ogre', { x: vis.xMax + 1.8 + i * 1.2, z: zs[i], facing: -1, tier: tiers[i], hp: Math.round(hp[i] * (two ? 1.5 : 1)), group: 'brutes', enterFrom: { x: x - i * 1.6, z: zs[i] } });

@@ -17,7 +17,7 @@ export default {
     const x = ctx.x ?? 0;
     const vis = game.cameraRig && game.cameraRig.visibleRange ? game.cameraRig.visibleRange(0) : { xMin: x - 9, xMax: x + 9 };
     const two = game.world.query({ kind: 'hero' }).length > 1;
-    const riderOpts = { elite: 4, tier: 'captain', hp: two ? 150 : 100 };
+    const riderOpts = { elite: 4, tier: 'captain', hp: two ? 640 : 420 };
     let rider = null, mount = null;
     if (game.mounts && game.mounts.spawn) {
       try { mount = await game.mounts.spawn('cinderwyrm', { x: vis.xMax + 2, z: -0.3, facing: -1, rider: 'viper', riderOpts }); rider = mount && mount.rider; } catch (e) { rider = null; }

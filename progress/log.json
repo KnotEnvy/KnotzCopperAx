@@ -1,5 +1,9 @@
 [
   {
+    "t": "2026-09-27T04:40:39.622Z",
+    "msg": "Roadmap (user): 1) Chapter 1 end-to-end (5 stages + camps + bosses + ending; duel deferred) 2) polish & juice 3) GTX 1650 Ti optimization 4) human playtest. B16: bosses finish, camp + ending, chapter integration + full playthrough QA"
+  },
+  {
     "t": "2026-09-26T15:13:13.216Z",
     "msg": "B14: Stage 4 built (5.83), Stage 3 5.75, mounts 5.17, AI 6.67. B15 (breadth): Stage 5, all bosses, ogre + viper art"
   },

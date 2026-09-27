@@ -186,17 +186,29 @@ export default {
       },
     };
   },
+  // ENCOUNTER SCRIPT (chapter1-integration, wave C). Tutorial-gentle curve: straw grunts → the first pot thief →
+  // a Cluckhorn raider to steal → rust/violet/iron tiers → the Brute Brothers (bosses/_hook default for stage1,
+  // spawned only after this screen's grunts are dead). `coop: true` spawns only with 2 heroes.
+  props: [
+    { prop: 'urn', x: 8.5, z: -1.9, loot: 'food' }, { prop: 'crate', x: 13.2, z: 1.9, loot: 'pot' },
+    { prop: 'barrel', x: 27.5, z: -2.0, loot: ['pot', 'pot'] }, { prop: 'urn', x: 31.0, z: 2.0, loot: 'food' },
+    { prop: 'crate', x: 45.5, z: -1.9, loot: 'food' }, { prop: 'urn', x: 50.0, z: 1.9, loot: 'pot' },
+  ],
   screens: [
     { x: [-3, 16], waves: [
-      { spawns: [{ type: 'marauder', side: 'right', z: 0.8 }, { type: 'marauder', side: 'right', z: -1.0, delay: 40 }] },
-      { spawns: [{ type: 'marauder', side: 'left', z: 1.2 }, { type: 'marauder', side: 'right', z: -0.4, tier: 'rust', delay: 30 }] },
+      { delay: 30, spawns: [{ type: 'marauder', side: 'right', z: 0.8, tier: 'straw' }, { type: 'marauder', side: 'right', z: -1.0, tier: 'straw', delay: 40 }, { type: 'marauder', side: 'left', z: 1.4, tier: 'straw', delay: 70, coop: true }] },
+      // first pot thief: runs in from behind, kick him for magic
+      { spawns: [{ type: 'thief', side: 'left', z: 1.5, tier: 'blue' }, { type: 'marauder', side: 'right', z: -0.4, tier: 'straw', delay: 40 }, { type: 'marauder', side: 'right', z: 1.0, tier: 'rust', delay: 90 }] },
+      { spawns: [{ type: 'marauder', side: 'left', z: -1.2, tier: 'straw' }, { type: 'marauder', side: 'right', z: 0.6, tier: 'rust', delay: 30 }, { type: 'marauder', side: 'right', z: -1.6, tier: 'straw', delay: 60, coop: true }] },
     ] },
     { x: [16, 36], waves: [
-      { spawns: [{ type: 'marauder', side: 'right', z: 1.4 }, { type: 'marauder', side: 'right', z: -1.2, delay: 20 }, { type: 'marauder', side: 'left', z: 0, tier: 'rust', delay: 60 }] },
+      // BEAST ENCOUNTER: a raider on a Cluckhorn charges in — knock him off and take the beast
+      { delay: 20, spawns: [{ mount: 'cluckhorn', side: 'right', z: 0.4, opts: { rider: 'marauder', riderOpts: { tier: 'rust' } } }, { type: 'marauder', side: 'left', z: -1.2, tier: 'straw', delay: 60 }, { type: 'marauder', side: 'right', z: 1.6, tier: 'straw', delay: 120, coop: true }] },
+      { spawns: [{ type: 'marauder', side: 'right', z: 1.4, tier: 'rust' }, { type: 'marauder', side: 'right', z: -1.2, tier: 'straw', delay: 20 }, { type: 'marauder', side: 'left', z: 0, tier: 'rust', delay: 60 }, { type: 'thief', side: 'left', z: -1.8, tier: 'green', delay: 100 }] },
     ] },
     { x: [36, 56], waves: [
-      { spawns: [{ type: 'marauder', side: 'right', z: 0.6, tier: 'rust' }, { type: 'marauder', side: 'left', z: -1.0, tier: 'violet', delay: 40 }] },
-      { spawns: [{ type: 'marauder', side: 'right', z: 1.0, tier: 'iron' }, { type: 'marauder', side: 'right', z: -1.4, tier: 'rust', delay: 30 }] },
+      { spawns: [{ type: 'marauder', side: 'right', z: 0.6, tier: 'rust' }, { type: 'marauder', side: 'left', z: -1.0, tier: 'violet', delay: 40 }, { type: 'marauder', side: 'right', z: -1.8, tier: 'straw', delay: 80, coop: true }] },
+      { spawns: [{ type: 'marauder', side: 'right', z: 1.0, tier: 'iron', elite: 1 }, { type: 'marauder', side: 'right', z: -1.4, tier: 'rust', delay: 30 }, { type: 'thief', side: 'left', z: 1.8, tier: 'blue', delay: 70 }, { type: 'marauder', side: 'left', z: 0.2, tier: 'violet', delay: 90, coop: true }] },
     ] },
   ],
   next: 'bonus',

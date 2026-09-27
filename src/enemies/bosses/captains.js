@@ -22,7 +22,7 @@ export default {
     ];
     const members = [];
     for (const s of spec) {
-      const e = await spawnEnemy(game, 'knight', { x: s.x, z: s.z, facing: s.facing, tier: s.tier, elite: s.elite, hp: Math.round((two ? 1.5 : 1) * 120), enterFrom: { x: s.to, z: s.z } });
+      const e = await spawnEnemy(game, 'knight', { x: s.x, z: s.z, facing: s.facing, tier: s.tier, elite: s.elite, hp: Math.round((two ? 1.5 : 1) * 190), enterFrom: { x: s.to, z: s.z } });
       if (e) members.push(e);
     }
     const G = groupBoss(game, { name: NAME, title: TITLE, typeId: 'knight', members, element: 'storm' });

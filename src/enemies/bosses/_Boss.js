@@ -60,6 +60,10 @@ export class Boss extends Enemy {
     return super.canBeHit(ev);
   }
 
+  /** Boss flashes are tempered: a full-strength emissive wash turns the big dark-armoured silhouette into a flat
+   *  peach cut-out (seen in r2 stage-5 captures) — keep the read, lose the wash. */
+  flash(color = '#ffffff', ticks = 4, strength = 1.5) { super.flash(color, ticks, Math.min(0.85, strength * 0.45)); }
+
   receiveHit(ev) {
     const D = this.def;
     if (this.vulnerable > 0 && ev.level !== 'magic') { ev.damage *= D.vulnerableMul ?? 1.5; }
@@ -135,6 +139,8 @@ export class Boss extends Enemy {
     for (const h of this.heroes()) h.invuln = Math.min(h.invuln, 30);
     this.token.alive = false;
     this.game.bus.emit('boss:finaleDone', { boss: this });
+    // Final victory of the chapter (Morvane): the ending sequence listens for 'chapterComplete' (CHANGELOG_SHARED).
+    if (this.def && this.def.chapterFinal) this.game.bus.emit('chapterComplete', { boss: this, chapter: 1, stage: this.game.levels && this.game.levels.stage && this.game.levels.stage.id });
     if (!this.showcase) this.remove();
   }
 

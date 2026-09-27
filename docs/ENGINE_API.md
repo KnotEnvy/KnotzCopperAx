@@ -138,6 +138,8 @@ export default {
   ],
   // SpawnDef: { type, side: 'right'|'left', x? (absolute; skips the walk-in), z, delay (ticks), tier, hp, enter: false, opts }
   //           { pickup: 'pot', x, z } · { mount: 'cluckhorn', x, z, opts: { rider } }
+  //           { prop: 'crate'|'urn'|'barrel', x, z, loot: 'pot'|'food'|[...] } · { type: 'skeleton', x, z, rise: true } · coop: true (2P only) · elite: 1..4
+  // props: [{ prop, x, z, loot }]   breakables placed at stage start (src/levels/props/<id>.js; players-only hits)
   autoClear: 12,            // stages without screens (bonus camp) clear after N seconds
   next: 'bonus',
 };

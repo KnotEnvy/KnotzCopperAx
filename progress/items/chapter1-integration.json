@@ -1,0 +1,30 @@
+{
+  "id": "chapter1-integration",
+  "title": "Chapter 1 end-to-end: encounters, flow, full playthrough",
+  "wave": "C",
+  "status": "critic",
+  "iter": 1,
+  "score": 7,
+  "verdict": "FAIL",
+  "gap": "HUD stage plate + title card number the ARCADE SEQUENCE index, not the stage: Stage 2 shows 'STAGE 3', S3 '5', S4 '7', S5 '9' (StageRunner.arcadeStageNumber returns seqIndex+1 over ['1','bonus','2',...]). Map action stages to their own number (count only action entries) and re-verify all five plates.",
+  "note": "Chapter 1 end-to-end COMPLETE (1P+2P bot playthroughs, 0 softlocks, all 5 bosses, ending/ranking/highscore)",
+  "shots": [
+    "progress/shots/chapter1-integration/critic1/scripted_b2/B_s4_boss.png",
+    "progress/shots/chapter1-integration/r6/1p/stage1/sheet.png",
+    "progress/shots/chapter1-integration/r6/1p/stage5/sheet.png",
+    "progress/shots/chapter1-integration/r5/1p/stage5/sheet.png"
+  ],
+  "clips": [],
+  "history": [
+    {
+      "t": "2026-09-27T08:17:37.026Z",
+      "iter": 1,
+      "score": 7,
+      "verdict": "FAIL",
+      "gap": "HUD stage plate + title card number the ARCADE SEQUENCE index, not the stage: Stage 2 shows 'STAGE 3', S3 '5', S4 '7', S5 '9' (StageRunner.arcadeStageNumber returns seqIndex+1 over ['1','bonus','2',...]). Map action stages to their own number (count only action entries) and re-verify all five plates.",
+      "shot": "progress/shots/chapter1-integration/critic1/scripted_b2/B_s4_boss.png"
+    }
+  ],
+  "created": "2026-09-27T04:40:38.722Z",
+  "updated": "2026-09-27T08:17:37.026Z"
+}

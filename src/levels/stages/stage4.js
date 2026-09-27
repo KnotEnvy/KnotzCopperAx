@@ -26,9 +26,9 @@ import { GATE_X, COURT_X, STAIRS, INNER_X } from './stage4/layout.js';
 const FRAMING = { fov: 34, distance: 14, height: 3.4, lookHeight: 1.7 };
 let active = null;
 
-const gate = (type, o = {}) => ({ type, x: GATE_X, z: -2.2, delay: o.delay || 0, tier: o.tier, opts: { s4from: 'gate', dx: o.dx || 0 } });
-const door = (i, type, o = {}) => ({ type, x: i ? 81 : 52, z: -2.2, delay: o.delay || 0, tier: o.tier, opts: { s4from: 'door' + i, dx: o.dx || 0 } });
-const upper = (type, o = {}) => ({ type, x: 70, z: -2.2, delay: o.delay || 0, tier: o.tier, opts: { s4from: 'upper', dx: o.dx || 0 } });
+const gate = (type, o = {}) => ({ type, x: GATE_X, z: -2.2, delay: o.delay || 0, tier: o.tier, coop: o.coop, elite: o.elite, opts: { s4from: 'gate', dx: o.dx || 0 } });
+const door = (i, type, o = {}) => ({ type, x: i ? 81 : 52, z: -2.2, delay: o.delay || 0, tier: o.tier, coop: o.coop, elite: o.elite, opts: { s4from: 'door' + i, dx: o.dx || 0 } });
+const upper = (type, o = {}) => ({ type, x: 70, z: -2.2, delay: o.delay || 0, tier: o.tier, coop: o.coop, elite: o.elite, opts: { s4from: 'upper', dx: o.dx || 0 } });
 
 export default {
   id: 'stage4',
@@ -124,34 +124,45 @@ export default {
     if (typeof window !== 'undefined' && window.__KCA && window.__KCA.register) try { window.__KCA.register('stage4', env); } catch (e) { /* optional */ }
     return env;
   },
+  // ENCOUNTER SCRIPT (chapter1-integration, wave C). Causeway over the moat (ring-outs off the berm) -> the
+  // drawbridge / portcullis gate sequence (foes pour out of the gatehouse) -> the courtyard: a Cinderwyrm raider
+  // (beast encounter), an Ogre Brute and knights bursting from the doors -> the boulder stair -> the inner gate,
+  // where Iron Chancellor Varkhul waits until his lieutenants fall (bossHook).
+  props: [
+    { prop: 'barrel', x: 10.5, z: -1.8, loot: 'pot' }, { prop: 'crate', x: 44.0, z: -2.1, loot: ['pot', 'food'] },
+    { prop: 'urn', x: 57.0, z: 2.0, loot: 'food' }, { prop: 'barrel', x: 84.0, z: 2.0, loot: ['pot', 'pot'] },
+  ],
   screens: [
     { x: [-3, 17],
       waves: [
-        { delay: 40, spawns: [{ type: 'marauder', side: 'right', z: 0.8, tier: 'violet' }, { type: 'marauder', side: 'right', z: -1.4, delay: 30 }, { type: 'thief', side: 'left', z: 1.6, tier: 'blue', delay: 90 }] },
-        { spawns: [{ type: 'skeleton', side: 'right', z: -0.6, tier: 'white' }, { type: 'marauder', side: 'left', z: 1.2, tier: 'iron', delay: 40 }, { pickup: 'pot', x: 8, z: -1.8, delay: 20 }] },
+        { delay: 40, spawns: [{ type: 'marauder', side: 'right', z: 0.8, tier: 'violet' }, { type: 'marauder', side: 'right', z: -1.4, tier: 'rust', delay: 30 }, { type: 'thief', side: 'left', z: 1.6, tier: 'blue', delay: 90 }, { type: 'marauder', side: 'left', z: -0.4, tier: 'rust', delay: 110, coop: true }] },
+        { spawns: [{ type: 'skeleton', side: 'right', z: -0.6, tier: 'white' }, { type: 'viper', side: 'right', z: 1.0, tier: 'crimson', delay: 30 }, { type: 'marauder', side: 'left', z: 1.2, tier: 'iron', delay: 60 }, { pickup: 'pot', x: 8, z: -1.8, delay: 20 }] },
       ] },
     { x: [17, 37],
       onEnter() { if (active) active.sp.gateSequence(); },
       waves: [
-        { delay: 360, spawns: [gate('marauder', { tier: 'iron', dx: -1 }), gate('marauder', { tier: 'rust', dx: 1, delay: 25 }), gate('skeleton', { delay: 70 })] },
+        { delay: 360, spawns: [gate('marauder', { tier: 'iron', dx: -1 }), gate('marauder', { tier: 'rust', dx: 1, delay: 25 }), gate('skeleton', { delay: 70 }), gate('marauder', { tier: 'violet', delay: 100, coop: true })] },
         { spawns: [gate('knight', { tier: 'silver' }), { type: 'marauder', side: 'left', z: 1.5, tier: 'violet', delay: 40 }, gate('skeleton', { tier: 'purple', delay: 90 })] },
       ] },
     { x: [COURT_X, 62],
       waves: [
-        { delay: 40, spawns: [{ type: 'skeleton', side: 'right', z: 0.5 }, { type: 'marauder', side: 'right', z: -1.5, tier: 'iron', delay: 30 }, { type: 'thief', side: 'left', z: 1.4, tier: 'green', delay: 80 }] },
+        // BEAST ENCOUNTER: a Cinderwyrm raider (one fireball in flight at a time) charges across the courtyard
+        { delay: 40, spawns: [{ mount: 'cinderwyrm', side: 'right', z: 0.4, opts: { rider: 'viper', riderOpts: { tier: 'crimson' } } }, { type: 'marauder', side: 'right', z: -1.5, tier: 'iron', delay: 30 }, { type: 'thief', side: 'left', z: 1.4, tier: 'green', delay: 80 }] },
         { spawns: [door(0, 'knight', { tier: 'silver' }), door(0, 'marauder', { tier: 'violet', delay: 30, dx: 1 }), door(0, 'skeleton', { tier: 'purple', delay: 60, dx: -1 }), { pickup: 'food', x: 50, z: 1.8, delay: 30 }] },
+        // mini-boss: an Ogre Brute shoulders through the courtyard door
+        { spawns: [door(0, 'ogre', { tier: 'green' }), { type: 'marauder', side: 'left', z: 1.2, tier: 'rust', delay: 60 }, { type: 'marauder', side: 'right', z: -1.0, tier: 'iron', delay: 90, coop: true }] },
       ] },
     { x: [62, 80],
       onEnter() { if (active) active.sp.startBoulders(true); },
       onClear() { if (active) active.sp.startBoulders(false); },
       waves: [
         { delay: 60, spawns: [upper('marauder', { tier: 'rust' }), { type: 'marauder', side: 'right', z: 1.4, tier: 'iron', delay: 40 }, upper('skeleton', { delay: 120 })] },
-        { spawns: [upper('knight', { tier: 'red' }), { type: 'viper', side: 'left', z: -1, delay: 50 }, upper('marauder', { tier: 'violet', delay: 110 })] },
+        { spawns: [upper('knight', { tier: 'red' }), { type: 'viper', side: 'left', z: -1, tier: 'crimson', delay: 50 }, upper('marauder', { tier: 'violet', delay: 110 }), upper('skeleton', { tier: 'purple', delay: 140, coop: true })] },
       ] },
     { x: [80, 99],
       waves: [
-        { delay: 40, spawns: [{ type: 'knight', side: 'right', z: 0.6, tier: 'red' }, { type: 'skeleton', side: 'left', z: -1.4, tier: 'purple', delay: 40 }] },
-        { spawns: [door(1, 'knight', { tier: 'gold' }), door(1, 'marauder', { tier: 'iron', delay: 40, dx: 1 }), { type: 'viper', side: 'right', z: 1.2, delay: 70 }, { pickup: 'pot', x: 86, z: -1.6, delay: 20 }] },
+        { delay: 40, spawns: [{ type: 'knight', side: 'right', z: 0.6, tier: 'red' }, { type: 'skeleton', side: 'left', z: -1.4, tier: 'purple', delay: 40 }, { type: 'thief', side: 'left', z: 1.8, tier: 'blue', delay: 70 }] },
+        { spawns: [door(1, 'knight', { tier: 'gold', elite: 1 }), door(1, 'marauder', { tier: 'iron', delay: 40, dx: 1 }), { type: 'viper', side: 'right', z: 1.2, tier: 'dusk', delay: 70 }, { pickup: 'pot', x: 86, z: -1.6, delay: 20 }] },
       ],
       bossHook: { id: 'iron_chancellor_varkhul', name: 'Iron Chancellor Varkhul', arena: { x: [80, 99], gateX: INNER_X },
         note: 'Boss arena: the inner portcullis (env.castle.portInner) rises and Varkhul strides out from the inner gate; call env.sp.openInner() + a storm.strike() on BOSS_INTRO.' } },

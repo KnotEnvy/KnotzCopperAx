@@ -10,6 +10,10 @@
 //     autoClear?: seconds (stages without screens, e.g. the bonus camp, clear after this long), next?: 'bonus' }
 //   SpawnDef: { type: 'marauder', side: 'right'|'left', x?: absolute, z: 0, delay: ticks, tier?, enter: true, hp?, opts? }
 //             { mount: 'cluckhorn', ... } spawns a beast; { pickup: 'pot', x, z } drops an item.
+//             { prop: 'crate'|'urn'|'barrel', x, z, loot: 'pot'|'food'|[...]|null } places a breakable (src/levels/props).
+//             { type: 'skeleton', x, z, rise: true } = rises from the ground at x (no walk-in).
+//             coop: true → only spawned with 2+ heroes (co-op scaling); solo: true → only with 1 hero.
+//   stage.props = [{ prop, x, z, loot }] are placed when the stage loads (visible before their screen).
 import * as THREE from 'three';
 import { registries } from '../core/registries.js';
 import { EV } from '../core/EventBus.js';
@@ -67,15 +71,43 @@ export class LevelDirector {
     for (const s of this.screens) for (const w of s.waves || []) for (const sp of w.spawns || []) if (sp.type) types.add(sp.type);
     const E = await enemies();
     if (E) await Promise.all([...types].map((t) => E.preloadEnemy(g, t)));
+    const propIds = new Set((mod.props || []).map((p) => p.prop));
+    for (const s of this.screens) for (const w of s.waves || []) for (const sp of w.spawns || []) if (sp.prop) propIds.add(sp.prop);
+    await Promise.all([...propIds].map((p) => registries.props.load(p)));
+    // Preload beast types + their GLBs (a 4–5 MB mount GLB first fetched mid-wave kept that wave pending for a long time).
+    const mountIds = new Set();
+    for (const s of this.screens) for (const w of s.waves || []) for (const sp of w.spawns || []) if (sp.mount) mountIds.add(sp.mount);
+    const t0 = performance.now();
+    const cap = (p) => Promise.race([p, new Promise((r) => setTimeout(r, 30000))]);
+    await Promise.all([...mountIds].map((m) => cap(Promise.all([registries.mounts.load(m), g.assets && g.assets.gltf ? g.assets.gltf(`mount_${m}`) : null]))));
+    if (mountIds.size) this.mountPreloadMs = Math.round(performance.now() - t0);
     // Boss hooks (bosses agent, src/enemies/bosses/_hook.js): a boss screen gets one extra boss wave after its waves.
     this.bossKit = await safeImport(() => import('../enemies/bosses/_hook.js'), 'bosses/_hook');
     this.bossSpawned = new Set();
     this.phase = 'idle';
+    this._props = mod.props || [];
     return mod;
   }
 
+  /** Place stage.props (breakables) — after the heroes exist so world.clear() at stage start can't eat them. */
+  placeProps() {
+    if (!this.scriptEnabled) return;
+    for (const p of this._props || []) this.game.track(this.spawnProp(p));
+  }
+
+  async spawnProp(sp) {
+    try {
+      const mod = await registries.props.load(sp.prop);
+      if (mod) return mod.create({ game: this.game }, { x: sp.x, z: sp.z ?? 0, loot: sp.loot, hp: sp.hp, yaw: sp.yaw });
+    } catch (e) { reportError('level.prop', e); }
+    return null;
+  }
+
+  heroCount() { return this.game.world.query({ kind: 'hero', alive: false }).length; }
+
   start(screen = 0) {
     if (!this.stage) return;
+    this.placeProps();
     this.game.bus.emit(EV.STAGE_START, { stageId: this.stage.id });
     if (this.scriptEnabled && !this.screens.length && this.stage.autoClear) {
       const stage = this.stage;
@@ -117,7 +149,9 @@ export class LevelDirector {
     this.waveActors.clear();
     this.game.bus.emit(EV.WAVE_START, { screen: this.screenIndex, wave: this.waveIndex });
     const base = w.delay || 0;
+    const nh = this.heroCount();
     for (const sp of w.spawns || []) {
+      if ((sp.coop && nh < 2) || (sp.solo && nh > 1)) continue;
       this.pendingSpawns++;
       this.game.after(base + (sp.delay || 0), () => this.spawn(sp));
     }
@@ -126,6 +160,10 @@ export class LevelDirector {
 
   async spawn(sp) {
     const g = this.game;
+    // Watchdog: a spawn whose asset load stalls must never hold its wave open forever (10 s of sim).
+    let settled = false;
+    const settle = () => { if (!settled) { settled = true; this.pendingSpawns--; } };
+    g.after(600, () => { if (!settled) { reportError('level.spawn', new Error(`spawn stalled: ${sp.type || sp.mount || sp.prop || sp.pickup}`)); settle(); } });
     try {
       const cam = g.cameraRig;
       const vis = cam ? cam.visibleRange(sp.z ?? 0) : { xMin: -8, xMax: 8 };
@@ -134,16 +172,18 @@ export class LevelDirector {
       const z = sp.z ?? g.rng.range(g.world.band.zMin * 0.8, g.world.band.zMax * 0.8);
       if (sp.pickup) { g.spawnPickup && g.spawnPickup(sp.pickup, sp.x ?? (vis.xMin + vis.xMax) / 2, z, sp.opts); return; }
       if (sp.mount) { if (g.mounts) await g.mounts.spawn(sp.mount, { x: sp.x ?? offX, z, ...(sp.opts || {}) }); return; }
+      if (sp.prop) { await this.spawnProp({ ...sp, z }); return; }
       const inX = side === 'left' ? vis.xMin + g.rng.range(1.5, 3.5) : vis.xMax - g.rng.range(1.5, 3.5);
+      const rise = sp.rise || (sp.opts && sp.opts.rise);
       const enter = sp.enter !== false && sp.x === undefined;
-      const x = sp.x ?? offX;
+      const x = sp.x ?? (rise ? inX : offX);
       const E = await enemies();
       if (!E) return;
-      const p = E.spawnEnemy(g, sp.type, { x, z, facing: side === 'left' ? 1 : -1, tier: sp.tier, hp: sp.hp, enterFrom: enter ? { x: inX, z } : null, ...(sp.opts || {}) });
+      const p = E.spawnEnemy(g, sp.type, { x, z, facing: side === 'left' ? 1 : -1, tier: sp.tier, hp: sp.hp, elite: sp.elite, enterFrom: enter && !rise ? { x: inX, z } : null, ...(sp.opts || {}), ...(rise ? { rise: true } : {}) });
       g.track(p);
       const e = await p;
       if (e) { e.tags.add('wave'); this.waveActors.add(e); }
-    } catch (e) { reportError('level.spawn', e); } finally { this.pendingSpawns--; }
+    } catch (e) { reportError('level.spawn', e); } finally { settle(); }
   }
 
   screenClear() {
@@ -166,15 +206,31 @@ export class LevelDirector {
 
   canAdvance() { return this.phase === 'go'; }
 
+  /** A fleeing thief pinned against the world extents (or long off-camera) has "escaped": remove it. */
+  strandCheck(a) {
+    const ex = this.game.world.extents, x = a.pos.x;
+    const cam = this.game.cameraRig, vis = cam && cam.visibleRange ? cam.visibleRange(a.pos.z) : null;
+    const pinned = x <= ex.xMin + 0.4 || x >= ex.xMax - 0.4;
+    const off = vis && (x < vis.xMin - 1 || x > vis.xMax + 1);
+    a._strand = (pinned || off) ? (a._strand || 0) + 1 : 0;
+    if (a._strand > (off ? 90 : 150) && (a.age || 0) > 240) { a.alive = false; a.remove(); this.game.bus.emit('level:thiefEscaped', { actor: a }); }
+  }
+
   update(dt) {
     this.t += dt;
     if (this.env && this.env.update) { try { this.env.update(dt, this.t); } catch (e) { reportError('stage.update', e); this.env.update = null; } }
     if (this.phase === 'fight') {
       if (this.pendingSpawns > 0) return;
       let alive = 0;
-      for (const a of this.waveActors) if (a.alive && !a.removed) alive++;
+      for (const a of this.waveActors) {
+        if (!a.alive || a.removed) continue;
+        // Loot thieves (def.passive) never block a wave: they can't be killed (minHp), only robbed, and flee.
+        if (a.def && a.def.passive) { this.strandCheck(a); continue; }
+        alive++;
+      }
       if (alive === 0) this.nextWave();
     } else if (this.phase === 'go') {
+      for (const a of this.waveActors) if (a.alive && !a.removed && a.def && a.def.passive) this.strandCheck(a);
       const heroes = this.game.world.query({ kind: 'hero' });
       const next = this.screens[this.screenIndex + 1];
       if (next && heroes.some((h) => h.pos.x > next.x[0] + (next.trigger ?? 4))) this.enterScreen(this.screenIndex + 1);

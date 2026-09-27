@@ -23,8 +23,8 @@ import { GALLERY, EDGE_Z, THRONE, RELIC, BONES, CAPTIVES, CRACKS, ARENA, DOORS }
 const FRAMING = { fov: 34, distance: 14, height: 3.2, lookHeight: 1.9 };
 let active = null;
 
-const door = (i, type, o = {}) => ({ type, x: DOORS[i].x, z: -2.2, delay: o.delay || 0, tier: o.tier, opts: { s5from: 'door' + i, dx: o.dx || 0 } });
-const statue = (i, type, o = {}) => ({ type, x: [22.4, 25.6, 30.4, 33.6][i], z: -2.2, delay: o.delay || 0, tier: o.tier, opts: { s5from: 'statue' + i } });
+const door = (i, type, o = {}) => ({ type, x: DOORS[i].x, z: -2.2, delay: o.delay || 0, tier: o.tier, coop: o.coop, elite: o.elite, opts: { s5from: 'door' + i, dx: o.dx || 0 } });
+const statue = (i, type, o = {}) => ({ type, x: [22.4, 25.6, 30.4, 33.6][i], z: -2.2, delay: o.delay || 0, tier: o.tier, coop: o.coop, elite: o.elite, opts: { s5from: 'statue' + i } });
 
 /** Arena anchors for the Morvane Deathcoil fight (bosses agent): world metres. */
 export const ARENA_ANCHORS = {
@@ -122,21 +122,32 @@ export default {
     if (typeof window !== 'undefined' && window.__KCA && window.__KCA.register) try { window.__KCA.register('stage5', env); } catch (e) { /* optional */ }
     return env;
   },
+  // ENCOUNTER SCRIPT (chapter1-integration, wave C). The gallery (collapsed near lip = ring-out edge): skeletons
+  // RISE from the bone-strewn floor, foes burst through the doors, a raider on an Emberdrake -> the statue hall:
+  // serpent statues come alive, then a Red Ogre -> the throne: the last guard (Gen. Oxide), then Morvane
+  // Deathcoil forms from the bone pile once they fall (bossHook).
+  props: [
+    { prop: 'urn', x: 7.0, z: -2.1, loot: 'pot' }, { prop: 'urn', x: 12.5, z: -2.1, loot: 'food' },
+    { prop: 'crate', x: 27.8, z: -2.1, loot: ['pot', 'pot'] }, { prop: 'urn', x: 44.0, z: -2.1, loot: 'food' },
+  ],
   screens: [
     { x: [-3, 20],
       waves: [
-        { delay: 40, spawns: [{ type: 'marauder', side: 'right', z: 0.8, tier: 'violet' }, { type: 'skeleton', side: 'right', z: -1.4, tier: 'white', delay: 30 }, { type: 'thief', side: 'left', z: 1.6, tier: 'blue', delay: 90 }] },
-        { spawns: [{ type: 'marauder', side: 'right', z: -0.8, tier: 'iron' }, { type: 'skeleton', side: 'left', z: 1.2, tier: 'white', delay: 40 }, { pickup: 'pot', x: 9, z: -1.8, delay: 20 }] },
+        { delay: 40, spawns: [{ type: 'marauder', side: 'right', z: 0.8, tier: 'violet' }, { type: 'skeleton', tier: 'white', x: 9, z: -1.4, rise: true, delay: 30 }, { type: 'skeleton', tier: 'white', x: 13, z: 1.0, rise: true, delay: 55 }, { type: 'thief', side: 'left', z: 1.6, tier: 'blue', delay: 90 }] },
+        { spawns: [{ type: 'marauder', side: 'right', z: -0.8, tier: 'iron' }, { type: 'skeleton', tier: 'purple', x: 6, z: 1.2, rise: true, delay: 40 }, { type: 'viper', side: 'left', z: -1.0, tier: 'dusk', delay: 70, coop: true }, { pickup: 'pot', x: 9, z: -1.8, delay: 20 }] },
         { spawns: [door(0, 'marauder', { tier: 'violet', dx: -1 }), door(0, 'skeleton', { tier: 'purple', delay: 35, dx: 1 }), door(0, 'marauder', { tier: 'rust', delay: 80 })] },
+        // BEAST ENCOUNTER: an Emberdrake raider charges down the gallery
+        { spawns: [{ mount: 'emberdrake', side: 'right', z: 0.2, opts: { rider: 'marauder', riderOpts: { tier: 'iron' } } }, { type: 'skeleton', tier: 'white', x: 11, z: -1.6, rise: true, delay: 60 }, { type: 'thief', side: 'left', z: 1.4, tier: 'green', delay: 90 }] },
       ] },
     { x: [20, 41],
       waves: [
         { delay: 20, spawns: [statue(0, 'knight', { tier: 'silver', delay: 80 }), statue(3, 'knight', { tier: 'silver', delay: 120 }), { type: 'skeleton', side: 'right', z: 1.0, tier: 'purple', delay: 150 }] },
-        { spawns: [statue(1, 'skeleton', { tier: 'purple' }), statue(2, 'skeleton', { tier: 'purple', delay: 30 }), door(1, 'marauder', { tier: 'iron', delay: 60 }), door(1, 'viper', { delay: 100 }), { pickup: 'food', x: 36, z: -1.6, delay: 40 }] },
+        { spawns: [statue(1, 'skeleton', { tier: 'purple' }), statue(2, 'skeleton', { tier: 'purple', delay: 30 }), door(1, 'marauder', { tier: 'iron', delay: 60 }), door(1, 'viper', { tier: 'dusk', delay: 100 }), { pickup: 'food', x: 36, z: -1.6, delay: 40 }] },
+        { spawns: [door(1, 'ogre', { tier: 'red' }), { type: 'skeleton', tier: 'purple', x: 26, z: 1.4, rise: true, delay: 60, coop: true }] },
       ] },
     { x: [41, 64],
       waves: [
-        { delay: 40, spawns: [{ type: 'knight', side: 'right', z: 0.6, tier: 'gold' }, { type: 'skeleton', side: 'left', z: -1.4, tier: 'purple', delay: 40 }, { type: 'skeleton', side: 'right', z: 1.6, tier: 'purple', delay: 70 }, { pickup: 'pot', x: 47, z: 1.8, delay: 20 }] },
+        { delay: 40, spawns: [{ type: 'knight', side: 'right', z: 0.6, tier: 'gold', elite: 2 }, { type: 'skeleton', side: 'left', z: -1.4, tier: 'purple', delay: 40 }, { type: 'skeleton', side: 'right', z: 1.6, tier: 'purple', delay: 70 }, { type: 'viper', side: 'left', z: 1.0, tier: 'dusk', delay: 100, coop: true }, { pickup: 'pot', x: 47, z: 1.8, delay: 20 }] },
       ],
       bossHook: { id: 'morvane', name: 'Morvane Deathcoil, the Adder King', arena: ARENA_ANCHORS,
         note: 'Throne arena. env.arena: crack(i, 1|2) / crackAll() (phase 2; EV.BOSS_PHASE {phase:2} triggers crackAll automatically), lowerCaptives() (finale), surge(k, s) (witchfire flare; auto on BOSS_INTRO/BOSS_PHASE), pitAt(x,z), relic (THREE.Group of the hovering Copper Ax). Opened pits swallow knocked enemies (ring-out) and keep walkers on the rim; kind "boss" is never pushed.' } },

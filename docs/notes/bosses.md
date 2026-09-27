@@ -81,3 +81,26 @@ src/anim/clips/boss_*.js · blender/build_boss_*.py · public/assets/models/boss
   (vfx effects magic_burst/fx_bolt/fx_flame/fx_crack/fx_shockwave/fx_rock_burst/fx_smoke; elements earth|fire|storm)
   + game.combat.applyHit on heroes.
 - Knight Blender kit (build_enemy_knight.py) full release build ≈ 50 min shared + ~15 min per tier bake.
+
+- S2 (2026-09-27, resumed): Morvane now reads stage5 env.anchors/env.arena (rises at bone pile x52, no own pile/captives/
+  cracks in-stage, hides env.arena.relic at relicFree, calls env.arena.lowerCaptives()). NEW 'chapterComplete'
+  {boss, chapter:1, stage} emitted after boss:finaleDone when def.chapterFinal (Morvane) — logged in CHANGELOG_SHARED.
+  NEW tools/scenarios/boss_stage_fight.mjs (full in-stage fight, CLIPS="spawn:20,boss:spark:12,..." CLIP_STEP, MAX,
+  writes boss_stage_fight.json). Boss screens: s1:2 s2:3 s3:3 s4:4 s5:2. Vite :5147 restarted (--force).
+- r2 in-stage results (progress/shots/bosses/r2/stageN, 2 god bots brann+gorrim, 0 page/console errors):
+  stage5 Morvane TTK 132.7 s → hp 560→510; all beats + chapterComplete@157.7 + stageClear. Viewed (views 1): peach
+  wash on Morvane from strong flashes → Boss.flash() tempered (×0.45, max 0.85), phaseShift flicker slower/green;
+  impale burst 4→2.2 m. Black slabs w/ lime cracks near camera during the intro = stage5 geometry (not mine; told
+  stage5 via notes). HUD reads "STAGE 9" in stage 5 (UI-owned).
+  stage1 Brute Brothers TTK 33 s → hp [190,210]→[290,330]; stage2 Captains TTK 35 s → 120→190 hp (views 2).
+- r2 stage3 Wyrm Rider TTK 10.4 s → rider hp 150→480 → 44.5 s → 540 (r3 check). stage4 Varkhul TTK 77 s ✔ (summon,
+  rally/wall, phase 2, defeat, stageClear). Scenario fix: kill ALL non-boss foes (stage4 foes linger in 'enter' at
+  x≈98 and bots never reach them → screen 4 never exhausts without the scenario kill; flag to stage4/enemies-ai).
+  stage4 console: props registry "unknown id barrel/crate/urn (known: none)" (not mine). Views used 4.
+- r3 running: Morvane re-verify (flash fix, hp 510) + TTK-only s1/s2/s3 (progress/shots/bosses/r3).
+- r3 DONE (views 6 this session): Morvane TTK 94.6 s ✔ (phase-1 crouch spark @60.7, phase 2 @72.7, 6-way sparks,
+  stolen spell, defeat → relicFree → impaled → captives lowered → finaleDone → chapterComplete → stageClear @125.7),
+  flash wash fixed (jade armour + coils read). TTK (2 god bots): s1 Brute Brothers 52 s ✔, s2 Captains 57 s ✔,
+  s3 Wyrm Rider 42.5 s @540 → hp 640/420 (unverified, expect ~50 s), s4 Varkhul 77 s ✔. Vite :5147 stopped.
+  NEXT: bots-without-god win check; boss card/bar not seen in first 3.6 s of intros (announce comes late — fine);
+  elite nameplate "GEN. OXIDE" shows over the Wyrm Rider (enemy nameplate; could hide for boss members).

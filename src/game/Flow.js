@@ -8,7 +8,7 @@
 import { EV } from '../core/EventBus.js';
 import { registries } from '../core/registries.js';
 import { HERO_IDS } from '../core/config.js';
-import { startStage, resetStage } from './StageRunner.js';
+import { startStage, resetStage, snapshotCarry } from './StageRunner.js';
 import { reportError } from '../core/log.js';
 import { RunStats } from './RunStats.js';
 import * as Settings from './Settings.js';
@@ -98,9 +98,11 @@ export class Flow {
     if (this.state !== 'stage') return;
     const g = this.game;
     const stageId = this.data && this.data.stage;
+    if (this.seqIndex >= 0) try { snapshotCarry(g); } catch (e) { reportError('flow.carry', e); }
     g.after(150, () => {
       if (this.state !== 'stage') return;
       if (this.seqIndex < 0) return; // stage not part of the arcade run (test / duel): stay
+      try { snapshotCarry(g); } catch (e) { reportError('flow.carry', e); } // pots grabbed after the clear count too
       if (isAction(stageId)) this.go('tally', { stage: stageId });
       else this.advance();
     });
@@ -247,7 +249,8 @@ function defaultStates() {
         flow.picks = data.players;
         if (data.direct) flow.seqIndex = ARCADE_SEQUENCE.indexOf(norm(data.stage)); // -1 = not in the arcade run
         // Beasts are lost between stages and fresh credits keep their score (session persists).
-        await startStage(g, { stage: data.stage, players: data.players, screen: data.screen || 0 });
+        // Arcade run: pots + life carry over from the previous stage/camp (snapshotted at its clear).
+        await startStage(g, { stage: data.stage, players: data.players, screen: data.screen || 0, carry: flow.seqIndex > 0 });
       },
       exit(flow) { flow.resume(); },
     },
@@ -274,11 +277,14 @@ function defaultStates() {
       async enter(flow) { flow.mode = 'duel'; flow.go('select', { player: 0 }); },
     },
     ending: {
-      async enter(flow) {
+      async enter(flow, data) {
         const g = flow.game;
+        // Chapter 1 ending sequence (bonus-camp agent, src/game/ending.js); the card below is the fallback.
+        try { const m = await import('./ending.js'); if (m && m.startEnding) { m.startEnding(flow, data, { endRun }); return; } } catch (e) { reportError('flow:ending', e); }
         g.ui.card('THE COPPER AX IS RESTORED', 'THE END', 6, { big: true });
         g.after(60 * 7, () => { if (flow.state === 'ending') endRun(flow); });
       },
+      exit(flow) { if (flow._ending) flow._ending.stop(); },
     },
     gameover: {
       async enter(flow) {

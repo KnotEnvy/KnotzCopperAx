@@ -2,15 +2,30 @@
   "id": "bosses",
   "title": "Bosses: Brute Brothers → Morvane Deathcoil",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 1,
-  "score": null,
-  "verdict": null,
-  "gap": "",
+  "score": 5.67,
+  "verdict": "FAIL",
+  "gap": "Stage-1 Brute Brothers (the chapter's first boss) render as washed-out pastel clay: lime/salmon tier tint floods the ogre skin+armour flat, hammers are bone-white untextured boxes, no shading reads under the dusk fires. Give them real boss art (distinct textured Bad-Brother giants, iron/wood hammers, tint only as accent) and verify in-stage at 1600x900.",
   "note": "Boss framework + Morvane full script (intro/phase2/finale) running on placeholder art; TTK 112s 2 bots; GLBs baking",
-  "shots": [],
-  "clips": [],
-  "history": [],
+  "shots": [
+    "progress/shots/bosses/critic1/stage5/f58.png",
+    "progress/shots/bosses/r3/stage5/sheet.png"
+  ],
+  "clips": [
+    "progress/shots/bosses/critic1/stage5/clip.mp4",
+    "progress/shots/bosses/r3/stage5/clip.mp4"
+  ],
+  "history": [
+    {
+      "t": "2026-09-27T06:42:58.269Z",
+      "iter": 1,
+      "score": 5.67,
+      "verdict": "FAIL",
+      "gap": "Stage-1 Brute Brothers (the chapter's first boss) render as washed-out pastel clay: lime/salmon tier tint floods the ogre skin+armour flat, hammers are bone-white untextured boxes, no shading reads under the dusk fires. Give them real boss art (distinct textured Bad-Brother giants, iron/wood hammers, tint only as accent) and verify in-stage at 1600x900.",
+      "shot": "progress/shots/bosses/critic1/stage5/f58.png"
+    }
+  ],
   "created": "2026-09-26T15:13:12.732Z",
-  "updated": "2026-09-26T15:51:36.627Z"
+  "updated": "2026-09-27T06:42:58.269Z"
 }

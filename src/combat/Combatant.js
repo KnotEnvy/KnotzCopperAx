@@ -326,6 +326,7 @@ export function reactionStates() {
       },
       update(a, dt) {
         const g = a.game, d = a.thrownDef || {};
+        if (!a.thrownHit) a.thrownHit = new Set(); // entered without a throw setup (seen in stage 4 playthrough)
         a.roll = Math.max(-2.4, Math.min(2.4, a.roll - a.thrownDir * 7 * dt)); // head-first tumble
         // Bowling: every foe of the victim's own team it passes through takes the impact hit.
         if (g.combat) for (const o of g.world.query({ team: a.team })) {
