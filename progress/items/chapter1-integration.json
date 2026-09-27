@@ -3,12 +3,14 @@
   "title": "Chapter 1 end-to-end: encounters, flow, full playthrough",
   "wave": "C",
   "status": "critic",
-  "iter": 1,
-  "score": 7,
+  "iter": 2,
+  "score": 5.5,
   "verdict": "FAIL",
-  "gap": "HUD stage plate + title card number the ARCADE SEQUENCE index, not the stage: Stage 2 shows 'STAGE 3', S3 '5', S4 '7', S5 '9' (StageRunner.arcadeStageNumber returns seqIndex+1 over ['1','bonus','2',...]). Map action stages to their own number (count only action entries) and re-verify all five plates.",
-  "note": "Chapter 1 end-to-end COMPLETE (1P+2P bot playthroughs, 0 softlocks, all 5 bosses, ending/ranking/highscore)",
+  "gap": "Every stage still hitches far below 30 fps at the two moments that matter: boss appearance is a 1.1-2.3 s main-thread longtask (S1 1083/2306 ms, S3 1966/1636 ms, reproduced twice) and the stage reveal a 0.5-1.9 s stall (min fps 0-6 in the first 10 s of all 5 stages). Profile the boss spawn/intro path (GLB instantiate, skinned clone, material/texture upload, cut-in) and move it into the prewarm curtain so bossIntro frames stay >=30 fps.",
+  "note": "r2: stage numbers 1-5 (camps unnumbered); per-stage prewarm behind fade curtain (0 new shader programs at start/first cast/boss in S1-S5; cast1 min 46-52 fps vs 2-20 off); difficulty v4 (stage tuning + mercy + score extends + boss tuning): 1P skill-1.0 bot 14 deaths on standard 3 continues, 2P 14/11 deaths 0 extra credits; boss sweep at stageClear; per-camp sheets; thief strand fix",
   "shots": [
+    "progress/shots/chapter1-integration/critic2/2p/stage1/f_016.png",
+    "progress/shots/chapter1-integration/r12/1p/stage5/sheet.png",
     "progress/shots/chapter1-integration/critic1/scripted_b2/B_s4_boss.png",
     "progress/shots/chapter1-integration/r6/1p/stage1/sheet.png",
     "progress/shots/chapter1-integration/r6/1p/stage5/sheet.png",
@@ -23,8 +25,16 @@
       "verdict": "FAIL",
       "gap": "HUD stage plate + title card number the ARCADE SEQUENCE index, not the stage: Stage 2 shows 'STAGE 3', S3 '5', S4 '7', S5 '9' (StageRunner.arcadeStageNumber returns seqIndex+1 over ['1','bonus','2',...]). Map action stages to their own number (count only action entries) and re-verify all five plates.",
       "shot": "progress/shots/chapter1-integration/critic1/scripted_b2/B_s4_boss.png"
+    },
+    {
+      "t": "2026-09-27T13:14:56.252Z",
+      "iter": 2,
+      "score": 5.5,
+      "verdict": "FAIL",
+      "gap": "Every stage still hitches far below 30 fps at the two moments that matter: boss appearance is a 1.1-2.3 s main-thread longtask (S1 1083/2306 ms, S3 1966/1636 ms, reproduced twice) and the stage reveal a 0.5-1.9 s stall (min fps 0-6 in the first 10 s of all 5 stages). Profile the boss spawn/intro path (GLB instantiate, skinned clone, material/texture upload, cut-in) and move it into the prewarm curtain so bossIntro frames stay >=30 fps.",
+      "shot": "progress/shots/chapter1-integration/critic2/2p/stage1/f_016.png"
     }
   ],
   "created": "2026-09-27T04:40:38.722Z",
-  "updated": "2026-09-27T08:17:37.026Z"
+  "updated": "2026-09-27T13:14:56.252Z"
 }

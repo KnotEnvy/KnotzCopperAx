@@ -1,0 +1,31 @@
+// Per-boss "character look" tone override. The shared actor key (render/characterLook.js) lifts every albedo below
+// preset key.albedoFloor (stage 1: 0.3 linear luminance, ×4 max) and wraps the key 35 % round the shadow side — right
+// for small heroes, but on a 3 m boss filling a third of the screen it turns dark, textured hide + iron into flat
+// pastel clay (critic r1). bossLook(root) applies the look NOW (so the renderer's lookForActors skips it) and gives
+// this boss's materials their own derived uniforms: a lower albedo floor + lift cap, a slightly dimmer and less wrapped
+// key. Everything else (rim, clamp, scene lights, hit flash) is untouched, and the values still follow the stage preset.
+import * as THREE from 'three';
+import { applyCharacterLook, charUniforms } from '../../render/characterLook.js';
+
+export function bossLook(root, { floor = 0.25, liftMax = 1.5, key = 0.72, wrap = 0.4, metal = 0.5 } = {}) {
+  if (!root) return;
+  applyCharacterLook(root, { strength: 1 });
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!m || !m.userData.kcaChar || m.userData.bossLook) continue;
+      m.userData.bossLook = true;
+      const tone = new THREE.Vector4(), col = new THREE.Color();
+      const uTone = { get value() { const t = charUniforms.kKeyTone.value; return tone.set(t.x * floor, Math.min(t.y, liftMax), t.z, t.w * metal); } };
+      const uKey = { get value() { return col.copy(charUniforms.kKeyColor.value).multiplyScalar(key); } };
+      const uWrap = { get value() { return charUniforms.kKeyWrap.value * wrap; } };
+      const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+      m.onBeforeCompile = (sh, r) => {
+        if (prev) prev.call(m, sh, r);
+        sh.uniforms.kKeyTone = uTone; sh.uniforms.kKeyColor = uKey; sh.uniforms.kKeyWrap = uWrap;
+      };
+      m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|bossLook';
+      m.needsUpdate = true;
+    }
+  });
+}

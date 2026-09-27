@@ -7,6 +7,8 @@
 //   clear; startStage applies it to the new heroes (hp floored at two life bars). Cleared by session.reset/join.
 import { createHero } from '../characters/spawnHero.js';
 import { reportError } from '../core/log.js';
+import { prewarmStage, warmCurtain } from '../assets/prewarm.js';
+import { applyStageTuning } from './Settings.js';
 
 /** Clear actors, effects, timers and env (keeps services). */
 export function resetStage(game) {
@@ -42,7 +44,7 @@ export async function spawnPlayerHero(game, p, { x = null, z = null, dropIn = fa
   return hero;
 }
 
-export const CARRY_MIN_HP = 32; // two life bars: a near-dead clear is not a death sentence in the next stage
+export const CARRY_MIN_HP = 40; // two and a half life bars: a near-dead clear is not a death sentence in the next stage
 
 /** Record each active session player's pots + hp from its live hero (call when a stage/camp ends). */
 export function snapshotCarry(game) {
@@ -66,21 +68,19 @@ export function applyCarry(game, hero, playerIndex) {
 
 /** Title-card wording (UI copy) for stage names that read better with an article. */
 const CARD_NAMES = { 'Ashen Wilds': 'The Ashen Wilds' };
-/** Arcade run order (mirrors Flow.ARCADE_SEQUENCE; kept here to avoid an import cycle). */
-const ARCADE = ['1', 'bonus', '2', 'bonus', '3', 'bonus', '4', 'bonus', '5'];
-
-/** Arcade stage number 1–9 (camps count, as in Golden Axe) for a stage id; null outside the arcade run. */
+/** Arcade stage number (1–5) for an action stage id: camps are interludes and are not numbered (QA r1: counting
+ *  camps made Stage 2 read 'STAGE 3' … Stage 5 'STAGE 9'). null for camps/unknown ids. */
 export function arcadeStageNumber(game, stageId) {
   const id = String(stageId).replace(/^stage/, '');
-  const f = game && game.flow;
-  if (f && f.mode === 'arcade' && f.seqIndex >= 0 && ARCADE[f.seqIndex] === id) return f.seqIndex + 1;
-  const i = ARCADE.indexOf(id);
-  return i >= 0 && id !== 'bonus' ? i + 1 : null;
+  const n = Number(id);
+  return Number.isInteger(n) && n >= 1 && n <= 9 ? n : null;
 }
 
 export async function startStage(game, { stage = '1', players = [], screen = 0, script = true, card = true, carry = false } = {}) {
   resetStage(game);
+  if (script) warmCurtain(game, true); // black until prewarmStage has compiled/uploaded the stage (fades out there)
   const mod = await game.levels.load(stage, { script });
+  try { applyStageTuning(game, mod); } catch (e) { reportError('stage.tuning', e); }
   const start = mod.playerStart || { x: 2, z: 0 };
   const screens = mod.screens || [];
   const sx = screens[screen] ? screens[screen].x[0] + (start.x - (screens[0] ? screens[0].x[0] : 0)) : start.x;
@@ -95,6 +95,10 @@ export async function startStage(game, { stage = '1', players = [], screen = 0, 
   game.cameraRig.follow(heroes);
   if (screens[screen]) game.cameraRig.setLock(screens[screen].x[0], screens[screen].x[1]);
   game.cameraRig.snap();
+  // Props first (they are part of the opening frame), then compile/upload everything the stage will draw behind a
+  // black curtain (src/assets/prewarm.js) so the first seconds, first spawns, first spell and the boss never hitch.
+  if (script) { try { await game.levels.placeProps(); } catch (e) { reportError('stage.props', e); } }
+  if (script) { try { await prewarmStage(game, { stage }); } catch (e) { reportError('stage.prewarm', e); } }
   if (game.ui) {
     game.ui.hud.show(true);
     const num = arcadeStageNumber(game, stage);

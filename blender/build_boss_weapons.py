@@ -1,6 +1,7 @@
 """Boss weapons: Morvane's serpent great-axe + Varkhul's flail (haft + spiked ball; the chain is built at runtime).
 
-Usage: "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup -P blender/build_boss_weapons.py -- [--fast] [--only axe,flail,ball]
+Usage: "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup -P blender/build_boss_weapons.py -- [--fast] [--only axe,flail,ball,hammer_gor,hammer_mog]
+Brute Brothers hammers (boss_brute_hammer_gor/mog.glb) are at FULL game scale (see their section).
 Outputs public/assets/models/boss_morvane_axe.glb, boss_varkhul_flail.glb, boss_varkhul_ball.glb (+ textures
 public/assets/textures/boss_*). Baked with build_weapon_sword_bone.bake_weapon (imported, not edited).
 Frame (all): main-hand grip at the origin, haft along +Z (Blender) = +Y glTF, edge toward +X, flat facing +-Y.
@@ -25,7 +26,7 @@ import importlib
 import build_weapon_sword_bone as W
 importlib.reload(W)
 from lib import meshutil, shaders
-from lib.sdf import (V, norm, Sculpt, Sphere, Ellipsoid, Capsule, Chain, HalfSpace, Inter, Union, Diff, RoundCone,
+from lib.sdf import (V, norm, basis, Sculpt, Sphere, Ellipsoid, Capsule, Chain, HalfSpace, Inter, Union, Diff, RoundCone,
                      RoundBox, Torus, Slab, Displace)
 
 AXE_Z = 0.98
@@ -137,6 +138,102 @@ PAL_FLAIL = dict(W.PAL, steel=shaders.srgb(170, 172, 178), steel_rust=shaders.sr
                  wood=shaders.srgb(62, 42, 30), bronze=shaders.srgb(196, 150, 70), iron=shaders.srgb(92, 92, 96))
 
 
+# ============================================================================ Brute Brothers hammers (FULL game scale)
+# The brute GLBs are exported natively (x1.60 / x1.55 applied), so these are at game scale like weapon_ogre_hammer:
+# grip at the origin, haft +Z, striking faces +-X. Haft radius 5.7 cm = GRIP_R 0.036 x 1.58.
+HB_HEAD = 1.1
+HB_BUTT = -0.4
+HB_TOP = 1.46
+
+
+def _haft(S, top_z, r0=0.06, r1=0.053, seed=5):
+    S.add(Displace(RoundCone(V(0, 0, HB_BUTT + 0.06), V(0, 0, top_z), r0, r1), 0.0035, 8.0, 2, seed=seed), 0.0,
+          mat="wood")
+    for z, sx in ((0.34, 1), (0.6, -1)):
+        S.add(Ellipsoid(V(sx * 0.05, 0.01, z), V(0.024, 0.022, 0.034)), 0.02, mat="wood")
+    S.add(RoundCone(V(0, 0, -0.23), V(0, 0, 0.23), 0.062, 0.062), 0.004, mat="leather")          # rawhide grip
+    for i in range(7):
+        S.add(Torus(V(0, 0, -0.21 + i * 0.07), 0.063, 0.0065), 0.003, mat="cloth")
+    S.add(Ellipsoid(V(0, 0, HB_BUTT + 0.07), V(0.085, 0.085, 0.08)), 0.012, mat="iron")          # pommel knob
+    S.add(Torus(V(0, 0, HB_BUTT + 0.12), 0.066, 0.011), 0.004, mat="iron")
+    for a in range(6):
+        t = a / 6 * 2 * math.pi
+        S.add(RoundCone(V(0.07 * math.cos(t), 0.07 * math.sin(t), HB_BUTT + 0.06),
+                        V(0.1 * math.cos(t), 0.1 * math.sin(t), HB_BUTT + 0.03), 0.014, 0.003), 0.004, mat="iron")
+
+
+def hammer_gor_sculpt():
+    """GOR 'Anvil-Maul': a forged iron block head with bevelled edges, thick striking plates with a raised rim on both
+    faces, two riveted bands, iron langets riveted down the haft, a four-sided top spike; dark oak haft."""
+    S = Sculpt(materials=W.MATS, default_mat="wood")
+    HX, HY, HZ = 0.3, 0.19, 0.21
+    _haft(S, HB_HEAD, seed=7)
+    blk = RoundBox(V(0, 0, HB_HEAD), V(HX - 0.04, HY, HZ), r=0.04)
+    S.add(Displace(blk, 0.004, 12.0, 2, seed=17), 0.0, mat="steel")
+    for sx in (1, -1):                                                            # striking plates + rim
+        S.add(RoundBox(V(sx * (HX - 0.03), 0, HB_HEAD), V(0.035, HY + 0.02, HZ + 0.02), r=0.03), 0.006, mat="steel")
+        S.sub(RoundBox(V(sx * (HX + 0.012), 0, HB_HEAD), V(0.02, HY - 0.03, HZ - 0.03), r=0.02), 0.006)
+        S.add(Displace(RoundBox(V(sx * (HX - 0.005), 0, HB_HEAD), V(0.012, HY - 0.03, HZ - 0.03), r=0.01), 0.003,
+                       20.0, 2, seed=19 + sx), 0.004, mat="steel")                   # battered face
+    for x in (-0.13, 0.13):                                                        # riveted bands
+        S.add(Inter(RoundBox(V(x, 0, HB_HEAD), V(0.03, HY + 0.018, HZ + 0.018), r=0.012),
+                    Diff(Slab(V(0, 0, 0), V(0, 0, 1), 9.0), RoundBox(V(x, 0, HB_HEAD), V(0.1, HY - 0.01, HZ - 0.01)))),
+              0.004, mat="iron")
+        for y in (HY + 0.02, -HY - 0.02):
+            for z in (HB_HEAD - 0.12, HB_HEAD, HB_HEAD + 0.12):
+                S.add(Sphere(V(x, y, z), 0.012), 0.002, mat="iron")
+    for sy in (1, -1):                                                             # langets down the haft
+        S.add(RoundBox(V(0, sy * 0.058, HB_HEAD - HZ - 0.17), V(0.022, 0.008, 0.19), r=0.006), 0.004, mat="iron")
+        for z in (HB_HEAD - HZ - 0.08, HB_HEAD - HZ - 0.3):
+            S.add(Sphere(V(0, sy * 0.066, z), 0.011), 0.002, mat="iron")
+    S.add(RoundCone(V(0, 0, HB_HEAD - HZ - 0.02), V(0, 0, HB_HEAD - HZ - 0.06), 0.085, 0.066), 0.006, mat="iron")
+    S.add(RoundBox(V(0, 0, HB_HEAD + HZ + 0.03), V(0.07, 0.07, 0.03), r=0.012), 0.008, mat="iron")
+    S.add(RoundCone(V(0, 0, HB_HEAD + HZ + 0.05), V(0, 0, HB_TOP), 0.055, 0.004), 0.008, mat="steel")
+    return S, (HX + 0.03, HY + 0.05)
+
+
+def hammer_mog_sculpt():
+    """MOG 'Butcher Log': a knotted oak log head bound by two riveted iron hoops, iron end caps, iron spikes
+    driven through the top and both flats, an iron collar where the haft passes through."""
+    S = Sculpt(materials=W.MATS, default_mat="wood")
+    R, HX = 0.2, 0.3
+    _haft(S, HB_HEAD + R + 0.02, seed=9)
+    log = Capsule(V(-HX + 0.05, 0, HB_HEAD), V(HX - 0.05, 0, HB_HEAD), R)
+    S.add(Displace(Inter(log, Slab(V(0, 0, 0), V(1, 0, 0), HX)), 0.007, 9.0, 3, seed=29), 0.0, mat="wood")
+    for sx in (1, -1):                                                             # knots + iron end caps
+        S.add(Ellipsoid(V(sx * 0.1, -R + 0.02, HB_HEAD + 0.06), V(0.03, 0.03, 0.028)), 0.02, mat="wood")
+        cap = Inter(Capsule(V(-HX, 0, HB_HEAD), V(HX, 0, HB_HEAD), R + 0.012),
+                    Slab(V(sx * (HX - 0.02), 0, 0), V(1, 0, 0), 0.028))
+        S.add(cap, 0.004, mat="steel")
+        for a in range(8):
+            t = a / 8 * 2 * math.pi
+            S.add(Sphere(V(sx * (HX + 0.008), (R - 0.04) * math.cos(t), HB_HEAD + (R - 0.04) * math.sin(t)), 0.013),
+                  0.002, mat="iron")
+    for x in (-0.12, 0.12):                                                        # hoops
+        S.add(Inter(Capsule(V(-HX, 0, HB_HEAD), V(HX, 0, HB_HEAD), R + 0.016), Slab(V(x, 0, 0), V(1, 0, 0), 0.026)),
+              0.003, mat="iron")
+        for a in range(10):
+            t = a / 10 * 2 * math.pi
+            S.add(Sphere(V(x, (R + 0.018) * math.cos(t), HB_HEAD + (R + 0.018) * math.sin(t)), 0.01), 0.002,
+                  mat="iron")
+    for x, ang in ((-0.06, 90), (0.06, 90), (0.0, 30), (0.0, 150), (0.0, 210), (0.0, 330), (-0.21, 60), (0.21, 120),
+                   (-0.21, 240), (0.21, 300)):                                    # driven spikes
+        t = math.radians(ang)
+        d = V(0, math.cos(t), math.sin(t))
+        p = V(x, 0, HB_HEAD) + d * (R - 0.01)
+        S.add(RoundCone(p, p + d * 0.1, 0.024, 0.003), 0.006, mat="steel")
+        S.add(Torus(p + d * 0.012, 0.028, 0.006, basis(d)[:, [1, 2, 0]]), 0.002, mat="iron")
+    S.add(RoundCone(V(0, 0, HB_HEAD - R - 0.08), V(0, 0, HB_HEAD - R + 0.02), 0.07, 0.082), 0.006, mat="iron")
+    S.add(Torus(V(0, 0, HB_HEAD - R - 0.06), 0.07, 0.011), 0.003, mat="iron")
+    return S, (HX + 0.03, R + 0.12)
+
+
+PAL_BRUTE = dict(W.PAL, steel=shaders.srgb(112, 112, 116), steel_rust=shaders.srgb(96, 56, 32), rust_amt=0.5,
+                 iron=shaders.srgb(80, 80, 82), iron_patina=shaders.srgb(96, 54, 30), iron_patina_amt=0.45,
+                 wood=shaders.srgb(66, 44, 28), leather=shaders.srgb(70, 48, 32), leather_worn=shaders.srgb(120, 90, 60),
+                 cloth=shaders.srgb(110, 90, 60))
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
@@ -154,6 +251,16 @@ def main():
         meshutil.clear_scene()
         W.bake_weapon(flail_sculpt(), "boss_varkhul_flail", V(-0.06, -0.06, -0.32), V(0.06, 0.06, 0.63), 1400,
                       PAL_FLAIL, {"grip_main": V(0, 0, 0), "head_tip": V(0, 0, 0.6)}, fast=a.fast, h_hi=hh, density=1.0)
+    for b in ("gor", "mog"):
+        if "hammer_" + b in only:
+            import build_enemy_skeleton as BS
+            meshutil.clear_scene()
+            S, (ex, ey) = (hammer_gor_sculpt if b == "gor" else hammer_mog_sculpt)()
+            W.bake_weapon(S, "boss_brute_hammer_" + b, V(-ex, -ey, HB_BUTT - 0.06), V(ex, ey, HB_TOP + 0.02), 3000,
+                          PAL_BRUTE, {"grip_main": V(0, 0, 0), "head_tip": V(ex - 0.02, 0, HB_HEAD),
+                                      "blade_tip": V(0, 0, HB_TOP if b == "gor" else HB_HEAD + 0.32)},
+                          fast=a.fast, painters={"iron": BS.p_iron}, h_hi=0.0016 if a.fast else 0.001, h_lo=0.003,
+                          density=1.0)
     if "ball" in only:
         meshutil.clear_scene()
         W.bake_weapon(ball_sculpt(), "boss_varkhul_ball", V(-0.24, -0.24, -0.4), V(0.24, 0.24, 0.02), 1800,

@@ -48,3 +48,36 @@ sections (screens:) of src/levels/stages/stage1..5.js, tools/scenarios/playthrou
   playtest must judge difficulty; S4/S5 are the densest. heroBot (ai agent) could learn pickups/props/mounting.
 - ending.js null-guard (camp agent); Combatant thrownHit root cause (combat agent).
 - Perf headless numbers are noisy (other agents' GPU work); S3 occasionally dips to ~17-20 fps at only 65-80 draw calls.
+
+# ROUND 2 (wave D) — checkpoints
+- GOTCHA: always `export PYTHONUTF8=1` before python edits (cp1252 default mangled UTF-8 + truncated a file on encode error).
+- DONE #1 stage numbering: StageRunner.arcadeStageNumber = action stage id (1–5), camps null (tally uses it too).
+- DONE #4 LevelDirector.stageClear → after 45 ticks sweepEnemies() removes live enemy-team actors + unremoved bosses
+  (emits 'level:swept'). Harness logs 'BUG enemies lingering after clear' if any remain at tally.
+- DONE #5 harness: camps recorded as bonus1..4 (own dirs/sheets).
+- r2: private vite PID 25696 on :5151 (mine; stop at end). tools/scenarios/warmperf.mjs = realtime first-use hitch probe.
+- r2 baseline hitch probe (wp_before, NO prewarm): S1 start10s minFps 1 (1334 ms stall), cast1 883 ms, castTop 1067 ms;
+  S2 start p50 8 fps/2183 ms stall; S3 start p50 5 fps/2600 ms; boss phases 2.5–3.5 s stalls.
+- BUILT src/assets/prewarm.js (prefetchStage in Flow.map, prewarmStage in startStage behind black curtain; &prewarm=0 A/B).
+  LevelDirector.placeProps now returns a promise, called by startStage before prewarm.
+- DIFFICULTY: stage.tuning.enemyDamage S1 .75 S2 .65 S3 .6 S4 .55 S5 .55 (Settings.applyStageTuning) + MERCY
+  (×0.85 per hero KO in the stage, floor 0.6, resets per stage). S4/S5 solo density thinned (extras → coop), +food.
+- PREWARM findings (probe tools/scenarios/warmperf.mjs now enters via flow title→map→stage, WP_STAGE=n, reports
+  newPrograms/longtasks): uncovered programs were (a) compileAsync with null target = sRGB variants (fixed: compile into
+  post inputBuffer), (b) HitFlash patch (warm actors pushed into world.actors for hf.scan, THEN applyCharacterLook — order
+  matters), (c) HUD portraits (captured in prewarm), (d) CA pulse pass, (e) CutIn: panel attach + vfx-group-hidden light
+  variant (compile scene into cutIn.rt with vfx hidden) + real ci.show/update once, (f) brann rock fields.
+  After: S1 start/cast1/boss newPrograms = []; castTop only unpatched-new-foe variant (mitigated).
+- DOM stage card (ui.card, forged SVG lettering: feSpecularLighting + SMIL glint + clip-path wipe + CSS drop-shadows)
+  measured ~30→6 fps while shown (noisy env). UI-owned: report, not fixed.
+- r7 = playthrough 1P skill 1.0 with tuning+prewarm.
+- r7 1P (tuning v1 .75..55, mercy .85/.6): COMPLETE, deaths 2/4/5/6/6=23, 5 QA credits, 0 softlock/err/linger. perf min S1 50 S2 54 S3 35 S4 52 S5 56.
+- tuning v2: enemyDamage .6/.5/.45/.42/.42, mercy .8 floor .5, CARRY_MIN_HP 40, score EXTENDS 20k/45k/80k/120k (+1 life, toast, 'playerExtend').
+- r8 1P (v2): COMPLETE deaths 2/2/3/5/6=18 (5 on bosses S4/S5), 16 lives avail → ~2 short. v3: S4/S5 enemyDamage .38 + bossDamage .75/.7 + soloBossHp .85/.8 (LevelDirector.tuneBosses), EXTENDS 15k/35k/60k/90k/125k.
+- r9 1P (v3): COMPLETE on standard credits (0 QA credits, 3 continues used): deaths 1/3/3/3/5=15; perf min/avg S1 43/46 S2 36/42 S3 1/27(!) S4 58/60 S5 52/56. harness QA credits now counted only when consumed.
+- r9 2P: COMPLETE, 0 QA credits, deaths P1/P2 0,0/2,2/3,2/3,3/5,3; BUT 2 softlocks: S1 = boss_brute type unknown (stale server; bosses WIP) ; S2 = thief (passive, hp1) pinned at xMin, not in waveActors (reset per wave) → FIX strandCheck all passive foes in world every 8 ticks. BOSS_WARM brute_brothers → boss_brute (+ogre fallback). vite restarted PID 16424.
+- r10 2P (strand fix): COMPLETE, 0 softlocks, 0 errors, 0 QA credits; deaths P1/P2: 0,0 / 3,3 / 3,3 / 4,3 / 4,2 (14/11); continues used 5; perf min/avg very low this run (2/16 S1, 12/15, 1/14, 15/19, 25/37) = machine contention (r9 1P same build 43-58).
+- A/B S1 low load (on vs off, 2 repeats): cast1 min 52/46 vs 2/20 fps; castTop worst 50 ms vs 7.6 s/650 ms longtask; start10s: on = one 1.2–1.6 s GPU-side stall at reveal (no longtask/program), off = 1.4 s + 0.8 s longtasks. Curtain opacity → 0.985 (opaque layer lets compositor occlusion-cull canvas; nocurtain ~0.4 s). Noise huge when other agents render.
+- r11 = final 1P confirm (strand fix + curtain .985).
+- r11 1P (strand fix): COMPLETE deaths 2/3/4/4/5=18, 1 QA credit consumed in S5 (variance vs r9 15). v4: S3 .42, S5 .34 + bossDamage .6, mercy floor .45. r12 = 1P confirm.
+- r12 1P (v4): COMPLETE on standard credits, deaths 1/3/2/3/5=14, 3 continues, 0 QA credits, 0 err/softlock/linger; perf min/avg S1 60/60 S2 35/37 S3 50/57 S4 58/60 S5 45/49. vite 16424 stopped. DONE r2.

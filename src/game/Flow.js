@@ -11,6 +11,7 @@ import { HERO_IDS } from '../core/config.js';
 import { startStage, resetStage, snapshotCarry } from './StageRunner.js';
 import { reportError } from '../core/log.js';
 import { RunStats } from './RunStats.js';
+import { prefetchStage } from '../assets/prewarm.js';
 import * as Settings from './Settings.js';
 
 /** Arcade order: action stages with a Thieves' Night camp after stages 1–4 (DESIGN §10). */
@@ -239,6 +240,8 @@ function defaultStates() {
         const g = flow.game;
         resetStage(g);
         g.renderer.lighting.apply({ sky: { top: '#050302', horizon: '#0a0604', bottom: '#050302', sunGlow: 0 }, fog: { color: '#050302', near: 1, far: 2 } });
+        // Load + build the next stage's warm set while the route animates (src/assets/prewarm.js).
+        if (data.then && data.then.stage != null) prefetchStage(g, data.then.stage);
         await g.ui.show('map', { from: data.from, to: data.to, onDone: () => flow.go('stage', data.then) });
       },
       exit(flow) { flow.game.ui.hide('map'); },

@@ -10,6 +10,8 @@ import { reportError } from '../core/log.js';
 
 export const LIVES_PER_CREDIT = 3;
 export const CONTINUES = 3;
+/** Score extends (arcade 1UP): one extra life each time a player's score crosses a threshold. */
+export const EXTENDS = [15000, 35000, 60000, 90000, 125000];
 export const CONTINUE_SECONDS = 10;
 /** The digit shown for a countdown timer: 9 … 0 over CONTINUE_SECONDS. */
 export const continueDigit = (t) => Math.max(0, Math.min(9, Math.ceil(t) - 1));
@@ -52,8 +54,15 @@ export class GameSession {
   addScore(i, pts, reason = '') {
     const p = this.players[i];
     if (!p || !p.active) return;
+    const before = p.score;
     p.score += pts;
     this.game.bus.emit(EV.SCORE, { player: i, points: pts, total: p.score, reason });
+    for (const t of EXTENDS) if (before < t && p.score >= t) {
+      p.lives++;
+      this.game.bus.emit('playerExtend', { player: i, lives: p.lives, at: t });
+      if (this.game.ui && this.game.ui.toast) this.game.ui.toast(`${i + 1}P  EXTRA LIFE`, 2);
+      if (this.game.audio && this.game.audio.play) try { this.game.audio.play('ui_confirm'); } catch (e) { /* optional */ }
+    }
   }
 
   onPlayerDown(i, hero) {

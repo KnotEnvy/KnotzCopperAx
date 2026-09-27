@@ -194,6 +194,9 @@ export default {
     { prop: 'barrel', x: 27.5, z: -2.0, loot: ['pot', 'pot'] }, { prop: 'urn', x: 31.0, z: 2.0, loot: 'food' },
     { prop: 'crate', x: 45.5, z: -1.9, loot: 'food' }, { prop: 'urn', x: 50.0, z: 1.9, loot: 'pot' },
   ],
+  // Encounter tuning (chapter1-integration): enemy damage × this on top of the difficulty option (arcade curve:
+  // later stages field tougher tiers, so the multiplier falls as base damage rises). See src/game/Settings.js.
+  tuning: { enemyDamage: 0.6 },
   screens: [
     { x: [-3, 16], waves: [
       { delay: 30, spawns: [{ type: 'marauder', side: 'right', z: 0.8, tier: 'straw' }, { type: 'marauder', side: 'right', z: -1.0, tier: 'straw', delay: 40 }, { type: 'marauder', side: 'left', z: 1.4, tier: 'straw', delay: 70, coop: true }] },

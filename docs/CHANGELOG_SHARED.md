@@ -32,3 +32,25 @@
 - 2026-09-27 bonus-camp (wave C): `src/game/Flow.js` (chapter1-integration owns it this wave) — minimal edit to the `ending` state only: `enter` now lazily imports `src/game/ending.js` and calls `startEnding(flow, data, { endRun })` (the old THE END card stays as the fallback if the import fails); new `exit` stops the sequence (`flow._ending.stop()`). The sequence emits **`'flow:chapterComplete'` { chapter: 1 }** on entry (the Chapter 1 final-victory event; it follows Morvane's `boss:finaleDone` → stage clear → tally). Debug hook: `__KCA.game.flow.go('ending')` from any mode. NEW `src/ui/screens/ending.js` (overlay: letterbox, captions, prose, credits roll, bat gag, prompt; driven per sim tick via `tick(dt)`, not the UI render loop). `src/levels/stages/bonus.js` rewritten (Thieves' Night): extents widened to ±16 (camera lock ±7.5) so fleeing thieves escape; the camp script clears the stage itself (no `autoClear`); it relies on Flow's `snapshotCarry` for pot carry-over (no own carry code). Beasts at the camp are real mounts pinned to posts (spawned on STAGE_START after MountSystem.clear()).
 - 2026-09-27 chapter1-integration: BLOCKER FIX in UI-owned `src/ui/select3d.js` (one guarded line in buildSelectSet): the 3 display hero puppets load async; a quick confirm left 'select' mid-load and the late puppets were `world.add`-ed into STAGE 1 as extra `kind:'hero'` actors (seen in the 2P playthrough: 4 heroes, a stuck wave). Now a puppet that finishes loading after flow.state left 'select' (or 'boot' for showcases) is dropped. UI agent: feel free to restructure (e.g. an abort token).
 - 2026-09-27 chapter1-integration: trivial guard in combat-owned `src/combat/Combatant.js` thrown-state update (`if (!a.thrownHit) a.thrownHit = new Set();`) — the full-chapter playthrough hit `Cannot read properties of null (reading 'has')` at Combatant.js:332 in stage 4 (a foe entered the thrown-tumble update with thrownHit null). Combat agent: please find the entry path that skips the setup. Camp agent FYI: in the playthrough `src/game/ending.js` threw `Cannot read properties of null (reading 'fade')` at ending.js:145 when `ui.show('ending')` returned null (screen registry missing 'ending' on a server started before the screen file existed) — please null-guard so the flow still reaches ranking.
+
+## 2026-09-27 — chapter1-integration r2 (wave D)
+- NEW src/assets/prewarm.js: per-stage prewarm (Flow.map → prefetchStage; startStage → prewarmStage behind a black
+  fade curtain #kca-warm-curtain). Builds off-world warm actors (spawnEnemy/mounts.spawn with add:false), force-shows
+  hidden pools (VFX, spell rock fields) for one compileAsync + 2 real frames, then restores. &prewarm=0 disables.
+  Bosses: BOSS_WARM table maps boss ids → enemy types/mounts/GLBs (bosses agent: update it when an encounter changes).
+- stage1..5.js: new `tuning: { enemyDamage }` field (encounter section). Settings.apply now sets
+  combat.damageScale.enemies = difficulty × game.stageDamageMul × game.mercyMul (mercy ×0.85 per hero KO, floor 0.6,
+  reset per stage).
+- StageRunner.arcadeStageNumber: action stages only (1–5); camps return null.
+- LevelDirector: stageClear sweeps lingering enemy-team actors after 45 ticks ('level:swept'); placeProps() returns a
+  promise and runs once (startStage calls it before prewarm).
+- [bosses r2, 2026-09-27] src/assets/manifest.js: + boss_brute_gor / boss_brute_mog (character, weapons
+  boss_brute_hammer_gor / _mog). The stage-1 Brute Brothers now spawn type 'boss_brute' (types/boss_brute.js = the ogre
+  def + tiers gor/mog, animCharacter 'ogre') instead of 'ogre' green/red; regular ogres are untouched.
+- chapter1-integration r2 (cont.): GameSession score EXTENDS [15k, 35k, 60k, 90k, 125k] → +1 life, bus 'playerExtend'
+  { player, lives, at } + ui.toast('1P  EXTRA LIFE') + ui_confirm SFX (UI/audio agents: a dedicated 1UP sting/HUD flourish
+  would be welcome). stage.tuning also takes bossDamage (boss damageMul ×) and soloBossHp (1P boss HP ×), applied by
+  LevelDirector.tuneBosses() after spawnBossWave. CARRY_MIN_HP 32→40. LevelDirector strand-checks every live passive
+  foe (thieves) in the world, not only the current wave's. UI agent FYI: the stage intro card (ui.card: forged SVG
+  lettering w/ feSpecularLighting + SMIL glint + clip-path wipe + CSS drop-shadows) measured ~30→6 fps while shown in
+  headless Edge (noisy machine) — worth profiling; HUD portraits are now captured during prewarm (behind the curtain).

@@ -70,18 +70,18 @@ export function createCamp(game, env) {
   const n = campNumber(game), quiet = isQuietCamp(game);
   const hud = createCampHud(game);
   const heroes = () => game.world.query({ kind: 'hero', alive: false }).filter((h) => h.alive);
-  const S = { phase: 'wait', t: 0, huntT: 0, stolen: 0, recovered: [0, 0], meat: [0, 0], spawned: 0, pending: 0, live: new Set(), schedule: [], ended: false };
+  const S = { phase: 'wait', t: 0, huntT: 0, wrapT: 0, casts: 0, magicEnd: -999, stolen: 0, stolenFrom: [0, 0], escaped: 0, recovered: [0, 0], meat: [0, 0], spawned: 0, pending: 0, live: new Set(), schedule: [], ended: false };
   let E = null;
   const loadE = async () => E || (E = await safeImport(() => import('../../../enemies/spawnEnemy.js'), 'enemies/spawnEnemy'));
   loadE();
 
   const spawnThief = async (side, { tier = 'blue', steal = 0, sack = 1, z = null } = {}) => {
-    const mod = await loadE(); if (!mod || S.ended) return;
+    S.pending++; // before the await: the hunt's "all thieves dealt with" check must not see a gap
+    const mod = await loadE(); if (!mod || S.ended) { S.pending--; return; }
     const cam = game.cameraRig;
     const zz = z ?? (Math.random() * 3 - 1.5);
     const vr = cam && cam.visibleRange ? cam.visibleRange(zz) : { xMin: -9, xMax: 9 };
     const x = side > 0 ? vr.xMax + 1.2 : vr.xMin - 1.2;
-    S.pending++;
     try {
       const pr = mod.spawnEnemy(game, 'thief', { x, z: zz, facing: -side, tier, steal, sack });
       if (game.track) game.track(pr);
@@ -95,13 +95,19 @@ export function createCamp(game, env) {
   scope.on('ai:steal', (ev) => {
     if (!ev || !ev.n) return;
     S.stolen += ev.n;
+    S.stolenFrom[(ev.hero && ev.hero.playerIndex) || 0] += ev.n;
     hud.flash(`-${ev.n}`, ev.hero && ev.hero.playerIndex);
     if (S.phase === 'sleep') game.after(26, () => wake('steal'));
   });
-  scope.on('ai:escape', (ev) => { if (ev && ev.actor) S.live.delete(ev.actor); if (ev && ev.carried > 0 && S.phase === 'hunt') hud.toast('ESCAPED!'); });
+  scope.on('ai:escape', (ev) => {
+    if (ev && ev.actor) S.live.delete(ev.actor);
+    if (ev && ev.carried > 0 && (S.phase === 'hunt' || S.phase === 'wrap')) { S.escaped += ev.carried; if (S.phase === 'hunt') hud.toast('ESCAPED!'); }
+  });
   scope.on(EV.DESPAWN, (ev) => { if (ev && ev.actor) S.live.delete(ev.actor); });
+  scope.on(EV.MAGIC_CAST, () => { S.casts++; });
+  scope.on(EV.MAGIC_END, () => { S.casts = Math.max(0, S.casts - 1); S.magicEnd = S.t; });
   scope.on(EV.POT_PICKUP, (ev) => {
-    if (!ev || !ev.hero || S.phase === 'wait') return;
+    if (!ev || !ev.hero || S.phase === 'wait' || S.phase === 'tally') return;
     const i = ev.hero.playerIndex || 0;
     if (ev.kind === 'food') S.meat[i] += ev.amount || 1; else S.recovered[i] += ev.amount || 1;
   });
@@ -133,18 +139,49 @@ export function createCamp(game, env) {
     for (const [at, side, o] of H) S.schedule.push({ at: S.t + at, fn: () => spawnThief(side, o) });
     game.bus.emit('camp:wake', { why });
   };
+  // hunt over → 'wrap': freeze the fight (no new input/casts, let a spell already in flight land, cap 4 s), clear the
+  // popups, then 'tally': scrub leftover VFX, send the remaining thieves off with their loot and show the card.
+  const freezeHero = (h) => { if (!h.fsm.is('magic') && !h.fsm.is('campPose')) pose(h, 'idle'); };
   const endHunt = () => {
     if (S.phase !== 'hunt') return;
+    S.phase = 'wrap'; S.wrapT = 0; S.schedule.length = 0;
+    hud.timer(null); hud.clearPops();
+    for (const h of heroes()) freezeHero(h);
+  };
+  const wrap = () => {
+    S.wrapT++;
+    const hs = heroes();
+    for (const h of hs) freezeHero(h);
+    // let spells in flight land and their set pieces (earth spires, bolts) clear before the card goes up
+    const casting = S.casts > 0 || (game.magic && game.magic.active) || hs.some((h) => h.fsm.is('magic')) || S.t - S.magicEnd < 80;
+    if (casting && S.wrapT < 300) return;
+    if (S.wrapT < 20) return;
+    showTally();
+  };
+  const showTally = () => {
     S.phase = 'tally';
-    hud.timer(null);
-    // leftover thieves bolt with whatever they carry
-    for (const h of heroes()) { pose(h, 'idle'); }
-    const players = heroes().map((h) => h.playerIndex || 0);
-    const rows = players.map((i) => ({ player: i, recovered: S.recovered[i], meat: S.meat[i], bonus: S.recovered[i] * 1000 + S.meat[i] * 500 }));
+    for (const h of heroes()) pose(h, 'idle');
+    // leftover thieves bolt with whatever they carry (under the veil)
+    for (const e of S.live) if (!e.removed) { S.escaped += e.sack || 0; e.remove(); }
+    S.live.clear();
+    if (game.vfx && game.vfx.clear) game.vfx.clear();
+    hud.clearPops();
+    const idx = new Set(heroes().map((h) => h.playerIndex || 0));
+    for (let i = 0; i < 2; i++) if (S.recovered[i] || S.meat[i] || S.stolenFrom[i]) idx.add(i);
+    const rows = [...idx].sort().map((i) => ({
+      player: i, stolen: S.stolenFrom[i], recovered: S.recovered[i], meat: S.meat[i],
+      net: S.recovered[i] - S.stolenFrom[i], bonus: S.recovered[i] * 1000 + S.meat[i] * 500,
+    }));
     for (const r of rows) if (r.bonus && game.session) game.session.addScore(r.player, r.bonus, 'camp');
-    hud.tally({ stolen: S.stolen, rows, camp: n });
-    game.bus.emit('camp:tally', { stolen: S.stolen, rows });
-    game.after(60 * 4.2, finish);
+    const rec = rows.reduce((a, r) => a + r.recovered, 0);
+    let outcome;
+    if (S.stolen > 0 && rec === 0) outcome = 'away';
+    else if (rec < S.stolen || (S.escaped > 0 && rec <= S.stolen)) outcome = 'some';
+    else if (S.stolen === 0 && rec === 0) outcome = 'held';
+    else outcome = 'caught';
+    hud.tally({ stolen: S.stolen, escaped: S.escaped, rows, camp: n, outcome });
+    game.bus.emit('camp:tally', { stolen: S.stolen, escaped: S.escaped, rows, outcome });
+    game.after(60 * 5.2, finish);
   };
   const quietBeat = () => {
     S.phase = 'quiet';
@@ -200,7 +237,7 @@ export function createCamp(game, env) {
         hud.timer(Math.max(0, left));
         const idle = !S.schedule.length && !S.pending && ![...S.live].some((e) => !e.removed);
         if (left <= 0 || (idle && S.huntT > 120)) endHunt();
-      }
+      } else if (S.phase === 'wrap') wrap();
       hud.update(dt);
     },
     dispose() { scope.dispose(); hud.dispose(); },

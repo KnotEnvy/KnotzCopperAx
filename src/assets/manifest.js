@@ -38,4 +38,6 @@ export default {
   // bosses: knight-kit boss armour (blender/build_boss_armor.py, 2 m reference rig; the game scales it) + boss weapons
   boss_morvane: { kind: 'character', weapon: 'boss_morvane_axe', notes: 'Adder King, scaled to 3.0 m in game' },
   boss_varkhul: { kind: 'character', weapon: 'boss_varkhul_flail', notes: 'Iron Chancellor, 2.6 m; ball + chain at runtime' },
+  boss_brute_gor: { kind: 'character', weapon: 'boss_brute_hammer_gor', notes: 'Brute Brothers: Gor the Anvil, 3.1 m native' },
+  boss_brute_mog: { kind: 'character', weapon: 'boss_brute_hammer_mog', notes: 'Brute Brothers: Mog the Butcher, 3.0 m native' },
 };

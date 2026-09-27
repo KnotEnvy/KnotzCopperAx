@@ -3,16 +3,20 @@
   "title": "Bosses: Brute Brothers → Morvane Deathcoil",
   "wave": "B",
   "status": "critic",
-  "iter": 1,
-  "score": 5.67,
+  "iter": 2,
+  "score": 6.08,
   "verdict": "FAIL",
-  "gap": "Stage-1 Brute Brothers (the chapter's first boss) render as washed-out pastel clay: lime/salmon tier tint floods the ogre skin+armour flat, hammers are bone-white untextured boxes, no shading reads under the dusk fires. Give them real boss art (distinct textured Bad-Brother giants, iron/wood hammers, tint only as accent) and verify in-stage at 1600x900.",
-  "note": "Boss framework + Morvane full script (intro/phase2/finale) running on placeholder art; TTK 112s 2 bots; GLBs baking",
+  "gap": "Arena camera does not frame the boss: in 3 of 5 in-stage fights the boss sits on/over the right screen edge (Brute knocked down half off-frame s1 t14, Varkhul fight at x>85% s4, Wyrm Rider half off-screen behind the eagle head s3) and Morvane/Brutes are hero-scale and occluded by heroes+hit VFX. Add a boss-fight camera that keeps the boss inside the centre 70% (lock/bias to arena centre, pull out to include all members) and give bosses a clear scale/rim separation.",
+  "note": "Brute Brothers r2: dedicated GOR/MOG boss GLBs + iron hammers, bossLook tone override; in-stage fight 0 errors TTK 69s",
   "shots": [
+    "progress/shots/bosses/crit2/stage1/t3.png",
+    "progress/shots/bosses/r4/look4/t3.2.png",
     "progress/shots/bosses/critic1/stage5/f58.png",
     "progress/shots/bosses/r3/stage5/sheet.png"
   ],
   "clips": [
+    "progress/shots/bosses/crit2/stage1/clip.mp4",
+    "progress/shots/bosses/r4/fight1/clip.mp4",
     "progress/shots/bosses/critic1/stage5/clip.mp4",
     "progress/shots/bosses/r3/stage5/clip.mp4"
   ],
@@ -24,8 +28,16 @@
       "verdict": "FAIL",
       "gap": "Stage-1 Brute Brothers (the chapter's first boss) render as washed-out pastel clay: lime/salmon tier tint floods the ogre skin+armour flat, hammers are bone-white untextured boxes, no shading reads under the dusk fires. Give them real boss art (distinct textured Bad-Brother giants, iron/wood hammers, tint only as accent) and verify in-stage at 1600x900.",
       "shot": "progress/shots/bosses/critic1/stage5/f58.png"
+    },
+    {
+      "t": "2026-09-27T11:19:39.267Z",
+      "iter": 2,
+      "score": 6.08,
+      "verdict": "FAIL",
+      "gap": "Arena camera does not frame the boss: in 3 of 5 in-stage fights the boss sits on/over the right screen edge (Brute knocked down half off-frame s1 t14, Varkhul fight at x>85% s4, Wyrm Rider half off-screen behind the eagle head s3) and Morvane/Brutes are hero-scale and occluded by heroes+hit VFX. Add a boss-fight camera that keeps the boss inside the centre 70% (lock/bias to arena centre, pull out to include all members) and give bosses a clear scale/rim separation.",
+      "shot": "progress/shots/bosses/crit2/stage1/t3.png"
     }
   ],
   "created": "2026-09-26T15:13:12.732Z",
-  "updated": "2026-09-27T06:42:58.269Z"
+  "updated": "2026-09-27T11:19:39.267Z"
 }

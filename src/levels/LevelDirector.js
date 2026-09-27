@@ -86,13 +86,15 @@ export class LevelDirector {
     this.bossSpawned = new Set();
     this.phase = 'idle';
     this._props = mod.props || [];
+    this._propsPlaced = false;
     return mod;
   }
 
   /** Place stage.props (breakables) — after the heroes exist so world.clear() at stage start can't eat them. */
   placeProps() {
-    if (!this.scriptEnabled) return;
-    for (const p of this._props || []) this.game.track(this.spawnProp(p));
+    if (!this.scriptEnabled || this._propsPlaced) return Promise.resolve();
+    this._propsPlaced = true;
+    return Promise.all((this._props || []).map((p) => this.game.track(this.spawnProp(p))));
   }
 
   async spawnProp(sp) {
@@ -140,7 +142,7 @@ export class LevelDirector {
         this.waveActors.clear();
         this.pendingSpawns++;
         this.game.bus.emit(EV.WAVE_START, { screen: this.screenIndex, wave: this.waveIndex, boss: hook.id });
-        this.game.track(this.bossKit.spawnBossWave(this.game, this, hook).finally(() => { this.pendingSpawns--; }));
+        this.game.track(this.bossKit.spawnBossWave(this.game, this, hook).then(() => this.tuneBosses()).finally(() => { this.pendingSpawns--; }));
         return;
       }
       this.screenClear(); return;
@@ -202,35 +204,67 @@ export class LevelDirector {
     this.phase = 'clear';
     if (this.game.ui) this.game.ui.go(false);
     this.game.bus.emit(EV.STAGE_CLEAR, { stageId: this.stage.id });
+    // QA r1: a defeated boss (or a group-boss member / riderless beast / fleeing thief) could linger in
+    // world.query({team:'enemies'}) after the clear. Sweep every enemy-team actor once the finale beat has had a moment.
+    const stage = this.stage;
+    this.game.after(45, () => { if (this.stage === stage) this.sweepEnemies(); });
+  }
+
+  /** Stage tuning for boss actors: tuning.bossDamage (× damage dealt), tuning.soloBossHp (1P HP ×). */
+  tuneBosses() {
+    const t = (this.stage && this.stage.tuning) || {};
+    const solo = this.heroCount() < 2;
+    for (const a of this.waveActors) {
+      if (a.kind !== 'boss' || a._tuned) continue;
+      a._tuned = true;
+      if (t.bossDamage) a.damageMul = (a.damageMul ?? 1) * t.bossDamage;
+      if (solo && t.soloBossHp && a.maxHp) { a.maxHp = Math.round(a.maxHp * t.soloBossHp); a.hp = Math.min(a.hp, a.maxHp); }
+    }
+  }
+
+  /** Remove every remaining live enemy-team actor + any unremoved boss. Returns how many were removed. */
+  sweepEnemies() {
+    let n = 0;
+    for (const a of this.game.world.query({ team: 'enemies', alive: false })) {
+      if (a.removed) continue;
+      if (!a.alive && a.kind !== 'boss' && !a.isBoss) continue; // ordinary corpses fade and remove themselves
+      try { a.alive = false; if (a.token) a.token.alive = false; a.remove(); n++; } catch (e) { reportError('level.sweep', e); }
+    }
+    if (n) this.game.bus.emit('level:swept', { count: n });
+    return n;
   }
 
   canAdvance() { return this.phase === 'go'; }
 
   /** A fleeing thief pinned against the world extents (or long off-camera) has "escaped": remove it. */
-  strandCheck(a) {
+  strandCheck(a, step = 1) {
     const ex = this.game.world.extents, x = a.pos.x;
     const cam = this.game.cameraRig, vis = cam && cam.visibleRange ? cam.visibleRange(a.pos.z) : null;
     const pinned = x <= ex.xMin + 0.4 || x >= ex.xMax - 0.4;
     const off = vis && (x < vis.xMin - 1 || x > vis.xMax + 1);
-    a._strand = (pinned || off) ? (a._strand || 0) + 1 : 0;
+    a._strand = (pinned || off) ? (a._strand || 0) + step : 0;
     if (a._strand > (off ? 90 : 150) && (a.age || 0) > 240) { a.alive = false; a.remove(); this.game.bus.emit('level:thiefEscaped', { actor: a }); }
   }
 
   update(dt) {
     this.t += dt;
     if (this.env && this.env.update) { try { this.env.update(dt, this.t); } catch (e) { reportError('stage.update', e); this.env.update = null; } }
+    // Loot thieves outlive their wave (waveActors is reset per wave): strand-check every live passive foe in the world,
+    // or a thief pinned at the world edge keeps the hero bot (and the GO walk) busy forever (r9 2P softlock).
+    if ((this.phase === 'fight' || this.phase === 'go') && (this.game.tick & 7) === 0) {
+      for (const a of this.game.world.query({ team: 'enemies' })) if (a.def && a.def.passive) this.strandCheck(a, 8);
+    }
     if (this.phase === 'fight') {
       if (this.pendingSpawns > 0) return;
       let alive = 0;
       for (const a of this.waveActors) {
         if (!a.alive || a.removed) continue;
         // Loot thieves (def.passive) never block a wave: they can't be killed (minHp), only robbed, and flee.
-        if (a.def && a.def.passive) { this.strandCheck(a); continue; }
+        if (a.def && a.def.passive) continue; // strand-checked below
         alive++;
       }
       if (alive === 0) this.nextWave();
     } else if (this.phase === 'go') {
-      for (const a of this.waveActors) if (a.alive && !a.removed && a.def && a.def.passive) this.strandCheck(a);
       const heroes = this.game.world.query({ kind: 'hero' });
       const next = this.screens[this.screenIndex + 1];
       if (next && heroes.some((h) => h.pos.x > next.x[0] + (next.trigger ?? 4))) this.enterScreen(this.screenIndex + 1);

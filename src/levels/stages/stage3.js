@@ -208,6 +208,9 @@ export default {
   // ENCOUNTER SCRIPT (chapter1-integration, wave C). Every foe lands on (drop) or climbs up (climb) the eagle's
   // back; the rump is a ring-out edge (throws / knockbacks off the tail = instant KO). An Emberdrake raider climbs
   // the tail (beast encounter), knights and purple skeletons escalate, then the Wyrm Rider lands (bossHook).
+  // Encounter tuning (chapter1-integration): enemy damage × this on top of the difficulty option (arcade curve:
+  // later stages field tougher tiers, so the multiplier falls as base damage rises). See src/game/Settings.js.
+  tuning: { enemyDamage: 0.42 },
   screens: [
     { x: LOCK, trigger: -100,
       onEnter() { if (active) active.setProgress(0.05); },

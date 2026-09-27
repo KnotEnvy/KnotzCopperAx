@@ -1,5 +1,9 @@
 [
   {
+    "t": "2026-09-27T08:18:53.477Z",
+    "msg": "MILESTONE: Chapter 1 plays end-to-end in 1P and 2P with 0 errors — all 5 bosses beatable, 4 camps, ending, ranking, high scores. Perf: median 37–50 fps with first-use hitches; next: fixes + hitch prewarm"
+  },
+  {
     "t": "2026-09-27T04:40:39.622Z",
     "msg": "Roadmap (user): 1) Chapter 1 end-to-end (5 stages + camps + bosses + ending; duel deferred) 2) polish & juice 3) GTX 1650 Ti optimization 4) human playtest. B16: bosses finish, camp + ending, chapter integration + full playthrough QA"
   },

@@ -3,17 +3,22 @@
   "title": "Thieves' Night camp + ending sequence",
   "wave": "C",
   "status": "critic",
-  "iter": 1,
-  "score": 6.17,
+  "iter": 2,
+  "score": 6.42,
   "verdict": "FAIL",
-  "gap": "Camp tally card (the payoff of the theft/kick mechanic) is broken: the ESCAPED! popup overlaps CAMP 1 and the title; the card only lists 1P rows (2P's 2 recovered pots missing); the headline says THIEVES CAUGHT after 3 stolen, 1P 0 recovered; and lightning and magic circles keep firing through a translucent panel. Freeze combat/VFX at tally, clear popups, show per-player stolen/recovered/meat with net result and a verdict headline (CAUGHT vs GOT AWAY), and use an opaque plate.",
-  "note": "Thieves' Night camp (sleep→steal→wake→20s hunt→tally→clear; quiet camp 4) + Chapter 1 ending (throne relic → dawn/camp epilogue → credits + grunt bat gag → pots spell END → ranking). 0 errors.",
+  "gap": "Thieves escape before the player can act: 1P camp2 wake@339 -> first ESCAPED@409 (1.2 s) and @501, 3 stolen / 1 recovered; 2P esc counter 14 vs 6 recovered. The hunt reads as thieves bolting to screen edge then loitering. Give each thief a visible, telegraphed escape run (>=4 s across the camp, sack bouncing, panic arms, pause-to-taunt beat) and only count an escape when it crosses the lit edge, so kicking them back is the scene.",
+  "note": "Tally rebuilt: combat/VFX freeze (wrap phase), popups cleared, per-player 1P/2P stolen/recovered/meat/net/bonus table, outcome headline (THIEVES CAUGHT / SOME GOT AWAY / THEY GOT AWAY / THE CAMP HOLDS), opaque plate + veil, game-time reveal. 1P+2P camps + ending verified, 0 errors.",
   "shots": [
+    "progress/tmp/critic-bonus-camp-r2/2p/t29.png",
+    "progress/shots/bonus-camp/r2/tally_2p.png",
+    "progress/shots/bonus-camp/r2/sheet.png",
     "progress/tmp/critic-bonus-camp/probe/t26.png",
     "progress/shots/bonus-camp/end2/sheet.png",
     "progress/shots/bonus-camp/r1/sheet.png"
   ],
   "clips": [
+    "progress/tmp/critic-bonus-camp-r2/1p_clip/clip.mp4",
+    "progress/shots/bonus-camp/r2/clip.mp4",
     "progress/tmp/critic-bonus-camp/motion/clip.mp4",
     "progress/shots/bonus-camp/r1/clip.mp4"
   ],
@@ -25,8 +30,16 @@
       "verdict": "FAIL",
       "gap": "Camp tally card (the payoff of the theft/kick mechanic) is broken: the ESCAPED! popup overlaps CAMP 1 and the title; the card only lists 1P rows (2P's 2 recovered pots missing); the headline says THIEVES CAUGHT after 3 stolen, 1P 0 recovered; and lightning and magic circles keep firing through a translucent panel. Freeze combat/VFX at tally, clear popups, show per-player stolen/recovered/meat with net result and a verdict headline (CAUGHT vs GOT AWAY), and use an opaque plate.",
       "shot": "progress/tmp/critic-bonus-camp/probe/t26.png"
+    },
+    {
+      "t": "2026-09-27T08:56:05.306Z",
+      "iter": 2,
+      "score": 6.42,
+      "verdict": "FAIL",
+      "gap": "Thieves escape before the player can act: 1P camp2 wake@339 -> first ESCAPED@409 (1.2 s) and @501, 3 stolen / 1 recovered; 2P esc counter 14 vs 6 recovered. The hunt reads as thieves bolting to screen edge then loitering. Give each thief a visible, telegraphed escape run (>=4 s across the camp, sack bouncing, panic arms, pause-to-taunt beat) and only count an escape when it crosses the lit edge, so kicking them back is the scene.",
+      "shot": "progress/tmp/critic-bonus-camp-r2/2p/t29.png"
     }
   ],
   "created": "2026-09-27T04:40:37.692Z",
-  "updated": "2026-09-27T06:51:18.843Z"
+  "updated": "2026-09-27T08:56:05.306Z"
 }

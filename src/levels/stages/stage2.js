@@ -198,6 +198,9 @@ export default {
     { prop: 'crate', x: 9.5, z: -1.9, loot: 'pot' }, { prop: 'urn', x: 23.5, z: -1.9, loot: 'food' },
     { prop: 'barrel', x: 44.0, z: -2.0, loot: ['pot', 'food'] }, { prop: 'urn', x: 58.5, z: -1.8, loot: 'pot' },
   ],
+  // Encounter tuning (chapter1-integration): enemy damage × this on top of the difficulty option (arcade curve:
+  // later stages field tougher tiers, so the multiplier falls as base damage rises). See src/game/Settings.js.
+  tuning: { enemyDamage: 0.5 },
   screens: [
     { x: [-3, 15],
       waves: [

@@ -16,15 +16,23 @@ const CSS = `
 @keyframes kcaCampFl{from{transform:translateY(0);opacity:1}to{transform:translateY(-60px);opacity:0}}
 .kca-camp .toast{position:absolute;left:50%;top:32%;transform:translateX(-50%);animation:kcaCampFl 1.4s ease-out forwards}
 .kca-camp .toast svg{height:calc(34px*var(--uiz,1))}
-.kca-camp .tally{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;transition:all .45s cubic-bezier(.2,1.4,.4,1);
-  background:radial-gradient(ellipse at 50% 0%,rgba(60,40,90,.55),rgba(8,6,14,.88) 70%);border:1px solid rgba(200,170,110,.45);border-radius:6px;
-  padding:calc(26px*var(--uiz,1)) calc(46px*var(--uiz,1));box-shadow:0 20px 60px rgba(0,0,0,.7),inset 0 0 40px rgba(0,0,0,.6);text-align:center;min-width:calc(460px*var(--uiz,1))}
-.kca-camp .tally.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.kca-camp .tally .k svg{height:calc(18px*var(--uiz,1))}.kca-camp .tally .m svg{height:calc(46px*var(--uiz,1))}
-.kca-camp .tally .rows{margin-top:calc(14px*var(--uiz,1));display:grid;gap:calc(6px*var(--uiz,1));font-size:calc(19px*var(--uiz,1))}
-.kca-camp .tally .row{display:flex;justify-content:space-between;gap:40px;opacity:0;transform:translateX(-12px);transition:all .3s}
-.kca-camp .tally .row.on{opacity:1;transform:none}
-.kca-camp .tally .row b{color:#ffd88a}.kca-camp .tally .row.bad b{color:#ff8a7a}
+.kca-camp .veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(6,4,12,.55),rgba(3,2,6,.86) 75%);opacity:0}
+.kca-camp .tally{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;
+  background:linear-gradient(180deg,#221a2e 0%,#130e1a 38%,#0c0910 100%);border:2px solid #7a6038;border-radius:6px;
+  outline:1px solid rgba(255,216,138,.18);outline-offset:-7px;
+  padding:calc(24px*var(--uiz,1)) calc(40px*var(--uiz,1)) calc(22px*var(--uiz,1));box-shadow:0 24px 70px #000,inset 0 1px 0 rgba(255,220,150,.25),inset 0 0 50px rgba(0,0,0,.7);text-align:center;min-width:calc(520px*var(--uiz,1))}
+.kca-camp .tally .k svg{height:calc(18px*var(--uiz,1))}.kca-camp .tally .m{margin-top:calc(4px*var(--uiz,1))}.kca-camp .tally .m svg{height:calc(46px*var(--uiz,1));filter:drop-shadow(0 3px 6px #000)}
+.kca-camp .tally .sub{font-style:italic;font-size:calc(15px*var(--uiz,1));color:#b8a6c8;margin-top:calc(4px*var(--uiz,1))}
+.kca-camp .tally .rule{height:1px;margin:calc(14px*var(--uiz,1)) 0 calc(8px*var(--uiz,1));background:linear-gradient(90deg,transparent,#7a6038,transparent)}
+.kca-camp .tally table{width:100%;border-collapse:collapse;font-size:calc(19px*var(--uiz,1))}
+.kca-camp .tally th{font-weight:700;letter-spacing:.2em;font-size:calc(14px*var(--uiz,1));padding:0 0 calc(6px*var(--uiz,1))}
+.kca-camp .tally th.p0{color:#ffcf7a}.kca-camp .tally th.p1{color:#9fc4ff}
+.kca-camp .tally td{padding:calc(4px*var(--uiz,1)) calc(10px*var(--uiz,1));text-align:right;font-weight:700;color:#ffd88a;min-width:calc(80px*var(--uiz,1))}
+.kca-camp .tally td:first-child{text-align:left;font-weight:400;color:#e8d4b0;padding-left:0}
+.kca-camp .tally tr.r{opacity:0}
+.kca-camp .tally td.bad{color:#ff8a7a}.kca-camp .tally td.good{color:#a8ffb0}.kca-camp .tally td.zero{color:#8a7c6a}
+.kca-camp .tally tr.net td{border-top:1px solid rgba(200,170,110,.3);padding-top:calc(7px*var(--uiz,1))}
+.kca-camp .tally tr.bonus td{font-size:calc(22px*var(--uiz,1))}
 .kca-camp .quiet{position:absolute;left:0;right:0;bottom:18%;text-align:center;opacity:0;transition:opacity 1.6s}
 .kca-camp .quiet.on{opacity:1}
 .kca-camp .quiet svg{height:calc(54px*var(--uiz,1));filter:drop-shadow(0 4px 10px #000)}
@@ -38,7 +46,7 @@ export function createCampHud(game) {
   const el = document.createElement('div'); el.className = 'kca-camp'; host.appendChild(el);
   const tm = document.createElement('div'); tm.className = 'tm'; tm.innerHTML = '<small>THIEVES\' NIGHT</small><div class="d"></div>'; el.appendChild(tm);
   const digits = tm.querySelector('.d');
-  let shownSec = -1, rowsEl = [], rowT = 0;
+  let shownSec = -1, rowsEl = [], rowT = 0, panel = null;
   const api = {
     timer(sec) {
       if (sec == null) { tm.classList.remove('on'); return; }
@@ -52,17 +60,33 @@ export function createCampHud(game) {
       f.textContent = String(text).startsWith('-') ? `${text} POTS` : text; el.appendChild(f); setTimeout(() => f.remove(), 1400);
     },
     toast(text) { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = forge(text, { metal: 'iron', track: 8 }); el.appendChild(t); setTimeout(() => t.remove(), 1500); },
-    tally({ stolen, rows, camp }) {
+    clearPops() { for (const f of el.querySelectorAll('.fl,.toast')) f.remove(); },
+    tally({ stolen, escaped = 0, rows, camp, outcome = 'caught' }) {
+      tm.classList.remove('on'); tm.style.display = 'none'; api.clearPops();
+      const veil = document.createElement('div'); veil.className = 'veil'; el.appendChild(veil);
       const p = document.createElement('div'); p.className = 'tally';
-      const line = (k, v, bad = false) => `<div class="row${bad ? ' bad' : ''}"><span>${k}</span><b>${v}</b></div>`;
-      const body = [line('Pots stolen in the night', stolen, stolen > 0)];
-      for (const r of rows) {
-        const who = rows.length > 1 ? `${r.player + 1}P · ` : '';
-        body.push(line(`${who}Pots recovered`, `× ${r.recovered}`), line(`${who}Meat taken`, `× ${r.meat}`), line(`${who}Camp bonus`, `+${r.bonus.toLocaleString('en-US')}`));
-      }
-      p.innerHTML = `<div class="k">${forge(`CAMP ${camp || 1}`, { metal: 'bronze', track: 18 })}</div><div class="m">${forge('THIEVES CAUGHT', { metal: 'gold', track: 12, glint: 2.2 })}</div><div class="rows">${body.join('')}</div>`;
-      el.appendChild(p); requestAnimationFrame(() => p.classList.add('on')); setTimeout(() => p.classList.add('on'), 30);
-      rowsEl = [...p.querySelectorAll('.row')]; rowT = 0;
+      const HEAD = {
+        caught: ['THIEVES CAUGHT', 'gold', 'Every stolen pot is back in the pack.'],
+        some: ['SOME GOT AWAY', 'bronze', escaped > 0 ? 'A few sacks vanished into the dark.' : 'Not every pot came home.'],
+        away: ['THEY GOT AWAY', 'ember', 'The thieves are gone, and your pots with them.'],
+        held: ['THE CAMP HOLDS', 'copper', 'Nothing was taken tonight.'],
+      }[outcome] || ['THIEVES CAUGHT', 'gold', ''];
+      const sgn = (v) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0');
+      const cls = (v, inv = false) => (v === 0 ? 'zero' : (v > 0) !== inv ? 'good' : 'bad');
+      const multi = rows.length > 1;
+      const head = multi ? `<tr><th></th>${rows.map((r) => `<th class="p${r.player ? 1 : 0}">${r.player + 1}P</th>`).join('')}</tr>` : '';
+      const tr = (label, f, extra = '') => `<tr class="r ${extra}"><td>${label}</td>${rows.map(f).join('')}</tr>`;
+      const body = [
+        tr('Pots stolen', (r) => `<td class="${r.stolen ? 'bad' : 'zero'}">${r.stolen ? `−${r.stolen}` : '0'}</td>`),
+        tr('Pots recovered', (r) => `<td class="${r.recovered ? 'good' : 'zero'}">${r.recovered ? `+${r.recovered}` : '0'}</td>`),
+        tr('Meat taken', (r) => `<td class="${r.meat ? 'good' : 'zero'}">× ${r.meat}</td>`),
+        tr('Net pots', (r) => `<td class="${cls(r.net)}">${sgn(r.net)}</td>`, 'net'),
+        tr('Camp bonus', (r) => `<td class="${r.bonus ? '' : 'zero'}">+${r.bonus.toLocaleString('en-US')}</td>`, 'bonus'),
+      ];
+      const sub = HEAD[2] + (stolen ? ` <span style="opacity:.75">(${stolen} stolen in the night)</span>` : '');
+      p.innerHTML = `<div class="k">${forge(`CAMP ${camp || 1}`, { metal: 'bronze', track: 18 })}</div><div class="m">${forge(HEAD[0], { metal: HEAD[1], track: 12, glint: outcome === 'caught' ? 2.2 : false })}</div><div class="sub">${sub}</div><div class="rule"></div><table>${head}${body.join('')}</table>`;
+      el.appendChild(p);
+      rowsEl = [...p.querySelectorAll('tr.r')]; rowT = 0; panel = { p, veil };
     },
     quiet(title, text) {
       const q = document.createElement('div'); q.className = 'quiet';
@@ -72,7 +96,16 @@ export function createCampHud(game) {
     update(dt) {
       if (!rowsEl.length) return;
       rowT += dt;
-      rowsEl.forEach((r, i) => r.classList.toggle('on', rowT > 0.35 + i * 0.28));
+      // game-time driven (not CSS transitions) so the card animates with the sim clock, pauses with it and captures cleanly
+      const cl = (v) => Math.max(0, Math.min(1, v));
+      const a = cl(rowT / 0.4), k = 1 - Math.pow(1 - a, 3), over = Math.sin(a * Math.PI) * 0.035;
+      panel.veil.style.opacity = cl(rowT / 0.5).toFixed(3);
+      panel.p.style.opacity = a.toFixed(3);
+      panel.p.style.transform = `translate(-50%,-50%) scale(${(0.9 + 0.1 * k + over).toFixed(4)})`;
+      rowsEl.forEach((r, i) => {
+        const u = cl((rowT - 0.45 - i * 0.24) / 0.25);
+        r.style.opacity = u.toFixed(3); r.style.transform = u < 1 ? `translateX(${(-12 * (1 - u)).toFixed(1)}px)` : '';
+      });
     },
     hide() { el.style.transition = 'opacity .4s'; el.style.opacity = '0'; },
     dispose() { el.remove(); },

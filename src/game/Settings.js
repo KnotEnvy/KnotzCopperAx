@@ -39,9 +39,26 @@ export function apply(game) {
   const pd = game.params && (typeof game.params.get === 'function' ? game.params.get('difficulty', null) : game.params.difficulty);
   const d = DIFFICULTY[pd] ? pd : s.difficulty;
   const D = DIFFICULTY[d] || DIFFICULTY.normal;
-  if (game.combat && game.combat.damageScale) { game.combat.damageScale.enemies = D.enemies; game.combat.damageScale.players = D.players; }
+  // Enemy damage = difficulty × stage tuning (stage.tuning.enemyDamage) × mercy (falls with each hero KO this stage).
+  if (game.combat && game.combat.damageScale) { game.combat.damageScale.enemies = D.enemies * (game.stageDamageMul ?? 1) * (game.mercyMul ?? 1); game.combat.damageScale.players = D.players; }
   // AI aggression: retune the live attack-token director so the option changes enemy pressure immediately.
   const tk = game.ai && game.ai.tokens;
   if (tk && typeof tk.maxPerTarget === 'number') { tk.maxPerTarget = D.attackers; tk.holdTicks = D.hold; }
   if (game.ai) game.ai.difficulty = d;
+}
+
+// ------------------------------------------------------------------ stage tuning + mercy
+// Arcade "rank" in reverse: every hero KO in a stage eases enemy damage by MERCY_STEP (floor MERCY_FLOOR), so a
+// struggling player gets a fair second wind while a player who never dies faces the authored curve. Resets per stage.
+export const MERCY_STEP = 0.8, MERCY_FLOOR = 0.45;
+let mercyInstalled = false;
+/** Call at stage start with the stage module: sets the stage multiplier, resets mercy and re-applies. */
+export function applyStageTuning(game, mod) {
+  game.stageDamageMul = (mod && mod.tuning && mod.tuning.enemyDamage) || 1;
+  game.mercyMul = 1;
+  if (!mercyInstalled && game.bus) {
+    mercyInstalled = true;
+    game.bus.on('playerDown', () => { game.mercyMul = Math.max(MERCY_FLOOR, (game.mercyMul ?? 1) * MERCY_STEP); apply(game); });
+  }
+  apply(game);
 }

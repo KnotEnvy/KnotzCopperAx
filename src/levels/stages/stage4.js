@@ -132,36 +132,39 @@ export default {
     { prop: 'barrel', x: 10.5, z: -1.8, loot: 'pot' }, { prop: 'crate', x: 44.0, z: -2.1, loot: ['pot', 'food'] },
     { prop: 'urn', x: 57.0, z: 2.0, loot: 'food' }, { prop: 'barrel', x: 84.0, z: 2.0, loot: ['pot', 'pot'] },
   ],
+  // Encounter tuning (chapter1-integration): enemy damage × this on top of the difficulty option (arcade curve:
+  // later stages field tougher tiers, so the multiplier falls as base damage rises). See src/game/Settings.js.
+  tuning: { enemyDamage: 0.38, bossDamage: 0.75, soloBossHp: 0.85 },
   screens: [
     { x: [-3, 17],
       waves: [
         { delay: 40, spawns: [{ type: 'marauder', side: 'right', z: 0.8, tier: 'violet' }, { type: 'marauder', side: 'right', z: -1.4, tier: 'rust', delay: 30 }, { type: 'thief', side: 'left', z: 1.6, tier: 'blue', delay: 90 }, { type: 'marauder', side: 'left', z: -0.4, tier: 'rust', delay: 110, coop: true }] },
-        { spawns: [{ type: 'skeleton', side: 'right', z: -0.6, tier: 'white' }, { type: 'viper', side: 'right', z: 1.0, tier: 'crimson', delay: 30 }, { type: 'marauder', side: 'left', z: 1.2, tier: 'iron', delay: 60 }, { pickup: 'pot', x: 8, z: -1.8, delay: 20 }] },
+        { spawns: [{ type: 'skeleton', side: 'right', z: -0.6, tier: 'white' }, { type: 'viper', side: 'right', z: 1.0, tier: 'crimson', delay: 30 }, { type: 'marauder', side: 'left', z: 1.2, tier: 'iron', delay: 60, coop: true }, { pickup: 'pot', x: 8, z: -1.8, delay: 20 }] },
       ] },
     { x: [17, 37],
       onEnter() { if (active) active.sp.gateSequence(); },
       waves: [
-        { delay: 360, spawns: [gate('marauder', { tier: 'iron', dx: -1 }), gate('marauder', { tier: 'rust', dx: 1, delay: 25 }), gate('skeleton', { delay: 70 }), gate('marauder', { tier: 'violet', delay: 100, coop: true })] },
-        { spawns: [gate('knight', { tier: 'silver' }), { type: 'marauder', side: 'left', z: 1.5, tier: 'violet', delay: 40 }, gate('skeleton', { tier: 'purple', delay: 90 })] },
+        { delay: 360, spawns: [gate('marauder', { tier: 'iron', dx: -1 }), gate('marauder', { tier: 'rust', dx: 1, delay: 25 }), gate('skeleton', { delay: 70, coop: true }), gate('marauder', { tier: 'violet', delay: 100, coop: true })] },
+        { spawns: [gate('knight', { tier: 'silver' }), { type: 'marauder', side: 'left', z: 1.5, tier: 'violet', delay: 40 }, gate('skeleton', { tier: 'purple', delay: 90, coop: true })] },
       ] },
     { x: [COURT_X, 62],
       waves: [
         // BEAST ENCOUNTER: a Cinderwyrm raider (one fireball in flight at a time) charges across the courtyard
         { delay: 40, spawns: [{ mount: 'cinderwyrm', side: 'right', z: 0.4, opts: { rider: 'viper', riderOpts: { tier: 'crimson' } } }, { type: 'marauder', side: 'right', z: -1.5, tier: 'iron', delay: 30 }, { type: 'thief', side: 'left', z: 1.4, tier: 'green', delay: 80 }] },
-        { spawns: [door(0, 'knight', { tier: 'silver' }), door(0, 'marauder', { tier: 'violet', delay: 30, dx: 1 }), door(0, 'skeleton', { tier: 'purple', delay: 60, dx: -1 }), { pickup: 'food', x: 50, z: 1.8, delay: 30 }] },
+        { spawns: [door(0, 'knight', { tier: 'silver' }), door(0, 'marauder', { tier: 'violet', delay: 30, dx: 1 }), door(0, 'skeleton', { tier: 'purple', delay: 60, dx: -1, coop: true }), { pickup: 'food', x: 50, z: 1.8, delay: 30 }] },
         // mini-boss: an Ogre Brute shoulders through the courtyard door
-        { spawns: [door(0, 'ogre', { tier: 'green' }), { type: 'marauder', side: 'left', z: 1.2, tier: 'rust', delay: 60 }, { type: 'marauder', side: 'right', z: -1.0, tier: 'iron', delay: 90, coop: true }] },
+        { spawns: [door(0, 'ogre', { tier: 'green' }), { type: 'marauder', side: 'left', z: 1.2, tier: 'rust', delay: 60, coop: true }, { type: 'marauder', side: 'right', z: -1.0, tier: 'iron', delay: 90, coop: true }] },
       ] },
     { x: [62, 80],
       onEnter() { if (active) active.sp.startBoulders(true); },
       onClear() { if (active) active.sp.startBoulders(false); },
       waves: [
-        { delay: 60, spawns: [upper('marauder', { tier: 'rust' }), { type: 'marauder', side: 'right', z: 1.4, tier: 'iron', delay: 40 }, upper('skeleton', { delay: 120 })] },
-        { spawns: [upper('knight', { tier: 'red' }), { type: 'viper', side: 'left', z: -1, tier: 'crimson', delay: 50 }, upper('marauder', { tier: 'violet', delay: 110 }), upper('skeleton', { tier: 'purple', delay: 140, coop: true })] },
+        { delay: 60, spawns: [upper('marauder', { tier: 'rust' }), { type: 'marauder', side: 'right', z: 1.4, tier: 'iron', delay: 40 }, upper('skeleton', { delay: 120, coop: true }), { pickup: 'food', x: 70, z: 1.6, delay: 60 }] },
+        { spawns: [upper('knight', { tier: 'red' }), { type: 'viper', side: 'left', z: -1, tier: 'crimson', delay: 50 }, upper('marauder', { tier: 'violet', delay: 110, coop: true }), upper('skeleton', { tier: 'purple', delay: 140, coop: true })] },
       ] },
     { x: [80, 99],
       waves: [
-        { delay: 40, spawns: [{ type: 'knight', side: 'right', z: 0.6, tier: 'red' }, { type: 'skeleton', side: 'left', z: -1.4, tier: 'purple', delay: 40 }, { type: 'thief', side: 'left', z: 1.8, tier: 'blue', delay: 70 }] },
+        { delay: 40, spawns: [{ type: 'knight', side: 'right', z: 0.6, tier: 'red' }, { type: 'skeleton', side: 'left', z: -1.4, tier: 'purple', delay: 40, coop: true }, { type: 'thief', side: 'left', z: 1.8, tier: 'blue', delay: 70 }, { pickup: 'food', x: 84, z: 1.6, delay: 30 }] },
         { spawns: [door(1, 'knight', { tier: 'gold', elite: 1 }), door(1, 'marauder', { tier: 'iron', delay: 40, dx: 1 }), { type: 'viper', side: 'right', z: 1.2, tier: 'dusk', delay: 70 }, { pickup: 'pot', x: 86, z: -1.6, delay: 20 }] },
       ],
       bossHook: { id: 'iron_chancellor_varkhul', name: 'Iron Chancellor Varkhul', arena: { x: [80, 99], gateX: INNER_X },

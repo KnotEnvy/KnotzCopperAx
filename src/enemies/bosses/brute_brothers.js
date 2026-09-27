@@ -1,10 +1,11 @@
 // Boss encounter: THE BRUTE BROTHERS (stage 1; GA Bad Brothers). Two Ogre Brutes (types/ogre.js + ai/behaviours/ogre.js:
 // alternating lead, ground-pound shockwaves, grab-and-toss, dash, the survivor ENRAGES) as one group boss: they wait
 // until the grunts are dead (boss wave), stomp in from the right, pound the ground in unison (intro camera + card),
-// then share one HUD boss bar; the last KO plays the defeat beat. Art: enemy_ogre GLB when the art agent exports it
-// (else the ogre placeholder rig). Showcase: /?mode=showcase&what=boss&id=brute_brothers&scene=fight
+// then share one HUD boss bar; the last KO plays the defeat beat. Art: dedicated boss bodies (types/boss_brute.js:
+// GOR the Anvil + MOG the Butcher, blender/build_boss_brutes.py) — the ogre fighter kit with boss-only art. Showcase: /?mode=showcase&what=boss&id=brute_brothers&scene=fight
 import { spawnEnemy } from '../spawnEnemy.js';
 import { groupBoss } from './_group.js';
+import { bossLook } from './_look.js';
 
 const NAME = 'The Brute Brothers', TITLE = 'Butchers of the Ashen Wilds';
 
@@ -18,11 +19,11 @@ export default {
     const x = ctx.x ?? 0;
     const vis = game.cameraRig && game.cameraRig.visibleRange ? game.cameraRig.visibleRange(0) : { xMin: x - 9, xMax: x + 9 };
     const two = game.world.query({ kind: 'hero' }).length > 1;
-    const hp = [290, 330], tiers = ['green', 'red'], zs = [0.9, -1.1];
+    const hp = [290, 330], tiers = ['gor', 'mog'], zs = [0.9, -1.1];
     const members = [];
     for (let i = 0; i < 2; i++) {
-      const e = await spawnEnemy(game, 'ogre', { x: vis.xMax + 1.8 + i * 1.2, z: zs[i], facing: -1, tier: tiers[i], hp: Math.round(hp[i] * (two ? 1.5 : 1)), group: 'brutes', enterFrom: { x: x - i * 1.6, z: zs[i] } });
-      if (e) members.push(e);
+      const e = await spawnEnemy(game, 'boss_brute', { x: vis.xMax + 1.8 + i * 1.2, z: zs[i], facing: -1, tier: tiers[i], hp: Math.round(hp[i] * (two ? 1.5 : 1)), group: 'brutes', enterFrom: { x: x - i * 1.6, z: zs[i] } });
+      if (e) { bossLook(e.modelRoot || e.view); members.push(e); }
     }
     const G = groupBoss(game, { name: NAME, title: TITLE, typeId: 'ogre', members, element: 'earth' });
     return {

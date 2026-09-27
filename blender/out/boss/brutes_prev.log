@@ -1,0 +1,22 @@
+[pipe] GridSDF (np.int64(476), np.int64(251), np.int64(214)) h=4.0mm (102 MB)
+[pipe] body grid SDF 71.6s
+[pipe] GridSDF (np.int64(163), np.int64(150), np.int64(167)) h=4.0mm (16 MB)
+14:57.312  render           | Saved: 'D:\JavaScript Games\KnotzCopperAx\progress\shots\bosses\dev\_tile0.png'
+15:02.109  render           | Saved: 'D:\JavaScript Games\KnotzCopperAx\progress\shots\bosses\dev\_tile1.png'
+[sdf] polygonize h=5.00mm grid=(np.int64(413), np.int64(215), np.int64(491)) chunks=248 inside=0 coarse=1.1s fine=54.2s mesh=0.4s -> 285424 verts 285392 quads 0 tris
+[sdf] polygonize h=4.00mm grid=(np.int64(309), np.int64(309), np.int64(185)) chunks=132 inside=0 coarse=2.4s fine=64.0s mesh=0.2s -> 146814 verts 146810 quads 0 tris
+[sdf] polygonize h=2.50mm grid=(np.int64(234), np.int64(234), np.int64(234)) chunks=52 inside=0 coarse=0.2s fine=3.9s mesh=0.1s -> 61662 verts 61664 quads 0 tris
+[sdf] polygonize h=2.50mm grid=(np.int64(234), np.int64(234), np.int64(234)) chunks=55 inside=0 coarse=0.2s fine=3.0s mesh=0.1s -> 59448 verts 59442 quads 0 tris
+[sdf] polygonize h=3.00mm grid=(np.int64(243), np.int64(259), np.int64(226)) chunks=48 inside=0 coarse=1.3s fine=22.5s mesh=0.0s -> 31512 verts 31508 quads 0 tris
+[sdf] polygonize h=3.00mm grid=(np.int64(276), np.int64(276), np.int64(276)) chunks=84 inside=0 coarse=2.2s fine=46.8s mesh=0.2s -> 91184 verts 91176 quads 0 tris
+[sdf] polygonize h=3.00mm grid=(np.int64(276), np.int64(276), np.int64(276)) chunks=86 inside=0 coarse=2.2s fine=50.0s mesh=0.1s -> 92690 verts 92682 quads 0 tris
+[sdf] polygonize h=3.00mm grid=(np.int64(249), np.int64(226), np.int64(176)) chunks=58 inside=0 coarse=1.1s fine=14.2s mesh=0.0s -> 45046 verts 45038 quads 0 tris
+[sdf] polygonize h=3.00mm grid=(np.int64(243), np.int64(259), np.int64(226)) chunks=40 inside=0 coarse=1.4s fine=22.4s mesh=0.0s -> 28220 verts 28214 quads 0 tris
+[sdf] polygonize h=3.00mm grid=(np.int64(276), np.int64(276), np.int64(276)) chunks=84 inside=0 coarse=3.3s fine=58.8s mesh=0.2s -> 91184 verts 91176 quads 0 tris
+[sdf] polygonize h=3.00mm grid=(np.int64(309), np.int64(309), np.int64(310)) chunks=86 inside=0 coarse=3.3s fine=56.2s mesh=0.1s -> 98734 verts 98744 quads 0 tris
+[sdf] polygonize h=3.00mm grid=(np.int64(258), np.int64(241), np.int64(264)) chunks=64 inside=0 coarse=0.0s fine=0.3s mesh=0.0s -> 23202 verts 23208 quads 0 tris
+[preview] wrote D:\JavaScript Games\KnotzCopperAx\progress\shots\bosses\dev\brutes_clay.png
+[brutes] preview done in 824.7s
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

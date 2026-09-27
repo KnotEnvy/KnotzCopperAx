@@ -104,3 +104,34 @@ src/anim/clips/boss_*.js · blender/build_boss_*.py · public/assets/models/boss
   s3 Wyrm Rider 42.5 s @540 → hp 640/420 (unverified, expect ~50 s), s4 Varkhul 77 s ✔. Vite :5147 stopped.
   NEXT: bots-without-god win check; boss card/bar not seen in first 3.6 s of intros (announce comes late — fine);
   elite nameplate "GEN. OXIDE" shows over the Wyrm Rider (enemy nameplate; could hide for boss members).
+
+- S3 (2026-09-27, round 2 — critic r1 5.67: Brute Brothers pastel clay / lime+salmon tier flood / bone-white hammers):
+  look0 in-stage (progress/shots/bosses/r4/look0, views 1): confirmed — regular enemy_ogre_green/red GLBs (albedo 45 %+
+  lifted by the stage-1 grade) + stone weapon_ogre_hammer reads white. PLAN: blender/build_boss_brutes.py (imports
+  build_enemy_ogre, dark textured hides, accent-only paint, GOR horned helm + 2 pauldrons + riveted pectoral, MOG
+  crest helm + skull trophy pauldron + forearm chain; K 1.60 / 1.55) → boss_brute_gor/mog.glb; hammers → build_boss_
+  weapons.py --only hammer_gor,hammer_mog; runtime type types/boss_brute.js (ogre def + tiers gor/mog, animCharacter
+  ogre). New scenario tools/scenarios/boss_look.mjs (AT="4,9" shots after boss spawn + material log). Vite :5147 up.
+- S3 checkpoint A: build_boss_brutes.py written; clay preview OK (progress/shots/bosses/dev/brutes_clay.png, views 2):
+  bigger horns / crest spikes / skull / denser chain applied after it. MED build running (log blender/out/boss/
+  brutes_build.log, ~?min); hammers building (blender/out/boss/hammers.log). types/boss_brute.js + manifest entries
+  (logged CHANGELOG_SHARED) DONE. brute_brothers.js still spawns 'ogre' until the GLBs exist — then switch to
+  spawnEnemy(game,'boss_brute',{tier:'gor'|'mog'}).
+- S3 checkpoint B: hammers DONE (boss_brute_hammer_gor/mog.glb, 3000 tris each, 11-15 min each). MED brute build:
+  HI 21 min, LO 7 min, gor bake+export 24 min → boss_brute_gor.glb 3.0 MB 17.1k tris (stretch bad ≤3). mog baking.
+  _group.js now hides member nameTags (elite rank plate "GEN. OXIDE" over the Wyrm Rider).
+- S3 checkpoint C: boss_brute_mog.glb DONE (3.3 MB, 17.9k tris). brute_brothers.js now spawns 'boss_brute' gor/mog.
+  ROOT CAUSE of the pastel look was NOT only albedo: render/characterLook.js actor key (stage-1 preset key 3.25,
+  wrap 0.35, albedoFloor 0.3 lin, lift ×4, metalAmbient 2.1) lifts every dark albedo to a flat mid-pastel. NEW
+  src/enemies/bosses/_look.js bossLook(root,{floor .25, liftMax 1.5, key .72, wrap .4, metal .5}) applies the look
+  itself + per-material derived uniforms (getter uniforms, cache key '|bossLook'); used by brute_brothers only.
+  look4 crop (views 9): olive-grey hide, dark riveted iron, dark iron maul — reads. Mog is behind Gor in intro shot.
+  Running full in-stage fight (r4/fight1, clip spawn:60 step 100, sheet+mp4).
+- S3 DONE (views 10): in-stage stage-1 fight r4/fight1 (2 god bots): TTK 69.3 s (was 52 s on regular ogres — same
+  hp, bigger boss frame; acceptable, re-tune if playtest says long), dmg/min 40, 0 page/console errors, memberDown →
+  defeat → finaleDone → stageClear. Sheet: GOR (horns, pauldrons, pectoral, iron block maul) and MOG (spike crest,
+  skull pauldron, chained arm, spiked log maul) read as two distinct giants. progress --status built --shot look4/t3.2
+  --clip fight1/clip.mp4. Vite :5147 stopped.
+  NOT DONE / NEXT: audit of other bosses for the same key lift (captains/wyrm rider use regular knight/viper art —
+  could apply bossLook to them too, needs a look check; Morvane/Varkhul looked OK in r3). Skin detail is subtle at
+  game distance (could push mottle/scar contrast). Rebuild: blender/build_boss_brutes.py --q med (~75 min total).

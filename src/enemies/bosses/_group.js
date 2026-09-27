@@ -9,6 +9,8 @@ import { reportError } from '../../core/log.js';
 
 export function groupBoss(game, { name, title, typeId, members = [], element = 'earth' }) {
   const list = [...members];
+  // boss members read through the boss card + HUD bar, never an elite rank nameplate ("GEN. OXIDE" over Sskara)
+  for (const m of list) if (m && m.nameTag) { m.nameTag.visible = false; m.nameTag.scale.set(0, 0, 0); }
   const token = { alive: true, removed: false };
   const proxy = {
     kind: 'boss', typeId, name, title, def: { name, title, id: typeId }, members: list, token,

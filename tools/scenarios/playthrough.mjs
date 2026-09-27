@@ -67,6 +67,7 @@ export default async (api) => {
   let lastState = '';
   let prog = null, progAt = 0;
   let shotN = 0, nextShot = 0;
+  let bonusN = 0;           // camps share stage id 'bonus' → records/sheets are bonus1..4 (never overwritten)
   const sessionSnap = () => E(() => window.__KCA.game.session.players.filter((p) => p.active).map((p) => ({ i: p.index, lives: p.lives, continues: p.continues, deaths: p.deaths, score: p.score, out: p.out, ct: p.continueTimer })));
   const finishStage = async () => {
     if (!cur) return;
@@ -79,7 +80,7 @@ export default async (api) => {
     const errs = await E(() => window.__KCA.info().errors || []);
     cur.errors = errs.slice(R.errors.length);
     R.errors = errs.slice();
-    delete cur.s0; delete cur.lastDeaths; delete cur.simStart; delete cur.wallStart;
+    delete cur.sid; delete cur.s0; delete cur.lastDeaths; delete cur.simStart; delete cur.wallStart;
     if (SHOTS && cur.shots.length) {
       try {
         const sharp = (await import('sharp')).default;
@@ -102,19 +103,23 @@ export default async (api) => {
     if (st !== lastState) { log('flow → ' + st); lastState = st; }
     if (st === 'stage') {
       const sid = await E(() => { const i = window.__KCA.info(); return i.stage && i.stage.id; });
-      if (!cur || cur.id !== sid) {
+      if (!cur || cur.sid !== sid) {
         await finishStage();
         // attach the hero bot to every human hero (their pads, not their session flag)
         const n = await E((skill) => { const g = window.__KCA.game; let k = 0; for (const h of g.world.query({ kind: 'hero', alive: false })) { if (!g.bots.bots.some((b) => b.hero === h)) { g.bots.attach(h, { skill }); k++; } } return k; }, SKILL);
         await takeCounts(); // drop anything counted between stages (tally/map)
         const s0 = await sessionSnap();
-        cur = { id: sid, tick0: await E(() => window.__KCA.game.tick), simStart: simS, wallStart: Date.now(), s0, continuesUsed: 0, softlocks: 0, lastDeaths: {}, perf: null, shots: [], maxScreen: 0 };
-        fs.mkdirSync(path.join(api.outDir, sid), { recursive: true });
+        cur = { id: sid === 'bonus' ? `bonus${++bonusN}` : sid, sid, tick0: await E(() => window.__KCA.game.tick), simStart: simS, wallStart: Date.now(), s0, continuesUsed: 0, softlocks: 0, lastDeaths: {}, perf: null, shots: [], maxScreen: 0 };
+        fs.mkdirSync(path.join(api.outDir, cur.id), { recursive: true });
         shotN = 0; nextShot = simS + 3; prog = null; progAt = simS;
-        log(`stage ${sid} start (bots attached ${n})`);
+        // stage numbering check: HUD plate + intro card title (camps are unnumbered)
+        await adv(500);
+        cur.plate = await E(() => { const n = document.querySelector('.kca-stageplate .num'); const c = document.querySelector('.kca-card'); return { hud: n ? n.textContent.trim() : null, card: c ? c.dataset.title || null : null }; });
+        log(`stage ${cur.id} start (bots attached ${n}) plate ${JSON.stringify(cur.plate)}`);
       }
-      const nHeroes = await E(() => window.__KCA.game.world.query({ kind: 'hero', alive: false }).length);
-      if (nHeroes !== R.players && !cur.heroCountBad) { cur.heroCountBad = nHeroes; log(`BUG hero count ${nHeroes} != players ${R.players}`); }
+      // (only once the stage script runs: the stage id is known while its env is still building, before heroes exist)
+      const nHeroes = await E(() => { const g = window.__KCA.game; return /fight|go/.test(g.levels.phase) ? g.world.query({ kind: 'hero', alive: false }).length : -1; });
+      if (nHeroes >= 0 && nHeroes !== R.players && !cur.heroCountBad) { cur.heroCountBad = nHeroes; log(`BUG hero count ${nHeroes} != players ${R.players}`); }
       // re-attach after drop-in / respawn safety
       await E((skill) => { const g = window.__KCA.game; for (const h of g.world.query({ kind: 'hero', alive: false })) if (!g.bots.bots.some((b) => b.hero === h)) g.bots.attach(h, { skill }); }, SKILL);
       // CONTINUE? → press START like a player would
@@ -127,9 +132,15 @@ export default async (api) => {
         }
         cur.lastDeaths[p.i] = p.deaths;
       }
-      // QA credits (PT_ARCADE=1 disables): when a player is down to 0 continues, grant one more credit so the run can
-      // reach the ending — every granted credit is counted in extraCredits (a pure-arcade run would be GAME OVER there).
-      if (!ARCADE) for (const p of snap) if (p.continues === 0 && !p.out) { await E((i) => { window.__KCA.game.session.players[i].continues = 1; }, p.i); cur.extraCredits = (cur.extraCredits || 0) + 1; R.extraCredits = (R.extraCredits || 0) + 1; p.continues = 1; log(`P${p.i + 1} QA extra credit #${R.extraCredits}`); }
+      // QA credits (PT_ARCADE=1 disables): a player with 0 continues left gets one standby credit so the run can reach
+      // the ending. It is counted in extraCredits only once it is CONSUMED (continues back to 0 after the grant = a
+      // strict arcade run would have been GAME OVER); an unused standby credit is not counted.
+      if (!ARCADE) for (const p of snap) if (p.continues === 0 && !p.out) {
+        R.standby = R.standby || {};
+        if (R.standby[p.i]) { cur.extraCredits = (cur.extraCredits || 0) + 1; R.extraCredits = (R.extraCredits || 0) + 1; log(`P${p.i + 1} QA extra credit #${R.extraCredits} consumed (strict arcade = GAME OVER here)`); }
+        R.standby[p.i] = true;
+        await E((i) => { window.__KCA.game.session.players[i].continues = 1; }, p.i); p.continues = 1;
+      }
       for (const p of snap) if (p.ct >= 0 && p.continues > 0 && p.ct < 8) { await api.press(p.i + 1, 'start', 60); cur.continuesUsed++; log(`P${p.i + 1} continue (${p.continues - 1} left)`); }
       // progress / softlock watch
       const pi = await E(() => { const i = window.__KCA.info(); const g = window.__KCA.game; return { s: i.stage, en: i.enemies, hx: Math.round(Math.max(...i.heroes.map((h) => h.x)) * 2) / 2, hp: g.world.query({ team: 'enemies' }).reduce((a, e) => a + (e.hp || 0), 0) }; });
@@ -157,7 +168,12 @@ export default async (api) => {
       await adv(1000);
       continue;
     }
-    if (cur && st !== 'stage' && st !== 'boot') await finishStage();
+    if (cur && st !== 'stage' && st !== 'boot') {
+      // QA r1: nothing of the enemy team may outlive a stage clear (boss lingering in world.query)
+      const linger = await E(() => window.__KCA.game.world.query({ team: 'enemies' }).map((a) => `${a.kind}:${a.typeId || a.type}`));
+      if (linger.length) { cur.lingering = linger; log('BUG enemies lingering after clear: ' + linger.join(',')); }
+      await finishStage();
+    }
     if (st === 'map' || st === 'tally') { await adv(1500); await press(1, 'light', 400); continue; }
     if (st === 'ending') { await adv(1000); continue; }
     if (st === 'gameover') { if (R.result === 'incomplete') { R.result = 'gameover'; log('GAME OVER'); } await adv(1000); continue; }

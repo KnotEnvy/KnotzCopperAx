@@ -1,0 +1,209 @@
+{
+  "device": "OPTIX",
+  "q": "med",
+  "res": 2048,
+  "parts": {
+    "body": 10396,
+    "hand_L": 718,
+    "hand_R": 710,
+    "kilt": 1080,
+    "chain_L": 1100,
+    "chestplate": 939,
+    "helm_crest": 1486,
+    "helm_horned": 1484,
+    "pauldron_L": 900,
+    "pauldron_R": 900,
+    "trophy_R": 1500
+  },
+  "bros": {
+    "gor": {
+      "tris": 17127,
+      "K": 1.6,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 28
+        },
+        "reach": {
+          "bad": 3,
+          "soft": 93
+        },
+        "overhead": {
+          "bad": 1,
+          "soft": 87
+        },
+        "kick": {
+          "bad": 0,
+          "soft": 47
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 48
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 52
+        },
+        "split": {
+          "bad": 0,
+          "soft": 33
+        }
+      },
+      "glb_mb": 3.017304,
+      "seconds": 1439.7748715877533
+    },
+    "mog": {
+      "tris": 17890,
+      "K": 1.55,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 28
+        },
+        "reach": {
+          "bad": 3,
+          "soft": 93
+        },
+        "overhead": {
+          "bad": 1,
+          "soft": 87
+        },
+        "kick": {
+          "bad": 0,
+          "soft": 47
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 48
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 52
+        },
+        "split": {
+          "bad": 0,
+          "soft": 33
+        }
+      },
+      "glb_mb": 3.301472,
+      "seconds": 1451.2941749095917
+    }
+  },
+  "islands_dropped": 13,
+  "geom_qa": {
+    "body": {
+      "components": 2,
+      "smallest_component_verts": 19,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.35987,
+      "validate_repaired": false
+    },
+    "hand_L": {
+      "components": 1,
+      "smallest_component_verts": 359,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00461,
+      "validate_repaired": false
+    },
+    "hand_R": {
+      "components": 1,
+      "smallest_component_verts": 355,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00437,
+      "validate_repaired": false
+    },
+    "kilt": {
+      "components": 2,
+      "smallest_component_verts": 111,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.01334,
+      "validate_repaired": false
+    },
+    "chain_L": {
+      "components": 1,
+      "smallest_component_verts": 454,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.0007,
+      "validate_repaired": false
+    },
+    "chestplate": {
+      "components": 1,
+      "smallest_component_verts": 474,
+      "boundary_edges": 10,
+      "nonmanifold_edges": 4,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.0029,
+      "validate_repaired": false
+    },
+    "helm_crest": {
+      "components": 2,
+      "smallest_component_verts": 44,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00146,
+      "validate_repaired": false
+    },
+    "helm_horned": {
+      "components": 1,
+      "smallest_component_verts": 744,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00206,
+      "validate_repaired": false
+    },
+    "pauldron_L": {
+      "components": 2,
+      "smallest_component_verts": 53,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00575,
+      "validate_repaired": false
+    },
+    "pauldron_R": {
+      "components": 2,
+      "smallest_component_verts": 53,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00577,
+      "validate_repaired": false
+    },
+    "trophy_R": {
+      "components": 2,
+      "smallest_component_verts": 63,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00733,
+      "validate_repaired": false
+    }
+  },
+  "uv_refolded": 1197,
+  "uv_fill_gor": 0.40259997918869234,
+  "uv_fill_mog": 0.3230115417104531,
+  "seconds": 4943.574979305267
+}

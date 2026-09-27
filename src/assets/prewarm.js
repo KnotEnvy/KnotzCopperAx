@@ -1,0 +1,255 @@
+// Per-stage PREWARM (chapter1-integration): kills the first-use hitches (shader/program links, GLB parse, texture +
+// geometry uploads, audio pre-render) that used to drop every stage to 1–12 fps in its first seconds, on the first
+// enemy of each type, the first spell and the boss entrance.
+//
+//   prefetchStage(game, stageId)   start during the map interlude (Flow.map): loads the stage module, every enemy
+//                                  type/tier its wave script + boss use, beasts, props and pickups, and builds one
+//                                  off-world "warm actor" of each (spawnEnemy/mounts.spawn with add:false).
+//   await prewarmStage(game)       in startStage after the env + heroes exist, BEHIND A BLACK CURTAIN: warm actors are
+//                                  placed in view, hidden pools (VFX, spell rock fields…) are forced visible, the whole
+//                                  scene is compiled with compileAsync (parallel shader compile), then two real frames
+//                                  go through the full post chain (shadow-map programs, texture/geometry uploads,
+//                                  post passes). Everything is restored, the warm actors are dropped (their materials
+//                                  are never disposed, so the linked programs stay cached for the real spawns), and
+//                                  the curtain fades out. Also waits (capped) for the audio pre-render to finish.
+//   warmCurtain(game, on)          the fade-from-black curtain (also usable by other transitions).
+// URL &prewarm=0 disables it (A/B perf probes). Every step is capped and error-tolerant: a failed warm never blocks
+// a stage.
+import * as THREE from 'three';
+import { registries } from '../core/registries.js';
+import { reportError } from '../core/log.js';
+import { safeImport } from '../core/safeImport.js';
+import { applyCharacterLook } from '../render/characterLook.js';
+
+/** What each boss encounter spawns (bosses agent scripts, src/enemies/bosses/*.js). tiers:'all' = every tier. */
+const BOSS_WARM = {
+  brute_brothers: { enemies: [['boss_brute', 'all'], ['ogre', 'all']] },
+  captains: { enemies: [['knight', 'all', true]] },
+  wyrm_rider: { enemies: [['viper', 'all']], mounts: ['cinderwyrm'] },
+  varkhul: { enemies: [['boss_varkhul']], gltf: ['boss_varkhul_ball'] },
+  morvane: { enemies: [['boss_morvane']] },
+};
+
+const stageId = (s) => { const v = String(s ?? '1'); return /^\d+$/.test(v) ? `stage${v}` : v; };
+const cap = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
+const enemiesMod = () => safeImport(() => import('../enemies/spawnEnemy.js'), 'enemies/spawnEnemy');
+
+const cache = new Map(); // stage id → Promise<{ id, actors: Actor[], ms }>
+
+/** Collect the warm list for a stage module: [{ type, tier, elite }], mounts, extra GLB ids. */
+async function warmList(game, mod) {
+  const enemies = new Map(), mounts = new Set(), gltf = new Set();
+  const addEnemy = (type, tier, elite) => { const k = `${type}|${tier || ''}|${elite ? 1 : ''}`; if (!enemies.has(k)) enemies.set(k, { type, tier, elite }); };
+  const screens = mod.screens || [];
+  for (const s of screens) for (const w of s.waves || []) for (const sp of w.spawns || []) {
+    if (sp.type) addEnemy(sp.type, sp.tier, sp.elite);
+    if (sp.mount) mounts.add(sp.mount);
+    if (sp.mount && sp.opts && typeof sp.opts.rider === 'string') addEnemy(sp.opts.rider, sp.opts.riderOpts && sp.opts.riderOpts.tier);
+  }
+  const kit = await safeImport(() => import('../enemies/bosses/_hook.js'), 'bosses/_hook');
+  for (let i = 0; kit && i < screens.length; i++) {
+    let hook = null; try { hook = kit.resolveHook(game, mod, i); } catch (e) { /* no boss */ }
+    const b = hook && BOSS_WARM[hook.id];
+    if (!b) continue;
+    for (const [type, tiers, elite] of b.enemies || []) {
+      if (!registries.enemies.has(type)) continue;
+      if (tiers !== 'all') { addEnemy(type, tiers); continue; }
+      const def = await registries.enemies.load(type);
+      addEnemy(type, undefined, elite);
+      for (const t of Object.keys((def && def.tiers) || {})) addEnemy(type, t, elite);
+    }
+    for (const m of b.mounts || []) mounts.add(m);
+    for (const g of b.gltf || []) gltf.add(g);
+  }
+  return { enemies: [...enemies.values()], mounts: [...mounts], gltf: [...gltf] };
+}
+
+async function build(game, id) {
+  const t0 = performance.now();
+  const mod = await registries.stages.load(id);
+  if (!mod) return { id, actors: [], ms: 0 };
+  const list = await warmList(game, mod);
+  const E = await enemiesMod();
+  const actors = [];
+  const jobs = [];
+  if (E) for (const e of list.enemies) {
+    jobs.push(E.spawnEnemy(game, e.type, { x: 0, z: 0, facing: 1, tier: e.tier, elite: e.elite, add: false })
+      .then((a) => { if (a) actors.push(a); }).catch((err) => reportError('prewarm.enemy', err)));
+  }
+  if (game.mounts && game.mounts.spawn) for (const m of list.mounts) {
+    jobs.push(game.mounts.spawn(m, { x: 0, z: 0, add: false }).then((a) => {
+      if (!a) return;
+      if (game.mounts.mounts && game.mounts.mounts.delete) game.mounts.mounts.delete(a);
+      actors.push(a);
+    }).catch((err) => reportError('prewarm.mount', err)));
+  }
+  if (game.assets) for (const g of list.gltf) jobs.push(game.assets.instance(g).then((r) => { if (r && r.root) actors.push({ view: r.root, kind: 'prop' }); }).catch(() => {}));
+  // pickups (food / pots / gold) and breakable props dropped by waves
+  for (const pid of registries.pickups.ids()) {
+    jobs.push(registries.pickups.load(pid).then((def) => { const m = def && def.build ? def.build({ game }) : null; if (m) actors.push({ view: m, kind: 'prop' }); }).catch(() => {}));
+  }
+  await cap(Promise.all(jobs), 45000);
+  return { id, actors, ms: Math.round(performance.now() - t0), list };
+}
+
+/** Kick off loading + warm-actor building for a stage (idempotent). */
+export function prefetchStage(game, stage) {
+  if (game.params && game.params.get && game.params.get('prewarm') === '0') return Promise.resolve(null);
+  const id = stageId(stage);
+  if (!cache.has(id)) cache.set(id, build(game, id).catch((e) => { reportError('prewarm.build', e); return { id, actors: [], ms: 0 }; }));
+  return cache.get(id);
+}
+
+// ------------------------------------------------------------------ curtain
+let curtainEl = null, curtainFailsafe = 0;
+export function warmCurtain(game, on, fadeMs = 380) {
+  if (typeof document === 'undefined') return;
+  if (game && game.params && game.params.get && game.params.get('curtain') === '0') return; // A/B probes
+  if (!curtainEl) {
+    curtainEl = document.createElement('div');
+    curtainEl.id = 'kca-warm-curtain';
+    curtainEl.style.cssText = 'position:fixed;inset:0;background:#050302;pointer-events:none;z-index:40;opacity:0;transition:opacity 0ms linear';
+    document.body.appendChild(curtainEl);
+  }
+  clearTimeout(curtainFailsafe);
+  if (on) {
+    // 0.985, not 1: a fully opaque layer over the canvas lets the compositor occlusion-cull the WebGL layer, and the
+    // warm frames then land as one big catch-up stall the moment the curtain lifts (measured 1.2 s vs ~0.4 s).
+    curtainEl.style.transition = 'opacity 0ms linear'; curtainEl.style.opacity = '0.985'; curtainEl.style.display = 'block';
+    curtainFailsafe = setTimeout(() => warmCurtain(game, false), 60000); // never leave the screen black on a failed load
+  } else {
+    curtainEl.style.transition = `opacity ${fadeMs}ms ease-out`;
+    requestAnimationFrame(() => { curtainEl.style.opacity = '0'; });
+  }
+}
+
+/** Compile + upload everything the current stage will draw. Resolves when the stage may start. */
+export async function prewarmStage(game, { stage } = {}) {
+  const g = game;
+  const R = g.renderer;
+  if ((g.params && g.params.get && g.params.get('prewarm') === '0') || !R || !R.camera) { warmCurtain(g, false, 200); return null; }
+  const t0 = performance.now();
+  const id = stageId(stage || (g.levels && g.levels.stage && g.levels.stage.id));
+  const rep = { id, actors: 0, forced: 0, compileMs: 0, frames: 0, audioMs: 0, totalMs: 0 };
+  warmCurtain(g, true);
+  const group = new THREE.Group(); group.name = 'prewarm';
+  const forced = [];
+  try {
+    // Brann's earth spells draw from pooled rock fields created lazily on the first cast: create them now.
+    if (g.vfx && g.world.query({ kind: 'hero', alive: false }).some((h) => h.typeId === 'brann')) {
+      try { const M = await import('../magic/meshes.js'); for (const k of ['spike', 'column', 'boulder']) M.rockField(g.vfx, k); } catch (e) { reportError('prewarm.rocks', e); }
+    }
+    // Spell cut-in panel mesh joins the scene on its first show(): attach it now (hidden; forced visible below).
+    try { if (g.magic && g.magic.cutIn && g.magic.cutIn._attach) g.magic.cutIn._attach(); } catch (e) { /* optional */ }
+    const pre = await cap(prefetchStage(g, id), 45000);
+    const actors = (pre && pre.actors) || [];
+    // Warm actors in view around the camera focus (inside the shadow camera too).
+    const f = g.cameraRig ? g.cameraRig.focus : { x: 0, z: 0 };
+    actors.forEach((a, i) => {
+      const v = a.view; if (!v) return;
+      const k = i - (actors.length - 1) / 2;
+      v.position.set(f.x + k * 0.9, 0, (f.z || 0) + ((i % 3) - 1) * 0.6);
+      v.visible = true;
+      group.add(v);
+    });
+    rep.actors = actors.length;
+    // A cut-in that fires in the same frame a new foe first appears draws it before the look/hit-flash patches are
+    // applied (MagicSystem.render runs before Renderer.render): link that unpatched inset variant for each warm actor.
+    const ciRT = g.magic && g.magic.cutIn && g.magic.cutIn.rt;
+    if (ciRT && actors.length) {
+      const vg0 = g.vfx && g.vfx.group, vis0 = vg0 ? vg0.visible : true, prev0 = R.webgl.getRenderTarget();
+      R.scene.add(group); group.updateMatrixWorld(true);
+      try { if (vg0) vg0.visible = false; R.webgl.setRenderTarget(ciRT); await cap(R.webgl.compileAsync(group, R.camera, R.scene), 8000); }
+      catch (e) { /* optional */ } finally { R.webgl.setRenderTarget(prev0); if (vg0) vg0.visible = vis0; R.scene.remove(group); }
+    }
+    // Hit-flash shader patch (vfx/HitFlash.scan patches world actors on first render): patch the warm actors too,
+    // or every enemy type links a second program on its first frame in the world.
+    const hf = g.vfx && g.vfx.hitFlash;
+    if (hf && hf.scan && g.world && g.world.actors) {
+      const W = g.world.actors, n0 = W.length, real = actors.filter((a) => a.modelRoot);
+      try { W.push(...real); hf.scan(); } catch (e) { reportError('prewarm.hitflash', e); } finally { W.length = n0; }
+    }
+    // …then the character light rig (same order as a live frame: HitFlash.scan runs before lookForActors).
+    for (const a of actors) { try { if (a.kind !== 'prop' && (a.modelRoot || a.view)) applyCharacterLook(a.modelRoot || a.view, { strength: a.kind === 'mount' ? 0.9 : 1 }); } catch (e) { /* cosmetic */ } }
+    R.scene.add(group);
+    // Hidden pools (VFX, spell rock fields, cut-in panels…) compile only when first shown: show them for the warm.
+    R.scene.traverse((o) => { if (!o.visible && (o.isMesh || o.isPoints || o.isLine || o.isSprite) && !o.userData.noWarm) { forced.push(o); o.visible = true; } });
+    for (const o of forced) { let p = o.parent; while (p && p !== R.scene) { if (!p.visible) { forced.push(p); p.visible = true; } p = p.parent; } }
+    rep.forced = forced.length;
+    group.updateMatrixWorld(true);
+    const c0 = performance.now();
+    // Compile for the variant that is actually drawn: the scene renders into PostFX's linear HDR buffer, not the
+    // canvas (a null target would link sRGB-output programs that the game never uses).
+    const prevRT = R.webgl.getRenderTarget();
+    const tgt = R.post && R.postEnabled && R.post.composer ? (R.post.composer.inputBuffer || null) : null;
+    // The T3+ spell cut-in (magic/CutIn.js) renders the scene again into its own MSAA half-float target.
+    const cut = g.magic && g.magic.cutIn && g.magic.cutIn.rt ? g.magic.cutIn.rt : null;
+    // CutIn hides the vfx group while it draws — that group holds the pooled vfx lights, so every lit material has a
+    // second light-count variant for the inset: compile the whole scene in that state too (compile ignores frustum).
+    const vgrp = g.vfx && g.vfx.group;
+    for (const t of [tgt, cut]) {
+      const vgVis = vgrp ? vgrp.visible : true;
+      try {
+        if (t === cut && vgrp) vgrp.visible = false;
+        R.webgl.setRenderTarget(t);
+        await cap(R.webgl.compileAsync(R.scene, R.camera), 10000);
+      } catch (e) { try { R.webgl.compile(R.scene, R.camera); } catch (e2) { reportError('prewarm.compile', e2); } }
+      finally { R.webgl.setRenderTarget(prevRT); if (vgrp) vgrp.visible = vgVis; }
+      if (!cut) break;
+    }
+    // The real cut-in path once (its own camera, MSAA target, vfx hidden, shadows frozen), then a main frame with the
+    // panel up — exactly what a T3+ spell does, so neither the inset render nor the panel links programs mid-spell.
+    const ci = g.magic && g.magic.cutIn;
+    const hero0 = g.world.query({ kind: 'hero' })[0];
+    if (ci && ci.show && ci.update && hero0) {
+      const hs = hero0.hitstop || 0;
+      try { ci.show(hero0, { seconds: 1 }); ci.update(1 / 60); R.render(1 / 60); } catch (e) { reportError('prewarm.cutin', e); }
+      finally { try { ci.hide(); } catch (e) { /* ignore */ } hero0.hitstop = hs; }
+    }
+    rep.compileMs = Math.round(performance.now() - c0);
+    // Two real frames through the post chain: shadow programs, texture/geometry uploads, post passes.
+    // Post: the chromatic-aberration pulse pass is off until the first heavy hit/spell; link its program now.
+    const caPass = R.post && R.post.caPass, caWas = caPass ? caPass.enabled : false;
+    if (caPass) caPass.enabled = true;
+    for (let i = 0; i < 2; i++) { try { R.render(1 / 60); rep.frames++; } catch (e) { reportError('prewarm.render', e); break; } await new Promise((r) => requestAnimationFrame(() => r())); }
+    if (caPass) caPass.enabled = caWas;
+  } catch (e) { reportError('prewarm', e); }
+  finally {
+    for (const o of forced) o.visible = false;
+    if (group.parent) group.parent.remove(group);
+    for (const c of [...group.children]) group.remove(c);
+  }
+  // Settle: the GPU process may still be linking/uploading (ANGLE finishes some work lazily at first draw). Keep the
+  // curtain up while the live loop renders the stage until frames arrive steadily (12 in a row < 34 ms; cap 15 s).
+  const s0 = performance.now();
+  { let ok = 0, last = performance.now();
+    while (ok < 12 && performance.now() - s0 < 15000) {
+      await new Promise((r) => requestAnimationFrame(() => r()));
+      const now = performance.now(); ok = now - last < 34 ? ok + 1 : 0; last = now;
+    } }
+  rep.settleMs = Math.round(performance.now() - s0);
+  // HUD portraits (ui/portraits.js) render each hero's head once per page with a synchronous float readback — a
+  // GPU flush + its own fog-less program variants. Do it now, behind the curtain, instead of 0.5 s into the stage.
+  try {
+    const hud = g.ui && g.ui.hud;
+    if (hud && hud.portraits && hud.setPortrait) {
+      const P = await import('../ui/portraits.js');
+      for (const h of g.world.query({ kind: 'hero', alive: false })) {
+        const hid = h.typeId || (h.def && h.def.id);
+        if (hid && !hud.portraits.has(hid)) { const url = P.capturePortrait(g, h); if (url) hud.setPortrait(hid, url); }
+      }
+    }
+  } catch (e) { reportError('prewarm.portrait', e); }
+  // Audio: the offline pre-render of every SFX runs from the first user gesture; let it finish (capped).
+  const a0 = performance.now();
+  const au = g.audio;
+  if (au && au.ctx && au.stats && !au.stats.prerenderDone) { for (let t = 0; t < 4000 && !au.stats.prerenderDone; t += 100) await new Promise((r) => setTimeout(r, 100)); }
+  rep.audioMs = Math.round(performance.now() - a0);
+  cache.delete(id); // warm actors are single-use; a restart of the stage rebuilds cheaply from the caches
+  rep.totalMs = Math.round(performance.now() - t0);
+  rep.doneAt = Math.round(performance.now());
+  g.prewarmReport = rep;
+  if (g.bus) g.bus.emit('prewarm:done', rep);
+  warmCurtain(g, false);
+  return rep;
+}
