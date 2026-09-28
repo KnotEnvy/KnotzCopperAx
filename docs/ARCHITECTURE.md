@@ -12,7 +12,8 @@ Many agents work in this same folder at once, against one shared dev server at `
 4. If a capture shows an error from a file you don't own, wait ~30–60 s and retry. The owner is probably mid-change. Only fix it yourself if it is trivially broken and blocking you, and log it in `docs/CHANGELOG_SHARED.md`.
 5. **Blender runs headless.** Use `"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P blender/<script>.py -- <args>`. Never open the UI.
 6. Keep `docs/` accurate for the subsystem you own. The next agent reads it cold.
-7. **Never kill processes you didn't start.** No `taskkill /IM blender.exe`, `pkill node`, or anything similar. Other agents' Blender builds and private Vite servers run in parallel. Record the PIDs you launch and stop only those.
+7. **Never kill processes you didn't start.** No `taskkill /IM blender.exe`, `pkill node`, or anything similar. Other agents' Blender builds run in parallel. Record the PIDs you launch and stop only those.
+8. **One shared dev server; clean up after yourself.** Every capture, perfbench, and preview uses the app-managed dev server at `http://127.0.0.1:5173`. `tools/capture.mjs` stubs Vite's HMR client by default, so other agents' saves can't reload your page mid-capture (`--hmr` re-enables it). Start at most ONE extra server, and only when a job truly needs a special config (e.g. `vite preview` of a production build for perf A/B). Kill every server, headless browser, and Blender process you started as soon as its task is done (by PID). The machine is shared and always busy, so leftovers slow every other agent.
 
 ## 1. World conventions
 - **Units:** 1 unit = 1 metre. **Y up.**

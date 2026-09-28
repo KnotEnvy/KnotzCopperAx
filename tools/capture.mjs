@@ -61,7 +61,7 @@ const [W, H] = String(opt.size || '1600x900').split('x').map(Number);
 const warm = Number(opt.warm ?? 500);
 const nFrames = Number(opt.frames ?? 1);
 const step = Number(opt.step ?? 33);
-const timeout = Number(opt.timeout ?? 90000);
+const timeout = Number(opt.timeout ?? 300000); // the shared machine is always busy; stage loads can exceed 3 min
 const wantSheet = !!opt.sheet;
 const wantMp4 = !!opt.mp4;
 const every = Number(opt.every || (nFrames > 12 ? Math.ceil(nFrames / 12) : 1));
@@ -77,6 +77,22 @@ const browser = await chromium.launch({
     ...(process.env.KCA_UNCAP === '1' ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : [])],
 });
 const context = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+// Shared-server safety: by default, replace Vite's HMR client with an inert stub. Other agents' saves then can't
+// hot-reload this page mid-capture, so everyone can share the one dev server on :5173 instead of private servers.
+// CSS still works (updateStyle injects <style>). Pass --hmr to keep live reload.
+if (!opt.hmr) {
+  await context.route(/\/@vite\/client(\?.*)?$/, (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `const styles = new Map();
+const hot = () => ({ data: {}, accept() {}, acceptExports() {}, dispose() {}, prune() {}, decline() {}, invalidate() {}, on() {}, off() {}, send() {} });
+export const createHotContext = hot;
+export function updateStyle(id, css) { let s = styles.get(id); if (!s) { s = document.createElement('style'); s.setAttribute('data-vite-dev-id', id); document.head.appendChild(s); styles.set(id, s); } s.textContent = css; }
+export function removeStyle(id) { const s = styles.get(id); if (s) { s.remove(); styles.delete(id); } }
+export function injectQuery(url) { return url; }
+export class ErrorOverlay extends HTMLElement {}
+export default {};`,
+  }));
+}
 const page = await context.newPage();
 page.on('console', (m) => {
   const t = m.type();
