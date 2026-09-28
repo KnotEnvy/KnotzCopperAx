@@ -24,3 +24,16 @@ Shared: src/game/Flow.js (owned by chapter1-integration this wave) — minimal h
 ## Round 3 (critic r2 6.42 — thieves escape before the player can act)
 - [r3 ckpt 1] thief.js camp mode (spawn opts.camp = CAMP_RUN from camp.js): sack-carrying thieves panic-RUN round the fire ellipse (ax 3.9, az 1.65) ≥ 204 ticks of motion + one taunt pause (kick window, "NYEH!" pop), escape only counts past |x|>5.6 (lit) on the exit leg; kicks burst the sack (ceil 60% spills, sparkle + splinter debris + shake, "+N SACK BURST!" world pop) and restart a shorter run; knockback capped in camp. camp.js: pot magnet (2.4 m in hunt, all in wrap), failsafe wake from first spawn. Idle-hero probe: runs 323–592 ticks before escape (≥5.4 s). Bot 1P camp2 (pre-knockback cap): 3 stolen / 14 recovered. Probes: scratchpad camp_r3.mjs / camp_idle.mjs, private vite :5171 (scratchpad vite.bonus.config.mjs).
 - [r3 ckpt 2 / session end] Knockback capped (kb 3), debris cream '#f0c880'. Verified: 1P camp2 bot 3 stolen / 16 recovered, 0 lit escapes (b1); 2P camp3 bot 5 stolen / 24 recovered (b2); idle-hero 1P: 3 stolen / 0 recovered / 15 escaped, runs 5.4–10 s. Sheet+clip progress/shots/bonus-camp/r3 (0 err). Note: "enter idle @ edge" in snapshots = fresh spawns (age 0), not parking. World pops use setTimeout (real time) so they're short-lived in manual-clock captures. Vite :5171 stopped. Progress → review iter 3.
+
+## Round 4 (critic r3 6.33 — wrap/tally leaks spell set pieces)
+- Root cause: magic/meshes.js rockField (Mountain's Wrath fist, spike rings = "golem + green-veined crystals") is a
+  persistent InstancedMesh driven by a vfx emitter; camp's vfx.clear() dropped the emitter → field froze on screen.
+  Plus wrap waited for casts instead of stopping them, and Gorrim could get (back) into 'magic' in wrap.
+- [r4 ckpt 1] Added game.magic.lock()/cancelAll() (MagicSystem, logged), rockField reset + vfxReset hook in vfx.clear
+  (logged). camp.js: endHunt → lock + cancelAll; freezeHero every wrap/tally tick undoes magic/magicSelect (pots
+  refunded), invuln; wrap = magnet + ≥60 ticks; tally removes thieves+pickups, cancelAll again, heroes placed at
+  fire ±3.5 x, z fire+1.9 facing in (P1 left/P2 right), camera clearDrama+snap. hud veil = centre-dark, lighter sides.
+- Verified (private vite :5171, scratchpad camp_r4.mjs forces max-tier casts at 1.2 s left, 2P = Knot Surge):
+  1P camp2 + 2P camp3 tally: tracked 0, emitters 0, no magic_* meshes, dramas 0, timeScale 1, 0 errors; cast during
+  wrap (castMagic + button) refused, pots unchanged. Idle-hero escape runs still work (runs ~396 ticks, lit escapes).
+  Shots progress/shots/bonus-camp/r4 (sheet/clip 1P, tally_1p/tally_2p). Vite :5171 stopped.

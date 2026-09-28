@@ -1,6 +1,6 @@
 """Boss weapons: Morvane's serpent great-axe + Varkhul's flail (haft + spiked ball; the chain is built at runtime).
 
-Usage: "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup -P blender/build_boss_weapons.py -- [--fast] [--only axe,flail,ball,hammer_gor,hammer_mog]
+Usage: "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup -P blender/build_boss_weapons.py -- [--fast] [--only axe,flail,ball,hammer_gor,hammer_mog,halberd_patina,halberd_oxide]
 Brute Brothers hammers (boss_brute_hammer_gor/mog.glb) are at FULL game scale (see their section).
 Outputs public/assets/models/boss_morvane_axe.glb, boss_varkhul_flail.glb, boss_varkhul_ball.glb (+ textures
 public/assets/textures/boss_*). Baked with build_weapon_sword_bone.bake_weapon (imported, not edited).
@@ -234,6 +234,92 @@ PAL_BRUTE = dict(W.PAL, steel=shaders.srgb(112, 112, 116), steel_rust=shaders.sr
                  cloth=shaders.srgb(110, 90, 60))
 
 
+# ---------------------------------------------------------------------------- Hollow Knight Captains' great-halberds
+# FULL game scale (the captain GLBs are exported at native ~3 m, like the brutes): the regular halberd frame x CK.
+# PATINA "Crimson Oath": huge bearded crescent + hooked back-beak, bronze-banded haft, long crimson pennon.
+# OXIDE "Gilded Doom": double moon-crescent (both sides), gilded socket + bands, long diamond spike, bone-white pennon.
+CK = 1.5
+CH_AXE, CH_TOP, CH_BUTT = 1.14 * CK, 1.62 * CK, -0.62 * CK
+
+
+def captain_halberd_sculpt(v):
+    k = CK
+    P = lambda x, y, z: V(x * k, y * k, z * k)
+    S = Sculpt(materials=W.MATS, default_mat="wood")
+    AX = 1.14
+    gold = v == "oxide"
+    band = "bronze" if not gold else "bronze"
+    S.add(Displace(RoundCone(P(0, 0, -0.58), P(0, 0, AX - 0.02), 0.021 * k, 0.019 * k), 0.002, 10.0, 2, seed=41),
+          0.0, mat="wood")
+    S.add(RoundCone(P(0, 0, -0.5), P(0, 0, -0.6), 0.024 * k, 0.027 * k), 0.004, mat="iron")         # butt cap
+    S.add(RoundCone(P(0, 0, -0.6), P(0, 0, -0.7), 0.022 * k, 0.004), 0.004, mat="steel")            # butt spike
+    for zc in (0.0, -0.34):
+        S.add(RoundCone(P(0, 0, zc - 0.075), P(0, 0, zc + 0.075), 0.0235 * k, 0.0235 * k), 0.003, mat="leather")
+        for dz in (-0.08, 0.08):
+            S.add(Torus(P(0, 0, zc + dz), 0.023 * k, 0.005 * k), 0.002, mat=band)
+    for z in (0.3, 0.55, 0.8):                                                                      # haft bands
+        S.add(Torus(P(0, 0, z), 0.021 * k, 0.0055 * k), 0.002, mat=band)
+    S.add(RoundCone(P(0, 0, AX - 0.16), P(0, 0, AX + 0.18), 0.03 * k, 0.026 * k), 0.004, mat=band if gold else "iron")
+    for z in (AX - 0.15, AX + 0.17):
+        S.add(Torus(P(0, 0, z), 0.031 * k, 0.007 * k), 0.002, mat=band)
+    for sy in (1, -1):                                                                              # langets
+        S.add(RoundBox(P(0, sy * 0.021, AX - 0.3), V(0.009, 0.0045, 0.16) * k, r=0.003 * k), 0.003, mat="iron")
+        for z in (AX - 0.42, AX - 0.24):
+            S.add(Sphere(P(0, sy * 0.025, z), 0.0055 * k), 0.001, mat=band)
+
+    def crescent(sx, R, zc=AX, cut_up=0.21, cut_dn=0.2):
+        c = P(-sx * 0.09, 0, zc)
+        shape = Inter(cyl_y(c, R * k), HalfSpace(P(sx * 0.014, 0, 0), V(-sx, 0, 0)), k=0.004)
+        shape = Diff(shape, Union(cyl_y(P(sx * 0.12, 0, zc + 0.38), cut_up * k), cyl_y(P(sx * 0.15, 0, zc - 0.4), cut_dn * k)),
+                     k=0.006)
+        e = sx * (R - 0.07)
+        thick = Inter(HalfSpace(P(e, 0.0, 0), norm(V(sx * 0.055, 1, 0))), HalfSpace(P(e, 0.0, 0), norm(V(sx * 0.055, -1, 0))))
+        blade = Inter(shape, Union(thick, Slab(V(0, 0, 0), V(0, 1, 0), 0.0032 * k), k=0.002), Slab(V(0, 0, 0), V(0, 1, 0), 0.014 * k))
+        S.add(blade, 0.004, mat="steel")
+        for sy in (1, -1):                                                                          # fuller ridge
+            S.add(Inter(Diff(cyl_y(c, (R - 0.06) * k), cyl_y(c, (R - 0.075) * k)), shape,
+                        Slab(P(0, sy * 0.007, 0), V(0, 1, 0), 0.0045 * k), k=0.002), 0.003, mat=band if gold else "steel")
+            for dz in (-0.08, 0.0, 0.08):
+                S.add(Sphere(P(sx * 0.045, sy * 0.012, zc + dz), 0.008 * k), 0.002, mat=band)
+    crescent(1, 0.33)
+    if gold:
+        crescent(-1, 0.27, cut_up=0.18, cut_dn=0.17)
+    else:
+        pts = [P(-0.02, 0, AX + 0.03), P(-0.11, 0, AX + 0.02), P(-0.19, 0, AX - 0.03), P(-0.24, 0, AX - 0.11), P(-0.23, 0, AX - 0.17)]
+        S.add(Chain(pts, [0.026 * k, 0.021 * k, 0.014 * k, 0.007 * k, 0.003 * k], squash=(0.42, 1.0), ref=(0, 1, 0)), 0.006,
+              mat="steel")                                                                          # hooked beak
+    z0 = AX + 0.17
+    S.add(RoundCone(P(0, 0, z0), P(0, 0, 1.62), 0.028 * k, 0.002, squash=(0.42, 1.0), ref=(0, 1, 0)), 0.006, mat="steel")
+    S.add(Ellipsoid(P(0, 0, z0 + 0.01), V(0.036, 0.024, 0.026) * k), 0.006, mat=band)
+    if gold:                                                                                        # crown collar
+        for i in range(6):
+            a = i / 6 * 2 * math.pi
+            d = V(math.cos(a), math.sin(a), 0)
+            S.add(RoundCone(P(0, 0, z0 + 0.02) + d * 0.03 * k, P(0, 0, z0 + 0.075) + d * 0.036 * k, 0.008 * k, 0.0015), 0.003,
+                  mat="bronze")
+    # long tattered pennon (crimson / bone) on the -X side under the head
+    L_ = 0.34 if not gold else 0.28
+    pen = Inter(Slab(V(0, 0, 0), V(0, 1, 0), 0.004 * k), RoundBox(P(-0.12, 0, AX - 0.18 - L_ / 2), V(0.1, 0.02, L_ / 2 + 0.04) * k,
+                                                              r=0.01 * k),
+                Union(*[Ellipsoid(P(-0.12 + dx, 0, AX - 0.1 - L_ * 0.5 + dz), V(0.04, 0.1, L_ * 0.62) * k)
+                        for dx, dz in ((-0.075, -0.03), (-0.025, 0.03), (0.03, -0.06), (0.078, 0.0))], k=0.01),
+                k=0.003)
+    S.add(Displace(pen, 0.0018, 20.0, 2, seed=43 if gold else 47), 0.004, mat="cloth")
+    lo, hi = V(-0.36 * k, -0.05 * k, -0.74 * k), V(0.4 * k, 0.05 * k, 1.64 * k)
+    nodes = {"grip_main": V(0, 0, 0), "grip_offhand": V(0, 0, -0.34 * k), "head_tip": V(0.28 * k, 0, AX * k),
+             "blade_tip": V(0, 0, 1.62 * k)}
+    return S, lo, hi, nodes
+
+
+PAL_CAPT = {
+    "patina": dict(W.PAL, steel=shaders.srgb(150, 152, 160), rust_amt=0.25, wood=shaders.srgb(58, 34, 26),
+                   bronze=shaders.srgb(176, 128, 60), cloth=shaders.srgb(140, 20, 24), leather=shaders.srgb(60, 30, 24)),
+    "oxide": dict(W.PAL, steel=shaders.srgb(160, 160, 166), rust_amt=0.15, wood=shaders.srgb(40, 28, 30),
+                  bronze=shaders.srgb(222, 170, 70), bronze_patina=shaders.srgb(110, 84, 40), cloth=shaders.srgb(214, 204, 176),
+                  leather=shaders.srgb(44, 26, 34)),
+}
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
@@ -261,6 +347,12 @@ def main():
                                       "blade_tip": V(0, 0, HB_TOP if b == "gor" else HB_HEAD + 0.32)},
                           fast=a.fast, painters={"iron": BS.p_iron}, h_hi=0.0016 if a.fast else 0.001, h_lo=0.003,
                           density=1.0)
+    for c in ("patina", "oxide"):
+        if "halberd_" + c in only:
+            meshutil.clear_scene()
+            S, lo, hi, nodes = captain_halberd_sculpt(c)
+            W.bake_weapon(S, "boss_captain_halberd_" + c, lo, hi, 3200, PAL_CAPT[c], nodes, fast=a.fast,
+                          h_hi=0.0014 if a.fast else 0.0009, h_lo=0.0025, density=1.0)
     if "ball" in only:
         meshutil.clear_scene()
         W.bake_weapon(ball_sculpt(), "boss_varkhul_ball", V(-0.24, -0.24, -0.4), V(0.24, 0.24, 0.02), 1800,

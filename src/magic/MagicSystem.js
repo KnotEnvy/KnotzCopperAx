@@ -16,6 +16,9 @@
 //   ctx.slowmo(scale, hold) · ctx.shake(t) · ctx.flash({ color, strength, duration }) · ctx.darkHold(amount) → release()
 // magic-vfx r1: game.magic.spellLight(hero, color, intensity) (caster lit by the spell), game.magic.cutIn (T3+ face
 // close-up inset, CutIn.js), Knot Surge (2 heroes cast within 0.5 s → knotSurge.js). Spell books use SpellKit.js.
+// Scripted beats (bonus-camp r4): game.magic.lock() → unlock()  (casts are no-ops while held: no MAGIC_CAST, no VFX)
+//   game.magic.cancelAll()  aborts every running cast / Knot Surge at its next wait (MAGIC_END still fires), releases
+//   their camera dramas, dark holds, spell light, cut-in and slow-mo, and scrubs all spell VFX (incl. rock fields).
 import { registries } from '../core/registries.js';
 import { EV } from '../core/EventBus.js';
 import { reportError } from '../core/log.js';
@@ -26,6 +29,7 @@ import { energyHammer } from './meshes.js';
 
 /** Canon damage each enemy takes from one cast, by tier (index 1..6; DESIGN §2). */
 export const TIER_DAMAGE = Object.freeze([0, 4, 8, 16, 24, 32, 40]);
+const CANCEL = Object.freeze({ magicCancel: true, message: 'magic cancelled' });
 export function tierDamage(tier) { return TIER_DAMAGE[Math.max(0, Math.min(TIER_DAMAGE.length - 1, tier | 0))]; }
 
 export class MagicSystem {
@@ -46,6 +50,9 @@ export class MagicSystem {
     this.cutIn = null;
     try { this.cutIn = new CutIn(game); } catch (e) { reportError('magic.cutIn', e); }
     this._recent = [];   // [{ hero, tick }] for the 2P Knot Surge window
+    this._gen = 0;       // bumped by cancelAll(): a cast's ctx.wait() from an older generation aborts the choreography
+    this._locks = 0;
+    this._dramas = new Set();
     this.surges = 0;
     // Preload a hero's spell book the moment the hero exists (tracked, so __KCA.advance waits for it).
     game.bus.on(EV.SPAWN, ({ actor } = {}) => {
@@ -93,9 +100,10 @@ export class MagicSystem {
       const out = hero && g.combat ? (g.combat.damageScale[hero.team] ?? 1) * (hero.damageMul ?? 1) : 1;
       return { level: 'magic', ...hitData, damage: out ? d / out : d };
     };
+    const gen = this._gen;
     return {
       game: g, hero, tier, damage: dmg, vfx: g.vfx, camera: g.cameraRig, combat: g.combat, bus: g.bus, rng: g.fxRng,
-      wait: (ticks) => g.wait(ticks),
+      wait: (ticks) => g.wait(ticks).then(() => { if (gen !== this._gen) throw CANCEL; }),
       enemies: ({ onScreen = true } = {}) => {
         const list = g.world.query({ team: 'enemies', filter: (e) => e.hurtable !== false });
         if (!onScreen || !g.cameraRig) return list;
@@ -108,7 +116,13 @@ export class MagicSystem {
         for (const e of this.ctx(hero, tier).enemies()) if ((!filter || filter(e)) && g.combat && g.combat.applyHit(hero, e, canon(hitData), { moveId: `magic_t${tier}` })) n++;
         return n;
       },
-      drama: (opts) => (g.cameraRig ? g.cameraRig.drama(opts) : { release() {} }),
+      drama: (opts) => {
+        if (!g.cameraRig) return { release() {} };
+        const d = g.cameraRig.drama(opts), rel = d.release;
+        this._dramas.add(d);
+        d.release = () => { this._dramas.delete(d); rel(); };
+        return d;
+      },
       darken: (amount = 0.45, seconds = 1) => { this._dark = { t: 0, dur: seconds, amount }; },
       darkHold: (amount) => this.darkHold(amount),
       slowmo: (scale, hold) => g.slowmo(scale, hold),
@@ -124,11 +138,30 @@ export class MagicSystem {
    */
   cast(hero, tier) {
     const def = hero.def && hero.def.magic;
-    if (!def || tier <= 0) return Promise.resolve();
+    if (!def || tier <= 0 || this._locks > 0) return Promise.resolve();
     const id = def.spell || hero.typeId;
     const book = registries.spells.get(id);
     if (book) return this._run(hero, def, book, tier);
     return this.game.track(this.preload([id]).then(([b]) => this._run(hero, def, b, tier)));
+  }
+
+  /** Block casts (scripted beats: camp wrap/tally). Returns unlock(); nested holds stack. */
+  lock() { this._locks++; let done = false; return () => { if (!done) { done = true; this._locks = Math.max(0, this._locks - 1); } }; }
+  get locked() { return this._locks > 0; }
+
+  /** Abort every running cast/Knot Surge and scrub what they left on screen (see header). */
+  cancelAll() {
+    const g = this.game;
+    this._gen++;
+    this._recent = [];
+    for (const d of [...this._dramas]) d.release();
+    this._dramas.clear();
+    this._dark = { t: 0, dur: 0, amount: 0 };
+    if (g.renderer) g.renderer.exposureMul = 1;
+    this._light.target = 0; this._light.cur = 0; this._light.hero = null; this.light.intensity = 0;
+    if (this.cutIn) this.cutIn.hide();
+    if (g._timeFx) { const f = g._timeFx; g._timeFx = null; g.timeScale = 1; f.resolve(); }
+    if (g.vfx && g.vfx.clear) g.vfx.clear();
   }
 
   /** Hold the world darkened until the returned release() (the stronger of overlapping holds wins). */
@@ -156,7 +189,7 @@ export class MagicSystem {
     this.active = { hero, tier: t };
     try {
       if (book && book.cast) await book.cast(this.ctx(hero, t), hero, t);
-    } catch (e) { reportError(`spell:${def.spell}`, e); }
+    } catch (e) { if (e !== CANCEL) reportError(`spell:${def.spell}`, e); }
     this.active = null;
     this.game.bus.emit(EV.MAGIC_END, { hero, tier: t });
   }
@@ -170,7 +203,7 @@ export class MagicSystem {
     try {
       const mod = await import('./knotSurge.js');
       await mod.default(this.ctx(b, Math.max(ta, tb)), a, b);
-    } catch (e) { reportError('magic.knotSurge', e); }
+    } catch (e) { if (e !== CANCEL) reportError('magic.knotSurge', e); }
   }
 
   render(alpha, frameDt) {

@@ -6,6 +6,10 @@
 // far cheaper than a compose + multiply); any change unfreezes it in the same frame, so game code that moves a
 // "static" piece later (doors, falling rubble, set pieces) is never a frame late. Objects whose matrixAutoUpdate was
 // already false (owned by other code) are never touched. &freeze=0 disables it (A/B).
+// r2d: the ROOTS are frozen too (the env group and the scene itself, via `extra`): three's updateMatrixWorld forces a
+// world-matrix multiply for a whole subtree whenever its parent recomposed, and scene.matrixAutoUpdate recomposes the
+// scene every frame → before this, every frozen piece was still re-multiplied every frame (force cascade from the
+// root; CPU profile S5 combat: updateMatrixWorld + multiplyMatrices ≈ 11 % of main-thread JS).
 const SCAN_EVERY = 30;
 // per-object freeze state lives in a WeakMap (not userData: clone()/toJSON would copy it)
 const ST = new WeakMap();
@@ -22,8 +26,9 @@ function rec(o, r) {
 }
 
 export class StaticFreeze {
-  constructor(root) {
+  constructor(root, { extra = [] } = {}) {
     this.root = root;
+    this.extra = extra;
     this.frozen = [];
     this.frame = 0;
     this.stats = { frozen: 0, unfrozen: 0 };
@@ -45,8 +50,8 @@ export class StaticFreeze {
     // 2) periodic scan: freeze pieces that stayed put for a whole scan interval (pieces that were unfrozen by motion
     //    wait progressively longer before they are frozen again, so a looping animation stops flip-flopping)
     const list = [];
-    this.root.traverse((o) => {
-      if (o === this.root || o.isSkinnedMesh || o.isBone || o.isCamera) return;
+    const visit = (o) => {
+      if (o.isSkinnedMesh || o.isBone || o.isCamera) return;
       const u = st(o);
       if (u.fz) { if (!o.matrixAutoUpdate) { list.push(o); return; } u.fz = null; } // someone re-enabled it: theirs
       if (!o.matrixAutoUpdate) return;
@@ -55,7 +60,9 @@ export class StaticFreeze {
         if (++u.wait < 1 + u.hold * 2) return;
         o.updateMatrix(); o.matrixAutoUpdate = false; u.fz = c; u.cand = null; u.wait = 0; list.push(o); this.stats.frozen++;
       } else { u.cand = rec(o, c || new Array(10)); u.wait = 0; }
-    });
+    };
+    this.root.traverse(visit);
+    for (const o of this.extra) visit(o);
     this.frozen = list;
   }
 }

@@ -244,6 +244,7 @@ export class VfxSystem {
     this.emitters.length = 0; this.timers.length = 0;
     for (const tr of this.tracked) this.group.remove(tr.obj);
     this.tracked.length = 0;
+    for (const c of this.group.children) if (c.userData.vfxReset) c.userData.vfxReset();   // persistent pools (magic rock fields)
     this.hitFlash.clear();
   }
 

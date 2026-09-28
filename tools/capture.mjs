@@ -69,6 +69,10 @@ const every = Number(opt.every || (nFrames > 12 ? Math.ceil(nFrames / 12) : 1));
 const report = { url, outDir, size: [W, H], consoleErrors: [], pageErrors: [], warnings: [], files: [], info: null, ok: false };
 const t0 = Date.now();
 
+// Machine-wide cap on concurrent headless browsers (the shared laptop crashes when they pile up).
+// KCA_CAPTURE_SLOTS overrides (default 2). Queued captures wait for a free slot.
+const { acquire } = await import('./lib/locks.mjs');
+const releaseSlot = await acquire('capture', { slots: Number(process.env.KCA_CAPTURE_SLOTS || 2), info: { what: url.slice(0, 120) } });
 const browser = await chromium.launch({
   headless: true,
   channel: 'msedge',
@@ -108,7 +112,8 @@ async function finish(code) {
   report.ok = code === 0;
   fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(report, null, 2));
   console.log(JSON.stringify({ ok: report.ok, outDir, files: report.files, pageErrors: report.pageErrors, consoleErrors: report.consoleErrors.slice(0, 15), info: report.info, seconds: report.seconds }, null, 2));
-  await browser.close();
+  try { await browser.close(); } catch {}
+  releaseSlot();
   process.exit(code);
 }
 

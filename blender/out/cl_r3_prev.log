@@ -1,0 +1,20 @@
+[cluckhorn] body sculpt 523 ops (198.4s)
+05:41.187  render           | Saved: 'D:\JavaScript Games\KnotzCopperAx\progress\shots\mounts\r3\_tile0.png'
+05:43.328  render           | Saved: 'D:\JavaScript Games\KnotzCopperAx\progress\shots\mounts\r3\_tile1.png'
+05:44.875  render           | Saved: 'D:\JavaScript Games\KnotzCopperAx\progress\shots\mounts\r3\_tile2.png'
+[sdf] polygonize h=12.00mm grid=(np.int64(111), np.int64(283), np.int64(191)) chunks=69 inside=0 coarse=0.1s fine=2.0s mesh=0.1s -> 86726 verts 86724 quads 0 tris
+[sdf] polygonize h=4.00mm grid=(np.int64(333), np.int64(197), np.int64(111)) chunks=57 inside=0 coarse=0.0s fine=0.5s mesh=0.1s -> 52922 verts 52908 quads 0 tris
+[sdf] polygonize h=4.00mm grid=(np.int64(90), np.int64(181), np.int64(99)) chunks=41 inside=0 coarse=0.0s fine=1.6s mesh=0.1s -> 39232 verts 39230 quads 0 tris
+[sdf] polygonize h=4.00mm grid=(np.int64(126), np.int64(216), np.int64(155)) chunks=58 inside=0 coarse=0.0s fine=0.7s mesh=0.1s -> 46824 verts 46846 quads 0 tris
+[sdf] polygonize h=4.00mm grid=(np.int64(39), np.int64(92), np.int64(45)) chunks=6 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 5954 verts 5952 quads 0 tris
+[sdf] polygonize h=3.00mm grid=(np.int64(124), np.int64(40), np.int64(40)) chunks=4 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 8796 verts 8792 quads 0 tris
+[sdf] polygonize h=5.00mm grid=(np.int64(161), np.int64(141), np.int64(171)) chunks=56 inside=0 coarse=0.0s fine=0.4s mesh=0.1s -> 59730 verts 59742 quads 0 tris
+[sdf] polygonize h=6.00mm grid=(np.int64(243), np.int64(176), np.int64(201)) chunks=82 inside=0 coarse=0.5s fine=16.8s mesh=0.1s -> 81664 verts 81634 quads 0 tris
+[sdf] polygonize h=6.00mm grid=(np.int64(166), np.int64(186), np.int64(159)) chunks=51 inside=0 coarse=0.2s fine=8.8s mesh=0.0s -> 30366 verts 30360 quads 0 tris
+[sdf] polygonize h=3.00mm grid=(np.int64(140), np.int64(204), np.int64(35)) chunks=14 inside=0 coarse=0.0s fine=0.1s mesh=0.0s -> 7140 verts 7128 quads 0 tris
+[sdf] polygonize h=3.00mm grid=(np.int64(140), np.int64(204), np.int64(35)) chunks=14 inside=0 coarse=0.0s fine=0.1s mesh=0.0s -> 7140 verts 7128 quads 0 tris
+[preview] wrote D:\JavaScript Games\KnotzCopperAx\progress\shots\mounts\r3\cluckhorn_clay.png
+[cluckhorn] preview -> D:\JavaScript Games\KnotzCopperAx\progress\shots\mounts\r3\cluckhorn_clay.png (299s)
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

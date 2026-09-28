@@ -6,14 +6,15 @@
 //   - a slightly higher, slightly wider base framing (bosses stand 1.35–1.6× hero height);
 //   - arena "soft walls": once a boss member has walked into the arena it cannot back further than the point where
 //     the locked camera still holds it inside the centre ~50 % (knockback/retreats stop there).
-//   const cam = bossCam(game, { lead, members, arena: [x0, x1], wallLeft = .25, wallRight = .75 }) · cam.stop()
+//   const cam = bossCam(game, { lead, members, arena: [x0, x1], wallLeft = .3, wallRight = .7 }) · cam.stop()
 //   (wall* = frame fractions the boss may reach when the camera sits at a lock end; stage 3 keeps the Wyrm Rider
 //   left of the eagle's head, a foreground prop that hid him)
 import { clamp, damp, lerp } from '../../core/math.js';
+import { fadeOccluders } from './_occluders.js';
 
 const INNER = 0.68, OUTER = 0.88, EDGE = 0.9, MAXPULL = 1.3, BIAS = 0.35;
 
-export function bossCam(game, { lead, members, arena, wallLeft = 0.25, wallRight = 0.75 } = {}) {
+export function bossCam(game, { lead, members, arena, wallLeft = 0.3, wallRight = 0.7 } = {}) {
   const rig = game.cameraRig;
   if (!rig || !rig.setMode || !lead) return { stop() {} };
   const list = () => (members ? (typeof members === 'function' ? members() : members) : (lead.members || [lead]));
@@ -22,7 +23,31 @@ export function bossCam(game, { lead, members, arena, wallLeft = 0.25, wallRight
   const probe = { ...framing };
   const inside = new WeakSet();
   let stopped = false, hwNow = null;
+  const occ = game.params && game.params.get && game.params.get('bossfade') === '0' ? null : fadeOccluders(game, { members: () => list() });
   const dt = 1 / 60;
+  const space = !(game.params && game.params.get && game.params.get('bossspace') === '0');
+  // SPACING RULE (critic r3: heroes standing in the lane in front of the boss hid it): a hero that stands between the
+  // camera and a boss member — out of that boss's attack lane (|dz| > LANE, so he could not hit it anyway) and over
+  // its screen body (|dx| < body half-width) — is eased sideways out of the boss's silhouette at ≤ PUSH m/s (like a
+  // soft body block). Heroes fighting IN the lane, grabbed or behind the boss are never moved.
+  const LANE = 0.45, PUSH = 2.6;
+  const spacing = (B, H) => {
+    const cz = game.camera ? game.camera.position.z : 99;
+    for (const m of B) {
+      const side = Math.sign(cz - m.pos.z) || 1;
+      const half = Math.max(0.75, (m.radius || 0.5) * 1.4) + 0.3 + (m.mountedOn ? 0.5 : 0);
+      for (const h of H) {
+        const dz = (h.pos.z - m.pos.z) * side;
+        if (dz < LANE || dz > 3.2 || h.mountedOn && h.mountedOn === m.mountedOn) continue;
+        const dx = h.pos.x - m.pos.x, ax = Math.abs(dx);
+        if (ax >= half) continue;
+        const lk = rig.lock, mid = lk ? (lk.xMin + lk.xMax) / 2 : m.pos.x;
+        const dir = ax > 0.05 ? Math.sign(dx) : (m.pos.x < mid ? 1 : -1);
+        const step = Math.min(half - ax, PUSH * dt * (0.4 + 0.6 * (1 - ax / half)));
+        h.pos.x += dir * step;
+      }
+    }
+  };
   const visible = (m) => m && m.alive !== false && !m.removed && (!m.view || m.view.visible !== false);
   const gone = () => {
     if (lead.token ? !lead.token.alive : lead.removed) return true;
@@ -37,6 +62,7 @@ export function bossCam(game, { lead, members, arena, wallLeft = 0.25, wallRight
       const B = list().filter(visible);
       if (!B.length) return null;
       const H = game.world.query({ kind: 'hero' }).filter((h) => h && !h.removed && h.alive !== false);
+      if (space) spacing(B, H);
       const lk = rig.lock || (arena ? { xMin: arena[0], xMax: arena[1] } : null);
       const mid = lk ? (lk.xMin + lk.xMax) / 2 : null;
       const all = [...B, ...H];
@@ -79,8 +105,11 @@ export function bossCam(game, { lead, members, arena, wallLeft = 0.25, wallRight
   const api = {
     mode, lead, members: () => list(),
     get halfWidth() { return hwNow; },
-    stop() { if (stopped) return; stopped = true; rig.clearMode(mode); if (game._bossCam === api) game._bossCam = null; },
+    occluders: occ,
+    stop() { if (stopped) return; stopped = true; if (occ) { occ.stop(); if (game.removeSystem) game.removeSystem('boss.occluders'); } rig.clearMode(mode); if (game._bossCam === api) game._bossCam = null; },
   };
+  // the fader runs as its own system: intro / drama cameras override this mode's desired() but must fade too
+  if (occ && game.addSystem) game.addSystem({ name: 'boss.occluders', order: 95, update: () => { if (stopped) return; if (gone()) { api.stop(); return; } occ.update(dt); } });
   rig.setMode(mode);
   game._bossCam = api;
   return api;

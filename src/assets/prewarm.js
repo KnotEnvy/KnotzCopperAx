@@ -24,7 +24,7 @@ import { applyCharacterLook } from '../render/characterLook.js';
 /** What each boss encounter spawns (bosses agent scripts, src/enemies/bosses/*.js). tiers:'all' = every tier. */
 const BOSS_WARM = {
   brute_brothers: { enemies: [['boss_brute', 'all'], ['ogre', 'all']] },
-  captains: { enemies: [['knight', 'all', true]] },
+  captains: { enemies: [['boss_captain', 'all', true], ['knight', 'all', true]] },
   wyrm_rider: { enemies: [['viper', 'all']], mounts: ['cinderwyrm'] },
   varkhul: { enemies: [['boss_varkhul']], gltf: ['boss_varkhul_ball'] },
   morvane: { enemies: [['boss_morvane']] },
@@ -224,6 +224,8 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
     }
     // …then the character light rig (same order as a live frame: HitFlash.scan runs before lookForActors).
     for (const a of actors) { try { if (a.kind !== 'prop' && (a.modelRoot || a.view)) applyCharacterLook(a.modelRoot || a.view, { strength: a.kind === 'mount' ? 0.9 : 1 }); } catch (e) { /* cosmetic */ } }
+    // lazily created shared spell programs (emblems: first created by a spell mid-fight) — one invisible warm draw
+    try { const EM = await import('../magic/emblems.js'); if (EM.warmMesh) { const em = EM.warmMesh(); em.position.set(f.x, 1, f.z || 0); group.add(em); } } catch (e) { reportError('prewarm.emblem', e); }
     R.scene.add(group);
     // Hidden pools (VFX, spell rock fields, cut-in panels…) compile only when first shown: show them for the warm.
     R.scene.traverse((o) => { if (!o.visible && (o.isMesh || o.isPoints || o.isLine || o.isSprite) && !o.userData.noWarm) { forced.push(o); o.visible = true; } });

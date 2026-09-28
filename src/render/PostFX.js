@@ -127,16 +127,33 @@ export const LOOK_DEFAULTS = {
 };
 
 export class PostFX {
-  constructor(renderer, scene, camera, quality) {
+  constructor(renderer, scene, camera, quality, opts = {}) {
     this.renderer = renderer;
     this.quality = quality;
     this.composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: 0 });
     this.renderPass = new RenderPass(scene, camera);
     this.composer.addPass(this.renderPass);
+    // perf-1650 r2d: optional env depth pre-pass (render/depthPrepass.js) — clear, depth-only env, then the normal
+    // colour pass without its own clear, into the same HDR target
+    const pre = this.prepass = opts.prepass || null;
+    if (pre) {
+      const rp = this.renderPass, orig = rp.render.bind(rp);
+      rp.render = (renderer, inputBuffer, outputBuffer, dt, st) => {
+        if (!pre.enabled || !pre.count || rp.renderToScreen || !rp.clearPass.enabled) return orig(renderer, inputBuffer, outputBuffer, dt, st);
+        rp.clearPass.render(renderer, inputBuffer);
+        renderer.setRenderTarget(inputBuffer);
+        pre.render(renderer, rp.scene, rp.camera);
+        rp.clearPass.enabled = false;
+        try { return orig(renderer, inputBuffer, outputBuffer, dt, st); } finally { rp.clearPass.enabled = true; }
+      };
+    }
 
     const b = LOOK_DEFAULTS.bloom;
     this.exposureFx = new ExposureEffect();
     this.bloom = new BloomEffect({ mipmapBlur: true, intensity: b.intensity, luminanceThreshold: b.threshold, luminanceSmoothing: b.smoothing, radius: b.radius, resolutionScale: quality.bloomResolution });
+    // perf-1650 r2d: the bloom LUMINANCE pass ran at full resolution (a whole extra 1080p pass) although the mip blur
+    // chain starts at half res anyway → half-res luminance (&bloomlum=1 restores full res for A/B).
+    if (this.bloom.luminancePass && this.bloom.luminancePass.resolution) this.bloom.luminancePass.resolution.scale = opts.lumScale ?? 0.5;
     this.tonemap = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
     this.grade = new GradeEffect();
     this.vignette = new VignetteEffect({ offset: LOOK_DEFAULTS.vignette.offset, darkness: LOOK_DEFAULTS.vignette.darkness });

@@ -93,14 +93,14 @@ export class MountSystem {
     if (!m || !t._seated) return undefined;
     if (!t.canBeHit || !t.canBeHit(ev)) return undefined; // the pipeline will reject it; don't unseat on a whiff
     const w = ev.hit || {};
-    if (t.kind !== 'hero') {
+    if (t.kind !== 'hero' && !t.heavyRider) {   // heavyRider (boss riders, bosses agent): hero-style soak rules
       // Enemy rider: any clean hit knocks him out of the saddle (GA); the beast is startled.
       m.hp -= ev.damage * 0.5;
       this._knockOff(t, m, ev);
       return undefined;
     }
     const lethal = t.hp - ev.damage * (1 - (m.def.soak ?? 0.5)) <= 0 && !t.godMode;
-    const big = ev.knockdown || w.knockdown || (ev.launch || 0) > 0 || ev.level === 'heavy' || ev.level === 'magic' || w.dismount || w.unblockable;
+    const big = !ev.keepSeat && (ev.knockdown || w.knockdown || (ev.launch || 0) > 0 || ev.level === 'heavy' || ev.level === 'magic' || w.dismount || w.unblockable);
     const soak = ev.damage * (m.def.soak ?? 0.5);
     m.hp -= soak;
     ev.damage -= soak;

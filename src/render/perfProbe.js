@@ -81,8 +81,10 @@ export function installPerfProbe(game, renderer) {
 
   // ---------------------------------------------------------------- overlay
   const params = game.params;
-  if (params && params.get && params.get('perf') === '1') {
-    P.gpuOn = !!ext; P.start();
+  /** On-screen overlay (&perf=1, and the in-game benchmark /?mode=bench). */
+  P.overlay = () => {
+    if (P._overlay) return; P._overlay = true;
+    P.gpuOn = !!ext; if (!P.on) P.start();
     const cv = document.createElement('canvas'); cv.width = 300; cv.height = 150;
     cv.style.cssText = 'position:fixed;left:6px;top:6px;z-index:9999;pointer-events:none;background:rgba(0,0,0,.6);font:11px monospace';
     document.body.appendChild(cv);
@@ -108,6 +110,7 @@ export function installPerfProbe(game, renderer) {
       for (let i = 0; i < s.length; i += 3) c2.fillText(s.slice(i, i + 3).join('  '), 4, 36 + (i / 3) * 12);
     };
     requestAnimationFrame(draw);
-  }
+  };
+  if (params && params.get && params.get('perf') === '1') P.overlay();
   return P;
 }

@@ -68,3 +68,18 @@ src/showcase/kinds/mount.js (turntable/attack demo + `scene=ride` sandbox), tool
 - r2.7: cinderwyrm rebuilt (23.95k). mounts_rules pass on emberdrake+cinderwyrm (progress/shots/mounts/r2/rules_*).
 - r2.8: cluckhorn rel2 good (smooth blanket, layered feathers, ruff). Rump sickle plume = jagged shards -> removed, rebuilding cl_rel3.log. ride_cluckhorn capture OK (0 errors).
 - r2.9 SHIPPED for review: contact progress/shots/mounts/r2/contact.jpg; vite 5139 stopped. Known: cluckhorn small jagged feather shards at rear edge of blanket; belly plates read as bold bands; stretch_check extreme poses cluckhorn ~100 edges (long decimated edges under blanket).
+
+## ROUND 3 (critic r2 5.17: cluckhorn plumage = torn cardboard, pinhole eye)
+- r3.0: build_mount_bake.py: job key `S_lo` (LO game mesh + skin from a smoother sculpt; HI `S` carries detail -> bake).
+  Cluckhorn body: LO = smooth body + THICK feather-group masses (neck mantle, 4 tiers hackle lobes, rump coverts, wing
+  coverts); HI = LO + ~500 fine feathers (ray_out on LO) -> normal/albedo only. Hero cards = separate closed rigid jobs
+  on hips: `wings` (5 primaries/side + rachis) and `plume` (5 rooster sickles). Eye: open lid slit (old orbit bulge
+  covered the eyeball = pinhole), eyeball r=0.046, iris/limbal ring/pupil/catchlight painter, soft red face skin in
+  p_feather (distance to eyes). Clay preview: progress/shots/mounts/r3/cluckhorn_clay.png (hackle lobes were drippy ->
+  thinner/more lobes). Emberdrake: flatter overlapping belly plates + desaturated pale belly (was mint accordion rings).
+- FAST log blender/out/cl_r3_fast.log; r2 GLB backup $TEMP/mount_cluckhorn_r2.glb.
+- r3.1: FAST cluckhorn OK: body_lo 1 component, 0 boundary/nonmanifold; stretch pose1 4 edges (was ~100), 25.0k tris;
+  eye reads (amber iris/pupil/red face). Bake misses (grey-violet blotches) where HI feathers > cage -> body ext
+  (0.045, 0.09); feathers over down region -> mat down (no brown splats on cream); plume bronze-brown not green.
+  Shot progress/shots/mounts/r3/cl_fast_close/shot.png. RELEASE running: blender/out/cl_r3_rel.log;
+  emberdrake release (belly) blender/out/em_r3_rel.log (r2 GLB backup $TEMP/mount_emberdrake_r2.glb).

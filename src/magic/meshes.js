@@ -141,6 +141,8 @@ export function rockField(vfx, kind, { glow = '#8dff9e' } = {}) {
   const f = {
     mesh, mat, list, glowV: 0,
     glow(v) { f.glowV = v; mat.emissiveIntensity = v; },
+    /** Drop every instance now (vfx.clear() calls this via mesh.userData.vfxReset). */
+    reset() { list.length = 0; mesh.count = 0; mesh.visible = false; running = false; f._em = null; },
     add(o) {
       if (list.length >= cap) list.shift();
       const inst = { x: o.pos.x, y: o.pos.y ?? 0, z: o.pos.z, s: o.scale || [1, 1, 1], yaw: o.yaw ?? vfx.rng.range(0, 6.28), tilt: o.tilt || [0, 0],
@@ -148,7 +150,8 @@ export function rockField(vfx, kind, { glow = '#8dff9e' } = {}) {
         spin: o.spin || [0, 0, 0], rot: [0, 0, 0], onLand: o.onLand, landed: false, groundY: o.groundY ?? (o.pos.y ?? 0), depth: o.sinkDepth ?? (o.scale ? o.scale[1] : 1) * 1.1,
         update: o.update || null };
       list.push(inst);
-      if (!running) { running = true; vfx.emitter(1e9, (u, dt) => f._tick(dt)); }
+      // (re)start the driver; vfx.clear() drops emitters, so a stale `running` must not strand the field frozen
+      if (!running || !vfx.emitters.includes(f._em)) { running = true; f._em = vfx.emitter(1e9, (u, dt) => f._tick(dt)); }
       return inst;
     },
     _tick(dt) {
@@ -183,6 +186,7 @@ export function rockField(vfx, kind, { glow = '#8dff9e' } = {}) {
       return true;
     },
   };
+  mesh.userData.vfxReset = () => f.reset();
   per[kind] = f;
   return f;
 }

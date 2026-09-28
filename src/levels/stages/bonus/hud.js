@@ -20,7 +20,7 @@ const CSS = `
 @keyframes kcaCampWp{0%{transform:translate(-50%,-60%) scale(.3) rotate(-8deg);opacity:0}18%{transform:translate(-50%,-100%) scale(1.25) rotate(4deg);opacity:1}35%{transform:translate(-50%,-105%) scale(1) rotate(0)}80%{opacity:1}100%{transform:translate(-50%,-190%) scale(.95);opacity:0}}
 .kca-camp .toast{position:absolute;left:50%;top:32%;transform:translateX(-50%);animation:kcaCampFl 1.4s ease-out forwards}
 .kca-camp .toast svg{height:calc(34px*var(--uiz,1))}
-.kca-camp .veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(6,4,12,.55),rgba(3,2,6,.86) 75%);opacity:0}
+.kca-camp .veil{position:absolute;inset:0;background:radial-gradient(ellipse 38% 48% at 50% 50%,rgba(6,4,12,.78),rgba(6,4,12,.5) 70%,rgba(4,3,8,.28) 100%);opacity:0}
 .kca-camp .tally{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;
   background:linear-gradient(180deg,#221a2e 0%,#130e1a 38%,#0c0910 100%);border:2px solid #7a6038;border-radius:6px;
   outline:1px solid rgba(255,216,138,.18);outline-offset:-7px;

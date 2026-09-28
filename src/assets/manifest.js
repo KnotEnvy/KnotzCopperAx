@@ -40,4 +40,6 @@ export default {
   boss_varkhul: { kind: 'character', weapon: 'boss_varkhul_flail', notes: 'Iron Chancellor, 2.6 m; ball + chain at runtime' },
   boss_brute_gor: { kind: 'character', weapon: 'boss_brute_hammer_gor', notes: 'Brute Brothers: Gor the Anvil, 3.1 m native' },
   boss_brute_mog: { kind: 'character', weapon: 'boss_brute_hammer_mog', notes: 'Brute Brothers: Mog the Butcher, 3.0 m native' },
+  boss_captain_patina: { kind: 'character', weapon: 'boss_captain_halberd_patina', notes: 'Hollow Knight Captains: Col. Patina, 3.0 m native' },
+  boss_captain_oxide: { kind: 'character', weapon: 'boss_captain_halberd_oxide', notes: 'Hollow Knight Captains: Gen. Oxide, 3.1 m native' },
 };

@@ -10,6 +10,7 @@ import { lookForActors } from './characterLook.js';
 import { installPerfProbe } from './perfProbe.js';
 import { ProgramGuard } from './programGuard.js';
 import { StaticFreeze } from './staticFreeze.js';
+import { DepthPrepass } from './depthPrepass.js';
 
 /**
  * NaN/Inf guard for every built-in material: a single NaN pixel (degenerate normal, 0/0 in a light falloff)
@@ -77,6 +78,29 @@ function assignCasterDepth(scene) {
   });
 }
 
+// Early-z for backdrops (perf-1650 r2d): the sky (renderOrder −1000) and other backdrop layers drew FIRST, shading
+// every pixel they cover even where the stage geometry later covers them (measured overdraw +~1 layer indoors). The
+// opaque backdrop block (renderOrder < 0, depth-tested) is drawn AFTER the other opaques instead, same relative order
+// (renderOrder + 100000). Depth-writing layers are order-independent; a depthWrite=false layer is only safe to move
+// when it sits at the far plane (userData.farPlane, render/Sky.js) — otherwise the stage is left untouched.
+const _ezOrig = new WeakMap();
+function applyEarlyZ(scene) {
+  const block = [];
+  let ok = true;
+  scene.traverse((o) => {
+    if (!o.material || !(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return;
+    const r = _ezOrig.has(o) ? _ezOrig.get(o) : o.renderOrder;
+    if (r >= 0) return;
+    const ms = Array.isArray(o.material) ? o.material : [o.material];
+    if (ms.some((m) => !m || m.transparent)) return;
+    if (ms.some((m) => !m.depthTest || (!m.depthWrite && !o.userData.farPlane))) ok = false;
+    block.push([o, r]);
+  });
+  for (const [o, r] of block) {
+    if (ok) { _ezOrig.set(o, r); o.renderOrder = 100000 + r; } else if (_ezOrig.has(o)) { o.renderOrder = r; _ezOrig.delete(o); }
+  }
+}
+
 export class Renderer {
   constructor(game, container) {
     installNanGuard();
@@ -84,6 +108,9 @@ export class Renderer {
     installFog();
     noiseTexture();
     this._noDepthFix = !!(game.params && game.params.get && game.params.get('depthfix') === '0');
+    this._noEarlyZ = !!(game.params && game.params.get && game.params.get('earlyz') === '0');
+    /** Env depth pre-pass (render/depthPrepass.js); &prepass=0 off. */
+    this.prepass = game.params && game.params.get && game.params.get('prepass') === '0' ? null : new DepthPrepass();
     this.game = game;
     this.container = container;
     this.quality = game.quality;
@@ -124,13 +151,14 @@ export class Renderer {
     /** Late shader programs link in the background instead of freezing the frame (render/programGuard.js). */
     this.guard = game.params.get && game.params.get('guard') === '0' ? null : new ProgramGuard(this);
     /** Static env pieces skip the per-frame matrix recompose (render/staticFreeze.js). */
-    this.freeze = game.params.get && game.params.get('freeze') === '0' ? null : new StaticFreeze(this.envGroup);
+    this.freeze = game.params.get && game.params.get('freeze') === '0' ? null : new StaticFreeze(this.envGroup, { extra: game.params.get('freeze') === 'noroot' ? [] : [this.scene] });
   }
 
   setCamera(camera) {
     this.camera = camera;
     if (!this.post) {
-      this.post = new PostFX(this.webgl, this.scene, camera, this.quality);
+      const lum = this.game.params && this.game.params.get ? Number(this.game.params.get('bloomlum')) : NaN;
+      this.post = new PostFX(this.webgl, this.scene, camera, this.quality, { lumScale: lum > 0 && lum <= 1 ? lum : 0.5, prepass: this.prepass });
       this.lighting.post = this.post;
       this.post.applyLook(this.lighting.look || {});
       if (this.perf) this.perf.wrapPasses();
@@ -223,7 +251,14 @@ export class Renderer {
     if (this.post) this.post.exposure = (this.lighting.exposure ?? 1) * (this.exposureMul ?? 1);
     if (this.freeze) { try { this.freeze.update(); } catch (e) { try { this.freeze.releaseAll(); } catch (e2) { /* ignore */ } this.freeze = null; } }
     if (this.guard) { try { this.guard.update(this.scene, this.camera, this.post && this.postEnabled && this.post.composer ? this.post.composer.inputBuffer : null, this.game.levels ? this.game.levels.stage : null); } catch (e) { /* never block a frame */ } }
-    if (!this._noDepthFix && (this._depthTick = (this._depthTick || 0) + 1) % 20 === 1) { try { assignCasterDepth(this.scene); } catch (e) { this._noDepthFix = true; } }
+    // every 20 frames, and on the SAME frame a new actor / scene child appears (r2d: a caster drawn once with three's
+    // default skinned depth variant before the 20-frame scan linked that program mid-combat)
+    const w = this.game.world, dk = (w && w.actors ? (w.actors.size ?? w.actors.length) : 0) * 4096 + this.scene.children.length;
+    const tick = (this._depthTick = (this._depthTick || 0) + 1), changed = dk !== this._depthKey;
+    this._depthKey = dk;
+    if (this.prepass && (tick % 30 === 3 || changed || this._prepassEnv !== this.envGroup.children.length)) { this._prepassEnv = this.envGroup.children.length; try { this.prepass.scan(this.envGroup); } catch (e) { this.prepass.enabled = false; } }
+    if (!this._noEarlyZ && (tick % 30 === 2 || changed)) { try { applyEarlyZ(this.scene); } catch (e) { this._noEarlyZ = true; } }
+    if (!this._noDepthFix && (tick % 20 === 1 || changed)) { try { assignCasterDepth(this.scene); } catch (e) { this._noDepthFix = true; } }
     this.webgl.info.reset();
     const pf = this.perf;
     if (pf) pf.frameBegin();

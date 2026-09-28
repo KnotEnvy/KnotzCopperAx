@@ -152,14 +152,28 @@ export function createCamp(game, env) {
     for (const [at, side, o] of H) S.schedule.push({ at: S.t + at, fn: () => spawnThief(side, o) });
     game.bus.emit('camp:wake', { why });
   };
-  // hunt over → 'wrap': freeze the fight (no new input/casts, let a spell already in flight land, cap 4 s), clear the
-  // popups, then 'tally': scrub leftover VFX, send the remaining thieves off with their loot and show the card.
-  const freezeHero = (h) => { if (!h.fsm.is('magic') && !h.fsm.is('campPose')) pose(h, 'idle'); };
+  // hunt over → 'wrap': the fight freezes at once — casts are locked (game.magic.lock) and any spell in flight is
+  // cancelled with its set pieces scrubbed (game.magic.cancelAll), heroes are held in campPose (a cast that slips in
+  // is refunded and undone), popups cleared; spilled loot drifts in. Then 'tally': thieves leave, VFX scrubbed again,
+  // the heroes are set at the fire under the veil and the card goes up over a clean camp.
+  let unlockMagic = null;
+  const freezeHero = (h) => {
+    if (h.fsm.is('magic', 'magicSelect')) { if (h._campPots != null) h.pots = Math.max(h.pots, h._campPots); pose(h, 'idle'); }
+    else if (!h.fsm.is('campPose')) pose(h, 'idle');
+    h._campPots = h.pots;
+    h.invuln = Math.max(h.invuln || 0, 2);
+  };
+  const stopMagic = () => {
+    const m = game.magic; if (!m) return;
+    if (!unlockMagic && m.lock) unlockMagic = m.lock();
+    if (m.cancelAll) m.cancelAll(); else if (game.vfx && game.vfx.clear) game.vfx.clear();
+  };
   const endHunt = () => {
     if (S.phase !== 'hunt') return;
     S.phase = 'wrap'; S.wrapT = 0; S.schedule.length = 0;
+    stopMagic();
     hud.timer(null); hud.clearPops();
-    for (const h of heroes()) freezeHero(h);
+    for (const h of heroes()) { h._campPots = h.fsm.is('magic', 'magicSelect') ? null : h.pots; freezeHero(h); }
   };
   // spilled pots/meat drift to the nearest hero (gently in the hunt, all of them in the wrap) so a kick always pays
   const magnet = (all) => {
@@ -180,20 +194,29 @@ export function createCamp(game, env) {
     const hs = heroes();
     for (const h of hs) freezeHero(h);
     if (magnet(true) > 0 && S.wrapT < 200) return;
-    // let spells in flight land and their set pieces (earth spires, bolts) clear before the card goes up
-    const casting = S.casts > 0 || (game.magic && game.magic.active) || hs.some((h) => h.fsm.is('magic')) || S.t - S.magicEnd < 80;
-    if (casting && S.wrapT < 300) return;
-    if (S.wrapT < 20) return;
+    // (cancelled spells' stray sim-tick callbacks — a late strike, a flame lick — are over well inside this beat)
+    if (S.wrapT < 60) return;
     showTally();
   };
   const showTally = () => {
     S.phase = 'tally';
-    for (const h of heroes()) pose(h, 'idle');
     // leftover thieves bolt with whatever they carry (under the veil)
     for (const e of S.live) if (!e.removed) { S.escaped += e.sack || 0; e.remove(); }
     S.live.clear();
-    if (game.vfx && game.vfx.clear) game.vfx.clear();
+    for (const p of game.world.query({ kind: 'pickup' })) if (!p.removed) p.remove();
+    stopMagic();
     hud.clearPops();
+    // the heroes back at the fire, facing in, camera home: the card reads over the camp, not over a fight
+    const hs = heroes();
+    hs.forEach((h, k) => {
+      const side = h.playerIndex ? 1 : -1;   // P1 left, P2 right (matches the HUD)
+      // flanking the card (it sits over the fire), in the firelit foreground, turned in toward the flames
+      h.pos.set(CAMP.fire.x + side * 3.5, 0, CAMP.fire.z + 1.9); h.prevPos && h.prevPos.copy(h.pos);
+      h.vel.set(0, 0, 0); h.facing = -side;
+      pose(h, 'idle', 0.05);
+    });
+    const cam = game.cameraRig;
+    if (cam) { if (cam.clearDrama) cam.clearDrama(); if (cam.snap) cam.snap(); }
     const idx = new Set(heroes().map((h) => h.playerIndex || 0));
     for (let i = 0; i < 2; i++) if (S.recovered[i] || S.meat[i] || S.stolenFrom[i]) idx.add(i);
     const rows = [...idx].sort().map((i) => ({
@@ -227,7 +250,8 @@ export function createCamp(game, env) {
   const finish = () => {
     if (S.ended) return;
     S.ended = true;
-    for (const h of heroes()) h._campFree = true;
+    for (const h of heroes()) { h._campFree = true; h._campPots = null; }
+    if (unlockMagic) { unlockMagic(); unlockMagic = null; }
     hud.hide();
     if (game.levels && game.levels.stage && game.levels.phase !== 'clear') game.levels.stageClear();
   };
@@ -268,8 +292,9 @@ export function createCamp(game, env) {
         if (left <= 0 || (idle && S.huntT > 120)) endHunt();
         magnet(false);
       } else if (S.phase === 'wrap') wrap();
+      else if (S.phase === 'tally') for (const h of heroes()) freezeHero(h);
       hud.update(dt);
     },
-    dispose() { scope.dispose(); hud.dispose(); },
+    dispose() { if (unlockMagic) { unlockMagic(); unlockMagic = null; } scope.dispose(); hud.dispose(); },
   };
 }

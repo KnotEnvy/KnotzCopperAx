@@ -36,8 +36,8 @@ ASSET = f"mount_{KIND}"
 sr = shaders.srgb
 
 PAL = {
-    'emberdrake': dict(back=sr(20, 44, 120), flank=sr(38, 96, 204), flank2=sr(30, 126, 178), belly=sr(128, 204, 190),
-                       belly_dark=sr(46, 104, 112), spine=sr(92, 170, 214), spine_tip=sr(206, 232, 240),
+    'emberdrake': dict(back=sr(20, 44, 120), flank=sr(38, 96, 204), flank2=sr(30, 126, 178), belly=sr(176, 204, 200),
+                       belly_dark=sr(72, 108, 128), spine=sr(92, 170, 214), spine_tip=sr(206, 232, 240),
                        horn=sr(222, 212, 182), horn_dark=sr(70, 66, 76), claw=sr(226, 224, 214), claw_dark=sr(44, 44, 54),
                        mouth=sr(128, 30, 44), gum=sr(176, 72, 84), teeth=sr(240, 230, 204), iris=sr(226, 52, 20),
                        iris2=sr(255, 184, 60), sclera=sr(70, 14, 10), frill=sr(96, 176, 236), frill_vein=sr(34, 84, 176),
@@ -208,9 +208,9 @@ def body_sculpt():
         dn = perp((0, -1, 0), tg)
         q = BK.ray_out(S, p, tuple(dn), r_max=0.7)
         step = 0.028 + 0.22 * r
-        c = np.array(q) - dn * 0.012
+        c = np.array(q) - dn * 0.005                               # r3: flatter, overlapping plates (were accordion rings)
         M = basis(np.array(jv((1, 0, 0))), np.array(jv(tuple(tg))))
-        S.add(Ellipsoid(jv(tuple(c)), (0.6 * r + 0.02, 0.62 * step, 0.018), M), 0.008, mat="belly")
+        S.add(Ellipsoid(jv(tuple(c)), (0.6 * r + 0.02, 0.7 * step, 0.0105), M), 0.014, mat="belly")
         belly_regions.append(Ellipsoid(jv(tuple(np.array(q))), (0.6 * r + 0.02, 1.1 * step, 0.06), M))
     for rg in belly_regions:
         S.paint_mat(rg, "belly")
@@ -431,8 +431,8 @@ def p_scale(c, pal):
 def p_belly(c, pal):
     n1 = c.noise(8.0, 3, 14)
     rgb = np.tile(pal["belly"], (c.n, 1)) * (0.92 + 0.12 * n1)[:, None]
-    rgb = shaders.mix(rgb, pal["belly_dark"], shaders.smooth01(c.cav, 0.02, 0.35) * 0.9)
-    rgb = shaders.mix(rgb, np.minimum(pal["belly"] * 1.2, 1), 0.35 * c.ridge)
+    rgb = shaders.mix(rgb, pal["belly_dark"], shaders.smooth01(c.cav, 0.03, 0.45) * 0.55)
+    rgb = shaders.mix(rgb, np.minimum(pal["belly"] * 1.15, 1), 0.25 * c.ridge)
     return shaders.out(c.n, rgb, 0.46)
 
 

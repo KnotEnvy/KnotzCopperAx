@@ -160,3 +160,28 @@ src/anim/clips/boss_*.js · blender/build_boss_*.py · public/assets/models/boss
   NEXT: a group "leash" (non-lead captain kept within ~6 m of the hero centroid) would fix s2; 1P strict-arcade full
   playthrough not re-run (only the Morvane solo probe). s4clip TTK 60.9 s, 0 errors. Vite :5147 stopped.
   progress --status built --shot r5/grid_a.png --clip r5/s4clip/clip.mp4.
+
+- S5 (2026-09-27, round 4 — critic r3 6.33: boss loses the silhouette fight in 4/5 arenas). Machine-busy rule: measure
+  with NEW tools/scenarios/boss_dom.mjs (GPU-free: projected boss/hero px-height ratio, CPU raycast grid over the boss
+  rect → visible / heroOcc / stageOcc %, mounted share, screen-x). Runner: scratchpad dom.sh <tag> <stages> (vite
+  :5147 vite.bosses.config.mjs). Baseline → progress/shots/bosses/r6/base/s<n>/boss_dom.json. s4 6-s probe: ratio
+  1.35–1.44, vis 99 %.
+- S5 checkpoint A (code written, not yet verified): boss_dom occlusion is now ANALYTIC (projected body boxes + fg
+  stage bboxes; the raycast version crashed the tab after 42 min — two stale r6/base s5/s1 captures were left running,
+  kill was not permitted). NEW _occluders.js (fg fade, compileAsync'd clones, instanced split, FX hide; bossCam owns
+  it; &bossfade=0), bossCam spacing rule (&bossspace=0) + walls 0.3/0.7, Varkhul height 2.9, wyrm rider: wyrm ×1.3,
+  heavyRider + keepSeat (MountSystem additive, logged), POISE 4 / regen 4 s, full damage in saddle, wyrm fetches her,
+  never flees. Captains: types/boss_captain.js (reach ×1.3), captains.js spawns boss_captain patina/oxide (NEEDS
+  GLBs: blender/build_boss_captains.py [preview running] + build_boss_weapons.py --only halberd_patina,halberd_oxide
+  [running, log blender/out/boss/captain_halberds.log]); manifest + prewarm entries (logged). If the captain build
+  fails: revert captains.js to 'knight' + bossScale and prewarm entry.
+- S5 checkpoint B (verified with boss_dom, 0 page/console errors): s3 wyrm rider mounted 6 % → 63–77 % (fixes: heroes
+  can't steal the loyal wyrm while she lives [bot Gorrim stole it], lastRider pinned, 1.2 s remount lock-out, POISE 8
+  knockdown hits w/ 40-tick grace), mounted ratio 2.3–2.4× hero. s4 Varkhul ratio med 1.44 → 1.55 (height 3.0);
+  fg cover of frame (unfaded fg stage bboxes) off 2.2 % avg / 8.5 % max → on 0 (fader now its own system
+  'boss.occluders' — drama/intro cams bypass desired()). s5 ratio 1.6, fx 0.33–0.5; s1 1.61. heroOcc 0.5–6 %.
+  Captain build SLOW (busy machine: one polygonize 26 min) — log blender/out/boss/captains_build.log.
+- S5 checkpoint C: stills r6/stills (views 5 total): s3 rider mounted on the ×1.3 wyrm dominates; s4 Varkhul centred;
+  s1/s5 fine. Occluders now fade to 0 then hide. Halberds DONE (boss_captain_halberd_patina/oxide.glb, 3200 tris).
+  perfbench --baseline HEAD --stages 3,4,5 --phases boss: cand est 10.1 / 23.8 / 14.2 ms vs HEAD 12.5 / 45.9 / 18.9
+  (no regression; cand includes other agents' uncommitted perf work; s4 over budget is the perf item's).

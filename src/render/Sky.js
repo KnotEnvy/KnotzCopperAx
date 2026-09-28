@@ -93,6 +93,7 @@ export class Sky {
     this.mesh.name = 'sky';
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = -1000;
+    this.mesh.userData.farPlane = true; // drawn at the far plane: safe to draw AFTER the opaques (Renderer early-z)
   }
 
   /** sky preset (see header). Unspecified zenith/horizonSun derive from top/horizon + sunColor. */

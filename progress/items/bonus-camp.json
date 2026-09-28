@@ -3,12 +3,16 @@
   "title": "Thieves' Night camp + ending sequence",
   "wave": "C",
   "status": "critic",
-  "iter": 3,
+  "iter": 4,
   "score": 6.33,
   "verdict": "FAIL",
-  "gap": "The wrap/tally freeze leaks: Gorrim enters 'magic' during wrap (2P tick 1597), and in BOTH 1P (camp2) and 2P (camp3) the tally card sits over a leftover spell set piece (a lightning-veined rock golem and green-veined crystal spikes filling the left half and ringing the heroes) under a close camera push-in, so the payoff card reads as clutter. Block casts from the start of wrap, force-despawn active spell set pieces and their geometry before the tally, and frame the heroes at the fire over a clean backdrop.",
-  "note": "Tally rebuilt: combat/VFX freeze (wrap phase), popups cleared, per-player 1P/2P stolen/recovered/meat/net/bonus table, outcome headline (THIEVES CAUGHT / SOME GOT AWAY / THEY GOT AWAY / THE CAMP HOLDS), opaque plate + veil, game-time reveal. 1P+2P camps + ending verified, 0 errors.",
+  "gap": "Tally is now clean, but the hunt it pays off is unreadable: pots kicked out of sacks are instantly spendable, so in 1P and 2P bot runs 7 of 12 hunt tiles are screen-filling Mountain's Wrath hammers / lightning / spike rings that crush the scene near-black (plus a full-screen grey whiteout frame), and the thieves and sack bursts read as tiny specks. Bank recovered pots until the tally (or lock casting during the hunt) so the camp reads as a thief chase, and keep the kick + sack-burst the loudest event on screen.",
+  "note": "r4: spell set pieces cancelled at wrap (magic.lock/cancelAll, rockField vfx.clear fix), casts blocked in wrap/tally, heroes framed at the fire over a clean camp; 1P+2P verified 0 err",
   "shots": [
+    "progress/tmp/critic-bonus-camp-r4/2p/tally.png",
+    "progress/shots/bonus-camp/r4/sheet.png",
+    "progress/shots/bonus-camp/r4/tally_2p.png",
+    "progress/shots/bonus-camp/r4/tally_1p.png",
     "progress/tmp/critic-bonus-camp-r3/2p/t32.png",
     "progress/shots/bonus-camp/r3/sheet.png",
     "progress/tmp/critic-bonus-camp-r2/2p/t29.png",
@@ -19,6 +23,8 @@
     "progress/shots/bonus-camp/r1/sheet.png"
   ],
   "clips": [
+    "progress/tmp/critic-bonus-camp-r4/burst2p/clip.mp4",
+    "progress/shots/bonus-camp/r4/clip.mp4",
     "progress/tmp/critic-bonus-camp-r3/2p/clip.mp4",
     "progress/shots/bonus-camp/r3/clip.mp4",
     "progress/tmp/critic-bonus-camp-r2/1p_clip/clip.mp4",
@@ -50,8 +56,16 @@
       "verdict": "FAIL",
       "gap": "The wrap/tally freeze leaks: Gorrim enters 'magic' during wrap (2P tick 1597), and in BOTH 1P (camp2) and 2P (camp3) the tally card sits over a leftover spell set piece (a lightning-veined rock golem and green-veined crystal spikes filling the left half and ringing the heroes) under a close camera push-in, so the payoff card reads as clutter. Block casts from the start of wrap, force-despawn active spell set pieces and their geometry before the tally, and frame the heroes at the fire over a clean backdrop.",
       "shot": "progress/tmp/critic-bonus-camp-r3/2p/t32.png"
+    },
+    {
+      "t": "2026-09-28T02:34:48.452Z",
+      "iter": 4,
+      "score": 6.33,
+      "verdict": "FAIL",
+      "gap": "Tally is now clean, but the hunt it pays off is unreadable: pots kicked out of sacks are instantly spendable, so in 1P and 2P bot runs 7 of 12 hunt tiles are screen-filling Mountain's Wrath hammers / lightning / spike rings that crush the scene near-black (plus a full-screen grey whiteout frame), and the thieves and sack bursts read as tiny specks. Bank recovered pots until the tally (or lock casting during the hunt) so the camp reads as a thief chase, and keep the kick + sack-burst the loudest event on screen.",
+      "shot": "progress/tmp/critic-bonus-camp-r4/2p/tally.png"
     }
   ],
   "created": "2026-09-27T04:40:37.692Z",
-  "updated": "2026-09-27T14:19:09.831Z"
+  "updated": "2026-09-28T02:34:48.452Z"
 }

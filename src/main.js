@@ -88,6 +88,9 @@ async function boot() {
     else if (mode === 'showcase') {
       const S = await safeImport(() => import('./showcase/Showcase.js'), 'showcase');
       if (S) await S.runShowcase(game, params.what, params);
+    } else if (mode === 'bench') { // perf-1650: in-game benchmark (render/bench.js)
+      const B = await safeImport(() => import('./render/bench.js'), 'bench');
+      if (B) await B.startBench(game, params);
     } else if (game.flow) await game.flow.go('title');
   } catch (e) { reportError(`mode:${mode}`, e); }
 

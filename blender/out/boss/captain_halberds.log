@@ -1,0 +1,56 @@
+03:22.672  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+[pipe] cycles device: OPTIX
+[pipe] [sdf] polygonize h=0.90mm grid=(np.int64(1276), np.int64(176), np.int64(3976)) chunks=2064 inside=0 coarse=125.6s fine=598.0s mesh=14.8s -> 2138546 verts 2138548 quads 0 tris
+[pipe] boss_captain_halberd_patina_hi: attrs 110.2s
+[pipe] [sdf] polygonize h=2.50mm grid=(np.int64(466), np.int64(69), np.int64(1437)) chunks=314 inside=0 coarse=0.9s fine=43.8s mesh=1.2s -> 275538 verts 275532 quads 0 tris
+[pipe] boss_captain_halberd_patina_lo: dropped 2 islands < 41 verts (16 verts); 1 components kept
+[pipe] boss_captain_halberd_patina_lo: 3200 tris
+[pipe] boss_captain_halberd_patina_lo: dropped 0 islands < 20 verts (0 verts); 1 components kept
+[pipe] geom QA boss_captain_halberd_patina_lo: {"components": 1, "smallest_component_verts": 1602, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.01789, "validate_repaired": false}
+[pipe] shape atlas: true UV coverage 47.8%
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT boss_captain_halberd_patina_lo <- ['boss_captain_halberd_patina_hi'] 70.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT boss_captain_halberd_patina_lo <- ['boss_captain_halberd_patina_hi'] 59.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT boss_captain_halberd_patina_lo <- ['boss_captain_halberd_patina_hi'] 113.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL boss_captain_halberd_patina_lo <- ['boss_captain_halberd_patina_hi'] 146.0s
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+21:16:05 | INFO: Starting glTF 2.0 export
+21:16:05 | INFO: Extracting primitive: boss_captain_halberd_patina_lo
+21:16:08 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+21:16:13 | INFO: Primitives created: 1
+21:16:14 | INFO: Finished glTF 2.0 export in 8.894171953201294 s
+
+[pipe] exported D:\JavaScript Games\KnotzCopperAx\public\assets\models\boss_captain_halberd_patina.glb (0.66 MB)
+[pipe] DONE D:\JavaScript Games\KnotzCopperAx\public\assets\models\boss_captain_halberd_patina.glb 3200 tris 2422s qa={'components': 1, 'smallest_component_verts': 1602, 'boundary_edges': 0, 'nonmanifold_edges': 0, 'flipped_edges': 0, 'degenerate_faces': 0, 'signed_volume_m3': 0.01789, 'validate_repaired': False}
+[pipe] cycles device: OPTIX
+[pipe] [sdf] polygonize h=0.90mm grid=(np.int64(1276), np.int64(176), np.int64(3976)) chunks=2138 inside=0 coarse=29.8s fine=1337.4s mesh=10.8s -> 2297272 verts 2297272 quads 0 tris
+[pipe] boss_captain_halberd_oxide_hi: attrs 92.0s
+[pipe] [sdf] polygonize h=2.50mm grid=(np.int64(466), np.int64(69), np.int64(1437)) chunks=310 inside=0 coarse=1.1s fine=70.3s mesh=0.7s -> 295586 verts 295586 quads 0 tris
+[pipe] boss_captain_halberd_oxide_lo: dropped 0 islands < 41 verts (0 verts); 1 components kept
+[pipe] boss_captain_halberd_oxide_lo: 3200 tris
+[pipe] boss_captain_halberd_oxide_lo: dropped 0 islands < 20 verts (0 verts); 1 components kept
+[pipe] geom QA boss_captain_halberd_oxide_lo: {"components": 1, "smallest_component_verts": 1600, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.01952, "validate_repaired": false}
+[pipe] shape atlas: true UV coverage 50.3%
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT boss_captain_halberd_oxide_lo <- ['boss_captain_halberd_oxide_hi'] 541.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT boss_captain_halberd_oxide_lo <- ['boss_captain_halberd_oxide_hi'] 654.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT boss_captain_halberd_oxide_lo <- ['boss_captain_halberd_oxide_hi'] 173.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL boss_captain_halberd_oxide_lo <- ['boss_captain_halberd_oxide_hi'] 35.1s
+22:25:47 | INFO: Starting glTF 2.0 export
+22:25:47 | INFO: Extracting primitive: boss_captain_halberd_oxide_lo
+22:26:11 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+22:26:19 | INFO: Primitives created: 1
+22:26:19 | INFO: Finished glTF 2.0 export in 32.74275994300842 s
+
+[pipe] exported D:\JavaScript Games\KnotzCopperAx\public\assets\models\boss_captain_halberd_oxide.glb (0.72 MB)
+[pipe] DONE D:\JavaScript Games\KnotzCopperAx\public\assets\models\boss_captain_halberd_oxide.glb 3200 tris 4205s qa={'components': 1, 'smallest_component_verts': 1600, 'boundary_edges': 0, 'nonmanifold_edges': 0, 'flipped_edges': 0, 'degenerate_faces': 0, 'signed_volume_m3': 0.01952, 'validate_repaired': False}
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

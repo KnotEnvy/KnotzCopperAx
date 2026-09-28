@@ -2,8 +2,8 @@
   "id": "bosses",
   "title": "Bosses: Brute Brothers → Morvane Deathcoil",
   "wave": "B",
-  "status": "critic",
-  "iter": 3,
+  "status": "building",
+  "iter": 4,
   "score": 6.33,
   "verdict": "FAIL",
   "gap": "Boss loses the silhouette fight mid-battle in 4 of 5 arenas: S2 Captains are stock 2.5 m knights (1.28x hero) with a foreground turtle claw over the arena; S3 Wyrm Rider fights dismounted at 2.37 m (1.2x hero) while the wyrm idles half off the left edge; S4 Varkhul is buried behind heroes and a foreground brazier covering ~30% of frame through the rally; S5 Morvane is stacked with both heroes in the left third. Give every boss a >=1.5x-hero silhouette that stays readable (keep the rider mounted / real captain art, fade foreground occluders inside the boss lock, bias heroes off the boss's screen position).",
@@ -51,5 +51,5 @@
     }
   ],
   "created": "2026-09-26T15:13:12.732Z",
-  "updated": "2026-09-27T15:50:16.079Z"
+  "updated": "2026-09-28T00:00:43.052Z"
 }

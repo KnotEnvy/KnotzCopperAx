@@ -5,38 +5,60 @@
     0.33
   ],
   "asset": "mount_cluckhorn",
-  "res": 2048,
-  "fast": false,
+  "res": 1024,
+  "fast": true,
   "parts": {
-    "body": 15370,
+    "body": 14300,
+    "wings": 1300,
+    "plume": 700,
     "beak": 1900,
     "jaw": 496,
     "eyes": 300,
     "club": 1998,
-    "saddle": 2166,
-    "collar": 1098,
+    "saddle": 2162,
+    "collar": 1100,
     "claw_L": 380,
     "claw_R": 380
   },
   "geom_qa": {
     "body": {
       "components": 1,
-      "smallest_component_verts": 7575,
+      "smallest_component_verts": 7152,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 1.06628,
+      "signed_volume_m3": 1.06736,
+      "validate_repaired": false
+    },
+    "wings": {
+      "components": 8,
+      "smallest_component_verts": 69,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00493,
+      "validate_repaired": false
+    },
+    "plume": {
+      "components": 1,
+      "smallest_component_verts": 352,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.01761,
       "validate_repaired": false
     },
     "beak": {
       "components": 4,
-      "smallest_component_verts": 32,
+      "smallest_component_verts": 31,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00821,
+      "signed_volume_m3": 0.00824,
       "validate_repaired": false
     },
     "jaw": {
@@ -51,12 +73,12 @@
     },
     "eyes": {
       "components": 2,
-      "smallest_component_verts": 69,
+      "smallest_component_verts": 75,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
-      "degenerate_faces": 12,
-      "signed_volume_m3": 0.00037,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00078,
       "validate_repaired": false
     },
     "club": {
@@ -71,22 +93,22 @@
     },
     "saddle": {
       "components": 3,
-      "smallest_component_verts": 36,
+      "smallest_component_verts": 38,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.0326,
+      "signed_volume_m3": 0.03261,
       "validate_repaired": false
     },
     "collar": {
       "components": 1,
-      "smallest_component_verts": 551,
+      "smallest_component_verts": 552,
       "boundary_edges": 0,
-      "nonmanifold_edges": 1,
+      "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00947,
+      "signed_volume_m3": 0.00999,
       "validate_repaired": false
     },
     "claw_L": {
@@ -111,10 +133,10 @@
     }
   },
   "device": "OPTIX",
-  "uv_fill": 0.29800038020182484,
-  "tris": 24088,
-  "stretch_worst": 122,
+  "uv_fill": 0.2868681591051221,
+  "tris": 25016,
+  "stretch_worst": 4,
   "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\mount_cluckhorn.glb",
-  "glb_mb": 4.71,
-  "seconds": 906
+  "glb_mb": 2.54,
+  "seconds": 1405
 }

@@ -1,5 +1,9 @@
 [
   {
+    "t": "2026-09-27T23:59:12.833Z",
+    "msg": "Perf measurement redesigned (user): no solo runs — deterministic budgets + interleaved min-of-N GPU timer A/B normalized by a calibration kernel + in-game ?mode=bench. Parallel agents resume."
+  },
+  {
     "t": "2026-09-27T20:09:39.580Z",
     "msg": "B19: perf r2 running SOLO (no parallel agents → no thermal throttling) with authority over scenery/spell/UI costs; target 60 fps @1080p High. Bosses r4 + camp r4 follow after perf QA."
   },

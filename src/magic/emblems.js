@@ -233,3 +233,13 @@ export function warmEmblems(vfx) {
   const m = emblem(vfx, 'pillar', { pos: { x: cam.position.x, y: cam.position.y, z: cam.position.z - 3 }, size: [0.01, 0.01], life: 0.05, intensity: 0 });
   if (m) m.material.uniforms.uA.value = 0;
 }
+
+/** Prewarm (assets/prewarm.js, perf-1650): an invisible mesh (uA = 0) using the shared emblem program, so the first
+ *  emblem of a fight (a bot's Seraphine phoenix) does not link its program mid-combat. */
+export function warmMesh() {
+  const mat = baseMaterial().clone();
+  mat.uniforms.uA.value = 0;
+  const m = new THREE.Mesh(_geo, mat);
+  m.frustumCulled = false; m.renderOrder = 17; m.name = 'emblem_warm'; m.scale.setScalar(0.01);
+  return m;
+}

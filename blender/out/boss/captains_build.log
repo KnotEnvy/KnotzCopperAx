@@ -1,0 +1,112 @@
+04:15.656  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+[pipe] cycles device: OPTIX
+[pipe] GridSDF (np.int64(459), np.int64(273), np.int64(273)) h=3.5mm (137 MB)
+[pipe] body grid SDF 400.7s
+[pipe] sculpts ready 632.7s
+[pipe] [sdf] polygonize h=2.80mm grid=(np.int64(642), np.int64(371), np.int64(809)) chunks=595 inside=0 coarse=10.2s fine=379.2s mesh=3.4s -> 819546 verts 819462 quads 0 tris
+[pipe] body_hi: attrs 58.0s
+[pipe] body_hi: dropped 23 islands < 105 verts (906 verts); 19 components kept
+[pipe] [sdf] polygonize h=1.10mm grid=(np.int64(319), np.int64(319), np.int64(319)) chunks=151 inside=0 coarse=0.9s fine=19.3s mesh=0.4s -> 157166 verts 157166 quads 0 tris
+[pipe] hand_hi_L: attrs 2.9s
+[pipe] [sdf] polygonize h=1.10mm grid=(np.int64(319), np.int64(319), np.int64(319)) chunks=151 inside=0 coarse=0.7s fine=26.6s mesh=0.4s -> 157140 verts 157140 quads 0 tris
+[pipe] hand_hi_R: attrs 8.0s
+[pipe] [sdf] polygonize h=2.00mm grid=(np.int64(309), np.int64(347), np.int64(395)) chunks=164 inside=0 coarse=8.4s fine=51.5s mesh=0.4s -> 145084 verts 145080 quads 0 tris
+[pipe] kilt_hi: attrs 2.9s
+[pipe] [sdf] polygonize h=2.00mm grid=(np.int64(489), np.int64(310), np.int64(559)) chunks=374 inside=0 coarse=16.6s fine=345.0s mesh=1.9s -> 431388 verts 431386 quads 0 tris
+[pipe] cape_hi: attrs 9.8s
+[pipe] [sdf] polygonize h=1.40mm grid=(np.int64(609), np.int64(810), np.int64(688)) chunks=872 inside=9 coarse=9.1s fine=1548.3s mesh=45.4s -> 771128 verts 771122 quads 0 tris
+[pipe] helm_patina_hi: attrs 41.6s
+[pipe] helm_patina_hi: dropped 1 islands < 264 verts (202 verts); 7 components kept
+[pipe] [sdf] polygonize h=1.40mm grid=(np.int64(609), np.int64(609), np.int64(609)) chunks=327 inside=0 coarse=82.1s fine=1174.2s mesh=4.4s -> 487972 verts 484560 quads 0 tris
+[pipe] pauldron_patina_L_hi: attrs 192.4s
+[pipe] pauldron_patina_L_hi: dropped 1702 islands < 264 verts (27420 verts); 5 components kept
+[pipe] [sdf] polygonize h=1.40mm grid=(np.int64(609), np.int64(609), np.int64(609)) chunks=321 inside=0 coarse=60.1s fine=358.4s mesh=0.4s -> 488114 verts 484704 quads 0 tris
+[pipe] pauldron_patina_R_hi: attrs 13.7s
+[pipe] pauldron_patina_R_hi: dropped 1701 islands < 264 verts (27388 verts); 5 components kept
+[pipe] [sdf] polygonize h=1.40mm grid=(np.int64(609), np.int64(810), np.int64(688)) chunks=587 inside=9 coarse=3.2s fine=100.5s mesh=0.4s -> 570078 verts 570064 quads 0 tris
+[pipe] helm_oxide_hi: attrs 8.0s
+[pipe] helm_oxide_hi: dropped 0 islands < 264 verts (0 verts); 7 components kept
+[pipe] [sdf] polygonize h=1.40mm grid=(np.int64(609), np.int64(609), np.int64(609)) chunks=341 inside=0 coarse=16.6s fine=265.9s mesh=1.3s -> 524546 verts 521120 quads 0 tris
+[pipe] pauldron_oxide_L_hi: attrs 31.2s
+[pipe] pauldron_oxide_L_hi: dropped 1707 islands < 264 verts (26722 verts); 7 components kept
+[pipe] [sdf] polygonize h=1.40mm grid=(np.int64(609), np.int64(609), np.int64(609)) chunks=338 inside=0 coarse=33.1s fine=965.0s mesh=1.5s -> 524518 verts 521088 quads 0 tris
+[pipe] pauldron_oxide_R_hi: attrs 51.5s
+[pipe] pauldron_oxide_R_hi: dropped 1709 islands < 264 verts (26682 verts); 7 components kept
+[pipe] [sdf] polygonize h=1.40mm grid=(np.int64(752), np.int64(524), np.int64(667)) chunks=556 inside=0 coarse=74.8s fine=186.4s mesh=0.5s -> 583982 verts 583968 quads 0 tris
+[pipe] mantle_hi: attrs 11.3s
+[pipe] mantle_hi: dropped 0 islands < 264 verts (0 verts); 14 components kept
+[pipe] HI meshes 6691.6s
+[pipe] [sdf] polygonize h=3.60mm grid=(np.int64(501), np.int64(291), np.int64(632)) chunks=343 inside=0 coarse=1.2s fine=29.8s mesh=0.3s -> 494196 verts 494114 quads 0 tris
+[pipe] body_lo: dropped 22 islands < 64 verts (574 verts); 19 components kept
+[pipe]   region decimate body_lo: 45776 -> ~300 (mesh 987168 -> 941692)
+[pipe] body_lo: 9600 tris
+[pipe] [sdf] polygonize h=1.80mm grid=(np.int64(198), np.int64(198), np.int64(198)) chunks=73 inside=0 coarse=0.0s fine=1.4s mesh=0.0s -> 58560 verts 58560 quads 0 tris
+[pipe] hand_lo_L: 560 tris
+[pipe] [sdf] polygonize h=1.80mm grid=(np.int64(198), np.int64(198), np.int64(198)) chunks=75 inside=0 coarse=0.0s fine=1.1s mesh=0.0s -> 58534 verts 58534 quads 0 tris
+[pipe] hand_lo_R: 560 tris
+[pipe] [sdf] polygonize h=3.00mm grid=(np.int64(209), np.int64(234), np.int64(266)) chunks=88 inside=0 coarse=0.2s fine=5.4s mesh=0.0s -> 64438 verts 64434 quads 0 tris
+[pipe] kilt_lo: 900 tris
+[pipe] [sdf] polygonize h=3.00mm grid=(np.int64(329), np.int64(210), np.int64(376)) chunks=154 inside=0 coarse=1.1s fine=27.8s mesh=0.1s -> 191934 verts 191932 quads 0 tris
+[pipe] cape_lo: 1500 tris
+[pipe] [sdf] polygonize h=2.60mm grid=(np.int64(333), np.int64(440), np.int64(375)) chunks=253 inside=0 coarse=0.2s fine=12.8s mesh=0.1s -> 222652 verts 222646 quads 0 tris
+[pipe] helm_patina_lo: dropped 1 islands < 57 verts (52 verts); 7 components kept
+[pipe] helm_patina_lo: 2600 tris
+[pipe] [sdf] polygonize h=2.60mm grid=(np.int64(333), np.int64(333), np.int64(333)) chunks=111 inside=0 coarse=1.5s fine=38.1s mesh=0.1s -> 138406 verts 137164 quads 0 tris
+[pipe] pauldron_patina_L_lo: dropped 619 islands < 57 verts (5824 verts); 4 components kept
+[pipe] pauldron_patina_L_lo: 950 tris
+[pipe] [sdf] polygonize h=2.60mm grid=(np.int64(333), np.int64(333), np.int64(333)) chunks=100 inside=0 coarse=1.5s fine=34.4s mesh=0.0s -> 138416 verts 137234 quads 0 tris
+[pipe] pauldron_patina_R_lo: dropped 590 islands < 57 verts (5628 verts); 4 components kept
+[pipe] pauldron_patina_R_lo: 950 tris
+[pipe] [sdf] polygonize h=2.60mm grid=(np.int64(333), np.int64(440), np.int64(375)) chunks=179 inside=0 coarse=0.2s fine=10.0s mesh=0.1s -> 164640 verts 164626 quads 0 tris
+[pipe] helm_oxide_lo: dropped 0 islands < 57 verts (0 verts); 7 components kept
+[pipe] helm_oxide_lo: 2600 tris
+[pipe] [sdf] polygonize h=2.60mm grid=(np.int64(333), np.int64(333), np.int64(333)) chunks=115 inside=0 coarse=1.6s fine=37.8s mesh=0.1s -> 149080 verts 147840 quads 0 tris
+[pipe] pauldron_oxide_L_lo: dropped 614 islands < 57 verts (5764 verts); 7 components kept
+[pipe] pauldron_oxide_L_lo: 950 tris
+[pipe] [sdf] polygonize h=2.60mm grid=(np.int64(333), np.int64(333), np.int64(333)) chunks=111 inside=0 coarse=1.5s fine=36.6s mesh=0.1s -> 149146 verts 147906 quads 0 tris
+[pipe] pauldron_oxide_R_lo: dropped 615 islands < 57 verts (5752 verts); 6 components kept
+[pipe] pauldron_oxide_R_lo: 950 tris
+[pipe] [sdf] polygonize h=2.60mm grid=(np.int64(409), np.int64(286), np.int64(363)) chunks=211 inside=0 coarse=2.3s fine=38.6s mesh=0.1s -> 168996 verts 168976 quads 0 tris
+[pipe] mantle_lo: dropped 1 islands < 57 verts (8 verts); 16 components kept
+[pipe] mantle_lo: 1600 tris
+[pipe] [sdf] polygonize h=1.50mm grid=(np.int64(73), np.int64(24), np.int64(24)) chunks=2 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 1996 verts 1992 quads 0 tris
+[pipe] glow_lo_patina: 100 tris
+[pipe] [sdf] polygonize h=1.50mm grid=(np.int64(73), np.int64(24), np.int64(24)) chunks=2 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 1996 verts 1992 quads 0 tris
+[pipe] glow_lo_oxide: 100 tris
+[pipe] body_lo: dropped 2 islands < 24 verts (37 verts); 17 components kept
+[pipe] hand_lo_L: dropped 0 islands < 24 verts (0 verts); 1 components kept
+[pipe] hand_lo_R: dropped 0 islands < 24 verts (0 verts); 1 components kept
+[pipe] kilt_lo: dropped 0 islands < 24 verts (0 verts); 2 components kept
+[pipe] cape_lo: dropped 0 islands < 24 verts (0 verts); 1 components kept
+[pipe] helm_patina_lo: dropped 6 islands < 24 verts (19 verts); 1 components kept
+[pipe] pauldron_patina_L_lo: dropped 3 islands < 24 verts (9 verts); 1 components kept
+[pipe] pauldron_patina_R_lo: dropped 3 islands < 24 verts (9 verts); 1 components kept
+[pipe] helm_oxide_lo: dropped 6 islands < 24 verts (20 verts); 1 components kept
+[pipe] pauldron_oxide_L_lo: dropped 6 islands < 24 verts (18 verts); 1 components kept
+[pipe] pauldron_oxide_R_lo: dropped 5 islands < 24 verts (22 verts); 1 components kept
+[pipe] mantle_lo: dropped 12 islands < 24 verts (137 verts); 4 components kept
+[pipe] geom QA body_lo: {"components": 17, "smallest_component_verts": 32, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.21461, "validate_repaired": false}
+[pipe] geom QA hand_lo_L: {"components": 1, "smallest_component_verts": 280, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00195, "validate_repaired": false}
+[pipe] geom QA hand_lo_R: {"components": 1, "smallest_component_verts": 280, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00195, "validate_repaired": false}
+[pipe] geom QA kilt_lo: {"components": 2, "smallest_component_verts": 215, "boundary_edges": 2, "nonmanifold_edges": 2, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00227, "validate_repaired": false}
+[pipe] geom QA cape_lo: {"components": 1, "smallest_component_verts": 752, "boundary_edges": 2, "nonmanifold_edges": 1, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00764, "validate_repaired": false}
+[pipe] geom QA helm_patina_lo: {"components": 1, "smallest_component_verts": 1285, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.02483, "validate_repaired": false}
+[pipe] geom QA pauldron_patina_L_lo: {"components": 1, "smallest_component_verts": 470, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.0039, "validate_repaired": false}
+[pipe] geom QA pauldron_patina_R_lo: {"components": 1, "smallest_component_verts": 468, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00389, "validate_repaired": false}
+[pipe] geom QA helm_oxide_lo: {"components": 1, "smallest_component_verts": 1294, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.02371, "validate_repaired": false}
+[pipe] geom QA pauldron_oxide_L_lo: {"components": 1, "smallest_component_verts": 469, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00414, "validate_repaired": false}
+[pipe] geom QA pauldron_oxide_R_lo: {"components": 1, "smallest_component_verts": 463, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00415, "validate_repaired": false}
+[pipe] geom QA mantle_lo: {"components": 4, "smallest_component_verts": 24, "boundary_edges": 4, "nonmanifold_edges": 2, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00909, "validate_repaired": false}
+[pipe] LO meshes 381.4s tris={'body': 9534, 'hand_L': 560, 'hand_R': 560, 'kilt': 899, 'cape': 1499, 'helm_patina': 2586, 'pauldron_patina_L': 944, 'pauldron_patina_R': 944, 'helm_oxide': 2584, 'pauldron_oxide_L': 938, 'pauldron_oxide_R': 926, 'mantle': 1344}
+[pipe] skin body_lo: sdf, 21 bones, 4801 verts
+[pipe] skin hand_lo_L: sdf, 2 bones, 280 verts
+[pipe] skin hand_lo_R: sdf, 2 bones, 280 verts
+[pipe] skin kilt_lo: sdf, 11 bones, 454 verts
+[pipe] skin cape_lo: sdf, 11 bones, 752 verts
+[pipe] skin mantle_lo: sdf, 4 bones, 681 verts
+[pipe] skinning 1.5s
+[pipe] region_unwrap body_lo: 22 regions, 1048 seam edges
+[pipe] body_lo: re-charted 2091 folded faces (1054 overlapping)
+[pipe] body_lo: re-charted 13 folded faces (2 overlapping)
+[pipe] body_lo: re-charted 12 folded faces (2 overlapping)
+[pipe] UV charts 8.0s

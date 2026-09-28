@@ -92,7 +92,9 @@ def ray_out(S, c_js, d_js, r_max=0.6):
 
 def bake_build(asset, arm, jobs, painters, pal, fast=False, extra=None, stretch_poses=(), out_glb=None, report=None):
     """jobs: [dict(key, S, h_hi, h_lo, tris, bind=('skin', allowed[, overrides]) | ('rigid', bone), sym=True,
-    uv=(angle, density), ext=(extrusion, max_ray), lo=None, hi=None, islands=True)] -> exported GLB path."""
+    uv=(angle, density), ext=(extrusion, max_ray), lo=None, hi=None, islands=True, S_lo=None)] -> exported GLB path.
+    S_lo (r3): a separate, smoother sculpt for the LO game mesh + skin weights (e.g. feather-group masses only) while
+    the HI bake source S carries the fine detail (individual feathers) -> detail lives in the normal/albedo maps."""
     T0 = time.time()
     res = 1024 if fast else 2048
     rep = report if report is not None else {}
@@ -107,7 +109,7 @@ def bake_build(asset, arm, jobs, painters, pal, fast=False, extra=None, stretch_
         if j.get("islands", True):
             charkit.drop_islands(o, j["h_hi"], min_verts=40)
         his[k] = o
-        lp = pipeline.lowpoly(S, k + "_lo", j["h_lo"], j["tris"], lo, hi, symmetry=j.get("sym", True),
+        lp = pipeline.lowpoly(j.get("S_lo") or S, k + "_lo", j["h_lo"], j["tris"], lo, hi, symmetry=j.get("sym", True),
                               smooth=j.get("smooth", 0))
         if j.get("islands", True):
             charkit.drop_islands(lp, j["h_lo"], min_verts=24)
@@ -119,7 +121,7 @@ def bake_build(asset, arm, jobs, painters, pal, fast=False, extra=None, stretch_
     for j in jobs:
         k, b = j["key"], j["bind"]
         if b[0] == "skin":
-            skin.skin(los[k], arm, method="sdf", S=j["S"], allowed=b[1], overrides=b[2] if len(b) > 2 else (),
+            skin.skin(los[k], arm, method="sdf", S=j.get("S_lo") or j["S"], allowed=b[1], overrides=b[2] if len(b) > 2 else (),
                       power=4.0, smooth=5, restrict=False)
         else:
             charkit.rigid_bind(los[k], arm, b[1])
@@ -173,5 +175,5 @@ def preview(asset, jobs, out_png, views, colors):
     from lib import preview as pv
     pv.setup_workbench("MATERIAL")
     for j in jobs:
-        charkit.mesh_sculpt(j["S"], j["key"], j.get("h_prev", j["h_lo"]), j.get("lo"), j.get("hi"), colors=colors)
+        charkit.mesh_sculpt(j.get("S_lo") or j["S"], j["key"], j.get("h_prev", j["h_lo"]), j.get("lo"), j.get("hi"), colors=colors)
     pv.render_views(out_png, views, res=(900, 700))

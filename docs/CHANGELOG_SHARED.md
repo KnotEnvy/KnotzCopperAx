@@ -112,3 +112,31 @@
   title/sub) — restarts its animation instead of building a second one.
 - `src/game/StageRunner.js` (integration): passes the stage card text/number to `prewarmStage({ card })`.
 - `src/ui/styles.js`: will-change on `.kca-card`, `.kca-card .main`, `.kca-boss .txt`, `.kca-combo .n/.r`.
+
+## perf-1650 round 2 (cont.) — perfbench + in-game benchmark
+- `src/main.js` (foundation): new URL mode `?mode=bench` → `render/bench.js` `startBench(game, params)` (safeImport,
+  additive `else if` branch; no other routing changed).
+
+## bonus-camp round 4 — magic lock / cancel API (camp wrap/tally leak fix)
+- `src/magic/MagicSystem.js` (magic-vfx): additive `game.magic.lock()` → `unlock()` (+ `locked` getter; `cast()` is a
+  no-op while held) and `game.magic.cancelAll()` (generation bump: a running cast/Knot Surge aborts at its next
+  `ctx.wait` via an internal CANCEL sentinel — not reported as an error, MAGIC_END still fires; releases the casts' camera
+  dramas (ctx.drama now records its handles), dark hold/exposure, spell light, cut-in, slow-mo; then `vfx.clear()`).
+  No behaviour change unless called (only camp.js calls it).
+- `src/magic/meshes.js` (magic-vfx): rockField gets `reset()` (exposed as `mesh.userData.vfxReset`) and restarts its
+  driver emitter if `vfx.clear()` dropped it. BUG FIXED: vfx.clear() used to strand a live rock field (Mountain's Wrath
+  fist, spike rings) frozen on screen forever, and later adds never ticked.
+- `src/vfx/VfxSystem.js` (vfx-hitfx): `clear()` also calls `userData.vfxReset()` on group children that define it (1 line).
+
+## 2026-09-27 — bosses (round 4)
+- src/mounts/MountSystem.js `_preHit`: additive opt-ins — an enemy rider with `heavyRider = true` uses the HERO rider
+  rules (soak, only big hits unseat) instead of "any clean hit knocks him off"; `ev.keepSeat = true` (set by an
+  earlier preHit hook) marks a hit as not big. Nothing sets either except src/enemies/bosses/wyrm_rider.js.
+- src/assets/manifest.js: + boss_captain_patina / boss_captain_oxide (weapons boss_captain_halberd_patina/oxide).
+- src/assets/prewarm.js BOSS_WARM.captains: + ['boss_captain', 'all', true] (the captains' new boss bodies).
+- Boss-lock foreground occluder fade (src/enemies/bosses/_occluders.js, started by the boss camera): stage meshes on
+  the camera side of the walkable band that cover ≥ 3 % of the frame or a boss's screen rect fade to 20 % opacity
+  during the boss lock (faded material clones compiled with compileAsync first). STAGE HOOK (optional):
+  `mesh.userData.bossFade = false` never fades that mesh, `true` always fades it while on screen. URL &bossfade=0 off.
+- Boss camera spacing rule (&bossspace=0 off): heroes standing between the camera and a boss, outside its attack
+  lane, are eased sideways off its silhouette (≤ 2.6 m/s).
