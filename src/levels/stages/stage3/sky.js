@@ -58,17 +58,16 @@ function cloudSea(o) {
     vertexShader: /* glsl */`
       varying vec3 vW;
       void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    // perf-1650 r3: the two transparent billow-crown SHELLS (+5 m, +10 m) are composited in this ONE pass — each shell
+    // sample is taken where the view ray crosses that shell's plane (same parallax as the old stacked planes), and its
+    // normal/lighting is only evaluated where the crown is present. Was 3 full-coverage layers (S3 overdraw +1.4).
     fragmentShader: /* glsl */`
-      uniform sampler2D uNoise; uniform float uOff; uniform float uTime; uniform float uLayer;
+      uniform sampler2D uNoise; uniform float uOff; uniform float uTime;
       uniform vec3 uLit, uShade, uHaze, uSunDir, uSunC, uCam;
       varying vec3 vW;
       float n(vec2 p) { return texture2D(uNoise, p).r; }
-      void main() {
-        vec2 p = vec2(vW.x + uOff, vW.z);
-        float dist = length(vW - uCam);
-        // billowing cumulus field: large rolls + medium puffs + fine detail (fine octaves fade with distance)
-        float fd = 1.0 - smoothstep(150.0, 700.0, dist);
-        float h = n(p * 0.0021) * 0.55 + n(p * 0.0063 + vec2(0.3, uTime * 0.002)) * 0.3 + texture2D(uNoise, p * 0.019).g * 0.15 * fd;
+      float height(vec2 p, float fd) { return n(p * 0.0021) * 0.55 + n(p * 0.0063 + vec2(0.3, uTime * 0.002)) * 0.3 + texture2D(uNoise, p * 0.019).g * 0.15 * fd; }
+      vec3 shade(vec3 w, vec2 p, float h, vec3 vdir) {
         float hx = n((p + vec2(9.0, 0.0)) * 0.0021) * 0.55 + n((p + vec2(9.0, 0.0)) * 0.0063 + vec2(0.3, uTime * 0.002)) * 0.3;
         float hz = n((p + vec2(0.0, 9.0)) * 0.0021) * 0.55 + n((p + vec2(0.0, 9.0)) * 0.0063 + vec2(0.3, uTime * 0.002)) * 0.3;
         vec3 nrm = normalize(vec3((h - hx) * 60.0, 1.0, (h - hz) * 60.0));
@@ -76,32 +75,42 @@ function cloudSea(o) {
         float lit = smoothstep(0.35, 0.8, h) * 0.6 + sunL * 0.55;
         vec3 col = mix(uShade, uLit, clamp(lit, 0.0, 1.0));
         // silver lining toward the sun + forward scatter
-        vec3 vdir = normalize(vW - uCam);
         float fwd = pow(clamp(dot(vdir, normalize(vec3(uSunDir.x, 0.0, uSunDir.z))), 0.0, 1.0), 6.0);
         col += uSunC * fwd * 0.5 * smoothstep(0.4, 0.9, h);
+        return col;
+      }
+      void main() {
+        vec3 vdir = normalize(vW - uCam);
+        float dist = length(vW - uCam);
+        // billowing cumulus field: large rolls + medium puffs + fine detail (fine octaves fade with distance)
+        vec2 p = vec2(vW.x + uOff, vW.z);
+        float h = height(p, 1.0 - smoothstep(150.0, 700.0, dist));
+        vec3 col = shade(vW, p, h, vdir);
         // deep troughs glimpse the canyon floor haze
         col = mix(col * 0.72, col, smoothstep(0.18, 0.4, h));
         // shell layers: each higher shell keeps only the billow crowns → volumetric cumulus tops
-        float a = 1.0;
-        if (uLayer > 0.5) {
-          float th = 0.34 + uLayer * 0.13;
-          a = smoothstep(th, th + 0.09, h);
-          col = mix(col, uLit * 1.08, 0.25 * uLayer);
+        float rise = 1.0 / max(-vdir.y, 0.02);
+        for (int i = 1; i <= 2; i++) {
+          float L = float(i);
+          vec3 w = vW - vdir * (5.0 * L * rise);
+          vec2 q = vec2(w.x + uOff, w.z);
+          float hl = height(q, 1.0 - smoothstep(150.0, 700.0, length(w - uCam)));
+          float th = 0.34 + L * 0.13;
+          float a = smoothstep(th, th + 0.09, hl);
+          if (a <= 0.0) continue;
+          vec3 cl = shade(w, q, hl, vdir);
+          cl = mix(cl * 0.72, cl, smoothstep(0.18, 0.4, hl));
+          cl = mix(cl, uLit * 1.08, 0.25 * L);
+          col = mix(col, cl, a);
         }
         float hz2 = smoothstep(120.0, 1500.0, dist);
         col = mix(col, uHaze, hz2 * 0.92);
-        gl_FragColor = vec4(col, a);
+        gl_FragColor = vec4(col, 1.0);
       }`,
   });
   const g = new THREE.PlaneGeometry(6000, 3000, 1, 1); g.rotateX(-Math.PI / 2);
-  const meshes = [];
-  for (let L = 0; L < 3; L++) {
-    const mm = L === 0 ? m : m.clone();
-    mm.uniforms = { ...U, uLayer: { value: L } };
-    if (L > 0) { mm.transparent = true; mm.depthWrite = false; }
-    const mesh = new THREE.Mesh(g, mm); mesh.position.set(0, o.seaY + L * 5, -1300); mesh.name = 'cloudSea' + L; mesh.frustumCulled = false; mesh.renderOrder = -6 + L;
-    meshes.push(mesh);
-  }
+  const mesh = new THREE.Mesh(g, m); mesh.position.set(0, o.seaY, -1300); mesh.name = 'cloudSea0'; mesh.frustumCulled = false; mesh.renderOrder = -6;
+  const meshes = [mesh];
   return { meshes, U };
 }
 
@@ -151,7 +160,7 @@ function puffLayer(o, tex, cfg, rng) {
         vec2 uv = vUv; if (vSeed > 0.5) uv.x = 1.0 - uv.x;
         vec4 t = texture2D(uTex, uv);
         float a = t.a * vA * uAlpha;
-        if (a < 0.01) discard;
+        if (a < 0.03) discard;   // perf-1650 r3: was 0.01 (invisible fringe fragments = S3 overdraw)
         float top = t.g;
         vec3 col = mix(uShade, uLit, smoothstep(0.15, 0.85, top + (t.a - 0.5) * 0.3));
         float fwd = pow(clamp(dot(vDir, normalize(uSunDir)), 0.0, 1.0), 8.0);
@@ -377,7 +386,7 @@ export function buildSky(ctx, o) {
   const tex = cumulusTexture();
   const layers = [
     puffLayer(o, tex, { name: 'far', count: low ? 18 : 30, range: 700, y: [-70, 30], z: [-420, -900], size: [110, 260], aspect: [0.45, 0.7], alpha: [0.75, 1], fade: [300, 1400], speedMul: 1, order: -4 }, rng),
-    puffLayer(o, tex, { name: 'mid', count: low ? 16 : 26, range: 260, y: [-60, -18], z: [-70, -300], size: [40, 90], aspect: [0.4, 0.6], alpha: [0.7, 1], fade: [150, 700], speedMul: 1, order: -3 }, rng),
+    puffLayer(o, tex, { name: 'mid', count: low ? 16 : 21, range: 260, y: [-60, -18], z: [-70, -300], size: [40, 90], aspect: [0.4, 0.6], alpha: [0.7, 1], fade: [150, 700], speedMul: 1, order: -3 }, rng),
     puffLayer(o, tex, { name: 'under', count: low ? 10 : 18, range: 90, y: [-34, -14], z: [-40, 16], size: [18, 40], aspect: [0.35, 0.55], alpha: [0.55, 0.9], fade: [80, 400], speedMul: 1, order: -2 }, rng),
     puffLayer(o, tex, { name: 'wisps', count: 0, range: 70, y: [-12, 3], z: [-34, -12], size: [14, 28], aspect: [0.14, 0.24], alpha: [0.1, 0.24], fade: [60, 300], speedMul: 1.1, stretch: 2.2, order: -1 }, rng),
   ];

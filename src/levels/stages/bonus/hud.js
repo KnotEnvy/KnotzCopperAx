@@ -14,10 +14,10 @@ const CSS = `
 .kca-camp .fl.p0{left:12%}.kca-camp .fl.p1{right:12%}
 .kca-camp .fl.pot{color:#a8c8ff}.kca-camp .fl.food{color:#b4f090}.kca-camp .fl.lose{color:#ffb0a0;-webkit-text-stroke:1px #5a0a04}
 @keyframes kcaCampFl{from{transform:translateY(0);opacity:1}to{transform:translateY(-60px);opacity:0}}
-.kca-camp .wp{position:absolute;transform:translate(-50%,-100%);font-size:calc(34px*var(--uiz,1));font-weight:900;letter-spacing:.04em;white-space:nowrap;text-shadow:0 3px 0 #1a0c04,0 0 12px #000;-webkit-text-stroke:1.5px #1a0c04;animation:kcaCampWp 1.1s cubic-bezier(.2,1.6,.4,1) forwards}
+.kca-camp .wp{position:absolute;transform:translate(-50%,-100%);font-size:calc(34px*var(--uiz,1));font-weight:900;letter-spacing:.04em;white-space:nowrap;text-shadow:0 3px 0 #1a0c04,0 0 12px #000;-webkit-text-stroke:1.5px #1a0c04;animation:kcaCampWp .9s cubic-bezier(.2,1.6,.4,1) forwards}
 .kca-camp .wp small{display:block;font-size:.5em;letter-spacing:.2em;text-align:center}
 .kca-camp .wp.pot{color:#bcd8ff}.kca-camp .wp.food{color:#c8f49a}.kca-camp .wp.lose{color:#ff9a86}.kca-camp .wp.taunt{color:#ffe08a;font-size:calc(24px*var(--uiz,1))}
-@keyframes kcaCampWp{0%{transform:translate(-50%,-60%) scale(.3) rotate(-8deg);opacity:0}18%{transform:translate(-50%,-100%) scale(1.25) rotate(4deg);opacity:1}35%{transform:translate(-50%,-105%) scale(1) rotate(0)}80%{opacity:1}100%{transform:translate(-50%,-190%) scale(.95);opacity:0}}
+@keyframes kcaCampWp{0%{transform:translate(-50%,-60%) scale(.3) rotate(-8deg);opacity:0}18%{transform:translate(-50%,-100%) scale(1.25) rotate(4deg);opacity:1}35%{transform:translate(-50%,-105%) scale(1) rotate(0)}80%{opacity:1}100%{transform:translate(-50%,-135%) scale(.95);opacity:0}}
 .kca-camp .toast{position:absolute;left:50%;top:32%;transform:translateX(-50%);animation:kcaCampFl 1.4s ease-out forwards}
 .kca-camp .toast svg{height:calc(34px*var(--uiz,1))}
 .kca-camp .veil{position:absolute;inset:0;background:radial-gradient(ellipse 38% 48% at 50% 50%,rgba(6,4,12,.78),rgba(6,4,12,.5) 70%,rgba(4,3,8,.28) 100%);opacity:0}
@@ -34,6 +34,7 @@ const CSS = `
 .kca-camp .tally td{padding:calc(4px*var(--uiz,1)) calc(10px*var(--uiz,1));text-align:right;font-weight:700;color:#ffd88a;min-width:calc(80px*var(--uiz,1))}
 .kca-camp .tally td:first-child{text-align:left;font-weight:400;color:#e8d4b0;padding-left:0}
 .kca-camp .tally tr.r{opacity:0}
+.kca-camp .tally td small.full{font-size:.62em;font-weight:400;letter-spacing:.08em;color:#c8b48a}
 .kca-camp .tally td.bad{color:#ff8a7a}.kca-camp .tally td.good{color:#a8ffb0}.kca-camp .tally td.zero{color:#8a7c6a}
 .kca-camp .tally tr.net td{border-top:1px solid rgba(200,170,110,.3);padding-top:calc(7px*var(--uiz,1))}
 .kca-camp .tally tr.bonus td{font-size:calc(22px*var(--uiz,1))}
@@ -51,6 +52,7 @@ export function createCampHud(game) {
   const tm = document.createElement('div'); tm.className = 'tm'; tm.innerHTML = '<small>THIEVES\' NIGHT</small><div class="d"></div>'; el.appendChild(tm);
   const digits = tm.querySelector('.d');
   let shownSec = -1, rowsEl = [], rowT = 0, panel = null;
+  const boxes = []; // live world-pop screen boxes (lanes)
   const api = {
     timer(sec) {
       if (sec == null) { tm.classList.remove('on'); return; }
@@ -65,15 +67,34 @@ export function createCampHud(game) {
     },
     toast(text) { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = forge(text, { metal: 'iron', track: 8 }); el.appendChild(t); setTimeout(() => t.remove(), 1500); },
     /** World-anchored comic pop (kick "+2 POP!", "-1 GONE", taunt "NYEH!"). pos = {x,y,z}. */
+    // Lanes (bonus-camp r6): each pop reserves its screen box (incl. its rise) until it fades; a new pop that would
+    // overlap steps up a lane (max 3), and a taunt that still collides is dropped (loot words win).
     pop(text, pos, kind = 'pot', sub = '') {
       const cam = game.cameraRig; if (!cam || !cam.worldToScreen || !pos) return;
       const s = cam.worldToScreen(pos); if (!s.visible) return;
+      const now = performance.now(), LIFE = 900;
+      for (let i = boxes.length - 1; i >= 0; i--) if (boxes[i].until <= now) boxes.splice(i, 1);
       const f = document.createElement('div'); f.className = `wp ${kind}`;
-      f.style.left = `${Math.round(s.x)}px`; f.style.top = `${Math.round(s.y)}px`;
       f.textContent = text; if (sub) { const sm = document.createElement('small'); sm.textContent = sub; f.appendChild(sm); }
-      el.appendChild(f); setTimeout(() => f.remove(), 1200);
+      el.appendChild(f);
+      // measured layout box; the pop anchors at its bottom-centre, overshoots to ×1.25 about its centre and rises 35%
+      // of its height — so it covers [y − 1.5H, y + 0.15H] vertically and ±0.63W horizontally over its life
+      const W = f.offsetWidth, H = f.offsetHeight, hw = W * 0.63 + 4, up = H * 1.5 + 3, dn = H * 0.15 + 3;
+      const hits = (x, y) => boxes.filter((b) => Math.abs(b.x - x) < b.hw + hw && y - up < b.y + b.dn && b.y - b.up < y + dn);
+      let x = s.x, y = Math.max(up + 8, s.y), lane = 0;
+      while (hits(x, y).length && lane < 3) { lane++; y = Math.min(...hits(x, y).map((b) => b.y - b.up)) - dn; }
+      if (y - up < 8) y = Math.max(up + 8, s.y);
+      let clash = hits(x, y);
+      if (clash.length) {
+        if (kind === 'taunt' || clash.some((b) => b.kind !== 'taunt' && kind === 'taunt')) { f.remove(); return; }
+        // a loot word replaces whatever it would sit on (older words already had their moment)
+        for (const b of clash) { b.el.remove(); boxes.splice(boxes.indexOf(b), 1); }
+      }
+      f.style.left = `${Math.round(x)}px`; f.style.top = `${Math.round(y)}px`;
+      boxes.push({ x, y, hw, up, dn, kind, el: f, until: now + LIFE });
+      setTimeout(() => f.remove(), LIFE + 50);
     },
-    clearPops() { for (const f of el.querySelectorAll('.fl,.toast,.wp')) f.remove(); },
+    clearPops() { for (const f of el.querySelectorAll('.fl,.toast,.wp')) f.remove(); boxes.length = 0; },
     tally({ stolen, escaped = 0, rows, camp, outcome = 'caught' }) {
       tm.classList.remove('on'); tm.style.display = 'none'; api.clearPops();
       const veil = document.createElement('div'); veil.className = 'veil'; el.appendChild(veil);
@@ -91,7 +112,8 @@ export function createCampHud(game) {
       const tr = (label, f, extra = '') => `<tr class="r ${extra}"><td>${label}</td>${rows.map(f).join('')}</tr>`;
       const body = [
         tr('Pots stolen', (r) => `<td class="${r.stolen ? 'bad' : 'zero'}">${r.stolen ? `−${r.stolen}` : '0'}</td>`),
-        tr('Pots recovered', (r) => `<td class="${r.recovered ? 'good' : 'zero'}">${r.recovered ? `+${r.recovered}` : '0'}</td>`),
+        // pots actually banked (Hero.addPots caps at maxPots — a full pack shows "+N (full)", matching the HUD)
+        tr('Pots recovered', (r) => { const k = r.kept ?? r.recovered; return `<td class="${k ? 'good' : 'zero'}">${k ? `+${k}` : '0'}${r.full ? ' <small class="full">(full)</small>' : ''}</td>`; }),
         tr('Meat taken', (r) => `<td class="${r.meat ? 'good' : 'zero'}">× ${r.meat}</td>`),
         tr('Net pots', (r) => `<td class="${cls(r.net)}">${sgn(r.net)}</td>`, 'net'),
         tr('Camp bonus', (r) => `<td class="${r.bonus ? '' : 'zero'}">+${r.bonus.toLocaleString('en-US')}</td>`, 'bonus'),

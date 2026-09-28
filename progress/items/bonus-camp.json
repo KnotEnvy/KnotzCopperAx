@@ -3,12 +3,19 @@
   "title": "Thieves' Night camp + ending sequence",
   "wave": "C",
   "status": "critic",
-  "iter": 5,
-  "score": 6.5,
+  "iter": 6,
+  "score": 6.83,
   "verdict": "FAIL",
-  "gap": "Hunt peaks bury the characters: each sack burst stacks plain white outline-ring sprites + sparkle clouds + splinters over the fighters and world pops collide (1P hunt_mid: Gorrim fully hidden behind a thief + burst, only his axe head visible; 'CATCH ME!' overlaps '+2 EMPTY!'). Replace rings with one shaped burst, cap sparkles when bursts overlap, keep VFX from covering heroes, and lane-stack pops so they never overlap.",
+  "gap": "Floating loot words escape the lane system into the HUD band: 2P hunt (progress/tmp/critic-bonus-camp-r6/p2/crop_pops.png) '+4 SACK BURST!' prints over Gorrim's score 0000072 and '-2 POTS' collides with the 'D HITS 2' combo counter, with '+3 SACK BURST!' and 'NYEH!' stacked beneath - 5 words in one corner, tiny letter-spaced serif at low contrast. Clamp pop lanes to a safe band below the HUD/combo rects (treat HUD boxes as occupied lanes), cap world words to 2 per burst, and make the loot word one bold high-contrast line ('+4 POTS') that reads in 1 s.",
   "note": "r5: no magic at camp (cue), camera pinned on clearing (thieves ~15%), chunky sack bursts/pot arcs; 1P 3 stolen/10 recovered, 2P 5 stolen/22 recovered, 0 errors",
   "shots": [
+    "progress/tmp/critic-bonus-camp-r6/p2/hunt_mid.png",
+    "progress/shots/bonus-camp/r6/clip_2p/sheet.png",
+    "progress/shots/bonus-camp/r6/clip_1p/sheet.png",
+    "progress/shots/bonus-camp/r6/probe_2p/hunt_7.png",
+    "progress/shots/bonus-camp/r6/probe_1p/hunt_7.png",
+    "progress/shots/bonus-camp/r6/probe_2p/tally.png",
+    "progress/shots/bonus-camp/r6/probe_1p/tally.png",
     "progress/tmp/critic-bonus-camp-r5/2p/hunt_mid.png",
     "progress/shots/bonus-camp/critic-r5/p1/hunt_mid.png",
     "progress/shots/bonus-camp/r5/sheet_1p.png",
@@ -30,6 +37,9 @@
     "progress/shots/bonus-camp/r1/sheet.png"
   ],
   "clips": [
+    "progress/tmp/critic-bonus-camp-r6/p2/clip.mp4",
+    "progress/shots/bonus-camp/r6/clip_2p/clip.mp4",
+    "progress/shots/bonus-camp/r6/clip_1p/clip.mp4",
     "progress/tmp/critic-bonus-camp-r5/2p/clip.mp4",
     "progress/shots/bonus-camp/critic-r5/p2/clip.mp4",
     "progress/shots/bonus-camp/r5/clip_1p.mp4",
@@ -38,10 +48,7 @@
     "progress/shots/bonus-camp/r4/clip.mp4",
     "progress/tmp/critic-bonus-camp-r3/2p/clip.mp4",
     "progress/shots/bonus-camp/r3/clip.mp4",
-    "progress/tmp/critic-bonus-camp-r2/1p_clip/clip.mp4",
-    "progress/shots/bonus-camp/r2/clip.mp4",
-    "progress/tmp/critic-bonus-camp/motion/clip.mp4",
-    "progress/shots/bonus-camp/r1/clip.mp4"
+    "progress/tmp/critic-bonus-camp-r2/1p_clip/clip.mp4"
   ],
   "history": [
     {
@@ -91,8 +98,16 @@
       "verdict": "FAIL",
       "gap": "Hunt peaks bury the characters: each sack burst stacks plain white outline-ring sprites + sparkle clouds + splinters over the fighters and world pops collide (1P hunt_mid: Gorrim fully hidden behind a thief + burst, only his axe head visible; 'CATCH ME!' overlaps '+2 EMPTY!'). Replace rings with one shaped burst, cap sparkles when bursts overlap, keep VFX from covering heroes, and lane-stack pops so they never overlap.",
       "shot": "progress/tmp/critic-bonus-camp-r5/2p/hunt_mid.png"
+    },
+    {
+      "t": "2026-09-28T14:54:52.628Z",
+      "iter": 6,
+      "score": 6.83,
+      "verdict": "FAIL",
+      "gap": "Floating loot words escape the lane system into the HUD band: 2P hunt (progress/tmp/critic-bonus-camp-r6/p2/crop_pops.png) '+4 SACK BURST!' prints over Gorrim's score 0000072 and '-2 POTS' collides with the 'D HITS 2' combo counter, with '+3 SACK BURST!' and 'NYEH!' stacked beneath - 5 words in one corner, tiny letter-spaced serif at low contrast. Clamp pop lanes to a safe band below the HUD/combo rects (treat HUD boxes as occupied lanes), cap world words to 2 per burst, and make the loot word one bold high-contrast line ('+4 POTS') that reads in 1 s.",
+      "shot": "progress/tmp/critic-bonus-camp-r6/p2/hunt_mid.png"
     }
   ],
   "created": "2026-09-27T04:40:37.692Z",
-  "updated": "2026-09-28T11:44:38.970Z"
+  "updated": "2026-09-28T14:54:52.628Z"
 }

@@ -3,12 +3,16 @@
   "title": "Enemy AI: thieves, crowd director, behaviours",
   "wave": "B",
   "status": "critic",
-  "iter": 5,
-  "score": 6.5,
+  "iter": 6,
+  "score": 6.67,
   "verdict": "FAIL",
-  "gap": "Crowd melee still stacks attackers in one screen column at contact: spc_crowd pairX08 8/52 (15%), pairX06 7/52 (13%); crowd/crop_knot.png shows a skeleton standing exactly in front of the viper on the hero's right so the viper is hidden and the 5-body knot reads as one mass (blind: below SoR4 and GA). Contact/waiting slots must keep every on-screen foe >=0.8 m apart in perspective screen-x (pairS08 <5% in spc_crowd/coop).",
-  "note": "r5b wave entry: perspective-true screen-x lanes (director.sx), per-entrant arrival lanes (x+depth, assigned on first in-world tick), walk-ins hand over to the lane-aware brain 1.3 m inside frame, single-file tail rule for walkers sharing a column, retreat/thief-keep goals lane-steered. Stage-1 real-run probe (ai_wave.mjs, 3 seeds x 60 s, projected screen x < 0.8 m among on-screen foes): solo ~22% -> 6.7%, coop 3.6%; entering-pair fusions 0. Threat intact (crowd 12/75.5, knight 6/69, coop 13.5/78.6 per hero-min).",
+  "gap": "Stage-1 wave-1 marauders enter as a lockstep 4-5 body pack at the right frame edge (2 fused in critic-r6/brawl2/crop_wave.png) and none engage the hero for ~4 s while he stands ~9 m left; stagger arrival timing/pose and send the first token holder at the hero within ~1 s of entering the frame",
+  "note": "r6: screen-x (perspective sx) lane packing for waiting foes vs heroes' strike bands + busy bodies, order-preserving lane hand-out, overflow past frame edge, clear-path token gate + predictive path holds, columnMate yield. Projected contact pairS08 (6 seeds x 60 s): crowd 4.2%, coop 2.2% (o 3-seed recheck 3.6%/3.5%); critic r5b 15%/10% (world-x).",
   "shots": [
+    "progress/shots/enemies-ai/critic-r6/crowd/frame_0050.png",
+    "progress/shots/enemies-ai/r6/crowd/sheet.png",
+    "progress/shots/enemies-ai/r6/coop/sheet.png",
+    "progress/shots/enemies-ai/r6/wave/sheet.png",
     "progress/shots/enemies-ai/critic-r5b/crowd/frame_0030.png",
     "progress/shots/enemies-ai/r5/wave/sheet.png",
     "progress/shots/enemies-ai/critic-r5/crowd/frame_0025.png",
@@ -23,6 +27,10 @@
     "progress/shots/enemies-ai/r1/crowd/sheet.png"
   ],
   "clips": [
+    "progress/shots/enemies-ai/critic-r6/brawl2/clip.mp4",
+    "progress/shots/enemies-ai/r6/crowd/clip.mp4",
+    "progress/shots/enemies-ai/r6/coop/clip.mp4",
+    "progress/shots/enemies-ai/r6/wave/clip.mp4",
     "progress/shots/enemies-ai/critic-r5b/crowd/clip.mp4",
     "progress/shots/enemies-ai/r5/wave/clip.mp4",
     "progress/shots/enemies-ai/critic-r5/brawl/clip.mp4",
@@ -30,11 +38,7 @@
     "progress/shots/enemies-ai/critic-r4/crowd/clip.mp4",
     "progress/shots/enemies-ai/r4/crowd/clip.mp4",
     "progress/shots/enemies-ai/critic-r3/crowd/clip.mp4",
-    "progress/shots/enemies-ai/r3/crowd/clip.mp4",
-    "progress/shots/enemies-ai/r2critic/crowd/clip.mp4",
-    "progress/shots/enemies-ai/r2/crowd/clip.mp4",
-    "progress/tmp/critic/crowd/clip.mp4",
-    "progress/shots/enemies-ai/r1/crowd/clip.mp4"
+    "progress/shots/enemies-ai/r3/crowd/clip.mp4"
   ],
   "history": [
     {
@@ -84,8 +88,16 @@
       "verdict": "FAIL",
       "gap": "Crowd melee still stacks attackers in one screen column at contact: spc_crowd pairX08 8/52 (15%), pairX06 7/52 (13%); crowd/crop_knot.png shows a skeleton standing exactly in front of the viper on the hero's right so the viper is hidden and the 5-body knot reads as one mass (blind: below SoR4 and GA). Contact/waiting slots must keep every on-screen foe >=0.8 m apart in perspective screen-x (pairS08 <5% in spc_crowd/coop).",
       "shot": "progress/shots/enemies-ai/critic-r5b/crowd/frame_0030.png"
+    },
+    {
+      "t": "2026-09-28T21:18:29.616Z",
+      "iter": 6,
+      "score": 6.67,
+      "verdict": "FAIL",
+      "gap": "Stage-1 wave-1 marauders enter as a lockstep 4-5 body pack at the right frame edge (2 fused in critic-r6/brawl2/crop_wave.png) and none engage the hero for ~4 s while he stands ~9 m left; stagger arrival timing/pose and send the first token holder at the hero within ~1 s of entering the frame",
+      "shot": "progress/shots/enemies-ai/critic-r6/crowd/frame_0050.png"
     }
   ],
   "created": "2026-09-25T14:32:30.297Z",
-  "updated": "2026-09-28T13:31:30.915Z"
+  "updated": "2026-09-28T21:18:29.616Z"
 }

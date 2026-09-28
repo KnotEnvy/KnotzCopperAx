@@ -32,7 +32,8 @@
       const k = p.cacheKey.split(',');
       let best = null, bd = 1e9;
       for (const o of olds) { const ok = o.cacheKey.split(','); let d = Math.abs(ok.length - k.length); for (let i = 0; i < Math.min(ok.length, k.length); i++) if (ok[i] !== k[i]) d++; if (d < bd) { bd = d; best = ok; } }
-      const diff = best ? k.map((v, i) => (v !== best[i] ? `${i}:${String(best[i]).slice(0, 18)}>${String(v).slice(0, 18)}` : null)).filter(Boolean).slice(0, 4).join(' ') : 'none';
+      const cut = (x, y) => { x = String(x); y = String(y); let j = 0; while (j < x.length && j < y.length && x[j] === y[j]) j++; const j0 = Math.max(0, j - 4); return `${j0 ? '…' : ''}${x.slice(j0, j0 + 40)}>${j0 ? '…' : ''}${y.slice(j0, j0 + 40)}`; };
+      const diff = best ? k.map((v, i) => (v !== best[i] ? `${i}:${cut(best[i], v)}` : null)).filter(Boolean).slice(0, 4).join(' ') : 'none';
       // who uses it? (scene materials whose current program is p; shadow depth materials are not in the scene)
       const users = [];
       R.scene.traverse((o) => { if (users.length > 2 || !o.material) return; for (const m of [].concat(o.material)) { const pr = m && W.properties.get(m); if (pr && pr.currentProgram === p) { let ch = '', q2 = o.parent; for (let d = 0; q2 && q2 !== R.scene && d < 8; d++, q2 = q2.parent) if (q2.name && d > 1) ch = q2.name.slice(0, 16); users.push(`${m.name || m.type}${m.isShaderMaterial && !m.name ? "(" + Object.keys(m.uniforms || {}).slice(0, 4).join("/") + ")" : ""}@${(o.name || o.type).slice(0, 24)}${o.isSkinnedMesh ? '(skin)' : ''}<${ch}`); } } });
@@ -67,7 +68,7 @@
       try { origRF(a, dt); } finally {
         const r = performance.now() - t, tot = simAcc + r;
         SL.frames.push([tot, simAcc, r]);
-        if (tot > 50) { const top = Object.entries(sysAcc).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([n, v]) => n + ' ' + v.toFixed(0)); SL.big.push({ ms: +tot.toFixed(1), sim: +simAcc.toFixed(1), render: +r.toFixed(1), top }); }
+        if (tot > (PB.bigMs || 50)) { const top = Object.entries(sysAcc).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([n, v]) => n + ' ' + v.toFixed(0)); SL.big.push({ ms: +tot.toFixed(1), sim: +simAcc.toFixed(1), render: +r.toFixed(1), frame: SL.frames.length - 1, top, rsub: R._sub ? R._sub.map((x) => +x.toFixed(1)).join('/') : '' }); }
         simAcc = 0; stepMax = 0; sysAcc = null;
       }
     };
@@ -195,19 +196,23 @@
   /** Transparent overdraw by material (spell FX budget): each transparent material's objects rendered ALONE into the
    *  counting target (no occluders: its raw fragment count) →
    *  fragments per screen pixel it contributes (mean) and its hottest pixel. Top n by mean. */
-  PB.odByMat = (n = 8) => {
+  PB.odByMat = (n = 8, opaque = false) => {   // opaque: split the OPAQUE layers instead (alpha-tested foliage etc.)
     const groups = new Map();
-    R.scene.traverseVisible((o) => { if (!(o.isMesh || o.isPoints || o.isSprite) || !o.material) return; const ms = [].concat(o.material); if (!ms.some((m) => m && m.transparent)) return; const m = ms[0]; const k = (m.name || m.type) + '@' + (o.name || o.parent && o.parent.name || o.type).slice(0, 20); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(o); });
+    R.scene.traverseVisible((o) => { if (!(o.isMesh || o.isPoints || o.isSprite) || !o.material) return; const ms = [].concat(o.material); if (ms.some((m) => m && m.transparent) === opaque) return; const m = ms[0]; const k = (m.name || m.type) + '@' + (o.name || o.parent && o.parent.name || o.type).slice(0, 20); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(o); });
     const out = [];
+    // hot mask: pixels with ≥ 9 layers in the FULL frame → per group: its mean layers inside the mask ("hot" column)
+    odOnce(); const full = PB._od; const mask = new Uint8Array(full.w * full.h); let mN = 0;
+    for (let i = 0, j = 0; i < full.buf.length; i += 4, j++) if (full.buf[i] + full.buf[i + 1] >= 9) { mask[j] = 1; mN++; }
     for (const [k, objs] of groups) {
       const hid = [];
       R.scene.traverseVisible((o) => { if ((o.isMesh || o.isPoints || o.isSprite || o.isLine) && o.material && !objs.includes(o)) hid.push(o); });
       for (const o of hid) o.visible = false;
       let r = null;
       try { r = odOnce(); } finally { for (const o of hid) o.visible = true; }
-      if (r) out.push({ k, n: objs.length, mean: r.mean, max: r.max, p99: r.p99 });
+      let hot = 0; if (r && mN) { const b = PB._od.buf; for (let i = 0, j = 0; i < b.length; i += 4, j++) if (mask[j]) hot += b[i] + b[i + 1]; hot = +(hot / mN).toFixed(2); }
+      if (r) out.push({ k, n: objs.length, mean: r.mean, max: r.max, p99: r.p99, hot });
     }
-    return out.sort((a, b) => b.mean - a.mean).slice(0, n).map((x) => `${x.k}×${x.n} ${x.mean}/${x.p99}/${x.max}`);
+    return [`hotMask ${(mN / mask.length * 100).toFixed(1)}% (sorted by hot)`].concat(out.sort((a, b) => b.hot - a.hot).slice(0, n).map((x) => `${x.k}×${x.n} ${x.mean}/${x.p99}/${x.max} hot ${x.hot}`));
   };
   const odOnce = () => {
     const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
@@ -242,6 +247,7 @@
       R.scene.background = bg; R.scene.fog = fogS; W.setRenderTarget(null); W.setClearColor(cc, ca); W.autoClear = ac;
       for (const p of W.info.programs) if (!keys0.has(p.cacheKey)) PB.measureKeys.add(p.cacheKey);
     }
+    PB._od = { buf, w, h };
     const hist = new Uint32Array(257), histT = new Uint32Array(257);
     let sO = 0, sT = 0, mx = 0, mxT = 0;
     for (let i = 0; i < buf.length; i += 4) {
@@ -252,6 +258,21 @@
     const n = w * h;
     const pct = (H, p) => { let acc = 0; for (let i = 0; i < H.length; i++) { acc += H[i]; if (acc >= p * n) return i; } return 256; };
     return { mean: +((sO + sT) / n).toFixed(2), opaque: +(sO / n).toFixed(2), transparent: +(sT / n).toFixed(2), p95: pct(hist, 0.95), p99: pct(hist, 0.99), max: mx, tP95: pct(histT, 0.95), tMax: mxT, size: [w, h] };
+  };
+
+  /** Overdraw HEAT MAP of the last overdraw pass (PNG data URL, 1/4 res): grey = layers × 24, pixels ≥ 9 layers red
+   *  (≥ 13 yellow); blue channel = transparent share. Where is the p95? */
+  PB.odHeat = () => {
+    const o = PB._od; if (!o) return null;
+    const cw = o.w >> 2, ch = o.h >> 2, cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+    const cx = cv.getContext('2d'), im = cx.createImageData(cw, ch);
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      const i = (((o.h - 1 - y * 4) * o.w) + x * 4) * 4, op = o.buf[i], tr = o.buf[i + 1], t = op + tr, j = (y * cw + x) * 4;
+      const g = Math.min(255, t * 24);
+      im.data[j] = t >= 9 ? 255 : g; im.data[j + 1] = t >= 13 ? 255 : (t >= 9 ? 40 : g); im.data[j + 2] = t >= 9 ? 40 : Math.min(255, g + tr * 30); im.data[j + 3] = 255;
+    }
+    cx.putImageData(im, 0, 0);
+    return cv.toDataURL('image/png');
   };
 
   // ------------------------------------------------------------------ GPU timing (timer queries + blocker + calibration)
@@ -401,7 +422,8 @@
   // ------------------------------------------------------------------ deterministic phase drivers (manual clock, seed 1)
   const D = () => window.__KCA.debug;
   const heroes = () => g.world.query({ kind: 'hero' });
-  const bosses = () => g.world.actors.filter((a) => a.alive !== false && (a.kind === 'boss' || (a.def && a.def.boss)));
+  let bossEv = null;   // group bosses (Brute Brothers, Captains, Wyrm Rider): regular enemies behind a proxy { members }
+  const bosses = () => g.world.actors.filter((a) => a.alive !== false && (a.kind === 'boss' || (a.def && a.def.boss) || a.inStage || (bossEv && bossEv.members && bossEv.members.includes(a))));
   const immortal = () => { for (const a of bosses()) { a.maxHp = Math.max(a.maxHp || 0, 99999); a.hp = 99999; } for (const h of heroes()) if (h.maxHp) h.hp = h.maxHp; };
   // Manual-clock advance waits for tracked promises; some tracked promises wait on GAME time (boss intros:
   // game.track(G.intro({ ticks }))) and can only resolve if the sim advances → every advance() would sit out the
@@ -420,7 +442,7 @@
   const drive = async (ms, step = 16.667) => { for (let t = 0; t < ms - 1e-6; t += step) { await g.advance(Math.min(step, ms - t)); if (PB.onStep) PB.onStep(); } };
   PB.drive = drive;
   let bossIntro = 0;
-  try { g.bus.on('bossIntro', () => { bossIntro++; }); } catch (e) { /* older bus */ }
+  try { g.bus.on('bossIntro', (ev) => { bossIntro++; if (ev && ev.boss) bossEv = ev.boss; }); } catch (e) { /* older bus */ }
   /** Bulk part of a phase (not sampled). Returns a note. */
   PB.pre = async (name) => {
     const d = D();
@@ -443,7 +465,7 @@
       for (; t < 90000 && !bossIntro; t += 100) {
         await drive(100, 100);
         if (t % 5000 === 0) console.log('[pb] boss wait', t, 'screen', L.screenIndex, '/', last, 'wave', L.waveIndex, 'actors', L.waveActors.size, 'phase', L.phase, 'bosses', bosses().length);
-        for (const a of L.waveActors) if (a.alive && !(a.kind === 'boss' || (a.def && a.def.boss))) { a.hp = 0; try { a.kill && a.kill(); } catch (e) { /* ignore */ } }
+        for (const a of L.waveActors) if (a.alive && !a.inStage && !(a.kind === 'boss' || (a.def && a.def.boss))) { a.hp = 0; try { a.kill && a.kill(); } catch (e) { /* ignore */ } }
       }
       PB.onStep = immortal;
       await drive(4000, 50);

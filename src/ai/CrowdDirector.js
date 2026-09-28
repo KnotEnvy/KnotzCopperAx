@@ -54,6 +54,8 @@ const STEER = 1.8;  // m — radius of the soft ally-avoidance steering
 const XSEP = 0.95;  // m: screen-x lane, two visible foes want at least this much x between them at any depth
 const ZVIS = 3.4;   // m: depth window inside which two bodies overlap on screen (side camera)
 const HCOL = 0.75;  // m: a hero's own screen column, waiting / walking foes keep out of it
+const VIEWPAD = 1.5; // m: r6, waiting goals stay this far inside the frame edge (was 2.0: packed the outer lanes together)
+const WAITX = 2.0;  // m: r6, waiting foes stand at least this far (screen x) from any hero: the strike columns at ~1.1 m stay clear
 const ENTRY_GAP = 1.1; // m: r5b, distinct arrival x between entering foes and every other visible body
 const SLIDE_MODES = ['circle', 'retreat', 'keep']; // r5b: brain modes that may be slid sideways out of a shared screen column
 const NOPUSH = ['thrown', 'grabbed', 'clinch', 'bones', 'rise', 'dead'];
@@ -271,13 +273,16 @@ export class CrowdDirector {
         let y = pb > pa ? a : pa > pb ? b : null;
         if (!y) { const ha = a.aiTarget || a.target, hb = b.aiTarget || b.target; y = (ha ? Math.abs(a.pos.x - ha.pos.x) : 0) >= (hb ? Math.abs(b.pos.x - hb.pos.x) : 0) ? a : b; }
         // Only a WAITING foe (circling, not crossing) is ever slid: pushing a walking attacker fights its own steering.
-        const busyB = (o) => !o.brain || !SLIDE_MODES.includes(o.brain.mode) || o.aiCrossing || (o.fsm && o.fsm.is('attack', 'hitstun', 'knockdown', 'down', 'getup', 'block'));
-        if (busyB(y)) { const z = y === a ? b : a; if (busyB(z)) continue; y = z; } // never slide a reacting body: the other yields
+        // r6: a body knocked back (hitstun / knockdown) into the column of a walking attacker makes the attacker
+        // side-step too (the reel passes in a beat; the fused silhouette is what the player sees).
+        const reel = (o) => o.fsm && o.fsm.is('hitstun', 'knockdown');
+        const busyB = (o, other) => !o.brain || !(SLIDE_MODES.includes(o.brain.mode) || (o.brain.mode === 'attack' && reel(other))) || o.aiCrossing || (o.fsm && o.fsm.is('attack', 'hitstun', 'knockdown', 'down', 'getup', 'block'));
+        if (busyB(y, y === a ? b : a)) { const z = y === a ? b : a; if (busyB(z, y)) continue; y = z; } // never slide a reacting body: the other yields
         const o = y === a ? b : a, ht = y.aiTarget || y.target;
         let dir = Math.sign(y.pos.x - o.pos.x);
         if (ht && dir && Math.sign(y.pos.x - ht.pos.x) === -dir && Math.abs(y.pos.x - ht.pos.x) < 1.6) dir = -dir; // yield outward, not through the hero
         if (!dir) dir = ht ? Math.sign(y.pos.x - ht.pos.x) || 1 : 1;
-        y.pos.x += dir * Math.min(0.035, (XSEP - adx) * 0.07);
+        y.pos.x += dir * Math.min(reel(o) ? 0.06 : 0.035, (XSEP - adx) * (reel(o) ? 0.12 : 0.07));
         this.stats.xLanePush = (this.stats.xLanePush || 0) + 1;
       }
     }
@@ -293,8 +298,16 @@ export class CrowdDirector {
     return d > 1 ? c.position.x + (x - c.position.x) * cz / d : x;
   }
 
+  /** r6: inverse of sx — the world x at depth z that lands on screen x s. */
+  unsx(s, z) {
+    const c = this.game.cameraRig && this.game.cameraRig.camera;
+    if (!c) return s;
+    const cz = c.position.z, d = cz - z;
+    return d > 1 ? c.position.x + (s - c.position.x) * d / cz : s;
+  }
+
   /** Soft steering: shift a movement goal away from nearby allies (so foes flow around each other, not into). */
-  steer(e, gx, gz) {
+  steer(e, gx, gz, waiting = false) {
     let sx = 0, sz = 0;
     for (const o of this.game.world.query({ team: 'enemies' })) {
       if (o === e || o.kind === 'boss' || o.pos.y > 0.8 || o.removed) continue;
@@ -313,7 +326,8 @@ export class CrowdDirector {
     // Keep the goal out of every hero's own column (a body straight behind / in front of the hero hides both).
     for (const h of this.heroes()) {
       const hx = this.sx(gx + sx, gz) - this.sx(h.pos.x, h.pos.z);
-      if (Math.abs(hx) < HCOL && Math.abs(gz - h.pos.z) < ZVIS) sx += (Math.sign(hx) || Math.sign(e.pos.x - h.pos.x) || 1) * (HCOL - Math.abs(hx));
+      const hc = waiting ? this.waitX ?? WAITX : HCOL; // r6: a waiting foe keeps out of the attackers' strike columns too
+      if (Math.abs(hx) < hc && Math.abs(gz - h.pos.z) < ZVIS) sx += (Math.sign(hx) || Math.sign(e.pos.x - h.pos.x) || 1) * (hc - Math.abs(hx));
     }
     return { x: gx + sx, z: gz + sz * 1.2 };
   }
@@ -448,6 +462,45 @@ export class CrowdDirector {
     return false;
   }
 
+  /** r6 clear path: another visible standing body whose screen column lies on e's walk from where it stands to
+   *  (gx, gz), at another depth (passing it = two silhouettes fused for a beat). → that body or null. Reeling bodies
+   *  count (a foe knocked back across the lane). The mover's own depth-mates are the euclidean rule's job. */
+  pathBlocker(e, gx, gz) {
+    if (this.noPathGate) return null;
+    const s0 = this.sx(e.pos.x, e.pos.z), s1 = this.sx(gx, gz), dir = Math.sign(s1 - s0);
+    if (!dir || Math.abs(s1 - s0) < 0.35) return null;
+    const lo = Math.min(s0, s1), hi = Math.max(s0, s1);
+    for (const o of this.game.world.query({ team: 'enemies' })) {
+      if (o === e || o.removed || !o.alive || o.kind === 'boss' || o.pos.y > 0.8 || (o.fsm && o.fsm.is(...NOPUSH))) continue;
+      // r6: judged where the body is now AND where it will be in ~0.4 s (a foe walking or reeling into my lane)
+      const la = this.pathLook ?? 0.4, v = o.vel || { x: 0, z: 0 };
+      const s0o = this.sx(o.pos.x, o.pos.z), s1o = this.sx(o.pos.x + (v.x || 0) * la, o.pos.z + (v.z || 0) * la);
+      const inside = (q) => q >= lo - 0.3 && q <= hi + 0.3;
+      if (!inside(s0o) && !inside(s1o)) continue;
+      const so = inside(s0o) ? s0o : s1o;
+      if ((so - s0) * dir < 0.2) continue; // behind me / already beside me: walking on clears it
+      const dzA = Math.abs(o.pos.z - e.pos.z), dzB = Math.abs(o.pos.z - gz);
+      if (Math.min(dzA, dzB) >= ZVIS || (dzA < 0.35 && dzB < 0.35)) continue;
+      return o;
+    }
+    return null;
+  }
+
+  /** r6: a standing body sharing e's screen column right now (other depth) that is nearer e's hero — it owns the
+   *  lane, e must not take a turn from there (two attackers side by side in depth read as one). */
+  columnMate(e, t) {
+    if (this.noPathGate || this.noColMate || !t) return null;
+    const se = this.sx(e.pos.x, e.pos.z), ex = Math.abs(e.pos.x - t.pos.x);
+    for (const o of this.game.world.query({ team: 'enemies' })) {
+      if (o === e || o.removed || !o.alive || o.kind === 'boss' || o.pos.y > 0.8 || (o.fsm && o.fsm.is(...NOPUSH))) continue;
+      const adz = Math.abs(o.pos.z - e.pos.z);
+      if (adz < 0.35 || adz >= ZVIS || Math.abs(this.sx(o.pos.x, o.pos.z) - se) >= XSEP * 0.85) continue;
+      const ox = Math.abs(o.pos.x - t.pos.x);
+      if (ox < ex - 0.05 || (Math.abs(ox - ex) <= 0.05 && o.id < e.id)) return o;
+    }
+    return null;
+  }
+
   /** Is the x lane at (x, z) free of other visible foes? (an attacker strikes only from its own silhouette lane) */
   laneFree(e, x, z) {
     for (const o of this.game.world.query({ team: 'enemies' })) {
@@ -547,7 +600,7 @@ export class CrowdDirector {
           // 2nd token holder: forced to the opposite side of the 1st (both flanks attack; one swing can't sweep both).
           if (holder && holders === 1 && side[s.side] > 0) return;
           const px = h.pos.x + s.side * sp * s.ring, pz = h.pos.z + s.dz;
-          const cross = !holder && Math.sign(e.pos.x - h.pos.x) !== s.side && Math.abs(e.pos.x - h.pos.x) > 0.6 ? 2.2 : 0;
+          const cross = !holder && Math.sign(e.pos.x - h.pos.x) !== s.side && Math.abs(e.pos.x - h.pos.x) > 0.6 ? (this.crossCost ?? 2.2) : 0; // r6 A/B: 5 (fewer side swaps) measured worse, packing goes infeasible
           const vr = viewRange(g, pz), off = px < vr.xMin + 2.0 || px > vr.xMax - 2.0 ? 8 : 0; // never park off-frame
           // Waiting foes balance the flanks too (a crowd on one side only reads as a queue).
           const bal = holder ? 0 : side[s.side] * 1.3;
@@ -582,36 +635,80 @@ export class CrowdDirector {
         }
       }
     }
-    // Global lane pass (r5): in co-op two heroes' rings interleave, so relax every waiting foe's absolute goal x
-    // apart (any depth) and away from each hero's column, then write the distances back into the slots.
-    const W = [];
-    for (const e of es) {
+    // Global lane pass (r5, r6 in perspective-true screen x): relax every waiting foe's goal apart from every other
+    // waiting goal, from every body that is busy fighting (token holders, swingers, reeling foes: fixed obstacles) and
+    // from each hero's strike columns — judged as the player sees it (sx), since at the frame edges two goals 1 m apart
+    // in world x at different depths land in one screen column. Then write the distances back into the slots.
+    const W = [], F = [], GAP = this.laneGap ?? XSEP + 0.05;
+    for (const e of g.world.query({ team: 'enemies' })) {
+      if (e.removed || !e.alive || e.kind === 'boss' || e.pos.y > 0.8 || (e.fsm && e.fsm.is(...NOPUSH))) continue;
       const h = e.aiTarget, sl = e.aiSlot;
-      if (!h || !sl || sl.x == null || (tk && tk.has(e))) continue;
-      const vr = viewRange(g, h.pos.z + sl.dz);
-      W.push({ e, h, gx: h.pos.x + sl.side * sl.x, lo: vr.xMin + 2.0, hi: vr.xMax - 2.0 });
+      const waiting = es.includes(e) && h && sl && sl.x != null && !(tk && tk.has(e)) && !(e.fsm && e.fsm.is('attack', 'hitstun', 'knockdown', 'down', 'getup', 'block', 'enter'));
+      // r6: a waiter holding its spot (its walk was blocked) is a fixed body for this pass, not a movable goal
+      if (!waiting || (!this.noHoldFix && g.tick - (e.aiHold ?? -99) < 20)) { F.push(this.sx(e.pos.x, e.pos.z)); continue; }
+      const z = h.pos.z + sl.dz, vr = viewRange(g, z);
+      W.push({ e, h, z, vr, sd: this.sx(h.pos.x + sl.side * sl.x, z) });
     }
-    if (W.length > 1 || hs.length > 1) {
-      for (let it = 0; it < 6; it++) {
-        W.sort((p, q) => p.gx - q.gx);
-        for (let i = 1; i < W.length; i++) {
-          const gap = W[i].gx - W[i - 1].gx;
-          if (gap < XSEP + 0.05) { const f = (XSEP + 0.05 - gap) / 2; W[i - 1].gx -= f; W[i].gx += f; }
-        }
-        for (const w of W) {
-          for (const o of hs) {
-            const r = w.gx - o.pos.x, need = 1.6;
-            if (Math.abs(r) < need) w.gx = o.pos.x + (Math.sign(r) || w.e.aiSlot.side) * need;
-          }
-          // Frame edge: the kit clamps goals into view, which used to collapse outer lanes onto one x. Clamp here so
-          // the relaxation packs them inward instead.
-          if (w.lo < w.hi) w.gx = Math.max(w.lo, Math.min(w.hi, w.gx));
-        }
+    if (W.length) {
+      const need = this.waitX ?? WAITX; // r6: clear of the attackers' strike columns (~1.1 m), not just the hero's
+      const H = hs.map((o) => this.sx(o.pos.x, o.pos.z));
+      // 1D packing in screen x: forbidden bands round each hero (strike columns) and each busy body, merged; waiters
+      // placed left→right in desired order (snapping to the nearer edge of a band), then right→left against the frame.
+      const M = [];
+      for (const iv of [...H.map((x) => [x - need, x + need, 1]), ...F.map((x) => [x - GAP, x + GAP, 0])].sort((p, q) => p[0] - q[0])) {
+        const L = M[M.length - 1];
+        if (L && iv[0] <= L[1]) { L[1] = Math.max(L[1], iv[1]); L[2] |= iv[2]; } else M.push(iv);
       }
+      const inBand = (x) => M.find((iv) => x > iv[0] + 1e-6 && x < iv[1] - 1e-6);
+      // A band holding a hero is never jumped across (that walks the waiter through the hero and the fight): the
+      // waiter keeps to its own side, packed tighter if it must.
+      const edge = (iv, x, from, pref) => iv[2] ? (from < (iv[0] + iv[1]) / 2 ? iv[0] : iv[1]) : pref;
+      // A full screen (co-op: two heroes' strike bands + attackers + waiters) can't hold every waiting lane inside the
+      // frame: then the outer waiters stand just past the frame edge (off-screen, the classic arcade wait) rather
+      // than doubling up in a column.
+      let worst = Infinity;
+      for (const pad of [VIEWPAD, -0.6]) {
+      for (const w of W) { w.s = w.sd; w.lo = this.sx(w.vr.xMin + pad, w.z); w.hi = this.sx(w.vr.xMax - pad, w.z); }
+      W.sort((p, q) => p.s - q.s);
+      let prev = -Infinity;
       for (const w of W) {
-        const r = w.gx - w.h.pos.x;
-        if (Math.sign(r) === w.e.aiSlot.side) w.e.aiSlot = { ...w.e.aiSlot, x: Math.abs(r) };
+        let x = Math.max(w.s, prev + GAP);
+        const iv = inBand(x);
+        if (iv) x = edge(iv, x, w.s, iv[0] >= prev + GAP && x - iv[0] < iv[1] - x ? iv[0] : iv[1]);
+        if (w.lo < w.hi) x = Math.max(x, w.lo);
+        w.s0 = w.s; w.s = prev = x;
       }
+      let next = Infinity;
+      for (let i = W.length - 1; i >= 0; i--) {
+        const w = W[i];
+        let x = Math.min(w.s, next - GAP);
+        if (w.lo < w.hi) x = Math.min(x, w.hi);
+        const iv = x < w.s ? inBand(x) : null;
+        if (iv) x = edge(iv, x, w.s0, iv[0]);
+        w.s = next = x;
+      }
+      W.sort((p, q) => p.s - q.s);
+      worst = Infinity;
+      for (let i = 1; i < W.length; i++) worst = Math.min(worst, W[i].s - W[i - 1].s);
+      if (worst >= GAP - 0.05) break;
+      this.stats.waitOverflow = (this.stats.waitOverflow || 0) + (pad > 0 ? 1 : 0);
+      }
+      this.stats.waitGap = worst;
+      // r6 order-preserving hand-out: the k-th waiting foe from the left (on screen, now) takes the k-th goal from the
+      // left, so waiting foes never walk through each other's columns to swap places.
+      const goals = W.map((w) => ({ s: w.s, z: w.z, h: w.h, slot: w.e.aiSlot }));
+      const movers = [...W].sort((p, q) => this.sx(p.e.pos.x, p.e.pos.z) - this.sx(q.e.pos.x, q.e.pos.z));
+      // …unless that sends more of them across a hero than their own goals do (a walk through the whole fight).
+      const across = (w, gl) => { const a = this.sx(w.e.pos.x, w.e.pos.z); return H.some((hx) => (a - hx) * (gl.s - hx) < 0 && Math.abs(a - hx) > 0.6); };
+      const own = (w) => goals[W.indexOf(w)];
+      const nPerm = movers.reduce((n, w, k) => n + across(w, goals[k]), 0), nOwn = movers.reduce((n, w) => n + across(w, own(w)), 0);
+      const keep = this.noOrder || (!this.permAlways && nPerm > nOwn);
+      movers.forEach((w, k) => {
+        const gl = keep ? own(w) : goals[k];
+        const r = this.unsx(gl.s, gl.z) - gl.h.pos.x;
+        w.e.aiTarget = gl.h;
+        w.e.aiSlot = { ...gl.slot, side: Math.sign(r) || gl.slot.side, x: Math.abs(r) };
+      });
     }
   }
 

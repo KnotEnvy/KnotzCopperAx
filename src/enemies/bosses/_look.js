@@ -6,6 +6,7 @@
 // key. Everything else (rim, clamp, scene lights, hit flash) is untouched, and the values still follow the stage preset.
 import * as THREE from 'three';
 import { applyCharacterLook, charUniforms } from '../../render/characterLook.js';
+import { orderFreeKey } from '../../render/shaderlib.js';
 
 export function bossLook(root, { floor = 0.25, liftMax = 1.5, key = 0.72, wrap = 0.4, metal = 0.5 } = {}) {
   if (!root) return;
@@ -24,7 +25,9 @@ export function bossLook(root, { floor = 0.25, liftMax = 1.5, key = 0.72, wrap =
         if (prev) prev.call(m, sh, r);
         sh.uniforms.kKeyTone = uTone; sh.uniforms.kKeyColor = uKey; sh.uniforms.kKeyWrap = uWrap;
       };
-      m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|bossLook';
+      // perf-1650 r3: order-free key (render/shaderlib COMMUTING_TAGS): the prewarm patches in another order than a
+      // live spawn → '…|kcaHitFlash1|bossLook' vs '…|bossLook|kcaChar4c…' linked 2 brute programs at the S1 boss
+      m.customProgramCacheKey = () => orderFreeKey(m, prevKey, prev, '|bossLook');
       m.needsUpdate = true;
     }
   });

@@ -88,7 +88,7 @@ export function buildPalisade(ctx, mats, fx, lightSpots) {
   // fire on the platform + big smoke column
   for (let i = 0; i < 6; i++) fx.flame([tx - 0.8 + rng.next() * 1.8, ty + plat + 0.05, tz - 0.6 + rng.next() * 1.4], { height: 1.2 + rng.next() * 1.4, intensity: 4 });
   fx.glow([tx, ty + plat + 1.2, tz + 0.5], { size: 9, color: '#ff5a1a', intensity: 0.8 });
-  fx.smoke([tx, ty + plat + 1.5, tz], { puffs: 26, rise: 16, size: [1.5, 8], opacity: 0.55, life: 11, drift: 0.9, warm: 0.7 });
+  fx.smoke([tx, ty + plat + 1.5, tz], { puffs: 16, rise: 16, size: [1.7, 8.8], opacity: 0.7, life: 11, drift: 0.9, warm: 0.7 });   // perf-1650 r3: smoke was 26 puffs @0.55
   fx.sparks([tx, ty + plat + 0.6, tz], { count: 40, rise: 3.5, spread: 1.6, radius: 1.6 });
   lightSpots.push(V3(tx, ty + plat + 0.8, tz + 2));
   const g = merge(wood);

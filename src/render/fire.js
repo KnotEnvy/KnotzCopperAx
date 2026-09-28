@@ -169,7 +169,7 @@ void main() {
 
 export function createFireKit({ colors = {}, quality = null, fog = true } = {}) {
   noiseTexture();
-  const flames = [], smokes = [], glows = [], sparks = [], heats = [];
+  const flames = [], smokes = [], glows = [], sparks = [], heats = [], heatAt = [];
   const lowQ = quality && quality.name === 'low';
   let rs = 12345;
   const rnd = () => ((rs = (rs * 16807) % 2147483647) / 2147483647);
@@ -185,9 +185,14 @@ export function createFireKit({ colors = {}, quality = null, fog = true } = {}) 
       flames.push({ pos, h, w, I, seed, sp, lean });
       if (o.layers !== false) flames.push({ pos: at(w * 0.05, 0, 0.06), h: h * 0.52, w: w * 0.5, I: I * 1.35, seed: (seed + 0.71) % 1, sp: sp * 1.35, lean });
       // heat haze column above the tongue (faint additive shimmer) + a dark soot plume that catches the firelight
-      if (o.heat !== false && !lowQ) heats.push({ pos: at(0, h * 0.55, 0.02), h: h * 2.2, w: w * 1.7, I: Math.min(1, I / 5) * (o.heatIntensity ?? 1), seed });
-      if (o.soot !== false && !lowQ && h > 0.5) this.smoke(at(0, h * 0.75, -0.02), { puffs: o.sootPuffs ?? 5, rise: h * 3.2, spread: w * 0.9, size: [w * 0.45, w * 2.4], life: 2.4 + h * 0.4,
-        drift: 0.7, opacity: o.sootOpacity ?? 0.42, warm: 0.85, dark: 0.85, base: w * 0.15, seed: (seed + 0.53) % 1 });
+      // perf-1650 r3: clustered flames (a burning roof = 6–12 tongues) share their neighbours' heat column / soot plume —
+      // one per ~1.3 flame widths (S1: heat + soot were 5.5 of the ≥ 9-layer hot spots' layers)
+      const near = (list, p0, r) => list.some((q) => { const dx = q[0] - p0[0], dy = q[1] - p0[1], dz = q[2] - p0[2]; return dx * dx + dy * dy + dz * dz < r * r; });
+      const hp = at(0, h * 0.55, 0.02), crowded = near(heatAt, hp, w * 1.3);
+      if (!crowded) heatAt.push(hp);
+      if (o.heat !== false && !lowQ && !crowded) heats.push({ pos: at(0, h * 0.55, 0.02), h: h * 2.2, w: w * 1.7, I: Math.min(1, I / 5) * (o.heatIntensity ?? 1), seed });
+      if (o.soot !== false && !lowQ && h > 0.5 && !crowded) this.smoke(at(0, h * 0.75, -0.02), { puffs: o.sootPuffs ?? 3, rise: h * 3.2, spread: w * 0.9, size: [w * 0.5, w * 2.6], life: 2.4 + h * 0.4,   // perf-1650 r3: 5 → 3 puffs (S1 od p95)
+        drift: 0.7, opacity: o.sootOpacity ?? 0.56, warm: 0.85, dark: 0.85, base: w * 0.15, seed: (seed + 0.53) % 1 });
     },
     smoke(pos, o = {}) {
       const n = o.puffs ?? 14;

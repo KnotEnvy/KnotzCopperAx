@@ -52,3 +52,16 @@ Shared: src/game/Flow.js (owned by chapter1-integration this wave) — minimal h
   THIEVES CAUGHT; 2P camp3: 5 stolen / 14+8 recovered. Sheets: no spell set pieces in any tile, thieves + sacks + pot arcs readable,
   no darkening/whiteout; NO MAGIC cue visible. 0 page/console errors (GL sampler-mismatch warnings are from shared render work, not camp).
   Deliverables progress/shots/bonus-camp/r5 (sheet_1p/2p, clip_1p/2p, nomagic_1p, tally_1p/2p). Progress → review iter 5.
+
+## Round 6 (critic r5 6.5 — effects hide fighters, pops overlap, tally ignores pot cap)
+- [r6 ckpt 1] Code written: NEW vfx/effects/camp_sack_burst.js (burlap tear/scraps + coin chips + dust, behind thief, overlap
+  thinning) replaces thief.js campKick rings/glow/26 sparkles; NEW camp_collect.js; camp.js hooks game.vfx.spawn during camp
+  (pickup_burst → camp_collect, sparkle ≥10 dropped), glint trail every 6 ticks ≤ 4, hero addPots wrapper → S.kept (real gain);
+  tally 'Pots recovered' shows kept "+N (full)", net = kept − stolen. hud.pop lanes (boxes incl. rise, ≤3 lanes up, taunts
+  dropped/bumped by loot words), pop life 0.9 s. Logged CHANGELOG_SHARED. Probe scratchpad camp_r6.mjs → progress/tmp/bonus-camp-r6/{p1,p2}.
+- [r6 ckpt 2 / session end] Pops: measured-box lanes (covers [y−1.5H, y+0.15H], ±0.63W incl. overshoot/rise), ≤3 lanes, then a
+  loot word replaces what it sits on / taunt dropped; anchor y = min(pos.y,0.35)+max(h·k, 2.1) (over the scrum, not on a
+  fighter; hop-kicked thieves no longer throw words to the top). Sack-burst dust smaller. Probe (camp_r6.mjs samples .wp rect
+  overlaps every 200 ms of the hunt): 1P camp2 + 2P camp3 maxOv = 0, 0 page/console errors. Tally = HUD: 1P gorrim 4/4
+  "+3 (full)" net 0; 2P brann 6/6 "+6 (full)" net +3, gorrim 4/4 "+1 (full)" net +1. Deliverables progress/shots/bonus-camp/r6
+  (probe_1p/2p hunt_4/7/10 + tally, clip_1p/2p sheet+mp4). Draws ≤ 88, tris ≤ 0.56M (unchanged range). Progress → review 6.

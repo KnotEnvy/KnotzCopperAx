@@ -14,6 +14,7 @@ import path from 'node:path';
 export default async (api) => {
   const secs = Number(process.env.AI_SECONDS || 40);
   const E = (fn, arg) => api.evalGame(fn, arg);
+  if (process.env.AI_FLAGS) await E((f) => Object.assign(window.__KCA.game.ai.director, f), JSON.parse(process.env.AI_FLAGS)); // r6 A/B director hooks
   if (process.env.AI_NOENTRY) await E(() => { window.__KCA.game.ai.director.noEntryLanes = true; }); // A/B r5b entry lanes
   await E((process_env_all) => {
     const k = window.__KCA, g = k.game;

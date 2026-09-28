@@ -109,6 +109,33 @@ export function buildCluckhorn() {
   return root;
 }
 
+/** Tail-whip swoosh: a hidden bar on tail_6 (grip back at tail_4, tip past the club) is the "weapon" of a proxy
+ *  actor for vfx.trails, so the whip gets the same tapered crescent ribbon as hero weapons (one shared draw call). */
+const _tip = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _s = new THREE.Vector3();
+const WHIP_TRAIL = { base: 0.3, tip: 1.0, span: 0.8, taper: 1.15, persist: 0.2, alpha: 0.95, width: 1, minSpeed: 3, fullSpeed: 9, selfMask: false, color: ['#fff6e4', '#e2a860'] };
+function whipTrail(m) {
+  if (m._whip !== undefined) return m._whip;
+  m._whip = null;
+  const J = m.rig && m.rig.J, t6 = J && J.tail_6, t4 = J && (J.tail_4 || J.tail_3);
+  if (!t6 || !t4) return null;
+  t6.updateWorldMatrix(true, false);
+  t4.getWorldPosition(_a); t6.getWorldPosition(_b);
+  const dir = _s.subVectors(_b, _a).normalize().clone();
+  const tipW = _b.clone().addScaledVector(dir, 0.55);                       // past the spiked club
+  const holder = new THREE.Object3D(); holder.name = 'whip_trail_ref';
+  t6.getWorldScale(_s); holder.scale.set(1 / (_s.x || 1), 1 / (_s.y || 1), 1 / (_s.z || 1)); // metres, whatever the bone scale
+  t6.add(holder); holder.updateWorldMatrix(true, false);
+  const inv = holder.matrixWorld.clone().invert();
+  const aL = _a.clone().applyMatrix4(inv), tL = tipW.applyMatrix4(inv), len = aL.distanceTo(tL);
+  const geo = new THREE.BoxGeometry(0.02, len, 0.02); geo.translate(0, len / 2, 0);
+  const bar = new THREE.Mesh(geo, new THREE.MeshBasicMaterial()); bar.visible = false; bar.name = 'whip_trail_bar';
+  bar.position.copy(aL); bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tL.clone().sub(aL).normalize());
+  holder.add(bar);
+  const proxy = { kind: 'mount', typeId: 'cluckhorn_whip', team: m.team, def: { trail: WHIP_TRAIL }, model: { weapon: bar },
+    get removed() { return m.removed; }, get hitstop() { return m.hitstop; }, get attack() { return null; } };
+  return (m._whip = { proxy, bar, len, last: null, lastF: -9 });
+}
+
 /** Pose driver shared by the GLB and the procedural fallback. */
 export function animateCluckhorn(m, rig, dt, speed) {
   const R = rig.rot.bind(rig);
@@ -146,7 +173,8 @@ export function animateCluckhorn(m, rig, dt, speed) {
       const spin = f < S ? ramp(f, 2, S - 2) : f < A ? 1 : 1 - ramp(f, A + 4, T);
       bodyYaw = 180 * spin;
       crouch = f < S ? ramp(f, 0, S) * 0.08 : 0.08 * (1 - ramp(f, A, T));
-      const whip = f < S ? -ramp(f, S * 0.4, S) : f < A ? lerp(-1, 1, ramp(f, S, A)) : 1 - ramp(f, A, T);
+      // the club is MID-SWEEP (fastest) on the first active frame, so the ribbon + impact land together
+      const whip = f < S - 4 ? -ramp(f, S * 0.4, S - 4) : f < A ? lerp(-1, 1, ramp(f, S - 4, S + 5)) : 1 - ramp(f, A, T);
       tailSwing = whip * 55; tailLift = f < A ? 12 : 0;
       neckFwd = -10 * spin; headPitch = -12 * spin; jawOpen = f >= S && f < A ? 1 : 0;
     } else if (act.id === 'beak_ram') {
@@ -183,10 +211,26 @@ export default {
   attacks: {
     // turn-around wind-up (GA: "spins to face away, so the whip is powerful but delayed")
     tail_whip: { anim: 'ride_attack', startup: 16, active: 9, recovery: 20, friction: 12,
-      hits: [{ box: { x: 0.5, y: 0.1, w: 3.6, h: 1.5, d: 1.3 }, damage: 8, knockdown: true, knockback: 5.2, launch: 4.6, hitstop: 8, level: 'heavy', shake: 0.35, spark: 'hit_spark' }] },
+      hits: [{ box: { x: 0.5, y: 0.1, w: 3.6, h: 1.5, d: 1.3 }, damage: 8, knockdown: true, knockback: 5.2, launch: 4.6, hitstop: 8, level: 'heavy', shake: 0.35, spark: 'mount_whip' }] },
     beak_ram: { anim: 'ride_idle', startup: 6, active: 14, recovery: 14, friction: 8,
       move: [{ from: 3, to: 20, speed: 9.5, ease: 'out' }],
       hits: [{ box: { x: 1.0, y: 0.4, w: 1.5, h: 1.4, d: 1.0 }, damage: 4, knockdown: true, knockback: 4.4, launch: 3.2, hitstop: 6, level: 'light', shake: 0.2 }] },
+  },
+  onAttackTick(m, rider, run, id) {
+    if (id !== 'tail_whip') return;
+    const d = m.attacks.tail_whip, S = d.startup ?? 16, A = S + (d.active ?? 9), f = run.frame, g = m.game;
+    if (f < S - 5 || f > A + 1 || !g.vfx) return;
+    const tr = whipTrail(m);
+    if (!tr) return;
+    if (g.vfx.trails) g.vfx.trails.start(tr.proxy, { seconds: 0.05 });
+    // accents off the club head (air streaks, flecks, ground dust) from its tick-to-tick motion
+    tr.bar.updateWorldMatrix(true, false);
+    const p = _tip.set(0, tr.len, 0).applyMatrix4(tr.bar.matrixWorld);
+    if (tr.last && tr.lastF === f - 1) {
+      const vel = { x: (p.x - tr.last.x) * 60, y: (p.y - tr.last.y) * 60, z: (p.z - tr.last.z) * 60 };
+      g.vfx.spawn('mount_whip', { type: 'sweep', pos: { x: p.x, y: p.y, z: p.z }, vel, gy: g.vfx.groundY(m.pos) });
+    }
+    tr.last = (tr.last || new THREE.Vector3()).copy(p); tr.lastF = f;
   },
   async create(game, opts, { Mount, def }) {
     const m = new Mount(game, def, opts);
@@ -196,6 +240,7 @@ export default {
     const seat = rig.J.socket_saddle || rig.root.getObjectByName('socket_saddle');
     if (seat) seat.add(m.saddle); else { m.saddle.position.set(0, def.saddleY, 0); m.body.add(m.saddle); }
     m.animate = (dt, speed) => animateCluckhorn(m, rig, dt, speed);
+    try { whipTrail(m); } catch (e) { m._whip = null; } // measured in the bind pose (cosmetic; never blocks spawning)
     return m;
   },
 };

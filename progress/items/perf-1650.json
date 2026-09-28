@@ -3,12 +3,14 @@
   "title": "Performance: GTX 1650 Ti — hitches + 60 fps",
   "wave": "C",
   "status": "critic",
-  "iter": 2,
-  "score": 6.8,
+  "iter": 3,
+  "score": 6.7,
   "verdict": "FAIL",
-  "gap": "S2 boss intro: renderer.render stalls 3.2-4.0 s (critic_boss 3150 ms, critic_r2b 3970 ms on HEAD 1fce3b7) relinking 4-5 env programs (physical param 54 flip on lanterns#fade, ringoutPosts, tortoise_leg) - prewarm the boss-state variant / stop the state flip so 0 gameplay compiles and no slice >50 ms",
-  "note": "r2 cont.: perfbench server-free (public/_bench + browser routing, capture-slot lock, DOM-quiet GPU sampling, tiered estimator, CV 1.1-1.3%); 1080p High GPU est <= 9.3 ms all stages x phases, Low <= 6.2 ms (clean); prepass light-hash fix (alloc -40%), S4 storm early-z, S5 floor grid look fix",
+  "gap": "Realtime /?mode=bench still freezes for seconds mid-fight with 0 program links, no DRS change and no heap drop: S3 combat 6080 ms spike (1%-low 6966.7 ms), S1 combat 2195 ms (1%-low 811 ms). Find and remove the stall (trace the S3 combat window at t~196 s of a 5-stage run) until every card cell's 1%-low is under 100 ms",
+  "note": "r3: 0 boss-phase programs (S1-S5), S2 boss stall 3.2-4 s gone, S1 boss measured 8.71 ms, S1 cast od p95 11->7, S3 cast od 4.03->2.73, cast JS <=43 ms, S5 floor grid fixed; GPU <= 11.1 ms every cell",
   "shots": [
+    "progress/shots/perf-1650/critic-r3/bench/bench_card.png",
+    "progress/shots/perf-1650/r3/s5e/shot.png",
     "progress/shots/perf-1650/critic-r2/s1/shot.png",
     "progress/shots/perf-1650/r2/s5c/shot.png",
     "progress/shots/perf-1650/critic_r1/s1_high_1600.png",
@@ -31,8 +33,16 @@
       "verdict": "FAIL",
       "gap": "S2 boss intro: renderer.render stalls 3.2-4.0 s (critic_boss 3150 ms, critic_r2b 3970 ms on HEAD 1fce3b7) relinking 4-5 env programs (physical param 54 flip on lanterns#fade, ringoutPosts, tortoise_leg) - prewarm the boss-state variant / stop the state flip so 0 gameplay compiles and no slice >50 ms",
       "shot": "progress/shots/perf-1650/critic-r2/s1/shot.png"
+    },
+    {
+      "t": "2026-09-28T21:13:15.140Z",
+      "iter": 3,
+      "score": 6.7,
+      "verdict": "FAIL",
+      "gap": "Realtime /?mode=bench still freezes for seconds mid-fight with 0 program links, no DRS change and no heap drop: S3 combat 6080 ms spike (1%-low 6966.7 ms), S1 combat 2195 ms (1%-low 811 ms). Find and remove the stall (trace the S3 combat window at t~196 s of a 5-stage run) until every card cell's 1%-low is under 100 ms",
+      "shot": "progress/shots/perf-1650/critic-r3/bench/bench_card.png"
     }
   ],
   "created": "2026-09-27T13:16:26.205Z",
-  "updated": "2026-09-28T11:45:24.324Z"
+  "updated": "2026-09-28T21:13:15.140Z"
 }

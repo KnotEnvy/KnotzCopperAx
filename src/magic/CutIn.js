@@ -6,6 +6,7 @@
 //   cutIn.update(frameDt)    (MagicSystem.render)      cutIn.lastCalls = draw calls of the inset render (budget)
 import * as THREE from 'three';
 import { PALETTES } from '../vfx/palette.js';
+import { lookForActors } from '../render/characterLook.js';
 
 const W = 1024, H = 292;
 const _hb = new THREE.Vector3();
@@ -172,6 +173,9 @@ export class CutIn {
     gl.setRenderTarget(this.rt);
     gl.autoClear = true;
     const before = gl.info.render.calls;
+    // perf-1650 r3: patch new actors (hit flash, then the look — Renderer.render's order) BEFORE the inset draw: a foe
+    // spawned this frame was drawn UNPATCHED here → a program the prewarm never linked (perfbench S1 boss: brute twins)
+    try { const hf = this.game.vfx && this.game.vfx.hitFlash; if (hf && hf.scan) hf.scan(); lookForActors(this.game.world); } catch (e) { /* cosmetic */ }
     try { gl.render(this.game.scene, this.cam); } finally {
       this.lastCalls = gl.info.render.calls - before;
       gl.setRenderTarget(prevTarget); gl.autoClear = prevAuto; gl.shadowMap.autoUpdate = prevShadow;

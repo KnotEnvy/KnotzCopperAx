@@ -1,5 +1,9 @@
 [
   {
+    "t": "2026-09-28T13:58:34.866Z",
+    "msg": "B21: perf harness VALIDATED (CV ≤3%, A/B sensitive); est. GPU ≤11.8 ms every stage @1080p High (≈85–120 fps headroom). Remaining: boss-phase shader relinks (S2 3–4 s freeze), cast overdraw. B22 is code-only (no Blender)."
+  },
+  {
     "t": "2026-09-28T03:36:02.743Z",
     "msg": "Resource rules enforced mechanically: tools/blender-run.mjs (ONE Blender machine-wide), single :5173 server (perf A/B via /_bench), 2 capture slots. B21: perf r2, camp r5 → AI r5, bosses r4 → mounts r3 (only Blender chain)"
   },

@@ -1,41 +1,40 @@
-// Dragon fire for bizarrians, built from the shared VFX pools (game.vfx.shape / add / alpha; ENGINE_API §8).
-//   breathTick(game, mouth, facing, k, { color })   one tick of a fire-breath STREAM from `mouth` (world Vector3) along
-//                                                   ±X; k = 0..1 intensity (ramps in/out). Cosmetic only (fxRng).
+// Dragon fire for bizarrians. The look lives in src/vfx/effects/mount_fire.js (ENGINE_API §8); this file drives it.
+//   breathTick(game, mouth, facing, k, { to, gy, phase })  one tick of the fire-breath CONE from `mouth` (world Vector3)
+//        to `to` (far end of the hitbox reach; default 2.6 m ahead, 0.9 m lower); k = 0..1 intensity (ramps in/out);
+//        phase 'start' | 'end' adds the ignition flash + ground scorch / the smoky last gasp; cone = the beast's
+//        makeFlameCone() mesh (shaped flame body), owner = the beast. Cosmetic only (fxRng).
+//   chargeTick(game, mouth, t01)   fire gathering in the jaws before a fireball (sparks drawn in, growing glow)
 //   Fireball (projectile Actor): new Fireball(game, owner, { x, y, z, dir, speed, hit }) — flies along X, hits the
 //   first foe of another team (combat.applyHit), bursts on impact / after `range`. Mount types keep one in flight.
 import * as THREE from 'three';
 import { Actor } from '../core/Actor.js';
 
-const HOT = ['#fff6d0', '#ffb040'], MID = ['#ffc060', '#e0400c'], BLUEHOT = ['#e8f4ff', '#6ab8ff'];
-
-export function breathTick(game, mouth, facing, k = 1, { blue = false } = {}) {
+export function breathTick(game, mouth, facing, k = 1, { to = null, gy = 0, phase = null, cone = null, owner = null } = {}) {
   const v = game.vfx;
-  if (!v || !v.add || k <= 0) return;
-  const r = game.fxRng || { range: (a, b) => a + Math.random() * (b - a) };
-  const f = facing;
-  // Flame tongues: axial shape quads streaming forward, widening with distance.
-  if (v.shape && v.shape.emit) {
-    for (let i = 0; i < 2; i++) {
-      const len = r.range(1.1, 1.9) * k, dy = r.range(-0.12, 0.08), dz = r.range(-0.15, 0.15);
-      v.shape.emit({ shape: 'flame', mode: 'axial', pos: [mouth.x + f * (0.55 + i * 0.7) * k, mouth.y + dy - i * 0.06, mouth.z + dz], dir: [f, dy - 0.08, dz * 0.5],
-        vel: [f * 6.0, 0.35, dz * 2], drag: 2.5, size: [len, 0.5 + i * 0.35], grow: [0.35, 1.3], growY: [0.6, 1.8], ease: 'out', life: r.range(0.26, 0.38),
-        color: [[1.0, 0.46, 0.08, 1], [0.55, 0.06, 0.01, 0]], intensity: 0.85, p0: [0.5, 0.8, 1.8, 0.45], seed: r.range(0, 1) });
-    }
-  }
-  // Small hot throat + billowing fireballs widening into a cone + sparks (additive HDR, kept below white).
-  v.add.emit({ pos: [mouth.x + f * 0.1, mouth.y, mouth.z], vel: [f * 3, 0, 0], life: 0.07, size: [0.18 * k, 0.28 * k], color: blue ? BLUEHOT : HOT, intensity: 1.5, shape: 'soft' });
-  for (let i = 0; i < 4; i++) {
-    const sp = r.range(6.5, 10.5);
-    v.add.emit({ pos: [mouth.x + f * 0.2, mouth.y + r.range(-0.05, 0.05), mouth.z + r.range(-0.05, 0.05)], vel: [f * sp, r.range(-0.9, 1.1), r.range(-1.8, 1.8)],
-      life: r.range(0.3, 0.5), size: [r.range(0.12, 0.2), r.range(0.6, 1.0)], color: i === 0 ? ['#ffd07a', '#ff5a10'] : ['#ff9a30', '#8a1606'], intensity: i === 0 ? 1.4 : 1.1, shape: 'soft', drag: 2.2, gravity: -1.6 });
-  }
-  if (r.range(0, 1) < 0.6) v.add.emit({ pos: [mouth.x + f * 0.3, mouth.y, mouth.z], vel: [f * r.range(8, 13), r.range(0, 2.5), r.range(-1.5, 1.5)], life: r.range(0.35, 0.7), size: [0.035, 0.012], color: ['#ffe0a0', '#ff5010'], intensity: 3.5, shape: 'ember', gravity: 2, drag: 1.2 });
-  // Smoke curling off the far end (lit pool).
-  if (v.alpha && r.range(0, 1) < 0.35) v.alpha.emit({ pos: [mouth.x + f * r.range(2.2, 3.2), mouth.y + 0.25, mouth.z], vel: [f * 1.2, r.range(0.8, 1.5), 0], life: r.range(0.8, 1.2), size: [0.35, 1.1], color: [[0.2, 0.17, 0.15, 0.45], [0.12, 0.1, 0.1, 0]], shape: 'smoke', drag: 1.2 });
-  if (v.light && (game.tick & 3) === 0) v.light({ x: mouth.x + f * 1.4, y: mouth.y, z: mouth.z }, { color: 0xff8030, intensity: 5 * k, distance: 2.6, life: 0.1 });
+  if (!v || !v.spawn || k <= 0) return;
+  const from = { x: mouth.x, y: mouth.y, z: mouth.z };
+  const end = to || { x: mouth.x + facing * 2.6, y: mouth.y - 0.9, z: mouth.z };
+  if (phase === 'start') v.spawn('mount_fire', { type: 'breath_start', from, to: end, gy });
+  v.spawn('mount_fire', { type: 'breath', from, to: end, k, gy, cone, owner });
+  if (phase === 'end') v.spawn('mount_fire', { type: 'breath_end', from, to: end });
 }
 
-const _geo = new THREE.SphereGeometry(0.22, 16, 12);
+export function chargeTick(game, mouth, t) {
+  const v = game.vfx;
+  if (!v || !v.shape) return;
+  const r = game.fxRng || { range: (a, b) => a + Math.random() * (b - a) };
+  const s = 0.2 + 0.6 * t;
+  v.shape.emit({ shape: 'orb', pos: [mouth.x, mouth.y, mouth.z], size: [s, s], life: 0.034, color: [[1, 0.85, 0.45, 1], [1, 0.45, 0.08, 0.7]], intensity: 1.1, p0: [0.55, 0.8, 5, 1], seed: r.range(0, 1), occ: 0.3 });
+  if (v.add) {
+    const a = r.range(0, Math.PI * 2), d = r.range(0.5, 0.9);
+    const px = Math.cos(a) * d, py = Math.sin(a) * d;
+    v.add.emit({ pos: [mouth.x + px, mouth.y + py, mouth.z], vel: [-px * 5, -py * 5, 0], life: 0.16, size: [0.03, 0.01], color: ['#ffe8b0', '#ff6010'], intensity: 3.2, shape: 'streak', stretch: 0.02 });
+  }
+  if (v.light && (game.tick & 3) === 0) v.light({ x: mouth.x, y: mouth.y, z: mouth.z + 0.3 }, { color: 0xff8030, intensity: 2 + 3 * t, distance: 2, life: 0.08 });
+}
+
+const _geo = new THREE.SphereGeometry(0.11, 12, 8);
+const _mat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffd27a').multiplyScalar(1.5), toneMapped: true });
 
 export class Fireball extends Actor {
   constructor(game, owner, o = {}) {
@@ -44,15 +43,14 @@ export class Fireball extends Actor {
     this.range = o.range ?? 18; this.travel = 0;
     this.gravityScale = 0; this.grounded = false; this.solid = false; this.hurtable = false;
     this.vel.set(this.dir * this.speed, 0, 0);
-    const core = new THREE.Mesh(_geo, new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffd070').multiplyScalar(3), toneMapped: true }));
-    const shell = new THREE.Mesh(_geo, new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff5a10').multiplyScalar(2), transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
-    shell.scale.setScalar(1.6);
-    this.body.add(core, shell); this.shell = shell;
+    this.core = new THREE.Mesh(_geo, _mat); // white-hot heart; the fire itself is shaped VFX (mount_fire 'ball')
+    this.body.add(this.core);
   }
   integrate(dt) { this.pos.x += this.vel.x * dt; this.pos.z += this.vel.z * dt; this.travel += Math.abs(this.vel.x * dt); }
   update(dt) {
     super.update(dt);
     const g = this.game;
+    if (g.vfx && g.vfx.spawn) g.vfx.spawn('mount_fire', { type: 'ball', pos: { x: this.pos.x, y: this.pos.y, z: this.pos.z }, dir: this.dir });
     for (const t of g.world.query({ notTeam: this.team, near: { x: this.pos.x, z: this.pos.z, r: 0.9 } })) {
       if (t === this.owner || t.team === 'neutral' || !t.hurtable || t.kind === 'projectile' || t.kind === 'pickup' || t.kind === 'mount') continue;
       if (Math.abs(t.pos.z - this.pos.z) > 0.55 || this.pos.y < t.pos.y - 0.2 || this.pos.y > t.pos.y + (t.height || 1.8) + 0.3) continue;
@@ -63,16 +61,11 @@ export class Fireball extends Actor {
   }
   burst() {
     const v = this.game.vfx;
-    if (v && v.spawn) { v.spawn('fx_flame', { pos: { x: this.pos.x, y: 0, z: this.pos.z }, height: 1.4, width: 1.0, life: 0.5 }); v.spawn('hit_spark', { pos: this.pos.clone(), point: this.pos.clone(), level: 'heavy', element: 'fire' }); }
+    if (v && v.spawn) v.spawn('mount_fire', { type: 'ball_burst', pos: { x: this.pos.x, y: this.pos.y, z: this.pos.z }, dir: this.dir, gy: v.groundY ? v.groundY(this.pos) : 0 });
     this.remove();
   }
   render(alpha, frameDt) {
     super.render(alpha, frameDt);
-    const v = this.game.vfx;
-    this.shell.scale.setScalar(1.5 + Math.sin(this.game.time * 40) * 0.15);
-    if (v && v.add && this.hitstop <= 0) {
-      const r = this.game.fxRng || { range: (a, b) => a + Math.random() * (b - a) };
-      v.add.emit({ pos: [this.view.position.x, this.view.position.y,this.view.position.z], vel: [-this.dir * 1.5, r.range(0.2, 1), r.range(-0.4, 0.4)], life: r.range(0.18, 0.3), size: [0.3, 0.1], color: MID, intensity: 2.2, shape: 'soft', drag: 3 });
-    }
+    this.core.scale.setScalar(1 + Math.sin(this.game.time * 40) * 0.12);
   }
 }

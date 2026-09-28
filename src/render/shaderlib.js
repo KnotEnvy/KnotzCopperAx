@@ -179,7 +179,7 @@ export function patchStandard(material, spec) {
 
 // ---------------------------------------------------------------- order-free program keys (perf-1650)
 const PROTO_KEY = THREE.Material.prototype.customProgramCacheKey;
-const COMMUTING_TAGS = ['|kcaChar4c', '|kcaHitFlash1'];
+const COMMUTING_TAGS = ['|bossLook', '|kcaChar4c', '|kcaHitFlash1'];   // |bossLook: enemies/bosses/_look.js (uniform swap only)
 /**
  * Program cache key for a chained patch whose shader edits COMMUTE with the other COMMUTING_TAGS patches (character
  * look: common + before opaque_fragment; hit flash: common + emissivemap_fragment). three's default key is the CURRENT

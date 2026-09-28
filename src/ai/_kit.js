@@ -57,6 +57,7 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
   let lastCtl = game.tick;
   let retreatUntil = 0, nextRetreat = 0, feintCool = 0, tauntCool = rng.int(120, 300);
   let mode = 'approach';
+  let blockWait = 0, holdWalk = 0, waitHeld = 0, waitFree = 0; // r6 clear-path gate counters (waiters hold ≤ holdMax ticks, then walk on)
   const heroCount = () => game.world.query({ kind: 'hero' }).length;
   const cool = (aggr) => Math.round(rng.int(P.cooldown[0], P.cooldown[1]) * Math.max(0.5, 1.3 - aggr) * (heroCount() > 1 ? 0.85 : 1));
   const brain = {
@@ -108,11 +109,27 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       if (hooks.special && hooks.special(c)) { mode = 'special'; if (tk) tk.release(e); cooldown = Math.max(cooldown, cool(aggr) >> 1); return; }
       const wantsAttack = (cooldown <= 0 || (c.punish && cooldown < 30)) && !c.heroBusy && (!hooks.canAttack || hooks.canAttack(c))
         && !(d && d.frontReady && !(tk && tk.has(e)) && d.frontReady(e, t)); // r5: front row goes first
-      const hasToken = wantsAttack && (tk ? tk.request(e, t) : true);
+      // r6 clear path: never commit to a run that walks through another body's screen column (two silhouettes fused
+      // for the whole approach). The blocker, if it is a waiting ally of the same hero, goes first instead.
+      let pathShut = false;
+      if (wantsAttack && d && d.pathBlocker && !(tk && tk.has(e)) && !(d.isTank(e) && d.starved(e)) && adx > P.attackRange + 0.6) {
+        const own = Math.sign(e.pos.x - t.pos.x) || 1;
+        const b = d.pathBlocker(e, t.pos.x + own * P.attackRange * 0.85, t.pos.z) || (d.columnMate && d.columnMate(e, t));
+        if (b && ++blockWait < 150) {
+          pathShut = true;
+          if (b.brain && b.aiTarget === t && b.brain.mode === 'circle' && b.controllable && (b.brain.cooldown ?? 0) > 6) b.brain.cooldown = 6;
+        } else if (!b) blockWait = 0;
+      } else if (!wantsAttack) blockWait = 0;
+      const hasToken = wantsAttack && !pathShut && (tk ? tk.request(e, t) : true);
       if (hasToken) {
         mode = 'attack';
         // Surround (r4): the director hands each committed foe a free flank (2nd attacker → the other side, a 3rd →
         // a depth-offset lane), so attackers never pile onto one spot.
+        // r6: walking in side by side (other depth, same screen column) with a foe nearer the hero → give the turn back
+        // (the waiting-lane slide then parts the pair) instead of arriving as one fused body.
+        if (d && d.columnMate && !(d.isTank(e) && d.starved(e)) && e.fsm.is('walk', 'idle') && adx > (P.attackRange + 0.3) && d.columnMate(e, t)) {
+          if (tk) tk.release(e); cooldown = rng.int(12, 24); e.stopMoving(); e.faceToward(t); return;
+        }
         const lane = d && d.attackSide ? d.attackSide(e, t) : { side: Math.sign(e.pos.x - t.pos.x) || 1, dz: 0 };
         if (lane.yield && tk) { tk.release(e); cooldown = rng.int(8, 20); e.stopMoving(); e.faceToward(t); return; }
         const side = lane.side;
@@ -144,6 +161,13 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         const sg = d && d.steer && (crossing || queued || !laneOk || adx > reach + 0.6) ? d.steer(e, ax, az) : { x: ax, z: az };
         // r5: passing through another body's column → run so the overlap is a flicker; a body still reeling in the lane
         // ahead (hitstun / knockdown) → hold a beat until it clears instead of walking into the same silhouette.
+        // r6: someone stepped into my run's screen column (a reeling body, another attacker) → hold a beat; if it
+        // stays, hand the token back so a foe with a clear run takes it.
+        if (!crossing && adx > reach + 0.6 && d && d.pathBlocker && d.pathBlocker(e, sg.x, sg.z)) {
+          if (++holdWalk > 50) { holdWalk = 0; if (tk) tk.release(e); cooldown = rng.int(10, 24); }
+          e.stopMoving(); e.faceToward(t); return;
+        }
+        holdWalk = 0;
         const passing = d && d.laneFree && !d.laneFree(e, e.pos.x, e.pos.z);
         if (!crossing && d && d.reeling && d.reeling(e, sg.x, sg.z)) { e.stopMoving(); e.faceToward(t); return; }
         // r5b: travelling in step with an ally in the same screen column (a group walking in together) → the one behind
@@ -161,16 +185,24 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       let gx = t.pos.x + slot.side * ring;
       // Never wait off-frame: pull the slot well inside the visible range.
       const vr = viewRange(game, t.pos.z + slot.dz);
-      gx = Math.max(vr.xMin + 2.0, Math.min(vr.xMax - 2.0, gx));
+      gx = Math.max(vr.xMin - 0.6, Math.min(vr.xMax + 0.6, gx)); // r6: the director's lane pass keeps goals in frame (VIEWPAD) unless the screen is full
       // Going round to the far side: detour in depth instead of walking through the hero.
       const crossing = Math.sign(e.pos.x - t.pos.x) !== slot.side && adx < ring;
       e.aiCrossing = crossing;
       // Waiting foes keep prowling: a slow depth drift so the ring breathes instead of parking.
       const drift = 0.55 * Math.sin((tick + e.id * 53) / 85);
       let gz = clampZ(game, crossing ? crossZ(game, t.pos.z, e.pos.z >= t.pos.z ? 1 : -1) : t.pos.z + slot.dz + orbit * 0.35 + drift);
-      if (d && d.steer) { const sg = d.steer(e, gx, gz); gx = sg.x; gz = clampZ(game, sg.z); }
+      if (d && d.steer) { const sg = d.steer(e, gx, gz, !crossing); gx = sg.x; gz = clampZ(game, sg.z); }
       // r5: while passing through another body's screen column, walk briskly so the overlap is a flicker, not a pose.
       const inLane = d && d.laneFree && !d.laneFree(e, e.pos.x, e.pos.z);
+      // r6: the walk to a new waiting spot would pass through a fighting body's screen column (an attacker squaring
+      // up, a foe reeling): stay put while the current spot is clean — waiting is waiting, and it never fuses.
+      // (director.holdFar caps holds far from the fight; A/B r6: a cap of 90 ticks measured worse, so default = none)
+      if (!crossing && !inLane && d && d.pathBlocker && tick >= waitFree) {
+        const blk = d.pathBlocker(e, gx, gz);
+        if (blk && (d.holdAll !== false || !(blk.brain && blk.brain.mode === 'circle' && !(tokens() && tokens().has(blk))))) { if (++waitHeld > (adx > ring + 1.6 ? d.holdFar ?? Infinity : d.holdMax ?? Infinity)) { waitHeld = 0; waitFree = tick + 60; } e.aiHold = game.tick; e.stopMoving(); e.faceToward(t); return; } // r6: any body, incl. other waiters (director then packs round this spot)
+      }
+      waitHeld = 0;
       const tail = !crossing && d && d.columnAhead && d.columnAhead(e, gx); // r5b: in step behind an ally → drop back
       if (Math.hypot(gx - e.pos.x, gz - e.pos.z) > 0.25) e.moveTo(gx, gz, tail ? 0.45 : adx > P.spacing * 2.6 ? 1.35 : inLane ? 1.3 : 0.72);
       else {

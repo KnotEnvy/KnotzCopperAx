@@ -107,23 +107,14 @@ export default {
         e.moveTo(C.x + Math.cos(ta) * C.ax, clampZ(game, C.z + Math.sin(ta) * C.az), 1.27);
       } else { R.leg = true; e.moveTo(C.x + R.exit * (C.lit + 4), clampZ(game, e.pos.z), 1.35); }
     };
-    const campKick = (ev) => {
+    const campKick = (ev, spilled) => {
       if (!game.vfx) return;
-      const pos = { x: e.pos.x, y: e.pos.y + e.height * 0.7, z: e.pos.z };
-      const col = loot === 'food' ? '#c8f080' : '#8fc8ff', deep = loot === 'food' ? '#5ac030' : '#2f7cff';
-      // chunky sack burst (bonus-camp r5): a bright pop + ground ring + burlap scraps + loot-coloured sparkles
-      const V = game.vfx;
-      if (V.shape && V.shape.emit) {
-        V.shape.emit({ shape: 'glow', pos: [pos.x, pos.y, pos.z + 0.2], size: [1.9, 1.9], life: 0.28, color: ['#fff4d8', col], intensity: 1.1, p0: [3, 0.5] });
-        V.shape.emit({ shape: 'ring', mode: 'plane', pos: [e.pos.x, 0.04, e.pos.z], size: [2.6, 2.6], life: 0.5, color: [col, deep], intensity: 0.9, p0: [0.1, 0.22, 0.3, 1], p1: [1, 0.04, 0.3, 1] });
-      }
-      if (V.spawn) V.spawn('sparkle', { pos, color: col, count: 26 });
-      if (V.debris && V.debris.burst) {
-        V.debris.burst({ pos, count: 12, color: '#c89858', kind: 'splinter', speed: [2, 4.5], up: [3, 6], size: [0.09, 0.17], life: [0.9, 1.5], groundY: 0 }, rng);
-        V.debris.burst({ pos, count: 6, color: '#7a5a34', kind: 'clod', speed: [1.5, 3], up: [2.5, 4.5], size: [0.1, 0.16], life: [0.9, 1.4], groundY: 0 }, rng);
-      }
-      if (game.cameraRig && game.cameraRig.shake) game.cameraRig.shake(0.16);
-      if (game.cameraRig && game.cameraRig.punch) game.cameraRig.punch(0.035, 8);
+      // one designed sack burst (bonus-camp r6: vfx/effects/camp_sack_burst.js — burlap tear + coins + dust, drawn
+      // behind the thief, thinned when bursts overlap); the pots themselves arc out as real pickups
+      const dir = ev.dir || Math.sign(e.pos.x - (ev.attacker ? ev.attacker.pos.x : 0)) || 1;
+      if (game.vfx.spawn) game.vfx.spawn('camp_sack_burst', { pos: { x: e.pos.x, y: e.pos.y + e.height * 0.62, z: e.pos.z }, groundY: 0, kind: loot, dir, n: spilled });
+      if (game.cameraRig && game.cameraRig.shake) game.cameraRig.shake(0.12);
+      if (game.cameraRig && game.cameraRig.punch) game.cameraRig.punch(0.03, 8);
     };
     return {
       get mode() { return mode; },

@@ -70,16 +70,7 @@ export function fadeOccluders(game, { members = null } = {}) {
   }
 
   function fadedMaterial(mt) {
-    const cloneOne = (m) => {
-      const c = m.clone();
-      if (m.onBeforeCompile) c.onBeforeCompile = m.onBeforeCompile;
-      if (m.customProgramCacheKey) c.customProgramCacheKey = m.customProgramCacheKey;
-      if (m.uniforms) c.uniforms = m.uniforms;
-      c.userData = { ...m.userData, bossFadeOf: m };
-      c.transparent = true; c.depthWrite = false; c.opacity = 1;
-      return c;
-    };
-    return Array.isArray(mt) ? mt.map(cloneOne) : cloneOne(mt);
+    return Array.isArray(mt) ? mt.map(fadeClone) : fadeClone(mt);   // fadeClone: shared with fadeWarmProxies (same keys)
   }
   const eachMat = (mt, f) => { for (const m of Array.isArray(mt) ? mt : [mt]) if (m) f(m); };
 
@@ -117,7 +108,10 @@ export function fadeOccluders(game, { members = null } = {}) {
       hideFxIn(e.box);
     };
     e.box = (inst !== undefined ? instBox(mesh, inst) : _b.setFromObject(mesh)).clone();
-    try { const p = R.webgl && R.webgl.compileAsync ? R.webgl.compileAsync(tmp, cam(), scene) : null; if (p && p.then) p.then(done, done); else done(); } catch (err) { done(); }
+    // perf-1650 r3: compile for the target the scene is really drawn into (PostFX's linear HDR buffer): a null target
+    // linked an extra sRGB-output variant nobody draws (perfbench S2 boss "physical{4:srgb-linear>srgb}")
+    const W = R.webgl, rt = R.post && R.postEnabled && R.post.composer ? R.post.composer.inputBuffer : null, prevRT = W ? W.getRenderTarget() : null;
+    try { if (W) W.setRenderTarget(rt); const p = W && W.compileAsync ? W.compileAsync(tmp, cam(), scene) : null; if (p && p.then) p.then(done, done); else done(); } catch (err) { done(); } finally { if (W) W.setRenderTarget(prevRT); }
     return tgt;
   }
 
@@ -180,4 +174,59 @@ export function fadeOccluders(game, { members = null } = {}) {
     },
   };
   return api;
+}
+
+/** perf-1650 r3: PREWARM the faded-clone programs at stage load. On this ANGLE/D3D11 target a "parallel" link still
+ *  blocks the next sync GL query (perfbench S2 boss: 1.7–3.9 s in getProgramParameter, 4–5 transparent variants of
+ *  lanterns / ringoutPosts / tortoise_leg) — compileAsync at the boss is not enough. Returns one plain-Mesh proxy
+ *  (same geometry, same faded clone as add() makes) per distinct material of every mesh that COULD qualify
+ *  (camera-side z / height rule or userData.bossFade === true; screen tests skipped = a superset). prewarm.js adds
+ *  them to its warm group, so the variants are linked AND first-drawn behind the curtain. Materials are never
+ *  disposed (the programs stay cached for the boss-time clones, which share their cache keys). */
+export function fadeWarmProxies(game, { max = 48 } = {}) {
+  const R = game.renderer, scene = game.scene || (R && R.scene), band = game.world && game.world.band;
+  if (!scene || !band) return [];
+  const isFx = (mt) => mt && (mt.blending === THREE.AdditiveBlending || mt.depthWrite === false || (mt.transparent && (mt.opacity ?? 1) < 0.95));
+  const actorOf = (o) => { for (let p = o; p; p = p.parent) if (p.userData && p.userData.actor) return p.userData.actor; return null; };
+  const ok = (box, force) => {
+    if (force === true) return true;   // no knee-height test: animated props (S2 tortoise leg) rise later
+    const cz = (box.min.z + box.max.z) / 2;
+    if (!(box.min.z > band.zMax + FRONT || cz > band.zMax + 1.0)) return false;
+    return !(box.min.z < band.zMin);
+  };
+  const seen = new Set(), out = [], box = new THREE.Box3(), m = new THREE.Matrix4();
+  scene.updateMatrixWorld();
+  scene.traverse((o) => {
+    if (out.length >= max || !(o.isMesh || o.isInstancedMesh) || o.isSkinnedMesh || !o.geometry) return;
+    if ((o.name && o.name.endsWith('#fade')) || o.name === 'prewarm' || actorOf(o)) return;
+    const force = o.userData && o.userData.bossFade;
+    if (force === false) return;
+    const mt = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (!mt || isFx(mt) || (mt.userData && mt.userData.bossFadeOf)) return;
+    const key = Array.isArray(o.material) ? o.material.map((x) => x && x.uuid).join('|') : mt.uuid;
+    if (seen.has(key)) return;
+    let hit = -1;
+    if (o.isInstancedMesh) {
+      if (o.count > MAX_INST) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      for (let i = 0; i < o.count && hit < 0; i++) { o.getMatrixAt(i, m); if (ok(box.copy(o.geometry.boundingBox).applyMatrix4(m).applyMatrix4(o.matrixWorld), force)) hit = i; }
+    } else if (ok(box.setFromObject(o), force)) hit = 0;
+    if (hit < 0) return;
+    seen.add(key);
+    const fm = Array.isArray(o.material) ? o.material.map(fadeClone) : fadeClone(o.material);
+    for (const x of Array.isArray(fm) ? fm : [fm]) x.opacity = 0.5;
+    const p = new THREE.Mesh(o.geometry, fm); p.matrixAutoUpdate = false; p.name = 'fadeWarm';
+    if (o.isInstancedMesh) p.matrix.multiplyMatrices(o.matrixWorld, m); else p.matrix.copy(o.matrixWorld);
+    out.push(p);
+  });
+  return out;
+}
+function fadeClone(m) {
+  const c = m.clone();
+  if (m.onBeforeCompile) c.onBeforeCompile = m.onBeforeCompile;
+  if (m.customProgramCacheKey) c.customProgramCacheKey = m.customProgramCacheKey;
+  if (m.uniforms) c.uniforms = m.uniforms;
+  c.userData = { ...m.userData, bossFadeOf: m };
+  c.transparent = true; c.depthWrite = false; c.opacity = 1;
+  return c;
 }

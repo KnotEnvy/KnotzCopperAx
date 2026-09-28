@@ -180,7 +180,18 @@ export function buildFeathers(list, { nv = 5, nu = 3 } = {}) {
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setAttribute('aF', new THREE.BufferAttribute(aF, 4));
   g.setAttribute('aP', new THREE.BufferAttribute(aP, 3));
-  g.setIndex(n * per > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
+  // perf-1650 r3: draw the feather cards FRONT-TO-BACK for the stage camera (above, +Z): alpha-tested cards still get
+  // the early depth REJECT, so layers hidden under nearer feathers stop shading (S3 opaque overdraw was ~2.2 layers of
+  // shingled feathers drawn in authoring order). Only the index order changes; depth test decides what is visible.
+  const per6 = (nu - 1) * (nv - 1) * 6, VX = 0, VY = 0.35, VZ = 1, order = new Array(n), key = new Float32Array(n);
+  for (let k = 0; k < n; k++) {
+    let d = 0; for (let v = k * per; v < (k + 1) * per; v++) d += pos[v * 3] * VX + pos[v * 3 + 1] * VY + pos[v * 3 + 2] * VZ;
+    key[k] = d / per; order[k] = k;
+  }
+  order.sort((a, b) => key[b] - key[a]);
+  const idx2 = new Array(idx.length);
+  order.forEach((k, r) => { for (let t = 0; t < per6; t++) idx2[r * per6 + t] = idx[k * per6 + t]; });
+  g.setIndex(n * per > 65535 ? new THREE.Uint32BufferAttribute(idx2, 1) : new THREE.Uint16BufferAttribute(idx2, 1));
   g.computeBoundingSphere();
   return g;
 }

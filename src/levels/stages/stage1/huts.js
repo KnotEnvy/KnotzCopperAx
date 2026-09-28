@@ -215,7 +215,7 @@ export function buildHut(o, rng0) {
     }
     const c = rimPts.reduce((a, b) => a.add(b), V3()).multiplyScalar(1 / rimPts.length);
     out.glows.push({ p: c.clone().add(V3(0, 0.6, 0.2)), s: 4.5 + burn * 2, c: '#ff6a24', I: 0.7 });
-    out.smoke.push({ p: c.clone().add(V3(0, 0.6, 0)), puffs: gutted ? 10 : 18, rise: gutted ? 7 : 11, size: [1.0, gutted ? 3.5 : 5.5], opacity: gutted ? 0.35 : 0.55, life: 7 });
+    out.smoke.push({ p: c.clone().add(V3(0, 0.6, 0)), puffs: gutted ? 6 : 10, rise: gutted ? 7 : 11, size: [1.1, gutted ? 3.8 : 6.0], opacity: gutted ? 0.47 : 0.7, life: 7 });   // perf-1650 r3: was 10/18 puffs (S1 od p95 hot spot)
     out.sparks.push({ p: c.clone(), rate: gutted ? 10 : 22 });
     out.lights.push(c.clone().add(V3(0, 0.3, 1.2)));
   }

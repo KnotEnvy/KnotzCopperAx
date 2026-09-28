@@ -12,15 +12,24 @@
 import { clamp, damp, lerp } from '../../core/math.js';
 import { fadeOccluders } from './_occluders.js';
 
-const INNER = 0.68, OUTER = 0.88, EDGE = 0.9, MAXPULL = 1.3, BIAS = 0.35;
+const INNER = 0.56, OUTER = 0.88, EDGE = 0.9, BIAS = 0.05, LEADPULL = 0.5;
+// r5 focal framing: lead feet at FEET ndc (−1 bottom), lead silhouette ≈ SPAN of frame height; every combatant's feet
+// above BOT, head below TOPN (ndc); lead-boss camera depth in [DMIN, base×DMAXK]
+const FEET = -0.66, SPAN = 0.52, BOT = 0.94, TOPN = 0.9, DMIN = 7.2, DMAXK = 1.3;
 
-export function bossCam(game, { lead, members, arena, wallLeft = 0.3, wallRight = 0.7 } = {}) {
+export function bossCam(game, { lead, members, arena, wallLeft = 0.35, wallRight = 0.65 } = {}) {
   const rig = game.cameraRig;
   if (!rig || !rig.setMode || !lead) return { stop() {} };
   const list = () => (members ? (typeof members === 'function' ? members() : members) : (lead.members || [lead]));
   const base = rig.base;
-  const framing = { distance: base.distance * 1.05, height: base.height + 0.25, lookHeight: base.lookHeight + 0.3, fov: base.fov };
-  const probe = { ...framing };
+  const framing = { distance: base.distance, height: base.height, lookHeight: base.lookHeight, fov: base.fov };
+  // stage pitch lowered 1.5° (a more heroic, upward-leaning view of the boss), kept within 5–9°
+  const pitch = clamp(Math.atan2(base.height - base.lookHeight, base.distance) - 0.026, 0.087, 0.157);
+  const dMax = base.distance * DMAXK;
+  let depth = null, breath = 0;
+  const offBus = [];
+  if (game.bus && game.bus.on) for (const ev of ['boss:summon', 'boss:rally', 'boss:phaseShift', 'boss:eruption', 'boss:corrupt'])
+    offBus.push(game.bus.on(ev, () => { breath = 1.6; }));
   const inside = new WeakSet();
   let stopped = false, hwNow = null;
   const occ = game.params && game.params.get && game.params.get('bossfade') === '0' ? null : fadeOccluders(game, { members: () => list() });
@@ -69,18 +78,43 @@ export function bossCam(game, { lead, members, arena, wallLeft = 0.3, wallRight 
       let xMin = Infinity, xMax = -Infinity, cx = 0, cz = 0;
       for (const a of all) { xMin = Math.min(xMin, a.pos.x); xMax = Math.max(xMax, a.pos.x); cx += a.pos.x; cz += a.pos.z; }
       cx /= all.length; cz /= all.length;
-      const bl = (lead.members ? B[0] : (visible(lead) ? lead : B[0])).pos.x;
-      // pull out just enough for the whole group (+ ~1 m of body/weapon margin each side)
-      probe.distance = base.distance * 1.05;
-      const hw0 = rig.halfWidth(probe);
-      const need = Math.max((xMax - xMin) / 2 + 1.1, 0) / OUTER;
-      const k = clamp(need / hw0, 1, MAXPULL);
-      framing.distance = damp(framing.distance, base.distance * 1.05 * k, 1.6, dt);
-      framing.height = base.height + 0.25 + (k - 1) * 1.2;
-      framing.lookHeight = base.lookHeight + 0.3;
+      // r5 FOCAL FRAMING (critic r4: lead boss only 32–39 % of frame height, bottom quarter empty floor): a lower,
+      // closer camera solved each tick — the lead boss's feet sit at FEET ndc and its silhouette spans SPAN of the
+      // frame; the camera then backs off (×1.04 steps) only as far as needed to keep every combatant's head, feet and
+      // x-spread inside the frame, plus a short "breath" out on big moves (summon / rally / phase shift / eruption).
+      const lb = (lead.members ? B[0] : (visible(lead) ? lead : B[0]));
+      const top = (a) => { let t = (a.pos.y || 0) + (a.height || 2); const mt = a.mountedOn; if (mt && mt.pos) t = Math.max(t, (mt.pos.y || 0) + (mt.height || 0)); return t; };
+      const Hb = Math.max(1.6, top(lb));
+      const tf = Math.tan((framing.fov * Math.PI / 180) / 2), asp = (game.camera && game.camera.aspect) || 16 / 9;
+      const fz = rig.focus ? rig.focus.z : cz, zb = lb.pos.z;
+      const off = Math.atan(-FEET * tf);                      // angle of the lead's feet below the view axis
+      let dd = clamp(Hb / (tf * SPAN * 2), DMIN, dMax);         // lead-boss depth for the target span
+      // r5: frame centre leans toward the lead boss (critic: focal point), mildly toward the arena centre; the zoom is
+      // solved for the symmetric group spread (tightest shot) and the centre is then clamped into the feasible band
+      let c = lerp(cx, lb.pos.x, LEADPULL);
+      if (mid !== null) c = lerp(c, mid, BIAS);
+      if (lk) { const hw0 = rig.halfWidth(framing); c = clamp(c, lk.xMin + hw0, Math.max(lk.xMin + hw0, lk.xMax - hw0)); }
+      const spreadX = (xMax - xMin) / 2 + 0.9;
+      const ok = (d) => {
+        const h = d * Math.tan(pitch + off), D = d - (fz - zb);
+        for (const a of all) {
+          const da = Math.max(2, D + fz - a.pos.z), y0 = a.pos.y || 0;
+          if (Math.tan(Math.atan((h - y0) / da) - pitch) / tf > BOT) return false;          // feet below the frame
+          if (Math.tan(pitch - Math.atan((h - top(a)) / da)) / tf > TOPN) return false;     // head above the frame
+          if (spreadX > EDGE * Math.hypot(da, h - top(a) * 0.5) * tf * asp) return false;
+        }
+        return true;
+      };
+      for (let i = 0; i < 16 && dd < dMax && !ok(dd); i++) dd = Math.min(dMax, dd * 1.04);
+      if (breath > 0) { dd *= 1 + 0.14 * Math.min(1, breath / 0.4); breath -= dt; }
+      depth = depth === null ? dd : damp(depth, dd, dd > depth ? 3.2 : 1.4, dt);
+      const hC = depth * Math.tan(pitch + off), Dc = Math.max(4, depth - (fz - zb));
+      framing.distance = damp(framing.distance, Dc, 3, dt);
+      framing.height = damp(framing.height, hC, 3, dt);
+      framing.lookHeight = damp(framing.lookHeight, hC - Dc * Math.tan(pitch), 3, dt);
       const hw = rig.halfWidth(framing);
       hwNow = hw;
-      let c = mid === null ? cx : lerp(cx, mid, BIAS);
+      const bl = lb.pos.x;
       // constraints: lead boss inside the centre band, everyone inside the outer band
       const lo = Math.max(bl - INNER * hw, xMax + 0.6 - EDGE * hw), hi = Math.min(bl + INNER * hw, xMin - 0.6 + EDGE * hw);
       c = lo <= hi ? clamp(c, lo, hi) : clamp(c, bl - INNER * hw, bl + INNER * hw);
@@ -106,7 +140,7 @@ export function bossCam(game, { lead, members, arena, wallLeft = 0.3, wallRight 
     mode, lead, members: () => list(),
     get halfWidth() { return hwNow; },
     occluders: occ,
-    stop() { if (stopped) return; stopped = true; if (occ) { occ.stop(); if (game.removeSystem) game.removeSystem('boss.occluders'); } rig.clearMode(mode); if (game._bossCam === api) game._bossCam = null; },
+    stop() { if (stopped) return; stopped = true; for (const f of offBus) try { f && f(); } catch (e) { /* */ } if (occ) { occ.stop(); if (game.removeSystem) game.removeSystem('boss.occluders'); } rig.clearMode(mode); if (game._bossCam === api) game._bossCam = null; },
   };
   // the fader runs as its own system: intro / drama cameras override this mode's desired() but must fade too
   if (occ && game.addSystem) game.addSystem({ name: 'boss.occluders', order: 95, update: () => { if (stopped) return; if (gone()) { api.stop(); return; } occ.update(dt); } });

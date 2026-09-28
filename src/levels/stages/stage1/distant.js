@@ -134,13 +134,14 @@ export function buildDistant(ctx, farFx) {
     for (let i = 0; i < 3; i++) farFx.flame(W(x + (rng.next() - 0.5) * 3, y - 0.5, z + 5), { height: (4 + rng.next() * 4) * S, width: 3.5 * S, intensity: 2.6, soot: false });
     farFx.glow(W(x, y + 2, z + 8), { size: 26 * S, color: '#ff4a14', intensity: 0.55, flicker: 0.15 });
   }
-  farFx.smoke(W(3, 30, -2), { puffs: 30, rise: 95, size: [8, 42], life: 34, drift: 1.4, opacity: 0.62, warm: 0.5, dark: 0.55, base: 3 });
-  farFx.smoke(W(-22, 22, 0), { puffs: 22, rise: 70, size: [6, 30], life: 30, drift: 1.6, opacity: 0.5, warm: 0.45, dark: 0.5, base: 2 });
-  farFx.smoke(W(22, 20, 0), { puffs: 18, rise: 60, size: [5, 26], life: 28, drift: 1.5, opacity: 0.45, warm: 0.45, dark: 0.5, base: 2 });
+  // perf-1650 r3: ~0.6× the puffs (slightly bigger, denser) — overlapping far puffs were the S1 cast overdraw p95
+  farFx.smoke(W(3, 30, -2), { puffs: 18, rise: 95, size: [9, 46], life: 34, drift: 1.4, opacity: 0.78, warm: 0.5, dark: 0.55, base: 3 });
+  farFx.smoke(W(-22, 22, 0), { puffs: 13, rise: 70, size: [7, 33], life: 30, drift: 1.6, opacity: 0.66, warm: 0.45, dark: 0.5, base: 2 });
+  farFx.smoke(W(22, 20, 0), { puffs: 11, rise: 60, size: [6, 28], life: 28, drift: 1.5, opacity: 0.6, warm: 0.45, dark: 0.5, base: 2 });
   // other distant fires along the horizon (burning farmsteads)
   for (const [x, z] of [[-70, -250], [110, -240], [170, -300], [-150, -310]]) {
     farFx.glow([x, 6, z], { size: 30, color: '#ff5a1a', intensity: 0.4, flicker: 0.2 });
-    farFx.smoke([x, 6, z], { puffs: 14, rise: 50, size: [5, 24], life: 26, drift: 1.4, opacity: 0.4, warm: 0.5, dark: 0.45, base: 2 });
+    farFx.smoke([x, 6, z], { puffs: 9, rise: 50, size: [5.5, 26], life: 26, drift: 1.4, opacity: 0.54, warm: 0.5, dark: 0.45, base: 2 });
   }
   ctx.group.add(grp);
   return grp;

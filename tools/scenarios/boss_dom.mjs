@@ -102,6 +102,8 @@ export default async (api) => {
       // foreground stage cover of the WHOLE frame (clipped bbox areas, unfaded occluders only) + what the fader holds
       let fg = 0; for (const q of occ) if (q.k === 'stage') { const a = Math.max(0, Math.min(W, q.r.x1) - Math.max(0, q.r.x0)) * Math.max(0, Math.min(H, q.r.y1) - Math.max(0, q.r.y0)); fg += a / (W * H); }
       s.fgFrame = +Math.min(1, fg).toFixed(3);
+      { const rg = g.cameraRig, lk = rg.lock, lm = rg.limits; s.cam = [+rg.focus.x.toFixed(1), lk ? [+lk.xMin.toFixed(1), +lk.xMax.toFixed(1)] : null, lm ? [+lm.xMin.toFixed(1), +lm.xMax.toFixed(1)] : null, +(cam.halfWidth || 0).toFixed(1)];
+        s.xs = [+lead.pos.x.toFixed(1), ...heroes.map((h) => +h.pos.x.toFixed(1) + (h.alive === false ? 'd' : ''))]; s.st = lead.fsm && lead.fsm.name; }
       const oc = cam.occluders; s.faded = oc && oc.list ? oc.list.size : 0;
       if (g.mounts && g.mounts.list) { const L = g.mounts.list(); if (L.length) s.beasts = L.map((m) => [m.mode, m.rider ? m.rider.typeId : null, +Math.hypot(m.pos.x - lead.pos.x, m.pos.z - lead.pos.z).toFixed(1), (m.noMount.get(lead.id) || 0) - g.tick, lead.controllable ? 1 : 0, lead.fsm && lead.fsm.name]); }
       if (c.stage) s.stageHit = Object.entries(names).sort((a, b) => b[1] - a[1]).slice(0, 3);

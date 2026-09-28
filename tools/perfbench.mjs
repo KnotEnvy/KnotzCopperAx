@@ -278,6 +278,7 @@ for (let rep = 0; rep < REPEAT; rep++) {
         try {
           for (let i = 0; i < pages.length; i++) {
             const P = pages[i];
+            if (opt['big-ms']) await E(P, (v) => { window.__PB.bigMs = v; }, Number(opt['big-ms']));
             rows[i].note = await E(P, (ph) => window.__PB.pre(ph), phase);
             await E(P, () => window.__PB.takeSlices());
             if (opt.cpuprof) rows[i].cpuprof = await cpuProfWindow(P, () => E(P, (ph) => window.__PB.window(ph), phase));
@@ -285,7 +286,7 @@ for (let rep = 0; rep < REPEAT; rep++) {
             if (rows[i].cpuprof) log(`    cpuprof ${phase} busy ${rows[i].cpuprof.busyMs} ms: ` + rows[i].cpuprof.top.join(' | '));
             const sl = await E(P, () => window.__PB.takeSlices());
             const fr = sl.frames.map((f) => f[0]);
-            rows[i].slices = { frames: fr.length, p50: r2(q(fr, 0.5), 1), p99: r2(q(fr, 0.99), 1), max: r2(Math.max(0, ...fr), 1), over50: sl.big.length, big: sl.big.slice(0, 4) };
+            rows[i].slices = { frames: fr.length, p50: r2(q(fr, 0.5), 1), p99: r2(q(fr, 0.99), 1), max: r2(Math.max(0, ...fr), 1), over50: fr.filter((x) => x > 50).length, big: sl.big.slice(0, 4) };
             rows[i].newPrograms = await E(P, () => window.__PB.newPrograms());
             const cc = await E(P, () => { const a = []; for (let k = 0; k < 15; k++) a.push(window.__PB.cpuCal()); return a; });
             rows[i].cpuCal = r2(q(cc, 0.1), 3);
@@ -297,12 +298,15 @@ for (let rep = 0; rep < REPEAT; rep++) {
           for (let c = 0; c < cps.length; c++) {
             if (cps[c]) for (const P of pages) { await E(P, (ms) => window.__PB.drive(ms), cps[c]); }
             const cens = []; for (const P of pages) cens.push(await E(P, () => window.__PB.census()));
+            // a WebGL context loss (GPU TDR under contention) renders nothing afterwards → retry the phase on fresh pages
+            if (cens.some((c) => !c || !c.calls)) throw new Error('context lost (census drew 0 calls)');
             const gpu = await measureGPU(pages, calIdle);
             const ods = []; for (const P of pages) ods.push(opt['no-overdraw'] ? null : await E(P, () => window.__PB.overdraw()));
+            if (opt['od-heat'] && !opt['no-overdraw']) for (let i = 0; i < pages.length; i++) { const u = await E(pages[i], () => window.__PB.odHeat()); if (u) { fs.mkdirSync(OUT, { recursive: true }); const f = path.join(OUT, `odheat_s${stage}_${phase}_${c}_${pages[i].t.label}.png`); fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')); log('    od heat → ' + f); } }
             // --od-parts earlyZ,sky: deterministic overdraw with one part toggled (e.g. what an early-z reorder saves)
             if (opt['od-parts'] && !opt['no-overdraw']) for (let i = 0; i < pages.length; i++) { ods[i].parts = {}; for (const nm of list(opt['od-parts'])) { const o2 = await E(pages[i], (n) => window.__PB.overdraw(n), nm); ods[i].parts[nm] = o2 && `${o2.mean} (O ${o2.opaque} T ${o2.transparent}) p95 ${o2.p95}`; } await E(pages[i], () => window.__PB.absorbPrograms()); log(`    od parts ${phase} ${pages[i].t.label}: now ${ods[i].mean} (O ${ods[i].opaque} T ${ods[i].transparent}) · ` + Object.entries(ods[i].parts).map(([k, v]) => `${k} → ${v}`).join(' · ')); }
             // --od-mats [phases]: transparent overdraw split by material (which spell FX layer is the hot one)
-            if (opt['od-mats'] && !opt['no-overdraw'] && (opt['od-mats'] === true || list(opt['od-mats']).includes(phase))) for (let i = 0; i < pages.length; i++) { ods[i].byMat = await E(pages[i], () => window.__PB.odByMat(8)); await E(pages[i], () => window.__PB.absorbPrograms()); log(`    od by material ${phase}#${c} ${pages[i].t.label}: ` + ods[i].byMat.join(' · ')); }
+            if (opt['od-mats'] && !opt['no-overdraw'] && (opt['od-mats'] === true || list(opt['od-mats']).includes(phase))) for (let i = 0; i < pages.length; i++) { ods[i].byMat = await E(pages[i], (op) => window.__PB.odByMat(op ? 14 : 8, op), !!opt['od-opaque']); await E(pages[i], () => window.__PB.absorbPrograms()); log(`    od by material ${phase}#${c} ${pages[i].t.label}: ` + ods[i].byMat.join(' · ')); }
             for (let i = 0; i < pages.length; i++) {
               const g = summarizeGPU(gpu[i], calIdle);
               const cp = { census: cens[i], gpu: g, overdraw: ods[i], _raw: gpu[i] };

@@ -256,6 +256,7 @@ export async function buildEagle(ctx, { ringZones = [] } = {}) {
   const deckMat = featherMaterial({ feet: true, key: 'kcaS3Deck' });
   const hullMat = underMaterial({ color: '#1e130b' });
   const hull = new THREE.Mesh(body.hull, hullMat); hull.name = 'eagleHull'; hull.receiveShadow = true;
+  hull.renderOrder = 1;   // perf-1650 r3: the solid hull under the feather coat draws AFTER the feathers (early-z rejects the covered hull: S3 opaque overdraw)
   const deck = new THREE.Mesh(body.feathers, deckMat); deck.name = 'eagleBackFeathers'; deck.receiveShadow = true; deck.castShadow = false;
   deck.frustumCulled = false;
   pose.add(hull, deck);

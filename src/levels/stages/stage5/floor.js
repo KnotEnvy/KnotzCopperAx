@@ -58,13 +58,16 @@ float scuff = s5fbm(p * 1.6 + 9.0);
 // albedo
 vec3 obs = mix(vec3(0.012, 0.018, 0.017), vec3(0.02, 0.026, 0.024), h1);
 vec3 setts = mix(vec3(0.012, 0.012, 0.014), vec3(0.02, 0.019, 0.021), s5h(sid)) * (0.8 + 0.4 * s5n(p * 9.0));
-vec3 alb = inSlab > 0.5 ? obs : setts;
+vec3 alb = inSlab > 0.5 ? obs : mix(setts, obs, 0.6 * smoothstep(0.35, 0.95, s5h(sid + 7.1)));
 alb += vec3(0.02, 0.05, 0.035) * vein;
 alb = mix(alb, vec3(0.05, 0.055, 0.05), chip * 0.6);
 alb = mix(alb, vec3(0.006, 0.007, 0.007), seam);
 // dust / grime: collects near the walls and along seams, scuffed paths along the belt
 float wallDust = smoothstep(-2.5, -7.0, p.y);
-float dust = clamp(wallDust * 0.5 + seam * 0.4 + smoothstep(0.5, 0.9, scuff) * 0.22, 0.0, 1.0);
+float dust = clamp(wallDust * 0.5 + seam * 0.4 + smoothstep(0.5, 0.9, scuff) * 0.22 + (1.0 - inSlab) * smoothstep(0.45, 0.75, s5n(p * 1.3 + 4.0)) * 0.45, 0.0, 1.0);
+// ragged, MATTE grime margin creeping from the border into each slab (breaks the ruler-straight border edge; it must
+// not catch the fire sheen — its specular is cut below)
+float margin = inSlab * (1.0 - smoothstep(0.0, 0.22, edgeS - (s5n(p * 2.3 + h1 * 9.0) - 0.35) * 0.3));
 alb = mix(alb, vec3(0.03, 0.029, 0.03), dust * 0.5);
 // arena roundel: bronze ring + coiled serpent inlay around the arena centre
 vec2 rc = p - vec2(s5Gallery.w, 0.2);
@@ -79,19 +82,26 @@ float inlay = max(max(ringA, ringB), spiral * 0.9);
 alb = mix(alb, vec3(0.08, 0.055, 0.028) * (0.8 + 0.3 * scaleDots), inlay);
 // normal: per-slab micro tilt, bevel toward seams, chips
 vec3 nW = vec3((h2 - 0.5) * 0.03, 1.0, (h3 - 0.5) * 0.03);
-nW.xz += edir * bev * (inSlab > 0.5 ? 0.5 : 0.06);
+// perf-1650 r3 (critics: "neon green grid"): the 0.5 bevel tilt turned every slab edge into a thin mirror of the green
+// witchfire → 0.14 (the edge still turns, no longer a lit line)
+nW.xz += edir * bev * (inSlab > 0.5 ? 0.14 : 0.06);
 nW.xz += (vec2(s5n(p * 11.0), s5n(p * 11.0 + 3.3)) - 0.5) * (inSlab > 0.5 ? 0.02 + chip * 0.4 : 0.07);
 s5N = normalize(nW);
 normal = normalize((viewMatrix * vec4(s5N, 0.0)).xyz);
 diffuseColor.rgb = alb;
 s5Wet = inSlab > 0.5 ? 1.0 - dust * 0.6 : 0.15;
-s5Mirror = inSlab > 0.5 ? (0.9 - dust * 0.7 - chip * 0.6) * (1.0 - seam) : 0.0;
+// border setts: irregular — per-sett polish (some glassy like the slabs, most matte) under patchy grime, so the border
+// band melts into the slabs in places instead of drawing an even dark grid line around every slab
+float settPol = smoothstep(0.35, 0.95, s5h(sid + 7.1)) * (1.0 - smoothstep(0.3, 0.7, dust));
+s5Mirror = inSlab > 0.5 ? (0.9 - dust * 0.7 - chip * 0.6) * (1.0 - seam) : settPol * 0.55 * (1.0 - seam);
 roughnessFactor = inSlab > 0.5 ? mix(0.06, 0.5, dust) + chip * 0.3  : 0.88;
 // perf-1650 look fix: every slab's bevel (normals tilted toward the seam) mirrored the green witchfire into a thin
 // bright line and the rough sett border caught a broad sheen → the floor read as a neon grid. Bevels keep a quarter of
 // the direct specular, the matte setts a third; the slab faces are unchanged.
-s5SpecK = inSlab > 0.5 ? mix(1.0, 0.22, bev) : 0.3;
-s5Mirror *= 1.0 - 0.75 * bev * inSlab;
+s5SpecK = inSlab > 0.5 ? mix(1.0, 0.22, bev) : 0.1;   // setts: the green fire sheen on the rough border WAS the grid
+s5Mirror *= 1.0 - 0.95 * bev * inSlab;
+s5Mirror *= 1.0 - 0.8 * margin; s5SpecK *= 1.0 - 0.8 * margin;
+alb *= 1.0 - 0.45 * margin; diffuseColor.rgb = alb;
 metalnessFactor = inlay * 0.3;
 if (inlay > 0.5) { roughnessFactor = 0.6; s5Mirror = 0.0; s5Wet = 0.2; }
 s5Emit = vec3(0.25, 1.0, 0.45) * crackGlow * (1.6 + 0.6 * sin(s5Time * 5.0 + p.x));

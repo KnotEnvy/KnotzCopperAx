@@ -202,3 +202,24 @@ src/anim/clips/boss_*.js · blender/build_boss_*.py · public/assets/models/boss
   NEXT: captains enter from the screen edges (spawn clip shows both at the frame borders for ~1 s) — could start the
   walk-in closer; s5 ratio dips < 1.5 in 6.8 % of samples (crouch/phase-1 kneel); bossLook not applied to captains
   (colours read well without it).
+
+- S7 (2026-09-28, round 5 — critic r4 6.5: boss not the focal point, lead bossPx 286–353/900 in s1/s2/s4/s5).
+  _camera.js: MAXPULL pull-out replaced by a per-tick FOCAL solver (lead feet at ndc −0.66, lead span 0.52 of frame,
+  pitch = stage pitch −1.5° clamped 5–9°, backs off ×1.04 until every combatant's feet/head/x-spread fit, depth
+  [7.2, base×1.3], +14 % "breath" 1.6 s on summon/rally/phaseShift/eruption/corrupt). Uniform-free (camera only).
+  Verify: MAX=60 AT=3,12,25 dom.sh r5cam 1 2 3 4 5 → progress/shots/bosses/r7/r5cam.
+- S7 checkpoint A: r5cam (MAX 60) bossPx median s1 450 / s2 442 / s3 784 (mounted) / s4 458 / s5 458, 0 errors — but
+  s4/s5 lead sat at fx 0.13–0.2 (arena-mid bias + lock). Fix: frame centre = lerp(centroid, lead, 0.5), mid bias 0.05,
+  INNER 0.56, zoom fits spread around THAT centre, walls default 0.35/0.65. boss_dom now logs cam/lock/xs/state.
+  Final run tag r5final.
+- S7 checkpoint B: r5final (all 5, lead-biased spread): bossPx med s1 450 / s2 387(!) / s3 778 / s4 458 / s5 458, fx med
+  .63/.57/.33/.41/.40, 0 errors. s2 dip = zoom solved for spread around the lead-biased centre → reverted to symmetric
+  spread (centre still lead-biased, clamped into the feasible band): r5final2 s2 440 (p10 383), fx med .61, 0 errors.
+  perfbench boss A/B vs HEAD (r7/perf_r5, busy machine): s3 0.89 [.78,.96], s4 0.81, s2 1.07 [.79,1.45] noisy,
+  s5 noisy (cand 404 on morvane chunk — _bench/cand overwritten mid-run?), s1 1.34 [1.18,1.92] cand NOISY → re-run s1.
+- S7 DONE (views 6): final code = symmetric-spread zoom + lead-biased centre. bossPx median: s1 450 (r5final; r5final2 s1
+  blocked — stage1/palisade.js 500 from another agent's WIP), s2 440 (p10 383), s3 778 mounted (p10 303 dismounted),
+  s4 457 (p10 396), s5 459 (p10 415); vis .92–.99; 0 page/console errors. perf_r5b s1 boss A/B 1.046 [.84,1.19] est
+  8.6 ms. Clip r7/r5clip4 (s4, TTK 74.5 s). Seen: Gorrim bot's earth-magic monoliths (hero spell) wall off the boss for
+  seconds in s1/s2 at the closer camera — could extend _occluders to fade hero spell props; captain #2 can sit half
+  off the left edge at the lock end (s2 t12). Brute boss material still compiles at boss spawn (bossLook, newProg).

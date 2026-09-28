@@ -251,18 +251,22 @@ export class Renderer {
     // S2/S3 boss: M_boss_captain_halberd / M_enemy_viper_captain "|kcaChar4c…|kcaHitFlash1" compiled mid-fight)
     try { const hf = this.game.vfx && this.game.vfx.hitFlash; if (hf && hf.scan) hf.scan(); } catch (e) { /* cosmetic only */ }
     try { lookForActors(this.game.world); } catch (e) { /* cosmetic only */ }
+    const _rw1 = performance.now();
     // Stage exposure × transient multiplier (magic darkening, flashes).
     if (this.post) this.post.exposure = (this.lighting.exposure ?? 1) * (this.exposureMul ?? 1);
     if (this.freeze) { try { this.freeze.update(); } catch (e) { try { this.freeze.releaseAll(); } catch (e2) { /* ignore */ } this.freeze = null; } }
+    const _rw2 = performance.now();
     if (this.guard) { try { this.guard.update(this.scene, this.camera, this.post && this.postEnabled && this.post.composer ? this.post.composer.inputBuffer : null, this.game.levels ? this.game.levels.stage : null); } catch (e) { /* never block a frame */ } }
     // every 20 frames, and on the SAME frame a new actor / scene child appears (r2d: a caster drawn once with three's
     // default skinned depth variant before the 20-frame scan linked that program mid-combat)
+    const _rw3 = performance.now();
     const w = this.game.world, dk = (w && w.actors ? (w.actors.size ?? w.actors.length) : 0) * 4096 + this.scene.children.length;
     const tick = (this._depthTick = (this._depthTick || 0) + 1), changed = dk !== this._depthKey;
     this._depthKey = dk;
     if (this.prepass && (tick % 30 === 3 || changed || this._prepassEnv !== this.envGroup.children.length)) { this._prepassEnv = this.envGroup.children.length; try { this.prepass.scan(this.envGroup, this.scene); } catch (e) { this.prepass.enabled = false; } }
     if (!this._noEarlyZ && (tick % 30 === 2 || changed)) { try { applyEarlyZ(this.scene); } catch (e) { this._noEarlyZ = true; } }
     if (!this._noDepthFix && (tick % 20 === 1 || changed)) { try { assignCasterDepth(this.scene); } catch (e) { this._noDepthFix = true; } }
+    const _rw4 = performance.now();
     this.webgl.info.reset();
     const pf = this.perf;
     if (pf) pf.frameBegin();
@@ -270,6 +274,9 @@ export class Renderer {
     else this.webgl.render(this.scene, this.camera);
     if (pf) pf.frameEnd();
     this._rwPrev = performance.now() - _rw0;
+    // sub-timings of this frame (perfbench slices.big): patch+look, freeze, guard, scans (prepass/earlyZ/casters), draw
+    const sb = this._sub || (this._sub = [0, 0, 0, 0, 0]);
+    sb[0] = _rw1 - _rw0; sb[1] = _rw2 - _rw1; sb[2] = _rw3 - _rw2; sb[3] = _rw4 - _rw3; sb[4] = performance.now() - _rw4;
     this.frameInfo.calls = this.webgl.info.render.calls;
     this.frameInfo.triangles = this.webgl.info.render.triangles;
   }

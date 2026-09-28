@@ -27,6 +27,8 @@ node tools/perfbench.mjs --stages 5 --cpuprof --nominify    # V8 CPU profile per
 node tools/perfbench.mjs --stages 1,4 --phases combat --no-gpu --no-overdraw --nominify   # allocation hunt (fast)
 node tools/perfbench.mjs --stages 1,3 --phases cast --no-gpu --od-mats     # transparent overdraw by material
 node tools/perfbench.mjs --dev                               # measure the shared dev server itself (unbundled)
+node tools/perfbench.mjs --stages 1 --phases combat --no-gpu --od-heat             # overdraw heat-map PNG per checkpoint
+node tools/perfbench.mjs --stages 1 --phases combat --no-gpu --od-mats combat --od-opaque   # split the OPAQUE layers
 ```
 
 It builds a production bundle into `public/_bench/<name>` (`tools/perfbench.vite.mjs`: base `./`, `public/` is NOT
@@ -95,7 +97,14 @@ Other defences:
   A/B only for the phases in question.
 - Allocation keys are `allocating fn < caller < caller's caller` (who allocates matters more than the three.js leaf).
 - `--od-mats [phases]`: transparent overdraw split by material (each material's objects drawn alone: raw
-  fragments/pixel mean / p99 / max) — tells you which FX layer owns a spell's overdraw.
+  fragments/pixel mean / p99 / max) — tells you which FX layer owns a spell's overdraw. `hot` = that material's mean
+  layers inside the **hot mask** (pixels with ≥ 9 layers in the full frame; its share of the screen is printed first) —
+  the p95 owners. `--od-opaque` splits the opaque layers instead. `--od-heat` writes `odheat_s<stage>_<phase>_<cp>_<tgt>.png`
+  (¼ res; grey = layers × 24, red ≥ 9, yellow ≥ 13, blue tint = transparent share).
+- `slices.big[]` (JS frames > 50 ms) carry the frame index and `rsub` = Renderer sub-timings of that frame
+  (patch+look / freeze / guard / scans / draw, ms).
+- `/?mode=bench` results carry `spikes[]`: every frame gap > 100 ms with its segment, programs linked since the previous
+  frame (name + cache-key tail), DRS change and JS heap — a program link vs a resize vs plain contention.
 - `--parts`: cost split. Each pair (full frame, frame with one part hidden) is measured back to back.
   `share = 1 − median(part/full)`, with a bootstrap CI of the median. Parts: shadowPass, casters, post, smaa,
   bloomBlur, env, actors, vfx, transparent, instanced, sky, earlyZ (backdrops after opaques), pr085 (0.85 pixel
@@ -200,3 +209,25 @@ Reading it:
 | 5 | 6.16 | 6.64 | 6.16 |
 Every clean / few Low cell is ≤ 6.2 ms (budget 8); the three noisy cells come from contended windows (not a
 measurement — re-run S3/S4 cast on a quieter machine). Low renders at 0.8 × and SMAA LOW (passPx 4.3–4.9 vs 7.9–8.9).
+
+### 2026-09-28 · perf-1650 round 3 — the last gaps (1920×1080 High, runs under progress/tmp/perf/r3/)
+BEFORE = perf QA r2 findings on `1fce3b7`/`9f2d3a9`; AFTER = working tree (runs `final_high`, `final_boss`, `ab_s35`,
+`ab_s34`, `h7`, `js5`, realtime `bench4`). A/B = cand/base vs HEAD `9f2d3a9` on clean samples, 95 % CI.
+
+| fail from QA r2 | before | after |
+|---|---|---|
+| boss-phase program links | S2 4–5 (env `#fade` clones) + 3.2–4.0 s renderer.render; S1 2 (brute `\|bossLook` order); S3 2 (name-tag sprite, fade basic) | **0 in every stage's boss phase**; boss JS max 30 / 42 / 30 / 32 / 32 ms (S1–S5, idle-norm) |
+| S1 boss measured | null ("NO BOSS": harness killed the group-boss members) | **8.71 ms clean 16/16**, od 2.98/8 |
+| spell overdraw S1 cast p95 | 11 | **7** (2.62/7; hut fire clusters: shared heat/soot, denser fewer smoke puffs) |
+| spell overdraw S3 cast mean | 4.03 | **2.73** (cloud sea 3 planes → 1 pass, puff fringe discard, hull after feathers) |
+| JS cast slices | S1 55–58, S5 61 ms | S1 28 / S2 37 / S3 28 / S5 42 ms (suite, idle-norm); no-sampler: S1 43, S5 30 ms |
+| realtime bench S1 | combat worst 3233, 1 %-low 1716 ms | combat worst 667, 1 %-low 200; cast worst 67; boss worst 50 ms (busy machine) |
+| S5 floor neon grid | 3 critics | sett border matte (spec 0.1), bevel lines gone, ragged grime margins; A/B S5 combat 0.962 [0.875, 1.212] |
+
+GPU est (ms, High 1080p, clean unless marked): S1 combat 7.65 · cast 7.71 · boss 8.71 — S2 8.85 · 10.73 (few) ·
+10.47 — S3 8.15 · 8.31 · 9.99 — S4 9.49 (stable) · 8.85 (stable) · 9.65 — S5 8.82 · 9.86 · 11.09 (stable). Every
+cell ≤ 11.1 ms (budget 12). A/B vs HEAD: S3 cast 0.985 [0.868, 1.054], S4 cast 1.027 [0.893, 1.206], S5 cast 1.022
+[0.98, 1.13] — the look/overdraw cuts cost nothing on the GPU estimate.
+Residual: the realtime bench shows one ~0.7–1.1 s rAF gap in the first 1.5 s of the fight with no program link, DRS
+change or heap drop; a CDP trace (tools/scenarios/benchtrace.mjs) shows no single main-thread task > 350 ms, only a
+1.2 s concurrent Maglev compile. Suspect: JIT tier-up of the fight code under contention. Re-check on a quiet headed browser.

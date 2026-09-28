@@ -103,3 +103,28 @@ src/showcase/kinds/mount.js (turntable/attack demo + `scene=ride` sandbox), tool
   Stills: r3/cl_close_nfix2/shot.png, r3/em_final/shot.png, contact r3/contact.jpg. Rides: r3/ride_cluckhorn, r3/ride_emberdrake
   (0 errors, mount/knockoff OK). Cinderwyrm GLB = r2 geometry + normal fix only (rebuild with DRAKE=cinderwyrm to get r3 belly).
   Remaining weakness: cluckhorn neck hackle still reads a bit clay/drippy; club carries cream feathers.
+
+## ROUND 4 (critic r3 6.0: breath = soft orange smear) — CODE ONLY, no Blender
+- r4.1 DONE. New effect files (registered, ENGINE_API §8): src/vfx/effects/mount_fire.js (breath / breath_start /
+  breath_end / ball / ball_burst / hit-route) + src/vfx/effects/mount_whip.js (sweep / hit-route). breath.js now only
+  drives them; chargeTick() = cinderwyrm fireball gather.
+- BREATH body = FlameCone mesh (makeFlameCone in mount_fire.js): unit open tube shaped in the vertex shader (jaws r0.07
+  → reach r0.72, licking wobble, heat lift), fragment = 2 flow-stretched fbm layers eroding edges/far end into tongues,
+  view-facing heat → ramp soot/red/orange/yellow/white, premultiplied 'over' (occ 0.9 cool → 0.3 hot) so it stays
+  orange on pale ground. One per beast, added under m.body at create so stage prewarm links it; hides itself after
+  first draw (uK=0) and reparents into vfx.group on the first breath; an emitter hides it 2 ticks after the last breath.
+  Cone runs mouth → (m.pos.x + f*3.85, y+0.95) = exact hitbox reach. Layers on top: jaw orb + throat glow, 1 billow/tick,
+  tongues every other tick, ground fire licks + plane glow, embers/sparks, dark smoke, light pulse; breath_start = scorch
+  disc (shapeLit) + burning dustring rim + faint crack; hits route spark 'mount_fire' (hit_spark + flames on the foe).
+- LESSONS: shape-pool 'flame'/'orb' quads alone always read as a soft cream blob (additive + AgX); a mesh with
+  eroded noise + over-blending was what gave a real silhouette. Keep tongue shapes sparse (they read as cardboard).
+- Fireball: warm small core mesh + churning orb + trailing flame tongue + 2 wake puffs/tick + smoke + light; burst =
+  comic burst, 4 expanding orbs, 7 radial tongues, ground fire + scorch, ring, sparks, embers, smoke.
+- Tail whip: hidden bar on tail_6 (grip at tail_4, tip 0.55 m past club, metre-scaled holder) = proxy actor 'weapon' for
+  vfx.trails ribbon (WHIP_TRAIL style); sweep accents (air lines, flecks, ground dust); hit spark 'mount_whip' (big
+  comic burst, star, speed lines, dust ring, chips). Anim: club now MID-SWEEP at the first active frame (30 m/s at hit).
+- Perf (dev probe during breath): +5 draw calls, ~65 live shapes, ~140 particles, tris +1.2k; overdraw lower than r3's
+  96 soft 0.6-1 m particles. Verify: tools/scenarios/mounts_fx.mjs (FX_DX, FX_FRAMES, FX_STEP).
+- Shots: progress/shots/mounts/r4/contact_fx.png (breath x2, whip x2, fireball flight + burst — fireball shot is BEFORE
+  the wake/core retune), clips r4/clip_{emberdrake,cinderwyrm,cluckhorn}/clip.mp4. Not re-viewed after the fireball
+  retune (image budget) — next round: look at clip_cinderwyrm + whip ribbon visibility at 60 Hz.

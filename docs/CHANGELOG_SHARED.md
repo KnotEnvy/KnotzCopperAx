@@ -159,3 +159,33 @@
 - `src/render/programGuard.js` / `Renderer.js` (mine) — FYI for bosses/magic: drawables prepared in the last 90 frames
   are re-checked for material.version changes every frame, and `vfx.hitFlash.scan()` now also runs right before the
   character look each frame (fixed patch order → no "|kcaChar4c…|kcaHitFlash1" program variants).
+- 2026-09-28 bonus-camp r6: NEW src/vfx/effects/camp_sack_burst.js (designed sack burst: lit burlap tear + burlap scraps + coin chips + 3 glints + dust puff, pushed behind the thief along camera fwd, thinned when bursts overlap) and NEW src/vfx/effects/camp_collect.js (small throttled over-shoulder collect tick). src/ai/behaviours/thief.js camp-only campKick now = one `vfx.spawn('camp_sack_burst')` (old glow + ground ring + 26 sparkles + debris removed), shake 0.12. camp.js (own) wraps `game.vfx.spawn` per instance while a non-quiet camp runs: 'pickup_burst' → 'camp_collect', 'sparkle' count ≥ 10 (Pickup collect ring) dropped; restored at finish/dispose. camp.js also wraps each hero's `addPots` per instance (records real gain for the capped tally), restored at finish/dispose.
+
+## perf-1650 round 3 (wave B22) — perf-only edits outside src/render (bosses: FYI, please keep)
+- `src/enemies/bosses/_occluders.js`: NEW export `fadeWarmProxies(game)` + module-level `fadeClone(m)` (the faded
+  clone recipe, now shared by `fadedMaterial`). assets/prewarm.js adds the proxies to its warm group → the transparent
+  "#fade" program variants are linked + first-drawn behind the stage curtain (the S2 boss intro stalled 1.7–3.9 s in
+  getProgramParameter linking them at the boss; compileAsync does not avoid that stall on ANGLE/D3D11). The boss-time
+  `compileAsync` now compiles into PostFX's input buffer (a null target linked an unused sRGB-output variant).
+  If you change what the clone does (transparent/side/blending/onBeforeCompile), change `fadeClone` — both paths use it.
+- `src/enemies/bosses/_look.js` bossLook: program key is order-free (`orderFreeKey(m, prevKey, prev, '|bossLook')`;
+  '|bossLook' added to render/shaderlib COMMUTING_TAGS). prewarm BOSS_WARM.brute_brothers `look: ['boss_brute']`
+  applies bossLook to the warm brute bodies. A new boss that calls bossLook: add its type to that `look` list.
+- `src/magic/CutIn.js`: runs vfx.hitFlash.scan() + lookForActors() before the inset render (a foe spawned that frame
+  was drawn unpatched → an extra program).
+- `src/render/bench.js` + tools/perfbench.page.js: the boss-wait kill loop spares `a.inStage` actors (group-boss
+  members: Brute Brothers / Captains / Wyrm Rider were being killed → "NO BOSS" / stage clear mid-bench).
+- `src/levels/stages/stage5/floor.js` (look + bloom): slab bevel tilt 0.5 → 0.14 and bevel mirror ×0.05, sett border
+  direct spec 0.1, per-sett polish + patchy grime, ragged matte grime margin into each slab (the "neon green grid").
+- `src/levels/stages/stage3/sky.js`: cloud sea 3 stacked planes → 1 pass (shells composited along the view ray;
+  `cloudSea1/2` meshes no longer exist); puff discard 0.01 → 0.03; puffs_mid 26 → 21.
+- `src/levels/stages/stage1/distant.js`, `palisade.js`, `src/render/fire.js`: fewer, slightly larger/denser smoke puffs
+  (far columns ×0.6, palisade tower 26 → 16, flame soot 5 → 3).
+
+## 2026-09-28 — mounts r4 (creature VFX)
+- NEW `src/vfx/effects/mount_fire.js` (id `mount_fire`: breath cone / scorch / fireball trail + burst / fire hit route;
+  exports `makeFlameCone()` — a per-beast ShaderMaterial tube mesh) and `src/vfx/effects/mount_whip.js` (id `mount_whip`:
+  tail-whip sweep accents + club hit route). Owned by mounts; they use only the public vfx API/_lib prims.
+- Cluckhorn tail whip uses `vfx.trails.start(proxyActor)` with a proxy whose `model.weapon` is a hidden bar on tail_6
+  (no Trails.js change). Hit specs now set `spark: 'mount_fire' | 'mount_whip'` (routed by VfxSystem._wire, calls hit_spark).
+- NEW `tools/scenarios/mounts_fx.mjs` (mounts): seat the hero, two passive straw foes, fire the Light attack, frames.

@@ -4,7 +4,7 @@
 // Visual: shares the drake model with a red palette + forward horns (PLACEHOLDER-grade until mount_cinderwyrm.glb).
 import { loadBeastRig } from '../beastRig.js';
 import { buildDrake, animateDrake, mouthWorld } from '../drake.js';
-import { breathTick, Fireball } from '../breath.js';
+import { chargeTick, Fireball } from '../breath.js';
 
 export default {
   id: 'cinderwyrm',
@@ -25,11 +25,11 @@ export default {
   onAttackTick(m, rider, run, id) {
     if (id !== 'fireball') return;
     const f = run.frame, g = m.game;
-    if (f >= 10 && f < 18) breathTick(g, mouthWorld(m), m.facing, 0.25);
+    if (f >= 8 && f < 18) chargeTick(g, mouthWorld(m), (f - 8) / 10);
     if (f === 18 && !(m.fireball && !m.fireball.removed)) {
       const p = mouthWorld(m);
       const fb = new Fireball(g, m, { x: p.x + m.facing * 0.3, y: Math.max(0.6, p.y - m.pos.y), z: m.pos.z, dir: m.facing, speed: 11.5, range: 22,
-        hit: { damage: 8, knockdown: true, launch: 4.2, knockback: 4.2, level: 'magic', hitstop: 7, shake: 0.3, element: 'fire' } });
+        hit: { damage: 8, knockdown: true, launch: 4.2, knockback: 4.2, level: 'magic', hitstop: 7, shake: 0.3, element: 'fire', spark: 'mount_fire' } });
       fb.team = rider.team;
       g.world.add(fb);
       m.fireball = fb;

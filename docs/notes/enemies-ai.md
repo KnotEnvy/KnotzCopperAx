@@ -219,3 +219,90 @@
 - S5: all queues done, all 0 page err (brawl/brawl2 console: 2x LevelDirector 'spawn stalled: marauder' each). spc_coop 40 s: contacts 129, pairX08 13 (10%), heroX06 16 (12%), bothSides3 0/2, max 3/swing. wave_s41 60 s: pairS08 16/166 (9.6%, reproduces builder), raw pairX08 44/166, enterX08 9. bal 40 s per hero-min hits/dmg: crowd 10.5/84.6 [knight 5/3/35, skel 4/3/17, maraud 2/1/4.4, viper 0 attacks] · knight 4.5/51 [11 att/3 hits, 8 blocks] · coop 13.5/75.5 [maraud 20/12/80, viper 9/5, skel 1/1].
 - S6: brawl2 (warm 21 s, 60f×66ms, views 6): wave-1 marauders now enter in distinct screen lanes (r5 clump FIXED) but loiter ~6 m right of the idle bot hero for ~3 s; right pair touching in tiles 9-12. coop sheet (views 7): three separate knots, left 3-body overlap, all foes pale cream. Pressure probe (scratchpad crit_press.mjs, stage1 seed 41, 60 s → critic-r5b/press_s41/press.json): on-screen→first-attack latency per foe 0.7/4.3/8.3/5.5/12.7/4.3 s, 22% of standing on-screen samples are >4.2 m from a hero and not attacking (entry/column-follow slowdowns 0.3-0.45x suspected), no ≥2 s no-contact gaps.
 - FINAL: FAIL avg 6.5 (craft 7, light 6, read 5, juice 7, brief 7, innov 7). Blind: ours below SoR4 and GA. GAP: contact-range screen-column stacking in the crowd (spc_crowd pairX08 15%/pairX06 13%; crop_knot skeleton hides viper). No processes left running.
+
+## ROUND 6 (critic r5b GAP: contact-range screen-column stacking in crowd; spc_crowd pairX08 15%/pairX06 13%)
+- R6 S1: progress building iter 6. Target: projected pairS08 < 5% in spc_crowd + spc_coop; no overlapping bodies in
+  crowd sheet + stage-1 wave-entry sheet; keep bal numbers.
+- R6 S2: ai_spacing.mjs gains pairS08/pairS06/minPairS/sCause/worstS (director.sx projected). Runner scratchpad/spc6.sh
+  <tag> <ids> → progress/shots/enemies-ai/r6/spc_<tag>_<id>; wave6.sh → r6/wave_<tag>. BASE 40 s: crowd pairS08 3/51
+  (6%) · coop 31/123 (25%; causes walk/attackT vs hitstun or another attackT at other depth = attackers' approach runs).
+  a: director.pathBlocker(e,gx,gz) + kit clear-path gate (no token while run crosses a body's screen column; blocker
+  waiting ally gets cooldown 6; give up gate after 150 ticks) + token walker holds when blocked (release after 50).
+- R6 S3: 80 s runs (scratchpad/ab.sh <tag> [secs] runs crowd+coop in parallel; AI_R6OFF=1 = r5b behaviour).
+  base80 crowd 19/106 (18%) coop 49/242 (20%). b (+WAITX 2.0: waiting goals ≥2 m sx from every hero, steer(…,waiting))
+  crowd 18%. c (global lane pass rewritten in sx space: waiting goals relaxed vs each other, vs FIXED busy bodies
+  (token holders/reeling/swingers) and heroes; director.unsx inverse) crowd 17.7% coop 10.7%. d (+order-preserving
+  hand-out: k-th waiter from the left on screen takes k-th goal; may switch aiTarget in co-op) crowd 5/99 (5.1%)
+  coop 36/253 (14.2%; hitstun/circle + walk/circle, walk/circle pairs). Scenario frames now try/catch (screenshot
+  timeouts under load killed runs).
+- R6 S4: e (1D packing in sx: merged forbidden bands round heroes (WAITX) + busy bodies (GAP), fwd/bwd pass) crowd
+  5.8% coop 15.8% (backward pass snapped waiters ACROSS a hero band → 6 m wrap trips). f (hero bands never jumped;
+  VIEWPAD 1.5 instead of 2.0 in kit+director) crowd 3.0% coop 12.5% (packing infeasible 76/232 in co-op). g (+overflow
+  pass: full screen → outer waiters stand 0.6 m past the frame edge; kit clamp now vr±0.6) crowd 1/107 (0.9%!) coop
+  28/200 (14%; now mostly hitstun pairs: knocked-back foes into attackers'/waiters' columns). h: separate() lets a
+  walking token holder slide too when its partner is reeling, 0.06 m/tick.
+- R6 S5: h80 crowd 10.2% coop 8.9% (noise ±5 pp even at 80 s). i (+circle walkers hold while their walk to a new
+  waiting spot crosses a fighting body's column and the current spot is clean) i80 crowd 2/107 coop 11/219 · i80b crowd
+  7/105 coop 14/232 → POOLED crowd 4.2% coop 5.5% pairS08. bal i (40 s per hero-min hits/dmg): crowd 10.5/68.6 ·
+  knight 7.5/82.5 [10 att,5 hits] · coop 12.8/71.1 → intact. Runner bal6.sh <tag> <ids> → r6/bal_<tag>_<id>.
+- R6 S6: wave probes (stage1 60 s, pairS08/frames2) i: s7 6/177 · s41 2/126 · s23 2/171 = 2.1% pooled (r5b 6.7%);
+  coop s41 2/54. Captures r6/crowd (warm 9 s 60f×66ms, 0 err) + r6/wave (stage1 bot warm 19 s, 0 page err; console =
+  LevelDirector 'spawn stalled' watchdog, not mine). Viewed both (views 2): crowd tiles 2-8 clean distinct lanes;
+  tiles 10-12 3-4 bodies bunch at the right; wave entry staggered/readable, but 2 marauders fused at right in tiles 9-12
+  (wave causeS = two token holders on the same flank at two depths). j: director.columnMate(e,t) (other-depth body in
+  my screen column nearer the hero) → no token request + token walker gives the turn back.
+- R6 S7: j80 crowd 17/116 (14.7%; burst of waiters whose goals sit across the hero) coop 8/210 · j80b crowd 2/109
+  coop 13/194. k (waiter cross cost 2.2→5) k80 crowd 11/97 coop 14/210 · k80b crowd 9/109 coop 30/185 (packing
+  infeasible 78/185) → REVERTED (director.crossCost A/B hook left, default 2.2). Run-to-run noise ±6 pp at 80 s.
+- R6 S8: l (permutation vetoed when it sends more waiters across a hero than own goals) l80 crowd 20/100 coop 23/215 ·
+  l80b 5/112 · 31/240 (worse?). FOUND noise source: scenario respawns used Math.random → now seeded (AI_SEED, default
+  12345): two parallel runs identical. AI_FLAGS='{json}' env sets director A/B hooks (permAlways, noOrder,
+  crossCost, waitX, noPathGate). scratchpad/ms.sh <tag> = 3 seeds (11/22/33) × crowd+coop × 60 s pooled pairS08.
+- R6 S9: seeded 3-seed × 60 s: l crowd 6/240 (2.5%) coop 33/487 (6.8%) · j (permAlways) crowd 4.3% coop 10.2% → keep l.
+  m (retreat steer waiting=true) crowd 11.6% coop 9.7% → reverted. mw (waitX 2.4) crowd 6.8% coop 5.7%. NB the sim is
+  chaotic: per-seed spread 1/86..14/89, so ±3 pp config differences are not significant. Final = l. Running 3 more
+  seeds (44/55/66) of l for the final pooled number.
+- R6 S10: l on seeds 44/55/66: crowd 12/230 coop 39/513 → l 6-seed pooled crowd 18/470 (3.8%) coop 72/1000 (7.2%);
+  coop causes nearly all include a WALKING waiter (walk/circle + walk/circle|attack|hitstun). n: pathBlocker looks
+  ahead 0.4 s on the other body's velocity (director.pathLook) + circle walkers hold for ANY body in their path incl.
+  other waiters (director.holdAll=false to A/B) → seeds 11/22/33 crowd 14/206 (6.8%) coop 13/496 (2.6%).
+- R6 S11: n seeds 44/55/66 crowd 5/250 coop 8/454 → n 6-seed POOLED crowd 19/456 (4.2%) coop 21/950 (2.2%) pairS08
+  (projected, contact frames) = TARGET MET (critic r5b 15%/10% world-x; r6 base80 18%/20%). bal n (40 s per
+  hero-min hits/dmg): crowd 12/79.1 · knight 6/67.5 · coop 13.5/63.9 → intact. Next: wave probes + captures + progress.
+- R6 S12: wave probes n (stage1 60 s pairS08/frames2): s7 15/158 · s41 10/174 · s23 9/121 = 7.5% (i was 2.1%!) ·
+  coop s41 10/144. Regression → A/B via ai_wave AI_FLAGS + scratchpad/wv.sh <tag> (3 seeds solo): noOrder vs
+  holdAll:false+pathLook:0.
+- R6 S13: wave A/B (3 seeds): noOrder 12.4% · holdAll:false+pathLook:0 3.3% · holdAll:false 8.5% · pathLook:0 7.3%
+  (chaotic; single seeds 2/76..24/127). o: a waiter holding its spot (e.aiHold) counts as a FIXED body in the lane
+  pass (others pack round it; director.noHoldFix A/B). Running wv o + ms o.
+- R6 S14: o wave 47/421 (11.2%) but contacts crowd 8/222 (3.6%) coop 15/433 (3.5%). Stage bot keeps walking → waiters
+  held forever on stale spots. p: waiter hold capped (director.holdMax 45 ticks, then 60 ticks free walk).
+- R6 S15: p wave identical to o on s7/s41 (hold not the wave cause); p coop s33 78/177 → hold cap REVERTED (holdMax
+  default Infinity). Current = o. Checking wave o vs nh on new seeds 5/13/29 (scratchpad/wv2.sh, SA/SB/SC env).
+- R6 S16: wave seeds 5/13/29: o 27/267 (10.1%, s5 capture missing) · nh 41/492 (8.3%) · i-equivalent flags
+  (permAlways+noColMate+noHoldFix+holdAll:false+pathLook:0) 47/447 (10.5%) → the all-foe stage metric is ~8-10% for
+  every r6 variant; i's 2.1% on 7/41/23 was seed luck. Not a regression. FINAL CONFIG = o. Captures next.
+- R6 S17: final captures o: r6/crowd, r6/coop, r6/wave (0 page err). Views 5: crowd lanes distinct in most tiles; wave
+  sheet unchanged vs before (entrants still in 'enter'). Dump (scratchpad/wdump6.mjs → r6/wdump): wave-1 marauders
+  enter at one x (15.3-15.9, 4 depths → sx 1 m apart) and 2 waiters HOLD ('H') ~11 m from the idle bot hero because
+  another walker blocks their path (holdAll) = critic loiter. q: waiters only hold within ring+1.6 m of their hero
+  (director.holdNear). Running ms q + wv2 q.
+- R6 S18: q (hold only near) ms crowd 9.7% coop 16.7% wave 8.1% → reverted: far holds are what keep respawns/arrivals
+  from walking through columns. r: far-from-fight holds (adx > ring+1.6) capped at director.holdFar 90 ticks, then
+  60 free ticks; near holds unlimited.
+- R6 S19: r (far-hold cap 90) crowd 5.7% coop 6.8% wave 9.6% → default holdFar = Infinity (= config o). bal o (40 s
+  per hero-min hits/dmg): crowd 9/71.6 · knight 7.5/82.5 [9 att, 5 hits] · coop 12/55.4 → intact. Viewed r6/coop sheet
+  (views 6): tiles 5-12 distinct screen lanes, no multi-body knot.
+- R6 FINAL (config o): projected contact pairS08 crowd 4.2% / coop 2.2% (n, 6 seeds × 60 s; o recheck 3 seeds 3.6% /
+  3.5%) — TARGET <5% MET (critic r5b world-x 15%/10%, r6 base80 18%/20%). Stage-1 all-foe wave metric ~8-10% for every
+  r6 variant incl. i-equivalent on fresh seeds (seed-luck earlier 2.1%). Residual: wave-1 marauders still enter at one
+  world x at 4 depths (sx ~1 m apart, weapons touch) + far waiters hold (loiter) while a walker blocks their path.
+  Progress → critic iter 6 (shots r6/crowd|coop|wave sheet + clips). All my processes exited; no servers started.
+
+## CRITIC r6 (2026-09-28)
+- S1: queued fresh captures on shared :5173 → progress/shots/enemies-ai/critic-r6/ (qA: brawl stage1 bot warm 19 s, crowd warm 9 s, coop warm 6 s, 60f×33ms sheet+mp4; qB: spc_crowd/spc_coop 40 s, bal crowd/knight/coop 40 s). Runners in critic session scratchpad qA.sh/qB.sh.
+- S2: brawl (0 page err; console 2x LevelDirector 'spawn stalled: marauder' again), crowd 0 err. spc_crowd 40 s: contacts 50, pairS08 2 (4%), pairS06 0, minPairS 0.66, pairX08 13 (26% world-x), bothSides3 5/6. spc_coop: contacts 91, pairS08 1 (1.1%), minPairS 0.44. bal 40 s per hero-min hits/dmg: crowd 12/95.6 [knight 6 att/4 hits/45, viper 4/3/11, maraud 3/1/7.7, skel 1/0/0 — only 14 attack starts by the crowd in 40 s] · knight 6/66 [9 att, 11 blocks] · coop 11.3/56.8 [maraud 16/9, viper 9/5, skel 4/1]. All 0 err.
+- S3: viewed crowd sheet (views 1): foes spread across screen lanes in most tiles, but the crowd stands as ONE single-file line on one depth band (no surround depth); hero knocked down tiles 5-10; 2 marauders overlap centre tiles 9-12. Blind (progress/compare/enemies-ai-r6, crowd frame_0050) written BEFORE key: A 9 (huge bold figures + VFX, instant focal point), B 7 (big clean sprites, 3 well-spaced bodies), C 5.5 (rich lit 3D village, but 8 small pale figures in a single-file conga line, hero not findable in 1 s, 2 orange bodies overlapping centre). Views 2.
+- S4: key → ours = C, BELOW SoR4 (9) and BELOW GA (7). brawl sheet (warm 19 s, 60f×33ms, views 3): hero walks left chasing the thief to the frame's left edge while wave-1 marauders appear at the far right edge (tiles 9-12); tile 12 two pale marauders at the right edge overlap. Queued brawl2 (warm 21.5 s, 60f×66ms) for the brawl itself.
+- S5: brawl2 (warm 21.5 s, 60f×66ms ≈ 4 s, 0 page err; console 6x LevelDirector 'spawn stalled: marauder'; views 4): wave-1 marauders (4-5) walk in from the right edge as a lockstep pack, same pose/speed; crop brawl2/crop_wave.png: orange marauder fully in front of a yellow one (fused), while the bot hero stands ~9 m away at the left edge — NO engagement across the whole 4 s. coop sheet (views 6): centre fights in clean lanes; left 3-body overlap round the purple hero tiles 9-12; foes pale cream under fire grade.
+- FINAL: FAIL avg 6.67 (craft 7, light 6, read 6, juice 7, brief 7, innov 7). read +1 vs r5b: crowd sheet lanes now distinct (no 5-body knot), spc pairS08 4%/1.1%. Blind below SoR4 and GA. GAP: stage-1 wave-1 enters as a lockstep pack at the right edge (2 marauders fused in brawl2/crop_wave.png) and does not engage the hero for ~4 s (hero ~9 m away). No processes left running.

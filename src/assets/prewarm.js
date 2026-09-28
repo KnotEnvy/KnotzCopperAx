@@ -23,7 +23,7 @@ import { applyCharacterLook } from '../render/characterLook.js';
 
 /** What each boss encounter spawns (bosses agent scripts, src/enemies/bosses/*.js). tiers:'all' = every tier. */
 const BOSS_WARM = {
-  brute_brothers: { enemies: [['boss_brute', 'all'], ['ogre', 'all']] },
+  brute_brothers: { enemies: [['boss_brute', 'all'], ['ogre', 'all']], look: ['boss_brute'] },   // look: bossLook() types
   captains: { enemies: [['boss_captain', 'all', true], ['knight', 'all', true]] },
   wyrm_rider: { enemies: [['viper', 'all']], mounts: ['cinderwyrm'] },
   varkhul: { enemies: [['boss_varkhul']], gltf: ['boss_varkhul_ball'] },
@@ -38,7 +38,7 @@ const cache = new Map(); // stage id → Promise<{ id, actors: Actor[], ms }>
 
 /** Collect the warm list for a stage module: [{ type, tier, elite }], mounts, extra GLB ids. */
 export async function warmList(game, mod) {
-  const enemies = new Map(), mounts = new Set(), gltf = new Set();
+  const enemies = new Map(), mounts = new Set(), gltf = new Set(), looks = new Set();
   const addEnemy = (type, tier, elite) => { const k = `${type}|${tier || ''}|${elite ? 1 : ''}`; if (!enemies.has(k)) enemies.set(k, { type, tier, elite }); };
   const screens = mod.screens || [];
   for (const s of screens) for (const w of s.waves || []) for (const sp of w.spawns || []) {
@@ -60,8 +60,9 @@ export async function warmList(game, mod) {
     }
     for (const m of b.mounts || []) mounts.add(m);
     for (const g of b.gltf || []) gltf.add(g);
+    for (const t of b.look || []) looks.add(t);
   }
-  return { enemies: [...enemies.values()], mounts: [...mounts], gltf: [...gltf] };
+  return { enemies: [...enemies.values()], mounts: [...mounts], gltf: [...gltf], looks: [...looks] };
 }
 
 async function build(game, id) {
@@ -224,12 +225,39 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
     }
     // …then the character light rig (same order as a live frame: HitFlash.scan runs before lookForActors).
     for (const a of actors) { try { if (a.kind !== 'prop' && (a.modelRoot || a.view)) applyCharacterLook(a.modelRoot || a.view, { strength: a.kind === 'mount' ? 0.9 : 1 }); } catch (e) { /* cosmetic */ } }
+    // encounter-only boss look (bosses/_look.js bossLook: '|bossLook' program-key tag) on the warm bodies of those types
+    const looks = pre && pre.list && pre.list.looks;
+    if (looks && looks.length) { try { const LK = await import('../enemies/bosses/_look.js'); for (const a of actors) if (looks.includes(a.typeId) && (a.modelRoot || a.view)) LK.bossLook(a.modelRoot || a.view); } catch (e) { reportError('prewarm.bossLook', e); } }
     // three's plain shadow-depth program: a stage whose static casters are all instanced / skinned (own depth
     // materials, Renderer.assignCasterDepth) never linked it, and the first plain caster (a boss prop) linked it
     // synchronously mid-intro (perfbench S5 boss: renderer.render 282 ms). One tiny plain caster in the warm set.
     try { const pc = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), new THREE.MeshBasicMaterial()); pc.castShadow = true; pc.position.set(f.x, 0.5, f.z || 0); pc.name = 'warmPlainCaster'; group.add(pc); } catch (e) { /* optional */ }
+    // skinned shadow-depth variants (Renderer.assignCasterDepth's shared kca-depth-skinned material takes the caster
+    // material's side: Front → BackSide pass, Double → DoubleSide): perfbench r3 S5 boss linked "depth{skinning}" for a
+    // double-sided skinned caster mid-intro. One tiny 1-bone skinned caster per side.
+    try {
+      for (const side of [THREE.FrontSide, THREE.DoubleSide]) {
+        const geo = new THREE.BoxGeometry(0.05, 0.05, 0.05), n = geo.attributes.position.count;
+        geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(n * 4), 4));
+        geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(new Float32Array(n * 4).map((_, i) => (i % 4 === 0 ? 1 : 0)), 4));
+        const sm = new THREE.SkinnedMesh(geo, new THREE.MeshStandardMaterial({ side }));
+        const bone = new THREE.Bone(); sm.add(bone); sm.bind(new THREE.Skeleton([bone]));
+        sm.castShadow = true; sm.position.set(f.x, 0.5, f.z || 0); sm.name = 'warmSkinCaster'; group.add(sm);
+      }
+    } catch (e) { /* optional */ }
+    // boss / elite name-tag sprite (Enemy.addNameTag: fogged SpriteMaterial, sRGB canvas map) is added at the boss
+    // intro, after the prewarm → linked mid-intro (perfbench r3 S3 boss "sprite{useFog}"). One warm twin.
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 4;
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
+      s.position.set(f.x, 2, f.z || 0); s.scale.setScalar(0.01); s.renderOrder = 20; s.name = 'warmNameTag'; group.add(s);
+    } catch (e) { /* optional */ }
     // lazily created shared spell programs (emblems: first created by a spell mid-fight) — one invisible warm draw
     try { const EM = await import('../magic/emblems.js'); if (EM.warmMesh) { const em = EM.warmMesh(); em.position.set(f.x, 1, f.z || 0); group.add(em); } } catch (e) { reportError('prewarm.emblem', e); }
+    // boss-lock occluder fade (enemies/bosses/_occluders.js): the transparent clone variant of every env material that
+    // can fade — linked at the boss it stalled 1.7–3.9 s in getProgramParameter (perfbench r3, S2 captains)
+    try { const OC = await import('../enemies/bosses/_occluders.js'); if (OC.fadeWarmProxies) { const px = OC.fadeWarmProxies(g); for (const p of px) group.add(p); rep.fadeWarm = px.length; } } catch (e) { reportError('prewarm.fade', e); }
     R.scene.add(group);
     // Hidden pools (VFX, spell rock fields, cut-in panels…) compile only when first shown: show them for the warm.
     R.scene.traverse((o) => { if (!o.visible && (o.isMesh || o.isPoints || o.isLine || o.isSprite) && !o.userData.noWarm) { forced.push(o); o.visible = true; } });
@@ -320,6 +348,12 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
   } catch (e) { reportError('prewarm.cards', e); }
   // Settle: the GPU process may still be linking/uploading (ANGLE finishes some work lazily at first draw). Keep the
   // curtain up while the live loop renders the stage until frames arrive steadily (12 in a row < 34 ms; cap 15 s).
+  // r3: the HUD magic-pot pips raster their FULL + 'pop' styles the first time a player holds 3+ pots (realtime
+  // /?mode=bench: ~1 s rAF gaps right after d.pots(9) at the fight start; same first raster in play). Fill every pip
+  // for the settle below (pops them too), restore after.
+  const potWas = [];
+  let potUnlock = null;
+  try { potUnlock = g.magic && g.magic.lock ? g.magic.lock() : null; for (const h of g.world.query({ kind: 'hero' })) { potWas.push([h, h.pots]); h.pots = 9; } } catch (e) { /* optional */ }
   const s0 = performance.now();
   { let ok = 0, last = performance.now();
     while ((ok < 12 || (warmCards.length && performance.now() - s0 < 1000)) && performance.now() - s0 < 15000) { // cards: let the 0.7 s wipe finish
@@ -327,6 +361,8 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
       const now = performance.now(); ok = now - last < 34 ? ok + 1 : 0; last = now;
     } }
   rep.settleMs = Math.round(performance.now() - s0);
+  for (const [h, n] of potWas) h.pots = n;
+  if (potUnlock) potUnlock();
   for (const el of warmCards) {
     if (el === warmCards.stageCard && g.ui && g.ui._card === el) { el.dataset.warm = '1'; el.dataset.t = '0'; el.dataset.life = '60'; el.classList.remove('in'); el.style.opacity = '0'; continue; } // kept for UI.card() reuse
     try { el.remove(); } catch (e) { /* gone */ }

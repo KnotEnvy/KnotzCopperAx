@@ -53,13 +53,32 @@ async function run(game, B, hero) {
     const L = game.levels;
     await waitFor(() => L.phase === 'fight', 30000);
     d.god(true); d.pots(1, 9);
-    const seg = async (ms) => { const i0 = P.frames.length; await sleep(ms); return P.frames.slice(i0); };
-    const r = { stage, drs: [] };
+    let segName = 'reveal';
+    const seg = async (ms, name) => { segName = name; const i0 = P.frames.length; await sleep(ms); segName = 'between'; return P.frames.slice(i0); };
+    const r = { stage, drs: [], spikes: [] };
+    // r3: every frame gap > 100 ms with what changed since the previous frame (new linked programs, DRS scale, JS heap)
+    // → B.results[i].spikes; tells a program link / resize / GC stall from machine contention (no change at all)
+    const W = game.renderer.webgl;
+    let live = true, lastT = performance.now(), progs = W.info.programs ? W.info.programs.length : 0, drs0 = game.renderer.drs ? game.renderer.drs.scale : 1;
+    const heap = () => (performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : 0);
+    let heap0 = heap();
+    const watch = () => {
+      if (!live) return;
+      const now = performance.now(), dt = now - lastT; lastT = now;
+      const pn = W.info.programs ? W.info.programs.length : 0, ds = game.renderer.drs ? game.renderer.drs.scale : 1, hp = heap();
+      if (dt > 100 && r.spikes.length < 40) {
+        const np = W.info.programs ? W.info.programs.slice(progs).map((x) => (x.name || x.cacheKey.slice(0, 24)) + ' ' + x.cacheKey.slice(-90)) : [];
+        r.spikes.push({ seg: segName, t: Math.round(now), ms: Math.round(dt), newProg: pn - progs, progNames: np.slice(0, 4), drs: ds !== drs0 ? `${drs0}>${ds}` : '', heapMB: `${heap0}>${hp}` });
+      }
+      progs = pn; drs0 = ds; heap0 = hp;
+      requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
     await sleep(1500); // stage card / reveal settles
-    r.combat = stats(await seg(B.secs * 1000));
+    r.combat = stats(await seg(B.secs * 1000, 'combat'));
     r.drs.push(game.renderer.drs ? game.renderer.drs.scale : 1);
     d.cast(1, 9);
-    r.cast = stats(await seg(4000));
+    r.cast = stats(await seg(4000, 'cast'));
     // boss arena: clear the remaining screens and start the boss wave (as the perf scenarios do)
     const last = L.screens.length - 1;
     for (let k = L.screenIndex; k < last; k++) { d.kill('enemies'); L.waveActors.clear(); }
@@ -70,14 +89,15 @@ async function run(game, B, hero) {
     let intro = false; const off = game.bus.on ? game.bus.on('bossIntro', () => { intro = true; }) : null;
     const t0 = performance.now();
     while (!intro && performance.now() - t0 < 45000) {
-      for (const a of L.waveActors) if (a.alive && !(a.kind === 'boss' || (a.def && a.def.boss))) { a.hp = 0; try { a.kill && a.kill(); } catch (e) { /* ignore */ } }
+      for (const a of L.waveActors) if (a.alive && !a.inStage && !(a.kind === 'boss' || (a.def && a.def.boss))) { a.hp = 0; try { a.kill && a.kill(); } catch (e) { /* ignore */ } }
       await sleep(250);
     }
     if (typeof off === 'function') off();
-    const keep = setInterval(() => { for (const a of game.world.actors) if (a.kind === 'boss' || (a.def && a.def.boss)) { a.maxHp = Math.max(a.maxHp || 0, 99999); a.hp = 99999; } }, 300);
-    r.boss = stats(await seg(8000));
+    const keep = setInterval(() => { for (const a of game.world.actors) if (a.kind === 'boss' || a.inStage || (a.def && a.def.boss)) { a.maxHp = Math.max(a.maxHp || 0, 99999); a.hp = 99999; } }, 300);
+    r.boss = stats(await seg(8000, 'boss'));
     clearInterval(keep);
     r.drs.push(game.renderer.drs ? game.renderer.drs.scale : 1);
+    live = false;
     B.results.push(r);
   }
 }

@@ -30,6 +30,14 @@ function blockMagic(h, cue) {
   const refuse = { tags: ['busy'], enter(a) { a.vel.x *= 0.3; a.vel.z *= 0.3; cue(a); }, update(a, dt) { a.friction(16, dt); return a.fsm.ticks >= 8 ? 'idle' : undefined; } };
   h.fsm.define({ magicSelect: refuse, magic: refuse });
 }
+/** Pot accounting (bonus-camp r6): Hero.addPots caps at maxPots, so a pot scooped by a full hero is wasted. A per-
+ *  instance wrapper records the real change so the tally matches the HUD ("+N (full)"). */
+function hookPots(h) {
+  if (!h || !h.addPots || h._campAddPots) return;
+  const orig = h.addPots; h._campAddPots = orig;
+  h.addPots = function (n = 1) { const b = this.pots; const r = orig.call(this, n); this._campGain = this.pots - b; return r; };
+}
+function unhookPots(h) { if (h && h._campAddPots) { h.addPots = h._campAddPots; h._campAddPots = null; if (Object.prototype.hasOwnProperty.call(h, 'addPots') && h.addPots === Object.getPrototypeOf(h).addPots) delete h.addPots; } }
 function restoreMagic(h) {
   const o = h && h._campMagicOrig; if (!o) return;
   if (h.fsm.is('magic', 'magicSelect')) h.fsm.go('idle');
@@ -90,7 +98,7 @@ export function createCamp(game, env) {
   const n = campNumber(game), quiet = isQuietCamp(game);
   const hud = createCampHud(game);
   const heroes = () => game.world.query({ kind: 'hero', alive: false }).filter((h) => h.alive);
-  const S = { phase: 'wait', t: 0, huntT: 0, wrapT: 0, casts: 0, magicEnd: -999, stolen: 0, stolenFrom: [0, 0], escaped: 0, recovered: [0, 0], meat: [0, 0], spawned: 0, pending: 0, live: new Set(), schedule: [], ended: false };
+  const S = { phase: 'wait', t: 0, huntT: 0, wrapT: 0, casts: 0, magicEnd: -999, stolen: 0, stolenFrom: [0, 0], escaped: 0, recovered: [0, 0], kept: [0, 0], meat: [0, 0], spawned: 0, pending: 0, live: new Set(), schedule: [], ended: false };
   let E = null;
   const loadE = async () => E || (E = await safeImport(() => import('../../../enemies/spawnEnemy.js'), 'enemies/spawnEnemy'));
   loadE();
@@ -126,7 +134,8 @@ export function createCamp(game, env) {
       if (S.phase === 'hunt') { hud.toast('ESCAPED!'); if (ev.actor) hud.pop(`-${ev.carried}`, above(ev.actor, 1.1), 'lose', 'GOT AWAY'); }
     }
   });
-  const above = (a, k = 1.2) => ({ x: a.pos.x, y: a.pos.y + (a.height || 1) * k, z: a.pos.z });
+  // (r6: anchored near the ground — a thief kicked into a hop doesn't throw its word to the top of the screen)
+  const above = (a, k = 1.2) => ({ x: a.pos.x, y: Math.min(a.pos.y, 0.35) + Math.max((a.height || 1) * k, 2.1), z: a.pos.z }); // ≥ hero head height: words float over the scrum, not on a fighter
   scope.on('ai:thiefSpill', (ev) => {
     if (!ev || !ev.actor || !ev.n || (S.phase !== 'hunt' && S.phase !== 'sleep')) return;
     hud.pop(`+${ev.n}`, above(ev.actor), ev.kind === 'food' ? 'food' : 'pot', ev.left > 0 ? 'SACK BURST!' : 'EMPTY!');
@@ -139,7 +148,12 @@ export function createCamp(game, env) {
   scope.on(EV.POT_PICKUP, (ev) => {
     if (!ev || !ev.hero || S.phase === 'wait' || S.phase === 'tally') return;
     const i = ev.hero.playerIndex || 0;
-    if (ev.kind === 'food') S.meat[i] += ev.amount || 1; else S.recovered[i] += ev.amount || 1;
+    if (ev.kind === 'food') S.meat[i] += ev.amount || 1;
+    else {
+      S.recovered[i] += ev.amount || 1;
+      const g = ev.hero._campAddPots && ev.hero._campGain != null ? ev.hero._campGain : (ev.amount || 1);
+      S.kept[i] += Math.max(0, g); ev.hero._campGain = null;
+    }
   });
 
   // ------------------------------------------------------------------ phases
@@ -237,8 +251,8 @@ export function createCamp(game, env) {
     const idx = new Set(heroes().map((h) => h.playerIndex || 0));
     for (let i = 0; i < 2; i++) if (S.recovered[i] || S.meat[i] || S.stolenFrom[i]) idx.add(i);
     const rows = [...idx].sort().map((i) => ({
-      player: i, stolen: S.stolenFrom[i], recovered: S.recovered[i], meat: S.meat[i],
-      net: S.recovered[i] - S.stolenFrom[i], bonus: S.recovered[i] * 1000 + S.meat[i] * 500,
+      player: i, stolen: S.stolenFrom[i], recovered: S.recovered[i], kept: S.kept[i], full: Math.max(0, S.recovered[i] - S.kept[i]), meat: S.meat[i],
+      net: S.kept[i] - S.stolenFrom[i], bonus: S.recovered[i] * 1000 + S.meat[i] * 500,
     }));
     for (const r of rows) if (r.bonus && game.session) game.session.addScore(r.player, r.bonus, 'camp');
     const rec = rows.reduce((a, r) => a + r.recovered, 0);
@@ -267,12 +281,27 @@ export function createCamp(game, env) {
   const finish = () => {
     if (S.ended) return;
     S.ended = true;
-    for (const h of heroes()) { h._campFree = true; h._campPots = null; restoreMagic(h); }
+    for (const h of heroes()) { h._campFree = true; h._campPots = null; restoreMagic(h); unhookPots(h); }
+    unhookFx();
     if (unlockMagic) { unlockMagic(); unlockMagic = null; }
     hud.hide();
     if (game.levels && game.levels.stage && game.levels.phase !== 'clear') game.levels.stageClear();
   };
 
+  // camp VFX diet (r6): while the camp runs, the generic collect effects (pickup_burst's ground ring + the 12-sparkle
+  // collect ring, both drawn right over the hero) become one small camp_collect tick — pots are scooped by the dozen here.
+  let unhookFx = () => {};
+  const hookFx = () => {
+    const V = game.vfx; if (!V || !V.spawn || V._campSpawn) return;
+    const own = Object.prototype.hasOwnProperty.call(V, 'spawn'), orig = V.spawn;
+    V._campSpawn = orig;
+    V.spawn = function (id, o) {
+      if (id === 'pickup_burst') id = 'camp_collect';
+      else if (id === 'sparkle' && o && (o.count ?? 8) >= 10) return null;
+      return orig.call(this, id, o);
+    };
+    unhookFx = () => { if (V._campSpawn) { if (own) V.spawn = orig; else delete V.spawn; V._campSpawn = null; } unhookFx = () => {}; };
+  };
   let lastCue = -999;
   const noMagicCue = (h) => {
     if (S.t - lastCue < 50) return; lastCue = S.t;
@@ -283,7 +312,8 @@ export function createCamp(game, env) {
     const hs = setupHeroes();
     // Thieves' Night is a kicking game: casts are held for the whole camp (and a press shows the cue)
     if (game.magic && game.magic.lock && !unlockMagic) unlockMagic = game.magic.lock();
-    for (const h of hs) blockMagic(h, noMagicCue);
+    for (const h of hs) { blockMagic(h, noMagicCue); hookPots(h); }
+    if (!quiet) hookFx();
     const cam = game.cameraRig;
     if (cam) {
       cam.setLock(-7.5, 7.5);
@@ -304,7 +334,7 @@ export function createCamp(game, env) {
     state: S,
     update(dt) {
       S.t++;
-      if (S.t % 30 === 0 && !S.ended) for (const h of heroes()) if (!h._campMagicOrig) blockMagic(h, noMagicCue); // late joiners
+      if (S.t % 30 === 0 && !S.ended) for (const h of heroes()) { if (!h._campMagicOrig) blockMagic(h, noMagicCue); hookPots(h); } // late joiners
       for (let i = S.schedule.length - 1; i >= 0; i--) if (S.t >= S.schedule[i].at) { const it = S.schedule.splice(i, 1)[0]; it.fn(); }
       if (S.phase === 'sleep') {
         // a human player's button wakes their hero early (bots sleep until the theft)
@@ -326,13 +356,20 @@ export function createCamp(game, env) {
       } else if (S.phase === 'wrap') wrap();
       else if (S.phase === 'tally') for (const h of heroes()) freezeHero(h);
       // kicked-out loot leaves a glint trail on its arc, so every burst reads as "pots flying"
-      if ((S.t & 3) === 0 && game.vfx && game.vfx.spawn && (S.phase === 'hunt' || S.phase === 'wrap' || S.phase === 'sleep')) {
-        for (const p of game.world.query({ kind: 'pickup' })) if (p.campLoot && !p.grounded && !p.removed) game.vfx.spawn('sparkle', { pos: { x: p.pos.x, y: p.pos.y + 0.2, z: p.pos.z }, color: p.typeId === 'food' ? '#c8f080' : '#9fd0ff', count: 1 });
+      // (r6: every 6th tick, at most 4 per pass, a touch behind the pot so it never frosts a fighter)
+      if (S.t % 6 === 0 && game.vfx && game.vfx.spawn && (S.phase === 'hunt' || S.phase === 'wrap' || S.phase === 'sleep')) {
+        let k = 0;
+        for (const p of game.world.query({ kind: 'pickup' })) {
+          if (!p.campLoot || p.grounded || p.removed || p.pos.y < 0.6) continue;
+          game.vfx.spawn('sparkle', { pos: { x: p.pos.x, y: p.pos.y + 0.2, z: p.pos.z - 0.25 }, color: p.typeId === 'food' ? '#c8f080' : '#9fd0ff', count: 1 });
+          if (++k >= 4) break;
+        }
       }
       hud.update(dt);
     },
     dispose() {
-      for (const h of game.world.query({ kind: 'hero', alive: false })) restoreMagic(h);
+      for (const h of game.world.query({ kind: 'hero', alive: false })) { restoreMagic(h); unhookPots(h); }
+      unhookFx();
       if (unlockMagic) { unlockMagic(); unlockMagic = null; }
       if (camMode && game.cameraRig && game.cameraRig.clearMode) game.cameraRig.clearMode(camMode);
       scope.dispose(); hud.dispose();
