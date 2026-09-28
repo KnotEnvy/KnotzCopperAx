@@ -161,3 +161,61 @@
 - S7: bal 40 s (0 err) per hero-min hits/dmg: crowd 7.5/75.6 [knight 5 att/4 hits/46 dmg = 91% of dmg; marauder 2/1/4.4; viper 4/0/0; skeleton 0 attacks] · knight 7.5/87 [8,5,58] · coop 9.75/47.9 [maraud 16/8, viper 8/3, skel 2/2]. Crowd: only 11 attack starts in 40 s by ~6 foes.
 - S8: viper retry 0 err (sheet: leap telegraph rings read well; vipers pair up on one side). brawl (stage1 bot, warm 14 s) consoleErrors: 2x '[KCA:level.spawn] spawn stalled: marauder' (LevelDirector watchdog, manual clock under load). brawl sheet + crop_wave.png: stage-1 marauder wave arrives as ONE fused 3-4 body clump (bodies interpenetrate) and holds ~2 s off to the right while hero fights thief alone. Views 7.
 - S9: spc_coop 40 s (0 err): contacts 116, pairX08 24 (21%), pairX06 18 (16%), heroX06 20 (17%), bothSides3 2/4. FINAL: FAIL avg 6.5 (craft 7, light 6, read 5, juice 7, brief 7, innov 7). GAP: in-game stage-1 marauder wave arrives as one interpenetrating clump (brawl/crop_wave.png). All my capture processes exited.
+
+## ROUND 5b (resumed after limits; r5 build + critic r5 already done above — now fixing critic r5 GAP: stage-1 wave
+## enters as one fused clump — all same-side spawns share offX and walk in the same screen column)
+- S1: progress building iter 5. Plan: director.entryLane() (distinct entry x ≥1.1 m from other entrants/foes/heroes,
+  stagger start further off-screen per recent same-side entrant) + file-following in Enemy 'enter' (hold behind an
+  entrant in its column) + include 'enter' foes in the separate() x-lane slide.
+- S2: WRITTEN director.entryLane(e,t) (only generic off-screen walk-ins; ENTRY_GAP 1.1 from other bodies/entry x,
+  1.2 from heroes, stagger +1.3 m/entrant off-screen) + entryHold (0.3x speed behind an entrant in its column) wired in
+  Enemy 'enter' state; A/B flag director.noEntryLanes. New scenario tools/scenarios/ai_wave.mjs (real stage + bot,
+  samples every 6 ticks: pairX08 among standing on-screen foes incl. arrivals). Runner scratchpad/wave5.sh <tag>
+  (AI_NOENTRY=1 = baseline) → progress/shots/enemies-ai/r5/wave_<tag>. Running base + a → scratchpad/wave5a.out.
+- S3: wave probe stage1 40 s (deterministic seed; frames w/ ≥2 on-screen foes → pairX08): BASE 9/61 (14.8%, 7 of 9 =
+  two entering marauders fused) · a (entry lanes) 23/86 enterX08 0 but thief'keep'+marauder'retreat' share a column ·
+  c (+retreat goal via steer, SLIDE_MODES circle/retreat/keep, thief keep goal via steer) 12/100 · d (+director
+  .columnAhead: keep/retreat walkers slow to 0.35-0.4x behind a foe in their column) 6/108 = 5.6%, pairX05 2, 0 err.
+  NEXT: 80 s stage1 + coop wave run, spc5 crowd/coop regression, bal check, capture r5/wave sheet.
+- S4: wave probe excludes mounts/riders now. stage1 80 s: BASE 19/135 (14.1%; enterX08 11) → d 9/158 (5.7%, enterX08 3,
+  pairX05 3). Co-op (p2=seraphine) 60 s: BASE 33/203 (16.3%) → d 12/192 (6.3%). Contact-frame spc5 w (40 s): crowd
+  pairX08 0/60 (minPairX 0.86!), coop 14/124 (11%) (was 18%/21% critic r5). 0 page/console err. NEXT bal + captures.
+- S5: bal c (40 s per hero-min hits/dmg): crowd 13.5/67.5 · knight 6/69 [8,4,46] · coop 12.8/68.9 → threat intact.
+  Capture r5/wave (stage1 bot, warm 19 s, 60f×66ms; 2x 'spawn stalled: marauder' = LevelDirector watchdog under the
+  manual clock → 5 marauders arrive at once). Viewed (views 1): no blob — distinct x lanes, but a same-depth conga
+  line. Added depth lane to entryLane (entrants with a neighbour < 0.9 m z within 2.6 m x fan out across the band).
+  e80/coope probes identical to d (depth rule only fires on burst arrivals). Recapturing r5/wave.
+- S6: BUG found via dump (scratchpad/wavedump.mjs): entryLane ran in fsm enter() BEFORE world.add (spawnEnemy awaits
+  the brain) → a wave spawned together never saw its mates. Moved to the first 'enter' update tick (t._laned).
+  Seeds (stage1 60 s pairX08/frames2): s7 base 24/147 → f 2/86 · s23 32/170 → 12/111 · default 80 s f 18/152.
+  Coop is noisy: default base 33/203 → f 19/131; s7 base 7/139 → f 18/131 (contact-phase pairs, not entries).
+  r5/wave recapture (views 3): arrival formation staggered in depth, but group still bunches walking in (tiles 7-8).
+  g: director.columnAhead tail rule for approach (far) + circle walkers (0.45-0.5x speed behind an ally in column).
+- S7: g pooled 3 seeds × 60 s (s7/s23/s41) wave pairX08: SOLO base 71/379 (18.7%) → g 37/420 (8.8%), pairX05 6.9→4.5%;
+  COOP base 29/440 (6.6%, incl. 15 entry-fused frames s23) → g 28/433 (6.5%, enterX08 0). Contact spc g: crowd 8/57
+  (14%) coop 13/120 (11%) (critic r5 18%/21%). bal g: crowd 7.5/61.5 · knight 7.5/84 [8,5,56] · coop 11.3/62.2 → intact.
+  NEXT: final r5/wave capture + progress.
+- S8: r5/wave capture after g identical in tiles 7-8 (views 4): arrivals still overlap at the right frame edge because
+  the camera is PERSPECTIVE (cam z 13.8, fov 32): at 6 m off-centre a body 2 m deeper sits 0.76 m nearer centre on
+  screen. h: director.sx(x,z) = perspective-true screen x (m on z=0 plane) used by separate() x-lane, steer x-lane +
+  hero column, laneFree, reeling, entryLane, entryHold, columnAhead. ai_wave adds pairS08/pairS05 (projected).
+  Running 3 seeds h/base/coop → tasks b5mkp1r96.output.
+- S9: h (perspective lanes) hurt: entrants on fixed enter lines walked through engaged foes' columns (pairS08 pooled
+  17%). i: generic walk-ins (entryLane sets t.lane) hand over to the lane-aware brain once 1.3 m inside the frame.
+  i solo pairS08 (projected!) s7 7/75 · s23 5/176 · s41 16/166 = 6.7% pooled (AI_NOENTRY base ~22%). Next coop+bal+capture.
+- R5b FINAL: i coop pairS08 s7 9/116 · s23 2/76 · s41 0/111 = 3.6% pooled; solo 6.7% pooled (projected screen x, all
+  on-screen standing foes, every 6 ticks). bal i: crowd 12/75.5 · knight(60 s) 6/69 [15,6] · coop 13.5/78.6 → intact.
+  Capture r5/wave (stage1 bot warm 19 s, 60f×66ms sheet+mp4, 0 page err; console = 2x LevelDirector 'spawn stalled'
+  watchdog under the manual clock, not mine): the burst of 4 marauders fans out into a staggered depth formation with
+  own screen lanes (views 5); residual: 2 bodies touch at the right edge in tiles 9-12 while the bot hero idles left.
+  Progress → building done, shot r5/wave/sheet.png clip r5/wave/clip.mp4. No servers started; all probes exited.
+
+## CRITIC r5b (2026-09-28)
+- S1: queued fresh captures on shared :5173 → progress/shots/enemies-ai/critic-r5b/ (qE: brawl warm 19 s, crowd, coop
+  60f×33ms sheet+mp4, wave_s41 60 s; qF: viper, spc_crowd/coop 40 s, bal crowd/knight/coop 40 s). Runners in session scratchpad qE.sh/qF.sh.
+- S2: brawl (stage1 bot warm 19 s, 60f×33ms) done: 0 page err; console 2x '[KCA:level.spawn] spawn stalled: marauder' again. Wave only arrives at right edge in last tiles (3 pale marauders). Queued brawl2 (warm 21 s, step 66). Views 2.
+- S3: crowd capture 0 page/console err; spc_crowd 40 s: contacts 52, pairX08 8 (15%), pairX06 7, heroX06 2 (4%), minPair 1.16, under1 0, bothSides3 7/9, max 2/swing. Viewed crowd sheet + blind (frame_0030, progress/compare/enemies-ai-r5b) — judged A 9 (bold, clear), B 5 (5-body knot, small washed figures, hero not findable in 1 s), C 7 (GA-clear spacing). Views 4.
+- S4: key: ours = B → ours BELOW SoR4 (9) and BELOW GA (7). crop crowd/crop_knot.png: skeleton stands exactly in front of the viper on the same screen column (viper hidden but for green limbs), both on the hero's right; figures flat pale. Views 5.
+- S5: all queues done, all 0 page err (brawl/brawl2 console: 2x LevelDirector 'spawn stalled: marauder' each). spc_coop 40 s: contacts 129, pairX08 13 (10%), heroX06 16 (12%), bothSides3 0/2, max 3/swing. wave_s41 60 s: pairS08 16/166 (9.6%, reproduces builder), raw pairX08 44/166, enterX08 9. bal 40 s per hero-min hits/dmg: crowd 10.5/84.6 [knight 5/3/35, skel 4/3/17, maraud 2/1/4.4, viper 0 attacks] · knight 4.5/51 [11 att/3 hits, 8 blocks] · coop 13.5/75.5 [maraud 20/12/80, viper 9/5, skel 1/1].
+- S6: brawl2 (warm 21 s, 60f×66ms, views 6): wave-1 marauders now enter in distinct screen lanes (r5 clump FIXED) but loiter ~6 m right of the idle bot hero for ~3 s; right pair touching in tiles 9-12. coop sheet (views 7): three separate knots, left 3-body overlap, all foes pale cream. Pressure probe (scratchpad crit_press.mjs, stage1 seed 41, 60 s → critic-r5b/press_s41/press.json): on-screen→first-attack latency per foe 0.7/4.3/8.3/5.5/12.7/4.3 s, 22% of standing on-screen samples are >4.2 m from a hero and not attacking (entry/column-follow slowdowns 0.3-0.45x suspected), no ≥2 s no-contact gaps.
+- FINAL: FAIL avg 6.5 (craft 7, light 6, read 5, juice 7, brief 7, innov 7). Blind: ours below SoR4 and GA. GAP: contact-range screen-column stacking in the crowd (spc_crowd pairX08 15%/pairX06 13%; crop_knot skeleton hides viper). No processes left running.

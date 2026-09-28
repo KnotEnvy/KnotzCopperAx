@@ -162,6 +162,13 @@ def bake_build(asset, arm, jobs, painters, pal, fast=False, extra=None, stretch_
         rep["stretch_worst"] = K.stretch_check(body, arm, stretch_poses)
     out = out_glb or os.path.join(K.ROOT, "public", "assets", "models", asset + ".glb")
     pipeline.export_glb(out, [arm, body], scene_name=asset)
+    if out_glb is None:                     # r3: repair inverted baked normals (pale-blue flank discs) -> PNG + GLB
+        import subprocess
+        fx = os.path.join(K.HERE, "build_mount_fixnormals.py")
+        try:
+            LOG(subprocess.run(["python", fx, asset], capture_output=True, text=True, timeout=300).stdout.strip())
+        except Exception as e:              # system python/Pillow missing: run it by hand after the build
+            LOG(f"[{asset}] fixnormals FAILED ({e}); run: python blender/build_mount_fixnormals.py {asset}")
     rep["glb"] = out
     rep["glb_mb"] = round(os.path.getsize(out) / 1e6, 2)
     rep["seconds"] = round(time.time() - T0)

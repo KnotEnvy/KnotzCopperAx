@@ -107,3 +107,80 @@ Info: Baking map saved to internal image, save it externally or pack it
 [pipe] bake EMIT crest_lo <- ['crest_hi'] 26.2s
 Info: Baking map saved to internal image, save it externally or pack it
 [pipe] bake EMIT teeth_lo <- ['teeth_hi'] 28.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT jaw_lo <- ['jaw_hi'] 41.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT eyes_lo <- ['eyes_hi'] 41.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT saddle_lo <- ['saddle_hi'] 40.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT collar_lo <- ['collar_hi'] 42.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT claw_h_L_lo <- ['claw_h_L_hi'] 30.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT claw_f_L_lo <- ['claw_f_L_hi'] 55.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT claw_h_R_lo <- ['claw_h_R_hi'] 82.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT claw_f_R_lo <- ['claw_f_R_hi'] 52.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi'] 164.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT crest_lo <- ['crest_hi'] 154.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT teeth_lo <- ['teeth_hi'] 94.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT jaw_lo <- ['jaw_hi'] 78.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT eyes_lo <- ['eyes_hi'] 111.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT saddle_lo <- ['saddle_hi'] 178.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT collar_lo <- ['collar_hi'] 75.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT claw_h_L_lo <- ['claw_h_L_hi'] 49.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT claw_f_L_lo <- ['claw_f_L_hi'] 43.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT claw_h_R_lo <- ['claw_h_R_hi'] 51.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT claw_f_R_lo <- ['claw_f_R_hi'] 40.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL body_lo <- ['body_hi'] 4.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL crest_lo <- ['crest_hi'] 2.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL teeth_lo <- ['teeth_hi'] 2.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL jaw_lo <- ['jaw_hi'] 2.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL eyes_lo <- ['eyes_hi'] 2.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL saddle_lo <- ['saddle_hi'] 3.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL collar_lo <- ['collar_hi'] 3.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL claw_h_L_lo <- ['claw_h_L_hi'] 3.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL claw_f_L_lo <- ['claw_f_L_hi'] 2.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL claw_h_R_lo <- ['claw_h_R_hi'] 3.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL claw_f_R_lo <- ['claw_f_R_hi'] 2.5s
+  stretch pose 0: 0 bad edges
+  stretch pose 1: 19 bad edges pairs=[(('spine_2', 'spine_2'), 6), (('clavicle_L', 'clavicle_L'), 6), (('clavicle_L', 'spine_2'), 3), (('finger_L', 'finger_L'), 2), (('clavicle_L', 'finger_L'), 1), (('finger_L', 'spine_2'), 1)] at~[0.17, -0.28, 0.82]
+  stretch pose 2: 0 bad edges
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+07:41:36 | INFO: Starting glTF 2.0 export
+07:41:36 | INFO: Extracting primitive: mount_emberdrake_mesh
+07:41:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+07:42:12 | INFO: Primitives created: 1
+07:42:13 | INFO: Finished glTF 2.0 export in 36.45059823989868 s
+
+[pipe] exported D:\JavaScript Games\KnotzCopperAx\public\assets\models\mount_emberdrake.glb (4.03 MB)
+[mount_emberdrake] DONE 23922 tris, 4.03 MB, 2369s
+[emberdrake] total 2371s seat=(0, 1.6025746805307717, 0.03)
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

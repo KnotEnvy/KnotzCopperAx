@@ -91,7 +91,8 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         if (tk) tk.release(e);
         const side = Math.sign(e.pos.x - t.pos.x) || 1;
         const rvr = viewRange(game, t.pos.z), rx = Math.max(rvr.xMin + 1.8, Math.min(rvr.xMax - 1.8, t.pos.x + side * Math.min(4.8, P.spacing * 2.3)));
-        e.moveTo(rx, clampZ(game, t.pos.z + orbit * 1.8), 1.05); // catch its breath in frame, not off at the edge
+        const rg = d && d.steer ? d.steer(e, rx, clampZ(game, t.pos.z + orbit * 1.8)) : { x: rx, z: t.pos.z + orbit * 1.8 }; // r5b: own screen lane
+        e.moveTo(Math.max(rvr.xMin + 1.2, Math.min(rvr.xMax - 1.2, rg.x)), clampZ(game, rg.z), d && d.columnAhead && d.columnAhead(e, rg.x) ? 0.4 : 1.05); // catch its breath in frame, not off at the edge
         e.faceToward(t);
         if (adx < 1.1 && adz < P.depthTol && hooks.choose && (!d || d.canStrike(t, true, e))) { const m = hooks.choose(c); if (m) { e.attackWith(m, t); retreatUntil = 0; cooldown = cool(aggr); } }
         return;
@@ -145,7 +146,10 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         // ahead (hitstun / knockdown) → hold a beat until it clears instead of walking into the same silhouette.
         const passing = d && d.laneFree && !d.laneFree(e, e.pos.x, e.pos.z);
         if (!crossing && d && d.reeling && d.reeling(e, sg.x, sg.z)) { e.stopMoving(); e.faceToward(t); return; }
-        e.moveTo(sg.x, clampZ(game, sg.z), crossing ? Math.max(1.35, P.rush * 1.2) : passing ? Math.max(1.3, P.rush) : P.rush); // flanking runs round briskly
+        // r5b: travelling in step with an ally in the same screen column (a group walking in together) → the one behind
+        // drops back so the pair splits into a file instead of arriving as one fused body.
+        const tail = !crossing && adx > reach + 0.6 && d && d.columnAhead && d.columnAhead(e, sg.x);
+        e.moveTo(sg.x, clampZ(game, sg.z), tail ? P.rush * 0.5 : crossing ? Math.max(1.35, P.rush * 1.2) : passing ? Math.max(1.3, P.rush) : P.rush); // flanking runs round briskly
         return;
       }
       mode = 'circle';
@@ -167,7 +171,8 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       if (d && d.steer) { const sg = d.steer(e, gx, gz); gx = sg.x; gz = clampZ(game, sg.z); }
       // r5: while passing through another body's screen column, walk briskly so the overlap is a flicker, not a pose.
       const inLane = d && d.laneFree && !d.laneFree(e, e.pos.x, e.pos.z);
-      if (Math.hypot(gx - e.pos.x, gz - e.pos.z) > 0.25) e.moveTo(gx, gz, adx > P.spacing * 2.6 ? 1.35 : inLane ? 1.3 : 0.72);
+      const tail = !crossing && d && d.columnAhead && d.columnAhead(e, gx); // r5b: in step behind an ally → drop back
+      if (Math.hypot(gx - e.pos.x, gz - e.pos.z) > 0.25) e.moveTo(gx, gz, tail ? 0.45 : adx > P.spacing * 2.6 ? 1.35 : inLane ? 1.3 : 0.72);
       else {
         e.stopMoving();
         if (tauntCool <= 0 && e.moves && rng.chance(P.taunt)) { tauntCool = rng.int(240, 480); e.pause(40, { anim: 'taunt' }); game.bus.emit('ai:taunt', { actor: e }); return; }

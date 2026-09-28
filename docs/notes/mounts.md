@@ -87,3 +87,19 @@ src/showcase/kinds/mount.js (turntable/attack demo + `scene=ride` sandbox), tool
   (body ext, down mat, bronze plume) were saved 23:19 but release never ran. Release relaunched via
   tools/blender-run.mjs -> blender/out/cl_r3_rel.log (wrapper win-pid 17472, blender 30832). Emberdrake release queued after it
   (blender/out/em_r3_rel.log). ONE build at a time.
+- r3.3 (09-28 resume #2): BOTH releases finished — cluckhorn 07:02 (fast:false, 2048, 25.0k tris, body 1 comp 0 boundary,
+  stretch pose1 13 edges), emberdrake 07:42 (23.9k tris, 4.03MB). No Blender running. Next: close stills + ride capture.
+- r3.4: ROOT CAUSE of pale-blue flank "discs" on cluckhorn = baked NORMAL map texels with z<0 (Cycles cage hit backs
+  of flat HI feathers; 94k texels cluckhorn, 15k emberdrake, 10k cinderwyrm). Not albedo/metal/env/post (all A/B'd).
+  New blender/build_mount_fixnormals.py (system python) clamps normals to front-facing, rewrites PNG + patches the
+  embedded webp in the GLB; build_mount_bake.py runs it automatically after export. Applied to all 3 GLBs
+  (backups in scratchpad). Close shot clean: progress/shots/mounts/r3/cl_close_nfix2/shot.png. Next: emberdrake still, rides.
+- r3.5: emberdrake belly read as torn grey paper (hard per-vertex paint_mat edge). Fix: BELLY regions -> soft noisy
+  blend in p_scale (belly_w), warm cream belly palette (214,198,146). FAST log blender/out/em_r3b_fast.log, then release
+  em_r3b_rel.log. Pre-change GLB+tex (with normal fix) backup: scratchpad em_r3fix/.
+- r3.6: FAST b: soft blend OK, but thin plate slabs voxelise to torn edges -> plates thicker (0.022) + sunk + blend 0.026; FAST em_r3c_fast.log
+- r3.7: FAST c good (rounded plates, soft blend; shot r3/em_fast_c). Softer belly cavity dark (0.35). RELEASE em_r3c_rel.log
+- r3.8 SHIPPED for review: emberdrake release (23.9k tris, 3.95MB, 2759s, soft cream belly + rounded plates, normals fixed).
+  Stills: r3/cl_close_nfix2/shot.png, r3/em_final/shot.png, contact r3/contact.jpg. Rides: r3/ride_cluckhorn, r3/ride_emberdrake
+  (0 errors, mount/knockoff OK). Cinderwyrm GLB = r2 geometry + normal fix only (rebuild with DRAKE=cinderwyrm to get r3 belly).
+  Remaining weakness: cluckhorn neck hackle still reads a bit clay/drippy; club carries cream feathers.

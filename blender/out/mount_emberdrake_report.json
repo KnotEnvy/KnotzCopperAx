@@ -23,12 +23,12 @@
   "geom_qa": {
     "body": {
       "components": 1,
-      "smallest_component_verts": 7600,
+      "smallest_component_verts": 7598,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.61161,
+      "signed_volume_m3": 0.61848,
       "validate_repaired": false
     },
     "crest": {
@@ -78,7 +78,7 @@
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.02659,
+      "signed_volume_m3": 0.02691,
       "validate_repaired": false
     },
     "collar": {
@@ -88,7 +88,7 @@
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00523,
+      "signed_volume_m3": 0.00566,
       "validate_repaired": false
     },
     "claw_h_L": {
@@ -133,10 +133,10 @@
     }
   },
   "device": "OPTIX",
-  "uv_fill": 0.353562741080133,
+  "uv_fill": 0.3681066624111533,
   "tris": 23928,
-  "stretch_worst": 15,
+  "stretch_worst": 23,
   "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\mount_emberdrake.glb",
-  "glb_mb": 4.05,
-  "seconds": 5204
+  "glb_mb": 3.95,
+  "seconds": 2759
 }

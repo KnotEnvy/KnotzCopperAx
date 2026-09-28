@@ -6,9 +6,10 @@
   "iter": 4,
   "score": 6.5,
   "verdict": "FAIL",
-  "gap": "Boss is still not the focal point of the frame: the boss cam holds a wide shot where the lead boss is only ~32% of frame height (median 292 px Varkhul / 286 px Morvane of 900; Towerborne/Absolum bosses fill 50-70%), and in the chapter finale Morvane's jade armour dissolves into the green-lit throne hall with both heroes stacked on him (blind test: ours ranked last of 4). Pull the boss cam in so the lead boss's median on-screen height is >=45% of frame (boss_dom bossPx >=400), and give each boss a value/hue break from its arena light (Morvane: darker armour + warm gold rim against the green).",
+  "gap": "Boss is not the focal point: boss cam holds a wide shot where the lead boss's median on-screen height is 32% of frame in s4 Varkhul (291 px/900), 32% s5 Morvane (286), 34% s2 Captains (305), with the bottom ~25% of frame empty floor; only the mounted Wyrm Rider (53%) dominates. Pull the boss cam in/lower so lead boss median bossPx >= 400 (>=45% of frame) in every arena, and keep the intro name band off the boss body.",
   "note": "Brute Brothers r2: dedicated GOR/MOG boss GLBs + iron hammers, bossLook tone override; in-stage fight 0 errors TTK 69s",
   "shots": [
+    "progress/shots/bosses/crit4/fight_s4/clip_0006.png",
     "progress/shots/bosses/crit4/dom5/t20.png",
     "progress/shots/bosses/r7/final/s2/t8.png",
     "progress/shots/bosses/crit3/cam1/t12.png",
@@ -19,6 +20,7 @@
     "progress/shots/bosses/r3/stage5/sheet.png"
   ],
   "clips": [
+    "progress/shots/bosses/crit4/fight_s4/clip.mp4",
     "progress/shots/bosses/crit4/clip5/clip.mp4",
     "progress/shots/bosses/r7/s2fight/clip.mp4",
     "progress/shots/bosses/crit3/fight5/clip.mp4",
@@ -60,8 +62,16 @@
       "verdict": "FAIL",
       "gap": "Boss is still not the focal point of the frame: the boss cam holds a wide shot where the lead boss is only ~32% of frame height (median 292 px Varkhul / 286 px Morvane of 900; Towerborne/Absolum bosses fill 50-70%), and in the chapter finale Morvane's jade armour dissolves into the green-lit throne hall with both heroes stacked on him (blind test: ours ranked last of 4). Pull the boss cam in so the lead boss's median on-screen height is >=45% of frame (boss_dom bossPx >=400), and give each boss a value/hue break from its arena light (Morvane: darker armour + warm gold rim against the green).",
       "shot": "progress/shots/bosses/crit4/dom5/t20.png"
+    },
+    {
+      "t": "2026-09-28T12:00:02.311Z",
+      "iter": 4,
+      "score": 6.5,
+      "verdict": "FAIL",
+      "gap": "Boss is not the focal point: boss cam holds a wide shot where the lead boss's median on-screen height is 32% of frame in s4 Varkhul (291 px/900), 32% s5 Morvane (286), 34% s2 Captains (305), with the bottom ~25% of frame empty floor; only the mounted Wyrm Rider (53%) dominates. Pull the boss cam in/lower so lead boss median bossPx >= 400 (>=45% of frame) in every arena, and keep the intro name band off the boss body.",
+      "shot": "progress/shots/bosses/crit4/fight_s4/clip_0006.png"
     }
   ],
   "created": "2026-09-26T15:13:12.732Z",
-  "updated": "2026-09-28T10:08:48.066Z"
+  "updated": "2026-09-28T12:00:02.311Z"
 }

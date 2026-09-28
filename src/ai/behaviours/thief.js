@@ -215,9 +215,12 @@ export default {
         const cornered = (s > 0 && e.pos.x > vr.xMax - 1.2) || (s < 0 && e.pos.x < vr.xMin + 1.2);
         if (game.tick < forced) s = forcedSide;
         else if (cornered && near) { forcedSide = -s; forced = game.tick + 75; s = forcedSide; zOff = e.pos.z > h.pos.z ? 1.9 : -1.9; }
-        const want = h.pos.x + s * keepD;
-        const gz = clampZ(game, h.pos.z + zOff);
-        if (near || Math.abs(e.pos.x - want) > 0.8 || Math.abs(e.pos.z - gz) > 0.5) e.moveTo(want, gz, near ? 1.4 : 1.0);
+        let want = h.pos.x + s * keepD;
+        let gz = clampZ(game, h.pos.z + zOff);
+        // r5b: keep its own screen lane (a thief taunting from inside a marauder's column reads as one blob).
+        const Dr = game.ai && game.ai.director;
+        if (Dr && Dr.steer && game.tick >= forced) { const sg = Dr.steer(e, want, gz); want = Math.max(vr.xMin + 0.8, Math.min(vr.xMax - 0.8, sg.x)); gz = clampZ(game, sg.z); }
+        if (near || Math.abs(e.pos.x - want) > 0.8 || Math.abs(e.pos.z - gz) > 0.5) e.moveTo(want, gz, (near ? 1.4 : 1.0) * (!near && Dr && Dr.columnAhead && Dr.columnAhead(e, want) ? 0.35 : 1));
         else {
           e.stopMoving();
           if (rng.chance(0.006)) cackle(36);

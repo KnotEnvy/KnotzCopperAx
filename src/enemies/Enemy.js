@@ -338,16 +338,25 @@ function enemyStates() {
     /** Scripted entrance: walk in from off-screen to data.x before the brain takes over. */
     enter: {
       enter(e, data) {
-        e.enterTarget = data;
+        e.enterTarget = data ? { ...data } : data;
         e.invulnEnter = true;
+
         e.play(data && data.run ? 'run' : 'walk', { fade: 0.1, fallback: ['walk'] });
       },
       update(e, dt) {
         const t = e.enterTarget;
+        // r5b: own arrival lane + staggered start, picked on the first tick in the world (spawnEnemy awaits the brain
+        // before world.add, so a wave spawned together only sees its mates from here).
+        const D = e.game.ai && e.game.ai.director;
+        if (!t._laned) { t._laned = true; if (D && D.entryLane && !t.fixed) try { D.entryLane(e, t); } catch (err) { /* keep scripted target */ } }
         const dx = t.x - e.pos.x, dz = (t.z ?? e.pos.z) - e.pos.z;
         const dist = Math.hypot(dx, dz);
         if (dist < 0.3 || e.fsm.ticks > 60 * 6) return 'idle';
-        const sp = e.speed * (t.speed ?? e.def.enterSpeed ?? 1.35); // brisk walk-in: foes reach the fight quickly
+        // r5b: a generic walk-in hands over to the (lane-aware) brain once it is well inside the frame, instead of
+        // walking a fixed line through the column of foes already fighting.
+        if (t.lane && e.game.cameraRig && e.game.cameraRig.visibleRange) { const vr = e.game.cameraRig.visibleRange(e.pos.z); if (e.pos.x > vr.xMin + 1.3 && e.pos.x < vr.xMax - 1.3) return 'idle'; }
+        let sp = e.speed * (t.speed ?? e.def.enterSpeed ?? 1.35); // brisk walk-in: foes reach the fight quickly
+        if (D && D.entryHold && D.entryHold(e, dx)) sp *= 0.3; // r5b: single file behind an entrant in this column
         e.vel.x = (dx / dist) * sp; e.vel.z = (dz / dist) * sp * 0.6;
         e.setFacing(dx);
         return undefined;

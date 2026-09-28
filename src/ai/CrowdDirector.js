@@ -54,6 +54,8 @@ const STEER = 1.8;  // m — radius of the soft ally-avoidance steering
 const XSEP = 0.95;  // m: screen-x lane, two visible foes want at least this much x between them at any depth
 const ZVIS = 3.4;   // m: depth window inside which two bodies overlap on screen (side camera)
 const HCOL = 0.75;  // m: a hero's own screen column, waiting / walking foes keep out of it
+const ENTRY_GAP = 1.1; // m: r5b, distinct arrival x between entering foes and every other visible body
+const SLIDE_MODES = ['circle', 'retreat', 'keep']; // r5b: brain modes that may be slid sideways out of a shared screen column
 const NOPUSH = ['thrown', 'grabbed', 'clinch', 'bones', 'rise', 'dead'];
 
 // Slot table: side (±1 = right/left of the hero), dz (depth offset), ring (spacing multiplier). Near slots first.
@@ -262,14 +264,14 @@ export class CrowdDirector {
       const a = list[i];
       for (let j = i + 1; j < list.length; j++) {
         const b = list[j];
-        const adx = Math.abs(b.pos.x - a.pos.x), adz = Math.abs(b.pos.z - a.pos.z);
+        const adx = Math.abs(this.sx(b.pos.x, b.pos.z) - this.sx(a.pos.x, a.pos.z)), adz = Math.abs(b.pos.z - a.pos.z);
         if (adx >= XSEP || adz >= ZVIS || adz < 0.35) continue; // same-depth overlaps are the euclidean rule's job
         const pr = (o) => (o.fsm && o.fsm.is('attack') ? 2 : 0) + (tk && tk.has(o) ? 1 : 0);
         const pa = pr(a), pb = pr(b);
         let y = pb > pa ? a : pa > pb ? b : null;
         if (!y) { const ha = a.aiTarget || a.target, hb = b.aiTarget || b.target; y = (ha ? Math.abs(a.pos.x - ha.pos.x) : 0) >= (hb ? Math.abs(b.pos.x - hb.pos.x) : 0) ? a : b; }
         // Only a WAITING foe (circling, not crossing) is ever slid: pushing a walking attacker fights its own steering.
-        const busyB = (o) => !o.brain || o.brain.mode !== 'circle' || o.aiCrossing || (o.fsm && o.fsm.is('attack', 'hitstun', 'knockdown', 'down', 'getup', 'block'));
+        const busyB = (o) => !o.brain || !SLIDE_MODES.includes(o.brain.mode) || o.aiCrossing || (o.fsm && o.fsm.is('attack', 'hitstun', 'knockdown', 'down', 'getup', 'block'));
         if (busyB(y)) { const z = y === a ? b : a; if (busyB(z)) continue; y = z; } // never slide a reacting body: the other yields
         const o = y === a ? b : a, ht = y.aiTarget || y.target;
         let dir = Math.sign(y.pos.x - o.pos.x);
@@ -280,6 +282,15 @@ export class CrowdDirector {
       }
     }
     this.stats.minSep = Math.min(this.stats.minSep ?? Infinity, minD);
+  }
+
+  /** r5b: perspective-true screen x, in metres on the z = 0 plane. The camera is a perspective side view, so at the
+   *  frame edges a body 2 m deeper sits ~0.8 m further toward the centre on screen: lanes must be judged here. */
+  sx(x, z) {
+    const c = this.game.cameraRig && this.game.cameraRig.camera;
+    if (!c) return x;
+    const cz = c.position.z, d = cz - z;
+    return d > 1 ? c.position.x + (x - c.position.x) * cz / d : x;
   }
 
   /** Soft steering: shift a movement goal away from nearby allies (so foes flow around each other, not into). */
@@ -293,7 +304,7 @@ export class CrowdDirector {
         sx += dx / d * k; sz += dz / d * k;
       }
       // Screen-x lane (r5): judged at the GOAL, so a foe never plans to stand in an ally's column at any depth.
-      const gdx = gx - o.pos.x, gdz = gz - o.pos.z, agx = Math.abs(gdx);
+      const gdx = this.sx(gx, gz) - this.sx(o.pos.x, o.pos.z), gdz = gz - o.pos.z, agx = Math.abs(gdx);
       if (agx < XSEP && Math.abs(gdz) < ZVIS && !(o.fsm && o.fsm.is('dead'))) {
         const out = Math.sign(gdx) || Math.sign(e.pos.x - o.pos.x) || (e.id < o.id ? -1 : 1);
         sx += out * (XSEP - agx) * (Math.abs(gdz) < 1.2 ? 1.0 : 0.8);
@@ -301,7 +312,7 @@ export class CrowdDirector {
     }
     // Keep the goal out of every hero's own column (a body straight behind / in front of the hero hides both).
     for (const h of this.heroes()) {
-      const hx = gx + sx - h.pos.x;
+      const hx = this.sx(gx + sx, gz) - this.sx(h.pos.x, h.pos.z);
       if (Math.abs(hx) < HCOL && Math.abs(gz - h.pos.z) < ZVIS) sx += (Math.sign(hx) || Math.sign(e.pos.x - h.pos.x) || 1) * (HCOL - Math.abs(hx));
     }
     return { x: gx + sx, z: gz + sz * 1.2 };
@@ -344,7 +355,95 @@ export class CrowdDirector {
     for (const o of this.game.world.query({ team: 'enemies' })) {
       if (o === e || o.removed || o.kind === 'boss' || !(o.fsm && o.fsm.is('hitstun', 'knockdown'))) continue;
       const adz = Math.abs(o.pos.z - z);
-      if (Math.abs(o.pos.x - x) < XSEP && adz < ZVIS && adz >= 0.35 && Math.abs(o.pos.x - e.pos.x) < Math.abs(x - e.pos.x) + XSEP) return true;
+      if (Math.abs(this.sx(o.pos.x, o.pos.z) - this.sx(x, z)) < XSEP && adz < ZVIS && adz >= 0.35 && Math.abs(o.pos.x - e.pos.x) < Math.abs(x - e.pos.x) + XSEP) return true;
+    }
+    return false;
+  }
+
+  /** r5b entry lanes: a wave's foes all spawn at the same off-screen x, so without this they walk in single-column
+   *  (one fused blob on screen). Gives an entering foe its own arrival x (≥ ENTRY_GAP from every other visible body's
+   *  x / entry x, and out of the heroes' columns) and staggers its start further off-screen behind recent entrants on
+   *  the same side. Mutates t (the enter target) and e.pos.x. */
+  entryLane(e, t) {
+    if (!t || !Number.isFinite(t.x) || this.noEntryLanes) return t;
+    const g = this.game, z = t.z ?? e.pos.z;
+    const vr = viewRange(g, z), mid = (vr.xMin + vr.xMax) / 2;
+    const side = Math.sign(e.pos.x - mid) || 1, inward = -side;
+    // Only generic off-screen walk-ins: scripted set-piece entrances (climbs over a wall, boss adds) keep their marks.
+    if (e.kind === 'boss' || (e.pos.x > vr.xMin + 0.2 && e.pos.x < vr.xMax - 0.2)) return t;
+    t.lane = true; // generic walk-in: the brain may take over as soon as it is well inside the frame
+    const xs = [];
+    for (const o of g.world.query({ team: 'enemies' })) {
+      if (o === e || o.removed || !o.alive || o.pos.y > 0.8) continue;
+      const oz = o.enterTarget && o.fsm && o.fsm.is('enter') ? (o.enterTarget.z ?? o.pos.z) : o.pos.z;
+      if (Math.abs(oz - z) >= ZVIS) continue;
+      xs.push({ x: this.sx(o.fsm && o.fsm.is('enter') && o.enterTarget ? o.enterTarget.x : o.pos.x, oz), gap: ENTRY_GAP });
+    }
+    for (const h of this.heroes()) xs.push({ x: this.sx(h.pos.x, h.pos.z), gap: 1.2 });
+    const lo = vr.xMin + 0.9, hi = vr.xMax - 0.9;
+    const clampV = (x) => Math.max(lo, Math.min(hi, x));
+    const score = (x) => { let m = Infinity; const px = this.sx(x, z); for (const o of xs) m = Math.min(m, Math.abs(o.x - px) - o.gap); return m; };
+    let best = clampV(t.x), bs = score(best);
+    for (let k = 1; k <= 8 && bs < 0; k++) {
+      for (const dir of [inward, side]) {
+        const x = clampV(t.x + dir * k * 0.55);
+        const s = score(x) - (dir === side ? 0.15 : 0); // prefer stepping further in over hugging the frame edge
+        if (s > bs) { bs = s; best = x; }
+      }
+    }
+    t.x = best;
+    // Depth lane: entrants arriving together fan out in depth too (a wave reads as a staggered formation, not a
+    // conga line at one depth).
+    const band = g.world.band || { zMin: -3, zMax: 3 };
+    const near = [];
+    for (const o of g.world.query({ team: 'enemies' })) {
+      if (o === e || o.removed || !o.alive || o.kind === 'boss' || o.pos.y > 0.8) continue;
+      const en = o.fsm && o.fsm.is('enter') && o.enterTarget;
+      const ox = en ? o.enterTarget.x : o.pos.x, oz = en ? (o.enterTarget.z ?? o.pos.z) : o.pos.z;
+      if (Math.abs(ox - best) < 2.6) near.push(oz);
+    }
+    const zGap = (zz) => near.reduce((m, oz) => Math.min(m, Math.abs(oz - zz)), Infinity);
+    if (near.length && zGap(z) < 0.9) {
+      let bz = z, bg = zGap(z) - 0;
+      for (let zz = band.zMin + 0.35; zz <= band.zMax - 0.35; zz += 0.25) {
+        const gsc = Math.min(1.4, zGap(zz)) - Math.abs(zz - z) * 0.12;
+        if (gsc > bg) { bg = gsc; bz = zz; }
+      }
+      t.z = bz;
+      this.stats.entryDepth = (this.stats.entryDepth || 0) + 1;
+    }
+    // Stagger: every same-side foe still entering puts this one another ~1.3 m further back off-screen (a file,
+    // not a blob — the lane pick above then fans them out in x as they arrive).
+    let ahead = 0;
+    for (const o of g.world.query({ team: 'enemies' })) {
+      if (o !== e && !o.removed && o.fsm && o.fsm.is('enter') && Math.sign(o.pos.x - mid) === side && Math.abs(o.pos.x - mid) > (vr.xMax - vr.xMin) / 2 - 1.5) ahead++;
+    }
+    if (ahead) { e.pos.x += side * Math.min(3, ahead) * 1.3; this.stats.entryStagger = (this.stats.entryStagger || 0) + 1; }
+    this.stats.entryLanes = (this.stats.entryLanes || 0) + 1;
+    return t;
+  }
+
+  /** r5b: an entering foe with another body in its screen column just ahead holds back (walks in single file, then
+   *  fans out to its own entry lane) instead of merging into it. */
+  entryHold(e, dirX) {
+    if (this.noEntryLanes) return false;
+    for (const o of this.game.world.query({ team: 'enemies' })) {
+      if (o === e || o.removed || !o.alive || !(o.fsm && o.fsm.is('enter'))) continue;
+      const dx = this.sx(o.pos.x, o.pos.z) - this.sx(e.pos.x, e.pos.z);
+      if (Math.abs(dx) < XSEP && Math.sign(dx) === Math.sign(dirX) && Math.abs(o.pos.z - e.pos.z) < ZVIS) return true;
+    }
+    return false;
+  }
+
+  /** r5b: is another standing foe in e's screen column just ahead of it (moving toward gx)? Walkers then hold back
+   *  and fall into single file instead of travelling fused with it. */
+  columnAhead(e, gx) {
+    const dir = Math.sign(gx - e.pos.x);
+    if (!dir || Math.abs(gx - e.pos.x) < 0.5) return false;
+    for (const o of this.game.world.query({ team: 'enemies' })) {
+      if (o === e || o.removed || !o.alive || o.kind === 'boss' || o.pos.y > 0.8 || (o.fsm && o.fsm.is(...NOPUSH))) continue;
+      const dx = this.sx(o.pos.x, o.pos.z) - this.sx(e.pos.x, e.pos.z), adz = Math.abs(o.pos.z - e.pos.z);
+      if (Math.abs(dx) < XSEP && Math.sign(dx) === dir && adz < ZVIS && adz >= 0.35) return true;
     }
     return false;
   }
@@ -353,7 +452,7 @@ export class CrowdDirector {
   laneFree(e, x, z) {
     for (const o of this.game.world.query({ team: 'enemies' })) {
       if (o === e || o.kind === 'boss' || o.removed || o.pos.y > 0.8 || (o.fsm && o.fsm.is(...NOPUSH))) continue;
-      if (Math.abs(o.pos.x - x) < XSEP * 0.8 && Math.abs(o.pos.z - z) < ZVIS && Math.abs(o.pos.z - z) >= 0.35) return false;
+      if (Math.abs(this.sx(o.pos.x, o.pos.z) - this.sx(x, z)) < XSEP * 0.8 && Math.abs(o.pos.z - z) < ZVIS && Math.abs(o.pos.z - z) >= 0.35) return false;
     }
     return true;
   }

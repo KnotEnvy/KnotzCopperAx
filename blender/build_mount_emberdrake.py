@@ -36,8 +36,8 @@ ASSET = f"mount_{KIND}"
 sr = shaders.srgb
 
 PAL = {
-    'emberdrake': dict(back=sr(20, 44, 120), flank=sr(38, 96, 204), flank2=sr(30, 126, 178), belly=sr(176, 204, 200),
-                       belly_dark=sr(72, 108, 128), spine=sr(92, 170, 214), spine_tip=sr(206, 232, 240),
+    'emberdrake': dict(back=sr(20, 44, 120), flank=sr(38, 96, 204), flank2=sr(30, 126, 178), belly=sr(214, 198, 146),
+                       belly_dark=sr(104, 88, 62), spine=sr(92, 170, 214), spine_tip=sr(206, 232, 240),
                        horn=sr(222, 212, 182), horn_dark=sr(70, 66, 76), claw=sr(226, 224, 214), claw_dark=sr(44, 44, 54),
                        mouth=sr(128, 30, 44), gum=sr(176, 72, 84), teeth=sr(240, 230, 204), iris=sr(226, 52, 20),
                        iris2=sr(255, 184, 60), sclera=sr(70, 14, 10), frill=sr(96, 176, 236), frill_vein=sr(34, 84, 176),
@@ -121,6 +121,7 @@ def CH(pts, radii, **kw):
 TOE_TIPS = {}      # side -> [(tip, dir)] for the claw parts
 FINGER_TIPS = {}
 EYES = {}
+BELLY = []         # r3b: soft belly-blend regions (painters) -- replaces the jagged per-vertex paint_mat
 
 
 def body_sculpt():
@@ -208,12 +209,11 @@ def body_sculpt():
         dn = perp((0, -1, 0), tg)
         q = BK.ray_out(S, p, tuple(dn), r_max=0.7)
         step = 0.028 + 0.22 * r
-        c = np.array(q) - dn * 0.005                               # r3: flatter, overlapping plates (were accordion rings)
+        c = np.array(q) - dn * 0.012                               # r3b: plates sunk + thicker/rounder (thin slabs voxelised to torn edges)
         M = basis(np.array(jv((1, 0, 0))), np.array(jv(tuple(tg))))
-        S.add(Ellipsoid(jv(tuple(c)), (0.6 * r + 0.02, 0.7 * step, 0.0105), M), 0.014, mat="belly")
+        S.add(Ellipsoid(jv(tuple(c)), (0.6 * r + 0.02, 0.7 * step, 0.022), M), 0.026, mat="belly")
         belly_regions.append(Ellipsoid(jv(tuple(np.array(q))), (0.6 * r + 0.02, 1.1 * step, 0.06), M))
-    for rg in belly_regions:
-        S.paint_mat(rg, "belly")
+    BELLY[:] = belly_regions                                        # r3b: soft blend in _base (no hard paint_mat edge)
     # dorsal blade spines (skip the saddle/collar zone)
     samples, _ = axis_samples(lambda r: 0.05 + 0.25 * r)
     for arc, p, tg, r in samples:
@@ -424,14 +424,31 @@ def _base(c, pal):
     return rgb
 
 
+def belly_w(c):
+    """0..1 soft ventral weight: 1 inside the belly regions, fading over ~5 cm with a noisy organic edge."""
+    if not BELLY:
+        return np.zeros(c.n)
+    X, Y, Z = c.P[:, 0], c.P[:, 1], c.P[:, 2]
+    d = np.full(c.n, 9.0)
+    for rg in BELLY:
+        d = np.minimum(d, rg.d(X, Y, Z))
+    d = d + 0.02 * (c.noise(14.0, 2, 57) - 0.5)
+    return 1.0 - shaders.smooth01(d, -0.015, 0.045)
+
+
 def p_scale(c, pal):
-    return shaders.out(c.n, _base(c, pal), 0.5 + 0.08 * c.noise(9.0, 2, 13))
+    rgb = _base(c, pal)
+    w = belly_w(c)
+    bel = np.tile(pal["belly"], (c.n, 1)) * (0.9 + 0.12 * c.noise(8.0, 3, 14))[:, None]
+    bel = shaders.mix(bel, pal["belly_dark"], shaders.smooth01(c.cav, 0.03, 0.45) * 0.5)
+    rgb = shaders.mix(rgb, bel, 0.85 * w)
+    return shaders.out(c.n, rgb, 0.5 + 0.08 * c.noise(9.0, 2, 13) - 0.04 * w)
 
 
 def p_belly(c, pal):
     n1 = c.noise(8.0, 3, 14)
     rgb = np.tile(pal["belly"], (c.n, 1)) * (0.92 + 0.12 * n1)[:, None]
-    rgb = shaders.mix(rgb, pal["belly_dark"], shaders.smooth01(c.cav, 0.03, 0.45) * 0.55)
+    rgb = shaders.mix(rgb, pal["belly_dark"], shaders.smooth01(c.cav, 0.05, 0.5) * 0.35)
     rgb = shaders.mix(rgb, np.minimum(pal["belly"] * 1.15, 1), 0.25 * c.ridge)
     return shaders.out(c.n, rgb, 0.46)
 

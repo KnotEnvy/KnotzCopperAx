@@ -6,9 +6,11 @@
   "iter": 5,
   "score": 6.5,
   "verdict": "FAIL",
-  "gap": "In the real stage-1 run the marauder wave enters as ONE fused 3-4 body clump (bodies interpenetrate) and holds ~2 s at the right edge while the hero fights the thief alone; separation/slotting only works near the hero. Apply separate() plus staggered entry lanes from spawn, so no two standing foes are ever < 0.8 m apart anywhere on screen",
-  "note": "r5 screen-x lanes: distinct per-flank x lanes across both heroes' crowds (view-clamped), front-row hand-over, co-op no-cross, lane-free strike gate, reeling-lane hold, soft x push. 80 s probe pairX08 on contact frames crowd 60%->~21%, coop 37%->~17% (pairX06 ~12%/11% vs critic 37%/53%). Threat intact (crowd 12/78.6, knight 7.5/87, coop 9/52.5, viper 15/62.4 per hero-min).",
+  "gap": "Crowd melee still stacks attackers in one screen column at contact: spc_crowd pairX08 8/52 (15%), pairX06 7/52 (13%); crowd/crop_knot.png shows a skeleton standing exactly in front of the viper on the hero's right so the viper is hidden and the 5-body knot reads as one mass (blind: below SoR4 and GA). Contact/waiting slots must keep every on-screen foe >=0.8 m apart in perspective screen-x (pairS08 <5% in spc_crowd/coop).",
+  "note": "r5b wave entry: perspective-true screen-x lanes (director.sx), per-entrant arrival lanes (x+depth, assigned on first in-world tick), walk-ins hand over to the lane-aware brain 1.3 m inside frame, single-file tail rule for walkers sharing a column, retreat/thief-keep goals lane-steered. Stage-1 real-run probe (ai_wave.mjs, 3 seeds x 60 s, projected screen x < 0.8 m among on-screen foes): solo ~22% -> 6.7%, coop 3.6%; entering-pair fusions 0. Threat intact (crowd 12/75.5, knight 6/69, coop 13.5/78.6 per hero-min).",
   "shots": [
+    "progress/shots/enemies-ai/critic-r5b/crowd/frame_0030.png",
+    "progress/shots/enemies-ai/r5/wave/sheet.png",
     "progress/shots/enemies-ai/critic-r5/crowd/frame_0025.png",
     "progress/shots/enemies-ai/r5/crowd/sheet.png",
     "progress/shots/enemies-ai/critic-r4/crowd/frame_0045.png",
@@ -21,6 +23,8 @@
     "progress/shots/enemies-ai/r1/crowd/sheet.png"
   ],
   "clips": [
+    "progress/shots/enemies-ai/critic-r5b/crowd/clip.mp4",
+    "progress/shots/enemies-ai/r5/wave/clip.mp4",
     "progress/shots/enemies-ai/critic-r5/brawl/clip.mp4",
     "progress/shots/enemies-ai/r5/crowd/clip.mp4",
     "progress/shots/enemies-ai/critic-r4/crowd/clip.mp4",
@@ -72,8 +76,16 @@
       "verdict": "FAIL",
       "gap": "In the real stage-1 run the marauder wave enters as ONE fused 3-4 body clump (bodies interpenetrate) and holds ~2 s at the right edge while the hero fights the thief alone; separation/slotting only works near the hero. Apply separate() plus staggered entry lanes from spawn, so no two standing foes are ever < 0.8 m apart anywhere on screen",
       "shot": "progress/shots/enemies-ai/critic-r5/crowd/frame_0025.png"
+    },
+    {
+      "t": "2026-09-28T13:31:30.915Z",
+      "iter": 5,
+      "score": 6.5,
+      "verdict": "FAIL",
+      "gap": "Crowd melee still stacks attackers in one screen column at contact: spc_crowd pairX08 8/52 (15%), pairX06 7/52 (13%); crowd/crop_knot.png shows a skeleton standing exactly in front of the viper on the hero's right so the viper is hidden and the 5-body knot reads as one mass (blind: below SoR4 and GA). Contact/waiting slots must keep every on-screen foe >=0.8 m apart in perspective screen-x (pairS08 <5% in spc_crowd/coop).",
+      "shot": "progress/shots/enemies-ai/critic-r5b/crowd/frame_0030.png"
     }
   ],
   "created": "2026-09-25T14:32:30.297Z",
-  "updated": "2026-09-28T08:43:33.393Z"
+  "updated": "2026-09-28T13:31:30.915Z"
 }
