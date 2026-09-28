@@ -47,12 +47,14 @@ vec3 s5V = normalize(cameraPosition - vS5World);
 float s5Wet = 0.0;       // 0..1 glossy
 float s5Mirror = 0.0;    // 0..1 mirror-like (polished obsidian)
 vec3 s5Emit = vec3(0.0);
+float s5SpecK = 1.0;     // scales ALL direct specular (three's lights + the fire loop); 1 = unchanged
 ${surface}
 roughnessFactor = clamp(roughnessFactor, 0.04, 1.0);
 `;
 
 const FRAG_LIGHT = /* glsl */`
 {
+  reflectedLight.directSpecular *= s5SpecK;
   vec3 s5D = vec3(0.0), s5S = vec3(0.0);
   vec3 s5R = reflect(-s5V, s5N);
   float s5Shin = mix(6.0, 900.0, pow(1.0 - roughnessFactor, 3.0));
@@ -80,7 +82,7 @@ const FRAG_LIGHT = /* glsl */`
           * pow(max(dot(s5R, RL), 0.0), mix(40.0, 900.0, s5Mirror)) * mix(1.0, 14.0, s5Mirror) * s5Wet;
   float s5F = 0.04 + 0.96 * pow(1.0 - clamp(dot(s5N, s5V), 0.0, 1.0), 5.0);
   reflectedLight.directDiffuse += material.diffuseColor * (s5FireCol * s5D * surge + rD);
-  reflectedLight.directSpecular += (s5FireCol * s5S * surge + rS) * (0.3 + s5F * 2.0);
+  reflectedLight.directSpecular += (s5FireCol * s5S * surge + rS) * (0.3 + s5F * 2.0) * s5SpecK;
   // obsidian sheen: violet at grazing, faint emerald overhead (reads polished black glass)
   float sky = smoothstep(-0.3, 0.8, s5R.y);
   vec3 sheen = mix(vec3(0.05, 0.03, 0.09), vec3(0.02, 0.07, 0.045), sky);

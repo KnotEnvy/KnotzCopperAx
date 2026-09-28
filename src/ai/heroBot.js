@@ -117,7 +117,7 @@ export class HeroBot {
     }
     // Magic into a crowd (or with a full stock).
     const near = enemies.filter((e) => Math.abs(e.pos.x - h.pos.x) < 7 && !e.fsm.is('down')).length;
-    if (!busy && h.grounded && h.pots > 0 && this.cool <= 0 && (near >= 3 || (near >= 2 && h.magicTier() >= 2) || (h.pots >= h.maxPots && near >= 1)) && rng.chance(0.03)) { this.tap('magic'); this.cool = 90; return; }
+    if (!busy && h.grounded && h.pots > 0 && this.cool <= 0 && !(h.game.magic && h.game.magic.locked) && (near >= 3 || (near >= 2 && h.magicTier() >= 2) || (h.pots >= h.maxPots && near >= 1)) && rng.chance(0.03)) { this.tap('magic'); this.cool = 90; return; }
     // Flanked: back attack (Light+Jump) on the foe behind.
     const behind = enemies.find((e) => Math.sign(e.pos.x - h.pos.x) === -h.facing && Math.abs(e.pos.x - h.pos.x) < 1.5 && Math.abs(e.pos.z - h.pos.z) < 0.4 && !e.fsm.is('down'));
     if (!busy && behind && this.cool <= 0 && h.moves.back_attack && rng.chance((this.uses.back ? 0.25 : 0.6) * this.skill)) { this.use('back'); this.tap('light'); this.tap('jump'); this.cool = 36; return; }

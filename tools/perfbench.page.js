@@ -16,6 +16,7 @@
   const frame = () => { const sh = R.lighting && R.lighting.sun && R.lighting.sun.shadow; if (sh) sh.needsUpdate = true; R.render(1 / 60); };
   const PB = { version: 1, known: new Set(W.info.programs.map((p) => p.cacheKey)), measureKeys: new Set() };
   window.__PB = PB;
+  PB.seenObj = new WeakSet(); R.scene.traverse((o) => PB.seenObj.add(o));
 
   // ------------------------------------------------------------------ program tracking (gameplay compiles must be 0)
   PB.newPrograms = () => {
@@ -34,7 +35,10 @@
       const diff = best ? k.map((v, i) => (v !== best[i] ? `${i}:${String(best[i]).slice(0, 18)}>${String(v).slice(0, 18)}` : null)).filter(Boolean).slice(0, 4).join(' ') : 'none';
       // who uses it? (scene materials whose current program is p; shadow depth materials are not in the scene)
       const users = [];
-      R.scene.traverse((o) => { if (users.length > 2 || !o.material) return; for (const m of [].concat(o.material)) { const pr = m && W.properties.get(m); if (pr && pr.currentProgram === p) { let ch = '', q2 = o.parent; for (let d = 0; q2 && q2 !== R.scene && d < 8; d++, q2 = q2.parent) if (q2.name && d > 1) ch = q2.name.slice(0, 16); users.push(`${m.name || m.type}@${(o.name || o.type).slice(0, 24)}${o.isSkinnedMesh ? '(skin)' : ''}<${ch}`); } } });
+      R.scene.traverse((o) => { if (users.length > 2 || !o.material) return; for (const m of [].concat(o.material)) { const pr = m && W.properties.get(m); if (pr && pr.currentProgram === p) { let ch = '', q2 = o.parent; for (let d = 0; q2 && q2 !== R.scene && d < 8; d++, q2 = q2.parent) if (q2.name && d > 1) ch = q2.name.slice(0, 16); users.push(`${m.name || m.type}${m.isShaderMaterial && !m.name ? "(" + Object.keys(m.uniforms || {}).slice(0, 4).join("/") + ")" : ""}@${(o.name || o.type).slice(0, 24)}${o.isSkinnedMesh ? '(skin)' : ''}<${ch}`); } } });
+      // shadow-depth programs (shared custom depth materials are not in the scene): casters using that material that
+      // appeared after the kit loaded (or were never drawn before), with their instancing flags
+      if (!users.length && /depth/i.test(p.name || '')) R.scene.traverse((o) => { if (users.length > 3 || !o.castShadow || !o.isMesh) return; const dm = o.customDepthMaterial; if ((dm ? dm.name : 'depth') !== p.name || PB.seenObj.has(o)) return; let ch = '', q2 = o.parent; for (let d = 0; q2 && q2 !== R.scene && d < 8; d++, q2 = q2.parent) if (q2.name) ch = q2.name.slice(0, 16); users.push(`${(o.name || o.type).slice(0, 24)}${o.isInstancedMesh ? `(inst${o.instanceColor ? '+color' : ''}${o.morphTexture ? '+morph' : ''})` : ''}${o.isSkinnedMesh ? '(skin)' : ''}${o.isBatchedMesh ? '(batched)' : ''}<${ch}`); });
       return `${p.name || k[0].slice(0, 20)}{${diff}}${users.length ? '[' + users.join(',') + ']' : ''}`;
     });
   };
@@ -166,7 +170,7 @@
     if (!m) return m;
     let c = odCache.get(m);
     if (c) return c;
-    c = m.clone();
+    { const ud = m.userData; m.userData = {}; try { c = m.clone(); } finally { m.userData = ud; } c.userData = ud; } // no JSON round-trip of userData (S4: it poisoned V8 allocation sites → phantom alloc)
     const tr = !!m.transparent;
     const prevOBC = m.onBeforeCompile, prevKey = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => '';
     c.onBeforeCompile = function (s, r) {
@@ -188,6 +192,23 @@
     if (tg) tg[0]();
     try { return odOnce(); } finally { if (tg) tg[1](); }
   };
+  /** Transparent overdraw by material (spell FX budget): each transparent material's objects rendered ALONE into the
+   *  counting target (no occluders: its raw fragment count) →
+   *  fragments per screen pixel it contributes (mean) and its hottest pixel. Top n by mean. */
+  PB.odByMat = (n = 8) => {
+    const groups = new Map();
+    R.scene.traverseVisible((o) => { if (!(o.isMesh || o.isPoints || o.isSprite) || !o.material) return; const ms = [].concat(o.material); if (!ms.some((m) => m && m.transparent)) return; const m = ms[0]; const k = (m.name || m.type) + '@' + (o.name || o.parent && o.parent.name || o.type).slice(0, 20); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(o); });
+    const out = [];
+    for (const [k, objs] of groups) {
+      const hid = [];
+      R.scene.traverseVisible((o) => { if ((o.isMesh || o.isPoints || o.isSprite || o.isLine) && o.material && !objs.includes(o)) hid.push(o); });
+      for (const o of hid) o.visible = false;
+      let r = null;
+      try { r = odOnce(); } finally { for (const o of hid) o.visible = true; }
+      if (r) out.push({ k, n: objs.length, mean: r.mean, max: r.max, p99: r.p99 });
+    }
+    return out.sort((a, b) => b.mean - a.mean).slice(0, n).map((x) => `${x.k}×${x.n} ${x.mean}/${x.p99}/${x.max}`);
+  };
   const odOnce = () => {
     const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
     if (!odRT || odRT.width !== w || odRT.height !== h) {
@@ -204,7 +225,10 @@
       else if (orig.colorWrite !== false) x.material = odMat(orig);
       swapped.push([x, orig]);
     });
-    const bg = R.scene.background, fogS = R.scene.fog, cc = W.getClearColor(new (R.scene.position.constructor)()), ca = W.getClearAlpha(), ac = W.autoClear;
+    // a real THREE.Color (a Vector3 here got x/y/z = undefined → V8 generalised EVERY Vector3 field from double to tagged
+    // → every vector/matrix write in the game boxed a HeapNumber afterwards: ~0.8 MB/frame of phantom allocations)
+    let ColorC = null; R.scene.traverse((o) => { if (!ColorC && o.material && !Array.isArray(o.material) && o.material.color && o.material.color.isColor) ColorC = o.material.color.constructor; });
+    const bg = R.scene.background, fogS = R.scene.fog, cc = W.getClearColor(new ColorC()), ca = W.getClearAlpha(), ac = W.autoClear;
     const keys0 = new Set(W.info.programs.map((p) => p.cacheKey));
     let buf;
     try {
@@ -287,7 +311,7 @@
   PB.gpuWarm = async () => { for (let i = 0; i < 4; i++) frame(); kern(4); sync(); await sleep(0); };
   /** One interleaved sample. frames: frames per burst; calDraws: kernel draws per calibration burst; block: blocker ms. */
   // A sample is VALID only if the renderer finished submitting the burst well before the blocker could have drained
-  // (submit < 0.5 × blocker GPU ms); the blocker adapts to the recent submit cost (CPU contention), capped at ~700 ms.
+  // (submit < 0.5 × blocker GPU ms); the blocker adapts to the recent submit cost (CPU contention), capped at 300 ms (PB.blockCap).
   // The calibration window is matched in LENGTH to the frame window (PB._calDraws adapts), so both are equally likely
   // to overlap another process's GPU time slice (a short kernel burst slips between them more often → biased ratio).
   PB.gpuSample = async ({ frames = 3, calDraws = null, blockMs = null, part = null } = {}) => {
@@ -295,7 +319,7 @@
     const cal = await timed(() => kern(calDraws), 0);
     const kms = cal ? cal.gpu / calDraws : 1.5;
     const est = PB._cpuEst || 12 * frames;
-    const wantMs = blockMs ?? Math.min(700, est * 2.2 + 10);
+    const wantMs = blockMs ?? Math.min(PB.blockCap || 300, est * 2.2 + 10); // cap: long GPU queues risk a TDR / GPU-process reset on this shared laptop
     const blockDraws = blockMs === 0 ? 0 : Math.ceil(wantMs / Math.max(0.2, kms));
     const tg = part ? PB.parts[part] : null;
     if (tg) { tg[0](); frame(); sync(); }
@@ -309,9 +333,39 @@
     if (fr && !part) PB._calDraws = Math.max(4, Math.min(64, Math.round(fr.gpu / Math.max(0.2, kms))));
     const valid = !!fr && (blockMs === 0 || fr.cpu < 0.5 * blockGpu);
     const c1 = cal ? cal.gpu / calDraws : null, c2 = cal2 ? cal2.gpu / calDraws : null;
-    return { cal: c1 != null && c2 != null ? (c1 + c2) / 2 : c1, calMax: c1 != null && c2 != null ? Math.max(c1, c2) : c1, frame: fr ? fr.gpu / frames : null, cpu: fr ? fr.cpu / frames : null, wall: fr ? fr.wall / frames : null, block: blockDraws, blockMs: +blockGpu.toFixed(1), valid };
+    return { cal: c1 != null && c2 != null ? (c1 + c2) / 2 : c1, calMax: c1 != null && c2 != null ? Math.max(c1, c2) : c1, calMin: c1 != null && c2 != null ? Math.min(c1, c2) : c1, frame: fr ? fr.gpu / frames : null, cpu: fr ? fr.cpu / frames : null, wall: fr ? fr.wall / frames : null, block: blockDraws, blockMs: +blockGpu.toFixed(1), valid };
   };
   /** Programs linked by measurement toggles (parts, overdraw) are not gameplay compiles. */
+  /** DOM quieting for GPU sampling: CSS/Web animations keep running in real time under the manual clock (spell
+   *  cut-in cards, boss band, HUD pulses) and their raster + composite share the GPU with our timed windows — a
+   *  self-inflicted "contention" that made every cast/boss window look noisy. Pause them (and hide the UI layer)
+   *  while sampling; the est metric excludes compositor/DOM cost by design (docs/PERF.md §3c). */
+  let quiet = null;
+  PB.domInfo = () => { const an = document.getAnimations ? document.getAnimations() : []; return { anims: an.length, running: an.filter((a) => a.playState === 'running').length, infinite: an.filter((a) => a.effect && a.effect.getTiming && a.effect.getTiming().iterations === Infinity).length, names: [...new Set(an.map((a) => a.animationName || (a.effect && a.effect.target && a.effect.target.className) || '?'))].slice(0, 8).join(',') }; };
+  PB.quietDom = (on) => {
+    if (on && !quiet) {
+      const an = (document.getAnimations ? document.getAnimations() : []).filter((a) => a.playState === 'running');
+      for (const a of an) a.pause();
+      const hid = [];
+      for (const el of [...document.querySelectorAll('body > *'), ...document.querySelectorAll('.kca-ui')]) { if (el.tagName !== 'CANVAS' && !el.querySelector('canvas') && el.style.visibility !== 'hidden') { hid.push([el, el.style.visibility]); el.style.visibility = 'hidden'; } }
+      quiet = { an, hid };
+    } else if (!on && quiet) {
+      for (const a of quiet.an) { try { a.play(); } catch (e) { /* finished */ } }
+      for (const [el, v] of quiet.hid) el.style.visibility = v;
+      quiet = null;
+    }
+  };
+  /** GL errors of one real frame, attributed to the program (and scene materials) of each failing draw.
+   *  A GL_INVALID_OPERATION draw is SKIPPED by the driver — something is silently missing on screen. */
+  PB.glErrors = () => {
+    const out = new Map();
+    const names = ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements'];
+    const orig = {};
+    while (gl.getError()) { /* clear */ }
+    for (const n of names) { orig[n] = gl[n]; gl[n] = function (...a) { const r = orig[n].apply(gl, a); const e = gl.getError(); if (e) { const cp = gl.getParameter(gl.CURRENT_PROGRAM); const p = W.info.programs.find((x) => x.program === cp); const fb = gl.getParameter(gl.FRAMEBUFFER_BINDING); const k = `${e}:${p ? (p.name || p.cacheKey.slice(0, 40)) : '?'}`; if (!out.has(k)) { const users = []; if (p) R.scene.traverse((o) => { if (users.length < 3 && o.material) for (const m of [].concat(o.material)) { const pr = m && W.properties.get(m); if (pr && pr.currentProgram === p) users.push(`${m.name || m.type}@${(o.name || o.type).slice(0, 20)}`); } }); out.set(k, { n: 0, fb: !!fb, users }); } out.get(k).n++; } return r; }; }
+    try { frame(); sync(); } finally { for (const n of names) gl[n] = orig[n]; }
+    return [...out.entries()].map(([k, v]) => `${k} ×${v.n}${v.fb ? ' (RT)' : ''} [${v.users.join(',')}]`);
+  };
   PB.absorbPrograms = () => { for (const p of W.info.programs) if (!PB.known.has(p.cacheKey)) PB.measureKeys.add(p.cacheKey); };
   // ------------------------------------------------------------------ cost split toggles (--parts): [apply, restore]
   const hideWhere = (pred) => { let hid = []; return [() => { hid = []; R.scene.traverse((o) => { if (o.visible && pred(o)) { o.visible = false; hid.push(o); } }); }, () => { for (const o of hid) o.visible = true; hid = []; }]; };

@@ -5,10 +5,10 @@
     0.33
   ],
   "asset": "mount_cluckhorn",
-  "res": 1024,
-  "fast": true,
+  "res": 2048,
+  "fast": false,
   "parts": {
-    "body": 14300,
+    "body": 14298,
     "wings": 1300,
     "plume": 700,
     "beak": 1900,
@@ -23,12 +23,12 @@
   "geom_qa": {
     "body": {
       "components": 1,
-      "smallest_component_verts": 7152,
+      "smallest_component_verts": 7149,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 1.06736,
+      "signed_volume_m3": 1.06744,
       "validate_repaired": false
     },
     "wings": {
@@ -133,10 +133,10 @@
     }
   },
   "device": "OPTIX",
-  "uv_fill": 0.2868681591051221,
-  "tris": 25016,
-  "stretch_worst": 4,
+  "uv_fill": 0.345440623597442,
+  "tris": 25014,
+  "stretch_worst": 13,
   "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\mount_cluckhorn.glb",
-  "glb_mb": 2.54,
-  "seconds": 1405
+  "glb_mb": 4.15,
+  "seconds": 2971
 }

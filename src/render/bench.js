@@ -93,7 +93,7 @@ function showCard(game, B) {
   const el = document.createElement('div');
   el.className = 'kca-bench';
   el.innerHTML = `<style>
-.kca-bench{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10000;background:radial-gradient(ellipse at center,rgba(20,11,6,.72),rgba(8,4,2,.92));font-family:Constantia,"Palatino Linotype",Georgia,serif;color:#f4e6c8}
+.kca-bench{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10000;background:radial-gradient(ellipse at center,rgba(20,11,6,.93),rgba(8,4,2,.985));font-family:Constantia,"Palatino Linotype",Georgia,serif;color:#f4e6c8}
 .kca-bench .card{min-width:min(760px,94vw);padding:28px 34px 22px;background:linear-gradient(#2a1a0e,#140b06);border:2px solid #8a6034;box-shadow:0 0 0 1px #3a2412,0 18px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,197,138,.25);border-radius:6px}
 .kca-bench .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:14px}
 .kca-bench .meta{font-size:13px;color:#b89868;text-align:right;line-height:1.5}

@@ -3,12 +3,14 @@
   "title": "Enemy AI: thieves, crowd director, behaviours",
   "wave": "B",
   "status": "critic",
-  "iter": 4,
-  "score": 6.67,
+  "iter": 5,
+  "score": 6.5,
   "verdict": "FAIL",
-  "gap": "Screen-space stacking: euclidean spacing is fixed (crowd minPair 1.11 m, 0 <1 m, both-sides 22/22) but attackers hold depth-offset slots in the SAME screen column as the hero/each other, so under the side camera 3-4 bodies merge into one blob (crowd 13/35 and coop 42/79 contact frames have two foes <0.6 m apart in x; coop 29/79 a foe within 0.6 m x of the hero). Make slots x-separated (min ~0.8 m screen-x between engaged foes, depth attackers offset in x too) so every attacker has a readable silhouette lane.",
-  "note": "r3: tank token/strike priority + knight reach/tracking/armour; knight lands hits solo (5/14) and in crowd (2/6); crowd 11 hits / 73 dmg per hero-min",
+  "gap": "In the real stage-1 run the marauder wave enters as ONE fused 3-4 body clump (bodies interpenetrate) and holds ~2 s at the right edge while the hero fights the thief alone; separation/slotting only works near the hero. Apply separate() plus staggered entry lanes from spawn, so no two standing foes are ever < 0.8 m apart anywhere on screen",
+  "note": "r5 screen-x lanes: distinct per-flank x lanes across both heroes' crowds (view-clamped), front-row hand-over, co-op no-cross, lane-free strike gate, reeling-lane hold, soft x push. 80 s probe pairX08 on contact frames crowd 60%->~21%, coop 37%->~17% (pairX06 ~12%/11% vs critic 37%/53%). Threat intact (crowd 12/78.6, knight 7.5/87, coop 9/52.5, viper 15/62.4 per hero-min).",
   "shots": [
+    "progress/shots/enemies-ai/critic-r5/crowd/frame_0025.png",
+    "progress/shots/enemies-ai/r5/crowd/sheet.png",
     "progress/shots/enemies-ai/critic-r4/crowd/frame_0045.png",
     "progress/shots/enemies-ai/r4/crowd/sheet.png",
     "progress/shots/enemies-ai/critic-r3/crowd/sheet.png",
@@ -19,6 +21,8 @@
     "progress/shots/enemies-ai/r1/crowd/sheet.png"
   ],
   "clips": [
+    "progress/shots/enemies-ai/critic-r5/brawl/clip.mp4",
+    "progress/shots/enemies-ai/r5/crowd/clip.mp4",
     "progress/shots/enemies-ai/critic-r4/crowd/clip.mp4",
     "progress/shots/enemies-ai/r4/crowd/clip.mp4",
     "progress/shots/enemies-ai/critic-r3/crowd/clip.mp4",
@@ -60,8 +64,16 @@
       "verdict": "FAIL",
       "gap": "Screen-space stacking: euclidean spacing is fixed (crowd minPair 1.11 m, 0 <1 m, both-sides 22/22) but attackers hold depth-offset slots in the SAME screen column as the hero/each other, so under the side camera 3-4 bodies merge into one blob (crowd 13/35 and coop 42/79 contact frames have two foes <0.6 m apart in x; coop 29/79 a foe within 0.6 m x of the hero). Make slots x-separated (min ~0.8 m screen-x between engaged foes, depth attackers offset in x too) so every attacker has a readable silhouette lane.",
       "shot": "progress/shots/enemies-ai/critic-r4/crowd/frame_0045.png"
+    },
+    {
+      "t": "2026-09-28T08:43:33.393Z",
+      "iter": 5,
+      "score": 6.5,
+      "verdict": "FAIL",
+      "gap": "In the real stage-1 run the marauder wave enters as ONE fused 3-4 body clump (bodies interpenetrate) and holds ~2 s at the right edge while the hero fights the thief alone; separation/slotting only works near the hero. Apply separate() plus staggered entry lanes from spawn, so no two standing foes are ever < 0.8 m apart anywhere on screen",
+      "shot": "progress/shots/enemies-ai/critic-r5/crowd/frame_0025.png"
     }
   ],
   "created": "2026-09-25T14:32:30.297Z",
-  "updated": "2026-09-26T12:38:28.555Z"
+  "updated": "2026-09-28T08:43:33.393Z"
 }

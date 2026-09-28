@@ -185,3 +185,20 @@ src/anim/clips/boss_*.js · blender/build_boss_*.py · public/assets/models/boss
   s1/s5 fine. Occluders now fade to 0 then hide. Halberds DONE (boss_captain_halberd_patina/oxide.glb, 3200 tris).
   perfbench --baseline HEAD --stages 3,4,5 --phases boss: cand est 10.1 / 23.8 / 14.2 ms vs HEAD 12.5 / 45.9 / 18.9
   (no regression; cand includes other agents' uncommitted perf work; s4 over budget is the perf item's).
+- S6 (2026-09-27, round 4 resumed after crash; shared :5173 only, Blender via tools/blender-run.mjs): old killed log →
+  blender/out/boss/captains_build_killed.log; captains BODY med build re-run (log blender/out/boss/captains_build.log).
+  r7/pre s2 (views 1): without the body GLBs captains render as grey MANNEQUIN fallback (halberds OK) — build is a
+  must. s2 dom: ratio 1.72, vis 0.99, stageOcc 0.002, fx 0.32–0.64 after the ~1 s entrance walk-in. Runner:
+  scratchpad dom.sh <tag> <stages> (sequential, :5173, out progress/shots/bosses/r7/<tag>).
+  S6 build timeline (busy machine): start 23:36, HI done ~01:25, LO/skin/UV ~02:08, EMIT bakes from ~02:20 (~2 min each, 23+ at 03:27).
+- S6 checkpoint A: boss_captain_patina.glb DONE (3.8 MB, 18970 tris, 8568 s on busy machine). In-stage look r7/look_patina/t14 (views 2): crimson crest + iron wing-fins + mantle/cape + flanged pauldrons + halberd read as boss-grade, clearly taller than Brann; 0 page errors. Oxide baking (ETA ~2 h).
+- S6 checkpoint B: boss_captain_oxide.glb DONE (3.4 MB, 18944 tris); total build 21492 s; Blender exited 0, lock free.
+- S6 DONE (views 4): stage-2 in-stage with the new bodies — r7/final/s2 dom: ratio med 1.70 / min 1.59, vis 0.98,
+  stageOcc 0.001, fx 0.30–0.64 after the ~1 s walk-in (fxMax 1.19 = entrance only); r7/s2fight TTK 42.9 s (2 god bots),
+  memberDown@35.7 → defeat → finaleDone → stageClear, 0 page/console errors; sheet + mp4. Patina (crimson crest/fins/
+  cape) and Oxide (gilded, horns, bone plume) both read boss-grade, ~1.6× hero. Re-run dom: s3 mounted 0.77, ratio med
+  2.45 (min 1.16 = dismounted beats); s5 ratio med 1.56, fx 0.30–0.50, heroOcc 5.9 %. s1/s4 from S5 (1.61 / 1.55).
+  progress --status built --shot r7/final/s2/t8.png --clip r7/s2fight/clip.mp4.
+  NEXT: captains enter from the screen edges (spawn clip shows both at the frame borders for ~1 s) — could start the
+  walk-in closer; s5 ratio dips < 1.5 in 6.8 % of samples (crouch/phase-1 kneel); bossLook not applied to captains
+  (colours read well without it).

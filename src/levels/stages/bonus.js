@@ -7,7 +7,8 @@
 import { buildCampEnv, CAMP } from './bonus/env.js';
 import { createCamp, isQuietCamp } from './bonus/camp.js';
 
-const FRAMING = { fov: 32, distance: 13.4, height: 4.2, lookHeight: 1.1 };
+// r5: closer on the clearing (thieves ~15–20% of frame height; camera pinned on the fire by camp.js CAMP_VIEW)
+const FRAMING = { fov: 32, distance: 10.6, height: 3.6, lookHeight: 0.95, lead: 0 };
 
 /** Tethered beasts at the clearing edge (real mount actors pinned to their posts; not rideable, not hittable). */
 async function tetherBeasts(game) {

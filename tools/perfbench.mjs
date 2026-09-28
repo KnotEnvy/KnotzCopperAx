@@ -15,7 +15,10 @@
 //   node tools/perfbench.mjs                                   # build working tree, stages 1-5, High, 1920x1080
 //   node tools/perfbench.mjs --stages 3,5 --phases combat,cast --quality high,low
 //   node tools/perfbench.mjs --baseline HEAD --stages 5        # A/B working tree vs HEAD (git worktree + build)
-//   node tools/perfbench.mjs --host http://127.0.0.1:5167      # measure a running (dev) server instead of building
+//   node tools/perfbench.mjs --dev                             # measure the shared dev server (unbundled) instead of a build
+// NO SERVERS: builds go to public/_bench/<name> and are opened as http://127.0.0.1:5173/_bench/<name>/index.html (the
+// browser fulfils the build files from disk; public assets come from the shared :5173 server). The browser holds one of
+// the 2 machine-wide capture slots (tools/lib/locks.mjs) for the whole run.
 //   node tools/perfbench.mjs --repeat 3                        # repeatability (CV per metric)
 // Options: --size 1920x1080 · --samples 20 (GPU samples per phase per target) · --frames 2 (frames per burst) ·
 //   --players brann,seraphine · --no-gpu · --no-overdraw · --no-alloc · --out <dir> · --dist <dir> (candidate dist) ·
@@ -25,11 +28,11 @@
 //   --nominify (unminified candidate build: readable profiles) · --no-prio (don't raise the bench browser's priority) ·
 //   --parts [all|a,b] --parts-phases combat,cast (GPU cost split by hiding parts) · --part-samples 10 ·
 //   --od-parts earlyZ (overdraw with a part toggled) · --clean 1.3 (clean-window threshold × calIdle) ·
-//   --max-attempts N (GPU samples tried per checkpoint, default 4 × --samples) · --serve [port] (build + serve only)
+//   --max-attempts N (GPU samples tried per checkpoint, default 4 × --samples) · --host <origin> (shared server,
+//   default http://127.0.0.1:5173) · --retry 1 (re-open pages + retry a phase after a page / GPU-process crash)
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
-import http from 'node:http';
 import { spawnSync, execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -51,7 +54,14 @@ const CALF = path.join(ROOT, 'tools/perfbench.calib.json');
 const log = (...a) => console.log('[perfbench]', ...a);
 const sh = (cmd, cwd = ROOT) => execSync(cmd, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
-// ------------------------------------------------------------------ targets (build + serve)
+// ------------------------------------------------------------------ targets (build; NO servers — ARCHITECTURE §0 rule 8)
+// Every target is a production build in public/_bench/<name> (gitignored + watch-ignored), opened as
+// ${HOST}/_bench/<name>/index.html on the ONE shared dev server. Built with base './' and no public/ copy.
+// NOTE: Vite's dev server only serves public files it saw at startup (watcher ignores _bench), so a fresh build would
+// fall through to the SPA index.html. The bench browser therefore fulfils /_bench/<name>/* straight from the build dir
+// (exact production bytes) and rewrites every other /_bench/<name>/<path> to ${HOST}/<path> (public assets via :5173).
+const HOST = String(opt.host || 'http://127.0.0.1:5173').replace(/[/]$/, '');
+const BENCH = path.join(ROOT, 'public/_bench');
 function build(srcRoot, outDir) {
   log('build', path.relative(ROOT, srcRoot) || '.', '→', path.relative(ROOT, outDir));
   const t = Date.now();
@@ -60,36 +70,39 @@ function build(srcRoot, outDir) {
   if (r.status !== 0) throw new Error('build failed: ' + (r.stderr || r.stdout).slice(-2000));
   log(`built in ${((Date.now() - t) / 1000).toFixed(0)} s`);
 }
+const benchTarget = (label, name, dist, rev) => ({ label, name, dist, rev, url: `${HOST}/_bench/${name}/index.html` });
 function resolveTarget(spec, label) {
   if (!spec || spec === 'working') {
-    const dist = opt.dist ? path.resolve(opt.dist) : path.join(ROOT, 'progress/tmp/perf/bench/dist-cand' + (opt.nominify ? '-nomin' : ''));
+    const name = 'cand' + (opt.nominify ? '-nomin' : '');
+    const dist = opt.dist ? path.resolve(opt.dist) : path.join(BENCH, name);
     if (!opt.dist && !opt.nobuild) build(ROOT, dist);
-    return { label, dist, pub: path.join(ROOT, 'public'), rev: 'working' };
+    return benchTarget(label, opt.dist ? 'dir-' + path.basename(dist) : name, dist, 'working');
   }
   if (spec === 'self') return null;
-  if (fs.existsSync(spec) && fs.existsSync(path.join(spec, 'index.html'))) return { label, dist: path.resolve(spec), pub: path.join(ROOT, 'public'), rev: 'dir:' + spec };
+  if (fs.existsSync(spec) && fs.existsSync(path.join(spec, 'index.html'))) return benchTarget(label, 'dir-' + path.basename(spec), path.resolve(spec), 'dir:' + spec);
   const sha = sh(`git rev-parse --short ${spec}`);
-  const wt = path.join(ROOT, 'progress/tmp/perf/bench', 'wt-' + sha), dist = path.join(ROOT, 'progress/tmp/perf/bench', 'dist-' + sha);
+  const wt = path.join(ROOT, 'progress/tmp/perf/bench', 'wt-' + sha), dist = path.join(BENCH, sha);
   if (!fs.existsSync(path.join(wt, 'index.html'))) { log('git worktree', sha); sh(`git worktree add --detach "${wt}" ${sha}`); }
   if (!fs.existsSync(path.join(dist, 'index.html'))) build(wt, dist);
-  return { label, dist, pub: path.join(wt, 'public'), rev: sha };
+  return benchTarget(label, sha, dist, sha);
 }
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream', '.wasm': 'application/wasm', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ktx2': 'image/ktx2', '.woff2': 'font/woff2', '.hdr': 'application/octet-stream' };
-function serve(t) {
-  return new Promise((res) => {
-    const srv = http.createServer((req, rsp) => {
-      let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p === '/') p = '/index.html';
-      for (const base of [t.dist, t.pub]) {
-        const f = path.join(base, p);
-        if (f.startsWith(base) && fs.existsSync(f) && fs.statSync(f).isFile()) {
-          rsp.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
-          fs.createReadStream(f).pipe(rsp); return;
-        }
-      }
-      rsp.writeHead(404); rsp.end();
-    });
-    srv.listen(0, '127.0.0.1', () => { t.host = `http://127.0.0.1:${srv.address().port}`; t.srv = srv; res(t); });
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.woff2': 'font/woff2' };
+/** Route /_bench/<name>/* of a browser context: build files from disk, everything else → the shared dev server. */
+async function routeBench(ctx) {
+  await ctx.route((u) => u.pathname.startsWith('/_bench/'), async (route) => {
+    const u = new URL(route.request().url());
+    const parts = decodeURIComponent(u.pathname).split('/'); // ['', '_bench', name, ...rest]
+    const t = targets.find((x) => x.name === parts[2]);
+    if (!t) return route.continue();
+    const m = [null, parts[2], parts.slice(3).join('/')];
+    const f = path.join(t.dist, m[2] || 'index.html');
+    if (f.startsWith(t.dist) && fs.existsSync(f) && fs.statSync(f).isFile()) {
+      return route.fulfill({ status: 200, body: fs.readFileSync(f), headers: { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-cache' } });
+    }
+    return route.continue({ url: `${HOST}/${m[2]}${u.search}` });
   });
+  // same HMR stub as tools/capture.mjs (only matters for --dev targets: other agents' saves must not reload the page)
+  await ctx.route((u) => u.pathname === '/@vite/client', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: 'export const createHotContext=()=>({accept(){},dispose(){},prune(){},on(){},off(){},send(){},invalidate(){},data:{}});export const updateStyle=(id,css)=>{let s=document.querySelector(`style[data-vite-dev-id="${id}"]`);if(!s){s=document.createElement("style");s.setAttribute("data-vite-dev-id",id);document.head.appendChild(s);}s.textContent=css;};export const removeStyle=(id)=>{const s=document.querySelector(`style[data-vite-dev-id="${id}"]`);if(s)s.remove();};export const injectQuery=(u)=>u;export class ErrorOverlay{};' }));
 }
 
 // ------------------------------------------------------------------ stats
@@ -107,24 +120,18 @@ function bootRatio(fa, ca, fb, cb, P = 0.1, N = 1000) {
 // ------------------------------------------------------------------ run
 const calib = fs.existsSync(CALF) ? JSON.parse(fs.readFileSync(CALF, 'utf8')) : {};
 const targets = [];
-const cand = opt.host ? { label: 'cand', host: opt.host.replace(/\/$/, ''), rev: 'host:' + opt.host } : resolveTarget(opt.dist ? 'working' : 'working', 'cand');
+const cand = opt.dev ? { label: 'cand', name: null, url: HOST + '/', rev: 'dev:' + HOST } : resolveTarget('working', 'cand');
 targets.push(cand);
 if (opt.baseline) {
-  const b = opt.baseline === 'self' ? { ...cand, label: 'base', rev: cand.rev + ' (self)', srv: null } : resolveTarget(opt.baseline, 'base');
+  const b = opt.baseline === 'self' ? { ...cand, label: 'base', rev: cand.rev + ' (self)' } : resolveTarget(opt.baseline, 'base');
   targets.push(b);
 }
-for (const t of targets) if (!t.host) await serve(t);
-if (opt.baseline === 'self' && targets[1]) targets[1].host = targets[0].host;
-if (opt.serve) { // --serve [port]: just build + serve the candidate (for tools/capture.mjs --host / a headed browser)
-  const port = Number(opt.serve) > 1 ? Number(opt.serve) : 0;
-  if (port) { cand.srv.close(); await new Promise((res) => { cand.srv.listen(port, '127.0.0.1', res); }); cand.host = `http://127.0.0.1:${port}`; }
-  log('serving', cand.rev, 'at', cand.host, '(Ctrl+C to stop)');
-  await new Promise(() => {});
-}
 const extra = { cand: opt['url-extra'] || '', base: opt['base-extra'] || '' };
-log('targets', targets.map((t) => `${t.label}=${t.rev} @ ${t.host}`).join(' · '));
+log('targets', targets.map((t) => `${t.label}=${t.rev} @ ${t.url}`).join(' · '));
 const PAGE_KIT = fs.readFileSync(path.join(ROOT, 'tools/perfbench.page.js'), 'utf8');
 
+const { acquire } = await import('./lib/locks.mjs');
+const releaseSlot = await acquire('capture', { slots: Number(process.env.KCA_CAPTURE_SLOTS || 2), info: { owner: 'perf-1650', what: 'perfbench ' + stamp } });
 const browser = await chromium.launch({ headless: true, channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', `--kca-perfbench=${stamp}`] });
 // CPU contention defence: the measuring browser's processes (browser, GPU process, renderers) run at AboveNormal
 // priority, so other agents' work cannot starve the command submission / GPU-process decode during timed windows.
@@ -145,13 +152,14 @@ const results = { meta: { date: new Date().toISOString(), git: sh('git rev-parse
 
 async function openPage(t, stage, quality) {
   const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1 });
+  await routeBench(ctx);
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e && e.message || e).slice(0, 300)));
   page.on('console', (m) => { if (m.type() === 'error' && errs.length < 20) errs.push('console: ' + m.text().slice(0, 300)); else if (m.text().startsWith('[pb]')) log('   ', t.label, m.text()); });
   page.on('crash', () => log('   ', t.label, 'PAGE CRASHED'));
   const pl = PLAYERS.map((h, i) => `&p${i + 1}=${h}`).join('');
-  const url = `${t.host}/?mode=stage&stage=${stage}${pl}&bot=1&mute&drs=0&quality=${quality}&capture=1${extra[t.label] || ''}`;
+  const url = `${t.url}?mode=stage&stage=${stage}${pl}&bot=1&mute&drs=0&quality=${quality}&capture=1${extra[t.label] || ''}`;
   const t0 = Date.now();
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
   await page.waitForFunction(() => window.__KCA && window.__KCA.ready, null, { timeout: TIMEOUT });
@@ -162,6 +170,7 @@ async function openPage(t, stage, quality) {
   await cdp.send('HeapProfiler.enable');
   const info = await page.evaluate(() => { window.__PB.slicesOn(); return window.__PB.info(); });
   info.boosted = boostPriority();
+  try { info.glErrors = await page.evaluate(() => window.__PB.glErrors()); if (info.glErrors.length) log("   ", t.label, "GL ERRORS in one frame (draws SKIPPED by the driver):", info.glErrors.join(" | ")); } catch (e) { /* older kit */ }
   return { t, ctx, page, cdp, errs, info, loadS: (Date.now() - t0) / 1000, url };
 }
 const E = (P, fn, arg) => P.page.evaluate(fn, arg);
@@ -174,8 +183,10 @@ async function allocWindow(P, fn) {
   const f1 = await E(P, () => window.__PB.sl.frames.length);
   const { profile } = await P.cdp.send('HeapProfiler.stopSampling');
   const tops = new Map(); let total = 0;
-  const walk = (n) => { if (n.selfSize) { total += n.selfSize; const cf = n.callFrame; const k = `${cf.functionName || '(anon)'} ${(cf.url || '').replace(/^.*\//, '').replace(/\?.*$/, '')}:${cf.lineNumber + 1}`; tops.set(k, (tops.get(k) || 0) + n.selfSize); } for (const c of n.children || []) walk(c); };
-  walk(profile.head);
+  // key = allocating function < caller < caller's caller (who is allocating matters more than the three.js leaf)
+  const nm = (cf) => `${cf.functionName || '(anon)'} ${(cf.url || '').replace(/^.*\//, '').replace(/\?.*$/, '')}:${cf.lineNumber + 1}`;
+  const walk = (n, up) => { const chain = [nm(n.callFrame), ...up].slice(0, Number(opt["alloc-depth"] || 3)); if (n.selfSize) { total += n.selfSize; const k = chain.join(' < '); tops.set(k, (tops.get(k) || 0) + n.selfSize); } for (const c of n.children || []) walk(c, chain); };
+  walk(profile.head, []);
   const frames = Math.max(1, f1 - f0);
   return { kbPerFrame: r2(total / frames / 1024, 1), frames, top: [...tops.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${r2(v / frames / 1024, 1)}KB ${k}`) };
 }
@@ -196,15 +207,19 @@ async function cpuProfWindow(P, fn) {
 // another process's burst runs). A sample counts as CLEAN when both calibration windows bracketing the frame burst are
 // ≤ CLEAN_K × calIdle; each clean sample is normalised f × calIdle / cal (clock throttling) and the estimate is the
 // p25 of those. Fallback when < 4 clean samples: the plain ratio p10(frame)/p10(cal) × calIdle (flagged "noisy").
-const CLEAN_K = Number(opt.clean || 1.3);
+const CLEAN_K = Number(opt.clean || 1.3), STABLE_K = Number(opt.stable || 1.12);
 async function measureGPU(pages, calIdle) {
   if (opt['no-gpu']) return pages.map(() => null);
   for (const P of pages) await E(P, () => window.__PB.gpuWarm());
-  const acc = pages.map(() => ({ frame: [], cal: [], cpu: [], wall: [], cpuCal: [], clean: [], rejected: 0, attempts: 0 }));
-  const need = (A) => A.clean.length < SAMPLES;
+  const dom = [];
+  for (const P of pages) dom.push(await E(P, (q) => { const d = window.__PB.domInfo ? window.__PB.domInfo() : null; if (q && window.__PB.quietDom) window.__PB.quietDom(true); return d; }, !opt['no-quiet']));
+  try {
+  const acc = pages.map(() => ({ frame: [], cal: [], cpu: [], wall: [], cpuCal: [], clean: [], stable: [], rejected: 0, attempts: 0 }));
+  const need = (A) => A.clean.length < SAMPLES && A.clean.length + A.stable.length < SAMPLES * 1.5;
   const maxAttempts = Number(opt['max-attempts'] || SAMPLES * 4);
   // interleaved ABAB…; only VALID samples (GPU never starved by CPU submission, see page kit) count
-  for (let s = 0; s < maxAttempts && acc.some(need); s++) {
+  const tEnd = Date.now() + Number(opt["cp-secs"] || 150) * 1000; // time cap per checkpoint (CPU-starved machine: attempts get slow)
+  for (let s = 0; s < maxAttempts && acc.some(need) && Date.now() < tEnd; s++) {
     for (let i = 0; i < pages.length; i++) {
       const P = pages[(i + s) % pages.length], A = acc[(i + s) % pages.length];
       if (!need(A) && A.frame.length >= SAMPLES) continue;
@@ -214,20 +229,27 @@ async function measureGPU(pages, calIdle) {
         A.frame.push(r.frame); A.cal.push(r.cal); A.cpu.push(r.cpu); A.wall.push(r.wall);
         const ref = calIdle || Math.min(...A.cal);
         if (r.calMax <= CLEAN_K * ref) A.clean.push(r.frame * ref / r.cal);
+        // STABLE: contended, but at the same level on both sides of the frame burst (steady proportional sharing, e.g.
+        // a long Blender render) → the per-sample normalisation f × calIdle / cal holds
+        else if (r.calMin != null && r.calMax <= STABLE_K * r.calMin && r.calMax <= 4 * ref) A.stable.push(r.frame * ref / r.cal);
       } else A.rejected++;
       A.cpuCal.push(r.cc);
     }
   }
+  acc.forEach((A, i) => { A.dom = dom[i]; });
   return acc;
+  } finally { for (const P of pages) await E(P, () => window.__PB.quietDom && window.__PB.quietDom(false)).catch(() => {}); }
 }
 
 function summarizeGPU(A, calIdle) {
   if (!A || !A.frame.length) return null;
   const f10 = q(A.frame, 0.1), c10 = q(A.cal, 0.1), ratio = f10 / c10;
-  const clean = A.clean.length >= 4;
-  const est = clean ? q(A.clean, 0.25) : (calIdle ? ratio * calIdle : null);
-  return { estIdleMs: r2(est), method: clean ? 'clean' : 'noisy', nClean: A.clean.length, cleanCV: clean ? r2(cvOf(A.clean.filter((v) => v <= q(A.clean, 0.5))), 3) : null,
-    frameP10: r2(f10), frameP50: r2(q(A.frame, 0.5)), calP10: r2(c10, 3), ratio: r2(ratio, 3), cpuSubmitP50: r2(q(A.cpu, 0.5)), cpuCalP10: r2(q(A.cpuCal, 0.1)), n: A.frame.length, rejected: A.rejected, attempts: A.attempts };
+  // tiers: ≥ 8 clean → p25(clean); else ≥ 4 clean → p25 ("few"); else ≥ 6 clean+stable → p25(both) ("stable", an UPPER BOUND:
+  // steady contention slows the scene more than the kernel — repeat3 S1 cast stable 8.2–12.7 vs clean 7.0–7.3 ms); else noisy
+  const clean = A.clean.length >= 8, few = !clean && A.clean.length >= 4, stable = !clean && !few && A.clean.length + A.stable.length >= 6; // stable reads HIGH (upper bound)
+  const est = clean || few ? q(A.clean, 0.25) : stable ? q(A.clean.concat(A.stable), 0.25) : (calIdle ? ratio * calIdle : null);
+  return { estIdleMs: r2(est), method: clean ? 'clean' : stable ? 'stable' : few ? 'few' : 'noisy', nClean: A.clean.length, nStable: A.stable.length, cleanCV: clean ? r2(cvOf(A.clean.filter((v) => v <= q(A.clean, 0.5))), 3) : null,
+    dom: A.dom || null, frameP10: r2(f10), frameP50: r2(q(A.frame, 0.5)), calP10: r2(c10, 3), ratio: r2(ratio, 3), cpuSubmitP50: r2(q(A.cpu, 0.5)), cpuCalP10: r2(q(A.cpuCal, 0.1)), n: A.frame.length, rejected: A.rejected, attempts: A.attempts };
 }
 /** A/B on the clean normalised samples: ratio of p25s, bootstrap 95 % CI. */
 function bootClean(a, b, N = 1000) {
@@ -248,7 +270,9 @@ for (let rep = 0; rep < REPEAT; rep++) {
         for (const t of targets) { const P = await openPage(t, stage, quality); pages.push(P); log(`  ${t.label} ready in ${P.loadS.toFixed(0)} s (${P.info.renderer}; ${P.info.boosted} processes AboveNormal)`); }
       } catch (e) { log('  LOAD FAILED', e.message.split('\n')[0]); for (const P of pages) await P.ctx.close(); results.runs.push({ rep, stage, quality, error: 'load: ' + e.message.slice(0, 300) }); continue; }
       const key = calKey(pages[0].info); const calIdle = calib[key] ? calib[key].calIdleMs : null;
-      for (const phase of PHASES) {
+      let retries = Number(opt.retry ?? 1);
+      for (let pi = 0; pi < PHASES.length; pi++) {
+        const phase = PHASES[pi];
         const t0 = Date.now();
         const rows = pages.map((P) => ({ rep, stage, quality, phase, target: P.t.label }));
         try {
@@ -277,6 +301,8 @@ for (let rep = 0; rep < REPEAT; rep++) {
             const ods = []; for (const P of pages) ods.push(opt['no-overdraw'] ? null : await E(P, () => window.__PB.overdraw()));
             // --od-parts earlyZ,sky: deterministic overdraw with one part toggled (e.g. what an early-z reorder saves)
             if (opt['od-parts'] && !opt['no-overdraw']) for (let i = 0; i < pages.length; i++) { ods[i].parts = {}; for (const nm of list(opt['od-parts'])) { const o2 = await E(pages[i], (n) => window.__PB.overdraw(n), nm); ods[i].parts[nm] = o2 && `${o2.mean} (O ${o2.opaque} T ${o2.transparent}) p95 ${o2.p95}`; } await E(pages[i], () => window.__PB.absorbPrograms()); log(`    od parts ${phase} ${pages[i].t.label}: now ${ods[i].mean} (O ${ods[i].opaque} T ${ods[i].transparent}) · ` + Object.entries(ods[i].parts).map(([k, v]) => `${k} → ${v}`).join(' · ')); }
+            // --od-mats [phases]: transparent overdraw split by material (which spell FX layer is the hot one)
+            if (opt['od-mats'] && !opt['no-overdraw'] && (opt['od-mats'] === true || list(opt['od-mats']).includes(phase))) for (let i = 0; i < pages.length; i++) { ods[i].byMat = await E(pages[i], () => window.__PB.odByMat(8)); await E(pages[i], () => window.__PB.absorbPrograms()); log(`    od by material ${phase}#${c} ${pages[i].t.label}: ` + ods[i].byMat.join(' · ')); }
             for (let i = 0; i < pages.length; i++) {
               const g = summarizeGPU(gpu[i], calIdle);
               const cp = { census: cens[i], gpu: g, overdraw: ods[i], _raw: gpu[i] };
@@ -284,7 +310,7 @@ for (let rep = 0; rep < REPEAT; rep++) {
               if (gpu[i] && gpu[i].cal.length) { const m = Math.min(...gpu[i].cal); if (!calSeen[key] || m < calSeen[key]) calSeen[key] = m; }
             }
             if (pages.length > 1 && gpu[0] && gpu[1] && gpu[0].frame.length > 3 && gpu[1].frame.length > 3) {
-              rows[0].checkpoints[c].ab = bootClean(gpu[0].clean, gpu[1].clean) || { ...bootRatio(gpu[0].frame, gpu[0].cal, gpu[1].frame, gpu[1].cal), method: 'noisy' };
+              rows[0].checkpoints[c].ab = bootClean(gpu[0].clean, gpu[1].clean) || (() => { const x = bootClean(gpu[0].clean.concat(gpu[0].stable), gpu[1].clean.concat(gpu[1].stable)); return x && { ...x, method: 'stable' }; })() || { ...bootRatio(gpu[0].frame, gpu[0].cal, gpu[1].frame, gpu[1].cal), method: 'noisy' };
             }
           }
           // cost split: interleaved full vs part-removed samples (same calibration) → idle-ms estimate per part
@@ -318,16 +344,29 @@ for (let rep = 0; rep < REPEAT; rep++) {
           // phase value = worst checkpoint
           for (const r of rows) {
             const cps2 = r.checkpoints;
-            const worst = cps2.reduce((a, b) => ((b.gpu && a.gpu && b.gpu.estIdleMs > a.gpu.estIdleMs) ? b : a), cps2[0]);
+            // worst checkpoint AMONG the best estimator tier present (a "stable"/"noisy" checkpoint reads high: repeat3 S1 cast
+            // clean 7.0–7.3 vs stable 8.2–12.7 ms) — the other checkpoints stay in r.checkpoints
+            const TIER = { clean: 4, few: 3, stable: 2, noisy: 1 }, tierOf = (c) => (c.gpu ? TIER[c.gpu.method] || 0 : 0), topT = Math.max(...cps2.map(tierOf));
+            const worst = cps2.filter((c) => tierOf(c) === topT).reduce((a, b) => ((b.gpu && a.gpu && b.gpu.estIdleMs > a.gpu.estIdleMs) ? b : a));
             r.census = worst.census; r.gpu = worst.gpu; r.ab = worst.ab || null;
             r.overdraw = cps2.reduce((a, b) => (!a || (b.overdraw && b.overdraw.mean > a.mean) ? b.overdraw : a), null);
             r.errors = pages.find((P) => P.t.label === r.target).errs.splice(0);
           }
-        } catch (e) { for (const r of rows) r.error = e.message.slice(0, 400); log('  PHASE FAILED', phase, e.message.split('\n')[0]); }
+        } catch (e) {
+          for (const r of rows) r.error = e.message.slice(0, 400); log('  PHASE FAILED', phase, e.message.split('\n')[0]);
+          // page / GPU-process crash (context lost → every program relinks): re-open all pages and retry this phase once
+          if (/crash|closed|context/i.test(e.message)) {
+            for (const P of pages) await P.ctx.close().catch(() => {});
+            pages.length = 0;
+            try { for (const t of targets) pages.push(await openPage(t, stage, quality)); } catch (e2) { log('  RE-OPEN FAILED', e2.message.split('\n')[0]); }
+            if (pages.length === targets.length && retries-- > 0) { log('  retrying', phase, 'on fresh pages'); pi--; continue; }
+            if (pages.length !== targets.length) { for (const r of rows) results.runs.push(r); break; }
+          }
+        }
         for (const r of rows) {
           results.runs.push(r);
           const g = r.gpu || {}, c = r.census || {}, o = r.overdraw || {};
-          log(`  ${phase.padEnd(6)} ${r.target} gpu est ${g.estIdleMs}ms (${g.method} ${g.nClean}/${g.attempts}) ratio ${g.ratio} · calls ${c.calls} tris ${c.triangles} px ${c.passPixels1080} · od ${o.mean}/${o.p95} · js max ${r.slices && r.slices.max} · alloc ${r.alloc && r.alloc.kbPerFrame}KB · newProg ${r.newPrograms && r.newPrograms.length ? r.newPrograms.join('+') : 0}${r.ab ? ` · A/B ${r.ab.ratio} [${r.ab.lo}, ${r.ab.hi}]` : ''}${r.error ? ' ERR ' + r.error : ''}`);
+          log(`  ${phase.padEnd(6)} ${r.target} gpu est ${g.estIdleMs}ms (${g.method} ${g.nClean}/${g.attempts}) ratio ${g.ratio}${g.dom ? ` (dom anims ${g.dom.running} run, ${g.dom.infinite} inf)` : ""} · calls ${c.calls} tris ${c.triangles} px ${c.passPixels1080} · od ${o.mean}/${o.p95} · js max ${r.slices && r.slices.max} · alloc ${r.alloc && r.alloc.kbPerFrame}KB · newProg ${r.newPrograms && r.newPrograms.length ? r.newPrograms.join('+') : 0}${r.ab ? ` · A/B ${r.ab.ratio} [${r.ab.lo}, ${r.ab.hi}]` : ''}${r.error ? ' ERR ' + r.error : ''}`);
         }
         log(`  (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
       }
@@ -337,7 +376,7 @@ for (let rep = 0; rep < REPEAT; rep++) {
   }
 }
 await browser.close();
-for (const t of targets) if (t.srv) t.srv.close();
+releaseSlot();
 
 // calibration store: best-ever kernel p10-ish (min over all samples of the kernel draw ms)
 for (const k in calSeen) {
@@ -366,7 +405,7 @@ for (const [k, rs] of groups) {
   const c = rs[0].census || {}, o = rs.map((r) => r.overdraw).filter(Boolean);
   const cv = cvOf(ratios);
   const ab = rs.map((r) => r.ab).filter(Boolean);
-  md.push(`| ${quality} | ${stage} | ${phase} | ${target} | ${r2(med(est))}${est.length > 1 ? ` (CV ${((cvOf(est) || 0) * 100).toFixed(1)}%)` : ''} ${rs.map((r) => (r.gpu ? (r.gpu.method === 'clean' ? r.gpu.nClean : 'noisy') : '-')).join('/')} | ${r2(med(ratios), 3)}${cv != null ? ` (${(cv * 100).toFixed(1)}%)` : ''} | ${c.calls} | ${Math.round((c.triangles || 0) / 1000)} | ${c.passPixels1080} | ${o.length ? `${r2(med(o.map((x) => x.mean)))}/${med(o.map((x) => x.p95))}/${med(o.map((x) => x.max))} (${r2(med(o.map((x) => x.transparent)))})` : '-'} | ${r2(med(rs.map((r) => r.slices && (r.slices.p50Norm ?? r.slices.p50))), 1)}/${r2(Math.max(...rs.map((r) => (r.slices ? (r.slices.maxNorm ?? r.slices.max) : 0))), 0)} | ${r2(med(rs.map((r) => r.alloc && r.alloc.kbPerFrame)), 0)} | ${Math.max(...rs.map((r) => (r.newPrograms ? r.newPrograms.length : 0)))} | ${ab.length ? ab.map((x) => `${x.ratio} [${x.lo}, ${x.hi}]`).join(' ; ') : ''} |`);
+  md.push(`| ${quality} | ${stage} | ${phase} | ${target} | ${r2(med(est))}${est.length > 1 ? ` (CV ${((cvOf(est) || 0) * 100).toFixed(1)}%)` : ''} ${rs.map((r) => (r.gpu ? (r.gpu.method === 'clean' ? r.gpu.nClean : r.gpu.method === 'stable' ? 's' + (r.gpu.nClean + r.gpu.nStable) : r.gpu.method === 'few' ? 'f' + r.gpu.nClean : 'noisy') : '-')).join('/')} | ${r2(med(ratios), 3)}${cv != null ? ` (${(cv * 100).toFixed(1)}%)` : ''} | ${c.calls} | ${Math.round((c.triangles || 0) / 1000)} | ${c.passPixels1080} | ${o.length ? `${r2(med(o.map((x) => x.mean)))}/${med(o.map((x) => x.p95))}/${med(o.map((x) => x.max))} (${r2(med(o.map((x) => x.transparent)))})` : '-'} | ${r2(med(rs.map((r) => r.slices && (r.slices.p50Norm ?? r.slices.p50))), 1)}/${r2(Math.max(...rs.map((r) => (r.slices ? (r.slices.maxNorm ?? r.slices.max) : 0))), 0)} | ${r2(med(rs.map((r) => r.alloc && r.alloc.kbPerFrame)), 0)} | ${Math.max(...rs.map((r) => (r.newPrograms ? r.newPrograms.length : 0)))} | ${ab.length ? ab.map((x) => `${x.ratio} [${x.lo}, ${x.hi}]`).join(' ; ') : ''} |`);
 }
 const errs = results.runs.filter((r) => r.error || (r.errors && r.errors.length));
 if (errs.length) { md.push(''); md.push('Errors:'); for (const r of errs) md.push(`- ${r.stage}/${r.phase}/${r.target}: ${r.error || ''} ${(r.errors || []).slice(0, 3).join(' | ')}`); }

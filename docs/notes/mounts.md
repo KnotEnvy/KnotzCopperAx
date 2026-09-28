@@ -83,3 +83,7 @@ src/showcase/kinds/mount.js (turntable/attack demo + `scene=ride` sandbox), tool
   (0.045, 0.09); feathers over down region -> mat down (no brown splats on cream); plume bronze-brown not green.
   Shot progress/shots/mounts/r3/cl_fast_close/shot.png. RELEASE running: blender/out/cl_r3_rel.log;
   emberdrake release (belly) blender/out/em_r3_rel.log (r2 GLB backup $TEMP/mount_emberdrake_r2.glb).
+- r3.2 (post-crash resume 09-28): the 23:17 cluckhorn GLB was the FAST build (1K atlas, report fast:true) — r3.1 fixes
+  (body ext, down mat, bronze plume) were saved 23:19 but release never ran. Release relaunched via
+  tools/blender-run.mjs -> blender/out/cl_r3_rel.log (wrapper win-pid 17472, blender 30832). Emberdrake release queued after it
+  (blender/out/em_r3_rel.log). ONE build at a time.

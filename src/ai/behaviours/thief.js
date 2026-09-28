@@ -40,8 +40,14 @@ export default {
       if (n <= 0 || !game.spawnPickup) return 0;
       e.sack -= n;
       for (let i = 0; i < n; i++) {
-        const vx = dir * rng.range(1.2, 3.2) + rng.range(-0.6, 0.6), vz = rng.range(-1.6, 1.6);
-        const pr = game.spawnPickup(loot, e.pos.x, clampZ(game, e.pos.z), { y: 0.9, vx, vy: rng.range(4.8, 6.8), vz, delay: 24 });
+        // camp: a fan of big, high arcs out of the burst sack (readable at camp framing; bonus-camp r5)
+        const fan = n > 1 ? (i / (n - 1) - 0.5) : 0;
+        const vx = C ? dir * rng.range(1.0, 2.2) + fan * 2.6 : dir * rng.range(1.2, 3.2) + rng.range(-0.6, 0.6);
+        const vz = C ? fan * 1.4 + rng.range(-0.4, 0.4) : rng.range(-1.6, 1.6);
+        const pr = game.spawnPickup(loot, e.pos.x, clampZ(game, e.pos.z), C
+          ? { y: 1.1, vx, vy: rng.range(6.8, 8.2), vz, delay: 40 + i * 4 }
+          : { y: 0.9, vx, vy: rng.range(4.8, 6.8), vz, delay: 24 });
+        if (C && pr && pr.then) pr.then((p) => { if (p && p.body) { p.body.scale.setScalar(1.4); p.shadowRadius = 0.32; p.campLoot = true; } });
         if (game.track && pr) game.track(pr);
       }
       game.bus.emit('ai:thiefSpill', { actor: e, kind: loot, n, left: e.sack });
@@ -104,9 +110,20 @@ export default {
     const campKick = (ev) => {
       if (!game.vfx) return;
       const pos = { x: e.pos.x, y: e.pos.y + e.height * 0.7, z: e.pos.z };
-      if (game.vfx.spawn) game.vfx.spawn('sparkle', { pos, color: loot === 'food' ? '#c8f080' : '#8fc8ff', count: 14 });
-      if (game.vfx.debris && game.vfx.debris.burst) game.vfx.debris.burst({ pos, count: 8, color: '#f0c880', kind: 'splinter', speed: [1.5, 3.5], up: [2.5, 5], size: [0.05, 0.1], life: [0.8, 1.3], groundY: 0 }, rng);
-      if (game.cameraRig && game.cameraRig.shake) game.cameraRig.shake(0.1);
+      const col = loot === 'food' ? '#c8f080' : '#8fc8ff', deep = loot === 'food' ? '#5ac030' : '#2f7cff';
+      // chunky sack burst (bonus-camp r5): a bright pop + ground ring + burlap scraps + loot-coloured sparkles
+      const V = game.vfx;
+      if (V.shape && V.shape.emit) {
+        V.shape.emit({ shape: 'glow', pos: [pos.x, pos.y, pos.z + 0.2], size: [1.9, 1.9], life: 0.28, color: ['#fff4d8', col], intensity: 1.1, p0: [3, 0.5] });
+        V.shape.emit({ shape: 'ring', mode: 'plane', pos: [e.pos.x, 0.04, e.pos.z], size: [2.6, 2.6], life: 0.5, color: [col, deep], intensity: 0.9, p0: [0.1, 0.22, 0.3, 1], p1: [1, 0.04, 0.3, 1] });
+      }
+      if (V.spawn) V.spawn('sparkle', { pos, color: col, count: 26 });
+      if (V.debris && V.debris.burst) {
+        V.debris.burst({ pos, count: 12, color: '#c89858', kind: 'splinter', speed: [2, 4.5], up: [3, 6], size: [0.09, 0.17], life: [0.9, 1.5], groundY: 0 }, rng);
+        V.debris.burst({ pos, count: 6, color: '#7a5a34', kind: 'clod', speed: [1.5, 3], up: [2.5, 4.5], size: [0.1, 0.16], life: [0.9, 1.4], groundY: 0 }, rng);
+      }
+      if (game.cameraRig && game.cameraRig.shake) game.cameraRig.shake(0.16);
+      if (game.cameraRig && game.cameraRig.punch) game.cameraRig.punch(0.035, 8);
     };
     return {
       get mode() { return mode; },

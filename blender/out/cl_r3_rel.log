@@ -1,0 +1,184 @@
+[cluckhorn] body sculpt 531 ops (49.1s)
+02:15.235  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+[pipe] cycles device: OPTIX
+[pipe] [sdf] polygonize h=4.20mm grid=(np.int64(305), np.int64(795), np.int64(529)) chunks=666 inside=39 coarse=1.6s fine=86.3s mesh=1.3s -> 1049466 verts 1049440 quads 0 tris
+[pipe] body_hi: attrs 23.9s
+[pipe] body_hi: dropped 64 islands < 29 verts (608 verts); 7 components kept
+[pipe] [sdf] polygonize h=11.00mm grid=(np.int64(120), np.int64(308), np.int64(208)) chunks=87 inside=0 coarse=0.1s fine=1.2s mesh=0.1s -> 103418 verts 103416 quads 0 tris
+[pipe] body_lo: 14300 tris
+[pipe] body_lo: dropped 1 islands < 8 verts (3 verts); 1 components kept
+[pipe] geom QA body_lo: {"components": 1, "smallest_component_verts": 7149, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 1.06744, "validate_repaired": false}
+[mount_cluckhorn] body: hi 1048858 v, lo 14298 tris (155.7s)
+[pipe] [sdf] polygonize h=1.60mm grid=(np.int64(818), np.int64(478), np.int64(264)) chunks=313 inside=0 coarse=0.0s fine=2.3s mesh=0.2s -> 332586 verts 332570 quads 0 tris
+[pipe] wings_hi: attrs 1.0s
+[pipe] [sdf] polygonize h=3.60mm grid=(np.int64(369), np.int64(218), np.int64(123)) chunks=80 inside=0 coarse=0.0s fine=0.3s mesh=0.0s -> 65230 verts 65214 quads 0 tris
+[pipe] wings_lo: 1300 tris
+[pipe] geom QA wings_lo: {"components": 8, "smallest_component_verts": 69, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00493, "validate_repaired": false}
+[mount_cluckhorn] wings: hi 332586 v, lo 1300 tris (6.4s)
+[pipe] [sdf] polygonize h=1.80mm grid=(np.int64(215), np.int64(563), np.int64(330)) chunks=381 inside=0 coarse=0.5s fine=16.4s mesh=0.2s -> 366446 verts 366444 quads 0 tris
+[pipe] plume_hi: attrs 1.7s
+[pipe] [sdf] polygonize h=4.00mm grid=(np.int64(102), np.int64(258), np.int64(154)) chunks=76 inside=0 coarse=0.0s fine=2.1s mesh=0.0s -> 74102 verts 74100 quads 0 tris
+[pipe] plume_lo: 700 tris
+[pipe] geom QA plume_lo: {"components": 1, "smallest_component_verts": 352, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.01761, "validate_repaired": false}
+[mount_cluckhorn] plume: hi 366446 v, lo 700 tris (23.7s)
+[pipe] [sdf] polygonize h=1.60mm grid=(np.int64(310), np.int64(525), np.int64(373)) chunks=357 inside=0 coarse=0.0s fine=2.8s mesh=0.2s -> 291996 verts 291996 quads 0 tris
+[pipe] beak_hi: attrs 0.8s
+[pipe] [sdf] polygonize h=4.00mm grid=(np.int64(130), np.int64(216), np.int64(155)) chunks=58 inside=0 coarse=0.0s fine=0.3s mesh=0.0s -> 46548 verts 46560 quads 0 tris
+[pipe] beak_lo: 1900 tris
+[pipe] geom QA beak_lo: {"components": 4, "smallest_component_verts": 31, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00824, "validate_repaired": false}
+[mount_cluckhorn] beak: hi 291996 v, lo 1900 tris (6.0s)
+[pipe] [sdf] polygonize h=1.60mm grid=(np.int64(84), np.int64(216), np.int64(97)) chunks=45 inside=0 coarse=0.0s fine=0.2s mesh=0.0s -> 37390 verts 37388 quads 0 tris
+[pipe] jaw_hi: attrs 0.1s
+[pipe] jaw_hi: dropped 0 islands < 202 verts (0 verts); 1 components kept
+[pipe] [sdf] polygonize h=4.00mm grid=(np.int64(39), np.int64(92), np.int64(45)) chunks=6 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 5954 verts 5952 quads 0 tris
+[pipe] jaw_lo: 498 tris
+[pipe] jaw_lo: dropped 0 islands < 19 verts (0 verts); 1 components kept
+[pipe] geom QA jaw_lo: {"components": 1, "smallest_component_verts": 251, "boundary_edges": 4, "nonmanifold_edges": 2, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00112, "validate_repaired": false}
+[mount_cluckhorn] jaw: hi 37390 v, lo 496 tris (0.6s)
+[pipe] [sdf] polygonize h=1.00mm grid=(np.int64(354), np.int64(102), np.int64(101)) chunks=54 inside=0 coarse=0.0s fine=0.1s mesh=0.0s -> 79560 verts 79556 quads 0 tris
+[pipe] eyes_hi: attrs 0.2s
+[pipe] eyes_hi: dropped 0 islands < 518 verts (0 verts); 2 components kept
+[pipe] [sdf] polygonize h=4.00mm grid=(np.int64(96), np.int64(33), np.int64(32)) chunks=3 inside=0 coarse=0.0s fine=0.0s mesh=0.0s -> 4916 verts 4912 quads 0 tris
+[pipe] eyes_lo: 300 tris
+[pipe] eyes_lo: dropped 0 islands < 19 verts (0 verts); 2 components kept
+[pipe] geom QA eyes_lo: {"components": 2, "smallest_component_verts": 75, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00078, "validate_repaired": false}
+[mount_cluckhorn] eyes: hi 79560 v, lo 300 tris (0.6s)
+[pipe] [sdf] polygonize h=2.00mm grid=(np.int64(389), np.int64(339), np.int64(414)) chunks=312 inside=7 coarse=0.0s fine=2.0s mesh=0.2s -> 376966 verts 376976 quads 0 tris
+[pipe] club_hi: attrs 1.2s
+[pipe] [sdf] polygonize h=4.50mm grid=(np.int64(178), np.int64(156), np.int64(189)) chunks=68 inside=0 coarse=0.0s fine=0.3s mesh=0.0s -> 74192 verts 74208 quads 0 tris
+[pipe] club_lo: 2000 tris
+[pipe] geom QA club_lo: {"components": 3, "smallest_component_verts": 3, "boundary_edges": 6, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 1, "signed_volume_m3": 0.04263, "validate_repaired": false}
+[mount_cluckhorn] club: hi 376966 v, lo 1998 tris (6.9s)
+[pipe] [sdf] polygonize h=2.20mm grid=(np.int64(646), np.int64(464), np.int64(532)) chunks=470 inside=0 coarse=5.9s fine=48.6s mesh=0.3s -> 616882 verts 616830 quads 0 tris
+[pipe] saddle_hi: attrs 4.2s
+[pipe] saddle_hi: dropped 28 islands < 107 verts (252 verts); 5 components kept
+[pipe] [sdf] polygonize h=4.50mm grid=(np.int64(321), np.int64(232), np.int64(265)) chunks=135 inside=0 coarse=0.5s fine=11.6s mesh=0.1s -> 146858 verts 146840 quads 0 tris
+[pipe] saddle_lo: 2200 tris
+[pipe] saddle_lo: dropped 8 islands < 15 verts (35 verts); 3 components kept
+[pipe] geom QA saddle_lo: {"components": 3, "smallest_component_verts": 38, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.03261, "validate_repaired": false}
+[mount_cluckhorn] saddle: hi 616630 v, lo 2162 tris (104.3s)
+[pipe] [sdf] polygonize h=2.00mm grid=(np.int64(473), np.int64(540), np.int64(459)) chunks=287 inside=0 coarse=4.6s fine=49.4s mesh=0.2s -> 277540 verts 277538 quads 0 tris
+[pipe] collar_hi: attrs 3.9s
+[pipe] [sdf] polygonize h=4.50mm grid=(np.int64(215), np.int64(245), np.int64(209)) chunks=83 inside=0 coarse=0.9s fine=15.6s mesh=0.1s -> 54396 verts 54394 quads 0 tris
+[pipe] collar_lo: 1100 tris
+[pipe] geom QA collar_lo: {"components": 1, "smallest_component_verts": 552, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00999, "validate_repaired": false}
+[mount_cluckhorn] collar: hi 277540 v, lo 1100 tris (78.8s)
+[pipe] [sdf] polygonize h=0.90mm grid=(np.int64(446), np.int64(656), np.int64(96)) chunks=159 inside=0 coarse=0.0s fine=2.4s mesh=0.2s -> 79674 verts 79666 quads 0 tris
+[pipe] claw_L_hi: attrs 0.6s
+[pipe] [sdf] polygonize h=2.20mm grid=(np.int64(188), np.int64(274), np.int64(45)) chunks=40 inside=0 coarse=0.0s fine=0.3s mesh=0.0s -> 13338 verts 13330 quads 0 tris
+[pipe] claw_L_lo: 380 tris
+[pipe] geom QA claw_L_lo: {"components": 4, "smallest_component_verts": 46, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00029, "validate_repaired": false}
+[mount_cluckhorn] claw_L: hi 79674 v, lo 380 tris (4.8s)
+[pipe] [sdf] polygonize h=0.90mm grid=(np.int64(446), np.int64(656), np.int64(96)) chunks=159 inside=0 coarse=0.0s fine=1.3s mesh=0.1s -> 79674 verts 79666 quads 0 tris
+[pipe] claw_R_hi: attrs 0.3s
+[pipe] [sdf] polygonize h=2.20mm grid=(np.int64(188), np.int64(274), np.int64(45)) chunks=40 inside=0 coarse=0.0s fine=0.2s mesh=0.0s -> 13338 verts 13330 quads 0 tris
+[pipe] claw_R_lo: 380 tris
+[pipe] geom QA claw_R_lo: {"components": 4, "smallest_component_verts": 47, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00029, "validate_repaired": false}
+[mount_cluckhorn] claw_R: hi 79674 v, lo 380 tris (2.5s)
+[pipe] skin body_lo: sdf, 24 bones, 7149 verts
+[pipe] shape atlas: true UV coverage 34.5%
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi'] 167.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT wings_lo <- ['wings_hi'] 54.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT plume_lo <- ['plume_hi'] 38.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT beak_lo <- ['beak_hi'] 35.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT jaw_lo <- ['jaw_hi'] 32.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT eyes_lo <- ['eyes_hi'] 32.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT club_lo <- ['club_hi'] 32.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT saddle_lo <- ['saddle_hi'] 31.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT collar_lo <- ['collar_hi'] 31.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT claw_L_lo <- ['claw_L_hi'] 32.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT claw_R_lo <- ['claw_R_hi'] 30.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi'] 31.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT wings_lo <- ['wings_hi'] 41.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT plume_lo <- ['plume_hi'] 44.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT beak_lo <- ['beak_hi'] 133.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT jaw_lo <- ['jaw_hi'] 71.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT eyes_lo <- ['eyes_hi'] 77.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT club_lo <- ['club_hi'] 76.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT saddle_lo <- ['saddle_hi'] 51.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT collar_lo <- ['collar_hi'] 56.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT claw_L_lo <- ['claw_L_hi'] 46.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT claw_R_lo <- ['claw_R_hi'] 54.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi'] 192.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT wings_lo <- ['wings_hi'] 83.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT plume_lo <- ['plume_hi'] 109.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT beak_lo <- ['beak_hi'] 73.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT jaw_lo <- ['jaw_hi'] 50.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT eyes_lo <- ['eyes_hi'] 81.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT club_lo <- ['club_hi'] 80.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT saddle_lo <- ['saddle_hi'] 54.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT collar_lo <- ['collar_hi'] 73.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT claw_L_lo <- ['claw_L_hi'] 53.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT claw_R_lo <- ['claw_R_hi'] 57.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL body_lo <- ['body_hi'] 14.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL wings_lo <- ['wings_hi'] 9.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL plume_lo <- ['plume_hi'] 6.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL beak_lo <- ['beak_hi'] 10.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL jaw_lo <- ['jaw_hi'] 13.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL eyes_lo <- ['eyes_hi'] 6.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL club_lo <- ['club_hi'] 9.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL saddle_lo <- ['saddle_hi'] 19.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL collar_lo <- ['collar_hi'] 15.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL claw_L_lo <- ['claw_L_hi'] 5.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL claw_R_lo <- ['claw_R_hi'] 8.3s
+  stretch pose 0: 0 bad edges
+  stretch pose 1: 13 bad edges pairs=[(('spine_2', 'thigh_L'), 5), (('spine_2', 'thigh_R'), 2), (('hips', 'thigh_L'), 2), (('spine_2', 'spine_2'), 1), (('spine_1', 'thigh_L'), 1), (('hips', 'spine_2'), 1)] at~[0.15, -0.35, 0.91]
+  stretch pose 2: 0 bad edges
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+07:02:03 | INFO: Starting glTF 2.0 export
+07:02:03 | INFO: Extracting primitive: mount_cluckhorn_mesh
+07:02:05 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+07:02:10 | INFO: Primitives created: 1
+07:02:10 | INFO: Finished glTF 2.0 export in 6.55656623840332 s
+
+[pipe] exported D:\JavaScript Games\KnotzCopperAx\public\assets\models\mount_cluckhorn.glb (4.15 MB)
+[mount_cluckhorn] DONE 25014 tris, 4.15 MB, 2971s
+[cluckhorn] total 3085s seat=(0, 1.677409656013143, 0.33)
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

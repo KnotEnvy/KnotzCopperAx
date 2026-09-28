@@ -246,6 +246,10 @@ export class Renderer {
     const _rw0 = performance.now();
     this._updateDRS();
     shared.uTime.value = this.game.realTime ?? this.game.time ?? 0;
+    // hit-flash patch BEFORE the character look, always: an actor spawned after vfx's own scan this frame used to get
+    // the look first → the patches chained in the other order → a program variant the prewarm never linked (perfbench
+    // S2/S3 boss: M_boss_captain_halberd / M_enemy_viper_captain "|kcaChar4c…|kcaHitFlash1" compiled mid-fight)
+    try { const hf = this.game.vfx && this.game.vfx.hitFlash; if (hf && hf.scan) hf.scan(); } catch (e) { /* cosmetic only */ }
     try { lookForActors(this.game.world); } catch (e) { /* cosmetic only */ }
     // Stage exposure × transient multiplier (magic darkening, flashes).
     if (this.post) this.post.exposure = (this.lighting.exposure ?? 1) * (this.exposureMul ?? 1);
@@ -256,7 +260,7 @@ export class Renderer {
     const w = this.game.world, dk = (w && w.actors ? (w.actors.size ?? w.actors.length) : 0) * 4096 + this.scene.children.length;
     const tick = (this._depthTick = (this._depthTick || 0) + 1), changed = dk !== this._depthKey;
     this._depthKey = dk;
-    if (this.prepass && (tick % 30 === 3 || changed || this._prepassEnv !== this.envGroup.children.length)) { this._prepassEnv = this.envGroup.children.length; try { this.prepass.scan(this.envGroup); } catch (e) { this.prepass.enabled = false; } }
+    if (this.prepass && (tick % 30 === 3 || changed || this._prepassEnv !== this.envGroup.children.length)) { this._prepassEnv = this.envGroup.children.length; try { this.prepass.scan(this.envGroup, this.scene); } catch (e) { this.prepass.enabled = false; } }
     if (!this._noEarlyZ && (tick % 30 === 2 || changed)) { try { applyEarlyZ(this.scene); } catch (e) { this._noEarlyZ = true; } }
     if (!this._noDepthFix && (tick % 20 === 1 || changed)) { try { assignCasterDepth(this.scene); } catch (e) { this._noDepthFix = true; } }
     this.webgl.info.reset();

@@ -224,6 +224,10 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
     }
     // …then the character light rig (same order as a live frame: HitFlash.scan runs before lookForActors).
     for (const a of actors) { try { if (a.kind !== 'prop' && (a.modelRoot || a.view)) applyCharacterLook(a.modelRoot || a.view, { strength: a.kind === 'mount' ? 0.9 : 1 }); } catch (e) { /* cosmetic */ } }
+    // three's plain shadow-depth program: a stage whose static casters are all instanced / skinned (own depth
+    // materials, Renderer.assignCasterDepth) never linked it, and the first plain caster (a boss prop) linked it
+    // synchronously mid-intro (perfbench S5 boss: renderer.render 282 ms). One tiny plain caster in the warm set.
+    try { const pc = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), new THREE.MeshBasicMaterial()); pc.castShadow = true; pc.position.set(f.x, 0.5, f.z || 0); pc.name = 'warmPlainCaster'; group.add(pc); } catch (e) { /* optional */ }
     // lazily created shared spell programs (emblems: first created by a spell mid-fight) — one invisible warm draw
     try { const EM = await import('../magic/emblems.js'); if (EM.warmMesh) { const em = EM.warmMesh(); em.position.set(f.x, 1, f.z || 0); group.add(em); } } catch (e) { reportError('prewarm.emblem', e); }
     R.scene.add(group);
@@ -275,6 +279,14 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
     const caPass = R.post && R.post.caPass, caWas = caPass ? caPass.enabled : false;
     if (caPass) caPass.enabled = true;
     const sunSh = R.lighting && R.lighting.sun && R.lighting.sun.shadow;
+    // env depth pre-pass variants (render/depthPrepass.js): drawn into the scene target it uses in play (the target
+    // type is part of the program key), before StaticFreeze has flagged anything
+    if (R.prepass && R.prepass.warm && R.camera) {
+      try {
+        const W = R.webgl, tgt = R.post && R.post.composer ? R.post.composer.inputBuffer : null, prev = W.getRenderTarget();
+        W.setRenderTarget(tgt); rep.prepassWarm = R.prepass.warm(W, R.scene, R.camera, R.envGroup); W.setRenderTarget(prev);
+      } catch (e) { reportError('prewarm.prepass', e); }
+    }
     for (let i = 0; i < 2; i++) { try { if (sunSh) sunSh.needsUpdate = true; R.render(1 / 60); rep.frames++; } catch (e) { reportError('prewarm.render', e); break; } await new Promise((r) => requestAnimationFrame(() => r())); }
     if (caPass) caPass.enabled = caWas;
   } catch (e) { reportError('prewarm', e); }

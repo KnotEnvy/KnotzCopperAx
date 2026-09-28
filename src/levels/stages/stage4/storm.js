@@ -94,6 +94,7 @@ export function createStorm(ctx, { low = false, skyZ = -280 } = {}) {
   const sky = new THREE.Mesh(skyGeo, new THREE.ShaderMaterial({ vertexShader: SKY_V, fragmentShader: SKY_F, uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false }));
   sky.position.set(40, -30, skyZ + 420);
   sky.renderOrder = -10;
+  sky.userData.farPlane = true; // perf-1650: pure backdrop → Renderer early-z may draw it AFTER the opaques (it shaded every pixel first)
   sky.frustumCulled = false;
   group.add(sky);
   // bolts
@@ -103,7 +104,12 @@ export function createStorm(ctx, { low = false, skyZ = -280 } = {}) {
     fragmentShader: 'uniform float uI; varying float vW; void main(){ float c = 1.0 - abs(vW); float a = pow(c, 1.5) * uI; gl_FragColor = vec4(vec3(0.75, 0.82, 1.0) * a * 9.0 + vec3(1.0) * pow(c, 8.0) * uI * 12.0, a); }',
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
   });
-  const bolt = new THREE.Mesh(new THREE.BufferGeometry(), boltMat);
+  // perf-1650: a degenerate placeholder WITH the real attributes (not an empty geometry) — three bakes
+  // "hasPositionAttribute" into the program key, so the prewarm linked a variant the first strike never used
+  const boltGeo0 = new THREE.BufferGeometry();
+  boltGeo0.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3));
+  boltGeo0.setAttribute('aW', new THREE.Float32BufferAttribute(new Float32Array(3), 1));
+  const bolt = new THREE.Mesh(boltGeo0, boltMat);
   bolt.frustumCulled = false; bolt.visible = false; bolt.renderOrder = -5;
   group.add(bolt);
   // flash light: cold, from high above the keep, slightly toward the camera so the facades catch it

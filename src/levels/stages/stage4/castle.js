@@ -296,14 +296,24 @@ export async function buildCastle(ctx, kit, { low = false } = {}) {
       // banners flap in the storm wind (CPU cloth-ish wave; 9 small meshes)
       for (let b = 0; b < banners.length; b++) {
         const m = banners[b]; const a = m.geometry.attributes.position; const base = m.userData.base;
+        // perf-1650: analytic normals of the displaced sheet (was computeVertexNormals() per banner per frame — the
+        // stage's #1 JS allocator, ~150 KB/frame). n = t_x × t_y with t_x = (1, 0, dz/dx), t_y = (dx/dy, 1, dz/dy).
+        const nA = m.geometry.attributes.normal, na = nA.array, sway = Math.sin(t * 2.3 + b) * 0.07;
         for (let i = 0; i < a.count; i++) {
           const x = base[i * 3], y = base[i * 3 + 1];
-          const k = Math.min(1, -y / 4.5);
-          const w = Math.sin(t * 3.1 + y * 1.6 + b * 1.7 + x * 0.8) * 0.16 + Math.sin(t * 7.3 + y * 3.1 + b) * 0.05;
+          const k = Math.min(1, -y / 4.5), dk = -y / 4.5 < 1 ? -1 / 4.5 : 0;
+          const A = t * 3.1 + y * 1.6 + b * 1.7 + x * 0.8, B = t * 7.3 + y * 3.1 + b;
+          const w = Math.sin(A) * 0.16 + Math.sin(B) * 0.05;
           a.array[i * 3 + 2] = base[i * 3 + 2] + (w + 0.12) * k * k + 0.02;
-          a.array[i * 3] = x + Math.sin(t * 2.3 + b) * 0.07 * k * k;
+          a.array[i * 3] = x + sway * k * k;
+          const cA = Math.cos(A);
+          const zx = cA * 0.128 * k * k;
+          const zy = (cA * 0.256 + Math.cos(B) * 0.155) * k * k + (w + 0.12) * 2 * k * dk;
+          const xy = sway * 2 * k * dk;
+          const nx = -zx, ny = zx * xy - zy, il = 1 / Math.sqrt(nx * nx + ny * ny + 1);
+          na[i * 3] = nx * il; na[i * 3 + 1] = ny * il; na[i * 3 + 2] = il;
         }
-        a.needsUpdate = true; m.geometry.computeVertexNormals();
+        a.needsUpdate = true; nA.needsUpdate = true;
       }
     },
   };

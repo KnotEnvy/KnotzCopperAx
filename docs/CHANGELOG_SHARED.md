@@ -140,3 +140,22 @@
   `mesh.userData.bossFade = false` never fades that mesh, `true` always fades it while on screen. URL &bossfade=0 off.
 - Boss camera spacing rule (&bossspace=0 off): heroes standing between the camera and a boss, outside its attack
   lane, are eased sideways off its silhouette (≤ 2.6 m/s).
+- 2026-09-28 bonus-camp r5: src/ai/heroBot.js magic tap guard `&& !(h.game.magic && h.game.magic.locked)` (bots don't try to cast while a scripted beat holds magic — Thieves' Night has no magic). src/ai/behaviours/thief.js camp-only (opts.camp) spill arcs/scale + chunkier sack-burst VFX.
+
+## perf-1650 round 2 (cont., session 4) — perf-only edits in stage files + a server-rule finding
+- **ARCHITECTURE §0 rule 8 caveat (for everyone):** a build written to `public/_bench/<name>` AFTER the :5173 dev server
+  started is NOT served by it — Vite fills its public-file set at startup and the watcher ignores `_bench`, so
+  `/_bench/<name>/index.html` falls through to the SPA index.html = silently the DEV app. `tools/perfbench.mjs` works
+  around it (its browser fulfils `/_bench/<name>/*` from disk). Anyone else opening a bench build by URL must do the
+  same, or the lead adds a tiny `configureServer` static handler for `/_bench` to vite.config.js (one server restart).
+- `src/levels/stages/stage4/castle.js`: banner flap computes analytic normals in its vertex loop (was
+  `computeVertexNormals()` × 9 banners per frame — S4's top JS allocator). Same look.
+- `src/levels/stages/stage4/storm.js`: storm backdrop card `userData.farPlane = true` → Renderer early-z draws it after
+  the opaques (it shaded every pixel first).
+- `src/levels/stages/stage5/floor.js`: `mat.userData.noPrepass = true` (the floor shader discards at the gallery break /
+  pits → must not be in the depth pre-pass); sett border `s5SpecK = 0.3` (the matte basalt border caught a broad green
+  fire sheen and read as a neon grid). `src/levels/stages/stage5/shading.js`: new `float s5SpecK = 1.0` surface
+  variable that scales direct specular (default 1 = unchanged for every other S5 material).
+- `src/render/programGuard.js` / `Renderer.js` (mine) — FYI for bosses/magic: drawables prepared in the last 90 frames
+  are re-checked for material.version changes every frame, and `vfx.hitFlash.scan()` now also runs right before the
+  character look each frame (fixed patch order → no "|kcaChar4c…|kcaHitFlash1" program variants).

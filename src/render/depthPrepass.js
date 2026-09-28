@@ -25,6 +25,7 @@ function eligibleMaterial(m) {
   if (m.side === THREE.BackSide) return false;
   if (m.alphaTest > 0 || m.alphaMap || m.alphaToCoverage || (m.displacementMap && m.displacementScale !== 0)) return false;
   if (m.clippingPlanes && m.clippingPlanes.length) return false;
+  if (m.userData && m.userData.noPrepass) return false; // shaders that discard (e.g. S5 floor gallery break / pits)
   if (m.isShaderMaterial || m.isRawShaderMaterial) return !!(m.userData && m.userData.prepassSafe);
   if (m.onBeforeCompile !== DEFAULT_OBC) return !!(m.userData && (m.userData.s4 || m.userData.s5 || m.userData.prepassSafe));
   return true;
@@ -40,19 +41,48 @@ export class DepthPrepass {
   }
 
   /** Flag (layer PREPASS_LAYER) every eligible env mesh; unflag what stopped being eligible. */
-  scan(envGroup) {
+  scan(envGroup, scene = null) {
+    // the scene's lights must be visible to the pre-pass camera too: three shares ONE render state (light setup) per
+    // scene between the pre-pass and the colour pass, and a pre-pass that collected no lights flipped the light hash
+    // twice a frame → every lit material re-derived its program every frame (getParameters + cache key: the top JS
+    // allocator in every stage, ~100 KB/frame)
+    if (scene) { const Ls = this.lights = []; scene.traverse((o) => { if (o.isLight) Ls.push(o); }); }
     let n = 0;
     const list = [];
     envGroup.traverse((o) => {
       if (!(o.isMesh) || o.isSkinnedMesh) return;
       const g = o.geometry;
       const ms = Array.isArray(o.material) ? o.material : [o.material];
+      // DYNAMIC entries (userData.prepassMat: an owner-made depth twin with the same vertex code, e.g. S3's alpha-tested
+      // eagle feathers): moving is fine (world matrix refreshed in _draw), material rules are the owner's
+      if (o.userData.prepassMat && o.visible !== false) { o.layers.enable(PREPASS_LAYER); n++; list.push(o, o.material); return; }
       const ok = o.visible !== false && o.matrixAutoUpdate === false && o.parent && o.parent.matrixAutoUpdate === false && g && !(g.morphAttributes && g.morphAttributes.position && g.morphAttributes.position.length)
         && o.onBeforeRender === DEFAULT_OBR && !o.morphTargetInfluences && ms.every(eligibleMaterial);
       if (ok) { o.layers.enable(PREPASS_LAYER); n++; list.push(o, o.material); } else o.layers.disable(PREPASS_LAYER);
     });
     this.count = n; this.list = list;
     return n;
+  }
+
+  /**
+   * Prewarm (assets/prewarm.js, behind the curtain): link every pre-pass program variant (plain / instanced / batched)
+   * before play. Pieces are only flagged once StaticFreeze has frozen them (~60 frames in), so the warm frames alone
+   * never drew the pre-pass → its instanced variant linked mid-combat (perfbench smoke1). Draws every eligible env
+   * mesh once, frozen or not, into the current target; layers are restored to the scan state afterwards.
+   */
+  warm(renderer, scene, camera, envGroup) {
+    if (!this.enabled || !envGroup) return 0;
+    { const Ls = this.lights = []; scene.traverse((o) => { if (o.isLight) Ls.push(o); }); }
+    const tmp = [];
+    envGroup.traverse((o) => {
+      if (!o.isMesh || o.isSkinnedMesh || o.layers.isEnabled(PREPASS_LAYER)) return;
+      if (o.userData.prepassMat) { o.layers.enable(PREPASS_LAYER); tmp.push(o); return; }
+      const ms = Array.isArray(o.material) ? o.material : [o.material];
+      if (o.onBeforeRender === DEFAULT_OBR && !o.morphTargetInfluences && ms.every(eligibleMaterial)) { o.layers.enable(PREPASS_LAYER); tmp.push(o); }
+    });
+    const all = [...tmp]; for (let i = 0; i < this.list.length; i += 2) all.push(this.list[i]);
+    try { if (all.length) this._draw(renderer, scene, camera, all, 1); } finally { for (const o of tmp) o.layers.disable(PREPASS_LAYER); }
+    return tmp.length;
   }
 
   /** Depth-only draw of the flagged meshes into the current render target (caller cleared it). */
@@ -64,15 +94,42 @@ export class DepthPrepass {
     for (let i = 0; i < L.length; i += 2) {
       const o = L[i];
       const m = L[i + 1];
-      if (o.material === m && o.parent && !o.matrixAutoUpdate && !o.parent.matrixAutoUpdate && (Array.isArray(m) || (!m.transparent && m.depthWrite))) continue;
+      if (o.material === m && o.parent && ((!o.matrixAutoUpdate && !o.parent.matrixAutoUpdate) || o.userData.prepassMat) && (Array.isArray(m) || (!m.transparent && m.depthWrite))) continue;
       o.layers.disable(PREPASS_LAYER); L[i] = L[L.length - 2]; L[i + 1] = L[L.length - 1]; L.length -= 2; i -= 2; this.count--;
     }
     if (!this.count) return;
-    const mask = camera.layers.mask, bg = scene.background, om = scene.overrideMaterial, sau = renderer.shadowMap.autoUpdate, mwa = scene.matrixWorldAutoUpdate;
+    this._draw(renderer, scene, camera, L, 2);
+  }
+
+  /** Pre-pass material for a mesh: one per program variant (plain / instanced / instanced+colour / batched), so three
+   *  never flips a shared material's instancing state per draw (that re-derives the program: getParameters + cache key
+   *  join every draw = the #1 per-frame allocator in perfbench alloc, ~100–120 KB/frame with scene.overrideMaterial). */
+  _matFor(o) {
+    if (o.userData.prepassMat) return o.userData.prepassMat;
+    const k = o.isBatchedMesh ? 'batched' : o.isInstancedMesh ? (o.instanceColor ? 'instColor' : 'inst') : 'plain';
+    const V = this._variants || (this._variants = { plain: this.material });
+    let m = V[k];
+    if (!m) { m = V[k] = this.material.clone(); m.name = 'kca-prepass-' + k; }
+    return m;
+  }
+
+  /** Draw objects list[i] (i += stride) depth-only: materials swapped for the pass, restored after. */
+  _draw(renderer, scene, camera, list, stride) {
+    const saved = this._saved || (this._saved = []);
+    saved.length = 0;
+    for (let i = 0; i < list.length; i += stride) { const o = list[i]; saved.push(o.material); o.material = this._matFor(o); if (o.userData.prepassMat) o.updateWorldMatrix(true, false); }
+    const mask = camera.layers.mask, bg = scene.background, sau = renderer.shadowMap.autoUpdate, mwa = scene.matrixWorldAutoUpdate;
     camera.layers.set(PREPASS_LAYER);
-    scene.background = null; scene.overrideMaterial = this.material; renderer.shadowMap.autoUpdate = false; scene.matrixWorldAutoUpdate = false;
+    const Ls = this.lights || [], lOn = this._lOn || (this._lOn = []);
+    lOn.length = 0;
+    for (let i = 0; i < Ls.length; i++) { const l = Ls[i]; if (!l.layers.isEnabled(PREPASS_LAYER)) { l.layers.enable(PREPASS_LAYER); lOn.push(l); } }
+    scene.background = null; renderer.shadowMap.autoUpdate = false; scene.matrixWorldAutoUpdate = false;
     try { renderer.render(scene, camera); } finally {
-      camera.layers.mask = mask; scene.background = bg; scene.overrideMaterial = om; renderer.shadowMap.autoUpdate = sau; scene.matrixWorldAutoUpdate = mwa;
+      for (let i = 0, j = 0; i < list.length; i += stride, j++) list[i].material = saved[j];
+      saved.length = 0;
+      for (let i = 0; i < lOn.length; i++) lOn[i].layers.disable(PREPASS_LAYER);
+      lOn.length = 0;
+      camera.layers.mask = mask; scene.background = bg; renderer.shadowMap.autoUpdate = sau; scene.matrixWorldAutoUpdate = mwa;
     }
   }
 }

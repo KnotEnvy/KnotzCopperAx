@@ -1,0 +1,220 @@
+{
+  "device": "OPTIX",
+  "q": "med",
+  "res": 2048,
+  "parts": {
+    "body": 9534,
+    "hand_L": 560,
+    "hand_R": 560,
+    "kilt": 899,
+    "cape": 1499,
+    "helm_patina": 2586,
+    "pauldron_patina_L": 944,
+    "pauldron_patina_R": 944,
+    "helm_oxide": 2584,
+    "pauldron_oxide_L": 938,
+    "pauldron_oxide_R": 926,
+    "mantle": 1344
+  },
+  "captains": {
+    "patina": {
+      "tris": 18970,
+      "K": 1.4,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 0
+        },
+        "reach": {
+          "bad": 0,
+          "soft": 23
+        },
+        "overhead": {
+          "bad": 0,
+          "soft": 22
+        },
+        "kick": {
+          "bad": 3,
+          "soft": 100
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 56
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 74
+        },
+        "split": {
+          "bad": 3,
+          "soft": 117
+        }
+      },
+      "glb_mb": 3.77816,
+      "seconds": 8567.89291882515
+    },
+    "oxide": {
+      "tris": 18944,
+      "K": 1.44,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 0
+        },
+        "reach": {
+          "bad": 0,
+          "soft": 23
+        },
+        "overhead": {
+          "bad": 0,
+          "soft": 22
+        },
+        "kick": {
+          "bad": 3,
+          "soft": 100
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 56
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 74
+        },
+        "split": {
+          "bad": 3,
+          "soft": 117
+        }
+      },
+      "glb_mb": 3.352864,
+      "seconds": 4165.8193359375
+    }
+  },
+  "islands_dropped": 22,
+  "geom_qa": {
+    "body": {
+      "components": 17,
+      "smallest_component_verts": 32,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.21461,
+      "validate_repaired": false
+    },
+    "hand_L": {
+      "components": 1,
+      "smallest_component_verts": 280,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00195,
+      "validate_repaired": false
+    },
+    "hand_R": {
+      "components": 1,
+      "smallest_component_verts": 280,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00195,
+      "validate_repaired": false
+    },
+    "kilt": {
+      "components": 2,
+      "smallest_component_verts": 215,
+      "boundary_edges": 2,
+      "nonmanifold_edges": 2,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00227,
+      "validate_repaired": false
+    },
+    "cape": {
+      "components": 1,
+      "smallest_component_verts": 752,
+      "boundary_edges": 2,
+      "nonmanifold_edges": 1,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00764,
+      "validate_repaired": false
+    },
+    "helm_patina": {
+      "components": 1,
+      "smallest_component_verts": 1285,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.02483,
+      "validate_repaired": false
+    },
+    "pauldron_patina_L": {
+      "components": 1,
+      "smallest_component_verts": 470,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.0039,
+      "validate_repaired": false
+    },
+    "pauldron_patina_R": {
+      "components": 1,
+      "smallest_component_verts": 468,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00389,
+      "validate_repaired": false
+    },
+    "helm_oxide": {
+      "components": 1,
+      "smallest_component_verts": 1294,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.02371,
+      "validate_repaired": false
+    },
+    "pauldron_oxide_L": {
+      "components": 1,
+      "smallest_component_verts": 469,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00414,
+      "validate_repaired": false
+    },
+    "pauldron_oxide_R": {
+      "components": 1,
+      "smallest_component_verts": 463,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00415,
+      "validate_repaired": false
+    },
+    "mantle": {
+      "components": 4,
+      "smallest_component_verts": 24,
+      "boundary_edges": 4,
+      "nonmanifold_edges": 2,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00909,
+      "validate_repaired": false
+    }
+  },
+  "uv_refolded": 2116,
+  "uv_fill_patina": 0.3834015106153843,
+  "uv_fill_oxide": 0.34588338488374737,
+  "seconds": 21492.354991674423
+}

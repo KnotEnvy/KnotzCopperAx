@@ -37,3 +37,18 @@ Shared: src/game/Flow.js (owned by chapter1-integration this wave) — minimal h
   1P camp2 + 2P camp3 tally: tracked 0, emitters 0, no magic_* meshes, dramas 0, timeScale 1, 0 errors; cast during
   wrap (castMagic + button) refused, pots unchanged. Idle-hero escape runs still work (runs ~396 ticks, lit escapes).
   Shots progress/shots/bonus-camp/r4 (sheet/clip 1P, tally_1p/tally_2p). Vite :5171 stopped.
+
+## Round 5 (critic r4 6.33 — hunt unreadable: spell set pieces, specks, pots spent at once)
+- [r5 ckpt 1] No magic at camp (GA): camp.js locks game.magic for the whole camp (STAGE_START → finish/dispose) and swaps each
+  hero's magicSelect/magic states per instance for a short refusal + "NO MAGIC / NOT AT CAMP" pop (ui_back), restored at
+  finish/dispose (late joiners blocked every 30 ticks). heroBot: no magic tap while game.magic.locked (logged).
+  Camera: bonus.js FRAMING distance 10.6 / height 3.6 / look 0.95 / lead 0 + camp.js cam.setMode desired = CAMP_VIEW (0, 0.1)
+  → pinned on the clearing, view x ≈ ±5.5, thieves measured 15–16% of frame height anywhere in the ring.
+  thief.js camp kicks: fan of high arcs (vy 6.8–8.2, delay 40+4i), pot/meat model ×1.4, glint trail while airborne (camp.js),
+  burst = glow pop + ground ring + burlap splinters/clods + 26 sparkles + shake 0.16 + punch.
+  Probe (shared :5173, scratchpad camp_r5.mjs): 2P camp3 bot: 5 stolen / 14+8 recovered, meat 1+3, 0 MAGIC_CAST, dramas 0,
+  locked restored after clear, 0 errors. Tmp shots progress/tmp/bonus-camp-r5/{p1,p2}.
+- [r5 ckpt 2 / session end] Post-crash resume: reviewed r5 probe output (no rerun needed). 1P camp2 bot: 3 stolen / 10 recovered / meat 3,
+  THIEVES CAUGHT; 2P camp3: 5 stolen / 14+8 recovered. Sheets: no spell set pieces in any tile, thieves + sacks + pot arcs readable,
+  no darkening/whiteout; NO MAGIC cue visible. 0 page/console errors (GL sampler-mismatch warnings are from shared render work, not camp).
+  Deliverables progress/shots/bonus-camp/r5 (sheet_1p/2p, clip_1p/2p, nomagic_1p, tally_1p/2p). Progress → review iter 5.

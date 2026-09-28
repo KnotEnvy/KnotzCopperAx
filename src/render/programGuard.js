@@ -27,6 +27,7 @@ const fresh = [];
   }
 }
 const FULL_EVERY = 30; // frames between full walks (material version / visibility / light-count changes)
+const RECENT_FRAMES = 90; // freshly prepared drawables: version re-checked every frame for this long
 
 /** Every lit program bakes the scene's light COUNTS in (numPointLights, numDirLights…): a light being hidden or added
  *  mid-fight (e.g. the cut-in hiding the vfx group's pop lights) used to relink EVERY lit material in view (1–5 s
@@ -92,6 +93,18 @@ export class ProgramGuard {
     const t0 = performance.now();
     this._frame = (this._frame || 0) + 1;
     const full = this._frame % FULL_EVERY === 0 || !this.pads || this.pads.group.parent !== scene;
+    // drawables prepared in the last RECENT_FRAMES frames are re-checked EVERY frame: a spawn's materials are often
+    // patched a frame or two after it is added (vfx/HitFlash.scan → onBeforeCompile + needsUpdate), and before this
+    // that new version was only seen by the next full walk — after it had already been drawn = a synchronous link
+    // (perfbench S2 boss: renderer.render 4.5 s when the captains spawned)
+    const rec = this._recent || (this._recent = new Map()); // drawable → last frame to watch
+    if (!full && rec.size) {
+      for (const [o, until] of rec) {
+        if (this._frame > until || !o.parent) { rec.delete(o); continue; }
+        const mat = o.material;
+        if (Array.isArray(mat) ? mat.some((m) => m && this.seen.get(m) !== m.version) : (mat && this.seen.get(mat) !== mat.version)) fresh.push(o);
+      }
+    }
     if (!full && !fresh.length) return;
     const list = this._list; list.length = 0;
     const seen = this.seen;
@@ -133,6 +146,7 @@ export class ProgramGuard {
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       let ok = true;
       for (const m of mats) { if (!m) continue; seen.set(m, m.version); if (ok && !this._ready(m)) ok = false; }
+      if (rec.size < 2048 && !rec.has(o)) rec.set(o, this._frame + RECENT_FRAMES);
       if (!ok && !this.pending.has(o) && o.layers.mask !== HIDE_MASK) {
         this.pending.set(o, { mask: o.layers.mask, mats: mats.filter(Boolean), t0: performance.now() });
         o.layers.mask = HIDE_MASK;

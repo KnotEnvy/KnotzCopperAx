@@ -9,6 +9,7 @@
 //   radius = falloff radius (m) · gain = multiplier on the flash emissive inside the core (the spot may be hotter
 //   than the old full-body value because it is small)
 import * as THREE from 'three';
+import { orderFreeKey } from '../render/shaderlib.js';
 
 const _w = new THREE.Vector3();
 const TAG = '|kcaHitFlash1';
@@ -42,7 +43,7 @@ function patchMaterial(m) {
       .replace('#include <common>', '#include <common>\nuniform vec4 kHitW;\nuniform vec3 kHitBase;\nuniform float kHitGain;')
       .replace('#include <emissivemap_fragment>', FRAG);
   };
-  m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + TAG;
+  m.customProgramCacheKey = () => orderFreeKey(m, prevKey, prev, TAG); // perf-1650: same program whichever patch ran first
   m.needsUpdate = true;
   return u;
 }

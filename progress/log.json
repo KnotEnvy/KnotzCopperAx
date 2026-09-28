@@ -1,5 +1,9 @@
 [
   {
+    "t": "2026-09-28T03:36:02.743Z",
+    "msg": "Resource rules enforced mechanically: tools/blender-run.mjs (ONE Blender machine-wide), single :5173 server (perf A/B via /_bench), 2 capture slots. B21: perf r2, camp r5 → AI r5, bosses r4 → mounts r3 (only Blender chain)"
+  },
+  {
     "t": "2026-09-27T23:59:12.833Z",
     "msg": "Perf measurement redesigned (user): no solo runs — deterministic budgets + interleaved min-of-N GPU timer A/B normalized by a calibration kernel + in-game ?mode=bench. Parallel agents resume."
   },

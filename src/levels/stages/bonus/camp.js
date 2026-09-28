@@ -18,6 +18,23 @@ const HUNT_SECONDS = 20;
 export const CAMP_RUN = { x: 0, z: -0.15, ax: 3.9, az: 1.65, lit: 5.6, minRun: 204 };
 const TAUNTS = ['NYEH!', 'HEE HEE!', 'MINE!', 'CATCH ME!'];
 const WAKE_FAILSAFE = 60 * 7;
+// camera (bonus-camp r5): pinned on the campfire clearing, close enough that thieves read at ~15–20% of frame height;
+// the view spans x ≈ ±5.5 so the panic ring (±3.9) sits inside it and escapes past lit (5.6) leave the frame.
+export const CAMP_VIEW = { x: 0, z: 0.1 };
+
+/** No magic at camp (Golden Axe): the hero's magic states are swapped per instance for a refusal + cue while the camp
+ *  runs; restore() puts the originals back. */
+function blockMagic(h, cue) {
+  const st = h.fsm && h.fsm.states; if (!st || h._campMagicOrig) return;
+  h._campMagicOrig = { magicSelect: st.magicSelect, magic: st.magic };
+  const refuse = { tags: ['busy'], enter(a) { a.vel.x *= 0.3; a.vel.z *= 0.3; cue(a); }, update(a, dt) { a.friction(16, dt); return a.fsm.ticks >= 8 ? 'idle' : undefined; } };
+  h.fsm.define({ magicSelect: refuse, magic: refuse });
+}
+function restoreMagic(h) {
+  const o = h && h._campMagicOrig; if (!o) return;
+  if (h.fsm.is('magic', 'magicSelect')) h.fsm.go('idle');
+  h.fsm.define(o); h._campMagicOrig = null;
+}
 
 /** Per-instance scripted hero states (no controller input while in them). */
 export function installScriptStates(h) {
@@ -156,7 +173,7 @@ export function createCamp(game, env) {
   // cancelled with its set pieces scrubbed (game.magic.cancelAll), heroes are held in campPose (a cast that slips in
   // is refunded and undone), popups cleared; spilled loot drifts in. Then 'tally': thieves leave, VFX scrubbed again,
   // the heroes are set at the fire under the veil and the card goes up over a clean camp.
-  let unlockMagic = null;
+  let unlockMagic = null, camMode = null;
   const freezeHero = (h) => {
     if (h.fsm.is('magic', 'magicSelect')) { if (h._campPots != null) h.pots = Math.max(h.pots, h._campPots); pose(h, 'idle'); }
     else if (!h.fsm.is('campPose')) pose(h, 'idle');
@@ -250,15 +267,29 @@ export function createCamp(game, env) {
   const finish = () => {
     if (S.ended) return;
     S.ended = true;
-    for (const h of heroes()) { h._campFree = true; h._campPots = null; }
+    for (const h of heroes()) { h._campFree = true; h._campPots = null; restoreMagic(h); }
     if (unlockMagic) { unlockMagic(); unlockMagic = null; }
     hud.hide();
     if (game.levels && game.levels.stage && game.levels.phase !== 'clear') game.levels.stageClear();
   };
 
+  let lastCue = -999;
+  const noMagicCue = (h) => {
+    if (S.t - lastCue < 50) return; lastCue = S.t;
+    hud.pop('NO MAGIC', above(h, 1.25), 'lose', 'NOT AT CAMP');
+    if (game.audio && game.audio.play) game.audio.play('ui_back', { bus: 'ui', volume: 0.5 });
+  };
   scope.on(EV.STAGE_START, () => {
     const hs = setupHeroes();
-    if (game.cameraRig) { game.cameraRig.setLock(-7.5, 7.5); game.cameraRig.snap(); }
+    // Thieves' Night is a kicking game: casts are held for the whole camp (and a press shows the cue)
+    if (game.magic && game.magic.lock && !unlockMagic) unlockMagic = game.magic.lock();
+    for (const h of hs) blockMagic(h, noMagicCue);
+    const cam = game.cameraRig;
+    if (cam) {
+      cam.setLock(-7.5, 7.5);
+      if (cam.setMode) camMode = cam.setMode({ desired: () => ({ x: CAMP_VIEW.x, z: CAMP_VIEW.z }), blend: 0.01 });
+      cam.snap();
+    }
     S.t = 0;
     if (quiet) { S.phase = 'quiet0'; game.after(20, quietBeat); return; }
     S.phase = 'sleep';
@@ -273,6 +304,7 @@ export function createCamp(game, env) {
     state: S,
     update(dt) {
       S.t++;
+      if (S.t % 30 === 0 && !S.ended) for (const h of heroes()) if (!h._campMagicOrig) blockMagic(h, noMagicCue); // late joiners
       for (let i = S.schedule.length - 1; i >= 0; i--) if (S.t >= S.schedule[i].at) { const it = S.schedule.splice(i, 1)[0]; it.fn(); }
       if (S.phase === 'sleep') {
         // a human player's button wakes their hero early (bots sleep until the theft)
@@ -293,8 +325,17 @@ export function createCamp(game, env) {
         magnet(false);
       } else if (S.phase === 'wrap') wrap();
       else if (S.phase === 'tally') for (const h of heroes()) freezeHero(h);
+      // kicked-out loot leaves a glint trail on its arc, so every burst reads as "pots flying"
+      if ((S.t & 3) === 0 && game.vfx && game.vfx.spawn && (S.phase === 'hunt' || S.phase === 'wrap' || S.phase === 'sleep')) {
+        for (const p of game.world.query({ kind: 'pickup' })) if (p.campLoot && !p.grounded && !p.removed) game.vfx.spawn('sparkle', { pos: { x: p.pos.x, y: p.pos.y + 0.2, z: p.pos.z }, color: p.typeId === 'food' ? '#c8f080' : '#9fd0ff', count: 1 });
+      }
       hud.update(dt);
     },
-    dispose() { if (unlockMagic) { unlockMagic(); unlockMagic = null; } scope.dispose(); hud.dispose(); },
+    dispose() {
+      for (const h of game.world.query({ kind: 'hero', alive: false })) restoreMagic(h);
+      if (unlockMagic) { unlockMagic(); unlockMagic = null; }
+      if (camMode && game.cameraRig && game.cameraRig.clearMode) game.cameraRig.clearMode(camMode);
+      scope.dispose(); hud.dispose();
+    },
   };
 }

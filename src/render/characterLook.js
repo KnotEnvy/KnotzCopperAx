@@ -16,6 +16,7 @@
 //   preset.character = { rim, intensity, power, floor, base, edge, width, maxNdv,
 //                        key: { color, intensity, wrap (shadow-side share, 0.12), dir:[x,y,z] (world, toward the light) }, ambient: '#hex', ambientIntensity }
 import * as THREE from 'three';
+import { orderFreeKey } from './shaderlib.js';
 
 export const charUniforms = {
   kRimColor: { value: new THREE.Color('#ffc090') },
@@ -127,7 +128,7 @@ export function applyCharacterLook(root, { strength = 1 } = {}) {
           .replace('#include <common>', '#include <common>\nuniform vec3 kRimColor;\nuniform vec4 kRimParams;\nuniform vec4 kRimEdge;\nuniform vec3 kRimDir;\nuniform float kRimK;\nuniform vec3 kKeyColor;\nuniform vec3 kKeyDir;\nuniform vec3 kKeyAmb;\nuniform float kKeyWrap;\nuniform vec4 kKeyTone;\nuniform vec2 kClamp;')
           .replace('#include <opaque_fragment>', FRAG + '#include <opaque_fragment>');
       };
-      m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|kcaChar4c';
+      m.customProgramCacheKey = () => orderFreeKey(m, prevKey, prev, '|kcaChar4c');
       m.needsUpdate = true;
     }
   });

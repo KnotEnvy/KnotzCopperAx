@@ -37,6 +37,14 @@ export function clampZ(game, z, pad = 0.2) {
   return Math.max(b.zMin + pad, Math.min(b.zMax - pad, z));
 }
 
+/** r5: depth for a detour round the hero, as far out as the band allows (≥ 2 m reads as clearly behind / in front). */
+function crossZ(game, tz, pref, off = 2.1) {
+  const a = clampZ(game, tz + pref * off);
+  if (Math.abs(a - tz) >= 1.6) return a;
+  const b = clampZ(game, tz - pref * off);
+  return Math.abs(b - tz) > Math.abs(a - tz) ? b : a;
+}
+
 export function meleeBrain(e, game, params = {}, hooks = {}) {
   const P = { ...defaults, ...params };
   const rng = game.rng;
@@ -97,17 +105,23 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         }
       }
       if (hooks.special && hooks.special(c)) { mode = 'special'; if (tk) tk.release(e); cooldown = Math.max(cooldown, cool(aggr) >> 1); return; }
-      const wantsAttack = (cooldown <= 0 || (c.punish && cooldown < 30)) && !c.heroBusy && (!hooks.canAttack || hooks.canAttack(c));
+      const wantsAttack = (cooldown <= 0 || (c.punish && cooldown < 30)) && !c.heroBusy && (!hooks.canAttack || hooks.canAttack(c))
+        && !(d && d.frontReady && !(tk && tk.has(e)) && d.frontReady(e, t)); // r5: front row goes first
       const hasToken = wantsAttack && (tk ? tk.request(e, t) : true);
       if (hasToken) {
         mode = 'attack';
         // Surround (r4): the director hands each committed foe a free flank (2nd attacker → the other side, a 3rd →
         // a depth-offset lane), so attackers never pile onto one spot.
         const lane = d && d.attackSide ? d.attackSide(e, t) : { side: Math.sign(e.pos.x - t.pos.x) || 1, dz: 0 };
+        if (lane.yield && tk) { tk.release(e); cooldown = rng.int(8, 20); e.stopMoving(); e.faceToward(t); return; }
         const side = lane.side;
         const reach = (c.mounted && e.moves.jump_slash ? 1.7 : P.attackRange);
         const onSide = Math.sign(e.pos.x - t.pos.x) === side;
-        if (onSide && adx <= reach + 0.15 && adz < P.depthTol && adx > 0.3) {
+        // r5 screen-x lanes: a queued 3rd attacker holds one lane back; the strike spot must be free of other bodies
+        // (at any depth) so every attacker keeps its own readable silhouette; closer than 0.55 m steps back out first.
+        const queued = !!(lane.queue && lane.queue > reach + 0.15);
+        const laneOk = !d || !d.laneFree || d.laneFree(e, e.pos.x, e.pos.z);
+        if (onSide && !queued && laneOk && adx <= reach + 0.15 && adz < P.depthTol && adx > 0.55) {
           // Feint: step in, then hop back out of range (baits a whiff, which the brain then punishes).
           if (!c.punish && feintCool <= 0 && rng.chance(P.feint * aggr)) {
             feintCool = 240; cooldown = rng.int(10, 22);
@@ -121,26 +135,39 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
           if (m && e.attackWith(m, t)) { cooldown = cool(aggr); if (tk) tk.release(e); return; }
         }
         const crossing = !onSide && adx > 0.3;
-        const ax = t.pos.x + side * reach * 0.85, az = crossing ? clampZ(game, t.pos.z + (e.pos.z >= t.pos.z ? 1.3 : -1.3)) : clampZ(game, t.pos.z + lane.dz);
-        const sg = d && d.steer && (crossing || adx > reach + 0.6) ? d.steer(e, ax, az) : { x: ax, z: az };
-        e.moveTo(sg.x, clampZ(game, sg.z), crossing ? Math.max(1.35, P.rush * 1.2) : P.rush); // flanking runs round briskly
+        e.aiCrossing = crossing;
+        // r5 front-row hand-over: still walking in from an outer ring past a waiting ally's column → pass it the turn.
+        const ff = !crossing && adx > reach + 0.6 && d && d.frontFoe ? d.frontFoe(e, t) : null;
+        if (ff && tk) { tk.release(e); cooldown = rng.int(24, 48); ff.brain.cooldown = 0; game.bus.emit('ai:handover', { actor: e, to: ff }); return; }
+        const ax = t.pos.x + side * (queued ? Math.min(4.2, lane.queue) : reach * 0.85), az = crossing ? crossZ(game, t.pos.z, e.pos.z >= t.pos.z ? 1 : -1) : clampZ(game, t.pos.z + lane.dz);
+        const sg = d && d.steer && (crossing || queued || !laneOk || adx > reach + 0.6) ? d.steer(e, ax, az) : { x: ax, z: az };
+        // r5: passing through another body's column → run so the overlap is a flicker; a body still reeling in the lane
+        // ahead (hitstun / knockdown) → hold a beat until it clears instead of walking into the same silhouette.
+        const passing = d && d.laneFree && !d.laneFree(e, e.pos.x, e.pos.z);
+        if (!crossing && d && d.reeling && d.reeling(e, sg.x, sg.z)) { e.stopMoving(); e.faceToward(t); return; }
+        e.moveTo(sg.x, clampZ(game, sg.z), crossing ? Math.max(1.35, P.rush * 1.2) : passing ? Math.max(1.3, P.rush) : P.rush); // flanking runs round briskly
         return;
       }
       mode = 'circle';
+      e.aiCrossing = false;
       const slot = d ? d.slotFor(e) : { side: Math.sign(e.pos.x - t.pos.x) || 1, dz: orbit, ring: 1 };
-      // Waiting ring stays in the fight (≤ 3.6 m) — outer slots used to park foes at the frame edge.
-      const ring = Math.min(3.6, P.spacing * slot.ring) + 0.35 * Math.sin((tick + e.id * 37) / 50);
+      // Waiting ring stays in the fight; the director hands out distinct x lanes per flank (slot.x, r5).
+      // r5: rings are distinct x lanes per slot (cap 4.4 m so the outer lane still differs from the one inside it).
+      const ring = Math.min(5.4, slot.x ?? P.spacing * slot.ring) + 0.08 * Math.sin((tick + e.id * 37) / 50);
       let gx = t.pos.x + slot.side * ring;
       // Never wait off-frame: pull the slot well inside the visible range.
       const vr = viewRange(game, t.pos.z + slot.dz);
       gx = Math.max(vr.xMin + 2.0, Math.min(vr.xMax - 2.0, gx));
       // Going round to the far side: detour in depth instead of walking through the hero.
       const crossing = Math.sign(e.pos.x - t.pos.x) !== slot.side && adx < ring;
+      e.aiCrossing = crossing;
       // Waiting foes keep prowling: a slow depth drift so the ring breathes instead of parking.
       const drift = 0.55 * Math.sin((tick + e.id * 53) / 85);
-      let gz = clampZ(game, crossing ? t.pos.z + (e.pos.z >= t.pos.z ? 1.7 : -1.7) : t.pos.z + slot.dz + orbit * 0.35 + drift);
+      let gz = clampZ(game, crossing ? crossZ(game, t.pos.z, e.pos.z >= t.pos.z ? 1 : -1) : t.pos.z + slot.dz + orbit * 0.35 + drift);
       if (d && d.steer) { const sg = d.steer(e, gx, gz); gx = sg.x; gz = clampZ(game, sg.z); }
-      if (Math.hypot(gx - e.pos.x, gz - e.pos.z) > 0.25) e.moveTo(gx, gz, adx > P.spacing * 2.6 ? 1.35 : 0.72);
+      // r5: while passing through another body's screen column, walk briskly so the overlap is a flicker, not a pose.
+      const inLane = d && d.laneFree && !d.laneFree(e, e.pos.x, e.pos.z);
+      if (Math.hypot(gx - e.pos.x, gz - e.pos.z) > 0.25) e.moveTo(gx, gz, adx > P.spacing * 2.6 ? 1.35 : inLane ? 1.3 : 0.72);
       else {
         e.stopMoving();
         if (tauntCool <= 0 && e.moves && rng.chance(P.taunt)) { tauntCool = rng.int(240, 480); e.pause(40, { anim: 'taunt' }); game.bus.emit('ai:taunt', { actor: e }); return; }

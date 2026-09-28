@@ -176,3 +176,20 @@ export function patchStandard(material, spec) {
   material.userData.kcaPatched = key;
   return material;
 }
+
+// ---------------------------------------------------------------- order-free program keys (perf-1650)
+const PROTO_KEY = THREE.Material.prototype.customProgramCacheKey;
+const COMMUTING_TAGS = ['|kcaChar4c', '|kcaHitFlash1'];
+/**
+ * Program cache key for a chained patch whose shader edits COMMUTE with the other COMMUTING_TAGS patches (character
+ * look: common + before opaque_fragment; hit flash: common + emissivemap_fragment). three's default key is the CURRENT
+ * outermost onBeforeCompile's source text, so "look then flash" and "flash then look" produced two keys → a second
+ * program linked mid-fight for every foe whose patches ran in the other order (perfbench S2/S3 boss). Here the base
+ * is the ORIGINAL onBeforeCompile (captured at patch time) and the commuting tags are sorted → one key either way.
+ */
+export function orderFreeKey(m, prevKey, prevObc, tag) {
+  let base = !prevKey || prevKey === PROTO_KEY ? (prevObc ? String(prevObc) : '') : prevKey.call(m);
+  const tags = [tag];
+  for (const t of COMMUTING_TAGS) if (base.includes(t)) { base = base.split(t).join(''); tags.push(t); }
+  return base + [...new Set(tags)].sort().join('');
+}

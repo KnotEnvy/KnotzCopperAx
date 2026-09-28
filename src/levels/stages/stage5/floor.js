@@ -87,6 +87,11 @@ diffuseColor.rgb = alb;
 s5Wet = inSlab > 0.5 ? 1.0 - dust * 0.6 : 0.15;
 s5Mirror = inSlab > 0.5 ? (0.9 - dust * 0.7 - chip * 0.6) * (1.0 - seam) : 0.0;
 roughnessFactor = inSlab > 0.5 ? mix(0.06, 0.5, dust) + chip * 0.3  : 0.88;
+// perf-1650 look fix: every slab's bevel (normals tilted toward the seam) mirrored the green witchfire into a thin
+// bright line and the rough sett border caught a broad sheen → the floor read as a neon grid. Bevels keep a quarter of
+// the direct specular, the matte setts a third; the slab faces are unchanged.
+s5SpecK = inSlab > 0.5 ? mix(1.0, 0.22, bev) : 0.3;
+s5Mirror *= 1.0 - 0.75 * bev * inSlab;
 metalnessFactor = inlay * 0.3;
 if (inlay > 0.5) { roughnessFactor = 0.6; s5Mirror = 0.0; s5Wet = 0.2; }
 s5Emit = vec3(0.25, 1.0, 0.45) * crackGlow * (1.6 + 0.6 * sin(s5Time * 5.0 + p.x));
@@ -118,6 +123,7 @@ export function buildFloor(ctx, kit) {
   const geo = new THREE.PlaneGeometry(130, 26, 1, 1); geo.rotateX(-Math.PI / 2); geo.translate(30, 0, -1);
   const floor = new THREE.Mesh(geo, mat);
   floor.receiveShadow = true; floor.name = 's5_floor';
+  mat.userData.noPrepass = true; // perf-1650: its shader DISCARDS (gallery break, pits) → a depth pre-pass would hide the abyss
   group.add(floor);
 
   // abyss below the gallery break: ruined substructure (ledge kit) + a far green-veined depth

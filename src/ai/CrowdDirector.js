@@ -19,6 +19,13 @@
 //     depth-offset lane, (b) every enemy steers away from allies inside STEER m (steer) and a hard belt-plane
 //     constraint keeps foes ≥ SEP m apart (a mid-swing striker is the anchor, the other one yields), (c) slots that
 //     fall outside the camera view are penalised and circlers keep drifting in depth instead of parking.
+//   - SCREEN-X LANES (r5): under the side camera two foes at the same x but different depth merge into one blob, and
+//     a foe in the hero's own column hides behind / in front of him. Now (a) the waiting slots on each side sit on
+//     DISTINCT x rings (depth-lane slots are also further out in x, never straight behind a front-row foe), (b) a 3rd
+//     attacker on a busy flank queues one lane (>= XSEP) behind the foe already there instead of stacking in depth,
+//     (c) steer() repels allies inside the same x lane at ANY visible depth and keeps foes out of a hero's column,
+//     (d) separate() adds a soft x-lane push (swinging foe / token holder anchors, the waiting one yields outward),
+//     (e) an attacker only strikes from a spot whose x lane is free (laneFree).
 //   - retreat budget (at most one hurt foe backs off per hero at a time) and shared group state (Brute Brothers)
 // API used by behaviours (src/ai/_kit.js wraps it):
 //   director.targetFor(e) · director.slotFor(e, t) → { side, dz, ring } · director.aggression(e, t, base)
@@ -44,15 +51,18 @@ const RESERVE = 110;  // ticks a starved tank's granted strike stays reserved //
 const SEP = 1.15;   // m — hard minimum spacing between two grounded foes (belt plane, euclidean)
 const DZW = 0.85;   // depth weight (<1: foes need MORE room in depth — depth-stacked foes overlap on screen)
 const STEER = 1.8;  // m — radius of the soft ally-avoidance steering
+const XSEP = 0.95;  // m: screen-x lane, two visible foes want at least this much x between them at any depth
+const ZVIS = 3.4;   // m: depth window inside which two bodies overlap on screen (side camera)
+const HCOL = 0.75;  // m: a hero's own screen column, waiting / walking foes keep out of it
 const NOPUSH = ['thrown', 'grabbed', 'clinch', 'bones', 'rise', 'dead'];
 
 // Slot table: side (±1 = right/left of the hero), dz (depth offset), ring (spacing multiplier). Near slots first.
+// r5: every slot on one side has its own x ring (~0.95 m apart at spacing 2.2) so depth lanes never share a column.
 const SLOTS = [
   { side: 1, dz: 0, ring: 1 }, { side: -1, dz: 0, ring: 1 },
-  { side: 1, dz: -1.15, ring: 1.05 }, { side: -1, dz: 1.15, ring: 1.05 },
-  { side: -1, dz: -1.2, ring: 1.1 }, { side: 1, dz: 1.2, ring: 1.1 },
-  { side: 1, dz: 0.3, ring: 1.75 }, { side: -1, dz: -0.3, ring: 1.75 },
-  { side: 1, dz: -1.6, ring: 1.9 }, { side: -1, dz: 1.6, ring: 1.9 },
+  { side: 1, dz: -1.1, ring: 1.43 }, { side: -1, dz: 1.1, ring: 1.43 },
+  { side: -1, dz: -1.2, ring: 1.86 }, { side: 1, dz: 1.2, ring: 1.86 },
+  { side: 1, dz: 0.4, ring: 2.3 }, { side: -1, dz: -0.4, ring: 2.3 },
 ];
 
 export class CrowdDirector {
@@ -78,6 +88,7 @@ export class CrowdDirector {
       }
     });
     this.lastStrike = new Map();
+    this._lastGo = new Map(); // enemy id → tick of its last attack start (front-row hand-over fairness)
     this._want = new Map();    // tank id → tick it first asked for a token and was refused
     this._reserve = new Map(); // heroId → { id, until } strike reserved for a starved tank
     this._heat = new Map(); // heroId → decayed recent damage taken (τ = HEAT_TAU s)
@@ -89,6 +100,7 @@ export class CrowdDirector {
       const a = ev.actor;
       if (a && a.team === 'enemies' && a.kind !== 'boss' && a.target && a.target.kind === 'hero') {
         this.lastStrike.set(a.target.id, { tick: game.tick, w: (a.def && a.def.strikeWeight) || 1 });
+        this._lastGo.set(a.id, game.tick);
         const r = this._reserve.get(a.target.id);
         if (r && r.id === a.id) this._reserve.delete(a.target.id);
       }
@@ -99,7 +111,7 @@ export class CrowdDirector {
     this.scope.on('ai:telegraph', () => this.stats.telegraphs++);
   }
 
-  reset() { this._want.clear(); this._reserve.clear(); this._heat.clear(); this._pressure.clear(); this.groups.clear(); this.retreats.clear(); this.flying.length = 0; }
+  reset() { this._lastGo.clear(); this._want.clear(); this._reserve.clear(); this._heat.clear(); this._pressure.clear(); this.groups.clear(); this.retreats.clear(); this.flying.length = 0; }
 
   heroes() { return this.game.world.query({ kind: 'hero' }).filter((h) => h.alive && !(h.fsm && h.fsm.is('dead'))); }
   engaged() { return this.game.world.query({ team: 'enemies' }).filter((e) => e.alive && e.brain && !(e.def && e.def.passive) && e.kind !== 'boss'); }
@@ -243,6 +255,30 @@ export class CrowdDirector {
         if (d < minD) minD = d;
       }
     }
+    // Screen-x lanes (r5): soft push apart in x for visible pairs sharing a column at different depths. Whoever is
+    // swinging / holding a token (or nearer its hero) keeps the lane; the other yields outward from its hero.
+    const tk = this.ai.tokens;
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      for (let j = i + 1; j < list.length; j++) {
+        const b = list[j];
+        const adx = Math.abs(b.pos.x - a.pos.x), adz = Math.abs(b.pos.z - a.pos.z);
+        if (adx >= XSEP || adz >= ZVIS || adz < 0.35) continue; // same-depth overlaps are the euclidean rule's job
+        const pr = (o) => (o.fsm && o.fsm.is('attack') ? 2 : 0) + (tk && tk.has(o) ? 1 : 0);
+        const pa = pr(a), pb = pr(b);
+        let y = pb > pa ? a : pa > pb ? b : null;
+        if (!y) { const ha = a.aiTarget || a.target, hb = b.aiTarget || b.target; y = (ha ? Math.abs(a.pos.x - ha.pos.x) : 0) >= (hb ? Math.abs(b.pos.x - hb.pos.x) : 0) ? a : b; }
+        // Only a WAITING foe (circling, not crossing) is ever slid: pushing a walking attacker fights its own steering.
+        const busyB = (o) => !o.brain || o.brain.mode !== 'circle' || o.aiCrossing || (o.fsm && o.fsm.is('attack', 'hitstun', 'knockdown', 'down', 'getup', 'block'));
+        if (busyB(y)) { const z = y === a ? b : a; if (busyB(z)) continue; y = z; } // never slide a reacting body: the other yields
+        const o = y === a ? b : a, ht = y.aiTarget || y.target;
+        let dir = Math.sign(y.pos.x - o.pos.x);
+        if (ht && dir && Math.sign(y.pos.x - ht.pos.x) === -dir && Math.abs(y.pos.x - ht.pos.x) < 1.6) dir = -dir; // yield outward, not through the hero
+        if (!dir) dir = ht ? Math.sign(y.pos.x - ht.pos.x) || 1 : 1;
+        y.pos.x += dir * Math.min(0.035, (XSEP - adx) * 0.07);
+        this.stats.xLanePush = (this.stats.xLanePush || 0) + 1;
+      }
+    }
     this.stats.minSep = Math.min(this.stats.minSep ?? Infinity, minD);
   }
 
@@ -250,13 +286,76 @@ export class CrowdDirector {
   steer(e, gx, gz) {
     let sx = 0, sz = 0;
     for (const o of this.game.world.query({ team: 'enemies' })) {
-      if (o === e || o.kind === 'boss' || o.pos.y > 0.8) continue;
+      if (o === e || o.kind === 'boss' || o.pos.y > 0.8 || o.removed) continue;
       const dx = e.pos.x - o.pos.x, dz = e.pos.z - o.pos.z, d = Math.hypot(dx, dz);
-      if (d >= STEER || d < 1e-4) continue;
-      const k = (STEER - d) / STEER * 1.4;
-      sx += dx / d * k; sz += dz / d * k;
+      if (d < STEER && d > 1e-4) {
+        const k = (STEER - d) / STEER * 1.4;
+        sx += dx / d * k; sz += dz / d * k;
+      }
+      // Screen-x lane (r5): judged at the GOAL, so a foe never plans to stand in an ally's column at any depth.
+      const gdx = gx - o.pos.x, gdz = gz - o.pos.z, agx = Math.abs(gdx);
+      if (agx < XSEP && Math.abs(gdz) < ZVIS && !(o.fsm && o.fsm.is('dead'))) {
+        const out = Math.sign(gdx) || Math.sign(e.pos.x - o.pos.x) || (e.id < o.id ? -1 : 1);
+        sx += out * (XSEP - agx) * (Math.abs(gdz) < 1.2 ? 1.0 : 0.8);
+      }
+    }
+    // Keep the goal out of every hero's own column (a body straight behind / in front of the hero hides both).
+    for (const h of this.heroes()) {
+      const hx = gx + sx - h.pos.x;
+      if (Math.abs(hx) < HCOL && Math.abs(gz - h.pos.z) < ZVIS) sx += (Math.sign(hx) || Math.sign(e.pos.x - h.pos.x) || 1) * (HCOL - Math.abs(hx));
     }
     return { x: gx + sx, z: gz + sz * 1.2 };
+  }
+
+  /** Front row first (r5): a waiting ally nearer the hero on e's flank at another depth is about to attack, so e (which
+   *  would walk through its screen column to get in) holds. */
+  frontReady(e, t) {
+    const ex = Math.abs(e.pos.x - t.pos.x), s = Math.sign(e.pos.x - t.pos.x), tk = this.ai.tokens;
+    for (const o of this.engaged()) {
+      if (o === e || o.aiTarget !== t || !o.brain || o.brain.mode !== 'circle' || (tk && tk.has(o))) continue;
+      if (o.fsm && o.fsm.is(...NOPUSH, 'hitstun', 'down', 'getup', 'knockdown', 'attack')) continue;
+      const ox = Math.abs(o.pos.x - t.pos.x);
+      if (Math.sign(o.pos.x - t.pos.x) !== s || ox > ex - 0.5 || Math.abs(o.pos.z - e.pos.z) < 0.35) continue;
+      if ((o.brain.cooldown ?? 99) <= 40) return true;
+    }
+    return false;
+  }
+
+  /** Front-row hand-over (r5): an attacker still walking in from an outer ring would pass through the screen column
+   *  of a waiting ally nearer the hero at another depth. Returns that ally (if it hasn't swung for 2 s) so the kit
+   *  can pass the turn to it instead. Starved tanks never hand over (r3 tank priority). */
+  frontFoe(e, t) {
+    if (this.noHandover || (this.isTank(e) && this.starved(e))) return null;
+    const ex = Math.abs(e.pos.x - t.pos.x), s = Math.sign(e.pos.x - t.pos.x), tk = this.ai.tokens, now = this.game.tick;
+    let best = null, bx = Infinity;
+    for (const o of this.engaged()) {
+      if (o === e || o.aiTarget !== t || !o.brain || o.brain.mode !== 'circle' || (tk && tk.has(o)) || !o.controllable) continue;
+      if (o.fsm && o.fsm.is(...NOPUSH, 'hitstun', 'down', 'getup', 'knockdown', 'attack', 'block')) continue;
+      const ox = Math.abs(o.pos.x - t.pos.x);
+      if (Math.sign(o.pos.x - t.pos.x) !== s || ox > ex - 0.5 || ox < 0.6 || Math.abs(o.pos.z - e.pos.z) < 0.35) continue;
+      if (now - (this._lastGo.get(o.id) ?? -9999) < 120) continue;
+      if (ox < bx) { bx = ox; best = o; }
+    }
+    return best;
+  }
+
+  /** A reeling body (hitstun / knockdown) in the x lane of (x, z) at another depth, between e and that spot? */
+  reeling(e, x, z) {
+    for (const o of this.game.world.query({ team: 'enemies' })) {
+      if (o === e || o.removed || o.kind === 'boss' || !(o.fsm && o.fsm.is('hitstun', 'knockdown'))) continue;
+      const adz = Math.abs(o.pos.z - z);
+      if (Math.abs(o.pos.x - x) < XSEP && adz < ZVIS && adz >= 0.35 && Math.abs(o.pos.x - e.pos.x) < Math.abs(x - e.pos.x) + XSEP) return true;
+    }
+    return false;
+  }
+
+  /** Is the x lane at (x, z) free of other visible foes? (an attacker strikes only from its own silhouette lane) */
+  laneFree(e, x, z) {
+    for (const o of this.game.world.query({ team: 'enemies' })) {
+      if (o === e || o.kind === 'boss' || o.removed || o.pos.y > 0.8 || (o.fsm && o.fsm.is(...NOPUSH))) continue;
+      if (Math.abs(o.pos.x - x) < XSEP * 0.8 && Math.abs(o.pos.z - z) < ZVIS && Math.abs(o.pos.z - z) >= 0.35) return false;
+    }
+    return true;
   }
 
   /** Enemies other than e committed on hero t (token holders + live swingers). */
@@ -271,18 +370,33 @@ export class CrowdDirector {
    *  pile-up), plus a depth offset when both sides are already taken. → { side, dz } */
   attackSide(e, t) {
     const own = Math.sign(e.pos.x - t.pos.x) || (e.aiSlot && e.aiSlot.side) || 1;
-    const busy = { 1: 0, '-1': 0 }, ex = Math.abs(e.pos.x - t.pos.x);
+    const busy = { 1: 0, '-1': 0 }, far = { 1: 0, '-1': 0 }, ex = Math.abs(e.pos.x - t.pos.x);
     for (const o of this.committed(t, e)) {
       const ox = Math.abs(o.pos.x - t.pos.x), s = Math.sign(o.pos.x - t.pos.x) || 1;
       if (ox >= 3.2) continue;
       // On my own side only a foe ahead of me (or mid-swing) owns the flank — the farther one yields, not both.
       if (s === own && !(o.fsm && o.fsm.is('attack')) && (ox > ex || (Math.abs(ox - ex) < 0.05 && o.id > e.id))) continue;
-      busy[s]++;
+      busy[s]++; far[s] = Math.max(far[s], ox);
     }
     if (!busy[own]) return { side: own, dz: 0 };
-    if (!busy[-own]) return { side: -own, dz: 0 };
+    // Co-op (r5): the space round each hero is shared with the other hero's crowd, and a flanking run crosses one
+    // hero's screen column and often the other's too, so with 2+ heroes a foe never crosses: it yields its turn.
+    if (!busy[-own] && this.heroes().length > 1) return { side: own, dz: 0, yield: true };
+    if (!busy[-own]) {
+      // r5: crossing to the free flank walks through the hero's screen column. If an uncommitted ally already waits on
+      // that flank, hand over instead (yield: the kit releases the token so the ally takes the next one).
+      const tk = this.ai.tokens;
+      for (const o of this.engaged()) {
+        if (o === e || o.aiTarget !== t || (tk && tk.has(o)) || (o.fsm && o.fsm.is(...NOPUSH, 'hitstun', 'down', 'getup', 'knockdown'))) continue;
+        const ox = (o.pos.x - t.pos.x) * -own;
+        if (ox > 0.6 && ox < 4.6 && Math.abs(o.pos.z - t.pos.z) < 2.2) return { side: own, dz: 0, yield: true };
+      }
+      return { side: -own, dz: 0 };
+    }
+    // Both flanks taken (r5): queue one screen-x lane behind the foe already on the flank (no depth stacking) and
+    // step in once it clears. queue = minimum |x| from the hero for this attacker.
     const side = busy[own] <= busy[-own] ? own : -own;
-    return { side, dz: e.pos.z >= t.pos.z ? 0.3 : -0.3 };
+    return { side, dz: 0, queue: far[side] + XSEP, yield: true };
   }
 
   /** Is side `side` of hero t already used by another committed foe? (token-free specials: leaps, dashes) */
@@ -310,7 +424,10 @@ export class CrowdDirector {
         if (hiL.length - loL.length < 2) break;
         const lo = g.world.byId.get(loId), hi = g.world.byId.get(hiId);
         hiL.sort((a, b) => (dist(a, lo) - dist(a, hi)) - (dist(b, lo) - dist(b, hi)));
-        const mv = hiL.shift(); loL.push(mv); mv.aiTarget = lo;
+        // r5: never hand over a foe that would have to walk through its old hero's screen column to reach the new one.
+        const k = hiL.findIndex((f) => !((hi.pos.x - f.pos.x) * (lo.pos.x - hi.pos.x) > 0 && Math.abs(hi.pos.x - f.pos.x) > 0.3));
+        if (k < 0) break;
+        const mv = hiL.splice(k, 1)[0]; loL.push(mv); mv.aiTarget = lo;
       }
     }
     // Slots: token holders first, then nearest; cost = distance to the slot point + a crossing penalty.
@@ -325,6 +442,7 @@ export class CrowdDirector {
         const sp = (e.def.ai && e.def.ai.spacing) || 2.2;
         const holder = tk && tk.has(e);
         let best = -1, bc = Infinity;
+        const prev = e.aiSlot ? e.aiSlot.i ?? SLOTS.indexOf(e.aiSlot) : -1, costs = [];
         SLOTS.forEach((s, i) => {
           if (used.has(i)) return;
           // 2nd token holder: forced to the opposite side of the 1st (both flanks attack; one swing can't sweep both).
@@ -334,15 +452,66 @@ export class CrowdDirector {
           const vr = viewRange(g, pz), off = px < vr.xMin + 2.0 || px > vr.xMax - 2.0 ? 8 : 0; // never park off-frame
           // Waiting foes balance the flanks too (a crowd on one side only reads as a queue).
           const bal = holder ? 0 : side[s.side] * 1.3;
-          const c = Math.hypot(px - e.pos.x, (pz - e.pos.z) * 1.3) + cross + off + bal + i * 0.25;
+          // Co-op (r5): the gap between two heroes belongs to the attackers; waiting foes wrap round the outside.
+          const betw = !holder && hs.some((o) => o !== h && Math.sign(o.pos.x - h.pos.x) === s.side && Math.abs(o.pos.x - h.pos.x) < 7) ? 2.5 : 0;
+          const c = Math.hypot(px - e.pos.x, (pz - e.pos.z) * 1.3) + cross + off + bal + betw + i * 0.25;
+          costs[i] = c;
           if (c < bc) { bc = c; best = i; }
         });
+        // r5 hysteresis: keep the current slot unless another is clearly better (slot shuffles walk bodies through
+        // each other's screen column).
+        if (prev >= 0 && best >= 0 && prev !== best && costs[prev] !== undefined && costs[prev] < bc + 0.9) best = prev;
         if (best < 0) best = SLOTS.findIndex((s, i) => !used.has(i));
         if (best < 0) best = 0;
         used.add(best);
         side[SLOTS[best].side]++;
         if (holder) holders++;
-        e.aiSlot = SLOTS[best];
+        e.aiSlot = { ...SLOTS[best], i: best };
+      }
+      // r5 screen-x lanes: turn the chosen slots into concrete x distances per flank, innermost ring first, each at
+      // least XSEP+0.05 outside the previous one whatever the foe types' own spacing (knight 2.6 vs grunt 2.2 used
+      // to put a knight's front slot and a grunt's depth slot in the same column).
+      for (const sd of [1, -1]) {
+        const mine = list.filter((e) => e.aiSlot && e.aiSlot.side === sd && !(tk && tk.has(e)))
+          .map((e) => ({ e, x: ((e.def.ai && e.def.ai.spacing) || 2.2) * e.aiSlot.ring }))
+          .sort((p, q) => p.x - q.x);
+        let last = -Infinity;
+        for (const m of mine) {
+          const x = Math.max(m.x, last + XSEP + 0.05);
+          last = x;
+          m.e.aiSlot = { ...m.e.aiSlot, x };
+        }
+      }
+    }
+    // Global lane pass (r5): in co-op two heroes' rings interleave, so relax every waiting foe's absolute goal x
+    // apart (any depth) and away from each hero's column, then write the distances back into the slots.
+    const W = [];
+    for (const e of es) {
+      const h = e.aiTarget, sl = e.aiSlot;
+      if (!h || !sl || sl.x == null || (tk && tk.has(e))) continue;
+      const vr = viewRange(g, h.pos.z + sl.dz);
+      W.push({ e, h, gx: h.pos.x + sl.side * sl.x, lo: vr.xMin + 2.0, hi: vr.xMax - 2.0 });
+    }
+    if (W.length > 1 || hs.length > 1) {
+      for (let it = 0; it < 6; it++) {
+        W.sort((p, q) => p.gx - q.gx);
+        for (let i = 1; i < W.length; i++) {
+          const gap = W[i].gx - W[i - 1].gx;
+          if (gap < XSEP + 0.05) { const f = (XSEP + 0.05 - gap) / 2; W[i - 1].gx -= f; W[i].gx += f; }
+        }
+        for (const w of W) {
+          for (const o of hs) {
+            const r = w.gx - o.pos.x, need = 1.6;
+            if (Math.abs(r) < need) w.gx = o.pos.x + (Math.sign(r) || w.e.aiSlot.side) * need;
+          }
+          // Frame edge: the kit clamps goals into view, which used to collapse outer lanes onto one x. Clamp here so
+          // the relaxation packs them inward instead.
+          if (w.lo < w.hi) w.gx = Math.max(w.lo, Math.min(w.hi, w.gx));
+        }
+      }
+      for (const w of W) {
+        const r = w.gx - w.h.pos.x;
+        if (Math.sign(r) === w.e.aiSlot.side) w.e.aiSlot = { ...w.e.aiSlot, x: Math.abs(r) };
       }
     }
   }
