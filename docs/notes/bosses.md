@@ -223,3 +223,26 @@ src/anim/clips/boss_*.js · blender/build_boss_*.py · public/assets/models/boss
   8.6 ms. Clip r7/r5clip4 (s4, TTK 74.5 s). Seen: Gorrim bot's earth-magic monoliths (hero spell) wall off the boss for
   seconds in s1/s2 at the closer camera — could extend _occluders to fade hero spell props; captain #2 can sit half
   off the left edge at the lock end (s2 t12). Brute boss material still compiles at boss spawn (bossLook, newProg).
+
+- S8 (2026-09-28, round 6 — critic r5 6.58: Morvane = dark green mass dissolving into the lime throne hall). NO Blender.
+  NEW bossGrade(root, {scene, desat, rim, rimMul, key, keyMul, amb}) (_look.js): per-material uniform overrides only
+  (kSceneGrade NEW shared uniform in render/characterLook.js — identity default, grades the scene-lit non-emissive
+  colour + desats the actor-key albedo; logged), NO program-key change → prewarmed kcaChar program reused. def.grade →
+  Boss ctor (this.lightRig handle.k); &bossgrade=0 disables. Morvane: scene .62/.56/.58 desat .85, gold rim ×1.7,
+  warm key; phase-2 veins witch-green → copper-ember #b4501a, lightRig.k 1.15; serpent coils/swarm scaleMat jade →
+  black-bronze + gold belly, ember emissive. Varkhul: torch-amber rim ×1.35, desat .3. Captains: no change (crimson/gilt
+  on sand/grey already separate — critic grid_t15).
+  Checkpoint A: r8/grade/s5 (MAX 40): ratio 1.56, vis .96, 0 errors; t15 (views 3): he now reads bone/gold vs green —
+  but a little bleached/cream → keyMul down. dom.sh now writes progress/shots/bosses/r8/<tag>.
+- S8 checkpoint B (views 5): r8/p2b (scratchpad phase2.mjs: stage boss, HP → 52 %, shots after the shift): phase-2
+  first pass read terracotta (whole-body ember emissive 0.28–0.42 + orange coils) → veins #a8401a 0.13±0.07, coils
+  darker (black-bronze, gold bands, emissive #4a1a06 .22): now bronze/bone armour + black-gold coil vs the green hall.
+  Morvane grade now scene .55/.5/.52 desat .8 rim #ffa844 ×1.8 key #ffc080 ×0.72 amb #6a5040 .26. 0 errors.
+- S8 checkpoint C (views 7): r8/final (dom MAX 32): s5 ratio 1.55 vis .99, s4 1.56 vis .99, s2 1.59 vis .98, 0 errors.
+  grid r8/final/grid.png: Morvane dark bronze + gold rim/key clearly separate from the green hall (t4, t15); captains
+  crimson on sand OK; s4 t15 was a knockdown under the title card (Varkhul change not visually judged). Next: perfbench.
+- S8 DONE (views 7): perfbench r8/perf --baseline HEAD boss: s5 A/B 1.005 [0, 1.175] est 10.56 ms, s4 1.084 [.885, 1.205]
+  est 11.21 ms (CI spans 1; cand includes other agents' WIP), newProg 0 both → the grade adds no programs/relinks.
+  NEW tools/scenarios/boss_phase2.mjs (HP → 52 %, shots p1/p2_6/p2_10/p2_16). progress --status built --shot
+  r8/final/grid.png. NEXT: Varkhul visual check on a non-knockdown still; coils (boss.body, no character look) still
+  take the lime point lights; Gorrim monolith occlusion (S7) unchanged.

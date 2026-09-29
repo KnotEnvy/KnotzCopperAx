@@ -382,10 +382,54 @@ export class CrowdDirector {
     if (!t || !Number.isFinite(t.x) || this.noEntryLanes) return t;
     const g = this.game, z = t.z ?? e.pos.z;
     const vr = viewRange(g, z), mid = (vr.xMin + vr.xMax) / 2;
-    const side = Math.sign(e.pos.x - mid) || 1, inward = -side;
+    let side = Math.sign(e.pos.x - mid) || 1, inward = -side;
     // Only generic off-screen walk-ins: scripted set-piece entrances (climbs over a wall, boss adds) keep their marks.
     if (e.kind === 'boss' || (e.pos.x > vr.xMin + 0.2 && e.pos.x < vr.xMax - 0.2)) return t;
     t.lane = true; // generic walk-in: the brain may take over as soon as it is well inside the frame
+    // r7 arrival rhythm. (1) Vanguard: the first foe to arrive while nobody is on the hero goes straight at them
+    // (brain rushes in with the token, no queueing) — a new wave engages within a beat instead of loitering at the
+    // edge. If the hero stands at the far end of the frame, the vanguard comes in from the hero's side (GA: foes pour
+    // in from both edges). (2) Everyone else joins a per-side arrival queue (0.55–0.95 s apart, whatever the asset
+    // loader did: a stalled load releases a whole wave on one tick) with its own walk speed and gait phase.
+    const now = g.tick, h = this.targetFor(e);
+    const vOk = this._vanguard && this._vanguard.until > now && (() => { const o = g.world.byId.get(this._vanguard.id); return o && o.alive && !o.removed; })();
+    let van = !!(h && e.brain && e.brain.P && !this.noVanguard && !vOk && !this.engagedOn(h, e));
+    if (van) {
+      // Another fighter already walking in on this side goes first (a vanguard spawned behind it would run through it).
+      let lead = null, ld = Infinity;
+      for (const o of g.world.query({ team: 'enemies' })) {
+        if (o === e || o.removed || !o.alive || !o.brain || !o.brain.P || !(o.fsm && o.fsm.is('enter')) || !o.enterTarget || !o.enterTarget._laned || !o.enterTarget.lane || o.enterTarget.delay > 0 || o.vanguard) continue;
+        if ((Math.sign(o.pos.x - mid) || 1) !== side) continue;
+        const d = Math.abs(o.pos.x - mid); if (d < ld) { ld = d; lead = o; }
+      }
+      if (lead) {
+        lead.vanguard = now; this._vanguard = { id: lead.id, until: now + 240 };
+        Object.assign(lead.enterTarget, { run: true, spMul: 1.45, _gait: false });
+        this.stats.vanguards = (this.stats.vanguards || 0) + 1; this.stats.vanPromote = (this.stats.vanPromote || 0) + 1;
+        van = false;
+      }
+    }
+    if (van) {
+      const far = side > 0 ? vr.xMax - h.pos.x : h.pos.x - vr.xMin, near = side > 0 ? h.pos.x - vr.xMin : vr.xMax - h.pos.x;
+      if (!this.noFlip && far > 8 && near < far * 0.5) {
+        const inset = side > 0 ? vr.xMax - t.x : t.x - vr.xMin, off = side > 0 ? e.pos.x - vr.xMax : vr.xMin - e.pos.x;
+        side = -side; inward = -side;
+        e.pos.x = side > 0 ? vr.xMax + off : vr.xMin - off;
+        t.x = side > 0 ? vr.xMax - inset : vr.xMin + inset;
+        e.setFacing(-side);
+        this.stats.entryFlip = (this.stats.entryFlip || 0) + 1;
+      }
+      e.vanguard = now; this._vanguard = { id: e.id, until: now + 240 };
+      t.run = true; t.spMul = 1.45; t.delay = 0;
+      const q = (this._entryQ = this._entryQ || {}); q[side] = Math.max(q[side] ?? -1e9, now + this.game.rng.int(34, 56));
+      this.stats.vanguards = (this.stats.vanguards || 0) + 1;
+    } else {
+      const q = (this._entryQ = this._entryQ || {});
+      const delay = Math.max(0, (q[side] ?? -1e9) - now);
+      q[side] = now + delay + this.game.rng.int(34, 56);
+      t.delay = delay; t.delay0 = delay; t.spMul = this.game.rng.range(0.86, 1.1);
+      if (delay) this.stats.entryDelay = (this.stats.entryDelay || 0) + 1;
+    }
     const xs = [];
     for (const o of g.world.query({ team: 'enemies' })) {
       if (o === e || o.removed || !o.alive || o.pos.y > 0.8) continue;
@@ -432,9 +476,20 @@ export class CrowdDirector {
     for (const o of g.world.query({ team: 'enemies' })) {
       if (o !== e && !o.removed && o.fsm && o.fsm.is('enter') && Math.sign(o.pos.x - mid) === side && Math.abs(o.pos.x - mid) > (vr.xMax - vr.xMin) / 2 - 1.5) ahead++;
     }
-    if (ahead) { e.pos.x += side * Math.min(3, ahead) * 1.3; this.stats.entryStagger = (this.stats.entryStagger || 0) + 1; }
+    if (ahead && !t.delay && !t.run) { e.pos.x += side * Math.min(3, ahead) * 1.3; this.stats.entryStagger = (this.stats.entryStagger || 0) + 1; }
     this.stats.entryLanes = (this.stats.entryLanes || 0) + 1;
     return t;
+  }
+
+  /** r7: is some foe other than `except` already fighting hero t (token holder, mid-swing, or standing in control
+   *  within 3.4 m of it)? No → the next arrival is the wave's vanguard. */
+  engagedOn(t, except) {
+    if (this.committed(t, except).length) return true;
+    for (const o of this.game.world.query({ team: 'enemies' })) {
+      if (o === except || o.removed || !o.alive || o.kind === 'mount' || !(o.brain && o.brain.P) || (o.fsm && o.fsm.is('enter', 'dead'))) continue; // fighters only (a thief near the hero isn't a fight)
+      if (o.aiTarget === t && Math.abs(o.pos.x - t.pos.x) < 3.4 && Math.abs(o.pos.z - t.pos.z) < 1.6) return true;
+    }
+    return false;
   }
 
   /** r5b: an entering foe with another body in its screen column just ahead holds back (walks in single file, then

@@ -37,6 +37,10 @@ export default {
   downTicks: 60, getupTicks: 34, getupInvuln: 40,
   phases: [{ at: 0.5 }],
   element: 'earth',
+  // r6 (critic r5: jade armour + lime braziers + lime stage rim = a dark green mass lost in the throne hall): his own
+  // light rig — scene light darkened + desaturated (the lime braziers no longer tint him), a warm gold/ember key and
+  // rim that light ONLY him (per-material uniforms, _look.js bossGrade). Phase 2 pushes handle.k up (script).
+  grade: { scene: [0.55, 0.5, 0.52], desat: 0.8, rim: '#ffa844', rimMul: 1.8, key: '#ffc080', keyMul: 0.72, amb: ['#6a5040', 0.26] },
   dyingAnim: 'hit_high',
   // placeholder rig until boss_morvane.glb exists
   weapon: 'greatsword',

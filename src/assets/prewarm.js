@@ -331,6 +331,21 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
   // FIRST raster — traced 0.15–0.9 s of CrGpuMain raster flush right after the curtain lifted. Show both cards here,
   // under the curtain (same text → the lettering images are decoded too), let the settle loop below absorb the raster,
   // then remove them; the real cards reuse the compiled Skia programs.
+  // perf-1650 r4: BEFORE the HUD warm below — the portrait <img> is new DOM content too: captured after the warm it
+  // was first rasterised when the HUD appeared at the stage-1 fight start (traced: a 373 ms CrGpuMain
+  // RendererRasterWorker flush + a 211 ms one = the 1.0 + 0.6 s realtime-bench gaps, stage 1 only — once per page).
+  // HUD portraits (ui/portraits.js) render each hero's head once per page with a synchronous float readback — a
+  // GPU flush + its own fog-less program variants. Do it now, behind the curtain, instead of 0.5 s into the stage.
+  try {
+    const hud = g.ui && g.ui.hud;
+    if (hud && hud.portraits && hud.setPortrait) {
+      const P = await import('../ui/portraits.js');
+      for (const h of g.world.query({ kind: 'hero', alive: false })) {
+        const hid = h.typeId || (h.def && h.def.id);
+        if (hid && !hud.portraits.has(hid)) { const url = P.capturePortrait(g, h); if (url) hud.setPortrait(hid, url); }
+      }
+    }
+  } catch (e) { reportError('prewarm.portrait', e); }
   const warmCards = [];
   try {
     const ui = g.ui;
@@ -354,6 +369,23 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
   const potWas = [];
   let potUnlock = null;
   try { potUnlock = g.magic && g.magic.lock ? g.magic.lock() : null; for (const h of g.world.query({ kind: 'hero' })) { potWas.push([h, h.pots]); h.pots = 9; } } catch (e) { /* optional */ }
+  // r4: the HUD player panels were still EMPTY during this settle (no life blocks / magic tiers / pot pips built: the
+  // panel fills on the first hud.render that sees the session hero) → the stage-1 fight start rasterised all of it
+  // for the first time: 26 new Skia programs = 52 D3DCompile, 1.4 s of GPU-process stall (fresh-browser trace
+  // tools/perf-freshtrace.mjs). Feed the HUD the stage's heroes and render it twice (pots 0 → 9: 'full' + 'pop' pips,
+  // 'ready' tiers) so the settle below rasterises the finished panel.
+  const hudWarm = g.ui && g.ui.hud && g.ui.hud.render && g.ui.hud._playerData ? g.ui.hud : null;
+  if (hudWarm) {
+    try {
+      const pd = hudWarm._playerData;
+      hudWarm._playerData = function (i) { const d = pd.call(this, i); if (d && d.hero) return d; const hr = g.world.query({ kind: 'hero' }).find((x) => (x.playerIndex ?? 0) === i); return hr ? { hero: hr, lives: 3, score: 0, cont: -1 } : d; };
+      const hs = g.world.query({ kind: 'hero' });
+      for (const h of hs) h.pots = 0;
+      hudWarm.render(1 / 60);
+      for (const h of hs) h.pots = 9;
+      hudWarm.render(1 / 60);
+    } catch (e) { reportError('prewarm.hud', e); }
+  }
   const s0 = performance.now();
   { let ok = 0, last = performance.now();
     while ((ok < 12 || (warmCards.length && performance.now() - s0 < 1000)) && performance.now() - s0 < 15000) { // cards: let the 0.7 s wipe finish
@@ -361,7 +393,11 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
       const now = performance.now(); ok = now - last < 34 ? ok + 1 : 0; last = now;
     } }
   rep.settleMs = Math.round(performance.now() - s0);
+  // r4: what the HUD warm actually rasterised (the first real fight frame used to raster the life blocks, magic tiers and
+  // pot pips for the first time → 26 Skia programs / 1.4 s of D3DCompile in the GPU process at the stage-1 fight start)
+  try { const P0 = g.ui && g.ui.hud && g.ui.hud.panels && g.ui.hud.panels[0]; if (P0) rep.hud = { empty: P0.el.classList.contains('empty'), blocks: P0.blocks.length, tiers: P0.tierEls.length, pots: P0.potEls.length, on: g.ui.hud.el.classList.contains('on') }; } catch (e) { /* diagnostics only */ }
   for (const [h, n] of potWas) h.pots = n;
+  if (hudWarm) { try { delete hudWarm._playerData; for (const P of hudWarm.panels || []) for (const el of P.potEls || []) el.classList.remove('pop'); } catch (e) { /* ignore */ } }
   if (potUnlock) potUnlock();
   for (const el of warmCards) {
     if (el === warmCards.stageCard && g.ui && g.ui._card === el) { el.dataset.warm = '1'; el.dataset.t = '0'; el.dataset.life = '60'; el.classList.remove('in'); el.style.opacity = '0'; continue; } // kept for UI.card() reuse
@@ -371,18 +407,6 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
   if (warmCards.go) { try { warmCards.go.go(false); } catch (e) { /* ignore */ } }
   if (warmCards.hud) { try { warmCards.hud.show(false); } catch (e) { /* ignore */ } }
   if (g.ui) { if (warmCards.includes(g.ui._card) && g.ui._card !== warmCards.stageCard) g.ui._card = null; if (warmCards.includes(g.ui._boss)) g.ui._boss = null; }
-  // HUD portraits (ui/portraits.js) render each hero's head once per page with a synchronous float readback — a
-  // GPU flush + its own fog-less program variants. Do it now, behind the curtain, instead of 0.5 s into the stage.
-  try {
-    const hud = g.ui && g.ui.hud;
-    if (hud && hud.portraits && hud.setPortrait) {
-      const P = await import('../ui/portraits.js');
-      for (const h of g.world.query({ kind: 'hero', alive: false })) {
-        const hid = h.typeId || (h.def && h.def.id);
-        if (hid && !hud.portraits.has(hid)) { const url = P.capturePortrait(g, h); if (url) hud.setPortrait(hid, url); }
-      }
-    }
-  } catch (e) { reportError('prewarm.portrait', e); }
   // Audio: the offline pre-render of every SFX runs from the first user gesture; let it finish (capped).
   const a0 = performance.now();
   const au = g.audio;

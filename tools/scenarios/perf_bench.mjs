@@ -1,16 +1,34 @@
 // perf-1650: verifies the in-game benchmark (/?mode=bench) end to end — run with --realtime:
 //   node tools/capture.mjs --realtime --url "/?mode=bench&stages=1&secs=5" --scenario tools/scenarios/perf_bench.mjs --out ...
 // Waits for the run to finish (window.__BENCH.running === false), logs the results and shoots the results card.
+//
+// r4 EXCLUSIVE (default): the multi-second bench freezes QA saw (S3 combat 6 s, S1 2 s) were a SECOND headless game
+// page — another agent's capture in the other slot — sharing the 4 GB GPU and the CPU (quiet run: no stall > 1.1 s).
+// So this scenario first takes the OTHER capture slot too (tools/lib/locks.mjs; waits for the running capture to
+// finish, max PB_EXCL_WAIT s, default 900), then reloads the page so the bench starts on a machine with no other
+// headless game. PB_EXCLUSIVE=0 skips it. The log line says `exclusive: true|false` — a non-exclusive card is not a
+// measurement of the game.
+import { acquire } from '../lib/locks.mjs';
+
 export default async function (api) {
   const { page, log, shot } = api;
+  let release = null;
+  if (process.env.PB_EXCLUSIVE !== '0') {
+    try {
+      release = await acquire('capture', { slots: Number(process.env.KCA_CAPTURE_SLOTS || 2), waitMaxMs: Number(process.env.PB_EXCL_WAIT || 900) * 1000, info: { what: 'perf_bench exclusive (2nd slot)', owner: 'perf-1650' } });
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.__KCA && window.__KCA.ready, null, { timeout: 180000 });
+    } catch (e) { log('exclusive slot not taken (' + e.message + ') — results are contended'); release = null; }
+  }
   const t0 = Date.now();
-  while (Date.now() - t0 < 420000) {
+  while (Date.now() - t0 < 600000) {
     const s = await page.evaluate(() => (window.__BENCH ? { running: window.__BENCH.running, n: window.__BENCH.results.length, err: window.__BENCH.error || null } : null));
     if (s && !s.running) break;
     await page.waitForTimeout(2000);
   }
   const B = await page.evaluate(() => window.__BENCH && { results: window.__BENCH.results, error: window.__BENCH.error || null, card: !!document.querySelector('.kca-bench') });
-  log('bench: ' + JSON.stringify(B));
+  if (release) release();
+  log('bench: ' + JSON.stringify({ exclusive: !!release, ...B }));
   await page.waitForTimeout(800);
   await shot('bench_card');
 }

@@ -2,8 +2,8 @@
   "id": "perf-1650",
   "title": "Performance: GTX 1650 Ti — hitches + 60 fps",
   "wave": "C",
-  "status": "critic",
-  "iter": 3,
+  "status": "building",
+  "iter": 4,
   "score": 6.7,
   "verdict": "FAIL",
   "gap": "Realtime /?mode=bench still freezes for seconds mid-fight with 0 program links, no DRS change and no heap drop: S3 combat 6080 ms spike (1%-low 6966.7 ms), S1 combat 2195 ms (1%-low 811 ms). Find and remove the stall (trace the S3 combat window at t~196 s of a 5-stage run) until every card cell's 1%-low is under 100 ms",
@@ -44,5 +44,5 @@
     }
   ],
   "created": "2026-09-27T13:16:26.205Z",
-  "updated": "2026-09-28T21:13:15.140Z"
+  "updated": "2026-09-28T21:21:35.979Z"
 }

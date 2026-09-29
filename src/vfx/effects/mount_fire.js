@@ -6,10 +6,10 @@
 //        fire licks + warm floor glow under the far half, EMBERS, dark SMOKE tail, a warm point-light pulse.
 //   { type: 'breath_start', from, to, gy }   ignition flash in the jaws + a ground SCORCH decal with a burning rim
 //   { type: 'breath_end', from, to }         last gasp: smoke puffing from the jaws, lingering embers
-//   { type: 'ball', pos, dir, t }            one tick of a fireball in flight (churning orb + flame-tongue trail,
-//                                            ember drips, smoke wake, light)
-//   { type: 'ball_burst', pos, dir, gy }     fireball impact: comic burst, expanding fire orbs, radial tongues,
-//                                            ground fire + scorch, sparks, embers, smoke, ground ring
+//   { type: 'ball', pos, dir, gy, body }     one tick of a fireball in flight: body = the FireballMesh (shaped comet,
+//                                            see makeFireballMesh) + heat halo, floor glow, tongues, embers, smoke, light
+//   { type: 'ball_burst', pos, dir, gy, body } impact: body swells into an eroding fire sphere that cools to smoke +
+//                                            core flash, tongues, sparks, embers, dark smoke, ground fire, scorch, shake
 //   (no type) = hit spark route (`hit.spark: 'mount_fire'`): hit_spark(fire) + flames licking the target's body.
 // All counts scale with vfx.scale (quality=low halves). Budget: ~60 live shape quads while breathing (1 draw call).
 import * as THREE from 'three';
@@ -127,6 +127,147 @@ function driveCone(vfx, cone, F, ux, uy, uz, L, reach, k, owner) {
   }
 }
 
+// ---------------------------------------------------------------- FireballMesh: the Cinderwyrm fireball's shaped body
+// Same tube topology as the cone (x 0..1 along the body, rings bunched at the front), shaped in the vertex shader as a
+// COMET: closed hemispherical head (radius uR) at x=0 tapering into a licking, wobbling tail (uLen m) that lifts with
+// heat. uB blends it into the impact EXPLOSION: a lumpy sphere (radius uRb) around the head centre. Fragment = the
+// cone's flow-stretched fbm erosion (head solid, tail dissolves into tongues) + view-facing heat: white-hot core ->
+// yellow -> orange -> dark-red rim -> soot; uAge erodes + cools it into a dark smoke ball. Premultiplied 'over' blend.
+const BALL_VERT = /* glsl */`
+uniform float uTime, uLen, uR, uB, uRb, uAge, uSeed;
+varying vec2 vUv;
+varying float vFacing, vT;
+#include <fog_pars_vertex>
+void main() {
+  vUv = uv;
+  float x = position.x, ang = uv.y * 6.2831853;
+  vec2 rad = position.yz;
+  // comet: hemispherical head + tapering tail
+  float s = x * uLen;
+  float t = clamp((s - uR) / max(0.01, uLen - uR), 0.0, 1.0);
+  float r = s < uR ? sqrt(max(0.0, uR * uR - (uR - s) * (uR - s))) : uR * pow(1.0 - t, 1.1);
+  r *= 1.0 + (0.06 + 0.4 * t) * sin(s * 5.5 - uTime * 19.0 + ang * 2.0 + uSeed) + 0.18 * t * sin(s * 9.0 - uTime * 27.0 - ang * 3.0);
+  vec3 pc = vec3(s, rad * r);
+  pc.y += t * t * uR * 1.1 + sin(s * 3.2 - uTime * 13.0 + uSeed) * 0.12 * t;
+  pc.z += cos(s * 2.7 - uTime * 11.0) * 0.1 * t;
+  vec3 nc = s < uR ? vec3(s - uR, rad * r) / max(0.001, uR) : vec3(0.0, rad);
+  // explosion: lumpy expanding sphere around the head centre, rising as it burns out
+  float th = x * 3.14159265;
+  float rb = uRb * (1.0 + 0.2 * sin(ang * 3.0 + x * 9.0 + uTime * 5.0 + uSeed) + 0.12 * sin(ang * 5.0 - x * 13.0 - uTime * 7.0));
+  vec3 ps = vec3(uR - rb * cos(th), rad * rb * sin(th));
+  ps.y += uAge * uRb * 0.55;
+  vec3 ns = vec3(-cos(th), rad * sin(th));
+  vec3 p = mix(pc, ps, uB);
+  vT = mix(t, 0.2, uB);
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  vec3 n = normalize(normalMatrix * normalize(mix(nc, ns, uB)));
+  vFacing = abs(dot(n, normalize(-mv.xyz)));
+  gl_Position = projectionMatrix * mv;
+  vec4 mvPosition = mv;
+  #include <fog_vertex>
+}`;
+const BALL_FRAG = /* glsl */`
+uniform float uTime, uK, uSeed, uI, uLen, uAge, uB;
+varying vec2 vUv;
+varying float vFacing, vT;
+#include <common>
+#include <fog_pars_fragment>
+${NOISE}
+vec3 fireRamp(float h) {
+  vec3 soot = vec3(0.07, 0.03, 0.02), red = vec3(0.62, 0.06, 0.012), ora = vec3(1.0, 0.32, 0.03), yel = vec3(1.0, 0.64, 0.15), hot = vec3(1.0, 0.95, 0.78);
+  if (h < 0.24) return mix(soot, red, h / 0.24);
+  if (h < 0.5) return mix(red, ora, (h - 0.24) / 0.26);
+  if (h < 0.78) return mix(ora, yel, (h - 0.5) / 0.28);
+  return mix(yel, hot, (h - 0.78) / 0.22);
+}
+void main() {
+  float u = vT, f = vFacing, sx = vUv.x * uLen;
+  float n1 = vfxFbm(vec2(sx * 1.4 - uTime * 4.8, vUv.y * 7.0) + uSeed);
+  float n2 = vfxFbm(vec2(sx * 3.6 - uTime * 9.5, vUv.y * 13.0 + 5.0) + uSeed * 1.7);
+  float n = clamp((n1 * 0.6 + n2 * 0.4 - 0.5) * 1.8 + 0.5, 0.0, 1.0);
+  float dens = f * 1.75 - (1.0 - n) * (0.5 + u * 2.0) - uAge * uAge * 1.4;
+  dens = smoothstep(0.0, 0.22, dens);
+  float a = dens * uK;
+  if (a < 0.004) discard;
+  float heat = clamp(f * f * f * (1.2 - u * 1.6) + (n - 0.5) * 0.75 - (1.0 - dens) * 0.35 - uAge * 1.05
+                     + uB * max(0.0, 0.35 - uAge) * 1.6 * f, 0.0, 1.0);          // explosion starts white-hot
+  vec3 col = fireRamp(heat) * mix(0.4, 1.4, heat * heat) * uI;
+  col *= mix(0.45, 1.0, smoothstep(0.15, 0.55, f));          // dark-red smouldering rim
+  float occ = mix(0.95, 0.35, heat);
+  gl_FragColor = vec4(col * a, a * occ);
+  ${FOG_ADDITIVE}
+}`;
+let _ballGeo = null;
+function ballGeo() {
+  if (_ballGeo) return _ballGeo;
+  const SX = 26, SA = 20, pos = [], uv = [], idx = [];
+  for (let i = 0; i <= SX; i++) for (let j = 0; j <= SA; j++) {
+    const x = Math.pow(i / SX, 1.55), a = (j / SA) * Math.PI * 2;   // rings bunched at the head
+    pos.push(x, Math.cos(a), Math.sin(a)); uv.push(x, j / SA);
+  }
+  for (let i = 0; i < SX; i++) for (let j = 0; j < SA; j++) {
+    const a = i * (SA + 1) + j, b = a + SA + 1;
+    idx.push(a, a + 1, b, b, a + 1, b + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(1, 0, 0), 3);
+  return (_ballGeo = g);
+}
+export const FIREBALL_R = 0.38, FIREBALL_LEN = 2.5;
+/** A beast's fireball body (one per Cinderwyrm: one fireball in flight). Add it under the beast's body so stage prewarm
+ *  links its program (it hides itself after its first draw); Fireball actors borrow it via fireballAttach(). */
+export function makeFireballMesh() {
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: BALL_VERT, fragmentShader: BALL_FRAG, fog: true, transparent: true, depthWrite: false, side: THREE.FrontSide,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uK: { value: 0 }, uSeed: { value: 0 }, uI: { value: 1 },
+      uLen: { value: FIREBALL_LEN }, uR: { value: FIREBALL_R }, uB: { value: 0 }, uRb: { value: FIREBALL_R }, uAge: { value: 0 } }]),
+  });
+  const m = new THREE.Mesh(ballGeo(), mat);
+  m.name = 'mount_fireball'; m.frustumCulled = false; m.renderOrder = 16; m.castShadow = false; m.receiveShadow = false;
+  m.onAfterRender = () => { if (!m.userData.live) m.visible = false; };
+  m.userData.seed = Math.random() * 10;
+  return m;
+}
+/** Put the fireball body on `parent` (the projectile's world-aligned view) flying toward dir (+-1): head centre at the
+ *  parent origin, tail streaming behind. fireballTick(mesh, time) animates it in flight. */
+export function fireballAttach(mesh, parent, dir) {
+  if (mesh.parent !== parent) { if (mesh.parent) mesh.parent.remove(mesh); parent.add(mesh); }
+  const d = dir >= 0 ? 1 : -1, U = mesh.material.uniforms;
+  mesh.position.set(d * FIREBALL_R, 0, 0); mesh.rotation.set(0, d > 0 ? Math.PI : 0, 0);
+  U.uB.value = 0; U.uAge.value = 0; U.uRb.value = FIREBALL_R; U.uK.value = 1; U.uI.value = 1; U.uSeed.value = mesh.userData.seed;
+  mesh.visible = true; mesh.userData.live = true;
+  mesh.userData.token = (mesh.userData.token | 0) + 1;
+}
+export function fireballTick(mesh, time) {
+  const U = mesh.material.uniforms;
+  U.uTime.value = time; U.uI.value = 1 + 0.12 * Math.sin(time * 37);
+}
+/** Park the body (projectile expired without an impact). */
+export function fireballHide(mesh) { mesh.visible = false; mesh.userData.live = false; mesh.userData.token = (mesh.userData.token | 0) + 1; }
+const _wp = new THREE.Vector3();
+/** Impact: the body leaves the projectile and swells into a lumpy fire ball that erodes + cools into dark smoke. */
+function fireballExplode(vfx, mesh) {
+  mesh.getWorldPosition(_wp);
+  const q = mesh.rotation.y;
+  if (mesh.parent) mesh.parent.remove(mesh);
+  vfx.group.add(mesh); mesh.position.copy(_wp); mesh.rotation.set(0, q, 0);
+  const token = mesh.userData.token, U = mesh.material.uniforms;
+  mesh.visible = true; mesh.userData.live = true;
+  vfx.emitter(0.62, (t) => {
+    if (mesh.userData.token !== token) return false;              // a new fireball took the body over
+    const e = 1 - Math.pow(1 - Math.min(1, t * 1.6), 3);
+    U.uTime.value = vfx.game.time || 0;
+    U.uB.value = Math.min(1, t * 14);
+    U.uRb.value = FIREBALL_R + (1.25 - FIREBALL_R) * e;
+    U.uAge.value = t;
+    U.uI.value = 1.5 - 0.6 * t;
+    U.uK.value = t < 0.8 ? 1 : Math.max(0, (1 - t) / 0.2);
+    if (t >= 0.999) { mesh.visible = false; mesh.userData.live = false; }
+    return true;
+  });
+}
 
 const HOT = [1.0, 0.82, 0.45], YEL = [1.0, 0.52, 0.07], ORA = [0.95, 0.24, 0.015], RED = [0.6, 0.04, 0.005];
 const c = (rgb, a) => [rgb[0], rgb[1], rgb[2], a];
@@ -223,52 +364,64 @@ function breathEnd(vfx, o) {
 }
 
 function ball(vfx, o) {
-  const r = vfx.rng, p = o.pos, d = o.dir >= 0 ? 1 : -1, tick = vfx.game.tick | 0;
-  // Body: churning orb with a hot core, a dimmer red halo, and a flame tongue streaming behind (tip trailing).
-  vfx.shape.emit({ shape: 'orb', pos: [p.x, p.y, p.z], size: [1.0, 1.0], life: 0.034, rot: r.range(0, 6.28), color: [c(YEL, 1), c(ORA, 0.8)], intensity: 1.25,
-    p0: [0.58, 0.9, 5, 1.0], seed: flow(vfx, 0.6), occ: 0.35 });
-  vfx.shape.emit({ shape: 'glow', pos: [p.x, p.y, p.z], size: [1.7, 1.7], life: 0.034, color: [c(ORA, 1), c(RED, 0.6)], intensity: 0.35, p0: [2.0, 0.2] });
-  const Lt = 1.9;
-  vfx.shape.emit({ shape: 'flame', mode: 'axial', pos: [p.x - d * Lt * 0.36, p.y + 0.04, p.z], dir: [-d, 0.06, 0], size: [Lt, 1.1], life: 0.034,
-    color: [c(YEL, 1), c(RED, 0.5)], intensity: 1.1, p0: [0.75, 1.1, 2, 0.5], seed: flow(vfx, 0.5, 0.3), occ: 0.25 });
-  // Wake: fire puffs shed behind, turning red and fading; embers drip; smoke.
-  // two overlapping puffs per tick (one half a tick back along the path) so the wake is a continuous plume, not beads
-  for (let i = 0; i < 2; i++) vfx.shape.emit({ shape: 'orb', pos: [p.x - d * (0.2 + i * 0.1), p.y + r.range(-0.08, 0.08), p.z], vel: [-d * r.range(0.3, 1.0), r.range(0.3, 0.9), r.range(-0.3, 0.3)], drag: 2,
-    size: [0.85, 0.85], grow: [0.7, 1.7], ease: 'out', life: r.range(0.24, 0.34), rot: r.range(0, 6.28), color: [c(ORA, 0.85), c(RED, 0)], intensity: 0.55, p0: [0.6, 1.1, 3, 0.2], p1: [0.7, 1.4, 3, 0], seed: r.range(0, 1), occ: 0.45 });
-  if (r.range(0, 1) < 0.8 * vfx.scale + 0.2) vfx.add.emit({ pos: [p.x - d * 0.2, p.y - 0.1, p.z], vel: [-d * r.range(0.5, 2), r.range(-0.5, 1.5), r.range(-0.8, 0.8)], life: r.range(0.4, 0.8),
+  const r = vfx.rng, p = o.pos, d = o.dir >= 0 ? 1 : -1, tick = vfx.game.tick | 0, gy = o.gy ?? 0;
+  if (!o.body) {
+    // fallback (no FireballMesh): churning orb + trailing flame quad
+    vfx.shape.emit({ shape: 'orb', pos: [p.x, p.y, p.z], size: [1.0, 1.0], life: 0.034, rot: r.range(0, 6.28), color: [c(YEL, 1), c(ORA, 0.8)], intensity: 1.25,
+      p0: [0.58, 0.9, 5, 1.0], seed: flow(vfx, 0.6), occ: 0.35 });
+    vfx.shape.emit({ shape: 'flame', mode: 'axial', pos: [p.x - d * 0.7, p.y + 0.04, p.z], dir: [-d, 0.06, 0], size: [1.9, 1.1], life: 0.034,
+      color: [c(YEL, 1), c(RED, 0.5)], intensity: 1.1, p0: [0.75, 1.1, 2, 0.5], seed: flow(vfx, 0.5, 0.3), occ: 0.25 });
+  }
+  // heat halo just around the head (thin, so the shaped body carries the read) + warm pool of light on the floor under it
+  vfx.shape.emit({ shape: 'glow', pos: [p.x + d * 0.05, p.y, p.z], size: [1.35, 1.35], life: 0.034, color: [c(ORA, 1), c(RED, 0)], intensity: 0.3, p0: [2.4, 0.2] });
+  vfx.shape.emit({ shape: 'glow', mode: 'plane', pos: [p.x - d * 0.35, gy + 0.03, p.z], dir: [1, 0, 0], size: [2.6, 1.3], life: 0.034,
+    color: [c(ORA, 1), c(RED, 0.3)], intensity: 0.55, p0: [1.6, 0.3] });
+  // Wake: sparse licking tongues shed off the tail, ember drips, a thin rising dark smoke thread.
+  if ((tick % 3) === 0) {
+    const s = r.range(0.9, 1.8), up = r.range(-0.05, 0.25);
+    vfx.shape.emit({ shape: 'flame', mode: 'axial', pos: [p.x - d * s, p.y + up + 0.1, p.z + r.range(-0.1, 0.1)], dir: [-d * 0.55, 0.85, 0], vel: [-d * 0.6, 1.2, 0], drag: 2,
+      size: [r.range(0.4, 0.6), 0.28], grow: [0.7, 1.0], growY: [1, 0.6], ease: 'out', life: r.range(0.14, 0.2), color: [c(ORA, 1), c(RED, 0)], intensity: 0.7,
+      p0: [0.7, 0.9, 2.2, 0.5], seed: r.range(0, 1), occ: 0.5 });
+  }
+  if (r.range(0, 1) < 0.8 * vfx.scale + 0.2) vfx.add.emit({ pos: [p.x - d * r.range(0.3, 1.2), p.y + r.range(-0.15, 0.2), p.z], vel: [-d * r.range(0.5, 2), r.range(-0.5, 1.5), r.range(-0.8, 0.8)], life: r.range(0.4, 0.8),
     size: [0.04, 0.012], color: ['#ffe0a0', '#ff4010'], intensity: 3.4, shape: 'ember', gravity: 4, drag: 1.2 });
-  if ((tick & 1) === 0) vfx.alpha.emit({ pos: [p.x - d * 0.8, p.y + 0.1, p.z], vel: [-d * 0.4, r.range(0.6, 1.1), 0], life: r.range(0.7, 1.0), size: [0.3, 0.9],
-    color: [[0.12, 0.1, 0.09, 0.45], [0.08, 0.07, 0.07, 0]], shape: 'smoke', drag: 1.2, rot: r.range(0, 6.28), spin: r.range(-0.6, 0.6), fadeIn: 0.2 });
-  if (vfx.light && tick % 4 === 0) vfx.light({ x: p.x, y: p.y, z: p.z + 0.4 }, { color: 0xff8030, intensity: 5, distance: 2.6, life: 0.1 });
+  if ((tick % 3) === 0) vfx.alpha.emit({ pos: [p.x - d * 2.0, p.y + 0.35, p.z], vel: [-d * 0.3, r.range(0.7, 1.2), 0], life: r.range(0.6, 0.9), size: [0.22, 0.65],
+    color: [[0.06, 0.05, 0.045, 0.5], [0.05, 0.045, 0.045, 0]], shape: 'smoke', drag: 1.2, rot: r.range(0, 6.28), spin: r.range(-0.6, 0.6), fadeIn: 0.25 });
+  if (vfx.light && tick % 4 === 0) vfx.light({ x: p.x, y: Math.max(gy + 0.5, p.y - 0.3), z: p.z + 0.4 }, { color: 0xff7a28, intensity: 5.5, distance: 2.6, life: 0.1 });
 }
 
 function ballBurst(vfx, o) {
   const r = vfx.rng, p = o.pos, d = o.dir >= 0 ? 1 : -1, gy = o.gy ?? 0;
-  impactBurst(vfx, p, { size: 2.6, spikes: 9, valley: 0.4, color: ['#ffd070', '#e0400c'], intensity: 1.5, life: 0.2 });
-  coreGlow(vfx, p, { size: 1.0, color: '#fff2c8', tail: '#ff9030', intensity: 1.8, life: 0.1, core: 0.8 });
-  for (let i = 0, N = cnt(vfx, 4); i < N; i++) {
-    vfx.shape.emit({ shape: 'orb', pos: [p.x + r.range(-0.25, 0.25), p.y + r.range(-0.2, 0.25), p.z + r.range(-0.2, 0.2)], vel: [r.range(-2, 2) + d * 1.2, r.range(0.5, 2.5), r.range(-1, 1)], drag: 3,
-      size: [1.1, 1.1], grow: [0.35, 1.9], ease: 'out', life: r.range(0.35, 0.5), delay: i * 0.03, rot: r.range(0, 6.28), color: [c(YEL, 1), c(RED, 0)], intensity: 1.0,
-      p0: [0.6, 0.8, 3, 0.9], p1: [0.75, 1.3, 3, 0], seed: r.range(0, 1), occ: 0.3 });
+  if (o.body) fireballExplode(vfx, o.body);                          // the shaped body swells + burns out into smoke
+  else impactBurst(vfx, p, { size: 2.6, spikes: 9, valley: 0.4, color: ['#ffd070', '#e0400c'], intensity: 1.5, life: 0.2 });
+  // hot core flash (short, small: the explosion mesh carries the size)
+  coreGlow(vfx, p, { size: 0.8, color: '#fff2c8', tail: '#ff8020', intensity: 1.7, life: 0.08, core: 0.8 });
+  // flame tongues licking out of the blast (upper half, curling up)
+  for (let i = 0, N = cnt(vfx, 5); i < N; i++) {
+    const a = (i / Math.max(1, N - 1)) * Math.PI * 0.9 + 0.15 + r.range(-0.15, 0.15), dx = Math.cos(a), dy = Math.sin(a) * 1.1 + 0.2, n = Math.hypot(dx, dy);
+    vfx.shape.emit({ shape: 'flame', mode: 'axial', pos: [p.x + dx / n * 0.7, p.y + dy / n * 0.7, p.z + 0.1], dir: [dx / n, dy / n, 0], vel: [dx / n * 2.6, dy / n * 2.6 + 0.8, 0], drag: 4,
+      size: [r.range(0.7, 1.05), 0.36], grow: [0.4, 1.05], growY: [1, 0.6], ease: 'out', life: r.range(0.2, 0.3), delay: 0.03, color: [c(ORA, 1), c(RED, 0)], intensity: 0.7,
+      p0: [0.65, 1.0, 2.4, 0.5], seed: r.range(0, 1), occ: 0.5 });
   }
-  for (let i = 0, N = cnt(vfx, 7); i < N; i++) {
-    const a = (i / N) * Math.PI + r.range(-0.2, 0.2), dx = Math.cos(a), dy = Math.sin(a) * 1.1 + 0.15, n = Math.hypot(dx, dy);
-    vfx.shape.emit({ shape: 'flame', mode: 'axial', pos: [p.x + dx / n * 0.45, p.y + dy / n * 0.45, p.z], dir: [dx / n, dy / n, 0], vel: [dx / n * 3, dy / n * 3, 0], drag: 4,
-      size: [r.range(0.8, 1.2), 0.45], grow: [0.4, 1.1], ease: 'out', life: r.range(0.22, 0.32), color: [c(YEL, 1), c(RED, 0)], intensity: 0.95, p0: [0.6, 1.2, 2.5, 0.6], seed: r.range(0, 1) });
-  }
-  sparkSpray(vfx, p, { x: d, y: 0.4, z: 0 }, { n: 14, speed: [6, 13], cone: 1.1, up: 0.5, color: ['#fff0c0', '#ff5010'], floor: gy });
+  sparkSpray(vfx, p, { x: d, y: 0.4, z: 0 }, { n: 12, speed: [6, 12], cone: 1.1, up: 0.5, color: ['#fff0c0', '#ff5010'], floor: gy });
   embers(vfx, p, { n: 12, dir: d, speed: [1, 4], up: [2, 5], spread: 2 });
-  smoke(vfx, { x: p.x, y: p.y, z: p.z }, { n: 5, color: [0.12, 0.1, 0.09], alpha: 0.55, size: [0.4, 1.4], rise: [0.8, 1.6], spread: 0.35, life: [1.0, 1.6] });
-  groundRing(vfx, p.x, gy, p.z, { radius: 1.6, color: ['#ffb050', '#c03010'], intensity: 0.6, life: 0.35 });
+  // dark smoke column rising out of the burn-out
+  smoke(vfx, { x: p.x, y: p.y + 0.3, z: p.z }, { n: 6, color: [0.06, 0.05, 0.045], alpha: 0.7, size: [0.5, 1.6], rise: [0.9, 1.7], spread: 0.45, life: [1.1, 1.8] });
   // Ground fire + scorch where it lands.
   for (let i = 0, N = cnt(vfx, 4); i < N; i++) {
-    const h = r.range(0.5, 0.95);
-    vfx.shape.emit({ shape: 'flame', mode: 'axial', pos: [p.x + r.range(-0.55, 0.55), gy + h * 0.45, p.z + r.range(-0.35, 0.35)], dir: [r.range(-0.15, 0.15), 1, 0],
-      size: [h, 0.45], grow: [0.3, 1.0], ease: 'out', life: r.range(0.45, 0.7), delay: 0.05 + i * 0.04, color: [c(YEL, 1), c(RED, 0)], intensity: 0.85, p0: [0.6, 1.2, 3, 0.6], seed: r.range(0, 1) });
+    const h = r.range(0.45, 0.85);
+    vfx.shape.emit({ shape: 'flame', mode: 'axial', pos: [p.x + r.range(-0.6, 0.6), gy + h * 0.45, p.z + r.range(-0.35, 0.35)], dir: [r.range(-0.15, 0.15), 1, 0],
+      size: [h, 0.42], grow: [0.3, 1.0], ease: 'out', life: r.range(0.45, 0.7), delay: 0.08 + i * 0.05, color: [c(YEL, 1), c(RED, 0)], intensity: 0.8, p0: [0.6, 1.2, 3, 0.6], seed: r.range(0, 1), occ: 0.5 });
   }
-  vfx.shapeLit.emit({ shape: 'disc', mode: 'plane', pos: [p.x, gy + 0.025, p.z], size: [1.9, 1.3], rot: r.range(0, 6.28), life: 3.0, ease: 'in',
-    color: [[0.045, 0.032, 0.026, 0.75], [0.045, 0.032, 0.026, 0]], p0: [1.3, 0, 0, 0] });
-  if (vfx.light) vfx.light({ x: p.x, y: Math.max(gy + 0.6, p.y), z: p.z + 0.5 }, { color: 0xff7a28, intensity: 6, distance: 2.6, life: 0.3 });
+  vfx.shapeLit.emit({ shape: 'disc', mode: 'plane', pos: [p.x, gy + 0.025, p.z], size: [2.1, 1.4], rot: r.range(0, 6.28), life: 3.2, ease: 'in',
+    color: [[0.04, 0.028, 0.022, 0.82], [0.04, 0.028, 0.022, 0]], p0: [1.3, 0, 0, 0] });
+  vfx.shape.emit({ shape: 'glow', mode: 'plane', pos: [p.x, gy + 0.03, p.z], dir: [1, 0, 0], size: [3.2, 2.0], life: 0.45, ease: 'out',
+    color: [c(ORA, 1), c(RED, 0)], intensity: 0.7, p0: [1.6, 0.3] });
+  vfx.shape.emit({ shape: 'crack', mode: 'plane', pos: [p.x, gy + 0.035, p.z], size: [1.5, 1.5], rot: r.range(0, 6.28), delay: 0.05, life: 1.2,
+    color: ['#ff8a30', '#a02008'], alpha: [1, 0], intensity: 0.6, p0: [0.5, 0.03, 0, 6], p1: [0.9, 0.04, 0, 6], seed: r.range(0, 1) });
+  const cam = vfx.game.cameraRig;
+  if (cam && cam.shake) cam.shake(0.18);
+  if (vfx.light) vfx.light({ x: p.x, y: Math.max(gy + 0.6, p.y), z: p.z + 0.5 }, { color: 0xff7a28, intensity: 6, distance: 2.6, life: 0.35 });
 }
 
 function hitLicks(vfx, o) {

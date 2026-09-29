@@ -4,11 +4,12 @@
   "wave": "B",
   "status": "critic",
   "iter": 4,
-  "score": 6.3,
+  "score": 5.8,
   "verdict": "FAIL",
-  "gap": "The ember eyeshadow/paint mask still runs as a visible diagonal reddish streak directly across both eyes at the eyelid/lash line, continuing from the left brow across the nose bridge and up over the right eyelid toward the temple (see progress/tmp/streak_crop.png, cropped from progress/shots/critic/hero-seraphine-r3/v_face/shot.png) -- it reads as a scar or dirt smear slashing across the eyes rather than subtle war-paint, and it now sits ON the eyes themselves (worse for face appeal than the r2 forehead band, which was fully fixed this round). Confine the mask strictly to the orbital socket above the lash line and below the brow -- it must never cross the eyelid or nose-bridge at eye height.",
+  "gap": "Face and hair appeal: faceted low-res face (hard jaw facets, puffy lips, small squinting asymmetric eyes) under a lumpy melted-clay hair cap with torn dangling flaps and noisy dotted texture; rebuild the hair as clean stylised clump shapes (swept crown, readable part, braid root) and resculpt the face planes (larger clear eyes, defined cheekbones and jaw, thinner shaped lips)",
   "note": "r2 release#4: sealed geometry (geom QA 0 boundary/non-manifold), UV folds fixed, face eyes w/ iris+lids (no pits), skinCheck 0 walk/light_1",
   "shots": [
+    "progress/shots/critic/hero-seraphine-r4/v_34/shot.png",
     "progress/shots/hero-seraphine/r4/v_face/shot.png",
     "progress/shots/critic/hero-seraphine-r3/v_34/shot.png",
     "progress/shots/hero-seraphine/r3b/v_face/shot.png",
@@ -17,6 +18,7 @@
     "progress/shots/critic/hero-seraphine-r1/v_34/shot.png"
   ],
   "clips": [
+    "progress/shots/critic/hero-seraphine-r4/e_walk/clip.mp4",
     "progress/shots/critic/hero-seraphine-r3/ingame/shot.png",
     "progress/shots/critic/hero-seraphine-r2/ingame/shot.png",
     "progress/shots/critic/hero-seraphine-r1/ingame/frame_0027.png"
@@ -45,8 +47,16 @@
       "verdict": "FAIL",
       "gap": "The ember eyeshadow/paint mask still runs as a visible diagonal reddish streak directly across both eyes at the eyelid/lash line, continuing from the left brow across the nose bridge and up over the right eyelid toward the temple (see progress/tmp/streak_crop.png, cropped from progress/shots/critic/hero-seraphine-r3/v_face/shot.png) -- it reads as a scar or dirt smear slashing across the eyes rather than subtle war-paint, and it now sits ON the eyes themselves (worse for face appeal than the r2 forehead band, which was fully fixed this round). Confine the mask strictly to the orbital socket above the lash line and below the brow -- it must never cross the eyelid or nose-bridge at eye height.",
       "shot": "progress/shots/critic/hero-seraphine-r3/v_34/shot.png"
+    },
+    {
+      "t": "2026-09-28T21:28:04.624Z",
+      "iter": 4,
+      "score": 5.8,
+      "verdict": "FAIL",
+      "gap": "Face and hair appeal: faceted low-res face (hard jaw facets, puffy lips, small squinting asymmetric eyes) under a lumpy melted-clay hair cap with torn dangling flaps and noisy dotted texture; rebuild the hair as clean stylised clump shapes (swept crown, readable part, braid root) and resculpt the face planes (larger clear eyes, defined cheekbones and jaw, thinner shaped lips)",
+      "shot": "progress/shots/critic/hero-seraphine-r4/v_34/shot.png"
     }
   ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-09-25T11:41:14.858Z"
+  "updated": "2026-09-28T21:28:04.624Z"
 }

@@ -3,12 +3,14 @@
   "title": "Thieves' Night camp + ending sequence",
   "wave": "C",
   "status": "critic",
-  "iter": 6,
-  "score": 6.83,
+  "iter": 7,
+  "score": 6.92,
   "verdict": "FAIL",
-  "gap": "Floating loot words escape the lane system into the HUD band: 2P hunt (progress/tmp/critic-bonus-camp-r6/p2/crop_pops.png) '+4 SACK BURST!' prints over Gorrim's score 0000072 and '-2 POTS' collides with the 'D HITS 2' combo counter, with '+3 SACK BURST!' and 'NYEH!' stacked beneath - 5 words in one corner, tiny letter-spaced serif at low contrast. Clamp pop lanes to a safe band below the HUD/combo rects (treat HUD boxes as occupied lanes), cap world words to 2 per burst, and make the loot word one bold high-contrast line ('+4 POTS') that reads in 1 s.",
+  "gap": "Spilled loot pots read as programmer art and bury the scrum: the kicked-out pots (src/game/pickups/pot.js, MeshStandardMaterial emissive #1a50ff x1.6) render as flat pale-blue unshaded blobs with no glass, liquid, spec or rim, each bigger than Gorrim's head, 4-6 of them parked on and in front of the fighters (progress/tmp/bonus-camp-c7/p2/zoom_pots.png, hunt_2.png). Make the spill pot the HUD's glass pot: ~0.6x size, dark-glass body with a lit blue liquid core + spec highlight + dark outline/rim, low emissive (<=0.4) so firelight shades it, and fan the spill behind/aside the kicked thief rather than onto the heroes.",
   "note": "r5: no magic at camp (cue), camera pinned on clearing (thieves ~15%), chunky sack bursts/pot arcs; 1P 3 stolen/10 recovered, 2P 5 stolen/22 recovered, 0 errors",
   "shots": [
+    "progress/tmp/bonus-camp-c7/p2/hunt_2.png",
+    "progress/shots/bonus-camp/r7/probe_2p/loot_2.png",
     "progress/tmp/critic-bonus-camp-r6/p2/hunt_mid.png",
     "progress/shots/bonus-camp/r6/clip_2p/sheet.png",
     "progress/shots/bonus-camp/r6/clip_1p/sheet.png",
@@ -37,6 +39,8 @@
     "progress/shots/bonus-camp/r1/sheet.png"
   ],
   "clips": [
+    "progress/tmp/bonus-camp-c7/p2/clip.mp4",
+    "progress/shots/bonus-camp/r7/clip_2p/clip.mp4",
     "progress/tmp/critic-bonus-camp-r6/p2/clip.mp4",
     "progress/shots/bonus-camp/r6/clip_2p/clip.mp4",
     "progress/shots/bonus-camp/r6/clip_1p/clip.mp4",
@@ -46,9 +50,7 @@
     "progress/shots/bonus-camp/r5/clip_2p.mp4",
     "progress/tmp/critic-bonus-camp-r4/burst2p/clip.mp4",
     "progress/shots/bonus-camp/r4/clip.mp4",
-    "progress/tmp/critic-bonus-camp-r3/2p/clip.mp4",
-    "progress/shots/bonus-camp/r3/clip.mp4",
-    "progress/tmp/critic-bonus-camp-r2/1p_clip/clip.mp4"
+    "progress/tmp/critic-bonus-camp-r3/2p/clip.mp4"
   ],
   "history": [
     {
@@ -106,8 +108,16 @@
       "verdict": "FAIL",
       "gap": "Floating loot words escape the lane system into the HUD band: 2P hunt (progress/tmp/critic-bonus-camp-r6/p2/crop_pops.png) '+4 SACK BURST!' prints over Gorrim's score 0000072 and '-2 POTS' collides with the 'D HITS 2' combo counter, with '+3 SACK BURST!' and 'NYEH!' stacked beneath - 5 words in one corner, tiny letter-spaced serif at low contrast. Clamp pop lanes to a safe band below the HUD/combo rects (treat HUD boxes as occupied lanes), cap world words to 2 per burst, and make the loot word one bold high-contrast line ('+4 POTS') that reads in 1 s.",
       "shot": "progress/tmp/critic-bonus-camp-r6/p2/hunt_mid.png"
+    },
+    {
+      "t": "2026-09-28T22:20:41.964Z",
+      "iter": 7,
+      "score": 6.92,
+      "verdict": "FAIL",
+      "gap": "Spilled loot pots read as programmer art and bury the scrum: the kicked-out pots (src/game/pickups/pot.js, MeshStandardMaterial emissive #1a50ff x1.6) render as flat pale-blue unshaded blobs with no glass, liquid, spec or rim, each bigger than Gorrim's head, 4-6 of them parked on and in front of the fighters (progress/tmp/bonus-camp-c7/p2/zoom_pots.png, hunt_2.png). Make the spill pot the HUD's glass pot: ~0.6x size, dark-glass body with a lit blue liquid core + spec highlight + dark outline/rim, low emissive (<=0.4) so firelight shades it, and fan the spill behind/aside the kicked thief rather than onto the heroes.",
+      "shot": "progress/tmp/bonus-camp-c7/p2/hunt_2.png"
     }
   ],
   "created": "2026-09-27T04:40:37.692Z",
-  "updated": "2026-09-28T14:54:52.628Z"
+  "updated": "2026-09-28T22:20:41.964Z"
 }

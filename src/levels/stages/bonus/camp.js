@@ -131,14 +131,14 @@ export function createCamp(game, env) {
     if (ev && ev.actor) S.live.delete(ev.actor);
     if (ev && ev.carried > 0 && (S.phase === 'hunt' || S.phase === 'wrap')) {
       S.escaped += ev.carried;
-      if (S.phase === 'hunt') { hud.toast('ESCAPED!'); if (ev.actor) hud.pop(`-${ev.carried}`, above(ev.actor, 1.1), 'lose', 'GOT AWAY'); }
+      if (S.phase === 'hunt') { hud.toast('ESCAPED!'); if (ev.actor) hud.pop(`-${ev.carried} ${ev.carried === 1 ? 'POT' : 'POTS'}`, above(ev.actor, 1.1), 'lose'); }
     }
   });
   // (r6: anchored near the ground — a thief kicked into a hop doesn't throw its word to the top of the screen)
   const above = (a, k = 1.2) => ({ x: a.pos.x, y: Math.min(a.pos.y, 0.35) + Math.max((a.height || 1) * k, 2.1), z: a.pos.z }); // ≥ hero head height: words float over the scrum, not on a fighter
   scope.on('ai:thiefSpill', (ev) => {
     if (!ev || !ev.actor || !ev.n || (S.phase !== 'hunt' && S.phase !== 'sleep')) return;
-    hud.pop(`+${ev.n}`, above(ev.actor), ev.kind === 'food' ? 'food' : 'pot', ev.left > 0 ? 'SACK BURST!' : 'EMPTY!');
+    hud.pop(ev.kind === 'food' ? `+${ev.n} MEAT` : `+${ev.n} ${ev.n === 1 ? 'POT' : 'POTS'}`, above(ev.actor), ev.kind === 'food' ? 'food' : 'pot'); // r7: one bold line, icon + count
     if (game.audio && game.audio.play) game.audio.play('ui_confirm', { bus: 'ui', volume: 0.35 });
   });
   scope.on('ai:taunt', (ev) => { if (ev && ev.actor && ev.actor.typeId === 'thief' && S.phase === 'hunt') hud.pop(TAUNTS[(S.t >> 3) % TAUNTS.length], above(ev.actor, 1.35), 'taunt'); });
@@ -172,7 +172,7 @@ export function createCamp(game, env) {
     if (S.phase !== 'sleep') return;
     S.phase = 'hunt'; S.huntT = 0;
     for (const h of heroes()) if (h.fsm.is('campSleep')) h._campWake = true;
-    if (game.ui && game.ui.card) game.ui.card('THIEVES!', 'CATCH THEM', 1.8);
+    if (game.ui && game.ui.card) hud.reserve(game.ui.card('THIEVES!', 'CATCH THEM', 1.8), 1.9); // r7: loot words keep clear of the card
     if (game.audio && game.audio.play) game.audio.play('ui_confirm', { bus: 'ui', volume: 0.7 });
     if (game.cameraRig && game.cameraRig.shake) game.cameraRig.shake(0.18);
     hud.timer(HUNT_SECONDS);
@@ -305,7 +305,7 @@ export function createCamp(game, env) {
   let lastCue = -999;
   const noMagicCue = (h) => {
     if (S.t - lastCue < 50) return; lastCue = S.t;
-    hud.pop('NO MAGIC', above(h, 1.25), 'lose', 'NOT AT CAMP');
+    hud.pop('NO MAGIC', above(h, 1.25), 'lose');
     if (game.audio && game.audio.play) game.audio.play('ui_back', { bus: 'ui', volume: 0.5 });
   };
   scope.on(EV.STAGE_START, () => {
@@ -332,6 +332,7 @@ export function createCamp(game, env) {
 
   return {
     state: S,
+    hud, // probes: hud._lanes()
     update(dt) {
       S.t++;
       if (S.t % 30 === 0 && !S.ended) for (const h of heroes()) { if (!h._campMagicOrig) blockMagic(h, noMagicCue); hookPots(h); } // late joiners

@@ -150,6 +150,22 @@ then the boss arena (intro + 8 s). The `&perf` overlay stays on the whole time. 
 **median / 1 %-low frame time**, the preset, the internal resolution and the DRS scale. Press R or click to run again.
 These are wall-clock numbers, so run it on a quiet machine or treat them as indicative.
 
+**Automated runs (r4): always exclusive.** `node tools/capture.mjs --realtime --url "/?mode=bench" --scenario
+tools/scenarios/perf_bench.mjs --out …` first takes the OTHER capture slot too (waits for the running capture, max
+`PB_EXCL_WAIT` = 900 s), reloads, then runs — the log says `exclusive: true`. The multi-second freezes QA r3 saw
+(S3 combat 6 s, S1 2 s, 0 links / no DRS / no heap change) were a second headless game page (another agent's capture)
+sharing the 4 GB GPU and the CPU: every GL call then blocks on command-buffer backpressure (traced uniform2f 131 ms,
+getQueryParameter 291 ms) and pure-JS skinning takes 1.6 s in one frame. A non-exclusive card is not a measurement.
+Bench options for diagnosis: `&probe=1` (every GL call > 25 ms logged with its JS stack, per-system update/render
+ms per spike and per segment — inflates JS 2–3×, attribution only), `&gputimer=0`, `&gpusegs=1` (per-pass GPU
+queries; default ONE per frame). Results carry per segment `js` / `gpu` / `calls` / `steps` medians and an actor census.
+Diagnosis tools: `tools/scenarios/benchtrace5.mjs` (per-stage CDP trace windows; `BT_EARLY=1`, `BT_RELOAD=1`,
+`BT_KEEP=<regex>`), `tools/scenarios/benchprof.mjs` (V8 profile per stage window, `BP_SEG=boss`),
+`tools/scenarios/benchvram.mjs` (plain run + timeOrigin + per-segment profile print), and
+**`tools/perf-freshtrace.mjs`** — traces a bench run from a FRESH browser (tracing before the first navigation), the
+only way to see first-ever GPU-process shader compiles: Tracing.start / Profiler.start themselves cause 0.7–3.3 s
+gaps, and a reload in the same browser hides first-compile stalls (the GPU process keeps its shader caches).
+
 ## 6. Results log
 (see below; newest last)
 

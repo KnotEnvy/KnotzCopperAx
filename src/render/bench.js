@@ -14,7 +14,59 @@ function stats(frames) {
   const med = d[d.length >> 1];
   const n = Math.max(1, Math.floor(d.length * 0.01));
   const low1 = d.slice(-n).reduce((s, v) => s + v, 0) / n;
-  return { frames: d.length, med: Math.round(med * 10) / 10, low1: Math.round(low1 * 10) / 10, over20: Math.round((d.filter((x) => x > 20.5).length / d.length) * 1000) / 10, worst: Math.round(d[d.length - 1]) };
+  // r4 diagnostics: median main-thread JS per frame (sim + render) and median GPU timer (the probe's TIME_ELAPSED sum;
+  // -1 = not available) → tells a CPU-bound 30 fps from a GPU-bound / shared-GPU one
+  const mid = (a) => { const v = a.filter((x) => x >= 0).sort((x, y) => x - y); return v.length ? Math.round(v[v.length >> 1] * 10) / 10 : -1; };
+  return { frames: d.length, med: Math.round(med * 10) / 10, low1: Math.round(low1 * 10) / 10, over20: Math.round((d.filter((x) => x > 20.5).length / d.length) * 1000) / 10, worst: Math.round(d[d.length - 1]),
+    js: mid(frames.map((f) => f[2] + f[3])), gpu: mid(frames.map((f) => f[4])), calls: mid(frames.map((f) => f[6] || 0)), steps: mid(frames.map((f) => f[5])) };
+}
+
+/**
+ * &probe=1 (perf-1650 r4 stall hunt): times every WebGL call (a call > 25 ms is logged with its JS stack) and every
+ * system's update/render (per-frame totals) so a bench spike says WHERE a multi-second frame went. Attribution only:
+ * the per-call timing inflates main-thread JS 2–3× (thousands of performance.now() per frame).
+ */
+function installStallProbe(game) {
+  const X = { gl: [], sys: new Map(), glAcc: new Map(), on: true };
+  const gl = game.renderer.webgl.getContext();
+  const proto = Object.getPrototypeOf(gl);
+  for (const k of Object.getOwnPropertyNames(proto)) {
+    let d; try { d = Object.getOwnPropertyDescriptor(proto, k); } catch (e) { continue; }
+    if (!d || typeof d.value !== 'function' || k === 'constructor') continue;
+    const f = d.value;
+    gl[k] = function (...a) {
+      const t = performance.now(); const r = f.apply(gl, a); const ms = performance.now() - t;
+      X.glAcc.set(k, (X.glAcc.get(k) || 0) + ms);
+      if (ms > 25 && X.gl.length < 200) X.gl.push({ fn: k, ms: Math.round(ms), t: Math.round(t), arg: typeof a[0] === 'number' ? a[0] : '', stack: String(new Error().stack).split('\n').slice(2, 9).map((l) => l.trim().replace(/^at /, '').replace(/https?:\/\/[^/]+\//, '').replace(/\?[^:]*:/, ':')).join(' < ') });
+      return r;
+    };
+  }
+  X.wrap = () => {
+    for (const sy of game.systems) {
+      if (sy.__bw) continue; sy.__bw = true;
+      for (const m of ['update', 'render']) {
+        if (typeof sy[m] !== 'function') continue;
+        const f = sy[m], key = (sy.name || '?') + '.' + m;
+        sy[m] = function (...a) { const t = performance.now(); try { return f.apply(this, a); } finally { X.sys.set(key, (X.sys.get(key) || 0) + performance.now() - t); } };
+      }
+    }
+  };
+  X.segAcc = new Map(); X.segFrames = 0; X.segSteps = 0;
+  X.take = () => {
+    const top = [...X.sys.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).filter((e) => e[1] >= 1).map(([k, v]) => `${k} ${Math.round(v)}`);
+    for (const [k, v] of X.sys) X.segAcc.set(k, (X.segAcc.get(k) || 0) + v);
+    X.sys.clear(); return top;
+  };
+  /** per-frame averages since the last call (segment summary): top systems + renderer sub-steps, ms/frame */
+  X.segSummary = () => {
+    const n = Math.max(1, X.segFrames), out = [...X.segAcc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => `${k} ${(v / n).toFixed(2)}`);
+    let glt = 0; for (const v of X.glAcc.values()) glt += v;
+    const gtop = [...X.glAcc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} ${(v / n).toFixed(2)}`);
+    const res = { steps: +(X.segSteps / n).toFixed(2), top: out, gl: `GL total ${(glt / n).toFixed(2)} ms/frame: ${gtop.join(' · ')}` };
+    X.glAcc.clear(); X.segAcc.clear(); X.segFrames = 0; X.segSteps = 0; return res;
+  };
+  X.wrap();
+  return X;
 }
 
 /** Route for mode=bench: loads the first stage (so __KCA.ready covers it) and schedules the real-time run. */
@@ -26,6 +78,9 @@ export async function startBench(game, params) {
   if (P && P.overlay) P.overlay();
   const B = { stages, secs, results: [], running: true };
   window.__BENCH = B;
+  if (String(params.get('probe', '0')) === '1') B.probe = installStallProbe(game);
+  if (P) P.gpuSegs = String(params.get('gpusegs', '0')) === '1'; // one GPU query per frame (overlay shows the total)
+  if (P && String(params.get('gputimer', '1')) === '0') P.gpuOn = false; // A/B the probe's TIME_ELAPSED queries
   await loadStage(game, stages[0], hero);
   (async () => {
     while (!game.running) await sleep(100);
@@ -54,11 +109,15 @@ async function run(game, B, hero) {
     await waitFor(() => L.phase === 'fight', 30000);
     d.god(true); d.pots(1, 9);
     let segName = 'reveal';
-    const seg = async (ms, name) => { segName = name; const i0 = P.frames.length; await sleep(ms); segName = 'between'; return P.frames.slice(i0); };
+    // frames by rAF timestamp, not by index: the probe halves P.frames at 20000 entries (~5.5 min), which used to empty
+    // or truncate a segment late in a 5-stage run (r4: S4 'top spell' came back null)
+    const seg = async (ms, name) => { segName = B.seg = name; if (B.probe) B.probe.segSummary(); const ta = performance.now(); await sleep(ms); segName = B.seg = 'between'; const tb = performance.now(); if (B.probe) (r.prof || (r.prof = {}))[name] = B.probe.segSummary(); (r.actors || (r.actors = {}))[name] = actorCensus(); return P.frames.filter((f) => f[0] >= ta && f[0] < tb); };
     const r = { stage, drs: [], spikes: [] };
+    // actors alive at the end of a segment by kind (a boss segment that piles up adds/corpses shows here)
+    const actorCensus = () => { const c = {}; try { for (const a of game.world.actors) { const k = (a.kind || '?') + (a.alive === false ? ':dead' : ''); c[k] = (c[k] || 0) + 1; } } catch (e) { /* ignore */ } return c; };
     // r3: every frame gap > 100 ms with what changed since the previous frame (new linked programs, DRS scale, JS heap)
     // → B.results[i].spikes; tells a program link / resize / GC stall from machine contention (no change at all)
-    const W = game.renderer.webgl;
+    const W = game.renderer.webgl, R = game.renderer, X = B.probe || null;
     let live = true, lastT = performance.now(), progs = W.info.programs ? W.info.programs.length : 0, drs0 = game.renderer.drs ? game.renderer.drs.scale : 1;
     const heap = () => (performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : 0);
     let heap0 = heap();
@@ -67,10 +126,16 @@ async function run(game, B, hero) {
       const now = performance.now(), dt = now - lastT; lastT = now;
       const pn = W.info.programs ? W.info.programs.length : 0, ds = game.renderer.drs ? game.renderer.drs.scale : 1, hp = heap();
       if (dt > 100 && r.spikes.length < 40) {
+        const lf = P.frames[P.frames.length - 1]; // this frame's [.., sim ms, render ms, .., steps]
         const np = W.info.programs ? W.info.programs.slice(progs).map((x) => (x.name || x.cacheKey.slice(0, 24)) + ' ' + x.cacheKey.slice(-90)) : [];
-        r.spikes.push({ seg: segName, t: Math.round(now), ms: Math.round(dt), newProg: pn - progs, progNames: np.slice(0, 4), drs: ds !== drs0 ? `${drs0}>${ds}` : '', heapMB: `${heap0}>${hp}` });
+        r.spikes.push({ seg: segName, t: Math.round(now), ms: Math.round(dt), newProg: pn - progs, progNames: np.slice(0, 4), drs: ds !== drs0 ? `${drs0}>${ds}` : '', heapMB: `${heap0}>${hp}`, cpu: lf ? [lf[2], lf[3], lf[5]] : null, rsub: R._sub ? R._sub.map((x) => Math.round(x)) : null, sys: X ? X.take() : null, gl: X ? X.gl.filter((c) => c.t >= now - dt - 5).slice(-4) : null });
       }
       progs = pn; drs0 = ds; heap0 = hp;
+      if (X) {
+        X.take(); X.wrap(); X.segFrames++;
+        const lf2 = P.frames[P.frames.length - 1]; if (lf2) X.segSteps += lf2[5];
+        const sb = R._sub; if (sb) { const nm = ['r.patch', 'r.freeze', 'r.guard', 'r.scans', 'r.draw']; for (let k = 0; k < 5; k++) X.segAcc.set(nm[k], (X.segAcc.get(nm[k]) || 0) + sb[k]); }
+      }
       requestAnimationFrame(watch);
     };
     requestAnimationFrame(watch);

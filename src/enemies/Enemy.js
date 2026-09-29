@@ -292,6 +292,8 @@ export class Enemy extends Combatant {
 }
 
 const ease = (t) => 1 - (1 - t) * (1 - t);
+/** r7: per-actor, per-moment gait phase (normalized clip start) so walkers entering together never step in unison. */
+const phase = (e) => ((e.id * 0.6180339 + (e.game.tick || 0) * 0.0137) % 1 + 1) % 1;
 
 function enemyStates() {
   const steer = (e, dt) => {
@@ -310,7 +312,7 @@ function enemyStates() {
   };
   return {
     idle: {
-      enter(e) { e.play('idle', { fade: 0.2 }); },
+      enter(e) { e.play('idle', { fade: 0.2, startAt: phase(e) }); }, // r7: idles breathe out of phase
       update(e, dt) {
         if (!e.grounded) return 'fall';
         if (steer(e, dt)) return 'walk';
@@ -324,8 +326,8 @@ function enemyStates() {
         const moving = steer(e, dt);
         const sp = Math.hypot(e.vel.x, e.vel.z);
         const gait = e.desired.speed > 1.25 && sp > e.speed * 1.05 && e.def.canRun !== false ? 'run' : 'walk';
-        if (gait !== e.gait) { e.gait = gait; e.play(gait, { fade: 0.15, fallback: ['walk'] }); }
-        if (e.animator) e.animator.setSpeed(gait === 'run' ? Math.max(0.7, sp / 6) : Math.max(0.5, sp / 3.2));
+        if (gait !== e.gait) { e.gait = gait; e.play(gait, { fade: 0.15, fallback: ['walk'], startAt: phase(e) }); }
+        if (e.animator) e.animator.setSpeed((gait === 'run' ? Math.max(0.7, sp / 6) : Math.max(0.5, sp / 3.2)) * (0.94 + ((e.id * 0.37) % 1) * 0.12)); // r7: own cadence
         if (!moving && sp < 0.3) return 'idle';
         return undefined;
       },
@@ -341,7 +343,7 @@ function enemyStates() {
         e.enterTarget = data ? { ...data } : data;
         e.invulnEnter = true;
 
-        e.play(data && data.run ? 'run' : 'walk', { fade: 0.1, fallback: ['walk'] });
+        e.play(data && data.run ? 'run' : 'walk', { fade: 0.1, fallback: ['walk'], startAt: phase(e) });
       },
       update(e, dt) {
         const t = e.enterTarget;
@@ -349,18 +351,43 @@ function enemyStates() {
         // before world.add, so a wave spawned together only sees its mates from here).
         const D = e.game.ai && e.game.ai.director;
         if (!t._laned) { t._laned = true; if (D && D.entryLane && !t.fixed) try { D.entryLane(e, t); } catch (err) { /* keep scripted target */ } }
+        // r7 arrival queue: wait off-screen for this entrant's turn (the director spaces a wave's arrivals in time).
+        if (t.delay > 0) {
+          t.delay--; t.waited = (t.waited || 0) + 1; e.vel.x = 0; e.vel.z = 0;
+          // the camera may scroll while it waits: stay just outside the frame (never a statue standing at the edge)
+          if (e.game.cameraRig && e.game.cameraRig.visibleRange) {
+            const vr = e.game.cameraRig.visibleRange(e.pos.z);
+            if (t.x < e.pos.x) e.pos.x = Math.max(e.pos.x, vr.xMax + 1.2); else e.pos.x = Math.min(e.pos.x, vr.xMin - 1.2);
+          }
+          return undefined;
+        }
+        if (!t._gait) {
+          t._gait = true;
+          if (t.run) e.play('run', { fade: 0.1, fallback: ['walk'], startAt: phase(e) });
+          else if (t.waited) e.play('walk', { fade: 0.1, fallback: ['walk'], startAt: phase(e) });
+          if (e.animator && t.spMul) e.animator.setSpeed(t.run ? 1 : t.spMul);
+        }
         const dx = t.x - e.pos.x, dz = (t.z ?? e.pos.z) - e.pos.z;
         const dist = Math.hypot(dx, dz);
-        if (dist < 0.3 || e.fsm.ticks > 60 * 6) return 'idle';
+        if (dist < 0.3 || e.fsm.ticks > 60 * 6 + (t.waited || 0)) return 'idle';
         // r5b: a generic walk-in hands over to the (lane-aware) brain once it is well inside the frame, instead of
         // walking a fixed line through the column of foes already fighting.
-        if (t.lane && e.game.cameraRig && e.game.cameraRig.visibleRange) { const vr = e.game.cameraRig.visibleRange(e.pos.z); if (e.pos.x > vr.xMin + 1.3 && e.pos.x < vr.xMax - 1.3) return 'idle'; }
-        let sp = e.speed * (t.speed ?? e.def.enterSpeed ?? 1.35); // brisk walk-in: foes reach the fight quickly
-        if (D && D.entryHold && D.entryHold(e, dx)) sp *= 0.3; // r5b: single file behind an entrant in this column
+        if (t.lane && e.game.cameraRig && e.game.cameraRig.visibleRange) {
+          const vr = e.game.cameraRig.visibleRange(e.pos.z), inset = e.vanguard ? 0.5 : 1.3;
+          if (e.pos.x > vr.xMin + inset && e.pos.x < vr.xMax - inset) {
+            // r7 arrival beat: some non-vanguard entrants plant their feet and brandish before joining the ring, so
+            // a wave reads as individuals arriving, not one pack walking in step.
+            if (!e.vanguard && e.animator && e.animator.has('taunt') && e.game.rng.chance(0.45)) { e.pause(e.game.rng.int(26, 44), { anim: 'taunt', face: false }); return undefined; }
+            return 'idle';
+          }
+        }
+        let sp = e.speed * (t.speed ?? e.def.enterSpeed ?? 1.35) * (t.spMul ?? 1); // brisk walk-in: foes reach the fight quickly
+        if (!e.vanguard && D && D.entryHold && D.entryHold(e, dx)) sp *= 0.3; // r5b: single file behind an entrant in this column
         e.vel.x = (dx / dist) * sp; e.vel.z = (dz / dist) * sp * 0.6;
         e.setFacing(dx);
         return undefined;
       },
+      exit(e) { if (e.animator) e.animator.setSpeed(1); e.arrivedAt = e.game.tick; },
     },
     /** Timed pose: taunt, cackle, feint back-step, whiff recovery. data: { ticks, anim, loop, face, vx } */
     pause: {

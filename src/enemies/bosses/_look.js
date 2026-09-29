@@ -52,3 +52,47 @@ export function bossScale(actor, k = 1.15) {
   if (actor.modelRoot) actor.modelRoot.scale.multiplyScalar(k);
   if (actor.height) actor.height *= k;
 }
+
+/** Boss-only light rig + armour grade (bosses r6, critic r5: Morvane's jade armour under the lime braziers dissolved
+ *  into the green throne hall). Per-material uniform overrides on THIS boss's materials only — no light is added and no
+ *  program key changes (the source is the shared kcaChar program, so the prewarmed program is reused as-is):
+ *    scene  : [r,g,b] multiplier on the scene-lit colour (darken / counter-tint the arena lights)   → kSceneGrade.rgb
+ *    desat  : 0..1 desaturation of the scene-lit colour AND the actor-key albedo ("keeps lime off") → kSceneGrade.w
+ *    rim    : the rim colour (stage rim is overridden: gold/ember on the finale boss)                → kRimColor
+ *    rimMul : × fresnel + edge rim intensity                                                          → kRimParams.x / kRimEdge.x
+ *    key    : actor key colour, keyMul × the stage key's luminance (a warm key that lights only him) → kKeyColor
+ *    amb    : [hex, intensity] actor ambient                                                          → kKeyAmb
+ *  Returns a handle: handle.k scales key + rim live (1 = authored; drive it for pulses, never 0-count lights).
+ *  Call on a freshly cloned body BEFORE its first render (Boss create), after bossRim/applyCharacterLook. */
+export function bossGrade(root, { scene = [1, 1, 1], desat = 0, rim = null, rimMul = 1, key = null, keyMul = 1, amb = null } = {}) {
+  const h = { k: 1 };
+  if (!root) return h;
+  if (!root.userData.kcaLook) applyCharacterLook(root, { strength: 1 });
+  const grade = { value: new THREE.Vector4(scene[0], scene[1], scene[2], desat) };
+  const rimC = rim ? new THREE.Color(rim) : null, keyC = key ? new THREE.Color(key) : null;
+  const ambC = amb ? new THREE.Color(amb[0]).multiplyScalar(amb[1] ?? 1) : null;
+  const lum = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  const rp = new THREE.Vector4(), re = new THREE.Vector4(), kc = new THREE.Color();
+  const uRimC = rimC && { get value() { return rimC; } };
+  const uRimP = { get value() { return rp.copy(charUniforms.kRimParams.value).setX(charUniforms.kRimParams.value.x * rimMul * h.k); } };
+  const uRimE = { get value() { return re.copy(charUniforms.kRimEdge.value).setX(charUniforms.kRimEdge.value.x * rimMul * h.k); } };
+  const uKey = keyC && { get value() { return kc.copy(keyC).multiplyScalar(lum(charUniforms.kKeyColor.value) * keyMul * h.k / Math.max(lum(keyC), 1e-3)); } };
+  const uAmb = ambC && { get value() { return ambC; } };
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!m || !m.userData.kcaChar || m.userData.bossGrade) continue;
+      m.userData.bossGrade = true;
+      const prev = m.onBeforeCompile;
+      m.onBeforeCompile = (sh, r) => {
+        if (prev) prev.call(m, sh, r);
+        sh.uniforms.kSceneGrade = grade; sh.uniforms.kRimParams = uRimP; sh.uniforms.kRimEdge = uRimE;
+        if (uRimC) sh.uniforms.kRimColor = uRimC;
+        if (uKey) sh.uniforms.kKeyColor = uKey;
+        if (uAmb) sh.uniforms.kKeyAmb = uAmb;
+      };
+      // program key untouched on purpose (same shader source as every kcaChar material → shared, prewarmed program)
+    }
+  });
+  return h;
+}

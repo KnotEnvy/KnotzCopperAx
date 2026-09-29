@@ -3,12 +3,13 @@
   "title": "Enemies art 1: Pot Thief + Ashen Marauder tiers",
   "wave": "B",
   "status": "critic",
-  "iter": 1,
-  "score": 4.7,
+  "iter": 2,
+  "score": 6,
   "verdict": "FAIL",
-  "gap": "Iron-tier marauder's steel armor (helmet, pauldrons, cuirass, mace) overexposes to a near-solid white bloom blob under the actual stage-1 dusk lighting, destroying its form/silhouette and clashing with the graded scene, even though the same model reads fine in the flat isolated showcase viewer -- fix the metal material's roughness/metalness (or clamp specular/emissive/bloom response) so the armor holds mid-tone value under real stage lighting, verified with a fresh in-game capture, not just the showcase turntable.",
+  "gap": "In stage lighting the marauders' bare skin (roughly 60% of each silhouette) renders as a flat, pale peach-clay mass with almost no value or hue change from chest to arms to face. All 4 tiers read as the same naked mannequin, and the tier comes only from thin accent straps and the helm. Darken and warm the skin albedo (sunburn/ash-grime tone, value at least 25% below the gear highlights), add cavity/AO in the skin so muscle form survives the stage key, and make each tier's torso gear cover more of the chest. Verify with in-game stage-1 and stage-2 lineup stills where the tiers still separate by value in greyscale at 50% downscale.",
   "note": "planning: tiers as per-tier GLBs from one bake; writing build scripts",
   "shots": [
+    "progress/shots/critic/enemies-art-1-r2/s1_lineup/lineup.png",
     "progress/shots/critic/enemies-art-1-r1/stage1_with_enemies/with_enemies.png",
     "progress/shots/critic/enemies-art-1-r1/marauder_iron/shot.png",
     "progress/shots/enemies-art-1/r1/marauder_tiers_lineup.png"
@@ -22,8 +23,16 @@
       "verdict": "FAIL",
       "gap": "Iron-tier marauder's steel armor (helmet, pauldrons, cuirass, mace) overexposes to a near-solid white bloom blob under the actual stage-1 dusk lighting, destroying its form/silhouette and clashing with the graded scene, even though the same model reads fine in the flat isolated showcase viewer -- fix the metal material's roughness/metalness (or clamp specular/emissive/bloom response) so the armor holds mid-tone value under real stage lighting, verified with a fresh in-game capture, not just the showcase turntable.",
       "shot": "progress/shots/critic/enemies-art-1-r1/stage1_with_enemies/with_enemies.png"
+    },
+    {
+      "t": "2026-09-28T21:57:29.627Z",
+      "iter": 2,
+      "score": 6,
+      "verdict": "FAIL",
+      "gap": "In stage lighting the marauders' bare skin (roughly 60% of each silhouette) renders as a flat, pale peach-clay mass with almost no value or hue change from chest to arms to face. All 4 tiers read as the same naked mannequin, and the tier comes only from thin accent straps and the helm. Darken and warm the skin albedo (sunburn/ash-grime tone, value at least 25% below the gear highlights), add cavity/AO in the skin so muscle form survives the stage key, and make each tier's torso gear cover more of the chest. Verify with in-game stage-1 and stage-2 lineup stills where the tiers still separate by value in greyscale at 50% downscale.",
+      "shot": "progress/shots/critic/enemies-art-1-r2/s1_lineup/lineup.png"
     }
   ],
   "created": "2026-09-24T23:15:21.124Z",
-  "updated": "2026-09-25T07:44:45.041Z"
+  "updated": "2026-09-28T21:57:29.627Z"
 }

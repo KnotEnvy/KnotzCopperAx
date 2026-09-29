@@ -31,6 +31,9 @@ export default {
   downTicks: 56, getupTicks: 32, getupInvuln: 36,
   phases: [{ at: 0.6 }],
   element: 'storm',
+  // r6 separation audit: blue-steel plate on the rain-blue flagstones under a blue stage rim → a torch-amber rim + key
+  // that light only him and a mild scene desaturation (_look.js bossGrade)
+  grade: { scene: [0.94, 0.92, 0.9], desat: 0.3, rim: '#ffbe78', rimMul: 1.35, key: '#fff0dc', keyMul: 1.0 },
   weapon: 'mace',
   proportions: { shoulderW: 0.3, chestR: [0.27, 0.21], waistR: [0.22, 0.17], hipR: [0.2, 0.15], upperArmR: 0.085, foreArmR: 0.075, thighR: 0.11, shinR: 0.095, headR: 0.12 },
   palette: { skin: '#3a3a3e', hair: '#101012', cloth: '#6a1418', leather: '#2a2320', boots: '#26262a', metal: '#7a7e86', accent: '#c89a48', eyes: '#ffc070', armor: '#4a5a58' },

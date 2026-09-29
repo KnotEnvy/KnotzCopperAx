@@ -8,6 +8,7 @@
 //   first foe of another team (combat.applyHit), bursts on impact / after `range`. Mount types keep one in flight.
 import * as THREE from 'three';
 import { Actor } from '../core/Actor.js';
+import { makeFireballMesh, fireballAttach, fireballTick, fireballHide } from '../vfx/effects/mount_fire.js';
 
 export function breathTick(game, mouth, facing, k = 1, { to = null, gy = 0, phase = null, cone = null, owner = null } = {}) {
   const v = game.vfx;
@@ -33,39 +34,38 @@ export function chargeTick(game, mouth, t) {
   if (v.light && (game.tick & 3) === 0) v.light({ x: mouth.x, y: mouth.y, z: mouth.z + 0.3 }, { color: 0xff8030, intensity: 2 + 3 * t, distance: 2, life: 0.08 });
 }
 
-const _geo = new THREE.SphereGeometry(0.11, 12, 8);
-const _mat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffd27a').multiplyScalar(1.5), toneMapped: true });
-
 export class Fireball extends Actor {
   constructor(game, owner, o = {}) {
-    super(game, { kind: 'projectile', typeId: 'mount_fireball', team: owner.team, x: o.x, y: o.y ?? 1.2, z: o.z, facing: o.dir ?? 1, radius: 0.25, height: 0.5, shadowRadius: 0.35, shadowOpacity: 0.35, boundsMode: 'none' });
+    super(game, { kind: 'projectile', typeId: 'mount_fireball', team: owner.team, x: o.x, y: o.y ?? 1.2, z: o.z, facing: o.dir ?? 1, radius: 0.25, height: 0.5, shadowRadius: 0.3, shadowOpacity: 0.12, boundsMode: 'none' });
     this.owner = owner; this.dir = o.dir ?? 1; this.speed = o.speed ?? 11; this.hitData = o.hit || { damage: 8, knockdown: true, launch: 4, knockback: 4, level: 'magic', hitstop: 6 };
     this.range = o.range ?? 18; this.travel = 0;
     this.gravityScale = 0; this.grounded = false; this.solid = false; this.hurtable = false;
     this.vel.set(this.dir * this.speed, 0, 0);
-    this.core = new THREE.Mesh(_geo, _mat); // white-hot heart; the fire itself is shaped VFX (mount_fire 'ball')
-    this.body.add(this.core);
+    // Shaped flame body (FireballMesh, mount_fire.js): borrowed from the beast (prewarmed there), or made on demand.
+    this.fireBody = owner.fireMesh || (owner.fireMesh = makeFireballMesh());
+    fireballAttach(this.fireBody, this.view, this.dir);
   }
   integrate(dt) { this.pos.x += this.vel.x * dt; this.pos.z += this.vel.z * dt; this.travel += Math.abs(this.vel.x * dt); }
   update(dt) {
     super.update(dt);
-    const g = this.game;
-    if (g.vfx && g.vfx.spawn) g.vfx.spawn('mount_fire', { type: 'ball', pos: { x: this.pos.x, y: this.pos.y, z: this.pos.z }, dir: this.dir });
+    const g = this.game, v = g.vfx;
+    if (v && v.spawn) v.spawn('mount_fire', { type: 'ball', pos: { x: this.pos.x, y: this.pos.y, z: this.pos.z }, dir: this.dir, gy: v.groundY ? v.groundY(this.pos) : 0, body: this.fireBody });
     for (const t of g.world.query({ notTeam: this.team, near: { x: this.pos.x, z: this.pos.z, r: 0.9 } })) {
       if (t === this.owner || t.team === 'neutral' || !t.hurtable || t.kind === 'projectile' || t.kind === 'pickup' || t.kind === 'mount') continue;
       if (Math.abs(t.pos.z - this.pos.z) > 0.55 || this.pos.y < t.pos.y - 0.2 || this.pos.y > t.pos.y + (t.height || 1.8) + 0.3) continue;
-      if (g.combat && g.combat.applyHit(this.owner.rider || this.owner, t, { ...this.hitData, dir: this.dir }, { moveId: 'beast_fireball' })) { this.burst(); return; }
+      if (g.combat && g.combat.applyHit(this.owner.rider || this.owner, t, { ...this.hitData, dir: this.dir }, { moveId: 'beast_fireball', point: { x: this.pos.x + this.dir * 0.25, y: this.pos.y, z: this.pos.z } })) { this.burst(); return; }
     }
     const cam = g.cameraRig, vis = cam && cam.visibleRange ? cam.visibleRange(this.pos.z) : null;
-    if (this.travel > this.range || (vis && (this.pos.x < vis.xMin - 4 || this.pos.x > vis.xMax + 4))) this.remove();
+    if (this.travel > this.range || (vis && (this.pos.x < vis.xMin - 4 || this.pos.x > vis.xMax + 4))) { fireballHide(this.fireBody); this.remove(); }
   }
   burst() {
     const v = this.game.vfx;
-    if (v && v.spawn) v.spawn('mount_fire', { type: 'ball_burst', pos: { x: this.pos.x, y: this.pos.y, z: this.pos.z }, dir: this.dir, gy: v.groundY ? v.groundY(this.pos) : 0 });
+    if (v && v.spawn) v.spawn('mount_fire', { type: 'ball_burst', pos: { x: this.pos.x, y: this.pos.y, z: this.pos.z }, dir: this.dir, gy: v.groundY ? v.groundY(this.pos) : 0, body: this.fireBody });
+    else fireballHide(this.fireBody);
     this.remove();
   }
   render(alpha, frameDt) {
     super.render(alpha, frameDt);
-    this.core.scale.setScalar(1 + Math.sin(this.game.time * 40) * 0.12);
+    if (this.fireBody.parent === this.view) fireballTick(this.fireBody, this.game.time || 0);
   }
 }

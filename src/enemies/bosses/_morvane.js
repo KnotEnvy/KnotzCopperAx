@@ -47,7 +47,9 @@ export function morvaneScript() {
       if (!coils) coils = serpentCoils(fx, b);
       coilTarget = 1; if (instant) coilGrow = 1;
       veins = 1;
-      for (const m of b.flashMaterials) { if (m.userData.baseEmissive) { m.userData.baseEmissive.set('#1c8a3a'); m.userData.baseEmissiveIntensity = 0.35; m.emissive.set('#1c8a3a'); m.emissiveIntensity = 0.35; } }
+      if (b.lightRig) b.lightRig.k = 1.15;   // r6: the relic's copper fire burns brighter on him in phase 2
+      // r6: copper-ember corruption veins (was witch-green #1c8a3a — green-on-green vanished into the lime hall)
+      for (const m of b.flashMaterials) { if (m.userData.baseEmissive) { m.userData.baseEmissive.set('#a8401a'); m.userData.baseEmissiveIntensity = 0.15; m.emissive.set('#a8401a'); m.emissiveIntensity = 0.15; } }
       if (b.modelRoot) b.modelRoot.scale.multiplyScalar(1.12);   // phase 2 towers (critic r2: larger phase 2)
       b.height *= 1.08;
     },
@@ -122,7 +124,7 @@ export function morvaneScript() {
       if (coils) { coilGrow += (coilTarget - coilGrow) * Math.min(1, dt * 1.6); const lying = b.fsm.is('knockdown', 'down', 'getup') ? 0.25 : 1; coils.update(time, coilGrow * (1 - dissolve) * lying, strike); }
       if (capt) capt.update(dt, time);
       if (veins && b.flashMaterials.length && !b._flash.t) {
-        const k = 0.28 + 0.14 * Math.sin(time * 3.2);
+        const k = 0.13 + 0.07 * Math.sin(time * 3.2);   // r6: ember veins are a pulse, not a body wash
         for (const m of b.flashMaterials) { m.emissiveIntensity = k; }
       }
     },

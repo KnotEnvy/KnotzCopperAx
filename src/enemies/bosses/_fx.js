@@ -197,20 +197,20 @@ function boneMat() {
 export function scaleMat() {
   if (_scaleMat) return _scaleMat;
   const tex = canvasTexture('boss_scales', 256, 256, (g, w, h) => {
-    const grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, '#2c5230'); grd.addColorStop(0.5, '#4a7e3c'); grd.addColorStop(0.8, '#8a9a4a'); grd.addColorStop(1, '#c8b870');
+    const grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, '#0c0a08'); grd.addColorStop(0.55, '#221a12'); grd.addColorStop(0.82, '#5a3a18'); grd.addColorStop(1, '#c89040');   // r6: black-bronze adder, gold belly (was jade — lost on the lime floor)
     g.fillStyle = grd; g.fillRect(0, 0, w, h);
     const R = 11;
     for (let y = 0; y < h + R; y += R * 0.8) for (let x = 0; x < w + R; x += R * 1.6) {
       const ox = (Math.round(y / (R * 0.8)) % 2) * R * 0.8;
       g.strokeStyle = 'rgba(6,14,8,0.8)'; g.lineWidth = 2; g.beginPath(); g.arc(x + ox, y, R, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
-      g.fillStyle = 'rgba(180,220,140,0.10)'; g.beginPath(); g.arc(x + ox, y - R * 0.35, R * 0.45, 0, 7); g.fill();
+      g.fillStyle = 'rgba(230,180,110,0.12)'; g.beginPath(); g.arc(x + ox, y - R * 0.35, R * 0.45, 0, 7); g.fill();
     }
     for (let x = 0; x < w; x += 32) { g.fillStyle = 'rgba(10,20,10,0.35)'; g.fillRect(x, 0, 10, h * 0.45); } // dorsal bands
   }, { repeat: true });
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(8, 1);
   const nrm = normalFromNoise({ size: 128, scale: 30, strength: 2.2 });
   nrm.wrapS = nrm.wrapT = THREE.RepeatWrapping; nrm.repeat.set(8, 1);
-  _scaleMat = new THREE.MeshStandardMaterial({ map: tex, normalMap: nrm, roughness: 0.42, metalness: 0.08, color: '#eef6e0', emissive: '#1a6a2a', emissiveIntensity: 0.45 });
+  _scaleMat = new THREE.MeshStandardMaterial({ map: tex, normalMap: nrm, roughness: 0.42, metalness: 0.08, color: '#e8e0d8', emissive: '#4a1a06', emissiveIntensity: 0.22 });
   _scaleMat.userData.shared = true;
   return _scaleMat;
 }

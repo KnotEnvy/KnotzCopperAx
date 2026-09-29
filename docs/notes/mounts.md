@@ -128,3 +128,18 @@ src/showcase/kinds/mount.js (turntable/attack demo + `scene=ride` sandbox), tool
 - Shots: progress/shots/mounts/r4/contact_fx.png (breath x2, whip x2, fireball flight + burst — fireball shot is BEFORE
   the wake/core retune), clips r4/clip_{emberdrake,cinderwyrm,cluckhorn}/clip.mp4. Not re-viewed after the fireball
   retune (image budget) — next round: look at clip_cinderwyrm + whip ribbon visibility at 60 Hz.
+
+## ROUND 5 (critic r4 6.25: fireball = flat cream disc + smoke sausage) — CODE ONLY
+- r5.1 DONE. FireballMesh (mount_fire.js makeFireballMesh / fireballAttach / fireballTick / fireballHide): cone-style
+  tube shaped in the vertex shader as a COMET (closed hemispherical head R 0.38, 2.5 m licking/wobbling tail lifting
+  with heat; rings bunched at the head), fragment = FlameCone fbm erosion + f^3 heat ramp (white-hot core → orange →
+  dark-red smouldering rim → soot), premultiplied over. uB blends it into the IMPACT: lumpy sphere 0.38 → 1.25 m that
+  starts white-hot and erodes/cools into a dark smoke ball in 0.62 s (vfx.emitter, token guards reuse).
+  One mesh per Cinderwyrm (m.fireMesh, under m.body for prewarm; one-in-flight rule unchanged); the Fireball actor
+  parents it to its view (interpolated) and hands it to ball_burst. Flight extras: thin heat halo, warm floor glow
+  plane, sparse tail tongues every 3 ticks, embers, thin dark smoke thread, light. Burst: core flash, 5 orange tongues,
+  sparks, embers, dark smoke column, ground fire, scorch + crack + floor glow, cameraRig.shake(0.18). Pale comic
+  impactBurst + ground ring removed (fallback only when no mesh). Fireball hit passes point = fireball pos (the hit
+  spark used to land halfway between the RIDER and the foe = a stray burst mid-screen).
+- mounts_fx.mjs: FX_SKIP env (ms after the press). Shots r5/fx_cw4 (sheet, clip, m.png flight, m2.png impact),
+  ride r5/ride_cinderwyrm (0 errors). No perfbench run (cost ≈ 1 draw / ~1k tris, front-face single layer; fewer quads).

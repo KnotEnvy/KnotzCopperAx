@@ -5,6 +5,7 @@
 import { loadBeastRig } from '../beastRig.js';
 import { buildDrake, animateDrake, mouthWorld } from '../drake.js';
 import { chargeTick, Fireball } from '../breath.js';
+import { makeFireballMesh } from '../../vfx/effects/mount_fire.js';
 
 export default {
   id: 'cinderwyrm',
@@ -44,6 +45,7 @@ export default {
     const seat = rig.root.getObjectByName('socket_saddle');
     if (seat) seat.add(m.saddle); else { m.saddle.position.set(0, def.saddleY, 0); m.body.add(m.saddle); }
     m.animate = (dt, speed) => animateDrake(m, rig, dt, speed);
+    m.fireMesh = makeFireballMesh(); m.body.add(m.fireMesh); // linked by stage prewarm, hides after its first draw
     return m;
   },
 };

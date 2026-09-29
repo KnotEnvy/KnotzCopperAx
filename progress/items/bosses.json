@@ -3,12 +3,14 @@
   "title": "Bosses: Brute Brothers → Morvane Deathcoil",
   "wave": "B",
   "status": "critic",
-  "iter": 5,
-  "score": 6.58,
+  "iter": 6,
+  "score": 6.5,
   "verdict": "FAIL",
-  "gap": "Chapter-finale Morvane has no value/hue break from his arena: jade-green armour under lime braziers on a green-lit floor (s5 t4/t15/t30, phaseShift clip) reads as a dark green mass that dissolves into the throne hall. Darken/desaturate his armour, add a warm gold rim/key on him, and pull the lime brazier light off his body so he separates at game distance.",
+  "gap": "Bosses have no poise: in-stage dom state samples show the lead boss floored (knockdown/down/getup) 69% of the time in s1 (Brute Brothers, 0 attack samples), 36% s2, 27% s4, 30% s5 (Morvane attacking in only 7/44 samples, 50% floored/hitstun); Morvane deals 6.2 hero dmg/min over a 53 s TTK (8 moves). Give bosses super-armour/poise (knockdown only on a poise break or finisher, hitstun capped, guaranteed counter after getup) so they spend <15% of the fight floored and attack at least every 3 s.",
   "note": "r5 focal boss cam: lead bossPx median s1 450 / s2 440 / s3 778 (mounted) / s4 457 / s5 459 of 900 (was 353/305/-/291/286); 0 errors; perf A/B s1 1.05 [.84,1.19], s3 .89, s4 .81",
   "shots": [
+    "progress/shots/bosses/critic_r6/mask_s5/t15.png",
+    "progress/shots/bosses/r8/final/grid.png",
     "progress/shots/bosses/critic_r5/dom_s1/t30.png",
     "progress/shots/bosses/r7/r5final2/s2/t12.png",
     "progress/shots/bosses/crit4/fight_s4/clip_0006.png",
@@ -22,6 +24,8 @@
     "progress/shots/bosses/r3/stage5/sheet.png"
   ],
   "clips": [
+    "progress/shots/bosses/critic_r6/fight_s5/clip.mp4",
+    "progress/shots/bosses/r8/p2b/grid.png",
     "progress/shots/bosses/critic_r5/fight_s5b/clip.mp4",
     "progress/shots/bosses/r7/r5clip4/clip.mp4",
     "progress/shots/bosses/crit4/fight_s4/clip.mp4",
@@ -31,8 +35,7 @@
     "progress/shots/bosses/r5/s4clip/clip.mp4",
     "progress/shots/bosses/crit2/stage1/clip.mp4",
     "progress/shots/bosses/r4/fight1/clip.mp4",
-    "progress/shots/bosses/critic1/stage5/clip.mp4",
-    "progress/shots/bosses/r3/stage5/clip.mp4"
+    "progress/shots/bosses/critic1/stage5/clip.mp4"
   ],
   "history": [
     {
@@ -82,8 +85,16 @@
       "verdict": "FAIL",
       "gap": "Chapter-finale Morvane has no value/hue break from his arena: jade-green armour under lime braziers on a green-lit floor (s5 t4/t15/t30, phaseShift clip) reads as a dark green mass that dissolves into the throne hall. Darken/desaturate his armour, add a warm gold rim/key on him, and pull the lime brazier light off his body so he separates at game distance.",
       "shot": "progress/shots/bosses/critic_r5/dom_s1/t30.png"
+    },
+    {
+      "t": "2026-09-28T23:10:13.226Z",
+      "iter": 6,
+      "score": 6.5,
+      "verdict": "FAIL",
+      "gap": "Bosses have no poise: in-stage dom state samples show the lead boss floored (knockdown/down/getup) 69% of the time in s1 (Brute Brothers, 0 attack samples), 36% s2, 27% s4, 30% s5 (Morvane attacking in only 7/44 samples, 50% floored/hitstun); Morvane deals 6.2 hero dmg/min over a 53 s TTK (8 moves). Give bosses super-armour/poise (knockdown only on a poise break or finisher, hitstun capped, guaranteed counter after getup) so they spend <15% of the fight floored and attack at least every 3 s.",
+      "shot": "progress/shots/bosses/critic_r6/mask_s5/t15.png"
     }
   ],
   "created": "2026-09-26T15:13:12.732Z",
-  "updated": "2026-09-28T15:44:46.297Z"
+  "updated": "2026-09-28T23:10:13.226Z"
 }

@@ -1,5 +1,9 @@
 [
   {
+    "t": "2026-09-28T21:20:42.352Z",
+    "msg": "B22: est. GPU 9.2–10.8 ms worst phase every stage @1080p High. Remaining: realtime multi-second mid-fight freezes (trace), Morvane arena separation, wave-1 entry, camp pops vs HUD, Cinderwyrm fireball"
+  },
+  {
     "t": "2026-09-28T13:58:34.866Z",
     "msg": "B21: perf harness VALIDATED (CV ≤3%, A/B sensitive); est. GPU ≤11.8 ms every stage @1080p High (≈85–120 fps headroom). Remaining: boss-phase shader relinks (S2 3–4 s freeze), cast overdraw. B22 is code-only (no Blender)."
   },

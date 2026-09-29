@@ -15,7 +15,7 @@
 import { Enemy } from '../Enemy.js';
 import { EV } from '../../core/EventBus.js';
 import { reportError } from '../../core/log.js';
-import { bossRim } from './_look.js';
+import { bossRim, bossGrade } from './_look.js';
 
 export class Boss extends Enemy {
   constructor(game, def, model, opts = {}) {
@@ -40,6 +40,9 @@ export class Boss extends Enemy {
       if (Number.isFinite(k) && k > 0.3 && k < 4) this.modelRoot.scale.multiplyScalar(k);
     }
     if (this.model && this.model.source === 'glb') try { bossRim(this.modelRoot, def.rim ?? 1.4); } catch (e) { reportError('boss.rim', e); }
+    // r6: boss-only key/rim rig + armour grade (def.grade → _look.js bossGrade; uniforms only, handle.k drives it)
+    this.lightRig = null;
+    if (this.model && this.model.source === 'glb' && def.grade && !(typeof location !== 'undefined' && /[?&]bossgrade=0/.test(location.search))) try { this.lightRig = bossGrade(this.modelRoot, def.grade); } catch (e) { reportError('boss.grade', e); }
     this.fsm.define(bossStates());
     this.fsm.go(opts.skipIntro ? 'idle' : 'bossWait');
     if (opts.skipIntro) this.introDone = true;

@@ -189,3 +189,21 @@
 - Cluckhorn tail whip uses `vfx.trails.start(proxyActor)` with a proxy whose `model.weapon` is a hidden bar on tail_6
   (no Trails.js change). Hit specs now set `spark: 'mount_fire' | 'mount_whip'` (routed by VfxSystem._wire, calls hit_spark).
 - NEW `tools/scenarios/mounts_fx.mjs` (mounts): seat the hero, two passive straw foes, fire the Light attack, frames.
+
+## 2026-09-28 — bosses r6 (boss-only light rig / armour grade)
+- `src/render/characterLook.js`: NEW shared uniform `charUniforms.kSceneGrade` (vec4, identity default (1,1,1,0)). The
+  kcaChar FRAG now (a) multiplies/desaturates the scene-lit NON-emissive colour by it at the top and (b) desaturates the
+  actor-key albedo by .w. Identity for every actor (same program count; ~6 ALU/actor fragment). Bosses override it
+  per material via `enemies/bosses/_look.js bossGrade()` (also per-material rim colour/intensity, key colour, actor
+  ambient) WITHOUT a program-key tag → the prewarmed kcaChar program is reused, no runtime compile/relink.
+  (A malformed edit made characterLook.js a 500 for ~2 min at ~20:05 — fixed; reload if you saw a Renderer import error.)
+
+### 2026-09-28 · perf-1650 r4 (realtime bench freeze hunt)
+- `src/levels/stages/stage4/castle.js` (stage-4 env): the banner cloth moved from `castle.update` (every SIM STEP, all
+  9 banners — 56 % of all S4 sim time in the realtime bench profile) into each banner's `onBeforeRender`, once per sim
+  time value → only frustum-visible banners compute, once per rendered frame. Same math, ≤ 1 frame cloth lag.
+- `src/assets/prewarm.js`: the HUD portrait capture now runs BEFORE the HUD/card raster warm (it ran after, so the
+  portrait <img> was first rasterised at the stage-1 fight start: 373 + 211 ms GPU-process raster flushes).
+- `src/render/perfProbe.js` / `src/render/bench.js` (own): `P.gpuSegs` (bench: one GPU query per frame), bench
+  `&probe=1` stall probe, `&gputimer=0`; `tools/scenarios/perf_bench.mjs` now takes the 2nd capture slot (exclusive
+  machine) before running the realtime bench — expect your capture to queue for its ~6 min.

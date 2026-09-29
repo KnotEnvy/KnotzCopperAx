@@ -65,3 +65,17 @@ Shared: src/game/Flow.js (owned by chapter1-integration this wave) — minimal h
   overlaps every 200 ms of the hunt): 1P camp2 + 2P camp3 maxOv = 0, 0 page/console errors. Tally = HUD: 1P gorrim 4/4
   "+3 (full)" net 0; 2P brann 6/6 "+6 (full)" net +3, gorrim 4/4 "+1 (full)" net +1. Deliverables progress/shots/bonus-camp/r6
   (probe_1p/2p hunt_4/7/10 + tally, clip_1p/2p sheet+mp4). Draws ≤ 88, tris ≤ 0.56M (unchanged range). Progress → review 6.
+
+## Round 7 (critic r6 6.83 — loot words invade the HUD band, 5 words stacked, thin low-contrast serif)
+- [r7 ckpt 1] hud.js pops rewritten: loot word = ONE forged line + icon ("+4 POTS" gold w/ pot svg, "+1 MEAT" ivory w/ haunch,
+  "-2 POTS" ember) at 40px; taunts 17px italic, dropped if any loot word is live. HUD band (.kca-pp:not(.empty), .kca-combo
+  reserved ≥66px, timer) = occupied lane: pops clamp below it (step down instead of up). ≤2 live world words (evict oldest,
+  taunts first). Steal/heal flash (.fl) now under the player's HUD corner + lane box (steps below live words); toast reserves
+  a lane. Pops game-time driven (hud.update → animPops), life 1.15 s — no more setTimeout. Also FIXED stale CSS: timer/toast/
+  tally/quiet targeted `svg` but forge() now returns <img> → timer digits were 1em ("18" tiny); now `.forge`. camp.js exposes hud.
+  Probe scratchpad camp_r7.mjs (pop-vs-HUD + pop-vs-pop rect overlap every 100 ms): 1P camp2 + 2P camp3 hudOv 0, popOv 0,
+  maxWords 2, 0 errors. Shots progress/tmp/bonus-camp-r7/{p1,p2}.
+- [r7 ckpt 2 / session end] Loot word clears live taunts; hud.reserve(el, life) makes foreign UI (the "THIEVES! / CATCH THEM"
+  ui.card) an occupied lane (rect refreshed per pop) — "+1 POT" now lands under the card, not on it. Final probes (HUD rects
+  incl. .kca-card.in): 1P camp2 + 2P camp3 hudOv 0 / popOv 0 / maxWords 2, 0 page/console errors. Deliverables
+  progress/shots/bonus-camp/r7 (probe_1p/2p loot_1..3 + tally, clip_1p/2p sheet+mp4). Tris 0.59M (unchanged, DOM-only work).

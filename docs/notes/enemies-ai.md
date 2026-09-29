@@ -306,3 +306,39 @@
 - S4: key → ours = C, BELOW SoR4 (9) and BELOW GA (7). brawl sheet (warm 19 s, 60f×33ms, views 3): hero walks left chasing the thief to the frame's left edge while wave-1 marauders appear at the far right edge (tiles 9-12); tile 12 two pale marauders at the right edge overlap. Queued brawl2 (warm 21.5 s, 60f×66ms) for the brawl itself.
 - S5: brawl2 (warm 21.5 s, 60f×66ms ≈ 4 s, 0 page err; console 6x LevelDirector 'spawn stalled: marauder'; views 4): wave-1 marauders (4-5) walk in from the right edge as a lockstep pack, same pose/speed; crop brawl2/crop_wave.png: orange marauder fully in front of a yellow one (fused), while the bot hero stands ~9 m away at the left edge — NO engagement across the whole 4 s. coop sheet (views 6): centre fights in clean lanes; left 3-body overlap round the purple hero tiles 9-12; foes pale cream under fire grade.
 - FINAL: FAIL avg 6.67 (craft 7, light 6, read 6, juice 7, brief 7, innov 7). read +1 vs r5b: crowd sheet lanes now distinct (no 5-body knot), spc pairS08 4%/1.1%. Blind below SoR4 and GA. GAP: stage-1 wave-1 enters as a lockstep pack at the right edge (2 marauders fused in brawl2/crop_wave.png) and does not engage the hero for ~4 s (hero ~9 m away). No processes left running.
+
+## R7 (2026-09-28) — wave arrivals (critic r6 gap: lockstep pack at the edge, no engagement for 4 s)
+- S1: cause (probe tools/scenarios/ai_entry.mjs, new: per-foe on-screen tick → own first attack; per-wave first
+  fighter on screen → first attack by that wave; AI_WIN timeline): under the manual clock the asset loader releases
+  spawns of one wave on the SAME tick (level delays 40/90 ticks lost) → pair walks in side by side at the same speed/
+  phase; then circles and HOLDS ('H') ~10 m out while the hero fights the thief → baseline e0 wave lat 1.43/5.92 s.
+- S1 build: director.entryLane r7 = (a) VANGUARD: first meleeBrain arrival while nobody is on its hero
+  (director.engagedOn(t)) → e.vanguard, runs in (spMul 1.45, run clip), hands to the brain at 0.5 m inside the frame;
+  if the hero stands at the far end (far > 8 m and near < far/2) it enters from the hero's side (stats.entryFlip,
+  director.noFlip A/B); brain: token at once, no pathShut/columnMate/yield/queue/frontFoe/hold/reeling/feint gates,
+  moveTo 1.85 (run) until the first swing (or 4 s). director.noVanguard A/B. (b) per-side arrival QUEUE: others
+  wait off-screen (t.delay) 34–56 ticks after the previous arrival, own speed ×0.86–1.10 (+animator speed), fresh gait
+  phase. (c) Enemy.js: phase(e) startAt on idle/walk/run/enter plays; walk cadence ±6 % per actor; 45 % of
+  non-vanguard arrivals plant + taunt (26–44 ticks) before joining the ring; enter exit resets animator speed.
+- S1 probe e2 (60 s): wave lats 0.58 / 0.08 / 3.1 / 2.62 / 0.32 s (the 3.1/2.6 are reinforcements arriving while a
+  foe is already on the hero = no vanguard by design). First entrant 0.58 s (target ≤ 1.5). 0 page errors.
+- S2: ms r7a (3 seeds × 60 s) crowd 7/222 (3.2%) coop 4/413 (1.0%) pairS08; bal r7a crowd 6/56.1 · knight 6/66 ·
+  coop 14.3/60.9 → intact. Captures r7/brawl2 (warm 21.5 s) + r7/wave2: tiles 7-12 vanguard walks in and swings (tile
+  11), right-side waiters 3 distinct bodies, different gait phases (views 3; r7/brawl2/crop_r.png).
+- S3 fixes: (a) queued entrants stay OUTSIDE the frame while they wait (camera scroll had left a 'statue' at the
+  edge that the next entrant walked through); (b) vanguard promotion: if a laned fighter is already walking in on
+  this side it becomes the vanguard instead of a newcomer behind it; (c) engagedOn counts fighters only (a thief near
+  the hero blocked the vanguard); (d) fresh arrivals (< 4 s since enter, adx > ring+1.6) skip the far clear-path hold
+  (walk to their ring instead of parking at the edge; director.noFreshWalk A/B). ai_entry timeline shows V (vanguard)
+  and [delay0, delay, spMul]. Probes e6/e7 (brann+gorrim 60 s): FIRST wave lat 0.58–0.62 s every run; later waves
+  0.25–0.6 s when the hero is free, 2–4 s only when the hero is mid-magic / runs off after another foe.
+- R7 FINAL: ms r7b (3 seeds × 60 s) crowd 6/212 (2.8%) coop 15/417 (3.6%) pairS08 (<5% kept); stage-1 wave metric
+  wv r7b 29/427 (6.8%, r6 8-10%); bal r7b crowd 10.5/78 · coop 14.3/71.8 (knight r7a 6/66) → intact. First-entrant
+  on-screen→attack 0.58–0.62 s (ai_entry, 4 runs; target ≤1.5). Final capture r7/brawl2 (warm 21.5 s, 60f×66ms,
+  0 page err; console = level 'spawn stalled' watchdog, level-owned): tiles 7-12 no fused bodies, attack start tile
+  11, right waiters 3 distinct bodies with different gait phases. Progress → critic iter 7. Views 4. No processes left.
+
+## CRITIC r7 (2026-09-28)
+- S1: queued fresh captures on shared :5173 → progress/shots/enemies-ai/critic-r7/ (qA: brawl stage1 bot warm 21.5 s 60f×33ms, brawl2 60f×66ms, crowd warm 9 s, coop warm 6 s, sheet+mp4; qB: ai_entry 60 s, spc_crowd/spc_coop 40 s, bal crowd/knight/coop 40 s). Runners in critic session scratchpad qA.sh/qB.sh.
+- S2: all queues done, 0 page err everywhere (brawl/brawl2 console: LevelDirector 'spawn stalled: marauder', level-owned). ai_entry 60 s: wave lats 0.58/0.58/2.37/0.25 s (first 0.58) but SECOND foe of each wave 4.3/9.4/4.6 s. spc_crowd 40 s: pairS08 2/50 (4%), minPairS 0.66, pairX08 13; spc_coop pairS08 1/85, minPairS 0.76. bal per hero-min hits/dmg: crowd 6/50.6 (crowd made only 12 attack starts in 40 s: maraud 3, knight 4, skel 4, viper 1) · knight 7.5/82.5 · coop 14.3/71.
+- S3: viewed brawl2 sheet (views 1): vanguard marauder runs in and swings at the hero by tiles 9-12 (r6 gap addressed), but the other 4 wave foes stand as a single horizontal line on the SAME depth band at right, spectating. crowd sheet (views 2): again a single-file line across one depth band; two orange marauders overlap centre tiles 11-12. Blind (progress/compare/enemies-ai-r7, crowd frame_0050) written BEFORE key: A 7 (GA: few big figures, clear focal pair), B 9 (SoR4: bold figures, huge VFX, instant focal point), C 5.5 (lit burning village, but 9 small figures in a one-depth conga line, hero not findable in 1 s, 2 orange bodies touching centre).

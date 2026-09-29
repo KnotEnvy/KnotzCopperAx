@@ -29,8 +29,12 @@ export function installPerfProbe(game, renderer) {
 
   // ---------------------------------------------------------------- GPU segments
   const q = () => P._free.pop() || gl.createQuery();
+  // P.gpuSegs = false (the in-game bench): ONE TIME_ELAPSED query per frame (total) instead of one per pass — the
+  // per-pass begin/end/poll calls were ~4 % of the renderer's main-thread JS in the realtime bench profile (r4)
+  P.gpuSegs = true;
   P.seg = (name) => {
     if (!ext || !P._frameSegs) return;
+    if (!P.gpuSegs && name && P._cur) return; // keep the frame's single query open until frameEnd's seg(null)
     if (P._cur) { gl.endQuery(ext.TIME_ELAPSED_EXT); P._frameSegs.push([P._cur.name, P._cur.q]); P._cur = null; }
     if (name) { const qq = q(); gl.beginQuery(ext.TIME_ELAPSED_EXT, qq); P._cur = { name, q: qq }; }
   };

@@ -3,12 +3,15 @@
   "title": "Bizarrians: ride/steal gameplay + beasts",
   "wave": "B",
   "status": "critic",
-  "iter": 4,
-  "score": 6.25,
+  "iter": 5,
+  "score": 7.08,
   "verdict": "FAIL",
-  "gap": "Cinderwyrm fireball reads as a flat unlit cream disc (~20 px) dragging a soft orange smoke sausage; in-game it is nearly invisible in flight and the burst is a pale cream paper star. Give the projectile a shaped, eroded flame body with a white-hot core, dark-red rim and licking trailing tongues (reuse mount_fire FlameCone erosion shader), and a burst with a hot core + dark smoke instead of cream",
-  "note": "r3: cluckhorn continuous feather skin + real eye; normal-map inversion fixed (flank discs); emberdrake soft cream belly + rounded plates",
+  "gap": "Cinderwyrm fireball IMPACT is one opaque lumpy sphere with posterized contour banding that swallows the struck foe for ~0.3 s and cools into a muddy brown blob; no radial blast silhouette/shockwave or readable foe reaction. Make the burst a short-lived (<=0.15 s) white-hot flash + radial flame petals/shock ring that stays thin/translucent over the foe, dither/smooth the ramp, and move the smoke cooling behind and above the target",
+  "note": "r5: Cinderwyrm fireball = shaped eroded comet mesh + eroding fire-sphere impact",
   "shots": [
+    "progress/shots/mounts/critic_r5/fx_cw_long/fx_0006.png",
+    "progress/shots/mounts/r5/fx_cw4/sheet.png",
+    "progress/shots/mounts/r5/fx_cw4/m2.png",
     "progress/shots/mounts/critic-r4/breath_crop.png",
     "progress/shots/mounts/r4/contact_fx.png",
     "progress/shots/mounts/critic-r3/em_close/shot.png",
@@ -26,6 +29,9 @@
     "progress/shots/mounts/r2/em_duo.jpg"
   ],
   "clips": [
+    "progress/shots/mounts/critic_r5/fx_cw_long/clip.mp4",
+    "progress/shots/mounts/r5/fx_cw4/clip.mp4",
+    "progress/shots/mounts/r5/ride_cinderwyrm/clip.mp4",
     "progress/shots/mounts/critic-r4/ride60/clip.mp4",
     "progress/shots/mounts/r4/clip_emberdrake/clip.mp4",
     "progress/shots/mounts/critic-r3/ride_emberdrake/clip.mp4",
@@ -34,9 +40,7 @@
     "progress/shots/mounts/critic-r2/ride_emberdrake/clip.mp4",
     "progress/shots/mounts/r2/ride_emberdrake/clip.mp4",
     "progress/shots/mounts/r2/ride_cluckhorn/clip.mp4",
-    "progress/shots/mounts/critic-r1/ride_emberdrake/clip.mp4",
-    "progress/shots/mounts/final/ride_cluckhorn/clip.mp4",
-    "progress/shots/mounts/final/ride_emberdrake/clip.mp4"
+    "progress/shots/mounts/critic-r1/ride_emberdrake/clip.mp4"
   ],
   "history": [
     {
@@ -70,8 +74,16 @@
       "verdict": "FAIL",
       "gap": "Cinderwyrm fireball reads as a flat unlit cream disc (~20 px) dragging a soft orange smoke sausage; in-game it is nearly invisible in flight and the burst is a pale cream paper star. Give the projectile a shaped, eroded flame body with a white-hot core, dark-red rim and licking trailing tongues (reuse mount_fire FlameCone erosion shader), and a burst with a hot core + dark smoke instead of cream",
       "shot": "progress/shots/mounts/critic-r4/breath_crop.png"
+    },
+    {
+      "t": "2026-09-28T23:16:41.973Z",
+      "iter": 5,
+      "score": 7.08,
+      "verdict": "FAIL",
+      "gap": "Cinderwyrm fireball IMPACT is one opaque lumpy sphere with posterized contour banding that swallows the struck foe for ~0.3 s and cools into a muddy brown blob; no radial blast silhouette/shockwave or readable foe reaction. Make the burst a short-lived (<=0.15 s) white-hot flash + radial flame petals/shock ring that stays thin/translucent over the foe, dither/smooth the ramp, and move the smoke cooling behind and above the target",
+      "shot": "progress/shots/mounts/critic_r5/fx_cw_long/fx_0006.png"
     }
   ],
   "created": "2026-09-26T08:57:31.037Z",
-  "updated": "2026-09-28T16:32:14.633Z"
+  "updated": "2026-09-28T23:16:41.973Z"
 }

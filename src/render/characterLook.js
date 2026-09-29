@@ -29,6 +29,10 @@ export const charUniforms = {
   kKeyWrap: { value: 0.12 },
   kKeyTone: { value: new THREE.Vector4(0, 1, 2, 0.5) }, // albedo floor, max lift, spec cap, metal studio-ambient
   kClamp: { value: new THREE.Vector2(0.75, 1.1) },      // actor HDR shoulder: knee, max (below bloom threshold)
+  // SCENE-light grade (bosses r6): rgb multiplies the scene-lit (non-emissive) colour, w desaturates it + the actor-key
+  // albedo. Shared default = identity; a boss overrides it per material (enemies/bosses/_look.js bossGrade) so a
+  // coloured arena light (S5 lime braziers) stops tinting him — a uniform-only "light link", no program change.
+  kSceneGrade: { value: new THREE.Vector4(1, 1, 1, 0) },
 };
 /** World-space key direction (toward the light); Lighting.update converts it to view space each frame. */
 export const charKeyWorldDir = new THREE.Vector3(0.5, 0.6, 0.6).normalize();
@@ -36,6 +40,12 @@ export const charKeyWorldDir = new THREE.Vector3(0.5, 0.6, 0.6).normalize();
 const LIT = (m) => m && (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshToonMaterial);
 
 const FRAG = /* glsl */`{
+  {
+    vec3 kse = min(totalEmissiveRadiance, outgoingLight);
+    vec3 ksc = outgoingLight - kse;
+    ksc = mix(ksc, vec3(dot(ksc, vec3(0.2126, 0.7152, 0.0722))), kSceneGrade.w) * kSceneGrade.rgb;
+    outgoingLight = ksc + kse;
+  }
   vec3 kcv = normalize(vViewPosition);
   float kndv = clamp(dot(normal, kcv), 0.0, 1.0);
   // r4: PBR-aware actor key. Metals get no diffuse key (it was painting iron/chainmail flat white); instead a
@@ -52,6 +62,7 @@ const FRAG = /* glsl */`{
 #endif
   vec3 kalb = diffuseColor.rgb;
   float kal = dot(kalb, vec3(0.2126, 0.7152, 0.0722));
+  kalb = mix(kalb, vec3(kal), kSceneGrade.w);
   kalb *= clamp(kKeyTone.x / max(kal, 1e-3), 1.0, kKeyTone.y);
   float kkl = max(dot(normal, kKeyDir), 0.0);
   outgoingLight += kalb * (1.0 - kMet) * (kKeyColor * (kKeyWrap + (1.0 - kKeyWrap) * kkl) + kKeyAmb);
@@ -125,7 +136,7 @@ export function applyCharacterLook(root, { strength = 1 } = {}) {
         for (const u in charUniforms) shader.uniforms[u] = charUniforms[u];
         shader.uniforms.kRimK = k;
         shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', '#include <common>\nuniform vec3 kRimColor;\nuniform vec4 kRimParams;\nuniform vec4 kRimEdge;\nuniform vec3 kRimDir;\nuniform float kRimK;\nuniform vec3 kKeyColor;\nuniform vec3 kKeyDir;\nuniform vec3 kKeyAmb;\nuniform float kKeyWrap;\nuniform vec4 kKeyTone;\nuniform vec2 kClamp;')
+          .replace('#include <common>', '#include <common>\nuniform vec3 kRimColor;\nuniform vec4 kRimParams;\nuniform vec4 kRimEdge;\nuniform vec3 kRimDir;\nuniform float kRimK;\nuniform vec3 kKeyColor;\nuniform vec3 kKeyDir;\nuniform vec3 kKeyAmb;\nuniform float kKeyWrap;\nuniform vec4 kKeyTone;\nuniform vec2 kClamp;\nuniform vec4 kSceneGrade;')
           .replace('#include <opaque_fragment>', FRAG + '#include <opaque_fragment>');
       };
       m.customProgramCacheKey = () => orderFreeKey(m, prevKey, prev, '|kcaChar4c');
