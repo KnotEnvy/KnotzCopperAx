@@ -208,12 +208,15 @@ if (frameFiles.length) {
     if (r.status === 0) report.files.push(rel(mp4)); else report.warnings.push('ffmpeg failed: ' + (r.stderr || '').slice(0, 400));
     fs.rmSync(listFile, { force: true });
   }
-  // Keep only sheet frames (save disk) unless asked otherwise
+  // Disk hygiene: the sheet already shows every kept frame, so beyond it keep at most 4 evenly spaced full-res
+  // frames (for close inspection / crops). --keep-frames keeps everything.
+  let fullRes = kept;
   if (!opt['keep-frames']) {
-    const keep = new Set(kept);
+    fullRes = wantSheet ? kept.filter((_, i) => i % Math.max(1, Math.ceil(kept.length / 4)) === 0).slice(0, 4) : kept;
+    const keep = new Set(fullRes);
     for (const f of frameFiles) if (!keep.has(f)) fs.rmSync(f, { force: true });
   }
-  for (const f of kept) report.files.push(rel(f));
+  for (const f of fullRes) report.files.push(rel(f));
 }
 
 await finish(0);
