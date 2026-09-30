@@ -1,0 +1,31 @@
+00:15.156  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+[pipe] cycles device: OPTIX
+[pipe] [sdf] polygonize h=1.10mm grid=(np.int64(664), np.int64(482), np.int64(1573)) chunks=1611 inside=393 coarse=4.7s fine=229.1s mesh=2.7s -> 1609202 verts 1609202 quads 0 tris
+[pipe] weapon_ogre_hammer_hi: attrs 30.4s
+[pipe] [sdf] polygonize h=3.00mm grid=(np.int64(249), np.int64(183), np.int64(583)) chunks=208 inside=2 coarse=0.3s fine=25.9s mesh=0.5s -> 216444 verts 216444 quads 0 tris
+[pipe] weapon_ogre_hammer_lo: dropped 0 islands < 28 verts (0 verts); 1 components kept
+[pipe] weapon_ogre_hammer_lo: 2600 tris
+[pipe] weapon_ogre_hammer_lo: dropped 0 islands < 20 verts (0 verts); 1 components kept
+[pipe] geom QA weapon_ogre_hammer_lo: {"components": 1, "smallest_component_verts": 1300, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 24, "signed_volume_m3": 0.08272, "validate_repaired": false}
+[pipe] shape atlas: true UV coverage 49.0%
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT weapon_ogre_hammer_lo <- ['weapon_ogre_hammer_hi'] 51.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT weapon_ogre_hammer_lo <- ['weapon_ogre_hammer_hi'] 100.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT weapon_ogre_hammer_lo <- ['weapon_ogre_hammer_hi'] 194.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL weapon_ogre_hammer_lo <- ['weapon_ogre_hammer_hi'] 82.8s
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+15:11:05 | INFO: Starting glTF 2.0 export
+15:11:05 | INFO: Extracting primitive: weapon_ogre_hammer_lo
+15:11:09 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+15:11:28 | INFO: Primitives created: 1
+15:11:28 | INFO: Finished glTF 2.0 export in 23.62396216392517 s
+
+[pipe] exported D:\JavaScript Games\KnotzCopperAx\public\assets\models\weapon_ogre_hammer.glb (0.57 MB)
+[pipe] DONE D:\JavaScript Games\KnotzCopperAx\public\assets\models\weapon_ogre_hammer.glb 2600 tris 1268s qa={'components': 1, 'smallest_component_verts': 1300, 'boundary_edges': 0, 'nonmanifold_edges': 0, 'flipped_edges': 0, 'degenerate_faces': 24, 'signed_volume_m3': 0.08272, 'validate_repaired': False}
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

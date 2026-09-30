@@ -18,7 +18,7 @@
 //   node tools/perfbench.mjs --dev                             # measure the shared dev server (unbundled) instead of a build
 // NO SERVERS: builds go to public/_bench/<name> and are opened as http://127.0.0.1:5173/_bench/<name>/index.html (the
 // browser fulfils the build files from disk; public assets come from the shared :5173 server). The browser holds one of
-// the 2 machine-wide capture slots (tools/lib/locks.mjs) for the whole run.
+// the 3 machine-wide capture slots (tools/lib/locks.mjs) for the whole run.
 //   node tools/perfbench.mjs --repeat 3                        # repeatability (CV per metric)
 // Options: --size 1920x1080 · --samples 20 (GPU samples per phase per target) · --frames 2 (frames per burst) ·
 //   --players brann,seraphine · --no-gpu · --no-overdraw · --no-alloc · --out <dir> · --dist <dir> (candidate dist) ·
@@ -131,7 +131,7 @@ log('targets', targets.map((t) => `${t.label}=${t.rev} @ ${t.url}`).join(' · ')
 const PAGE_KIT = fs.readFileSync(path.join(ROOT, 'tools/perfbench.page.js'), 'utf8');
 
 const { acquire } = await import('./lib/locks.mjs');
-const releaseSlot = await acquire('capture', { slots: Number(process.env.KCA_CAPTURE_SLOTS || 2), info: { owner: 'perf-1650', what: 'perfbench ' + stamp } });
+const releaseSlot = await acquire('capture', { slots: Number(process.env.KCA_CAPTURE_SLOTS || 3), info: { owner: 'perf-1650', what: 'perfbench ' + stamp } });
 const browser = await chromium.launch({ headless: true, channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', `--kca-perfbench=${stamp}`] });
 // CPU contention defence: the measuring browser's processes (browser, GPU process, renderers) run at AboveNormal
 // priority, so other agents' work cannot starve the command submission / GPU-process decode during timed windows.

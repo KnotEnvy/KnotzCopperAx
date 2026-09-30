@@ -14,6 +14,9 @@ const CATS = process.env.BT_CATS || [
   'v8', 'disabled-by-default-v8.gc', 'blink.user_timing', 'gpu', 'gpu.angle', 'disabled-by-default-gpu.angle', 'gpu.service',
   'viz', 'benchmark',
 ].join(',');
+// BT_FROM=cast BT_TO=end: trace window = top spell + boss arena (the boss-start stall); default combat → boss start.
+// Exclusive by default (holds every other capture slot; PB_EXCLUSIVE=0 to skip).
+const FROM = process.env.BT_FROM || 'combat', TO = process.env.BT_TO || '';
 // BT_KEEP=<regex>: also keep every slice whose name matches, whatever its length (e.g. Paint|Decode|RasterTask)
 const KEEP = process.env.BT_KEEP ? new RegExp(process.env.BT_KEEP) : null;
 const TOP = /^(ThreadControllerImpl::RunTask|ThreadPool_RunTask|RunTask|TaskQueueManager::ProcessTaskFromWorkQueue|MessageLoop::RunTask)$/;
@@ -61,7 +64,7 @@ export default async (api) => {
     // BT_EARLY=1: the first window starts at once (before the stage-1 fight) and ends when the top spell starts — the
     // tracing start-up hitch then lands in the load, not in the measured fight start
     const early = process.env.BT_EARLY === '1' && i === 0;
-    while (!early && s && s.running && !(s.n === i && s.seg === 'combat') && Date.now() - t0 < 600000) { await page.waitForTimeout(150); s = await bs(); }
+    while (!early && s && s.running && !(s.n === i && s.seg === FROM) && Date.now() - t0 < 600000) { await page.waitForTimeout(150); s = await bs(); }
     if (!s || !s.running) break;
     if (want.length && !want.includes(i)) { while (s && s.running && s.n === i) { await page.waitForTimeout(500); s = await bs(); } continue; }
     await cdp.send('Tracing.start', { traceConfig: { recordMode: 'recordUntilFull', includedCategories: CATS.split(',') }, transferMode: 'ReportEvents', bufferUsageReportingInterval: 1000 });
@@ -72,7 +75,7 @@ export default async (api) => {
       s = await bs(); while (!s) { await page.waitForTimeout(100); s = await bs(); }
     }
     await page.evaluate(() => { const p = performance.now(); console.timeStamp('KCA_T0 ' + p.toFixed(3)); });
-    while (s && s.running && s.n === i && s.seg !== (early ? 'cast' : 'boss')) { await page.waitForTimeout(250); s = await bs(); }
+    while (s && s.running && s.n === i && (TO === 'end' || s.seg !== (early ? 'cast' : 'boss'))) { await page.waitForTimeout(250); s = await bs(); }
     const fin = new Promise((r) => { complete = r; });
     await cdp.send('Tracing.end');
     await fin;

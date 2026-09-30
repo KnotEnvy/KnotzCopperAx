@@ -46,7 +46,7 @@ export default async (api) => {
       if (ts >= w[0] && ts <= w[1] && g.tick % 15 === 0) {
         const tk = g.ai && g.ai.tokens;
         S.timeline.push([+ts.toFixed(2), g.world.query({ kind: 'hero' }).map((h) => [+h.pos.x.toFixed(1), +h.pos.z.toFixed(1), h.fsm && h.fsm.name]),
-          g.world.query({ team: 'enemies' }).filter((e) => e.alive).map((e) => [e.id, e.typeId[0], e.fsm && e.fsm.name, e.brain && e.brain.mode, +e.pos.x.toFixed(1), +e.pos.z.toFixed(1), +P(e).toFixed(1), tk && tk.has && tk.has(e) ? 'T' : '', e.aiHold === g.tick ? 'H' : '', e.vanguard ? 'V' : '', e.enterTarget ? [e.enterTarget.delay0 ?? null, e.enterTarget.delay ?? null, e.enterTarget.spMul ? +e.enterTarget.spMul.toFixed(2) : null] : null])]);
+          g.world.query({ team: 'enemies' }).filter((e) => e.alive).map((e) => [e.id, e.typeId[0], e.fsm && e.fsm.name, e.brain && e.brain.mode, +e.pos.x.toFixed(1), +e.pos.z.toFixed(1), +P(e).toFixed(1), tk && tk.has && tk.has(e) ? 'T' : '', e.aiHold === g.tick ? 'H' : '', e.vanguard ? 'V' : '', e.aiWhy || '', e.enterTarget ? [e.enterTarget.delay0 ?? null, e.enterTarget.delay ?? null, e.enterTarget.spMul ? +e.enterTarget.spMul.toFixed(2) : null] : null])]);
       }
     };
     const sys = { name: 'entry-probe', order: 99, update: sample };

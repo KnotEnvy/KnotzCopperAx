@@ -29,11 +29,42 @@ function tryCreate(file, info) {
   } catch (e) {
     if (e.code !== 'EEXIST') throw e;
     const cur = readLock(file);
-    if (!cur || !pidAlive(cur.pid)) { // stale → remove and let the caller retry
+    // (perf-1650 r4) an unparsable file is usually a lock another process JUST created (open 'wx' then write): only treat it as
+    // stale when it is older than 5 s — otherwise two racing acquirers delete each other's fresh lock / priority claim
+    let fresh = false; try { fresh = Date.now() - fs.statSync(file).mtimeMs < 5000; } catch {}
+    if ((!cur && !fresh) || (cur && !pidAlive(cur.pid))) { // stale → remove and let the caller retry
       try { fs.unlinkSync(file); } catch {}
     }
     return false;
   }
+}
+
+/**
+ * Priority claim (perf-1650 r4): a real-time measurement needs EVERY slot at once, but slots free up one at a time and
+ * the polling free-for-all starves it (a 5-stage bench waited 20 min and gave up). claimPriority(name) writes
+ * `<name>.want`; while a LIVE claim by another process exists, acquire() of that family does not take a free slot (it
+ * keeps polling), so the running holders drain and the claimant gets them all. The claimant's own acquire() calls pass.
+ * Returns release(). Only one claim at a time (a second claimant waits for the first). Stale (dead pid / >1 h) ignored.
+ */
+export async function claimPriority(name, { info = {}, pollMs = 3000, waitMaxMs = 3600e3 } = {}) {
+  const file = path.join(LOCK_DIR, `${name}.want`);
+  const t0 = Date.now();
+  for (;;) {
+    if (tryCreate(file, { pid: process.pid, since: new Date().toISOString(), ...info })) break;
+    const cur = readLock(file);
+    if (cur && cur.pid === process.pid) break; // already ours (capture.mjs claims at start, the scenario claims again)
+    if (cur && Date.now() - Date.parse(cur.since || 0) > 3600e3) { try { fs.unlinkSync(file); } catch {} continue; }
+    if (Date.now() - t0 > waitMaxMs) throw new Error(`timed out waiting to claim priority on "${name}"`);
+    await sleep(pollMs);
+  }
+  let done = false;
+  const release = () => { if (done) return; done = true; const cur = readLock(file); if (cur && cur.pid === process.pid) { try { fs.unlinkSync(file); } catch {} } };
+  process.once('exit', release);
+  return release;
+}
+function wantedByOther(name) {
+  const w = readLock(path.join(LOCK_DIR, `${name}.want`));
+  return !!(w && w.pid !== process.pid && pidAlive(w.pid) && Date.now() - Date.parse(w.since || 0) < 3600e3);
 }
 
 /**
@@ -45,7 +76,8 @@ export async function acquire(name, { slots = 1, info = {}, pollMs = 3000, waitM
   let lastLog = 0;
   for (;;) {
     const busyElsewhere = extraBusy ? await extraBusy() : false;
-    if (!busyElsewhere) {
+    const yielding = !busyElsewhere && wantedByOther(name); // another process holds a priority claim: leave the free slots to it
+    if (!busyElsewhere && !yielding) {
       for (let i = 0; i < slots; i++) {
         const file = path.join(LOCK_DIR, `${name}-${i}.lock`);
         const data = { pid: process.pid, started: new Date().toISOString(), cwd: process.cwd(), ...info };
@@ -67,7 +99,7 @@ export async function acquire(name, { slots = 1, info = {}, pollMs = 3000, waitM
       lastLog = Date.now();
       const holders = [];
       for (let i = 0; i < slots; i++) { const h = readLock(path.join(LOCK_DIR, `${name}-${i}.lock`)); if (h) holders.push(`${h.pid}${h.owner ? ' ' + h.owner : ''}${h.what ? ' (' + h.what + ')' : ''}`); }
-      console.error(`[locks] waiting for "${name}" (${slots} slot${slots > 1 ? 's' : ''}; held by ${holders.join(', ') || (busyElsewhere ? 'an unmanaged process' : '?')}) — ${Math.round((Date.now() - t0) / 1000)} s`);
+      console.error(`[locks] waiting for "${name}" (${slots} slot${slots > 1 ? 's' : ''}; held by ${holders.join(', ') || (busyElsewhere ? 'an unmanaged process' : '?')}${yielding ? '; yielding to an exclusive (priority) request' : ''}) — ${Math.round((Date.now() - t0) / 1000)} s`);
     }
     await sleep(pollMs);
   }

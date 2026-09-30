@@ -19,6 +19,7 @@ export function groupBoss(game, { name, title, typeId, members = [], element = '
     get removed() { return list.every((a) => a.removed || !a.alive) && !token.alive; },
     get alive() { return list.some((a) => a.alive && !a.removed); },
     get pos() { const a = list.find((m) => m.alive) || list[0]; return a ? a.pos : { x: 0, y: 0, z: 0 }; },
+    get poise() { const a = list.find((m) => m.alive && !m.removed); return a ? a.poise || null : null; },   // bosses r7: the HUD poise sliver follows the lead member
   };
   const scope = game.bus.scope();
   let done = false;

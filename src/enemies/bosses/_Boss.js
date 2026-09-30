@@ -4,8 +4,10 @@
 //     phaseShift (invulnerable transformation, script.phaseShift) · the brain (src/ai/bosses/<id>.js) runs in idle/walk
 //   - HP phases: def.phases = [{ at: 0.5 }] — damage is clamped at a threshold until the phase change has played, so a
 //     burst can never skip a phase. EV.BOSS_PHASE { boss, phase } is emitted (music layers, UI).
-//   - poise: light hits never interrupt (superArmor = def.armorDamage); knockdowns are rationed (def.kdCooldown ticks
-//     between floors) and `vulnerable` windows (crouch plants) drop the armour and take def.vulnerableMul damage.
+//   - poise (r7, src/enemies/bosses/_poise.js): super-armour on every move, tiny flinches with a no-stunlock grace, a
+//     poise meter that only breaks after a real combo (→ readable STAGGER + big damage window, then break immunity and an
+//     armoured counter); bosses are never launched / juggled. `vulnerable` windows (crouch plants) drop the armour, take
+//     def.vulnerableMul damage and burn the meter ×2.2. def.poise = {..} tunes it, def.poise === false turns it off.
 //   - EV.BOSS_INTRO { boss } at the reveal beat (HUD boss bar + boss card + music); `boss:*` private events.
 //   - defeat: the killing blow freezes (hitstop), slow-mo, white KO flash + CA pulse, a drama zoom on the boss, every
 //     minion collapses, heroes are made safe, then script.finale(boss) plays before the stage may clear (the boss holds
@@ -16,6 +18,7 @@ import { Enemy } from '../Enemy.js';
 import { EV } from '../../core/EventBus.js';
 import { reportError } from '../../core/log.js';
 import { bossRim, bossGrade } from './_look.js';
+import { initPoise, poisePre, poiseHit, tickPoise, resetPoise } from './_poise.js';
 
 export class Boss extends Enemy {
   constructor(game, def, model, opts = {}) {
@@ -44,6 +47,7 @@ export class Boss extends Enemy {
     this.lightRig = null;
     if (this.model && this.model.source === 'glb' && def.grade && !(typeof location !== 'undefined' && /[?&]bossgrade=0/.test(location.search))) try { this.lightRig = bossGrade(this.modelRoot, def.grade); } catch (e) { reportError('boss.grade', e); }
     this.fsm.define(bossStates());
+    this.poise = def.poise === false ? null : initPoise(this, def.poise || {}, { wrap: false });
     this.fsm.go(opts.skipIntro ? 'idle' : 'bossWait');
     if (opts.skipIntro) this.introDone = true;
   }
@@ -72,10 +76,11 @@ export class Boss extends Enemy {
   receiveHit(ev) {
     const D = this.def;
     if (this.vulnerable > 0 && ev.level !== 'magic') { ev.damage *= D.vulnerableMul ?? 1.5; }
-    // Knockdown rationing: a floored boss stays standing for kdCooldown ticks (hits flinch or are armoured).
-    if ((ev.knockdown || ev.launch > 0) && this.kdCool > 0 && this.vulnerable <= 0) { ev.knockdown = false; ev.launch = 0; ev.knockback = Math.min(ev.knockback || 0, 1.5); }
-    const armor = this.vulnerable > 0 ? 0 : (D.armorDamage ?? 9);
-    this.superArmor = armor;
+    if (this.poise) poisePre(this, ev);
+    else {   // legacy path (&poise=0): knockdown rationing + flat super-armour
+      if ((ev.knockdown || ev.launch > 0) && this.kdCool > 0 && this.vulnerable <= 0) { ev.knockdown = false; ev.launch = 0; ev.knockback = Math.min(ev.knockback || 0, 1.5); }
+      this.superArmor = this.vulnerable > 0 ? 0 : (D.armorDamage ?? 9);
+    }
     // Phase threshold clamp: damage stops at the next phase line until the transformation has played.
     const next = this.phases.find((p) => p.id === this.phase + 1);
     if (next && !this.showcaseLock) {
@@ -95,8 +100,8 @@ export class Boss extends Enemy {
       this.fsm.go('bossDying', ev);
       return true;
     }
-    const ok = super.receiveHit(ev);
-    if (ok && this.fsm.is('knockdown')) this.kdCool = D.kdCooldown ?? 360;
+    const ok = this.poise ? poiseHit(this, ev, (e) => super.receiveHit(e)) : super.receiveHit(ev);
+    if (!this.poise && ok && this.fsm.is('knockdown')) this.kdCool = D.kdCooldown ?? 360;
     return ok;
   }
 
@@ -164,7 +169,8 @@ export class Boss extends Enemy {
   update(dt) {
     if (this.kdCool > 0) this.kdCool--;
     if (this.vulnerable > 0) { this.vulnerable--; if (this.vulnerable === 0) this.superArmor = this.def.armorDamage ?? 9; }
-    if (this.pendingPhase && this.alive && this.fsm.is('idle', 'walk', 'attack', 'hitstun', 'pause', 'block') && this.grounded) this.fsm.go('phaseShift', { phase: this.pendingPhase });
+    if (this.poise) tickPoise(this);
+    if (this.pendingPhase && this.alive && this.fsm.is('idle', 'walk', 'attack', 'hitstun', 'pause', 'block', 'stagger') && this.grounded) this.fsm.go('phaseShift', { phase: this.pendingPhase });
     if (this.script.update) { try { this.script.update(this, dt); } catch (e) { reportError(`boss:${this.typeId}.update`, e); this.script.update = null; } }
     super.update(dt);
   }
@@ -227,6 +233,7 @@ function bossStates() {
       },
       exit(b) {
         b.phase = b.shiftTo || b.phase + 1; b.pendingPhase = null; b.hurtable = true; b.invuln = Math.max(b.invuln, 30); b.kdCool = Math.max(b.kdCool, 600);
+        if (b.poise) resetPoise(b, 300);
         b.game.bus.emit(EV.BOSS_PHASE, { boss: b, phase: b.phase });
         if (b.script.onPhase) try { b.script.onPhase(b, b.phase); } catch (e) { reportError(`boss:${b.typeId}.onPhase`, e); }
       },

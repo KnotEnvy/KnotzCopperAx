@@ -1,5 +1,9 @@
 [
   {
+    "t": "2026-09-30T13:04:11.297Z",
+    "msg": "Resumed: builders now Sonnet 5.5 xHigh, critics Opus 5.5; 2 waves then rest+clean; up to 6 agents; 1 Blender. Pruned progress/ (freed 16.7 GB). Wave B24 (1 of 2) launched."
+  },
+  {
     "t": "2026-09-28T21:20:42.352Z",
     "msg": "B22: est. GPU 9.2–10.8 ms worst phase every stage @1080p High. Remaining: realtime multi-second mid-fight freezes (trace), Morvane arena separation, wave-1 entry, camp pops vs HUD, Cinderwyrm fireball"
   },

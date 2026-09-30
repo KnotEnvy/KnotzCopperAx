@@ -10,6 +10,7 @@
 import { Boss } from '../bosses/_Boss.js';
 import { morvaneScript } from '../bosses/_morvane.js';
 import brainMod from '../../ai/bosses/morvane.js';
+import { soloMercy } from '../bosses/_poise.js';
 
 const HEAVY = { level: 'heavy', hitstop: 12, shake: 0.5 };
 
@@ -23,7 +24,7 @@ export default {
   animCharacter: 'boss_morvane',
   anim: { grip: { twoHand: true, off: -0.32, flip: 'auto' }, blade: { R: 1.35, pommel: 0.42 }, weight: 1.8 },
   height: 3.0,
-  hp: 510,
+  hp: 410,                  // r7: 510 → 410 (poise: he is no longer stun-locked, but the bots' dps against an armoured boss swings 300-620/min → TTK 60-125 s at 410 with 2 bots)
   coopHp: 0,
   coopScale: 0.55,          // +55 % HP per extra hero (applied in create)
   speed: 1.75,
@@ -31,10 +32,14 @@ export default {
   weight: 3.4,
   mass: 6,
   throwable: false, canRide: false, cannotDodge: true, canRetreat: false,
-  armorDamage: 9,           // hits under 9 never interrupt him
-  kdCooldown: 420,          // at most one floor per 7 s (plus every crouch window)
-  vulnerableMul: 1.6,
+  armorDamage: 9,           // legacy (&poise=0): hits under 9 never interrupt him
+  kdCooldown: 420,          // legacy (&poise=0): at most one floor per 7 s
+  vulnerableMul: 1.6,       // the crouch (plant) window: no armour, ×1.6 damage, poise burns ×2.2
   downTicks: 60, getupTicks: 34, getupInvuln: 40,
+  // r7 poise (critic r6: "no poise — the lead boss is floored / stunlocked half the fight"): super-armour on every move,
+  // 7-tick flinches, a meter that only breaks after a real combo → readable STAGGER (×1.45 damage), 7 s break immunity,
+  // armoured sweep counter. See src/enemies/bosses/_poise.js.
+  poise: { max: 72, immune: 480, counter: 'sweep', counterReach: 3.0, stagger: { ticks: 96, mul: 1.45, shove: 3.4 } },
   phases: [{ at: 0.5 }],
   element: 'earth',
   // r6 (critic r5: jade armour + lime braziers + lime stage rim = a dark green mass lost in the throne hall): his own
@@ -84,6 +89,8 @@ export default {
     const b = new Boss(game, def, model, { ...opts, script });
     const heroes = game.world.query({ kind: 'hero' }).length;
     if (opts.hp === undefined && heroes > 1) { b.maxHp = Math.round(b.maxHp * (1 + def.coopScale * (heroes - 1))); b.hp = b.maxHp; }
+    if (opts.hp === undefined && heroes <= 1) { b.maxHp = Math.round(b.maxHp * 0.92); b.hp = b.maxHp; }   // r7 solo mercy (poise: he is no longer interrupted)
+    soloMercy(b, 0.76);
     b.brain = brainMod.create(b, game, opts);
     await script.setup(b, opts);
     return b;

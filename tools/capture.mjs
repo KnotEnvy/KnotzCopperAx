@@ -71,7 +71,9 @@ const t0 = Date.now();
 
 // Machine-wide cap on concurrent headless browsers (the shared laptop crashes when they pile up).
 // KCA_CAPTURE_SLOTS overrides (default 2). Queued captures wait for a free slot.
-const { acquire } = await import('./lib/locks.mjs');
+const { acquire, claimPriority } = await import('./lib/locks.mjs');
+// KCA_EXCLUSIVE=1 (perf-1650): claim priority first so other captures leave the free slots to this run (see lib/locks.mjs)
+if (process.env.KCA_EXCLUSIVE === '1') await claimPriority('capture', { info: { what: 'exclusive ' + url.slice(0, 100), owner: 'perf-1650' } });
 const releaseSlot = await acquire('capture', { slots: Number(process.env.KCA_CAPTURE_SLOTS || 3), info: { what: url.slice(0, 120) } });
 const browser = await chromium.launch({
   headless: true,

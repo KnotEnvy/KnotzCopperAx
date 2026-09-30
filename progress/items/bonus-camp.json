@@ -1,14 +1,16 @@
 {
   "id": "bonus-camp",
-  "title": "Thieves' Night camp + ending sequence",
-  "wave": "C",
+  "title": "Pickups + Thieves' Night camp",
+  "wave": "B24",
   "status": "critic",
-  "iter": 7,
-  "score": 6.92,
+  "iter": 8,
+  "score": 7,
   "verdict": "FAIL",
-  "gap": "Spilled loot pots read as programmer art and bury the scrum: the kicked-out pots (src/game/pickups/pot.js, MeshStandardMaterial emissive #1a50ff x1.6) render as flat pale-blue unshaded blobs with no glass, liquid, spec or rim, each bigger than Gorrim's head, 4-6 of them parked on and in front of the fighters (progress/tmp/bonus-camp-c7/p2/zoom_pots.png, hunt_2.png). Make the spill pot the HUD's glass pot: ~0.6x size, dark-glass body with a lit blue liquid core + spec highlight + dark outline/rim, low emissive (<=0.4) so firelight shades it, and fan the spill behind/aside the kicked thief rather than onto the heroes.",
-  "note": "r5: no magic at camp (cue), camera pinned on clearing (thieves ~15%), chunky sack bursts/pot arcs; 1P 3 stolen/10 recovered, 2P 5 stolen/22 recovered, 0 errors",
+  "gap": "The hunt's fights collapse onto the campfire at frame centre: in the busiest 1P still (busy_4) Gorrim and a thief are buried inside the flame billboard, tripod, black cauldron and burst flare - neither fighter nor the kick reads. Keep thieves' run ellipse and hero engagement out of the fire footprint (no-go radius ~1.2 m around the fire, route the ellipse in front/behind with a z gap) and fade/soften the fire flare+cauldron when an actor overlaps it",
+  "note": "r8: designed magic pots (glazed clay flask, rune, wax seal, gem charm) + roast haunch pickups; pop/flip/squash/hover rig; loot_fx; camp/stage verified 0 errors",
   "shots": [
+    "progress/compare/bonus-camp-r8c/camp_2p/busy_2.png",
+    "progress/shots/bonus-camp/r8/stage/close_pots.png",
     "progress/tmp/bonus-camp-c7/p2/hunt_2.png",
     "progress/shots/bonus-camp/r7/probe_2p/loot_2.png",
     "progress/tmp/critic-bonus-camp-r6/p2/hunt_mid.png",
@@ -39,6 +41,8 @@
     "progress/shots/bonus-camp/r1/sheet.png"
   ],
   "clips": [
+    "progress/compare/bonus-camp-r8c/camp_2p/clip.mp4",
+    "progress/shots/bonus-camp/r8/camp_1p/clip.mp4",
     "progress/tmp/bonus-camp-c7/p2/clip.mp4",
     "progress/shots/bonus-camp/r7/clip_2p/clip.mp4",
     "progress/tmp/critic-bonus-camp-r6/p2/clip.mp4",
@@ -48,9 +52,7 @@
     "progress/shots/bonus-camp/critic-r5/p2/clip.mp4",
     "progress/shots/bonus-camp/r5/clip_1p.mp4",
     "progress/shots/bonus-camp/r5/clip_2p.mp4",
-    "progress/tmp/critic-bonus-camp-r4/burst2p/clip.mp4",
-    "progress/shots/bonus-camp/r4/clip.mp4",
-    "progress/tmp/critic-bonus-camp-r3/2p/clip.mp4"
+    "progress/tmp/critic-bonus-camp-r4/burst2p/clip.mp4"
   ],
   "history": [
     {
@@ -116,8 +118,16 @@
       "verdict": "FAIL",
       "gap": "Spilled loot pots read as programmer art and bury the scrum: the kicked-out pots (src/game/pickups/pot.js, MeshStandardMaterial emissive #1a50ff x1.6) render as flat pale-blue unshaded blobs with no glass, liquid, spec or rim, each bigger than Gorrim's head, 4-6 of them parked on and in front of the fighters (progress/tmp/bonus-camp-c7/p2/zoom_pots.png, hunt_2.png). Make the spill pot the HUD's glass pot: ~0.6x size, dark-glass body with a lit blue liquid core + spec highlight + dark outline/rim, low emissive (<=0.4) so firelight shades it, and fan the spill behind/aside the kicked thief rather than onto the heroes.",
       "shot": "progress/tmp/bonus-camp-c7/p2/hunt_2.png"
+    },
+    {
+      "t": "2026-09-30T16:00:03.351Z",
+      "iter": 8,
+      "score": 7,
+      "verdict": "FAIL",
+      "gap": "The hunt's fights collapse onto the campfire at frame centre: in the busiest 1P still (busy_4) Gorrim and a thief are buried inside the flame billboard, tripod, black cauldron and burst flare - neither fighter nor the kick reads. Keep thieves' run ellipse and hero engagement out of the fire footprint (no-go radius ~1.2 m around the fire, route the ellipse in front/behind with a z gap) and fade/soften the fire flare+cauldron when an actor overlaps it",
+      "shot": "progress/compare/bonus-camp-r8c/camp_2p/busy_2.png"
     }
   ],
   "created": "2026-09-27T04:40:37.692Z",
-  "updated": "2026-09-28T22:20:41.964Z"
+  "updated": "2026-09-30T16:00:03.351Z"
 }

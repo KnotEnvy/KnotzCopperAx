@@ -55,6 +55,11 @@ from lib.charkit import ray_hit, trace_in
 ROOT = os.path.dirname(HERE)
 OUT_MODELS = os.path.join(ROOT, "public", "assets", "models")
 OUT_TEX = os.path.join(ROOT, "public", "assets", "textures")
+# r2 skin fix: the ogre's armpit (giant lats) sits BELOW the chest bone, so the lat/armpit skin is spine-dominant.
+# restrict_adjacent (anatomical validity) zeroed every spine<->upperarm blend there -> hard weight step -> thousands
+# of stretched edges in raised-arm clips (knockdown / launched / taunt / magic). Allow the blend (ogre only: the
+# mutation lives in this Blender process).
+skin.ADJ["spine"] = set(skin.ADJ["spine"]) | {"upperarm_L", "upperarm_R"}
 DEV = os.path.join(ROOT, "progress", "shots", "enemies-art-3", "dev")
 ASSET = "enemy_ogre"
 K = 1.42                      # export scale (reference 1.94 m -> 2.75 m)
@@ -574,8 +579,50 @@ def rescale(arm, obs, k):
     bpy.context.view_layer.update()
 
 
+class ScopedBaker(pipeline.Baker):
+    """Baker that only puts the meshes a bake call needs into the Cycles scene. EVERY bake call re-syncs the whole
+    scene (millions of hi-res triangles = minutes per call, measured 2-5x on a synthetic 6.5 M tri probe), so:
+      albedo / prm / normal (selected-to-active, no occlusion) -> only the job's own HI meshes are rendered
+                                                              (hide_render on all others);
+      ao                                                         -> every HI mesh of the tier stays in the scene
+                                                              (neighbours occlude), other tiers' gear is dropped.
+    """
+    EVERY_HI = []
+
+    def run(self, passes=(("albedo", "EMIT", 4), ("prm", "EMIT", 2), ("ao", "EMIT", 48), ("normal", "NORMAL", 8))):
+        for lo in self.all_lo:
+            pipeline.set_ray_visibility(lo, False)
+        for h in self.all_hi:
+            pipeline.set_ray_visibility(h, True)
+        tier_hi = {h.name for h in self.all_hi}
+        for name, kind, spp in passes:
+            im = pipeline.new_image("bake_" + name, self.res)
+            im.colorspace_settings.name = "Non-Color"
+            self.set_pass(self.all_hi, name)
+            for (lo, his, ext, mr) in self.jobs:
+                keep = tier_hi if name == "ao" else {h.name for h in his}
+                for h in ScopedBaker.EVERY_HI:
+                    h.hide_render = h.name not in keep
+                pipeline.bake_pass(lo, his, im, kind, extrusion=ext, max_ray=mr, samples=spp)
+            for h in ScopedBaker.EVERY_HI:
+                h.hide_render = False
+            self.maps[name] = pipeline.image_np(im)
+            bpy.data.images.remove(im)
+        for lo in self.all_lo:
+            pipeline.set_ray_visibility(lo, True)
+        return self.maps
+
+
 def build(args):
+    global OUT_MODELS, OUT_TEX
     T0 = time.time()
+    if args.outdir:                       # staging build: models + textures + report go to <outdir> (promote by hand)
+        od = os.path.abspath(args.outdir)
+        OUT_MODELS = os.path.join(od, "models")
+        OUT_TEX = os.path.join(od, "textures")
+        os.makedirs(OUT_MODELS, exist_ok=True)
+        os.makedirs(OUT_TEX, exist_ok=True)
+    report_path = os.path.join(os.path.abspath(args.outdir), "ogre_report.json") if args.outdir         else os.path.join(HERE, "out", "ogre_report.json")
     fast = args.fast
     res = 1024 if fast else 2048
     h_body, h_hand, h_kilt, h_gear = ((0.0045, 0.0016, 0.0035, 0.0024) if fast else (0.0024, 0.001, 0.0018, 0.0013))
@@ -662,7 +709,7 @@ def build(args):
         for o in obs:
             pipeline.strip_for_export(o)
         body = meshutil.join(obs, ASSET + "_mesh")
-        qa = skin.stretch_report(body, arm)
+        qa = skin.stretch_report(body, arm, min_len=0.25 / K)
         pipeline.log("stretch QA: " + json.dumps(qa))
         pipeline.log(f"tris red {meshutil.tri_count(body)}")
         rescale(arm, [body], K)
@@ -700,9 +747,13 @@ def build(args):
         for o in all_hi + list(los.values()):
             pipeline.set_ray_visibility(o, False)
         jobs = [(los[k], his[k]) + ext.get(k, (0.007, 0.018)) for k in parts]
-        B = pipeline.Baker(res, jobs, shaders.set_pass, [los[k] for k in parts], [o for k in parts for o in his[k]])
+        BakerCls = pipeline.Baker if args.no_scope else ScopedBaker
+        ScopedBaker.EVERY_HI = all_hi
+        B = BakerCls(res, jobs, shaders.set_pass, [los[k] for k in parts], [o for k in parts for o in his[k]])
+        tb = time.time()
         maps = B.run(passes=[("albedo", "EMIT", 4), ("prm", "EMIT", 2), ("ao", "EMIT", 24 if fast else 48),
                              ("normal", "NORMAL", 4 if fast else 8)])
+        pipeline.log(f"[{tier}] bake {time.time()-tb:.0f}s")
         prefix = f"{ASSET}_{tier}"
         tex = charkit.composite_maps(maps, OUT_TEX, prefix, tint=(0.46, 0.36, 0.28))
         mat = pipeline.final_material("M_" + prefix, tex["albedo"], tex["normal"], tex["orm"])
@@ -717,7 +768,7 @@ def build(args):
         body = meshutil.join(dups, prefix + "_mesh")
         body.data.polygons.foreach_set("material_index", np.zeros(len(body.data.polygons), np.int32))
         rep = {"tris": meshutil.tri_count(body)}
-        qa = skin.stretch_report(body, arm)
+        qa = skin.stretch_report(body, arm, min_len=0.25 / K)
         rep["stretch_qa"] = {k: dict(bad=q["bad"], soft=q["soft"], pairs=q["pairs"]) for k, q in qa.items()}
         pipeline.log(f"[{tier}] stretch QA: " + ", ".join(f"{k}: bad {q['bad']} soft {q['soft']}" for k, q in qa.items()))
         out = os.path.join(OUT_MODELS, prefix + ".glb")
@@ -732,9 +783,9 @@ def build(args):
         bpy.data.objects.remove(body, do_unlink=True)
         report["tiers"][tier] = rep
         pipeline.log(f"[{tier}] DONE {out} ({rep['glb_mb']:.1f} MB, {rep['tris']} tris) {rep['seconds']:.0f}s")
-        pipeline.write_json(os.path.join(HERE, "out", "ogre_report.json"), report)
+        pipeline.write_json(report_path, report)
     report["seconds"] = time.time() - T0
-    pipeline.write_json(os.path.join(HERE, "out", "ogre_report.json"), report)
+    pipeline.write_json(report_path, report)
     pipeline.log(f"DONE {ASSET} {tiers} in {report['seconds']:.0f}s")
 
 
@@ -747,6 +798,8 @@ def parse():
     ap.add_argument("--fast", action="store_true")
     ap.add_argument("--stage", default="all")
     ap.add_argument("--tiers", default=None)
+    ap.add_argument("--outdir", default=None)
+    ap.add_argument("--no-scope", action="store_true")
     ap.add_argument("--device", default="AUTO")
     ap.add_argument("--skin", default="sdf")
     ap.add_argument("--body-tris", type=int, default=9400)

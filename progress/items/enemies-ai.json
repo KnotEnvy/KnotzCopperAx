@@ -3,12 +3,15 @@
   "title": "Enemy AI: thieves, crowd director, behaviours",
   "wave": "B",
   "status": "critic",
-  "iter": 7,
+  "iter": 8,
   "score": 6.67,
   "verdict": "FAIL",
-  "gap": "Stage-1 wave-1 marauders enter as a lockstep 4-5 body pack at the right frame edge (2 fused in critic-r6/brawl2/crop_wave.png) and none engage the hero for ~4 s while he stands ~9 m left; stagger arrival timing/pose and send the first token holder at the hero within ~1 s of entering the frame",
-  "note": "r6: screen-x (perspective sx) lane packing for waiting foes vs heroes' strike bands + busy bodies, order-preserving lane hand-out, overflow past frame edge, clear-path token gate + predictive path holds, columnMate yield. Projected contact pairS08 (6 seeds x 60 s): crowd 4.2%, coop 2.2% (o 3-seed recheck 3.6%/3.5%); critic r5b 15%/10% (world-x).",
+  "gap": "Co-op still collapses onto one depth row: ai_depth coop oneRow 27%, rows 1.54, spread 78 px (crowd 119 px/10%); coop sheet shows all 7 foes on one band, 3 bodies fused on hero 2, waiters parked at the left frame edge. Apply the crowd row resolver per hero in co-op (each hero gets front/back rows) and keep waiters inside the frame.",
+  "note": "r8: depth rows (3 bands), wing arrivals, elite cap, watchdog fix",
   "shots": [
+    "progress/shots/enemies-ai/critic-r8/crowd/frame_0030.png",
+    "progress/shots/enemies-ai/r8/crowd/sheet.png",
+    "progress/shots/enemies-ai/critic-r7b/crowd/frame_0030.png",
     "progress/shots/enemies-ai/r7/brawl2/sheet.png",
     "progress/shots/enemies-ai/critic-r6/crowd/frame_0050.png",
     "progress/shots/enemies-ai/r6/crowd/sheet.png",
@@ -28,6 +31,9 @@
     "progress/shots/enemies-ai/r1/crowd/sheet.png"
   ],
   "clips": [
+    "progress/shots/enemies-ai/critic-r8/coop/clip.mp4",
+    "progress/shots/enemies-ai/r8/crowd/clip.mp4",
+    "progress/shots/enemies-ai/critic-r7b/entry/clip.mp4",
     "progress/shots/enemies-ai/r7/brawl2/clip.mp4",
     "progress/shots/enemies-ai/critic-r6/brawl2/clip.mp4",
     "progress/shots/enemies-ai/r6/crowd/clip.mp4",
@@ -36,10 +42,7 @@
     "progress/shots/enemies-ai/critic-r5b/crowd/clip.mp4",
     "progress/shots/enemies-ai/r5/wave/clip.mp4",
     "progress/shots/enemies-ai/critic-r5/brawl/clip.mp4",
-    "progress/shots/enemies-ai/r5/crowd/clip.mp4",
-    "progress/shots/enemies-ai/critic-r4/crowd/clip.mp4",
-    "progress/shots/enemies-ai/r4/crowd/clip.mp4",
-    "progress/shots/enemies-ai/critic-r3/crowd/clip.mp4"
+    "progress/shots/enemies-ai/r5/crowd/clip.mp4"
   ],
   "history": [
     {
@@ -97,8 +100,24 @@
       "verdict": "FAIL",
       "gap": "Stage-1 wave-1 marauders enter as a lockstep 4-5 body pack at the right frame edge (2 fused in critic-r6/brawl2/crop_wave.png) and none engage the hero for ~4 s while he stands ~9 m left; stagger arrival timing/pose and send the first token holder at the hero within ~1 s of entering the frame",
       "shot": "progress/shots/enemies-ai/critic-r6/crowd/frame_0050.png"
+    },
+    {
+      "t": "2026-09-30T13:39:26.324Z",
+      "iter": 7,
+      "score": 6.25,
+      "verdict": "FAIL",
+      "gap": "Crowd fights collapse onto ONE screen row: in crowd/coop captures every foe's feet sit on the same depth band (z within ~±1.5 m of the hero), so 8 bodies read as a horizontal conga line, same-colour foes fuse (2 marauders, 3 horned knights) and the hero is not findable in 1 s. Director should assign ring slots across the full walkable depth (front/back lanes >=2 m apart in z, measurable as feet-row spread in screen px) so bodies separate vertically and the focal clash reads.",
+      "shot": "progress/shots/enemies-ai/critic-r7b/crowd/frame_0030.png"
+    },
+    {
+      "t": "2026-09-30T17:51:46.197Z",
+      "iter": 8,
+      "score": 6.67,
+      "verdict": "FAIL",
+      "gap": "Co-op still collapses onto one depth row: ai_depth coop oneRow 27%, rows 1.54, spread 78 px (crowd 119 px/10%); coop sheet shows all 7 foes on one band, 3 bodies fused on hero 2, waiters parked at the left frame edge. Apply the crowd row resolver per hero in co-op (each hero gets front/back rows) and keep waiters inside the frame.",
+      "shot": "progress/shots/enemies-ai/critic-r8/crowd/frame_0030.png"
     }
   ],
   "created": "2026-09-25T14:32:30.297Z",
-  "updated": "2026-09-29T00:18:26.960Z"
+  "updated": "2026-09-30T17:51:46.197Z"
 }

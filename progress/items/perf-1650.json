@@ -7,8 +7,9 @@
   "score": 6.7,
   "verdict": "FAIL",
   "gap": "Realtime /?mode=bench still freezes for seconds mid-fight with 0 program links, no DRS change and no heap drop: S3 combat 6080 ms spike (1%-low 6966.7 ms), S1 combat 2195 ms (1%-low 811 ms). Find and remove the stall (trace the S3 combat window at t~196 s of a 5-stage run) until every card cell's 1%-low is under 100 ms",
-  "note": "r3: 0 boss-phase programs (S1-S5), S2 boss stall 3.2-4 s gone, S1 boss measured 8.71 ms, S1 cast od p95 11->7, S3 cast od 4.03->2.73, cast JS <=43 ms, S5 floor grid fixed; GPU <= 11.1 ms every cell",
+  "note": "r4 s2: VRAM leak across stages fixed (1.2 GB -> 0.6 GB at S5), first-draw compiles (vfx pools, mount) prewarmed, GL errors fixed, exclusive priority-claim bench; exclusive cards have no stall >183 ms except one external 2.6 s gap; S2-S4 boss medians 33 ms = CPU-bound",
   "shots": [
+    "progress/shots/perf-1650/r4s2/bench_card_exclusive_card4.png",
     "progress/shots/perf-1650/critic-r3/bench/bench_card.png",
     "progress/shots/perf-1650/r3/s5e/shot.png",
     "progress/shots/perf-1650/critic-r2/s1/shot.png",
@@ -44,5 +45,5 @@
     }
   ],
   "created": "2026-09-27T13:16:26.205Z",
-  "updated": "2026-09-28T21:21:35.979Z"
+  "updated": "2026-09-30T18:59:56.798Z"
 }

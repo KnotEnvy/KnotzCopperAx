@@ -26,6 +26,14 @@
 //     (c) steer() repels allies inside the same x lane at ANY visible depth and keeps foes out of a hero's column,
 //     (d) separate() adds a soft x-lane push (swinging foe / token holder anchors, the waiting one yields outward),
 //     (e) an attacker only strikes from a spot whose x lane is free (laneFree).
+//   - DEPTH ROWS (r8): the critic saw 8+ foes on ONE screen row (feet within ~45 px, a conga line, same-colour foes
+//     fusing, hero not findable). Slots now carry a row: `m` = the hero's row (strikers), `a` / `b` = two waiting rows at
+//     the band's front / back edges (rows(hero)), so the crowd stands in three bands ≥ 2 m apart in depth; waiters are
+//     spread over the rows (rowBal / rowMid / rowStick), the lane hand-out runs per row, ZVIS 2.5 (bodies on other rows are
+//     separate silhouettes), entryLane fans a wave's arrivals over the rows. e.aiSlot.z = the absolute row z.
+//   - WING (r8): the second arrival while someone fights the hero and a token is free rushes in like the vanguard (from the
+//     opposite edge when the hero is < 12 m from it); vanguard / wing stay committed while the hero is down and swing when
+//     he can act. eliteCap counts only threat ≥ 1.8 (knights, ogres): skeletons / vipers no longer share one elite slot.
 //   - retreat budget (at most one hurt foe backs off per hero at a time) and shared group state (Brute Brothers)
 // API used by behaviours (src/ai/_kit.js wraps it):
 //   director.targetFor(e) · director.slotFor(e, t) → { side, dz, ring } · director.aggression(e, t, base)
@@ -37,11 +45,11 @@ import { viewRange } from './_kit.js';
 
 export const DIFFICULTY = {
   easy: { tokens: 1, tokenHold: 130, reaction: 1.35, aggro: 0.8, stunLimit: 14, dodge: 0.25, brace: 0.35, strikeGap: 130, pressureToken: false, threatCap: 2, eliteCap: 1, dmgPerMin: 42 },
-  normal: { tokens: 2, tokenHold: 150, reaction: 1.0, aggro: 1.0, stunLimit: 10, dodge: 0.45, brace: 0.35, strikeGap: 96, pressureToken: false, threatCap: 3, eliteCap: 1, dmgPerMin: 60 },
+  normal: { tokens: 2, tokenHold: 150, reaction: 1.0, aggro: 1.0, stunLimit: 10, dodge: 0.45, brace: 0.35, strikeGap: 88, pressureToken: false, threatCap: 3, eliteCap: 1, dmgPerMin: 46 }, // r8: strike gap 96→88 (more attack starts), dmgPerMin 60→46 (skeletons / vipers attack now: 40 s runs measured 55–90 dmg per hero-min at 52) (the heat governor keeps damage in budget; threatCap 3.5 measured hot: knight + grunt pairs)
   hard: { tokens: 3, tokenHold: 170, reaction: 0.75, aggro: 1.2, stunLimit: 8, dodge: 0.6, brace: 0.3, strikeGap: 60, pressureToken: true, threatCap: 4.5, eliteCap: 2, dmgPerMin: 100 },
 };
 
-const ELITE = 1.5;   // threat at/above which an enemy counts as an elite for cfg.eliteCap
+const ELITE = 1.8;   // threat at/above which an enemy counts as an elite for cfg.eliteCap (r8: was 1.5 — skeleton / viper / elite marauders all shared ONE elite slot and starved: 2 skeleton attacks in 40 s; they still count in the threatCap sum)
 const HEAT_TAU = 10; // s — damage-rate governor window
 const HEAT_CEIL = 1.2;
 const TANK = 2.5;     // threat at/above which an enemy is a tank (token priority)
@@ -52,7 +60,7 @@ const SEP = 1.15;   // m — hard minimum spacing between two grounded foes (bel
 const DZW = 0.85;   // depth weight (<1: foes need MORE room in depth — depth-stacked foes overlap on screen)
 const STEER = 1.8;  // m — radius of the soft ally-avoidance steering
 const XSEP = 0.95;  // m: screen-x lane, two visible foes want at least this much x between them at any depth
-const ZVIS = 3.4;   // m: depth window inside which two bodies overlap on screen (side camera)
+const ZVIS = 2.5;   // m: depth window inside which two bodies overlap on screen (side camera). r8: was 3.4; rows sit ≥ 2.5 m apart, bodies on different rows are separate silhouettes
 const HCOL = 0.75;  // m: a hero's own screen column, waiting / walking foes keep out of it
 const VIEWPAD = 1.5; // m: r6, waiting goals stay this far inside the frame edge (was 2.0: packed the outer lanes together)
 const WAITX = 2.0;  // m: r6, waiting foes stand at least this far (screen x) from any hero: the strike columns at ~1.1 m stay clear
@@ -60,13 +68,20 @@ const ENTRY_GAP = 1.1; // m: r5b, distinct arrival x between entering foes and e
 const SLIDE_MODES = ['circle', 'retreat', 'keep']; // r5b: brain modes that may be slid sideways out of a shared screen column
 const NOPUSH = ['thrown', 'grabbed', 'clinch', 'bones', 'rise', 'dead'];
 
-// Slot table: side (±1 = right/left of the hero), dz (depth offset), ring (spacing multiplier). Near slots first.
+// Slot table: side (±1 = right/left of the hero), row (depth row, see rows()), ring (spacing multiplier). Near slots first.
 // r5: every slot on one side has its own x ring (~0.95 m apart at spacing 2.2) so depth lanes never share a column.
+// r8 DEPTH ROWS: the two strike slots sit on the hero's own row ('m'); every waiting slot sits on row 'a' or 'b', the
+// two waiting rows rows() spreads ≥ ROW_GAP m away from it (front/back across the walkable band), so a crowd of eight
+// stands in three readable bands on screen instead of one conga line. `dz` (resolved per hero in assign()) is the
+// depth offset the rest of the AI reads (lane pass, kit circle goal).
+const ROW_GAP = 2.3;  // m: depth between the hero's row and a waiting row (and between the two waiting rows when the band allows)
 const SLOTS = [
-  { side: 1, dz: 0, ring: 1 }, { side: -1, dz: 0, ring: 1 },
-  { side: 1, dz: -1.1, ring: 1.43 }, { side: -1, dz: 1.1, ring: 1.43 },
-  { side: -1, dz: -1.2, ring: 1.86 }, { side: 1, dz: 1.2, ring: 1.86 },
-  { side: 1, dz: 0.4, ring: 2.3 }, { side: -1, dz: -0.4, ring: 2.3 },
+  { side: 1, row: 'm', ring: 1 }, { side: -1, row: 'm', ring: 1 },
+  { side: 1, row: 'a', ring: 1.43 }, { side: -1, row: 'b', ring: 1.43 },
+  { side: -1, row: 'a', ring: 1.86 }, { side: 1, row: 'b', ring: 1.86 },
+  { side: 1, row: 'a', ring: 2.3 }, { side: -1, row: 'b', ring: 2.3 },
+  { side: -1, row: 'a', ring: 2.75 }, { side: 1, row: 'b', ring: 2.75 },
+  { side: 1, row: 'm', ring: 2.3 }, { side: -1, row: 'm', ring: 2.3 },
 ];
 
 export class CrowdDirector {
@@ -115,7 +130,7 @@ export class CrowdDirector {
     this.scope.on('ai:telegraph', () => this.stats.telegraphs++);
   }
 
-  reset() { this._lastGo.clear(); this._want.clear(); this._reserve.clear(); this._heat.clear(); this._pressure.clear(); this.groups.clear(); this.retreats.clear(); this.flying.length = 0; }
+  reset() { if (this._rowSt) this._rowSt.clear(); this._lastGo.clear(); this._want.clear(); this._reserve.clear(); this._heat.clear(); this._pressure.clear(); this.groups.clear(); this.retreats.clear(); this.flying.length = 0; }
 
   heroes() { return this.game.world.query({ kind: 'hero' }).filter((h) => h.alive && !(h.fsm && h.fsm.is('dead'))); }
   engaged() { return this.game.world.query({ team: 'enemies' }).filter((e) => e.alive && e.brain && !(e.def && e.def.passive) && e.kind !== 'boss'); }
@@ -184,7 +199,8 @@ export class CrowdDirector {
     // r4: surround makes back-side strikes common; an elite striking from behind the hero waits a little longer
     // (flanking stays a threat, but a pincer of heavies doesn't turn into free back hits).
     const back = e && this.isElite(e) && Math.sign(e.pos.x - t.pos.x) === -(t.facing || 1) ? 1.35 : 1;
-    const gap = this.cfg.strikeGap * last.w * gov * back * (punish && h <= 1 ? 0.5 : 1) * (1 - Math.min(0.3, this.pressure(t) / 120));
+    // r8: co-op has two heroes soaking the crowd (twice the attack starts at the same per-hero gap): a wider gap keeps a 2P run in budget
+    const gap = this.cfg.strikeGap * (this._nh > 1 ? 1.2 : 1) * last.w * gov * back * (punish && h <= 1 ? 0.5 : 1) * (1 - Math.min(0.3, this.pressure(t) / 120));
     if (this.game.tick - last.tick < gap) return false;
     // A starved tank's reserved strike: everybody else holds their swing until it commits (or the hold lapses).
     const r = this._reserve.get(t.id);
@@ -217,6 +233,36 @@ export class CrowdDirector {
   }
 
   slotFor(e) { return e.aiSlot || { side: Math.sign(e.pos.x - (e.aiTarget ? e.aiTarget.pos.x : 0)) || 1, dz: 0, ring: 1 }; }
+
+  /** r8 depth rows for hero h. The hero's own row `m` is where the strikers stand; the two WAITING rows `a` / `b` use
+   *  the whole walkable band: with room on both sides they sit at the band's back and front edges (≥ 2 m from the
+   *  hero row, ~4.5 m from each other in stage 1), so a crowd of eight stands in three bands on screen instead of one
+   *  conga line. A hero at the near/far edge of the band gets both rows on the roomy side (a nearer, b at the far
+   *  edge). Rows are absolute z (they don't follow every hero step) slewed 0.4 m per assign when the layout changes.
+   *  → { m: 0, a: dz, b: dz, az, bz }: dz relative to the hero (what slots store), az / bz the absolute row z. */
+  rows(h) {
+    const band = this.game.world.band || { zMin: -3, zMax: 3 };
+    const lo = band.zMin + 0.25, hi = band.zMax - 0.25, z = Math.max(lo, Math.min(hi, h.pos.z));
+    const up = hi - z, dn = z - lo, T = this.rowMin ?? 1.0;
+    const st = (this._rowSt = this._rowSt || new Map()).get(h.id) || { mode: 'both', a: z, b: z, init: false };
+    // layout with hysteresis (±0.25 m): both = one row at each band edge, back / front = the hero hugs an edge, so
+    // both rows go on the roomy side (a half-way, b at the far edge)
+    let mode = st.mode;
+    if (mode === 'both') { if (up < T) mode = 'back'; else if (dn < T) mode = 'front'; }
+    else if (up >= T + 0.25 && dn >= T + 0.25) mode = 'both';
+    else if (mode === 'back' && dn < T) mode = up > dn ? 'front' : 'back';
+    else if (mode === 'front' && up < T) mode = dn > up ? 'back' : 'front';
+    let a, b;
+    if (this.noRows) { a = z + 1.1; b = z - 1.1; } // A/B: r7 layout (±1.1 m)
+    else if (mode === 'both') { a = hi; b = lo; }
+    else if (mode === 'back') { b = lo; a = z - Math.max(1.5, dn / 2); }
+    else { b = hi; a = z + Math.max(1.5, up / 2); }
+    if (!st.init) { st.a = a; st.b = b; st.init = true; }
+    else { st.a += Math.max(-0.4, Math.min(0.4, a - st.a)); st.b += Math.max(-0.4, Math.min(0.4, b - st.b)); }
+    st.mode = mode; st.tick = this.game.tick;
+    this._rowSt.set(h.id, st);
+    return { m: 0, a: st.a - h.pos.z, b: st.b - h.pos.z, az: st.a, bz: st.b };
+  }
 
   requestRetreat(e, t, ticks = 90) {
     if (!t) return false;
@@ -394,6 +440,32 @@ export class CrowdDirector {
     const now = g.tick, h = this.targetFor(e);
     const vOk = this._vanguard && this._vanguard.until > now && (() => { const o = g.world.byId.get(this._vanguard.id); return o && o.alive && !o.removed; })();
     let van = !!(h && e.brain && e.brain.P && !this.noVanguard && !vOk && !this.engagedOn(h, e));
+    // r8 WING: the second arrival while the vanguard is fighting (critic r7: 2nd foe of a wave took 4.3–9.4 s to swing
+    // and spectated) also goes straight in — token now, at a run, no plant-and-taunt — and enters from the OPPOSITE
+    // edge when the hero is reachable from there (GA: foes pour in from both sides = a pincer), as long as a token is free.
+    let wing = false;
+    let cm = null;
+    if (!van && h && e.brain && e.brain.P && !this.noWing && this.cfg.tokens >= 2) {
+      const wOk = this._wing && this._wing.until > now && (() => { const o = g.world.byId.get(this._wing.id); return o && o.alive && !o.removed; })();
+      cm = this.committed(h, e);
+      if (!wOk && cm.length < this.cfg.tokens && (cm.length || vOk)) wing = true; // someone is fighting the hero (or the vanguard is on its way) and a token is free
+    }
+    if (wing) {
+      const opp = -side, dOpp = opp > 0 ? vr.xMax - h.pos.x : h.pos.x - vr.xMin;
+      if (!this.noFlip && dOpp < 12 && (cm.some((o) => Math.sign(o.pos.x - h.pos.x) === side) || (this._vanguard && this._vanguard.side === side))) {
+        const inset = side > 0 ? vr.xMax - t.x : t.x - vr.xMin, off = side > 0 ? e.pos.x - vr.xMax : vr.xMin - e.pos.x;
+        side = opp; inward = -side;
+        e.pos.x = side > 0 ? vr.xMax + off : vr.xMin - off;
+        t.x = side > 0 ? vr.xMax - inset : vr.xMin + inset;
+        e.setFacing(-side);
+        this.stats.entryFlip = (this.stats.entryFlip || 0) + 1; this.stats.wingFlip = (this.stats.wingFlip || 0) + 1;
+      }
+      e.vanguard = now; this._wing = { id: e.id, until: now + 240 };
+      const q = (this._entryQ = this._entryQ || {});
+      t.run = true; t.spMul = 1.3; t.delay = Math.min(45, Math.max(0, (q[side] ?? -1e9) - now)); t.delay0 = t.delay;
+      q[side] = Math.max(q[side] ?? -1e9, now + t.delay + this.game.rng.int(34, 56));
+      this.stats.wings = (this.stats.wings || 0) + 1;
+    }
     if (van) {
       // Another fighter already walking in on this side goes first (a vanguard spawned behind it would run through it).
       let lead = null, ld = Infinity;
@@ -403,7 +475,7 @@ export class CrowdDirector {
         const d = Math.abs(o.pos.x - mid); if (d < ld) { ld = d; lead = o; }
       }
       if (lead) {
-        lead.vanguard = now; this._vanguard = { id: lead.id, until: now + 240 };
+        lead.vanguard = now; this._vanguard = { id: lead.id, until: now + 240, side };
         Object.assign(lead.enterTarget, { run: true, spMul: 1.45, _gait: false });
         this.stats.vanguards = (this.stats.vanguards || 0) + 1; this.stats.vanPromote = (this.stats.vanPromote || 0) + 1;
         van = false;
@@ -419,11 +491,11 @@ export class CrowdDirector {
         e.setFacing(-side);
         this.stats.entryFlip = (this.stats.entryFlip || 0) + 1;
       }
-      e.vanguard = now; this._vanguard = { id: e.id, until: now + 240 };
+      e.vanguard = now; this._vanguard = { id: e.id, until: now + 240, side };
       t.run = true; t.spMul = 1.45; t.delay = 0;
       const q = (this._entryQ = this._entryQ || {}); q[side] = Math.max(q[side] ?? -1e9, now + this.game.rng.int(34, 56));
       this.stats.vanguards = (this.stats.vanguards || 0) + 1;
-    } else {
+    } else if (!wing) {
       const q = (this._entryQ = this._entryQ || {});
       const delay = Math.max(0, (q[side] ?? -1e9) - now);
       q[side] = now + delay + this.game.rng.int(34, 56);
@@ -458,13 +530,13 @@ export class CrowdDirector {
       if (o === e || o.removed || !o.alive || o.kind === 'boss' || o.pos.y > 0.8) continue;
       const en = o.fsm && o.fsm.is('enter') && o.enterTarget;
       const ox = en ? o.enterTarget.x : o.pos.x, oz = en ? (o.enterTarget.z ?? o.pos.z) : o.pos.z;
-      if (Math.abs(ox - best) < 2.6) near.push(oz);
+      if (Math.abs(ox - best) < 4.5) near.push(oz); // r8: was 2.6 m / 0.9 m — a wave now fans out over the depth rows (≥ ~2 m apart)
     }
     const zGap = (zz) => near.reduce((m, oz) => Math.min(m, Math.abs(oz - zz)), Infinity);
-    if (near.length && zGap(z) < 0.9) {
+    if (near.length && zGap(z) < 1.9) {
       let bz = z, bg = zGap(z) - 0;
       for (let zz = band.zMin + 0.35; zz <= band.zMax - 0.35; zz += 0.25) {
-        const gsc = Math.min(1.4, zGap(zz)) - Math.abs(zz - z) * 0.12;
+        const gsc = Math.min(2.3, zGap(zz)) - Math.abs(zz - z) * 0.12;
         if (gsc > bg) { bg = gsc; bz = zz; }
       }
       t.z = bz;
@@ -596,7 +668,7 @@ export class CrowdDirector {
       for (const o of this.engaged()) {
         if (o === e || o.aiTarget !== t || (tk && tk.has(o)) || (o.fsm && o.fsm.is(...NOPUSH, 'hitstun', 'down', 'getup', 'knockdown'))) continue;
         const ox = (o.pos.x - t.pos.x) * -own;
-        if (ox > 0.6 && ox < 4.6 && Math.abs(o.pos.z - t.pos.z) < 2.2) return { side: own, dz: 0, yield: true };
+        if (ox > 0.6 && ox < 4.6 && Math.abs(o.pos.z - t.pos.z) < 3.0) return { side: own, dz: 0, yield: true }; // r8: waiting rows sit ~2.3 m off the hero's row
       }
       return { side: -own, dz: 0 };
     }
@@ -615,6 +687,7 @@ export class CrowdDirector {
   /** Co-op split + slot assignment. */
   assign() {
     const g = this.game, hs = this.heroes(), es = this.engaged();
+    this._nh = hs.length;
     if (!hs.length) return;
     const dist = (e, h) => Math.abs(h.pos.x - e.pos.x) + Math.abs(h.pos.z - e.pos.z) * 0.5;
     const by = new Map(hs.map((h) => [h.id, []]));
@@ -644,24 +717,31 @@ export class CrowdDirector {
       list.sort((a, b) => ((tk && tk.has(b)) - (tk && tk.has(a))) || dist(a, h) - dist(b, h));
       const used = new Set();
       const side = { 1: 0, '-1': 0 };
+      const R = this.rows(h), rowN = { m: 0, a: 0, b: 0 }; // r8: depth rows + how many waiters already stand on each
+      const cells = new Map(); // r8: 'side|row' → looks already standing there (two same-colour foes side by side read as one body)
+      const look = (e) => e.typeId + '|' + (e.tier || '');
       let holders = 0;
       for (const e of list) {
         const sp = (e.def.ai && e.def.ai.spacing) || 2.2;
         const holder = tk && tk.has(e);
         let best = -1, bc = Infinity;
-        const prev = e.aiSlot ? e.aiSlot.i ?? SLOTS.indexOf(e.aiSlot) : -1, costs = [];
+        const prev = e.aiSlot ? e.aiSlot.i ?? SLOTS.indexOf(e.aiSlot) : -1, prevRow = e.aiSlot && e.aiSlot.row, costs = [];
         SLOTS.forEach((s, i) => {
           if (used.has(i)) return;
           // 2nd token holder: forced to the opposite side of the 1st (both flanks attack; one swing can't sweep both).
           if (holder && holders === 1 && side[s.side] > 0) return;
-          const px = h.pos.x + s.side * sp * s.ring, pz = h.pos.z + s.dz;
+          const px = h.pos.x + s.side * sp * s.ring, pz = s.row === 'm' ? h.pos.z : R[s.row + 'z'];
           const cross = !holder && Math.sign(e.pos.x - h.pos.x) !== s.side && Math.abs(e.pos.x - h.pos.x) > 0.6 ? (this.crossCost ?? 2.2) : 0; // r6 A/B: 5 (fewer side swaps) measured worse, packing goes infeasible
           const vr = viewRange(g, pz), off = px < vr.xMin + 2.0 || px > vr.xMax - 2.0 ? 8 : 0; // never park off-frame
           // Waiting foes balance the flanks too (a crowd on one side only reads as a queue).
           const bal = holder ? 0 : side[s.side] * 1.3;
           // Co-op (r5): the gap between two heroes belongs to the attackers; waiting foes wrap round the outside.
           const betw = !holder && hs.some((o) => o !== h && Math.sign(o.pos.x - h.pos.x) === s.side && Math.abs(o.pos.x - h.pos.x) < 7) ? 2.5 : 0;
-          const c = Math.hypot(px - e.pos.x, (pz - e.pos.z) * 1.3) + cross + off + bal + betw + i * 0.25;
+          // r8: waiters spread over the depth rows (a crowd sharing one row is the conga line), the hero's row is for strikers
+          // r8 stickiness: a waiter keeps its row (each row change is a 2–4 m walk across the fight)
+          const rowBal = holder ? 0 : rowN[s.row] * (this.rowBal ?? 1.7) + (s.row === 'm' ? this.rowMid ?? 2.5 : 0) + (prevRow && prevRow !== s.row ? this.rowStick ?? 1.8 : 0);
+          const twin = !holder && (cells.get(s.side + '|' + s.row) || '').includes(look(e) + ';') ? this.twinCost ?? 2.2 : 0;
+          const c = Math.hypot(px - e.pos.x, (pz - e.pos.z) * 1.3) + cross + off + bal + betw + rowBal + twin + i * 0.25;
           costs[i] = c;
           if (c < bc) { bc = c; best = i; }
         });
@@ -672,8 +752,9 @@ export class CrowdDirector {
         if (best < 0) best = 0;
         used.add(best);
         side[SLOTS[best].side]++;
-        if (holder) holders++;
-        e.aiSlot = { ...SLOTS[best], i: best };
+        if (holder) holders++; else rowN[SLOTS[best].row]++;
+        { const ck = SLOTS[best].side + '|' + SLOTS[best].row; cells.set(ck, (cells.get(ck) || '') + look(e) + ';'); }
+        e.aiSlot = { ...SLOTS[best], dz: R[SLOTS[best].row], z: SLOTS[best].row === 'm' ? undefined : R[SLOTS[best].row + 'z'], i: best };
       }
       // r5 screen-x lanes: turn the chosen slots into concrete x distances per flank, innermost ring first, each at
       // least XSEP+0.05 outside the previous one whatever the foe types' own spacing (knight 2.6 vs grunt 2.2 used
@@ -701,7 +782,7 @@ export class CrowdDirector {
       const waiting = es.includes(e) && h && sl && sl.x != null && !(tk && tk.has(e)) && !(e.fsm && e.fsm.is('attack', 'hitstun', 'knockdown', 'down', 'getup', 'block', 'enter'));
       // r6: a waiter holding its spot (its walk was blocked) is a fixed body for this pass, not a movable goal
       if (!waiting || (!this.noHoldFix && g.tick - (e.aiHold ?? -99) < 20)) { F.push(this.sx(e.pos.x, e.pos.z)); continue; }
-      const z = h.pos.z + sl.dz, vr = viewRange(g, z);
+      const z = sl.z ?? h.pos.z + sl.dz, vr = viewRange(g, z);
       W.push({ e, h, z, vr, sd: this.sx(h.pos.x + sl.side * sl.x, z) });
     }
     if (W.length) {
@@ -751,19 +832,27 @@ export class CrowdDirector {
       this.stats.waitGap = worst;
       // r6 order-preserving hand-out: the k-th waiting foe from the left (on screen, now) takes the k-th goal from the
       // left, so waiting foes never walk through each other's columns to swap places.
-      const goals = W.map((w) => ({ s: w.s, z: w.z, h: w.h, slot: w.e.aiSlot }));
-      const movers = [...W].sort((p, q) => this.sx(p.e.pos.x, p.e.pos.z) - this.sx(q.e.pos.x, q.e.pos.z));
-      // …unless that sends more of them across a hero than their own goals do (a walk through the whole fight).
+      // r8: the hand-out runs per depth row (a foe on the front row never swaps rows just to keep the x order: that
+      // walks it 4+ m across the fight); rows share the x packing above, so lanes stay distinct across rows too.
+      const goals = new Map(W.map((w) => [w, { s: w.s, z: w.z, h: w.h, slot: w.e.aiSlot }]));
       const across = (w, gl) => { const a = this.sx(w.e.pos.x, w.e.pos.z); return H.some((hx) => (a - hx) * (gl.s - hx) < 0 && Math.abs(a - hx) > 0.6); };
-      const own = (w) => goals[W.indexOf(w)];
-      const nPerm = movers.reduce((n, w, k) => n + across(w, goals[k]), 0), nOwn = movers.reduce((n, w) => n + across(w, own(w)), 0);
+      const byRow = new Map();
+      for (const w of W) { const r = (w.e.aiSlot && w.e.aiSlot.row) || 'm'; if (!byRow.has(r)) byRow.set(r, []); byRow.get(r).push(w); }
+      const perm = new Map();
+      for (const ws of byRow.values()) {
+        const gs = ws.map((w) => goals.get(w)).sort((p, q) => p.s - q.s);
+        [...ws].sort((p, q) => this.sx(p.e.pos.x, p.e.pos.z) - this.sx(q.e.pos.x, q.e.pos.z)).forEach((w, k) => perm.set(w, gs[k]));
+      }
+      // …unless that sends more of them across a hero than their own goals do (a walk through the whole fight).
+      let nPerm = 0, nOwn = 0;
+      for (const w of W) { nPerm += across(w, perm.get(w)); nOwn += across(w, goals.get(w)); }
       const keep = this.noOrder || (!this.permAlways && nPerm > nOwn);
-      movers.forEach((w, k) => {
-        const gl = keep ? own(w) : goals[k];
+      for (const w of W) {
+        const gl = keep ? goals.get(w) : perm.get(w);
         const r = this.unsx(gl.s, gl.z) - gl.h.pos.x;
         w.e.aiTarget = gl.h;
         w.e.aiSlot = { ...gl.slot, side: Math.sign(r) || gl.slot.side, x: Math.abs(r) };
-      });
+      }
     }
   }
 

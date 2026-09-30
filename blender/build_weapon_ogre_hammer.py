@@ -99,7 +99,7 @@ def p_stone(c, pal):
 
 PAL = dict(W.PAL, wood=shaders.srgb(92, 62, 40), leather=shaders.srgb(120, 88, 56), leather_worn=shaders.srgb(170, 132, 90),
            cloth=shaders.srgb(150, 126, 84), iron=shaders.srgb(112, 110, 108), iron_patina=shaders.srgb(118, 70, 40),
-           iron_patina_amt=0.6, stone=shaders.srgb(104, 100, 92), stone_dark=shaders.srgb(52, 50, 48),
+           iron_patina_amt=0.6, stone=shaders.srgb(82, 78, 72), stone_dark=shaders.srgb(40, 38, 36),
            stone_moss=shaders.srgb(96, 104, 64))
 
 

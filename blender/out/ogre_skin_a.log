@@ -1,0 +1,53 @@
+01:21.656  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+[pipe] cycles device: OPTIX
+[pipe] GridSDF (np.int64(476), np.int64(251), np.int64(214)) h=4.0mm (102 MB)
+[pipe] body grid SDF 139.8s
+[pipe] sculpts ready 416.7s (398 body ops)
+[pipe] HI meshes 0.0s
+[pipe] [sdf] polygonize h=4.00mm grid=(np.int64(514), np.int64(267), np.int64(612)) chunks=374 inside=2 coarse=25.2s fine=280.7s mesh=1.7s -> 448218 verts 448188 quads 0 tris
+[pipe] body_lo: dropped 13 islands < 51 verts (354 verts); 4 components kept
+[pipe]   region decimate body_lo: 36758 -> ~1500 (mesh 895720 -> 860462)
+[pipe] body_lo: 9400 tris
+[pipe] [sdf] polygonize h=2.20mm grid=(np.int64(264), np.int64(264), np.int64(264)) chunks=74 inside=0 coarse=0.8s fine=9.9s mesh=0.2s -> 79548 verts 79548 quads 0 tris
+[pipe] hand_lo_L: 718 tris
+[pipe] [sdf] polygonize h=2.20mm grid=(np.int64(264), np.int64(264), np.int64(264)) chunks=68 inside=0 coarse=0.5s fine=20.5s mesh=0.2s -> 76878 verts 76868 quads 0 tris
+[pipe] hand_lo_R: 720 tris
+[pipe] [sdf] polygonize h=3.50mm grid=(np.int64(352), np.int64(352), np.int64(210)) chunks=167 inside=0 coarse=12.2s fine=251.1s mesh=0.4s -> 191762 verts 191758 quads 0 tris
+[pipe] kilt_lo: 1100 tris
+[pipe] [sdf] polygonize h=3.00mm grid=(np.int64(243), np.int64(259), np.int64(226)) chunks=30 inside=0 coarse=6.3s fine=26.9s mesh=0.1s -> 20370 verts 20366 quads 0 tris
+[pipe] helm_cap_lo: dropped 0 islands < 43 verts (0 verts); 2 components kept
+[pipe] helm_cap_lo: 1100 tris
+[pipe] [sdf] polygonize h=3.00mm grid=(np.int64(276), np.int64(276), np.int64(276)) chunks=84 inside=0 coarse=6.0s fine=101.5s mesh=0.1s -> 91184 verts 91176 quads 0 tris
+[pipe] pauldron_L_lo: dropped 2 islands < 43 verts (16 verts); 2 components kept
+[pipe] pauldron_L_lo: 900 tris
+[pipe] body_lo: dropped 2 islands < 19 verts (6 verts); 2 components kept
+[pipe] hand_lo_L: dropped 0 islands < 19 verts (0 verts); 1 components kept
+[pipe] hand_lo_R: dropped 5 islands < 19 verts (15 verts); 1 components kept
+[pipe] kilt_lo: dropped 2 islands < 19 verts (14 verts); 2 components kept
+[pipe] helm_cap_lo: dropped 1 islands < 19 verts (12 verts); 1 components kept
+[pipe] pauldron_L_lo: dropped 0 islands < 19 verts (0 verts); 2 components kept
+[pipe] geom QA body_lo: {"components": 2, "smallest_component_verts": 20, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.35975, "validate_repaired": false}
+[pipe] geom QA hand_lo_L: {"components": 1, "smallest_component_verts": 359, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00461, "validate_repaired": false}
+[pipe] geom QA hand_lo_R: {"components": 1, "smallest_component_verts": 355, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00437, "validate_repaired": false}
+[pipe] geom QA kilt_lo: {"components": 2, "smallest_component_verts": 111, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.01334, "validate_repaired": false}
+[pipe] geom QA helm_cap_lo: {"components": 1, "smallest_component_verts": 542, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00081, "validate_repaired": false}
+[pipe] geom QA pauldron_L_lo: {"components": 2, "smallest_component_verts": 53, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00575, "validate_repaired": false}
+[pipe] LO meshes 1038.1s tris={'body': 9396, 'hand_L': 718, 'hand_R': 710, 'kilt': 1080, 'helm_cap': 1080, 'pauldron_L': 900}
+[pipe] skin body_lo: sdf, 21 bones, 4698 verts
+[pipe] skin hand_lo_L: sdf, 2 bones, 359 verts
+[pipe] skin hand_lo_R: sdf, 2 bones, 355 verts
+[pipe] skin kilt_lo: sdf, 11 bones, 540 verts
+[pipe] skinning 21.6s
+[pipe] stretch QA: {"arms_down": {"bad": 0, "soft": 19, "where": null, "pairs": {"spine <-> spine": 5, "clavicle_R <-> head": 3, "spine <-> upperarm_R": 2, "clavicle_L <-> upperarm_L": 2, "clavicle_R <-> clavicle_R": 2, "spine <-> upperarm_L": 1}}, "reach": {"bad": 1, "soft": 71, "where": [-0.303, -0.05, 1.293], "pairs": {"spine <-> spine": 23, "clavicle_R <-> head": 11, "clavicle_L <-> head": 9, "clavicle_R <-> clavicle_R": 6, "spine <-> upperarm_L": 3, "clavicle_L <-> clavicle_L": 3}}, "overhead": {"bad": 1, "soft": 60, "where": [-0.303, -0.05, 1.293], "pairs": {"spine <-> spine": 22, "clavicle_R <-> head": 7, "clavicle_L <-> head": 5, "clavicle_R <-> clavicle_R": 4, "clavicle_R <-> neck": 3, "spine <-> upperarm_L": 2}}, "kick": {"bad": 0, "soft": 34, "where": null, "pairs": {"spine <-> spine": 12, "hips <-> thigh_L": 4, "hips <-> hips": 4, "kilt_F_2 <-> thigh_R": 4, "kilt_B_2 <-> thigh_L": 4, "kilt_F_2 <-> thigh_L": 3}}, "crouch": {"bad": 0, "soft": 38, "where": null, "pairs": {"spine <-> spine": 26, "hips <-> thigh_R": 6, "hips <-> thigh_L": 3, "thigh_R <-> thigh_R": 1, "shin_L <-> thigh_L": 1, "thigh_L <-> thigh_L": 1}}, "twist": {"bad": 0, "soft": 38, "where": null, "pairs": {"clavicle_R <-> head": 10, "clavicle_L <-> head": 7, "clavicle_R <-> spine": 7, "spine <-> spine": 6, "clavicle_L <-> spine": 4, "spine <-> upperarm_R": 2}}, "split": {"bad": 1, "soft": 31, "where": [0.025, -0.279, 0.489], "pairs": {"spine <-> spine": 5, "kilt_F_2 <-> thigh_R": 5, "kilt_B_2 <-> thigh_R": 5, "kilt_B_2 <-> thigh_L": 5, "hips <-> hips": 3, "kilt_F_2 <-> thigh_L": 3}}}
+[pipe] tris red 13884
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+09:42:48 | INFO: Starting glTF 2.0 export
+09:42:48 | INFO: Extracting primitive: enemy_ogre_mesh
+09:42:49 | INFO: Primitives created: 1
+09:42:49 | INFO: Finished glTF 2.0 export in 0.8437855243682861 s
+
+[pipe] exported D:/JavaScript Games/KnotzCopperAx/progress/tmp/ogre_skin_a.glb (0.40 MB)
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

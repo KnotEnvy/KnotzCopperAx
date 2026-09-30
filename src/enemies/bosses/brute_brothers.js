@@ -6,6 +6,7 @@
 import { spawnEnemy } from '../spawnEnemy.js';
 import { groupBoss } from './_group.js';
 import { bossLook, bossRim } from './_look.js';
+import { initPoise, soloMercy } from './_poise.js';
 
 const NAME = 'The Brute Brothers', TITLE = 'Butchers of the Ashen Wilds';
 
@@ -19,12 +20,24 @@ export default {
     const x = ctx.x ?? 0;
     const vis = game.cameraRig && game.cameraRig.visibleRange ? game.cameraRig.visibleRange(0) : { xMin: x - 9, xMax: x + 9 };
     const two = game.world.query({ kind: 'hero' }).length > 1;
-    const hp = [290, 330], tiers = ['gor', 'mog'], zs = [0.9, -1.1];
+    const hp = two ? [450, 515] : [300, 340], tiers = ['gor', 'mog'], zs = [0.9, -1.1];
     const members = [];
     for (let i = 0; i < 2; i++) {
-      const e = await spawnEnemy(game, 'boss_brute', { x: vis.xMax + 1.8 + i * 1.2, z: zs[i], facing: -1, tier: tiers[i], hp: Math.round(hp[i] * (two ? 1.5 : 1)), group: 'brutes', enterFrom: { x: x - i * 1.6, z: zs[i] } });
-      if (e) { bossLook(e.modelRoot || e.view); bossRim(e.modelRoot || e.view, 1.35); members.push(e); }
+      const e = await spawnEnemy(game, 'boss_brute', { x: vis.xMax + 1.8 + i * 1.2, z: zs[i], facing: -1, tier: tiers[i], hp: Math.round(hp[i] * (two ? 1.5 : 1)), group: two ? 'brutes_' + tiers[i] : 'brutes', enterFrom: { x: x - i * 1.6, z: zs[i] } });
+      if (e) {
+        bossLook(e.modelRoot || e.view); bossRim(e.modelRoot || e.view, 1.35);
+        // r7 poise: super-armour on every swing / pound / grab, 7-tick flinches, a stagger only after a real combo, armoured swing counter
+        initPoise(e, { max: 76, immune: 540, counter: 'swing', counterReach: 2.4, stagger: { ticks: 84, mul: 1.4, shove: 2.6 } }, { wrap: true });
+        soloMercy(e, 0.7);   // r7: armoured brutes hit a lone hero for ~2.9 lives in the solo probe
+        members.push(e);
+      }
     }
+    // r7: with two heroes each brother runs its OWN ogre pair-group (ai/behaviours/ogre.js alternates the lead inside one group, which
+    // left the lead brother attacking ~7 % of the fight while the partner 'menaced'); the survivor's enrage is triggered here instead.
+    // A lone hero keeps the alternating pair (independent brothers cost the solo probe 2.1 lives vs 1.2).
+    const sc = game.bus.scope();
+    sc.on('boss:memberDown', ({ actor }) => { const o = members.find((m) => m !== actor && m.alive && !m.removed); if (o && o.brain && o.brain.enrage) o.brain.enrage(); });
+    sc.on('boss:finaleDone', () => sc.dispose());
     const G = groupBoss(game, { name: NAME, title: TITLE, typeId: 'ogre', members, element: 'earth' });
     return {
       lead: G.proxy, actors: members, tokens: [G.token], group: G,

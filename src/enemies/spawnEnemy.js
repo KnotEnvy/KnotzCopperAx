@@ -17,7 +17,27 @@ export async function preloadEnemy(game, id) {
   if (!def) return null;
   if (def.preload) await def.preload(game);
   if (def.behaviour) await registries.behaviours.load(def.behaviour);
+  await warmAssets(game, def, id);
   return def;
+}
+
+/** r8: fetch + parse the GLBs (body + weapon) of every tier the loaded stage script spawns for this type, so the
+ *  first wave spawn is a cache hit instead of a mid-fight GLB parse. Best effort: never blocks longer than 30 s. */
+async function warmAssets(game, def, id) {
+  const A = game.assets, stage = game.levels && game.levels.stage;
+  if (!A || !A.gltf || A.forcePlaceholder || !stage || def.create) return;
+  const tiers = new Set();
+  for (const s of stage.screens || []) for (const w of s.waves || []) for (const sp of w.spawns || []) if (sp.type === id) tiers.add(sp.tier || '');
+  const ids = new Set();
+  const add = (d) => {
+    const a = d.asset || `enemy_${id}`;
+    ids.add(a);
+    const m = A.manifest && A.manifest[a];
+    if (m && m.weapon) ids.add(m.weapon);
+  };
+  for (const t of tiers) add(t && def.tiers && def.tiers[t] ? { ...def, ...def.tiers[t] } : def);
+  const cap = (p) => Promise.race([p, new Promise((r) => setTimeout(r, 30000))]).catch(() => null);
+  await Promise.all([...ids].map((a) => cap(A.gltf(a))));
 }
 
 export async function spawnEnemy(game, id, opts = {}) {

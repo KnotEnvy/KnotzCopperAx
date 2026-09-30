@@ -4,6 +4,7 @@
 import { spawnEnemy } from '../spawnEnemy.js';
 import { groupBoss } from './_group.js';
 import { bossRim } from './_look.js';
+import { initPoise, soloMercy } from './_poise.js';
 
 const NAME = 'Hollow Knight Captains', TITLE = 'Oathbound of the Drowned Shrine';
 
@@ -24,7 +25,13 @@ export default {
     const members = [];
     for (const s of spec) {
       const e = await spawnEnemy(game, 'boss_captain', { x: s.x, z: s.z, facing: s.facing, tier: s.tier, elite: s.elite, hp: Math.round((two ? 1.5 : 1) * 190), enterFrom: { x: s.to, z: s.z } });
-      if (e) { bossRim(e.modelRoot || e.view, 1.35); members.push(e); }   // r4: dedicated 3 m boss bodies (types/boss_captain.js)
+      if (e) {   // r4: dedicated 3 m boss bodies (types/boss_captain.js)
+      bossRim(e.modelRoot || e.view, 1.35);
+      // r7 poise: armoured halberd swings, tiny flinches, stagger only after a real combo, quick counter-thrust when a hero is in reach
+      initPoise(e, { max: 58, immune: 540, counter: 'counter', counterReach: 3.2, counterDz: 1.0, stagger: { ticks: 88, mul: 1.4, shove: 2.6 } }, { wrap: true });
+      soloMercy(e, 0.72);   // r7: armoured captains cost a lone hero ~2 lives in the solo probe
+      members.push(e);
+    }
     }
     const G = groupBoss(game, { name: NAME, title: TITLE, typeId: 'knight', members, element: 'storm' });
     return {

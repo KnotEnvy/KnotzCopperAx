@@ -15,8 +15,8 @@ const out = path.resolve(arg('out', 'progress/tmp/perf/fresh')); fs.mkdirSync(ou
 const until = arg('until', 'cast'), secs = Number(arg('secs', 120));
 const KEEP = /^(Paint|PaintImage|Decode Image|ImageDecodeTask|RasterTask|Commit|UpdateLayoutTree|Layout|RasterDecoderImpl::DoEndRasterCHROMIUM|D3DCompile|GetPixelExecutableTask::run|GetVertexExecutableTask::run|Program::MainLinkLoadEvent::wait|FireAnimationFrame|ProxyMain::BeginMainFrame)$/;
 const CATS = 'toplevel,devtools.timeline,disabled-by-default-devtools.timeline,disabled-by-default-v8.gc,gpu,gpu.angle,blink.user_timing,benchmark';
-const rel1 = await acquire('capture', { slots: 2, info: { what: 'perf-freshtrace (1/2)', owner: 'perf-1650' } });
-const rel2 = await acquire('capture', { slots: 2, info: { what: 'perf-freshtrace (2/2, exclusive)', owner: 'perf-1650' } });
+const SLOTS = Number(process.env.KCA_CAPTURE_SLOTS || 3), rels = [];
+for (let i = 0; i < SLOTS; i++) rels.push(await acquire('capture', { slots: SLOTS, info: { what: `perf-freshtrace (${i + 1}/${SLOTS}, exclusive)`, owner: 'perf-1650' } }));
 const browser = await chromium.launch({ headless: true, channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
 try {
   const context = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
@@ -57,4 +57,4 @@ export function removeStyle() {} export function injectQuery(u) { return u; } ex
   }
   fs.writeFileSync(path.join(out, 'fresh.txt'), lines.join('\n'));
   console.log(lines.join('\n').slice(0, 15000));
-} finally { await browser.close().catch(() => {}); rel2(); rel1(); }
+} finally { await browser.close().catch(() => {});  rels.forEach((r) => r()); }

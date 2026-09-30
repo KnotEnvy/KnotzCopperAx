@@ -53,14 +53,16 @@ export class Fireball extends Actor {
     for (const t of g.world.query({ notTeam: this.team, near: { x: this.pos.x, z: this.pos.z, r: 0.9 } })) {
       if (t === this.owner || t.team === 'neutral' || !t.hurtable || t.kind === 'projectile' || t.kind === 'pickup' || t.kind === 'mount') continue;
       if (Math.abs(t.pos.z - this.pos.z) > 0.55 || this.pos.y < t.pos.y - 0.2 || this.pos.y > t.pos.y + (t.height || 1.8) + 0.3) continue;
-      if (g.combat && g.combat.applyHit(this.owner.rider || this.owner, t, { ...this.hitData, dir: this.dir }, { moveId: 'beast_fireball', point: { x: this.pos.x + this.dir * 0.25, y: this.pos.y, z: this.pos.z } })) { this.burst(); return; }
+      if (g.combat && g.combat.applyHit(this.owner.rider || this.owner, t, { ...this.hitData, dir: this.dir }, { moveId: 'beast_fireball', point: { x: this.pos.x + this.dir * 0.25, y: this.pos.y, z: this.pos.z } })) { this.burst(t); return; }
     }
     const cam = g.cameraRig, vis = cam && cam.visibleRange ? cam.visibleRange(this.pos.z) : null;
     if (this.travel > this.range || (vis && (this.pos.x < vis.xMin - 4 || this.pos.x > vis.xMax + 4))) { fireballHide(this.fireBody); this.remove(); }
   }
-  burst() {
+  burst(t = null) {
     const v = this.game.vfx;
-    if (v && v.spawn) v.spawn('mount_fire', { type: 'ball_burst', pos: { x: this.pos.x, y: this.pos.y, z: this.pos.z }, dir: this.dir, gy: v.groundY ? v.groundY(this.pos) : 0, body: this.fireBody });
+    // `target` = chest of the struck foe: the blast is centred on his near side (cosmetic only)
+    const target = t && t.pos ? { x: t.pos.x, y: t.pos.y + (t.height || 1.8) * 0.55, z: t.pos.z } : null;
+    if (v && v.spawn) v.spawn('mount_fire', { type: 'ball_burst', pos: { x: this.pos.x, y: this.pos.y, z: this.pos.z }, dir: this.dir, gy: v.groundY ? v.groundY(this.pos) : 0, body: this.fireBody, target });
     else fireballHide(this.fireBody);
     this.remove();
   }

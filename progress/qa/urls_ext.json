@@ -1,8 +1,0 @@
-[
- ["ext_stage_probe", "/?mode=stage&stage=qaprobe&p1=brann&placeholder=1", ["--scenario", "progress/qa/qa_ext.mjs"]],
- ["ext_sc_enemy_probe", "/?mode=showcase&what=enemy&id=qaprobe&anim=walk&placeholder=1"],
- ["ext_stage_broken", "/?mode=stage&stage=qabroken&p1=brann&placeholder=1"],
- ["ext_sc_enemy_broken", "/?mode=showcase&what=enemy&id=qabroken"],
- ["ext_stage2_unrelated", "/?mode=stage&stage=2&p1=gorrim&placeholder=1"],
- ["ext_title_unrelated", "/?mode=title"]
-]

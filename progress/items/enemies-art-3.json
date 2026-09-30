@@ -2,13 +2,16 @@
   "id": "enemies-art-3",
   "title": "Enemies art 3: Ogre Brute + Viper Maiden",
   "wave": "B",
-  "status": "critic",
-  "iter": 1,
+  "status": "building",
+  "iter": 2,
   "score": 3.8,
   "verdict": "FAIL",
   "gap": "enemy_ogre_red.glb and enemy_ogre_silver.glb are the pre-fix fast r0 exports (12:07/12:22, before the rescale fix): torso/arms are shattered shards in the viewer and in-game, skinCheck 40-180 stretched on every clip (hand_R<->hand_R, spine<->upperarm). Re-export both tiers from the fixed build_enemy_ogre.py release build so they skinCheck 0 like green idle/walk",
-  "note": "planning: ogre (scaled humanoid) + viper builds",
+  "note": "r2: ogre red/silver/green release re-exported (sealed, 2048 tex, armpit skin fix: arm-clip stretch 25-37 -> 10-17); viper verified clean; hammer stone darker",
   "shots": [
+    "progress/shots/enemies-art-3/r2/m_ogre.png",
+    "progress/shots/enemies-art-3/r2/m_viper.png",
+    "progress/shots/enemies-art-3/r2/ingame/lineup2.png",
     "progress/shots/enemies-art-3/critic-r1/m_ogre.png"
   ],
   "clips": [],
@@ -23,5 +26,5 @@
     }
   ],
   "created": "2026-09-26T15:13:12.929Z",
-  "updated": "2026-09-28T23:14:04.726Z"
+  "updated": "2026-09-30T19:32:42.480Z"
 }

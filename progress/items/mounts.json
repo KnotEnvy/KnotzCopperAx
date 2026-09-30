@@ -3,12 +3,17 @@
   "title": "Bizarrians: ride/steal gameplay + beasts",
   "wave": "B",
   "status": "critic",
-  "iter": 5,
-  "score": 7.08,
+  "iter": 6,
+  "score": 7,
   "verdict": "FAIL",
-  "gap": "Cinderwyrm fireball IMPACT is one opaque lumpy sphere with posterized contour banding that swallows the struck foe for ~0.3 s and cools into a muddy brown blob; no radial blast silhouette/shockwave or readable foe reaction. Make the burst a short-lived (<=0.15 s) white-hot flash + radial flame petals/shock ring that stays thin/translucent over the foe, dither/smooth the ramp, and move the smoke cooling behind and above the target",
-  "note": "r5: Cinderwyrm fireball = shaped eroded comet mesh + eroding fire-sphere impact",
+  "gap": "Cinderwyrm fireball BLAST shell reads as crumpled translucent paper petals: hard flat polygon edges on the vertex-pushed tongues, a milky beige/peach interior with no white-hot core (peak value never reaches yellow-white), and it hangs above/behind the victim instead of wrapping him. Replace the displaced sphere shell with soft-edged, alpha-eroded flame billows (no visible facet silhouette) and a bright white-yellow core flash centred on the foe's chest.",
+  "note": "r6: fireball impact rebuilt as layers (see-through tongue-shell blast, smooth colour ramp, thin rising smoke, scorch, warm light); foe stays visible; overdraw +0.06 mean",
   "shots": [
+    "progress/shots/mounts/critic6/imp/imp_01.png",
+    "progress/shots/mounts/r6/st2/strip.png",
+    "progress/shots/mounts/r6/imp4/strip.png",
+    "progress/shots/mounts/r6/fx3/sheet.png",
+    "progress/shots/mounts/r6/flt3/strip.png",
     "progress/shots/mounts/critic_r5/fx_cw_long/fx_0006.png",
     "progress/shots/mounts/r5/fx_cw4/sheet.png",
     "progress/shots/mounts/r5/fx_cw4/m2.png",
@@ -29,6 +34,8 @@
     "progress/shots/mounts/r2/em_duo.jpg"
   ],
   "clips": [
+    "progress/shots/mounts/critic6/ride/clip.mp4",
+    "progress/shots/mounts/r6/ride_cinderwyrm/clip.mp4",
     "progress/shots/mounts/critic_r5/fx_cw_long/clip.mp4",
     "progress/shots/mounts/r5/fx_cw4/clip.mp4",
     "progress/shots/mounts/r5/ride_cinderwyrm/clip.mp4",
@@ -38,9 +45,7 @@
     "progress/shots/mounts/r3/ride_cluckhorn/clip.mp4",
     "progress/shots/mounts/r3/ride_emberdrake/clip.mp4",
     "progress/shots/mounts/critic-r2/ride_emberdrake/clip.mp4",
-    "progress/shots/mounts/r2/ride_emberdrake/clip.mp4",
-    "progress/shots/mounts/r2/ride_cluckhorn/clip.mp4",
-    "progress/shots/mounts/critic-r1/ride_emberdrake/clip.mp4"
+    "progress/shots/mounts/r2/ride_emberdrake/clip.mp4"
   ],
   "history": [
     {
@@ -82,8 +87,16 @@
       "verdict": "FAIL",
       "gap": "Cinderwyrm fireball IMPACT is one opaque lumpy sphere with posterized contour banding that swallows the struck foe for ~0.3 s and cools into a muddy brown blob; no radial blast silhouette/shockwave or readable foe reaction. Make the burst a short-lived (<=0.15 s) white-hot flash + radial flame petals/shock ring that stays thin/translucent over the foe, dither/smooth the ramp, and move the smoke cooling behind and above the target",
       "shot": "progress/shots/mounts/critic_r5/fx_cw_long/fx_0006.png"
+    },
+    {
+      "t": "2026-09-30T15:33:24.853Z",
+      "iter": 6,
+      "score": 7,
+      "verdict": "FAIL",
+      "gap": "Cinderwyrm fireball BLAST shell reads as crumpled translucent paper petals: hard flat polygon edges on the vertex-pushed tongues, a milky beige/peach interior with no white-hot core (peak value never reaches yellow-white), and it hangs above/behind the victim instead of wrapping him. Replace the displaced sphere shell with soft-edged, alpha-eroded flame billows (no visible facet silhouette) and a bright white-yellow core flash centred on the foe's chest.",
+      "shot": "progress/shots/mounts/critic6/imp/imp_01.png"
     }
   ],
   "created": "2026-09-26T08:57:31.037Z",
-  "updated": "2026-09-28T23:16:41.973Z"
+  "updated": "2026-09-30T15:33:24.853Z"
 }

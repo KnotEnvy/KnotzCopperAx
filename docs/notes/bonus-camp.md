@@ -79,3 +79,29 @@ Shared: src/game/Flow.js (owned by chapter1-integration this wave) — minimal h
   ui.card) an occupied lane (rect refreshed per pop) — "+1 POT" now lands under the card, not on it. Final probes (HUD rects
   incl. .kca-card.in): 1P camp2 + 2P camp3 hudOv 0 / popOv 0 / maxWords 2, 0 page/console errors. Deliverables
   progress/shots/bonus-camp/r7 (probe_1p/2p loot_1..3 + tally, clip_1p/2p sheet+mp4). Tris 0.59M (unchanged, DOM-only work).
+
+## Round 8 (critic r7 6.92 — spilled pots were flat pale-blue programmer art)
+- [r8 ckpt 1] Pickups rebuilt (no Blender): src/game/pickups/_kit.js (private helper: painted-atlas + merged-mesh + rig + tick-driven
+  animator), pot.js (cobalt-glazed hand-thrown clay flask over a raw clay foot with wavy glaze line + drips, gold-ringed Algiz rune on two
+  sides = the only strong glow, gold bands, hemp cord + glowing gem charm, cork, crimson wax seal; ~2.3k tris, 1 mesh + 1 halo sprite),
+  food.js (glossy caramel roast haunch, pale scoring, twine, shank ring, cream bone + double knuckle, lies tilted; steam wisp).
+  Motion (all in _kit.js createAnimator, driven by Pickup.render → def.animate): pop-in (easeOutBack), ONE flip per arc that lands exactly
+  upright (angle = 2π·(1 − timeToGround/T0)), small sway on short hops, landing squash+wobble (onLand hook), yaw spin fast in the air → idle,
+  then "ready" hover+bob once collectable and settled, halo breathes, periodic glint (global limiter: ≤ 1 twinkle / 9 ticks machine-wide).
+  New vfx/effects/loot_fx.js (glint / steam / pop / land / collect); collect = crisp star + ring at the pickup + motes streaking to the hero's
+  chest (pickup_burst still adds the ground ring). camp.js hookFx: loot_fx collect → lite (flash only), pop/land dropped in the camp.
+  Shared edits logged (CHANGELOG_SHARED 2026-09-30): Pickup.js `def.animate` + `def.ownFx` hooks.
+  Lessons: halo sprite is depth-tested → gradient must be ~0 where the plane dips under the ground (a=(1-r/0.85)^3); cool stage ambient turned
+  the cream bone BLUE (warm emissive floor on the ivory cell fixed it); MeshStandardMaterial emissive over the whole body = the old blob —
+  emissive lives only in rune / gem / faint shoulder-neck gradient. Atlas cold build ≈ 0.4 s pot + 0.16 s meat on the busy machine (once per
+  session, at prefetch). Probes (scratchpad): pickups_close/arc/final2.mjs (stage 1 stills), stage_kick.mjs (thief kicked, blue + green),
+  camp_r8.mjs (camp burst frames). Tmp shots progress/tmp/bonus-camp-r8/{a1..a3,c1,c2,k1,f1,f2}.
+- [r8 ckpt 2 / session end] Verified (shared :5173, headless Edge): stage 1 stills dist / mid (2x) / close pots+roast / scoop burst frames;
+  thief kicked in stage 1 (blue = pots, green = meat) sheet + settled close-up; camp 1P (gorrim camp 2 bot) and 2P (gorrim+brann camp 3 bot)
+  hunt clips + sheets + loot stills + tally — 0 page/console errors everywhere (a "toNonIndexed already non-indexed" three warning comes from
+  other modules, not the pickups). Camp 2P: 10+8 pots recovered, 1+4 meat, draws ≤ 96 (r7 ≤ 88: +2 per live pot — mesh + halo), tris ≤ 0.57M;
+  1P 0.49–0.57M. Stage pots are ×1.15 (cfg.stageScale; the camp keeps its ×1.4 body scale untouched). Deliverables progress/shots/bonus-camp/r8
+  {camp_1p, camp_2p (sheet.png + clip.mp4 + loot_1/2 + tally), stage (dist/mid/close_pots/close_food/scoop sheet), kick (blue+green sheet, lands_close)}.
+  No perfbench run (pickup-only change: ~2.3k tris + 2 draws per pot, no lights, no shadow casters, no post cost). Not done / ideas: pop-flash for
+  camp loot (deliberately skipped — camp_sack_burst covers it), per-instance halo opacity pulse (halo material is shared), pickup SFX untouched.
+  Progress → critic iter 8.

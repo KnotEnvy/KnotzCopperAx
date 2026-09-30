@@ -98,7 +98,7 @@ export default async (api) => {
       const hh = Math.max(1, ...heroes.map((h) => pxHeight(h)));
       const s = { t: +(g.tick / 60).toFixed(1), fx: +(((r.x0 + r.x1) / 2) / W).toFixed(3), ratio: +(bossPx / hh).toFixed(2), bossPx: Math.round(bossPx), heroPx: Math.round(hh),
         vis: tot ? +(c.boss / tot).toFixed(2) : null, heroOcc: tot ? +(c.hero / tot).toFixed(2) : null, stageOcc: tot ? +(c.stage / tot).toFixed(2) : null, otherOcc: tot ? +(c.actor / tot).toFixed(2) : null,
-        mounted: lead.mountedOn ? 1 : 0, lead: lead.typeId + (lead.tier ? ':' + lead.tier : ''), n: mem.length };
+        mounted: lead.mountedOn ? 1 : 0, lead: lead.typeId + (lead.tier ? ':' + lead.tier : ''), n: mem.length, pz: lead.poise ? +lead.poise.frac.toFixed(2) : null };
       // foreground stage cover of the WHOLE frame (clipped bbox areas, unfaded occluders only) + what the fader holds
       let fg = 0; for (const q of occ) if (q.k === 'stage') { const a = Math.max(0, Math.min(W, q.r.x1) - Math.max(0, q.r.x0)) * Math.max(0, Math.min(H, q.r.y1) - Math.max(0, q.r.y0)); fg += a / (W * H); }
       s.fgFrame = +Math.min(1, fg).toFixed(3);
@@ -134,8 +134,13 @@ export default async (api) => {
     const B = window.__bd, S = B.S.filter((s) => s.vis !== null);
     const med = (a) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : null; };
     const avg = (k) => S.length ? +(S.reduce((q, s) => q + s[k], 0) / S.length).toFixed(3) : null;
+    // r7 (poise): lead-boss STATE shares over the fight (samples inside the intro / phase-shift script excluded)
+    const SK = ['bossWait', 'bossIntro', 'phaseShift', 'enter', 'bossDying', 'dead', 'bones', 'reform'], ST = B.S.filter((s) => s.st && !SK.includes(s.st));
+    const sp = (names) => ST.length ? +(100 * ST.filter((s) => names.includes(s.st)).length / ST.length).toFixed(1) : null;
+    const stc = {}; for (const s of ST) stc[s.st] = (stc[s.st] || 0) + 1;
     return { err: B.err, done: B.done, n: B.S.length,
-      summary: { ratioMed: med(B.S.map((s) => s.ratio)), ratioMin: Math.min(...B.S.map((s) => s.ratio)), pctRatioLt15: +(100 * B.S.filter((s) => s.ratio < 1.5).length / Math.max(1, B.S.length)).toFixed(1),
+      summary: { groundedPct: sp(['knockdown', 'down', 'getup']), stunnedPct: sp(['hitstun', 'block', 'grabbed', 'thrown', 'stagger']), attackPct: sp(['attack', 'clinch']), threatPct: sp(['attack', 'clinch', 'walk', 'idle', 'pause']), states: stc,
+        ratioMed: med(B.S.map((s) => s.ratio)), ratioMin: Math.min(...B.S.map((s) => s.ratio)), pctRatioLt15: +(100 * B.S.filter((s) => s.ratio < 1.5).length / Math.max(1, B.S.length)).toFixed(1),
         vis: avg('vis'), heroOcc: avg('heroOcc'), stageOcc: avg('stageOcc'), otherOcc: avg('otherOcc'),
         pctVisLt60: +(100 * S.filter((s) => s.vis < 0.6).length / Math.max(1, S.length)).toFixed(1),
         fgFrame: B.S.length ? +(B.S.reduce((q, s) => q + (s.fgFrame || 0), 0) / B.S.length).toFixed(3) : null, fgFrameMax: Math.max(0, ...B.S.map((s) => s.fgFrame || 0)),

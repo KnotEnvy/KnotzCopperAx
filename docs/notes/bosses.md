@@ -246,3 +246,51 @@ src/anim/clips/boss_*.js · blender/build_boss_*.py · public/assets/models/boss
   NEW tools/scenarios/boss_phase2.mjs (HP → 52 %, shots p1/p2_6/p2_10/p2_16). progress --status built --shot
   r8/final/grid.png. NEXT: Varkhul visual check on a non-knockdown still; coils (boss.body, no character look) still
   take the lime point lights; Gorrim monolith occlusion (S7) unchanged.
+
+- S9 (2026-09-30, round 7 — critic r6 6.5: NO POISE; lead boss grounded a large share of boss_dom samples). NO Blender.
+  Baseline (critic_r6 dom_s1..s5, 1 Hz samples of lead.fsm.name): grounded (knockdown+down+getup) s1 69 % / s2 36 % /
+  s3 16 % / s4 27 % / s5 30 %; hitstun s4 29 %, s5 20 %. New src/enemies/bosses/_poise.js (Boss class + group members via
+  initPoise(e, cfg, {wrap:true}); &poise=0 = old behaviour): mid-move super-armour (no hitstun/knockback), 7-tick flinch +
+  52-tick grace (no stunlock), knockdown/launch/bounce stripped from every hit, poise meter (damage + ender/launcher/heavy/
+  magic bonuses, refills after 110 idle ticks) → STAGGER on break (reel pose 'blocked', ×1.4 damage, slow-mo blip, shockwave,
+  sparkles) → 7 s break immunity (meter floor 34 %) → armoured counter if a hero is in reach (also after getups); down/getup
+  22/20 ticks. Configs: types/boss_morvane.js + boss_varkhul.js (`poise:`), brute_brothers.js, captains.js, wyrm_rider.js.
+- S9 checkpoint A (boss_poise.mjs — NEW cheap scenario: in-page system samples the lead's fsm every 0.25 s; STAG=1 films the
+  first stagger, FORCE_KD=<s> floors the lead once, MAX/SAMPLE env; runner scratchpad poise.sh <tag> "" 1:2 2:3 3:3 4:4 5:2).
+  Round 2 (2 god bots, lead = first live member, intro/phase-shift samples excluded): grounded 0 % in ALL five arenas
+  (was 69/36/16/27/30 %); stunned (hitstun+block+stagger) s1 26 / s2 17 / s3 0 / s4 20 / s5 15 %; attack s1 20 / s2 23 /
+  s3 48 / s4 39 / s5 44 %; threat (attack+walk+idle+pause) 74 / 84 / 94 / 80 / 85 %; staggers 6/3/0(mounted)/4/4 per fight,
+  one per ~12 s per boss; TTK 75 / 51 / 52 / 61 / 87 s. 0 page/console errors. FIXES found by the probes: (1) a THROWN
+  boss (captain, regular Enemy → throwable) deadlocked in 'thrown' because the landing hit that ends the state was
+  sanitised → thrown/grabbed hits pass through untouched + group members get def.throwable=false; (2) a mounted rider
+  flinched/staggered on the wyrm → mounted = armour only (the saddle POISE 8 unseat rule is unchanged); (3) spawn
+  immunity 360 ticks (first stagger was 3 s after the intro). HP retune (bosses are no longer stun-locked, bots dealt
+  1.5-1.8x more): brutes [290,330] → [410,470] (2P ×1.5), rider 640/420 → 960/630; Gor cd [86,146], Mog [52,104].
+  Stagger 84-96 ticks, break immunity 480 ticks (8 s). New 'STAGGERED' sprite callout + HUD poise sliver
+  (.kca-bosshp .pz). Solo probe (boss_solo, god skill-1 bot, lives lost of 3): brutes 2.88, captains 2.03, rider 0.42,
+  Morvane 2.11/1.19, Varkhul 1.74 → soloMercy() (damageMul ×0.7/0.72/-/0.76/0.8 for a lone hero; brutes solo hp
+  [300,340], Morvane solo hp ×0.92).
+- S9 checkpoint B: final tuning. Findings: (1) group-boss attack share is capped by ai/behaviours/ogre.js pair logic + the
+  CrowdDirector strike budget/damage governor (dbg_s1: Gor sits in brain mode 'circle' with cooldown 0 for 30 s while the
+  partner holds the lead / the hero is over budget) — left alone (enemies-ai's fairness system); 'walk'/'circle' menace counts
+  as threatening (73-91 % threat everywhere). (2) TTK with armoured bosses is chaotic in the bots' dps (Morvane 2P 87 s ↔
+  >135 s for tiny param changes, dmg/min 620 ↔ 300) → Morvane hp 510 → 410 (2P ~620, solo 377). (3) flinch grace 72 made
+  TTK worse without helping the shares → 56. Final knobs: flinch 7 ticks + 56 grace, immunity 480 (brutes/captains/rider/
+  Varkhul 540), spawn immunity 360, stagger 84-96 ticks.
+- S9 DONE (views 5). FINAL (2 god bots, boss_dom 1 Hz, lead = first live member, intro/phase-shift samples excluded; 0 page/
+  console errors in all 30+ runs; progress/shots/bosses/r9/final_s1..s5):
+    arena            grounded  stunned(hitstun+block+stagger)  attack  threat(attack+walk+idle+pause)  fight
+    s1 Brutes           0 %        18.6 %                       18.6 %   81.4 %                        ~58 s
+    s2 Captains         0 %        15.6 %                       24.4 %   84.4 %                        ~51 s
+    s3 Wyrm Rider       0 %        10.2 %                       36.7 %   83.7 %                        ~50 s
+    s4 Varkhul          0 %        14.5 %                       39.5 %   85.5 %                        ~61-68 s
+    s5 Morvane          0 %        14.8 %                       48.1 %   85.2 %                        ~92 s
+  Same tool with &poise=0 (old behaviour) on s2: grounded 44.8 % (41 knockdowns), threat 47.6 %; hero damage intake per
+  fight is unchanged (138 vs 135) → the gain is boss uptime, not harder hits. Solo probe (god skill-1 bot, lives lost of 3):
+  brutes 1.2-1.6, captains 1.6, Morvane 1.7, Varkhul TTK ~105 s (was 1.3-1.7 before mercy), rider 0.4.
+  Brute Brothers: with TWO heroes each brother now runs its own ogre pair-group (lead-alternation left Gor attacking 5-7 %
+  of the fight); solo keeps the alternating pair. HP: brutes [450,515] (2P ×1.5) / [300,340] solo, rider 1080/700,
+  Morvane 410 (solo ×0.92), Varkhul 470 (solo ×0.85). Clip/sheet: progress/shots/bosses/r9/clip_s5 (Morvane stagger +
+  STAGGERED callout). NOT DONE / NEXT: attack share of group bosses is bounded by CrowdDirector's strike budget (enemies-ai);
+  stagger anim reuses 'blocked' (a dedicated reel clip per rig would read better); first-frame boss card overlaps the
+  first stagger in s5 (spawn immunity 480 ticks ≈ card length).

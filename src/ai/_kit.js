@@ -88,7 +88,7 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       const tk = tokens();
       // r7 vanguard (director.entryLane): the wave's first arrival while nobody is on the hero goes straight in —
       // token now, no queueing / hand-overs / column holds, at a run — so a new wave engages within a beat.
-      const van = !!(e.vanguard && tick - e.vanguard < 240 && !c.heroBusy && e.aiTarget === t);
+      const van = !!(e.vanguard && tick - e.vanguard < 240 && !(t.fsm && t.fsm.is('dead')) && e.aiTarget === t); // r8: stays a vanguard while the hero is down / getting up (it closes in and swings the moment he can act)
       if (e.vanguard && !van) e.vanguard = 0;
       // Retreat when hurt: one foe per hero backs off to catch its breath, then returns.
       if (tick < retreatUntil) {
@@ -124,7 +124,9 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
           if (b.brain && b.aiTarget === t && b.brain.mode === 'circle' && b.controllable && (b.brain.cooldown ?? 0) > 6) b.brain.cooldown = 6;
         } else if (!b) blockWait = 0;
       } else if (!wantsAttack) blockWait = 0;
+      e.aiWhy = !wantsAttack ? (cooldown > 0 ? 'cd' : c.heroBusy ? 'heroBusy' : 'front') : pathShut ? 'pathShut' : ''; // r8 probe: why a foe is not attacking yet
       const hasToken = wantsAttack && !pathShut && (tk ? tk.request(e, t) : true);
+      if (wantsAttack && !pathShut && !hasToken) e.aiWhy = 'noToken';
       if (hasToken) {
         mode = 'attack';
         // Surround (r4): the director hands each committed foe a free flank (2nd attacker → the other side, a 3rd →
@@ -132,10 +134,10 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         // r6: walking in side by side (other depth, same screen column) with a foe nearer the hero → give the turn back
         // (the waiting-lane slide then parts the pair) instead of arriving as one fused body.
         if (!van && d && d.columnMate && !(d.isTank(e) && d.starved(e)) && e.fsm.is('walk', 'idle') && adx > (P.attackRange + 0.3) && d.columnMate(e, t)) {
-          if (tk) tk.release(e); cooldown = rng.int(12, 24); e.stopMoving(); e.faceToward(t); return;
+          if (tk) tk.release(e); cooldown = rng.int(12, 24); e.aiWhy = 'colMate'; e.stopMoving(); e.faceToward(t); return;
         }
         const lane = d && d.attackSide ? d.attackSide(e, t) : { side: Math.sign(e.pos.x - t.pos.x) || 1, dz: 0 };
-        if (lane.yield && !van && tk) { tk.release(e); cooldown = rng.int(8, 20); e.stopMoving(); e.faceToward(t); return; }
+        if (lane.yield && !van && tk) { tk.release(e); cooldown = rng.int(8, 20); e.aiWhy = 'yield'; e.stopMoving(); e.faceToward(t); return; }
         const side = lane.side;
         const reach = (c.mounted && e.moves.jump_slash ? 1.7 : P.attackRange);
         const onSide = Math.sign(e.pos.x - t.pos.x) === side;
@@ -144,6 +146,7 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         const queued = !van && !!(lane.queue && lane.queue > reach + 0.15);
         const laneOk = van || !d || !d.laneFree || d.laneFree(e, e.pos.x, e.pos.z);
         if (onSide && !queued && laneOk && adx <= reach + 0.15 && adz < P.depthTol && adx > 0.55) {
+          if (c.heroBusy) { e.aiWhy = 'heroBusy'; e.stopMoving(); e.faceToward(t); return; } // standing over the downed hero: no swing until he can act
           // Feint: step in, then hop back out of range (baits a whiff, which the brain then punishes).
           if (!van && !c.punish && feintCool <= 0 && rng.chance(P.feint * aggr)) {
             feintCool = 240; cooldown = rng.int(10, 22);
@@ -152,7 +155,7 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
             return;
           }
           // Strike budget: attacks on one hero are spaced out (never two swings landing on the same frame).
-          if (d && !d.canStrike(t, c.punish, e)) { e.stopMoving(); e.faceToward(t); return; }
+          if (d && !d.canStrike(t, c.punish || van, e)) { e.aiWhy = 'strike'; e.stopMoving(); e.faceToward(t); return; }
           let m = c.mounted && e.moves.jump_slash ? 'jump_slash' : hooks.choose ? hooks.choose(c) : Object.keys(e.moves)[0];
           if (m && e.attackWith(m, t)) { cooldown = cool(aggr); if (tk) tk.release(e); if (van) { e.vanguard = 0; game.bus.emit('ai:vanguard', { actor: e, target: t }); } return; }
         }
@@ -160,7 +163,7 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         e.aiCrossing = crossing;
         // r5 front-row hand-over: still walking in from an outer ring past a waiting ally's column → pass it the turn.
         const ff = !van && !crossing && adx > reach + 0.6 && d && d.frontFoe ? d.frontFoe(e, t) : null;
-        if (ff && tk) { tk.release(e); cooldown = rng.int(24, 48); ff.brain.cooldown = 0; game.bus.emit('ai:handover', { actor: e, to: ff }); return; }
+        if (ff && tk) { tk.release(e); e.aiWhy = 'handover'; cooldown = rng.int(24, 48); ff.brain.cooldown = 0; game.bus.emit('ai:handover', { actor: e, to: ff }); return; }
         const ax = t.pos.x + side * (queued ? Math.min(4.2, lane.queue) : reach * 0.85), az = crossing ? crossZ(game, t.pos.z, e.pos.z >= t.pos.z ? 1 : -1) : clampZ(game, t.pos.z + lane.dz);
         const sg = d && d.steer && (crossing || queued || !laneOk || adx > reach + 0.6) ? d.steer(e, ax, az) : { x: ax, z: az };
         // r5: passing through another body's column → run so the overlap is a flicker; a body still reeling in the lane
@@ -169,11 +172,11 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         // stays, hand the token back so a foe with a clear run takes it.
         if (!van && !crossing && adx > reach + 0.6 && d && d.pathBlocker && d.pathBlocker(e, sg.x, sg.z)) {
           if (++holdWalk > 50) { holdWalk = 0; if (tk) tk.release(e); cooldown = rng.int(10, 24); }
-          e.stopMoving(); e.faceToward(t); return;
+          e.aiWhy = 'hold'; e.stopMoving(); e.faceToward(t); return;
         }
         holdWalk = 0;
         const passing = d && d.laneFree && !d.laneFree(e, e.pos.x, e.pos.z);
-        if (!van && !crossing && d && d.reeling && d.reeling(e, sg.x, sg.z)) { e.stopMoving(); e.faceToward(t); return; }
+        if (!van && !crossing && d && d.reeling && d.reeling(e, sg.x, sg.z)) { e.aiWhy = 'reel'; e.stopMoving(); e.faceToward(t); return; }
         // r5b: travelling in step with an ally in the same screen column (a group walking in together) → the one behind
         // drops back so the pair splits into a file instead of arriving as one fused body.
         const tail = !van && !crossing && adx > reach + 0.6 && d && d.columnAhead && d.columnAhead(e, sg.x);
@@ -188,14 +191,15 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       const ring = Math.min(5.4, slot.x ?? P.spacing * slot.ring) + 0.08 * Math.sin((tick + e.id * 37) / 50);
       let gx = t.pos.x + slot.side * ring;
       // Never wait off-frame: pull the slot well inside the visible range.
-      const vr = viewRange(game, t.pos.z + slot.dz);
+      const vr = viewRange(game, slot.z ?? t.pos.z + slot.dz);
       gx = Math.max(vr.xMin - 0.6, Math.min(vr.xMax + 0.6, gx)); // r6: the director's lane pass keeps goals in frame (VIEWPAD) unless the screen is full
       // Going round to the far side: detour in depth instead of walking through the hero.
       const crossing = Math.sign(e.pos.x - t.pos.x) !== slot.side && adx < ring;
       e.aiCrossing = crossing;
       // Waiting foes keep prowling: a slow depth drift so the ring breathes instead of parking.
-      const drift = 0.55 * Math.sin((tick + e.id * 53) / 85);
-      let gz = clampZ(game, crossing ? crossZ(game, t.pos.z, e.pos.z >= t.pos.z ? 1 : -1) : t.pos.z + slot.dz + orbit * 0.35 + drift);
+      // r8: the breathing stays small (±0.5 m) so a waiting foe keeps to its depth row (rows are ~2.3 m apart).
+      const drift = 0.3 * Math.sin((tick + e.id * 53) / 85);
+      let gz = clampZ(game, crossing ? crossZ(game, t.pos.z, e.pos.z >= t.pos.z ? 1 : -1) : (slot.z ?? t.pos.z + slot.dz) + orbit * 0.2 + drift);
       if (d && d.steer) { const sg = d.steer(e, gx, gz, !crossing); gx = sg.x; gz = clampZ(game, sg.z); }
       // r5: while passing through another body's screen column, walk briskly so the overlap is a flicker, not a pose.
       const inLane = d && d.laneFree && !d.laneFree(e, e.pos.x, e.pos.z);

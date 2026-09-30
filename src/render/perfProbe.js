@@ -80,7 +80,7 @@ export function installPerfProbe(game, renderer) {
     if (!P.on) return;
     if (P.frames.length >= MAXF) P.frames.splice(0, MAXF / 2);
     const fi = renderer.frameInfo;
-    P.frames.push([Math.round(now * 10) / 10, Math.round(raw * 10) / 10, Math.round(perf.sim * 100) / 100, Math.round(perf.render * 100) / 100, -1, perf.steps, fi.calls, null]);
+    P.frames.push([Math.round(now * 10) / 10, Math.round(raw * 10) / 10, Math.round(perf.sim * 100) / 100, Math.round(perf.render * 100) / 100, -1, perf.steps, fi.calls, null, renderer._sub ? Array.from(renderer._sub, (x) => Math.round(x * 100) / 100) : null]);
   };
 
   // ---------------------------------------------------------------- overlay

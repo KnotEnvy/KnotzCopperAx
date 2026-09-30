@@ -143,3 +143,26 @@ src/showcase/kinds/mount.js (turntable/attack demo + `scene=ride` sandbox), tool
   spark used to land halfway between the RIDER and the foe = a stray burst mid-screen).
 - mounts_fx.mjs: FX_SKIP env (ms after the press). Shots r5/fx_cw4 (sheet, clip, m.png flight, m2.png impact),
   ride r5/ride_cinderwyrm (0 errors). No perfbench run (cost ≈ 1 draw / ~1k tris, front-face single layer; fewer quads).
+
+## ROUND 6 (critic r5 7.08: fireball IMPACT = opaque posterized sphere hiding the foe) — CODE ONLY
+- r6.1 DONE. Impact is now LAYERS (ballBurst in mount_fire.js); the old lumpy sphere (comet uB morph) is gone.
+  New private helper src/vfx/effects/_mount_fireball.js (comet + BLAST; mount_fire.js re-exports makeFireballMesh/attach/tick/hide).
+  * BLAST = second ShaderMaterial mesh (child of the comet mesh so stage prewarm links both programs; handed to vfx.group on impact,
+    parked back under the comet after): 56x34 sphere shell whose vertices are pushed out into sparse TONGUES (vertex noise, reach 0.5 m,
+    lifting with heat), DoubleSide, premultiplied over. Fragment = FlameCone-style flow-stretched fbm erosion (tall/narrow, scrolling up),
+    SEE-THROUGH MIDDLE (uCentre 0.34 -> 0.18; alpha grows toward the silhouette), erosion front sweeps in with age (breaks into separate
+    tongues, tips last), young = evenly white-hot near-additive, ages into streaky orange/red with soot darkening. 0.55 s, r 0.26 -> 0.58 m.
+  * COLOUR RAMP: piecewise mix() ramp replaced by a smooth analytic ramp (r = 1-exp(-4.4h), g = h^1.85, b = 0.9 h^4.3: C1, no Mach bands)
+    + interleaved-gradient-noise dither on heat (comet + blast). Verified at full-res crop: no contour bands.
+  * Comet at impact: flares + collapses in 0.1 s (uK, uLen shrink) instead of morphing; parked back under the beast afterwards
+    (also on expiry: fireballHide parks it BEFORE the projectile's view is discarded).
+  * Other layers: white-hot core flash 0.085 s (coreGlow), 5 small fire billows thrown outward (orb, occ 0.3), sparks + 16 embers,
+    5 thin warm-lit smoke puffs (alpha 0.3, delayed 0.1 s, rise + thin), 5 small ground licks, scorch disc + burning-rim dustring + crack,
+    floor glow, warm light at floor level (0.45 s), shake 0.18. The generic hit_spark(fire) comic spikes are skipped for moveId
+    'beast_fireball' (hitLicks) - the yellow spikes above the blast were that, not the blast.
+  * Blast centre = ball pos lerped 55 % toward the struck foe's chest (Fireball.burst(t) passes `target`; breath.js).
+- Overdraw (tools/perfbench.page.js odOnce/odByMat injected by mounts_impact.mjs IM_OD=1, 1600x900, showcase ride): frame mean 2.38 ->
+  2.46, transparent 0.81 -> 0.90, p95 6 -> 7; mount_fireblast alone: screen mean 0.03, max 6 layers. +1 draw call (was 1 comet mesh).
+- Tools: tools/scenarios/mounts_impact.mjs = cropped strip around the first foe (IM_STATIC=1 spawns ball_burst on a standing foe to
+  judge visibility; IM_OD=1 overdraw; IM_KEEP=1 keeps crops; IM_DX/IM_SKIP/IM_STEP/IM_FRAMES/IM_W/IM_H).
+- Shots: progress/shots/mounts/r6/{st1 (static, foe stays visible), imp2, imp3, flt3, fx3, ride_cinderwyrm}.

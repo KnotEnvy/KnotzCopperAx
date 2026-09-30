@@ -170,6 +170,9 @@ export class Actor {
   /** Release GPU resources owned by this actor (cloned materials). Shared geometry is left alone. */
   dispose() {
     this.view.traverse((o) => {
+      // perf-1650 r4: every clone owns a Skeleton whose boneTexture (a float DataTexture + its GL object) was never
+      // freed — 150+ of them alive by stage 5. three recreates it lazily if the mesh is ever drawn again.
+      if (o.isSkinnedMesh && o.skeleton && o.userData && o.userData.ownsMaterial) { try { o.skeleton.dispose(); } catch (e) { /* ignore */ } }
       if (o.userData && o.userData.ownsMaterial && o.material) {
         (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose());
       }

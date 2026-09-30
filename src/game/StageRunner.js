@@ -5,7 +5,7 @@
 //   snapshotCarry(game) / session.players[i].carry = { pots, hp }: arcade carry-over between stages (DESIGN §7/§10:
 //   magic pots and life carry into the next stage and the camp; beasts do not). Flow snapshots at every stage
 //   clear; startStage applies it to the new heroes (hp floored at two life bars). Cleared by session.reset/join.
-import { createHero } from '../characters/spawnHero.js';
+import { createHero, loadHeroDef } from '../characters/spawnHero.js';
 import { reportError } from '../core/log.js';
 import { prewarmStage, warmCurtain } from '../assets/prewarm.js';
 import { applyStageTuning } from './Settings.js';
@@ -76,9 +76,37 @@ export function arcadeStageNumber(game, stageId) {
   return Number.isInteger(n) && n >= 1 && n <= 9 ? n : null;
 }
 
+/**
+ * perf-1650 r4: free the GPU copy of every cached GLB texture the new stage does not need (heroes of this run stay
+ * resident). The asset cache never forgets a GLB and three never forgets an uploaded texture, so without this a 5-stage
+ * run held ~1.2 GB of VRAM at stage 5 (fresh page: 0.6 GB) and the 4 GB card overcommitted next to the desktop and any
+ * other GPU app → multi-second paging stalls. prewarmStage below re-uploads what the stage draws, behind the curtain.
+ * &gpurelease=0 disables (A/B).
+ */
+export async function releaseAssetGpu(game, players = []) {
+  try {
+    if (!game.assets || !game.assets.releaseGpu) return null;
+    if (game.params && game.params.get && String(game.params.get('gpurelease', '1')) === '0') return null;
+    const keep = new Set();
+    for (const p of players) {
+      try {
+        const d = await loadHeroDef(p.heroId);
+        const a = d.asset || `char_${d.id}`; keep.add(a);
+        const m = (game.assets.manifest && game.assets.manifest[a]) || {};
+        if (m.weapon) keep.add(m.weapon);
+        if (m.weaponL) keep.add(m.weaponL);
+      } catch (e) { /* unknown hero: nothing to keep */ }
+    }
+    const r = game.assets.releaseGpu({ keep });
+    game.lastGpuRelease = r;
+    return r;
+  } catch (e) { reportError('stage.releaseGpu', e); return null; }
+}
+
 export async function startStage(game, { stage = '1', players = [], screen = 0, script = true, card = true, carry = false } = {}) {
   resetStage(game);
   if (script) warmCurtain(game, true); // black until prewarmStage has compiled/uploaded the stage (fades out there)
+  await releaseAssetGpu(game, players);
   const mod = await game.levels.load(stage, { script });
   try { applyStageTuning(game, mod); } catch (e) { reportError('stage.tuning', e); }
   const start = mod.playerStart || { x: 2, z: 0 };

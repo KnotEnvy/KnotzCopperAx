@@ -1,5 +1,6 @@
 // Pickup actor (pots, food, …). Kinds are auto-discovered from src/game/pickups/<id>.js:
-//   { id, build(ctx) → Object3D, onCollect(game, hero, pickup) → bool (true = consumed), glint?: '#hex', score?: n }
+//   { id, build(ctx) → Object3D, onCollect(game, hero, pickup) → bool (true = consumed), glint?: '#hex', score?: n,
+//     animate?(pickup, alpha, frameDt) per-frame visuals, ownFx?: true (the def draws its own ambient glint + collect flash) }
 // Spawn with game.spawnPickup(kind, x, z, { vx, vy, vz }) — thieves, props and stage scripts all use this.
 import { Actor } from '../core/Actor.js';
 import { registries } from '../core/registries.js';
@@ -29,14 +30,14 @@ export class Pickup extends Actor {
     if (this.pickupDelay > 0) { this.pickupDelay--; return; }
     if (--this.lifeTicks <= 0) { this.remove(); return; }
     if (this.lifeTicks < 120) this.view.visible = (this.lifeTicks >> 2) % 2 === 0;
-    if (this.age % 50 === 0 && this.def.glint && this.game.vfx) this.game.vfx.spawn('sparkle', { pos: { x: this.pos.x, y: this.pos.y + 0.35, z: this.pos.z }, color: this.def.glint, count: 3 });
+    if (this.age % 50 === 0 && this.def.glint && !this.def.ownFx && this.game.vfx) this.game.vfx.spawn('sparkle', { pos: { x: this.pos.x, y: this.pos.y + 0.35, z: this.pos.z }, color: this.def.glint, count: 3 });
     for (const h of this.game.world.query({ kind: 'hero' })) {
       if (Math.abs(h.pos.x - this.pos.x) < 0.6 && Math.abs(h.pos.z - this.pos.z) < 0.5 && h.pos.y < 1) {
         let ok = true;
         try { ok = this.def.onCollect(this.game, h, this) !== false; } catch (e) { reportError(`pickup:${this.def.id}.collect`, e); }
         if (ok) {
           this.game.bus.emit(EV.POT_PICKUP, { hero: h, kind: this.def.id === 'food' ? 'food' : 'pot', amount: 1, pickup: this.typeId });
-          if (this.game.vfx) this.game.vfx.spawn('sparkle', { pos: { x: this.pos.x, y: this.pos.y + 0.4, z: this.pos.z }, color: this.def.glint || '#ffffff', count: 12 });
+          if (this.game.vfx && !this.def.ownFx) this.game.vfx.spawn('sparkle', { pos: { x: this.pos.x, y: this.pos.y + 0.4, z: this.pos.z }, color: this.def.glint || '#ffffff', count: 12 });
           this.remove();
           return;
         }
@@ -47,6 +48,8 @@ export class Pickup extends Actor {
   render(alpha, frameDt) {
     super.render(alpha, frameDt);
     if (this.model && this.grounded) this.model.rotation.y += frameDt * 1.2;
+    // optional per-frame visuals from the def (bonus-camp r8: pot.js / food.js pop, flip, squash, hover, glint)
+    if (this.def.animate) { try { this.def.animate(this, alpha, frameDt); } catch (e) { reportError(`pickup:${this.def.id}.animate`, e); this.def.animate = null; } }
   }
 }
 

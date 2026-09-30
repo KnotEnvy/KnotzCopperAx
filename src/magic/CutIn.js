@@ -169,7 +169,11 @@ export class CutIn {
     this.mesh.visible = false;
     const vg = this.game.vfx && this.game.vfx.group, vgVis = vg ? vg.visible : true;
     if (vg) vg.visible = false;
-    gl.shadowMap.autoUpdate = false;
+    // perf-1650 r4: the very first inset draw (boot prewarm) can precede any main-scene render, i.e. the sun's shadow
+    // map does not exist yet and its sampler2DShadow is bound to a non-comparison texture → GL_INVALID_OPERATION on
+    // every lit draw (28+ console errors per boot). Let that one draw allocate/render the maps; afterwards freeze them.
+    gl.shadowMap.autoUpdate = this._shadowSeen ? false : prevShadow;
+    this._shadowSeen = true;
     gl.setRenderTarget(this.rt);
     gl.autoClear = true;
     const before = gl.info.render.calls;

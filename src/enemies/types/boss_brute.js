@@ -20,9 +20,9 @@ export default {
   mass: 5,
   anim: { ...ogre.anim, blade: { R: 1.34, pommel: 0.4 } },   // hammer head y 1.1, top 1.46, butt -0.4
   tiers: {
-    gor: { name: 'Gor the Anvil', asset: 'boss_brute_gor', height: 3.1, hp: 160 },
+    gor: { name: 'Gor the Anvil', asset: 'boss_brute_gor', height: 3.1, hp: 160, ai: { cooldown: [86, 146] } },
     mog: { name: 'Mog the Butcher', asset: 'boss_brute_mog', height: 3.0, hp: 170, speed: 2.15, damageMul: 1.1,
-      ai: { aggression: 0.72, reaction: 11, cooldown: [60, 120] } },
+      ai: { aggression: 0.72, reaction: 11, cooldown: [52, 104] } },
   },
   score: { hit: 30, ko: 2500 },
 };

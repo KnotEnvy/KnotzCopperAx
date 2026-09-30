@@ -183,7 +183,7 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
   const guard = R.guard, guardWas = guard ? guard.enabled : false;
   if (guard) { guard.enabled = false; if (guard.releaseAll) guard.releaseAll(); }
   const group = new THREE.Group(); group.name = 'prewarm';
-  const forced = [], unculled = [];
+  const forced = [], unculled = [], bumped = [];
   try {
     // Brann's earth spells draw from pooled rock fields created lazily on the first cast: create them now.
     if (g.vfx && g.world.query({ kind: 'hero', alive: false }).some((h) => h.typeId === 'brann')) {
@@ -215,6 +215,23 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
       R.scene.add(group); group.updateMatrixWorld(true);
       try { if (vg0) vg0.visible = false; R.webgl.setRenderTarget(ciRT); await cap(R.webgl.compileAsync(group, R.camera, R.scene), 8000); }
       catch (e) { /* optional */ } finally { R.webgl.setRenderTarget(prev0); if (vg0) vg0.visible = vis0; R.scene.remove(group); }
+    }
+    // Mounts are never patched by lookForActors (they have no modelRoot): a fresh mount draws with the PLAIN standard program
+    // until something patches it (the boss wyrm: bossRim, only after its rider has finished spawning = several frames
+    // later; regular mounts stay plain). That program was linked above (unpatched inset variant) but never DRAWN, and ANGLE
+    // builds a program's D3D executables at its first draw: 0.6–2.6 s stall at the Wyrm Rider's first frame (bench S3
+    // boss start; &fd=1 first-draw log: "M_enemy_thief_blue … SkinnedMesh:mount_cinderwyrm_mesh"). Draw each warm mount
+    // once here, still unpatched, into the scene target (the patched variant is drawn by the warm frames below).
+    const mountsW = actors.filter((x) => x.kind === 'mount' && x.view);
+    if (mountsW.length) {
+      const tgtM = R.post && R.postEnabled && R.post.composer ? (R.post.composer.inputBuffer || null) : null;
+      const prevM = R.webgl.getRenderTarget(), hid = [];
+      R.scene.add(group); group.updateMatrixWorld(true);
+      for (const x of actors) if (!mountsW.includes(x) && x.view && x.view.visible) { hid.push(x.view); x.view.visible = false; }
+      for (const x of mountsW) x.view.traverse((o) => { o.frustumCulled = false; if (!o.visible && (o.isMesh || o.isSkinnedMesh) && !(o.userData && o.userData.noWarm)) o.visible = true; });
+      try { R.webgl.setRenderTarget(tgtM); R.webgl.render(R.scene, R.camera); rep.mountUnpatched = mountsW.length; }
+      catch (e) { reportError('prewarm.mountDraw', e); }
+      finally { R.webgl.setRenderTarget(prevM); for (const v of hid) v.visible = true; R.scene.remove(group); }
     }
     // Hit-flash shader patch (vfx/HitFlash.scan patches world actors on first render): patch the warm actors too,
     // or every enemy type links a second program on its first frame in the world.
@@ -263,6 +280,21 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
     R.scene.traverse((o) => { if (!o.visible && (o.isMesh || o.isPoints || o.isLine || o.isSprite) && !o.userData.noWarm) { forced.push(o); o.visible = true; } });
     for (const o of forced) { let p = o.parent; while (p && p !== R.scene) { if (!p.visible) { forced.push(p); p.visible = true; } p = p.parent; } }
     rep.forced = forced.length;
+    // Empty instanced pools (InstancedMesh.count = 0 / InstancedBufferGeometry.instanceCount = 0: vfx debris, particles,
+    // shape fx…) issue NO draw call, so their programs — and ANGLE's D3D executables, built at the first DRAW — first build
+    // at the first live hit / spell of the stage: the bench's first-draw log (&fd=1) listed vfx_debris, vfx_shape(_lit),
+    // vfx_add and the instanced shadow-depth variant in EVERY stage = the 100–450 ms hitches at the first hits. Give every
+    // pool one degenerate instance (zeroed attributes) for the warm frames; restored below.
+    R.scene.traverse((o) => {
+      if (o.userData && o.userData.noWarm) return;
+      if (o.isInstancedMesh && o.count === 0) { bumped.push([o, 'count', 0]); o.count = 1; }
+      else if ((o.isMesh || o.isPoints || o.isLine) && o.geometry && o.geometry.isInstancedBufferGeometry && o.geometry.instanceCount === 0) { bumped.push([o.geometry, 'instanceCount', 0]); o.geometry.instanceCount = 1; }
+      // …and dynamic-geometry effects that start with drawRange.count = 0 (storm bolts, geysers: first draw at the first strike)
+      else if ((o.isMesh || o.isPoints || o.isLine) && o.geometry && o.geometry.drawRange && o.geometry.drawRange.count === 0 && o.geometry.attributes && o.geometry.attributes.position && o.geometry.attributes.position.count >= 3) { bumped.push([o.geometry.drawRange, 'count', 0]); o.geometry.drawRange.count = 3; }
+    });
+    rep.pools = bumped.length;
+    // the pools' own update() rewrites the count every sim tick (the awaits below let the game loop run): re-apply right before each warm draw
+    const bumpPools = () => { for (const [t, k] of bumped) { try { t[k] = t.start !== undefined ? 3 : 1; /* drawRange {start,count} → one triangle; InstancedMesh.count / instanceCount → one instance */ } catch (e) { /* ignore */ } } };
     // draw everything in the warm frames even if off-camera (frustum culling would skip the very first draw)
     // …and the WHOLE stage, not just what the start camera sees: ANGLE/D3D11 builds a program's real shader
     // executables at its FIRST DRAW (per vertex layout / target), on the GPU main thread — a trace showed a 1.6 s
@@ -298,7 +330,7 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
     const hero0 = g.world.query({ kind: 'hero' })[0];
     if (ci && ci.show && ci.update && hero0) {
       const hs = hero0.hitstop || 0;
-      try { ci.show(hero0, { seconds: 1 }); ci.update(1 / 60); R.render(1 / 60); } catch (e) { reportError('prewarm.cutin', e); }
+      try { bumpPools(); ci.show(hero0, { seconds: 1 }); ci.update(1 / 60); R.render(1 / 60); } catch (e) { reportError('prewarm.cutin', e); }
       finally { try { ci.hide(); } catch (e) { /* ignore */ } hero0.hitstop = hs; }
     }
     rep.compileMs = Math.round(performance.now() - c0);
@@ -315,7 +347,7 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
         W.setRenderTarget(tgt); rep.prepassWarm = R.prepass.warm(W, R.scene, R.camera, R.envGroup); W.setRenderTarget(prev);
       } catch (e) { reportError('prewarm.prepass', e); }
     }
-    for (let i = 0; i < 2; i++) { try { if (sunSh) sunSh.needsUpdate = true; R.render(1 / 60); rep.frames++; } catch (e) { reportError('prewarm.render', e); break; } await new Promise((r) => requestAnimationFrame(() => r())); }
+    for (let i = 0; i < 2; i++) { try { bumpPools(); if (sunSh) sunSh.needsUpdate = true; R.render(1 / 60); rep.frames++; } catch (e) { reportError('prewarm.render', e); break; } await new Promise((r) => requestAnimationFrame(() => r())); }
     if (caPass) caPass.enabled = caWas;
   } catch (e) { reportError('prewarm', e); }
   finally {
@@ -323,6 +355,7 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
     if (guard) guard.enabled = guardWas;
     for (const o of unculled) o.frustumCulled = true;
     for (const o of forced) o.visible = false;
+    for (const [t, k, v] of bumped) { try { t[k] = v; } catch (e) { /* ignore */ } }
     if (group.parent) group.parent.remove(group);
     for (const c of [...group.children]) group.remove(c);
   }

@@ -22,6 +22,7 @@ export class AssetLoader {
     this.game = game;
     this.loader = new GLTFLoader();
     this.cache = new Map();      // id → Promise<gltf|null>
+    this.loaded = new Map();     // id → resolved gltf (sync view of `cache`, for releaseGpu)
     this.placeholders = new Map(); // look key → built placeholder prototype
     this.manifest = manifest;
     this.bust = game && game.params && game.params.raw.has('nocache') ? `?v=${Date.now()}` : '';
@@ -47,6 +48,7 @@ export class AssetLoader {
         const gltf = await this.loader.parseAsync(buf, base);
         await fitTextures(gltf, textureCap(id, this.game && this.game.quality), id);
         prepSkinnedBounds(gltf.scene);
+        this.loaded.set(id, gltf);
         return gltf;
       } catch (e) {
         reportError(`asset:${id}`, e);
@@ -58,6 +60,37 @@ export class AssetLoader {
   }
 
   exists(id) { return this.gltf(id).then((g) => !!g); }
+
+  /**
+   * Free the GPU copies of the cached GLBs' textures (perf-1650 r4). The cache keeps every GLB for the session (so a
+   * retry / next stage never re-fetches), and three keeps a texture on the GPU until texture.dispose(): a 5-stage run
+   * therefore piled up every hero / enemy tier / boss atlas it had ever drawn — ~1 GB of RGBA8 + mips (a boss is
+   * 3 × 2048² = 64 MB, the Brute Brothers 128 MB), ~600 MB more than one stage needs, on a 4 GB card shared with the
+   * desktop and other pages. That overcommit is what turns into multi-second WDDM paging stalls in the later stages of
+   * a real-time run. A disposed texture keeps its image (ImageBitmap) and re-uploads by itself the next time a clone
+   * draws, so this is safe at any time; call it while nothing is drawn (stage start, before prewarm re-uploads what the
+   * stage needs). `keep`: Set of asset ids (or an id predicate) whose textures stay resident.
+   * Returns { textures, mb } released.
+   */
+  releaseGpu({ keep = null } = {}) {
+    let n = 0, bytes = 0;
+    const seen = new Set();
+    for (const [id, g] of this.loaded) {
+      if (keep && (typeof keep === 'function' ? keep(id) : keep.has(id))) continue;
+      g.scene.traverse((o) => {
+        for (const m of o.material ? [].concat(o.material) : []) {
+          for (const k in m) {
+            const t = m[k];
+            if (!t || !t.isTexture || t.isRenderTargetTexture || seen.has(t)) continue;
+            seen.add(t);
+            const im = t.image; if (im && im.width) bytes += im.width * im.height * 4 * (t.generateMipmaps !== false ? 4 / 3 : 1);
+            t.dispose(); n++;
+          }
+        }
+      });
+    }
+    return { textures: n, mb: Math.round(bytes / 1048576) };
+  }
 
   /** Generic instance of a GLB (props, env pieces, weapons). */
   async instance(id, { fallback = null, cloneMaterials = true } = {}) {

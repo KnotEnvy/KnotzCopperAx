@@ -165,7 +165,15 @@ export class LevelDirector {
     // Watchdog: a spawn whose asset load stalls must never hold its wave open forever (10 s of sim).
     let settled = false;
     const settle = () => { if (!settled) { settled = true; this.pendingSpawns--; } };
-    g.after(600, () => { if (!settled) { reportError('level.spawn', new Error(`spawn stalled: ${sp.type || sp.mount || sp.prop || sp.pickup}`)); settle(); } });
+    // enemies-ai r8: judged in WALL time too. The manual (capture) clock steps 600+ sim ticks inside one synchronous
+    // advance() where this spawn's awaits cannot run, so the tick timer alone fired 'spawn stalled' on healthy spawns.
+    const wall0 = performance.now();
+    const watch = () => {
+      if (settled) return;
+      if (performance.now() - wall0 < 10000) { g.after(120, watch); return; }
+      reportError('level.spawn', new Error(`spawn stalled: ${sp.type || sp.mount || sp.prop || sp.pickup}`)); settle();
+    };
+    g.after(600, watch);
     try {
       const cam = g.cameraRig;
       const vis = cam ? cam.visibleRange(sp.z ?? 0) : { xMin: -8, xMax: 8 };

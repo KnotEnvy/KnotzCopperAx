@@ -1,0 +1,131 @@
+00:35.188  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+[pipe] cycles device: OPTIX
+[pipe] GridSDF (np.int64(476), np.int64(251), np.int64(214)) h=4.0mm (102 MB)
+[pipe] body grid SDF 158.1s
+[pipe] sculpts ready 440.5s (398 body ops)
+[pipe] [sdf] polygonize h=4.50mm grid=(np.int64(458), np.int64(238), np.int64(545)) chunks=284 inside=0 coarse=6.9s fine=280.4s mesh=1.9s -> 353416 verts 353388 quads 0 tris
+[pipe] body_hi: attrs 34.3s
+[pipe] [sdf] polygonize h=2.48mm grid=(np.int64(147), np.int64(171), np.int64(143)) chunks=59 inside=1 coarse=0.6s fine=23.9s mesh=0.2s -> 92048 verts 92044 quads 0 tris
+[pipe] head_hi: attrs 3.8s
+[pipe] body_hi: dropped 14 islands < 40 verts (315 verts); 2 components kept
+[pipe] head_hi: dropped 0 islands < 40 verts (0 verts); 3 components kept
+[pipe] [sdf] polygonize h=1.60mm grid=(np.int64(359), np.int64(359), np.int64(359)) chunks=139 inside=0 coarse=1.0s fine=17.7s mesh=0.5s -> 150254 verts 150254 quads 0 tris
+[pipe] hand_hi_L: attrs 4.1s
+[pipe] [sdf] polygonize h=1.60mm grid=(np.int64(359), np.int64(359), np.int64(359)) chunks=129 inside=0 coarse=1.3s fine=30.2s mesh=0.3s -> 145696 verts 145698 quads 0 tris
+[pipe] hand_hi_R: attrs 3.5s
+[pipe] [sdf] polygonize h=3.50mm grid=(np.int64(352), np.int64(352), np.int64(210)) chunks=167 inside=0 coarse=24.0s fine=417.3s mesh=0.9s -> 191762 verts 191758 quads 0 tris
+[pipe] kilt_hi: attrs 19.9s
+[pipe] [sdf] polygonize h=2.40mm grid=(np.int64(301), np.int64(322), np.int64(280)) chunks=51 inside=0 coarse=6.3s fine=64.9s mesh=0.1s -> 31894 verts 31890 quads 0 tris
+[pipe] helm_cap_hi: attrs 1.4s
+[pipe] helm_cap_hi: dropped 0 islands < 90 verts (0 verts); 2 components kept
+[pipe] [sdf] polygonize h=2.40mm grid=(np.int64(343), np.int64(343), np.int64(343)) chunks=125 inside=0 coarse=14.7s fine=173.9s mesh=0.3s -> 142888 verts 142882 quads 0 tris
+[pipe] pauldron_L_hi: attrs 15.5s
+[pipe] pauldron_L_hi: dropped 1 islands < 90 verts (8 verts); 2 components kept
+[pipe] [sdf] polygonize h=2.40mm grid=(np.int64(343), np.int64(343), np.int64(343)) chunks=123 inside=0 coarse=20.8s fine=207.9s mesh=0.5s -> 145120 verts 145116 quads 0 tris
+[pipe] pauldron_R_hi: attrs 8.8s
+[pipe] pauldron_R_hi: dropped 0 islands < 90 verts (0 verts); 2 components kept
+[pipe] HI meshes 1507.5s
+[pipe] [sdf] polygonize h=5.00mm grid=(np.int64(413), np.int64(215), np.int64(491)) chunks=248 inside=0 coarse=3.0s fine=102.4s mesh=2.1s -> 285424 verts 285392 quads 0 tris
+[pipe] body_lo: dropped 14 islands < 33 verts (262 verts); 4 components kept
+[pipe]   region decimate body_lo: 23320 -> ~1500 (mesh 570316 -> 548496)
+[pipe] body_lo: 9400 tris
+[pipe] [sdf] polygonize h=2.20mm grid=(np.int64(264), np.int64(264), np.int64(264)) chunks=74 inside=0 coarse=0.4s fine=10.0s mesh=0.4s -> 79548 verts 79548 quads 0 tris
+[pipe] hand_lo_L: 718 tris
+[pipe] [sdf] polygonize h=2.20mm grid=(np.int64(264), np.int64(264), np.int64(264)) chunks=68 inside=0 coarse=0.6s fine=9.6s mesh=0.4s -> 76878 verts 76868 quads 0 tris
+[pipe] hand_lo_R: 720 tris
+[pipe] [sdf] polygonize h=3.50mm grid=(np.int64(352), np.int64(352), np.int64(210)) chunks=167 inside=0 coarse=12.0s fine=236.6s mesh=0.3s -> 191762 verts 191758 quads 0 tris
+[pipe] kilt_lo: 1100 tris
+[pipe] [sdf] polygonize h=3.00mm grid=(np.int64(243), np.int64(259), np.int64(226)) chunks=30 inside=0 coarse=1.7s fine=25.2s mesh=0.1s -> 20370 verts 20366 quads 0 tris
+[pipe] helm_cap_lo: dropped 0 islands < 43 verts (0 verts); 2 components kept
+[pipe] helm_cap_lo: 1100 tris
+[pipe] [sdf] polygonize h=3.00mm grid=(np.int64(276), np.int64(276), np.int64(276)) chunks=84 inside=0 coarse=4.2s fine=127.0s mesh=0.2s -> 91184 verts 91176 quads 0 tris
+[pipe] pauldron_L_lo: dropped 2 islands < 43 verts (16 verts); 2 components kept
+[pipe] pauldron_L_lo: 900 tris
+[pipe] [sdf] polygonize h=3.00mm grid=(np.int64(276), np.int64(276), np.int64(276)) chunks=86 inside=0 coarse=3.7s fine=98.8s mesh=0.3s -> 92690 verts 92682 quads 0 tris
+[pipe] pauldron_R_lo: dropped 2 islands < 43 verts (16 verts); 2 components kept
+[pipe] pauldron_R_lo: 900 tris
+[pipe] body_lo: dropped 3 islands < 19 verts (24 verts); 1 components kept
+[pipe] hand_lo_L: dropped 0 islands < 19 verts (0 verts); 1 components kept
+[pipe] hand_lo_R: dropped 5 islands < 19 verts (15 verts); 1 components kept
+[pipe] kilt_lo: dropped 2 islands < 19 verts (14 verts); 2 components kept
+[pipe] helm_cap_lo: dropped 1 islands < 19 verts (12 verts); 1 components kept
+[pipe] pauldron_L_lo: dropped 0 islands < 19 verts (0 verts); 2 components kept
+[pipe] pauldron_R_lo: dropped 0 islands < 19 verts (0 verts); 2 components kept
+[pipe] geom QA body_lo: {"components": 1, "smallest_component_verts": 4680, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 90, "signed_volume_m3": 0.35968, "validate_repaired": false}
+[pipe] geom QA hand_lo_L: {"components": 1, "smallest_component_verts": 359, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00461, "validate_repaired": false}
+[pipe] geom QA hand_lo_R: {"components": 1, "smallest_component_verts": 355, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00437, "validate_repaired": false}
+[pipe] geom QA kilt_lo: {"components": 2, "smallest_component_verts": 111, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.01334, "validate_repaired": false}
+[pipe] geom QA helm_cap_lo: {"components": 1, "smallest_component_verts": 542, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00081, "validate_repaired": false}
+[pipe] geom QA pauldron_L_lo: {"components": 2, "smallest_component_verts": 53, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00575, "validate_repaired": false}
+[pipe] geom QA pauldron_R_lo: {"components": 2, "smallest_component_verts": 53, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00577, "validate_repaired": false}
+[pipe] LO meshes 907.3s tris={'body': 9364, 'hand_L': 718, 'hand_R': 710, 'kilt': 1080, 'helm_cap': 1080, 'pauldron_L': 900, 'pauldron_R': 900}
+[pipe] skin body_lo: sdf, 21 bones, 4680 verts
+[pipe] skin hand_lo_L: sdf, 2 bones, 359 verts
+[pipe] skin hand_lo_R: sdf, 2 bones, 355 verts
+[pipe] skin kilt_lo: sdf, 11 bones, 540 verts
+[pipe] skinning 15.2s
+[pipe] region_unwrap body_lo: 22 regions, 1004 seam edges
+[pipe] body_lo: re-charted 1012 folded faces (218 overlapping)
+[pipe] body_lo: re-charted 39 folded faces (4 overlapping)
+[pipe] UV charts 37.9s
+[pipe] shape atlas: true UV coverage 39.1%
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi', 'head_hi'] 117.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_L <- ['hand_hi_L'] 47.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_R <- ['hand_hi_R'] 40.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT kilt_lo <- ['kilt_hi'] 32.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_L_lo <- ['pauldron_L_hi'] 46.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT helm_cap_lo <- ['helm_cap_hi'] 30.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi', 'head_hi'] 348.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_L <- ['hand_hi_L'] 58.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_R <- ['hand_hi_R'] 55.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT kilt_lo <- ['kilt_hi'] 36.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_L_lo <- ['pauldron_L_hi'] 30.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT helm_cap_lo <- ['helm_cap_hi'] 27.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi', 'head_hi'] 128.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_L <- ['hand_hi_L'] 41.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_R <- ['hand_hi_R'] 54.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT kilt_lo <- ['kilt_hi'] 27.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_L_lo <- ['pauldron_L_hi'] 35.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT helm_cap_lo <- ['helm_cap_hi'] 25.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL body_lo <- ['body_hi', 'head_hi'] 9.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL hand_lo_L <- ['hand_hi_L'] 21.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL hand_lo_R <- ['hand_hi_R'] 11.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL kilt_lo <- ['kilt_hi'] 24.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL pauldron_L_lo <- ['pauldron_L_hi'] 6.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL helm_cap_lo <- ['helm_cap_hi'] 7.7s
+[pipe] [red] bake 1267s
+[pipe] [red] stretch QA: arms_down: bad 0 soft 24, reach: bad 2 soft 82, overhead: bad 0 soft 67, kick: bad 0 soft 42, crouch: bad 0 soft 34, twist: bad 0 soft 55, split: bad 1 soft 34
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+11:08:35 | INFO: Starting glTF 2.0 export
+11:08:35 | INFO: Extracting primitive: enemy_ogre_red_mesh
+11:08:39 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:08:44 | INFO: Primitives created: 1
+11:08:44 | INFO: Finished glTF 2.0 export in 9.064895868301392 s
+
+[pipe] exported D:\JavaScript Games\KnotzCopperAx\progress\tmp\ogre_fast\models\enemy_ogre_red.glb (1.54 MB)
+[pipe] [red] DONE D:\JavaScript Games\KnotzCopperAx\progress\tmp\ogre_fast\models\enemy_ogre_red.glb (1.5 MB, 13852 tris) 1640s

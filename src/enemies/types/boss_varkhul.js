@@ -6,6 +6,7 @@
 import { Boss } from '../bosses/_Boss.js';
 import { varkhulScript } from '../bosses/_varkhul.js';
 import brainMod from '../../ai/bosses/varkhul.js';
+import { soloMercy } from '../bosses/_poise.js';
 
 const HEAVY = { level: 'heavy', hitstop: 11, shake: 0.45 };
 
@@ -26,9 +27,11 @@ export default {
   weight: 3.0,
   mass: 5,
   throwable: false, canRide: false, cannotDodge: true, canRetreat: false,
-  armorDamage: 9,
-  kdCooldown: 400,
+  armorDamage: 9,           // legacy (&poise=0)
+  kdCooldown: 400,          // legacy (&poise=0)
   downTicks: 56, getupTicks: 32, getupInvuln: 36,
+  // r7 poise (see boss_morvane.js / src/enemies/bosses/_poise.js): flail-sweep counter after a stagger
+  poise: { max: 70, immune: 540, counter: 'flail_sweep', counterReach: 3.0, stagger: { ticks: 96, mul: 1.4, shove: 3.2 } },
   phases: [{ at: 0.6 }],
   element: 'storm',
   // r6 separation audit: blue-steel plate on the rain-blue flagstones under a blue stage rim → a torch-amber rim + key
@@ -63,6 +66,8 @@ export default {
     const b = new Boss(game, def, model, { ...opts, script });
     const heroes = game.world.query({ kind: 'hero' }).length;
     if (opts.hp === undefined && heroes > 1) { b.maxHp = Math.round(b.maxHp * (1 + def.coopScale * (heroes - 1))); b.hp = b.maxHp; }
+    if (opts.hp === undefined && heroes <= 1) { b.maxHp = Math.round(b.maxHp * 0.85); b.hp = b.maxHp; }   // r7 solo mercy (poise: he is no longer interrupted; the shield-wall phase made lone-hero fights 110-185 s)
+    soloMercy(b, 0.72);
     b.brain = brainMod.create(b, game, opts);
     await script.setup(b, opts);
     return b;

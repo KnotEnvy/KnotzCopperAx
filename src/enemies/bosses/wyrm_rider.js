@@ -4,6 +4,7 @@
 // The HUD boss bar tracks the captain; the beast is stealable. Showcase: &id=wyrm_rider&scene=fight
 import { groupBoss } from './_group.js';
 import { bossRim, bossScale } from './_look.js';
+import { initPoise } from './_poise.js';
 import { spawnEnemy } from '../spawnEnemy.js';
 
 const NAME = 'The Wyrm Rider', TITLE = 'Captain Sskara of the Cinder Flight';
@@ -85,12 +86,17 @@ export default {
     const x = ctx.x ?? 0;
     const vis = game.cameraRig && game.cameraRig.visibleRange ? game.cameraRig.visibleRange(0) : { xMin: x - 9, xMax: x + 9 };
     const two = game.world.query({ kind: 'hero' }).length > 1;
-    const riderOpts = { elite: 4, tier: 'captain', hp: two ? 640 : 420 };
+    const riderOpts = { elite: 4, tier: 'captain', hp: two ? 1080 : 700 };
     let rider = null, mount = null;
     if (game.mounts && game.mounts.spawn) {
       try { mount = await game.mounts.spawn('cinderwyrm', { x: vis.xMax + 2, z: -0.3, facing: -1, rider: 'viper', riderOpts }); rider = mount && mount.rider; } catch (e) { rider = null; }
     }
     if (!rider) rider = await spawnEnemy(game, 'viper', { x: vis.xMax + 1.5, z: -0.3, facing: -1, ...riderOpts, enterFrom: { x, z: -0.3 } });
+    if (rider) {
+      rider.def = { ...rider.def, throwable: false };   // a boss is never thrown
+      // r7 poise (on foot: the saddle keeps its own POISE meter below): armoured, 7-tick flinches, stagger after a real combo
+      initPoise(rider, { max: 50, immune: 540, counter: 'poke', counterReach: 2.6, stagger: { ticks: 84, mul: 1.4, shove: 2.4 } }, { wrap: true });
+    }
     if (rider) bossScale(rider, 1.28);   // critic r2/r3: the captain read hero-sized on foot (2.07 m vs Brann 1.97)
     if (mount) scaleBeast(mount, WYRM_K);
     if (rider && mount) mountedBoss(game, rider, mount);

@@ -342,3 +342,66 @@
 - S1: queued fresh captures on shared :5173 → progress/shots/enemies-ai/critic-r7/ (qA: brawl stage1 bot warm 21.5 s 60f×33ms, brawl2 60f×66ms, crowd warm 9 s, coop warm 6 s, sheet+mp4; qB: ai_entry 60 s, spc_crowd/spc_coop 40 s, bal crowd/knight/coop 40 s). Runners in critic session scratchpad qA.sh/qB.sh.
 - S2: all queues done, 0 page err everywhere (brawl/brawl2 console: LevelDirector 'spawn stalled: marauder', level-owned). ai_entry 60 s: wave lats 0.58/0.58/2.37/0.25 s (first 0.58) but SECOND foe of each wave 4.3/9.4/4.6 s. spc_crowd 40 s: pairS08 2/50 (4%), minPairS 0.66, pairX08 13; spc_coop pairS08 1/85, minPairS 0.76. bal per hero-min hits/dmg: crowd 6/50.6 (crowd made only 12 attack starts in 40 s: maraud 3, knight 4, skel 4, viper 1) · knight 7.5/82.5 · coop 14.3/71.
 - S3: viewed brawl2 sheet (views 1): vanguard marauder runs in and swings at the hero by tiles 9-12 (r6 gap addressed), but the other 4 wave foes stand as a single horizontal line on the SAME depth band at right, spectating. crowd sheet (views 2): again a single-file line across one depth band; two orange marauders overlap centre tiles 11-12. Blind (progress/compare/enemies-ai-r7, crowd frame_0050) written BEFORE key: A 7 (GA: few big figures, clear focal pair), B 9 (SoR4: bold figures, huge VFX, instant focal point), C 5.5 (lit burning village, but 9 small figures in a one-depth conga line, hero not findable in 1 s, 2 orange bodies touching centre).
+
+## CRITIC r7 re-run (2026-09-30) — FAIL 6.25
+- Fresh captures progress/shots/enemies-ai/critic-r7b/ (entry warm .5 s, brawl warm 21.5 s, crowd, coop: 60f×33ms sheet+mp4; ai_entry 60 s; spc_crowd/spc_coop/bal_crowd/bal_coop 40 s). 0 page errors; brawl console 2× LevelDirector 'spawn stalled: marauder'.
+- ai_entry: first-entrant lat 0.58 s; wave lats 0.58/0.58/2.37/0.25; SECOND foe of each wave 4.32/9.40/4.60 s (spectates). spc_crowd pairS08 2/50 minPairS .66 pairX08 13; spc_coop pairS08 4/99 minPair .71. bal crowd 7.5 hits/44.6 dmg per hero-min (16 attack starts in 40 s), coop 15.8/76 per hero-min.
+- Blind progress/compare/enemies-ai-r7b (crowd frame_0030): ours (B) 5.5 ranked below GA 6.5, SoR4 9, TMNT 8.5.
+- GAP: crowd/coop collapse onto one depth band (single screen row) → conga line, same-colour fusing, hero not findable in 1 s. Spread ring slots across walkable depth.
+
+## ROUND 8 (critic r7b GAP: crowd/coop collapse onto ONE screen row; secondary: 2nd foe of a wave spectates, threat low, level.spawn stalled)
+- R8 S1: progress building iter 8. Models: builder Sonnet 5.5 xHigh (critic Opus). New scenario tools/scenarios/ai_depth.mjs
+  (projects foe FEET to screen px, reports spreadPx mean/p10, distinct rows, oneRow = all foes within 60 px, spread150,
+  heroRow = foes in the hero's row, fused). Runner scratchpad dep8.sh <tag> <ids> → progress/shots/enemies-ai/r8/dep_<tag>_<id>.
+  BASELINE 40 s (r7 code): crowd spreadPx mean 63 (p10 44) oneRow 44% spread150 0% rows 1.1 heroRow 4.4 fused 20% ·
+  coop spreadPx 44, oneRow 93%. Old SLOTS dz were ±0.4..1.2 m → the whole crowd within ~2 m of depth.
+- R8 S1 build: (a) CrowdDirector SLOTS now carry row 'm' (hero row: strike slots) / 'a' / 'b' (waiting rows) and rows(h)
+  resolves them per hero: ROW_GAP 2.3 m toward/away from the camera (both sides when the band has room, both on the roomy
+  side at a band edge, slewed 0.4 m per assign) → e.aiSlot.dz is now the resolved offset. assign(): rowBal 1.7 per waiter
+  already on a row (+1.2 for waiting on 'm') spreads waiters over the rows; the order-preserving lane hand-out runs PER ROW.
+  (b) kit circle drift 0.55→0.3, orbit 0.35→0.2 (foes keep to their row). (c) entryLane depth lane: neighbours within 4.5 m
+  x / 1.9 m z fan out over the rows (was 2.6 / 0.9). (d) attackSide yield window |dz| < 3.0 (was 2.2).
+  (e) instrumentation e.aiWhy (kit) + ai_entry timeline column: why a foe that wants to attack isn't yet.
+- R8 wave probe base (ent_base, 14 s, stage1 bot): 2nd marauder: enters 6.03 s (queue delay 53 ticks), plants+taunts
+  (pause), circle with cooldown 'cd', token at 7.75 s, walks ~3 m, knocked down by its own thrown partner at 9.0 s → attack 10.35 s.
+- R8 S2 (rows tuned, probes at --size 800x450: 5 min instead of 8+): px/m of depth is only ~31 px (900 px viewport) → whole band
+  (4.7 m) ≈ 150 px max. rows(h) now = ABSOLUTE band-edge rows (a = zMax-0.25 front, b = zMin+0.25 back; hero-hugging-edge
+  layouts put both rows on the roomy side, hysteresis, slew 0.4 m/assign); slot stores dz + absolute z (kit reads slot.z);
+  ZVIS 3.4→2.5 (bodies on other rows are separate silhouettes; far waiters were holding behind fighters 3 m away in depth);
+  row stickiness 1.8 (each row change = a 2–4 m walk), rowMid 2.5, rowBal 1.7. WING (director.entryLane): 2nd arrival
+  while the vanguard fights and a token is free → also a vanguard-style rush (token now, run, no taunt) from the OPPOSITE
+  edge when the hero is < 12 m from it (stats.wings / wingFlip). LevelDirector watchdog wall-clock fix + preloadEnemy
+  GLB warm (see CHANGELOG_SHARED). ai_depth results (feet-row spread px / oneRow / rows): crowd base 63/44%/1.1 → e 109/16%/1.7
+  (spread150 10%) · coop base 44/93% → e 84/9%. Series shows 140–160 px (= the whole band) while 5–7 foes are engaged.
+- R8 S3: ELITE 1.5→1.8 (skeleton / viper / elite marauders no longer share ONE elite slot: crowd skeleton 2 attacks → 3-5, viper
+  1 → 5-7); normal strikeGap 96→84, dmgPerMin 60→52 (threatCap 3.5 measured hot → back to 3); twin cost 2.2 (two foes of the
+  same type+tier avoid the same side|row cell); vanguard/wing swing on the halved strike gap and stay committed while the hero
+  is down (they close in, stand over him, swing when he can act; kit c.heroBusy hold). WING generalised: any arrival while
+  someone fights the hero and a token is free (not only right after the vanguard).
+  RESULTS (40 s, 800x450): ai_depth crowd base 63 px/44% oneRow → g 105/10% (seed 777: 85/22%) · coop base 44/93% → g 100/4%.
+  Second foe of a wave on-screen→attack: base 4.3 / 9.4 / 4.6 s → 2.2 / 2.33 s (ent_f; hero-down waits are fair). First
+  entrant 0.23-0.72 s. spc b: crowd pairS08 2/51 (3.9%) coop 2/113 (1.8%) (spacing kept). bal (per hero-min hits/dmg):
+  crowd 12/55-83 (13-16 attack starts), coop 13.5/62-79 (30 starts) — noise ±12 dmg run to run.
+  Viewed r8/crowd sheet (views 3): foes in 3 depth bands (skeletons front-left, viper front-right, knight/marauders mid, a foe
+  far back), no conga line; hero still not obvious (art).
+- R8 blind re-test (progress/compare/enemies-ai-r8, crowd frame_0030 vs GA forest-2p / SoR4 crowd / TMNT 6p), verdict written BEFORE the key:
+  A 9 (bold figures + huge VFX, instant focal point), B 8.5 (busy but the hero is found), C 6.5-7 (clear 2v2), D(ours) 6 — foes now
+  stagger over 2-3 depth bands (skeletons front-left, knight/orange mid, viper front-right) instead of one line, but the figures
+  are small, the group is compact and the hero is still not findable in 1 s (art/scale, not AI). Views used 5.
+- R8 FINAL (config: rows + wing + ELITE 1.8 + twin 2.2 + normal gap 88 / dmgPerMin 46, co-op gap ×1.2): 
+  ai_depth (feet-row spread px @900 px tall, oneRow = all foes within 60 px): crowd base 63 / 44% / rows 1.1 → 101-105 / 8-10% / 1.85
+  (seed 777: 85 / 22%) · coop base 44 / 93% → 83-100 / 4-25% (chaotic ±15). spc c (contact frames): crowd pairS08 2/51 (3.9%),
+  coop 2/100 (2.0%), under1 0, maxSwing 2-3 → r6/r7 spacing kept. ai_entry (stage 1 bot 60 s): first entrant 0.17-0.62 s,
+  SECOND foe of a wave 2.20 / 2.33 / 2.33 s (was 4.32 / 9.40 / 4.60), one 4.57 s case (hero busy). bal 40 s per hero-min: crowd
+  (3 runs) 9/48.6 · 12/51.6 · 12/64.5 → 11 hits / 55 dmg (critic r7b 7.5/44.6), 14-16 attack starts (skeletons 1-4, vipers 4-9);
+  coop (3 runs) 8.3/51 · 10.5/63 · 12.8/68 → 10.5 / 61 (critic 15.8/76); knight 6/66 (c). Smoke: every ai showcase id 0 errors.
+  capture r8/wave (stage1 bot warm 21.5 s): consoleErrors [] (no 'spawn stalled' — LevelDirector watchdog is wall-clock aware now),
+  second marauder closes in from the opposite edge and joins the brawl. Progress → critic iter 8 (shot r8/crowd/sheet.png,
+  clip r8/crowd/clip.mp4; also r8/coop, r8/wave). Views used 7. Remaining gap (art / camera, not AI): figures are small, hero still not
+  findable in 1 s in the crowd showcase; same-colour marauders now avoid the same side|row cell (twin cost) but tier palettes are pale.
+
+## CRITIC r8 (2026-09-30) — FAIL 6.67
+- Fresh captures progress/shots/enemies-ai/critic-r8/ (entry, brawl, crowd, coop 60f×33ms sheet+mp4; entry_probe 60 s; spc/bal/dep crowd+coop 40 s). 0 page/console errors everywhere (no 'spawn stalled').
+- ai_entry: first entrant 0.17-0.62 s; SECOND foe 2.20/2.33/2.33 s (r7b 4.3/9.4/4.6) — fixed. spc_crowd pairS08 1/52 minPairS .63; spc_coop pairS08 6/87, pairS06 2, minPairS 0.11 (worse). ai_depth crowd 119 px/oneRow 9.6%/rows 2.19 (good); coop 78 px/oneRow 26.8%/rows 1.54 (still one band). bal crowd 10.5 hits/57 dmg per hero-min but only 12 attack starts (knight 1, skeleton 1); coop 10.5/65 (marauder 18 of 26 starts).
+- Blind progress/compare/enemies-ai-r8c (crowd frame_0030 vs SoR4 night-bridge, Towerborne spin, RoDA tavern): ours (C) 6 below SoR4 9, Towerborne 8, RoDA 7.
+- GAP: co-op depth collapse (see progress page).

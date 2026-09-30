@@ -31,7 +31,7 @@ export class Hud {
     this.stagePlate = h(`<div class="kca-stageplate"><div class="cap">${forge('STAGE', { metal: 'ivory', track: 16 })}</div><div class="num"></div><div class="sn"></div></div>`);
     this.el.appendChild(this.stagePlate);
     this.stageKey = null;
-    this.boss = { el: h(`<div class="kca-bosshp"><div class="nm"></div><div class="bar"><i class="g"></i><i class="f"></i></div></div>`), actor: null, hp: 0, ghost: 0 };
+    this.boss = { el: h(`<div class="kca-bosshp"><div class="nm"></div><div class="bar"><i class="g"></i><i class="f"></i></div><div class="pz"><i></i></div></div>`), actor: null, hp: 0, ghost: 0 };
     this.el.appendChild(this.boss.el);
     this.portraits = new Map(); // heroId → dataURL (set by ui/portraits.js)
     const bus = this.game.bus;
@@ -215,6 +215,8 @@ export class Hud {
       B.hp += (hp - B.hp) * Math.min(1, dt * 12); B.ghost = B.ghost > B.hp ? Math.max(B.hp, B.ghost - dt * mx * 0.25) : B.hp;
       B.el.querySelector('.f').style.transform = `scaleX(${(B.hp / mx).toFixed(3)})`;
       B.el.querySelector('.g').style.transform = `scaleX(${(B.ghost / mx).toFixed(3)})`;
+      const pz = B.actor.poise, zp = B.el.querySelector('.pz');   // bosses r7: poise sliver (gold → white; grey while break-immune, pulsing in a stagger)
+      if (pz) { zp.classList.add('on'); zp.classList.toggle('lock', pz.immune > 0); zp.classList.toggle('brk', pz.stagger > 0); zp.firstChild.style.transform = `scaleX(${pz.frac.toFixed(3)})`; } else zp.classList.remove('on');
       if (B.actor.removed || (hp <= 0 && B.ghost <= 0.01)) { B.actor = null; B.el.classList.remove('on'); }
     }
   }

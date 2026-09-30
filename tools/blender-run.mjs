@@ -56,6 +56,10 @@ if (opt.log) {
 }
 console.error(`[blender-run] lock acquired → ${BLENDER} ${blenderArgs.join(' ')}`);
 const child = spawn(BLENDER, blenderArgs, { stdio: ['ignore', out, out], windowsHide: true });
+// perf-1650 r4: Blender uses every core (34 threads) for minutes; at normal priority it starves the game's renderer / GPU threads of
+// every headless browser on the shared 8-thread laptop (multi-second rAF gaps in the real-time benchmark). Builds only slow down
+// while the CPU is contended, they never stop.
+try { (await import('node:os')).setPriority(child.pid, (await import('node:os')).constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* best effort */ }
 fs.writeFileSync(path.join(LOCK_DIR, 'blender-0.child'), String(child.pid));
 if (logStream) { child.stdout.pipe(logStream); child.stderr.pipe(logStream); }
 const kill = () => { try { child.kill(); } catch {} };

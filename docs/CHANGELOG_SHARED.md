@@ -207,3 +207,53 @@
 - `src/render/perfProbe.js` / `src/render/bench.js` (own): `P.gpuSegs` (bench: one GPU query per frame), bench
   `&probe=1` stall probe, `&gputimer=0`; `tools/scenarios/perf_bench.mjs` now takes the 2nd capture slot (exclusive
   machine) before running the realtime bench — expect your capture to queue for its ~6 min.
+- bosses r7 (poise): `src/ui/Hud.js` + `src/ui/styles.js` — the boss bar gets a thin POISE sliver under the HP bar
+  (`.kca-bosshp .pz`, gold → grey while break-immune → flashing white in a stagger); the HUD reads `actor.poise`
+  ({frac, immune, stagger}) from the tracked boss (the group-boss proxy forwards its lead member's), hidden when absent.
+  `src/enemies/bosses/_group.js` proxy gets a `poise` getter. New `src/enemies/bosses/_poise.js` (boss poise system;
+  `&poise=0` = old behaviour) and `tools/scenarios/boss_poise.mjs`. No other shared file touched.
+- mounts r6: NEW private helper `src/vfx/effects/_mount_fireball.js` (underscore = not registered as an effect; holds the Cinderwyrm
+  fireball comet + impact BLAST shaders; `mount_fire.js` re-exports its API, `src/mounts/breath.js` imports unchanged).
+
+### 2026-09-30 · bonus-camp r8 (designed magic pots + roast meat pickups — game-wide)
+- `src/game/Pickup.js` (integration-owned, additive, 3 one-liners): a pickup def may now provide `animate(pickup, alpha, frameDt)`
+  (called at the end of `Pickup.render`, try/catch → disables itself on error) and `ownFx: true` (the def draws its own ambient glint +
+  collect flash, so the generic every-50-tick `sparkle` and the 12-count collect `sparkle` are skipped). Defs without them behave exactly as before.
+- `src/game/pickups/pot.js` / `food.js` rebuilt (mine): one merged mesh per pickup, painted canvas atlases (albedo / emissive /
+  roughness), `_kit.js` (private helper: rig + tick-driven animation: pop-in, flip that lands upright, landing squash + wobble, hover/bob,
+  halo sprite). Both set `castShadow = false` (the Pickup contact blob grounds them) — ~2.3k tris / 2 draws per pot, no extra lights.
+- NEW `src/vfx/effects/loot_fx.js` (id `loot_fx`, modes glint / steam / pop / land / collect) — only public vfx API. `camp.js` (mine)
+  maps `loot_fx` collect → lite and drops pop/land while the camp runs (same diet as r6).
+- Callers unchanged: `game.spawnPickup('pot' | 'food', …)`; thief.js camp `p.body.scale` ×1.4 still applies (the rig animates children only).
+
+### 2026-09-30 · enemies-ai r8 (level.spawn watchdog + enemy GLB warm-up)
+- `src/levels/LevelDirector.js` `spawn()` (level-owned, one additive edit): the 600-tick 'spawn stalled' watchdog now also requires 10 s of
+  WALL time (`performance.now()`) before it reports — it re-arms every 120 ticks until then. Cause of the console error: the manual capture
+  clock runs 600+ sim ticks inside one synchronous `Game.advance()` loop where the spawn's awaits cannot run, so healthy spawns tripped the
+  tick timer (a real-time run is unchanged: a genuine 10 s stall still reports and settles).
+- `src/enemies/spawnEnemy.js` `preloadEnemy()` (mine) also warms the GLB + weapon GLB of every tier the loaded stage script spawns for that
+  type, so the first wave spawn is a cache hit (no mid-fight GLB parse).
+
+### 2026-09-30 · perf-1650 r4 (VRAM leak across stages + boot GL errors)
+- `src/assets/AssetLoader.js` (assets): NEW `loaded` map + `releaseGpu({ keep })` — disposes the GPU copies of every cached GLB texture
+  (the asset cache never forgot a GLB and three never frees an uploaded texture: a 5-stage run held ~1.2 GB of VRAM at stage 5, fresh
+  page 0.6 GB → WDDM paging freezes on the shared 4 GB card). Textures keep their ImageBitmap and re-upload on the next draw.
+- `src/game/StageRunner.js` (game): `startStage` calls NEW `releaseAssetGpu(game, players)` right after the curtain goes up (heroes of the
+  run + their weapons stay resident; prewarm re-uploads what the stage draws). `&gpurelease=0` disables (A/B). Sets `game.lastGpuRelease`.
+- `src/core/Actor.js` (core): `dispose()` also disposes each clone's Skeleton (its float boneTexture + GL object leaked per actor).
+- `src/magic/CutIn.js` (magic): the first inset draw (boot prewarm) leaves shadowMap.autoUpdate on so the sun's shadow map exists before
+  the scene is drawn into the inset (was: `GL_INVALID_OPERATION … texture format and sampler type` on every lit draw of the first cut-in
+  render, 28+ console errors per boot; found with tools/glboot.mjs).
+- `src/render/bench.js` (perf): `&fd=1` first-DRAW program log (ANGLE compiles HLSL at a program's first draw, not at link).
+- `docs/ENGINE_API.md` (enemy AI paragraph, mine): documents the r8 depth rows (`e.aiSlot.row/z`), the wing arrival and `tools/scenarios/ai_depth.mjs`.
+- `src/enemies/bosses/_occluders.js` (bosses): `fadeWarmProxies` also warms the boss-lock fade variant of meshes named `ringoutPosts` /
+  `tortoise_leg` / `lantern(s)` regardless of the camera-band test (their transparent variants were still first drawn at the S2 boss lock).
+- `tools/lib/locks.mjs` (shared infra, additive): `claimPriority(name)` writes `<name>.want`; newer `acquire()` calls of that family yield free
+  slots while a LIVE claim by another process exists (a real-time benchmark needs ALL 3 capture slots and starved for 20 min in the
+  polling free-for-all). Also: an unparsable lock file younger than 5 s is no longer treated as stale (two racers deleted each other's
+  brand-new lock / claim). `tools/capture.mjs`: `KCA_EXCLUSIVE=1` claims priority before taking its slot. No change for anyone who does not set it.
+- `tools/blender-run.mjs` (shared infra): Blender now runs at BELOW_NORMAL priority (34 threads at normal priority starved every headless
+  browser's renderer/GPU threads on the 8-thread laptop → multi-second rAF gaps in the real-time benchmark). Builds only slow down while the
+  CPU is contended.
+- `tools/perfbench.mjs` and `tools/perf-freshtrace.mjs` now use the 3 capture slots (perfbench still defaulted to 2 → could exceed the cap).
+- 2026-09-30 enemies-art-3 r2 (Blender tips for other character artists; NO shared files edited, lib untouched): (1) BAKE SPEED: every `bpy.ops.object.bake` call re-syncs the whole Cycles scene, so with N hi-res meshes visible each call costs minutes (synthetic 6.5 M-tri probe: 983 s vs 228 s for 5 calls). `ScopedBaker` in blender/build_enemy_ogre.py (subclass of pipeline.Baker) sets `hide_render` on every HI mesh that is not the job's own for the albedo/prm/normal passes and keeps the tier's whole HI set only for AO; ogre release went from ~6800 s/tier (contended) to ~1700-2400 s/tier. Copy the class if your bake has >4 HI parts. (2) SKINNING: `skin.restrict_adjacent` (ADJ) forbids spine<->upperarm blends; characters whose armpit sits below the chest bone (big lats / tall torso) get a hard weight step there and 20-40 stretched edges in raised-arm clips. Fix without touching lib: `skin.ADJ["spine"] = set(skin.ADJ["spine"]) | {"upperarm_L", "upperarm_R"}` in your build script (process-local). (3) `skin.stretch_report(..., min_len=0.25 / K)` when you build at a reference scale and export scaled by K, so the build QA matches the engine's 0.25 m rule.

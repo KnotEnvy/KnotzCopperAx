@@ -1,35 +1,28 @@
-# Resume point (2026-09-28)
+# Resume point (2026-09-30, mid-pair: Wave B24 of B24+B25)
+
+## Operating model (user, 2026-09-30)
+- Builders run on **Sonnet 5.5 at xHigh** (`model:'sonnet', effort:'xhigh'`). Critics and QA run on **Opus 5.5** at medium effort (no `model` set).
+- Run **2 waves, then rest and clean**: kill processes, run `node tools/prune-progress.mjs --keep-days 3 --apply`, commit.
+- Up to **6 concurrent agents**. **ONE Blender** machine-wide, only through `tools/blender-run.mjs`. Only the **:5173** dev server. 3 capture browser slots.
 
 ## State
-Chapter 1 plays end to end (git tag `chapter1-e2e`). A full run goes title → select → 5 stages + 4 Thieves' Night camps → all 5 bosses → ending → ranking → high score, in 1P and 2P. Duel mode is deferred.
+Chapter 1 plays end to end (tag `chapter1-e2e`). By perfbench, the estimated worst-phase GPU time is 9.2–10.8 ms at 1080p High in every stage. Real-time freezes were root-caused and fixed in perf r4: no stall above 183 ms apart from one external 2.6 s gap. That still needs QA confirmation.
 
-To play or check it: `npm run dev` (or the app's `dev` preview), then open http://127.0.0.1:5173/. `?mode=bench` shows the benchmark card, and `&perf=1` shows the frame-time overlay.
-
-Performance (validated contention-robust harness `tools/perfbench.mjs`; see `docs/PERF.md`):
-- Estimated worst-phase GPU time at 1080p High is 9.2–10.8 ms in every stage. Low is ≤ 8 ms.
-- **Open issue:** the real-time `?mode=bench` run freezes for 2–6 s mid-fight (S3 combat 6 s, S1 2.2 s) with no shader links. Perf r4 was tracing this when we stopped. Its notes are in `docs/notes/perf-1650.md`.
-
-## Wave B23 results (latest critic verdicts; gaps to fix next)
-| Item | Score | Largest gap |
+## Wave B24 results (stopped after every builder had finished; only two read-only critics were interrupted)
+| Item | Latest | Largest gap / status |
 |---|---|---|
-| perf-1650 | r4 build interrupted | real-time mid-fight freezes (trace them); resume the r4 builder, then QA |
-| enemies-ai | r7 built, critic interrupted | re-run critic r7 (wave-entry fix: staggered arrival, first attack within 1 s) |
-| mounts | 7.08 | Cinderwyrm fireball *impact* is an opaque posterized sphere that hides the foe |
-| bonus-camp | 6.92 | spilled loot pots are flat pale-blue programmer art (src/game/pickups/pot.js) |
-| bosses | 6.5 | bosses have no poise: the lead boss spends too much time knocked down (needs super-armour / knockdown limits) |
-| enemies-art-1 | 6.0 | marauder bare skin reads as flat peach clay in stage light (all tiers look alike) → needs Blender re-bake |
-| hero-seraphine | 5.8 | face faceted / low detail at full res (jaw and chin facets, puffy lips) → needs Blender |
-| enemies-art-3 | 3.83 | enemy_ogre_red.glb and enemy_ogre_silver.glb are broken fast-r0 exports with torn geometry → re-export the release builds (Blender) |
+| perf-1650 | r4 built; QA r4 interrupted | resume re-runs QA r4 |
+| enemies-art-3 | r2 built (proper 2048 release exports for ogre red/silver); critic r2 interrupted | resume re-runs the critic |
+| enemies-art-1 | r2 not started (Blender marauder skin re-bake) | resume runs it after the art-3 critic |
+| mounts | 7.0 | Cinderwyrm blast looks like crumpled translucent paper petals (hard polygon tongues, milky beige interior) |
+| bonus-camp | 7.0 | the hunt's fights pile up on the campfire in the centre of the frame |
+| enemies-ai | 6.67 | co-op still collapses onto one depth row (the row resolver works solo, not with 2 heroes) |
+| bosses | 6.5 | poise works (grounded 0%, was 16–69%); Gorrim's earth-magic monoliths hide the boss for 2 s+ |
 
-Older scores (not re-judged recently): magic 7.2, anim 7.0, look-dev S1 7.0, Gorrim 6.8, UI 6.7, enemies-art-2 6.42, Brann 6.3, S4 5.83, S3 5.75, S2 5.5, S5 5.33. Passed: foundation-engine, audio.
+Older scores are in the previous table in git history (`git show HEAD~1:docs/RESUME.md`). Passed: foundation-engine, audio.
 
 ## How to resume
-1. Start ONE dev server (the app's `dev` preview on :5173). Nothing else.
-2. Relaunch Wave B23 with `Workflow({scriptPath: <session>/workflows/scripts/kca-wave-b23-wf_b07441ed-894.js, resumeFromRunId: "wf_b07441ed-894"})`. Finished agents replay from cache, and only perf r4 (+ QA) and the AI r7 critic re-run. Alternatively, plan wave B24 straight from the table above.
-3. Resource rules (`docs/ARCHITECTURE.md` §0, rules 5/7/8):
-   - ONE Blender machine-wide, only via `node tools/blender-run.mjs -- …`
-   - only the :5173 server; perf A/B builds go in `public/_bench/`
-   - at most 2 capture browsers (`tools/lib/locks.mjs` slots)
-   - every agent kills what it starts
-   - Opus only (no Sonnet); medium effort for most agents
-4. Plan waves so at most ONE chain needs Blender. The Blender-needing fixes queued now: ogre red/silver re-export, marauder skin re-bake, Seraphine face.
+1. Start ONE dev server (the app's `dev` preview on :5173).
+2. Finish B24: `Workflow({scriptPath: <session>/workflows/scripts/kca-wave-b24-wf_00a1ee36-b1e.js, resumeFromRunId: "wf_00a1ee36-b1e"})`. Finished agents replay from cache. This re-runs perf QA r4 and the enemies-art-3 critic, then enemies-art-1 r2 (Blender) and its critic.
+3. Then run **B25** (the second wave of the pair). Its fixes come from the table above, plus older items: Seraphine face (Blender), stage 2–5 environments, look-dev atmosphere, Brann, anim, magic, UI.
+4. After B25: rest, then clean (kill processes, prune, commit).

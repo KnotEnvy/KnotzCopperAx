@@ -1,0 +1,245 @@
+00:52.875  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+[pipe] cycles device: OPTIX
+[pipe] GridSDF (np.int64(476), np.int64(251), np.int64(214)) h=4.0mm (102 MB)
+[pipe] body grid SDF 140.7s
+[pipe] sculpts ready 431.9s (398 body ops)
+[pipe] [sdf] polygonize h=2.40mm grid=(np.int64(850), np.int64(439), np.int64(1013)) chunks=1099 inside=60 coarse=42.3s fine=614.9s mesh=10.8s -> 1250088 verts 1250062 quads 0 tris
+[pipe] body_hi: attrs 157.6s
+[pipe] [sdf] polygonize h=1.32mm grid=(np.int64(267), np.int64(313), np.int64(259)) chunks=182 inside=46 coarse=9.9s fine=47.7s mesh=0.8s -> 308558 verts 308554 quads 0 tris
+[pipe] head_hi: attrs 19.2s
+[pipe] body_hi: dropped 16 islands < 144 verts (1086 verts); 2 components kept
+[pipe] head_hi: dropped 0 islands < 144 verts (0 verts); 3 components kept
+[pipe] [sdf] polygonize h=1.00mm grid=(np.int64(569), np.int64(569), np.int64(569)) chunks=337 inside=0 coarse=3.4s fine=40.6s mesh=1.0s -> 384282 verts 384280 quads 0 tris
+[pipe] hand_hi_L: attrs 9.1s
+[pipe] [sdf] polygonize h=1.00mm grid=(np.int64(569), np.int64(569), np.int64(569)) chunks=322 inside=0 coarse=4.4s fine=55.5s mesh=0.8s -> 373702 verts 373704 quads 0 tris
+[pipe] hand_hi_R: attrs 12.4s
+[pipe] [sdf] polygonize h=1.80mm grid=(np.int64(676), np.int64(676), np.int64(398)) chunks=593 inside=0 coarse=86.3s fine=823.0s mesh=1.5s -> 728604 verts 728600 quads 0 tris
+[pipe] kilt_hi: attrs 70.0s
+[pipe] [sdf] polygonize h=1.30mm grid=(np.int64(548), np.int64(586), np.int64(509)) chunks=124 inside=0 coarse=15.2s fine=85.4s mesh=0.2s -> 109102 verts 109098 quads 0 tris
+[pipe] helm_cap_hi: attrs 3.4s
+[pipe] helm_cap_hi: dropped 0 islands < 306 verts (0 verts); 2 components kept
+[pipe] [sdf] polygonize h=1.30mm grid=(np.int64(625), np.int64(625), np.int64(625)) chunks=386 inside=0 coarse=69.0s fine=527.8s mesh=1.6s -> 488738 verts 488734 quads 0 tris
+[pipe] pauldron_L_hi: attrs 32.3s
+[pipe] pauldron_L_hi: dropped 0 islands < 306 verts (0 verts); 2 components kept
+[pipe] [sdf] polygonize h=1.30mm grid=(np.int64(625), np.int64(625), np.int64(625)) chunks=390 inside=0 coarse=66.7s fine=557.2s mesh=1.7s -> 496628 verts 496624 quads 0 tris
+[pipe] pauldron_R_hi: attrs 24.9s
+[pipe] pauldron_R_hi: dropped 0 islands < 306 verts (0 verts); 2 components kept
+[pipe] HI meshes 3871.3s
+[pipe] [sdf] polygonize h=4.00mm grid=(np.int64(514), np.int64(267), np.int64(612)) chunks=374 inside=2 coarse=17.7s fine=209.2s mesh=2.0s -> 448218 verts 448188 quads 0 tris
+[pipe] body_lo: dropped 13 islands < 51 verts (354 verts); 4 components kept
+[pipe]   region decimate body_lo: 36758 -> ~1500 (mesh 895720 -> 860462)
+[pipe] body_lo: 9400 tris
+[pipe] [sdf] polygonize h=2.20mm grid=(np.int64(264), np.int64(264), np.int64(264)) chunks=74 inside=0 coarse=0.8s fine=16.2s mesh=0.1s -> 79548 verts 79548 quads 0 tris
+[pipe] hand_lo_L: 718 tris
+[pipe] [sdf] polygonize h=2.20mm grid=(np.int64(264), np.int64(264), np.int64(264)) chunks=68 inside=0 coarse=0.4s fine=6.5s mesh=0.2s -> 76878 verts 76868 quads 0 tris
+[pipe] hand_lo_R: 720 tris
+[pipe] [sdf] polygonize h=3.50mm grid=(np.int64(352), np.int64(352), np.int64(210)) chunks=167 inside=0 coarse=6.6s fine=152.0s mesh=0.3s -> 191762 verts 191758 quads 0 tris
+[pipe] kilt_lo: 1100 tris
+[pipe] [sdf] polygonize h=3.00mm grid=(np.int64(243), np.int64(259), np.int64(226)) chunks=30 inside=0 coarse=0.9s fine=10.7s mesh=0.0s -> 20370 verts 20366 quads 0 tris
+[pipe] helm_cap_lo: dropped 0 islands < 43 verts (0 verts); 2 components kept
+[pipe] helm_cap_lo: 1100 tris
+[pipe] [sdf] polygonize h=3.00mm grid=(np.int64(276), np.int64(276), np.int64(276)) chunks=84 inside=0 coarse=2.5s fine=73.8s mesh=0.3s -> 91184 verts 91176 quads 0 tris
+[pipe] pauldron_L_lo: dropped 2 islands < 43 verts (16 verts); 2 components kept
+[pipe] pauldron_L_lo: 900 tris
+[pipe] [sdf] polygonize h=3.00mm grid=(np.int64(276), np.int64(276), np.int64(276)) chunks=86 inside=0 coarse=5.3s fine=121.3s mesh=0.2s -> 92690 verts 92682 quads 0 tris
+[pipe] pauldron_R_lo: dropped 2 islands < 43 verts (16 verts); 2 components kept
+[pipe] pauldron_R_lo: 900 tris
+[pipe] body_lo: dropped 2 islands < 19 verts (6 verts); 2 components kept
+[pipe] hand_lo_L: dropped 0 islands < 19 verts (0 verts); 1 components kept
+[pipe] hand_lo_R: dropped 5 islands < 19 verts (15 verts); 1 components kept
+[pipe] kilt_lo: dropped 2 islands < 19 verts (14 verts); 2 components kept
+[pipe] helm_cap_lo: dropped 1 islands < 19 verts (12 verts); 1 components kept
+[pipe] pauldron_L_lo: dropped 0 islands < 19 verts (0 verts); 2 components kept
+[pipe] pauldron_R_lo: dropped 0 islands < 19 verts (0 verts); 2 components kept
+[pipe] geom QA body_lo: {"components": 2, "smallest_component_verts": 20, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.35975, "validate_repaired": false}
+[pipe] geom QA hand_lo_L: {"components": 1, "smallest_component_verts": 359, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00461, "validate_repaired": false}
+[pipe] geom QA hand_lo_R: {"components": 1, "smallest_component_verts": 355, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00437, "validate_repaired": false}
+[pipe] geom QA kilt_lo: {"components": 2, "smallest_component_verts": 111, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.01334, "validate_repaired": false}
+[pipe] geom QA helm_cap_lo: {"components": 1, "smallest_component_verts": 542, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00081, "validate_repaired": false}
+[pipe] geom QA pauldron_L_lo: {"components": 2, "smallest_component_verts": 53, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00575, "validate_repaired": false}
+[pipe] geom QA pauldron_R_lo: {"components": 2, "smallest_component_verts": 53, "boundary_edges": 0, "nonmanifold_edges": 0, "flipped_edges": 0, "degenerate_faces": 0, "signed_volume_m3": 0.00577, "validate_repaired": false}
+[pipe] LO meshes 893.5s tris={'body': 9396, 'hand_L': 718, 'hand_R': 710, 'kilt': 1080, 'helm_cap': 1080, 'pauldron_L': 900, 'pauldron_R': 900}
+[pipe] skin body_lo: sdf, 21 bones, 4698 verts
+[pipe] skin hand_lo_L: sdf, 2 bones, 359 verts
+[pipe] skin hand_lo_R: sdf, 2 bones, 355 verts
+[pipe] skin kilt_lo: sdf, 11 bones, 540 verts
+[pipe] skinning 27.0s
+[pipe] region_unwrap body_lo: 22 regions, 1033 seam edges
+[pipe] body_lo: re-charted 1144 folded faces (385 overlapping)
+[pipe] body_lo: re-charted 100 folded faces (12 overlapping)
+[pipe] UV charts 32.1s
+[pipe] shape atlas: true UV coverage 44.2%
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi', 'head_hi'] 131.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_L <- ['hand_hi_L'] 32.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_R <- ['hand_hi_R'] 32.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT kilt_lo <- ['kilt_hi'] 31.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_L_lo <- ['pauldron_L_hi'] 26.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT helm_cap_lo <- ['helm_cap_hi'] 12.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi', 'head_hi'] 110.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_L <- ['hand_hi_L'] 17.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_R <- ['hand_hi_R'] 22.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT kilt_lo <- ['kilt_hi'] 33.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_L_lo <- ['pauldron_L_hi'] 25.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT helm_cap_lo <- ['helm_cap_hi'] 10.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi', 'head_hi'] 423.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_L <- ['hand_hi_L'] 149.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_R <- ['hand_hi_R'] 92.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT kilt_lo <- ['kilt_hi'] 142.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_L_lo <- ['pauldron_L_hi'] 139.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT helm_cap_lo <- ['helm_cap_hi'] 113.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL body_lo <- ['body_hi', 'head_hi'] 33.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL hand_lo_L <- ['hand_hi_L'] 11.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL hand_lo_R <- ['hand_hi_R'] 20.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL kilt_lo <- ['kilt_hi'] 26.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL pauldron_L_lo <- ['pauldron_L_hi'] 10.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL helm_cap_lo <- ['helm_cap_hi'] 29.6s
+[pipe] [red] bake 1684s
+[pipe] [red] stretch QA: arms_down: bad 0 soft 19, reach: bad 1 soft 71, overhead: bad 1 soft 60, kick: bad 0 soft 34, crouch: bad 0 soft 38, twist: bad 0 soft 38, split: bad 1 soft 31
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+13:42:53 | INFO: Starting glTF 2.0 export
+13:42:53 | INFO: Extracting primitive: enemy_ogre_red_mesh
+13:43:00 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+13:43:20 | INFO: Primitives created: 1
+13:43:20 | INFO: Finished glTF 2.0 export in 27.25533175468445 s
+
+[pipe] exported D:\JavaScript Games\KnotzCopperAx\progress\tmp\ogre_rel\models\enemy_ogre_red.glb (2.80 MB)
+[pipe] [red] DONE D:\JavaScript Games\KnotzCopperAx\progress\tmp\ogre_rel\models\enemy_ogre_red.glb (2.8 MB, 13884 tris) 2372s
+[pipe] shape atlas: true UV coverage 43.0%
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi', 'head_hi'] 105.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_L <- ['hand_hi_L'] 21.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_R <- ['hand_hi_R'] 21.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT kilt_lo <- ['kilt_hi'] 36.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_L_lo <- ['pauldron_L_hi'] 39.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_R_lo <- ['pauldron_R_hi'] 22.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi', 'head_hi'] 89.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_L <- ['hand_hi_L'] 21.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_R <- ['hand_hi_R'] 13.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT kilt_lo <- ['kilt_hi'] 21.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_L_lo <- ['pauldron_L_hi'] 13.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_R_lo <- ['pauldron_R_hi'] 14.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi', 'head_hi'] 185.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_L <- ['hand_hi_L'] 143.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_R <- ['hand_hi_R'] 98.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT kilt_lo <- ['kilt_hi'] 162.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_L_lo <- ['pauldron_L_hi'] 129.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_R_lo <- ['pauldron_R_hi'] 213.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL body_lo <- ['body_hi', 'head_hi'] 56.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL hand_lo_L <- ['hand_hi_L'] 29.2s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL hand_lo_R <- ['hand_hi_R'] 28.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL kilt_lo <- ['kilt_hi'] 39.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL pauldron_L_lo <- ['pauldron_L_hi'] 14.0s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL pauldron_R_lo <- ['pauldron_R_hi'] 24.3s
+[pipe] [silver] bake 1555s
+[pipe] [silver] stretch QA: arms_down: bad 0 soft 19, reach: bad 1 soft 71, overhead: bad 1 soft 60, kick: bad 0 soft 34, crouch: bad 0 soft 38, twist: bad 0 soft 38, split: bad 1 soft 31
+14:20:20 | INFO: Starting glTF 2.0 export
+14:20:20 | INFO: Extracting primitive: enemy_ogre_silver_mesh
+14:20:31 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+14:21:07 | INFO: Primitives created: 1
+14:21:08 | INFO: Finished glTF 2.0 export in 47.93292498588562 s
+
+[pipe] exported D:\JavaScript Games\KnotzCopperAx\progress\tmp\ogre_rel\models\enemy_ogre_silver.glb (2.88 MB)
+[pipe] [silver] DONE D:\JavaScript Games\KnotzCopperAx\progress\tmp\ogre_rel\models\enemy_ogre_silver.glb (2.9 MB, 13704 tris) 2268s
+[pipe] shape atlas: true UV coverage 45.5%
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi', 'head_hi'] 123.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_L <- ['hand_hi_L'] 20.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_R <- ['hand_hi_R'] 18.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT kilt_lo <- ['kilt_hi'] 34.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_L_lo <- ['pauldron_L_hi'] 43.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi', 'head_hi'] 78.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_L <- ['hand_hi_L'] 24.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_R <- ['hand_hi_R'] 16.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT kilt_lo <- ['kilt_hi'] 27.7s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_L_lo <- ['pauldron_L_hi'] 21.4s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT body_lo <- ['body_hi', 'head_hi'] 316.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_L <- ['hand_hi_L'] 71.8s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT hand_lo_R <- ['hand_hi_R'] 73.3s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT kilt_lo <- ['kilt_hi'] 91.6s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake EMIT pauldron_L_lo <- ['pauldron_L_hi'] 135.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL body_lo <- ['body_hi', 'head_hi'] 25.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL hand_lo_L <- ['hand_hi_L'] 16.5s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL hand_lo_R <- ['hand_hi_R'] 25.9s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL kilt_lo <- ['kilt_hi'] 15.1s
+Info: Baking map saved to internal image, save it externally or pack it
+[pipe] bake NORMAL pauldron_L_lo <- ['pauldron_L_hi'] 14.0s
+[pipe] [green] bake 1199s
+[pipe] [green] stretch QA: arms_down: bad 0 soft 19, reach: bad 1 soft 71, overhead: bad 1 soft 60, kick: bad 0 soft 34, crouch: bad 0 soft 38, twist: bad 0 soft 38, split: bad 1 soft 31
+14:49:34 | INFO: Starting glTF 2.0 export
+14:49:34 | INFO: Extracting primitive: enemy_ogre_green_mesh
+14:49:42 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+14:50:00 | INFO: Primitives created: 1
+14:50:00 | INFO: Finished glTF 2.0 export in 25.80841565132141 s
+
+[pipe] exported D:\JavaScript Games\KnotzCopperAx\progress\tmp\ogre_rel\models\enemy_ogre_green.glb (2.69 MB)
+[pipe] [green] DONE D:\JavaScript Games\KnotzCopperAx\progress\tmp\ogre_rel\models\enemy_ogre_green.glb (2.7 MB, 12804 tris) 1732s
+[pipe] DONE enemy_ogre ['red', 'silver', 'green'] in 11648s
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

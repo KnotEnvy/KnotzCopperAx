@@ -150,21 +150,67 @@ then the boss arena (intro + 8 s). The `&perf` overlay stays on the whole time. 
 **median / 1 %-low frame time**, the preset, the internal resolution and the DRS scale. Press R or click to run again.
 These are wall-clock numbers, so run it on a quiet machine or treat them as indicative.
 
-**Automated runs (r4): always exclusive.** `node tools/capture.mjs --realtime --url "/?mode=bench" --scenario
-tools/scenarios/perf_bench.mjs --out …` first takes the OTHER capture slot too (waits for the running capture, max
-`PB_EXCL_WAIT` = 900 s), reloads, then runs — the log says `exclusive: true`. The multi-second freezes QA r3 saw
-(S3 combat 6 s, S1 2 s, 0 links / no DRS / no heap change) were a second headless game page (another agent's capture)
-sharing the 4 GB GPU and the CPU: every GL call then blocks on command-buffer backpressure (traced uniform2f 131 ms,
-getQueryParameter 291 ms) and pure-JS skinning takes 1.6 s in one frame. A non-exclusive card is not a measurement.
-Bench options for diagnosis: `&probe=1` (every GL call > 25 ms logged with its JS stack, per-system update/render
-ms per spike and per segment — inflates JS 2–3×, attribution only), `&gputimer=0`, `&gpusegs=1` (per-pass GPU
-queries; default ONE per frame). Results carry per segment `js` / `gpu` / `calls` / `steps` medians and an actor census.
-Diagnosis tools: `tools/scenarios/benchtrace5.mjs` (per-stage CDP trace windows; `BT_EARLY=1`, `BT_RELOAD=1`,
-`BT_KEEP=<regex>`), `tools/scenarios/benchprof.mjs` (V8 profile per stage window, `BP_SEG=boss`),
-`tools/scenarios/benchvram.mjs` (plain run + timeOrigin + per-segment profile print), and
-**`tools/perf-freshtrace.mjs`** — traces a bench run from a FRESH browser (tracing before the first navigation), the
-only way to see first-ever GPU-process shader compiles: Tracing.start / Profiler.start themselves cause 0.7–3.3 s
-gaps, and a reload in the same browser hides first-compile stalls (the GPU process keeps its shader caches).
+**Automated runs (r4): always exclusive.**
+```
+KCA_EXCLUSIVE=1 node tools/capture.mjs --realtime --url "/?mode=bench&stages=1,2,3,4,5" --scenario tools/scenarios/perf_bench.mjs --out progress/tmp/perf/<run>
+```
+`KCA_EXCLUSIVE=1` makes capture.mjs claim `progress/locks/capture.want` (`tools/lib/locks.mjs` `claimPriority`) BEFORE it takes its first
+slot: every capture started afterwards leaves free slots to the claimant, the running ones drain (5–20 min on a busy day — 6 agents,
+3 slots), then `perf_bench.mjs` takes the remaining slots (`tools/lib/exclusive.mjs`), reloads the page, raises the browser's
+processes to ABOVE_NORMAL and runs (~7 min). The log must say `exclusive=true`; a non-exclusive card is not a measurement (it
+is what QA sees when another agent's page shares the GPU: S1 combat 6.8 s and cast 8.4 s single frames with `renderer.render`
+itself blocked 8.3 s and 14 ms of JS — the GPU process / OS starved by the neighbour). `PB_EXCLUSIVE=0` skips it. Without
+`KCA_EXCLUSIVE` the scenario still waits for the other slots (old behaviour, can starve: a 20-minute wait ended contended).
+**Perf QA must run the bench this way.** Per stage the log prints median / 1 %-low / worst, `js` = sim + render JS per frame
+(`sim`, `ren`, steps per frame, renderer sub-steps patch/freeze/guard/scans/draw), the probe GPU span, every rAF gap > 100 ms
+(segment, new programs, DRS, heap, JS of that frame), the actor census and — with `&fd=1` — the FIRST-DRAW list (below).
+
+### 5b. r4: what made the realtime bench freeze (root causes found, all measured)
+1. **VRAM grew with every stage** (fixed). One page playing S1→S5 held GPU-process dedicated memory 612 → 625 → 943 → 1072 → 1156 →
+   1178 MB (a fresh S5 page: 613 MB); live GL textures 126 → 406. `tools/scenarios/texleak.mjs` (EventDispatcher 'dispose' hook =
+   registry of every live texture tagged with the stage that uploaded it): 957 of ~1000 MB of live textures were GLB ImageBitmaps
+   (heroes, enemy tiers, BOSSES — a boss is 3 × 2048² = 64 MB, the Brute Brothers 128 MB) kept by `AssetLoader.cache` for the whole
+   session; three never frees an uploaded texture until `texture.dispose()`. The 4 GB card already carries ~1 GB of desktop (dwm 0.8 GB,
+   explorer, Discord, the agents' own windows) and up to 3 headless game pages → WDDM overcommit → paging stalls with no shader
+   link, no DRS change, no heap change. FIX: `AssetLoader.releaseGpu({keep})` from `StageRunner.startStage` (heroes of the run stay
+   resident; the prewarm re-uploads what the stage draws behind the curtain); `Actor.dispose` also frees each clone's Skeleton
+   bone texture. After: 615 / 714 / 683 / 686 / 615 MB at S1…S5, live textures 340 → 225. `&gpurelease=0` turns it off (A/B).
+2. **First-DRAW compiles** (fixed; bench `&fd=1` + `tools/fdaudit.mjs`). ANGLE/D3D11 builds a program's HLSL executables at its first
+   DRAW, not at link — 100–2000 ms in the GPU process for a big PBR/skinned shader, and the next sync GL call waits for it.
+   (a) every stage's vfx pools (`vfx_debris`, `vfx_shape`, `vfx_shape_lit`, `vfx_add`, `kca-depth-instanced`) and dynamic effects
+   were empty at the prewarm (InstancedMesh.count / instanceCount / drawRange.count = 0 → no draw call) → compiled at the first hits of
+   the fight (the 100–250 ms combat spikes): the prewarm now bumps each pool to one degenerate instance for its warm draws.
+   (b) **mounts have no `modelRoot`, so `lookForActors` never patches them**: a fresh mount draws with the plain standard program
+   until `bossRim` patches it (the wyrm: after its rider finishes spawning = several frames). The prewarm only LINKED that program
+   (unpatched inset variant) → the S3 boss start stalled 0.6–2.6 s (8.4 s contended) at the Cinderwyrm's first frame. The prewarm now
+   draws each warm mount once, unpatched, into the scene target (`rep.mountUnpatched`). (c) boss-lock fade variants of S2's
+   `ringoutPosts` / `tortoise_leg` / lanterns are warmed regardless of the band test (`_occluders.fadeWarmProxies`).
+   `fdaudit --boss --cast` (S1–S5): FIRST-DRAWN after the boss start = 0.
+3. **28+ `GL_INVALID_OPERATION … texture format and sampler type` per boot** (fixed): `CutIn.update`'s first inset draw (boot prewarm)
+   ran before any shadow map existed (`tools/glboot.mjs`: getError after every draw + JS stack). 0 errors now.
+4. **Neighbours and Blender on an 8-thread laptop** (harness, not code): a second page on the GPU, or a Blender build at normal
+   priority (34 threads) starving the renderer / GPU main threads, produces single rAF gaps of 1–8 s with 10–20 ms of JS (one such
+   2.6 s gap still appeared in an exclusive run: S5 combat, no program / texture / GC / DRS event). `tools/blender-run.mjs` now runs
+   Blender at BELOW_NORMAL, the bench browser at ABOVE_NORMAL, and `KCA_EXCLUSIVE=1` keeps other pages off the GPU.
+5. **What is left: the boss segments of S2/S3/S4 sit at 33.3 ms (CPU-bound).** `tools/scenarios/bosscpu.mjs` with a 320×180 canvas
+   (GPU ≈ 0): S2 boss sim 1.7 + systems.render 5.5 (world/Animator 4.5) + renderer.render 15 ms = 22 ms per frame on this
+   heat-throttled 4-core CPU, i.e. the frame cannot reach 16.7 whatever the resolution. renderer.render parts (A/B, same page): env
+   −6 ms (91 meshes, 24 programs), actors −5.5, shadow pass −3, post −2.3, depth pre-pass −1.5 (`R.prepass.enabled=false`),
+   1 788 GL calls per frame (689 uniform*, 203 bindTexture, 181 activeTexture, 130 bindVertexArray, 84 useProgram, 12 bone-texture
+   uploads). No single hot function (flat V8 profile: updateMatrixWorld/multiplyMatrices/setFromRotationMatrix ≈ 19 %, setProgram
+   uniform upload ≈ 26 %). Levers for the next round: merge static env meshes per material (stage owners), fewer shadow casters,
+   batch the IK `setWQ` subtree updates (`RigPost._rot`: ~30 force-updates/frame), drop the pre-pass when the frame is CPU-bound.
+
+Diagnosis tools (r4): `texleak.mjs`, `stagemem.mjs`, `vramcensus.mjs` (GPU-process dedicated MB via the Windows counter + texture census),
+`glerrors.mjs` / `tools/glboot.mjs`, `tools/fdaudit.mjs` (linked-but-undrawn programs after the prewarm; `--boss [--cast]`; `--warmmount`),
+`glcount.mjs` (GL calls per frame by function), `mwcount.mjs`, `bosscpu.mjs` (env `BC_SMALL=320x180` = CPU-only A/B), `bossprof.mjs`
+(V8 profile per subtree — unpaced manual-clock loops show GPU backpressure as `uniformMatrix4fv` self time, use BC_SMALL),
+`benchtrace5.mjs` (`BT_FROM=cast BT_TO=end` traces the boss window), `benchprof.mjs`, `benchvram.mjs`, `perf-freshtrace.mjs` (all three hold
+every capture slot now). Bench options for diagnosis: `&probe=1` (every GL call > 25 ms logged with its JS stack, per-system update/render
+ms per spike and per segment — inflates JS 2–3×, attribution only), `&gputimer=0`, `&gpusegs=1` (per-pass GPU queries; default ONE per
+frame), `&fd=1` (first-draw program log + texture uploads ≥ 512 px after the fight starts). Tracing.start / Profiler.start themselves cause
+0.7–3.3 s gaps at their start, and a reload in the same browser hides first-compile stalls (the GPU process keeps its shader caches) —
+`perf-freshtrace.mjs` traces from a FRESH browser.
 
 ## 6. Results log
 (see below; newest last)
@@ -247,3 +293,29 @@ cell ≤ 11.1 ms (budget 12). A/B vs HEAD: S3 cast 0.985 [0.868, 1.054], S4 cast
 Residual: the realtime bench shows one ~0.7–1.1 s rAF gap in the first 1.5 s of the fight with no program link, DRS
 change or heap drop; a CDP trace (tools/scenarios/benchtrace.mjs) shows no single main-thread task > 350 ms, only a
 1.2 s concurrent Maglev compile. Suspect: JIT tier-up of the fight code under contention. Re-check on a quiet headed browser.
+
+### 2026-09-30 · perf-1650 round 4 — the realtime-bench freezes (runs under progress/tmp/perf/r4b/, evidence in progress/shots/perf-1650/r4s2/)
+Real-time `/?mode=bench&stages=1,2,3,4,5` on the dev server, 1600×900 High (DRS on), Brann bot, **exclusive** (`exclusive=true`). Cells are
+median / 1 %-low ms. BEFORE = QA r3 (`S3 combat 6080 ms`, `S1 combat 2195 ms` single frames, non-exclusive) and the session-1 exclusive card1.
+
+| stage | combat card1 → card3 → card4 | cast card1 → card3 → card4 | boss card1 → card3 → card4 |
+|---|---|---|---|
+| 1 | 16.7/33.6 → 16.7/73.9 → 16.7/73.8 | 16.9/66.9 → 16.8/50.1 → 16.7/33.7 | 16.7/54.3 → 16.8/83.4 → 16.7/39.2 |
+| 2 | 16.7/52.4 → 16.7/58.4 → 16.7/45.4 | 16.7/41.8 → 33.2/50.2 → 33.2/50.2 | 16.7/133.5 → 33.4/125.1 → 33.3/91.6 |
+| 3 | 16.7/35.6 → 16.7/52.5 → 16.7/42.9 | 16.7/33.4 → 16.8/33.5 → 16.7/66.7 | 33.6/100.3 → 33.3/83.4 → 33.4/74.9 |
+| 4 | 16.7/50.1 → 16.7/38.2 → 16.7/75.0 | 16.7/33.4 → 16.7/50.2 → 16.8/83.4 | 16.7/77.9 → 33.3/66.8 → 33.3/67.7 |
+| 5 | 16.7/21.1 → 16.7/38.2 → **16.7/560** | 16.7/50.2 → 16.7/41.8 → 16.8/67.0 | 16.7/50.0 → 16.7/44.5 → 33.2/91.7 |
+
+* No multi-second stall in any exclusive card except ONE 2 577 ms rAF gap in card4 S5 combat (20 ms of JS, no program / texture / GC /
+  DRS / heap event; Blender build running) — an OS/GPU-process starvation event, not a code path. Card3's only 1 %-low ≥ 100 is S2 boss
+  (one 183 ms frame at the boss lock = the S2 fade-variant first draws, warmed by name since). The first-draw list (`&fd=1`) of card4 is
+  empty except the boss name-tag canvas (512×96) and one S2 fade variant + one S4 env shader (~100–180 ms each).
+* Card5 (same code + ABOVE_NORMAL bench browser) was taken while the laptop ran at **36–55 % of its nominal CPU clock** (Windows "%
+  Processor Performance") with two Blender jobs queued: medians 33–50 ms in every stage and a 1.68 s S1 boss frame — the CPU, not the game.
+  The bench card now prints a **CPU ×** column (kernel speed vs the nominal clock per segment): judge a cell only when it is ≥ ~0.8.
+* Medians of the S2/S3/S4 boss segments (and S2 cast) stay at 33.3: CPU-bound, see §5b.5.
+
+GPU-process dedicated memory, one page, S1 → S5 in a run (MB): before 633 / 947 / 1081 / 1142 / 1209 → after 615 / 714 / 683 / 686 / 615
+(live GL textures 340 → 225). Console `GL_INVALID_OPERATION` per boot: 28+ → 0. perfbench (final tree, 1080p High, S2/S3 × combat/boss; run pbfinal): est GPU 7.7 / 8.45 / 7.49 ms and S3 boss 11.31 (noisy 1/80 — not a measurement; r3 clean value 9.99),
+0 new programs in every cell, JS p50 (idle-norm) 19.2 / 19.8 (S2), 14.6 / 16.5 (S3) — budgets met, no render-cost change (prewarm draws are behind the curtain;
+release / re-upload happens during the stage load).

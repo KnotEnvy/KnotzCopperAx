@@ -183,6 +183,7 @@ export function fadeOccluders(game, { members = null } = {}) {
  *  (camera-side z / height rule or userData.bossFade === true; screen tests skipped = a superset). prewarm.js adds
  *  them to its warm group, so the variants are linked AND first-drawn behind the curtain. Materials are never
  *  disposed (the programs stay cached for the boss-time clones, which share their cache keys). */
+const ALWAYS_WARM = /^(ringoutPosts|tortoise_leg|lanterns?)$/;
 export function fadeWarmProxies(game, { max = 48 } = {}) {
   const R = game.renderer, scene = game.scene || (R && R.scene), band = game.world && game.world.band;
   if (!scene || !band) return [];
@@ -199,7 +200,9 @@ export function fadeWarmProxies(game, { max = 48 } = {}) {
   scene.traverse((o) => {
     if (out.length >= max || !(o.isMesh || o.isInstancedMesh) || o.isSkinnedMesh || !o.geometry) return;
     if ((o.name && o.name.endsWith('#fade')) || o.name === 'prewarm' || actorOf(o)) return;
-    const force = o.userData && o.userData.bossFade;
+    // perf-1650 r4: the boss-time fade also takes these set pieces whatever the band test says (bench first-draw log: S2 "ringoutPosts"
+    // and "tortoise_leg" transparent variants were still first drawn at the boss lock = 90–180 ms D3D compile frames)
+    const force = o.userData && o.userData.bossFade !== undefined ? o.userData.bossFade : (ALWAYS_WARM.test(o.name || '') ? true : undefined);
     if (force === false) return;
     const mt = Array.isArray(o.material) ? o.material[0] : o.material;
     if (!mt || isFx(mt) || (mt.userData && mt.userData.bossFadeOf)) return;

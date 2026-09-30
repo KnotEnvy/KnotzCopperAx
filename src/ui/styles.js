@@ -150,6 +150,7 @@ const CSS = `
 .kca-bosshp.on { display: block; animation: kca-in .5s ${EASE}; }
 .kca-bosshp .nm { text-align: center; margin-bottom: 4px; } .kca-bosshp .nm .forge { height: 20px; }
 .kca-bosshp .bar { height: 14px; padding: 2px; border: 1.5px solid #9a6a3a; background: #120804; border-radius: 3px; box-shadow: 0 0 0 1.5px #0a0502; position: relative; }
+.kca-bosshp .pz { display: none; height: 5px; margin: 3px 4% 0; padding: 1px; border: 1px solid #6a4a2a; background: #120804; border-radius: 3px; position: relative; opacity: .92; } .kca-bosshp .pz.on { display: block; } .kca-bosshp .pz i { position: absolute; inset: 1px; transform-origin: left; will-change: transform; background: linear-gradient(90deg, #b8862e, #ffe6a0); } .kca-bosshp .pz.lock i { background: #7a6a58; } .kca-bosshp .pz.brk i { background: #fff; animation: kca-pzflash .24s steps(2) infinite; } @keyframes kca-pzflash { 50% { background: #ffb84a; } }
 .kca-bosshp .bar i { position: absolute; inset: 2px; transform-origin: left; will-change: transform; } .kca-bosshp .bar .g { background: #ffe8c8; } .kca-bosshp .bar .f { background: linear-gradient(#ff9a7a, #c8201a 55%, #600806); }
 
 /* ---------- GO arrow */
