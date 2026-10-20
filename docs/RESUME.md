@@ -17,8 +17,32 @@ The project moved from the Windows GTX 1650 Ti laptop to **WSL2 Ubuntu 24.04 (RT
   validator, prune, perfbench (S1 all phases, S5 combat/boss), and a **full 1P Chapter 1 playthrough: complete, 0 errors,
   0 softlocks, 60 fps every stage**.
 
+## Team structure (user-approved 2026-10-20; piloted and calibrated)
+Teams are split by GAME AREA (ownership per ARCHITECTURE §9), one model type per area. The orchestrator thread runs in
+FULL ACCESS (Codex agents are sandboxed otherwise and cannot reach :5190 or the display). Builders work at High effort.
+
+| Area | Model · effort | Delegation |
+|---|---|---|
+| Heroes & Animation (src/anim, hero/weapon Blender, blender/lib) | Claude Fable 5.1 · high | delegate_task claudeAgent |
+| Enemy, Boss & Mount Art (enemy/boss/mount Blender) | Claude Opus 5.5 · high | delegate_task / Agent |
+| Stages & World Look (src/levels/stages, src/render, env Blender) | GPT-6 Astra · high | delegate_task codex, runtimeMode full-access |
+| Magic, VFX & Hit Feel (src/magic, src/vfx) | GPT-6.1 Sol · high | delegate_task codex, runtimeMode full-access |
+| Combat, AI & Bosses gameplay (src/characters, src/combat, src/ai, src/enemies, src/mounts) | Gemini 4 Argon (high) | delegate_task antigravity |
+| UI, Flow, Camps & Integration (src/ui, src/game, audio upkeep) | Claude Sonnet 5.5 · high | delegate_task / Agent |
+| Performance & Platform (logged fixes anywhere, tools/) | Claude Opus 5.5 · xhigh | delegate_task / Agent |
+| QA runners (evidence packs, playthroughs, probes) | Claude Haiku 5.5 · medium | delegate_task |
+
+Clip screening = `node tools/clipcheck.mjs <clip|dir>` (freezes, pops, flashes, blanks); no model can watch video here.
+**Critic board:** Opus 5.5 (medium) + GPT-6 Astra (medium) + Gemini 4 Argon (high) all judge the same evidence pack,
+blind to the builder; verdict = per-axis median, PASS needs 2 of 3 + blind parity. Gemini sees images ONLY as T3
+attachments (prepare_upload, POST to http://127.0.0.1:3773<relativeUrl>, then t3_thread_send_attachments, ≤ 8 per
+message) and invents small unreadable text, so its detail claims need crops. Codex reads files itself in full access.
+Calibration (same 6 stills, blind): medians mounts 4.67 · bosses 5.0 · stage 2 5.0 (old Opus critic 7.0 / 6.5 / 5.5).
+Shared board verdicts to fix first: Varkhul intro banner still on screen at 30 s + boss framed tiny at the edge; stage-2
+shell reads as glossy banded discs + white glare/bloom washing out the left lane; mount fights merge into one silhouette.
+
 ## Next (user, 2026-10-20)
-1. Design the new team structure (more models / providers, specific subagent pairings) BEFORE resuming waves.
+1. ~~Design the new team structure~~ DONE (above).
 2. Then finish B24 and run B25 (below). The old B24 workflow run can't be resumed across machines/sessions; its script is
    in the migration backup (`/mnt/d/Claude projects migration/_claude-home/projects/D--JavaScript-Games-KnotzCopperAx/
    c07f7739-7708-4a40-a0f6-27386bfb21df/workflows/scripts/kca-wave-b24-wf_00a1ee36-b1e.js`) — rebuild the remaining steps
