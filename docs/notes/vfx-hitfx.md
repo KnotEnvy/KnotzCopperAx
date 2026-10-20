@@ -24,7 +24,7 @@ Owner: lead VFX agent. Files: `src/vfx/**`, `src/showcase/kinds/vfx.js`.
   ATTACK_START + run.wins, velocity-faded, freezes in hitstop, swingDir/tipOf/start/stop), palette.js (element palettes,
   hitKind), ScreenFx (HIT_JUICE table), effects: hit_spark (8 weights), dust, land_impact, dodge_dust, time_ripple,
   charge_glint, ko_wisp, pickup_burst, sparkle, combo_flourish, fx_prims (+ fx_<type> aliases), magic_burst (rebuilt).
-- Private no-HMR server: scratchpad/vite.vfx.config.mjs on :5197 (shared :5173 reloads mid-capture). Scenario
+- Private no-HMR server: scratchpad/vite.vfx.config.mjs on :5197 (shared :5190 reloads mid-capture). Scenario
   tools/scenarios/vfx.mjs + scratchpad/sheet.sh (ffmpeg crop grid) for contact sheets.
 - GOTCHAS: three's `#pragma unroll_loop` pastes loop bodies without braces → redeclared locals; use plain loops.
   Victim flash must be scene-relative: emissive 0.48 whites out a body in the night grade → now 0.06–0.3.

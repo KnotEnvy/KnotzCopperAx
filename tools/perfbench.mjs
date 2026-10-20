@@ -16,8 +16,8 @@
 //   node tools/perfbench.mjs --stages 3,5 --phases combat,cast --quality high,low
 //   node tools/perfbench.mjs --baseline HEAD --stages 5        # A/B working tree vs HEAD (git worktree + build)
 //   node tools/perfbench.mjs --dev                             # measure the shared dev server (unbundled) instead of a build
-// NO SERVERS: builds go to public/_bench/<name> and are opened as http://127.0.0.1:5173/_bench/<name>/index.html (the
-// browser fulfils the build files from disk; public assets come from the shared :5173 server). The browser holds one of
+// NO SERVERS: builds go to public/_bench/<name> and are opened as http://127.0.0.1:5190/_bench/<name>/index.html (the
+// browser fulfils the build files from disk; public assets come from the shared :5190 server). The browser holds one of
 // the 3 machine-wide capture slots (tools/lib/locks.mjs) for the whole run.
 //   node tools/perfbench.mjs --repeat 3                        # repeatability (CV per metric)
 // Options: --size 1920x1080 · --samples 20 (GPU samples per phase per target) · --frames 2 (frames per burst) ·
@@ -29,8 +29,9 @@
 //   --parts [all|a,b] --parts-phases combat,cast (GPU cost split by hiding parts) · --part-samples 10 ·
 //   --od-parts earlyZ (overdraw with a part toggled) · --clean 1.3 (clean-window threshold × calIdle) ·
 //   --max-attempts N (GPU samples tried per checkpoint, default 4 × --samples) · --host <origin> (shared server,
-//   default http://127.0.0.1:5173) · --retry 1 (re-open pages + retry a phase after a page / GPU-process crash)
-import { chromium } from 'playwright';
+//   default http://127.0.0.1:5190) · --retry 1 (re-open pages + retry a phase after a page / GPU-process crash)
+import { launchBrowser } from './lib/browser.mjs';
+import { KCA_HOST } from './lib/platform.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync, execSync } from 'node:child_process';
@@ -59,8 +60,8 @@ const sh = (cmd, cwd = ROOT) => execSync(cmd, { cwd, encoding: 'utf8', stdio: ['
 // ${HOST}/_bench/<name>/index.html on the ONE shared dev server. Built with base './' and no public/ copy.
 // NOTE: Vite's dev server only serves public files it saw at startup (watcher ignores _bench), so a fresh build would
 // fall through to the SPA index.html. The bench browser therefore fulfils /_bench/<name>/* straight from the build dir
-// (exact production bytes) and rewrites every other /_bench/<name>/<path> to ${HOST}/<path> (public assets via :5173).
-const HOST = String(opt.host || 'http://127.0.0.1:5173').replace(/[/]$/, '');
+// (exact production bytes) and rewrites every other /_bench/<name>/<path> to ${HOST}/<path> (public assets via :5190).
+const HOST = String(opt.host || KCA_HOST).replace(/[/]$/, '');
 const BENCH = path.join(ROOT, 'public/_bench');
 function build(srcRoot, outDir) {
   log('build', path.relative(ROOT, srcRoot) || '.', '→', path.relative(ROOT, outDir));
@@ -131,8 +132,8 @@ log('targets', targets.map((t) => `${t.label}=${t.rev} @ ${t.url}`).join(' · ')
 const PAGE_KIT = fs.readFileSync(path.join(ROOT, 'tools/perfbench.page.js'), 'utf8');
 
 const { acquire } = await import('./lib/locks.mjs');
-const releaseSlot = await acquire('capture', { slots: Number(process.env.KCA_CAPTURE_SLOTS || 3), info: { owner: 'perf-1650', what: 'perfbench ' + stamp } });
-const browser = await chromium.launch({ headless: true, channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', `--kca-perfbench=${stamp}`] });
+const releaseSlot = await acquire('capture', { slots: Number(process.env.KCA_CAPTURE_SLOTS || 6), info: { owner: 'perf-1650', what: 'perfbench ' + stamp } });
+const browser = await launchBrowser({ tool: 'perfbench', args: ['--autoplay-policy=no-user-gesture-required', `--kca-perfbench=${stamp}`] });
 // CPU contention defence: the measuring browser's processes (browser, GPU process, renderers) run at AboveNormal
 // priority, so other agents' work cannot starve the command submission / GPU-process decode during timed windows.
 // Only processes this run started (found by the marker switch on the browser's command line + its descendants).
@@ -261,6 +262,11 @@ function bootClean(a, b, N = 1000) {
 
 const calKey = (info) => (info.renderer || 'gpu').replace(/\s+/g, ' ').slice(0, 120);
 let calSeen = {}, cpuSeen = {};
+// Target hardware = the user's GTX 1650 Ti laptop. On any other GPU every estimate is also converted to "≈1650 Ti ms"
+// with the calibration kernels' ratio (est × ref calIdle / this calIdle); JS times are normalised to the laptop's CPU
+// kernel the same way. PB_REF_GPU (a calib key substring) overrides the reference.
+const REF_KEY = Object.keys(calib).find((k) => k.includes(process.env.PB_REF_GPU || '1650')) || Object.keys(calib)[0];
+let runKey = null;
 for (let rep = 0; rep < REPEAT; rep++) {
   for (const quality of QUALS) {
     for (const stage of STAGES) {
@@ -269,7 +275,7 @@ for (let rep = 0; rep < REPEAT; rep++) {
       try {
         for (const t of targets) { const P = await openPage(t, stage, quality); pages.push(P); log(`  ${t.label} ready in ${P.loadS.toFixed(0)} s (${P.info.renderer}; ${P.info.boosted} processes AboveNormal)`); }
       } catch (e) { log('  LOAD FAILED', e.message.split('\n')[0]); for (const P of pages) await P.ctx.close(); results.runs.push({ rep, stage, quality, error: 'load: ' + e.message.slice(0, 300) }); continue; }
-      const key = calKey(pages[0].info); const calIdle = calib[key] ? calib[key].calIdleMs : null;
+      const key = calKey(pages[0].info); runKey = key; const calIdle = calib[key] ? calib[key].calIdleMs : null;
       let retries = Number(opt.retry ?? 1);
       for (let pi = 0; pi < PHASES.length; pi++) {
         const phase = PHASES[pi];
@@ -388,10 +394,15 @@ for (const k in calSeen) {
   if (!calib[k] || !calib[k].calIdleMs || opt.calibrate) { calib[k] = { ...(calib[k] || {}), calIdleMs: r2(calSeen[k], 4), date: new Date().toISOString() }; log('calibration', k, '→', calib[k].calIdleMs, 'ms/draw'); }
 }
 for (const k in cpuSeen) { calib[k] = calib[k] || {}; if (!calib[k].cpuCalIdleMs || opt.calibrate) calib[k].cpuCalIdleMs = r2(cpuSeen[k], 3); }
-for (const r of results.runs) { const k = Object.keys(calib)[0]; const cI = k && calib[k].cpuCalIdleMs; if (r.slices && r.cpuCal && cI && r.slices.maxNorm == null) { const f = cI / r.cpuCal; r.slices.cpuFactor = r2(1 / f, 2); r.slices.maxNorm = r2(r.slices.max * f, 1); r.slices.p50Norm = r2(r.slices.p50 * f, 1); } }
+for (const r of results.runs) { const k = REF_KEY; const cI = k && calib[k].cpuCalIdleMs; if (r.slices && r.cpuCal && cI && r.slices.maxNorm == null) { const f = cI / r.cpuCal; r.slices.cpuFactor = r2(1 / f, 2); r.slices.maxNorm = r2(r.slices.max * f, 1); r.slices.p50Norm = r2(r.slices.p50 * f, 1); } }
 fs.writeFileSync(CALF, JSON.stringify(calib, null, 1));
 // recompute estIdle with the (possibly new) calibration where missing
-for (const r of results.runs) { if (r.gpu && r.gpu.estIdleMs == null) { const k = Object.keys(calib)[0]; if (k) r.gpu.estIdleMs = r2(r.gpu.ratio * calib[k].calIdleMs); } }
+for (const r of results.runs) { if (r.gpu && r.gpu.estIdleMs == null) { const k = runKey || REF_KEY; if (k && calib[k]) r.gpu.estIdleMs = r2(r.gpu.ratio * calib[k].calIdleMs); } }
+// ≈1650 Ti ms (the perf target): same as estIdleMs when measuring on the laptop itself
+const refScale = REF_KEY && runKey && calib[REF_KEY] && calib[runKey] && calib[runKey].calIdleMs ? calib[REF_KEY].calIdleMs / calib[runKey].calIdleMs : null;
+for (const r of results.runs) { if (r.gpu && r.gpu.estIdleMs != null && refScale) r.gpu.estRefMs = r2(r.gpu.estIdleMs * refScale); }
+results.meta.reference = { gpu: REF_KEY, scale: refScale && r2(refScale, 3) };
+if (refScale && runKey !== REF_KEY) log(`≈1650 Ti ms = est × ${r2(refScale, 3)} (calibration kernels: ${calib[REF_KEY].calIdleMs} / ${calib[runKey].calIdleMs} ms/draw)`);
 
 // ------------------------------------------------------------------ summary
 const rows = results.runs.filter((r) => !r.error);
@@ -400,8 +411,8 @@ for (const r of rows) { const k = `${r.quality}|${r.stage}|${r.phase}|${r.target
 const md = [];
 md.push(`# perfbench ${results.meta.date} · git ${results.meta.git}${results.meta.dirty ? '+dirty' : ''} · ${VW}x${VH} · ${PLAYERS.join('+')} · ${SAMPLES}×${FRAMES} GPU samples`);
 md.push('');
-md.push('| q | stage | phase | tgt | est GPU ms (clean n) | ratio (CV) | calls | tris k | passPx 1080p | od mean/p95/max (T mean) | JS p50/max ms (idle-norm) | alloc KB/f | new prog | A/B cand/base [95% CI] |');
-md.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+md.push('| q | stage | phase | tgt | est GPU ms (clean n) | ≈1650 Ti ms | ratio (CV) | calls | tris k | passPx 1080p | od mean/p95/max (T mean) | JS p50/max ms (1650-laptop CPU norm) | alloc KB/f | new prog | A/B cand/base [95% CI] |');
+md.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
 const med = (a) => q(a, 0.5);
 for (const [k, rs] of groups) {
   const [quality, stage, phase, target] = k.split('|');
@@ -409,7 +420,7 @@ for (const [k, rs] of groups) {
   const c = rs[0].census || {}, o = rs.map((r) => r.overdraw).filter(Boolean);
   const cv = cvOf(ratios);
   const ab = rs.map((r) => r.ab).filter(Boolean);
-  md.push(`| ${quality} | ${stage} | ${phase} | ${target} | ${r2(med(est))}${est.length > 1 ? ` (CV ${((cvOf(est) || 0) * 100).toFixed(1)}%)` : ''} ${rs.map((r) => (r.gpu ? (r.gpu.method === 'clean' ? r.gpu.nClean : r.gpu.method === 'stable' ? 's' + (r.gpu.nClean + r.gpu.nStable) : r.gpu.method === 'few' ? 'f' + r.gpu.nClean : 'noisy') : '-')).join('/')} | ${r2(med(ratios), 3)}${cv != null ? ` (${(cv * 100).toFixed(1)}%)` : ''} | ${c.calls} | ${Math.round((c.triangles || 0) / 1000)} | ${c.passPixels1080} | ${o.length ? `${r2(med(o.map((x) => x.mean)))}/${med(o.map((x) => x.p95))}/${med(o.map((x) => x.max))} (${r2(med(o.map((x) => x.transparent)))})` : '-'} | ${r2(med(rs.map((r) => r.slices && (r.slices.p50Norm ?? r.slices.p50))), 1)}/${r2(Math.max(...rs.map((r) => (r.slices ? (r.slices.maxNorm ?? r.slices.max) : 0))), 0)} | ${r2(med(rs.map((r) => r.alloc && r.alloc.kbPerFrame)), 0)} | ${Math.max(...rs.map((r) => (r.newPrograms ? r.newPrograms.length : 0)))} | ${ab.length ? ab.map((x) => `${x.ratio} [${x.lo}, ${x.hi}]`).join(' ; ') : ''} |`);
+  md.push(`| ${quality} | ${stage} | ${phase} | ${target} | ${r2(med(est))}${est.length > 1 ? ` (CV ${((cvOf(est) || 0) * 100).toFixed(1)}%)` : ''} ${rs.map((r) => (r.gpu ? (r.gpu.method === 'clean' ? r.gpu.nClean : r.gpu.method === 'stable' ? 's' + (r.gpu.nClean + r.gpu.nStable) : r.gpu.method === 'few' ? 'f' + r.gpu.nClean : 'noisy') : '-')).join('/')} | ${r2(med(rs.map((r) => r.gpu && r.gpu.estRefMs)))} | ${r2(med(ratios), 3)}${cv != null ? ` (${(cv * 100).toFixed(1)}%)` : ''} | ${c.calls} | ${Math.round((c.triangles || 0) / 1000)} | ${c.passPixels1080} | ${o.length ? `${r2(med(o.map((x) => x.mean)))}/${med(o.map((x) => x.p95))}/${med(o.map((x) => x.max))} (${r2(med(o.map((x) => x.transparent)))})` : '-'} | ${r2(med(rs.map((r) => r.slices && (r.slices.p50Norm ?? r.slices.p50))), 1)}/${r2(Math.max(...rs.map((r) => (r.slices ? (r.slices.maxNorm ?? r.slices.max) : 0))), 0)} | ${r2(med(rs.map((r) => r.alloc && r.alloc.kbPerFrame)), 0)} | ${Math.max(...rs.map((r) => (r.newPrograms ? r.newPrograms.length : 0)))} | ${ab.length ? ab.map((x) => `${x.ratio} [${x.lo}, ${x.hi}]`).join(' ; ') : ''} |`);
 }
 const errs = results.runs.filter((r) => r.error || (r.errors && r.errors.length));
 if (errs.length) { md.push(''); md.push('Errors:'); for (const r of errs) md.push(`- ${r.stage}/${r.phase}/${r.target}: ${r.error || ''} ${(r.errors || []).slice(0, 3).join(' | ')}`); }

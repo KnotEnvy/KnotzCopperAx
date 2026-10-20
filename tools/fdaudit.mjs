@@ -5,14 +5,15 @@
 // spawn / hit / spell that uses it. Injects a draw wrapper from page start (addInitScript), loads a stage in real time,
 // waits for the prewarm to finish + SETTLE ms, then lists the undrawn programs (name, key tail, owning materials).
 //   node tools/fdaudit.mjs "/?mode=stage&stage=3&p1=brann&bot=1" [settleMs] [--boss]   (--boss also teleports to the boss)
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/browser.mjs';
+import { KCA_HOST } from './lib/platform.mjs';
 import { acquire } from './lib/locks.mjs';
 
 const url = process.argv[2] || '/?mode=stage&stage=3&p1=brann&bot=1';
 const settle = Number(process.argv[3] || 3000);
 const boss = process.argv.includes('--boss');
-const release = await acquire('capture', { slots: Number(process.env.KCA_CAPTURE_SLOTS || 3), info: { what: 'fdaudit ' + url, owner: 'perf-1650' } });
-const browser = await chromium.launch({ headless: true, channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+const release = await acquire('capture', { slots: Number(process.env.KCA_CAPTURE_SLOTS || 6), info: { what: 'fdaudit ' + url, owner: 'perf-1650' } });
+const browser = await launchBrowser({ tool: 'fdaudit', args: ['--autoplay-policy=no-user-gesture-required'] });
 try {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
   await ctx.route(/\/@vite\/client(\?.*)?$/, (route) => route.fulfill({ contentType: 'application/javascript', body: 'const hot=()=>({data:{},accept(){},acceptExports(){},dispose(){},prune(){},decline(){},invalidate(){},on(){},off(){},send(){}});export const createHotContext=hot;export function updateStyle(){}export function removeStyle(){}export function injectQuery(u){return u}export class ErrorOverlay extends HTMLElement{}export default {};' }));
@@ -39,7 +40,7 @@ try {
       };
     }
   });
-  await page.goto((url.startsWith('http') ? '' : 'http://127.0.0.1:5173') + url, { waitUntil: 'domcontentloaded', timeout: 300000 });
+  await page.goto((url.startsWith('http') ? '' : KCA_HOST) + url, { waitUntil: 'domcontentloaded', timeout: 300000 });
   await page.waitForFunction(() => window.__KCA && window.__KCA.ready, null, { timeout: 300000 });
   await page.evaluate(() => window.__KCA.ready);
   await page.waitForTimeout(settle);

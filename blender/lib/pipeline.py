@@ -32,6 +32,10 @@ def setup_cycles(device="AUTO", samples=16):
     """Pick OPTIX > CUDA > CPU (or the requested one). Returns the device type actually used."""
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
+    # tools/blender-run.mjs sets KCA_CYCLES_DEVICE per machine (WSL2: CUDA, because OptiX lists the GPU there but
+    # can't create a context). An explicit --device OPTIX/CUDA/CPU from the caller still wins.
+    if device in ("AUTO", "GPU") and os.environ.get("KCA_CYCLES_DEVICE"):
+        device = os.environ["KCA_CYCLES_DEVICE"].upper()
     chosen = "CPU"
     try:
         prefs = bpy.context.preferences.addons["cycles"].preferences

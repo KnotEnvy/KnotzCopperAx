@@ -1,10 +1,19 @@
 # PERF — measuring performance on a machine that is never quiet
 
 Owner: perf-1650. Target hardware: the dev laptop's **GTX 1650 Ti (4 GB), 1920×1080, High preset at 60 fps with no
-hitches**, plus a Low preset. This machine always has other agents' headless Edge, Blender builds and other apps
-running, so **wall-clock fps is not a measurement here**. Every perf claim has to come from `tools/perfbench.mjs`,
+hitches**, plus a Low preset. Since 2026-10-20 development runs on a much faster machine (WSL2, RTX 5070), so raw
+ms there are ~10× lower than on the target: read the **≈1650 Ti ms** column (§0). The machine also runs other agents'
+browsers, Blender builds and other apps, so **wall-clock fps is not a measurement here**. Every perf claim has to come from `tools/perfbench.mjs`,
 which reports numbers that don't change much with background load. `/?mode=bench` is the human-facing,
 wall-clock check you can run on a real headed browser.
+
+## 0. Measuring for the 1650 Ti from another GPU
+`tools/perfbench.calib.json` stores the calibration kernel's idle ms per GPU (1650 Ti: 1.379 ms/draw; RTX 5070 under
+WSL2: 0.144). perfbench multiplies every estimate by their ratio (≈9.58) and reports it as **≈1650 Ti ms**; JS slice
+times are normalised to the laptop's CPU kernel the same way. Check (2026-10-20): stage 1 worst phase ≈8.8 ms
+(laptop measured 9.22), stage 5 boss ≈9.96 ms (laptop 10.75), so the conversion is within ~10 % and slightly
+optimistic. The deterministic budgets (calls, triangles, pass pixels, overdraw, programs) are hardware-independent and
+still the primary gate; confirm on the real laptop before calling a perf item done.
 
 ## 1. The rules
 
@@ -33,13 +42,14 @@ node tools/perfbench.mjs --stages 1 --phases combat --no-gpu --od-mats combat --
 
 It builds a production bundle into `public/_bench/<name>` (`tools/perfbench.vite.mjs`: base `./`, `public/` is NOT
 copied; `cand` = working tree, `<sha>` = a git baseline built from a worktree) and opens it as
-`http://127.0.0.1:5173/_bench/<name>/index.html` on the ONE shared dev server — **perfbench starts no servers**
+`http://127.0.0.1:5190/_bench/<name>/index.html` on the ONE shared dev server — **perfbench starts no servers**
 (ARCHITECTURE §0 rule 8). The bench browser fulfils `/_bench/<name>/*` from the build directory (exact production
-bytes) and forwards every other `/_bench/<name>/<path>` to `:5173/<path>` (public assets). This routing is required:
+bytes) and forwards every other `/_bench/<name>/<path>` to `:5190/<path>` (public assets). This routing is required:
 Vite's dev server only serves public files it saw at startup (its watcher ignores `_bench`), so a build made after the
 server started falls through to the SPA index.html — i.e. silently the DEV app. The browser holds one of the 2
 machine-wide capture slots (`tools/lib/locks.mjs`) for the whole run, and a page / GPU-process crash re-opens the
-pages and retries that phase once (`--retry`). It drives headless Edge on the real GPU (ANGLE/D3D11). It
+pages and retries that phase once (`--retry`). It drives a GPU browser through `tools/lib/browser.mjs` (WSL2: headed
+Chromium on the hidden Xvfb display → ANGLE/OpenGL → D3D12 → the real GPU; Windows: headless Edge, ANGLE/D3D11). It
 uses the **manual clock** (`__KCA.setManualClock`) and fixed seeds (`mode=stage&bot=1`, heroes Brann + Seraphine),
 and it runs **`drs=0`**, so every run renders the same frames at native resolution. The in-page kit
 (`tools/perfbench.page.js`) only touches long-lived engine internals, so the same kit also measures old baselines.
@@ -144,7 +154,7 @@ when the bot's fight plays out the same (S1 cast rep 3 differed by one spell hit
 stable tier is now ranked below few and treated as an upper bound.
 
 ## 5. In-game benchmark (for the human)
-`http://127.0.0.1:5173/?mode=bench` (options `&stages=1,2,3,4,5&secs=14&p1=brann&quality=low|high`). A real-time
+`http://127.0.0.1:5190/?mode=bench` (options `&stages=1,2,3,4,5&secs=14&p1=brann&quality=low|high`). A real-time
 bot run of each stage with the shipped frame loop, DRS and pacing: 14 s of combat, then a top-tier spell (4 s),
 then the boss arena (intro + 8 s). The `&perf` overlay stays on the whole time. It ends on a results card with per-stage
 **median / 1 %-low frame time**, the preset, the internal resolution and the DRS scale. Press R or click to run again.
@@ -201,7 +211,7 @@ itself blocked 8.3 s and 14 ms of JS — the GPU process / OS starved by the nei
    uniform upload ≈ 26 %). Levers for the next round: merge static env meshes per material (stage owners), fewer shadow casters,
    batch the IK `setWQ` subtree updates (`RigPost._rot`: ~30 force-updates/frame), drop the pre-pass when the frame is CPU-bound.
 
-Diagnosis tools (r4): `texleak.mjs`, `stagemem.mjs`, `vramcensus.mjs` (GPU-process dedicated MB via the Windows counter + texture census),
+Diagnosis tools (r4): `texleak.mjs`, `stagemem.mjs`, `vramcensus.mjs` (GPU-process dedicated MB via the Windows counter — whole-GPU MB from nvidia-smi on Linux — + texture census),
 `glerrors.mjs` / `tools/glboot.mjs`, `tools/fdaudit.mjs` (linked-but-undrawn programs after the prewarm; `--boss [--cast]`; `--warmmount`),
 `glcount.mjs` (GL calls per frame by function), `mwcount.mjs`, `bosscpu.mjs` (env `BC_SMALL=320x180` = CPU-only A/B), `bossprof.mjs`
 (V8 profile per subtree — unpaced manual-clock loops show GPU backpressure as `uniformMatrix4fv` self time, use BC_SMALL),

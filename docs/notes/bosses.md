@@ -185,11 +185,11 @@ src/anim/clips/boss_*.js · blender/build_boss_*.py · public/assets/models/boss
   s1/s5 fine. Occluders now fade to 0 then hide. Halberds DONE (boss_captain_halberd_patina/oxide.glb, 3200 tris).
   perfbench --baseline HEAD --stages 3,4,5 --phases boss: cand est 10.1 / 23.8 / 14.2 ms vs HEAD 12.5 / 45.9 / 18.9
   (no regression; cand includes other agents' uncommitted perf work; s4 over budget is the perf item's).
-- S6 (2026-09-27, round 4 resumed after crash; shared :5173 only, Blender via tools/blender-run.mjs): old killed log →
+- S6 (2026-09-27, round 4 resumed after crash; shared :5190 only, Blender via tools/blender-run.mjs): old killed log →
   blender/out/boss/captains_build_killed.log; captains BODY med build re-run (log blender/out/boss/captains_build.log).
   r7/pre s2 (views 1): without the body GLBs captains render as grey MANNEQUIN fallback (halberds OK) — build is a
   must. s2 dom: ratio 1.72, vis 0.99, stageOcc 0.002, fx 0.32–0.64 after the ~1 s entrance walk-in. Runner:
-  scratchpad dom.sh <tag> <stages> (sequential, :5173, out progress/shots/bosses/r7/<tag>).
+  scratchpad dom.sh <tag> <stages> (sequential, :5190, out progress/shots/bosses/r7/<tag>).
   S6 build timeline (busy machine): start 23:36, HI done ~01:25, LO/skin/UV ~02:08, EMIT bakes from ~02:20 (~2 min each, 23+ at 03:27).
 - S6 checkpoint A: boss_captain_patina.glb DONE (3.8 MB, 18970 tris, 8568 s on busy machine). In-stage look r7/look_patina/t14 (views 2): crimson crest + iron wing-fins + mantle/cape + flanged pauldrons + halberd read as boss-grade, clearly taller than Brann; 0 page errors. Oxide baking (ETA ~2 h).
 - S6 checkpoint B: boss_captain_oxide.glb DONE (3.4 MB, 18944 tris); total build 21492 s; Blender exited 0, lock free.

@@ -90,6 +90,7 @@ export async function acquire(name, { slots = 1, info = {}, pollMs = 3000, waitM
           };
           process.once('exit', release);
           for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) process.once(sig, () => { release(); process.exit(130); });
+          release.slot = i;
           return release;
         }
       }

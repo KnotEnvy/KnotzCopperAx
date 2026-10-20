@@ -1,10 +1,10 @@
 // perf-1650 r4: hold EVERY other capture slot so a real-time measurement runs with no other headless game on the
-// shared 4 GB GPU. capture.mjs already holds one slot; this takes the remaining (KCA_CAPTURE_SLOTS − 1), waiting for
+// shared GPU. capture.mjs already holds one slot; this takes the remaining (KCA_CAPTURE_SLOTS − 1), waiting for
 // the other agents' captures to finish (max PB_EXCL_WAIT s per slot, default 900). Returns release() or null on failure.
 import { acquire, claimPriority } from './locks.mjs';
 
 export async function takeOtherSlots(what = 'exclusive') {
-  const slots = Number(process.env.KCA_CAPTURE_SLOTS || 3), rel = [];
+  const slots = Number(process.env.KCA_CAPTURE_SLOTS || 6), rel = [];
   let unclaim = null;
   try {
     // priority claim: other captures started from now on leave the free slots to us, so the running ones drain

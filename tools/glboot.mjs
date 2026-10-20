@@ -3,13 +3,14 @@
 // can hook anything). Injects a getError() check after every draw call (via addInitScript on the WebGL2 prototype),
 // records the JS stack of the first N failing draws, then prints them grouped by app frames.
 //   node tools/glboot.mjs "/?mode=stage&stage=1&p1=brann&bot=1" [extraWaitMs]
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/browser.mjs';
+import { KCA_HOST } from './lib/platform.mjs';
 import { acquire } from './lib/locks.mjs';
 
 const url = process.argv[2] || '/?mode=stage&stage=1&p1=brann&bot=1';
 const extra = Number(process.argv[3] || 4000);
-const release = await acquire('capture', { slots: Number(process.env.KCA_CAPTURE_SLOTS || 3), info: { what: 'glboot ' + url, owner: 'perf-1650' } });
-const browser = await chromium.launch({ headless: true, channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const release = await acquire('capture', { slots: Number(process.env.KCA_CAPTURE_SLOTS || 6), info: { what: 'glboot ' + url, owner: 'perf-1650' } });
+const browser = await launchBrowser({ tool: 'glboot', args: [] });
 try {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
   await ctx.route(/\/@vite\/client(\?.*)?$/, (route) => route.fulfill({ contentType: 'application/javascript', body: 'const hot=()=>({data:{},accept(){},acceptExports(){},dispose(){},prune(){},decline(){},invalidate(){},on(){},off(){},send(){}});export const createHotContext=hot;export function updateStyle(){}export function removeStyle(){}export function injectQuery(u){return u}export class ErrorOverlay extends HTMLElement{}export default {};' }));
@@ -51,7 +52,7 @@ try {
       };
     }
   });
-  await page.goto((url.startsWith('http') ? '' : 'http://127.0.0.1:5173') + url, { waitUntil: 'domcontentloaded', timeout: 300000 });
+  await page.goto((url.startsWith('http') ? '' : KCA_HOST) + url, { waitUntil: 'domcontentloaded', timeout: 300000 });
   await page.waitForFunction(() => window.__KCA && window.__KCA.ready, null, { timeout: 300000 });
   await page.evaluate(() => window.__KCA.ready);
   await page.waitForTimeout(extra);

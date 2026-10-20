@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "KnotzCopperAx — a 3D fantasy beat-em-up in Three.js, spiritual successor to Golden Axe",
   "scripts": {
-    "dev": "vite --port 5173 --strictPort --host 127.0.0.1",
+    "dev": "vite --port 5190 --strictPort --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --port 4173",
     "capture": "node tools/capture.mjs",

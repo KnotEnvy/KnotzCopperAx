@@ -46,7 +46,7 @@ Shared: src/game/Flow.js (owned by chapter1-integration this wave) — minimal h
   → pinned on the clearing, view x ≈ ±5.5, thieves measured 15–16% of frame height anywhere in the ring.
   thief.js camp kicks: fan of high arcs (vy 6.8–8.2, delay 40+4i), pot/meat model ×1.4, glint trail while airborne (camp.js),
   burst = glow pop + ground ring + burlap splinters/clods + 26 sparkles + shake 0.16 + punch.
-  Probe (shared :5173, scratchpad camp_r5.mjs): 2P camp3 bot: 5 stolen / 14+8 recovered, meat 1+3, 0 MAGIC_CAST, dramas 0,
+  Probe (shared :5190, scratchpad camp_r5.mjs): 2P camp3 bot: 5 stolen / 14+8 recovered, meat 1+3, 0 MAGIC_CAST, dramas 0,
   locked restored after clear, 0 errors. Tmp shots progress/tmp/bonus-camp-r5/{p1,p2}.
 - [r5 ckpt 2 / session end] Post-crash resume: reviewed r5 probe output (no rerun needed). 1P camp2 bot: 3 stolen / 10 recovered / meat 3,
   THIEVES CAUGHT; 2P camp3: 5 stolen / 14+8 recovered. Sheets: no spell set pieces in any tile, thieves + sacks + pot arcs readable,
@@ -96,7 +96,7 @@ Shared: src/game/Flow.js (owned by chapter1-integration this wave) — minimal h
   emissive lives only in rune / gem / faint shoulder-neck gradient. Atlas cold build ≈ 0.4 s pot + 0.16 s meat on the busy machine (once per
   session, at prefetch). Probes (scratchpad): pickups_close/arc/final2.mjs (stage 1 stills), stage_kick.mjs (thief kicked, blue + green),
   camp_r8.mjs (camp burst frames). Tmp shots progress/tmp/bonus-camp-r8/{a1..a3,c1,c2,k1,f1,f2}.
-- [r8 ckpt 2 / session end] Verified (shared :5173, headless Edge): stage 1 stills dist / mid (2x) / close pots+roast / scoop burst frames;
+- [r8 ckpt 2 / session end] Verified (shared :5190, headless Edge): stage 1 stills dist / mid (2x) / close pots+roast / scoop burst frames;
   thief kicked in stage 1 (blue = pots, green = meat) sheet + settled close-up; camp 1P (gorrim camp 2 bot) and 2P (gorrim+brann camp 3 bot)
   hunt clips + sheets + loot stills + tally — 0 page/console errors everywhere (a "toNonIndexed already non-indexed" three warning comes from
   other modules, not the pickups). Camp 2P: 10+8 pots recovered, 1+4 meat, draws ≤ 96 (r7 ≤ 88: +2 per live pot — mesh + halo), tris ≤ 0.57M;

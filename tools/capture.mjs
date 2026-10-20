@@ -1,15 +1,16 @@
 #!/usr/bin/env node
-// KnotzCopperAx capture tool — drives the REAL running game in headless Edge (GPU/ANGLE D3D11)
+// KnotzCopperAx capture tool — drives the REAL running game in a GPU browser (tools/lib/browser.mjs: Chromium on a hidden
+// X display on Linux/WSL2, headless Edge on Windows)
 // and produces screenshots, frame sequences, contact sheets and short MP4 clips.
 //
-// Usage examples (dev server must be running on http://127.0.0.1:5173 — `npm run dev`):
+// Usage examples (dev server must be running on http://127.0.0.1:5190 — `npm run dev`):
 //   node tools/capture.mjs --url "/?mode=showcase&what=hero&id=brann" --out progress/shots/hero-brann/r1
 //   node tools/capture.mjs --url "/?mode=stage&stage=1&p1=brann&bot=1" --out progress/shots/stage1/r1 --frames 90 --step 33 --every 1 --mp4 --sheet
 //   node tools/capture.mjs --url "/?mode=showcase&what=hero&id=gorrim" --scenario tools/scenarios/combo.mjs --out ...
 //
 // Options:
 //   --url <path|full url>   page to open (relative paths are resolved against --host)
-//   --host <origin>         default http://127.0.0.1:5173
+//   --host <origin>         default http://127.0.0.1:5190
 //   --out <dir>             output directory (created). Files: shot.png, frame_000.png..., sheet.png, clip.mp4, report.json
 //   --size WxH              viewport, default 1600x900
 //   --warm <ms>             game-time to advance before the first capture (default 500)
@@ -33,7 +34,8 @@
 // Exit code 0 on success; non-zero if the page failed to become ready. Page errors are listed in report.json
 // and printed to stdout — ALWAYS read them.
 
-import { chromium } from 'playwright';
+import { launchBrowser, gpuRenderer, isSoftwareRenderer } from './lib/browser.mjs';
+import { KCA_HOST } from './lib/platform.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -50,7 +52,7 @@ for (let i = 0; i < argv.length; i++) {
   else { opt[k] = nxt; i++; }
 }
 
-const host = opt.host || 'http://127.0.0.1:5173';
+const host = opt.host || KCA_HOST;
 let url = opt.url || '/';
 if (!/^https?:/.test(url)) url = host.replace(/\/$/, '') + (url.startsWith('/') ? url : '/' + url);
 const realtime = !!opt.realtime;
@@ -69,22 +71,20 @@ const every = Number(opt.every || (nFrames > 12 ? Math.ceil(nFrames / 12) : 1));
 const report = { url, outDir, size: [W, H], consoleErrors: [], pageErrors: [], warnings: [], files: [], info: null, ok: false };
 const t0 = Date.now();
 
-// Machine-wide cap on concurrent headless browsers (the shared laptop crashes when they pile up).
-// KCA_CAPTURE_SLOTS overrides (default 2). Queued captures wait for a free slot.
+// Machine-wide cap on concurrent capture browsers. KCA_CAPTURE_SLOTS overrides (default 6). Queued captures wait for a free slot.
 const { acquire, claimPriority } = await import('./lib/locks.mjs');
 // KCA_EXCLUSIVE=1 (perf-1650): claim priority first so other captures leave the free slots to this run (see lib/locks.mjs)
 if (process.env.KCA_EXCLUSIVE === '1') await claimPriority('capture', { info: { what: 'exclusive ' + url.slice(0, 100), owner: 'perf-1650' } });
-const releaseSlot = await acquire('capture', { slots: Number(process.env.KCA_CAPTURE_SLOTS || 3), info: { what: url.slice(0, 120) } });
-const browser = await chromium.launch({
-  headless: true,
-  channel: 'msedge',
-  args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
+const releaseSlot = await acquire('capture', { slots: Number(process.env.KCA_CAPTURE_SLOTS || 6), info: { what: url.slice(0, 120) } });
+const browser = await launchBrowser({
+  tool: 'capture',
+  args: ['--autoplay-policy=no-user-gesture-required',
     // KCA_UNCAP=1 (perf-1650): no vsync / no rAF cap → frame time = real GPU/CPU throughput (A/B cost tables; use &fpscap=0)
     ...(process.env.KCA_UNCAP === '1' ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : [])],
 });
 const context = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
 // Shared-server safety: by default, replace Vite's HMR client with an inert stub. Other agents' saves then can't
-// hot-reload this page mid-capture, so everyone can share the one dev server on :5173 instead of private servers.
+// hot-reload this page mid-capture, so everyone can share the one dev server on :5190 instead of private servers.
 // CSS still works (updateStyle injects <style>). Pass --hmr to keep live reload.
 if (!opt.hmr) {
   await context.route(/\/@vite\/client(\?.*)?$/, (route) => route.fulfill({
@@ -100,6 +100,9 @@ export default {};`,
   }));
 }
 const page = await context.newPage();
+// A CPU fallback renderer makes every frame and number wrong: fail loudly instead of producing plausible-looking output.
+report.gpu = await gpuRenderer(page);
+if (isSoftwareRenderer(report.gpu)) report.pageErrors.push('SOFTWARE RENDERER (no GPU): ' + report.gpu + ' — run node tools/doctor.mjs');
 page.on('console', (m) => {
   const t = m.type();
   if (t === 'error') report.consoleErrors.push(m.text().slice(0, 800));
@@ -113,7 +116,7 @@ async function finish(code) {
   report.seconds = (Date.now() - t0) / 1000;
   report.ok = code === 0;
   fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(report, null, 2));
-  console.log(JSON.stringify({ ok: report.ok, outDir, files: report.files, pageErrors: report.pageErrors, consoleErrors: report.consoleErrors.slice(0, 15), info: report.info, seconds: report.seconds }, null, 2));
+  console.log(JSON.stringify({ ok: report.ok, outDir, gpu: report.gpu, files: report.files, pageErrors: report.pageErrors, consoleErrors: report.consoleErrors.slice(0, 15), info: report.info, seconds: report.seconds }, null, 2));
   try { await browser.close(); } catch {}
   releaseSlot();
   process.exit(code);

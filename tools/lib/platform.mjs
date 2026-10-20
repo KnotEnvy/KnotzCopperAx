@@ -1,0 +1,48 @@
+// Machine facts shared by the tools: which OS, where Blender lives, and the environment GPU programs need.
+// Supported: Linux on WSL2 (main dev box), native Linux, and Windows (the original laptop).
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+
+// The project's dev server. Its own port (not Vite's default 5173), because other projects on this machine use 5173.
+export const KCA_PORT = Number(process.env.KCA_PORT || 5190);
+export const KCA_HOST = process.env.KCA_HOST || `http://127.0.0.1:${KCA_PORT}`;
+
+export const IS_WIN = process.platform === 'win32';
+export const IS_WSL = process.platform === 'linux' && (!!process.env.WSL_DISTRO_NAME || fs.existsSync('/dev/dxg'));
+
+/** Extra shared-library dirs for GPU programs: WSL's NVIDIA/D3D12 libs, plus Chromium's system libs if they were
+ * unpacked without root (see tools/doctor.mjs). */
+export function gpuLibDirs() {
+  const dirs = [];
+  if (IS_WSL && fs.existsSync('/usr/lib/wsl/lib')) dirs.push('/usr/lib/wsl/lib');
+  const local = path.join(os.homedir(), '.local/kca-chromium-libs/root/usr/lib/x86_64-linux-gnu');
+  if (fs.existsSync(local)) dirs.push(local);
+  return dirs;
+}
+export function withLibPath(env = process.env) {
+  const dirs = gpuLibDirs();
+  if (!dirs.length) return { ...env };
+  return { ...env, LD_LIBRARY_PATH: [...dirs, env.LD_LIBRARY_PATH].filter(Boolean).join(':') };
+}
+
+/** Blender executable: $BLENDER_EXE, else the standard install for this OS. */
+export function blenderExe() {
+  if (process.env.BLENDER_EXE) return process.env.BLENDER_EXE;
+  if (IS_WIN) return 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe';
+  const local = path.join(os.homedir(), '.local/opt/blender-5.2.1-linux-x64/blender');
+  return fs.existsSync(local) ? local : 'blender';
+}
+
+/** PIDs of every running Blender on this machine (ours or not). */
+export function runningBlenders() {
+  try {
+    if (IS_WIN) {
+      const out = execFileSync('tasklist', ['/FI', 'IMAGENAME eq blender.exe', '/FO', 'CSV', '/NH'], { encoding: 'utf8', windowsHide: true });
+      return out.split(/\r?\n/).filter((l) => /blender\.exe/i.test(l)).map((l) => Number(l.split('","')[1]));
+    }
+    // -x: exact process name, so editors with "blender" in a path don't count
+    return execFileSync('pgrep', ['-x', 'blender'], { encoding: 'utf8' }).split(/\s+/).filter(Boolean).map(Number);
+  } catch { return []; } // pgrep exits 1 when nothing matches
+}

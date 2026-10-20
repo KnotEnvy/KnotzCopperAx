@@ -9,6 +9,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export function gpuProcessMB(pid) {
+  if (process.platform !== 'win32') { // no per-process counter on Linux/WSL2: report whole-GPU usage instead
+    const r = spawnSync('nvidia-smi', ['--query-gpu=memory.used,memory.total', '--format=csv,noheader,nounits'], { encoding: 'utf8' });
+    const [used, total] = String(r.stdout || '').trim().split(/,\s*/);
+    return used ? `gpuTotalUsed=${used}MB/${total}MB (whole GPU, all processes)` : '';
+  }
   const r = spawnSync('powershell', ['-NoProfile', '-Command', `$c = Get-Counter '\\GPU Process Memory(pid_${pid}_*)\\Dedicated Usage','\\GPU Process Memory(pid_${pid}_*)\\Shared Usage' -ErrorAction SilentlyContinue; ($c.CounterSamples | ForEach-Object { $_.Path.Split('\\')[-1] + '=' + [int]($_.CookedValue/1MB) }) -join ' '`], { encoding: 'utf8' });
   return (r.stdout || '').trim();
 }

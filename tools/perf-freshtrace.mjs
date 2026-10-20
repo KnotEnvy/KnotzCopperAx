@@ -4,20 +4,21 @@
 //   node tools/perf-freshtrace.mjs --url "/?mode=bench&stages=1" --out progress/tmp/perf/r4/f1 [--until cast] [--secs 90]
 // Writes fresh.json: kept slices (≥ 15 ms, or names matching KEEP) with thread names + ms relative to page timeOrigin,
 // and the bench results; prints each bench spike ≥ 150 ms with the GPU-process / renderer slices inside it.
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/browser.mjs';
+import { KCA_HOST } from './lib/platform.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { acquire } from './lib/locks.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
-const url = new URL(arg('url', '/?mode=bench&stages=1'), 'http://127.0.0.1:5173').href;
+const url = new URL(arg('url', '/?mode=bench&stages=1'), KCA_HOST).href;
 const out = path.resolve(arg('out', 'progress/tmp/perf/fresh')); fs.mkdirSync(out, { recursive: true });
 const until = arg('until', 'cast'), secs = Number(arg('secs', 120));
 const KEEP = /^(Paint|PaintImage|Decode Image|ImageDecodeTask|RasterTask|Commit|UpdateLayoutTree|Layout|RasterDecoderImpl::DoEndRasterCHROMIUM|D3DCompile|GetPixelExecutableTask::run|GetVertexExecutableTask::run|Program::MainLinkLoadEvent::wait|FireAnimationFrame|ProxyMain::BeginMainFrame)$/;
 const CATS = 'toplevel,devtools.timeline,disabled-by-default-devtools.timeline,disabled-by-default-v8.gc,gpu,gpu.angle,blink.user_timing,benchmark';
-const SLOTS = Number(process.env.KCA_CAPTURE_SLOTS || 3), rels = [];
+const SLOTS = Number(process.env.KCA_CAPTURE_SLOTS || 6), rels = [];
 for (let i = 0; i < SLOTS; i++) rels.push(await acquire('capture', { slots: SLOTS, info: { what: `perf-freshtrace (${i + 1}/${SLOTS}, exclusive)`, owner: 'perf-1650' } }));
-const browser = await chromium.launch({ headless: true, channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
+const browser = await launchBrowser({ tool: 'perf-freshtrace', args: ['--autoplay-policy=no-user-gesture-required'] });
 try {
   const context = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
   await context.route(/\/@vite\/client(\?.*)?$/, (route) => route.fulfill({ contentType: 'application/javascript', body: `const hot = () => ({ data: {}, accept() {}, acceptExports() {}, dispose() {}, prune() {}, decline() {}, invalidate() {}, on() {}, off() {}, send() {} });

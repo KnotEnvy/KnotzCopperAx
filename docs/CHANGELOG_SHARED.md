@@ -257,3 +257,14 @@
   CPU is contended.
 - `tools/perfbench.mjs` and `tools/perf-freshtrace.mjs` now use the 3 capture slots (perfbench still defaulted to 2 → could exceed the cap).
 - 2026-09-30 enemies-art-3 r2 (Blender tips for other character artists; NO shared files edited, lib untouched): (1) BAKE SPEED: every `bpy.ops.object.bake` call re-syncs the whole Cycles scene, so with N hi-res meshes visible each call costs minutes (synthetic 6.5 M-tri probe: 983 s vs 228 s for 5 calls). `ScopedBaker` in blender/build_enemy_ogre.py (subclass of pipeline.Baker) sets `hide_render` on every HI mesh that is not the job's own for the albedo/prm/normal passes and keeps the tier's whole HI set only for AO; ogre release went from ~6800 s/tier (contended) to ~1700-2400 s/tier. Copy the class if your bake has >4 HI parts. (2) SKINNING: `skin.restrict_adjacent` (ADJ) forbids spine<->upperarm blends; characters whose armpit sits below the chest bone (big lats / tall torso) get a hard weight step there and 20-40 stretched edges in raised-arm clips. Fix without touching lib: `skin.ADJ["spine"] = set(skin.ADJ["spine"]) | {"upperarm_L", "upperarm_R"}` in your build script (process-local). (3) `skin.stretch_report(..., min_len=0.25 / K)` when you build at a reference scale and export scaled by K, so the build QA matches the engine's 0.25 m rule.
+- 2026-10-20 machine port to WSL2 / RTX 5070 (orchestrator; see docs/RESUME.md, ARCHITECTURE §0):
+  - Dev server port 5173 → **5190** (package.json, vite.config.js, .claude/launch.json, all tool defaults via `KCA_HOST` in the new
+    `tools/lib/platform.mjs`, docs). 5173 is another project's server on this machine.
+  - New `tools/lib/browser.mjs` `launchBrowser()` replaces every `chromium.launch({channel:'msedge'})` (capture, perfbench, glboot,
+    fdaudit, perf-freshtrace, audio-render). New `tools/lib/xdisplay.mjs` (shared hidden Xvfb :99) and `tools/doctor.mjs`.
+  - `tools/blender-run.mjs`: Linux Blender, `KCA_BLENDER_SLOTS` (default 2), sets `KCA_CYCLES_DEVICE=CUDA` on WSL2.
+    `blender/lib/pipeline.py` `setup_cycles()`: AUTO/GPU honours `KCA_CYCLES_DEVICE` (additive; explicit --device still wins).
+  - `tools/lib/locks.mjs` `acquire()`: release() carries `.slot` (additive). Capture slots default 3 → 6 everywhere.
+  - `tools/perfbench.mjs`: "≈1650 Ti ms" column (est × ref calIdle / this calIdle); JS normalisation and the estIdle fallback use an
+    explicit reference / this-run calibration key instead of the first key in the file. RTX 5070 calibration added.
+  - `tools/scenarios/vramcensus.mjs` / `calref.mjs`: Linux fallbacks for their Windows-only counters.

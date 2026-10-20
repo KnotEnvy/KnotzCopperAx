@@ -77,7 +77,7 @@ burning keep small/late; salmon-pink instead of blood-red; no cool counter-colou
   r4_f: clip 0% all actors; WCAG 3.0–4.95 except f2 iron marauder 2.82 (partial, Lg .017 near fire).
 - r4 s2 (this session): private server :5211 (5203 = stale server from the cut-off session, left alone).
 - NOTE: vite with watch:null serves STALE transforms (r4_g–i were identical) — must keep the watcher. The auto-mode
-  classifier then blocked (re)starting private servers, so measurements r4_j+ ran on the app's :5173 (retry on HMR).
+  classifier then blocked (re)starting private servers, so measurements r4_j+ ran on the app's :5190 (retry on HMR).
   Orphan vite on :5211 (pid 77280, my scratchpad config) could not be stopped (denied) — harmless, report it.
 - r4 s2 changes: studio reflection now PROCEDURAL in the reflection dir (key-side soft-box + sky band + dark floor,
   roughness blurs to mean, neutral hue) → iron plate reads steel with form, not a flat pale wash; dark-metal F0 floor

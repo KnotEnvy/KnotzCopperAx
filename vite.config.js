@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   server: {
-    port: 5173,
+    port: 5190,
     strictPort: true,
     host: '127.0.0.1',
     // Many agents edit files concurrently; keep the overlay so errors are visible in captures.

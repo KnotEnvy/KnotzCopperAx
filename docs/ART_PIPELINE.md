@@ -12,13 +12,13 @@ No third-party art, no hand-painted files.
 ## 1. Commands
 
 ```bash
-B="/c/Program Files/Blender Foundation/Blender 5.2/blender.exe"          # always -b --factory-startup
-"$B" -b --factory-startup -P blender/build_hero_brann.py -- --preview head   # clay review renders (~20 s)
-"$B" -b --factory-startup -P blender/build_hero_brann.py -- --preview full   # body+gear+hands+kilt+mane (~90 s)
-"$B" -b --factory-startup -P blender/build_hero_brann.py -- --fast --stage skin   # LO meshes + weights + QA only (~2 min)
-"$B" -b --factory-startup -P blender/build_hero_brann.py -- --fast           # whole pipeline, 1024 atlas (~6 min)
-"$B" -b --factory-startup -P blender/build_hero_brann.py                     # release: 2048 atlas, fine bake (~20 min)
-"$B" -b --factory-startup -P blender/build_weapon_grudgebrand.py             # weapon only (~2 min)
+B="node tools/blender-run.mjs --"     # the wrapper (docs/ARCHITECTURE.md §0 rule 5); always -b --factory-startup
+$B -b --factory-startup -P blender/build_hero_brann.py -- --preview head   # clay review renders (~20 s)
+$B -b --factory-startup -P blender/build_hero_brann.py -- --preview full   # body+gear+hands+kilt+mane (~90 s)
+$B -b --factory-startup -P blender/build_hero_brann.py -- --fast --stage skin   # LO meshes + weights + QA only (~2 min)
+$B -b --factory-startup -P blender/build_hero_brann.py -- --fast           # whole pipeline, 1024 atlas (~6 min)
+$B -b --factory-startup -P blender/build_hero_brann.py                     # release: 2048 atlas, fine bake (~20 min)
+$B -b --factory-startup -P blender/build_weapon_grudgebrand.py             # weapon only (~2 min)
 node tools/validate-glb.mjs public/assets/models/hero_brann.glb              # contract validator (exit 1 on FAIL)
 node tools/capture.mjs --url "/tools/viewer.html?model=/assets/models/hero_brann.glb&view=three-quarter" --out <dir>
 node tools/capture.mjs --url "/?mode=showcase&what=hero&id=brann&anim=walk&nocache" --frames 24 --step 50 --sheet --out <dir>

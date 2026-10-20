@@ -3,19 +3,20 @@
 // OfflineAudioContext inside headless Edge (the audio showcase's render API), then writes WAVs, loudness/peak analysis
 // (sample peak, BS.1770 K-weighted integrated LUFS, short-term max, crest) and waveform + spectrogram contact sheets.
 //
-//   node tools/audio-render.mjs [--host http://127.0.0.1:5173] [--out progress/audio/r1] [--only sfx|music] [--jobs sfx_hits,music_title] [--timeout 180000]
+//   node tools/audio-render.mjs [--host http://127.0.0.1:5190] [--out progress/audio/r1] [--only sfx|music] [--jobs sfx_hits,music_title] [--timeout 180000]
 //   The hits reel additionally yields zoom_hits_sub.png (heavy-hit excerpts, 20 Hz..2 kHz spectrogram) + analysis.subBand
 //   (40-90 Hz band level per 50 ms after each heavy hit: the sustained sub-thump check).
 //
 // Output: <out>/<name>.wav, <out>/analysis.json, <out>/sheet_sfx.png, <out>/sheet_music.png, <out>/sfx_stats.json
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/browser.mjs';
+import { KCA_HOST } from './lib/platform.mjs';
 import sharp from 'sharp';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const argv = process.argv.slice(2), opt = {};
 for (let i = 0; i < argv.length; i++) { const a = argv[i]; if (!a.startsWith('--')) continue; const n = argv[i + 1]; if (n === undefined || n.startsWith('--')) opt[a.slice(2)] = true; else { opt[a.slice(2)] = n; i++; } }
-const host = (opt.host || 'http://127.0.0.1:5173').replace(/\/$/, '');
+const host = (opt.host || KCA_HOST).replace(/\/$/, '');
 const outDir = path.resolve(opt.out || 'progress/audio/latest');
 const timeout = Number(opt.timeout || 180000);
 fs.mkdirSync(outDir, { recursive: true });
@@ -164,7 +165,7 @@ async function zoomSheet(file, row) {
 }
 
 // ------------------------------------------------------------------ run
-const browser = await chromium.launch({ headless: true, channel: 'msedge', args: ['--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling'] });
+const browser = await launchBrowser({ tool: 'audio-render', gpu: false, args: ['--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e.stack || e).slice(0, 600)));
