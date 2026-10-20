@@ -15,8 +15,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { IS_WIN, IS_WSL, KCA_HOST, KCA_PORT, blenderExe, runningBlenders, withLibPath } from './lib/platform.mjs';
-import { LOCK_DIR, pidAlive } from './lib/locks.mjs';
+import { IS_WIN, IS_WSL, KCA_HOST, KCA_PORT, blenderExe, runningBlenders, withLibPath, sandboxReason, SANDBOX_HELP } from './lib/platform.mjs';
+import { LOCK_DIR, lockIsStale } from './lib/locks.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = new Set(process.argv.slice(2));
@@ -34,6 +34,9 @@ if (args.has('--stop-display')) {
 
 console.log(`KnotzCopperAx doctor · ${IS_WIN ? 'Windows' : IS_WSL ? 'Linux (WSL2)' : 'Linux'} · ${os.cpus().length} threads · ${Math.round(os.totalmem() / 2 ** 30)} GB\n`);
 
+const sandbox = sandboxReason();
+if (sandbox) row(false, 'environment', `SANDBOXED: ${sandbox}. ${SANDBOX_HELP} Results below (server, locks, processes) are not trustworthy from here.`);
+
 // ---- dependencies
 row(Number(process.versions.node.split('.')[0]) >= 22, 'node', process.versions.node);
 row(fs.existsSync(path.join(ROOT, 'node_modules/playwright')) && fs.existsSync(path.join(ROOT, 'node_modules/vite')), 'node_modules', 'run `npm install` if this fails');
@@ -46,6 +49,8 @@ if (!IS_WIN) {
     row(!missing.length, 'chromium libs', missing.length ? `missing ${missing.join(', ')}: run \`sudo npx playwright install-deps chromium\`` : path.basename(path.dirname(path.dirname(chrome))));
   }
   row(!sh('which', ['Xvfb']).status, 'Xvfb', 'hidden display for GPU browsers (apt package xvfb)');
+  { const { displayPid, DISPLAY_NUM } = await import('./lib/xdisplay.mjs'); const p = displayPid();
+    row(p ? true : 'warn', 'shared display', p ? `:${DISPLAY_NUM} up${p > 0 ? ` (pid ${p})` : ' (pid unknown: lock file missing)'}` : `:${DISPLAY_NUM} not running (starts on the next browser launch)`); }
 }
 const ff = sh('ffmpeg', ['-hide_banner', '-encoders']);
 row(ff.status === 0 && /libx264/.test(ff.stdout) ? true : 'warn', 'ffmpeg + libx264', ff.status === 0 ? (/libx264/.test(ff.stdout) ? 'MP4 clips ok' : 'no libx264: --mp4 fails') : 'not on PATH: capture --mp4 fails');
@@ -97,9 +102,9 @@ if (!quick) {
 const locks = fs.existsSync(LOCK_DIR) ? fs.readdirSync(LOCK_DIR).filter((f) => /\.(lock|want|child)$/.test(f)) : [];
 const stale = [];
 for (const f of locks) {
-  let pid = 0;
-  try { const t = fs.readFileSync(path.join(LOCK_DIR, f), 'utf8'); pid = f.endsWith('.child') ? Number(t) : JSON.parse(t).pid; } catch {}
-  if (!pidAlive(pid)) stale.push(f);
+  // a .child file (Blender PID) belongs to its wrapper's lock: stale when that lock is gone
+  const stale1 = f.endsWith('.child') ? !fs.existsSync(path.join(LOCK_DIR, f.replace(/\.child$/, '.lock'))) : lockIsStale(path.join(LOCK_DIR, f));
+  if (stale1) stale.push(f);
 }
 row(stale.length ? 'warn' : true, 'locks', `${locks.length - stale.length} held${stale.length ? `, ${stale.length} stale (${stale.join(', ')})` : ''}`);
 
@@ -120,7 +125,8 @@ if (!IS_WIN) {
   row(orphans.length ? 'warn' : true, 'tool processes', `${live} browser(s), ${runningBlenders().length} blender(s) running${orphans.length ? `; ORPHANED: ${orphans.map((o) => `${o.kind} pid ${o.pid} (${Math.round(o.age / 60)} min)`).join(', ')}` : ''}`);
 }
 
-if (args.has('--cleanup')) {
+if (args.has('--cleanup') && sandbox) console.log('\ncleanup skipped: sandboxed processes cannot judge other agents\' locks');
+else if (args.has('--cleanup')) {
   for (const f of stale) { try { fs.unlinkSync(path.join(LOCK_DIR, f)); } catch {} }
   for (const o of orphans) {
     // the whole process group of a browser (GPU / renderer children) — they were all started by the dead tool

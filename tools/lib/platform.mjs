@@ -12,6 +12,19 @@ export const KCA_HOST = process.env.KCA_HOST || `http://127.0.0.1:${KCA_PORT}`;
 export const IS_WIN = process.platform === 'win32';
 export const IS_WSL = process.platform === 'linux' && (!!process.env.WSL_DISTRO_NAME || fs.existsSync('/dev/dxg'));
 
+/** Non-empty when this process runs inside a sandbox with its own PID namespace (e.g. Codex's default sandbox). From
+ * there the shared dev server, the hidden display and other agents' processes are invisible, so the KCA tools can't work
+ * and must not try to "repair" shared state. */
+export function sandboxReason() {
+  if (process.platform !== 'linux') return '';
+  try {
+    const init = fs.readFileSync('/proc/1/cmdline', 'utf8').split('\0')[0];
+    if (!/(^|\/)(init|systemd)$/.test(init)) return `PID 1 is "${init}" (separate process namespace)`;
+  } catch { return 'cannot read /proc/1'; }
+  return '';
+}
+export const SANDBOX_HELP = 'The KCA tools need host access (no sandbox): run this agent with full access, not a sandboxed mode.';
+
 /** Extra shared-library dirs for GPU programs: WSL's NVIDIA/D3D12 libs, plus Chromium's system libs if they were
  * unpacked without root (see tools/doctor.mjs). */
 export function gpuLibDirs() {

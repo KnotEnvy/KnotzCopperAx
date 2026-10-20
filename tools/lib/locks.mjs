@@ -1,6 +1,8 @@
 // Machine-wide resource locks shared by every agent and session working on KnotzCopperAx.
 // Lock files live in progress/locks/, which Vite ignores, so they never trigger reloads.
-// A lock records the holder's PID. If that PID is dead, the lock is stale and is taken over.
+// A lock records the holder's PID and PID namespace, and its holder touches the file every 15 s (heartbeat).
+// Stale = (same PID namespace and the PID is dead) or (other namespace and no heartbeat for 60 s). The namespace rule
+// matters for sandboxed agents (e.g. Codex), which can't see host PIDs: without it they'd treat every live lock as stale.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +12,23 @@ export const LOCK_DIR = path.join(root, 'progress', 'locks');
 fs.mkdirSync(LOCK_DIR, { recursive: true });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let PID_NS = '';
+try { PID_NS = fs.readlinkSync('/proc/self/ns/pid'); } catch { /* not Linux */ }
+export const MY_PID_NS = PID_NS;
+const HEARTBEAT_MS = 15000, HEARTBEAT_STALE_MS = 60000;
+function heartbeat(file) {
+  const t = setInterval(() => { try { const now = new Date(); fs.utimesSync(file, now, now); } catch {} }, HEARTBEAT_MS);
+  t.unref();
+  return () => clearInterval(t);
+}
+function ageMs(file) { try { return Date.now() - fs.statSync(file).mtimeMs; } catch { return Infinity; } }
+/** Is this lock file stale? (see the header) */
+export function lockIsStale(file, cur = readLock(file)) {
+  // an unparsable file is usually a lock another process JUST created (open 'wx' then write): stale only after 5 s
+  if (!cur) return ageMs(file) > 5000;
+  const sameNs = !cur.pidns || !PID_NS || cur.pidns === PID_NS;
+  return sameNs ? !pidAlive(cur.pid) : ageMs(file) > HEARTBEAT_STALE_MS;
+}
 
 export function pidAlive(pid) {
   if (!pid) return false;
@@ -28,11 +47,7 @@ function tryCreate(file, info) {
     return true;
   } catch (e) {
     if (e.code !== 'EEXIST') throw e;
-    const cur = readLock(file);
-    // (perf-1650 r4) an unparsable file is usually a lock another process JUST created (open 'wx' then write): only treat it as
-    // stale when it is older than 5 s — otherwise two racing acquirers delete each other's fresh lock / priority claim
-    let fresh = false; try { fresh = Date.now() - fs.statSync(file).mtimeMs < 5000; } catch {}
-    if ((!cur && !fresh) || (cur && !pidAlive(cur.pid))) { // stale → remove and let the caller retry
+    if (lockIsStale(file)) { // stale → remove and let the caller retry
       try { fs.unlinkSync(file); } catch {}
     }
     return false;
@@ -50,7 +65,7 @@ export async function claimPriority(name, { info = {}, pollMs = 3000, waitMaxMs 
   const file = path.join(LOCK_DIR, `${name}.want`);
   const t0 = Date.now();
   for (;;) {
-    if (tryCreate(file, { pid: process.pid, since: new Date().toISOString(), ...info })) break;
+    if (tryCreate(file, { pid: process.pid, pidns: PID_NS, since: new Date().toISOString(), ...info })) break;
     const cur = readLock(file);
     if (cur && cur.pid === process.pid) break; // already ours (capture.mjs claims at start, the scenario claims again)
     if (cur && Date.now() - Date.parse(cur.since || 0) > 3600e3) { try { fs.unlinkSync(file); } catch {} continue; }
@@ -58,13 +73,14 @@ export async function claimPriority(name, { info = {}, pollMs = 3000, waitMaxMs 
     await sleep(pollMs);
   }
   let done = false;
-  const release = () => { if (done) return; done = true; const cur = readLock(file); if (cur && cur.pid === process.pid) { try { fs.unlinkSync(file); } catch {} } };
+  const stopBeat = heartbeat(file);
+  const release = () => { if (done) return; done = true; stopBeat(); const cur = readLock(file); if (cur && cur.pid === process.pid) { try { fs.unlinkSync(file); } catch {} } };
   process.once('exit', release);
   return release;
 }
 function wantedByOther(name) {
   const w = readLock(path.join(LOCK_DIR, `${name}.want`));
-  return !!(w && w.pid !== process.pid && pidAlive(w.pid) && Date.now() - Date.parse(w.since || 0) < 3600e3);
+  return !!(w && w.pid !== process.pid && !lockIsStale(path.join(LOCK_DIR, `${name}.want`), w) && Date.now() - Date.parse(w.since || 0) < 3600e3);
 }
 
 /**
@@ -80,11 +96,12 @@ export async function acquire(name, { slots = 1, info = {}, pollMs = 3000, waitM
     if (!busyElsewhere && !yielding) {
       for (let i = 0; i < slots; i++) {
         const file = path.join(LOCK_DIR, `${name}-${i}.lock`);
-        const data = { pid: process.pid, started: new Date().toISOString(), cwd: process.cwd(), ...info };
+        const data = { pid: process.pid, pidns: PID_NS, started: new Date().toISOString(), cwd: process.cwd(), ...info };
         if (tryCreate(file, data)) {
           let released = false;
+          const stopBeat = heartbeat(file);
           const release = () => {
-            if (released) return; released = true;
+            if (released) return; released = true; stopBeat();
             const cur = readLock(file);
             if (cur && cur.pid === process.pid) { try { fs.unlinkSync(file); } catch {} }
           };
@@ -112,7 +129,7 @@ export function status(name, slots = 1) {
   for (let i = 0; i < slots; i++) {
     const file = path.join(LOCK_DIR, `${name}-${i}.lock`);
     const h = readLock(file);
-    if (h) out.push({ slot: i, ...h, alive: pidAlive(h.pid) });
+    if (h) out.push({ slot: i, ...h, alive: !lockIsStale(file, h) });
   }
   return out;
 }

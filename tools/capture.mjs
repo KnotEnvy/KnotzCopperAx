@@ -208,8 +208,11 @@ if (frameFiles.length) {
     const listFile = path.join(outDir, 'frames.txt');
     fs.writeFileSync(listFile, frameFiles.map((f) => `file '${f.replace(/\\/g, '/')}'\nduration ${(step / 1000).toFixed(4)}`).join('\n'));
     const mp4 = path.join(outDir, 'clip.mp4');
+    // One output frame per captured frame, evenly spaced at the capture step (real speed). The old `fps=30` resample
+    // read the concat timestamps on a 25 fps grid, so it duplicated every 6th frame and dropped others: fake stutter.
     const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', listFile,
-      '-vf', `fps=30,scale=${Math.min(W, 1280)}:-2`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '23', '-movflags', '+faststart', mp4], { encoding: 'utf8' });
+      '-vf', `setpts=N*${(step / 1000).toFixed(6)}/TB,scale=${Math.min(W, 1280)}:-2`, '-fps_mode', 'cfr', '-r', `1000/${step}`,
+      '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '23', '-movflags', '+faststart', mp4], { encoding: 'utf8' });
     if (r.status === 0) report.files.push(rel(mp4)); else report.warnings.push('ffmpeg failed: ' + (r.stderr || '').slice(0, 400));
     fs.rmSync(listFile, { force: true });
   }

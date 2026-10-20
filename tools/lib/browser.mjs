@@ -26,6 +26,9 @@ export async function launchBrowser({ args = [], gpu = true, tool = path.basenam
       args: [...(gpu ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : []), ...NO_THROTTLE, ...args, marker] });
   }
   const env = withLibPath(rest.env || process.env);
+  // Chromium's singleton socket lives in TMPDIR and must fit a 108-byte unix socket path; some agent harnesses
+  // (Antigravity) set a long per-session TMPDIR, which makes Chromium abort with "Socket path too long".
+  if (env.TMPDIR && env.TMPDIR.length > 60) env.TMPDIR = '/tmp';
   if (!gpu) return chromium.launch({ headless: true, ...rest, env, args: [...NO_THROTTLE, ...args, marker] });
   env.DISPLAY = await ensureDisplay();
   delete env.WAYLAND_DISPLAY; // force X11 on the hidden display, never the user's WSLg desktop
