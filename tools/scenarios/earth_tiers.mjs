@@ -16,6 +16,8 @@ export default async api => {
     const R = window.__KCA.game.renderer.webgl, target = new T.WebGLRenderTarget(256, 256);
     const geo = new T.PlaneGeometry(2, 2);
     geo.setAttribute('color', new T.BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(1), 3));
+    for (const [name,size] of [['aStoneBounce',1],['aStonePivot',3],['aStoneSeed',1]]) geo.setAttribute(name,new T.BufferAttribute(new Float32Array(geo.attributes.position.count*size),size));
+    geo.setAttribute('aStoneCollapse',new T.InstancedBufferAttribute(new Float32Array(2),2));
     geo.setAttribute('aStoneHeat', new T.BufferAttribute(new Float32Array(geo.attributes.position.count), 1));
     geo.setAttribute('aStoneEnergy', new T.InstancedBufferAttribute(new Float32Array([0]), 1));
     // Former mask attributes deliberately request a 2.5% fade. Production shader must ignore them.
@@ -44,7 +46,35 @@ export default async api => {
       g.world.query({team:'enemies'}).forEach((e,i) => { e.brain=null; e.fsm.go('idle'); e.pos.x=h.pos.x+2+i*1.8; e.pos.z=(i%3-1)*.7; e.pos.y=0; e.vel.set?.(0,0,0); e.invuln=0; });
       K.debug.cast(1,tier);
     }, tier);
-    for(let frame=0;frame<42;frame++) { if([9,17,27].includes(frame)) await api.frames(1,100,`tier${tier}`); else await api.advance(100); }
+    let peakScore = 0, peakTick = null, peakFrame = null;
+    const frames = [];
+    for (let frame=0;frame<150;frame++) {
+      await api.advance(33);
+      const snapshot = await api.evalGame(tier => {
+        const g = window.__KCA.game;
+        let score=0, fistVisible=false;
+        const T=g.camera.position.clone();
+        g.vfx.group.traverse(m => {
+          if (!m.visible || !m.isInstancedMesh) return;
+          const desired = tier===4 ? 'magic_fist' : tier===3 ? 'magic_boulder' : tier===2 ? 'magic_column' : 'magic_spike';
+          if(m.name!==desired) return;
+          for(let i=0;i<m.count;i++) {
+            const a=m.instanceMatrix.array, offset=i*16;
+            T.set(a[offset+12], a[offset+13]+(tier===4?2:0), a[offset+14]).project(g.camera);
+            const visible=Math.abs(T.x)<1 && Math.abs(T.y)<.85 && T.z<1;
+            if(visible) { score+=Math.abs(a[offset+5]) * (tier===4 ? 1 / (1+Math.abs(a[offset+13])) : 1); if(tier===4)fistVisible=true; }
+          }
+        });
+        return {tick:g.tick,score,fistVisible,trauma:g.cameraRig.trauma,exposure:g.renderer.exposureMul};
+      },tier);
+      frames.push(snapshot);
+      if(snapshot.score > peakScore) {
+        peakScore=snapshot.score;peakTick=snapshot.tick;peakFrame=frame;
+        await api.shot(`L${tier}_peak`);
+      }
+    }
+    if(!peakScore) throw new Error('No visible tier peak '+tier);
+    fs.writeFileSync(path.join(api.outDir,`L${tier}_peak.json`),JSON.stringify({peakTick,peakFrame,peakScore,frames},null,2));
     await api.advance(3500);
     const row = await api.evalGame(tier => {
       const g=window.__KCA.game, gl=g.renderer.webgl.getContext();
@@ -52,10 +82,14 @@ export default async api => {
       for(const h of hits) totals[h.target]=(totals[h.target]||0)+h.damage;
       return {tier,hits,totals,census:window.__tierCensus[tier],errors:window.__KCA.info().errors,badPrograms:g.renderer.webgl.info.programs.filter(p=>!gl.getProgramParameter(p.program,gl.LINK_STATUS)).map(p=>p.name)};
     }, tier);
+    row.visual={peakTick,peakFrame,peakScore,maxTrauma:Math.max(...frames.map(f=>f.trauma||0)),minExposure:Math.min(...frames.map(f=>f.exposure??1)),fistFrames:frames.filter(f=>f.fistVisible).length};
     const expected=[0,4,8,16,24][tier];
-    row.pass=Object.keys(row.totals).length>0 && Object.values(row.totals).every(v=>Math.abs(v-expected)<.001) && !row.errors.length && !row.badPrograms.length && row.census.triangles <= 1500000;
+    row.pass=Object.keys(row.totals).length>0 && Object.values(row.totals).every(v=>Math.abs(v-expected)<.001) && !row.errors.length && !row.badPrograms.length && row.census.triangles <= 1500000 && (tier!==4 || row.visual.maxTrauma>=.7 && row.visual.minExposure<=.6 && row.visual.fistFrames>4);
     evidence.push(row);
   }
+  const sharp = (await import('sharp')).default;
+  const tiles = await Promise.all([1,2,3,4].map(async (tier,i)=>({input:await sharp(path.join(api.outDir,`L${tier}_peak.png`)).resize(800,450).toBuffer(),left:(i%2)*800,top:Math.floor(i/2)*450})));
+  await sharp({create:{width:1600,height:900,channels:3,background:'#111'}}).composite(tiles).png().toFile(path.join(api.outDir,'L1-L4_peak_2x2.png'));
   fs.writeFileSync(path.join(api.outDir,'all-tiers.json'),JSON.stringify(evidence,null,2));
   if(evidence.some(e=>!e.pass)) throw new Error('Tier validation failed: '+JSON.stringify(evidence));
 };

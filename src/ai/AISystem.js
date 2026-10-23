@@ -4,6 +4,7 @@
 //   game.ai.director    CrowdDirector (slots, co-op target split, pressure, thrown-ally reactions, anti-stunlock)
 import { AttackTokenDirector } from './AttackTokenDirector.js';
 import { CrowdDirector, DIFFICULTY } from './CrowdDirector.js';
+import { reportError } from '../core/log.js';
 
 export class AISystem {
   constructor(game, { difficulty = 'normal' } = {}) {
@@ -18,6 +19,9 @@ export class AISystem {
     this.tokens.canGrant = (e, t, holders) => this.director.canGrant(e, t, holders);
     this.tokens.preempt = (e, t, holders) => this.director.preempt(e, t, holders);
     this.directors = [];
+    // C2 r1: the director's body-space floor runs right AFTER physics (world = order 20), so it is the last word on
+    // where bodies stand before the frame is drawn.
+    if (game.addSystem) game.addSystem({ name: 'ai.space', order: 21, update: () => { try { this.director.space(); } catch (e) { if (!this._spaceErr) { this._spaceErr = true; reportError('ai.space', e); } } } });
   }
   update(dt) {
     this.tokens.update();

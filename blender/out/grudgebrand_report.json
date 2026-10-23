@@ -1,13 +1,13 @@
 {
   "asset": "weapon_grudgebrand",
-  "device": "OPTIX",
+  "device": "CUDA",
   "res": 1024,
   "parts": {
-    "blade_lo": 286,
-    "hilt_lo": 2300
+    "blade_lo": 862,
+    "hilt_lo": 2000
   },
-  "uv_fill": 0.39729064365510647,
-  "tris": 2586,
+  "uv_fill": 0.33163611588031333,
+  "tris": 2862,
   "nodes": {
     "grip_main": [
       0.0,
@@ -22,9 +22,28 @@
     "blade_tip": [
       0.0,
       0.0,
-      1.065000057220459
+      1.2649999856948853
     ]
   },
-  "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\weapon_grudgebrand.glb",
-  "seconds": 224.0572247505188
+  "bounds": {
+    "min": [
+      -0.3713284730911255,
+      -0.05983627215027809,
+      -0.3655557930469513
+    ],
+    "max": [
+      0.3726804852485657,
+      0.059299223124980927,
+      1.2649999856948853
+    ]
+  },
+  "blade_width_cm": {
+    "0.0": 22.5,
+    "0.3": 23.2,
+    "0.55": 23.7,
+    "0.8": 22.5,
+    "0.9": 13.1
+  },
+  "glb": "/home/knotz2/code/KnotzCopperAx/public/assets/models/weapon_grudgebrand.glb",
+  "seconds": 203.09094858169556
 }

@@ -4,19 +4,24 @@
   "fast": false,
   "res": 2048,
   "parts": {
-    "body": 8188,
-    "hand_L": 458,
-    "hand_R": 460,
-    "kilt": 1000,
-    "tail": 640,
-    "hood": 2100,
-    "hood_captain": 2350,
-    "mantle_L": 518,
-    "mantle_R": 520
+    "body": 8178,
+    "hand_L": 460,
+    "hand_R": 458,
+    "kilt": 1700,
+    "fangs": 396,
+    "pony": 900,
+    "cape_captain": 728,
+    "cape_half": 672,
+    "crest": 1289,
+    "crest_captain": 1691,
+    "mantle_L": 540,
+    "mantle_R": 540,
+    "plate_L": 260,
+    "plate_R": 260
   },
   "tiers": {
     "jade": {
-      "tris": 13364,
+      "tris": 13921,
       "stretch_qa": {
         "arms_down": {
           "bad": 0,
@@ -35,21 +40,19 @@
         },
         "kick": {
           "bad": 0,
-          "soft": 9,
+          "soft": 24,
           "pairs": {
-            "hips <-> thigh_L": 5,
-            "thigh_L <-> thigh_L": 3,
-            "hips <-> hips": 1
+            "kilt_B_2 <-> kilt_B_2": 11,
+            "hips <-> thigh_L": 7,
+            "kilt_F_2 <-> kilt_F_2": 6
           }
         },
         "crouch": {
           "bad": 0,
-          "soft": 11,
+          "soft": 9,
           "pairs": {
-            "hips <-> thigh_L": 4,
-            "hips <-> thigh_R": 4,
-            "thigh_L <-> thigh_L": 2,
-            "hips <-> hips": 1
+            "hips <-> thigh_L": 5,
+            "hips <-> thigh_R": 4
           }
         },
         "twist": {
@@ -59,20 +62,21 @@
         },
         "split": {
           "bad": 0,
-          "soft": 4,
+          "soft": 39,
           "pairs": {
+            "kilt_B_2 <-> kilt_B_2": 23,
+            "kilt_F_2 <-> kilt_F_2": 13,
             "hips <-> thigh_L": 2,
-            "hips <-> thigh_R": 1,
-            "hips <-> hips": 1
+            "hips <-> thigh_R": 1
           }
         }
       },
-      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/viper_r4c_rel/models/enemy_viper_jade.glb",
-      "glb_mb": 3.12104,
-      "seconds": 269.82158160209656
+      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/viper_c2_rel/models/enemy_viper_jade.glb",
+      "glb_mb": 3.187448,
+      "seconds": 247.6264066696167
     },
     "crimson": {
-      "tris": 13364,
+      "tris": 14441,
       "stretch_qa": {
         "arms_down": {
           "bad": 0,
@@ -91,21 +95,19 @@
         },
         "kick": {
           "bad": 0,
-          "soft": 9,
+          "soft": 24,
           "pairs": {
-            "hips <-> thigh_L": 5,
-            "thigh_L <-> thigh_L": 3,
-            "hips <-> hips": 1
+            "kilt_B_2 <-> kilt_B_2": 11,
+            "hips <-> thigh_L": 7,
+            "kilt_F_2 <-> kilt_F_2": 6
           }
         },
         "crouch": {
           "bad": 0,
-          "soft": 11,
+          "soft": 9,
           "pairs": {
-            "hips <-> thigh_L": 4,
-            "hips <-> thigh_R": 4,
-            "thigh_L <-> thigh_L": 2,
-            "hips <-> hips": 1
+            "hips <-> thigh_L": 5,
+            "hips <-> thigh_R": 4
           }
         },
         "twist": {
@@ -115,20 +117,21 @@
         },
         "split": {
           "bad": 0,
-          "soft": 4,
+          "soft": 39,
           "pairs": {
+            "kilt_B_2 <-> kilt_B_2": 23,
+            "kilt_F_2 <-> kilt_F_2": 13,
             "hips <-> thigh_L": 2,
-            "hips <-> thigh_R": 1,
-            "hips <-> hips": 1
+            "hips <-> thigh_R": 1
           }
         }
       },
-      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/viper_r4c_rel/models/enemy_viper_crimson.glb",
-      "glb_mb": 3.140564,
-      "seconds": 257.9804813861847
+      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/viper_c2_rel/models/enemy_viper_crimson.glb",
+      "glb_mb": 3.06976,
+      "seconds": 296.0806076526642
     },
     "dusk": {
-      "tris": 13364,
+      "tris": 14053,
       "stretch_qa": {
         "arms_down": {
           "bad": 0,
@@ -147,21 +150,19 @@
         },
         "kick": {
           "bad": 0,
-          "soft": 9,
+          "soft": 24,
           "pairs": {
-            "hips <-> thigh_L": 5,
-            "thigh_L <-> thigh_L": 3,
-            "hips <-> hips": 1
+            "kilt_B_2 <-> kilt_B_2": 11,
+            "hips <-> thigh_L": 7,
+            "kilt_F_2 <-> kilt_F_2": 6
           }
         },
         "crouch": {
           "bad": 0,
-          "soft": 11,
+          "soft": 9,
           "pairs": {
-            "hips <-> thigh_L": 4,
-            "hips <-> thigh_R": 4,
-            "thigh_L <-> thigh_L": 2,
-            "hips <-> hips": 1
+            "hips <-> thigh_L": 5,
+            "hips <-> thigh_R": 4
           }
         },
         "twist": {
@@ -171,20 +172,21 @@
         },
         "split": {
           "bad": 0,
-          "soft": 4,
+          "soft": 39,
           "pairs": {
+            "kilt_B_2 <-> kilt_B_2": 23,
+            "kilt_F_2 <-> kilt_F_2": 13,
             "hips <-> thigh_L": 2,
-            "hips <-> thigh_R": 1,
-            "hips <-> hips": 1
+            "hips <-> thigh_R": 1
           }
         }
       },
-      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/viper_r4c_rel/models/enemy_viper_dusk.glb",
-      "glb_mb": 3.157472,
-      "seconds": 234.48406100273132
+      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/viper_c2_rel/models/enemy_viper_dusk.glb",
+      "glb_mb": 3.060164,
+      "seconds": 258.62279772758484
     },
     "captain": {
-      "tris": 14134,
+      "tris": 16111,
       "stretch_qa": {
         "arms_down": {
           "bad": 0,
@@ -203,21 +205,19 @@
         },
         "kick": {
           "bad": 0,
-          "soft": 9,
+          "soft": 24,
           "pairs": {
-            "hips <-> thigh_L": 5,
-            "thigh_L <-> thigh_L": 3,
-            "hips <-> hips": 1
+            "kilt_B_2 <-> kilt_B_2": 11,
+            "hips <-> thigh_L": 7,
+            "kilt_F_2 <-> kilt_F_2": 6
           }
         },
         "crouch": {
           "bad": 0,
-          "soft": 11,
+          "soft": 9,
           "pairs": {
-            "hips <-> thigh_L": 4,
-            "hips <-> thigh_R": 4,
-            "thigh_L <-> thigh_L": 2,
-            "hips <-> hips": 1
+            "hips <-> thigh_L": 5,
+            "hips <-> thigh_R": 4
           }
         },
         "twist": {
@@ -227,126 +227,177 @@
         },
         "split": {
           "bad": 0,
-          "soft": 4,
+          "soft": 39,
           "pairs": {
+            "kilt_B_2 <-> kilt_B_2": 23,
+            "kilt_F_2 <-> kilt_F_2": 13,
             "hips <-> thigh_L": 2,
-            "hips <-> thigh_R": 1,
-            "hips <-> hips": 1
+            "hips <-> thigh_R": 1
           }
         }
       },
-      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/viper_r4c_rel/models/enemy_viper_captain.glb",
-      "glb_mb": 3.65212,
-      "seconds": 292.16191840171814
+      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/viper_c2_rel/models/enemy_viper_captain.glb",
+      "glb_mb": 3.69886,
+      "seconds": 930.1219148635864
     }
   },
   "kilt": {
-    "top_z": 0.975,
-    "hem_z": 0.6,
-    "r_top": 0.2183936194467543,
-    "r_hem": 0.26644021572504023,
-    "squash": 0.5920015206709868,
-    "cy": 0.0227935187917171,
-    "yf": -0.09649583602560223,
-    "yb": 0.14208287360903643
+    "top_z": 0.983,
+    "hem_z": 0.5,
+    "r_top": 0.21310410254181789,
+    "r_hem": 0.25572492305018146,
+    "squash": 0.58657683902868,
+    "cy": 0.022079514722133424,
+    "yf": -0.0969224161308898,
+    "yb": 0.14108144557515664
   },
-  "islands_dropped": 35,
+  "islands_dropped": 63,
   "geom_qa": {
     "body": {
       "components": 1,
-      "smallest_component_verts": 4090,
+      "smallest_component_verts": 4063,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.09074,
+      "signed_volume_m3": 0.08557,
       "validate_repaired": false
     },
     "hand_L": {
       "components": 1,
-      "smallest_component_verts": 231,
+      "smallest_component_verts": 232,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00063,
+      "signed_volume_m3": 0.00056,
       "validate_repaired": false
     },
     "hand_R": {
       "components": 1,
-      "smallest_component_verts": 230,
+      "smallest_component_verts": 229,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00062,
+      "signed_volume_m3": 0.00057,
       "validate_repaired": false
     },
     "kilt": {
+      "components": 4,
+      "smallest_component_verts": 121,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00328,
+      "validate_repaired": false
+    },
+    "fangs": {
+      "components": 1,
+      "smallest_component_verts": 204,
+      "boundary_edges": 16,
+      "nonmanifold_edges": 5,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 7e-05,
+      "validate_repaired": false
+    },
+    "pony": {
+      "components": 1,
+      "smallest_component_verts": 452,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00119,
+      "validate_repaired": false
+    },
+    "cape_captain": {
+      "components": 1,
+      "smallest_component_verts": 358,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00167,
+      "validate_repaired": false
+    },
+    "cape_half": {
       "components": 2,
-      "smallest_component_verts": 224,
+      "smallest_component_verts": 43,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00073,
+      "signed_volume_m3": 0.00124,
       "validate_repaired": false
     },
-    "tail": {
+    "crest": {
       "components": 1,
-      "smallest_component_verts": 322,
-      "boundary_edges": 0,
-      "nonmanifold_edges": 0,
+      "smallest_component_verts": 649,
+      "boundary_edges": 18,
+      "nonmanifold_edges": 10,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00528,
+      "signed_volume_m3": 0.00187,
       "validate_repaired": false
     },
-    "hood": {
+    "crest_captain": {
       "components": 1,
-      "smallest_component_verts": 1048,
-      "boundary_edges": 0,
-      "nonmanifold_edges": 0,
+      "smallest_component_verts": 850,
+      "boundary_edges": 18,
+      "nonmanifold_edges": 9,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00329,
-      "validate_repaired": false
-    },
-    "hood_captain": {
-      "components": 1,
-      "smallest_component_verts": 1173,
-      "boundary_edges": 0,
-      "nonmanifold_edges": 0,
-      "flipped_edges": 0,
-      "degenerate_faces": 0,
-      "signed_volume_m3": 0.00335,
+      "signed_volume_m3": 0.00171,
       "validate_repaired": false
     },
     "mantle_L": {
       "components": 1,
-      "smallest_component_verts": 261,
+      "smallest_component_verts": 270,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00078,
+      "signed_volume_m3": 0.00086,
       "validate_repaired": false
     },
     "mantle_R": {
       "components": 1,
-      "smallest_component_verts": 258,
+      "smallest_component_verts": 266,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
       "signed_volume_m3": 0.00111,
       "validate_repaired": false
+    },
+    "plate_L": {
+      "components": 1,
+      "smallest_component_verts": 132,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00019,
+      "validate_repaired": false
+    },
+    "plate_R": {
+      "components": 1,
+      "smallest_component_verts": 132,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00019,
+      "validate_repaired": false
     }
   },
-  "uv_refolded": 731,
-  "uv_fill_jade": 0.46135144431433983,
-  "uv_fill_crimson": 0.4511667195003774,
-  "uv_fill_dusk": 0.46563520410253045,
-  "uv_fill_captain": 0.45532663270557017,
-  "seconds": 1356.301992893219
+  "uv_refolded": 777,
+  "uv_fill_jade": 0.4571842323297173,
+  "uv_fill_crimson": 0.43975739527519286,
+  "uv_fill_dusk": 0.5131503119548314,
+  "uv_fill_captain": 0.46102170217316446,
+  "seconds": 2229.1805987358093
 }

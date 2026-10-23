@@ -69,6 +69,8 @@ export function speedLines(vfx, p, { n = 8, r0 = 0.35, r1 = 1.25, length = 0.5, 
 /** Shock ring flat on the ground plane (additive). radius in metres. */
 export function groundRing(vfx, x, gy, z, { radius = 1.4, color = ['#ffb060', '#c05020'], intensity = 0.5, life = 0.32, delay = 0, thick = [0.16, 0.04], breakup = 0.9, from = 0.2 } = {}) {
   const D = radius * 2;
+  // Keep world-space band thickness bounded on screen-wide spells, rather than scaling to metres.
+  if (radius > 3) { thick = thick.map(w => w * 1.4 / radius); life = Math.min(life, .36); }
   // Starts as a thin ring (never a filled disc), soft trailing band, breaks up heavily as it expands.
   vfx.shape.emit({ shape: 'ring', mode: 'plane', pos: [x, gy + 0.025, z], size: [D, D], life, delay, color, intensity, alpha: [1, 0], ease: 'out',
     p0: [from, thick[0], breakup, 0.6], p1: [0.93, thick[1], breakup, 0.6], rot: vfx.rng.range(0, 6.28) });
@@ -80,6 +82,9 @@ export function groundRing(vfx, x, gy, z, { radius = 1.4, color = ['#ffb060', '#
  */
 export function dustRing(vfx, x, gy, z, { radius = 1.2, color, alpha = 0.6, life = 0.7, delay = 0, stretchX = 1, n = 12, size = [0.3, 0.8], band = true } = {}) {
   const r = vfx.rng, c = color || vfx.dustColor();
+  // Large spell shock fronts use sparse small rolls; a screen-sized dust skirt hid combat and
+  // spent >0.6 fragments/pixel in S3. Preserve the radius/motion, bound overlapping card area.
+  if (radius > 3) { n = Math.min(n, 12); size = [Math.min(size[0], .28), Math.min(size[1], .85)]; band = false; }
   const N = cnt(vfx, n), off = r.range(0, 6.28);
   for (let i = 0; i < N; i++) {
     const a = off + (i / N) * Math.PI * 2 + r.range(-0.15, 0.15);
@@ -102,6 +107,7 @@ export function dustRing(vfx, x, gy, z, { radius = 1.2, color, alpha = 0.6, life
 /** Lit dust puffs (billboards) kicked from the ground. */
 export function dustPuffs(vfx, x, gy, z, { n = 6, spread = 0.25, speed = [0.6, 2.2], up = [0.2, 0.9], size = [0.22, 0.75], life = [0.5, 0.95], dir = null, alpha = 0.6, color, bias = 0.6, drag = 3.2 } = {}) {
   const r = vfx.rng, c = color || vfx.dustColor();
+  if (size[1] > .8) { n = Math.ceil(n * .5); size = [Math.min(size[0],.25),.6]; life = [Math.min(life[0],.4),Math.min(life[1],.65)]; }
   for (let i = 0, N = cnt(vfx, n); i < N; i++) {
     let a = r.range(0, Math.PI * 2);
     let vx = Math.cos(a), vz = Math.sin(a) * 0.6;
@@ -146,8 +152,10 @@ export function crackDecal(vfx, x, gy, z, { radius = 0.8, glow = '#ff9a40', glow
 /** Lit smoke plume puffs (for magic/burning). */
 export function smoke(vfx, p, { n = 6, color = [0.16, 0.14, 0.13], alpha = 0.55, size = [0.4, 1.4], rise = [0.6, 1.6], spread = 0.4, life = [1.2, 2.2] } = {}) {
   const r = vfx.rng;
-  for (let i = 0, N = cnt(vfx, n); i < N; i++) {
+  size = [Math.min(size[0],.5),Math.min(size[1],1.15)];
+  life = [Math.min(life[0],.75),Math.min(life[1],1.1)];
+  for (let i = 0, N = cnt(vfx, Math.ceil(n * .55)); i < N; i++) {
     vfx.alpha.emit({ pos: [p.x + r.range(-spread, spread), p.y + r.range(0, 0.3), p.z + r.range(-spread, spread) * 0.5], vel: [r.range(-0.3, 0.3), r.range(rise[0], rise[1]), r.range(-0.15, 0.15)],
-      life: r.range(life[0], life[1]), size: [size[0] * r.range(0.8, 1.2), size[1] * r.range(0.8, 1.3)], color: [[...color, alpha], [...color, 0]], shape: 'smoke', drag: 1.2, gravity: -0.2, rot: r.range(0, 6.28), spin: r.range(-0.5, 0.5), fadeIn: 0.25 });
+      life: r.range(life[0], life[1]), size: [size[0] * r.range(0.7, .95), size[1] * r.range(0.65, .9)], color: [[...color, alpha], [...color, 0]], shape: 'smoke', drag: 1.2, gravity: -0.2, rot: r.range(0, 6.28), spin: r.range(-0.5, 0.5), fadeIn: 0.25 });
   }
 }

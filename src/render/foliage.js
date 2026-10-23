@@ -11,13 +11,13 @@ import { patchStandard } from './shaderlib.js';
 
 export const grassPushers = { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] };
 
-function tuftGeometry(rng, blades, width, segs = 3) {
+function tuftGeometry(rng, blades, width, segs = 3, form = -1) {
   const parts = [];
   for (let b = 0; b < blades; b++) {
-    const h = 0.55 + rng.next() * 0.45;
-    const lean = (rng.next() - 0.5) * 0.9, yaw = rng.next() * Math.PI * 2;
+    const h = (0.55 + rng.next() * 0.45) * (form === 0 ? .64 : form === 1 ? 1.18 : 1);
+    const lean = form === 0 ? .9 + rng.next()*.5 : form === 1 ? (rng.next()-.5)*.22 : (rng.next()-.5)*.9, yaw = rng.next() * Math.PI * 2;
     const ox = (rng.next() - 0.5) * 0.28, oz = (rng.next() - 0.5) * 0.28;
-    const w = width * (0.7 + rng.next() * 0.6);
+    const w = width * (0.7 + rng.next() * 0.6) * (form === 0 ? 1.3 : form === 1 ? .48 : .85);
     const pos = [], uv = [], idx = [];
     const tag = rng.next();
     for (let s = 0; s <= segs; s++) {
@@ -93,7 +93,7 @@ export function grassMaterial(o = {}) {
 export function createGrass(rng, o = {}) {
   const low = o.quality && o.quality.name === 'low';
   const g = new THREE.Group(); g.name = 'grass';
-  const variants = [0, 1, 2].map(() => tuftGeometry(rng, o.blades ?? 9, o.width ?? 0.045));
+  const variants = [0, 1, 2].map(i => tuftGeometry(rng, o.blades ?? 9, o.width ?? 0.045, 3, o.distinctForms ? i : -1));
   const mat = o.material || grassMaterial(o);
   const chunk = o.chunk ?? 16;
   const density = (o.density ?? 3) * (low ? 0.5 : 1);

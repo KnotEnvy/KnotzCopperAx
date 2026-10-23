@@ -3,12 +3,13 @@
   "title": "Enemy AI: thieves, crowd director, behaviours",
   "wave": "B",
   "status": "critic",
-  "iter": 10,
+  "iter": 11,
   "score": 6.58,
   "verdict": "FAIL",
   "gap": "Board C1 r10 (Fable 6.25 / Sol 6.83 / Muse 6.67): depth use much better (one-row 27->5.5%). Co-op standing bodies still merge, incl. while walking/circling; attackers stand on top of their hero (hold ~0.6 m offset). In real stage mode a hero pinned at the frame edge is still attacked from the outer side, half off-screen (claim held only in the showcase). One foe visible 10 s before attacking; solo waiters line up on one flank.",
-  "note": "C1r10: screen-slot reservation (projected, depth/contact-box aware), free-gap walk, no-cross, frame-room flanks: coop contact pairs 8.3→6.8% pooled, fused 25.7→~16%, solo fused 28→15%, idle 12.9→2.7s; minPairS/per-hero rows not met",
+  "note": "C2r1: hard screen-space body floor + strike veto + idle cap: stage 1/2 1P+2P foe overlap 0-0.1%, on-hero row <=1.4%, pinned-outer 0-1 (2P S2: 7/8 near edge), act idle <=5 s",
   "shots": [
+    "progress/shots/enemies-ai/c2r1/coop/frame_0060.png",
     "progress/shots/enemies-ai/c1r10/coop/frame_0025.png",
     "progress/shots/enemies-ai/c1r9/coop/frame_0008.png",
     "progress/shots/enemies-ai/critic-r8/crowd/frame_0030.png",
@@ -33,6 +34,7 @@
     "progress/shots/enemies-ai/r1/crowd/sheet.png"
   ],
   "clips": [
+    "progress/shots/enemies-ai/c2r1/s1_2p/clip.mp4",
     "progress/shots/enemies-ai/c1r10/coop/clip.mp4",
     "progress/shots/enemies-ai/c1r9/coop/clip.mp4",
     "progress/shots/enemies-ai/critic-r8/coop/clip.mp4",
@@ -43,8 +45,7 @@
     "progress/shots/enemies-ai/r6/crowd/clip.mp4",
     "progress/shots/enemies-ai/r6/coop/clip.mp4",
     "progress/shots/enemies-ai/r6/wave/clip.mp4",
-    "progress/shots/enemies-ai/critic-r5b/crowd/clip.mp4",
-    "progress/shots/enemies-ai/r5/wave/clip.mp4"
+    "progress/shots/enemies-ai/critic-r5b/crowd/clip.mp4"
   ],
   "history": [
     {
@@ -129,5 +130,5 @@
     }
   ],
   "created": "2026-09-25T14:32:30.297Z",
-  "updated": "2026-10-21T04:32:54.031Z"
+  "updated": "2026-10-23T06:08:38.465Z"
 }

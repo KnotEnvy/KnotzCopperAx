@@ -2,30 +2,30 @@
   "device": "CUDA",
   "fast": false,
   "res": 2048,
-  "ops": 67,
+  "ops": 58,
   "probe": {
     "palm_top_under_feet": {
-      "min": 1.173,
-      "max": 1.23,
-      "mean": 1.2129499999999998,
+      "min": 1.158,
+      "max": 1.216,
+      "mean": 1.1994,
       "holes": 0,
       "target": 1.216
     }
   },
-  "hi_tris": 2066428,
+  "hi_tris": 1781456,
   "lo_tris": 34000,
   "geom_qa": {
-    "components": 3,
-    "smallest_component_verts": 62,
+    "components": 2,
+    "smallest_component_verts": 76,
     "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "flipped_edges": 0,
     "degenerate_faces": 0,
-    "signed_volume_m3": 0.39229,
+    "signed_volume_m3": 0.29289,
     "validate_repaired": false
   },
-  "uv_fill": 0.4553011304225376,
-  "glb": "/home/knotz2/code/KnotzCopperAx/public/assets/models/ui_skeletal_hand.glb",
-  "glb_mb": 2.25082,
-  "seconds": 153.86710667610168
+  "uv_fill": 0.4382194501945313,
+  "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/hands_r12/release.glb",
+  "glb_mb": 2.403456,
+  "seconds": 129.64556312561035
 }

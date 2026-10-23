@@ -2,6 +2,12 @@
 // alternating cuts, full-body spins (pelvis yaw through 360° with chest-space weapon goals), flips, long leaps and
 // the flying kick. Frames match characters/movesets/seraphine.js (strike pose on the first ACTIVE tick).
 // Weapon goals: W(at, blade, flat) for Dawn, WL(...) for Dusk; `at` from the posed chest in arm lengths.
+// C2 r4 (hero-weapons; board r3: "in the swing Dawn turns edge-on and shrinks to a 1-2 px line"): the flat of a sabre whose
+// blade is not along +-Z now faces the CAMERA side ([0, 0.3, +-1], the belt-scroll read) through the cuts, the run carry and
+// the kick, instead of up ([0, 1, x] = the edge toward the camera). Measured in stage 1 (tools/scenarios/weapon_read_probe.mjs):
+// Dawn flat-to-camera over the attack frames 0.32 -> 0.95. Spin keys (blades out along chest +-Z while the pelvis turns
+// through 360 deg) use a chest-FORWARD flat ([1, 0, 0]): when the turning chest brings a blade into the screen plane, its flat
+// faces the camera (an up-flat there was a 7-10 px edge-on line at light_3's own contact frames).
 import { dir, W, torso, pose, gait, leg, feet } from './_kit.js';
 import { rideSet } from './_ride.js';
 
@@ -11,7 +17,9 @@ const ST = feet([0.2, 0.03, -0.02, -10, 4], [-0.2, 0.02, 0.06, -8, 36]);        
 const ST_W = feet([0.3, 0, -0.04, 0, 4], [-0.28, 0.02, 0.08, -10, 40]);
 const G_T = torso({ pelvis: -24, yaw: 8, pitch: -9, look: 0.95 });
 const G_R = W([0.55, 0.04, 0.24], dir(-8, 20), [0, 0.3, 1]);
-const G_L = WL([0.14, -0.36, -0.36], dir(165, -34), [0, 0.3, -1]);
+// C2 r2 (board r1: "Dusk hides behind her body in idle"): Dusk is carried low and FORWARD (blade ahead of the front
+// thigh, flat to the camera) instead of trailing behind the left hip where the body covered it from the game camera.
+const G_L = WL([0.34, -0.4, -0.3], dir(-26, -22), [0, 0.3, -1]);
 const GUARD = { pose: G_T, hips: [0, -0.09, 0], ...ST, wpn: G_R, wpnL: G_L };
 const g = (f, x = {}) => ({ f, ...GUARD, ...x });
 // FK legs for spins (they ride with the pelvis)
@@ -37,8 +45,8 @@ const run = gait({
   upper: (ph) => {
     const s = Math.sin(ph * Math.PI * 2);
     return {  // blades trailing: the dancer's sprint
-      wpn: W([-0.3 - s * 0.06, -0.34, 0.42], dir(172, -8 + s * 4), [0, 1, 0.2]),
-      wpnL: WL([-0.3 + s * 0.06, -0.34, -0.42], dir(-172, -8 - s * 4), [0, 1, -0.2]),
+      wpn: W([-0.3 - s * 0.06, -0.34, 0.42], dir(172, -8 + s * 4), [0, 0.3, 1]),
+      wpnL: WL([-0.3 + s * 0.06, -0.34, -0.42], dir(-172, -8 - s * 4), [0, 0.3, -1]),
     };
   },
 });
@@ -52,7 +60,7 @@ export default {
       frames: 60, loop: true, plant: 1, breathe: 0.8, tags: ['idle'],
       keys: [
         g(0), g(15, { hips: [0, -0.075, 0], wpn: W([0.56, 0.06, 0.24], dir(-8, 22), [0, 0.3, 1]) }),
-        g(30, { hips: [0, -0.095, 0] }), g(45, { hips: [0, -0.078, 0], wpnL: WL([0.15, -0.34, -0.37], dir(165, -32), [0, 0.3, -1]) }), g(60),
+        g(30, { hips: [0, -0.095, 0] }), g(45, { hips: [0, -0.078, 0], wpnL: WL([0.36, -0.42, -0.3], dir(-24, -20), [0, 0.3, -1]) }), g(60),
       ],
     },
     walk: { duration: 0.56, loop: true, keys: walk, events: [{ n: 0.02, name: 'footstep', foot: 'L' }, { n: 0.52, name: 'footstep', foot: 'R' }] },
@@ -68,11 +76,11 @@ export default {
         // pelvis AND shoulders away with the weight on the rear foot; f3 the pelvis has already turned while the
         // shoulders still lag (hips lead); f4 the shoulders whip through past the hips, the front foot is planted
         // forward and the rear heel lifts (weight transfer), hips dropped; f7 overshoots; the recovery keeps a little.
-        { f: 2, ease: 'out', pose: torso({ pelvis: -44, yaw: -24, pitch: -4, roll: -4 }), hips: [-0.05, -0.1, 0], ...feet([0.2, 0.03, -0.02, -10, 4], [-0.24, 0.0, 0.06, 0, 36]), wpn: W([0.2, 0.22, 0.56], dir(122, 12), [0, 1, 0.3]) },
+        { f: 2, ease: 'out', pose: torso({ pelvis: -44, yaw: -24, pitch: -4, roll: -4 }), hips: [-0.05, -0.1, 0], ...feet([0.2, 0.03, -0.02, -10, 4], [-0.24, 0.0, 0.06, 0, 36]), wpn: W([0.2, 0.22, 0.56], dir(122, 12), [0, 0.3, 1]) },
         { f: 3, ease: 'outCubic', pose: torso({ pelvis: -6, yaw: -10, pitch: -14 }), hips: [0.1, -0.13, 0], ...feet([0.34, 0, -0.02, 0, 4], [-0.26, 0.03, 0.06, -10, 36]) },
         { f: 4, ease: 'outCubic', pose: torso({ pelvis: 10, yaw: 18, pitch: -24, roll: 4 }), hips: [0.2, -0.16, 0], ...feet([0.38, 0, -0.02, 0, 4], [-0.26, 0.07, 0.06, -24, 36]),
-          wpn: W([0.76, 0.08, 0.02], dir(0, -2), [0, 1, 0.3]), wpnL: WL([0.0, -0.34, -0.44], dir(170, -20), [0, 0.3, -1]) },
-        { f: 7, ease: 'out', pose: torso({ pelvis: 20, yaw: 30, pitch: -26 }), hips: [0.22, -0.16, 0], ...feet([0.38, 0, -0.02, 0, 4], [-0.24, 0.09, 0.06, -30, 36]), wpn: W([0.46, -0.02, -0.44], dir(-84, -12), [0, 1, -0.3]) },
+          wpn: W([0.76, 0.08, 0.02], dir(0, -2), [0, 0.3, 1]), wpnL: WL([0.0, -0.34, -0.44], dir(170, -20), [0, 0.3, -1]) },
+        { f: 7, ease: 'out', pose: torso({ pelvis: 20, yaw: 30, pitch: -26 }), hips: [0.22, -0.16, 0], ...feet([0.38, 0, -0.02, 0, 4], [-0.24, 0.09, 0.06, -30, 36]), wpn: W([0.5, -0.04, -0.36], dir(-58, -18), [0, 0, -1]) },
         { f: 12, ease: 'inOut', pose: torso({ pelvis: -6, yaw: 14, pitch: -14 }), hips: [0.1, -0.11, 0], wpn: W([0.5, 0.0, 0.0], dir(-30, 10), [0, 0.3, 1]), ...ST },
         g(19, { ease: 'inOut', plant: 1 }),
       ],
@@ -83,12 +91,12 @@ export default {
       frames: 19,
       keys: [
         // C1 r5: same hip-to-shoulder drive as light_1, mirrored (coil right → pelvis leads → shoulders whip left)
-        { f: 0, pose: torso({ pelvis: 10, yaw: 20, pitch: -14 }), hips: [0.1, -0.11, 0], ...ST, wpn: W([0.46, 0.0, -0.3], dir(-60, -5), [0, 1, -0.3]), wpnL: G_L },
-        { f: 2, ease: 'out', pose: torso({ pelvis: 24, yaw: 34, pitch: -6, roll: 4 }), hips: [0.04, -0.1, 0], ...feet([0.2, 0.03, -0.02, -10, 4], [-0.24, 0.0, 0.06, 0, 36]), wpnL: WL([0.2, 0.22, -0.56], dir(-122, 12), [0, 1, -0.3]), wpn: W([0.3, -0.2, 0.3], dir(60, -20), [0, 0.3, 1]) },
+        { f: 0, pose: torso({ pelvis: 10, yaw: 20, pitch: -14 }), hips: [0.1, -0.11, 0], ...ST, wpn: W([0.46, 0.0, -0.3], dir(-60, -5), [0, 0.3, -1]), wpnL: G_L },
+        { f: 2, ease: 'out', pose: torso({ pelvis: 24, yaw: 34, pitch: -6, roll: 4 }), hips: [0.04, -0.1, 0], ...feet([0.2, 0.03, -0.02, -10, 4], [-0.24, 0.0, 0.06, 0, 36]), wpnL: WL([0.2, 0.22, -0.56], dir(-122, 12), [0, 0.3, -1]), wpn: W([0.3, -0.2, 0.3], dir(60, -20), [0, 0.3, 1]) },
         { f: 3, ease: 'outCubic', pose: torso({ pelvis: -8, yaw: 12, pitch: -14 }), hips: [0.1, -0.13, 0], ...feet([0.34, 0, -0.02, 0, 4], [-0.26, 0.03, 0.06, -10, 36]) },
         { f: 4, ease: 'outCubic', pose: torso({ pelvis: -36, yaw: -20, pitch: -24, roll: -4 }), hips: [0.2, -0.16, 0], ...feet([0.38, 0, -0.02, 0, 4], [-0.26, 0.07, 0.06, -24, 36]),
-          wpnL: WL([0.76, 0.1, -0.02], dir(0, 0), [0, 1, -0.3]), wpn: W([0.05, -0.3, 0.46], dir(170, -20), [0, 0.3, 1]) },
-        { f: 7, ease: 'out', pose: torso({ pelvis: -50, yaw: -30, pitch: -26 }), hips: [0.22, -0.16, 0], ...feet([0.38, 0, -0.02, 0, 4], [-0.24, 0.09, 0.06, -30, 36]), wpnL: WL([0.46, 0.0, 0.42], dir(84, -12), [0, 1, 0.3]) },
+          wpnL: WL([0.76, 0.1, -0.02], dir(0, 0), [0, 0.3, -1]), wpn: W([0.05, -0.3, 0.46], dir(170, -20), [0, 0.3, 1]) },
+        { f: 7, ease: 'out', pose: torso({ pelvis: -50, yaw: -30, pitch: -26 }), hips: [0.22, -0.16, 0], ...feet([0.38, 0, -0.02, 0, 4], [-0.24, 0.09, 0.06, -30, 36]), wpnL: WL([0.5, -0.02, 0.36], dir(58, -18), [0, 0, 1]) },
         { f: 12, ease: 'inOut', pose: torso({ pelvis: -28, yaw: -4, pitch: -12 }), hips: [0.08, -0.11, 0], wpnL: WL([0.4, -0.2, -0.1], dir(40, -20), [0, 0.3, -1]), ...ST },
         g(19, { ease: 'inOut', plant: 1 }),
       ],
@@ -99,16 +107,16 @@ export default {
     light_3: {
       frames: 32, goalSpace: 'chest', look: 0,
       keys: [
-        { f: 0, pose: torso({ pelvis: -30, yaw: -2, pitch: -10 }), hips: [0.08, -0.12, 0], ...ST, wpn: W([0.4, 0.0, 0.2], dir(-40, 0), [0, 1, 0]), wpnL: WL([0.4, 0.0, -0.3], dir(60, -10), [0, 1, 0]) },
+        { f: 0, pose: torso({ pelvis: -30, yaw: -2, pitch: -10 }), hips: [0.08, -0.12, 0], ...ST, wpn: W([0.4, 0.0, 0.2], dir(-40, 0), [0, 0.3, 1]), wpnL: WL([0.4, 0.0, -0.3], dir(60, -10), [0, 0.3, -1]) },
         // C1 r5: the spin is loaded from a crouch (hips -0.24) and lands compressed (f15 -0.18) instead of staying tall
         { f: 3, ease: 'out', pose: pose(SPIN_LEGS, torso({ pelvis: -50, yaw: -10, pitch: -24, look: 0 })), hips: [0.06, -0.24, 0],
-          wpn: W([0.35, -0.05, -0.2], dir(-60, -10), [0, 1, 0]), wpnL: WL([0.3, -0.05, -0.45], dir(-100, -10), [0, 1, 0]) },
+          wpn: W([0.35, -0.05, -0.2], dir(-60, -10), [0, 0.3, 1]), wpnL: WL([0.3, -0.05, -0.45], dir(-100, -10), [0, 1, 0]) },
         { f: 6, ease: 'in', pose: pose(SPIN_LEGS, torso({ pelvis: 70, pitch: -8, look: 0 })), hips: [0.1, -0.08, 0],
-          wpn: W([0.05, 0.1, 0.92], dir(90, 4), [0, 1, 0]), wpnL: WL([0.05, 0.1, -0.92], dir(-90, 4), [0, 1, 0]) },
+          wpn: W([0.05, 0.1, 0.92], dir(90, 4), [1, 0, 0]), wpnL: WL([0.05, 0.1, -0.92], dir(-90, 4), [1, 0, 0]) },
         { f: 8, ease: 'linear', pose: pose(SPIN_LEGS, torso({ pelvis: 150, pitch: -6, look: 0 })), hips: [0.12, -0.06, 0] },
         { f: 10, ease: 'linear', pose: pose(SPIN_LEGS, torso({ pelvis: 230, pitch: -6, look: 0 })), hips: [0.13, -0.06, 0] },
         { f: 12, ease: 'linear', pose: pose(SPIN_LEGS, torso({ pelvis: 300, pitch: -8, look: 0 })), hips: [0.14, -0.07, 0],
-          wpn: W([0.1, 0.05, 0.9], dir(90, -4), [0, 1, 0]), wpnL: WL([0.1, 0.05, -0.9], dir(-90, -4), [0, 1, 0]) },
+          wpn: W([0.1, 0.05, 0.9], dir(90, -4), [1, 0, 0]), wpnL: WL([0.1, 0.05, -0.9], dir(-90, -4), [1, 0, 0]) },
         { f: 15, ease: 'out', pose: pose(SPIN_LEGS, torso({ pelvis: 350, yaw: 6, pitch: -20, look: 0 })), hips: [0.15, -0.18, 0] },
         { f: 22, ease: 'inOut', pose: pose(torso({ pelvis: 336, yaw: 8, pitch: -10 }), leg('L', { thigh: [0.3, -1, -0.1], shin: [0.1, -1, -0.1] }), leg('R', { thigh: [-0.25, -1, 0.1], shin: [-0.4, -1, 0.1] })), hips: [0.08, -0.1, 0],
           wpn: W([0.5, 0.0, 0.3], dir(0, 10), [0, 0.3, 1]), wpnL: WL([0.2, -0.3, -0.35], dir(160, -30), [0, 0.3, -1]) },
@@ -150,7 +158,7 @@ export default {
           hips: [0, -0.08, 0], wpn: W([0.2, -0.1, 0.8], dir(80, -30), [0, 1, 0]), wpnL: WL([0.3, 0.1, -0.8], dir(-80, 10), [0, 1, 0]) },
         { f: 6, ease: 'outCubic', pose: pose(torso({ pelvis: -176, yaw: -4, pitch: -30, look: 0, hy: -60, hp: 10 }),
           leg('L', { thigh: [0.1, -1, -0.12], shin: [0.1, -1, -0.12], toe: [1, -0.4, 0] }), leg('R', { thigh: [-1, 0.12, 0.08], shin: [-1, 0.16, 0.06], toe: [-0.2, -1, 0] })),
-          hips: [0.05, -0.05, 0], wpn: W([0.3, -0.3, 0.75], dir(40, -50), [0, 1, 0]), wpnL: WL([0.3, 0.0, -0.8], dir(-40, -10), [0, 1, 0]) },
+          hips: [0.05, -0.05, 0], wpn: W([0.3, -0.3, 0.75], dir(40, -50), [0, 0.2, 1]), wpnL: WL([0.3, 0.0, -0.8], dir(-40, -10), [0, 0.2, -1]) },
         { f: 10, pose: pose(torso({ pelvis: -178, yaw: -4, pitch: -28, look: 0, hy: -60, hp: 10 }),
           leg('L', { thigh: [0.1, -1, -0.12], shin: [0.1, -1, -0.12], toe: [1, -0.4, 0] }), leg('R', { thigh: [-1, 0.08, 0.08], shin: [-1, 0.1, 0.06], toe: [-0.2, -1, 0] })), hips: [0.05, -0.05, 0] },
         { f: 15, ease: 'inOut', pose: pose(torso({ pelvis: -220, yaw: -4, pitch: -16, look: 0, hy: -30 }),
@@ -190,7 +198,7 @@ export default {
           wpn: W([0.35, 0.92, 0.2], dir(170, 0), [0, 0, 1]), wpnL: WL([0.35, 0.92, -0.2], dir(-170, 0), [0, 0, -1]) },
         { f: 14, ease: 'in', pose: torso({ pelvis: 4, pitch: -22 }), hips: [0.12, -0.12, 0], ...feet([0.42, 0, -0.04, 0, 4], [-0.34, 0.06, 0.08, -24, 40]),
           wpn: W([0.75, 0.45, 0.2], dir(20, 30), [0, 0, 1]), wpnL: WL([0.75, 0.45, -0.2], dir(-20, 30), [0, 0, -1]) },
-        { f: 19, ease: 'out', pose: pose(SPIN_LEGS, torso({ pelvis: 150, pitch: -10, look: 0 })), hips: [0.1, -0.08, 0], wpn: W([0.05, 0.1, 0.9], dir(90, 0), [0, 1, 0]), wpnL: WL([0.05, 0.1, -0.9], dir(-90, 0), [0, 1, 0]) },
+        { f: 19, ease: 'out', pose: pose(SPIN_LEGS, torso({ pelvis: 150, pitch: -10, look: 0 })), hips: [0.1, -0.08, 0], wpn: W([0.05, 0.1, 0.9], dir(90, 0), [1, 0, 0]), wpnL: WL([0.05, 0.1, -0.9], dir(-90, 0), [1, 0, 0]) },
         { f: 24, ease: 'linear', pose: pose(SPIN_LEGS, torso({ pelvis: 300, pitch: -10, look: 0 })), hips: [0.08, -0.08, 0] },
         { f: 32, ease: 'out', pose: torso({ pelvis: 336, yaw: 8, pitch: -9, look: 0.95 }), hips: [0, -0.09, 0], ...ST, wpn: G_R, wpnL: G_L, plant: 1 },
       ],
@@ -288,7 +296,7 @@ export default {
       frames: 43, goalSpace: 'chest', look: 0,
       keys: [
         { f: 0, ease: 'out', pose: pose(TUCK_LEGS, torso({ pelvis: -40, pitch: -6, look: 0 })), wpn: W([0.3, 0.2, 0.7], dir(60, 20), [0, 1, 0]), wpnL: WL([0.3, 0.2, -0.7], dir(-60, 20), [0, 1, 0]) },
-        { f: 3, ease: 'linear', pose: pose(TUCK_LEGS, torso({ pelvis: 70, pitch: -10, look: 0 })), wpn: W([0.05, 0.05, 0.92], dir(90, -10), [0, 1, 0]), wpnL: WL([0.05, 0.05, -0.92], dir(-90, -10), [0, 1, 0]) },
+        { f: 3, ease: 'linear', pose: pose(TUCK_LEGS, torso({ pelvis: 70, pitch: -10, look: 0 })), wpn: W([0.05, 0.05, 0.92], dir(90, -10), [1, 0, 0]), wpnL: WL([0.05, 0.05, -0.92], dir(-90, -10), [1, 0, 0]) },
         { f: 6, ease: 'linear', pose: pose(TUCK_LEGS, torso({ pelvis: 190, pitch: -10, look: 0 })) },
         { f: 9, ease: 'linear', pose: pose(TUCK_LEGS, torso({ pelvis: 300, pitch: -14, look: 0 })) },
         { f: 13, ease: 'out', pose: pose(TUCK_LEGS, torso({ pelvis: 340, pitch: -22, look: 0.6 })), wpn: W([0.6, -0.3, 0.3], dir(20, -50), [0, 0, 1]), wpnL: WL([0.6, -0.3, -0.3], dir(-20, -50), [0, 0, -1]) },
@@ -304,7 +312,7 @@ export default {
         { f: 0, ease: 'out', pose: torso({ pelvis: -10, pitch: 8, look: 1 }), ...feet([0.5, 0.2, -0.03, 20, 4], [-0.5, 0.32, 0.06, -50, 30]),
           wpn: W([0.0, 0.62, 0.36], dir(165, 40), [0, 0, 1]), wpnL: WL([0.0, 0.62, -0.36], dir(-165, 40), [0, 0, -1]) },
         { f: 3, ease: 'outCubic', pose: torso({ pelvis: 0, pitch: -28 }), ...feet([0.64, 0.2, -0.03, 24, 4], [-0.6, 0.34, 0.06, -56, 30]),
-          wpn: W([0.8, 0.0, 0.1], dir(-20, -20), [0, 1, 0]), wpnL: WL([0.8, 0.02, -0.1], dir(20, -20), [0, 1, 0]) },
+          wpn: W([0.8, 0.0, 0.1], dir(-20, -20), [0, 0.3, 1]), wpnL: WL([0.8, 0.02, -0.1], dir(20, -20), [0, 0.3, -1]) },
         { f: 8, ease: 'out', pose: torso({ pelvis: 0, pitch: -30 }), wpn: W([0.62, -0.2, -0.3], dir(-60, -35), [0, 1, 0]), wpnL: WL([0.62, -0.2, 0.3], dir(60, -35), [0, 1, 0]) },
         { f: 43, pose: torso({ pelvis: 0, pitch: -26 }), ...feet([0.56, 0.18, -0.03, 20, 4], [-0.52, 0.28, 0.06, -50, 30]) },
       ],
@@ -355,18 +363,18 @@ export default {
     run_attack: {
       frames: 29,
       keys: [
-        { f: 0, pose: torso({ pelvis: -10, pitch: -20 }), hips: [0.06, -0.16, 0], ...ST_W, wpn: W([-0.3, -0.34, 0.42], dir(172, -8), [0, 1, 0.2]), wpnL: WL([-0.3, -0.34, -0.42], dir(-172, -8), [0, 1, -0.2]) },
+        { f: 0, pose: torso({ pelvis: -10, pitch: -20 }), hips: [0.06, -0.16, 0], ...ST_W, wpn: W([-0.3, -0.34, 0.42], dir(172, -8), [0, 0.3, 1]), wpnL: WL([-0.3, -0.34, -0.42], dir(-172, -8), [0, 0.3, -1]) },
         // C1 r5 (board r4: "a low seated hop, then a sideways ground swing"): the kick now reads as a leap — the move's
         // vy is 4.0 (was 2.5), the torso stays nearer upright (pitch 6, not 16 reclined), the right heel drives
         // forward at hip height with the left shin tucked under, the blades sweep back-and-up; the landing (f17-f22)
         // is a deep absorbed crouch with both blades driven down-forward, then the guard recovers.
         { f: 2, ease: 'out', pose: torso({ pelvis: -20, pitch: -4, look: 1 }), hips: [0.0, 0.02, 0], ...feet([0.1, 0.44, -0.04, 0, 10], [0.3, 0.38, 0.04, 30, 0]) },
         { f: 4, ease: 'outCubic', pose: torso({ pelvis: -32, yaw: -6, pitch: 6, look: 1 }), hips: [-0.06, 0.04, 0], ...feet([-0.12, 0.42, -0.06, -24, 10], [1.04, 0.5, 0.0, 74, 0]),
-          wpn: W([-0.36, 0.14, 0.5], dir(176, 26), [0, 1, 0.2]), wpnL: WL([-0.36, 0.14, -0.5], dir(-176, 26), [0, 1, -0.2]) },
+          wpn: W([-0.36, 0.14, 0.5], dir(176, 26), [0, 0.3, 1]), wpnL: WL([-0.36, 0.14, -0.5], dir(-176, 26), [0, 0.3, -1]) },
         { f: 13, pose: torso({ pelvis: -32, yaw: -6, pitch: 4, look: 1 }), hips: [-0.06, 0.02, 0], ...feet([-0.1, 0.4, -0.06, -20, 10], [1.0, 0.46, 0.0, 70, 0]) },
         { f: 17, ease: 'in', pose: torso({ pelvis: -20, pitch: -30, look: 0.8 }), hips: [0.06, -0.32, 0], ...feet([0.34, 0, -0.04, 0, 4], [-0.26, 0.02, 0.08, -8, 40]),
-          wpn: W([0.5, -0.34, 0.5], dir(30, -52), [0, 1, 0.3]), wpnL: WL([0.5, -0.34, -0.5], dir(-30, -52), [0, 1, -0.3]) },
-        { f: 22, ease: 'out', pose: torso({ pelvis: -22, pitch: -18 }), hips: [0.03, -0.2, 0], wpn: W([0.44, -0.16, 0.5], dir(50, -24), [0, 1, 0.3]), wpnL: WL([0.44, -0.16, -0.5], dir(-50, -24), [0, 1, -0.3]) },
+          wpn: W([0.5, -0.34, 0.5], dir(30, -52), [0, 0.3, 1]), wpnL: WL([0.5, -0.34, -0.5], dir(-30, -52), [0, 0.3, -1]) },
+        { f: 22, ease: 'out', pose: torso({ pelvis: -22, pitch: -18 }), hips: [0.03, -0.2, 0], wpn: W([0.44, -0.16, 0.5], dir(50, -24), [0, 0.3, 1]), wpnL: WL([0.44, -0.16, -0.5], dir(-50, -24), [0, 0.3, -1]) },
         g(29, { ease: 'inOut', plant: 1 }),
       ],
       events: [{ f: 2, name: 'swing' }, { f: 4, name: 'impact' }],
@@ -376,10 +384,10 @@ export default {
       frames: 22,
       keys: [
         g(0),
-        { f: 1, ease: 'out', pose: torso({ pelvis: 0, yaw: 16, pitch: -8, look: 0.2 }), hips: [0.02, -0.12, 0], wpn: W([0.5, 0.1, -0.3], dir(-50, 0), [0, 1, 0]) },
+        { f: 1, ease: 'out', pose: torso({ pelvis: 0, yaw: 16, pitch: -8, look: 0.2 }), hips: [0.02, -0.12, 0], wpn: W([0.5, 0.1, -0.3], dir(-50, 0), [0, 0.3, -1]) },
         { f: 3, ease: 'outCubic', pose: torso({ pelvis: -70, yaw: -40, pitch: -6, look: 0.2 }), hips: [-0.06, -0.12, 0], ...feet([0.2, 0.02, -0.02, -10, 4], [-0.28, 0.02, 0.1, -10, 70]),
-          wpn: W([-0.36, 0.2, 0.56], dir(170, 4), [0, 1, 0]), wpnL: WL([0.3, 0.1, -0.6], dir(-40, 0), [0, 1, 0]) },
-        { f: 7, ease: 'out', pose: torso({ pelvis: -86, yaw: -50, pitch: -6, look: 0.2 }), hips: [-0.08, -0.12, 0], wpn: W([-0.4, 0.14, 0.1], dir(-160, 0), [0, 1, 0]), wpnL: WL([-0.1, 0.1, -0.6], dir(-150, 0), [0, 1, 0]) },
+          wpn: W([-0.36, 0.2, 0.56], dir(170, 4), [0, 0.3, 1]), wpnL: WL([0.3, 0.1, -0.6], dir(-40, 0), [0, 0.3, -1]) },
+        { f: 7, ease: 'out', pose: torso({ pelvis: -86, yaw: -50, pitch: -6, look: 0.2 }), hips: [-0.08, -0.12, 0], wpn: W([-0.4, 0.14, 0.1], dir(-160, 0), [0, 0.3, 1]), wpnL: WL([-0.1, 0.1, -0.6], dir(-150, 0), [0, 0.3, -1]) },
         { f: 14, ease: 'inOut', pose: torso({ pelvis: -40, yaw: -10, pitch: -8 }), hips: [-0.03, -0.1, 0], ...ST, wpn: W([0.3, 0.0, 0.4], dir(40, 10), [0, 0.3, 1]), wpnL: G_L },
         g(22, { ease: 'inOut', plant: 1 }),
       ],
@@ -431,6 +439,17 @@ export default {
           wpn: W([0.2, 1.0, 0.36], dir(10, 84), [0.7, 0, 0.7]), wpnL: WL([0.0, 0.2, -0.36], dir(170, 50), [-0.7, 0, -0.7]) }, // C1 r5: flats at 45 deg (select-camera needle)
         { f: 48, pose: torso({ pelvis: -30, yaw: -6, pitch: 6, roll: -7, look: 0.4, hp: 10 }), hips: [0, -0.035, 0.03], ...feet([0.14, 0.03, -0.08, -10, 10], [-0.1, 0, 0.1, 0, 30]),
           wpn: W([0.22, 1.02, 0.34], dir(6, 86), [0.7, 0, 0.7]), wpnL: WL([0.0, 0.22, -0.36], dir(170, 52), [-0.7, 0, -0.7]) },
+      ],
+    },
+    // select_stand (C2 r2, hero-weapons; src/ui/select3d.js plays it when it exists, else idle): the select camera is
+    // ~20 deg off her forward axis (char-space dir ≈ [0.92, 0.19, 0.35]); Dawn raised on the right, Dusk low on the left,
+    // both flats to the camera so the gold / violet PAIR reads.
+    select_stand: {
+      frames: 120, loop: true, plant: 1, breathe: 0.8, tags: ['idle'],
+      keys: [
+        { f: 0, pose: torso({ pelvis: -14, yaw: 6, pitch: 2, look: 0.6 }), hips: [0, -0.07, 0], ...ST_W, wpn: W([0.3, 0.02, 0.42], dir(-30, 76), [0.92, 0.19, 0.35]), wpnL: WL([0.32, -0.46, -0.44], dir(-45, -34), [0.92, 0.19, 0.35]) },
+        { f: 60, pose: torso({ pelvis: -14, yaw: 7, pitch: 1, look: 0.6 }), hips: [0, -0.085, 0], ...ST_W, wpn: W([0.3, 0.0, 0.42], dir(-30, 75), [0.92, 0.19, 0.35]), wpnL: WL([0.33, -0.47, -0.44], dir(-45, -35), [0.92, 0.19, 0.35]) },
+        { f: 120, pose: torso({ pelvis: -14, yaw: 6, pitch: 2, look: 0.6 }), hips: [0, -0.07, 0], ...ST_W, wpn: W([0.3, 0.02, 0.42], dir(-30, 76), [0.92, 0.19, 0.35]), wpnL: WL([0.32, -0.46, -0.44], dir(-45, -34), [0.92, 0.19, 0.35]) },
       ],
     },
     // magic: blades crossed low, then flung up into a burning V (castPeak)

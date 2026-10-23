@@ -3,12 +3,13 @@
   "title": "Enemies art 3: Ogre Brute + Viper Maiden",
   "wave": "B",
   "status": "critic",
-  "iter": 4,
+  "iter": 5,
   "score": 6.67,
   "verdict": "FAIL",
   "gap": "Board C1 r4 (Fable 6.5 / Sol 6.5 / Muse 7.67): viper rebuild credited (distinct from marauders); ogre heads/tiers, hammer and spear good. Viper reads as a hooded jumpsuit from the game camera (hood flare only visible from behind, button placket + pom-pom belt); doll face (big round eyes, no lids, boxy lip paint); jade/crimson/dusk differ by hue only in greyscale; silver ogre chalk-white under stage-1 fire, mask hides face; stiff viper walk.",
-  "note": "C1 r4: Viper Maiden rebuilt (own slim long-legged proportions, female head + kohl/berry lips, thin suit + scale corset + loin tongues, flared cobra-sheet hood, tail to calves, scale shoulder mantle); whip-spear validate ALL PASS (butt -0.25, x1.4 thicker); ogre silver mid-grey, eyes/tusks +20%, mouth contrast, body forms + skin relief, hammer faces flat/crowned; vipers skin 0/50, S2 8.43ms",
+  "note": "C2 r1: Viper rebuilt to the v2 ref (no hood/suit): spade cobra hood + rising serpent crest, ponytail, bare arms, cuirass, fang belt, torn tabards, wrapped shins, sandals; lidded almond eyes + natural lips; greyscale tier ladder jade light/crimson mid/dusk dark; silver ogre unmasked, warm stone-grey + silver paint; all GLBs validate OK, viper skin 0/50 x4, S2 9.86 ms",
   "shots": [
+    "progress/shots/enemies-art-3/c2r1/final/ingame/stage2/lineup.png",
     "progress/shots/enemies-art-3/c1r4/ingame/stage2/lineup.png",
     "progress/shots/enemies-art-3/c1r3/final/ingame/stage2/lineup.png",
     "progress/qa/board-c1/enemies-art-3-r2/viewer/tiers_three_quarter_colour.png",
@@ -46,5 +47,5 @@
     }
   ],
   "created": "2026-09-26T15:13:12.929Z",
-  "updated": "2026-10-21T04:32:54.077Z"
+  "updated": "2026-10-23T06:09:35.572Z"
 }

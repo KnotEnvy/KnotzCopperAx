@@ -375,9 +375,9 @@ Scenario gotchas:
 
 `src/vfx/fireLib.js` exports `preloadFireLibrary()`, `FirePool`, and `FIRE_CLIPS`.
 The atlas is original offline painting (`python3 src/vfx/author_atlas.py`, requires numpy + Pillow),
-`public/assets/vfx/fire-hit-atlas.png`: 2048² RGBA8, 8×8 cells of256px, no mipmaps (~16MiB GPU).
-The concept reference sheets are never sampled or shipped. Rows: `flame` loop; `fireBurst` flash→billowing
-fire→soot; `smoke` shaded curling puffs; `embers`; `slash`; `blunt`; `knockdown`; `storm`.
+`public/assets/vfx/fire-hit-atlas.png`: 2048² RGBA8, 8×8 cells of256px, trilinear mipmaps (~21.3MiB GPU). Shader gradients clamp mip selection to level3,
+so transparent eight-pixel gutters isolate adjacent clips at gameplay sizes.
+The concept reference sheets are never sampled or shipped. Rows: `flame` loop; `fireBurst` incandescent contact→cooling flame lobes (soot is a separate `smoke` instance); `smoke` shaded curling puffs; `embers`; `slash`; `blunt`; `knockdown`; `storm`.
 
 ```js
 import { FirePool, preloadFireLibrary } from '../vfx/fireLib.js';
@@ -393,14 +393,15 @@ fire.update(dt);
 
 `emit()` returns a mutable instance handle (or null when capacity is full). Options: clip, centre `pos`,
 `size:[width,height]` in metres, `life` seconds, `loop`, normalized loop `phase`, screen-plane `rot` radians,
-`tint` hex, `alpha`, HDR `core` multiplier, lifetime `erosion`, `vel:[x,y,z]`, growth fraction `grow`,
+`tint` hex, `alpha`, HDR `core` multiplier, lifetime `erosion`, `vel:[x,y,z]`, growth fraction `grow`, optional `growY` (defaults to grow) and `spin` radians/second,
+`additive` (default false; zero destination attenuation for hot arcs/combustion), `rooted` (default false; dark red/orange base fading into a roof attachment), `fadeIn` seconds (default0; smooth onset for soot),
 `delay` seconds, analytic ground softness `soft` metres and `floor` world Y. Ground softness assumes an
 unrotated world-space pool. For moving a whole pool keep `floor` in pool-local units. `clear()` resets instances;
 `dispose()` also releases its geometry/material. Pool capacity never grows during play. Dropped emissions return null.
 
 One instanced draw per pool with a single shader/material implementation and shared atlas. Frame interpolation
-uses premultiplied sample colors, linear filtering + smooth transparent padding + RGB bleed, normal premultiplied blending,
-soft alpha threshold erosion and a bounded HDR core. No render passes or lights are created by the library.
+uses premultiplied sample colors, trilinear filtering + bounded mip footprint + smooth transparent padding + RGB bleed, normal premultiplied blending,
+soft alpha threshold erosion and a bounded HDR core; only invisible texels below alpha .002 are discarded. No render passes or lights are created by the library.
 `setDepth(opaqueDepthTexture, camera, softness=.2)` enables full depth-intersection soft particles when a consumer
 already has an opaque/stable depth texture; **never pass the active framebuffer's depth attachment**. Pass null
 to disable. Current hit/camp consumers use ground softness where needed and depth testing; no extra depth copy pass.
@@ -410,4 +411,4 @@ Campfire owns a16-instance pool; roof-fire and dragon-fire teams should own thei
 C2 pre-board atlas guard: `python3 src/vfx/author_atlas.py --check` verifies all64cells have exactly zero
 alpha on their 2px border and writes `public/assets/vfx/fire-hit-atlas.check.json` with per-frame transparent
 padding. Packing applies an8-18px smooth gutter and6px RGB bleed; runtime clamps to cell texel centres,
-uses ClampToEdgeWrapping, and disables mipmaps to prevent neighbouring-frame bleed.
+uses ClampToEdgeWrapping, and bounds mip gradients to level3 to prevent neighbouring-frame bleed.

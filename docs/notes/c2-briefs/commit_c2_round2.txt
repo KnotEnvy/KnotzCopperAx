@@ -1,0 +1,23 @@
+C2 round 2/3 checkpoint: Seraphine base-mesh head, Cinderwyrm rebuild + Captain shield, boss reveal staging, stage-1 r12, earth r11, hit fx r11 + fire r5, weapons r4, UI r12, marauders r7, viper r5 board
+
+Builder rounds finished (boards pending unless noted):
+- hero-seraphine i9: head rebuilt from the CC0 Blender Human Base Meshes v1.4.1 (provenance docs/ASSET_SOURCES.md),
+  separate eyeballs + lid-shadow shader option, swept hair into a French plait + braid; 29816 tris, validate OK.
+- bosses i12: Cinderwyrm gets its own build (blender/build_mount_cinderwyrm.py: jaw + teeth, horns, fins, articulated
+  forelimbs, scales, veined wings, ember cracks; same 45-bone mount rig); Hollow Knight Captain tower shields wired;
+  Morvane reveal re-staged (rise + 3/4 turn before the card, no camera snap), lower-third boss name card, fire-library
+  witchfire, folded capes, Brute Brothers staggered, Varkhul/Morvane proportions; magic locked during intros.
+- lookdev-stage1 i12: ember band + charred straw at burnt holes, scorched rafters, fieldstone footing, thatch weathering;
+  GPU 9.00/8.91 ms on the ~1650 Ti column (was 9.67/9.86).
+- magic-vfx i11: wide recessed fracture seams, offset chipped masses, warm seam spill, cooling collapse, stone fist.
+- vfx-hitfx i11 + shared-fire-library i5: thick swing-biased light wedges, evolving heavy fragments, floor-only rings,
+  bounded thief flashes, branching storm; separated fire-hit tongues, dark lingering soot, darker roof-flame bases.
+- hero-weapons i4: visual scale-up (1.5x wide, 1.2x long), Dawn flat-to-camera (facing probe 0.32 -> 0.955), dark ram
+  horns, single-fuller slab, Gorrim trail fixed at hitstop (0.46 m -> 4 px off the bit edge).
+- ui-flow i12: select set re-lit cool (bone 0.44x floor saturation), cobra heads re-sculpted, bigger relic, ranking
+  without the formula + GAME OVER veil fix (ui-flow 51/51); hands rebuilt as articulated skeletons (34k tris/hand).
+- enemies-art-1 i7: marauder/thief round 7 (see docs/notes/enemies-art-1.md).
+- enemies-ai: strict 1P + 2P playthroughs 0 softlocks (gate passed, progress/qa/c2-gate-ai2).
+- Boards: enemies-art-3 r5 6.83 (up from 6.67); C2 hard rule added: never git checkout/restore over others' work.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

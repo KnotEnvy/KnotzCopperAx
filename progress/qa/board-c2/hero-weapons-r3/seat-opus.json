@@ -1,0 +1,41 @@
+{
+ "seat": "opus",
+ "item": "hero-weapons",
+ "round": 3,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 6,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 5
+ },
+ "avg": 5.83,
+ "blind_tiles": {
+  "A": {
+   "score": 5,
+   "note": "Tiny fighters, the sword a thin grey sliver; flat low-contrast staging."
+  },
+  "B": {
+   "score": 9,
+   "note": "Lavish stylized lineup."
+  },
+  "C": {
+   "score": 9,
+   "note": "Crisp hand-drawn brawl."
+  }
+ },
+ "blind_result": "ours (A) below B and C",
+ "largest_gap": "Gorrim's weapon trail is still not on the axe bit: in clip frames ~8-10 the blue trail is a straight streak up-right from the top of the haft while the head swings down-left into the enemy - a separate blue laser. Fixed = trail anchored on the outer bit edge, following the head's down-left arc, copper/storm-tinted, under the head in every swing frame.",
+ "secondary_notes": [
+  "Grudgebrand horns tan ~10 px curls only reading at 4x; blade shows diagonal light/dark barber-pole banding instead of fuller + bright edge.",
+  "Dawn matte bronze/olive, no highlight stripe; turns edge-on to a 1-2 px line in the swing.",
+  "Pack: brann-contact.png isn't a contact frame; select screen is the strongest evidence (horns, Dawn/Dusk, square-faced Ax all read)."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hero-weapons-r3/seat-opus/gorrim-clip-sheet.png",
+  "progress/qa/board-c2/hero-weapons-r3/seat-opus/brann-guard-4x.png",
+  "progress/qa/board-c2/hero-weapons-r3/seat-opus/seraphine-contact-4x.png"
+ ]
+}

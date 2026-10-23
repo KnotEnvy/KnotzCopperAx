@@ -351,21 +351,49 @@ export function serpentCoils(fx, boss) {
  *  C1 r9 (board: "near-black flat slab, dead-straight edge, no fold shading"): wrapped round the shoulders, flared to
  *  the hem, three vertical pleats (real geometry → lit fold shading, + baked crease AO in the maps), a ragged hem that
  *  follows the pleats, and its own materials: outer cloth / contrasting LINING (inner face + cut edges) / trim. */
+function foldNormal() {
+  return canvasTexture('boss_cape_folds12', 128, 256, (g2, w, h) => {
+    const img = g2.createImageData(w, h), hf = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const v = y / (h - 1), fan = 1 + 0.35 * v;
+      for (let x = 0; x < w; x++) {
+        const u = (x / (w - 1)) * 2 - 1, uf = u / fan;
+        let k = 0.55 * (0.35 + 0.65 * v) * Math.cos(uf * Math.PI * 6.5 + 1.1 + Math.sin(v * 3.1) * 0.6)
+          + 0.32 * (0.3 + 0.7 * v) * Math.cos(uf * Math.PI * 11 + 0.4 + v * 2.2)
+          + 0.22 * Math.max(0, 1 - v * 4) * Math.cos(u * Math.PI * 19 + 0.3);                            // collar gathers
+        k += v > 0.86 ? 0.35 * ((v - 0.86) / 0.14) * Math.sin(u * 37 + Math.sin(u * 7) * 2) : 0;          // crumpled hem
+        k += 0.04 * Math.sin(x * 2.7 + y * 0.31) * Math.sin(y * 1.9);                                     // weave trace
+        hf[y * w + x] = k;
+      }
+    }
+    const at = (x, y) => hf[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const dx = (at(x + 1, y) - at(x - 1, y)) * 3.2, dy = (at(x, y + 1) - at(x, y - 1)) * 3.2;
+      const l = Math.sqrt(dx * dx + dy * dy + 1), i = (y * w + x) * 4;
+      img.data[i] = (-dx / l * 0.5 + 0.5) * 255; img.data[i + 1] = (dy / l * 0.5 + 0.5) * 255; img.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; img.data[i + 3] = 255;
+    }
+    g2.putImageData(img, 0, 0);
+  }, { srgb: false });
+}
+
 export function cape(fx, boss, { color = '#1a2a1e', trim = '#b08a3a', lining = '#6a4a2a', width = 0.95, length = 1.0, top = 0.78 } = {}) {
   const H = boss.height, W = H * width * 0.36, L = H * length * 0.62, T = H * 0.014;
   const geo = new THREE.BoxGeometry(W, L, T, 30, 22, 1);
   geo.translate(0, -L / 2, 0);
   const pos = geo.attributes.position, uv = geo.attributes.uv, base = new Float32Array(pos.array);
   const PLEAT = 2.5, PH = Math.PI;   // 3 outward fold ridges (centre + both sides), 2 creases between
+  // C2 r12 (board r11: "a smooth two-tone tube, no fold volume"): an uneven second fold harmonic (the ridges are no
+  // longer one even sine), deeper pleats, and a fold normal map below (smaller folds between the big ones)
+  const foldAt = (u) => (Math.cos(u * Math.PI * PLEAT + PH) + 0.4 * Math.cos(u * Math.PI * 5.5 + 0.7)) / 1.25;
   for (let i = 0; i < pos.count; i++) {
     const x = base[i * 3], y = base[i * 3 + 1];
     const u = x / (W / 2), v = Math.min(1, -y / L);
     uv.setXY(i, x / W + 0.5, 1 - v);   // one mapping for both faces (Box mirrors -Z): baked creases line up with the pleats
-    const fold = Math.cos(u * Math.PI * PLEAT + PH);
+    const fold = foldAt(u);
     let z = base[i * 3 + 2];
     z += H * 0.085 * u * u * (1 - 0.45 * v);               // wraps forward round the shoulders, opens toward the hem
     z -= H * 0.07 * v * v + H * 0.03 * v;                  // the hem kicks back off the calves (creases stay clear of the back)
-    z += H * 0.03 * (0.2 + 0.8 * v) * fold;                // pleats, deepening toward the hem
+    z += H * 0.044 * (0.25 + 0.75 * v) * fold;             // pleats, deepening toward the hem (C2 r12: 0.03 → 0.044)
     // r10 (board r9: "rigid slab with a straight diagonal edge"): 2½ gravity folds down the length — the side
     // silhouette (the back profile) bellies out and tucks in instead of running as one straight line; the bellies
     // are offset between the pleat ridges and the creases so the folds twist a little across the width.
@@ -382,7 +410,7 @@ export function cape(fx, boss, { color = '#1a2a1e', trim = '#b08a3a', lining = '
   // crease AO / ridge sheen baked along u (outer face: recessed where fold > 0; the lining sees the opposite)
   const crease = (g2, w, h, outer) => {
     for (let x = 0; x < w; x++) {
-      const u = (x / w) * 2 - 1, f = Math.cos(u * Math.PI * PLEAT + PH) * (outer ? 1 : -1);
+      const u = (x / w) * 2 - 1, f = foldAt(u) * (outer ? 1 : -1);
       const dark = Math.max(0, f) ** 1.6 * 0.5, lit = Math.max(0, -f) ** 3 * 0.12;
       const gr = g2.createLinearGradient(0, 0, 0, h);   // creases deepen toward the hem like the pleats
       gr.addColorStop(0, `rgba(0,0,0,${dark * 0.35})`); gr.addColorStop(1, `rgba(0,0,0,${dark})`);
@@ -394,23 +422,35 @@ export function cape(fx, boss, { color = '#1a2a1e', trim = '#b08a3a', lining = '
     for (let i = 0; i < 700; i++) { g2.fillStyle = `rgba(0,0,0,${Math.random() * 0.06 * a})`; g2.fillRect(Math.random() * w, Math.random() * h, 1, 6 + Math.random() * 22); }
     for (let i = 0; i < 500; i++) { g2.fillStyle = `rgba(255,255,255,${Math.random() * 0.05 * a})`; g2.fillRect(Math.random() * w, Math.random() * h, 1, 4 + Math.random() * 12); }
   };
-  const outerTex = canvasTexture('boss_cape9_' + color + trim, 256, 256, (g2, w, h) => {
+  const outerTex = canvasTexture('boss_cape12_' + color + trim, 256, 256, (g2, w, h) => {
     g2.fillStyle = color; g2.fillRect(0, 0, w, h);
     const lift = g2.createLinearGradient(0, 0, 0, h); lift.addColorStop(0, 'rgba(255,235,210,0.10)'); lift.addColorStop(0.5, 'rgba(255,235,210,0)'); lift.addColorStop(1, 'rgba(8,6,4,0.45)');
     g2.fillStyle = lift; g2.fillRect(0, 0, w, h);   // shoulders catch light, hem sinks into shadow
     weave(g2, w, h); crease(g2, w, h, true);
-    g2.fillStyle = trim; g2.fillRect(0, 0, w, 9); g2.fillRect(0, 0, 7, h); g2.fillRect(w - 7, 0, 7, h);   // embroidered border
-    g2.fillStyle = 'rgba(0,0,0,0.35)'; g2.fillRect(0, 9, w, 2); g2.fillRect(7, 0, 2, h); g2.fillRect(w - 9, 0, 2, h);
-    for (let y = 18; y < h; y += 14) { g2.fillStyle = trim; g2.fillRect(2, y, 3, 5); g2.fillRect(w - 5, y, 3, 5); }   // stitch dashes
-    for (let x = 0; x < w; x += 3) { const d = 4 + Math.random() * 10; g2.fillStyle = 'rgba(0,0,0,0.5)'; g2.fillRect(x, h - d, 2, d); }   // frayed hem
+    g2.fillStyle = trim; g2.fillRect(0, 0, w, 9);   // embroidered collar band
+    g2.fillStyle = 'rgba(0,0,0,0.35)'; g2.fillRect(0, 9, w, 2);
+    // C2 r12: the full-length 7 px gold side borders read as ONE hard highlight stripe whenever the cape is seen edge-on
+    // (board r11) — now a thin dark welt with sparse, aged-bronze stitch dashes
+    g2.fillStyle = 'rgba(0,0,0,0.42)'; g2.fillRect(0, 0, 4, h); g2.fillRect(w - 4, 0, 4, h);
+    g2.globalAlpha = 0.55; for (let y = 18; y < h - 30; y += 16) { g2.fillStyle = trim; g2.fillRect(1, y, 2, 4); g2.fillRect(w - 3, y, 2, 4); } g2.globalAlpha = 1;
+    // hem: a dark weighted band with an embroidered serpent-scale border (lozenges) above the frayed edge
+    const hy = h - 30;
+    g2.fillStyle = 'rgba(0,0,0,0.38)'; g2.fillRect(0, hy, w, 30);
+    g2.fillStyle = trim; g2.globalAlpha = 0.85; g2.fillRect(0, hy, w, 2); g2.fillRect(0, hy + 13, w, 1);
+    for (let x = 4; x < w; x += 12) { g2.beginPath(); g2.moveTo(x, hy + 7); g2.lineTo(x + 4, hy + 3); g2.lineTo(x + 8, hy + 7); g2.lineTo(x + 4, hy + 11); g2.closePath(); g2.fill(); }
+    g2.globalAlpha = 1;
+    for (let x = 0; x < w; x += 3) { const d = 4 + Math.random() * 12; g2.fillStyle = 'rgba(0,0,0,0.55)'; g2.fillRect(x, h - d, 2, d); }   // frayed hem
   });
-  const liningTex = canvasTexture('boss_cape9L_' + lining, 128, 256, (g2, w, h) => {
+  const liningTex = canvasTexture('boss_cape12L_' + lining, 128, 256, (g2, w, h) => {
     g2.fillStyle = lining; g2.fillRect(0, 0, w, h);
     const sh = g2.createLinearGradient(0, 0, 0, h); sh.addColorStop(0, 'rgba(0,0,0,0.25)'); sh.addColorStop(0.4, 'rgba(255,240,220,0.06)'); sh.addColorStop(1, 'rgba(0,0,0,0.2)');
     g2.fillStyle = sh; g2.fillRect(0, 0, w, h);
     weave(g2, w, h, 0.7); crease(g2, w, h, false);
   });
-  const nrm = normalFromNoise({ size: 128, scale: 20, strength: 0.6 });   // C2 r1: 1.2 read as fur once the key light reached the cloth
+  // C2 r12 fold normal map (was fBm noise: read as felt, no folds): vertical drapery folds between the big pleats that
+  // fan out and deepen toward the hem, fine gathers under the collar, a crumpled weighted hem, a trace of weave. Same
+  // material (normalMap was already bound) → same program.
+  const nrm = foldNormal();
   // C2 r1 (board: "capes are unlit/flat"): the cape now takes the SAME actor light rig as the body — character look
   // (key + rim) and this boss's grade (key colour, rim colour/strength, scene grade; boss.lightRig handle → phase
   // pulses drive it too). Patched below right after creation, so the warm actor of the stage prewarm links the

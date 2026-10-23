@@ -1,5 +1,5 @@
 // Thieves' Night campfire: shared authored flipbook tongues, curling smoke and ember cluster.
-// Three independently phased flames share one pooled draw; coals, lights and glows remain local.
+// Three overlapping combustion layers share one pooled draw; coals, lights and glows remain local.
 // The flame/glow billboards share kFade (camp softens the fire when a fighter overlaps it).
 import * as THREE from 'three';
 import { createFireKit } from '../../../render/fire.js';
@@ -12,15 +12,15 @@ export function buildCampfire({ group, quality = {}, at }) {
   const F = [at.x, 0.1, at.z];
   const kFade = { value: 1 };
 
-  // Shared authored flame/smoke/ember atlas: four independently phased tongues in one draw.
+  // Shared authored atlas: one broad hot bed and overlapping asymmetric combustion layers.
   const pool = new FirePool({ capacity: 16, fade: kFade, name: 'camp_authored_fire' });
   pool.clear();
-  for (const [x, z, h, w, phase] of [[-.24,-.08,1.24,.9,.0],[.18,.06,1.5,1.0,.38],[.02,.20,.86,.7,.67]]) {
-    pool.emit({ clip: 'flame', pos: [x,h*.5,z], size: [w,h], life: .85 + phase*.2,
-      loop: true, phase, core: .65, soft: .12 });
+  for (const [x, z, h, w, phase] of [[0,-.10,1.28,1.65,.0],[-.18,.05,1.55,1.18,.33],[.20,.13,1.12,1.16,.67]]) {
+    pool.emit({ clip: 'flame', pos: [x,h*.5,z], size: [w,h], life: .46 + phase*.12,
+      loop: true, phase, core: .12, radiance: 1.05, soft: .12 });
   }
-  pool.emit({ clip: 'smoke', pos: [0,2.0,-.12], size: [1.6,2.6], life: 2.3,
-    loop: true, core: 0, alpha: .26 });
+  pool.emit({ clip: 'smoke', pos: [0,2.0,-.12], size: [1.9,2.6], life: 2.3,
+    loop: true, core: 0, alpha: .68, spin: -.13 });
   pool.emit({ clip: 'embers', pos: [0,1.2,.10], size: [1.9,2.5], life: 1.5, loop: true, core: .8 });
   const flames = pool.mesh;
   flames.position.set(F[0], F[1], F[2]);
@@ -66,7 +66,17 @@ export function buildCampfire({ group, quality = {}, at }) {
     fire, bounce, kFade,
     /** per tick: fl = flicker 0.7..1 · scale = fire size 0..1.5 */
     update(fl, scale) {
-      const now = shared.uTime.value; pool.update(Math.max(0, Math.min(.1, now - lastTime))); lastTime = now;
+      const now = shared.uTime.value;
+      // Shared slow collapse/regrowth avoids three independent layers averaging to a fixed triangle.
+      const surge = .78 + .22*Math.sin(now*6.7) + .08*Math.sin(now*13.1);
+      for (let i=0;i<3;i++) {
+        const o=pool.items[i], height=[1.28,1.55,1.12][i]*(surge+.10*Math.sin(now*8+i*2));
+        o.size[1]=height; o.pos[1]=height*.5;
+        o.pos[0]=[0,-.18,.20][i]+.09*Math.sin(now*5+i*2);
+      }
+      const plume=pool.items[3];
+      plume.pos[0]=.18*Math.sin(now*2.2); plume.rot=.18*Math.sin(now*1.7);
+      pool.update(Math.max(0, Math.min(.1, now - lastTime))); lastTime = now;
       fire.intensity = 34 * fl * scale; bounce.intensity = 7 * fl * scale;
       coalMat.color.setScalar((0.8 + 0.3 * fl) * Math.min(1, 0.35 + scale * 0.65));
       bed.material.opacity = 0.5 * fl * Math.min(1, scale);

@@ -60,7 +60,7 @@ THIEF = dict(
     arm_down=40.0, arm_fwd=8.0, elbow_bend=14.0, back_socket=False,
 )
 STYLE = dict(brow=0.8, jaw=0.82, scowl=0.35, cheek=1.3, chin=1.35, nose_len=1.15, nose_w=1.1, nose_bump=0.6,
-             lip=0.95, mouth_w=1.3, eye=1.2, squint=1.18, skull_w=1.12, skull_h=1.04, ear=1.0, fem=0.1)
+             lip=0.95, mouth_w=1.3, eye=1.3, squint=1.1, skull_w=1.12, skull_h=1.04, ear=1.0, fem=0.1)
 MATERIALS = ["skin", "eye", "nail", "brow", "hood", "tunic", "hose", "leather", "leather_dark", "sole", "rope",
              "iron", "teeth"]
 SACK_MATS = ["sack", "sack_patch", "rope", "pot", "meat", "bone"]
@@ -171,7 +171,7 @@ def imp_face(S, L, hi):
         u = x / 0.041
         tc = Pl[j] - Nl[j] * 0.0042 * s + V(0, 0, -0.0018 * s * (1 - u * u))
         ln = 0.0042 * s * (1.0 + 0.25 * ((j * 7) % 3 == 0)) * (1.6 if j == 4 else 1.0)
-        S.add(RoundCone(tc + V(0, 0, 0.0015 * s), tc - V(0, 0, ln), 0.0034 * s, 0.0024 * s), 0.0012, mat="teeth")
+        S.add(RoundCone(tc + V(0, 0, 0.0015 * s), tc - V(0, 0, ln * 1.15), 0.0039 * s, 0.0028 * s), 0.0012, mat="teeth")
     for j in (3, 5, 7):
         u = xs[j] / 0.041
         tc = Pl[j] - Nl[j] * 0.0046 * s + V(0, 0, -0.0105 * s * (1 - u * u))
@@ -281,7 +281,11 @@ def hood(S, L, H):
     s = H.s
     snap = S.snapshot()
     nk = L["neck"]
-    face = Ellipsoid(H(0, -0.135, -0.048), H.r(0.084, 0.105, 0.108))
+    # C2 r7 (board r6: 'at the game camera the hood interior is a near-black blob, eyes and grin never read'): the
+    # game camera sees the thief side-on, and the old narrow opening (x radius 8.4 cm) left the hood's side panels
+    # forward of the eyes. Opening now ~as wide as the skull, its side edge cut back ~4 cm behind the eye, the brim at
+    # the hairline -> eyes, nose and grin stand forward of the cloth in profile (ref pot_thief_face.png)
+    face = Ellipsoid(H(0, -0.112, -0.04), H.r(0.12, 0.122, 0.12))
     cowl_keep = Inter(Sphere(V(0, 0.01, float(nk[2]) + 0.03), 0.2),
                       HalfSpace(V(0, 0, float(L["shoulder_L"][2]) - 0.075), V(0, 0.35, -1)), k=0.01)
     arms = Union(*[BM.arm_cutter(L, sd, t=0.32)[0] for sd in ("L", "R")])
@@ -293,7 +297,7 @@ def hood(S, L, H):
                                                                                                  0.235)]
     reg = Union(reg, Chain(tip, [0.085 * s, 0.056 * s, 0.034 * s, 0.02 * s, 0.01 * s]), k=0.03)
     # r5: the opening's outline wanders (cloth edge, not a cut oval) and sags lower on the left
-    face_cut = Displace(Union(face, Ellipsoid(H(0.025, -0.15, -0.075), H.r(0.07, 0.09, 0.08)), k=0.02), 0.0045 * s,
+    face_cut = Displace(Union(face, Ellipsoid(H(0.025, -0.14, -0.075), H.r(0.08, 0.1, 0.09)), k=0.02), 0.0045 * s,
                         16.0, 2, seed=41)
     reg = Diff(reg, face_cut, k=0.006)
     lo, hi = V(-0.36, -0.3, 0.45), V(0.36, 0.3, 1.25)
@@ -573,11 +577,11 @@ def sack(variant, L, S_body=None, S_cloak=None):
 PAL = dict(
     skin=shaders.srgb(204, 140, 108), skin_warm=shaders.srgb(212, 86, 72), skin_cool=shaders.srgb(140, 102, 96),   # r3: less pale
     lips=shaders.srgb(150, 70, 66), skin_rough=0.6,
-    iris=shaders.srgb(120, 170, 60), sclera=shaders.srgb(230, 222, 200),
+    iris=shaders.srgb(176, 196, 60), sclera=shaders.srgb(246, 242, 230),      # C2 r7: brighter (read in the hood)
     brow=shaders.srgb(40, 30, 26), brow_hi=shaders.srgb(90, 70, 60), brow_hi_amt=0.04, brow_rough=0.85,
     hair=shaders.srgb(40, 30, 26),
     hood=shaders.srgb(46, 36, 32), tunic=shaders.srgb(178, 132, 50), hose_a=shaders.srgb(206, 188, 150),
-    hose_b=shaders.srgb(84, 58, 40), teeth=shaders.srgb(206, 190, 140),
+    hose_b=shaders.srgb(84, 58, 40), teeth=shaders.srgb(240, 230, 196),
     leather=shaders.srgb(116, 78, 48), leather_worn=shaders.srgb(170, 124, 84),
     leather_dark=shaders.srgb(52, 36, 26), leather_dark_worn=shaders.srgb(100, 72, 52),
     sole=shaders.srgb(70, 48, 32), rope=shaders.srgb(128, 100, 64),    # r3: darker (pale belt under the belly read as bare midriff)
@@ -689,8 +693,9 @@ def p_cloak(c, pal):
         dist = np.linalg.norm(to, axis=1)
         facing = np.sum(N * to, axis=1) / np.maximum(dist, 1e-6)
         inner = shaders.smooth01(facing, -0.2, 0.4) * (1 - shaders.smooth01(dist, 0.1, 0.16))
-        rim = (1 - shaders.smooth01(dist, 0.085, 0.13)) * (P[:, 2] > float(c.L["neck"][2]) + 0.02)
-        rgb = shaders.mix(rgb, rgb * np.array([0.35, 0.32, 0.32]), np.clip(0.85 * inner + 0.5 * rim, 0, 0.9))
+        # C2 r7: the inside of the hood round the face is a lighter warm lining (bounce from the face / torch
+        # light), not a darkened pit -- the board couldn't find the face in the r6 near-black hood interior
+        rgb = shaders.mix(rgb, shaders.srgb(132, 100, 70), 0.5 * inner)
     # patched + faded: broad lighter sun-bleached patches, darker grime toward hems (low z)
     n = c.noise(4.0, 2, 93)
     rgb = shaders.mix(rgb, np.minimum(rgb * 1.3 + 0.02, 1), 0.3 * shaders.smooth01(n, 0.2, 0.6))
@@ -699,7 +704,34 @@ def p_cloak(c, pal):
     return rgb, rough, metal, emit
 
 
-PAINTERS = {"hood": p_cloak, "teeth": p_teeth, "tunic": lambda c, pal: BM.p_rag(c, pal, "tunic"),
+def _face_mask(c):
+    """C2 r7: 1 on the face (eyes / nose / grin / cheeks), 0 past ~14 cm from it or behind the ears."""
+    ex = c.x.get("eyes") if c.x else None
+    if not ex:
+        return np.zeros(c.n)
+    fc = np.mean(np.array([V(*e) for e in ex]), axis=0) + V(0, 0.01, -0.035)
+    d = np.linalg.norm(c.P - fc, axis=1)
+    front = 1 - shaders.smooth01(c.P[:, 1] - float(fc[1]), 0.03, 0.07)
+    return (1 - shaders.smooth01(d, 0.1, 0.14)) * front
+
+
+def _face_lit(fn, lift=0.0):
+    """Wrap a painter: brighten the face a little (warm bounce under the hood brim) and write the face mask into
+    the spare EMIT channel of the prm pass (composite uses it to lift the hood's baked AO off the face)."""
+    def p(c, pal):
+        rgb, rough, metal, emit = fn(c, pal)
+        m = _face_mask(c)
+        if lift:
+            low = shaders.smooth01(-c.N[:, 2], -0.3, 0.6)        # under-planes catch the warm bounce
+            rgb = shaders.mix(rgb, np.minimum(rgb * (1 + lift), 1), m)
+            rgb = shaders.mix(rgb, np.minimum(rgb * np.array([1.18, 1.04, 0.92]), 1), 0.5 * m * low)
+        return rgb, rough, metal, np.maximum(emit, m)
+    return p
+
+
+PAINTERS = {"hood": p_cloak, "teeth": _face_lit(p_teeth),
+            "skin": _face_lit(shaders.PAINTERS["skin"], 0.18), "eye": _face_lit(shaders.PAINTERS["eye"]),
+            "brow": _face_lit(shaders.PAINTERS["brow"]), "tunic": lambda c, pal: BM.p_rag(c, pal, "tunic"),
             "hose": p_hose, "rope": p_rope, "sack": p_sack, "sack_patch": lambda c, pal: p_sack(c, pal, "sack_patch"),
             "pot": p_pot, "meat": p_meat, "bone": p_bone, "iron": lambda c, pal: shaders.p_metal(c, pal, "iron")}
 
@@ -907,7 +939,13 @@ def build(args):
         maps = B.run(passes=[("albedo", "EMIT", 4), ("prm", "EMIT", 2), ("ao", "EMIT", 24 if fast else 48),
                              ("normal", "NORMAL", 4 if fast else 8)])
         prefix = f"{ASSET}_{v}"
-        tex = charkit.composite_maps(maps, OUT_TEX, prefix)
+        # C2 r7: lift the hood's baked occlusion off the face (mask = prm EMIT channel, written by _face_lit) so the
+        # eyes + grin aren't buried under the AO-tinted albedo / ORM occlusion
+        fm = np.clip(maps["prm"][..., 2], 0, 1)
+        ao_f = maps["ao"].copy()
+        for ch in (0, 1):
+            ao_f[..., ch] = ao_f[..., ch] + (1 - ao_f[..., ch]) * fm * (0.6 if ch == 0 else 0.85)
+        tex = charkit.composite_maps(dict(maps, ao=ao_f), OUT_TEX, prefix)
         mat = pipeline.final_material("M_" + prefix, tex["albedo"], tex["normal"], tex["orm"])
         dups = []
         for k in parts:

@@ -39,11 +39,14 @@ export const ELITE_RANKS = [null,
   { title: 'Gen. Oxide', hp: 2.8, dmg: 1.5, aggro: 0.2, color: '#e0603a' },
 ];
 
+// C2 r1: since the perf-1650 pale-figure fix the wind-up flash is masked to a glint at the weapon hand (VfxSystem
+// 'ai:telegraph' → hitFlash), so it can be much hotter than the old whole-body value without making a statue: at game
+// distance (stage 1, 1600x900) the 0.7 normal glint was barely visible on a jab / swing.
 const TELE = {
-  normal: { color: '#ffd89a', ticks: 7, strength: 0.7, spark: '#ffe2a8' },
-  heavy: { color: '#ff8a2a', ticks: 9, strength: 1.1, spark: '#ffb060' },
-  unblockable: { color: '#ff2414', ticks: 12, strength: 1.15, spark: '#ff4028' },
-  grab: { color: '#d8a0ff', ticks: 10, strength: 1.2, spark: '#e0b0ff' },
+  normal: { color: '#ffd89a', ticks: 8, strength: 1.35, spark: '#ffe2a8' },
+  heavy: { color: '#ff8a2a', ticks: 10, strength: 1.6, spark: '#ffb060' },
+  unblockable: { color: '#ff2414', ticks: 12, strength: 1.7, spark: '#ff4028' },
+  grab: { color: '#d8a0ff', ticks: 10, strength: 1.6, spark: '#e0b0ff' },
 };
 
 export class Enemy extends Combatant {
@@ -91,6 +94,9 @@ export class Enemy extends Combatant {
   stopMoving() { this.desired.active = false; }
   attackWith(id, target = this.target) {
     if (!this.moves[id]) return false;
+    // C2 r1: the crowd director vetoes a start with the body half out of frame / from a pinned hero's outer side
+    const dir = this.game.ai && this.game.ai.director;
+    if (dir && dir.attackVeto && dir.attackVeto(this, target)) return false;
     if (target) this.faceToward(target);
     this.desired.active = false;
     this.startMove(id, { target });
@@ -111,12 +117,23 @@ export class Enemy extends Combatant {
     return run;
   }
 
+  /** C2 r1: a LOCAL flash (guard-break, block, enrage, reform) — Combatant.flash lit the whole body (a flat pale/coloured
+   *  "statue" for 3–20 frames); routed through vfx.hitFlash it becomes a capped surface tint inside a sphere round `point`
+   *  (default: the chest). Falls back to the plain flash when there is no VFX system (headless tools). */
+  localFlash(color, ticks, strength, { point = null, radius = 0.55 } = {}) {
+    const hf = this.game.vfx && this.game.vfx.hitFlash;
+    const P = this.game.params, off = P && P.get && P.get('teleglint') === '0';
+    if (!hf || off || !this.modelRoot) { this.flash(color, ticks, strength); return; }
+    const p = point || { x: this.pos.x, y: this.pos.y + (this.height || 1.8) * 0.62, z: this.pos.z };
+    hf.hit(this, p, { color, ticks, strength, radius, tint: true });
+  }
+
   /** Wind-up flash + event (fair telegraph; VFX/audio hook 'ai:telegraph'). */
   telegraph(t) {
     const k = TELE[t.kind] || TELE.normal;
     this.flash(k.color, k.ticks, k.strength);
     const pos = { x: this.pos.x + this.facing * 0.25, y: this.pos.y + this.height * 0.92, z: this.pos.z + 0.05 };
-    if (this.game.vfx && this.game.vfx.spawn) this.game.vfx.spawn('sparkle', { pos, color: k.spark, count: t.kind === 'normal' ? 3 : 6 });
+    if (this.game.vfx && this.game.vfx.spawn) this.game.vfx.spawn('sparkle', { pos, color: k.spark, count: t.kind === 'normal' ? 5 : 7 });
     this.game.bus.emit('ai:telegraph', { actor: this, moveId: t.id, kind: t.kind, pos, activeIn: Math.max(0, t.startup - t.at) });
   }
 
@@ -185,7 +202,7 @@ export class Enemy extends Combatant {
     this.lastHitBy = ev.attacker;
     if (ev.attacker) this.faceToward(ev.attacker);
     this.vel.x = (ev.dir || -this.facing) * (0.8 + (ev.knockback || 1) * 0.35) / this.weight;
-    this.flash('#a8c8ff', 3, 0.35);
+    this.localFlash('#a8c8ff', 3, 0.35, { point: ev.point, radius: 0.45 }); // C2 r1: guard clank = a glint at the contact, not a blue body
     // The attacker bounces off the guard (SoR4 clank): a short push back, so mashing a knight is not free.
     const a = ev.attacker;
     if (a && a.vel && a.kind === 'hero' && a.grounded) a.vel.x -= (ev.dir || 1) * 2.2;
@@ -470,7 +487,7 @@ function enemyStates() {
         const ra = e.def.reassemble || {};
         e.hp = Math.max(1, Math.round(e.maxHp * (ra.hp ?? 0.5)));
         e.play('getup', { restart: true, fade: 0.1, duration: 0.6, fallback: ['idle'] });
-        e.flash('#b8a0ff', 18, 1.2);
+        e.localFlash('#b8a0ff', 18, 1.2, { radius: 0.62 }); // C2 r1: reform glow on the chest, not a violet statue
         e.game.bus.emit('ai:reassemble', { actor: e, pos: { x: e.pos.x, y: 0.1, z: e.pos.z }, count: e.reassembles });
       },
       update(e) {

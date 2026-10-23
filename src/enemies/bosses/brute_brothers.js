@@ -22,12 +22,14 @@ export default {
     const hs = game.world.query({ kind: 'hero' });
     const two = hs.length > 1;
     const hx = hs.length ? hs.reduce((s, h) => s + h.pos.x, 0) / hs.length : x - 4;
-    const targetX = Math.min(x, hx + 4.4);
-    const startX = Math.min(vis.xMax - 1.2, targetX + 2.2);
-    const hp = two ? [450, 515] : [300, 340], tiers = ['gor', 'mog'], zs = [0.9, -1.1];
+    const targetX = Math.min(x, hx + 4.6);
+    // C2 r12 (board r11: "the Brute Brothers overlap each other in the intro"): a staggered pair — GOR in the front lane
+    // a little left, MOG in the back lane 2.5 m to his right (was 1.5 m apart with MOG behind-left: one silhouette)
+    const hp = two ? [450, 515] : [300, 340], tiers = ['gor', 'mog'], zs = [0.75, -0.7], dxs = [-0.9, 1.6];
     const members = [];
     for (let i = 0; i < 2; i++) {
-      const e = await spawnEnemy(game, 'boss_brute', { x: startX + i * 1.1, z: zs[i], facing: -1, tier: tiers[i], hp: Math.round(hp[i] * (two ? 1.5 : 1)), group: two ? 'brutes_' + tiers[i] : 'brutes', enterFrom: { x: targetX - i * 1.5, z: zs[i] } });
+      const tx = Math.min(vis.xMax - 2.0, targetX + dxs[i]), sx = Math.min(vis.xMax - 1.2, tx + 2.2 + i * 0.6);
+      const e = await spawnEnemy(game, 'boss_brute', { x: sx, z: zs[i], facing: -1, tier: tiers[i], hp: Math.round(hp[i] * (two ? 1.5 : 1)), group: two ? 'brutes_' + tiers[i] : 'brutes', enterFrom: { x: tx, z: zs[i], fixed: true } });   // fixed: the director's entry lanes must not re-stack them
       if (e) {
         bossLook(e.modelRoot || e.view); bossRim(e.modelRoot || e.view, 1.35);
         // r7 poise: super-armour on every swing / pound / grab, 7-tick flinches, a stagger only after a real combo, armoured swing counter

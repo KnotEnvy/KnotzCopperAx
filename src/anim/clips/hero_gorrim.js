@@ -16,6 +16,7 @@ const C = (at, haft, n) => W(at, haft, norm(cross(norm(n), haft)));
 const DOWN = [0, 0, -1], R2L = [0, 1, 0], L2R = [0, -1, 0], RISE = [0, 0, 1];
 const DIAG = [0, 0.55, -0.83];   // high-right → low-left
 const DIAG_UP = [0, -0.55, 0.83]; // low-left → high-right
+const SEL_CAM = [0.96, 0.18, -0.21]; // select-screen camera direction in Gorrim's char space (tools/scenarios/select_camdir.mjs)
 
 // ----------------------------------------------------------------------------------------------- stances
 const ST = feet([0.24, 0, -0.06, 0, 10], [-0.22, 0, 0.1, 0, 32]);            // low, wide: left foot leads
@@ -467,6 +468,24 @@ export default {
         { f: 30, ease: 'in', pose: torso({ pelvis: -12, yaw: -6, pitch: 10, look: 0.3, hp: 14 }), hips: [0, -0.07, 0], wpn: C([0.18, 1.04, 0.3], dir(0, 88), DOWN), handL: [0.36, 0.08, -0.5] },
         { f: 45, ease: 'out', pose: torso({ pelvis: -12, yaw: -8, pitch: 12, look: 0.3, hp: 16 }), hips: [0, -0.04, 0], handL: [0.3, 0.7, -0.5] },
         { f: 60, ease: 'in', pose: torso({ pelvis: -12, yaw: -6, pitch: 10, look: 0.3, hp: 14 }), hips: [0, -0.06, 0], wpn: C([0.16, 1.02, 0.3], dir(4, 86), DOWN), handL: [0.36, 0.1, -0.5] },
+      ],
+    },
+    // select_stand (C2 r2, hero-weapons; src/ui/select3d.js plays it when it exists, else idle): the select camera is
+    // ~33 deg off his forward axis (char-space dir ≈ [0.96, 0.18, -0.21]); the idle/victory bits point forward = the head
+    // edge-on to that camera. Here the Copper Ax stands haft-up beside his head with the bits LEFT-RIGHT (flats to camera).
+    // C2 r3 (board r2: "Gorrim's select pose turns the ax head edge-on behind the haft across his chest"): the r2 one-handed
+    // haft-up stand asked the short arm for 0.9 arm lengths of reach; the IK fell short and laid the haft across the chest.
+    // Now the haft is held LEVEL in both hands in front of the belt (0.45 arm lengths: easy reach), the head out to his
+    // RIGHT clear of the body, bits up / down, the haft perpendicular to the camera ray so the double-bit's BROAD FACE
+    // squares to the select camera (char-space camera dir [0.96, 0.18, -0.21]: dir(80, 14) · cam = 0).
+    select_stand: {
+      // guard: 0 — the runtime blade guard (RigPost step 5, torso capsule) swung the level haft back to vertical over the
+      // chest in the select set; the pose is static and authored clear of the body, so the guard is off for this clip.
+      frames: 140, loop: true, plant: 1, breathe: 1.2, grip: 1, guard: 0, tags: ['idle'],
+      keys: [
+        { f: 0, pose: torso({ pelvis: -10, yaw: 6, pitch: 4, look: 0.5 }), hips: [0, -0.1, 0], ...ST_WIDE, wpn: C([0.44, -0.30, 0.20], dir(80, 14), SEL_CAM) },
+        { f: 70, pose: torso({ pelvis: -10, yaw: 7, pitch: 2, look: 0.5 }), hips: [0, -0.12, 0], ...ST_WIDE, wpn: C([0.44, -0.32, 0.20], dir(80, 15), SEL_CAM) },
+        { f: 140, pose: torso({ pelvis: -10, yaw: 6, pitch: 4, look: 0.5 }), hips: [0, -0.1, 0], ...ST_WIDE, wpn: C([0.44, -0.30, 0.20], dir(80, 14), SEL_CAM) },
       ],
     },
     // magic: storm — the Copper Ax raised two-handed to call the lightning (castPeak), then brought down

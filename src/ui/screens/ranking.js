@@ -10,6 +10,23 @@ import { strength, CLASSES } from '../../game/RunStats.js';
 // Ledger labels: the arcade stage number (1–5; Thieves' Night camps are named, not numbered) + the stage's short name.
 const STAGE_NAMES = { 1: 'Ashen Wilds', 2: 'Shellback Crossing', 3: 'Eaglespine Skies', 4: 'Serpent Keep Gates', 5: 'Throne of Coils' };
 
+// Game-voice notes (the board read the scoring formula as leaked internals): one line per class, one for the falls.
+const EPITAPH = {
+  'A+++': 'Bards will argue over where the legend ends and you begin.',
+  'A++': 'The storm itself learned your name, and lowered its voice.',
+  'A+': 'The coils of Deathcoil hang slack; the Keep remembers your passing.',
+  A: 'The Wilds are quiet where you walked. Fear keeps the peace now.',
+  'B+': 'A hard road, well walked. The axe-swingers raise a cup to you.',
+  B: 'The taverns will want the tale, and you will tell it kindly.',
+  'C+': 'Bruised, brave and learning. The road is long, and you are on it.',
+  C: 'The farmhands cheer. The thieves still wonder what hit them.',
+  'D+': 'The pot-thieves grow bolder. Perhaps one more run will teach them.',
+  D: 'A chicken leg was the finest of your victories. The rest was luck.',
+  E: 'The gnome is telling it at every fire. Kindly, for a gnome.',
+  F: 'The thieves emptied the camp while you slept. The road waits, and so does the Ax.',
+};
+const fate = (d) => (d === 0 ? 'Not once did the earth take you.' : d === 1 ? 'The earth took you once, and gave you back.' : `The earth took you ${d} times, and each time you rose.`);
+
 export default {
   id: 'ranking',
   create(ui, opts = {}) {
@@ -20,11 +37,6 @@ export default {
     const render = () => {
       const p = players[idx];
       S = strength(run, p);
-      // The ledger formula shows the RAW kill value and the division, so the worked line agrees with the number shown (r7: it used to print the
-      // already-divided value, "30 + 164 = 194, ÷ 5", while STRENGTH said 194).
-      let kv = 0; for (const r of run.stages) { const P = r.players && r.players[p]; if (P && P.active) kv += P.killValue * (r.num || (r.id === 'bonus' ? 0.5 : 1)); }
-      let kvShown = Math.round(kv); const dv = S.deaths + 1;
-      if (Math.round(30 + kvShown / dv) !== S.value) kvShown = (S.value - 30) * dv;
       const rows = S.rows.map((r) => `<tr><td><span class="sn${r.num ? '' : ' camp'}">${r.num || '·'}</span>${r.id === 'bonus' ? 'Thieves’ Night' : STAGE_NAMES[r.num] || `Stage ${r.num || r.id}`}</td><td>${fmt(r.score)}</td><td>${r.kills}</td><td>${r.deaths}</td></tr>`).join('');
       const tot = S.rows.reduce((a, r) => ({ s: a.s + r.score, k: a.k + r.kills, d: a.d + r.deaths }), { s: 0, k: 0, d: 0 });
       const hero = (opts.heroes && opts.heroes[p]) || '';
@@ -34,7 +46,14 @@ export default {
           <table><thead><tr><th>Stage</th><th>Score</th><th>Kills</th><th>Deaths</th></tr></thead><tbody>${rows || '<tr><td colspan="4">— no stages —</td></tr>'}
           <tr class="tot"><td>Total</td><td>${fmt(tot.s)}</td><td>${tot.k}</td><td>${tot.d}</td></tr></tbody></table>
           <div class="strength">${forge(String(S.value), { metal: 'copper', track: 6 })}<span class="cap">Strength</span></div>
-          <div class="formula"><b>Strength</b> = 30 + (stage-weighted kill value ÷ (deaths + 1))<br>this run: 30 + ${fmt(kvShown)} ÷ ${dv} = <b>${S.value}</b> · ${S.deaths} death${S.deaths === 1 ? '' : 's'}<br>later stages weigh more · ring-out kills count ×2</div></div>
+          <div class="epitaph">${EPITAPH[S.cls.id] || EPITAPH.F}</div>
+          ${rule({ width: 300 })}
+          <div class="deeds">
+            <div><b>${tot.k}</b><span>foes felled</span></div>
+            <div><b>${S.rows.filter((r) => r.num).length}</b><span>${S.rows.filter((r) => r.num).length === 1 ? 'realm' : 'realms'} walked</span></div>
+            <div><b>${tot.d}</b><span>${tot.d === 1 ? 'fall' : 'falls'}</span></div>
+          </div>
+          <div class="fate">${fate(S.deaths)}</div></div>
         <div><h2>${forge('CLASS', { metal: 'bronze', track: 14 })}</h2>
           <div style="position:relative"><table class="kca-ladder"><thead><tr><th>Class</th><th style="text-align:left">Title</th><th>Players</th></tr></thead><tbody>
           ${CLASSES.map((c) => `<tr class="${c.id === S.cls.id ? 'me' : ''}" data-c="${c.id}"><td class="c">${c.id}</td><td class="t">${c.title}</td><td>${c.pct}%</td></tr>`).join('')}</tbody></table>

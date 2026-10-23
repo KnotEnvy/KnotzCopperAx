@@ -2,13 +2,14 @@
   "id": "magic-vfx",
   "title": "Magic spells + VFX",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 11,
   "score": 6.5,
   "verdict": "FAIL",
   "gap": "Board C2 r10 (Astra 6.92 / Muse 6.5 / Opus 6.42; 6.33 -> 6.5): launch from erupting stubs, sparse boss placement, breach flashes, L4 fist shown - credited. Unanimous gap: the fracture gaps are so narrow they STILL read as uniform-width neon strips on flat slab faces (constant 2-3 px, crossbar junctions, no recess depth, no falloff, no warm spill on neighbouring facets or rim on fighters); broad planar faces/crowns, long straight Voronoi segments; collapse shows flat unlit saturated red interior planes and boxy chunks, thin dust; boss grade turns columns pale tan boards; L4 fist a smooth beige mitten with no quake; L3 cut-in flat card, L3 boulders low-poly.",
-  "note": "r10 solid fractured cells; hold7.46ms OD2.40; bossOcc0; real contacts and all-tier canon; visible fist peak",
+  "note": "r11 wide recessed fractures, warm spill, dark boss basalt; hold6.79ms OD2.33; bossOcc0; canon all tiers",
   "shots": [
+    "progress/shots/magic-vfx/c2r11/stage1-2p-verified/hold.png",
     "progress/shots/magic-vfx/c2r10/stage1-release/hold.png",
     "progress/shots/magic-vfx/c2r9/stage1-verified/hold.png",
     "progress/shots/magic-vfx/c2r1b/cast-release/hold.png",
@@ -43,6 +44,7 @@
     "progress/shots/magic-vfx/hits1/sheet_a.png"
   ],
   "clips": [
+    "progress/shots/magic-vfx/c2r11/stage1-2p-verified/clip.mp4",
     "progress/shots/magic-vfx/c2r10/stage1-release/clip.mp4",
     "progress/shots/magic-vfx/c2r9/stage1-verified/clip.mp4",
     "progress/shots/magic-vfx/c2r1b/cast-release/clip.mp4",
@@ -114,5 +116,5 @@
     }
   ],
   "created": "2026-09-24T12:09:13.068Z",
-  "updated": "2026-10-23T07:12:46.775Z"
+  "updated": "2026-10-23T07:48:50.065Z"
 }

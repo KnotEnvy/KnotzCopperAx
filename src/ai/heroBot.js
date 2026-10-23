@@ -47,11 +47,15 @@ export class HeroBot {
       return;
     }
     // Prefer a standing target in front; downed targets are jump-attack bait.
+    // C2 r1 (enemies-ai): co-op bots split the work — a foe the partner is already on costs extra, so the two heroes stop
+    // fighting the same foe from the same spot (board: two bot heroes standing inside each other at the frame edge)
+    const mate = g.world.query({ kind: 'hero' }).find((o) => o !== h && o.alive && !o.removed);
     let target = null, best = Infinity;
     for (const e of enemies) {
-      const d = Math.abs(e.pos.x - h.pos.x) + Math.abs(e.pos.z - h.pos.z) * 2 + (e.fsm.is('down') ? 1.5 : 0);
+      const d = Math.abs(e.pos.x - h.pos.x) + Math.abs(e.pos.z - h.pos.z) * 2 + (e.fsm.is('down') ? 1.5 : 0) + (mate && mate.botTarget === e && enemies.length > 1 ? 3 : 0);
       if (d < best) { best = d; target = e; }
     }
+    h.botTarget = target;
     const dx = target.pos.x - h.pos.x, dz = target.pos.z - h.pos.z, adx = Math.abs(dx);
     const dirX = dx > 0 ? 'right' : 'left';
     const busy = h.fsm.tagged('busy') || h.fsm.is('attack');
@@ -60,6 +64,11 @@ export class HeroBot {
     const reach = this.closeUntil > g.tick ? 0.7 : 1.35; // close pick: get chest-to-chest so the string branches close
     if (adx > reach) dirs.push(dirX);
     else if (adx < (this.closeUntil > g.tick ? 0.4 : 0.55)) dirs.push(dx > 0 ? 'left' : 'right');
+    // …and when the two heroes still stand inside each other, this one steps apart in depth (the lower id holds its line)
+    if (mate && mate.grounded && Math.abs(mate.pos.x - h.pos.x) < 0.9 && Math.abs(mate.pos.z - h.pos.z) < 0.9 && h.id > mate.id) {
+      for (let i = dirs.length - 1; i >= 0; i--) if (dirs[i] === 'up' || dirs[i] === 'down') dirs.splice(i, 1);
+      dirs.push(h.pos.z >= mate.pos.z ? 'down' : 'up');
+    }
     const aimKeep = this.aimUntil > g.tick ? [this.aimDir] : []; // throw aim stays held until the Light is read
     const horiz = (d) => d === 'left' || d === 'right';
     if (this.runSeqUntil > g.tick) this.hold(dirs.filter((d) => !horiz(d))); // the double-tap owns ←/→

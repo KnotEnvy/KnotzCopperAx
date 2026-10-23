@@ -140,7 +140,9 @@ export class HitFlash {
       u.kHitSurface.value.set(e.tint ? 1 : 0, cap);
       if (on) {
         u.kHitW.value.set(_w.x, _w.y, _w.z, e.radius); u.kHitGain.value = e.gain;
-        const alpha = e.tint ? (e.boss ? 0.65 : 0.85) * Math.max(0, 1 - e.t / 0.09) : 0;
+        // Respect caller strength: small-victim contacts must not become a full pale silhouette.
+        const strength = Math.min(1, Math.max(0, (f?.strength ?? .5) / .5));
+        const alpha = e.tint ? (e.boss ? 0.65 : 0.70) * strength * Math.max(0, 1 - e.t / 0.075) : 0;
         const col = e.tint && f ? f.color : null;
         if (col) u.kHitTint.value.set(col.r, col.g, col.b, alpha);
         else u.kHitTint.value.w = alpha;

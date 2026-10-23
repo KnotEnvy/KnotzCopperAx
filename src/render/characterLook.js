@@ -106,6 +106,14 @@ const FRAG = /* glsl */`{
   // C1 (hero close-ups): the edge is a game-distance readability device; fade it out as the camera comes close so a
   // face/close camera (1.3-2.5 m) does not print a cut-paper outline round hair, circlets and plate borders
   kedge *= smoothstep(kRimNear.x, kRimNear.y, length(vViewPosition));
+  // C2 r3 (hero-weapons, per-material opt-in: material.userData.kcaEdgeDark, uniform kEdgeDark = 0 elsewhere): a
+  // pixel-width DARK rim just inside the silhouette on EVERY side (not key-gated), same distance fade as the lit edge,
+  // so a thin blade / horn / ax bit keeps its outline against a bright flash core, pale skin and the ground.
+  if (kEdgeDark > 0.0) {
+    float kdk = (1.0 - smoothstep(kRimEdge.y * kfw * 1.0, kRimEdge.y * kfw * 2.4, kndv)) * (1.0 - smoothstep(0.25, 0.4, kndv));
+    kdk *= smoothstep(kRimNear.x, kRimNear.y, length(vViewPosition));
+    outgoingLight *= 1.0 - kEdgeDark * kdk;
+  }
   outgoingLight += kRimColor * kcd * kRimK * (kcf * kRimParams.x + kedge * kRimEdge.x);
   outgoingLight = max(outgoingLight, diffuseColor.rgb * kRimParams.z);
   // r4: actor highlight shoulder (max-channel, hue-preserving) on everything except emissive: combatants never exceed
@@ -136,13 +144,16 @@ export function applyCharacterLook(root, { strength = 1 } = {}) {
       const k = { value: strength };
       m.userData.kcaRimK = k;
       m.userData.kcaRimBase = strength;
+      // C2 r3 (hero-weapons): per-material dark-rim strength (0 = off; anim/retarget.js sets it on the hero weapons)
+      const ed = m.userData.kcaEdgeDarkU || (m.userData.kcaEdgeDarkU = { value: +m.userData.kcaEdgeDark || 0 });
       const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
       m.onBeforeCompile = (shader, r) => {
         if (prev) prev.call(m, shader, r);
         for (const u in charUniforms) shader.uniforms[u] = charUniforms[u];
         shader.uniforms.kRimK = k;
+        shader.uniforms.kEdgeDark = ed;
         shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', '#include <common>\nuniform vec3 kRimColor;\nuniform vec4 kRimParams;\nuniform vec4 kRimEdge;\nuniform vec2 kRimNear;\nuniform vec3 kRimDir;\nuniform float kRimK;\nuniform vec3 kKeyColor;\nuniform vec3 kKeyDir;\nuniform vec3 kKeyAmb;\nuniform float kKeyWrap;\nuniform vec4 kKeyTone;\nuniform vec2 kClamp;\nuniform vec4 kSceneGrade;')
+          .replace('#include <common>', '#include <common>\nuniform vec3 kRimColor;\nuniform vec4 kRimParams;\nuniform vec4 kRimEdge;\nuniform vec2 kRimNear;\nuniform vec3 kRimDir;\nuniform float kRimK;\nuniform float kEdgeDark;\nuniform vec3 kKeyColor;\nuniform vec3 kKeyDir;\nuniform vec3 kKeyAmb;\nuniform float kKeyWrap;\nuniform vec4 kKeyTone;\nuniform vec2 kClamp;\nuniform vec4 kSceneGrade;')
           .replace('#include <opaque_fragment>', FRAG + '#include <opaque_fragment>');
       };
       m.customProgramCacheKey = () => orderFreeKey(m, prevKey, prev, '|kcaChar4d');

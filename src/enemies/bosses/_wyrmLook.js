@@ -146,6 +146,9 @@ function lookMaterials(root) {
   root.traverse((o) => {
     if (!o.isMesh || !o.material || o.name === 'contactShadow' || /weapon|fire/.test(o.name)) return;
     const m = o.material; if (Array.isArray(m) || !m.map) return;
+    // C2 r12 (Enemy Art): the r12 Cinderwyrm GLB ships an AUTHORED atlas (ref palette + ember emissive map); the hue
+    // remap would turn its amber belly / wing membranes crimson. Rider remap + the albedo floor are unchanged.
+    if (m.emissiveMap && /cinderwyrm/.test(m.name)) return;
     out.push(m);
   });
   return out;

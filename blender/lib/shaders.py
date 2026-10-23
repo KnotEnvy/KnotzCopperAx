@@ -149,6 +149,9 @@ def p_eye(c, pal):
     rgb[in_iris] = icol[in_iris]
     rgb[ang < pr] = srgb(8, 8, 10)
     rgb = mix(rgb, rgb * 0.55, 0.7 * smooth01(ang, ir, ir + 6) * (ang < ir + 8))        # soft shadow ring
+    ls = float(c.x.get("lid_shadow", 0.0))    # hero-seraphine C2 r2 (additive, default 0): upper-lid shadow on the ball
+    if ls > 0:
+        rgb = mix(rgb, rgb * 0.45, ls * smooth01(d[:, 2], 0.12, 0.50))
     return out(c.n, rgb, 0.07)
 
 

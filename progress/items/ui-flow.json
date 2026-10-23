@@ -2,13 +2,14 @@
   "id": "ui-flow",
   "title": "UI + game flow screens",
   "wave": "B",
-  "status": "critic",
-  "iter": 11,
+  "status": "building",
+  "iter": 12,
   "score": 7.42,
   "verdict": "FAIL",
   "gap": "Board C2 r11 (Muse 7.5 / Astra 7.42 / Opus 7.33; flat ~7.45; readability 8, fidelity 8 everywhere): hands now read as hands, ranking cursor fixed, tally voice, map strongest. Gaps: select screen = one saturated terracotta band (bone/floor/wall/plinths merge; hands = clay props; heroes pale/plastic, weak modelling) - want desaturated ivory bone with cavity AO, a dark contact pool, cool rim on heroes, skin midtones; hand anatomy still soft clay tubing (fused finger roots, swollen joints, pebble carpals; fingers straight posts from the default camera, forearm splay like spider legs) - want tapered metacarpals/phalanges with articulated joint gaps and an opposed thumb; title cobras still clip-art (bead eyes without sockets, slab gums, ribbon tongues, no hood flare) + flat graphic witchfire + 60 px sticker relic; ranking still prints the scoring formula, dim/low-legibility page, empty lower half.",
-  "note": "Title throne r11 (sculpted cobra skulls + ribbed hoods, real Copper Ax, layered witchfire); ranking cursor fixed + checked; select centre key/FirePool braziers; world-voice tally. overlap 93/93, flow 50/50",
+  "note": "r12: cool-lit select set (bone sat 0.44x floor, rim edges, contact pools, wall breakup), title cobras re-sculpted (broad hood + spectacle + bronze rim, socket eyes, gum ridges, tongue down) + bigger relic + soft volumetric witchfire, ranking in game voice + veil/dim wall-clock bug fixed",
   "shots": [
+    "progress/shots/ui-flow/c2r12/select/both_ready_a.png",
     "progress/shots/ui-flow/c2r11_hands/bothready/both_ready_a.png",
     "progress/shots/ui-flow/c2r11_hands/hand_select_2x.png",
     "progress/shots/ui-flow/c2r11_hands/value/val_a_grey.png",
@@ -31,6 +32,7 @@
     "progress/shots/ui-flow/r7/sheet.png"
   ],
   "clips": [
+    "progress/shots/ui-flow/c2r12/select/clip.mp4",
     "progress/shots/ui-flow-critic/r1/title/sheet.png",
     "progress/shots/ui-flow/r8/select-clip/clip.mp4"
   ],
@@ -93,5 +95,5 @@
     }
   ],
   "created": "2026-09-24T12:09:13.233Z",
-  "updated": "2026-10-23T07:12:48.557Z"
+  "updated": "2026-10-23T08:48:11.456Z"
 }

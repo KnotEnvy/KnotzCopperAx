@@ -19,7 +19,7 @@ export const DEFAULT_PROFILE = {
 export const PROFILES = {
   brann: {
     grip: { twoHand: true, off: -0.15, flip: 'auto' },
-    blade: { R: 1.06, pommel: 0.3 },   // weapon_grudgebrand.glb: tip y 1.065, pommel -0.36, grip_offhand node y -0.14
+    blade: { R: 1.26, pommel: 0.3 },   // weapon_grudgebrand.glb: tip y 1.265 (C2 r4 visual scale-up; was 1.065), pommel -0.36, grip_offhand y -0.14
     weight: 1.15,
   },
   gorrim: {
@@ -32,7 +32,7 @@ export const PROFILES = {
   },
   seraphine: {
     grip: { twoHand: false },
-    blade: { R: 0.84, L: 0.84, pommel: 0.1 },
+    blade: { R: 1.0, L: 1.0, pommel: 0.1 },   // weapon_dawn/dusk.glb: tip y 0.936 (C2 r4 visual scale-up; was 0.796)
     weight: 0.8,
     look: { yaw: 44, pitch: 20 },
     springs: { hair: 1.25, stiff: 0.85 },

@@ -505,3 +505,10 @@ IM_STATIC=1 IM_OD=1 IM_ODAT=1 IM_KEEP=1 IM_STEP=33 "$N" tools/capture.mjs --url 
 git -C /home/knotz2/code/KnotzCopperAx -c core.whitespace=cr-at-eol diff --check -- src/vfx/effects/_mount_fireball.js src/vfx/effects/mount_fire.js docs/notes/mounts.md
 "$N" tools/progress.mjs --item mounts --status critic --iter 13 --note 'C1 r13 cleanup: scratch smoulder removed; ember-only linger, soft rising grey smoke, matte char/no glyph. Gates3/3 .359/.307/.422; raw dark132 2020–2357. Impact5.811ms vs matched r12 5.847ms; strict5.80 ceiling missed by .011ms. Flight/flame/chest code preserved; viewed stage strip +132/+198/+231 crops. Late264 wisps faint; ignition centre still blooms.' --shot progress/shots/mounts/r13/ride-verified/contact-strip-2x.png --shot progress/shots/mounts/r13/ride-verified/chest_132ms_2x.png --shot progress/shots/mounts/r13/ride-verified/chest_198ms_2x.png --shot progress/shots/mounts/r13/ride-verified/chest_231ms_2x.png
 ```
+
+## Wave C2 r12 — Cinderwyrm has its own build (Enemy Art C, for the Wyrm Rider boss)
+`blender/build_mount_cinderwyrm.py` (+ post-bake `blender/grade_cinderwyrm_albedo.mjs`) now builds
+`mount_cinderwyrm.glb` — no longer `build_mount_emberdrake.py DRAKE=cinderwyrm` (Emberdrake untouched). Same 45-bone rig
+and names (drake.js), socket_saddle 1.60 m, socket_mouth (0, 1.814, 1.364) (+10 cm forward), NEW emissive map (ember
+cracks; the S3/S4 prewarm's warm wyrm links its program). Ride/fireball/ram/jump skin scan 0. Details, evidence and
+commands: docs/notes/bosses.md "Wave C2 r12 (Enemy Art C: Cinderwyrm + shield)".

@@ -3,12 +3,14 @@
   "title": "Hero: Seraphine Vey (Blender)",
   "wave": "B",
   "status": "critic",
-  "iter": 7,
+  "iter": 9,
   "score": 5.75,
   "verdict": "FAIL",
   "gap": "Board C1 r6 (Astra 6.17 / Muse 5.83 / Opus 4.83); r7 cleanup reverted the face/neck regression and fixed the white rim outline. GLB over triangle budget (31860 > 30000) - rebuild with --hair-tris 7100. C2: new approach for hero heads/hair (reference-driven sculpt or base mesh, alpha hair cards).",
-  "note": "r7 cleanup: jowl/neck regression undone (cord tops buried, neck core 52/38, thin under-chin pad), cut-paper rims = actor edge shader now fades <4 m (shared fix, Brann/Gorrim too), braid root buried; 31860 tris (budget FAIL inherited from r6, fix --hair-tris 7100)",
+  "note": "C2 r2: head rebuilt from the CC0 Blender Human Base Meshes female head (fitted + deformed to the reference as an SDF grid, welded to the SDF body), separate amber-iris eyeballs, lid shadow, flat natural brows, filled lip slit; hair = swept-back lock masses into a French plait + thick braid, temple tendrils, sun-disc circlet; release 29816 tris, validate ALL OK, stretch bad 0",
   "shots": [
+    "progress/shots/hero-seraphine/c2/r2rel/face_35/shot.png",
+    "progress/shots/hero-seraphine/c2/rel/face_35/shot.png",
     "progress/shots/hero-seraphine/c1/rel4/face_35/shot.png",
     "progress/shots/hero-seraphine/c1/rel3/face_35/shot.png",
     "progress/qa/board-c1/hero-seraphine-r5/face_34/shot.png",
@@ -78,5 +80,5 @@
     }
   ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-10-21T04:32:54.190Z"
+  "updated": "2026-10-23T07:27:35.856Z"
 }

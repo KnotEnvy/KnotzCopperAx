@@ -9,9 +9,9 @@ export function preloadFireLibrary() {
       atlas = new THREE.TextureLoader().load('/assets/vfx/fire-hit-atlas.png', resolve, undefined, reject);
     });
     atlas.colorSpace = THREE.SRGBColorSpace;
-    atlas.generateMipmaps = false; // no mip footprint can reach a neighbouring clip
+    atlas.generateMipmaps = true; // padded cells + bounded gradients keep mip footprints inside each clip
     atlas.wrapS = atlas.wrapT = THREE.ClampToEdgeWrapping;
-    atlas.minFilter = atlas.magFilter = THREE.LinearFilter;
+    atlas.minFilter = THREE.LinearMipmapLinearFilter; atlas.magFilter = THREE.LinearFilter;
   }
   return ready;
 }
@@ -21,13 +21,16 @@ attribute vec4 iPosition; // centre xyz, rotation
 attribute vec4 iFrame; // width, height, frame, row
 attribute vec4 iTint; // linear tint, opacity
 attribute vec4 iLife; // erosion, HDR hot core, ground fade, floor y
+attribute vec4 iExtra; // additive, rooted base, radiance ceiling, mirror sign + silhouette skew
+varying vec4 vExtra;
 varying vec2 vUv; varying vec4 vFrame; varying vec4 vTint; varying vec4 vLife;
 varying float vY; varying float vDepth;
 void main() {
-  vUv=uv; vFrame=iFrame; vTint=iTint; vLife=iLife;
+  vUv=vec2(iExtra.w<0. ? 1.-uv.x : uv.x,uv.y); vFrame=iFrame; vTint=iTint; vLife=iLife; vExtra=iExtra;
   vec4 p=modelViewMatrix*vec4(iPosition.xyz,1.);
   float c=cos(iPosition.w),s=sin(iPosition.w);
   vec2 q=position.xy*iFrame.xy;
+  q.x+=q.y*(abs(iExtra.w)-1.);
   vec2 rotated=vec2(c*q.x-s*q.y,s*q.x+c*q.y);
   p.xy+=rotated;
   // Camera up/right transformed to world: analytical soft ground intersection, no extra pass.
@@ -40,14 +43,18 @@ uniform sampler2D uAtlas; uniform sampler2D uDepth;
 uniform vec4 uDepthInfo; // enabled, camera near, far, softness metres
 uniform vec2 uViewport;
 uniform float uFade;
+varying vec4 vExtra;
 varying vec2 vUv; varying vec4 vFrame; varying vec4 vTint; varying vec4 vLife;
 varying float vY; varying float vDepth;
 float eyeDepth(float z) { return uDepthInfo.y*uDepthInfo.z/(uDepthInfo.z-z*(uDepthInfo.z-uDepthInfo.y)); }
 vec4 frame(float f) {
   // Smooth transparent padding + RGB bleed; clamp to texel centres inside this cell.
-  // Mipmaps are disabled, so filtering never samples another row/clip.
+  // Bound to mip 3: the eight-pixel gutter remains at least one texel wide.
   vec2 p=vec2(mod(f,8.),7.-vFrame.w)+clamp(vUv,vec2(.5/256.),vec2(255.5/256.));
-  return texture2D(uAtlas,p/8.);
+  vec2 dx=dFdx(vUv)/8.,dy=dFdy(vUv)/8.;
+  float footprint=max(length(dx),length(dy))*2048.;
+  float limit=min(1.,8./max(footprint,.001));
+  return textureGrad(uAtlas,p/8.,dx*limit,dy*limit);
 }
 void main() {
   float f=floor(vFrame.z), k=fract(vFrame.z);
@@ -60,10 +67,21 @@ void main() {
   alpha*=erode*vTint.a*uFade;
   if(vLife.z>0.) alpha*=smoothstep(vLife.w,vLife.w+vLife.z,vY);
   if(uDepthInfo.x>.5) alpha*=clamp((eyeDepth(texture2D(uDepth,gl_FragCoord.xy/uViewport).r)-vDepth)/uDepthInfo.w,0.,1.);
-  if(alpha<.003) discard;
+  // Continuous premultiplied falloff; no alpha-test contour on impact silhouettes.
   float hot=smoothstep(.55,.92,min(color.r,min(color.g,color.b)));
   color*=vTint.rgb*(1.+hot*vLife.y);
-  gl_FragColor=vec4(color*alpha,alpha);
+  // Impact paint must retain its orange/yellow structure through the scene bloom threshold.
+  // Per-instance ceiling: ambient fire/embers retain their established HDR range.
+  if(vExtra.z>0.) color*=min(1.,vExtra.z/max(.0001,max(color.r,max(color.g,color.b))));
+  // Rooted roof flames emerge from a dark brown/red combustion bed in the thatch.
+  float root=vExtra.y*(1.-smoothstep(.12,.44,vUv.y));
+  color=mix(color,vec3(.035,.006,.001)+color*vec3(.15,.025,.006),root);
+  alpha*=mix(1.,smoothstep(.025,.075,vUv.y),vExtra.y);
+  // Invisible padded texels need not shade/blend. Threshold is below one alpha byte;
+  // the visible premultiplied edge remains continuous (no opaque silhouette cutout).
+  if(alpha < .002) discard;
+  // One material/draw: zero destination attenuation for hot arcs/fire, normal alpha for smoke.
+  gl_FragColor=vec4(color*alpha,alpha*(1.-vExtra.x));
 }`;
 
 export class FirePool {
@@ -72,7 +90,7 @@ export class FirePool {
     this.capacity = capacity; this.items = [];
     const geo = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1));
     this.attributes = {};
-    for (const key of ['iPosition', 'iFrame', 'iTint', 'iLife']) {
+    for (const key of ['iPosition', 'iFrame', 'iTint', 'iLife', 'iExtra']) {
       const attr = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4).setUsage(THREE.DynamicDrawUsage);
       geo.setAttribute(key, attr); this.attributes[key] = attr;
     }
@@ -94,12 +112,13 @@ export class FirePool {
     u.uDepthInfo.value.set(1,camera.near,camera.far,Math.max(.001,softness));
   }
   emit({ clip = 'flame', pos = [0,0,0], size = [1,1], life = .4, loop = false, phase = 0,
-    rot = 0, tint = '#ffffff', alpha = 1, core = .65, erosion = .15, vel = [0,0,0], grow = 0, soft = 0, floor = 0, delay = 0 } = {}) {
+    rot = 0, tint = '#ffffff', alpha = 1, core = .65, erosion = .15, vel = [0,0,0], grow = 0, soft = 0, floor = 0, delay = 0, spin = 0, growY = grow,
+    additive = false, rooted = false, fadeIn = 0, radiance = 0, mirror = 1, skew = 0 } = {}) {
     if (!(clip in FIRE_CLIPS)) throw new Error(`Unknown fire clip: ${clip}`);
     if (this.items.length >= this.capacity) return null;
     const c = new THREE.Color(tint);
     const o={ row: FIRE_CLIPS[clip], pos:[...pos], size:[...size], life:Math.max(.001,life), loop, phase:((phase%1)+1)%1, rot,
-      tint:[c.r,c.g,c.b], alpha, core, erosion, vel:[...vel], grow, soft, floor, age:-delay };
+      tint:[c.r,c.g,c.b], alpha, core, erosion, vel:[...vel], grow, growY, spin, soft, floor, additive, rooted, fadeIn, radiance, mirror, skew:Math.max(-.4,Math.min(.4,skew)), age:-delay };
     this.items.push(o); this.update(0); return o;
   }
   update(dt) {
@@ -111,9 +130,11 @@ export class FirePool {
       const t=o.loop ? ((o.age/o.life+o.phase)%1) : Math.min(1,o.age/o.life);
       const frame=o.loop ? t*8 : Math.min(6.999,t*7);
       const growth=1+o.grow*t;
-      A.iPosition.setXYZW(n,o.pos[0]+o.vel[0]*o.age,o.pos[1]+o.vel[1]*o.age,o.pos[2]+o.vel[2]*o.age,o.rot);
-      A.iFrame.setXYZW(n,o.size[0]*growth,o.size[1]*growth,Math.min(7.999,frame),o.row);
-      A.iTint.setXYZW(n,o.tint[0],o.tint[1],o.tint[2],o.alpha*(o.loop ? 1 : 1-Math.max(0,(t-.65)/.35)));
+      A.iPosition.setXYZW(n,o.pos[0]+o.vel[0]*o.age,o.pos[1]+o.vel[1]*o.age,o.pos[2]+o.vel[2]*o.age,o.rot+o.spin*o.age);
+      A.iFrame.setXYZW(n,o.size[0]*growth,o.size[1]*(1+o.growY*t),Math.min(7.999,frame),o.row);
+      const onset=o.fadeIn>0 ? Math.min(1,o.age/o.fadeIn) : 1;
+      A.iTint.setXYZW(n,o.tint[0],o.tint[1],o.tint[2],o.alpha*onset*(o.loop ? 1 : 1-Math.max(0,(t-.65)/.35)));
+      A.iExtra.setXYZW(n,o.additive ? 1 : 0,o.rooted ? 1 : 0,o.radiance,(o.mirror<0 ? -1 : 1)*(1+o.skew));
       A.iLife.setXYZW(n,o.loop ? 0 : o.erosion*t,o.core,o.soft,o.floor); n++;
     }
     this.mesh.geometry.instanceCount=n;

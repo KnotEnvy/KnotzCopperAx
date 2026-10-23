@@ -1,0 +1,40 @@
+{
+ "seat": "sol",
+ "item": "enemies-art-3",
+ "round": 5,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.5,
+  "lighting_render": 7.5,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7.5,
+  "innovation": 6.5
+ },
+ "avg": 6.83,
+ "blind_tiles": {
+  "A": {
+   "score": 6.5,
+   "note": "Clear size classes, but smaller spear fighters stiff narrow silhouettes."
+  },
+  "B": {
+   "score": 8,
+   "note": "Strong anatomy and poses."
+  },
+  "C": {
+   "score": 8.5,
+   "note": "Cohesive finished characters."
+  }
+ },
+ "blind_result": "Ours A below B (Golden Axe) and C (Torchlight 3).",
+ "largest_gap": "The Viper Maiden's locomotion reads as stiff polearm infantry rather than an agile serpent fighter: upright torso, nearly fixed spear carriage across steps. Rework the walk with hip and shoulder counter-rotation, compressed weight-bearing poses, coordinated spear follow-through; successive frames must communicate a supple predatory advance.",
+ "secondary_notes": [
+  "Improvements: bare arms + layered armour replace the jumpsuit; tier values separate; silver ogre face visible, darker skin.",
+  "Cobra identity weak from the gameplay angle: thin arch over the head; hood visible mainly from behind.",
+  "Viewer face harsh and assembled-looking: angular cheeks, raised brows, pinched lips."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/enemies-art-3-r5/fresh/viewer_walk_contact.png",
+  "progress/qa/board-c2/enemies-art-3-r5/fresh/fight_vipers/sheet.png"
+ ]
+}

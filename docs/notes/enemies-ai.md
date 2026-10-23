@@ -566,3 +566,85 @@ Known / follow-ups: idle tops are below the rest-pose tops (topknot 3.19 / horns
 above the box are thin ornaments, left unhittable on purpose. `bossScale()` (`bosses/_look.js`, wyrm-rider captain ×1.28)
 scales `height` but not `hurt.h` (its comment says it should) — separate, not touched here. Elite name tags anchor at
 `height + 0.38` (would sit in an ogre's crown) — no elite ogres are spawned anywhere, left. Progress status unchanged.
+
+## Wave C2 r1 — iter 11 (2026-10-22/23, Claude Opus — Combat, AI & Bosses): board C1 r10 gaps in REAL STAGE MODE
+(Note: a first draft of this section was appended during the round and was later found reverted — the file matched HEAD
+after an orchestrator commit. This is the complete rewrite.)
+Gap (board C1 r10, 6.58): co-op standing bodies merge (also walking/circling); attackers on top of their hero; pinned hero
+attacked from the outer, half-clipped side in stage mode; a foe visible ~10 s before attacking; solo flank bias.
+Plateau → change of approach: instead of more goal-picking heuristics, a HARD per-tick screen-space floor between bodies
+(post-physics) + an engine-level strike veto + an idle cap; with the floor on, the r5–r6 column gates are switched off.
+### New probe `tools/scenarios/ai_stage.mjs` (camera projection + fsm states only — reads no director/brain field)
+ee08/ee05 = % frames with a foe–foe pair < 0.8/0.5 m apart on screen whose silhouettes overlap ≥ 50 % in height (stricter
+than the board's depth probe; ee08Row = same pair < 1.3 m in depth = the board's "fused"); eh06 / ehRow06 = a foe < 0.6 m from
+a hero (clinch/grab/throw excluded; Row = on his own row); atk = gap at every attack start, outerPinned (hero within 15 % of a
+frame edge, attacker on that side) and outerClipped (…attacker centre < 1 m inside the frame); offAtkPct = attack ticks with
+the attacker's centre < 0.4 m inside the frame; idle latFirst (first visible → first swing), strict (longest visible
+in-control stretch without an attack start), act (…without any action: swing or a pause showing a non-idle clip / sliding);
+flank one3 = % samples with ≥ 3 waiters all on one side; heroDmgPerMin (pressure check: AI can't "win" by going passive).
+Runner `progress/shots/enemies-ai/c2r1/probe/aiprobe.sh <tag> <url> [secs]` (800x450, 120 s stage / 60 s showcase, god mode).
+`tools/scenarios/ai_tele.mjs`: telegraph frames at game distance (+ screen boxes for crops).
+### What changed (every piece has a director A/B flag)
+- `src/ai/CrowdDirector.js`
+  - BODY SPACE `space()` (`noSpace`): new post-physics system `ai.space` (order 21, AISystem). Every pair of standing bodies
+    whose silhouettes overlap ≥ 42 % in screen height (feet→head projected — at this camera bodies 4.5 m apart in depth still
+    cover half of each other, so a depth test missed most fused pairs) keeps a screen-x floor: foe–foe 0.92 m (0.84 when
+    ≥ 1.5 m apart in depth); foe–hero 0.82 m on the hero's row (< 1.2 m depth; waiters also a band off), 0.78 m while the hero
+    walks / lunges / runs into the foe (contact, not a shove; clinch ≤ 1.0 m, close strings ≤ 0.95 m still work). Heroes never
+    move; swingers barely (w 0.2), reeling 0.55, token walkers 0.45, waiters 1.0; ≤ 0.08 m/tick (more when a running hero
+    ploughs in), 10 relaxation passes, never out of the frame; velocity into the neighbour cancelled; e.aiPush for the kit.
+    Foes in hitstun are exempt from the hero floor (the hero's combo owns that spacing).
+  - `sx()` on the real camera projection of the chest (`flatSx` = old floor-plane model that ignored pitch, ~0.2 m off at the
+    frame edges); `_lin(z)` cache, `sk(z)` screen metres per metre.
+  - IDLE CAP `idleTrack()` (`noIdleCap`): visible + in control without an attack start for 230 ticks → aiOverdue →
+    `starved()` (was tanks only): token pre-emption, bypasses gates, reserves the hero's next strike only when within 4 m
+    (a far one walking in held everyone's swing: solo crowd 4.7 vs 7.3 hits/hero-min); no action for 110 + (id·37 mod 50)
+    ticks → `menaceDue` (kit: forward menace step / taunt / hop-back).
+  - PINNED HERO (`noVeto`): `attackVeto(e, t)` (from `Enemy.attackWith`, every non-boss brain move) refuses a start with the
+    attacker's centre < 0.6 m inside the frame, or from the outer side of a hero within 12 % of an edge; `attackSide` sends
+    attackers to the inner flank (hard 15 %, soft preference 20 % while the inner flank is free). Exempt: overdue foes and foes
+    whose detour round the hero failed for 2 s (kit `aiRoundFail`) — without it stage 2 deadlocked (see below).
+  - Vanguard / wing entries no longer flip in on the hero's near edge when he stands within 32 % of it (the r7 flip was the
+    main source of outer-side attacks in stage mode).
+  - SOLO FLANK in `place()` (`noFlankBal`): +2.0 per waiter a side holds beyond the other, cross-hero gaps judged against the
+    mirrored, frame-clamped goal, and the hero's cramped frame-edge side shrinks its band to ≥ 1.75 m so one waiter fits.
+- `src/ai/_kit.js`: with the floor on, the r5–r6 screen-column gates (front row first, clear path, column mates, hand-overs,
+  reeling holds, single-file tails) are OFF (`oldGates` restores) — they kept foes visible-idle 10–30 s (control: showcase crowd
+  worst idle 28–38 s, 'circle/pathShut' + 'circle/front' the top reasons). Strike at > 0.7 m (was 0.55). MENACE. GIVE-UP: a
+  token holder that hasn't reached a strike spot in 150 ticks hands the token on (with a hop / taunt). ROUND-FAIL (above).
+- `src/ai/heroBot.js`: co-op bots prefer a foe the partner isn't on (+3 cost) and the higher-id bot steps apart in depth when
+  the two heroes stand inside each other (they did in every 2P bot capture).
+- `src/enemies/Enemy.js`: `localFlash()` (vfx.hitFlash tint round a point; `&teleglint=0` = old flash) for the block clank,
+  skeleton reform, knight guard-break (`behaviours/knight.js`), ogre enrage (`behaviours/ogre.js`); `attackWith` asks
+  `director.attackVeto`; TELE strengths normal 0.7→1.35, heavy 1.1→1.6, unblockable 1.15→1.7, grab 1.2→1.6, normal sparks
+  3→5. `src/vfx/VfxSystem.js` TELE_GLINT normal 0.45→0.6 etc. (CHANGELOG_SHARED). Ogre `hurtHeight` untouched.
+### Results (same harness; "base" = unchanged C1 r10 code at the start of the round, "ctl" = all new flags off, same time)
+| run | ee08 / Row | eh06 / Row06 | outer/pinned · clipped | offAtk % | latFirst / strict / act (s) | flank one3 | atk/min |
+|---|---|---|---|---|---|---|---|
+| S1 1P base → final | 0 → 0.12 / 0.12 | 1.2 → 2.1 / 0.4 | 10/15* → 0/5 · 0 | 0 → 0 | 7.1/4.7/4.7 → 8.1/6.1/4.6 | – | 18.4 → 16.9 |
+| S1 2P base → final | 0 → 0 / 0 | 10.3 → 8.9 / 1.4 | 12/16* → 0/2 · 0 | 4.4 → 0 | 8.6/6.8/6.4 → 12.3/6.4/3.9 | – | 16.8 → 13.8 |
+| S2 1P base → final | 4.2 → 0 / 0 | 5.6 → 1.6 / 0.2 | 8/13* → 1/7 · 1 | 0 → 0 | 9.0/8.5/6.1 → 8.0/14.3/5.1 | 0 → 0 | 24.0 → 22.3 |
+| S2 2P base → final | 0.2 → 0 / 0 | 9.4 → 7.2 / 0.6 | 19/26* → 7/8 · 5 | 2.5 → 0 | 5.4/5.0/5.0 → 7.0/4.1/3.7 | – | 28.8 → 17.3 |
+| showcase coop ctl → final | 21.2 / 5.4 → 0.35 / 0.3 | 27.0 / 13.2 → 7.5 / 1.8 | 1/4 → 0/2 | 10.8 → 0 | 7.3/14.6/8.9 → 6.2/8.1/4.0 | 14 → 22 | 24.6 → 20.3 |
+| showcase crowd (3 seeds) ctl → final (2 seeds) | 26.4 / 2.9 → 2.0 / 1.0 | 5.5 / 1.9 → 9.1 / 0.3 | 0 | 4.9 → 0.2 | 25/32/15.6 → 26/24/5.8 | 19 → 65 | 18.6 → 15.3 |
+| showcase crowd+2P (2 seeds) final | 2.3–4.4 / 0.6–3.3 | 6.9–16 / 2.8–3.5 | 0/7 | 0 | 8–13 / 16 / 3.7–4.9 | 30–57 | 14–24 |
+(* base probe used an 18 % pinned band; final 15 %.) Pressure: hero damage stays on the budget (stage 1P 24–31/min, coop
+55/min for 2 heroes); ai_balance solo crowd 3 seeds 8.7 hits / 54 dmg per hero-min (target 6–16 / 20–70), coop 8.5 / 51; thief
+spills 3–7 per run, escapes 3. Single showcase runs are chaotic (same code ±0.01 m/tick → 1 % vs 12 % overlap) — pool seeds.
+### Known / not fixed
+- Solo showcase crowd flank balance got WORSE (one3 ~19 % → 60–69 %): the arena camera clamps the hero at 60–90 % of the frame,
+  and with distinct silhouettes his outer side only fits one body (old code packed several fused bodies there: 26 % overlap).
+- Co-op camera pins both heroes at the frame edges (10–20 % / 80–90 % bins dominate in 2P); after a failed detour a foe takes the
+  outer side with its body in frame but near the edge (S2 2P: 5 of 34 attack starts with the centre 0.6–1.0 m inside).
+- Stage 1 screen 0: the world wall sits at the frame edge, so a foe knocked against it is half cut (knockback, not AI).
+- In big showcase crowds strict idle stays 16–26 s (damage-budget governor: 7 foes share ~15 swings/min); act ≤ ~6 s.
+- Normal (non-heavy) telegraph is deliberately milder than the heavy one; reads as a hand glint + head sparkle.
+### Telegraph + flashes
+`ai_tele.mjs` stage 1 (1600x900): heavy smash glows on club + head clearly; normal swing shows a hand/club glint (tele3/pair_3).
+Perf's `pale_sheet.mjs` after the hotter glint: S1 max pale 0.10 with flash (old whole-body flash 0.35), S2 at baseline, 0 errors.
+### Evidence (1600x900, RTX 5070, pageErrors 0, consoleErrors 0; clipcheck freeze/flash/blank 0 all; spikes only at hit impacts —
+frames checked) `progress/shots/enemies-ai/c2r1/`: `s1_1p`, `s1_2p` (warm 14 s), `s2_1p`, `s2_2p` (warm 20 s), `coop`, `coop_crowd`
+(showcase, warm 8 s) — each sheet.png + clip.mp4 + frames; `tele3/` (telegraph crops), `pale_s1|s2/`, `probe/` (all runs).
+Commands: `node tools/capture.mjs --url "<url>" --warm <ms> --frames 90 --step 33 --sheet --mp4 --keep-frames --out <dir>` then
+`node tools/clipcheck.mjs <dir>`; probes via `probe/aiprobe.sh`.
+### No GPU cost added (uniform-only glint changes); `space()` is ~24 projections + ≤ 10×66 pair checks per tick.

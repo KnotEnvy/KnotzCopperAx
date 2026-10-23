@@ -226,3 +226,73 @@ Backups of the r3 sources: /tmp/build_{enemy_viper,enemy_ogre,weapon_whip_spear,
   leggings still slightly heavy at the thigh in 3/4; tail swing in an in-place walk is modest (springs hair 1.3/stiff 0.55);
   forward-leaning predatory idle/walk not done (needs clips -- anim team); ogre residual stretch 7 clips max 4; silver
   ogre's war-mask hides most of his face at 1x.
+
+## Wave C2 r1 (Opus, Enemy Art agent A) — board C1 r4 6.67: viper = hooded jumpsuit + doll face, tiers hue-only, silver ogre chalk-white + masked
+Refs used (looked at first): docs/refs/c2/enemies/viper_maiden_v2.png (PRIMARY), viper_maiden.png + viper_tiers.png (crest
+shape + tier value/gear ladder only), bosses/wyrm_rider.png (captain), enemies/ogre_brutes.png (silver-paint brother).
+Backups of the C1 r4 sources: /tmp/build_{enemy_viper,enemy_ogre,weapon_whip_spear,weapon_ogre_hammer}.c1r4.py; release
+silver GLB /tmp/enemy_ogre_silver.c1r4.glb (git has all GLBs).
+- [c2r1 ckpt 0] OGRE SILVER (build_enemy_ogre.py helm_crest + TIER_PAL silver): war-mask REMOVED -> open riveted skullcap
+  (front edge raised 0.05 -> 0.058) + a short nasal bar, crest fin + fur plume kept (tier silhouette); skin 128 grey (~50 %)
+  -> warm stone-grey 104/94/86 (~37 %), near-black woad -> silver-white war stripes (warA layout, 206/210/214 — the ref's
+  silver-painted brother), iron patina warm rust (was blue = read navy). Fast silver (staging progress/tmp/ogre_c2_fast,
+  222 s) promoted for checks: stage-1 lineup c2r1/dev/ogre_s1/lineup.png + silver_head_3x.png -> mid grey under the fire
+  (no chalk), eyes/nose/tusks visible, skinCheck 0, 0 page errors, RTX 5070.
+- [c2r1 ckpt 1] VIPER REBUILT to the v2 ref (build_enemy_viper.py rewritten; rig/pipeline/export flow kept): NO hood, NO
+  suit. Rigid cobra CREST behind the head (sphere-shell sheet, +-0.205 s wide = wider than the skull both sides, ~9 cm
+  above the crown, notch for the ponytail, trim rim, pale belly bands on the inner face); slicked hair cap + HIGH PONYTAIL
+  over the crest (3-bone hair_* chain on the hanging part, the arc over the crest rides the head); sleeveless scale
+  cuirass with a stand collar + bronze serpent clasp (no placket/buttons); bare arms + coiled bronze armlets + laced
+  leather bracers + fingerless gloves; wide belt + bronze buckle + 9 bone FANGS (no bead/pom-pom belt); tabards = scale
+  centre panels F/B (pointed, trimmed) over 6 light torn side layers (ragged hems + slits) on the kilt chain; dark
+  leggings; wrapped shins (light wraps + crossing leather bands); bronze knee cops; flat strap sandals on bare feet.
+  Face: sera_head + heavier upper lid over the iris top with a cat-eye tilt, raised lower lid, lid crease roll; fierce
+  brows; lips painted on the sculpted lip shapes (no box); thick kohl liner + wing, lower liner, scale marks under the
+  left eye; slit-pupil eye painter with stronger convergence (wall-eye fix), iris_deg 36 -> 30.
+  Tier gear: crimson + captain bronze/gold bracer PLATES (rigid on forearm), dusk dark torn half-cape, captain red
+  short cape + spiked gold crest + both mantles. Value ladder in TIER_PAL (jade light / crimson mid / dusk dark).
+  Clay preview c2r1/dev/viper_full.png + viper_head.png (r1a: puffy cap sleeves + short collar + hose ponytail -> fixed).
+- [c2r1 ckpt 2] FAST all 4 tiers (r1a, staging progress/tmp/viper_c2_fast, 685 s): validate ALL OK, stretch QA bad 0, 13.5-15.7k
+  tris; viewer c2r1/dev/vfast/tiers_colour_grey.png = the GREYSCALE LADDER WORKS (jade light / crimson mid / dusk dark /
+  captain black+gold); engine skin scan jade 0/50. In game (c2r1/dev/ig_fast/s{1,2}) the costume reads (bare-armed
+  warrior women, light tabards, wrapped shins, sandals; nothing like the marauders) BUT the enemies face sideways at the
+  beat-'em-up camera, so the flat crest was EDGE-ON = invisible.
+  Crest iterations (each a fast build + viewer + in-game check): r1b elliptic cone shell around the back of the head
+  -> visible in profile but flat-topped = a mitre/box hat; r1c egg shell cut by a back-leaning plane -> reads as a
+  round sun-bonnet in 3/4 and a HELMET/HOOD from the game camera (dead end -- the board's r4 complaint). r1d (current):
+  spade hood sheet behind the head (front/3/4 frame) + a scaled SERPENT body rising up its back and arching over the
+  crown into a flat cobra head with fangs above the brow (profile read, sky between it and the skull); ponytail tie
+  moved to the back of the head, threaded through a trim ring in the hood. Fangs moved to their own rigid-hips piece
+  (they were dropped as < 24-vert islands, and split across kilt chains). Face: raised lower lid + under-eye scale
+  dots removed (read as bags/blemishes), brows thinner + higher, upper lid a touch more open. No cuirass centre seam.
+  Silver ogre RELEASE (staging progress/tmp/ogre_c2_rel, 898 s contended): 15782 tris, validate ALL OK, promoted
+  (GLB + textures); engine scan = r4 residual (7 clips, max 4: mount kilt_B_2, taunt spine, ...), unchanged.
+- [c2r1 ckpt 3] VIPER RELEASE (one run, staging progress/tmp/viper_c2_rel, 2229 s contended): jade 13921 / crimson 14441 /
+  dusk 14053 / captain 16111 tris, 2048 atlas, build stretch QA bad 0 every pose; validate ALL OK (4 tiers); promoted
+  (GLBs + enemy_viper.glb = jade + textures + blender/out/viper_report.json). r1d additions in the release: dark bands
+  along the serpent + a small flared hood behind its head + bronze eyes (the pale arc read as a plume at game distance),
+  painted face creases damped 55 % on the head (fast read 'older/harsh').
+- [c2r1 FINAL] evidence progress/shots/enemies-art-3/c2r1/final/ (exact commands, from the project root,
+  N=/home/knotz2/.local/share/fnm/aliases/default/bin/node):
+    viewer:  bash progress/shots/enemies-art-3/qa/viewer_viper4.sh <out> /assets/models  -> viper/vipers_colour_grey.png
+             (3/4 colour + GREYSCALE row: jade light / crimson mid / dusk dark / captain black+gold), vipers_side_back.png,
+             viper_faces.png (montage: node progress/shots/enemies-art-3/qa/mont.cjs out cols w h imgs...)
+    skin:    PATH=$(dirname $N):$PATH bash progress/shots/enemies-art-3/c1/scan.sh viper <tier> <dir> -> jade/crimson/dusk/
+             captain 0/50 clips (c2r1/skin/); ogre silver = r4 residual (7 clips, max 4)
+    lineups: KCA_GAP=1.12 KCA_PRE=4600 KCA_SPAWN="viper:jade,marauder:straw,ogre:silver,viper:crimson,marauder:iron,ogre:green,viper:dusk,ogre:red" \
+             $N tools/capture.mjs --url "/?mode=stage&stage=<1|2>&p1=brann&nocache" --scenario progress/shots/enemies-art-3/qa/lineup.mjs --out ingame/stage<N>
+             -> RTX 5070, 0 page/console errors. Crops (crop.cjs): stage2_vipers_2x.png, stage{1,2}_lineup_grey50.png,
+             stage1_silver_head_3x.png, stage1_vipers_2x.png. NEW qa/lineup_all.mjs = skinCheck on EVERY enemy
+             (skinCheck('enemies') only checks the first one = a stage spawn): the 2-6 stretched kilt-seam tris in these
+             lineups are ALL on the marauders (another builder's GLBs, changed this wave) -- vipers + ogres 0 (coord note).
+    boss:    $N tools/capture.mjs --url "/?mode=showcase&what=boss&id=wyrm_rider&scene=fight&nocache" --frames 12 --step 400 --sheet
+             -> boss_wyrm_sheet/sheet.png (captain on the wyrm, 0 errors; no boss code touched)
+    walk:    ...&id=viper&tier=jade&anim=walk&yaw=70 --frames 12 --step 60 --every 1 --sheet --size 600x800 -> walk_jade/sheet.png
+    perf:    $N tools/perfbench.mjs --dev --stages 2 --phases combat --samples 12 --out perf -> High 1080p combat 1.03 ms est =
+             9.86 ms ≈1650 Ti (12/12 clean), 146 calls, 670k tris, 0 new programs. NOT an isolated A/B (shared tree moved:
+             r4 8.43 ms / 601k tris); my delta = same single skinned mesh + material per enemy, viper +0.5k tris (captain +2k).
+  viper.js: springs hair 1.4 / stiff 0.7 (ponytail). Stiff viper walk -> request posted to Heroes & Animation (coord).
+  Known: one hair-cap groove runs onto the forehead (reads like a scar) and the crest's inner bands show as small dark
+  bars above the head at 2x -- both need a re-bake (one release per family this wave) -> next round; face still a bit
+  hard/older at 2x (sera_head creases in the bake); dusk half-cape / captain cape are body-skinned (no spring) and read as
+  flat back panels; crest serpent reads 'crest' more than 'cobra' at 1x; ogre residual stretch 7 clips max 4.

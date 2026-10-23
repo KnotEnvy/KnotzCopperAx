@@ -1,203 +1,197 @@
-"""C2 earth family: chipped basalt with physically recessed, branching magma fractures.
-Only run with tools/blender-run.mjs. Preview uses the same inexpensive fracture topology as release.
-UV1.x stores heat independently of albedo. All surfaces, lips and fracture beds merge into one draw.
+"""C2 r11: solid Voronoi-fractured basalt, hot INTERNAL faces; no surface crack strokes.
+Run through tools/blender-run.mjs. UV1=heat/bounce; UV2/3=chunk pivot/id for rigid collapse.
+Preview and release share the same inexpensive topology (no bake required).
 """
 import bpy
 import math
 import os
 import random
-import sys
+import shutil
 import numpy as np
-from mathutils import Vector
-from mathutils.geometry import tessellate_polygon
-
+from mathutils import Vector, Euler
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUTDIR = os.path.join(ROOT, 'progress/tmp/earth-basalt-build')
+os.makedirs(OUTDIR, exist_ok=True)
 
 
 def texture():
     rng = np.random.default_rng(8204)
     n = 512
-    # Isotropic, seamless mineral mottling; no square stretched bands resembling wood grain.
     yy, xx = np.mgrid[0:n, 0:n] / n * math.tau
-    value = np.zeros((n, n)) + .58
-    for frequency, amplitude in [(3, .012), (7, .014), (17, .022), (39, .027), (83, .022)]:
-        for axis in range(7):
-            fx = int(rng.integers(1, frequency + 1)); fy = frequency - fx + 1
+    value = np.full((n, n), .58)
+    for frequency, amplitude in [(3, .009), (7, .012), (17, .014), (39, .012), (83, .010)]:
+        for _ in range(7):
+            fx = int(rng.integers(-frequency, frequency + 1)); fy = int(rng.integers(-frequency, frequency + 1))
             value += np.sin(xx * fx + yy * fy + rng.uniform(0, math.tau)) * amplitude
-    value += (rng.random((n, n)) - .5) * .13
-    pits = rng.random((n, n)) > .988
-    value[pits] *= .64
+    value += (rng.random((n, n)) - .5) * .19
+    value[rng.random((n, n)) > .988] *= .64
     rgba = np.ones((n, n, 4), dtype=np.float32)
-    rgba[:, :, :3] = value[:, :, None] * np.array([1.0, 1.0, .98])
+    rgba[:, :, :3] = value[:, :, None] * np.array([1., 1., .98])
     image = bpy.data.images.new('earth_basalt_mineral', width=n, height=n, alpha=True)
     image.pixels.foreach_set(rgba.ravel())
     image.filepath_raw = os.path.join(ROOT, 'public/assets/textures/magic_earth_basalt.png')
-    os.makedirs(os.path.dirname(image.filepath_raw), exist_ok=True)
-    image.file_format = 'PNG'
-    image.save()
+    image.file_format = 'PNG'; image.save()
+
+
+def clip(faces, normal, limit):
+    """Clip a closed convex polyhedron; the new cap is a genuine internal fracture face."""
+    result, cut = [], []
+    for poly, internal in faces:
+        out = []
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            da, db = a.dot(normal) - limit, b.dot(normal) - limit
+            if da <= 1e-7: out.append(a)
+            if (da < 0) != (db < 0):
+                p = a.lerp(b, da / (da - db)); out.append(p); cut.append(p)
+        # A cut exactly through a vertex can append that point twice; avoid degenerate bevel fans.
+        clean=[]
+        for p in out:
+            if not clean or (p-clean[-1]).length > 1e-6: clean.append(p)
+        if len(clean)>1 and (clean[0]-clean[-1]).length < 1e-6: clean.pop()
+        if len(clean) >= 3: result.append((clean, internal))
+    unique = {tuple(round(v, 6) for v in p): p for p in cut}
+    if len(unique) >= 3:
+        cap = list(unique.values()); centre = sum(cap, Vector()) / len(cap)
+        axis = normal.cross(Vector((0, 0, 1)))
+        if axis.length < .001: axis = normal.cross(Vector((0, 1, 0)))
+        axis.normalize(); other = normal.normalized().cross(axis)
+        cap.sort(key=lambda p: math.atan2((p-centre).dot(other), (p-centre).dot(axis)))
+        result.append((cap, True))
+    return result
 
 
 def build(variant):
-    bpy.ops.object.select_all(action='SELECT')
-    bpy.ops.object.delete(use_global=False)
-    rng = random.Random(8204 + variant * 67)
-    verts, faces, heat, uv, colors = [], [], [], [], []
-    def vertex(p, t, hot, tint):
-        verts.append(p); uv.append(t); heat.append(hot)
-        colors.append((tint * .99, tint * .99, tint * .96, 1))
-        return len(verts) - 1
+    bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
+    rng = random.Random(10010 + variant * 193)
+    verts, triangles, values, pivots = [], [], [], []
+    def warp(p):
+        # A common continuous warp bends both sides of a boundary identically, keeping cells closed.
+        x, y, z = p
+        return Vector((x + .026*math.sin(z*15+y*9), y + .023*math.sin(z*19-x*8),
+                       z + .020*math.sin(x*17+y*13) + .013*math.sin(y*26-z*8)))
 
-    def clipped(poly, nx, ny, limit):
-        result = []
-        for a, b in zip(poly, poly[1:] + poly[:1]):
-            da, db = a[0] * nx + a[1] * ny - limit, b[0] * nx + b[1] * ny - limit
-            if da <= 1e-8:
-                result.append(a)
-            if (da < 0) != (db < 0):
-                t = da / (da - db)
-                result.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
-        return result
-
-    def triangulate(indices):
-        # Ear clipping across the polygon, with no radial centre vertex or pinwheel normals.
-        points = [Vector(verts[i]) for i in indices]
-        lookup = {tuple(v): i for v, i in zip(points, indices)}
-        for tri in tessellate_polygon([points]):
-            faces.append(tuple(indices[v] if isinstance(v, int) else lookup[tuple(v)] for v in tri))
-
-    # Separate stepped basalt masses. The silhouette breaks at the strata themselves;
-    # sparse deep fissures carry heat, rather than a luminous outline around every face.
-    rods = [(-.18, .02, .32, 1), (.26, -.14, .25, .66 + variant * .055),
-            (-.40, -.18, .21, .43 + variant * .04), (.03, .22, .19, .36)]
+    def face(poly, internal, pivot, chunk, shade, cracks):
+        area=sum((a.cross(b) for a,b in zip(poly,poly[1:]+poly[:1])),Vector()).length
+        if area < 1e-8: return  # coplanar clipping sliver, no physical surface
+        centre = sum(poly, Vector()) / len(poly)
+        # Mid-edge vertices bend long cell borders; bevel and face-centre fans carry a real spill falloff.
+        outline = []
+        for a, b in zip(poly, poly[1:]+poly[:1]):
+            outline += [a, a.lerp(b, .5)]
+        lip = [p.lerp(centre, .10) for p in outline]
+        seed = chunk*2.399 + variant
+        rot = Euler((.045*math.sin(seed*1.7), .055*math.cos(seed), .10*math.sin(seed))).to_matrix()
+        offset = Vector((.045*math.cos(seed), .038*math.sin(seed*1.3), .012*math.sin(seed*2)))
+        def proximity(p):
+            best = 10.
+            for a, b in cracks:
+                ab = b-a
+                t = max(0., min(1., (p-a).dot(ab)/max(1e-8,ab.length_squared)))
+                d = p-(a+ab*t)
+                best = min(best, Vector((d.x*1.45,d.y*1.45,d.z*3.65)).length)
+            return math.exp(-best/.065)
+        def add(points, bevel=False):
+            start = len(verts)
+            for p in points:
+                # 8–20cm root openings, unequal per cell; most crown seams pinch almost closed.
+                root = max(0., 1-p.z)**1.65
+                gap = .003 + (.052 + .024*(.5+.5*math.sin(seed)))*root
+                delta = p-pivot
+                metric = Vector((delta.x,delta.y,delta.z*2.5))
+                if metric.length: metric.normalize()
+                q = p-Vector((metric.x*gap,metric.y*gap,metric.z*gap/2.5))
+                q = warp(pivot) + rot @ (warp(q)-warp(pivot)) + offset
+                verts.append(tuple(q))
+                depth = max(0., 1.-math.hypot(p.x,p.y)/.54)
+                heat = ((.72+depth*.50) * max(0.,1-p.z)**1.5) if internal else 0.
+                # Outer faces receive a baked distance-to-fracture mask, independent of face bevels.
+                bounce = proximity(p) * max(.03,1-p.z)**1.25 if not internal else 0.
+                values.append((heat*(.12 if bevel else 1),bounce,shade*(.52 if bevel else 1)))
+                pivots.append((tuple(warp(pivot)+offset),chunk))
+            for k in range(1,len(points)-1): triangles.append((start,start+k,start+k+1))
+        # A single centre vertex puts the deepest heat inside each recessed fracture plane.
+        for k in range(len(outline)):
+            j=(k+1)%len(outline)
+            edge0=outline[k].lerp(pivot,.012);edge1=outline[j].lerp(pivot,.012)
+            add([edge0,edge1,lip[j],lip[k]],True)
+            add([lip[k],lip[j],centre])
+    # Convex tapered basalt with unequal crown; subsequent 3D cells split EVERY face.
+    sides = 9 if variant != 3 else 7
+    ring = []
+    for k in range(sides):
+        a = k * math.tau / sides + variant * .36
+        ring.append((math.cos(a) * rng.uniform(.40, .52), math.sin(a) * rng.uniform(.38, .49)))
+    bottom = [Vector((x, y, 0)) for x,y in ring]
+    top = [Vector((x * .72 + .045, y * .72 - .025, 1.02 + x*.21-y*.14 + .055*math.sin(x*21+y*17))) for x,y in ring]
+    hull = [(list(reversed(bottom)), False), (top, False)]
+    hull += [([bottom[k], bottom[(k+1)%sides], top[(k+1)%sides], top[k]], False) for k in range(sides)]
+    seeds = []
+    for level, n in [(.13, 3), (.40, 3), (.71, 2), (.94, 2)]:
+        for k in range(n):
+            a = k * math.tau / n + rng.uniform(-.5, .5) + level*4
+            seeds.append(Vector((math.cos(a)*rng.uniform(.13,.29), math.sin(a)*rng.uniform(.13,.27), level+rng.uniform(-.07,.07))))
     if variant == 3:
-        rods = [(0, 0, .48, .82)]
-    first_shard_count = 0
-    for rod, (cx, cy, radius, height) in enumerate(rods):
-        sides = 7 if variant != 3 else 5
-        phase = .19 + variant * .43 + rod * .37
-        ring = [(math.cos(phase + k * math.tau / sides) * radius * rng.uniform(.78, 1.15),
-                 math.sin(phase + k * math.tau / sides) * radius * rng.uniform(.78, 1.15)) for k in range(sides)]
-        levels = [0, .15, .34, .57, .79, 1] if variant != 3 else [0, .19, .69, 1]
-        shifts = [(rng.uniform(-.045, .045), rng.uniform(-.035, .035), rng.uniform(.80, 1.12)) for _ in levels]
-        slope = (-.35 + rng.random() * .4, -.25 + rng.random() * .35)
-        crown_heights = [height + x * slope[0] + y * slope[1] - rng.uniform(0, .13) for x, y in ring]
-        # Wedge-like debris has unequal corners and broad, sharp fracture faces, never a rounded cube.
-        if variant == 3:
-            crown_heights = [.39, .88, .62, .81, .46]
-            shifts[0] = (.10, -.07, .65); shifts[-1] = (-.11, .03, .71)
-
-        def point(side, level, inset=0):
-            x, y = ring[side % sides]; dx, dy, scale = shifts[level]
-            scale -= inset / radius
-            px, py = cx + x * scale + dx, cy + y * scale + dy
-            z = levels[level] * crown_heights[side % sides]
-            if level == len(levels) - 1:
-                section = 0 if px < cx - radius * .3 else 1 if px < cx + radius * .3 else 2
-                z = height + (px - cx) * slope[0] + (py - cy) * slope[1] - section * .10 - .045
-            return (px, py, z)
-
-        def lerp(a, b, u): return tuple(x + (y - x) * u for x, y in zip(a, b))
-        def face(points, hot=0, shade=.8):
-            ids = [vertex(p, (p[0] * 4 + p[1] * 2, p[2] * 5), hot, shade) for p in points]
-            triangulate(ids)
-
-        crack_paths = [[max(.16, min(.84, .48 + math.sin(level * 1.8 + side * 2.7 + rod) * .25))
-                        for level in range(len(levels))] for side in range(sides)]
-        for band in range(len(levels) - 1):
-            for side in range(sides):
-                b0, b1 = point(side, band), point(side + 1, band)
-                t0, t1 = point(side, band + 1), point(side + 1, band + 1)
-                # A chipped bevel with a real dark bed below each offset layer.
-                bevel = rng.uniform(.012, .027)
-                inner0, inner1 = point(side, band, bevel), point(side + 1, band, bevel)
-                upper0 = lerp(b0, t0, .09); upper1 = lerp(b1, t1, .09)
-                shade = rng.uniform(.62, .96)
-                face([b0, b1, inner1, inner0], 0, .38)
-                face([inner0, inner1, upper1, upper0], 0, shade * .76)
-                active = side % 3 != 1 and (band < 3 or rng.random() < .22)
-                if active:
-                    u0, u1 = crack_paths[side][band], crack_paths[side][band + 1]
-                    gap = rng.uniform(.022, .072) * (1 if band < 3 else .45)
-                    l0, l1 = lerp(upper0, upper1, u0 - gap), lerp(t0, t1, u1 - gap)
-                    r0, r1 = lerp(upper0, upper1, u0 + gap), lerp(t0, t1, u1 + gap)
-                    mid0, mid1 = lerp(l0, r0, .5), lerp(l1, r1, .5)
-                    # Recess the molten core into the rock, with dark fracture walls.
-                    def recess(p): return (p[0] + (cx - p[0]) * .14, p[1] + (cy - p[1]) * .14, p[2])
-                    m0, m1 = recess(mid0), recess(mid1)
-                    face([upper0, l0, l1, t0], 0, shade)
-                    face([r0, upper1, t1, r1], 0, shade * rng.uniform(.84, 1.03))
-                    face([l0, m0, m1, l1], 0, .25)
-                    face([m0, r0, r1, m1], 0, .32)
-                    heat_value = rng.uniform(.35, 1) * (.95 - levels[band] * .83)
-                    # Narrow incandescent ribbon at the deepest part; uneven width and brightness.
-                    face([lerp(m0, l0, .58), lerp(m0, r0, .58), lerp(m1, r1, .58), lerp(m1, l1, .58)], heat_value, .35)
-                    if band < 2 and side % 2 == 0:
-                        face([inner0, inner1, upper1, upper0], heat_value * .35, .42)
-                else:
-                    face([upper0, upper1, t1, t0], 0, shade)
-        # Chipped uneven summit: three oblique cleaved planes and vertical fracture steps.
-        top = [point(k, len(levels) - 1) for k in range(sides)]
-        poly2 = [(p[0], p[1]) for p in top]
-        cuts = [cx - radius * .30, cx + radius * .30]
-        for section in range(3):
-            poly = poly2
-            if section > 0: poly = clipped(poly, -1, 0, -cuts[section - 1])
-            if section < 2: poly = clipped(poly, 1, 0, cuts[section])
-            if len(poly) < 3: continue
-            crown = lambda x, y: height + (x - cx) * slope[0] + (y - cy) * slope[1] - section * .10
-            mx, my = sum(x for x, y in poly) / len(poly), sum(y for x, y in poly) / len(poly)
-            outer = [(x, y, crown(x, y) - .045) for x, y in poly]
-            inner = [(x + (mx - x) * .18, y + (my - y) * .18, crown(x, y)) for x, y in poly]
-            face(inner, 0, .9 - section * .1)
-            for k in range(len(poly)):
-                j = (k + 1) % len(poly)
-                face([outer[k], outer[j], inner[j], inner[k]], 0, .53 + (k % 3) * .1)
-        for section, cut in enumerate(cuts):
-            cross = []
-            for a, b in zip(poly2, poly2[1:] + poly2[:1]):
-                if (a[0] < cut) != (b[0] < cut):
-                    t = (cut - a[0]) / (b[0] - a[0]); cross.append((cut, a[1] + (b[1] - a[1]) * t))
-            if len(cross) == 2:
-                a, b = cross
-                z = lambda p: height + (p[0] - cx) * slope[0] + (p[1] - cy) * slope[1] - section * .1 - .045
-                face([(*a, z(a)), (*b, z(b)), (*b, z(b) - .1), (*a, z(a) - .1)], 0, .35)
-        # Seal the sidewall to its oblique chipped crown and the base to a solid fracture plane.
-        for k in range(sides):
-            j = (k + 1) % sides
-            a, b = top[k], top[j]
-            def crown_edge(p):
-                section = 0 if p[0] < cuts[0] else 1 if p[0] < cuts[1] else 2
-                return (p[0], p[1], height + (p[0] - cx) * slope[0] + (p[1] - cy) * slope[1] - section * .1 - .045)
-            if any(abs(p[2] - crown_edge(p)[2]) > 1e-5 for p in [a, b]):
-                face([a, b, crown_edge(b), crown_edge(a)], 0, .55)
-        face([point(k, 0) for k in reversed(range(sides))], 0, .56)
-        if rod == 0: first_shard_count = len(faces) * 3
-
-    mesh = bpy.data.meshes.new('earth_relief_fracture')
-    mesh.from_pydata(verts, [], faces); mesh.update()
+        seeds = [Vector((-.18, -.08, .30)), Vector((.19, .12, .68))]
+    first_count = 0
+    for j, seed in enumerate(seeds):
+        faces = hull
+        for k, other in enumerate(seeds):
+            if j == k: continue
+            # Use metric metres (columns approx 1.7m wide / 3.7m high), avoiding horizontal strata.
+            metric = Vector((1, 1, 2.4))
+            normal = Vector(((other.x-seed.x)*metric.x, (other.y-seed.y)*metric.y, (other.z-seed.z)*metric.z))
+            limit = normal.dot((seed+other)*.5)
+            faces = clip(faces, normal, limit)
+        points = [p for poly,_ in faces for p in poly]
+        if not points: continue
+        pivot = sum(points, Vector()) / len(points)
+        cracks = [(a,b) for poly,internal in faces if internal for a,b in zip(poly,poly[1:]+poly[:1])]
+        shade=rng.uniform(.64,.96)
+        for poly, internal in faces:
+            face(poly, internal, pivot, j+1, shade, cracks)
+        if j == 0: first_count = len(triangles)*3
+    # Two shorter interlocking toes break the cylindrical outline into a stepped basalt cluster.
+    # They are fractured solids too, rather than overlapping empty face cards.
+    if variant != 3:
+        for toe, (cx, cy, scale, height) in enumerate([(-.42, .10, .52, .48), (.37, -.18, .46, .63)]):
+            toe_ring = [(x*scale+cx, y*scale+cy) for x,y in ring[::2]]
+            n = len(toe_ring)
+            lo = [Vector((x,y,0)) for x,y in toe_ring]
+            hi = [Vector((cx+(x-cx)*.67,cy+(y-cy)*.67,height+(x-cx)*.37-(y-cy)*.22)) for x,y in toe_ring]
+            shell = [(list(reversed(lo)),False),(hi,False)]
+            shell += [([lo[k],lo[(k+1)%n],hi[(k+1)%n],hi[k]],False) for k in range(n)]
+            axis = Vector((.65, -.4 if toe else .5, 1.1))
+            limit = axis.dot(Vector((cx,cy,height*.48)))
+            for half in range(2):
+                fragments = clip(shell, axis if half==0 else -axis, limit if half==0 else -limit)
+                points = [v for poly,_ in fragments for v in poly]
+                pivot = sum(points,Vector())/len(points)
+                cracks=[(a,b) for poly,internal in fragments if internal for a,b in zip(poly,poly[1:]+poly[:1])]
+                for poly,internal in fragments:
+                    face(poly,internal,pivot,11+toe*2+half,rng.uniform(.62,.90),cracks)
+    mesh = bpy.data.meshes.new('earth_voronoi_chunks'); mesh.from_pydata(verts, [], triangles); mesh.update()
     col = mesh.color_attributes.new(name='Col', type='FLOAT_COLOR', domain='CORNER')
-    tex = mesh.uv_layers.new(name='UVMap'); hot = mesh.uv_layers.new(name='HeatUV')
+    layers = [mesh.uv_layers.new(name=n) for n in ['UVMap','HeatUV','ChunkXY','ChunkZI']]
     for p in mesh.polygons:
         for li in p.loop_indices:
-            vi = mesh.loops[li].vertex_index
-            col.data[li].color = colors[vi]
-            tex.data[li].uv = uv[vi]; hot.data[li].uv = (heat[vi], 0)
-    obj = bpy.data.objects.new('earth_basalt_%d' % variant, mesh)
-    bpy.context.collection.objects.link(obj); obj.select_set(True)
-    bpy.context.view_layer.objects.active = obj
-    mat = bpy.data.materials.new('earth_basalt'); mat.diffuse_color = (.24, .26, .29, 1)
-    obj.data.materials.append(mat)
-    obj['earthShardIndexCount'] = first_shard_count
-    # Smooth microscopic relief while retaining the six broad fractured planes.
-    for p in mesh.polygons:
-        p.use_smooth = False
-    out = os.path.join(ROOT, 'public/assets/models/' + ('magic_earth_chip.glb' if variant == 3 else 'magic_basalt%d.glb' % variant))
-    bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', use_selection=True,
-        export_yup=True, export_normals=True, export_texcoords=True, export_extras=True,
-        export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_materials='EXPORT')
-    print('EARTH_C2', variant, 'tris', len(faces), 'bytes', os.path.getsize(out), flush=True)
-
+            vi = mesh.loops[li].vertex_index; q = verts[vi]; hot, bounce, shade = values[vi]; pivot, chunk = pivots[vi]
+            col.data[li].color = (shade, shade, shade*.99, 1)
+            for layer, value in zip(layers, [(q[0]*3+q[1],q[2]*4),(hot,bounce),(pivot[0],pivot[1]),(pivot[2],chunk)]):
+                layer.data[li].uv = value
+    obj = bpy.data.objects.new('earth_basalt_%d' % variant, mesh); bpy.context.collection.objects.link(obj)
+    obj.select_set(True); bpy.context.view_layer.objects.active = obj
+    mat = bpy.data.materials.new('earth_basalt'); mat.diffuse_color = (.20,.21,.23,1); mesh.materials.append(mat)
+    obj['earthShardIndexCount'] = first_count; obj['earthChunkCount'] = len(seeds)+(4 if variant != 3 else 0)
+    out = os.path.join(OUTDIR, 'magic_earth_chip.glb' if variant==3 else 'magic_basalt%d.glb'%variant)
+    assert len(triangles) <= 5200, len(triangles)
+    bpy.ops.export_scene.gltf(filepath=out,export_format='GLB',use_selection=True,export_yup=True,export_normals=True,
+        export_texcoords=True,export_extras=True,export_vertex_color='ACTIVE',export_all_vertex_colors=False,export_materials='EXPORT')
+    assert len(triangles) <= 5200, len(triangles)
+    print('EARTH_C2_R11',variant,'chunks',len(seeds),'tris',len(triangles),'bytes',os.path.getsize(out),flush=True)
 
 texture()
-for variant in range(4):
-    build(variant)
+for variant in range(4): build(variant)
+# Publish only a complete successful family. Blender may return exit 0 even after a Python assertion.
+for name in ['magic_basalt0.glb','magic_basalt1.glb','magic_basalt2.glb','magic_earth_chip.glb']:
+    shutil.copyfile(os.path.join(OUTDIR,name),os.path.join(ROOT,'public/assets/models',name))
+print('EARTH_C2_R11_FAMILY_COMPLETE',flush=True)

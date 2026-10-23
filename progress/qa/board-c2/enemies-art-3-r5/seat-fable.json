@@ -1,0 +1,40 @@
+{
+ "seat": "fable",
+ "item": "enemies-art-3",
+ "round": 5,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 6.5
+ },
+ "avg": 6.75,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "Spear-women small, read as generic slim fighters in coloured tunics; no serpent identity"
+  },
+  "B": {
+   "score": 8,
+   "note": "Golden Axe official art"
+  },
+  "C": {
+   "score": 8.5,
+   "note": "Torchlight 3"
+  }
+ },
+ "blind_result": "ours (A) below B and C",
+ "largest_gap": "The viper's serpent identity does not read at the game camera: the over-crown cobra is a pale green leaf/feather plume and the cobra hood is invisible in profile; reads as an athletic woman in a sleeveless tunic with a bone spear. Fixed = at 1x in the stage-2 lineup the hood edge is visible as a flared shape beside the head from the side camera (depth, not a flat disc) and the crown serpent a recognisable cobra head of 12+ px with a dark eye and lit rim.",
+ "secondary_notes": [
+  "Viewer face rough: lumpy nose/cheek, hard brow, stern masculine read.",
+  "All four vipers share one idle; stiff legs-only walk, no spear sway or hip motion; dusk/captain capes rigid wedges.",
+  "Ogres credited: silver open helm shows warm grey face, chalk-white gone, trio reads."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/enemies-art-3-r5/seat-fable/vipers_s2_3x.png",
+  "progress/qa/board-c2/enemies-art-3-r5/fresh/viper_crest_profile_2x.png"
+ ]
+}

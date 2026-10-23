@@ -159,5 +159,27 @@ export function attachToSocket(rigInfo, socketName, weapon) {
   weapon.scale.set(1 / (ws.x || 1), 1 / (ws.y || 1), 1 / (ws.z || 1));
   weapon.position.set(0, 0, 0);
   b.node.add(weapon);
+  markEdgeDark(weapon);
   return true;
+}
+
+// C2 r3 (hero-weapons; board r2 "blades swallowed by the contact flash / lost against the brown ground"): the three hero
+// weapons opt into the character look's pixel-width DARK silhouette rim (render/characterLook.js reads
+// material.userData.kcaEdgeDark at patch time — a per-material uniform, no extra program). A thin blade, a horn or an
+// ax bit then holds its outline against a bright flash core, pale skin and the ground at 12-15 px. `&edgedark=0` = off (A/B).
+const HERO_WEAPON = /^weapon_(grudgebrand|dawn|dusk|copperax)$/;
+const EDGE_DARK = 0.85;
+function markEdgeDark(weapon) {
+  if (typeof location !== 'undefined' && /[?&]edgedark=0(&|$)/.test(location.search)) return;
+  let hero = false;
+  weapon.traverse((o) => { if (HERO_WEAPON.test(o.name)) hero = true; });
+  if (!hero) return;
+  weapon.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!m) continue;
+      m.userData.kcaEdgeDark = EDGE_DARK;
+      if (m.userData.kcaEdgeDarkU) m.userData.kcaEdgeDarkU.value = EDGE_DARK;   // look already patched (re-attach)
+    }
+  });
 }

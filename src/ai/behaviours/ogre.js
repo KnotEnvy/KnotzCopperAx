@@ -56,7 +56,7 @@ export default {
       P.cooldown = [Math.round((P.cooldown || [50, 100])[0] * 0.7), Math.round((P.cooldown || [50, 100])[1] * 0.7)];
       e.speed *= 1.15; e.damageMul = (e.damageMul || 1) * 1.1;
       g.lead = e;
-      e.flash('#ff4020', 20, 1.4);
+      e.localFlash('#ff4020', 20, 1.4, { point: { x: e.pos.x, y: e.pos.y + (e.height || 2.75) * 0.8, z: e.pos.z }, radius: 0.65 }); // C2 r1: enrage = a red glow on head + shoulders, not a red statue
       e.pause(50, { anim: 'taunt' });
       game.bus.emit('ai:enrage', { actor: e });
     };

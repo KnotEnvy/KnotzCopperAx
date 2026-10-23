@@ -204,3 +204,53 @@ export function bossCam(game, { lead, members, arena, wallLeft = 0.35, wallRight
   game._bossCam = api;
   return api;
 }
+
+/** C2 r12 boss reveal camera (board r11: Morvane revealed back-on behind the card, heroes half-cut, a 5.4 m punch snap):
+ *  a priority-4 drama whose focus / distance follow the boss AND every hero each tick — everyone inside ~90 % of the
+ *  width, the centre biased toward the boss, the boss ≤ `fill` of the frame height and his feet ≈ 72-75 % down (clear of
+ *  the lower-third name card) — through a longer lens from further back (heroes nearer the lens no longer dwarf him),
+ *  orbited `yaw`° toward the heroes' side. Blends in/out; d.tick() each sim tick (the intro script calls it). */
+export function revealCam(b, { yaw = 12, fov = 24, fill = 0.54, bias = 0.4, dMin = 11, dMax = 21, lookK = 0.5, lift = 0.15 } = {}) {
+  const g = b.game, rig = g.cameraRig;
+  if (!rig || !rig.drama) return null;
+  const tf = Math.tan(fov * Math.PI / 360);
+  const focus = { x: b.pos.x, y: 0, z: b.pos.z };
+  const o = { focus, distance: 12, height: 2.6, fov, lookHeight: b.height * 0.42, yaw: yaw * (b.facing || -1), in: 0.75, out: 0.6, hold: null, priority: 4 };
+  let init = false;
+  const d = rig.drama(o);
+  d.tick = () => {
+    const asp = (g.camera && g.camera.aspect) || 16 / 9, H = Math.max(2.4, b.height);
+    const hs = g.world.query({ kind: 'hero' }).filter((h) => h && !h.removed && h.alive !== false);
+    let x0 = b.pos.x - 1.3, x1 = b.pos.x + 1.3;
+    for (const h of hs) { x0 = Math.min(x0, h.pos.x - 0.8); x1 = Math.max(x1, h.pos.x + 0.8); }
+    const cx = (x0 + x1) / 2 + (b.pos.x - (x0 + x1) / 2) * bias;
+    const hw = Math.max(cx - x0, x1 - cx) / 0.9;
+    const dist = Math.max(dMin, Math.min(dMax, Math.max(hw / (tf * asp), H / (fill * 2 * tf))));
+    const fz = b.pos.z + 0.2;
+    if (!init) { init = true; focus.x = cx; focus.z = fz; o.distance = dist; }
+    const kk = 1 - Math.exp(-2.4 / 60);
+    focus.x += (cx - focus.x) * kk; focus.z += (fz - focus.z) * kk;
+    o.distance += (dist - o.distance) * kk;
+    o.lookHeight = H * lookK - o.distance * tf * lift;
+    o.height = o.lookHeight + 0.55;
+  };
+  return d;
+}
+
+/** C2 r12 reveal stand-off: heroes walking in during a boss reveal stop ≥ gap m short of him (a soft wall — he is
+ *  untouchable during the intro anyway) and ease into his depth lane (±0.8 m; a hero far in front read 1.6× his size),
+ *  so nobody stands across his body under the name card. Call once per intro tick. */
+export function introStandoff(b, t, gap = 3.4) {
+  if (t < 2) return;
+  for (const h of b.game.world.query({ kind: 'hero' })) {
+    if (!h || h.removed || h.alive === false) continue;
+    const dx = h.pos.x - b.pos.x, side = Math.sign(dx) || (b.facing || -1);
+    if (Math.abs(dx) < gap) {
+      const nx = b.pos.x + side * gap;
+      h.pos.x += Math.sign(nx - h.pos.x) * Math.min(Math.abs(nx - h.pos.x), 0.09);
+      if (h.vel && Math.sign(h.vel.x) === -side) h.vel.x = 0;
+    }
+    const tz = Math.max(b.pos.z - 0.7, Math.min(b.pos.z + 0.9, h.pos.z));
+    if (Math.abs(tz - h.pos.z) > 1e-3) h.pos.z += Math.sign(tz - h.pos.z) * Math.min(Math.abs(tz - h.pos.z), 0.035);
+  }
+}

@@ -80,7 +80,7 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
   let lastCtl = game.tick;
   let retreatUntil = 0, nextRetreat = 0, feintCool = 0, tauntCool = rng.int(120, 300);
   let mode = 'approach';
-  let blockWait = 0, holdWalk = 0, waitHeld = 0, waitFree = 0, offTicks = 0; // r6 clear-path gate counters (waiters hold ≤ holdMax ticks, then walk on)
+  let blockWait = 0, holdWalk = 0, waitHeld = 0, waitFree = 0, offTicks = 0, atkWalk = 0, roundT = 0; // r6 clear-path gate counters (waiters hold ≤ holdMax ticks, then walk on)
   const heroCount = () => game.world.query({ kind: 'hero' }).length;
   const cool = (aggr) => Math.round(rng.int(P.cooldown[0], P.cooldown[1]) * Math.max(0.5, 1.3 - aggr) * (heroCount() > 1 ? 0.85 : 1));
   const brain = {
@@ -134,12 +134,19 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         }
       }
       if (hooks.special && hooks.special(c)) { mode = 'special'; if (tk) tk.release(e); cooldown = Math.max(cooldown, cool(aggr) >> 1); return; }
+      // C2 r1: with the body-space floor on (director.space), the r5–r6 screen-column gates (front row first, clear path,
+      // column mates, hand-overs, holds behind reeling bodies, single-file tails) are redundant — bodies can no longer fuse —
+      // and they were what kept foes visible-but-idle for 10–30 s (same-time control: showcase crowd worst idle 28.5 s,
+      // 'circle/pathShut' + 'circle/front' the top reasons). director.oldGates = true restores them.
+      const G = !!(d && (d.noSpace || d.oldGates));
+      const prio = !!(d && d.starved(e)); // C2 r1: overdue (visible too long without a swing) or a starved tank: next in line
+      if (prio && cooldown > 4) cooldown = 4;
       const wantsAttack = van || ((cooldown <= 0 || (c.punish && cooldown < 30)) && !c.heroBusy && (!hooks.canAttack || hooks.canAttack(c))
-        && !(d && d.frontReady && !(tk && tk.has(e)) && d.frontReady(e, t))); // r5: front row goes first
+        && !(G && d.frontReady && !prio && !(tk && tk.has(e)) && d.frontReady(e, t))); // r5: front row goes first
       // r6 clear path: never commit to a run that walks through another body's screen column (two silhouettes fused
       // for the whole approach). The blocker, if it is a waiting ally of the same hero, goes first instead.
       let pathShut = false;
-      if (wantsAttack && !van && d && d.pathBlocker && !(tk && tk.has(e)) && !(d.isTank(e) && d.starved(e)) && adx > P.attackRange + 0.6) {
+      if (G && wantsAttack && !van && d.pathBlocker && !(tk && tk.has(e)) && !d.starved(e) && adx > P.attackRange + 0.6) {
         const own = Math.sign(e.pos.x - t.pos.x) || 1;
         const b = d.pathBlocker(e, t.pos.x + own * P.attackRange * 0.85, t.pos.z) || (d.columnMate && d.columnMate(e, t));
         if (b && ++blockWait < 150) {
@@ -150,25 +157,33 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       e.aiWhy = !wantsAttack ? (cooldown > 0 ? 'cd' : c.heroBusy ? 'heroBusy' : 'front') : pathShut ? 'pathShut' : ''; // r8 probe: why a foe is not attacking yet
       const hasToken = wantsAttack && !pathShut && (tk ? tk.request(e, t) : true);
       if (wantsAttack && !pathShut && !hasToken) e.aiWhy = 'noToken';
+      if (!hasToken) atkWalk = 0;
       if (hasToken) {
         mode = 'attack';
+        // C2 r1 GIVE-UP: a token holder that hasn't reached a strike spot in ~2.5 s (a hero who keeps moving off, a detour
+        // round a hero pinned at the frame edge whose depth keeps following it) hands the token on, so the hero's two
+        // attack slots don't sit idle on one stuck foe (showcase crowd: 12 attack starts / min).
+        if (!van && d && !d.noSpace && ++atkWalk > (d.giveUpT ?? 150)) {
+          atkWalk = 0; if (tk) tk.release(e); cooldown = rng.int(30, 60); e.aiWhy = 'giveUp'; if (d.stats) d.stats.giveUp = (d.stats.giveUp || 0) + 1;
+          e.faceToward(t); if (!offFrame(game, e)) e.pause(16, { anim: adx < 2.2 ? 'sidestep' : 'taunt', vx: adx < 2.2 ? -2.2 : 0 }); else e.stopMoving(); return; // a visible beat (hop back / taunt), not a freeze
+        }
         // Surround (r4): the director hands each committed foe a free flank (2nd attacker → the other side, a 3rd →
         // a depth-offset lane), so attackers never pile onto one spot.
         // r6: walking in side by side (other depth, same screen column) with a foe nearer the hero → give the turn back
         // (the waiting-lane slide then parts the pair) instead of arriving as one fused body.
-        if (!van && d && d.columnMate && !(d.isTank(e) && d.starved(e)) && e.fsm.is('walk', 'idle') && adx > (P.attackRange + 0.3) && d.columnMate(e, t)) {
+        if (G && !van && d.columnMate && !d.starved(e) && e.fsm.is('walk', 'idle') && adx > (P.attackRange + 0.3) && d.columnMate(e, t)) {
           if (tk) tk.release(e); cooldown = rng.int(12, 24); e.aiWhy = 'colMate'; e.stopMoving(); e.faceToward(t); return;
         }
         const lane = d && d.attackSide ? d.attackSide(e, t) : { side: Math.sign(e.pos.x - t.pos.x) || 1, dz: 0 };
-        if (lane.yield && !van && tk) { tk.release(e); cooldown = rng.int(8, 20); e.aiWhy = 'yield'; e.stopMoving(); e.faceToward(t); return; }
+        if (lane.yield && (!van || lane.room) && tk) { tk.release(e); cooldown = rng.int(8, 20); e.aiWhy = 'yield'; e.stopMoving(); e.faceToward(t); return; }
         const side = lane.side;
         const reach = (c.mounted && e.moves.jump_slash ? 1.7 : P.attackRange);
         const onSide = Math.sign(e.pos.x - t.pos.x) === side;
         // r5 screen-x lanes: a queued 3rd attacker holds one lane back; the strike spot must be free of other bodies
         // (at any depth) so every attacker keeps its own readable silhouette; closer than 0.55 m steps back out first.
         const queued = !van && !!(lane.queue && lane.queue > reach + 0.15);
-        const laneOk = van || !d || !d.laneFree || d.laneFree(e, e.pos.x, e.pos.z);
-        if (onSide && !queued && laneOk && adx <= reach + 0.15 && adz < P.depthTol && adx > 0.55) {
+        const laneOk = van || !G || !d.laneFree || d.laneFree(e, e.pos.x, e.pos.z);
+        if (onSide && !queued && laneOk && adx <= reach + 0.15 && adz < P.depthTol && adx > 0.7) { // C2 r1: 0.55 → 0.7 (the body-space floor holds foes ≥ ~0.8 m off a hero)
           if (c.heroBusy) { e.aiWhy = 'heroBusy'; e.stopMoving(); e.faceToward(t); return; } // standing over the downed hero: no swing until he can act
           // Feint: step in, then hop back out of range (baits a whiff, which the brain then punishes).
           if (!van && !c.punish && feintCool <= 0 && rng.chance(P.feint * aggr)) {
@@ -178,14 +193,24 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
             return;
           }
           // Strike budget: attacks on one hero are spaced out (never two swings landing on the same frame).
-          if (d && !d.canStrike(t, c.punish || van, e)) { e.aiWhy = 'strike'; e.stopMoving(); e.faceToward(t); return; }
+          if (d && !d.canStrike(t, c.punish || van, e)) {
+            // C2 r1 (A/B director.menaceHold): held at the strike spot by the hero's strike budget, hop back out (a feint step)
+            if (d.menaceHold && d.menaceDue && d.menaceDue(e)) { e.faceToward(t); e.pause(14, { anim: 'sidestep', vx: -2.6 }); game.bus.emit('ai:feint', { actor: e, target: t }); d.stats.menaceHold = (d.stats.menaceHold || 0) + 1; return; } // off by default: the hop-back cost the crowd its strikes (solo crowd 4.7 vs 7.3 hits / hero-min)
+            e.aiWhy = 'strike'; e.stopMoving(); e.faceToward(t); return;
+          }
           let m = c.mounted && e.moves.jump_slash ? 'jump_slash' : hooks.choose ? hooks.choose(c) : Object.keys(e.moves)[0];
-          if (m && e.attackWith(m, t)) { cooldown = cool(aggr); if (tk) tk.release(e); if (van) { e.vanguard = 0; game.bus.emit('ai:vanguard', { actor: e, target: t }); } return; }
+          if (m && e.attackWith(m, t)) { atkWalk = 0; cooldown = cool(aggr); if (tk) tk.release(e); if (van) { e.vanguard = 0; game.bus.emit('ai:vanguard', { actor: e, target: t }); } return; }
+          if (m && d && d.attackVeto && d.attackVeto(e, t)) { if (tk) tk.release(e); e.vanguard = 0; cooldown = rng.int(8, 16); e.aiWhy = 'veto'; e.stopMoving(); e.faceToward(t); return; } // C2 r1: half off-frame / pinned hero's outer side
         }
+        if (d && d.stats && d.diagAtk) { const k = 'af_' + (!onSide ? 'side' : queued ? 'queue' : !laneOk ? 'lane' : adx > reach + 0.15 ? 'far' : adz >= P.depthTol ? 'dz' : adx <= 0.7 ? 'close' : 'other'); d.stats[k] = (d.stats[k] || 0) + 1; } // probe diagnostics (director.diagAtk)
         const crossing = !onSide && adx > 0.3;
         e.aiCrossing = crossing;
+        // C2 r1: a detour to a pinned hero's inner flank that hasn't got round in 2 s (the hero keeps matching its depth, or
+        // the co-op camera pins both heroes at the frame edges and the hero can't step off-screen to it) → the foe may take
+        // the outer flank after all, as long as its whole body stands inside the frame (attackVeto still checks that)
+        if (crossing && lane.room) { if (++roundT > (d && d.roundFailT || 120)) { roundT = 0; atkWalk = 0; e.aiRoundFail = tick; if (d && d.stats) d.stats.roundFail = (d.stats.roundFail || 0) + 1; } } else roundT = 0;
         // r5 front-row hand-over: still walking in from an outer ring past a waiting ally's column → pass it the turn.
-        const ff = !van && !crossing && adx > reach + 0.6 && d && d.frontFoe ? d.frontFoe(e, t) : null;
+        const ff = G && !van && !crossing && adx > reach + 0.6 && d.frontFoe ? d.frontFoe(e, t) : null;
         if (ff && tk) { tk.release(e); e.aiWhy = 'handover'; cooldown = rng.int(24, 48); ff.brain.cooldown = 0; game.bus.emit('ai:handover', { actor: e, to: ff }); return; }
         let ax = t.pos.x + side * (queued ? Math.min(4.2, lane.queue) : reach * 0.85), az = crossing ? crossZ(game, t.pos.z, e.pos.z >= t.pos.z ? 1 : -1, d && !d.v9Cross ? 2.5 : 2.1) : clampZ(game, t.pos.z + lane.dz);
         if (crossing && d && !d.v9Cross && Math.abs(az - e.pos.z) > 0.6 && Math.abs(e.pos.z - t.pos.z) < 2.0) ax = e.pos.x; // c1r10: round the hero depth first
@@ -194,21 +219,31 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         // ahead (hitstun / knockdown) → hold a beat until it clears instead of walking into the same silhouette.
         // r6: someone stepped into my run's screen column (a reeling body, another attacker) → hold a beat; if it
         // stays, hand the token back so a foe with a clear run takes it.
-        if (!van && !crossing && adx > reach + 0.6 && d && d.pathBlocker && d.pathBlocker(e, sg.x, sg.z)) {
+        if (G && !van && !crossing && adx > reach + 0.6 && d.pathBlocker && d.pathBlocker(e, sg.x, sg.z)) {
           if (++holdWalk > 50) { holdWalk = 0; if (tk) tk.release(e); cooldown = rng.int(10, 24); }
           e.aiWhy = 'hold'; e.stopMoving(); e.faceToward(t); return;
         }
         holdWalk = 0;
         const passing = d && d.laneFree && !d.laneFree(e, e.pos.x, e.pos.z);
-        if (!van && !crossing && d && d.reeling && d.reeling(e, sg.x, sg.z)) { e.aiWhy = 'reel'; e.stopMoving(); e.faceToward(t); return; }
+        if (G && !van && !crossing && d.reeling && d.reeling(e, sg.x, sg.z)) { e.aiWhy = 'reel'; e.stopMoving(); e.faceToward(t); return; }
         // r5b: travelling in step with an ally in the same screen column (a group walking in together) → the one behind
         // drops back so the pair splits into a file instead of arriving as one fused body.
-        const tail = !van && !crossing && adx > reach + 0.6 && d && d.columnAhead && d.columnAhead(e, sg.x);
+        const tail = G && !van && !crossing && adx > reach + 0.6 && d.columnAhead && d.columnAhead(e, sg.x);
         e.moveTo(sg.x, clampZ(game, sg.z), van ? (adx > reach + 1.6 ? 1.85 : 1.2) : tail ? P.rush * 0.5 : crossing ? Math.max(1.35, P.rush * 1.2) : passing ? Math.max(1.3, P.rush) : P.rush); // flanking runs round briskly
         return;
       }
       mode = 'circle';
       e.aiCrossing = false;
+      // C2 r1 MENACE (board C1 r10: a foe stood visible ~10 s doing nothing): a waiter that has made no visible action for
+      // director.menaceDue ticks steps in at the hero (a short forward lunge it then walks back from) or taunts.
+      if (d && d.menaceDue && d.menaceDue(e) && !offFrame(game, e) && adx < 7.5 && adz < 2.6) {
+        e.faceToward(t);
+        if (e.animator && e.animator.has && e.animator.has('taunt') && tauntCool <= 0 && rng.chance(0.35)) { tauntCool = rng.int(240, 480); e.pause(36, { anim: 'taunt' }); game.bus.emit('ai:taunt', { actor: e }); }
+        else if (adx > 1.9) { e.pause(15, { anim: 'walk', vx: Math.min(2.2, (adx - 1.5) * 4) }); game.bus.emit('ai:menace', { actor: e, target: t }); }
+        else { e.pause(14, { anim: 'sidestep', vx: -2.4 }); game.bus.emit('ai:feint', { actor: e, target: t }); } // already close (hero down / stepping past it): hop back out
+        if (d.stats) d.stats.menace = (d.stats.menace || 0) + 1;
+        return;
+      }
       const slot = d ? d.slotFor(e) : { side: Math.sign(e.pos.x - t.pos.x) || 1, dz: orbit, ring: 1 };
       // Waiting ring stays in the fight; the director hands out distinct x lanes per flank (slot.x, r5).
       // r5: rings are distinct x lanes per slot (cap 4.4 m so the outer lane still differs from the one inside it).
@@ -271,7 +306,9 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         } // r6: any body, incl. other waiters (director then packs round this spot)
       }
       waitHeld = 0;
-      const tail = !crossing && d && d.columnAhead && d.columnAhead(e, gx); // r5b: in step behind an ally → drop back
+      // C2 r1: slid aside by the body-space floor a moment ago → don't walk straight back into that neighbour
+      if (e.aiPush && tick - e.aiPush.t < 4 && Math.sign(gx - e.pos.x) === -e.aiPush.dir && Math.abs(gx - e.pos.x) < 1.6) gx = e.pos.x;
+      const tail = G && !crossing && d.columnAhead && d.columnAhead(e, gx); // r5b: in step behind an ally → drop back
       if (Math.hypot(gx - e.pos.x, gz - e.pos.z) > (esc ? 0.04 : 0.25)) e.moveTo(gx, gz, outF ? (d && d.outSpeed) || 1.35 : esc ? 1.3 : tail && !free ? 0.45 : adx > P.spacing * 2.6 ? 1.35 : inLane ? 1.3 : !(d && (d.v8Kit || d.v8Walk || d.noRowRush)) && Math.abs(gz - e.pos.z) > 0.6 ? 1.0 : 0.72); // c1r9: off its row → a brisker walk back onto it
       else {
         e.stopMoving();

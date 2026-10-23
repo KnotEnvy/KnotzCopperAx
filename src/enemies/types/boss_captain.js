@@ -13,6 +13,8 @@
 import knight from './knight.js';
 
 const REACH = 1.3;
+const D = Math.PI / 180;
+const SHIELD_ROT = [0, 120 * D, 0];   // prop → socket_hand_L (tuned on the shield-forward guard, anim/clips/boss_captain.js)
 const scaleBox = (b) => ({ ...b, x: b.x * REACH, y: (b.y || 0) * REACH, w: b.w * REACH, h: b.h * REACH, d: b.d * 1.1 });
 const moves = {};
 for (const [k, m] of Object.entries(knight.moves)) {
@@ -32,10 +34,28 @@ export default {
   speed: 2.0,
   moves,
   ai: { ...knight.ai, spacing: knight.ai.spacing * REACH, attackRange: knight.ai.attackRange * REACH, depthTol: 0.62 },
+  // C2 r12: the Enemy Art tower shield (boss_captain_shield_<tier>.glb, origin = grip_shield, handle along +Y, emblem
+  // face +X) rides socket_hand_L — attached here, NOT as model.weaponL (Trails would ribbon a weaponL on every swing).
+  // Built inside create() so the stage prewarm's warm captain links its program too. &captainshield=0 = no shield.
+  async create(game, opts, { Enemy, def }) {
+    const model = await game.assets.character({ ...def, asset: def.asset });
+    const off = typeof location !== 'undefined' && /[?&]captainshield=0/.test(location.search);
+    let shield = null;
+    if (!off && def.shield) {
+      try {
+        shield = await game.assets.weapon(def.shield, null);
+        const sock = model.root.getObjectByName('socket_hand_L');
+        if (shield && sock) { shield.name = 'captain_shield'; shield.rotation.set(SHIELD_ROT[0], SHIELD_ROT[1], SHIELD_ROT[2]); sock.add(shield); }
+      } catch (e) { shield = null; }
+    }
+    const e = new Enemy(game, def, model, opts);
+    e._shield = shield;
+    return e;
+  },
   tiers: {
-    patina: { name: 'Col. Patina', asset: 'boss_captain_patina', height: 3.0, hp: 190, speed: 2.0, palette: knight.tiers.red.palette,
+    patina: { name: 'Col. Patina', asset: 'boss_captain_patina', shield: 'boss_captain_shield_patina', height: 3.0, hp: 190, speed: 2.0, palette: knight.tiers.red.palette,
       ai: { ...knight.ai, ...knight.tiers.red.ai, spacing: knight.ai.spacing * REACH, attackRange: knight.ai.attackRange * REACH, depthTol: 0.62 } },
-    oxide: { name: 'Gen. Oxide', asset: 'boss_captain_oxide', height: 3.1, hp: 200, speed: 2.1, damageMul: 1.05, palette: knight.tiers.gold.palette,
+    oxide: { name: 'Gen. Oxide', asset: 'boss_captain_oxide', shield: 'boss_captain_shield_oxide', height: 3.1, hp: 200, speed: 2.1, damageMul: 1.05, palette: knight.tiers.gold.palette,
       ai: { ...knight.ai, ...knight.tiers.gold.ai, spacing: knight.ai.spacing * REACH, attackRange: knight.ai.attackRange * REACH, depthTol: 0.62 } },
   },
   score: { hit: 30, ko: 2500 },

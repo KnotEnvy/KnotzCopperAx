@@ -396,3 +396,57 @@
 
 - [2026-10-23 C2 r3] [Magic & VFX — fire/hitfx] ENGINE_API shared-fire section: documented optional rooted/additive/fadeIn instance options and combustion/soot layering; existing defaults preserved. Stage1 rooted/localglow/smoke consumer integration belongs to Stages, source untouched by fire/hitfx.
 - 2026-10-23 Magic & VFX r9 final probe follow-up: magic bounds are now tested in each instance's local coordinates (oriented box), then hit distance transformed back to world. Expanded world-AABB corners produced a14% false guard overlap despite a clear oriented stone. Guard actual0/negative1;ordinary boss max.03 retained. No skinned raycasts or stage/actor probe changes.
+- [2026-10-23 C2 r11] [Enemy Art — ui-flow hands (Opus sculpt)] `src/ui/select3d.js` (UI-owned), smallest additive edit: `loadHandGLB()` accepts a `?handglb=<url>` iteration/evidence hook and returns the GLB material when it carries baked maps (`pair.mat`); `sculptMat` uses that material as baked (envMapIntensity 0.35, no tint/grain/desaturation). Vertex-colour GLBs keep the old agedBone path unchanged.
+
+- 2026-10-23 C2 r4 Magic/VFX fire-hitfx: emitter-only consumer refinements in stage1/huts.js (two unequal clusters on existing burnt rim, varied heights, small ember glows at timber roots) and stage1.js (one continuous shared-atlas smoke plume per hut instead of kit puff stack). Geometry/material/prepass unchanged. Existing draw batches reused. Campfire-owned consumer uses the revised common plume atlas. Full r4 notes/evidence in both fire/hitfx notes.
+
+- C2 lookdev-stage1 r11: foliage.js optional distinctForms (fan / upright reeds / bent tussock), defaults unchanged; stage1 alone opts in. huts.js only adds hutStrawCards attachment before existing buildBakedHut emitter code; VFX r4 emitter edits preserved.
+- [2026-10-23 C2 r3] [Heroes & Animation — hero-weapons] `src/render/characterLook.js` (look-dev's file, additive, re-read before
+  editing): new per-material uniform `kEdgeDark` (read from `material.userData.kcaEdgeDark` at patch time, live handle
+  `userData.kcaEdgeDarkU`; 0 = off, the default for every character) + a guarded block in FRAG that darkens a pixel-width band
+  just inside the silhouette on every side (not key-gated, same kRimNear fade, N·V < 0.4). Shader text identical for all
+  materials → 0 new programs; perfbench S1 combat A/B 1.006 [1.001, 1.015]. Set only on the four hero weapon GLBs by
+  `src/anim/retarget.js attachToSocket → markEdgeDark()` (0.85); `&edgedark=0` disables (A/B toggle). Note while here:
+  `shaderlib.js COMMUTING_TAGS` still lists '|kcaChar4c' while characterLook tags '|kcaChar4d' — not touched, FYI Performance.
+- [2026-10-23 C2 r3] [Heroes & Animation — hero-weapons] `src/vfx/Trails.js` (Magic & VFX's file, additive, re-read before editing):
+  `_create` — when the weapon GLB carries a `bit_edge` node (the Copper Ax) the ribbon's tip is that node (× style.tip) and the
+  base is its projection onto the measured haft axis (= the haft at head height), so an axe's smear comes off the BIT, not a
+  fan off the top spike (board C2 r2). Consequence: `vfx.trails.tipOf(gorrim)` is now the bit edge (~0.37 m from the spike) —
+  charge_glint and tools/scenarios/death_stab_tip.mjs readings for Gorrim move accordingly. Swords / sabres unchanged.
+- [2026-10-23 C2 r3] [Heroes & Animation — hero-weapons] `src/ui/select3d.js` (UI's file, one-token additive, re-read before
+  editing): the creation-time `h.play(standClip(h))` now passes `{ fade: 0, restart: true }`. Reason: a single-shot capture of
+  the select screen (capture.mjs without --frames — the board's method) renders the last-created hero's FIRST frame
+  mid-crossfade from the spawn idle, so he showed his gameplay guard instead of the stand pose (Gorrim's "ax edge-on across
+  the chest" in the r2 pack). `idle(idx)` keeps the default fade. No camera / set / light change.
+- [2026-10-23 C2 r7] [Enemy Art — enemies-art-1] `src/assets/manifest.js` (additive, own entries only): marauder rank sizes
+  via the existing `scale` field — `enemy_marauder` + `enemy_marauder_straw` 0.94, `enemy_marauder_violet` 1.05,
+  `enemy_marauder_iron` 1.11 (rust 1.0 unchanged); the weapon scales with the hand socket. `src/enemies/types/marauder.js`
+  visual fields: per-tier `height` (1.75 / 1.86 / 1.95 / 2.06) so bars / anchors / FX follow the size; gameplay hurtbox kept
+  identical for every rank via `hurtHeight: 1.77` (= the old 0.95 x 1.86). File line endings kept CRLF.
+- [2026-10-23 C2 r2] [Heroes & Animation — hero-seraphine] `blender/lib/shaders.py` p_eye (additive): optional x-param
+  `lid_shadow` (default 0 = unchanged for every other character) darkens the upper part of the eyeball under the lid
+  (smoothstep on the ball direction's z, 0.12..0.50, x0.45) -- Seraphine's base-mesh eyes read as staring without it.
+  New `docs/ASSET_SOURCES.md` (third-party source assets: the CC0 Blender Human Base Meshes bundle, kept outside the repo).
+- [2026-10-23 C2 r2] [Heroes & Animation — hero-seraphine] `.gitignore` (additive, 2 lines): `blender/out/seraphine_head_sdf_*.npz`
+  and `blender/out/seraphine_head_*/` -- the fitted base-mesh head grids (70 MB) are build caches regenerated by
+  `blender/build_hero_seraphine.py` from the scratch folder (docs/ASSET_SOURCES.md) when missing; never commit them.
+
+- Magic & VFX C2 r5: bonus/campfire.js flame emitter core1.1→.12 and per-instance radiance1.05, retaining all emitters/lights/fade API. Shared atlas now has dark channels and sharper tips; bounds white washout at the existing consumer. No stage1/huts edits; Stages owns current ember seating.
+- [2026-10-23 C2 r4] [Heroes & Animation — hero-weapons] `src/vfx/Trails.js` (Magic & VFX's file, additive, re-read before editing):
+  (1) on the FIRST frozen (hitstop) frame of an emitting ribbon, one final sample at the current tip is added when the tip
+  moved > 5 cm since the last sample (`t.frozenSampled` latch, reset when hitstop ends). Cause (board r3, Opus: "Gorrim's blue
+  trail is a straight streak off the haft while the head swings the other way"): a strike key one tick after the windup key
+  moves the ax head ~0.8 m in a single tick and the contact tick starts hitstop before that pose is sampled, so the frozen
+  ribbon was the stale windup arc, detached from the bit (probe tools/scenarios/weapon_read_probe.mjs: trail tip vs bit_edge
+  during hitstop 0.46 m). Applies to every weapon trail (a ribbon now ends at the blade/bit at contact). (2) `TRAIL_STYLES.copperax`
+  gets `color: ['#ffd2a0', '#4aa8ff']` (copper head -> storm tail) via the existing `style.color` path.
+- 2026-10-23 [Combat, AI & Bosses — bosses C2 r12] src/ui/styles.js (UI-owned, CSS values only): the boss intro name card `.kca-boss` moves to a lower third — top 58% → 75%, band 150 → 108 px, band gradient now fades out by 82% of the width (was opaque to 70%), name forge 70 → 54 px, epithet 17 → 14 px. Board C2 r11: the band covered every boss's hands/torso through the intro. No JS/DOM change (UI.bossCard/_syncBoss untouched).
+- 2026-10-23 [Enemy Art C — bosses asset side C2 r12] src/enemies/bosses/_wyrmLook.js (Bosses-owned, 1 additive line in
+  `lookMaterials`): a material that has an `emissiveMap` AND a name matching /cinderwyrm/ (only the new r12
+  `M_mount_cinderwyrm`) is skipped by the boss hue remap — the Cinderwyrm now ships its own authored atlas (ref palette,
+  amber belly, ember-crack emissive) and the "red hide" rule (hue 340–30°, s ≥ 0.5) was turning the amber belly and the wing
+  membranes crimson. Rider remap, `floorOverride` (albedo floor) and the prewarm path (`wyrmLookMaps`) are otherwise
+  unchanged; the old GLB (no emissive map) would still be remapped. Probe: progress/shots/bosses/c2r12/scen/wyrm_probe.mjs
+  (wyrm map stays `mount_cinderwyrm_albedo`, rider map `…_bossWyrm`).
+
+- [2026-10-23 C2 r12] ui-flow (UI): `src/ui/UI.js` veil eased on the UI clock (`_vk`), `clearStage()` zeroes it; `src/ui/styles.js` drops the `.kca-veil` CSS opacity transition (wall-clock; frame-stepped captures saw a half-faded GAME OVER veil over the ranking); `tools/scenarios/ui-flow.mjs` adds the "ranking not veiled" check. Select set re-lit cool + bone grade in `src/ui/select3d.js` / `selectTex.js`.

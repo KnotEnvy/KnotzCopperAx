@@ -29,7 +29,7 @@ import { HitFlash } from './HitFlash.js';
 
 const COMBO_MILESTONES = new Set([10, 20, 30, 50, 75, 100, 150, 200]);
 // enemy telegraph glint radius (m) around the weapon hand, by Enemy TELE kind (perf-1650 C2 r1)
-const TELE_GLINT = { normal: 0.45, heavy: 0.55, unblockable: 0.6, grab: 0.6 };
+const TELE_GLINT = { normal: 0.6, heavy: 0.62, unblockable: 0.66, grab: 0.66 }; // C2 r1 (Combat, AI & Bosses, additive): normal 0.45 → 0.6 — the jab / swing tell was barely visible at game distance
 
 export class VfxSystem {
   constructor(game) {
@@ -46,6 +46,8 @@ export class VfxSystem {
     this.shape = new ShapePool({ capacity: low ? 400 : 1000, additive: true, name: 'vfx_shape' });
     this.shapeLit = new ShapePool({ capacity: low ? 60 : 120, additive: false, lit: true, name: 'vfx_shape_lit' });
     this.fire = new FirePool({ capacity: low ? 48 : 96 });
+    // Impact paint must composite over the weapon ribbon (18); environment pools retain order 7.
+    this.fire.mesh.renderOrder = 20;
     this.debris = new DebrisPool({ capacity: low ? 80 : 180, shadows: !low });
     this.group = new THREE.Group();
     this.group.name = 'vfx';

@@ -29,8 +29,8 @@ function tex(canvas, srgb) {
 /** Irregular running-bond flagstones: dark mortar, per-stone tint + doming, hairline cracks, chips and grit. */
 export function flagstoneMaps(n = 1024, seed = 5) {
   const R = rng(seed), col = mk(n), hgt = mk(n), c = col.getContext('2d'), h = hgt.getContext('2d');
-  c.fillStyle = '#120d0a'; c.fillRect(0, 0, n, n); h.fillStyle = '#000'; h.fillRect(0, 0, n, n);
-  const pal = ['#6f5f4f', '#5e4e41', '#7a6853', '#52443a', '#74614d', '#665646', '#4c4038'];
+  c.fillStyle = '#0b0c10'; c.fillRect(0, 0, n, n); h.fillStyle = '#000'; h.fillRect(0, 0, n, n);
+  const pal = ['#646a73', '#555b64', '#6f7480', '#4a4f58', '#6a6e76', '#5c616a', '#414650'];
   const rows = 4, rh = n / rows;
   for (let r = 0; r < rows; r++) {
     const cnt = 3 + (r % 2), w = []; let tot = 0;
@@ -44,9 +44,9 @@ export function flagstoneMaps(n = 1024, seed = 5) {
         const P = [[x0 + ox + k(), y0 + k()], [x1 + ox + k(), y0 + k()], [x1 + ox + j(), y1 + k()], [x0 + ox + j(), y1 + k()]];
         const cp = (ctx) => { ctx.beginPath(); P.forEach((p, q) => (q ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); };
         const base = pal[Math.floor(R() * pal.length)];
-        const gr = c.createLinearGradient(x0 + ox, y0, x1 + ox, y1); gr.addColorStop(0, base); gr.addColorStop(1, '#2a211b');
+        const gr = c.createLinearGradient(x0 + ox, y0, x1 + ox, y1); gr.addColorStop(0, base); gr.addColorStop(1, '#1d2026');
         cp(c); c.fillStyle = base; c.fill(); c.globalAlpha = 0.45; c.fillStyle = gr; c.fill(); c.globalAlpha = 1;
-        c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = 'rgba(170,150,124,.35)'; cp(c); c.stroke();
+        c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = 'rgba(150,160,176,.30)'; cp(c); c.stroke();
         const cxm = (x0 + x1) / 2 + ox, cym = (y0 + y1) / 2, rr = Math.hypot(sw, rh) * 0.5;
         const hg = h.createRadialGradient(cxm, cym, 0, cxm, cym, rr); hg.addColorStop(0, '#d0d0d0'); hg.addColorStop(1, '#707070');
         cp(h); h.fillStyle = hg; h.fill();
@@ -88,7 +88,7 @@ export function rockMaps(n = 1024, seed = 9) {
     const crack = 1 - Math.min(1, Math.abs(f2[i] - 0.5) / 0.03);
     let t = 0.28 + 0.34 * f1[i] + 0.2 * strata * f2[i] - 0.22 * crack * crack;
     t = Math.max(0.05, t);
-    d[i * 4] = 98 * t * 1.9; d[i * 4 + 1] = 78 * t * 1.9; d[i * 4 + 2] = 62 * t * 1.9; d[i * 4 + 3] = 255;
+    d[i * 4] = 70 * t * 1.9; d[i * 4 + 1] = 76 * t * 1.9; d[i * 4 + 2] = 82 * t * 1.9; d[i * 4 + 3] = 255;
     const hv = Math.max(0, Math.min(1, 0.35 + 0.45 * f1[i] + 0.25 * strata * f2[i] - 0.3 * crack));
     hh[i * 4] = hh[i * 4 + 1] = hh[i * 4 + 2] = hv * 255; hh[i * 4 + 3] = 255;
   }

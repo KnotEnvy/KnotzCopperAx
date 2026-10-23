@@ -1,34 +1,34 @@
 {
-  "club": {
-    "asset": "weapon_club",
-    "tris": 1500,
-    "res": 1024,
-    "tip": 0.64,
-    "seconds": 224.60760855674744,
-    "device": "OPTIX"
-  },
-  "mace": {
-    "asset": "weapon_mace",
-    "tris": 1700,
-    "res": 1024,
-    "tip": 0.635,
-    "seconds": 295.77427434921265,
-    "device": "OPTIX"
-  },
-  "flanged": {
-    "asset": "weapon_mace_flanged",
-    "tris": 1998,
-    "res": 1024,
-    "tip": 0.68,
-    "seconds": 639.3127682209015,
-    "device": "OPTIX"
-  },
-  "spiked": {
-    "asset": "weapon_mace_spiked",
-    "tris": 2400,
-    "res": 1024,
-    "tip": 0.7569999999999999,
-    "seconds": 738.7823224067688,
-    "device": "OPTIX"
-  }
+ "club": {
+  "asset": "weapon_club",
+  "tris": 1500,
+  "res": 1024,
+  "tip": 0.64,
+  "seconds": 224.60760855674744,
+  "device": "OPTIX"
+ },
+ "mace": {
+  "asset": "weapon_mace",
+  "tris": 1700,
+  "res": 1024,
+  "tip": 0.635,
+  "seconds": 295.77427434921265,
+  "device": "OPTIX"
+ },
+ "flanged": {
+  "asset": "weapon_mace_flanged",
+  "tris": 1998,
+  "res": 1024,
+  "tip": 0.68,
+  "seconds": 639.3127682209015,
+  "device": "OPTIX"
+ },
+ "spiked": {
+  "asset": "weapon_mace_spiked",
+  "tris": 2400,
+  "res": 1024,
+  "tip": 0.7829999999999999,
+  "seconds": 55.296218156814575,
+  "device": "CUDA"
+ }
 }

@@ -2,13 +2,15 @@
   "id": "hero-weapons",
   "title": "Hero weapons: Grudgebrand, Dawn & Dusk, Copper Ax (Blender)",
   "wave": "C2",
-  "status": "building",
-  "iter": 3,
-  "score": 6,
+  "status": "critic",
+  "iter": 4,
+  "score": 5.83,
   "verdict": "FAIL",
-  "gap": "Board C2 r2 (Sol 6.5 / Opus 5.83 / Muse 5.8; flat at 6.0): Copper Ax now reads copper with teal panels (strongest), Grudgebrand fuller + white edge visible, trails follow blades, select poses show weapons. Gaps: Grudgebrand ram horns too small to read at game cam (generic longsword; need >= 8 px dark-outlined curled horns per side); Dawn = flat orange/olive cutout, not gold steel (face/bevel/highlight); weapons swallowed by the white contact flash in the pack's contact stills (needs flash on the victim, blade silhouette outside the flash core); Gorrim's select pose turns the ax head edge-on behind the haft; Gorrim trail arcs wide off the haft.",
-  "note": "C2 r2: Copper Ax copper-dominant (metal 0.55, patina only in cavities, 1.6 cm edge band; game-cam hue 19.5 deg, teal 0%), Grudgebrand dark fuller/bevel + white edge + 2x notches + big ram horns on the guard, Dawn gold metal 0.8 / Dusk saturated violet, Dusk carried forward in idle, select_stand clips per hero (select3d additive), trail axis fix applied (anchors < 6 cm)",
+  "gap": "Board C2 r3 (Astra 6.42 / Opus 5.83 / Muse 5.0; flat 6.0/6.0/5.83): the select screen now reads (horns, Dawn/Dusk, square-faced Ax) and the Ax reads copper; in PLAY the weapons are still too small/thin at the game camera. Gaps: Grudgebrand horns tan ~10 px curls only visible at 4x, overlap the wrist; diagonal barber-pole banding on the blade; Dawn matte bronze/olive (cream on select) and turns EDGE-ON to a 1-2 px line in the swing; Gorrim's blue trail streaks off the top of the haft while the head swings the other way (still not on the bit edge); copper faces flat salmon.",
+  "note": "C2 r4: visual scale-up (Grudgebrand tip 1.065→1.265, sabres 0.796→0.936, ax bit reach 0.285→0.36; nodes/hit boxes unchanged); Dawn flats to the camera through every cut (0.32→0.95 flat-to-camera), dark-face/gold-bevel Dawn; near-black 2x horns clear of the fist + single-fuller slab; Gorrim trail now reaches the bit at contact (hitstop sample; 0.46 m→4 px); copper value gradient; S1 combat 7.76 ms, 0 new cost",
   "shots": [
+    "progress/shots/hero-weapons/c2r4/rel-select/shot.png",
+    "progress/shots/hero-weapons/c2r3/rel-select2/shot.png",
     "progress/shots/hero-weapons/c2r2/rel-select2/shot.png",
     "progress/shots/hero-weapons/c2r2/rel-select/shot.png",
     "progress/shots/hero-weapons/c2r1/rel-select/shot.png",
@@ -19,6 +21,8 @@
     "progress/shots/hero-weapons/c2r1/fast2-brann-close/shot.png"
   ],
   "clips": [
+    "progress/shots/hero-weapons/c2r4/rel-stage1-gorrim/clip.mp4",
+    "progress/shots/hero-weapons/c2r3/rel-stage1-brann/clip.mp4",
     "progress/shots/hero-weapons/c2r2/rel-stage1-gorrim/clip.mp4",
     "progress/shots/hero-weapons/c2r1/rel-stage1-brann/clip.mp4",
     "progress/shots/hero-weapons/c2r1/rel-stage1-seraphine/clip.mp4",
@@ -40,9 +44,17 @@
       "verdict": "FAIL",
       "gap": "Board C2 r2 (Sol 6.5 / Opus 5.83 / Muse 5.8; flat at 6.0): Copper Ax now reads copper with teal panels (strongest), Grudgebrand fuller + white edge visible, trails follow blades, select poses show weapons. Gaps: Grudgebrand ram horns too small to read at game cam (generic longsword; need >= 8 px dark-outlined curled horns per side); Dawn = flat orange/olive cutout, not gold steel (face/bevel/highlight); weapons swallowed by the white contact flash in the pack's contact stills (needs flash on the victim, blade silhouette outside the flash core); Gorrim's select pose turns the ax head edge-on behind the haft; Gorrim trail arcs wide off the haft.",
       "shot": "progress/shots/hero-weapons/c2r2/rel-select2/shot.png"
+    },
+    {
+      "t": "2026-10-23T07:14:58.311Z",
+      "iter": 3,
+      "score": 5.83,
+      "verdict": "FAIL",
+      "gap": "Board C2 r3 (Astra 6.42 / Opus 5.83 / Muse 5.0; flat 6.0/6.0/5.83): the select screen now reads (horns, Dawn/Dusk, square-faced Ax) and the Ax reads copper; in PLAY the weapons are still too small/thin at the game camera. Gaps: Grudgebrand horns tan ~10 px curls only visible at 4x, overlap the wrist; diagonal barber-pole banding on the blade; Dawn matte bronze/olive (cream on select) and turns EDGE-ON to a 1-2 px line in the swing; Gorrim's blue trail streaks off the top of the haft while the head swings the other way (still not on the bit edge); copper faces flat salmon.",
+      "shot": "progress/shots/hero-weapons/c2r3/rel-select2/shot.png"
     }
   ],
   "created": "2026-10-23T03:32:50.490Z",
   "owner": "Heroes & Animation",
-  "updated": "2026-10-23T05:21:24.671Z"
+  "updated": "2026-10-23T08:42:31.258Z"
 }

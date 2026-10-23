@@ -12,8 +12,9 @@ export default {
   radius: 0.33,
   weight: 0.85,
   weapon: 'spear',      // procedural fallback; GLB weapon = manifest weapon_whip_spear
-  // whip-spear tip y 1.52, rattle butt -0.25 (C1 r4); looser hair springs so the long hood tail swings in walk
-  anim: { blade: { R: 1.5, pommel: 0.25 }, springs: { hair: 1.3, stiff: 0.55 } },
+  // whip-spear tip y 1.52, rattle butt -0.25 (C1 r4); C2 r1: hair_* = the high ponytail (lighter than the old hood
+  // tail) -> a lively but less floppy swing
+  anim: { blade: { R: 1.5, pommel: 0.25 }, springs: { hair: 1.4, stiff: 0.7 } },
   proportions: { shoulderW: 0.19, chestR: [0.17, 0.12], waistR: [0.12, 0.1], hipR: [0.16, 0.12], upperArmR: 0.045, foreArmR: 0.038, thighR: 0.07, shinR: 0.052, headR: 0.108 },
   palette: { skin: '#c89a78', hair: '#1c1612', cloth: '#2a4a3a', leather: '#4a3222', boots: '#2e2218', metal: '#a08850', accent: '#b08a3a', eyes: '#1a120c', armor: '#2f5a52' },
   style: { hair: 'braid', helm: 'circlet', armor: 'scale', bracers: 'leather', pants: false, sash: true },

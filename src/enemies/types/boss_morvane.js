@@ -24,6 +24,7 @@ export default {
   animCharacter: 'boss_morvane',
   anim: { grip: { twoHand: true, off: -0.32, flip: 'auto' }, blade: { R: 1.35, pommel: 0.42 }, weight: 1.8 },
   height: 3.0,
+  bodyScale: [1.13, 1.08],  // C2 r12: broad and heavy over the hunch (Varkhul is the tall narrow column) — _Boss.js
   hp: 410,                  // r7: 510 → 410 (poise: he is no longer stun-locked, but the bots' dps against an armoured boss swings 300-620/min → TTK 60-125 s at 410 with 2 bots)
   coopHp: 0,
   coopScale: 0.55,          // +55 % HP per extra hero (applied in create)

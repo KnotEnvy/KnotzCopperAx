@@ -521,25 +521,15 @@ def helm_crest(snapH, H):
     a riveted skullcap with a tall serrated iron crest fin and a trailing fur crest -- the tallest head silhouette."""
     S = Sculpt(materials=GEAR_MATS, default_mat="iron")
     s = H.s
-    helm_dome(S, snapH, H, front_z=0.05, back_drop=0.3, out=0.02, seed=97)
-    # war mask
-    region = Inter(HalfSpace(H(0, -0.035, 0), V(0, 1, 0)), HalfSpace(H(0, 0, -0.062), V(0, 0, -1)),
-                   HalfSpace(H(0, 0, 0.06), V(0, 0, 1)), k=0.006)
-    eyes = Union(*[Ellipsoid(H(sx * 0.034, -0.08, -0.021), H.r(0.021, 0.06, 0.0135), rot(0, sx * -10, 0))
-                   for sx in (1, -1)], k=0.002)
-    mask = Diff(Inter(BM.shell(snapH, 0.017, 0.004), region, k=0.004), eyes, k=0.003)
-    S.add(Bounded(Displace(mask, 0.001, 30.0, 2, seed=98), H(0, 0, 0) - 0.4, H(0, 0, 0) + 0.4), 0.0, mat="iron")
-    # angry V brow ridge on the mask + cheek rivets + side straps to the nape
+    helm_dome(S, snapH, H, front_z=0.058, back_drop=0.3, out=0.02, seed=97)
+    # C2 r1 (board C1 r4: "silver ogre's war-mask hides most of his face"): NO mask -- an open riveted skullcap with
+    # a short nasal bar between the brows, so the eyes, nose, tusks and jaw read; the crest + plume carry the tier
+    nasal = [H(0, -0.096, 0.052), H(0, -0.104, 0.028), H(0, -0.106, 0.008)]
+    pts = [trace_in(S, V(q[0], H(0, 0, 0)[1], q[2]), V(0, -1, 0), r=0.4) for q in nasal]
+    S.add(Chain([p_ + V(0, -0.004, 0) for p_ in pts], [0.008 * s, 0.0075 * s, 0.006 * s]), 0.004, mat="iron")
     for sx in (1, -1):
-        raw = [H(sx * 0.006, -0.1, -0.004), H(sx * 0.03, -0.098, 0.006), H(sx * 0.058, -0.082, 0.012)]
-        pts = [trace_in(S, V(q[0], H(0, 0, 0)[1], q[2]), V(0, -1, 0), r=0.4) for q in raw]
-        S.add(Chain(pts, [0.006 * s, 0.008 * s, 0.005 * s]), 0.004, mat="iron")
-        for z in (-0.045, 0.01):
-            p = trace_in(S, V(0, H(0, -0.06, 0)[1], H(0, 0, z)[2]), norm(V(sx, -0.5, 0)), r=0.4)
-            S.add(Sphere(p, 0.006 * s), 0.001, mat="iron")
-    strap = Inter(BM.shell(snapH, 0.012, 0.002), Slab(H(0, 0, -0.01), V(0, 0, 1), 0.012 * s),
-                  HalfSpace(H(0, -0.04, 0), V(0, -1, 0)), k=0.002)
-    S.add(Bounded(strap, H(0, 0, 0) - 0.4, H(0, 0, 0) + 0.4), 0.002, mat="leather")
+        p = trace_in(S, H(0, 0.0, 0.05), norm(V(sx, -0.55, 0.0)), r=0.4)
+        S.add(Sphere(p, 0.006 * s), 0.001, mat="iron")
     # crest fin: thin iron blade over the crown, serrated top
     fin = Inter(Slab(H(0, 0, 0), V(1, 0, 0), 0.0075 * s), Ellipsoid(H(0, 0.03, 0.035), H.r(0.3, 0.155, 0.15)),
                 k=0.003)
@@ -684,7 +674,8 @@ PAL = dict(
 # C1 r3 value ladder: the three brothers must separate in 50 % GREYSCALE, not only by hue.
 #   red    = DARK : oxblood skin ~29 % luma, blackened iron helm, near-black hide, pale horns
 #   green  = MID  : moss skin ~44 %, tan hide, bone-white stripes + bone trophies
-#   silver = LIGHT-MID: ash-grey skin ~50 % (C1 r4, was 63 %), bleached hide, near-black woad, mid steel mask/plates
+#   silver = MID-LIGHT by PAINT: warm stone-grey skin ~38 % (C2 r1, was a 50 % ash that blew out chalk-white under
+#            stage-1 fire), bright silver-white war stripes (the ref's silver-painted brother), open crested helm
 TIER_PAL = {
     "green": {},
     "red": dict(skin=shaders.srgb(142, 50, 36), skin_warm=shaders.srgb(160, 50, 34), skin_cool=shaders.srgb(80, 40, 42),
@@ -698,15 +689,15 @@ TIER_PAL = {
                 iris=shaders.srgb(255, 150, 30)),
     # C1 r4 (board r3: silver albedo near-white blows out under fog): mid-grey ~50 % skin, the tier keeps its
     # read from the crested mask + plate pauldrons + near-black woad
-    "silver": dict(skin=shaders.srgb(128, 130, 126), skin_warm=shaders.srgb(148, 124, 116),
-                   skin_cool=shaders.srgb(92, 100, 112), lips=shaders.srgb(80, 70, 76),
-                   mottle=shaders.srgb(100, 104, 104), mottle_hi=shaders.srgb(160, 160, 154), war_a_amt=0.0,
-                   war_b=shaders.srgb(18, 32, 84), war_b_amt=1.0, fur=shaders.srgb(132, 128, 120),
-                   fur_root=shaders.srgb(54, 52, 50), fur_tip=shaders.srgb(206, 202, 192),
-                   hide=shaders.srgb(124, 108, 88), hide_worn=shaders.srgb(170, 154, 128),
-                   hide_dark=shaders.srgb(58, 50, 44), hide_dark_worn=shaders.srgb(104, 94, 82),
-                   iron=shaders.srgb(120, 124, 130), iron_patina=shaders.srgb(56, 66, 84), iron_patina_amt=0.4,
-                   iris=shaders.srgb(150, 220, 255), sclera=shaders.srgb(170, 160, 130)),
+    "silver": dict(skin=shaders.srgb(104, 94, 86), skin_warm=shaders.srgb(136, 94, 76),
+                   skin_cool=shaders.srgb(74, 74, 78), lips=shaders.srgb(66, 50, 50),
+                   mottle=shaders.srgb(78, 72, 68), mottle_hi=shaders.srgb(128, 122, 112),
+                   war_a=shaders.srgb(206, 210, 214), war_a_amt=0.95, war_b_amt=0.0,
+                   fur=shaders.srgb(112, 104, 94), fur_root=shaders.srgb(44, 40, 36), fur_tip=shaders.srgb(176, 168, 152),
+                   hide=shaders.srgb(104, 86, 66), hide_worn=shaders.srgb(146, 126, 100),
+                   hide_dark=shaders.srgb(52, 42, 34), hide_dark_worn=shaders.srgb(96, 82, 68),
+                   iron=shaders.srgb(132, 132, 130), iron_patina=shaders.srgb(100, 66, 42), iron_patina_amt=0.42,
+                   iris=shaders.srgb(255, 190, 60), sclera=shaders.srgb(170, 156, 120)),
 }
 
 

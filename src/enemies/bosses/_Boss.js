@@ -21,6 +21,7 @@ import { bossRim, bossGrade } from './_look.js';
 import { initPoise, poisePre, poiseHit, tickPoise, resetPoise } from './_poise.js';
 import { bossCam } from './_camera.js';
 import { bossSpacing } from './_spacing.js';
+import { introLock } from './_group.js';
 
 export class Boss extends Enemy {
   constructor(game, def, model, opts = {}) {
@@ -46,6 +47,13 @@ export class Boss extends Enemy {
       const k = (def.height * (def.hipRatio ?? 0.5)) / this.model.hipHeight;
       if (Number.isFinite(k) && k > 0.3 && k < 4) this.modelRoot.scale.multiplyScalar(k);
     }
+    // C2 r12 body proportions (board r11: "Varkhul and Morvane share one armoured body volume"): def.bodyScale =
+    // [width, depth] in model space on top of the height fit — Varkhul a narrower, taller column, Morvane broad and heavy.
+    // _bodyY0 = the model's height scale (finales that squash the body use it instead of scale.x).
+    if (this.modelRoot && Array.isArray(def.bodyScale) && !(typeof location !== 'undefined' && /[?&]bodyscale=0/.test(location.search))) {
+      this.modelRoot.scale.x *= def.bodyScale[0]; this.modelRoot.scale.z *= def.bodyScale[1] ?? def.bodyScale[0];
+    }
+    this._bodyY0 = this.modelRoot ? this.modelRoot.scale.y : 1;
     if (this.model && this.model.source === 'glb') try { bossRim(this.modelRoot, def.rim ?? 1.4); } catch (e) { reportError('boss.rim', e); }
     // r6: boss-only key/rim rig + armour grade (def.grade → _look.js bossGrade; uniforms only, handle.k drives it)
     this.lightRig = null;
@@ -200,6 +208,7 @@ export class Boss extends Enemy {
 
   onRemove() {
     super.onRemove();
+    if (this._introLocked) { this._introLocked = false; introLock(this.game, -1); }
     this.token.alive = false;
     if (this.script.dispose) { try { this.script.dispose(this); } catch (e) { reportError(`boss:${this.typeId}.dispose`, e); } }
   }
@@ -220,6 +229,7 @@ function bossStates() {
         // C2 r1: bossWait.exit shows the body; a script whose intro reveals it later (Morvane rises from the bone pile)
         // sets hiddenIntro — else it stood fully visible for one rendered frame before its first intro tick hid it
         if (b.script && b.script.hiddenIntro) b.view.visible = false;
+        if (!b._introLocked) { b._introLocked = true; introLock(b.game, 1); }   // C2 r12: bots hold their magic through the reveal
         b.game.bus.emit('boss:intro', { boss: b });
       },
       update(b, dt) {
@@ -232,6 +242,7 @@ function bossStates() {
       },
       exit(b) {
         b.hurtable = true; b.introDone = true; b.announce();
+        if (b._introLocked) { b._introLocked = false; introLock(b.game, -1); }
         if (b.game && b.game.ui && b.game.ui.dismissBossCard) b.game.ui.dismissBossCard(0.45);
         b.invuln = Math.max(b.invuln, 20);
       },

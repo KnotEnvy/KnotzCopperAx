@@ -3,12 +3,13 @@
   "title": "Shared authored fire library",
   "wave": "C2",
   "status": "critic",
-  "iter": 4,
+  "iter": 5,
   "score": 7.17,
   "verdict": "FAIL",
   "gap": "Board C2 r4 (Astra 7.67 / Muse 7.17 / Opus 7.0; flat 7.17; lighting 8, readability 8; NOTE blind tile reused in pack - pack violation): torn directional tongues and exposed victim credited, campfire plume + light strongest. Gap (all 3): the magic-fire contact is one continuous soft yellow mass joined by a horizontal luminous base 'apron' across the victim's waist, ~torso-sized, hiding him ~132 ms; a straight-edged wedge still appears; soot pale thin steam. Needs staggered separated ignition shapes with dark gaps, ~0.5-0.6x torso, offset to the strike side (victim readable by +66 ms), dark curling soot with volume to ~430 ms. Also roof flames isolated upright tufts (want a spreading fire with a continuous ember bed on rafters and rooted dark bases); campfire core washes white, soft at 2x; chromatic aberration fringing muddies fire edges.",
-  "note": "Torn directional fire, readable132ms target, soot264–429ms; continuous camp/roof plumes; S3cast2.66/p955,0newprograms; S1 excess disclosed.",
+  "note": "Separated strike-side ignition, readable +66ms victim, dark rising soot, amber camp core and dark roof roots. S1/S5 9.19/9.77ms; S3 latest OD2.80, initial3.27 retained.",
   "shots": [
+    "progress/shots/shared-fire-library/r5/camp-final/frame_0000.png",
     "progress/shots/shared-fire-library/r4/camp-final/frame_0000.png",
     "progress/shots/shared-fire-library/r3/camp/frame_0000.png",
     "progress/shots/vfx-hitfx/r9/magic_fire-2x-strip.png",
@@ -22,6 +23,7 @@
     "progress/shots/shared-fire-library/r1/atlas-preview.png"
   ],
   "clips": [
+    "progress/shots/shared-fire-library/r5/camp-final/clip.mp4",
     "progress/shots/shared-fire-library/r4/camp-final/clip.mp4",
     "progress/shots/shared-fire-library/r3/camp/clip.mp4",
     "progress/shots/shared-fire-library/r3/hit-soot-final/clip.mp4",
@@ -63,5 +65,5 @@
     }
   ],
   "created": "2026-10-23T03:32:36.466Z",
-  "updated": "2026-10-23T07:03:10.926Z"
+  "updated": "2026-10-23T07:31:18.860Z"
 }

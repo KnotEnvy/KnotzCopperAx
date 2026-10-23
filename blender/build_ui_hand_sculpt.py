@@ -8,6 +8,14 @@ where they meet, so every joint is a tight crease (no gap, no smooth blob). Carp
 compact block with a carpal-tunnel groove; radius + ulna run down at a low angle toward the camera into the barrow heap.
 Real geometry for the big cracks and chips; fine pores/hairline cracks come from a node-side bump in the normal bake.
 
+C2 r12 (board r11: "soft clay tubing - fused finger roots, swollen joints, pebble carpals; fingers straight posts; radius/ulna
+splay like spider legs; terracotta"): ARTICULATED. Every bone = narrow waisted shaft + flared ends (seg_bone); each joint is a
+convex head (Head) nested in a shallow cupped base with a uniform G_JOINT gap (dark joint line at any flexion) and a hidden
+cartilage core on the joint axis (groove, never see-through). Fingers curl progressively from the MCP and converge on the
+middle finger (cupped crown); opposed thumb swings forward-out and hooks in across the palm front; carpals = flat-sided,
+dome-topped blocks in staggered rows (box n ellipsoid); radius + ulna run together, heavier, leaning into the heap.
+Desaturated grey-ivory albedo, neutral occlusion tint.
+
 Frame = the JS/glTF frame select3d.js expects (hand units, Y up, +Z toward the camera, RIGHT hand, thumb on +X; the hero
 stands on the palm at y = TOP around (0, 0.09)). The Blender meshes are built in that frame and exported with
 export_yup=False, so no axis conversion happens anywhere.
@@ -40,10 +48,10 @@ except ImportError:
     HAVE_BPY = False
 
 from lib import sdf
-from lib.sdf import V, norm, Sculpt, Ellipsoid, RoundBox, RoundCone, Chain, Displace, Prim, Union
+from lib.sdf import V, norm, Sculpt, Ellipsoid, RoundBox, RoundCone, Chain, Displace, Prim, Union, Diff, Offset, Inter
 
 OUT_GLB = os.path.join(ROOT, "public", "assets", "models", "ui_skeletal_hand.glb")
-OUT_TEX = os.path.join(ROOT, "progress", "tmp", "hands_r11", "tex")
+OUT_TEX = os.path.join(ROOT, "progress", "tmp", "hands_r12", "tex")
 REPORT = os.path.join(HERE, "out", "ui_hand_sculpt_report.json")
 
 TOP = 1.216            # palm top surface under the hero's feet (select3d: PALM_Y / HAND_SCALE - HAND_DROP / HAND_SCALE)
@@ -131,213 +139,266 @@ class Bone(Prim):
         return (q - r) * self.lip
 
 
+G_JOINT = 0.014        # articular gap (hand units): ~2.7 px dark joint line at the 1600x900 select camera
+
+
 def frame_M(e0, e1, e2):
     """sdf.Ellipsoid frame: columns = local x, y, z axes in world (x lateral, y palmar, z along)."""
     return np.stack([e2, e1, e0], axis=1)
 
 
-def long_bone(name, a, b, rA, rS, rB, kind, pref=(0, 1, 0), lat=(1.2, 1.15, 1.1), palm=0.85, bow=0.03, twist=0.0,
-              seed=0, lump=0.0045, big=False):
-    """One anatomical bone = shaft (Bone) + end features, smooth-unioned within the bone, low-frequency lumpiness.
-    kind: 'mc' (metacarpal: big rounded head + palmar condyle bumps), 'p' (proximal/middle phalanx: bicondylar head,
-    flat broad base with palmar tubercles), 'tip' (distal phalanx: spade tuft), 'arm' (forearm shaft)."""
-    capA = {"mc": 0.55, "p": 0.5, "tip": 0.5, "arm": 1.0}[kind]
-    capB = {"mc": 1.0, "p": 0.75, "tip": 0.9, "arm": 0.8}[kind]
-    fb = {"mc": 0.30, "p": 0.30, "tip": 0.45, "arm": 0.25}[kind]
-    sh = Bone(a, b, rA, rS, rB, pref=pref, lat=lat, palm=palm, bow=bow, fa=0.30, fb=fb, capA=capA, capB=capB, twist=twist)
-    e0, e1, e2 = sh.e0, sh.e1, sh.e2
+def bone_frame(d, pref):
+    e0 = norm(d)
+    r = V(pref) - e0 * float(np.dot(V(pref), e0))
+    e1 = norm(r)
+    return e0, e1, np.cross(e0, e1)
+
+
+class Head:
+    """Articular head of a bone: an ellipsoid envelope at the joint centre. The NEXT bone's base is cupped around it
+    (envelope inflated by the joint gap), so the joint reads as a convex head nested in a concave base with a uniform dark
+    line all round, at any flexion (the bones rotate about this centre)."""
+
+    def __init__(self, c, radii, M):
+        self.c, self.r, self.M = V(c), V(radii), M
+
+    def cup(self, gap):
+        return Ellipsoid(self.c, self.r + gap, self.M)
+
+
+def seg_bone(name, J0, J1, rA, rS, rh, kind, pref, prev=None, lat=(1.18, 1.05, 1.15), palm=0.86, bow=0.02, seed=0,
+             lump=0.0025, big=False, gap=G_JOINT, tip_len=0.0):
+    """One articulated bone from joint centre J0 (centre of the previous head) to J1 (centre of its own head).
+    Narrow waisted D-section shaft, flared base (cupped around `prev` with an articular gap), sculpted head at J1:
+      kind 'mc'  : one big round knuckle head + palmar epicondyles + a squarish carpal base
+      kind 'p'   : bicondylar head (trochlear groove), broad base with palmar tubercles
+      kind 'tip' : tapering distal phalanx ending in a spade tuft with a short hooked point (no head)
+    Returns (prim, head) - head = Head for the next bone's cup (None for tips)."""
+    J0, J1 = V(J0), V(J1)
+    e0, e1, e2 = bone_frame(J1 - J0, pref)
     M = frame_M(e0, e1, e2)
+    L = float(np.linalg.norm(J1 - J0))
+    pr_r = float(prev.r[2]) if prev is not None else 0.0
+    # shaft from just behind the cup (the base cap is carved by the cup) to the head centre
+    # shallow articular dish (no razor lip): the base cap only dips 0.14 rA into the inflated head envelope
+    a = J0 + e0 * (pr_r + gap + 0.48 * rA) if prev is not None else J0
+    b = J1 if kind != "tip" else J1 - e0 * (0.2 * rh)
+    rB = rh * (0.70 if kind != "tip" else 1.0)
+    sh = Bone(a, b, rA, rS, rB, pref=pref, lat=lat, palm=palm, bow=bow, fa=0.24, fb=0.26 if kind != "tip" else 0.40,
+              capA=0.62, capB=0.6)
     parts = [sh]
-    B = sh.b
     A = sh.a
+    la, lh = lat[0], lat[2]
+    head = None
     if kind == "mc":
-        # rounded head, slightly palmar, with two palmar condyle bumps either side
-        parts.append(Ellipsoid(B - e0 * (0.18 * rB) + e1 * (0.05 * rB), (rB * lat[2] * 0.98, rB * 0.96, rB * 1.05), M))
-        for s in (-1, 1):
-            parts.append(Ellipsoid(B - e0 * (0.35 * rB) + e2 * (s * 0.55 * rB * lat[2]) + e1 * (0.48 * rB),
-                                   (0.40 * rB, 0.42 * rB, 0.55 * rB), M))
-        # base: dorsal + palmar ridges (the base is a squarish block)
-        parts.append(Ellipsoid(A + e0 * (0.08 * sh.L) + e1 * (0.12 * rA), (0.95 * rA * lat[0], 0.62 * rA, 0.7 * rA), M))
+        hr = (rh * lh, rh * 1.0, rh * 0.98)
+        parts.append(Ellipsoid(J1, hr, M))
+        for s in (-1, 1):   # palmar condyles under the knuckle head
+            parts.append(Ellipsoid(J1 - e0 * (0.30 * rh) + e2 * (s * 0.42 * rh * lh) + e1 * (0.42 * rh),
+                                   (0.40 * rh, 0.44 * rh, 0.56 * rh), M))
+        # squarish carpal base: a flatter block, broad laterally
+        parts.append(RoundBox(A + e0 * (0.05 * L), (0.95 * rA * la, 0.78 * rA, 0.62 * rA), M, r=0.32 * rA))
+        head = Head(J1, hr, M)
     elif kind == "p":
-        for s in (-1, 1):
-            parts.append(Ellipsoid(B - e0 * (0.22 * rB) + e2 * (s * 0.42 * rB * lat[2]) + e1 * (0.12 * rB),
-                                   (0.66 * rB, 0.86 * rB, 0.78 * rB), M))
-            parts.append(Ellipsoid(A + e0 * (0.13 * sh.L) + e2 * (s * 0.55 * rA * lat[0]) + e1 * (0.45 * rA),
-                                   (0.38 * rA, 0.38 * rA, 0.55 * rA), M))
-        # broad flat articular base lip
-        parts.append(Ellipsoid(A + e0 * (0.04 * sh.L), (1.02 * rA * lat[0], 0.92 * rA, 0.55 * rA), M))
+        hr = (rh * lh, rh * 0.86, rh * 0.82)
+        hd = Ellipsoid(J1, hr, M)
+        # trochlear groove across the distal-palmar face -> two crisp condyles
+        groove = RoundCone(J1 + e0 * (0.95 * rh) - e1 * (0.6 * rh), J1 + e0 * (0.55 * rh) + e1 * (1.0 * rh),
+                           0.16 * rh, 0.20 * rh)
+        parts.append(Diff(hd, groove, k=0.004))
+        head = Head(J1, hr, M)
     elif kind == "tip":
-        parts.append(Ellipsoid(A + e0 * (0.04 * sh.L), (1.0 * rA * lat[0], 0.9 * rA, 0.55 * rA), M))
-        for s in (-1, 1):
-            parts.append(Ellipsoid(A + e0 * (0.14 * sh.L) + e2 * (s * 0.55 * rA * lat[0]) + e1 * (0.42 * rA),
-                                   (0.36 * rA, 0.36 * rA, 0.5 * rA), M))
-        # spade-shaped ungual tuft, hooked a touch palmar
-        parts.append(Ellipsoid(B - e0 * (0.1 * rB) + e1 * (0.25 * rB), (1.45 * rB, 0.78 * rB, 1.15 * rB), M))
-    k_in = 0.018 * (rS / 0.06)
+        # spade tuft + a short hooked point (claw-like, curling palmar)
+        tc = J1 - e0 * (0.2 * rh)
+        parts.append(Ellipsoid(tc, (1.30 * rh, 0.70 * rh, 1.05 * rh), M))
+        pt = tc + e0 * (rh * (0.9 + tip_len)) + e1 * (0.45 * rh)
+        parts.append(RoundCone(tc + e0 * (0.3 * rh), pt, 0.62 * rh, 0.12 * rh, squash=(1.0, 1.0), ref=tuple(e1)))
+    k_in = 0.007 * (rS / 0.06) ** 0.5
     pr = Union(*parts, k=k_in)
-    pr = Displace(pr, lump, 7.0, octaves=3, seed=seed)
+    if lump:
+        pr = Displace(pr, lump, 7.5, octaves=3, seed=seed)
+    if prev is not None:
+        pr = Diff(pr, prev.cup(gap), k=0.003)
+        # cartilage core bridging the joint on its axis: the gap is a deep shadowed groove all round, never see-through
+        rc = 0.42 * min(float(prev.r[0]), float(prev.r[1]))
+        pr = Union(pr, RoundCone(J0 + e0 * (0.5 * pr_r), J0 + e0 * (pr_r + gap + 0.6 * rA), rc, rc * 1.05), k=0.0)
     pr.bone = sh
     if big:
         BIG.append((name, sh))
-    return pr
+    return pr, head
 
 
-def carpal(c, half, ang=(0, 0, 0), seed=0, round_=0.72):
+def carpal(c, half, ang=(0, 0, 0), seed=0, round_=0.30):
+    """Carpal = a bevelled block with FLAT contact planes (pressed against its neighbours -> straight crease lines)."""
     M = sdf.rot(*ang)
-    rb = RoundBox(c, half, M, r=min(half) * round_)
-    return Displace(rb, 0.004, 9.0, octaves=3, seed=seed)
+    h = V(half)
+    rb = RoundBox(c, h, M, r=min(half) * 0.42)
+    dome = Ellipsoid(c, h * V(1.30, 1.22, 1.30), M)
+    return Displace(Inter(rb, dome, k=0.012), 0.0022, 9.0, octaves=2, seed=seed)
 
 
 # ----------------------------------------------------------------------------------------------------------- skeleton
 FINGERS = {
-    #           base (x, z)     head (x, z)      scale  phi (MCP, PIP, DIP) from vertical, + = outward
-    "pinky":  ((-0.300, 0.470), (-0.600, -0.440), 0.82, (0.58, -0.02, -0.80)),
-    "ring":   ((-0.100, 0.500), (-0.205, -0.610), 0.96, (0.46, -0.14, -0.90)),
-    "middle": ((0.100, 0.500), (0.195, -0.630), 1.00, (0.42, -0.18, -0.94)),
-    "index":  ((0.290, 0.480), (0.560, -0.530), 0.93, (0.52, -0.08, -0.86)),
+    #           base (x, z)     head (x, z)      scale  phi (MCP, PIP, DIP) from vertical (+ = outward)   converge
+    "pinky":  ((-0.300, 0.470), (-0.585, -0.430), 0.82, (0.86, 0.08, -0.70), 0.34),
+    "ring":   ((-0.100, 0.500), (-0.205, -0.600), 0.96, (0.74, 0.04, -0.66), 0.18),
+    "middle": ((0.100, 0.500), (0.185, -0.625), 1.00, (0.70, 0.06, -0.62), 0.0),
+    "index":  ((0.290, 0.480), (0.545, -0.525), 0.93, (0.76, 0.14, -0.54), 0.30),
 }
-PAL_C = V(0.0, 0.0, 0.05)        # palm centre (horizontal): fingers flex in the plane through it
+PAL_C = V(0.0, 0.0, 0.05)        # palm centre (horizontal): fingers flex in planes through it
+LEN = (0.60, 0.40, 0.30)         # proximal / middle / distal phalanx (joint centre to joint centre), x finger scale
+#        base   shaft  head
+R_PH = ((0.112, 0.076, 0.090),   # proximal phalanx
+        (0.091, 0.062, 0.073),   # middle phalanx
+        (0.075, 0.050, 0.054))   # distal phalanx (head = tuft)
 
 
 def build_sculpt():
     JOINTS.clear(); TIPS.clear(); BIG.clear()
     S = Sculpt(materials=("bone",), default_mat="bone")
     rng = np.random.default_rng(11)
-    bones = {}
+    heads = {}
 
-    # --- palm floor: the dried fascia between the metacarpals, recessed ~6 cm below their tops (dark seams, not holes)
-    S.add(Displace(Ellipsoid((0.0, 1.135, -0.04), (0.50, 0.032, 0.50), sdf.rot(0, -6, 0)), 0.004, 8.0, seed=3), k=0.0)
+    # --- palm floor: the dried fascia between the metacarpals, recessed ~7 cm below their tops (dark seams, not holes)
+    S.add(Displace(Ellipsoid((0.0, 1.128, -0.04), (0.50, 0.030, 0.50), sdf.rot(0, -6, 0)), 0.004, 8.0, seed=3), k=0.0)
 
-    # --- metacarpals: broad, flattened palmar side (the hero stands on them), knuckle heads standing proud
-    yb = TOP - 0.026
-    for i, (nm, (bxz, hxz, s, _)) in enumerate(FINGERS.items()):
+    # --- metacarpals: waisted shafts, flattened palmar side (the hero stands on them), round knuckle heads
+    yb = TOP - 0.030
+    mids = {}
+    for i, (nm, (bxz, hxz, s, _, _)) in enumerate(FINGERS.items()):
         sw = s ** 0.55
-        a = (bxz[0], yb - 0.004, bxz[1])
-        b = (hxz[0], yb + 0.006, hxz[1])
-        pr = long_bone("mc_" + nm, a, b, 0.092 * sw, 0.072 * sw, 0.128 * sw, "mc", pref=(0, 1, 0),
-                       lat=(1.22, 1.62, 1.08), palm=0.80, bow=0.022, seed=10 + i, big=True)
-        S.add(pr, k=K_JOINT)
-        bones["mc_" + nm] = pr.bone
-        JOINTS.append((V(a), 0.10 * sw))
+        a = V(bxz[0], yb - 0.006, bxz[1])
+        J1 = V(hxz[0], yb + 0.010, hxz[1])
+        pr, hd = seg_bone("mc_" + nm, a, J1, 0.088 * sw, 0.064 * sw, 0.104 * sw, "mc", pref=(0, 1, 0),
+                          lat=(1.30, 1.70, 1.12), palm=0.78, bow=0.022, seed=10 + i, big=True)
+        S.add(pr, k=0.0)
+        heads[nm] = hd
+        mids[nm] = J1
+        JOINTS.append((a, 0.08 * sw))
 
-    # --- fingers: 3 tapering phalanges each, flexing in the plane through the palm centre (crown of curled fingers)
-    for i, (nm, (bxz, hxz, s, phi)) in enumerate(FINGERS.items()):
+    # --- fingers: 3 articulated phalanges, curling progressively from the knuckle (MCP 40-50 deg, PIP 35, DIP 40)
+    #     and converging toward the middle finger so the crown reads as a cupped claw, not a ring of posts
+    mid_out = norm(V(FINGERS["middle"][1][0] - PAL_C[0], 0, FINGERS["middle"][1][1] - PAL_C[2]))
+    for i, (nm, (bxz, hxz, s, phi, conv)) in enumerate(FINGERS.items()):
         sw = s ** 0.6
-        mc = bones["mc_" + nm]
-        out = V(hxz[0] - PAL_C[0], 0.0, hxz[1] - PAL_C[2])
-        out = norm(out)
-        side = np.cross(UP, out)
-        L = (0.62 * s, 0.42 * s, 0.32 * s)
-        R = ((0.124, 0.086, 0.100), (0.100, 0.071, 0.082), (0.082, 0.057, 0.050))
-        # joint centre at the metacarpal head
-        p = mc.b + mc.e0 * (0.128 * s ** 0.55 * 0.35) + V(0, 0.016, 0)
-        JOINTS.append((p.copy(), 0.12 * sw))
-        jit = rng.uniform(-0.05, 0.05, 3)
+        out0 = norm(V(hxz[0] - PAL_C[0], 0.0, hxz[1] - PAL_C[2]))
+        J = mids[nm].copy()
+        prev = heads[nm]
+        JOINTS.append((J.copy(), 0.11 * sw))
+        jit = rng.uniform(-0.04, 0.04, 3)
         for k in range(3):
+            f = conv * (k + 0.5) / 3.0
+            out = norm(out0 * (1 - f) + mid_out * f)
             ph = phi[k] + jit[k]
             dvec = UP * math.cos(ph) + out * math.sin(ph)
-            q = p + dvec * L[k]
-            rA, rS, rB = (x * sw for x in R[k])
-            # palmar side of a flexed finger faces the palm centre (inside of the curl)
+            Jn = J + dvec * (LEN[k] * s)
+            rA, rS, rh = (x * sw for x in R_PH[k])
+            # palmar side of a flexed phalanx faces the inside of the curl
             pref = UP * math.cos(ph - math.pi / 2) + out * math.sin(ph - math.pi / 2)
             pref = -pref if float(np.dot(pref, out)) > 0 else pref
-            a = p + dvec * (rA * 0.18)
-            bq = q - dvec * (rB * 0.10)
             kind = "tip" if k == 2 else "p"
-            pr = long_bone(f"{nm}_{k}", a, bq, rA, rS, rB, kind, pref=pref, lat=(1.18, 1.12, 1.16 if k < 2 else 1.2),
-                           palm=0.86, bow=0.025 if k < 2 else 0.0, twist=float(np.dot(side, V(1, 0, 0))) * 0.0,
-                           seed=30 + i * 5 + k, lump=0.0035, big=(k == 0))
-            S.add(pr, k=K_JOINT)
+            pr, hd = seg_bone(f"{nm}_{k}", J, Jn, rA, rS, rh, kind, pref=pref, prev=prev,
+                              lat=(1.16, 1.08, 1.14), palm=0.84, bow=0.02 if k < 2 else 0.0, seed=30 + i * 5 + k,
+                              big=(k == 0), tip_len=0.35)
+            S.add(pr, k=0.0)
             if k < 2:
-                JOINTS.append((q.copy(), 0.085 * sw * (1 - 0.18 * k)))
-                # volar plate: fills the pocket on the inside of the flexed joint (it read as a dark socket)
-                nxt = UP * math.cos(phi[k + 1] + jit[k + 1]) + out * math.sin(phi[k + 1] + jit[k + 1])
-                inside = norm(nxt - dvec) if np.linalg.norm(nxt - dvec) > 1e-3 else -out
-                S.add(Ellipsoid(q + inside * (0.35 * rB) - dvec * (0.15 * rB), (0.75 * rB, 0.75 * rB, 0.75 * rB)), k=0.02)
+                JOINTS.append((Jn.copy(), 0.075 * sw * (1 - 0.18 * k)))
             else:
-                TIPS.append(q.copy())
-            p = q
+                TIPS.append(Jn.copy())
+            J, prev = Jn, hd
 
-    # --- thumb: metacarpal from the trapezium out along the palm edge, two phalanges rising and curling in over the palm
-    t0, t1, t2, t3 = V(0.355, 1.128, 0.58), V(0.735, 1.215, 0.17), V(0.935, 1.590, 0.02), V(0.840, 1.890, 0.21)
-    tdir = norm(t1 - t0)
-    S.add(long_bone("mc_thumb", t0 + tdir * 0.03, t1, 0.108, 0.080, 0.118, "mc", pref=(-0.55, 0.8, 0.1),
-                    lat=(1.2, 1.35, 1.05), palm=0.82, bow=0.02, seed=60, big=True), k=K_JOINT)
-    JOINTS.append((t1.copy(), 0.11))
-    for k, (pa, pb, rr) in enumerate(((t1, t2, (0.116, 0.084, 0.094)), (t2, t3, (0.092, 0.064, 0.054)))):
-        dv = norm(pb - pa)
-        pref = norm(np.cross(dv, V(0, 0, 1)))
-        pref = pref if float(np.dot(pref, V(-1, 0, 0))) > 0 else -pref
-        S.add(long_bone(f"thumb_{k}", pa + dv * (rr[0] * 0.18), pb - dv * (rr[2] * 0.1), *rr, "p" if k == 0 else "tip",
-                        pref=pref, lat=(1.15, 1.1, 1.15), palm=0.86, bow=0.02 if k == 0 else 0.0, seed=61 + k,
-                        lump=0.0035, big=(k == 0)), k=K_JOINT)
-        if k == 0:
-            JOINTS.append((t2.copy(), 0.09))
-        else:
-            TIPS.append(t3.copy())
+    # --- thumb: OPPOSED. The metacarpal leaves the trapezium forward-up and out (palmar abduction), rotated so its pad
+    #     faces the fingers; the two phalanges rise and hook in across the front of the palm toward the index tip.
+    t0, t1, t2, t3 = V(0.335, 1.145, 0.600), V(0.690, 1.335, 0.470), V(0.810, 1.615, 0.270), V(0.665, 1.800, 0.105)
+    opp = V(-0.75, 0.10, -0.62)     # thumb pad direction: toward the palm centre / fingers
+    pr, hd = seg_bone("mc_thumb", t0, t1, 0.098, 0.070, 0.102, "mc", pref=tuple(opp), lat=(1.25, 1.25, 1.08),
+                      palm=0.82, bow=0.02, seed=60, big=True)
+    S.add(pr, k=0.0)
+    JOINTS.append((t1.copy(), 0.10))
+    pr, hd = seg_bone("thumb_0", t1, t2, 0.106, 0.074, 0.086, "p", pref=tuple(opp), prev=hd, lat=(1.16, 1.06, 1.12),
+                      palm=0.84, bow=0.02, seed=61, big=True)
+    S.add(pr, k=0.0)
+    JOINTS.append((t2.copy(), 0.08))
+    pr, _ = seg_bone("thumb_1", t2, t3, 0.088, 0.058, 0.062, "tip", pref=tuple(opp), prev=hd, lat=(1.14, 1.06, 1.2),
+                     palm=0.84, bow=0.0, seed=62, tip_len=0.45)
+    S.add(pr, k=0.0)
+    TIPS.append(t3.copy())
 
-    # --- carpals: 8 rounded blocks pressed into one compact block, a carpal-tunnel groove down the palmar side
-    yc = TOP - 0.094
-    C = [  # name, centre, half extents (x lateral, y palmar, z along), euler deg, roundness, seed
-        ("hamate", (-0.262, yc + 0.012, 0.618), (0.104, 0.086, 0.104), (6, 14, -8), 0.86, 1),        # wedge, ulnar side
-        ("capitate", (-0.058, yc - 0.022, 0.660), (0.096, 0.088, 0.140), (-4, -3, 3), 0.80, 2),      # biggest, long head
-        ("trapezoid", (0.120, yc - 0.008, 0.612), (0.070, 0.074, 0.082), (8, -12, 5), 0.90, 3),
-        ("trapezium", (0.286, yc + 0.016, 0.600), (0.088, 0.088, 0.094), (-6, -30, 12), 0.84, 4),
-        ("triquetrum", (-0.258, yc + 0.004, 0.842), (0.090, 0.072, 0.078), (10, 26, -6), 0.92, 5),   # pyramidal
-        ("lunate", (-0.074, yc - 0.020, 0.880), (0.086, 0.076, 0.084), (-8, 6, 0), 0.95, 6),          # crescent-ish
-        ("scaphoid", (0.150, yc + 0.002, 0.872), (0.140, 0.072, 0.080), (6, -30, -10), 0.95, 7),      # boat, diagonal
+    # --- carpals: 7 bevelled blocks with flat contact planes, pressed into one interlocking block (straight crease
+    #     lines), the capitate's head locked up between scaphoid and lunate; carpal-tunnel groove + the 4 eminences
+    yc = TOP - 0.100
+    C = [  # name, centre, half extents (x lateral, y palmar, z along), euler deg, seed
+        # distal row (seams at x -0.17 / 0.025 / 0.17) and proximal row (seams at -0.21 / -0.03) are STAGGERED, sizes,
+        # heights and yaws differ -> an interlocking block, not a tiled grid
+        ("hamate",     (-0.268, yc + 0.010, 0.630), (0.100, 0.078, 0.110), (4, 12, -6), 1),
+        ("capitate",   (-0.072, yc - 0.012, 0.650), (0.098, 0.084, 0.124), (-3, -4, 2), 2),
+        ("trapezoid",  (0.098, yc - 0.002, 0.612), (0.074, 0.070, 0.090), (8, -10, 5), 3),
+        ("trapezium",  (0.262, yc + 0.016, 0.590), (0.094, 0.082, 0.100), (-5, -26, 9), 4),
+        ("triquetrum", (-0.292, yc + 0.004, 0.838), (0.082, 0.066, 0.094), (10, 18, -5), 5),
+        ("lunate",     (-0.122, yc - 0.016, 0.862), (0.092, 0.072, 0.100), (-7, 6, 0), 6),
+        ("scaphoid",   (0.092, yc + 0.004, 0.850), (0.126, 0.068, 0.098), (5, -26, -8), 7),
     ]
-    for nm, c, hf, ang, rd, sd in C:
-        S.add(carpal(c, hf, ang, seed=sd, round_=rd), k=K_JOINT)
-        JOINTS.append((V(c), 0.06))
-    # pisiform (on the palmar face of the triquetrum), hook of hamate, trapezium + scaphoid tubercles: the raised
-    # eminences either side of the carpal tunnel
-    S.add(Displace(Ellipsoid((-0.300, yc + 0.088, 0.840), (0.058, 0.050, 0.062)), 0.003, 10.0, seed=8), k=K_JOINT)
-    S.add(Displace(RoundCone((-0.240, yc + 0.05, 0.62), (-0.215, yc + 0.115, 0.60), 0.040, 0.026), 0.002, 12, seed=9), k=0.01)
-    S.add(Displace(Ellipsoid((0.315, yc + 0.082, 0.600), (0.048, 0.042, 0.060)), 0.003, 10.0, seed=12), k=0.01)
-    S.add(Displace(Ellipsoid((0.200, yc + 0.072, 0.905), (0.046, 0.036, 0.050)), 0.003, 10.0, seed=13), k=0.01)
+    for nm, c, hf, ang, sd in C:
+        S.add(carpal(c, hf, ang, seed=sd), k=0.0)
+        JOINTS.append((V(c), 0.05))
+    # capitate head locked up into the proximal row
+    S.add(Displace(Ellipsoid((-0.030, yc - 0.004, 0.756), (0.070, 0.066, 0.060)), 0.002, 9.0, seed=14), k=0.0)
+    # pisiform (on the triquetrum), hook of hamate, trapezium + scaphoid tubercles: the eminences beside the tunnel
+    S.add(Displace(Ellipsoid((-0.320, yc + 0.060, 0.842), (0.056, 0.034, 0.062)), 0.002, 10.0, seed=8), k=0.018)
+    S.add(Displace(RoundCone((-0.250, yc + 0.05, 0.640), (-0.225, yc + 0.088, 0.618), 0.034, 0.024), 0.0015, 12, seed=9), k=0.018)
+    S.add(Displace(Ellipsoid((0.290, yc + 0.068, 0.594), (0.050, 0.032, 0.060)), 0.002, 10.0, seed=12), k=0.018)
+    S.add(Displace(Ellipsoid((0.150, yc + 0.054, 0.884), (0.048, 0.028, 0.052)), 0.002, 10.0, seed=13), k=0.018)
+    # carpal tunnel: a shallow groove down the middle of the palmar face (between the eminences)
+    S.sub(RoundCone((-0.03, yc + 0.11, 0.56), (-0.03, yc + 0.10, 0.92), 0.050, 0.050, squash=(0.55, 1.0)), k=0.012)
+    # proximal-row envelope: the forearm bones' articular ends are cupped around it with a joint gap
+    wrist_env = RoundBox((-0.055, yc - 0.004, 0.850), (0.330, 0.080, 0.104), sdf.rot(0, -4, 0), r=0.06)
 
-    # --- forearm: radius (thumb side, broad distal end + styloid) and ulna (slender, round head + styloid), apart,
-    #     running down toward the camera at a low angle into the barrow heap
-    ra0, ra1 = V(0.115, 1.098, 1.010), V(0.320, 0.200, 2.200)
-    S.add(long_bone("radius", ra0, ra1, 0.122, 0.074, 0.084, "arm", pref=(0, 0.45, 0.89), lat=(1.62, 1.12, 1.1), palm=0.9,
-                    bow=-0.012, seed=70, lump=0.006, big=True), k=K_JOINT)
-    S.add(Displace(RoundCone((0.260, 1.080, 1.000), (0.330, 1.060, 0.905), 0.050, 0.026), 0.003, 9, seed=71), k=0.02)
-    # dorsal (Lister's) tubercle ridge on the radius' distal end
-    S.add(Displace(RoundCone((0.10, 0.99, 1.08), (0.16, 0.90, 1.22), 0.030, 0.020), 0.002, 10, seed=72), k=0.02)
-    ul0, ul1 = V(-0.245, 1.080, 1.040), V(-0.395, 0.180, 2.230)
-    S.add(long_bone("ulna", ul0, ul1, 0.084, 0.058, 0.070, "arm", pref=(0, 0.45, 0.89), lat=(1.12, 1.02, 1.0), palm=0.95,
-                    bow=0.010, seed=73, lump=0.006, big=True), k=K_JOINT)
-    S.add(Displace(RoundCone((-0.320, 1.060, 1.020), (-0.360, 1.050, 0.930), 0.034, 0.018), 0.002, 9, seed=74), k=0.015)
-    JOINTS.append((ra0, 0.14)); JOINTS.append((ul0, 0.10))
+    # --- forearm: radius (thumb side, broad distal end + styloid) and ulna (pinky side, round head + styloid) side by side,
+    #     nearly parallel with a narrow interosseous gap, dropping steeply into the barrow heap (no splayed "spider legs")
+    ra0, ra1 = V(0.060, 1.080, 0.985), V(-0.090, 0.260, 1.880)
+    pr = Union(Bone(ra0, ra1, 0.112, 0.080, 0.086, pref=(0, 0.6, 0.8), lat=(1.45, 1.16, 1.10), palm=0.88, bow=-0.010,
+                    fa=0.26, fb=0.25, capA=0.5, capB=0.8),
+               RoundCone((0.230, 1.070, 0.975), (0.285, 1.055, 0.905), 0.044, 0.022),          # radial styloid
+               RoundCone((0.05, 0.99, 1.07), (0.08, 0.90, 1.20), 0.026, 0.018), k=0.010)       # Lister's ridge
+    BIG.append(("radius", pr.prims[0] if hasattr(pr, "prims") else None))
+    pr = Diff(Displace(pr, 0.004, 6.0, octaves=3, seed=70), Offset(wrist_env, G_JOINT), k=0.003)
+    S.add(pr, k=0.0)
+    ul0, ul1 = V(-0.200, 1.062, 1.012), V(-0.245, 0.230, 1.900)
+    pr = Union(Bone(ul0, ul1, 0.080, 0.066, 0.094, pref=(0, 0.6, 0.8), lat=(1.10, 1.06, 1.08), palm=0.94, bow=0.010,
+                    fa=0.22, fb=0.30, capA=0.8, capB=0.8),
+               RoundCone((-0.268, 1.050, 0.995), (-0.286, 1.044, 0.952), 0.030, 0.020), k=0.014)  # ulnar styloid
+    BIG.append(("ulna", pr.prims[0] if hasattr(pr, "prims") else None))
+    pr = Diff(Displace(pr, 0.004, 6.0, octaves=3, seed=73), Offset(wrist_env, G_JOINT), k=0.003)
+    S.add(pr, k=0.0)
+    JOINTS.append((ra0, 0.12)); JOINTS.append((ul0, 0.09))
+    BIG[:] = [(n, b) for (n, b) in BIG if b is not None]
 
     # --- real cracks + chips on the big bones (fine hairline cracks / pores are node-side in the normal bake)
     crng = np.random.default_rng(5)
     for nm, b in BIG:
         n_cr = 2 if nm in ("radius", "ulna") else 1
         for _ in range(n_cr):
-            t0_, t1_ = crng.uniform(0.22, 0.45), crng.uniform(0.55, 0.85)
+            t0_, t1_ = crng.uniform(0.28, 0.45), crng.uniform(0.55, 0.78)
             a0 = crng.uniform(-math.pi, math.pi)
-            a1 = a0 + crng.uniform(-1.4, 1.4)
+            a1 = a0 + crng.uniform(-1.2, 1.2)
             pts = []
             for j in range(9):
                 f = j / 8
                 tt = t0_ + (t1_ - t0_) * f
                 ang = a0 + (a1 - a0) * f + crng.uniform(-0.18, 0.18)
                 pts.append(b.surface(tt, ang, out=0.002)[0])
-            w = 0.0075 if nm in ("radius", "ulna") else 0.0062
+            w = 0.0070 if nm in ("radius", "ulna") else 0.0055
             S.sub(Chain(pts, [w * (0.4 + 0.6 * math.sin(math.pi * (j / 8)) + 0.2) for j in range(9)]), k=0.002)
-        # chips: shallow flat scoops at the end rims (forearm + metacarpals only: on phalanges they read as holes)
         if not nm.startswith(("mc_", "radius", "ulna")):
             continue
         for _ in range(2 if nm in ("radius", "ulna") else 1):
-            tt = crng.choice([crng.uniform(0.04, 0.14), crng.uniform(0.86, 0.96)])
+            tt = crng.uniform(0.30, 0.70)
             ang = crng.uniform(-math.pi, math.pi)
             p, n = b.surface(tt, ang)
-            rc = b.frame_at(tt)[1] * crng.uniform(0.42, 0.6)
+            rc = b.frame_at(tt)[1] * crng.uniform(0.40, 0.55)
             tan = norm(np.cross(n, b.e0))
             M = np.stack([tan, np.cross(n, tan), n], axis=1)
-            S.sub(Ellipsoid(p + n * (rc * 0.10), (rc, rc * 0.75, rc * 0.22), M), k=0.003)
+            S.sub(Ellipsoid(p + n * (rc * 0.10), (rc, rc * 0.75, rc * 0.20), M), k=0.003)
     return S
 
 
@@ -580,9 +641,9 @@ def blender_main(args):
     for m in hi.data.materials:
         add_micro(m)
     srgb = shaders.srgb
-    pal = dict(base=srgb(104, 84, 58), base2=srgb(90, 70, 47), hi=srgb(142, 122, 88), grime=srgb(34, 25, 17),
-               stain=srgb(80, 52, 29), moss=srgb(52, 62, 26), moss2=srgb(78, 84, 38), lichen=srgb(120, 118, 84),
-               soot=srgb(26, 22, 20))
+    pal = dict(base=srgb(96, 90, 76), base2=srgb(82, 78, 66), hi=srgb(138, 133, 116), grime=srgb(26, 24, 21),
+               stain=srgb(70, 60, 46), moss=srgb(50, 60, 34), moss2=srgb(70, 78, 44), lichen=srgb(116, 118, 98),
+               soot=srgb(23, 22, 21))
     shaders.paint_mesh(hi, S.materials, {}, pal, {}, painters={"bone": p_handbone})
     for o in (hi, lo):
         pipeline.set_ray_visibility(o, False)
@@ -591,7 +652,7 @@ def blender_main(args):
     maps = B.run(passes=[("albedo", "EMIT", 4), ("prm", "EMIT", 2), ("ao", "EMIT", 24 if fast else 64),
                          ("normal", "NORMAL", 4 if fast else 8)])
     pipeline.log(f"bakes {time.time()-t:.0f}s")
-    tex = charkit.composite_maps(maps, OUT_TEX, "ui_skeletal_hand", tint=(0.30, 0.22, 0.15))
+    tex = charkit.composite_maps(maps, OUT_TEX, "ui_skeletal_hand", tint=(0.20, 0.19, 0.17))
     mat = pipeline.final_material("M_ui_skeletal_hand", tex["albedo"], tex["normal"], tex["orm"])
     lo.data.materials.clear()
     lo.data.materials.append(mat)
@@ -615,6 +676,6 @@ if __name__ == "__main__":
         pos = [a for a in argv if not a.startswith("--")]
         h = float(argv[argv.index("--h") + 1]) if "--h" in argv else 0.01
         pos = [a for a in pos if a != str(h) and not a.replace(".", "").isdigit()]
-        preview_main(pos[0] if pos else os.path.join(ROOT, "progress", "tmp", "hands_r11", "wip.glb"), h)
+        preview_main(pos[0] if pos else os.path.join(ROOT, "progress", "tmp", "hands_r12", "wip.glb"), h)
     else:
         blender_main(argv)

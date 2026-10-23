@@ -1,0 +1,28 @@
+You are the UI, Flow, Camps & Integration team (Claude Sonnet 5.5, high) on KnotzCopperAx. Item: ui-flow, iter 12.
+Read docs/notes/_wave-C2.md (rules), your notes (docs/notes/ui-flow.md C2 r11 + the hands section) and the board verdicts
+progress/qa/board-c2/ui-flow-r11/seat-*.json + evidence (select_clip/both_ready_a.png, crops/title_throne_2x.png,
+flow/11_ranking.png, hands/hand_center_side.png) first.
+
+Board C2 r11 = 7.42 FAIL (Muse 7.5 / Astra 7.42 / Opus 7.33) — readability and brief fidelity are 8 for every seat; the score
+is held back by craft/lighting. The hands specialist (Opus) is refining the hand ANATOMY in parallel (don't touch the hand
+mesh). Your list:
+  1. SELECT SCREEN VALUE/COLOUR (Opus's largest gap): bone, floor tiles, back wall and brazier plinths all sit in one saturated
+     terracotta band — hands read as clay props on a clay floor; heroes read pale/plastic with weak modelling (Brann's torso,
+     Seraphine's face). Fixed: bone desaturated toward ivory / grey-green (bone mean saturation ≤ ~half the floor's in the
+     default frame — measure it), cavity AO + dark crevices, a dark contact/occlusion pool where palms and forearms meet the
+     floor, cooler/darker wall and floor so the set separates from the bone, a cool back/rim light giving each hero a clear
+     2–3 px bright edge against the wall, and directional key shading that keeps skin midtones (no pale wash). Repeating wall
+     normal pattern → break it up. Remove the pebble spheres on the floor.
+  2. TITLE COBRAS (Muse's largest gap): still clip-art — bead eyes with no sockets, slab gums with floating fangs, ribbon
+     tongues reading as horns, no hood flare. NEW reference (look first): docs/refs/c2/world/cobra_head_sculpt.png — broad
+     flattened hood with ribbed scales and a pale spectacle marking, brow ridges, deep recessed eye sockets with the green glow
+     inside, a ridged gum line with teeth in sockets and two long curved fangs, a tapered forked tongue curling DOWN (not a
+     horizontal spike), nostril pits. Re-sculpt in blender/build_ui_throne.py at a scale where the hood flare reads at title
+     size. Make the Copper Ax relic bigger/brighter (it's ~60 px, flat-lit) and the witchfire softer/volumetric (not graphic blades).
+  3. RANKING SCREEN: it still prints the scoring formula ("Strength = 30 + …", "this run: 30 + 0 ÷ 2 = 30") — replace with
+     game-voice text like the tally; fill/balance the empty lower half of the left page; lighten the vignette and raise text
+     contrast for legibility. Keep the cursor fix and its flow check.
+Run ui-overlap + ui-flow (must stay green). Evidence: select both-ready (multi-frame capture), 2× hand-over-floor crop,
+greyscale value check, title + 2× throne crop, ranking screen, "board gap → fixed" panel.
+progress: --item ui-flow --status building --iter 12 → critic at the end (coordinate with the hands specialist so the board
+sees both). Write "## Wave C2 r12" in your notes. Do not commit. Kill every process you started. End with the json block.

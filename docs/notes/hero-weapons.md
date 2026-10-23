@@ -1,0 +1,275 @@
+# Hero weapons — Grudgebrand, Dawn & Dusk, the Copper Ax (Blender)
+
+Owner: Heroes & Animation. Builders: `blender/build_weapon_grudgebrand.py`, `blender/build_weapon_dawn_dusk.py`,
+`blender/build_weapon_copper_ax.py` → `public/assets/models/weapon_{grudgebrand,dawn,dusk,copperax}.glb` +
+`public/assets/textures/{brann_grudgebrand,seraphine_dawn,seraphine_dusk,gorrim_copperax}_*.png`.
+Weapon contract: docs/ART_PIPELINE.md §4.2 (grip at the origin, blade +Y glTF, nodes grip_main / grip_offhand /
+blade_tip | head_tip + bit_edge). Trails (src/vfx/Trails.js) measure the blade from the mesh bbox along the longest
+axis, so blade LENGTHS are kept (tips 1.065 / 0.796 / 0.795 m) and the two-hand grip points are unchanged.
+
+## Wave C2 r1 (new item; iter 1) — stylised chunky rebuild
+
+- WHY: C1 boards (UI r7 "weapons render as thin needles", anim-movesets r5 side finding): realistic blade
+  proportions (Grudgebrand 8-9.5 cm, sabres 7.3-7.6 cm, ~1 cm thick) ≈ 8 px slivers at belt scale, and the dark
+  matte steel of C1 r4 mirrored the sky. Baseline captured: progress/shots/hero-weapons/c2r1/base-*-game/shot.png.
+- REFERENCE used: docs/refs/c2/heroes/hero_weapons.png (all four weapons). Matched at game distance first:
+  silhouette (slab blade / flared sabres / double-bit crescent head), value groups (bright flats, dark bevels,
+  bright edge line), materials (bronze ram guard, gold vs violet steel, copper + brass + teal runes). Deviations
+  per brief/DESIGN: Grudgebrand keeps OUR two-hand grip length (reference grip too short); runes emissive ONLY on
+  the Copper Ax and subtle.
+- Grudgebrand: blade 15.0 → 15.8 → 15.0 cm wide (was 9 → 7.4; 1.67-2.1×), 2.6 → 1.8 cm thick (2×), bevel plane
+  0.28 of the half width (new `bevel` kwarg in lib/weapon.blade_mesh, additive, CHANGELOG_SHARED), deep wide fuller,
+  5 real silhouette notches on HI + LO (new lib/weapon.notch_edges / notch_stations), engraved non-emissive runes,
+  37 cm bronze crossguard with block ends angled to the grip, ram skull (tapered skull, brow, eye sockets, spiral
+  horns with ridges) on both langet faces, 30 cm two-hand grip (grip_offhand -0.14 KEPT), faceted bronze pommel.
+  Tip 1.065 unchanged (profiles.js brann R 1.06 still right).
+- Dawn & Dusk: blade 8.0 → 11.0 cm at the yelman (was 4.8 → 6.4; 1.67-1.72×), 1.7 → 1.2 cm thick (2×), clip step
+  on the back edge at the yelman + one edge nick (LO silhouette too), 0.28 dark bevel, engraved non-emissive runes.
+  Dawn = warm gold-bronze steel + big 12-ray sun disc (R 3.1 cm + rays to 4.6 cm) + S-quillons + ray-crown pommel;
+  Dusk = light violet steel (C1's 56/66/92 blade read as a dark stick) + 6.6 cm crescent guard with bright horn
+  tips + moon-disc boss + crescent pommel. Tip 0.796 unchanged.
+- Copper Ax: bits 3.6 cm at the eye → 6 mm at the edge (was 2.0 → 0.28; ~2×), taller crescent horns, 3 cm bright
+  steel edge band, each cheek: engraved triquetra-in-ring knot + two knot tails + rune column, verdigris-teal and
+  SUBTLY emissive (GLOW 0.16/0.78/0.64 × strength 0.5 — fast1 at 1.0×1.6 was neon and the head read as two glowing
+  rectangles at the game camera); beard curves / rims painted darker copper than the bright cheeks (normal-based),
+  brass triquetra bosses at the eye, brass double knot-bands on the haft, faceted brass top spike and butt.
+  Frame/nodes unchanged (grip_offhand -0.34, head_tip 0.795, bit_edge ±0.285).
+- fast1 findings (progress/shots/hero-weapons/c2r1/fast1-*): slab silhouettes read at the game camera for all
+  three; Grudgebrand steel too dark at metal 0.62 → flats metal 0.36 / albedo 216; ax runes too bright → see above;
+  Grudgebrand 3332 tris (notch stations) → hilt 2000 + 3 stations per notch.
+- Pre-existing: `validate-glb --kind weapon` FAILS "blade along +Y" for the Copper Ax (haft reaches -0.497 below
+  the grip, +Y 0.797 < 2.5× that) — it failed the same way before C2; the haft below the main hand is the contract
+  (grip_offhand at -0.34) so the heuristic doesn't fit an axe. Other three GLBs pass.
+- Stage 5 relic (src/levels/stages/stage5/hall.js) re-instances weapon_copperax.glb and sets material.emissive to
+  orange × 0.55: with the new emissive map the teal runes get tinted → told Stages in _coord-C2.md.
+- RELEASE (1024² bakes, fine sculpt): weapon_grudgebrand 2860 tris, dawn/dusk 2356 each, copperax 2889 — all ≤ 3000;
+  validate-glb OK for the sword and sabres, ax only the pre-existing +Y heuristic. Logs blender/out/weapon_*_c2r1_release.log.
+- VERIFIED in the running game (release assets), 0 page/console errors in every capture (RTX 5070 GPU browser):
+  · select-screen close-up progress/shots/hero-weapons/c2r1/rel-select/shot.png — all three weapons now visible as
+    shaped blades/head in the hands (was: Brann needle, Seraphine slivers, Gorrim's axe lost).
+  · game-camera pose sheets rel-poses-{brann,seraphine,gorrim}-game/poses.png (idle f0/f40, light_1 f5/9/14,
+    heavy f9/15/22, jump_attack f6, victory f30): the slab / flared sabre / double-bit silhouettes read in every
+    swing frame at belt scale.
+  · real stage 1 with a bot, 75-frame clips rel-stage1-<hero>/clip.mp4 + sheet.png; clipcheck: freeze 0 · flash 0 ·
+    blank 0 (3-4 "spike" frames each = hits/knockdowns, inspected on the sheets).
+- TRAILS: lengths follow the blades automatically (Trails measures the bbox: len 1.074 vs tip 1.065 for Brann), but
+  the trail axis is the SOCKET +Y while attachToSocket rotates the weapon a constant 16° (Brann, Seraphine) / 19°
+  (Gorrim) off it → trail tip 0.16-0.30 m off the GLB tip node in idle AND mid-swing (probes
+  tools/scenarios/weapon_anchors.mjs, weapon_frame.mjs; data anchors-*/anchors.json, frame-*/frame.json).
+  Pre-existing (not from the rebuild; blade lengths unchanged), Trails.js is VFX-owned → posted the one-line fix
+  (`ref = src`) on _coord-C2.md with the caveat that death_stab_tip.mjs reads tipOf.
+- Not done / next: Dusk is hidden behind Seraphine in idle (her clip, not the weapon); the ram skull reads as a
+  bronze mass except in close-up from the flat side; a sheathed/back-carry pose is not part of this item.
+
+## Wave C2 r2 (iter 2) — board r1 6.0 FAIL → copper, contrast, the pair, stands, trail
+
+Board r1 (Opus 5.67 / Sol 6.17 / Muse 6.0): Copper Ax read pale steel-blue in play; Grudgebrand a flat pale-grey bar;
+Dawn & Dusk never read as a pair (Dusk behind the body); select stands hid every weapon; trail ~17° off the blade.
+References used first: docs/refs/c2/heroes/hero_weapons_in_hand.png (scale/read at the game camera — broad flats,
+strong value separation), hero_weapons_closeups.png (ram-skull guard, copper cheeks + teal knot + steel edge band).
+BEFORE evidence = the board's own frames: progress/qa/board-c2/hero-weapons-r1/{weapons-stage-2x,weapons-select-2x}.png.
+
+- COPPER AX (build_weapon_copper_ax.py): root cause of the blue read was the material, not the palette: the cheeks were
+  metal 0.92 / rough 0.30 copper, i.e. a mirror of the stage-1 purple-blue dusk sky (grazing Fresnel → white/sky), plus
+  40 % verdigris patina keyed on noise AND the 3 cm pale steel edge band. Now: cheeks metal 0.55 / rough 0.42 (stylised
+  painted copper with a warm sheen), palette copper 236/116/52 (more saturated), patina 0.18 and only in real cavities,
+  teal rune paint narrower (3.6 mm, soft 1 mm), edge band ~1.6 cm warm-neutral steel at metal 0.35. Emissive unchanged.
+  VERIFIED with tools/hue_region.mjs (new, generic: mean hue of the bright saturated pixels of a region) on fresh native
+  stage-1 game-camera frames (fast1-stage1-gorrim/frame_0000 + frame_0030, head region): mean hue 19.5° =
+  copper-orange, bins red 92 % / orange 8 % / teal 0 % — the r1 board crop measured 28.6° with 24 % in the teal bin.
+- GRUDGEBRAND (build_weapon_grudgebrand.py): value contrast over detail — flats 230/233/238 at metal 0.30, bevel plane
+  58/62/76 (was 88/92/104), fuller 38/42/56 and wider (0.30 of the half width, depth 0.6; was 112/116/128 @ 0.28),
+  edge line 250/251/253 from |u| 0.94; notches ~2× deeper (1.8-3.2 cm = up to 21 % of the width) on HI and LO; the small
+  skull horns replaced by two BIG spiral ram horns rooted on the crossguard arms (centre ±10.8 cm, R 4.2→1.8 cm, 265°
+  sweep, tube 1.9→0.45 cm, 5 growth ridges) that stick out past the blade edges (to ±16 cm) and curl up beside the blade
+  root; skull 1.35× bigger with 9 mm eye sockets; guard bronze darker/greener (198/136/60, patina 0.45) so it separates
+  from the pale blade. fast1 lesson: a 335° sweep read as two rings, 265° reads as horns.
+- DAWN & DUSK (build_weapon_dawn_dusk.py): Dawn = saturated gold steel 252/198/96 at metal 0.80 / rough 0.38 (a real
+  highlight band in the select torchlight; the C1 r2 "flats must stay ≥ 0.55 rough" note was for the showcase 3.0 key —
+  the select key is 1.2 and nothing clips); Dusk = saturated mid-violet 148/118/226 at metal 0.72 / rough 0.42 with a
+  silver edge (the r1 lilac went grey-pink beside Dawn); Dusk's crescent guard 6.6 → 7.8 cm.
+- POSES (src/anim/clips, mine): Seraphine's guard G_L moved Dusk from trailing behind the left hip (az 165°, hidden by
+  her body from the game camera when facing right) to low-forward (WL [0.34,-0.4,-0.3] dir(-26,-22)) — the violet blade
+  now pokes out ahead of the front thigh in idle/walk; idle f45 key follows. New `select_stand` clip per hero: the select
+  camera sits ~20-33° off each hero's FORWARD axis (probe tools/scenarios/select_camdir.mjs: char-space camera dir
+  Brann [0.96,0.17,0.2], Seraphine [0.92,0.19,0.35], Gorrim [0.96,0.18,-0.21]), so the gameplay guards showed edges.
+  Brann: one-handed, Grudgebrand upright at arm's length on his right, flat to the camera, left fist on the hip (a
+  blade across the chest got pushed vertical over the belly by the blade guard / two-hand lock). Seraphine: Dawn raised
+  on the right, Dusk low on the left, both flats to the camera. Gorrim: haft-up one-handed at his right, bits
+  left-right so the double-bit crescent faces the camera (victory/idle had the bits forward = edge-on).
+- SHARED EDITS (CHANGELOG_SHARED + _coord-C2): src/ui/select3d.js `standClip(h)` (select_stand if the clip set has it,
+  else idle; used at creation and in idle(idx)); src/vfx/Trails.js `const ref = src` (weapon space, not socket space)
+  + the ribbon tip follows the GLB's blade_tip/head_tip node when present (a curved sabre's point is 9.5 cm off the
+  straight axis). tools/scenarios/weapon_anchors.mjs: Brann 3.2 cm, Gorrim 5.0 cm, Dawn 1.6 cm, Dusk 1.6 cm (all < 6;
+  r1 was 16-30 cm). death_stab_tip / charge_glint now get the true tip (told Combat + VFX).
+- NEW TOOLS: tools/crop2x.mjs (2x nearest crops with labels for board evidence), tools/hue_region.mjs,
+  tools/scenarios/weapon_stage_lhh.mjs (stage-1 light-light-heavy 75-frame clip, the board's framing),
+  tools/scenarios/select_camdir.mjs.
+- RELEASE (1024² bakes, fine sculpt, logs blender/out/weapon_*_c2r2_release.log, 0 tracebacks): weapon_copperax 2900
+  tris, grudgebrand 2860, dawn/dusk 2356 each (all ≤ 3000); validate-glb OK for the sword and both sabres, the ax only
+  the pre-existing "+Y" heuristic (haft below the main hand is the contract). Frame/nodes unchanged (tips 1.065 /
+  0.796 / 0.795, grip_offhand -0.14 / -0.34, bit_edge ±0.285).
+- VERIFIED in the running game on the release assets, RTX 5070 GPU browser, 0 pageErrors / 0 consoleErrors in every
+  capture (progress/shots/hero-weapons/c2r2/):
+  · select screen rel-select2/shot.png + weapons-select-2x.png (rel-select = one iteration earlier, same assets): Brann's slab upright at his side with the dark fuller
+    and horned guard, Seraphine's gold Dawn up / violet Dusk low (the pair), Gorrim's copper double-bit beside his helmet
+    with the teal knot facing the camera (r1: thin diagonal / one tan blade / edge-on head).
+  · game-camera pose sheets rel-poses-{brann,seraphine,gorrim}-game/poses.png (side view yaw 90 = the belt-scroll
+    read; idle f0/f40, select_stand, light_1 f5/9/14, heavy f9/15/22, jump_attack f6, victory f30): Dusk now visible
+    ahead of Seraphine in idle; the ax head copper in every tile.
+  · real stage 1, bot, light-light-heavy 75-frame clips rel-stage1-<hero>/{clip.mp4,sheet.png} (tools/scenarios/
+    weapon_stage_lhh.mjs); clipcheck freeze 0 · flash 0 · blank 0 for all three (6-10 "spike" frames = hits /
+    knockdowns, inspected on the sheets). 2x crops crop-stage-{brann,seraphine,gorrim}-2x.png: Grudgebrand shows the
+    dark fuller line, white edge, outline notches and the horned guard at native size; Dusk is a violet sabre in front
+    of Seraphine; the Copper Ax head is copper-orange (hue_region on rel-stage1-gorrim frames 0 / 30: mean hue 19-20°,
+    red+orange bins 100 %, teal 0 %).
+  · trail anchors rel-anchors-*: Brann 3.2 cm, Dawn/Dusk 1.6 cm, Gorrim 4.8 cm (< 6 cm).
+- Machine note: with three stage captures + two Blenders in flight one Gorrim clip lost its WebGL context ("Restoring
+  graphics…" frames) — re-captured alone, clean. Not an asset issue.
+- Not done / next: Gorrim's select stand — the showcase front view (stand-front-gorrim/poses.png) has the ax clear of
+  the body beside his helmet, but in the select set (hero turned 33°, camera on his left) perspective still lays the
+  haft over his chest; the IK would not push the right hand further out (z 0.64 → 0.9 changed nothing), so a torso yaw
+  toward the camera or a set-side yaw tweak (UI's file) is the next lever. The ram skull's face only reads in close-up (the guard silhouette now carries the ram identity);
+  attack mid-swing frames still show edges for 2-3 frames per swing (physically right, trails cover them); a
+  sheathed/back-carry pose is still not part of this item; the stage-5 relic emissive tint FYI to Stages stands.
+
+## Wave C2 r3 (iter 3) — board r2 6.0 FAIL (flat) → silhouette + value at the game camera
+
+Board r2 (Sol 6.5 / Opus 5.83 / Muse 5.8). Credited: copper ax, fuller/white edge, trails on the blades, select poses.
+Gaps: Grudgebrand's ram horns invisible at the game camera (generic longsword); Dawn a flat orange/olive cut-out; blades
+swallowed by the contact flash; Gorrim's select pose edge-on; Gorrim's trail a wide flat ribbon off the haft.
+References: docs/refs/c2/heroes/hero_weapons_closeups.png (ram guard), hero_weapons_in_hand.png (scale / value).
+
+- GRUDGEBRAND HORNS (build_weapon_grudgebrand.py): the r2 horns were bronze on bronze, tube 0.45-1.9 cm (< 2 px) and
+  centred INSIDE the blade width, so they merged with the guard. Now each horn is a thick KERATIN spiral in its own dark
+  'horn' material (umber 50/36/30, pale ridges 172/142/104, matte, dielectric — value contrast against the pale blade and
+  the gold guard), centred fully outside the blade edge (HORN_CX 0.198, R 8.0 → 2.6 cm, tube 4.0 → 1.3 cm, 268° sweep,
+  8 growth-ridge tori, bronze root collar on the guard arm): ~16 cm across × 20 cm tall per side, bounds ±0.291 m. Fast
+  iterations: fast1 (300° sweep, R 6.6) read as closed RINGS at the close camera → fast2 268° open curl → fast3 2×
+  bigger. In the release game-camera frames (rel-poses-brann-game, rel-stage1-brann f8/f12/f44) the guard now shows two
+  dark curled shapes either side of the blade root, ~14-18 px each, also in the 1600×900 select shot. Tri budget
+  unchanged: blade_lo 862 + hilt_lo 2000 = 2862 (hilt_tris 2000 kept; the SDF low-poly keeps the horns at that budget).
+- DAWN = PAINTED GOLD (build_weapon_dawn_dusk.py, --only dawn; Dusk's GLB/textures untouched): the r2 metal 0.80 flats
+  were a mirror of the dusk stage (purple sky / brown ground → olive-orange), the r1 Copper Ax failure again. Now
+  metal 0.45 / rough 0.40 flats (albedo carries the colour), brighter flats 255/212/112, DARKER bevel 96/52/14, a
+  PAINTED warm-white highlight stripe (u 0.20-0.60 on the cutting-edge flat, 255/247/214, glossier, +0.25 metal) and a
+  faint gold emissive (seraphine_dawn_emissive.png, tint 1.0/0.80/0.46 × strength 0.45) on the stripe and the honed edge so
+  the gold stays luminous in dark stages without blooming. Reads as polished gold next to violet Dusk in the select close-up
+  (rel-seraphine-close) and in every stage-1 frame (rel-stage1-seraphine f6/f12/f28/f48).
+- DARK SILHOUETTE RIM (shared, additive, CHANGELOG_SHARED): render/characterLook.js gets a per-material uniform
+  `kEdgeDark` (0 everywhere by default) and, when > 0, multiplies the lit colour by (1 - kEdgeDark) in a pixel-width band
+  just inside the silhouette on EVERY side (not key-gated; same near-camera fade as the lit edge, capped at N·V < 0.4).
+  anim/retarget.js `attachToSocket` → `markEdgeDark()` sets `material.userData.kcaEdgeDark = 0.85` on the four hero weapon
+  GLBs only (name match weapon_grudgebrand|dawn|dusk|copperax); `&edgedark=0` disables it. Same shader text for every
+  character material → 0 new programs. perfbench S1 combat A/B (`--baseline self --base-extra "&edgedark=0"`,
+  progress/shots/hero-weapons/c2r3/perf-edgedark/summary.md): ≈1650 Ti 9.00 vs 8.91 ms, ratio 1.006 [1.001, 1.015],
+  newProg 0 — accepted (+0.09 ms). The contact flash itself is now on the VICTIM (vfx-hitfx r3): in the release contact
+  frames (brann f32, gorrim f8, seraphine f48) the blade / ax head stays visible beside the flash core.
+- GORRIM SELECT STAND (src/anim/clips/hero_gorrim.js select_stand, grip 1, guard 0): the r2 one-handed haft-up stand asked
+  the short arm for 0.9 arm lengths, the IK fell short and laid the haft over the chest. Now the haft is held LEVEL in
+  both hands in front of the belt (C([0.44,-0.30,0.20], dir(80,14), SEL_CAM): haft ⟂ the select camera ray
+  [0.96,0.18,-0.21], bits up/down, the double-bit's broad face squared to the camera, head clear of the body on his right).
+  Probe tools/scenarios/select_pose_probe.mjs: haft char-space [0.17,0.23,0.96], hands 0.35 m apart, stable over 9 s.
+  CAPTURE PITFALL found on the way: a single-shot capture of the select screen (capture.mjs without --frames, i.e. the
+  board's method) renders the LAST-created hero's first frame mid-crossfade from the spawn idle → he shows his gameplay
+  guard, not the stand (every plain select shot this round and, in hindsight, the r2 board's select evidence). Fixed at the
+  source with the smallest additive edit in src/ui/select3d.js: `h.play(standClip(h), { fade: 0, restart: true })` at
+  creation (CHANGELOG_SHARED + _coord-C2). rel-select2/shot.png is a plain single shot after the fix: all three stands.
+- GORRIM TRAIL (src/vfx/Trails.js, additive, CHANGELOG_SHARED): when the weapon GLB has a `bit_edge` node the ribbon runs
+  from the haft at head height (base) to the bit's cutting edge (tip) instead of haft 0.6 → spike ×1.06, so the smear comes
+  off the bit (rel-stage1-gorrim f8: a narrow streak off the bit, not the wide pale fan). `vfx.trails.tipOf` for Gorrim is
+  now the bit edge (charge_glint / death_stab_tip readings move ~0.37 m from the spike). weapon_anchors.mjs accepts
+  bit_edge: rel-anchors Brann 3.2 cm, Dawn/Dusk 1.6 cm, Gorrim 3.8 cm (< 6).
+- RELEASE (1024² bakes, fine sculpt, logs blender/out/weapon_{grudgebrand,dawn}_c2r3_release.log, 0 tracebacks):
+  weapon_grudgebrand 2862 tris, weapon_dawn 2356 (Dusk 2356 / Copper Ax 2900 unchanged from r2); validate-glb OK for both
+  (the ax's pre-existing +Y heuristic note stands). Nodes unchanged (tips 1.065 / 0.796, grip_offhand -0.14).
+- VERIFIED in the running game, RTX 5070 GPU browser, 0 pageErrors / 0 consoleErrors in every capture listed
+  (progress/shots/hero-weapons/c2r3/): rel-select2/shot.png + rel-select2-2x.png (plain single shot); rel-poses-{brann,
+  seraphine,gorrim}-game/poses.png (native 700 px tiles) + *-2x.png crops (idle, select_stand, light_1 f3/f9, heavy f9/f22,
+  victory); rel-stage1-<hero>/{clip.mp4,sheet.png,frame_0000-0074.png} (light-light-heavy, bot) + rel-stage1-<hero>-2x.png
+  (UNFLASHED wind-up / swing / follow-through frames + the contact frame per hero) + *-strip-1.5x.png (16 frames);
+  clipcheck: freeze 0 · flash 0 · blank 0 for all three (6-7 "spike" frames = hits / knockdowns, inspected on the strips);
+  rel-brann-close / rel-seraphine-close (showcase close camera).
+- Machine note: one early stage-1 capture logged a 500 on src/ai/AISystem.js (another team mid-save; retried clean), and the
+  capture slots were full for minutes at a time — nothing of ours left running.
+- Not done / next: the horns are dark curls at 1600×900 but their ridges only read in close-up; Dawn's emissive is faint by
+  design (a brighter sun-glow would fight the hit flash); a sheathed/back-carry pose is still not part of this item; the
+  stage-5 relic emissive FYI to Stages stands; the single-shot capture pitfall may affect other teams' select evidence.
+
+## Wave C2 r4 (iter 4) — board r3 5.83 FAIL (flat 6.0 / 6.0 / 5.83) → STRUCTURE: scale-up, Dawn flat-to-camera, trail at contact
+
+Board r3 (Astra 6.42 / Opus 5.83 / Muse 5.0): the select screen reads, but IN PLAY the weapons were too small/thin for
+any detail to matter; Dawn turned edge-on to a 1-2 px line; Grudgebrand's horns tan 10 px curls on the wrist + barber-pole
+banding; Gorrim's trail a detached blue streak; copper flat salmon. Reference used: docs/refs/c2/heroes/hero_weapons_in_hand.png
+(blades ~1/2-2/3 of the hero, broad faces to the camera). BEFORE evidence = my own r3-asset stage probes
+(progress/shots/hero-weapons/c2r4/base-probe-*/) + the r3 board frames.
+
+- NEW PROBES (tools/scenarios/): `weapon_read_probe.mjs` = the board's stage-1 light-light-heavy run measured every frame
+  (flat-to-camera = |dot(weapon +Z, view)|, projected blade width/length px, hero px, and for the Copper Ax the newest trail
+  sample vs the bit_edge node in m/px + the ribbon self-mask visibility); `weapon_facing.mjs` = deterministic version on the
+  hero showcase with the GAME camera at yaw 90 (every attack clip tick by tick, per weapon). `tools/weapon_crops.mjs` picks
+  unflashed windup/swing, contact and follow-through frames from a probe run and writes native copies + 2x strips.
+- 1. SCALE-UP (Blender, visual only; grip/offhand nodes, haft and hit volumes untouched — hits are move-def boxes):
+  Grudgebrand blade 1.5x wider (22.5-23.7 cm), 1.2x longer (tip 1.065 → 1.265 m = 65 % of Brann), 1.23x thicker, guard 37 →
+  43 cm, langet wider; Dawn & Dusk 1.5x wider (12 → 16.5 cm at the yelman), 1.2x longer (tip 0.796 → 0.936 = 53 % of
+  Seraphine), 1.25x thicker, sagitta 11.2 cm, sun disc 1.3x (R 4.0 cm, rays to 6 cm), crescent 7.8 → 9.8 cm, moon boss 1.25x;
+  Copper Ax head: bit reach 0.285 → 0.36 (72 cm across = 52 % of Gorrim), beard span 1.2x, taller eye block, knotwork 1.2x.
+  src/anim/profiles.js blade R: brann 1.06 → 1.26, seraphine 0.84 → 1.0 (blade-vs-body guard only). Trails measure the
+  bbox/nodes so the ribbons follow. Game camera, stage 1 (probe, R hand): Grudgebrand grip→tip 112 → 134 px; sabres
+  72 → 87 px long and 16 → 25-27 px wide mid-blade in the swing; ax head 61 → 77 px across.
+- 2. DAWN EDGE-ON = the CLIPS (src/anim/clips/hero_seraphine.js, mine): `W(at, blade, flat)`'s third vector was [0, 1, x]
+  (flat UP = the edge toward the camera) on every cut, the run carry and the kick. Now [0, 0.3, ±1] (flat to the camera side)
+  wherever the blade is not along ±Z; the light_1/light_2 follow-through swings to az ±58 instead of ±84 with a pure side
+  flat; the pirouette keys (blades out along chest ±Z while the pelvis turns 360°) use a chest-FORWARD flat so the blade
+  that the turn brings into the screen plane shows its face (light_3's own contact frames were a 7-10 px line). Measured:
+  stage probe Dawn flat-to-camera over attack frames 0.32 → 0.63 (min width 2.6 → 21 px, edge-on frames 10/16 → 2/16);
+  deterministic facing probe (rel-facing-seraphine): Dawn mean 0.955 / Dusk 0.77 over 526 in-plane ticks, edge-on 4 / 3
+  ticks (all inside the spins), light_1 0.956, heavy 0.925, run_attack 0.971, run 0.993.
+  Dawn material (build_weapon_dawn_dusk.py): INVERTED — dark burnished-gold face (150/94/34, metal 0.38 / rough 0.5),
+  BRIGHT saturated-gold bevel planes 0.34 of the half width (242/176/56, glossier), warm-white honed edge, a soft mid-gold
+  stripe on the face; the faint emissive moved to bevel + edge (the r3 bright face went cream on select / olive in play).
+  fast1 at 255/204/96 + 0.55 bevel emissive went cream again → fast2/release values above. Dusk: scale only.
+- 3. GRUDGEBRAND HORNS (build_weapon_grudgebrand.py): NEAR-BLACK keratin (22/16/14, ridges 0.22 mix of 118/90/62, glossier
+  so the stage key gives one warm rim), R 9.2 → 10.2 cm, tube 4.6 → 5.6 cm, centred 24.5 cm out and 9.5 cm higher than r3
+  so the curl rises beside the blade root instead of sitting on the fist (fast1 at tube 4.6 was still thin). Value structure
+  simplified for 15-20 px: ONE narrow dark fuller line (0.20 of the half width, was 0.30), MID-dark bevel (118/124/140, was
+  58/62/76) and the white edge line on the 1.5x slab — the five 2-px alternating bands ("barber-pole") are gone
+  (rel-brann-strip-2x.png: a bright slab with a single dark spine, two dark curls at the guard).
+- 4. GORRIM TRAIL — root cause found with the per-frame probe: the newest ribbon sample sits on the bit_edge node at
+  4 px in EVERY emitting frame (so r3's anchoring was right) EXCEPT during hitstop: 0.46 m / 51 px. The heavy's strike key
+  is one tick after the windup key (the head moves ~0.8 m in a single tick) and the contact tick starts hitstop BEFORE that
+  pose is sampled, so the frozen ribbon was the stale windup arc up behind the helm — Opus's "separate blue laser".
+  src/vfx/Trails.js (additive, CHANGELOG_SHARED): on the first frozen frame an emitting ribbon gets one final sample at the
+  current tip when it moved > 5 cm (`frozenSampled` latch); the copperax style gets `color: ['#ffd2a0', '#4aa8ff']`
+  (copper head → storm tail). After: trail tip vs bit_edge during hitstop 4.3-4.7 px (dist_m_max 0.0435 over 11 emitting
+  frames), the ribbon runs from the windup down to the bit at the contact frame (rel-gorrim-strip-2x.png f18).
+- 5. COPPER (build_weapon_copper_ax.py p_copper): a value GRADIENT across each cheek — burnished deep copper near the eye
+  (108/40/18 at 0.74), polished bright copper toward the honed edge, a painted specular band at 2/3 of the reach, hotter
+  ridge highlights, patina 0.18 → 0.34 and darker (40/110/92) in the cavities only, base copper 236/116/52 → 202/90/36
+  (fast1/fast2 were still salmon under the stage key). rel-gorrim vs base crops: dark inner / bright outer cheeks instead
+  of a flat orange card.
+- RELEASE (1024² bakes, fine sculpt; logs blender/out/weapon_{grudgebrand,dawn_dusk,copperax}_c2r4_release.log, 0
+  tracebacks): weapon_grudgebrand 2862 tris (blade 862 + hilt 2000), weapon_dawn / weapon_dusk 2356, weapon_copperax 2900
+  (all ≤ 3000). validate-glb --kind weapon: sword + both sabres OK; the ax only the pre-existing "+Y" heuristic (haft below
+  the main hand is the contract). Nodes: blade_tip 1.265 / 0.936 (x -0.112), bit_edge (0, 0.56, ±0.36) [glTF], grip_offhand
+  -0.14 / -0.34 unchanged. Anchors (rel-anchors-*): Brann 3.8 cm, Dawn / Dusk 1.9 cm, Gorrim 4.0 cm (< 6).
+- PERF (perfbench --dev, S1 combat, gorrim; perf-before / perf-after summary.md): ≈1650 Ti 8.33 → 7.76 ms (same build
+  noise), 160 calls / 893 k tris / passPx 7.69 / 1 new program both — the scale-up adds no GPU cost (same tri counts).
+- VERIFIED in the running game, RTX 5070 GPU browser, 0 pageErrors / 0 consoleErrors in every capture listed
+  (progress/shots/hero-weapons/c2r4/): rel-select/shot.png (plain single shot: Grudgebrand slab + dark horn curls, gold Dawn
+  / violet Dusk, copper ax); rel-{brann,seraphine,gorrim}-close/shot.png; rel-stage1-<hero>/{clip.mp4,sheet.png,
+  frame_*.png} (light-light-heavy, bot) clipcheck freeze 0 · flash 0 · blank 0 (6 / 9 / 6 spikes = hits / knockdowns);
+  rel-<hero>-{windup,swing,contact,follow}-native.png (1600×900, unflashed swing + contact) + rel-<hero>-strip-2x.png;
+  r3-vs-r4-game-camera-2x.png (the r3 board's own crops beside r4 at 2x); probe data rel-probe-<hero>/probe.json,
+  rel-facing-seraphine/facing.json (+ worst_<clip>.png), base-probe-*/ (r3 assets, same probe).
+- death_stab_tip.mjs (stage=test): Gorrim 8/8; Brann and Seraphine fail only the 'down' (OTG) run — "hit null", Seraphine
+  overshoots the lying foe by 2.4 m; the 'stand' runs pass. Not a weapon input (hits are move-def boxes; tipOf is only read
+  by charge_glint) → FYI to Combat on _coord-C2.md.
+- Machine notes: capture slots were saturated for long stretches; two of my stage captures hung for 30+ min with no
+  frames and were killed by PID and re-run clean; the stage-1 'seraphine' run is bot-dependent (one seed had her chaining
+  into light_3 and getting hit) — the deterministic facing probe is the number to trust for orientation.
+- Not done / next: the ax head's beard tips now reach z 0.82 (above the 0.795 spike; head_tip node unchanged); Dawn is
+  gold-tan rather than saturated gold under the warm stage key (a cooler rim or a touch more saturation in the bevel is the
+  next lever); the horns read as two dark curls at the game camera but their ridges only in close-up; a sheathed/back-carry
+  pose is still not part of this item; the stage-5 relic (re-instances weapon_copperax.glb) now gets the bigger head —
+  Stages may want to re-check the altar framing.

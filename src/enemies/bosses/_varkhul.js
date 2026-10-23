@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { fxSystem, cape } from './_fx.js';
 import { reportError } from '../../core/log.js';
+import { revealCam, introStandoff } from './_camera.js';
 
 function envOf(g) {
   const reg = typeof window !== 'undefined' && window.__KCA && window.__KCA.registry && window.__KCA.registry.stage4;
@@ -80,9 +81,12 @@ export function varkhulScript() {
       if (t === 1) {
         if (env && env.sp && typeof env.sp.openInner === 'function') try { env.sp.openInner(); } catch (e) { reportError('stage4.openInner', e); }
         if (env && env.storm && typeof env.storm.strike === 'function') try { env.storm.strike(); } catch (e) { reportError('stage4.strike', e); }
-        if (g.cameraRig && g.cameraRig.drama) cam = g.cameraRig.drama({ focus: b, distance: 11, height: 3.0, fov: 30, lookHeight: b.height * 0.5, in: 0.6, hold: null, priority: 4 });
+        // C2 r12: the shared reveal camera (_camera.js revealCam — heroes framed with him, feet clear of the card)
+        if (/[?&]bossreveal=0/.test(typeof location !== 'undefined' ? location.search : '')) { if (g.cameraRig && g.cameraRig.drama) cam = g.cameraRig.drama({ focus: b, distance: 11, height: 3.0, fov: 30, lookHeight: b.height * 0.5, in: 0.6, hold: null, priority: 4 }); }
+        else cam = revealCam(b, { yaw: 8, fill: 0.46, lift: 0.1 });   // crest + flail spin rise well over his 3.15 m
         b.view.visible = true;
       }
+      if (cam && cam.tick) { cam.tick(t); introStandoff(b, t, 3.2); }
       // stride out from the gate to the fighting spot
       if (!strode) {
         const dx = b.homeX - b.pos.x;

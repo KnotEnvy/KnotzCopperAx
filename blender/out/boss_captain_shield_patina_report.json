@@ -1,0 +1,44 @@
+{
+  "asset": "boss_captain_shield_patina",
+  "tris": 3400,
+  "uv_fill": 0.4518294261686745,
+  "geom_qa": {
+    "components": 1,
+    "smallest_component_verts": 1682,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "flipped_edges": 0,
+    "degenerate_faces": 0,
+    "signed_volume_m3": 0.04332,
+    "validate_repaired": false
+  },
+  "seconds": 107.63758301734924,
+  "mb": 0.796804,
+  "nodes": {
+    "grip_shield": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "face_centre": [
+      0.127,
+      0.0,
+      0.0
+    ],
+    "shield_top": [
+      0.11499999999999999,
+      0.0,
+      0.75
+    ],
+    "shield_bottom": [
+      0.11499999999999999,
+      0.0,
+      -0.8
+    ],
+    "arm_strap": [
+      0.029999999999999957,
+      0.0,
+      -0.22
+    ]
+  }
+}

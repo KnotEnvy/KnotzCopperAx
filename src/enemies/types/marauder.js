@@ -7,7 +7,9 @@ export default {
   id: 'marauder',
   name: 'Ashen Marauder',
   asset: 'enemy_marauder',
-  height: 1.86,
+  height: 1.75,       // C2 r7: = the untiered/straw GLB (manifest scale 0.94 on the 1.86 m body); tiers override
+  hurtHeight: 1.77,   // C2 r7: gameplay hurtbox unchanged (= the old 0.95 x 1.86) for every rank; the per-tier `height`
+               //   below is visual only (anchors / bars / FX follow the rank's size)
   hp: 34,
   speed: 2.5,
   radius: 0.37,
@@ -52,10 +54,12 @@ export default {
     },
   },
   tiers: {
-    straw: { asset: 'enemy_marauder_straw', weapon: 'club', hp: 26, palette: { cloth: '#8b7f4a' }, ai: { aggression: 0.42, moveset: ['swing', 'smash'], smashBias: 0.15, feint: 0.04, cooldown: [44, 92] }, damageMul: 0.85 },
-    rust: { asset: 'enemy_marauder_rust', weapon: 'mace', hp: 40, palette: { cloth: '#8a3f22', armor: '#6b2d18' }, ai: { aggression: 0.62, reaction: 12, moveset: ['jab', 'swing', 'smash'] } },
-    violet: { asset: 'enemy_marauder_violet', weapon: 'mace', hp: 52, speed: 2.8, palette: { cloth: '#553070', armor: '#3a2250' }, ai: { aggression: 0.72, reaction: 10, moveset: ['jab', 'swing', 'smash', 'dash'], dash: 0.3, feint: 0.16 }, damageMul: 1.1 },
-    iron: { asset: 'enemy_marauder_iron', weapon: 'mace', hp: 70, palette: { cloth: '#50545c', armor: '#3a3e46' }, style: { hair: 'none', helm: 'cap', armor: 'plate', bracers: 'metal', pants: true, pauldron: 'both' }, ai: { aggression: 0.82, reaction: 8, moveset: ['jab', 'swing', 'smash', 'dash'], dash: 0.4, smashBias: 0.35, feint: 0.18, cooldown: [30, 70] }, damageMul: 1.25 },
+    // C2 r7: per-tier `height` = body height x the manifest root scale (straw 0.94 / rust 1 / violet 1.05 / iron 1.11) so
+    // anchors / bars / FX follow the rank's size (gameplay hurtbox stays hurtHeight 1.77)
+    straw: { asset: 'enemy_marauder_straw', height: 1.75, weapon: 'club', hp: 26, palette: { cloth: '#8b7f4a' }, ai: { aggression: 0.42, moveset: ['swing', 'smash'], smashBias: 0.15, feint: 0.04, cooldown: [44, 92] }, damageMul: 0.85 },
+    rust: { asset: 'enemy_marauder_rust', height: 1.86, weapon: 'mace', hp: 40, palette: { cloth: '#8a3f22', armor: '#6b2d18' }, ai: { aggression: 0.62, reaction: 12, moveset: ['jab', 'swing', 'smash'] } },
+    violet: { asset: 'enemy_marauder_violet', height: 1.95, weapon: 'mace', hp: 52, speed: 2.8, palette: { cloth: '#553070', armor: '#3a2250' }, ai: { aggression: 0.72, reaction: 10, moveset: ['jab', 'swing', 'smash', 'dash'], dash: 0.3, feint: 0.16 }, damageMul: 1.1 },
+    iron: { asset: 'enemy_marauder_iron', height: 2.06, weapon: 'mace', hp: 70, palette: { cloth: '#50545c', armor: '#3a3e46' }, style: { hair: 'none', helm: 'cap', armor: 'plate', bracers: 'metal', pants: true, pauldron: 'both' }, ai: { aggression: 0.82, reaction: 8, moveset: ['jab', 'swing', 'smash', 'dash'], dash: 0.4, smashBias: 0.35, feint: 0.18, cooldown: [30, 70] }, damageMul: 1.25 },
   },
   score: { hit: 10, ko: 200 },
 };

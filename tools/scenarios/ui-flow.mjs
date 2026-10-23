@@ -128,7 +128,10 @@ export default async (api) => {
   await api.advance(600); await shotOv('10_gameover');
   ok('→ ranking (YOUR STRENGTH / CLASS)', await until(async () => (await flow()) === 'ranking', 12000), await flow());
   await until(() => E(() => { const c = document.querySelector('.kca-rank .cur'); return !!c && c.dataset.arrived === '1'; }), 6000, 200);
-  await walk(300); await shotOv('11_ranking');
+  await walk(2200);                                   // C2 r12: let the GAME OVER card / fade finish before the ledger is judged
+  const veil = await E(() => [[800, 450], [300, 120], [1300, 800], [120, 450]].map(([x, y]) => { const e = document.elementFromPoint(x, y); const cs = e ? getComputedStyle(e.closest('.kca-rank') || e) : null; return { in: !!(e && e.closest('.kca-rank')), op: cs ? cs.opacity : null }; }));
+  ok('ranking ledger is not veiled by another full-screen layer (GAME OVER dim / fade) when judged', veil.every((v) => v.in && Number(v.op) > 0.97), veil);
+  await shotOv('11_ranking');
   // C2 r11: the sword cursor must point at the awarded class (r10 caught it beside row A while the highlight and caption said F).
   const aim = await E(() => {
     const c = document.querySelector('.kca-rank .cur'), r = document.querySelector('.kca-ladder tr.me'), v = document.querySelector('.kca-rank .verdict b');

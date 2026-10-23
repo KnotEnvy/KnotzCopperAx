@@ -33,18 +33,19 @@ function roadTile() {
     const ca = Math.cos(angle), sa = Math.sin(angle), R = Math.ceil(Math.max(rx, ry) + 2);
     for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
       const u = (dx * ca + dy * sa) / rx, v = (-dx * sa + dy * ca) / ry;
-      const d = kind === 1 ? Math.max(Math.abs(u + .09 * Math.sin(v * 8)), Math.abs(v) / Math.max(.12, .83 - .48 * u + .17 * Math.sin(u * 13 + cx))) : Math.hypot(u, v);
+      const d = kind === 1 ? Math.max(Math.abs(u + .09 * Math.sin(v * 8)), Math.abs(v) / Math.max(.12, .83 - .48 * u + .17 * Math.sin(u * 13 + cx)))
+        : kind === 0 ? Math.max(Math.abs(u*.84+v*.27), Math.abs(v*.92-u*.15), Math.abs(u-v)*.68) : Math.hypot(u, v);
       if (d > 1) continue;
       const k = (wrap(Math.round(cy) + dy) * N + wrap(Math.round(cx) + dx)) * 4;
       const edge = Math.min(1, (1 - d) * 8), raised = Math.sqrt(Math.max(0, 1 - d * d));
-      const tone = kind === 1 ? .20 + .13 * (u > .1) : kind === 2 ? .25 : .40 + .12 * (u + v < -.1);
+      const tone = kind === 1 ? .20 + .13 * (u > .1) : kind === 2 ? .25 : .31 + .22 * (u + v < -.1) + .11*Math.sin(cx*7+cy*3);
       data[k] += (tone - data[k]) * edge;
       data[k + 1] += ((kind === 2 ? .24 : .43 + raised * .4) - data[k + 1]) * edge;
       data[k + 2] *= 1 - edge * .75;
       if (kind === 1 && rx > 11 && Math.abs(v) < .11 && u > -.7 && u < .45) data[k + 3] = .85;
     }
   };
-  for (let i = 0; i < 650; i++) {
+  for (let i = 0; i < 390; i++) {
     const char = i % 23 === 0, r = 1.2 + Math.pow(rng.next(), 2) * (char ? 13 : 5);
     stamp(rng.next() * N, rng.next() * N, r, char ? 1.2 + rng.next() * 2 : r * (.45 + rng.next() * .4), rng.next() * 6.28, char ? 1 : 0);
   }
@@ -66,7 +67,7 @@ function roadTile() {
   tex.name = 'stage1-packed-earth-char-ash-relief';
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.magFilter = THREE.LinearFilter; tex.anisotropy = 8; tex.needsUpdate = true;
+  tex.magFilter = THREE.LinearFilter; tex.anisotropy = 1; tex.needsUpdate = true;
   return tex;
 }
 
@@ -92,18 +93,22 @@ uniform sampler2D s1Zones;
 vec4 s1Soil; float s1Reflectance; float s1Ash;`)
       .replace('deb * 0.8 * kgRoad', 'deb * 0.22 * kgRoad')
       .replace('deb * 0.6 * (1.0 - kgRoad)', 'deb * 0.20 * (1.0 - kgRoad)')
+      .replace('kgRut = exp(-rutD * rutD / 0.07) * kgRoad;',
+        'kgRut = exp(-rutD * rutD / 0.07) * kgRoad * smoothstep(.30,.67,nF.r*.7+nM.b*.3);')
+      .replace('crown * 0.45', 'crown * 0.20 * smoothstep(.3,.7,nF.r)')
       .replace('diffuseColor.rgb *= col;', `
   s1Soil = texture2D(s1SoilMap, p / 8.0);
   vec4 soilWide = texture2D(s1SoilMap, mat2(0.8, -0.6, 0.6, 0.8) * p / 19.7 + 0.37);
   // Relief and pigment continue through the bounced firelight, rather than
   // disappearing underneath an unmodulated emissive wash.
   s1Reflectance = clamp((s1Soil.r * 1.85 - 0.25) * (0.65 + soilWide.r * 0.65), 0.07, 1.35);
-  float track = exp(-pow(abs(p.y - 0.1 + sin(p.x * .23) * .19) - .86, 2.0) / .035);
+  float rutBreak = smoothstep(.29,.62,soilWide.b*.55+soilWide.r*.72);
+  float track = exp(-pow(abs(p.y - 0.1 + sin(p.x * .23) * .19 + (soilWide.r-.5)*.65) - .86, 2.0) / .045) * rutBreak;
   s1Reflectance *= 1.0 - track * .48;
   vec4 zone = texture2D(s1Zones, (p + vec2(40.,28.)) / vec2(150.,46.));
   s1Ash = zone.g * (1.0 - zone.b*.75);
   // Quiet packed wheel bed, cool windblown ash and deeply scorched verge islands.
-  float furrow = exp(-pow(p.y - 2.5 - sin(p.x*.29)*.17, 2.)/.024);
+  float furrow = exp(-pow(p.y - 2.5 - sin(p.x*.29)*.17 - (soilWide.r-.5)*.7, 2.)/.035) * rutBreak;
   s1Reflectance *= (1.0 - zone.b * .69) * (1.0 - furrow * .45);
   col = mix(col, vec3(.105,.086,.072), zone.r * .55);
   col = mix(col, vec3(.15,.15,.165), zone.g * .72);
@@ -114,6 +119,6 @@ vec4 s1Soil; float s1Reflectance; float s1Ash;`)
   kgH += s1Soil.g * .07 - track * .045;
   diffuseColor.rgb *= col;`);
   };
-  material.customProgramCacheKey = () => key.call(material) + '|s1RoadDetail-r10';
+  material.customProgramCacheKey = () => key.call(material) + '|s1RoadDetail-r12';
   material.addEventListener('dispose', () => { tex.dispose(); zones.dispose(); });
 }

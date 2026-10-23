@@ -1,0 +1,39 @@
+{
+ "seat": "muse",
+ "item": "enemies-art-3",
+ "round": 5,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 8,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 7
+ },
+ "avg": 7.0,
+ "blind_tiles": {
+  "A": {
+   "score": 7,
+   "note": "Cohesive torchlit 3D diorama; small soft figures."
+  },
+  "B": {
+   "score": 5,
+   "note": "Classic silhouettes, flat print."
+  },
+  "C": {
+   "score": 8,
+   "note": "Crisp stylized 3D."
+  }
+ },
+ "blind_result": "ours (A) below C, above B",
+ "largest_gap": "The crown serpent does not read as a cobra at 1x game camera: a thin pale loop/plume over the crown with no head or flared-hood silhouette; serpent-cult signature comes only from the spear. Fixed = thicker rising serpent with a readable cobra head + flared hood profile from the side camera, verified at 1x.",
+ "secondary_notes": [
+  "Stiff walk unchanged.",
+  "Faces hard/masculine up close.",
+  "Capes static."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/enemies-art-3-r5/fresh/viper_crest_profile_2x.png"
+ ]
+}

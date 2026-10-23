@@ -123,20 +123,21 @@ def spiked():
     for (x, y) in radial(4):                            # steel langets
         S.add(RoundBox(V(x * 0.024, y * 0.024, 0.43), V(0.003, 0.003, 0.08), None, r=0.002), 0.002, mat="steel")
     hc = V(0, 0, 0.6)
-    S.add(Sphere(hc, 0.072), 0.004, mat="steel")
-    S.add(Torus(hc, 0.071, 0.007), 0.003, mat="steel")
+    HR = 0.088                     # C2 r7: the iron rank's head is the biggest weapon in the lineup (was 0.072)
+    S.add(Sphere(hc, HR), 0.004, mat="steel")
+    S.add(Torus(hc, HR - 0.001, 0.008), 0.003, mat="steel")
     dirs = []
     for ring, (dz, n, ph) in enumerate(((0.55, 5, 0.0), (0.0, 6, 0.5), (-0.55, 3, 0.2))):
         for (x, y) in radial(n, ph):
             dirs.append(norm(V(x, y, dz)))
     dirs.append(V(0, 0, 1))
     for d in dirs:
-        L = 0.07 if d[2] < 0.99 else 0.085
-        S.add(RoundCone(hc + d * 0.06, hc + d * (0.072 + L), 0.017, 0.0022), 0.004, mat="steel")
+        L = 0.08 if d[2] < 0.99 else 0.095
+        S.add(RoundCone(hc + d * (HR - 0.012), hc + d * (HR + L), 0.02, 0.0024), 0.004, mat="steel")
     S.add(RoundCone(V(0, 0, 0.5), V(0, 0, 0.535), 0.026, 0.034), 0.003, mat="steel")
     S.add(Sphere(V(0, 0, BOT - 0.018), 0.028), 0.008, mat="steel")
     grip_wrap(S, 0.023, -0.11, 0.11, "leather_dark")
-    return S, 0.6 + 0.072 + 0.085, None
+    return S, 0.6 + HR + 0.095, None
 
 
 WEAPONS = {"club": ("weapon_club", club, 1500), "mace": ("weapon_mace", mace, 1700),
@@ -168,9 +169,9 @@ def p_iron(c, pal):
 def p_steel(c, pal):
     n1 = c.noise(40.0, 2, 93)
     rgb = np.tile(pal["steel"], (c.n, 1)) * (1.0 + 0.06 * n1)[:, None]
-    rgb = shaders.mix(rgb, shaders.srgb(240, 242, 246), 0.5 * c.ridge)
-    rgb = shaders.mix(rgb, rgb * 0.5, 0.6 * c.cav)
-    return shaders.out(c.n, rgb, np.clip(0.26 + 0.08 * n1, 0.1, 0.6), 0.8)
+    rgb = shaders.mix(rgb, shaders.srgb(225, 228, 234), 0.7 * shaders.smooth01(c.ridge, 0.05, 0.4))
+    rgb = shaders.mix(rgb, rgb * 0.4, 0.6 * c.cav)
+    return shaders.out(c.n, rgb, np.clip(0.26 + 0.08 * n1, 0.1, 0.6), 0.85)
 
 
 def p_cloth(c, pal):
@@ -189,7 +190,7 @@ PALS = {
     "flanged": dict(wood=shaders.srgb(54, 36, 30), iron=shaders.srgb(70, 66, 80), iron_hi=shaders.srgb(170, 166, 186),
                     rust=shaders.srgb(70, 44, 60), rust_amt=0.35, cloth=shaders.srgb(96, 36, 142),
                     steel=shaders.srgb(180, 182, 188)),
-    "spiked": dict(wood=shaders.srgb(60, 42, 32), steel=shaders.srgb(200, 204, 212), iron=shaders.srgb(90, 92, 98),
+    "spiked": dict(wood=shaders.srgb(60, 42, 32), steel=shaders.srgb(66, 69, 78), iron=shaders.srgb(70, 72, 78),  # C2 r7 gunmetal
                    iron_hi=shaders.srgb(200, 200, 206), rust=shaders.srgb(90, 60, 42), rust_amt=0.2,
                    leather_dark=shaders.srgb(36, 26, 20)),
 }

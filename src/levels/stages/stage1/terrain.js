@@ -2,6 +2,7 @@
 // bank in front), shaded by the shared painterly ground material with a rutted, puddled dirt road along X.
 import * as THREE from 'three';
 import * as M from '../../../render/materials.js';
+import { shared } from '../../../render/shaderlib.js';
 import { smooth, fbm2 } from './geo.js';
 import { groundFirelight } from './firelight.js';
 import { roadDetail } from './roadDetail.js';
@@ -34,15 +35,38 @@ export function buildTerrain(ctx, huts = [], rocks = []) {
     p.setXYZ(i, x, terrainH(x, z), z);
   }
   g.computeVertexNormals();
-  const mat = M.ground({
+  let mat = M.ground({
     road: { z: ROAD.z, halfWidth: ROAD.halfWidth, soft: 0.5, rut: 0.78 },
     // Cool charred albedo remains under the r6 baked firelight/ash reflection.
     // Lower bump avoids the old repeated fine ridges sparkling at game distance.
     roadColor: '#4a4751', rutColor: '#23212a', field: '#322f33', field2: '#3b3836', verge: '#5a5450', burnt: '#151318',
     puddles: 0.65, burn: 1, embers: 1, emberIntensity: 3.2, bump: 0.28,
   });
+  // Dry ash/packed soil has negligible specular response. Preserve the authored
+  // pigment, derivative relief, shadow and irradiance code with diffuse lighting;
+  // avoid evaluating the metallic BRDF/IBL across half the screen every frame.
+  // The URL switch keeps a same-build visual/perf control for this stage only.
+  if (new URLSearchParams(location.search).get('s1DiffuseSoil') !== '0') {
+    const source = mat;
+    mat = new THREE.MeshLambertMaterial({color:0xffffff});
+    mat.onBeforeCompile = source.onBeforeCompile;
+    mat.customProgramCacheKey = () => source.customProgramCacheKey() + '|s1DiffuseSoil';
+    source.dispose();
+  }
   roadDetail(mat);
   groundFirelight(mat, huts, rocks);
+  // Each ground fragment sampled the shared noise atlas at many scales with
+  // four-way anisotropy. The shader already fades subpixel detail with fwidth;
+  // trilinear mips suffice for this low-contrast soil noise. Keep the clone local.
+  const noise = shared.uNoise.value.clone();
+  noise.anisotropy = new URLSearchParams(location.search).get('s1SoilAniso') === '4' ? 4 : 1;
+  noise.needsUpdate = true;
+  const compile = mat.onBeforeCompile;
+  mat.onBeforeCompile = (shader, renderer) => {
+    compile.call(mat, shader, renderer);
+    shader.uniforms.kNoise = {value:noise};
+  };
+  mat.addEventListener('dispose', () => noise.dispose());
   const mesh = new THREE.Mesh(g, mat);
   mesh.receiveShadow = true;
   mesh.name = 'terrain';

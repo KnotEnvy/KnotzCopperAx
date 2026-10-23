@@ -192,13 +192,19 @@ export class UI {
       if (t > life) { this._card.remove(); this._card = null; if (this._veil) this._veil.classList.remove('on'); }
     }
     if (this._boss) this._syncBoss(frameDt);
+    if (this._veil) {      // C2 r12: eased on the UI clock (the CSS opacity transition ran on wall time, so frame-stepped captures caught the GAME OVER veil half-faded over the ranking ledger)
+      const goal = this._veil.classList.contains('on') ? 1 : 0;
+      this._vk = (this._vk || 0) + (goal - (this._vk || 0)) * Math.min(1, frameDt * 4);
+      if (Math.abs(goal - this._vk) < 0.01) this._vk = goal;
+      this._veil.style.opacity = this._vk.toFixed(3);
+    }
   }
 
   clearStage() {
     this.go(false); this.demo(false);
     if (this._card) { this._card.remove(); this._card = null; }
     if (this._boss) { this._boss.remove(); this._boss = null; }
-    if (this._veil) this._veil.classList.remove('on');
+    if (this._veil) { this._veil.classList.remove('on'); this._vk = 0; this._veil.style.opacity = '0'; }
     if (this.hud && this.hud.trackBoss) this.hud.trackBoss(null);
   }
 }

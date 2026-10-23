@@ -623,3 +623,191 @@ N=3 $N tools/capture.mjs --url "/?mode=stage&stage=5&p1=brann&p2=gorrim&bot=1&sc
 $N tools/capture.mjs --url "/?mode=stage&stage=5&p1=brann&p2=gorrim&bot=1&screen=2" --scenario tools/scenarios/boss_newprograms.mjs --out $O/progs_s5 --warm 0
 $N tools/perfbench.mjs --baseline self --base-extra "&capelook=0" --stages 4,5 --phases boss --samples 14 --out $O/perf_self
 ```
+
+## Wave C2 r12
+Board C2 r11 = 6.75 FAIL (Sol 7.33 / Fable 6.83 / Muse 6.5). Credited: the five silhouettes are distinct. List: Morvane
+reveal, name banners over the bosses, witchfire smear, flat capes, Brute Brothers overlap + hand, Varkhul/Morvane same
+body volume; wire the Captain's tower shield when Enemy Art lands it (landed this round).
+
+New probe: `tools/scenarios/boss_intro_full.mjs` — clip from the boss-wave spawn through the WHOLE intro (the board's
+intro-only.mjs starts at the reveal event) + per-tick `intro_probe.json` / `intro_summary.json`: card band rect + opacity,
+`cover` = card∩boss-box / boss-box area, heroes cut by the frame edge, max camera step per tick, boss yaw toward the
+camera (0 = profile). `tmp/bosses12/tl.mjs` prints the timeline.
+
+**Checkpoint A (s5 reveal, card, Brutes, proportions, capes — in progress).**
+- Baseline s5 (`progress/shots/bosses/c2r12/before/intro_s5`): card over 53 % of Morvane's box on average (max 83 %),
+  heroes cut in 77 of the 85 card ticks, **5.4 m one-tick camera jump** at the reveal = `cameraRig.punch(0.6, 10)`
+  (distance × 0.4 for a frame), yaw toward camera 18° throughout (the fight's cheatYaw), heroes walk into his body.
+- Morvane reveal (`_morvane.js`): `revealCam(b)` = a priority-4 drama whose focus/distance follow the boss AND every hero
+  each tick (all inside 90 % of the width, centre biased 40 % toward him), 24° lens from further back (a hero 3 m nearer
+  the lens read 1.6× his size on the old 30° shot), orbit 12° toward the heroes' side, blends in 0.75 s / out 0.6 s.
+  He turns from 18° to 38° toward the camera (cheatYaw 0.32 → 0.66 rad) while he rises (t96-140), eases back after the
+  intro. New clips (anim/clips/boss_morvane_stance.js): `intro_rise` (deep crouch out of the pile, claw dragging) and
+  `intro_reveal` (t138: helm and chest come up, witchfire claw thrust out at head height on the camera side, axe lifted
+  off the shoulder so the crescent stands clear; roar tremor). Witchfire burns from t112 of the intro (was off for the
+  whole intro). Punch 0.6 → 0.045. Reveal stand-off: heroes stop ≥ 3.4 m short of him and ease into his depth lane
+  (±0.8 m) during the intro. `&bossreveal=0` = old camera/turn.
+  v3: cover mean 0.11 (max 0.30, his feet), heroes cut 0 ticks, camera step max 0.54 m (the blend), yaw 38° on the card.
+- Name card (UI-owned `src/ui/styles.js`, CSS values only; CHANGELOG_SHARED + coord): lower third (top 75 %, band 108 px,
+  fades out by 82 % of the width, name 54 px).
+- Brute Brothers (`brute_brothers.js`): GOR front lane (z 0.75) 0.9 m left of the mark, MOG back lane (z −0.7) 1.6 m right
+  (2.5 m apart; was 1.5 m with MOG behind-left), `enterFrom.fixed` so the director's entry lanes can't re-stack them.
+- Proportions (`_Boss.js def.bodyScale` [width, depth] in model space after the height fit; `&bodyscale=0`): Varkhul
+  height 3.0 → 3.15, bodyScale [0.88, 0.9] (tall narrow column); Morvane [1.13, 1.08] (broad, heavy). Morvane's finale
+  squash now keeps its own y scale (it used scale.x).
+- Capes (`_fx.js cape()`): uneven second fold harmonic + deeper pleats (0.03 → 0.044 H); a fold normal map (`foldNormal()`:
+  vertical drapery folds that fan/deepen to the hem, collar gathers, crumpled hem; replaces the fBm noise that read as
+  felt) — same material/normalMap slot → same program; the 7 px full-length gold side borders (the "one hard highlight
+  stripe" edge-on) → a thin dark welt with sparse bronze stitches; a weighted hem band with a lozenge border.
+- Witchfire (`_morvane.js witchHand`): rebuilt on the shared fire library (VfxSystem `vfx.fire` FirePool, one existing
+  instanced draw): 3 looping green-tinted 'flame' flipbook tongues (additive, hot-core 1.6) re-rooted on the claw every
+  tick and leaning against its motion, + a small palm glow and rising sparks. Tongues sit ~0.4 m toward the lens (the
+  pool's 0.2 m soft-depth fade against the armour ate them). Removed from the pool whenever he attacks/reacts/dies.
+- Captain shield (Enemy Art `boss_captain_shield_<tier>.glb`): `types/boss_captain.js create()` attaches it to
+  socket_hand_L (not as weaponL — Trails would ribbon it), rotation Y 120° (tuned: `tools/scenarios/captain_shield.mjs`,
+  `progress/shots/bosses/c2r12/shield/r2`). Shield-forward guard (anim/clips/boss_captain.js): shield fist forward/out
+  at chest height, halberd couched one-handed over the rim (crescent flat to the camera), march with the shield up,
+  run = shield charge with the halberd levelled. `&captainshield=0` = no shield + the old sentinel.
+
+## Wave C2 r12 (Enemy Art C: Cinderwyrm + shield)
+Board C2 r11 6.75 FAIL — two seats' largest gap = the Cinderwyrm ("smooth red plastic toy dragon: unbroken hide, flat solid
+wing planes, blunt head with no jaw/teeth, rod-like forelimbs, abrupt head-to-neck join"); it was the Emberdrake build
+recoloured (DRAKE=cinderwyrm). Refs used: docs/refs/c2/bosses/cinderwyrm_sheet.png, wyrm_rider.png, hollow_knight_captain.png.
+Asset side only (Enemy Art C); progress status untouched (bosses code builder owns it).
+
+**Cinderwyrm — own build `blender/build_mount_cinderwyrm.py`** (Emberdrake build untouched; reuses build_mount_kit /
+build_mount_bake / lib unmodified):
+- Anatomy after the sheet: thick neck (r 0.25 → 0.185) bridged into the skull by jowls / nape / throat masses; head 1.15×
+  (all head parts scale about (0, 1.86, 0.80)) with domed cranium, heavy horned brow, deep snout + hooked muzzle + nose
+  horn, a separate deep LOWER JAW hung 8° open at rest (interlocking teeth, two big upper fangs, lower fangs, tongue);
+  big swept-back horns with growth rings, cheek spikes, PLEATED swept-back fins (rays as ridges, folded membrane valleys,
+  scalloped edge); short muscular articulated forelimbs (shoulder ball, biceps/triceps, elbow spur, forearm plates, wrist,
+  four curled clawed fingers); massive digitigrade hind legs with scuted metatarsals, knuckle scutes, dew claw and big
+  claws; dorsal keeled scutes + paired overlapping side plates (geometry) along neck/back/tail, neck + tail spikes; a
+  thick tail ending in a SPIKED CLUB (knob skinned, spike crown rigid on tail_6); folded wings on the upper flanks (wrist
+  claw, 4 finger bones, pleated veined membranes, scalloped trailing edge) rigid on wing_1_<side>, placed from a measured
+  flank profile so they clear the swinging thigh and sit behind the rider's legs (rider knees z 0.2–0.4 m).
+- Surface: big shingled hide scales node-side (~7 cm Voronoi cells, deep seam albedo + per-cell value jitter + normal),
+  fine scales on head/hands/feet, hex amber ventral plates; EMBER CRACKS node-side (Voronoi plate walls × noise breaks ×
+  a painted throat→belly region weight, hotter toward the head) → new emissive map + charred halo/orange line in the
+  albedo. Tack: tooled leather blanket with bronze studs + side medallions, seat/cantle/pommel, girth, stirrups hung
+  where the rider's feet are, breast collar with a sun medallion, bridle (noseband, cheek medallion, bit rings).
+- Bake: copy of build_mount_bake.bake_build + emissive output (KHR emissive strength 1.25) + back-facing normal clamp
+  in Blender (build_mount_fixnormals.py needs Pillow on the system python, missing on this machine → it would have
+  silently skipped). Node-side ember lines via a bake_material wrapper; painters use `cn()` (c.noise is centred on 0,
+  ~-0.7..0.35 — thresholds written for 0..1 never fired: first FAST bake had no cracks at all).
+- Contract kept: 45 bones, same names/hierarchy (drake.js animateDrake), socket_saddle 1.60 m on spine_2 (sculpted
+  "saddle dip": the back line runs lower than the bones so the thicker torso doesn't lift the rider), socket_mouth
+  (0, 1.814, 1.364) (+10 cm forward, bigger head), feet on Y=0, height 2.34 m, def/hurtbox untouched.
+  Crotch skin override → hips (fast2 ride check: 2 thigh_L↔thigh_R triangles stretched 8.6 → 37 cm in the fireball
+  rear-back; 0 after).
+- Hide grade (post-bake, `blender/grade_cinderwyrm_albedo.mjs`, Node + sharp; the build runs it): stage 3's warm sunset key
+  read the baked orange-red hide as CORAL; saturated hues −20..16° are pulled toward ~2° and deepened (v^1.1 × 0.82);
+  amber belly / ember lines (≥ 18°), bone, leather, bronze untouched; patches the PNG and the GLB's embedded webp (tagged
+  `asset.extras.kcaGrade`). Stage-3 crops before/after the grade: `final/stance_s3/` vs `final/stance_s3_graded/`.
+- Boss look: 1-line additive edit in `_wyrmLook.js lookMaterials` (CHANGELOG_SHARED): the authored cinderwyrm material
+  (has an emissiveMap) skips the hue remap (its "red hide" rule turned the amber belly + membranes crimson); rider look
+  and the albedo floor unchanged. Probe `scen/wyrm_probe.mjs`.
+
+**Release** (ONE Blender release, 1757 s; FAST iterations 208–275 s; clay previews ~45 s, slot-free numpy smoke tests
+via the bundled python with a stubbed bpy): 26,998 tris (body 14.6k, crest 1.85k, jaw 1.7k, teeth 1.1k, saddle 2.5k,
+wings 2×0.94k, club 0.37k, claws, collar, bridle, eyes), 2048² albedo/ORM/normal/emissive, 4.4 MB; body 1 component,
+0 boundary / non-manifold edges. validate-glb `--kind prop` ALL OK; `--kind character` (humanoid contract, n/a for a
+beast) weight checks all pass except "far-away joints": 265 wing-tip verts > 0.75 m from their RIGID wing_1 bone (by
+design, 1 m rigid wing). Blender stretch_check extreme poses (thigh 30/-30/30 + arm 30) 0–6 edges; REAL clips: engine
+skin scan of the beast (same test as debug.skinCheck — which returns null for mounts: no modelRoot) over idle / walk /
+fireball ×2 / ram / jump = **0 stretched** in 35 samples (`final/ride/cw_ride.json`).
+**In game** (all RTX 5070, 0 page/console errors): showcase turntable `final/graded_mount_{full_70,close_35,close_110}/`;
+stage-1 ride + fireball lob (mounts_contact, press→contact 483 ms) `final/ride_fireball_s1_graded/flight-strip.png`;
+stage-3 Wyrm Rider mounted `final/stance_s3_graded/stance_crops.png`, knock-off/dismounted `final/knock_s3_graded/k*_*.png`
+(rider vis ≥ 60 % in 100 % of 48 dismounted samples, box in frame 99.2 %); fight clip `final/clip_s3/clip.mp4` (clipcheck
+freeze 0 / spike 0 / flash 0 / blank 0); lineup `final/lineup_col_graded/lineup_sheet.png`.
+**Perf**: stage-3 boss spawn links **0 new programs** (111 → 111, `final/progs_s3`; the warm wyrm in the S3 prewarm links the
+emissive skinned program). perfbench S3 boss A/B (`final/perf_s3`) is NOT attributable: the baseline's old GLB URL under
+public/_bench/ is not served by the dev server (index.html → procedural placeholder, 363 calls) and the runs diverged in
+gameplay. Same-scene A/B instead (`scen/cw_perf_ab.mjs`, stage-1 ride scene at boss scale, old GLB fulfilled by a page
+route, interleaved 15/14 clean samples): new/old **1.020 [1.003, 1.035]**, ≈1650 Ti **5.46 vs 5.35 ms (+0.11 ms)**,
+draw calls 101 vs 102, +2k tris. Candidate S3 boss phase in perfbench: newProg 0.
+
+**Captain TOWER SHIELD** (`blender/build_boss_captain_shield.py`, baked with build_weapon_sword_bone.bake_weapon):
+`boss_captain_shield_patina.glb` (crimson chipped enamel, rusted iron rim) / `_oxide.glb` (black-violet field, gilded rim),
+1.55 × 0.80 m at the captains' native 3 m scale, curved face, riveted rim + two riveted bands, raised bronze trident,
+dents + rim notch, plank core, handle bar + battens + arm strap on the back; 3,400 / 3,376 tris, 1024² maps, validate OK.
+Attach: GLB origin = `grip_shield` (handle centre, handle along +Y), emblem face +X → socket_hand_L (posted in
+_coord-C2.md; the bosses builder already wired it, Y 120°, see their r12 section above). Stills
+`final/shield_sheet.png`, fit `shield_fit1/`, `final/shield_fit_patina/`.
+Known: hide still reads bright red (not the ref's near-maroon) under stage 3's very warm key; ember cracks are subtle at
+game distance on the stage-3 boss (belly mostly faces the floor); the wing tips' membrane is rigid (no fold animation;
+drake.js only rolls wing_1); `_wyrmLook` 'wyrm' REMAP could be retired by its owner; extreme-pose Blender stretch 6 edges
+(real clips 0). Wing/bridle/crest scale with the head pivot (HSCALE 1.15) — keep HB() for any new head sockets.
+Commands:
+```
+N=/home/knotz2/.local/share/fnm/aliases/default/bin/node; O=progress/shots/bosses/c2r12/final
+$N tools/blender-run.mjs --log blender/out/cw_r12_rel.log --what "cinderwyrm r12 RELEASE" --owner bosses -- -b --factory-startup -P blender/build_mount_cinderwyrm.py   # [-- --fast | --preview]
+$N blender/grade_cinderwyrm_albedo.mjs --force          # (the build runs it; idempotent tag)
+$N tools/blender-run.mjs --log blender/out/shield_r12_rel.log --what "captain shield" --owner bosses -- -b --factory-startup -P blender/build_boss_captain_shield.py
+$N tools/capture.mjs --url "/?mode=showcase&what=mount&id=cinderwyrm&scene=ride&hero=brann" --scenario progress/shots/bosses/c2r12/scen/cw_ride.mjs --out $O/ride --warm 0
+$N tools/capture.mjs --url "/?mode=showcase&what=mount&id=cinderwyrm&scene=ride&hero=brann" --scenario progress/shots/bosses/c2r12/scen/cw_perf_ab.mjs --out $O/perf_ab --warm 0
+N=4 $N tools/capture.mjs --url "/?mode=stage&stage=3&p1=brann&p2=gorrim&bot=1&screen=3" --scenario tools/scenarios/boss_stance_stage.mjs --out $O/stance_s3_graded --warm 0
+MAX=40 CYC=2 STOP_CYCLES=2 $N tools/capture.mjs --url "/?mode=stage&stage=3&p1=brann&p2=gorrim&bot=1&screen=3" --scenario tools/scenarios/boss_wyrm_knock.mjs --out $O/knock_s3_graded --warm 0
+$N tools/capture.mjs --url "/?mode=stage&stage=3&p1=brann&p2=gorrim&bot=1&screen=3" --scenario tools/scenarios/boss_newprograms.mjs --out $O/progs_s3 --warm 0
+MC_STAGE=1 MC_VARIANT=0 $N tools/capture.mjs --url "/?mode=stage&stage=1&p1=brann&seed=3&pots=0" --scenario tools/scenarios/mounts_contact.mjs --out $O/ride_fireball_s1_graded --warm 0 --sheet
+TIER=patina ROTS="0,180,0" $N tools/capture.mjs --url "/?mode=showcase&what=boss&scene=lineup&only=captains" --scenario progress/shots/bosses/c2r12/scen/shield_fit.mjs --out $O/shield_fit_patina --warm 300
+```
+
+**Checkpoint B (verification + follow-ups).**
+- `_camera.js revealCam(b, {yaw, fov 24, fill, bias 0.4, lift})` + `introStandoff(b, t, gap)` are now shared: Morvane
+  (`yaw 12`, stand-off 3.4 m) and Varkhul (`yaw 8, fill 0.46, lift 0.1` — crest + flail spin rise over his height,
+  stand-off 3.2 m; his old fixed shot put his feet under the card and ignored the heroes). Group intros (`_group.js
+  intro`, Brutes / Captains / Wyrm Rider): `frameAll` — the drama focus/distance also follow the heroes (≤ 1.45× the
+  authored distance), damped. `&bossreveal=0` = all old cameras.
+- Boss intros take `game.magic.lock()` (`_group.js introLock`, counted, released at intro end / boss removal;
+  `&introlock=0`): Gorrim's bot lightning no longer blankets the stage-1 reveal; the boss is invulnerable then anyway.
+  (First version wrote the `locked` getter → TypeError in the intro; fixed before the v5 runs.)
+- Witchfire v6: narrow tall tongues (0.21/0.16/0.14 × 0.56/0.44/0.38 m) — the authored flame bed is wide and read as a
+  sideways streak; tint [0.14, 1.85, 0.7] (the authored red tongue edges stayed orange-red at r 0.3).
+  `progress/shots/bosses/c2r12/v6/close/close_sheet.png` (hand 2× crops at 6 yaws + bodies).
+- Results (v5/v6, all RTX 5070, pageErrors 0, consoleErrors 0):
+  | intro | card∩boss mean / max | hero cut ticks (during card) | max cam step | clipcheck |
+  |---|---|---|---|---|
+  | s5 before | 0.53 / 0.83 | 221 (77) | 5.40 m | — |
+  | s5 v5 | 0.10 / 0.30 | 0 (0) | 0.57 m | freeze 0 · spike 3 (heroes charging after the intro) · flash 0 · blank 0 |
+  | s4 v6 | 0.15 / 0.28 | 0 (0) | 0.54 m | 2 flash+spike = the stage-4 storm.strike() lightning (Stages) |
+  | s2 v5 | 0.16 / 0.17 | 0 (0) | 0.57 m | 0 · 0 · 0 · 0 |
+  Yaw toward the camera on the s5 card 38° (was 18°, plus the 12° orbit).
+- Program links at the captains' spawn with the shields: s2 125 → 125, **0 new** (`v6/progs_s2`).
+- Stage 1 captures: the browser's WebGL context was LOST mid-intro in two runs (v3 striped garbage frames 144+; v5
+  "graphics device was reset" from frame 58, CONTEXT_LOST_WEBGL in warnings) — see below.
+  Stage 1 is the only stage that loses it (s2/s4/s5 runs in the same batches are clean); the BEFORE run from the start of
+  this round (no r12 code) logged the same CONTEXT_LOST_WEBGL, and so did a run with my toggles off
+  (`&bossreveal=0&introlock=0`) → pre-existing/environmental, reported to Performance on the coord board. The pre-loss
+  frames show the Brutes' new staggered entrance (`final/s1_entrance_sheet.png`); the card/intro code is shared with
+  s2 (clean). The loss happens BEFORE the intro's ground-pound VFX (frame 40-58 vs the pound at ~66), so it is not
+  the pound either. (A `&brutepound=0` bisect toggle I added broke brute_brothers.js for ~20 min — a trailing comment
+  swallowed the loop body; removed, file restored, apology on the coord board.)
+
+**Checkpoint C (final).**
+- Perf (`v6/perf_self`, perfbench --baseline self --base-extra "&captainshield=0&witchhand=0", boss phase, 14 GPU
+  samples): S2 cand/base **1.007 [0.95, 1.074]** (170 vs 166 calls, 785k vs 771k tris — the two shields); S5
+  **1.003 [0.95, 1.072]** (139 vs 136 calls — the witchfire tongues in the shared fire pool draw); 0 new programs both.
+  ≈1650 Ti 11.4 / 11.8 ms in BOTH arms (shared tree state, not this round's cost).
+- Evidence (`progress/shots/bosses/c2r12/final/`): s5_reveal_sheet.png (v5 frames 70-130: rise → 3/4 turn → card,
+  heroes in frame), s4_intro_sheet.png, s2_intro_sheet.png (shields), s1_entrance_sheet.png, lineup_col.png,
+  lineup_sil.png, sil_compare.png (top = board r11, bottom = r12), morvane_close.png (witchfire 2× crops at 6 yaws + body),
+  s5_stance_crops.png (in-fight), captain_shield_walk.png. Clips: v5/intro_s5/clip.mp4, v6/intro_s4/clip.mp4,
+  v5/intro_s2/clip.mp4 (+ intro_probe.json / intro_summary.json / clipcheck.json each).
+- Not done / known: the Brute "fingerless stub" hand — the lineup 2× crop of GOR's hands shows modelled fingers on the
+  free hand; the pale knob in the board frame is most likely the maul's pommel in the dragging fist (GLB) — not
+  re-verified in stage (stage-1 context loss); the Cinderwyrm REMAP retirement (_wyrmLook.js) waits for Enemy Art's
+  asset to settle; captains' attack clips are the generic knight set (the shield rides the left hand through them);
+  Morvane's GLB left hand is a closed fist (the "claw" is the pose, not the mesh).
+Commands:
+```
+N=/home/knotz2/.local/share/fnm/aliases/default/bin/node; O=progress/shots/bosses/c2r12
+MS=6000 $N tools/capture.mjs --url "/?mode=stage&stage=5&p1=brann&p2=gorrim&bot=1&screen=2" --scenario tools/scenarios/boss_intro_full.mjs --out $O/v5/intro_s5 --warm 0 --mp4 --keep-frames
+$N tools/clipcheck.mjs $O/v5/intro_s5 ; $N tmp/bosses12/tl.mjs $O/v5/intro_s5/intro_probe.json 12
+$N tools/capture.mjs --url "/?mode=showcase&what=boss&id=morvane&yaw=0" --scenario tools/scenarios/morvane_close.mjs --out $O/v6/close --warm 1500
+ROTS="0,120,0" $N tools/capture.mjs --url "/?mode=showcase&what=boss&scene=lineup&only=captains" --scenario tools/scenarios/captain_shield.mjs --out $O/shield/x --warm 1200
+$N tools/capture.mjs --url "/?mode=stage&stage=2&p1=brann&p2=gorrim&bot=1&screen=3" --scenario tools/scenarios/boss_newprograms.mjs --out $O/v6/progs_s2 --warm 0
+$N tools/perfbench.mjs --baseline self --base-extra "&captainshield=0&witchhand=0" --stages 2,5 --phases boss --samples 14 --no-alloc --no-overdraw --out $O/v6/perf_self
+```

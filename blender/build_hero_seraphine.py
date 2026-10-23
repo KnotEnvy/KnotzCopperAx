@@ -67,7 +67,10 @@ KINDS = {"scale": "leather", "armor": "bronze", "gem": "eye", "mane": "mane_clea
 # per-vertex lock-u jumps between fused clumps printed dotted noise); the clump valleys are sculpted instead
 WRIST_CUT_T = 0.90
 HAND_CUT_T = 0.84
-HEAD_BOX = (V(-0.135, -0.145, 1.545), V(0.135, 0.15, 1.775))
+HEAD_BOX = (V(-0.135, -0.145, 1.525), V(0.135, 0.15, 1.775))
+NECK_CUT = 1.525          # C2 r2: the base-mesh head/neck is cut here (inside the SDF neck column) and welded
+HEAD_MM = 0.8             # base-mesh head grid resolution (mm) -- every build + the numpy previews use 0.8
+VENV_PY = os.path.expanduser("~/kca-assets/venv/bin/python")   # numpy+scipy for seraphine_basemesh.py fit
 HAIR_CHAIN = 5
 FACE_DENSITY = 3.0
 KILT_CHAIN = 3
@@ -167,7 +170,7 @@ def body_sculpt(L, gear_on=True, parts=("torso", "arms", "legs", "head")):
         anatomy.arm_details(S, L, s, STYLE, ai)
     if "head" in parts:
         H = info["head"]["H"]
-        brows_paint(S, H)
+        brows_paint(S, H, info["head"].get("lm"))
         face_paint(S, L, H, info["head"])
     if not gear_on:
         return S, info
@@ -200,223 +203,150 @@ def body_sculpt(L, gear_on=True, parts=("torso", "arms", "legs", "head")):
     return S, info
 
 
-# ============================================================================ head (stylised heroic female)
+# ============================================================================ head (Wave C2 r2: CC0 base mesh)
+class GridPrim(Prim):
+    """Trilinear signed-distance grid in the world frame as a primitive: the fitted base-mesh head
+    (blender/seraphine_basemesh.py, docs/ASSET_SOURCES.md). Outside the grid the value grows with the distance to
+    the grid box, so projection / collision never see a plateau."""
+
+    def __init__(self, G, x0, h):
+        self.G, self.x0, self.h = np.asarray(G, np.float32), np.asarray(x0, float), float(h)
+        self.shape = np.array(self.G.shape)
+        self.lo, self.hi = self.x0.copy(), self.x0 + self.h * (self.shape - 1)
+
+    def d(self, X, Y, Z):
+        X, Y, Z = np.broadcast_arrays(X, Y, Z)
+        shp = X.shape
+        P = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
+        f = (P - self.x0) / self.h
+        fc = np.clip(f, 0, self.shape - 1.000001)
+        i = np.floor(fc).astype(np.int64)
+        t = fc - i
+        G = self.G
+        out = np.zeros(len(P))
+        for dx in (0, 1):
+            wx = t[:, 0] if dx else 1 - t[:, 0]
+            for dy in (0, 1):
+                wy = t[:, 1] if dy else 1 - t[:, 1]
+                for dz in (0, 1):
+                    wz = t[:, 2] if dz else 1 - t[:, 2]
+                    out += wx * wy * wz * G[i[:, 0] + dx, i[:, 1] + dy, i[:, 2] + dz]
+        out += np.linalg.norm((f - fc) * self.h, axis=1)
+        return out.reshape(shp)
+
+
+_HEAD = {}
+
+
+def head_grid(mm=None):
+    """(GridPrim, landmarks) of the fitted base-mesh head at `mm` grid resolution; built by
+    seraphine_basemesh.py (numpy + scipy venv) when the cached blender/out/seraphine_head_sdf_<mm>.npz is missing."""
+    mm = float(mm or HEAD_MM)
+    if mm in _HEAD:
+        return _HEAD[mm]
+    path = os.path.join(HERE, "out", f"seraphine_head_sdf_{mm:.1f}.npz")
+    if not os.path.exists(path):
+        import subprocess
+        tmp = os.path.join(HERE, "out", f"seraphine_head_{mm:.1f}")
+        subprocess.run([VENV_PY, os.path.join(HERE, "seraphine_basemesh.py"), "fit", tmp, "--sdf", str(mm)], check=True)
+        os.replace(os.path.join(tmp, "head_sdf.npz"), path)
+    d = np.load(path)
+    lm = json.loads(str(d["landmarks"]))
+    for k, v in list(lm.items()):
+        if isinstance(v, list) and len(v) == 3:
+            lm[k] = V(*v)
+    _HEAD[mm] = (GridPrim(d["G"], d["x0"], float(d["h"])), lm)
+    return _HEAD[mm]
+
+
 def sera_head(S, L):
-    """Seraphine's own head (the lib head, even at fem=1, keeps a male brow bar / jaw / long nose). Stylised
-    heroic-female construction in the lib HeadFrame (faces -Y): egg cranium, soft forehead, high cheekbones,
-    tapered V jaw to a small defined chin, large almond eyes set into shallow sockets (eyeball + skin lid shell
-    with an almond aperture, lids mat='skin'), short straight nose with a slight lift, full bowed lips.
-    Returns the same dict as anatomy.head."""
+    """Seraphine's head, Wave C2 r2: the CC0 Blender Human Base Meshes female head (fitted + deformed toward
+    docs/refs/c2/heroes/seraphine_head.png by seraphine_basemesh.py, as a signed-distance grid) welded onto the
+    SDF body at a neck seam inside the slim neck column, with separate eyeball surfaces (sclera sphere + cornea
+    bulge, material 'eye') in the sockets and the lash / brow / lip / war-paint channels placed from the fitted
+    mesh's landmarks. Six rounds of SDF primitive faces hit their ceiling (board r6, orchestrator r8 review).
+    Returns the same dict as anatomy.head (+ 'lm')."""
     H = anatomy.HeadFrame(L)
-    s = H.s
-    # ---- the lib torso's neck + sternocleidomastoids are sized for Brann and flare out past a small jaw:
-    # carve them out of the head zone and rebuild a slim, long neck
-    T = anatomy.Frame(L)
-    # r5: the carve ellipsoid is larger than the whole head so its (smooth-sub) boundary never meets the face
-    # masses -- the old 0.11/0.13 one printed a faint ridge outline brow -> nose side -> mouth corner -> chin
+    grid, lm = head_grid()
+    # ---- the lib torso's neck + cords are sized for Brann: carve them out of the head zone and rebuild slim
     S.sub(Bounded(Inter(Ellipsoid(H(0, 0.0, -0.02), H.r(0.15, 0.17, 0.165)), HalfSpace(H(0, 0, -0.19), V(0, 0.25, -1)),
                         k=0.01), H(0, 0, -0.02) - 0.2, H(0, 0, -0.02) + 0.2), 0.012)
     S.sub(Sphere(L["head"] + V(0, -0.044, -0.035), 0.0135), 0.012)          # lib larynx read as a throat knob
-    # r6 (board r5, all three seats: "the neck is two tube-like cords forming a V with deep cavities between them,
-    # like a separate melted piece" + "a dark diagonal plane / hard outline on the lower jaw"): a fuller neck core
-    # (the 36 mm top radius left the cords standing proud of it) with a wider blend, thinner sternocleidomastoids
-    # that start lower, behind the jaw angle, and sit INSIDE the core, and a submandibular fill so the jaw
-    # underside -> throat is one soft plane instead of a shelf
-    # r7 (board r6 Opus/Muse: "puffy jowly mass, double chin, neck as wide as the jaw"): the r6 core (54/44 mm, k 34)
-    # and the 46 x 44 x 24 mm submandibular fill (k 40 reaching the cheek pads) are the regression. Back to the r5
-    # column (52/38 mm, k 30, cords embedded: their origin follows the slimmer core radius) and a THIN under-chin
-    # pad only (so the jaw underside still meets the throat without a shelf, but no second chin).
-    S.add(RoundCone(L["neck"] + V(0, 0.014, -0.03), H(0, 0.03, -0.08), 0.052, 0.038, squash=(0.92, 1.04)), 0.03)
-    S.add(Ellipsoid(H(0, -0.012, -0.126), H.r(0.026, 0.028, 0.009)), 0.024)
-    for sx in (1, -1):
-        # r7: the r6 cord tops sat at jaw-angle height (z -0.098) with a k 30 blend = the jowl bulge each side of the
-        # chin (standalone previews r7a: slimming the core/fill alone changed nothing above the jaw). Start them lower,
-        # buried in the core, with a tighter blend so they surface only on the lower neck.
-        S.add(Capsule(H(sx * 0.030, 0.030, -0.114), T(sx * 0.020, -0.066, 1.592), 0.0055), 0.022)
-    # ---- cranium + forehead + face mass (r5, critic r4 "hard jaw facets": fewer, larger masses with wide
-    # blends so cheek -> jaw -> chin is one continuous convex surface; a defined zygomatic arch; a single
-    # soft cheek pad instead of two small lumps; one smooth tapered V jaw chain)
-    S.add(Ellipsoid(H(0, 0.02, 0.004), H.r(0.073, 0.097, 0.091)), 0.0)
-    # r5 ROOT CAUSE of the faint ridge outline (brow centre -> nose sides -> mouth corners -> chin) on every build:
-    # a k=0 op's evaluation box is prim +-0.012, and the cranium's front box face (y = -0.070) cuts right through
-    # the face depth band; later k=0.045 blends see a jump in the accumulated distance across that plane, which
-    # prints as a constant-depth contour on the skin. Grow this op's box past every later blend radius.
-    S.ops[-1].lo = S.ops[-1].lo - 0.06
-    S.ops[-1].hi = S.ops[-1].hi + 0.06
-    S.add(Ellipsoid(H(0, 0.058, -0.03), H.r(0.062, 0.056, 0.062)), 0.03)                      # occiput
-    S.add(Ellipsoid(H(0, -0.044, 0.028), H.r(0.064, 0.043, 0.056)), 0.045)                    # forehead (r6: 3 mm back)
-    S.add(Ellipsoid(H(0, -0.042, -0.042), H.r(0.057, 0.051, 0.054)), 0.045)                   # mid face
-    S.add(Ellipsoid(H(0, -0.030, -0.082), H.r(0.038, 0.046, 0.034)), 0.04)                    # lower face
-    for sx in (1, -1):
-        S.add(Chain([H(sx * 0.061, 0.012, -0.048), H(sx * 0.055, -0.012, -0.080), H(sx * 0.041, -0.040, -0.102),
-                     H(sx * 0.025, -0.063, -0.111), H(sx * 0.011, -0.078, -0.115)],
-                    [0.0100 * s, 0.0092 * s, 0.0086 * s, 0.0082 * s, 0.0080 * s]), 0.036)
-        # cheekbone: zygomatic arch from under the outer eye sweeping back toward the ear
-        S.add(Ellipsoid(H(sx * 0.050, -0.053, -0.038), H.r(0.022, 0.017, 0.012), rot(0, 0, sx * 18)), 0.022)
-        S.add(RoundCone(H(sx * 0.058, -0.046, -0.036), H(sx * 0.070, -0.008, -0.040), 0.0075 * s, 0.006 * s), 0.02)
-        # one soft youthful cheek pad under the arch (no hollow: hollows aged the face in r1)
-        S.add(Ellipsoid(H(sx * 0.036, -0.066, -0.062), H.r(0.022, 0.018, 0.022)), 0.032)
-    S.add(Ellipsoid(H(0, -0.083, -0.110), H.r(0.021, 0.015, 0.013)), 0.02)                    # chin (r6: +4 mm fwd)
-    # ---- soft brow (no bar): a gentle ridge + glabella
-    S.add(Ellipsoid(H(0, -0.066, 0.004), H.r(0.058, 0.022, 0.014)), 0.022)
-    # ---- eyes
-    # r5 (critic r4 "small squinting eyes"): bigger eyeballs, a taller aperture (upper lid 7 mm above centre,
-    # lower rim 8 mm below -> ~15 x 35 mm opening instead of 12 x 32) and a larger cornea/iris bulge
-    eye_r = 0.0155 * s
+    # slim ONE-column neck: visible below the weld, hidden inside the base-mesh neck above it (no cords)
+    S.add(RoundCone(L["neck"] + V(0, 0.014, -0.03), V(0, 0.046, NECK_CUT + 0.035), 0.050, 0.035, squash=(1.05, 0.95)),
+          0.028)
+    S.add(Ellipsoid(L["neck"] + V(0, -0.030, -0.052), V(0.030, 0.018, 0.026)), 0.03)       # suprasternal fill
+    # ---- the fitted base-mesh head + neck, cut at the weld plane (inside the column), soft weld
+    head = Inter(grid, HalfSpace(V(0, 0, NECK_CUT), V(0, 0, -1)), k=0.006)     # keep z > NECK_CUT
+    S.add(Bounded(head, grid.lo, grid.hi), 0.010)
+    # ---- eyeballs: separate surfaces in the sockets (white sclera, amber-brown iris, dark pupil in p_eye)
+    eye_r = float(lm["eye_r"])
     eyes = []
-    for sx in (1, -1):
-        ec = H(sx * 0.0335, -0.0638, -0.0225)
-        # r5: socket carve reaches forward past the mid-face mass front (-0.093): without that a 0.2-0.4 mm skin
-        # membrane of the k 0.045 blends survived ~10 mm in front of the eyeball (ray probe c1_face_diag)
-        S.sub(Ellipsoid(H(sx * 0.034, -0.086, -0.0215), H.r(0.021, 0.011, 0.013), rot(0, sx * -6.0, 0)), 0.012 * s)
+    for key in ("eye_R", "eye_L"):
+        ec = lm[key]
         S.add(Sphere(ec, eye_r), 0.0, mat="eye")
-        S.add(Sphere(ec + V(0, -0.0072, 0) * s, 0.0080 * s), 0.0012, mat="eye")
+        S.add(Sphere(ec + V(0, -0.49 * eye_r, 0), 0.545 * eye_r), 0.0012, mat="eye")      # cornea bulge
         eyes.append(ec)
-    for sx, ec in zip((1, -1), eyes):
-        lid_t = 0.0016 * s
-        open_up = 0.0070 * s
-        open_dn = 0.0080 * s
-        nU = rot(-14, sx * -6, 0) @ V(0, 0, -1)
-        ap = Ellipsoid(ec + V(0, -eye_r, 0.0006) * s, H.r(0.0175, 0.019, 0.0112), rot(0, sx * -7.0, 0))
-        aperture = Inter(ap, HalfSpace(ec + V(0, 0, open_up), -nU))
-        S.add(Diff(Sphere(ec, eye_r + lid_t), aperture), 0.0012, mat="skin")
-        # upper lid crease fold (tucked under the brow) + lower lid rim
-        S.add(Inter(Sphere(ec + V(0, -0.0004, 0.0024) * s, eye_r + 0.003 * s),
-                    HalfSpace(ec + V(0, 0, open_up + 0.0046 * s), nU)), 0.0028, mat="skin")
-        nD = rot(14, sx * 2.0, 0) @ V(0, 0, 1)
-        S.add(Inter(Sphere(ec, eye_r + lid_t + 0.0003 * s), HalfSpace(ec + V(0, 0, -open_dn), nD)), 0.0016,
-              mat="skin")
-        S.add(Sphere(ec + V(-sx * 0.0144, -0.003, -0.0012) * s, 0.002 * s), 0.002, mat="skin")
-        # lash line (dark paint along the upper lid edge, flicked up at the outer corner)
-        raw = np.array([ec + V(sx * x, -0.02, z) * s for x, z in ((-0.013, 0.0042), (-0.006, 0.0074), (0.0, 0.0084),
-                                                                  (0.0075, 0.0074), (0.0145, 0.0058), (0.0185, 0.0074))])
+    # ---- lash line: thin dark paint along the upper lid margin (thinner than r1, no corner flick -> calm)
+    f = eye_r / 0.0150
+    for ec in eyes:
+        sx = 1 if ec[0] > 0 else -1
+        raw = np.array([ec + V(sx * x * f, -0.02, z * f) for x, z in ((-0.0125, 0.0034), (-0.0065, 0.0068), (0.0, 0.0080),
+                                                                      (0.0075, 0.0074), (0.0140, 0.0056), (0.0180, 0.0046))])
         P = anatomy.surface_hit(S, raw, V(0, 1, 0))
-        S.paint(Chain(list(P), [0.0011 * s, 0.0014 * s, 0.0015 * s, 0.0015 * s, 0.0013 * s, 0.0007 * s]), "lash",
-                soft=0.0012)
-    # ---- nose: short, straight, slight lift, narrow bridge with a clear nasion
-    # (r2: the nasion dent cut through the brow surface -> a round pit/'third eye' between the brows; removed)
-    # r6 (board r5 Argon: "profile reads flat, little nose/chin projection"): tip +4 mm, bridge +2 mm forward
-    tip = H(0, -0.108, -0.059)
-    S.add(RoundCone(H(0, -0.092, -0.03), tip + V(0, 0.004, 0.006) * s, 0.0044 * s, 0.0064 * s), 0.006)
-    S.add(Sphere(tip, 0.0072 * s), 0.006)
-    for sx in (1, -1):
-        S.add(Ellipsoid(H(sx * 0.008, -0.089, -0.044), H.r(0.004, 0.008, 0.012)), 0.009)
-        ala = H(sx * 0.0122, -0.0950, -0.0645)
-        S.add(Sphere(ala, 0.0054 * s), 0.006)
-        S.sub(Ellipsoid(H(sx * 0.0066, -0.0990, -0.0705), H.r(0.0033, 0.0048, 0.0019), rot(-12, 0, sx * 18)), 0.0014)
-    # ---- mouth: muzzle, bowed upper lip, full lower lip, soft corners
-    # r5 (critic r4 "puffy lips"): thinner, shaped lips -- a crisp bowed upper lip, a modest lower lip
-    zm = -0.0855
-    S.add(Ellipsoid(H(0, -0.078, zm - 0.004), H.r(0.027, 0.013, 0.019)), 0.022)
-    for sx in (1, -1):
-        S.add(Ellipsoid(H(sx * 0.0100, -0.0942, zm - 0.0004), H.r(0.0128, 0.0036, 0.0031), rot(0, sx * 12, sx * -8)),
-              0.003)
-        S.add(Ellipsoid(H(sx * 0.0085, -0.0930, zm - 0.0082), H.r(0.0108, 0.0044, 0.0040), rot(0, sx * -8, sx * 12)),
-              0.004)
-        S.sub(Sphere(H(sx * 0.0245, -0.0885, zm - 0.0046), 0.0013 * s), 0.0035)
-    S.sub(Ellipsoid(H(0, -0.0985, zm + 0.0072), H.r(0.0034, 0.0019, 0.0052)), 0.004)       # philtrum
-    S.add(Sphere(H(0, -0.0978, zm - 0.0006), 0.0020 * s), 0.004)                          # tubercle
-    uw = 0.0225
-    S.sub(Chain([H(-uw + 0.0015, -0.0905, zm - 0.0048), H(-0.011, -0.0982, zm - 0.004), H(0, -0.101, zm - 0.0037),
-                 H(0.011, -0.0982, zm - 0.004), H(uw - 0.0015, -0.0905, zm - 0.0048)], 0.0009 * s), 0.001 * s)
-    # r5b: shallower mentolabial groove (the 2 mm / k 8 mm dip baked as a dark line under the lower lip = frown)
-    S.sub(Chain([H(-0.009, -0.094, zm - 0.0175), H(0, -0.0955, zm - 0.017), H(0.009, -0.094, zm - 0.0175)],
-                0.0011 * s), 0.0045 * s)
-    # ---- ears (lib construction, a touch smaller)
-    es = 0.9
-    for sx in (1, -1):
-        ear_c = H(sx * 0.076, 0.013, -0.033)
-        Mear = rot(-14, 0, sx * -14)
-        S.add(Ellipsoid(ear_c, H.r(0.010, 0.019 * es, 0.028 * es), Mear), 0.004)
-        S.add(Torus(ear_c + V(sx * 0.003, 0, 0.002) * s, 0.0152 * s * es, 0.0034 * s,
-                    basis(V(sx * 1, 0, 0), V(0, 0, 1))[:, [1, 2, 0]]), 0.002)
-        S.sub(Ellipsoid(ear_c + V(sx * 0.0085, -0.002, -0.004) * s, H.r(0.005, 0.010, 0.013), Mear), 0.003)
-        S.add(Sphere(ear_c + V(sx * 0.0015, -0.0105, -0.012) * s, 0.0044 * s), 0.003)
-        S.add(Sphere(ear_c + V(sx * 0.001, -0.002, -0.026) * s, 0.006 * s), 0.004)
-    return dict(H=H, eyes=eyes, eye_r=eye_r, eye_fwd=(0.0, -1.0, 0.0), nose_dz=0.0, mouth_dz=0.014, lip=0.9,
-                mouth_w=1.0)
+        S.paint(Chain(list(P), [0.0008, 0.0012, 0.0016, 0.0017, 0.0014, 0.0007]), "lash", soft=0.0012)
+        raw = np.array([ec + V(sx * x * f, -0.02, z * f) for x, z in ((0.004, -0.0080), (0.010, -0.0074), (0.0150, -0.0056))])
+        P = anatomy.surface_hit(S, raw, V(0, 1, 0))
+        S.paint(Chain(list(P), [0.0004, 0.0006, 0.0005]), "lash", soft=0.0010, value=0.5)
+    return dict(H=H, eyes=eyes, eye_r=eye_r, eye_fwd=(0.0, -1.0, 0.0), nose_dz=0.0, mouth_dz=0.0,
+                zm=float(lm["lip_line"][2]), lip=1.0, mouth_w=1.0, lm=lm)
 
 
-
-def brows_paint(S, H):
-    """Painted, arched auburn brows (sculpted brow bars read as dotted slugs at this scale)."""
+def brows_paint(S, H, lm=None):
+    """Soft natural auburn brows (reference: fairly straight, peaking at two thirds, tapering tail) painted over
+    a low sculpted ridge; positions from the fitted base-mesh landmarks (C2 r2)."""
+    ez = float(lm["eye_R"][2]) if lm else H(0, 0, -0.0225)[2]
     for sx in (1, -1):
-        raw = np.array([H(sx * x, -0.2, z) for x, z in ((0.009, -0.001), (0.02, 0.005), (0.034, 0.0095),
-                                                         (0.047, 0.009), (0.058, 0.004))])
+        raw = np.array([V(sx * x, -0.2, ez + z) for x, z in ((0.011, 0.0150), (0.023, 0.0178), (0.037, 0.0198),
+                                                             (0.049, 0.0194), (0.060, 0.0162))])   # v3: flatter
         P = anatomy.surface_hit(S, raw, V(0, 1, 0))
         P, _ = anatomy.resample(P, step=0.002)
         n = len(P)
-        rr = np.interp(np.linspace(0, 1, n), [0, 0.25, 0.7, 1], [0.0034, 0.0036, 0.0026, 0.0011]) * H.s
-        S.paint(Chain(list(P), list(rr)), "browpaint", soft=0.0014)
-        # r2 (critic: brows read as flat paint): a low soft brow ridge under the paint, 0.7 mm proud, so the
-        # brow catches the key light (0.45 mm proud; full bars read as slugs -- keep it low)
+        rr = np.interp(np.linspace(0, 1, n), [0, 0.2, 0.65, 1], [0.0019, 0.0024, 0.0022, 0.0008])
+        S.paint(Chain(list(P), list(rr)), "browpaint", soft=0.0016)
         Nn = S.grad(P)
-        rs = rr * 0.9
-        S.add(Chain(list(P - Nn * (rs - 0.00045)[:, None]), list(rs)), 0.003)
+        rs = rr * 0.8
+        S.add(Chain(list(P - Nn * (rs - 0.0004)[:, None]), list(rs)), 0.004)
 
 
 def face_paint(S, L, H, hi):
-    """Lips, blush and the ember war paint: a band across the eyes sweeping up to the temples + three claw marks
-    down the left cheek ('tattoo' channel of p_skin)."""
-    dzm, lp, mw = hi.get("mouth_dz", 0.0), hi.get("lip", 1.0), hi.get("mouth_w", 1.0)
-    S.paint(Union(Ellipsoid(H(0, -0.099, -0.0995 + dzm), H.r(0.022 * mw, 0.009, 0.0042 * lp)),
-                  Ellipsoid(H(0, -0.097, -0.1078 + dzm), H.r(0.019 * mw, 0.009, 0.0052 * lp)), k=0.003), "lips",
-            soft=0.0028)
-    S.paint(Union(Sphere(H(0.046, -0.075, -0.045), 0.02 * H.s), Sphere(H(-0.046, -0.075, -0.045), 0.02 * H.s),
-                  Sphere(H(0, -0.11, -0.03), 0.01 * H.s), Sphere(H(0.082, 0.012, -0.032), 0.03 * H.s),
-                  Sphere(H(-0.082, 0.012, -0.032), 0.03 * H.s)), "blush", soft=0.02, value=0.7)
+    """Lips, blush and the war paint from the fitted landmarks. C2: ONE red-ochre stripe across both cheekbones and
+    the bridge of the nose (reference seraphine_head.png), dry-brushed edges; natural lips with NO upper-lip
+    shadow (the lip paint covers the whole vermilion, composite AO is light there)."""
+    lm = hi["lm"]
+    lip = lm["lip_line"]
     eyes = hi["eyes"]
-    ez = float(np.mean([e[2] for e in eyes]))
-    ey = float(np.mean([e[1] for e in eyes]))
-    ex = float(abs(eyes[0][0]))
+    ec = eyes[0]
     s = H.s
+    mw = min(float(lm.get("mouth_half_w", 0.026)), 0.0265)
+    S.paint(Union(Ellipsoid(lip + V(0, 0.002, 0.0036), V(mw, 0.010, 0.0046)),
+                  Ellipsoid(lip + V(0, 0.002, -0.0052), V(mw * 0.92, 0.010, 0.0058)), k=0.003), "lips", soft=0.0024)
+    S.paint(Union(Sphere(V(0.046, ec[1] - 0.004, ec[2] - 0.030), 0.019), Sphere(V(-0.046, ec[1] - 0.004, ec[2] - 0.030), 0.019),
+                  Sphere(lm["nose_tip"] + V(0, 0.004, 0), 0.009), Sphere(lm["ear_R"], 0.03), Sphere(lm["ear_L"], 0.03)),
+            "blush", soft=0.02, value=0.6)
+    ey = float(ec[1])
+    zc = float(ec[2]) - 0.026           # stripe centre: just under the lower lids, over the cheekbones
 
-    # r4 (critic r3: the r3 mask was a Z-slab centred on the eyeball height -> it painted the lid corners and the
-    # bridge flanks = a diagonal red streak across both eyes). Now the paint lives strictly INSIDE each orbital
-    # socket: above the lash line (+1.1 mm clearance) and >= 9 mm below the brow, never inward of 4 mm from the
-    # inner canthus (nothing on the bridge), plus one crisp graphic wing flicking from the outer corner to the temple.
-    lash_u = np.array([-0.012, -0.006, 0.0, 0.007, 0.0135, 0.017])
-    lash_w = np.array([0.002, 0.0052, 0.0062, 0.0052, 0.0036, 0.0052])
-
-    def socket_fn(ecx, thick):
-        sx = 1.0 if ecx > 0 else -1.0
-
-        def sock(X, Y, Z):
-            u = sx * (X - ecx) / s                              # head-local, + = toward the temple
-            w = (Z - ez) / s
-            lo = np.interp(u, lash_u, lash_w) + 0.0011          # clear of the lid edge / lash line
-            hi_ = lo + thick * (1.0 - 0.35 * np.clip((u - 0.004) / 0.011, 0, 1))
-            hi_ = np.minimum(hi_, 0.0135 + 0.003 * np.clip(u / 0.015, 0, 1))   # stays well below the brow
-            d = np.maximum(np.maximum(lo - w, w - hi_), np.maximum(-0.0092 - u, u - 0.0152)) * s
-            dy = Y - (ey + 0.03 * s)                            # front of the face only
-            return np.maximum(d, dy)
-        return sock
-    c = H(0, 0, 0)
-    for e in eyes:
-        # graded: dense ember along the lid, fading up into the crease
-        S.paint(Func(socket_fn(float(e[0]), 0.0034), c - 0.15, c + 0.15), "tattoo", soft=0.0010, value=0.85)
-        S.paint(Func(socket_fn(float(e[0]), 0.0068), c - 0.15, c + 0.15), "tattoo", soft=0.0018, value=0.38)
-        # crisp outer wing: from the outer lash corner up and out toward the temple (outside the eye, not across it)
-        sx = 1.0 if e[0] > 0 else -1.0
-        raw = np.array([e + V(sx * uu, -0.02, ww) * s for uu, ww in ((0.0150, 0.0060), (0.0195, 0.0086),
-                                                                   (0.0240, 0.0114), (0.0280, 0.0138))])
-        P = anatomy.surface_hit(S, raw, V(0, 1, 0))
-        S.paint(Chain(list(P), [0.0019 * s, 0.0016 * s, 0.0011 * s, 0.0005 * s]), "tattoo", soft=0.0009, value=0.9)
-    # claw marks under the LEFT eye (character left = +X)
-    d = V(0, 1, 0)
-    for i in range(3):
-        x0 = eyes[0][0] if eyes[0][0] > 0 else eyes[1][0]
-        raw = [V(x0 - 0.006 * s + i * 0.0065 * s, -0.3, ez - 0.02 * s - i * 0.002 * s),
-               V(x0 + 0.002 * s + i * 0.0075 * s, -0.3, ez - 0.043 * s - i * 0.003 * s)]
-        P = anatomy.surface_hit(S, np.array(raw), d)
-        P, _ = anatomy.resample(P, step=0.002)
-        P = anatomy.surface_hit(S, P - d * 0.03, d)
-        rr = np.linspace(0.0021, 0.0009, len(P)) * s
-        S.paint(Chain(list(P), list(rr)), "tattoo", soft=0.0012)
-        # r2: the claw marks are healed scars -- a shallow incised groove (0.3 mm) so they shade, not just tint
-        Nn = S.grad(P)
-        rg = rr * 0.6
-        S.sub(Chain(list(P + Nn * (rg - 0.0003)[:, None]), list(rg)), 0.0012)
+    def stripe(X, Y, Z):
+        u = X / s
+        w = (Z - zc) / s
+        n = sdf.fbm(X * 1.0, Y * 1.0, Z * 1.0, 2, 260.0, seed=9)
+        n2 = sdf.fbm(X, Y, Z, 2, 90.0, seed=23)
+        half_h = 0.0048 + 0.0018 * n + 0.0010 * n2
+        d = np.maximum(np.abs(w) - half_h, np.abs(u) - (0.058 + 0.003 * n2))
+        return np.maximum(d * s, Y - (ey + 0.040 * s))          # front of the face only (wraps onto the cheeks)
+    c0 = V(0, ey, zc)
+    S.paint(Func(stripe, c0 - 0.15, c0 + 0.15), "tattoo", soft=0.0010, value=0.9)
 
 
 def leggings(S, snap, L):
@@ -656,28 +586,53 @@ def sash_tails(S):
         S.add(Sphere(end_c + mid * 0.004 + V(0, 0, 0.012), 0.0055), 0.002, mat="bronze")
 
 
-# ============================================================================ hair
-# r5 (critic r4 "lumpy melted-clay hair cap, torn dangling flaps"): the cap is ~36 wide designed clump masses
-# (one smooth tube each, no sub-strands, no forked tips) that fuse into a sculpted swept crown with soft
-# valleys, a readable side part groove, and the braid root at the tie; short chunky side locks instead of
-# thin hanging strips.
-# r6 (board r5: "glossy rigid helmet / swim cap"): fewer, ROUNDER, THICKER clumps (width:thick ~2 instead of ~4) that
-# ride at jittered heights over the scalp cap (clearance range) so they read as overlapping masses with real valleys
-CAP = dict(n=88, width=(0.036, 0.052), thick=(0.019, 0.025), clearance=(0.05, 0.26), clear_add=0.002, arc_steps=14,
-           fall_steps=5, fall_bend=0.5, wave=0.0, wave_len=0.2)
-PART = dict(az=math.radians(9.0), el0=math.radians(42.0), r=0.0085, lift=0.005)
-SCALP = dict(thick=0.009, front_z=0.07, noise=0.0, k_edge=0.014, k_exclude=0.012)   # r6: rolled hairline, no cliff
+# ============================================================================ hair (Wave C2 r2: swept back + crown plait)
+# r1's ~27 round clumps all converged from a root ring on one nape point = a "turban of sausage clumps". r2: ten big
+# wide lock masses per side (44-52 x 18-22 mm, hard shingle valleys, strand grooves in the hi bake source) that SWEEP
+# BACK from the hairline (front locks over the crown, side locks horizontally behind the ear, nape locks down) into
+# a French plait running down the centre-back of the scalp (reference seraphine_hair_back.png), which continues as
+# the thick free three-strand braid; three crown locks ride higher; two round temple tendrils per side frame the
+# face. Reference: docs/refs/c2/heroes/seraphine_head.png, seraphine_hair_back.png.
+SCALP = dict(thick=0.006, front_z=0.078, noise=0.0, k_edge=0.014, k_exclude=0.012)
+GATHER = dict(az=math.pi, el=math.radians(-24.0), off=0.004, r=0.022)
+BRAID = dict(length=0.60, r0=0.030, r1=0.016, period=0.082, clear=0.03)
+FRENCH = dict(el0=math.radians(55.0), r=0.026, period=0.075, clear=0.45)      # crown-to-nape plait on the scalp (v3: starts behind the crown; v4: wider = the dominant form on the back)
+# (az deg, el_root deg, el_target deg (on the centre-back line), width, thick, bulge, bow, bulge peak t) per lock;
+# az > 0 entries are mirrored (bow sign flipped)
+# v3 (fast build #1 read as a mushroom helmet: 22 mm locks + 12 mm bulge + 9 mm cap = 45 mm of hair over the skull,
+# and the side locks ran horizontally to the plait = pumpkin rings in profile): 14-17 mm locks, bulge halved, cap
+# 6 mm, side / nape locks aim LOWER on the plait line so every lock behind the temple sweeps diagonally down-back
+LOCKS = [(7, 35, 60, 0.044, 0.016, 0.006, 0.002, 0.35),
+         (24, 35, 56, 0.048, 0.017, 0.007, -0.003, 0.40),
+         (41, 33, 48, 0.046, 0.016, 0.007, 0.003, 0.45),
+         (58, 29, 38, 0.050, 0.017, 0.006, -0.003, 0.50),
+         (74, 16, 18, 0.048, 0.017, 0.005, 0.003, 0.50),      # v4: side / nape roots 5-6 deg lower so the lock
+         (90, 3, 4, 0.050, 0.017, 0.004, -0.002, 0.55),       # masses cover the cap down to the ear line (fast
+         (106, -5, -9, 0.046, 0.016, 0.004, 0.002, 0.55),     # build #2: a ribbed band of bare cap above the ear)
+         (122, -12, -16, 0.044, 0.016, 0.003, -0.002, 0.55),
+         (140, -17, -21, 0.042, 0.015, 0.003, 0.002, 0.55),
+         (158, -22, -24, 0.038, 0.014, 0.002, 0.0, 0.50)]
+LOCKS_UP = [(15, 50, 64, 0.042, 0.014, 0.004, 0.002, 0.40), (42, 48, 54, 0.042, 0.014, 0.004, -0.002, 0.45),
+            (68, 42, 36, 0.040, 0.014, 0.003, 0.002, 0.50)]
+UP_LIFT = 0.006
+# temple tendrils (head-frame points, right side; mirrored): width, thick
+# v3: 25 mm further back (fast build #1: they hung across the eye in profile) -- beside the cheekbone / in front of the ear
+TENDRILS = [([(0.066, -0.030, 0.022), (0.076, -0.038, 0.002), (0.082, -0.036, -0.022), (0.083, -0.044, -0.046),
+              (0.079, -0.052, -0.068), (0.073, -0.047, -0.088)], 0.0090, 0.0062),
+            ([(0.078, -0.012, 0.016), (0.086, -0.018, -0.006), (0.088, -0.024, -0.028), (0.085, -0.028, -0.048)],
+             0.0064, 0.0048)]
 
 
 def ear_clear(H):
-    """Bare zones around the ears for the scalp cap (r6: 26 mm instead of 34 mm, centred on the ear itself, so the
-    cap covers the band above/behind the ear that read as a bald strip under a helmet rim)."""
-    return [Sphere(H(sx * 0.080, 0.013, -0.038), 0.026 * H.s) for sx in (1, -1)]
+    """Bare zones around the ears for the scalp cap (centred on the fitted base-mesh ears)."""
+    _, lm = head_grid()
+    return [Sphere(lm[k] + V(sx * 0.004, 0.0, 0.004), 0.026) for k, sx in (("ear_R", 1), ("ear_L", -1))]
 
 
 def scalp_cap_for(S, snap, H, ears=None):
     gear.scalp_cap(S, snap, H, exclude=ears if ears is not None else ear_clear(H), **SCALP)
-BRAID = dict(length=0.60, r0=0.026, r1=0.0145, period=0.074, clear=0.03)
+    for sx in (1, -1):      # temple pads -- the cap's hairline plane leaves the temples bare under the circlet
+        S.add(Ellipsoid(H(sx * 0.0715, -0.024, 0.014), H.r(0.008, 0.022, 0.016), rot(0, 0, sx * -12)), 0.012, mat="hair")
 
 
 def _azel(d):
@@ -688,54 +643,80 @@ def _dir(az, el):
     return V(math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))
 
 
+def _lock_path(S_body, hc, root_dir, g_dir, thick, bulge, bow, lift=0.0, n=20, peak=0.5):
+    """One designed lock: arcs over the scalp from root_dir to g_dir (a point on the centre-back plait line),
+    riding `lift` + a `bulge` above the cap that peaks at t=`peak` (volume at the crown/back), with a lateral S
+    `bow`. Root buried in the cap, end tucked under the plait. Returns (path, normal hint)."""
+    ts = np.linspace(0, 1, n)
+    dirs = np.array([hair._slerp(root_dir, g_dir, t) for t in ts])
+    rr = hair.scalp_radius(S_body, hc, dirs)
+    pk = min(max(peak, 0.15), 0.85)
+    bump = (ts / pk) ** (pk * 3.0) * ((1 - ts) / (1 - pk)) ** ((1 - pk) * 3.0)
+    lf = thick * 0.30 + lift * (1 - ts ** 3) + bulge * bump
+    P = hc + dirs * (rr + lf)[:, None]
+    T = np.gradient(P, axis=0)
+    T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9)
+    Sd = np.cross(T, dirs)
+    Sd /= np.maximum(np.linalg.norm(Sd, axis=1, keepdims=True), 1e-9)
+    P = P + Sd * (bow * np.sin(math.pi * ts) + 0.7 * bow * np.sin(2 * math.pi * ts + 0.6))[:, None]
+    P[0] = hc + dirs[0] * (rr[0] - thick * 0.10)
+    P[-1] = hc + dirs[-1] * (rr[-1] + thick * 0.05)
+    return P, V(dirs[1])
+
+
+def _plait_strands(C, R, phase, Nb, Sd, tag):
+    """Three strands twisted round centre line C (radius profile R, cumulative twist phase)."""
+    out = []
+    for i in range(3):
+        ph = phase + 2 * math.pi * i / 3
+        Q = C + Sd * (R * 0.60 * np.sin(ph))[:, None] + Nb * (R * 0.32 * np.sin(2 * ph))[:, None]
+        out.append(dict(path=Q, width=float(np.mean(R) * 1.20), thick=float(np.mean(R) * 0.80), root_dir=V(0, 1, 0),
+                        normal=V(np.mean(Nb, axis=0)), R=R, strands=True, tag=tag))
+    return out
+
+
 def hair_design(S_body, L, H, seed=17):
-    """Returns (clumps_soft, clumps_braid, tie_points, braid_path). Soft = scalp cap sweep + face locks + tuft
-    (smooth-fused), braid = the three plait strands (kept separate for crisp lobes)."""
+    """Returns (clumps_soft, clumps_braid, tie_points, braid_path_free, gather_centre). Soft = lock masses + temple
+    tendrils + the braid-end tuft (one fused sculpt with tight blends); braid = the French plait on the scalp + the
+    free plait (3 strands each)."""
     hc = H(0, 0.012, 0.0)
-    tie_dir = _dir(math.pi, math.radians(-14))
-    tie_r = hair.scalp_radius(S_body, hc, tie_dir[None])[0]
-    # r7 (board r6: "braid starts from a ring at the cap edge"): the tie sits INSIDE the gathered lock mass (6 mm off
-    # the cap instead of 14 = at the mass surface) and the braid's body clearance ramps in over its first 6 cm, so
-    # the root + top cuff emerge from the hair instead of standing on its rim
-    tie = hc + tie_dir * (tie_r + 0.006)
-
-    def region(d):
-        az, el = _azel(d)
-        el, azd = math.degrees(el), abs(math.degrees(az))
-        # r6: roots reach lower at the sides and nape (-7 / -30 deg instead of -3.5 / -24) and closer round the ear
-        el_min = -30.0 + 57.0 * ((1 + math.cos(az)) / 2) ** 1.5      # r6b: front roots just behind the circlet
-        if abs(azd - 94) < 13 and el < 4:
-            return False
-        return el > el_min
-
-    def exit_fn(d):
-        az, el = _azel(d)
-        sgn = 1.0 if d[0] >= 0 else -1.0
-        # converge on the tie, slightly fanned so the gathered hair has width
-        return _dir(math.pi - sgn * min(abs(math.pi - abs(az)), 1.0) * 0.12, math.radians(-10) + 0.1 * (el - 0.3))
-
-    def length_fn(d):
-        return 0.05
-    cap = hair.groom_swept(S_body, hc, region, exit_fn, length_fn, seed=seed, **CAP)
-    # ---- temple sideburns (r6; the r5 face-framing locks were "thin single-layer flaps whose cut edges print
-    # white lines"): one short, rounded wisp per side from the temple hairline down to the top of the ear, hugging
-    # the skin, so the hairline blends into the temple instead of ending at the cap edge
+    s = H.s
+    g_dir = _dir(GATHER["az"], GATHER["el"])
+    tie_r = hair.scalp_radius(S_body, hc, g_dir[None])[0]
+    tie = hc + g_dir * (tie_r + GATHER["off"])
+    rng = np.random.RandomState(seed)
     locks = []
+    for layer, lift in ((LOCKS, 0.0), (LOCKS_UP, UP_LIFT)):
+        for li, (az, el, elt, w, th, bulge, bow, pk) in enumerate(layer):
+            sides = (1, -1) if az > 0 else (1,)
+            for sx in sides:
+                azr = math.radians(sx * az + rng.uniform(-2.0, 2.0))
+                elr = math.radians(el + rng.uniform(-1.5, 1.5))
+                wj, tj = w * rng.uniform(0.94, 1.06) * s, th * rng.uniform(0.94, 1.06) * s
+                stag = 0.003 * (li % 2)              # every other lock rides 3 mm higher = shingle steps
+                P, nrm = _lock_path(S_body, hc, _dir(azr, elr), _dir(math.pi, math.radians(elt)), tj, bulge * s,
+                                    sx * bow * s, lift=(lift + stag) * s, peak=pk)
+                locks.append(dict(path=P, width=wj, thick=tj, root_dir=_dir(azr, elr), normal=nrm))
+    # temple tendrils: loose round strands from the temple hairline down beside the cheek, hugging the skin
     for sx in (1, -1):
-        for (x0, z0, xs, ys, z1, w, th) in ():      # r6b: none -- the narrowed ear cut-out roots real clumps there
-            raw = np.array([H(sx * x0, -0.064, z0), H(sx * (x0 + 0.008), -0.060, 0.026), H(sx * xs, -0.054, 0.006),
-                            H(sx * (xs + 0.001), ys, -0.010), H(sx * xs, ys + 0.002, z1)])
+        for pts, w, th in TENDRILS:
+            raw = np.array([H(sx * x, y, z) for x, y, z in pts])
             P, _ = anatomy.resample(raw, step=0.006)
-            for _ in range(4):                      # sit on the skin (0.45 x thickness clearance)
+            for _ in range(5):
                 dd = S_body.dist(P) - th * 0.45
                 bad = dd < 0
                 if not bad.any():
                     break
                 P[bad] -= S_body.grad(P[bad]) * dd[bad][:, None]
-            P[0] = S_body.project(P[:1], offset=-0.002)[0]
+            P[0] = S_body.project(P[:1], offset=-0.003)[0]
             nrm = S_body.grad(P[len(P) // 2][None])[0]
-            locks.append(dict(path=P, width=w, thick=th, root_dir=norm(P[0] - hc), normal=nrm))
-    # ---- braid centre line: from the tie, back/down, then falls along the back with body collision
+            locks.append(dict(path=P, width=w * s, thick=th * s, root_dir=norm(P[0] - hc), normal=nrm, strands=False))
+    # ---- French plait centre line on the scalp: centre-back from the crown down to the gather
+    els = np.linspace(FRENCH["el0"], GATHER["el"], 36)
+    dirs = np.array([_dir(math.pi, e) for e in els])
+    rr = hair.scalp_radius(S_body, hc, dirs)
+    Cf = hc + dirs * (rr + FRENCH["r"] * FRENCH["clear"] * s + 0.003)[:, None]
+    # ---- free braid centre line: from the tie back/down, then along the back with body collision
     P = [tie]
     v = norm(V(0, 0.55, -0.83))
     ds = 0.012
@@ -754,28 +735,29 @@ def hair_design(S_body, L, H, seed=17):
             p = p - g * dd
             v = norm(v - g * min(float(np.dot(v, g)), 0.0))
         P.append(p.copy())
-    C = np.array(P)
-    C, _ = anatomy.resample(C, step=0.004)
+    C_free = np.array(P)
+    C, _ = anatomy.resample(np.concatenate([Cf, C_free[1:]]), step=0.004)
     Tn = np.gradient(C, axis=0)
     Tn /= np.linalg.norm(Tn, axis=1, keepdims=True)
-    Nb = S_body.grad(C)                                    # away from the back
+    Nb = S_body.grad(C)
     Nb = Nb - Tn * np.sum(Nb * Tn, axis=1, keepdims=True)
     Nb /= np.maximum(np.linalg.norm(Nb, axis=1, keepdims=True), 1e-9)
     Sd = np.cross(Tn, Nb)
     sl = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))])
-    f = sl / sl[-1]
-    R = BRAID["r0"] + (BRAID["r1"] - BRAID["r0"]) * f ** 0.8
-    R = R * (0.8 + 0.2 * np.clip(f / 0.06, 0, 1))          # pinched at the tie
-    end_f = 0.88                                             # braid ends here, the tuft below
-    braid = []
-    for i in range(3):
-        ph = 2 * math.pi * sl / BRAID["period"] + 2 * math.pi * i / 3
-        Q = C + Sd * (R * 0.56 * np.sin(ph))[:, None] + Nb * (R * 0.3 * np.sin(2 * ph))[:, None]
-        m = f <= end_f
-        braid.append(dict(path=Q[m], width=float(np.mean(R[m]) * 1.18), thick=float(np.mean(R[m]) * 0.78),
-                          root_dir=V(0, 1, 0), normal=V(np.mean(Nb[m], axis=0)), R=R[m]))
-    # tuft: short flaring clumps below the lower cuff
-    j0 = int(np.searchsorted(f, end_f - 0.015))
+    Lf = float(np.sum(np.linalg.norm(np.diff(Cf, axis=0), axis=1)))          # scalp part length
+    j_tie = int(np.searchsorted(sl, Lf))
+    free = sl >= Lf
+    f = np.clip((sl - Lf) / (sl[-1] - Lf), 0, 1)
+    R = np.where(free, BRAID["r0"] + (BRAID["r1"] - BRAID["r0"]) * f ** 0.8, FRENCH["r"] * s)
+    R = R * (1 - 0.22 * np.exp(-((sl - Lf) / 0.025) ** 2))                     # pinched under the leather wrap
+    period = np.where(free, BRAID["period"], FRENCH["period"])
+    phase = np.concatenate([[0], np.cumsum(2 * math.pi * np.diff(sl) / period[1:])])
+    end_f = 0.88
+    m_end = f <= end_f
+    braid = _plait_strands(C[~free], R[~free], phase[~free], Nb[~free], Sd[~free], "french")
+    mf = free & m_end
+    braid += _plait_strands(C[mf], R[mf], phase[mf], Nb[mf], Sd[mf], "free")
+    j0 = int(np.nonzero(mf)[0][-1])
     base, tb, nb_, sb = C[j0], Tn[j0], Nb[j0], Sd[j0]
     rng = np.random.RandomState(seed + 3)
     tuft = []
@@ -786,28 +768,67 @@ def hair_design(S_body, L, H, seed=17):
         L_t = rng.uniform(0.075, 0.11)
         pts = np.array([base + off + tb * L_t * u + spread * u ** 1.4 + V(0, 0, -0.01) * u ** 2
                         for u in np.linspace(0, 1, 8)])
-        tuft.append(dict(path=pts, width=R[j0] * 0.9, thick=R[j0] * 0.55, root_dir=tb, normal=nb_))
-    ties = dict(top=(C[2], Tn[2], R[2]), top2=(C[6], Tn[6], R[6] * 0.97), bottom=(C[j0], Tn[j0], R[j0]))
-    # side part: directions from the hair centre, front hairline (slightly right of centre) over the crown to
-    # just short of the tie; hair_sculpts() cuts a shallow groove along the hair surface there
-    d_front = _dir(PART["az"], PART["el0"])
-    d_top = _dir(PART["az"] * 0.6, math.radians(84.0))
-    d_back = _dir(math.pi - 0.02, math.radians(14.0))
-    part_dirs = ([hair._slerp(d_front, d_top, t) for t in np.linspace(0, 1, 9)] +
-                 [hair._slerp(d_top, d_back, t) for t in np.linspace(0, 1, 11)[1:]])
-    # r6: strand-group grooves -- flow lines from the hairline over the crown to the tie, carved into the outer hair
-    # surface in hair_sculpts() so the mass reads as a dozen combed-back locks at gameplay distance (the fused clump
-    # valleys alone were too shallow: "one smooth shell")
-    grooves = []
-    for az_deg in np.linspace(-156.0, 156.0, 13):
-        if abs(az_deg) < 24:                 # the side part lives here
-            continue
-        az = math.radians(az_deg)
-        el_root = -30.0 + 53.0 * ((1 + math.cos(az)) / 2) ** 1.5 + 7.0
-        d0 = _dir(az, math.radians(el_root))
-        d1 = exit_fn(d0)
-        grooves.append(np.array([hair._slerp(d0, d1, t) for t in np.linspace(0.0, 0.86, 12)]))
-    return cap + locks + tuft, braid, ties, C, dict(c=hc, dirs=np.array(part_dirs), grooves=grooves)
+        tuft.append(dict(path=pts, width=R[j0] * 0.9, thick=R[j0] * 0.55, root_dir=tb, normal=nb_, strands=False))
+    jt = min(j_tie + 3, len(C) - 1)
+    jt2 = min(j_tie + 8, len(C) - 1)
+    ties = dict(top=(C[jt], Tn[jt], R[jt]), top2=(C[jt2], Tn[jt2], R[jt2] * 0.97), bottom=(C[j0], Tn[j0], R[j0]))
+    return locks + tuft, braid, ties, C[free], tie + g_dir * 0.004
+
+
+class StrandChain(Prim):
+    """A lock tube (Chain) with shallow strand grooves running ALONG it (amp 0.45 mm, period 5 mm across the width)
+    for the hi bake source: the normal map carries strand-direction detail without the r1 sub-strand lumps."""
+
+    def __init__(self, chain, P, Sd, width, amp=0.00045, period=0.005, seed=0):
+        self.c, self.P, self.Sd, self.W = chain, np.asarray(P, float), np.asarray(Sd, float), np.asarray(width, float)
+        self.amp, self.period = float(amp), float(period)
+        self.lo, self.hi = chain.lo - amp, chain.hi + amp
+        self.ph = np.random.RandomState(seed).uniform(0, 2 * math.pi)
+
+    def d(self, X, Y, Z):
+        d = self.c.d(X, Y, Z)
+        X, Y, Z, d = np.broadcast_arrays(X, Y, Z, d)
+        near = np.abs(d) < 0.005
+        if not near.any():
+            return d
+        out = np.array(d, float, copy=True)
+        Q = np.stack([X[near], Y[near], Z[near]], 1)
+        add = np.empty(len(Q))
+        for a in range(0, len(Q), 40000):
+            q = Q[a:a + 40000]
+            d2 = (q ** 2).sum(1)[:, None] - 2 * q @ self.P.T + (self.P ** 2).sum(1)[None, :]
+            j = np.argmin(d2, axis=1)
+            lat = np.einsum("ij,ij->i", q - self.P[j], self.Sd[j])
+            u = lat / np.maximum(self.W[j] * 0.5, 1e-4)
+            g = 0.5 - 0.5 * np.cos(2 * math.pi * lat / self.period + self.ph + 0.9 * np.sin(j * 0.37))
+            add[a:a + 40000] = self.amp * g * np.clip(1.3 - np.abs(u), 0, 1)
+        out[near] = d[near] + add
+        return out
+
+
+def lock_sculpt(clumps, detail="hi", nseg=56, k_mass=0.0010, root_thick=0.45, root_frac=0.10, tip_frac=0.30,
+                tip_r=0.0012, grooves=True, seed=5):
+    """Seraphine's lock masses as ONE SDF volume (same meta contract as lib clump_sculpt / path_attrs): every lock
+    is a dense hard-min Chain (no joint rings), smooth single tube in 'lo'; in 'hi' a StrandChain adds strand
+    grooves. clumps with strands=False (tendrils, tuft) stay plain tubes."""
+    S = Sculpt(materials=list(HAIR_MATS), default_mat="mane")
+    meta = []
+    for ci, c in enumerate(clumps):
+        P = hair.resample_path(c["path"], nseg)
+        T, Sd = hair._side_vectors(P, c["normal"])
+        w, t = float(c["width"]), float(c["thick"])
+        thick = np.maximum(hair.taper_profile(nseg, t * root_thick, t, tip_frac=tip_frac, root_frac=root_frac), tip_r * 2)
+        width = np.maximum(hair.taper_profile(nseg, w * 0.8, w, tip_frac=tip_frac * 0.9, root_frac=root_frac), tip_r * 2)
+        ref = Sd[len(P) // 3]
+        h = max(2, nseg // 2)
+        sq = float(np.clip(np.mean(width[:h] / thick[:h]), 1.0, 4.0))
+        r = np.maximum(thick * 0.5, tip_r)
+        prim = Chain(list(P), list(r), squash=(sq, 1.0), ref=tuple(ref), k=0.0, margin=0.02)
+        if detail == "hi" and grooves and c.get("strands", True):
+            prim = StrandChain(prim, P, Sd, width, seed=seed + ci)
+        S.add(prim, k_mass)
+        meta.append(dict(path=P, side=Sd, tangent=T, width=w, thick=t, id=ci))
+    return S, meta
 
 
 def _torus_frame(t):
@@ -815,66 +836,28 @@ def _torus_frame(t):
     return np.stack([b[:, 1], b[:, 2], b[:, 0]], axis=1)
 
 
-def _hair_exit(S_hair, S_body, c, dirs, step=0.0015, t_max=0.16):
-    """Distance from c along each direction to the OUTER hair surface (march past the scalp, through the
-    hair volume, to the first point that is outside both the body and the hair)."""
-    rr = hair.scalp_radius(S_body, c, dirs)
-    t = rr + 0.001
-    out = t.copy()
-    done = np.zeros(len(dirs), bool)
-    for _ in range(int(t_max / step)):
-        Pq = c + dirs * t[:, None]
-        inside = np.minimum(S_hair.dist(Pq), S_body.dist(Pq)) < 0
-        out = np.where(inside & ~done, t, out)
-        done |= ~inside & (t > rr + 0.004)
-        if done.all():
-            break
-        t = t + step
-    return out
-
-
 def hair_sculpts(S_body, L, H, seed=17):
-    soft, braid, ties, C, part = hair_design(S_body, L, H, seed)
+    soft, braid, ties, C, gather_c = hair_design(S_body, L, H, seed)
     out = {}
     ring_cache = {}
     for detail in ("lo", "hi"):
-        # r5: cap clumps are single smooth tubes in BOTH details (grooves=1, no forked tips) fused with a wide
-        # k_mass -> designed clump masses with soft valleys instead of 96 noisy sub-strands
-        Ss, meta_s = hair.clump_sculpt(soft, mat="mane", materials=HAIR_MATS, detail=detail, grooves=1, seed=seed,
-                                       split_tips=False, k_clump=0.004, k_mass=0.0035, root_thick=0.62,
-                                       tip_frac=0.45, root_frac=0.08)
+        # lock masses: own ring-free sculpt (smooth-k chains); hi = 3 fused sub-strands per lock for the normal bake
+        Ss, meta_s = lock_sculpt(soft, detail=detail, seed=seed)
         Sb, meta_b = hair.clump_sculpt(braid, mat="mane", materials=HAIR_MATS, detail=detail, grooves=3, seed=seed,
-                                       split_tips=False, k_clump=0.002, k_mass=0.0022, tip_frac=0.12, root_frac=0.05,
-                                       root_thick=0.85)
+                                       split_tips=False, k_clump=0.002, k_mass=0.0022, tip_frac=0.10, root_frac=0.04,
+                                       root_thick=0.90)
         for m in meta_b:
             m["id"] += len(meta_s)
         Ss.extend(Sb)
-        # readable side part: a shallow groove along the outer hair surface (front hairline -> crown -> tie)
-        if ring_cache.get("part") is None:
-            te = _hair_exit(Ss, S_body, part["c"], part["dirs"])
-            ring_cache["part"] = part["c"] + part["dirs"] * (te + PART["lift"])[:, None]
-        pp = ring_cache["part"]
-        n_p = len(pp)
-        rp = PART["r"] * np.interp(np.arange(n_p), [0, 2, n_p - 4, n_p - 1], [0.35, 1.0, 1.0, 0.3])
-        Ss.sub(Chain(list(pp), list(rp)), 0.0025)
-        if ring_cache.get("grooves") is None:
-            gro = []
-            for dirs in part["grooves"]:
-                te = _hair_exit(Ss, S_body, part["c"], dirs)
-                gro.append(part["c"] + dirs * (te + 0.0032)[:, None])
-            ring_cache["grooves"] = gro
-        for pts in ring_cache["grooves"][:0]:     # r6c: grooves off (cut into a fused mass they read as vinyl scratches)
-            n_g = len(pts)
-            rg = 0.0045 * np.interp(np.arange(n_g), [0, 2, n_g - 3, n_g - 1], [0.4, 1.0, 1.0, 0.5])
-            Ss.sub(Chain(list(pts), list(rg)), 0.003)
-        # bronze cuffs + a leather wrap at the tie, a bronze cuff at the end of the plait
+        # gathered mass at the nape: lock ends + braid root fuse into one knot under the leather wrap
+        Ss.add(Sphere(gather_c, GATHER["r"] * H.s), 0.006, mat="mane")
         for key, (c, t, r) in ties.items():
             M = _torus_frame(t)
             if key == "top":
-                Ss.add(Capsule(c - t * 0.012, c + t * 0.014, r * 0.9), 0.003, mat="leather_dark")
-                Ss.add(Torus(c - t * 0.008, r * 0.92, 0.0042, M), 0.0015, mat="bronze")
+                Ss.add(Capsule(c - t * 0.012, c + t * 0.016, r * 0.92), 0.003, mat="leather_dark")
+                Ss.add(Torus(c - t * 0.008, r * 0.94, 0.0042, M), 0.0015, mat="bronze")
             elif key == "top2":
-                Ss.add(Torus(c + t * 0.004, r * 0.95, 0.0036, M), 0.0015, mat="bronze")
+                Ss.add(Torus(c + t * 0.004, r * 0.96, 0.0036, M), 0.0015, mat="bronze")
             else:
                 Ss.add(Capsule(c - t * 0.01, c + t * 0.012, r * 0.72), 0.002, mat="bronze")
                 Ss.add(Torus(c - t * 0.01, r * 0.78, 0.003, M), 0.001, mat="bronze")
@@ -885,18 +868,17 @@ def hair_sculpts(S_body, L, H, seed=17):
 
 
 def circlet(S, S_body, H, ring_cache):
-    """Gold circlet over the brow and round the hair (on the outside of body + hair), a small point dipping onto
-    the forehead with a garnet."""
+    """Thin flat gold band over the brow and round the hair (on the outside of body + hair) with a small sun disc
+    (eight rays + a dome) at the front -- the reference's circlet; the C1 dipping point + garnet are gone."""
     hc = H(0, 0.012, 0.0)
     n = 96
     ang = np.linspace(0, 2 * math.pi, n, endpoint=False)
     dirs = []
     for a in ang:
-        el = math.radians(26 - 12 * (1 - math.cos(a)) / 2)       # front higher on the brow, lower at the back
+        el = math.radians(32 - 14 * (1 - math.cos(a)) / 2 - 4 * math.sin(a) ** 2)   # mid-forehead, temples dip, back low
         dirs.append(_dir(a, el))
     dirs = np.array(dirs)
     if ring_cache.get("ring") is None:
-        # coarse march inward from outside until the body or the hair is hit, then bisect (fast: few evals)
         def inside(t):
             Pq = hc + dirs * t[:, None]
             return np.minimum(S_body.dist(Pq), S.dist(Pq)) <= 0
@@ -916,18 +898,22 @@ def circlet(S, S_body, H, ring_cache):
             ins = inside(mid)
             lo_t = np.where(ins, mid, lo_t)
             hi_t = np.where(ins, hi_t, mid)
-        ring_cache["ring"] = hc + dirs * (lo_t + 0.0016)[:, None]
+        ring_cache["ring"] = hc + dirs * (lo_t + 0.0014)[:, None]
     ring = ring_cache["ring"]
     ring = np.concatenate([ring, ring[:1]])
-    S.add(Chain(list(ring), 0.0026, squash=(1.0, 1.5), ref=(0, 0, 1)), 0.0012, mat="bronze")
-    # front point + garnet
+    S.add(Chain(list(ring), 0.0022, squash=(1.0, 1.8), ref=(0, 0, 1)), 0.0010, mat="bronze")
     f = ring[0]
     fn = norm(f - hc)
-    S.add(Chain([f + V(-0.014, 0, 0.002), f + V(0, 0, -0.016) + fn * 0.001, f + V(0.014, 0, 0.002)], 0.0028), 0.002,
-          mat="bronze")
-    g = f + V(0, 0, -0.006) + fn * 0.003
-    S.add(Ellipsoid(g, V(0.0072, 0.0048, 0.0088), basis(fn, V(0, 0, 1))), 0.001, mat="bronze")
-    S.add(Ellipsoid(g + fn * 0.0028, V(0.0052, 0.0034, 0.0066), basis(fn, V(0, 0, 1))), 0.0006, mat="gem")
+    up = norm(V(0, 0, 1) - fn * fn[2])
+    side = np.cross(fn, up)
+    S.add(Chain([f - fn * 0.0006, f + fn * 0.0024], 0.0100), 0.0008, mat="bronze")          # disc
+    for i in range(8):
+        a = i * math.pi / 4
+        d = up * math.cos(a) + side * math.sin(a)
+        S.add(Capsule(f + fn * 0.0012 + d * 0.0090, f + fn * 0.0006 + d * 0.0158, 0.0015), 0.0008, mat="bronze")
+    S.add(Sphere(f + fn * 0.0030, 0.0046), 0.0008, mat="bronze")                              # centre dome
+
+
 
 
 def hair_attrs(ob, meta, uv=False):
@@ -955,11 +941,11 @@ def hair_attrs(ob, meta, uv=False):
 #   cyan-green vs red, and never neighbours except at the sash edge, where a near-black leather rim separates them)
 #   >  near-black-brown leather leggings / straps / boots ~10-14%.  Bronze/gold = bright warm metal accents.
 PAL = dict(
-    skin=shaders.srgb(230, 162, 124), skin_warm=shaders.srgb(222, 112, 92), skin_cool=shaders.srgb(150, 110, 100),
-    lips=shaders.srgb(150, 62, 58), scar=shaders.srgb(230, 170, 150), skin_rough=0.58,
-    tattoo=shaders.srgb(128, 20, 18),
-    iris=shaders.srgb(72, 142, 88), sclera=shaders.srgb(228, 220, 210),
-    hair=shaders.srgb(118, 36, 14), hair_tip=shaders.srgb(168, 68, 28), hair_hi=shaders.srgb(226, 134, 74),
+    skin=shaders.srgb(226, 152, 112), skin_warm=shaders.srgb(222, 112, 92), skin_cool=shaders.srgb(150, 110, 100),
+    lips=shaders.srgb(166, 66, 62), scar=shaders.srgb(230, 170, 150), skin_rough=0.58,
+    tattoo=shaders.srgb(178, 50, 34),
+    iris=shaders.srgb(150, 94, 38), sclera=shaders.srgb(232, 226, 218),   # C2 r2: amber-brown iris (reference), not green
+    hair=shaders.srgb(130, 40, 10), hair_tip=shaders.srgb(188, 86, 30), hair_hi=shaders.srgb(240, 160, 90),
     hair_sheen=0.22, hair_rough=0.7, hair_hi_amt=0.1,
     brow=shaders.srgb(86, 30, 16), brow_hi=shaders.srgb(120, 50, 30), brow_hi_amt=0.05, brow_rough=0.85,
     leather=shaders.srgb(62, 38, 24), leather_worn=shaders.srgb(104, 70, 48),
@@ -1008,33 +994,50 @@ CROWN_Z = None      # head-base z (L["head"]), set by body_sculpt (crown mask in
 
 
 def p_hair(c, pal):
-    """r5 clean stylised hair (critic r4: "noisy dotted texture"): smooth per-clump value, a warm root->tip
-    gradient, one broad Kajiya-Kay sheen band, gentle edge/root shading -- no fine strand streaks."""
+    """C2 r1 lock-mass hair paint: per-lock value AND roughness variation, low-amplitude strand streaks that run
+    along each lock (continuous across a lock, never per-vertex dots), a moderately narrow Kajiya-Kay sheen broken
+    by the streaks, shaded roots / lock edges / valleys -- a matte-satin auburn mass, not a uniform gloss."""
     along, lid, lat = c.attr("along"), c.attr("lock_id"), c.attr("lateral")
     F = np.stack([c.attr("flow_x"), c.attr("flow_y"), c.attr("flow_z", 1.0)], axis=1)
     F /= np.maximum(np.linalg.norm(F, axis=1, keepdims=True), 1e-9)
     rnd = np.sin(lid * 12.9898 + 78.233) * 43758.5453
     rnd = rnd - np.floor(rnd)
-    rgb = shaders.mix(np.tile(pal["hair"], (c.n, 1)), pal["hair_tip"], shaders.smooth01(along, 0.3, 1.0) * 0.5)
-    rgb *= (0.95 + 0.10 * rnd)[:, None]
+    rnd2 = np.sin(lid * 7.131 + 11.7) * 2971.33
+    rnd2 = rnd2 - np.floor(rnd2)
+    rgb = shaders.mix(np.tile(pal["hair"], (c.n, 1)), pal["hair_tip"], shaders.smooth01(along, 0.35, 1.0) * 0.45)
+    rgb *= (0.92 + 0.16 * rnd)[:, None]
     rgb *= (1.0 + 0.05 * c.noise(6.0, 2, 41))[:, None]           # slow value drift across the mass
+    streak = 0.5 + 0.5 * np.sin(lat * 5.5 * math.pi + rnd * 6.0 + 2.5 * c.noise(40.0, 2, 43))
+    rgb *= (0.93 + 0.10 * streak)[:, None]
     Ld = norm(V(0.30, -0.55, 0.78))
     Hh = norm(Ld + norm(V(0.0, -1.0, 0.25)))
     th = F @ Hh
-    kk = np.sqrt(np.clip(1 - th * th, 0, 1)) ** 28
+    kk = np.sqrt(np.clip(1 - th * th, 0, 1)) ** 34
     lit = np.clip(c.N @ Ld + 0.25, 0, 1)
-    rgb = shaders.mix(rgb, pal["hair_hi"], np.clip(0.42 * kk * lit, 0, 1))
-    rgb *= (1 - 0.14 * shaders.smooth01(np.abs(lat), 0.7, 1.0))[:, None]   # clump edges tuck in a little
-    rgb *= (0.8 + 0.2 * shaders.smooth01(along, 0.0, 0.1))[:, None]        # roots slightly shaded
-    rgb = shaders.mix(rgb, rgb * 0.7, c.cav * 0.5)
-    # r6 (board r5: "wet-plastic shine"): consistent matte-satin roughness; the sheen comes from the painted band
-    rough = 0.66 + 0.05 * (rnd - 0.5) + 0.04 * along
-    return shaders.out(c.n, np.clip(rgb, 0, 1), np.clip(rough, 0.5, 0.85))
+    rgb = shaders.mix(rgb, pal["hair_hi"], np.clip(0.40 * kk * lit * (0.6 + 0.4 * streak), 0, 1))
+    rgb *= (1 - 0.18 * shaders.smooth01(np.abs(lat), 0.6, 1.0))[:, None]   # lock edges tuck into shade
+    rgb *= (0.78 + 0.22 * shaders.smooth01(along, 0.0, 0.12))[:, None]     # roots shaded
+    rgb = shaders.mix(rgb, rgb * 0.65, c.cav * 0.6)                          # valleys between locks
+    rough = 0.62 + 0.10 * (rnd2 - 0.5) + 0.06 * (1 - streak) + 0.05 * along
+    return shaders.out(c.n, np.clip(rgb, 0, 1), np.clip(rough, 0.45, 0.85))
+
+
 
 
 def p_skin(c, pal):
-    """lib p_skin + a dark lash line (clear eyes at gameplay distance) and a soft edge on the war paint."""
+    """lib p_skin + a dark lash line (clear eyes at gameplay distance) and a dry-brushed war-paint stripe."""
     rgb, rough, metal, emit = shaders.p_skin(c, pal)
+    tat = c.paint("tattoo")
+    if tat.any():    # C2: the stripe is dry-brushed -- horizontal streaks of thinner paint, worn at the edges
+        saved = c.paints.get("tattoo")
+        c.paints["tattoo"] = np.zeros(c.n)
+        rgb0, _, _, _ = shaders.p_skin(c, pal)
+        c.paints["tattoo"] = saved
+        streak = 0.5 + 0.5 * np.sin(c.P[:, 2] * 2600.0 + 3.0 * c.noise(180.0, 2, 31) + 500.0 * c.P[:, 0])
+        worn = shaders.smooth01(c.noise(140.0, 2, 33), -0.35, 0.45)
+        m = np.clip(0.85 + 0.15 * streak, 0, 1) * (0.85 + 0.15 * worn)
+        rgb = shaders.mix(rgb0, rgb, m)
+        rough = rough + 0.12 * tat
     bp = c.paint("browpaint")
     if bp.any():     # r2: fine hair strokes over the lib's 7 mm zebra stripes
         fine = 0.5 + 0.5 * np.sin(c.P[:, 0] * 5200.0 + 900.0 * c.P[:, 2] + 2.0 * c.noise(400.0, 2, 21))
@@ -1250,7 +1253,7 @@ def skin_all(args, arm, L, H, S, body_lo, hands_lo, kilt_lo, hair_lo, n_soft):
     def rigid_head(P, lid=lid):
         soft_cap = (lid < n_soft - 7).astype(float)                 # cap + face locks (not the tuft)
         near_tie = np.clip(1.0 - np.linalg.norm(P - tie, axis=1) / 0.035, 0, 1)
-        above = np.clip((P[:, 2] - (tie_z - 0.005)) / 0.02, 0, 1) * (P[:, 1] < tie[1] + 0.01)
+        above = np.clip((P[:, 2] - (tie_z + 0.004)) / 0.02, 0, 1)          # r2: the French plait rides the scalp
         return np.clip(np.maximum(np.maximum(soft_cap, near_tie), above), 0, 1)
 
     def hair_post(P, names, W):
@@ -1421,10 +1424,14 @@ def build(args):
     res = 1024 if fast else 2048
     h_body, h_head, h_hand, h_kilt = (0.004, 0.0016, 0.0012, 0.003) if fast else (0.0021, 0.0009, 0.0007, 0.0016)
     h_hair = 0.0018 if fast else 0.001
+    global HEAD_MM
+    HEAD_MM = 0.8               # v3: fast builds use the release grid too (the lip-slit fill only works at 0.8 mm)
     meshutil.clear_scene()
     device = pipeline.setup_cycles(args.device)
     L = rig.landmarks(SERA)
-    report = {"asset": ASSET, "device": device, "fast": fast, "res": res, "parts": {}}
+    report = {"asset": ASSET, "device": device, "fast": fast, "res": res, "parts": {},
+              "head_source": "Blender Human Base Meshes v1.4.1 (CC0) female realistic head, fitted (seraphine_basemesh.py)",
+              "head_grid_mm": HEAD_MM}
 
     t = time.time()
     S, info = body_sculpt(L)
@@ -1552,7 +1559,7 @@ def build(args):
     # ---------------------------------------------------------------- paint
     t = time.time()
     extra = dict(eyes=info["head"]["eyes"], eye_r=info["head"]["eye_r"], z_knee=L["knee_L"][2],
-                 z_chest=L["chest"][2], hair_band_z=H(0, 0, 0.07)[2], iris_deg=36.0, pupil_deg=13.0)
+                 z_chest=L["chest"][2], hair_band_z=H(0, 0, 0.07)[2], iris_deg=38.0, pupil_deg=13.0, lid_shadow=0.55)
     for o, Sx in ((body_hi, S), (head_hi, S), (hands_hi["L"], Sh["L"]), (hands_hi["R"], Sh["R"]), (kilt_hi, Sk)):
         shaders.assign_bake_materials(o, Sx.materials, kinds=KINDS)
         shaders.paint_mesh(o, Sx.materials, L, PAL, extra, painters=PAINTERS)
@@ -1612,7 +1619,7 @@ def composite_maps(maps, res):
     prm = maps["prm"]
     nrm = maps["normal"]
     rgb = alb[..., :3].copy()
-    occl = np.clip(1.0 - 0.75 * (1 - ao_s) - 0.45 * (1 - ao_l), 0, 1)[..., None]
+    occl = np.clip(1.0 - 0.50 * (1 - ao_s) - 0.30 * (1 - ao_l), 0, 1)[..., None]   # C2: lighter (was 0.75/0.45)
     tint = np.array([0.52, 0.30, 0.26])
     rgb = rgb * (tint + (1 - tint) * occl)
     orm = np.stack([np.clip(0.35 + 0.65 * ao_l * (0.5 + 0.5 * ao_s), 0, 1), np.clip(prm[..., 0], 0.04, 1),

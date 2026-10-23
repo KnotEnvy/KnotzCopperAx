@@ -80,7 +80,38 @@ function columnGeo() {
   }
   return boxUV(mergeGeometries(pieces), 1.35);
 }
-function boulderGeo() { return boxUV(roughen(new THREE.IcosahedronGeometry(1, 1), 0.38), 1.4); }
+function boulderGeo() {
+  // Large unequal angular masses, with recessed fracture rims in the same opaque stone draw.
+  const core=roughen(new THREE.IcosahedronGeometry(1,2),.32).scale(1.04,.86,.92);
+  const shoulder=roughen(new THREE.IcosahedronGeometry(.62,1),.20).translate(-.60,.12,.22);
+  const heel=roughen(new THREE.IcosahedronGeometry(.57,1),.18).translate(.42,.25,-.54);
+  return fracturedRock(boxUV(mergeGeometries([core,shoulder,heel].map(g=>g.index?g.toNonIndexed():g)),1.4),1.6);
+}
+function fracturedRock(geo, frequency = 2.4, titan = false) {
+  const p=geo.attributes.position, n=geo.attributes.normal;
+  const heat=new Float32Array(p.count), bounce=new Float32Array(p.count), colors=new Float32Array(p.count*3);
+  for(let i=0;i<p.count;i++) {
+    const x=p.getX(i)*frequency,y=p.getY(i)*frequency,z=p.getZ(i)*frequency;
+    let first=1e6,second=1e6,shade=1;
+    for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++) for(let dz=-1;dz<=1;dz++) {
+      const cx=Math.floor(x)+dx,cy=Math.floor(y)+dy,cz=Math.floor(z)+dz;
+      const sx=cx+.15+hash3(cx,cy,cz)*.7,sy=cy+.15+hash3(cy,cz,cx)*.7,sz=cz+.15+hash3(cz,cx,cy)*.7;
+      const d=(x-sx)**2+(y-sy)**2+(z-sz)**2;
+      if(d<first) {second=first;first=d;shade=.58+hash3(cx+9,cy,cz)*.4;} else if(d<second)second=d;
+    }
+    const distance=(Math.sqrt(second)-Math.sqrt(first))/frequency;
+    const seam=Math.max(0,1-distance/(titan ? .026 : .055)), recess=seam*seam*(titan ? .025 : .048);
+    p.setXYZ(i,p.getX(i)-n.getX(i)*recess,p.getY(i)-n.getY(i)*recess,p.getZ(i)-n.getZ(i)*recess);
+    heat[i]=Math.pow(seam,2)*(titan ? .33 : .40+.24*hash3(Math.floor(x),Math.floor(y),Math.floor(z)));
+    bounce[i]=Math.exp(-distance/(titan ? .055 : .12))*(titan ? .10 : .30);
+    colors.set([shade,shade,shade],i*3);
+  }
+  geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  geo.setAttribute('aStoneHeat',new THREE.BufferAttribute(heat,1));
+  geo.setAttribute('aStoneBounce',new THREE.BufferAttribute(bounce,1));
+  geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere();
+  return geo;
+}
 function chipGeo() {
   // Equant broken basalt, broad shaded faces and bevels rather than thin flat splinters.
   const g = new THREE.CylinderGeometry(0.39, 0.47, 0.94, 6, 2, false);
@@ -142,15 +173,21 @@ export function preloadTitanFist(vfx) {
       if (!geo) return null;
       const p = geo.attributes.position;
       // Keep the sculpted fingers/palm full size, compress the long forearm above the wrist.
-      for (let i = 0; i < p.count; i++) if (p.getY(i) > 1.7) p.setY(i, 1.7 + (p.getY(i) - 1.7) * .32);
+      for (let i = 0; i < p.count; i++) {
+        const y=p.getY(i),x=p.getX(i),z=p.getZ(i);
+        // Erode the two manufactured cuff rings into the continuous stone forearm.
+        const band=1-.16*Math.exp(-(((y-2.36)/.25)**2))-.15*Math.exp(-(((y-3.51)/.14)**2));
+        const chip=.010*Math.sin(x*9+y*5)*Math.sin(z*8-y*4);
+        p.setXYZ(i,x*band+chip,y>1.7?1.7+(y-1.7)*.28:y,z*band+chip*.7);
+      }
       geo.computeVertexNormals();
-      return boxUV(geo, .45);
+      return fracturedRock(boxUV(geo, 1.4), 2.1, true);
     }).catch(() => null);
   }
   return _fistGLB.then((geo) => {
     if (!geo) return;
     const f = rockField(vfx, 'fist');
-    if (f.mesh.geometry !== geo) { f.mesh.geometry.dispose(); f.mesh.geometry = geo; }
+    if (f.mesh.geometry !== geo) f.geometry(geo.clone());
   });
 }
 let basaltGLBs;
@@ -165,6 +202,13 @@ export async function preloadBasalt(vfx) {
       const color = geo?.attributes.color_1 || geo?.attributes.color, uv = geo?.attributes.uv1;
       if (!color || !uv) throw new Error('Basalt fracture attributes missing');
       geo.setAttribute('aStoneHeat', new THREE.BufferAttribute(Float32Array.from({ length: uv.count }, (_, i) => uv.getX(i)), 1));
+      geo.setAttribute('aStoneBounce', new THREE.BufferAttribute(Float32Array.from({ length: uv.count }, (_, i) => 1 - uv.getY(i)), 1));
+      const xy = geo.attributes.uv2, zi = geo.attributes.uv3;
+      if (!xy || !zi) throw new Error('Basalt chunk pivots missing');
+      const pivots = new Float32Array(uv.count * 3), seeds = new Float32Array(uv.count);
+      for (let i = 0; i < uv.count; i++) { pivots.set([xy.getX(i), zi.getX(i), -(1 - xy.getY(i))], i * 3); seeds[i] = 1 - zi.getY(i); }
+      geo.setAttribute('aStonePivot', new THREE.BufferAttribute(pivots, 3));
+      geo.setAttribute('aStoneSeed', new THREE.BufferAttribute(seeds, 1));
       const rgb = new Float32Array(color.count * 3);
       for (let i = 0; i < color.count; i++) rgb.set([color.getX(i), color.getY(i), color.getZ(i)], i * 3);
       geo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
@@ -174,15 +218,15 @@ export async function preloadBasalt(vfx) {
   geos.slice(0, 3).forEach((g, variant) => rockField(vfx, 'column', { variant }).geometry(g.clone()));
   // Every tier draws from the same authored fracture family (the titan keeps its canonical fist silhouette).
   const shard = geos[1].clone();
-  // A single authored shard supplies each fault spike at one third of the full cluster's cost.
-  if (shard.index) shard.setIndex(new THREE.BufferAttribute(shard.index.array.slice(0, shard.userData.earthShardIndexCount || shard.index.count / 3), 1));
-  shard.scale(.9, 1.7, .9); rockField(vfx, 'spike').geometry(shard);
-  const rock = geos[3].clone(); rock.translate(0, -.42, 0); rock.scale(1.8, 2, 1.8);
+  // A narrow complete fractured crown remains a spike rather than a cropped root cell.
+  shard.scale(.48, 1.7, .48); rockField(vfx, 'spike').geometry(shard);
+  // Rounded irregular icosahedral boulders; no box-shaped column shard or green vein map.
+  const rock = boulderGeo();
   rockField(vfx, 'boulder').geometry(rock);
   const chip = geos[3].clone(); chip.translate(0, -.42, 0); rockField(vfx, 'chip').geometry(chip);
 }
 const CAPS = { spike: 96, column: 40, boulder: 40, chip: 320, fist: 2 };
-const TINT = { spike: '#737477', column: '#68696b', boulder: '#747476', chip: '#928b80', fist: '#a8a19a' };
+const TINT = { spike: '#737477', column: '#4d515a', boulder: '#747476', chip: '#737478', fist: '#5c6069' };
 
 const fields = new WeakMap();
 
@@ -192,28 +236,24 @@ export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
   const key = kind === 'column' ? `column${variant}` : kind;
   if (per[key]) { per[key].mat.emissive.set(glow); return per[key]; }
   let geo = GEOS[kind]();
-  const basalt = ['column', 'spike', 'boulder', 'chip'].includes(kind);
+  const basalt = ['column', 'spike', 'boulder', 'chip', 'fist'].includes(kind);
   if (basalt) {
-    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(1), 3));
-    geo.setAttribute('aStoneHeat', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count), 1));
+    if (!geo.attributes.color) geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(1), 3));
+    if (!geo.attributes.aStoneHeat) geo.setAttribute('aStoneHeat', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count), 1));
   }
   const tex = veinTexture();
   const protect = kind === 'column' || kind === 'spike';
   const mat = stoneMaterial(TINT[kind], glow, tex, protect, basalt);
-  if (kind === 'fist') {
-    const patch = mat.onBeforeCompile;
-    mat.onBeforeCompile = shader => {
-      patch(shader);
-      shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float rim = pow(clamp(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 2.3);
-        totalEmissiveRadiance += vec3(1.1, .40, .09) * rim;
-        totalEmissiveRadiance += emissive * texture2D(emissiveMap, vEmissiveMapUv).r * 3.0;`);
-    };
-    mat.customProgramCacheKey = () => 'earth_fist_c2_r9';
-  }
   const cap = CAPS[kind];
+  const collapse = new THREE.InstancedBufferAttribute(new Float32Array(cap * 2), 2).setUsage(THREE.DynamicDrawUsage);
   const energy = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1).setUsage(THREE.DynamicDrawUsage);
-  if (basalt) geo.setAttribute('aStoneEnergy', energy);
+  const defaults = next => {
+    const count = next.attributes.position.count;
+    for (const [key, size] of [['aStoneHeat',1],['aStoneBounce',1],['aStonePivot',3],['aStoneSeed',1]])
+      if (!next.attributes[key]) next.setAttribute(key, new THREE.BufferAttribute(new Float32Array(count * size), size));
+    next.setAttribute('aStoneCollapse', collapse); next.setAttribute('aStoneEnergy', energy);
+  };
+  if (basalt) defaults(geo);
   const sightlines = protect ? stoneSightlines(vfx) : null;
   const mesh = new THREE.InstancedMesh(geo, mat, cap);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -234,7 +274,7 @@ export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
     glow(v) { f.glowV = v; mat.emissiveIntensity = v; mat.userData.stoneHeatGain.value = Math.min(2, v); },
     geometry(next) {
       if (basalt) {
-        next.setAttribute('aStoneEnergy', energy);
+        defaults(next);
         if (!next.attributes.aStoneHeat) next.setAttribute('aStoneHeat', new THREE.BufferAttribute(new Float32Array(next.attributes.position.count), 1));
         if (!next.attributes.color) next.setAttribute('color', new THREE.BufferAttribute(new Float32Array(next.attributes.position.count * 3).fill(1), 3));
       }
@@ -246,9 +286,19 @@ export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
       sightlines.prepare();
       _e.set(it.tilt[0], it.yaw, it.tilt[1]); _q.setFromEuler(_e); _s.fromArray(it.s);
       const x = it.x, z = it.z;
+      if (it.contact) {
+        for (const width of [1, .75, .5]) {
+          // Test the actual breach crown, not a future full-height stone beside grounded fighters.
+          _s.set(it.s[0] * width, .02, it.s[2] * width); _p.set(x, it.y, z); _m.compose(_p, _q, _s);
+          if (!sightlines.blocked(geo, _m, it.contact)) { it.s = [it.s[0]*width,it.s[1],it.s[2]*width]; return true; }
+        }
+        // Co-located feet can make even a 2cm crown fail the conservative body box.
+        // Start its narrow solid beneath the ground; the per-frame guard governs its emergence.
+        it.s = [it.s[0] * .35, it.s[1], it.s[2] * .35]; return true;
+      }
       for (const [dx, dz] of [[0, 0], [-1.25, -.35], [1.25, -.35], [0, -1.8], [-1.7, -1.5], [1.7, -1.5], [0, -3.2], [0, -4.6]]) {
         _p.set(x + dx, it.y, z + dz); _m.compose(_p, _q, _s);
-        if (!sightlines.blocked(geo, _m)) {
+        if (!sightlines.blocked(geo, _m, it.contact)) {
           it.x = x + dx; it.z = z + dz;
           if (dx || dz) mesh.userData.magicPlacement.moved++;
           return true;
@@ -263,7 +313,7 @@ export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
       const inst = { x: o.pos.x, y: o.pos.y ?? 0, z: o.pos.z, s: o.scale || [1, 1, 1], yaw: o.yaw ?? vfx.rng.range(0, 6.28), tilt: o.tilt || [0, 0],
         rise: o.rise ?? 0.12, hold: o.hold ?? 1.2, sink: o.sink ?? 0.5, delay: o.delay ?? 0, t: 0, vel: o.vel ? [...o.vel] : null, gravity: o.gravity ?? 0,
         spin: o.spin || [0, 0, 0], rot: [0, 0, 0], onLand: o.onLand, landed: false, groundY: o.groundY ?? (o.pos.y ?? 0), depth: o.sinkDepth ?? (o.scale ? o.scale[1] : 1) * 1.1,
-        simBreach: !!o.simBreach, startTick: vfx.game.tick, update: o.update || null, onBreach: o.onBreach, onCrumble: o.onCrumble, breached: false, fractured: false, crumble: !!o.crumble, bounce: o.bounce || 0, bounces: 0 };
+        contact: o.contact || null, fracture: !!o.fracture, simBreach: !!o.simBreach, startTick: vfx.game.tick, update: o.update || null, onBreach: o.onBreach, onCrumble: o.onCrumble, breached: false, fractured: false, crumble: !!o.crumble, bounce: o.bounce || 0, bounces: 0 };
       if (protect && !f.site(inst)) {
         inst.omitted = true;
         if (inst.onBreach) inst.onBreach(inst);
@@ -286,9 +336,14 @@ export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
         const a = it.t - it.delay;
         if (a < 0) continue;
         if (!it.breached) { it.breached = true; if (it.onBreach) it.onBreach(it); }
+        // Release the actual cells as the rider begins falling, before a solid crown can cover its body.
+        if (it.fracture && it.contact && !it.fractured && a > it.rise && it.contact.vel.y < 0) {
+          it.hold = Math.max(0, a - it.rise); it.fractured = true;
+          if (it.onCrumble) it.onCrumble(it);
+        }
         if (it.onCrumble && a >= it.rise + it.hold) {
           if (!it.fractured) { it.fractured = true; it.onCrumble(it); }
-          list.splice(i--, 1); continue;
+          if (!it.fracture) { list.splice(i--, 1); continue; }
         }
         const end = it.rise + it.hold + it.sink;
         if (a > end) { list.splice(i--, 1); continue; }
@@ -315,25 +370,35 @@ export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
         if (it.update) it.update(it, a, dt);
         if (a > it.rise + it.hold) {
           const k = (a - it.rise - it.hold) / it.sink;
-          if (it.crumble) { sc = Math.max(0, 1 - k); it.rot[2] += dt * 0.8; }
+          if (it.fracture) { /* Rigid authored chunks fall in the vertex shader, preserving real interior faces. */ }
+          else if (it.crumble) { sc = Math.max(0, 1 - k); it.rot[2] += dt * 0.8; }
           else { oy -= it.depth * k * k * 0.9; sc = 1 - k * 0.35; }
         }
         _e.set(it.tilt[0] + it.rot[0], it.yaw + it.rot[1], it.tilt[1] + it.rot[2]);
         _q.setFromEuler(_e);
         _s.set(it.s[0] * sc, it.s[1] * (it.vel || it.crumble ? sc : 1), it.s[2] * sc);
+        // During launch the emerging crown follows the same simulated foot, preventing side eruptions.
+        if (it.contact && !it.fractured && !it.contact.removed && it.contact.vel.y >= 0) {
+          if (!geo.boundingBox) geo.computeBoundingBox();
+          _s.y = Math.min(_s.y, Math.max(.015, ((it.contact.groundY || 0) + it.contact.pos.y - it.y - oy) / geo.boundingBox.max.y));
+        }
         _p.set(it.x, it.y + oy, it.z);
         _m.compose(_p, _q, _s);
         // If a fighter later crosses a foreground rock, retire it below the ground as a whole.
         // Placement handles the eruption; this safety catch never creates a screen-space hole.
-        if (sightlines && a > it.rise && sightlines.blocked(geo, _m)) {
+        if (sightlines && a > it.rise && sightlines.blocked(geo, _m, it.fractured || it.contact?.vel.y >= 0 ? it.contact : null)) {
           mesh.userData.magicPlacement.retired++; list.splice(i--, 1); continue;
         }
-        if (basalt) energy.setX(n, Math.exp(-a * 7));
+        if (basalt) {
+          const fall = it.fractured ? Math.max(0, a - it.rise - it.hold) : 0;
+          energy.setX(n, (kind === 'chip' ? .42 : .82 + .18 * Math.exp(-a * 7)) * Math.exp(-fall * 5));
+          collapse.setXY(n, it.fracture ? fall : 0, it.groundY);
+        }
         rendered[n] = it; mesh.setMatrixAt(n++, _m);
       }
       mesh.count = n; mesh.visible = n > 0;
       mesh.instanceMatrix.needsUpdate = true;
-      if (basalt) energy.needsUpdate = true;
+      if (basalt) { energy.needsUpdate = true; collapse.needsUpdate = true; }
       if (!list.length) { running = false; return false; }
       return true;
     },
@@ -344,7 +409,7 @@ export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
     sightlines.prepare();
     for (let n = 0; n < mesh.count; n++) {
       mesh.getMatrixAt(n, _m);
-      if (!sightlines.blocked(geo, _m)) continue;
+      if (!sightlines.blocked(geo, _m, rendered[n]?.fractured || rendered[n]?.contact?.vel.y >= 0 ? rendered[n]?.contact : null)) continue;
       if (rendered[n]) rendered[n].culled = true;
       mesh.userData.magicPlacement.retired++;
       _m.makeScale(0, 0, 0); mesh.setMatrixAt(n, _m); mesh.instanceMatrix.needsUpdate = true;

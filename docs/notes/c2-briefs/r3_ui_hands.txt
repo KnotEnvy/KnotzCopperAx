@@ -1,0 +1,21 @@
+You are a hands specialist on the Enemy Art team (Claude Opus 5.5, high) on KnotzCopperAx. Item: ui-flow (character-select
+skeletal hands ONLY), iter 12. Read docs/notes/_wave-C2.md (rules) and docs/notes/ui-flow.md "Wave C2 r11 — hands (Opus sculpt)"
+(your previous round: blender/build_ui_hand_sculpt.py) and the board verdicts progress/qa/board-c2/ui-flow-r11/seat-*.json +
+evidence (crops/hand_select_2x.png, hands/hand_center_side.png, hands/hand_center_close.png, select_clip/both_ready_a.png) first.
+Refs: docs/refs/c2/world/skeletal_hand_anatomy.png, skeletal_hand_select_cam.png.
+
+Board C2 r11 (ui-flow 7.42): your sculpt WORKED — every seat now reads them as hands. Remaining (Astra's largest gap + Opus notes):
+  1. ARTICULATION: the anatomy reads as soft clay tubing — broad FUSED finger roots, swollen joints, rounded pebble-like carpals.
+     Fixed: distinct tapered metacarpals and phalanges (narrow waisted shafts, flared ends) with small ARTICULATED joint gaps /
+     dark joint lines between segments, a compact interlocking carpal block (flatter contact planes, not pebbles), sharper
+     knuckle condyles, and a clearly OPPOSED thumb. Each pedestal must read as an articulated skeleton hand at 1600×900 without
+     the crop.
+  2. CURL from the default select camera: fingers still stand as straight vertical posts with the curl only at the tips —
+     curl progressively from the MCP joint so the crown reads as cupped fingers; the radius/ulna splay "like spider legs" —
+     bring them together and lower.
+  3. Material: keep bone dark/desaturated (the UI builder is also re-balancing the select set colours/light in parallel —
+     coordinate in _coord-C2.md; you own the hand albedo/bake, they own lights/set materials in src/ui/select3d.js).
+Budget ≤ 35k tris/hand, same node/orientation/scale contract. Blender allowed (2 shared slots; iterate fast, one release).
+Evidence: select both-ready (multi-frame capture), 2× hand crop at the same framing as the r11 pack, side/top views, greyscale.
+Write "## Wave C2 r12 — hands (Opus)" in docs/notes/ui-flow.md. Don't change the ui-flow progress status (the UI builder does).
+Do not commit. Kill every process you started. End with the json block from the shared brief.

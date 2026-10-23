@@ -1,13 +1,30 @@
-"""Grudgebrand - Brann Stormhewn's two-handed greatsword (original design), round 2.
+"""Grudgebrand - Brann Stormhewn's two-handed greatsword (original design), Wave C2 r1: STYLISED rebuild.
 
-A real greatsword silhouette: ~1.40 m overall, a broad 9 -> 7.4 cm blade with a wide fuller carrying ember-glowing
-grudge runes and a bright polished edge bevel, battle nicks; a big STRAIGHT bronze crossguard (34 cm, squared
-flared terminals, knot-work boss on a langet block that sleeves the blade root); a 30 cm two-hand leather grip with
-bronze rings; a heavy bronze wheel pommel with an engraved knot. (r1 had curled quillons and a dark blade: it read
-as a sabre/rapier.)
+C1 boards: the realistic 9 -> 7.4 cm blade read as an ~8 px "thin blue stick" at belt scale. Reference
+docs/refs/c2/heroes/hero_weapons.png (leftmost): a very broad, chunky slab of a blade, a deep dark fuller, bold
+bevel planes, a notched edge, a bronze ram-skull guard, a faceted pommel.
 
-Grip point (right hand, just under the guard) at the origin, blade along +Z (Blender) = +Y (glTF); the left hand
-goes ~0.14 m below it (GRIP_L_Z) on the same axis.
+C2 proportions (>= 1.6x width, ~2x thickness, light bright flats + dark bevels so it reads at game distance):
+~1.41 m overall, blade 15 cm at the root swelling to 15.8 cm then a broad clipped point, 2.6 -> 1.8 cm thick, a
+0.28-wide bevel plane painted darker than the bright flats, a deep wide fuller, five real silhouette notches on
+the LO mesh too, engraved (NOT emissive) grudge runes; a thick straight bronze crossguard (~37 cm) with block
+terminals angled toward the grip, a ram skull with curled horns on both faces of the langet; our two-hand grip
+length is KEPT (the reference grip is too short): 30 cm leather grip with bronze rings; faceted bronze pommel.
+
+Weapon contract (unchanged): grip point (right hand, just under the guard) at the origin, blade along +Z
+(Blender) = +Y (glTF), flat facing +-Y, edges +-X; the left hand goes 0.14 m below (GRIP_L_Z); tip at 1.065.
+Nodes: grip_main (origin), grip_offhand (0,0,GRIP_L_Z), blade_tip.
+C2 r2 (board r1 "illegible flat pale-grey bar at game camera"): darker/wider fuller + dark bevel + white edge line,
+notches 2x deeper (break the outline), darker aged-bronze guard, and two BIG spiral ram horns rooted on the guard arms
+that sweep out past the blade edges and curl up beside the blade root (the ram read, in silhouette).
+C2 r3 (board r2 "the ram-horn guard is invisible at the game camera"): the horns are now DARK keratin (own 'horn'
+material), 2x thicker, centred fully outside the blade edge, 13 x 16 cm per side with a bronze root collar.
+C2 r4 (board r3 5.83, flat for three rounds: "in play the weapons are too small/thin for any detail to matter; horns tan
+~10 px curls overlapping the wrist; diagonal barber-pole banding instead of fuller + bright edge"): the VISUAL mesh is
+scaled up (blade 1.5x wider = 22.5-23.7 cm, 1.2x longer: tip 1.065 -> 1.265 m = 65 % of Brann's 1.95 m, 1.23x thicker,
+guard 37 -> 43 cm; grip / offhand contract unchanged, hit volumes are move-def boxes), the ram horns are NEAR-BLACK
+keratin, bigger (R 9.2 cm, tube 4.6 cm) and swept UP beside the blade root so they clear the fist, and the blade value
+structure is simplified for 15-20 px: bright slab, ONE narrow dark fuller line, mid-dark bevel, white edge line.
 Run standalone:  blender -b --factory-startup -P blender/build_weapon_grudgebrand.py -- [--fast]
 (also called at the end of build_hero_brann.py).
 Outputs public/assets/models/weapon_grudgebrand.glb + public/assets/textures/brann_grudgebrand_*.png.
@@ -39,24 +56,36 @@ OUT_TEX = os.path.join(ROOT, "public", "assets", "textures")
 # ---------------------------------------------------------------------------- dimensions (metres)
 GUARD_Z = 0.058          # crossguard centre
 BLADE_Z0 = 0.070         # blade base (inside the guard)
-BLADE_LEN = 0.995        # tip at ~1.065
+BLADE_LEN = 1.195        # C2 r4: tip at 1.265 (was 0.995 / 1.065; src/anim/profiles.js brann blade R 1.26, trails measure the bbox)
 GRIP_TOP, GRIP_BOT = 0.044, -0.262
-GRIP_L_Z = -0.14         # left-hand grip point (two-hand hold)
-POMMEL_Z = -0.298        # pommel centre; end button bottom ~ -0.35 -> overall ~1.41 m
-GUARD_HALF = 0.172       # crossguard half span
-MATS = ["iron", "bronze", "leather_dark", "leather", "rune"]
+GRIP_L_Z = -0.14         # left-hand grip point (two-hand hold) -- KEPT
+POMMEL_Z = -0.300        # pommel centre; faceted point bottom ~ -0.355 -> overall ~1.62 m
+GUARD_HALF = 0.215       # crossguard half span (43 cm; C2 r4 was 37 cm for the 15 cm blade)
+VIS = 1.5                # C2 r4 visual width scale of the blade (15 -> 22.5 cm) -- silhouette at the game camera
+GRIP_R = 0.019
+MATS = ["iron", "bronze", "leather_dark", "leather", "horn"]
+BEVEL_HI, BEVEL_LO = 0.26, 0.24
+FULLER_HW = 0.20         # C2 r4: fuller half-width as a fraction of the half width (was 0.30: too much of the slab was dark)
+# silhouette notches: (s centre, side +1 = +X edge / -1 = -X edge, depth m, half-width m)
+# C2 r2 (board r1: notches invisible at the game camera): deeper bites (up to 3.2 cm = 21 % of the width) that break
+# the outline at 12-15 px blade width
+NOTCHES = [(0.20, 1, 0.026 * VIS, 0.065), (0.37, -1, 0.020 * VIS, 0.052), (0.56, 1, 0.032 * VIS, 0.078),
+           (0.69, -1, 0.018 * VIS, 0.047), (0.845, 1, 0.024 * VIS, 0.060)]
 
 
 def width_fn(s):
-    """Full blade width along s (0 base .. 1 tip): 9 cm at the root, straight taper to 7.4 cm, then the point."""
-    w = 0.090 - 0.016 * min(s, 0.82) / 0.82
-    if s > 0.82:
-        w *= max(0.0, 1.0 - (s - 0.82) / 0.18) ** 0.72
-    return max(w, 0.0005)
+    """Full blade width (x VIS): 15.0 cm at the root, swelling to 15.8 cm at 55 %, 15.0 at 80 %, then a broad clipped point."""
+    if s < 0.55:
+        w = 0.150 + 0.008 * (s / 0.55)
+    elif s < 0.80:
+        w = 0.158 - 0.008 * (s - 0.55) / 0.25
+    else:
+        w = 0.150 * max(0.0, 1.0 - (s - 0.80) / 0.20) ** 0.78
+    return max(w * VIS, 0.0006)
 
 
 def thick_fn(s):
-    t = 0.0128 - 0.0042 * s
+    t = 0.032 - 0.010 * s          # C2 r4: 1.23x (a wider slab needs the thickness to keep its bevel planes)
     if s > 0.9:
         t *= max(0.15, 1.0 - (s - 0.9) / 0.1)
     return t
@@ -66,85 +95,149 @@ def half_w(s):
     return width_fn(s) * 0.5
 
 
+def _frame(x, y, z):
+    return np.stack([V(*x), V(*y), V(*z)], axis=1)
+
+
 def hilt_sculpt():
     S = Sculpt(materials=MATS, default_mat="bronze")
-    # ---- crossguard: a heavy straight bar (flattened across the blade flat), squared flared terminals
+    # ---- crossguard: a heavy straight bar flattened across the blade flat, ends angled toward the grip, block ends
     for sx in (1, -1):
-        pts = [V(0, 0, GUARD_Z), V(sx * 0.06, 0, GUARD_Z), V(sx * 0.12, 0, GUARD_Z + 0.002),
-               V(sx * (GUARD_HALF - 0.016), 0, GUARD_Z + 0.005)]
-        S.add(Chain(pts, [0.0165, 0.0135, 0.0122, 0.0125], squash=(0.78, 1.0), ref=(0, 1, 0)), 0.006, mat="bronze")
-        tc = V(sx * (GUARD_HALF - 0.008), 0, GUARD_Z + 0.006)
-        S.add(RoundBox(tc, V(0.011, 0.0145, 0.022), r=0.005), 0.005, mat="bronze")          # flared block end
-        S.add(Sphere(tc + V(sx * 0.009, 0, 0), 0.0105), 0.004, mat="bronze")                  # end cap
-        S.sub(Torus(tc + V(sx * 0.0115, 0, 0), 0.0062, 0.0013,
-                    np.stack([V(0, 1, 0), V(0, 0, 1), V(sx, 0, 0)], axis=1)), 0.0008)       # engraved ring
-        # raised ridges along the top and bottom edges of each arm
-        for dz in (0.0105, -0.0105):
-            S.add(Chain([V(sx * 0.045, 0, GUARD_Z + dz), V(sx * 0.12, 0, GUARD_Z + dz + 0.002),
-                         V(sx * (GUARD_HALF - 0.022), 0, GUARD_Z + dz * 1.15 + 0.004)], 0.0036), 0.003, mat="bronze")
-    # central langet block (sleeves the blade root) with the knot boss on both faces
-    S.add(RoundBox(V(0, 0, GUARD_Z + 0.012), V(0.050, 0.0215, 0.034), r=0.009), 0.008, mat="bronze")
-    for sx in (1, -1):   # langet points running up onto the blade
-        S.add(Chain([V(sx * 0.03, 0, GUARD_Z + 0.03), V(sx * 0.018, 0, GUARD_Z + 0.07)], [0.0105, 0.004],
+        pts = [V(0, 0, GUARD_Z), V(sx * 0.07, 0, GUARD_Z - 0.001), V(sx * 0.13, 0, GUARD_Z - 0.006),
+               V(sx * (GUARD_HALF - 0.02), 0, GUARD_Z - 0.016)]
+        S.add(Chain(pts, [0.021, 0.019, 0.0175, 0.017], squash=(0.78, 1.0), ref=(0, 1, 0)), 0.006, mat="bronze")
+        tc = V(sx * (GUARD_HALF - 0.012), 0, GUARD_Z - 0.018)
+        S.add(RoundBox(tc, V(0.014, 0.019, 0.030), r=0.006), 0.005, mat="bronze")          # flared block end
+        S.add(RoundBox(tc + V(sx * 0.010, 0, -0.004), V(0.008, 0.015, 0.022), r=0.004), 0.004, mat="bronze")
+        S.sub(Torus(tc + V(sx * 0.0185, 0, -0.004), 0.0075, 0.0016,
+                    _frame((0, 1, 0), (0, 0, 1), (sx, 0, 0))), 0.0008)                       # engraved ring
+        # raised ridges along the top and bottom edges of each arm (read as a double bar at distance)
+        for dz in (0.014, -0.014):
+            S.add(Chain([V(sx * 0.05, 0, GUARD_Z + dz), V(sx * 0.13, 0, GUARD_Z + dz - 0.006),
+                         V(sx * (GUARD_HALF - 0.028), 0, GUARD_Z + dz - 0.016)], 0.0045), 0.003, mat="bronze")
+    # central langet block (sleeves the blade root), chunky
+    S.add(RoundBox(V(0, 0, GUARD_Z + 0.014), V(0.088, 0.030, 0.044), r=0.010), 0.008, mat="bronze")   # C2 r4: wider blade root
+    for sx in (1, -1):   # langet points running up onto the blade flats
+        S.add(Chain([V(sx * 0.050, 0, GUARD_Z + 0.04), V(sx * 0.030, 0, GUARD_Z + 0.095)], [0.014, 0.005],
                     squash=(0.9, 1.0), ref=(0, 1, 0)), 0.006, mat="bronze")
+    # ---- ram skull on both faces of the langet: tapered skull, brow ridge, eye sockets, nostrils, curled horns
     for sy in (1, -1):
-        c = V(0, sy * 0.0205, GUARD_Z + 0.012)
-        M = np.stack([V(1, 0, 0), V(0, 0, 1), V(0, sy, 0)], axis=1)
-        S.add(Ellipsoid(c, V(0.027, 0.027, 0.006), M), 0.004, mat="bronze")
-        for i in range(3):   # triquetra-like knot of three interleaved rings
-            a = i * 2 * math.pi / 3 + math.pi / 2
-            cc = c + (V(math.cos(a), 0, math.sin(a)) * 0.0105) + V(0, sy * 0.004, 0)
-            S.add(Torus(cc, 0.0095, 0.0021, M), 0.0012, mat="bronze")
-        S.sub(Sphere(c + V(0, sy * 0.008, 0), 0.0038), 0.001)
-    # ---- grip: two-hand length, core + spiral leather wrap + bronze rings (top, between the hands, bottom)
-    S.add(Capsule(V(0, 0, GRIP_BOT), V(0, 0, GRIP_TOP), 0.0168), 0.0, mat="leather_dark")
-    n = 200
+        # C2 r2: skull 1.35x bigger (it was a bump under the langet) with deep eye sockets; the horns are the big guard ones
+        skull_top = V(0, sy * 0.028, GUARD_Z + 0.046)
+        muzzle = V(0, sy * 0.026, GUARD_Z - 0.030)
+        S.add(RoundCone(skull_top, muzzle, 0.034, 0.016, squash=(0.62, 1.0), ref=(0, 1, 0)), 0.004, mat="bronze")
+        S.add(Ellipsoid(V(0, sy * 0.034, GUARD_Z + 0.024), V(0.030, 0.010, 0.020)), 0.003, mat="bronze")  # brow dome
+        for sx in (1, -1):
+            S.sub(Sphere(V(sx * 0.016, sy * 0.046, GUARD_Z + 0.008), 0.0090), 0.0015)        # eye socket
+            S.sub(Sphere(V(sx * 0.006, sy * 0.040, GUARD_Z - 0.024), 0.0036), 0.0008)        # nostril
+    # ---- C2 r3 BIG DARK ram horns (board r2, Opus: "the ram-horn guard is invisible at the game camera — a generic
+    # longsword; fixed = two dark-outlined curled horns, each clearly separate from blade and hand, >= ~8 px of
+    # silhouette per side, contrasting in value with the gold/steel"). The r2 horns (bronze on bronze, tube 0.45-1.9 cm
+    # = < 2 px, rooted INSIDE the blade width) merged with the guard. Now, stylised 2x: a thick KERATIN spiral per side
+    # (dark 'horn' material, not bronze -> value contrast against the pale blade and the gold guard), centred fully
+    # OUTSIDE the blade edge (4-5 cm gap: separate from the blade), rooted on the guard arm, curling out past the guard
+    # end, up beside the blade root and back in; ~16 cm across x 20 cm tall (~14-18 px at the game camera), tube
+    # 3.4 -> 1.2 cm, 268 deg sweep tightening to R 2.2 cm (an open curl: closed sweeps read as rings), deep growth ridges.
+    # C2 r4 (board r3: "tan ~10 px curls only at 4x, overlapping the wrist"): centred 23.5 cm out (fully outside the 11 cm
+    # blade half-width), 8.5 cm HIGHER (the curl now rises beside the blade root instead of sitting on the fist), R 9.2 cm,
+    # tube 4.6 cm: ~24 x 28 cm of dark silhouette per side; the material is near-black horn (p_horn) with one warm rim.
+    HORN_CX, HORN_CZ, HORN_R0, HORN_R1, HORN_T0, HORN_T1 = 0.245, GUARD_Z + 0.095, 0.102, 0.030, 0.056, 0.016   # fast2: thicker/bigger (fast1 curls were thin at the game camera)
+    HORN_A0, HORN_SWEEP = -80, 268           # fast1 (r3): a 300 deg sweep with the thick tube closed into a RING; 268 leaves the curl open
+    for sx in (1, -1):
+        pts, rr = [], []
+        n = 28
+        for i in range(n + 1):
+            t = i / n
+            a = math.radians(HORN_A0 + HORN_SWEEP * t)   # from the guard arm (below) -> outward -> top -> tip pointing in/down
+            R = HORN_R0 - (HORN_R0 - HORN_R1) * t
+            pts.append(V(sx * (HORN_CX + R * math.cos(a)), 0.0, HORN_CZ + R * math.sin(a)))
+            rr.append(HORN_T0 - (HORN_T0 - HORN_T1) * t ** 0.85)
+        S.add(Chain(pts, rr, squash=(0.66, 1.0), ref=(0, 1, 0), k=0.004, margin=0.05), 0.004, mat="horn")
+        for i in range(8):   # growth ridges along the sweep (tori around the horn tangent)
+            t = 0.06 + 0.12 * i
+            a = math.radians(HORN_A0 + HORN_SWEEP * t)
+            R = HORN_R0 - (HORN_R0 - HORN_R1) * t
+            c = V(sx * (HORN_CX + R * math.cos(a)), 0.0, HORN_CZ + R * math.sin(a))
+            tang = norm(V(-math.sin(a) * sx, 0.0, math.cos(a)))        # torus axis (frame column 2) = horn tangent
+            Mt = np.stack([norm(np.cross(V(0, 1, 0), tang)), V(0, 1, 0), tang], axis=1)
+            S.add(Torus(c, (HORN_T0 - (HORN_T0 - HORN_T1) * t ** 0.85) * 0.9, 0.0052, Mt, squash=0.72), 0.0015, mat="horn")
+        # a short bronze collar where the horn leaves the guard arm (the horn is SET in the guard, not glued on)
+        rc = V(sx * (HORN_CX + HORN_R0 * math.cos(math.radians(HORN_A0))), 0.0, HORN_CZ + HORN_R0 * math.sin(math.radians(HORN_A0)))
+        S.add(Torus(rc, HORN_T0 * 0.95, 0.006, _frame((1, 0, 0), (0, 1, 0), (0, 0, 1)), squash=0.72), 0.002, mat="bronze")
+    # ---- grip: two-hand length, thick core + spiral leather wrap + bronze rings (top, between the hands, bottom)
+    S.add(Capsule(V(0, 0, GRIP_BOT), V(0, 0, GRIP_TOP), GRIP_R), 0.0, mat="leather_dark")
+    n = 220
     pts = []
     for i in range(n + 1):
         t = i / n
-        z = GRIP_BOT + 0.01 + (GRIP_TOP - GRIP_BOT - 0.02) * t
-        a = t * 2 * math.pi * 15
-        pts.append(V(math.cos(a) * 0.0168, math.sin(a) * 0.0168, z))
-    S.add(Chain(pts, 0.0038, margin=0.02), 0.002, mat="leather_dark")
-    for z in (GRIP_TOP - 0.002, (GRIP_TOP + GRIP_BOT) / 2 - 0.03, GRIP_BOT):
-        S.add(Torus(V(0, 0, z), 0.0182, 0.0046), 0.0015, mat="bronze")
-    # ---- pommel: heavy wheel with a knot, end button
+        z = GRIP_BOT + 0.012 + (GRIP_TOP - GRIP_BOT - 0.024) * t
+        a = t * 2 * math.pi * 13
+        pts.append(V(math.cos(a) * GRIP_R, math.sin(a) * GRIP_R, z))
+    S.add(Chain(pts, 0.0046, margin=0.02), 0.0022, mat="leather_dark")
+    for z in (GRIP_TOP - 0.004, (GRIP_TOP + GRIP_BOT) / 2 - 0.03, GRIP_BOT + 0.004):
+        S.add(Torus(V(0, 0, z), GRIP_R + 0.0015, 0.0058), 0.0015, mat="bronze")
+    # ---- pommel: heavy faceted bronze block (a diamond in silhouette) with a ring collar and a blunt point
     pc = V(0, 0, POMMEL_Z)
-    Mp = np.stack([V(1, 0, 0), V(0, 0, 1), V(0, 1, 0)], axis=1)       # wheel plane = XZ (faces +-Y)
-    S.add(Capsule(V(0, 0, GRIP_BOT - 0.004), pc + V(0, 0, 0.03), 0.0135), 0.006, mat="bronze")
-    S.add(Ellipsoid(pc, V(0.047, 0.047, 0.021), Mp), 0.006, mat="bronze")
-    S.add(Torus(pc, 0.041, 0.0092, Mp), 0.004, mat="bronze")
-    for sy in (1, -1):
-        c = pc + V(0, sy * 0.019, 0)
-        for i in range(3):
-            a = i * 2 * math.pi / 3 + math.pi / 2
-            cc = c + V(math.cos(a), 0, math.sin(a)) * 0.012
-            S.sub(Torus(cc, 0.0115, 0.0019, np.stack([V(1, 0, 0), V(0, 0, 1), V(0, sy, 0)], axis=1)), 0.0008)
-        S.add(Sphere(c + V(0, sy * 0.003, 0), 0.0082), 0.003, mat="bronze")
-    S.add(Sphere(pc + V(0, 0, -0.05), 0.012), 0.006, mat="bronze")
+    S.add(Capsule(V(0, 0, GRIP_BOT - 0.004), pc + V(0, 0, 0.032), 0.016), 0.005, mat="bronze")
+    S.add(Torus(pc + V(0, 0, 0.030), 0.024, 0.0065), 0.002, mat="bronze")
+    Mf = rot(0, 0, 45)
+    S.add(RoundBox(pc, V(0.0255, 0.0255, 0.024), M=Mf, r=0.004), 0.004, mat="bronze")
+    S.add(RoundBox(pc, V(0.021, 0.021, 0.030), M=Mf, r=0.003), 0.003, mat="bronze")
+    S.add(RoundCone(pc + V(0, 0, -0.024), pc + V(0, 0, -0.056), 0.020, 0.005, squash=(1.0, 1.0)), 0.004, mat="bronze")
+    for sy in (1, -1):   # engraved knot ring on both pommel faces
+        c = pc + V(0, sy * 0.0255, 0)
+        S.sub(Torus(c, 0.0105, 0.0022, _frame((1, 0, 0), (0, 0, 1), (0, sy, 0))), 0.0008)
+        S.add(Sphere(c + V(0, sy * 0.001, 0), 0.0045), 0.002, mat="bronze")
     return S
 
 
 # ---------------------------------------------------------------------------- painters
 def p_blade(c, pal):
-    """Bright hammered steel with a mirror edge bevel, a darker satin fuller, faint blue temper; runes glow."""
+    """Bright hammered steel flats, a DARK satin bevel plane with a thin mirror edge line, a dark deep fuller,
+    engraved (non-emissive) grudge runes as scorched grooves, faint blue temper on the flats."""
     u = c.attr("blade_u")          # -1..1 across
+    au = np.abs(u)
     rune = c.paint("rune")
-    base = shaders.srgb(172, 176, 184)
     n1 = c.noise(14.0, 3, 71)
     n2 = c.noise(160.0, 2, 72)
-    rgb = np.tile(base, (c.n, 1)) * (1.0 + 0.08 * n1 + 0.04 * n2)[:, None]
-    edge = shaders.smooth01(np.abs(u), 0.80, 0.93)
-    rgb = shaders.mix(rgb, shaders.srgb(226, 230, 236), edge)
-    fuller = shaders.smooth01(0.22 - np.abs(u), 0.0, 0.05)
-    rgb = shaders.mix(rgb, shaders.srgb(108, 112, 124), fuller * 0.85)
-    rgb = shaders.mix(rgb, shaders.srgb(120, 130, 156), 0.18 * shaders.smooth01(n1, 0.25, 0.75))   # temper
-    rgb = shaders.mix(rgb, shaders.srgb(70, 30, 18), rune)                      # scorched groove
-    rough = 0.34 + 0.08 * n1 - 0.16 * edge + 0.1 * fuller + 0.25 * rune
-    # metalness < 1 on the flat: a dark arena env would render a pure metal black at gameplay distance
-    metal = (0.62 + 0.3 * edge + 0.1 * fuller) * (1.0 - 0.9 * rune)
-    emit = rune
-    return shaders.out(c.n, rgb, np.clip(rough, 0.1, 0.9), np.clip(metal, 0, 1), emit)
+    # C2 r2 (board r1: "a flat pale-grey bar, no visible fuller / bevel at the game camera"): value contrast beats
+    # detail at 12-15 px — brighter flats, a DARK bevel plane, a DARK wide fuller and a white edge line
+    flat = shaders.srgb(230, 233, 238)
+    rgb = np.tile(flat, (c.n, 1)) * (1.0 + 0.06 * n1 + 0.03 * n2)[:, None]
+    # C2 r4 (board r3, Opus: "diagonal light/dark barber-pole banding instead of fuller + bright edge"): at 12-15 px the five
+    # alternating bands (white edge / black bevel / white flat / black fuller / ...) were 2 px stripes. Now: ONE narrow dark
+    # fuller line (0.20 of the half width), a MID-dark bevel (not black) and the white edge line on a 1.5x wider slab.
+    bev = shaders.smooth01(au, 1.0 - BEVEL_HI - 0.03, 1.0 - BEVEL_HI + 0.03)      # bevel plane
+    rgb = shaders.mix(rgb, shaders.srgb(118, 124, 140), bev * 0.95)
+    edge = shaders.smooth01(au, 0.94, 0.985)                                       # honed mirror edge line
+    rgb = shaders.mix(rgb, shaders.srgb(250, 251, 253), edge)
+    fuller = shaders.smooth01(FULLER_HW - au, 0.0, 0.04)
+    rgb = shaders.mix(rgb, shaders.srgb(40, 44, 60), fuller * 0.92)
+    rgb = shaders.mix(rgb, shaders.srgb(140, 150, 176), 0.1 * shaders.smooth01(n1, 0.25, 0.75) * (1 - bev))    # temper
+    rgb = shaders.mix(rgb, shaders.srgb(48, 26, 18), rune)                          # scorched groove
+    rough = 0.46 + 0.06 * n1 + 0.12 * bev - 0.24 * edge + 0.12 * fuller + 0.3 * rune
+    # LOW metalness on the flats: fast1 at metal 0.62 the slab mirrored the dark sky and read as a dark blue-grey
+    # bar at the game camera (the opposite of 'light bright flats'); stylised painted steel is mostly dielectric
+    metal = (0.30 + 0.3 * bev + 0.4 * edge + 0.1 * fuller) * (1.0 - 0.9 * rune)
+    return shaders.out(c.n, rgb, np.clip(rough, 0.1, 0.9), np.clip(metal, 0, 1), 0.0)
+
+
+def p_bronze(c, pal):
+    rgb, rough, metal, emit = shaders.p_metal(c, pal, "bronze")
+    return rgb, np.clip(rough, 0.25, 0.9), metal, np.zeros(c.n)
+
+
+def p_horn(c, pal):
+    """C2 r3 ram horn: dark keratin, matte, dielectric — a DARK shape against the pale blade and the gold guard.
+    C2 r4 (board r3: the r3 umber + 45 % pale ridges lit to TAN under the stage key): NEAR-BLACK horn (22/16/14), the ridges
+    only a little paler (0.22 mix) and glossier, so the sole bright accent is one warm specular rim from the stage light."""
+    n1 = c.noise(28.0, 3, 81)
+    n2 = c.noise(150.0, 2, 82)
+    rgb = np.tile(pal["horn"], (c.n, 1)) * (1.0 + 0.10 * n1 + 0.05 * n2)[:, None]
+    rgb = shaders.mix(rgb, pal["horn_pale"], 0.22 * shaders.smooth01(c.ridge, 0.08, 0.6))
+    rgb = shaders.mix(rgb, rgb * 0.5, 0.7 * c.cav)
+    rough = 0.52 + 0.08 * n1 - 0.26 * c.ridge
+    return shaders.out(c.n, rgb, np.clip(rough, 0.22, 0.9), 0.0, 0.0)
 
 
 def build(args):
@@ -158,20 +251,23 @@ def build(args):
     # ---------------------------------------------------------------- blade HI / LO (bmesh)
     st_hi = np.concatenate([np.linspace(0, 0.88, 300), np.linspace(0.88, 1.0, 60)[1:]])
     blade_hi, co_hi = weapon.blade_mesh("blade_hi", BLADE_Z0, BLADE_LEN, width_fn, thick_fn, n_half=36,
-                                        stations=st_hi, fuller=(0.05, 0.74, 0.25, 0.45))
-    strokes = weapon.rune_strokes(seed=11, n=8, s0=0.13, s1=0.62, cell_u=0.13)
-    weapon.engrave(blade_hi, co_hi, strokes, BLADE_LEN, half_w, width=0.0024, depth=0.0006)
-    weapon.nick_edges(blade_hi, co_hi, seed=5, n=6, depth=0.0035, width=0.011, length=BLADE_LEN)
+                                        stations=st_hi, fuller=(0.05, 0.78, FULLER_HW, 0.55), bevel=BEVEL_HI)
+    strokes = weapon.rune_strokes(seed=11, n=7, s0=0.12, s1=0.64, cell_u=0.16)
+    weapon.engrave(blade_hi, co_hi, strokes, BLADE_LEN, half_w, width=0.0034, depth=0.0009)
+    weapon.notch_edges(blade_hi, co_hi, NOTCHES, BLADE_LEN)
+    weapon.nick_edges(blade_hi, co_hi, seed=5, n=7, depth=0.003, width=0.009, length=BLADE_LEN)
     meshutil.add_float_attr(blade_hi, "blade_u", co_hi[:, 1])
-    st_lo = np.array([0, 0.06, 0.16, 0.28, 0.40, 0.52, 0.64, 0.74, 0.82, 0.88, 0.93, 0.97, 1.0])
-    blade_lo, co_lo = weapon.blade_mesh("blade_lo", BLADE_Z0, BLADE_LEN, width_fn, thick_fn, n_half=4,
-                                        stations=st_lo, fuller=(0.05, 0.74, 0.25, 0.0))
+    st_lo = weapon.notch_stations([0, 0.06, 0.16, 0.28, 0.44, 0.62, 0.76, 0.80, 0.86, 0.91, 0.95, 0.98, 1.0],
+                                  NOTCHES, BLADE_LEN)
+    blade_lo, co_lo = weapon.blade_mesh("blade_lo", BLADE_Z0, BLADE_LEN, width_fn, thick_fn, n_half=5,
+                                        stations=st_lo, fuller=(0.05, 0.78, FULLER_HW, 0.0), bevel=BEVEL_LO)
+    weapon.notch_edges(blade_lo, co_lo, NOTCHES, BLADE_LEN)
     # ---------------------------------------------------------------- hilt HI / LO (SDF)
     S = hilt_sculpt()
-    lo_b, hi_b = V(-GUARD_HALF - 0.03, -0.05, POMMEL_Z - 0.075), V(GUARD_HALF + 0.03, 0.05, GUARD_Z + 0.1)
+    lo_b, hi_b = V(-GUARD_HALF - 0.21, -0.07, POMMEL_Z - 0.08), V(GUARD_HALF + 0.21, 0.07, GUARD_Z + 0.27)   # C2 r4: bigger horns, higher
     hilt_hi = pipeline.sculpt_mesh(S, "hilt_hi", 0.0009 if fast else 0.00045, lo_b, hi_b)
-    hilt_lo = pipeline.lowpoly(S, "hilt_lo", 0.0016, args.weapon_hilt_tris if hasattr(args, "weapon_hilt_tris") else 2300,
-                               lo_b, hi_b)
+    hilt_tris = getattr(args, "weapon_hilt_tris", 2000)
+    hilt_lo = pipeline.lowpoly(S, "hilt_lo", 0.0016, hilt_tris, lo_b, hi_b)
     los, his = [blade_lo, hilt_lo], [blade_hi, hilt_hi]
     report["parts"] = {o.name: meshutil.tri_count(o) for o in los}
 
@@ -183,15 +279,18 @@ def build(args):
     report["uv_fill"] = pipeline.pack_atlas(los, margin=0.006)
 
     # ---------------------------------------------------------------- materials, bake
-    pal = dict(bronze=shaders.srgb(214, 152, 74), bronze_patina=shaders.srgb(66, 128, 104), bronze_patina_amt=0.55,
-               leather_dark=shaders.srgb(58, 36, 26), leather_dark_worn=shaders.srgb(120, 84, 60),
-               iron=shaders.srgb(92, 94, 100))
-    shaders.assign_bake_materials(hilt_hi, S.materials, prefix="wk_")
-    shaders.paint_mesh(hilt_hi, S.materials, {}, pal, {})
+    # bright warm bronze with only a little verdigris in the recesses: reads as GOLD at the game camera
+    # C2 r2: darker aged bronze (the r1 bright gold sat at the same value as the pale blade); bright ridges keep it metal
+    pal = dict(bronze=shaders.srgb(198, 136, 60), bronze_patina=shaders.srgb(66, 96, 80), bronze_patina_amt=0.45,
+               leather_dark=shaders.srgb(62, 38, 26), leather_dark_worn=shaders.srgb(128, 88, 60),
+               iron=shaders.srgb(120, 122, 130),
+               horn=shaders.srgb(22, 16, 14), horn_pale=shaders.srgb(118, 90, 62))         # C2 r4 near-black ram horns
+    shaders.assign_bake_materials(hilt_hi, S.materials, prefix="wk_", kinds={"horn": "leather"})
+    shaders.paint_mesh(hilt_hi, S.materials, {}, pal, {}, painters={"bronze": p_bronze, "horn": p_horn})
     blade_hi.data.materials.clear()
     blade_hi.data.materials.append(shaders.bake_material("wk_blade", "iron"))
     shaders.paint_mesh(blade_hi, ["blade"], {}, pal, {}, painters={"blade": p_blade})
-    jobs = [(blade_lo, [blade_hi], 0.004, 0.012), (hilt_lo, [hilt_hi], 0.004, 0.01)]
+    jobs = [(blade_lo, [blade_hi], 0.005, 0.016), (hilt_lo, [hilt_hi], 0.004, 0.012)]
     B = pipeline.Baker(res, jobs, shaders.set_pass, los, his)
     maps = B.run(passes=[("albedo", "EMIT", 4), ("prm", "EMIT", 2), ("ao", "EMIT", 32 if fast else 64),
                          ("normal", "NORMAL", 8)])
@@ -202,16 +301,18 @@ def build(args):
     rgb = alb[..., :3] * (np.array([0.5, 0.36, 0.3]) + (1 - np.array([0.5, 0.36, 0.3])) * occl)
     prm = maps["prm"]
     orm = np.stack([np.clip(0.4 + 0.6 * ao_l * ao_s, 0, 1), np.clip(prm[..., 0], 0.05, 1), np.clip(prm[..., 1], 0, 1)], -1)
-    emi = np.clip(prm[..., 2:3], 0, 1) * np.array([1.0, 0.42, 0.12])
-    rgb, orm, nrm, emi = (pipeline.dilate(x, cov, 12) for x in (rgb, orm, maps["normal"][..., :3], emi))
+    rgb, orm, nrm = (pipeline.dilate(x, cov, 12) for x in (rgb, orm, maps["normal"][..., :3]))
     tex = dict(
         albedo=pipeline.save_png(rgb, os.path.join(OUT_TEX, "brann_grudgebrand_albedo.png"), "grudge_albedo", "sRGB", True),
         orm=pipeline.save_png(orm, os.path.join(OUT_TEX, "brann_grudgebrand_orm.png"), "grudge_orm", "Non-Color"),
-        normal=pipeline.save_png(nrm, os.path.join(OUT_TEX, "brann_grudgebrand_normal.png"), "grudge_normal", "Non-Color"),
-        emissive=pipeline.save_png(emi, os.path.join(OUT_TEX, "brann_grudgebrand_emissive.png"), "grudge_emissive", "sRGB", True))
+        normal=pipeline.save_png(nrm, os.path.join(OUT_TEX, "brann_grudgebrand_normal.png"), "grudge_normal", "Non-Color"))
+    # C2: no emissive runes on the sword (only the Copper Ax glows); drop the stale emissive map
+    stale = os.path.join(OUT_TEX, "brann_grudgebrand_emissive.png")
+    if os.path.exists(stale):
+        os.remove(stale)
 
     # ---------------------------------------------------------------- export
-    mat = pipeline.final_material("M_weapon_grudgebrand", tex["albedo"], tex["normal"], tex["orm"], tex["emissive"], 4.0)
+    mat = pipeline.final_material("M_weapon_grudgebrand", tex["albedo"], tex["normal"], tex["orm"])
     for o in los:
         o.data.materials.clear()
         o.data.materials.append(mat)
@@ -235,6 +336,9 @@ def build(args):
         e.parent = ob
         empties.append(e)
     report["nodes"] = {e.name: list(e.location) for e in empties}
+    P = meshutil.get_verts(ob)
+    report["bounds"] = {"min": P.min(axis=0).tolist(), "max": P.max(axis=0).tolist()}
+    report["blade_width_cm"] = {str(s): round(width_fn(s) * 100, 1) for s in (0.0, 0.3, 0.55, 0.8, 0.9)}
     bpy.context.view_layer.update()
     out = os.path.join(OUT_MODELS, "weapon_grudgebrand.glb")
     pipeline.export_glb(out, [ob] + empties, scene_name="weapon_grudgebrand")
@@ -249,5 +353,5 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--fast", action="store_true")
     ap.add_argument("--device", default="AUTO")
-    ap.add_argument("--weapon-hilt-tris", type=int, default=2300)
+    ap.add_argument("--weapon-hilt-tris", type=int, default=2000)
     build(ap.parse_args(argv))

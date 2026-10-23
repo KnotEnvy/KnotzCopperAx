@@ -196,7 +196,7 @@ const CSS = `${FONT_FACES}
 .kca-card.big .main { -webkit-mask-image: none; mask-image: none; clip-path: inset(0 100% 0 0); } /* big card: no wipe — hidden until .in, then the slam (unchanged) */
 .kca-card.big.in .main { animation: kca-slam .6s cubic-bezier(.2,1.4,.4,1) forwards; clip-path: none; }
 @keyframes kca-slam { 0% { transform: scale(2.6); opacity: 0; filter: blur(6px); } 60% { opacity: 1; filter: none; } 100% { transform: none; opacity: 1; } }
-.kca-veil { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease;
+.kca-veil { position: absolute; inset: 0; opacity: 0;
   background: radial-gradient(ellipse 70% 38% at 50% 104%, rgba(255,110,30,.30), rgba(160,40,8,.12) 55%, transparent 80%),
     radial-gradient(ellipse at 50% 42%, rgba(40,14,4,.30) 0%, rgba(14,5,2,.74) 58%, rgba(4,1,0,.94) 100%),
     linear-gradient(rgba(10,4,2,.55), transparent 40%); }
@@ -205,16 +205,16 @@ const CSS = `${FONT_FACES}
 .kca-toast.top { bottom: auto; top: 118px; z-index: 5; }
 .kca-toast { position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%); padding: 8px 22px; background: rgba(20,12,8,.85); border: 1px solid #7a5530; border-radius: 3px; font-size: 16px; letter-spacing: .14em; font-variant: small-caps; }
 /* boss intro */
-.kca-boss { position: absolute; left: 0; right: 0; top: 58%; height: 150px; pointer-events: none; }
-.kca-boss .band { position: absolute; left: -5%; right: -5%; top: 0; height: 150px; transform: skewY(-4deg) scaleX(0); transform-origin: left; background: linear-gradient(90deg, rgba(40,4,2,.0), rgba(40,6,2,.92) 12%, rgba(20,3,1,.94) 70%, rgba(40,6,2,0));
+.kca-boss { position: absolute; left: 0; right: 0; top: 75%; height: 108px; pointer-events: none; } /* bosses C2 r12: lower third (was top 58%, 150px: the band covered every boss's hands/torso through the intro) */
+.kca-boss .band { position: absolute; left: -5%; right: -5%; top: 0; height: 108px; transform: skewY(-4deg) scaleX(0); transform-origin: left; background: linear-gradient(90deg, rgba(40,4,2,.0), rgba(40,6,2,.9) 10%, rgba(20,3,1,.9) 50%, rgba(40,6,2,0) 82%);
   border-top: 2px solid #c8401a; border-bottom: 2px solid #c8401a; box-shadow: 0 0 40px rgba(200,40,10,.35); }
 .kca-boss.in .band { animation: kca-band .45s cubic-bezier(.3,.9,.3,1) forwards; }
 @keyframes kca-band { to { transform: skewY(-4deg) scaleX(1); } }
-.kca-boss .txt { position: absolute; left: 14%; top: 18px; display: flex; flex-direction: column; gap: 8px; opacity: 0; transform: translateX(-60px); will-change: transform, opacity; }
+.kca-boss .txt { position: absolute; left: 14%; top: 12px; display: flex; flex-direction: column; gap: 4px; opacity: 0; transform: translateX(-60px); will-change: transform, opacity; }
 .kca-boss.in .txt { animation: kca-slidein .6s .25s ${EASE} forwards; }
 @keyframes kca-slidein { to { opacity: 1; transform: none; } }
-.kca-boss .ep { font-size: 17px; letter-spacing: .5em; color: #ffb090; text-shadow: 0 2px 3px #000; font-variant: small-caps; }
-.kca-boss .nm .forge { height: 70px; filter: drop-shadow(0 4px 4px #000) drop-shadow(0 0 24px rgba(255,80,30,.5)); }
+.kca-boss .ep { font-size: 14px; letter-spacing: .5em; color: #ffb090; text-shadow: 0 2px 3px #000; font-variant: small-caps; }
+.kca-boss .nm .forge { height: 54px; filter: drop-shadow(0 4px 4px #000) drop-shadow(0 0 24px rgba(255,80,30,.5)); }
 .kca-boss.out { transition: opacity .5s; opacity: 0; }
 
 /* ---------- title */
@@ -388,7 +388,7 @@ const CSS = `${FONT_FACES}
 .kca-map .title::before { width: 860px; height: 170%; } .kca-map .title .forge { height: 34px; }
 
 /* ---------- ranking (YOUR STRENGTH) */
-.kca-rank { background: radial-gradient(ellipse at 50% 30%, #1e1008, #070302 80%); display: grid; place-items: center; grid-template-rows: 100%; grid-template-columns: 100%; } /* r6: explicit 100% track — a sheet taller than the viewport used to grow the auto track downward, so the --fit scale (about the centre) pushed the PERFECT! seal off-screen at 720p */
+.kca-rank { background: radial-gradient(ellipse at 50% 40%, #3a2112, #130a05 85%); display: grid; place-items: center; grid-template-rows: 100%; grid-template-columns: 100%; } /* r6: explicit 100% track — a sheet taller than the viewport used to grow the auto track downward, so the --fit scale (about the centre) pushed the PERFECT! seal off-screen at 720p */
 .kca-rank .sheet { position: relative; width: 1180px; padding: 34px 50px 30px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 72px; transform: scale(var(--fit, 1)); }
 .kca-rank h2 { margin: 0 0 10px; text-align: center; } .kca-rank h2 .forge { height: 40px; }
 .kca-rank table { width: 100%; border-collapse: collapse; font-size: 16.5px; letter-spacing: .1em; color: #3a1e08; }
@@ -400,7 +400,15 @@ const CSS = `${FONT_FACES}
 .kca-rank tr.tot td { border-top: 2px solid #8a5a2a; border-bottom: 0; font-weight: 700; }
 .kca-rank .strength { margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: #5a3010; } .kca-rank .strength .cap { font-variant: small-caps; letter-spacing: .5em; padding-left: .5em; font-size: 17px; }
 .kca-rank .strength .forge { height: 58px; }
-.kca-rank .formula { text-align: center; font-size: 13.5px; letter-spacing: .08em; line-height: 1.5; color: #6a4420; font-style: italic; } .kca-rank .formula b { font-style: normal; font-weight: 700; color: #4a2808; }
+.kca-rank .epitaph { margin: 14px auto 10px; max-width: 470px; text-align: center; font-size: 17.5px; line-height: 1.45; letter-spacing: .05em; color: #3a1c06; font-style: italic; }
+.kca-rank .deeds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 8px 6px; }
+.kca-rank .deeds > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px 10px; border: 1px solid rgba(110,56,18,.55); border-radius: 3px; background: linear-gradient(rgba(150,90,40,.16), rgba(150,90,40,.05)); box-shadow: inset 0 0 14px rgba(90,40,10,.22); }
+.kca-rank .deeds b { font-size: 34px; line-height: 1; font-weight: 700; color: #7a2208; text-shadow: 0 1px 0 rgba(255,230,180,.5); font-variant-numeric: tabular-nums; }
+.kca-rank .deeds span { font-variant: small-caps; letter-spacing: .26em; font-size: 13.5px; color: #4a2608; padding-left: .26em; }
+.kca-rank .fate { margin-top: 12px; text-align: center; font-size: 15.5px; letter-spacing: .08em; font-style: italic; color: #4a2608; }
+.kca-rank .sheet.kca-parch, .kca-rank .kca-parch { background: ${PARCH}, radial-gradient(ellipse at 50% 45%, #fbefd0 0%, #efdaaa 60%, #d9b27a 100%); box-shadow: inset 0 0 36px rgba(110,56,18,.34), inset 0 0 6px rgba(60,20,0,.5), 0 20px 50px rgba(0,0,0,.6); }
+.kca-rank table { color: #24100a; } .kca-rank th { color: #4a2608; border-bottom-color: #6a3c14; } .kca-rank td { border-bottom-color: rgba(100,56,24,.38); }
+.kca-rank .kca-ladder td.t { color: #3e200a; }
 .kca-rank .kca-ladder td { padding: 11.5px 6px; font-size: 17.5px; }
 .kca-rank .verdict { margin-top: 18px; text-align: center; font-variant: small-caps; letter-spacing: .22em; font-size: 16px; color: #5a3010; } .kca-rank .verdict b { font-size: 22px; color: #8a2a10; letter-spacing: .12em; }
 .kca-ladder { position: relative; font-size: 14px; }

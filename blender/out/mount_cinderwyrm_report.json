@@ -1,142 +1,250 @@
 {
   "seat": [
     0,
-    1.6025746805307717,
+    1.6024152371785065,
     0.03
   ],
+  "wings": {
+    "L": {
+      "tips": [
+        [
+          0.23,
+          1.31,
+          -0.74
+        ],
+        [
+          0.37,
+          1.12,
+          -0.62
+        ],
+        [
+          0.44,
+          1.17,
+          -0.36
+        ],
+        [
+          0.45,
+          1.04,
+          -0.05
+        ]
+      ],
+      "clear": [
+        0.134,
+        0.058,
+        0.076,
+        0.084
+      ]
+    },
+    "R": {
+      "tips": [
+        [
+          -0.23,
+          1.31,
+          -0.74
+        ],
+        [
+          -0.37,
+          1.12,
+          -0.62
+        ],
+        [
+          -0.44,
+          1.17,
+          -0.36
+        ],
+        [
+          -0.45,
+          1.04,
+          -0.05
+        ]
+      ],
+      "clear": [
+        0.134,
+        0.058,
+        0.076,
+        0.084
+      ]
+    }
+  },
   "asset": "mount_cinderwyrm",
   "res": 2048,
   "fast": false,
   "parts": {
-    "body": 15196,
-    "crest": 1654,
-    "teeth": 1000,
-    "jaw": 1500,
+    "body": 14600,
+    "crest": 1852,
+    "teeth": 1100,
+    "jaw": 1699,
     "eyes": 360,
-    "saddle": 2502,
-    "collar": 600,
-    "claw_h_L": 330,
-    "claw_f_L": 240,
-    "claw_h_R": 330,
-    "claw_f_R": 240
+    "saddle": 2544,
+    "collar": 679,
+    "bridle": 520,
+    "club": 366,
+    "wing_L": 936,
+    "wing_R": 942,
+    "claw_h_L": 380,
+    "claw_f_L": 320,
+    "claw_h_R": 380,
+    "claw_f_R": 320
   },
   "geom_qa": {
     "body": {
       "components": 1,
-      "smallest_component_verts": 7600,
+      "smallest_component_verts": 7294,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.61161,
+      "signed_volume_m3": 0.79302,
       "validate_repaired": false
     },
     "crest": {
-      "components": 8,
+      "components": 6,
       "smallest_component_verts": 25,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.0058,
+      "signed_volume_m3": 0.01167,
       "validate_repaired": false
     },
     "teeth": {
       "components": 1,
-      "smallest_component_verts": 502,
+      "smallest_component_verts": 552,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00071,
+      "signed_volume_m3": 0.00136,
       "validate_repaired": false
     },
     "jaw": {
-      "components": 16,
-      "smallest_component_verts": 14,
-      "boundary_edges": 0,
+      "components": 2,
+      "smallest_component_verts": 3,
+      "boundary_edges": 3,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
-      "degenerate_faces": 6,
-      "signed_volume_m3": 0.00407,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.01127,
       "validate_repaired": false
     },
     "eyes": {
       "components": 2,
-      "smallest_component_verts": 81,
+      "smallest_component_verts": 90,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
-      "degenerate_faces": 12,
-      "signed_volume_m3": 0.00026,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00044,
       "validate_repaired": false
     },
     "saddle": {
-      "components": 3,
-      "smallest_component_verts": 37,
+      "components": 7,
+      "smallest_component_verts": 15,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.02659,
+      "signed_volume_m3": 0.0283,
       "validate_repaired": false
     },
     "collar": {
-      "components": 1,
-      "smallest_component_verts": 300,
+      "components": 2,
+      "smallest_component_verts": 41,
+      "boundary_edges": 38,
+      "nonmanifold_edges": 13,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00483,
+      "validate_repaired": false
+    },
+    "bridle": {
+      "components": 6,
+      "smallest_component_verts": 39,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00523,
+      "signed_volume_m3": 0.00044,
+      "validate_repaired": false
+    },
+    "club": {
+      "components": 2,
+      "smallest_component_verts": 32,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00269,
+      "validate_repaired": false
+    },
+    "wing_L": {
+      "components": 1,
+      "smallest_component_verts": 454,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00588,
+      "validate_repaired": false
+    },
+    "wing_R": {
+      "components": 1,
+      "smallest_component_verts": 461,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00589,
       "validate_repaired": false
     },
     "claw_h_L": {
       "components": 3,
-      "smallest_component_verts": 55,
+      "smallest_component_verts": 62,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00025,
+      "signed_volume_m3": 0.00048,
       "validate_repaired": false
     },
     "claw_f_L": {
-      "components": 3,
-      "smallest_component_verts": 41,
+      "components": 4,
+      "smallest_component_verts": 39,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 6e-05,
+      "signed_volume_m3": 0.00015,
       "validate_repaired": false
     },
     "claw_h_R": {
       "components": 3,
-      "smallest_component_verts": 56,
+      "smallest_component_verts": 62,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00025,
+      "signed_volume_m3": 0.00048,
       "validate_repaired": false
     },
     "claw_f_R": {
-      "components": 3,
-      "smallest_component_verts": 41,
+      "components": 4,
+      "smallest_component_verts": 40,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 6e-05,
+      "signed_volume_m3": 0.00015,
       "validate_repaired": false
     }
   },
-  "device": "OPTIX",
-  "uv_fill": 0.3602534218672047,
-  "tris": 23952,
-  "stretch_worst": 15,
-  "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\mount_cinderwyrm.glb",
-  "glb_mb": 4.03,
-  "seconds": 5200
+  "device": "CUDA",
+  "uv_fill": 0.33879522799701667,
+  "normal_backfacing_fixed": 2790711,
+  "emissive_cover": 0.03800701083628652,
+  "tris": 26998,
+  "stretch_worst": 6,
+  "glb": "/home/knotz2/code/KnotzCopperAx/public/assets/models/mount_cinderwyrm.glb",
+  "glb_mb": 4.44,
+  "seconds": 1757
 }

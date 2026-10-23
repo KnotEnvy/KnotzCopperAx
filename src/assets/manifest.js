@@ -8,13 +8,15 @@ export default {
   hero_brann: { kind: 'character', weapon: 'weapon_grudgebrand' },
   hero_seraphine: { kind: 'character', weapon: 'weapon_dawn', weaponL: 'weapon_dusk' },
   hero_gorrim: { kind: 'character', weapon: 'weapon_copperax' },
-  enemy_marauder: { kind: 'character', weapon: 'weapon_club' },
+  enemy_marauder: { kind: 'character', weapon: 'weapon_club', scale: 0.94 },
   enemy_dummy: { kind: 'character', weapon: null },
   // enemies-art-1: marauder tier GLBs (gear + palette per tier) and the Pot Thief sack variants
-  enemy_marauder_straw: { kind: 'character', weapon: 'weapon_club' },
+  // C2 r7: ranks differ in SIZE too (one shared rig/body; root scale, weapon scales with the hand socket) -- straw
+  // lean grunt 0.94, rust 1.0, violet 1.05, iron 1.11; tier `height` in src/enemies/types/marauder.js matches
+  enemy_marauder_straw: { kind: 'character', weapon: 'weapon_club', scale: 0.94 },
   enemy_marauder_rust: { kind: 'character', weapon: 'weapon_mace' },
-  enemy_marauder_violet: { kind: 'character', weapon: 'weapon_mace_flanged' },
-  enemy_marauder_iron: { kind: 'character', weapon: 'weapon_mace_spiked' },
+  enemy_marauder_violet: { kind: 'character', weapon: 'weapon_mace_flanged', scale: 1.05 },
+  enemy_marauder_iron: { kind: 'character', weapon: 'weapon_mace_spiked', scale: 1.11 },
   enemy_thief: { kind: 'character', weapon: null, notes: 'blue sack (magic pots)' },
   enemy_thief_green: { kind: 'character', weapon: null, notes: 'green sack (meat)' },
   // enemies-art-2: Grave Skeleton tiers (shield embedded in the mesh) + Hollow Knight ranks

@@ -22,30 +22,42 @@ def rgba(col, alpha):
     return Image.fromarray(np.uint8(np.dstack([np.clip(col, 0, 1), a]) * 255))
 
 def flame(t, burst=False):
-    # Connected turbulent tongues with narrow curled tips; no punched-out noise holes.
-    phase = t * math.tau
-    h = y / (.93 if not burst else .66 + .24 * math.sin(t * math.pi))
-    field = np.zeros_like(x)
-    heat = np.zeros_like(x)
-    for j, (base, height, width) in enumerate([(-.37,.58,.22),(-.05,.95,.31),(.33,.72,.23),(-.57,.36,.13),(.58,.43,.13)]):
-        yy = h / height
-        bend = base + .15*np.sin(yy*7 + phase + j*1.7)*yy + .18*np.sin(phase+j)*yy**2
-        w = (width * np.maximum(0, 1-yy)**.65 + .006) * (1 + .18*np.sin(yy*21+phase*2+j) + .1*np.sin(yy*43-phase*3))
-        d = np.abs(x-bend) / w
-        rag = .045*np.sin(x*58+y*48-phase*2) + .025*np.sin(x*103-y*71+phase)
-        body = np.clip((1-d+rag)*8,0,1) * np.clip((1-yy)*30,0,1) * np.clip(y*45,0,1)
-        field = np.maximum(field, body)
-        heat = np.maximum(heat, np.clip(1-d*.73-yy*.7 + .05*np.sin(x*45+y*35-phase*2),0,1)*body)
-    # Ragged transparent attachment, not a horizontal flame-icon baseline.
-    root=.026+.025*np.sin(x*9+phase)+.012*np.sin(x*23-phase*2)
-    field*=np.clip((y-root)/.09,0,1)
-    if burst:
-        field *= np.clip((1-t)*3,0,1)
-    stops=np.array([[.58,.025,.004],[.88,.055,.008],[1,.27,.015],[1,.66,.055],[1,.92,.4],[1,.99,.84]])
-    v=np.clip(heat*5,0,4.999)
-    i=v.astype(int); f=(v-i)[...,None]
-    col=stops[i]*(1-f)+stops[i+1]*f
-    return rgba(col, field)
+    # One amber combustion bed; interlocking curled licks keep deep interior channels.
+    phase=t*math.tau
+    noise=turbulence(x,y,t*2)
+    base=np.sqrt((x/.79)**2+((y-.13)/.14)**2)
+    field=1-smooth(.66,1.05,base+.16*noise)
+    heat=field*np.clip(1.02-base*.62+.16*noise,0,1)
+    for j in range(6):
+        base_x=-.52+j*.205
+        height=.30+.55*(.5+.5*math.sin(phase+j*2.4))
+        width=.145+.045*math.sin(phase*2+j*3)
+        yy=y/height
+        bend=base_x+.19*np.sin(yy*6-phase+j)*yy+.15*np.sin(phase+j*3)*yy*yy
+        w=width*np.maximum(0,1-yy)**1.18+.003
+        d=np.abs(x-bend)/w
+        torn=.12*noise+.08*np.sin(x*39+y*43-phase*3)
+        body=(1-smooth(.83,1.02,d+torn))*(1-smooth(.86,1.02,yy))*smooth(.035,.10,y)
+        field=np.maximum(field,body)
+        lick=np.clip(.96-.74*yy-.32*d+.12*np.sin(y*35+x*21-phase*4)+.13*noise,0,1)
+        # Narrow sinuous hot filaments inside each tongue, with cool breaks between them.
+        filament=np.exp(-((x-bend+.025*np.sin(yy*23-phase*3+j))/(w*.17+.004))**2)
+        lick=np.clip(lick+filament*.39*(1-yy),0,1)
+        # Deep curved channels remain visible even when several ambient layers overlap.
+        channel=np.exp(-((x-bend-w*.36*np.sin(yy*8+j))/(w*.25+.003))**2)
+        body*=1-channel*smooth(.13,.33,yy)*.88
+        field=np.maximum(field*(1-channel*smooth(.20,.40,yy)*.26),body)
+        heat=np.maximum(heat,lick*body*.84)
+        # A detached curling tip changes position, brightness and silhouette every loop cell.
+        cx=base_x+.18*math.sin(phase+j);cy=height+.07
+        tip=np.sqrt(((x-cx)/.05)**2+((y-cy)/.055)**2)
+        fleck=(1-smooth(.55,1.05,tip))*max(0,math.sin(phase+j*2))
+        field=np.maximum(field,fleck);heat=np.maximum(heat,fleck*.55)
+    field*=smooth(.025,.09,y+.012*np.sin(x*19+phase))
+    heat=np.maximum(heat,(1-smooth(.12,.25,y+.025*np.sin(x*22-phase*3)))*(1-smooth(.12,.46,np.abs(x+.05*np.sin(y*25-phase))))*(.73+.14*noise+.14*np.sin(x*23+y*28-phase*3)))
+    stops=np.array([[.34,.022,.002],[.76,.10,.004],[1,.31,.009],[1,.58,.035],[1,.80,.14],[1,.94,.42]])
+    value=np.clip(heat*5,0,4.999);i=value.astype(int);f=(value-i)[...,None]
+    return rgba(stops[i]*(1-f)+stops[i+1]*f,field)
 
 def smooth(a, b, v):
     q = np.clip((v-a)/(b-a), 0, 1)
@@ -66,122 +78,91 @@ def turbulence(u, v, t):
 
 
 def smoke(t):
-    # Round, overlapping rolls on an S spine, with open spiral creases.
-    u=x*.5; v=y-.5
-    col=np.zeros((*x.shape,3)); alpha=np.zeros_like(x)
-    for j in range(7):
-        q=j/6
-        cx=.12*math.sin(q*7+t*1.8)
-        cy=-.24+q*.47+t*.035
-        radius=(.115+.025*math.sin(j*2.3))*(1+t*.13)
-        dx=u-cx; dy=v-cy
-        angle=np.arctan2(dy,dx)
-        d=np.sqrt(dx*dx+dy*dy)/radius
-        warped=d+.06*turbulence(u,v,t)+.07*np.sin(angle*5+j+t*2)
-        edge=(1-smooth(.79,1.08,warped))
-        # A rolled highlight and dark inward curl, not an outline around a disk.
-        curl=np.exp(-((d-(.43+.17*np.sin(angle+j+t*2)))/.15)**2)*smooth(-.7,.4,np.sin(angle+j))
-        light=np.clip(.16+.15*(1-d)+.09*dy/radius-.035*dx/radius-.10*curl, .055,.40)
-        sa=edge*(.87-.25*t)
-        tint=np.dstack([light*1.13,light*1.03,light*1.06])
-        col=col*(1-sa[...,None])+tint*sa[...,None]
-        alpha=alpha+sa*(1-alpha)
-    # Elliptical envelope reaches zero >20px before any cell edge.
-    envelope=1-smooth(.77,.91,np.sqrt((u/.49)**2+(v/.49)**2))
-    return rgba(col/np.maximum(alpha[...,None],.001),alpha*envelope*(1-.72*t))
+    # One continuous tapering plume. Curl creases modulate its interior, never a stack of discs.
+    phase=t*math.tau
+    spine=.13*np.sin(y*9-phase)+.065*np.sin(y*19+phase)
+    width=.09+.20*np.sin(np.clip(y,0,1)*math.pi)**.8
+    width*=1+.22*np.sin(y*25-phase*2)
+    d=(x*.5-spine)/width
+    n=turbulence(x,y,t)
+    edge=1-smooth(.72,1.08,np.abs(d)+.09*n)
+    envelope=smooth(.035,.17,y)*(1-smooth(.72,.94,y))
+    curl=np.sin(y*30+np.arctan2(y-.45,d*.18)*2+phase)
+    crease=smooth(.40,.96,curl)*(.4+.6*np.abs(d))
+    light=np.clip(.038+.045*(1-d*d)+.024*n-.055*crease,.012,.105)
+    col=np.dstack([light*1.12,light*.72,light*.48])
+    return rgba(col,edge*envelope*(.96-.29*y)*(1-crease*.34))
 
 
 def fireball(t):
-    if t < .08:
-        return painted('blunt',0)
-    u=x*.5; v=y-.5-t*.035
-    expansion=.19+.15*min(1,t/.52)
-    theta=np.arctan2(v,u)
-    n=turbulence(u,v,t)
-    # Coherent round envelope with low-frequency scallops and eroded soft edges.
-    distance=np.sqrt(u*u+v*v)/expansion
-    rolled=distance+.075*np.sin(theta*7+t*4)+.035*np.sin(theta*13-t*3)+.055*n
-    alpha=1-smooth(.83,1.04,rolled)
-    heat=np.clip(1-distance*.83+.16*n,0,1)
-    # Internal advected billows shade the sphere while preserving one hot core.
-    for j in range(10):
-        angle=j*2.399+t*.25
-        rr=expansion*(.35+.23*math.sin(j*3.3))
-        cx=math.cos(angle)*rr; cy=math.sin(angle)*rr
-        rad=expansion*(.35+.07*math.sin(j*4.2))
-        dx=u-cx;dy=v-cy
-        d=np.sqrt(dx*dx+dy*dy)/rad
-        roll=np.exp(-((d-.83)/.18)**2)
-        heat-=roll*(.09+.035*math.sin(j))*(.6+.4*distance)
-        heat+=np.exp(-(d/.6)**2)*.075
-    heat=np.clip(heat+.12*(1-t)-max(0,t-.3)*.67,0,1)
-    stops=np.array([[.12,.025,.018],[.49,.041,.008],[.97,.17,.012],
-                    [1,.48,.035],[1,.82,.23],[1,.99,.80]])
-    value=np.clip(heat*5.8,0,4.999); i=value.astype(int);f=(value-i)[...,None]
-    col=stops[i]*(1-f)+stops[i+1]*f
-    soot=np.asarray(smoke(t*.65)).astype(float)/255
-    mix=smooth(.34,.94,t)
-    hot_alpha=alpha*(1-mix)
-    smoke_alpha=soot[...,3]*mix
-    out_alpha=hot_alpha+smoke_alpha*(1-hot_alpha)
-    out_rgb=(col*hot_alpha[...,None]+soot[...,:3]*smoke_alpha[...,None]*(1-hot_alpha[...,None]))/np.maximum(out_alpha[...,None],.001)
-    return rgba(out_rgb,out_alpha)
-
+    # Four unequal torn tongues peel toward +X. Dark cuts remain between them at ignition.
+    n=turbulence(x,y,t*.7)
+    field=np.zeros_like(x);heat=np.zeros_like(x)
+    for j,(root,height,width,bend) in enumerate([(-.32,.64,.061,.09),(-.12,.83,.065,.12),(.10,.51,.052,.13),(.31,.69,.046,.055)]):
+        base=[.13,.25,.08,.31][j]+t*(.13+.04*j)
+        yy=(y-base)/(height*(1-.27*t))
+        along=np.clip(yy,0,1)
+        spine=root+bend*along+.043*np.sin(along*12-t*7+j*1.9)*along
+        w=width*np.maximum(0,1-along)**1.2
+        w*=1+.22*np.sin(along*37+t*6+j)+.12*n
+        d=np.abs(x*.5-spine)/np.maximum(w,.003)
+        torn=.15*np.sin(y*71+x*39+j+t*6)+.14*n
+        body=(1-smooth(.72,1.02,d+torn))*smooth(-.04,.055,yy)*(1-smooth(.88,1.,yy))
+        # Open inner rips roll and stretch independently of the silhouette.
+        rip=np.exp(-((x*.5-spine-.028*np.sin(along*21+t*5+j))/(.009+.016*(1-along)))**2)
+        body*=1-rip*smooth(.12,.34,along)*.84
+        body*=1-smooth(.48+.03*j,1.,t)
+        field=np.maximum(field,body)
+        h=np.clip(1.02-.64*along-.93*t-.28*d+.10*n,0,1)
+        heat=np.maximum(heat,h*body)
+    # Small yellow-white ignition, no round luminous body underneath the tongues.
+    core_shape=np.sqrt(((x+.24+.012*np.sin(y*49))/.065)**2+((y-.30)/.046)**2)+.10*n
+    core=(1-smooth(.65,1.,core_shape))*(1-smooth(.02,.29,t))
+    field=np.maximum(field,core);heat=np.maximum(heat,core)
+    stops=np.array([[.28,.006,.001],[.75,.025,.002],[1,.14,.003],[1,.40,.009],[1,.77,.07],[1,.99,.73]])
+    value=np.clip(heat*5,0,4.999);i=value.astype(int);f=(value-i)[...,None]
+    return rgba(stops[i]*(1-f)+stops[i+1]*f,field)
 
 def knockdown(t):
-    u=x*.5; v=1-y
-    n=turbulence(u,v,t)
-    # Slender descending hot stroke, then a low rising spray of eroding jets.
-    axis=-.075+.07*np.sin(v*4+t*.6)
-    width=.012+.023*(1-v)
-    lance=(1-smooth(.7,1.2,np.abs(u-axis)/width))*smooth(.06,.14,v)*(1-smooth(.65,.75,v))
-    field=lance*(1-smooth(.18,.76,t)); heat=lance*.73
-    for j in range(9):
-        a=math.pi*(.10+j*.10)
-        dx=u-math.cos(a)*(.08+t*.06);dy=(.76-v)-math.sin(a)*(.08+t*.06)
-        along=dx*math.cos(a)+dy*math.sin(a)
-        across=-dx*math.sin(a)+dy*math.cos(a)
-        length=.10+.13*(.5+.5*math.sin(j*4.1))
-        taper=np.clip(1-along/length,0,1)
-        jet=(1-smooth(.4,1.1,np.abs(across)/(.009+.017*taper)))
-        jet*=smooth(-.04,.01,along)*(1-smooth(length*.7,length,along))
-        jet*=1-smooth(.2,.95,t+.13*n+along*.7)
-        field=np.maximum(field,jet*.88)
-        heat=np.maximum(heat,jet*(.35+.4*taper))
-    # Ochre rolling dust and angular warm fragments at the base (no mesh debris).
-    dust=np.zeros_like(x)
-    for j in range(9):
-        cx=-.29+j*.071;cy=.77+.018*math.sin(j*3)
-        d=np.sqrt(((u-cx)/(.048+t*.018))**2+((v-cy)/.035)**2)
-        dust=np.maximum(dust,(1-smooth(.62,1.13,d+.12*n))*.62*(1-t*.7))
-    alpha=np.maximum(field,dust)
-    heat*=1-.48*t
-    stops=np.array([[.23,.11,.045],[.65,.25,.055],[1,.40,.025],[1,.72,.15],[1,.93,.55]])
-    value=np.clip(heat*4.8,0,3.999);i=value.astype(int);f=(value-i)[...,None]
-    col=stops[i]*(1-f)+stops[i+1]*f
-    for j in range(8):
-        cx=-.30+j*.084+t*(j-3.5)*.013
-        cy=.72-.045*math.sin(j*3.1)-t*.08+t*t*.12
-        chip=(np.abs((u-cx)/.015)+np.abs((v-cy)/.022))<1
-        col[chip]=[.36+.035*(j%3),.19,.075];alpha[chip]=.8*(1-t)
-    alpha*=1-smooth(.40,1.0,t+.18*n)
-    return rgba(col,alpha)
-
+    u=x*.5;v=y
+    n=turbulence(u,v,t*2)
+    alpha=np.zeros_like(x);col=np.zeros((*x.shape,3))
+    # Ground-hugging ochre rolls; no descending lance or vertical energy column.
+    for j in range(11):
+        cx=(j-5)*(.055+.019*t)
+        cy=.29+.08*math.sin(j*2.7)+.055*math.sin(t*math.pi)
+        rad=.08+.035*t
+        d=np.sqrt(((u-cx)/rad)**2+((v-cy)/(rad*.78))**2)+.12*n
+        a=(1-smooth(.65,1.1,d))*(.85-.5*t)
+        light=np.clip(.42+.12*(v-cy)/rad-.1*d+.09*n,.18,.62)
+        tint=np.dstack([light*1.23,light*.88,light*.55])
+        col=col*(1-a[...,None])+tint*a[...,None]
+        alpha+=a*(1-alpha)
+    return rgba(col/np.maximum(alpha[...,None],.001),alpha)
 
 def storm(t):
     s=SIZE*3
-    paths=[[(.62,.10),(.40,.28),(.53,.30),(.41,.46),(.55,.49),(.49,.74)],
-           [(.42,.44),(.24,.31),(.29,.24),(.18,.17)],
-           [(.51,.57),(.74,.40),(.68,.32),(.80,.23)],
-           [(.48,.73),(.27,.63),(.31,.55),(.22,.48)]]
+    # Regrow a jagged discharge tree each cell, never a closed zigzag emblem.
+    rng=np.random.default_rng(511+int(t*7))
+    trunk=[(.50+float(rng.uniform(-.10,.10)),.09)]
+    for i in range(1,15):
+        trunk.append((.49+float(rng.uniform(-.095,.095))*(1-i/22),.09+i*.048))
+    paths=[trunk]
+    for j in [3,5,7,9,11]:
+        a,b=trunk[j];side=-1 if j%4==1 else 1
+        branch=[(a,b)]
+        for k in range(1,5):
+            branch.append((a+side*k*.038+float(rng.uniform(-.025,.025)),b-k*.026+float(rng.uniform(-.025,.025))))
+        paths.append(branch)
+        paths.append([branch[2],(branch[2][0]-side*.035,branch[2][1]-.065),(branch[2][0]-side*.02,branch[2][1]-.10)])
     im=Image.new('RGBA',(s,s))
-    fade=max(0,1-t)**.65
-    for width,blur,color,opacity in [(66,15,(16,50,255),.46),(35,7,(28,107,255),.76),
-                                    (18,2,(70,169,255),.96),(10,0,(225,249,255),1),(5,0,(255,255,255),1)]:
+    fade=(.78+.22*math.cos(t*math.tau*3))*max(0,1-t)**.55
+    for width,blur,color,opacity in [(38,11,(16,50,255),.38),(19,4,(28,107,255),.66),
+                                    (9,1,(70,169,255),.96),(5,0,(225,249,255),1),(2,0,(255,255,255),1)]:
         layer=Image.new('RGBA',(s,s));d=ImageDraw.Draw(layer)
         for j,points in enumerate(paths):
-            pts=[(int((a+math.sin(i*7+t*12)*.008)*s),int(b*s)) for i,(a,b) in enumerate(points)]
-            w=max(1,int(width*(1 if j==0 else .62)*(1-t*.5)))
+            pts=[(int(a*s),int(b*s)) for a,b in points]
+            w=max(1,int(width*(1 if j==0 else .40)*(1-t*.5)))
             d.line(pts,fill=(*color,int(255*opacity*fade)),width=w,joint='curve')
         if blur:layer=layer.filter(ImageFilter.GaussianBlur(blur))
         im=Image.alpha_composite(im,layer)
@@ -200,44 +181,53 @@ def painted(kind,t):
     def poly(points,c): d.polygon([(int(a*s),int(b*s)) for a,b in points],fill=c)
     rng=np.random.default_rng(982)
     fade=int(255*(1-max(0,t-.35)/.8))
-    if kind=='slash':
-        # Hand-shaped crescent, whose leading edge travels and tail tears away.
-        for scale,c in [(1.13,(105,20,7,fade)),(1.0,(250,65,10,fade)),(.77,(255,171,35,fade)),(.48,(255,252,213,fade))]:
-            pts=[]
-            for k in range(60):
-                u=k/59; a=-1.46+u*2.9
-                xx=.19+.62*math.cos(a); yy=.49+.39*math.sin(a)
-                thick=math.sin(u*math.pi)**.8*.19*scale*(1-.75*t)*(1+.08*math.sin(u*87+t*9))
-                pts.append((xx+thick*.5+t*.08, yy))
-            for k in reversed(range(60)):
-                u=k/59; a=-1.46+u*2.9
-                xx=.19+.62*math.cos(a); yy=.49+.39*math.sin(a)
-                thick=math.sin(u*math.pi)**.8*.19*scale*(1-.75*t)*(1+.08*math.sin(u*87+t*9))
-                pts.append((xx-thick+t*.08, yy))
-            poly(pts,c)
-    elif kind=='blunt':
-        for scale,c in [(1.12,(91,27,12,fade)),(1,(255,92,19,fade)),(.78,(255,189,58,fade)),(.53,(255,254,221,fade))]:
-            pts=[]
-            for j in range(34):
-                a=j/34*math.tau
-                r=(.25+float(rng.random())*.19) if j%2==0 else (.14+float(rng.random())*.045)
-                r*=scale*(1-.35*t)
-                xx=.5+math.cos(a)*r
-                yy=(.61 if kind=='knockdown' else .53)+math.sin(a)*r*(1.2 if kind=='knockdown' else .82)
-                pts.append((xx,yy))
-            poly(pts,c)
-        # Broken, varying-width shock segments; broad ochre dust behind hot rim.
-        for j in range(16):
-            a=j/16*math.tau; radius=.25+t*.17
-            pts=[]
-            for k in range(9):
-                aa=a+k*.022
-                rr=radius+.022*math.sin(j*4+k)
-                pts.append((.5+math.cos(aa)*rr,.72+math.sin(aa)*rr*.43))
-            for k in reversed(range(9)):
-                aa=a+k*.022; rr=radius-.018
-                pts.append((.5+math.cos(aa)*rr,.72+math.sin(aa)*rr*.43))
-            poly(pts,(255,183,67,fade))
+    if kind in ('slash','blunt'):
+        # Full designed silhouette on frame zero; five blade spikes vs seven heavy teeth.
+        heavy=kind=='blunt'
+        rays=([(-1.27,.34,.092),(-.63,.45,.125),(-.08,.46,.132),(.51,.39,.105),(1.31,.30,.078),(2.55,.23,.073),(-2.65,.28,.081)] if heavy else
+              [(-1.15,.28,.073),(-.32,.46,.105),(.43,.37,.092),(1.70,.25,.071),(-2.58,.30,.078)])
+        opening=1-smooth(.12,.42,t)
+        # A single connected wedge fan opens first, then tears into independent travelling shards.
+        if t<.24:
+            outline=[]
+            for j,(a,length,width) in enumerate(sorted(rays)):
+                outline.extend([(.5+math.cos(a-.32)*.10,.5+math.sin(a-.32)*.10),
+                                (.5+math.cos(a)*length,.5+math.sin(a)*length),
+                                (.5+math.cos(a+.30)*.14,.5+math.sin(a+.30)*.14)])
+            for scale,c in [(1.09,(174,24,5,255)),(.95,(255,104,10,255)),(.75,(255,194,43,255))]:
+                poly([(.5+(a-.5)*scale,.5+(b-.5)*scale) for a,b in outline],c)
+        # Opaque warm contour, orange interior, separated yellow blades and a hairline white rim.
+        for j,(a,length,width) in enumerate(rays):
+            a+=math.sin(j*4+t*6)*t*.38
+            travel=.008+max(0,t-.14)*(.43+.06*j)
+            cx=.5+math.cos(a)*travel;cy=.5+math.sin(a)*travel
+            length*=1-.79*t
+            width*=1-.62*t
+            root=.075 if t<.24 else -.025
+            def wedge(scale):
+                return [(cx-math.cos(a)*root,cy-math.sin(a)*root),
+                        (cx-math.sin(a)*width*scale,cy+math.cos(a)*width*scale),
+                        (cx+math.cos(a)*length*scale,cy+math.sin(a)*length*scale),
+                        (cx+math.sin(a)*width*.65*scale,cy-math.cos(a)*width*.65*scale)]
+            poly(wedge(1.08),(193,32,7,int(fade*.90)))
+            poly(wedge(.93),(255,110,13,fade))
+            poly(wedge(.69),(255,201,45,fade))
+            pts=wedge(.88)
+            d.line([(int(pts[k][0]*s),int(pts[k][1]*s)) for k in [1,2]],fill=(255,254,221,fade),width=3)
+            # The white is a thin edge and narrow sliver, never the entire spike interior.
+            poly([(cx,cy),(cx+math.cos(a)*length*.65,cy+math.sin(a)*length*.65),
+                  (cx-math.sin(a)*width*.19,cy+math.cos(a)*width*.19)],(255,243,151,int(fade*.90)))
+        if opening>0:
+            poly([(.412,.48),(.476,.426),(.536,.456),(.58,.51),(.518,.564),(.457,.548)],(255,255,242,int(255*opening)))
+        if kind=='slash' and t>.12:
+            for segment in range(2):
+                pts=[];start=-1.4+segment*1.1+t*.6
+                for side in [1,-1]:
+                    for k in (range(28) if side==1 else reversed(range(28))):
+                        u=k/27;a=start+u*.85
+                        r=.24+t*.12+side*.025*math.sin(u*math.pi)*(1-t)
+                        pts.append((.48+math.cos(a)*r,.5+math.sin(a)*r*.8))
+                poly(pts,(255,153,24,int(fade*.65)))
     # Deliberately unequal tapered impact streaks, separate from central shape.
     for j in range(30 if kind=='embers' else 11):
         a=float(rng.random())*math.tau

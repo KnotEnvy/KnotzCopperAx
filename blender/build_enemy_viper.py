@@ -1,24 +1,31 @@
 """Build the Viper Maiden (Golden Axe amazon DNA, serpent cult) -- jade / crimson / dusk + the Wyrm Rider captain.
 
-Usage (headless, from the project root):
-  "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup -P blender/build_enemy_viper.py -- [options]
+Usage (headless, from the project root, ONLY through the slot wrapper):
+  node tools/blender-run.mjs --owner enemies-art-3 -- -b --factory-startup -P blender/build_enemy_viper.py -- [options]
 Options:
   --preview full                     clay renders to progress/shots/enemies-art-3/dev/ (no export)
   --fast                             coarser hi-poly + 1024 atlas
   --stage skin                       LO + weights + stretch QA only (progress/tmp/viper_skin_test.glb)
   --tiers jade,crimson,dusk,captain  export only these tiers
+  --outdir <dir>                     staging build (models/ + textures/ + viper_report.json; promote by hand)
 Default: public/assets/models/enemy_viper_<tier>.glb (+ copy jade -> enemy_viper.glb), textures
 public/assets/textures/enemy_viper_<tier>_*.png, report blender/out/viper_report.json.
 
-Design (C1 r4 rebuild): an agile serpent-cult spear amazon with her OWN proportions (narrow shoulders and waist,
-short torso, long lean legs, long neck) and the heroic-female head (BH.sera_head) with viper make-up (berry lips, long
-kohl wings, slit-pupil eyes). Practical cover, nothing sexualised: a thin black sleeveless high-collared suit + leggings,
-a scale corset-cuirass from the hip belt to a V edge over the chest, cinched waist sash, bone vertebra hip belt, two
-narrow loin tongues, slim scale shin strips, scale vambraces, a serpent-scale shoulder mantle. Silhouette hooks: the
-snake hood (scaled cowl + viper-head crest with fangs) with a flared COBRA SHEET behind the head (pale banded front,
-spectacle marks on the back) and a long hood tail to the calves on a 3-bone hair_* spring chain.
-Weapon: weapon_whip_spear.glb. Tiers: jade, crimson, dusk, captain (Wyrm Rider boss: gold rims, bone spine crest,
-both mantles).
+Design (C2 r1 rebuild to docs/refs/c2/enemies/viper_maiden_v2.png; board C1 r4: "hooded jumpsuit", "doll face",
+"tiers differ by hue only"): an armoured serpent-cult SKIRMISHER, not a hooded suit.
+  head   : the heroic-female head (BH.sera_head) with heavier almond lids (upper lid over the iris top, cat-eye
+           tilt), fierce painted brows, natural lips painted on the sculpted lip shapes, sharp kohl liner + wing;
+           slicked-back hair into a HIGH PONYTAIL (3-bone hair_* spring chain) that arcs over the crest;
+  crest  : a rigid flared cobra-hood CREST standing BEHIND the head (wider than the skull both sides, rising above
+           the crown, pale belly-scale inner face) -- the silhouette hook from every camera, no cloth over the head;
+  body   : jade scale cuirass with a stand collar (sleeveless: bare shoulders + arms), serpent armlets, leather
+           bracers, one layered scale shoulder mantle, a wide belt with a bronze buckle, a row of bone fangs, long
+           torn tabards (scale centre panels + light torn side layers) over dark leggings, wrapped shins, bronze
+           knee cops, flat strap sandals on bare feet.
+Value ladder (greyscale must separate the tiers, not only hue): jade LIGHT (light jade scale, pale tabards, bone
+trims), crimson MID (crimson scale, rust tabards, bronze bracer plates), dusk DARK (plum-black scale, charcoal
+tabards, dark half-cape), captain = black-jade + gold trims, spiked gold crest, both mantles, red short cape.
+Weapon: weapon_whip_spear.glb.
 """
 import os
 import sys
@@ -55,8 +62,7 @@ DEV = os.path.join(ROOT, "progress", "shots", "enemies-art-3", "dev")
 ASSET = "enemy_viper"
 
 VIPER = dict(
-    # C1 r4 (board r3: "same height / mass / stance as the marauders"): her own proportions -- narrow shoulders
-    # (0.166 vs marauder 0.218), short torso + long legs (hip joint 0.965, knee 0.53), smaller head, long neck
+    # C1 r4: her own proportions -- narrow shoulders, short torso + long legs, smaller head, long neck
     height=1.78, head_h=0.214,
     shoulder_x=0.172, shoulder_z=1.462, clav_in_x=0.02,
     hip_x=0.088, hip_joint_z=0.965, pelvis_z=1.01,
@@ -65,31 +71,43 @@ VIPER = dict(
     upperarm=0.29, forearm=0.255, hand=0.178,
     arm_down=40.0, arm_fwd=6.0, elbow_bend=10.0,
 )
-STYLE = dict(muscle=0.72, defin=0.45, fat=0.0, chest=0.8, lats=0.62, traps=0.46, waist=0.6, delts=0.8, arm=0.66,
-             forearm=0.7, neck=0.55, fem=1.0)
-LEG_STYLE = dict(STYLE, muscle=0.15, defin=0.35)      # long lean legs (the lib thigh at 0.72 read as baggy trousers)
-MATERIALS = ["skin", "eye", "nail", "brow", "suit", "scale", "cloth", "cloth_trim", "leather", "leather_dark", "sole",
-             "bone", "trim", "bronze"]
-GEAR_MATS = ["scale", "suit", "bone", "trim"]
-KINDS = {"suit": "leather", "scale": "leather", "cloth_trim": "cloth", "bone": "nail", "trim": "bronze"}
+STYLE = dict(muscle=0.78, defin=0.55, fat=0.0, chest=0.8, lats=0.62, traps=0.46, waist=0.6, delts=0.86, arm=0.7,
+             forearm=0.72, neck=0.55, fem=1.0)       # C2 r1: bare arms -> a touch more athletic arm definition
+LEG_STYLE = dict(STYLE, muscle=0.2, defin=0.35)
+MATERIALS = ["skin", "eye", "nail", "brow", "hair", "scale", "cloth", "wrap", "legging", "leather", "leather_dark",
+             "sole", "bone", "trim", "bronze", "cape"]
+GEAR_MATS = ["scale", "leather_dark", "leather", "bone", "trim", "bronze", "cape", "cloth"]
+KINDS = {"scale": "leather", "legging": "leather", "wrap": "cloth", "cape": "cloth", "trim": "bronze", "bone": "nail",
+         "hair": "mane_clean"}
 WRIST_CUT_T = 0.9
 HAND_CUT_T = 0.84
 GRIP_R = 0.017
-BELT_Z = 0.985          # hip-slung vertebra belt
-WAIST_Z = 1.1           # cinched natural waist
+BELT_Z = 0.995          # wide leather belt at the top of the hips
+CUIRASS_LO = 1.0        # cuirass hem tucked under the belt
 KILT_CHAIN = 2
 LEG_GAP_TOP = 0.86
 HEAD_BOX = (V(-0.125, -0.14, 1.555), V(0.125, 0.14, 1.79))
 TIERS = {
-    "jade": ["hood", "mantle_L"],
-    "crimson": ["hood", "mantle_L"],
-    "dusk": ["hood", "mantle_L"],
-    "captain": ["hood_captain", "mantle_L", "mantle_R"],
+    "jade": ["crest", "mantle_L"],
+    "crimson": ["crest", "mantle_L", "plate_L", "plate_R"],
+    "dusk": ["crest", "cape_half"],
+    "captain": ["crest_captain", "mantle_L", "mantle_R", "plate_L", "plate_R", "cape_captain"],
 }
 
 
 def forearm_frame(L, side):
     return BM.forearm_frame(L, side)
+
+
+def arm_cutter(L, r_up=0.07, r_fore=0.062, ball=(0.085, -0.03, 0.092)):
+    """Both arms (shoulder ball -> wrist): costume layers that wrap the torso/legs must never wrap the arms."""
+    out = []
+    for s_, sx in (("L", 1), ("R", -1)):
+        sh_ = L["shoulder_" + s_]
+        el, wr, b, Lf = forearm_frame(L, s_)
+        c_ = sh_ + V(sx * ball[0], 0.0, ball[1])
+        out.append(Union(Sphere(c_, ball[2]), Capsule(c_, el, r_up), Capsule(el, wr + b * 0.05, r_fore), k=0.01))
+    return Union(*out)
 
 
 # ============================================================================ body
@@ -103,155 +121,226 @@ def body_sculpt(L):
         info["arms"][s] = anatomy.arm(S, L, s, STYLE)
         info["legs"][s] = anatomy.leg(S, L, s, LEG_STYLE)
         anatomy.foot(S, L, s)
-    # C1 r4: the stylised heroic-female head (the lib head keeps a male jaw/brow even at fem=1 -> the board's
-    # "pale hard-jawed mannequin"); the viper differs from Seraphine by make-up, skin, iris and the hood
-    info["head"] = BH.sera_head(S, L)
+        toes(S, L, s)
+    info["head"] = viper_head(S, L)
     H = info["head"]["H"]
     anatomy.torso_details(S, L, STYLE)
     for s, ai in info["arms"].items():
         anatomy.arm_details(S, L, s, STYLE, ai)
-    BH.brows_paint(S, H)
+    viper_brows(S, H)
     face_paint(S, H, info["head"])
     snap = S.snapshot()
     for s in ("L", "R"):
         el, wr, b, Lf = forearm_frame(L, s)
         c = el + b * Lf * WRIST_CUT_T
         S.sub(Bounded(Inter(HalfSpace(c, -b), Sphere(wr, 0.17)), wr - 0.17, wr + 0.17))
-    body_suit(S, snap, L)
+    hair_cap(S, snap, H)
+    leggings(S, snap, L)
     for s in ("L", "R"):
-        gear.boot(S, snap, L, s, info["legs"][s], top=0.4, thick=0.0065)
-    bodice(S, snap, L)
+        sandal(S, snap, L, s)
+        shin_wrap(S, snap, L, s)
+    cuirass(S, snap, L)
     snap2 = S.snapshot()
     for s in ("L", "R"):
-        vambrace(S, snap2, L, s)
-        greave(S, snap2, L, s)
-    # cinched waist sash (narrow) + the hip-slung bone vertebra belt below it
-    S.add(Bounded(Inter(Offset(snap2, 0.006), Slab(V(0, 0, WAIST_Z - 0.075), V(0, 0, 1), 0.014), k=0.003),
-                  V(-0.3, -0.3, WAIST_Z - 0.12), V(0.3, 0.3, WAIST_Z - 0.03)), 0.002, mat="leather_dark")
-    gear.belt(S, snap2, L, z=BELT_Z, half=0.02, thick=0.012, buckle=False)
-    vertebra_belt(S, L)
+        gear.bracer(S, snap2, L, s, info["arms"][s], t0=0.36, t1=0.86, thick=0.0055, plate=False, lacing=True)
+        armlet(S, L, s)
+    gear.belt(S, snap2, L, z=BELT_Z, half=0.026, thick=0.012, buckle=True)
     anatomy.separate_legs(S, L, top_z=LEG_GAP_TOP, gap=0.014)
+    S.inter(HalfSpace(V(0, 0, 0.0), V(0, 0, -1)))                 # flat on the ground (sandal soles)
     info["kilt"] = kilt_params(S)
     return S, info
 
 
-def face_paint(S, H, hi):
-    """C1 r4 viper make-up (board r3: "defined painted eyes/lips"): berry lips, a long serpent kohl wing from each
-    outer eye corner toward the temple, a lower liner, smoky lid shadow, three scale dots above each wing."""
+# ---------------------------------------------------------------------------- head + face
+def viper_head(S, L):
+    """BH.sera_head + C2 r1 lids (board C1 r4: "doll face: big round eyes, no lids"): a heavier upper lid that
+    comes down over the top of the iris with a cat-eye tilt (outer corner up), a raised lower lid, a soft upper
+    lid crease -- an almond, narrowed, predatory eye instead of a round stare."""
+    hi = BH.sera_head(S, L)
+    H = hi["H"]
     s = H.s
-    dzm, lp, mw = hi.get("mouth_dz", 0.0), hi.get("lip", 1.0), hi.get("mouth_w", 1.0)
-    S.paint(Union(Ellipsoid(H(0, -0.099, -0.0995 + dzm), H.r(0.022 * mw, 0.009, 0.0042 * lp)),
-                  Ellipsoid(H(0, -0.097, -0.1078 + dzm), H.r(0.019 * mw, 0.009, 0.0052 * lp)), k=0.003), "lips",
-            soft=0.0026)
-    for e in hi["eyes"]:
-        sx = 1.0 if e[0] > 0 else -1.0
-        # lid shadow (above the lash line, below the brow)
-        S.paint(Inter(Ellipsoid(e + V(sx * 0.004, -0.012, 0.008) * s, H.r(0.019, 0.02, 0.0075)),
-                      HalfSpace(e + V(0, 0, 0.0068) * s, V(0, 0, -1)), k=0.002), "tattoo", soft=0.003, value=0.45)
-        for uw, rr in (([(0.0135, 0.0058), (0.02, 0.0084), (0.028, 0.0118), (0.036, 0.0158), (0.043, 0.0196)],
-                        [0.003, 0.0027, 0.0021, 0.0014, 0.0007]),
-                       ([(-0.006, -0.0078), (0.002, -0.0086), (0.009, -0.0074), (0.0145, -0.0042)],
-                        [0.0007, 0.0009, 0.001, 0.0012])):
+    er = hi["eye_r"]
+    for sx, ec in zip((1, -1), hi["eyes"]):
+        lid_t = 0.0018 * s
+        nU = rot(-12, sx * -13, 0) @ V(0, 0, -1)             # points down; tilted: the outer corner sits higher
+        S.add(Inter(Sphere(ec, er + lid_t), HalfSpace(ec + V(0, -0.002, 0.0054) * s, nU), k=0.001), 0.0012,
+              mat="skin")
+        # lid crease roll (casts the shadow line that reads as a lid at game distance)
+        S.add(Inter(Sphere(ec + V(0, -0.0006, 0.0018) * s, er + 0.0034 * s),
+                    HalfSpace(ec + V(0, 0, 0.0085) * s, nU)), 0.003, mat="skin")
+    return hi
+
+
+def viper_brows(S, H):
+    """Fierce, straighter brows: the inner ends low and thick, a sharp lift toward the tail (no doll arch)."""
+    for sx in (1, -1):
+        raw = np.array([H(sx * x, -0.2, z) for x, z in ((0.009, -0.002), (0.02, 0.0025), (0.033, 0.0085),
+                                                         (0.046, 0.0115), (0.058, 0.0075))])
+        P = anatomy.surface_hit(S, raw, V(0, 1, 0))
+        P, _ = anatomy.resample(P, step=0.002)
+        n = len(P)
+        rr = np.interp(np.linspace(0, 1, n), [0, 0.2, 0.7, 1], [0.0027, 0.0028, 0.0021, 0.0008]) * H.s
+        S.paint(Chain(list(P), list(rr)), "browpaint", soft=0.0012)
+        Nn = S.grad(P)
+        rs = rr * 0.9
+        S.add(Chain(list(P - Nn * (rs - 0.0004)[:, None]), list(rs)), 0.003)
+
+
+def face_paint(S, H, hi):
+    """C2 r1 make-up: lips painted on the SCULPTED lip shapes (BH.sera_head's lip ellipsoids, slightly grown) so the
+    colour follows the vermilion border (r4's two flat ellipses = 'boxy lip paint'); a sharp kohl: thick upper
+    liner on the new lid edge, a long wing to the temple, a lower liner on the outer half; a little smoky lid; two
+    small scale marks under the left eye (v2 ref)."""
+    s = H.s
+    zm = -0.0855
+    lips = []
+    for sx in (1, -1):
+        lips.append(Ellipsoid(H(sx * 0.0100, -0.0942, zm - 0.0004), H.r(0.0136, 0.007, 0.0036),
+                              rot(0, sx * 12, sx * -8)))
+        lips.append(Ellipsoid(H(sx * 0.0085, -0.0930, zm - 0.0082), H.r(0.0116, 0.008, 0.0046),
+                              rot(0, sx * -8, sx * 12)))
+    lips.append(Ellipsoid(H(0, -0.0978, zm - 0.0006), H.r(0.004, 0.006, 0.003)))
+    S.paint(Union(*lips, k=0.002 * s), "lips", soft=0.0011)
+    for sx, e in zip((1, -1), hi["eyes"]):
+        # smoky lid (between the liner and the crease)
+        S.paint(Inter(Ellipsoid(e + V(sx * 0.003, -0.012, 0.0075) * s, H.r(0.018, 0.02, 0.0062)),
+                      HalfSpace(e + V(0, 0, 0.004) * s, V(0, 0, -1)), k=0.002), "tattoo", soft=0.0025, value=0.35)
+        for uw, rr, val in (([(-0.0125, 0.0036), (-0.006, 0.0052), (0.0, 0.0058), (0.007, 0.0058), (0.0135, 0.0064),
+                              (0.021, 0.0092), (0.029, 0.0128), (0.037, 0.0166)],
+                             [0.0011, 0.0016, 0.0019, 0.0019, 0.0018, 0.0013, 0.0009, 0.0004], 0.95),
+                            ([(0.0, -0.0062), (0.0075, -0.0058), (0.0135, -0.0042), (0.019, -0.0016)],
+                             [0.0006, 0.0009, 0.0011, 0.0006], 0.85)):
             raw = np.array([e + V(sx * u, -0.02, w) * s for u, w in uw])
             P = anatomy.surface_hit(S, raw, V(0, 1, 0))
-            S.paint(Chain(list(P), [r * s for r in rr]), "tattoo", soft=0.0009, value=0.95)
-        raw = np.array([e + V(sx * u, -0.02, w) * s for u, w in ((0.026, 0.02), (0.033, 0.0235), (0.04, 0.027))])
-        for p in anatomy.surface_hit(S, raw, V(0, 1, 0)):
-            S.paint(Sphere(p, 0.0016 * s), "tattoo", soft=0.0008, value=0.9)
+            P, _ = anatomy.resample(P, step=0.0015)
+            r_ = np.interp(np.linspace(0, 1, len(P)), np.linspace(0, 1, len(rr)), rr) * s
+            S.paint(Chain(list(P), list(r_)), "tattoo", soft=0.0007, value=val)
+    # soft contour: warm under the cheekbones
+    S.paint(Union(Sphere(H(0.05, -0.07, -0.058), 0.016 * s), Sphere(H(-0.05, -0.07, -0.058), 0.016 * s)), "blush",
+            soft=0.016, value=0.5)
 
 
-def body_suit(S, snap, L):
-    """Thin black leather suit: sleeveless high-collared top up the neck under the cowl + leggings to the boots.
-    Thin (4 mm) so the neck -> trapezius -> shoulder transition and the waist read as anatomy, not a jumpsuit."""
-    nk = L["neck"]
-    reg = Inter(Offset(snap, 0.0035), HalfSpace(V(0, 0, float(nk[2]) + 0.07), V(0, 0, 1)), k=0.004)
-    arms = []
-    for s_, sx in (("L", 1), ("R", -1)):
-        sh_ = L["shoulder_" + s_]
-        el, wr, b, Lf = forearm_frame(L, s_)
-        c_ = sh_ + V(sx * 0.085, 0.0, -0.03)
-        arms.append(Union(Sphere(c_, 0.1), Capsule(c_, el + b * Lf * 0.3, 0.062), k=0.01))
-    reg = Diff(reg, Union(*arms), k=0.004)
-    S.add(Bounded(Displace(reg, 0.0007, 30.0, 2, seed=5), V(-0.8, -0.4, 0.1), V(0.8, 0.4, float(nk[2]) + 0.1)), 0.0,
-          mat="suit")
-    # stitched seams down the outer thighs (breaks the leggings' flat black)
-    for s_, sx in (("L", 1), ("R", -1)):
+def hair_cap(S, snap, H):
+    """Slicked-back hair over the skull, combed up to the crown tie (grooves converge there)."""
+    gear.scalp_cap(S, snap, H, thick=0.0068, front_z=0.074, back_z=-0.125, exclude=BH.ear_clear(H), noise=0.0,
+                   k_edge=0.012, k_exclude=0.01)
+    tie = PONY_TIE(H)
+    for j in range(11):
+        a = -1.25 + 2.5 * j / 10
+        start = H(math.sin(a) * 0.075, -math.cos(a) * 0.085 + 0.01, 0.035 - 0.05 * abs(math.sin(a)))
+        raw = [start + (tie - start) * f for f in np.linspace(0, 0.92, 7)]
+        P = gear.project_path(S, raw, step=0.004, offset=0.0)
+        S.sub(Chain(list(P), 0.0011 * H.s), 0.0009)
+
+
+def PONY_TIE(H):
+    return H(0, 0.1, -0.025)          # r1d: tie at the back of the head, threaded through the crest's ring
+
+
+def toes(S, L, side):
+    """Bare toes for the strap sandals (big toe on the inside)."""
+    sx = 1 if side == "L" else -1
+    ball, toe = L["ball_" + side], L["toe_" + side]
+    f = norm(V(toe[0] - ball[0], toe[1] - ball[1], 0))
+    lat = norm(np.cross(V(0, 0, 1), f))
+    for u, r, back in ((-0.016, 0.0105, -0.004), (-0.002, 0.0078, 0.002), (0.008, 0.0072, 0.006),
+                       (0.0165, 0.0066, 0.011), (0.0235, 0.006, 0.017)):
+        c = toe + lat * (u * sx) - f * back + V(0, 0, -0.004)
+        S.add(Sphere(c, r), 0.004)
+
+
+def sandal(S, snap, L, side):
+    """Flat sole + leather straps (toe bar, crossed instep straps, ankle strap) on the bare foot."""
+    an, ball, toe = L["ankle_" + side], L["ball_" + side], L["toe_" + side]
+    lo = np.minimum(np.minimum(an, toe), ball) - 0.09
+    hi = np.maximum(np.maximum(an, toe), ball) + 0.09
+    lo[2] = -0.02
+    hi[2] = float(an[2]) + 0.05
+    f = norm(V(toe[0] - an[0], toe[1] - an[1], 0))
+    lat = norm(np.cross(V(0, 0, 1), f))
+    S.add(Bounded(Inter(Offset(snap, 0.0065), HalfSpace(V(0, 0, 0.014), V(0, 0, 1)), k=0.002), lo, hi), 0.0015,
+          mat="sole")
+    mid = (an + ball) * 0.5
+    straps = [Slab(ball + f * 0.012, f, 0.0065),
+              Slab(mid, norm(f + lat * 0.75), 0.006), Slab(mid, norm(f - lat * 0.75), 0.006),
+              Slab(an + V(0, 0, 0.004), norm(V(0, 0, 1) + f * 0.25), 0.0065)]
+    for st in straps:
+        S.add(Bounded(Inter(Offset(snap, 0.0032), st, HalfSpace(V(0, 0, 0.008), V(0, 0, -1)), k=0.0015), lo, hi),
+              0.001, mat="leather")
+
+
+def leggings(S, snap, L):
+    """Dark fitted leggings from the waist to the ankle (thin: the leg anatomy reads through)."""
+    reg = Inter(Offset(snap, 0.0028), HalfSpace(V(0, 0, 1.075), V(0, 0, 1)), HalfSpace(V(0, 0, 0.098), V(0, 0, -1)),
+                k=0.004)
+    reg = Diff(reg, arm_cutter(L), k=0.004)
+    S.add(Bounded(Displace(reg, 0.0006, 30.0, 2, seed=5), V(-0.4, -0.3, 0.06), V(0.4, 0.3, 1.12)), 0.0,
+          mat="legging")
+    for s_, sx in (("L", 1), ("R", -1)):              # outer seam + inner seam (breaks the flat dark mass)
         hp, kn = L["hip_" + s_], L["knee_" + s_]
         raw = [hp + V(sx * 0.2, 0, 0.02), (hp + kn) / 2 + V(sx * 0.2, 0, 0), kn + V(sx * 0.2, 0, 0.04)]
         P = gear.project_path(S, raw, step=0.006, offset=0.0)
-        S.add(Chain(list(P), 0.002), 0.0012, mat="leather_dark")
-    # snake-scale arm bands above the elbow
-    for s_ in ("L", "R"):
-        sh_, el_ = L["shoulder_" + s_], L["elbow_" + s_]
-        a = norm(el_ - sh_)
-        c = sh_ + (el_ - sh_) * 0.66
-        S.add(Bounded(Inter(Offset(snap, 0.005), Slab(c, a, 0.008), Sphere(c, 0.1), k=0.002), c - 0.12, c + 0.12),
-              0.0015, mat="trim")
+        S.add(Chain(list(P), 0.0018), 0.0012, mat="leather_dark")
 
 
-def bodice(S, snap, L):
-    """Scale corset-cuirass from the hip belt to a V top edge over the bust (the black suit covers the collar and
-    shoulders), armholes cut low under the arms, a bone vertebra clasp line down the front."""
-    t = 0.0075
-    z_lo = BELT_Z + 0.005
-    cuts = []
-    for s_, sx in (("L", 1), ("R", -1)):
-        sh_, el_ = L["shoulder_" + s_], L["elbow_" + s_]
-        c_ = sh_ + V(sx * 0.07, 0.0, -0.045)
-        cuts.append(Union(Sphere(c_, 0.105), Capsule(c_, el_, 0.068)))
-    C = Union(*cuts)
-    zt = 1.385
-    top = Union(HalfSpace(V(0, 0, zt), norm(V(-0.55, 0, 1))), HalfSpace(V(0, 0, zt), norm(V(0.55, 0, 1))))
-    lo, hi = V(-0.3, -0.3, z_lo - 0.03), V(0.3, 0.3, zt + 0.12)
-    above = HalfSpace(V(0, 0, z_lo), V(0, 0, -1))
-    keep = Inter(above, top, k=0.004)
-    reg = Diff(Inter(Offset(snap, t), keep, k=0.004), C, k=0.004)
-    S.add(Bounded(BH.ScaleField(reg, amp=0.0022), lo, hi), 0.0, mat="scale")
-    # rolled dark rims along the top edge, the armholes and the bottom
-    edge = Diff(Offset(Union(C, Diff(Sphere(V(0, 0, zt), 2.0), top)), 0.007), Union(C, Diff(Sphere(V(0, 0, zt), 2.0), top)))
-    S.add(Bounded(Inter(Offset(snap, t + 0.0035), edge, above, k=0.0015), lo, hi), 0.0015, mat="leather_dark")
-    # bone vertebra clasps down the sternum line
-    for z in np.linspace(z_lo + 0.06, zt - 0.03, 6):
-        p = trace_in(S, V(0, 0.0, float(z)), V(0, -1, 0), r=0.3)
-        S.add(Ellipsoid(p, V(0.012, 0.007, 0.008)), 0.003, mat="bone")
-
-
-def vambrace(S, snap, L, side):
-    el, wr, b, Lf = forearm_frame(L, side)
-    c = el + b * Lf * 0.58
-    reg = Inter(Offset(snap, 0.0055), Slab(c, b, Lf * 0.33), Sphere(c, 0.16), k=0.003)
-    S.add(Bounded(BH.ScaleField(reg, amp=0.0018), c - 0.2, c + 0.2), 0.001, mat="scale")
-    for tt in (0.26, 0.9):
-        cc = el + b * Lf * tt
-        S.add(Bounded(Inter(Offset(snap, 0.008), Slab(cc, b, 0.005), Sphere(cc, 0.12), k=0.002), cc - 0.14, cc + 0.14),
-              0.001, mat="trim")
-
-
-def greave(S, snap, L, side):
-    """Slim pointed shin plate (one long scale, V top under the knee) on the boot front (board r3: 'bulky leg
-    wraps' = the stacked scale rings) + a small flat knee disc."""
+def shin_wrap(S, snap, L, side):
+    """Wrapped shins (light cloth wraps + crossing leather bands) from above the ankle to under the knee, and a
+    bronze cobra-head knee cop: the light value break on the lower leg."""
     kn, an = L["knee_" + side], L["ankle_" + side]
-    ax = norm(an - kn)
-    c = kn + (an - kn) * 0.42
-    front = HalfSpace(c + V(0, -0.02, 0), V(0, 1, 0))
-    top = kn + ax * 0.1
-    vtop = Union(HalfSpace(top, norm(V(0.9, 0, 1))), HalfSpace(top, norm(V(-0.9, 0, 1))))
-    strip = Slab(V(float(c[0]), 0, 0), V(1, 0, 0), 0.034)
-    reg = Inter(Offset(snap, 0.0045), front, vtop, strip, HalfSpace(an + V(0, 0, 0.09), V(0, 0, -1)), k=0.003)
-    S.add(Bounded(reg, c - 0.25, c + 0.25), 0.001, mat="scale")
-    S.add(Bounded(Inter(Offset(snap, 0.0062), front, vtop, Slab(V(float(c[0]), 0, 0), V(1, 0, 0), 0.004),
-                        HalfSpace(an + V(0, 0, 0.11), V(0, 0, -1)), k=0.002), c - 0.25, c + 0.25), 0.001, mat="trim")
-    pc = kn + V(0, -0.03, 0.01)
-    S.add(Bounded(Inter(Offset(snap, 0.0055), Sphere(pc, 0.03), HalfSpace(kn + V(0, -0.02, 0), V(0, 1, 0)), k=0.003),
-                  kn - 0.12, kn + 0.12), 0.002, mat="scale")
+    z0, z1 = float(an[2]) + 0.028, float(kn[2]) - 0.07
+    zc, zh = (z0 + z1) / 2, (z1 - z0) / 2
+    lo = np.minimum(kn, an) - 0.12
+    hi = np.maximum(kn, an) + 0.12
+    sx = 1 if side == "L" else -1
+    base = Inter(Offset(snap, 0.0045), Slab(V(0, 0, zc), V(0, 0, 1), zh), k=0.003)
+    S.add(Bounded(Displace(base, 0.0006, 45.0, 2, seed=11 + sx), lo, hi), 0.0, mat="wrap")
+    n_b = 10
+    for i in range(n_b):
+        z = z0 + 0.012 + i * (2 * zh - 0.02) / (n_b - 1)
+        t = 0.3 if i % 2 else -0.3
+        nb = norm(V(t * sx, t * 0.45, 1))
+        band = Inter(Offset(snap, 0.0068), Slab(V(an[0], an[1], z), nb, 0.0052), Slab(V(0, 0, zc), V(0, 0, 1), zh + 0.002),
+                     k=0.0015)
+        S.add(Bounded(band, lo, hi), 0.0012, mat="leather")
+    pc = kn + V(0, -0.036, 0.004)
+    cop = Inter(Offset(snap, 0.009), Ellipsoid(pc, V(0.044, 0.052, 0.056)), HalfSpace(kn + V(0, -0.008, 0), V(0, 1, 0)),
+                k=0.005)
+    S.add(Bounded(cop, kn - 0.14, kn + 0.14), 0.003, mat="trim")
 
 
-def vertebra_belt(S, L):
-    for i in range(22):
-        a = (i + 0.5) / 22 * 2 * math.pi
-        d = norm(V(math.sin(a), -math.cos(a), 0))
-        p = trace_in(S, V(0, 0.0, BELT_Z), d, r=0.4)
-        S.add(Ellipsoid(p + d * 0.004, V(0.014, 0.014, 0.017)), 0.003, mat="bone")
+def cuirass(S, snap, L):
+    """Sleeveless jade scale cuirass from under the belt to a stand collar at the neck (bare shoulders and arms),
+    rolled trim rims at the collar, the armholes and the hem, a small bronze serpent clasp at the collar."""
+    t = 0.0068
+    nk = L["neck"]
+    z_hi = float(nk[2]) + 0.06
+    # c2r1b: a big shoulder ball (bare deltoids like the v2 ref; r1a left puffy cap sleeves)
+    C = arm_cutter(L, r_up=0.074, r_fore=0.064, ball=(0.062, -0.008, 0.112))
+    keep = Inter(HalfSpace(V(0, 0, CUIRASS_LO), V(0, 0, -1)), HalfSpace(V(0, 0, z_hi), V(0, 0, 1)), k=0.003)
+    lo, hi = V(-0.3, -0.3, CUIRASS_LO - 0.03), V(0.3, 0.3, z_hi + 0.03)
+    reg = Diff(Inter(Offset(snap, t), keep, k=0.003), C, k=0.004)
+    S.add(Bounded(BH.ScaleField(reg, amp=0.0022), lo, hi), 0.0, mat="scale")
+    rim_arm = Inter(Offset(snap, t + 0.003), Diff(Offset(C, 0.008), C), keep, k=0.0015)
+    S.add(Bounded(rim_arm, lo, hi), 0.0012, mat="trim")
+    rim_col = Diff(Inter(Offset(snap, t + 0.0032), Slab(V(0, 0, z_hi - 0.005), V(0, 0, 1), 0.005), k=0.0015), C)
+    S.add(Bounded(rim_col, lo, hi), 0.0012, mat="trim")
+    gear.medallion(S, V(0, -0.3, z_hi - 0.022), r=0.016, mat="bronze")
+
+
+def armlet(S, L, side):
+    """Coiled bronze serpent armlet on the bare upper arm (2 turns + a small head)."""
+    sh, el = L["shoulder_" + side], L["elbow_" + side]
+    a = norm(el - sh)
+    Lu = float(np.linalg.norm(el - sh))
+    u1 = norm(np.cross(a, V(0, -1, 0)))
+    u2 = np.cross(a, u1)
+    raw = []
+    for th in np.linspace(0, 4 * math.pi, 44):
+        raw.append(sh + a * (Lu * (0.5 + 0.11 * th / (4 * math.pi))) + (u1 * math.cos(th) + u2 * math.sin(th)) * 0.09)
+    P = S.project(np.array(raw), offset=0.0036)
+    S.add(Chain(list(P), 0.0038), 0.0015, mat="bronze")
+    d = norm(P[-1] - P[-2])
+    S.add(Ellipsoid(P[-1] + d * 0.006, V(0.009, 0.006, 0.0045), basis(d, V(0, 0, 1))), 0.002, mat="bronze")
 
 
 def kilt_params(S, z=BELT_Z - 0.015):
@@ -259,204 +348,263 @@ def kilt_params(S, z=BELT_Z - 0.015):
     xs = ray_hit(S, c, V(1, 0, 0), r_max=0.5)[0]
     yf = ray_hit(S, c, V(0, -1, 0), r_max=0.5)[1]
     yb = ray_hit(S, c, V(0, 1, 0), r_max=0.5)[1]
-    rx = float(xs) + 0.01
-    ry = (float(yb) - float(yf)) / 2 + 0.01
-    return dict(top_z=BELT_Z - 0.01, hem_z=0.6, r_top=rx, r_hem=rx * 1.22, squash=ry / rx, cy=float(yf + yb) / 2,
+    rx = float(xs) + 0.006
+    ry = (float(yb) - float(yf)) / 2 + 0.006
+    return dict(top_z=BELT_Z - 0.012, hem_z=0.5, r_top=rx, r_hem=rx * 1.2, squash=ry / rx, cy=float(yf + yb) / 2,
                 yf=float(yf), yb=float(yb))
 
 
-def war_skirt(kp):
-    """C1 r4 (board r3: 'long rectangular hip panels'): two narrow loin tongues only -- front to mid-thigh, back a
-    little longer -- tapering to a serpent-tongue point; the hips and both legs stay free and readable."""
+# ---------------------------------------------------------------------------- tabards (kilt chain)
+TABARDS = [  # angle (0 = front, +pi/2 = her left), half width, hem z, layer, kind, seed
+    (0.62, 0.07, 0.58, 0, "cloth", 23), (-0.62, 0.07, 0.6, 0, "cloth", 24),
+    (1.5, 0.072, 0.64, 0, "cloth", 25), (-1.5, 0.072, 0.62, 0, "cloth", 26),
+    (2.45, 0.075, 0.57, 0, "cloth", 27), (-2.45, 0.075, 0.59, 0, "cloth", 28),
+    (0.0, 0.066, 0.46, 1, "scale", 21), (math.pi, 0.078, 0.45, 1, "scale", 22),
+]
+
+
+def ring_pt(kp, a, out=0.0):
+    r = kp["r_top"] + out
+    return V(math.sin(a) * r, kp["cy"] - math.cos(a) * r * kp["squash"], 0.0)
+
+
+def tabards(kp):
+    """Long torn tabards: a scale-leather centre panel front + back (pointed, trimmed) over light torn side layers
+    (ragged hems + slits); a row of bone fangs hanging off the belt in front."""
     S = Sculpt(materials=MATERIALS, default_mat="cloth")
-    top = kp["top_z"] + 0.015
-    cone = RoundCone(V(0, kp["cy"], top + 0.02), V(0, kp["cy"], kp["hem_z"] - 0.12), kp["r_top"], kp["r_hem"] + 0.02,
-                     squash=(kp["squash"], 1.0))
-    sh = Shell(cone, 0.004)
-    for side, ang, w, hz, seed in (("F", 0.0, 0.07, 0.7, 13), ("B", math.pi, 0.085, 0.64, 15)):
+    top = kp["top_z"] + 0.012
+
+    def cone(off):
+        return RoundCone(V(0, kp["cy"], top + 0.02), V(0, kp["cy"], 0.34), kp["r_top"] + off, kp["r_hem"] + 0.03 + off,
+                         squash=(kp["squash"], 1.0))
+    for ang, w, hz, layer, kind, seed in TABARDS:
         d = V(math.sin(ang), -math.cos(ang), 0)
         side_v = V(math.cos(ang), math.sin(ang), 0)
         c0 = V(0, kp["cy"], top)
         pc = V(0, kp["cy"], hz)
-        outline = Inter(HalfSpace(V(0, kp["cy"], 0) + d * 0.02, -d),              # this side of the body only
-                        HalfSpace(c0 + side_v * w, norm(side_v + V(0, 0, -0.1))),   # tapering edges
-                        HalfSpace(c0 - side_v * w, norm(-side_v + V(0, 0, -0.1))),
-                        HalfSpace(V(0, 0, top), V(0, 0, 1)),
-                        HalfSpace(pc, norm(V(0, 0, -1) + side_v * 0.6)),            # serpent-tongue point
-                        HalfSpace(pc, norm(V(0, 0, -1) - side_v * 0.6)), k=0.003)
-        panel = Inter(sh, outline, k=0.002)
-        lo, hi = V(-0.5, -0.5, hz - 0.08), V(0.5, 0.5, top + 0.04)
-        S.add(Bounded(Displace(panel, 0.001, 18.0, 2, seed=seed), lo, hi), 0.0, mat="cloth")
-        border = Inter(Offset(sh, 0.0015), Diff(Offset(outline, 0.002), Offset(outline, -0.011)), k=0.002)
-        S.add(Bounded(border, lo, hi), 0.001, mat="cloth_trim")
-        r = kp["r_top"] * kp["squash"] + 0.018
-        p = V(0, kp["cy"], top - 0.05) + d * r
-        S.add(Ellipsoid(p, V(0.016, 0.016, 0.016) - np.abs(d) * 0.01), 0.002, mat="bone")
+        off = 0.0055 * layer
+        sh = Shell(cone(off), 0.0034 + 0.0006 * layer)
+        edges = Inter(HalfSpace(V(0, kp["cy"], 0) + d * 0.02, -d),
+                      HalfSpace(c0 + side_v * w, norm(side_v + V(0, 0, -0.08))),
+                      HalfSpace(c0 - side_v * w, norm(-side_v + V(0, 0, -0.08))),
+                      HalfSpace(V(0, 0, top), V(0, 0, 1)), k=0.003)
+        lo, hi = V(-0.5, -0.5, hz - 0.1), V(0.5, 0.5, top + 0.04)
+        if kind == "scale":
+            outline = Inter(edges, HalfSpace(pc, norm(V(0, 0, -1) + side_v * 0.75)),
+                            HalfSpace(pc, norm(V(0, 0, -1) - side_v * 0.75)), k=0.003)
+            S.add(Bounded(BH.ScaleField(Inter(sh, outline, k=0.002), amp=0.0018), lo, hi), 0.0, mat="scale")
+            border = Inter(Offset(sh, 0.0014), Diff(Offset(outline, 0.002), Offset(outline, -0.009)), k=0.002)
+            S.add(Bounded(border, lo, hi), 0.001, mat="trim")
+        else:
+            hem = Displace(HalfSpace(pc, V(0, 0, -1)), 0.022, 24.0, 2, seed=seed)
+            outline = Inter(edges, hem, k=0.002)
+            panel = Inter(sh, outline, k=0.002)
+            rng = np.random.RandomState(seed)
+            for u in (-0.6, -0.05, 0.5):
+                uu = (u + rng.uniform(-0.15, 0.15)) * w
+                ln = rng.uniform(0.05, 0.11)
+                M = np.stack([side_v, d, V(0, 0, 1)], axis=1)
+                q = pc + side_v * uu + d * (kp["r_top"] + 0.03)
+                q = V(q[0], q[1], hz + ln * 0.45)
+                panel = Diff(panel, Ellipsoid(q, V(0.0045, 0.08, ln), M), k=0.002)
+            S.add(Bounded(Displace(panel, 0.0008, 18.0, 2, seed=seed), lo, hi), 0.0, mat="cloth")
+    return S
+
+
+def fangs(kp):
+    """Bone fangs on the belt's lower edge (front arc) -- own piece, rigid on the hips (in the tabard mesh they
+    were split between kilt chains and stretched)."""
+    S = Sculpt(materials=MATERIALS, default_mat="bone")
+    roots = [ring_pt(kp, a, 0.016) + V(0, 0, BELT_Z - 0.02) for a in np.linspace(-1.2, 1.2, 15)]
+    S.add(Chain(roots, 0.0038), 0.0, mat="leather_dark")
+    for i in range(9):
+        a = -1.05 + 2.1 * i / 8
+        d = V(math.sin(a), -math.cos(a), 0)
+        root = ring_pt(kp, a, 0.016) + V(0, 0, BELT_Z - 0.02)
+        ln = 0.05 + 0.012 * (1 - abs(a) / 1.05)
+        pts = [root, root + d * 0.006 + V(0, 0, -ln * 0.5), root + d * 0.014 + V(0, 0, -ln)]
+        S.add(Chain(pts, [0.0072, 0.0058, 0.0012]), 0.002, mat="bone")
+        S.add(Sphere(root + V(0, 0, 0.003), 0.0068), 0.002, mat="bronze")
     return S
 
 
 def hand_sculpt(L, side):
-    """Gloved hand (black leather) gripping the whip-spear (R) / open (L), bone knuckle studs."""
+    """Fingerless dark leather glove over the palm/back of the hand (fingers bare), gripping the whip-spear (R)."""
     S = Sculpt(materials=MATERIALS, default_mat="skin")
     anatomy.arm(S, L, side, STYLE)
     anatomy.hand(S, L, side, "grip" if side == "R" else "relaxed", STYLE, grip_r=GRIP_R)
     W = L["wrist_" + side]
     snap = S.snapshot()
-    S.add(Bounded(Offset(snap, 0.0028), W - 0.17, W + 0.17), 0.0, mat="suit")
     h, t, n = L["hand_h_" + side], L["hand_t_" + side], L["hand_n_" + side]
     sc = L["P"]["hand"] / 0.2
-    pts = [W + h * (0.088 * sc) + t * ((0.03 - 0.02 * i) * sc) - n * 0.012 for i in range(4)]
-    for p in S.project(np.array(pts), offset=0.002):
-        S.add(Sphere(p, 0.0055), 0.002, mat="bone")
+    glove = Inter(Offset(snap, 0.0026), HalfSpace(W + h * (0.082 * sc), h), k=0.003)
+    S.add(Bounded(glove, W - 0.17, W + 0.17), 0.0, mat="leather_dark")
     el, wr, b, Lf = forearm_frame(L, side)
     S.inter(HalfSpace(el + b * Lf * HAND_CUT_T, -b))
     return S
 
 
-# ============================================================================ hood tail (spring chain)
+# ============================================================================ ponytail (hair_* spring chain)
 HAIR_CHAIN = 3
+FANG_BOX = (V(-0.3, -0.3, 0.85), V(0.3, 0.3, 1.02))
 
 
-def tail_curve(S, H):
-    """C1 r4: the hood tail runs from under the cobra sheet down the back to the calves (was to the hips), flaring
-    away from the back so it hangs clear of the hips and swings visibly in profile."""
-    pts = [H(0, 0.09, -0.2), H(0, 0.14, -0.27)]
-    yb = {}
-    for z in (1.4, 1.26, 1.1, 0.95):
-        yb[z] = float(trace_in(S, V(0, 0.0, z), V(0, 1, 0), r=0.4)[1])
-    for z in (1.4, 1.26, 1.1, 0.95):
-        pts.append(V(0, yb[z] + 0.06 + 0.16 * (1.4 - z) ** 1.15, z))
-    y95 = pts[-1][1]
-    for z in (0.78, 0.6, 0.44):
-        pts.append(V(0, y95 + 0.3 * (0.95 - z), z))
-    P, _ = anatomy.resample(np.array(pts), step=0.01)
+def pony_curve(S, H):
+    """High ponytail: from the crown tie up and back THROUGH the crest's top notch, then falling behind the crest
+    and down the back to the waist (flared off the back so it swings clear)."""
+    hy = crest_back_y(-0.035)
+    pts = [PONY_TIE(H) + V(0, -0.006, 0), H(0, hy, -0.035), H(0, hy + 0.035, -0.05), H(0, hy + 0.055, -0.1),
+           H(0, hy + 0.062, -0.16)]
+    for j, z in enumerate((1.48, 1.37, 1.26, 1.16, 1.07)):
+        yb = float(trace_in(S, V(0, 0.0, z), V(0, 1, 0), r=0.4)[1])
+        pts.append(V(0.028 * math.sin(j * 0.75), yb + 0.055 + 0.03 * (1.48 - z), z))      # a lazy S off the spine
+    P, _ = anatomy.resample(np.array(pts), step=0.008)
     return P
 
 
-def chain_points(C, n=HAIR_CHAIN):
-    sl = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))])
-    ts = np.linspace(0.04, 0.97, n + 1) * sl[-1]
-    return [V(np.array([np.interp(t, sl, C[:, a]) for a in range(3)])) for t in ts]
+PONY_CHAIN_START = 6        # index in the raw point list (behind the crest) where the spring chain starts
 
 
-def hood_tail(C):
-    """Broad scaled tail (the cobra hood's back continuing as a snake body), tapering to a bone rattle; pale bone
-    chevron bands for value contrast while it swings."""
-    S = Sculpt(materials=MATERIALS, default_mat="scale")
+def chain_points(C, H, n=HAIR_CHAIN):
+    """Spring bones only on the hanging part (behind the crest); the arc over the crest rides the head."""
+    start = H(0, crest_back_y(-0.035) + 0.055, -0.1)
+    i0 = int(np.argmin(np.linalg.norm(C - start, axis=1)))
+    D = C[i0:]
+    sl = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(D, axis=0), axis=1))])
+    ts = np.linspace(0.0, 0.97, n + 1) * sl[-1]
+    return [V(np.array([np.interp(t, sl, D[:, a]) for a in range(3)])) for t in ts]
+
+
+def ponytail(C, H):
+    """Five twisted clumps around the curve (clump read + strand grooves for the bake), swelling below the tie and
+    tapering to a point; two cuff rings at the tie."""
+    S = Sculpt(materials=MATERIALS, default_mat="hair")
+    s = H.s
     n = len(C)
     f = np.linspace(0, 1, n)
-    R = 0.078 * np.sin(np.clip(f * 1.4 + 0.3, 0, 1) * math.pi / 2) ** 0.6 * (1 - 0.78 * f) + 0.011
-    rib = Chain(list(C), list(R), squash=(0.45, 1.0), ref=(0, 1, 0))
-    S.add(BH.ScaleField(rib, amp=0.0016), 0.0, mat="scale")
-    for j in range(9):
-        k = int(n * (0.14 + 0.085 * j))
-        if k >= n - 3:
-            break
-        tn = norm(C[min(k + 1, n - 1)] - C[k - 1])
-        S.paint(Inter(Slab(C[k], tn, 0.011), Sphere(C[k], float(R[k]) * 1.2)), "mark", soft=0.004, value=1.0)
-    S.add(Chain(list(C + V(0, 0.007, 0))[2:-3], list(R[2:-3] * 0.16), squash=(0.6, 1.0), ref=(0, 1, 0)), 0.004,
-          mat="suit")
-    for j in range(3):
-        q = C[-1] + norm(C[-1] - C[-3]) * (0.012 + 0.022 * j)
-        S.add(Ellipsoid(q, V(0.016 - 0.003 * j, 0.012, 0.014)), 0.004, mat="bone")
+    R = (0.012 + 0.024 * np.sin(np.clip(f * 2.6, 0, 1) * math.pi / 2) * (1 - 0.74 * f ** 1.2) + 0.002 * (1 - f)) * s
+    T = np.gradient(C, axis=0)
+    T /= np.linalg.norm(T, axis=1, keepdims=True)
+    ref = V(1, 0, 0)
+    U1 = np.cross(T, ref)
+    U1 /= np.maximum(np.linalg.norm(U1, axis=1, keepdims=True), 1e-9)
+    U2 = np.cross(T, U1)
+    for k in range(5):
+        ph = k * 2 * math.pi / 5 + f * 2.6
+        off = (U1 * np.cos(ph)[:, None] + U2 * np.sin(ph)[:, None]) * (R * 0.58)[:, None]
+        S.add(Chain(list(C + off), list(R * 0.56)), 0.0018 * s, mat="hair")
+    S.add(Chain(list(C), list(R * 0.72)), 0.0015 * s, mat="hair")
+    for fi in (0.035, 0.07):
+        i = int(fi * n)
+        S.add(Torus(C[i], float(R[i]) * 0.95, 0.0036 * s, basis(T[i], V(0, 0, 1))[:, [1, 2, 0]]), 0.002, mat="trim")
     return S
 
 
-def tail_bounds(C):
-    return C.min(axis=0) - 0.1, C.max(axis=0) + 0.1
+def pony_bounds(C):
+    return C.min(axis=0) - 0.08, C.max(axis=0) + 0.08
 
 
 # ============================================================================ rigid gear
-def cobra_sheet(H):
-    """The flared cobra hood: a thin spade-shaped sheet behind the head (concave toward the face), widest at the
-    temples, tapering into the neck, its top meeting the crown -- frames the face like a rearing cobra from the
-    front, thin in profile. Returns (sheet, outline, centre, R, t) for paint masks."""
-    s = H.s
-    c = H(0, -0.29, -0.05)
-    R = 0.35 * s
-    t = 0.0055 * s
-    # teardrop: narrow at the crown (meets the cowl), flaring widest at jaw level, tapering into the neck
-    outline = Union(Ellipsoid(H(0, 0.0, -0.09), H.r(0.235, 1.0, 0.105)),
-                    Ellipsoid(H(0, 0.0, 0.0), H.r(0.1, 1.0, 0.105)),
-                    Ellipsoid(H(0, 0.0, -0.19), H.r(0.075, 1.0, 0.085)), k=0.045 * s)
-    behind = HalfSpace(H(0, -0.01, 0), V(0, -1, 0))
-    sheet = Inter(Shell(Sphere(c, R), t), outline, behind, k=0.003)
-    return sheet, outline, c, R, t
+CREST_SC, CREST_SR = (0.0, -0.2, 0.03), 0.34          # crest sheet: sphere-shell centre + radius (H units)
 
 
-def hood(snapH, H, captain=False):
-    """Snake hood: scaled cowl over the skull (face opening wide, hem high at the throat so the neck shows), the
-    cobra sheet behind the head (pale banded front, bone spectacle marks on the BACK only), viper-head crest over
-    the brow with bone fangs; captain: gold rims + tall bone spine crest + sheet spurs."""
+def crest_back_y(z, x=0.0):
+    """H-y of the crest sheet at (x, z)."""
+    c, R = CREST_SC, CREST_SR
+    return c[1] + math.sqrt(max(R * R - (x - c[0]) ** 2 - (z - c[2]) ** 2, 1e-6))
+
+
+def crest(H, captain=False):
+    """The cobra crest (C2 r1d). Two parts, both rigid on the head:
+    1) the HOOD: a stiff spade-shaped scale sheet standing behind the head (concave to it), wider than the skull on
+       both sides, narrowing into the nape -- frames the face from the front / 3/4 (v2 ref);
+    2) the SERPENT: a scaled cobra body rising up the hood's back and arching forward over the crown into a cobra
+       head above the brow (viper_tiers ref) -- the PROFILE read: at the beat-'em-up camera the enemies face
+       sideways, where r1a's flat sheet vanished edge-on and r1b/r1c's wrapping shells read as a helmet/bonnet.
+    The ponytail is threaded through a trim-ringed hole low in the hood. Inner face: pale belly scales with soft
+    bands; serpent belly pale; trim rims; captain: gold + a crown of spikes along the hood rim."""
     S = Sculpt(materials=GEAR_MATS, default_mat="scale")
     s = H.s
-    rim_mat = "trim" if captain else "suit"
-    face = Union(Ellipsoid(H(0, -0.125, -0.06), H.r(0.064, 0.1, 0.098)),       # r4b: tighter oval framing
-                 Ellipsoid(H(0, -0.13, -0.15), H.r(0.054, 0.09, 0.07)), k=0.02)
-    hem = HalfSpace(H(0, 0, -0.17), norm(V(0, 0.55, -1)))          # high at the throat, lower at the nape
-    shell = Inter(BM.shell(snapH, 0.011, 0.0012), hem, k=0.004)
-    cowl = Diff(shell, face, k=0.004)
-    lo, hi = H(0, 0, 0) - 0.35, H(0, 0, 0) + 0.35
-    S.add(Bounded(BH.ScaleField(cowl, amp=0.0016), lo, hi), 0.0, mat="scale")
-    rim = Inter(BM.shell(snapH, 0.0145, 0.0), Diff(Offset(face, 0.008), face), hem, k=0.002)
-    S.add(Bounded(rim, lo, hi), 0.002, mat=rim_mat)
-    sheet, outline, c, R, t = cobra_sheet(H)
-    S.add(Bounded(BH.ScaleField(sheet, amp=0.0016), lo, hi), 0.008 * s, mat="scale")
-    frim = Inter(Shell(Sphere(c, R), t + 0.0018), Diff(outline, Offset(outline, -0.009)),
-                 HalfSpace(H(0, -0.01, 0), V(0, -1, 0)), k=0.002)
-    S.add(Bounded(frim, lo, hi), 0.002, mat=rim_mat)
-    # paint: pale banded belly scales on the FRONT face of the sheet, spectacle marks on the BACK face only
-    # masks hug the sheet's two faces only (a plain Sphere(c, R) also contains the whole cowl -> r4a striped towel)
+    c = H(*CREST_SC)
+    R = CREST_SR * s
+    t = 0.0068 * s
+    outline = Union(Ellipsoid(H(0, 0.0, 0.075), H.r(0.2, 1.0, 0.125)),
+                    Ellipsoid(H(0, 0.0, -0.07), H.r(0.085, 1.0, 0.1)), k=0.05 * s)
+    behind = HalfSpace(H(0, 0.03, 0), V(0, -1, 0))
+    hz = -0.035
+    hole_c = H(0, crest_back_y(hz), hz)
+    hole = Ellipsoid(hole_c, H.r(0.023, 0.06, 0.023))
+    lo, hi = H(0, 0, 0.05) - 0.32, H(0, 0, 0.05) + 0.32
+    sheet = Diff(Inter(Shell(Sphere(c, R), t), outline, behind, k=0.003), hole, k=0.002)
+    S.add(Bounded(BH.ScaleField(sheet, amp=0.0018), lo, hi), 0.0, mat="scale")
+    frim = Inter(Shell(Sphere(c, R), t + 0.0022), Diff(outline, Offset(outline, -0.011 * s)), behind, k=0.002)
+    S.add(Bounded(frim, lo, hi), 0.002, mat="trim")
+    S.add(Torus(hole_c, 0.023 * s, 0.0045 * s, basis(V(0, 1, 0), V(0, 0, 1))[:, [1, 2, 0]]), 0.002, mat="trim")
     front = Inter(Diff(Sphere(c, R - t * 0.3), Sphere(c, R - t * 3.0)), outline)
-    back = Inter(Diff(Sphere(c, R + t * 3.0), Sphere(c, R + t * 0.3)), outline)
     S.paint(Bounded(front, lo, hi), "belly", soft=0.002, value=1.0)
     for j in range(5):
-        z = -0.18 + 0.045 * j
-        S.paint(Bounded(Inter(front, Slab(H(0, 0, z), V(0, 0, 1), 0.006 * s)), lo, hi), "mark2", soft=0.003, value=0.8)
+        z = -0.08 + 0.055 * j
+        S.paint(Bounded(Inter(front, Slab(H(0, 0, z), V(0, 0, 1), 0.005 * s)), lo, hi), "mark2", soft=0.003,
+                value=0.32)
+    # the serpent: up the hood's back, over the crown, a cobra head above the brow
+    raw = [H(0, crest_back_y(0.0) + 0.018, 0.0), H(0, crest_back_y(0.1) + 0.02, 0.1), H(0, 0.1, 0.19),
+           H(0, 0.05, 0.225), H(0, -0.0, 0.232), H(0, -0.04, 0.218)]
+    P, _ = anatomy.resample(np.array(raw), step=0.006)
+    f = np.linspace(0, 1, len(P))
+    Rb = (0.026 - 0.009 * f) * s
+    body = Chain(list(P), list(Rb), squash=(0.85, 1.0), ref=(0, -1, 0))
+    S.add(BH.ScaleField(body, amp=0.0014), 0.006 * s, mat="scale")
+    hc = H(0, -0.075, 0.205)
+    hd = norm(V(0, -1, -0.45))
+    Mh = basis(hd, V(0, 0, 1))
+    S.add(Ellipsoid(hc, H.r(0.052, 0.021, 0.034), Mh), 0.012 * s, mat="scale")                 # flat wedge head
     for sx in (1, -1):
-        # r4c: smaller, softer spectacle marks (full-size bone rings read as cartoon eyes from behind)
-        S.paint(Bounded(Inter(back, Ellipsoid(H(sx * 0.155, 0.1, -0.1), H.r(0.034, 0.3, 0.036))), lo, hi), "mark",
-                soft=0.004, value=0.7)
-        S.paint(Bounded(Inter(back, Ellipsoid(H(sx * 0.155, 0.1, -0.1), H.r(0.016, 0.3, 0.017))), lo, hi), "mark2",
-                soft=0.003, value=1.0)
-    # viper-head crest over the brow + fangs + eyes
-    S.add(Ellipsoid(H(0, -0.03, 0.105), H.r(0.05, 0.09, 0.034)), 0.02, mat="scale")
-    S.add(Ellipsoid(H(0, -0.105, 0.078), H.r(0.038, 0.05, 0.024)), 0.02, mat="scale")
-    S.add(Chain([H(0, -0.14, 0.078), H(0, -0.06, 0.13), H(0, 0.04, 0.13)], [0.008 * s, 0.01 * s, 0.006 * s]), 0.01,
-          mat="trim")                                                                         # dorsal ridge
-    for sx in (1, -1):
-        S.add(RoundCone(H(sx * 0.024, -0.135, 0.06), H(sx * 0.028, -0.142, 0.012), 0.0075 * s, 0.0015), 0.004,
-              mat="bone")
-        S.add(Sphere(H(sx * 0.04, -0.095, 0.098), 0.0095 * s), 0.003, mat="trim")
-    if captain:
-        for j in range(6):
-            f = j / 5
-            p = H(0, -0.04 + 0.22 * f, 0.13 - 0.03 * f)
-            d = norm(V(0, 0.35 + 0.5 * f, 1.0))
-            S.add(RoundCone(p - d * 0.01, p + d * (0.1 - 0.035 * abs(f - 0.35)) * s, 0.013 * s, 0.002), 0.006,
-                  mat="bone")
-        for sx in (1, -1):                                      # sheet side spurs
-            p = H(sx * 0.18, 0.015, -0.09)
-            d = norm(V(sx, 0.3, 0.6))
-            S.add(RoundCone(p - d * 0.01, p + d * 0.06 * s, 0.011 * s, 0.002), 0.006, mat="bone")
+        S.add(Ellipsoid(hc + H.r(sx * 0.02, 0.006, 0.0) + hd * 0.004 * s, H.r(0.016, 0.013, 0.012), Mh), 0.008 * s,
+              mat="scale")                                                                     # jaw cheeks
+        S.add(Sphere(hc + H.r(sx * 0.02, -0.012, 0.012), 0.0065 * s), 0.002, mat="bronze")     # eyes
+        tip = hc + hd * 0.036 * s + H.r(sx * 0.009, 0, -0.012)
+        S.add(RoundCone(tip, tip + norm(V(0, -0.25, -1)) * 0.028 * s, 0.0042 * s, 0.0008), 0.002, mat="bone")
+    T_ = np.gradient(P, axis=0)
+    T_ /= np.linalg.norm(T_, axis=1, keepdims=True)
+    i_n = int(len(P) * 0.8)                  # the cobra's own small flared hood just behind its head
+    tn = norm(T_[i_n] - V(1, 0, 0) * float(T_[i_n][0]))
+    Mf = np.stack([V(1, 0, 0), tn, np.cross(V(1, 0, 0), tn)], axis=1)
+    S.add(Ellipsoid(P[i_n], H.r(0.046, 0.04, 0.0095), Mf), 0.008 * s, mat="scale")
+    for k in np.linspace(0.12, 0.7, 6):      # dark bands: the serpent reads as a banded snake, not a pale plume
+        i = int(k * (len(P) - 1))
+        S.paint(Bounded(Inter(Slab(P[i], T_[i], 0.0062 * s), Sphere(P[i], float(Rb[i]) * 1.6)), P[i] - 0.06,
+                        P[i] + 0.06), "mark2", soft=0.003, value=0.8)
+    for i in range(1, len(P) - 1):           # pale belly scales on the serpent's front/under side
+        S.paint(Bounded(Inter(Sphere(P[i], float(Rb[i]) * 1.3), HalfSpace(P[i], norm(V(0, 1, 0.2)))), P[i] - 0.05,
+                        P[i] + 0.05), "belly", soft=0.004, value=0.9)
+    if captain:                              # spikes radiating along the hood rim, upper half
+        for j in range(9):
+            a = math.radians(-82 + j * 20.5)
+            if abs(j - 4) < 0.5:
+                continue                     # the serpent rises there
+            d2 = V(math.sin(a), 0, math.cos(a))
+            bx, bz = d2[0] * 0.19, 0.075 + d2[2] * 0.118
+            p = H(bx, crest_back_y(bz, bx), bz)
+            ln = (0.058 - 0.014 * abs(j - 4) / 4) * s
+            S.add(RoundCone(p - d2 * 0.008, p + d2 * ln, 0.0085 * s, 0.0016), 0.004, mat="trim")
     return S
 
 
 def mantle(snapA, L, side, big=False):
-    """C1 r4 (board r3: 'marshmallow white pauldron'): a serpent-scale shoulder mantle -- three thin overlapping
-    scale lames in the tier colour stepping down the deltoid, dark rolled rims, one short bone fang at the top."""
+    """Serpent-scale shoulder mantle: three overlapping scale lames stepping down the deltoid, dark rolled rims,
+    one short bone fang at the top."""
     S = Sculpt(materials=GEAR_MATS, default_mat="scale")
     sx = 1 if side == "L" else -1
     sh, el = L["shoulder_" + side], L["elbow_" + side]
     a = norm(el - sh)
     up = norm(V(0, 0, 1) - a * float(np.dot(V(0, 0, 1), a)))
     cap = sh + a * 0.03 + up * 0.02
-    R = 0.098 * (1.1 if big else 1.0)
+    R = 0.104 * (1.06 if big else 1.0)
     lo, hi = cap - 0.25, cap + 0.25
     plane = HalfSpace(sh - up * 0.035, -up)
     inner = HalfSpace(V(float(sh[0]) - sx * 0.06, 0, 0), V(-sx, 0, 0))
-    rim_mat = "trim" if big else "suit"
-    for i, (t0, t) in enumerate(((0.0, 0.016), (0.045, 0.0125), (0.088, 0.009))):
+    rim_mat = "trim" if big else "leather_dark"
+    for i, (t0, t) in enumerate(((0.0, 0.017), (0.045, 0.0132), (0.09, 0.0095))):
         rr = R - 0.016 * i
         body = Inter(BM.shell(snapA, t, t - 0.006), Sphere(cap + a * t0, rr), plane, inner, k=0.004)
         S.add(Bounded(BH.ScaleField(body, amp=0.0016), lo, hi), 0.0015, mat="scale")
@@ -466,71 +614,170 @@ def mantle(snapA, L, side, big=False):
         S.add(Bounded(rim, lo, hi), 0.0015, mat=rim_mat)
     d = norm(up + V(sx * 0.35, 0, 0))
     p = trace_in(S, sh + a * 0.02, d, r=0.3)
-    S.add(RoundCone(p - d * 0.006, p + d * (0.05 if big else 0.032) + a * 0.012, 0.009, 0.0016), 0.004, mat="bone")
+    S.add(RoundCone(p - d * 0.006, p + d * (0.05 if big else 0.034) + a * 0.012, 0.009, 0.0016), 0.004, mat="bone")
+    return S
+
+
+def bracer_plate(snapF, L, side):
+    """Crimson / captain: a bronze plate over the outer forearm (on top of the leather bracer), ridged + riveted."""
+    S = Sculpt(materials=GEAR_MATS, default_mat="trim")
+    sx = 1 if side == "L" else -1
+    el, wr, b, Lf = forearm_frame(L, side)
+    c = el + b * Lf * 0.6
+    outer = norm(V(sx, 0, 0) - b * float(np.dot(V(sx, 0, 0), b)))
+    reg = Inter(BM.shell(snapF, 0.0115, 0.0055), Slab(c, b, Lf * 0.21), HalfSpace(c - outer * 0.012, -outer), k=0.003)
+    lo, hi = c - 0.2, c + 0.2
+    S.add(Bounded(reg, lo, hi), 0.0, mat="trim")
+    rim = Inter(BM.shell(snapF, 0.0135, 0.0095), Diff(Slab(c, b, Lf * 0.21), Slab(c, b, Lf * 0.21 - 0.006)),
+                HalfSpace(c - outer * 0.012, -outer), k=0.0015)
+    S.add(Bounded(rim, lo, hi), 0.001, mat="trim")
+    p0 = trace_in(S, c - b * Lf * 0.17, outer, r=0.2)
+    p1 = trace_in(S, c + b * Lf * 0.17, outer, r=0.2)
+    S.add(Chain([p0, (p0 + p1) / 2 + outer * 0.002, p1], 0.0034), 0.002, mat="trim")
+    return S
+
+
+def cape(snapT, L, half=False):
+    """Dusk: a dark torn half-cape hanging from the LEFT shoulder down the back-left to the hips. Captain: a short
+    red cape across both shoulders to the waist. Skinned to the torso/clavicles (no spring chain: short + stiff)."""
+    S = Sculpt(materials=GEAR_MATS, default_mat="cape")
+    fill = Capsule(V(0.06 if half else 0.0, 0.05, 1.34), V(0.07 if half else 0.0, 0.085, 1.02), 0.14)
+    drape = Union(Offset(snapT, 0.014), fill, k=0.05)
+    sheet = Shell(drape, 0.0032)
+    if half:
+        keep = Inter(HalfSpace(V(-0.03, 0, 0), V(-1, 0, 0)), HalfSpace(V(0.235, 0, 0), V(1, 0, 0)),
+                     HalfSpace(V(0, -0.02, 0), V(0, -1, 0)), k=0.01)
+        hz = 1.0
+    else:
+        keep = Inter(HalfSpace(V(-0.2, 0, 0), V(-1, 0, 0)), HalfSpace(V(0.2, 0, 0), V(1, 0, 0)),
+                     HalfSpace(V(0, -0.015, 0), V(0, -1, 0)), k=0.01)
+        hz = 1.06
+    shoulder = Union(*[Sphere(L["shoulder_" + s_] + V(-0.01 * (1 if s_ == "L" else -1), 0.0, 0.03), 0.075)
+                       for s_ in (("L",) if half else ("L", "R"))])
+    top = Union(HalfSpace(V(0, 0, 1.47), V(0, 0, 1)), shoulder)
+    hem = Displace(HalfSpace(V(0, 0, hz), V(0, 0, -1)), 0.02, 20.0, 2, seed=41 if half else 43)
+    reg = Inter(sheet, keep, top, hem, k=0.004)
+    reg = Diff(reg, arm_cutter(L, r_up=0.064, r_fore=0.06), k=0.004)
+    rng = np.random.RandomState(7 if half else 9)
+    for x in (np.linspace(0.0, 0.2, 3) if half else np.linspace(-0.15, 0.15, 4)):
+        ln = rng.uniform(0.05, 0.1)
+        reg = Diff(reg, Ellipsoid(V(float(x) + rng.uniform(-0.02, 0.02), 0.15, hz + ln * 0.4), V(0.005, 0.15, ln)),
+                   k=0.002)
+    lo, hi = V(-0.32, -0.25, 0.9), V(0.32, 0.3, 1.62)
+    S.add(Bounded(Displace(reg, 0.001, 16.0, 2, seed=5), lo, hi), 0.0, mat="cape")
+    clasp = L["shoulder_L"] + V(-0.06, -0.06, 0.035)
+    S.add(Bounded(Inter(Offset(snapT, 0.02), Sphere(clasp, 0.022)), clasp - 0.05, clasp + 0.05), 0.003, mat="trim")
     return S
 
 
 def gear_bounds(name, L):
-    if name.startswith("hood"):
-        return V(-0.32, -0.3, 1.35), V(0.32, 0.35, 2.0)
+    if name.startswith("crest"):
+        return V(-0.3, -0.25, 1.4), V(0.3, 0.32, 2.0)
+    if name.startswith("cape"):
+        return V(-0.32, -0.25, 0.9), V(0.32, 0.3, 1.62)
+    if name.startswith("plate"):
+        el, wr, b, Lf = forearm_frame(L, name[-1])
+        c = el + b * Lf * 0.6
+        return c - 0.2, c + 0.2
     sh = L["shoulder_" + name[-1]]
     return sh - 0.25, sh + 0.25
 
 
+CAPE_BONES = ["spine", "chest", "neck", "clavicle_L", "clavicle_R"]
+
+
+def gear_bone(name):
+    """Rigid parent bone; None = skinned (capes)."""
+    if name.startswith("crest"):
+        return "head"
+    if name.startswith("cape"):
+        return None
+    if name.startswith("plate"):
+        return "forearm_" + name[-1]
+    return "upperarm_" + name[-1]
+
+
 def build_gear(S_body, L, H, names, h=0.0028):
     t = time.time()
-    snapA = charkit.GridSDF(S_body, h=h, lo=V(-0.55, -0.35, 1.2), hi=V(0.55, 0.35, 1.9))
-    pipeline.log(f"body grid SDF {time.time()-t:.1f}s")
+    names = sorted(set(names))
+    need_sh = any(n.startswith("mantle") for n in names)
+    snapA = charkit.GridSDF(S_body, h=h, lo=V(-0.55, -0.35, 1.2), hi=V(0.55, 0.35, 1.7)) if need_sh else None
+    snapT = (charkit.GridSDF(S_body, h=0.004, lo=V(-0.4, -0.3, 0.85), hi=V(0.4, 0.35, 1.66))
+             if any(n.startswith("cape") for n in names) else None)
+    snapF = {}
+    for nm in names:
+        if nm.startswith("plate") and nm[-1] not in snapF:
+            el, wr, b, Lf = forearm_frame(L, nm[-1])
+            c = el + b * Lf * 0.6
+            snapF[nm[-1]] = charkit.GridSDF(S_body, h=0.0022, lo=c - 0.16, hi=c + 0.16)
+    pipeline.log(f"gear grid SDFs {time.time()-t:.1f}s")
     out = {}
-    for nm in sorted(set(names)):
-        if nm.startswith("hood"):
-            out[nm] = (hood(snapA, H, captain=nm.endswith("captain")), "head")
+    for nm in names:
+        if nm.startswith("crest"):
+            Sg = crest(H, captain=nm.endswith("captain"))
+        elif nm.startswith("cape"):
+            Sg = cape(snapT, L, half=nm.endswith("half"))
+        elif nm.startswith("plate"):
+            Sg = bracer_plate(snapF[nm[-1]], L, nm[-1])
         else:
-            out[nm] = (mantle(snapA, L, nm[-1], big=(nm[-1] == "R")), "upperarm_" + nm[-1])
+            Sg = mantle(snapA, L, nm[-1], big=(nm[-1] == "R"))
+        out[nm] = (Sg, gear_bone(nm))
     return out
 
 
-GEAR_TRIS = {"hood": 2100, "hood_captain": 2400, "mantle": 520}
+GEAR_TRIS = {"crest": 1300, "crest_captain": 1700, "mantle": 540, "plate": 260, "cape_half": 700, "cape_captain": 820}
+SYM_GEAR = ("crest", "cape_captain")
 
 
 # ============================================================================ palette + painters
-# Value ladder (albedo luma, sRGB): bone ~78% (rims, fangs, belt, pauldron) > skin ~52% (only the face) >
-# emerald scale ~34% (saturated, bright bone-ish lips on each scale) > emerald cloth ~26% > black suit ~9%.
-# The emerald/black/bone triad is disjoint from Seraphine (tan skin, red/pale hair, teal/bronze).
+# C2 r1 VALUE LADDER (albedo luma, sRGB) -- the three base tiers must separate in GREYSCALE:
+#   jade    LIGHT : light jade scale ~50 %, pale ochre torn tabards ~70 %, pale wraps, bone trims, mid-brown leggings ~28 %
+#   crimson MID   : crimson scale ~28 %, rust tabards ~38 %, bronze trims + bronze bracer plates, dark leggings ~17 %
+#   dusk    DARK  : plum-black scale ~13 %, charcoal tabards ~18 %, dark half-cape, pewter trims, near-black leggings
+#   captain       : black-jade scale + GOLD trims, red tabards + red short cape, spiked gold crest, both mantles
+# Skin (olive-bronze ~52 %) and the bare arms + belt + wraps are the constant value breaks in every tier.
 PAL = dict(
-    # C1 r4: warm olive-bronze skin (was a pale 62 % peach = "mannequin"), berry lips, near-black green kohl
-    skin=shaders.srgb(172, 122, 92), skin_warm=shaders.srgb(186, 100, 80), skin_cool=shaders.srgb(116, 102, 96),
-    lips=shaders.srgb(104, 22, 42), skin_rough=0.6, tattoo=shaders.srgb(12, 22, 16),
-    iris=shaders.srgb(196, 210, 40), sclera=shaders.srgb(222, 214, 196),
-    brow=shaders.srgb(18, 16, 14), brow_hi=shaders.srgb(50, 44, 40), brow_hi_amt=0.04, brow_rough=0.85,
-    suit=shaders.srgb(26, 28, 28), suit_worn=shaders.srgb(70, 74, 70),
-    leather=shaders.srgb(30, 30, 28), leather_worn=shaders.srgb(72, 70, 64),
-    leather_dark=shaders.srgb(20, 20, 20), leather_dark_worn=shaders.srgb(62, 62, 58), sole=shaders.srgb(20, 18, 16),
-    scale=shaders.srgb(16, 104, 58), scale_rim=shaders.srgb(96, 150, 96), scale_deep=shaders.srgb(4, 26, 14),
-    cloth=shaders.srgb(14, 90, 50), cloth_trim=shaders.srgb(18, 18, 18),
-    bone=shaders.srgb(228, 214, 178), bone_dark=shaders.srgb(110, 92, 64),
-    trim=shaders.srgb(228, 214, 178), trim_bone=True, trim_patina=shaders.srgb(110, 90, 50), trim_patina_amt=0.25,
-    bronze=shaders.srgb(178, 140, 70), bronze_patina=shaders.srgb(70, 60, 44), bronze_patina_amt=0.3,
-    mark=shaders.srgb(226, 212, 170), mark2=shaders.srgb(14, 18, 14), belly=shaders.srgb(150, 176, 112),
+    skin=shaders.srgb(176, 124, 92), skin_warm=shaders.srgb(190, 104, 82), skin_cool=shaders.srgb(118, 102, 96),
+    lips=shaders.srgb(128, 52, 54), skin_rough=0.58, tattoo=shaders.srgb(14, 12, 12),
+    iris=shaders.srgb(206, 172, 40), sclera=shaders.srgb(214, 204, 186),
+    brow=shaders.srgb(20, 16, 14), brow_hi=shaders.srgb(50, 44, 40), brow_hi_amt=0.04, brow_rough=0.85,
+    hair=shaders.srgb(20, 16, 15), hair_hi=shaders.srgb(72, 60, 54), hair_hi_amt=0.22, hair_rough=0.5,
+    legging=shaders.srgb(92, 70, 54), legging_worn=shaders.srgb(136, 110, 88),
+    leather=shaders.srgb(104, 72, 48), leather_worn=shaders.srgb(150, 114, 80),
+    leather_dark=shaders.srgb(44, 32, 26), leather_dark_worn=shaders.srgb(88, 70, 56), sole=shaders.srgb(40, 30, 24),
+    scale=shaders.srgb(86, 150, 104), scale_rim=shaders.srgb(206, 210, 168), scale_deep=shaders.srgb(18, 54, 34),
+    cloth=shaders.srgb(204, 186, 140), wrap=shaders.srgb(156, 156, 108), cape=shaders.srgb(40, 32, 50),
+    bone=shaders.srgb(230, 216, 182), bone_dark=shaders.srgb(120, 100, 70),
+    trim=shaders.srgb(226, 212, 176), trim_bone=True, trim_patina=shaders.srgb(110, 90, 50), trim_patina_amt=0.25,
+    bronze=shaders.srgb(186, 146, 72), bronze_patina=shaders.srgb(76, 66, 46), bronze_patina_amt=0.3,
+    mark=shaders.srgb(206, 176, 90), mark2=shaders.srgb(16, 22, 16), belly=shaders.srgb(214, 220, 178),
 )
 TIER_PAL = {
     "jade": {},
-    "crimson": dict(scale=shaders.srgb(132, 20, 26), scale_rim=shaders.srgb(190, 110, 90), scale_deep=shaders.srgb(36, 4, 8),
-                    cloth=shaders.srgb(128, 16, 22), iris=shaders.srgb(230, 130, 30), belly=shaders.srgb(206, 150, 110),
-                    lips=shaders.srgb(70, 18, 26), tattoo=shaders.srgb(30, 6, 8)),
-    "dusk": dict(scale=shaders.srgb(74, 42, 118), scale_rim=shaders.srgb(150, 130, 190), scale_deep=shaders.srgb(20, 8, 36),
-                 cloth=shaders.srgb(64, 32, 104), iris=shaders.srgb(210, 130, 240), belly=shaders.srgb(176, 150, 196),
-                 lips=shaders.srgb(84, 30, 76), tattoo=shaders.srgb(20, 10, 34)),
-    "captain": dict(scale=shaders.srgb(22, 124, 70), scale_rim=shaders.srgb(214, 176, 80),
-                    cloth=shaders.srgb(20, 20, 22), cloth_trim=shaders.srgb(214, 168, 64),
-                    trim=shaders.srgb(222, 172, 70), trim_bone=False, mark=shaders.srgb(230, 190, 90),
-                    iris=shaders.srgb(240, 200, 60), belly=shaders.srgb(214, 186, 110)),
+    "crimson": dict(scale=shaders.srgb(170, 44, 38), scale_rim=shaders.srgb(222, 150, 96), scale_deep=shaders.srgb(52, 8, 10),
+                    belly=shaders.srgb(220, 168, 126), cloth=shaders.srgb(150, 84, 52), wrap=shaders.srgb(112, 62, 44),
+                    legging=shaders.srgb(56, 38, 32), legging_worn=shaders.srgb(96, 70, 58),
+                    leather=shaders.srgb(72, 48, 34), leather_worn=shaders.srgb(120, 88, 62),
+                    trim=shaders.srgb(186, 132, 62), trim_bone=False, trim_patina=shaders.srgb(80, 60, 40),
+                    iris=shaders.srgb(232, 140, 30), lips=shaders.srgb(112, 38, 42), mark=shaders.srgb(214, 150, 70)),
+    "dusk": dict(scale=shaders.srgb(48, 32, 68), scale_rim=shaders.srgb(122, 106, 152), scale_deep=shaders.srgb(12, 6, 20),
+                 belly=shaders.srgb(104, 92, 126), cloth=shaders.srgb(54, 46, 62), wrap=shaders.srgb(46, 40, 52),
+                 legging=shaders.srgb(28, 24, 30), legging_worn=shaders.srgb(62, 56, 66),
+                 leather=shaders.srgb(40, 32, 34), leather_worn=shaders.srgb(80, 70, 72),
+                 bone=shaders.srgb(168, 156, 132), cape=shaders.srgb(34, 26, 46),
+                 trim=shaders.srgb(96, 92, 100), trim_bone=False, trim_patina=shaders.srgb(40, 36, 50),
+                 iris=shaders.srgb(206, 120, 236), lips=shaders.srgb(88, 38, 58), mark=shaders.srgb(140, 110, 170)),
+    "captain": dict(scale=shaders.srgb(28, 46, 38), scale_rim=shaders.srgb(214, 176, 80), scale_deep=shaders.srgb(6, 12, 10),
+                    belly=shaders.srgb(214, 186, 110), cloth=shaders.srgb(152, 26, 30), wrap=shaders.srgb(70, 24, 26),
+                    legging=shaders.srgb(26, 22, 22), leather=shaders.srgb(54, 36, 28), cape=shaders.srgb(146, 22, 28),
+                    trim=shaders.srgb(224, 174, 72), trim_bone=False, mark=shaders.srgb(230, 190, 90),
+                    iris=shaders.srgb(244, 200, 60)),
 }
 
 
 def p_viper_scale(c, pal):
     rgb, rough, metal, emit = BH.p_scale(c, pal)
-    w = c.paint("belly")              # C1 r4: pale belly scales on the cobra sheet front (keeps the scale shading)
+    w = c.paint("belly")              # pale belly scales on the crest's inner face (keeps the scale shading)
     if w.any():
         rgb = shaders.mix(rgb, rgb / np.maximum(pal["scale"], 1e-3) * pal["belly"] * 0.8 + pal["belly"] * 0.2,
                           np.clip(w, 0, 1) * 0.85)
@@ -548,20 +795,70 @@ def p_trim(c, pal):
 
 
 def p_viper_skin(c, pal):
-    """BH.p_skin (lash line, brow strokes) + r4c: saturated MATTE berry lips (the lib's glossy, 75 % lips baked a muted
-    mauve that the studio key turned into a pale specular smear)."""
+    """BH.p_skin (lash line, brow strokes) + natural matte lips (lip colour follows the sculpted lip shapes) and
+    the small scale marks under the left eye."""
+    face = shaders.smooth01(c.P[:, 2], 1.55, 1.6)
+    c.cf = c.cf * (1.0 - 0.55 * face)        # softer painted creases on the face (fast r1 read 'older/harsh')
+    c.cb = c.cb * (1.0 - 0.55 * face)
     rgb, rough, metal, emit = BH.p_skin(c, pal)
-    lips = np.clip(c.paint("lips") * 1.15, 0, 1)
+    lips = np.clip(c.paint("lips") * 1.1, 0, 1)
     if lips.any():
-        rgb = shaders.mix(rgb, pal["lips"], 0.85 * lips)
-        rough = rough + 0.26 * lips
+        rgb = shaders.mix(rgb, pal["lips"], 0.62 * lips)
+        rough = rough + 0.2 * lips
+    m = c.paint("mark")
+    if m.any():
+        rgb = shaders.mix(rgb, pal["mark"], 0.8 * np.clip(m, 0, 1))
     return rgb, np.clip(rough, 0.3, 0.9), metal, emit
 
 
-PAINTERS = {"skin": p_viper_skin, "scale": p_viper_scale, "suit": lambda c, pal: shaders.p_leather(c, pal, "suit"),
-            "bone": BM.p_bone, "trim": p_trim,
+def p_viper_eye(c, pal):
+    """Lib eye + a vertical SLIT pupil and a stronger inward gaze convergence (board: 'slightly wall-eyed')."""
+    rgb, rough, metal, emit = shaders.p_eye(c, pal)
+    ex = c.x["eyes"]
+    P = c.P
+    idx = np.argmin(np.stack([np.linalg.norm(P - e, axis=1) for e in ex]), axis=0)
+    C = np.array(ex)[idx]
+    d = P - C
+    d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
+    f = np.tile(V(0, -1, 0), (c.n, 1))
+    f[:, 0] += np.where(C[:, 0] > 0, -0.1, 0.1)
+    f /= np.linalg.norm(f, axis=1, keepdims=True)
+    ir = c.x.get("iris_deg", 30.0)
+    ang = np.degrees(np.arccos(np.clip(np.sum(d * f, axis=1), -1, 1)))
+    # re-centre: repaint the iris disc around the converged axis over the lib's (sclera outside it)
+    up = V(0, 0, 1)
+    e1 = np.cross(f, up)
+    e1 /= np.maximum(np.linalg.norm(e1, axis=1, keepdims=True), 1e-9)
+    e2 = np.cross(e1, f)
+    lx = np.degrees(np.arcsin(np.clip(np.sum(d * e1, axis=1), -1, 1)))
+    ly = np.degrees(np.arcsin(np.clip(np.sum(d * e2, axis=1), -1, 1)))
+    iris = pal["iris"]
+    t = np.clip(ang / ir, 0, 1)
+    phi = np.arctan2(ly, lx)
+    streak = 0.5 + 0.5 * np.sin(phi * 31.0)
+    icol = iris * (0.78 + 0.36 * streak)[:, None]
+    icol = shaders.mix(icol, np.minimum(iris * 1.5, 1), shaders.smooth01(t, 0.6, 0.25) * 0.45)
+    icol = shaders.mix(icol, iris * 0.22, shaders.smooth01(t, 0.8, 1.0))
+    sclera = np.tile(pal["sclera"], (c.n, 1))
+    sclera = shaders.mix(sclera, shaders.srgb(190, 130, 118), shaders.smooth01(ang, 45, 80) * 0.6)
+    sclera = shaders.mix(sclera, sclera * 0.6, 0.6 * shaders.smooth01(ang, ir, ir + 6) * (ang < ir + 8))
+    rgb = np.where((ang < ir)[:, None], icol, sclera)
+    slit = (np.abs(lx) / 2.6) ** 2 + (ly / (ir * 0.78)) ** 2 < 1.0
+    rgb[slit] = shaders.srgb(6, 6, 8)
+    return rgb, rough, metal, emit
+
+
+def p_hair(c, pal):
+    rgb, rough, metal, emit = shaders.p_hairmass(c, pal, "hair")
+    return rgb, np.clip(rough, 0.4, 0.7), metal, emit
+
+
+PAINTERS = {"skin": p_viper_skin, "eye": p_viper_eye, "scale": p_viper_scale, "bone": BM.p_bone, "trim": p_trim,
+            "hair": p_hair,
+            "legging": lambda c, pal: shaders.p_leather(c, pal, "legging"),
             "cloth": lambda c, pal: BM.p_rag(c, pal, "cloth"),
-            "cloth_trim": lambda c, pal: BM.p_rag(c, pal, "cloth_trim")}
+            "wrap": lambda c, pal: BM.p_rag(c, pal, "wrap"),
+            "cape": lambda c, pal: BM.p_rag(c, pal, "cape")}
 
 
 def tier_pal(tier):
@@ -572,10 +869,10 @@ def tier_pal(tier):
 
 # ============================================================================ previews
 MAT_COLORS = {"skin": (0.6, 0.42, 0.32), "eye": (0.8, 0.8, 0.7), "nail": (0.5, 0.45, 0.4), "brow": (0.05, 0.04, 0.03),
-              "suit": (0.03, 0.035, 0.035), "scale": (0.03, 0.4, 0.18), "cloth": (0.02, 0.28, 0.12),
-              "cloth_trim": (0.02, 0.02, 0.02), "leather": (0.04, 0.04, 0.035), "leather_dark": (0.02, 0.02, 0.02),
-              "sole": (0.02, 0.02, 0.02), "bone": (0.85, 0.8, 0.66), "trim": (0.85, 0.8, 0.66),
-              "bronze": (0.6, 0.45, 0.2)}
+              "hair": (0.03, 0.025, 0.02), "scale": (0.1, 0.42, 0.2), "cloth": (0.62, 0.52, 0.32),
+              "wrap": (0.36, 0.36, 0.2), "legging": (0.1, 0.06, 0.04), "leather": (0.16, 0.09, 0.05),
+              "leather_dark": (0.03, 0.025, 0.02), "sole": (0.02, 0.02, 0.02), "bone": (0.85, 0.8, 0.66),
+              "trim": (0.85, 0.8, 0.66), "bronze": (0.6, 0.45, 0.2), "cape": (0.03, 0.02, 0.05)}
 
 
 def preview_main(args):
@@ -588,17 +885,18 @@ def preview_main(args):
     BM.HORNS.clear()
     S, info = body_sculpt(L)
     H = info["head"]["H"]
-    tiers = ("jade", "captain")
+    tiers = ("jade", "crimson", "dusk", "captain")
     G = build_gear(S, L, H, [g for t in tiers for g in TIERS[t]])
-    TC = tail_curve(S, H)
+    PC = pony_curve(S, H)
     base = [charkit.mesh_sculpt(S, "body", args.h or 0.0035, colors=MAT_COLORS),
-            charkit.mesh_sculpt(war_skirt(info["kilt"]), "kilt", 0.003, colors=MAT_COLORS),
-            charkit.mesh_sculpt(hood_tail(TC), "tail", 0.003, *tail_bounds(TC), colors=MAT_COLORS)]
+            charkit.mesh_sculpt(tabards(info["kilt"]), "kilt", 0.003, colors=MAT_COLORS),
+            charkit.mesh_sculpt(fangs(info["kilt"]), "fangs", 0.002, *FANG_BOX, colors=MAT_COLORS),
+            charkit.mesh_sculpt(ponytail(PC, H), "pony", 0.0025, *pony_bounds(PC), colors=MAT_COLORS)]
     for s in ("L", "R"):
         w = L["wrist_" + s]
         base.append(charkit.mesh_sculpt(hand_sculpt(L, s), "hand_" + s, 0.002, w - 0.17, w + 0.17, colors=MAT_COLORS))
     for i, tier in enumerate(tiers):
-        dx = V(i * 1.2, 0, 0)
+        dx = V(i * 1.0, 0, 0)
         for g in TIERS[tier]:
             o = charkit.mesh_sculpt(G[g][0], g + f"_{i}", 0.0025, *gear_bounds(g, L), colors=MAT_COLORS)
             o.location = dx
@@ -606,8 +904,10 @@ def preview_main(args):
             for b in base:
                 o = meshutil.duplicate(b, b.name + f"_{i}")
                 o.location = dx
-    views = [dict(target=(0.6, 0, 0.95), ortho=2.6, yaw=y, dist=9, pitch=4) for y in (0, 40, 160, 90)]
-    preview.render_views(os.path.join(out, "viper_full.png"), views, res=(760, 900))
+    views = [dict(target=(1.5, 0, 0.95), ortho=4.2, yaw=y, dist=12, pitch=6) for y in (0, 35, 160, 90)]
+    preview.render_views(os.path.join(out, "viper_full.png"), views, res=(1100, 760))
+    views = [dict(target=(0.0, 0, 1.6), ortho=0.6, yaw=y, dist=6, pitch=4) for y in (0, 30, 90, 180)]
+    preview.render_views(os.path.join(out, "viper_head.png"), views, res=(700, 700))
     print(f"[viper] preview done in {time.time()-t0:.1f}s")
 
 
@@ -647,14 +947,15 @@ def build(args):
     H = hi_["H"]
     KP = info["kilt"]
     report["kilt"] = KP
-    Sk = war_skirt(KP)
+    Sk = tabards(KP)
+    Sf = fangs(KP)
     Sh = {s: hand_sculpt(L, s) for s in ("L", "R")}
     G = build_gear(S, L, H, [g for t_ in tiers for g in TIERS[t_]])
-    TC = tail_curve(S, H)
-    St = hood_tail(TC)
+    PC = pony_curve(S, H)
+    St = ponytail(PC, H)
     pipeline.log(f"sculpts ready {time.time()-t:.1f}s ({len(S.ops)} body ops)")
     L["kilt_chain_pts"] = charkit.kilt_chain_points(KP, KILT_CHAIN)
-    L["hair_chain_pts"] = chain_points(TC)
+    L["hair_chain_pts"] = chain_points(PC, H)
     arm = rig.build_armature(L, ASSET, hair_chain=HAIR_CHAIN, kilt_chain=KILT_CHAIN)
 
     t = time.time()
@@ -669,7 +970,8 @@ def build(args):
             w = L["wrist_" + s]
             his["hand_" + s] = [pipeline.sculpt_mesh(Sh[s], "hand_hi_" + s, h_hand, w - 0.17, w + 0.17)]
         his["kilt"] = [pipeline.sculpt_mesh(Sk, "kilt_hi", h_kilt)]
-        his["tail"] = [pipeline.sculpt_mesh(St, "tail_hi", h_kilt, *tail_bounds(TC))]
+        his["fangs"] = [pipeline.sculpt_mesh(Sf, "fangs_hi", h_gear * 1.2, *FANG_BOX)]
+        his["pony"] = [pipeline.sculpt_mesh(St, "pony_hi", h_kilt * 0.8, *pony_bounds(PC))]
         for nm, (Sg, _) in G.items():
             o = pipeline.sculpt_mesh(Sg, nm + "_hi", h_gear, *gear_bounds(nm, L))
             charkit.drop_islands(o, h_gear, min_verts=40)
@@ -689,9 +991,10 @@ def build(args):
         los["hand_" + s] = pipeline.lowpoly(Sh[s], "hand_lo_" + s, 0.0018, args.hand_tris, w - 0.17, w + 0.17,
                                             symmetry=False)
     los["kilt"] = pipeline.lowpoly(Sk, "kilt_lo", 0.003, args.kilt_tris)
-    los["tail"] = pipeline.lowpoly(St, "tail_lo", 0.003, 640, *tail_bounds(TC), symmetry=True)
+    los["fangs"] = pipeline.lowpoly(Sf, "fangs_lo", 0.002, 420, *FANG_BOX, symmetry=True)
+    los["pony"] = pipeline.lowpoly(St, "pony_lo", 0.0026, 900, *pony_bounds(PC), symmetry=False)
     for nm, (Sg, _) in G.items():
-        sym = nm.startswith("hood")
+        sym = nm.startswith(SYM_GEAR)
         los[nm] = pipeline.lowpoly(Sg, nm + "_lo", 0.0024, GEAR_TRIS.get(nm, GEAR_TRIS.get(nm.split("_")[0])),
                                    *gear_bounds(nm, L), symmetry=sym,
                                    clean=lambda o: charkit.drop_islands(o, 0.0024, min_verts=30))
@@ -712,16 +1015,20 @@ def build(args):
         skin.skin(los["hand_" + s], arm, method="sdf", allowed=["forearm_" + s, "hand_" + s],
                   overrides=[(charkit.wrist_mask(L, s), "hand_" + s)], smooth=2)
     charkit.skin_kilt(los["kilt"], arm, KP, KILT_CHAIN)
+    charkit.rigid_bind(los["fangs"], arm, "hips")
     root = np.array(arm.data.bones["hair_1"].head_local)
 
-    def tail_root(P):                     # tail root under the flange rides the head rigidly
-        return np.clip(1.0 - (np.linalg.norm(P - root, axis=1) - 0.02) / 0.03, 0, 1) * (P[:, 2] > root[2] - 0.02)
-    skin.skin(los["tail"], arm, method="sdf", allowed=["head"] + [f"hair_{i+1}" for i in range(HAIR_CHAIN)],
-              power=3.0, overrides=[(tail_root, "head")])
+    def pony_root(P):                     # tie + the arc over the crest ride the head rigidly
+        return np.clip((P[:, 2] - (root[2] - 0.012)) / 0.03, 0, 1)
+    skin.skin(los["pony"], arm, method="sdf", allowed=["head"] + [f"hair_{i+1}" for i in range(HAIR_CHAIN)],
+              power=3.0, overrides=[(pony_root, "head")])
     for nm, (_, bone) in G.items():
-        charkit.rigid_bind(los[nm], arm, bone)
+        if bone is None:                  # capes: skinned to the upper torso + clavicles
+            skin.skin(los[nm], arm, method="sdf", allowed=CAPE_BONES, power=3.0, smooth=2)
+        else:
+            charkit.rigid_bind(los[nm], arm, bone)
     pipeline.log(f"skinning {time.time()-t:.1f}s")
-    common = ["body", "hand_L", "hand_R", "kilt", "tail"]
+    common = ["body", "hand_L", "hand_R", "kilt", "fangs", "pony"]
     if args.stage == "skin":
         obs = [los[k] for k in common + TIERS["captain"]]
         for o in obs:
@@ -739,14 +1046,15 @@ def build(args):
     for s in ("L", "R"):
         charkit.smart_uv(los["hand_" + s], 66.0, 1.2)
     charkit.smart_uv(los["kilt"], 70.0, 0.9)
-    charkit.smart_uv(los["tail"], 70.0, 1.0)
+    charkit.smart_uv(los["pony"], 70.0, 1.0)
+    charkit.smart_uv(los["fangs"], 66.0, 1.0)
     for nm in G:
-        charkit.smart_uv(los[nm], 62.0, 1.3 if nm.startswith("hood") else 1.0)
+        charkit.smart_uv(los[nm], 62.0, 1.3 if nm.startswith("crest") else 1.0)
     pipeline.log(f"UV charts {time.time()-t:.1f}s")
 
     extra_p = dict(eyes=[tuple(e) for e in hi_["eyes"]], eye_r=hi_["eye_r"], eye_fwd=hi_["eye_fwd"],
-                   z_knee=float(VIPER["knee_z"]), z_chest=float(VIPER["chest_z"]), iris_deg=36.0, pupil_deg=13.0)
-    sculpt_of = {"body": S, "hand_L": Sh["L"], "hand_R": Sh["R"], "kilt": Sk, "tail": St}
+                   z_knee=float(VIPER["knee_z"]), z_chest=float(VIPER["chest_z"]), iris_deg=30.0, pupil_deg=11.0)
+    sculpt_of = {"body": S, "hand_L": Sh["L"], "hand_R": Sh["R"], "kilt": Sk, "fangs": Sf, "pony": St}
     sculpt_of.update({k: v[0] for k, v in G.items()})
     for k, lst in his.items():
         for o in lst:
@@ -816,7 +1124,7 @@ def parse():
     ap.add_argument("--body-tris", type=int, default=8200)
     ap.add_argument("--head-tris", type=int, default=1800)
     ap.add_argument("--hand-tris", type=int, default=460)
-    ap.add_argument("--kilt-tris", type=int, default=1000)
+    ap.add_argument("--kilt-tris", type=int, default=1700)
     return ap.parse_args(argv)
 
 

@@ -13,17 +13,19 @@ import { noiseTexture, normalFromNoise } from '../assets/proceduralTextures.js';
 import { createHero } from '../characters/spawnHero.js';
 import { flagstoneMaps, rockMaps } from './selectTex.js';
 
+// C2 r12 (board r11 "monochrome terracotta band"): the set is lit COOL (slate moon from behind-left, a cool back lamp that edges every
+// hero / hand against the wall) and only the braziers + chosen-hand lamps are warm, so bone, floor, wall and plinths separate by hue + value.
 export const SELECT_LIGHTING = {
-  sky: { top: '#050508', horizon: '#1a0e0c', bottom: '#050303', zenith: '#030306', sunDir: [0, 0.2, -1], sunColor: '#ff9a50', sunGlow: 0, hazeHeight: 0.4, stars: 0 },
-  sun: { color: '#b8c4ff', intensity: 1.5, dir: [-0.25, 0.9, 0.55], frustum: [-10, 10, 8, -4] },
-  background: '#060303',
-  hemi: { sky: '#5a6a9c', ground: '#2a160c', intensity: 0.46 },
-  rim: { color: '#ffb070', intensity: 2.4, dir: [0.2, 0.5, -1] },
-  fill: { color: '#ff9050', intensity: 0.25, dir: [0, 0.3, 1] },
-  fog: { color: '#0a0605', near: 22, far: 62 },
-  env: { intensity: 0.25 },
+  sky: { top: '#050508', horizon: '#10121a', bottom: '#050406', zenith: '#030306', sunDir: [0, 0.2, -1], sunColor: '#ff9a50', sunGlow: 0, hazeHeight: 0.4, stars: 0 },
+  sun: { color: '#bccaf0', intensity: 3.3, dir: [-0.5, 0.8, 0.25], frustum: [-10, 10, 8, -4] },
+  background: '#050407',
+  hemi: { sky: '#4c6592', ground: '#1c1a22', intensity: 0.5 },
+  rim: { color: '#86bcff', intensity: 2.0, dir: [0.25, 0.42, -1] },
+  fill: { color: '#6a7aa8', intensity: 0.22, dir: [0, 0.3, 1] },
+  fog: { color: '#07060a', near: 22, far: 62 },
+  env: { intensity: 0.22 },
   exposure: 1.05,
-  character: { rim: '#ffb070', key: { color: '#ffc890', intensity: 1.2, dir: [0.35, 0.7, 0.8] }, ambientIntensity: 0.35 },
+  character: { rim: '#a8d4ff', intensity: 0.9, power: 2.6, base: 0.5, edge: 2.0, width: 3.0, maxNdv: 0.55, key: { color: '#ffd0a4', intensity: 1.3, wrap: 0.04, dir: [0.75, 0.5, 0.45] }, ambient: '#7a8cb8', ambientIntensity: 0.22 },
   bloom: { intensity: 0.8, threshold: 0.85 },
 };
 export const HAND_X = [-3.9, 0, 3.9];
@@ -133,6 +135,23 @@ float boneNz;`)
   };
   return mat;
 }
+/** C2 r12 (board "bone, floor and wall merge in one terracotta band"): grade the baked albedo toward desaturated grey-green ivory and deepen the
+ *  crevices (a power curve on the baked value + the baked occlusion map pushed harder) so bone separates from the warm-lit floor by hue AND value. */
+function boneGrade(mat) {
+  if (mat.aoMap) mat.aoMapIntensity = 1.9;
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  { float lbG = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+    vec3 gG = mix(vec3(lbG), diffuseColor.rgb, 0.05) * vec3(0.84, 1.0, 0.93);
+    diffuseColor.rgb = pow(max(gG, vec3(0.0)), vec3(1.25)) * 1.85; }`);
+    // the warm braziers and the cool moon both land on the bone: grade the LIT result toward neutral so the hands never read as coloured clay
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{ float lbO = dot(outgoingLight, vec3(0.3, 0.59, 0.11)); outgoingLight = mix(vec3(lbO), outgoingLight, 0.42) * vec3(1.06, 1.0, 0.86); }
+  #include <opaque_fragment>`);
+  };
+  mat.customProgramCacheKey = () => 'kcaBoneGrade12';
+  mat.needsUpdate = true;
+  return mat;
+}
 /** C2 r1b: the bake now carries the final aged-bone value structure (ivory-brown, cavity-darkened, stained, sooty), so this no longer
  *  re-normalises the luminance to white (that was what made the bones read as pale ceramic): the colours are used as baked. */
 function deepenGrime(geo) {
@@ -147,6 +166,14 @@ function contactShadowTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
   gr.addColorStop(0, 'rgba(0,0,0,0.9)'); gr.addColorStop(0.45, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function glowTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
@@ -179,6 +206,16 @@ function buildVault(mat) {
     r += Math.max(0, y0 - 9) * 0.04 * (y0 - 9);                                     // vault curves back at the top
     p.setX(i, Math.sin(ang) * r); p.setZ(i, Math.cos(ang) * r + CZ); p.setY(i, y0);
   }
+  // C2 r12: macro mottling in vertex colour (value + hue drift, darker toward the vault top and the far ends) so the 6.7 m texture tile stops reading as a repeating stamp.
+  const col = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i) - 2.5;
+    const m1 = Math.sin(x * 0.37 + Math.sin(y * 0.21 + 1.3) * 1.7) * Math.cos(y * 0.33 - x * 0.11 + 0.6), m2 = Math.sin(x * 0.93 + 2.1) * Math.sin(y * 0.71 + x * 0.19);
+    const v = 1.85 * (0.74 + 0.34 * m1 + 0.12 * m2) * (1 - 0.5 * Math.min(1, Math.max(0, (y - 5.5) / 9))) * (1 - 0.35 * Math.min(1, Math.abs(x) / 14));
+    const hue = 0.5 + 0.5 * Math.sin(x * 0.22 + y * 0.15 + z * 0.1);
+    col[i * 3] = v * (0.9 + 0.12 * hue); col[i * 3 + 1] = v * (0.97 + 0.04 * hue); col[i * 3 + 2] = v * (1.04 - 0.1 * hue);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.computeVertexNormals();
   const m = new THREE.Mesh(g, mat); m.receiveShadow = true;
   return m;
@@ -200,11 +237,11 @@ export async function buildSelectSet(game, heroIds) {
   const glb = await loadHandGLB();
   // C2 r11: a textured sculpt (build_ui_hand_sculpt.py) is used as baked — no tint, grain or desaturation on top (the bake carries
   // the aged-bone value structure); the vertex-colour hands keep the r9 aged-bone recipe.
-  const sculptMat = glb && (glb.mat ? Object.assign(glb.mat, { envMapIntensity: 0.35, vertexColors: false })
+  const sculptMat = glb && (glb.mat ? boneGrade(Object.assign(glb.mat, { envMapIntensity: 0.3, vertexColors: false }))
     : agedBone(new THREE.MeshStandardMaterial({ color: BONE_TINT, vertexColors: true, roughness: 0.88, metalness: 0.0, envMapIntensity: 0.35 })));
   const heapRock = rockMaps(512, 4);
   for (const t of [heapRock.map, heapRock.normalMap]) t.repeat.set(2.2, 1.4);
-  const heapMat = new THREE.MeshStandardMaterial({ color: '#8d8378', map: heapRock.map, normalMap: heapRock.normalMap, normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.95 });
+  const heapMat = new THREE.MeshStandardMaterial({ color: '#6c675f', map: heapRock.map, normalMap: heapRock.normalMap, normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.95 });
   HAND_X.forEach((x, i) => {
     const m = glb ? new THREE.Mesh(glb[i === 0 ? 0 : 1], sculptMat) : new THREE.Mesh(handGeometry(i === 0 ? -1 : 1, i), boneMat);
     // Turned 3/4 so palm, curled fingers and thumb overlap like a real hand (a flat front view reads as a candelabrum).
@@ -227,22 +264,20 @@ export async function buildSelectSet(game, heroIds) {
   // Barrow floor: real flagstones (mortar, chips, cracks, domed normals) lit in warm pools; bones and rubble scattered on it.
   const flag = flagstoneMaps(1024, 5);
   for (const t of [flag.map, flag.normalMap]) t.repeat.set(11, 11);
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 64), new THREE.MeshStandardMaterial({ color: '#a69e98', map: flag.map, normalMap: flag.normalMap, normalScale: new THREE.Vector2(1.1, 1.1), roughness: 0.88 }));
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 64), new THREE.MeshStandardMaterial({ color: '#8d96a4', map: flag.map, normalMap: flag.normalMap, normalScale: new THREE.Vector2(1.1, 1.1), roughness: 0.88 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; group.add(floor);
-  // C2 r11: the beige dodecahedron flakes (board: "loose flagstone chips like dropped tiles") are gone; the floor's own flagstone texture carries
-  // the ground and only a little fine, dark, rounded gravel hugs the hands' mounds.
-  const gravel = [];
-  for (let i = 0; i < 46; i++) {
-    const a = (i * 2.399) % (Math.PI * 2), r = 1.6 + ((i * 5.17) % 4.6), sz = 0.035 + ((i * 0.37) % 0.07);
-    const g = new THREE.IcosahedronGeometry(sz, 1); g.scale(1, 0.62, 0.85); g.rotateY(i);
-    g.translate(Math.cos(a) * r * 1.7, sz * 0.3, Math.sin(a) * r * 0.9 + 1.2); gravel.push(g.toNonIndexed());
-  }
-  const gravelMesh = new THREE.Mesh(mergeGeometries(gravel), new THREE.MeshStandardMaterial({ color: '#4a4039', roughness: 0.95 })); gravelMesh.receiveShadow = true; group.add(gravelMesh);
+  // C2 r12: no loose pebbles / gravel on the floor at all (board: "pebble spheres on floor"); the flagstones + the dark contact pools carry it.
   // Back wall (r7): a curved ossuary vault — layered rock with a vaulted alcove behind each hand and pilasters between them,
   // washed by the braziers (the r6 wall was a row of flat black slabs beyond the torch light).
   const rock = rockMaps(1024, 9);
   for (const t of [rock.map, rock.normalMap]) t.repeat.set(5, 2);
-  const wallMat = new THREE.MeshStandardMaterial({ color: '#9a8f82', map: rock.map, normalMap: rock.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 0.93, side: THREE.BackSide });
+  const wallMat = new THREE.MeshStandardMaterial({ color: '#b4c2d0', map: rock.map, normalMap: rock.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 0.93, side: THREE.BackSide, vertexColors: true });
+  // Second, rotated + rescaled sample of the normal map blended in: the wall's relief no longer repeats on a visible grid.
+  wallMat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;', `vec2 nuvB = mat2(0.80, -0.60, 0.60, 0.80) * vNormalMapUv * 0.41 + vec2(0.31, 0.17);
+    vec3 mapN = mix(texture2D( normalMap, vNormalMapUv ).xyz, texture2D( normalMap, nuvB ).xyz, 0.5) * 2.0 - 1.0; mapN.xy *= 1.3;`);
+  };
+  wallMat.customProgramCacheKey = () => 'kcaVaultBomb12';
   group.add(buildVault(wallMat));
   // Braziers: carved stone pedestal, riveted iron bowl on a banded stem, a bed of coals — between the hands.
   const fx = createFireKit({ quality: q });
@@ -259,8 +294,9 @@ export async function buildSelectSet(game, heroIds) {
     smokers.push({ x, y: y + 1.0 * k, z, k, t: ph * 3.2 });
   };
   const ironMat = new THREE.MeshStandardMaterial({ color: '#2f2a26', roughness: 0.5, metalness: 0.85 });
-  const pedMat = new THREE.MeshStandardMaterial({ color: '#8a7a68', map: flag.map, normalMap: flag.normalMap, roughness: 0.9 });
+  const pedMat = new THREE.MeshStandardMaterial({ color: '#7c8088', map: flag.map, normalMap: flag.normalMap, roughness: 0.9 });
   const coalMat = new THREE.MeshStandardMaterial({ color: '#2a0e04', emissive: '#ff5a14', emissiveIntensity: 2.4, roughness: 1 });
+  const poolGlowTex = glowTexture();   // the braziers' warm pool on the flagstones is painted (additive); the real light is kept low so the bone stays neutral
   const torchX = [-5.9, -1.95, 1.95, 5.9];
   const torches = [];
   const ped = [], iron = [], coals = [];
@@ -275,10 +311,12 @@ export async function buildSelectSet(game, heroIds) {
     for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4, rv = new THREE.SphereGeometry(0.045, 5, 4); rv.translate(Math.cos(a) * 0.46, 0, Math.sin(a) * 0.46); iron.push(at(rv, x, z, 1.36)); }
     for (let k = 0; k < 7; k++) { const cg = new THREE.DodecahedronGeometry(0.1 + 0.04 * ((k * 3) % 3), 0); cg.translate(Math.cos(k * 1.9) * 0.22, 0, Math.sin(k * 1.9) * 0.22); coals.push(at(cg, x, z, 1.48 + 0.05 * (k % 2))); }
     brazierFire(x, 1.5 * BS, z, 1.0, (x + 6) * 0.137);
+    { const gm = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 4.4), new THREE.MeshBasicMaterial({ map: poolGlowTex, color: '#ff8a3c', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+      gm.rotation.x = -Math.PI / 2; gm.position.set(x, 0.02, z + 0.9); gm.renderOrder = 3; group.add(gm); }
     fx.glow([x, 1.85 * BS, z], { size: 2.6, color: '#ff7a2a', intensity: 1.0 });
     fx.sparks([x, 1.7 * BS, z], { count: 10, radius: 0.3, rise: 2.4 });
-    const L = new THREE.PointLight('#ff9448', 24, 17, 1.5); L.position.set(x, 2.0, z + 0.3); group.add(L);
-    torches.push({ L, base: 24, phase: x });
+    const L = new THREE.PointLight('#ffb070', 5, 10, 1.7); L.position.set(x, 2.0, z + 0.3); group.add(L);
+    torches.push({ L, base: 5, phase: x });
   }
   const pm = new THREE.Mesh(mergeGeometries(ped), pedMat); pm.castShadow = true; pm.receiveShadow = true; group.add(pm);
   const im = new THREE.Mesh(mergeGeometries(iron), ironMat); im.castShadow = true; group.add(im);
@@ -287,7 +325,7 @@ export async function buildSelectSet(game, heroIds) {
   // wall sconces on the two outer pilasters (glow only — the brazier lights wash the vault)
   for (const x of [-9.2, 9.2]) { brazierFire(x, 3.15, -10.6, 0.8, x * 0.11); fx.glow([x, 3.5, -10.6], { size: 2.6, color: '#ff7a2a', intensity: 0.8 }); }
   const fxObj = fx.build(); if (fxObj) group.add(fxObj);
-  const wash = new THREE.PointLight('#ff8a50', 10, 15, 1.2); wash.position.set(0, 4.6, -6.5); group.add(wash);
+  const wash = new THREE.PointLight('#d29468', 6, 15, 1.2); wash.position.set(0, 4.6, -6.5); group.add(wash);
   // Chosen spotlights (P1 warm amber, P2 cool blue) that glide between hands.
   const spots = [['#ffb060', 0], ['#7ab8ff', 1]].map(([c]) => {
     const S = new THREE.SpotLight(c, 0, 16, 0.42, 0.9, 1.2);
@@ -308,6 +346,16 @@ export async function buildSelectSet(game, heroIds) {
       const mt = shMat.clone(); mt.opacity = a;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mt);
       m.rotation.x = -Math.PI / 2; m.position.set(x, PALM_Y + 0.02, HERO_Z); m.renderOrder = 4;
+      group.add(m);
+    }
+  });
+  // C2 r12: dark occlusion pools where each palm / forearm / barrow heap meets the floor (the bone no longer floats on terracotta tiles).
+  HAND_X.forEach((x, i) => {
+    const rot = [0.55, 0.38, -0.55][i] ?? 0;
+    for (const [w, d, a, px, pz] of [[5.0, 4.0, 1, 0.1, 2.1], [3.6, 5.2, 0.85, 0.1, 1.1], [6.0, 3.6, 0.7, 0, 0.2]]) {
+      const mt = shMat.clone(); mt.opacity = a;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mt);
+      m.rotation.set(-Math.PI / 2, 0, rot); m.position.set(x + px * Math.cos(rot) + pz * Math.sin(rot), 0.012, pz * Math.cos(rot) - px * Math.sin(rot)); m.renderOrder = 2;
       group.add(m);
     }
   });

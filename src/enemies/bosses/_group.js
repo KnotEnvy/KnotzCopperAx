@@ -84,20 +84,42 @@ export function groupBoss(game, { name, title, typeId, members = [], element = '
   });
   return {
     proxy, token, members: list, add, ensureCam,
-    async intro({ focus, ticks = 150, distance = 11, height = 3.2, lookHeight = 1.4, announceAt = 60, onBeat } = {}) {
+    async intro({ focus, ticks = 150, distance = 11, height = 3.2, lookHeight = 1.4, announceAt = 60, onBeat, frameAll = true } = {}) {
       ensureCam();
       let cam = null;
       introRunning = true;
+      introLock(game, 1);
       try {
-        if (game.cameraRig && game.cameraRig.drama) cam = game.cameraRig.drama({ focus, distance, height, fov: 30, lookHeight, in: 0.5, hold: null, priority: 4 });
+        // C2 r12 (board r11: heroes half-cut at the frame edge through the intros): frameAll — the drama's focus and
+        // distance follow the members AND the heroes each tick (everyone inside ~88 % of the width, centre biased to the
+        // members, pull-out capped at 1.45× the authored distance), damped — no cut. &bossreveal=0 = the fixed shot.
+        const free = frameAll && !(typeof location !== 'undefined' && /[?&]bossreveal=0/.test(location.search));
+        const f0 = focus.pos || focus, F = free ? { x: f0.x, y: 0, z: f0.z || 0 } : focus;
+        const o = { focus: F, distance, height, fov: 30, lookHeight, in: 0.5, hold: null, priority: 4 };
+        if (game.cameraRig && game.cameraRig.drama) cam = game.cameraRig.drama(o);
+        const track = () => {
+          if (!free) return;
+          const fp = focus.pos || focus, tf = Math.tan(15 * Math.PI / 180), asp = (game.camera && game.camera.aspect) || 16 / 9;
+          const hs = game.world.query({ kind: 'hero' }).filter((h) => h && !h.removed && h.alive !== false);
+          const ms = list.filter((m) => m && m.alive && !m.removed);
+          let x0 = fp.x - 1.4, x1 = fp.x + 1.4;
+          for (const m of ms) { x0 = Math.min(x0, m.pos.x - 1.4); x1 = Math.max(x1, m.pos.x + 1.4); }
+          for (const h of hs) { x0 = Math.min(x0, h.pos.x - 0.8); x1 = Math.max(x1, h.pos.x + 0.8); }
+          const cx = (x0 + x1) / 2 + (fp.x - (x0 + x1) / 2) * 0.3, hw = Math.max(cx - x0, x1 - cx) / 0.88;
+          const dd = Math.max(distance, Math.min(distance * 1.45, hw / (tf * asp)));
+          const kk = 1 - Math.exp(-2.4 / 60);
+          F.x += (cx - F.x) * kk; F.z += ((fp.z || 0) - F.z) * kk; o.distance += (dd - o.distance) * kk;
+        };
         for (const a of list) a.invuln = Math.max(a.invuln || 0, ticks + 20);
         for (let t = 0; t < ticks; t++) {
           if (t === announceAt) proxy.announce();
           if (onBeat) try { onBeat(t); } catch (e) { reportError('groupBoss.intro', e); }
+          try { track(); } catch (e) { reportError('groupBoss.introCam', e); }
           await game.wait(1);
         }
       } finally {
         introRunning = false;
+        introLock(game, -1);
         if (cam) cam.release();
         if (game && game.ui && game.ui.dismissBossCard) game.ui.dismissBossCard(0.45);
       }
@@ -105,6 +127,17 @@ export function groupBoss(game, { name, title, typeId, members = [], element = '
     },
     dispose() { scope.dispose(); stopSpacing(); },
   };
+}
+
+/** C2 r12: while a boss intro plays, magic is locked (MagicSystem.lock(); counted releases) — the boss is invulnerable
+ *  then, so a cast only wasted pots, and a bot's spell blanketed the stage-1 reveal (board r11; ai/heroBot.js reads
+ *  magic.locked). `&introlock=0` disables. */
+export function introLock(game, d) {
+  const M = game && game.magic;
+  if (!M || typeof M.lock !== 'function' || (typeof location !== 'undefined' && /[?&]introlock=0/.test(location.search))) return;
+  const st = M._bossIntroRel || (M._bossIntroRel = []);
+  if (d > 0) st.push(M.lock());
+  else { const r = st.pop(); if (r) r(); }
 }
 
 /** The shared boss defeat beat for a KO'd actor (also used by group bosses). Resolves after ~2.5 s. */

@@ -1,0 +1,44 @@
+{
+  "asset": "boss_captain_shield_oxide",
+  "tris": 3376,
+  "uv_fill": 0.37758525099004303,
+  "geom_qa": {
+    "components": 1,
+    "smallest_component_verts": 1674,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "flipped_edges": 0,
+    "degenerate_faces": 0,
+    "signed_volume_m3": 0.04331,
+    "validate_repaired": false
+  },
+  "seconds": 102.43676948547363,
+  "mb": 0.716564,
+  "nodes": {
+    "grip_shield": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "face_centre": [
+      0.127,
+      0.0,
+      0.0
+    ],
+    "shield_top": [
+      0.11499999999999999,
+      0.0,
+      0.75
+    ],
+    "shield_bottom": [
+      0.11499999999999999,
+      0.0,
+      -0.8
+    ],
+    "arm_strap": [
+      0.029999999999999957,
+      0.0,
+      -0.22
+    ]
+  }
+}

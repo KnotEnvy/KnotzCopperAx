@@ -306,3 +306,76 @@ ladder, dark iron plate), pot_thief.png (ragged hooded cloak, big ears, cackling
   further collapses the iron-rust step; a value-ladder trade-off); straw paint at game distance = 2-3 pale streaks
   on the arm (reads as paint, not a sleeve, but small); violet keeps its woad wash (ragged end, not flagged by the
   board); thief hood-rim darkening is subtle; kilt tatter tips drop as islands (36 tiny fragments removed).
+
+## Wave C2 r7 (Opus, Enemy Art agent B) — dark gunmetal iron, broken straw paint, ranks by silhouette, thief face
+Board C2 r6 FAIL 7.17 (Muse 7.17 / Sol 7.17 / Fable 6.83). Targets: (1) iron = chalky white-painted cloth, brighter than
+rust/violet; (2) straw ash streaks merge into a white cover over upper arm + forearm, grey smudge on the right
+cheek/temple; (3) the four ranks are palette swaps of one silhouette; (4) thief face = black blob in the hood at the game
+camera. Refs: docs/refs/c2/enemies/marauder_iron_dusk.png (rank lineup: iron biggest + darkest, gunmetal with crisp
+specular), pot_thief_face.png (eyes + grin inside the hood), marauder.png, marauder_tiers.png.
+(This round was resumed after an API rate-limit interruption; the first agent's work is kept and finished.)
+- IRON (build_enemy_marauder.py): `steel` = blackened gunmetal albedo (58,61,70), metal ~0.86, rough ~0.3 -> value from
+  sharp reflections; per-panel value steps (lames below each cuirass seam darker, collar + pauldron crowns lighter,
+  alternating rerebrace/pauldron lames), cool oxide + brown grime runs, thin bright scratches, near-white chipped
+  bevels (`steel_edge` 206,210,218) on every ridge + seam bevel, near-black cavity AO at the collar, armholes, seams,
+  rust bleed from rivets. Cloth / leather / horn darkened to match.
+- RE-LADDER: rust + violet step UP (rust jerkin 198,86,38; violet dye 86,42,128 + lighter woad 66,60,116) so iron can
+  be the darkest torso.
+- STRAW PAINT: three NARROW (11-13.5 mm half-width) finger drags on the UPPER arm only (T 0.27-0.45), dry skips
+  breaking each drag into dashes as the paint runs out; no paint past T 0.46 (continuous skin round the elbow +
+  forearm), forearm dust only from T 0.66 at 0.25. Straw face war paint off (WARPAINT_AMT straw 0) -> no grey
+  cheek/temple smudge; iron's face stripes soot-dark.
+- RANKS BY SILHOUETTE: manifest root scale straw 0.94 / rust 1.0 / violet 1.05 / iron 1.11 (tier `height` follows;
+  gameplay hurtbox kept by `hurtHeight: 1.77`). Iron: much bigger steel pauldrons (R 0.15 -> 0.188, 30 mm thick, 3
+  lames, rolled crest), NEW rerebraces (steel band under the pauldron down to above the elbow, rims + rivets), NEW
+  standing gorget (14 mm conical collar 4.5 cm proud of the body all round + rolled rim; the first agent's tube ring
+  floated off the traps — replaced), bigger spiked mace head (R 72 -> 88 mm, longer spikes, gunmetal; released
+  directly, weapon_mace_spiked.glb). Violet: NEW dark fur collar-mantle (one ring round the neck base, hump behind the
+  neck, stops short of the right iron pauldron). Straw stays the lean bare-armed grunt.
+- THIEF (build_enemy_thief.py): hood face opening ~skull-wide with its side edge ~4 cm behind the eye, brim at the
+  hairline (eyes / nose / grin stand forward of the cloth in profile); hood interior = warm lighter lining, not a dark
+  pit; face painters lifted (+18 % + warm under-plane bounce) and the face mask (prm EMIT) lifts the baked AO off the
+  face; brighter sclera (246,242,230), iris (176,196,60), teeth (240,230,196), teeth 15 % longer/wider; eyes 1.3.
+- [c2r7 ckpt 1] thief FAST (progress/tmp/thief_c2r7_fast, 329 s, stretch QA bad 0). Viewer c2r7/fast/viewer/
+  t_*: face open + readable, bright eyes, toothy grin. Clay previews (numpy, no Blender): c2r7/torsoprev/iron7.png
+  (gorget), violet4.png (mantle), rr.png (rerebrace). Marauder FAST launched (progress/tmp/marauder_c2r7_fast).
+- [c2r7 ckpt 2] marauder FAST (790 s, stretch QA bad 0 all tiers; tris straw 11379 / rust 13333 / violet 14039 / iron
+  15215). In-game frozen lineup torso band % (staged GLBs, c2r7/fast): S2 straw 41.0 / rust 28.5 / violet 17.4 / iron
+  18.1; S1 39.6 / 26.1 / 17.1 / 19.6 (r6 iron was ~31). Iron reads as dark gunmetal with crisp highlights in game, but
+  in the viewer the plate looked like spotty chrome: the steel edge-wear mask used the FINE curvature, which on the
+  displaced/dented plate is speckle noise -> white 'dalmatian' over whole plates. Fix: edges from the broad curvature
+  (+ only strong fine ridges), fewer/fainter scratches, rough 0.3 -> 0.34. FAST2 (iron + violet: steel 58 -> 44,
+  softer panel steps, violet a touch lighter): S2 41.8 / 27.5 / 18.1 / 16.0, S1 39.9 / 27.7 / 18.3 / 17.7 (c2r7/fast2)
+  -> iron darkest, but only by 1-2 points. Why so small: src/render/characterLook.js floors dark-metal reflectance
+  for the actor key (kF0 x up to 3 toward the albedo floor) and the grazing Fresnel of the stage env, so lowering the
+  steel albedo below ~45 sRGB buys little; the bright edge wear is the main lever. Release values: steel 34,36,43,
+  edge 200 at 0.7 on a narrower mask, collar 1.04, lames 0.76/0.94; violet woad 84,74,128 @ 0.85.
+- Straw: paint (166,160,152) @ 0.86 (was 180,178,174 @ 0.94), handprint x0.78 -> no white patch on the deltoid.
+- Thief RELEASE (1183 s, 13128 tris both, stretch QA bad 0, validate = only the by-design 'hips at pelvis height')
+  PROMOTED (models + textures + blender/out/thief_report.json). Game-camera face crop: c2r7/thiefface_fast/heads_4x.png
+  (staged) — face skin, nose and eye area read inside the hood (r6: black blob).
+- Marauder RELEASE launched: progress/tmp/marauder_c2r7_rel (log blender/out/marauder_c2r7_rel.log).
+- [c2r7 ckpt 3] marauder RELEASE (3437 s under a load ~50 machine; straw 11379 / rust 13333 / violet 14121 / iron
+  15215 tris; stretch QA bad 0 every pose/tier; validate-glb ALL OK x4) PROMOTED (models incl. untiered
+  enemy_marauder.glb = straw, textures, blender/out/marauder_report.json). Staging dirs deleted (rel dirs kept).
+### r7 RESULTS (promoted assets, RTX 5070, 0 page errors in every viewer/game capture)
+  | stage | straw | rust | violet | iron | steps s-r / r-v / v-i | thief blue | green |
+  | S2 | 40.2 | 27.5 | 18.8 | 12.4 | 12.7 / 8.7 / 6.4 | 12.8 | 27.4 |
+  | S1 | 38.9 | 26.8 | 19.5 | 13.8 | 12.1 / 7.3 / 5.7 | 11.4 | 23.1 |
+  Iron is the DARKEST torso on both stages (r6: ~31, the 2nd brightest). SKIN stretched 0 (frozen + natural S1/S2);
+  showcase skin sweeps 0 stretched (53 clips x 4 tiers, 50 x 2 thieves). Fight clip c2r7/final/fight_s1/clip.mp4
+  (4 ranks + thief vs 2 bots, live brains): clipcheck freeze 0 / flash 0 / blank 0, 3 'spikes' = knockdowns/big hits.
+  Perf: same single material + 2048 maps per GLB, no shader/program change; +1.1k tris on iron, +0.9k violet (fur
+  collar) -> no perfbench run (well inside the 1.5 M on-screen budget).
+  Evidence c2r7/final/: s1|s2/{lineup2,lineup2_grey_50pct,lineup2_torso_arm_2x (= game-camera crop per tier incl.
+  the straw arm),lineup2_faces_4x}.png, s*_natural, skin_*, fight_s1/{clip.mp4,sheet.png}, viewer/{tiers_34_colour,
+  tiers_34_grey,tiers_bust,tiers_arm,tiers_face,thieves_sheet,thieves_detail}.png, thiefface/{thieves,heads_3x,
+  head_near_6x}.png (thief face at the game camera; scenario c2r7/thief_face.mjs). Clay previews c2r7/torsoprev/.
+  Scripts: c2r7/game.sh (lineups, optional staging dirs), final_game.sh, fight.mjs, thief_face.mjs.
+  OPEN / caveats: violet->iron step 5.7-6.4 and rust->violet 7.3 on S1 are under the 8-point target (the actor key in
+  characterLook.js floors dark-metal reflectance, so iron can't go much lower through albedo; violet lifted only a
+  little so it stays a dark rank — it now reads lavender-purple in the neutral viewer). The spiked mace head still
+  reads bright chrome in the viewer (gunmetal albedo, but metal + low roughness reflect the viewer env; reads fine in
+  game). Rerebraces sit mostly under the much bigger pauldrons (a steel band shows above the elbow). Violet fur collar
+  front edge is a little boxy. Thief eyes are ~2 px at the game camera: the face reads as a lit face with nose/cheeks,
+  not individual eyes/teeth.

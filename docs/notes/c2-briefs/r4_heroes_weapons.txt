@@ -1,0 +1,27 @@
+You are the Heroes & Animation team (Claude Fable 5.1, high) on KnotzCopperAx — weapons builder. Item: hero-weapons, iter 4.
+Read docs/notes/_wave-C2.md (rules), your notes (docs/notes/hero-weapons.md C2 r1–r3) and the r3 board verdicts
+progress/qa/board-c2/hero-weapons-r3/seat-*.json + evidence (stills/*.png, seat-opus/*.png, select-showcase/frame_0000.png) first.
+
+Board C2 r3 = 5.83 FAIL (Astra 6.42 / Opus 5.83 / Muse 5.0) — flat for three rounds (6.0 / 6.0 / 5.83). The select screen now
+reads (horns, Dawn/Dusk, square-faced Ax all credited), but IN PLAY, at the game camera, the weapons are still too small and thin
+for any detail to matter. Detail/material tweaks at the current size have stopped moving the score — change the structure:
+  1. SCALE UP THE VISUALS: make the weapon meshes substantially bigger on screen (target ref docs/refs/c2/heroes/
+     hero_weapons_in_hand.png — blades ~½–⅔ of hero height, broad faces toward camera): e.g. blade width ×1.4–1.6 and length
+     ×1.15–1.25 for the visual mesh, keeping the GAMEPLAY hit volumes, grip/offhand/tip contract and anim profiles correct
+     (re-measure tip/edge nodes; re-run tools/scenarios/weapon_anchors.mjs and death_stab_tip.mjs; trails length follows).
+     If a uniform visual scale on the weapon node is the clean way, do that and expose it per weapon.
+  2. DAWN EDGE-ON: in the swing Dawn turns edge-on and shrinks to a 1–2 px line. Rotate the sabre's carry/attack orientation
+     (wrist twist in Seraphine's clips or a weapon-socket roll) so the blade's FLAT faces the camera through the swing; give
+     Dawn a dark face, gold bevel and a narrow bright edge (currently matte bronze/olive in play, overexposed cream on select).
+  3. GRUDGEBRAND HORNS: still tan ~10 px curls visible only at 4× and overlapping the wrist. Make them DARK (near-black horn
+     with a single warm rim highlight), bigger, and swept so they clear the hand/wrist silhouette; remove the diagonal
+     light/dark "barber-pole" banding on the blade (normal-map/mip or UV artefact) so the read is fuller + bright edge.
+  4. GORRIM TRAIL BUG (Opus's largest gap): the blue trail is a straight streak up-right off the TOP OF THE HAFT while the head
+     swings down-left — the trail is still anchored to the wrong end. Anchor it on the outer bit edge, follow the head's arc,
+     copper/storm tint; verify with a per-frame probe (trail sample vs bit_edge world position) in the stage clip.
+  5. Copper faces read flat salmon: more value range (polished highlights, darker patina in cavities).
+Evidence (pack lesson): per hero UNFLASHED swing frames + contact frames at native 1600×900 and 2×, select screen, stage-1
+clips; a side-by-side r3 vs r4 game-camera crop.
+Blender allowed (2 shared slots; one release). Perf: weapons are cheap but check S1 combat ≈1650 Ti before/after.
+progress: --item hero-weapons --status building --iter 4 → critic at the end. Write "## Wave C2 r4" in your notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

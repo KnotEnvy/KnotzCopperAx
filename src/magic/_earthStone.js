@@ -39,7 +39,7 @@ export function stoneSurface() {
 export function stoneMaterial(color, glow, veins, protect, basalt = false) {
   const tex = stoneSurface();
   const mat = new THREE.MeshStandardMaterial({ color, map: tex.map, bumpMap: tex.bump, bumpScale: basalt ? .025 : .055,
-    roughness: 0.91, metalness: 0, flatShading: true, vertexColors: basalt,
+    roughness: basalt ? 1 : .91, metalness: 0, flatShading: true, vertexColors: basalt,
     emissive: new THREE.Color(glow), emissiveMap: basalt ? null : veins, emissiveIntensity: 0,
     transparent: false, depthWrite: true });
   const heatGain = mat.userData.stoneHeatGain = { value: 1 };
@@ -49,21 +49,53 @@ export function stoneMaterial(color, glow, veins, protect, basalt = false) {
       '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * 0.2;');
     if (basalt) {
       shader.uniforms.uStoneGain = heatGain;
-      shader.vertexShader = 'attribute float aStoneHeat; attribute float aStoneEnergy; varying float vStoneHeat; varying float vStoneEnergy;\n' + shader.vertexShader;
-      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vStoneHeat = aStoneHeat; vStoneEnergy = aStoneEnergy;');
-      shader.fragmentShader = 'uniform float uStoneGain; varying float vStoneHeat; varying float vStoneEnergy;\n' + shader.fragmentShader;
+      shader.vertexShader = `attribute float aStoneHeat; attribute float aStoneBounce; attribute float aStoneEnergy;
+        attribute vec3 aStonePivot; attribute float aStoneSeed; attribute vec2 aStoneCollapse;
+        varying float vStoneHeat; varying float vStoneBounce; varying float vStoneEnergy;
+        mat3 stoneRotation() {
+          float t = aStoneCollapse.x, seed = aStoneSeed * 2.399;
+          float x = t * sin(seed) * 3.8, z = t * cos(seed * 1.7) * 3.4;
+          mat3 rx = mat3(1.,0.,0., 0.,cos(x),sin(x), 0.,-sin(x),cos(x));
+          mat3 rz = mat3(cos(z),sin(z),0., -sin(z),cos(z),0., 0.,0.,1.);
+          return rz * rx;
+        }\n` + shader.vertexShader;
+      shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n objectNormal = stoneRotation() * objectNormal;');
+      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        vStoneHeat = aStoneHeat; vStoneBounce = aStoneBounce; vStoneEnergy = aStoneEnergy;
+        float fall = aStoneCollapse.x;
+        vec3 sz = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+        sz = max(sz, vec3(.001));
+        transformed = aStonePivot + (stoneRotation() * ((position - aStonePivot) * sz)) / sz;
+        float seed = aStoneSeed * 2.399;
+        float floorDrop = aStoneCollapse.y + .16 - (instanceMatrix[3].y + aStonePivot.y * sz.y);
+        float dy = fall > 0. ? max(floorDrop, -7.5 * fall * fall + sin(seed) * .25 * fall) : 0.;
+        transformed += vec3(cos(seed) * fall * 1.3 / sz.x, dy / sz.y, sin(seed) * fall * .9 / sz.z);
+      `);
+      shader.fragmentShader = 'uniform float uStoneGain; varying float vStoneHeat; varying float vStoneBounce; varying float vStoneEnergy;\n' + shader.fragmentShader;
       shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float heat = vStoneHeat;
-        vec3 stoneRadiance = mix(vec3(28.0, 5.5, .16), vec3(65.0, 33.0, 9.0), vStoneEnergy);
-        totalEmissiveRadiance = stoneRadiance * heat * uStoneGain;
-        // Warm mineral bevels immediately beside the recessed cores; part of the same stone draw.
-        totalEmissiveRadiance += diffuseColor.rgb * vec3(.35, .12, .025) * (.3 + vStoneEnergy);
-        totalEmissiveRadiance += vec3(.11, .025, .004) * sqrt(max(0.0, heat));`);
+        float heat = vStoneHeat * vStoneEnergy;
+        // Texture and fracture-normal shading survive emission: broken interiors never become flat red cards.
+        float mineral = clamp(texture2D(map, vMapUv).r * 1.8, .35, 1.);
+        float facet = .58 + .42 * max(0., dot(normalize(normal), normalize(vec3(-.4,.7,1.))));
+        vec3 magma = mix(vec3(.055,.001,.0001), vec3(2.2,.055,.001), smoothstep(.14,.48,heat));
+        magma = mix(magma, vec3(24.,9.,1.6), smoothstep(.44,.80,heat));
+        magma = mix(magma, vec3(38.,25.,10.), smoothstep(.72,.98,heat));
+        totalEmissiveRadiance = magma * heat * uStoneGain * mineral * facet;
+        totalEmissiveRadiance += vec3(1.8,.32,.035) * pow(vStoneBounce,1.35) * vStoneEnergy * mineral;
+        totalEmissiveRadiance += diffuseColor.rgb * .06;
+      `);
     }
-    if (basalt) shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectDiffuse *= .60;');
+    if (basalt) shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      // Basalt pigment retains its dark value under the stage-2 gold boss key.
+      reflectedLight.indirectDiffuse *= .30;
+      reflectedLight.directDiffuse = min(reflectedLight.directDiffuse, diffuseColor.rgb * .65);
+      // Rough basalt must not inherit a pale gold specular board from the boss/caster key.
+      reflectedLight.directSpecular = min(reflectedLight.directSpecular, diffuseColor.rgb * .12);
+      reflectedLight.indirectSpecular = min(reflectedLight.indirectSpecular, diffuseColor.rgb * .08);
+    `);
 
   };
-  mat.customProgramCacheKey = () => `earth_stone_c2_r9_${protect ? 'protected' : 'solid'}_${basalt ? 'basalt' : 'rock'}`;
+  mat.customProgramCacheKey = () => `earth_stone_c2_r11_${protect ? 'protected' : 'solid'}_${basalt ? 'basalt' : 'rock'}`;
   return mat;
 }
 
@@ -88,16 +120,17 @@ export function stoneSightlines(vfx) {
       for (const a of vfx.game.world.actors) {
         if (a.removed || a.alive === false || !a.pos || !a.height || (a.team !== 'players' && a.team !== 'enemies') || a.kind === 'projectile' || a.kind === 'mount') continue;
         const h = a.height + (a.mountedOn ? a.mountedOn.saddleY || 1.2 : 0), w = Math.max(a.radius || .3, h * .32);
-        box.min.set(a.pos.x - w, a.pos.y - .08, a.pos.z - .45);
-        box.max.set(a.pos.x + w, a.pos.y + h + .18, a.pos.z + .45);
-        const r = actors[count] || (actors[count] = {}); rect(box, r); r.box = r.box || new THREE.Box3(); r.box.copy(box); count++;
+        box.min.set(a.pos.x - w, a.pos.y + (a.groundY || 0) - .08, a.pos.z - .45);
+        box.max.set(a.pos.x + w, a.pos.y + (a.groundY || 0) + h + .18, a.pos.z + .45);
+        const r = actors[count] || (actors[count] = {}); rect(box, r); r.box = r.box || new THREE.Box3(); r.box.copy(box); r.actor = a; count++;
       }
     },
-    blocked(geometry, matrix) {
+    blocked(geometry, matrix, ignore = null) {
       if (!geometry.boundingBox) geometry.computeBoundingBox();
       box.copy(geometry.boundingBox).applyMatrix4(matrix); rect(box, rock);
       for (let j = 0; j < count; j++) {
         const a = actors[j];
+        if (a.actor === ignore) continue;
         if (rock.x0 >= a.x1 || rock.x1 <= a.x0 || rock.y0 >= a.y1 || rock.y1 <= a.y0 || rock.near >= a.far) continue;
         // Sample rays through the overlapping actor silhouette against the stone's local bounds.
         // This distinguishes a tall crown behind a fighter from an actual foreground obstruction.
@@ -111,7 +144,13 @@ export function stoneSightlines(vfx) {
           const ray = this.ray; ray.origin.copy(vfx.game.camera.position); ray.direction.copy(v).sub(ray.origin).normalize();
           const actorHit = ray.intersectBox(a.box, this.hitActor);
           if (!actorHit) continue;
-          const distance = actorHit.distanceTo(ray.origin);
+          // Protect the full body depth, not only the near skin of its padded box.
+          // Otherwise a side stone between that near skin and the actual torso can be missed.
+          let distance = Infinity;
+          for (let axis = 0; axis < 3; axis++) {
+            const d = ray.direction.getComponent(axis);
+            if (Math.abs(d) > 1e-8) distance = Math.min(distance, ((d > 0 ? a.box.max : a.box.min).getComponent(axis) - ray.origin.getComponent(axis)) / d);
+          }
           ray.applyMatrix4(inv);
           const hit = ray.intersectBox(bounds, this.hitStone);
           if (hit && hit.applyMatrix4(matrix).distanceTo(vfx.game.camera.position) < distance - .08) return true;

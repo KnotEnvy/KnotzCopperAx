@@ -18,9 +18,10 @@ const MAX_TRAILS = 12, MAX_RAW = 14, SUB = 5, MAX_PTS = (MAX_RAW - 1) * SUB + 1;
  *  `span` = max ribbon width (m) at the head (next to the blade); the ribbon tapers to a point (`taper` exponent)
  *  toward the tail, so a swing reads as a crescent swoosh, never a filled fan. */
 export const TRAIL_STYLES = {
-  greatsword: { base: 0.42, tip: 1.03, span: 0.55, taper: 1.25, persist: 0.26, alpha: 1.0, width: 1, minSpeed: 3.5, fullSpeed: 10 },
-  sabre: { base: 0.5, tip: 1.02, span: 0.36, taper: 1.4, persist: 0.17, alpha: 0.9, width: 1, minSpeed: 4, fullSpeed: 11, maskScale: 1.35 },
-  copperax: { base: 0.6, tip: 1.06, span: 0.45, taper: 1.3, persist: 0.24, alpha: 1.0, width: 1, minSpeed: 3.5, fullSpeed: 10 },
+  greatsword: { base: 0.42, tip: 1.03, span: 0.55, taper: 1.25, persist: 0.12, alpha: 1.0, width: 1, minSpeed: 3.5, fullSpeed: 10 },
+  sabre: { base: 0.5, tip: 1.02, span: 0.36, taper: 1.4, persist: 0.11, alpha: 0.9, width: 1, minSpeed: 4, fullSpeed: 11, maskScale: 1.35 },
+  // C2 r4 (hero-weapons, additive): copper head -> storm-blue tail (board r3: "copper/storm tint"); the ribbon spans the bit
+  copperax: { base: 0.6, tip: 1.06, span: 0.45, taper: 1.3, persist: 0.12, alpha: 1.0, width: 1, minSpeed: 3.5, fullSpeed: 10, color: ['#ffd2a0', '#4aa8ff'] },
   club: { base: 0.45, tip: 1.0, span: 0.26, taper: 1.6, persist: 0.1, alpha: 0.4, minSpeed: 4, fullSpeed: 10 },
   default: { base: 0.4, tip: 1.0, span: 0.3, taper: 1.5, persist: 0.1, alpha: 0.5, minSpeed: 4, fullSpeed: 10 },
 };
@@ -74,7 +75,7 @@ void main() {
   float hot = smoothstep(0.86, 0.985, v) * (1.0 - smoothstep(0.0, 0.5, u));
   float mx = max(vColor.r, max(vColor.g, vColor.b));
   vec3 col = mix(vColor.rgb * 1.45, vec3(mx * 1.9), hot * 0.9);
-  gl_FragColor = vec4(col * a, a * 0.05);
+  gl_FragColor = vec4(col * a, 0.0);
   ${FOG_ADDITIVE}
 }`;
 
@@ -188,8 +189,10 @@ export class TrailSystem {
     let src = hand === 'L' ? model.weaponL : model.weapon;
     if (!src && hand === 'R' && model.root) src = model.root.getObjectByName('weapon');
     if (!src) return null;
-    const sock = model.sockets && model.sockets[hand];
-    const ref = sock && isAncestor(sock, src) ? sock : src;
+    // C2 r2 (hero-weapons, additive; see CHANGELOG_SHARED): measure in the WEAPON node's own space, not the socket's.
+    // attachToSocket gives the weapon a constant local rotation (16-19 deg off the socket +Y), so the socket-space bbox
+    // put the ribbon 0.16-0.30 m off the real blade tip (board C2 r1: "trail ~17 deg off the blade").
+    const ref = src;
     // Measure the blade in ref-local space: longest extent from the grip = blade axis.
     ref.updateWorldMatrix(true, true);
     _inv.copy(ref.matrixWorld).invert();
@@ -206,9 +209,23 @@ export class TrailSystem {
     const len = ext[bi][0], axis = new THREE.Vector3(); axis.setComponent(ext[bi][1], bi % 2 === 0 ? 1 : -1);
     if (len < 0.2) return null;
     const style = this.styleFor(actor, o);
+    // C2 r2 (hero-weapons): when the GLB carries a blade_tip / head_tip node, the ribbon tip follows it (a curved sabre's
+    // point sits ~10 cm off the straight grip axis); the base stays on the measured axis.
+    const tipNode = src.getObjectByName('blade_tip') || src.getObjectByName('head_tip');
+    let tipL = tipNode ? new THREE.Vector3().setFromMatrixPosition(_m.multiplyMatrices(_inv, tipNode.matrixWorld)).multiplyScalar(style.tip) : axis.clone().multiplyScalar(len * style.tip);
+    let baseL = axis.clone().multiplyScalar(len * style.base);
+    // C2 r3 (hero-weapons, additive): an axe strikes with its BIT, not its top spike. When the GLB carries a `bit_edge`
+    // node (the Copper Ax: the engine's `edge` bit, weapon-local +Z) the ribbon runs from the haft at head height (base)
+    // to the bit's cutting edge (tip), so the smear comes off the bit face instead of a wide fan off the spike (board
+    // C2 r2: "Gorrim's trail arcs wide off the haft as a flat ribbon"). `tipOf` follows (charge_glint, probes).
+    const bitNode = src.getObjectByName('bit_edge');
+    if (bitNode) {
+      tipL = new THREE.Vector3().setFromMatrixPosition(_m.multiplyMatrices(_inv, bitNode.matrixWorld)).multiplyScalar(style.tip);
+      baseL = axis.clone().multiplyScalar(tipL.dot(axis));
+    }
     const t = {
       actor, hand, ref, style, len, axis,
-      tipL: axis.clone().multiplyScalar(len * style.tip), baseL: axis.clone().multiplyScalar(len * style.base),
+      tipL, baseL,
       samples: [], until: 0, autoOn: false, dead: false, last: null, vel: new THREE.Vector3(), speed: 0, velAt: -1,
     };
     this.trails.push(t);
@@ -244,7 +261,23 @@ export class TrailSystem {
       const frozen = a.hitstop > 0;
       const adt = frozen ? 0 : dt;
       const emitting = !t.dead && (t.autoOn || t.until > now);
-      for (const s of t.samples) s.age += adt;
+      for (const s of t.samples) s.age += dt; // light smears expire on render time, including hitstop
+      // C2 r4 (hero-weapons, additive; board r3 Opus: "Gorrim's blue trail is a straight streak up-right off the haft while
+      // the head swings down-left"): a strike key one tick after the windup key moves the head ~0.8 m in a single tick, and
+      // the CONTACT tick starts hitstop before that pose is ever sampled -- the frozen ribbon was the stale windup arc,
+      // detached from the bit. On the first frozen frame, add the strike pose as one final sample so the ribbon arrives at
+      // the bit edge (probe: tools/scenarios/weapon_read_probe.mjs, trail tip vs bit_edge during hitstop 0.46 m -> 0).
+      if (emitting && frozen && t.last && !t.frozenSampled) {
+        t.frozenSampled = true;
+        t.ref.updateWorldMatrix(true, false);
+        const tip = t.tipL.clone().applyMatrix4(t.ref.matrixWorld);
+        if (tip.distanceTo(t.last) > 0.05) {
+          const base = t.baseL.clone().applyMatrix4(t.ref.matrixWorld);
+          t.samples.unshift({ b: base, t: tip, age: 0, sp: Math.max(t.speed, t.style.fullSpeed) });
+          if (t.samples.length > MAX_RAW) t.samples.length = MAX_RAW;
+          t.last = tip;
+        }
+      } else if (!frozen) t.frozenSampled = false;
       if (emitting && !frozen && adt > 0) {
         t.ref.updateWorldMatrix(true, false);
         const tip = t.tipL.clone().applyMatrix4(t.ref.matrixWorld), base = t.baseL.clone().applyMatrix4(t.ref.matrixWorld);
@@ -380,5 +413,3 @@ export class TrailSystem {
   clear() { this.trails.length = 0; this.armed.clear(); this.geo.setDrawRange(0, 0); }
   dispose() { this.geo.dispose(); this.material.dispose(); }
 }
-
-function isAncestor(anc, o) { for (let p = o; p; p = p.parent) if (p === anc) return true; return false; }

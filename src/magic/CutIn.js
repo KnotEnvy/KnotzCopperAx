@@ -68,9 +68,11 @@ export class CutIn {
           vec3 s = 1.0 - exp(-img * 1.6);
           float l = lum(s);
           float band = l < 0.22 ? 0.16 : l < 0.5 ? 0.42 : l < 0.78 ? 0.7 : 0.9;
-          s = mix(s, s * (band / max(l, 0.001)), uMode > 1.5 ? .22 : .55);
+          s = mix(s, s * (band / max(l, 0.001)), uMode > 1.5 ? 0.0 : .55);
           s = mix(s, s * mix(vec3(1.0), uTint, 0.35), 0.8);
-          s = mix(s, vec3(0.012), edge * 0.55 * fg);
+          s = mix(s, vec3(0.012), edge * (uMode > 1.5 ? .20 : .55) * fg);
+          // Earth keeps continuous face lighting, with depth-based recession instead of flat cel bands.
+          if (uMode > 1.5) s *= .72 + .28 * exp(-abs(z-uClip.z)*1.8);
           // backdrop: flat comic field with radial speed lines + element motif (never over the face)
           vec2 q = (uv - vec2(0.5, 0.55)) * vec2(3.5, 1.0);
           float ang = atan(q.y, q.x), r = length(q);

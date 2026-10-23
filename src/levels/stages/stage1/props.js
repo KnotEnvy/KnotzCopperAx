@@ -29,16 +29,16 @@ export function rockGeometry(seed, detail = 3) {
 export function scatterRocks(ctx, mat, placements, kit = null) {
   const variants = kit ? [0,1,2].map(i => kit.geometries[`stone_${i}`]) : [rockGeometry(1), rockGeometry(2), rockGeometry(5, 2)];
   if (kit) mat = kit.material;
-  // Boot-sized gravel cannot show the boulders' 750 triangles. Keep its physical
-  // silhouette/contact shading, but use 80-triangle chips in the same atlas draw.
-  const chips = kit ? [1,2,5].map(seed => {
-    const g = rockGeometry(seed, 1), p = g.getAttribute('position');
+  // The r12 split stones are already small convex meshes. Reuse their distinct
+  // wedge/slab/block profiles for chips instead of rounded oval stand-ins.
+  const chips = kit ? variants.map(source => {
+    const g = source.clone(), p = g.getAttribute('position');
     const uv = new Float32Array(p.count * 2), colors = new Float32Array(p.count * 3);
     for(let i=0;i<p.count;i++) {
       // glTF flips Blender's V: the stone quadrant is lower-right at runtime.
       uv.set([.75+p.getX(i)*.18, .25-p.getY(i)*.18],i*2);
       const crown = THREE.MathUtils.clamp(p.getY(i),0,1);
-      colors.set([.47+crown*.16,.49+crown*.13,.50+crown*.08],i*3);
+      colors.set([.59+crown*.21,.63+crown*.16,.66+crown*.10],i*3);
     }
     g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
     g.setAttribute('color',new THREE.BufferAttribute(colors,3));
@@ -53,6 +53,10 @@ export function scatterRocks(ctx, mat, placements, kit = null) {
     const list = placements.filter((p) => p.v === vi % 3 && (!kit || (p.s < .18) === chip));
     if (!list.length) return;
     const im = new THREE.InstancedMesh(geo, mat, list.length);
+    if (kit) {
+      const tones = ['#d9c9b1','#a3afa6','#c4c2be','#958c86','#b2aa96'].map(c=>new THREE.Color(c));
+      list.forEach((p,i)=>im.setColorAt(i,tones[Math.abs(Math.floor(p.x*17+p.z*23))%tones.length]));
+    }
     list.forEach((p, i) => { e.set(p.tx || 0, p.yaw, p.tz || 0); q.setFromEuler(e); m4.compose(V3(p.x, p.y, p.z), q, V3(p.s * (p.sx || 1), p.s * (p.sy || 1), p.s)); im.setMatrixAt(i, m4); });
     im.castShadow = !chip; im.receiveShadow = true; im.computeBoundingSphere(); im.name = chip ? 'gravel' : 'rocks';
     ctx.group.add(im); meshes.push(im);

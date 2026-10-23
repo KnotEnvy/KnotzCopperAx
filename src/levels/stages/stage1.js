@@ -79,7 +79,7 @@ export default {
     // All near-village flames share this draw; smoke/sparks keep their existing kit.
     fx.flame = (pos, o = {}) => {
       const height = o.height || 1.4, width = o.width || height * .6;
-      villageFire.emit({ clip: 'flame', pos: [pos[0], pos[1] + height * .36 - .08, pos[2]],
+      villageFire.emit({ clip: 'flame', pos: [pos[0], pos[1] + (o.roof ? height * .40 : height * .36 - .08), pos[2]],
         size: [width * 1.10, height * 1.12], life: .72 + (o.seed || 0) * .55,
         loop: true, phase: o.seed || 0, core: .27, alpha: .90, rooted: true, tint: '#ffc078',
         soft: height * .32, floor: pos[1] - height * .06 });
@@ -93,17 +93,17 @@ export default {
     for (const h of HUTS) {
       const r = buildHut({ ...h, y: terrainH(h.x, h.z) - 0.04, mats, kit: villageKit });
       group.add(r.group);
-      for (const f of r.flames) fx.flame(f.p.toArray(), { height: f.h, width: f.w ?? f.h * .6, intensity: f.I, seed: f.seed, speed: f.speed, layers: false, heat: false, soot: false });
+      for (const f of r.flames) fx.flame(f.p.toArray(), { height: f.h, width: f.w ?? f.h * .6, intensity: f.I, seed: f.seed, speed: f.speed, roof: true, layers: false, heat: false, soot: false });
       // One coherent narrowing plume per roof, in the existing authored-fire draw.
-      for (const s of r.smoke) villageFire.emit({ clip: 'smoke', pos: [s.p.x, s.p.y + 2.0, s.p.z],
-        size: [3.0, 6.0], life: 4.5, loop: true, phase: h.x*.13, core: 0, alpha: .68,
-        tint: '#b3a0a7', rot: -.09, soft: .3, floor: s.p.y-.3 });
+      for (const s of r.smoke) villageFire.emit({ clip: 'smoke', pos: [s.p.x, s.p.y + 2.1, s.p.z],
+        size: [2.0, 5.0], life: 4.5, loop: true, phase: h.x*.13, core: 0, alpha: .68,
+        tint: '#8c8189', rot: -.09, soft: .3, floor: s.p.y-.3 });
       for (const g of r.glows) fx.glow(g.p.toArray(), { size: g.s, color: g.c, intensity: g.I });
       for (const s of r.sparks) fx.sparks(s.p.toArray(), { count: s.rate, radius: 1.6, rise: 2.6 });
       // Broad, faint light-on-air scatter in front of the hut, behind all actors.
       // Reuses the fire kit's existing instanced glow draw; no new pass or light.
       fx.glow([h.x, terrainH(h.x, h.z) + 3.8, h.z + 2.8], {
-        size: 13, color: '#ff965c', intensity: 0.18 * h.burning, flicker: 0.06,
+        size: 10, color: '#ff965c', intensity: 0.045 * h.burning, flicker: 0.06,
       });
       lightSpots.push(...r.lights);
     }
@@ -128,7 +128,7 @@ export default {
 
     // ---- boulders
     const rocks = [];
-    const addRock = (x, z, s, o = {}) => rocks.push({ v: Math.floor(rng.next() * 3), x, y: terrainH(x, z) - s * 0.10, z, s, yaw: rng.next() * 6.28, sy: o.sy ?? (0.6 + rng.next() * 0.5), sx: 0.8 + rng.next() * 0.5, tx: (rng.next() - 0.5) * 0.3 });
+    const addRock = (x, z, s, o = {}) => rocks.push({ v: Math.floor(rng.next() * 3), x, y: terrainH(x, z) - s * (o.buried ?? .16), z, s, yaw: rng.next() * 6.28, sy: o.sy ?? (0.6 + rng.next() * 0.5), sx: o.sx ?? (0.65 + rng.next() * .85), tx: (rng.next() - 0.5) * 0.3 });
     for (let i = 0; i < 46; i++) { const x = -30 + rng.next() * 120, z = -4.2 - rng.next() * 15; if (!nearHut(x, z, 3.5)) addRock(x, z, 0.3 + Math.pow(rng.next(), 2) * 1.3); }
     for (let i = 0; i < 22; i++) { const x = -20 + rng.next() * 100, z = 3.9 + rng.next() * 4; addRock(x, z, 0.18 + rng.next() * 0.35, { sy: 0.85 }); }
     for (let i = 0; i < 16; i++) { const x = -10 + rng.next() * 80, z = rng.next() < 0.5 ? -2.9 - rng.next() * 0.6 : 2.9 + rng.next() * 0.6; addRock(x, z, 0.1 + rng.next() * 0.16, { sy: 0.85 }); }
@@ -145,6 +145,22 @@ export default {
       const x=-12+rng.next()*85, z=2.9+rng.next()*3.3, zone=groundZones(x,z);
       if(rng.next()>zone.char*.6+zone.ash*.42) continue;
       addRock(x,z,.045+rng.next()*.11,{sy:.45+rng.next()*.7});
+    }
+    // Sparse chips on screen 2/3 packed-earth margins; no tall lane obstacles.
+    for (let i=0; i<95; i++) {
+      const x=18+rng.next()*45, z=(rng.next()-.5)*4.7;
+      if (Math.abs(z)<.6 || rng.next()>.62) continue;
+      addRock(x,z,.025+rng.next()*.055,{sy:.35+rng.next()*.55});
+    }
+    // Wind-caught rubble islands on the later lane margins: clusters with a
+    // size hierarchy, different minerals and burial, leaving the centre open.
+    for (const [cx,cz] of [[20.8,-2.7],[29.5,2.55],[36.3,-2.5],[47.0,2.65],[56.3,-2.7]]) {
+      for(let i=0;i<11;i++) {
+        const a=rng.next()*6.28, d=Math.pow(rng.next(),1.6)*1.25;
+        const s=i===0?.19:.035+Math.pow(rng.next(),2)*.12;
+        addRock(cx+Math.cos(a)*d,cz+Math.sin(a)*d*.36,s,
+          {sy:.35+rng.next()*.8,sx:.6+rng.next()*1.15,buried:.18+rng.next()*.27});
+      }
     }
     buildTerrain(ctx, HUTS, rocks);
     scatterRocks(ctx, mats.rock, rocks, villageKit);
@@ -164,14 +180,14 @@ export default {
     };
     // r2 value re-key: ash-dusted, desaturated grass on the belt verges; a darker, cooler foreground band that frames
     // the bottom of the screen; the warmer straw colour survives only in the mid-ground field behind the belt.
-    group.add(createGrass(rng, { x0: -34, x1: 96, z0: -17, z1: 3.4, density: 3.0, densityFn: density, y: terrainH, quality: q, height: [0.3, 0.72], width: 0.09, blades: 5, wind: 0.28,
+    group.add(createGrass(rng, { x0: -34, x1: 96, z0: -17, z1: 3.4, density: 3.0, densityFn: density, y: terrainH, quality: q, height: [0.3, 0.72], width: 0.065, blades: 5, distinctForms: true, wind: 0.28,
       base: '#141418', tip: '#6e6c5c', dry: '#80725e', tints: ['#ffffff', '#e4e2dc', '#ece0cc', '#c8ccc0', '#b0aa9a', '#9a98a0'] }));
     // r3: the foreground band is thinned + lowered (it was ~20% of the frame of dark blades): sparse low tufts in
     // clumps that let the charred bank + debris read, and ~60% fewer blades to shade near the camera.
     // Short burnt stalks need less world-space wind: the full bend pushes their
     // tips below the terrain, leaving jagged strips where the ground clips them.
     const fgDensity = (x,z) => groundZones(x,z).clump;
-    group.add(createGrass(rng, { x0: -34, x1: 96, z0: 2.9, z1: 7.5, density: 20, densityFn: fgDensity, y: terrainH, quality: q, height: [0.22, 0.72], width: 0.052, blades: 5, wind: 0.10, receiveShadow: false,
+    group.add(createGrass(rng, { x0: -34, x1: 96, z0: 2.9, z1: 7.5, density: 20, densityFn: fgDensity, y: terrainH, quality: q, height: [0.22, 0.72], width: 0.052, blades: 5, distinctForms: true, wind: 0.10, receiveShadow: false,
       base: '#18191d', tip: '#8d8870', dry: '#9c8965', tints: ['#ffffff', '#d3ccae', '#a5aaa3', '#bd9673', '#717c75'] }));
     group.add(createGrass(rng, { x0: -60, x1: 130, z0: -44, z1: -17, density: 0.9, chunk: 32, densityFn: (x, z) => (Math.abs(z - PALISADE_Z(x)) < 1 ? 0 : 0.9), y: terrainH, quality: q, height: [0.6, 1.2], blades: 7, width: 0.075, receiveShadow: false,
       base: '#2a261c', tip: '#8a7644', dry: '#a08a5a' }));

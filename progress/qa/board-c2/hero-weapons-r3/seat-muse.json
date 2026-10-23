@@ -1,0 +1,40 @@
+{
+ "seat": "muse",
+ "item": "hero-weapons",
+ "round": 3,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5,
+  "lighting_render": 6,
+  "readability": 5,
+  "juice_feel": 5,
+  "fidelity_to_brief": 5,
+  "innovation": 5
+ },
+ "avg": 5.0,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "Wide dusk brawl; characters small, weapons thin lines at distance."
+  },
+  "B": {
+   "score": 9,
+   "note": "Studio hero lineup."
+  },
+  "C": {
+   "score": 8,
+   "note": "Bold cel-shaded brawl."
+  }
+ },
+ "blind_result": "ours (A) below B and C",
+ "largest_gap": "Grudgebrand's ram-horn guard still does not read at the game camera: a small gold nub with no dark curled horns outside the blade silhouette in the swing frame; >=8 px dark-outlined curled horns per side outside the blade edges needed in the game-camera swing, not only on the select stand.",
+ "secondary_notes": [
+  "Dawn a thin flat yellow line at game distance, no gold-steel face/bevel/highlight.",
+  "Gorrim contact buries the Copper Ax under the starburst; detached blue trail arcs wide off the haft.",
+  "Select-screen Dawn overexposed cream, not polished gold."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hero-weapons-r3/stills/crop-brann-swing-2x.png",
+  "progress/qa/board-c2/hero-weapons-r3/stills/crop-seraphine-swing-2x.png"
+ ]
+}

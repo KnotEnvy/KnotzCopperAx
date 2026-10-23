@@ -25,7 +25,7 @@ export default {
       onHit(ev) {
         const a = ev.attacker;
         if (!ev.blocked && a && ev.level === 'heavy' && Math.sign(a.pos.x - e.pos.x) === e.facing) {
-          e.flash('#ffffff', 8, 1.4);
+          e.localFlash('#ffffff', 8, 1.4, { point: ev.point, radius: 0.6 }); // C2 r1: guard-break flash at the impact (was a white statue)
           game.bus.emit('ai:guardBreak', { actor: e, by: a, point: ev.point });
         }
       },

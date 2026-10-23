@@ -9,6 +9,7 @@
 // A physical hit carrying an element (hit.element) adds a small element accent on top of its weight motif.
 // Sparks orient along the attacker's actual weapon-tip velocity (vfx.trails.swingDir) when known.
 import * as THREE from 'three';
+import { bodyContact, frontContact } from '../contact.js';
 import { hitKind, hitPalette, PALETTES } from '../palette.js';
 import { coreGlow, impactBurst, sparkSpray, speedLines, groundRing, dustRing, dustPuffs, embers, flare, crackDecal } from './_lib.js';
 
@@ -32,9 +33,10 @@ function swing(vfx, o, kind) {
   const sw = o.attacker && vfx.trails ? vfx.trails.swingDir(o.attacker) : null;
   if (sw) {
     _sw.copy(sw); _sw.z *= 0.4;
-    if (Math.sign(_sw.x) !== Math.sign(d) && Math.abs(_sw.x) > 0.3) _sw.x *= -0.4;
     if (_sw.lengthSq() > 1e-4) return _sw.normalize();
   }
+  const lightTilt = { light_1: -.65, light_2: .65, light_3: -1.1 };
+  if (o.moveId in lightTilt) return _sw.set(d, lightTilt[o.moveId], 0).normalize();
   const r = vfx.rng;
   const tilt = kind === 'heavy' || kind === 'knockdown' || kind === 'ko' ? r.range(-0.75, 0.25) : r.range(-0.45, 0.45);
   return _sw.set(d * Math.cos(tilt), Math.sin(tilt), r.range(-0.12, 0.12)).normalize();
@@ -57,20 +59,24 @@ function bladeLine(vfx, p, a, { length = 1, width = 0.06, color, intensity = 2.2
 const ELEMENT_FX = {
   fire(vfx, q, pal, { gy, hs, dir, s = 1 }) {
     const scale = 0.65 + s * 0.35;
-    vfx.fire.emit({ clip: 'fireBurst', pos: [q.x, q.y + 0.3, q.z], size: [2.1 * scale, 2.3 * scale],
-      life: 0.48, core: 1.1, erosion: 0.22, rot: -dir * 0.14 });
-    vfx.fire.emit({ clip: 'embers', pos: [q.x, q.y + 0.4, q.z + 0.03], size: [2.5 * scale, 2.5 * scale],
-      life: 0.6, core: 0.8, grow: 0.3 });
-    if (s >= 1) vfx.fire.emit({ clip: 'smoke', pos: [q.x, q.y + 0.65, q.z - 0.12], size: [1.7, 1.9],
-      delay: 0.13, life: 0.65, vel: [0, 0.6, 0], core: 0, alpha: 0.65, grow: 0.3 });
+    // Independently rising soot behind the small premultiplied combustion tongues.
+    if (s >= 1) vfx.fire.emit({ clip: 'smoke', pos: [q.x + dir*.28, q.y + .38, q.z + .10], size: [1.10, 1.65],
+      delay: .055, fadeIn: .065, life: .50, vel: [dir*.38, .85, 0], core: 0, alpha: .90, grow: .35, spin: -dir*.24 });
+    vfx.fire.emit({ clip: 'fireBurst', pos: [q.x + dir*.22, q.y + .10, q.z + .025], size: [.66 * scale, .88 * scale],
+      life: .19, alpha: .96, core: 0, erosion: 0, grow: .10, radiance: .95, mirror: dir, rot: -dir * .12 });
+    vfx.fire.emit({ clip: 'embers', pos: [q.x, q.y + .3, q.z + .03], size: [1.6 * scale, 1.8 * scale],
+      life: 0.5, core: 0.2, alpha: .65, grow: 0.3 });
     vfx.light(q, { color: pal.mid, intensity: 1.5, distance: 1.6, life: 0.1 });
   },
   storm(vfx, q, pal, { gy, gx, gz, hs, s = 1 }) {
-    vfx.fire.emit({ clip: 'storm', pos: [q.x, q.y + 0.55, q.z], size: [2.4 * s, 3.0 * s], life: 0.32,
-      core: 1.25, erosion: 0.24 });
+    coreGlow(vfx, q, { size: .22 * s, color: '#effcff', tail: '#3b8eff', intensity: 1.3, life: .05, core: .08 });
+    vfx.fire.emit({ clip: 'storm', pos: [q.x, q.y + .65, q.z], size: [3.0 * s, 3.8 * s], life: .26,
+      core: .3, erosion: 0, radiance: 1.15 });
     sparkSpray(vfx, q, _dir.set(0, 1, 0), { n: Math.round(12 * s), speed: [4, 10], cone: 1.2,
       life: [0.1, 0.24], color: [pal.mid, pal.tail], intensity: 1.4, gravity: 5, floor: gy + 0.02 });
-    vfx.light(q, { color: pal.mid, intensity: 3.48, distance: 2.6, life: 0.14 });
+    vfx.shape.emit({ shape: 'glow', mode: 'plane', pos: [gx, gy+.03, gz], size: [2.0*s, 1.5*s],
+      life: .07, color: ['#9ee8ff', '#2966c8'], intensity: 1.0, p0: [2.6,.2] });
+    vfx.light({x:gx,y:gy+.55,z:gz+.20}, { color: '#7bcaff', intensity: 4.2, distance: 2.4, life: .075 });
   },
   earth(vfx, q, pal, { gy, gx, gz, dir, s = 1 }) {
     // Only the full earth spell hit emits stone; physical element accents stay dust-only.
@@ -84,8 +90,8 @@ const ELEMENT_FX = {
     }
     if (s >= 1) {
       crackDecal(vfx, gx, gy, gz, { radius: 0.9, glow: '#658c47', glowIntensity: 0.65, life: 0.8 });
-      dustPuffs(vfx, gx, gy, gz, { n: 7, spread: 0.55, speed: [1, 2], size: [0.18, 0.5], alpha: 0.55 });
-      dustRing(vfx, gx, gy, gz, { radius: 1.1, alpha: 0.5, life: 0.55 });
+      dustPuffs(vfx, gx, gy, gz, { n: 3, spread: 0.42, speed: [1, 2], size: [0.13, 0.32], alpha: 0.45 });
+      dustRing(vfx, gx, gy, gz, { radius: .8, alpha: 0.4, life: 0.36, n: 5, size: [.12,.32], band: false });
     }
     vfx.light(q, { color: '#a1ad63', intensity: 0.65, distance: 1.4, life: 0.08 });
   },
@@ -95,7 +101,7 @@ export default {
   id: 'hit_spark',
   spawn(vfx, o = {}) {
     const r = vfx.rng;
-    const hitPoint = o.point || { x: 0, y: 1, z: 0 };
+    const hitPoint = bodyContact(o);
     const kind = hitKind(o);
     const dir = o.dir || 1;
     const pal = hitPalette(kind, o.attacker, o.element);
@@ -111,11 +117,16 @@ export default {
     const p = thrownContact && t?.pos ? { x: t.pos.x, y: kind === 'throw' ? gy + 0.4 : t.pos.y + (t.height || 1.8) * 0.55, z: t.pos.z } : hitPoint;
     const gx = t ? t.pos.x : p.x, gz = t ? t.pos.z : p.z;
     const sw = swing(vfx, o, kind);
-    const swA = Math.atan2(sw.y, sw.x);
+    const basis = vfx.camBasis();
+    const swA = Math.atan2(sw.dot(basis.up), sw.dot(basis.right));
     _dir.set(dir, 0.15, 0).normalize();
     // Push the effect a touch toward the camera so it sits in front of the victim's silhouette.
     const cb = vfx.camBasis();
-    const q = { x: p.x - cb.fwd.x * 0.72, y: p.y - cb.fwd.y * 0.72, z: p.z - cb.fwd.z * 0.72 };
+    const q = frontContact(p, vfx.game.camera, ['light','heavy','knockdown'].includes(kind) ? 1.15 : .65);
+    // Optional read-only evidence hook; no actor retention in production.
+    vfx.contactProbe?.({ target: t, moveId: o.moveId, point: p, flash: q, kind });
+    // Every unblocked body contact, including enemy knockdowns on heroes, has the same short core.
+    if (kind !== 'block') coreGlow(vfx, q, { size: .18, color: '#fffef2', tail: pal.mid, intensity: 1.2, life: .045, core: .04 });
     // Size from the camera projection, with a world-space ceiling for close inspection.
     // 68px quad yields about 60px of opaque silhouette at 1600x900, before bloom.
     const camera = vfx.game.camera;
@@ -180,14 +191,14 @@ export default {
     const nearGround = p.y - gy < 2.4;
 
     if (kind === 'light') {
-      // An asymmetric authored sweep survives ~95px at the game camera; no symmetric star sticker.
-      const extent = Math.min(1.9, Math.max(1.15, px * 104));
-      vfx.fire.emit({ clip: 'slash', pos: [q.x, q.y, q.z + 0.025], size: [extent, extent * 0.82],
-        rot: swA + (dir < 0 ? Math.PI : 0) - 0.32 * dir, life: 0.19 + hs * 0.3,
-        core: 0.7, erosion: 0.18 });
-      sparkSpray(vfx, q, sw, { n: 8, speed: [7, 14], cone: 0.32, life: [0.08, 0.19],
-        color: [pal.mid, pal.tail], intensity: 1.6, gravity: 8, floor: gy + 0.02, stretch: 0.022 });
-      vfx.light(q, { color: pal.mid, intensity: 1.0, distance: 1.5, life: 0.07 });
+      // Three frames of contact-centred heat, then a moving fragmented sweep. No hitstop hold.
+      const extent = Math.min(2.40, Math.max(1.85, px * 150)) * r.range(.94, 1.06);
+      vfx.fire.emit({ clip: 'slash', pos: [q.x, q.y, q.z], size: [extent, extent * r.range(.72,.88)],
+        skew: r.range(-.30,.30), rot: swA + r.range(-.12,.12), life: .12, core: 0, radiance: .95, erosion: .08, grow: .10, growY: -.12,
+        vel: [sw.x*.8, sw.y*.8, sw.z*.8] });
+      sparkSpray(vfx, q, sw, { n: 9, speed: [6, 13], cone: .55, life: [.05, .10], size: [.025, .006],
+        color: ['#ffd976', pal.tail], intensity: 1.1, gravity: 8, floor: gy + .02, stretch: .020 });
+      vfx.light({x:p.x,y:gy+.75,z:p.z+.48}, { color: '#ffb65a', intensity: 6, distance: 2.6, life: .075 });
       accent(0.35);
       return;
     }
@@ -213,27 +224,47 @@ export default {
       return;
     }
 
-    if (kind === 'heavy') {
+    // Real heavy moves carry knockdown; retain their weight-specific contact at +0.
+    if (kind === 'heavy' || (kind === 'knockdown' && /^heavy/.test(o.moveId || ''))) {
       // Authored blunt burst and broken painted shock rim, with ground dust.
-      coreGlow(vfx, q, { size: 0.45, color: pal.hot, tail: pal.mid, intensity: 1.044, life: 0.08, hold: hs * 0.8, core: 0.1 });
-      vfx.fire.emit({ clip: 'blunt', pos: [q.x, q.y, q.z], size: [2.45, 2.1], life: 0.30, core: 0.8, erosion: 0.28 });
+      vfx.fire.emit({ clip: 'blunt', pos: [q.x, q.y, q.z], size: [r.range(2.55,2.85), r.range(2.0,2.3)], life: .15,
+        skew: r.range(-.34,.34), core: 0, radiance: .98, erosion: .06, grow: .22, growY: -.18, vel: [sw.x*1.4,sw.y*1.4,sw.z*1.4], rot: swA+r.range(-.14,.14) });
       sparkSpray(vfx, q, sw, { n: 14, speed: [8, 15], cone: 0.7, life: [0.12, 0.3], color: [pal.hot, pal.tail], intensity: 2.088, gravity: 11, floor: gy + 0.02 });
+      groundRing(vfx, gx, gy, gz, { radius: 1.75, color: ['#ffe6a0', '#e57525'], intensity: 1.35, life: .14, thick: [.08, .025], breakup: .35 });
+      vfx.shape.emit({ shape: 'glow', mode: 'plane', pos: [gx, gy + .035, gz], size: [3.2, 2.8], life: .065, color: ['#ffc063', '#f47d20'], intensity: 1.5, p0: [2.6, .2] });
       if (nearGround) {
         dustRing(vfx, gx, gy, gz, { radius: 1.4, alpha: 0.7, life: 0.8 });
       }
       embers(vfx, q, { n: 5, dir, color: [pal.hot, pal.tail] });
-      vfx.light(q, { color: pal.mid, intensity: 2.03, distance: 2, life: 0.1 });
+      vfx.light({x:p.x,y:gy+.65,z:p.z+.18}, { color: '#ffd478', intensity: 6, distance: 2.6, life: .05 });
       accent(0.55);
       return;
     }
 
     if (kind === 'knockdown') {
-      // Descending hot stroke, eroded orange jets and painted dust/chunks at the base.
-      coreGlow(vfx, q, { size: 0.5, color: pal.hot, tail: pal.mid, intensity: 1.044, life: 0.09, hold: hs * 0.8, core: 0.1 });
-      vfx.fire.emit({ clip: 'knockdown', pos: [q.x, q.y - 0.15, q.z], size: [2.8, 3.0], life: 0.36, core: 0.35, erosion: 0.38 });
-      sparkSpray(vfx, q, sw, { n: 20, speed: [9, 18], cone: 0.6, life: [0.12, 0.32], color: [pal.hot, pal.tail], intensity: 2.32, gravity: 12, floor: gy + 0.02 });
-      if (nearGround) { dustPuffs(vfx, gx, gy, gz, { n: 8, dir, bias: 0.6, speed: [1, 3], size: [0.25, 0.8], alpha: 0.6 }); }
-      vfx.light(q, { color: pal.mid, intensity: 2.61, distance: 2, life: 0.1 });
+      // The ranged light-string finisher keeps a short blade-direction contact before its floor slam.
+      if (o.moveId === 'close_finisher') {
+        // Foot contact needs a hot core even when the body is small and the kick floors it.
+        vfx.fire.emit({ clip: 'blunt', pos: [q.x,q.y,q.z], size: [1.25,1.05], life: .10,
+          core: 0, radiance: .95, erosion: .06, rot: swA+r.range(-.12,.12), mirror: dir });
+      } else if (o.moveId === 'light_3') {
+        vfx.fire.emit({ clip: 'slash', pos: [q.x, q.y, q.z + .025], size: [2.1, 1.5], life: .12,
+          rot: swA, vel: [sw.x, sw.y, sw.z], grow: .20, growY: -.12, core: 0, radiance: .95, erosion: .08 });
+      } else {
+        vfx.fire.emit({ clip: 'blunt', pos: [q.x,q.y,q.z], size: [1.8,1.6], life: .12,
+          core: 0, radiance: .95, erosion: .08, rot: swA });
+      }
+      // Low, wide dust-led body slam rooted at the victim's feet.
+      const ground = { x: gx, y: gy + .18, z: gz + .22 };
+      coreGlow(vfx, ground, { size: .65, color: pal.hot, tail: pal.mid, intensity: 1.1, life: .05, core: .1 });
+      vfx.fire.emit({ clip: 'knockdown', pos: [gx, gy + .48, q.z], size: [3.8, 1.4], life: .40,
+        core: 0, erosion: .15, grow: .35, growY: .1, soft: .08, floor: gy });
+      groundRing(vfx, gx, gy, gz, { radius: 1.9, color: [pal.mid, pal.tail], intensity: .8, life: .26, breakup: .75 });
+      dustRing(vfx, gx, gy, gz, { radius: 1.7, alpha: .8, life: .6, stretchX: 1.4, size: [.2, .65], n: 12 });
+      dustPuffs(vfx, gx, gy, gz, { n: 8, dir, bias: .7, speed: [1.8, 3.5], up: [.05, .3], size: [.25, .7], alpha: .7 });
+      sparkSpray(vfx, ground, _dir.set(dir, .12, 0).normalize(), { n: 9, speed: [7, 13], cone: .7,
+        life: [.07, .17], color: [pal.mid, pal.tail], intensity: 1.4, gravity: 18, floor: gy + .02 });
+      vfx.light(ground, { color: pal.mid, intensity: 2.6, distance: 2, life: .07 });
       accent(0.55);
       return;
     }

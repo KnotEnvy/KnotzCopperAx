@@ -232,3 +232,188 @@ not a model defect, but consider a rim light in tools/viewer.html for future her
   re-exported weapon_dawn / weapon_dusk (2010 tris each, geometry unchanged). In-game still at 2.6 m (stage 1,
   progress/shots/anim-movesets/c2r1/rim-drama/face_2.5_on.png + face_2.5_head.png): the hair cap and braid are one
   continuous shell, no holes; the previous GLB is kept at progress/tmp/c2r1/hero_seraphine_r7_backup.glb.
+
+## Wave C2 r1 — head + hair rebuild (iter 8; board r6 FAIL 5.75: moulded-clay face, swim-cap hair, neck cords)
+- References used: docs/refs/c2/heroes/seraphine_head.png (face/hair target) and seraphine_full.png (outfit read; its
+  heeled boots ignored). Approach chosen (justification): the "moulded clay" read came from the DESIGN of the SDF
+  (every form a wide-k ellipsoid blend: no planes, no lid/lip/jaw edges, a pin nose), not from meshing — a hand-coded
+  polygon base mesh would reproduce the same forms with worse topology and no artist to retopo it, and the hi->lo
+  normal bake keeps 1 mm edges at the 3 mm game mesh. So the head is still an SDF but built as a PLANAR BLOCK-IN
+  (`sera_head`, rewritten): cranium with flattened temples, forehead / mid-face / lower-face planes, a tapered jaw
+  chain with a tight blend (real chin-to-ear edge), zygomatic arches + a shallow plane change below, firm forward
+  chin, a long straight projecting nose (tip 12 mm further forward than r7), big almond eyes (eye_r 16 mm, ~17 x 37
+  mm aperture) with a thick upper lid plate + crease and a thin lower rim at k ~1 mm, natural lips with a crisp
+  vermilion line, painted brows peaking at two thirds, a slim ONE-column neck (no sternocleidomastoid cords at all,
+  no larynx) + a suprasternal fill. War paint = ONE red-ochre stripe across both cheekbones and the nose bridge
+  (dry-brushed edges via fbm in a Func paint prim); the C1 eye-socket ember mask and the claw scars are gone.
+- Hair (different technique, own file only): the groom_swept fused cap is gone. `hair_design` now places ~23
+  DESIGNED lock masses (LOCKS_LOW: 12 entries mirrored, roots on a ring from under the circlet (el 25) round the
+  sides to the nape; LOCKS_UP: 4 mirrored big clumps riding 5 mm higher over the crown/sides), each `_lock_path`:
+  slerp from its root direction to a low gather (az 180, el -22) riding scalp_radius + a bump that peaks at the
+  crown/back (sleek at the hairline), with its own lateral S bow; widths alternate 30-54 mm so neighbours shingle;
+  clump_sculpt k_mass 1.5 mm (valleys stay), root_thick 0.55 / root_frac 0.10 (roots dive under the circlet). Two
+  ROUND temple tendrils per side (7.8 x 5.2 mm and 6.2 x 4.6 mm, S-curved, skin-hugging) frame the face — round
+  tubes, not the r5 flat flaps. Braid chunkier (r 30 -> 16 mm, period 82 mm, lobe amplitude 0.6) rooted in a gather
+  sphere (r 27 mm) under the leather wrap. Circlet: flat 2.2 x 4 mm band + an 8-ray sun disc with a dome (no garnet).
+  Hair paint `p_hair`: per-lock value AND roughness (0.57-0.67) variation, low-amplitude strand streaks continuous
+  along each lock, a narrower Kajiya sheen broken by the streaks, shaded roots / edges / valleys.
+- Iteration loop (no Blender slot): progress/tmp/c2r1/diag.py = C1's numpy ray-marcher + paint channels + eye/iris
+  colouring (~2-3 min a view, 3-4 views in parallel). Previews: base_y* (r7), h1_y* (head v1, no hair), v2..v5_y*
+  (head + hair v2..v5). v2 -> v5 fixed: stripe height, pinched nose root (wider dorsum walls, nasojugal fill), gaunt
+  cheek crease (hollow k 30 mm, jaw k 25 mm), pointed chin (21 mm wide, 2 mm forward), muzzle 1.5 mm back, angry
+  brows, too much front hair volume (bump peaks at t 0.58), parallel-sausage profile (side/back roots raised, gather
+  lowered to el -22 so every lock sweeps DOWN-back), mohawk centre lock (upper layer has no centre lock), string-thin
+  tendrils (chunkier + S-wave), lower lid raised (open_dn 7.0 mm) so the iris is not ringed by sclera.
+- Budget plan: --head-tris 9900 --body-tris 18500 --hair-tris 6100 (hands 2 x 1150, kilt 3000 -> <= 30000); the
+  face cannot be protected from the final whole-mesh decimate (regions decimate first, then the global pass), so the
+  head simply gets more of the body budget and the hair (fewer, bigger locks) less.
+- [ckpt c2r1-1] fast build #1 queued (both slots held by Enemy Art); r7 GLB + textures backed up in
+  progress/tmp/c2r1/backup_r7/. Capture plan: progress/tmp/c2r1/caps.sh (face 0/35/90, close 35, full 35/180,
+  stage-1 in-game, select screen) + panel.mjs (reference thirds vs our face crops).
+- [ckpt c2r1-2] fast build #1 (148 s, 29836 tris, stretch bad 0, validate ALL OK; shots
+  progress/shots/hero-seraphine/c2/fast1/{face_0,face_35,face_90,close_35,full_35,full_180,ingame,select}, 0 errors,
+  RTX 5070). The textured game render exposed what the clay loop hid: (1) a ring crease every lock segment — the
+  lib clump_sculpt tubes are hard-min Chains (k 0) and my bowed paths bend ~10 deg per joint; (2) round 22-26 mm
+  locks in two layers = a sausage pile under the game key light; (3) the circlet floats off the temples (band rides
+  the thick side hair); (4) the stripe baked dark brown (128,20,18 on skin), the lips dull; (5) the cheek hollow +
+  deep sockets read gaunt under the harsh key; (6) mouth small/pursed, chin pointed again after decimation.
+  v6: own `lock_sculpt` (Chain k 4 mm per tube = ring-free; hi detail = 3 fused sub-strands per lock for strand
+  grooves in the normal bake, lo = one flat tube), ONE shingled layer of flat wide locks 44-56 x 16-18 mm (+ 4 crown
+  locks 4 mm higher), smaller bulge, circlet dips 4 deg over the temples, cheek hollow removed, sockets 1 mm
+  shallower, lash thinner, mouth 4 mm wider (lips + paint), chin 24 mm, stripe (176,54,38) dry-brushed (p_skin:
+  horizontal thin-paint streaks + worn mask), lips (176,84,76). In-game 3/4 scenario progress/tmp/c2r1/ingame_face.mjs
+  (drama cam yaw; first run framed her back — yaw sign flipped, warm 3500 so the stage card is gone).
+- [ckpt c2r1-3] fast build #2 (144 s, 29856 tris, bad 0, validate OK; shots progress/shots/hero-seraphine/c2/fast2/*,
+  in-game 3/4 ingame_face/{close_cam,close_34,face_34,face_front}). Rings gone, but the hi sub-strand grooves bake
+  as ribbed noise, the 4 crown locks still pile at the front, and the pipeline's AO-in-albedo (0.75/0.45) turns every
+  concavity into a dark smudge (cheek hollow line, philtrum, nostrils, mouth corners) = gaunt under the game key.
+  v7: smooth single-tube locks, k_mass 2 mm (hard shingle creases ARE the strand read), no crown layer, temple hair
+  pads under the circlet (the lib cap's hairline plane leaves the temples bare = the floating-band gap), fuller
+  convex cheek pad (22 mm) + smaller cheekbone, shallower philtrum / nostrils / corner pits, lips (166,66,62), stripe
+  (170,46,30) at 0.78-1.0, warmer auburn, composite AO tint 0.60/0.35.
+- [ckpt c2r1-4] fast build #3 (v7; 152 s, 29856 tris, bad 0, validate OK; progress/shots/hero-seraphine/c2/fast3/* +
+  ref_vs_ours.png = reference thirds over our face_0/35/90 crops). Hair smoother and the AO smudges lighter, but
+  (a) smin chains BULGE k/4 at every joint (polynomial smin of two cones sharing an endpoint = a 0.75 mm ring per
+  segment -> the ribbed-croissant read); (b) vs the reference our lower face is ~5 mm too long (mouth far from the
+  nose, tall chin), the mouth too narrow (41 vs ~55 mm), brows blocky, the band sits on the brows with no forehead
+  showing, hair volume too tight. v8/v9: mouth up 4 mm + chin/jaw ends up 4 mm, mouth 56 mm wide with fuller lips
+  (lower lip then trimmed), eye_r 16.6 mm, brows thinner + 2 mm higher, circlet el 32 (mid-forehead) with lock
+  roots at el 29-34 behind it + scalp cap front_z 0.078, bulge 9-13 mm peaking at t 0.47, skin warmer tan
+  (226,152,112); lock chains back to HARD min with 56 segments (~2 deg per joint, no bulge), centre lock bulge 4 mm
+  (no crest over the sun disc).
+- [ckpt c2r1-5] fast builds #4 (v8/v9) and #5 (v10): #4's wide flat locks with an early bulge baked as a smooth cap
+  with two front "horns" (progress/shots/hero-seraphine/c2/fast4/ref_vs_ours.png); #5 went back to #1's ROUND clump
+  geometry (40-46 x 23-26 mm, 12 mirrored lower locks + a 3-pair crown layer 8 mm up) with every fix since: dense
+  hard-min chains (no rings), roots buried behind the raised circlet, alternating +6 mm lifts (shingle steps), bulge
+  peaking at the back -- fast5/ref_vs_ours.png: distinct shingled clumps in all three views, circlet seated over the
+  hair, braid chunky; face proportions now match the reference (short upper lip, 56 mm mouth, forehead showing).
+  Remaining at close-up: baked AO still darkens the upper lip / jaw line a little. v11 (release): lip paint covers the
+  whole upper lip, composite AO tint 0.50/0.30, jaw blend 30 mm, cheek pad 21 x 14 x 23 mm, stripe (178,50,34) at
+  0.85-1.0. ONE release build: `--no-weapon --head-tris 9900 --body-tris 18500 --hair-tris 6100`
+  (blender/out/seraphine_c2r1_release.log).
+- [ckpt c2r1-6 DONE] RELEASE build (799 s on CUDA, both slots contended): 29840 tris (body 18500 incl. head 9900,
+  hands 2 x 1150, kilt 2966, hair 6074), 3 x 2048 webp, stretch QA bad 0 on all 7 poses, atlas coverage 40.6 %,
+  `node tools/validate-glb.mjs public/assets/models/hero_seraphine.glb` ALL OK (height 1.790 m). Evidence (RTX 5070,
+  0 page/console errors on all 12 captures): progress/shots/hero-seraphine/c2/rel/{face_0,face_35,face_90,close_35,
+  full_35,full_180,ingame,select}/shot.png, in-game 3/4 close-ups rel/ingame_face/{close_cam,close_34,face_34,
+  face_front}.png (+ *_head.png crops), reference panel rel/ref_vs_ours.png (reference thirds over our crops; for
+  these notes -- the board does not see the reference unless the orchestrator adds it).
+- What the release shows vs r7: hair = ~27 distinct shingled clump masses sweeping diagonally into a low gather
+  and a chunky 3-strand braid (no shell, no rings, no white rims), two round tendrils per temple, a sun-disc circlet
+  seated mid-forehead over the hair; face = planar block-in with a real jaw edge, projecting straight nose, big
+  lidded eyes, 56 mm mouth with a crisp lip line, slim one-column neck, cheekbone stripe; in-game (stage 1 game cam
+  and the 9.2 m close cam) she reads as a copper-haired blade-dancer with a readable braid.
+- KNOWN (close-up only): the baked AO still darkens the upper lip / philtrum into a faint "moustache" shadow and the
+  brows + lash paint give a stern read at yaw 0; the lock roots behind the circlet still show as a row of rounded
+  ends in face_0; the band spans a small gap at the temples; hair colour bakes a touch pink-brown under the game
+  grade (palette already pushed to 130/40/10). Not in scope this round: alpha hair cards (the game has no
+  alpha-tested skinned material yet; sculpted round tendrils were used instead), the full-body outfit pass
+  (seraphine_full.png: bodice shape, sash tails, wrapped flat boots -- unchanged from r7).
+- Next if re-iterated: bake the lips/philtrum with their own AO mask (or paint the upper lip 1 mm higher and
+  lighten the lip-line AO), soften the brow paint 15 %, bury the front lock roots under a thin swept "fringe" band
+  behind the circlet, outfit pass against seraphine_full.png, and hair cards once the runtime has an alpha-test
+  character material.
+
+## Wave C2 r2 (base-mesh head) — iter 9; orchestrator r8 review: bead eyes, moustache AO, blocky jaw, turban of sausage clumps
+- Decision (orchestrator): six rounds of SDF-primitive faces hit their ceiling -> the head now starts from a professional
+  CC0 base mesh. Source: Blender Foundation **Human Base Meshes bundle v1.4.1** (CC0 1.0), downloaded from
+  https://www.blender.org/download/demo-files/ (direct file
+  https://download.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip, 50 643 039 bytes)
+  into ~/kca-assets/human-base-meshes/ (NOT in the repo; see docs/ASSET_SOURCES.md). The .blend is only ever opened
+  with --factory-startup, auto-run of scripts disabled, and ONLY the mesh datablock `GEO-body_female_realistic` is
+  appended (no objects / materials / node groups / text).
+- Pipeline (new file blender/seraphine_basemesh.py; blender/lib/npview.py = a tiny numpy mesh viewer):
+  `export` (inside Blender) appends the female realistic body, evaluates Catmull-Clark level 2 (61 k head+neck verts
+  after the cut) and writes ~/kca-assets/human-base-meshes/export/GEO-body_female_realistic.npz with the sculpt face
+  sets; `fit` (numpy + scipy, scratch venv ~/kca-assets/venv, NO Blender slot, ~1 s) keeps the head + neck (z > 1.335
+  in base coords), scales it 0.92 into Seraphine's head frame (eye centres on the old SDF head's eye line), finds
+  landmarks from the face sets (eye-socket spheres, ears, nose tip, chin, lip line, mouth width) and deforms it with
+  smooth proportional moves toward docs/refs/c2/heroes/seraphine_head.png: eyes + lids scaled 1.24 about their centres,
+  outer canthi up 2 mm, zygomatics out 5 mm, chin forward / down 2.5 mm, gonial angles in 3 mm, alae 0.93, lips fuller,
+  neck xy 0.90 below the chin, brow ridge back 1 mm. Then a signed-distance GRID (cKDTree nearest surface samples +
+  exact point-triangle distance in a narrow band, sign from the interpolated vertex normal, inside / outside labels
+  cleaned by connected components -> the base mesh's inner mouth bag is filled) is written to
+  blender/out/seraphine_head_sdf_<mm>.npz (1.2 mm 21 MB / 0.8 mm 70 MB; the build regenerates it when missing).
+  `GridPrim` in build_hero_seraphine.py samples it trilinearly as an ordinary SDF primitive (outside the box the value
+  grows with the distance to the box), cut by a half-space at NECK_CUT z 1.525 and unioned (k 10 mm) into the SDF body:
+  the base neck is hidden inside the slim one-column SDF neck below the weld, the SDF neck is hidden inside the base
+  neck above it -> no seam. Eyeballs = separate sclera spheres (r from the fitted socket) + cornea bulge, material
+  'eye' (p_eye: white sclera, amber-brown iris (150,94,38) -- the r8 green is gone -- dark pupil, roughness 0.07 =
+  catch-light from the game key; NEW additive `lid_shadow` x-param in lib shaders.p_eye, default 0, darkens the upper
+  part of the ball under the lid). Lash / brow / lip / blush / stripe paints are placed from the fitted landmarks.
+  The rest of the body, hands, kilt, rig, weights and animations are the r1 ones (same budget flags).
+- Hair (own file, different design): r1's 27 round clumps converging on one nape point = the "turban". r2: ten wide
+  lock masses per side (LOCKS) + three crown locks that SWEEP BACK from the hairline: front locks over the crown,
+  side / nape locks diagonally down-back, every lock ending tucked under a FRENCH PLAIT that runs down the centre-back
+  of the scalp (seraphine_hair_back.png) and continues as the thick free three-strand braid; strand grooves in the hi
+  bake source come from `StrandChain` (shallow 0.45 mm grooves along each lock, period 5 mm) instead of r1's fused
+  sub-strands; dense hard-min chains (no joint rings); two round temple tendrils per side; sun-disc circlet on the hair.
+- [ckpt c2r2-1] fast build #1 (previous agent, 130 s, 29850 tris, stretch bad 0, validate ALL OK; shots
+  progress/shots/hero-seraphine/c2/r2fast1/*, ref_vs_ours.png, in-game ingame_face/*): the FACE is a real human
+  face next to the reference (lidded almond eyes, straight nose, natural lips, firm chin, slim neck, no moustache
+  shadow, no blocky jaw) -- the base-mesh approach works. Remaining: (1) iris still green (palette), eyes a touch
+  small and lashless / staring; (2) brows arched + high; (3) a black line along the mouth closure (the base mesh's
+  deep lip slit bakes as cavity AO); (4) hair = a mushroom helmet (22 mm locks + 12 mm bulge + 9 mm cap = 45 mm of
+  hair over the skull) with the side locks running horizontally to the plait = pumpkin rings in profile, the plait
+  buried between them; (5) temple pads read as striped discs stuck on the temples; (6) the tendrils hung across the
+  eye in profile.
+- v3 (this agent): eye_scale 1.24 (+6 %), amber iris, heavier upper lash, lid_shadow 0.55; brows flatter / thinner /
+  3 mm lower; lip slit filled by a morphological closing (grey dilation - r, only the shortfall beyond the lattice
+  error, only in a box round the mouth: 12 k cells, max 1.1 mm at 0.8 mm) -> fast builds now use the 0.8 mm grid too;
+  cheek_out 5 mm, jaw_in 3 mm, chin down 2.5 mm (narrower lower face); hair: cap 6 mm, locks 14-17 mm thick, bulge
+  halved, lift 6 mm, shingle steps 3 mm, k_mass 1.0 mm (sharper valleys), root_thick 0.45, side / nape lock targets
+  10-16 deg lower on the plait line (diagonal sweep), plait starts at el 55 behind the crown riding 0.45 r, temple pads
+  smaller and 10 mm higher / 14 mm further back, tendrils 25 mm further back (beside the cheekbone / in front of the
+  ear). numpy previews progress/tmp/c2r2/diag/v4_*.png (hair volume now hugs the skull, plait reads on the back).
+- [ckpt c2r2-2] fast build #2 (v3; 111 s, 29792 tris, stretch bad 0, validate ALL OK, 0 page / console errors, RTX
+  5070 on all 10 captures; progress/shots/hero-seraphine/c2/r2fast2/* + ref_vs_ours.png): amber lidded eyes, flatter
+  brows, no moustache, the hair hugs the skull. Still: a dark line along the mouth closure (the 1.6 mm fill was too
+  shallow), a ribbed band of bare scalp cap between the side locks and the ear in profile (lock roots too high), the
+  plait a thin rope on a smooth ball from behind, tendrils thin. v4 (release): lip_close 2.4 mm (18 k cells, max 1.9
+  mm), side / nape lock roots 5-6 deg lower (cover the cap to the ear line), French plait r 26 mm / period 75 mm (the
+  dominant form on the back), tendrils 9.0 x 6.2 mm; HEAD_MM 0.8 for every build + preview. numpy check
+  progress/tmp/c2r2/diag/v5_y35.png / v5_y90.png.
+- [ckpt c2r2-3 RELEASE] ONE release build (v4; `--no-weapon --head-tris 9900 --body-tris 18500 --hair-tris 6100`,
+  blender/out/seraphine_c2r2_release.log, 368 s on CUDA after a ~10 min slot wait): 29816 tris (body 18462 incl. head
+  9900, hands 2 x 1150, kilt 2966, hair 6088), 3 x 2048 textures, atlas coverage 41.2 %, stretch QA bad 0 on all 7
+  poses, `node tools/validate-glb.mjs public/assets/models/hero_seraphine.glb` ALL OK (height 1.771 m -- the fitted
+  crown sits 19 mm lower than the r1 SDF cranium; DESIGN says 1.76). Rig, weights, sockets and every animation clip
+  are untouched (same lib skinning). The fast-build-#2 GLB is kept at progress/tmp/c2r2/hero_seraphine_fast2_backup.glb,
+  the r1 release at progress/tmp/c2r1/backup_r7/ (r7) -- r1's own release GLB was overwritten by the previous agent's
+  fast build #1 and is only in git (HEAD).
+- Release read (progress/shots/hero-seraphine/c2/r2rel/ref_vs_ours.png = reference thirds over our face_0/35/90
+  crops): next to the reference the face is finally a FACE -- big lidded almond eyes with white sclera / amber iris /
+  dark pupil, a flat natural brow, straight nose with modelled alae, natural lips without the upper-lip shadow or the
+  black closure line, defined cheekbones, firm chin, slim neck; the hair is a compact swept-back mass of wide locks
+  with a readable French plait on the crown / back and the thick braid, circlet seated on the hair, two tendrils beside
+  each cheek. KNOWN (close-up): a thin bare band of the scalp cap (hair material on the body) still shows above the ear
+  in strict profile; the StrandChain grooves bake as fine horizontal ribbing on the locks at 2.6 m; the lower face is a
+  touch wide / soft compared with the reference's longer jaw; tendrils are thin dark tubes under the game key.
+- Next if re-iterated: lower the az 90-122 lock roots another 5 deg or paint the cap under them as a smooth dark base
+  (no strand streaks); groove amplitude 0.45 -> 0.25 mm; jaw_in 4 mm + chin_down 4 mm in the fit; alpha-tested hair
+  cards for the tendrils once characterLook has an alphaTest path; the outfit pass against seraphine_full.png.
+- Evidence (all 10 release captures on the RTX 5070, 0 page / console errors; progress/tmp/c2r2/caps.sh r2rel):
+  progress/shots/hero-seraphine/c2/r2rel/{face_0,face_35,face_90,face_180,close_35,full_35,full_180,ingame,select}/
+  shot.png, in-game 3/4 close-ups r2rel/ingame_face/{close_cam,close_34,face_34,face_front}.png (+ *_head.png crops),
+  reference panel r2rel/ref_vs_ours.png. Scratch (ignored): progress/tmp/c2r2/ (fit / diag / patch scripts, fast-build
+  backups, numpy previews). All own processes exited (Blender + capture chains); no server started; no commit.

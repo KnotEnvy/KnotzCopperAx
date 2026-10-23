@@ -429,6 +429,19 @@ export default {
         { f: 48, pose: torso({ pelvis: -12, yaw: -8, pitch: 10, look: 0.3, hp: 14 }), hips: [0, -0.03, 0], ...ST_WIDE, wpn: W([0.18, 1.04, 0.32], dir(0, 88), [0.7, 0, 0.7]), handL: [0.3, -0.22, -0.52] },
       ],
     },
+    // select_stand (C2 r2, hero-weapons; src/ui/select3d.js plays it when it exists, else idle): the select camera sits
+    // almost on the character's forward axis (char-space dir ≈ [0.96, 0.17, 0.2]), so the idle guard showed Grudgebrand
+    // as a thin diagonal. Here the greatsword is PRESENTED across the chest, both hands on the hilt, the flat to the camera.
+    select_stand: {
+      frames: 150, loop: true, plant: 1, breathe: 1, grip: 0, tags: ['idle'],
+      keys: [
+        // (across the chest the blade guard / two-hand lock pulled it vertical over the belly; one-handed at arm's length
+        // on his right it stays put: a full 1 m slab, flat to the camera, the left fist on the hip)
+        { f: 0, pose: torso({ pelvis: -8, yaw: 4, pitch: 3, look: 0.5 }), hips: [0, -0.06, 0], ...ST_WIDE, wpn: W([0.2, -0.34, 0.74], dir(-20, 78), [0.96, 0.17, 0.2]), handL: [0.18, -0.46, -0.32] },
+        { f: 75, pose: torso({ pelvis: -8, yaw: 5, pitch: 2, look: 0.5 }), hips: [0, -0.075, 0], ...ST_WIDE, wpn: W([0.2, -0.36, 0.74], dir(-20, 79), [0.96, 0.17, 0.2]), handL: [0.18, -0.47, -0.32] },
+        { f: 150, pose: torso({ pelvis: -8, yaw: 4, pitch: 3, look: 0.5 }), hips: [0, -0.06, 0], ...ST_WIDE, wpn: W([0.2, -0.34, 0.74], dir(-20, 78), [0.96, 0.17, 0.2]), handL: [0.18, -0.46, -0.32] },
+      ],
+    },
     // magic: Brann drives Grudgebrand into the earth (castPeak) — the spell erupts from the blade
     magic_cast: {
       frames: 50, grip: 1,

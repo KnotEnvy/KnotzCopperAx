@@ -43,6 +43,37 @@ export default {
         k(160),
       ],
     },
+    // C2 r12 reveal (board r11: "the reveal plays with his back/side to the camera, helmet face, witchfire hand and axe
+    // never shown"). intro_rise: he comes up out of the bone pile from a deep crouch, the claw dragging off the floor,
+    // into his stance. intro_reveal: chest and helm come UP (face to the heroes), the witchfire claw thrusts out at
+    // head height on the camera side, the axe lifts off the shoulder so the crescent stands clear above the helm; a
+    // tremor through the roar, then he sinks back into the hunched stance. _morvane.js turns him 3/4 to the camera.
+    intro_rise: {
+      frames: 66, plant: 1, grip: 0,
+      keys: [
+        k(0, { pose: T(-26, -8), hips: [-0.12, -0.46, 0], wpn: W([0.22, -0.1, 0.42], dir(186, 34), [0.766, 0.643, 0]), handL: [0.55, -0.95, -0.2] }),
+        k(26, { ease: 'out', pose: T(-12, -4), hips: [-0.1, -0.32, 0], wpn: AXE(-0.06), handL: [0.66, -0.55, -0.16] }),
+        k(66, { ease: 'inOut' }),
+      ],
+    },
+    intro_reveal: {
+      frames: 66, plant: 1, grip: 0,
+      keys: [
+        k(0),
+        k(12, { ease: 'out', pose: torso({ pelvis: -10, yaw: 4, pitch: -6, look: 1, hp: 12, pelvisPitch: -2 }), hips: [-0.05, -0.12, 0],
+          wpn: W([0.24, 0.3, 0.36], dir(184, 66), [0.766, 0.643, 0]), handL: [0.92, 0.32, -0.3] }),
+        k(16, { pose: torso({ pelvis: -10, yaw: 4, pitch: -4, look: 1, hp: 14, pelvisPitch: -2 }), hips: [-0.05, -0.12, 0],
+          wpn: W([0.24, 0.32, 0.36], dir(184, 68), [0.766, 0.643, 0]), handL: [0.95, 0.36, -0.32] }),
+        k(22, { pose: torso({ pelvis: -10, yaw: 6, pitch: -7, look: 1, hp: 11, pelvisPitch: -2 }), hips: [-0.05, -0.13, 0],
+          wpn: W([0.24, 0.29, 0.36], dir(184, 66), [0.766, 0.643, 0]), handL: [0.93, 0.31, -0.29] }),
+        k(28, { pose: torso({ pelvis: -10, yaw: 3, pitch: -4, look: 1, hp: 14, pelvisPitch: -2 }), hips: [-0.05, -0.12, 0],
+          wpn: W([0.24, 0.32, 0.36], dir(184, 68), [0.766, 0.643, 0]), handL: [0.96, 0.35, -0.32] }),
+        k(40, { pose: torso({ pelvis: -10, yaw: 5, pitch: -6, look: 1, hp: 12, pelvisPitch: -2 }), hips: [-0.05, -0.12, 0],
+          wpn: W([0.24, 0.3, 0.36], dir(184, 67), [0.766, 0.643, 0]), handL: [0.94, 0.33, -0.3] }),
+        k(66, { ease: 'inOut' }),
+      ],
+      events: [{ f: 12, name: 'roar' }],
+    },
     walk: { duration: 0.95, loop: true, grip: 0, keys: walk, events: [{ n: 0.02, name: 'footstep', foot: 'L' }, { n: 0.52, name: 'footstep', foot: 'R' }] },
     run: { duration: 0.74, loop: true, grip: 0, keys: run, events: [{ n: 0.02, name: 'footstep', foot: 'L' }, { n: 0.52, name: 'footstep', foot: 'R' }] },
   },

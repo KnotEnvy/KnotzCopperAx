@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { fxSystem, bonePile, snakeSwarm, serpentCoils, cape, captives, arenaCracks, copperAxImpale, WITCH } from './_fx.js';
 import { reportError } from '../../core/log.js';
+import { revealCam, introStandoff } from './_camera.js';
 
 const envHook = (game) => {
   const env = game.levels && game.levels.env;
@@ -18,28 +19,79 @@ const envHook = (game) => {
   return null;
 };
 
-// C2 r1 (ref morvane.png: "green witchfire in the off hand"; his new stance holds that claw forward): a small witchfire
-// flame on the left hand while he stands / stalks — the shared pooled VFX (shape glow + flame, add sparks; prewarmed), no new
-// programs; off during attacks, reactions, intro, defeat. &witchhand=0 disables.
+// C2 r1 (ref morvane.png: "green witchfire in the off hand"; his stance holds that claw forward). C2 r12 (board r11: "a
+// soft vertical green smear / shapeless additive blob — needs flame tongues and hot core falloff"): rebuilt on the
+// shared authored fire library (src/vfx/fireLib.js, the VfxSystem's FirePool = one existing instanced draw): three
+// looping 'flame' flipbook tongues, green-tinted (the authored hot bed → mint core, the red tongues → acid green with
+// yellow tips), additive, rooted ON the claw and leaning off it against his motion, + a small palm glow and rising
+// sparks on the pooled shape/add emitters. Live while he stands / stalks and through the intro reveal; the tongues are
+// taken out of the pool (not hidden) whenever he attacks, reacts or dies. &witchhand=0 disables. 0 new programs.
 const WH_OFF = typeof location !== 'undefined' && /[?&]witchhand=0/.test(location.search);
 const _wh = { v: null };
-function witchHand(b) {
+// dz: the pool soft-fades against the depth behind it over 0.2 m — rooted flush on the gauntlet the armour behind ate
+// them (a green haze), so the quads sit ~0.4 m toward the lens (a few px of parallax off-centre at game distance)
+const TONGUES = [   // [dx along facing, dy, dz toward camera, w, h, cycle s, phase, mirror, lean]
+  [0.10, 0.02, 0.42, 0.21, 0.56, 0.62, 0.0, 1, -0.10],   // narrow + tall: the authored flame bed is wide (read as a
+  [0.0, 0.0, 0.48, 0.16, 0.44, 0.53, 0.37, -1, 0.16],    //  sideways streak at the fist) — squeezed, the tongues lead
+  [0.18, -0.02, 0.36, 0.14, 0.38, 0.47, 0.71, 1, 0.26],
+];
+const GREEN = [0.14, 1.85, 0.7];   // the authored red tongue edges stayed orange-red at r 0.3
+function dropTongues(b) {
+  const L = b._whT; if (!L) return;
+  const pool = b.game.vfx && b.game.vfx.fire;
+  if (pool) for (const o of L) { const i = pool.items.indexOf(o); if (i >= 0) pool.items.splice(i, 1); }
+  b._whT = null;
+}
+function witchHand(b, force = false) {
   const g = b.game, v = g.vfx;
-  if (WH_OFF || !v || !v.shape || !v.add || !b.alive || b.defeated || !b.introDone || !b.fsm.is('idle', 'walk', 'run', 'pause', 'puppet')) return;   // puppet = showcase plinth / lineup
-  const t = g.tick;
-  if (t % 2) return;
+  const on = !WH_OFF && v && v.shape && v.add && b.alive && !b.defeated && b.view.visible !== false
+    && (force || (b.introDone && b.fsm.is('idle', 'walk', 'run', 'pause', 'puppet')));   // puppet = showcase plinth / lineup
+  if (!on) { dropTongues(b); return; }
   const hand = b._hand || (b._hand = b.modelRoot && b.modelRoot.getObjectByName('hand_L'));
   if (!hand) return;
   const p = _wh.v || (_wh.v = hand.position.clone());
   hand.getWorldPosition(p);
-  const k = 0.85 + 0.15 * Math.sin(t * 0.21) * Math.sin(t * 0.077), fx0 = p.x + b.facing * 0.1;
-  if (t % 4 === 0) v.shape.emit({ shape: 'glow', pos: [fx0, p.y + 0.06, p.z], size: [0.75 * k, 0.75 * k], life: 0.14, color: [WITCH.hot, WITCH.mid], intensity: 1.5, alpha: [0.8, 0] });
-  v.shape.emit({ shape: 'flame', pos: [fx0, p.y + 0.16, p.z], vel: [0, 0.5, 0], size: [0.26 * k, 0.5 * k], life: 0.2, color: [WITCH.core, WITCH.mid], intensity: 2.6, rot: (Math.random() - 0.5) * 0.4 });
-  if (t % 6 === 0) v.add.emit({ pos: [fx0, p.y + 0.12, p.z], vel: [(Math.random() - 0.5) * 0.5, 1.0 + Math.random() * 0.8, (Math.random() - 0.5) * 0.4], life: 0.5, size: [0.08, 0.012], color: [WITCH.hot, WITCH.tail], intensity: 3.5, shape: 'spark', stretch: 0.02, gravity: -1.5, drag: 1.5 });
+  const vx = b._whP ? (p.x - b._whP.x) * 60 : 0, vy = b._whP ? (p.y - b._whP.y) * 60 : 0;   // claw velocity (m/s)
+  (b._whP || (b._whP = p.clone())).copy(p);
+  const t = g.tick, f = b.facing || 1;
+  const k = 0.88 + 0.12 * Math.sin(t * 0.21) * Math.sin(t * 0.077);
+  // flame tongues (shared fire pool): keep the 3 looping items, re-root them on the claw every tick
+  const pool = v.fire;
+  if (pool) {
+    if (b._whT && b._whT.some((o) => pool.items.indexOf(o) < 0)) b._whT = null;   // pool cleared (stage change / reset)
+    if (!b._whT) {
+      b._whT = [];
+      for (const T of TONGUES) {
+        const o = pool.emit({ clip: 'flame', loop: true, life: T[5], phase: T[6], size: [T[3], T[4]], additive: true, core: 1.6, mirror: T[7], pos: [p.x, p.y, p.z] });
+        if (!o) break;
+        o.tint = [...GREEN];
+        b._whT.push(o);
+      }
+    }
+    const lean = Math.max(-0.5, Math.min(0.5, -vx * 0.12));   // the tongues trail his motion
+    for (let i = 0; i < b._whT.length; i++) {
+      const o = b._whT[i], T = TONGUES[i];
+      const fl = 0.9 + 0.1 * Math.sin(t * (0.31 + i * 0.07) + i * 2.1);
+      o.size[0] = T[3] * k; o.size[1] = T[4] * k * fl * (1 + Math.max(0, -vy) * 0.08);
+      o.pos[0] = p.x + f * T[0]; o.pos[1] = p.y + T[1] + o.size[1] * 0.36; o.pos[2] = p.z + T[2];
+      o.rot = (T[8] * -f) + lean; o.vel[0] = o.vel[1] = o.vel[2] = 0;
+    }
+  }
+  if (t % 2) return;
+  const fx0 = p.x + f * 0.1;
+  // palm glow: small and tight (was a 0.75 m soft disc — the "smear")
+  if (t % 4 === 0) v.shape.emit({ shape: 'glow', pos: [fx0, p.y + 0.03, p.z + 0.4], size: [0.3 * k, 0.28 * k], life: 0.14, color: [WITCH.hot, WITCH.mid], intensity: 0.8, alpha: [0.6, 0] });
+  if (t % 6 === 0) v.add.emit({ pos: [fx0 + (Math.random() - 0.5) * 0.12, p.y + 0.26, p.z + 0.42], vel: [(Math.random() - 0.5) * 0.5 - vx * 0.2, 1.1 + Math.random() * 0.9, (Math.random() - 0.5) * 0.4], life: 0.55, size: [0.07, 0.012], color: [WITCH.hot, WITCH.tail], intensity: 3.5, shape: 'spark', stretch: 0.02, gravity: -1.5, drag: 1.5 });
 }
+
+// C2 r12 reveal camera: _camera.js revealCam (boss + both heroes framed, 24° lens, orbit toward the heroes' side).
+const REVEAL_OFF = typeof location !== 'undefined' && /[?&]bossreveal=0/.test(location.search);
+const REVEAL_YAW = 0.66;   // body cheat toward the camera during the reveal (rad; fight value 0.32)
+function standoff(b, t) { if (!REVEAL_OFF) introStandoff(b, t, 3.4); }
 
 export function morvaneScript() {
   let fx = null, pile = null, swarm = null, coils = null, capeFx = null, capt = null, cracks = null, cam = null;
+  let cheat0 = 0.32;
   let introT = -1, coilGrow = 0, coilTarget = 0, strike = 0, dissolve = 0, veins = 0;
   const S = {
     hiddenIntro: true,   // he rises from the pile at t 92 (_Boss bossIntro keeps him hidden from the first frame)
@@ -80,25 +132,33 @@ export function morvaneScript() {
       introT = t;
       const H = b.height;
       if (t === 1) {
-        if (g.cameraRig && g.cameraRig.drama) cam = g.cameraRig.drama({ focus: b, distance: 9, height: 2.7, fov: 30, lookHeight: H * 0.5, in: 0.5, hold: null, priority: 4 });
+        // C2 r12 (board r11: back/side to the camera behind the name card, heroes half-cropped, a 5.4 m camera snap
+        // from punch(0.6)): a reveal camera that frames him AND both heroes (revealCam), a slight orbit toward the
+        // heroes' side, and he turns 3/4 to the camera while he rises — face, claw and axe all read before the card.
+        cam = REVEAL_OFF ? (g.cameraRig && g.cameraRig.drama ? g.cameraRig.drama({ focus: b, distance: 9, height: 2.7, fov: 30, lookHeight: H * 0.5, in: 0.5, hold: null, priority: 4 }) : null) : revealCam(b, { yaw: 12 });
+        cheat0 = b.cheatYaw;
         swarm = snakeSwarm(fx, { x: b.pos.x, y: H * 0.88, z: b.pos.z }, { n: 20, radius: 3.6 });
         if (g.audio && g.audio.play) g.audio.play('roar', { volume: 0.5, pitch: 0.6 });
       }
+      if (cam && cam.tick) cam.tick(t);
+      standoff(b, t);
       if (t > 1 && t < 110 && t % 3 === 0 && g.vfx && g.vfx.alpha) g.vfx.alpha.emit({ pos: [b.pos.x + (Math.random() - 0.5) * 3, 0.3, b.pos.z + (Math.random() - 0.5) * 1.5], vel: [0, 0.6, 0], life: 2.2, size: [0.8, 2.2], color: ['#0c1a10', '#0c1a10'], alpha: [0.55, 0], drag: 0.8 });
       if (t === 92) {
         b.view.visible = true; if (b.modelRoot) b.modelRoot.position.y = -H * 0.9;
-        b.play('getup', { restart: true, fade: 0, duration: 1.1, fallback: ['idle'] });
+        b.play('intro_rise', { restart: true, fade: 0, fallback: ['getup', 'idle'] });
         b.flash(WITCH.hot, 30, 1.6);
         if (g.vfx && g.vfx.shape) { g.vfx.shape.emit({ shape: 'ring', pos: [b.pos.x, H * 0.85, b.pos.z + 0.3], size: [2.4, 2.4], life: 0.5, color: [WITCH.core, WITCH.mid], intensity: 4, grow: [0.3, 1.2] }); g.vfx.shape.emit({ shape: 'glow', pos: [b.pos.x, H * 0.85, b.pos.z + 0.3], size: [1.3, 1.3], life: 0.4, color: [WITCH.hot, WITCH.mid], intensity: 3 }); }
       }
       if (t >= 92 && t <= 140 && b.modelRoot) { const k = (t - 92) / 48; b.modelRoot.position.y = -H * 0.9 * (1 - (1 - (1 - k) ** 3)); b.view.visible = true; }
       if (t < 92) b.view.visible = false;
+      // the turn: profile (cheatYaw 0.32 rad) → 3/4 front while he rises, settled before the reveal pose and the card
+      if (t >= 96 && t <= 140 && !REVEAL_OFF) { const k = (t - 96) / 44; b.cheatYaw = cheat0 + (REVEAL_YAW - cheat0) * k * k * (3 - 2 * k); }
       if (t === 118 && swarm) { swarm.dispose(); swarm = null; }
+      if (t === 138) b.play('intro_reveal', { restart: true, fade: 0.12, fallback: ['taunt', 'idle'] });
       if (t === 150) {
-        b.play('taunt', { restart: true, fade: 0.1, fallback: ['idle'] });
         b.announce();
-        if (g.cameraRig && g.cameraRig.shake) g.cameraRig.shake(0.55);
-        if (g.cameraRig && g.cameraRig.punch) g.cameraRig.punch(0.6, 10);
+        if (g.cameraRig && g.cameraRig.shake) g.cameraRig.shake(0.45);
+        if (g.cameraRig && g.cameraRig.punch) g.cameraRig.punch(0.045, 14);   // was 0.6: a 5.4 m one-frame dolly snap
       }
       if (t >= 215) { if (b.modelRoot) b.modelRoot.position.y = 0; if (cam) { cam.release(); cam = null; } return true; }
       return false;
@@ -136,7 +196,8 @@ export function morvaneScript() {
     onPhase(b, phase) { if (phase >= 2 && b.brain && b.brain.onPhase) b.brain.onPhase(phase); },
     update(b) {
       if (fx) fx.update();
-      witchHand(b);
+      witchHand(b, b.fsm.is('bossIntro') && introT >= 112);
+      if (b.introDone && b.cheatYaw > cheat0 + 1e-4) b.cheatYaw = Math.max(cheat0, b.cheatYaw - 0.012);   // back to the fight's profile cheat over ~0.4 s
       if (cracks) cracks.update();
       if (b.attack && b.moveId === 'lunge') strike = Math.min(1, strike + 0.12); else strike = Math.max(0, strike - 0.06);
     },
@@ -164,11 +225,12 @@ export function morvaneScript() {
       b.flash('#ff9a50', 40, 2);
       // unravel into snakes + witchfire smoke
       swarm = snakeSwarm(fx, { x: b.pos.x, y: b.height * 0.6, z: b.pos.z }, { n: 16, radius: 4.2 });
+      const sy0 = b.modelRoot ? b.modelRoot.scale.y : 1;   // C2 r12: own height scale (bodyScale makes x ≠ y)
       for (let i = 0; i <= 110; i++) {
         const k = i / 110;
         dissolve = k;
         if (swarm) swarm.update(1 - k, g.time);
-        if (b.modelRoot) { b.modelRoot.scale.y = Math.max(0.02, b.modelRoot.scale.x * (1 - k * 0.98)); b.modelRoot.position.y = -k * 0.3; }
+        if (b.modelRoot) { b.modelRoot.scale.y = Math.max(0.02, sy0 * (1 - k * 0.98)); b.modelRoot.position.y = -k * 0.3; }
         if (i % 3 === 0 && g.vfx && g.vfx.alpha) g.vfx.alpha.emit({ pos: [b.pos.x + (Math.random() - 0.5) * 1.6, 0.3 + Math.random() * b.height * (1 - k), b.pos.z], vel: [0, 1.2, 0], life: 1.8, size: [0.7, 1.8], color: ['#0c1a10', '#0c1a10'], alpha: [0.6, 0], drag: 0.8 });
         if (i % 2 === 0 && g.vfx && g.vfx.add) g.vfx.add.emit({ pos: [b.pos.x + (Math.random() - 0.5), Math.random() * b.height * (1 - k), b.pos.z], vel: [0, 2.5, 0], life: 0.8, size: [0.09, 0.01], color: [WITCH.core, WITCH.mid], intensity: 5 });
         await g.wait(1);
@@ -183,6 +245,7 @@ export function morvaneScript() {
       await g.wait(lowered ? 220 : 60);
     },
     dispose(b) {
+      dropTongues(b);
       if (cam) { cam.release(); cam = null; }
       if (b.brain && b.brain.dispose) b.brain.dispose();
       if (fx) fx.dispose();

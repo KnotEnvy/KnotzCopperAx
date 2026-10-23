@@ -34,9 +34,11 @@ def _profile(n_half, fuller_w, fuller_d, bevel=0.12):
 
 
 def blade_mesh(name, z0, length, width_fn, thick_fn, n_half=9, stations=None, fuller=(0.0, 0.7, 0.22, 0.45),
-               tip_frac=0.12):
+               tip_frac=0.12, bevel=0.12):
     """Sweep a closed blade section along +Z from z0. width_fn(s)/thick_fn(s) give full width/thickness at
-    s in [0,1] (0 = base, 1 = tip). fuller = (s_start, s_end, half-width fraction, depth fraction)."""
+    s in [0,1] (0 = base, 1 = tip). fuller = (s_start, s_end, half-width fraction, depth fraction).
+    bevel = fraction of the half-width taken by the steeper edge bevel (C2 hero weapons use ~0.25-0.3 for a bold,
+    readable bevel plane; default 0.12 = the original narrow secondary bevel)."""
     if stations is None:
         stations = np.concatenate([np.linspace(0, 1 - tip_frac, 14), np.linspace(1 - tip_frac, 1, 5)[1:]])
     stations = np.asarray(stations, float)
@@ -47,7 +49,7 @@ def blade_mesh(name, z0, length, width_fn, thick_fn, n_half=9, stations=None, fu
     for s in stations[:-1]:
         # fuller fades in/out smoothly
         fade = np.clip((s - fs0) / 0.04, 0, 1) * np.clip((fs1 - s) / 0.08, 0, 1)
-        xs, ys = _profile(n_half, fw, fd * fade)
+        xs, ys = _profile(n_half, fw, fd * fade, bevel=bevel)
         w, t = width_fn(s) * 0.5, thick_fn(s) * 0.5
         ring = []
         # +Y face from edge(+x) to edge(-x), then -Y face back (closed loop, edge vertices shared)
@@ -150,3 +152,28 @@ def nick_edges(ob, coords, seed=3, n=7, depth=0.004, width=0.012, length=1.0, s_
         w = np.clip(1 - dd / width, 0, 1) ** 1.5 * edge * (np.sign(u) == side) * ((np.abs(u) - 0.8) / 0.2)
         V[:, 0] -= side * depth * rng.uniform(0.5, 1.0) * w
     meshutil.set_verts(ob, V)
+
+
+def notch_edges(ob, coords, notches, length):
+    """Deliberate silhouette notches (C2 hero weapons): notches = [(s_centre, side +1|-1, depth m, half-width m)].
+    A V-shaped bite into one cutting edge; the whole edge zone (|u| > 0.55) follows so the bevel stays coherent.
+    Apply the SAME list to the HI and the LO blade (put LO stations at s_c and s_c +- half-width/length so the
+    bite survives in the game mesh, not only in the normal map)."""
+    V = meshutil.get_verts(ob)
+    s, u = coords[:, 0], coords[:, 1]
+    zone = np.clip((np.abs(u) - 0.55) / 0.45, 0, 1)
+    for (sc, side, depth, hw) in notches:
+        dd = np.abs(s - sc) * length
+        w = np.clip(1.0 - dd / hw, 0, 1) * zone * (np.sign(u) == side)
+        V[:, 0] -= side * depth * w
+    meshutil.set_verts(ob, V)
+
+
+def notch_stations(base, notches, length, frac=0.9):
+    """Merge notch key stations (s_c - hw, s_c, s_c + hw) into a station array (sorted, unique, inside [0, 1])."""
+    st = list(np.asarray(base, float))
+    for (sc, _side, _depth, hw) in notches:
+        d = hw / length
+        st += [sc - d, sc, sc + d]
+    st = np.unique(np.clip(np.array(st), 0.0, 1.0))
+    return st
