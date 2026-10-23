@@ -2,11 +2,11 @@
   "id": "shared-fire-library",
   "title": "Shared authored fire library",
   "wave": "C2",
-  "status": "critic",
-  "iter": 2,
-  "score": 6.33,
+  "status": "building",
+  "iter": 3,
+  "score": 6.67,
   "verdict": "FAIL",
-  "gap": "Board C2 r1 (Astra 6.67 / Opus 6.33 / Muse 6.3; blind below Absolum campfire + Smite 2): big step up from cards, campfire light integration strongest (ground pool, rim on stones/pot). Gaps: campfire = row of separate parallel tongue cards (picket fence), dark red outlines, no merged white-yellow base core, silhouette barely changes frame to frame; magic-fire hit contact = flat hard-edged comic starburst, then a soft grey-beige disc held ~6 frames with no billow/curling smoke (two styles); smoke near-invisible; embers sparse uniform flecks.",
+  "gap": "Board C2 r2 (Astra 7.3 / Opus 6.5 / Muse 6.5; up from 6.33; lighting_render 8): campfire now a fused mass with hot root, visible smoke, varied embers, strong light integration. Unanimous gap: the MAGIC-FIRE HIT - a flat luminous ring around an opaque grey/grey-green centre with pale glyph-like erosion marks, snapping from full burst to grey soot in ~2 frames (clipcheck spike 8.86x), no rolling-soot phase; needs a hot white-yellow core at frames 1-2, asymmetric flame lobes cooling to orange/red over 4-6 frames while translucent dark soot curls rise and linger ~300-500 ms. Also: roof flames = isolated pale-based tufts stuck on the thatch (no local glow/smoke); campfire envelope too constant, smoke a straight column, tongues soft at 2x.",
   "note": "Fused reshaping fire; refined hot root fixes pale roof caps;camp clip clean;S1/S5 8.71/9.48ms,0newprograms",
   "shots": [
     "progress/shots/shared-fire-library/r2/camp-root-final/frame_0000.png",
@@ -30,8 +30,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r1 (Astra 6.67 / Opus 6.33 / Muse 6.3; blind below Absolum campfire + Smite 2): big step up from cards, campfire light integration strongest (ground pool, rim on stones/pot). Gaps: campfire = row of separate parallel tongue cards (picket fence), dark red outlines, no merged white-yellow base core, silhouette barely changes frame to frame; magic-fire hit contact = flat hard-edged comic starburst, then a soft grey-beige disc held ~6 frames with no billow/curling smoke (two styles); smoke near-invisible; embers sparse uniform flecks.",
       "shot": "progress/shots/shared-fire-library/r1b/atlas-preview.png"
+    },
+    {
+      "t": "2026-10-23T05:01:41.477Z",
+      "iter": 2,
+      "score": 6.67,
+      "verdict": "FAIL",
+      "gap": "Board C2 r2 (Astra 7.3 / Opus 6.5 / Muse 6.5; up from 6.33; lighting_render 8): campfire now a fused mass with hot root, visible smoke, varied embers, strong light integration. Unanimous gap: the MAGIC-FIRE HIT - a flat luminous ring around an opaque grey/grey-green centre with pale glyph-like erosion marks, snapping from full burst to grey soot in ~2 frames (clipcheck spike 8.86x), no rolling-soot phase; needs a hot white-yellow core at frames 1-2, asymmetric flame lobes cooling to orange/red over 4-6 frames while translucent dark soot curls rise and linger ~300-500 ms. Also: roof flames = isolated pale-based tufts stuck on the thatch (no local glow/smoke); campfire envelope too constant, smoke a straight column, tongues soft at 2x.",
+      "shot": "progress/shots/shared-fire-library/r2/camp-root-final/frame_0000.png"
     }
   ],
   "created": "2026-10-23T03:32:36.466Z",
-  "updated": "2026-10-23T04:49:07.770Z"
+  "updated": "2026-10-23T05:02:22.248Z"
 }

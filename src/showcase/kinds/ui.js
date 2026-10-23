@@ -45,7 +45,7 @@ export default {
       if (id === 'gameover') ui.card('YOUR LEGEND ENDS HERE', 'GAME OVER', 999, { big: true });
       if (id === 'demo') ui.demo(true);
       if (id === 'pause') await ui.show('pause', {});
-      if (id === 'tally') { const run = sampleRun(1); await ui.show('tally', { rec: run.stages[0], players: [0, 1], t0: Number(p('t', 0)), onDone() {} }); }
+      if (id === 'tally') { const run = sampleRun(Number(p('stage', 1))); await ui.show('tally', { rec: run.stages[run.stages.length - 1], players: [0, 1], t0: Number(p('t', 0)), onDone() {} }); }
       if (id === 'hud') {
         game.bus.emit('combo', { player: 0, count: 14, rank: 'B', multiplier: 1.5 });
         game.bus.emit('combo', { player: 1, count: 52, rank: 'KNOT', multiplier: 3 });

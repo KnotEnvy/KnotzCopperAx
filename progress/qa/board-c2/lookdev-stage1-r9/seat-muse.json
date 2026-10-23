@@ -1,0 +1,41 @@
+{
+ "seat": "muse",
+ "item": "lookdev-stage1",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 7.0,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "Golden-Axe-era pixel still: readable fighters and roaring hut fire, but flat planes and dithered flame blobs."
+  },
+  "B": {
+   "score": 9,
+   "note": "Trine-5-grade dusk square: layered volumetric light, rich materials, composed depth."
+  },
+  "C": {
+   "score": 7,
+   "note": "Readable lane and fighters, warm dusk mood and ember drift, but flatter ground, chunkier thatch, smaller pasted-on flames."
+  }
+ },
+ "blind_result": "ours (C) below modern ref (B), above retro ref (A)",
+ "largest_gap": "Fighting-belt ground across screen-1/2/3 is a smooth overbright mud wash with sparse isolated grass cross-quads and flat pebble decals (lone dark tufts on pink mud, no clumping, no AO seating); fixed = belt exposure back under its old ceiling plus dense clumped verge tufts, char/pebble/stone scatter with contact grounding, so the foreground stops reading as an empty lit floor.",
+ "secondary_notes": [
+  "Roof flames = flat billboard tongues with hard alpha edges and detached round white bokeh glow dots floating off-surface; seat flames on the ember rims with soft falloff, no detached discs.",
+  "Thatch strands = combed painted streaks with coarse bundle parting; vary strand direction per bundle, fray torn edges.",
+  "Foundation stones faceted uniform blobs with dark seams and identical albedo; vary silhouette/scale, add ash staining and fire kiss."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/lookdev-stage1-r9/crop-verge-lane-2x.png",
+  "progress/qa/board-c2/lookdev-stage1-r9/hut/hut-close.png",
+  "progress/qa/board-c2/lookdev-stage1-r9/crop-stone-cluster-2x.png"
+ ]
+}

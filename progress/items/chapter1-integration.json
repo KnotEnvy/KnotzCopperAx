@@ -3,12 +3,13 @@
   "title": "Chapter 1 end-to-end: encounters, flow, full playthrough",
   "wave": "C",
   "status": "critic",
-  "iter": 4,
+  "iter": 5,
   "score": 8,
   "verdict": "FAIL",
   "gap": "C2 wrap: 1P + 2P full Chapter 1 complete (title->ending->ranking->title), 0 softlocks, 0 errors, realtime medians 16.7 ms, boss appearances longtask-free in all 5 stages. Remaining: S3 boss entrance ~0.85 s GPU stall; light-budget relink warning; strict-arcade 1P run not yet done (QA credits used).",
-  "note": "C2 wrap QA: 8/10",
+  "note": "C2 r1: strict-arcade 1P reaches S5 (GAME OVER, 0 errors); QA-credit 1P complete to ending/ranking; no light-budget warning; S3 boss entrance stall fixed; 5 softlocks (last foe at lock edge) routed to Combat/AI",
   "shots": [
+    "progress/shots/perf-1650/c2r1b/bi_s3_trace/end.png",
     "progress/qa/perf-c1/cardwipe/after_mask/card_0100.png",
     "progress/shots/chapter1-integration/critic2/2p/stage1/f_016.png",
     "progress/shots/chapter1-integration/r12/1p/stage5/sheet.png",
@@ -45,5 +46,5 @@
     }
   ],
   "created": "2026-09-27T04:40:38.722Z",
-  "updated": "2026-10-23T03:30:38.128Z"
+  "updated": "2026-10-23T04:54:20.994Z"
 }

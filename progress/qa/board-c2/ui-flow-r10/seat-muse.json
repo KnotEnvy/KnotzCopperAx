@@ -1,0 +1,42 @@
+{
+ "seat": "muse",
+ "item": "ui-flow",
+ "round": 10,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 8,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.5,
+ "blind_tiles": {
+  "A": {
+   "score": 8,
+   "note": "Atmospheric torchlit 3D champion-select stage with rich hero cards and glowing braziers; bone masses slightly muddy."
+  },
+  "B": {
+   "score": 6,
+   "note": "Iconic retro pixel select; far below the modern bar."
+  },
+  "C": {
+   "score": 9,
+   "note": "Crisp modern skill-menu UI with strong painted illustration."
+  }
+ },
+ "blind_result": "A (ours) above B (Golden Axe) but below C (Absolum) - fails blind parity",
+ "largest_gap": "Title Serpent Throne cobra heads still read as cartoon clip-art against their textured bodies: glowing sticker-oval eyes with no sockets, flat red gum mouths, pasted white fangs, wire-thin tongues, and a paper-cutout orange axe leaning on the door. Fixed = sculpted cobra skulls with eye sockets and glow falloff, textured mouth interiors, thicker forked tongues, and a solid 3D axe relic catching the witchfire light.",
+ "secondary_notes": [
+  "Select hand bone surface reads as polished grey marble, not aged ivory-brown bone; carpals pebble-like lumps.",
+  "Seraphine washes out under the centre spotlight (torso near-white) while Brann and Gorrim hold their values; rebalance her key light or costume albedo.",
+  "Tally leaks internal math as flavour text ('Rating starts at 70 pts...'); replace with a world-flavoured line."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/ui-flow-r10/crops/title_throne_2x.png",
+  "progress/qa/board-c2/ui-flow-r10/crops/hand_select_2x.png",
+  "progress/qa/board-c2/ui-flow-r10/bothready/both_ready_a.png",
+  "progress/qa/board-c2/ui-flow-r10/tally5/tally_stage5.png"
+ ]
+}

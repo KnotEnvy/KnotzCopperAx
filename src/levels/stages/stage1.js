@@ -6,17 +6,21 @@
 import * as THREE from 'three';
 import * as M from '../../render/materials.js';
 import { createFireKit } from '../../render/fire.js';
+import { preloadFireLibrary, FirePool } from '../../vfx/fireLib.js';
 import { createAmbient } from '../../render/particles.js';
 import { createShafts } from '../../render/shafts.js';
 import { createGrass, grassPushers } from '../../render/foliage.js';
 import { buildTerrain, terrainH, ROAD } from './stage1/terrain.js';
 import { buildHut } from './stage1/huts.js';
+import { loadStage1Kit } from './stage1/kit.js';
 import { buildPalisade, PALISADE_Z } from './stage1/palisade.js';
 import { treeGeometry, plantTrees } from './stage1/trees.js';
 import { scatterRocks, buildWoodProps } from './stage1/props.js';
 import { buildDistant } from './stage1/distant.js';
 import { buildCrows } from './stage1/crows.js';
-import { finishStubble, finishVillageFire, finishThatch, finishStone } from './stage1/surfaceFinish.js';
+import { buildForeground } from './stage1/foreground.js';
+import { groundZones } from './stage1/groundZones.js';
+import { finishStubble } from './stage1/surfaceFinish.js';
 import { rngFrom, fbm2 } from './stage1/geo.js';
 
 const FRAMING = { height: 3.9, lookHeight: 1.6, distance: 13.8 };
@@ -59,26 +63,35 @@ export default {
     const { game, group } = ctx;
     const q = ctx.quality || {};
     const rng = rngFrom(1234);
+    const villageKit = await loadStage1Kit(game);
     if (game.cameraRig && game.cameraRig.setFraming) game.cameraRig.setFraming(FRAMING);
 
     const mats = {
       wood: M.wood({ color: '#3e3129', color2: '#5e4c3e', charColor: '#120e0d', emberIntensity: 2.4, char: 0.12 }),
-      daub: M.daub({ color: '#6e5e4c', color2: '#8a7662', soot: '#1e1916' }),
-      thatch: M.thatch({ color: '#6e5c40', color2: '#8e7a54', burnt: '#191411', emberIntensity: 1.7 }),
       bark: M.bark({ color: '#2a221e', color2: '#4a3e36', charColor: '#120e0d' }),
-      rock: M.rock({ color: '#4e4844', color2: '#6a625a', top: '#5a5438', topAmount: 0.55, bump: 0.35 }),
+      rock: villageKit.material,
     };
-    finishThatch(mats.thatch); finishStone(mats.rock);
+    await preloadFireLibrary();
+    const villageFire = new FirePool({ capacity: 96, name: 's1AuthoredFire' });
+    group.add(villageFire.mesh);
     const fx = createFireKit({ quality: q });
+    // Centre-anchored flipbooks: keep the painted flame roots on the Blender rim.
+    // All near-village flames share this draw; smoke/sparks keep their existing kit.
+    fx.flame = (pos, o = {}) => {
+      const height = o.height || 1.4, width = o.width || height * .6;
+      villageFire.emit({ clip: 'flame', pos: [pos[0], pos[1] + height * .36 - .08, pos[2]],
+        size: [width * 1.10, height * 1.12], life: .72 + (o.seed || 0) * .55,
+        loop: true, phase: o.seed || 0, core: .27, alpha: .90, rooted: true, tint: '#ffc078',
+        soft: height * .32, floor: pos[1] - height * .06 });
+    };
     const farFx = createFireKit({ quality: q, fog: false, colors: { smokeCool: '#4a3246', smokeDark: '#23141d', smokeWarm: '#ff6a30' } });
     const lightSpots = [];
 
-    buildTerrain(ctx, HUTS);
     buildDistant(ctx, farFx);
 
     // ---- huts
     for (const h of HUTS) {
-      const r = buildHut({ ...h, y: terrainH(h.x, h.z) - 0.04, mats });
+      const r = buildHut({ ...h, y: terrainH(h.x, h.z) - 0.04, mats, kit: villageKit });
       group.add(r.group);
       for (const f of r.flames) fx.flame(f.p.toArray(), { height: f.h, width: f.w ?? f.h * .6, intensity: f.I, seed: f.seed, speed: f.speed, layers: false, heat: false, soot: false });
       for (const s of r.smoke) fx.smoke(s.p.toArray(), s);
@@ -117,8 +130,23 @@ export default {
     for (let i = 0; i < 22; i++) { const x = -20 + rng.next() * 100, z = 3.9 + rng.next() * 4; addRock(x, z, 0.18 + rng.next() * 0.35, { sy: 0.85 }); }
     for (let i = 0; i < 16; i++) { const x = -10 + rng.next() * 80, z = rng.next() < 0.5 ? -2.9 - rng.next() * 0.6 : 2.9 + rng.next() * 0.6; addRock(x, z, 0.1 + rng.next() * 0.16, { sy: 0.85 }); }
     for (let i = 0; i < 30; i++) { const x = -60 + rng.next() * 180, z = -24 - rng.next() * 40; addRock(x, z, 0.8 + rng.next() * 2.2); }
-    scatterRocks(ctx, mats.rock, rocks);
+    for (const [cx,cz,size] of [[-1.8,4.5,.68],[11.5,4.6,.56],[24.4,4.7,.74],[38.5,4.6,.62],[52.5,4.4,.7],[9,-5.7,.8],[31,-5.9,.9],[47,-5.6,.78]]) {
+      addRock(cx,cz,cz>0?size*.70:size,{sy:.8});
+      for(let i=0;i<5;i++) {
+        const angle=rng.next()*Math.PI*2, radius=.45+rng.next()*.95;
+        addRock(cx+Math.cos(angle)*radius,cz+Math.sin(angle)*radius*.55,.10+rng.next()*.20,{sy:.7});
+      }
+    }
+    // Physical gravel in drift margins, clustered with the same authored zones.
+    for (let i=0;i<380;i++) {
+      const x=-12+rng.next()*85, z=2.9+rng.next()*3.3, zone=groundZones(x,z);
+      if(rng.next()>zone.char*.6+zone.ash*.42) continue;
+      addRock(x,z,.045+rng.next()*.11,{sy:.45+rng.next()*.7});
+    }
+    buildTerrain(ctx, HUTS, rocks);
+    scatterRocks(ctx, mats.rock, rocks, villageKit);
     buildWoodProps(ctx, mats, fx, rocks, HUTS);
+    buildForeground(ctx);
 
     // ---- grass: dense field behind the belt, sparse tufts on the verges, a foreground band at the frame bottom
     const roadHalf = ROAD.halfWidth - 0.4;
@@ -139,25 +167,25 @@ export default {
     // clumps that let the charred bank + debris read, and ~60% fewer blades to shade near the camera.
     // Short burnt stalks need less world-space wind: the full bend pushes their
     // tips below the terrain, leaving jagged strips where the ground clips them.
-    const fgDensity = (x, z) => density(x, z) * (0.25 + 0.75 * Math.max(0, fbm2(x * 0.22, z * 0.3, 41, 2) * 2 - 0.7));
-    group.add(createGrass(rng, { x0: -34, x1: 96, z0: 3.4, z1: 6.4, density: 2.0, densityFn: fgDensity, y: terrainH, quality: q, height: [0.10, 0.38], width: 0.095, blades: 3, wind: 0.12, receiveShadow: false,
-      base: '#211c1a', tip: '#958571', dry: '#a07d54', tints: ['#ffffff', '#e0dcd8', '#d8d0c8', '#c0c4cc', '#a8a4a8'] }));
+    const fgDensity = (x,z) => groundZones(x,z).clump;
+    group.add(createGrass(rng, { x0: -34, x1: 96, z0: 2.9, z1: 7.5, density: 20, densityFn: fgDensity, y: terrainH, quality: q, height: [0.22, 0.72], width: 0.052, blades: 5, wind: 0.10, receiveShadow: false,
+      base: '#18191d', tip: '#8d8870', dry: '#9c8965', tints: ['#ffffff', '#d3ccae', '#a5aaa3', '#bd9673', '#717c75'] }));
     group.add(createGrass(rng, { x0: -60, x1: 130, z0: -44, z1: -17, density: 0.9, chunk: 32, densityFn: (x, z) => (Math.abs(z - PALISADE_Z(x)) < 1 ? 0 : 0.9), y: terrainH, quality: q, height: [0.6, 1.2], blades: 7, width: 0.075, receiveShadow: false,
       base: '#2a261c', tip: '#8a7644', dry: '#a08a5a' }));
 
     // ---- fire, smoke, sparks, far fires
     for (const child of group.children) if (child.name === 'grass') finishStubble(child);
-    const fxObj = fx.build(); finishVillageFire(fxObj); if (fxObj) group.add(fxObj);
+    const fxObj = fx.build(); if (fxObj) group.add(fxObj);
     const farObj = farFx.build(); if (farObj) group.add(farObj);
 
     // ---- light shafts slanting down from the sun side through the smoke
     const shafts = [];
-    for (let x = -24; x < 96; x += 7 + rng.next() * 6) shafts.push({ pos: [x, 9 + rng.next() * 2.5, -20 - rng.next() * 7], length: 15 + rng.next() * 6, width: 1.2 + rng.next() * 2.2, intensity: 0.6 + rng.next() * 0.6, seed: rng.next() });
-    const sh = createShafts(shafts, { dir: [-0.42, -0.55, 0.72], color: '#ffb068', intensity: 0.75, quality: q });
+    for (let x = -24; x < 96; x += 7 + rng.next() * 6) shafts.push({ pos: [x, 9 + rng.next() * 2.5, -20 - rng.next() * 7], length: 15 + rng.next() * 6, width: 2.4 + rng.next() * 2.4, intensity: 0.4 + rng.next() * 0.35, seed: rng.next() });
+    const sh = createShafts(shafts, { dir: [-0.42, -0.55, 0.72], color: '#e4a67e', intensity: 0.32, fade: 0.018, quality: q });
     if (sh) group.add(sh);
 
     // ---- ambient embers + ash around the camera
-    const embers = createAmbient({ kind: 'ember', count: 420, box: [36, 7, 16], offset: [2, 0.1, -3], quality: q, velocity: [0.9, 0.7, 0.05], size: 0.13, intensity: 6 });
+    const embers = createAmbient({ kind: 'ember', count: 280, box: [36, 7, 16], offset: [2, 0.1, -3], quality: q, velocity: [0.9, 0.7, 0.05], size: 0.08, intensity: 4.5 });
     const ash = createAmbient({ kind: 'ash', count: 420, box: [36, 9, 18], offset: [2, 0, -3], quality: q, color: '#8a8084', color2: '#3a3238', size: 0.05, intensity: 0.7 });
     group.add(embers.object, ash.object);
 
@@ -181,6 +209,7 @@ export default {
       const cam = game.cameraRig;
       const fxX = cam ? cam.focus.x : 0;
       lt += dt;
+      villageFire.update(dt);
       // nearest two fire spots to the camera focus
       const sorted = lightSpots.slice().sort((a, b) => Math.abs(a.x - fxX) - Math.abs(b.x - fxX));
       lights.forEach((l, i) => {
@@ -206,6 +235,7 @@ export default {
       update,
       groundAt: (x, z) => terrainH(x, z),
       dispose() {
+        villageFire.dispose();
         if (game.cameraRig && game.cameraRig.resetFraming) game.cameraRig.resetFraming();
         for (const v of grassPushers.value) v.set(0, 0, 0, 0);
       },

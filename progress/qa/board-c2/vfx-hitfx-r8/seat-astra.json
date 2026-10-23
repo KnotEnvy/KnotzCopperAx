@@ -1,0 +1,41 @@
+{
+ "seat": "astra",
+ "item": "vfx-hitfx",
+ "round": 8,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.5,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.5,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Strong contact core, directional energy, coherent glow."
+  },
+  "B": {
+   "score": 8,
+   "note": "Crisp, layered impact shapes."
+  },
+  "C": {
+   "score": 6,
+   "note": "Fight readable, but the contact effect is subdued and contributes little impact at this scale."
+  }
+ },
+ "blind_result": "C is ours, below A (SoR4) and B (TMNT).",
+ "largest_gap": "The opening light-hit flash still reads as a separate star-shaped object beside the victim rather than a rupture at weapon/body contact: its brightest centre sits in the gap left of the marauder's abdomen. Anchor the white-hot core to the visible struck surface and make the outward streaks originate there; the first contact frame at 1600x900 must identify the struck body location, then the directional breakup already shown in the chain strip.",
+ "secondary_notes": [
+  "Chain strip shows meaningful improvement: bursts fragment into streaks, light_3 differs; light layers expire by 132 ms.",
+  "Heavy has a ground ring and lit victim but is still a dense regular starburst, central silhouette similar through 99 ms; needs asymmetric expansion.",
+  "Knockdown: clean red ellipse more legible than the dust; storm branches very similar across samples."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/vfx-hitfx-r8/brawl-stage2/contact_1_light_1.png",
+  "progress/qa/board-c2/vfx-hitfx-r8/crops/light_brawl_contact_2x.png",
+  "progress/qa/board-c2/vfx-hitfx-r8/brawl-stage2/chain_33ms_strip.png"
+ ]
+}

@@ -1,4 +1,7 @@
-// Post chain (pmndrs postprocessing): Render → [CA pulse] → [Exposure → Bloom → Tonemap (AgX) → Grade → Vignette] → SMAA.
+// Post chain (pmndrs postprocessing): Render → [Sharpen+CA → Exposure → Bloom → Tonemap (AgX) → Grade → Vignette] → SMAA.
+// perf-1650 C2 folds (passPx 8.94/9.94 → 7.69): the CA pulse runs inside the main pass (was its own full-res pass whenever a
+// pulse was active) and bloom's luminance threshold runs inside its first blur level (was a 960×540 pass) — see FOLDS below.
+// &cafold=0 / &bloomfold=0 restore the separate passes (A/B; tools/scenarios/prepass_ab.mjs PA_MODES=new,nofold,pulse).
 // perf C1: the chain's inputs are NaN/Inf-guarded (Exposure = main input, bloom luminance = bloom input; FINITE_GLSL) and
 // the pulse flash is applied display-referred inside Grade (after tonemapping), not mixed into the linear HDR input.
 // Quality presets from core/config QUALITY. Look-dev owns this file; the public knobs are:
@@ -64,15 +67,30 @@ function guardBloomInput(bloom) {
 // perf-1650 r2: contrast-adaptive sharpen for reduced internal resolution (Low's 0.8 render scale, High's dynamic
 // resolution under load). The browser upscales the canvas bilinearly; sharpening the low-res frame first keeps edges
 // crisp. amount = 0 at native resolution (uniform branch: ~free, no program switch when DRS moves).
+// perf-1650 C2 (FOLDS 1): the chromatic-aberration pulse lives here too — same maths as pmndrs ChromaticAberrationEffect
+// with radialModulation (R / B fetched at uv ± offset·(1, aspect), mixed in by the radial weight d), applied to the HDR
+// input before the sharpen (to its four neighbours as well when sharpening), i.e. exactly what the old separate CA pass
+// wrote for this pass to read. caOffset = 0 → one uniform branch.
 const SHARPEN_FRAG = /* glsl */`
 uniform float amount;
+uniform vec2 caOffset;
+uniform float caMod;
+vec3 kcaCA(const in vec2 p, const in vec3 c, const in vec2 shift) {
+  float d = max(distance(p, vec2(0.5)) * 2.0 - caMod, 0.0);
+  if (d <= 0.0) return c;
+  return vec3(texture2D(inputBuffer, mix(p, p + shift, d)).r, c.g, texture2D(inputBuffer, mix(p, p - shift, d)).b);
+}
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
-  if (amount <= 0.0) { outputColor = inputColor; return; }
+  vec2 shift = caOffset * vec2(1.0, aspect);
+  bool ca = shift.x != 0.0 || shift.y != 0.0;
+  if (amount <= 0.0) { outputColor = ca ? vec4(kcaCA(uv, inputColor.rgb, shift), inputColor.a) : inputColor; return; }
+  vec2 tn = uv + vec2(0.0, texelSize.y), ts = uv - vec2(0.0, texelSize.y), te = uv + vec2(texelSize.x, 0.0), tw = uv - vec2(texelSize.x, 0.0);
   vec3 c = inputColor.rgb;
-  vec3 n = texture2D(inputBuffer, uv + vec2(0.0, texelSize.y)).rgb;
-  vec3 s = texture2D(inputBuffer, uv - vec2(0.0, texelSize.y)).rgb;
-  vec3 e = texture2D(inputBuffer, uv + vec2(texelSize.x, 0.0)).rgb;
-  vec3 w = texture2D(inputBuffer, uv - vec2(texelSize.x, 0.0)).rgb;
+  vec3 n = texture2D(inputBuffer, tn).rgb;
+  vec3 s = texture2D(inputBuffer, ts).rgb;
+  vec3 e = texture2D(inputBuffer, te).rgb;
+  vec3 w = texture2D(inputBuffer, tw).rgb;
+  if (ca) { c = kcaCA(uv, c, shift); n = kcaCA(tn, n, shift); s = kcaCA(ts, s, shift); e = kcaCA(te, e, shift); w = kcaCA(tw, w, shift); }
   vec3 mn = min(c, min(min(n, s), min(e, w))), mx = max(c, max(max(n, s), max(e, w)));
   // CAS-style: sharpen less where the local contrast is already high (no halos on hard edges / HDR highlights)
   vec3 k = sqrt(clamp(min(mn, 2.0 - mx) / max(mx, vec3(1e-4)), 0.0, 1.0)) * amount;
@@ -82,8 +100,89 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
 
 class SharpenEffect extends Effect {
   constructor() {
-    super('SharpenEffect', SHARPEN_FRAG, { blendFunction: BlendFunction.SRC, attributes: EffectAttribute.CONVOLUTION, uniforms: new Map([['amount', new THREE.Uniform(0)]]) });
+    super('SharpenEffect', SHARPEN_FRAG, {
+      blendFunction: BlendFunction.SRC, attributes: EffectAttribute.CONVOLUTION,
+      uniforms: new Map([['amount', new THREE.Uniform(0)], ['caOffset', new THREE.Uniform(new THREE.Vector2())], ['caMod', new THREE.Uniform(0.3)]]),
+    });
   }
+}
+
+// perf-1650 C2 (FOLDS 2): bloom's luminance pass (threshold → a 960×540 target) fed a first blur level of the SAME size,
+// whose 13 taps read that target at its own texel centres. This material renders that first level straight from the HDR
+// input: each tap samples the input at the same half-res texel centre (bilinear = the luminance pass's own fetch) and
+// applies the same NaN guard + threshold → the same values without the extra pass (−0.25 passPx, −8 MB of
+// write+read per frame). During a CA pulse each tap takes the same R/B shift (the old luminance pass read the CA'd buffer).
+const BLOOM_LUM0_FRAG = (guard) => /* glsl */`
+#include <common>
+uniform mediump sampler2D inputBuffer;
+uniform float threshold;
+uniform float smoothing;
+uniform vec2 caShift;
+uniform float caMod;
+#define WEIGHT_INNER 0.125
+#define WEIGHT_OUTER 0.05556
+varying vec2 vUv;varying vec2 vUv00;varying vec2 vUv01;varying vec2 vUv02;varying vec2 vUv03;varying vec2 vUv04;varying vec2 vUv05;
+varying vec2 vUv06;varying vec2 vUv07;varying vec2 vUv08;varying vec2 vUv09;varying vec2 vUv10;varying vec2 vUv11;
+${guard ? FINITE_GLSL : ''}
+float clampToBorder(const in vec2 uv) { return float(uv.s >= 0.0 && uv.s <= 1.0 && uv.t >= 0.0 && uv.t <= 1.0); }
+vec4 lum(const in vec2 p) {
+  vec4 t = texture2D(inputBuffer, p);
+  if (caShift.x != 0.0 || caShift.y != 0.0) {
+    float d = max(distance(p, vec2(0.5)) * 2.0 - caMod, 0.0);
+    if (d > 0.0) { t.r = texture2D(inputBuffer, mix(p, p + caShift, d)).r; t.b = texture2D(inputBuffer, mix(p, p - caShift, d)).b; }
+  }
+  ${guard ? `t.rgb = kcaFinite(t.rgb, ${BLOOM_CAP});` : ''}
+#ifdef THRESHOLD
+  return t * smoothstep(threshold, threshold + smoothing, luminance(t.rgb));
+#else
+  return t;
+#endif
+}
+void main() {
+  vec4 c = vec4(0.0);
+  vec4 w = WEIGHT_INNER * vec4(clampToBorder(vUv00), clampToBorder(vUv01), clampToBorder(vUv02), clampToBorder(vUv03));
+  c += w.x * lum(vUv00); c += w.y * lum(vUv01); c += w.z * lum(vUv02); c += w.w * lum(vUv03);
+  w = WEIGHT_OUTER * vec4(clampToBorder(vUv04), clampToBorder(vUv05), clampToBorder(vUv06), clampToBorder(vUv07));
+  c += w.x * lum(vUv04); c += w.y * lum(vUv05); c += w.z * lum(vUv06); c += w.w * lum(vUv07);
+  w = WEIGHT_OUTER * vec4(clampToBorder(vUv08), clampToBorder(vUv09), clampToBorder(vUv10), clampToBorder(vUv11));
+  c += w.x * lum(vUv08); c += w.y * lum(vUv09); c += w.z * lum(vUv10); c += w.w * lum(vUv11);
+  c += WEIGHT_OUTER * lum(vUv);
+  gl_FragColor = c;
+  #include <colorspace_fragment>
+}`;
+
+/** Replace bloom.update with the folded first level (FOLDS 2). Returns the fold state; state.on = false → pmndrs path. */
+function foldBloomLuminance(bloom, guard) {
+  const lp = bloom.luminancePass, mb = bloom.mipmapBlurPass, lm = bloom.luminanceMaterial;
+  if (!lp || !mb || !lm || !mb.downsamplingMaterial || !mb.upsamplingMaterial || typeof mb.downsamplingMaterial.vertexShader !== 'string') return null;
+  const mat = new THREE.ShaderMaterial({
+    name: 'kca-bloom-lum0',
+    uniforms: { inputBuffer: new THREE.Uniform(null), texelSize: new THREE.Uniform(new THREE.Vector2()), threshold: lm.uniforms.threshold, smoothing: lm.uniforms.smoothing, caShift: new THREE.Uniform(new THREE.Vector2()), caMod: new THREE.Uniform(0.3) },
+    blending: THREE.NoBlending, toneMapped: false, depthWrite: false, depthTest: false,
+    vertexShader: mb.downsamplingMaterial.vertexShader, fragmentShader: BLOOM_LUM0_FRAG(guard),
+  });
+  if (lm.defines.THRESHOLD) mat.defines.THRESHOLD = '1';
+  const st = { on: true, mat, ran: 0, ca: new THREE.Vector2() }; // ca: the pulse's CA offset this frame (PostFX.render)
+  const update0 = bloom.update.bind(bloom);
+  bloom.update = function (renderer, inputBuffer, deltaTime) {
+    const D = mb.downsamplingMipmaps, U = mb.upsamplingMipmaps, lt = lp.renderTarget;
+    // exact only on the luminance target's own grid (= the first level's): anything else → the pmndrs passes
+    if (!st.on || !lp.enabled || !mb.enabled || !D.length || lt.width !== D[0].width || lt.height !== D[0].height) return update0(renderer, inputBuffer, deltaTime);
+    if (!!lm.defines.THRESHOLD !== !!mat.defines.THRESHOLD) { if (lm.defines.THRESHOLD) mat.defines.THRESHOLD = '1'; else delete mat.defines.THRESHOLD; mat.needsUpdate = true; }
+    const dm = mb.downsamplingMaterial, um = mb.upsamplingMaterial;
+    mat.uniforms.inputBuffer.value = inputBuffer.texture;
+    mat.uniforms.texelSize.value.set(1 / lt.width, 1 / lt.height);
+    mat.uniforms.caShift.value.set(st.ca.x, st.ca.y * (inputBuffer.width / Math.max(1, inputBuffer.height))); // × the effects' aspect
+    mb.fullscreenMaterial = mat;
+    renderer.setRenderTarget(D[0]); renderer.render(mb.scene, mb.camera);
+    let prev = D[0];
+    mb.fullscreenMaterial = dm;
+    for (let i = 1; i < D.length; i++) { dm.setSize(prev.width, prev.height); dm.inputBuffer = prev.texture; renderer.setRenderTarget(D[i]); renderer.render(mb.scene, mb.camera); prev = D[i]; }
+    mb.fullscreenMaterial = um;
+    for (let i = U.length - 1; i >= 0; --i) { um.setSize(prev.width, prev.height); um.inputBuffer = prev.texture; um.supportBuffer = D[i].texture; renderer.setRenderTarget(U[i]); renderer.render(mb.scene, mb.camera); prev = U[i]; }
+    st.ran++;
+  };
+  return st;
 }
 
 const GRADE_FRAG = /* glsl */`
@@ -179,18 +278,29 @@ export class PostFX {
     this.composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: 0 });
     this.renderPass = new RenderPass(scene, camera);
     this.composer.addPass(this.renderPass);
-    // perf-1650 r2d: optional env depth pre-pass (render/depthPrepass.js) — clear, depth-only env, then the normal
-    // colour pass without its own clear, into the same HDR target
+    // perf-1650 r2d: optional env depth pre-pass (render/depthPrepass.js), depth-only env into the same HDR target before
+    // the colour draws. perf-1650 C2: ARMED here and drawn by the colour pass's own renderer.render() right after its shadow
+    // map (one scene-target binding; was a separate render before it = an extra full-res "pass" + a second scene
+    // traversal per frame). arm() returns false (no pre-pass this frame, same image) while a variant program links.
     const pre = this.prepass = opts.prepass || null;
     if (pre) {
       const rp = this.renderPass, orig = rp.render.bind(rp);
       rp.render = (renderer, inputBuffer, outputBuffer, dt, st) => {
-        if (!pre.enabled || !pre.count || rp.renderToScreen || !rp.clearPass.enabled) return orig(renderer, inputBuffer, outputBuffer, dt, st);
-        rp.clearPass.render(renderer, inputBuffer);
-        renderer.setRenderTarget(inputBuffer);
-        pre.render(renderer, rp.scene, rp.camera);
-        rp.clearPass.enabled = false;
-        try { return orig(renderer, inputBuffer, outputBuffer, dt, st); } finally { rp.clearPass.enabled = true; }
+        if (!pre.enabled || rp.renderToScreen || !rp.clearPass.enabled) return orig(renderer, inputBuffer, outputBuffer, dt, st);
+        if (!pre.count) { // nothing flagged yet: link the variants early if eligible env exists (depthPrepass.prepare)
+          if (pre.cand && pre.cand.length && !pre.legacy) { renderer.setRenderTarget(inputBuffer); pre.prepare(renderer, rp.scene, rp.camera); }
+          return orig(renderer, inputBuffer, outputBuffer, dt, st);
+        }
+        if (pre.legacy) { // &prepassold=1 (A/B): the pre-C2 path — clear, separate depth-only render, colour render
+          rp.clearPass.render(renderer, inputBuffer);
+          renderer.setRenderTarget(inputBuffer);
+          pre.render(renderer, rp.scene, rp.camera);
+          rp.clearPass.enabled = false;
+          try { return orig(renderer, inputBuffer, outputBuffer, dt, st); } finally { rp.clearPass.enabled = true; }
+        }
+        renderer.setRenderTarget(inputBuffer); // the target the pre-pass variants are prepared for (arm → _ready)
+        pre.arm(renderer, rp.scene, rp.camera);
+        try { return orig(renderer, inputBuffer, outputBuffer, dt, st); } finally { pre.disarm(); }
       };
     }
 
@@ -203,6 +313,10 @@ export class PostFX {
     // perf-1650 r2d: the bloom LUMINANCE pass ran at full resolution (a whole extra 1080p pass) although the mip blur
     // chain starts at half res anyway → half-res luminance (&bloomlum=1 restores full res for A/B).
     if (this.bloom.luminancePass && this.bloom.luminancePass.resolution) this.bloom.luminancePass.resolution.scale = opts.lumScale ?? 0.5;
+    // perf-1650 C2 FOLDS (see the header): runtime-switchable for A/B (post.fold.ca / post.fold.bloom)
+    this.fold = { ca: opts.caFold !== false, bloom: opts.bloomFold !== false };
+    this._bloomFold = foldBloomLuminance(this.bloom, !!this.nanGuard);
+    if (!this._bloomFold) this.fold.bloom = false;
     this.tonemap = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
     this.grade = new GradeEffect();
     this.vignette = new VignetteEffect({ offset: LOOK_DEFAULTS.vignette.offset, darkness: LOOK_DEFAULTS.vignette.darkness });
@@ -270,17 +384,23 @@ export class PostFX {
   setSize(w, h) { this.composer.setSize(w, h); }
 
   render(frameDt) {
-    const p = this._pulse;
+    const p = this._pulse, fold = this.fold;
+    let cx = 0, cy = 0;
     if (p) {
       p.t += frameDt;
       const k = Math.max(0, 1 - p.t / p.duration);
       const e = k * k;
-      this.ca.offset.set(p.ca * e, p.ca * e * 0.6);
-      this.caPass.enabled = p.ca > 0 && e > 0.001;
+      if (p.ca > 0 && e > 0.001) { cx = p.ca * e; cy = p.ca * e * 0.6; }
+      if (!fold.ca) { this.ca.offset.set(p.ca * e, p.ca * e * 0.6); this.caPass.enabled = p.ca > 0 && e > 0.001; }
       this.grade.uniforms.get('flash').value = p.flash * e * FLASH_CAP;
       this.grade.uniforms.get('desat').value = p.desat * e;
-      if (k <= 0) { this._pulse = null; this.caPass.enabled = false; }
+      if (k <= 0) { this._pulse = null; if (!fold.ca) this.caPass.enabled = false; }
     }
+    // FOLDS 1: the pulse's CA inside the main pass (no separate CA pass) — and the same shift on bloom's input taps
+    const caOff = this.sharpen.uniforms.get('caOffset').value;
+    if (fold.ca) { caOff.set(cx, cy); this.caPass.enabled = false; } else caOff.set(0, 0);
+    const bf = this._bloomFold;
+    if (bf) { bf.on = fold.bloom; bf.ca.set(fold.ca ? cx : 0, fold.ca ? cy : 0); }
     this.composer.render(frameDt);
   }
 

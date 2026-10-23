@@ -1,0 +1,41 @@
+{
+ "seat": "sol",
+ "item": "hero-weapons",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.5,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "contact flash obscures the weapon; visible silhouette carries little distinctive detail."
+  },
+  "B": {
+   "score": 9,
+   "note": "crisp shapes and layered impact effects."
+  },
+  "C": {
+   "score": 9,
+   "note": "distinctive weapon silhouettes, saturated materials, clear bevel highlights."
+  }
+ },
+ "blind_result": "Ours is A, below B (SoR4) and C (Smite 2).",
+ "largest_gap": "Dawn still reads as a flat orange cutout rather than gold steel (select/shot.png, weapons-select-2x.png). Give its blade a visibly differentiated face, dark bevel and narrow bright metallic highlight; verify at native select-screen size and in an unobscured game-camera swing.",
+ "secondary_notes": [
+  "Progress: Copper Ax reads copper with turquoise ornament; Grudgebrand has a dark channel and bright edges, but its guard identity is unreadable beneath the contact effect.",
+  "Dusk reads much more clearly than Dawn in play; Dawn overlaps the bright effect.",
+  "Gorrim's select pose turns the ax head edge-on against his face and torso."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hero-weapons-r2/select/shot.png",
+  "progress/qa/board-c2/hero-weapons-r2/weapons-select-2x.png",
+  "progress/qa/board-c2/hero-weapons-r2/weapons-stage-2x.png"
+ ]
+}

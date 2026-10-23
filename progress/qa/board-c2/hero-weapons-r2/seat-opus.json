@@ -1,0 +1,41 @@
+{
+ "seat": "opus",
+ "item": "hero-weapons",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 6,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 5
+ },
+ "avg": 5.83,
+ "blind_tiles": {
+  "A": {
+   "score": 5,
+   "note": "Moody 3D brawler frame; small characters and the weapon is buried in a white impact flash; flat purple-brown ground with little focal contrast"
+  },
+  "B": {
+   "score": 9,
+   "note": "Hand-painted 2D brawl with a huge, crisp, colour-coded weapon/VFX slash"
+  },
+  "C": {
+   "score": 9,
+   "note": "High-detail stylized 3D hero lineup; ornate saturated signature weapons"
+  }
+ },
+ "blind_result": "A is ours: below B (SoR4) and C (Smite 2).",
+ "largest_gap": "Grudgebrand's ram-horn guard does not read at the game camera (seat-opus/brann-f54-3x.png, brann-sheet.png): a small plain gold crossguard, nothing curls out past the blade - a generic blue-steel longsword. Fixed = in an unflashed game-cam frame at 1600x900 the guard shows two dark-outlined curled horns, each clearly separate from blade and hand (>= ~8 px silhouette per side), contrasting in value, so Grudgebrand is recognisable from its outline alone.",
+ "secondary_notes": [
+  "Dawn reads dull olive-gold close in value to the brown ground; needs a brighter warm highlight or emissive edge (Dusk's violet now distinct).",
+  "Brann's heavy still is mostly a white flash hiding the blade; Seraphine's still is a wind-up; Gorrim's select pose hides the ax head behind the haft across his chest.",
+  "Copper Ax fixed: saturated copper with teal panels and steel edge, trail aligned - strongest of the three. 30 useProgram warnings worth tracing."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hero-weapons-r2/seat-opus/brann-f54-3x.png",
+  "progress/qa/board-c2/hero-weapons-r2/weapons-stage-2x.png",
+  "progress/qa/board-c2/hero-weapons-r2/weapons-select-2x.png"
+ ]
+}

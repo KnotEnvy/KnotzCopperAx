@@ -142,7 +142,12 @@ export class ProgramGuard {
     mx.point = Math.min(LIGHT_BUDGET.point, Math.max(mx.point, np)); mx.dir = Math.min(LIGHT_BUDGET.dir, Math.max(mx.dir, nd));
     for (let i = 0; i < pads.point.length; i++) pads.point[i].visible = i < mx.point - np;
     for (let i = 0; i < pads.dir.length; i++) pads.dir[i].visible = i < mx.dir - nd;
-    if ((np > LIGHT_BUDGET.point || nd > LIGHT_BUDGET.dir) && !this._warned) { this._warned = true; console.warn(`[perf] light budget exceeded: ${np} point / ${nd} dir (budget ${LIGHT_BUDGET.point}/${LIGHT_BUDGET.dir}) — lit shaders will relink`); }
+    // perf-1650 C2: once per stage / screen (was once per page — a later offender stayed silent), naming where it happened
+    if (np > LIGHT_BUDGET.point || nd > LIGHT_BUDGET.dir) {
+      const g = this.r.game, where = (stageKey && stageKey.id) || (g && g.flow && g.flow.state) || 'scene';
+      const W = this._warnedAt || (this._warnedAt = new Set());
+      if (!W.has(where)) { W.add(where); this._warned = true; console.warn(`[perf] light budget exceeded in ${where}: ${np} point / ${nd} dir (budget ${LIGHT_BUDGET.point}/${LIGHT_BUDGET.dir}) — lit shaders will relink`); }
+    }
     this.lightCounts.point = np; this.lightCounts.dir = nd;
     if (!list.length) { this.stats.ms = (this.stats.ms || 0) + performance.now() - t0; return; }
     this.stats.compiles = (this.stats.compiles || 0) + 1;

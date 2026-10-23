@@ -1,0 +1,42 @@
+{
+ "seat": "opus",
+ "item": "lookdev-stage1",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 7.5,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7.5,
+  "innovation": 6.5
+ },
+ "avg": 7.08,
+ "blind_tiles": {
+  "A": {
+   "score": 7,
+   "note": "Vintage arcade pixel art: strong burning-hut focal point and clear figure/ground."
+  },
+  "B": {
+   "score": 9.5,
+   "note": "Lush painterly dusk plaza: volumetric haze, layered depth, warm/cool split, dense detail."
+  },
+  "C": {
+   "score": 6,
+   "note": "Readable fighters on a red-dusk burned field, but the lower half is a broad flat brown floor with sparse stubble, roofs cut by the frame, mid-ground hazy and low-contrast."
+  }
+ },
+ "blind_result": "C is ours: below Trine 5 (B) and below the Golden Axe ref (A) on composition and focal clarity.",
+ "largest_gap": "The foreground floor in the fighting lane is empty and all one material: the bottom ~35% of each gameplay frame is one brown dirt material with sparse, evenly spaced identical stubble tufts (pale blotch decals, lone 2-blade tufts) - no worn path, ruts, ash drifts, scorched patches, fallen thatch, fire-lit puddles or foreground framing clutter. Fixed: the lane reads as a trodden track with at least three distinct ground zones in that band (packed dirt, ash/char drift, verge grass clumps of varied height/density), visible fire-light breakup on the ground, and 1-2 out-of-focus foreground props at the bottom frame edges, lane kept clear.",
+ "secondary_notes": [
+  "Roof flames are flat billboard cards stuck on the thatch - no local orange glow on the thatch, no smoke/heat plume per hole; small stickers at game camera.",
+  "Thatch close up = smooth clay-like lumps with fine striation; no strand fray, no layered overlap; ember rims hard to find; chimney = stacked flat discs.",
+  "Foundation stones = faceted low-poly pebbles of near-identical size in one row; stray thin hoop prop with no barrel body in screen-2."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/lookdev-stage1-r9/stage1/screen-1.png",
+  "progress/qa/board-c2/lookdev-stage1-r9/crop-verge-lane-2x.png",
+  "progress/qa/board-c2/lookdev-stage1-r9/hut/hut-close.png",
+  "progress/qa/board-c2/lookdev-stage1-r9/crop-hut-roof-2x.png"
+ ]
+}

@@ -1,0 +1,24 @@
+{
+  "item": "hero-weapons",
+  "round": 2,
+  "images": [
+    {"path": "progress/qa/board-c2/hero-weapons-r2/brann-stage1/frame_0046.png", "what": "Game camera, stage 1 (p1=brann, bot=1, warm 8000), frame 46 of the light-light-heavy clip (33 ms steps): heavy swing with a contact flash on the training dummy; HUD visible"},
+    {"path": "progress/qa/board-c2/hero-weapons-r2/seraphine-stage1/frame_0046.png", "what": "Game camera, stage 1 (p1=seraphine, bot=1, warm 8000), frame 46 of the same light-light-heavy clip: heavy windup with Dawn and Dusk visible, dummy in front; HUD visible"},
+    {"path": "progress/qa/board-c2/hero-weapons-r2/gorrim-stage1/frame_0046.png", "what": "Game camera, stage 1 (p1=gorrim, bot=1, warm 8000), frame 46 of the same light-light-heavy clip: heavy swing with the copper ax, dummy in front; HUD visible"},
+    {"path": "progress/qa/board-c2/hero-weapons-r2/weapons-stage-2x.png", "what": "2x nearest crops from the frame-46 game-camera stills (each hero from its own capture), left to right: Brann blade (with heavy VFX over it), Seraphine sabres, Gorrim ax"},
+    {"path": "progress/qa/board-c2/hero-weapons-r2/select/shot.png", "what": "Character select screen (mode=showcase, what=ui, id=select, notimer=1), 1600x900, all three hero cards and stands"},
+    {"path": "progress/qa/board-c2/hero-weapons-r2/weapons-select-2x.png", "what": "2x nearest crops from the select screen still, left to right: Brann greatsword, Seraphine Dawn and Dusk, Gorrim copper ax (crop cuts the ax head at the top edge)"},
+    {"path": "progress/qa/board-c2/hero-weapons-r2/blind/blind.png", "what": "Blind pair: tile source is a Brann game-camera frame (stage 1, frame 38 of the brann-stage1 capture, top 230 px removed to crop out the HUD) beside two reference images; letters random"}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/hero-weapons-r2/brann-stage1/clip.mp4", "clipcheck": "freeze 0 · spike 6 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/hero-weapons-r2/seraphine-stage1/clip.mp4", "clipcheck": "freeze 0 · spike 10 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/hero-weapons-r2/gorrim-stage1/clip.mp4", "clipcheck": "freeze 0 · spike 6 · flash 0 · blank 0"}
+  ],
+  "probes": [],
+  "errors": [
+    "gorrim-stage1/report.json: 30 WebGL warnings 'INVALID_OPERATION: useProgram: program not valid' (warnings, no pageErrors/consoleErrors); brann-stage1 and seraphine-stage1 have 0",
+    "select/report.json: Canvas2D willReadFrequently warning only (no pageErrors/consoleErrors)"
+  ],
+  "key": "blind/key.json"
+}

@@ -1,0 +1,31 @@
+You are the Stages & World Look team (GPT-6 Astra, high) on KnotzCopperAx. Item: lookdev-stage1 (Ashen Wilds), iter 10.
+Read docs/notes/_wave-C2.md (rules), your notes (docs/notes/lookdev-stage1.md, C2 sections) and the board verdicts
+progress/qa/board-c2/lookdev-stage1-r9/seat-*.json + evidence (stage1/screen-1..3.png, hut/hut-close.png, crop-*.png,
+blind/blind.png vs refs/modern/trine5_dusk-fires.jpg) first. Concept refs: docs/refs/c2/world/ashen_wilds.png (ground and
+dressing composition!) and burnt_hut.png.
+
+Board C2 r9 = 7.17 FAIL (Sol 7.25 / Opus 7.08 / Muse 7.0) — readability 8; credited: thatch thickness, char around the
+holes, rafters, roof silhouette, warm lane light, purple recession. Fix, in order:
+  1. FOREGROUND GROUND (largest gap for Opus and Muse): the bottom ~35% of every gameplay frame is one flat, slightly
+     overbright brown dirt material with sparse, evenly spaced, identical grass tufts and pale pebble decals — the
+     biggest area of the frame holds no information. Fixed: the lane reads as a trodden track with at least THREE
+     distinct ground zones in that band (packed/worn track with ruts, ash and char drifts / scorched patches with fallen
+     burnt thatch, dense CLUMPED verge grass of varied height), fire-light breakup on the ground (warm pools near huts),
+     contact-grounded scatter (stones/char/debris with AO, not flat decals), and 1–2 soft out-of-focus foreground props
+     at the bottom frame edges (broken cart wheel, fence stake, barrel) — lane kept clear for fighting. Bring the belt
+     exposure back under its old ceiling (60 luma).
+  2. ROOF PADS (Sol's largest gap): roofs read as oversized rounded padded lobes / scallops. Smaller, irregular, tightly
+     overlapping straw bundles with frayed broken ends, strand direction varying per bundle, fragmented char around the
+     holes (torn, not draped). Must read as damaged thatch at 1600x900.
+  3. ROOF FLAMES look stuck on (all 3 seats): pale bases, detached round glow discs, no local glow or smoke. The shared
+     fire library builder (Magic & VFX r3) is adding a "rooted" emitter option + base fade right now — watch
+     _coord-C2.md and use it when it lands (public API in src/vfx/fireLib.js / docs/ENGINE_API.md; don't edit their files).
+     On your side: seat each emitter on a burnt edge, add an emissive glow patch on the thatch around it and a small smoke
+     plume per hole; remove detached glow sprites.
+  4. Foundation stones: vary size/silhouette, ash staining, fire kiss on top edges; remove the stray hoop prop on screen 2
+     (~x870, y470 in screen-2.png); chimney courses less disc-like.
+Perf: keep within budget (≈1650 Ti combat/cast ~8.8/9.2 ms; overdraw ≤ 3; tris — Performance saw S1 briefly at 1.38 M,
+budget 1.5 M; consider their prepassSafe suggestion in _coord-C2.md). Blender allowed (2 shared slots). Verify all three
+screens at game camera + hut close-up; a "board gap → fixed" panel in notes.
+progress: --item lookdev-stage1 --status building --iter 10 → critic at the end. Write "## Wave C2 r10" in your notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

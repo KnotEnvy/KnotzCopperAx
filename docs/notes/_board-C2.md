@@ -71,3 +71,6 @@ Combat items (bosses, enemies-ai) are now Opus-built → Fable seat replaces Opu
   or a seat can tell which tile is ours (enemies-art-3 r4: the Brann HUD gave it away).
 - The blind tile for "ours" must not also appear unmodified elsewhere in the pack (as a still or inside a contact sheet).
   Use a different frame of the same capture for the blind tile, or leave that frame out of the pack (enemies-ai r9 and r10).
+- Weapon/character packs: include frames where the item is NOT covered by hit flashes (wind-up, follow-through, idle at the
+  game camera) as well as the contact frame; a still where the impact flash swallows the blade proves nothing about the
+  blade (hero-weapons r2: all three seats lost Brann's blade under the flash).

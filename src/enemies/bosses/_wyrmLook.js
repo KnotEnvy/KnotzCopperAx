@@ -127,6 +127,46 @@ function floorOverride(game, root) {
   });
 }
 
+// perf-1650 C2: ONE recoloured copy per (source atlas, kind), shared by every instance. Each boss spawn used to build two
+// new 1024² CanvasTextures and upload them mid-entrance → two ~435 ms GPU-process stalls (texImage2D + mip build) at the
+// S3 boss arena, 4/4 runs. The stage prewarm now builds them at map time (wyrmLookMaps) and uploads + draws them behind
+// the curtain, so this look only swaps in GPU-resident textures. Disposing one (boss removed) frees just its GPU copy;
+// three re-uploads it from the kept canvas if it is drawn again (next prewarm).
+const shared = new Map(); // `${source texture uuid}|${kind}` → Promise<Texture | null>
+function recolorShared(tex, kind) {
+  const k = `${tex.uuid}|${kind}`;
+  let p = shared.get(k);
+  if (!p) { p = recolor(tex, kind).catch((e) => { shared.delete(k); throw e; }); shared.set(k, p); }
+  return p;
+}
+
+/** Albedo materials of a body that get the recolour (shared by wyrmRiderLook and wyrmLookMaps). */
+function lookMaterials(root) {
+  const out = [];
+  root.traverse((o) => {
+    if (!o.isMesh || !o.material || o.name === 'contactShadow' || /weapon|fire/.test(o.name)) return;
+    const m = o.material; if (Array.isArray(m) || !m.map) return;
+    out.push(m);
+  });
+  return out;
+}
+
+/**
+ * perf-1650 C2 (assets/prewarm.js): build the boss-only recoloured atlases from the prewarm's WARM rider (viper captain)
+ * and wyrm without touching them (their own maps stay — regular vipers / wyrms of the stage draw those). Resolves the
+ * textures so the prewarm can upload + draw them under the curtain.
+ */
+export function wyrmLookMaps(actors) {
+  if (typeof location !== 'undefined' && /[?&]wyrmlook=0/.test(location.search)) return Promise.resolve([]);
+  const jobs = [];
+  for (const a of actors || []) {
+    const kind = a && a.kind === 'mount' && a.typeId === 'cinderwyrm' ? 'wyrm' : a && a.typeId === 'viper' && a.tier === 'captain' ? 'rider' : null;
+    const root = kind && (a.modelRoot || a.view); if (!root) continue;
+    for (const m of lookMaterials(root)) jobs.push(recolorShared(m.map, kind).catch((e) => { reportError('boss.wyrmLook.warm', e); return null; }));
+  }
+  return Promise.all(jobs).then((ts) => [...new Set(ts.filter(Boolean))]);
+}
+
 /** Apply the boss look to the rider (viper captain) and her wyrm. Textures arrive a few frames later (async). */
 export function wyrmRiderLook(game, rider, mount) {
   if (typeof location !== 'undefined' && /[?&]wyrmlook=0/.test(location.search)) return;
@@ -135,13 +175,12 @@ export function wyrmRiderLook(game, rider, mount) {
     const root = a && (a.modelRoot || a.view); if (!root) continue;
     try { floorOverride(game, root); } catch (e) { reportError('boss.wyrmLook.floor', e); }
     const made = [];
-    root.traverse((o) => {
-      if (!o.isMesh || !o.material || o.name === 'contactShadow' || /weapon|fire/.test(o.name)) return;
-      const m = o.material; if (Array.isArray(m) || !m.map || m.userData.wyrmMap) return;
+    for (const m of lookMaterials(root)) {
+      if (m.userData.wyrmMap) continue;
       m.userData.wyrmMap = true;
-      jobs.push(recolor(m.map, kind).then((t) => { if (t && !a.removed) { m.map = t; made.push(t); } else if (t) t.dispose(); })
+      jobs.push(recolorShared(m.map, kind).then((t) => { if (t && !a.removed) { m.map = t; made.push(t); } else if (t) t.dispose(); })
         .catch((e) => reportError('boss.wyrmLook.map', e)));
-    });
+    }
     // free the copies with the actor
     const rm = a.onRemove ? a.onRemove.bind(a) : null;
     a.onRemove = () => { if (rm) rm(); for (const t of made) t.dispose(); made.length = 0; };

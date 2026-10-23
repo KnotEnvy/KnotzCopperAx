@@ -1,0 +1,41 @@
+{
+ "seat": "muse",
+ "item": "hero-weapons",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 5,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 6
+ },
+ "avg": 5.8,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "In-engine dusk brawl; action legible but the weapon dissolves into a white flash blob; materials soft/muddy next to refs."
+  },
+  "B": {
+   "score": 9,
+   "note": "Bold cel-shaded frame; huge readable weapon arc."
+  },
+  "C": {
+   "score": 8,
+   "note": "Stylized 3D hero lineup; ornate weapons with distinct metals and glow."
+  }
+ },
+ "blind_result": "Ours is A, below both references.",
+ "largest_gap": "At the game camera the weapons still do not read: Brann's blade ~80% swallowed by the white contact flash (no fuller/bevel/notches/ram-skull visible), Seraphine shows one violet sabre plus a flash blob instead of the pair, Gorrim's ax head is a few pixels with a wide detached pale-blue trail arc. Fixed: contact frames where each weapon's full blade/head silhouette stays visible outside the flash core, Dawn gold vs Dusk violet distinguishable at game distance, trails hugging the blade edge.",
+ "secondary_notes": [
+  "Gorrim trail arcs wide off the haft as a flat additive ribbon, not blade-hugging.",
+  "Dawn gold flat orange-tan with no metallic highlight falloff.",
+  "30 useProgram warnings in the Gorrim run - confirm no weapon/trail material renders on a failed program."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hero-weapons-r2/brann-stage1/frame_0046.png",
+  "progress/qa/board-c2/hero-weapons-r2/weapons-stage-2x.png",
+  "progress/qa/board-c2/hero-weapons-r2/weapons-select-2x.png"
+ ]
+}

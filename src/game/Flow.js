@@ -311,7 +311,7 @@ function defaultStates() {
         resetStage(g);
         g.renderer.lighting.apply({ sky: { top: '#050302', horizon: '#0a0604', bottom: '#050302', sunGlow: 0 }, fog: { color: '#050302', near: 1, far: 2 } });
         await g.ui.show('ranking', { run: g.stats ? g.stats.run : null, players: data.players, heroes, onDone: () => {
-          const reached = g.stats && g.stats.run.stages.length ? g.stats.run.stages[g.stats.run.stages.length - 1].id : '1';
+          const reached = g.stats ? ([...g.stats.run.stages].reverse().find((r) => r.num) || { id: '1' }).id : '1'; // numbered action stage only (camps are not numbered)
           flow.go('highscore', { entries: snapshot.filter((p) => p.active && !p.bot).map((p) => ({ player: p.index, score: p.score, hero: p.heroId, stage: reached })) });
         } });
       },

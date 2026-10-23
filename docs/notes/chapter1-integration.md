@@ -102,3 +102,21 @@ compileprobe.mjs (prewarm shader compile timeline), fdaudit --boss --cast. Evide
   not reproduced in an S4 trace). Exclusive bench2: 0 frames ≥ 100 ms in all 5 stages. fdaudit S5 after: 0 late links.
   Tables: progress/qa/perf-c1/SUMMARY.md. OPEN: laptop re-measure (critic r2's numbers were laptop); 40–60 s prewarm curtain
   on this box = its serial Mesa d3d12 shader compile.
+
+## Wave C2 r1 (Opus 5.5 xhigh, Performance & Platform — rides along with perf-1650 iter 6)
+Evidence: progress/shots/chapter1-integration/c2r1/. Tree = everyone's in-progress C2 r1 work (busy machine).
+- **Strict-arcade 1P** (the run QA had no credits left for; `PT_ARCADE=1 … playthrough.mjs`, Brann bot skill 0.85):
+  title → select → S1 → camp → S2 → camp → S3 → camp → S4 → camp → S5 → **GAME OVER in S5** → ranking. 0 page errors,
+  0 console errors, **no light-budget warning** (the C2 wrap runs logged it at the select screen — fixed, perf-1650 notes).
+  `[stage, sim s, deaths, continues, softlocks, fps]`: S1 225.5 [2] 0 0 · S2 764.5 [4] 1 **1** · S3 389.5 [3] 1 0 ·
+  S4 691.5 [4] 1 **2** · S5 492.5 [4] 0 0 (no credits left) — sim 2741 s, wall 583 s.
+- **3 SOFTLOCKs (new since the C2 wrap QA, 0 in 2 runs there)**, same pattern: the wave's last foe parked at the RIGHT edge of
+  the screen lock (S2 #111 x 52.2 / lock 52; S4 #294 x 98.7 and #298 x 98.6 / lock 99) with the hero bot ~2 m away for 100 sim-s,
+  no hit landing. Routed to Combat, AI & Bosses on the coord board (their in-progress CrowdDirector / _kit frame-edge spacing).
+  The breaker's lost time is part of why the strict credits ran out.
+- S3 boss entrance in the realtime arcade entry: see perf-1650 'Wave C2 r1' §1 (2 × ~435 ms GPU stalls → worst 33 ms).
+- **Full 1P with QA credits** (`full-1p/`): title → … → S5 → **ending → ranking: complete**. `[stage, sim s, deaths, conts, softlocks, fps]`
+  S1 238.5 [2] 0 0 54 · S2 593.5 [4] 1 **1** 43 · S3 425.5 [3] 1 0 54 · S4 589.5 [4] 1 0 60 · S5 890.5 [5] 1 **1** 52 — sim 3015 s,
+  wall 587 s; 0 page errors; no light-budget warning. 2 more softlocks of the same last-foe-at-the-lock-edge kind (S2, S5).
+  One console error: the dev server returned 500 for `src/ui/select3d.js` while the UI team's shader edit there was briefly
+  unparsable (devserver.log 12:39–12:40, their lines 125–129) → that run's select screen had no 3D set; transient, file fine now.

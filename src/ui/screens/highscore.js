@@ -21,7 +21,7 @@ export default {
     const drawTable = () => {
       const list = loadScores();
       const p = panel(`<div class="hd"><div class="k">${forge('HALL OF LEGENDS', { metal: 'bronze', track: 18 })}</div>${forge('HIGH SCORES', { metal: 'gold', track: 14, glint: 3 })}</div>${rule({ width: 620 })}
-        <table>${list.map((e, i) => `<tr class="${fresh.includes(i) ? 'new' : ''}"><td class="r">${ORD[i]}</td><td class="h">${e.hero ? crest(e.hero, { size: 26 }) : ''}</td><td class="i">${e.initials}</td><td class="st">${e.stage ? `stage ${e.stage}` : ''}</td><td class="s">${fmt(e.score)}</td></tr>`).join('')}</table>`);
+        <table>${list.map((e, i) => `<tr class="${fresh.includes(i) ? 'new' : ''}"><td class="r">${ORD[i]}</td><td class="h">${e.hero ? crest(e.hero, { size: 26 }) : ''}</td><td class="i">${e.initials}</td><td class="st">${/^[1-5]$/.test(String(e.stage)) ? `stage ${e.stage}` : ''}</td><td class="s">${fmt(e.score)}</td></tr>`).join('')}</table>`);
       el.innerHTML = ''; el.appendChild(p);
     };
     const drawEntry = () => {

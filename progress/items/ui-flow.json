@@ -2,13 +2,15 @@
   "id": "ui-flow",
   "title": "UI + game flow screens",
   "wave": "B",
-  "status": "critic",
-  "iter": 9,
-  "score": 7.5,
+  "status": "building",
+  "iter": 11,
+  "score": 7.47,
   "verdict": "FAIL",
-  "gap": "Board C1 r9 (Muse 7.67 / Sol 7.58 / Opus 7.33), flat vs r8 7.58; map at blind parity or above for all seats; readability/overlap fixes and Brann's HUD portrait confirmed. Gaps: title Serpent Throne is flat vector clip-art (Sol, Muse largest; Opus secondary) - needs a painted, textured throne lit into the dusk; skeletal hands overcorrected - finger segments float apart with air gaps, smooth ceramic surface, sugar-cube carpals, forearm pillars between the cards (Opus largest). Map tortoise head chunky, stamped tree repeats; heroes spawn stacked at stage entry.",
-  "note": "r9: hands rebuilt as 30 discrete bone meshes (50k tris), title throne+serpent repainted, HUD portrait guard-layer bug fixed + pixel probe, ranking/tally/map fixes; overlap 93/93, flow 44/44",
+  "gap": "Board C2 r10 (Sol 7.93 / Muse 7.5 / Opus 7.17; readability 8, fidelity 8; blind above Golden Axe, below Absolum): throne now a lit 3D asset, map strongest screen, numbering 1-5. Gaps: select skeletal hands still don't read as hands (ring of separate posts around a pebble-heap palm, pale marble at heroes' brightness - need wrist, fanned metacarpals, curled 3-segment fingers, continuous cupped palm, bone >=25% darker than heroes); title cobra heads clip-art (sticker eyes, flat gums, pasted fangs, no hood) + paper-cutout axe relic; ranking sword cursor on A while class F awarded; Seraphine washes out under the select centre light; tally prints the scoring formula; flat smoke puffs/flagstone chips on select.",
+  "note": "10b hands surface + 1-5 numbering",
   "shots": [
+    "progress/shots/ui-flow/c2r1b/select/select_both_ready.png",
+    "progress/shots/ui-flow/c2r1/title/01_title.png",
     "progress/shots/ui-flow/r9/select/select_both_ready.png",
     "progress/shots/ui-flow/r8/select/select_both_ready.png",
     "progress/shots/ui-flow/r8/map/map_to5.png",
@@ -68,8 +70,16 @@
       "verdict": "FAIL",
       "gap": "Board C1 r9 (Muse 7.67 / Sol 7.58 / Opus 7.33), flat vs r8 7.58; map at blind parity or above for all seats; readability/overlap fixes and Brann's HUD portrait confirmed. Gaps: title Serpent Throne is flat vector clip-art (Sol, Muse largest; Opus secondary) - needs a painted, textured throne lit into the dusk; skeletal hands overcorrected - finger segments float apart with air gaps, smooth ceramic surface, sugar-cube carpals, forearm pillars between the cards (Opus largest). Map tortoise head chunky, stamped tree repeats; heroes spawn stacked at stage entry.",
       "shot": "progress/shots/ui-flow/r9/select/select_both_ready.png"
+    },
+    {
+      "t": "2026-10-23T05:27:13.522Z",
+      "iter": 10,
+      "score": 7.47,
+      "verdict": "FAIL",
+      "gap": "Board C2 r10 (Sol 7.93 / Muse 7.5 / Opus 7.17; readability 8, fidelity 8; blind above Golden Axe, below Absolum): throne now a lit 3D asset, map strongest screen, numbering 1-5. Gaps: select skeletal hands still don't read as hands (ring of separate posts around a pebble-heap palm, pale marble at heroes' brightness - need wrist, fanned metacarpals, curled 3-segment fingers, continuous cupped palm, bone >=25% darker than heroes); title cobra heads clip-art (sticker eyes, flat gums, pasted fangs, no hood) + paper-cutout axe relic; ranking sword cursor on A while class F awarded; Seraphine washes out under the select centre light; tally prints the scoring formula; flat smoke puffs/flagstone chips on select.",
+      "shot": "progress/shots/ui-flow/c2r1b/select/select_both_ready.png"
     }
   ],
   "created": "2026-09-24T12:09:13.233Z",
-  "updated": "2026-10-21T04:35:04.092Z"
+  "updated": "2026-10-23T05:27:25.141Z"
 }

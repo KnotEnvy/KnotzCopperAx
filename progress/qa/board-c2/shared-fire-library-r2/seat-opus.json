@@ -1,0 +1,42 @@
+{
+ "seat": "opus",
+ "item": "shared-fire-library",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.5,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "Night camp with warm campfire: good light pool and rim, visible smoke and embers, but the fire itself is small, soft-edged and partly hidden behind pot/tripod."
+  },
+  "B": {
+   "score": 9,
+   "note": "Bold stylized campfire with a strong designed silhouette, clean hot core and warm bounce."
+  },
+  "C": {
+   "score": 9,
+   "note": "High-energy lightning magic, very polished."
+  }
+ },
+ "blind_result": "Ours (A) below B (Absolum campfire) and C (Smite 2 lightning).",
+ "largest_gap": "Magic-fire hit: the flame burst turns into grey soot over ~2 frames (hit_0004 full orange burst, hit_0006 only grey soot; clipcheck spike 8.86x median at frame 6), and the burst centre at frame 2 is a milky grey-white blob, not a hot core. Fixed = centre white-yellow hot at frames 1-2, then cools to orange/red and breaks up over ~4-6 frames while soot rises from under it; no clipcheck spike above ~4x median after frame 2.",
+ "secondary_notes": [
+  "Stage-1 roof flames are small isolated cards stuck onto the roof: they don't grow out of the thatch and cast no glow on it.",
+  "Campfire at 2x is a soft blur with no ragged tips; outline changes little across the clip; pot and tripod hide much of the flame.",
+  "Clear r2 gains: fused mass with core, visible smoke, light integration; embers still mostly small uniform flecks."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/shared-fire-library-r2/hit-clip/sheet.png",
+  "progress/qa/board-c2/shared-fire-library-r2/seat-opus/hit_4_6_8_12.png",
+  "progress/qa/board-c2/shared-fire-library-r2/roof-still/shot.png",
+  "progress/qa/board-c2/shared-fire-library-r2/crop-campfire-flames-2x.png"
+ ]
+}

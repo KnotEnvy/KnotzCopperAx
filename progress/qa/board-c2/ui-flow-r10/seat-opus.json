@@ -1,0 +1,42 @@
+{
+ "seat": "opus",
+ "item": "ui-flow",
+ "round": 10,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7.5,
+  "readability": 7.5,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7.5,
+  "innovation": 6.5
+ },
+ "avg": 7.17,
+ "blind_tiles": {
+  "A": {
+   "score": 7,
+   "note": "Warm torchlit 3D select with polished framed cards; bone structures read as a tangle of pale posts and lumpy pebbles rather than hands; orange smoke puffs look like cotton balls."
+  },
+  "B": {
+   "score": 5,
+   "note": "Iconic 1989 arcade select: giant blue skeleton hand holding sprite heroes; dated."
+  },
+  "C": {
+   "score": 9,
+   "note": "Cohesive hand-painted modern UI; shipped-quality reference."
+  }
+ },
+ "blind_result": "ours (A) above B (Golden Axe), below modern C (Absolum). Fails parity.",
+ "largest_gap": "Character-select skeletal hands still do not read as hands: each hero stands in a ring of separate curved pale posts around a pile of loose lumpy pebbles (the 'palm'); bone pale grey-lavender at about the heroes' brightness. Fixed: at 1600x900 a viewer names each structure as an upturned skeletal hand within 1 s - visible wrist (radius+ulna) entering from below/behind, metacarpals fanning from one carpal block, 3-segment curled phalanges ending in tips; the palm a continuous cupped bone surface the hero's feet plant on; bone >= ~25% darker in value than the heroes' lit skin/costume.",
+ "secondary_notes": [
+  "Ranking: the sword cursor sits beside row A while the highlighted row and caption say class F - state bug.",
+  "Title throne a clear step up, but the axe relic is a flat orange wedge, witchfire braziers flat cards, cobras have no hood flare (read as pythons).",
+  "Select backdrop: flat soft orange smoke puffs above braziers, loose flagstone chips like dropped tiles; 2P enter-apart unverifiable (07_hud.png fully orange-washed)."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/ui-flow-r10/bothready/both_ready_a.png",
+  "progress/qa/board-c2/ui-flow-r10/crops/hand_select_2x.png",
+  "progress/qa/board-c2/ui-flow-r10/flow/11_ranking.png",
+  "progress/qa/board-c2/ui-flow-r10/crops/title_throne_2x.png"
+ ]
+}

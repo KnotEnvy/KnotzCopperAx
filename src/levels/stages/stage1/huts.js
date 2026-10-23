@@ -88,6 +88,7 @@ function thatchSlope(o, rng, side) {
 }
 
 export function buildHut(o, rng0) {
+  if (o.kit) return buildBakedHut(o); // Stage2 also consumes the original procedural kit.
   const rng = rngFrom(o.seed ?? 1);
   const w = o.w ?? 5.4, d = o.d ?? 3.9, wallH = o.wallH ?? 2.05, rise = o.rise ?? 2.5, ov = o.ov ?? 0.55, gov = 0.4;
   const burn = o.burning ?? 1, char = o.char ?? 0.78, gutted = !!o.gutted;
@@ -229,4 +230,31 @@ export function buildHut(o, rng0) {
   out.lights = out.lights.map(toW);
   out.group = grp;
   return out;
+}
+
+/** Placement and fire anchors come from the same Blender roof cut geometry. */
+function buildBakedHut(o) {
+  const group = new THREE.Group(); group.name = 'hut';
+  const geometry = o.kit.geometries[`hut_${o.seed}`];
+  if (!geometry) throw new Error(`Missing Blender hut ${o.seed}`);
+  const mesh = new THREE.Mesh(geometry, o.kit.material);
+  mesh.name = 'hutBaked'; mesh.castShadow = true; mesh.receiveShadow = true;
+  group.add(mesh); group.position.set(o.x, o.y || 0, o.z); group.rotation.y = o.yaw || 0;
+  group.updateMatrixWorld(true);
+  const local = o.kit.metadata.huts[o.seed].flames;
+  const anchors = local.map(p => new THREE.Vector3(...p).applyMatrix4(group.matrixWorld));
+  const rng = rngFrom(o.seed + 901), burn = o.burning || 0;
+  const centre = anchors.reduce((v,p) => v.add(p), new THREE.Vector3()).multiplyScalar(1 / anchors.length);
+  const flames = anchors.slice(0, o.gutted ? 3 : anchors.length).map((p,i) => {
+    const h = (.65 + rng.next() * .95) * (.6 + burn * .5);
+    return { p: p.clone().add(V3(0,-.10,.015)), h, w:h*(.42+rng.next()*.22),
+      I: 3 + rng.next()*1.5, seed:rng.next(), speed:.7+rng.next()*.6 };
+  });
+  if (!o.gutted) flames.push({p:V3(0,.45,0).applyMatrix4(group.matrixWorld),h:1.3,w:.65,I:3.5});
+  return { group, flames,
+    smoke:[{p:centre.clone().add(V3(0,.16,-.08)),puffs:5,rise:o.gutted?5:6,size:[.45,2.8],opacity:.38,life:5}],
+    glows:[{p:V3(0,.9,(o.d||3.9)/2+.1).applyMatrix4(group.matrixWorld),s:3.2,c:'#ff5a1a',I:.65}],
+    sparks:[{p:centre.clone(),rate:o.gutted?5:9}],
+    lights:[centre.clone().add(V3(0,.3,1.2))],
+  };
 }

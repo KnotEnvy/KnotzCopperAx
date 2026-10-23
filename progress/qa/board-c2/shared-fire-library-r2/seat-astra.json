@@ -1,0 +1,41 @@
+{
+ "seat": "astra",
+ "item": "shared-fire-library",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 8,
+  "readability": 8,
+  "juice_feel": 6.8,
+  "fidelity_to_brief": 7.5,
+  "innovation": 6.5
+ },
+ "avg": 7.3,
+ "blind_tiles": {
+  "A": {
+   "score": 7.2,
+   "note": "Bright, readable campfire with convincing ground light, though the tongues look narrow and layered."
+  },
+  "B": {
+   "score": 8.6,
+   "note": "Cohesive flame silhouette with a clear hot core."
+  },
+  "C": {
+   "score": 9,
+   "note": "Strong effect layering; broader magic-effects comparison."
+  }
+ },
+ "blind_result": "Ours is A, below B (Absolum campfire) and C (Smite 2).",
+ "largest_gap": "The magic-fire burst still reads as a flat luminous ring around an opaque grey centre rather than flame rolling into soot; pale angular marks superimposed on the centre; the circular mass persists through the early samples then disappears. Break the ring into asymmetric flame lobes and let translucent soot curls expand, separate and dissipate; one evolving combustion effect without a grey badge or separate impact stamp.",
+ "secondary_notes": [
+  "Campfire improvement substantiated: connected white-yellow root, overlapping tongues, visible smoke, varied embers, convincing ground spill.",
+  "Overall triangular envelope similar across the clip; larger asymmetric collapses/regrowth.",
+  "Roof flames = repeated isolated tufts with pale bases, little local smoke or light tying them into the thatch."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/shared-fire-library-r2/crop-magic-fire-contact-2x.png",
+  "progress/qa/board-c2/shared-fire-library-r2/hit-clip/sheet.png",
+  "progress/qa/board-c2/shared-fire-library-r2/roof-still/shot.png"
+ ]
+}

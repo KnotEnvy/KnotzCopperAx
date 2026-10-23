@@ -32,8 +32,8 @@ ROOT = os.path.dirname(HERE)
 ARGS = [a for a in sys.argv[1:] if "=" not in a]
 KW = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a)
 OUT = ARGS[0] if ARGS else os.path.join(ROOT, "public", "assets", "models", "ui_skeletal_hand.glb")
-NT = int(KW.get("nt", 40))      # slices along a bone
-NTH = int(KW.get("nth", 26))    # segments around a bone
+NT = int(KW.get("nt", 32))      # slices along a bone
+NTH = int(KW.get("nth", 22))    # segments around a bone
 TOP = 1.14                      # y of the palm bones' centre-line (heroes stand on the top surface)
 
 V3 = lambda *a: np.array(a, float)
@@ -107,7 +107,7 @@ def bone(name, a, b, rA, rB, rS, lat=1.0, dors=0.8, bow=0.0, flare=(0.26, 0.30),
     ph = np.linspace(0, 2 * np.pi, NTH, endpoint=False)
     PH, TT = np.meshgrid(ph, t)                                       # (NT, NTH)
     noise = smooth_noise(seed + 3)(PH * 1.0 + 0.7 * TT * 5, TT * 3.0)
-    rho = 1 + 0.065 * noise
+    rho = 1 + 0.10 * noise
     # condyles: two lobes at +-lateral split by a groove on the dorsal & palmar faces; the base is a wide flat D
     rho = rho * (1 + condyle * gB[:, None] * np.cos(2 * PH))
     rho = rho * (1 + 0.5 * lobe * gB[:, None] * np.cos(2 * PH))
@@ -145,7 +145,7 @@ def pebble(name, c, size, scale=(1, 1, 1), rot=(0, 0, 0), exp=(0.8, 0.85), seed=
     dirs = np.stack([np.cos(th) * np.cos(ph), np.cos(th) * np.sin(ph), np.sin(th)], -1)
     rr = np.random.default_rng(seed + 5)
     nz = sum(a_ * np.sin(dirs @ rr.normal(size=3) * 2.6 + rr.uniform(0, 6)) for a_ in (0.5, 0.3, 0.2))
-    bump = 1 + 0.22 * nz
+    bump = 1 + 0.30 * nz
     Pt = np.stack([x * scale[0], y * scale[1], z * scale[2]], -1) * (size * bump)[..., None]
     rx, ry, rz = rot
     Rx = np.array([[1, 0, 0], [0, math.cos(rx), -math.sin(rx)], [0, math.sin(rx), math.cos(rx)]])
@@ -176,12 +176,12 @@ def build():
             ("scaphoid", (0.225, TOP + 0.01, 0.885), 0.106, (1.25, 0.8, 0.8), (0.0, 0.2, 0.7)),
             ("pisiform", (-0.50, TOP + 0.03, 0.97), 0.060, (1.0, 1.0, 0.9), (0.0, 0.0, 0.0))]
     for i, (n, c, sz, sc, rot) in enumerate(carp):
-        parts.append(pebble(n, c, sz, sc, rot, exp=(0.50 + 0.07 * (i % 3), 0.54 + 0.06 * (i % 2)), seed=i))
+        parts.append(pebble(n, c, sz * 1.42, (sc[0] * (1.0 + 0.15 * ((i * 7) % 3 - 1)), sc[1], sc[2] * 0.82), rot, exp=(0.80 + 0.06 * (i % 3), 0.84 + 0.05 * (i % 2)), seed=i))
 
     # --- forearm: radius (thumb side, broad distal end) + ulna (slender, round head), separate, interosseous gap, sinking into the barrow
-    parts.append(bone("radius", (0.20, TOP - 0.02, 1.07), (0.30, 0.02, 1.62), 0.168, 0.12, 0.085, lat=1.45, dors=0.80, bow=0.03, flare=(0.20, 0.28),
+    parts.append(bone("radius", (0.20, TOP - 0.02, 1.07), (0.34, 0.30, 2.0), 0.120, 0.095, 0.064, lat=1.45, dors=0.80, bow=0.03, flare=(0.20, 0.28),
                       gap=0.0, capA=0.32, capB=0.5, dimple=0.22, condyle=0.0, lobe=0.0, seed=1))
-    parts.append(bone("ulna", (-0.25, TOP - 0.02, 1.07), (-0.34, 0.0, 1.66), 0.112, 0.13, 0.066, lat=1.05, dors=0.95, bow=-0.025, flare=(0.14, 0.26),
+    parts.append(bone("ulna", (-0.25, TOP - 0.02, 1.07), (-0.36, 0.28, 2.1), 0.084, 0.10, 0.050, lat=1.05, dors=0.95, bow=-0.025, flare=(0.14, 0.26),
                       gap=0.0, capA=0.55, capB=0.5, dimple=0.0, seed=2))
     # styloid processes (small separate points at the wrist ends)
     parts.append(bone("radial_styloid", (0.42, TOP - 0.03, 1.07), (0.50, TOP - 0.05, 0.94), 0.045, 0.02, 0.03, lat=1.0, dors=1.0, gap=0.0, capA=0.9, capB=0.5, seed=3))
@@ -196,7 +196,7 @@ def build():
         s, sw = FS[i], FS[i] ** 0.5
         base = (x * 0.62, TOP, 0.425)
         kn = (x * 1.05, TOP + 0.005, KZ[i])
-        parts.append(bone(f"mc_{names[i]}", base, kn, 0.104 * sw, 0.140 * sw, 0.052 * sw, lat=1.55, dors=0.95, bow=0.035, flare=(0.22, 0.30), gap=(0.045, 0.018),
+        parts.append(bone(f"mc_{names[i]}", base, kn, 0.104 * sw, 0.140 * sw, 0.052 * sw, lat=1.55, dors=0.95, bow=0.035, flare=(0.22, 0.30), gap=(0.03, -0.022),
                           capA=0.50, capB=0.80, dimple=0.05, condyle=0.16, seed=i * 9))
         L = (0.66 * s, 0.42 * s, 0.30 * s)
         W = (0.128 * sw, 0.098 * sw, 0.076 * sw, 0.060 * sw)
@@ -209,20 +209,20 @@ def build():
             dv = np.array([math.sin(ps), math.cos(al) * math.cos(ps), math.sin(al) * math.cos(ps)])
             q = p + dv * (L[k] + 0.07)
             if k < 2:
-                parts.append(bone(f"{names[i]}_{k}", p, q, W[k], W[k + 1] * 1.08, RS[k], lat=1.08, dors=0.88, bow=0.02, flare=(0.24, 0.28), gap=(0.018, 0.018),
-                                  capA=0.50, capB=0.75, dimple=0.14, condyle=0.26, seed=i * 9 + k + 1))
+                parts.append(bone(f"{names[i]}_{k}", p, q, W[k], W[k + 1] * 1.08, RS[k], lat=1.08, dors=0.88, bow=0.02, flare=(0.24, 0.28), gap=(-0.020, -0.020),
+                                  capA=0.50, capB=0.78, dimple=0.14, condyle=0.26, seed=i * 9 + k + 1))
             else:
-                parts.append(bone(f"{names[i]}_{k}", p, q, W[k], W[k + 1], RS[k], lat=1.0, dors=0.80, flare=(0.26, 0.3), gap=(0.018, 0.0), capA=0.50,
+                parts.append(bone(f"{names[i]}_{k}", p, q, W[k], W[k + 1], RS[k], lat=1.0, dors=0.80, flare=(0.26, 0.3), gap=(-0.020, 0.0), capA=0.50,
                                   dimple=0.14, tip=True, hook=0.20, seed=i * 9 + k + 1))
             p = q
 
     # --- thumb: metacarpal along the palm edge, two phalanges rising and curling in
     t0, t1 = (0.50, TOP - 0.01, 0.44), (1.04, TOP + 0.03, 0.04)
-    parts.append(bone("mc_thumb", t0, t1, 0.105, 0.125, 0.062, lat=1.35, dors=0.9, bow=0.03, flare=(0.22, 0.28), gap=(0.05, 0.018), capA=0.50, capB=0.8, dimple=0.05, condyle=0.1, seed=90))
+    parts.append(bone("mc_thumb", t0, t1, 0.105, 0.125, 0.062, lat=1.35, dors=0.9, bow=0.03, flare=(0.22, 0.28), gap=(0.03, -0.022), capA=0.50, capB=0.8, dimple=0.05, condyle=0.1, seed=90))
     t2 = (1.22, 1.64, -0.10)
-    parts.append(bone("thumb_0", t1, t2, 0.128, 0.098, 0.068, lat=1.1, dors=0.9, bow=0.02, flare=(0.24, 0.28), gap=(0.018, 0.018), capA=0.50, capB=0.75, dimple=0.14, condyle=0.24, seed=91))
+    parts.append(bone("thumb_0", t1, t2, 0.128, 0.098, 0.068, lat=1.1, dors=0.9, bow=0.02, flare=(0.24, 0.28), gap=(-0.020, -0.020), capA=0.50, capB=0.78, dimple=0.14, condyle=0.24, seed=91))
     t3 = (1.04, 2.02, 0.16)
-    parts.append(bone("thumb_1", t2, t3, 0.098, 0.060, 0.044, lat=1.0, dors=0.8, flare=(0.26, 0.3), gap=(0.018, 0.0), capA=0.50, dimple=0.14, tip=True, hook=0.2, seed=92))
+    parts.append(bone("thumb_1", t2, t3, 0.098, 0.060, 0.044, lat=1.0, dors=0.8, flare=(0.26, 0.3), gap=(-0.020, 0.0), capA=0.50, dimple=0.14, tip=True, hook=0.2, seed=92))
     return parts
 
 
@@ -248,22 +248,88 @@ def occlusion(parts):
     return out
 
 
+CARPALS = {'hamate', 'capitate', 'trapezoid', 'trapezium', 'triquetrum', 'lunate', 'scaphoid', 'pisiform'}
+
+
+def curvature(p, scales=(1, 4)):
+    """Per-vertex signed cavity (+ concave / - convex) from the mesh Laplacian dotted with the normal, at two smoothing scales."""
+    E = np.concatenate([p.F[:, [0, 1]], p.F[:, [1, 2]], p.F[:, [2, 0]]], 0)
+    E = np.concatenate([E, E[:, ::-1]], 0)
+    cnt = np.bincount(E[:, 0], minlength=len(p.V)).astype(float) + 1e-9
+    def lap(A):
+        S = np.zeros_like(A)
+        np.add.at(S, E[:, 0], A[E[:, 1]])
+        return S / cnt[:, None] - A
+    L = lap(p.V)
+    c = -np.sum(L * p.N, 1)                                   # sphere: neighbours lie inside -> L.N < 0 -> c > 0 means convex; flip below
+    c = -c
+    out = []
+    for k in scales:
+        cs = c.copy()
+        for _ in range(k * 2):
+            S = np.zeros_like(cs); np.add.at(S, E[:, 0], cs[E[:, 1]]); cs = 0.5 * cs + 0.5 * S / cnt
+        out.append(cs)
+    return out
+
+
 def colour(parts, ao):
+    """Baked albedo (sRGB -> linear), C2 r1b: AGED IVORY-BROWN bone, not ceramic. Value structure is deliberately low (the heroes must be
+    the brightest thing on the select screen): warm grey-brown mid with ivory only on worn high points, near-black stained crevices and
+    joint lines, cavity (curvature) darkening, hairline cracks + chips/pits, soot on the lateral faces next to the braziers and the tips,
+    moss in the hollows and pale lichen patches on the upward faces."""
     cols = []
-    dark = np.array([0.12, 0.11, 0.10]); mid = np.array([0.60, 0.58, 0.52]); hi = np.array([0.90, 0.89, 0.82])
+    dark = np.array([0.10, 0.075, 0.05]); mid = np.array([0.58, 0.48, 0.34]); hi = np.array([0.86, 0.78, 0.60])
+    stain = np.array([0.42, 0.27, 0.12]); moss = np.array([0.17, 0.22, 0.07]); soot = np.array([0.05, 0.045, 0.045])
+    lichen = np.array([0.50, 0.53, 0.36]); pit = np.array([0.08, 0.06, 0.045])
     for p, a in zip(parts, ao):
         a = a * a * (3 - 2 * a)
-        st = smooth_noise(zlib.crc32(p.name.encode()) % 1000 + 5, 5)(p.V[:, 0] * 9 + p.V[:, 2] * 5, p.V[:, 1] * 4)
-        # convex flares (epiphyses, pebbles) catch the light, the waisted shaft is a touch darker
-        base = 0.50 + 0.20 * np.clip(p.ridge - 1.0, 0, 1.2) + 0.07 * st
-        tt = np.clip(base * (0.30 + 0.70 * a) + 0.12 * (a - 0.5), 0, 1)
-        # the forearm roots sink into the barrow earth
-        fore = np.clip((0.95 - p.V[:, 1]) / 0.9, 0, 1) * (p.V[:, 2] > 1.1)
-        # joint ends are stained and dirtier (marrow + grave dust); the shaft stays cleaner
+        if p.name in CARPALS:
+            a = 0.45 + 0.55 * a                                  # the pebbles overlap into one mass: their mutual AO would blacken it
+        sd = zlib.crc32(p.name.encode()) % 1000
+        X, Y, Z = p.V[:, 0], p.V[:, 1], p.V[:, 2]
+        c1, c4 = curvature(p)
+        cav = np.clip(0.5 * c1 + 0.5 * c4, -1e9, 1e9)
+        sc = np.percentile(np.abs(cav), 90) + 1e-9
+        cav = cav / sc                                          # ~ +-1: + concave (hollow), - convex (ridge / worn high point)
+        st = smooth_noise(sd + 5, 5)(X * 9 + Z * 5, Y * 4)
+        base = 0.56 + 0.16 * np.clip(p.ridge - 1.0, 0, 1.2) + 0.09 * st
+        if p.name in CARPALS:
+            base = base + 0.10
+        tt = base * (0.35 + 0.65 * a) + 0.08 * (a - 0.5)
+        tt = tt - 0.15 * np.clip(cav, 0, 1.5) + 0.13 * np.clip(-cav, 0, 1.2) * (0.4 + 0.6 * a)   # cavity darkening / worn highs
+        fore = np.clip((0.95 - Y) / 0.9, 0, 1) * (Z > 1.1)
         end = np.maximum(sstep(0.80, 1.0, p.t), 1 - sstep(0.0, 0.14, p.t))
-        low = 1 - sstep(1.1, 1.9, p.V[:, 1])
-        tt = np.clip(tt - 0.35 * fore - 0.10 * end - 0.06 * low, 0, 1)[:, None]
+        joint = np.maximum(1 - sstep(0.0, 0.06, p.t), sstep(0.94, 1.0, p.t))                    # the dark line where bones meet
+        low = 1 - sstep(0.7, 1.25, Y)
+        tt = np.clip(tt - 0.20 * fore - 0.07 * end - 0.22 * joint - 0.04 * low, 0, 1)[:, None]
         c = np.where(tt < 0.5, dark + (mid - dark) * (tt / 0.5), mid + (hi - mid) * ((tt - 0.5) / 0.5))
+        # patina: broad brown / ochre patches (stronger at the joint ends)
+        sn = smooth_noise(sd + 17, 6)(X * 5 + Z * 3, Y * 2.3)
+        sm = np.clip(sstep(-0.25, 0.30, sn) * (0.50 + 0.50 * end) * 0.95, 0, 0.9)[:, None]
+        c = c * (1 - sm) + stain * (0.6 + c * 1.1) * sm
+        # hairline cracks (wider and in more patches than r1) + chips / pits near the ends and on convex edges
+        n1 = smooth_noise(sd + 31, 6)(X * 19 + Z * 10, Y * 8)
+        gate = sstep(-0.15, 0.25, smooth_noise(sd + 41, 4)(X * 4 + Z * 3, Y * 2))
+        crack = np.exp(-(n1 / 0.09) ** 2) * gate
+        c = c * (1 - (0.50 if p.name in CARPALS else 0.78) * crack)[:, None]
+        pn = smooth_noise(sd + 67, 6)(X * 31 + Z * 17, Y * 13) + 0.5 * smooth_noise(sd + 71, 5)(X * 53 + Z * 29, Y * 23)
+        pitm = sstep(0.46, 0.58, pn) * (0.35 + 0.65 * np.clip(-cav + 0.4 * end, 0, 1))
+        c = c * (1 - 0.86 * pitm)[:, None] + pit * (0.86 * pitm)[:, None]
+        # moss: hollows (low AO / concave) + upward faces, broken up by noise; lichen: pale round patches on the top faces
+        up = np.clip(p.N[:, 1], 0, 1)
+        mn = smooth_noise(sd + 53, 6)(X * 7 + Z * 6, Y * 5)
+        mm = np.clip(sstep(-0.12, 0.38, mn) * (0.55 * (1 - a) + 0.30 * np.clip(cav, 0, 1.5) + 0.50 * up ** 2) * (0.55 + 0.55 * end) * 1.55, 0, 0.88)[:, None]
+        c = c * (1 - mm) + moss * (0.7 + 1.1 * tt) * mm
+        ln = smooth_noise(sd + 83, 6)(X * 12 + Z * 9, Y * 7) + 0.6 * smooth_noise(sd + 89, 5)(X * 27 + Z * 19, Y * 15)
+        lm = (sstep(0.55, 0.70, ln) * up ** 1.5 * (1 - 0.6 * mm[:, 0]) * 0.75)[:, None]
+        c = c * (1 - lm) + lichen * (0.8 + 0.5 * tt) * lm
+        # soot: tips, the lateral faces beside the braziers (they stand between the hands), and ash near the ground
+        tipm = np.array(1.0 if p.name.startswith(("pinky_2", "ring_2", "middle_2", "index_2", "thumb_1")) else 0.0)
+        side = np.clip(p.N[:, 0] * np.sign(X + 1e-6) * 1.4 - 0.15, 0, 1) * np.clip(1.35 - 0.55 * Y, 0, 1)
+        sootm = np.clip(0.50 * sstep(0.55, 1.0, p.t) * tipm + 0.30 * side * (0.6 + 0.4 * np.abs(smooth_noise(sd + 97, 4)(X * 3, Y * 3))) + 0.16 * low, 0, 0.7)[:, None]
+        sootm = sootm * (1 - 0.4 * a[:, None] * 0)
+        c = c * (1 - 0.62 * sootm) + soot * 0.62 * sootm
+        c = np.clip(c, 0, 1)
         cols.append(np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4).astype(np.float32))
     return cols
 

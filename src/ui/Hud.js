@@ -27,7 +27,7 @@ export class Hud {
       this.el.appendChild(c);
       return { el: c, n: c.querySelector('.n'), r: c.querySelector('.r'), bar: c.querySelector('.bar'), t: 0, count: 0, rank: null };
     });
-    // Arcade stage plate (1–9, camps count, as in GA): its own reserved slot top-centre between the two panels.
+    // Arcade stage plate (1–5; Thieves' Night camps are named, never numbered): its own reserved slot top-centre between the two panels.
     this.stagePlate = h(`<div class="kca-stageplate"><div class="cap">${forge('STAGE', { metal: 'ivory', track: 16 })}</div><div class="num"></div><div class="sn"></div></div>`);
     this.el.appendChild(this.stagePlate);
     this.stageKey = null;
@@ -75,7 +75,7 @@ export class Hud {
 
   show(on) { this.el.classList.toggle('on', !!on); }
 
-  /** Arcade stage number (1–9; null hides the numeral, e.g. test stages / duel) and the stage's short name. */
+  /** Arcade stage number (1–5; null hides the numeral, e.g. test stages / duel) and the stage's short name. */
   setStage(num, name = '') {
     const key = `${num}|${name}`;
     if (key === this.stageKey) return;

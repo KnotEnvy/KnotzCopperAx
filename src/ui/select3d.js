@@ -29,7 +29,7 @@ export const HAND_X = [-3.9, 0, 3.9];
 const HAND_SCALE = 1.25;
 const PALM_Y = 1.18 * HAND_SCALE;
 const HERO_Z = 0.12;
-const BONE_TINT = '#dde0e0';   // r9: cool albedo tint - under the orange braziers it lands on ivory instead of peach
+const BONE_TINT = '#ebe6da';   // C2: warm-neutral ivory (the baked vertex colours carry brown stains, moss, cracks and soot)
 const HAND_DROP = -0.045;
 
 /** A tapered bone between a and b (cylinder + knuckle sphere caps), as a non-indexed geometry for merging. */
@@ -123,22 +123,17 @@ float boneNz;`)
   diffuseColor.rgb *= 1.0 - 0.14 * pit;
   float lumB = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(vec3(lumB), diffuseColor.rgb, 0.82);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-  normal = normalize(normal + 0.045 * vec3(n3(vOP*57.0+1.0) - 0.5, n3(vOP*57.0+7.0) - 0.5, n3(vOP*57.0+13.0) - 0.5) + 0.03 * vec3(n3(vOP*23.0+3.0) - 0.5, n3(vOP*23.0+9.0) - 0.5, n3(vOP*23.0+17.0) - 0.5));`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = clamp(roughnessFactor * (0.9 + 0.2 * boneNz), 0.4, 1.0);');
+  normal = normalize(normal + 0.075 * vec3(n3(vOP*57.0+1.0) - 0.5, n3(vOP*57.0+7.0) - 0.5, n3(vOP*57.0+13.0) - 0.5) + 0.03 * vec3(n3(vOP*23.0+3.0) - 0.5, n3(vOP*23.0+9.0) - 0.5, n3(vOP*23.0+17.0) - 0.5));`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = clamp(roughnessFactor * (0.9 + 0.2 * boneNz), 0.4, 1.0);\n  roughnessFactor = mix(roughnessFactor, roughnessFactor * 0.74, smoothstep(0.20, 0.38, dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))));');
   };
   return mat;
 }
-/** Re-contrast the baked cavity/joint-grime vertex colours: normalise, then bias toward dark brown in the low end. */
+/** C2 r1b: the bake now carries the final aged-bone value structure (ivory-brown, cavity-darkened, stained, sooty), so this no longer
+ *  re-normalises the luminance to white (that was what made the bones read as pale ceramic): the colours are used as baked. */
 function deepenGrime(geo) {
   const c = geo.attributes.color; if (!c) return;
-  const n = c.count, k = c.itemSize, out = new Float32Array(n * 3);
-  let lo = 1e9, hi = -1e9;
-  const lum = (i) => (c.getX(i) + c.getY(i) + c.getZ(i)) / 3;
-  for (let i = 0; i < n; i++) { const l = lum(i); if (l < lo) lo = l; if (l > hi) hi = l; }
-  for (let i = 0; i < n; i++) {
-    const t = Math.min(1, Math.max(0, (lum(i) - lo) / Math.max(1e-4, hi - lo))), g = 0.2 + 0.8 * Math.pow(t, 1.6);
-    out[i * 3] = g * (0.90 + 0.10 * t); out[i * 3 + 1] = g * (0.93 + 0.07 * t); out[i * 3 + 2] = g * (0.90 + 0.10 * t);   // r9: neutral/cool - the braziers supply the warmth
-  }
+  const n = c.count, out = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { out[i * 3] = c.getX(i); out[i * 3 + 1] = c.getY(i); out[i * 3 + 2] = c.getZ(i); }
   geo.setAttribute('color', new THREE.BufferAttribute(out, 3));
 }
 
@@ -184,6 +179,10 @@ function buildVault(mat) {
   return m;
 }
 
+// C2 r2 (hero-weapons, additive): the stand pose is the hero's `select_stand` clip when its clip set defines one
+// (weapon presented flat to this set's near-frontal camera), else the plain idle. Clips live in src/anim/clips/hero_*.js.
+const standClip = (h) => (h.animator && h.animator.has && h.animator.has('select_stand') ? 'select_stand' : 'idle');
+
 export async function buildSelectSet(game, heroIds) {
   const R = game.renderer;
   R.lighting.apply(SELECT_LIGHTING);
@@ -214,7 +213,7 @@ export async function buildSelectSet(game, heroIds) {
     }
     heap.computeVertexNormals();
     const hm = new THREE.Mesh(heap, heapMat);
-    hm.scale.set(1.1, 0.72, 0.8); hm.position.set(0.02, -0.08, 1.6); hm.receiveShadow = true; m.add(hm);
+    hm.scale.set(1.25, 0.74, 1.2); hm.position.set(0.04, -0.12, 2.15); hm.receiveShadow = true; m.add(hm);
     group.add(m);
   });
   // Barrow floor: real flagstones (mortar, chips, cracks, domed normals) lit in warm pools; bones and rubble scattered on it.
@@ -292,6 +291,16 @@ export async function buildSelectSet(game, heroIds) {
     }
   });
   R.envGroup.add(group);
+  // perf-1650 C2: the engine's always-present lights (3 vfx pop lights + the spell light) are dark on this screen but still
+  // count: these 8 set lights + 4 = 12 point lights > ProgramGuard's 8-light budget ("[perf] light budget exceeded: 12 point
+  // / 3 dir" in every C2 playthrough) and 4 more light-loop iterations per lit pixel. Park them while the set is up;
+  // restored by dispose() and whenever the set leaves the scene (envGroup teardown), so a stage never inherits them hidden.
+  const parked = [];
+  for (const l of [...((game.vfx && game.vfx.lights) || []).map((x) => x && x.light), game.magic && game.magic.light]) {
+    if (l && l.isLight && l.visible && !(l.intensity > 0)) { l.visible = false; parked.push(l); }
+  }
+  const unpark = () => { for (const l of parked) l.visible = true; parked.length = 0; };
+  group.addEventListener('removed', unpark);
 
   // Heroes, puppeted on the palms, turned 3/4 toward the camera.
   game.world.groundAt = (x, z) => (HAND_X.some((hx) => Math.abs(x - hx) < 1.2) && Math.abs(z) < 1.2 ? PALM_Y : 0);
@@ -305,7 +314,7 @@ export async function buildSelectSet(game, heroIds) {
       game.world.add(h); puppet(h);
       h.cheatYaw = hx === 0 ? 1.2 : 1.0;
       h.visualYaw = h.targetYaw();
-      if (h.play) h.play('idle');
+      if (h.play) h.play(standClip(h));
       heroes.push(h);
     } catch (e) { heroes.push(null); }
   }
@@ -341,7 +350,7 @@ export async function buildSelectSet(game, heroIds) {
       const s = spots[player]; if (s) s.S.intensity *= 1.25;
       if (game.cameraRig.shake) game.cameraRig.shake(0.25);
     },
-    idle(idx) { const h = heroes[idx]; if (h && h.play) h.play('idle'); },
+    idle(idx) { const h = heroes[idx]; if (h && h.play) h.play(standClip(h)); },
     taunt(idx) { const h = heroes[idx]; if (h && h.play) h.play('taunt', { restart: true }); },
     update(dt) {
       t += dt; punch = Math.max(0, punch - dt * 2.5);
@@ -363,6 +372,7 @@ export async function buildSelectSet(game, heroIds) {
     dispose() {
       game.world.groundAt = () => 0;
       cam.manual = false;
+      unpark();
     },
   };
 }

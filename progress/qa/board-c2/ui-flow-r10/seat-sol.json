@@ -1,0 +1,41 @@
+{
+ "seat": "sol",
+ "item": "ui-flow",
+ "round": 10,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7.5,
+  "lighting_render": 7.8,
+  "readability": 8.3,
+  "juice_feel": 7.7,
+  "fidelity_to_brief": 8.5,
+  "innovation": 7.8
+ },
+ "avg": 7.93,
+ "blind_tiles": {
+  "A": {
+   "score": 7.7,
+   "note": "Cohesive torchlit staging and ornate cards; bone pedestals and small supporting text weaken the finish."
+  },
+  "B": {
+   "score": 7.4,
+   "note": "Clear pixel silhouettes and understandable selection staging; simple."
+  },
+  "C": {
+   "score": 8.6,
+   "note": "Confident illustration, crisp icon language, strong hierarchy."
+  }
+ },
+ "blind_result": "Ours is A: above Golden Axe B, below modern Absolum C. Parity not met.",
+ "largest_gap": "The select-screen palms still read as heaps of rounded stones rather than skeletal hands: the central carpal cluster has bulky irregular pebble shapes without clear metacarpal structure; outer wrists keep a pedestal-like silhouette. Rebuild each palm around five identifiable elongated metacarpals, compact interlocking carpals and an anatomically tapered wrist; at 1600x900 the structure should read as one coherent skeletal hand without the fingers explaining it.",
+ "secondary_notes": [
+  "Title throne: scale relief, dimensional coils, dusk lighting support a modest increase; the orange kite-shaped axe relic and hard-edged green flame silhouettes weaken the focal prop.",
+  "Parchment map is the strongest screen.",
+  "Tally legible; two lines of rating arithmetic make a dense footer; flow 49/49; no clips of transitions."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/ui-flow-r10/bothready/both_ready_a.png",
+  "progress/qa/board-c2/ui-flow-r10/crops/hand_select_2x.png",
+  "progress/qa/board-c2/ui-flow-r10/crops/title_throne_2x.png"
+ ]
+}

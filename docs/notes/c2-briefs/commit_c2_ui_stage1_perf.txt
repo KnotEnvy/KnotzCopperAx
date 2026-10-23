@@ -1,0 +1,15 @@
+C2 r1: UI throne/hands/numbering, stage-1 Blender hut kit, perf fixes (boss-entry stall, passPx 7.69), board verdicts
+
+- ui-flow i10 (board 7.47): title Serpent Throne rebuilt as a Cycles-lit 3D asset (blender/build_ui_throne.py), skeletal
+  select hands with touching joints and an aged-bone bake, slimmer map tortoise / varied groves, 2P heroes enter apart,
+  stage numbering 1-5 everywhere (map caption, ranking ledger, high-score stage, HUD clamp; owner decision), ui-flow 49/49.
+- lookdev-stage1 i9 (board 7.17): Blender-built burnt hut kit (blender/build_env_stage1_kit.py -> env_stage1_kit.glb):
+  clumped thatch bundles, char around burnt-through holes, ember patches, rafters, varied chimney; sculpted stones.
+- perf-1650 i6: stage-3 boss-entry GPU stall fixed (Wyrm Rider recoloured textures built once at map time and uploaded
+  behind the curtain), passPx 8.94/9.94 -> 7.69 (CA pulse folded into the main pass, bloom luminance fused into its first
+  blur, env depth pre-pass drawn inside the colour pass), depth pre-pass compiles in the background (select-screen link
+  gone), select-screen light budget fixed; suite ~7.7-10.7 ms on the ~1650 Ti column, 0 new programs.
+- Boards C2: hero-weapons r2 (6.0), vfx-hitfx r8 (6.0), shared-fire-library r2 (6.67), lookdev-stage1 r9 (7.17),
+  ui-flow r10 (7.47); new skeletal-hand anatomy refs; round-2/3 briefs.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

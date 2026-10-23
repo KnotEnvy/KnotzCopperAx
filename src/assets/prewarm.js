@@ -26,10 +26,20 @@ import { applyCharacterLook } from '../render/characterLook.js';
 const BOSS_WARM = {
   brute_brothers: { enemies: [['boss_brute', 'all'], ['ogre', 'all']], look: ['boss_brute'] },   // look: bossLook() types
   captains: { enemies: [['boss_captain', 'all', true], ['knight', 'all', true]] },
-  wyrm_rider: { enemies: [['viper', 'all']], mounts: ['cinderwyrm'] },
+  // maps: boss-only textures built per encounter (MAP_WARM below) — built at map time, uploaded + drawn under the curtain
+  // clipSets: [type, tier, character] — a boss body on shared art that switches to its own clip set at the encounter
+  // (bosses/_stance.js useClipSet): those clips are baked on the warm body's rig under the curtain, not at the spawn
+  wyrm_rider: { enemies: [['viper', 'all']], mounts: ['cinderwyrm'], maps: ['wyrm'], clipSets: [['viper', 'captain', 'boss_wyrm_rider']] },
   varkhul: { enemies: [['boss_varkhul']], gltf: ['boss_varkhul_ball'] },
   // fx: exported material builders of bosses/_fx.js that the encounter first calls mid-fight (warmed + drawn under the curtain)
   morvane: { enemies: [['boss_morvane']], fx: ['scaleMat'] },
+};
+
+/** perf-1650 C2: boss looks that make their own textures at the encounter (e.g. bosses/_wyrmLook.js recolours a copy of the
+ *  rider + wyrm atlases: two 1024² CanvasTextures whose mid-entrance upload stalled the S3 boss arena 2 × ~435 ms). Each
+ *  entry resolves fn(warmActors) → Promise<Texture[]> using the SAME shared cache as the live encounter. */
+const MAP_WARM = {
+  wyrm: () => import('../enemies/bosses/_wyrmLook.js').then((M) => M.wyrmLookMaps),
 };
 
 const stageId = (s) => { const v = String(s ?? '1'); return /^\d+$/.test(v) ? `stage${v}` : v; };
@@ -40,7 +50,7 @@ const cache = new Map(); // stage id → Promise<{ id, actors: Actor[], ms }>
 
 /** Collect the warm list for a stage module: [{ type, tier, elite }], mounts, extra GLB ids. */
 export async function warmList(game, mod) {
-  const enemies = new Map(), mounts = new Set(), gltf = new Set(), looks = new Set(), fx = new Set();
+  const enemies = new Map(), mounts = new Set(), gltf = new Set(), looks = new Set(), fx = new Set(), maps = new Set(), clipSets = [];
   const addEnemy = (type, tier, elite) => { const k = `${type}|${tier || ''}|${elite ? 1 : ''}`; if (!enemies.has(k)) enemies.set(k, { type, tier, elite }); };
   const screens = mod.screens || [];
   for (const s of screens) for (const w of s.waves || []) for (const sp of w.spawns || []) {
@@ -64,8 +74,10 @@ export async function warmList(game, mod) {
     for (const g of b.gltf || []) gltf.add(g);
     for (const t of b.look || []) looks.add(t);
     for (const k of b.fx || []) fx.add(k);
+    for (const k of b.maps || []) maps.add(k);
+    for (const c of b.clipSets || []) clipSets.push(c);
   }
-  return { enemies: [...enemies.values()], mounts: [...mounts], gltf: [...gltf], looks: [...looks], fx: [...fx] };
+  return { enemies: [...enemies.values()], mounts: [...mounts], gltf: [...gltf], looks: [...looks], fx: [...fx], maps: [...maps], clipSets };
 }
 
 async function build(game, id) {
@@ -96,8 +108,18 @@ async function build(game, id) {
   await cap(Promise.all(jobs), 45000);
   // Bake every clip each warm rig can play while the map is up (idle-time slices), not on the first swing/hit-react
   // mid-fight: clipBaker solves IK per key at bake time (2–15 ms per clip, 40–70 clips per rig).
-  const bake = prebakeClips(game, actors, { idle: true });
-  return { id, actors, ms: Math.round(performance.now() - t0), list, bake };
+  // boss clip sets (BOSS_WARM clipSets): pseudo animators = the warm body's rig + the boss character id
+  const bakeExtra = [];
+  for (const [type, tier, character] of list.clipSets || []) {
+    const a = actors.find((x) => x.typeId === type && (x.tier || null) === (tier || null) && x.animator && x.animator.rigInfo);
+    if (a) bakeExtra.push({ animator: { rigInfo: a.animator.rigInfo, rig: a.animator.rig, character } });
+  }
+  const bake = prebakeClips(game, [...actors, ...bakeExtra], { idle: true });
+  // boss-only textures (MAP_WARM): start building them now too (CPU work in ≤ 5 ms slices while the map is up)
+  const maps = list.maps && list.maps.length
+    ? Promise.all(list.maps.map((k) => (MAP_WARM[k] ? MAP_WARM[k]().then((fn) => fn(actors)) : Promise.resolve([])).catch((e) => { reportError('prewarm.maps', e); return []; }))).then((r) => r.flat())
+    : null;
+  return { id, actors, ms: Math.round(performance.now() - t0), list, bake, maps, bakeExtra };
 }
 
 /** Bake all clips for the rigs of `actors` (+ the live heroes) into the ClipLibrary cache, in ≤ 8 ms slices. */
@@ -230,7 +252,17 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
     const pre = await cap(prefetchStage(g, id), 45000);
     const actors = (pre && pre.actors) || [];
     // finish the clip prebake (started at map time) + the heroes' rigs, in fast slices behind the curtain
-    try { if (pre && pre.bake) await cap(pre.bake, 20000); rep.bake = await cap(prebakeClips(g, actors, { sliceMs: 30 }), 20000); } catch (e) { reportError('prewarm.bake', e); }
+    try { if (pre && pre.bake) await cap(pre.bake, 20000); rep.bake = await cap(prebakeClips(g, [...actors, ...((pre && pre.bakeExtra) || [])], { sliceMs: 30 }), 20000); } catch (e) { reportError('prewarm.bake', e); }
+    // boss-only textures (MAP_WARM, started at map time): upload them now and draw each once in the warm frames below
+    // (tiny sprites, the warm name tag's program), so the encounter swaps in GPU-resident textures instead of uploading
+    // 1024² atlases + mips mid-entrance
+    let bossMaps = [];
+    if (pre && pre.maps) {
+      const m0 = performance.now();
+      try { bossMaps = (await cap(pre.maps, 20000)) || []; } catch (e) { reportError('prewarm.maps', e); }
+      for (const t of bossMaps) { try { R.webgl.initTexture(t); } catch (e) { reportError('prewarm.mapUpload', e); } }
+      rep.bossMaps = { n: bossMaps.length, ms: Math.round(performance.now() - m0), px: bossMaps.map((t) => (t.image ? t.image.width + 'x' + t.image.height : '?')).join(' ') };
+    }
     // Warm actors in view around the camera focus (inside the shadow camera too).
     const f = g.cameraRig ? g.cameraRig.focus : { x: 0, z: 0 };
     actors.forEach((a, i) => {
@@ -307,6 +339,11 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
       s.position.set(f.x, 2, f.z || 0); s.scale.setScalar(0.01); s.renderOrder = 20; s.name = 'warmNameTag'; group.add(s);
+      // …and one twin per boss-only texture (same program: sRGB canvas map) so each is also DRAWN once under the curtain
+      for (const t of bossMaps) {
+        const sb = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
+        sb.position.set(f.x, 2, f.z || 0); sb.scale.setScalar(0.01); sb.renderOrder = 20; sb.name = 'warmBossMap'; group.add(sb);
+      }
     } catch (e) { /* optional */ }
     // lazily created shared spell programs (emblems: first created by a spell mid-fight) — one invisible warm draw
     try { const EM = await import('../magic/emblems.js'); if (EM.warmMesh) { const em = EM.warmMesh(); em.position.set(f.x, 1, f.z || 0); group.add(em); } } catch (e) { reportError('prewarm.emblem', e); }

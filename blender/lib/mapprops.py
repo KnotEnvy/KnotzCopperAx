@@ -61,6 +61,9 @@ def stick(b, p0, p1, r0, r1, col, n=5):
     b.tube([p0, p1], [r0, r1], n=n, col=col, jit=0.02)
 
 
+_PATCH = [1.0, 1.0, 1.0]       # per-grove tone drift (C2: groves no longer read as one repeated stamp)
+
+
 def _lean(rs, amp=.16):
     return (rs.rand() - .5) * 2 * amp, (rs.rand() - .5) * 2 * amp
 
@@ -69,8 +72,8 @@ def conifer(c, x, y, s, rs):
     """r8: five silhouettes (broad fir, tall spruce, umbrella pine, narrow cypress, scrubby juniper), each with its own lean, width,
     tier count and tone - groves no longer repeat one stamp."""
     b = c.flat; px, py, pz = c.W(x, y, -0.5)
-    col = CONIFER[rs.randint(len(CONIFER))]
-    lx, ly = _lean(rs); wv = .82 + .45 * rs.rand(); kind = rs.rand()
+    col = tuple(np.clip(np.array(CONIFER[rs.randint(len(CONIFER))]) * np.array(_PATCH), 0, 1))
+    lx, ly = _lean(rs, .2); wv = .72 + .7 * rs.rand(); kind = rs.rand()
     shade = lambda i, n: tuple(np.clip(np.array(col) * (0.9 + 0.16 * i / max(1, n - 1)) * (.96 + .08 * rs.rand()), 0, 1))
     if kind < .30:                                           # broad fir, 3 tiers
         b.cyl((px, py, pz), 1.3 * s, 6 * s, 5, TRUNK, jit=0.02)
@@ -99,8 +102,8 @@ def conifer(c, x, y, s, rs):
 def oak(c, x, y, s, rs):
     """r8: oak (random lobes), tall poplar, birch (pale trunk, small bright lobes) and shrub, each leaning / scaled differently."""
     b = c.flat; px, py, pz = c.W(x, y, -0.5)
-    col = OAK[rs.randint(len(OAK))]
-    lx, ly = _lean(rs, .12); wv = .85 + .4 * rs.rand(); kind = rs.rand()
+    col = tuple(np.clip(np.array(OAK[rs.randint(len(OAK))]) * np.array(_PATCH), 0, 1))
+    lx, ly = _lean(rs, .16); wv = .75 + .65 * rs.rand(); kind = rs.rand()
     tone = lambda f: tuple(np.clip(np.array(col) * f * (.97 + .06 * rs.rand()), 0, 1))
     if kind < .50:                                           # round oak: 3-6 randomly placed lobes
         h = (7 + 2.5 * rs.rand()) * s
@@ -173,7 +176,9 @@ def trees(c):
     cnt = [0, 0, 0]
     order = np.argsort(ys[take])
     for x, y, f_, z_, a_ in zip(xs[take][order], ys[take][order], fm[take][order], Z[take][order], ash[take][order]):
-        s = .8 + .6 * rs.rand()
+        s = .66 + .78 * rs.rand() ** 1.3 + (.45 if rs.rand() < .07 else 0)
+        dr = fbm(np.array([x / 85.0]), np.array([y / 85.0]), 2, seed=131)[0] - .5
+        _PATCH[0], _PATCH[1], _PATCH[2] = 1 + .30 * dr, 1 + .18 * dr + .05 * (rs.rand() - .5), 1 - .22 * dr
         if a_ > .3 and rs.rand() < .8:
             deadtree(c, x, y, s, rs); cnt[2] += 1
         elif z_ > 28 or rs.rand() < .3 + .35 * f_ * (1 if y < 520 else .4) or (f_ > .5 and rs.rand() < .55):

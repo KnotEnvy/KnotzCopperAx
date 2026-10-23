@@ -394,6 +394,7 @@ const CSS = `${FONT_FACES}
 .kca-rank td { padding: 8px 6px; border-bottom: 1px solid rgba(120,70,30,.25); text-align: right; font-variant-numeric: tabular-nums; }
 .kca-rank th:first-child, .kca-rank td:first-child { text-align: left; }
 .kca-rank td .sn { display: inline-block; width: 22px; margin-right: 8px; text-align: center; font-weight: 700; color: #8a2a10; border-right: 1px solid rgba(120,70,30,.35); }
+.kca-rank td .sn.camp { color: #a8895a; font-weight: 400; }
 .kca-rank tr.tot td { border-top: 2px solid #8a5a2a; border-bottom: 0; font-weight: 700; }
 .kca-rank .strength { margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: #5a3010; } .kca-rank .strength .cap { font-variant: small-caps; letter-spacing: .5em; padding-left: .5em; font-size: 17px; }
 .kca-rank .strength .forge { height: 58px; }

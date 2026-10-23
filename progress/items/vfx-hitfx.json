@@ -2,11 +2,11 @@
   "id": "vfx-hitfx",
   "title": "VFX: hit feedback + effect library",
   "wave": "B",
-  "status": "critic",
-  "iter": 8,
-  "score": 5.67,
+  "status": "building",
+  "iter": 9,
+  "score": 6,
   "verdict": "FAIL",
-  "gap": "Board C2 r7 (Astra 6.17 / Muse 5.67 / Opus 5.33; up from 4.83; blind below TMNT + SoR4 for all): motifs now distinct, light hits visible in the stage-2 brawl, rock-chip regression fixed. Gap (all 3): the light hit is one rigid crescent card at a fixed orientation held ~200 ms on the victim, brightest outside the target - reads as a prop/emblem, not an impact; needs a contact-centred white-hot flash (frames 0-2), arc along the real swing direction varying per light_1/2/3, expand + break into streaks, gone by 100-130 ms, layered to cover the victim's torso. Heavy = flat aliased starburst sticker, no ring, no light on bodies/ground; knockdown = tall beam-like pillar, should be wide/low/dust-led; fire = round blob; storm = thin zigzags without glow.",
+  "gap": "Board C2 r8 (Astra 6.5 / Opus 5.83 / Muse 5.83; up from 5.67; blind below SoR4 + TMNT): short flashes, per-hit burst shapes, fragmenting streaks, heavy ground ring credited. Unanimous gap: the light contact flash is placed in the AIR GAP between attacker and victim (on a crate), not on the struck torso - anchor the white-hot core to the struck surface, wide enough to cover the torso, streaks originating there. Also: light_3 leaves an opaque tan crescent ~300 ms; enemy hits on heroes have no body flash; heavy still a regular symmetric star; hits light nothing around them; magic fire round blob; storm thin zigzags; blind tile unreadable at game distance.",
   "note": "120ms layered directional contacts; verified light1-3 chain with4livebrains; heavy ring/light,low dust slam,storm restrikes;0non-earthchips",
   "shots": [
     "progress/shots/vfx-hitfx/r8/brawl-final/contact_3_light_1.png",
@@ -92,8 +92,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r7 (Astra 6.17 / Muse 5.67 / Opus 5.33; up from 4.83; blind below TMNT + SoR4 for all): motifs now distinct, light hits visible in the stage-2 brawl, rock-chip regression fixed. Gap (all 3): the light hit is one rigid crescent card at a fixed orientation held ~200 ms on the victim, brightest outside the target - reads as a prop/emblem, not an impact; needs a contact-centred white-hot flash (frames 0-2), arc along the real swing direction varying per light_1/2/3, expand + break into streaks, gone by 100-130 ms, layered to cover the victim's torso. Heavy = flat aliased starburst sticker, no ring, no light on bodies/ground; knockdown = tall beam-like pillar, should be wide/low/dust-led; fire = round blob; storm = thin zigzags without glow.",
       "shot": "progress/shots/vfx-hitfx/r7b/final/motifs_b.png"
+    },
+    {
+      "t": "2026-10-23T05:01:00.608Z",
+      "iter": 8,
+      "score": 6,
+      "verdict": "FAIL",
+      "gap": "Board C2 r8 (Astra 6.5 / Opus 5.83 / Muse 5.83; up from 5.67; blind below SoR4 + TMNT): short flashes, per-hit burst shapes, fragmenting streaks, heavy ground ring credited. Unanimous gap: the light contact flash is placed in the AIR GAP between attacker and victim (on a crate), not on the struck torso - anchor the white-hot core to the struck surface, wide enough to cover the torso, streaks originating there. Also: light_3 leaves an opaque tan crescent ~300 ms; enemy hits on heroes have no body flash; heavy still a regular symmetric star; hits light nothing around them; magic fire round blob; storm thin zigzags; blind tile unreadable at game distance.",
+      "shot": "progress/shots/vfx-hitfx/r8/brawl-final/contact_3_light_1.png"
     }
   ],
   "created": "2026-09-23T21:54:22.996Z",
-  "updated": "2026-10-23T04:45:09.927Z"
+  "updated": "2026-10-23T05:02:22.276Z"
 }

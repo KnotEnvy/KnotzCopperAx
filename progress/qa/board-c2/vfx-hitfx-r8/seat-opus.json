@@ -1,0 +1,42 @@
+{
+ "seat": "opus",
+ "item": "vfx-hitfx",
+ "round": 8,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 5,
+  "readability": 6,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 6
+ },
+ "avg": 5.83,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Huge layered green/gold slash with hot core, sparks and ground light; hit owns the frame."
+  },
+  "B": {
+   "score": 9,
+   "note": "Torso-covering starburst with streaks, debris and pose sell."
+  },
+  "C": {
+   "score": 4,
+   "note": "Handsome 3D set but fighters small and no impact effect readable at all; can't tell who hit whom within 1 s."
+  }
+ },
+ "blind_result": "Ours (C) below A (SoR4) and below B (TMNT).",
+ "largest_gap": "The light_3 slash leaves a flat, opaque tan crescent card that hangs ~300 ms after its flash is gone (seat-opus/brawl_0_23.png f16-23, brawl_24_47.png f24-27; chain strip row 3 cols 2-4); it sits outside the victim and reads as a solid banana-shaped prop. Fixed = additive arc, hot-white leading edge with tapered falloff, follows the blade path across the target's torso, fully gone by ~130 ms (4 frames).",
+ "secondary_notes": [
+  "Light contact flash centred in the air gap / on a crate between Brann and the marauder, not on the victim's torso; enemy smashes on heroes show only a red ring and dust, no flash on the body.",
+  "No hit lights nearby bodies or ground beyond a flat decal ring; knockdown barely visible in the motif sheet; magic fire still a round bloom ball; storm thin zigzags.",
+  "Thieves' Night kick sheet shows no visible hit."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/vfx-hitfx-r8/brawl-stage2/chain_33ms_strip.png",
+  "progress/qa/board-c2/vfx-hitfx-r8/seat-opus/brawl_0_23.png",
+  "progress/qa/board-c2/vfx-hitfx-r8/crops/light_brawl_contact_2x.png",
+  "progress/qa/board-c2/vfx-hitfx-r8/blind/blind.png"
+ ]
+}

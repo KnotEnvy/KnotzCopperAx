@@ -1,0 +1,20 @@
+{
+  "item": "lookdev-stage1",
+  "round": 9,
+  "images": [
+    {"path": "progress/qa/board-c2/lookdev-stage1-r9/blind/blind.png", "what": "Blind comparison, tiles lettered A-C in random order: one Stage 1 (Ashen Wilds) game-camera frame, 2P, HUD band cropped out, plus two reference stills (refs/modern/trine5_dusk-fires.jpg, refs/golden-axe/roda_burning-village.png)"},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r9/stage1/screen-1.png", "what": "Stage 1 screen 1, real stage mode, URL /?mode=stage&stage=1&p1=brann&p2=gorrim&pots=0&seed=3, 2P, game camera, captured after --warm 8000 with god mode on"},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r9/stage1/screen-2.png", "what": "Stage 1 screen 2, same URL, game camera, 4 s after entering screen 2 (enemies removed at the switch, heroes moved to screen centre)"},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r9/stage1/screen-3.png", "what": "Stage 1 screen 3, same URL, game camera, 4 s after entering screen 3 (enemies removed at the switch, heroes moved to screen centre)"},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r9/hut/hut-close.png", "what": "Burnt hut close camera (builder's view: manual camera at 8,5.4,-0.3 looking at 4.8,3,-10.4, focus x=3), same URL, --warm 8000, HUD visible"},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r9/crop-hut-roof-2x.png", "what": "2x nearest-neighbour crop of hut-close.png, source px x200-820 y120-460: hut roof (thatch, char, ember edge)"},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r9/crop-verge-lane-2x.png", "what": "2x nearest-neighbour crop of screen-1.png, source px x0-560 y690-900: ground and verge dressing near the lane"},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r9/crop-stone-cluster-2x.png", "what": "2x nearest-neighbour crop of hut-close.png, source px x240-660 y770-900: foundation stone cluster"}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/lookdev-stage1-r9/melee/clip.mp4", "clipcheck": "freeze 0 · spike 10 · flash 0 · blank 0"}
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json"
+}

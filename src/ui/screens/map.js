@@ -117,7 +117,7 @@ export default {
     const el = h(`<div class="kca-map"><div class="desk"></div><div class="deskshadow"></div><div class="sheet kca-parch">${mapSVG(from, to)}<div class="lamp"></div><div class="wear"></div>
       <div class="title">${forge('THE ROAD TO THE SERPENT THRONE', { metal: 'bronze', track: 12 })}</div>
       <div class="marker" style="position:absolute;left:0;top:0;width:54px;height:56px;transform:translate(-100px,-100px)">${knot({ size: 54, band: 8, metal: 'copper', ring: false })}</div>
-      <div class="cap"><div class="k">Stage ${to * 2 - 1}</div>${forge(L.name, { metal: 'copper', track: 12, glint: 2.4 })}</div></div></div>`);
+      <div class="cap"><div class="k">Stage ${to}</div>${forge(L.name, { metal: 'copper', track: 12, glint: 2.4 })}</div></div></div>`);
     const sheet = el.querySelector('.sheet');
     const rel = el.querySelector('img.relief');
     if (rel) { const on = () => rel.classList.add('on'); if (rel.complete && rel.naturalWidth) on(); else { rel.addEventListener('load', on); rel.addEventListener('error', on); } }

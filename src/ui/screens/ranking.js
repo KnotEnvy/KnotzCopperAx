@@ -7,7 +7,7 @@ import { sword, rule } from '../art.js';
 import { h, fmt, CONFIRM } from '../widgets.js';
 import { strength, CLASSES } from '../../game/RunStats.js';
 
-// Ledger labels: arcade position (1–9, camps count) + the stage's short name.
+// Ledger labels: the arcade stage number (1–5; Thieves' Night camps are named, not numbered) + the stage's short name.
 const STAGE_NAMES = { 1: 'Ashen Wilds', 2: 'Shellback Crossing', 3: 'Eaglespine Skies', 4: 'Serpent Keep Gates', 5: 'Throne of Coils' };
 
 export default {
@@ -25,7 +25,7 @@ export default {
       let kv = 0; for (const r of run.stages) { const P = r.players && r.players[p]; if (P && P.active) kv += P.killValue * (r.num || (r.id === 'bonus' ? 0.5 : 1)); }
       let kvShown = Math.round(kv); const dv = S.deaths + 1;
       if (Math.round(30 + kvShown / dv) !== S.value) kvShown = (S.value - 30) * dv;
-      const rows = S.rows.map((r, i) => `<tr><td><span class="sn">${i + 1}</span>${r.id === 'bonus' ? 'Thieves’ Night' : STAGE_NAMES[r.num] || `Stage ${r.num || r.id}`}</td><td>${fmt(r.score)}</td><td>${r.kills}</td><td>${r.deaths}</td></tr>`).join('');
+      const rows = S.rows.map((r) => `<tr><td><span class="sn${r.num ? '' : ' camp'}">${r.num || '·'}</span>${r.id === 'bonus' ? 'Thieves’ Night' : STAGE_NAMES[r.num] || `Stage ${r.num || r.id}`}</td><td>${fmt(r.score)}</td><td>${r.kills}</td><td>${r.deaths}</td></tr>`).join('');
       const tot = S.rows.reduce((a, r) => ({ s: a.s + r.score, k: a.k + r.kills, d: a.d + r.deaths }), { s: 0, k: 0, d: 0 });
       const hero = (opts.heroes && opts.heroes[p]) || '';
       el.innerHTML = `<div class="sheet kca-parch">

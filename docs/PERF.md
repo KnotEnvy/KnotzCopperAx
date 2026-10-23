@@ -67,7 +67,7 @@ Phases (`PB.pre` → sampled `PB.window`):
 | column | what | budget (High 1080p) |
 |---|---|---|
 | calls / tris | `renderer.info` of one frame | ≤ 250 calls |
-| passPx 1080p | Σ over every GL draw run of its viewport area ÷ 1920·1080 (shadow map 2048² = 2.02, scene = 1, each full-res post pass = 1, bloom mips ≈ 0.33 total) | ≤ 8 |
+| passPx 1080p | Σ over every GL draw run of its viewport area ÷ 1920·1080 (shadow map 2048² = 2.02, scene = 1, each full-res post pass = 1, bloom mips ≈ 0.33 total). C2: 7.69 = shadow 2.02 + scene (env depth pre-pass drawn inside it) 1 + bloom 0.67 + main 1 + SMAA 3 | ≤ 8 |
 | od mean/p95/max (T) | **measured overdraw**: each material is replaced by a clone that writes 1 (opaque → R, transparent → G) with additive One/One blending into a float RT, keeping the same depth state and order → shaded fragments per pixel | spells: mean ≤ 3, p95 ≤ 8 |
 | opaqueOdd | opaque draws with renderOrder ≠ 0, depthWrite off, or depthTest off (sky/backdrop layers). This audit exists for early-z: something drawn before the opaques shades every pixel it covers | — |
 | vramEstMB / texMB / rtMB | textures (incl. mips, compressed sizes) + render targets + geometry buffers | ≤ 1.5 GB |
@@ -381,3 +381,18 @@ Evidence and full tables: `progress/qa/perf-c1/SUMMARY.md` (commands: §5c). Loa
   late-linked boss-window programs 10 → 0; (4) prewarm warms Morvane's lazily built FX material (bosses/_fx.js scaleMat).
 - **This machine's shader compile is ~0.5 s per program, serial** (compileprobe): 40–60 s prewarm curtains here. Re-measure the
   curtain time on the laptop before judging load times.
+
+### 2026-10-23 · Wave C2 r1 (perf-1650 iter 6) — boss-entry stall, passPx, select screen, light budget
+Evidence + full write-up: `docs/notes/perf-1650.md` 'Wave C2 r1 (iter 6)', `progress/shots/perf-1650/c2r1b/`.
+- **S3 boss entrance**: the two ~435 ms GPU-process flushes were the boss look's recoloured 1024² atlases (`_wyrmLook.js`)
+  created + uploaded mid-entrance. Now one shared copy per atlas, built at map time, uploaded + drawn behind the stage
+  curtain (prewarm BOSS_WARM `maps`). bossSpawn worst 33–133 ms over 4 busy-machine runs, no 4xx ms flush.
+- **passPx 8.94 / 9.94 → 7.69** everywhere: CA pulse inside the main pass (`&cafold=0`), bloom luminance fused into its
+  first blur level (`&bloomfold=0`), env depth pre-pass drawn inside the colour pass after the shadow map
+  (`&prepassold=1`). Frozen-frame A/B (`tools/scenarios/prepass_ab.mjs`): pre-pass max |Δ| 0, folds max 1/255 (forced CA
+  pulse: 503 px > 8/255 in tiny highlights). GPU same-build A/B all within ±1.5 % (CA fold S5 cast 0.991 [0.981, 0.995]).
+- **Depth pre-pass never links on screen** (readiness guard + early `prepare()`), select screen light count 12 → 8, the
+  light-budget warning now names the stage / screen and fires per stage.
+- perfbench tip for busy waves: other agents' runs rebuild the shared `public/_bench/cand` mid-run (lazy chunk 404 →
+  a spell module missing). Build privately (`PB_OUT=/tmp/<name> node node_modules/vite/bin/vite.js build --config
+  tools/perfbench.vite.mjs`) and pass `--dist /tmp/<name>`.

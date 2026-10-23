@@ -1,0 +1,30 @@
+You are the Heroes & Animation team (Claude Fable 5.1, high) on KnotzCopperAx — weapons builder. Item: hero-weapons, iter 3.
+Read docs/notes/_wave-C2.md (rules), your notes (docs/notes/hero-weapons.md, C2 r1+r2) and the r2 board verdicts
+progress/qa/board-c2/hero-weapons-r2/seat-*.json + evidence (weapons-stage-2x.png, weapons-select-2x.png, the three
+*-stage1/frame_0046.png, seat-opus/brann-f54-3x.png, seat-opus/seraphine-sheet.png) first.
+
+Board C2 r2 = 6.0 FAIL (Sol 6.5 / Opus 5.83 / Muse 5.8) — flat vs r1. Credited: the Copper Ax now reads copper with teal
+panels (strongest of the three), Grudgebrand's fuller and white edge show, trails follow the blades, select poses show weapons.
+Same-size detail changes are no longer moving the score — this round go for SILHOUETTE and VALUE at the game camera:
+  1. GRUDGEBRAND IDENTITY (Opus's largest gap): the ram-horn guard is invisible at the game camera — it reads as a generic
+     longsword. Fixed = in an UNFLASHED game-camera frame at 1600x900 the guard shows two dark-outlined curled horns, each
+     clearly separate from the blade and the hand (≥ ~8 px of silhouette per side), contrasting in value with the
+     gold/steel; recognisable from its outline alone. Exaggerate (it's stylised — think 2× what feels right in Blender).
+  2. DAWN = GOLD STEEL (Sol's largest gap): Dawn reads as a flat orange/olive cut-out, close in value to the brown ground.
+     Differentiated blade face, dark bevel, a narrow bright warm-white highlight line (or a subtle emissive edge like the
+     Copper Ax runes) so it reads polished gold at native select size and in an unobscured swing. Keep Dusk as is.
+  3. BLADES OUTSIDE THE FLASH (Muse's largest gap): in contact frames the white hit flash swallows the blade. The VFX team
+     (vfx-hitfx r3, running now) is moving the contact flash ONTO the victim's struck surface — check _coord-C2.md. On
+     your side: consider a 1–2 px dark rim/outline or edge-darkening term in the weapon material so blades hold their
+     silhouette against bright flashes and the brown ground (perf check first; you suggested this yourself last round).
+  4. GORRIM SELECT POSE: the ax head turns edge-on behind the haft across his chest. UI's round is finished, so you may
+     make the smallest additive edit in src/ui/select3d.js (per-hero set yaw / torso yaw; re-read the file first, keep
+     standClip; log in CHANGELOG_SHARED + _coord-C2.md). Fixed = the double-bit head shows its broad face at the select camera.
+  5. Gorrim's trail arcs wide off the haft as a flat ribbon — bind it to the bit's edge (tipOf / trail anchor for the ax).
+New reference you asked for is not generated yet; use docs/refs/c2/heroes/hero_weapons_in_hand.png (weapon scale/value) and
+hero_weapons_closeups.png (ram skull guard).
+EVIDENCE (pack lesson): include UNFLASHED game-camera frames (wind-up, follow-through, idle) per hero as well as contact
+frames; crops at 2x/3x; select screen.
+Blender allowed (2 shared slots; release once). Keep the weapon contract (grip/offhand/tip, lengths).
+progress: --item hero-weapons --status building --iter 3 → critic at the end. Write "## Wave C2 r3" in your notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

@@ -1,0 +1,41 @@
+{
+ "seat": "muse",
+ "item": "shared-fire-library",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 8,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 6
+ },
+ "avg": 6.5,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "3D night camp, small soft tripod fire with warm ground pool; flame mass modest and smooth vs the painted refs."
+  },
+  "B": {
+   "score": 8,
+   "note": "Lush painted campfire with big bold yellow core."
+  },
+  "C": {
+   "score": 8,
+   "note": "Bombastic lightning spectacle."
+  }
+ },
+ "blind_result": "Ours (A) below B and C.",
+ "largest_gap": "Magic-fire hit interior reads as grey-green murk with pale glyph-like erosion blotches and collapses to sparks by ~200 ms with no visible rolling-soot phase at game camera; fixed = burst interior churning orange-yellow flame tearing into dark curling soot that lingers ~300-500 ms and stays legible at game distance.",
+ "secondary_notes": [
+  "Campfire smoke is a thin straight grey column with no curl or billow.",
+  "Roof flames are small uniform cones with little per-tongue variation.",
+  "Campfire tongues are soft smooth-gradient billboards with low filament detail at 2x."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/shared-fire-library-r2/crop-magic-fire-contact-2x.png",
+  "progress/qa/board-c2/shared-fire-library-r2/hit-clip/sheet.png",
+  "progress/qa/board-c2/shared-fire-library-r2/camp-still/shot.png"
+ ]
+}

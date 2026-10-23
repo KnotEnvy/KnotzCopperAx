@@ -73,7 +73,7 @@ const CARD_NAMES = { 'Ashen Wilds': 'The Ashen Wilds' };
 export function arcadeStageNumber(game, stageId) {
   const id = String(stageId).replace(/^stage/, '');
   const n = Number(id);
-  return Number.isInteger(n) && n >= 1 && n <= 9 ? n : null;
+  return Number.isInteger(n) && n >= 1 && n <= 5 ? n : null;
 }
 
 /**
@@ -115,7 +115,10 @@ export async function startStage(game, { stage = '1', players = [], screen = 0, 
   const heroes = [];
   for (const p of players) {
     try {
-      const h = await spawnPlayerHero(game, p, { x: sx + p.player * 1.2, z: (start.z || 0) + (p.player ? 1.0 : 0) });
+      // two heroes enter side by side and on different depth lanes (a 1.2 / 1.0 offset stacked them into one silhouette)
+      const two = players.length > 1, band = game.world.band || { zMin: -3, zMax: 3 };
+      const lane = two ? (p.player ? 1.1 : -1.1) : 0;
+      const h = await spawnPlayerHero(game, p, { x: sx + (two ? (p.player ? 1.3 : -1.3) : 0), z: Math.max(band.zMin + 0.4, Math.min(band.zMax - 0.4, (start.z || 0) + lane)) });
       if (carry) applyCarry(game, h, p.player);
       heroes.push(h);
     } catch (e) { reportError('stage.hero', e); }

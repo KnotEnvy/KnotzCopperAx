@@ -26,7 +26,7 @@ X1, Y1 = X / S, Y / S                       # authoring coordinates (1920x1080)
 c3 = lambda h: np.array(hexc(h), np.float32)
 
 HOR = 705.0                                  # horizon (glow) line
-SUN = (1632.0, 575.0)
+SUN = (1495.0, 612.0)
 
 # ------------------------------------------------------------------------------------------------ sky
 t = np.clip(Y1 / HOR, 0, 1)
@@ -249,298 +249,100 @@ def tree(img, x, y, h, lean, depth=0.0, kind='dead', seed=0):
 for (tx, th_, ln, dp, kd, sd) in [(60, 300, .12, .12, 'dead', 1), (330, 190, -.10, .25, 'dead', 2), (470, 150, .0, .38, 'pine', 3), (600, 118, .08, .5, 'dead', 5),
                                   (1130, 108, -.12, .55, 'dead', 6), (1290, 92, .0, .62, 'pine', 8), (1052, 66, .1, .72, 'pine', 10), (225, 150, .1, .3, 'dead', 7)]:
     img = tree(img, tx, float(p_near[int(tx * S)]) + 6, th_, ln, dp, kd, sd)
-# ------------------------------------------------------------------------------------------------ the Throne of Coils (r9)
-# A real throne: three-step crag dais, obsidian seat with armrests + a tall ogive back (thorned, runed), wrapped by a heavy
-# banded serpent (2.6 turns round the dais, plinth and back) whose hooded head - spectacled hood of pale throat plates,
-# glowing green eyes, fangs, a flicked tongue - rears up on the left. All painted in throne-local units (K px each).
-XC, YB, K = 1622.0, 893.0, 0.92
-UH = -150.0                                    # head / hood axis (local u)
+# ------------------------------------------------------------------------------------------------ the Throne of Coils (C2 r1)
+# A real lit asset: blender/build_ui_throne.py renders the obsidian throne, the two scaled cobras, the dais, banners and braziers with
+# Cycles (transparent film) into progress/tmp/throne_rgba.npy (+ throne_keys.json = projected brazier / axe points).  It is composited
+# here, then the fire (painted witchfire tongues + bloom), a glow on the copper axe relic and low violet mist at the dais foot are added.
+import json
+TF = (1110.0, 395.0, 750.0)            # frame top-left x, y and width (authoring px); the frame is 1.10 : 1
+TH = TF[2] / 1.10
+FR_NPY = os.path.join(ROOT, 'progress', 'tmp', 'throne_rgba.npy')
+FR_KEY = os.path.join(ROOT, 'progress', 'tmp', 'throne_keys.json')
 
 
-def throne(img):
-    rx0, rx1 = int((XC - 340) * S), min(W, int((XC + 340) * S))
-    ry0, ry1 = int(440 * S), min(H, int(965 * S))
-    xs, ys = X1[ry0:ry1, rx0:rx1], Y1[ry0:ry1, rx0:rx1]
-    U, Vv = (xs - XC) / K, (YB - ys) / K
-    aa = 1.0 / (S * K)
-    R = img[ry0:ry1, rx0:rx1].copy()
-    NZ = lambda a, b, o, sd: fbm(a, b, o, seed=sd)
-    cov = lambda f: np.clip(0.5 - f / aa, 0, 1)
-    paint = lambda c, col: np.copyto(R, mix(R, col, c[..., None]))
-    warm = np.array([1.0, .52, .18], np.float32)[None, None, :]
-    green = np.array([.25, 1.0, .5], np.float32)[None, None, :]
-    sun_u, sun_v = (SUN[0] - XC) / K, (YB - SUN[1]) / K
+def resample(a, w, h):
+    """Area-ish resize of an HxWxC float array to (h, w): gaussian pre-blur by the scale factor, then bilinear."""
+    hh, ww = a.shape[:2]
+    f = max(ww / w, hh / h)
+    if f > 1.2:
+        a = np.stack([blur(a[..., c], .42 * f) for c in range(a.shape[2])], -1)
+    ys = (np.arange(h) + .5) * hh / h - .5
+    xs = (np.arange(w) + .5) * ww / w - .5
+    y0 = np.clip(np.floor(ys).astype(int), 0, hh - 2); x0 = np.clip(np.floor(xs).astype(int), 0, ww - 2)
+    fy = np.clip(ys - y0, 0, 1)[:, None, None]; fx = np.clip(xs - x0, 0, 1)[None, :, None]
+    return (a[y0][:, x0] * (1 - fy) * (1 - fx) + a[y0][:, x0 + 1] * (1 - fy) * fx + a[y0 + 1][:, x0] * fy * (1 - fx) + a[y0 + 1][:, x0 + 1] * fy * fx)
 
-    def sunf(u, v, k=420.0):                     # how strongly the setting sun (behind the throne) lights an edge here
-        return np.exp(-np.hypot(u - sun_u, v - sun_v) / k) * .9 + .12
 
-    def lerp_hw(v, v0, v1, a, b):
-        return a + (b - a) * np.clip((v - v0) / (v1 - v0), 0, 1)
-
-    def tube(pts, rad, base, rimk=0.9, bands=False, scales=True, glow=0.0, tail=None):
-        """Paint a tapered shaded tube along pts (local u,v). Returns coverage."""
-        pts = np.asarray(pts, np.float32); rad = np.asarray(rad, np.float32)
-        n = len(pts)
-        seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
-        cum = np.concatenate([[0], np.cumsum(seg)])
-        best = np.full(U.shape, 9.0, np.float32); tt = np.zeros(U.shape, np.float32); ss = np.zeros(U.shape, np.float32); rr = np.ones(U.shape, np.float32)
-        nu_ = np.zeros(U.shape, np.float32); nv_ = np.zeros(U.shape, np.float32)
-        for i in range(n - 1):
-            a, b = pts[i], pts[i + 1]; rm = float(max(rad[i], rad[i + 1])) + 2
-            ux0 = min(a[0], b[0]) - rm; ux1 = max(a[0], b[0]) + rm; vy0 = min(a[1], b[1]) - rm; vy1 = max(a[1], b[1]) + rm
-            px0 = int(max(0, (XC + ux0 * K) * S - rx0)); px1 = int(min(U.shape[1], (XC + ux1 * K) * S - rx0 + 1))
-            py0 = int(max(0, (YB - vy1 * K) * S - ry0)); py1 = int(min(U.shape[0], (YB - vy0 * K) * S - ry0 + 1))
-            if px1 <= px0 or py1 <= py0:
-                continue
-            u_, v_ = U[py0:py1, px0:px1], Vv[py0:py1, px0:px1]
-            ab = b - a; l2 = float(ab @ ab) + 1e-9
-            t = np.clip(((u_ - a[0]) * ab[0] + (v_ - a[1]) * ab[1]) / l2, 0, 1)
-            du, dv = u_ - (a[0] + ab[0] * t), v_ - (a[1] + ab[1] * t)
-            d = np.hypot(du, dv); r = rad[i] + (rad[i + 1] - rad[i]) * t
-            nd = d / np.maximum(r, .3)
-            upd = nd <= best[py0:py1, px0:px1]
-            sgn = np.sign((u_ - a[0]) * ab[1] - (v_ - a[1]) * ab[0])
-            best[py0:py1, px0:px1] = np.where(upd, nd, best[py0:py1, px0:px1])
-            tt[py0:py1, px0:px1] = np.where(upd, cum[i] + t * np.sqrt(l2), tt[py0:py1, px0:px1])
-            ss[py0:py1, px0:px1] = np.where(upd, sgn * np.minimum(nd, 1.0), ss[py0:py1, px0:px1])
-            rr[py0:py1, px0:px1] = np.where(upd, r, rr[py0:py1, px0:px1])
-            nu_[py0:py1, px0:px1] = np.where(upd, du / np.maximum(d, 1e-4), nu_[py0:py1, px0:px1])
-            nv_[py0:py1, px0:px1] = np.where(upd, dv / np.maximum(d, 1e-4), nv_[py0:py1, px0:px1])
-        c = np.clip((1.0 - best) * rr / aa * .5 + .5, 0, 1)
-        s = np.clip(ss, -1, 1); nz = np.sqrt(np.clip(1 - s * s, 0, 1))
-        L = np.array([-.40, .55, .60], np.float32); L = L / np.linalg.norm(L)
-        ndl = np.clip(nu_ * np.abs(s) * L[0] + nv_ * np.abs(s) * L[1] + nz * L[2], 0, 1)
-        lat = tt                                  # arc length
-        lane = s * rr
-        # scale lattice (offset rows) -> dark seams + a lit lower lip on every scale
-        sc = 12.5
-        rowf = lane / (sc * .85); row = np.floor(rowf)
-        cu = (lat / sc + .5 * (row % 2)) % 1.0
-        edge = np.maximum(np.abs(cu - .5) * 1.5, np.abs((rowf % 1.0) - .5) * 1.5)
-        seam = smoothstep(.62, .92, edge) if scales else np.zeros_like(edge)
-        lip = smoothstep(.5, .1, (rowf % 1.0)) * smoothstep(.2, .6, edge) * .5 if scales else np.zeros_like(edge)
-        col = base[None, None, :] * (.22 + .95 * ndl)[..., None]
-        # diamond markings (bronze with a green core) down the back, and wide pale bands
-        dia = np.abs(((lat / 52.0) % 1.0) - .5) * 2.0
-        dm = smoothstep(.62 - .35 * np.abs(s), .30 - .35 * np.abs(s), dia) * (np.abs(s) < .62)
-        col = mix(col, np.array([.34, .20, .09], np.float32)[None, None, :] * (.35 + .8 * ndl)[..., None], (dm * .62)[..., None])
-        col = col * (1 - .55 * seam)[..., None] + np.array([.55, .40, .22], np.float32)[None, None, :] * (lip * ndl)[..., None] * .35
-        # sunset rim (backlit) + a little sky light on the upper-left
-        sdu, sdv = sun_u - U, sun_v - Vv; sdn = np.hypot(sdu, sdv) + 1e-6
-        facing = np.clip((nu_ * sdu + nv_ * sdv) / sdn, 0, 1) ** .8                    # only the edges that face the setting sun catch it
-        rim = smoothstep(.62, 1.0, np.abs(s)) ** 1.4 * (.12 + facing)
-        col = col + warm * (rim * sunf(U, Vv) * rimk * .62)[..., None]
-        if glow:
-            col = col + green * (np.exp(-np.hypot(U - UH, Vv - 372) / 70.0) * glow)[..., None]
-        paint(c, col)
-        return c
-
-    def sdbox(cx, cy, hx, hy, r=0.0):
-        qx, qy = np.abs(U - cx) - hx + r, np.abs(Vv - cy) - hy + r
-        return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
-
-    # ---- crag dais: three rough steps, sunk into the ridge ----
-    jit = (NZ(U / 22 + 3, Vv / 22, 3, 71) - .5) * 9
-    stone_dark, stone_lit = c3('#150810'), c3('#4a2326')
-    for (v0, v1, hw0, hw1, tone) in [(-40, 46, 268, 238, 0), (46, 76, 214, 196, 1), (76, 100, 166, 154, 2)]:
-        f = np.maximum(np.abs(U) - lerp_hw(Vv, v0, v1, hw0, hw1), np.maximum(v0 - Vv, Vv - v1)) + jit
-        cv = cov(f)
-        tex = NZ(U / 15, Vv / 8, 4, 80 + tone)
-        face = mix(stone_dark, c3('#2c1118'), (tex * .9)[..., None])
-        top = smoothstep(v1 - 7, v1 - 1, Vv)                                   # lit top face
-        col = mix(face, stone_lit * (.55 + .7 * tex[..., None]), (top * .8)[..., None])
-        col = col + warm * (sunf(U, Vv, 520.0) * np.exp(np.minimum(f, 0) / 5.0) * .5)[..., None]    # rim light along the broken edge
-        # hairline cracks seeping green light near the centre
-        crk = (ridged(U / 26 + 5 + tone, Vv / 26, 3, seed=90 + tone) > .90) & (cv > .5)
-        col = col + green * (blur(crk.astype(np.float32), 1) * .55 * np.exp(-np.abs(U) / 160.0))[..., None]
-        paint(cv, col)
-
-    # ---- helix of the serpent: three loops (dais, plinth, back) joined by steep climbs on the flanks ----
-    KF = np.array([  # turns, v, R, r
-        [0.00, 46, 240, 7], [0.10, 52, 238, 24], [0.50, 58, 234, 31], [0.75, 62, 231, 32], [1.00, 70, 226, 32], [1.25, 84, 216, 32],
-        [1.50, 106, 178, 29], [1.75, 114, 154, 26], [2.00, 118, 152, 26], [2.25, 124, 150, 26], [2.50, 152, 142, 25], [2.75, 190, 120, 23],
-        [3.00, 228, 106, 22], [3.25, 234, 102, 21], [3.50, 240, 104, 21]], np.float32)
-    tn = np.linspace(0, 3.5, 700)
-    ki = np.clip(np.searchsorted(KF[:, 0], tn, side='right') - 1, 0, len(KF) - 2)
-    ft = (tn - KF[ki, 0]) / (KF[ki + 1, 0] - KF[ki, 0]); ft = (1 - np.cos(np.pi * ft)) / 2
-    Q = lambda c: KF[ki, c] + (KF[ki + 1, c] - KF[ki, c]) * ft
-    th = 2 * np.pi * tn
-    Rr, vc, rad = Q(2), Q(1), Q(3)
-    ry_ = Rr * .165
-    hx = Rr * np.cos(th)
-    hv = vc - ry_ * np.sin(th)
-    depth = np.sin(th)
-    rad = rad * (1 + .05 * depth)
-    hpts = np.stack([hx, hv], 1)
-    uu = tn / 3.5
-    runs, cur, cs = [], [0], depth[0] >= 0
-    for i in range(1, len(uu)):
-        s_ = depth[i] >= 0
-        if s_ != cs:
-            runs.append((cs, cur + [i])); cur = [i]; cs = s_
-        else:
-            cur.append(i)
-    runs.append((cs, cur))
-    body = c3('#0a1a16')
-    for front, idx in runs:
-        if not front and len(idx) > 1:
-            tube(hpts[idx], rad[idx], body, rimk=.7)
-
-    # ---- obsidian throne ----
-    obs, obs2 = c3('#140a1a'), c3('#33203f')
-
-    def hb(v):                                                  # half-width of the stepped back (tiers, then a spire)
-        v = np.asarray(v, np.float32)
-        w = np.where(v < 300, 92.0 + 3.0 * np.sin(v / 38.0), 0.0)
-        w = np.where((v >= 300) & (v < 336), 76.0, w)
-        w = np.where((v >= 336) & (v < 364), 56.0, w)
-        w = np.where((v >= 364) & (v < 386), 34.0, w)
-        w = np.where((v >= 386) & (v < 424), 13.0 * np.clip((424 - v) / 38.0, 0, 1), w)
-        return np.where(v >= 424, -4.0, w)
-
-    def solid(f, base, tone=0, top=None):
-        cv = cov(f)
-        facet = .5 + .5 * np.sin(U * .30 + NZ(U / 40, Vv / 60, 2, 130 + tone) * 5.0)
-        col = mix(base, obs2, (facet * .55 * (1 - np.exp(np.minimum(f, 0) / 14.0)))[..., None])
-        gu, gv = np.gradient(f, axis=1), -np.gradient(f, axis=0)
-        gn = np.hypot(gu, gv) + 1e-6
-        sdu, sdv = sun_u - U, sun_v - Vv; sdn = np.hypot(sdu, sdv) + 1e-6
-        facing = np.clip((gu * sdu + gv * sdv) / (gn * sdn), 0, 1) ** .7
-        e = np.exp(np.minimum(f, 0) / 3.0) * (f < 0.8)
-        col = col + warm * (e * sunf(U, Vv, 330.0) * (.18 + 1.0 * facing) * .85)[..., None]   # backlit sunset rim on the sun-facing edges
-        if top is not None:                                                                       # lit top face (sky light)
-            tf = smoothstep(top - 8, top - 1, Vv) * cv
-            col = col + np.array([.22, .13, .26], np.float32)[None, None, :] * tf[..., None]
-        paint(cv, col)
-        return cv
-
-    back = np.maximum(np.abs(U) - hb(Vv), 150 - Vv)
-    back = np.minimum(back, np.maximum(np.abs(U) - 6.0 * np.clip((398 - Vv) / 24.0, 0, 1), np.maximum(Vv - 398, 366 - Vv)))   # apex spire
-    # thorns up both flanks of the back (alternating, swept upward)
-    for k in range(8):
-        vk = 172 + k * 27.0; sg = -1 if k % 2 else 1
-        x0_ = sg * hb(np.float32(vk)); ln = 20 + 8 * (k % 3)
-        du = sg * (U - x0_); dv = Vv - vk
-        t_ = np.maximum(-dv + 7 * np.clip(1 - du / ln, 0, 1) * 1.0 - 7, np.maximum(dv - 7 - du * .45, -du))
-        tri = np.maximum(np.maximum(du - ln, -du), np.abs(dv - du * .42) - 7.5 * np.clip(1 - du / ln, 0, 1))
-        back = np.minimum(back, tri)
-    for sg in (-1, 1):                                       # curved horns sweeping out from the shoulders of the crown
-        hp_ = np.array([[sg * 70, 312], [sg * 92, 330], [sg * 112, 356], [sg * 124, 392]], np.float32)
-        hcv = np.full(U.shape, 9.0, np.float32)
-        for i in range(3):
-            a_, b_ = hp_[i], hp_[i + 1]; ab = b_ - a_; l2 = float(ab @ ab)
-            tt_ = np.clip(((U - a_[0]) * ab[0] + (Vv - a_[1]) * ab[1]) / l2, 0, 1)
-            dd_ = np.hypot(U - (a_[0] + ab[0] * tt_), Vv - (a_[1] + ab[1] * tt_))
-            rr_h = 11.0 - 3.0 * (i + tt_) * 1.0
-            hcv = np.minimum(hcv, dd_ - np.maximum(rr_h, .6))
-        back = np.minimum(back, hcv)
-    cb = solid(back, obs, 5, top=None)
-    # recessed panel with glowing rune seams
-    pan = np.maximum(np.abs(U) - (np.minimum(hb(Vv), 92) - 26).clip(0), np.maximum(190 - Vv, Vv - 380))
-    pn = cov(pan) * cb
-    paint(pn * .55, c3('#06030a'))
-    rr_ = np.random.RandomState(7)
-    runes = np.zeros(U.shape, np.float32)
-    for row in range(6):
-        vr = 200 + row * 27
-        for g in range(3):
-            gu = (g - 1) * 34 + rr_.uniform(-4, 4)
-            a_ = rr_.uniform(0, np.pi)                       # a little glyph: an arc stroke + a crossing stroke + a dot
-            for q, (ln, off, ang) in enumerate([(14, 0, a_), (9, 3, a_ + 1.2 + rr_.uniform(-.3, .3)), (2, 7, a_ + .4)]):
-                du, dv = U - gu, Vv - vr - off * .5
-                along = du * np.cos(ang) + dv * np.sin(ang); perp = -du * np.sin(ang) + dv * np.cos(ang)
-                runes = np.maximum(runes, (np.abs(along) < ln * .5) * np.exp(-(perp / 0.9) ** 2) * (.55 + .45 * (q == 0)))
-    runes = runes * pn * (np.minimum(hb(Vv), 92) - 34 > np.abs(U)) * .75
-    crack = ((ridged(U / 40 + 2, Vv / 55, 3, seed=140) > .93) & (pn > .5)).astype(np.float32)
-    rg = blur(runes + crack, 1)
-    R += green * (rg * .70)[..., None] + green * (blur(rg, 5) * .22)[..., None]
-
-    plinth = np.maximum(sdbox(0, 112, 118, 12, 3), 0 - 1e9)
-    solid(plinth, obs, 1, top=124)
-    seat = sdbox(0, 143, 96, 19, 5); solid(seat, obs, 2, top=162)
-    cush = sdbox(0, 166, 80, 8, 7)                                              # crimson velvet cushion, gold piping
-    cc = cov(cush); cg = np.clip((Vv - 158) / 16.0, 0, 1)
-    paint(cc, mix(c3('#3a0d16'), c3('#8a2a2a'), (cg * .8 * (.6 + .4 * NZ(U / 25, Vv / 25, 2, 160)))[..., None]))
-    paint(cov(np.abs(cush + 1.4) - .9) * cc * .8, c3('#b8903a'))
-    for sg in (-1, 1):
-        arm = sdbox(sg * 112, 168, 20, 40, 7); solid(arm, obs, 3, top=208)
-        ball = np.hypot(U - sg * 112, Vv - 222) - 17                                 # round finial + a short spike on top
-        solid(ball, obs, 4, top=239)
-        tri = np.maximum(np.abs(U - sg * 112) - 8 * np.clip((262 - Vv) / 26.0, 0, 1), np.maximum(Vv - 262, 232 - Vv))
-        solid(tri, obs, 4)
-    # ---- front half-turns of the serpent over the throne ----
-    for front, idx in runs:
-        if front and len(idx) > 1:
-            tube(hpts[idx], rad[idx], body, rimk=1.0)
-
-    # ---- neck, hood, head (designed at 1x, drawn through a 1.18x transform, lowered so the crown stays clear of the title slab) ----
-    HS, HDV = 1.18, 18.0
-    Uh = UH + (U - UH) / HS
-    Vh = 290.0 + (Vv - 290.0 + HDV) / HS
-    mp = lambda p: [UH + (p[0] - UH) * HS, 290.0 + (p[1] - 290.0) * HS - HDV]
-    aa_h = aa * HS
-    covh = lambda f: np.clip(0.5 - f / (aa_h), 0, 1)
-    neck = np.array([[-104, 240], [-118, 248], [-134, 256], [-148, 266], [-152, 280]], np.float32)
-    tube(neck, [21, 21, 21, 21, 22], body, rimk=.9)
-    # hood: flared spectacle of pale throat plates
-    vh = np.linspace(280, 400, 240)
-    hw_ = np.where(vh < 374, 20 + 50 * np.sin(np.clip((vh - 282) / 92.0, 0, 1) * np.pi / 2) ** 1.25, 70)
-    HW = np.interp(Vh.ravel(), vh, hw_).reshape(Vh.shape).astype(np.float32)
-    top = 376 + 15 * np.sqrt(np.clip(1 - ((Uh - UH) / 70.0) ** 2, 0, 1))
-    fh = np.maximum(np.abs(Uh - UH) - HW, np.maximum(282 - Vh, Vh - top))
-    ch = covh(fh)
-    s_h = np.clip((Uh - UH) / np.maximum(HW, 1), -1, 1); nzh = np.sqrt(np.clip(1 - s_h ** 2, 0, 1))
-    plate_f = ((Vh - 282) / 9.4) % 1.0
-    plate = smoothstep(0, .16, plate_f) * (1 - smoothstep(.72, 1.0, plate_f))
-    ivory = c3('#b08a52'); teal = c3('#071c16')
-    marg = smoothstep(.60, .88, np.abs(s_h))
-    hcol = mix(ivory[None, None, :] * (.22 + .58 * nzh[..., None]) * (.18 + .82 * plate[..., None]), teal[None, None, :] * (.5 + .7 * nzh[..., None]), marg[..., None])
-    hcol = hcol + green * (np.exp(-np.hypot(Uh - UH, Vh - 408) / 50.0) * .09)[..., None]
-    hcol = hcol + warm * (smoothstep(.78, 1.0, np.abs(s_h)) * sunf(U, Vv) * .8)[..., None]
-    paint(ch, hcol)
-    # head (frontal wedge) over the hood
-    vs_ = np.array([380, 386, 396, 407, 418, 426, 432, 438], np.float32); hs_ = np.array([9, 14, 22, 29, 30, 25, 15, 3], np.float32)
-    HH = np.interp(Vh.ravel(), vs_, hs_).reshape(Vh.shape).astype(np.float32)
-    fhd = np.maximum(np.abs(Uh - UH) - HH, np.maximum(380 - Vh, Vh - 438))
-    cd = covh(fhd)
-    s_d = np.clip((Uh - UH) / np.maximum(HH, 1), -1, 1); nzd = np.sqrt(np.clip(1 - s_d ** 2, 0, 1))
-    dcol = c3('#06161a')[None, None, :] * (.20 + .62 * nzd[..., None]) * (1 - .30 * smoothstep(428, 438, Vh))[..., None]
-    scl = smoothstep(.5, .9, np.abs(((Uh - UH) / 5.2 + .5 * (np.floor(Vh / 5.0) % 2)) % 1.0 - .5) * 2) * .35
-    dcol = dcol * (1 - scl)[..., None]
-    dcol = mix(dcol, c3('#04100c')[None, None, :], (smoothstep(.55, .95, np.abs(s_d)) * .7)[..., None])
-    brow = np.exp(-((Vh - 419) / 2.2) ** 2) * (np.abs(Uh - UH) < 27)
-    dcol = dcol * (1 - .65 * brow)[..., None]
-    mouth = np.exp(-((Vh - 392 + .009 * (Uh - UH) ** 2) / 1.3) ** 2) * (np.abs(Uh - UH) < 21)
-    dcol = dcol * (1 - .85 * mouth)[..., None]
-    dcol = dcol + warm * (smoothstep(.78, 1.0, np.abs(s_d)) * sunf(U, Vv) * .9)[..., None]
-    paint(cd, dcol)
-    # fangs + forked tongue (over the hood), glowing slit eyes
-    for sg in (-1, 1):
-        fp = [mp([UH + sg * 11, 397]), mp([UH + sg * 13.5, 382]), mp([UH + sg * 11, 367]), mp([UH + sg * 8.5, 355])]
-        tube(fp, [4.8 * HS, 4.0 * HS, 2.5 * HS, .7 * HS], c3('#f1e3bd'), rimk=.3, scales=False)
-    tube([mp([UH, 386]), mp([UH + 1, 372]), mp([UH, 362])], [1.8 * HS, 1.5 * HS, 1.3 * HS], c3('#c8402a'), rimk=0, scales=False)
-    for sg in (-1, 1):
-        tube([mp([UH + sg * 1, 362]), mp([UH + sg * 6, 350]), mp([UH + sg * 11, 342])], [1.3 * HS, 1.0 * HS, .35 * HS], c3('#c8402a'), rimk=0, scales=False)
-    for sg in (-1, 1):
-        ex, ev = UH + sg * 14.5, 414
-        slit = np.exp(-(((Uh - ex) / 5.8) ** 2 + ((Vh - ev - sg * (Uh - ex) * .35) / 2.3) ** 2))
-        R += green * (slit * 1.7)[..., None] + np.array([.8, 1, .85], np.float32)[None, None, :] * (np.exp(-(((Uh - ex) / 2.2) ** 2 + ((Vh - ev) / 1.1) ** 2)) * 1.2)[..., None]
-        R += green * (np.exp(-np.hypot(Uh - ex, Vh - ev) / 17.0) * .26)[..., None]
-    for sg in (-1, 1):
-        nx, nv = UH + sg * 4.5, 388.5
-        paint(np.clip(1 - np.hypot(Uh - nx, Vh - nv) / 1.6, 0, 1) * .8, c3('#020403'))
-    # soft green aura around the head + warm ground mist at the dais foot
-    R += green * (np.exp(-np.hypot((U - UH) * .9, Vv - 372) / 80.0) * .05)[..., None]
-    fog = np.exp(-np.clip(Vv + 20, 0, 400) / 38.0) * smoothstep(-80, 20, Vv) * (.5 + .5 * NZ(U / 70 + 2, Vv / 20, 3, 150))
-    R[:] = mix(R, c3('#a8442a'), (fog * .30)[..., None])
-    img[ry0:ry1, rx0:rx1] = R
+def witchfire(img, cx, cy, unit, seed):
+    """Painted green witchfire: layered turbulent tongues (hot pale core -> saturated green edge), additive, with its own bloom."""
+    r_ = np.random.RandomState(seed)
+    hgt = 3.9 * unit; wid = 2.2 * unit
+    x0, x1 = int(max(0, cx - wid * 1.6)), int(min(W, cx + wid * 1.6)); y0, y1 = int(max(0, cy - hgt * 1.5)), int(min(H, cy + unit * 1.0))
+    if x1 <= x0 or y1 <= y0:
+        return img
+    yy_, xx_ = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+    acc = np.zeros(yy_.shape, np.float32); core = np.zeros(yy_.shape, np.float32)
+    for t in range(15):
+        bx = cx + r_.uniform(-.62, .62) * wid * .5 * (1 if t else 0)
+        h_ = hgt * r_.uniform(.45, 1.0) * (1.25 if t == 0 else 1)
+        w_ = wid * r_.uniform(.20, .34)
+        lean = r_.uniform(-.30, .30) * wid
+        u = np.clip((cy - yy_) / h_, 0, 1.15)
+        sh = lean * u * u + .12 * wid * np.sin(u * 7 + t * 1.9) * u
+        wy = w_ * np.clip(np.sin(np.clip(u * 3.0, 0, np.pi / 2)) , 0, 1) * np.clip(1 - u, 0, 1) ** .75
+        nz = (fbm(xx_ / (unit * .35) + t * 3.1, yy_ / (unit * .6) - t, 3, seed=seed + t) - .5) * .9
+        dx = np.abs(xx_ - bx - sh + nz * wy * .8) / np.maximum(wy, 1e-3)
+        m = smoothstep(1.0, .35, dx) * (u < 1.0) * (yy_ <= cy + unit * .3) * smoothstep(0, .08, u + .04)
+        acc = np.maximum(acc, m * (.85 - .35 * u))
+        core = np.maximum(core, smoothstep(.62, .1, dx) * (u < .62) * (yy_ <= cy + unit * .3) * (1 - u))
+    hot = np.array([.82, 1.0, .55], np.float32); mid_ = np.array([.14, 1.0, .12], np.float32); edge = np.array([.03, .62, .06], np.float32)
+    col = mix(edge, mid_, np.clip(acc * 1.5 - .1, 0, 1)[..., None])
+    col = mix(col, hot, np.clip(core * 1.1, 0, 1)[..., None])
+    img[y0:y1, x0:x1] = img[y0:y1, x0:x1] * (1 - np.clip(acc * .55, 0, 1)[..., None] * .6) + col * (acc * 1.25)[..., None]
+    # bloom
+    gy0, gy1, gx0, gx1 = int(max(0, cy - hgt * 2.2)), int(min(H, cy + hgt * .8)), int(max(0, cx - hgt * 1.6)), int(min(W, cx + hgt * 1.6))
+    Yg, Xg = np.mgrid[gy0:gy1, gx0:gx1].astype(np.float32)
+    gl = np.exp(-(np.hypot((Xg - cx) * 1.1, (Yg - (cy - hgt * .45)) * .85) / (hgt * .62)) ** 1.3)
+    img[gy0:gy1, gx0:gx1] += np.array([.10, .62, .08], np.float32) * (gl * .42)[..., None] + np.array([.2, .9, .18], np.float32) * (np.exp(-(np.hypot(Xg - cx, Yg - (cy - hgt * .3)) / (hgt * .22)) ** 1.6) * .35)[..., None]
     return img
 
 
-img = throne(img)
+if os.path.exists(FR_NPY):
+    tf = np.load(FR_NPY).astype(np.float32)
+    kj = json.load(open(FR_KEY)) if os.path.exists(FR_KEY) else None
+    fw, fh = int(round(TF[2] * S)), int(round(TH * S))
+    tf = resample(tf, fw, fh)
+    tf = np.clip(tf, 0, None)
+    tx0, ty0 = int(TF[0] * S), int(TF[1] * S)
+    cx0, cy0 = max(0, -tx0), max(0, -ty0)
+    cx1, cy1 = min(fw, W - tx0), min(fh, H - ty0)
+    # a dusk atmosphere pass over the asset: far parts of the frame (high up / outward) sink into the haze
+    al = tf[..., 3:4]
+    yy_f = (np.arange(fh, dtype=np.float32) / fh)[:, None, None]
+    hz = c3('#6a2a3e')[None, None, :] * .55
+    tf_rgb = tf[..., :3]
+    seg_ = (tf_rgb * 1.0) + hz * al * (.10 + .10 * np.clip(1 - yy_f, 0, 1))
+    reg = img[ty0 + cy0:ty0 + cy1, tx0 + cx0:tx0 + cx1]
+    a_ = al[cy0:cy1, cx0:cx1]
+    img[ty0 + cy0:ty0 + cy1, tx0 + cx0:tx0 + cx1] = seg_[cy0:cy1, cx0:cx1] + reg * (1 - a_)
+    if kj:
+        for k_, br in enumerate(kj['braziers']):
+            img = witchfire(img, (TF[0] + br['x'] * TF[2]) * S, (TF[1] + br['y'] * TH) * S, br['unit'] * TF[2] * S, 40 + k_ * 9)
+        ax_ = kj['axe']
+        axx, axy = (TF[0] + ax_['x'] * TF[2]) * S, (TF[1] + ax_['y'] * TH) * S
+        x0_, x1_, y0_, y1_ = int(max(0, axx - 90 * S)), int(min(W, axx + 90 * S)), int(max(0, axy - 70 * S)), int(min(H, axy + 70 * S))
+        Yg, Xg = np.mgrid[y0_:y1_, x0_:x1_].astype(np.float32)
+        img[y0_:y1_, x0_:x1_] += np.array([1.0, .45, .14], np.float32) * (np.exp(-(np.hypot(Xg - axx, Yg - axy) / (34 * S)) ** 1.4) * .32)[..., None]
+    # low violet-ember mist at the dais foot, over the asset's base, drifting in two layers
+    fy0 = int((TF[1] + TH * .62) * S)
+    mist_y = (Y1 - (TF[1] + TH * .83)) / 60.0
+    for lay, (sc_, amp, col_) in enumerate(((1.0, .34, '#7a3a52'), (.55, .22, '#a85a46'))):
+        mn = fbm(X1 / (300 * sc_) + lay * 7, Y1 / (46 * sc_), 4, seed=300 + lay)
+        band = np.exp(-(mist_y + .15 * lay) ** 2) * smoothstep(.30, .75, mn)
+        band = band * smoothstep(TF[0] - 40, TF[0] + 140, X1) * (1 - 0)
+        img = mix(img, c3(col_)[None, None, :] * 1.0, (band * amp)[..., None])
 
 img = tree(img, 150, float(p_low[int(150 * S)]) + 10, 330, .10, 0.0, 'dead', 21)
-img = tree(img, 1215, float(p_low[int(1215 * S)]) + 6, 150, -.14, .1, 'dead', 22)
 img = layer(img, p_low, c3('#170a12'), c3('#09040a'), .05, c3('#6a2a1e'), rim=.20, seed=4, strata=1.2)
 
 # ------------------------------------------------------------------------------------------------ foreground: crags + a copper axe planted in the earth

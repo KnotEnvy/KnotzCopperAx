@@ -1,0 +1,31 @@
+You are a hands specialist on the Enemy Art team (Claude Opus 5.5, high) on KnotzCopperAx — you build sculpted anatomy
+(skeletons, ogres) in Blender. Item: ui-flow (character-select skeletal hands ONLY), iter 11. Read docs/notes/_wave-C2.md
+(rules) and docs/notes/ui-flow.md (the hands' history, C1 r6 → C2 r10b) first.
+
+Why you: the giant skeletal hands that stage the character select (Golden Axe canon — DESIGN §10) have been the board's
+largest gap for ~5 rounds under a procedural numpy builder (blender/ui_hand_bones.py): fused clay → dog-bone cage →
+floating segments → now "a ring of separate pale posts around a pile of loose pebbles", "polished grey marble", at the
+heroes' brightness. Board C2 r10 (ui-flow 7.47; seat verdicts progress/qa/board-c2/ui-flow-r10/seat-*.json, evidence
+crops/hand_select_2x.png, bothready/both_ready_a.png). Different approach this time: sculpt it.
+
+References (look first): docs/refs/c2/world/skeletal_hand_anatomy.png (THE anatomy target — two views) and
+docs/refs/c2/world/skeletal_hand_select_cam.png (silhouette at the select camera: a crown of curled fingers around the hero,
+wrist bones entering the ground at a low angle behind). Ignore the ref heroes. The ref bone is too bright for us.
+
+Goal (Opus's fix definition): at 1600x900 a viewer names each structure as an upturned skeletal hand within 1 second —
+radius + ulna entering from below/behind at a low angle, a compact interlocking carpal block (8 bones, not loose pebbles),
+five long metacarpals fanning from it and forming a CONTINUOUS cupped bony palm the hero's feet plant on, fingers of three
+tapering segments (two for the thumb) curling upward, joints meeting at rounded knuckles with no gaps. Aged ivory-brown,
+matte, darker stained crevices/joint lines, cracks, chips (real geometry on the big ones), moss, soot; bone at least ~25%
+darker in value than the heroes' lit skin/costume at the select camera.
+How: build blender/build_ui_hand_sculpt.py — real bone shapes (shaft + flared condyles per bone, e.g. curve/skin/metaball
+→ remesh → sculpt-style displacement), joined into one hand, decimated to a sane budget (≤ 35k tris per hand; the select
+screen shows 3 hands — current 35.7k each), baked albedo/normal/ORM, exported to public/assets/models/ui_skeletal_hand.glb
+(keep the node names/orientation/scale the select set expects — read src/ui/select3d.js to see how it's placed, posed and
+what material tweaks it applies, e.g. deepenGrime). Blender allowed (2 shared slots; iterate fast, one release).
+The UI team's Sonnet builder is working on the rest of the UI (title throne, ranking, tally, select lighting) in parallel
+and OWNS src/ui/select3d.js — if you need a placement/material change there, post it in _coord-C2.md or make the smallest
+additive edit, logged, re-reading the file right before editing.
+Evidence: select screen both-ready at 1600x900, 2x hand crop, a greyscale value check (bone vs heroes), side/top hand views.
+Write "## Wave C2 r11 — hands (Opus sculpt)" in docs/notes/ui-flow.md. Don't change the ui-flow progress status (the UI
+builder does). Do not commit. Kill every process you started. End with the json block from the shared brief.

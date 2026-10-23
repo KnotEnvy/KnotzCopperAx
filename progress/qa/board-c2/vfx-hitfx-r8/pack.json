@@ -1,0 +1,24 @@
+{
+  "item": "vfx-hitfx",
+  "round": 8,
+  "images": [
+    {"path": "progress/qa/board-c2/vfx-hitfx-r8/blind/blind.png", "what": "Blind pair, 3 tiles in random order (letters only). Tile sources: one game-camera stage 2 four-enemy brawl frame (brawl_0028, top 120 px HUD band cropped out) and two reference images. Not a judgement."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r8/brawl-stage2/contact_1_light_1.png", "what": "Stage 2 (Shellback Crossing), 1P Brann with Seraphine bot, 4 live enemies, game camera 1600x900 full frame with HUD, contact frame of a real Brann light_1 hit (HP 999 scenario, player godmode)."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r8/brawl-stage2/chain_33ms_strip.png", "what": "Stage 2 brawl, game camera, 400x300 crop around Brann. Rows: light_1 (contact frame 1), light_2 (contact frame 9), light_3 (contact frame 17); columns: 4 consecutive 33 ms frames starting at each contact. Crop only, no HUD."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r8/crops/light_brawl_contact_2x.png", "what": "2x nearest crop (240 px source region) around the light_1 contact in brawl-stage2/contact_1_light_1.png."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r8/sheets/motifs_stage1_33ms.png", "what": "Hit motif sequence, stage 1 game camera (showcase id=hits, cam=game). Rows: light, heavy, knockdown, magic_fire, magic_storm. Columns: +0, +33, +66, +99, +132 ms after showcase fire, each tile downscaled to 400x225. Showcase 'VFX · HITS' label visible."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r8/crops/heavy_motif_033ms_2x.png", "what": "2x nearest crop (240 px source region) of the heavy hit at +33 ms, from motifs-stage1-game/heavy_033ms.png (stage 1 showcase, game camera; showcase label outside the crop)."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r8/thieves-kick/sheet.png", "what": "Contact sheet of the 240-frame Thieves' Night (stage bonus, camp 2, Gorrim bot) clip with periodic light presses at 33 ms steps; game camera with HUD."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/vfx-hitfx-r8/brawl-stage2/clip.mp4", "clipcheck": "freeze 0 · spike 11 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r8/thieves-kick/clip.mp4", "clipcheck": "freeze 0 · spike 2 · flash 0 · blank 0"}
+  ],
+  "probes": [
+    {"name": "brawl contact log", "path": "progress/qa/board-c2/vfx-hitfx-r8/brawl-stage2/contacts.json", "headline": "7 hit events in the 66-frame stage 2 brawl; Brann light_1 at tick 489, light_2 at 502, light_3 at 518, each with 4 live enemies and 4 brains; 0 debris chips."},
+    {"name": "Thieves' Night kick log", "path": "progress/qa/board-c2/vfx-hitfx-r8/thieves-kick/kicks.json", "headline": "2 real hits in the 240-frame camp clip; mesh debris chips = 0."},
+    {"name": "motif debris and fire counts", "path": "progress/qa/board-c2/vfx-hitfx-r8/motifs-stage1-game/motifs.json", "headline": "Per motif (light, heavy, knockdown, magic_fire, magic_storm): 0 debris chips at every 33 ms step; magic_earth (not in the non-earth motif set) shows 5 chips per step."}
+  ],
+  "errors": [],
+  "key": "blind/key.json"
+}

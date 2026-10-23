@@ -1,0 +1,28 @@
+You are the UI, Flow, Camps & Integration team (Claude Sonnet 5.5, high) on KnotzCopperAx. Item: ui-flow, iter 11.
+Read docs/notes/_wave-C2.md (rules), your notes (docs/notes/ui-flow.md, C2 sections) and the board verdicts
+progress/qa/board-c2/ui-flow-r10/seat-*.json + evidence (title/01_title.png, crops/title_throne_2x.png, flow/11_ranking.png,
+tally5/tally_stage5.png, bothready/both_ready_a.png) first.
+
+Board C2 r10 = 7.47 FAIL (Sol 7.93 / Muse 7.5 / Opus 7.17; readability 8, fidelity 8). The throne is now a real lit asset
+and the map is the strongest screen. The skeletal HANDS are being rebuilt this round by an Opus sculpt specialist in
+parallel (blender/build_ui_hand_sculpt.py → ui_skeletal_hand.glb) — don't touch the hand mesh; you still own
+src/ui/select3d.js (they may post placement/material requests in _coord-C2.md). Your list:
+  1. TITLE COBRAS (Muse's largest gap): the cobra heads read as cartoon clip-art against their textured bodies — glowing
+     sticker-oval eyes with no sockets, flat red gum mouths, pasted white fangs, wire-thin tongues, and NO HOOD flare (they
+     read as pythons). Sculpt cobra skulls with brow ridges and eye sockets (glow with falloff inside the socket), textured
+     mouth interiors, thicker forked tongues, a flared ribbed hood behind each head (docs/refs/c2/world/serpent_throne.png).
+  2. AXE RELIC: a paper-cutout orange wedge leaning on the door. Make it a solid 3D Copper Ax that catches the witchfire —
+     you can import public/assets/models/weapon_copperax.glb (the Heroes team's new hero weapon: copper cheeks, teal rune
+     knotwork, brass bands) into the Blender throne scene. Green witchfire braziers: give the flames depth (layered, not
+     flat cards).
+  3. RANKING BUG (Opus): the sword cursor sits beside row A while the highlighted row and caption say class F. The cursor
+     must point at the awarded class — add a flow check that asserts it.
+  4. SELECT LIGHT: Seraphine washes out to near-white under the centre spotlight while Brann and Gorrim hold their values —
+     rebalance the centre key / her exposure. Flat orange smoke puffs above the braziers (cotton balls) and loose flagstone
+     chips (dropped tiles) — fix or remove (the shared fire library src/vfx/fireLib.js has smoke frames you can use via its API).
+  5. TALLY: it prints the scoring formula ("Rating starts at 70 pts…") — replace with a world-flavoured line; keep the
+     numbers readable.
+  6. Verify the 2P stage-entry separation with a clean capture (the r10 pack's HUD frame was fully orange-washed).
+Run ui-overlap + ui-flow (must stay green), capture title, select, ranking, tally.
+progress: --item ui-flow --status building --iter 11 → critic at the end. Write "## Wave C2 r11" in your notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

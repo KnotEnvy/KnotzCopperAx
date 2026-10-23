@@ -49,6 +49,10 @@ export default async (api) => {
   ok('both READY', await E(() => document.querySelectorAll('.kca-stamp.on').length === 2));
   ok('select → map interlude', await until(async () => (await flow()) === 'map', 8000), await flow());
   await walk(3200); await shotOv('05_map');
+  const capK = () => E(() => { const k = document.querySelector('.kca-map .cap .k'); return k ? k.textContent.trim() : null; });
+  ok('stage numbering 1-5: map caption reads "Stage 1" for the first leg', (await capK()) === 'Stage 1', await capK());
+  const nums = await E(async () => { const m = await import('/src/game/StageRunner.js'); const g = window.__KCA.game; return ['1', '2', '3', '4', '5', 'bonus', 'stage3', 'stage5'].map((id) => m.arcadeStageNumber(g, id)); });
+  ok('stage numbering 1-5: arcadeStageNumber(1..5)=1..5, camps unnumbered', JSON.stringify(nums) === JSON.stringify([1, 2, 3, 4, 5, null, 3, 5]), nums);
   await press(1, 'light', 200); await press(1, 'light', 200);
   ok('map → stage 1', await until(async () => (await flow()) === 'stage' && (await E(() => window.__KCA.info().heroes.length === 2)), 30000), await flow());
   await api.advance(600);
@@ -101,6 +105,8 @@ export default async (api) => {
   await E(() => { window.__KCA.debug.kill('enemies'); window.__KCA.game.bus.emit('stageClear', { stageId: 'stage1' }); });
   ok('stage clear → tally', await until(async () => (await flow()) === 'tally' && (await has('.kca-screen-tally')), 8000), await flow());
   await walk(3600); await shotOv('09_tally');
+  const tk = await E(() => { const k = document.querySelector('.kca-screen-tally .hd .k .forge'); return k ? k.getAttribute('aria-label') : null; });
+  ok('stage numbering 1-5: stage-clear tally kicker = STAGE 1', tk === 'STAGE 1', tk);
   const rate = await E(() => [...document.querySelectorAll('.kca-rate .forge')].map((s) => s.getAttribute('aria-label')));
   ok('tally shows a rating per player', rate.length === 2, rate);
   await press(1, 'light', 300); await press(1, 'light', 300);
@@ -108,6 +114,8 @@ export default async (api) => {
   // Camp auto-clears → map (1→2) → stage 2.
   ok('camp → map interlude (1→2)', await until(async () => (await flow()) === 'map', 90000, 500), await flow());
   await walk(3200); await shotOv('09b_map2');
+  const capK2 = await capK();
+  ok('stage numbering 1-5: map leg after camp 1 reads "Stage 2" (not 3)', capK2 === 'Stage 2', capK2);
   await press(1, 'light', 200); await press(1, 'light', 200);
   ok('map → stage 2', await until(async () => (await flow()) === 'stage' && /2$/.test(String(await E(() => window.__KCA.info().stage.id))), 30000), await E(() => window.__KCA.info().stage.id));
   await until(() => E(() => /^2\|/.test(String((window.__KCA.game.ui.hud || {}).stageKey))), 20000, 500); // the plate follows the stage build
@@ -120,6 +128,8 @@ export default async (api) => {
   await api.advance(600); await shotOv('10_gameover');
   ok('→ ranking (YOUR STRENGTH / CLASS)', await until(async () => (await flow()) === 'ranking', 12000), await flow());
   await walk(2200); await shotOv('11_ranking');
+  const rk = await E(() => [...document.querySelectorAll('.kca-rank tbody tr')].slice(0, 6).map((r) => (r.querySelector('.sn') || {}).textContent + ' ' + r.firstElementChild.lastChild.textContent.trim()));
+  ok('stage numbering 1-5: ranking ledger numbers stages 1,2 (camp unnumbered between)', rk.length >= 3 && /^1 Ashen/.test(rk[0]) && /^· Thieves/.test(rk[1]) && /^2 Shellback/.test(rk[2]), rk);
   const cls = await E(() => { const r = document.querySelector('.kca-ladder tr.me'); return r && r.dataset.c; });
   ok('ranking highlights a class', !!cls, cls);
   await press(1, 'light', 1000);                       // 2P run: one ledger page per player

@@ -17,13 +17,12 @@
   "c2-r1-marauder": "Opus high enemies-art-1 i6",
   "c2-r1-bosses": "Opus high bosses i11",
   "c2-r1-ai": "Opus high enemies-ai i11",
-  "c2-r1-perf": "Opus xhigh perf-1650 i6",
-  "c2-r1b-stage1": "Astra high lookdev-stage1 9b thatch/char",
-  "c2-r2-weapons": "Fable high hero-weapons i2",
-  "c2-r2-fire-hitfx": "Sol high fire lib i2 + hitfx i8 combined",
-  "c2-r1b-ui": "Sonnet high ui 10b hands surface + 1-5 numbering",
   "c2-r2-earth": "Sol high magic-vfx i9",
-  "c2-commit-earth": "Haiku path-limited commit earth r8 + boards"
+  "c2-r3-fire-hitfx": "Sol high fire i3 + hitfx i9",
+  "c2-r2-stage1": "Astra high lookdev-stage1 i10",
+  "c2-r3-weapons": "Fable high hero-weapons i3",
+  "c2-r2-ui-hands": "Opus high ui hands sculpt",
+  "c2-r2-ui": "Sonnet high ui-flow i11"
  },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
@@ -56,7 +55,21 @@
   "c2-r1b-earth": "DONE r8b: charcoal basalt, branching magma (a bit cellular), staggered row, rubble; also unblock-fixed CrowdDirector parse error + stage1 splinters (logged). -> pack",
   "c2-r1-ui": "DONE i10: throne Cycles-lit 3D, hands touching 36k tris, spawn separated, tortoise slimmer; overlap 93/93 flow 44/44. Orchestrator: hands pale ceramic + numbering not applied -> 10b",
   "c2-pack-magic-vfx-r8": "pack ok (7 img, 1 clip; strike 3/3, boss 10/10; tier sheet L1/L3/L4)",
-  "board-magic-vfx-r8": "6.25 FAIL (astra 6.58 / muse 6.5 / opus 5.5), up from 5.75: dither halo, slabs w/ cell web, no light, cube debris, dark L4 fist -> r9"
+  "board-magic-vfx-r8": "6.25 FAIL (astra 6.58 / muse 6.5 / opus 5.5), up from 5.75: dither halo, slabs w/ cell web, no light, cube debris, dark L4 fist -> r9",
+  "c2-commit-earth": "COMMITTED f37387e (42 files, path-limited) earth r8 + board verdicts + r2 briefs",
+  "c2-r1-perf": "DONE i6: S3 boss stall fixed (wyrmLook textures prebuilt), passPx 7.69 everywhere, select prepass link + light warning fixed; suite 7.7-10.7 ms ~1650 Ti. Open: S3 cast OD 3.3-3.4 (VFX smoke), select 0.4 s GPU flush (dev box), 5 SOFTLOCKS (last foe parks at lock edge) -> AI gate. Commit HELD: touches select3d.js (UI 10b + weapons r2 editing) and _wyrmLook.js (bosses) - commit after those return.",
+  "c2-r1b-stage1": "DONE 9b: clumped thatch bundles + char + ember patches; orchestrator: now too dark/uniform brown vs golden straw ref -> board decides (second pre-board pass skipped)",
+  "c2-pack-vfx-hitfx-r8": "pack ok (7 img, 2 clips): light_1-3 chain strip w/ 4 live enemies, motif 5x5 sheet, camp 0 chips",
+  "c2-pack-shared-fire-library-r2": "pack ok (7 img, 2 clips): campfire still/clip, showcase fire hit, roof still",
+  "board-vfx-hitfx-r8": "6.0 FAIL (astra 6.5 / opus 5.83 / muse 5.83), up from 5.67. unanimous: contact flash sits in the air gap, not on the victim torso; light_3 crescent lingers 300 ms; no flash on heroes when hit. r3 brief waits for fire lib r2 board.",
+  "board-shared-fire-library-r2": "6.67 FAIL (astra 7.3 / opus 6.5 / muse 6.5), up from 6.33: magic-fire hit grey badge snapping to soot; roof tufts; campfire envelope constant",
+  "c2-pack-lookdev-stage1-r9": "pack ok (8 img, 1 clip); runner require()d key.json existence only (runner, not a seat - no blind impact)",
+  "c2-r1b-ui": "DONE 10b: hands aged bone (darker than heroes), numbering 1-5 everywhere (map caption was to*2-1), flow 49/49, overlap 93/93 -> pack",
+  "board-lookdev-stage1-r9": "7.17 FAIL (sol 7.25 / opus 7.08 / muse 7.0), up from 7.08: flat foreground ground, padded roof lobes, stuck-on flames -> r10",
+  "board-hero-weapons-r2": "6.0 FAIL (sol 6.5 / opus 5.83 / muse 5.8), flat. Ax fixed; horns too small, Dawn flat orange, blades eaten by hit flash, Gorrim select edge-on. Note: hitfx r3 moves the flash onto the victim (helps). r3 after hitfx r3 lands.",
+  "c2-pack-ui-flow-r10": "pack ok (8 img, flow 49/49); first select run HMR network errors (rerun clean)",
+  "board-ui-flow-r10": "7.47 FAIL (sol 7.93 / muse 7.5 / opus 7.17), flat: hands still not hands (5 rounds) -> NEW APPROACH: Opus sculpt specialist builds the hands in Blender; Sonnet does cobras/relic/ranking bug/select light/tally",
+  "c2-refs-hands-2": "APPROVED skeletal_hand_anatomy (excellent) + skeletal_hand_select_cam"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached; harness background jobs die at 30 min)",
@@ -77,6 +90,13 @@
   "camp 1P wall kept (user did not object)"
  ],
  "policy": [
-  "orchestrator reviews each returned item against its refs before the board; obvious defects go back as an rNb pass (cheaper than a 3-seat board)"
+  "orchestrator reviews each returned item against its refs before the board; obvious defects go back as an rNb pass (cheaper than a 3-seat board)",
+  "pack lesson: weapon packs must include unflashed frames (wind-up/follow-through) as well as contact; hit flashes can hide the item being judged"
+ ],
+ "gates": {
+  "enemies-ai": "strict 1P + 2P playthrough with 0 softlocks before board (perf found 5 lock-edge softlocks)"
+ },
+ "followups": [
+  "perf: 30 useProgram \"program not valid\" WebGL warnings in the Gorrim stage-1 run (hero-weapons-r2 pack); suspect background-compiled depth prepass"
  ]
 }

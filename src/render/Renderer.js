@@ -120,6 +120,7 @@ export class Renderer {
     this._noEarlyZ = !!(game.params && game.params.get && game.params.get('earlyz') === '0');
     /** Env depth pre-pass (render/depthPrepass.js); &prepass=0 off. */
     this.prepass = game.params && game.params.get && game.params.get('prepass') === '0' ? null : new DepthPrepass();
+    if (this.prepass && game.params && game.params.get && game.params.get('prepassold') === '1') this.prepass.legacy = true; // perf-1650 C2 A/B: pre-C2 separate pre-pass render
     this.game = game;
     this.container = container;
     this.quality = game.quality;
@@ -182,7 +183,9 @@ export class Renderer {
     if (!this.post) {
       const lum = this.game.params && this.game.params.get ? Number(this.game.params.get('bloomlum')) : NaN;
       const nanGuard = !(this.game.params && this.game.params.get && this.game.params.get('nanguard') === '0'); // &nanguard=0: A/B / repro
-      this.post = new PostFX(this.webgl, this.scene, camera, this.quality, { lumScale: lum > 0 && lum <= 1 ? lum : 0.5, prepass: this.prepass, nanGuard });
+      const P = this.game.params && this.game.params.get ? (k) => this.game.params.get(k) : () => null;
+      // perf-1650 C2 post folds (PostFX FOLDS): &cafold=0 / &bloomfold=0 restore the separate CA / bloom-luminance passes
+      this.post = new PostFX(this.webgl, this.scene, camera, this.quality, { lumScale: lum > 0 && lum <= 1 ? lum : 0.5, prepass: this.prepass, nanGuard, caFold: P('cafold') !== '0', bloomFold: P('bloomfold') !== '0' });
       this.lighting.post = this.post;
       this.post.applyLook(this.lighting.look || {});
       if (this.perf) this.perf.wrapPasses();
@@ -290,6 +293,7 @@ export class Renderer {
     try {
       if (this.perf && this.perf.onContextRestored) this.perf.onContextRestored(); // fresh timer-query extension + pool
       if (this.guard && this.guard.reset) this.guard.reset(); // every program is gone: nothing is "prepared" any more
+      if (this.prepass) this.prepass._fast = null; // perf-1650 C2: its readiness fast path too
       W.shadowMap.needsUpdate = true;
       // relink every program the scene uses NOW, in the background (KHR_parallel_shader_compile), while frames are
       // skipped — instead of ~100 synchronous links on the first restored frame. Compiled for the HDR target the

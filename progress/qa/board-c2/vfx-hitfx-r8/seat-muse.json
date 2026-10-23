@@ -1,0 +1,40 @@
+{
+ "seat": "muse",
+ "item": "vfx-hitfx",
+ "round": 8,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 6,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 5
+ },
+ "avg": 5.83,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Layered green energy slash with ground bloom and spark streaks."
+  },
+  "B": {
+   "score": 9,
+   "note": "Dense spiked burst with red core; clear contact center."
+  },
+  "C": {
+   "score": 5,
+   "note": "Distant small figures; the hit mark is a tiny pale streak with no readable contact or core."
+  }
+ },
+ "blind_result": "ours (C) below both references",
+ "largest_gap": "At game-camera brawl distance the light-hit contact still reads as a small pale symmetric starburst sticker floating between the bodies: no clipped white-hot core, brightest shards off the victim's torso, no flash covering the torso in frames 0-2. Fixed: contact frame shows a saturated white core centred exactly on the weapon-victim contact point, wide enough to cover the torso, decaying into directional streaks by ~100 ms, verified in a 2x contact crop.",
+ "secondary_notes": [
+  "Heavy is a symmetric soft star with no visible shock ring or light on bodies at contact distance.",
+  "Magic fire row remains a round yellow blob with no eroded edges or soot roll-off.",
+  "Storm = thin blue zigzags with weak glow and no contact flash."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/vfx-hitfx-r8/crops/light_brawl_contact_2x.png",
+  "progress/qa/board-c2/vfx-hitfx-r8/sheets/motifs_stage1_33ms.png"
+ ]
+}

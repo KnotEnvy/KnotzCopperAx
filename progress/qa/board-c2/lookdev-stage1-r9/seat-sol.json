@@ -1,0 +1,41 @@
+{
+ "seat": "sol",
+ "item": "lookdev-stage1",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.5,
+  "lighting_render": 7.5,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 6.5
+ },
+ "avg": 7.25,
+ "blind_tiles": {
+  "A": {
+   "score": 8,
+   "note": "Cohesive pixel-art rubble and burning thatch with clear silhouettes."
+  },
+  "B": {
+   "score": 9,
+   "note": "Strong depth, material detail, controlled warm/cool lighting."
+  },
+  "C": {
+   "score": 7,
+   "note": "Readable combat space and smoky atmosphere, but coarse roof forms and repetitive ground dressing weaken the finish."
+  }
+ },
+ "blind_result": "ours is C: below Golden Axe ref A and below Trine 5 ref B.",
+ "largest_gap": "The dominant hut roofs read as overlapping oversized rounded pads rather than layered burned thatch (screen-1, screen-3, crop-hut-roof-2x). Replace the broad uniform lobes with smaller, irregular, tightly overlapping straw bundles, varied broken ends, and fragmented charred transitions around the holes; the roof must read immediately as damaged thatch at 1600x900 without the padded scallop silhouette.",
+ "secondary_notes": [
+  "Readable fighters, warm lane lighting, purple recession, burning-village brief established.",
+  "Ground: repeated blade shapes over mottled ground; needs composed patches of ash, flattened vegetation and village debris rather than evenly scattered marks.",
+  "Roof flames = isolated tongues with soft pale bases applied above the roof; integrate bases into broken burning edges."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/lookdev-stage1-r9/stage1/screen-1.png",
+  "progress/qa/board-c2/lookdev-stage1-r9/crop-hut-roof-2x.png",
+  "progress/qa/board-c2/lookdev-stage1-r9/crop-verge-lane-2x.png"
+ ]
+}

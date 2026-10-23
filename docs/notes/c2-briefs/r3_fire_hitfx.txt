@@ -1,0 +1,35 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, high) on KnotzCopperAx — fire library + hit effects, ROUND 3.
+Items: shared-fire-library (iter 3) and vfx-hitfx (iter 9). Read docs/notes/_wave-C2.md (rules), your notes (both items'
+"Wave C2 r2" sections) and BOTH boards' seat verdicts + evidence first:
+  progress/qa/board-c2/vfx-hitfx-r8/seat-*.json           → 6.0 FAIL (Astra 6.5 / Opus 5.83 / Muse 5.83) — up from 5.67
+  progress/qa/board-c2/shared-fire-library-r2/seat-*.json → 6.67 FAIL (Astra 7.3 / Opus 6.5 / Muse 6.5) — up from 6.33
+Both items are climbing; the boards credit the contact flash + fragmenting streaks, per-hit shapes, heavy ground ring, and
+the fused campfire with a hot root, visible smoke and strong light integration (lighting_render 8). Fix, in order:
+
+1. HIT FLASH PLACEMENT (unanimous largest gap on vfx-hitfx — likely a bug, not art): the light contact flash's bright
+   centre sits in the AIR GAP between attacker and victim (or on a crate), not on the struck body
+   (vfx-hitfx-r8/brawl-stage2/contact_1_light_1.png, crops/light_brawl_contact_2x.png). Anchor the white-hot core on the
+   victim's struck surface (e.g. the closest point on the victim's hurt volume to the blade tip / attack ray, pushed
+   slightly toward the camera so it draws over the body), wide enough to cover the torso, streaks originating there.
+   Add a probe that prints flash-centre vs victim-hurtbox distance for light_1/2/3 in the real brawl (target: inside the
+   hurtbox's screen projection on every contact). Also: enemy hits on HEROES need the same body flash (now only a ring
+   and dust).
+2. LIGHT_3 LINGER: light_3 leaves an opaque tan crescent ~300 ms after its flash (Opus: seat-opus/brawl_0_23.png). All
+   light arcs additive, hot leading edge, tapered falloff, gone by ~130 ms.
+3. MAGIC-FIRE HIT (unanimous largest gap on the fire library): a flat luminous ring around an opaque grey/grey-green
+   centre with pale glyph-like erosion blotches, snapping from full burst to grey soot in ~2 frames (clipcheck spike
+   8.86x). Fixed: hot white-yellow core at frames 1–2 → asymmetric flame lobes cooling to orange/red over 4–6 frames
+   while translucent dark soot curls rise from under it and linger ~300–500 ms; no grey badge, no separate stamp, no
+   clipcheck spike above ~4x median after frame 2. The vfx-hitfx motif sheet's magic-fire row must show the same thing.
+4. Heavy: still a regular symmetric star whose silhouette holds ~100 ms — asymmetric, directional expansion. Storm: real
+   glow falloff and a contact flash on the victim; branches that change between samples.
+5. Fire library consumers: roof flames (stage 1) read as isolated pale-based tufts stuck on the thatch — darker/hotter
+   roots that sit IN the thatch, local glow on the roof around each flame and a little smoke (API-side: a "rooted"
+   emitter option / base fade; coordinate in _coord-C2.md with Stages — don't edit their files). Campfire: larger
+   asymmetric collapse/regrowth of the envelope, smoke that curls and billows (not a straight column), more filament
+   detail at 2x.
+Keep perf (≈1650 Ti S1/S5 ~8.7/9.5 ms, 0 new programs) and S3 cast overdraw (now 3.32–3.40 vs 3 — Performance says your
+alpha smoke is the top contributor; get it ≤ 3 mean). Evidence: brawl 33 ms chain strip + flash-placement probe, per-motif
+33 ms strips, magic-fire hit strip at game camera + 2x, campfire still/2x/clip, roof still, a "board gap → fixed" panel.
+progress: shared-fire-library --iter 3 and vfx-hitfx --iter 9 (building → critic). Write "## Wave C2 r3" in both notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

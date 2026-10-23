@@ -290,3 +290,159 @@ Final progress command:
 "$S1_NODE" tools/progress.mjs --item lookdev-stage1 --status critic --iter 8 --note 'R8 roof tears, soft varied rooted flames, filtered straw, rounded stones and clustered char; luma gates pass; GPU 8.14/8.52ms, overdraw flat.' --shot progress/shots/lookdev-stage1/r8/lineup/lineup.png --shot progress/shots/lookdev-stage1/r8/melee/mid-fight.png --clip progress/shots/lookdev-stage1/r8/melee/clip.mp4
 ```
 Final evidence index checks all19listed paths exist and all six source SHA256 hashes still match; coordination board appended.
+
+## Wave C2 r1
+
+Milestone 1 — read task/shared brief, DESIGN, architecture contracts/resource rules, engine API, PERF, prior notes and all three r8 seats. Viewed both concept references at full size. Main correction is new Blender geometry: layered clumped thatch with thickness, torn char/ember edges, pitch-following exposed rafters, stone foundations and sculpted rocks. Preserve the actor/lane value rig and use existing fire pending shared API. Baseline combat/cast perf launched before source edits; shared server5190 healthy. No new server or direct browser/Blender invocation.
+
+Milestone 2 — Blender preview kit exported and loads in stage mode (RTX5070,0 game/console errors). First topology was excessive (~61–68k tris/full hut); reduced reed cylinders and clump grid to16.8–18.7k/full hut, gutted7.2k, stones650 preview. True Cycles CUDA albedo/normal atlas bake. Preview UV boundary issue corrected before release. Initial close-camera scenario failed from spreading a large typed array into Math.max (capture-only stack limit); changed to reduction and will recapture. Baseline: combat16.47/cast9.10ms approx1650Ti,172/175draws,751k/755ktris,OD2.94/6 +3.07/7,passPx8.94,0newprograms. Shared-fire API received and integrated for near-village flames.
+
+Milestone 3 — viewed native game-camera and close-hut previews. Smoothed clump surfaces, narrowed ember band, made larger scorch margins and finer tapered fringe strips. Fixed a Blender weld issue by retaining colour/emission on face corners (point colours blended cut-face emission into the thick edge). Added off-centre chimneys and authored verge rock/rubble clusters, plus fallen cart wheels at two piles. Stage now uses shared FirePool for near flames; roof attachment floor fade removes their straight bases. Reported atlas dark contour to its owner. Removed obsolete runtime roof generation/material allocations. Preview GPU8.71/9.00ms combat/cast,146/148draws,901ktris,0newprograms; cast OD3.06/7 still slightly high. Reducing roof smoke7puffs and maxsize5.4 to address that without new layers.
+
+Compatibility correction: stage2/village imports buildHut from stage1. Removing the old function broke its build; Magic reported the cross-stage failure. Restored original procedural path verbatim with opt-in o.kit branch; only stage1 uses Blender. Stage2 regression capture required before completion. No stage2 files edited.
+
+Milestone 4 — ONE release Blender build completed. GLB14,785,168bytes,10meshes,1material,2embedded1024²baked textures (albedo/normal); full huts17,264–21,642tris, gutted7,180/7,276tris,3sculpted stone variants950tris each. Finite geometry and <30ktris/module validation pass. Production Vite build passes. Final stage1 game-camera+close, all3screens,60frame melee clip and combat/cast perf queued through shared browser slots. Stage2 baseline helper restored; separate regression capture queued. Source+shared fire hashes saved for this evidence run.
+
+Milestone 5 — first release QA passes: all3screens + game/close + melee + Stage2 regression RTX5070,0page/console/game errors/warnings; linked-program audits clear. GPU8.71/9.19ms,146/148draws,983ktris,OD2.89/6 and2.99/6,0newprograms. passPx8.94>8 and CPUmax82/96ms remain shared gaps. Clip60f/1.95s has0freeze/flash/blank;5spikes atframes5–9 coincide with visible shared knockdown FX + camera shake from four actual damage contacts (ticks551/556). Viewed frame5/8 plus sheet; no stage geometry pop. Shared fire atlas changed after these loads (owner addressed root/dark-rim feedback); refreshing primary evidence under final/atlas-views,atlas-melee,atlas-perf. The final/screens set remains valid for screen composition/geometry, but its flame atlas predates this last shared art update.
+
+### C2 implementation and reproduction
+
+Owned source changes: stage1.js, stage1/huts.js, stage1/props.js, new stage1/kit.js; new blender/build_env_stage1_kit.py and env_stage1_kit.glb/json. No shared renderer, gameplay, Stage2 source, or fire-library source edited. The shared fire dependency (`src/vfx/fireLib.js` + authored atlas) is owned by Magic & VFX and must ship with this stage change. No concept-reference pixels are shipped. Stage2's legacy hut construction is unchanged after the compatibility fix (automatically compared against HEAD after newline normalization).
+
+References viewed: `docs/refs/c2/world/burnt_hut.png`, `docs/refs/c2/world/ashen_wilds.png`. Five staggered clump courses per roof slope, 20cm physical thickness, tapered reed fringes, clipped irregular hole/notch, corner-colour char and thin emissive cut lip, rafters/battens following the slope, broken door/wattle/sooted daub, sculpted rubble foundations and three chimneys. Seven seed-specific modules include two gutted houses. Sculpted rock variants and grouped smaller fragments replace the round procedural rocks, with collapsed wood and fallen cart wheels concentrated on the verges. Light shafts are broader, less intense and fade more with distance. All near flames are in one shared FirePool; existing smoke/glow/sparks and distant keep fire remain.
+
+All commands run from project root with `S1_NODE=/home/knotz2/.local/share/fnm/aliases/default/bin/node`, existing server5190. The release build was run ONCE after fast previews:
+
+```sh
+"$S1_NODE" tools/blender-run.mjs --log progress/shots/lookdev-stage1/c2r1/blender-release.log --what 'stage1 ONE release atlas bake' --owner lookdev-stage1 -- -b --factory-startup -P blender/build_env_stage1_kit.py
+python3 progress/shots/lookdev-stage1/c2r1/glb-check.py
+"$S1_NODE" tools/capture.mjs --url '/?mode=stage&stage=1&p1=brann&seed=3' --warm 9000 --scenario progress/shots/lookdev-stage1/c2r1/views.mjs --out progress/shots/lookdev-stage1/c2r1/final/atlas-views
+"$S1_NODE" tools/capture.mjs --url '/?mode=stage&stage=1&p1=brann&p2=gorrim&bot=1&pots=0&seed=3' --warm 4000 --scenario progress/shots/lookdev-stage1/r8/combat.mjs --frames 60 --step 33 --every 10 --sheet --mp4 --keep-frames --out progress/shots/lookdev-stage1/c2r1/final/atlas-melee
+"$S1_NODE" tools/capture.mjs --url '/?mode=stage&stage=1&p1=brann&p2=gorrim&pots=0&seed=3' --warm 5000 --scenario progress/shots/lookdev-stage1/c2r1/all-screens.mjs --out progress/shots/lookdev-stage1/c2r1/final/screens
+"$S1_NODE" tools/perfbench.mjs --dev --stages 1 --phases combat,cast --samples 12 --no-alloc --out progress/shots/lookdev-stage1/c2r1/final/atlas-perf
+"$S1_NODE" tools/clipcheck.mjs progress/shots/lookdev-stage1/c2r1/final/atlas-melee
+"$S1_NODE" tools/capture.mjs --url '/?mode=stage&stage=2&p1=brann&seed=3' --warm 4000 --out progress/shots/lookdev-stage1/c2r1/stage2-regression
+"$S1_NODE" node_modules/vite/bin/vite.js build --outDir /tmp/kca-stage1-c2r1-build
+```
+
+All13 stage1 JS files passed node syntax checks; scoped CRLF-aware git diff --check passed. Build was successful. `glb-validation.json` checks finite positions, all10modules, per-module<30ktris, single material, embedded texture count and release metadata. `final/source-sha256.json` includes the shared fire source/atlas; `source-before-atlas-update.json` preserves the first release evidence version.
+
+Validation interruption: updated-atlas game/close capture completed clean and was viewed. The simultaneously launched refreshed melee and perf tools exited130 without an error report before producing results; cause unknown, server remains200. One retry launched under atlas-melee-retry and atlas-perf-retry; no duplicate active processes. Prior completed clip/perf are retained and clearly identified as pre-atlas-update.
+
+### C2 final measurements (latest shared atlas)
+
+Updated-atlas retries completed clean. `final/atlas-perf-retry/summary.md` is the final performance evidence, replacing `final/perf/`:
+
+| Measure | Before C2 | Final C2 |
+|---|---:|---:|
+| Combat / cast GPU, approximately1650Ti ms |16.47 /9.10|8.71 /9.00|
+| Clean samples combat / cast |12 /12|12 /12|
+| Draw calls combat / cast |172 /175|146 /148|
+| Triangles combat / cast |750894 /754538|982602 /982996|
+| Combat overdraw mean/p95 |2.94 /6|2.89 /6|
+| Cast overdraw mean/p95 |3.07 /7|2.99 /6|
+| Pass pixels |8.94|8.94|
+| New gameplay programs |0 /0|0 /0|
+| CPU max, laptop-normalized |120 /66ms|97 /74ms|
+
+GPU<12ms, calls<250, tris<1.5M, castODmean≤3/p95≤8 and0gameplay compiles pass. **Shared passPx8.94>8 and CPUmax97/74>50ms remain open.** Separate runs on the busy shared machine during concurrent actor/VFX/renderer changes cannot isolate the timing or triangle delta to this stage edit; no claim that all performance gates pass.
+
+Latest melee is `final/atlas-melee-retry/`:60frames×33ms,1.95s, RTX5070,0page/console/game errors. Clipcheck0freeze/0flash/0blank,4spikes atframes5–8 (viewed sheet; visible knockdown/hit effects and camera shake, matching the previously inspected contact sequence). All samples magic inactive. Main no-magic fight frame30 bottom luma53.16/std25.71; fighting belt61.34 (slightly above the prior35–60 target), full floor52.55. All-screen fight-belt means56.35/59.24/50.83, bottom means57.21/82.41/65.82. These are image rectangles including actors/effects, not semantic ground masks; no every-actor contrast claim.
+
+Art limits for critic: the new thick fringed courses, rubble/chimneys and shared flames are a structural replacement, but the course rhythm and chimney blocks remain more regular/geometric than the concept at close range. Fine grass still uses the existing procedural tufts. Far-keep fire remains the existing kit; only near-village flames moved to the shared library. Blind parity with shipped games is unproven and belongs to the board. No new refs requested.
+
+Milestone 6 — pre-board feedback from Earth identified static near-verge wood/rock piles as a dark blob with black spikes in cast framing. Stage1 correction: authored near-centre rocks30%smaller, fewer short flat fractured planks with lighter ash-char and gaps replace long tapered four-sided splinters. Existing wood draw and stone instances reused; no Blender rebuild. Final review evidence is now ONLY final/dressing-views, dressing-melee, dressing-screens and dressing-perf; prior atlas-* folders remain diagnostic iterations. Refresh in progress.
+
+Dressing verification first attempt rejected: AISystem dynamic import500 during concurrent CrowdDirector edit; screens scenario correctly stopped, and perf logged the same error. These dressing-views/screens/perf results are not final evidence. Earth fixed the shared parse error; AISystem now200 and syntax-valid. Combining all screen/main/close views in one capture to reduce shared load; fresh perf queued. No AI edits by this task.
+
+Concurrent pile refinement observed at04:00UTC: another writer also changed the pile filter to keep near-verge rocks mineral (no loose boards among z>3.8 rocks); preserved that edit alongside my short flat boards near huts/lane edge. It predates the clean dressing-melee and verified-view/perf loads. Recorded updated source hash; no further stage source edits planned.
+
+### Final handoff superseding the intermediate measurements above
+
+The **final** evidence set is `final/verified-views-retry/` (game camera, all3screens, close), `final/dressing-melee/` (motion), and `final/verified-perf/` (GPU); `final/pack.json` indexes it. Earlier `dressing-views/screens/perf` caught the now-fixed shared AI parse failure and are rejected; `atlas-*` predates the final foreground correction. One combined-view retry also exited130 before output; the last capture uses a tracked detached process to avoid terminal hangup, and is checked/cleaned before handoff.
+
+Clean final perf after dressing, AI fix and concurrent Performance team's prepass work: **8.62ms combat /9.10ms cast**,12clean samples each;146/148calls,971082/971476tris,**7.94passPx**,OD**2.89/6 combat,2.99/6 cast**,0newgameplay programs. GPU,draws,tris,pass-pixel and cast-overdraw gates pass. **CPU maxima97/61ms remain over50ms on the busy shared machine.** The pass-pixel reduction is the Performance team's shared change, not attributed to this stage. No isolated speedup claim.
+
+Final melee clipcheck:60frames/1.95s,0freeze/0flash/0blank,4spikes at5–8 from the viewed actual hit/knockdown effect and shake. The art and draw budgets remain stable after removing the long black pile splinters. The concurrent Earth pile-filter edit is preserved (logged by its owner in CHANGELOG_SHARED), leaving the nearest stone clusters free of those boards.
+
+DONE / critic iter9. Final combined capture completed: RTX5070,0page/console/game errors/warnings,all3screen indices0/1/2 verified,0unlinked programs. Viewed final main camera, screens2/3, close hut, melee still and sheet. Main bottom57.57/std25.28; melee bottom53.45/std25.81; melee belt61.35 remains slightly above the prior60 ceiling. The smaller separated foreground rocks and absence of long black splinters are visible in screens2/3.
+
+Final build `/tmp/kca-stage1-c2r1-final-build` passes (2.94s), all owned syntax/whitespace and asset checks pass. Stage2 regression remains clean and its procedural hut branch is unchanged. `final/pack.json` validates14review paths,3capture reports,3screen indices and owned-source hashes. Shared VFX began another C2r1b revision during final validation: `src/vfx/fireLib.js` and its atlas differ from the launch snapshot; that drift is explicitly recorded in the pack/source audit. Stage source and Blender assets match, captures have0errors, and the shared VFX owner is independently validating its later changes. Do not treat these timings as an isolated benchmark of those later shared revisions.
+
+All owned capture/perf/Blender/build processes exited, including tracked detached capture PID527853. No server started, no commit made. READY/DONE posted to coordination; blind critic board pending.
+
+## Wave C2 r1b — 9b pre-board fixes
+
+Milestone 1 — reread both briefs/shared rules/prior notes and inspected both concept references plus the rejected close-up. Flat course geometry and uniform roof values need structural replacement. Build rounded sagging bundles with fewer irregular courses, soft thick eaves, directional fibres, broad char-to-scorch transitions and separated ember patches; retain lane dressing and the shared fire library. Prior accepted baseline8.62/9.10ms,castOD2.99. Fresh current-source baseline follows before replacing the asset.
+
+Milestone 2 — fresh pre-rebuild baseline completed clean:8.71/9.00ms approximately1650Ti,145/147calls,971ktris,passPx7.69,castOD2.98/6,0new programs. CPUmax56/68ms remains above50. Current Blender preview queued through the two-slot wrapper. Roof source now uses four loose courses with variable widths/offsets/drop, barrel cross-sections and rolled noses, varied surface-rooted reed tufts, baked wandering fibres, broad carbon/scorch/soot and discontinuous ember pockets. Chimney blocks vary size/offset/height. No other team's files edited.
+
+Milestone 3 — preview acquired a shared Blender slot after~15min and exported successfully (Cycles CUDA). Asset validation passes:10meshes,1material,2baked textures; full huts22.8–27.7ktris, no nonfinite positions. Sparse heat occupies494vertices on hut3 versus800before; charcoal vertex counts are not area-normalized (the rebuild removes duplicated underside faces), so image review is authoritative. Game/all-screen/close preview is running before the single release build.
+
+### C2 r1b reproduction
+
+Use only existing5190. `S1_NODE=/home/knotz2/.local/share/fnm/aliases/default/bin/node`. Preview/release use the shared Blender wrapper; captures use the shared browser launcher. Final paths below are populated and audited before handoff.
+
+```sh
+"$S1_NODE" tools/blender-run.mjs --log progress/shots/lookdev-stage1/c2r1b/blender-release.log --what 'stage1 r1b ONE release' --owner lookdev-stage1 -- -b --factory-startup -P blender/build_env_stage1_kit.py
+python3 progress/shots/lookdev-stage1/c2r1b/validate.py
+python3 progress/shots/lookdev-stage1/c2r1b/version.py source-final.json
+"$S1_NODE" tools/capture.mjs --url '/?mode=stage&stage=1&p1=brann&p2=gorrim&pots=0&seed=3' --warm 5000 --scenario progress/shots/lookdev-stage1/c2r1b/views.mjs --out progress/shots/lookdev-stage1/c2r1b/final/views
+"$S1_NODE" tools/capture.mjs --url '/?mode=stage&stage=1&p1=brann&p2=gorrim&bot=1&pots=0&seed=3' --warm 4000 --scenario progress/shots/lookdev-stage1/r8/combat.mjs --frames 60 --step 33 --every 10 --sheet --mp4 --keep-frames --out progress/shots/lookdev-stage1/c2r1b/final/melee
+"$S1_NODE" tools/clipcheck.mjs progress/shots/lookdev-stage1/c2r1b/final/melee
+"$S1_NODE" tools/perfbench.mjs --dev --stages 1 --phases combat,cast --samples 12 --no-alloc --out progress/shots/lookdev-stage1/c2r1b/final/perf
+"$S1_NODE" progress/shots/lookdev-stage1/c2r1b/measure.mjs
+"$S1_NODE" progress/shots/lookdev-stage1/c2r1b/compare.mjs
+```
+
+Milestone 4 — viewed first game/close preview: roof now has deep rounded irregular bundles and directional fibres, with darker weathered values. RTX5070,0page/console/game errors,7opaque vertex-coloured hut meshes. Rejected its large glowing triangular patches: interpolated surface heat spread over the top mesh. Removed top-surface emission, narrowed the varying cut-edge band, reduced heat weights and shifted the stage-owned ember shader toward orange. Second fast preview exported, awaiting visual check. This touches stage1/kit.js only; shared fire code remains unchanged.
+
+Milestone 5 — second preview clean and viewed: large glowing triangles removed; the cut has short separated warm patches. Further correction is runtime-only: porous char attenuates dielectric specular with the baked char tint, and near-hut smoke is raised/backshifted,6puffs/.43opacity/5.1maxsize (previous7/.60/5.4); roof-centre glow .12 (previous.22). This exposes the dark edge and reduces transparent coverage without touching actor lighting or the lane. Stage2 procedural path is untouched. ONE release bake launched after the two fast geometry previews. Shared Fire team advanced to r2 during preview2; current hash31d685fec281 for atlas,01b8da08d657 for runtime, so the earlier r1b freeze no longer describes this run.
+
+Milestone 6 — third preview viewed/accepted for final verification: matte carbon holds black on the right cut and brown-black on the lit left transition; raised thinner smoke exposes rafters and the cut. Thick rounded eaves/fibres and separated ember segments remain. Preview3 RTX5070,0page/console/game errors/warnings. Production build passes2.41s. Geometry/runtime frozen; release wrapper still queued. Art is visibly more bundled than r1, but individual clumps remain broader/simpler than the concept's dense straw and chimney silhouette is still stylised.
+
+Stage2 regression completed clean onRTX5070:100draws/423163tris,0page/console/game errors/warnings. Final release still queued; later wrappers repeatedly acquire the freed slots. No slot cap bypass or other process interruption.
+
+Milestone 7 — ONE release completed after~12minqueue. Version2 / C2-r1b-rounded-thatch-char,fast=false;14,864,684bytes,10meshes,1material,2embedded1024²textures; full huts22,752–27,695tris, gutted7,180/7,276, stones950each. Finite geometry, per-module<30k and char/heat attributes pass. Final combined views,60frame melee and12clean-sample combat/cast perf launched at04:48UTC. `source-final.json` records the release and shared fire versions at launch; any later shared drift is audited separately.
+
+Milestone 8 — final perf clean,12/12 samples each and0errors/new programs. Approximately1650Ti combat8.81ms/cast9.19ms,145/147calls,~1.004/1.005Mtris,passPx7.69,OD2.85/6combat and2.99/6cast. CPUmax32/20ms in this run. All measured gates pass (alloc not sampled); prior CPU spikes and concurrently edited shared actors/VFX mean this is not an isolated speedup claim. Fresh pre-rebuild baseline8.71/9.00ms,145/147calls,~971ktris,passPx7.69,OD2.88/6and2.98/6. Final capture jobs still running.
+
+### Final C2 r1b evidence and reference comparison
+
+Final pack: [final/pack.json](../../progress/shots/lookdev-stage1/c2r1b/final/pack.json). Only `c2r1b/final/` is the review set for9b; `preview*` is diagnostic. Main/game camera, all3screen indices and close-up were viewed, plus the no-magic melee sheet and all12flagged change-spike frames. All3capture reports (views/melee/Stage2) showRTX5070 and0page/console/game errors/warnings; all linked-program audits pass. The material audit confirms7opaque vertex-coloured huts with the ember shader.
+
+![Reference vs ours — C2 r1b](../../progress/shots/lookdev-stage1/c2r1b/final/reference-vs-ours.png)
+
+[Standalone comparison panel](../../progress/shots/lookdev-stage1/c2r1b/final/reference-vs-ours.html). The concept has denser, finer straw and more complex masonry; ours uses coarse rounded bundles to keep the game-camera silhouette and budget. The panel compares concept lighting with actual stage lighting, not matched studio renders. Neither reference image is shipped or sampled into the asset.
+
+| Measure | Fresh before9b | Final9b |
+|---|---:|---:|
+| GPU combat / cast, approximately1650Ti ms |8.71 /9.00|8.81 /9.19|
+| Clean samples combat / cast |12 /12|12 /12|
+| Calls combat / cast |145 /147|145 /147|
+| Triangles combat / cast |970827 /971221|1004459 /1004831|
+| Pass pixels |7.69|7.69|
+| Overdraw combat mean / p95 |2.88 /6|2.85 /6|
+| Overdraw cast mean / p95 |2.98 /6|2.99 /6|
+| New gameplay programs |0 /0|0 /0|
+| CPU maximum, laptop-normalised |56 /68ms|32 /20ms|
+
+All measured performance gates pass in this run; allocation was not sampled. Concurrent actor/VFX/render changes and machine load prevent isolated timing attribution. Roof geometry adds~33ktris in the measured view without adding calls or passes.
+
+Clip:60frames/1.95s,6actual hits,5attack starts,0magic-active frames. Clipcheck:0freeze/0flash/0blank,12change spikes. [Spike review](../../progress/shots/lookdev-stage1/c2r1b/final/melee/spike-review.png) shows hit effects and camera shake at frames2–4,6–7,17–19,47–48,55–56; recorded hit ticks543/552/574/634/636/649 align with those groups. No stage-geometry pop observed.
+
+Lane rectangles (8-bit greyscale, include actors/effects): main bottom57.61/std25.27, melee bottom54.17/std25.88, melee belt61.31. The melee belt remains slightly above the earlier60ceiling (prior final61.35), so no claim that every historical luma target passes. All-screen belt means56.47/59.21/50.87. Actor/floor lighting and lane geometry were retained; this is not a new per-actor WCAG audit.
+
+Shared fire used for final stage1 evidence: r2 revised flame-root atlas SHA256 `9f79618900d96cdc3868b54c6c6d0986a10525083c337d6410e50edacda06efe`; `src/vfx/fireLib.js` SHA256 `01b8da08d657744d3c70c5a3e36d90ee0572035238857fad90c586af2986020c`. Full source/author/asset hashes are in `source-final.json`; no tracked source/atlas drift occurred across final captures/perf. Stage2 is an earlier compatibility-only capture. The shared flame owner addressed the pale-root feedback during this task; no shared VFX file was edited here.
+
+Remaining art limits: bundle grouping and chimney silhouette remain coarser/more regular than the concept; the shared billboard flames still have bright roots at close range. Far-keep fire and existing grass were outside this follow-up. Blind parity and the critic score remain for the board. No new references requested.
+
+Owned follow-up changes: Blender stage1 kit script/GLB/metadata, stage1/kit.js (matte char and ember hue), stage1/huts.js (baked-path smoke/glow only), notes/evidence/progress. Stage2's legacy implementation compares byte-equivalent toHEAD after newline normalization and removing the existing opt-in line. Production build, syntax, whitespace, release geometry/material checks, captures and perf all pass. No commit or server was started; all owned build/capture/perf/Blender processes exited.
+
+## Wave C2 r10
+
+Milestone 1 — read shared rules, C2 notes, all three r9 verdicts and viewed all screens, close/crops, blind panel and both concepts. Priority: composed worn track / ash-char drifts / dense varied verge clumps, grounded debris, darker foreground bounce; then smaller torn straw bundles, rooted shared flames and varied masonry. Baseline perf queued on existing5190; no server or shared VFX edits.
+
+Milestone 2 — fresh baseline8.71/9.10ms,145/143calls,1.004/.979Mtris,OD2.85/2.97,0newprograms; CPU109/90ms on busy machine. First fast kit exports10meshes/1material/2textures; full huts26.9–29.5ktris. Six narrow thin overlapping courses with longer torn reeds replace padded four-course lobes; masonry blocks replace disc chimneys. Runtime: packed track/ash/char/clump field, denser varied foreground grass, physical drift gravel with baked contact AO, fallen thatch and edge props, darker near-bank bounce. Roof FirePool rooted:true, warm tint/core.27, opaque surface glow per anchor and smaller lower smoke plume. Roof-centre glow removed; spark count reduced. Kit and terrain marked prepassSafe (no vertex motion or discard). Preview views and perf queued; no visual acceptance claimed yet.
+
+Milestone 3 — first game/all-screen/close capture viewed: RTX5070,0errors/warnings. Fine roof/fray and rooted fire improve; surface glow too broad/bright and chimney too block-regular, so reduce opaque glow and bevel/chip masonry. Sparse foreground upgraded to clumps; first preview belt55.17/58.27/51.87,main56.93 (<60). Preview perf8.43/8.71ms,152/153calls,1.440/1.432Mtris,OD2.54/2.66,0newprograms; CPU54/56ms still slightly over50. Trim grass blades/density and avoid boards spawning around newly added gravel. Add narrow cool ash reflection and small softly baked foreground wheel/stake silhouettes (stage-owned CanvasTextures, no fullscreen DOF), reduce distracting large ambient ember discs. Second fast kit queued; production JS build passes.

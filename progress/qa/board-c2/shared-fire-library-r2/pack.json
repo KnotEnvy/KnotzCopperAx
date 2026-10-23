@@ -1,0 +1,21 @@
+{
+  "item": "shared-fire-library",
+  "round": 2,
+  "images": [
+    { "path": "progress/qa/board-c2/shared-fire-library-r2/blind/blind.png", "what": "Blind pair: three tiles, labels stripped. One tile is a HUD-free game-camera frame (Thieves' Night campfire, bonus stage, p1=gorrim, camp=2, drs=0, 9400 ms warm after intro; cropped to y130-900 to remove HUD and stage banner) from a separate capture not used elsewhere in this pack; two tiles are reference stills from refs/modern." },
+    { "path": "progress/qa/board-c2/shared-fire-library-r2/camp-still/shot.png", "what": "Game camera, 1600x900, stage=bonus (Thieves' Night camp) p1=gorrim, camp=2, drs=0, 8000 ms warm after intro; HUD visible; campfire centre." },
+    { "path": "progress/qa/board-c2/shared-fire-library-r2/crop-campfire-flames-2x.png", "what": "2x nearest crop of the campfire flames from camp-still/shot.png (region x700-900, y330-560)." },
+    { "path": "progress/qa/board-c2/shared-fire-library-r2/camp-clip/sheet.png", "what": "Contact sheet of 60 frames at 33 ms steps of the Thieves' Night campfire (bonus, gorrim, camp=2, drs=0, 8000 ms warm), every 5th frame shown, 12 tiles." },
+    { "path": "progress/qa/board-c2/shared-fire-library-r2/hit-clip/sheet.png", "what": "Contact sheet of 24 frames at 33 ms steps from the magic_fire hit kind fired in the vfx hits showcase (cam=game, drs=0, 300 ms warm; fire issued at frame 0), every 2nd frame shown, 12 tiles. Not a stage-1 contact: showcase fire of the magic_fire kind." },
+    { "path": "progress/qa/board-c2/shared-fire-library-r2/crop-magic-fire-contact-2x.png", "what": "2x nearest crop of the magic_fire burst at frame 2 (hit-clip/hit_0002.png, ~67 ms after fire), region x200-440, y360-600." },
+    { "path": "progress/qa/board-c2/shared-fire-library-r2/roof-still/shot.png", "what": "Game camera, 1600x900, showcase stage1 (Ashen Wilds) cam=close, drs=0, 1500 ms warm; burning roof emitters on the hut, no HUD on this showcase page." }
+  ],
+  "clips": [
+    { "path": "progress/qa/board-c2/shared-fire-library-r2/camp-clip/clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0" },
+    { "path": "progress/qa/board-c2/shared-fire-library-r2/hit-clip/clip.mp4", "clipcheck": "freeze 0 · spike 5 · flash 0 · blank 0" }
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "All captures fresh, RTX 5070 in every report.json (camp-still, camp-clip, hit-clip, roof-still, blind-src-camp); 0 pageErrors and 0 consoleErrors in all. Hit clip spikes (5; first at 0.07 s, frame 2, 4.44x median) are at the contact flash onset and the burst expansion; kept as-is. The hit is a showcase magic_fire kind, not a stage-1 natural contact; no stage-1 fireball-style impact was captured this round. Campfire clip spike count 0. Roof still: builder notes describe roof flame emitters as using the shared flame row, but the brief says roofs have not switched; the image is a plain capture and does not claim either way. The atlas preview is not included. Blind ours-tile source (blind-src-camp, warm 9400) is a separate capture left out of the pack. The blind tile must be judged in isolation: 'ours' is the HUD-cropped frame."
+}

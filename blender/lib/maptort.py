@@ -150,9 +150,9 @@ def head(c, B, cz, rs):
     f, fl = c.smooth, c.flat
     skin_a = P('#929054'); skin_b = P('#b7ae6a'); dark = P('#6a6a3e'); bone = P('#6e5f3a')
     z0 = B[2] + cz
-    HS = 1.28                                                       # the head is the beast's face: larger than a real tortoise's
+    HS = 1.02                                                       # C2: slimmer, smaller head (r9 board: chunky)
     neck = [(B[0] + 84, B[1] - 4, z0 + 8), (B[0] + 112, B[1] - 8, z0 + 3), (B[0] + 134, B[1] - 13, z0 + 7), (B[0] + 152, B[1] - 18, z0 + 15), (B[0] + 166, B[1] - 22, z0 + 21)]
-    ribbed(f, neck, [22, 18.5, 17.5, 17, 17], skin_a, skin_b, rs, n=12, per_span=6, ridges=13, depth=.07, scale_rows=14)
+    ribbed(f, neck, [19, 15.0, 13.5, 12.5, 12.5], skin_a, skin_b, rs, n=12, per_span=6, ridges=13, depth=.07, scale_rows=14)
     hx, hy, hz = B[0] + 184, B[1] - 25, z0 + 22
 
     def at(dx, dy, dz):
@@ -160,10 +160,10 @@ def head(c, B, cz, rs):
 
     def E(dx, dy, dz, rx, ry, rz, col, nu=10, nv=6, jit=.02):
         f.ellipsoid(at(dx, dy, dz), rx * HS, ry * HS, rz * HS, col, nu=nu, nv=nv, jit=jit)
-    E(0, 0, 0, 24, 18, 15, skin_a, 16, 10)                                    # skull
+    E(0, 0, 0, 22, 15, 13.5, skin_a, 16, 10)                                    # skull
     E(14, -1, 4, 14, 12.5, 8, skin_b, 10, 6)                                   # crown
-    E(21, -1, -5, 20, 13, 9, skin_a, 12, 7)                                    # upper jaw / snout
-    E(17, -1, -12.5, 19, 11.5, 5, dark, 10, 6)                                 # lower jaw
+    E(22, -1, -5.5, 20, 10.5, 8, skin_a, 12, 7)                                  # upper jaw / snout
+    E(17, -1, -12.0, 19, 9.5, 4.6, dark, 10, 6)                                 # lower jaw
     fl.cone(at(38, -1, -3.5), 8 * HS, -13 * HS, 7, bone, yaw=0, rtop=.4, squash=.8, cap=False)    # hooked horn beak
     fl.box(at(21, -12.0, -7.2), (30 * HS, 1.4, 1.2), 0, P('#30281a'), base=False)               # mouth line
     for k, (ox, oy, oz, rr) in enumerate([(-9, -15.0, -4, 3.6), (-3, -16.4, -8, 3.3), (-12, -13.2, 3, 3.2), (-7, -16.0, 1, 3.0)]):

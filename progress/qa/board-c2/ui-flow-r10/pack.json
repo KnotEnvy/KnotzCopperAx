@@ -1,0 +1,25 @@
+{
+  "item": "ui-flow",
+  "round": 10,
+  "images": [
+    {"path": "progress/qa/board-c2/ui-flow-r10/bothready/both_ready_a.png", "what": "Character select, 1600x900, default camera, both players READY (1P Brann, 2P Seraphine), UI visible; captured from /?mode=title with tools/capture.mjs and a one-off scenario (progress/tmp/r10_bothready.mjs)"},
+    {"path": "progress/qa/board-c2/ui-flow-r10/title/01_title.png", "what": "Title screen, 1600x900, PRESS START state, from /?mode=title via tools/scenarios/ui-r8-title.mjs (settled before shot)"},
+    {"path": "progress/qa/board-c2/ui-flow-r10/crops/title_throne_2x.png", "what": "2x nearest crop of the title screen right-hand throne region (x 1040-1600, y 390-790 of 01_title.png)"},
+    {"path": "progress/qa/board-c2/ui-flow-r10/crops/hand_select_2x.png", "what": "2x nearest crop of the centre select-screen skeletal hand region (x 600-1000, y 370-560 of bothready/both_ready_a.png); READY stamp and 2P badge overlap the crop's lower part"},
+    {"path": "progress/qa/board-c2/ui-flow-r10/crops/map_tortoise_2x.png", "what": "2x nearest crop of the world-map tortoise (x 470-800, y 430-590 of map5/map_to5.png)"},
+    {"path": "progress/qa/board-c2/ui-flow-r10/map5/map_to5.png", "what": "World map at stage 5 (showcase /?mode=showcase&what=ui&id=map&to=5&t=5.5), 1600x900, settled; stage label reads STAGE 5 THRONE OF COILS"},
+    {"path": "progress/qa/board-c2/ui-flow-r10/tally5/tally_stage5.png", "what": "Stage-clear tally for stage 5 (showcase id=tally&stage=5&t=6), 1600x900, settled; header reads STAGE 5 STAGE CLEAR with two player rating columns"},
+    {"path": "progress/qa/board-c2/ui-flow-r10/blind/blind.png", "what": "Blind side-by-side composite of three tiles (letters only): select screen both-READY frame (different frame of the same capture from bothready/both_ready_b.png, not used elsewhere in the pack) and two shipped reference images"}
+  ],
+  "clips": [],
+  "probes": [
+    {"name": "ui-flow scenario", "path": "progress/qa/board-c2/ui-flow-r10/flow/ui-flow.json", "headline": "tools/scenarios/ui-flow.mjs: 49/49 checks PASS (title, menu, select both READY, map, stage-1 2P entry, tally, ranking with stage numbering 1-5, high-score); pageErrors [] consoleErrors []; gpu RTX 5070"}
+  ],
+  "errors": [
+    "select/ (tools/scenarios/ui-r8-select.mjs run): consoleErrors = 5x net::ERR_NETWORK_CHANGED plus 'Failed to fetch dynamically imported module stage1.js' (stale Vite HMR URL) and '[KCA:level] stage stage1 failed to load, using test' during the select backdrop; pageErrors []; gpu RTX 5070",
+    "select/select_both_ready.png is NOT a select frame: the scenario's late shots landed on the map after the 84-tick hand-over; the real both-READY select frames are in bothready/ (no errors in that run)",
+    "flow/04_select_ready.png shows only P1 READY (2P not yet ready), so it is not a both-READY frame",
+    "clipcheck not run: no motion clips were captured this round"
+  ],
+  "key": "blind/key.json"
+}

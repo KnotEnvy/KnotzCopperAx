@@ -341,3 +341,58 @@
   programs). Bosses untouched (they keep HitFlash.render's tint route). `&teleglint=0` restores the old flash (A/B).
   Enemy.js / Combatant.js / HitFlash.js unchanged. Combat/AI: if you want a stronger tell, raise TELE strengths or the
   TELE_GLINT radii — the body stays textured either way.
+
+- C2 r1 magic-vfx: additive `magicSampleOpacity(index, ndcX, ndcY)` support in tools/scenarios/boss_dom.mjs. New earth dither exposes whole-surface opacity1 and a separate per-silhouette coverage floor. The probe now evaluates the same silhouette equation at each sample instead of reporting a union rectangle as fully transparent. Existing materials/probes retain their legacy path. Source re-read immediately before editing.
+
+- [2026-10-22 C2 r1] [Heroes & Animation — hero-weapons] `blender/lib/weapon.py`: additive — `blade_mesh(..., bevel=0.12)` kwarg (default = old behaviour) and new helpers `notch_edges()` / `notch_stations()` (silhouette notches applied to HI and LO blades). No existing caller changes.
+
+- C2 r1 Magic & VFX / shared-fire-library: authorized first-consumer switch in `src/levels/stages/bonus/campfire.js`: replace 14 procedural flame cards + separate smoke with 3 independently phased authored flame tongues, smoke and ember cluster in one FirePool draw. Coal bed, lights, camp fade and glow remain. No stage1 roof/mount files changed.
+- C2 r1 magic-vfx: tools/scenarios/earth_magic.mjs now records separately named protected opacity and dither flag, permits the new scenic infill when measuring full hold, and disables/restores the coverage callback for its CPU-only opaque negative control. Existing strike timing and canon damage assertions retained. Re-read before editing.
+- C2 r1 magic-vfx: new additive tools/scenarios/earth_tiers.mjs persists the actual GPU-vs-CPU dither coverage test plus T1/T3/T4 canon damage, linked shader and peak triangle checks. Run through tools/capture.mjs; T2 retains earth_magic.mjs. QA only; no runtime ownership changes.
+
+- C2 r1b magic-vfx: smallest shared fix in `src/levels/stages/stage1/props.js` for explicitly requested foreground debris. Restricts the optional thin wooden splinter piles to the belt verge (2.9 < z <= 3.8), leaving foreground rock instances unspiked. Hut wood, stage kit and rock placements untouched. Re-read immediately before editing; pending stage-owner request remains on _coord-C2.
+
+- C2 r1b magic-vfx: unblock-only newline in `src/ai/CrowdDirector.js` (sidePref branch). An existing inline `//` comment swallowed `this.stats.sidePref … return … }`, causing a parse error at sideBusy:978. Persisted through 30+ second retry; restored the code after the comment to its own line, no logic change. Re-read immediately before edit; reported on _coord-C2.
+- 2026-10-23 [Performance — perf-1650, C2 r1] `src/enemies/bosses/_wyrmLook.js` (Combat, AI & Bosses' file, additive): the
+  boss-only recoloured rider + wyrm atlases are now ONE shared copy per (source atlas, kind) (`recolorShared`, module cache),
+  and a new export `wyrmLookMaps(warmActors)` builds them from the prewarm's warm viper captain + cinderwyrm WITHOUT touching
+  those warm bodies (their own maps stay for regular spawns). `assets/prewarm.js` builds them at map time and uploads +
+  draws them behind the stage curtain (`rep.bossMaps`), so `wyrmRiderLook` only swaps in GPU-resident textures. Root cause of
+  the S3 boss-arena freeze (C2 wrap QA: two ~435 ms GPU-process flushes, 4/4 runs; `&wyrmlook=0` → 0 stalls): each boss
+  spawn created two new 1024² CanvasTextures and uploaded them (+ mips) mid-entrance. Same pixels, same programs; the
+  material filter moved into `lookMaterials()` (shared by both functions — keep using it if you change which meshes recolour).
+  Boss removal still disposes the GPU copies (three re-uploads from the kept canvas if drawn again).
+- 2026-10-23 [Performance — perf-1650, C2 r1] `src/ui/select3d.js` (UI's file, additive): while the character-select set is
+  up, the engine's always-present DARK lights (3 `vfx_popLight` + `magic_spellLight`, intensity 0) are parked
+  (`visible = false`) and restored by `dispose()` and by the set group's `'removed'` event (envGroup teardown), so a stage
+  never inherits them hidden. The set's own 8 point lights + those 4 = 12 > ProgramGuard's 8-light budget: the
+  "[perf] light budget exceeded: 12 point / 3 dir" warning in every C2 playthrough came from this screen. No visual change
+  (they were black); 4 fewer light-loop iterations per lit select-screen pixel.
+
+- C2 r1b shared-fire-library/vfx-hitfx: docs/ENGINE_API.md updated only the authored-atlas filtering description and appended the zero-alpha border-check command/padding contract. No shared runtime source modified in this follow-up.
+
+- [2026-10-23 C2 r2] [Heroes & Animation — hero-weapons] `src/vfx/Trails.js` (Magic & VFX's file, one-line additive fix,
+  re-read before editing): `_create` now measures the blade bbox in the WEAPON node's own space (`const ref = src`) instead
+  of the hand socket's — attachToSocket rotates the weapon a constant 16-19° off the socket +Y, so the ribbon ran 0.16-0.30 m
+  off the real tip (board C2 r1 "trail ~17° off the blade"). `vfx.trails.tipOf` now returns the true blade tip (probe
+  tools/scenarios/weapon_anchors.mjs: < 6 cm from the GLB tip node); `death_stab_tip.mjs` / charge_glint read ~0.2-0.3 m
+  further along the blade than before. Unused `isAncestor` helper removed with it. Second small additive line in the same
+  block: when the weapon GLB has a `blade_tip` / `head_tip` node the ribbon tip follows that node (a curved sabre's point is
+  ~10 cm off the straight grip axis); the base stays on the measured axis; weapons without the node behave as before.
+- [2026-10-23 C2 r2] [Heroes & Animation — hero-weapons] `src/ui/select3d.js` (UI's file, additive, re-read before editing):
+  new `standClip(h)` helper — the stand pose plays the hero's `select_stand` clip when its clip set defines one (new clips in
+  src/anim/clips/hero_{brann,seraphine,gorrim}.js: weapons presented flat to the set's near-frontal camera), else `idle`.
+  Used at hero creation and in `idle(idx)` (select.js "back"). No camera / placement change.
+
+- [2026-10-23 C2 r2] [Magic & VFX] `src/levels/stages/bonus/campfire.js`: reread before smallest consumer edit; same pool/lights/coals/teardown, broader overlapping burning mass, faster phased loops,more visible smoke. Fixes board picket-fence flames without editing camp logic.
+
+- [2026-10-23 C2 r2] [Magic & VFX] `docs/ENGINE_API.md` shared-fire section only: mipmapped atlas footprint/bounded level3 gradient sampling;optional spin/growY with existing emit defaults preserved. Consumer and teardown contracts unchanged.
+
+- 2026-10-23 Magic & VFX C2 r9: tools/scenarios/boss_dom.mjs magic-only depth correction. Compare ray/box entry distances at each sample instead of entire rock-box centre distance; a tall basalt crown behind a captain was falsely covering his entire body rectangle. No skinned CPU raycasts; opaque foreground negative control retained. Other boss/stage/actor tests untouched.
+
+- [ui-flow C2 r1b] Stage numbering is 1-5 everywhere: map caption (was to*2-1), ranking ledger rows (camps unnumbered), high-score stage-reached (never "bonus"), arcadeStageNumber clamped 1..5; touched src/game/Flow.js (one line, ranking onDone), src/game/StageRunner.js, src/ui/{Hud,styles}.js, src/ui/screens/{map,ranking,highscore}.js, src/showcase/kinds/ui.js (tally &stage=N). Hand GLB rebaked (aged-bone vertex colours).
+
+- [2026-10-23 C2 r1] [Combat, AI & Bosses — enemies-ai] `src/vfx/VfxSystem.js` one constant: `TELE_GLINT` radii normal 0.45→0.6, heavy 0.55→0.62, unblockable/grab 0.6→0.66 (the perf-1650 weapon-hand telegraph glint; brief: "tune TELE strengths / TELE_GLINT radii if too subtle"). Paired with hotter `TELE` strengths in `src/enemies/Enemy.js` (normal 0.7→1.35, heavy 1.1→1.6). Re-measured with perf's `pale_sheet.mjs`: S1 max pale 0.10 (old whole-body flash 0.35, perf fix 0.06), S2 at baseline — no statue. Also: knight guard-break, ogre enrage, skeleton reform/block flashes now go through `vfx.hitFlash` (new `Enemy.localFlash`); `AISystem` registers a post-physics system `ai.space` (order 21, director body-space floor).
+
+- [2026-10-23 C2 r3] [Magic & VFX — fire/hitfx] ENGINE_API shared-fire section: documented optional rooted/additive/fadeIn instance options and combustion/soot layering; existing defaults preserved. Stage1 rooted/localglow/smoke consumer integration belongs to Stages, source untouched by fire/hitfx.
+- 2026-10-23 Magic & VFX r9 final probe follow-up: magic bounds are now tested in each instance's local coordinates (oriented box), then hit distance transformed back to world. Expanded world-AABB corners produced a14% false guard overlap despite a clear oriented stone. Guard actual0/negative1;ordinary boss max.03 retained. No skinned raycasts or stage/actor probe changes.
