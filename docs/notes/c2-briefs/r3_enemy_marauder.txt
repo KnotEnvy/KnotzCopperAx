@@ -1,0 +1,31 @@
+You are the Enemy Art team, agent B (Claude Opus 5.5, high) on KnotzCopperAx — marauders/thieves builder. Item: enemies-art-1,
+iter 8. Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off"), your notes (docs/notes/enemies-art-1.md C2 r6/r7) and the r7
+board verdicts progress/qa/board-c2/enemies-art-1-r7/seat-*.json + evidence (viewer_colour.png, view_iron/shot.png,
+view_iron_face/shot.png, view_thief_face/shot.png, seat-fable/*.png, s1/s2_lineup_pair.png, thief2/thieves.png) first.
+Refs: docs/refs/c2/enemies/marauder_iron_dusk.png, marauder_tiers.png, pot_thief_face.png.
+
+Board C2 r7 = 7.33 FAIL (Sol 7.5 / Fable 7.33 / Muse 6.5), up from 7.17; readability 8, fidelity 8. Credited: iron is the darkest
+torso, ranks escalate by silhouette and gear, straw paint narrow, thief eyes read better. Gaps, in order:
+  1. IRON MATERIAL (Sol + Fable largest gap): the plate reads as CRUMPLED CHROME FOIL — high-frequency black/white mottled
+     specular and near-continuous bright seam outlines over breastplate, pauldrons, gorget, helmet; at game camera "sparkle on a
+     black blob"; square texel blocks on the helmet brim/cheek guards. Fix: keep the ~12–14 % albedo; smooth gunmetal base
+     (metalness 1, roughness ~0.45, no mottle noise), 4–6 flat value-stepped panels (breastplate halves, gorget, pauldron lames,
+     belt), bright wear ONLY on panel rims + 2–3 scratches per panel, cavity AO between panels; raise texel density so the brim
+     is a smooth band. Acceptance: at game camera the torso shows one or two broad specular shapes, not sparkle.
+  2. FACES UNDER THE BROW: all four marauder faces are dark smudges at game camera (seat-fable/s1_faces_6x.png). Lift the brow
+     shadow (smaller brim overhang, face fill/eye term) so at least the eyes read, like the thieves'.
+  3. THIEF FACE (Muse largest gap): at game camera the hood interior is still a dark socket band; in the viewer the grin is a
+     fused grey gum-tooth mass / jagged shards, brows striped noise. Light the hood interior a step more; model separate upper
+     and lower teeth rows with a dark mouth gap; clean brow texture. Verify in a game-camera crop, not just the viewer.
+  4. VIOLET FUR MANTLE: flat grey noise slab with a jagged cut edge — tufted edge geometry or alpha-carded fur clumps so it
+     reads as fur; violet torso cloth less flat.
+  5. STRAW vs RUST merge in greyscale (same bare torso + pose) — give rust a distinct value/gear accent (rusted chain
+     shirt patch, darker leather harness) so rank reads without hue.
+  6. Optional, coordinate first: per-tier idle (straw loose, iron planted) — that is the Animation team's domain (Fable); post
+     a request on docs/notes/_coord-C2.md rather than editing shared clip kits; a per-tier stance offset in your own enemy type
+     file is OK if trivial.
+Blender allowed (2 shared slots). Perf: stage-2 combat ≈1650 Ti before/after (no new programs). Evidence: s1/s2 lineups
+(colour + greyscale), viewer iron front/face, thief face viewer + game-camera crop, violet mantle close-up, a 60-frame fight clip,
+"board gap → fixed" panel. Report refs_used / refs_wanted.
+progress: --item enemies-art-1 --status building --iter 8 → critic at the end. Write "## Wave C2 r8" in your notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

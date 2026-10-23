@@ -4,9 +4,9 @@
   "wave": "B",
   "status": "critic",
   "iter": 11,
-  "score": 6.5,
+  "score": 6.17,
   "verdict": "FAIL",
-  "gap": "Board C2 r10 (Astra 6.92 / Muse 6.5 / Opus 5.83; 5.83 -> 6.5, best yet): blown-white disc FIXED (all 3), heavy now the best effect (large asymmetric stars, readable victims, ground rings). Gaps: LIGHT contacts (most frequent) now under-scaled thin pale needle stars ~0.5x torso, sword overlaps, nothing lit, invisible at 400x225 (want ~1.5x torso, 4-6 thick wedge spikes along the swing, opaque hot core, saturated outline over the blade, 1-2 frame warm light); heavy shockwave = a tall blue/purple concentric dome above the fighters (want 1-2 floor-hugging rings below knee height); bursts are repeated identical needle-star graphics that persist while fading (want broad irregular connected wedges breaking into travelling fragments, heavy shape changes 0/33/66/99 ms); kick/camp hits blow thieves out to translucent white-pink; magic fire small/soft; storm a clean outlined lightning symbol.",
+  "gap": "Board C2 r11 (Astra 6.92 / Opus 6.0 / Muse 6.0; 6.5 -> 6.17): heavy fragments/floor ring/kick credited. Light contact core = flat unlit grey card, no heat/light, faint at 400x225; magic_fire empty; kick floor ellipse = selection ring",
   "note": "Broad light/heavy wedges, floor-only dodge rings, bounded thief flash and kick core; 5 anchors 0px; S1/S5 9.19/9.77ms, 0 new programs; S3 variability disclosed.",
   "shots": [
     "progress/shots/vfx-hitfx/r11/light-brawl-native.png",
@@ -122,8 +122,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r10 (Astra 6.92 / Muse 6.5 / Opus 5.83; 5.83 -> 6.5, best yet): blown-white disc FIXED (all 3), heavy now the best effect (large asymmetric stars, readable victims, ground rings). Gaps: LIGHT contacts (most frequent) now under-scaled thin pale needle stars ~0.5x torso, sword overlaps, nothing lit, invisible at 400x225 (want ~1.5x torso, 4-6 thick wedge spikes along the swing, opaque hot core, saturated outline over the blade, 1-2 frame warm light); heavy shockwave = a tall blue/purple concentric dome above the fighters (want 1-2 floor-hugging rings below knee height); bursts are repeated identical needle-star graphics that persist while fading (want broad irregular connected wedges breaking into travelling fragments, heavy shape changes 0/33/66/99 ms); kick/camp hits blow thieves out to translucent white-pink; magic fire small/soft; storm a clean outlined lightning symbol.",
       "shot": "progress/shots/vfx-hitfx/r10/light-brawl-native.png"
+    },
+    {
+      "t": "2026-10-23T12:11:17.248Z",
+      "iter": 11,
+      "score": 6.17,
+      "verdict": "FAIL",
+      "gap": "Board C2 r11 (Astra 6.92 / Opus 6.0 / Muse 6.0; 6.5 -> 6.17): heavy fragments/floor ring/kick credited. Light contact core = flat unlit grey card, no heat/light, faint at 400x225; magic_fire empty; kick floor ellipse = selection ring",
+      "shot": "progress/shots/vfx-hitfx/r11/light-brawl-native.png"
     }
   ],
   "created": "2026-09-23T21:54:22.996Z",
-  "updated": "2026-10-23T07:31:18.830Z"
+  "updated": "2026-10-23T12:11:17.248Z"
 }

@@ -1,0 +1,39 @@
+{
+ "seat": "astra",
+ "item": "vfx-hitfx",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.5,
+  "lighting_render": 6.5,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7.5,
+  "innovation": 6
+ },
+ "avg": 6.92,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "TMNT"
+  },
+  "B": {
+   "score": 6.5,
+   "note": "ours: overlapping geometric stars + blade, stiff crowded"
+  },
+  "C": {
+   "score": 9,
+   "note": "SoR4"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Light contact lacks a clean luminous focal point: a dull gray center crossed by the sword inside stacked orange wedges. First 1-2 frames should present one uninterrupted warm-white core over the blade with a unified directional burst, not overlapping outlined spikes; at native and 400x225 the core reads as emitted light, not a gray object attached to the weapon.",
+ "secondary_notes": [
+  "Credit: light-400x225 reads; heavy grounded ring; separating fragments (still regular nested triangles).",
+  "magic_fire too faint; storm mostly a thin blue vertical zigzag at game size.",
+  "Kick keeps thief silhouette, debris 0; 25-frame clip, 1 spike."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/vfx-hitfx-r11/contact-crops2x.png"
+ ]
+}

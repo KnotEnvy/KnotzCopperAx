@@ -1,0 +1,9 @@
+C2: boards for hit fx r11 (6.17) and marauders r7 (7.33); hit fx + fire r6 and marauder r8 briefs
+
+- vfx-hitfx r11: 6.17 FAIL (astra 6.92 / opus 6.0 / muse 6.0), down from 6.5. The heavy hit is credited; the light
+  contact's core renders as a flat grey card with no light, so r12 diagnoses the core and builds the light hit from the heavy.
+- enemies-art-1 r7: 7.33 FAIL (sol 7.5 / fable 7.33 / muse 6.5), up from 7.17. Rank gear is credited; iron reads as
+  crumpled foil and faces vanish under the helmet brow.
+- Board notes for crowd AI r11; builder briefs r6_fire_hitfx and r3_enemy_marauder.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

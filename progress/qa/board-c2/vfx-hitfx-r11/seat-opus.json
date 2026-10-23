@@ -1,0 +1,40 @@
+{
+ "seat": "opus",
+ "item": "vfx-hitfx",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 5,
+  "readability": 6,
+  "juice_feel": 7,
+  "fidelity_to_brief": 6,
+  "innovation": 6
+ },
+ "avg": 6.0,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "TMNT"
+  },
+  "B": {
+   "score": 5,
+   "note": "ours: wedge star with flat grey-white hexagon centre, pink floor ellipse, nothing lit"
+  },
+  "C": {
+   "score": 9,
+   "note": "SoR4"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Light contact has no heat or light: its centre is a flat unlit grey-white hexagon card, no bloom, no warm light on Brann's arm or the victim at 0 ms; a faint orange smudge at 400x225 while heavy reads. Fixed: core renders HDR white-yellow above the bloom threshold with a 1-2 frame halo; a short warm point light (~1.5 m) visibly brightens victim torso and sword arm at 0 ms, gone by 66 ms; light burst identifiable at a glance at 400x225.",
+ "secondary_notes": [
+  "magic_fire shows almost nothing 0-99 ms (few embers, no flame body).",
+  "Kick: blow-out fixed, good 0 ms star, but pink floor ellipse grows to ~3x fighter width through 66-99 ms, saturated - reads as a selection ring; fade by ~66 ms, keep within 1.5x body.",
+  "Heavy credited (shape change, travelling fragments, floor ring, dust) but same flat grey diamond core; at 33 ms a grey plate over the victim's face."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/vfx-hitfx-r11/seat-opus/blindB_zoom.png",
+  "progress/qa/board-c2/vfx-hitfx-r11/seat-opus/kick_zoom.png"
+ ]
+}

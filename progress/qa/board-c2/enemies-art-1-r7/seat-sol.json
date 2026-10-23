@@ -1,0 +1,39 @@
+{
+ "seat": "sol",
+ "item": "enemies-art-1",
+ "round": 7,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 8,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.5,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Torchlight 3"
+  },
+  "B": {
+   "score": 7,
+   "note": "ours: readable ranks, stiff similar poses"
+  },
+  "C": {
+   "score": 9,
+   "note": "Absolum"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Iron breastplate's dense white mottling and near-continuous bright seam outlines obscure the broad plate forms - crumpled-foil finish. Replace mottling with quiet dark panel interiors, restrained directional highlights and localized chips at exposed edges; chest reads as solid curved gunmetal plate close up and in detail crops.",
+ "secondary_notes": [
+  "Credit: iron darkest torso, shoulder armour + mace distinguish rank, straw paint narrower.",
+  "Upright spines, similar leg bends, restrained gestures limit menace at game distance.",
+  "Thief face lit and expressive in viewer but eyes/grin don't resolve at game size."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/enemies-art-1-r7/viewer_colour.png"
+ ]
+}

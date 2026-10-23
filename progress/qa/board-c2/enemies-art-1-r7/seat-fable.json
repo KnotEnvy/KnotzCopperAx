@@ -1,0 +1,41 @@
+{
+ "seat": "fable",
+ "item": "enemies-art-1",
+ "round": 7,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.33,
+ "blind_tiles": {
+  "A": {
+   "score": 8.5,
+   "note": "Torchlight 3"
+  },
+  "B": {
+   "score": 6.5,
+   "note": "ours: small low-contrast dark-faced line, iron a sparkling black blob"
+  },
+  "C": {
+   "score": 9,
+   "note": "Absolum"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "IRON plate is darkest but reads as crumpled chrome foil: high-frequency black/white mottled specular over breastplate, pauldrons, gorget, helmet; at game camera scattered sparkle on a black blob; helmet brim/cheek guards show square texel blocks. Fixed: keep ~12-14% albedo, smooth gunmetal base (metalness 1, roughness ~0.45) with 4-6 flat value-stepped panels, bright wear ONLY on panel rims + 2-3 scratches per panel, texel density high enough the brim is a smooth band; at game camera one or two broad specular shapes, not sparkle.",
+ "secondary_notes": [
+  "All four marauder faces dark smudges at game camera under the helmet brow - lift brow shadow / eye fill so eyes read.",
+  "Violet fur mantle flat grey noise slab with jagged cut edge - tufted edge geometry or alpha-carded fur.",
+  "Thief close-up: jagged shard teeth, striped brow noise (fine at game distance).",
+  "All tiers share the identical hunched idle - per-tier idle (straw loose, iron planted)."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/enemies-art-1-r7/seat-fable/iron_torso_2x.png",
+  "progress/qa/board-c2/enemies-art-1-r7/seat-fable/s1_faces_6x.png"
+ ]
+}

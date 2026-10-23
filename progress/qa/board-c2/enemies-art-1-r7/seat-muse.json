@@ -1,0 +1,39 @@
+{
+ "seat": "muse",
+ "item": "enemies-art-1",
+ "round": 7,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.5,
+ "blind_tiles": {
+  "A": {
+   "score": 8,
+   "note": "modern 3D"
+  },
+  "B": {
+   "score": 6,
+   "note": "ours: flat soft figures on muddy ground"
+  },
+  "C": {
+   "score": 9,
+   "note": "Absolum"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Blue thief face does not read at game camera: hood interior a dark socket band, no eyes or grin; viewer shows the grin as a fused grey gum-tooth mass. Fixed: lit hood interior + separately modelled upper/lower teeth with a dark mouth gap, legible in a game-camera crop.",
+ "secondary_notes": [
+  "Iron chips uniform bright speckle over the torso - keep chips on edges/panel rims with per-panel value steps.",
+  "Straw vs rust merge in greyscale lineup (same bare torso, same pose).",
+  "Neutral viewer poses; violet cloth flat with thin strap chains."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/enemies-art-1-r7/thief2/thieves.png"
+ ]
+}

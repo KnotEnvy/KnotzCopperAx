@@ -1,0 +1,37 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, xhigh) on KnotzCopperAx — hit effects + fire library, ROUND 6.
+Items: vfx-hitfx (iter 12) and shared-fire-library (iter 6). Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off"), both
+notes' C2 r5 sections and BOTH boards' verdicts + evidence first:
+  progress/qa/board-c2/vfx-hitfx-r11/seat-*.json           → 6.17 FAIL (Astra 6.92 / Opus 6.0 / Muse 6.0) — DOWN from 6.5
+  progress/qa/board-c2/shared-fire-library-r5/seat-*.json  → 7.33 FAIL (Astra 7.5 / Muse 7.33 / Opus 6.83) — best yet
+Key evidence: vfx-hitfx-r11/contact-crops2x.png, light-400x225.png, heavy-400x225.png, seat-opus/blindB_zoom.png,
+seat-opus/kick_zoom.png, seat-opus/motif_zoom.png; shared-fire-library-r5 crops. Refs lost to: refs/modern/tmnt_hit-impact.jpg,
+sor4_crowd-brawl.jpg. Concept ref: docs/refs/c2/vfx/hit_sparks.png, fire_library.png.
+Another Sol builder is doing the EARTH spell in parallel (magic-vfx) — do not touch earth files; share fireLib carefully.
+
+HIT FX — credited: heavy hit (shape changes 0/33/66 ms, travelling fragments, floor-only ring, dust), kick no longer blows the
+thief out, storm branches. UNANIMOUS gap, two rounds running: the LIGHT contact (the most frequent hit) has NO HEAT OR LIGHT.
+  1. THE GREY CORE: every seat sees the contact centre as a flat unlit grey-white hexagon/diamond CARD (on the heavy too: "a
+     grey plate over the victim's face at 33 ms"). Diagnose it first — read back the core's rendered pixel values and its
+     pipeline path (blend mode, tone mapping, depth/fog, layer order vs bloom). The core must render as HDR white-yellow ABOVE
+     the bloom threshold with a 1–2 frame halo, drawn over the blade, never as a grey opaque card. Prove with a pixel probe.
+  2. LIGHT HIT = a scaled heavy: the heavy recipe works, so build the light from it (≈0.7x heavy, 4–6 thick wedge spikes
+     ~1.5x torso along the swing vector, one unified directional burst — not stacked outlined spikes, no regular nested
+     triangles), 2–3 frames, then fragments.
+  3. CONTACT LIGHT: a short warm point light (~1.5 m, pooled — one light reused) visibly brightens the victim's torso and the
+     attacker's weapon arm at 0 ms and is gone by 66 ms. Must be visible in the 0 ms brawl frame.
+  4. Acceptance: in the 400x225 downscale of a light contact the hit is identifiable at a glance (side-by-side with the TMNT/
+     SoR4 refs at the same size in your evidence).
+  5. Kick: the pink floor ellipse grows to ~3x fighter width and reads as a selection ring — fade by ~66 ms, ≤ 1.5x body,
+     dust-coloured. magic_fire motif shows almost nothing 0–99 ms — give it a flame body (use the fire library hit).
+FIRE LIBRARY (r5 board): the apron is fixed (credited). Gaps: the fire HIT overcorrected to thin ribbons with no soot — want
+chunky tapered tongues with a core→edge value ramp and dark curling soot rising +165–430 ms; the CAMPFIRE base reads as a
+cushion — want separated roots with dark gaps between them and a smoke column; ROOF fire is a ring of tufts — want a
+spreading burn with an ember bed; fix the motion spike at 0.23 s. Stage-1 (Astra, running now) is rebuilding roof holes as
+frayed straw-card edges — post on docs/notes/_coord-C2.md and seat roof emitters along its new edges via the fireLib API
+(do not edit stage files).
+PERF: S1/S5 combat ≈1650 Ti before/after (r5 9.19/9.77 ms); 0 new programs if possible.
+EVIDENCE: brawl light AND heavy contacts at native + 400x225 (with refs at the same size), a core pixel-probe table, heavy
+0/33/66/99 ms strip, kick + camp hit, fire-hit 0–500 ms strip, campfire still/clip, roof still, a "board gap → fixed" panel per
+item. Report refs_used / refs_wanted.
+progress: vfx-hitfx --iter 12, shared-fire-library --iter 6 (building → critic). Write "## Wave C2 r6" in both notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

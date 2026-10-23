@@ -4,9 +4,9 @@
   "wave": "B",
   "status": "critic",
   "iter": 7,
-  "score": 7.17,
+  "score": 7.33,
   "verdict": "FAIL",
-  "gap": "Board C2 r6 (Muse 7.17 / Sol 7.17 / Fable 6.83; up from 6.67; readability 8, fidelity 8): bare-skin war paint, skin variation, deltoid, thief cloak + bare feet credited. Gaps: IRON tier plate reads as chalky white-painted cloth, brighter than rust/violet - should be the darkest torso (dark gunmetal, crisp specular edges, per-panel value steps, cavity AO); straw ash streaks still merge into a broad white cover on the upper arm/forearm at game distance (narrower, broken, skin dominant around the elbow); straw cheek/temple ash smudge by the eye; all four tiers share one body/pose/silhouette (palette swaps, not escalating ranks); thief hood interior a black blob at game camera - grin and eyes never read.",
+  "gap": "Board C2 r7 (Sol 7.5 / Fable 7.33 / Muse 6.5; 7.17 -> 7.33): iron darkest + rank gear credited. Iron = crumpled chrome foil mottle; marauder faces dark under brow; thief grin fused at game cam; violet fur flat slab; straw/rust merge in grey",
   "note": "C2 r7: iron = dark gunmetal (torso S2 12.4 / S1 13.8%, darkest; was ~31), straw paint thin upper-arm drags + clean face, ranks by size + gear (iron x1.11 gorget/huge pauldrons/rerebraces/big mace, violet fur collar, straw lean), thief face opened + lit",
   "shots": [
     "progress/shots/enemies-art-1/c2r7/final/s2/lineup2.png",
@@ -63,8 +63,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r6 (Muse 7.17 / Sol 7.17 / Fable 6.83; up from 6.67; readability 8, fidelity 8): bare-skin war paint, skin variation, deltoid, thief cloak + bare feet credited. Gaps: IRON tier plate reads as chalky white-painted cloth, brighter than rust/violet - should be the darkest torso (dark gunmetal, crisp specular edges, per-panel value steps, cavity AO); straw ash streaks still merge into a broad white cover on the upper arm/forearm at game distance (narrower, broken, skin dominant around the elbow); straw cheek/temple ash smudge by the eye; all four tiers share one body/pose/silhouette (palette swaps, not escalating ranks); thief hood interior a black blob at game camera - grin and eyes never read.",
       "shot": "progress/shots/enemies-art-1/c2r1/final/viewer/tiers_34_colour.png"
+    },
+    {
+      "t": "2026-10-23T12:11:17.271Z",
+      "iter": 7,
+      "score": 7.33,
+      "verdict": "FAIL",
+      "gap": "Board C2 r7 (Sol 7.5 / Fable 7.33 / Muse 6.5; 7.17 -> 7.33): iron darkest + rank gear credited. Iron = crumpled chrome foil mottle; marauder faces dark under brow; thief grin fused at game cam; violet fur flat slab; straw/rust merge in grey",
+      "shot": "progress/shots/enemies-art-1/c2r7/final/s2/lineup2.png"
     }
   ],
   "created": "2026-09-24T23:15:21.124Z",
-  "updated": "2026-10-23T08:33:09.692Z"
+  "updated": "2026-10-23T12:11:17.271Z"
 }

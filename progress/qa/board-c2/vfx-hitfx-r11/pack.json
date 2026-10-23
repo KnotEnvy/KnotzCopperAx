@@ -1,0 +1,67 @@
+{
+  "item": "vfx-hitfx",
+  "round": 11,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r11/blind/blind.png",
+      "what": "Blind pair, three tiles: one HUD-cropped stage 2 Brann light contact crop from the real four-enemy brawl, plus two shipped-game references (SoR4 crowd brawl, TMNT hit impact). Tile letters are neutral."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r11/brawl/contact_3_light_1.png",
+      "what": "Stage 2 real brawl, 1P Brann light_1 contact at game camera, 1600x900, four live enemies with four brains, real virtual-device input (bot=0, HUD visible)."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r11/heavy/heavy-contact-000ms.png",
+      "what": "Stage 2 real brawl, 1P Brann uncharged heavy contact at 0 ms, game camera, 1600x900, four live enemies."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r11/light-400x225.png",
+      "what": "Stage 2 real brawl, Brann light_1 contact at 400x225 (downscaled from the 1600x900 contact frame above)."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r11/heavy-400x225.png",
+      "what": "Stage 2 real brawl, Brann heavy contact at 0 ms at 400x225 (downscaled from the 1600x900 heavy frame above)."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r11/contact-crops2x.png",
+      "what": "Nearest-neighbor 2x crops (320x180 source regions to 640x360) of the light_1 contact (top) and the heavy contact at 0 ms (bottom), stage 2 real brawl, game camera."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r11/motifs-sheet.png",
+      "what": "Motif sequence, one row per motif (light, heavy, knockdown, magic_fire, magic_storm), seven frames each at 0/33/66/99/132/165/198 ms from contact, 400x225 per tile. Captured with the showcase hits harness in game-camera mode (cam=game, 1600x900 source), not in a stage-1 level."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r11/kick-33ms-strip.png",
+      "what": "Thieves' Night (stage bonus) Brann close_finisher kick on a thief, five frames 0/33/66/99/132 ms from the kick contact, 400x225 per tile. Debris pool count 0 before and after."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r11/brawl/clip.mp4",
+      "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "real brawl contacts",
+      "path": "progress/qa/board-c2/vfx-hitfx-r11/brawl/contacts.json",
+      "headline": "Stage 2 real-input brawl: Brann light_1, light_2, light_3 and swing contacts, each with 4 live enemies (brain counts recorded in contacts.json); none blocked."
+    },
+    {
+      "name": "flash placement in victim hurt projection",
+      "path": "progress/qa/board-c2/vfx-hitfx-r11/brawl/flash-placement.json",
+      "headline": "Per-contact probe of flash screen position against the victim's projected hurtbox (screenDistancePx field)."
+    },
+    {
+      "name": "thief kick and debris",
+      "path": "progress/qa/board-c2/vfx-hitfx-r11/kick/kick.json",
+      "headline": "Brann light_1, light_2, pommel_1, pommel_2 and close_finisher hit a thief; debris pool count 0 at every hit and at start/end (0 to 0)."
+    }
+  ],
+  "errors": [
+    "Superseded: the first brawl and heavy captures used --warm 300, so the stage 2 intro banner covers the top of the frame. Both were re-run at --warm 8000; the superseded folders are kept on disk (superseded-brawl-warm300-banner, superseded-heavy-warm300-banner) and are not in images[] or clips[].",
+    "Brawl clip is 25 frames (about 0.8 s): the vfx_r5_brawl scenario drives its own 25-frame loop, so --frames 60 was not honoured.",
+    "Motif sequence is showcase game-camera (cam=game), not a stage-1 level: the stage URL exposes no showcase.fire API."
+  ],
+  "key": "blind/key.json"
+}

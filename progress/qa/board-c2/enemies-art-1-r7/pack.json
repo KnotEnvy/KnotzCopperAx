@@ -1,0 +1,48 @@
+{
+  "item": "enemies-art-1",
+  "round": 7,
+  "images": [
+    {
+      "path": "s1_lineup_pair.png",
+      "what": "Stage 1 game-camera marauder lineup and 50% greyscale copy; fresh capture."
+    },
+    {
+      "path": "s2_lineup_pair.png",
+      "what": "Stage 2 game-camera marauder lineup and 50% greyscale copy; fresh capture."
+    },
+    {
+      "path": "viewer_colour.png",
+      "what": "Viewer three-quarter captures of violet (tier 3) and iron (tier 4), colour."
+    },
+    {
+      "path": "viewer_grey.png",
+      "what": "Viewer three-quarter captures of violet (tier 3) and iron (tier 4), greyscale."
+    },
+    {
+      "path": "thief2/thieves.png",
+      "what": "Stage 1 game-camera thief still; three thieves, capture after warm-up."
+    },
+    {
+      "path": "view_thief_face/shot.png",
+      "what": "Viewer close-up of blue thief face."
+    },
+    {
+      "path": "detail_crops.png",
+      "what": "Nearest-neighbour 2x game-camera crops: straw arm, iron torso, thief face."
+    },
+    {
+      "path": "blind/blind.png",
+      "what": "Blind comparison tiles from separate HUD-cropped stage 1 frame and two shipped-game references."
+    }
+  ],
+  "clips": [
+    {
+      "path": "fight60/clip.mp4",
+      "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "Blind source was a separate stage-1 capture frame; HUD-cropped source MD5 937aa0422ca932aad6147a46954e6101 was compared against each non-blind images[] file (8 checked), with no exact-file match. blind/blind.png contains the intentional randomized tile. Read 14 report.json files: RTX 5070 on all, zero page/console errors. Fight: 60 frames at 33 ms after 8000 ms warm-up."
+}
