@@ -1,0 +1,11 @@
+Fix the pale "statue" enemies: attack telegraph flash is now a weapon-hand glint, not a whole-body flash
+
+The enemy wind-up telegraph (Enemy.telegraph -> Combatant.flash) drove emissive on the whole body, so every
+wind-up turned the foe into a flat cream/orange statue for 3-5 frames at the game camera (stages 1, 2, 5).
+An additive 'ai:telegraph' listener in src/vfx/VfxSystem.js now masks it to a weapon-hand glint via
+vfx.hitFlash (like the hero charge glow); bosses untouched; &teleglint=0 restores the old flash.
+Body pale fraction during the flash 0.35-0.42 -> baseline; perfbench A/B identical; 0 errors.
+Probes: tools/scenarios/pale_figure*.mjs, pale_sheet.mjs. Also: 1P + 2P full Chapter-1 playthroughs passed
+(0 softlocks, 0 errors); C2 r1 briefs updated; progress/qa logs ignored.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

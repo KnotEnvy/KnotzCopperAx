@@ -15,6 +15,11 @@ Goals: body separation (enemy–enemy and enemy–hero; soft push / slot spacing
 attack slots in STAGE MODE for 1P and 2P, a max idle-visible time before an engage/feint/reposition, balanced flanks in
 solo. Write probes that run in stage mode (tools/scenarios/ai_*.mjs) and report per-frame overlap %, attacker distance,
 off-screen attacker frames, longest visible-idle time — and make the probes impossible to game (QA will re-measure).
+Also (from the C2 pale-figure fix, docs/notes/perf-1650.md "Wave C2 r1 — pale spawn figure"): enemy wind-up telegraphs now
+show a weapon-hand glint instead of a whole-body flash — confirm the tell still reads at game distance (tune TELE strengths /
+TELE_GLINT radii if too subtle), and route the remaining whole-body "statue" flashes through vfx.hitFlash (local glint or
+surface tint): knight guard-break (src/ai/behaviours/knight.js), ogre enrage (src/ai/behaviours/ogre.js), skeleton reform
+and block (src/enemies/Enemy.js).
 Also keep the ogre hurtbox change from the C2 r1 pre-commit fix intact.
 Owned: src/ai/*, src/enemies/types/*.js behaviour fields (not visual fields), tools/scenarios/ai_*.mjs.
 Verify: 1P + 2P stage-1 and stage-2 real-stage captures (sheet + MP4, clipcheck), no page errors.

@@ -1,0 +1,27 @@
+You are an independent QA seat (Claude Fable 5.1) on KnotzCopperAx — you did not build the perf work you are judging.
+Read /home/knotz2/code/KnotzCopperAx/docs/notes/_wave-C2.md (resource rules) and docs/PERF.md first. You do NOT edit
+source files (scripts under tools/scenarios/ for measurement are fine; say which).
+
+The machine is QUIET right now: no other agents run until you finish (the orchestrator holds every builder). That is the
+point of this run — use it for exclusive, low-noise numbers.
+
+1. Quiet-machine exclusive 5-stage perfbench, TWICE (two full passes, same settings), with tools/perfbench.mjs (its
+   header documents stages/phases/flags; read the "≈1650 Ti ms" column — the target is still the owner's GTX 1650 Ti:
+   60 fps at 1080p on High). Report per stage and phase (reveal / combat / cast / boss as available): GPU ms (5070 and
+   ≈1650 Ti), CPU/JS ms, p95/max frame, longtasks, draw calls, tris, and pass-to-pass variance.
+2. Specific watch-list checks (one line each: number + verdict):
+   - renderer NaN-guard cost (material + post guards; A/B if a flag exists)
+   - the 83 ms JS max frame spike from C1 (does it still happen? where?)
+   - passPx (post pass pixel cost)
+   - stage-1 cast overdraw (magic cast on stage 1)
+   - stage-4 lightning (flash/frame cost)
+   - WebGL context-loss restore (force a loss, confirm restore + no stuck frame)
+   - font-timeout captures (do any captures still wait on webfont timeouts?)
+   - select-screen skeletal hands cost (50k tris/hand) on the character-select screen
+   - boss-appearance hitch (chapter1-integration gap: boss appearance used to be a 1.1–2.3 s main-thread longtask)
+3. Verdicts: perf-1650 (does the ≈1650 Ti column meet 60 fps / 16.7 ms everywhere? list every miss) and
+   chapter1-integration (combine with the playthrough results in progress/qa/c2-wrap/pt-1p and pt-2p: both full runs
+   completed, 0 softlocks, 0 errors). Score each 1–10 with one-sentence reasons and the top 3 fixes.
+Write your evidence under progress/qa/c2-wrap/perf/ and a summary progress/qa/c2-wrap/perf/summary.md.
+Kill every process you started. End with ONE fenced json block:
+{"passes":2,"stages":[{"stage":"s1","phase":"..","gpu_5070_ms":N,"gpu_1650_ms":N,"js_ms":N,"p95_ms":N,"max_ms":N,"draws":N,"tris":N}],"watch":[{"check":"..","value":"..","verdict":".."}],"verdicts":{"perf-1650":{"score":N,"misses":[".."],"top_fixes":[".."]},"chapter1-integration":{"score":N,"notes":".."}}}

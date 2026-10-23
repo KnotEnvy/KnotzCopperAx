@@ -332,3 +332,12 @@
   and `down` states set `solid = false` (knockdown.exit / down.exit restore `solid = alive`). Reason: World.separate()
   pushed a diving hero back off a floored body (Death Stab landed 0.3-0.6 m short and shoved the body 0.6 m along the
   floor). Thrown bodies already did this; `dead` keeps it off. Heroes/enemies now step over downed bodies.
+- 2026-10-22 [Performance — perf-1650, C2 r1 pale spawn figure] `src/vfx/VfxSystem.js` (Magic & VFX's file, additive): new
+  `'ai:telegraph'` listener (next to the EV.CHARGE one) masks the enemy wind-up flash to a glint at the weapon hand via
+  `hitFlash.hit(actor, socketPos, { radius: TELE_GLINT[kind], follow })` (normal 0.45 / heavy 0.55 / unblockable+grab
+  0.6 m; no socket → surface tint at the chest). Root cause of the "pale untextured horned figure": `Enemy.telegraph()` →
+  `Combatant.flash()` drives emissive on the WHOLE body (0.7-1.2), so every normal/heavy swing turned the foe into a flat
+  cream/orange statue for 3-5 frames — the same "statue" class vfx-hitfx r2 removed for hits/charges. Uniforms only (0 new
+  programs). Bosses untouched (they keep HitFlash.render's tint route). `&teleglint=0` restores the old flash (A/B).
+  Enemy.js / Combatant.js / HitFlash.js unchanged. Combat/AI: if you want a stronger tell, raise TELE strengths or the
+  TELE_GLINT radii — the body stays textured either way.

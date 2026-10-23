@@ -1,0 +1,18 @@
+You are a QA runner (Claude Haiku 5.5) on KnotzCopperAx. Read /home/knotz2/code/KnotzCopperAx/docs/notes/_wave-C2.md
+(resource rules section) first and follow them. You do NOT edit any source files.
+
+Task: two full Chapter-1 playthroughs with the real-flow harness, then a short factual report.
+The harness and its options are documented at the top of tools/scenarios/playthrough.mjs. Run from the project root with
+N=/home/knotz2/.local/share/fnm/aliases/default/bin/node (the dev server is http://127.0.0.1:5190 — use that host; do not
+start any server):
+  1P: $N tools/capture.mjs --url "/?mode=title" --scenario tools/scenarios/playthrough.mjs --out progress/qa/c2-wrap/pt-1p --timeout 2400000 --host http://127.0.0.1:5190
+  2P: PT_P2=1 $N tools/capture.mjs --url "/?mode=title" --scenario tools/scenarios/playthrough.mjs --out progress/qa/c2-wrap/pt-2p --timeout 2400000 --host http://127.0.0.1:5190
+(Check capture.mjs's header for the exact --host/--url flag names if these differ. Run them one after the other. If a
+run fails for an infrastructure reason — slot timeout, server down — retry once and say so.)
+Read each playthrough.json and LOOK at every per-stage sheet.png. Report per run: completed or not, per-stage time,
+deaths/continues, bosses defeated, page/console/game errors (quote them), softlocks (any = FAIL), perf samples (fps,
+draw calls, triangles per stage, GPU must be the RTX 5070), and anything visually wrong in the sheets (black frames,
+missing/untextured/pale models, T-poses, stuck enemies, UI overlaps, heroes stacked at stage entry). Be literal: describe
+what you see, with the sheet path; don't guess causes.
+Kill every process you started. End with ONE fenced json block:
+{"runs":[{"id":"1p","completed":bool,"stages":[{"stage":"..","time_s":N,"deaths":N,"continues":N,"boss":"..","fps":N,"errors":[".."],"visual_issues":[".."],"sheet":".."}],"softlocks":N,"errors_total":N}],"summary":"..."}

@@ -1,0 +1,603 @@
+{
+ "players": 1,
+ "skill": 0.85,
+ "stages": [
+  {
+   "id": "stage1",
+   "tick0": 612,
+   "continuesUsed": 0,
+   "softlocks": 0,
+   "perf": {
+    "fps": 60,
+    "fpsAvg": 60,
+    "drawCalls": 133,
+    "triangles": 543468,
+    "enemies": 2
+   },
+   "maxScreen": 2,
+   "plate": {
+    "hud": "",
+    "card": "STAGE 1"
+   },
+   "deathLog": [
+    {
+     "st": [
+      2,
+      0,
+      "fight"
+     ],
+     "foes": [
+      "marauder/rust",
+      "marauder/violet"
+     ]
+    },
+    {
+     "st": [
+      2,
+      2,
+      "fight"
+     ],
+     "foes": [
+      "boss_brute/gor",
+      "boss_brute/mog"
+     ]
+    }
+   ],
+   "simSeconds": 260.5,
+   "wallSeconds": 94.6,
+   "deaths": [
+    2
+   ],
+   "score": [
+    16110
+   ],
+   "events": {
+    "ko": 19,
+    "screenClear": 3,
+    "mount": 1,
+    "playerDown": 2,
+    "bossIntro": 1,
+    "props:smash": 2,
+    "bossPhase": 1,
+    "potPickup": 1,
+    "boss:defeat": 1,
+    "boss:finaleDone": 1,
+    "stageClear": 1,
+    "bossNames": [
+     "The Brute Brothers"
+    ]
+   },
+   "errors": [],
+   "sheet": "progress/qa/c2-wrap/pt-1p/stage1/sheet.png"
+  },
+  {
+   "id": "bonus1",
+   "tick0": 16366,
+   "continuesUsed": 0,
+   "softlocks": 0,
+   "perf": null,
+   "maxScreen": 2,
+   "plate": {
+    "hud": "",
+    "card": "BONUS"
+   },
+   "simSeconds": 31.5,
+   "wallSeconds": 7.8,
+   "deaths": [
+    0
+   ],
+   "score": [
+    25078
+   ],
+   "events": {
+    "potPickup": 8,
+    "stageClear": 1,
+    "bossNames": []
+   },
+   "errors": [],
+   "sheet": "progress/qa/c2-wrap/pt-1p/bonus1/sheet.png"
+  },
+  {
+   "id": "stage2",
+   "tick0": 18484,
+   "continuesUsed": 1,
+   "softlocks": 0,
+   "perf": {
+    "fps": 46,
+    "fpsAvg": 57,
+    "drawCalls": 111,
+    "triangles": 489182,
+    "enemies": 1
+   },
+   "maxScreen": 3,
+   "plate": {
+    "hud": "",
+    "card": "STAGE 2"
+   },
+   "deathLog": [
+    {
+     "st": [
+      1,
+      1,
+      "fight"
+     ],
+     "foes": [
+      "marauder/violet",
+      "skeleton/white",
+      "skeleton/white"
+     ]
+    },
+    {
+     "st": [
+      2,
+      1,
+      "fight"
+     ],
+     "foes": [
+      "knight/silver",
+      "skeleton/white",
+      "skeleton/white"
+     ]
+    },
+    {
+     "st": [
+      3,
+      0,
+      "fight"
+     ],
+     "foes": [
+      "skeleton/white"
+     ]
+    },
+    {
+     "st": [
+      3,
+      2,
+      "fight"
+     ],
+     "foes": [
+      "boss_captain/patina",
+      "boss_captain/oxide"
+     ]
+    }
+   ],
+   "simSeconds": 459.5,
+   "wallSeconds": 103.2,
+   "deaths": [
+    4
+   ],
+   "score": [
+    58066
+   ],
+   "events": {
+    "ko": 35,
+    "props:smash": 2,
+    "potPickup": 1,
+    "screenClear": 4,
+    "mount": 1,
+    "playerDown": 4,
+    "bossIntro": 1,
+    "bossPhase": 1,
+    "boss:defeat": 1,
+    "boss:finaleDone": 1,
+    "stageClear": 1,
+    "bossNames": [
+     "Hollow Knight Captains"
+    ]
+   },
+   "errors": [],
+   "sheet": "progress/qa/c2-wrap/pt-1p/stage2/sheet.png"
+  },
+  {
+   "id": "bonus2",
+   "tick0": 45739,
+   "continuesUsed": 0,
+   "softlocks": 0,
+   "perf": null,
+   "maxScreen": 3,
+   "plate": {
+    "hud": "",
+    "card": "BONUS"
+   },
+   "simSeconds": 36.5,
+   "wallSeconds": 7.6,
+   "deaths": [
+    0
+   ],
+   "score": [
+    66486
+   ],
+   "events": {
+    "potPickup": 6,
+    "stageClear": 1,
+    "bossNames": []
+   },
+   "errors": [],
+   "sheet": "progress/qa/c2-wrap/pt-1p/bonus2/sheet.png"
+  },
+  {
+   "id": "stage3",
+   "tick0": 48157,
+   "continuesUsed": 1,
+   "softlocks": 0,
+   "perf": {
+    "fps": 60,
+    "fpsAvg": 60,
+    "drawCalls": 73,
+    "triangles": 307299,
+    "enemies": 3
+   },
+   "maxScreen": 3,
+   "plate": {
+    "hud": "",
+    "card": "STAGE 3"
+   },
+   "deathLog": [
+    {
+     "st": [
+      1,
+      1,
+      "fight"
+     ],
+     "foes": [
+      "marauder/violet"
+     ]
+    },
+    {
+     "st": [
+      2,
+      0,
+      "fight"
+     ],
+     "foes": [
+      "skeleton/purple",
+      "skeleton"
+     ]
+    },
+    {
+     "st": [
+      3,
+      0,
+      "fight"
+     ],
+     "foes": [
+      "skeleton/purple"
+     ]
+    }
+   ],
+   "simSeconds": 413.5,
+   "wallSeconds": 107.2,
+   "deaths": [
+    3
+   ],
+   "score": [
+    87373
+   ],
+   "events": {
+    "ko": 27,
+    "screenClear": 4,
+    "level:thiefEscaped": 2,
+    "mount": 5,
+    "playerDown": 3,
+    "bossIntro": 1,
+    "boss:defeat": 1,
+    "boss:finaleDone": 1,
+    "stageClear": 1,
+    "bossNames": [
+     "The Wyrm Rider"
+    ]
+   },
+   "errors": [],
+   "sheet": "progress/qa/c2-wrap/pt-1p/stage3/sheet.png"
+  },
+  {
+   "id": "bonus3",
+   "tick0": 72922,
+   "continuesUsed": 0,
+   "softlocks": 0,
+   "perf": null,
+   "maxScreen": 3,
+   "plate": {
+    "hud": "",
+    "card": "BONUS"
+   },
+   "simSeconds": 29.5,
+   "wallSeconds": 7,
+   "deaths": [
+    0
+   ],
+   "score": [
+    104699
+   ],
+   "events": {
+    "potPickup": 16,
+    "stageClear": 1,
+    "bossNames": []
+   },
+   "errors": [],
+   "sheet": "progress/qa/c2-wrap/pt-1p/bonus3/sheet.png"
+  },
+  {
+   "id": "stage4",
+   "tick0": 74920,
+   "continuesUsed": 1,
+   "softlocks": 0,
+   "perf": {
+    "fps": 60,
+    "fpsAvg": 60,
+    "drawCalls": 107,
+    "triangles": 1193604,
+    "enemies": 2
+   },
+   "maxScreen": 4,
+   "plate": {
+    "hud": "",
+    "card": "STAGE 4"
+   },
+   "deathLog": [
+    {
+     "st": [
+      1,
+      0,
+      "fight"
+     ],
+     "foes": [
+      "marauder/iron"
+     ]
+    },
+    {
+     "st": [
+      2,
+      2,
+      "fight"
+     ],
+     "foes": [
+      "ogre/green"
+     ]
+    },
+    {
+     "st": [
+      3,
+      1,
+      "fight"
+     ],
+     "foes": [
+      "knight/red",
+      "viper/crimson"
+     ]
+    },
+    {
+     "st": [
+      4,
+      1,
+      "fight"
+     ],
+     "foes": [
+      "knight/gold"
+     ]
+    }
+   ],
+   "simSeconds": 525.5,
+   "wallSeconds": 53.7,
+   "deaths": [
+    4
+   ],
+   "score": [
+    134835
+   ],
+   "events": {
+    "ko": 29,
+    "screenClear": 5,
+    "playerDown": 4,
+    "ringout": 1,
+    "mount": 1,
+    "props:smash": 1,
+    "bossIntro": 1,
+    "bossPhase": 1,
+    "boss:defeat": 1,
+    "boss:finaleDone": 1,
+    "stageClear": 1,
+    "bossNames": [
+     "Iron Chancellor Varkhul"
+    ]
+   },
+   "errors": [],
+   "sheet": "progress/qa/c2-wrap/pt-1p/stage4/sheet.png"
+  },
+  {
+   "id": "bonus4",
+   "tick0": 106138,
+   "continuesUsed": 0,
+   "softlocks": 0,
+   "perf": null,
+   "maxScreen": 4,
+   "plate": {
+    "hud": "",
+    "card": "BONUS"
+   },
+   "simSeconds": 12.5,
+   "wallSeconds": 3,
+   "deaths": [
+    0
+   ],
+   "score": [
+    135835
+   ],
+   "events": {
+    "stageClear": 1,
+    "bossNames": []
+   },
+   "errors": [],
+   "sheet": "progress/qa/c2-wrap/pt-1p/bonus4/sheet.png"
+  },
+  {
+   "id": "stage5",
+   "tick0": 107116,
+   "continuesUsed": 1,
+   "softlocks": 0,
+   "perf": {
+    "fps": 60,
+    "fpsAvg": 60,
+    "drawCalls": 105,
+    "triangles": 721587,
+    "enemies": 2
+   },
+   "maxScreen": 2,
+   "plate": {
+    "hud": "",
+    "card": "FINAL STAGE"
+   },
+   "deathLog": [
+    {
+     "st": [
+      0,
+      1,
+      "fight"
+     ],
+     "foes": [
+      "skeleton/purple"
+     ]
+    },
+    {
+     "st": [
+      0,
+      3,
+      "fight"
+     ],
+     "foes": [
+      "marauder/iron"
+     ]
+    },
+    {
+     "st": [
+      1,
+      1,
+      "fight"
+     ],
+     "foes": [
+      "skeleton/purple",
+      "skeleton/purple",
+      "marauder/iron"
+     ]
+    },
+    {
+     "st": [
+      1,
+      1,
+      "fight"
+     ],
+     "foes": [
+      "skeleton/purple"
+     ]
+    },
+    {
+     "st": [
+      2,
+      1,
+      "fight"
+     ],
+     "foes": [
+      "BOSS:boss_morvane",
+      "skeleton/purple",
+      "skeleton/purple",
+      "skeleton/purple"
+     ]
+    }
+   ],
+   "extraCredits": 1,
+   "simSeconds": 615.5,
+   "wallSeconds": 50,
+   "deaths": [
+    5
+   ],
+   "score": [
+    173960
+   ],
+   "events": {
+    "ko": 25,
+    "playerDown": 5,
+    "mount": 1,
+    "screenClear": 3,
+    "props:smash": 2,
+    "bossIntro": 1,
+    "bossPhase": 1,
+    "ringout": 1,
+    "boss:defeat": 1,
+    "boss:finaleDone": 1,
+    "chapterComplete": 1,
+    "stageClear": 1,
+    "bossNames": [
+     "Morvane Deathcoil"
+    ]
+   },
+   "errors": [],
+   "sheet": "progress/qa/c2-wrap/pt-1p/stage5/sheet.png"
+  }
+ ],
+ "flow": [
+  "[6s] select → map; picks [\"brann\"]",
+  "[6s] flow → map",
+  "[10s] flow → stage",
+  "[10s] stage stage1 start (bots attached 1) plate {\"hud\":\"\",\"card\":\"STAGE 1\"}",
+  "[270s] flow → tally",
+  "[270s] stage stage1 done: 260.5s sim, deaths 2, continues 0, events {\"ko\":19,\"screenClear\":3,\"mount\":1,\"playerDown\":2,\"bossIntro\":1,\"props:smash\":2,\"bossPhase\":1,\"potPickup\":1,\"boss:defeat\":1,\"boss:finaleDone\":1,\"stageClear\":1,\"bossNames\":[\"The Brute Brothers\"]}, perf {\"fps\":60,\"fpsAvg\":60,\"drawCalls\":133,\"triangles\":543468,\"enemies\":2}",
+  "[274s] flow → stage",
+  "[274s] stage bonus1 start (bots attached 1) plate {\"hud\":\"\",\"card\":\"BONUS\"}",
+  "[305s] flow → map",
+  "[305s] stage bonus1 done: 31.5s sim, deaths 0, continues 0, events {\"potPickup\":8,\"stageClear\":1,\"bossNames\":[]}, perf null",
+  "[309s] flow → stage",
+  "[310s] stage stage2 start (bots attached 1) plate {\"hud\":\"\",\"card\":\"STAGE 2\"}",
+  "[535s] P1 continue (2 left)",
+  "[769s] flow → tally",
+  "[769s] stage stage2 done: 459.5s sim, deaths 4, continues 1, events {\"ko\":35,\"props:smash\":2,\"potPickup\":1,\"screenClear\":4,\"mount\":1,\"playerDown\":4,\"bossIntro\":1,\"bossPhase\":1,\"boss:defeat\":1,\"boss:finaleDone\":1,\"stageClear\":1,\"bossNames\":[\"Hollow Knight Captains\"]}, perf {\"fps\":46,\"fpsAvg\":57,\"drawCalls\":111,\"triangles\":489182,\"enemies\":1}",
+  "[773s] flow → stage",
+  "[773s] stage bonus2 start (bots attached 1) plate {\"hud\":\"\",\"card\":\"BONUS\"}",
+  "[809s] flow → map",
+  "[809s] stage bonus2 done: 36.5s sim, deaths 0, continues 0, events {\"potPickup\":6,\"stageClear\":1,\"bossNames\":[]}, perf null",
+  "[813s] flow → stage",
+  "[813s] stage stage3 start (bots attached 1) plate {\"hud\":\"\",\"card\":\"STAGE 3\"}",
+  "[1084s] P1 continue (1 left)",
+  "[1226s] flow → tally",
+  "[1226s] stage stage3 done: 413.5s sim, deaths 3, continues 1, events {\"ko\":27,\"screenClear\":4,\"level:thiefEscaped\":2,\"mount\":5,\"playerDown\":3,\"bossIntro\":1,\"boss:defeat\":1,\"boss:finaleDone\":1,\"stageClear\":1,\"bossNames\":[\"The Wyrm Rider\"]}, perf {\"fps\":60,\"fpsAvg\":60,\"drawCalls\":73,\"triangles\":307299,\"enemies\":3}",
+  "[1230s] flow → stage",
+  "[1231s] stage bonus3 start (bots attached 1) plate {\"hud\":\"\",\"card\":\"BONUS\"}",
+  "[1260s] flow → map",
+  "[1260s] stage bonus3 done: 29.5s sim, deaths 0, continues 0, events {\"potPickup\":16,\"stageClear\":1,\"bossNames\":[]}, perf null",
+  "[1264s] flow → stage",
+  "[1264s] stage stage4 start (bots attached 1) plate {\"hud\":\"\",\"card\":\"STAGE 4\"}",
+  "[1667s] P1 continue (0 left)",
+  "[1789s] flow → tally",
+  "[1789s] stage stage4 done: 525.5s sim, deaths 4, continues 1, events {\"ko\":29,\"screenClear\":5,\"playerDown\":4,\"ringout\":1,\"mount\":1,\"props:smash\":1,\"bossIntro\":1,\"bossPhase\":1,\"boss:defeat\":1,\"boss:finaleDone\":1,\"stageClear\":1,\"bossNames\":[\"Iron Chancellor Varkhul\"]}, perf {\"fps\":60,\"fpsAvg\":60,\"drawCalls\":107,\"triangles\":1193604,\"enemies\":2}",
+  "[1793s] flow → stage",
+  "[1793s] stage bonus4 start (bots attached 1) plate {\"hud\":\"\",\"card\":\"BONUS\"}",
+  "[1805s] flow → map",
+  "[1805s] stage bonus4 done: 12.5s sim, deaths 0, continues 0, events {\"stageClear\":1,\"bossNames\":[]}, perf null",
+  "[1809s] flow → stage",
+  "[1810s] stage stage5 start (bots attached 1) plate {\"hud\":\"\",\"card\":\"FINAL STAGE\"}",
+  "[2168s] P1 continue (0 left)",
+  "[2169s] P1 QA extra credit #1 consumed (strict arcade = GAME OVER here)",
+  "[2425s] flow → tally",
+  "[2425s] stage stage5 done: 615.5s sim, deaths 5, continues 1, events {\"ko\":25,\"playerDown\":5,\"mount\":1,\"screenClear\":3,\"props:smash\":2,\"bossIntro\":1,\"bossPhase\":1,\"ringout\":1,\"boss:defeat\":1,\"boss:finaleDone\":1,\"chapterComplete\":1,\"stageClear\":1,\"bossNames\":[\"Morvane Deathcoil\"]}, perf {\"fps\":60,\"fpsAvg\":60,\"drawCalls\":105,\"triangles\":721587,\"enemies\":2}",
+  "[2428s] flow → ending",
+  "[2505s] flow → ranking",
+  "[2512s] flow → highscore",
+  "[2515s] flow → title",
+  "[2515s] back on title"
+ ],
+ "errors": [],
+ "softlocks": [],
+ "result": "complete",
+ "wallStart": 1792721350362,
+ "standby": {
+  "0": true
+ },
+ "extraCredits": 1,
+ "highscore": true,
+ "simSeconds": 2515,
+ "wallSeconds": 514,
+ "run": {
+  "stages": [],
+  "startedAt": 1792721863312
+ },
+ "finalErrors": []
+}

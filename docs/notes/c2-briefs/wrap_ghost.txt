@@ -1,0 +1,18 @@
+You are the Performance & Platform team (Claude Opus 5.5, xhigh) on KnotzCopperAx. Read
+/home/knotz2/code/KnotzCopperAx/docs/notes/_wave-C2.md first and follow its resource rules exactly.
+
+Bug to root-cause and fix: a PALE, UNTEXTURED, cream-white horned humanoid is visible at the right frame edge on stage 1
+shortly after the hero spawns. Evidence: progress/shots/anim-movesets/c2r1/rim-drama/face_2.5_on.png (Seraphine at a 2.6 m
+probe camera; the figure is on the right — horned head, muscular torso, flat cream colour, no texture/lighting detail).
+The Heroes team saw it during their probe; it's not their change. Suspects (verify, don't assume): an enemy (straw
+marauder? ogre?) rendered before its textures load (fallback material), programGuard's layer-30 parking not covering a
+second material/skinned mesh or a weapon/gear child, a spawn "ghost"/silhouette effect, a KO/linger fade, or an
+instanced impostor/LOD. Note the C1 HIDE_MASK in programGuard must stay in sync with src/ui/portraits.js.
+1. Reproduce in stage mode (stage 1 from a fresh page load, 1P, and also with a warm cache) with frame sheets from spawn to
+   ~5 s; identify the object (name/type/material/texture state) with a probe.
+2. Fix at the source with the smallest safe change; prove it gone across 3 fresh loads + stages 1, 2 and 5 starts; no new
+   hitches (perfbench the stage start, ≈1650 Ti column) and no page errors.
+3. Write a "## Wave C2 r1 — pale spawn figure" section in docs/notes/perf-1650.md, log shared-file edits in
+   docs/CHANGELOG_SHARED.md, post DONE in docs/notes/_coord-C2.md. Don't change progress status.
+Note: a Haiku QA runner is doing 1P/2P full Chapter-1 playthroughs at the same time (it uses capture slots, not your files).
+Do not commit. Kill every process you started. End with the json block from the shared brief.

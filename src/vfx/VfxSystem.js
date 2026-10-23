@@ -27,6 +27,8 @@ import { ScreenFx } from './ScreenFx.js';
 import { HitFlash } from './HitFlash.js';
 
 const COMBO_MILESTONES = new Set([10, 20, 30, 50, 75, 100, 150, 200]);
+// enemy telegraph glint radius (m) around the weapon hand, by Enemy TELE kind (perf-1650 C2 r1)
+const TELE_GLINT = { normal: 0.45, heavy: 0.55, unblockable: 0.6, grab: 0.6 };
 
 export class VfxSystem {
   constructor(game) {
@@ -179,6 +181,22 @@ export class VfxSystem {
         this.hitFlash.hit(a, sock.getWorldPosition(wp), { radius: 0.3 + e.level * 0.08, gain: 1.0,
           follow: () => sock.getWorldPosition(wp), until: () => a.chargeLevel > 0 && a.alive !== false });
       }
+    });
+    // perf-1650 C2 r1 (pale spawn figure): enemy wind-up telegraphs (Enemy.telegraph → Combatant.flash) lit the WHOLE
+    // body at emissive 0.7-1.2, so every normal/heavy swing turned the foe into a flat cream/orange statue for 3-5
+    // frames (stage 1's first straw marauders; a pale figure filling the frame edge on close cameras). Same treatment
+    // as the charge glow: mask it to a glint at the weapon hand. Uniforms only, no new programs. Bosses keep their
+    // surface-tint route (HitFlash.render). &teleglint=0: old whole-body flash (A/B).
+    const P = this.game.params, teleGlint = !(P && P.get && P.get('teleglint') === '0');
+    bus.on('ai:telegraph', (e) => {
+      const a = e && e.actor, root = a && a.modelRoot;
+      if (!teleGlint || !root || a.kind === 'boss' || root.userData.kcaBossFlash || !(a._flash && a._flash.t > 0)) return;
+      const sock = a.model && a.model.sockets && (a.model.sockets.R || a.model.sockets.L);
+      const radius = TELE_GLINT[e.kind] || TELE_GLINT.normal;
+      if (sock) {
+        const wp = new THREE.Vector3();
+        this.hitFlash.hit(a, sock.getWorldPosition(wp), { radius, gain: 1.0, follow: () => sock.getWorldPosition(wp) });
+      } else this.hitFlash.hit(a, { x: a.pos.x, y: a.pos.y + (a.height || 1.8) * 0.6, z: a.pos.z }, { radius: 0.65, tint: true });
     });
     bus.on(EV.THROW, (e) => { if (e.actor) this.spawn('dust', { pos: e.actor.pos, amount: 0.6, groundY: this.groundY(e.actor) }); });
     bus.on(EV.FOOTSTEP, (e) => {

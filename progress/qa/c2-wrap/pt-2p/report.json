@@ -1,0 +1,45 @@
+{
+  "url": "http://127.0.0.1:5190/?mode=title&capture=1",
+  "outDir": "/home/knotz2/code/KnotzCopperAx/progress/qa/c2-wrap/pt-2p",
+  "size": [
+    1600,
+    900
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "warnings": [
+    "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[perf] light budget exceeded: 12 point / 3 dir (budget 8/4) — lit shaders will relink"
+  ],
+  "files": [],
+  "info": {
+    "ready": true,
+    "mode": "title",
+    "fps": 0,
+    "drawCalls": 23,
+    "triangles": 5788,
+    "geometries": 141,
+    "textures": 324,
+    "programs": 202,
+    "actors": 0,
+    "enemies": 0,
+    "heroes": [],
+    "tick": 151267,
+    "time": 2521.117,
+    "timeScale": 1,
+    "stage": {
+      "id": "stage1",
+      "screen": 2,
+      "wave": 2,
+      "phase": "idle",
+      "screens": 3
+    },
+    "flow": "title",
+    "session": [],
+    "quality": "high",
+    "errors": []
+  },
+  "ok": true,
+  "gpu": "ANGLE (Microsoft Corporation, D3D12 (NVIDIA GeForce RTX 5070), OpenGL 4.6)",
+  "seconds": 525.721
+}
