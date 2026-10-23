@@ -13,18 +13,20 @@
  },
  "running": {
   "c2-gate-ai-luna": "Luna medium runner",
-  "c2-pack-magic-vfx-r10": "Luna medium runner",
   "c2-pack-enemies-art-3-r5-luna": "Luna medium runner",
   "c2-r2-marauder-resume": "Opus resume",
   "c2-r2-seraphine-resume": "Fable resume",
-  "c2-pack-hero-weapons-r3": "Haiku pack",
-  "c2-pack-ui-flow-r11": "Haiku pack",
   "c2-r4-stage1": "Astra high lookdev-stage1 i12",
-  "c2-board-vfx-hitfx-r10-opus": "board seat",
-  "c2-board-vfx-hitfx-r10-astra": "board seat",
-  "c2-board-vfx-hitfx-r10-muse": "board seat",
   "c2-r2-boss-assets": "Opus high Enemy Art C: Cinderwyrm build + tower shield",
-  "c2-r2-bosses": "Opus high bosses i12"
+  "c2-r2-bosses": "Opus high bosses i12",
+  "c2-r5-fire-hitfx": "Sol xhigh hitfx i11 + fire i5",
+  "c2-board-ui-flow-r11-opus": "board seat",
+  "c2-board-ui-flow-r11-muse": "board seat",
+  "c2-board-ui-flow-r11-astra": "board seat (Sol at capacity)",
+  "c2-board-hero-weapons-r3-opus": "board seat (astra replaces sol - capacity)",
+  "c2-board-hero-weapons-r3-astra": "board seat (astra replaces sol - capacity)",
+  "c2-board-hero-weapons-r3-muse": "board seat (astra replaces sol - capacity)",
+  "c2-r4-earth": "Sol high magic-vfx i11"
  },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
@@ -109,7 +111,13 @@
   "c2-pack-vfx-hitfx-r10": "pack ok (8 img, 1 clip; blind frame verified separate by orchestrator)",
   "board-shared-fire-library-r4": "7.17 FAIL (astra 7.67 / muse 7.17 / opus 7.0), flat; blind reused in pack. fire hit = horizontal apron/soft mass, pale soot; roof tufts. r5 combined with hitfx r10 board.",
   "board-bosses-r11": "6.75 FAIL (sol 7.33 / fable 6.83 / muse 6.5): silhouettes credited; Cinderwyrm toy, Morvane back-to-camera reveal, banners, witchfire smear, flat capes -> r12 split: Enemy Art C (Cinderwyrm build + tower shield) + bosses code",
-  "c2-refs-cinderwyrm": "APPROVED cinderwyrm_sheet (excellent)"
+  "c2-refs-cinderwyrm": "APPROVED cinderwyrm_sheet (excellent)",
+  "board-vfx-hitfx-r10": "6.5 FAIL (astra 6.92 / muse 6.5 / opus 5.83), best yet: disc fixed, heavy best; light hits too small, heavy dome, identical needle stars, thief blowout",
+  "c2-pack-ui-flow-r11": "pack ok (flow 50/50); orchestrator removed clip containing the blind frame, swapped tortoise crop for ranking",
+  "c2-pack-magic-vfx-r10": "pack ok (8 img, 3 clips); SwiftShader boss capture replaced",
+  "c2-commit-bosses11": "COMMITTED 5704cae (90 files) bosses r11 + boards/refs/briefs",
+  "c2-pack-hero-weapons-r3": "pack ok (8 img, 3 clips, unflashed frames; SwiftShader select attempt discarded)",
+  "board-magic-vfx-r10": "6.5 FAIL (astra 6.92 / muse 6.5 / opus 6.42), rising: gaps too narrow -> still neon strips; r11 wide recessed seams + spill"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached; harness background jobs die at 30 min)",
@@ -131,7 +139,8 @@
  ],
  "policy": [
   "orchestrator reviews each returned item against its refs before the board; obvious defects go back as an rNb pass (cheaper than a 3-seat board)",
-  "pack lesson: weapon packs must include unflashed frames (wind-up/follow-through) as well as contact; hit flashes can hide the item being judged"
+  "pack lesson: weapon packs must include unflashed frames (wind-up/follow-through) as well as contact; hit flashes can hide the item being judged",
+  "If gpt-6.1-sol is at capacity for a board seat, use gpt-6-astra (if Astra did not build the item) - same family swap."
  ],
  "gates": {
   "enemies-ai": "strict 1P + 2P playthrough with 0 softlocks before board (perf found 5 lock-edge softlocks)"

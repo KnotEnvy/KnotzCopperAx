@@ -1,0 +1,41 @@
+{
+ "seat": "astra",
+ "item": "ui-flow",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7.5
+ },
+ "avg": 7.42,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Cohesive illustration, crisp icon hierarchy."
+  },
+  "B": {
+   "score": 8,
+   "note": "Economical pixel art with readable skeletal-hand staging."
+  },
+  "C": {
+   "score": 7,
+   "note": "Clear cards, but softly modelled hands and flat hero lighting."
+  }
+ },
+ "blind_result": "C is ours: below A (Absolum) and B (Golden Axe).",
+ "largest_gap": "The select hands now read as hands, but the anatomy looks like soft clay tubing: broad fused finger roots, swollen joints, rounded pebble-like carpals. Sculpt distinct tapered metacarpals and phalanges with articulated joint gaps and a clearly opposed thumb; each pedestal reads as an articulated skeleton hand at 1600x900.",
+ "secondary_notes": [
+  "Select lighting leaves Brann's torso and Seraphine's face pale and weakly modelled; strengthen directional shading.",
+  "Title cobras have volume and hoods now, but bulbous snouts, bead eyes, rigid tongues stay toy-like; witchfire smooth graphic blades.",
+  "Map most cohesive; tally clear; ranking cursor correct but dark text on shaded parchment less legible."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/ui-flow-r11/crops/hand_select_2x.png",
+  "progress/qa/board-c2/ui-flow-r11/select_clip/both_ready_a.png",
+  "progress/qa/board-c2/ui-flow-r11/crops/title_throne_2x.png"
+ ]
+}

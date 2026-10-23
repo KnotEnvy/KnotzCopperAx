@@ -16,7 +16,7 @@ export default {
     const run = opts.run || { stages: [] };
     const players = (opts.players && opts.players.length ? opts.players : [0]);
     const el = h('<div class="kca-rank"></div>');
-    let idx = 0, t = 0, finished = false, S = null, cur = null, meRow = null, perf = null;
+    let idx = 0, t = 0, finished = false, S = null, cur = null, meRow = null, perf = null, curY = 20;
     const render = () => {
       const p = players[idx];
       S = strength(run, p);
@@ -44,7 +44,7 @@ export default {
           ? `${rule({ width: 340 })}<div class="perfect"><div class="seal">${forge('PERFECT!', { metal: 'ember', track: 8, glint: 1.4 })}<small>no life lost · the realm remembers</small></div></div>${rule({ width: 340 })}`
           : rule({ width: 700 })}</div></div>`;
       cur = el.querySelector('.cur'); meRow = el.querySelector('tr.me'); perf = el.querySelector('.perfect');
-      cur.style.top = '20px';
+      cur.style.top = '20px'; curY = 20; cur.dataset.arrived = '';
       t = 0;
     };
     render();
@@ -62,7 +62,14 @@ export default {
         if (finished) return;
         t += Math.min(dt, 0.5);
         if (t < 1) fit();
-        if (t > 0.6 && meRow && cur && !cur.dataset.set) { cur.dataset.set = '1'; cur.style.top = `${meRow.offsetTop + meRow.offsetHeight / 2 - 13}px`; }
+        // The sword slides to the awarded row on the UI clock (a CSS transition ran on wall time, so a frame-stepped capture caught it half way
+        // down beside row A while the highlighted row and caption said F). The target is re-read every frame so late font / fit layout shifts follow.
+        if (t > 0.4 && meRow && cur) {
+          const goal = meRow.offsetTop + meRow.offsetHeight / 2 - 13;
+          curY += (goal - curY) * Math.min(1, Math.min(dt, 0.5) * 7);
+          if (Math.abs(goal - curY) < 0.6) { curY = goal; cur.dataset.arrived = '1'; }
+          cur.style.top = `${curY.toFixed(1)}px`;
+        }
         if (t > 1.4 && S && S.perfect && perf && !perf.classList.contains('on')) perf.classList.add('on');
         if (t > 9) next();
       },

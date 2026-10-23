@@ -2,13 +2,17 @@
   "id": "ui-flow",
   "title": "UI + game flow screens",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 11,
-  "score": 7.47,
+  "score": 7.42,
   "verdict": "FAIL",
-  "gap": "Board C2 r10 (Sol 7.93 / Muse 7.5 / Opus 7.17; readability 8, fidelity 8; blind above Golden Axe, below Absolum): throne now a lit 3D asset, map strongest screen, numbering 1-5. Gaps: select skeletal hands still don't read as hands (ring of separate posts around a pebble-heap palm, pale marble at heroes' brightness - need wrist, fanned metacarpals, curled 3-segment fingers, continuous cupped palm, bone >=25% darker than heroes); title cobra heads clip-art (sticker eyes, flat gums, pasted fangs, no hood) + paper-cutout axe relic; ranking sword cursor on A while class F awarded; Seraphine washes out under the select centre light; tally prints the scoring formula; flat smoke puffs/flagstone chips on select.",
-  "note": "10b hands surface + 1-5 numbering",
+  "gap": "Board C2 r11 (Muse 7.5 / Astra 7.42 / Opus 7.33; flat ~7.45; readability 8, fidelity 8 everywhere): hands now read as hands, ranking cursor fixed, tally voice, map strongest. Gaps: select screen = one saturated terracotta band (bone/floor/wall/plinths merge; hands = clay props; heroes pale/plastic, weak modelling) - want desaturated ivory bone with cavity AO, a dark contact pool, cool rim on heroes, skin midtones; hand anatomy still soft clay tubing (fused finger roots, swollen joints, pebble carpals; fingers straight posts from the default camera, forearm splay like spider legs) - want tapered metacarpals/phalanges with articulated joint gaps and an opposed thumb; title cobras still clip-art (bead eyes without sockets, slab gums, ribbon tongues, no hood flare) + flat graphic witchfire + 60 px sticker relic; ranking still prints the scoring formula, dim/low-legibility page, empty lower half.",
+  "note": "Title throne r11 (sculpted cobra skulls + ribbed hoods, real Copper Ax, layered witchfire); ranking cursor fixed + checked; select centre key/FirePool braziers; world-voice tally. overlap 93/93, flow 50/50",
   "shots": [
+    "progress/shots/ui-flow/c2r11_hands/bothready/both_ready_a.png",
+    "progress/shots/ui-flow/c2r11_hands/hand_select_2x.png",
+    "progress/shots/ui-flow/c2r11_hands/value/val_a_grey.png",
+    "progress/shots/ui-flow/c2r11/title/01_title.png",
     "progress/shots/ui-flow/c2r1b/select/select_both_ready.png",
     "progress/shots/ui-flow/c2r1/title/01_title.png",
     "progress/shots/ui-flow/r9/select/select_both_ready.png",
@@ -78,8 +82,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r10 (Sol 7.93 / Muse 7.5 / Opus 7.17; readability 8, fidelity 8; blind above Golden Axe, below Absolum): throne now a lit 3D asset, map strongest screen, numbering 1-5. Gaps: select skeletal hands still don't read as hands (ring of separate posts around a pebble-heap palm, pale marble at heroes' brightness - need wrist, fanned metacarpals, curled 3-segment fingers, continuous cupped palm, bone >=25% darker than heroes); title cobra heads clip-art (sticker eyes, flat gums, pasted fangs, no hood) + paper-cutout axe relic; ranking sword cursor on A while class F awarded; Seraphine washes out under the select centre light; tally prints the scoring formula; flat smoke puffs/flagstone chips on select.",
       "shot": "progress/shots/ui-flow/c2r1b/select/select_both_ready.png"
+    },
+    {
+      "t": "2026-10-23T07:12:48.557Z",
+      "iter": 11,
+      "score": 7.42,
+      "verdict": "FAIL",
+      "gap": "Board C2 r11 (Muse 7.5 / Astra 7.42 / Opus 7.33; flat ~7.45; readability 8, fidelity 8 everywhere): hands now read as hands, ranking cursor fixed, tally voice, map strongest. Gaps: select screen = one saturated terracotta band (bone/floor/wall/plinths merge; hands = clay props; heroes pale/plastic, weak modelling) - want desaturated ivory bone with cavity AO, a dark contact pool, cool rim on heroes, skin midtones; hand anatomy still soft clay tubing (fused finger roots, swollen joints, pebble carpals; fingers straight posts from the default camera, forearm splay like spider legs) - want tapered metacarpals/phalanges with articulated joint gaps and an opposed thumb; title cobras still clip-art (bead eyes without sockets, slab gums, ribbon tongues, no hood flare) + flat graphic witchfire + 60 px sticker relic; ranking still prints the scoring formula, dim/low-legibility page, empty lower half.",
+      "shot": "progress/shots/ui-flow/c2r11_hands/bothready/both_ready_a.png"
     }
   ],
   "created": "2026-09-24T12:09:13.233Z",
-  "updated": "2026-10-23T05:27:25.141Z"
+  "updated": "2026-10-23T07:12:48.557Z"
 }

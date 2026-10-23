@@ -3,12 +3,13 @@
   "title": "VFX: hit feedback + effect library",
   "wave": "B",
   "status": "building",
-  "iter": 10,
-  "score": 5.83,
+  "iter": 11,
+  "score": 6.5,
   "verdict": "FAIL",
-  "gap": "Board C2 r9 (Astra 6.75 / Opus 5.83 / Muse 5.83; 6.0 -> 5.83): placement FIXED (0 px on 7 contacts, flash on the torso), light decay clean by 132 ms, heavy ground ring + fragmenting shards the best effect. Unanimous gap: every contact core is a featureless BLOWN-WHITE round disc (bloom/exposure) that erases the struck torso and the authored silhouette - light and heavy read as the same white blob, nothing lit around it. Needs a hard-edged angular directional burst (4-7 asymmetric spikes biased along the swing, hard white rim, small hot-white centre, coloured orange/red structure inside), ~1.5-2x torso width light / 2-3x heavy on frames 0-1, exposure down so the victim silhouette stays readable, a 1-2 frame point light tinting victim + floor; heavy directional from +0. magic_fire still a soft round puff; storm thin zigzags; Thieves' Night hits lost against the campfire.",
-  "note": "Victim-anchored flashes0px outside hurtprojection light1/2/3 + enemy→hero; additive120ms arcs; directional heavy/storm",
+  "gap": "Board C2 r10 (Astra 6.92 / Muse 6.5 / Opus 5.83; 5.83 -> 6.5, best yet): blown-white disc FIXED (all 3), heavy now the best effect (large asymmetric stars, readable victims, ground rings). Gaps: LIGHT contacts (most frequent) now under-scaled thin pale needle stars ~0.5x torso, sword overlaps, nothing lit, invisible at 400x225 (want ~1.5x torso, 4-6 thick wedge spikes along the swing, opaque hot core, saturated outline over the blade, 1-2 frame warm light); heavy shockwave = a tall blue/purple concentric dome above the fighters (want 1-2 floor-hugging rings below knee height); bursts are repeated identical needle-star graphics that persist while fading (want broad irregular connected wedges breaking into travelling fragments, heavy shape changes 0/33/66/99 ms); kick/camp hits blow thieves out to translucent white-pink; magic fire small/soft; storm a clean outlined lightning symbol.",
+  "note": "Directional colored light/heavy stars at real contacts; 9 anchors0px, floor+32.34luma; S1/S5 9.58/9.86ms,0newprograms; S1 rough-target excess disclosed.",
   "shots": [
+    "progress/shots/vfx-hitfx/r10/light-brawl-native.png",
     "progress/shots/vfx-hitfx/r9/light_1-contact-2x.png",
     "progress/shots/vfx-hitfx/r9/brawl-chain-33ms-strip.png",
     "progress/shots/vfx-hitfx/r8/brawl-final/contact_3_light_1.png",
@@ -35,6 +36,7 @@
     "progress/shots/critic/vfx-hitfx-r1/weights/ko_b.png"
   ],
   "clips": [
+    "progress/shots/vfx-hitfx/r10/brawl-verified/clip.mp4",
     "progress/shots/vfx-hitfx/r9/brawl/clip.mp4",
     "progress/shots/vfx-hitfx/r8/brawl-final/clip.mp4",
     "progress/shots/vfx-hitfx/r7b/four-enemy-clean/clip.mp4",
@@ -111,8 +113,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r9 (Astra 6.75 / Opus 5.83 / Muse 5.83; 6.0 -> 5.83): placement FIXED (0 px on 7 contacts, flash on the torso), light decay clean by 132 ms, heavy ground ring + fragmenting shards the best effect. Unanimous gap: every contact core is a featureless BLOWN-WHITE round disc (bloom/exposure) that erases the struck torso and the authored silhouette - light and heavy read as the same white blob, nothing lit around it. Needs a hard-edged angular directional burst (4-7 asymmetric spikes biased along the swing, hard white rim, small hot-white centre, coloured orange/red structure inside), ~1.5-2x torso width light / 2-3x heavy on frames 0-1, exposure down so the victim silhouette stays readable, a 1-2 frame point light tinting victim + floor; heavy directional from +0. magic_fire still a soft round puff; storm thin zigzags; Thieves' Night hits lost against the campfire.",
       "shot": "progress/shots/vfx-hitfx/r9/light_1-contact-2x.png"
+    },
+    {
+      "t": "2026-10-23T07:07:04.530Z",
+      "iter": 10,
+      "score": 6.5,
+      "verdict": "FAIL",
+      "gap": "Board C2 r10 (Astra 6.92 / Muse 6.5 / Opus 5.83; 5.83 -> 6.5, best yet): blown-white disc FIXED (all 3), heavy now the best effect (large asymmetric stars, readable victims, ground rings). Gaps: LIGHT contacts (most frequent) now under-scaled thin pale needle stars ~0.5x torso, sword overlaps, nothing lit, invisible at 400x225 (want ~1.5x torso, 4-6 thick wedge spikes along the swing, opaque hot core, saturated outline over the blade, 1-2 frame warm light); heavy shockwave = a tall blue/purple concentric dome above the fighters (want 1-2 floor-hugging rings below knee height); bursts are repeated identical needle-star graphics that persist while fading (want broad irregular connected wedges breaking into travelling fragments, heavy shape changes 0/33/66/99 ms); kick/camp hits blow thieves out to translucent white-pink; magic fire small/soft; storm a clean outlined lightning symbol.",
+      "shot": "progress/shots/vfx-hitfx/r10/light-brawl-native.png"
     }
   ],
   "created": "2026-09-23T21:54:22.996Z",
-  "updated": "2026-10-23T05:49:02.559Z"
+  "updated": "2026-10-23T07:08:29.050Z"
 }

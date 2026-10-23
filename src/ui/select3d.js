@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createFireKit } from '../render/fire.js';
+import { FirePool, preloadFireLibrary } from '../vfx/fireLib.js';
 import { noiseTexture, normalFromNoise } from '../assets/proceduralTextures.js';
 import { createHero } from '../characters/spawnHero.js';
 import { flagstoneMaps, rockMaps } from './selectTex.js';
@@ -90,7 +91,9 @@ function handGeometry(mirror = 1, seed = 0) {
  *  pair [left (mirrored, winding flipped), right], already scaled. null when the asset is missing/broken. */
 async function loadHandGLB() {
   try {
-    const gltf = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL || '/'}assets/models/ui_skeletal_hand.glb`);
+    // C2 r11 (hands, Opus sculpt): `?handglb=<url>` evidence/iteration hook loads a WIP hand instead of the shipped one.
+    const alt = typeof location !== 'undefined' && new URLSearchParams(location.search).get('handglb');
+    const gltf = await new GLTFLoader().loadAsync(alt || `${import.meta.env.BASE_URL || '/'}assets/models/ui_skeletal_hand.glb`);
     let src = null;
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse((o) => { if (!src && o.isMesh) src = o; });
@@ -100,7 +103,9 @@ async function loadHandGLB() {
     right.scale(HAND_SCALE, HAND_SCALE, HAND_SCALE);
     const left = right.clone().scale(-1, 1, 1);
     if (left.index) { const a = left.index.array; for (let i = 0; i < a.length; i += 3) { const t = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = t; } left.index.needsUpdate = true; }
-    return [left, right];
+    const pair = [left, right];
+    pair.mat = src.material && src.material.map ? src.material : null;   // C2 r11: baked albedo/normal/ORM sculpt
+    return pair;
   } catch (e) { return null; }
 }
 
@@ -193,7 +198,10 @@ export async function buildSelectSet(game, heroIds) {
   const boneN = normalFromNoise({ size: 256, scale: 14, octaves: 4, seed: 9, strength: 2.5 });
   const boneMat = agedBone(new THREE.MeshStandardMaterial({ color: '#cdbd98', map: boneMap, normalMap: boneN, roughness: 0.78, metalness: 0.0 }));
   const glb = await loadHandGLB();
-  const sculptMat = glb && agedBone(new THREE.MeshStandardMaterial({ color: BONE_TINT, vertexColors: true, roughness: 0.88, metalness: 0.0, envMapIntensity: 0.35 }));
+  // C2 r11: a textured sculpt (build_ui_hand_sculpt.py) is used as baked — no tint, grain or desaturation on top (the bake carries
+  // the aged-bone value structure); the vertex-colour hands keep the r9 aged-bone recipe.
+  const sculptMat = glb && (glb.mat ? Object.assign(glb.mat, { envMapIntensity: 0.35, vertexColors: false })
+    : agedBone(new THREE.MeshStandardMaterial({ color: BONE_TINT, vertexColors: true, roughness: 0.88, metalness: 0.0, envMapIntensity: 0.35 })));
   const heapRock = rockMaps(512, 4);
   for (const t of [heapRock.map, heapRock.normalMap]) t.repeat.set(2.2, 1.4);
   const heapMat = new THREE.MeshStandardMaterial({ color: '#8d8378', map: heapRock.map, normalMap: heapRock.normalMap, normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.95 });
@@ -221,14 +229,15 @@ export async function buildSelectSet(game, heroIds) {
   for (const t of [flag.map, flag.normalMap]) t.repeat.set(11, 11);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 64), new THREE.MeshStandardMaterial({ color: '#a69e98', map: flag.map, normalMap: flag.normalMap, normalScale: new THREE.Vector2(1.1, 1.1), roughness: 0.88 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; group.add(floor);
-  const rubble = [];
-  for (let i = 0; i < 70; i++) {
-    const a = (i * 2.399) % (Math.PI * 2), r = 2.2 + ((i * 7.31) % 9);
-    const s = new THREE.DodecahedronGeometry(0.12 + ((i * 0.37) % 0.28), 0);
-    s.scale(1, 0.55, 1); s.translate(Math.cos(a) * r, 0.04, -1.2 - Math.abs(Math.sin(a)) * r * 0.8 + 2.2);
-    rubble.push(s.index ? s.toNonIndexed() : s); // Dodecahedron is already non-indexed (toNonIndexed would warn)
+  // C2 r11: the beige dodecahedron flakes (board: "loose flagstone chips like dropped tiles") are gone; the floor's own flagstone texture carries
+  // the ground and only a little fine, dark, rounded gravel hugs the hands' mounds.
+  const gravel = [];
+  for (let i = 0; i < 46; i++) {
+    const a = (i * 2.399) % (Math.PI * 2), r = 1.6 + ((i * 5.17) % 4.6), sz = 0.035 + ((i * 0.37) % 0.07);
+    const g = new THREE.IcosahedronGeometry(sz, 1); g.scale(1, 0.62, 0.85); g.rotateY(i);
+    g.translate(Math.cos(a) * r * 1.7, sz * 0.3, Math.sin(a) * r * 0.9 + 1.2); gravel.push(g.toNonIndexed());
   }
-  const rub = new THREE.Mesh(mergeGeometries(rubble), boneMat); rub.receiveShadow = true; group.add(rub);
+  const gravelMesh = new THREE.Mesh(mergeGeometries(gravel), new THREE.MeshStandardMaterial({ color: '#4a4039', roughness: 0.95 })); gravelMesh.receiveShadow = true; group.add(gravelMesh);
   // Back wall (r7): a curved ossuary vault — layered rock with a vaulted alcove behind each hand and pilasters between them,
   // washed by the braziers (the r6 wall was a row of flat black slabs beyond the torch light).
   const rock = rockMaps(1024, 9);
@@ -237,6 +246,18 @@ export async function buildSelectSet(game, heroIds) {
   group.add(buildVault(wallMat));
   // Braziers: carved stone pedestal, riveted iron bowl on a banded stem, a bed of coals — between the hands.
   const fx = createFireKit({ quality: q });
+  // C2 r11: brazier / sconce flames are layered authored flipbook cards (front / mid / back planes at different depths, a hot additive core
+  // and slow dark smoke) from the shared fire library instead of the flat kit cards; the old sootPuffs read as orange cotton balls.
+  await preloadFireLibrary();
+  const firePool = new FirePool({ capacity: 56, name: 'select_authored_fire' }); group.add(firePool.mesh);
+  const smokers = [];
+  const brazierFire = (x, y, z, k, ph) => {
+    const L = [[-0.07, 0.95, 1.0, 0.0, 0.00, 0.78], [0.0, 1.0, 0.92, 0.33, 0.31, 1.0], [0.08, 0.8, 0.8, 0.66, 0.62, 0.9]];
+    for (const [dz, w, h, phase, , a] of L) firePool.emit({ clip: 'flame', pos: [x + dz * 0.6 * k, y + 0.5 * h * k, z + dz * k], size: [0.9 * w * k, 1.15 * h * k], life: 0.95, loop: true, phase: (phase + ph) % 1, core: 0.8, soft: 0.1, floor: y - 0.02, alpha: a });
+    firePool.emit({ clip: 'flame', pos: [x, y + 0.34 * k, z + 0.02 * k], size: [0.46 * k, 0.72 * k], life: 0.7, loop: true, phase: (ph * 1.7) % 1, core: 1.3, additive: true, alpha: 0.7 });
+    firePool.emit({ clip: 'embers', pos: [x, y + 0.8 * k, z], size: [0.8 * k, 1.4 * k], life: 1.6, loop: true, phase: ph, alpha: 0.8, additive: true });
+    smokers.push({ x, y: y + 1.0 * k, z, k, t: ph * 3.2 });
+  };
   const ironMat = new THREE.MeshStandardMaterial({ color: '#2f2a26', roughness: 0.5, metalness: 0.85 });
   const pedMat = new THREE.MeshStandardMaterial({ color: '#8a7a68', map: flag.map, normalMap: flag.normalMap, roughness: 0.9 });
   const coalMat = new THREE.MeshStandardMaterial({ color: '#2a0e04', emissive: '#ff5a14', emissiveIntensity: 2.4, roughness: 1 });
@@ -253,7 +274,7 @@ export async function buildSelectSet(game, heroIds) {
     const rim = new THREE.TorusGeometry(0.56, 0.05, 6, 16); rim.rotateX(Math.PI / 2); iron.push(at(rim, x, z, 1.51));
     for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4, rv = new THREE.SphereGeometry(0.045, 5, 4); rv.translate(Math.cos(a) * 0.46, 0, Math.sin(a) * 0.46); iron.push(at(rv, x, z, 1.36)); }
     for (let k = 0; k < 7; k++) { const cg = new THREE.DodecahedronGeometry(0.1 + 0.04 * ((k * 3) % 3), 0); cg.translate(Math.cos(k * 1.9) * 0.22, 0, Math.sin(k * 1.9) * 0.22); coals.push(at(cg, x, z, 1.48 + 0.05 * (k % 2))); }
-    fx.flame([x, 1.62 * BS, z], { height: 0.9, width: 0.5, intensity: 5, soot: true, sootPuffs: 3 });
+    brazierFire(x, 1.5 * BS, z, 1.0, (x + 6) * 0.137);
     fx.glow([x, 1.85 * BS, z], { size: 2.6, color: '#ff7a2a', intensity: 1.0 });
     fx.sparks([x, 1.7 * BS, z], { count: 10, radius: 0.3, rise: 2.4 });
     const L = new THREE.PointLight('#ff9448', 24, 17, 1.5); L.position.set(x, 2.0, z + 0.3); group.add(L);
@@ -264,7 +285,7 @@ export async function buildSelectSet(game, heroIds) {
   group.add(new THREE.Mesh(mergeGeometries(coals), coalMat));
   fx.sparks([0, 0.2, 0], { count: 36, radius: 12, rise: 3.5, life: 4 });
   // wall sconces on the two outer pilasters (glow only — the brazier lights wash the vault)
-  for (const x of [-9.2, 9.2]) { fx.flame([x, 3.4, -10.6], { height: 0.7, width: 0.4, intensity: 4, soot: false }); fx.glow([x, 3.5, -10.6], { size: 2.6, color: '#ff7a2a', intensity: 0.8 }); }
+  for (const x of [-9.2, 9.2]) { brazierFire(x, 3.15, -10.6, 0.8, x * 0.11); fx.glow([x, 3.5, -10.6], { size: 2.6, color: '#ff7a2a', intensity: 0.8 }); }
   const fxObj = fx.build(); if (fxObj) group.add(fxObj);
   const wash = new THREE.PointLight('#ff8a50', 10, 15, 1.2); wash.position.set(0, 4.6, -6.5); group.add(wash);
   // Chosen spotlights (P1 warm amber, P2 cool blue) that glide between hands.
@@ -300,7 +321,7 @@ export async function buildSelectSet(game, heroIds) {
     if (l && l.isLight && l.visible && !(l.intensity > 0)) { l.visible = false; parked.push(l); }
   }
   const unpark = () => { for (const l of parked) l.visible = true; parked.length = 0; };
-  group.addEventListener('removed', unpark);
+  group.addEventListener('removed', () => { unpark(); firePool.dispose(); });
 
   // Heroes, puppeted on the palms, turned 3/4 toward the camera.
   game.world.groundAt = (x, z) => (HAND_X.some((hx) => Math.abs(x - hx) < 1.2) && Math.abs(z) < 1.2 ? PALM_Y : 0);
@@ -314,7 +335,9 @@ export async function buildSelectSet(game, heroIds) {
       game.world.add(h); puppet(h);
       h.cheatYaw = hx === 0 ? 1.2 : 1.0;
       h.visualYaw = h.targetYaw();
-      if (h.play) h.play(standClip(h));
+      // C2 r3 (hero-weapons, additive): no crossfade from the spawn idle — a single-frame capture of this screen (the
+      // board's) otherwise shows the last-created hero mid-fade, i.e. in his gameplay guard instead of the stand pose
+      if (h.play) h.play(standClip(h), { fade: 0, restart: true });
       heroes.push(h);
     } catch (e) { heroes.push(null); }
   }
@@ -354,25 +377,33 @@ export async function buildSelectSet(game, heroIds) {
     taunt(idx) { const h = heroes[idx]; if (h && h.play) h.play('taunt', { restart: true }); },
     update(dt) {
       t += dt; punch = Math.max(0, punch - dt * 2.5);
+      for (const sm of smokers) {      // thin, dark, slow smoke curling up off the coals (never a lit orange puff)
+        sm.t -= dt;
+        if (sm.t <= 0) { sm.t = 2.4 + ((sm.x * 7.1) % 1 + 1) % 1 * 1.2; firePool.emit({ clip: 'smoke', pos: [sm.x + 0.05, sm.y, sm.z], size: [0.55 * sm.k, 0.7 * sm.k], life: 3.4, tint: '#4a3a34', alpha: 0.26, vel: [0.04, 0.55, 0], grow: 1.5, growY: 1.2, rot: sm.x }); }
+      }
+      firePool.update(dt);
       for (const T of torches) T.L.intensity = T.base * (0.8 + 0.14 * Math.sin(t * 9.3 + T.phase) * Math.sin(t * 5.1 + T.phase * 2) + 0.06 * Math.sin(t * 23 + T.phase));
       const WARM = new THREE.Color('#ff8a3a'), COOL = new THREE.Color('#6aaeff'), tmp = new THREE.Color();
       rims.forEach((r) => {
         r.a += ((r.ta || 0) - r.a) * Math.min(1, dt * 7); r.b += ((r.tb || 0) - r.b) * Math.min(1, dt * 7);
-        const tot = r.a + r.b; r.L.intensity = tot * 95 * (0.93 + 0.07 * Math.sin(t * 7 + r.L.position.x));
+        const tot = r.a + r.b; r.L.intensity = tot * 95 * (Math.abs(r.L.position.x) < 1 ? 0.7 : 1) * (0.93 + 0.07 * Math.sin(t * 7 + r.L.position.x));
         if (tot > 0.001) r.L.color.copy(tmp.copy(WARM).lerp(COOL, r.b / tot));
       });
       spots.forEach((s, i) => {
         s.x += (s.tx - s.x) * Math.min(1, dt * 9); s.on += (s.ton - s.on) * Math.min(1, dt * 6);
         const both = hov[0] != null && hov[0] === hov[1];
         s.S.position.set(s.x + (both ? (i ? 0.5 : -0.5) : 0), 8.5, 3.5); s.S.target.position.set(s.x, PALM_Y + 0.6, 0);
-        s.S.intensity += (s.on * 70 - s.S.intensity) * Math.min(1, dt * 6);
+        // C2 r11: Seraphine (light armour, pale skin) clipped to near-white under the centre key while Brann/Gorrim held their values -> the
+        // centre spot is held to ~55 % (smooth in x, so the glide between hands stays continuous).
+        const keyK = 1 - 0.45 * Math.max(0, 1 - Math.abs(s.x) / 1.8);
+        s.S.intensity += (s.on * 70 * keyK - s.S.intensity) * Math.min(1, dt * 6);
       });
       place();
     },
     dispose() {
       game.world.groundAt = () => 0;
       cam.manual = false;
-      unpark();
+      unpark(); firePool.dispose();
     },
   };
 }

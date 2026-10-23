@@ -127,7 +127,16 @@ export default async (api) => {
   ok('GAME OVER card', await until(() => E(() => { const c = document.querySelector('.kca-card.big'); return !!c && c.dataset.sub === 'GAME OVER'; }), 6000));
   await api.advance(600); await shotOv('10_gameover');
   ok('→ ranking (YOUR STRENGTH / CLASS)', await until(async () => (await flow()) === 'ranking', 12000), await flow());
-  await walk(2200); await shotOv('11_ranking');
+  await until(() => E(() => { const c = document.querySelector('.kca-rank .cur'); return !!c && c.dataset.arrived === '1'; }), 6000, 200);
+  await walk(300); await shotOv('11_ranking');
+  // C2 r11: the sword cursor must point at the awarded class (r10 caught it beside row A while the highlight and caption said F).
+  const aim = await E(() => {
+    const c = document.querySelector('.kca-rank .cur'), r = document.querySelector('.kca-ladder tr.me'), v = document.querySelector('.kca-rank .verdict b');
+    if (!c || !r) return null;
+    const cb = c.getBoundingClientRect(), rb = r.getBoundingClientRect();
+    return { dy: Math.round(Math.abs((cb.top + cb.bottom) / 2 - (rb.top + rb.bottom) / 2) * 10) / 10, rowH: Math.round(rb.height), cls: r.dataset.c, caption: v && v.textContent.trim() };
+  });
+  ok('ranking sword cursor points at the awarded class row (centre within 0.4 row) and the caption agrees', !!aim && aim.dy < aim.rowH * 0.4 && aim.caption === aim.cls, aim);
   const rk = await E(() => [...document.querySelectorAll('.kca-rank tbody tr')].slice(0, 6).map((r) => (r.querySelector('.sn') || {}).textContent + ' ' + r.firstElementChild.lastChild.textContent.trim()));
   ok('stage numbering 1-5: ranking ledger numbers stages 1,2 (camp unnumbered between)', rk.length >= 3 && /^1 Ashen/.test(rk[0]) && /^· Thieves/.test(rk[1]) && /^2 Shellback/.test(rk[2]), rk);
   const cls = await E(() => { const r = document.querySelector('.kca-ladder tr.me'); return r && r.dataset.c; });

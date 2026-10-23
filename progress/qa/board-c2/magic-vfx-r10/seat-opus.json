@@ -1,0 +1,42 @@
+{
+ "seat": "opus",
+ "item": "magic-vfx",
+ "round": 10,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.42,
+ "blind_tiles": {
+  "A": {
+   "score": 8,
+   "note": "Cohesive inked style; shaped bloom."
+  },
+  "B": {
+   "score": 8,
+   "note": "Dense layered lightning."
+  },
+  "C": {
+   "score": 5.5,
+   "note": "Sparse dark slabs with thin orange polygon lines; launched foe far from any column; stage light not spell light."
+  }
+ },
+ "blind_result": "Ours (C) below A (Absolum) and B (Smite 2).",
+ "largest_gap": "Magma glow still a uniform-width evenly bright line on flat slab faces: every seam ~2-3 px orange root to crown, no depth in the gaps, no falloff, lights nothing (no bounce on neighbouring facets, no rim on Brann/foes); interior faces only show at collapse as flat unlit saturated red planes (primitive red boxes). Fixed: seam width/brightness vary (wide white-hot at root, narrowing/cooling to dull red higher, some breaking off), each seam spills a warm gradient on faces beside it, broken chunks show shaded glowing interiors with a cooling gradient.",
+ "secondary_notes": [
+  "Boss light flattens columns to pale tan/yellow streaked boards; boss now visible and placement sparse (improvement).",
+  "Collapse dust barely visible; chunks big boxy blocks, no small rubble; launch now on an erupting stub with bloom flash (r9 fixed).",
+  "L4 fist finally shown but a smooth banded beige glowing mitten, no quake/darkening; L3 cut-in flat card; L3 boulders low-poly blobs on ring decals."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/magic-vfx-r10/column-face-2x.png",
+  "progress/qa/board-c2/magic-vfx-r10/seat-opus/s1_collapse.png",
+  "progress/qa/board-c2/magic-vfx-r10/boss-rtx/hold.png",
+  "progress/qa/board-c2/magic-vfx-r10/tiers/L1-L4_peak_2x2.png"
+ ]
+}

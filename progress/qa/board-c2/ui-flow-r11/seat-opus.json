@@ -1,0 +1,42 @@
+{
+ "seat": "opus",
+ "item": "ui-flow",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.33,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Confident painted 2D UI; shipped-indie finish."
+  },
+  "B": {
+   "score": 5,
+   "note": "1989 arcade select; dated."
+  },
+  "C": {
+   "score": 7,
+   "note": "Good 3D staging with real skeletal hands, but monochrome terracotta render where bone, floor and wall merge; heroes look like plastic toys."
+  }
+ },
+ "blind_result": "Ours (C) below A (Absolum), above B (Golden Axe).",
+ "largest_gap": "Select screen: bone, floor tiles, back wall and brazier plinths all sit in one saturated terracotta band, so the hands read as clay props on a clay floor and the heroes as flat pink plastic. Fixed: bone shifted to desaturated ivory/grey-green with cavity AO and dark crevices (bone mean saturation <= ~half the floor's), a dark contact/occlusion pool where palm and forearms meet the floor, and a cool back/rim light giving each hero a clear 2-3 px bright edge against the wall.",
+ "secondary_notes": [
+  "Title cobras: no visible hood flare, tongues long red horizontal spikes reading as horns, the 3D Copper Ax relic ~60 px wide and flat-lit - still a sticker.",
+  "Ranking screen prints the scoring formula again; bottom half of the left page empty; heavy vignette dims the page.",
+  "Select fingers mostly straight vertical posts (curl only at tips), splayed radius/ulna read like spider legs; pebble spheres on floor; obvious repeating wall normal."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/ui-flow-r11/select_clip/both_ready_a.png",
+  "progress/qa/board-c2/ui-flow-r11/hands/hand_center_side.png",
+  "progress/qa/board-c2/ui-flow-r11/flow/11_ranking.png",
+  "progress/qa/board-c2/ui-flow-r11/crops/title_throne_2x.png"
+ ]
+}

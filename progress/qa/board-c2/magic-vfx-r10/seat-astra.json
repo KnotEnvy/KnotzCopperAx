@@ -1,0 +1,41 @@
+{
+ "seat": "astra",
+ "item": "magic-vfx",
+ "round": 10,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6.5,
+  "readability": 7.5,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 6.5
+ },
+ "avg": 6.92,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Clear silhouettes and cohesive painted effects."
+  },
+  "B": {
+   "score": 9,
+   "note": "Shaped lightning, strong character illumination."
+  },
+  "C": {
+   "score": 6,
+   "note": "Angular posts with thin glowing outlines; fracture depth barely registers at game distance."
+  }
+ },
+ "blind_result": "C is ours: below A and B.",
+ "largest_gap": "L2 columns still read as manufactured polygonal posts with luminous trim rather than fractured basalt: broad uninterrupted planes, straight near-constant-width seam bands, clean planar crown. Break the outer silhouette and face planes into visibly offset, chipped rock masses with irregular recessed openings and localized light on adjacent fracture lips; recesses and separated masses must read at the full gameplay camera.",
+ "secondary_notes": [
+  "Credit: boss captains' silhouettes preserved, breach flashes, substantial breakup, colossal L4 fist demonstrated.",
+  "Collapse exposes broad flat red interior polygons; needs fracture-surface shading and a denser local dust burst.",
+  "L3 boulders simple faceted masses; cut-in flat illustrated panel."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/magic-vfx-r10/column-face-2x.png",
+  "progress/qa/board-c2/magic-vfx-r10/column-top-2x.png",
+  "progress/qa/board-c2/magic-vfx-r10/stage1-1p/hold.png"
+ ]
+}

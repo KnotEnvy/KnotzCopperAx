@@ -1,0 +1,53 @@
+{
+  "item": "enemies-art-3",
+  "round": 5,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/enemies-art-3-r5/fresh/lineup_s2_all/lineup.png",
+      "what": "/?mode=stage&stage=2&p1=brann&nocache — stage 2 game-camera lineup with jade, crimson, dusk and captain vipers; silver, green and red ogres; Brann"
+    },
+    {
+      "path": "progress/qa/board-c2/enemies-art-3-r5/fresh/lineup_s1_all/lineup.png",
+      "what": "/?mode=stage&stage=1&p1=brann&nocache — stage 1 game-camera lineup with jade, crimson, dusk and captain vipers; silver, green and red ogres; Brann"
+    },
+    {
+      "path": "progress/qa/board-c2/enemies-art-3-r5/fresh/lineup_s2_all/lineup_grey50.png",
+      "what": "50% grayscale blend of the stage 2 game-camera lineup capture"
+    },
+    {
+      "path": "progress/qa/board-c2/enemies-art-3-r5/fresh/lineup_s1_all/lineup_grey50.png",
+      "what": "50% grayscale blend of the stage 1 game-camera lineup capture"
+    },
+    {
+      "path": "progress/qa/board-c2/enemies-art-3-r5/fresh/viewer_walk_contact.png",
+      "what": "Model-viewer contact sheet: four viper tiers at three-quarter, side, back and face views; silver ogre face; jade viper walk sheet"
+    },
+    {
+      "path": "progress/qa/board-c2/enemies-art-3-r5/fresh/viper_crest_profile_2x.png",
+      "what": "2x nearest crop of the jade viper head and crest in profile from the stage 2 game-camera lineup"
+    },
+    {
+      "path": "progress/qa/board-c2/enemies-art-3-r5/fresh/ogre_silver_head_game_2x.png",
+      "what": "2x nearest crop of the silver ogre head from the stage 2 game-camera lineup"
+    },
+    {
+      "path": "progress/qa/board-c2/enemies-art-3-r5/blind/blind.png",
+      "what": "Blind comparison tiles from a HUD-cropped stage 2 lineup frame, Torchlight 3, and Golden Axe official enemy art"
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/enemies-art-3-r5/fresh/fight_vipers/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [],
+  "errors": [
+    "Fresh preliminary capture progress/qa/board-c2/enemies-art-3-r5/fresh/lineup_s2/report.json used SwiftShader; pageErrors contains SOFTWARE RENDERER. Re-captured with RTX 5070 in lineup_s2_all/report.json.",
+    "Fresh preliminary capture progress/qa/board-c2/enemies-art-3-r5/fresh/lineup_s2_retry/report.json used SwiftShader; pageErrors contains SOFTWARE RENDERER (this attempt used the default marauder scenario).",
+    "Fresh preliminary capture progress/qa/board-c2/enemies-art-3-r5/fresh/lineup_s2_final/report.json used SwiftShader; pageErrors contains SOFTWARE RENDERER. Re-captured with RTX 5070 in lineup_s2_all/report.json.",
+    "Fresh preliminary stage-2 clip progress/qa/board-c2/enemies-art-3-r5/fresh/fight_s2_vipers/report.json used SwiftShader; pageErrors contains SOFTWARE RENDERER. Re-captured with RTX 5070 and viper attacks in fight_vipers/report.json.",
+    "All reports for images and the included clip use the RTX 5070 and have empty pageErrors and consoleErrors."
+  ],
+  "key": "progress/qa/board-c2/enemies-art-3-r5/blind/key.json"
+}

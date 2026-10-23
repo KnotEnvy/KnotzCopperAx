@@ -1,0 +1,59 @@
+{
+  "item": "hero-weapons",
+  "round": 3,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r3/blind/blind.png",
+      "what": "Blind comparison: three tiles labelled A-C in randomised order; one is a stage-1 game-camera frame of Brann (HUD cropped out), two are reference images (modern-polish hero lineup, modern brawl screenshot). Key file not opened by the runner."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r3/stills/brann-swing.png",
+      "what": "Game camera, real stage 1 (mode=stage, p1=brann, bot), 1600x900, frame 24 of a light-light-heavy scenario run after --warm 8000; Brann mid heavy-attack swing with Grudgebrand, HUD visible, no hit flash on the blade."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r3/stills/brann-contact.png",
+      "what": "Game camera, real stage 1 (mode=stage, p1=brann, bot), 1600x900, frame 30 of the same light-light-heavy run; Brann heavy-attack contact frame with the impact flash on the enemy."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r3/stills/seraphine-swing.png",
+      "what": "Game camera, real stage 1 (mode=stage, p1=seraphine, bot), 1600x900, frame 25 of the light-light-heavy run; Seraphine mid heavy-attack swing with Dawn (gold) and Dusk (violet), HUD visible."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r3/stills/gorrim-swing.png",
+      "what": "Game camera, real stage 1 (mode=stage, p1=gorrim, bot), 1600x900, frame 7 of the light-light-heavy run; Gorrim mid attack with the copper double-bit axe, HUD visible."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r3/select-showcase/frame_0000.png",
+      "what": "Character select screen (mode=showcase, what=ui, id=select, notimer=1), 1600x900, first frame of a 12-frame multi-frame capture after --warm 1500; all three hero stands visible."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r3/stills/crop-brann-swing-2x.png",
+      "what": "2x nearest-neighbour crop of the Brann weapon region from stills/brann-swing.png (frame 24, mid heavy swing)."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r3/stills/crop-gorrim-contact-2x.png",
+      "what": "2x nearest-neighbour crop of the Gorrim weapon region from stills/gorrim-contact.png (frame 9, heavy contact frame)."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r3/stage1-brann/clip.mp4",
+      "clipcheck": "freeze 0 · spike 5 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r3/stage1-seraphine/clip.mp4",
+      "clipcheck": "freeze 0 · spike 7 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r3/stage1-gorrim/clip.mp4",
+      "clipcheck": "freeze 0 · spike 6 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [],
+  "errors": [
+    "Discarded first select attempt (mode=select&notimer=1) landed on the title flow and ran on SwiftShader; moved to discarded-select-mode-select-run/ and not used. Replaced by the showcase select capture (RTX 5070, 0 page errors).",
+    "Stage-1 clip MP4s are encoded at 1280x720 by the capture pipeline; the stills are native 1600x900 from separate frame-only reruns (same scenario and --warm 8000).",
+    "Stage-1 captures: GPU RTX 5070 and 0 pageErrors / 0 consoleErrors in every report.json read. Stage-1 stills are from frame-only reruns, so frame numbers match the clip timeline but not a single run."
+  ],
+  "key": "blind/key.json"
+}

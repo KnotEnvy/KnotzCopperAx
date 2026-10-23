@@ -1,0 +1,28 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, high) on KnotzCopperAx — earth spell builder. Item: magic-vfx, iter 11.
+Read docs/notes/_wave-C2.md (rules), your notes (C2 r9/r10) and the r10 board verdicts
+progress/qa/board-c2/magic-vfx-r10/seat-*.json + evidence (column-face-2x.png, column-top-2x.png, stage1-1p/hold.png,
+seat-opus/s1_collapse.png, boss-rtx/hold.png, tiers/L1-L4_peak_2x2.png) first. Ref: docs/refs/c2/vfx/earth_stone_pillars.png.
+
+Board C2 r10 = 6.5 FAIL (Astra 6.92 / Muse 6.5 / Opus 6.42) — rising (6.25 → 6.33 → 6.5). Credited: launches off erupting
+stubs, sparse boss placement, breach flashes, the L4 fist finally shown. The fracture-geometry idea is right but too subtle:
+at game camera the gaps are 2–3 px and STILL read as uniform neon strips on flat slabs. Fix, in order:
+  1. WIDE, UNEVEN, RECESSED SEAMS: widen the gaps a lot and vary them (wide at the root — think 8–20 cm — narrowing and
+     pinching off higher up; some seams end), OFFSET the chunks (push masses out/in, slight rotations) so the column
+     silhouette itself breaks and the recesses read as depth at 1600×900. Interior faces: emissive gradient by depth and height
+     (white-hot deep at the root → orange → dull red / dark higher and at the lips) WITH shading — not flat saturated fill.
+  2. LIGHT SPILL: warm falloff onto the outer faces flanking each seam (bake a "seam proximity" vertex colour / mask into the
+     outer material and add it as emissive-ish warm bounce — cheap, no extra lights), rim on fighters within ~2 m (one pooled
+     light per cast is fine), bloom on the seams. Seams must light their surroundings visibly at game camera.
+  3. BREAK THE PLANES: chipped edges and irregular crowns (no clean planar tops), fewer long straight Voronoi segments —
+     jitter/bend the cell borders, add bevel chips on the outer lips.
+  4. COLLAPSE: shaded interiors that cool through red to dark, smaller rubble mixed with the big chunks, a DENSE dust burst
+     (fireLib smoke) at the base.
+  5. BOSS GRADE: under the stage-2 boss light the columns turn pale tan "boards" — keep basalt dark (albedo/roughness response
+     or a per-material grade clamp).
+  6. TIERS: the L4 fist must read as colossal STONE (rock material with seams, not a smooth beige mitten) with a screen quake +
+     darken; L3 boulders chunkier; L3 cut-in less flat if time.
+Keep canon damage, launches, perf (hold ≈ 7.5 ms ≈1650 Ti, overdraw ≤ 3). Blender allowed (2 shared slots).
+Evidence: stage-1 1P + 2P holds, boss hold, 33 ms cast strip incl. breach + collapse, peak-tick tier sheet, 2× seam/top/collapse
+crops, and a "board gap → fixed" panel.
+progress: --item magic-vfx --status building --iter 11 → critic at the end. Write "## Wave C2 r11" in your notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

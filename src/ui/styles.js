@@ -341,6 +341,8 @@ const CSS = `${FONT_FACES}
 .kca-trow { display: flex; justify-content: space-between; height: 30px; align-items: center; font-size: 16px; letter-spacing: .18em; font-variant: small-caps; color: #d8c09a; border-bottom: 1px solid rgba(200,150,90,.14); opacity: 0; transform: translateX(-16px); transition: opacity .2s, transform .3s ${EASE}; }
 .kca-trow.on { opacity: 1; transform: none; }
 .kca-rrule { margin-top: 14px; text-align: center; font-size: 16.5px; line-height: 1.5; letter-spacing: .04em; font-style: italic; color: #dcc397; text-shadow: 0 1px 2px #000; }
+.kca-rrule .cl { opacity: 0; } .kca-rrule.on .cl { opacity: 1; }
+.kca-rrule .saga { font-size: 17.5px; letter-spacing: .05em; color: #e6cfa0; }
 .kca-rrule .cl { font-style: normal; color: #f0d79e; font-size: 17px; letter-spacing: .1em; margin-top: 2px; font-variant: small-caps; }
 .kca-trow.info { height: 24px; font-size: 14.5px; color: #c4a67e; } .kca-trow.info b { color: #e8d4a8; font-weight: 500; } .kca-tally .kca-panel.duo .kca-trow.info { font-size: 14.5px; }
 .kca-trow b { font-variant-numeric: tabular-nums; color: #ffe8b8; font-weight: 700; letter-spacing: .08em; }
@@ -406,7 +408,7 @@ const CSS = `${FONT_FACES}
 .kca-ladder tr.me td { color: #7a0e04; background: rgba(196,64,26,.20); box-shadow: inset 0 1px 0 rgba(150,40,14,.35), inset 0 -1px 0 rgba(150,40,14,.35); }
 .kca-ladder tr.me td.c { box-shadow: inset 4px 0 0 #a8321a, inset 0 1px 0 rgba(150,40,14,.35), inset 0 -1px 0 rgba(150,40,14,.35); }
 .kca-ladder tr.me td:last-child { box-shadow: inset -4px 0 0 rgba(168,50,26,.55), inset 0 1px 0 rgba(150,40,14,.35), inset 0 -1px 0 rgba(150,40,14,.35); }
-.kca-rank .cur { position: absolute; left: -54px; top: 20px; transition: top .7s ${EASE}; filter: drop-shadow(0 2px 2px rgba(60,20,0,.6)); }
+.kca-rank .cur { position: absolute; left: -54px; top: 20px; filter: drop-shadow(0 2px 2px rgba(60,20,0,.6)); }
 /* PERFECT! lives in its own reserved foot band (between two rules), never over the ledger */
 .kca-rank .foot.has-perfect { display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 124px; }
 .kca-rank .foot.has-perfect .orn-rule { flex: 1 1 0; min-width: 0; }

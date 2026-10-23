@@ -3,12 +3,13 @@
   "title": "Magic spells + VFX",
   "wave": "B",
   "status": "building",
-  "iter": 10,
-  "score": 6.33,
+  "iter": 11,
+  "score": 6.5,
   "verdict": "FAIL",
-  "gap": "Board C2 r9 (Astra 6.67 / Opus 6.17 / Muse 6.0; up from 6.25): dither halo gone, fissure bloom, warm ground, wedge shards credited. Unanimous gap: columns read as flat architectural slabs with uniform-width laser-straight NEON STRIPS drawn on the faces (even brightness, crossbars, no recess, light nothing around them - no bounce on facets, no rim on fighters, no breach flash). Also: boss fight = a near-black continuous wall of slabs across mid-screen hiding the boss; enemies launch beside columns (placed 1.25-1.8 m off their feet), not off them; collapse = flat unlit card slabs hanging in air, no dust burst; L4 titan fist never shown (tier capture mid-frames), L3 box chunks w/ green dot, flat cut-in cards; dust a faint smear.",
-  "note": "r9 opaque basalt; hold 7.46ms OD2.61; canon all tiers; boss/33ms clips verified",
+  "gap": "Board C2 r10 (Astra 6.92 / Muse 6.5 / Opus 6.42; 6.33 -> 6.5): launch from erupting stubs, sparse boss placement, breach flashes, L4 fist shown - credited. Unanimous gap: the fracture gaps are so narrow they STILL read as uniform-width neon strips on flat slab faces (constant 2-3 px, crossbar junctions, no recess depth, no falloff, no warm spill on neighbouring facets or rim on fighters); broad planar faces/crowns, long straight Voronoi segments; collapse shows flat unlit saturated red interior planes and boxy chunks, thin dust; boss grade turns columns pale tan boards; L4 fist a smooth beige mitten with no quake; L3 cut-in flat card, L3 boulders low-poly.",
+  "note": "r10 solid fractured cells; hold7.46ms OD2.40; bossOcc0; real contacts and all-tier canon; visible fist peak",
   "shots": [
+    "progress/shots/magic-vfx/c2r10/stage1-release/hold.png",
     "progress/shots/magic-vfx/c2r9/stage1-verified/hold.png",
     "progress/shots/magic-vfx/c2r1b/cast-release/hold.png",
     "progress/shots/magic-vfx/c2r1/cast-release/hold.png",
@@ -42,6 +43,7 @@
     "progress/shots/magic-vfx/hits1/sheet_a.png"
   ],
   "clips": [
+    "progress/shots/magic-vfx/c2r10/stage1-release/clip.mp4",
     "progress/shots/magic-vfx/c2r9/stage1-verified/clip.mp4",
     "progress/shots/magic-vfx/c2r1b/cast-release/clip.mp4",
     "progress/shots/magic-vfx/c2r1/cast-release/clip.mp4",
@@ -101,8 +103,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r9 (Astra 6.67 / Opus 6.17 / Muse 6.0; up from 6.25): dither halo gone, fissure bloom, warm ground, wedge shards credited. Unanimous gap: columns read as flat architectural slabs with uniform-width laser-straight NEON STRIPS drawn on the faces (even brightness, crossbars, no recess, light nothing around them - no bounce on facets, no rim on fighters, no breach flash). Also: boss fight = a near-black continuous wall of slabs across mid-screen hiding the boss; enemies launch beside columns (placed 1.25-1.8 m off their feet), not off them; collapse = flat unlit card slabs hanging in air, no dust burst; L4 titan fist never shown (tier capture mid-frames), L3 box chunks w/ green dot, flat cut-in cards; dust a faint smear.",
       "shot": "progress/shots/magic-vfx/c2r9/stage1-verified/hold.png"
+    },
+    {
+      "t": "2026-10-23T07:11:00.714Z",
+      "iter": 10,
+      "score": 6.5,
+      "verdict": "FAIL",
+      "gap": "Board C2 r10 (Astra 6.92 / Muse 6.5 / Opus 6.42; 6.33 -> 6.5): launch from erupting stubs, sparse boss placement, breach flashes, L4 fist shown - credited. Unanimous gap: the fracture gaps are so narrow they STILL read as uniform-width neon strips on flat slab faces (constant 2-3 px, crossbar junctions, no recess depth, no falloff, no warm spill on neighbouring facets or rim on fighters); broad planar faces/crowns, long straight Voronoi segments; collapse shows flat unlit saturated red interior planes and boxy chunks, thin dust; boss grade turns columns pale tan boards; L4 fist a smooth beige mitten with no quake; L3 cut-in flat card, L3 boulders low-poly.",
+      "shot": "progress/shots/magic-vfx/c2r10/stage1-release/hold.png"
     }
   ],
   "created": "2026-09-24T12:09:13.068Z",
-  "updated": "2026-10-23T05:39:53.073Z"
+  "updated": "2026-10-23T07:12:46.775Z"
 }

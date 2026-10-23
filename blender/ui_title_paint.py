@@ -307,6 +307,25 @@ def witchfire(img, cx, cy, unit, seed):
     return img
 
 
+def witch_glow(img, cx, cy, unit, seed):
+    """C2 r11: the witchfire itself is now Blender-rendered (layered translucent tongues in the asset); this only adds the screen-space bloom
+    halo around it and a few rising green motes."""
+    r_ = np.random.RandomState(seed)
+    hgt = 3.9 * unit
+    gy0, gy1, gx0, gx1 = int(max(0, cy - hgt * 2.4)), int(min(H, cy + hgt * .6)), int(max(0, cx - hgt * 1.8)), int(min(W, cx + hgt * 1.8))
+    Yg, Xg = np.mgrid[gy0:gy1, gx0:gx1].astype(np.float32)
+    gl = np.exp(-(np.hypot((Xg - cx) * 1.1, (Yg - (cy - hgt * .5)) * .8) / (hgt * .70)) ** 1.3)
+    img[gy0:gy1, gx0:gx1] += np.array([.08, .52, .06], np.float32) * (gl * .36)[..., None] + np.array([.2, .9, .18], np.float32) * (np.exp(-(np.hypot(Xg - cx, Yg - (cy - hgt * .35)) / (hgt * .24)) ** 1.6) * .22)[..., None]
+    for _ in range(14):                                                      # motes
+        mx = cx + r_.normal(0, .5) * unit * 1.2; my = cy - r_.uniform(.9, 3.6) * unit * 1.35
+        rad = r_.uniform(.9, 2.2) * max(S, .6); a_ = r_.uniform(.35, .95)
+        x0, x1, y0, y1 = int(max(0, mx - 8)), int(min(W, mx + 8)), int(max(0, my - 8)), int(min(H, my + 8))
+        if x1 > x0 and y1 > y0:
+            yy2, xx2 = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+            img[y0:y1, x0:x1] += np.array([.45, 1.0, .25], np.float32) * (a_ * np.exp(-(np.hypot(xx2 - mx, yy2 - my) / rad) ** 2))[..., None]
+    return img
+
+
 if os.path.exists(FR_NPY):
     tf = np.load(FR_NPY).astype(np.float32)
     kj = json.load(open(FR_KEY)) if os.path.exists(FR_KEY) else None
@@ -327,12 +346,13 @@ if os.path.exists(FR_NPY):
     img[ty0 + cy0:ty0 + cy1, tx0 + cx0:tx0 + cx1] = seg_[cy0:cy1, cx0:cx1] + reg * (1 - a_)
     if kj:
         for k_, br in enumerate(kj['braziers']):
-            img = witchfire(img, (TF[0] + br['x'] * TF[2]) * S, (TF[1] + br['y'] * TH) * S, br['unit'] * TF[2] * S, 40 + k_ * 9)
+            fire_fn = witch_glow if kj.get('flames') == 'rendered' else witchfire
+            img = fire_fn(img, (TF[0] + br['x'] * TF[2]) * S, (TF[1] + br['y'] * TH) * S, br['unit'] * TF[2] * S, 40 + k_ * 9)
         ax_ = kj['axe']
         axx, axy = (TF[0] + ax_['x'] * TF[2]) * S, (TF[1] + ax_['y'] * TH) * S
         x0_, x1_, y0_, y1_ = int(max(0, axx - 90 * S)), int(min(W, axx + 90 * S)), int(max(0, axy - 70 * S)), int(min(H, axy + 70 * S))
         Yg, Xg = np.mgrid[y0_:y1_, x0_:x1_].astype(np.float32)
-        img[y0_:y1_, x0_:x1_] += np.array([1.0, .45, .14], np.float32) * (np.exp(-(np.hypot(Xg - axx, Yg - axy) / (34 * S)) ** 1.4) * .32)[..., None]
+        img[y0_:y1_, x0_:x1_] += np.array([1.0, .45, .14], np.float32) * (np.exp(-(np.hypot(Xg - axx, Yg - axy) / (34 * S)) ** 1.4) * (.07 if kj.get('flames') == 'rendered' else .32))[..., None]
     # low violet-ember mist at the dais foot, over the asset's base, drifting in two layers
     fy0 = int((TF[1] + TH * .62) * S)
     mist_y = (Y1 - (TF[1] + TH * .83)) / 60.0

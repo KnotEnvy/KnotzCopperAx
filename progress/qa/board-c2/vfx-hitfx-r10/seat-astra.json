@@ -1,0 +1,40 @@
+{
+ "seat": "astra",
+ "item": "vfx-hitfx",
+ "round": 10,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.5,
+  "lighting_render": 7,
+  "readability": 7.5,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7.5,
+  "innovation": 6
+ },
+ "avg": 6.92,
+ "blind_tiles": {
+  "A": {
+   "score": 8.5,
+   "note": "Strong directional impact shapes."
+  },
+  "B": {
+   "score": 6.5,
+   "note": "Legible contact, but thin starburst lacks force, graphically separate from the bodies."
+  },
+  "C": {
+   "score": 9,
+   "note": "Layered energy shapes with clear direction."
+  }
+ },
+ "blind_result": "Ours is B, below A (TMNT) and C (SoR4).",
+ "largest_gap": "The contact bursts read as repeated thin star graphics rather than forceful evolving impacts: both heavy victims get nearly identical needle-star silhouettes that persist while fading at 33-66 ms. Author broader, irregular connected impact wedges with a dominant swing direction, breaking into separated travelling fragments; light and heavy distinct at 400x225, heavy changes shape across 0/33/66/99 ms without obscuring the victim.",
+ "secondary_notes": [
+  "Improvement: bounded white centres, orange/red spikes, readable victims, larger heavy with ground response; light weak at thumbnail size.",
+  "Storm a clean outlined lightning symbol, not branching discharge; fire tongues small at game distance.",
+  "Kick readable beside the campfire; 0 debris."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/vfx-hitfx-r10/contact-crops2x.png",
+  "progress/qa/board-c2/vfx-hitfx-r10/brawl/heavy-contact-033ms.png"
+ ]
+}

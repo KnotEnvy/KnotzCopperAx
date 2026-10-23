@@ -1,0 +1,10 @@
+C2: UI r11 (board 7.42) - sculpted select hands, re-sculpted title cobras + real Copper Ax relic, ranking cursor fix
+
+- Select-screen skeletal hands rebuilt as a sculpt (blender/build_ui_hand_sculpt.py): curled fingers crowning each hero,
+  continuous cupped palm, carpal block, radius + ulna into the ground, aged ivory bone ~46% darker than the heroes, 34k tris.
+- Title Serpent Throne: cobra heads re-sculpted, the real weapon_copperax.glb as the relic, witchfire rendered in Blender.
+- Ranking sword cursor eased on the UI clock (wall-clock CSS transition was caught mid-slide) + a flow check; select
+  lighting/fire/gravel; tally text in the game's voice; 2P stage-entry separation verified; ui-flow 50/50.
+- Boards: ui-flow r11 7.42, earth r10 6.5, hit fx r10 6.5 (best yet); refs (cobra head sculpt); round briefs.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

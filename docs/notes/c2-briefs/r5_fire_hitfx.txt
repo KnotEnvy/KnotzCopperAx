@@ -1,0 +1,39 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, xhigh) on KnotzCopperAx — hit effects + fire library, ROUND 5.
+Items: vfx-hitfx (iter 11) and shared-fire-library (iter 5). Read docs/notes/_wave-C2.md (rules), both notes' C2 r4 sections
+and BOTH boards' verdicts + evidence first:
+  progress/qa/board-c2/vfx-hitfx-r10/seat-*.json           → 6.5 FAIL (Astra 6.92 / Muse 6.5 / Opus 5.83) — best yet (from 5.83)
+  progress/qa/board-c2/shared-fire-library-r4/seat-*.json  → 7.17 FAIL (Astra 7.67 / Muse 7.17 / Opus 7.0) — flat
+Key evidence: vfx-hitfx-r10/brawl/contact_3_light_1.png, light-400x225.png, heavy-400x225.png, contact-crops2x.png,
+brawl/heavy-contact-000/033/066ms.png, kick/kick-final.png; shared-fire-library-r4/fire-hit/hit-crop2x.png, fire-hit/sheet.png,
+stage1-roof/shot.png. Refs lost to: refs/modern/tmnt_hit-impact.jpg, sor4_crowd-brawl.jpg, absolum_campfire-select.jpg.
+
+Credited: the blown-white disc is gone; HEAVY is now the best effect (big asymmetric stars, readable victims, ground rings);
+fire hit has torn directional tongues; campfire plume + light (8). Fix, in order:
+  1. LIGHT HITS (Opus's largest gap — the most frequent hit): now under-scaled thin pale needle stars ~0.5× torso, overlapped
+     by the sword, nothing lit, INVISIBLE at 400×225. Fixed: frames 0–1 light star ~1.5× torso width with 4–6 THICK wedge
+     spikes biased along the swing, opaque hot-white core, saturated orange-red outline drawn OVER the blade (depth/priority),
+     1–2 frame warm light on the victim's chest and the floor. Clearly visible in the 400×225 thumbnail; still smaller than heavy.
+  2. HEAVY SHOCKWAVE (Muse): the thin blue/purple concentric rings form a vertical DOME a full character height above the
+     fighters — reads as a magic bubble. Max 1–2 rings, flattened to floor-hugging ellipses, never above knee height, fading
+     by ~150 ms; starburst dominant. (If the dome is something else — guard/armor/god-mode shell — find its owner and keep it
+     out of hits; report.)
+  3. SHAPE LANGUAGE (Astra): bursts are repeated identical needle-star graphics that persist while fading. Author broader,
+     irregular, CONNECTED impact wedges with a dominant swing direction that break into separated travelling fragments; heavy
+     must visibly change shape across 0/33/66/99 ms; no two simultaneous contacts identical (seeded variation).
+  4. THIEF/CAMP HITS: the kick blows the thief out to a translucent white-pink mass. Bound exposure/flash on small victims so
+     the body silhouette survives; give the kick (close_finisher) a core star.
+  5. FIRE HIT (all 3 fire seats): still one continuous soft yellow mass joined by a horizontal luminous base "apron" across
+     the victim's waist, torso-sized, hiding him ~132 ms; a straight-edged wedge still appears; soot pale steam. Fixed:
+     staggered SEPARATED ignition shapes with dark gaps, ~0.5–0.6× torso, offset to the strike side (victim readable by +66 ms),
+     no straight edges anywhere, soot DARK (near-black brown), translucent, curling up with volume, holding +200–450 ms.
+  6. ROOF FLAMES (fire seats + stage-1 board): isolated upright tufts with pale bases. Rooted flames must have DARK bases that
+     emerge from the burnt edge, varied heights spreading along the edge, smoke rolling off per hole. Stages (Astra r12, running)
+     is building the ember band/char on the straw and will seat your emitters on it — keep the API stable, post any change in
+     _coord-C2.md. Campfire: more value contrast inside the flame (dark gaps, sharp tips at 2×), core not washing white.
+  7. Storm: branching electrical discharge with a strike flash + ground light, not a clean outlined lightning symbol.
+  8. Check: strong chromatic-aberration fringing around fire/hit edges in crops — if it's a hit-time CA pulse, cap it.
+Keep perf (≈1650 Ti S1/S5 ≤ ~9.6/9.9 ms; 0 new programs; S3 cast overdraw ≤ 3).
+EVIDENCE: brawl light AND heavy contacts at native + 400×225, heavy 0/33/66/99 ms strip, kick + camp hit, fire-hit 0–500 ms strip,
+campfire still/clip, roof still, a "board gap → fixed" panel per item.
+progress: vfx-hitfx --iter 11, shared-fire-library --iter 5 (building → critic). Write "## Wave C2 r5" in both notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

@@ -1,0 +1,40 @@
+{
+ "seat": "muse",
+ "item": "magic-vfx",
+ "round": 10,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.5,
+ "blind_tiles": {
+  "A": {
+   "score": 8,
+   "note": "Teal arcane blast, layered and readable."
+  },
+  "B": {
+   "score": 8,
+   "note": "Purple storm ult, high impact."
+  },
+  "C": {
+   "score": 5,
+   "note": "Dark flat slabs carrying thin uniform orange seams; seams read as drawn lines."
+  }
+ },
+ "blind_result": "Ours (C) below A and B.",
+ "largest_gap": "Column magma seams still read as uniform-width neon strips painted on flat unlit slab faces: constant-width orange bands with hard crossbar junctions, adjacent facets the same flat dark value, no recess depth, no brightness falloff along the seam, no spill onto neighbouring facets. Fixed: visibly recessed gaps of varying width between chunk volumes, brightest emissive deep inside the recess at the root, a warm falloff gradient cast onto the flanking facet faces.",
+ "secondary_notes": [
+  "Broad planar slabs with long straight Voronoi segments; columns silhouette as flat architectural cards.",
+  "L3 cut-in flat; L4 fist grey and soft.",
+  "Dust/debris thin."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/magic-vfx-r10/column-face-2x.png",
+  "progress/qa/board-c2/magic-vfx-r10/stage1-1p/hold.png"
+ ]
+}

@@ -7,6 +7,15 @@ import { h, panel, fmt, CONFIRM } from '../widgets.js';
 import { tally, stageRating } from '../../game/RunStats.js';
 import { arcadeStageNumber } from '../../game/StageRunner.js';
 
+// C2 r11: the ledger footer is world voice, not the scoring formula (the board read "Rating starts at 70 pts…" as leaked internals).
+const SAGA = {
+  1: 'The Ashen Wilds lie quiet behind you. The Keep is no longer a rumour.',
+  2: 'The Shellback is crossed and the river lies behind you. The road to the Keep goes on.',
+  3: 'The Eaglespine winds carried word of your coming; the Serpent Keep has heard it.',
+  4: 'The Keep gates hang open. Nothing now stands between you and the Throne of Coils.',
+  5: 'The Serpent Throne is empty, the coils lie still, and the Copper Ax is yours.',
+  default: 'The road is cleared and the ledger remembers every blow.',
+};
 const RATE_METAL = { SA: 'ember', AA: 'gold', A: 'gold', B: 'copper', C: 'copper', D: 'bronze', E: 'bronze', F: 'iron' };
 
 export default {
@@ -23,17 +32,18 @@ export default {
       t.rows.splice(1, 0, { k: 'Deaths', v: P.deaths || 0, info: true }, { k: 'Damage taken', v: Math.round(P.damage || 0), info: true });
       return { p, ...t, rating: stageRating(rec, p) };
     });
+    const an = rec ? (arcadeStageNumber(ui.game, rec.id) ?? rec.num) : null;
+    const RANK_ORDER = ['SA', 'AA', 'A', 'B', 'C', 'D', 'E', 'F'];
+    const best = data.map((d) => d.rating).sort((x, y) => RANK_ORDER.indexOf(x) - RANK_ORDER.indexOf(y))[0];
+    const bestRating = { SA: 'Songs will be sung of this day', AA: 'Bards will brawl over who tells it first', A: 'The realm takes notice', B: 'A fair fight, fairly won', C: 'Bloodied, but the road goes on', D: 'The healers will be busy', E: 'You limp on, barely standing', F: 'Somehow, still breathing' }[best] || '';
     const rateHtml = (d) => `<div class="kca-rate" data-p="${d.p}"><small>RATING</small><div class="well">${forge(d.rating, { metal: RATE_METAL[d.rating] || 'copper', track: 6, glint: d.rating === 'SA' || d.rating === 'AA' ? 1.6 : false })}</div></div>`;
     const cols = data.map((d) => `<div class="kca-tcol" data-p="${d.p}"><h5>${forge(`${d.p + 1}P · ${(rec.players[d.p].hero || '').toUpperCase()}`, { metal: d.p ? 'p2' : 'p1', track: 10 })}</h5><div class="kca-tbody"><div class="rws">
       ${d.rows.map((r) => `<div class="kca-trow${r.info ? ' info' : ''}"><span>${r.k}</span><b>${r.bonus ? '+' : ''}${fmt(r.v)}</b></div>`).join('')}
       <div class="kca-trow total"><span>Bonus</span><b class="tot">0</b></div></div>${rateHtml(d)}</div></div>`).join('');
-    const an = rec ? (arcadeStageNumber(ui.game, rec.id) ?? rec.num) : null;
     const kicker = an ? `STAGE ${an}` : 'STAGE';
     const p = panel(`<div class="hd"><div class="k">${forge(kicker, { metal: 'bronze', track: 20 })}</div><div class="m">${forge('STAGE CLEAR', { metal: 'gold', track: 14, glint: 2.6 })}</div></div>${rule({ width: 700 })}
       <div class="kca-tcols" style="grid-template-columns:repeat(${Math.max(1, data.length)},1fr)">${cols}</div>
-      <div class="kca-rrule"><div>Rating starts at 70 pts · each death −22 (about two ranks) · damage taken −1 per 3.5 (max −40) · untouched +12</div>
-        <div>Speed +1 per 8 s under par (max +14) · best combo +1 per 3 hits (max +10) · clean screens +3 each (max +10)</div>
-        <div class="cl">Class by points: SA 96 · AA 86 · A 75 · B 62 · C 50 · D 38 · E 25</div></div>`);
+      <div class="kca-rrule"><div class="saga">${SAGA[an] || SAGA.default}</div><div class="cl">${bestRating}</div></div>`);
     if (data.length > 1) p.classList.add('duo');
     const c = h('<div class="kca-center"></div>'); c.appendChild(p); el.appendChild(c);
     const rows = data.map((d) => [...p.querySelectorAll(`.kca-tcol[data-p="${d.p}"] .kca-trow`)]);
@@ -50,7 +60,7 @@ export default {
       rows.forEach((rs) => rs.forEach((r, i) => r.classList.toggle('on', i < shown)));
       const k = Math.max(0, Math.min(1, (t - (nRows - 1) * T_ROW) / T_COUNT));
       data.forEach((d, i) => { tots[i].textContent = fmt(d.bonus * (1 - Math.pow(1 - k, 3))); });
-      if (k >= 1 && !stamped) { stamped = true; rates.forEach((r) => r.classList.add('on')); if (ui.game.audio) ui.game.audio.play('hit_heavy', { bus: 'ui', volume: 0.6 }); }
+      if (k >= 1 && !stamped) { stamped = true; rates.forEach((r) => r.classList.add('on')); p.querySelector('.kca-rrule').classList.add('on'); if (ui.game.audio) ui.game.audio.play('hit_heavy', { bus: 'ui', volume: 0.6 }); }
     };
     step();
     return {

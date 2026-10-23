@@ -1,0 +1,40 @@
+{
+ "seat": "muse",
+ "item": "ui-flow",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 8
+ },
+ "avg": 7.5,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Modern 2D skill menu; shipped indie polish."
+  },
+  "B": {
+   "score": 6,
+   "note": "Golden Axe arcade select; dated craft."
+  },
+  "C": {
+   "score": 8,
+   "note": "3D select diorama with cupped skeletal hands staging heroes; ambitious and readable, but vinyl/plastic hero materials, layered-sprite fire."
+  }
+ },
+ "blind_result": "ours (C) below A, above B",
+ "largest_gap": "Title Serpent Throne cobra heads still clip-art: flat glowing green eye discs with no orbital socket or lids, gums a flat red slab with floating white fang spikes, tongues flat red ribbons, necks bulk without a flattened cobra hood. Fixed = recessed eye orbits with lid ridges, eyes seated inside, a gum ridge with per-tooth sockets, tapered tongue volumes, each neck flared into a flat hood silhouette with a spectacle marking.",
+ "secondary_notes": [
+  "Ranking screen still prints the dev scoring formula; speak in the game's voice.",
+  "Select heroes read as vinyl toys (waxy skin highlights, smudged faces), Gorrim's axe floating off the grip.",
+  "Title witchfire braziers hard-edged stacked sprite planes with flat white cores."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/ui-flow-r11/crops/title_throne_2x.png",
+  "progress/qa/board-c2/ui-flow-r11/flow/11_ranking.png"
+ ]
+}

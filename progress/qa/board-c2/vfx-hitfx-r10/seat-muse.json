@@ -1,0 +1,40 @@
+{
+ "seat": "muse",
+ "item": "vfx-hitfx",
+ "round": 10,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.5,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Huge directional orange/white spike fan, most forceful."
+  },
+  "B": {
+   "score": 7,
+   "note": "Small yellow-core star + red floor ring; victim readable but burst small and low-energy."
+  },
+  "C": {
+   "score": 9,
+   "note": "Giant green-yellow slash arc."
+  }
+ },
+ "blind_result": "ours (B) below A and C",
+ "largest_gap": "Heavy shockwave reads as a magic bubble, not a ground impact: thin blue/purple concentric rings form a vertical dome a full character height above the fighters. Fixed: max 1-2 rings flattened to floor-hugging ellipses never above knee height, fading by ~150 ms, starburst dominant at frame 0.",
+ "secondary_notes": [
+  "Light contact vanishes at 400x225; scale frame-0/1 light star to ~1.5-2x torso width.",
+  "Magic fire motif still a soft round orange puff; rebuild in the hard-edged shard language.",
+  "Kick blows the thief out to a white-pink mass; bound exposure so the silhouette survives."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/vfx-hitfx-r10/brawl/heavy-contact-000ms.png",
+  "progress/qa/board-c2/vfx-hitfx-r10/light-400x225.png"
+ ]
+}

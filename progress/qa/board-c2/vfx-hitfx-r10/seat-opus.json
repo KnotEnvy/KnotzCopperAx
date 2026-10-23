@@ -1,0 +1,41 @@
+{
+ "seat": "opus",
+ "item": "vfx-hitfx",
+ "round": 10,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 6,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 5
+ },
+ "avg": 5.83,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Huge layered pixel burst; unmistakable forceful contact."
+  },
+  "B": {
+   "score": 5,
+   "note": "Small thin pale spike star at the blade tip, smaller than the torso, lost among the sword and crowd."
+  },
+  "C": {
+   "score": 9,
+   "note": "Bold graphic slash with speed streaks."
+  }
+ },
+ "blind_result": "Ours (B) below A (TMNT) and C (SoR4).",
+ "largest_gap": "Light contacts (the most frequent hit) went from a blown-white disc to an under-scaled thin pale spike star: ~0.5x torso width, hairline spikes, low-saturation yellow, the sword overlaps it, nothing lit on victim or floor; invisible at 400x225. Fixed: frames 0-1 light star ~1.5x torso width with 4-6 THICK wedge spikes along the swing, opaque hot-white core, saturated orange-red outline drawn over the blade, 1-2 frame warm light on chest and floor; visible at 400x225; smaller than heavy.",
+ "secondary_notes": [
+  "Thief contacts make the victim ghostly/translucent washed-out smear; kick shows only shards + red ring, no core star; camp hits don't read against the campfire.",
+  "Heavy now the best effect (large asymmetric stars, white centre, rings, victims readable), but a big blue/purple concentric dome around Brann competes and isn't explained.",
+  "Magic fire improved (real tongues); storm thicker but flat neon zigzag, no strike flash/ground light; stage-1 light motif as small as in the brawl."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/vfx-hitfx-r10/brawl/contact_3_light_1.png",
+  "progress/qa/board-c2/vfx-hitfx-r10/light-400x225.png",
+  "progress/qa/board-c2/vfx-hitfx-r10/kick/kick-final.png"
+ ]
+}

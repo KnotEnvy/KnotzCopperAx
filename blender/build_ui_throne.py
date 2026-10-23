@@ -149,6 +149,8 @@ def mathn(nt, op, a=None, b=None, clamp=False):
             continue
         if hasattr(v, 'outputs'):
             nt.links.new(v.outputs[0], m.inputs[i])
+        elif hasattr(v, 'links'):                     # a bare output socket
+            nt.links.new(v, m.inputs[i])
         else:
             m.inputs[i].default_value = v
     return m
@@ -273,7 +275,7 @@ def scale_shader(nt):
     sk = ramp(nt, [(0.0, (0.003, 0.012, 0.011, 1)), (0.55, (0.010, 0.042, 0.027, 1)), (1.0, (0.036, 0.085, 0.036, 1))])
     nt.links.new(tonef, sk.inputs['Fac'])
     shade = mix(nt, hr, (0.0015, 0.004, 0.003, 1), sk)                          # grooves dark, scale body = tone
-    pale = mix(nt, hr, (0.01, 0.01, 0.006, 1), mix(nt, wn.outputs['Value'], (0.20, 0.17, 0.09, 1), (0.34, 0.29, 0.15, 1)))
+    pale = mix(nt, hr, (0.006, 0.007, 0.004, 1), mix(nt, wn.outputs['Value'], (0.085, 0.085, 0.040, 1), (0.16, 0.15, 0.075, 1)))
     sp = N(nt, 'ShaderNodeSeparateColor')
     nt.links.new(col_attr.outputs['Color'], sp.inputs['Color'])
     fin = mix(nt, 0.0, shade, pale)
@@ -361,6 +363,138 @@ def flame_shader(nt):
     return m
 
 
+def eye_shader(nt):
+    """Cobra eye (C2 r11): a recessed glowing iris - hot yellow-green core falling off to a dark olive rim - with a vertical slit pupil."""
+    tc = N(nt, 'ShaderNodeTexCoord')
+    sep = N(nt, 'ShaderNodeSeparateXYZ')
+    nt.links.new(tc.outputs['Generated'], sep.inputs['Vector'])
+    lw = N(nt, 'ShaderNodeLayerWeight')
+    lw.inputs['Blend'].default_value = 0.5
+    rr = ramp(nt, [(0.0, (0.02, 0.07, 0.01, 1)), (0.35, (0.10, 0.45, 0.03, 1)), (0.75, (0.60, 1.0, 0.12, 1)), (1.0, (1.0, 0.95, 0.35, 1))])
+    nt.links.new(lw.outputs['Facing'], rr.inputs['Fac'])
+    dx = mathn(nt, 'ABSOLUTE', mathn(nt, 'SUBTRACT', sep.outputs['X'], 0.5))
+    dy = mathn(nt, 'ABSOLUTE', mathn(nt, 'SUBTRACT', sep.outputs['Y'], 0.5))
+    slit = ramp(nt, [(0.06, (0, 0, 0, 1)), (0.12, (1, 1, 1, 1))])             # 0 inside the slit
+    sx_ = mathn(nt, 'ADD', dx, mathn(nt, 'MULTIPLY', dy, 0.18))
+    nt.links.new(sx_.outputs[0], slit.inputs['Fac'])
+    e = N(nt, 'ShaderNodeEmission')
+    e.inputs['Strength'].default_value = 4.2
+    col = mix(nt, slit, (0.0, 0.0, 0.0, 1), rr)
+    nt.links.new(col.outputs[2], e.inputs['Color'])
+    return e
+
+
+def mouth_shader(nt):
+    """Mouth lining: wet crimson-pink flesh with transverse palate ridges and fine veins, going black toward the throat."""
+    tc = N(nt, 'ShaderNodeTexCoord')
+    sep = N(nt, 'ShaderNodeSeparateXYZ')
+    nt.links.new(tc.outputs['Generated'], sep.inputs['Vector'])
+    w = N(nt, 'ShaderNodeTexWave', wave_type='BANDS')
+    w.inputs['Scale'].default_value = 9
+    w.inputs['Distortion'].default_value = 3.0
+    nt.links.new(tc.outputs['Object'], w.inputs['Vector'])
+    vn = noise_tex(nt, tc.outputs['Object'], 22.0, 5, 0.6)
+    base = ramp(nt, [(0.2, (0.20, 0.012, 0.02, 1)), (0.6, (0.50, 0.05, 0.06, 1)), (0.9, (0.62, 0.20, 0.17, 1))])
+    nt.links.new(vn.outputs['Fac'], base.inputs['Fac'])
+    ridge = mix(nt, w.outputs['Fac'], (1.0, 1.0, 1.0, 1), (0.55, 0.55, 0.55, 1))
+    col = mix(nt, 0.55, base, (0.0, 0.0, 0.0, 1))
+    fadeb = ramp(nt, [(0.05, (0.0, 0.0, 0.0, 1)), (0.7, (1.0, 1.0, 1.0, 1))])             # darker toward the back of the throat
+    nt.links.new(sep.outputs['Z'], fadeb.inputs['Fac'])
+    dark = mix(nt, fadeb, (0.004, 0.0, 0.002, 1), base)
+    b = principled(nt, rough=0.24, spec=0.6)
+    b.inputs['Coat Weight'].default_value = 0.5
+    b.inputs['Coat Roughness'].default_value = 0.12
+    nt.links.new(dark.outputs[2], b.inputs['Base Color'])
+    bump = N(nt, 'ShaderNodeBump')
+    bump.inputs['Strength'].default_value = 0.7
+    bump.inputs['Distance'].default_value = 0.05
+    hh = mathn(nt, 'ADD', mathn(nt, 'MULTIPLY', w.outputs['Fac'], 0.6), mathn(nt, 'MULTIPLY', vn.outputs['Fac'], 0.4))
+    nt.links.new(hh.outputs[0], bump.inputs['Height'])
+    nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
+    return b
+
+
+def fang_shader(nt):
+    """Fang / tooth: stained amber-brown at the gum, bone ivory toward the tip (vertex 'Col'.R = 0 root .. 1 tip), glossy with streaks."""
+    col_attr = N(nt, 'ShaderNodeAttribute', attribute_name='Col', attribute_type='GEOMETRY')
+    sp = N(nt, 'ShaderNodeSeparateColor')
+    nt.links.new(col_attr.outputs['Color'], sp.inputs['Color'])
+    tc = N(nt, 'ShaderNodeTexCoord')
+    n = noise_tex(nt, tc.outputs['Object'], 40.0, 4, 0.6)
+    r = ramp(nt, [(0.0, (0.22, 0.12, 0.04, 1)), (0.45, (0.62, 0.50, 0.30, 1)), (1.0, (0.92, 0.88, 0.72, 1))])
+    nt.links.new(sp.outputs['Red'], r.inputs['Fac'])
+    col = mix(nt, mathn(nt, 'MULTIPLY', n, 0.25), r, (0.15, 0.10, 0.05, 1))
+    b = principled(nt, rough=0.3, spec=0.6)
+    b.inputs['Coat Weight'].default_value = 0.4
+    nt.links.new(col.outputs[2], b.inputs['Base Color'])
+    bump = N(nt, 'ShaderNodeBump')
+    bump.inputs['Strength'].default_value = 0.3
+    bump.inputs['Distance'].default_value = 0.01
+    nt.links.new(n.outputs['Fac'], bump.inputs['Height'])
+    nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
+    return b
+
+
+def tongue_shader(nt):
+    col_attr = N(nt, 'ShaderNodeAttribute', attribute_name='Col', attribute_type='GEOMETRY')
+    sp = N(nt, 'ShaderNodeSeparateColor')
+    nt.links.new(col_attr.outputs['Color'], sp.inputs['Color'])
+    tc = N(nt, 'ShaderNodeTexCoord')
+    n = noise_tex(nt, tc.outputs['Object'], 60.0, 4, 0.6)
+    r = ramp(nt, [(0.0, (0.28, 0.012, 0.02, 1)), (0.7, (0.55, 0.035, 0.05, 1)), (1.0, (0.72, 0.09, 0.10, 1))])
+    nt.links.new(sp.outputs['Red'], r.inputs['Fac'])
+    col = mix(nt, mathn(nt, 'MULTIPLY', n, 0.3), r, (0.12, 0.005, 0.01, 1))
+    b = principled(nt, rough=0.30, spec=0.6)
+    b.inputs['Coat Weight'].default_value = 0.45
+    b.inputs['Coat Roughness'].default_value = 0.15
+    nt.links.new(col.outputs[2], b.inputs['Base Color'])
+    bump = N(nt, 'ShaderNodeBump')
+    bump.inputs['Strength'].default_value = 0.35
+    bump.inputs['Distance'].default_value = 0.01
+    nt.links.new(n.outputs['Fac'], bump.inputs['Height'])
+    nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
+    return b
+
+
+def flame_sheet_shader(nt, hot=0.0):
+    """Witchfire tongue sheet (UV x across, y up): streaky turbulent alpha, soft side + tip falloff, hot pale-green base -> saturated green -> dark tip."""
+    uv = N(nt, 'ShaderNodeUVMap', uv_map='UV')
+    sep = N(nt, 'ShaderNodeSeparateXYZ')
+    nt.links.new(uv.outputs['UV'], sep.inputs['Vector'])
+    X, Yv = sep.outputs['X'], sep.outputs['Y']
+    cmb = N(nt, 'ShaderNodeCombineXYZ')
+    nt.links.new(mathn(nt, 'MULTIPLY', X, 5.0).outputs[0], cmb.inputs['X'])
+    nt.links.new(mathn(nt, 'MULTIPLY', Yv, 1.4).outputs[0], cmb.inputs['Y'])
+    cmb.inputs['Z'].default_value = 3.3
+    nz = N(nt, 'ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = 1.8
+    nz.inputs['Detail'].default_value = 5.0
+    nz.inputs['Roughness'].default_value = 0.62
+    nt.links.new(cmb.outputs[0], nz.inputs['Vector'])
+    edge = mathn(nt, 'SUBTRACT', 1.0, mathn(nt, 'MULTIPLY', mathn(nt, 'ABSOLUTE', mathn(nt, 'SUBTRACT', mathn(nt, 'MULTIPLY', X, 2.0), 1.0)), 1.0))
+    ed = ramp(nt, [(0.0, (0, 0, 0, 1)), (0.55, (1, 1, 1, 1))])
+    nt.links.new(edge.outputs[0], ed.inputs['Fac'])
+    tip = ramp(nt, [(0.0, (1, 1, 1, 1)), (0.55, (0.8, 0.8, 0.8, 1)), (1.0, (0, 0, 0, 1))])
+    nt.links.new(Yv, tip.inputs['Fac'])
+    base_ = mathn(nt, 'MULTIPLY', ed, tip)
+    # turbulence eats the edges / tip: alpha = clamp((base - 0.55*noise + 0.15) * 2.4)
+    a0 = mathn(nt, 'SUBTRACT', base_, mathn(nt, 'MULTIPLY', nz, 0.80))
+    a1 = mathn(nt, 'MULTIPLY', mathn(nt, 'ADD', a0, 0.28), 2.4, clamp=True)
+    col = ramp(nt, [(0.0, (1.0, 1.0, 0.70, 1) if hot else (0.80, 1.0, 0.45, 1)), (0.18, (0.45, 1.0, 0.18, 1)), (0.55, (0.08, 0.85, 0.06, 1)), (1.0, (0.01, 0.30, 0.03, 1))])
+    # inner streaks: brighter / dimmer filaments rising along the tongue, so it reads as layered fire, not a flat green card
+    nt.links.new(Yv, col.inputs['Fac'])
+    e = N(nt, 'ShaderNodeEmission')
+    stk = mathn(nt, 'ADD', 0.45, mathn(nt, 'MULTIPLY', nz, 1.5))
+    nt.links.new(mathn(nt, 'MULTIPLY', stk, 2.4 if not hot else 4.5).outputs[0], e.inputs['Strength'])
+    nt.links.new(col.outputs[0], e.inputs['Color'])
+    t = N(nt, 'ShaderNodeBsdfTransparent')
+    m = N(nt, 'ShaderNodeMixShader')
+    nt.links.new(a1.outputs[0], m.inputs[0])
+    nt.links.new(t.outputs[0], m.inputs[1])
+    nt.links.new(e.outputs[0], m.inputs[2])
+    return m
+
+
 M = {
     'stone': mk_mat('stone', lambda nt: stone_shader(nt)),
     'stone_b': mk_mat('stone_b', lambda nt: stone_shader(nt, tint=(1.15, 1.0, 0.9), moss=1.0)),
@@ -372,11 +506,13 @@ M = {
     'iron': mk_mat('iron', lambda nt: metal_shader(nt, (0.10, 0.10, 0.12, 1), 0.5)),
     'cloth': mk_mat('cloth', cloth_shader),
     'wood': mk_mat('wood', lambda nt: principled(nt, (0.06, 0.035, 0.02, 1), 0.7, 0.0, 0.3)),
-    'eye': mk_mat('eye', lambda nt: emit_shader(nt, (0.35, 1.0, 0.10, 1), 5.0)),
-    'mouth': mk_mat('mouth', lambda nt: principled(nt, (0.30, 0.01, 0.015, 1), 0.5, 0.0, 0.3)),
-    'tongue': mk_mat('tongue', lambda nt: principled(nt, (0.55, 0.03, 0.03, 1), 0.4, 0.0, 0.3)),
-    'fang': mk_mat('fang', lambda nt: principled(nt, (0.85, 0.80, 0.62, 1), 0.3, 0.0, 0.5)),
+    'eye': mk_mat('eye', eye_shader),
+    'mouth': mk_mat('mouth', mouth_shader),
+    'tongue': mk_mat('tongue', tongue_shader),
+    'fang': mk_mat('fang', fang_shader),
     'flame': mk_mat('flame', flame_shader),
+    'flame_sheet': mk_mat('flame_sheet', lambda nt: flame_sheet_shader(nt)),
+    'flame_hot': mk_mat('flame_hot', lambda nt: flame_sheet_shader(nt, hot=1.0)),
     'rune': mk_mat('rune', lambda nt: emit_shader(nt, (0.2, 1.0, 0.15, 1), 0.32)),
     'ember': mk_mat('ember', lambda nt: emit_shader(nt, (1.0, 0.45, 0.10, 1), 6.0)),
 }
@@ -567,8 +703,10 @@ def sweep(name, P, A, B, mat, seg=28, wref=None, wref_from=1e9, cap_start=True, 
     th = np.linspace(0, 2 * np.pi, seg + 1)
     ct, st = np.cos(th), np.sin(th)
     V = P[:, None, :] + (A[:, None, None] * ct[None, :, None]) * Bw[:, None, :] + (B[:, None, None] * st[None, :, None]) * Bd[:, None, :]
+    nrm_t = (ct[None, :, None] / A[:, None, None]) * Bw[:, None, :] + (st[None, :, None] / B[:, None, None]) * Bd[:, None, :]
+    nrm_t /= np.linalg.norm(nrm_t, axis=2, keepdims=True) + 1e-9               # true ellipse surface normal (the radial vector of a thin hood is ~parallel to its face)
     if offset_fn is not None:
-        V = offset_fn(V, s)
+        V = offset_fn(V, s, nrm_t)
     # uvs: around-count follows the local circumference so scales keep a constant size
     circ = 2 * np.pi * np.sqrt((A ** 2 + B ** 2) / 2)
     cs = np.maximum(np.round(circ / (0.17 * scale_u)), 3.0)
@@ -608,16 +746,14 @@ def sweep(name, P, A, B, mat, seg=28, wref=None, wref_from=1e9, cap_start=True, 
     NEXTRA = len(extra_v)
     if pale is not None:
         # pale(f, nx, ny, nz) -> 0..1 ; normal approx from ring geometry
-        nrm = (V - P[:, None, :])
-        nrm /= np.linalg.norm(nrm, axis=2, keepdims=True) + 1e-9
-        col[..., 0] = pale(s / s[-1], nrm)
+        col[..., 0] = pale(s / s[-1], nrm_t)
     flat = np.concatenate([col.reshape(-1, 4), np.tile(np.array([[0, 0, 0, 1]], np.float32), (NEXTRA, 1))]) if NEXTRA else col.reshape(-1, 4)
     ca.data.foreach_set('color', flat.reshape(-1))
     me.shade_smooth()
     me.materials.append(mat)
     ob = link(bpy.data.objects.new(name, me))
     # end caps (closed with a fan to the ring centre)
-    return ob, (T, Bw, Bd, s)
+    return ob, (T, Bw, Bd, s, V, nrm_t)
 
 
 # ================================================================================================ the scene
@@ -744,58 +880,131 @@ for xx in (-1.35, 1.35):
 for zz in (2.9, 7.55):
     box(f'inlay{zz}', (0, BACK_Y - 0.72, DAIS_TOP + zz), (3.2, 0.08, 0.14), M['gold'], bevel=0.02, chip=0.0, step=0.6)
 
-# ---- copper axe relic on the seat (head up on the right of the cushion), glowing faintly
+# ---- copper axe relic (C2 r11): the Heroes team's real hero weapon (public/assets/models/weapon_copperax.glb - copper cheeks, teal rune
+# knotwork, brass bands) imported into the scene and laid across the seat, head up-right, broad cheek to the camera.
 def axe():
-    haft = [(-2.4, CY - 0.9, DAIS_TOP + 2.40), (1.3, CY - 0.8, DAIS_TOP + 3.55)]
-    a, b = Vector(haft[0]), Vector(haft[1])
-    mid = (a + b) / 2
-    ln = (b - a).length
-    d = (b - a).normalized()
-    bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, segments=14, radius1=0.085, radius2=0.075, depth=ln)
-    ob = obj_from_bm('haft', bm, M['wood'])
-    ob.location = mid
-    ob.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
-    # leather grip bands + pommel
-    for t in np.linspace(-0.45, -0.12, 5):
-        bmx = bmesh.new()
-        bmesh.ops.create_cone(bmx, cap_ends=True, segments=14, radius1=0.1, radius2=0.1, depth=0.07)
-        o2 = obj_from_bm('band', bmx, M['gold'])
-        o2.location = a + d * (ln * (0.5 + t))
-        o2.rotation_euler = ob.rotation_euler
-    # axe head: bearded crescent profile in the (along haft, perpendicular) plane, extruded
-    prof = [(0.00, 0.10), (0.12, 0.30), (0.28, 0.62), (0.42, 0.98), (0.56, 1.18), (0.66, 1.0), (0.72, 0.50), (0.72, 0.12),
-            (0.72, -0.12), (0.72, -0.50), (0.66, -0.95), (0.56, -1.12), (0.40, -1.02), (0.30, -0.70), (0.16, -0.40), (0.0, -0.10)]
-    perp = Vector((0, 0.0, 1.0))
-    side = d.cross(perp).normalized()
-    up = side.cross(d).normalized()
-    base_pt = a + d * (ln * 0.74)
-    bm = bmesh.new()
-    top, bot = [], []
-    for (u, v_) in prof:
-        # blade lies in the plane (d, up); thickness along side
-        p = base_pt + d * (u * 1.10 - 0.2) + up * (v_ * 1.10)
-        top.append(bm.verts.new(p + side * 0.07))
-        bot.append(bm.verts.new(p - side * 0.07))
-    bm.faces.new(top)
-    bm.faces.new(bot[::-1])
-    for i in range(len(prof)):
-        j = (i + 1) % len(prof)
-        bm.faces.new((top[i], bot[i], bot[j], top[j]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    bm.edges.ensure_lookup_table()
-    bmesh.ops.bevel(bm, geom=[e for e in bm.edges if len(e.link_faces) == 2], offset=0.012, segments=1, affect='EDGES')
-    obj_from_bm('axehead', bm, M['axe'], smooth=False)
-    # spike
-    bmx = bmesh.new()
-    bmesh.ops.create_cone(bmx, cap_ends=True, segments=8, radius1=0.09, radius2=0.0, depth=0.5)
-    o3 = obj_from_bm('spike', bmx, M['axe'])
-    o3.location = a + d * (ln * 0.97 + 0.2)
-    o3.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
-    return base_pt
+    from mathutils import Matrix
+    GLB = os.path.join(ROOT, 'public', 'assets', 'models', 'weapon_copperax.glb')
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=GLB)
+    new = [o for o in bpy.data.objects if o not in before]
+    meshes = [o for o in new if o.type == 'MESH']
+    assert meshes, 'copper ax glb has no mesh'
+    root = meshes[0]
+    bpy.context.view_layer.update()
+    edge_pt = None
+    for o in new:
+        if o.name.startswith('bit_edge'):
+            edge_pt = o.matrix_world.translation.copy()
+    # flatten the importer's axis conversion into the mesh so local axes == world axes of the imported pose
+    for o in new:
+        o.select_set(False)
+    for o in new:
+        if o is not root and o.type != 'MESH':
+            bpy.data.objects.remove(o, do_unlink=True)
+    bpy.ops.object.select_all(action='DESELECT')
+    root.select_set(True)
+    bpy.context.view_layer.objects.active = root
+    root.parent = None
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    me = root.data
+    co = np.array([v.co[:] for v in me.vertices], np.float64)
+    lo, hi = co.min(0), co.max(0)
+    ext = hi - lo
+    ax_h = int(np.argmax(ext))                                     # haft axis
+    rest = [i for i in range(3) if i != ax_h]
+    ax_e = rest[int(np.argmax(ext[rest]))]                         # blade-width axis
+    ax_t = [i for i in rest if i != ax_e][0]                       # cheek thickness axis
+    ctr = (lo + hi) / 2
+    # sign of the haft axis: the head (heavier end) is on the side with more vertices spread along the edge axis
+    wide = np.abs(co[:, ax_e] - ctr[ax_e]) > ext[ax_e] * 0.25
+    h_pos = co[wide, ax_h].mean() - ctr[ax_h]
+    sg_h = 1.0 if h_pos >= 0 else -1.0
+    # sign of the edge axis: where the bit edge empty was, else toward the larger lobe
+    if edge_pt is not None:
+        sg_e = 1.0 if (edge_pt[ax_e] - ctr[ax_e]) >= 0 else -1.0
+    else:
+        sg_e = 1.0 if abs(co[:, ax_e].max() - ctr[ax_e]) >= abs(co[:, ax_e].min() - ctr[ax_e]) else -1.0
+    LOG('axe glb ext', ext.round(3), 'axes h/e/t', ax_h, ax_e, ax_t, 'signs', sg_h, sg_e, 'tris', len(me.polygons))
+    lh = Vector((0.0, 0.0, 0.0)); lh[ax_h] = sg_h
+    le = Vector((0.0, 0.0, 0.0)); le[ax_e] = sg_e
+    lt = lh.cross(le)
+    alpha = math.radians(17.0)
+    d = Vector((math.cos(alpha), 0.0, math.sin(alpha)))            # haft direction in the scene
+    e = Vector((-math.sin(alpha), 0.0, math.cos(alpha)))           # edge points up (and a little left, away from the head)
+    t = d.cross(e)
+    Lm = Matrix((lh, le, lt)).transposed()                         # columns = local basis
+    Wm = Matrix((d, e, t)).transposed()
+    R = Matrix.Rotation(math.radians(15.0), 3, e) @ Wm @ Lm.inverted()          # cheek turned ~15 deg toward the green brazier so the metal catches its light
+    SC = 3.5
+    pommel_l = Vector(ctr)
+    pommel_l[ax_h] = lo[ax_h] if sg_h > 0 else hi[ax_h]
+    a_pt = Vector((-2.65, CY - 0.55, DAIS_TOP + 2.50))              # pommel rests on the cushion's left
+    root.rotation_mode = 'XYZ'                                       # the glTF importer leaves quaternion mode
+    root.rotation_euler = R.to_euler()
+    root.scale = (SC, SC, SC)
+    root.location = a_pt - (R @ pommel_l) * SC
+    bpy.context.view_layer.update()
+    # glow the knotwork a little more (it is small at title scale) and make the cheeks catch light
+    for slot in root.material_slots:
+        nt_ = slot.material.node_tree
+        for n_ in nt_.nodes:
+            if n_.type == 'BSDF_PRINCIPLED':
+                for sock, op, val in (('Metallic', 'MAXIMUM', 0.86), ('Roughness', 'MINIMUM', 0.42)):
+                    inp = n_.inputs[sock]
+                    mn = nt_.nodes.new('ShaderNodeMath')
+                    mn.operation = op
+                    mn.inputs[1].default_value = val
+                    if inp.links:
+                        src = inp.links[0].from_socket
+                        nt_.links.new(src, mn.inputs[0])
+                    else:
+                        mn.inputs[0].default_value = inp.default_value
+                    nt_.links.new(mn.outputs[0], inp)
+                for k_ in ('Emission Strength',):
+                    if k_ in n_.inputs:
+                        n_.inputs[k_].default_value = 1.5
+    head_c = ctr.copy()
+    head_c[ax_h] = ctr[ax_h] + sg_h * ext[ax_h] * 0.30
+    head_world = root.matrix_world @ Vector(tuple(head_c))
+    LOG('axe head at', tuple(round(x, 2) for x in head_world))
+    return head_world
 
 
 AXE_HEAD = axe()
+
+def flame_sheet(name, base, H, W, yaw, lean, seed, mat, nu=10, nv=26):
+    """One teardrop tongue as a gently cupped, S-curved sheet standing on `base`, turned by `yaw` about the vertical (0 = broad face to the camera)."""
+    r_ = np.random.RandomState(seed)
+    ph = r_.uniform(0, 6.28)
+    xs = np.linspace(-1, 1, nu + 1)[:, None]
+    v = np.linspace(0, 1, nv + 1)[None, :]
+    w = W * (0.45 + 0.55 * np.sin(np.pi * np.minimum(1.0, v * 1.5 + 0.05))) * (1 - v) ** 0.5
+    cx = lean * H * v ** 2 + 0.10 * H * np.sin(v * 5.3 + ph) * v
+    cy = 0.16 * H * np.sin(v * 3.1 + ph * 0.7) * v
+    X = cx + xs * w
+    Yd = cy + 0.22 * W * xs ** 2 * (1 - v)                        # cup toward the viewer
+    Z = v * H + 0.0 * xs
+    Xr = X * math.cos(yaw) - Yd * math.sin(yaw)
+    Yr = X * math.sin(yaw) + Yd * math.cos(yaw)
+    P3 = np.stack([Xr + base[0], Yr + base[1], Z + base[2]], -1)   # (nu+1, nv+1, 3)
+    verts = P3.reshape(-1, 3)
+    faces = [(i * (nv + 1) + j, (i + 1) * (nv + 1) + j, (i + 1) * (nv + 1) + j + 1, i * (nv + 1) + j + 1) for i in range(nu) for j in range(nv)]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(q) for q in verts], [], faces)
+    me.update()
+    uvl = me.uv_layers.new(name='UV')
+    U = np.broadcast_to((xs + 1) / 2, (nu + 1, nv + 1)).reshape(-1)
+    Vv = np.broadcast_to(v, (nu + 1, nv + 1)).reshape(-1)
+    uvs = np.stack([U, Vv], 1)
+    loop_v = np.array([l.vertex_index for l in me.loops])
+    uvl.data.foreach_set('uv', uvs[loop_v].ravel())
+    me.shade_smooth()
+    me.materials.append(mat)
+    ob = link(bpy.data.objects.new(name, me))
+    ob.visible_shadow = False
+    return ob
+
 
 # ---- braziers (stone pedestal, bowl, green witchfire)
 BR = [(-6.6, -1.4), (6.6, -1.4)]
@@ -808,26 +1017,24 @@ for k, (bx, by) in enumerate(BR):
         lathe(f'band{k}{zz}', [(0.66 if zz < 2 else 0.95, 0), (0.7 if zz < 2 else 1.0, 0.08)], M['iron'], seg=36, center=(bx, by, DAIS_TOP - 1.4 + zz))
     # embers heap
     rock(f'embers{k}', (bx, by, DAIS_TOP - 1.4 + 2.78), 0.95, M['ember'], (1, 1, 0.35), seed=k + 3, amp=0.3)
-    # flame tongues
-    for t in range(0):
-        ang = rs.uniform(0, 6.283)
-        rad = rs.uniform(0.0, 0.85) * (1 if t > 0 else 0)
-        h = rs.uniform(1.4, 3.1) if t > 0 else 3.8
-        w = rs.uniform(0.32, 0.55)
-        bm = bmesh.new()
-        bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=14, radius=1.0)
-        lean = Vector((rs.uniform(-0.3, 0.3), rs.uniform(-0.3, 0.3), 0)) * h
-        for v in bm.verts:
-            z = (v.co.z + 1) / 2
-            taper = (1 - z) ** 0.7 * (0.6 + 0.4 * math.sin(math.pi * min(1, z * 1.15)))
-            wob = 1 + 0.25 * mnoise.noise(Vector((v.co.x * 2 + t * 5, v.co.y * 2, z * 3)))
-            v.co = Vector((v.co.x * w * taper * wob + lean.x * z * z, v.co.y * w * taper * wob + lean.y * z * z, z * h))
-        ob = obj_from_bm(f'flame{k}_{t}', bm, M['flame'])
-        ob.location = (bx + rad * math.cos(ang), by + rad * math.sin(ang), DAIS_TOP - 1.4 + 2.9)
-        ob.visible_shadow = False
+    # witchfire (C2 r11): layered, camera-facing-ish translucent tongue sheets at different yaws / radial offsets / heights (real depth: the
+    # coils and bowl rim pass in front of / behind them, they light the stone), a hot pale core and two thin wisps - not flat painted cards
+    fr_ = np.random.RandomState(100 + k)
+    zf = DAIS_TOP - 1.4 + 2.85
+    YAWS = [-76, -58, -40, -24, -9, 6, 20, 36, 52, 70, 100, -104, -88, 84]
+    for t, yaw in enumerate(YAWS):
+        H_ = fr_.uniform(1.7, 4.2) * (1.15 if t == 5 else 1.0)
+        W_ = fr_.uniform(0.38, 0.92)
+        ang = fr_.uniform(0, 6.283)
+        rad_ = fr_.uniform(0.0, 0.62)
+        flame_sheet(f'flame{k}_{t}', (bx + rad_ * math.cos(ang), by + rad_ * math.sin(ang), zf), H_, W_, math.radians(yaw + fr_.uniform(-8, 8)),
+                    fr_.uniform(-0.45, 0.45), 40 * k + t, M['flame_sheet'])
+    for t, yaw in enumerate([-30, 8, 40]):
+        flame_sheet(f'flamehot{k}_{t}', (bx + fr_.uniform(-.2, .2), by + fr_.uniform(-.2, .2), zf - 0.05), fr_.uniform(1.0, 1.7), fr_.uniform(0.38, 0.55),
+                    math.radians(yaw), fr_.uniform(-0.2, 0.2), 90 + 10 * k + t, M['flame_hot'])
     ln_ = bpy.data.lights.new(f'green{k}', 'POINT')
     ln_.color = (0.20, 1.0, 0.12)
-    ln_.energy = 900.0
+    ln_.energy = 1000.0
     ln_.shadow_soft_size = 0.8
     lo = link(bpy.data.objects.new(f'green{k}', ln_))
     lo.location = (bx, by - 0.2, DAIS_TOP - 1.4 + 4.0)
@@ -837,9 +1044,37 @@ FR = 1.0
 PSI = math.radians(24)
 
 
+def smooth01(x):
+    x = np.clip(x, 0.0, 1.0)
+    return x * x * (3 - 2 * x)
+
+
+def basis_obj(ob, ex, ez, scale):
+    """Orient an object so local X -> ex (projected perpendicular to ez), local Z -> ez, and scale it (sx, sy, sz)."""
+    from mathutils import Matrix
+    ez = Vector(ez).normalized()
+    ex = Vector(ex) - ez * Vector(ex).dot(ez)
+    ex.normalize()
+    ey = ez.cross(ex)
+    M3 = Matrix((ex, ey, ez)).transposed()
+    ob.rotation_euler = M3.to_euler()
+    ob.scale = scale
+    return ob
+
+
+def ellipsoid(name, center, ex, ez, radii, mat, u=16, v=10):
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=u, v_segments=v, radius=1.0)
+    ob = obj_from_bm(name, bm, mat)
+    ob.location = tuple(center)
+    return basis_obj(ob, ex, ez, radii)
+
+
 def cobra(sg, seed, name):
     """One colossal cobra, mirrored by sg (+1 right / -1 left): tail climbs the stairs, coils twice round the dais corner, trunk rises
-    along the back's flank, hood flares over the throne, head leans toward the camera with the jaw open."""
+    along the back's flank, a broad RIBBED HOOD flares behind the head (C2 r11), and a sculpted skull - brow ridges, deep eye sockets with a
+    glowing iris, nostril pits, temple glands, a lined mouth with palate ridges, teeth, curved fangs on gum boots, a thick forked tongue."""
+    HS = 1.22                                  # head scale (the skull was small beside the hood)
     r_ = np.random.RandomState(seed)
     cx, cy = 5.1, CY - 0.3
     pts = []
@@ -859,120 +1094,180 @@ def cobra(sg, seed, name):
     pts += [(sg * 4.25, BACK_Y - 1.2, 7.3), (sg * 4.05, BACK_Y - 1.5, 8.4), (sg * 3.95, BACK_Y - 1.7, 9.5), (sg * 3.95, BACK_Y - 1.8, 10.6),
             (sg * 3.95, BACK_Y - 1.7, 11.7)]
     P = catmull(pts, 12)
-    # head forward bend
-    hx = sg * 3.95
     top = P[-1]
-    hood_end = top + np.array([0, 0.0, 0.0])
-    P = np.vstack([P, catmull([top, top + np.array([sg * 0.35, -0.45, 0.70]), top + np.array([sg * 0.95, -1.15, 0.70]), top + np.array([sg * 1.85, -2.05, 0.25])], 10)[1:]])
+    P = np.vstack([P, catmull([top, top + np.array([sg * 0.35, -0.45, 0.70]), top + np.array([sg * 0.95, -1.15, 0.70]) * (1 + 0.5 * (HS - 1)), top + np.array([sg * 1.85, -2.05, 0.25]) * HS], 10)[1:]])
     n = len(P)
     seglen = np.linalg.norm(np.diff(P, axis=0), axis=1)
     s = np.concatenate([[0], np.cumsum(seglen)])
     S_total = s[-1]
     s_top = s[len(catmull(pts, 12)) - 1]
-    s_hood0 = s_top - 4.6
-    s_hood1 = s_top - 0.35
-    f = s / S_total
+    s_hood0 = s_top - 5.1
+    s_hood1 = s_top - 0.70
+    HOOD_W = 2.45
     A = np.zeros(n)
     Bd = np.zeros(n)
     for i in range(n):
         si = s[i]
-        # body radius profile: tail thin -> belly thick -> trunk
         u = si / (s_top)
         r = 0.30 + 0.48 * np.clip(u / 0.2, 0, 1) ** 0.7
         r *= 1.0 + 0.04 * math.sin(si * 3.1)
         r = r * (1 - 0.30 * np.clip((u - 0.72) / 0.28, 0, 1))
         a_, b_ = r, r
         if si > s_hood0 - 0.01:
-            # hood: smooth rise then rounded top, depth stays thin
+            # hood: a broad shield that opens out from the trunk (rise), with a rounded crown; depth stays thin (a membrane, not a bulge)
             q = np.clip((si - s_hood0) / (s_hood1 - s_hood0), 0, 1.2)
-            rise = np.clip(q / 0.84, 0, 1)
-            rise = rise ** 1.15 * (3 - 2 * rise) * 0.5 + rise * 0.5
-            fall = math.sqrt(max(0.0, 1 - ((max(q, 0.84) - 0.84) / 0.16) ** 2)) if q < 1.0 else 0.0
-            flare = rise * (fall if q > 0.84 else 1.0)
-            a_ = r + (2.0 - r) * flare
-            b_ = r * (1 - 0.5 * flare) + 0.12
+            rise = np.clip(q / 0.80, 0, 1)
+            rise = rise ** 1.25 * (3 - 2 * rise) * 0.55 + rise * 0.45
+            fall = math.sqrt(max(0.0, 1 - ((max(q, 0.80) - 0.80) / 0.20) ** 2)) if q < 1.0 else 0.0
+            flare = rise * (fall if q > 0.80 else 1.0)
+            a_ = r + (HOOD_W - r) * flare
+            b_ = r * (1 - 0.62 * flare) + 0.10
         if si > s_top - 0.05:
             # head: wedge, width tapering to the snout, height flattening
             h_ = np.clip((si - s_top + 0.05) / (S_total - s_top + 0.05), 0, 1)
-            a_ = 1.20 * (1 - 0.52 * h_ ** 0.9) * (0.7 + 0.3 * min(1, h_ * 8))
-            b_ = 0.72 * (1 - 0.50 * h_ ** 0.9) * (0.6 + 0.4 * min(1, h_ * 8))
-        if si > S_total - 0.12:
-            a_ *= 0.4
-            b_ *= 0.4
+            a_ = 1.30 * HS * (1 - 0.50 * h_ ** 0.9) * (0.7 + 0.3 * min(1, h_ * 8))
+            b_ = 0.80 * HS * (1 - 0.50 * h_ ** 0.9) * (0.6 + 0.4 * min(1, h_ * 8))
+        if si > S_total - 0.55:                       # round the snout off with an elliptical taper (a flat cap fan swirls its UVs)
+            tq = (si - (S_total - 0.55)) / 0.55
+            k_ = max(0.05, math.sqrt(max(0.0, 1 - tq * tq)))
+            a_ *= k_
+            b_ *= k_
         A[i] = a_
         Bd[i] = b_
 
     def pale(ff, nrm):
         # hood front + throat/belly pale: normals facing the camera (-y) inside the hood, down on the head
-        front = np.clip((-nrm[..., 1] - 0.15) / 0.6, 0, 1)
+        front = np.clip((-nrm[..., 1] - 0.20) / 0.6, 0, 1)
         sc_ = (s / 1.0)[:, None]
-        inhood = np.clip((sc_ - (s_hood0 + 0.25)) / 0.8, 0, 1) * np.clip((s_top + 0.25 - sc_) / 0.5, 0, 1)
+        inhood = np.clip((sc_ - (s_hood0 + 0.9)) / 1.4, 0, 1) * np.clip((s_top + 0.15 - sc_) / 0.7, 0, 1)
         thr = np.clip((-nrm[..., 2] - 0.2) / 0.5, 0, 1) * np.clip((sc_ - s_top + 0.2) / 0.5, 0, 1)
-        band = 0.72 + 0.28 * np.sin(sc_ * 17.0)
-        return np.clip(front * inhood * band + thr, 0, 1)
+        band = 0.55 + 0.45 * np.sin(sc_ * 15.0) ** 2
+        return np.clip(front * inhood * band * 0.85 + thr, 0, 1)
 
-    ob, fr = sweep(name, P, A, Bd, M['scales'], seg=36, wref=(math.cos(PSI), sg * math.sin(PSI), 0), wref_from=(s_top - 5.0) / S_total, pale=pale)
-    # taper the tail tip closed with a cone
-    T, Bw, Bdv, s_ = fr
-    # --- head details (placed relative to the head's local frame)
+    # head frame (known from the path before the tube is built)
     i0 = int(np.searchsorted(s, s_top + 0.15))
     head_p0 = P[i0]
-    head_dir = (P[-1] - P[i0])
-    head_dir /= np.linalg.norm(head_dir)
+    head_dir = P[-1] - P[i0]
+    head_dir = head_dir / np.linalg.norm(head_dir)
     side = np.cross(head_dir, np.array([0.0, 0.0, 1.0]))
     side /= np.linalg.norm(side)
     up = np.cross(side, head_dir)
     up /= np.linalg.norm(up)
-    # lower jaw: swept tube from the head base, opened ~30 deg
-    jaw_len = 2.1
+    s_h0 = s[i0]
+    ANCH = {}
+
+    def head_offsets(V, s_arr, Nrm):
+        V = V.astype(np.float64).copy()
+        # ---- hood ribs: transverse rounded ribs across the hood faces + a scalloped, thickened rim
+        inh = smooth01((s_arr - (s_hood0 + 0.7)) / 1.1) * smooth01((s_top - 0.05 - s_arr) / 0.8)
+        wv = np.array([math.cos(PSI), sg * math.sin(PSI), 0.0])
+        xw = (V - P[:, None, :]) @ wv                                             # across-the-hood coordinate
+        shh = (s_arr - (s_hood0 - 1.4))[:, None]                                  # distance up from a fan origin below the hood's base
+        phi = np.arctan2(xw, shh)
+        rib = (0.5 + 0.5 * np.cos(phi * 46.0 + 0.6 * np.sin(s_arr[:, None] * 0.9))) ** 1.4          # radiating ribs, like the real hood
+        face = np.abs(Nrm[..., 1])
+        V += Nrm * (0.16 * rib * inh[:, None] * face)[..., None]
+
+        # ---- skull sculpt (world-space anisotropic Gaussians placed on the undisplaced surface)
+        def anchor(s_t, sx, wside, wup):
+            i = int(np.argmin(np.abs(s_arr - s_t)))
+            sc = sx * (Nrm[i] @ side) * wside + (Nrm[i] @ up) * wup
+            j = int(np.argmax(sc))
+            return V[i, j].copy(), Nrm[i, j].copy()
+
+        def blob(c, su, sp, amp):
+            su, sp, amp = su * HS, sp * HS, amp * HS
+            d = V - c
+            du = d @ head_dir
+            dp2 = np.maximum((d * d).sum(-1) - du ** 2, 0.0)
+            return amp * np.exp(-0.5 * (du ** 2 / su ** 2 + dp2 / sp ** 2))
+
+        disp = np.zeros(V.shape[:2])
+        for sx in (-1, 1):
+            a, na = anchor(s_h0 + 0.80 * HS, sx, 0.8, 0.65)
+            ANCH[sx] = (a.copy(), na.copy())
+            disp += blob(a, 0.25, 0.185, -0.20)                                         # eye socket
+            disp += blob(a + (up * 0.30 + head_dir * 0.10) * HS, 0.50, 0.13, 0.17)           # brow ridge, slanting forward
+            disp += blob(a + (up * 0.12 + head_dir * 0.55) * HS, 0.30, 0.10, 0.07)           # lower canthal ridge in front of the eye
+            disp += blob(a - (head_dir * 0.70 + up * 0.05) * HS, 0.44, 0.34, 0.12)           # temple (venom gland) bulge
+            an, nn = anchor(S_total - 0.42 * HS, sx, 0.9, 0.6)
+            ANCH[('nose', sx)] = (an.copy(), nn.copy())
+            disp += blob(an, 0.07, 0.065, -0.07)                                        # nostril pit
+            disp += blob(an + up * 0.1 * HS, 0.20, 0.15, 0.05)                              # raised nasal ridge around it
+        ac, nc = anchor(s_h0 + 1.0 * HS, 1, 0.0, 1.0)
+        disp += blob(ac, 0.75, 0.15, 0.07)                                             # midline crest
+        disp += blob(ac - head_dir * 0.45 * HS, 0.30, 0.45, 0.06)                           # occipital plate
+        wu = smooth01(((V - head_p0) @ head_dir + 0.25) / 0.6)
+        V += Nrm * (disp * wu)[..., None]
+        return V
+
+    ob, fr = sweep(name, P, A, Bd, M['scales'], seg=56, wref=(math.cos(PSI), sg * math.sin(PSI), 0), wref_from=(s_top - 5.5) / S_total, pale=pale,
+                   offset_fn=head_offsets)
+    T, Bw, Bdv, s_, Vf, Nf = fr
+    # ---- eyes: a glowing iris nested in each socket + a faint green point light so the socket walls and brow glow with falloff
+    for sx in (-1, 1):
+        a, na = ANCH[sx]
+        ctr = a - na * 0.115 * HS                     # sunk: the socket rim wraps it
+        ellipsoid(name + f'_eye{sx}', ctr, head_dir, na, (0.20 * HS, 0.17 * HS, 0.15 * HS), M['eye'], u=24, v=14)
+        ln_e = bpy.data.lights.new(name + f'_eyelight{sx}', 'POINT')
+        ln_e.color = (0.45, 1.0, 0.15)
+        ln_e.energy = 22.0
+        ln_e.shadow_soft_size = 0.05
+        lo_e = link(bpy.data.objects.new(name + f'_eyelight{sx}', ln_e))
+        lo_e.location = tuple(a + na * 0.12 * HS)
+    # ---- jaws: lower jaw swept from the head base, opened ~40 deg
+    jaw_len = 2.15 * HS
     d_open = head_dir * math.cos(math.radians(40)) - up * math.sin(math.radians(40))
     jp = [head_p0 - up * 0.18 + head_dir * 0.1, head_p0 - up * 0.30 + head_dir * 0.5 + d_open * 0.35, head_p0 + d_open * jaw_len - up * 0.3]
-    JP = catmull(jp, 8)
-    ja = np.linspace(0.85, 0.30, len(JP))
-    jb = np.linspace(0.34, 0.14, len(JP))
-    jaw, _ = sweep(name + '_jaw', JP, ja, jb, M['scales'], seg=16, wref=tuple(side), wref_from=0.0)
-    # mouth interior (dark crimson wedge) between the jaws
-    bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=10, radius=1.0)
-    for v in bm.verts:
-        v.co = Vector((v.co.x * 0.46, v.co.y * 1.05, v.co.z * 0.38))
-    mo = obj_from_bm(name + '_mouth', bm, M['mouth'])
-    mid = head_p0 + head_dir * 1.0 + d_open * 0.0 - up * 0.30
-    mo.location = tuple(mid)
-    mo.rotation_euler = Vector(tuple(head_dir)).to_track_quat('Y', 'Z').to_euler()
-    # fangs (two curved cones on the upper jaw)
+    JP = catmull(jp, 14)
+    ja = np.linspace(0.90 * HS, 0.28 * HS, len(JP))
+    jb = np.linspace(0.36 * HS, 0.13 * HS, len(JP))
+    jaw, _ = sweep(name + '_jaw', JP, ja, jb, M['scales'], seg=24, wref=tuple(side), wref_from=0.0)
+    # mouth lining: the cavity between the jaws (dark wet crimson with palate ridges, black throat) + an upper palate dome under the skull
+    mid = head_p0 + head_dir * 1.05 * HS - up * 0.34 * HS
+    ellipsoid(name + '_mouth', mid, side, head_dir, (0.62 * HS, 0.45 * HS, 1.25 * HS), M['mouth'], u=24, v=16)
+    ellipsoid(name + '_palate', head_p0 + head_dir * 1.15 * HS - up * 0.43 * HS, side, up, (0.50 * HS, 1.15 * HS, 0.12 * HS), M['mouth'], u=20, v=10)
+    # teeth: two rows of small recurved cones along the upper lip and the lower jaw (pale, stained at the gum)
+    def tooth(nm, base, dirn, ln, rad):
+        pts_ = [base, base + dirn * ln * 0.5 + np.cross(dirn, side) * 0.0, base + dirn * ln]
+        pts_[1] = base + dirn * ln * 0.55 + head_dir * ln * 0.10
+        pts_[2] = base + dirn * ln * 0.98 + head_dir * ln * 0.30
+        Q = catmull(pts_, 4)
+        rr = np.linspace(rad, 0.004, len(Q)) ** 1.0
+        sweep(nm, Q, rr, rr, M['fang'], seg=7, pale=lambda ff, nrm: np.tile(np.linspace(0, 1, len(Q))[:, None], (1, 8))[:len(Q)])
     for sx in (-1, 1):
-        bm = bmesh.new()
-        bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=0.13, radius2=0.0, depth=1.1)
-        fa = obj_from_bm(name + f'_fang{sx}', bm, M['fang'])
-        fa.location = tuple(head_p0 + head_dir * 1.25 + side * sx * 0.30 - up * 0.50)
-        fa.rotation_euler = Vector(tuple(up * 1.0 - head_dir * 0.25)).to_track_quat('Z', 'Y').to_euler()
-    # lower teeth row not modelled; forked tongue
-    tp = [head_p0 + head_dir * 1.0 - up * 0.32, head_p0 + head_dir * 1.8 + d_open * 0.7 - up * 0.45, head_p0 + head_dir * 2.55 + d_open * 0.9 - up * 0.4]
-    TP = catmull(tp, 8)
-    tongue, _ = sweep(name + '_tongue', TP, np.linspace(0.07, 0.035, len(TP)), np.linspace(0.03, 0.02, len(TP)), M['tongue'], seg=8, wref=tuple(side), wref_from=0.0)
+        for ti, uu in enumerate(np.linspace(0.85, 2.05, 6) * HS):
+            ii = int(np.argmin(np.abs(s_ - (s_h0 + uu))))
+            sc = sx * (Nf[ii] @ side) * 0.60 - (Nf[ii] @ up) * 1.0
+            jj = int(np.argmax(sc))
+            tooth(name + f'_tu{sx}{ti}', Vf[ii, jj] - up * 0.02, -up * 1.0 + side * sx * 0.05, (0.16 - 0.015 * ti) * HS, 0.042 * HS)
+        for ti, kk in enumerate(np.linspace(0.18, 0.80, 6)):
+            ii = int(kk * (len(JP) - 1))
+            tooth(name + f'_tl{sx}{ti}', JP[ii] + up * jb[ii] * 0.55 + side * sx * ja[ii] * 0.78, up * 0.9, (0.15 - 0.015 * ti) * HS, 0.040 * HS)
+    # fangs: long curved, hollow-looking cones rooted in swollen gum boots on the upper jaw
     for sx in (-1, 1):
-        fk = [TP[-1], TP[-1] + head_dir * 0.2 + side * sx * 0.15, TP[-1] + head_dir * 0.4 + side * sx * 0.32]
+        ii = int(np.argmin(np.abs(s_ - (s_h0 + 1.25 * HS))))
+        sc = sx * (Nf[ii] @ side) * 0.45 - (Nf[ii] @ up) * 1.0
+        jj = int(np.argmax(sc))
+        root_ = Vf[ii, jj]
+        fp = [root_ + up * 0.06, root_ - up * 0.40 * HS + head_dir * 0.03 + side * sx * 0.02, root_ - up * 0.82 * HS + head_dir * 0.14 * HS, root_ - up * 1.18 * HS + head_dir * 0.34 * HS]
+        FQ = catmull(fp, 8)
+        fr_ = np.linspace(0.145 * HS, 0.012, len(FQ)) ** 1.15
+        sweep(name + f'_fang{sx}', FQ, fr_, fr_ * 0.9, M['fang'], seg=12, pale=lambda ff, nrm: np.tile(np.linspace(0, 1, len(FQ))[:, None], (1, 13)))
+        ellipsoid(name + f'_gum{sx}', root_ - up * 0.07, head_dir, -up, (0.19 * HS, 0.23 * HS, 0.17 * HS), M['mouth'], u=14, v=8)
+    # forked tongue: thick, muscular, curling out and down; two fat prongs
+    tp = [head_p0 + (head_dir * 0.95 - up * 0.42) * HS, head_p0 + (head_dir * 1.6 + d_open * 0.45 - up * 0.52) * HS, head_p0 + (head_dir * 2.05 + d_open * 0.80 - up * 0.42) * HS,
+          head_p0 + (head_dir * 2.40 + d_open * 1.00 - up * 0.36) * HS]
+    TP = catmull(tp, 10)
+    tfr = np.linspace(0, 1, len(TP))
+    tw = np.linspace(0.26, 0.18, len(TP))
+    tt = np.linspace(0.17, 0.11, len(TP))
+    sweep(name + '_tongue', TP, tw, tt, M['tongue'], seg=14, wref=tuple(side), wref_from=0.0, pale=lambda ff, nrm: np.tile(tfr[:, None], (1, 15)))
+    for sx in (-1, 1):
+        fk = [TP[-1], TP[-1] + head_dir * 0.26 + side * sx * 0.12 + up * 0.04, TP[-1] + head_dir * 0.52 + side * sx * 0.32 + up * 0.08, TP[-1] + head_dir * 0.70 + side * sx * 0.58 + up * 0.14]
         FK = catmull(fk, 6)
-        sweep(name + f'_fork{sx}', FK, np.linspace(0.035, 0.012, len(FK)), np.linspace(0.02, 0.01, len(FK)), M['tongue'], seg=6, wref=tuple(side), wref_from=0.0)
-    # glowing slit eyes
-    for sx in (-1, 1):
-        bm = bmesh.new()
-        bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=1.0)
-        for v in bm.verts:
-            v.co = Vector((v.co.x * 0.15, v.co.y * 0.34, v.co.z * 0.13))
-        e = obj_from_bm(name + f'_eye{sx}', bm, M['eye'])
-        e.location = tuple(head_p0 + head_dir * 0.72 + side * sx * 0.74 + up * 0.22)
-        e.rotation_euler = Vector(tuple(head_dir)).to_track_quat('Y', 'Z').to_euler()
-    # brow ridge: small dark wedge over each eye
-    for sx in (-1, 1):
-        bm = bmesh.new()
-        bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6, radius=1.0)
-        for v in bm.verts:
-            v.co = Vector((v.co.x * 0.24, v.co.y * 0.50, v.co.z * 0.14))
-        br_ = obj_from_bm(name + f'_brow{sx}', bm, M['scales'])
-        br_.location = tuple(head_p0 + head_dir * 0.70 + side * sx * 0.70 + up * 0.42)
-        br_.rotation_euler = Vector(tuple(head_dir)).to_track_quat('Y', 'Z').to_euler()
+        ffr = np.linspace(0.15, 0.018, len(FK))
+        sweep(name + f'_fork{sx}', FK, ffr, ffr * 0.7, M['tongue'], seg=10, pale=lambda ff, nrm: np.ones((len(FK), 11)))
     return ob
 
 
@@ -1092,6 +1387,30 @@ axl.shadow_soft_size = 0.4
 ao_ = link(bpy.data.objects.new('axeglow', axl))
 ao_.location = (AXE_HEAD.x, AXE_HEAD.y - 0.9, AXE_HEAD.z + 0.5)
 
+# off-camera emissive reflector cards (invisible to the camera): give the copper cheeks and wet scales warm / green gradients to reflect
+def reflector(name, loc, size, col, strength, aim):
+    bm = bmesh.new()
+    bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=0.5)
+    ob_ = obj_from_bm(name, bm, mk_mat(name, lambda nt: emit_shader(nt, col, strength)))
+    ob_.scale = (size[0], size[1], 1)
+    ob_.location = loc
+    ob_.rotation_euler = (Vector(aim) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
+    ob_.visible_camera = False
+    ob_.visible_shadow = False
+    return ob_
+
+
+reflector('refl_warm', (-9.0, -9.0, 8.5), (7.0, 3.0), (1.0, 0.55, 0.22, 1), 7.0, (AXE_HEAD.x, AXE_HEAD.y, AXE_HEAD.z))
+reflector('refl_green', (8.5, -7.0, 7.0), (4.0, 7.0), (0.30, 1.0, 0.20, 1), 6.0, (AXE_HEAD.x, AXE_HEAD.y, AXE_HEAD.z))
+reflector('refl_cool', (0.0, -14.0, 13.0), (14.0, 3.0), (0.60, 0.50, 1.0, 1), 2.0, (AXE_HEAD.x, AXE_HEAD.y, AXE_HEAD.z))
+
+wf = bpy.data.lights.new('witchfire_axe', 'POINT')           # the braziers' green light grazes the copper cheeks (verdigris sheen on the bit)
+wf.energy = 190.0
+wf.color = (0.25, 1.0, 0.18)
+wf.shadow_soft_size = 0.6
+wfo = link(bpy.data.objects.new('witchfire_axe', wf))
+wfo.location = (AXE_HEAD.x + 2.2, AXE_HEAD.y - 2.4, AXE_HEAD.z - 0.2)
+
 for _nm in (arg('--off', '', str) or '').split(','):      # debugging: --off warm,fill,sun,green0,green1,axeglow
     if _nm and _nm in bpy.data.objects:
         bpy.data.objects[_nm].hide_render = True
@@ -1110,7 +1429,7 @@ LOG('scene built', round(time.time() - T00, 1), 's')
 bpy.context.view_layer.update()
 from bpy_extras.object_utils import world_to_camera_view
 import json
-KEY = {'braziers': [], 'axe': None}
+KEY = {'braziers': [], 'axe': None, 'flames': 'rendered'}
 for (bx, by) in BR:
     v = world_to_camera_view(sc, co, Vector((bx, by, DAIS_TOP - 1.4 + 2.9)))
     v2 = world_to_camera_view(sc, co, Vector((bx + 1.0, by, DAIS_TOP - 1.4 + 2.9)))
