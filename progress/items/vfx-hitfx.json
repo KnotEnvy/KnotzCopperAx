@@ -3,12 +3,17 @@
   "title": "VFX: hit feedback + effect library",
   "wave": "B",
   "status": "critic",
-  "iter": 6,
+  "iter": 7,
   "score": 4.83,
   "verdict": "FAIL",
   "gap": "Board r5 (Opus 4.83 / Astra 5.83 / Argon 4.33): light hits now read in controlled stills on both stages (white core, dark contour, body flash) — but in a real stage-2 brawl they still vanish (~40 px symmetric star sticker). Fire is still flat perforated cards; heavy/knockdown share rigid identical crescents; rings are thin uniform strokes. REGRESSION: dark flat-shaded rock chips now spawn on non-earth hits (knockdown/OTG/back attack, thief kicks in the camp). Three rounds this wave without movement (4.83 → 4.67 → 4.83): needs a different approach (authored flipbook/texture-based shapes) in C2.",
-  "note": "C1 note-only: HitFlash NaN clamp/finite normalize + post-flash retune; Morvane 0/120 NaN with post guards off and all non-floor material guards off. Separate s5_floor guard-off NaNs escalated. Orange luma +1.43→+5.17; GPU combat/cast7.95/8.33ms≈1650Ti. Evidence c1-nan; status/iter unchanged.",
+  "note": "pre-board fixes",
   "shots": [
+    "progress/shots/vfx-hitfx/r7b/final/motifs_b.png",
+    "progress/shots/vfx-hitfx/r7b/four-enemy-clean/light_1_33ms.png",
+    "progress/shots/vfx-hitfx/r7/four-enemy-clean/light_1_33ms.png",
+    "progress/shots/vfx-hitfx/r7/four-enemy-clean/light_1_33ms_480.png",
+    "progress/shots/vfx-hitfx/r7/final/motifs_b.png",
     "progress/shots/vfx-hitfx/c1-flash/verified/matched-varkhul/after_contact_0ms_box2x.png",
     "progress/shots/vfx-hitfx/r5/debris-fix/contact_eight_133ms.png",
     "progress/qa/board-c1/vfx-hitfx-r5/gameplay_contacts.png",
@@ -27,6 +32,8 @@
     "progress/shots/critic/vfx-hitfx-r1/weights/ko_b.png"
   ],
   "clips": [
+    "progress/shots/vfx-hitfx/r7b/four-enemy-clean/clip.mp4",
+    "progress/shots/vfx-hitfx/r7/four-enemy-clean/clip.mp4",
     "progress/shots/vfx-hitfx/r5/brawl-stage2/clip.mp4",
     "progress/shots/vfx-hitfx/r4/light-game-retry/clip.mp4",
     "progress/shots/vfx-hitfx/r3/brawl1/clip.mp4",
@@ -78,5 +85,5 @@
     }
   ],
   "created": "2026-09-23T21:54:22.996Z",
-  "updated": "2026-10-21T03:10:43.055Z"
+  "updated": "2026-10-23T04:11:44.692Z"
 }

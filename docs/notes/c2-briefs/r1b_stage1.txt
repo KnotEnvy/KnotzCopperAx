@@ -1,0 +1,24 @@
+You are the Stages & World Look team (GPT-6 Astra, high) on KnotzCopperAx — lookdev-stage1 iter 9 FOLLOW-UP (9b).
+Your previous brief is docs/notes/c2-briefs/r1_stage1.txt; your notes are the "Wave C2 r1" section of
+docs/notes/lookdev-stage1.md. Read both and docs/notes/_wave-C2.md again.
+
+The orchestrator reviewed your evidence (final/verified-views-retry/game-camera.png and hut-close.png) against
+docs/refs/c2/world/burnt_hut.png before the critic board. Real progress (Blender huts, rafters, holes, flames, dressing).
+Fix these BEFORE the board — they're what critics will hit first:
+  1. SHINGLES, NOT THATCH: the roof reads as regular rows of flat wooden shingle tiles / cardboard flaps (uniform course
+     height, identical tile widths, clean straight drip edge with comb teeth). The reference is THICK clumped straw
+     thatch: rounded bundled masses with real depth, irregular courses that sag, a thick rounded eave, fibre direction
+     visible as streaky texture, ragged but soft edges. Rebuild the thatch surface (bundle geometry or a thick shell with
+     sculpted lumps + a fibre normal/albedo), break the regularity.
+  2. NO CHAR: the whole roof is one uniform orange-tan value. Add burn: blackened charred zones around every hole and
+     along the burnt edges (gradient from black char → dark brown scorch → straw), soot streaks above openings, darker
+     weathered grey-brown straw away from the fire, so the roof has light/dark structure like the reference.
+  3. EMBER RIM: the glowing edge is a thin continuous bright wire tracing the hole outline. Make it an irregular,
+     broken ember band ON the charred edge (varying width, dotted hot spots, fading into char), not an outline.
+  4. Chimney: stacked identical blocks — vary stone sizes/offsets (low priority).
+Keep perf in budget (your numbers: 8.62/9.10 ms combat/cast; overdraw 2.99) and the lane readability. Flames: the shared
+fire library is being revised right now (Magic & VFX r1b, see _coord-C2.md) — don't edit their files; re-capture with
+whatever is current and note the version.
+Re-capture the same views + the hut close-up and add a side-by-side "reference vs ours" panel to your notes.
+progress: keep --item lookdev-stage1 iter 9 (critic at the end, --note "9b pre-board fixes").
+Do not commit. Kill every process you started. End with the json block from the shared brief.

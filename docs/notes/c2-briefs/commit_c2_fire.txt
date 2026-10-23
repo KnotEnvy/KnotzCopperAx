@@ -1,0 +1,16 @@
+C2 r1: shared authored fire/smoke flipbook library + hit effects rebuilt on it; stage numbering 1-5 decision
+
+- Shared fire library (new item shared-fire-library): 64 authored flipbook frames (flames, fireball impact, smoke,
+  embers, hit shapes) in public/assets/vfx/fire-hit-atlas.png (authored by src/vfx/author_atlas.py; every cell fades
+  to 0 alpha inside a padded border, checked in fire-hit-atlas.check.json) and one shared premultiplied FirePool
+  shader/API (src/vfx/fireLib.js, documented in docs/ENGINE_API.md). Consumers: the Thieves' Night campfire and the
+  hit effects. ~1650 Ti: S1 8.62 / S5 8.91 ms, 0 new programs.
+- Hit effects (vfx-hitfx i7): distinct light slash crescent, heavy star burst + ring, knockdown warm ground jets +
+  dust, round magic-fire billow, storm white core + blue glow; the rock-chip regression on non-earth hits removed;
+  light hits verified in a four-enemy stage-2 brawl.
+- Board C2 r1 verdicts for hero-weapons (6.0 FAIL: Opus 5.67 / Sol 6.17 / Muse 6.0) in progress/qa/board-c2;
+  tools/board/save_seat.py; weapon reference sheets (hilt close-ups, weapons in hand) in docs/refs/c2/heroes.
+- DESIGN §10: stage numbering is 1-5 everywhere, camps named not numbered (owner decision 2026-10-22).
+- C2 briefs: pre-board fix passes (r1b), evidence-pack template, weapons r2.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

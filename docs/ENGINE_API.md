@@ -370,3 +370,44 @@ Scenario gotchas:
 3. Wrap your listeners in `bus.scope()` and dispose them. Namespace private events. Don't mutate other agents' objects: go through their APIs or `preHitHooks`, `fsm.define`, `animator.postProcessors`, `game.addSystem`.
 4. Stay within the budget (ARCHITECTURE §8) and check `info().drawCalls/triangles` in your captures.
 5. If you must touch a shared file, make a minimal additive edit and log it in `docs/CHANGELOG_SHARED.md`.
+
+## Shared authored fire / hit flipbooks (C2)
+
+`src/vfx/fireLib.js` exports `preloadFireLibrary()`, `FirePool`, and `FIRE_CLIPS`.
+The atlas is original offline painting (`python3 src/vfx/author_atlas.py`, requires numpy + Pillow),
+`public/assets/vfx/fire-hit-atlas.png`: 2048² RGBA8, 8×8 cells of256px, no mipmaps (~16MiB GPU).
+The concept reference sheets are never sampled or shipped. Rows: `flame` loop; `fireBurst` flash→billowing
+fire→soot; `smoke` shaded curling puffs; `embers`; `slash`; `blunt`; `knockdown`; `storm`.
+
+```js
+import { FirePool, preloadFireLibrary } from '../vfx/fireLib.js';
+await preloadFireLibrary(); // stage readiness: wait before compiling / lifting curtain
+const fire = new FirePool({ capacity: 48 }); // use fewer instances on Low
+scene.add(fire.mesh);
+fire.emit({ clip: 'flame', pos: [x, y + .7, z], size: [1.1, 1.4],
+  life: .9, loop: true, phase: .27, core: .65, soft: .12, floor: y });
+// On each render, with slow-motion-aware seconds:
+fire.update(dt);
+// On teardown: remove fire.mesh; fire.dispose(); (atlas is shared; do not dispose it)
+```
+
+`emit()` returns a mutable instance handle (or null when capacity is full). Options: clip, centre `pos`,
+`size:[width,height]` in metres, `life` seconds, `loop`, normalized loop `phase`, screen-plane `rot` radians,
+`tint` hex, `alpha`, HDR `core` multiplier, lifetime `erosion`, `vel:[x,y,z]`, growth fraction `grow`,
+`delay` seconds, analytic ground softness `soft` metres and `floor` world Y. Ground softness assumes an
+unrotated world-space pool. For moving a whole pool keep `floor` in pool-local units. `clear()` resets instances;
+`dispose()` also releases its geometry/material. Pool capacity never grows during play. Dropped emissions return null.
+
+One instanced draw per pool with a single shader/material implementation and shared atlas. Frame interpolation
+uses premultiplied sample colors, linear filtering + smooth transparent padding + RGB bleed, normal premultiplied blending,
+soft alpha threshold erosion and a bounded HDR core. No render passes or lights are created by the library.
+`setDepth(opaqueDepthTexture, camera, softness=.2)` enables full depth-intersection soft particles when a consumer
+already has an opaque/stable depth texture; **never pass the active framebuffer's depth attachment**. Pass null
+to disable. Current hit/camp consumers use ground softness where needed and depth testing; no extra depth copy pass.
+`game.vfx.fire` is the transient hit pool (96High/48Low), updated and disposed by VfxSystem.
+Campfire owns a16-instance pool; roof-fire and dragon-fire teams should own their pools and teardown.
+
+C2 pre-board atlas guard: `python3 src/vfx/author_atlas.py --check` verifies all64cells have exactly zero
+alpha on their 2px border and writes `public/assets/vfx/fire-hit-atlas.check.json` with per-frame transparent
+padding. Packing applies an8-18px smooth gutter and6px RGB bleed; runtime clamps to cell texel centres,
+uses ClampToEdgeWrapping, and disables mipmaps to prevent neighbouring-frame bleed.

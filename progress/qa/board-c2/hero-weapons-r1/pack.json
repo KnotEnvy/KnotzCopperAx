@@ -1,0 +1,21 @@
+{
+  "item": "hero-weapons",
+  "round": 1,
+  "images": [
+    {"path": "progress/qa/board-c2/hero-weapons-r1/brann-stage1/clip_0046.png", "what": "Game camera, stage 1 (p1=brann, warm 8000 then scenario), frame 46 of the light-light-heavy clip (33 ms steps); heavy swing in progress against one training dummy; HUD visible"},
+    {"path": "progress/qa/board-c2/hero-weapons-r1/seraphine-stage1/clip_0046.png", "what": "Game camera, stage 1 (p1=seraphine, warm 8000 then scenario), frame 46 of the same clip; heavy contact with training dummy, hit counter 3; HUD visible"},
+    {"path": "progress/qa/board-c2/hero-weapons-r1/gorrim-stage1/clip_0046.png", "what": "Game camera, stage 1 (p1=gorrim, warm 8000 then scenario), frame 46 of the same clip; heavy wind-up with axe raised, training dummy in front; HUD visible"},
+    {"path": "progress/qa/board-c2/hero-weapons-r1/select/shot.png", "what": "Character select screen (mode=showcase, what=ui, id=select, notimer=1), 1600x900, all three hero cards and stands"},
+    {"path": "progress/qa/board-c2/hero-weapons-r1/weapons-stage-2x.png", "what": "2x nearest crops of the weapons from the frame-46 game-camera stills, left to right: Brann blade, Seraphine sabres (with heavy VFX over the blade), Gorrim axe head (cropped at the frame edge)"},
+    {"path": "progress/qa/board-c2/hero-weapons-r1/weapons-select-2x.png", "what": "2x nearest crops of the weapons from the select screen still, left to right: Brann greatsword, Seraphine sabres, Gorrim axe (crop cuts the axe head at the right edge)"},
+    {"path": "progress/qa/board-c2/hero-weapons-r1/blind/blind.png", "what": "Blind pair: tile source is a Brann game-camera frame (stage 1, frame 38 of the same capture, HUD cropped out by removing the top 230 px) beside two reference images; letters random"}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/hero-weapons-r1/brann-stage1/clip.mp4", "clipcheck": "freeze 0 · spike 4 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/hero-weapons-r1/seraphine-stage1/clip.mp4", "clipcheck": "freeze 0 · spike 5 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/hero-weapons-r1/gorrim-stage1/clip.mp4", "clipcheck": "freeze 0 · spike 5 · flash 0 · blank 0"}
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json"
+}

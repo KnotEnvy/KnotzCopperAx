@@ -17,6 +17,7 @@
 import * as THREE from 'three';
 import { ParticlePool } from './ParticleSystem.js';
 import { ShapePool } from './ShapeFx.js';
+import { FirePool, preloadFireLibrary } from './fireLib.js';
 import { DebrisPool } from './Debris.js';
 import { TrailSystem } from './Trails.js';
 import { PALETTES, paletteOf } from './palette.js';
@@ -44,12 +45,13 @@ export class VfxSystem {
     this.alpha = new ParticlePool({ capacity: Math.round(cap * 0.4), additive: false, lit: true, name: 'vfx_alpha' });
     this.shape = new ShapePool({ capacity: low ? 400 : 1000, additive: true, name: 'vfx_shape' });
     this.shapeLit = new ShapePool({ capacity: low ? 60 : 120, additive: false, lit: true, name: 'vfx_shape_lit' });
+    this.fire = new FirePool({ capacity: low ? 48 : 96 });
     this.debris = new DebrisPool({ capacity: low ? 80 : 180, shadows: !low });
     this.group = new THREE.Group();
     this.group.name = 'vfx';
     this.scope = game.bus.scope();
     this.trails = new TrailSystem(this);
-    this.group.add(this.shapeLit.mesh, this.alpha.mesh, this.debris.mesh, this.trails.mesh, this.shape.mesh, this.add.mesh);
+    this.group.add(this.fire.mesh, this.shapeLit.mesh, this.alpha.mesh, this.debris.mesh, this.trails.mesh, this.shape.mesh, this.add.mesh);
     game.scene.add(this.group);
     this.tracked = [];
     this.emitters = [];
@@ -74,6 +76,7 @@ export class VfxSystem {
   }
 
   async preload() {
+    await preloadFireLibrary();
     const all = await registries.effects.loadAll();
     for (const [id, fx] of all) { try { if (fx.preload) await fx.preload(this); } catch (e) { reportError(`vfx:${id}.preload`, e); } }
     return all;
@@ -237,6 +240,7 @@ export class VfxSystem {
     this.alpha.update(dt);
     this.shape.update(dt);
     this.shapeLit.update(dt);
+    this.fire.update(dt);
     this.debris.update(dt);
     for (const s of this.lights) {
       if (s.t < s.life) { s.t += dt; const k = Math.max(0, 1 - s.t / s.life); s.light.intensity = s.base * k * k; }
@@ -258,7 +262,7 @@ export class VfxSystem {
   }
 
   clear() {
-    this.add.clear(); this.alpha.clear(); this.shape.clear(); this.shapeLit.clear(); this.debris.clear(); this.trails.clear();
+    this.fire.clear(); this.add.clear(); this.alpha.clear(); this.shape.clear(); this.shapeLit.clear(); this.debris.clear(); this.trails.clear();
     this.emitters.length = 0; this.timers.length = 0;
     for (const tr of this.tracked) this.group.remove(tr.obj);
     this.tracked.length = 0;
@@ -269,6 +273,6 @@ export class VfxSystem {
   dispose() {
     this.scope.dispose(); this.clear(); this.game.scene.remove(this.group);
     for (const s of this.lights) this.game.scene.remove(s.light);
-    for (const p of [this.add, this.alpha, this.shape, this.shapeLit, this.debris, this.trails]) p.dispose();
+    for (const p of [this.fire, this.add, this.alpha, this.shape, this.shapeLit, this.debris, this.trails]) p.dispose();
   }
 }

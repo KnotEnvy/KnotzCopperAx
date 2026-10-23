@@ -1,0 +1,37 @@
+{
+  "id": "hero-weapons",
+  "title": "Hero weapons: Grudgebrand, Dawn & Dusk, Copper Ax (Blender)",
+  "wave": "C2",
+  "status": "critic",
+  "iter": 1,
+  "score": 6,
+  "verdict": "FAIL",
+  "gap": "Board C2 r1 (Opus 5.67 / Sol 6.17 / Muse 6.0; blind below SoR4 + Smite 2 for all): weapons now read as weapons at game cam (C1 sliver fixed), Copper Ax strongest silhouette. Gaps: Copper Ax reads pale steel-blue in play (copper only on the boss); Grudgebrand = flat pale-grey bar at game cam (no visible fuller/notches/ram-skull); Dawn & Dusk never read as a distinct pair (hidden behind body/impact VFX; Dusk stub at hip on select); select stand poses hide the weapons; Dawn gold = matte tan wood; trail 17 deg off blade.",
+  "note": "C2 r1 DONE: stylised chunky rebuild of Grudgebrand (15 cm slab, notches, ram-skull guard), Dawn & Dusk (8-11 cm gold / violet sabres), Copper Ax (2x thick copper head, subtle teal triquetra runes); verified select + game-cam pose sheets + stage-1 clips, 0 errors",
+  "shots": [
+    "progress/shots/hero-weapons/c2r1/rel-select/shot.png",
+    "progress/shots/hero-weapons/c2r1/rel-poses-brann-game/poses.png",
+    "progress/shots/hero-weapons/c2r1/rel-poses-seraphine-game/poses.png",
+    "progress/shots/hero-weapons/c2r1/rel-poses-gorrim-game/poses.png",
+    "progress/shots/hero-weapons/c2r1/fast2-gorrim-close/shot.png",
+    "progress/shots/hero-weapons/c2r1/fast2-brann-close/shot.png"
+  ],
+  "clips": [
+    "progress/shots/hero-weapons/c2r1/rel-stage1-brann/clip.mp4",
+    "progress/shots/hero-weapons/c2r1/rel-stage1-seraphine/clip.mp4",
+    "progress/shots/hero-weapons/c2r1/rel-stage1-gorrim/clip.mp4"
+  ],
+  "history": [
+    {
+      "t": "2026-10-23T04:15:05.367Z",
+      "iter": 1,
+      "score": 6,
+      "verdict": "FAIL",
+      "gap": "Board C2 r1 (Opus 5.67 / Sol 6.17 / Muse 6.0; blind below SoR4 + Smite 2 for all): weapons now read as weapons at game cam (C1 sliver fixed), Copper Ax strongest silhouette. Gaps: Copper Ax reads pale steel-blue in play (copper only on the boss); Grudgebrand = flat pale-grey bar at game cam (no visible fuller/notches/ram-skull); Dawn & Dusk never read as a distinct pair (hidden behind body/impact VFX; Dusk stub at hip on select); select stand poses hide the weapons; Dawn gold = matte tan wood; trail 17 deg off blade.",
+      "shot": "progress/shots/hero-weapons/c2r1/rel-select/shot.png"
+    }
+  ],
+  "created": "2026-10-23T03:32:50.490Z",
+  "owner": "Heroes & Animation",
+  "updated": "2026-10-23T04:15:05.367Z"
+}

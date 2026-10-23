@@ -1,0 +1,42 @@
+{
+ "seat": "muse",
+ "item": "hero-weapons",
+ "round": 1,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 5,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 6
+ },
+ "avg": 6.0,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Hand-drawn brawl frame with a huge glowing graphic slash arc; the weapon swing reads instantly at a glance."
+  },
+  "B": {
+   "score": 6,
+   "note": "Atmospheric dusk 3D stage frame, but the fighters are small and the blade is a thin pale sliver at distance."
+  },
+  "C": {
+   "score": 8,
+   "note": "Stylized 3D hero lineup with oversized ornate glowing weapons and rich material detail."
+  }
+ },
+ "blind_result": "ours (B) below both references (A and C)",
+ "largest_gap": "Grudgebrand's signature modelling is illegible in play: in crop-stage-brann-blade.png and weapons-stage-2x.png the blade renders as a flat pale-grey bar with no visible deep fuller, no silhouette notches, and no ram-skull guard read at game camera. Fixed means a fresh 1600x900 game-camera frame whose 2x weapon crop shows a dark fuller line, edge highlight contrast, and guard silhouette on Brann's sword.",
+ "secondary_notes": [
+  "Seraphine's sabres are unreadable at the moment that matters: blades fully covered by the orange impact column (and Dusk hides behind her body in idle).",
+  "The pale swing trail floats visibly off the blade axis (~17 deg); re-align the trail to the true blade edge.",
+  "Select-screen close-ups still do not sell the details: the ram skull is a bronze blob and the sun/crescent guards are illegible; strengthen guard silhouettes and material contrast."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hero-weapons-r1/crop-stage-brann-blade.png",
+  "progress/qa/board-c2/hero-weapons-r1/weapons-stage-2x.png",
+  "progress/qa/board-c2/hero-weapons-r1/weapons-select-2x.png",
+  "progress/qa/board-c2/hero-weapons-r1/blind/blind.png"
+ ]
+}

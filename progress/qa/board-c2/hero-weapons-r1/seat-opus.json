@@ -1,0 +1,42 @@
+{
+ "seat": "opus",
+ "item": "hero-weapons",
+ "round": 1,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 6,
+  "juice_feel": 6,
+  "fidelity_to_brief": 5,
+  "innovation": 5
+ },
+ "avg": 5.67,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Bold painted brawler; huge shape-designed slash VFX, weapon impact reads instantly, dense art-directed scene."
+  },
+  "B": {
+   "score": 5,
+   "note": "Small figures in a large empty field; the sword is a pale grey sliver, nothing reads as a signature hero weapon; muddy uniform purple-brown grade."
+  },
+  "C": {
+   "score": 8.5,
+   "note": "Stylised 3D hero lineup; ornate weapons with strong silhouettes, saturated material breakup, clear focal colour."
+  }
+ },
+ "blind_result": "Ours (B) below reference A (SoR4 crowd brawl) and below reference C (Smite 2 hero lineup).",
+ "largest_gap": "The Copper Ax, the game's title relic, does not read as copper. At the game camera (gorrim-stage1/clip_0046.png, weapons-stage-2x.png right panel, seat-opus/gorrim-sheet.png) both bits read as pale cyan/steel-blue blades with only a small copper-bronze centre boss, so it looks like a generic steel battle-axe with teal decals. Fix: make the copper cheeks the dominant colour across most of each bit face (saturated orange-copper with patina breakup), keep the steel only as a thin edge band, and verify in a fresh game-camera frame that the axe head's main hue is copper-orange (not blue) at native resolution.",
+ "secondary_notes": [
+  "Grudgebrand's signature features (five notches, dark bevel planes, ram-skull guard) do not resolve at the game camera: it reads as a generic straight longsword with a blue fuller stripe. Needs a bigger, higher-contrast guard and notches that break the outline.",
+  "The select screen undersells all three weapons: Gorrim's axe head is hidden behind his body; Brann's sword is a thin grey diagonal; Dusk is a small violet stub at Seraphine's hip. The stand poses should present each weapon.",
+  "Dawn's gold-bronze reads as flat matte tan, almost wooden, with no metallic highlight; the materials overall show little specular response under the warm stage light."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hero-weapons-r1/blind/blind.png",
+  "progress/qa/board-c2/hero-weapons-r1/gorrim-stage1/clip_0046.png",
+  "progress/qa/board-c2/hero-weapons-r1/select/shot.png",
+  "progress/qa/board-c2/hero-weapons-r1/weapons-stage-2x.png"
+ ]
+}

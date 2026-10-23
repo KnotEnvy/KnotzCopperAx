@@ -1,0 +1,24 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, high) on KnotzCopperAx — fire library + hit effects, FOLLOW-UP
+(shared-fire-library iter 1b, vfx-hitfx iter 7b). Your previous brief is docs/notes/c2-briefs/r1_fire_hitfx.txt; your
+notes are docs/notes/shared-fire-library.md and docs/notes/vfx-hitfx.md — read them and docs/notes/_wave-C2.md again.
+
+The orchestrator reviewed your evidence (atlas-preview.png, final/motifs_b.png, four-enemy-clean/light_1_33ms.png,
+camp-low-final/frame_0003.png) against docs/refs/c2/vfx/fire_library.png and hit_sparks.png before the critic board.
+Good: flame loop row, slash crescent and star burst read clearly; light hits visible in the brawl; campfire switched.
+Fix these BEFORE the board:
+  1. CLIPPED FRAMES: the fireball-impact and smoke rows are cut by their atlas cell bounds — hard straight edges and
+     square corners (atlas rows 2–3), and in game the magic-fire hit shows as a square-edged blob (motifs_b frame 7).
+     Every frame must fade to zero alpha well inside its cell (padding/gutter, radial falloff mask before packing, and
+     bleed/clamp so mip levels don't pull in neighbours). Add an automatic check: max alpha on each cell's 2-px border
+     ≈ 0, and report it.
+  2. FIREBALL/SMOKE SHAPES: the impact frames read as a blocky "cauliflower" of flat cells; follow the reference —
+     flash → round billowing fireball with a hot core and darker rim → breaking into curling smoke; soft eroded edges.
+  3. KNOCKDOWN GROUND BURST: a flat, opaque, near-white paper fan of polygons (motifs_b frame 3). Make it a hot
+     core grading to warm orange with alpha erosion over life, dust/chunk read at the base, and not brighter than the
+     heavy star.
+  4. STORM HIT: thin flat blue zigzag strokes. Needs a white-hot core line with a blue glow falloff, branching thickness,
+     and a brief flash at the contact (reference row 3, right).
+Keep perf (≈1650 Ti numbers, 0 new programs) and everything that works. Re-capture the same evidence set and add a
+side-by-side "reference vs ours" panel to your notes.
+progress: keep the same iters (critic at the end, --note "pre-board fixes").
+Do not commit. Kill every process you started. End with the json block from the shared brief.

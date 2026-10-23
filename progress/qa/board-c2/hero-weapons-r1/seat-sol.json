@@ -1,0 +1,42 @@
+{
+ "seat": "sol",
+ "item": "hero-weapons",
+ "round": 1,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 6,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.17,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Crisp silhouettes and shaped impact effects make the attack instantly legible."
+  },
+  "B": {
+   "score": 5,
+   "note": "The sword reads, but its narrow grey profile has little distinctive detail at gameplay distance."
+  },
+  "C": {
+   "score": 9,
+   "note": "Bold weapon shapes, contrasting materials, and ornament give each weapon a clear identity."
+  }
+ },
+ "blind_result": "Ours is B, below both A (Streets of Rage 4) and C (Smite 2).",
+ "largest_gap": "Dawn & Dusk do not consistently read as two distinct curved sabres: select/shot.png presents one dominant tan blade with the offhand weapon largely concealed, while seraphine-stage1/clip_0046.png and sheet.png lose the pair beneath body overlap and impact effects. Adjust weapon presentation and blade-facing angles while preserving grip attachments and lengths; fixed means both curved silhouettes and their gold/violet distinction are immediately identifiable at native gameplay and select-screen sizes.",
+ "secondary_notes": [
+  "Grudgebrand's guard reads as an angular bronze lump; the ram-skull identity and silhouette notches are not clearly readable, and its broad face has weak material variation.",
+  "The Copper Ax is the strongest asset, with a recognizable double-bit silhouette and contrasting teal motifs; select/shot.png turns its head nearly edge-on and conceals that identity.",
+  "All report.json files show RTX 5070 rendering with no pageErrors or consoleErrors."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hero-weapons-r1/select/shot.png",
+  "progress/qa/board-c2/hero-weapons-r1/seraphine-stage1/clip_0046.png",
+  "progress/qa/board-c2/hero-weapons-r1/weapons-select-2x.png",
+  "progress/qa/board-c2/hero-weapons-r1/blind/blind.png"
+ ]
+}

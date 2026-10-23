@@ -1,0 +1,23 @@
+{
+  "id": "shared-fire-library",
+  "title": "Shared authored fire library",
+  "wave": "C2",
+  "status": "critic",
+  "iter": 1,
+  "score": null,
+  "verdict": null,
+  "gap": "",
+  "note": "pre-board fixes",
+  "shots": [
+    "progress/shots/shared-fire-library/r1b/atlas-preview.png",
+    "progress/shots/shared-fire-library/r1b/reference-vs-ours.png",
+    "progress/shots/shared-fire-library/r1b/camp-low-final/frame_0003.png",
+    "progress/shots/shared-fire-library/r1/camp-low-final/frame_0003.png",
+    "progress/shots/shared-fire-library/r1/fire-cycle/sheet.png",
+    "progress/shots/shared-fire-library/r1/atlas-preview.png"
+  ],
+  "clips": [],
+  "history": [],
+  "created": "2026-10-23T03:32:36.466Z",
+  "updated": "2026-10-23T04:11:44.629Z"
+}

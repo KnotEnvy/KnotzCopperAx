@@ -1,0 +1,32 @@
+You are the Heroes & Animation team (Claude Fable 5.1, high) on KnotzCopperAx — weapons builder. Item: hero-weapons, iter 2.
+Read docs/notes/_wave-C2.md (rules) and your own notes (docs/notes/hero-weapons.md "Wave C2 r1") first.
+
+Board C2 r1 = 6.0 FAIL (Opus 5.67 / Sol 6.17 / Muse 6.0; blind tile below SoR4 and Smite 2 for every seat). Seat verdicts:
+progress/qa/board-c2/hero-weapons-r1/seat-*.json; their evidence images are in that folder (look at weapons-stage-2x.png,
+weapons-select-2x.png, crop-stage-*.png, select/shot.png). Credit: the weapons now read as weapons at the game camera
+and the Copper Ax has the strongest silhouette. Each seat's largest gap, all to fix this round:
+  1. COPPER AX NOT COPPER (Opus): at the game camera both bits read pale cyan/steel-blue; copper only on the centre boss.
+     Make copper-orange the DOMINANT hue across each bit face (saturated copper with patina breakup), steel only a thin
+     edge band; check what makes it blue in play (metalness reflecting the purple sky/env? teal emissive bleeding? edge
+     band too wide?). Verify: the axe head's mean hue in a fresh native game-camera frame is copper-orange.
+  2. GRUDGEBRAND ILLEGIBLE (Muse): a flat pale-grey bar at game camera — no visible fuller, notches or ram-skull guard.
+     Fixed = a fresh 1600x900 game-camera frame whose 2x crop shows a DARK fuller line, edge-highlight contrast, notches
+     that break the outline, and a guard silhouette (horns that stick out past the blade width). Value contrast beats
+     detail at this size.
+  3. DAWN & DUSK NOT A PAIR (Sol): select shows one tan blade with the offhand hidden; in play both vanish under body
+     overlap and impact effects. Both curved silhouettes and their gold/violet distinction must be identifiable at
+     native select and gameplay sizes: blade-facing angles in the idle/carry/attack poses (you own src/anim), Dusk out
+     from behind the body, Dawn's gold must read METAL (spec/roughness, highlight) not matte tan wood.
+  4. SELECT STAND POSES hide the weapons (all seats): the axe head edge-on behind Gorrim, Brann's sword a thin grey
+     diagonal, Dusk a stub. The select set is UI's file (src/ui/select3d.js) — the poses/clips are yours; if a yaw or
+     placement change in select3d.js is needed, make the smallest additive edit, log it in CHANGELOG_SHARED, re-read the
+     file right before editing (UI's builder may be in it now) and post in _coord-C2.md.
+  5. Trail ~17° off the blade (your r1 finding; Muse saw it): apply the one-line fix in the VFX trail code (smallest
+     additive edit, logged; Magic & VFX's r1 is finished), re-run tools/scenarios/weapon_anchors.mjs (< 6 cm).
+New references (look first): docs/refs/c2/heroes/hero_weapons_in_hand.png — the on-screen scale/read target (blades
+about half to two-thirds of hero height, broad flats facing camera, strong value contrast);
+docs/refs/c2/heroes/hero_weapons_closeups.png — ram-skull guard and Copper Ax head/boss/knotwork at close range.
+Blender allowed (2 shared slots; release once at the end). Keep the weapon contract (grip/offhand/tip, lengths).
+Evidence: before/after game-camera frames + 2x crops per weapon, select screen, one stage-1 attack sheet per hero.
+progress: --item hero-weapons --status building --iter 2 → critic at the end. Write "## Wave C2 r2" in your notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

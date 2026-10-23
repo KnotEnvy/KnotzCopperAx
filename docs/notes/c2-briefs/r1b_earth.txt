@@ -1,0 +1,23 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, high) on KnotzCopperAx — earth spell builder, item magic-vfx,
+iter 8 FOLLOW-UP (r8b). Your previous round's brief is docs/notes/c2-briefs/r1_earth.txt and your notes are the
+"Wave C2 r1" section of docs/notes/magic-vfx.md — read both, plus docs/notes/_wave-C2.md (rules) again.
+
+The orchestrator reviewed your r8 evidence (progress/shots/magic-vfx/c2r1/cast-release/hold.png, crops/basalt_2x.png)
+against docs/refs/c2/vfx/earth_stone_pillars.png before sending it to the critic board. Big step up (real row, magma
+cracks, launches). Fix these BEFORE the board — they are what three critics would see first:
+  1. PINWHEEL CAPS: the column tops render as radial fan/star shapes (triangle-fan caps with shading seams) — every top
+     reads as a paper umbrella. Tops must be broken, jagged fracture surfaces (the reference: chunky irregular tops,
+     some angled, some split).
+  2. PLANK READ: faces read as flat blue-lavender planks/wooden boards — large flat planes, low relief, nearly uniform
+     vertical crack lines evenly spaced. Basalt in the reference is dark charcoal/near-black stone with warm magma-lit
+     edges, chipped bevels, visible horizontal fracture breaks along each column, and cracks that BRANCH and wander
+     (horizontal + diagonal runs, varying width, brightest at the base). Kill the cool lavender cast (it's the scene's
+     purple sky/fill tinting a too-light albedo — lower albedo, warmer bounce from the magma, less ambient).
+  3. LANE WALL: on the right half the slabs form a continuous wall taller than the heroes that hides the play lane
+     behind it. Keep the row screen-filling but stagger heights and depth (shorter/leaning foreground columns, gaps),
+     and make sure fighters standing behind read (your dither or placement).
+  4. Debris at the left foreground is a dark blob with black spikes — make it read as rock chunks + dust.
+Keep everything that works (canon damage, light pool, launches, perf ≤ current). Re-capture the same views + a close-up
+crop of a column top and a face, and compare with the reference side by side in your notes.
+progress: keep --item magic-vfx iter 8 (status critic at the end, --note "r8b pre-board fixes").
+Do not commit. Kill every process you started. End with the json block from the shared brief.
