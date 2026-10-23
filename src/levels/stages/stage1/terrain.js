@@ -21,7 +21,7 @@ export function terrainH(x, z) {
   return front * (0.5 + fbm2(x * 0.08, z * 0.1, 5, 3) * 0.9);
 }
 
-export function buildTerrain(ctx, huts = []) {
+export function buildTerrain(ctx, huts = [], rocks = []) {
   const x0 = -70, x1 = 160, z0 = -120, z1 = 18;
   const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, 230, 120);
   g.rotateX(-Math.PI / 2);
@@ -42,7 +42,7 @@ export function buildTerrain(ctx, huts = []) {
     puddles: 0.65, burn: 1, embers: 1, emberIntensity: 3.2, bump: 0.28,
   });
   roadDetail(mat);
-  groundFirelight(mat, huts);
+  groundFirelight(mat, huts, rocks);
   const mesh = new THREE.Mesh(g, mat);
   mesh.receiveShadow = true;
   mesh.name = 'terrain';

@@ -1,0 +1,40 @@
+{
+ "seat": "sol",
+ "item": "enemies-art-1",
+ "round": 6,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 6
+ },
+ "avg": 7.17,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Expressive silhouettes, detailed materials, coherent lighting."
+  },
+  "B": {
+   "score": 6,
+   "note": "Characters small and sparsely detailed against the environment; less personality."
+  },
+  "C": {
+   "score": 9,
+   "note": "Strong silhouettes, confident graphic detail."
+  }
+ },
+ "blind_result": "Ours is B, below A (Torchlight III) and C (Absolum).",
+ "largest_gap": "The straw marauder's ash marks still merge into a broad white covering across the upper arm and forearm at game distance. Reduce their width and coverage, break their edges, leave a dominant continuous skin area around the elbow so the arm reads as bare skin with dragged paint, not a pale sleeve.",
+ "secondary_notes": [
+  "Thief cloak, ragged hem and bare feet improve appeal and fidelity.",
+  "Tiers distinguishable by colour and equipment but share one body outline and stance - limited character.",
+  "Greyscale lineups keep useful torso separation; no errors."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/enemies-art-1-r6/crops/s1_straw_arm_shoulder_2x.png",
+  "progress/qa/board-c2/enemies-art-1-r6/lineup_s1/lineup2.png"
+ ]
+}

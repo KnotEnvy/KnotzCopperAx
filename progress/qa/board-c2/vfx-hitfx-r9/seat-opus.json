@@ -1,0 +1,41 @@
+{
+ "seat": "opus",
+ "item": "vfx-hitfx",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 5,
+  "readability": 6,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 6
+ },
+ "avg": 5.83,
+ "blind_tiles": {
+  "A": {
+   "score": 4,
+   "note": "Small soft orange round puff; no shape design, lights nothing."
+  },
+  "B": {
+   "score": 9,
+   "note": "Huge angular burst with streaks wider than the bodies."
+  },
+  "C": {
+   "score": 9,
+   "note": "Large directional slash with layered glints, lighting the scene."
+  }
+ },
+ "blind_result": "Ours (A, magic_fire +165 ms) below B (TMNT) and C (SoR4).",
+ "largest_gap": "At game distance the hit cores are small soft round radial glows (light contact: featureless white disc ~90 px; heavy: soft bloom with thin needles; brawl contact: soft disc the size of the torso) with no hard designed silhouette and no light on the victim or floor. Replace the soft disc core with a hard-edged angular directional burst (4-7 point asymmetric spike shape biased along the swing, hard white rim) ~1.5-2x the victim's torso width on frames 0-1 for light and 2-3x for heavy, plus a 1-2 frame point light tinting the victim and ground. Verify: brawl contact burst reads as a spiked star at 400x225 thumbnail, victim torso and floor visibly brighten on the contact frame.",
+ "secondary_notes": [
+  "Placement fixed (0 px on 7 contacts); heavy ground ring + fragmenting shards is the best effect in the pack.",
+  "magic_fire still a fuzzy orange cloud; storm thin blue zigzags small against the body.",
+  "Thieves' Night hits almost unreadable against the campfire and HUD popups; white floor arcs dominate."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/vfx-hitfx-r9/crops/light_contact_2x.png",
+  "progress/qa/board-c2/vfx-hitfx-r9/brawl/contact_3_light_1.png",
+  "progress/qa/board-c2/vfx-hitfx-r9/brawl/brawl_0018.png"
+ ]
+}

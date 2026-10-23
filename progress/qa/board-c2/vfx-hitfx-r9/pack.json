@@ -1,0 +1,25 @@
+{
+  "item": "vfx-hitfx",
+  "round": 9,
+  "images": [
+    {"path": "progress/qa/board-c2/vfx-hitfx-r9/brawl/contact_3_light_1.png", "what": "Stage 2 (Shellback Crossing), game camera 1600x900 full frame with HUD, 1P Brann with Seraphine bot, 4 live enemies with 4 live brains; contact frame of Brann light_1 at tick 489 (HP 999 scenario, player godmode, arranged starts). Not a judgement."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r9/crops/brawl_light1_contact_2x.png", "what": "2x nearest crop, 240x135 source region at x955 y438 of brawl/contact_3_light_1.png (the Brann light_1 contact, Shellback Crossing). No HUD inside the crop."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r9/crops/light_contact_2x.png", "what": "2x nearest crop, 240x135 source region at x230 y423 of motifs/light_000ms.png (stage 1 showcase id=hits, cam=game, first frame of the light motif = contact). Showcase label is outside the crop."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r9/crops/heavy_contact_2x.png", "what": "2x nearest crop, 240x135 source region at x220 y453 of motifs/heavy_000ms.png (stage 1 showcase id=hits, cam=game, first frame of the heavy motif = contact). Showcase label is outside the crop."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r9/motifs/motif-sheet-0-132ms.png", "what": "Hit motif sequence, stage 1 showcase id=hits cam=game, 1600x900 frames downscaled to 400x225. Rows: light, heavy, knockdown, magic_fire, magic_storm. Columns: +0, +33, +66, +99, +132 ms from contact. Showcase 'VFX · HITS' label visible bottom-left of each tile."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r9/brawl/sheet.png", "what": "Contact sheet composed by tools/capture.mjs from the kept frames of the stage 2 four-enemy brawl clip (66 frames at 33 ms, game camera, HUD visible)."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r9/thieves-kick/thief-hits-sheet.png", "what": "Thieves' Night (stage bonus, camp 2, Gorrim with bot, game camera with HUD). Rows: first three actual Gorrim hits on a thief (air_slam, air_slam_land, light_1 at ticks 277, 294, 453); columns: contact and +33, +66, +99 ms. 400x225 tiles."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r9/blind/blind.png", "what": "Blind pair, 3 tiles in random order (letters only). Tile sources: one game-camera stage 1 showcase frame (magic_fire +165 ms, bottom 100 px cropped to remove the showcase label) and two reference images. Not a judgement."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/vfx-hitfx-r9/brawl/clip.mp4", "clipcheck": "freeze 0 · spike 8 · flash 0 · blank 0"}
+  ],
+  "probes": [
+    {"name": "brawl flash placement", "path": "progress/qa/board-c2/vfx-hitfx-r9/brawl/flash-placement.json", "headline": "7 contact probes (light_1, clinch_knee, light_2, light_3, throw, back_attack): max flash-centre distance to victim hurtbox projection 0 px."},
+    {"name": "brawl contact log", "path": "progress/qa/board-c2/vfx-hitfx-r9/brawl/contacts.json", "headline": "Brann light_1 at tick 489 with 4 live enemies and 4 brains; no debris chips reported in the contact log."},
+    {"name": "motif debris counts", "path": "progress/qa/board-c2/vfx-hitfx-r9/motifs/motifs.json", "headline": "light, heavy, knockdown, magic_fire, magic_storm: 17 samples each at 33 ms steps, debris chips 0 in every sample."},
+    {"name": "thieves hit log", "path": "progress/qa/board-c2/vfx-hitfx-r9/thieves-kick/thief-hits.json", "headline": "8 actual Gorrim hits on thieves (air_slam, air_slam_land, light_1, light_2, back_attack; no light_3/kick hit occurred), debris chips 0."}
+  ],
+  "errors": [],
+  "key": "blind/key.json"
+}

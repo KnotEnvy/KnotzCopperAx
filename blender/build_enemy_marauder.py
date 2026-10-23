@@ -83,6 +83,7 @@ LEG_GAP_TOP = 0.80
 HEAD_BOX = (V(-0.15, -0.17, 1.585), V(0.15, 0.155, 1.9))
 FACE_DENSITY = 2.6
 ARM_CORE = 0.9       # r5: anatomy.arm "arm" scale for the core (STYLE arm 1.16 = the r4 tube)
+DELT_CORE = 0.72     # C2: the core's 4 deltoid ellipsoids were a ball (radius ~9 cm on a 5 cm arm) -> raider_arm sheets
 
 TIERS = {
     "straw": ["helm_straw", "baldric"],
@@ -162,7 +163,7 @@ def body_sculpt(L, gear_on=True):
     for s in ("L", "R"):
         # r5: slimmer arm CORE (joints, elbow) -- raider_arm sculpts the bellies on top, so the girth lives in the
         # muscles and the limb narrows at the elbow instead of reading as a constant-width tube
-        info["arms"][s] = anatomy.arm(S, L, s, dict(STYLE, arm=ARM_CORE))
+        info["arms"][s] = anatomy.arm(S, L, s, dict(STYLE, arm=ARM_CORE, delts=DELT_CORE))
         info["legs"][s] = anatomy.leg(S, L, s, STYLE)
         anatomy.foot(S, L, s)
     info["head"] = anatomy.head(S, L, STYLE)
@@ -202,6 +203,17 @@ def _bulge(S, p, dv, axis, along, cross, cross2, protrude, k, M2=None):
     return s
 
 
+def _sheet(S, at, t0, t1, d0, d1, axis, across, r0, r1, pro0, pro1, k, sq=0.55):
+    """C2: flat tapered muscle sheet (squashed RoundCone) lying ON the current surface from at(t0) along d0 to at(t1)
+    along d1 -- r0 wide at the origin, r1 at the insertion, protruding pro0 / pro1 beyond the surface."""
+    d0, d1 = norm(d0), norm(d1)
+    s0 = ray_hit(S, at(t0), d0, r_max=0.16)
+    s1 = ray_hit(S, at(t1), d1, r_max=0.16)
+    c0 = s0 - d0 * (r0 * sq - pro0)
+    c1 = s1 - d1 * (r1 * sq - pro1)
+    S.add(RoundCone(c0, c1, r0, r1, squash=(1.0, sq), ref=tuple(norm(across))), k)
+
+
 def raider_arm(S, L, side, ai):
     """r5 sculpted arm anatomy (board r4: 'smooth bent tubes, painted rings'). Replaces anatomy.arm_details for the
     marauder: tight-blended (k ~1 cm) masses placed relative to the surface so the FORM reads under light alone --
@@ -214,10 +226,15 @@ def raider_arm(S, L, side, ai):
     a, f, up = anatomy._limb_frame(sh, el, sx)
     Lu = float(np.linalg.norm(el - sh))
     at = lambda t: sh + a * (t * Lu)
-    # deltoid: one broad lateral cap + softer anterior / posterior heads (no creased lumps: k ~1.5-2 cm)
-    _bulge(S, at(0.18), up, a, 0.1, 0.055, 0.052, 0.009, 0.02)
-    _bulge(S, at(0.2), f * 0.8 + up * 0.55, norm(a - up * 0.25), 0.085, 0.042, 0.038, 0.004, 0.018)
-    _bulge(S, at(0.2), -f * 0.8 + up * 0.55, norm(a - up * 0.25), 0.085, 0.042, 0.038, 0.004, 0.018)
+    # C2 deltoid (board r5: 'a ball cap that pinches into the narrower arm'): the core's deltoid is shrunk
+    # (DELT_CORE) and the muscle is three flat TEARDROP sheets -- broad over the shoulder, tapering down the outer arm
+    # to one insertion V at ~45 % of the upper arm, between biceps and triceps -- so the shoulder flows into the arm
+    ins = 0.47
+    _sheet(S, at, 0.05, ins, up, up, a, f, 0.062, 0.018, 0.024, 0.004, 0.04, sq=0.7)                 # lateral head
+    _sheet(S, at, 0.0, ins - 0.03, norm(f * 0.85 + up * 0.5), norm(f * 0.3 + up), a, up, 0.045, 0.014, 0.008,
+           0.002, 0.032, sq=0.65)                                                                       # anterior head
+    _sheet(S, at, 0.0, ins - 0.03, norm(-f * 0.85 + up * 0.5), norm(-f * 0.3 + up), a, up, 0.047, 0.014, 0.008,
+           0.002, 0.032, sq=0.65)                                                                       # posterior head
     # biceps: peaked belly in front, slightly medial; brachialis edge on the outer arm below the deltoid V
     _bulge(S, at(0.6), f - up * 0.15, a, 0.12, 0.04, 0.038, 0.015, 0.014)
     _bulge(S, at(0.72), up + f * 0.55, a, 0.08, 0.03, 0.028, 0.006, 0.012)
@@ -249,15 +266,21 @@ def brute_face(S, L, hi):
     anatomy.eyebrows(S, H, scowl=1.35, thick=1.35)
     S.paint(Union(Ellipsoid(H(0, -0.045, -0.105), H.r(0.074, 0.07, 0.045)),
                   Ellipsoid(H(0, -0.06, -0.075), H.r(0.06, 0.05, 0.02)), k=0.01), "stubble", soft=0.012, value=0.85)
-    S.paint(Ellipsoid(H(0, 0.02, 0.035), H.r(0.1, 0.125, 0.085)), "stubble", soft=0.02, value=0.55)
+    # C2: scalp stubble stays behind the hairline (the old ellipsoid reached the brow ridge + nose bridge = 'grime
+    # over the eyes' on straw / iron)
+    S.paint(Inter(Ellipsoid(H(0, 0.02, 0.035), H.r(0.1, 0.125, 0.085)),
+                  HalfSpace(H(0, -0.06, 0.07), norm(V(0, -0.55, -1.0)))), "stubble", soft=0.02, value=0.55)
     # r4 war paint = readable STRIPES (board: the old soot band across eyes + nose turned every face into a dark blob):
     # two raked stripes down each cheek (below the eye, never over it) + one stripe up the forehead from the brow.
     # Eye sockets, brow ridge and nose stay skin so the face reads at game distance. Colour per tier (p_raider_skin).
+    # C2: two thin swipes per cheek, raked back from under the eye toward the ear (pale ash on straw / iron read as
+    # tusks when they were vertical ovals)
     stripes = []
     for sx in (1, -1):
-        for x0, z0 in ((0.036, -0.068), (0.054, -0.062)):
-            stripes.append(Ellipsoid(H(sx * x0, -0.06, z0), H.r(0.0058, 0.06, 0.02)))
-    stripes.append(Ellipsoid(H(0, -0.06, 0.04), H.r(0.0075, 0.07, 0.03)))
+        for z0, rz in ((-0.044, 0.004), (-0.06, 0.0036)):
+            stripes.append(Ellipsoid(H(sx * 0.078, -0.05, z0), H.r(0.022, 0.07, rz),
+                                     basis(V(sx, 0.0, 0.3), V(0, -1, 0))))
+    # C2: no forehead stripe (it ran down to the nose bridge); cheek stripes sit a touch lower, off the eye
     S.paint(Union(*stripes), "warpaint", soft=0.003, value=1.0)
     S.paint(Union(Sphere(H(0, -0.105, -0.07), 0.018 * s), Sphere(H(0.05, -0.075, -0.05), 0.02 * s),
                   Sphere(H(-0.05, -0.075, -0.05), 0.02 * s)), "blush", soft=0.02, value=0.5)
@@ -314,19 +337,26 @@ def tunic(S, snap, L):
     NC = neck_cutter(L)
     cuts = [NC]
     rims = []
+    armcap = []
     for s in ("L", "R"):
         C = armhole_cutter(L, s)
         cuts.append(C)
         rims.append(C)
+        # C2: the flatter deltoid sheets dip back inside the armhole ellipse -> keep stray cloth islands off the arm
+        sh_, el_ = L["shoulder_" + s], L["elbow_" + s]
+        armcap.append(Capsule(sh_ + (el_ - sh_) * 0.12, el_, 0.075))
+    cuts += armcap
     C = Union(*cuts)
     below = HalfSpace(V(0, 0, float(nk[2]) + 0.1), V(0, 0, 1))
     bottom = HalfSpace(V(0, 0, BELT_Z - 0.09), V(0, 0, -1))
     reg = Diff(Inter(Offset(snap, t), below, bottom, k=0.004), C, k=0.004)
     S.add(Bounded(Displace(reg, 0.0022, 14.0, 3, seed=31), lo, hi), 0.0, mat="cloth")
     for C in rims:             # rolled hem round the armhole (band just inside the cut)
-        band = Inter(Offset(snap, t + 0.003), Diff(Offset(C, 0.011), C), below, bottom, k=0.0015)
+        band = Diff(Inter(Offset(snap, t + 0.003), Diff(Offset(C, 0.011), C), below, bottom, k=0.0015), Union(*armcap))
         S.add(Bounded(band, lo, hi), 0.0015, mat="cloth_trim")
     band = Diff(Offset(NC, 0.009), NC)
+    # C2: keep the neck hem round the neck (its funnel also grazed the lowered shoulder tops -> a trim islet)
+    band = Inter(band, Sphere(V(0.0, float(nk[1]), float(nk[2]) - 0.04), 0.17))
     S.add(Bounded(Inter(Offset(snap, t + 0.0035), band, below, k=0.0015), lo, hi), 0.0015, mat="cloth_trim")
 
 
@@ -902,7 +932,7 @@ TIER_PAL = {
     # r5 tier ladder (S1 torso band >= 10 pts apart): straw = ash-whitened body + bleached tunic (brightest),
     # iron = worn steel (natural skin), rust = natural skin + red cloth/leather, violet = woad-dark body (darkest)
     "straw": dict(cloth=shaders.srgb(228, 206, 132), cloth_trim=shaders.srgb(140, 112, 62),
-                  wash=shaders.srgb(194, 186, 172), wash_amt=0.85, wash_mott=0.4,
+                  wash=shaders.srgb(194, 186, 172), wash_amt=0.0,    # C2: no wash -- streaked paint (PAINT)
                   tleather=shaders.srgb(132, 92, 56), tleather_worn=shaders.srgb(180, 140, 96),
                   horn=shaders.srgb(206, 190, 150), horn_tip=shaders.srgb(80, 64, 48)),
     "rust": dict(cloth=shaders.srgb(170, 58, 22), cloth_trim=shaders.srgb(96, 34, 16),
@@ -915,7 +945,8 @@ TIER_PAL = {
                    iron=shaders.srgb(58, 56, 64), iron_patina=shaders.srgb(60, 40, 70), iron_patina_amt=0.35,
                    bronze=shaders.srgb(120, 118, 128)),
     "iron": dict(cloth=shaders.srgb(56, 68, 92), cloth_trim=shaders.srgb(30, 36, 50),
-                 steel=shaders.srgb(176, 179, 187),          # r5: base up a step -- oxide/runs/dents pull the mean back down
+                 steel=shaders.srgb(150, 153, 162),          # C2: darker worn plate (ref: dark full plate; board: iron
+                                                             # was the brightest torso shape; straw lost its arm wash)
                  tleather=shaders.srgb(40, 32, 28), iron=shaders.srgb(84, 86, 94), iron_patina_amt=0.25,
                  bronze=shaders.srgb(150, 152, 160), bronze_patina_amt=0.2,
                  horn=shaders.srgb(40, 32, 28), horn_tip=shaders.srgb(170, 160, 140)),
@@ -1200,8 +1231,8 @@ def _stroke(x, w, soft, rough):
     return 1.0 - shaders.smooth01(np.abs(x) + 0.35 * w * rough, w - soft, w + soft)
 
 
-WARPAINT = {"straw": shaders.srgb(36, 30, 28), "rust": shaders.srgb(120, 28, 16),
-            "violet": shaders.srgb(36, 26, 70), "iron": shaders.srgb(24, 26, 34)}
+WARPAINT = {"straw": shaders.srgb(178, 176, 172), "rust": shaders.srgb(120, 28, 16),     # C2: straw/iron face
+            "violet": shaders.srgb(36, 26, 70), "iron": shaders.srgb(150, 150, 158)}  # stripes = pale ash, not grime
 
 
 def war_paint(c, pal):
@@ -1242,6 +1273,98 @@ def war_paint(c, pal):
     return np.clip(m, 0, 1), col, 0.12
 
 
+PAINT = {   # C2 body war paint per tier: (colour, strength); straw = the Ashen marauder's pale ash (brightest tier)
+    "straw": (shaders.srgb(180, 178, 174), 0.94), "rust": (shaders.srgb(124, 34, 20), 0.85),
+    "violet": (shaders.srgb(132, 128, 150), 0.0), "iron": (shaders.srgb(70, 72, 82), 0.8)}
+
+
+def _arm_coords(P, L, side):
+    """(T along shoulder->wrist 0..1, s = signed arc length round the arm, + = FRONT, d = radius) per point."""
+    t, d, ang = _limb(P, L["shoulder_" + side], L["wrist_" + side])
+    a, b = L["shoulder_" + side], L["wrist_" + side]
+    u = norm(b - a)
+    sx = 1.0 if side == "L" else -1.0
+    e1 = V(sx, 0, 0) - u * u[0] * sx
+    e1 = e1 / np.linalg.norm(e1)
+    fs = 1.0 if float(np.cross(u, e1) @ V(0, -1, 0)) > 0 else -1.0
+    return t, ang * np.minimum(d, 0.07) * fs, d
+
+
+def _brush(core, c, seed, edge=0.3):
+    """Dry-brush a soft stroke field (1 inside .. 0 outside): broken edge + skin pinholes inside."""
+    hf = c.noise(70.0, 2, seed) + 0.5 * c.noise(150.0, 1, seed + 1)
+    return np.clip(shaders.smooth01(core + edge * hf, 0.35, 0.7), 0, 1)
+
+
+def body_paint(c, pal):
+    """C2: per-tier war paint on the bare body (mask 0..1 incl. strength, colour) or (None, None)."""
+    tier = pal.get("tier", "straw")
+    col, amt = PAINT.get(tier, (None, 0.0))
+    if not amt:
+        return None, None
+    P, L = c.P, c.L
+    m = np.zeros(c.n)
+    Larm = float(np.linalg.norm(L["wrist_L"] - L["shoulder_L"]))
+    wob = 0.008 * c.noise(6.0, 2, 371)
+    # streaks: (s0 at the top, drift per T, T start, T end, half width) -- outer face of each arm, dragged DOWN it
+    # (fast build: 15 mm strokes read as thin scratches in the viewer -> ~22 mm, one more on the arm's front)
+    streaks = {"L": [(-0.04, 0.03, 0.3, 0.66, 0.02), (-0.002, 0.02, 0.33, 0.7, 0.022),
+                     (0.036, 0.035, 0.3, 0.6, 0.019), (0.07, 0.02, 0.36, 0.58, 0.014)],
+               "R": [(-0.04, 0.03, 0.06, 0.6, 0.02), (-0.002, 0.02, 0.03, 0.7, 0.023),
+                     (0.036, 0.03, 0.08, 0.64, 0.02), (0.07, 0.02, 0.12, 0.56, 0.015)]}
+    if tier == "iron":    # iron: pauldrons + plate hide the shoulder -> two soot drags down the forearm side
+        streaks = {sd: [(-0.014, 0.0, 0.42, 0.68, 0.014), (0.016, 0.0, 0.44, 0.64, 0.012)] for sd in ("L", "R")}
+    for sd in ("L", "R"):
+        T, sarc, d = _arm_coords(P, L, sd)
+        on = (d < 0.13) & (np.abs(P[:, 0]) > 0.15) & (T > -0.12) & (T < 0.75)
+        # bristle texture: fine lines ALONG the stroke (fast across, slow along) + dry skips
+        bristle = sdf.fbm(sarc / 0.0035, T * Larm / 0.09, np.full(c.n, 0.37 * (sd == "L")), 2, 1.0, seed=373)
+        for i, (s0, dr, t0, t1, w) in enumerate(streaks[sd]):
+            sc = s0 + dr * (T - t0) + wob
+            prog = np.clip((T - t0) / (t1 - t0), 0, 1)
+            ww = w * (1.0 - 0.35 * prog)
+            along = shaders.smooth01(T, t0 - 0.02, t0 + 0.015) * (1 - shaders.smooth01(T, t1 - 0.1, t1 + 0.02))
+            core = (1 - shaders.smooth01(np.abs(sarc - sc), ww * 0.55, ww * 1.2)) * along
+            core = core * (0.85 + 0.35 * bristle) - 0.35 * prog * shaders.smooth01(bristle, -0.2, 0.4)
+            m = np.maximum(m, _brush(core, c, 380 + i, edge=0.22) * on)
+        if sd == "L" and tier != "iron":   # handprint gripping the left deltoid, fingers up over the shoulder
+            tl = T * Larm
+            pc_t, pc_s = 0.205 * Larm, -0.004
+            palm = np.sqrt(((tl - pc_t) / 0.044) ** 2 + ((sarc - pc_s) / 0.04) ** 2)
+            hand = 1 - shaders.smooth01(palm, 0.72, 1.08)
+            hand *= 1 - 0.4 * (1 - shaders.smooth01(palm, 0.1, 0.6))            # hollow of the palm lighter
+            for j, (fs_, fl, fw) in enumerate(((-0.028, 0.06, 0.0068), (-0.0095, 0.073, 0.0074),
+                                               (0.0095, 0.068, 0.0072), (0.027, 0.052, 0.0062))):
+                top = pc_t - 0.03 - fl
+                fx = pc_s + fs_ + 0.14 * fs_ * (pc_t - 0.03 - tl) / 0.07          # fingers splay a little
+                seg = np.clip((tl - top) / (pc_t - 0.03 - top), 0, 1)
+                dd = np.sqrt((tl - (top + seg * (pc_t - 0.03 - top))) ** 2 + (sarc - fx) ** 2)
+                hand = np.maximum(hand, (1 - shaders.smooth01(dd, fw * 0.8, fw * 1.35)) * (0.75 + 0.25 * (seg < 0.25)))
+            th0, th1 = np.array([pc_t - 0.005, pc_s + 0.034]), np.array([pc_t + 0.032, pc_s + 0.072])  # thumb
+            q = np.stack([tl, sarc], 1)
+            hh = np.clip(((q - th0) @ (th1 - th0)) / float((th1 - th0) @ (th1 - th0)), 0, 1)
+            dth = np.linalg.norm(q - (th0 + hh[:, None] * (th1 - th0)), axis=1)
+            hand = np.maximum(hand, 1 - shaders.smooth01(dth, 0.007, 0.012))
+            # the hand slid: a short smeared drag below the heel of the palm
+            drag = (1 - shaders.smooth01(np.abs(sarc - pc_s - 0.006 * c.noise(9.0, 1, 377)), 0.022, 0.04)) * \
+                shaders.smooth01(tl, pc_t + 0.02, pc_t + 0.04) * (1 - shaders.smooth01(tl, pc_t + 0.05, pc_t + 0.11))
+            hand = np.maximum(hand, drag * (0.55 + 0.45 * bristle))
+            hand *= 0.8 + 0.25 * shaders.smooth01(c.noise(30.0, 2, 378), -0.4, 0.3)    # uneven pressure
+            m = np.maximum(m, _brush(hand, c, 390, edge=0.25) * (d < 0.15) * (T > -0.3) * (T < 0.45) *
+                           (np.abs(P[:, 0]) > 0.1))
+    if tier == "straw":                   # dry ash dusting on the forearms / hands + up the neck sides (feathered)
+        dust = np.zeros(c.n)
+        for sd in ("L", "R"):
+            T, sarc, d = _arm_coords(P, L, sd)
+            dust = np.maximum(dust, shaders.smooth01(T, 0.45, 0.7) * (d < 0.12) * (np.abs(P[:, 0]) > 0.15))
+        nk = L["neck"]
+        rn = np.sqrt(P[:, 0] ** 2 + (P[:, 1] - float(nk[1])) ** 2)
+        dust = np.maximum(dust, (rn < 0.11) * shaders.smooth01(P[:, 2], float(nk[2]) - 0.08, float(nk[2]) - 0.04) *
+                          (1 - shaders.smooth01(P[:, 2], float(nk[2]) + 0.0, float(nk[2]) + 0.05)))
+        m = np.maximum(m, 0.35 * dust * shaders.smooth01(c.noise(24.0, 3, 398), -0.15, 0.45))
+    return np.clip(m * amt, 0, 1), col
+
+
 def p_raider_skin(c, pal):
     """Weathered raider skin with real value + hue structure (r3, critic: 'flat pale peach-clay mannequin'):
     ruddy sun-tan base (~43% luma) with olive / ruddy temperature patches, sun-burnt tops (shoulders, nose, scalp
@@ -1279,6 +1402,24 @@ def p_raider_skin(c, pal):
     head = shaders.smooth01(P[:, 2], float(L["neck"][2]) - 0.02, float(L["neck"][2]) + 0.03)
     ash = shaders.smooth01(n4, 0.2, 0.62) * (0.45 + 0.55 * (1 - top)) * 0.45 * (1 - head)
     rgb = shaders.mix(rgb, rgb * np.array([0.62, 0.56, 0.52]), ash)
+    # C2 'not vinyl' (board r5: flat matte vinyl albedo on every tier): thin-skin warmth where blood shows through
+    # (ears, nose, knuckles, elbows, the ridges of every crease = a red SSS fringe round the cavities), cool
+    # blue-green under thin skin (temples, inner forearm veins, jaw shadow), blotchy mid-scale hue mottling and fine
+    # sun spots / freckles -- so skin carries colour noise the cloth and paint don't
+    fringe = np.clip(c.cav * 3.0, 0, 1) * (1 - np.clip(c.cav * 1.6 - 0.35, 0, 1))
+    rgb = shaders.mix(rgb, np.minimum(rgb * np.array([1.22, 0.86, 0.78]), 1), 0.55 * fringe)
+    mot = c.noise(16.0, 2, 341)
+    rgb = shaders.mix(rgb, rgb * np.array([1.1, 0.9, 0.84]), 0.35 * shaders.smooth01(mot, 0.1, 0.6))     # ruddy blotches
+    rgb = shaders.mix(rgb, rgb * np.array([0.92, 1.0, 1.06]), 0.25 * shaders.smooth01(-mot, 0.15, 0.65))  # cool patches
+    spots = shaders.smooth01(c.noise(160.0, 1, 342), 0.42, 0.62) * shaders.smooth01(n3, -0.3, 0.4)
+    rgb = shaders.mix(rgb, rgb * np.array([0.8, 0.68, 0.6]), 0.4 * spots)                                # sun spots
+    veins = np.zeros(c.n)
+    for s_ in ("L", "R"):
+        t_, d_, ang_ = _limb(P, L["elbow_" + s_], L["wrist_" + s_])
+        on_ = (d_ < 0.07) & (t_ > -0.05) & (t_ < 0.6)
+        vv = 1 - shaders.smooth01(np.abs(np.sin(ang_ * 2.0 + 6.0 * t_ + 1.5 * c.noise(22.0, 2, 343))), 0.0, 0.35)
+        veins = np.maximum(veins, vv * on_ * shaders.smooth01(-np.cos(ang_), -0.2, 0.6))
+    rgb = shaders.mix(rgb, rgb * np.array([0.82, 0.9, 1.05]), 0.3 * veins)
     rgb_clean = rgb.copy()
     # r5 per-tier BODY WASH (tier value ladder, board r4: S1 straw 34 vs iron 32, rust 22 vs violet 18 -- one shared
     # skin can't span >= 10-pt steps): straw = ash-whitened body (the 'Ashen' marauder), violet = dark woad. Arms,
@@ -1297,12 +1438,23 @@ def p_raider_skin(c, pal):
         for sd in ("L", "R"):
             t, d, _ = _limb(P, L["shoulder_" + sd], L["knuckle_" + sd])
             arm = (d < 0.14) & (np.abs(P[:, 0]) > 0.14)
-            wm = np.where(arm, wm * (1 - shaders.smooth01(t + 0.06 * c.noise(9.0, 2, 331), 0.58, 0.66)), wm)
+            # C2: dry-brushed, ragged end above the bracer (board r5: a hard 'cuff' line read as a sleeve)
+            tend = t + 0.09 * c.noise(9.0, 2, 331) + 0.05 * c.noise(45.0, 2, 335)
+            wm = np.where(arm, wm * (1 - shaders.smooth01(tend, 0.5, 0.66)), wm)
         wm *= shaders.smooth01(P[:, 2], BELT_Z + 0.02, BELT_Z + 0.12)
         md = pal.get("wash_mott", 0.18)          # straw: deeper mottling = daubed ash, skin shows through (not a sleeve)
         mott = (1 - md) + md * shaders.smooth01(c.noise(14.0, 3, 332) + 0.5 * c.noise(40.0, 2, 334), -0.4, 0.5)
         wcol = np.tile(wash_col, (c.n, 1)) * (1.0 + 0.1 * n1 + 0.05 * n2)[:, None]
         rgb = shaders.mix(rgb, wcol, np.clip(wash_amt * wm * mott, 0, 1))
+    # C2 tier war paint ON bare skin (ref docs/refs/c2/enemies/marauder.png): finger-dragged streaks running DOWN the
+    # arms (never round them -> no rings), a handprint clamped over the left deltoid, swipes over the traps, a dry
+    # dusting on the forearms; broken dry-brush edges with skin showing through, chalky (rough) -- paint, not a sleeve
+    pm, pcol = body_paint(c, pal)
+    if pm is not None:
+        pcol_v = np.tile(pcol, (c.n, 1)) * (1.0 + 0.08 * n1 + 0.06 * c.noise(60.0, 2, 351))[:, None]
+        rgb = shaders.mix(rgb, pcol_v, pm)
+    else:
+        pm = np.zeros(c.n)
     # r4 arm anatomy planes (board: 'arms read as smooth cylinders'): painted top-light on the arm masses (delt cap /
     # biceps top bright, undersides dark), dark separations (delt insertion V, lateral biceps/triceps line, elbow
     # crease) and a ruddy elbow knob -- value planes that survive the flat stage key at native size
@@ -1358,12 +1510,20 @@ def p_raider_skin(c, pal):
         rgb = shaders.mix(rgb, pal["brow"], np.clip(bp * (0.55 + 0.4 * strands), 0, 0.92))
     tat = c.paint("tattoo")
     rgb = shaders.mix(rgb, pal["tattoo"], 0.9 * tat)
-    wp = c.paint("warpaint")          # r4 face stripes, tier colour, slightly broken edge
-    rgb = shaders.mix(rgb, WARPAINT[pal.get("tier", "straw")], 0.88 * wp * (0.8 + 0.2 * shaders.smooth01(n2, -0.5, 0.5)))
+    wp = c.paint("warpaint") * (0.55 + 0.45 * shaders.smooth01(c.noise(90.0, 2, 379), -0.35, 0.3))   # C2 dry-brushed
+    rgb = shaders.mix(rgb, WARPAINT[pal.get("tier", "straw")], 0.85 * wp)
     # r5: no arm war-paint marks (every tier's bands / slashes / smears read as rings round the biceps); the tier
     # identity on the body is the wash above + the face stripes
     wm, wr = 0.0, 0.0
-    rough = pal["skin_rough"] + 0.06 * st - 0.14 * c.paint("lips") + 0.04 * n2 + 0.2 * bp + 0.1 * ash + wr * wm + 0.1 * wp
+    # C2 roughness map (vinyl = one uniform sheen): oily T-zone + cheekbones, sweat sheen in patches on the shoulders
+    # / chest / traps, dry elbows + forearms, fine pore-scale breakup; chalky paint and ash are matte
+    tz = shaders.smooth01(P[:, 2], float(L["neck"][2]) + 0.1, float(L["neck"][2]) + 0.14) * \
+        shaders.smooth01(-N[:, 1], 0.3, 0.8) * (np.abs(P[:, 0]) < 0.045)
+    sweat = shaders.smooth01(c.noise(6.0, 2, 361), 0.0, 0.5) * shaders.smooth01(P[:, 2], 1.2, 1.4) * (1 - face)
+    dry = ext
+    rough = pal["skin_rough"] + 0.06 * st - 0.14 * c.paint("lips") + 0.06 * n2 + 0.2 * bp + 0.1 * ash + wr * wm + \
+        0.1 * wp - 0.16 * tz - 0.14 * sweat + 0.1 * dry + 0.06 * c.noise(90.0, 1, 362) + 0.22 * pm
+    rough = rough + 0.12 * c.cav
     return shaders.out(c.n, rgb, np.clip(rough, 0.3, 0.92))
 
 

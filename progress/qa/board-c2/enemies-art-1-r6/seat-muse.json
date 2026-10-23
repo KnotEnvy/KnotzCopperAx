@@ -1,0 +1,40 @@
+{
+ "seat": "muse",
+ "item": "enemies-art-1",
+ "round": 6,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 6,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.17,
+ "blind_tiles": {
+  "A": {
+   "score": 8,
+   "note": "Torchlight-style 3D: crisp material reads, strong key light, grounded contact shadows."
+  },
+  "B": {
+   "score": 6,
+   "note": "Flatter, murkier staging; soft skin/cloth; hit flash swallows the contact; one muddy value band."
+  },
+  "C": {
+   "score": 8,
+   "note": "Absolum 2D: bold silhouettes, instant read."
+  }
+ },
+ "blind_result": "ours (B) below both references",
+ "largest_gap": "Iron-tier plate torso reads as a flat near-white shell: highest-value shape on the body with almost no panel/AO/edge-wear; second-brightest torso just under straw in greyscale, compressing the straw-vs-iron read. Fixed = darken iron plate ~25-30% with per-panel value steps, cavity AO at collar/armpits, worn edges, torso value clearly below straw cloth and above rust.",
+ "secondary_notes": [
+  "Thief face/hood unverifiable at game distance (2x crop a blocky smear).",
+  "Straw paint fix confirmed but only 2-3 faint streaks at game distance; one more contrast step.",
+  "Turnarounds stiff T-pose rows with identical club/mace; tier appeal only from torso colour, not silhouette props."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/enemies-art-1-r6/viewer/tiers_34_colour.png",
+  "progress/qa/board-c2/enemies-art-1-r6/lineup_s2/lineup2_grey50.png"
+ ]
+}

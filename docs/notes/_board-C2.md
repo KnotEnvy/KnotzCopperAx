@@ -74,3 +74,5 @@ Combat items (bosses, enemies-ai) are now Opus-built → Fable seat replaces Opu
 - Weapon/character packs: include frames where the item is NOT covered by hit flashes (wind-up, follow-through, idle at the
   game camera) as well as the contact frame; a still where the impact flash swallows the blade proves nothing about the
   blade (hero-weapons r2: all three seats lost Brann's blade under the flash).
+- Hit-effect packs: the blind "ours" tile must be a light or heavy CONTACT frame from the real brawl (the item's main subject),
+  not a magic or fire motif frame (vfx-hitfx r9 used a magic_fire +165 ms puff for the blind tile).

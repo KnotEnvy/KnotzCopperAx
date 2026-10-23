@@ -3,11 +3,11 @@
 import * as THREE from 'three';
 import { fbm2, smooth } from './geo.js';
 
-export function groundFirelight(material, huts) {
+export function groundFirelight(material, huts, rocks = []) {
   const w = 1024, h = 256, data = new Uint8Array(w * h * 4);
   const sources = huts.map(o => [o.x, o.z + 4, 4.8, 9.5, o.burning]);
   // Smouldering fallen timbers along the near verge; smaller than the hut pools.
-  for (const x of [-12, -2.5, 12.5, 25, 39, 53, 69, 84]) sources.push([x, 6.0, 4.2, 5.8, 1.24, true]);
+  for (const x of [-12, -2.5, 12.5, 25, 39, 53, 69, 84]) sources.push([x, 6.0, 2.7, 3.1, .52, true]);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const x = -40 + (i + 0.5) / w * 150, z = -28 + (j + 0.5) / h * 46;
     const broad = fbm2(x * 0.34, z * 0.4, 81, 3);
@@ -24,13 +24,20 @@ export function groundFirelight(material, huts) {
     data[k] = Math.min(255, Math.round(heat * (0.45 + broad * 0.9) * edge * 255));
     data[k + 1] = Math.round(Math.max(0, Math.min(1, (drifts - 0.36) * 3.2)) * edge * 255);
     data[k + 2] = Math.round(Math.max(0, Math.min(1, (broad - 0.49) * 5)) * 255);
-    data[k + 3] = 255;
+    // Baked contact occlusion from the same placed stones, no floating decals.
+    let ao = 1;
+    for (const rock of rocks) {
+      const dx=(x-rock.x)/(rock.s*(rock.sx||1)+.12), dz=(z-rock.z)/(rock.s+.10);
+      const d=dx*dx+dz*dz;
+      if(d<7) ao *= 1-.76*Math.exp(-d*1.7);
+    }
+    data[k + 3] = Math.round(ao * 255);
   }
   const tex = new THREE.DataTexture(data, w, h);
   tex.name = 'stage1-firelight-ash'; tex.generateMipmaps = true;
   tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
   tex.anisotropy = 4; tex.needsUpdate = true;
-  const gain = { value: new THREE.Vector3(1.8, 0.12, 0.3) };
+  const gain = { value: new THREE.Vector3(1.35, 0.14, 0.18) };
   material.userData.groundFirelightGain = gain;
   const prev = material.onBeforeCompile, key = material.customProgramCacheKey;
   material.onBeforeCompile = (shader, renderer) => {
@@ -41,7 +48,8 @@ export function groundFirelight(material, huts) {
       .replace('#include <common>', '#include <common>\nuniform sampler2D s1GroundLight;\nuniform vec3 s1GroundGain;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       {
-        vec3 baked = texture2D(s1GroundLight, (vKW.xz + vec2(40.0, 28.0)) / vec2(150.0, 46.0)).rgb;
+        vec4 groundBake = texture2D(s1GroundLight, (vKW.xz + vec2(40.0, 28.0)) / vec2(150.0, 46.0));
+        vec3 baked = groundBake.rgb;
         vec4 grain = kN(vKW.xz * vec2(0.29, 0.63) + 0.137);
         float nearGround = 1.0 - smoothstep(8.0, 20.0, -vKW.z);
         float scuff = mix(0.55, 1.15, grain.g) * (1.0 - kgRut * 0.38);
@@ -49,11 +57,12 @@ export function groundFirelight(material, huts) {
         // across the road. Scorched islands and tracks remain dark inside the pools.
         // Keep the actor-foot belt inside its 35–60 value range while preserving
         // the broad warm pools under it; the brighter near bank is unchanged.
-        float beltBalance = mix(.88, 1.0, smoothstep(2.2, 3.6, abs(vKW.z)));
+        float beltBalance = mix(.78, 1.0, smoothstep(2.2, 3.6, abs(vKW.z)));
         vec3 bounce = vec3(0.48, 0.205, 0.075) * baked.r * baked.r * scuff * s1GroundGain.x * beltBalance;
         vec3 ash = vec3(0.045, 0.043, 0.056) * (0.3 + baked.g * 1.7) * s1GroundGain.y;
         float scar = 1.0 - baked.b * 0.62;
-        totalEmissiveRadiance += (bounce + ash) * scar * nearGround * s1Reflectance;
+        totalEmissiveRadiance += vec3(.015, .016, .023) * s1Ash * nearGround * groundBake.a;
+        totalEmissiveRadiance += (bounce + ash) * scar * nearGround * s1Reflectance * groundBake.a;
         // Sparse ember fissures in scorched near-verge soil, derivative filtered.
         float line = abs(grain.r - 0.51);
         float aa = max(fwidth(grain.r), 0.003);
@@ -66,6 +75,7 @@ export function groundFirelight(material, huts) {
         // threshold. Only short, separated ember sections glow; no continuous lava veins.
         float hot = smoothstep(.60, .72, grain.b);
         totalEmissiveRadiance += vec3(7.0, 2.4, .12) * seam * bed * hot * nearGround * 1.5;
+        diffuseColor.rgb *= groundBake.a;
       }`);
   };
   material.customProgramCacheKey = () => key.call(material) + '|s1GroundFirelight';

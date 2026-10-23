@@ -247,3 +247,62 @@ sleeves (mottled, form visible); iron plate is still the brightest shape on scre
 bright plate by design of the ladder); violet chains still dark/semi-gloss; thief hood still frames the face more than
 a real cowl would (opening is irregular, rim only on top) and a small dark notch at the left cheek edge in the face
 close-up; the shared anatomy.arm puts its 'biceps' ellipsoid behind the arm (f is the front) -- FYI Heroes, not edited.
+
+## Wave C2 r1 (Opus, Enemy Art agent B) — paint not sleeves, flowing deltoid, real thief cloak
+Board C1 r5 FAIL 6.67 (Fable 6.33 / Sol 6.67 / Muse 7.33). Targets: straw's ash wash = 'white long-sleeve shirt'
+(hard neckline + cuff); skin flat vinyl on every tier; deltoid = ball cap pinching into the arm; grime over the eyes
+(straw/iron); thief has no cloak (hood = balaclava), lumpy face / pinched mouth.
+Refs used: docs/refs/c2/enemies/marauder.png (stripes + handprint on bare skin), marauder_tiers.png (value + gear
+ladder, dark iron plate), pot_thief.png (ragged hooded cloak, big ears, cackling grin, barefoot + wraps).
+- [c2r1 ckpt 0] ROOT CAUSES. (a) shirt read = TIER_PAL straw wash 0.85 over arms/shoulders/chest with a radial neck
+  fade (neckline) and a t 0.58-0.66 fade above the bracer (cuff). (b) ball deltoid = the shared anatomy.arm core's 4
+  deltoid ellipsoids at delts 1.2 (radius ~9 cm on a ~5 cm humerus core) + raider_arm's lateral cap bulge. (c) eye
+  grime = the scalp-stubble paint ellipsoid (value 0.55) reaching the brow ridge + nose bridge, plus the dark forehead
+  stripe running down to the glabella; dark (36,30,28)/(24,26,34) cheek stripes on straw/iron read as soot.
+- Marauder (build_enemy_marauder.py only; shared anatomy untouched): DELT_CORE 0.72 on the core + three flat TEARDROP
+  sheets (_sheet = squashed RoundCone on the surface: lateral/anterior/posterior heads, broad at the shoulder,
+  tapering to one insertion V at 47 % of the upper arm). Tunic: arm capsules added to the cut set + neck-hem band
+  limited to the neck (no cloth islets on the lowered shoulder). Clay: c2r1/armprev/d8.png + d8top.png (vs r5top).
+- Paint: straw wash removed -> body_paint(): finger-dragged streaks running DOWN the outer arms (bristle texture,
+  dry-brush breakup, taper; never round the arm), a HANDPRINT clamped over the left deltoid (palm, 4 splayed fingers
+  up over the shoulder, thumb, slid smear below), dry ash dust on forearms/neck; straw ash (178,176,172), rust
+  red-ochre (124,34,20), iron soot (70,72,82) forearm drags; violet keeps its woad wash with a dry-brushed ragged end.
+  Paint is chalky (+0.22 rough). Face: forehead stripe gone, stubble kept behind the hairline, cheek stripes = two
+  thin swipes raked back toward the ear; straw/iron face paint pale ash; warpaint dry-brushed.
+- Skin 'not vinyl' (all tiers): red SSS fringe round every crease, ruddy/cool mid-scale blotches, sun spots, blue
+  inner-forearm veins; roughness map: oily T-zone (-0.16), sweat sheen patches on shoulders/chest (-0.14), dry
+  forearms (+0.1), cavities +0.12, pore noise, chalky paint.
+- Iron steel 176 -> 160 (ref dark plate; straw lost its wash so the ladder needs iron lower).
+- Thief: cloak() = separate capelet mesh (bell + wide ragged sleeves past the elbow, tattered sawtooth hem, front V
+  opening showing tunic + rope belt, drape flutes, 3 patches), sdf-skinned to spine/chest/neck/clavicles/upper arms;
+  skirt = cloak's tattered lower half to the knee (4 back/side panels in cloak cloth with V-notch rags, 2 front
+  panels = shorter tunic skirt); hood looser (offset 25 mm) with a thicker brow rim; p_cloak darkens the hood interior
+  round the face; per-variant cloak dye (blue slate-indigo 50/56/92, green moss 98/108/50). Face: softer cheek apples,
+  smile folds, no dimple lumps, OPEN lopsided grin with crooked teeth (new 'teeth' material). Barefoot: sandals ->
+  three rag ankle wraps; trousers end mid-shin, plain umber (no stripes). Sack straps projected onto the cloak solid.
+  Clay: c2r1/thiefprev/c2.png. Painted previews (no Blender): c2r1/paintprev/p2_straw.png.
+- [c2r1 ckpt 1] FAST staging builds launched: progress/tmp/{marauder,thief}_c2r1_fast (logs blender/out/*_c2r1_fast.log).
+- [c2r1 ckpt 2] FAST results (thief 383 s, marauder 832 s; stretch QA bad 0 every pose/tier/variant; thief 13128 tris,
+  marauders 11379/13333/13227/14099). In-game S1/S2 frozen lineup (staging GLBs in-page), torso band %:
+  S1 straw 41.2 / iron 32.7 / rust 22.1 / violet 12.0, thieves blue 11.2 / green 21.7; S2 42.6 / 32.7 / 22.0 / 12.1,
+  thieves 12.7 / 27.6; SKIN stretched 0. Viewer: straw arms = bare skin + pale streaks (no sleeve), but strokes read
+  thin in the bust -> streaks widened to ~22 mm + a 4th front streak, straw paint 0.94; iron steel 160 -> 150 (still
+  the brightest torso shape in game). Thief fast viewer: hooded cloak w/ sleeves, toothy grin, wraps + bare feet OK;
+  hood rim around the face darkened (p_cloak 'rim'). Evidence c2r1/fast/{viewer,s1,s2}.
+- RELEASE builds: thief progress/tmp/thief_c2r1_rel (launched), marauder progress/tmp/marauder_c2r1_rel (queued).
+- [c2r1 ckpt 3] RELEASE + PROMOTED. thief 991 s (13128 tris both, stretch QA bad 0; validate: only the by-design 'hips
+  at pelvis height'), marauder 2547 s (straw 11379 / rust 13333 / violet 13227 / iron 14099; validate ALL OK; stretch
+  QA bad 0). Promoted by hand (models + textures + reports) = the c1r5/promote.sh pattern with c2r1 dirs.
+  Final in-game (promoted, c2r1/final via c2r1/final_game.sh), torso band %:
+  | stage | straw | iron | rust | violet | steps s-i / i-r / r-v | thief blue | green |
+  | S2 | 43.4 | 31.8 | 21.4 | 12.0 | 11.6 / 10.4 / 9.4 | 13.1 | 27.8 |
+  | S1 | 41.2 | 30.1 | 21.3 | 11.4 | 11.1 / 8.8 / 9.9 | 11.1 | 20.9 |
+  SKIN stretched 0 (frozen + natural S1/S2), showcase skin sweep 0 stretched: 53 clips x 4 tiers, 50 x 2 thieves.
+  0 page errors in every viewer/game capture (RTX 5070). Perf: no shader/program/material change (1 material, same
+  2048 maps per GLB); thief +1.7k tris (cloak part, merged into the one skinned mesh) -> no perfbench run.
+  Evidence c2r1/final/: viewer/{tiers_34_colour,tiers_34_grey,tiers_bust,tiers_arm,tiers_face,thieves_sheet,
+  thieves_detail}.png, s1|s2/{lineup2,_grey_50pct,_torso_arm_2x,_faces_4x}.png, s*_natural, skin_*.
+  OPEN / caveats: iron plate is still the brightest torso shape in the stage key (steel 176 -> 150, but lowering it
+  further collapses the iron-rust step; a value-ladder trade-off); straw paint at game distance = 2-3 pale streaks
+  on the arm (reads as paint, not a sleeve, but small); violet keeps its woad wash (ragged end, not flagged by the
+  board); thief hood-rim darkening is subtle; kilt tatter tips drop as islands (36 tiny fragments removed).

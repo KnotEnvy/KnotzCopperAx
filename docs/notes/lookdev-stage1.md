@@ -446,3 +446,62 @@ Milestone 1 — read shared rules, C2 notes, all three r9 verdicts and viewed al
 Milestone 2 — fresh baseline8.71/9.10ms,145/143calls,1.004/.979Mtris,OD2.85/2.97,0newprograms; CPU109/90ms on busy machine. First fast kit exports10meshes/1material/2textures; full huts26.9–29.5ktris. Six narrow thin overlapping courses with longer torn reeds replace padded four-course lobes; masonry blocks replace disc chimneys. Runtime: packed track/ash/char/clump field, denser varied foreground grass, physical drift gravel with baked contact AO, fallen thatch and edge props, darker near-bank bounce. Roof FirePool rooted:true, warm tint/core.27, opaque surface glow per anchor and smaller lower smoke plume. Roof-centre glow removed; spark count reduced. Kit and terrain marked prepassSafe (no vertex motion or discard). Preview views and perf queued; no visual acceptance claimed yet.
 
 Milestone 3 — first game/all-screen/close capture viewed: RTX5070,0errors/warnings. Fine roof/fray and rooted fire improve; surface glow too broad/bright and chimney too block-regular, so reduce opaque glow and bevel/chip masonry. Sparse foreground upgraded to clumps; first preview belt55.17/58.27/51.87,main56.93 (<60). Preview perf8.43/8.71ms,152/153calls,1.440/1.432Mtris,OD2.54/2.66,0newprograms; CPU54/56ms still slightly over50. Trim grass blades/density and avoid boards spawning around newly added gravel. Add narrow cool ash reflection and small softly baked foreground wheel/stake silhouettes (stage-owned CanvasTextures, no fullscreen DOF), reduce distracting large ambient ember discs. Second fast kit queued; production JS build passes.
+
+Milestone 4 — runtime preview2/Stage2/prepass A-B all clean onRTX5070 (0errors/warnings). Prepass on/off frozen frame exactly identical (max/meanAbs0). Stage2 legacy hut source unchanged after newline normalization. Foreground props projected outside the narrower near-camera frustum; moved to correct near-plane corner positions. Second fast kit now complete/valid after4minsharedqueue;25.8–29.45ktris/fullhut, bevelled chipped chimney. Preview2 used first geometry; preview3 verifies final candidate before the ONE release.
+
+Milestone 5 — preview3 all screens and close viewed/accepted for release: small softly blurred props now land at x79/x1546,y828 in opening frame, below combat. Root glow reduced, smoke attached, masonry chipped. Candidate perf8.33/8.71ms,153/155calls,1.408Mtris,OD2.52/2.59,p955,passPx7.69,CPU45/47ms,0newprograms,12cleansamples each. Release stones capped750tris (preview650) to retain margin below1.5M including prepass; full huts unchanged. ONE release follows. Concurrent orchestrator commit96d37ae2 captured some in-progress source/preview assets; notified coordinator, no commit by this agent.
+
+Milestone 6 — ONE release exported/validated: fast:false,C2-r10-torn-fine-thatch,10meshes/1material/2embeddedtextures,fullhuts25.8–29.45ktris,stones750tris. Production build passes1.97s;owned syntax/whitespace checks pass. Final all-screen/close,60frame melee,and12sample combat/cast perf launched with source-final.json hashes. No further source changes planned.
+
+Milestone 7 — release views/melee clean and viewed,0errors/warnings,all3screens;belt54.86/57.85/51.69,melee57.06. Clip0freeze/flash/blank,12spikes;all12plusadjacent frames viewed and align with7hits (ticks543/598/613/647 groups) and shake. Release perf8.43/9.00ms,OD2.52/2.73 but tris1.487/1.506M: cast exceeds1.5M! CPU165/89ms also exceeds50. Do not treat this interim as final. Fix tiny gravel using80-triangle chips instead of750-triangle boulders (same material, no shadow casting) then recapture/rebenchmark; no second release bake.
+
+Milestone 8 — gravel LOD fixed triangle gate:1.209/1.210M,8.24/8.52ms,159/161calls,OD2.52/2.59,0newprograms,12clean each;cast CPU70ms remains. Refreshed views/melee0errors;clip same12hit/shake spikes,0freeze/flash/blank. Final image review caught new chip UV sampling the char quadrant: glTF flips Blender V. Corrected to runtime stone quadrant V.25; final verified-* captures/perf supersede gravel-* evidence. Concurrent AI parse error resolved by owner; production build1.44s passes.
+
+### r10 final handoff — supersedes all intermediate evidence above
+
+**Review only** `progress/shots/lookdev-stage1/c2r10/final/verified-views`, `verified-melee`, and `verified-perf`; [pack.json](../../progress/shots/lookdev-stage1/c2r10/final/pack.json) indexes fourteen paths and four clean capture reports. Earlier `final/views`, `melee`, `perf`, and `gravel-*` folders are diagnostic iterations (triangle overrun, then the corrected gravel UV). One release bake only; metadata is `fast:false`, revision `C2-r10-torn-fine-thatch`.
+
+#### Board gap → fixed implementation panel
+
+![Board gaps to r10 implementation](../../progress/shots/lookdev-stage1/c2r10/final/board-gap-to-fixed.png)
+
+[Standalone comparison](../../progress/shots/lookdev-stage1/c2r10/final/board-gap-to-fixed-standalone.html). This is implementation evidence, not a claimed board PASS.
+
+| r9 board gap | r10 change and verification |
+|---|---|
+| Empty bright foreground; one dirt material | A common spatial field composes packed ruts, cool ash drifts, scorched islands and dense grass clumps with varied height/tint. Smaller warm pools near huts remain; near-verge wash reduced. All three game-camera screens inspected. |
+| Sparse identical tufts / pale flat pebble decals | Fewer pale texture stamps; physical clustered gravel with baked contact occlusion, fallen straw and char fragments. Sub-18cm stones use 80-triangle chips; larger stones retain the 750-triangle sculpt. Grass has five blades per tuft and varied 22–72cm authored heights. |
+| Missing foreground framing | Six small world-space wheel/stake silhouettes, composed as one or two near the bottom corners per screen. Softness is baked in stage-owned CanvasTextures; no fullscreen DOF and no reference pixels shipped. |
+| Oversized rounded roof pads | Six courses of 24–48cm irregular thin overlapping sheaves, skewed fibre direction, broken extended reed tips and fragmented carbon transitions. Full huts 25,800–29,449 triangles, one shared opaque material. |
+| Pale detached roof flames / glow discs | Public `FirePool.emit({rooted:true})`, warmer tint/core .27 and centres lowered .08m. Small opaque surface-emission weights around actual burnt-edge anchors, a smaller smoke plume rooted at each hole, roof-centre glow removed; fewer/smaller ambient ember discs. Shared VFX files untouched. |
+| Repeated foundation stones / disc chimney / hoop | Foundation size/height/offset and ash/crown tint vary; chimney courses use chipped bevelled blocks. Isolated tipped barrel/hoop removed from screen2. |
+| GPU/triangle headroom | Only immutable, non-discarding kit/terrain materials opt into the existing depth pre-pass. Frozen on/off comparison: mean/max pixel difference0,16eligible/12drawn in the checked frame. Tiny-gravel LOD fixes the interim1.506M overrun. |
+
+Final measurements, High1920×1080, twelve clean GPU samples per phase:
+
+| Measure | Combat | Cast |
+|---|---:|---:|
+| GPU estimate, approximately1650Ti |8.24ms|9.00ms|
+| Draw calls |159|161|
+| Triangles |1,209,315|1,209,681|
+| Pass pixels |7.69|7.69|
+| Overdraw mean / p95 |2.52 /5|2.59 /5|
+| New gameplay programs |0|0|
+| Estimated VRAM |345MB|347MB|
+| CPU maximum, laptop-normalized |41.0ms|67.6ms|
+
+GPU, draws, triangles, pass-pixel, mean/p95 overdraw and gameplay-program gates pass. **Cast CPU67.6ms remains above50ms; allocation was not sampled.** Concurrent actor, AI, UI and render work prevents isolated speedup attribution. The initial fresh baseline was8.71/9.10ms with1.004/.979Mtris; the pre-pass counts additional depth geometry, while reducing shaded overdraw. No overall performance PASS claim.
+
+Final1600×900 belt rectangle means: screen1 **54.87**, screen2 **57.85**, screen3 **51.69**, main **56.43**, melee **57.03**, all below60. Bottom125px means31.62/39.03/30.60; full lower250px means37.15/43.12/36.04. These image rectangles include characters/effects; this is not a new per-actor WCAG audit or a semantic ground mask.
+
+Final verified melee:60frames×33ms,1.95s,7hits,6attack starts,0magic-active frames. Clipcheck **0freeze/0flash/0blank**,12change spikes at1,29–31,37–40,54–57. All flagged frames plus adjacent context were viewed in `verified-melee/spike-review.png`; hit ticks543,598,613,647 and the associated camera shake align with those groups. No stage-geometry pop observed.
+
+All-screen, close, melee, Stage2 regression and prepass A/B captures useRTX5070 and report0page/console/game errors/warnings. All3screen indices verified; linked-program audits clean. Stage2's legacy hut branch is unchanged after newline normalization. Final production build, owned syntax/whitespace, finite geometry/material/ember checks and pack validation pass. A concurrent CrowdDirector parse error briefly blocked a build and was fixed by its owner; no AI files were edited here.
+
+`source-final-verified.json` hashes owned source/assets and shared render/fire dependencies; **zero drift** across the final verified captures/perf. The orchestrator acknowledged that commit96d37ae2 captured some in-progress r10 files; this final release/pack supersedes that intermediate state. This agent made **no commits**, started no server, and all owned capture/perf/Blender/build processes exited (`activeOwnedTools:[]` in the pack).
+
+Remaining visual limits: roofs/foundations are still stylised and coarser than the concept at close range; the small defocused foreground silhouettes are an inexpensive local approximation; modern-reference parity is unproven and awaits the independent board. References used: `docs/refs/c2/world/ashen_wilds.png`, `docs/refs/c2/world/burnt_hut.png`, and `refs/modern/trine5_dusk-fires.jpg`. No new references requested. **DONE → critic iter10.**
+
+## Wave C2 r11
+
+Milestone 1 — read rules, r9/r10 notes/verdicts and new burnt_thatch_closeup reference; inspected all three board screens and roof/stone/foreground crops. Board pack hut path is stale: actual close is stage1/hut-close.png. Replacing roof technique with eight alpha-tested straw-card courses over dark cut core, baked fractured/mossy fieldstones, distinct tuft variants and lane-edge gravel. Shared VFX r4 owns emitter refinement; coordinated additive straw attachment. Progress building11; existing5190 is healthy; no server started.

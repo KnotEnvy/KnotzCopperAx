@@ -1,7 +1,7 @@
 {
   "version": 2,
   "revision": "C2-r10-torn-fine-thatch",
-  "fast": true,
+  "fast": false,
   "huts": {
     "19": {
       "flames": [
@@ -213,9 +213,9 @@
     }
   },
   "triangles": {
-    "stone_0": 650,
-    "stone_1": 650,
-    "stone_2": 650,
+    "stone_0": 750,
+    "stone_1": 750,
+    "stone_2": 750,
     "hut_19": 25800,
     "hut_3": 27949,
     "hut_5": 7020,

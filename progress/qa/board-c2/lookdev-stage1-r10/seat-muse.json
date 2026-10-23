@@ -1,0 +1,41 @@
+{
+ "seat": "muse",
+ "item": "lookdev-stage1",
+ "round": 10,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.83,
+ "blind_tiles": {
+  "A": {
+   "score": 5,
+   "note": "Golden Axe pixel-art charm, crude by modern standards"
+  },
+  "B": {
+   "score": 6,
+   "note": "Coherent dusk staging and readable lane, flatter materials and weaker light response than C"
+  },
+  "C": {
+   "score": 9,
+   "note": "Rich modern lighting, material detail and depth"
+  }
+ },
+ "blind_result": "ours (B) above A but below C; no parity",
+ "largest_gap": "Roof flames are flat billboard tongues with pale washed bases pasted onto the thatch edge: no rooting in the straw, no ember rim or char gradient on adjacent thatch/rafters, soft pink smoke blob, weak local glow. Fixed: each flame rooted in a blackened broken thatch edge with an orange ember rim, char gradient on neighbouring bundles and rafters, warm flickering throw onto surrounding straw, thin rising smoke wisp; no pale base or hard billboard edge in a 2x crop.",
+ "secondary_notes": [
+  "Thatch smaller and more irregular but still smooth clay-like slabs with painted streaks and blobby ends.",
+  "Foundation stones identical faceted grey-mauve blobs with sharp polygonal edges.",
+  "Foreground zoning real, but pebble decals flat dark blobs and grass thin spiky cards between muddy stretches."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/lookdev-stage1-r10/crop-hut-roof-2x.png",
+  "progress/qa/board-c2/lookdev-stage1-r10/hut/hut-close.png",
+  "progress/qa/board-c2/lookdev-stage1-r10/crop-stone-cluster-2x.png"
+ ]
+}

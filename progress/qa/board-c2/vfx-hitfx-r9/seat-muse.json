@@ -1,0 +1,41 @@
+{
+ "seat": "muse",
+ "item": "vfx-hitfx",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 5,
+  "readability": 6,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 6
+ },
+ "avg": 5.83,
+ "blind_tiles": {
+  "A": {
+   "score": 5,
+   "note": "Soft round orange puff; reads as a smoke blob, not an impact."
+  },
+  "B": {
+   "score": 8,
+   "note": "Crisp jagged starburst with strong directional silhouette."
+  },
+  "C": {
+   "score": 9,
+   "note": "Layered sharp slashes with glow and ground light wash."
+  }
+ },
+ "blind_result": "Ours (A) below B (TMNT) and C (SoR4).",
+ "largest_gap": "Every contact core is a featureless blown-white disc that erases the struck torso: pure-white circular core with no internal colour structure (plus red/cyan chromatic fringing on heavy), so light and heavy read as the same white blob. Keep the 0 px anchor, but shape the core: small hot-white centre, coloured mid spikes and directional streaks, peak radius/exposure pulled down until the victim silhouette stays readable at contact, keeping red/orange structure inside the flash like refs B and C.",
+ "secondary_notes": [
+  "magic_fire still a structureless round orange blob.",
+  "Hits light nothing around them: no ground wash or rim on nearby fighters.",
+  "Heavy +0 still circularly symmetric; directional expansion/ring only from +33 ms."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/vfx-hitfx-r9/crops/light_contact_2x.png",
+  "progress/qa/board-c2/vfx-hitfx-r9/crops/heavy_contact_2x.png",
+  "progress/qa/board-c2/vfx-hitfx-r9/brawl/sheet.png"
+ ]
+}

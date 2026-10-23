@@ -245,15 +245,20 @@ function buildBakedHut(o) {
   const anchors = local.map(p => new THREE.Vector3(...p).applyMatrix4(group.matrixWorld));
   const rng = rngFrom(o.seed + 901), burn = o.burning || 0;
   const centre = anchors.reduce((v,p) => v.add(p), new THREE.Vector3()).multiplyScalar(1 / anchors.length);
-  const flames = anchors.slice(0, o.gutted ? 3 : anchors.length).map((p,i) => {
-    const h = (.65 + rng.next() * .95) * (.6 + burn * .5);
+  // Interpolate only along the baked burnt rim: unequal tight groups, quiet gaps.
+  const runs = o.gutted ? [0,.32,1.8] : [0,.18,.42,3.15,3.48,4.10];
+  const flames = runs.map((along,i) => {
+    const index=Math.floor(along)%anchors.length;
+    const p=anchors[index].clone().lerp(anchors[(index+1)%anchors.length],along%1);
+    const h = [.58,1.65,.83,1.35,.48,.95][i] * (.80+rng.next()*.35) * (.6+burn*.5);
     return { p: p.clone().add(V3(0,-.10,.015)), h, w:h*(.42+rng.next()*.22),
       I: 3 + rng.next()*1.5, seed:rng.next(), speed:.7+rng.next()*.6 };
   });
   if (!o.gutted) flames.push({p:V3(0,.45,0).applyMatrix4(group.matrixWorld),h:1.3,w:.65,I:3.5});
   return { group, flames,
     smoke:[{p:centre.clone().add(V3(0,.16,-.08)),puffs:5,rise:o.gutted?5:6,size:[.45,2.8],opacity:.38,life:5}],
-    glows:[{p:V3(0,.9,(o.d||3.9)/2+.1).applyMatrix4(group.matrixWorld),s:3.2,c:'#ff5a1a',I:.65}],
+    glows:[{p:V3(0,.9,(o.d||3.9)/2+.1).applyMatrix4(group.matrixWorld),s:3.2,c:'#ff5a1a',I:.65},
+      ...[1,3].filter(i=>flames[i]).map(i=>({p:flames[i].p.clone().add(V3(0,-.08,.06)),s:.65,c:'#ff7020',I:.45}))],
     sparks:[{p:centre.clone(),rate:o.gutted?5:9}],
     lights:[centre.clone().add(V3(0,.3,1.2))],
   };

@@ -1,0 +1,41 @@
+{
+ "seat": "astra",
+ "item": "vfx-hitfx",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.5,
+  "lighting_render": 6,
+  "readability": 7.5,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7.5,
+  "innovation": 6
+ },
+ "avg": 6.75,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "Readable orange burst, but its soft shape obscures contact and conveys little force direction."
+  },
+  "B": {
+   "score": 9,
+   "note": "Sharp layered impact shapes."
+  },
+  "C": {
+   "score": 9,
+   "note": "Strong directional slash, grounded flare, distinct victim reaction."
+  }
+ },
+ "blind_result": "Ours is A, below B (TMNT) and C (SoR4).",
+ "largest_gap": "Contact bloom erases the authored impact silhouette: the light contact becomes an almost circular white mass and the heavy's central spikes merge into the same luminous core; the brawl contact still washes out the struck torso. Reduce the broad bloom envelope and keep separated asymmetric streaks around a smaller white-hot core; light and heavy must have immediately distinguishable force directions and silhouettes at the gameplay camera in their first 66 ms, without relying on the heavy's ground ring.",
+ "secondary_notes": [
+  "Placement fixed: burst covers the victim's torso; 7 enemy contacts verified; light decay clean by 132 ms.",
+  "Heavy ring expansion and changing storm branches useful, but storm thin angular linework and fire a soft compact plume.",
+  "Placement probes target enemies only; thieves 8 chip-free hits, no kick."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/vfx-hitfx-r9/crops/light_contact_2x.png",
+  "progress/qa/board-c2/vfx-hitfx-r9/crops/heavy_contact_2x.png",
+  "progress/qa/board-c2/vfx-hitfx-r9/brawl/contact_3_light_1.png"
+ ]
+}

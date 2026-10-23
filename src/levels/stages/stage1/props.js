@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { timber, tube, panel, merge, rngFrom, V3, fbm2, vnoise } from './geo.js';
 import { terrainH } from './terrain.js';
+import { groundZones } from './groundZones.js';
 
 export function rockGeometry(seed, detail = 3) {
   const g = new THREE.IcosahedronGeometry(1, detail);
@@ -28,14 +29,32 @@ export function rockGeometry(seed, detail = 3) {
 export function scatterRocks(ctx, mat, placements, kit = null) {
   const variants = kit ? [0,1,2].map(i => kit.geometries[`stone_${i}`]) : [rockGeometry(1), rockGeometry(2), rockGeometry(5, 2)];
   if (kit) mat = kit.material;
+  // Boot-sized gravel cannot show the boulders' 750 triangles. Keep its physical
+  // silhouette/contact shading, but use 80-triangle chips in the same atlas draw.
+  const chips = kit ? [1,2,5].map(seed => {
+    const g = rockGeometry(seed, 1), p = g.getAttribute('position');
+    const uv = new Float32Array(p.count * 2), colors = new Float32Array(p.count * 3);
+    for(let i=0;i<p.count;i++) {
+      // glTF flips Blender's V: the stone quadrant is lower-right at runtime.
+      uv.set([.75+p.getX(i)*.18, .25-p.getY(i)*.18],i*2);
+      const crown = THREE.MathUtils.clamp(p.getY(i),0,1);
+      colors.set([.47+crown*.16,.49+crown*.13,.50+crown*.08],i*3);
+    }
+    g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+    g.setAttribute('color',new THREE.BufferAttribute(colors,3));
+    g.setAttribute('s1Ember',new THREE.BufferAttribute(new Float32Array(p.count),1));
+    g.setAttribute('s1Warm',new THREE.BufferAttribute(new Float32Array(p.count),1));
+    return g;
+  }) : [];
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   const meshes = [];
-  variants.forEach((geo, vi) => {
-    const list = placements.filter((p) => p.v === vi);
+  [...variants,...chips].forEach((geo, vi) => {
+    const chip = vi >= 3;
+    const list = placements.filter((p) => p.v === vi % 3 && (!kit || (p.s < .18) === chip));
     if (!list.length) return;
     const im = new THREE.InstancedMesh(geo, mat, list.length);
     list.forEach((p, i) => { e.set(p.tx || 0, p.yaw, p.tz || 0); q.setFromEuler(e); m4.compose(V3(p.x, p.y, p.z), q, V3(p.s * (p.sx || 1), p.s * (p.sy || 1), p.s)); im.setMatrixAt(i, m4); });
-    im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere(); im.name = 'rocks';
+    im.castShadow = !chip; im.receiveShadow = true; im.computeBoundingSphere(); im.name = chip ? 'gravel' : 'rocks';
     ctx.group.add(im); meshes.push(im);
   });
   return meshes;
@@ -99,7 +118,7 @@ export function buildWoodProps(ctx, mats, fx, rocks = [], huts = []) {
     if (tipped) { g.rotateZ(Math.PI / 2); g.translate(0.45, 0.33, 0); }
     g.rotateY(rng.next() * 6); g.translate(x, terrainH(x, z), z); wood.push(g);
   };
-  barrel(10.6, -4.3, false); barrel(11.3, -3.9, true); barrel(45.5, -4.4, false); barrel(24.2, -5.6, true);
+  barrel(10.6, -4.3, false); barrel(11.3, -3.9, true); barrel(45.5, -4.4, false); // Removed the isolated tipped barrel/hoop from screen 2.
   for (const [x, z] of [[46.3, -4.0], [7.8, -5.9]]) {
     // plank crate: slatted sides + corner battens
     const parts = [];
@@ -128,7 +147,7 @@ export function buildWoodProps(ctx, mats, fx, rocks = [], huts = []) {
   // Splintered boards gather around stones and ruined buildings, leaving the
   // walkable lane quiet. Existing wood draw, no transparent scorch decals.
   // C2 earth pre-board: near-verge stone piles stay mineral; thin charred splinters read as black spikes.
-  const piles = rocks.filter(p => p.z <= 3.8 && p.z > 2.9).map(p => [p.x, p.z, p.s]);
+  const piles = rocks.filter(p => p.z <= 3.8 && p.z > 2.9 && p.s > .18).map(p => [p.x, p.z, p.s]);
   for (const h of huts) piles.push([h.x, h.z + 3.2, .7]);
   for (const [cx, cz, scale] of piles) {
     const angle = rng.next() * 6.28;
@@ -146,6 +165,18 @@ export function buildWoodProps(ctx, mats, fx, rocks = [], huts = []) {
       board.computeVertexNormals(); board.rotateY(-a); board.rotateZ((rng.next()-.5)*.12);
       board.translate(x + Math.cos(a)*length*.5, y + .025, z + Math.sin(a)*length*.5);
       wood.push(board);
+    }
+  }
+  // Thin fallen thatch gathers in ash drifts rather than uniform confetti.
+  for (let i=0;i<150;i++) {
+    const x=-14+rng.next()*90,z=3.0+rng.next()*3.5;
+    if(rng.next()>groundZones(x,z).ash*.9) continue;
+    const angle=rng.next()*1.2-.6;
+    for(let j=0;j<5;j++) {
+      const px=x+(rng.next()-.5)*.22,pz=z+(rng.next()-.5)*.16, y=terrainH(px,pz)+.018;
+      const len=.16+rng.next()*.35;
+      W(V3(px,y,pz),V3(px+len*Math.cos(angle),y+.012,pz+len*Math.sin(angle)),.009,
+        {seg:1,sides:3,mask:()=>[.68,0,0,1]});
     }
   }
   const g = merge(wood);

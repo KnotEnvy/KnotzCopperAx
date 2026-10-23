@@ -3,12 +3,13 @@
   "title": "Enemies art 1: Pot Thief + Ashen Marauder tiers",
   "wave": "B",
   "status": "critic",
-  "iter": 5,
-  "score": 6.67,
+  "iter": 6,
+  "score": 7.17,
   "verdict": "FAIL",
-  "gap": "Board C1 r5 (Fable 6.33 / Sol 6.67 / Muse 7.33): arm rings gone, muscle, tier values, folds credited. Straw tier's ash-white arms read as a white long-sleeve shirt (hard neckline and cuff) - needs a broken mottled wash with skin showing through. Skin is flat vinyl on all tiers; deltoid sits like a ball cap; grime over the eye on straw/iron; thief has no cloak (hood = balaclava), lumpy face.",
-  "note": "r5: sculpted arm anatomy (no painted rings), per-tier body wash + re-valued cloth -> S1/S2 tier steps >=10 (thieves >=10), tunic folds, dented/worn iron, eyes clear, thief sack/hood/skirt reworked; skin 0",
+  "gap": "Board C2 r6 (Muse 7.17 / Sol 7.17 / Fable 6.83; up from 6.67; readability 8, fidelity 8): bare-skin war paint, skin variation, deltoid, thief cloak + bare feet credited. Gaps: IRON tier plate reads as chalky white-painted cloth, brighter than rust/violet - should be the darkest torso (dark gunmetal, crisp specular edges, per-panel value steps, cavity AO); straw ash streaks still merge into a broad white cover on the upper arm/forearm at game distance (narrower, broken, skin dominant around the elbow); straw cheek/temple ash smudge by the eye; all four tiers share one body/pose/silhouette (palette swaps, not escalating ranks); thief hood interior a black blob at game camera - grin and eyes never read.",
+  "note": "c2r1: straw ash streaks+handprint (no sleeve), skin rough/SSS variation, teardrop deltoid, eye paint fixed; thief hooded cloak+sleeves, toothy grin, barefoot; S1/S2 tier steps>=8.8, skin 0",
   "shots": [
+    "progress/shots/enemies-art-1/c2r1/final/viewer/tiers_34_colour.png",
     "progress/shots/enemies-art-1/c1r5/final/viewer/tiers_34_colour.png",
     "progress/shots/enemies-art-1/c1r4/final/s2/lineup2.png",
     "progress/qa/board-c1/enemies-art-1-r3/ingame/stage2/lineup2.png",
@@ -51,8 +52,16 @@
       "verdict": "FAIL",
       "gap": "Board C1 r5 (Fable 6.33 / Sol 6.67 / Muse 7.33): arm rings gone, muscle, tier values, folds credited. Straw tier's ash-white arms read as a white long-sleeve shirt (hard neckline and cuff) - needs a broken mottled wash with skin showing through. Skin is flat vinyl on all tiers; deltoid sits like a ball cap; grime over the eye on straw/iron; thief has no cloak (hood = balaclava), lumpy face.",
       "shot": "progress/shots/enemies-art-1/c1r5/final/viewer/tiers_34_colour.png"
+    },
+    {
+      "t": "2026-10-23T06:00:08.138Z",
+      "iter": 6,
+      "score": 7.17,
+      "verdict": "FAIL",
+      "gap": "Board C2 r6 (Muse 7.17 / Sol 7.17 / Fable 6.83; up from 6.67; readability 8, fidelity 8): bare-skin war paint, skin variation, deltoid, thief cloak + bare feet credited. Gaps: IRON tier plate reads as chalky white-painted cloth, brighter than rust/violet - should be the darkest torso (dark gunmetal, crisp specular edges, per-panel value steps, cavity AO); straw ash streaks still merge into a broad white cover on the upper arm/forearm at game distance (narrower, broken, skin dominant around the elbow); straw cheek/temple ash smudge by the eye; all four tiers share one body/pose/silhouette (palette swaps, not escalating ranks); thief hood interior a black blob at game camera - grin and eyes never read.",
+      "shot": "progress/shots/enemies-art-1/c2r1/final/viewer/tiers_34_colour.png"
     }
   ],
   "created": "2026-09-24T23:15:21.124Z",
-  "updated": "2026-10-21T04:32:54.054Z"
+  "updated": "2026-10-23T06:00:08.138Z"
 }

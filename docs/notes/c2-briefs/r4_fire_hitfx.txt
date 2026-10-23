@@ -1,0 +1,38 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol) on KnotzCopperAx — fire library + hit effects, ROUND 4.
+Items: vfx-hitfx (iter 10) and shared-fire-library (iter 4). Read docs/notes/_wave-C2.md (rules), both items' notes
+(C2 r3 sections) and BOTH boards' seat verdicts + evidence first:
+  progress/qa/board-c2/vfx-hitfx-r9/seat-*.json            → 5.83 FAIL (Astra 6.75 / Opus 5.83 / Muse 5.83) — 6.0 → 5.83
+  progress/qa/board-c2/shared-fire-library-r3/seat-*.json  → 7.17 FAIL (Muse 7.33 / Astra 7.25 / Opus 6.75) — rising
+Look hard at vfx-hitfx-r9/crops/light_contact_2x.png, heavy_contact_2x.png, brawl_light1_contact_2x.png, brawl/brawl_0018.png,
+and the references they lost to: refs/modern/tmnt_hit-impact.jpg, refs/modern/sor4_crowd-brawl.jpg; concept
+docs/refs/c2/vfx/hit_sparks.png, fire_library.png.
+
+Credit: flash placement is FIXED (0 px on 7 contacts — keep it exactly); light decay clean by 132 ms; heavy ground ring +
+fragmenting shards are the best effect; fire colour ramp fixed; campfire light integration scores 8.
+
+ONE root problem across both boards: SOFT BLOBS. Your HDR cores + bloom turn every shape into a round white/orange disc.
+  1. HIT CORES (unanimous largest gap): every contact core is a featureless blown-white disc that erases the victim and the
+     authored silhouette; light and heavy read the same. Replace it with a HARD-EDGED, ANGULAR, DIRECTIONAL burst: 4–7
+     asymmetric spikes biased along the swing direction, a hard white rim line, a SMALL hot-white centre, and coloured
+     (yellow → orange → red) structure inside the flash — like TMNT/SoR4. Size on frames 0–1: ~1.5–2× the victim's torso
+     width for light, 2–3× for heavy (heavy directional from +0, not only from +33 ms). Pull exposure/bloom down so the shape
+     survives tonemapping and the victim's silhouette stays readable through it (premultiplied, values that don't clip to
+     pure white over large areas; check the bloom threshold contribution). Add a 1–2 frame contact light that visibly tints
+     the victim and the floor. Test: at a 400×225 thumbnail of the brawl contact frame the burst reads as a spiked star and
+     the floor brightens.
+  2. FIRE BURST (unanimous on the fire library): the magic-fire burst is a soft, radially symmetric 4–5-lobed petal blob
+     with two straight-edged triangular wedges at the bottom, ~1.5× the victim's torso, hiding him ~230 ms; soot almost absent.
+     Fixed: ~0.6× the size, biased toward the strike, 3–5 uneven TORN tongues with dark internal separations, cooling
+     orange → red over 4–6 frames, target readable by +132 ms, then dark translucent soot curls rising and lingering
+     +264–429 ms. No straight wedge edges anywhere (check every atlas cell's silhouette).
+  3. Storm: thick white-hot core line + blue glow falloff, contact flash on the victim, scale vs body (now thin, small).
+  4. Fire library consumers: roof flames are evenly spaced same-size tufts — vary size/spacing, cluster along burnt edges,
+     ember glow on exposed rafters, one rising smoke column per roof; campfire smoke should be ONE continuous thinning plume,
+     not stacked puffs; sharper licks/filaments at 2×.
+  5. Thieves' Night: hits are lost against the campfire and HUD popups — make sure camp hits read (contrast vs the fire).
+Keep perf (≈1650 Ti S1/S5 ≈ 8.4/9.9 ms, 0 new programs, S3 cast overdraw ≤ 3).
+EVIDENCE: brawl contact frames at native AND 400×225 thumbnail, per-motif 33 ms strips at game camera, magic-fire strip
+0–500 ms, campfire still + clip, roof still, a "board gap → fixed" panel. (Pack lesson: the board's blind tile for hit fx
+will be a light/heavy brawl contact frame.)
+progress: vfx-hitfx --iter 10, shared-fire-library --iter 4 (building → critic). Write "## Wave C2 r4" in both notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

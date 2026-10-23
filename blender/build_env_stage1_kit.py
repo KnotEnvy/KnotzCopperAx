@@ -135,7 +135,7 @@ for k in range(3):
     shape=sdf.Inter(shape,sdf.HalfSpace((.78,0,.5),(.8,.15,.5)),sdf.HalfSpace((-.65,0,.55),(-.6,.1,.7)))
     S.add(sdf.Displace(shape,.085,4.4,octaves=3,seed=19+k*13))
     ob=pipeline.sculpt_mesh(S,'rock_sculpt',.10 if FAST else .065,attrs=False,face_mats=False)
-    meshutil.decimate(ob,650 if FAST else 950)
+    meshutil.decimate(ob,650 if FAST else 750)
     vv=np.asarray([tuple(v.co) for v in ob.data.vertices]); ff=[tuple(p.vertices) for p in ob.data.polygons]
     # Slightly different proportions/chipped crowns per variant, no rotationally symmetric blob.
     vv[:,0]*=1+k*.1;vv[:,1]*=1-k*.09

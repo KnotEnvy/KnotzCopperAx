@@ -1,0 +1,20 @@
+{
+  "item": "lookdev-stage1",
+  "round": 10,
+  "images": [
+    {"path": "progress/qa/board-c2/lookdev-stage1-r10/stage1/screen-1.png", "what": "Stage 1 (Ashen Wilds) screen 1, 2P Brann + Gorrim, real stage mode, 1600x900 game camera, --warm 8000 after intro, HUD visible"},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r10/stage1/screen-2.png", "what": "Stage 1 screen 2 of 3, same session and camera, HUD visible"},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r10/stage1/screen-3.png", "what": "Stage 1 screen 3 of 3, same session and camera, HUD visible"},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r10/stage1/hut-close.png", "what": "Builder's hut close camera (position 8,5.4,-0.3 looking at 4.8,3,-10.4) on the burnt hut at screen 1, 1600x900, HUD visible"},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r10/crop-hut-roof-2x.png", "what": "2x nearest crop of hut-close.png: roof holes with flames and ember rim (left tile), thatch and char (right tile)"},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r10/crop-foreground-band-screen1-2x.png", "what": "2x nearest crop of the bottom 35% (y 585-900) of stage1/screen-1.png: foreground band, left and right halves"},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r10/crop-stone-cluster-2x.png", "what": "2x nearest crop of hut-close.png: foundation stone cluster under the hut"},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r10/blind/blind.png", "what": "Blind comparison: ours = 2P melee frame 25 of the stage 1 clip, HUD cropped (y 0-120 removed); refs = modern-polish and Golden Axe stills, letters shuffled"}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/lookdev-stage1-r10/melee/clip.mp4", "clipcheck": "freeze 0 · spike 12 · flash 0 · blank 0"}
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json"
+}

@@ -1,0 +1,30 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, high) on KnotzCopperAx — earth spell builder. Item: magic-vfx, iter 10.
+Read docs/notes/_wave-C2.md (rules), your notes (docs/notes/magic-vfx.md, C2 r8/r9) and the r9 board verdicts
+progress/qa/board-c2/magic-vfx-r9/seat-*.json + evidence (stage1-cast/hold.png, boss-cast/hold.png, crops/column-face-magma_2x.png,
+crops/column-top_2x.png, seat-opus/frames/pop.png, tiers-peak/L1-L4_peak_2x2.png) first. Ref: docs/refs/c2/vfx/earth_stone_pillars.png.
+
+Board C2 r9 = 6.33 FAIL (Astra 6.67 / Opus 6.17 / Muse 6.0) — the r8 halo is gone and the eruption/launch reads, but
+painting more lines on slabs won't move it. All three seats' largest gap is the same: the fissures are uniform-width
+laser-straight NEON STRIPS drawn on flat slab faces (even brightness, crossbars, no recess) that light nothing around them.
+
+DIFFERENT APPROACH for the cracks — make them GEOMETRY, not texture:
+  1. In Blender, fracture each column into a few large irregular chunks (Cell Fracture addon or your own voronoi split of
+     the stepped basalt), keep the chunks slightly separated (2–6 cm gaps, wider near the root), and give the INTERIOR
+     faces an emissive magma material (white-hot → orange → dim red with depth/height). The light then comes out of real
+     tapered, branching, uneven seams between rock chunks — brightest at the root. Outer faces stay dark charcoal basalt
+     with chipped edges and no painted lines. Keep tris sane (per column ≤ ~2.5k; you're at ~1.65k).
+  2. Real light: bloom around the seams, orange bounce on neighbouring facets, a warm rim on fighters within ~2 m (a pooled
+     point light or two per cast is fine — perfbench), and a 1–2 frame breach flash at eruption (visible at 33 ms steps).
+  3. Cause and effect: a launching column should erupt UNDER/AGAINST the foe it launches (foe rides it up), not 1.25–1.8 m
+     beside it (r9 probe). Fighters who are not launched still must never be covered — keep your placement rules.
+  4. Boss fights: no continuous wall — cap the row's density near the boss so the boss and fighters stay visible
+     (boss-cast/hold.png showed a near-black fence across mid-screen).
+  5. Collapse: chunks tumble and fall with the seams cooling (glow fades red → dark), a dust burst (shared fire/smoke
+     library smoke via src/vfx/fireLib.js API), no flat unlit card slabs hanging in the air (seat-opus/frames/pop.png).
+  6. Tiers: L4 Mountain's Wrath must SHOW the titan fist at its peak (your earth_tiers scenario must capture each tier's
+     PEAK tick — the r9 pack grabbed middle frames and showed nothing); L3 boulders not boxy, no green ring dots; cut-in
+     panels less flat if time.
+Keep canon damage, launches, perf (≈1650 Ti hold ≤ ~8.7 ms, overdraw ≤ 3). Evidence: stage-1 + boss holds, 33 ms cast
+strips showing the breach flash, peak-tick tier sheet L1–L4, crops of a seam and a collapse frame, "board gap → fixed" panel.
+progress: --item magic-vfx --status building --iter 10 → critic at the end. Write "## Wave C2 r10" in your notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

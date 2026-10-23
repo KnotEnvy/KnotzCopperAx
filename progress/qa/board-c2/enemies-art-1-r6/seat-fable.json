@@ -1,0 +1,41 @@
+{
+ "seat": "fable",
+ "item": "enemies-art-1",
+ "round": 6,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.83,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Stylised 3D with layered painted materials; shipped polish."
+  },
+  "B": {
+   "score": 6,
+   "note": "Readable dusk brawl, but small smooth-shaded characters, sparse ground, lacks material richness."
+  },
+  "C": {
+   "score": 9,
+   "note": "Hand-painted 2D, vibrant, confident shapes."
+  }
+ },
+ "blind_result": "Ours B (6) below A (9) and C (9).",
+ "largest_gap": "Iron tier plate reads as chalky white-painted cloth, not steel: flat pale blue-white cuirass and helmet, no dark steel body, no specular streaks, torso brighter than rust and violet (iron 32 vs rust 21 / violet 12), so the top tier reads lighter than mid tiers. Fixed = dark gunmetal plate (torso grey50 at or below violet, ~12% or less) with crisp bright specular highlights on plate edges and helmet dome; darkest torso in the greyscale lineup with visible metallic rim light.",
+ "secondary_notes": [
+  "Straw viewer close-up still has a grey ash smudge across the right cheek/temple beside the eye.",
+  "Blue thief face at game camera unreadable: hood interior a near-black blob, grin never reaches the player.",
+  "All four tiers share one body, pose and boot silhouette; only helmet horns differ - palette swaps, not escalating ranks."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/enemies-art-1-r6/seat-fable/s2_marauders_3x.png",
+  "progress/qa/board-c2/enemies-art-1-r6/seat-fable/viewer_iron_2x.png",
+  "progress/qa/board-c2/enemies-art-1-r6/seat-fable/s1_thieves_3x.png"
+ ]
+}

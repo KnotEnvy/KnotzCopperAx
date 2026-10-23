@@ -1,0 +1,40 @@
+{
+ "seat": "sol",
+ "item": "lookdev-stage1",
+ "round": 10,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.75,
+  "lighting_render": 7.5,
+  "readability": 8,
+  "juice_feel": 7.25,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.42,
+ "blind_tiles": {
+  "A": {
+   "score": 8,
+   "note": "Cohesive pixel-art village with strong material patterns."
+  },
+  "B": {
+   "score": 7.2,
+   "note": "Clear combat space and warm/cool depth, but repeated roof bundles and sparse ground detail."
+  },
+  "C": {
+   "score": 9.5,
+   "note": "Rich architectural detail and atmospheric lighting."
+  }
+ },
+ "blind_result": "B is ours: below A (RoDA) and C (Trine 5).",
+ "largest_gap": "The principal hut roofs still read as overlapping padded shingles rather than burned straw at gameplay distance: broad rounded bundles with repeated widths, smooth highlights and scalloped ends; fine fibres don't resolve the silhouette. Break the masses into much narrower, uneven overlapping straw clusters with broken projecting ends, compressed dark seams and fragmented charred edges; must read as layered straw at 1600x900 before consulting the close-up.",
+ "secondary_notes": [
+  "Foreground zoning supports the composition; repeated bent tufts and glossy orange streaks remain.",
+  "Flame clusters keep similar upright ribbon silhouettes and abrupt pale bases.",
+  "Stones = rows of rounded faceted blocks with similar surface response."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/lookdev-stage1-r10/stage1/screen-1.png",
+  "progress/qa/board-c2/lookdev-stage1-r10/crop-hut-roof-2x.png"
+ ]
+}

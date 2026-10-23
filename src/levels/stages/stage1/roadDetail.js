@@ -2,6 +2,7 @@
 // CPU authoring happens once per stage load; both scales share one mipmapped map.
 import * as THREE from 'three';
 import { rngFrom } from './geo.js';
+import { groundZones } from './groundZones.js';
 
 function roadTile() {
   const N = 512, rng = rngFrom(717), data = new Float32Array(N * N * 4);
@@ -36,14 +37,14 @@ function roadTile() {
       if (d > 1) continue;
       const k = (wrap(Math.round(cy) + dy) * N + wrap(Math.round(cx) + dx)) * 4;
       const edge = Math.min(1, (1 - d) * 8), raised = Math.sqrt(Math.max(0, 1 - d * d));
-      const tone = kind === 1 ? .20 + .13 * (u > .1) : kind === 2 ? .25 : .56 + .22 * (u + v < -.1);
+      const tone = kind === 1 ? .20 + .13 * (u > .1) : kind === 2 ? .25 : .40 + .12 * (u + v < -.1);
       data[k] += (tone - data[k]) * edge;
       data[k + 1] += ((kind === 2 ? .24 : .43 + raised * .4) - data[k + 1]) * edge;
       data[k + 2] *= 1 - edge * .75;
       if (kind === 1 && rx > 11 && Math.abs(v) < .11 && u > -.7 && u < .45) data[k + 3] = .85;
     }
   };
-  for (let i = 0; i < 1800; i++) {
+  for (let i = 0; i < 650; i++) {
     const char = i % 23 === 0, r = 1.2 + Math.pow(rng.next(), 2) * (char ? 13 : 5);
     stamp(rng.next() * N, rng.next() * N, r, char ? 1.2 + rng.next() * 2 : r * (.45 + rng.next() * .4), rng.next() * 6.28, char ? 1 : 0);
   }
@@ -70,14 +71,25 @@ function roadTile() {
 }
 
 export function roadDetail(material) {
+  const w = 1024, h = 256, bytes = new Uint8Array(w * h * 4);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const z = groundZones(-40 + (i + .5) / w * 150, -28 + (j + .5) / h * 46);
+    bytes.set([z.track, z.ash, z.char, z.clump].map(v => Math.round(v * 255)), (j * w + i) * 4);
+  }
+  const zones = new THREE.DataTexture(bytes, w, h);
+  zones.generateMipmaps = true; zones.minFilter = THREE.LinearMipmapLinearFilter;
+  zones.magFilter = THREE.LinearFilter; zones.needsUpdate = true;
+  material.userData.prepassSafe = true; // fragment colour/normal only
   const tex = roadTile(), prev = material.onBeforeCompile, key = material.customProgramCacheKey;
   material.onBeforeCompile = (shader, renderer) => {
     prev.call(material, shader, renderer);
     shader.uniforms.s1SoilMap = { value: tex };
+    shader.uniforms.s1Zones = { value: zones };
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
 uniform sampler2D s1SoilMap;
-vec4 s1Soil; float s1Reflectance;`)
+uniform sampler2D s1Zones;
+vec4 s1Soil; float s1Reflectance; float s1Ash;`)
       .replace('deb * 0.8 * kgRoad', 'deb * 0.22 * kgRoad')
       .replace('deb * 0.6 * (1.0 - kgRoad)', 'deb * 0.20 * (1.0 - kgRoad)')
       .replace('diffuseColor.rgb *= col;', `
@@ -88,11 +100,20 @@ vec4 s1Soil; float s1Reflectance;`)
   s1Reflectance = clamp((s1Soil.r * 1.85 - 0.25) * (0.65 + soilWide.r * 0.65), 0.07, 1.35);
   float track = exp(-pow(abs(p.y - 0.1 + sin(p.x * .23) * .19) - .86, 2.0) / .035);
   s1Reflectance *= 1.0 - track * .48;
-  col *= s1Reflectance;
+  vec4 zone = texture2D(s1Zones, (p + vec2(40.,28.)) / vec2(150.,46.));
+  s1Ash = zone.g * (1.0 - zone.b*.75);
+  // Quiet packed wheel bed, cool windblown ash and deeply scorched verge islands.
+  float furrow = exp(-pow(p.y - 2.5 - sin(p.x*.29)*.17, 2.)/.024);
+  s1Reflectance *= (1.0 - zone.b * .69) * (1.0 - furrow * .45);
+  col = mix(col, vec3(.105,.086,.072), zone.r * .55);
+  col = mix(col, vec3(.15,.15,.165), zone.g * .72);
+  col *= (1.0-zone.a*.42) * s1Reflectance;
+  kgH -= furrow*.065;
+
   col = mix(col, vec3(.13, .12, .115) * s1Reflectance, s1Soil.b * .28);
   kgH += s1Soil.g * .07 - track * .045;
   diffuseColor.rgb *= col;`);
   };
-  material.customProgramCacheKey = () => key.call(material) + '|s1RoadDetail';
-  material.addEventListener('dispose', () => tex.dispose());
+  material.customProgramCacheKey = () => key.call(material) + '|s1RoadDetail-r10';
+  material.addEventListener('dispose', () => { tex.dispose(); zones.dispose(); });
 }

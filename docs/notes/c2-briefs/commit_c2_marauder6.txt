@@ -1,0 +1,12 @@
+C2: marauders/thieves r6 (board 7.17, up from 6.67) and stage-1 r10 foreground (board 7.13)
+
+- enemies-art-1 i6: straw marauder's ash "long-sleeve shirt" replaced by war paint on bare skin (streaks, handprint),
+  non-vinyl skin on all tiers, tapered deltoid, eye grime removed, darker iron; Pot Thief rebuilt with a ragged hooded
+  cloak, grinning face and bare feet. Board C2 r6 7.17 FAIL (Muse 7.17 / Sol 7.17 / Fable 6.83).
+- lookdev-stage1 i10: foreground ground zones (worn track with ruts, ash/char drifts, clumped verge grass, fire-light pools,
+  frame-edge props), belt exposure under its ceiling, smaller thatch bundles, rooted roof flames; 8.24/9.00 ms ~1650 Ti.
+  Board C2 r10 7.13 FAIL (Sol 7.42 / Opus 7.0 / Muse 6.83).
+- Boards: hit fx r9 (5.83), earth r9, fire library r3, stage 1 r10, marauders r6; new refs (skeletal hand anatomy,
+  burnt thatch close-up, Seraphine hair/face); round briefs.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

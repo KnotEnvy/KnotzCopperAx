@@ -1,0 +1,41 @@
+{
+ "seat": "opus",
+ "item": "lookdev-stage1",
+ "round": 10,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 6
+ },
+ "avg": 7.0,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "16-bit sprite village; past-era polish."
+  },
+  "B": {
+   "score": 6.5,
+   "note": "3D lane at dusk; clear value staging, coarse thatch/stone, mostly bare dirt with repeated tufts"
+  },
+  "C": {
+   "score": 9.5,
+   "note": "painterly modern plaza, dense detail, volumetric light"
+  }
+ },
+ "blind_result": "ours (B) below C (Trine 5), above A (Golden Axe)",
+ "largest_gap": "Thatch and masonry are coarse at game camera and fall apart up close: roof = big smooth scale-shaped slabs with a striped wood-grain texture, no fibre strands, no frayed silhouette, char = soft dark smears; stones = low-poly faceted blobs with flat shading and no contact darkening. Fixed: at the hut-close camera the roof edge shows broken frayed straw silhouettes and layered courses; stones show crack/moss/soot detail and AO at the ground; at game camera the roof reads as straw, not shingles.",
+ "secondary_notes": [
+  "Foreground now has ruts, ember speckle, clumped grass, but one repeated tuft shape, identical pebble ovals, ash drifts read as tint; mid lane still bare in screens 2/3.",
+  "Several roof flames still cards in front of the roof with little local light; thin smoke; weak fire-light pools.",
+  "Screens 2/3 show Gorrim mid-air overlapping Brann with no ground shadow (capture timing)."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/lookdev-stage1-r10/crop-hut-roof-2x.png",
+  "progress/qa/board-c2/lookdev-stage1-r10/crop-stone-cluster-2x.png",
+  "progress/qa/board-c2/lookdev-stage1-r10/crop-foreground-band-screen1-2x.png"
+ ]
+}

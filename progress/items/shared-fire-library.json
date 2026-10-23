@@ -2,8 +2,8 @@
   "id": "shared-fire-library",
   "title": "Shared authored fire library",
   "wave": "C2",
-  "status": "critic",
-  "iter": 3,
+  "status": "building",
+  "iter": 4,
   "score": 7.17,
   "verdict": "FAIL",
   "gap": "Board C2 r3 (Muse 7.33 / Astra 7.25 / Opus 6.75; up from 6.67; lighting 8, readability 8): colour ramp of the fire hit fixed (white -> orange -> red), campfire light integration strongest. Unanimous gap: the magic-fire burst is a soft radially-symmetric 4-5-lobed flower/petal blob with two straight-edged triangular wedges at the bottom, ~1.5x the victim's torso hiding him ~230 ms, mostly fading colour/opacity on one silhouette; soot almost absent. Needs ~0.6x size biased toward the strike, 3-5 uneven torn tongues with internal dark separations cooling over 4-6 frames, dark translucent soot curling up and lingering +264-429 ms, target readable by +132 ms. Also: roof flames evenly spaced same-size tufts (want a spreading thatch fire, ember glow on rafters); campfire smoke separate puffs (want one thinning plume), tongues soft at 2x.",
@@ -53,5 +53,5 @@
     }
   ],
   "created": "2026-10-23T03:32:36.466Z",
-  "updated": "2026-10-23T05:37:09.562Z"
+  "updated": "2026-10-23T05:49:02.719Z"
 }

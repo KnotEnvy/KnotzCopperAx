@@ -3,12 +3,13 @@
   "title": "Look-dev + Stage 1: Ashen Wilds",
   "wave": "A",
   "status": "building",
-  "iter": 10,
-  "score": 7.17,
+  "iter": 11,
+  "score": 7.13,
   "verdict": "FAIL",
-  "gap": "Board C2 r9 (Sol 7.25 / Opus 7.08 / Muse 7.0; readability 8; blind below Trine 5): thatch thickness, char around holes, rafters, roof silhouette credited. Gaps: the fighting-belt FOREGROUND (bottom ~35% of every frame) is one flat, slightly overbright brown dirt material with sparse identical tufts and pebble decals - needs >=3 ground zones (packed track, ash/char drifts, clumped verge grass), fire-light breakup, contact-grounded scatter, 1-2 soft foreground props at the frame edge, belt exposure under its old ceiling; roofs = oversized rounded padded lobes (need smaller irregular overlapping straw bundles, frayed broken ends, fragmented char at holes); roof flames = stickers with pale bases + detached glow discs, no local glow/smoke; stones uniform faceted pebbles; stray hoop prop on screen 2.",
-  "note": "9b pre-board fixes",
+  "gap": "Board C2 r10 (Sol 7.42 / Opus 7.0 / Muse 6.83; flat vs 7.17; readability 8, fidelity 8): foreground zoning fixed (ruts, ash/char, clumped verge grass, frame-edge props), belt exposure controlled, hoop removed. Gaps: roof THATCH still reads as padded shingles / smooth clay slabs with painted streaks and blobby ends at game camera (3 rounds: shingles -> pads -> clay) - needs many thin overlapping straw layers ending in frayed fringes, dark compressed seams, fragmented char; roof flames = billboard tongues with pale bases pasted on, no ember rim/char gradient on adjacent thatch and rafters; foundation stones faceted uniform blobs, no AO/moss/soot; foreground tufts one repeated shape, pebbles identical dark ovals, mid lane bare in screens 2/3.",
+  "note": "r10 ground zones, clumped verge, rooted roof fire and fine torn thatch; GPU8.24/9.00ms,1.21Mtris; cast CPU67.6ms open",
   "shots": [
+    "progress/shots/lookdev-stage1/c2r10/final/verified-views/screen-1.png",
     "progress/shots/lookdev-stage1/c2r1b/final/views/game-camera.png",
     "progress/shots/lookdev-stage1/c2r1b/final/views/hut-close.png",
     "progress/shots/lookdev-stage1/c2r1b/final/reference-vs-ours.png",
@@ -37,6 +38,7 @@
     "progress/shots/orchestrator/a3/shot.png"
   ],
   "clips": [
+    "progress/shots/lookdev-stage1/c2r10/final/verified-melee/clip.mp4",
     "progress/shots/lookdev-stage1/c2r1b/final/melee/clip.mp4",
     "progress/shots/lookdev-stage1/c2r1/final/dressing-melee/clip.mp4",
     "progress/shots/lookdev-stage1/r8/melee/clip.mp4",
@@ -47,8 +49,7 @@
     "progress/shots/lookdev-stage1/r4_clip/clip.mp4",
     "progress/shots/lookdev-stage1/r3crit_motion/clip.mp4",
     "progress/shots/lookdev-stage1/r3_clip/clip.mp4",
-    "progress/shots/lookdev-stage1/critic_r2/motion/clip.mp4",
-    "progress/shots/lookdev-stage1/r2_clip/clip.mp4"
+    "progress/shots/lookdev-stage1/critic_r2/motion/clip.mp4"
   ],
   "history": [
     {
@@ -106,8 +107,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r9 (Sol 7.25 / Opus 7.08 / Muse 7.0; readability 8; blind below Trine 5): thatch thickness, char around holes, rafters, roof silhouette credited. Gaps: the fighting-belt FOREGROUND (bottom ~35% of every frame) is one flat, slightly overbright brown dirt material with sparse identical tufts and pebble decals - needs >=3 ground zones (packed track, ash/char drifts, clumped verge grass), fire-light breakup, contact-grounded scatter, 1-2 soft foreground props at the frame edge, belt exposure under its old ceiling; roofs = oversized rounded padded lobes (need smaller irregular overlapping straw bundles, frayed broken ends, fragmented char at holes); roof flames = stickers with pale bases + detached glow discs, no local glow/smoke; stones uniform faceted pebbles; stray hoop prop on screen 2.",
       "shot": "progress/shots/lookdev-stage1/c2r1b/final/views/game-camera.png"
+    },
+    {
+      "t": "2026-10-23T05:59:06.035Z",
+      "iter": 10,
+      "score": 7.13,
+      "verdict": "FAIL",
+      "gap": "Board C2 r10 (Sol 7.42 / Opus 7.0 / Muse 6.83; flat vs 7.17; readability 8, fidelity 8): foreground zoning fixed (ruts, ash/char, clumped verge grass, frame-edge props), belt exposure controlled, hoop removed. Gaps: roof THATCH still reads as padded shingles / smooth clay slabs with painted streaks and blobby ends at game camera (3 rounds: shingles -> pads -> clay) - needs many thin overlapping straw layers ending in frayed fringes, dark compressed seams, fragmented char; roof flames = billboard tongues with pale bases pasted on, no ember rim/char gradient on adjacent thatch and rafters; foundation stones faceted uniform blobs, no AO/moss/soot; foreground tufts one repeated shape, pebbles identical dark ovals, mid lane bare in screens 2/3.",
+      "shot": "progress/shots/lookdev-stage1/c2r10/final/verified-views/screen-1.png"
     }
   ],
   "created": "2026-09-23T10:04:02.757Z",
-  "updated": "2026-10-23T05:07:48.656Z"
+  "updated": "2026-10-23T06:00:01.326Z"
 }

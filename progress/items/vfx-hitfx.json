@@ -3,12 +3,14 @@
   "title": "VFX: hit feedback + effect library",
   "wave": "B",
   "status": "building",
-  "iter": 9,
-  "score": 6,
+  "iter": 10,
+  "score": 5.83,
   "verdict": "FAIL",
-  "gap": "Board C2 r8 (Astra 6.5 / Opus 5.83 / Muse 5.83; up from 5.67; blind below SoR4 + TMNT): short flashes, per-hit burst shapes, fragmenting streaks, heavy ground ring credited. Unanimous gap: the light contact flash is placed in the AIR GAP between attacker and victim (on a crate), not on the struck torso - anchor the white-hot core to the struck surface, wide enough to cover the torso, streaks originating there. Also: light_3 leaves an opaque tan crescent ~300 ms; enemy hits on heroes have no body flash; heavy still a regular symmetric star; hits light nothing around them; magic fire round blob; storm thin zigzags; blind tile unreadable at game distance.",
-  "note": "120ms layered directional contacts; verified light1-3 chain with4livebrains; heavy ring/light,low dust slam,storm restrikes;0non-earthchips",
+  "gap": "Board C2 r9 (Astra 6.75 / Opus 5.83 / Muse 5.83; 6.0 -> 5.83): placement FIXED (0 px on 7 contacts, flash on the torso), light decay clean by 132 ms, heavy ground ring + fragmenting shards the best effect. Unanimous gap: every contact core is a featureless BLOWN-WHITE round disc (bloom/exposure) that erases the struck torso and the authored silhouette - light and heavy read as the same white blob, nothing lit around it. Needs a hard-edged angular directional burst (4-7 asymmetric spikes biased along the swing, hard white rim, small hot-white centre, coloured orange/red structure inside), ~1.5-2x torso width light / 2-3x heavy on frames 0-1, exposure down so the victim silhouette stays readable, a 1-2 frame point light tinting victim + floor; heavy directional from +0. magic_fire still a soft round puff; storm thin zigzags; Thieves' Night hits lost against the campfire.",
+  "note": "Victim-anchored flashes0px outside hurtprojection light1/2/3 + enemy→hero; additive120ms arcs; directional heavy/storm",
   "shots": [
+    "progress/shots/vfx-hitfx/r9/light_1-contact-2x.png",
+    "progress/shots/vfx-hitfx/r9/brawl-chain-33ms-strip.png",
     "progress/shots/vfx-hitfx/r8/brawl-final/contact_3_light_1.png",
     "progress/shots/vfx-hitfx/r7b/final/motifs_b.png",
     "progress/shots/vfx-hitfx/r7b/four-enemy-clean/light_1_33ms.png",
@@ -33,6 +35,7 @@
     "progress/shots/critic/vfx-hitfx-r1/weights/ko_b.png"
   ],
   "clips": [
+    "progress/shots/vfx-hitfx/r9/brawl/clip.mp4",
     "progress/shots/vfx-hitfx/r8/brawl-final/clip.mp4",
     "progress/shots/vfx-hitfx/r7b/four-enemy-clean/clip.mp4",
     "progress/shots/vfx-hitfx/r7/four-enemy-clean/clip.mp4",
@@ -100,8 +103,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r8 (Astra 6.5 / Opus 5.83 / Muse 5.83; up from 5.67; blind below SoR4 + TMNT): short flashes, per-hit burst shapes, fragmenting streaks, heavy ground ring credited. Unanimous gap: the light contact flash is placed in the AIR GAP between attacker and victim (on a crate), not on the struck torso - anchor the white-hot core to the struck surface, wide enough to cover the torso, streaks originating there. Also: light_3 leaves an opaque tan crescent ~300 ms; enemy hits on heroes have no body flash; heavy still a regular symmetric star; hits light nothing around them; magic fire round blob; storm thin zigzags; blind tile unreadable at game distance.",
       "shot": "progress/shots/vfx-hitfx/r8/brawl-final/contact_3_light_1.png"
+    },
+    {
+      "t": "2026-10-23T05:42:14.293Z",
+      "iter": 9,
+      "score": 5.83,
+      "verdict": "FAIL",
+      "gap": "Board C2 r9 (Astra 6.75 / Opus 5.83 / Muse 5.83; 6.0 -> 5.83): placement FIXED (0 px on 7 contacts, flash on the torso), light decay clean by 132 ms, heavy ground ring + fragmenting shards the best effect. Unanimous gap: every contact core is a featureless BLOWN-WHITE round disc (bloom/exposure) that erases the struck torso and the authored silhouette - light and heavy read as the same white blob, nothing lit around it. Needs a hard-edged angular directional burst (4-7 asymmetric spikes biased along the swing, hard white rim, small hot-white centre, coloured orange/red structure inside), ~1.5-2x torso width light / 2-3x heavy on frames 0-1, exposure down so the victim silhouette stays readable, a 1-2 frame point light tinting victim + floor; heavy directional from +0. magic_fire still a soft round puff; storm thin zigzags; Thieves' Night hits lost against the campfire.",
+      "shot": "progress/shots/vfx-hitfx/r9/light_1-contact-2x.png"
     }
   ],
   "created": "2026-09-23T21:54:22.996Z",
-  "updated": "2026-10-23T05:02:22.276Z"
+  "updated": "2026-10-23T05:49:02.559Z"
 }

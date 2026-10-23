@@ -1,0 +1,33 @@
+You are the Stages & World Look team (GPT-6 Astra, high) on KnotzCopperAx. Item: lookdev-stage1 (Ashen Wilds), iter 11.
+Read docs/notes/_wave-C2.md (rules), your notes (docs/notes/lookdev-stage1.md, C2 r9/r10) and the r10 board verdicts
+progress/qa/board-c2/lookdev-stage1-r10/seat-*.json + evidence (stage1/screen-1..3.png, hut/hut-close.png, crop-hut-roof-2x.png,
+crop-stone-cluster-2x.png, crop-foreground-band-screen1-2x.png) first.
+NEW reference (look first, it's exactly the target): docs/refs/c2/world/burnt_thatch_closeup.png — left: thatch eave made of
+many thin overlapping straw layers, each ending in a ragged frayed fringe of individual stalks; middle: the burnt hole —
+charcoal-black straw near the hole, a thin irregular glowing ember line along the broken edge, singed curled stalks, flames
+rooted INSIDE the burnt edge, a smoke wisp; right: fieldstone foundation with fractures, moss, soot at the top, dark contact
+shadow at the ground.
+
+Board C2 r10 = 7.13 FAIL (Sol 7.42 / Opus 7.0 / Muse 6.83) — flat; readability 8 and brief fidelity 8. The foreground fix
+landed (credited by all three). The thatch has now failed three rounds as solid geometry (shingles → padded lobes → smooth
+clay slabs with painted streaks). DIFFERENT APPROACH for the roof:
+  1. THATCH = layered ALPHA-CUT STRAW CARDS over a dark core shell (the standard game technique): author a straw-fringe
+     texture (albedo + alpha + normal) of individual stalks with a ragged bottom edge — offline in Blender or numpy, your
+     choice — and lay 6–10 overlapping courses of narrow card strips down each roof pitch so every course ends in a visible
+     frayed fringe and the eave silhouette breaks into stalks. Dark compressed seams between courses, weathered grey outer
+     layer over golden-tan, alpha-tested (not blended) so it sorts and shadows correctly. At the game camera the roof must
+     read as layered straw before anyone looks at the close-up. Watch tris/overdraw (alpha test, few large cards, perfbench).
+  2. BURNT HOLES: charcoal-black straw ring around each hole, an irregular thin ember line on the broken card edges
+     (emissive mask), singed curled stalks. Roof flames must root INSIDE the burnt edge — use the shared fire library's rooted
+     emitter (src/vfx/fireLib.js, docs/ENGINE_API.md) and place emitters on the burnt edge with a warm glow patch on the
+     surrounding straw and exposed rafters (char the rafters near holes too). Magic & VFX (r4, running) is reworking roof-flame
+     variety on their side — check _coord-C2.md; don't edit their files.
+  3. STONES: fieldstones with fracture lines, moss in crevices, soot on the top courses, AO/contact darkening at the ground —
+     varied shapes, not faceted blobs (bake in Blender).
+  4. Foreground polish: 3–4 grass tuft variants (not one repeated shape), pebbles with contact shadow and size/colour
+     variation (not identical dark ovals), a little more dressing in the middle of the lane on screens 2/3 (lane kept clear).
+Perf: keep within budget (≈1650 Ti 8.24/9.00 ms combat/cast; overdraw ≤ 3; 1.21 M tris, budget 1.5 M). Blender allowed (2 shared
+slots). Evidence: all three screens at game camera, hut close-up, 2x roof crop at the same framing as the r10 pack, stone crop,
+foreground crop, a "board gap → fixed" panel with the new reference next to ours.
+progress: --item lookdev-stage1 --status building --iter 11 → critic at the end. Write "## Wave C2 r11" in your notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

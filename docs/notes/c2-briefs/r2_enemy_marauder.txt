@@ -1,0 +1,27 @@
+You are the Enemy Art team (Claude Opus 5.5, high) on KnotzCopperAx — agent B (Ashen Marauders + Pot Thief). Item: enemies-art-1, iter 7.
+Read docs/notes/_wave-C2.md (rules), your notes (docs/notes/enemies-art-1.md "Wave C2 r1") and the board verdicts
+progress/qa/board-c2/enemies-art-1-r6/seat-*.json + their evidence (lineup_s1/2 + grey50, crops/*, seat-fable/*.png) first.
+New refs (generated now; may land a few minutes after you start): docs/refs/c2/enemies/marauder_iron_dusk.png (rank lineup:
+the iron tier is the biggest AND darkest — gunmetal plate with crisp specular edges; each rank a different silhouette) and
+docs/refs/c2/enemies/pot_thief_face.png (eyes + grin readable inside the hood shadow). Earlier refs: marauder.png, marauder_tiers.png.
+
+Board C2 r6 = 7.17 FAIL (Muse 7.17 / Sol 7.17 / Fable 6.83) — up from 6.67; readability 8, fidelity 8. Credited: bare-skin war
+paint, skin variation, deltoid, the thief's cloak/hem/bare feet. Fix:
+  1. IRON = DARK GUNMETAL (Fable + Muse largest gap): the iron cuirass/helmet read as chalky white-painted cloth and the iron
+     torso is brighter than rust and violet. Make iron plate dark steel (torso grey50 value ≤ violet's ~12 %, the DARKEST torso
+     in the lineup) with crisp bright specular highlights on plate edges and the helmet dome, per-panel value steps, cavity AO
+     at collar/armpits, worn edges. Re-ladder: straw lightest → rust → violet → iron darkest; keep ≥ 8-point steps.
+  2. STRAW PAINT (Sol's largest gap): at game distance the ash marks still merge into a broad white cover across upper arm
+     and forearm. Narrower, broken streaks, skin clearly dominant (continuous skin around the elbow), paint read as dragged
+     fingers. Remove the grey ash smudge on the right cheek/temple beside the eye.
+  3. RANKS NOT PALETTE SWAPS (all seats): all four tiers share one body, pose and silhouette. Give each tier a distinct
+     silhouette: scale/bulk (e.g. iron ×1.08–1.12 and broader shoulders; straw leaner), different headgear and shoulder gear
+     mass, different weapon sizes; if the per-tier `height`/scale lives in src/enemies/types/marauder.js (visual fields are
+     yours), keep the hurtbox consistent (Combat added a gameplay-only `hurtHeight` field — see docs/notes/enemies-ai.md).
+  4. THIEF FACE (Fable): at the game camera the hood interior is a near-black blob — eyes and grin never read. Bring the face
+     forward / open the hood / add a warm bounce or brighter eye whites + teeth so the grin reads at 1600×900 game distance.
+Blender allowed (2 shared slots — the Viper builder and the hands specialist also use them; iterate fast, ONE release).
+validate-glb ALL OK, skin stretch 0, budgets. Evidence: S1+S2 lineups + grey50, a game-camera crop per tier, straw arm crop,
+thief face at game camera and in the viewer, a stage-1 fight clip.
+progress: --item enemies-art-1 --status building --iter 7 → critic at the end. Write "## Wave C2 r7" in your notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

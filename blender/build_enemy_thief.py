@@ -41,7 +41,7 @@ import build_enemy_marauder as BM
 importlib.reload(BM)
 
 from lib.sdf import (V, norm, rot, basis, Sculpt, Warp, Sphere, Ellipsoid, Capsule, Chain, HalfSpace, Inter, Union, Diff,
-                     Bounded, Offset, RoundCone, RoundBox, Torus, Slab, Shell, Displace, SymX)
+                     Bounded, Offset, RoundCone, RoundBox, Torus, Slab, Shell, Displace, SymX, Func)
 from lib.charkit import ray_hit, trace_in
 
 ROOT = os.path.dirname(HERE)
@@ -62,7 +62,7 @@ THIEF = dict(
 STYLE = dict(brow=0.8, jaw=0.82, scowl=0.35, cheek=1.3, chin=1.35, nose_len=1.15, nose_w=1.1, nose_bump=0.6,
              lip=0.95, mouth_w=1.3, eye=1.2, squint=1.18, skull_w=1.12, skull_h=1.04, ear=1.0, fem=0.1)
 MATERIALS = ["skin", "eye", "nail", "brow", "hood", "tunic", "hose", "leather", "leather_dark", "sole", "rope",
-             "iron"]
+             "iron", "teeth"]
 SACK_MATS = ["sack", "sack_patch", "rope", "pot", "meat", "bone"]
 KINDS = {"hood": "homespun", "tunic": "burlap", "hose": "cloth", "rope": "cloth", "sack": "burlap",
          "sack_patch": "burlap", "pot": "iron", "meat": "leather", "bone": "nail"}
@@ -74,6 +74,7 @@ LEG_GAP_TOP = 0.33
 HEAD_BOX = (V(-0.23, -0.25, 0.735), V(0.23, 0.2, 1.25))
 FACE_DENSITY = 3.0
 VARIANTS = {"blue": ["sack_blue"], "green": ["sack_green"]}
+CLOAK_HEM = 0.47        # C2 capelet hem (ragged) -- the cloak's lower half is the skirt (kilt chains)
 
 
 # ============================================================================ body
@@ -112,7 +113,7 @@ def body_sculpt(L, gear_on=True):
         c = el + b * Lf * WRIST_CUT_T
         S.sub(Bounded(Inter(HalfSpace(c, -b), Sphere(wr, 0.1)), wr - 0.1, wr + 0.1))
         cuff(S, snap, L, s)
-        sandal(S, snap, L, s)
+        ankle_wrap(S, snap, L, s)
     hose(S, snap)
     tunic(S, snap, L)
     info["kilt"] = kilt_params(S)
@@ -136,19 +137,46 @@ def imp_face(S, L, hi):
         S.sub(Ellipsoid(H(sx * 0.007, -0.172, -0.097), H.r(0.004, 0.006, 0.003)), 0.002)
     S.paint(Union(Sphere(H(0, -0.178, -0.085), 0.024 * s), Sphere(H(0.052, -0.078, -0.052), 0.022 * s),
                   Sphere(H(-0.052, -0.078, -0.052), 0.022 * s)), "blush", soft=0.02, value=1.0)
-    # pointy chin + round cheek apples pushed up by the grin
-    S.add(Sphere(H(0, -0.094, -0.142), 0.018 * s), 0.014)
+    # pointy chin + round cheek apples pushed up by the grin. C2 (board r5: 'lumpy cheek transitions, sharply pinched
+    # mouth'): broader, softer apples (wide blend), no corner-dimple spheres; an OPEN cackling grin with crooked teeth
+    S.add(Sphere(H(0, -0.094, -0.142), 0.018 * s), 0.016)
     for sx in (1, -1):
-        S.add(Ellipsoid(H(sx * 0.047, -0.082, -0.058), H.r(0.02, 0.015, 0.015)), 0.012)
-    # lopsided sly grin: wide mouth line carved up into the cheeks (right corner higher)
-    pts = [H(-0.038, -0.083, -0.094 + dzm), H(-0.022, -0.096, -0.103 + dzm), H(0, -0.1015, -0.1045 + dzm),
-           H(0.022, -0.097, -0.1 + dzm), H(0.04, -0.082, -0.084 + dzm)]
-    P = S.project(np.array(pts), offset=0.0)
-    S.sub(Chain(list(P), 0.0024 * s), 0.004 * s)
-    for sx, dz in ((1, 0.016), (-1, 0.006)):
-        S.add(Sphere(H(sx * 0.043, -0.083, -0.09 + dz + dzm), 0.0055 * s), 0.006)     # corner dimples/cheek bulge
-    S.paint(Union(Ellipsoid(H(0, -0.099, -0.0995 + dzm), H.r(0.03, 0.009, 0.0045)),
-                  Ellipsoid(H(0, -0.097, -0.1078 + dzm), H.r(0.026, 0.009, 0.0055)), k=0.003), "lips", soft=0.003)
+        S.add(Ellipsoid(H(sx * 0.048, -0.079, -0.06), H.r(0.026, 0.017, 0.02)), 0.022)
+        # soft smile fold from the nose wing down past the mouth corner (raised, wide blend)
+        anatomy.surf_chain(S, [H(sx * 0.024, -0.112, -0.07), H(sx * 0.038, -0.1, -0.086 + 0.004 * (sx > 0)),
+                               H(sx * 0.044, -0.088, -0.104)], [0.003 * s, 0.006 * s, 0.003 * s],
+                           depth=0.004 * s, k=0.008)
+    # grin: a crescent opening -- corners pulled up into the cheeks (right corner higher, lopsided), lower lip drops
+    xs = np.linspace(-0.04, 0.042, 11)
+    line = []
+    for x in xs:
+        u = x / 0.041
+        z = -0.1045 + 0.019 * u * u + 0.004 * max(u, 0) ** 2 + dzm
+        y = -0.1015 + 0.02 * u * u
+        line.append(H(x, y, z))
+    Pl = S.project(np.array(line), offset=0.0)
+    Nl = S.grad(Pl)
+    cres = []
+    rr = []
+    for i, x in enumerate(xs):
+        u = x / 0.041
+        cres.append(Pl[i] - Nl[i] * 0.003 * s + V(0, 0, -0.0045 * s * (1 - u * u)))
+        rr.append((0.0022 + 0.0062 * (1 - u * u)) * s)
+    S.sub(Chain(cres, rr), 0.003 * s)
+    # teeth: crooked upper row set back in the opening (one gap, one long snaggle tooth), a few lowers
+    for i, x in enumerate(xs[2:9]):
+        j = i + 2
+        if j == 6:
+            continue                                          # the gap
+        u = x / 0.041
+        tc = Pl[j] - Nl[j] * 0.0042 * s + V(0, 0, -0.0018 * s * (1 - u * u))
+        ln = 0.0042 * s * (1.0 + 0.25 * ((j * 7) % 3 == 0)) * (1.6 if j == 4 else 1.0)
+        S.add(RoundCone(tc + V(0, 0, 0.0015 * s), tc - V(0, 0, ln), 0.0034 * s, 0.0024 * s), 0.0012, mat="teeth")
+    for j in (3, 5, 7):
+        u = xs[j] / 0.041
+        tc = Pl[j] - Nl[j] * 0.0046 * s + V(0, 0, -0.0105 * s * (1 - u * u))
+        S.add(RoundCone(tc - V(0, 0, 0.002 * s), tc + V(0, 0, 0.0032 * s), 0.003 * s, 0.0022 * s), 0.0012, mat="teeth")
+    S.paint(Chain(list(Pl), [0.006 * s] * len(Pl)), "lips", soft=0.004, value=0.7)
     anatomy.eyebrows(S, H, scowl=0.3, thick=1.25)
 
 
@@ -192,6 +220,20 @@ def sandal(S, snap, L, side):
     S.inter(HalfSpace(V(0, 0, 0.0), V(0, 0, -1)))
 
 
+def ankle_wrap(S, snap, L, side):
+    """C2 (ref pot_thief.png: barefoot, wrapped shins): three loose rag wraps round the ankle / lower shin; the big
+    bare foot stays skin."""
+    an, kn = L["ankle_" + side], L["knee_" + side]
+    ax = norm(kn - an)
+    lo, hi = an - V(0.08, 0.08, 0.06), an + V(0.08, 0.08, 0.14)
+    for i, (t, tilt) in enumerate(((0.035, 0.25), (0.06, -0.2), (0.085, 0.3))):
+        c = an + ax * t
+        n = norm(ax + V(tilt * (0.5 if side == "L" else -0.5), tilt * 0.6, 0))
+        band = Inter(Offset(snap, 0.0055 + 0.001 * i), Slab(c, n, 0.0085), Sphere(c, 0.06), k=0.002)
+        S.add(Bounded(Displace(band, 0.001, 30.0, 2, seed=70 + i), lo, hi), 0.002, mat="tunic")
+    S.inter(HalfSpace(V(0, 0, 0.0), V(0, 0, -1)))
+
+
 def cuff(S, snap, L, side):
     el, wr, b, Lf = BM.forearm_frame(L, side)
     c = el + b * Lf * 0.86
@@ -199,7 +241,8 @@ def cuff(S, snap, L, side):
 
 
 def hose(S, snap):
-    reg = Inter(Offset(snap, 0.003), HalfSpace(V(0, 0, BELT_Z), V(0, 0, 1)), HalfSpace(V(0, 0, 0.055), V(0, 0, -1)),
+    # C2: ragged trousers end mid-shin into the ankle wraps (bare ankles + feet below)
+    reg = Inter(Offset(snap, 0.003), HalfSpace(V(0, 0, BELT_Z), V(0, 0, 1)), HalfSpace(V(0, 0, 0.115), V(0, 0, -1)),
                 k=0.003)
     S.add(Bounded(reg, V(-0.25, -0.2, 0.03), V(0.25, 0.2, BELT_Z + 0.02)), 0.0, mat="hose")
 
@@ -228,7 +271,8 @@ def kilt_params(S, z=BELT_Z - 0.01):
     yb = ray_hit(S, c, V(0, 1, 0))[1]
     rx = float(xs) + 0.01
     ry = (float(yb) - float(yf)) / 2 + 0.01
-    return dict(top_z=BELT_Z + 0.012, hem_z=0.3, r_top=rx, r_hem=rx * 1.3, squash=ry / rx, cy=float(yf + yb) / 2)
+    # C2: the skirt is now the cloak's long tattered lower half -> down to the knee, wider flare
+    return dict(top_z=BELT_Z + 0.012, hem_z=0.235, r_top=rx, r_hem=rx * 1.5, squash=ry / rx, cy=float(yf + yb) / 2)
 
 
 def hood(S, L, H):
@@ -242,7 +286,8 @@ def hood(S, L, H):
                       HalfSpace(V(0, 0, float(L["shoulder_L"][2]) - 0.075), V(0, 0.35, -1)), k=0.01)
     arms = Union(*[BM.arm_cutter(L, sd, t=0.32)[0] for sd in ("L", "R")])
     head_keep = Sphere(H(0, 0.01, 0.0), 0.2 * s)
-    reg = Union(Inter(Offset(snap, 0.017), head_keep), Diff(Inter(Offset(snap, 0.02), cowl_keep), arms, k=0.004),
+    reg = Union(Inter(Offset(snap, 0.025), head_keep),   # C2: looser (a balaclava hugged the skull)
+                Diff(Inter(Offset(snap, 0.02), cowl_keep), arms, k=0.004),
                 k=0.02)
     tip = [H(0, 0.03, 0.07), H(0, 0.055, 0.15), H(0.025, 0.075, 0.215), H(0.07, 0.08, 0.25), H(0.115, 0.062,
                                                                                                  0.235)]
@@ -256,7 +301,7 @@ def hood(S, L, H):
     # a thinner, irregular rolled edge, and drape folds sculpted in below
     S.add(Bounded(Displace(Displace(reg, 0.002, 16.0, 3, seed=19), 0.0035, 5.0, 2, seed=23), lo, hi), 0.0, mat="hood")
     # rolled hem only across the TOP of the opening (folded back over the brow), fading out down the cheeks
-    rim = Inter(Offset(snap, 0.0195), Diff(Offset(face_cut, 0.009), face_cut), head_keep,
+    rim = Inter(Offset(snap, 0.028), Diff(Offset(face_cut, 0.013), face_cut), head_keep,
                 HalfSpace(H(0, 0, -0.035), V(0, 0, -1)), k=0.012)
     S.add(Bounded(Displace(rim, 0.0018, 22.0, 2, seed=29), lo, hi), 0.003, mat="hood")
     hood_folds(S, L, H)
@@ -264,6 +309,65 @@ def hood(S, L, H):
     p = ray_hit(S, H(0, 0.0, 0.03), V(-0.8, 0.4, 0.5))
     n = S.grad(p[None])[0]
     S.add(RoundBox(p, V(0.022, 0.018, 0.003), basis(n)[:, [1, 2, 0]], r=0.003), 0.002, mat="tunic")
+
+
+def cloak(L, S_body):
+    """C2 (board r5: 'no cloak -- the hood is a balaclava over a short-sleeve shirt'; ref pot_thief.png): a ragged
+    hooded CLOAK = this capelet (a separate cloth shell from the cowl over the shoulders + upper arms, open in front
+    in a V that shows the tunic + rope belt, tattered hem, drape flutes, sewn patches) + the long tattered cloak skirt
+    (kilt chains). A separate mesh (sleeve-weighted), so arms moving under it never tear the body skin."""
+    S = Sculpt(materials=MATERIALS, default_mat="hood")
+    snap = S_body.snapshot()
+    nk = L["neck"]
+    zt = float(nk[2]) + 0.035
+    cy = -0.028
+    bell = RoundCone(V(0, cy + 0.01, zt - 0.02), V(0, cy, CLOAK_HEM - 0.03), 0.07, 0.205, squash=(0.56, 1.0))
+
+    def flute(X, Y, Z):
+        dy = Y - cy
+        r = np.sqrt(X * X + dy * dy) + 1e-6
+        ang = np.arctan2(X, -dy)
+        f = np.clip((zt - Z) / (zt - CLOAK_HEM), 0.0, 1.0)
+        w = 0.008 * f ** 1.4 * np.sin(11.0 * ang + 1.1 * np.sin(2.0 * ang + 0.7) + 0.5 * np.sin(5.0 * ang))
+        return X / r * w, dy / r * w, 0.0 * Z
+    # wide ragged SLEEVES over the upper arms, flaring past the elbow (ref: the cloak hangs off the arms)
+    sleeves = []
+    sleeve_cuts = []
+    for sd in ("L", "R"):
+        sh, el = L["shoulder_" + sd], L["elbow_" + sd]
+        ax = norm(el - sh)
+        Lu = float(np.linalg.norm(el - sh))
+        sleeves.append(RoundCone(sh - ax * 0.01, sh + ax * (Lu * 1.12), 0.05, 0.07))
+        cpt = sh + ax * (Lu * 1.1)
+        sleeve_cuts.append(Inter(HalfSpace(cpt, -ax), Sphere(cpt, 0.14)))
+    solid = Union(Warp(bell, flute, pad=0.012), *sleeves, k=0.03)
+    shell = Diff(Shell(solid, 0.0042), Displace(Union(*sleeve_cuts), 0.008, 14.0, 2, seed=85), k=0.003)
+
+    def hem(X, Y, Z):
+        """Tattered hem: jagged rag points (sawtooth by angle) + noise, lower at the back and sides."""
+        ang = np.arctan2(X, -(Y - cy))
+        saw = np.abs(((ang * 13.0 / (2 * math.pi) + 0.3 * np.sin(3.0 * ang)) % 1.0) - 0.5) * 2.0   # 0..1 tri
+        zh = CLOAK_HEM - 0.03 * (1 - saw) ** 1.6 - 0.012 * np.sin(5.0 * ang + 1.0) + 0.012 * np.cos(ang)
+        return (zh - Z) * 0.45
+    hemcut = Func(hem, V(-0.5, -0.5, -0.1), V(0.5, 0.5, 1.5))
+    top = HalfSpace(V(0, 0, zt - 0.045), V(0, 0, 1))   # the top edge hides under the hood's cowl
+    k = 0.9                                    # front V opening: apex under the chin, widening to the hem
+    z0 = float(L["chest"][2]) + 0.05
+    vcut = Inter(HalfSpace(V(0, 0, z0), norm(V(1, 0, k))), HalfSpace(V(0, 0, z0), norm(V(-1, 0, k))),
+                 HalfSpace(V(0, -0.02, 0), V(0, 1, 0)))
+    reg = Diff(Inter(shell, hemcut, top, k=0.003), Displace(vcut, 0.004, 18.0, 2, seed=81), k=0.004)
+    lo, hi = V(-0.32, -0.3, CLOAK_HEM - 0.08), V(0.32, 0.3, zt + 0.02)
+    S.add(Bounded(Displace(Displace(reg, 0.0014, 22.0, 2, seed=83), 0.003, 6.0, 2, seed=84), lo, hi), 0.0)
+    # sewn patches (rag cloth) on the left shoulder + right back, a few torn holes near the hem
+    for d, sz in ((V(0.75, -0.45, 0.55), V(0.026, 0.022, 0.003)), (V(-0.6, 0.6, 0.2), V(0.03, 0.026, 0.003)),
+                  (V(0.3, -0.9, -0.25), V(0.02, 0.024, 0.003))):
+        p = ray_hit(S, V(0, -0.01, 0.6), norm(d), r_max=0.4)
+        n = S.grad(p[None])[0]
+        S.add(RoundBox(p + n * 0.001, sz, basis(n, V(0, 0, 1))[:, [1, 2, 0]], r=0.003), 0.0015, mat="tunic")
+    S.solid = Sculpt(materials=MATERIALS, default_mat="hood")     # projection target for the sack straps
+    S.solid.add(Bounded(Inter(solid, top), lo - 0.05, hi + 0.05), 0.0)
+    S.solid.add(snap, 0.0)
+    return S
 
 
 def _fold(S, pts, r, pro, mat, k=0.008):
@@ -322,8 +426,11 @@ def hand_sculpt(L, side):
 
 
 def skirt(kp):
-    """Flared tunic skirt in 6 slit panels (kilt chains) with a scalloped hem."""
+    """Flared skirt in 6 overlapping panels (kilt chains). C2: the 4 side/back panels are the CLOAK's tattered lower
+    half (cloak cloth, jagged rag hem to the knee); the 2 front panels are the shorter tunic skirt seen through the
+    cloak's front opening."""
     S = Sculpt(materials=MATERIALS, default_mat="tunic")
+    rng = np.random.RandomState(11)
     cy = kp["cy"]
     n = 6
     z_top, z_hem = kp["top_z"], kp["hem_z"]
@@ -341,8 +448,9 @@ def skirt(kp):
     for i in range(n):
         a_c = (i + 0.5) / n * 2 * math.pi
         layer = i % 2
+        front = i in (0, n - 1)
         a_half = math.pi / n * (1.2 if layer else 1.1)      # r5: panels overlap (slits read as barrel staves)
-        hz = kp["hem_z"] - 0.008 * layer
+        hz = (kp["hem_z"] + 0.06 if front else kp["hem_z"]) - 0.008 * layer
         cone = RoundCone(V(0, cy, kp["top_z"] + 0.04), V(0, cy + 0.008, hz - 0.05), kp["r_top"] - 0.01 + 0.004 * layer,
                          kp["r_hem"] + 0.02 + 0.006 * layer, squash=(kp["squash"], 1.0))
         sh = Shell(Warp(cone, flute, pad=0.012), 0.0045)
@@ -356,12 +464,22 @@ def skirt(kp):
                          V(0.5, 0.5, 0.115))
         reg = Inter(sh, HalfSpace(wc, n0), HalfSpace(wc, n1), scal, HalfSpace(V(0, 0, kp["top_z"]), V(0, 0, 1)),
                     k=0.004)
-        S.add(Bounded(Displace(reg, 0.0015, 20.0, 2, seed=60 + i), V(-0.3, -0.3, hz - 0.04),
-                      V(0.3, 0.3, kp["top_z"] + 0.03)), 0.0, mat="tunic")
+        if not front:     # rag tatters: V notches cut up into the hem between ragged points
+            notches = []
+            for j in range(4):
+                aj = a_c + (j - 1.5) / 4 * 2 * a_half + rng.uniform(-0.08, 0.08)
+                rr_ = kp["r_hem"] + 0.015
+                pc = V(math.sin(aj) * rr_, cy - math.cos(aj) * rr_ * kp["squash"], hz - 0.03)
+                radial = V(math.sin(aj), -math.cos(aj) * kp["squash"], 0)
+                notches.append(Ellipsoid(pc, V(0.022, rng.uniform(0.035, 0.06), rng.uniform(0.006, 0.01)),
+                                         basis(radial, V(0, 0, 1))))
+            reg = Diff(reg, Union(*notches), k=0.004)
+        S.add(Bounded(Displace(reg, 0.0015, 20.0, 2, seed=60 + i), V(-0.34, -0.34, hz - 0.08),
+                      V(0.34, 0.34, kp["top_z"] + 0.03)), 0.0, mat="tunic" if front else "hood")
     return S
 
 
-def sack(variant, L, S_body=None):
+def sack(variant, L, S_body=None, S_cloak=None):
     """HUGE lumpy sack (rigid to chest): pot bulges, sewn patch, gathered neck tied with rope, frilled opening,
     rope straps over both shoulders; blue = a glazed pot rim peeks out, green = a roast drumstick."""
     S = Sculpt(materials=SACK_MATS, default_mat="sack")
@@ -437,12 +555,13 @@ def sack(variant, L, S_body=None):
     for sx in (1, -1):                   # backpack-style loops: sack top -> over the shoulder -> down the chest ->
         mid = [V(sx * 0.075, 0.03, 0.73), V(sx * 0.08, -0.07, 0.68), V(sx * 0.085, -0.1, 0.6),
                V(sx * 0.1, -0.075, 0.53), V(sx * 0.115, 0.0, 0.52)]           # under the armpit -> back into the sack
-        if S_body is not None:
-            mid = list(S_body.project(np.array(mid), offset=0.009))
+        Sp = S_cloak.solid if S_cloak is not None else S_body     # C2: the straps lie over the cloak
+        if Sp is not None:
+            mid = list(Sp.project(np.array(mid), offset=0.008))
         pts = [V(sx * 0.06, 0.16, 0.8)] + mid + [V(sx * 0.13, 0.14, 0.53)]
         P, _ = anatomy.resample(np.array(pts), step=0.01)
-        if S_body is not None:
-            P[1:-1] = S_body.project(P[1:-1], offset=0.009)
+        if Sp is not None:
+            P[1:-1] = Sp.project(P[1:-1], offset=0.008)
         S.add(Chain(list(P), 0.0095, margin=0.02), 0.004, mat="rope")
     return S, top
 
@@ -458,7 +577,7 @@ PAL = dict(
     brow=shaders.srgb(40, 30, 26), brow_hi=shaders.srgb(90, 70, 60), brow_hi_amt=0.04, brow_rough=0.85,
     hair=shaders.srgb(40, 30, 26),
     hood=shaders.srgb(46, 36, 32), tunic=shaders.srgb(178, 132, 50), hose_a=shaders.srgb(206, 188, 150),
-    hose_b=shaders.srgb(70, 44, 36),
+    hose_b=shaders.srgb(84, 58, 40), teeth=shaders.srgb(206, 190, 140),
     leather=shaders.srgb(116, 78, 48), leather_worn=shaders.srgb(170, 124, 84),
     leather_dark=shaders.srgb(52, 36, 26), leather_dark_worn=shaders.srgb(100, 72, 52),
     sole=shaders.srgb(70, 48, 32), rope=shaders.srgb(128, 100, 64),    # r3: darker (pale belt under the belly read as bare midriff)
@@ -472,18 +591,21 @@ PAL = dict(
 # olive-lime burlap (~52%); the patches swap value so each sack keeps a contrast accent.
 # r5 (board r4: S1 torso band blue 15.6 vs green 18.5 -> need >= 8 pts): blue = deep indigo sack + dark umber-ochre
 # tunic, green = bleached lime sack + pale straw tunic.
+# C2 (ref pot_thief.png): the CLOAK carries the variant colour family -- blue = faded slate-indigo cloak over a dark
+# indigo sack, green = mossy olive cloak over the bleached lime sack; tunics swapped to keep the greyscale step.
 VAR_PAL = {"blue": dict(sack=shaders.srgb(26, 40, 104), sack_patch=shaders.srgb(176, 146, 96),
-                        tunic=shaders.srgb(140, 98, 40)),
+                        tunic=shaders.srgb(140, 98, 40), hood=shaders.srgb(50, 56, 92)),
            "green": dict(sack=shaders.srgb(156, 192, 78), sack_patch=shaders.srgb(92, 66, 40),
-                         tunic=shaders.srgb(206, 172, 96))}
+                         tunic=shaders.srgb(206, 172, 96), hood=shaders.srgb(98, 108, 50))}
 
 
 def p_hose(c, pal):
-    """Striped hose: bands around the leg (world Z), rolled wrinkles darker."""
+    """C2: patched umber trousers (ref: baggy brown breeches, no stockings) -- faint vertical slub, dirty knees."""
     z = c.P[:, 2]
-    band = 0.5 + 0.5 * np.sin(z * 2 * math.pi / 0.034)
-    m = shaders.smooth01(band, 0.42, 0.58)
-    rgb = shaders.mix(np.tile(pal["hose_b"], (c.n, 1)), pal["hose_a"], m)
+    slub = sdf.fbm(c.P[:, 0] * 1.0, c.P[:, 1] * 1.0, z * 0.12, 2, 120.0, seed=78)
+    rgb = np.tile(pal["hose_b"], (c.n, 1)) * (0.92 + 0.12 * slub)[:, None]
+    knee = np.exp(-((z - 0.21) / 0.04) ** 2) * shaders.smooth01(-c.N[:, 1], 0.2, 0.8)
+    rgb = shaders.mix(rgb, rgb * np.array([0.7, 0.62, 0.55]), 0.5 * knee)
     n1 = c.noise(20.0, 2, 77)
     rgb *= (0.92 + 0.1 * n1)[:, None]
     rgb = shaders.mix(rgb, rgb * 0.5, 0.7 * c.cav)
@@ -548,7 +670,36 @@ def p_rope(c, pal):
     return shaders.out(c.n, rgb, 0.9)
 
 
-PAINTERS = {"hood": lambda c, pal: BM.p_rag(c, pal, "hood"), "tunic": lambda c, pal: BM.p_rag(c, pal, "tunic"),
+def p_teeth(c, pal):
+    """C2: crooked yellowed teeth, darker at the gums / gaps."""
+    rgb = np.tile(pal["teeth"], (c.n, 1)) * (0.9 + 0.12 * c.noise(200.0, 1, 91))[:, None]
+    rgb = shaders.mix(rgb, rgb * np.array([0.55, 0.45, 0.35]), np.clip(c.cav * 1.5, 0, 0.8))
+    return shaders.out(c.n, rgb, 0.4)
+
+
+def p_cloak(c, pal):
+    """C2 hood + cloak rag: the variant-dyed cloth (p_rag), sun-faded tops, dirty ragged hems, darker deep inside the
+    hood round the face (board r5: eyes should sit in the hood's shadow) and on the cloak's inner face."""
+    rgb, rough, metal, emit = BM.p_rag(c, pal, "hood")
+    P, N = c.P, c.N
+    ex = c.x.get("eyes") if c.x else None
+    if ex:
+        fc = np.mean(np.array([V(*e) for e in ex]), axis=0) + V(0, 0.03, -0.01)
+        to = fc - P
+        dist = np.linalg.norm(to, axis=1)
+        facing = np.sum(N * to, axis=1) / np.maximum(dist, 1e-6)
+        inner = shaders.smooth01(facing, -0.2, 0.4) * (1 - shaders.smooth01(dist, 0.1, 0.16))
+        rim = (1 - shaders.smooth01(dist, 0.085, 0.13)) * (P[:, 2] > float(c.L["neck"][2]) + 0.02)
+        rgb = shaders.mix(rgb, rgb * np.array([0.35, 0.32, 0.32]), np.clip(0.85 * inner + 0.5 * rim, 0, 0.9))
+    # patched + faded: broad lighter sun-bleached patches, darker grime toward hems (low z)
+    n = c.noise(4.0, 2, 93)
+    rgb = shaders.mix(rgb, np.minimum(rgb * 1.3 + 0.02, 1), 0.3 * shaders.smooth01(n, 0.2, 0.6))
+    hem = 1 - shaders.smooth01(P[:, 2], 0.25, 0.5)
+    rgb = shaders.mix(rgb, rgb * np.array([0.62, 0.56, 0.48]), 0.4 * hem * (P[:, 2] < 0.5))
+    return rgb, rough, metal, emit
+
+
+PAINTERS = {"hood": p_cloak, "teeth": p_teeth, "tunic": lambda c, pal: BM.p_rag(c, pal, "tunic"),
             "hose": p_hose, "rope": p_rope, "sack": p_sack, "sack_patch": lambda c, pal: p_sack(c, pal, "sack_patch"),
             "pot": p_pot, "meat": p_meat, "bone": p_bone, "iron": lambda c, pal: shaders.p_metal(c, pal, "iron")}
 
@@ -639,8 +790,9 @@ def build(args):
     KP = info["kilt"]
     report["kilt"] = KP
     Sk = skirt(KP)
+    Sc = cloak(L, S)
     Sh = {s: hand_sculpt(L, s) for s in ("L", "R")}
-    G = {"sack_" + v: sack(v, L, S)[0] for v in variants}
+    G = {"sack_" + v: sack(v, L, S, Sc)[0] for v in variants}
     pipeline.log(f"sculpts ready {time.time()-t:.1f}s ({len(S.ops)} body ops)")
     L["kilt_chain_pts"] = charkit.kilt_chain_points(KP, KILT_CHAIN)
     arm = rig.build_armature(L, ASSET, hair_chain=0, kilt_chain=KILT_CHAIN)
@@ -656,6 +808,7 @@ def build(args):
             w = L["wrist_" + s]
             his["hand_" + s] = [pipeline.sculpt_mesh(Sh[s], "hand_hi_" + s, h_hand, w - 0.1, w + 0.1)]
         his["kilt"] = [pipeline.sculpt_mesh(Sk, "kilt_hi", h_kilt)]
+        his["cloak"] = [pipeline.sculpt_mesh(Sc, "cloak_hi", h_kilt)]
         for nm, Sg in G.items():
             his[nm] = [pipeline.sculpt_mesh(Sg, nm + "_hi", h_sack)]
     pipeline.log(f"HI meshes {time.time()-t:.1f}s")
@@ -675,6 +828,7 @@ def build(args):
         los["hand_" + s] = pipeline.lowpoly(Sh[s], "hand_lo_" + s, 0.0013, args.hand_tris, w - 0.1, w + 0.1,
                                             symmetry=False)
     los["kilt"] = pipeline.lowpoly(Sk, "kilt_lo", 0.0022, args.kilt_tris)
+    los["cloak"] = pipeline.lowpoly(Sc, "cloak_lo", 0.0022, args.cloak_tris, symmetry=False)
     for nm, Sg in G.items():
         los[nm] = pipeline.lowpoly(Sg, nm + "_lo", 0.003, args.sack_tris, symmetry=False,
                                    clean=lambda o: charkit.drop_islands(o, 0.003, min_verts=30))
@@ -698,10 +852,13 @@ def build(args):
         skin.skin(los["hand_" + s], arm, method="sdf", allowed=["forearm_" + s, "hand_" + s],
                   overrides=[(charkit.wrist_mask(L, s, reach=0.1), "hand_" + s)], smooth=2)
     charkit.skin_kilt(los["kilt"], arm, KP, KILT_CHAIN)
+    # C2 capelet: chest / clavicles over the torso, upper arms under the sleeve flaps (blended, never the forearms)
+    skin.skin(los["cloak"], arm, method="sdf", allowed=["spine", "chest", "neck", "clavicle_L", "clavicle_R",
+                                                         "upperarm_L", "upperarm_R"], power=3.0, smooth=6)
     for nm in G:
         charkit.rigid_bind(los[nm], arm, "chest")
     pipeline.log(f"skinning {time.time()-t:.1f}s")
-    common = ["body", "hand_L", "hand_R", "kilt"]
+    common = ["body", "hand_L", "hand_R", "kilt", "cloak"]
     if args.stage == "skin":
         obs = [los[k] for k in common] + [los[list(G)[0]]]
         for o in obs:
@@ -719,6 +876,7 @@ def build(args):
     for s in ("L", "R"):
         charkit.smart_uv(los["hand_" + s], 66.0, 1.3)
     charkit.smart_uv(los["kilt"], 70.0, 0.9)
+    charkit.smart_uv(los["cloak"], 66.0, 0.9)
     for nm in G:
         charkit.smart_uv(los[nm], 62.0, 0.8)
     order = common + list(G)
@@ -727,13 +885,14 @@ def build(args):
 
     extra_p = dict(eyes=info["head"]["eyes"], eye_r=info["head"]["eye_r"], z_knee=L["knee_L"][2],
                    z_chest=L["chest"][2])
-    sculpt_of = {"body": S, "hand_L": Sh["L"], "hand_R": Sh["R"], "kilt": Sk}
+    sculpt_of = {"body": S, "hand_L": Sh["L"], "hand_R": Sh["R"], "kilt": Sk, "cloak": Sc}
     sculpt_of.update(G)
     for k, lst in his.items():
         for o in lst:
             shaders.assign_bake_materials(o, sculpt_of[k].materials, prefix=f"bk_{k}_", kinds=KINDS)
     all_hi = [o for lst in his.values() for o in lst]
-    ext = {"body": (0.008, 0.02), "hand_L": (0.004, 0.01), "hand_R": (0.004, 0.01), "kilt": (0.004, 0.01)}
+    ext = {"body": (0.008, 0.02), "hand_L": (0.004, 0.01), "hand_R": (0.004, 0.01), "kilt": (0.004, 0.01),
+           "cloak": (0.004, 0.01)}
     for v in variants:
         tt = time.time()
         pal = var_pal(v)
@@ -795,7 +954,8 @@ def parse():
     ap.add_argument("--body-tris", type=int, default=7200)
     ap.add_argument("--head-tris", type=int, default=3600)
     ap.add_argument("--hand-tris", type=int, default=600)
-    ap.add_argument("--kilt-tris", type=int, default=800)
+    ap.add_argument("--kilt-tris", type=int, default=1100)
+    ap.add_argument("--cloak-tris", type=int, default=1500)
     ap.add_argument("--sack-tris", type=int, default=2200)
     return ap.parse_args(argv)
 

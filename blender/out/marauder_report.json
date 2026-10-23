@@ -1,535 +1,526 @@
 {
- "asset": "enemy_marauder",
- "device": "CUDA",
- "fast": false,
- "res": 2048,
- "parts": {
-  "body": 7600,
-  "hand_L": 760,
-  "hand_R": 760,
-  "kilt": 999,
-  "helm_straw": 700,
-  "helm_rust": 1100,
-  "helm_skull": 1400,
-  "helm_iron": 1300,
-  "jerkin": 1594,
-  "baldric": 560,
-  "cuirass": 1200,
-  "chains": 1100,
-  "pauldron_leather_L": 520,
-  "pauldron_iron_R": 610,
-  "pauldron_steel_L": 560,
-  "pauldron_steel_R": 560,
-  "kneecop_L": 180,
-  "kneecop_R": 180
- },
- "tiers": {
-  "straw": {
-   "tris": 11379,
-   "stretch_qa": {
-    "arms_down": {
-     "bad": 0,
-     "soft": 0,
-     "pairs": {}
+  "asset": "enemy_marauder",
+  "device": "CUDA",
+  "fast": false,
+  "res": 2048,
+  "parts": {
+    "body": 7600,
+    "hand_L": 760,
+    "hand_R": 760,
+    "kilt": 999,
+    "helm_straw": 700,
+    "helm_rust": 1100,
+    "helm_skull": 1400,
+    "helm_iron": 1300,
+    "jerkin": 1594,
+    "baldric": 560,
+    "cuirass": 1200,
+    "chains": 1100,
+    "pauldron_leather_L": 520,
+    "pauldron_iron_R": 608,
+    "pauldron_steel_L": 560,
+    "pauldron_steel_R": 560,
+    "kneecop_L": 180,
+    "kneecop_R": 180
+  },
+  "tiers": {
+    "straw": {
+      "tris": 11379,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "reach": {
+          "bad": 0,
+          "soft": 17,
+          "pairs": {
+            "clavicle_R <-> spine": 4,
+            "chest <-> spine": 3,
+            "clavicle_R <-> clavicle_R": 2,
+            "chest <-> clavicle_R": 2,
+            "clavicle_L <-> spine": 2,
+            "clavicle_R <-> head": 1
+          }
+        },
+        "overhead": {
+          "bad": 0,
+          "soft": 10,
+          "pairs": {
+            "clavicle_R <-> spine": 3,
+            "chest <-> chest": 2,
+            "clavicle_R <-> clavicle_R": 1,
+            "clavicle_L <-> spine": 1,
+            "chest <-> clavicle_R": 1,
+            "chest <-> spine": 1
+          }
+        },
+        "kick": {
+          "bad": 0,
+          "soft": 19,
+          "pairs": {
+            "hips <-> thigh_L": 8,
+            "hips <-> hips": 6,
+            "thigh_L <-> thigh_L": 4,
+            "kilt_F_2 <-> thigh_R": 1
+          }
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 15,
+          "pairs": {
+            "hips <-> thigh_L": 6,
+            "hips <-> thigh_R": 4,
+            "thigh_L <-> thigh_L": 4,
+            "thigh_R <-> thigh_R": 1
+          }
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 7,
+          "pairs": {
+            "clavicle_L <-> head": 3,
+            "clavicle_R <-> head": 2,
+            "clavicle_R <-> spine": 1,
+            "clavicle_L <-> spine": 1
+          }
+        },
+        "split": {
+          "bad": 0,
+          "soft": 15,
+          "pairs": {
+            "hips <-> thigh_L": 6,
+            "hips <-> thigh_R": 5,
+            "kilt_F_2 <-> kilt_F_2": 4
+          }
+        }
+      },
+      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/marauder_c2r1_rel/models/enemy_marauder_straw.glb",
+      "glb_mb": 1.629584,
+      "seconds": 200.64613723754883
     },
-    "reach": {
-     "bad": 0,
-     "soft": 16,
-     "pairs": {
-      "clavicle_R <-> spine": 4,
-      "chest <-> spine": 3,
-      "chest <-> clavicle_R": 2,
-      "clavicle_L <-> spine": 2,
-      "clavicle_R <-> head": 2,
-      "clavicle_L <-> head": 1
-     }
+    "rust": {
+      "tris": 13333,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "reach": {
+          "bad": 0,
+          "soft": 22,
+          "pairs": {
+            "clavicle_R <-> spine": 4,
+            "chest <-> upperarm_R": 4,
+            "chest <-> spine": 3,
+            "clavicle_R <-> clavicle_R": 2,
+            "chest <-> clavicle_R": 2,
+            "clavicle_L <-> spine": 2
+          }
+        },
+        "overhead": {
+          "bad": 0,
+          "soft": 14,
+          "pairs": {
+            "clavicle_R <-> spine": 3,
+            "chest <-> upperarm_R": 3,
+            "chest <-> chest": 2,
+            "clavicle_R <-> clavicle_R": 1,
+            "clavicle_L <-> spine": 1,
+            "chest <-> clavicle_R": 1
+          }
+        },
+        "kick": {
+          "bad": 0,
+          "soft": 19,
+          "pairs": {
+            "hips <-> thigh_L": 8,
+            "hips <-> hips": 6,
+            "thigh_L <-> thigh_L": 4,
+            "kilt_F_2 <-> thigh_R": 1
+          }
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 15,
+          "pairs": {
+            "hips <-> thigh_L": 6,
+            "hips <-> thigh_R": 4,
+            "thigh_L <-> thigh_L": 4,
+            "thigh_R <-> thigh_R": 1
+          }
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 7,
+          "pairs": {
+            "clavicle_L <-> head": 3,
+            "clavicle_R <-> head": 2,
+            "clavicle_R <-> spine": 1,
+            "clavicle_L <-> spine": 1
+          }
+        },
+        "split": {
+          "bad": 0,
+          "soft": 15,
+          "pairs": {
+            "hips <-> thigh_L": 6,
+            "hips <-> thigh_R": 5,
+            "kilt_F_2 <-> kilt_F_2": 4
+          }
+        }
+      },
+      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/marauder_c2r1_rel/models/enemy_marauder_rust.glb",
+      "glb_mb": 2.087772,
+      "seconds": 429.56776189804077
     },
-    "overhead": {
-     "bad": 0,
-     "soft": 12,
-     "pairs": {
-      "clavicle_R <-> spine": 3,
-      "chest <-> chest": 2,
-      "clavicle_R <-> head": 2,
-      "chest <-> clavicle_R": 1,
-      "clavicle_L <-> spine": 1,
-      "clavicle_L <-> head": 1
-     }
+    "violet": {
+      "tris": 13227,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "reach": {
+          "bad": 0,
+          "soft": 18,
+          "pairs": {
+            "clavicle_R <-> spine": 4,
+            "chest <-> spine": 3,
+            "clavicle_R <-> clavicle_R": 2,
+            "chest <-> clavicle_R": 2,
+            "clavicle_L <-> spine": 2,
+            "chest <-> chest": 2
+          }
+        },
+        "overhead": {
+          "bad": 0,
+          "soft": 11,
+          "pairs": {
+            "chest <-> chest": 3,
+            "clavicle_R <-> spine": 3,
+            "clavicle_R <-> clavicle_R": 1,
+            "clavicle_L <-> spine": 1,
+            "chest <-> clavicle_R": 1,
+            "chest <-> spine": 1
+          }
+        },
+        "kick": {
+          "bad": 0,
+          "soft": 19,
+          "pairs": {
+            "hips <-> thigh_L": 8,
+            "hips <-> hips": 6,
+            "thigh_L <-> thigh_L": 4,
+            "kilt_F_2 <-> thigh_R": 1
+          }
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 15,
+          "pairs": {
+            "hips <-> thigh_L": 6,
+            "hips <-> thigh_R": 4,
+            "thigh_L <-> thigh_L": 4,
+            "thigh_R <-> thigh_R": 1
+          }
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 7,
+          "pairs": {
+            "clavicle_L <-> head": 3,
+            "clavicle_R <-> head": 2,
+            "clavicle_R <-> spine": 1,
+            "clavicle_L <-> spine": 1
+          }
+        },
+        "split": {
+          "bad": 0,
+          "soft": 15,
+          "pairs": {
+            "hips <-> thigh_L": 6,
+            "hips <-> thigh_R": 5,
+            "kilt_F_2 <-> kilt_F_2": 4
+          }
+        }
+      },
+      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/marauder_c2r1_rel/models/enemy_marauder_violet.glb",
+      "glb_mb": 1.945012,
+      "seconds": 636.9920451641083
     },
-    "kick": {
-     "bad": 0,
-     "soft": 12,
-     "pairs": {
-      "hips <-> thigh_L": 7,
-      "hips <-> hips": 3,
-      "thigh_L <-> thigh_L": 1,
-      "kilt_F_2 <-> thigh_R": 1
-     }
-    },
-    "crouch": {
-     "bad": 0,
-     "soft": 14,
-     "pairs": {
-      "hips <-> thigh_L": 7,
-      "hips <-> thigh_R": 5,
-      "thigh_L <-> thigh_L": 1,
-      "thigh_R <-> thigh_R": 1
-     }
-    },
-    "twist": {
-     "bad": 0,
-     "soft": 6,
-     "pairs": {
-      "clavicle_R <-> head": 3,
-      "clavicle_L <-> spine": 1,
-      "clavicle_R <-> spine": 1,
-      "clavicle_L <-> head": 1
-     }
-    },
-    "split": {
-     "bad": 0,
-     "soft": 16,
-     "pairs": {
-      "hips <-> thigh_R": 5,
-      "hips <-> thigh_L": 4,
-      "kilt_F_2 <-> kilt_F_2": 4,
-      "hips <-> hips": 2,
-      "thigh_R <-> thigh_R": 1
-     }
+    "iron": {
+      "tris": 14099,
+      "stretch_qa": {
+        "arms_down": {
+          "bad": 0,
+          "soft": 0,
+          "pairs": {}
+        },
+        "reach": {
+          "bad": 0,
+          "soft": 27,
+          "pairs": {
+            "chest <-> spine": 5,
+            "chest <-> upperarm_R": 5,
+            "clavicle_R <-> spine": 4,
+            "chest <-> chest": 3,
+            "clavicle_R <-> clavicle_R": 2,
+            "chest <-> clavicle_R": 2
+          }
+        },
+        "overhead": {
+          "bad": 0,
+          "soft": 17,
+          "pairs": {
+            "chest <-> upperarm_R": 5,
+            "clavicle_R <-> spine": 3,
+            "chest <-> spine": 3,
+            "chest <-> chest": 2,
+            "clavicle_R <-> clavicle_R": 1,
+            "clavicle_L <-> spine": 1
+          }
+        },
+        "kick": {
+          "bad": 0,
+          "soft": 19,
+          "pairs": {
+            "hips <-> thigh_L": 8,
+            "hips <-> hips": 6,
+            "thigh_L <-> thigh_L": 4,
+            "kilt_F_2 <-> thigh_R": 1
+          }
+        },
+        "crouch": {
+          "bad": 0,
+          "soft": 15,
+          "pairs": {
+            "hips <-> thigh_L": 6,
+            "hips <-> thigh_R": 4,
+            "thigh_L <-> thigh_L": 4,
+            "thigh_R <-> thigh_R": 1
+          }
+        },
+        "twist": {
+          "bad": 0,
+          "soft": 7,
+          "pairs": {
+            "clavicle_L <-> head": 3,
+            "clavicle_R <-> head": 2,
+            "clavicle_R <-> spine": 1,
+            "clavicle_L <-> spine": 1
+          }
+        },
+        "split": {
+          "bad": 0,
+          "soft": 15,
+          "pairs": {
+            "hips <-> thigh_L": 6,
+            "hips <-> thigh_R": 5,
+            "kilt_F_2 <-> kilt_F_2": 4
+          }
+        }
+      },
+      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/marauder_c2r1_rel/models/enemy_marauder_iron.glb",
+      "glb_mb": 2.314368,
+      "seconds": 557.7987895011902
     }
-   },
-   "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/marauder_c1r5_rel/models/enemy_marauder_straw.glb",
-   "glb_mb": 1.62834,
-   "seconds": 175.53107690811157
-  },
-  "rust": {
-   "tris": 13333,
-   "stretch_qa": {
-    "arms_down": {
-     "bad": 0,
-     "soft": 0,
-     "pairs": {}
-    },
-    "reach": {
-     "bad": 0,
-     "soft": 22,
-     "pairs": {
-      "clavicle_R <-> spine": 4,
-      "chest <-> chest": 4,
-      "chest <-> spine": 3,
-      "chest <-> upperarm_R": 3,
-      "chest <-> clavicle_R": 2,
-      "clavicle_L <-> spine": 2
-     }
-    },
-    "overhead": {
-     "bad": 0,
-     "soft": 14,
-     "pairs": {
-      "clavicle_R <-> spine": 3,
-      "chest <-> chest": 2,
-      "clavicle_R <-> head": 2,
-      "chest <-> upperarm_R": 2,
-      "chest <-> clavicle_R": 1,
-      "clavicle_L <-> spine": 1
-     }
-    },
-    "kick": {
-     "bad": 0,
-     "soft": 12,
-     "pairs": {
-      "hips <-> thigh_L": 7,
-      "hips <-> hips": 3,
-      "thigh_L <-> thigh_L": 1,
-      "kilt_F_2 <-> thigh_R": 1
-     }
-    },
-    "crouch": {
-     "bad": 0,
-     "soft": 14,
-     "pairs": {
-      "hips <-> thigh_L": 7,
-      "hips <-> thigh_R": 5,
-      "thigh_L <-> thigh_L": 1,
-      "thigh_R <-> thigh_R": 1
-     }
-    },
-    "twist": {
-     "bad": 0,
-     "soft": 6,
-     "pairs": {
-      "clavicle_R <-> head": 3,
-      "clavicle_L <-> spine": 1,
-      "clavicle_R <-> spine": 1,
-      "clavicle_L <-> head": 1
-     }
-    },
-    "split": {
-     "bad": 0,
-     "soft": 16,
-     "pairs": {
-      "hips <-> thigh_R": 5,
-      "hips <-> thigh_L": 4,
-      "kilt_F_2 <-> kilt_F_2": 4,
-      "hips <-> hips": 2,
-      "thigh_R <-> thigh_R": 1
-     }
-    }
-   },
-   "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/marauder_c1r5_rel/models/enemy_marauder_rust.glb",
-   "glb_mb": 2.105904,
-   "seconds": 338.5638864040375
-  },
-  "violet": {
-   "tris": 13229,
-   "stretch_qa": {
-    "arms_down": {
-     "bad": 0,
-     "soft": 0,
-     "pairs": {}
-    },
-    "reach": {
-     "bad": 0,
-     "soft": 16,
-     "pairs": {
-      "clavicle_R <-> spine": 4,
-      "chest <-> spine": 3,
-      "chest <-> clavicle_R": 2,
-      "clavicle_L <-> spine": 2,
-      "clavicle_R <-> head": 2,
-      "clavicle_L <-> head": 1
-     }
-    },
-    "overhead": {
-     "bad": 0,
-     "soft": 12,
-     "pairs": {
-      "clavicle_R <-> spine": 3,
-      "chest <-> chest": 2,
-      "clavicle_R <-> head": 2,
-      "chest <-> clavicle_R": 1,
-      "clavicle_L <-> spine": 1,
-      "clavicle_L <-> head": 1
-     }
-    },
-    "kick": {
-     "bad": 0,
-     "soft": 12,
-     "pairs": {
-      "hips <-> thigh_L": 7,
-      "hips <-> hips": 3,
-      "thigh_L <-> thigh_L": 1,
-      "kilt_F_2 <-> thigh_R": 1
-     }
-    },
-    "crouch": {
-     "bad": 0,
-     "soft": 14,
-     "pairs": {
-      "hips <-> thigh_L": 7,
-      "hips <-> thigh_R": 5,
-      "thigh_L <-> thigh_L": 1,
-      "thigh_R <-> thigh_R": 1
-     }
-    },
-    "twist": {
-     "bad": 0,
-     "soft": 6,
-     "pairs": {
-      "clavicle_R <-> head": 3,
-      "clavicle_L <-> spine": 1,
-      "clavicle_R <-> spine": 1,
-      "clavicle_L <-> head": 1
-     }
-    },
-    "split": {
-     "bad": 0,
-     "soft": 16,
-     "pairs": {
-      "hips <-> thigh_R": 5,
-      "hips <-> thigh_L": 4,
-      "kilt_F_2 <-> kilt_F_2": 4,
-      "hips <-> hips": 2,
-      "thigh_R <-> thigh_R": 1
-     }
-    }
-   },
-   "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/marauder_c1r5_rel/models/enemy_marauder_violet.glb",
-   "glb_mb": 1.96638,
-   "seconds": 233.39015793800354
-  },
-  "iron": {
-   "tris": 14099,
-   "stretch_qa": {
-    "arms_down": {
-     "bad": 0,
-     "soft": 0,
-     "pairs": {}
-    },
-    "reach": {
-     "bad": 0,
-     "soft": 24,
-     "pairs": {
-      "clavicle_R <-> spine": 5,
-      "chest <-> spine": 3,
-      "chest <-> chest": 3,
-      "chest <-> upperarm_R": 3,
-      "chest <-> clavicle_R": 2,
-      "clavicle_L <-> spine": 2
-     }
-    },
-    "overhead": {
-     "bad": 0,
-     "soft": 18,
-     "pairs": {
-      "clavicle_R <-> spine": 4,
-      "chest <-> upperarm_R": 3,
-      "chest <-> chest": 2,
-      "clavicle_R <-> head": 2,
-      "spine <-> upperarm_R": 2,
-      "chest <-> clavicle_R": 1
-     }
-    },
-    "kick": {
-     "bad": 0,
-     "soft": 12,
-     "pairs": {
-      "hips <-> thigh_L": 7,
-      "hips <-> hips": 3,
-      "thigh_L <-> thigh_L": 1,
-      "kilt_F_2 <-> thigh_R": 1
-     }
-    },
-    "crouch": {
-     "bad": 0,
-     "soft": 14,
-     "pairs": {
-      "hips <-> thigh_L": 7,
-      "hips <-> thigh_R": 5,
-      "thigh_L <-> thigh_L": 1,
-      "thigh_R <-> thigh_R": 1
-     }
-    },
-    "twist": {
-     "bad": 0,
-     "soft": 6,
-     "pairs": {
-      "clavicle_R <-> head": 3,
-      "clavicle_L <-> spine": 1,
-      "clavicle_R <-> spine": 1,
-      "clavicle_L <-> head": 1
-     }
-    },
-    "split": {
-     "bad": 0,
-     "soft": 16,
-     "pairs": {
-      "hips <-> thigh_R": 5,
-      "hips <-> thigh_L": 4,
-      "kilt_F_2 <-> kilt_F_2": 4,
-      "hips <-> hips": 2,
-      "thigh_R <-> thigh_R": 1
-     }
-    }
-   },
-   "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/marauder_c1r5_rel_iron/models/enemy_marauder_iron.glb",
-   "glb_mb": 2.80658,
-   "seconds": 387.9972150325775
-  }
- },
- "kilt": {
-  "top_z": 1.015,
-  "hem_z": 0.58,
-  "r_top": 0.23420335528962252,
-  "r_hem": 0.27635995924175455,
-  "squash": 0.659370372121873,
-  "cy": -0.000597887498290775
- },
- "islands_dropped": 16,
- "geom_qa": {
-  "body": {
-   "components": 1,
-   "smallest_component_verts": 3800,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.16535,
-   "validate_repaired": false
-  },
-  "hand_L": {
-   "components": 1,
-   "smallest_component_verts": 382,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.00068,
-   "validate_repaired": false
-  },
-  "hand_R": {
-   "components": 1,
-   "smallest_component_verts": 380,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.00068,
-   "validate_repaired": false
   },
   "kilt": {
-   "components": 6,
-   "smallest_component_verts": 56,
-   "boundary_edges": 2,
-   "nonmanifold_edges": 1,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.00436,
-   "validate_repaired": false
+    "top_z": 1.015,
+    "hem_z": 0.58,
+    "r_top": 0.23420335528962252,
+    "r_hem": 0.27635995924175455,
+    "squash": 0.659370372121873,
+    "cy": -0.000597887498290775
   },
-  "helm_straw": {
-   "components": 1,
-   "smallest_component_verts": 350,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.00341,
-   "validate_repaired": false
+  "islands_dropped": 16,
+  "geom_qa": {
+    "body": {
+      "components": 1,
+      "smallest_component_verts": 3800,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.16313,
+      "validate_repaired": false
+    },
+    "hand_L": {
+      "components": 1,
+      "smallest_component_verts": 382,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00068,
+      "validate_repaired": false
+    },
+    "hand_R": {
+      "components": 1,
+      "smallest_component_verts": 380,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00068,
+      "validate_repaired": false
+    },
+    "kilt": {
+      "components": 6,
+      "smallest_component_verts": 56,
+      "boundary_edges": 2,
+      "nonmanifold_edges": 1,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00436,
+      "validate_repaired": false
+    },
+    "helm_straw": {
+      "components": 1,
+      "smallest_component_verts": 350,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00341,
+      "validate_repaired": false
+    },
+    "helm_rust": {
+      "components": 1,
+      "smallest_component_verts": 552,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00444,
+      "validate_repaired": false
+    },
+    "helm_skull": {
+      "components": 1,
+      "smallest_component_verts": 702,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.0059,
+      "validate_repaired": false
+    },
+    "helm_iron": {
+      "components": 1,
+      "smallest_component_verts": 652,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.006,
+      "validate_repaired": false
+    },
+    "jerkin": {
+      "components": 1,
+      "smallest_component_verts": 785,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.01066,
+      "validate_repaired": false
+    },
+    "baldric": {
+      "components": 2,
+      "smallest_component_verts": 140,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00125,
+      "validate_repaired": false
+    },
+    "cuirass": {
+      "components": 1,
+      "smallest_component_verts": 594,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00929,
+      "validate_repaired": false
+    },
+    "chains": {
+      "components": 2,
+      "smallest_component_verts": 272,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00379,
+      "validate_repaired": false
+    },
+    "pauldron_leather_L": {
+      "components": 1,
+      "smallest_component_verts": 262,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00121,
+      "validate_repaired": false
+    },
+    "pauldron_iron_R": {
+      "components": 1,
+      "smallest_component_verts": 306,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00125,
+      "validate_repaired": false
+    },
+    "pauldron_steel_L": {
+      "components": 1,
+      "smallest_component_verts": 282,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.0015,
+      "validate_repaired": false
+    },
+    "pauldron_steel_R": {
+      "components": 1,
+      "smallest_component_verts": 280,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00151,
+      "validate_repaired": false
+    },
+    "kneecop_L": {
+      "components": 1,
+      "smallest_component_verts": 92,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00014,
+      "validate_repaired": false
+    },
+    "kneecop_R": {
+      "components": 1,
+      "smallest_component_verts": 92,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00014,
+      "validate_repaired": false
+    }
   },
-  "helm_rust": {
-   "components": 1,
-   "smallest_component_verts": 552,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.00444,
-   "validate_repaired": false
-  },
-  "helm_skull": {
-   "components": 1,
-   "smallest_component_verts": 702,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.0059,
-   "validate_repaired": false
-  },
-  "helm_iron": {
-   "components": 1,
-   "smallest_component_verts": 652,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.006,
-   "validate_repaired": false
-  },
-  "jerkin": {
-   "components": 1,
-   "smallest_component_verts": 773,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.01043,
-   "validate_repaired": false
-  },
-  "baldric": {
-   "components": 2,
-   "smallest_component_verts": 141,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.00124,
-   "validate_repaired": false
-  },
-  "cuirass": {
-   "components": 1,
-   "smallest_component_verts": 594,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.00943,
-   "validate_repaired": false
-  },
-  "chains": {
-   "components": 2,
-   "smallest_component_verts": 275,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.00393,
-   "validate_repaired": false
-  },
-  "pauldron_leather_L": {
-   "components": 1,
-   "smallest_component_verts": 244,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.0011,
-   "validate_repaired": false
-  },
-  "pauldron_iron_R": {
-   "components": 1,
-   "smallest_component_verts": 303,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.0011,
-   "validate_repaired": false
-  },
-  "pauldron_steel_L": {
-   "components": 1,
-   "smallest_component_verts": 282,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.00154,
-   "validate_repaired": false
-  },
-  "pauldron_steel_R": {
-   "components": 1,
-   "smallest_component_verts": 276,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.00155,
-   "validate_repaired": false
-  },
-  "kneecop_L": {
-   "components": 1,
-   "smallest_component_verts": 92,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.00014,
-   "validate_repaired": false
-  },
-  "kneecop_R": {
-   "components": 1,
-   "smallest_component_verts": 92,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.00014,
-   "validate_repaired": false
-  }
- },
- "uv_refolded": 306,
- "uv_fill": 0.361941623107434,
- "seconds": 1940.5392878055573,
- "note": "r5 release: straw/rust/violet from marauder_c1r5_rel, iron re-run alone (marauder_c1r5_rel_iron, steel 186->176 for the S1 straw/iron margin)"
+  "uv_refolded": 274,
+  "uv_fill": 0.3690873001205719,
+  "seconds": 2546.65691113472
 }

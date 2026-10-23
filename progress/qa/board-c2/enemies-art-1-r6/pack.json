@@ -1,0 +1,20 @@
+{
+  "item": "enemies-art-1",
+  "round": 6,
+  "images": [
+    {"path": "progress/qa/board-c2/enemies-art-1-r6/lineup_s1/lineup2.png", "what": "In-game game-camera lineup, stage 1 (frozen idle enemies, 1600x900): marauder straw, rust, violet, iron, then thief blue and green, beside hero Brann"},
+    {"path": "progress/qa/board-c2/enemies-art-1-r6/lineup_s2/lineup2.png", "what": "In-game game-camera lineup, stage 2 (frozen idle enemies, 1600x900): same six enemies beside hero Brann"},
+    {"path": "progress/qa/board-c2/enemies-art-1-r6/lineup_s1/lineup2_grey50.png", "what": "50 percent greyscale copy of the stage 1 lineup (value ladder check)"},
+    {"path": "progress/qa/board-c2/enemies-art-1-r6/lineup_s2/lineup2_grey50.png", "what": "50 percent greyscale copy of the stage 2 lineup (value ladder check)"},
+    {"path": "progress/qa/board-c2/enemies-art-1-r6/blind/blind.png", "what": "Blind side-by-side composite of three tiles (letters only, order randomised); one tile is a stage-1 game-camera frame from the fight clip (frame 24, top 180 px HUD cropped out), two tiles are shipped modern reference stills"},
+    {"path": "progress/qa/board-c2/enemies-art-1-r6/crops/s1_straw_arm_shoulder_2x.png", "what": "2x nearest-neighbour crop of the stage 1 straw marauder arm and shoulder, cut from lineup_s1/lineup2.png at game camera"},
+    {"path": "progress/qa/board-c2/enemies-art-1-r6/crops/s1_thief_blue_face_hood_2x.png", "what": "2x nearest-neighbour crop of the stage 1 blue thief face and hood, cut from lineup_s1/lineup2.png at game camera"},
+    {"path": "progress/qa/board-c2/enemies-art-1-r6/viewer/tiers_34_colour.png", "what": "Model-viewer three-quarter turnaround, marauder tiers straw, rust, violet, iron (colour), 1600x900 viewer captures montaged"}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/enemies-art-1-r6/fight_s1/clip.mp4", "clipcheck": "freeze 0 · spike 2 · flash 0 · blank 0"}
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json"
+}

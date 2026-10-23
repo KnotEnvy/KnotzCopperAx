@@ -13,7 +13,6 @@
  },
  "running": {
   "c2-r1-viper": "Opus high enemies-art-3 i5",
-  "c2-r1-marauder": "Opus high enemies-art-1 i6",
   "c2-r1-bosses": "Opus high bosses i11",
   "c2-r1-ai": "Opus high enemies-ai i11",
   "c2-r3-fire-hitfx": "Sol high fire i3 + hitfx i9",
@@ -22,9 +21,11 @@
   "c2-r2-ui-hands": "Opus high ui hands sculpt",
   "c2-r2-ui": "Sonnet high ui-flow i11",
   "c2-r2-seraphine": "Fable high hero-seraphine i9 (CC0 base-mesh head)",
-  "c2-board-magic-vfx-r9-opus": "board seat",
-  "c2-board-magic-vfx-r9-astra": "board seat",
-  "c2-board-magic-vfx-r9-muse": "board seat"
+  "c2-r3-earth": "Sol high magic-vfx i10 (fractured emissive seams)",
+  "c2-r4-fire-hitfx": "Sol xhigh hitfx i10 + fire i4",
+  "c2-r3-stage1": "Astra high lookdev-stage1 i11 (alpha-card thatch)",
+  "c2-refs-marauder-2": "Sol low refs iron marauder + thief face",
+  "c2-r2-marauder": "Opus high enemies-art-1 i7"
  },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
@@ -78,7 +79,17 @@
   "c2-refs-seraphine-2": "APPROVED seraphine_hair_back (swept clumps -> one braid) + seraphine_face_expression (clear eyes, soft brows, clean lip)",
   "c2-pack-shared-fire-library-r3": "pack ok (8 img, 2 clips; showcase fire hit, plain roof still)",
   "c2-pack-magic-vfx-r9": "pack ok (7 img, 1 clip; L1-L4 tier sheet)",
-  "board-shared-fire-library-r3": "7.17 FAIL (muse 7.33 / astra 7.25 / opus 6.75), up from 6.67. fire hit petal blob + wedges, no soot; roof tufts; campfire puffs. r4 waits for hitfx r9 board."
+  "board-shared-fire-library-r3": "7.17 FAIL (muse 7.33 / astra 7.25 / opus 6.75), up from 6.67. fire hit petal blob + wedges, no soot; roof tufts; campfire puffs. r4 waits for hitfx r9 board.",
+  "board-magic-vfx-r9": "6.33 FAIL (astra 6.67 / opus 6.17 / muse 6.0): neon strips on slabs, boss wall, launch beside columns, L4 fist unseen -> r10 geometric fracture seams",
+  "c2-commit-earth9": "COMMITTED 41067d4 (36 files) earth r9 + fire r3 board",
+  "c2-r1-marauder": "DONE i6: paint on bare skin, non-vinyl skin, deltoid, thief cloak; S2 torso ladder 43/32/21/12; orchestrator OK -> pack (seats fable/sol/muse)",
+  "c2-pack-vfx-hitfx-r9": "pack ok (8 img, 1 clip; flash 0 px off on 7 contacts)",
+  "board-vfx-hitfx-r9": "5.83 FAIL (astra 6.75 / opus 5.83 / muse 5.83): placement fixed; blown-white disc cores, no designed spikes, nothing lit -> r4 combined brief (xhigh)",
+  "c2-pack-lookdev-stage1-r10": "pack ok (8 img, 1 clip)",
+  "c2-pack-enemies-art-1-r6": "pack ok (8 img, 1 clip)",
+  "board-lookdev-stage1-r10": "7.13 FAIL (sol 7.42 / opus 7.0 / muse 6.83), flat: foreground fixed; thatch still slabs (3 rounds) -> r11 alpha-card straw approach",
+  "c2-refs-thatch": "APPROVED burnt_thatch_closeup (frayed courses, char hole, rooted flames, stones)",
+  "board-enemies-art-1-r6": "7.17 FAIL (muse 7.17 / sol 7.17 / fable 6.83), up from 6.67: iron chalky white, straw paint coverage, tiers palette swaps, thief face unreadable -> r7"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached; harness background jobs die at 30 min)",
