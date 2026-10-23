@@ -1,0 +1,42 @@
+{
+ "seat": "opus",
+ "item": "shared-fire-library",
+ "round": 1,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 6
+ },
+ "avg": 6.33,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Stylised 2D campfire with a confident, unified flame silhouette, hot yellow core and lighting that ties characters to the fire."
+  },
+  "B": {
+   "score": 9,
+   "note": "Dense, high-energy lightning VFX with layered glow, strong colour hierarchy and clear hero focus."
+  },
+  "C": {
+   "score": 6,
+   "note": "Warm campfire light pool reads nicely, but the fire itself is small, made of separate tongue cards with no merged hot core, and the scene around it is sparse and murky."
+  }
+ },
+ "blind_result": "ours (C) below A (Absolum campfire) and below B (Smite 2 lightning)",
+ "largest_gap": "The campfire flame is a row of separate parallel tongue cards with no fused base and no white-yellow core (crop-campfire-flames-2x.png; camp_1 vs camp_2 near-identical silhouettes 33 ms apart). Fixed: one merged flame mass whose base is a bright white-yellow core over the logs (brightest pixels in the bottom third), tongues that overlap and vary in height, and a silhouette that visibly changes (tips split or detach) within every 2-3 frames of camp-clip.",
+ "secondary_notes": [
+  "Fire hit after frame 1 becomes a soft round disc with a desaturated grey-beige centre, held ~6 frames then fades - no billow, darkening or curling smoke; centre should stay hot white-yellow early and turn into dark curling smoke by ~200 ms.",
+  "Contact starburst is strong but its comic style clashes with the soft blurred fireball discs that follow - two visual styles in one hit.",
+  "Campfire scene lighting works well; embers are sparse yellow flecks in a fixed column with no size variation or glow."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/shared-fire-library-r1/crop-campfire-flames-2x.png",
+  "progress/qa/board-c2/shared-fire-library-r1/camp-clip/sheet.png",
+  "progress/qa/board-c2/shared-fire-library-r1/hit-clip/sheet.png",
+  "progress/qa/board-c2/shared-fire-library-r1/seat-opus/hit_1.png"
+ ]
+}

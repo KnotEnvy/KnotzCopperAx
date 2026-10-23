@@ -1,0 +1,41 @@
+{
+ "seat": "muse",
+ "item": "magic-vfx",
+ "round": 8,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 6,
+  "innovation": 7
+ },
+ "avg": 6.5,
+ "blind_tiles": {
+  "A": {
+   "score": 8,
+   "note": "Painterly teal spell-cone with coherent art direction."
+  },
+  "B": {
+   "score": 9,
+   "note": "Screen-filling violet lightning ult with strong bloom."
+  },
+  "C": {
+   "score": 6,
+   "note": "3D basalt row with orange cracks and launched foes, but dark faceted columns on flat brown ground; weakest light."
+  }
+ },
+ "blind_result": "Ours is tile C: below A (Absolum) and below B (Smite 2).",
+ "largest_gap": "The magma cracks emit almost no light: in stage1-cast/hold.png the tall columns read as dark charcoal prisms with thin orange lines, no bloom, only a faint warm pool on the ground and no visible rim on Brann/Seraphine beside them. Fixed: cracks with real emissive + bloom spilling a warm pool onto the ground and a warm rim on adjacent fighters at the hold frame, verifiable at game camera.",
+ "secondary_notes": [
+  "Occlusion dither dissolves into a noisy dotted fringe (boss-cast left column edge); tighten the feather.",
+  "Debris rocks smooth low-poly blobs, dust a flat beige smear; tier cut-in panels read as flat comic placeholders.",
+  "Hold overdraw 3.14 vs 3."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/magic-vfx-r8/stage1-cast/hold.png",
+  "progress/qa/board-c2/magic-vfx-r8/boss-cast/hold.png",
+  "progress/qa/board-c2/magic-vfx-r8/crops/debris-dust-base-2x.png"
+ ]
+}

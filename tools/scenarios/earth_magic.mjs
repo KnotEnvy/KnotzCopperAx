@@ -81,6 +81,7 @@ export default async (api) => {
     samples.push(await api.evalGame(() => {
       const g = window.__KCA.game, rocks = [];
       g.vfx.group.traverse(m => { if (m.userData.magicOccluder && m.visible) rocks.push({ kind: m.name, count: m.count, opacity: [...m.userData.magicOpacity.slice(0, m.count)],
+        protectedOpacity: [...m.userData.magicProtectedOpacity?.slice(0, m.count) || []], dither: !!m.userData.magicDither,
         variant: m.userData.basaltVariant, heatMax: m.geometry.attributes.aStoneHeat ? Math.max(...m.geometry.attributes.aStoneHeat.array) : 0,
         energy: m.geometry.attributes.aStoneEnergy ? [...m.geometry.attributes.aStoneEnergy.array.slice(0, m.count)] : [],
         hostOpacity: m.material.opacity, maskOnly: !!m.userData.magicMaskOnly, masks: m.userData.magicMasks?.map(a => [...a.slice(0, m.count * 4)]),
@@ -106,7 +107,7 @@ export default async (api) => {
     }
     const liveColumns = samples.at(-1).rocks.filter(r => r.kind === 'magic_column').reduce((n, r) => n + r.count, 0);
     const breaches = await api.evalGame(() => window.__earthBreaches.length);
-    if (perf && !measuredHold && liveColumns >= 3 && liveColumns === breaches && heat < .3) {
+    if (perf && !measuredHold && liveColumns >= 3 && liveColumns >= breaches && heat < .3) {
       measuredHold = true; await measure('target_column_hold');
     }
     if (perf && measuredHold && !measuredCrumble && samples.at(-1).chips > 20 && score < bestHold * 0.2) {
@@ -125,11 +126,12 @@ export default async (api) => {
       const g = window.__KCA.game;
       const meshes = g.vfx.group.children.filter(m => m.userData.magicOccluder && m.visible);
       const saved = meshes.map(m => [...m.userData.magicOpacity]);
+      const samplers = meshes.map(m => m.userData.magicSampleOpacity);
       const dominance = window.__bd.sample();
       // CPU-only negative control: the exact same geometry must count as an occluder when treated as opaque.
-      for (const m of meshes) m.userData.magicOpacity.fill(1);
+      for (const m of meshes) { m.userData.magicOpacity.fill(1); m.userData.magicSampleOpacity = null; }
       const opaqueCounterfactual = window.__bd.sample();
-      meshes.forEach((m, i) => m.userData.magicOpacity.set(saved[i]));
+      meshes.forEach((m, i) => { m.userData.magicOpacity.set(saved[i]); m.userData.magicSampleOpacity = samplers[i]; });
       return { dominance, opaqueCounterfactual, rocks: meshes.map(m => [m.name, [...m.userData.magicOpacity.slice(0, m.count)]]) };
     });
     if (!(guard.dominance.magicFaded > 0) || !(guard.opaqueCounterfactual.magicOcc > 0)) throw new Error('Magic sightline guard/probe negative control failed: ' + JSON.stringify(guard));

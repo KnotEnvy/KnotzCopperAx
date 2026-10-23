@@ -1,0 +1,23 @@
+You are the UI, Flow, Camps & Integration team (Claude Sonnet 5.5, high) on KnotzCopperAx — ui-flow iter 10 FOLLOW-UP (10b).
+Read docs/notes/_wave-C2.md (rules) and your "Wave C2 r1" section in docs/notes/ui-flow.md first.
+
+The orchestrator reviewed your r1 evidence (title/01_title.png, select/select_both_ready.png) before the critic board. The
+title throne is a real lit asset now (good), spawn separation is done, overlap 93/93 and flow 44/44. Two things before the
+board:
+  1. HANDS SURFACE (the last board's largest Opus gap was the hands): the bones now touch at the knuckles, but they render
+     as uniform pale cream/white CERAMIC — smooth, one value, no age. Target docs/refs/c2/world/skeletal_hands_select.png
+     (hands only): aged ivory-brown bone, darker stained crevices and joint lines, cracks and chips, soot near the
+     braziers, moss/lichen patches in the hollows, a matte (rough) surface with subtle sheen only on worn high points.
+     Value structure matters most at the select camera: the bones should not be the brightest thing on screen — the heroes
+     must be. Bake it into the hand GLB (your slot-free numpy pipeline) — vertex colour / AO-style cavity darkening /
+     baked albedo, whichever fits. Check the near-frontal select camera AND the close views.
+  2. OWNER DECISION — stage numbering 1–5 EVERYWHERE (DESIGN §10 updated 2026-10-22): only the five action stages are
+     numbered; Thieves' Night camps are named, not numbered. Apply it to the HUD stage plate (src/ui/Hud.js still says
+     1–9 in comments/logic — make sure what it shows is 1–5), the parchment map, the stage-clear tally, the ranking /
+     YOUR STRENGTH screen and anywhere else a stage number appears (e.g. Shellback Crossing = 2, Throne of Coils = 5).
+     Run the flow scenario to prove every screen shows the right number.
+Note: the Heroes team's weapons r2 added a small `standClip(h)` helper in src/ui/select3d.js (select stands play new
+`select_stand` clips so the weapons face the camera) — re-read select3d.js before editing and keep that helper.
+Re-capture title, select (both ready + hand close-ups), map, a stage-clear tally and ranking; run ui-overlap + ui-flow.
+progress: keep --item ui-flow iter 10 (critic at the end, --note "10b hands surface + 1-5 numbering").
+Do not commit. Kill every process you started (no background waiter loops). End with the json block from the shared brief.

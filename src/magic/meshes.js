@@ -7,7 +7,7 @@
 //           onLand(inst), sinkDepth, crumble }) → inst (crumble: shrink/break in place instead of sinking)
 //   f.glow(v)   vein emissive (0..)       energyHammer() → { mesh, material } (lathed storm-cage hammer, uniforms uT/uA/uCol/uHot/uInk)
 import * as THREE from 'three';
-import { stoneMaterial, stoneSightlines } from './_earthStone.js';
+import { stoneMaterial, stoneSightlines, stonePixelCoverage, preloadStoneSurface } from './_earthStone.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
@@ -152,11 +152,11 @@ let basaltGLBs;
 /** Three authored fracture silhouettes, instanced separately; one material program, no extra render pass. */
 export async function preloadBasalt(vfx) {
   if (!basaltGLBs) basaltGLBs = import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) =>
-    Promise.all([0, 1, 2].map(async variant => {
-      const gltf = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL || '/'}assets/models/magic_basalt${variant}.glb`);
+    Promise.all([0, 1, 2, 3].map(async variant => {
+      const gltf = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL || '/'}assets/models/${variant === 3 ? 'magic_earth_chip' : `magic_basalt${variant}`}.glb`);
       let geo;
       gltf.scene.updateMatrixWorld(true);
-      gltf.scene.traverse(o => { if (!geo && o.isMesh) geo = o.geometry.clone().applyMatrix4(o.matrixWorld); });
+      gltf.scene.traverse(o => { if (!geo && o.isMesh) { geo = o.geometry.clone().applyMatrix4(o.matrixWorld); geo.userData.earthShardIndexCount = o.userData.earthShardIndexCount; } });
       const color = geo?.attributes.color_1 || geo?.attributes.color, uv = geo?.attributes.uv1;
       if (!color || !uv) throw new Error('Basalt fracture attributes missing');
       geo.setAttribute('aStoneHeat', new THREE.BufferAttribute(Float32Array.from({ length: uv.count }, (_, i) => uv.getX(i)), 1));
@@ -165,11 +165,19 @@ export async function preloadBasalt(vfx) {
       geo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
       return geo;
     })));
-  const geos = await basaltGLBs;
-  geos.forEach((g, variant) => rockField(vfx, 'column', { variant }).geometry(g.clone()));
+  const [geos] = await Promise.all([basaltGLBs, preloadStoneSurface()]);
+  geos.slice(0, 3).forEach((g, variant) => rockField(vfx, 'column', { variant }).geometry(g.clone()));
+  // Every tier draws from the same authored fracture family (the titan keeps its canonical fist silhouette).
+  const shard = geos[1].clone();
+  // A single authored shard supplies each fault spike at one third of the full cluster's cost.
+  if (shard.index) shard.setIndex(new THREE.BufferAttribute(shard.index.array.slice(0, shard.userData.earthShardIndexCount || shard.index.count / 3), 1));
+  shard.scale(.9, 1.7, .9); rockField(vfx, 'spike').geometry(shard);
+  const rock = geos[3].clone(); rock.translate(0, -.42, 0); rock.scale(1.8, 2, 1.8);
+  rockField(vfx, 'boulder').geometry(rock);
+  const chip = geos[3].clone(); chip.translate(0, -.42, 0); rockField(vfx, 'chip').geometry(chip);
 }
 const CAPS = { spike: 96, column: 40, boulder: 40, chip: 320, fist: 2 };
-const TINT = { spike: '#8d8a87', column: '#afbbc7', boulder: '#9b8e83', chip: '#a4a5a5', fist: '#a0937e' };
+const TINT = { spike: '#7e7b75', column: '#807d77', boulder: '#7f7b73', chip: '#928b80', fist: '#a0937e' };
 
 const fields = new WeakMap();
 
@@ -179,7 +187,7 @@ export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
   const key = kind === 'column' ? `column${variant}` : kind;
   if (per[key]) { per[key].mat.emissive.set(glow); return per[key]; }
   let geo = GEOS[kind]();
-  const basalt = kind === 'column';
+  const basalt = ['column', 'spike', 'boulder', 'chip'].includes(kind);
   if (basalt) {
     geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(1), 3));
     geo.setAttribute('aStoneHeat', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count), 1));
@@ -204,18 +212,36 @@ export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false;
   mesh.castShadow = !protect; mesh.receiveShadow = true;
-  mesh.userData.magicOccluder = protect; mesh.userData.magicOpacity = opacity.array; mesh.userData.magicProtectRects = protectRect.array;
-  mesh.userData.magicMaskOnly = protect; mesh.userData.magicMasks = masks.map(attr => attr.array);
+  if (protect) mesh.renderOrder = -2; // opaque basalt before scenery: depth rejects the hidden ground/walls
+  mesh.userData.magicOccluder = protect; mesh.userData.magicOpacity = new Float32Array(cap).fill(1); mesh.userData.magicProtectedOpacity = opacity.array; mesh.userData.magicProtectRects = protectRect.array;
+  mesh.userData.magicMaskOnly = protect; mesh.userData.magicDither = protect; mesh.userData.magicMasks = masks.map(attr => attr.array);
+  mesh.userData.magicSampleOpacity = (index, x, y) => stonePixelCoverage(mesh.userData.magicMasks, index, x, y, opacity.getX(index));
   mesh.userData.magicDebrisStats = { bounces: 0, landings: 0 };
   mesh.name = `magic_${kind}`; mesh.userData.basaltVariant = basalt ? variant : null;
+  if (sightlines) vfx.game.addSystem({ name: `earthSightlines_${key}`, order: 88, render() {
+    if (!mesh.visible) return;
+    vfx.game.camera.updateMatrixWorld(true);
+    sightlines.prepare();
+    for (let n = 0; n < mesh.count; n++) {
+      mesh.getMatrixAt(n, _m);
+      opacity.setX(n, sightlines.opacity(geo, _m));
+      const r = sightlines.protectRect; protectRect.setXYZW(n, ...r);
+      masks.forEach((attr, k) => { const a = sightlines.masks, j = k * 4; attr.setXYZW(n, a[j], a[j + 1], a[j + 2], a[j + 3]); });
+    }
+    opacity.needsUpdate = true; masks.forEach(a => { a.needsUpdate = true; });
+  } });
   vfx.group.add(mesh);
   const list = [];
   let running = false;
   const f = {
     mesh, mat, list, glowV: 0,
-    glow(v) { f.glowV = v; mat.emissiveIntensity = v; },
+    glow(v) { f.glowV = v; mat.emissiveIntensity = v; mat.userData.stoneHeatGain.value = Math.min(2, v); },
     geometry(next) {
-      if (basalt) next.setAttribute('aStoneEnergy', energy);
+      if (basalt) {
+        next.setAttribute('aStoneEnergy', energy);
+        if (!next.attributes.aStoneHeat) next.setAttribute('aStoneHeat', new THREE.BufferAttribute(new Float32Array(next.attributes.position.count), 1));
+        if (!next.attributes.color) next.setAttribute('color', new THREE.BufferAttribute(new Float32Array(next.attributes.position.count * 3).fill(1), 3));
+      }
       if (protect) {
         next.setAttribute('aStoneOpacity', opacity);
         masks.forEach((attr, i) => next.setAttribute(`aStoneProtect${i || ''}`, attr));

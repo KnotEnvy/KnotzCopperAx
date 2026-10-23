@@ -3,12 +3,13 @@
   "title": "VFX: hit feedback + effect library",
   "wave": "B",
   "status": "critic",
-  "iter": 7,
-  "score": 4.83,
+  "iter": 8,
+  "score": 5.67,
   "verdict": "FAIL",
-  "gap": "Board r5 (Opus 4.83 / Astra 5.83 / Argon 4.33): light hits now read in controlled stills on both stages (white core, dark contour, body flash) — but in a real stage-2 brawl they still vanish (~40 px symmetric star sticker). Fire is still flat perforated cards; heavy/knockdown share rigid identical crescents; rings are thin uniform strokes. REGRESSION: dark flat-shaded rock chips now spawn on non-earth hits (knockdown/OTG/back attack, thief kicks in the camp). Three rounds this wave without movement (4.83 → 4.67 → 4.83): needs a different approach (authored flipbook/texture-based shapes) in C2.",
-  "note": "pre-board fixes",
+  "gap": "Board C2 r7 (Astra 6.17 / Muse 5.67 / Opus 5.33; up from 4.83; blind below TMNT + SoR4 for all): motifs now distinct, light hits visible in the stage-2 brawl, rock-chip regression fixed. Gap (all 3): the light hit is one rigid crescent card at a fixed orientation held ~200 ms on the victim, brightest outside the target - reads as a prop/emblem, not an impact; needs a contact-centred white-hot flash (frames 0-2), arc along the real swing direction varying per light_1/2/3, expand + break into streaks, gone by 100-130 ms, layered to cover the victim's torso. Heavy = flat aliased starburst sticker, no ring, no light on bodies/ground; knockdown = tall beam-like pillar, should be wide/low/dust-led; fire = round blob; storm = thin zigzags without glow.",
+  "note": "120ms layered directional contacts; verified light1-3 chain with4livebrains; heavy ring/light,low dust slam,storm restrikes;0non-earthchips",
   "shots": [
+    "progress/shots/vfx-hitfx/r8/brawl-final/contact_3_light_1.png",
     "progress/shots/vfx-hitfx/r7b/final/motifs_b.png",
     "progress/shots/vfx-hitfx/r7b/four-enemy-clean/light_1_33ms.png",
     "progress/shots/vfx-hitfx/r7/four-enemy-clean/light_1_33ms.png",
@@ -32,6 +33,7 @@
     "progress/shots/critic/vfx-hitfx-r1/weights/ko_b.png"
   ],
   "clips": [
+    "progress/shots/vfx-hitfx/r8/brawl-final/clip.mp4",
     "progress/shots/vfx-hitfx/r7b/four-enemy-clean/clip.mp4",
     "progress/shots/vfx-hitfx/r7/four-enemy-clean/clip.mp4",
     "progress/shots/vfx-hitfx/r5/brawl-stage2/clip.mp4",
@@ -82,8 +84,16 @@
       "verdict": "FAIL",
       "gap": "Board r5 (Opus 4.83 / Astra 5.83 / Argon 4.33): light hits now read in controlled stills on both stages (white core, dark contour, body flash) — but in a real stage-2 brawl they still vanish (~40 px symmetric star sticker). Fire is still flat perforated cards; heavy/knockdown share rigid identical crescents; rings are thin uniform strokes. REGRESSION: dark flat-shaded rock chips now spawn on non-earth hits (knockdown/OTG/back attack, thief kicks in the camp). Three rounds this wave without movement (4.83 → 4.67 → 4.83): needs a different approach (authored flipbook/texture-based shapes) in C2.",
       "shot": "progress/qa/board-c1/vfx-hitfx-r5/gameplay_contacts.png"
+    },
+    {
+      "t": "2026-10-23T04:27:41.897Z",
+      "iter": 7,
+      "score": 5.67,
+      "verdict": "FAIL",
+      "gap": "Board C2 r7 (Astra 6.17 / Muse 5.67 / Opus 5.33; up from 4.83; blind below TMNT + SoR4 for all): motifs now distinct, light hits visible in the stage-2 brawl, rock-chip regression fixed. Gap (all 3): the light hit is one rigid crescent card at a fixed orientation held ~200 ms on the victim, brightest outside the target - reads as a prop/emblem, not an impact; needs a contact-centred white-hot flash (frames 0-2), arc along the real swing direction varying per light_1/2/3, expand + break into streaks, gone by 100-130 ms, layered to cover the victim's torso. Heavy = flat aliased starburst sticker, no ring, no light on bodies/ground; knockdown = tall beam-like pillar, should be wide/low/dust-led; fire = round blob; storm = thin zigzags without glow.",
+      "shot": "progress/shots/vfx-hitfx/r7b/final/motifs_b.png"
     }
   ],
   "created": "2026-09-23T21:54:22.996Z",
-  "updated": "2026-10-23T04:11:44.692Z"
+  "updated": "2026-10-23T04:45:09.927Z"
 }

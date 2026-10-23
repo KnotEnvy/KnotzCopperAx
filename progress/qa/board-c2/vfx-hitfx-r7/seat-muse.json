@@ -1,0 +1,42 @@
+{
+ "seat": "muse",
+ "item": "vfx-hitfx",
+ "round": 7,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 6,
+  "juice_feel": 5,
+  "fidelity_to_brief": 6,
+  "innovation": 5
+ },
+ "avg": 5.67,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "3D brawl frame, small lone orange crescent on one fighter; scene is polished but the hit itself is a minor decal"
+  },
+  "B": {
+   "score": 9,
+   "note": "Huge jagged star burst with red core engulfing half the victim; impact dominates the frame"
+  },
+  "C": {
+   "score": 9,
+   "note": "Layered green slash with light streaks and spark spray; layered, luminous, screen-dominating"
+  }
+ },
+ "blind_result": "ours (A) below both references (B TMNT and C SoR4)",
+ "largest_gap": "Hit effects still vanish at real game-camera scale: the Brann light_1 crescent in brawl-stage2/light_contact.png is a small lone arc on the victim's torso with no enveloping contact flash, shock ring, or spark spray covering the victim, versus blind refs where the burst engulfs half the victim. Fixed = a layered contact (core flash + burst + ring/sparks) sized to cover the victim's torso, clearly visible in a 1600x900 full frame, not just in 2x crops.",
+ "secondary_notes": [
+  "Heavy star is a flat symmetric hard-edged polygon sticker with visible aliasing and no shock ring or texture breakup",
+  "Magic fire is a round orange blob with no flame licks or smoke layering; storm bolt is thin uniform strokes with no glow falloff",
+  "Rock-chip regression is fixed (2 thief kicks, 0 chips) but that restores correctness, not impact"
+ ],
+ "evidence": [
+  "progress/qa/board-c2/vfx-hitfx-r7/brawl-stage2/light_contact.png",
+  "progress/qa/board-c2/vfx-hitfx-r7/crops/heavy_showcase_contact_2x.png",
+  "progress/qa/board-c2/vfx-hitfx-r7/sheets/motifs_magic_fire_storm.png",
+  "progress/qa/board-c2/vfx-hitfx-r7/blind/blind.png"
+ ]
+}

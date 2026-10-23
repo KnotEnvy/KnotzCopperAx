@@ -91,6 +91,8 @@ export async function installBossDominance(api, GRID = [5, 8]) {
           if (magic) {
             magicSeen++;
             const opacity = o.userData.magicOpacity?.[index] ?? mt?.opacity ?? 1;
+            const sampleOpacity = o.userData.magicSampleOpacity;
+            if (sampleOpacity && o.userData.magicProtectedOpacity?.[index] < .5) magicFaded++;
             let clear = null;
             if (opacity < 0.5) {
               magicFaded++;
@@ -101,7 +103,7 @@ export async function installBossDominance(api, GRID = [5, 8]) {
                 y0: (1 - pr[k + 3]) * H / 2, y1: (1 - pr[k + 1]) * H / 2 };
             }
             // Magic can occlude inside the combat band. Do not apply the stage foreground-only filter.
-            if (b.max.y >= 0.5 && dist(b) < bossD) occ.push({ k: 'magic', r: rectB(b), nm: o.name, clear });
+            if (b.max.y >= 0.5 && dist(b) < bossD) occ.push({ k: 'magic', r: rectB(b), nm: o.name, clear, coverage: sampleOpacity ? (px, py) => sampleOpacity(index, px / W * 2 - 1, 1 - py / H * 2) : null });
             return;
           }
           if (b.max.y < 0.9 || b.min.z < band.zMin) return;
@@ -121,6 +123,7 @@ export async function installBossDominance(api, GRID = [5, 8]) {
         const px = rr.x0 + (i + 0.5) / grid[0] * (rr.x1 - rr.x0), py = rr.y0 + (j + 0.5) / grid[1] * (rr.y1 - rr.y0);
         let f = 'boss';
         for (const q of occ) if (px > q.r.x0 && px < q.r.x1 && py > q.r.y0 && py < q.r.y1) {
+          if (q.coverage && q.coverage(px, py) < .5) continue;
           if (q.clear && px > q.clear.x0 && px < q.clear.x1 && py > q.clear.y0 && py < q.clear.y1) continue;
           if (f === 'boss' || pri[q.k] < pri[f]) f = q.k;
           if (q.k === 'stage' || q.k === 'magic') names[q.nm] = (names[q.nm] || 0) + 1;

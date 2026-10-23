@@ -1,0 +1,41 @@
+{
+ "seat": "astra",
+ "item": "magic-vfx",
+ "round": 8,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6.5,
+  "readability": 6.5,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7.5,
+  "innovation": 6
+ },
+ "avg": 6.58,
+ "blind_tiles": {
+  "A": {
+   "score": 8.5,
+   "note": "Clear silhouettes and cohesive painted effects."
+  },
+  "B": {
+   "score": 9,
+   "note": "Layered lightning, strong character illumination, distinct reaction poses."
+  },
+  "C": {
+   "score": 6,
+   "note": "Substantial eruption and warm ground response, but angular slab faces and thin glowing crack outlines dominate the stone treatment."
+  }
+ },
+ "blind_result": "C is ours: below A (Absolum) and below B (Smite 2).",
+ "largest_gap": "The L2 columns still read as broad polygonal slabs outlined with orange fracture cells rather than convincing fractured basalt (stage1-cast/hold.png, crops/column-top-2x.png): planar tops, long straight edges, shallow face relief. Break the large planes into irregular stepped basalt masses with chipped silhouettes and visibly recessed, unevenly emissive fissures; nearest columns must read as dimensional broken rock at 1600x900 without relying on glowing cell borders.",
+ "secondary_notes": [
+  "boss-cast/hold.png: large stippled column silhouettes around the captain and airborne enemies - conspicuous rendering artifact.",
+  "stage1 supports a higher assessment than the previous score: warm ground illumination, staggered eruption, airborne reactions, debris-filled collapse; bosses struck but not launched.",
+  "Tier sheet: stage banner obscures much of L1; boss and tier timing lack clips."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/magic-vfx-r8/stage1-cast/hold.png",
+  "progress/qa/board-c2/magic-vfx-r8/boss-cast/hold.png",
+  "progress/qa/board-c2/magic-vfx-r8/crops/column-top-2x.png"
+ ]
+}

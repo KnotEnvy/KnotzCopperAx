@@ -25,8 +25,9 @@ export function rockGeometry(seed, detail = 3) {
   return rounded;
 }
 
-export function scatterRocks(ctx, mat, placements) {
-  const variants = [rockGeometry(1), rockGeometry(2), rockGeometry(5, 2)];
+export function scatterRocks(ctx, mat, placements, kit = null) {
+  const variants = kit ? [0,1,2].map(i => kit.geometries[`stone_${i}`]) : [rockGeometry(1), rockGeometry(2), rockGeometry(5, 2)];
+  if (kit) mat = kit.material;
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   const meshes = [];
   variants.forEach((geo, vi) => {
@@ -84,6 +85,9 @@ export function buildWoodProps(ctx, mats, fx, rocks = [], huts = []) {
   };
   wheel(cx - 0.6, 0.62, cz + 0.95, 0, 0.05);
   wheel(cx - 2.3, 0.08, cz + 1.2, Math.PI / 2 - 0.12, 0.4);
+  // Displaced cart remnants gather at two verge rock piles, below the actor band.
+  wheel(24.0, terrainH(24.0,4.6)+.13, 4.6, Math.PI/2-.17, -.4);
+  wheel(52.1, terrainH(52.1,4.7)+.16, 4.7, Math.PI/2-.28, .6);
   // Barrels / crates near huts and the cart
   const barrel = (x, z, tipped) => {
     const pts = [], rr = [];
@@ -123,17 +127,25 @@ export function buildWoodProps(ctx, mats, fx, rocks = [], huts = []) {
   }
   // Splintered boards gather around stones and ruined buildings, leaving the
   // walkable lane quiet. Existing wood draw, no transparent scorch decals.
-  const piles = rocks.filter(p => p.z > 3.8 && p.z < 6.4).map(p => [p.x, p.z, p.s]);
+  // C2 earth pre-board: near-verge stone piles stay mineral; thin charred splinters read as black spikes.
+  const piles = rocks.filter(p => p.z <= 3.8 && p.z > 2.9).map(p => [p.x, p.z, p.s]);
   for (const h of huts) piles.push([h.x, h.z + 3.2, .7]);
   for (const [cx, cz, scale] of piles) {
     const angle = rng.next() * 6.28;
-    for (let i = 0; i < 3 + Math.floor(scale * 3); i++) {
+    for (let i = 0; i < 2 + Math.floor(scale * 2); i++) {
       const x = cx + (rng.next() - .5) * 1.8, z = cz + (rng.next() - .5) * .8;
       const y = terrainH(x, z) + .035, a = angle + (rng.next() - .5) * 1.2;
-      const length = .22 + Math.pow(rng.next(), 2) * 1.3;
-      W(V3(x,y,z), V3(x + Math.cos(a)*length,y + .03,z + Math.sin(a)*length),
-        .018 + rng.next() * .036, { sides: 4, seg: 3, broken: .12, r2: .009,
-          mask: t => [.62 + t * .25, i === 0 ? .16 * t : 0, 0, 1] });
+      const length = .24 + Math.pow(rng.next(), 2) * .65;
+      // Broad flat fractured planks, not tapered four-sided spikes. Low ash-grey
+      // char keeps their edges legible beside the rock and leaves gaps in the pile.
+      const board = panel(length, .035, .075 + rng.next() * .065,
+        { mask: () => [.42 + rng.next() * .14, 0, 0, 1] });
+      const bp = board.getAttribute('position');
+      for (let v = 0; v < bp.count; v++) if (bp.getX(v) > 0 && bp.getZ(v) > 0)
+        bp.setX(v, bp.getX(v) - .055);
+      board.computeVertexNormals(); board.rotateY(-a); board.rotateZ((rng.next()-.5)*.12);
+      board.translate(x + Math.cos(a)*length*.5, y + .025, z + Math.sin(a)*length*.5);
+      wood.push(board);
     }
   }
   const g = merge(wood);

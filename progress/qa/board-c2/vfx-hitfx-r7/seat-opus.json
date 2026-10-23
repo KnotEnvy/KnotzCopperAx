@@ -1,0 +1,42 @@
+{
+ "seat": "opus",
+ "item": "vfx-hitfx",
+ "round": 7,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5,
+  "lighting_render": 5,
+  "readability": 6,
+  "juice_feel": 5,
+  "fidelity_to_brief": 6,
+  "innovation": 5
+ },
+ "avg": 5.33,
+ "blind_tiles": {
+  "A": {
+   "score": 5,
+   "note": "Clean 3D dock brawl, but the only impact cue is one small warm crescent on the center enemy (~60 px); no flash, burst or screen-level punch."
+  },
+  "B": {
+   "score": 9,
+   "note": "Huge layered impact: jagged shards, white core, red splash, fills the frame."
+  },
+  "C": {
+   "score": 9,
+   "note": "Bold energy slash with radial streaks and sparks, sized to the crowd."
+  }
+ },
+ "blind_result": "Ours (A) below B (TMNT) and below C (SoR4).",
+ "largest_gap": "The light-hit crescent is one rigid C-shaped card at the same orientation for every light_1/2/3; it holds nearly unchanged ~6-8 frames (~200+ ms) with no white-hot contact frame and no grow-and-fade, reading as a prop/shield stuck to the enemy rather than an impact. Fixed: frames 0-2 show a bright white core/flash at the contact point larger than the crescent; arc aligned to the actual blade swing direction and different across light_1/2/3; expands and breaks into streaks, gone by ~100-130 ms. Verify with a 33 ms strip of a light_1->light_3 chain in the stage-2 brawl.",
+ "secondary_notes": [
+  "Knockdown ground jets = tall narrow vertical yellow pillar ~1.5x character height plus a flat fan; reads as a light beam/spell, not a heavy slam - needs wider, lower, dust-led.",
+  "Heavy = flat comic starburst sticker that doesn't light bodies/ground, same shape for 4 frames; promised shock ring not visible.",
+  "Magic fire soft orange ball (better than cards); storm thin blue zigzags with almost no glow/contact flash; thieves-kick sheet shows no visible hit effect at sheet scale."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/vfx-hitfx-r7/brawl-stage2/light_contact.png",
+  "progress/qa/board-c2/vfx-hitfx-r7/seat-opus/brawl_0.png",
+  "progress/qa/board-c2/vfx-hitfx-r7/seat-opus/brawl_30.png",
+  "progress/qa/board-c2/vfx-hitfx-r7/sheets/motifs_light_heavy_knockdown.png"
+ ]
+}

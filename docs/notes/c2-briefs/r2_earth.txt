@@ -1,0 +1,31 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, high) on KnotzCopperAx — earth spell builder. Item: magic-vfx, iter 9.
+Read docs/notes/_wave-C2.md (rules), your notes (docs/notes/magic-vfx.md, C2 sections) and the board verdicts
+progress/qa/board-c2/magic-vfx-r8/seat-*.json + their evidence (stage1-cast/hold.png, boss-cast/hold.png, crops/*,
+tiers/sheet.png) first. Reference: docs/refs/c2/vfx/earth_stone_pillars.png.
+
+Board C2 r8 = 6.25 FAIL (Astra 6.58 / Muse 6.5 / Opus 5.5) — up from 5.75 after four flat rounds, so the approach is right.
+Credited: real staggered eruption, launches, warm ground response, debris-filled collapse, readable fighters.
+Fix, in this order:
+  1. DITHER HALO (all three seats; Opus's largest gap): the fade that hides columns over fighters shows as a grainy pale
+     screen-door halo at game camera (boss-cast/hold.png left column, stage-1 left/centre columns). Best fix: no column
+     ever needs to fade — place, offset, sink or skip any column that would cover a fighter (in front of them in depth)
+     at spawn time, or erupt it beside them. If any fade remains it must be smooth (no visible stipple at 1x).
+     Verify: at 1x in a boss-fight hold and a stage-1 hold, no speckled/halo region anywhere.
+  2. SLABS, NOT BASALT (Astra's largest gap): broad planar tops, long straight edges, shallow relief, and structure
+     described only by an even web of glowing cell borders. Break the planes into irregular stepped basalt masses with
+     chipped silhouettes; fissures recessed and UNEVENLY emissive (varied width/depth/brightness, brightest low and at the
+     breach, some faces with few cracks). Nearest columns must read as dimensional broken rock at 1600x900.
+  3. NO LIGHT (Muse's largest gap): the cracks barely emit. Real emissive + bloom, a strong warm pool on the ground,
+     a visible warm rim on fighters beside the columns at the hold frame, and one bright breach flash frame (2–3 frames)
+     at the sword strike. The stage's own ember glow must not out-shine the spell.
+  4. Debris: near-cube blocks / smooth low-poly blobs → chunky irregular rock shards with fracture faces; dust → billowing
+     dust/smoke (the shared fire/smoke library's smoke frames are available via src/vfx/fireLib.js — another Sol builder is
+     revising that library right now; use its public API only, don't edit its files).
+  5. Tiers: L1/L3 chunks are boxy with green rings (no green — earth is warm/stone); the L4 titan fist is a dark,
+     unreadable mass — light it (rim + emissive knuckle cracks) and give it a clear fist silhouette; the cut-in panels read
+     as flat comic placeholders (polish if time).
+Keep canon damage, launches, perf (≈1650 Ti cast 8.14 / hold 8.67 ms; overdraw ≤ 3 mean). Evidence: stage-1 and boss-fight
+holds + 33 ms cast strips at game camera, tier sheet with L1–L4 (L2 included), crops of a column top/face and debris, and a
+"board gap → fixed" panel in your notes.
+progress: --item magic-vfx --status building --iter 9 → critic at the end. Write "## Wave C2 r9" in your notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

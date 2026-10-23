@@ -1,0 +1,24 @@
+{
+  "item": "vfx-hitfx",
+  "round": 7,
+  "images": [
+    {"path": "progress/qa/board-c2/vfx-hitfx-r7/blind/blind.png", "what": "Blind pair, 3 tiles in random order (letters only). Tile sources: game-camera stage 2 four-enemy brawl frame (HUD and stage banner cropped out) and two reference images. Not a judgement."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r7/brawl-stage2/light_contact.png", "what": "Stage 2 (Shellback Crossing), 1P Brann, 4 live enemies, game camera 1600x900 full frame, contact frame of a real Brann light_1 hit (HP 999 scenario, player godmode, partner bot, HUD visible)."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r7/crops/light_brawl_contact_2x.png", "what": "2x nearest crop (240px source region) around the light_1 contact in brawl-stage2/light_contact.png."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r7/crops/heavy_showcase_contact_2x.png", "what": "2x nearest crop (240px source region) around the heavy hit at +33 ms, from motifs-stage1-game/heavy_33ms.png (stage 1 showcase id=hits, game camera; showcase 'VFX · HITS' overlay is outside the crop)."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r7/sheets/motifs_light_heavy_knockdown.png", "what": "Hit motif sequence, stage 1 game camera (showcase id=hits, stage=stage1, cam=game): rows light / heavy / knockdown; columns +33, +66, +99, +132 ms after showcase.fire. Each tile carries the showcase 'VFX · HITS' label."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r7/sheets/motifs_magic_fire_storm.png", "what": "Magic fire and magic storm, same stage 1 game-camera showcase run; columns +33, +66, +99, +132 ms after fire. Each tile carries the showcase 'VFX · HITS' label."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r7/brawl-stage2/sheet.png", "what": "Contact sheet of the 60-frame stage 2 four-enemy Brann brawl clip (33 ms steps; game camera; HUD visible)."},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r7/thieves-kick/sheet.png", "what": "Contact sheet of the 240-frame Thieves' Night (stage bonus, camp 2) clip with a Gorrim bot and periodic light presses; 2 real thief hits, 0 debris chips."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/vfx-hitfx-r7/brawl-stage2/clip.mp4", "clipcheck": "freeze 0 · spike 8 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/vfx-hitfx-r7/thieves-kick/clip.mp4", "clipcheck": "freeze 0 · spike 2 · flash 0 · blank 0"}
+  ],
+  "probes": [
+    {"name": "brawl contact log", "path": "progress/qa/board-c2/vfx-hitfx-r7/brawl-stage2/contacts.json", "headline": "12 real hits in 60 frames: 2 Brann light_1 at 4 live enemies, 0 errors; other contacts are Seraphine, marauder swing and smash."},
+    {"name": "Thieves' Night kick log", "path": "progress/qa/board-c2/vfx-hitfx-r7/thieves-kick/kicks.json", "headline": "2 real light_1 hits on thieves, mesh debris chips = 0."}
+  ],
+  "errors": [],
+  "key": "blind/key.json"
+}

@@ -1,0 +1,42 @@
+{
+ "seat": "astra",
+ "item": "shared-fire-library",
+ "round": 1,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.67,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Clear, asymmetric flame silhouette and cohesive warm illumination; strong authored shape hierarchy."
+  },
+  "B": {
+   "score": 9,
+   "note": "Layered luminous effects convey depth and energy; strong polish, although lightning is a weak fire-specific comparator."
+  },
+  "C": {
+   "score": 6,
+   "note": "Warm ground illumination establishes the campfire immediately, but narrow repeated flame tongues look rigid beneath the pot."
+  }
+ },
+ "blind_result": "Ours is C, below both A (Absolum) and B (Smite 2).",
+ "largest_gap": "The campfire still reads as a collection of upright decorative flame cutouts rather than a cohesive burning volume: separate red-edged ribbons with long, similarly tapered silhouettes around isolated yellow centres; the clip sheet preserves essentially the same arrangement across the sequence. Rework into a connected incandescent base with overlapping, asymmetric tongues whose tips visibly split, curl and disappear. Fixed means the game-camera sequence reads as continuously reforming fire, without persistent outlined ribbon shapes.",
+ "secondary_notes": [
+  "Lighting integration is the strongest component (warm spill on ground, stones, cooking rig; readable smoke and embers), but the flame crop's dark red contours make the luminous material look solid.",
+  "Magic contact is readable but dominated by a flat, sharply layered starburst; the following paired circular fire puffs look conspicuously similar - more asymmetric expansion and breakup.",
+  "Separate fireball explosion sequence unproven by this pack."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/shared-fire-library-r1/camp-still/shot.png",
+  "progress/qa/board-c2/shared-fire-library-r1/crop-campfire-flames-2x.png",
+  "progress/qa/board-c2/shared-fire-library-r1/camp-clip/sheet.png",
+  "progress/qa/board-c2/shared-fire-library-r1/crop-fire-hit-contact-2x.png"
+ ]
+}

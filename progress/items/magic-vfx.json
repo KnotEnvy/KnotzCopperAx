@@ -3,12 +3,14 @@
   "title": "Magic spells + VFX",
   "wave": "B",
   "status": "critic",
-  "iter": 7,
-  "score": 5.75,
+  "iter": 8,
+  "score": 6.25,
   "verdict": "FAIL",
-  "gap": "Board C1 r7 (Astra 6.08 / Muse 5.67 / Opus 5.0), earth spell flat over 4 rounds. C2 different approach: sculpted/textured basalt set, real light (halo, ground pool, rim on fighters), dithered fade instead of rectangular holes, breach flash + debris, screen-filling row; brief shallow world-darken that keeps actors lit.",
-  "note": "C1 r7: 0m same-tick target breach/launch; 3 basalt GLBs, hot-to-amber recessed seams, pooled spill, heavy bouncing crumble. Boss magicOcc0/48,9/9 probes. T2 hold7.21ms; standard8.04ms; 60x33 clip0freeze/flash/blank.",
+  "gap": "Board C2 r8 (Astra 6.58 / Muse 6.5 / Opus 5.5; up from 5.75 after 4 flat rounds; blind below Absolum + Smite 2): real eruption, staggered row, launches, warm ground, collapse credited. Gaps: occlusion dither = grainy pale screen-door halo around fighters (all 3, worst in the boss fight); columns = broad polygon slabs outlined by an even orange cell web, planar tops; cracks emit almost no light (no bloom, faint pool, no rim on fighters, no breach flash frame); crumble debris = near-cube blocks / smooth blobs, dust a flat smear; L1/L3 box chunks with green rings, L4 titan fist dark and unreadable; cut-in panels flat.",
+  "note": "r8b pre-board fixes",
   "shots": [
+    "progress/shots/magic-vfx/c2r1b/cast-release/hold.png",
+    "progress/shots/magic-vfx/c2r1/cast-release/hold.png",
     "progress/shots/magic-vfx/r7/cast-grain/hold.png",
     "progress/shots/magic-vfx/r6/normal-verified/hold.png",
     "progress/shots/magic-vfx/r5/storm-final/storm_0045.png",
@@ -39,6 +41,8 @@
     "progress/shots/magic-vfx/hits1/sheet_a.png"
   ],
   "clips": [
+    "progress/shots/magic-vfx/c2r1b/cast-release/clip.mp4",
+    "progress/shots/magic-vfx/c2r1/cast-release/clip.mp4",
     "progress/shots/magic-vfx/r7/cast-grain/clip.mp4",
     "progress/shots/magic-vfx/r6/cast-final/clip.mp4",
     "progress/shots/magic-vfx/r5/storm-final/clip.mp4",
@@ -79,8 +83,16 @@
       "verdict": "FAIL",
       "gap": "Board C1 r7 (Astra 6.08 / Muse 5.67 / Opus 5.0), earth spell flat over 4 rounds. C2 different approach: sculpted/textured basalt set, real light (halo, ground pool, rim on fighters), dithered fade instead of rectangular holes, breach flash + debris, screen-filling row; brief shallow world-darken that keeps actors lit.",
       "shot": "progress/shots/magic-vfx/r7/cast-grain/hold.png"
+    },
+    {
+      "t": "2026-10-23T04:49:00.550Z",
+      "iter": 8,
+      "score": 6.25,
+      "verdict": "FAIL",
+      "gap": "Board C2 r8 (Astra 6.58 / Muse 6.5 / Opus 5.5; up from 5.75 after 4 flat rounds; blind below Absolum + Smite 2): real eruption, staggered row, launches, warm ground, collapse credited. Gaps: occlusion dither = grainy pale screen-door halo around fighters (all 3, worst in the boss fight); columns = broad polygon slabs outlined by an even orange cell web, planar tops; cracks emit almost no light (no bloom, faint pool, no rim on fighters, no breach flash frame); crumble debris = near-cube blocks / smooth blobs, dust a flat smear; L1/L3 box chunks with green rings, L4 titan fist dark and unreadable; cut-in panels flat.",
+      "shot": "progress/shots/magic-vfx/c2r1b/cast-release/hold.png"
     }
   ],
   "created": "2026-09-24T12:09:13.068Z",
-  "updated": "2026-10-21T04:32:54.167Z"
+  "updated": "2026-10-23T04:49:00.550Z"
 }

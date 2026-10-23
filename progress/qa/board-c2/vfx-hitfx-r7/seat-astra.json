@@ -1,0 +1,41 @@
+{
+ "seat": "astra",
+ "item": "vfx-hitfx",
+ "round": 7,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 5
+ },
+ "avg": 6.17,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "The orange crescent is visible, but small and soft against the clustered fighters."
+  },
+  "B": {
+   "score": 9,
+   "note": "Sharp, directional burst makes contact unmistakable."
+  },
+  "C": {
+   "score": 9,
+   "note": "Layered ground flare, diagonal trail, and target sparks convey force clearly."
+  }
+ },
+ "blind_result": "A is ours: below both TMNT (B) and SoR4 (C).",
+ "largest_gap": "The light impact reads as a persistent crescent emblem around the victim rather than a forceful contact event: its brightest area wraps outside the target while the sword-contact region has only faint streaks; the motif sheet keeps the same crescent from +33 to +132 ms. Author a contact-centered initial burst that rapidly stretches along the strike direction and breaks into tapering fragments; successive 33 ms frames must progress from impact to breakup.",
+ "secondary_notes": [
+  "Improvement over the tiny star: torso-scale light crescent visible; heavy vs knockdown separated - still below reference polish.",
+  "Heavy = clean flat radial star with broad uniform bands; fire = rounded blob; lightning branches largely unchanged over time - shape evolution and layered rendering underdeveloped.",
+  "Camp regression fix supported (2 kicks, 0 chips)."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/vfx-hitfx-r7/crops/light_brawl_contact_2x.png",
+  "progress/qa/board-c2/vfx-hitfx-r7/sheets/motifs_light_heavy_knockdown.png",
+  "progress/qa/board-c2/vfx-hitfx-r7/crops/heavy_showcase_contact_2x.png"
+ ]
+}

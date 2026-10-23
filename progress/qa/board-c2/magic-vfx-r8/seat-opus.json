@@ -1,0 +1,42 @@
+{
+ "seat": "opus",
+ "item": "magic-vfx",
+ "round": 8,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5,
+  "lighting_render": 5,
+  "readability": 6,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 5
+ },
+ "avg": 5.5,
+ "blind_tiles": {
+  "A": {
+   "score": 8.5,
+   "note": "Strong stylised 2D look; the cyan beam has a designed shape and colour that tie into the scene."
+  },
+  "B": {
+   "score": 9,
+   "note": "Key-art grade lightning; layered purple bloom, strong silhouettes and energy shapes."
+  },
+  "C": {
+   "score": 5.5,
+   "note": "Dark slab columns with an even orange crack web; fighters readable and launches visible, but the stones are flat-faced boards, the spell adds little light, the frame is muted brown."
+  }
+ },
+ "blind_result": "ours (C) below A (Absolum) and below B (Smite 2)",
+ "largest_gap": "The dithered fade that hides columns overlapping fighters shows as a large grainy, pale screen-door halo at game camera (boss-cast/hold.png left column around the Hollow Knight and Brann; stage1-cast/hold.png left column and centre column top). It reads as a render glitch, not stone. Fixed: no column ever needs to fade over a fighter (place/sink the column that would hide a fighter, or erupt it beside them), or the fade becomes a smooth alpha / TAA-resolved dither with no visible stipple; at 1x in the boss-cast and stage1 hold frames no speckled or halo region on any column.",
+ "secondary_notes": [
+  "Columns read as flat slabs with one even, cell-like crack web (same width/brightness on every face) rather than faceted basalt with varied crack depth; broad flat top facets stand out.",
+  "Crumble debris = pile of near-cube blocks (primitive-soup tell); dust = flat soft blob under a red ring.",
+  "Light gain weak: ground pool and rim on fighters barely visible against the stage's own ember glow; no single bright breach frame; L1/L3 chunks box-like with green rings, L4 titan fist a dark unreadable mass."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/magic-vfx-r8/boss-cast/hold.png",
+  "progress/qa/board-c2/magic-vfx-r8/stage1-cast/hold.png",
+  "progress/qa/board-c2/magic-vfx-r8/crops/column-top-2x.png",
+  "progress/qa/board-c2/magic-vfx-r8/tiers/sheet.png"
+ ]
+}

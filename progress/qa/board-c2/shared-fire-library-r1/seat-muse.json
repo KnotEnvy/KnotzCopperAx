@@ -1,0 +1,41 @@
+{
+ "seat": "muse",
+ "item": "shared-fire-library",
+ "round": 1,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 6
+ },
+ "avg": 6.3,
+ "blind_tiles": {
+  "A": {
+   "score": 8,
+   "note": "Chunky hand-drawn campfire with strong warm falloff; flames simple but appealing and well integrated."
+  },
+  "B": {
+   "score": 9,
+   "note": "High-energy magic VFX with HDR glow, layered translucency; highest production polish."
+  },
+  "C": {
+   "score": 7,
+   "note": "Coherent 3D night camp with good ground-light pooling, but the fire is small with thin spiky tongues and less presence than A."
+  }
+ },
+ "blind_result": "ours (C) below both references",
+ "largest_gap": "The magic-fire hit contact frame is a flat hard-edged radial starburst (white core with ~14 straight triangular orange rays, uniform alpha to sharp tips, no edge breakup or interior texture) in crop-fire-hit-contact-2x.png; fixed means the contact core plays eroded authored flame/billow frames with noise-broken soft falloff so no straight-ray polygon silhouette survives at a 2x crop.",
+ "secondary_notes": [
+  "Campfire tongues thin, spiky, uniform inside (smooth gradient, no licking luminance variation).",
+  "Smoke near-invisible at game camera; hit billow dissipates within ~4 frames with little curling smoke.",
+  "Only campfire and magic-fire hit use the library; roof and dragon fire still old procedural."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/shared-fire-library-r1/crop-fire-hit-contact-2x.png",
+  "progress/qa/board-c2/shared-fire-library-r1/crop-campfire-flames-2x.png",
+  "progress/qa/board-c2/shared-fire-library-r1/hit-clip/sheet.png"
+ ]
+}

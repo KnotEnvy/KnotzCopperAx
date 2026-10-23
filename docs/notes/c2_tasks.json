@@ -17,13 +17,13 @@
   "c2-r1-marauder": "Opus high enemies-art-1 i6",
   "c2-r1-bosses": "Opus high bosses i11",
   "c2-r1-ai": "Opus high enemies-ai i11",
-  "c2-r1-ui": "Sonnet high ui-flow i10",
   "c2-r1-perf": "Opus xhigh perf-1650 i6",
-  "c2-r1b-earth": "Sol high magic-vfx r8b pre-board fixes",
-  "c2-r1b-fire-hitfx": "Sol high fire lib 1b + hitfx 7b pre-board fixes",
   "c2-r1b-stage1": "Astra high lookdev-stage1 9b thatch/char",
   "c2-r2-weapons": "Fable high hero-weapons i2",
-  "c2-commit-fire": "Haiku path-limited commit fire lib + hitfx + weapons board"
+  "c2-r2-fire-hitfx": "Sol high fire lib i2 + hitfx i8 combined",
+  "c2-r1b-ui": "Sonnet high ui 10b hands surface + 1-5 numbering",
+  "c2-r2-earth": "Sol high magic-vfx i9",
+  "c2-commit-earth": "Haiku path-limited commit earth r8 + boards"
  },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
@@ -47,7 +47,16 @@
   "c2-r1-stage1": "returned i9: Blender huts/rafters/holes/stones/dressing; pre-board review -> 9b (shingle-tile roof not thatch, no char, wire ember rim, block chimney)",
   "c2-r1-weapons": "DONE i1 chunky stylised weapons; pack runner launched",
   "c2-pack-hero-weapons-r1": "pack ok: progress/qa/board-c2/hero-weapons-r1/pack.json (7 img, 3 clips, 0 errors; Gorrim contact inferred)",
-  "board-hero-weapons-r1": "6.0 FAIL (opus 5.67 / sol 6.17 / muse 6.0); blind below both refs. gaps: Copper Ax steel-blue not copper; Grudgebrand flat bar; Dawn&Dusk not a pair; select poses hide weapons -> r2"
+  "board-hero-weapons-r1": "6.0 FAIL (opus 5.67 / sol 6.17 / muse 6.0); blind below both refs. gaps: Copper Ax steel-blue not copper; Grudgebrand flat bar; Dawn&Dusk not a pair; select poses hide weapons -> r2",
+  "c2-commit-fire": "COMMITTED 3095deb (35 files, path-limited): fire library + hitfx + weapons board r1 + refs + DESIGN numbering",
+  "c2-pack-shared-fire-library-r1": "pack ok (7 img, 2 clips; campfire + Seraphine magic-fire hit; no separate fireball impact)",
+  "board-shared-fire-library-r1": "6.33 FAIL (astra 6.67 / opus 6.33 / muse 6.3). campfire picket-fence cards w/o merged core, static silhouette; hit = hard starburst + grey disc, no smoke. r2 waits for the vfx-hitfx r7 board so Sol gets one combined brief",
+  "c2-pack-vfx-hitfx-r7": "pack ok (8 img, 2 clips): stage-2 4-enemy brawl, stage-1 motif stills, thieves kick 0 chips",
+  "board-vfx-hitfx-r7": "5.67 FAIL (astra 6.17 / muse 5.67 / opus 5.33), up from 4.83. unanimous: rigid crescent held ~200 ms, needs contact flash + swing-aligned burst breaking into streaks by 100-130 ms",
+  "c2-r1b-earth": "DONE r8b: charcoal basalt, branching magma (a bit cellular), staggered row, rubble; also unblock-fixed CrowdDirector parse error + stage1 splinters (logged). -> pack",
+  "c2-r1-ui": "DONE i10: throne Cycles-lit 3D, hands touching 36k tris, spawn separated, tortoise slimmer; overlap 93/93 flow 44/44. Orchestrator: hands pale ceramic + numbering not applied -> 10b",
+  "c2-pack-magic-vfx-r8": "pack ok (7 img, 1 clip; strike 3/3, boss 10/10; tier sheet L1/L3/L4)",
+  "board-magic-vfx-r8": "6.25 FAIL (astra 6.58 / muse 6.5 / opus 5.5), up from 5.75: dither halo, slabs w/ cell web, no light, cube debris, dark L4 fist -> r9"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached; harness background jobs die at 30 min)",

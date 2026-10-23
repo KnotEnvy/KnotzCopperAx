@@ -122,7 +122,7 @@ export class CutIn {
     this.material.uniforms.uSide.value = side;
     this.material.uniforms.uMode.value = element === 'storm' ? 1 : element === 'earth' ? 2 : 0;
     const bones = target.model && target.model.rigInfo && target.model.rigInfo.bones;
-    this.active = { target, head: bones && bones.get('head') ? bones.get('head').node : null, t: 0, seconds, side, zoom };
+    this.active = { target, element, head: bones && bones.get('head') ? bones.get('head').node : null, t: 0, seconds, side, zoom };
     // freeze the victim mid-reaction for the close-up beat (the Golden Axe "burning face" hold)
     target.hitstop = Math.max(target.hitstop || 0, 16);
   }
@@ -180,7 +180,16 @@ export class CutIn {
     // perf-1650 r3: patch new actors (hit flash, then the look — Renderer.render's order) BEFORE the inset draw: a foe
     // spawned this frame was drawn UNPATCHED here → a program the prewarm never linked (perfbench S1 boss: brute twins)
     try { const hf = this.game.vfx && this.game.vfx.hitFlash; if (hf && hf.scan) hf.scan(); lookForActors(this.game.world); } catch (e) { /* cosmetic */ }
+    // Earth uses a depth-matted comic background already: drawing the whole village again behind its
+    // subject only consumed triangles. Keep every light enabled (same program/light budget), hide meshes only.
+    const hidden = [];
+    if (a.element === 'earth') this.game.scene.traverse(o => {
+      if (!o.isMesh || !o.visible) return;
+      for (let p = o; p; p = p.parent) if (p === a.target.view) return;
+      hidden.push(o); o.visible = false;
+    });
     try { gl.render(this.game.scene, this.cam); } finally {
+      for (const o of hidden) o.visible = true;
       this.lastCalls = gl.info.render.calls - before;
       gl.setRenderTarget(prevTarget); gl.autoClear = prevAuto; gl.shadowMap.autoUpdate = prevShadow;
       if (vg) vg.visible = vgVis;

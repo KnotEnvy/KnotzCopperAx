@@ -1,0 +1,27 @@
+{
+  "item": "magic-vfx",
+  "round": 8,
+  "images": [
+    { "path": "progress/qa/board-c2/magic-vfx-r8/stage1-cast/hold.png", "what": "Stage 1 (Ashen Wilds) game camera, 1600x900 with HUD, 1P Brann + 2P Seraphine (bot). Brann's L2 Stone Pillars earth cast at full eruption hold frame." },
+    { "path": "progress/qa/board-c2/magic-vfx-r8/boss-cast/hold.png", "what": "Stage 2 boss fight (screen 3), game camera, 1600x900 with HUD. Same L2 Stone Pillars cast at full eruption hold frame against the boss-camera members." },
+    { "path": "progress/qa/board-c2/magic-vfx-r8/blind/blind.png", "what": "Blind pair: one in-game stage 1 cast frame (earth_0027, HUD cropped out above y=215) beside two shipped-game references, tiles lettered in random order. Key not opened by the runner." },
+    { "path": "progress/qa/board-c2/magic-vfx-r8/stage1-cast/sheet.png", "what": "Stage 1 earth cast contact sheet, 12 tiles from the 60-frame 33 ms clip (every 5th frame), 1P Brann + 2P Seraphine, game camera with HUD. Frames run from charge through eruption, launches and crumble." },
+    { "path": "progress/qa/board-c2/magic-vfx-r8/tiers/sheet.png", "what": "Earth tier sheet from the earth_tiers scenario, game camera with HUD: L1, L3 and L4 casts at four sampled frames each (tile 1-4 L1, 5-8 L3, 9-12 L4). L2 is not in this sheet; its peak is the stage1-cast hold still." },
+    { "path": "progress/qa/board-c2/magic-vfx-r8/crops/column-top-2x.png", "what": "Nearest-neighbour 2x crops of the stage1-cast hold frame: left = column top, right = column face with magma cracks (crop regions 530,250 and 240,430)." },
+    { "path": "progress/qa/board-c2/magic-vfx-r8/crops/debris-dust-base-2x.png", "what": "Nearest-neighbour 2x crop of the stage1-cast crumble frame: debris and dust at the column base (crop region 330,600, 330x160)." }
+  ],
+  "clips": [
+    { "path": "progress/qa/board-c2/magic-vfx-r8/stage1-cast/clip.mp4", "clipcheck": "freeze 0 · spike 5 · flash 0 · blank 0" }
+  ],
+  "probes": [
+    { "name": "stage1 strike probe", "path": "progress/qa/board-c2/magic-vfx-r8/stage1-cast/strike-probe.json", "headline": "3/3 stage 1 target columns struck and launched (3 struck, 3 launched)." },
+    { "name": "boss strike probe", "path": "progress/qa/board-c2/magic-vfx-r8/boss-cast/strike-probe.json", "headline": "10/10 stage 2 columns struck; 2 flagged boss members." },
+    { "name": "GPU dither parity", "path": "progress/qa/board-c2/magic-vfx-r8/tiers/dither-gpu.json", "headline": "Offscreen GPU coverage vs CPU expectation: core 0.025 vs 0.025, feather 0.348 vs 0.349, exposed 1.000 vs 1.000, opaque negative control 1; pass true." },
+    { "name": "tier census", "path": "progress/qa/board-c2/magic-vfx-r8/tiers/all-tiers.json", "headline": "L1 pass (114 calls, 734k tris), L3 pass (135 calls, 805k tris), L4 pass (148 calls, 923k tris); 0 errors, 0 bad programs." }
+  ],
+  "errors": [
+    "stage1-cast, boss-cast, tiers: report.json pageErrors [] and consoleErrors [] (0 each), gpu ANGLE D3D12 NVIDIA GeForce RTX 5070.",
+    "No clip was captured for boss-cast or tiers (stills and sheets only)."
+  ],
+  "key": "blind/key.json"
+}

@@ -1,0 +1,11 @@
+C2 r1: earth magic rebuilt as Blender-sculpted basalt (board 6.25, up from 5.75) + board verdicts
+
+- magic-vfx i8: Blender-built basalt set (blender/build_vfx_earth_basalt.py -> magic_basalt0-2.glb, magic_earth_chip.glb,
+  magic_earth_basalt.png): fractured caps, charcoal relief, branching magma cracks, a larger staggered eruption row with
+  lane gaps, warm ground light, debris; dithered fighter protection; canon damage on all tiers; cast 8.14 ms / hold
+  8.67 ms on the ~1650 Ti column. Board C2 r8: 6.25 FAIL (Astra 6.58 / Muse 6.5 / Opus 5.5) - next: no dither halo,
+  stepped basalt masses, real emissive light, rock-shard debris, readable L4 fist.
+- Shared unblock edits by the earth builder (logged): stage-1 foreground splinter piles restricted to the verge.
+- Board verdicts: fire library r1 (6.33), hit fx r7 (5.67, up from 4.83), earth r8 (6.25); round-2 briefs.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

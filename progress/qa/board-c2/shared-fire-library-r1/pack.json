@@ -1,0 +1,21 @@
+{
+  "item": "shared-fire-library",
+  "round": 1,
+  "images": [
+    { "path": "progress/qa/board-c2/shared-fire-library-r1/camp-still/shot.png", "what": "Game camera, 1600x900, stage=bonus (Thieves' Night camp) p1=gorrim, camp=2, drs=0, 8000 ms warm after intro; HUD visible; campfire centre." },
+    { "path": "progress/qa/board-c2/shared-fire-library-r1/crop-campfire-flames-2x.png", "what": "2x nearest crop of the campfire flames from camp-still/shot.png (region x700-900, y330-560)." },
+    { "path": "progress/qa/board-c2/shared-fire-library-r1/blind/blind.png", "what": "Blind pair: three tiles, labels stripped; one tile is a HUD-cropped game-camera frame (camp clip frame 17, Thieves' Night campfire) and two are reference stills from refs/modern." },
+    { "path": "progress/qa/board-c2/shared-fire-library-r1/hit-clip/contact_first.png", "what": "Game camera, 1600x900, stage=1 p1=seraphine bot=1, 8000 ms warm; first connecting fire magic hit (moveId magic_t1, element fire, target marauder), captured within 17 ms after the hit tick." },
+    { "path": "progress/qa/board-c2/shared-fire-library-r1/crop-fire-hit-contact-2x.png", "what": "2x nearest crop of the impact in hit-clip/contact_first.png (region x578-798, y338-558)." },
+    { "path": "progress/qa/board-c2/shared-fire-library-r1/hit-clip/sheet.png", "what": "Contact sheet of 24 frames at 33 ms steps from the fire magic contact (stage=1, seraphine), every 2nd frame shown, 12 tiles." },
+    { "path": "progress/qa/board-c2/shared-fire-library-r1/camp-clip/sheet.png", "what": "Contact sheet of 60 frames at 33 ms steps of the Thieves' Night campfire (bonus, gorrim), every 5th frame shown, 12 tiles." }
+  ],
+  "clips": [
+    { "path": "progress/qa/board-c2/shared-fire-library-r1/camp-clip/clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0" },
+    { "path": "progress/qa/board-c2/shared-fire-library-r1/hit-clip/clip.mp4", "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0" }
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "All captures fresh, RTX 5070, 0 page/console errors in every report.json. Hit clip spike at 0.07 s (frame 2, 4.18x median) is the contact flash onset, kept as-is. Hit clip is a Seraphine fire magic cast at a marauder; earlier Brann earth-magic attempt (magic_t2) was discarded from the pack as the wrong element. The stage-1 fire impact is the only stage-1 impact captured: no separate fireball-style impact capture was taken. The atlas preview is not included. Blind ours-tile source is a HUD-cropped frame not used elsewhere in the pack."
+}

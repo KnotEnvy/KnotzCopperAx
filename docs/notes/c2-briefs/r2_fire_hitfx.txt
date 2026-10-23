@@ -1,0 +1,41 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, high) on KnotzCopperAx — fire library + hit effects, ROUND 2.
+Items: shared-fire-library (iter 2) and vfx-hitfx (iter 8). Read docs/notes/_wave-C2.md (rules), your notes
+(docs/notes/shared-fire-library.md, docs/notes/vfx-hitfx.md) and BOTH boards' seat verdicts first:
+  progress/qa/board-c2/shared-fire-library-r1/seat-*.json  → median 6.33 FAIL (Astra 6.67 / Opus 6.33 / Muse 6.3)
+  progress/qa/board-c2/vfx-hitfx-r7/seat-*.json            → median 5.67 FAIL (Astra 6.17 / Muse 5.67 / Opus 5.33; up from 4.83)
+Look at their evidence frames (brawl-stage2/light_contact.png, crops/*, sheets/*, seat-opus/brawl_*.png,
+crop-campfire-flames-2x.png, hit-clip/sheet.png) and the blind refs they lost to (refs/modern/sor4_crowd-brawl.jpg,
+refs/modern/tmnt_hit-impact.jpg, refs/modern/absolum_campfire-select.jpg). Concept targets: docs/refs/c2/vfx/fire_library.png,
+docs/refs/c2/vfx/hit_sparks.png.
+
+Credit: authored atlas is a clear step up; campfire light integration (ground pool, rim on stones/pot) is the strongest part;
+motifs are distinct; light hits are visible in the brawl; chips fixed. The boards agree on what's next:
+
+HIT EFFECTS (unanimous largest gap): the light hit is ONE rigid crescent card at a fixed orientation, held ~6–8 frames
+(~200 ms) on the victim, brightest OUTSIDE the target — it reads as a prop/emblem, not an impact. Fixed means:
+  - frames 0–2: a white-hot contact flash/core AT the contact point, larger than the arc, plus a spark spray;
+  - the arc follows the real blade swing direction (use the blade tip velocity / attack direction) and differs across
+    light_1/2/3; it expands along the strike and breaks into tapering streaks/fragments, fully gone by ~100–130 ms;
+  - layered (core flash + burst + streaks/sparks) and sized to cover the victim's torso at the 1600x900 game camera.
+  Verify with a 33 ms strip of a light_1→light_3 chain in the real stage-2 four-enemy brawl.
+  Heavy: animate the shape (it holds one star for 4 frames), make the shock ring actually visible, light the bodies/ground
+  around it for 2–3 frames (cheap: emissive ground decal or a pooled light), kill the aliasing (no hard alpha cut, proper
+  mips/premultiplied edges). Knockdown: wide, low, dust-led ground slam — NOT a tall vertical beam (~1.5× hero height now).
+  Storm: real glow falloff + contact flash, branches that re-strike/evolve. Magic fire: see below.
+
+FIRE LIBRARY (largest gaps): the campfire is a PICKET FENCE of separate parallel tongue cards with dark red outlines, no
+merged white-yellow base core, and a silhouette that barely changes 33 ms apart. Fixed means one merged burning mass: the
+brightest pixels in the bottom third over the logs, overlapping tongues of varied height and width, interior luminance
+variation (licks), tips that split/curl/detach so the silhouette visibly changes every 2–3 frames, no dark outline
+contour; visible smoke above it; embers with size variation and glow. (Consider a flow/noise-distorted, erosion-driven
+shader on a few overlapping layers with phase offsets instead of more rigid cards.)
+The magic-fire hit mixes two styles: a hard comic starburst at contact, then a soft grey-beige disc held ~6 frames with no
+billow or smoke. Fixed: ONE style — an eroded flame burst at contact (no straight-ray polygon silhouette at a 2x crop),
+a hot white-yellow centre early, rolling into dark curling smoke by ~200 ms.
+
+Keep perf in budget (≈1650 Ti S1/S5 currently 8.62/8.91 ms, 0 new programs; perfbench before/after) and everything that
+works. Consumers waiting on you: stage-1 roof fires (Stages) and dragon fire (Enemy Art/mounts) — keep the API stable and
+note any change in _coord-C2.md. Evidence: the brawl 33 ms strip, per-motif 33 ms strips at game camera, campfire still +
+2x crop + clip, fire-hit strip, and a "board gap → fixed" panel in your notes.
+progress: shared-fire-library --iter 2 and vfx-hitfx --iter 8 (building → critic). Write "## Wave C2 r2" in both notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.
