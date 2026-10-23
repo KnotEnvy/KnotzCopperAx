@@ -4,9 +4,9 @@
   "wave": "B",
   "status": "critic",
   "iter": 9,
-  "score": 5.75,
+  "score": 6,
   "verdict": "FAIL",
-  "gap": "Board C1 r6 (Astra 6.17 / Muse 5.83 / Opus 4.83); r7 cleanup reverted the face/neck regression and fixed the white rim outline. GLB over triangle budget (31860 > 30000) - rebuild with --hair-tris 7100. C2: new approach for hero heads/hair (reference-driven sculpt or base mesh, alpha hair cards).",
+  "gap": "Board C2 r9 (Sol 6.5 / Muse 6.17 / Opus 5.5; 5.75 -> 6.0): base-mesh face credited. Unanimous: hair = segmented hard shell (slab seams, dark gaps, painted bump, ribbon tendrils, swim-cap profile); circlet a wire+bead not a sun disc; parted slack mouth/startled irises; neck/clavicle crease; Dawn wooden",
   "note": "C2 r2: head rebuilt from the CC0 Blender Human Base Meshes female head (fitted + deformed to the reference as an SDF grid, welded to the SDF body), separate amber-iris eyeballs, lid shadow, flat natural brows, filled lip slit; hair = swept-back lock masses into a French plait + thick braid, temple tendrils, sun-disc circlet; release 29816 tris, validate ALL OK, stretch bad 0",
   "shots": [
     "progress/shots/hero-seraphine/c2/r2rel/face_35/shot.png",
@@ -77,8 +77,16 @@
       "verdict": "FAIL",
       "gap": "Board C1 r6 (Astra 6.17 / Muse 5.83 / Opus 4.83); r7 cleanup reverted the face/neck regression and fixed the white rim outline. GLB over triangle budget (31860 > 30000) - rebuild with --hair-tris 7100. C2: new approach for hero heads/hair (reference-driven sculpt or base mesh, alpha hair cards).",
       "shot": "progress/shots/hero-seraphine/c1/rel4/face_35/shot.png"
+    },
+    {
+      "t": "2026-10-23T12:06:49.260Z",
+      "iter": 9,
+      "score": 6,
+      "verdict": "FAIL",
+      "gap": "Board C2 r9 (Sol 6.5 / Muse 6.17 / Opus 5.5; 5.75 -> 6.0): base-mesh face credited. Unanimous: hair = segmented hard shell (slab seams, dark gaps, painted bump, ribbon tendrils, swim-cap profile); circlet a wire+bead not a sun disc; parted slack mouth/startled irises; neck/clavicle crease; Dawn wooden",
+      "shot": "progress/shots/hero-seraphine/c2/r2rel/face_35/shot.png"
     }
   ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-10-23T07:27:35.856Z"
+  "updated": "2026-10-23T12:06:49.260Z"
 }

@@ -1,0 +1,58 @@
+{
+  "item": "hero-weapons",
+  "round": 4,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r4/blind/blind.png",
+      "what": "Blind comparison: three tiles labelled A-C in randomised order; one is a stage-1 game-camera frame of Brann (HUD cropped out, frame from a separate capture run), two are reference images (modern-polish hero lineup, modern brawl screenshot). Key file not read by the runner (see errors)."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r4/stage1-brann/frame_0050.png",
+      "what": "Game camera, real stage 1 (mode=stage, p1=brann, bot=1), 1600x900, frame 50 of a 60-frame light-light-heavy run (--warm 8000, 33 ms steps); Brann mid heavy-attack with Grudgebrand, unflashed blade, HUD visible."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r4/stage1-brann/frame_0046.png",
+      "what": "Game camera, real stage 1 (mode=stage, p1=brann, bot=1), 1600x900, frame 46 of the same run; Brann heavy-attack contact frame with the impact flash across the blade, HUD visible."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r4/stage1-seraphine/frame_0040.png",
+      "what": "Game camera, real stage 1 (mode=stage, p1=seraphine, bot=1), 1600x900, frame 40 of a 60-frame light-light-heavy run (--warm 8000); Seraphine at the left edge with Dawn (gold) and Dusk (violet) in a contact flash, HUD visible."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r4/stage1-gorrim/frame_0040.png",
+      "what": "Game camera, real stage 1 (mode=stage, p1=gorrim, bot=1), 1600x900, frame 40 of a 60-frame light-light-heavy run (--warm 8000); Gorrim mid attack with the copper double-bit axe, HUD visible."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r4/crop-game-weapons-2x.png",
+      "what": "2x nearest-neighbour crops of the weapon regions from the game-camera stills: Brann (frame_0050, left), Seraphine (frame_0040, centre), Gorrim (frame_0040, right)."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r4/select-showcase/frame_0000.png",
+      "what": "Character select screen (mode=showcase, what=ui, id=select, notimer=1), 1600x900, first frame of a 12-frame multi-frame capture after --warm 1500; all three hero stands visible."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r4/crop-select-weapons-2x.png",
+      "what": "2x nearest-neighbour crops of the select-screen weapons from select-showcase/frame_0000.png: Brann greatsword (left), Seraphine's Dawn and Dusk (centre), Gorrim's copper ax (right)."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r4/stage1-brann/clip.mp4",
+      "clipcheck": "freeze 0 · spike 6 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r4/stage1-seraphine/clip.mp4",
+      "clipcheck": "freeze 0 · spike 8 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r4/stage1-gorrim/clip.mp4",
+      "clipcheck": "freeze 0 · spike 5 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [],
+  "errors": [
+    "QA runner error: while checking the blind pair I ran a `node -e require(\"./.../blind/key.json\")` command. Its output was discarded and the contents were not read or displayed, but the file was loaded. Treat the blind result as not fully blind to the runner. Key file path: progress/qa/board-c2/hero-weapons-r4/blind/key.json.",
+    "pageErrors and consoleErrors: none in report.json for select-showcase, stage1-brann, stage1-seraphine, stage1-gorrim (GPU ANGLE D3D12 NVIDIA GeForce RTX 5070 in all four). Note: the blind source frame came from a separate capture run (progress/tmp/hw4-blindsrc-brann, frame_0048, HUD cropped via a 620x640 crop at 380,180) and its crop is not byte-identical to any pack image (md5 of the blind source crop fcfead8d...; no image in the pack shares it). The clip.mp4 files in the pack contain frame content from the stage-1 run, not from the blind source run."
+  ],
+  "key": "blind/key.json"
+}

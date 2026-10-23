@@ -1,0 +1,39 @@
+{
+ "seat": "sol",
+ "item": "hero-seraphine",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6.5,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7.5,
+  "innovation": 6
+ },
+ "avg": 6.5,
+ "blind_tiles": {
+  "A": {
+   "score": 7,
+   "note": "Golden Axe"
+  },
+  "B": {
+   "score": 9,
+   "note": "Smite 2"
+  },
+  "C": {
+   "score": 6,
+   "note": "ours"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Swept hair reads as a segmented hard shell: broad inflated slabs, abrupt dark gaps between locks, blunt edges above the circlet. Rebuild crown transitions into overlapping tapered locks with a continuous underlying hair mass and finer directional breakup; front/3-4/profile read as swept braided hair without slab seams.",
+ "secondary_notes": [
+  "Face anatomy resolved (lids, lips, nose) - higher than 5.75 - but exposed round irises and fixed parted mouth = startled doll.",
+  "Abrupt angular shading across neck/clavicle; flat skin.",
+  "Teal/gold, sash, twin blades preserved; upright select pose less agile than blade-dancer brief."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hero-seraphine-r9/crops/face34_head_2x.png"
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "seat": "muse",
+ "item": "hero-weapons",
+ "round": 4,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 6,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 5
+ },
+ "avg": 6.0,
+ "blind_tiles": {
+  "A": {
+   "score": 8,
+   "note": "Smite lineup"
+  },
+  "B": {
+   "score": 5,
+   "note": "ours: flat light, plain pale wedge greatsword"
+  },
+  "C": {
+   "score": 9,
+   "note": "SoR4"
+  }
+ },
+ "blind_result": "ours (B) below both",
+ "largest_gap": "Gorrim's Copper Ax does not read at game camera: head a ~30-40 px sliver with faint cyan edge, haft vanishes into the ground; none of the select copper/rune read survives in play. Fixed: bit silhouette and copper value (bright face, glowing rune) legible at 1600x900 game distance without zoom.",
+ "secondary_notes": [
+  "Brann's blade bigger but flat untextured pale blue at game distance, no fuller/steel specular.",
+  "Select guard horns still tan/orange plastic curls over the wrist.",
+  "Seraphine in-play read flash-covered and edge-framed."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hero-weapons-r4/stage1-gorrim/frame_0040.png"
+ ]
+}

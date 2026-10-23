@@ -1,0 +1,15 @@
+Commit task (follow /home/knotz2/code/KnotzCopperAx/docs/notes/c2-briefs/committer.md exactly).
+Message file: docs/notes/c2-briefs/commit_c2_boards_r4.txt
+INCLUDE (git add -A -- these paths only):
+  docs/notes/board-c2-extras
+  docs/notes/c2-briefs
+  docs/notes/c2_tasks.json
+  progress/items/magic-vfx.json
+  progress/items/hero-weapons.json
+  progress/items/hero-seraphine.json
+  progress/qa/board-c2/magic-vfx-r11
+  progress/qa/board-c2/hero-weapons-r4
+  progress/qa/board-c2/hero-seraphine-r9
+EXCLUDE (live builders / boards in progress — do not stage): .gitignore, blender/, src/, progress/items/enemies-art-3.json,
+  progress/items/lookdev-stage1.json, docs/CHANGELOG_SHARED.md, docs/notes/_coord-C2.md, every other progress/qa/board-c2/* folder.
+No .gitignore changes.

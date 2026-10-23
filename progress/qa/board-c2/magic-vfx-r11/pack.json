@@ -1,0 +1,52 @@
+{
+  "item": "magic-vfx",
+  "round": 11,
+  "images": [
+    {
+      "path": "stage1-1p/hold.png",
+      "what": "Stage 1, Brann 1P, L2 Stone Pillars full eruption hold at game camera"
+    },
+    {
+      "path": "stage1-2p-retry/hold.png",
+      "what": "Stage 1, Brann and Seraphine 2P, L2 Stone Pillars full eruption hold at game camera"
+    },
+    {
+      "path": "boss/hold.png",
+      "what": "Stage 2 screen 3 boss fight, L2 Stone Pillars full eruption hold at game camera"
+    },
+    {
+      "path": "tiers/L1-L4_peak_2x2.png",
+      "what": "Stage 1 game-camera peak frames for L1, L2, L3, and L4 earth casts"
+    },
+    {
+      "path": "crop-crown.png",
+      "what": "2x nearest crop of a basalt column crown"
+    },
+    {
+      "path": "crop-seam-face.png",
+      "what": "2x nearest crop of a basalt column face and recessed magma seam"
+    },
+    {
+      "path": "crop-debris-dust.png",
+      "what": "2x nearest crop of debris and dust at a column base"
+    },
+    {
+      "path": "blind/blind.png",
+      "what": "Blind comparison triptych with the HUD-cropped Stage 1 earth frame and two shipped-game references"
+    }
+  ],
+  "clips": [
+    {
+      "path": "stage1-1p/clip.mp4",
+      "clipcheck": "freeze 0 · spike 8 · flash 0 · blank 0"
+    },
+    {
+      "path": "stage1-2p-retry/clip.mp4",
+      "clipcheck": "freeze 0 · spike 12 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "Four selected capture reports use the RTX 5070 and have no pageErrors or consoleErrors. A first 2P capture had corrupted late frames and its 36-frame MP4 was rejected; the retry contains 60 frames. Blind source is separate frame stage1-1p/earth_0030.png, cropped to remove HUD and not included as a still or crop. MD5 comparison of cropped source region c11ef31b33bcdc88ee01293e12754c33 against every images[] file: 8 files checked, zero matches. Clipcheck final 1P: freeze 0/spike 8/flash 0/blank 0; 2P: freeze 0/spike 12/flash 0/blank 0."
+}

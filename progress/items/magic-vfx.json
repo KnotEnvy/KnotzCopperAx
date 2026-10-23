@@ -4,9 +4,9 @@
   "wave": "B",
   "status": "critic",
   "iter": 11,
-  "score": 6.5,
+  "score": 6.67,
   "verdict": "FAIL",
-  "gap": "Board C2 r10 (Astra 6.92 / Muse 6.5 / Opus 6.42; 6.33 -> 6.5): launch from erupting stubs, sparse boss placement, breach flashes, L4 fist shown - credited. Unanimous gap: the fracture gaps are so narrow they STILL read as uniform-width neon strips on flat slab faces (constant 2-3 px, crossbar junctions, no recess depth, no falloff, no warm spill on neighbouring facets or rim on fighters); broad planar faces/crowns, long straight Voronoi segments; collapse shows flat unlit saturated red interior planes and boxy chunks, thin dust; boss grade turns columns pale tan boards; L4 fist a smooth beige mitten with no quake; L3 cut-in flat card, L3 boulders low-poly.",
+  "gap": "Board C2 r11 (Astra 7.25 / Muse 6.5 / Opus 6.42; 6.5 -> 6.67): wide base seams + spill credited; upper 2/3 of shafts still thin straight pinstripe seams on broad flat plates, blade crowns; boss = dark slabs no magma; collapse unlit crumpled chunks little dust; L4 barrel/mitten no quake; L3 flat card",
   "note": "r11 wide recessed fractures, warm spill, dark boss basalt; hold6.79ms OD2.33; bossOcc0; canon all tiers",
   "shots": [
     "progress/shots/magic-vfx/c2r11/stage1-2p-verified/hold.png",
@@ -113,8 +113,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r10 (Astra 6.92 / Muse 6.5 / Opus 6.42; 6.33 -> 6.5): launch from erupting stubs, sparse boss placement, breach flashes, L4 fist shown - credited. Unanimous gap: the fracture gaps are so narrow they STILL read as uniform-width neon strips on flat slab faces (constant 2-3 px, crossbar junctions, no recess depth, no falloff, no warm spill on neighbouring facets or rim on fighters); broad planar faces/crowns, long straight Voronoi segments; collapse shows flat unlit saturated red interior planes and boxy chunks, thin dust; boss grade turns columns pale tan boards; L4 fist a smooth beige mitten with no quake; L3 cut-in flat card, L3 boulders low-poly.",
       "shot": "progress/shots/magic-vfx/c2r10/stage1-release/hold.png"
+    },
+    {
+      "t": "2026-10-23T12:06:49.214Z",
+      "iter": 11,
+      "score": 6.67,
+      "verdict": "FAIL",
+      "gap": "Board C2 r11 (Astra 7.25 / Muse 6.5 / Opus 6.42; 6.5 -> 6.67): wide base seams + spill credited; upper 2/3 of shafts still thin straight pinstripe seams on broad flat plates, blade crowns; boss = dark slabs no magma; collapse unlit crumpled chunks little dust; L4 barrel/mitten no quake; L3 flat card",
+      "shot": "progress/shots/magic-vfx/c2r11/stage1-2p-verified/hold.png"
     }
   ],
   "created": "2026-09-24T12:09:13.068Z",
-  "updated": "2026-10-23T07:48:50.065Z"
+  "updated": "2026-10-23T12:06:49.214Z"
 }

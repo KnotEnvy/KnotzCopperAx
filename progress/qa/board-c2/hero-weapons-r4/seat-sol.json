@@ -1,0 +1,39 @@
+{
+ "seat": "sol",
+ "item": "hero-weapons",
+ "round": 4,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.42,
+ "blind_tiles": {
+  "A": {
+   "score": 8.5,
+   "note": "Smite"
+  },
+  "B": {
+   "score": 6,
+   "note": "ours"
+  },
+  "C": {
+   "score": 9,
+   "note": "SoR4"
+  }
+ },
+ "blind_result": "ours (B) below both",
+ "largest_gap": "The Copper Ax does not retain copper identity through the swing: pale salmon face in one frame, dark brown slab merging with enemy trousers in another. Rework face shading and bevel response so warm copper midtones and a distinct cutting edge stay readable in both orientations at native 1600x900 without relying on cyan runes or impact effects.",
+ "secondary_notes": [
+  "Larger silhouettes improve gameplay readability (Brann continuous blade, Seraphine broad gold face).",
+  "Grudgebrand guard disappears beside the hands in play.",
+  "Select: broad smooth colour fields and parallel bevel strips; Dawn/Dusk read as thick straight blades rather than curved sabres."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hero-weapons-r4/stage1-gorrim/frame_0005.png"
+ ]
+}

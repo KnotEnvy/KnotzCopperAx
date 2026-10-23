@@ -1,0 +1,30 @@
+You are the Heroes & Animation team (Claude Fable 5.1, high) on KnotzCopperAx — Seraphine builder. Item: hero-seraphine, iter 10.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off"), your notes (docs/notes/hero-seraphine.md C2 r1/r2) and the r9 board
+verdicts progress/qa/board-c2/hero-seraphine-r9/seat-*.json + evidence (crops/face34_head_2x.png, face_front/shot.png,
+face_profile/shot.png, ingame_face/face_34.png, seat-opus/*.png) first.
+Refs: docs/refs/c2/heroes/seraphine_head.png, seraphine_hair_back.png, seraphine_face_expression.png and NEW
+seraphine_hair_circlet.png (being generated now — tapered locks with wispy hairline, plait + braid, rayed sun-disc circlet).
+
+Board C2 r9 = 6.0 FAIL (Sol 6.5 / Muse 6.17 / Opus 5.5), up from 5.75. The CC0 base-mesh FACE is credited by every seat (lidded
+almond eyes, real lips, slim neck) — keep it. Unanimous largest gap: the HAIR is still a segmented hard SHELL (inflated slabs
+with torn-paper edges, dark gaps/seams across the crown, low-res painted stripe texture, flat stiff ribbon tendrils standing off
+the cheek; profile = ribbed swim cap with a rope braid). Sculpted-solid hair has failed for 6 rounds — CHANGE THE APPROACH:
+  1. HAIR CARDS: rebuild the swept-back hair as layered alpha-tested hair CARDS (strand texture atlas with tapered alpha tips,
+     authored/baked in Blender; anisotropic-ish sheen via the existing hero material or a cheap Kajiya-style highlight band)
+     over a darker solid scalp/under-mass (so gaps read as shadow, never as a hole or seam). Hairline broken into fine wispy
+     cards; swept locks flow back into the French plait and the thick braid (braid can stay geometry but with strand texture).
+     Tendrils = thin alpha cards resting ON the cheek in front of the ears. Alpha-test (not blend) to keep sorting/overdraw
+     sane; check shadows. Stay within the 30k-tri budget (validate) and report the S1 GPU cost before/after on ≈1650 Ti.
+  2. SUN-DISC CIRCLET: the spec's sun disc is missing (a wire with a bead). Add a visible rayed gold sun disc medallion at the
+     brow that reads at the in-game face camera and as a bright gold point at game camera.
+  3. FACE APPEAL: close the mouth (lips together or barely parted, no dark under-lip slit), soften the brow/jaw heaviness and
+     reduce the startled exposed-iris look (upper lid slightly lower over the iris); smooth the pinched neck/throat crease and
+     abrupt collarbone dip.
+  4. GAME CAMERA: the head is an "orange blob" at play distance — the hair mass needs value structure (darker underside, sheen
+     on top) and the plait/braid must separate from her back (rim or value step).
+  5. Select crop shows a bright fringe around her silhouette edges — find and fix (alpha/rim/outline artefact).
+Dawn's material belongs to the weapons builder (running in parallel — do not edit weapon files). Blender allowed (2 shared slots).
+Evidence: face front/3-4/profile + 2x head crops, in-game face camera, game-camera idle + attack stills, select crop, and an
+r9 vs r10 side-by-side of the hair. Report refs_used / refs_wanted.
+progress: --item hero-seraphine --status building --iter 10 → critic at the end. Write "## Wave C2 r3 (iter 10)" in your notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

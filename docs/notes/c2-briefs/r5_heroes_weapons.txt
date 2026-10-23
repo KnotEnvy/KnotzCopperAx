@@ -1,0 +1,32 @@
+You are the Heroes & Animation team (Claude Fable 5.1, high) on KnotzCopperAx — weapons builder. Item: hero-weapons, iter 5.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off"), your notes (docs/notes/hero-weapons.md C2 r1–r4) and the r4 board
+verdicts progress/qa/board-c2/hero-weapons-r4/seat-*.json + evidence (stage1-*/frame_*.png, crop-*-2x.png,
+seat-opus/sheet_*_20-59.png, seat-opus/*_4x.png) first.
+Refs: docs/refs/c2/heroes/hero_weapons_closeups.png, hero_weapons_in_hand.png and NEW hero_weapon_materials.png (being
+generated now — each weapon in key light AND in shadow; the copper ax stays copper in shadow).
+
+Board C2 r4 = 6.42 FAIL (Opus 6.5 / Sol 6.42 / Muse 6.0), up from 5.83 — the scale-up WORKED: weapons now read by outline at the
+game camera, horns clear the fist, single fuller, no banding, Gorrim's trail on the bit. Keep all of that. The unanimous new gap
+is MATERIAL: nothing reads as metal in play.
+  1. COPPER AX (all three seats' largest gap — it is the title relic): copper appears only when the flat face points at the key
+     light; turned or in shadow it falls to grey-blue/teal or a dark brown slab merging with enemy trousers. Give it a copper
+     metal response that holds at every angle: copper-tinted specular/fresnel (grazing angles stay orange-copper), a warm
+     env/rim term so shadow sides are dark red-brown copper not grey, a bright pinkish-orange specular edge along the bit,
+     darker patina in cavities; runes stay teal but are not what carries the read. Acceptance: in every frame of a stage-1
+     light-light-heavy run (incl. frames 38–46) the head reads orange-copper with a bright bit edge, and the head silhouette is
+     legible at native 1600x900 (Muse: ~30–40 px sliver, haft lost against the ground — give the haft a lighter wrap value or
+     rim so it separates).
+  2. GRUDGEBRAND: saturated icy blue-white reads as plastic/lightsaber against the warm grade. Make it WORN STEEL: warm-grey
+     neutral flat with low-frequency value variation and scratches, dark fuller, a narrow bright polished edge bevel that
+     catches the light; clean up the stepped/wavy edge outline (smooth the edge silhouette). Guard horns must still read beside
+     the hands in play (rim highlight).
+  3. DAWN & DUSK: Dawn reads as a matte ochre wooden paddle — make it metallic gold (dark gold flat, bright gold bevel,
+     white-hot edge highlight, metalness high, roughness low-mid); Dusk violet steel with a lighter bevel highlight. Remove the
+     remaining edge-on transition frames if a small extra wrist roll does it. Sol notes they read as thick straight blades —
+     add a visible sabre curve if it doesn't break the anchors.
+  4. SELECT SCREEN: same materials there (no cream cardboard Grudgebrand, no white-rimmed salmon ax faces).
+Re-run weapon_anchors.mjs / death_stab_tip.mjs if any geometry changes. Perf: S1 combat ≈1650 Ti before/after (0 new programs
+ideally — reuse the hero weapon material). Evidence (pack lesson): per hero UNFLASHED swing frames + contact frames at native and
+2x, a 12-frame Gorrim strip showing copper at every angle, select screen, and an r4 vs r5 side-by-side. Report refs_used.
+progress: --item hero-weapons --status building --iter 5 → critic at the end. Write "## Wave C2 r5" in your notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

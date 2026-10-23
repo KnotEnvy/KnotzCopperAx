@@ -1,0 +1,39 @@
+{
+ "seat": "astra",
+ "item": "magic-vfx",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.8,
+  "lighting_render": 7.2,
+  "readability": 7.8,
+  "juice_feel": 7.2,
+  "fidelity_to_brief": 7.7,
+  "innovation": 6.8
+ },
+ "avg": 7.25,
+ "blind_tiles": {
+  "A": {
+   "score": 6.8,
+   "note": "ours"
+  },
+  "B": {
+   "score": 8.5,
+   "note": "Absolum"
+  },
+  "C": {
+   "score": 9.0,
+   "note": "Smite 2"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "L2 columns read as assemblies of long flat polygon plates rather than fractured basalt: oversized uninterrupted faces ending in straight diagonal cuts and blade-like crowns; wider lit cavities expose the construction. Break major faces and crowns into irregular offset rock masses with chipped thickness and smaller fracture detail; must read as broken stone at game camera without relying on brighter seams.",
+ "secondary_notes": [
+  "Credit: wide openings, overlapping edges, warm falloff on neighbours; boss keeps dark basalt. Brann's orange flattened shading weakens integration.",
+  "Final collapse rows = large dark slab heaps, little dust volume.",
+  "L3 flat cut-in; L4 stacked rounded wrist forms; quake not verifiable."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/magic-vfx-r11/crop-crown.png"
+ ]
+}

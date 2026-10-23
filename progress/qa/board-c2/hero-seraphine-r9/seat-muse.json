@@ -1,0 +1,39 @@
+{
+ "seat": "muse",
+ "item": "hero-seraphine",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 8,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 5
+ },
+ "avg": 6.17,
+ "blind_tiles": {
+  "A": {
+   "score": 4,
+   "note": "Golden Axe"
+  },
+  "B": {
+   "score": 9,
+   "note": "modern lineup"
+  },
+  "C": {
+   "score": 6,
+   "note": "ours"
+  }
+ },
+ "blind_result": "ours above A, below B",
+ "largest_gap": "Hair still a solid helmet shell: seam/crack across the crown, strand detail painted bump with no separating shadow gaps, temple tendrils flat stiff ribbons floating off the cheek. Fixed: overlapping sculpted locks with real parting gaps and shadow, hairline broken into fine strands/cards, tendrils with thickness lying against the skin.",
+ "secondary_notes": [
+  "Sun-disc circlet missing - thin gold band with a small bead.",
+  "Neck/throat pinched crease, abrupt collarbone dip; waxy flat skin.",
+  "Mouth slightly open with dark under-lip shadow - slack-jawed at close cameras."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hero-seraphine-r9/crops/face34_head_2x.png"
+ ]
+}

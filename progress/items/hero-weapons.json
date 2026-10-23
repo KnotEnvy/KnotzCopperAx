@@ -4,9 +4,9 @@
   "wave": "C2",
   "status": "critic",
   "iter": 4,
-  "score": 5.83,
+  "score": 6.42,
   "verdict": "FAIL",
-  "gap": "Board C2 r3 (Astra 6.42 / Opus 5.83 / Muse 5.0; flat 6.0/6.0/5.83): the select screen now reads (horns, Dawn/Dusk, square-faced Ax) and the Ax reads copper; in PLAY the weapons are still too small/thin at the game camera. Gaps: Grudgebrand horns tan ~10 px curls only visible at 4x, overlap the wrist; diagonal barber-pole banding on the blade; Dawn matte bronze/olive (cream on select) and turns EDGE-ON to a 1-2 px line in the swing; Gorrim's blue trail streaks off the top of the haft while the head swings the other way (still not on the bit edge); copper faces flat salmon.",
+  "gap": "Board C2 r4 (Opus 6.5 / Sol 6.42 / Muse 6.0; 5.83 -> 6.42): scale-up credited, weapons read by outline in play. Unanimous: nothing reads as METAL - Copper Ax goes grey-blue/brown in shadow and edge-on (copper only face-on to key), Grudgebrand icy blue-white plastic/lightsaber with stepped edge, Dawn matte ochre wooden paddle, Dusk flat lavender; select materials flat",
   "note": "C2 r4: visual scale-up (Grudgebrand tip 1.065→1.265, sabres 0.796→0.936, ax bit reach 0.285→0.36; nodes/hit boxes unchanged); Dawn flats to the camera through every cut (0.32→0.95 flat-to-camera), dark-face/gold-bevel Dawn; near-black 2x horns clear of the fist + single-fuller slab; Gorrim trail now reaches the bit at contact (hitstop sample; 0.46 m→4 px); copper value gradient; S1 combat 7.76 ms, 0 new cost",
   "shots": [
     "progress/shots/hero-weapons/c2r4/rel-select/shot.png",
@@ -52,9 +52,17 @@
       "verdict": "FAIL",
       "gap": "Board C2 r3 (Astra 6.42 / Opus 5.83 / Muse 5.0; flat 6.0/6.0/5.83): the select screen now reads (horns, Dawn/Dusk, square-faced Ax) and the Ax reads copper; in PLAY the weapons are still too small/thin at the game camera. Gaps: Grudgebrand horns tan ~10 px curls only visible at 4x, overlap the wrist; diagonal barber-pole banding on the blade; Dawn matte bronze/olive (cream on select) and turns EDGE-ON to a 1-2 px line in the swing; Gorrim's blue trail streaks off the top of the haft while the head swings the other way (still not on the bit edge); copper faces flat salmon.",
       "shot": "progress/shots/hero-weapons/c2r3/rel-select2/shot.png"
+    },
+    {
+      "t": "2026-10-23T12:06:49.237Z",
+      "iter": 4,
+      "score": 6.42,
+      "verdict": "FAIL",
+      "gap": "Board C2 r4 (Opus 6.5 / Sol 6.42 / Muse 6.0; 5.83 -> 6.42): scale-up credited, weapons read by outline in play. Unanimous: nothing reads as METAL - Copper Ax goes grey-blue/brown in shadow and edge-on (copper only face-on to key), Grudgebrand icy blue-white plastic/lightsaber with stepped edge, Dawn matte ochre wooden paddle, Dusk flat lavender; select materials flat",
+      "shot": "progress/shots/hero-weapons/c2r4/rel-select/shot.png"
     }
   ],
   "created": "2026-10-23T03:32:50.490Z",
   "owner": "Heroes & Animation",
-  "updated": "2026-10-23T08:42:31.258Z"
+  "updated": "2026-10-23T12:06:49.237Z"
 }

@@ -1,0 +1,35 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, high) on KnotzCopperAx — earth spell builder. Item: magic-vfx, iter 12.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off"), your notes (C2 r10/r11) and the r11 board verdicts
+progress/qa/board-c2/magic-vfx-r11/seat-*.json + evidence (crop-seam-face.png, crop-crown.png, stage1-1p/hold.png,
+stage1-1p/crumble.png, boss/hold.png, tiers/L1-L4_peak_2x2.png, seat-opus/*.png) first.
+Refs: docs/refs/c2/vfx/earth_stone_pillars.png and NEW docs/refs/c2/vfx/earth_basalt_fracture_closeup.png (being generated
+now — if not there when you start, check again before modelling; the target is jagged magma channels climbing the WHOLE shaft
+on columns built from irregular offset chunks).
+
+Board C2 r11 = 6.67 FAIL (Astra 7.25 / Muse 6.5 / Opus 6.42) — still rising slowly (6.25 → 6.33 → 6.5 → 6.67). Credited: the
+wide recessed seams WITH spill at the column bases, dark basalt under the boss, overlapping edges. But all three seats say the
+fix only landed at the foot: the upper 2/3 of each shaft and the crowns are still broad flat polygon PLATES with thin straight
+1–3 px pinstripe seams along facet edges and blade-like diagonal crowns ("black slab with red pinstripes"; "assemblies of long
+flat plates, not fractured basalt"). Four rounds of tuning the Voronoi slab set have plateaued — CHANGE THE CONSTRUCTION:
+  1. NEW COLUMN ASSETS: in Blender, build 3–4 hero column variants as SCULPTED basalt (not flat-faced Voronoi cells): stacked
+     irregular offset rock masses with chipped thick edges, hexagonal-ish basalt jointing broken up, small fracture detail
+     (displace/multires → bake normal + AO + cavity onto a game mesh; keep tris sane, instanced). Broken jagged crowns (no
+     clean diagonal cut). Silhouette must read as broken stone at 1600x900 WITHOUT relying on seam light.
+  2. MAGMA CHANNELS UP THE WHOLE SHAFT: 2–3 jagged fracture channels per visible face, varying 6–14 px wide at game camera,
+     climbing at least halfway up and into the crown, pinching off and branching; each a dark recessed channel (geometry
+     notch or parallax/normal depth) with a white-yellow hot core → orange → dull red at the ends, and warm spill onto both
+     neighbouring faces (baked "crack proximity" mask → emissive bounce). No long straight segment over ~1/3 of a shaft.
+     Test: a 0.5x thumbnail reads "cracked magma basalt".
+  3. BOSS READ: under the boss light the pillars must still read as pillars with magma light (boss/hold.png: one dark column
+     hidden behind the captain, no glow). Keep sparse placement but ensure at least one column clear of the boss silhouette and
+     the seam emissive survives the boss grade.
+  4. COLLAPSE: chunks keep cooling ember glow on fracture faces (hot → red → dark over ~0.6 s), smaller pieces mixed in, a
+     DENSE dust plume (fireLib smoke) — no unlit "crumpled paper" heaps.
+  5. TIERS: L4 = a readable colossal STONE FIST (knuckles, fingers curled, thumb, rock material with the same magma channels),
+     planted on the ground with a quake (camera shake + dust ring + darken); L3 boulders chunky sculpted rock, not smooth
+     floating blobs; L3 cut-in less flat if time.
+Keep canon damage, launches, perf (hold ≈ 7.5 ms ≈1650 Ti, overdraw ≤ 3; report before/after). Blender allowed (2 shared slots).
+Evidence: stage-1 1P + 2P holds, boss hold, 33 ms cast strip incl. breach + collapse, peak-tick tier sheet, 2x crown/shaft/collapse
+crops, a 0.5x thumbnail, and a "board gap → fixed" panel. Report refs_used / refs_wanted.
+progress: --item magic-vfx --status building --iter 12 → critic at the end. Write "## Wave C2 r12" in your notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

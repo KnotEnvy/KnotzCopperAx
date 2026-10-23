@@ -1,0 +1,22 @@
+{
+  "item": "hero-seraphine",
+  "round": 9,
+  "images": [
+    {"path": "progress/qa/board-c2/hero-seraphine-r9/blind/blind.png", "what": "Blind pair: tile A/B/C in random order; one tile is the in-game stage-1 game-camera frame (HUD cropped), two tiles are references (modern hero lineup, Golden Axe select player). Key not opened."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r9/crops/face34_head_2x.png", "what": "2x nearest crop of the head from the showcase face camera, yaw 35, 1600x900 (crop box 620,290,340,350)."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r9/face_front/shot.png", "what": "Showcase face camera, yaw 0 (front), 1600x900, warm 600 ms, Seraphine idle."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r9/face_profile/shot.png", "what": "Showcase face camera, yaw 90 (profile), 1600x900, warm 600 ms, Seraphine idle."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r9/ingame_face/face_34.png", "what": "In-game stage 1 (p1=seraphine), 2.6 m 3/4 face camera, wave removed, hero idle; capture scenario progress/tmp/c2r1/ingame_face.mjs."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r9/stage_attack/sheet.png", "what": "In-game stage 1 game camera, warm 8000 ms, 60 frames at 33 ms: light-attack presses on one training dummy, contact sheet (12 tiles, HUD visible)."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r9/crops/select_seraphine_2x.png", "what": "2x nearest crop of the Seraphine tile from the select screen frame 0 (crop box 700,180,200,300)."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r9/stage_idle/sheet.png", "what": "In-game stage 1 game camera, warm 8000 ms, Seraphine idle, 60 frames at 33 ms, contact sheet (12 tiles, HUD visible)."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/hero-seraphine-r9/stage_idle/clip.mp4", "clipcheck": "freeze 0 · spike 4 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/hero-seraphine-r9/stage_attack/clip.mp4", "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/hero-seraphine-r9/select/clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"}
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json"
+}

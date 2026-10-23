@@ -12,9 +12,7 @@
   "pilot": "ok: image_gen__imagegen, 1312x1199, ~1 min; pilot drew a male viper -> _rejected (DESIGN says Viper Maiden)"
  },
  "running": {
-  "c2-pack-vfx-hitfx-r11": "pack runner",
   "c2-pack-bosses-r12": "pack runner",
-  "c2-pack-enemies-art-1-r7": "pack runner",
   "c2-pack-enemies-ai-r11": "pack runner",
   "c2-r2-viper": "Opus high enemies-art-3 i6",
   "c2-r1-viper-anim": "Fable high viper anim clips",
@@ -31,7 +29,13 @@
   "c2-board-hero-seraphine-r9-sol": "board seat",
   "c2-board-hero-seraphine-r9-muse": "board seat",
   "c2-commit-stage1r12": "Haiku committer",
-  "c2-r5-stage1": "Astra high lookdev-stage1 i13"
+  "c2-r5-stage1": "Astra high lookdev-stage1 i13",
+  "c2-board-vfx-hitfx-r11-opus": "board seat",
+  "c2-board-vfx-hitfx-r11-astra": "board seat",
+  "c2-board-vfx-hitfx-r11-muse": "board seat",
+  "c2-board-enemies-art-1-r7-fable": "board seat",
+  "c2-board-enemies-art-1-r7-sol": "board seat",
+  "c2-board-enemies-art-1-r7-muse": "board seat"
  },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
@@ -134,7 +138,9 @@
   "c2-pack-magic-vfx-r11": "pack ok (8 img, 2 clips, blind md5 checked)",
   "c2-pack-hero-weapons-r4": "pack ok (8 img, 3 clips); runner loaded key.json via require (contents not read) - critics unaffected",
   "c2-pack-ui-flow-r12": "pack ok (8 img, 0 clips: only clip shared blind frame; flow 51/51)",
-  "c2-pack-hero-seraphine-r9": "pack ok (8 img, 3 clips); orchestrator look: face much better, hair cap strip artifacts"
+  "c2-pack-hero-seraphine-r9": "pack ok (8 img, 3 clips); orchestrator look: face much better, hair cap strip artifacts",
+  "c2-pack-vfx-hitfx-r11": "pack ok (8 img, 1 clip 25 frames; warm-300 banner captures superseded)",
+  "c2-pack-enemies-art-1-r7": "pack ok (8 img, 1 clip)"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached; harness background jobs die at 30 min)",

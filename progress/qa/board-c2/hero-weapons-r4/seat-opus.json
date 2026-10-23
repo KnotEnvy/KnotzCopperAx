@@ -1,0 +1,39 @@
+{
+ "seat": "opus",
+ "item": "hero-weapons",
+ "round": 4,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.5,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Smite lineup"
+  },
+  "B": {
+   "score": 6,
+   "note": "ours: big pale blade, flat icy, no metal response"
+  },
+  "C": {
+   "score": 9,
+   "note": "SoR4"
+  }
+ },
+ "blind_result": "ours (B) below both",
+ "largest_gap": "Weapons now read by outline at game camera, but none reads as METAL. Worst: the Copper Ax head reads pale blue-grey + teal in play; copper appears only when the flat face points at camera and key light, otherwise cool grey. Fix: warm-tinted metallic response that holds in shadow (warm env/rim term, copper-tinted specular/fresnel so grazing angles stay orange-copper). Fixed: head reads orange-copper with a bright specular bit edge in every frame of a light-light-heavy run.",
+ "secondary_notes": [
+  "Grudgebrand big and clear, dark horns clear of fist, single fuller, no banding - but saturated icy blue-white with stepped wavy edge outline: plastic/lightsaber vs the warm grade, not worn steel.",
+  "Dawn broad and face-on but matte ochre/tan (wooden paddle), no gold highlight; Dusk flat lavender no bevel highlight; both go edge-on in a couple of transition frames.",
+  "Select: silhouettes read; materials flat (cream cardboard Grudgebrand, white-rimmed salmon ax faces)."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hero-weapons-r4/seat-opus/sheet_gorrim_20-59.png"
+ ]
+}

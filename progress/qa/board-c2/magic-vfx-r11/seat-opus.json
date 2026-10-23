@@ -1,0 +1,40 @@
+{
+ "seat": "opus",
+ "item": "magic-vfx",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6.5,
+  "readability": 6.5,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 6.5,
+  "innovation": 6.5
+ },
+ "avg": 6.42,
+ "blind_tiles": {
+  "A": {
+   "score": 6.0,
+   "note": "ours: black slabs with a few glowing slits"
+  },
+  "B": {
+   "score": 8.5,
+   "note": "Absolum beam"
+  },
+  "C": {
+   "score": 8.5,
+   "note": "Smite 2 lightning"
+  }
+ },
+ "blind_result": "ours (A) below both",
+ "largest_gap": "Across the column bodies the magma seams are still thin 1-3 px red outline lines tracing facet edges; crown upper half near-black facets with almost no seam light. Only one wide recessed hot seam per column at its foot. Fixed: on each column face at game camera, 2-3 jagged fracture channels of varying width (6-14 px at 1600x900) climb at least halfway up the shaft and into the crown, dark chipped lips offset in depth, hot core grading to dull red, orange bloom spilling onto neighbouring facets; a 0.5x thumbnail reads 'cracked magma basalt' not 'black slab with red pinstripes'.",
+ "secondary_notes": [
+  "Boss grade: spell barely reads as pillars (dust, sparks, chips); the one dark column hides behind the gold captain with no seam glow.",
+  "Collapse = big unlit black crumpled-paper chunks, little dust; want cooling ember glow, smaller pieces, denser dust plume.",
+  "L4 reads as a dark ribbed barrel/bell, no fingers/thumb/stone grain, no quake; L3 cut-in still a flat beige card."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/magic-vfx-r11/crop-seam-face.png",
+  "progress/qa/board-c2/magic-vfx-r11/boss/hold.png"
+ ]
+}

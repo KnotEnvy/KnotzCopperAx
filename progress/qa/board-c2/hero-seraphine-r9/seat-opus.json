@@ -1,0 +1,40 @@
+{
+ "seat": "opus",
+ "item": "hero-seraphine",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5,
+  "lighting_render": 6,
+  "readability": 6,
+  "juice_feel": 5,
+  "fidelity_to_brief": 6,
+  "innovation": 5
+ },
+ "avg": 5.5,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "Golden Axe"
+  },
+  "B": {
+   "score": 9,
+   "note": "modern lineup"
+  },
+  "C": {
+   "score": 5,
+   "note": "ours: tiny low-contrast hero, orange blob head"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Hair still a solid sculpted shell: crown/left temple torn-paper panel edges with dark gaps, low-res stripe texture, flat ribbon tendrils; profile = ribbed swim cap with rope braid. Fixed: layered alpha-tested hair cards (strand texture, tapered alpha tips, anisotropic sheen) over a darker scalp base, tendrils as thin alpha cards on the cheek; 3/4 and profile show a broken wispy hairline with no gaps or shell edges; at game camera plait and braid separate from her back.",
+ "secondary_notes": [
+  "Sun-disc circlet = thin wire + small bead; needs a visible rayed gold sun disc at the brow.",
+  "Dawn sabre matte cream/wooden plank, blocky notched edge.",
+  "Face appeal: heavy brow/jaw, deadpan or snarling mouth; bright fringe around silhouette on select."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hero-seraphine-r9/crops/face34_head_2x.png",
+  "progress/qa/board-c2/hero-seraphine-r9/face_profile/shot.png"
+ ]
+}

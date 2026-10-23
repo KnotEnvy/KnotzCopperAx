@@ -1,0 +1,11 @@
+C2: boards for earth r11 (6.67), weapons r4 (6.42) and Seraphine r9 (6.0); next-round briefs
+
+- magic-vfx r11: 6.67 FAIL (astra 7.25 / muse 6.5 / opus 6.42). Wide base seams and spill credited; the upper shafts are
+  still flat plates with pinstripe seams, so r12 rebuilds the columns as sculpted basalt with magma channels up the shaft.
+- hero-weapons r4: 6.42 FAIL (opus 6.5 / sol 6.42 / muse 6.0), up from 5.83. The scale-up worked; r5 targets metal
+  materials (copper that holds in shadow, worn steel, gold Dawn).
+- hero-seraphine r9: 6.0 FAIL (sol 6.5 / muse 6.17 / opus 5.5), up from 5.75. The base-mesh face is credited; r10
+  replaces the sculpted hair shell with alpha hair cards and adds the sun-disc circlet.
+- Board notes for hitfx r11 and marauders r7; builder briefs r5_earth, r5_heroes_weapons, r3_heroes_seraphine.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

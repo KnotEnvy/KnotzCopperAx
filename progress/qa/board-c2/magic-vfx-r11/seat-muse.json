@@ -1,0 +1,40 @@
+{
+ "seat": "muse",
+ "item": "magic-vfx",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.5,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "ours"
+  },
+  "B": {
+   "score": 8,
+   "note": "Absolum"
+  },
+  "C": {
+   "score": 9,
+   "note": "Smite2"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Upper two-thirds of tall L2 columns still narrow uniform straight dark grooves on broad flat planar faces and crowns, no recess depth/falloff/spill; only the bases got wide recessed seams with spill. Fixed: every visible seam varies in width, sits in a dark recessed channel with hot core falloff and orange spill on both adjacent faces; no straight unbroken segment longer than ~1/3 of a shaft.",
+ "secondary_notes": [
+  "Boss frame: near-black navy slabs, almost no magma read, vanish behind knights.",
+  "L3 smooth round floating boulder blobs + flat cut-in card.",
+  "L4 fused smooth mitten floating above ground, no articulation, no quake/shock ring at peak."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/magic-vfx-r11/crop-crown.png",
+  "progress/qa/board-c2/magic-vfx-r11/boss/hold.png"
+ ]
+}
