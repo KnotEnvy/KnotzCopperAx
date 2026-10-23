@@ -1,0 +1,14 @@
+Commit task (follow /home/knotz2/code/KnotzCopperAx/docs/notes/c2-briefs/committer.md exactly — the message file's trailer is used UNMODIFIED).
+Message file: docs/notes/c2-briefs/commit_c2_ai11.txt
+INCLUDE (git add -A -- these paths only):
+  docs/notes/c2-briefs
+  docs/notes/c2_tasks.json
+  docs/refs/c2/heroes/seraphine_hair_circlet.png
+  docs/refs/c2/heroes/seraphine_hair_circlet.prompt.txt
+  docs/refs/c2/heroes/hero_weapon_materials.png
+  docs/refs/c2/heroes/hero_weapon_materials.prompt.txt
+  docs/refs/c2/vfx/earth_basalt_fracture_closeup.png
+  docs/refs/c2/vfx/earth_basalt_fracture_closeup.prompt.txt
+  progress/items/enemies-ai.json
+  progress/qa/board-c2/enemies-ai-r11
+EXCLUDE: everything else (live builders and boards).

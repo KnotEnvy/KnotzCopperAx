@@ -1,0 +1,31 @@
+You are the Combat, AI & Bosses team (Claude Opus 5.5, high) on KnotzCopperAx — crowd AI builder. Item: enemies-ai, iter 12.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" — your notes were wiped by someone's checkout last round), your
+notes (docs/notes/enemies-ai.md C2 r1) and the r11 board verdicts progress/qa/board-c2/enemies-ai-r11/seat-*.json + evidence
+(probe/*/ai_stage.json, clips/*/sheet.png, seat-fable/s1_2p_long_six.png, seat-fable/s2_2p_long_six.png) first.
+
+Board C2 r11 = 6.33 FAIL (Sol 6.67 / Muse 6.5 / Fable 6.17). Credited: enemy-enemy overlap 0 % (ee08) and one-row stacking
+< 1.4 % — depth use is real now. All three seats: the round's headline claims do NOT hold in real 2P stage play. Fix, in order:
+  1. EDGE COLLAPSE (Fable's largest gap): in 2P the brawl collapses onto the LEFT frame edge within ~1 s; foes take the slot
+     beyond the pinned heroes and are fought half or wholly off-screen ("5 HITS" on a foe clipped at x 0–40). Your probe says
+     outerClipped 0 on stage 1 because it scores ATTACKERS only. Fix in the crowd director: veto ANY slot (attack, wait,
+     circle, knockback landing if steerable) whose body centre would fall within ~90 px of the frame edge on a pinned hero's
+     outer side; route that foe to the inner side. Also find WHY both heroes drift to the left edge (camera lock/scroll rule,
+     spawn side, bot follow?) and keep fights near screen centre.
+  2. SKELETONS (Sol): all 7 of the 34 stage-2 2P outer-side attacks are skeleton slashes/thrusts — the visibility/inward-side
+     eligibility gate is not applied to the skeleton attack paths or combo continuations. Apply it to every attack entry
+     point (all enemy types, combos, lunges, jump attacks).
+  3. CO-OP HERO STACKING: Seraphine lands on Brann, Brann stands on Gorrim. Add a hero-hero screen-space floor (bot steering;
+     a soft separation push for human players if it doesn't fight input) and a hero-hero overlap metric.
+  4. TIME TO FIRST ATTACK: maxLatFirst 12.3–12.6 s (stage 1), one stage-2 marauder visible 19.8 s never attacking; a foe paces
+     mid-screen for a whole 6 s clip. Your idle cap bounds strict idle, not time-to-first-attack — cap first-attack latency
+     at ≤ 6 s after a foe is on screen (token/priority), and make waiters circle both flanks (flank.one2 is 85.7 % one-flank on
+     stage 2).
+  5. Enemy-hero proximity < 0.6 m: 8.85 % (S1 2P) / 7.21 % (S2 2P) — bring under 3 %.
+PROBE: extend tools/scenarios ai_stage with 'anyFoeClipped' (frame % with ANY foe in any state within 90 px of an edge or beyond),
+hero-hero overlap, time-to-first-attack per foe, and per-type outer attacks. Run REPEATED probes: stage 1 + 2, 1P + 2P, at least
+2 seeds each, and the skeleton screen of stage 2 specifically (a seat could not reach it with --warm; give the runner a direct
+URL/scenario for it). Then re-run the softlock gate (strict 1P + full 1P + 2P, 0 softlocks) before calling it done.
+Evidence: 2P 6 s fight clips (stage 1 screen 0, stage 2 skeleton screen) with every struck foe inside the frame, the probe table
+before/after, a "board gap → fixed" panel. Perf unchanged (report). progress: --item enemies-ai --status building --iter 12 →
+critic at the end. Write "## Wave C2 r2 (iter 12)" in your notes. Do not commit. Kill every process you started. End with the json
+block from the shared brief.

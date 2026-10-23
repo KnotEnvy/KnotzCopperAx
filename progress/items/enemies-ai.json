@@ -4,9 +4,9 @@
   "wave": "B",
   "status": "critic",
   "iter": 11,
-  "score": 6.58,
+  "score": 6.33,
   "verdict": "FAIL",
-  "gap": "Board C1 r10 (Fable 6.25 / Sol 6.83 / Muse 6.67): depth use much better (one-row 27->5.5%). Co-op standing bodies still merge, incl. while walking/circling; attackers stand on top of their hero (hold ~0.6 m offset). In real stage mode a hero pinned at the frame edge is still attacked from the outer side, half off-screen (claim held only in the showcase). One foe visible 10 s before attacking; solo waiters line up on one flank.",
+  "gap": "Board C2 r11 (Sol 6.67 / Muse 6.5 / Fable 6.17; C1 6.58): ee08 0% and depth credited. 2P brawl collapses onto the left edge, foes fought half/fully off-screen (probe counts attackers only); s2 2P 7/34 outer attacks all skeletons; co-op heroes stack; time-to-first-attack 12-20 s; one-flank waiters 85.7%",
   "note": "C2r1: hard screen-space body floor + strike veto + idle cap: stage 1/2 1P+2P foe overlap 0-0.1%, on-hero row <=1.4%, pinned-outer 0-1 (2P S2: 7/8 near edge), act idle <=5 s",
   "shots": [
     "progress/shots/enemies-ai/c2r1/coop/frame_0060.png",
@@ -127,8 +127,24 @@
       "verdict": "FAIL",
       "gap": "Board C1 r10 (Fable 6.25 / Sol 6.83 / Muse 6.67): depth use much better (one-row 27->5.5%). Co-op standing bodies still merge, incl. while walking/circling; attackers stand on top of their hero (hold ~0.6 m offset). In real stage mode a hero pinned at the frame edge is still attacked from the outer side, half off-screen (claim held only in the showcase). One foe visible 10 s before attacking; solo waiters line up on one flank.",
       "shot": "progress/shots/enemies-ai/c1r10/coop/frame_0025.png"
+    },
+    {
+      "t": "2026-10-23T12:20:05.946Z",
+      "iter": 11,
+      "score": 6.5,
+      "verdict": "FAIL",
+      "gap": "Board C2 r11 (Sol 6.67 / Muse 6.5 / Fable 6.17; C1 6.58): ee08 0% and depth credited. 2P brawl collapses onto the left edge, foes fought half/fully off-screen (probe counts attackers only); s2 2P 7/34 outer attacks all skeletons; co-op heroes stack; time-to-first-attack 12-20 s; one-flank waiters 85.7%",
+      "shot": "progress/shots/enemies-ai/c2r1/coop/frame_0060.png"
+    },
+    {
+      "t": "2026-10-23T12:20:23.863Z",
+      "iter": 11,
+      "score": 6.33,
+      "verdict": "FAIL",
+      "gap": "Board C2 r11 (Sol 6.67 / Muse 6.5 / Fable 6.17; C1 6.58): ee08 0% and depth credited. 2P brawl collapses onto the left edge, foes fought half/fully off-screen (probe counts attackers only); s2 2P 7/34 outer attacks all skeletons; co-op heroes stack; time-to-first-attack 12-20 s; one-flank waiters 85.7%",
+      "shot": "progress/shots/enemies-ai/c2r1/coop/frame_0060.png"
     }
   ],
   "created": "2026-09-25T14:32:30.297Z",
-  "updated": "2026-10-23T06:08:38.465Z"
+  "updated": "2026-10-23T12:20:23.863Z"
 }

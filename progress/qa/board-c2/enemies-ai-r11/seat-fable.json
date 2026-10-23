@@ -1,0 +1,40 @@
+{
+ "seat": "fable",
+ "item": "enemies-ai",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 6,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 6
+ },
+ "avg": 6.17,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "ours: thin crowd pressure, wide empty floor"
+  },
+  "B": {
+   "score": 9,
+   "note": "SoR4"
+  },
+  "C": {
+   "score": 8,
+   "note": "DDG"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "In 2P stage play the brawl collapses onto the left frame edge within ~1 s and foes occupy the outer-side slot beyond the pinned heroes, fought half or wholly off-screen ('5 HITS' on a foe clipped at x 0-40). The probe reports outerClipped 0 on stage 1 because it only scores ATTACKERS, missing struck/circling foes in the clipped zone. Fixed: the crowd director vetoes any slot (attack, wait or circle) whose body centre would fall within ~90 px of the frame edge on a pinned hero's outer side and routes that foe inward; ai_stage adds an 'anyFoeClipped' frame % covering every foe state; a fresh 6 s 2P capture shows every struck foe fully inside the frame.",
+ "secondary_notes": [
+  "Co-op heroes still merge (Seraphine lands on Brann, Brann on Gorrim) - add a hero-hero screen-space floor and a hero-hero overlap metric.",
+  "Idle waiter unchanged: a marauder paces mid-screen whole clips; maxLatFirst 12.3-12.6 s on stage 1 - idle cap bounds strict idle, not time-to-first-attack.",
+  "Stage 2 2P: 7/34 outer-side attacks, all skeleton slashes/thrusts; solo waiters one flank 85.7% (flank.one2). Credit: ee08 0%, ehRow06 <1.4%."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/enemies-ai-r11/seat-fable/s2_2p_long_six.png",
+  "progress/qa/board-c2/enemies-ai-r11/seat-fable/s1_2p_long_six.png"
+ ]
+}

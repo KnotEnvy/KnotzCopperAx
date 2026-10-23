@@ -1,0 +1,39 @@
+{
+ "seat": "sol",
+ "item": "enemies-ai",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 6.5,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 6.5,
+  "innovation": 6.5
+ },
+ "avg": 6.67,
+ "blind_tiles": {
+  "A": {
+   "score": 6.5,
+   "note": "ours: sparse left-weighted fight, weak threat emphasis"
+  },
+  "B": {
+   "score": 9,
+   "note": "SoR4"
+  },
+  "C": {
+   "score": 8,
+   "note": "DDG"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Screen-edge attack fairness unresolved in real stage play: s2_2p 7 outer-side attacks on pinned heroes of 34, 5 outerClipped; ALL seven offenders are SKELETONS. Apply the visibility + inward-side eligibility gate to every skeleton attack and combo continuation. Fixed = zero outerPinned/outerClipped across repeated stage-2 co-op probes, readable inward approaches before wind-up.",
+ "secondary_notes": [
+  "Fights funnel both heroes into the left margin while the arena stays empty; Gorrim obscured behind Brann and foes.",
+  "Attack offsets credible (0 attacks under 0.6, 0 ee08) but co-op enemy-hero proximity 8.85% / 7.21%.",
+  "Idle cap: s2_1p one marauder visible 19.8 s without attacking, maxStrict 14.32 s."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/enemies-ai-r11/clips/s2_2p_fight/frame_0056.png"
+ ]
+}

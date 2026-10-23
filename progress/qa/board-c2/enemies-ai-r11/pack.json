@@ -1,0 +1,84 @@
+{
+  "item": "enemies-ai",
+  "round": 11,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/enemies-ai-r11/blind/blind.png",
+      "what": "Blind pair: one game-camera frame (stage 1, 2P bots, HUD cropped out, separate capture at warm 15.5 s) placed among two reference frames (refs/modern/sor4_crowd-brawl.jpg, refs/modern/ddg_combo-chain-hits.jpg); tiles lettered at random, key not opened"
+    },
+    {
+      "path": "progress/qa/board-c2/enemies-ai-r11/stills/s1_2p_two-heroes_crowd.png",
+      "what": "Stage 1, 2P bots (Brann + Seraphine), 1600x900, game camera, 2 s into the busy-fight clip (frame 13 of 60 at 33 ms, warm 14 s): foes around both heroes"
+    },
+    {
+      "path": "progress/qa/board-c2/enemies-ai-r11/crops/s1_2p_two-heroes_crowd_2x.png",
+      "what": "2x nearest crop of the stage 1 2P frame above, x 0-720 y 380-700 px: Brann's crowd (two foes beside him, one at the frame edge)"
+    },
+    {
+      "path": "progress/qa/board-c2/enemies-ai-r11/stills/s2_2p_gorrim_crowd.png",
+      "what": "Stage 2, 2P bots (Gorrim + Brann), 1600x900, game camera, frame 16 of the busy-fight clip (33 ms steps, warm 20 s): foes around Gorrim, one foe near the right edge"
+    },
+    {
+      "path": "progress/qa/board-c2/enemies-ai-r11/crops/s2_2p_gorrim_crowd_2x.png",
+      "what": "2x nearest crop of the stage 2 2P frame above, x 60-660 y 380-640 px: Gorrim's crowd (three foes at his left, one attacker in his cleared space)"
+    },
+    {
+      "path": "progress/qa/board-c2/enemies-ai-r11/clips/s1_2p_fight/sheet.png",
+      "what": "Contact sheet, stage 1 2P bots, 60 frames at 33 ms from warm 14 s (every 4th frame shown): busy fight, Brann and Seraphine vs marauders"
+    },
+    {
+      "path": "progress/qa/board-c2/enemies-ai-r11/clips/s2_2p_fight/sheet.png",
+      "what": "Contact sheet, stage 2 2P bots (Gorrim + Brann), 60 frames at 33 ms from warm 20 s (every 4th frame shown): busy fight at the Shellback Crossing"
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/enemies-ai-r11/clips/s1_2p_fight/clip.mp4",
+      "clipcheck": "freeze 0 · spike 6 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/enemies-ai-r11/clips/s2_2p_fight/clip.mp4",
+      "clipcheck": "freeze 0 · spike 6 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "ai_stage stage 1, 1P, 120 s",
+      "path": "progress/qa/board-c2/enemies-ai-r11/probe/s1_1p/ai_stage.json",
+      "headline": "ee08 0 %, eh06 2.84 %, ehRow06 0.67 %, attacks 31 (outerPinned 0, outerClipped 0), offAtkPct 0, idle maxLatFirst 12.6 s / maxStrict 7.1 s / maxAct 2.7 s, heroDmgPerMin 21.4"
+    },
+    {
+      "name": "ai_stage stage 1, 2P, 120 s",
+      "path": "progress/qa/board-c2/enemies-ai-r11/probe/s1_2p/ai_stage.json",
+      "headline": "ee08 0 %, eh06 8.85 %, ehRow06 1.38 %, attacks 27 (outerPinned 0, outerClipped 0), offAtkPct 0, idle maxLatFirst 12.3 s / maxStrict 6.4 s / maxAct 3.9 s, heroDmgPerMin 18.7"
+    },
+    {
+      "name": "ai_stage stage 2, 1P, 120 s",
+      "path": "progress/qa/board-c2/enemies-ai-r11/probe/s2_1p/ai_stage.json",
+      "headline": "ee08 0 %, eh06 1.67 %, ehRow06 0.24 %, attacks 44 (outerPinned 1, outerClipped 1), offAtkPct 0, idle maxLatFirst 8.0 s / maxStrict 14.3 s / maxAct 5.1 s, heroDmgPerMin 31.2"
+    },
+    {
+      "name": "ai_stage stage 2, 2P, 120 s",
+      "path": "progress/qa/board-c2/enemies-ai-r11/probe/s2_2p/ai_stage.json",
+      "headline": "ee08 0 %, eh06 7.21 %, ehRow06 0.63 %, attacks 34 (outerPinned 7, outerClipped 5), offAtkPct 0, idle maxLatFirst 7.0 s / maxStrict 4.1 s / maxAct 3.7 s, heroDmgPerMin 29.7"
+    },
+    {
+      "name": "gate playthrough 1P, strict (pt-1p)",
+      "path": "progress/qa/c2-gate-ai2/pt-1p/playthrough.json",
+      "headline": "result gameover; stage records stage1-5 + bonus1-4 present, softlocks 0 in every stage, errors []"
+    },
+    {
+      "name": "gate playthrough 1P, full (pt-1p-full)",
+      "path": "progress/qa/c2-gate-ai2/pt-1p-full/playthrough.json",
+      "headline": "result complete, softlocks 0 in every stage, errors []"
+    },
+    {
+      "name": "gate playthrough 2P (pt-2p)",
+      "path": "progress/qa/c2-gate-ai2/pt-2p/playthrough.json",
+      "headline": "result complete, softlocks 0 in every stage, errors []"
+    }
+  ],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "All captures fresh at 1600x900 on the RTX 5070 (ANGLE D3D12); every report.json has pageErrors [] and consoleErrors []. Probes ran at 1600x900, not the builder's 800x450 (the probe metrics are normalised, so they are comparable in kind, not bit-identical). Blind source: a separate capture (progress/tmp/enemies-ai-r11-blindsrc/s1_2p_burst, warm 15.5 s, frame 8), not in the pack folder; its HUD crop (y 0-110 removed) was used as ours. Check: region md5 (0,110,1600x790) not equal to any pack PNG; nearest pack frame is clips/s1_2p_fight/frame_0008.png at mean abs diff 3.87/255, a different moment of the same scene (warm 14 s vs 15.5 s), so not a copy. The blind source also came from the same scene type, so the nearest-frame figure is a caveat, not a pass with margin. Clipcheck: all 6 spikes per clip are paired 3-frame groups at 0.43-0.50 s and 1.02-1.09 s (change 3-9x median); the runner did not verify each against a frame, only checked the sheet. The s2_2p probe shows outer-side attacks on a pinned hero: outerPinned 7 and outerClipped 5 of 34 attacks (s2 1P: outerPinned 1, outerClipped 1; s1 runs 0). The pt-1p gate run's result is 'gameover', not 'complete' (softlocks 0 in all its stages). Gate playthroughs are builder-side runs, copied by path, not re-run here."
+}

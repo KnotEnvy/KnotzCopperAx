@@ -1,0 +1,10 @@
+C2: crowd AI r11 board (6.33), approved reference images, crowd AI r12 brief
+
+- enemies-ai r11: 6.33 FAIL (sol 6.67 / muse 6.5 / fable 6.17). Enemy-enemy spacing is credited. In 2P stage play the
+  fight collapses onto the screen edge and foes are fought off-screen; all seven stage-2 outer-side attacks come from
+  skeletons; co-op heroes stack; foes wait 12-20 s before attacking.
+- Approved concept references (GPT-6.1 Sol image generation, reference only): seraphine_hair_circlet,
+  hero_weapon_materials, earth_basalt_fracture_closeup.
+- Brief r2_ai for the r12 crowd AI round.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

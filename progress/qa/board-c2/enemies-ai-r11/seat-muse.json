@@ -1,0 +1,39 @@
+{
+ "seat": "muse",
+ "item": "enemies-ai",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 7
+ },
+ "avg": 6.5,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "ours: sparse muddy brawl, small figures in an empty arena"
+  },
+  "B": {
+   "score": 9,
+   "note": "SoR4"
+  },
+  "C": {
+   "score": 8,
+   "note": "DDG"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Stage 2 2P still attacks a pinned hero from the outer side: 7 of 34 attacks outerPinned (5 outerClipped) vs 0 in stage 1 - headline claim fails in real stage play. Fixed = 0 outerPinned/outerClipped in every stage probe, verified in a 2P stage-2 run.",
+ "secondary_notes": [
+  "Idle cap fails: foes visible 10+ s before first attack (s1_1p 12.6 s, s1_2p 12.3 s; s2_1p one foe strict-idle 14.3 s and never attacks).",
+  "Attackers still on the hero: eh06 8.85% (s1 2P), 7.21% (s2 2P) of enemy-hero ticks under 0.6 m.",
+  "2P brawls thin and one-flanked; long hero-foe separation stretches."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/enemies-ai-r11/probe/s2_2p/ai_stage.json"
+ ]
+}
