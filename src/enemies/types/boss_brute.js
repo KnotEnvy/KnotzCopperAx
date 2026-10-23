@@ -12,7 +12,7 @@ export default {
   ...ogre,
   id: 'boss_brute',
   name: 'Brute Brother',
-  animCharacter: 'ogre',
+  animCharacter: 'boss_brute',   // C2 r1: own idle/walk (anim/clips/boss_brute.js); falls through to the generic set
   asset: 'boss_brute_gor',
   height: 3.1,
   hurtHeight: 3.25,   // C2 r1: hurtbox top over the helm (idle mesh top gor 3.29 / mog 3.13; height × 0.95 was 2.95 / 2.85)

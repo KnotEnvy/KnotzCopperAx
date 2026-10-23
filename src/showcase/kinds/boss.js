@@ -3,6 +3,9 @@
 //   &scene=fight: the boss's own stage (mod.stage) with 2 bot heroes (&p1=brann&p2=gorrim, &p2=none for solo,
 //                 &skill=0.85), the full intro → phases → finale. &skip=1 skips the intro.
 //   &scene=intro: the stage + boss intro only, heroes as puppets (camera/card/HUD check).
+//   &scene=lineup: all five bosses side by side under ONE camera (game-camera elevation), facing screen-right, playing
+//                 &anim (idle | walk, in place). &sil=1 = black-fill silhouettes on white (stance/silhouette test, C2).
+//                 &phase=2 = Morvane's corrupted form. &only=<boss id> keeps one slot (same camera).
 // __KCA.showcase: actor, play(clip), setYaw(deg), clips(), stats() → { hp, maxHp, phase, state, t, alive, heroes }
 import { registries } from '../../core/registries.js';
 
@@ -14,6 +17,7 @@ export default {
     const scene = params.get('scene', 'plinth');
     const mod = registries.bosses.has(id) ? await registries.bosses.load(id) : null;
     const phase = Number(params.get('phase', '1'));
+    if (scene === 'lineup') return lineup(ctx, phase);
     if (!mod) {
       ctx.studio({ plinth: { radius: 2.2 } });
       const a = await ctx.enemy('marauder', { x: 0, z: 0, facing: 1, tier: 'iron', puppet: true });
@@ -75,3 +79,93 @@ export default {
     });
   },
 };
+
+// ------------------------------------------------------------------------------------------- lineup (C2 r1)
+// Same camera for every boss: a long lens from the game camera's elevation (~20° down), bosses facing +X (the way they
+// face a hero standing to their right on screen). Group bosses show one member each (Gor, Patina).
+async function lineup(ctx, phase) {
+  const { params, game } = ctx;
+  const THREE = await import('three');
+  const sil = params.get('sil') === '1';
+  const anim = params.get('anim', 'idle');
+  const only = params.get('only');
+  const scene = game.renderer && game.renderer.scene;
+  const before = new Set();
+  ctx.studio({ plinth: false });
+  if (scene) scene.traverse((o) => before.add(o));
+  const SLOTS = [
+    { id: 'brute_brothers', x: -12.5 },
+    { id: 'captains', x: -6.8 },
+    { id: 'wyrm_rider', x: 0.2 },
+    { id: 'varkhul', x: 7.4 },
+    { id: 'morvane', x: 13.0 },
+  ].filter((s) => !only || s.id === only);
+  const actors = [];
+  const { spawnEnemy } = await import('../../enemies/spawnEnemy.js');
+  const LK = await import('../../enemies/bosses/_look.js');
+  for (const s of SLOTS) {
+    try {
+      if (s.id === 'brute_brothers') {
+        const e = await spawnEnemy(game, 'boss_brute', { x: s.x, z: 0, facing: 1, tier: 'gor' });
+        if (e) { LK.bossLook(e.modelRoot || e.view); LK.bossRim(e.modelRoot || e.view, 1.35); actors.push(e); }
+      } else if (s.id === 'captains') {
+        const e = await spawnEnemy(game, 'boss_captain', { x: s.x, z: 0, facing: 1, tier: 'patina', elite: 3 });
+        if (e) { LK.bossRim(e.modelRoot || e.view, 1.35); actors.push(e); }
+      } else if (s.id === 'wyrm_rider') {
+        const W = await registries.bosses.load('wyrm_rider');
+        const WR = await import('../../enemies/bosses/wyrm_rider.js');
+        const m = game.mounts && await game.mounts.spawn('cinderwyrm', { x: s.x, z: 0, facing: 1, rider: 'viper', riderOpts: { elite: 4, tier: 'captain' } });
+        const r = m && m.rider;
+        if (r) { LK.bossScale(r, 1.28); if (W && W.stance) W.stance(game, r); actors.push(r); }
+        if (m) WR.scaleBeast(m, WR.WYRM_K);
+        if (r && m && r.mountedOn === m && r.hurt) r.hurt.h = (m.saddleY || 0) + r.height * 0.62;
+        for (const a of [r, m]) if (a && (a.modelRoot || a.view)) LK.bossRim(a.modelRoot || a.view, 1.4);
+        try { const WL = await import('../../enemies/bosses/_wyrmLook.js'); WL.wyrmRiderLook(game, r, m); } catch (e) { /* cosmetic */ }
+      } else {
+        const mod = await registries.bosses.load(s.id);
+        const a = mod && await mod.create(game, { x: s.x, z: 0, facing: 1, showcase: true, skipIntro: true, captives: false, phase });
+        if (a && !a.view.parent) game.world.add(a);
+        if (a) actors.push(a);
+      }
+    } catch (e) { console.warn('lineup', s.id, e); }
+  }
+  for (const a of actors) {
+    ctx.puppet(a);
+    a.boundsMode = 'none';
+    if (a.mountedOn) continue;   // seated: riding.js maps every clip to ride_idle
+    a.play(anim, { loop: true, fade: 0, startAt: 0 });
+  }
+  // one camera offset for every slot: frame(i) re-centres it on slot i (same distance / elevation / lens)
+  const CAM = { distance: 15, height: 15 * 0.36, fov: 30 };
+  const orbit = ctx.orbit({ target: [0.25, 1.6, 0], distance: 40, height: 40 * 0.36, fov: 26, lookHeight: 1.55 });
+  const frame = (i) => {
+    const s = SLOTS[i]; if (!s) return false;
+    orbit.target.set(s.x + (s.id === 'wyrm_rider' ? -0.2 : 0), 1.6, 0); orbit.distance = CAM.distance; orbit.height = CAM.height; orbit.fov = CAM.fov; orbit.lookHeight = 1.6;
+    return s.id;
+  };
+  if (only) frame(0);
+  ctx.label(sil ? '' : 'boss lineup — ' + anim);
+  const hideDecor = () => {
+    for (const a of [...actors, ...actors.map((x) => x.mountedOn).filter(Boolean)]) {
+      if (a.nameTag) { a.nameTag.visible = false; a.nameTag.scale.set(0, 0, 0); }
+      if (a.shadow && a.shadow.parent) a.shadow.parent.remove(a.shadow);
+    }
+  };
+  hideDecor();
+  ctx.every(0.2, hideDecor);
+  if (sil && scene) {
+    const black = new THREE.MeshBasicMaterial({ color: 0x000000, fog: false });
+    scene.background = new THREE.Color('#ffffff');
+    if (scene.fog) scene.fog = null;
+    const apply = () => scene.traverse((o) => {
+      if (before.has(o)) { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) o.visible = false; return; }
+      if (o.name === 'boss_bonepile') { o.visible = false; return; }
+      if (o.isSprite || o.isPoints || o.isLine) { o.visible = false; return; }
+      if (o.isMesh && o.material !== black) { o.material = black; o.castShadow = false; }
+    });
+    apply();
+    ctx.every(0.2, apply);
+    if (game.renderer.post) game.renderer.postEnabled = false;
+  }
+  ctx.expose({ actors, frame, slots: SLOTS.map((x) => x.id), play: (c) => { for (const a of actors) if (!a.mountedOn) a.play(c, { loop: true, restart: true, fade: 0.1 }); return true; } });
+}

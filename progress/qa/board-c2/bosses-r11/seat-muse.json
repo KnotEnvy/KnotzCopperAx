@@ -1,0 +1,41 @@
+{
+ "seat": "muse",
+ "item": "bosses",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.5,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "3D armored boss in green-lit hall; flat armor fills, blocky backdrop, empty staging."
+  },
+  "B": {
+   "score": 9,
+   "note": "Rich painterly boss duel."
+  },
+  "C": {
+   "score": 5,
+   "note": "Retro pixel brawl."
+  }
+ },
+ "blind_result": "ours (A) below B, above C",
+ "largest_gap": "Cinderwyrm is still a smooth red plastic toy dragon: unbroken hide with no scale breakup, flat solid wing planes, crude blunt head with no jaw/teeth. Fixed = asset pass with sculpted scales, wing membrane folds/veins, defined jaw and teeth matching the rider's quality at game camera.",
+ "secondary_notes": [
+  "Morvane's witchfire a shapeless additive blob; needs flame tongues and hot core falloff.",
+  "Morvane's cape a flat two-tone ribbon with one hard highlight stripe and no folds.",
+  "Intro clips: the name banner covers Morvane through the intro; stage the reveal so the boss animates clear of the banner."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/bosses-r11/fresh/lineup-col/lineup_sheet.png",
+  "progress/qa/board-c2/bosses-r11/fresh/morvane-witchfire-2x.png",
+  "progress/qa/board-c2/bosses-r11/fresh/intro-s5/sheet.png"
+ ]
+}

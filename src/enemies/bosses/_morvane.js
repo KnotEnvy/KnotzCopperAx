@@ -18,10 +18,31 @@ const envHook = (game) => {
   return null;
 };
 
+// C2 r1 (ref morvane.png: "green witchfire in the off hand"; his new stance holds that claw forward): a small witchfire
+// flame on the left hand while he stands / stalks — the shared pooled VFX (shape glow + flame, add sparks; prewarmed), no new
+// programs; off during attacks, reactions, intro, defeat. &witchhand=0 disables.
+const WH_OFF = typeof location !== 'undefined' && /[?&]witchhand=0/.test(location.search);
+const _wh = { v: null };
+function witchHand(b) {
+  const g = b.game, v = g.vfx;
+  if (WH_OFF || !v || !v.shape || !v.add || !b.alive || b.defeated || !b.introDone || !b.fsm.is('idle', 'walk', 'run', 'pause', 'puppet')) return;   // puppet = showcase plinth / lineup
+  const t = g.tick;
+  if (t % 2) return;
+  const hand = b._hand || (b._hand = b.modelRoot && b.modelRoot.getObjectByName('hand_L'));
+  if (!hand) return;
+  const p = _wh.v || (_wh.v = hand.position.clone());
+  hand.getWorldPosition(p);
+  const k = 0.85 + 0.15 * Math.sin(t * 0.21) * Math.sin(t * 0.077), fx0 = p.x + b.facing * 0.1;
+  if (t % 4 === 0) v.shape.emit({ shape: 'glow', pos: [fx0, p.y + 0.06, p.z], size: [0.75 * k, 0.75 * k], life: 0.14, color: [WITCH.hot, WITCH.mid], intensity: 1.5, alpha: [0.8, 0] });
+  v.shape.emit({ shape: 'flame', pos: [fx0, p.y + 0.16, p.z], vel: [0, 0.5, 0], size: [0.26 * k, 0.5 * k], life: 0.2, color: [WITCH.core, WITCH.mid], intensity: 2.6, rot: (Math.random() - 0.5) * 0.4 });
+  if (t % 6 === 0) v.add.emit({ pos: [fx0, p.y + 0.12, p.z], vel: [(Math.random() - 0.5) * 0.5, 1.0 + Math.random() * 0.8, (Math.random() - 0.5) * 0.4], life: 0.5, size: [0.08, 0.012], color: [WITCH.hot, WITCH.tail], intensity: 3.5, shape: 'spark', stretch: 0.02, gravity: -1.5, drag: 1.5 });
+}
+
 export function morvaneScript() {
   let fx = null, pile = null, swarm = null, coils = null, capeFx = null, capt = null, cracks = null, cam = null;
   let introT = -1, coilGrow = 0, coilTarget = 0, strike = 0, dissolve = 0, veins = 0;
   const S = {
+    hiddenIntro: true,   // he rises from the pile at t 92 (_Boss bossIntro keeps him hidden from the first frame)
     async setup(b, opts = {}) {
       fx = b.fx = fxSystem(b);
       const H0 = envHook(b.game);
@@ -30,7 +51,8 @@ export function morvaneScript() {
         b.pos.x = H0.swarm.x; b.pos.z = band ? Math.max(band.zMin + 0.3, Math.min(band.zMax - 0.3, H0.swarm.z)) : H0.swarm.z;
         if (b.prevPos) b.prevPos.copy(b.pos);
       } else pile = bonePile(fx, b.pos.x, b.pos.z - 0.2);
-      capeFx = cape(fx, b, { color: '#2e4c36', trim: '#b8903a', lining: '#7a3a6c', width: 1.0, length: 1.0, top: 0.8 });
+      capeFx = cape(fx, b, { color: '#4a1a1a', trim: '#b8903a', lining: '#2c1a14',   // C2 r1: dark oxblood (ref morvane.png; a hue break from the green hall) now that it is key-lit
+        width: 1.0, length: 1.0, top: 0.8 });
       const H = envHook(b.game);
       if (opts.captives !== false && !(H && H.captives === false)) {
         try { capt = await captives(fx, b.pos.x - 1.2, b.pos.z, { y: 4.4 }); } catch (e) { reportError('morvane.captives', e); }
@@ -114,6 +136,7 @@ export function morvaneScript() {
     onPhase(b, phase) { if (phase >= 2 && b.brain && b.brain.onPhase) b.brain.onPhase(phase); },
     update(b) {
       if (fx) fx.update();
+      witchHand(b);
       if (cracks) cracks.update();
       if (b.attack && b.moveId === 'lunge') strike = Math.min(1, strike + 0.12); else strike = Math.max(0, strike - 0.06);
     },

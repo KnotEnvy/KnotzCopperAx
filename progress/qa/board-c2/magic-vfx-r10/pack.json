@@ -1,0 +1,57 @@
+{
+  "item": "magic-vfx",
+  "round": 10,
+  "images": [
+    {
+      "path": "stage1-1p/hold.png",
+      "what": "Stage 1, Brann as 1P, earth_magic scenario; full eruption hold at game camera (/?mode=stage&stage=1&p1=brann&bot=1&seed=1&drs=0)."
+    },
+    {
+      "path": "stage1/hold.png",
+      "what": "Stage 1, Brann with Seraphine as 2P, earth_magic scenario; full eruption hold at game camera (/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&seed=1&drs=0)."
+    },
+    {
+      "path": "boss-rtx/hold.png",
+      "what": "Stage 2 screen 3 boss fight, Brann with Seraphine as 2P, earth_magic scenario; full eruption hold at game camera (/?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1&screen=3)."
+    },
+    {
+      "path": "tiers/L1-L4_peak_2x2.png",
+      "what": "Stage 1 game-camera sheet of Brann L1, L2, L3, and L4 earth cast peak frames."
+    },
+    {
+      "path": "blind/blind.png",
+      "what": "HUD-cropped Stage 1 game-camera earth cast frame paired with Absolum and Smite 2 reference images."
+    },
+    {
+      "path": "column-top-2x.png",
+      "what": "2x nearest-neighbor crop of a basalt column crown from the Stage 1 full eruption hold."
+    },
+    {
+      "path": "column-face-2x.png",
+      "what": "2x nearest-neighbor crop of basalt column faces and magma seams from the Stage 1 full eruption hold."
+    },
+    {
+      "path": "debris-dust-base-2x.png",
+      "what": "2x nearest-neighbor crop of ground debris and dust at the base of the Stage 1 columns."
+    }
+  ],
+  "clips": [
+    {
+      "path": "stage1-1p/clip.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 7 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "stage1/clip.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 10 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "boss-rtx/clip.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    }
+  ],
+  "probes": [],
+  "errors": [
+    "Initial boss capture progress/qa/board-c2/magic-vfx-r10/boss/report.json used SwiftShader (not RTX 5070); its pageErrors contains: SOFTWARE RENDERER (no GPU): ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) \u2014 run node tools/doctor.mjs. consoleErrors: none. A fresh boss capture is retained at boss-rtx/ and used in this pack."
+  ],
+  "key": "blind/key.json"
+}

@@ -5,13 +5,15 @@
 import { groupBoss } from './_group.js';
 import { bossRim, bossScale } from './_look.js';
 import { wyrmRiderLook } from './_wyrmLook.js';
+import { useClipSet } from './_stance.js';
 import { initPoise } from './_poise.js';
 import { spawnEnemy } from '../spawnEnemy.js';
 import { EV } from '../../core/EventBus.js';
 import { GRAVITY } from '../../core/config.js';
 
 const NAME = 'The Wyrm Rider', TITLE = 'Captain Sskara of the Cinder Flight';
-const WYRM_K = 1.3, POISE = 8, REGEN = 3, GRACE = 40;
+export const WYRM_K = 1.3;
+const POISE = 8, REGEN = 3, GRACE = 40;
 // r9 knock-off choreography (board r8: she arced straight up through the saddle — the viper brain fired its backflip
 // while she was still airborne at saddle height — then landed behind the riderless wyrm, hidden for the whole stagger).
 const FLY_T = 0.62, FLY_MAX = 54, LIE = 32, RISE = 26, LANE = 2.3, WYRM_LANE = 1.9, WYRM_BACK = 2.3;
@@ -81,7 +83,7 @@ function unhorsedState() {
   };
 }
 
-function scaleBeast(m, k) {
+export function scaleBeast(m, k) {
   if (m.body) m.body.scale.multiplyScalar(k);
   if (m.height) m.height *= k;
   if (m.radius) m.radius *= 1.15;
@@ -186,7 +188,10 @@ export default {
       initPoise(rider, { max: 50, immune: 540, counter: 'poke', counterReach: 2.6, stagger: { ticks: 84, mul: 1.4, shove: 2.4 } }, { wrap: true });
     }
     if (rider) bossScale(rider, 1.28);   // critic r2/r3: the captain read hero-sized on foot (2.07 m vs Brann 1.97)
+    if (rider) useClipSet(rider, 'boss_wyrm_rider');   // C2 r1: her own riding posture (anim/clips/boss_wyrm_rider.js)
     if (mount) scaleBeast(mount, WYRM_K);
+    // seated box = saddle height + 0.62 × rider height (riding.js formula), re-derived now that both are boss-scaled
+    if (rider && mount && rider.mountedOn === mount && rider.hurt) rider.hurt.h = (mount.saddleY || 0) + rider.height * 0.62;
     if (rider && mount) mountedBoss(game, rider, mount);
     const members = rider ? [rider] : [];
     // boss-only art (viper captain tier + the wyrm): stronger rim so the pair reads over heroes + fire VFX
@@ -205,5 +210,6 @@ export default {
       },
     };
   },
+  stance(game, rider) { if (rider) useClipSet(rider, 'boss_wyrm_rider'); },
   async create(game, opts = {}) { const enc = await this.encounter(game, opts); enc.begin(); return enc.actors[0]; },
 };

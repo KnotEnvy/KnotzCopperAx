@@ -1,0 +1,24 @@
+You are a QA runner (GPT-6 Luna) building a critic-board EVIDENCE PACK on KnotzCopperAx. Read
+/home/knotz2/code/KnotzCopperAx/docs/notes/_board-C2.md section 1 + "Pack lessons" and docs/notes/_wave-C2.md (resource
+rules) first, and follow them exactly. You never edit src/, blender/, public/, docs/ (except nothing) or progress/items.
+Use N=/home/knotz2/.local/share/fnm/aliases/default/bin/node for every node command; dev server http://127.0.0.1:5190 only.
+Run captures in the FOREGROUND and keep working until pack.json exists. Kill only processes you start.
+
+Item: enemies-art-3   Round: 5   Pack dir: progress/qa/board-c2/enemies-art-3-r5/
+What changed this round (from the builder; context only — capture fresh, never reuse builder images):
+Viper Maiden rebuilt from a 'hooded jumpsuit' into an armoured serpent-cult warrior woman: cobra hood + a serpent rising over the crown into a cobra head (for a side-camera read), scale cuirass, bare arms with armlets, bone-fang belt, torn tabards, wrapped shins, sandals; almond lidded eyes; tiers separated by value (jade light, crimson mid, dusk dark, captain black+gold). Silver ogre: war-mask replaced by an open helm (face visible), warmer darker skin with silver war paint.
+Builder's notes: docs/notes/enemies-art-3.md (latest "Wave C2" section) — use them for exact URLs/scenarios/timings.
+
+Captures to take (fresh, real game, 1600x900; read every report.json: gpu must be the RTX 5070; list page/console errors):
+  1. In-game lineups at the game camera on stage 1 and stage 2 with all 4 viper tiers + the 3 ogres next to a hero (the
+     builder's lineup scenario, progress/shots/enemies-art-3/qa/lineup_all.mjs or the notes' URL), plus 50 %-greyscale copies.
+  2. A real stage-2 (or stage-3) fight clip with vipers attacking (--frames 60 --step 33 --sheet --mp4, --warm 8000) and a
+     viper walk sheet.
+  3. Model-viewer: viper tiers front 3/4 + side/back, viper face close-ups, silver ogre head (builder's viewer URLs).
+  4. 2x crops at game camera: a viper head + crest in profile, the silver ogre head.
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a crop, not inside a contact sheet in images[]. Take it from a SEPARATE capture/frame, and before writing pack.json compare it (e.g. imgdiff/md5 of the cropped region) against every image in images[]; report the check in notes.
+Then: clipcheck every clip; 2x nearest close-up crops of the regions named; a blind pair
+($N tools/blindpair.mjs --ours <a game-camera frame NOT used elsewhere in the pack, HUD cropped out> --ref refs/modern/torchlight3_3d-stylized-heroes.jpg --ref refs/golden-axe/ga-art_enemies-official.png
+--out progress/qa/board-c2/enemies-art-3-r5/blind) — do NOT open key.json; pack.json per _board-C2.md (≤ 8 images, most
+important first, include blind/blind.png; `what` = what the capture IS, never a judgement).
+End with ONE fenced json block: {"item":"enemies-art-3","round":5,"pack":"<path to pack.json>","images":N,"clips":N,"errors":[".."],"notes":".."}

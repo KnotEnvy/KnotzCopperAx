@@ -3,12 +3,13 @@
   "title": "Look-dev + Stage 1: Ashen Wilds",
   "wave": "A",
   "status": "building",
-  "iter": 11,
-  "score": 7.13,
+  "iter": 12,
+  "score": 7.17,
   "verdict": "FAIL",
-  "gap": "Board C2 r10 (Sol 7.42 / Opus 7.0 / Muse 6.83; flat vs 7.17; readability 8, fidelity 8): foreground zoning fixed (ruts, ash/char, clumped verge grass, frame-edge props), belt exposure controlled, hoop removed. Gaps: roof THATCH still reads as padded shingles / smooth clay slabs with painted streaks and blobby ends at game camera (3 rounds: shingles -> pads -> clay) - needs many thin overlapping straw layers ending in frayed fringes, dark compressed seams, fragmented char; roof flames = billboard tongues with pale bases pasted on, no ember rim/char gradient on adjacent thatch and rafters; foundation stones faceted uniform blobs, no AO/moss/soot; foreground tufts one repeated shape, pebbles identical dark ovals, mid lane bare in screens 2/3.",
-  "note": "r10 ground zones, clumped verge, rooted roof fire and fine torn thatch; GPU8.24/9.00ms,1.21Mtris; cast CPU67.6ms open",
+  "gap": "Board C2 r11 (Sol 7.33 / Opus 7.17 / Muse 7.17; flat; readability 8, fidelity 8): the alpha straw-card roof now READS AS STRAW at game camera (all 3 credit it). Gaps: burnt holes = clean cutouts with a thin 1px dashed pink ember outline, flat murky interior, soft brown smear around each hole, smooth unburnt rafters, flames pasted inside the opening with pale bases (want a wide continuous ember band feathering into 2-3 rows of charred straw, consumed/scorched rafter ends, flames rooted in the damaged edge with dark bases + smoke, warm spill on neighbouring courses); foundation stones = identical rounded loaves with painted cracks in a sandbag row (want mixed field stones, 3+ sizes, split faces, gaps, AO contact, moss low, soot rising); unburnt thatch uniform tan (weathering/char variation); mid lane bare with repeated rut banding and identical oval pebbles.",
+  "note": "r11 alpha straw courses, ember cuts, fractured stone and varied grass; GPU9.86/9.86ms,OD2.59/2.67; brief timing/CPU gaps open",
   "shots": [
+    "progress/shots/lookdev-stage1/c2r11/final/verified-views/screen-1.png",
     "progress/shots/lookdev-stage1/c2r10/final/verified-views/screen-1.png",
     "progress/shots/lookdev-stage1/c2r1b/final/views/game-camera.png",
     "progress/shots/lookdev-stage1/c2r1b/final/views/hut-close.png",
@@ -38,6 +39,7 @@
     "progress/shots/orchestrator/a3/shot.png"
   ],
   "clips": [
+    "progress/shots/lookdev-stage1/c2r11/final/melee/clip.mp4",
     "progress/shots/lookdev-stage1/c2r10/final/verified-melee/clip.mp4",
     "progress/shots/lookdev-stage1/c2r1b/final/melee/clip.mp4",
     "progress/shots/lookdev-stage1/c2r1/final/dressing-melee/clip.mp4",
@@ -48,8 +50,7 @@
     "progress/shots/lookdev-stage1/r4crit_clip/clip.mp4",
     "progress/shots/lookdev-stage1/r4_clip/clip.mp4",
     "progress/shots/lookdev-stage1/r3crit_motion/clip.mp4",
-    "progress/shots/lookdev-stage1/r3_clip/clip.mp4",
-    "progress/shots/lookdev-stage1/critic_r2/motion/clip.mp4"
+    "progress/shots/lookdev-stage1/r3_clip/clip.mp4"
   ],
   "history": [
     {
@@ -115,8 +116,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r10 (Sol 7.42 / Opus 7.0 / Muse 6.83; flat vs 7.17; readability 8, fidelity 8): foreground zoning fixed (ruts, ash/char, clumped verge grass, frame-edge props), belt exposure controlled, hoop removed. Gaps: roof THATCH still reads as padded shingles / smooth clay slabs with painted streaks and blobby ends at game camera (3 rounds: shingles -> pads -> clay) - needs many thin overlapping straw layers ending in frayed fringes, dark compressed seams, fragmented char; roof flames = billboard tongues with pale bases pasted on, no ember rim/char gradient on adjacent thatch and rafters; foundation stones faceted uniform blobs, no AO/moss/soot; foreground tufts one repeated shape, pebbles identical dark ovals, mid lane bare in screens 2/3.",
       "shot": "progress/shots/lookdev-stage1/c2r10/final/verified-views/screen-1.png"
+    },
+    {
+      "t": "2026-10-23T06:58:01.679Z",
+      "iter": 11,
+      "score": 7.17,
+      "verdict": "FAIL",
+      "gap": "Board C2 r11 (Sol 7.33 / Opus 7.17 / Muse 7.17; flat; readability 8, fidelity 8): the alpha straw-card roof now READS AS STRAW at game camera (all 3 credit it). Gaps: burnt holes = clean cutouts with a thin 1px dashed pink ember outline, flat murky interior, soft brown smear around each hole, smooth unburnt rafters, flames pasted inside the opening with pale bases (want a wide continuous ember band feathering into 2-3 rows of charred straw, consumed/scorched rafter ends, flames rooted in the damaged edge with dark bases + smoke, warm spill on neighbouring courses); foundation stones = identical rounded loaves with painted cracks in a sandbag row (want mixed field stones, 3+ sizes, split faces, gaps, AO contact, moss low, soot rising); unburnt thatch uniform tan (weathering/char variation); mid lane bare with repeated rut banding and identical oval pebbles.",
+      "shot": "progress/shots/lookdev-stage1/c2r11/final/verified-views/screen-1.png"
     }
   ],
   "created": "2026-09-23T10:04:02.757Z",
-  "updated": "2026-10-23T06:00:01.326Z"
+  "updated": "2026-10-23T06:58:52.073Z"
 }

@@ -12,6 +12,8 @@ import * as THREE from 'three';
 import { EV } from '../../core/EventBus.js';
 import { reportError } from '../../core/log.js';
 import { canvasTexture, normalFromNoise } from '../../assets/proceduralTextures.js';
+import { applyCharacterLook } from '../../render/characterLook.js';
+import { bossRim, bossGrade, bossLook } from './_look.js';
 
 const WITCH = { core: '#eaffe4', hot: '#8dff9a', mid: '#2ad05a', tail: '#0a5a24', dark: '#07120a' };
 export const ELEMENT_COLORS = {
@@ -408,24 +410,53 @@ export function cape(fx, boss, { color = '#1a2a1e', trim = '#b08a3a', lining = '
     g2.fillStyle = sh; g2.fillRect(0, 0, w, h);
     weave(g2, w, h, 0.7); crease(g2, w, h, false);
   });
-  const nrm = normalFromNoise({ size: 128, scale: 20, strength: 1.2 });
-  // The cape joins the body AFTER the boss's character-look patch, so it never gets the actor key light (patching it
-  // would link a new program at boss spawn): a faint self-lit floor in the cloth's own colour stands in for it, so the
-  // back-lit side profile reads as cloth, not a black slab (uniform only; far under the bloom threshold).
-  const outer = new THREE.MeshStandardMaterial({ map: outerTex, roughness: 0.78, metalness: 0, normalMap: nrm, emissive: new THREE.Color(color).multiplyScalar(0.3) });
-  const inner = new THREE.MeshStandardMaterial({ map: liningTex, roughness: 0.55, metalness: 0, normalMap: nrm, emissive: new THREE.Color(lining).multiplyScalar(0.2) });   // silk-ish lining: a touch of sheen
+  const nrm = normalFromNoise({ size: 128, scale: 20, strength: 0.6 });   // C2 r1: 1.2 read as fur once the key light reached the cloth
+  // C2 r1 (board: "capes are unlit/flat"): the cape now takes the SAME actor light rig as the body — character look
+  // (key + rim) and this boss's grade (key colour, rim colour/strength, scene grade; boss.lightRig handle → phase
+  // pulses drive it too). Patched below right after creation, so the warm actor of the stage prewarm links the
+  // program (kcaChar, non-skinned map+normalMap) and the live spawn reuses it. The old self-lit emissive floor
+  // (0.3 / 0.2) is down to a trace — the key does that job now.
+  const outer = new THREE.MeshStandardMaterial({ map: outerTex, roughness: 0.86, metalness: 0, normalMap: nrm, emissive: new THREE.Color(color).multiplyScalar(0.06) });
+  const inner = new THREE.MeshStandardMaterial({ map: liningTex, roughness: 0.55, metalness: 0, normalMap: nrm, emissive: new THREE.Color(lining).multiplyScalar(0.04) });   // silk-ish lining: a touch of sheen
   // Box groups: +x, -x, +y, -y, +z (against the back = lining), -z (outer). Cut edges show the lining colour.
   // Re-pack the index into 2 groups (lining, outer) → 2 draws instead of 6.
   { const idx = geo.index.array, sel = (ids) => geo.groups.filter((gr, k) => ids.includes(k)).flatMap((gr) => Array.from(idx.subarray(gr.start, gr.start + gr.count)));
     const a = sel([0, 1, 3, 4]), o = sel([2, 5]);
     geo.setIndex([...a, ...o]); geo.clearGroups(); geo.addGroup(0, a.length, 0); geo.addGroup(a.length, o.length, 1); }
   const mesh = new THREE.Mesh(geo, [inner, outer]); mesh.castShadow = true; mesh.name = 'boss_cape';
+  // &capelook=0: the pre-C2 unlit cape (A/B for perfbench --baseline self --base-extra "&capelook=0")
+  const capeLook = !(typeof location !== 'undefined' && /[?&]capelook=0/.test(location.search));
+  if (!capeLook) { outer.emissive.set(color).multiplyScalar(0.3); inner.emissive.set(lining).multiplyScalar(0.2); }
+  if (capeLook) try {
+    applyCharacterLook(mesh, { strength: 1 });
+    // dark dyed cloth: the stage key's albedo floor (×4 lift to 0.3 lin) turned oxblood / crimson into flat cream in
+    // stages 4 and 5 — a low floor + lift cap like the Brutes' bossLook keeps the dye (key colour comes from bossGrade)
+    bossLook(mesh, { floor: 0.12, liftMax: 1.4, key: 1, wrap: 0.6, metal: 1 });
+    bossRim(mesh, (boss.def && boss.def.rim) ?? 1.4);
+    // cloth keeps its hue: the body grades desaturate hard (Morvane 0.8, for the lime throne hall) — capped for the cape
+    if (boss.def && boss.def.grade && boss.lightRig) bossGrade(mesh, { ...boss.def.grade, desat: Math.min(boss.def.grade.desat ?? 0, 0.3) }, boss.lightRig);
+  } catch (e) { reportError('boss.capeLook', e); }
   mesh.position.set(0, H * top, -H * 0.075);
   boss.body.add(mesh); fx.objs.push(mesh);
   // C1 r8: hang it from the chest bone (bind pose) so it leans with the torso — on the body root it stayed upright and
   // read as a flat black slab behind the head whenever the boss bent into a smash.
   const chest = boss.modelRoot && boss.modelRoot.getObjectByName('chest');
   if (chest) { try { boss.view.updateWorldMatrix(true, true); chest.attach(mesh); } catch (e) { reportError('boss.cape', e); } }
+  // C2 r1 gravity hang: on the chest bone the cape inherited the full torso pitch — Morvane's new hunched stance (chest
+  // ~30° forward) laid it out flat behind him like a plank. Its orientation now follows the chest only by FOLLOW and
+  // otherwise keeps its bind-pose orientation relative to the body root (= hangs plumb), so it still leans a little
+  // into smashes but always falls from the shoulders.
+  const FOLLOW = 0.35, bodyQ0 = new THREE.Quaternion(), relQ = new THREE.Quaternion(), localQ0 = mesh.quaternion.clone();
+  const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion();
+  { const mq = new THREE.Quaternion(); mesh.getWorldQuaternion(mq); boss.body.getWorldQuaternion(bodyQ0); relQ.copy(bodyQ0).invert().multiply(mq); }
+  const hang = () => {
+    if (!mesh.parent || mesh.parent === boss.body) return;
+    mesh.parent.getWorldQuaternion(qc);                       // chest world
+    qa.copy(qc).multiply(localQ0);                           // where the chest would carry it
+    boss.body.getWorldQuaternion(qb); qb.multiply(relQ);      // plumb: bind orientation relative to the body root
+    qb.slerp(qa, FOLLOW);
+    mesh.quaternion.copy(qc.invert().multiply(qb));
+  };
   let swing = 0, sv = 0;
   // r10 secondary motion: the hem lags the chest bone's WORLD motion (flail wind-ups, lunges, casts, turns) through a
   // damped spring in the cape's local frame — the cloth trails then swings through instead of moving as a rigid plate.
@@ -434,6 +465,7 @@ export function cape(fx, boss, { color = '#1a2a1e', trim = '#b08a3a', lining = '
   return {
     mesh,
     update(dt, time) {
+      hang();
       const vx = boss.vel.x * boss.facing;
       const target = Math.max(-0.15, Math.min(0.7, vx * 0.12)) + 0.05 + Math.sin(time * 1.3) * 0.03;
       sv += (target - swing) * 30 * dt; sv *= Math.exp(-5 * dt); swing += sv * dt * 4;

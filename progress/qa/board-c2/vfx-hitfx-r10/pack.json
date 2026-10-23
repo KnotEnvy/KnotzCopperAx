@@ -1,0 +1,66 @@
+{
+  "item": "vfx-hitfx",
+  "round": 10,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r10/brawl/contact_3_light_1.png",
+      "what": "Stage 2 real brawl, Brann light contact, 1600x900."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r10/brawl/heavy-contact-000ms.png",
+      "what": "Stage 2 real brawl, Brann heavy contact at 0 ms, 1600x900."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r10/light-400x225.png",
+      "what": "Stage 2 real brawl, Brann light contact thumbnail, 400x225."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r10/heavy-400x225.png",
+      "what": "Stage 2 real brawl, Brann heavy contact thumbnail, 400x225."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r10/contact-crops2x.png",
+      "what": "Nearest-neighbor 2x crops of stage 2 Brann light and heavy contact regions."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r10/motifs-sheet.png",
+      "what": "Stage 1 game-camera contact sheet: light, heavy, knockdown, magic fire, and storm at 0 ms."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r10/kick/kick-final.png",
+      "what": "Bonus stage Brann close-finisher kick contact on a thief."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r10/blind/blind.png",
+      "what": "Blind pair of a HUD-cropped stage 2 Brann light contact and two shipped game references."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r10/brawl/clip.mp4",
+      "clipcheck": "freeze 0 · spike 10 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "real brawl contacts",
+      "path": "progress/qa/board-c2/vfx-hitfx-r10/brawl/contacts.json",
+      "headline": "Stage 2 real-input brawl: Brann light_1, light_2, light_3, and uncharged heavy contacts with four live enemies and four brains."
+    },
+    {
+      "name": "thief kick and debris",
+      "path": "progress/qa/board-c2/vfx-hitfx-r10/kick/kick.json",
+      "headline": "Brann close_finisher hit a thief at tick 91; debris pool count 0 before and after."
+    },
+    {
+      "name": "natural camp hits",
+      "path": "progress/qa/board-c2/vfx-hitfx-r10/camp/camp-hits.json",
+      "headline": "Four observed thief contacts in the natural Gorrim camp run."
+    }
+  ],
+  "errors": [
+    "Rejected initial motif attempt: wrong stage-mode URL exposed no showcase.fire API; capture used SwiftShader.",
+    "Rejected second motif attempt: the required RTX 5070 was not selected (SwiftShader); final motif retry used the RTX 5070."
+  ],
+  "key": "blind/key.json"
+}

@@ -2,13 +2,14 @@
   "id": "shared-fire-library",
   "title": "Shared authored fire library",
   "wave": "C2",
-  "status": "building",
+  "status": "critic",
   "iter": 4,
   "score": 7.17,
   "verdict": "FAIL",
-  "gap": "Board C2 r3 (Muse 7.33 / Astra 7.25 / Opus 6.75; up from 6.67; lighting 8, readability 8): colour ramp of the fire hit fixed (white -> orange -> red), campfire light integration strongest. Unanimous gap: the magic-fire burst is a soft radially-symmetric 4-5-lobed flower/petal blob with two straight-edged triangular wedges at the bottom, ~1.5x the victim's torso hiding him ~230 ms, mostly fading colour/opacity on one silhouette; soot almost absent. Needs ~0.6x size biased toward the strike, 3-5 uneven torn tongues with internal dark separations cooling over 4-6 frames, dark translucent soot curling up and lingering +264-429 ms, target readable by +132 ms. Also: roof flames evenly spaced same-size tufts (want a spreading thatch fire, ember glow on rafters); campfire smoke separate puffs (want one thinning plume), tongues soft at 2x.",
-  "note": "Hot flame then rising soot; temporal ratio3.62x; rooted roofs/camp collapse; S3castOD2.95,0newprograms",
+  "gap": "Board C2 r4 (Astra 7.67 / Muse 7.17 / Opus 7.0; flat 7.17; lighting 8, readability 8; NOTE blind tile reused in pack - pack violation): torn directional tongues and exposed victim credited, campfire plume + light strongest. Gap (all 3): the magic-fire contact is one continuous soft yellow mass joined by a horizontal luminous base 'apron' across the victim's waist, ~torso-sized, hiding him ~132 ms; a straight-edged wedge still appears; soot pale thin steam. Needs staggered separated ignition shapes with dark gaps, ~0.5-0.6x torso, offset to the strike side (victim readable by +66 ms), dark curling soot with volume to ~430 ms. Also roof flames isolated upright tufts (want a spreading fire with a continuous ember bed on rafters and rooted dark bases); campfire core washes white, soft at 2x; chromatic aberration fringing muddies fire edges.",
+  "note": "Torn directional fire, readable132ms target, soot264–429ms; continuous camp/roof plumes; S3cast2.66/p955,0newprograms; S1 excess disclosed.",
   "shots": [
+    "progress/shots/shared-fire-library/r4/camp-final/frame_0000.png",
     "progress/shots/shared-fire-library/r3/camp/frame_0000.png",
     "progress/shots/vfx-hitfx/r9/magic_fire-2x-strip.png",
     "progress/shots/shared-fire-library/r2/camp-root-final/frame_0000.png",
@@ -21,6 +22,7 @@
     "progress/shots/shared-fire-library/r1/atlas-preview.png"
   ],
   "clips": [
+    "progress/shots/shared-fire-library/r4/camp-final/clip.mp4",
     "progress/shots/shared-fire-library/r3/camp/clip.mp4",
     "progress/shots/shared-fire-library/r3/hit-soot-final/clip.mp4",
     "progress/shots/shared-fire-library/r2/camp-root-final/clip.mp4",
@@ -50,8 +52,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r3 (Muse 7.33 / Astra 7.25 / Opus 6.75; up from 6.67; lighting 8, readability 8): colour ramp of the fire hit fixed (white -> orange -> red), campfire light integration strongest. Unanimous gap: the magic-fire burst is a soft radially-symmetric 4-5-lobed flower/petal blob with two straight-edged triangular wedges at the bottom, ~1.5x the victim's torso hiding him ~230 ms, mostly fading colour/opacity on one silhouette; soot almost absent. Needs ~0.6x size biased toward the strike, 3-5 uneven torn tongues with internal dark separations cooling over 4-6 frames, dark translucent soot curling up and lingering +264-429 ms, target readable by +132 ms. Also: roof flames evenly spaced same-size tufts (want a spreading thatch fire, ember glow on rafters); campfire smoke separate puffs (want one thinning plume), tongues soft at 2x.",
       "shot": "progress/shots/shared-fire-library/r3/camp/frame_0000.png"
+    },
+    {
+      "t": "2026-10-23T07:03:10.926Z",
+      "iter": 4,
+      "score": 7.17,
+      "verdict": "FAIL",
+      "gap": "Board C2 r4 (Astra 7.67 / Muse 7.17 / Opus 7.0; flat 7.17; lighting 8, readability 8; NOTE blind tile reused in pack - pack violation): torn directional tongues and exposed victim credited, campfire plume + light strongest. Gap (all 3): the magic-fire contact is one continuous soft yellow mass joined by a horizontal luminous base 'apron' across the victim's waist, ~torso-sized, hiding him ~132 ms; a straight-edged wedge still appears; soot pale thin steam. Needs staggered separated ignition shapes with dark gaps, ~0.5-0.6x torso, offset to the strike side (victim readable by +66 ms), dark curling soot with volume to ~430 ms. Also roof flames isolated upright tufts (want a spreading fire with a continuous ember bed on rafters and rooted dark bases); campfire core washes white, soft at 2x; chromatic aberration fringing muddies fire edges.",
+      "shot": "progress/shots/shared-fire-library/r4/camp-final/frame_0000.png"
     }
   ],
   "created": "2026-10-23T03:32:36.466Z",
-  "updated": "2026-10-23T05:49:02.719Z"
+  "updated": "2026-10-23T07:03:10.926Z"
 }

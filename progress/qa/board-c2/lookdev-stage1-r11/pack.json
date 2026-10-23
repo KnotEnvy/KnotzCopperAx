@@ -1,0 +1,25 @@
+{
+  "item": "lookdev-stage1",
+  "round": 11,
+  "images": [
+    {"path": "progress/qa/board-c2/lookdev-stage1-r11/views-rtx/screen-1.png", "what": "Stage 1 screen 1, 1600x900 game camera, 2P Brann and Gorrim, warm 8000 ms."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r11/views-rtx/screen-2.png", "what": "Stage 1 screen 2, 1600x900 game camera, 2P Brann and Gorrim."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r11/views-rtx/screen-3.png", "what": "Stage 1 screen 3, 1600x900 game camera, 2P Brann and Gorrim."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r11/views-rtx/hut-close.png", "what": "Stage 1 hut close camera, 1600x900, framing matched to r10."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r11/crop-hut-roof-2x.png", "what": "Nearest-neighbour 2x crops of the hut roof thatch, char edge, and ember rim from the hut close camera."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r11/crop-foreground-band-screen1-2x.png", "what": "Nearest-neighbour 2x crop of the ground and verge along the lane on screen 1."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r11/crop-stone-cluster-2x.png", "what": "Nearest-neighbour 2x crop of the stone cluster at the hut foundation."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r11/blind/blind.png", "what": "Blind comparison tiles from a HUD-cropped stage game-camera frame, Trine 5 dusk fires, and Golden Axe burning village."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/lookdev-stage1-r11/melee-rtx/clip.mp4", "clipcheck": "freeze 0 · spike 6 · flash 0 · blank 0"}
+  ],
+  "probes": [],
+  "errors": [
+    "Final views-rtx/report.json and melee-rtx/report.json: RTX 5070; pageErrors [], consoleErrors [], warnings [].",
+    "Superseded initial views capture failed because its scenario import resolved to a missing module; see views/report.json.",
+    "Superseded views-retry and melee attempts rendered on SwiftShader and raised SOFTWARE RENDERER (no GPU); see views-retry/report.json and melee/report.json. They are excluded from the pack images and clips.",
+    "The superseded SwiftShader reports also recorded CONTEXT_LOST_WEBGL and GPU stall due to ReadPixels warnings. Final RTX reports had no warnings."
+  ],
+  "key": "progress/qa/board-c2/lookdev-stage1-r11/blind/key.json"
+}

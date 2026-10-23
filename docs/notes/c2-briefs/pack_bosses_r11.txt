@@ -1,0 +1,25 @@
+You are a QA runner (GPT-6 Luna) building a critic-board EVIDENCE PACK on KnotzCopperAx. Read
+/home/knotz2/code/KnotzCopperAx/docs/notes/_board-C2.md section 1 + "Pack lessons" and docs/notes/_wave-C2.md (resource
+rules) first, and follow them exactly. You never edit src/, blender/, public/, docs/ (except nothing) or progress/items.
+Use N=/home/knotz2/.local/share/fnm/aliases/default/bin/node for every node command; dev server http://127.0.0.1:5190 only.
+Run captures in the FOREGROUND and keep working until pack.json exists. Kill only processes you start.
+
+Item: bosses   Round: 11   Pack dir: progress/qa/board-c2/bosses-r11/
+What changed this round (from the builder; context only — capture fresh, never reuse builder images):
+Bosses: each of the five bosses (Brute Brothers, Hollow Knight Captain, Wyrm Rider, Iron Chancellor Varkhul, Morvane) now has its own idle/walk/run attitude and weapon carry, so a black-silhouette lineup reads as five different bosses; capes are key- and rim-lit; Morvane has a witchfire hand; the Wyrm Rider's hurtbox scales with her; Morvane's one-frame intro pop is fixed.
+Builder's notes: docs/notes/bosses.md (latest "Wave C2" section) — use them for exact URLs/scenarios/timings.
+
+Captures to take (fresh, real game, 1600x900; read every report.json: gpu must be the RTX 5070; list page/console errors):
+  1. The silhouette lineup: /?mode=showcase&what=boss&scene=lineup&sil=1 and the colour version (scene=lineup), idle and
+     walk (builder scenario tools/scenarios/boss_lineup.mjs). Include ONLY the new lineup in the pack (not the builder's
+     before/after strip).
+  2. In-stage boss crops at the game camera for stages 1–5 while each boss is idle/walking (tools/scenarios/boss_stance_stage.mjs).
+  3. Boss intro clips (--frames 60 --step 33 --sheet --mp4): stage 1 Brute Brothers entrance, stage 4 Varkhul stride-in,
+     stage 5 Morvane intro (builder's notes give the URLs/scenarios). Clipcheck each.
+  4. 2x crops: Morvane's witchfire hand, a lit cape (Varkhul or Morvane) at game camera.
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a crop, not inside a contact sheet in images[]. Take it from a SEPARATE capture/frame, and before writing pack.json compare it (e.g. imgdiff/md5 of the cropped region) against every image in images[]; report the check in notes.
+Then: clipcheck every clip; 2x nearest close-up crops of the regions named; a blind pair
+($N tools/blindpair.mjs --ours <a game-camera boss frame (stage 4 or 5) NOT used elsewhere in the pack, HUD cropped out> --ref refs/modern/absolum_boss-underking.jpg --ref refs/golden-axe/ga-arc_s1_boss-bad-brothers.png
+--out progress/qa/board-c2/bosses-r11/blind) — do NOT open key.json; pack.json per _board-C2.md (≤ 8 images, most
+important first, include blind/blind.png; `what` = what the capture IS, never a judgement).
+End with ONE fenced json block: {"item":"bosses","round":11,"pack":"<path to pack.json>","images":N,"clips":N,"errors":[".."],"notes":".."}

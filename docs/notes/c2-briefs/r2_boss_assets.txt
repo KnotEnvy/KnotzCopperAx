@@ -1,0 +1,29 @@
+You are the Enemy Art team (Claude Opus 5.5, high) on KnotzCopperAx — agent C (boss & mount assets). Item: bosses (asset side),
+iter 12. Read docs/notes/_wave-C2.md (rules), docs/notes/bosses.md ("Wave C2 r1" — the stance work and the two requests to
+Enemy Art), docs/notes/mounts.md (latest), and the boss board verdicts progress/qa/board-c2/bosses-r11/seat-*.json + evidence
+(fresh/lineup-col/lineup_sheet.png, fresh/stages-1-5.png) first.
+
+Board C2 r11 (bosses) = 6.75 FAIL. Two seats' largest gap: the CINDERWYRM (the Wyrm Rider boss's mount, also a rideable
+Bizarrian) is a smooth red plastic toy dragon — unbroken hide, flat solid wing planes, blunt head with no jaw or teeth, narrow
+rod-like forelimbs, an abrupt head-to-neck join. Today it is just a recolour of the Emberdrake builder
+(blender/build_mount_emberdrake.py with DRAKE=cinderwyrm).
+NEW reference (look first): docs/refs/c2/bosses/cinderwyrm_sheet.png — bipedal red riding dragon: digitigrade hind legs with
+big clawed feet, short MUSCULAR articulated forelimbs with clawed hands, thick spiked tail, small folded wings with membrane
+folds and finger bones, a heavy head with a defined jaw, teeth, horned brow and dimensional swept-back fins, a thick coherent
+neck, overlapping armoured scales (big back plates, small belly scales), ember-orange cracks along throat and belly, leather
+saddle + bronze tack. Also docs/refs/c2/bosses/wyrm_rider.png (mounted read).
+Tasks:
+  1. Give the Cinderwyrm its OWN build (new blender/build_mount_cinderwyrm.py; reuse the drake kit/bake libs where sensible)
+     matching the reference silhouette and anatomy at the game camera: jaw + teeth, horns/fins with volume, articulated
+     forelimbs, real scale breakup in the normal/albedo bake, wing membranes with folds/veins, emissive ember cracks. KEEP the
+     mount contract (same rig bone names the mount code animates, saddle/rider socket, fireball muzzle point, scale, hurtbox
+     assumptions) — read src/mounts/* and the Emberdrake build to see what the runtime expects; validate-glb ALL OK, skin
+     stretch 0 in the mount clips. Don't change the Emberdrake.
+  2. Captain's TOWER SHIELD (request in bosses.md): a tall rusted tower shield for the Hollow Knight Captain boss
+     (docs/refs/c2/bosses/hollow_knight_captain.png) as a separate prop GLB with a grip/attach node; post the node name and
+     intended bone in _coord-C2.md for the bosses (code) builder, who wires the guard pose.
+Verify in game: stage 3 Wyrm Rider fight at the game camera (mounted + dismounted), a rideable Cinderwyrm with a hero on it
+(fireball lob), and the showcase boss lineup (/?mode=showcase&what=boss&scene=lineup). Perf: perfbench stage 3 boss phase
+before/after (≈1650 Ti), 0 new programs. Blender allowed (2 shared slots shared with 3 other art builders; one release).
+Write "## Wave C2 r12 (Enemy Art C: Cinderwyrm + shield)" in docs/notes/bosses.md (and a short pointer in mounts.md).
+Don't change progress status (the bosses builder does). Do not commit. Kill every process you started. End with the json block.

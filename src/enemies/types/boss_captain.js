@@ -23,7 +23,7 @@ export default {
   ...knight,
   id: 'boss_captain',
   name: 'Hollow Knight Captain',
-  animCharacter: 'knight',
+  animCharacter: 'boss_captain',   // C2 r1: own idle/walk (anim/clips/boss_captain.js); falls through to the generic set
   asset: 'boss_captain_patina',
   height: 3.0,
   radius: 0.58,

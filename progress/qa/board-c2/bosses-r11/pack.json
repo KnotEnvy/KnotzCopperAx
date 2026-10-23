@@ -1,0 +1,50 @@
+{
+  "item": "bosses",
+  "round": 11,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/bosses-r11/fresh/lineup-col/lineup_sheet.png",
+      "what": "Color boss lineup, idle and walk rows, showcase URL /?mode=showcase&what=boss&scene=lineup"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r11/fresh/lineup-sil/lineup_sheet.png",
+      "what": "Black silhouette boss lineup, idle and walk rows, showcase URL /?mode=showcase&what=boss&scene=lineup&sil=1"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r11/fresh/stages-1-5.png",
+      "what": "Game-camera boss stance crops from stages 1, 2, 3, 4, and 5"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r11/fresh/morvane-witchfire-2x.png",
+      "what": "2x nearest crop of Morvane's witchfire hand, color boss lineup idle frame"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r11/fresh/morvane-cape-2x.png",
+      "what": "2x nearest crop of Morvane's cape at the stage 5 game camera"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r11/blind/blind.png",
+      "what": "Blind comparison tiles: stage 5 Morvane frame and two shipped game references"
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/bosses-r11/fresh/intro-s1/clip.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 5 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r11/fresh/intro-s4/clip.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r11/fresh/intro-s5/clip.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 4 \u00b7 flash 0 \u00b7 blank 0"
+    }
+  ],
+  "probes": [],
+  "errors": [
+    "Discarded initial stage 1 stance reports (stance-s1, stance-s1-retry): pageError SOFTWARE RENDERER (no GPU): ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver); both also warned CONTEXT_LOST_WEBGL. No consoleErrors. Replaced by stance-s1-final (RTX 5070, pageErrors 0, consoleErrors 0)."
+  ],
+  "key": "progress/qa/board-c2/bosses-r11/blind/key.json",
+  "notes": "All included capture reports use the RTX 5070 at 1600x900 and have no page or console errors. Clipcheck spikes occur in stage 1 at 1.75\u20131.95 s (frames 53\u201359) and stage 5 at 0.66\u20130.76 s (frames 20\u201323)."
+}

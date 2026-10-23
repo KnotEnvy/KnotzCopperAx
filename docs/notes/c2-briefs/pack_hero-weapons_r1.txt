@@ -15,6 +15,7 @@ Captures to take (fresh, real game, 1600x900; read every report.json: gpu must b
      intro banner (--warm 8000), and a --frames 60 --step 33 --sheet --mp4 clip of a light combo + heavy attack that
      connects with an enemy.
   3. A 2x crop of each weapon from the game-camera stills.
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a crop, not inside a contact sheet in images[]. Take it from a SEPARATE capture/frame, and before writing pack.json compare it (e.g. imgdiff/md5 of the cropped region) against every image in images[]; report the check in notes.
 Then: clipcheck every clip; 2x nearest close-up crops of the regions named; a blind pair
 ($N tools/blindpair.mjs --ours <a game-camera frame NOT used elsewhere in the pack, HUD cropped out> --ref refs/modern/smite2_3d-stylized-hero-lineup.jpg --ref refs/modern/sor4_crowd-brawl.jpg
 --out progress/qa/board-c2/hero-weapons-r1/blind) — do NOT open key.json; pack.json per _board-C2.md (≤ 8 images, most

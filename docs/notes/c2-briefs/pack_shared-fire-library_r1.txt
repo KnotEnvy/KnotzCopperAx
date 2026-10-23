@@ -16,6 +16,7 @@ Captures to take (fresh, real game, 1600x900; read every report.json: gpu must b
   3. A magic-fire hit and a fireball-style impact in stage 1 (use the scenario/URL from the builder's notes, e.g. the
      vfx hits showcase), captured from contact in 33 ms steps (--frames 24 --step 33 --sheet).
   4. The atlas preview image public/assets/vfx/fire-hit-atlas.png is NOT evidence — don't include it; judge in-game only.
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a crop, not inside a contact sheet in images[]. Take it from a SEPARATE capture/frame, and before writing pack.json compare it (e.g. imgdiff/md5 of the cropped region) against every image in images[]; report the check in notes.
 Then: clipcheck every clip; 2x nearest close-up crops of the regions named; a blind pair
 ($N tools/blindpair.mjs --ours <a game-camera frame NOT used elsewhere in the pack, HUD cropped out> --ref refs/modern/absolum_campfire-select.jpg --ref refs/modern/smite2_3d-hero-lightning-magic.jpg
 --out progress/qa/board-c2/shared-fire-library-r1/blind) — do NOT open key.json; pack.json per _board-C2.md (≤ 8 images, most

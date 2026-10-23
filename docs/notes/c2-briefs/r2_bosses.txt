@@ -1,0 +1,24 @@
+You are the Combat, AI & Bosses team (Claude Opus 5.5, high) on KnotzCopperAx — bosses builder. Item: bosses, iter 12.
+Read docs/notes/_wave-C2.md (rules), your notes (docs/notes/bosses.md "Wave C2 r1") and the board verdicts
+progress/qa/board-c2/bosses-r11/seat-*.json + evidence (fresh/intro-s1/s4/s5 sheets, fresh/morvane-*.png, blind/blind.png) first.
+
+Board C2 r11 = 6.75 FAIL (Sol 7.33 / Fable 6.83 / Muse 6.5). Credited by all: the five silhouettes are now distinct. An Enemy
+Art agent is rebuilding the Cinderwyrm and adding the Captain's tower shield IN PARALLEL (watch _coord-C2.md for the shield's
+attach node and wire the Captain's shield-forward guard when it lands). Your list:
+  1. MORVANE REVEAL (Fable's largest gap): the stage-5 reveal plays with his back/side to the camera behind the name card —
+     helmet face, witchfire hand and axe never shown; heroes half-cropped during a camera snap (clipcheck spike). Fixed: he
+     rises and turns to a 3/4-front stance facing the heroes BEFORE the name card lands, witchfire hand and axe visible,
+     both heroes fully in frame, no camera snap.
+  2. NAME BANNERS cover the bosses' hands/torsos in every intro: move/scale the boss name card (or time it) so the boss
+     animates clear of it (coordinate with UI via _coord-C2.md if the card lives in src/ui; smallest additive edit allowed).
+  3. WITCHFIRE: a soft vertical green smear — rebuild on the shared fire library (src/vfx/fireLib.js API, green-tinted):
+     flame tongues with a hot core falloff, licking off the claw.
+  4. CAPES: smooth two-tone tubes with one hard highlight stripe — add fold volume (a fold normal map / tangent-space
+     ripple on the cape material, or a few extra cloth segments with a vertical fold profile), hem detail; keep 0 new programs.
+  5. Stage-1 intro: the Brute Brothers overlap each other inside the hut and the left Brute's hand reads as a fingerless stub
+     — stagger their entrance positions; check the hand (if it's the GLB, post to Enemy Art).
+  6. If time: Varkhul and Morvane share one armoured body volume — push their stance proportions further apart (Varkhul
+     taller/narrower column, Morvane broader/hunched).
+Verify in stage mode (intro clips s1/s4/s5 with clipcheck, the lineup, in-stage crops), 0 page errors, perfbench if you add cost.
+progress: --item bosses --status building --iter 12 → critic at the end (after the shield is wired if it lands in time).
+Write "## Wave C2 r12" in docs/notes/bosses.md. Do not commit. Kill every process you started. End with the json block.

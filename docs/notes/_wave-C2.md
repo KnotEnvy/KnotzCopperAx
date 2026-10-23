@@ -25,6 +25,10 @@ steps), its progress file `progress/items/<item>.json`, and the coordination boa
   while iterating; ONE release build at the end. Only teams whose brief says Blender may use it.
 - **Processes:** kill every process YOU start (by PID) when done. Never `pkill`/`killall` anything; never kill processes
   you didn't start. `node tools/doctor.mjs --cleanup` is the only safe way to clear orphans/stale locks.
+- **Git: hands off.** Never run `git checkout -- <file>`, `git restore`, `git stash`, `git reset --hard`, `git clean` or any
+  other command that changes working-tree files from git — other teams' uncommitted work lives in the same checkout (an AI
+  notes section was wiped this way in C2). To see the committed version use `git show HEAD:<path>`; to undo your own edit,
+  edit the file back. Only the orchestrator's committer commits.
 - **Clips:** run `node tools/clipcheck.mjs <capture dir>` on every MP4 you rely on (freezes, pops, flashes, blanks).
 - **Perf:** never add GPU cost without checking `node tools/perfbench.mjs` (read the "≈1650 Ti ms" column; the target is
   still the owner's GTX 1650 Ti laptop). The machine is busy this wave, so realtime fps is noisy — trust GPU timer ms.

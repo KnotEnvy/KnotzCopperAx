@@ -1,0 +1,24 @@
+You are a QA runner (Claude Haiku 5.5) building a critic-board EVIDENCE PACK on KnotzCopperAx. Read
+/home/knotz2/code/KnotzCopperAx/docs/notes/_board-C2.md section 1 + "Pack lessons" and docs/notes/_wave-C2.md (resource
+rules) first, and follow them exactly. You never edit src/, blender/, public/, docs/ (except nothing) or progress/items.
+Use N=/home/knotz2/.local/share/fnm/aliases/default/bin/node for every node command; dev server http://127.0.0.1:5190 only.
+Run captures in the FOREGROUND and keep working until pack.json exists. Kill only processes you start.
+
+Item: ui-flow   Round: 11   Pack dir: progress/qa/board-c2/ui-flow-r11/
+What changed this round (from the builder; context only — capture fresh, never reuse builder images):
+UI & flow: title screen Serpent Throne rebuilt as a Cycles-lit 3D asset (coiled cobras, obsidian throne, witchfire braziers, axe relic); character-select skeletal hands rebuilt (joints touching, low forearms, aged ivory-brown bone with stains/moss/soot); world-map tortoise slimmer + varied groves; 2P heroes no longer spawn stacked; stage numbering is now 1-5 everywhere (camps named, not numbered).
+Round 11: skeletal hands rebuilt as a SCULPT (continuous cupped palm, crown of curled fingers, carpal block, radius+ulna into the ground, bone ~46% darker than the heroes); title cobras re-sculpted (sockets, fangs, tongues, hood) with the real Copper Ax relic and in-render witchfire; ranking sword-cursor bug fixed (+ flow check); select lighting/fire/gravel; tally world-voice text; 2P stage-entry separation. Capture the select screen with a multi-frame capture (single-shot can catch a crossfade). Include the ranking screen (cursor on the awarded class) and a 2P stage-entry frame.
+Builder's notes: docs/notes/ui-flow.md (latest "Wave C2" section) — use them for exact URLs/scenarios/timings.
+
+Captures to take (fresh, real game, 1600x900; read every report.json: gpu must be the RTX 5070; list page/console errors):
+  1. The real flow from /?mode=title with tools/scenarios/ui-flow.mjs (it must pass; quote its PASS count): keep its title,
+     menu, select (both ready), map, stage-1 entry (2P), stage-clear tally and ranking screens.
+  2. Select screen: the builder's hand close views (hand_center_close / side) via the scenario in the notes.
+  3. Map to stage 5 and the stage-5 tally / ranking (the notes' `&stage=N` tally showcase) to show the 1-5 numbering.
+  4. 2x crops: the title throne, one skeletal hand at the select camera, the map tortoise.
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a crop, not inside a contact sheet in images[]. Take it from a SEPARATE capture/frame, and before writing pack.json compare it (e.g. imgdiff/md5 of the cropped region) against every image in images[]; report the check in notes.
+Then: clipcheck every clip; 2x nearest close-up crops of the regions named; a blind pair
+($N tools/blindpair.mjs --ours <the select screen (both ready) frame NOT used elsewhere in the pack> --ref refs/modern/absolum_ui-skill-menu.jpg --ref refs/golden-axe/ga-arc_select-player.png
+--out progress/qa/board-c2/ui-flow-r11/blind) — do NOT open key.json; pack.json per _board-C2.md (≤ 8 images, most
+important first, include blind/blind.png; `what` = what the capture IS, never a judgement).
+End with ONE fenced json block: {"item":"ui-flow","round":11,"pack":"<path to pack.json>","images":N,"clips":N,"errors":[".."],"notes":".."}

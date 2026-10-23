@@ -1,0 +1,40 @@
+{
+ "seat": "muse",
+ "item": "shared-fire-library",
+ "round": 4,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 8,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 7.17,
+ "blind_tiles": {
+  "A": {
+   "score": 7,
+   "note": "3D tripod campfire, warm glow, soft yellow tongues; flame bodies blobby, core washes to white."
+  },
+  "B": {
+   "score": 8,
+   "note": "Dynamic layered lightning."
+  },
+  "C": {
+   "score": 8,
+   "note": "Stylized 2D campfire, bold flame shapes."
+  }
+ },
+ "blind_result": "Ours (A) below B and C.",
+ "largest_gap": "Magic-fire burst still fades on one soft silhouette: at 2x the tongues are a continuous yellow mass with no dark translucent separations; soot is a faint thin grey column with almost no curl or volume. Fixed: 3-5 torn tongues with visible dark gaps at game camera through ~200 ms plus a darker curling soot plume with real volume lingering to ~430 ms.",
+ "secondary_notes": [
+  "Campfire filaments soft at 2x, near-white core.",
+  "Row-3 contact frame still throws straight-edged triangular starburst wedges (the r3 artifact).",
+  "Roof flames small isolated soft tufts; faint ember glow on rafters."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/shared-fire-library-r4/fire-hit/hit-crop2x.png",
+  "progress/qa/board-c2/shared-fire-library-r4/fire-hit/sheet.png"
+ ]
+}

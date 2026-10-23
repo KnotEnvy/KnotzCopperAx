@@ -1,0 +1,40 @@
+{
+ "seat": "sol",
+ "item": "bosses",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.5,
+  "lighting_render": 7.5,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.33,
+ "blind_tiles": {
+  "A": {
+   "score": 6.5,
+   "note": "Layered armor but shoulder/helmet/axe overlap into a cluttered shape."
+  },
+  "B": {
+   "score": 9,
+   "note": "Expressive cohesive boss composition."
+  },
+  "C": {
+   "score": 7,
+   "note": "Stiff poses, but threat reads."
+  }
+ },
+ "blind_result": "Ours A below B (Absolum) and C (Golden Axe).",
+ "largest_gap": "The Cinderwyrm remains under-resolved beside the armored bosses: broad flat head fins, narrow rod-like forelimbs, abrupt head-to-neck construction - toy-like mounted encounter. Remodel with dimensional head fins, articulated forelimbs, coherent jaw/neck transition.",
+ "secondary_notes": [
+  "Silhouette lineup successfully distinguishes all five bosses.",
+  "Morvane's cape lit but narrow stiff strips with little fold volume.",
+  "Name banner covers bosses' hands/torsos during the intro; spikes are spells/camera reframing, not mesh pops."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/bosses-r11/fresh/lineup-col/lineup_sheet.png",
+  "progress/qa/board-c2/bosses-r11/fresh/lineup-sil/lineup_sheet.png"
+ ]
+}

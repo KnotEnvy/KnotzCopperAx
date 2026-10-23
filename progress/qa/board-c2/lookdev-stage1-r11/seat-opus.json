@@ -1,0 +1,41 @@
+{
+ "seat": "opus",
+ "item": "lookdev-stage1",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 6
+ },
+ "avg": 7.17,
+ "blind_tiles": {
+  "A": {
+   "score": 9.5,
+   "note": "Painterly dusk plaza; shipped AAA-indie."
+  },
+  "B": {
+   "score": 6,
+   "note": "Classic 16-bit burning village; dated."
+  },
+  "C": {
+   "score": 6,
+   "note": "Credible mood and fire on the roof, but a large flat mauve-brown ground fills half the frame, small fighters, hazy grade, little detail density or focal light."
+  }
+ },
+ "blind_result": "Ours (C) below Trine 5 (A); equal to Golden Axe RoDA (B).",
+ "largest_gap": "Hut foundation stones are identical rounded loaves of one size with a painted cracked-mud pattern in a tidy sandbag row (every hut base, all screens); no fracture geometry, moss or soot. Fixed: mixed field-stone footing with 3+ sizes/silhouettes, flat-split faces with sharp breaks, irregular stacking and gaps, sunk into the ground with AO contact, moss in lower crevices, soot darkening upward toward the burnt walls.",
+ "secondary_notes": [
+  "Burn-hole ember rim = thin 1px pink-white dashed aliased outline; needs a wider glowing ember band fading into charcoal on the straw, emissive broken rafter ends; hole interior a flat murky plane.",
+  "A soft dark-brown smear around each hole muddies the new straw courses (which otherwise now read as straw - credit this round).",
+  "Lane ground stippled with repeated dark oval dabs, uniform dark oval pebbles; mid-lane on screens 2/3 broad uniform field."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/lookdev-stage1-r11/crop-stone-cluster-2x.png",
+  "progress/qa/board-c2/lookdev-stage1-r11/crop-hut-roof-2x.png",
+  "progress/qa/board-c2/lookdev-stage1-r11/crop-foreground-band-screen1-2x.png"
+ ]
+}

@@ -1,0 +1,13 @@
+RESUME after an interruption (a Claude API rate limit stopped the previous agent mid-round; the orchestrator then cancelled
+its retry). Your original brief is /home/knotz2/code/KnotzCopperAx/docs/notes/c2-briefs/r2_enemy_marauder.txt — read it first; it still applies in full.
+The previous agent's partial work is ALREADY in the working tree (files it edited, Blender outputs under progress/tmp/ or
+blender/out/, captures under progress/shots/enemies-art-1/...). Its notes section may be partial or missing. Before doing anything:
+  1. Read your notes file's latest section and `git diff --stat` + `git status --short` for your owned files (never run git
+     checkout/restore/stash/reset — see the shared brief) to see what was done.
+  2. Check for still-running processes the previous agent started (ps for blender-run / capture.mjs with your item/--owner);
+     if one is still running, wait for it and use its output rather than starting a duplicate; do not kill processes you
+     did not start (use `node tools/doctor.mjs --cleanup` only for orphans that are clearly dead).
+  3. Continue from where it stopped: finish the remaining brief items, verify, release once if not yet released, write/complete
+     the notes section, coordination line and progress update.
+The previous agent's last status line was: "The ring was landing out on the shoulder slope (the sideways projection overshot). Switching to a fixed ellipse round the neck, dropped onto the traps from above. (A thief --fast Blender build, log blender/out/thief_c2r7_fast.log, was still running.)"
+End with the single fenced json block the shared brief asks for.

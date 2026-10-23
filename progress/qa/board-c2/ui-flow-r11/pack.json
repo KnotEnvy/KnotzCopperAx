@@ -1,0 +1,27 @@
+{
+  "item": "ui-flow",
+  "round": 11,
+  "images": [
+    {"path": "progress/qa/board-c2/ui-flow-r11/select_clip/both_ready_a.png", "what": "Character select screen, 1600x900, default select camera, both players READY (1P Brann, 2P Seraphine), UI visible; from /?mode=title, progress/tmp/ui-flow-r11/select_clip.mjs (settled before shot)"},
+    {"path": "progress/qa/board-c2/ui-flow-r11/crops/hand_select_2x.png", "what": "2x nearest crop of the centre skeletal hand on the select screen (x 600-980, y 240-480 of select_clip/both_ready_a.png); no READY stamp inside the crop"},
+    {"path": "progress/qa/board-c2/ui-flow-r11/title/01_title.png", "what": "Title screen, 1600x900, PRESS START state, from /?mode=title via tools/scenarios/ui-r8-title.mjs (settled before shot)"},
+    {"path": "progress/qa/board-c2/ui-flow-r11/crops/title_throne_2x.png", "what": "2x nearest crop of the title Serpent Throne region (x 960-1600, y 380-790 of title/01_title.png)"},
+    {"path": "progress/qa/board-c2/ui-flow-r11/crops/map_tortoise_2x.png", "what": "2x nearest crop of the world-map tortoise (x 470-800, y 430-590 of map5/shot.png)"},
+    {"path": "progress/qa/board-c2/ui-flow-r11/map5/shot.png", "what": "World map at stage 5 (showcase /?mode=showcase&what=ui&id=map&to=5&t=5.5), 1600x900, settled; stage label reads STAGE 5 THRONE OF COILS"},
+    {"path": "progress/qa/board-c2/ui-flow-r11/tally5/shot.png", "what": "Stage-clear tally for stage 5 (showcase /?mode=showcase&what=ui&id=tally&stage=5&t=6), 1600x900; header reads STAGE 5 STAGE CLEAR with two player rating columns"},
+    {"path": "progress/qa/board-c2/ui-flow-r11/blind/blind.png", "what": "Blind side-by-side composite of three tiles (letters only): select screen both-READY frame (sel_0025 of select_clip, a different frame from the pack still both_ready_a) and two shipped reference images"}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/ui-flow-r11/select_clip/clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"}
+  ],
+  "probes": [
+    {"name": "ui-flow scenario", "path": "progress/qa/board-c2/ui-flow-r11/flow/ui-flow.json", "headline": "tools/scenarios/ui-flow.mjs: 50/50 checks PASS (title, menu, select both READY, map, stage-1 2P entry, tally, ranking-cursor check, ranking with stage numbering 1-5, high-score); pageErrors [] consoleErrors []; gpu RTX 5070"}
+  ],
+  "errors": [
+    "No page or console errors in any capture (report.json pageErrors [] consoleErrors []); gpu ANGLE D3D12 NVIDIA GeForce RTX 5070 in every report.",
+    "Not in the 8-image limit but captured: hands/hand_center_close.png and hands/hand_center_side.png (1600x900 select hand close views, ui-r8-select.mjs QUICK=1); flow/11_ranking.png (ranking screen from the real flow); ranking5/shot.png (showcase ranking, stages=5); spawn/shot.png (2P stage-1 entry, /?mode=stage&stage=1&p1=brann&p2=seraphine, warm 1500 ms).",
+    "The clip is 30 frames of the select screen after both READY (33 ms steps); it contains sel_0025 (the blind 'ours' frame), so that frame is in the clip but not in any still or contact sheet.",
+    "Captures waited in the machine-wide capture-slot queue for about 27 minutes (flow run); this is not an error."
+  ],
+  "key": "progress/qa/board-c2/ui-flow-r11/blind/key.json"
+}

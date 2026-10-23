@@ -1,0 +1,40 @@
+{
+ "seat": "astra",
+ "item": "shared-fire-library",
+ "round": 4,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7.5,
+  "lighting_render": 8,
+  "readability": 8,
+  "juice_feel": 7.5,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.67,
+ "blind_tiles": {
+  "A": {
+   "score": 7.5,
+   "note": "Convincing warm light and flame filaments, but a soft merged base."
+  },
+  "B": {
+   "score": 9,
+   "note": "Crisp layered effects."
+  },
+  "C": {
+   "score": 9,
+   "note": "Clean irregular flame shapes integrated with the scene."
+  }
+ },
+ "blind_result": "Ours A below B (Smite 2) and C (Absolum).",
+ "largest_gap": "The magic-fire contact reads as an upright miniature campfire pasted across the victim: a broad nearly horizontal luminous bottom edge joins the tongues into one apron across his waist. Break that common base into staggered separated ignition shapes moving along the strike direction; no continuous horizontal shelf, visible gaps through the torso, directional tear-away over successive frames.",
+ "secondary_notes": [
+  "Visible progress: elongated irregular tongues replace the flower, victim becomes exposed, smoke-and-ember aftermath remains.",
+  "Campfire strong illumination + connected plume; white lower flame mass merges.",
+  "Roof flames varied clusters with glowing burnt edges but isolated upright tufts; no continuous ember bed on rafters."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/shared-fire-library-r4/fire-hit/hit-crop2x.png",
+  "progress/qa/board-c2/shared-fire-library-r4/fire-hit/sheet.png"
+ ]
+}

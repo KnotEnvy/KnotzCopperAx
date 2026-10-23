@@ -1,0 +1,41 @@
+{
+ "seat": "sol",
+ "item": "lookdev-stage1",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7.5,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 6.5
+ },
+ "avg": 7.33,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Layered architecture, atmospheric depth, convincing material detail."
+  },
+  "B": {
+   "score": 8,
+   "note": "Cohesive pixel art; straw, stone and fire distinct."
+  },
+  "C": {
+   "score": 7,
+   "note": "Clear staging and dusk depth, but repetitive roof courses and sparse surface detail."
+  }
+ },
+ "blind_result": "Ours is C: below Trine 5 (A) and Golden Axe (B).",
+ "largest_gap": "The burning roof lacks convincing material destruction: a thin, nearly continuous pink outline around a clean cutout, smooth exposed rafters, flame tongues with soft pale bases. Replace the outlined aperture with irregular thick charcoal straw bundles, interrupted ember pockets, visibly scorched/consumed rafters; fire should emerge from damaged combustible material rather than tongues placed inside a roof opening.",
+ "secondary_notes": [
+  "The roof now reads as STRAW at game camera (fine stalks, fringed course ends), but uniformly spaced horizontal courses and combed parallel fibres resemble manufactured thatch panels.",
+  "Stones show fractures but stay similar rounded flattened shapes/colours; moss and soot not legible.",
+  "Foreground grass and gravel varied; screens 2/3 keep broad stretches of similar mottled ground."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/lookdev-stage1-r11/views-rtx/hut-close.png",
+  "progress/qa/board-c2/lookdev-stage1-r11/crop-hut-roof-2x.png",
+  "progress/qa/board-c2/lookdev-stage1-r11/views-rtx/screen-1.png"
+ ]
+}

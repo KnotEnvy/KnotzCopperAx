@@ -215,7 +215,13 @@ function bossStates() {
     },
     bossIntro: {
       tags: ['busy', 'invuln'],
-      enter(b) { b.hurtable = false; b.vel.set(0, 0, 0); b.game.bus.emit('boss:intro', { boss: b }); },
+      enter(b) {
+        b.hurtable = false; b.vel.set(0, 0, 0);
+        // C2 r1: bossWait.exit shows the body; a script whose intro reveals it later (Morvane rises from the bone pile)
+        // sets hiddenIntro — else it stood fully visible for one rendered frame before its first intro tick hid it
+        if (b.script && b.script.hiddenIntro) b.view.visible = false;
+        b.game.bus.emit('boss:intro', { boss: b });
+      },
       update(b, dt) {
         b.friction(20, dt);
         let done = true;

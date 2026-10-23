@@ -529,3 +529,97 @@ are recomputed every 2 ticks instead of every 8 on ~1.6k vertices (≈0.05 ms). 
 No perfbench run.
 Known / C2: the defeat drama zoom moves on alternate frames during slow-mo (camera-side); stance differentiation (clips);
 the Morvane skeleton spacing share drifted on this single run; the hero-spell flash weight (Magic team).
+
+## Wave C2 r1
+Board C1 r9 7.17 (r10 fixed the PostFX pulse blowout). C2 gap: boss silhouettes/stances read alike, capes unlit/flat,
+Cinderwyrm/Wyrm Rider assets weakest. Refs used: docs/refs/c2/bosses/{varkhul,morvane,hollow_knight_captain,wyrm_rider}.png,
+docs/refs/c2/enemies/ogre_brutes.png.
+
+**Checkpoint A (stances + capes + hurtbox, in progress).**
+- Silhouette lineup tool: `/?mode=showcase&what=boss&scene=lineup[&sil=1][&anim=walk][&phase=2][&only=<id>]` (src/showcase/
+  kinds/boss.js) — Gor, Patina, the mounted Wyrm Rider, Varkhul, Morvane in one studio, facing +X, one camera offset per
+  slot (15 m, game-camera elevation, fov 30); `sil=1` = black fill on white (post off, blob shadows / name tags / bone
+  pile hidden). Scenario `tools/scenarios/boss_lineup.mjs` (idle at 0.6/1.8 s + 2 walk frames → lineup_sheet.png);
+  `tools/boss_sil_compare.mjs <A> <B> <out>` = before/after strip.
+- Baseline (`progress/shots/bosses/c2r1/before/`): Brute, Captain, Varkhul, Morvane all held the weapon forward-up at
+  ~45° in the same guard (Varkhul + Morvane literally the same Brann clip); rider in the generic hunched ride_idle.
+- New per-boss clip sets (src/anim/clips/): `boss_varkhul.js` (upright, chin up, flail arm down-forward so the chain
+  hangs clear and the ball rests on the floor ahead, fist on hip; stately walk; heavy upright run),
+  `boss_morvane_stance.js` (hunched −30° chest + pelvis pitch, low wide stance, great-axe on the shoulder with the
+  crescent above/behind the head, witchfire claw forward; rolling stomp walk; charging lope run), `boss_captain.js`
+  (sentinel: halberd planted upright before the lead foot, both hands on the haft, bladed and knees bent; march walk —
+  no shield on the boss bodies yet → Enemy Art request), `boss_brute.js` (−40° apish hunch, maul dragged behind on a
+  straight arm, knuckles low; lumbering roll walk), `boss_wyrm_rider.js` (ride_idle: back straight, chin up, spear
+  couched forward over the wyrm's head, reins hand). Types: boss_captain animCharacter 'boss_captain', boss_brute
+  'boss_brute' (all other clips fall through to the generic set exactly as before; no profile for knight/ogre existed).
+  The rider is a shared 'viper' → `bosses/_stance.js useClipSet(actor, 'boss_wyrm_rider')` after spawn (drops cached
+  actions, replays the current clip).
+- Run cycles: the Varkhul/Morvane brains call moveTo(…, 1.3+) → 'run' at clip speed v/6; own runs with v = 6/1.5 m = 4.0.
+- Capes key-lit (`_fx.js cape()`): applyCharacterLook + bossRim + bossGrade(def.grade, **boss.lightRig** handle — new
+  optional 3rd arg in `_look.js bossGrade`) on the cape materials right at creation → the stage prewarm's warm actor
+  links the same program; emissive floor 0.3/0.2 → 0.06/0.04; cape desat capped 0.3 (Morvane's body grade 0.8 turned
+  the cloth grey). Gravity hang: orientation follows the chest only 35 % (Morvane's hunch laid the cape out flat behind
+  him like a plank in the v2 lineup). Colours re-tuned for the key: Varkhul #6c1a1e (read coral), Morvane dark oxblood
+  #4a1a1a + dark leather lining (ref; a hue break from the green hall). Normal noise 1.2 → 0.6 (read as fur).
+- `_look.js bossScale()` now scales `hurt.h` too (Wyrm Rider captain ×1.28).
+
+**Checkpoint B (in-stage verification).**
+- Lineup before/after: `progress/shots/bosses/c2r1/before/{sil,col}/lineup_sheet.png` vs `v3/{sil,col}/lineup_sheet.png`,
+  strips `v3/sil_compare.png` (top = before, bottom = after, black fill) and `v3/col_compare.png`. After: Brute = deep
+  apish hunch + maul dragged behind; Captain = vertical halberd line, crouched; Rider = upright, spear couched forward
+  over the wyrm's head; Varkhul = tall upright column, chain + ball hanging to the floor ahead of the lead foot;
+  Morvane = hunched, axe crescent above/behind the head, claw arm forward. No two share a weapon line any more.
+  Bone probe (head ahead of hips, m): Morvane 0.14 → deeper after the retune; Brute 0.34 → deeper (v2 had the hunch
+  cancelled by a wide fore/aft stride — stride shortened, hips pushed back, pelvisPitch added).
+- In-stage idle/walk crops at the game camera, new scenario `tools/scenarios/boss_stance_stage.mjs` (shots only while
+  the lead is idle/walk/run/ride_idle): `stance_stage_all.png` (s1-s5), `stance3_45.png`. Varkhul's stride-in with the
+  ball dragging: `clip_s4/sheet.png`.
+- Cream "cape" in s4/s5 was NOT the runtime cape: tinting the cape faces (`tmp/capecol/crop.png`) shows the runtime
+  cape is the thin strip at the back from the side camera; the big cream panels are the Varkhul GLB's own baked
+  tabard/cloak (matches the ref's cream tabard). Cape keeps the body's rim; a low albedo floor (bossLook floor 0.12,
+  lift ≤ 1.4) keeps the dye from lifting to pastel under the stage key.
+- Program links at boss spawn (new `tools/scenarios/boss_newprograms.mjs`, prewarm on): s4 127 → 127, s5 114 → 114 —
+  **0 new programs** (the key-lit cape program is linked by the prewarm's warm boss).
+- Wyrm Rider hurtbox (`bossScale` fix): she is SEATED when scaled, so the standing box lives in `_ride.hurt`
+  (riding.js restores it on dismount) — now that one is scaled, and the seated box is re-derived after the beast scale
+  (saddleY + 0.62 × height). Probe s3: seated box top 3.23 m over the head at 2.98 m; after a scripted magic knock-off
+  standing box 2.16 m (was 1.69) for a 2.28 m body.
+- Framing unchanged (boss_dom 60 s, s1-s5): height med 48.6 / 48.4 / 52.2 / 49.2 / 49.2 %, box in frame 100/100/99/100/100.
+- perfbench --baseline HEAD (stages 1,4,5 boss) is NOT attributable: 38 src files of other teams' uncommitted work differ
+  from HEAD (passPx 7.69 vs 8.94; stage1.js waves changed — the candidate's S1 boss phase never saw a boss: wave 3/phase
+  clear, base wave 2). Same-build A/B with the new `&capelook=0` toggle (old unlit cape) running.
+
+**Checkpoint C (final).**
+- perfbench same-build A/B, cape look on vs `&capelook=0` (old unlit cape), boss phase, 14×2 GPU samples:
+  S4 cand/base **0.997 [0.889, 1.074]**, S5 **0.94 [0.851, 1.047]** — no measurable GPU cost; draw calls equal
+  (133 / 132), new programs 0. (`progress/shots/bosses/c2r1/perf_self/`)
+- Morvane witchfire hand (ref: green witchfire in the off hand; `_morvane.js witchHand`): glow + flickering flame + rising
+  sparks on hand_L while idle / walk / run / pause (and the showcase puppet), shared pooled VFX → s5 boss spawn still
+  links 0 new programs (114 → 114). `&witchhand=0` disables. Close-up `v4/morvane/crop.png`, in-stage
+  `stance4_s5/stance_crops.png`, `final/stance_s5/`.
+- BUG FIXED (pre-existing): Morvane stood fully visible at the bone pile for ONE rendered frame at intro start
+  (bossWait.exit shows the body; his intro only hides it from its first tick) → `_Boss.js` bossIntro.enter keeps a
+  `script.hiddenIntro` boss hidden; `_morvane.js` sets it. Probe: tick 1578 vis true → false. `final/clip_s5`: frame 0
+  no longer shows him.
+- Clips (clipcheck): `clip_s1` Brute Brothers entrance freeze 0 / spike 0 / flash 0 / blank 0; `clip_s4` Varkhul stride-in
+  flash 3 + spike 3 = the stage-4 `env.storm.strike()` lightning at the reveal (t 1 and k 28, Stages-owned, unchanged);
+  `final/clip_s5` Morvane intro freeze 0 / flash 0 / blank 0, 17 spikes = the intro drama-camera push (in 0.5 s) and the
+  rise/reveal beats on a low-motion shot (median change 5.1). Every run RTX 5070 ANGLE, pageErrors 0, consoleErrors 0
+  (one s5 dom run had a 500 on a resource during a hot reload; reruns clean).
+- Final lineup: `final/sil_compare.png` (top before / bottom after, black fill), `final/col_compare.png`,
+  `final/{sil,col}/lineup_sheet.png` (idle ×2 + walk ×2 rows).
+Known / next: Captain shield guard waits on the Enemy Art tower shield (coord request); Cinderwyrm/Wyrm Rider asset pass
+requested from Enemy Art (ref wyrm_rider.png; `_wyrmLook.js` may need retiring after); the rider's on-foot idle is still
+the generic viper one; Varkhul's GLB tabard/cloak reads cream from the side (matches the ref tabard; the runtime cape is
+thin edge-on — a wider flare or cloth sim later); Brute survivor enrage still uses the whole-body ogre flash (perf-1650
+coord note, enemies-ai); perfbench --baseline HEAD in this dirty tree: the candidate's S1 boss phase never registered a
+boss (stage1 waves changed by another team; dev-server S1 boss runs are fine) → told Performance/Stages.
+Commands:
+```
+N=/home/knotz2/.local/share/fnm/aliases/default/bin/node; O=progress/shots/bosses/c2r1
+$N tools/capture.mjs --url "/?mode=showcase&what=boss&scene=lineup&sil=1" --scenario tools/scenarios/boss_lineup.mjs --out $O/final/sil --warm 1500
+$N tools/boss_sil_compare.mjs $O/before/sil $O/final/sil $O/final/sil_compare.png
+N=3 $N tools/capture.mjs --url "/?mode=stage&stage=5&p1=brann&p2=gorrim&bot=1&screen=2" --scenario tools/scenarios/boss_stance_stage.mjs --out $O/final/stance_s5 --warm 0
+$N tools/capture.mjs --url "/?mode=stage&stage=5&p1=brann&p2=gorrim&bot=1&screen=2" --scenario tools/scenarios/boss_newprograms.mjs --out $O/progs_s5 --warm 0
+$N tools/perfbench.mjs --baseline self --base-extra "&capelook=0" --stages 4,5 --phases boss --samples 14 --out $O/perf_self
+```

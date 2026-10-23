@@ -1,0 +1,41 @@
+{
+ "seat": "opus",
+ "item": "shared-fire-library",
+ "round": 4,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 8,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 7.0,
+ "blind_tiles": {
+  "A": {
+   "score": 6.5,
+   "note": "Warm campfire with nice ground/rock light and embers, but soft same-value orange tongues with little internal structure."
+  },
+  "B": {
+   "score": 8.5,
+   "note": "Dense high-contrast lightning, shipped polish."
+  },
+  "C": {
+   "score": 8.0,
+   "note": "Stylised 2D campfire with bold graphic flame shapes."
+  }
+ },
+ "blind_result": "Ours (A) below B (Smite 2) and C (Absolum). PACK VIOLATION: tile A = camp-still/crop2x.png also in the pack.",
+ "largest_gap": "The magic-fire hit still covers the victim: at 0 ms the burst is torso-sized and stays over his chest until ~132 ms, with a straight-edged yellow wedge sticking out right; soot at 198/396 ms is a pale blue-grey wisp reading as steam. Fixed: tongues ~0.5-0.6x the torso, offset to the strike side so the victim's face/chest read by +66 ms; no hard-edged wedge cards; soot dark low-value (near-black brown), translucent, curling up and holding visibly +200 to +450 ms.",
+ "secondary_notes": [
+  "Roof: glowing ember edges work, but flames are separate small similar tufts; needs varied heights spreading along the burnt edge with lit smoke rolling off the roof.",
+  "Campfire: good light, continuous plume, but tongues soft uniform orange with no dark gaps/sharp tips at 2x.",
+  "Strong chromatic-aberration fringing on every edge of the hit crop muddies the fire edges."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/shared-fire-library-r4/fire-hit/sheet.png",
+  "progress/qa/board-c2/shared-fire-library-r4/fire-hit/hit-crop2x.png",
+  "progress/qa/board-c2/shared-fire-library-r4/stage1-roof/shot.png"
+ ]
+}

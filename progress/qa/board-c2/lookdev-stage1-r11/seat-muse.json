@@ -1,0 +1,41 @@
+{
+ "seat": "muse",
+ "item": "lookdev-stage1",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 6
+ },
+ "avg": 7.17,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Cohesive dusk grade, layered depth, rich material and light response."
+  },
+  "B": {
+   "score": 6,
+   "note": "Arcade sprite charm, flat lighting."
+  },
+  "C": {
+   "score": 7,
+   "note": "Fuller 3D dusk staging with readable hut and fighters, but flatter ground and simpler pasted fire than A."
+  }
+ },
+ "blind_result": "ours (C) below Trine 5 (A), above Golden Axe (B)",
+ "largest_gap": "Burnt roof edge still reads pasted-on: flat billboard tongues with pale yellow-white cores and hard alpha edges floating over the hole; ember rim a dotted/dashed pixel line rather than a continuous glowing char band; adjacent straw courses and rafters show no scorch falloff or light spill. Fixed = continuous ember gradient feathering into darkened charred straw for 2-3 stalk rows around every broken edge, flames rooted in the edge with dark bases plus smoke, warm spill grading the neighbouring courses.",
+ "secondary_notes": [
+  "Foundation stones smooth uniform grey blobs with painted crack decals, no moss/soot/contact AO.",
+  "Mid lane bare with repetitive horizontal rut banding and identical dark-oval pebbles.",
+  "Unburnt thatch reads as straw (courses, seams, fringe) but uniform warm tan, no weather/char variation at game camera."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/lookdev-stage1-r11/crop-hut-roof-2x.png",
+  "progress/qa/board-c2/lookdev-stage1-r11/views-rtx/hut-close.png",
+  "progress/qa/board-c2/lookdev-stage1-r11/crop-stone-cluster-2x.png"
+ ]
+}

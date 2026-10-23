@@ -1,0 +1,24 @@
+You are a QA runner (Claude Haiku 5.5) building a critic-board EVIDENCE PACK on KnotzCopperAx. Read
+/home/knotz2/code/KnotzCopperAx/docs/notes/_board-C2.md section 1 + "Pack lessons" and docs/notes/_wave-C2.md (resource
+rules) first, and follow them exactly. You never edit src/, blender/, public/, docs/ (except nothing) or progress/items.
+Use N=/home/knotz2/.local/share/fnm/aliases/default/bin/node for every node command; dev server http://127.0.0.1:5190 only.
+Run captures in the FOREGROUND and keep working until pack.json exists. Kill only processes you start.
+
+Item: hero-weapons   Round: 3   Pack dir: progress/qa/board-c2/hero-weapons-r3/
+What changed this round (from the builder; context only — capture fresh, never reuse builder images):
+All three hero weapons rebuilt in Blender with stylised proportions (Grudgebrand slab greatsword with ram-skull guard, Dawn & Dusk gold/violet sabres, Copper Ax with teal rune knotwork). Goal: weapons read as shaped blades at the game camera, not slivers.
+Round 3: Grudgebrand's ram horns rebuilt as big dark curls outside the blade, Dawn repainted as polished gold with a highlight stripe, a dark silhouette rim on hero weapon materials, Gorrim's select stand shows the axe's broad face, the axe trail runs to the bit edge. PACK RULE: per hero include UNFLASHED game-camera frames (wind-up, swing/follow-through, idle) as well as the contact frame; builder scenario tools/scenarios/weapon_stage_lhh.mjs; take the select screen with a multi-frame capture (single-shot captures can catch a crossfade).
+Builder's notes: docs/notes/hero-weapons.md (latest "Wave C2" section) — use them for exact URLs/scenarios/timings.
+
+Captures to take (fresh, real game, 1600x900; read every report.json: gpu must be the RTX 5070; list page/console errors):
+  1. Character select screen still (/?mode=select or the flow the notes give), plus a 2x crop of each hero's weapon.
+  2. Stage 1 in real stage mode, each hero (Brann, Seraphine, Gorrim): a game-camera still mid-heavy-attack after the
+     intro banner (--warm 8000), and a --frames 60 --step 33 --sheet --mp4 clip of a light combo + heavy attack that
+     connects with an enemy.
+  3. A 2x crop of each weapon from the game-camera stills.
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a crop, not inside a contact sheet in images[]. Take it from a SEPARATE capture/frame, and before writing pack.json compare it (e.g. imgdiff/md5 of the cropped region) against every image in images[]; report the check in notes.
+Then: clipcheck every clip; 2x nearest close-up crops of the regions named; a blind pair
+($N tools/blindpair.mjs --ours <a game-camera frame NOT used elsewhere in the pack, HUD cropped out> --ref refs/modern/smite2_3d-stylized-hero-lineup.jpg --ref refs/modern/sor4_crowd-brawl.jpg
+--out progress/qa/board-c2/hero-weapons-r3/blind) — do NOT open key.json; pack.json per _board-C2.md (≤ 8 images, most
+important first, include blind/blind.png; `what` = what the capture IS, never a judgement).
+End with ONE fenced json block: {"item":"hero-weapons","round":3,"pack":"<path to pack.json>","images":N,"clips":N,"errors":[".."],"notes":".."}

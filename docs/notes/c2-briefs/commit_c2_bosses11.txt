@@ -1,0 +1,11 @@
+C2: bosses r11 - five distinct boss stances (board 6.75; silhouettes credited), lit capes, Morvane witchfire hand, hurtbox + intro fixes
+
+- Per-boss idle/walk/run clip sets (src/anim/clips/boss_*.js, src/enemies/bosses/_stance.js): Brute hunch + dragged maul,
+  Captain sentinel with planted halberd, Wyrm Rider upright couched spear, Varkhul upright column with the flail ball resting
+  on the floor, Morvane hunched with the axe on his shoulder; silhouette lineup showcase (what=boss&scene=lineup[&sil=1]).
+- Capes key- and rim-lit (no measured GPU cost, 0 new programs); Morvane witchfire hand; bossScale() now scales the hurtbox
+  (Wyrm Rider); Morvane's one-frame intro pop fixed.
+- Board C2 r11 6.75 FAIL (Sol 7.33 / Fable 6.83 / Muse 6.5); fire library r4 board 7.17; stage 1 r11 board 7.17;
+  Cinderwyrm reference sheet; round briefs.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

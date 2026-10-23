@@ -1,0 +1,41 @@
+{
+ "seat": "fable",
+ "item": "bosses",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.83,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "Armoured figure crouched with its back to us; face, off-hand and weapon edge hidden."
+  },
+  "B": {
+   "score": 9,
+   "note": "Shipped 2D polish."
+  },
+  "C": {
+   "score": 6,
+   "note": "Classic pixel art, reads instantly."
+  }
+ },
+ "blind_result": "Ours (A, 6) below B (9); equal to C (6).",
+ "largest_gap": "Morvane's stage-5 reveal plays with his back/side to the camera for the whole name card: helmet face, witchfire hand and axe edge never shown, final boss reads as an anonymous armoured back; heroes half-cropped at the right edge during a camera pan spike. Fixed = Morvane rises and turns to a 3/4 front stance facing the heroes before the name card lands, witchfire hand and axe visible, both heroes fully in frame, no camera snap.",
+ "secondary_notes": [
+  "Silhouettes genuinely distinct across the five (score lift); Varkhul and Morvane still share the same armoured body volume, diverging only by prop.",
+  "Witchfire a soft vertical green smear; cape a smooth two-tone tube with no folds.",
+  "Stage-1 intro: Brute Brothers overlap inside the hut, left Brute's pale knob hand a fingerless stub; lightning covers the reveal."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/bosses-r11/fresh/intro-s5/sheet.png",
+  "progress/qa/board-c2/bosses-r11/fresh/morvane-witchfire-2x.png",
+  "progress/qa/board-c2/bosses-r11/fresh/intro-s1/clip_0020.png"
+ ]
+}

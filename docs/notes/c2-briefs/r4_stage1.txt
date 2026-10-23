@@ -1,0 +1,29 @@
+You are the Stages & World Look team (GPT-6 Astra, high) on KnotzCopperAx. Item: lookdev-stage1 (Ashen Wilds), iter 12.
+Read docs/notes/_wave-C2.md (rules), your notes (C2 r10/r11) and the r11 board verdicts
+progress/qa/board-c2/lookdev-stage1-r11/seat-*.json + evidence (views-rtx/*.png, crop-*.png) first.
+Reference: docs/refs/c2/world/burnt_thatch_closeup.png (middle panel = the burnt-hole target; right = the stones).
+
+Board C2 r11 = 7.17 FAIL (Sol 7.33 / Opus 7.17 / Muse 7.17). The alpha straw-card roof WORKED — all three seats now read it
+as straw at game camera. Keep it. What's left:
+  1. BURNT HOLES (Sol + Muse largest gap): the holes are clean cutouts outlined by a thin 1-px dashed pink line (reads as an
+     aliased outline), a flat murky interior plane, a soft brown smear around each hole muddying the new straw, smooth unburnt
+     rafters. Fixed: a WIDE, continuous ember band (several px, irregular, interrupted pockets) along the broken edge that
+     feathers into 2–3 rows of charcoal-black charred straw (darken the straw cards themselves via a char mask, not a
+     shadow smear); singed/curled stalk ends at the edge; rafters near holes scorched black with glowing broken ends (emissive
+     mask); the hole interior shows charred inner structure and warm glow, not a flat plane. Remove the brown smear.
+  2. FOUNDATION STONES (Opus's largest gap): identical rounded loaves with painted crack decals in a tidy sandbag row. Make
+     a mixed fieldstone footing: 3+ distinct sizes and silhouettes, flat-split faces with sharp breaks, irregular stacking with
+     gaps, sunk into the ground with AO contact, moss in the lower crevices, soot darkening upward toward the burnt walls
+     (Blender, baked). Must read at the game camera.
+  3. Thatch colour: weathering and char variation across the roof (greyer weathered outer courses, darker patches, char
+     streaks above holes) — not one uniform warm tan.
+  4. Ground: the mid lane on screens 2/3 is a broad uniform field with repeated rut banding and identical oval pebbles —
+     break the banding, vary pebbles (sizes, colours, half-buried), a few more dressing clusters (lane kept clear).
+  5. Roof FLAMES are owned by the shared fire library (Magic & VFX; their next round will root flames with dark bases); on your
+     side seat the emitters exactly on the new ember band and add warm spill on the neighbouring courses (emissive/vertex
+     light), plus a smoke column per hole via the fireLib API.
+PERF: your r11 measured GPU 9.86 ms combat on the ≈1650 Ti column (over your 8.24 ms r10) and CPU spikes — find and recover
+the cost (alpha-card overdraw/sorting? card count? shadow casting of cards?) with perfbench before/after; target ≤ 9.0 ms.
+Blender allowed (2 shared slots). Evidence: same framings as the r11 pack + a "board gap → fixed" panel.
+progress: --item lookdev-stage1 --status building --iter 12 → critic at the end. Write "## Wave C2 r12" in your notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

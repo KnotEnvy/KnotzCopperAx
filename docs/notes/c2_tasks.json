@@ -12,20 +12,19 @@
   "pilot": "ok: image_gen__imagegen, 1312x1199, ~1 min; pilot drew a male viper -> _rejected (DESIGN says Viper Maiden)"
  },
  "running": {
-  "c2-r1-viper": "Opus high enemies-art-3 i5",
-  "c2-r1-bosses": "Opus high bosses i11",
-  "c2-r1-ai": "Opus high enemies-ai i11",
-  "c2-r3-fire-hitfx": "Sol high fire i3 + hitfx i9",
-  "c2-r2-stage1": "Astra high lookdev-stage1 i10",
-  "c2-r3-weapons": "Fable high hero-weapons i3",
-  "c2-r2-ui-hands": "Opus high ui hands sculpt",
-  "c2-r2-ui": "Sonnet high ui-flow i11",
-  "c2-r2-seraphine": "Fable high hero-seraphine i9 (CC0 base-mesh head)",
-  "c2-r3-earth": "Sol high magic-vfx i10 (fractured emissive seams)",
-  "c2-r4-fire-hitfx": "Sol xhigh hitfx i10 + fire i4",
-  "c2-r3-stage1": "Astra high lookdev-stage1 i11 (alpha-card thatch)",
-  "c2-refs-marauder-2": "Sol low refs iron marauder + thief face",
-  "c2-r2-marauder": "Opus high enemies-art-1 i7"
+  "c2-gate-ai-luna": "Luna medium runner",
+  "c2-pack-magic-vfx-r10": "Luna medium runner",
+  "c2-pack-enemies-art-3-r5-luna": "Luna medium runner",
+  "c2-r2-marauder-resume": "Opus resume",
+  "c2-r2-seraphine-resume": "Fable resume",
+  "c2-pack-hero-weapons-r3": "Haiku pack",
+  "c2-pack-ui-flow-r11": "Haiku pack",
+  "c2-r4-stage1": "Astra high lookdev-stage1 i12",
+  "c2-board-vfx-hitfx-r10-opus": "board seat",
+  "c2-board-vfx-hitfx-r10-astra": "board seat",
+  "c2-board-vfx-hitfx-r10-muse": "board seat",
+  "c2-r2-boss-assets": "Opus high Enemy Art C: Cinderwyrm build + tower shield",
+  "c2-r2-bosses": "Opus high bosses i12"
  },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
@@ -89,7 +88,28 @@
   "c2-pack-enemies-art-1-r6": "pack ok (8 img, 1 clip)",
   "board-lookdev-stage1-r10": "7.13 FAIL (sol 7.42 / opus 7.0 / muse 6.83), flat: foreground fixed; thatch still slabs (3 rounds) -> r11 alpha-card straw approach",
   "c2-refs-thatch": "APPROVED burnt_thatch_closeup (frayed courses, char hole, rooted flames, stones)",
-  "board-enemies-art-1-r6": "7.17 FAIL (muse 7.17 / sol 7.17 / fable 6.83), up from 6.67: iron chalky white, straw paint coverage, tiers palette swaps, thief face unreadable -> r7"
+  "board-enemies-art-1-r6": "7.17 FAIL (muse 7.17 / sol 7.17 / fable 6.83), up from 6.67: iron chalky white, straw paint coverage, tiers palette swaps, thief face unreadable -> r7",
+  "c2-commit-marauder6": "COMMITTED 8bb72f3 (81 files) marauders r6 + stage1 r10 + boards + refs",
+  "c2-refs-marauder-2": "APPROVED marauder_iron_dusk (escalating ranks: lean straw -> hulking dark gunmetal iron with specular edges; distinct silhouettes) + pot_thief_face (eyes + crooked grin read inside the hood, distance inset). Note: inset thief wears boots - DESIGN/our thief stays barefoot.",
+  "c2-r2-ui": "DONE i11: cobra skulls/fangs/tongues, real Copper Ax relic, in-render witchfire, ranking cursor bug fixed (+check), select light/fire/gravel, tally world voice, 2P spawn verified; flow 50/50. Hood flare still not visible at title angle. BOARD HELD until the hands sculpt (c2-r2-ui-hands) lands, then one ui-flow r11 board.",
+  "c2-r1-bosses": "DONE i11: 5 distinct boss stances (sil lineup before/after strong), lit capes (0 new programs, A/B ~1.0), Morvane witchfire hand, bossScale hurt fix, Morvane intro pop fixed. Pending Enemy Art: Captain tower shield, Cinderwyrm asset pass -> pack (seats fable/sol/muse)",
+  "c2-r1-ai": "DONE i11: screen-space body floor, strike veto, idle cap, coop bot spacing, local flashes; overlap ~0, idle <=5.1 s; weak: solo flank balance, coop edge attacks (S2 2P 7/8), crowd swing gaps 16-26 s. Did NOT run softlock gate -> gate run first. Its notes were wiped mid-round by a git checkout/restore (unknown agent) -> new hard rule.",
+  "c2-r1-viper": "DONE i5: viper rebuilt to v2 (cobra hood + serpent crest), greyscale tier ladder, silver ogre open helm; crest small at 1x, face hard -> pack (seats fable/sol/muse) + refs for next round",
+  "c2-refs-viper-3": "APPROVED viper_profile_silhouette (big flared hood + arching cobra neck/head reads in strict profile silhouette - exactly the side-camera fix) + viper_face_sheet (youthful fierce face, almond lidded gold slit eyes, kohl, natural lips, cheek scales). Note: face sheet leans glamour; builder should keep the profile/hood shapes, face age/lids/kohl.",
+  "claude-rate-limit": "~06:20 UTC 2026-10-23: Claude API rate limit failed 7 tasks (gate, 2 packs, weapons r3, marauder r7, seraphine r9, ui-hands). Cancelled; runners moved to codex gpt-6-luna medium. Claude builders + Claude board seats wait for the limit; relaunch with RESUME briefs (partial work in tree). | T3 auto limit-resume fired after the limit cleared but the tasks were already cancelled -> interrupted. LESSON: on a rate limit do NOT cancel; T3 resumes them automatically.",
+  "c2-r4-fire-hitfx": "DONE hitfx i10 + fire i4 (directional coloured stars, contact light; torn tongues + soot, plumes); S1 9.58 ms flagged",
+  "c2-r3-stage1": "DONE i11 alpha straw courses, ember holes, fieldstones; GPU 9.86 ms (over), CPU 94 ms",
+  "c2-r3-earth": "DONE i10 fractured emissive chunks, collapse, launch under foes, tier peaks; hold 7.46 OD 2.40",
+  "c2-r3-weapons": "DONE i3 (resume verified): big dark ram horns outside blade, gold Dawn, kEdgeDark rim (A/B 1.006), Gorrim stand broad face, ax trail to bit edge; orchestrator OK -> pack",
+  "c2-r2-ui-hands": "DONE: sculpted hands read as hands at select cam, bone 46% darker than heroes, 34k tris, +0.04 ms; with Sonnet r11 -> UI r11 pack",
+  "c2-pack-lookdev-stage1-r11": "pack ok (8 img, 1 clip; superseded SwiftShader/import-fail attempts excluded)",
+  "board-lookdev-stage1-r11": "7.17 FAIL (sol 7.33 / opus 7.17 / muse 7.17): straw roof now reads as straw; burnt holes outline+smear, sandbag stones, uniform tan -> r12 (+ perf recovery 9.86 ms)",
+  "c2-pack-shared-fire-library-r4": "pack ok (7 img, 2 clips); one SwiftShader fallback clip retained + RTX retry",
+  "c2-pack-bosses-r11": "pack ok (6 img, 3 clips); SwiftShader+context loss in 2 early captures (replaced)",
+  "c2-pack-vfx-hitfx-r10": "pack ok (8 img, 1 clip; blind frame verified separate by orchestrator)",
+  "board-shared-fire-library-r4": "7.17 FAIL (astra 7.67 / muse 7.17 / opus 7.0), flat; blind reused in pack. fire hit = horizontal apron/soft mass, pale soot; roof tufts. r5 combined with hitfx r10 board.",
+  "board-bosses-r11": "6.75 FAIL (sol 7.33 / fable 6.83 / muse 6.5): silhouettes credited; Cinderwyrm toy, Morvane back-to-camera reveal, banners, witchfire smear, flat capes -> r12 split: Enemy Art C (Cinderwyrm build + tower shield) + bosses code",
+  "c2-refs-cinderwyrm": "APPROVED cinderwyrm_sheet (excellent)"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached; harness background jobs die at 30 min)",
@@ -117,7 +137,9 @@
   "enemies-ai": "strict 1P + 2P playthrough with 0 softlocks before board (perf found 5 lock-edge softlocks)"
  },
  "followups": [
-  "perf: 30 useProgram \"program not valid\" WebGL warnings in the Gorrim stage-1 run (hero-weapons-r2 pack); suspect background-compiled depth prepass"
+  "perf: 30 useProgram \"program not valid\" WebGL warnings in the Gorrim stage-1 run (hero-weapons-r2 pack); suspect background-compiled depth prepass",
+  "fire lib next round: rooted roof flames with DARK bases (no pale base), smoke per hole",
+  "perf/platform: capture browsers fell back to SwiftShader twice under load (stage1 r11 pack, firelib r4 pack) - check tools/lib/browser.mjs GPU launch under contention"
  ],
  "user_flags": [
   "Seraphine r9 uses a CC0 Blender Foundation Human Base Mesh (downloaded, provenance in docs/ASSET_SOURCES.md) - first third-party asset in the pipeline; tell the user"

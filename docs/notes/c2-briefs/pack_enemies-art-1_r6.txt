@@ -15,6 +15,7 @@ Captures to take (fresh, real game, 1600x900; read every report.json: gpu must b
   2. A real stage-1 fight clip with marauders attacking (--frames 60 --step 33 --sheet --mp4, --warm 8000).
   3. Model-viewer turnarounds: marauder tiers 3/4 view + face close-ups; thieves front/back (builder's viewer URLs).
   4. 2x crops: straw marauder arm/shoulder at game camera (paint vs sleeve), a thief face + hood.
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a crop, not inside a contact sheet in images[]. Take it from a SEPARATE capture/frame, and before writing pack.json compare it (e.g. imgdiff/md5 of the cropped region) against every image in images[]; report the check in notes.
 Then: clipcheck every clip; 2x nearest close-up crops of the regions named; a blind pair
 ($N tools/blindpair.mjs --ours <a game-camera frame NOT used elsewhere in the pack, HUD cropped out> --ref refs/modern/torchlight3_3d-stylized-heroes.jpg --ref refs/modern/absolum_magic-green-crowd.jpg
 --out progress/qa/board-c2/enemies-art-1-r6/blind) — do NOT open key.json; pack.json per _board-C2.md (≤ 8 images, most

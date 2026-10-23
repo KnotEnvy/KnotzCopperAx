@@ -1,0 +1,17 @@
+You are a QA runner (GPT-6 Luna) on KnotzCopperAx. Read /home/knotz2/code/KnotzCopperAx/docs/notes/_wave-C2.md
+(resource rules) first and follow them. You do NOT edit any source files.
+
+GATE CHECK for the enemies-ai item: the previous playthroughs found 5 SOFTLOCKS (the last foe parked at the screen-lock
+edge and the hero bot never reached it; S2, S4, S5). The AI team just finished a crowd-AI rework. Run STRICT-ARCADE full
+Chapter-1 playthroughs with the real-flow harness (options at the top of tools/scenarios/playthrough.mjs; PT_ARCADE=1 =
+strict credits). N=/home/knotz2/.local/share/fnm/aliases/default/bin/node, dev server http://127.0.0.1:5190 only:
+  1P: PT_ARCADE=1 $N tools/capture.mjs --url "/?mode=title" --scenario tools/scenarios/playthrough.mjs --out progress/qa/c2-gate-ai2/pt-1p --timeout 2400000
+  2P: PT_ARCADE=1 PT_P2=1 $N tools/capture.mjs --url "/?mode=title" --scenario tools/scenarios/playthrough.mjs --out progress/qa/c2-gate-ai2/pt-2p --timeout 2400000
+(check capture.mjs's header for host flags; run them one after the other; if a strict run hits GAME OVER early, ALSO run the
+same player count without PT_ARCADE so the whole chapter is exercised, and report both.)
+Report per run: completed or GAME OVER (stage reached), SOFTLOCK count and for each softlock the stage/screen and the
+harness diagnostics (quote them), per-stage deaths/continues, page/console/game errors (quote), fps samples. Look at each
+stage sheet.png and describe anything visibly wrong (foes stuck at the edge, enemies half off-screen, bodies merged).
+Kill every process you started. End with ONE fenced json block:
+{"runs":[{"id":"1p-strict","result":"complete|gameover@stageN","softlocks":[{"stage":"..","detail":".."}],"errors":[".."],"notes":".."}],"gate":"PASS|FAIL","summary":".."}
+GATE = PASS only if every run has 0 softlocks.

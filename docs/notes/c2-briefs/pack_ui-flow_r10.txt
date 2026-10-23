@@ -15,6 +15,7 @@ Captures to take (fresh, real game, 1600x900; read every report.json: gpu must b
   2. Select screen: the builder's hand close views (hand_center_close / side) via the scenario in the notes.
   3. Map to stage 5 and the stage-5 tally / ranking (the notes' `&stage=N` tally showcase) to show the 1-5 numbering.
   4. 2x crops: the title throne, one skeletal hand at the select camera, the map tortoise.
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a crop, not inside a contact sheet in images[]. Take it from a SEPARATE capture/frame, and before writing pack.json compare it (e.g. imgdiff/md5 of the cropped region) against every image in images[]; report the check in notes.
 Then: clipcheck every clip; 2x nearest close-up crops of the regions named; a blind pair
 ($N tools/blindpair.mjs --ours <the select screen (both ready) frame NOT used elsewhere in the pack> --ref refs/modern/absolum_ui-skill-menu.jpg --ref refs/golden-axe/ga-arc_select-player.png
 --out progress/qa/board-c2/ui-flow-r10/blind) — do NOT open key.json; pack.json per _board-C2.md (≤ 8 images, most

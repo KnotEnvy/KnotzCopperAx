@@ -52,6 +52,12 @@ export function bossScale(actor, k = 1.15) {
   if (!actor || !(k > 0)) return;
   if (actor.modelRoot) actor.modelRoot.scale.multiplyScalar(k);
   if (actor.height) actor.height *= k;
+  // C2 r1: the STANDING hurtbox (Actor.hurt.h = 0.95 × height, or def.hurtHeight) was left at the unscaled size
+  // (Wyrm Rider captain ×1.28: 1.69 m box under a 2.28 m body). A seated rider's standing box is parked in _ride.hurt
+  // (mounts/riding.js restores it on dismount) and her live box is the saddle box — the caller re-derives that one
+  // after scaling the beast (wyrm_rider.js). The lying box already derives from `height`.
+  const standing = actor._ride && actor._ride.hurt ? actor._ride.hurt : actor.hurt;
+  if (standing && standing.h > 0) standing.h *= k;
 }
 
 /** Boss-only light rig + armour grade (bosses r6, critic r5: Morvane's jade armour under the lime braziers dissolved
@@ -65,8 +71,8 @@ export function bossScale(actor, k = 1.15) {
  *    amb    : [hex, intensity] actor ambient                                                          → kKeyAmb
  *  Returns a handle: handle.k scales key + rim live (1 = authored; drive it for pulses, never 0-count lights).
  *  Call on a freshly cloned body BEFORE its first render (Boss create), after bossRim/applyCharacterLook. */
-export function bossGrade(root, { scene = [1, 1, 1], desat = 0, rim = null, rimMul = 1, key = null, keyMul = 1, amb = null } = {}) {
-  const h = { k: 1 };
+export function bossGrade(root, { scene = [1, 1, 1], desat = 0, rim = null, rimMul = 1, key = null, keyMul = 1, amb = null } = {}, handle = null) {
+  const h = handle || { k: 1 };   // C2 r1: pass the body's handle to grade attachments (capes) with the same live k
   if (!root) return h;
   if (!root.userData.kcaLook) applyCharacterLook(root, { strength: 1 });
   const grade = { value: new THREE.Vector4(scene[0], scene[1], scene[2], desat) };

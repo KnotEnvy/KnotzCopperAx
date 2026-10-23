@@ -68,7 +68,8 @@ export function varkhulScript() {
   const S = {
     async setup(b, opts = {}) {
       fx = b.fx = fxSystem(b);
-      capeFx = cape(fx, b, { color: '#8a2a2c', trim: '#d0a450', lining: '#b88a3c', width: 1.05, length: 0.95, top: 0.8 });
+      capeFx = cape(fx, b, { color: '#6c1a1e', trim: '#d0a450', lining: '#a07834',   // C2 r1: darker now that the cape is key-lit (read coral)
+        width: 1.05, length: 0.95, top: 0.8 });
       flail = b.flail = flailRig(fx, b);
       b.homeX = b.pos.x;
       const gx = opts.hook && opts.hook.arena && opts.hook.arena.gateX;
