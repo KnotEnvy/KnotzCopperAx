@@ -1,0 +1,40 @@
+{
+ "seat": "sol",
+ "item": "bosses",
+ "round": 12,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7.5,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.42,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Absolum"
+  },
+  "B": {
+   "score": 7,
+   "note": "Golden Axe"
+  },
+  "C": {
+   "score": 6.5,
+   "note": "ours: readable armour and light, stiff articulation, smooth surfaces"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Varkhul lacks the imposing body of the giant knight-lord: narrow torso, modest shoulders, upright posture read as an elongated regular knight in the silhouette lineup and stage-4 intro. Rework torso and shoulder proportions into a dominant armoured mass with a planted threatening stance; reads as a giant boss without the flail or name card at gameplay distance.",
+ "secondary_notes": [
+  "Credit: Cinderwyrm scales, jaw, teeth, horns; Captain's tower shield clear.",
+  "Morvane reveal much clearer (helmet, axe, casting hand, both heroes framed); witchfire still small luminous patches on the gauntlet, not a flame silhouette.",
+  "Lower-third card obscures combat in the stage-1 intro (boss coverage mean 27.2%, max 30.5%); stage 4 two flashes + two spikes."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/bosses-r12/lineup-silhouette/lineup_sheet.png",
+  "progress/qa/board-c2/bosses-r12/intro-s4/sheet.png"
+ ]
+}

@@ -60,10 +60,10 @@ const ELEMENT_FX = {
   fire(vfx, q, pal, { gy, hs, dir, s = 1 }) {
     const scale = 0.65 + s * 0.35;
     // Independently rising soot behind the small premultiplied combustion tongues.
-    if (s >= 1) vfx.fire.emit({ clip: 'smoke', pos: [q.x + dir*.28, q.y + .38, q.z + .10], size: [1.10, 1.65],
-      delay: .055, fadeIn: .065, life: .50, vel: [dir*.38, .85, 0], core: 0, alpha: .90, grow: .35, spin: -dir*.24 });
-    vfx.fire.emit({ clip: 'fireBurst', pos: [q.x + dir*.22, q.y + .10, q.z + .025], size: [.66 * scale, .88 * scale],
-      life: .19, alpha: .96, core: 0, erosion: 0, grow: .10, radiance: .95, mirror: dir, rot: -dir * .12 });
+    if (s >= 1) vfx.fire.emit({ clip: 'smoke', pos: [q.x + dir*.28, q.y + .38, q.z + .10], size: [1.25, 1.7],
+      delay: .065, fadeIn: .10, life: .54, vel: [dir*.30, .82, 0], core: 0, tint: '#9d8d80', alpha: .92, grow: .22, spin: -dir*.24 });
+    vfx.fire.emit({ clip: 'fireBurst', pos: [q.x + dir*.22, q.y + .10, q.z + .025], size: [.88 * scale, 1.05 * scale],
+      life: .255, alpha: .96, core: .7, erosion: 0, grow: .07, radiance: 1.8, mirror: dir, rot: -dir * .12 });
     vfx.fire.emit({ clip: 'embers', pos: [q.x, q.y + .3, q.z + .03], size: [1.6 * scale, 1.8 * scale],
       life: 0.5, core: 0.2, alpha: .65, grow: 0.3 });
     vfx.light(q, { color: pal.mid, intensity: 1.5, distance: 1.6, life: 0.1 });
@@ -192,13 +192,14 @@ export default {
 
     if (kind === 'light') {
       // Three frames of contact-centred heat, then a moving fragmented sweep. No hitstop hold.
-      const extent = Math.min(2.40, Math.max(1.85, px * 150)) * r.range(.94, 1.06);
-      vfx.fire.emit({ clip: 'slash', pos: [q.x, q.y, q.z], size: [extent, extent * r.range(.72,.88)],
-        skew: r.range(-.30,.30), rot: swA + r.range(-.12,.12), life: .12, core: 0, radiance: .95, erosion: .08, grow: .10, growY: -.12,
+      const extent = Math.min(2.08, Math.max(1.85, px * 130)) * r.range(.94, 1.06);
+      vfx.fire.emit({ clip: 'blunt', pos: [q.x, q.y, q.z], size: [extent, extent * r.range(.76,.84)],
+        skew: r.range(-.30,.30), rot: swA + r.range(-.12,.12), life: .115, core: 10, radiance: 1.15, erosion: .04, grow: .10, growY: -.12,
         vel: [sw.x*.8, sw.y*.8, sw.z*.8] });
       sparkSpray(vfx, q, sw, { n: 9, speed: [6, 13], cone: .55, life: [.05, .10], size: [.025, .006],
         color: ['#ffd976', pal.tail], intensity: 1.1, gravity: 8, floor: gy + .02, stretch: .020 });
-      vfx.light({x:p.x,y:gy+.75,z:p.z+.48}, { color: '#ffb65a', intensity: 6, distance: 2.6, life: .075 });
+      // A surface-level light reaches the torso and weapon arm; one existing pool slot is reused.
+      vfx.light({x:p.x-dir*.27,y:p.y+.16,z:p.z+.42}, { color: '#ffd18a', intensity: 18, distance: 1.65, life: .060, contact: true });
       accent(0.35);
       return;
     }
@@ -228,7 +229,7 @@ export default {
     if (kind === 'heavy' || (kind === 'knockdown' && /^heavy/.test(o.moveId || ''))) {
       // Authored blunt burst and broken painted shock rim, with ground dust.
       vfx.fire.emit({ clip: 'blunt', pos: [q.x, q.y, q.z], size: [r.range(2.55,2.85), r.range(2.0,2.3)], life: .15,
-        skew: r.range(-.34,.34), core: 0, radiance: .98, erosion: .06, grow: .22, growY: -.18, vel: [sw.x*1.4,sw.y*1.4,sw.z*1.4], rot: swA+r.range(-.14,.14) });
+        skew: r.range(-.24,.24), core: 10, radiance: 1.15, erosion: .06, grow: .22, growY: -.18, vel: [sw.x*1.4,sw.y*1.4,sw.z*1.4], rot: swA+r.range(-.14,.14) });
       sparkSpray(vfx, q, sw, { n: 14, speed: [8, 15], cone: 0.7, life: [0.12, 0.3], color: [pal.hot, pal.tail], intensity: 2.088, gravity: 11, floor: gy + 0.02 });
       groundRing(vfx, gx, gy, gz, { radius: 1.75, color: ['#ffe6a0', '#e57525'], intensity: 1.35, life: .14, thick: [.08, .025], breakup: .35 });
       vfx.shape.emit({ shape: 'glow', mode: 'plane', pos: [gx, gy + .035, gz], size: [3.2, 2.8], life: .065, color: ['#ffc063', '#f47d20'], intensity: 1.5, p0: [2.6, .2] });
@@ -246,22 +247,23 @@ export default {
       if (o.moveId === 'close_finisher') {
         // Foot contact needs a hot core even when the body is small and the kick floors it.
         vfx.fire.emit({ clip: 'blunt', pos: [q.x,q.y,q.z], size: [1.25,1.05], life: .10,
-          core: 0, radiance: .95, erosion: .06, rot: swA+r.range(-.12,.12), mirror: dir });
+          core: 7, radiance: 1.15, erosion: .06, rot: swA+r.range(-.12,.12), mirror: dir });
       } else if (o.moveId === 'light_3') {
         vfx.fire.emit({ clip: 'slash', pos: [q.x, q.y, q.z + .025], size: [2.1, 1.5], life: .12,
-          rot: swA, vel: [sw.x, sw.y, sw.z], grow: .20, growY: -.12, core: 0, radiance: .95, erosion: .08 });
+          rot: swA, vel: [sw.x, sw.y, sw.z], grow: .20, growY: -.12, core: 8, radiance: 1.15, erosion: .08 });
       } else {
         vfx.fire.emit({ clip: 'blunt', pos: [q.x,q.y,q.z], size: [1.8,1.6], life: .12,
-          core: 0, radiance: .95, erosion: .08, rot: swA });
+          core: 8, radiance: 1.15, erosion: .08, rot: swA });
       }
       // Low, wide dust-led body slam rooted at the victim's feet.
+      const kick=o.moveId==='close_finisher';
       const ground = { x: gx, y: gy + .18, z: gz + .22 };
       coreGlow(vfx, ground, { size: .65, color: pal.hot, tail: pal.mid, intensity: 1.1, life: .05, core: .1 });
-      vfx.fire.emit({ clip: 'knockdown', pos: [gx, gy + .48, q.z], size: [3.8, 1.4], life: .40,
+      vfx.fire.emit({ clip: 'knockdown', pos: [gx, gy + .48, q.z], size: kick ? [1.1,.55] : [3.8,1.4], life: kick ? .18 : .40,
         core: 0, erosion: .15, grow: .35, growY: .1, soft: .08, floor: gy });
-      groundRing(vfx, gx, gy, gz, { radius: 1.9, color: [pal.mid, pal.tail], intensity: .8, life: .26, breakup: .75 });
-      dustRing(vfx, gx, gy, gz, { radius: 1.7, alpha: .8, life: .6, stretchX: 1.4, size: [.2, .65], n: 12 });
-      dustPuffs(vfx, gx, gy, gz, { n: 8, dir, bias: .7, speed: [1.8, 3.5], up: [.05, .3], size: [.25, .7], alpha: .7 });
+      groundRing(vfx, gx, gy, gz, { radius: kick ? .48 : 1.9, color: kick ? ['#9c8060','#67513a'] : [pal.mid, pal.tail], intensity: kick ? .24 : .8, life: kick ? .055 : .26, breakup: .75 });
+      dustRing(vfx, gx, gy, gz, { radius: kick ? .48 : 1.7, alpha: kick ? .5 : .8, life: kick ? .22 : .6, stretchX: kick ? 1 : 1.4, size: kick ? [.1,.3] : [.2,.65], n: kick ? 5 : 12, band: !kick });
+      dustPuffs(vfx, gx, gy, gz, { n: kick ? 4 : 8, dir, bias: .7, speed: kick ? [.5,1.2] : [1.8,3.5], up: [.05,.3], size: kick ? [.12,.35] : [.25,.7], alpha: kick ? .5 : .7 });
       sparkSpray(vfx, ground, _dir.set(dir, .12, 0).normalize(), { n: 9, speed: [7, 13], cone: .7,
         life: [.07, .17], color: [pal.mid, pal.tail], intensity: 1.4, gravity: 18, floor: gy + .02 });
       vfx.light(ground, { color: pal.mid, intensity: 2.6, distance: 2, life: .07 });

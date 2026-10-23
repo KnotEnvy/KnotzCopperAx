@@ -1,0 +1,12 @@
+C2: hit fx r12 HDR core + fire library r6; boards (hit fx 6.25, fire 6.92, bosses seat), hit-frame ref
+
+- vfx-hitfx r12 (Sol): diagnosed and fixed the grey contact core (now HDR above the bloom threshold), built the light hit
+  from the heavy recipe, added a contact light, shrank the kick ring, and gave magic_fire a flame body.
+  Board 6.25 FAIL (astra 6.92 / opus 6.17 / muse 5.8): every hit is still one radial star card.
+- shared-fire-library r6 (Sol): chunky fire-hit tongues with soot, separated campfire roots with smoke, roof ember beds;
+  S1/S5 7.37/9.29 ms, 0 new programs. Board 6.92 FAIL (astra 7.33 / opus 6.75 / muse 6.33).
+- New concept reference docs/refs/c2/vfx/hit_impact_frames.png (GPT-6.1 Sol image generation, reference only) and the
+  r7 brief: authored swing-aligned impact frames per hit type.
+- Pack lesson: blind sources are kept outside pack directories and never named in pack.json.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

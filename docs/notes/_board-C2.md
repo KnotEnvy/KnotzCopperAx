@@ -76,3 +76,5 @@ Combat items (bosses, enemies-ai) are now Opus-built → Fable seat replaces Opu
   blade (hero-weapons r2: all three seats lost Brann's blade under the flash).
 - Hit-effect packs: the blind "ours" tile must be a light or heavy CONTACT frame from the real brawl (the item's main subject),
   not a magic or fire motif frame (vfx-hitfx r9 used a magic_fire +165 ms puff for the blind tile).
+- Pack lesson (hitfx r12): the runner left the blind source folder inside the pack dir and wrote "the core-light frame is the
+  blind source" in pack.json notes — critics read pack.json. Blind sources live outside the pack dir; pack.json never names them.

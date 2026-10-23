@@ -3,12 +3,13 @@
   "title": "VFX: hit feedback + effect library",
   "wave": "B",
   "status": "critic",
-  "iter": 11,
-  "score": 6.17,
+  "iter": 12,
+  "score": 6.25,
   "verdict": "FAIL",
-  "gap": "Board C2 r11 (Astra 6.92 / Opus 6.0 / Muse 6.0; 6.5 -> 6.17): heavy fragments/floor ring/kick credited. Light contact core = flat unlit grey card, no heat/light, faint at 400x225; magic_fire empty; kick floor ellipse = selection ring",
-  "note": "Broad light/heavy wedges, floor-only dodge rings, bounded thief flash and kick core; 5 anchors 0px; S1/S5 9.19/9.77ms, 0 new programs; S3 variability disclosed.",
+  "gap": "Board C2 r12 (Astra 6.92 / Opus 6.17 / Muse 5.8; 6.17 -> 6.25): HDR core fixed (probe 9.84 luma) credited. All hit types = one flat radial orange 8-point star card differing only in scale; no swing-aligned wedge/shards/streaks; debris chips 0 (r11 fragments gone); contact light lights floor pool not torso; heavy ring = selection ellipse + dark disc at 66 ms; magic_fire too small to judge",
+  "note": "HDR core proven at 9.65/2.09 Y at0/+33ms; scaled Heavy light burst, torso/arm light A/B, small dusty kick. S1/S5 7.37/9.29ms,0 new programs; board pending.",
   "shots": [
+    "progress/shots/vfx-hitfx/r12/light-brawl-native.png",
     "progress/shots/vfx-hitfx/r11/light-brawl-native.png",
     "progress/shots/vfx-hitfx/r10/light-brawl-native.png",
     "progress/shots/vfx-hitfx/r9/light_1-contact-2x.png",
@@ -37,6 +38,7 @@
     "progress/shots/critic/vfx-hitfx-r1/weights/ko_b.png"
   ],
   "clips": [
+    "progress/shots/vfx-hitfx/r12/brawl-final2/clip.mp4",
     "progress/shots/vfx-hitfx/r11/brawl-final/clip.mp4",
     "progress/shots/vfx-hitfx/r10/brawl-verified/clip.mp4",
     "progress/shots/vfx-hitfx/r9/brawl/clip.mp4",
@@ -47,8 +49,7 @@
     "progress/shots/vfx-hitfx/r4/light-game-retry/clip.mp4",
     "progress/shots/vfx-hitfx/r3/brawl1/clip.mp4",
     "progress/shots/vfx-hitfx/r3/brawl2/clip.mp4",
-    "progress/shots/critic/vfx-hitfx-r2/brawl/clip.mp4",
-    "progress/shots/vfx-hitfx/r2-brawl2/clip.mp4"
+    "progress/shots/critic/vfx-hitfx-r2/brawl/clip.mp4"
   ],
   "history": [
     {
@@ -130,8 +131,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r11 (Astra 6.92 / Opus 6.0 / Muse 6.0; 6.5 -> 6.17): heavy fragments/floor ring/kick credited. Light contact core = flat unlit grey card, no heat/light, faint at 400x225; magic_fire empty; kick floor ellipse = selection ring",
       "shot": "progress/shots/vfx-hitfx/r11/light-brawl-native.png"
+    },
+    {
+      "t": "2026-10-23T12:54:29.262Z",
+      "iter": 12,
+      "score": 6.25,
+      "verdict": "FAIL",
+      "gap": "Board C2 r12 (Astra 6.92 / Opus 6.17 / Muse 5.8; 6.17 -> 6.25): HDR core fixed (probe 9.84 luma) credited. All hit types = one flat radial orange 8-point star card differing only in scale; no swing-aligned wedge/shards/streaks; debris chips 0 (r11 fragments gone); contact light lights floor pool not torso; heavy ring = selection ellipse + dark disc at 66 ms; magic_fire too small to judge",
+      "shot": "progress/shots/vfx-hitfx/r12/light-brawl-native.png"
     }
   ],
   "created": "2026-09-23T21:54:22.996Z",
-  "updated": "2026-10-23T12:11:17.248Z"
+  "updated": "2026-10-23T12:54:29.262Z"
 }

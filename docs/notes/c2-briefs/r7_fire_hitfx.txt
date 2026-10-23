@@ -1,0 +1,54 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, xhigh) on KnotzCopperAx — hit effects + fire library, ROUND 7.
+Items: vfx-hitfx (iter 13) and shared-fire-library (iter 7). Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off"), both
+notes' C2 r6 sections and BOTH boards' verdicts + evidence first:
+  progress/qa/board-c2/vfx-hitfx-r12/seat-*.json           → 6.25 FAIL (Astra 6.92 / Opus 6.17 / Muse 5.8) — flat
+  progress/qa/board-c2/shared-fire-library-r6/seat-*.json  → 6.92 FAIL (Astra 7.33 / Opus 6.75 / Muse 6.33) — from 7.33
+Key evidence: vfx-hitfx-r12/crops2x-contact.png, contacts-400x225.png, seat-opus/light_diff.png, seat-opus/heavy_033/066.png;
+shared-fire-library-r6/seat-opus/hit_crop_0-495.png, seat-opus/camp_crops.png, seat-muse/hit-*.png, fireball-impact/strip.png.
+NEW REF (approved): docs/refs/c2/vfx/hit_impact_frames.png — top row = LIGHT hit (swing-aligned wedge with a white core that
+splits into tapered streaks with negative space, shards thrown forward), bottom row = HEAVY (a different, larger asymmetric jagged
+burst, white core / hot rim / dark-red outer layer, breaking into travelling fragments + ground dust). NOTE: its debris is drawn
+as rock — for weapon hits use hot metal sparks/shards (rock chips on non-earth hits were a removed regression). Refs lost to:
+refs/modern/tmnt_hit-impact.jpg, sor4_crowd-brawl.jpg, absolum_campfire-select.jpg.
+Another Sol builder is doing the EARTH spell in parallel (magic-vfx) — do not touch earth files.
+
+HIT FX — the HDR core fix is credited (probe luma 9.84; white point over the blade). UNANIMOUS new gap: every hit type is ONE
+flat, roughly radial orange 8-point STAR CARD differing only in scale ("sticker", "the light but bigger"). Tuning that star has
+plateaued for 4 rounds — CHANGE THE APPROACH:
+  1. AUTHORED DIRECTIONAL FRAMES: author new flipbook frames in your atlas (src/vfx/author_atlas.py) following the ref's shape
+     language: LIGHT = 4 frames, a wedge elongated ALONG the swing vector (you already record per-hit swing vectors in
+     contacts.json) with a compact white-hot core, splitting into tapered streaks with negative space + 2–3 thrown shards;
+     HEAVY = 4 frames, a distinct larger asymmetric jagged burst biased toward the swing, layered core/mid/rim/dark-red outer,
+     breaking into separately travelling fragments + speed streaks. Orient each instance to the swing vector (rotate the card
+     in screen space / billboard with an axis). Kick and magic_fire get their own variants (magic_fire uses the fire library hit).
+     Acceptance: a blind 400x225 crop tells light from heavy AND the swing direction by shape alone; the light hit is ≥ 2x its
+     current pixel area at 400x225.
+  2. SPARKS/CHIPS BACK: debris is 0 in every probe — the r11 travelling fragments are gone. Re-attach hot spark streaks/chips
+     to light and heavy contacts (not rock); chips > 0 in contacts.json.
+  3. CONTACT LIGHT ON THE BODY: the light (intensity 18, distance 1.65, 0.06 s) mostly lights a floor pool. Raise it to torso
+     height / increase distance or — better and cheaper — drive a brief warm rim/fill on the victim's (and attacker's weapon-arm)
+     character material via the character look uniforms (render/characterLook.js has per-material uniforms; coordinate on
+     docs/notes/_coord-C2.md — the weapons builder (Fable) is also editing that file right now, keep your change additive).
+     Plus a 1–2 frame white victim flash/rim on heavy. Acceptance: an on/off pair shows a visible warm lift on the victim's torso.
+  4. Heavy floor ring at 33–66 ms grows into a thin even ellipse wider than both fighters (selection ring) — shorter, smaller,
+     dust-coloured, broken; remove the dull dark disc in the burst centre at 66 ms.
+FIRE LIBRARY — credited: separate rooted campfire tongues, roof ember beds, a ramp on the hit. Gaps:
+  5. FIRE HIT near-invisible (Opus largest): three thin wisps ~10–20 px wide; bright fire px ~1,775 at 0 ms → 0 at 198 ms; soot a
+     faint haze. Want 3–4 tapered tongues ≥ 30–40 px wide at the root, grouped/offset to the strike side, ~4–5k bright px through
+     0–66 ms, still readable at 231–264 ms, then darker more OPAQUE soot curls rising ~165–430 ms visible against the dusk ground.
+  6. VALUE RAMP (Muse largest): every fire reads flat single-value orange — near-white cores at each tongue root shrinking through
+     yellow-orange to deep-red ragged edges.
+  7. CAMPFIRE SMOKE (Astra largest): stacked identical dark spiral/comma "stamps" — replace with irregular overlapping smoke masses,
+     soft broken edges, varied density, expanding and dissolving as it rises (noise-driven, no recognizable repeated glyphs).
+     Outer camp tongues less see-through; roots not merging into one pale base.
+  8. FIREBALL IMPACT: a small lump + a smoke puff floating ~80 px above the victim, gone by 66 ms — open with a bright bloom of
+     tongues at the contact point, smoke attached to it.
+  9. ROOF: sparse thin tufts, no smoke column — fuller flames along the ember beds + a smoke column per hole (stage-1 builder Astra
+     is rebuilding hole interiors right now; seat via the fireLib API, coordinate on _coord-C2.md, don't edit stage files).
+PERF: S1/S5 combat ≈1650 Ti before/after (r6 7.37/9.29 ms); 0 new programs if possible; overdraw check on the bigger hits.
+EVIDENCE: brawl light AND heavy contacts at native + 400x225 (with the refs at the same size), a swing-direction panel (light hits
+in 2 directions), heavy 0/33/66/99 ms, contact-light on/off pair, kick (no banner over it), fire-hit 0–500 ms strip at game camera
++ a bright-pixel count per frame, campfire still/clip + 2x, fireball impact strip, roof still, a "board gap → fixed" panel per item.
+Report refs_used / refs_wanted.
+progress: vfx-hitfx --iter 13, shared-fire-library --iter 7 (building → critic). Write "## Wave C2 r7" in both notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

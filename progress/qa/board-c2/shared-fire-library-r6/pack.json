@@ -1,0 +1,48 @@
+{
+ "item": "shared-fire-library",
+ "round": 6,
+ "images": [
+  {
+   "path": "progress/qa/board-c2/shared-fire-library-r6/magic-fire-contact-final/fire-0-495ms-strip.png",
+   "what": "Stage-1 VFX hits showcase, Brann and marauder, magic-fire contact sequence from 0 to 495 ms at 33 ms steps, game camera"
+  },
+  {
+   "path": "progress/qa/board-c2/shared-fire-library-r6/fireball-impact/strip.png",
+   "what": "Cinderwyrm fireball impact on a marauder in the mounted showcase, 24 frames at 33 ms steps"
+  },
+  {
+   "path": "progress/qa/board-c2/shared-fire-library-r6/camp-still/shot.png",
+   "what": "Thieves' Night bonus camp, game-camera still at 8,000 ms warm time"
+  },
+  {
+   "path": "progress/qa/board-c2/shared-fire-library-r6/camp-still/crop2x.png",
+   "what": "Nearest-neighbor 2x crop of the campfire flames and fuel roots from the 8,000 ms still"
+  },
+  {
+   "path": "progress/qa/board-c2/shared-fire-library-r6/camp-clip/sheet.png",
+   "what": "Thieves' Night bonus camp fire loop, 60 frames at 33 ms steps"
+  },
+  {
+   "path": "progress/qa/board-c2/shared-fire-library-r6/roof/shot.png",
+   "what": "Stage-1 Ashen Wilds roof fire at 8,000 ms warm time"
+  },
+  {
+   "path": "progress/qa/board-c2/shared-fire-library-r6/magic-fire-contact-final/crop2x-0ms.png",
+   "what": "Nearest-neighbor 2x crop of the magic-fire contact region at 0 ms"
+  },
+  {
+   "path": "progress/qa/board-c2/shared-fire-library-r6/blind/blind.png",
+   "what": "Blind comparison: three tiles labelled A-C in random order; one is a HUD-cropped frame from this game, two are shipped-game references"
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c2/shared-fire-library-r6/camp-clip/clip.mp4",
+   "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+  }
+ ],
+ "probes": [],
+ "errors": [],
+ "key": "blind/key.json",
+ "notes": "All eight capture reports were read: RTX 5070, zero page/console/game errors, zero warnings. Camp clipcheck: 60 frames, 1.95 s, freeze 0 / spike 0 / flash 0 / blank 0. The blind 'ours' frame comes from a separate capture kept outside the pack directory; it matches none of the pack images. Atlas preview excluded."
+}

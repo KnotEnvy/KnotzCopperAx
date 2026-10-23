@@ -1,0 +1,39 @@
+{
+ "seat": "astra",
+ "item": "shared-fire-library",
+ "round": 6,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 8,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 7
+ },
+ "avg": 7.33,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Absolum"
+  },
+  "B": {
+   "score": 9,
+   "note": "Smite 2"
+  },
+  "C": {
+   "score": 7,
+   "note": "ours: warm light, thin strands, repeating smoke curls"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Campfire smoke reads as stacked decorative spiral cutouts: several similarly sized sharply outlined dark curls dominate a pale column. Replace repeated closed curls with irregular overlapping smoke masses, broken soft edges, varied density, progressive expansion and dissolution; column reads as turbulent smoke at game camera without recognizable repeated spiral stamps.",
+ "secondary_notes": [
+  "Fire hit at 0 ms: substantial tapered roots + yellow-orange-red ramp, victim readable; but loses flame presence by ~165-200 ms, soot aftermath not readable at sheet size.",
+  "Roof: isolated slender red tufts around a glowing hole perimeter, little smoke; ember bed grounds it but no spreading through rafters.",
+  "Campfire dark fuel gaps + local light credited; roots still merge into a pale luminous base."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/shared-fire-library-r6/camp-still/shot.png"
+ ]
+}

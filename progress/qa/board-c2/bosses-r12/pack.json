@@ -1,0 +1,81 @@
+{
+ "item": "bosses",
+ "round": 12,
+ "images": [
+  {
+   "path": "progress/qa/board-c2/bosses-r12/intro-s5-final/sheet.png",
+   "what": "Stage 5 screen 2 game-camera Morvane full intro, 60 samples across 6 seconds"
+  },
+  {
+   "path": "progress/qa/board-c2/bosses-r12/lineup-colour/lineup_sheet.png",
+   "what": "Boss showcase lineup in colour: idle at 0.6/1.8 seconds and walk at 0.15/0.45 seconds"
+  },
+  {
+   "path": "progress/qa/board-c2/bosses-r12/lineup-silhouette/lineup_sheet.png",
+   "what": "Boss showcase lineup in silhouette: idle at 0.6/1.8 seconds and walk at 0.15/0.45 seconds"
+  },
+  {
+   "path": "progress/qa/board-c2/bosses-r12/intro-s4/sheet.png",
+   "what": "Stage 4 screen 4 game-camera Varkhul intro, 60 samples at 33 ms steps"
+  },
+  {
+   "path": "progress/qa/board-c2/bosses-r12/intro-s2-final/sheet.png",
+   "what": "Stage 2 screen 3 game-camera Captain intro, 60 samples across 6 seconds"
+  },
+  {
+   "path": "progress/qa/board-c2/bosses-r12/stance-s3/stance_0.png",
+   "what": "Stage 3 screen 3 game-camera Wyrm Rider walking stance at 24.4 seconds"
+  },
+  {
+   "path": "progress/qa/board-c2/bosses-r12/detail-crops.png",
+   "what": "2x nearest crops: Cinderwyrm head, Morvane witchfire hand, Morvane cape from in-stage frames"
+  },
+  {
+   "path": "progress/qa/board-c2/bosses-r12/blind/blind.png",
+   "what": "Blind comparison: three tiles labelled A-C in random order; one is a HUD-cropped game-camera boss frame from this game, two are shipped-game references"
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c2/bosses-r12/intro-s1/clip.mp4",
+   "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+  },
+  {
+   "path": "progress/qa/board-c2/bosses-r12/intro-s2-final/clip.mp4",
+   "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+  },
+  {
+   "path": "progress/qa/board-c2/bosses-r12/intro-s4/clip.mp4",
+   "clipcheck": "freeze 0 \u00b7 spike 2 \u00b7 flash 2 \u00b7 blank 0"
+  },
+  {
+   "path": "progress/qa/board-c2/bosses-r12/intro-s5-final/clip.mp4",
+   "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+  }
+ ],
+ "probes": [
+  {
+   "name": "stage1_brutes_intro",
+   "path": "progress/qa/board-c2/bosses-r12/intro-s1/intro_summary.json",
+   "headline": "cardTicks 144; cover mean 0.272/max 0.305; heroCutWhileCard 0; camStepMax 1.117 m"
+  },
+  {
+   "name": "stage2_captain_intro",
+   "path": "progress/qa/board-c2/bosses-r12/intro-s2-final/intro_summary.json",
+   "headline": "cardTicks 144; cover mean 0.203/max 0.214; heroCutWhileCard 0; camStepMax 0.650 m"
+  },
+  {
+   "name": "stage4_varkhul_intro",
+   "path": "progress/qa/board-c2/bosses-r12/intro-s4/intro_summary.json",
+   "headline": "cardTicks 8; cover mean/max 0.139; heroCutWhileCard 0; camStepMax 0.277 m"
+  },
+  {
+   "name": "stage5_morvane_intro",
+   "path": "progress/qa/board-c2/bosses-r12/intro-s5-final/intro_summary.json",
+   "headline": "cardTicks 84; cover mean 0.078/max 0.209; heroCutWhileCard 0; camStepMax 1.527 m"
+  }
+ ],
+ "errors": [],
+ "key": "progress/qa/board-c2/bosses-r12/blind/key.json",
+ "notes": "All completed report.json files show 1600x900, RTX 5070, and no pageErrors or consoleErrors. Full stage 1/2/5 intro scenarios advanced 6 seconds at 100 ms per sample; their MP4s were retimed to 6 seconds and clipchecked. Stage 4 used the requested 33 ms samples; its 2 spikes/2 flashes are at the boss reveal. The first 2-second stage 2/5 runs ended before the name card, so the pack uses the extended runs. Stage 1 context survived; its card interval had no hero cuts, though 51 total intro ticks had a hero box at the screen edge. png frame, absent from images[]; its decoded-pixel MD5 1021cf8955398276ed1201ee93a49a80 matches none of the eight images[] files. See blind_check.txt for each comparison. key.json was not opened. The blind ours frame comes from a separate capture kept outside the pack directory; it matches none of the pack images."
+}

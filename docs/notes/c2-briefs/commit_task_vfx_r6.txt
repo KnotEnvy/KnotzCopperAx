@@ -1,0 +1,29 @@
+Commit task (follow /home/knotz2/code/KnotzCopperAx/docs/notes/c2-briefs/committer.md exactly — the message file's trailer is used UNMODIFIED).
+Message file: docs/notes/c2-briefs/commit_c2_vfx_r6.txt
+DO THIS QUICKLY: a VFX builder has just started round 7 and will soon edit src/vfx/. Before staging, check mtimes of src/vfx/*,
+src/vfx/effects/hit_spark.js and public/assets/vfx/*; if any were modified in the last 8 minutes, leave ALL src/vfx and
+public/assets/vfx paths out and say so (commit the rest).
+INCLUDE (git add -A -- these paths only):
+  src/vfx/VfxSystem.js
+  src/vfx/effects/hit_spark.js
+  src/vfx/fireLib.js
+  src/vfx/author_atlas.py
+  public/assets/vfx/fire-hit-atlas.png
+  public/assets/vfx/fire-hit-atlas.check.json
+  tools/scenarios/vfx_r6_core.mjs
+  tools/scenarios/vfx_r6_kick.mjs
+  tools/vfx-r6-contract.mjs
+  docs/notes/vfx-hitfx.md
+  docs/notes/shared-fire-library.md
+  progress/items/vfx-hitfx.json
+  progress/items/shared-fire-library.json
+  progress/qa/board-c2/vfx-hitfx-r12
+  progress/qa/board-c2/shared-fire-library-r6
+  progress/qa/board-c2/bosses-r12
+  docs/refs/c2/vfx/hit_impact_frames.png
+  docs/refs/c2/vfx/hit_impact_frames.prompt.txt
+  docs/notes/board-c2-extras
+  docs/notes/c2-briefs
+  docs/notes/c2_tasks.json
+  docs/notes/_board-C2.md
+EXCLUDE: everything else (live builders; CHANGELOG_SHARED.md and _coord-C2.md are shared and being appended).

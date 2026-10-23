@@ -1,0 +1,34 @@
+You are the Heroes & Animation team (Claude Fable 5.1, high) on KnotzCopperAx — weapons builder. Item: hero-weapons, iter 6.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off"), your notes (docs/notes/hero-weapons.md C2 r5) and the r5 board verdicts
+progress/qa/board-c2/hero-weapons-r5/seat-*.json + evidence (gorrim-axe-strip-12.png, crop-game-weapons-2x.png,
+crop-select-weapons-2x.png, seat-opus/brann-strip.png, seat-opus/seraphine-strip.png) first.
+Refs: docs/refs/c2/heroes/hero_weapon_materials.png (note the copper ax: dark red-brown body, bright pink-orange edge, darker
+recesses — strong value range), hero_weapons_closeups.png.
+
+Board C2 r5 = 6.92 FAIL (Muse 7.17 / Sol 6.92 / Opus 6.67), up from 6.42. Your hue-locked metal WORKED — colour stability is
+credited by all three (grey-blue wash gone), Grudgebrand reads as warm steel with a dark fuller, Dawn reads gold. Keep it.
+The new gap is VALUE RANGE / SPECULAR — the metals read as painted ceramic, not polished metal:
+  1. COPPER AX (Opus + Sol largest gap): uniform pale salmon/peach head with a near-white edge band and pale teal runes —
+     high-key, low contrast, no dark body tones, no highlight in any of 12 strip frames ("painted ceramic / terracotta",
+     "chalky"). Fix: darker, more saturated mid-copper body albedo; dark oxidised recesses around the runes, knotwork and bevels
+     (cavity/AO darkening); lower roughness on flats and the edge so the key light and nearby lights put a HOT near-white streak
+     that TRAVELS across the head as it rotates; the edge band a narrow sharp polished bevel, not a wide pale border; rune teal
+     a bit deeper so it doesn't wash the head pale. Check your luminance floor/tint values aren't flattening the range (the floor
+     at 0.5x albedo may be lifting shadows into a uniform mid). Acceptance: in a 2x crop the bit shows three distinct values
+     (dark brown-orange, mid copper, small bright highlight) in most frames of a 12-frame stage-1 strip.
+  2. SELECT SCREEN (Opus): all four weapons are flat matte there (grey slab sword, matte ochre Dawn, lavender Dusk, terracotta
+     ax) and catch NO highlight from the braziers beside them — the hue-locked metal term / env may not reach the select scene
+     (src/ui/select3d.js — the UI team (Sonnet) and a hands specialist are editing that scene right now; coordinate on
+     docs/notes/_coord-C2.md and keep your change minimal: opt the weapon materials in / give the select scene an env or a
+     small specular light). Acceptance: each select weapon shows a specular highlight.
+  3. DUSK: flat lavender plastic on select, saturated neon royal blue in game, low value separation from the mauve ground.
+     Make it violet STEEL: greyer violet base, darker fuller-to-edge gradient, a bright bevel/edge line holding violet hue;
+     value step against the ground.
+  4. Dawn: gold reads, but broad colour bands — add the same value range (darker face, bright bevel, highlight).
+  5. Spin edge-on ticks (Dawn/Dusk hairline in light_3 / jump_attack pirouettes): if you can fix it animation-side (blade flats
+     counter-rotating against the pelvis through the pirouette keys) do it — the Seraphine builder (Fable) is editing her
+     head/hair in parallel, not her clips; post on _coord-C2.md before touching hero_seraphine.js. Otherwise leave it.
+Perf: same program; S1 combat ≈1650 Ti before/after. Evidence (pack lesson): per hero UNFLASHED swing frames + contact frames at
+native and 2x, a 12-frame Gorrim 2x strip, the select screen + 2x weapon crops, and an r5 vs r6 side-by-side. Report refs_used.
+progress: --item hero-weapons --status building --iter 6 → critic at the end. Write "## Wave C2 r6" in your notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

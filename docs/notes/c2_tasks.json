@@ -12,18 +12,19 @@
   "pilot": "ok: image_gen__imagegen, 1312x1199, ~1 min; pilot drew a male viper -> _rejected (DESIGN says Viper Maiden)"
  },
  "running": {
-  "c2-pack-bosses-r12": "pack runner",
   "c2-r2-viper": "Opus high enemies-art-3 i6",
   "c2-r5-earth": "Sol high magic-vfx i12 (sculpted basalt, new approach)",
   "c2-r3-seraphine": "Fable high hero-seraphine i10 (alpha hair cards, new approach)",
-  "c2-r6-fire-hitfx": "Sol xhigh vfx-hitfx i12 + shared-fire-library i6",
   "c2-r3-marauder": "Opus high enemies-art-1 i8",
   "c2-r4-ui-hands": "Opus high select hands r13 (new cupped ref)",
   "c2-r4-ui": "Sonnet high ui-flow i13",
   "c2-r2-ai": "Opus high enemies-ai i12",
-  "c2-pack-hero-weapons-r5": "pack runner (Haiku)",
   "c2-r6-stage1": "Astra high lookdev-stage1 i14",
-  "c2-commit-weapons5-stage13": "Haiku committer"
+  "c2-r6-weapons": "Fable high hero-weapons i6 (copper value range, select specular, Dusk steel)",
+  "c2-board-bosses-r12-fable": "board seat",
+  "c2-board-bosses-r12-muse": "board seat",
+  "c2-r7-fire-hitfx": "Sol xhigh vfx-hitfx i13 (authored directional frames, NEW APPROACH) + fire i7",
+  "c2-commit-vfx-r6": "Haiku committer"
  },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
@@ -148,7 +149,17 @@
   "c2-r5-stage1": "DONE i13: tube ember border removed, material-burned frayed straw holes, varied collapses, split stones, debris; GPU 8.52/8.71 ms (from 8.91/8.81), 0 new programs; CPU max 115/91 ms (perf followup). Orchestrator look: holes read as burnt thatch at game cam; interiors still near-black, stones striped/blurry -> pack",
   "c2-r5-weapons": "DONE i5: ROOT CAUSE engine (Schlick F90 + violet env => grey-blue metals); hue-locked metal kMetalTint opt-in per material (0 new programs, 7.76 ms); copper/steel/gold/violet rebakes; sabre curve; Dawn/Dusk edge-on 4/3 of 1045 ticks remain. Orchestrator look: copper holds at all 12 angles -> pack. Coord note posted for marauders/bosses.",
   "c2-pack-lookdev-stage1-r13": "pack ok (8 img, 1 clip, blind separation checked)",
-  "board-lookdev-stage1-r13": "7.5 FAIL (sol 7.5 / opus 7.42 / muse 7.33), best yet: tube gone credited; hole interiors flat void (all 3), muddy repeating ground, hut repetition, boxy stones -> r14"
+  "board-lookdev-stage1-r13": "7.5 FAIL (sol 7.5 / opus 7.42 / muse 7.33), best yet: tube gone credited; hole interiors flat void (all 3), muddy repeating ground, hut repetition, boxy stones -> r14",
+  "c2-r6-fire-hitfx": "DONE hitfx i12 (HDR core fixed, light from heavy recipe, contact light proven, kick ring) + fire i6 (chunky tongues + soot, camp roots + smoke, roof ember beds); S1/S5 7.37/9.29 ms, 0 new programs. Orchestrator look: light hit visible at 400x225, fire hit soot reads -> packs",
+  "c2-commit-weapons5-stage13": "COMMITTED 9b78f8e (50 files) weapons r5 hue-locked metal + stage1 r13 code/assets/board",
+  "c2-pack-hero-weapons-r5": "pack ok (7 img, 3 clips) + orchestrator added gorrim-axe-strip-12 from the pack frames (runner skipped it); axe reads pale salmon at game cam - board judges",
+  "board-hero-weapons-r5": "6.92 FAIL (muse 7.17 / sol 6.92 / opus 6.67), up from 6.42: colour stability credited; copper = pale ceramic (no value range/highlight), select flat matte, Dusk lavender/neon -> r6",
+  "c2-pack-vfx-hitfx-r12": "pack ok (7 img, 60-frame clip); orchestrator moved blind source out of pack dir + scrubbed pack.json notes that named it",
+  "c2-pack-shared-fire-library-r6": "pack ok (8 img, 1 clip); orchestrator moved blind-source/ out + genericised blind what/notes",
+  "c2-pack-bosses-r12": "pack ok (8 img, 4 clips; s4 reveal 2 spikes/2 flashes); orchestrator moved blind source stance-s4 out + scrubbed notes naming it (3rd pack in a row with this leak)",
+  "board-vfx-hitfx-r12": "6.25 FAIL (astra 6.92 / opus 6.17 / muse 5.8): core fixed; all hits one radial star card; no directional shards; chips 0; contact light on floor -> r13 NEW APPROACH (authored directional impact frames per hit type + victim flash) with a frame-sheet ref",
+  "c2-refs-hit-frames": "APPROVED hit_impact_frames (light swing wedge -> streaks; heavy jagged burst -> fragments + dust); debris drawn as rock -> use metal sparks",
+  "board-shared-fire-library-r6": "6.92 FAIL (astra 7.33 / opus 6.75 / muse 6.33), from 7.33: fire hit near-invisible, flat orange, stamped comma smoke, tiny fireball impact, sparse roof"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached; harness background jobs die at 30 min)",

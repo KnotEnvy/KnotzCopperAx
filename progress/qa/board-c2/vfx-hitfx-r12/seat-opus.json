@@ -1,0 +1,40 @@
+{
+ "seat": "opus",
+ "item": "vfx-hitfx",
+ "round": 12,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.5,
+  "lighting_render": 6,
+  "readability": 6.5,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6.5,
+  "innovation": 5.5
+ },
+ "avg": 6.17,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "SoR4"
+  },
+  "B": {
+   "score": 5,
+   "note": "ours: small generic 8-point starburst, no effect on victim"
+  },
+  "C": {
+   "score": 9,
+   "note": "TMNT"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "All hit types share one flat roughly radial orange 8-point star card; light, heavy, kick, magic_fire differ mainly in scale - heavy = 'the light, but bigger'; no directional layered shape (core + shards + speed streaks thrown along the swing arc, hot rim). Fixed: light at 0-33 ms = tight wedge oriented to blade travel with white core + 2-3 thrown shards; heavy = distinct larger asymmetric burst with different silhouette, layered streaks, brief white victim flash/rim on the hit body; a blind 400x225 crop tells light from heavy and swing direction by shape alone.",
+ "secondary_notes": [
+  "Contact light (intensity 18, distance 1.65) has almost no visible effect; 8x diff shows it mostly lights a floor pool under the victim, not torso/weapon arm.",
+  "Heavy floor ring 33-66 ms grows into a thin even ellipse wider than both fighters (selection ring); dull dark disc in burst centre at 66 ms. Kick strip mostly covered by the 'CATCH THEM' banner.",
+  "Credit: core hot (HDR luma 9.84 at 0 ms -> 0.05 by 66 ms), white point over the blade; magic_fire has small thin flame licks; brawl reads in ~1 s."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/vfx-hitfx-r12/crops2x-contact.png",
+  "progress/qa/board-c2/vfx-hitfx-r12/seat-opus/light_diff.png"
+ ]
+}

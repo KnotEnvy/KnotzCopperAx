@@ -1,0 +1,39 @@
+{
+ "seat": "astra",
+ "item": "vfx-hitfx",
+ "round": 12,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.5,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.92,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "SoR4"
+  },
+  "B": {
+   "score": 6.5,
+   "note": "ours: warm contact visible, smooth generic star shape"
+  },
+  "C": {
+   "score": 9,
+   "note": "TMNT"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Primary contact silhouette reads as a smooth orange star graphic, not a forceful weapon impact: light and heavy share broad softly graded triangular lobes; the heavy mostly enlarges the same graphic. Replace broad filled lobes with an asymmetric blade-aligned burst: compact luminous core, sharply tapered streaks separated by negative space, independently travelling fragments. Verify at 400x225 and 0/33/66 ms that light and heavy have distinct silhouettes and the burst breaks apart rather than shrinking the same star.",
+ "secondary_notes": [
+  "Grey core resolved: white-yellow centre, probe above bloom threshold at 0 and 33 ms - brightness no longer the blocker.",
+  "Heavy decay and floor response readable; kick keeps thief identifiable, no dominant selection ring.",
+  "Motifs: upright fire body and branching storm now; fine detail not judgeable at tile size."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/vfx-hitfx-r12/crops2x-contact.png"
+ ]
+}

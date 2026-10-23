@@ -3,12 +3,13 @@
   "title": "Shared authored fire library",
   "wave": "C2",
   "status": "critic",
-  "iter": 5,
-  "score": 7.33,
+  "iter": 6,
+  "score": 6.75,
   "verdict": "FAIL",
-  "gap": "Board C2 r5 (Astra 7.5 / Muse 7.33 / Opus 6.83; 7.17 -> 7.33; lighting 8, readability 8): fire-hit apron/wedges FIXED, victim visible through the hit. Gaps: the fire hit OVERCORRECTED - thin 6-10 px uniform ribbons with flat fill, nearly invisible at game camera, gone by ~165-200 ms, no dark soot (want 3-4 chunky tapered tongues ~2x wider at root, white-yellow core -> orange -> deep-red edge, offset to strike side, dark curling soot +165-430 ms); campfire = thin strands over a broad pale-yellow cushion base, no smoke above the pot (want separated rooted tongues with dark fuel gaps, smaller bright cores, a smoke column); roof fire = glowing ember ring with sparse upright tufts (want a spreading burn along the rafters with an ember bed and a smoke column); motion spike at 0.23 s in the hit.",
-  "note": "Separated strike-side ignition, readable +66ms victim, dark rising soot, amber camp core and dark roof roots. S1/S5 9.19/9.77ms; S3 latest OD2.80, initial3.27 retained.",
+  "gap": "Board C2 r6 (Astra 7.33 / Opus 6.75 / Muse 6.33; 7.33 -> 6.75): rooted camp tongues + roof ember beds credited. Fire HIT near-invisible (thin wisps ~0.1% of frame, gone by 198 ms, faint soot); flat single-value orange, no core ramp; campfire smoke = stamped comma spirals; fireball impact tiny lump + floating puff; roof sparse tufts no smoke column",
+  "note": "Chunky ramped hit tongues plus dark soot through429ms, separated camp roots/smoke, rooted roof ember beds. 64 padded cells pass; S1/S5 7.37/9.29ms,0 new programs; board pending.",
   "shots": [
+    "progress/shots/shared-fire-library/r6/fire-hit-2x.png",
     "progress/shots/shared-fire-library/r5/camp-final/frame_0000.png",
     "progress/shots/shared-fire-library/r4/camp-final/frame_0000.png",
     "progress/shots/shared-fire-library/r3/camp/frame_0000.png",
@@ -23,6 +24,7 @@
     "progress/shots/shared-fire-library/r1/atlas-preview.png"
   ],
   "clips": [
+    "progress/shots/shared-fire-library/r6/fire-final2/clip.mp4",
     "progress/shots/shared-fire-library/r5/camp-final/clip.mp4",
     "progress/shots/shared-fire-library/r4/camp-final/clip.mp4",
     "progress/shots/shared-fire-library/r3/camp/clip.mp4",
@@ -70,8 +72,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r5 (Astra 7.5 / Muse 7.33 / Opus 6.83; 7.17 -> 7.33; lighting 8, readability 8): fire-hit apron/wedges FIXED, victim visible through the hit. Gaps: the fire hit OVERCORRECTED - thin 6-10 px uniform ribbons with flat fill, nearly invisible at game camera, gone by ~165-200 ms, no dark soot (want 3-4 chunky tapered tongues ~2x wider at root, white-yellow core -> orange -> deep-red edge, offset to strike side, dark curling soot +165-430 ms); campfire = thin strands over a broad pale-yellow cushion base, no smoke above the pot (want separated rooted tongues with dark fuel gaps, smaller bright cores, a smoke column); roof fire = glowing ember ring with sparse upright tufts (want a spreading burn along the rafters with an ember bed and a smoke column); motion spike at 0.23 s in the hit.",
       "shot": "progress/shots/shared-fire-library/r5/camp-final/frame_0000.png"
+    },
+    {
+      "t": "2026-10-23T12:55:44.098Z",
+      "iter": 6,
+      "score": 6.75,
+      "verdict": "FAIL",
+      "gap": "Board C2 r6 (Astra 7.33 / Opus 6.75 / Muse 6.33; 7.33 -> 6.75): rooted camp tongues + roof ember beds credited. Fire HIT near-invisible (thin wisps ~0.1% of frame, gone by 198 ms, faint soot); flat single-value orange, no core ramp; campfire smoke = stamped comma spirals; fireball impact tiny lump + floating puff; roof sparse tufts no smoke column",
+      "shot": "progress/shots/shared-fire-library/r6/fire-hit-2x.png"
     }
   ],
   "created": "2026-10-23T03:32:36.466Z",
-  "updated": "2026-10-23T11:58:37.362Z"
+  "updated": "2026-10-23T12:55:44.098Z"
 }

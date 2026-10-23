@@ -7,7 +7,7 @@
 //                           billboard | ground-plane | axial. shapeLit = albedo lit by the stage lights (dust rings, stains)
 //   vfx.debris              DebrisPool: lit instanced rock chips / splinters with bounce  → vfx.debris.burst({...})
 //   vfx.trails              TrailSystem: weapon ribbons, auto-driven from move hit windows; start/stop/swingDir API
-//   vfx.light(pos, o)       tiny warm fill pop (clamped: ≤ 6 intensity, ≤ 2.6 m) — never a ground pool
+//   vfx.light(pos, o)       pooled fill pop (default ≤6 / 2.6m; contact ≤24 / 1.7m / 66ms)
 //   vfx.track(obj, life, update?)  keep an Object3D alive for `life` s   ·  vfx.emitter(life, fn(t01, dt, age))
 //   vfx.delay(seconds, fn)  render-clock timer (slow-mo aware)  ·  vfx.rng (cosmetic)  ·  vfx.scale
 //   vfx.palette(actor|element) · vfx.dustColor() · vfx.debrisColor() · vfx.groundY(actor|pos) · vfx.camBasis()
@@ -97,14 +97,16 @@ export class VfxSystem {
 
   /**
    * Tiny warm fill pop from a fixed pool (steals the oldest). Clamped so it can only kiss nearby surfaces:
-   * intensity ≤ 6, distance ≤ 2.6 m, decay 2 — hits read from shapes, not from lights on the road.
+   * default intensity ≤6 / distance ≤2.6m. Contact reuses slot0 at ≤24 / ≤1.7m / ≤66ms.
    */
-  light(pos, { color = 0xffc080, intensity = 3, distance = 2, life = 0.1 } = {}) {
-    let slot = this.lights.find((s) => s.t >= s.life) || this.lights.reduce((a, b) => (a.t / a.life > b.t / b.life ? a : b));
+  light(pos, { color = 0xffc080, intensity = 3, distance = 2, life = 0.1, contact = false } = {}) {
+    let slot = contact ? this.lights[0] : this.lights.find((s) => s.t >= s.life) || this.lights.reduce((a, b) => (a.t / a.life > b.t / b.life ? a : b));
     slot.light.position.set(pos.x, pos.y, pos.z);
     slot.light.color.set(color);
-    slot.light.distance = Math.min(2.6, distance);
-    slot.base = Math.min(6, intensity); slot.t = 0; slot.life = life;
+    slot.light.distance = Math.min(contact ? 1.7 : 2.6, distance);
+    // Contact is one reused light at torso height: short, bounded radius, no shader-count change.
+    slot.base = Math.min(contact ? 24 : 6, intensity); slot.t = 0; slot.life = contact ? Math.min(.066,life) : life;
+    slot.hold = contact ? 1/60 : 0;
     slot.light.intensity = slot.base;
   }
 
@@ -245,7 +247,7 @@ export class VfxSystem {
     this.fire.update(dt);
     this.debris.update(dt);
     for (const s of this.lights) {
-      if (s.t < s.life) { s.t += dt; const k = Math.max(0, 1 - s.t / s.life); s.light.intensity = s.base * k * k; }
+      if (s.t < s.life) { s.t += dt; const k = Math.max(0, 1 - Math.max(0,s.t-(s.hold||0)) / Math.max(.001,s.life-(s.hold||0))); s.light.intensity = s.base * k * k; }
       else s.light.intensity = 0;
     }
     for (let i = 0; i < this.tracked.length; i++) {

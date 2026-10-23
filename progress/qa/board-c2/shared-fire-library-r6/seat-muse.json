@@ -1,0 +1,40 @@
+{
+ "seat": "muse",
+ "item": "shared-fire-library",
+ "round": 6,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 6
+ },
+ "avg": 6.33,
+ "blind_tiles": {
+  "A": {
+   "score": 8,
+   "note": "Absolum"
+  },
+  "B": {
+   "score": 8,
+   "note": "Smite 2"
+  },
+  "C": {
+   "score": 6,
+   "note": "ours: thin flat-orange strands, no bright core, flat grey graphic smoke curls"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "All fire instances flat-filled single-value orange with no core-to-edge value ramp and no dark soot: 0 ms hit tongues uniform orange (no white-yellow core to deep-red edges); by 330-429 ms only a faint grey smudge instead of dark curling soot rising ~165-430 ms. Fixed: near-white cores at each tongue root shrinking through yellow-orange to deep-red ragged edges, plus a clearly visible dark curling smoke puff above the strike point ~165-430 ms at game camera.",
+ "secondary_notes": [
+  "Campfire thin strands over one merged bright base, no dark fuel gaps; smoke column stylized flat grey spirals, not lit smoke.",
+  "Roof: ember-glowing hole edge + sparse small upright tufts, no smoke column, no spreading burn.",
+  "No hit clipcheck/contact-timing probe in the pack; 0.23 s spike fix unverifiable; flame gone by ~231 ms."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/shared-fire-library-r6/seat-muse/hit-330ms-left3x.png",
+  "progress/qa/board-c2/shared-fire-library-r6/camp-still/crop2x.png"
+ ]
+}

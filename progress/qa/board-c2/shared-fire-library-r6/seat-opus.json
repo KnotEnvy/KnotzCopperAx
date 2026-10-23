@@ -1,0 +1,40 @@
+{
+ "seat": "opus",
+ "item": "shared-fire-library",
+ "round": 6,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7.5,
+  "readability": 6,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 7,
+  "innovation": 6.5
+ },
+ "avg": 6.75,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Absolum"
+  },
+  "B": {
+   "score": 8.5,
+   "note": "Smite 2"
+  },
+  "C": {
+   "score": 6.5,
+   "note": "ours: thin semi-transparent wisps under the pot, stamped comma smoke"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Fire HIT near-invisible at game camera: three thin wisps (~10-20 px wide) on the victim's torso; bright fire px in hit region ~1,775 at 0 ms (~0.1% of frame), 264 at 165 ms, 0 at 198 ms; soot a faint see-through haze. Fixed: 3-4 tapered tongues >= 30-40 px wide at the root, grouped and offset to the strike side, ~4-5k bright fire px through 0-66 ms, still readable at 231-264 ms, then darker more opaque soot curls rising ~165-430 ms visible against the dusk ground.",
+ "secondary_notes": [
+  "Fireball impact: small flame lump + grey-blue smoke puff floating ~80 px above the victim, no burst core/flash, gone by 66 ms - should open with a bright bloom of tongues at contact.",
+  "Campfire: separate rooted tongues credited; outer tongues thin see-through red strands; smoke column has repeated dark C/comma glyphs stamped in (painted on, not billowing).",
+  "Roof: rooted ember beds credited; flames sparse thin upright tufts; no smoke column above the roof."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/shared-fire-library-r6/seat-opus/hit_crop_0-495.png",
+  "progress/qa/board-c2/shared-fire-library-r6/seat-opus/camp_crops.png"
+ ]
+}

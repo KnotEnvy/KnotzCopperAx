@@ -1,0 +1,40 @@
+{
+ "seat": "muse",
+ "item": "vfx-hitfx",
+ "round": 12,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 5,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 6
+ },
+ "avg": 5.8,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "SoR4"
+  },
+  "B": {
+   "score": 6,
+   "note": "ours: small flat symmetric star sticker"
+  },
+  "C": {
+   "score": 9,
+   "note": "TMNT"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Light contact still a small (~60 px at 1600x900) radially symmetric flat 8-point star decal with hard triangular spikes, a faint speck at 400x225, no swing-aligned asymmetry, no glow pool, no sparks/debris (chips 0 in all 6 contacts). Fixed: at 400x225 an unmistakable bright directional burst >= 2x current pixel area with soft falloff + 2-3 spark streaks along the recorded swing vector, decayed by 99 ms, chips > 0.",
+ "secondary_notes": [
+  "Debris 0 in every probe - r11 travelling fragments appear gone; re-attach spark chips.",
+  "magic_fire flame body unverifiable at full-frame tile size; give a tight crop.",
+  "Contact light (life 0.06 s) leaves no visible warm lift on the victim; extend life or widen distance."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/vfx-hitfx-r12/contacts-400x225.png",
+  "progress/qa/board-c2/vfx-hitfx-r12/brawl/contacts.json"
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "item": "vfx-hitfx",
+ "round": 12,
+ "images": [
+  {
+   "path": "progress/qa/board-c2/vfx-hitfx-r12/blind/blind.png",
+   "what": "Blind pair, three tiles: a HUD-free light contact crop (stage 2 real four-enemy brawl, separate capture at 33 ms after light contact), plus two shipped-game references (SoR4 crowd brawl, TMNT hit impact). Tile letters are neutral."
+  },
+  {
+   "path": "progress/qa/board-c2/vfx-hitfx-r12/brawl/contact_3_light_1.png",
+   "what": "Stage 2 real brawl (URL /?mode=stage&stage=2&p1=brann&seed=1&drs=0, warm 8000), 1P Brann light_1 contact at game camera, 1600x900, HUD visible, four live enemies with four brains, real virtual-device input."
+  },
+  {
+   "path": "progress/qa/board-c2/vfx-hitfx-r12/contacts-400x225.png",
+   "what": "Light contact (left: stage 2 brawl light_1, same frame as the 1600x900 still above) and heavy contact at 0 ms (right: stage 2 heavy, separate capture), both downscaled to 400x225."
+  },
+  {
+   "path": "progress/qa/board-c2/vfx-hitfx-r12/crops2x-contact.png",
+   "what": "Nearest-neighbour 2x crops (320x180 source regions to 640x360) at contact: light_1 contact from the stage 2 brawl (top) and heavy contact at 0 ms (bottom), game camera."
+  },
+  {
+   "path": "progress/qa/board-c2/vfx-hitfx-r12/heavy-0-132ms-strip.png",
+   "what": "Stage 2 Brann heavy contact at 0, 33, 66, 99 and 132 ms from contact, game camera, 400x225 per tile (downscaled from 1600x900 frames)."
+  },
+  {
+   "path": "progress/qa/board-c2/vfx-hitfx-r12/motifs-sheet.png",
+   "what": "Hit motif sequence, one row per motif (light, heavy, knockdown, magic_fire, magic_storm), seven frames each at 0/33/66/99/132/165/198 ms from contact, 400x225 per tile. Showcase hits harness in game-camera mode (cam=game, 1600x900 source), not a stage-1 level: the stage URL exposes no showcase.fire API. Each tile is the full frame, so the contact is small in the tile."
+  },
+  {
+   "path": "progress/qa/board-c2/vfx-hitfx-r12/kick-33ms-strip.png",
+   "what": "Thieves' Night (stage bonus) Brann close_finisher kick on a thief, five frames 0/33/66/99/132 ms from the kick contact, 400x225 per tile. Debris pool count 0 at start and end."
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c2/vfx-hitfx-r12/brawl/clip.mp4",
+   "clipcheck": "freeze 0 \u00b7 spike 8 \u00b7 flash 0 \u00b7 blank 0"
+  }
+ ],
+ "probes": [
+  {
+   "name": "real brawl contacts",
+   "path": "progress/qa/board-c2/vfx-hitfx-r12/brawl/contacts.json",
+   "headline": "Stage 2 real-input brawl, 60 frames: Brann light_1 at tick 489, light_2 at 502, light_3 at 518, then light_1 at 559 and light_2 at 572, all unblocked with 4 live enemies and 4 brains; enemy smash at 586. Debris chips 0."
+  },
+  {
+   "name": "flash placement in victim hurt projection",
+   "path": "progress/qa/board-c2/vfx-hitfx-r12/brawl/flash-placement.json",
+   "headline": "Six brawl contact probes, screenDistancePx 0 for all (flash inside victim projection)."
+  },
+  {
+   "name": "light contact core probe",
+   "path": "progress/qa/board-c2/vfx-hitfx-r12/probes/core-light-probe.json",
+   "headline": "Stage 2 light_1 contact at 0 ms, 33 ms sampling of the linear HDR render-pass input at the flash point, plus light on/off probes; one contact probe at distance 0."
+  },
+  {
+   "name": "heavy contact core probe",
+   "path": "progress/qa/board-c2/vfx-hitfx-r12/core-heavy/core-probe.json",
+   "headline": "Stage 2 heavy contact, 0/33/66/99/132 ms samples, one contact probe at distance 0."
+  },
+  {
+   "name": "thief kick and debris",
+   "path": "progress/qa/board-c2/vfx-hitfx-r12/kick/kick.json",
+   "headline": "Brann light_1, light_2, pommel_1, pommel_2 and close_finisher hit a thief; debris pool count 0 at every hit and at start/end (0 to 0)."
+  },
+  {
+   "name": "motif debris counts",
+   "path": "progress/qa/board-c2/vfx-hitfx-r12/motifs/motifs.json",
+   "headline": "Five motifs at 0 to 198 ms, debris chips 0 in every sample (maximum 0)."
+  }
+ ],
+ "errors": [
+  "All captures report gpu ANGLE (NVIDIA GeForce RTX 5070, D3D12); pageErrors and consoleErrors empty in every report.json (brawl, core-light, core-heavy, kick, motifs).",
+  "Brawl clip is 60 frames (1.95 s) from a QA copy of tools/scenarios/vfx_r5_brawl.mjs (scripts/brawl60.mjs) with the same setup and probes but a 60-frame loop; the clipcheck spikes at 0.30s, 0.56s, 0.59s, 0.63s, 1.45s, 1.72s, 1.75s and 1.78s sit around the light contacts and the enemy smash, not a freeze, flash or blank.",
+  "Motif sequence is the showcase hits harness at game camera, not a stage-1 level (same as r11). Its tiles are full frames at 400x225, so the hit shapes are small; a tighter crop would be needed for close judgement.",
+  " Full-file md5 of that frame differs from every image in images[]; the crop region was not pixel-searched against every image, so the no-reuse check is by capture identity and md5, not a region search.",
+  "",
+  "No light_2 or light_3 contact shot was saved as a still; their timings are in brawl/contacts.json.",
+  "Process cleanup: no browser or server was started by hand; every capture ran in the foreground and exited normally."
+ ],
+ "key": "blind/key.json",
+ "notes": " [orchestrator: blind-source files moved out of the pack directory; the blind ours frame comes from a separate capture not in images[].]"
+}
