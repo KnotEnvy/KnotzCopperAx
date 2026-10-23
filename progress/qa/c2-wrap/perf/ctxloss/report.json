@@ -1,0 +1,74 @@
+{
+  "url": "http://127.0.0.1:5190/?mode=stage&stage=1&p1=brann&bot=1&seed=3&capture=1",
+  "outDir": "/home/knotz2/code/KnotzCopperAx/progress/qa/c2-wrap/perf/ctxloss",
+  "size": [
+    1600,
+    900
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "warnings": [
+    "[render] WebGL context lost — waiting for the browser to restore it",
+    "[render] WebGL context restored (programs relinked in 10113 ms)"
+  ],
+  "files": [
+    "progress/qa/c2-wrap/perf/ctxloss/0_before.png",
+    "progress/qa/c2-wrap/perf/ctxloss/1_lost.png",
+    "progress/qa/c2-wrap/perf/ctxloss/2_after.png"
+  ],
+  "info": {
+    "ready": true,
+    "mode": "stage",
+    "fps": 0,
+    "drawCalls": 118,
+    "triangles": 504148,
+    "geometries": 66,
+    "textures": 52,
+    "programs": 50,
+    "actors": 9,
+    "enemies": 2,
+    "heroes": [
+      {
+        "id": 1,
+        "hero": "brann",
+        "hp": 48,
+        "maxHp": 48,
+        "x": 0.84,
+        "z": -0.73,
+        "y": 0,
+        "state": "attack",
+        "pots": 3,
+        "tier": 2,
+        "player": 1
+      }
+    ],
+    "tick": 607,
+    "time": 10.117,
+    "timeScale": 1,
+    "stage": {
+      "id": "stage1",
+      "screen": 0,
+      "wave": 0,
+      "phase": "fight",
+      "screens": 3
+    },
+    "flow": "stage",
+    "session": [
+      {
+        "player": 1,
+        "hero": "brann",
+        "lives": 3,
+        "continues": 3,
+        "score": 40,
+        "bot": true,
+        "out": false,
+        "continue": null
+      }
+    ],
+    "quality": "high",
+    "errors": []
+  },
+  "ok": true,
+  "gpu": "ANGLE (Microsoft Corporation, D3D12 (NVIDIA GeForce RTX 5070), OpenGL 4.6)",
+  "seconds": 68.47
+}

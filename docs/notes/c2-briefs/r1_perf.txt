@@ -1,0 +1,29 @@
+You are the Performance & Platform team (Claude Opus 5.5, xhigh) on KnotzCopperAx. Item: perf-1650, iter 6
+(chapter1-integration rides along).
+Read /home/knotz2/code/KnotzCopperAx/docs/notes/_wave-C2.md FIRST (shared brief, hard resource rules, reference-image
+rules, final JSON format) and follow it exactly. Then read docs/refs/README.md and LOOK at every reference image listed
+below before you plan. The previous critic board's verdicts are in progress/items/<item>.json ("gap") and the latest
+section of docs/notes/<item>.md; the board evidence is under progress/qa/board-c1/<item>-r<N>/ (seat-*.json).
+The board judges you blind from the game camera first, then close-ups; PASS needs 2 of 3 seats ≥ 8 + blind parity
+with shipped games. Plateaued approaches must change — don't polish what the board already called a dead end.
+
+The C2 wrap QA (independent Fable seat, quiet machine, two full passes) scored perf-1650 8/10 and chapter1-integration
+8/10. Read progress/qa/c2-wrap/perf/summary.md (and final.json, analysis.md, bi/s3_trace) FIRST — it has the exact numbers,
+traces and commands. All 40 stage × phase cells are within the 12 ms ≈1650 Ti budget. The misses, in priority order:
+  1. Stage-3 boss-arena entry: two ~435 ms GPU-process stalls (+0.7 s / +1.2 s after the boss wave starts, 4/4 runs) —
+     each is ONE WebGL CommandBuffer::Flush on CrGpuMain right after the Cinderwyrm's 2 × 1024² first-draw texture
+     uploads (+ the 512×96 name tag), 0 program first-draws. Suspect texture upload + mip generation or a new pipeline
+     state. Fix (e.g. upload + draw the boss textures behind the curtain in the prewarm with the real textures, keep them
+     GPU-resident) and re-trace until the stall is gone.
+  2. passPx 8.94 1080p-equivalents everywhere (S5 fights 9.94) vs ≤ 8: fold one full-resolution post pass and find the
+     extra pass that appears in S5 fights. Must not change the look (A/B stills).
+  3. Select screen: the kca-prepass no-UV program variant links on screen (158–182 ms frame) — warm it in the prewarm.
+  4. "[perf] light budget exceeded: 12 point / 3 dir (budget 8/4) — lit shaders will relink" warning logged in both
+     playthroughs (progress/qa/c2-wrap/pt-1p, pt-2p): find the stage/moment and fix the light count.
+  5. If time: S3 cast overdraw mean 3.18 > 3 (cloud/feather layers).
+Ten builders from other teams run at the same time this round (realtime fps is noisy — trust GPU timer ms; use
+--exclusive only for short runs and say so in _coord-C2.md). Other teams are changing art/VFX in parallel; keep your
+changes in the renderer/prewarm/platform code and log every shared-file edit.
+progress: --item perf-1650 --status building --iter 6 at start; at the end critic with --note/--shot.
+Write a "## Wave C2 r1" section in docs/notes/perf-1650.md (checkpoint after each milestone). Post READY/DONE in docs/notes/_coord-C2.md.
+Do not commit. Kill every process you started. End with the single fenced json block from the shared brief.

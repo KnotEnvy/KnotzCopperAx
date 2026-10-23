@@ -1,0 +1,94 @@
+{
+  "url": "http://127.0.0.1:5190/?mode=stage&stage=4&p1=brann&p2=seraphine&bot=1&drs=0&quality=high&mute&capture=1",
+  "outDir": "/home/knotz2/code/KnotzCopperAx/progress/qa/c2-wrap/perf/s4_flash2",
+  "size": [
+    1920,
+    1080
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "warnings": [],
+  "files": [
+    "progress/qa/c2-wrap/perf/s4_flash2/flash_off.png",
+    "progress/qa/c2-wrap/perf/s4_flash2/flash_peak.png",
+    "progress/qa/c2-wrap/perf/s4_flash2/flash_off_sameframe.png"
+  ],
+  "info": {
+    "ready": true,
+    "mode": "stage",
+    "fps": 0,
+    "drawCalls": 115,
+    "triangles": 1315956,
+    "geometries": 141,
+    "textures": 180,
+    "programs": 124,
+    "actors": 10,
+    "enemies": 4,
+    "heroes": [
+      {
+        "id": 1,
+        "hero": "brann",
+        "hp": 48,
+        "maxHp": 48,
+        "x": -1.01,
+        "z": -0.09,
+        "y": 0,
+        "state": "land",
+        "pots": 3,
+        "tier": 2,
+        "player": 1
+      },
+      {
+        "id": 2,
+        "hero": "seraphine",
+        "hp": 48,
+        "maxHp": 48,
+        "x": -0.89,
+        "z": 1.65,
+        "y": 1.85,
+        "state": "attack",
+        "pots": 3,
+        "tier": 1,
+        "player": 2
+      }
+    ],
+    "tick": 469,
+    "time": 7.817,
+    "timeScale": 1,
+    "stage": {
+      "id": "stage4",
+      "screen": 0,
+      "wave": 0,
+      "phase": "fight",
+      "screens": 5
+    },
+    "flow": "stage",
+    "session": [
+      {
+        "player": 1,
+        "hero": "brann",
+        "lives": 3,
+        "continues": 3,
+        "score": 0,
+        "bot": true,
+        "out": false,
+        "continue": null
+      },
+      {
+        "player": 2,
+        "hero": "seraphine",
+        "lives": 3,
+        "continues": 3,
+        "score": 0,
+        "bot": true,
+        "out": false,
+        "continue": null
+      }
+    ],
+    "quality": "high",
+    "errors": []
+  },
+  "ok": true,
+  "gpu": "ANGLE (Microsoft Corporation, D3D12 (NVIDIA GeForce RTX 5070), OpenGL 4.6)",
+  "seconds": 58.269
+}

@@ -1,0 +1,14 @@
+C2 wrap-up QA + round-1 launch: quiet perfbench x2 (perf-1650 8/10, chapter1-integration 8/10), board tooling for C2
+
+- Independent quiet-machine perfbench, two full passes (progress/qa/c2-wrap/perf/summary.md, final.json): all 40
+  stage x phase cells <= 11.01 ms on the ~1650 Ti column (budget 12), 0 gameplay shader compiles, pass drift <= 1.3%
+  in 17/20 cells; NaN-guard cost <= 0.1 ms; stage-4 lightning +0.16 ms; context-loss restore OK; no font waits.
+  Misses for C2: stage-3 boss-entry GPU flush stalls (~435 ms x2), passPx 8.94 > 8, select-screen prepass variant
+  compile, light-budget relink warning.
+- 1P + 2P full Chapter-1 playthroughs: complete, 0 softlocks, 0 errors (progress/qa/c2-wrap/pt-1p, pt-2p).
+- Measurement scenarios: tools/scenarios/select_hands_perf.mjs, s4_flash_perf.mjs, nanguard_mat_ab.mjs.
+- tools/board/critic_prompt.mjs reads progress/qa/board-<wave> (KCA_WAVE, default c2); docs/notes/_board-C2.md
+  (C2 seats: Claude / OpenAI / Muse, never the builder's own team; concept refs never shown to critics).
+- Wave C2 round-1 briefs (docs/notes/c2-briefs/r1_*.txt, 11 builders) and progress items updated.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

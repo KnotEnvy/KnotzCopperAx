@@ -1,0 +1,118 @@
+{
+ "stage": 1,
+ "hero": "brann",
+ "boss": null,
+ "cpuCal": 2.7,
+ "kNorm": 5.04,
+ "waitIntroMs": 2080,
+ "prewarm": {
+  "id": "stage1",
+  "actors": 16,
+  "forced": 9,
+  "compileMs": 27610,
+  "frames": 2,
+  "audioMs": 0,
+  "totalMs": 39755,
+  "bake": {
+   "baked": 665,
+   "rigs": 13,
+   "ms": 38,
+   "workMs": 37
+  },
+  "buildMs": 801,
+  "warmIds": "prop prop thief:blue thief:green cluckhorn marauder:straw marauder:rust marauder:violet marauder:iron boss_brute boss_brute:gor ogre:silver ogre:red ogre:green ogre boss_brute:mog",
+  "mountUnpatched": 1,
+  "fadeWarm": 2,
+  "pools": 13,
+  "compileWait": {
+   "ms": 907,
+   "materials": 109,
+   "left": 0
+  },
+  "prepassWarm": 5,
+  "settleMs": 1145,
+  "hud": {
+   "empty": false,
+   "blocks": 3,
+   "tiers": 4,
+   "pots": 6,
+   "on": true
+  },
+  "doneAt": 53978
+ },
+ "errors": [],
+ "windows": [
+  {
+   "name": "reveal10s",
+   "a": 53978,
+   "frames": 593,
+   "worst": 83,
+   "minFps": 52,
+   "p50Fps": 60,
+   "over34": 1,
+   "longtasks": [],
+   "ltMax": 0,
+   "gaps": [
+    {
+     "at": 58308,
+     "rel": 4330,
+     "ms": 83,
+     "sim": 0.3,
+     "ren": 1.6,
+     "steps": 5,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    }
+   ]
+  },
+  {
+   "name": "bossSpawn",
+   "a": 66215,
+   "frames": 125,
+   "worst": 17,
+   "minFps": 60,
+   "p50Fps": 60,
+   "over34": 0,
+   "longtasks": [],
+   "ltMax": 0,
+   "gaps": []
+  },
+  {
+   "name": "bossIntro",
+   "a": 67294,
+   "frames": 240,
+   "worst": 17,
+   "minFps": 60,
+   "p50Fps": 60,
+   "over34": 0,
+   "longtasks": [],
+   "ltMax": 0,
+   "gaps": []
+  },
+  {
+   "name": "bossAll",
+   "a": 66215,
+   "frames": 419,
+   "worst": 67,
+   "minFps": 48,
+   "p50Fps": 60,
+   "over34": 1,
+   "longtasks": [],
+   "ltMax": 0,
+   "gaps": [
+    {
+     "at": 72474,
+     "rel": 6260,
+     "ms": 67,
+     "sim": 0.7,
+     "ren": 1.8,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    }
+   ]
+  }
+ ]
+}

@@ -1,5 +1,9 @@
 [
   {
+    "t": "2026-10-23T03:30:38.147Z",
+    "msg": "C2 wrap-up: fixes committed (c5a7090, d5e779d), 1P+2P playthroughs clean, quiet perfbench x2: perf-1650 8, chapter1-integration 8"
+  },
+  {
     "t": "2026-10-21T04:32:54.215Z",
     "msg": "Wave C1 stop point (2026-10-21): builders done; last boards: anim r5 6.08, enemies-ai r10 6.58, enemies-art-1 r5 6.67, enemies-art-3 r4 6.67; ui-flow r9 board pending. Renderer black-frame NaN sources fixed (HitFlash, ShapeFx, stage-5 floor)."
   },

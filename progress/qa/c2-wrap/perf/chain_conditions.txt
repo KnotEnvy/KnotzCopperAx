@@ -1,0 +1,37 @@
+=== pass2 start 2026-10-22T22:42:30-04:00 load 1.62 1.44 1.60 gpu 0 %, 1970 MiB
+=== pass2 end / nanguard A/B start 2026-10-22T22:47:52-04:00 load 1.37 1.34 1.51 gpu 7 %, 1970 MiB
+=== nanguard end / s1 od-mats start 2026-10-22T22:53:58-04:00 load 1.25 1.29 1.43 gpu 2 %, 1970 MiB
+=== od-mats end / realtime bench 1 start 2026-10-22T22:54:54-04:00 load 0.98 1.21 1.39 gpu 2 %, 1970 MiB
+=== rt bench 1 end / 2 start 2026-10-22T23:01:11-04:00 load 0.76 1.05 1.26 gpu 2 %, 1970 MiB
+=== rt bench 2 end / bossintro start 2026-10-22T23:07:27-04:00 load 1.05 1.10 1.22 gpu 3 %, 1970 MiB
+=== bossintro s1 end 2026-10-22T23:08:42-04:00 load 1.45 1.21 1.25 gpu 2 %, 1970 MiB
+=== bossintro s2 end 2026-10-22T23:10:03-04:00 load 1.56 1.33 1.29 gpu 6 %, 1970 MiB
+=== bossintro s3 end 2026-10-22T23:11:20-04:00 load 1.12 1.26 1.26 gpu 3 %, 1970 MiB
+=== bossintro s4 end 2026-10-22T23:12:36-04:00 load 1.07 1.22 1.25 gpu 4 %, 1970 MiB
+=== bossintro s5 end 2026-10-22T23:13:48-04:00 load 1.70 1.38 1.30 gpu 2 %, 1970 MiB
+=== context loss start 2026-10-22T23:13:48-04:00 load 1.70 1.38 1.30 gpu 2 %, 1970 MiB
+=== ctxloss end / select hands start 2026-10-22T23:14:57-04:00 load 1.22 1.30 1.27 gpu 5 %, 1970 MiB
+=== select hands end / s4 flash start 2026-10-22T23:15:32-04:00 load 1.29 1.31 1.28 gpu 38 %, 1970 MiB
+=== s4 flash end — CHAIN DONE 2026-10-22T23:16:29-04:00 load 1.28 1.30 1.27 gpu 4 %, 1970 MiB
+CHAIN_DONE
+=== nanguard material A/B start 2026-10-22T23:16:32-04:00 load 1.26 1.30 1.27
+=== nanguard material A/B end 2026-10-22T23:17:30-04:00
+CHAIN2_DONE
+=== pb_js S2 cpuprof start 2026-10-22T23:17:36-04:00 load 1.08 1.25 1.26
+=== pb_js S2 end 2026-10-22T23:19:36-04:00
+CHAIN3_DONE
+=== S3 boss first-draw diagnostics start 2026-10-22T23:19:45-04:00 load 0.94 1.15 1.22
+=== S3 diagnostics end 2026-10-22T23:22:45-04:00
+CHAIN4_DONE
+=== select hands rerun start 2026-10-22T23:22:48-04:00 load 0.93 1.10 1.19
+=== select hands rerun end 2026-10-22T23:23:23-04:00
+CHAIN5_DONE
+=== s4 flash rerun start 2026-10-22T23:23:27-04:00 load 0.89 1.07 1.17
+=== s4 flash rerun end 2026-10-22T23:24:27-04:00
+CHAIN6_DONE
+=== nanguard material A/B rerun start 2026-10-22T23:24:35-04:00 load 0.99 1.09 1.17
+=== nanguard material A/B rerun end 2026-10-22T23:25:34-04:00
+CHAIN7_DONE
+=== S3 boss GPU-process trace start 2026-10-22T23:25:41-04:00 load 1.08 1.10 1.17
+=== S3 trace end 2026-10-22T23:26:59-04:00
+CHAIN8_DONE

@@ -24,7 +24,8 @@
   "c2-fix-heroes-1": "DONE: Death Stab blade-tip volume + forward dive + pin, downed bodies non-solid (Combatant.js additive), 24/24 stage-mode tip checks; rim fade proven harmless (drama cams 9-24 m); seraphine 29960 tris validate ALL OK; charge wash dimmed. FOUND: pale untextured horned humanoid at stage-1 right edge just after spawn (rim-drama/face_2.5_on.png) -> investigate",
   "c2-commit-fixes": "COMMITTED c5a7090 (45 files) pre-commit fixes; progress/qa/perf-c1/*.log left untracked -> add 'progress/qa/**/*.log' to .gitignore in the next commit",
   "c2-wrap-playthrough": "PASS: 1P + 2P full Chapter 1 complete, 0 softlocks, 0 page/console/game errors, all 5 bosses + 4 camps, 60 fps except one 1P S2 sample 46 (avg 57); RTX 5070. 2P S3 first-frame overlay = Gorrim storm cut-in (normal). S3 sheet still one beige value band (stage3-env 5.75, later round)",
-  "c2-wrap-ghost": "FIXED: pale figure = enemy telegraph whole-body emissive flash (statue 3-5 frames, S1/S2/S5); now weapon-hand glint via vfx.hitFlash (VfxSystem.js additive), perf A/B identical, 0 errors. Remaining statue flashes (knight guard-break, ogre enrage, skeleton reform/block) -> AI r1 brief"
+  "c2-wrap-ghost": "FIXED: pale figure = enemy telegraph whole-body emissive flash (statue 3-5 frames, S1/S2/S5); now weapon-hand glint via vfx.hitFlash (VfxSystem.js additive), perf A/B identical, 0 errors. Remaining statue flashes (knight guard-break, ogre enrage, skeleton reform/block) -> AI r1 brief",
+  "c2-commit-pale": "COMMITTED d5e779d (18 files) pale-figure fix + .gitignore progress/qa/**/*.log (committer used a Haiku co-author line)"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached; harness background jobs die at 30 min)",

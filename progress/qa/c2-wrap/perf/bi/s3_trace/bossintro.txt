@@ -1,0 +1,68 @@
+stage 3 boss null · cpuCal 2.8 ms → ≈laptop ×4.86 (JS-bound) · intro 3196 ms after the jump · prewarm 41139 ms
+
+== reveal10s: frames 586 worst 83 ms (≈laptop 403) minFps 46 p50 60 >34ms 3 longtask max 0 ms []
+   gap    83 ms @2814 js 3 (sim 0.9 ren 1.6 st 5) ≈laptop js 12 · prog +0 tex +0 geo +0
+   gap    50 ms @6114 js 2 (sim 0.5 ren 1.6 st 3) ≈laptop js 10 · prog +0 tex +0 geo +0
+   gap    67 ms @6247 js 2 (sim 0.7 ren 1.7 st 4) ≈laptop js 12 · prog +0 tex +0 geo +0
+
+== bossSpawn: frames 139 worst 450 ms (≈laptop 2186) minFps 2 p50 60 >34ms 3 longtask max 0 ms []
+   gap    50 ms @109 js 3 (sim 0.9 ren 1.8 st 3) ≈laptop js 13 · prog +0 tex +0 geo +0
+   gap   433 ms @742 js 3 (sim 0.9 ren 1.8 st 6) ≈laptop js 13 · prog +0 tex +0 geo +0
+   gap   450 ms @1192 js 2 (sim 0.7 ren 1.5 st 6) ≈laptop js 11 · prog +0 tex +0 geo +0
+
+== bossIntro: frames 240 worst 17 ms (≈laptop 83) minFps 60 p50 60 >34ms 0 longtask max 0 ms []
+
+== bossAll: frames 439 worst 450 ms (≈laptop 2186) minFps 2 p50 60 >34ms 3 longtask max 0 ms []
+   gap    50 ms @109 js 3 (sim 0.9 ren 1.8 st 3) ≈laptop js 13 · prog +0 tex +0 geo +0
+   gap   433 ms @742 js 3 (sim 0.9 ren 1.8 st 6) ≈laptop js 13 · prog +0 tex +0 geo +0
+   gap   450 ms @1192 js 2 (sim 0.7 ren 1.5 st 6) ≈laptop js 11 · prog +0 tex +0 geo +0
+
+-- trace in gap 450 ms @+1192:
+     -443 + 435.9 ms  GPU Process/CrGpuMain  RunTask  {}
+     -443 + 435.9 ms  GPU Process/CrGpuMain  ThreadControllerImpl::RunTask  {"src_file":"gpu/command_buffer/service/scheduler.cc","src_func":"RunNextTask","src_line":654}
+     -443 + 435.9 ms  GPU Process/CrGpuMain  Scheduler::RunTask  {}
+     -443 + 435.9 ms  GPU Process/CrGpuMain  GpuChannel::ExecuteDeferredRequest  {}
+     -443 + 435.9 ms  GPU Process/CrGpuMain  GPUTask  {"data":{"renderer_pid":464268,"used_bytes":39744512}}
+     -443 + 435.8 ms  GPU Process/CrGpuMain  WebGL  {}
+     -443 + 435.8 ms  GPU Process/CrGpuMain  CommandBuffer::Flush  {}
+     -443 + 435.8 ms  GPU Process/CrGpuMain  CommandBufferStub::OnAsyncFlush  {"put_offset":18047}
+     -443 + 435.8 ms  GPU Process/CrGpuMain  CommandBufferService:PutChanged  {"handler":".WebGL-0x424023c3e00","put_offset":18047}
+        7 + 432.7 ms  GPU Process/CrGpuMain  RunTask  {}
+        7 + 432.7 ms  GPU Process/CrGpuMain  ThreadControllerImpl::RunTask  {"src_file":"gpu/command_buffer/service/scheduler.cc","src_func":"RunNextTask","src_line":654}
+        7 + 432.7 ms  GPU Process/CrGpuMain  Scheduler::RunTask  {}
+        7 + 432.7 ms  GPU Process/CrGpuMain  GpuChannel::ExecuteDeferredRequest  {}
+        7 + 432.7 ms  GPU Process/CrGpuMain  GPUTask  {"data":{"renderer_pid":464268,"used_bytes":39744512}}
+        7 + 432.7 ms  GPU Process/CrGpuMain  WebGL  {}
+        7 + 432.7 ms  GPU Process/CrGpuMain  CommandBuffer::Flush  {}
+        7 + 432.7 ms  GPU Process/CrGpuMain  CommandBufferStub::OnAsyncFlush  {"put_offset":20857}
+        7 + 432.7 ms  GPU Process/CrGpuMain  CommandBufferService:PutChanged  {"handler":".WebGL-0x424023c3e00","put_offset":20857}
+
+-- trace in gap 433 ms @+742:
+      -10 + 435.9 ms  GPU Process/CrGpuMain  RunTask  {}
+      -10 + 435.9 ms  GPU Process/CrGpuMain  ThreadControllerImpl::RunTask  {"src_file":"gpu/command_buffer/service/scheduler.cc","src_func":"RunNextTask","src_line":654}
+      -10 + 435.9 ms  GPU Process/CrGpuMain  Scheduler::RunTask  {}
+      -10 + 435.9 ms  GPU Process/CrGpuMain  GpuChannel::ExecuteDeferredRequest  {}
+      -10 + 435.9 ms  GPU Process/CrGpuMain  GPUTask  {"data":{"renderer_pid":464268,"used_bytes":39744512}}
+      -10 + 435.8 ms  GPU Process/CrGpuMain  WebGL  {}
+      -10 + 435.8 ms  GPU Process/CrGpuMain  CommandBuffer::Flush  {}
+      -10 + 435.8 ms  GPU Process/CrGpuMain  CommandBufferStub::OnAsyncFlush  {"put_offset":18047}
+      -10 + 435.8 ms  GPU Process/CrGpuMain  CommandBufferService:PutChanged  {"handler":".WebGL-0x424023c3e00","put_offset":18047}
+
+-- trace in gap 50 ms @+109:
+      -41 +  22.9 ms  Renderer/CrRendererMain  RunTask  {}
+      -41 +  22.2 ms  Renderer/CrRendererMain  BlinkScheduler_PerformMicrotaskCheckpoint  {}
+        4 +  13.4 ms  GPU Process/CrGpuMain  RunTask  {}
+        4 +  13.4 ms  GPU Process/CrGpuMain  ThreadControllerImpl::RunTask  {"src_file":"gpu/command_buffer/service/scheduler.cc","src_func":"RunNextTask","src_line":654}
+        4 +  13.4 ms  GPU Process/CrGpuMain  Scheduler::RunTask  {}
+        4 +  13.3 ms  GPU Process/CrGpuMain  GpuChannel::ExecuteDeferredRequest  {}
+        4 +  13.3 ms  GPU Process/CrGpuMain  GPUTask  {"data":{"renderer_pid":464268,"used_bytes":40498176}}
+        4 +  13.1 ms  GPU Process/CrGpuMain  GLContextEGL::MakeCurrent  {"context":"0x6","surface":"0x33c400025b30"}
+       21 +  25.9 ms  GPU Process/CrGpuMain  RunTask  {}
+       21 +  25.9 ms  GPU Process/CrGpuMain  ThreadControllerImpl::RunTask  {"src_file":"gpu/command_buffer/service/scheduler.cc","src_func":"RunNextTask","src_line":654}
+       21 +  25.9 ms  GPU Process/CrGpuMain  Scheduler::RunTask  {}
+       21 +  25.9 ms  GPU Process/CrGpuMain  GpuChannel::ExecuteDeferredRequest  {}
+       21 +  25.9 ms  GPU Process/CrGpuMain  GPUTask  {"data":{"renderer_pid":464268,"used_bytes":40498176}}
+       21 +  25.9 ms  GPU Process/CrGpuMain  WebGL  {}
+       21 +  25.9 ms  GPU Process/CrGpuMain  CommandBuffer::Flush  {}
+       21 +  25.9 ms  GPU Process/CrGpuMain  CommandBufferStub::OnAsyncFlush  {"put_offset":194647}
+       21 +  25.9 ms  GPU Process/CrGpuMain  CommandBufferService:PutChanged  {"handler":".WebGL-0x424023c3e00","put_offset":194647}

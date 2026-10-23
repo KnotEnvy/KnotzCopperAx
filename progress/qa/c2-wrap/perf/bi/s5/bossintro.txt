@@ -1,0 +1,36 @@
+stage 5 boss boss_morvane · cpuCal 2.8 ms → ≈laptop ×4.86 (JS-bound) · intro 2522 ms after the jump · prewarm 35893 ms
+
+== reveal10s: frames 585 worst 100 ms (≈laptop 486) minFps 48 p50 60 >34ms 3 longtask max 0 ms []
+   gap   100 ms @6442 js 4 (sim 2 ren 1.9 st 6) ≈laptop js 19 · prog +0 tex +-1 geo +0
+
+== bossSpawn: frames 152 worst 17 ms (≈laptop 83) minFps 60 p50 60 >34ms 0 longtask max 0 ms []
+
+== bossIntro: frames 240 worst 17 ms (≈laptop 83) minFps 60 p50 60 >34ms 0 longtask max 0 ms []
+
+== bossAll: frames 452 worst 17 ms (≈laptop 83) minFps 60 p50 60 >34ms 0 longtask max 0 ms []
+
+-- whole spawn window jump→intro: sampled 2522.2 ms  INCLUSIVE:
+       404.3 ms  (root) :0
+       384.9 ms  loop src/core/Game.js:197
+       311.5 ms  renderFrame src/core/Game.js:158
+       208.2 ms  render src/render/Renderer.js:333
+       194.2 ms  render deps/postprocessing.js:1157
+       194.2 ms  render src/render/PostFX.js:272
+       184.8 ms  WebGLRenderer.render deps/three.module-Bj7iJlUn.js:51996
+       176.0 ms  PostFX.rp.render src/render/PostFX.js:187
+       146.4 ms  render deps/postprocessing.js:6171
+       112.4 ms  WebGLRenderer.renderBufferDirect deps/three.module-Bj7iJlUn.js:51786
+       106.3 ms  renderScene deps/three.module-Bj7iJlUn.js:52125
+       103.2 ms  renderObjects deps/three.module-Bj7iJlUn.js:52200
+       102.8 ms  renderObject deps/three.module-Bj7iJlUn.js:52210
+        84.4 ms  render src/core/World.js:158
+        84.4 ms  render src/core/Game.js:68
+        79.1 ms  setProgram deps/three.module-Bj7iJlUn.js:52328
+        65.4 ms  _advanceReal src/core/Game.js:171
+        63.9 ms  step src/core/Game.js:146
+        55.6 ms  render src/combat/Combatant.js:160
+        52.5 ms  render src/anim/Animator.js:275
+        35.1 ms  projectObject deps/three.module-Bj7iJlUn.js:52080
+        34.3 ms  apply src/anim/RigPost.js:112
+        29.7 ms  update src/core/Game.js:66
+        29.3 ms  render src/render/depthPrepass.js:89

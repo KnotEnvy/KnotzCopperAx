@@ -1,8 +1,10 @@
 // usage: node tools/board/critic_prompt.mjs <item> <round> <seat> <extra-file>  -> prints critic prompt
 import fs from 'node:fs';
 const [item, round, seat, extraFile] = process.argv.slice(2);
+// Board wave folder: KCA_WAVE=c1 for old boards; default is the current wave.
+const wave = (process.env.KCA_WAVE || 'c2').toLowerCase();
 const root = new URL('../..', import.meta.url).pathname.replace(/\/$/, '');
-const pack = JSON.parse(fs.readFileSync(`${root}/progress/qa/board-c1/${item}-r${round}/pack.json`, 'utf8'));
+const pack = JSON.parse(fs.readFileSync(`${root}/progress/qa/board-${wave}/${item}-r${round}/pack.json`, 'utf8'));
 const prev = JSON.parse(fs.readFileSync(`${root}/progress/items/${item}.json`, 'utf8'));
 const hist = (prev.history || []).filter((h) => h.verdict);
 const lastCritic = hist[hist.length - 1] || {};
@@ -16,7 +18,7 @@ console.log(`You are a seat on the three-model critic board for **KnotzCopperAx*
 ITEM: ${item}, round ${round}. Title: ${prev.title || item}.
 The previous critic's score: ${lastCritic.score ?? prev.score} (${lastCritic.verdict ?? prev.verdict}). Their largest gap was: "${lastCritic.gap ?? prev.gap}"
 ${extra}
-${isGemini ? `You cannot open files from disk; the evidence images are attached to this message in this order:` : `Project root ${root}. For any node command use the absolute path /home/knotz2/.local/share/fnm/aliases/default/bin/node (plain node can fail with an fnm error). Read docs/notes/_board-C1.md (section 2), docs/CRITIC_PROTOCOL.md (rubric, anti-leniency, PASS rule) and the item's spec in docs/DESIGN.md. Evidence pack: ${root}/progress/qa/board-c1/${item}-r${round}/pack.json. View every image (Read/open them). You may take extra captures (node tools/capture.mjs against http://127.0.0.1:5190 only; save under progress/qa/board-c1/${item}-r${round}/seat-${seat}/; kill only processes you start; never edit src/, blender/, public/, docs/ or progress/items; do not run tools/progress.mjs or Blender; do NOT open other seats' seat-*.json files, seat-*/ folders or board.json — judge independently). Images:`}
+${isGemini ? `You cannot open files from disk; the evidence images are attached to this message in this order:` : `Project root ${root}. For any node command use the absolute path /home/knotz2/.local/share/fnm/aliases/default/bin/node (plain node can fail with an fnm error). Read docs/notes/_board-${wave.toUpperCase()}.md (section 2), docs/CRITIC_PROTOCOL.md (rubric, anti-leniency, PASS rule) and the item's spec in docs/DESIGN.md. Evidence pack: ${root}/progress/qa/board-${wave}/${item}-r${round}/pack.json. View every image (Read/open them). You may take extra captures (node tools/capture.mjs against http://127.0.0.1:5190 only; save under progress/qa/board-${wave}/${item}-r${round}/seat-${seat}/; kill only processes you start; never edit src/, blender/, public/, docs/ or progress/items; do not run tools/progress.mjs or Blender; do NOT open other seats' seat-*.json files, seat-*/ folders or board.json — judge independently). Images:`}
 ${imgs}
 Clips: ${clips}
 Probes: ${probes}

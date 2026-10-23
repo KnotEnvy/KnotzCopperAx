@@ -1,0 +1,320 @@
+{
+ "meta": {
+  "date": "2026-10-23T02:53:58.494Z",
+  "git": "d5e779da",
+  "dirty": false,
+  "size": [
+   1920,
+   1080
+  ],
+  "samples": 20,
+  "frames": 2,
+  "players": [
+   "brann",
+   "seraphine"
+  ],
+  "targets": [
+   {
+    "label": "cand",
+    "rev": "working"
+   }
+  ],
+  "reference": {
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 Ti (0x00001F95) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "scale": 9.576
+  }
+ },
+ "runs": [
+  {
+   "rep": 0,
+   "stage": "1",
+   "quality": "high",
+   "phase": "cast",
+   "target": "cand",
+   "note": "cast top tier ×2",
+   "alloc": {
+    "kbPerFrame": 329.8,
+    "frames": 42,
+    "top": [
+     "51.4KB update VfxSystem-BOHVXwR6.js:84 < render VfxSystem-BOHVXwR6.js:488 < s.<computed> :56",
+     "29.7KB update VfxSystem-BOHVXwR6.js:383 < render VfxSystem-BOHVXwR6.js:488 < s.<computed> :56",
+     "23.2KB Vo three.module-CP6u7ntC.js:4114 < setValue three.module-CP6u7ntC.js:4114 < setValue three.module-CP6u7ntC.js:4114",
+     "17.5KB next :0 < update Renderer-CX03YOjC.js:456 < render Renderer-CX03YOjC.js:460",
+     "7.9KB g three.module-CP6u7ntC.js:4165 < lt three.module-CP6u7ntC.js:4216 < pt three.module-CP6u7ntC.js:4216",
+     "7.6KB _constrain Animator-vJkTab4D.js:1 < update Animator-vJkTab4D.js:1 < apply Animator-vJkTab4D.js:1"
+    ]
+   },
+   "slices": {
+    "frames": 42,
+    "p50": 1.4,
+    "p99": 6.8,
+    "max": 6.8,
+    "over50": 0,
+    "big": [],
+    "cpuFactor": 1,
+    "maxNorm": 6.8,
+    "p50Norm": 1.4,
+    "over50Norm": 0
+   },
+   "newPrograms": [],
+   "cpuCal": 2.8,
+   "checkpoints": [
+    {
+     "census": {
+      "calls": 139,
+      "triangles": 610486,
+      "points": 1010,
+      "lines": 0,
+      "programs": 116,
+      "geometries": 126,
+      "textures": 153,
+      "drawingBuffer": [
+       1920,
+       1080
+      ],
+      "pixelRatio": 1,
+      "passes": 22,
+      "passPixels1080": 7.94,
+      "clears": 3,
+      "clearPixels1080": 4.02,
+      "passTable": "1:2048x2048:27 2:1920x1080:92 3:960x540:1 4:960x540:1 5:480x270:1 6:240x135:1 7:120x68:1 8:60x34:1 9:30x17:1 10:15x9:1 11:8x5:1 12:15x9:1 13:30x17:1 14:60x34:1 15:120x68:1 16:240x135:1 17:480x270:1 18:960x540:1 19:1920x1080:1 20:1920x1080:1 21:1920x1080:1 0:1920x1080:1",
+      "meshes": 166,
+      "visMeshes": 157,
+      "casters": 47,
+      "skinned": 3,
+      "bones": 115,
+      "instanced": 91,
+      "instances": 9829,
+      "transparentMeshes": 27,
+      "lights": 7,
+      "pointLights": 3,
+      "texMB": 175,
+      "texVisMB": 170,
+      "rtMB": 115,
+      "geoMB": 11,
+      "opaqueOdd": "ridge:99100:TW×3 keep:99110:TW Mesh:99120:TW sky:99000:Tn",
+      "vramEstMB": 302
+     },
+     "gpu": null,
+     "overdraw": {
+      "mean": 2.83,
+      "opaque": 1.58,
+      "transparent": 1.25,
+      "p95": 6,
+      "p99": 9,
+      "max": 28,
+      "tP95": 4,
+      "tMax": 27,
+      "size": [
+       1920,
+       1080
+      ],
+      "byMat": [
+       "hotMask 1.1% (sorted by hot)",
+       "ShaderMaterial@vfx_shape×1 0.09/3/24 hot 2.76",
+       "ShaderMaterial@smoke×2 0.28/3/6 hot 1.92",
+       "ShaderMaterial@fireGlow×2 0.88/3/4 hot 1.75",
+       "ShaderMaterial@flames×2 0.02/1/9 hot 0.98",
+       "ShaderMaterial@emblem_phoenix×1 0.03/1/1 hot 0.42",
+       "ShaderMaterial@lightShafts×1 0.19/1/1 hot 0.38",
+       "ShaderMaterial@vfx_alpha×1 0.01/0/5 hot 0.11",
+       "ShaderMaterial@fireHeat×2 0.01/0/2 hot 0.09"
+      ]
+     },
+     "_raw": null
+    },
+    {
+     "census": {
+      "calls": 147,
+      "triangles": 616480,
+      "points": 1010,
+      "lines": 0,
+      "programs": 147,
+      "geometries": 126,
+      "textures": 154,
+      "drawingBuffer": [
+       1920,
+       1080
+      ],
+      "pixelRatio": 1,
+      "passes": 24,
+      "passPixels1080": 9.94,
+      "clears": 3,
+      "clearPixels1080": 4.02,
+      "passTable": "1:1920x1080:5 2:2048x2048:27 1:1920x1080:94 3:1920x1080:1 4:960x540:1 5:960x540:1 6:480x270:1 7:240x135:1 8:120x68:1 9:60x34:1 10:30x17:1 11:15x9:1 12:8x5:1 13:15x9:1 14:30x17:1 15:60x34:1 16:120x68:1 17:240x135:1 18:480x270:1 19:960x540:1 1:1920x1080:1 20:1920x1080:1 21:1920x1080:1 0:1920x1080:1",
+      "meshes": 166,
+      "visMeshes": 157,
+      "casters": 47,
+      "skinned": 3,
+      "bones": 115,
+      "instanced": 91,
+      "instances": 9829,
+      "transparentMeshes": 27,
+      "lights": 7,
+      "pointLights": 3,
+      "texMB": 175,
+      "texVisMB": 170,
+      "rtMB": 115,
+      "geoMB": 11,
+      "opaqueOdd": "ridge:99100:TW×3 keep:99110:TW Mesh:99120:TW sky:99000:Tn",
+      "vramEstMB": 302
+     },
+     "gpu": null,
+     "overdraw": {
+      "mean": 2.92,
+      "opaque": 1.58,
+      "transparent": 1.34,
+      "p95": 7,
+      "p99": 8,
+      "max": 18,
+      "tP95": 4,
+      "tMax": 16,
+      "size": [
+       1920,
+       1080
+      ],
+      "byMat": [
+       "hotMask 1.0% (sorted by hot)",
+       "ShaderMaterial@smoke×2 0.28/3/6 hot 2.28",
+       "ShaderMaterial@fireGlow×2 0.88/3/4 hot 2.1",
+       "ShaderMaterial@flames×2 0.02/1/9 hot 1.33",
+       "ShaderMaterial@vfx_shape×1 0.09/3/15 hot 1.25",
+       "ShaderMaterial@emblem_phoenix×1 0.06/1/1 hot 0.47",
+       "ShaderMaterial@lightShafts×1 0.19/1/1 hot 0.18",
+       "ShaderMaterial@fireHeat×2 0.01/0/2 hot 0.12",
+       "ShaderMaterial@ambient:ember×1 0.01/1/2 hot 0.03"
+      ]
+     },
+     "_raw": null
+    },
+    {
+     "census": {
+      "calls": 153,
+      "triangles": 660251,
+      "points": 1010,
+      "lines": 0,
+      "programs": 148,
+      "geometries": 126,
+      "textures": 155,
+      "drawingBuffer": [
+       1920,
+       1080
+      ],
+      "pixelRatio": 1,
+      "passes": 23,
+      "passPixels1080": 8.94,
+      "clears": 3,
+      "clearPixels1080": 4.02,
+      "passTable": "1:1920x1080:5 2:2048x2048:30 1:1920x1080:98 3:960x540:1 4:960x540:1 5:480x270:1 6:240x135:1 7:120x68:1 8:60x34:1 9:30x17:1 10:15x9:1 11:8x5:1 12:15x9:1 13:30x17:1 14:60x34:1 15:120x68:1 16:240x135:1 17:480x270:1 18:960x540:1 19:1920x1080:1 20:1920x1080:1 21:1920x1080:1 0:1920x1080:1",
+      "meshes": 169,
+      "visMeshes": 161,
+      "casters": 50,
+      "skinned": 4,
+      "bones": 148,
+      "instanced": 92,
+      "instances": 9830,
+      "transparentMeshes": 28,
+      "lights": 7,
+      "pointLights": 3,
+      "texMB": 175,
+      "texVisMB": 171,
+      "rtMB": 115,
+      "geoMB": 11,
+      "opaqueOdd": "ridge:99100:TW×3 keep:99110:TW Mesh:99120:TW sky:99000:Tn",
+      "vramEstMB": 302
+     },
+     "gpu": null,
+     "overdraw": {
+      "mean": 2.75,
+      "opaque": 1.56,
+      "transparent": 1.19,
+      "p95": 7,
+      "p99": 9,
+      "max": 15,
+      "tP95": 4,
+      "tMax": 13,
+      "size": [
+       1920,
+       1080
+      ],
+      "byMat": [
+       "hotMask 1.0% (sorted by hot)",
+       "ShaderMaterial@vfx_alpha×1 0.14/3/7 hot 2.18",
+       "ShaderMaterial@fireGlow×2 0.88/3/4 hot 1.98",
+       "ShaderMaterial@smoke×2 0.28/3/5 hot 1.46",
+       "ShaderMaterial@flames×2 0.02/1/9 hot 0.6",
+       "ShaderMaterial@vfx_shape×1 0.1/3/8 hot 0.49",
+       "ShaderMaterial@lightShafts×1 0.19/1/1 hot 0.37",
+       "ShaderMaterial@fireHeat×2 0.01/0/2 hot 0.12",
+       "ShaderMaterial@ambient:ember×1 0.01/1/3 hot 0.05"
+      ]
+     },
+     "_raw": null
+    }
+   ],
+   "census": {
+    "calls": 139,
+    "triangles": 610486,
+    "points": 1010,
+    "lines": 0,
+    "programs": 116,
+    "geometries": 126,
+    "textures": 153,
+    "drawingBuffer": [
+     1920,
+     1080
+    ],
+    "pixelRatio": 1,
+    "passes": 22,
+    "passPixels1080": 7.94,
+    "clears": 3,
+    "clearPixels1080": 4.02,
+    "passTable": "1:2048x2048:27 2:1920x1080:92 3:960x540:1 4:960x540:1 5:480x270:1 6:240x135:1 7:120x68:1 8:60x34:1 9:30x17:1 10:15x9:1 11:8x5:1 12:15x9:1 13:30x17:1 14:60x34:1 15:120x68:1 16:240x135:1 17:480x270:1 18:960x540:1 19:1920x1080:1 20:1920x1080:1 21:1920x1080:1 0:1920x1080:1",
+    "meshes": 166,
+    "visMeshes": 157,
+    "casters": 47,
+    "skinned": 3,
+    "bones": 115,
+    "instanced": 91,
+    "instances": 9829,
+    "transparentMeshes": 27,
+    "lights": 7,
+    "pointLights": 3,
+    "texMB": 175,
+    "texVisMB": 170,
+    "rtMB": 115,
+    "geoMB": 11,
+    "opaqueOdd": "ridge:99100:TW×3 keep:99110:TW Mesh:99120:TW sky:99000:Tn",
+    "vramEstMB": 302
+   },
+   "gpu": null,
+   "ab": null,
+   "overdraw": {
+    "mean": 2.92,
+    "opaque": 1.58,
+    "transparent": 1.34,
+    "p95": 7,
+    "p99": 8,
+    "max": 18,
+    "tP95": 4,
+    "tMax": 16,
+    "size": [
+     1920,
+     1080
+    ],
+    "byMat": [
+     "hotMask 1.0% (sorted by hot)",
+     "ShaderMaterial@smoke×2 0.28/3/6 hot 2.28",
+     "ShaderMaterial@fireGlow×2 0.88/3/4 hot 2.1",
+     "ShaderMaterial@flames×2 0.02/1/9 hot 1.33",
+     "ShaderMaterial@vfx_shape×1 0.09/3/15 hot 1.25",
+     "ShaderMaterial@emblem_phoenix×1 0.06/1/1 hot 0.47",
+     "ShaderMaterial@lightShafts×1 0.19/1/1 hot 0.18",
+     "ShaderMaterial@fireHeat×2 0.01/0/2 hot 0.12",
+     "ShaderMaterial@ambient:ember×1 0.01/1/2 hot 0.03"
+    ]
+   },
+   "errors": []
+  }
+ ]
+}

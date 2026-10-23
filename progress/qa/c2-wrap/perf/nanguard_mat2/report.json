@@ -1,0 +1,92 @@
+{
+  "url": "http://127.0.0.1:5190/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&drs=0&quality=high&mute&capture=1",
+  "outDir": "/home/knotz2/code/KnotzCopperAx/progress/qa/c2-wrap/perf/nanguard_mat2",
+  "size": [
+    1920,
+    1080
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "warnings": [],
+  "files": [
+    "progress/qa/c2-wrap/perf/nanguard_mat2/end.png"
+  ],
+  "info": {
+    "ready": true,
+    "mode": "stage",
+    "fps": 0,
+    "drawCalls": 133,
+    "triangles": 594057,
+    "geometries": 126,
+    "textures": 154,
+    "programs": 155,
+    "actors": 11,
+    "enemies": 3,
+    "heroes": [
+      {
+        "id": 1,
+        "hero": "brann",
+        "hp": 48,
+        "maxHp": 48,
+        "x": 3,
+        "z": 0,
+        "y": 0,
+        "state": "idle",
+        "pots": 3,
+        "tier": 2,
+        "player": 1
+      },
+      {
+        "id": 2,
+        "hero": "seraphine",
+        "hp": 48,
+        "maxHp": 48,
+        "x": 4.2,
+        "z": 1,
+        "y": 0,
+        "state": "idle",
+        "pots": 3,
+        "tier": 1,
+        "player": 2
+      }
+    ],
+    "tick": 420,
+    "time": 7,
+    "timeScale": 1,
+    "stage": {
+      "id": "stage1",
+      "screen": 0,
+      "wave": 0,
+      "phase": "fight",
+      "screens": 3
+    },
+    "flow": "stage",
+    "session": [
+      {
+        "player": 1,
+        "hero": "brann",
+        "lives": 3,
+        "continues": 3,
+        "score": 0,
+        "bot": true,
+        "out": false,
+        "continue": null
+      },
+      {
+        "player": 2,
+        "hero": "seraphine",
+        "lives": 3,
+        "continues": 3,
+        "score": 0,
+        "bot": true,
+        "out": false,
+        "continue": null
+      }
+    ],
+    "quality": "high",
+    "errors": []
+  },
+  "ok": true,
+  "gpu": "ANGLE (Microsoft Corporation, D3D12 (NVIDIA GeForce RTX 5070), OpenGL 4.6)",
+  "seconds": 58.618
+}

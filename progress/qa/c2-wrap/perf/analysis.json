@@ -1,0 +1,2961 @@
+{
+ "stages": [
+  {
+   "stage": "s1",
+   "phase": "reveal",
+   "gpu_5070_ms": 0.79,
+   "gpu_5070_pass": [
+    0.78,
+    0.79
+   ],
+   "gpu_1650_ms": 7.57,
+   "gpu_1650_pass": [
+    7.47,
+    7.57
+   ],
+   "delta_pct": 1.3,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 1.3,
+   "js_p99_ms": 6.1,
+   "js_max_ms": 6.4,
+   "js_max_laptop": 6.4,
+   "js_over50": [
+    0,
+    0
+   ],
+   "draws": 133,
+   "tris": 575627,
+   "passPx": 8.94,
+   "od_mean": 2.55,
+   "od_p95": 6,
+   "alloc_kb": [
+    206.2,
+    205.8
+   ],
+   "new_prog": 0,
+   "big": []
+  },
+  {
+   "stage": "s1",
+   "phase": "combat",
+   "gpu_5070_ms": 0.84,
+   "gpu_5070_pass": [
+    0.84,
+    0.84
+   ],
+   "gpu_1650_ms": 8.04,
+   "gpu_1650_pass": [
+    8.04,
+    8.04
+   ],
+   "delta_pct": 0.0,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 6.5,
+   "js_p99_ms": 37.3,
+   "js_max_ms": 43,
+   "js_max_laptop": 44.6,
+   "js_over50": [
+    0,
+    0
+   ],
+   "draws": 141,
+   "tris": 620324,
+   "passPx": 8.94,
+   "od_mean": 2.65,
+   "od_p95": 6,
+   "alloc_kb": [
+    149.2,
+    154.8
+   ],
+   "new_prog": 0,
+   "big": []
+  },
+  {
+   "stage": "s1",
+   "phase": "cast",
+   "gpu_5070_ms": 0.87,
+   "gpu_5070_pass": [
+    0.87,
+    0.86
+   ],
+   "gpu_1650_ms": 8.33,
+   "gpu_1650_pass": [
+    8.33,
+    8.24
+   ],
+   "delta_pct": 1.1,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 1.3,
+   "js_p99_ms": 26.6,
+   "js_max_ms": 26.6,
+   "js_max_laptop": 26.6,
+   "js_over50": [
+    0,
+    0
+   ],
+   "draws": 155,
+   "tris": 678457,
+   "passPx": 8.94,
+   "od_mean": 2.93,
+   "od_p95": 7,
+   "alloc_kb": [
+    163.4,
+    154
+   ],
+   "new_prog": 0,
+   "big": []
+  },
+  {
+   "stage": "s1",
+   "phase": "boss",
+   "gpu_5070_ms": 0.94,
+   "gpu_5070_pass": [
+    0.94,
+    0.94
+   ],
+   "gpu_1650_ms": 9,
+   "gpu_1650_pass": [
+    9,
+    9
+   ],
+   "delta_pct": 0.0,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 5.9,
+   "js_p99_ms": 36.6,
+   "js_max_ms": 41.9,
+   "js_max_laptop": 43.5,
+   "js_over50": [
+    0,
+    0
+   ],
+   "draws": 151,
+   "tris": 676388,
+   "passPx": 8.94,
+   "od_mean": 2.93,
+   "od_p95": 6,
+   "alloc_kb": [
+    183.8,
+    173.1
+   ],
+   "new_prog": 0,
+   "big": []
+  },
+  {
+   "stage": "s2",
+   "phase": "reveal",
+   "gpu_5070_ms": 0.83,
+   "gpu_5070_pass": [
+    0.83,
+    0.83
+   ],
+   "gpu_1650_ms": 7.95,
+   "gpu_1650_pass": [
+    7.95,
+    7.95
+   ],
+   "delta_pct": 0.0,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 1.7,
+   "js_p99_ms": 16.9,
+   "js_max_ms": 18.4,
+   "js_max_laptop": 18.4,
+   "js_over50": [
+    0,
+    0
+   ],
+   "draws": 124,
+   "tris": 586266,
+   "passPx": 8.94,
+   "od_mean": 2.19,
+   "od_p95": 4,
+   "alloc_kb": [
+    236.2,
+    252.2
+   ],
+   "new_prog": 0,
+   "big": []
+  },
+  {
+   "stage": "s2",
+   "phase": "combat",
+   "gpu_5070_ms": 0.89,
+   "gpu_5070_pass": [
+    0.89,
+    0.89
+   ],
+   "gpu_1650_ms": 8.52,
+   "gpu_1650_pass": [
+    8.52,
+    8.52
+   ],
+   "delta_pct": 0.0,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 8.9,
+   "js_p99_ms": 32.9,
+   "js_max_ms": 114,
+   "js_max_laptop": 117.2,
+   "js_over50": [
+    1,
+    1
+   ],
+   "draws": 139,
+   "tris": 616564,
+   "passPx": 8.94,
+   "od_mean": 1.9,
+   "od_p95": 4,
+   "alloc_kb": [
+    248.4,
+    266.2
+   ],
+   "new_prog": 0,
+   "big": [
+    {
+     "ms": 113,
+     "sim": 0.3,
+     "render": 112.7,
+     "frame": 16,
+     "top": [
+      "renderer.render 112",
+      "world.render 0",
+      "input.update 0",
+      "vfx.render 0",
+      "ai.update 0",
+      "world.update 0",
+      "bots.update 0",
+      "timers.update 0"
+     ],
+     "rsub": "0/0.1/0/0/112.3"
+    },
+    {
+     "ms": 114,
+     "sim": 0.3,
+     "render": 113.7,
+     "frame": 16,
+     "top": [
+      "renderer.render 113",
+      "world.render 0",
+      "ai.update 0",
+      "ui.render 0",
+      "bots.update 0",
+      "level.update 0",
+      "input.update 0",
+      "timers.update 0"
+     ],
+     "rsub": "0/0/0/0/113.3"
+    }
+   ]
+  },
+  {
+   "stage": "s2",
+   "phase": "cast",
+   "gpu_5070_ms": 1.15,
+   "gpu_5070_pass": [
+    1.15,
+    1.15
+   ],
+   "gpu_1650_ms": 11.01,
+   "gpu_1650_pass": [
+    11.01,
+    11.01
+   ],
+   "delta_pct": 0.0,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 11.4,
+   "js_p99_ms": 108.8,
+   "js_max_ms": 108.8,
+   "js_max_laptop": 112.8,
+   "js_over50": [
+    1,
+    1
+   ],
+   "draws": 157,
+   "tris": 690234,
+   "passPx": 8.94,
+   "od_mean": 2.7,
+   "od_p95": 6,
+   "alloc_kb": [
+    292.4,
+    302.7
+   ],
+   "new_prog": 0,
+   "big": [
+    {
+     "ms": 108.8,
+     "sim": 0,
+     "render": 108.8,
+     "frame": 18,
+     "top": [
+      "magic.render 94",
+      "renderer.render 14",
+      "world.render 0",
+      "vfx.render 0",
+      "mounts.render 0",
+      "camera.render 0",
+      "ui.render 0",
+      "debugDraw.render 0"
+     ],
+     "rsub": "0/0.1/0/0/13.7"
+    },
+    {
+     "ms": 106.7,
+     "sim": 0,
+     "render": 106.7,
+     "frame": 18,
+     "top": [
+      "magic.render 93",
+      "renderer.render 13",
+      "world.render 0",
+      "vfx.render 0",
+      "mounts.render 0",
+      "camera.render 0",
+      "ui.render 0",
+      "debugDraw.render 0"
+     ],
+     "rsub": "0/0.1/0/0/13.3"
+    }
+   ]
+  },
+  {
+   "stage": "s2",
+   "phase": "boss",
+   "gpu_5070_ms": 0.98,
+   "gpu_5070_pass": [
+    0.98,
+    0.98
+   ],
+   "gpu_1650_ms": 9.38,
+   "gpu_1650_pass": [
+    9.38,
+    9.38
+   ],
+   "delta_pct": 0.0,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 6.2,
+   "js_p99_ms": 30.1,
+   "js_max_ms": 33.8,
+   "js_max_laptop": 33.8,
+   "js_over50": [
+    0,
+    0
+   ],
+   "draws": 151,
+   "tris": 683628,
+   "passPx": 8.94,
+   "od_mean": 2.48,
+   "od_p95": 5,
+   "alloc_kb": [
+    210.2,
+    233.2
+   ],
+   "new_prog": 0,
+   "big": []
+  },
+  {
+   "stage": "s3",
+   "phase": "reveal",
+   "gpu_5070_ms": 0.97,
+   "gpu_5070_pass": [
+    0.97,
+    0.97
+   ],
+   "gpu_1650_ms": 9.29,
+   "gpu_1650_pass": [
+    9.29,
+    9.29
+   ],
+   "delta_pct": 0.0,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 1.1,
+   "js_p99_ms": 11.3,
+   "js_max_ms": 15.8,
+   "js_max_laptop": 15.8,
+   "js_over50": [
+    0,
+    0
+   ],
+   "draws": 62,
+   "tris": 313443,
+   "passPx": 7.94,
+   "od_mean": 2.74,
+   "od_p95": 6,
+   "alloc_kb": [
+    159.6,
+    161.1
+   ],
+   "new_prog": 0,
+   "big": []
+  },
+  {
+   "stage": "s3",
+   "phase": "combat",
+   "gpu_5070_ms": 0.94,
+   "gpu_5070_pass": [
+    0.94,
+    0.89
+   ],
+   "gpu_1650_ms": 9,
+   "gpu_1650_pass": [
+    9,
+    8.52
+   ],
+   "delta_pct": 5.5,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 5.2,
+   "js_p99_ms": 24.2,
+   "js_max_ms": 36.2,
+   "js_max_laptop": 37.5,
+   "js_over50": [
+    0,
+    0
+   ],
+   "draws": 75,
+   "tris": 366917,
+   "passPx": 7.94,
+   "od_mean": 2.65,
+   "od_p95": 5,
+   "alloc_kb": [
+    172.2,
+    197.8
+   ],
+   "new_prog": 0,
+   "big": []
+  },
+  {
+   "stage": "s3",
+   "phase": "cast",
+   "gpu_5070_ms": 1.04,
+   "gpu_5070_pass": [
+    1.04,
+    1.01
+   ],
+   "gpu_1650_ms": 9.96,
+   "gpu_1650_pass": [
+    9.96,
+    9.67
+   ],
+   "delta_pct": 3.0,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 1.1,
+   "js_p99_ms": 30.2,
+   "js_max_ms": 30.2,
+   "js_max_laptop": 30.2,
+   "js_over50": [
+    0,
+    0
+   ],
+   "draws": 83,
+   "tris": 435447,
+   "passPx": 7.94,
+   "od_mean": 3.18,
+   "od_p95": 6,
+   "alloc_kb": [
+    184.3,
+    157.1
+   ],
+   "new_prog": 0,
+   "big": []
+  },
+  {
+   "stage": "s3",
+   "phase": "boss",
+   "gpu_5070_ms": 0.9,
+   "gpu_5070_pass": [
+    0.79,
+    0.9
+   ],
+   "gpu_1650_ms": 8.62,
+   "gpu_1650_pass": [
+    7.57,
+    8.62
+   ],
+   "delta_pct": 13.0,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 5.6,
+   "js_p99_ms": 22.2,
+   "js_max_ms": 22.5,
+   "js_max_laptop": 22.5,
+   "js_over50": [
+    0,
+    0
+   ],
+   "draws": 71,
+   "tris": 366592,
+   "passPx": 8.94,
+   "od_mean": 2.46,
+   "od_p95": 5,
+   "alloc_kb": [
+    142.4,
+    160.2
+   ],
+   "new_prog": 0,
+   "big": []
+  },
+  {
+   "stage": "s4",
+   "phase": "reveal",
+   "gpu_5070_ms": 0.8,
+   "gpu_5070_pass": [
+    0.79,
+    0.8
+   ],
+   "gpu_1650_ms": 7.66,
+   "gpu_1650_pass": [
+    7.57,
+    7.66
+   ],
+   "delta_pct": 1.2,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 1.2,
+   "js_p99_ms": 18.4,
+   "js_max_ms": 18.8,
+   "js_max_laptop": 19.5,
+   "js_over50": [
+    0,
+    0
+   ],
+   "draws": 104,
+   "tris": 1261254,
+   "passPx": 8.94,
+   "od_mean": 2.26,
+   "od_p95": 5,
+   "alloc_kb": [
+    191.7,
+    200.1
+   ],
+   "new_prog": 0,
+   "big": []
+  },
+  {
+   "stage": "s4",
+   "phase": "combat",
+   "gpu_5070_ms": 0.9,
+   "gpu_5070_pass": [
+    0.9,
+    0.9
+   ],
+   "gpu_1650_ms": 8.62,
+   "gpu_1650_pass": [
+    8.62,
+    8.62
+   ],
+   "delta_pct": 0.0,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 8.1,
+   "js_p99_ms": 44.6,
+   "js_max_ms": 55.9,
+   "js_max_laptop": 55.9,
+   "js_over50": [
+    0,
+    1
+   ],
+   "draws": 139,
+   "tris": 1400118,
+   "passPx": 8.94,
+   "od_mean": 2.25,
+   "od_p95": 5,
+   "alloc_kb": [
+    837.7,
+    867.5
+   ],
+   "new_prog": 0,
+   "big": [
+    {
+     "ms": 55.9,
+     "sim": 0.3,
+     "render": 55.6,
+     "frame": 31,
+     "top": [
+      "renderer.render 55",
+      "world.render 1",
+      "vfx.render 0",
+      "input.update 0",
+      "flow.update 0",
+      "world.update 0",
+      "bots.update 0",
+      "timers.update 0"
+     ],
+     "rsub": "0/0/0/0/54.6"
+    }
+   ]
+  },
+  {
+   "stage": "s4",
+   "phase": "cast",
+   "gpu_5070_ms": 0.89,
+   "gpu_5070_pass": [
+    0.89,
+    0.89
+   ],
+   "gpu_1650_ms": 8.52,
+   "gpu_1650_pass": [
+    8.52,
+    8.52
+   ],
+   "delta_pct": 0.0,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 2.1,
+   "js_p99_ms": 36.9,
+   "js_max_ms": 36.9,
+   "js_max_laptop": 38.3,
+   "js_over50": [
+    0,
+    0
+   ],
+   "draws": 126,
+   "tris": 1323326,
+   "passPx": 8.94,
+   "od_mean": 2.37,
+   "od_p95": 5,
+   "alloc_kb": [
+    835.3,
+    800.3
+   ],
+   "new_prog": 0,
+   "big": []
+  },
+  {
+   "stage": "s4",
+   "phase": "boss",
+   "gpu_5070_ms": 1,
+   "gpu_5070_pass": [
+    1,
+    1
+   ],
+   "gpu_1650_ms": 9.58,
+   "gpu_1650_pass": [
+    9.58,
+    9.58
+   ],
+   "delta_pct": 0.0,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 5.7,
+   "js_p99_ms": 21.1,
+   "js_max_ms": 22.7,
+   "js_max_laptop": 23.5,
+   "js_over50": [
+    0,
+    0
+   ],
+   "draws": 122,
+   "tris": 1440288,
+   "passPx": 8.94,
+   "od_mean": 2.26,
+   "od_p95": 5,
+   "alloc_kb": [
+    760.8,
+    742.5
+   ],
+   "new_prog": 0,
+   "big": []
+  },
+  {
+   "stage": "s5",
+   "phase": "reveal",
+   "gpu_5070_ms": 0.88,
+   "gpu_5070_pass": [
+    0.87,
+    0.88
+   ],
+   "gpu_1650_ms": 8.43,
+   "gpu_1650_pass": [
+    8.33,
+    8.43
+   ],
+   "delta_pct": 1.2,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 1.2,
+   "js_p99_ms": 5,
+   "js_max_ms": 5.4,
+   "js_max_laptop": 5.6,
+   "js_over50": [
+    0,
+    0
+   ],
+   "draws": 104,
+   "tris": 789222,
+   "passPx": 8.94,
+   "od_mean": 1.64,
+   "od_p95": 3,
+   "alloc_kb": [
+    203.7,
+    199.4
+   ],
+   "new_prog": 0,
+   "big": []
+  },
+  {
+   "stage": "s5",
+   "phase": "combat",
+   "gpu_5070_ms": 0.94,
+   "gpu_5070_pass": [
+    0.94,
+    0.94
+   ],
+   "gpu_1650_ms": 9,
+   "gpu_1650_pass": [
+    9,
+    9
+   ],
+   "delta_pct": 0.0,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 5.4,
+   "js_p99_ms": 31.2,
+   "js_max_ms": 35.5,
+   "js_max_laptop": 35.5,
+   "js_over50": [
+    0,
+    0
+   ],
+   "draws": 129,
+   "tris": 906919,
+   "passPx": 9.94,
+   "od_mean": 1.7,
+   "od_p95": 4,
+   "alloc_kb": [
+    205.3,
+    204
+   ],
+   "new_prog": 0,
+   "big": []
+  },
+  {
+   "stage": "s5",
+   "phase": "cast",
+   "gpu_5070_ms": 1.01,
+   "gpu_5070_pass": [
+    1,
+    1.01
+   ],
+   "gpu_1650_ms": 9.67,
+   "gpu_1650_pass": [
+    9.58,
+    9.67
+   ],
+   "delta_pct": 0.9,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 1.4,
+   "js_p99_ms": 20.8,
+   "js_max_ms": 20.8,
+   "js_max_laptop": 20.8,
+   "js_over50": [
+    0,
+    0
+   ],
+   "draws": 140,
+   "tris": 962121,
+   "passPx": 9.94,
+   "od_mean": 1.86,
+   "od_p95": 4,
+   "alloc_kb": [
+    215.5,
+    228.3
+   ],
+   "new_prog": 0,
+   "big": []
+  },
+  {
+   "stage": "s5",
+   "phase": "boss",
+   "gpu_5070_ms": 1.09,
+   "gpu_5070_pass": [
+    1.08,
+    1.09
+   ],
+   "gpu_1650_ms": 10.44,
+   "gpu_1650_pass": [
+    10.34,
+    10.44
+   ],
+   "delta_pct": 1.0,
+   "method": [
+    "clean20",
+    "clean20"
+   ],
+   "js_p50_ms": 9.5,
+   "js_p99_ms": 31.8,
+   "js_max_ms": 35.4,
+   "js_max_laptop": 35.4,
+   "js_over50": [
+    0,
+    0
+   ],
+   "draws": 133,
+   "tris": 984134,
+   "passPx": 8.94,
+   "od_mean": 2.24,
+   "od_p95": 5,
+   "alloc_kb": [
+    196.8,
+    243.6
+   ],
+   "new_prog": 0,
+   "big": []
+  }
+ ],
+ "misses": [
+  "S1 reveal passPx 8.94 > 8 budget",
+  "S1 combat passPx 8.94 > 8 budget",
+  "S1 cast passPx 8.94 > 8 budget",
+  "S1 boss passPx 8.94 > 8 budget",
+  "S2 reveal passPx 8.94 > 8 budget",
+  "S2 combat passPx 8.94 > 8 budget",
+  "S2 combat JS max 117.2 ms laptop-norm > 50 (raw 114)",
+  "S2 cast passPx 8.94 > 8 budget",
+  "S2 cast JS max 112.8 ms laptop-norm > 50 (raw 108.8)",
+  "S2 boss passPx 8.94 > 8 budget",
+  "S3 cast overdraw 3.18/6 > 3/8 budget",
+  "S3 boss passPx 8.94 > 8 budget",
+  "S4 reveal passPx 8.94 > 8 budget",
+  "S4 combat passPx 8.94 > 8 budget",
+  "S4 combat JS max 55.9 ms laptop-norm > 50 (raw 55.9)",
+  "S4 cast passPx 8.94 > 8 budget",
+  "S4 boss passPx 8.94 > 8 budget",
+  "S5 reveal passPx 8.94 > 8 budget",
+  "S5 combat passPx 9.94 > 8 budget",
+  "S5 cast passPx 9.94 > 8 budget",
+  "S5 boss passPx 8.94 > 8 budget"
+ ],
+ "worst_1650_ms": 11.01,
+ "pass_variance": {
+  "median_delta_pct": 0.0,
+  "max_delta_pct": 13.0,
+  "n_cells": 20
+ },
+ "rt": {
+  "rt_bench1": [
+   {
+    "stage": "1",
+    "combat": {
+     "frames": 834,
+     "med": 16.7,
+     "low1": 29.2,
+     "over20": 0.7,
+     "worst": 33,
+     "js": 1.7,
+     "sim": 0.2,
+     "ren": 1.5,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "gpu": 0.6,
+     "calls": 123,
+     "steps": 1
+    },
+    "cast": {
+     "frames": 240,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 1.8,
+     "sim": 0.2,
+     "ren": 1.6,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "gpu": 0.7,
+     "calls": 130,
+     "steps": 1
+    },
+    "boss": {
+     "frames": 480,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 2.1,
+     "sim": 0.4,
+     "ren": 1.7,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.2
+     ],
+     "gpu": 0.8,
+     "calls": 137,
+     "steps": 1
+    },
+    "drs": [
+     1,
+     1
+    ],
+    "cpu": {
+     "combat": 2.14,
+     "cast": 2.14,
+     "boss": 2.14
+    },
+    "spikes": []
+   },
+   {
+    "stage": "2",
+    "combat": {
+     "frames": 838,
+     "med": 16.7,
+     "low1": 20.9,
+     "over20": 0.2,
+     "worst": 33,
+     "js": 1.7,
+     "sim": 0.3,
+     "ren": 1.4,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.1
+     ],
+     "gpu": 0.6,
+     "calls": 112,
+     "steps": 1
+    },
+    "cast": {
+     "frames": 240,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 1.9,
+     "sim": 0.2,
+     "ren": 1.6,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.1
+     ],
+     "gpu": 0.6,
+     "calls": 116,
+     "steps": 1
+    },
+    "boss": {
+     "frames": 480,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 2.8,
+     "sim": 0.5,
+     "ren": 2.3,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.6
+     ],
+     "gpu": 0.9,
+     "calls": 151,
+     "steps": 1
+    },
+    "drs": [
+     1,
+     1
+    ],
+    "cpu": {
+     "combat": 2.14,
+     "cast": 2.22,
+     "boss": 2.14
+    },
+    "spikes": []
+   },
+   {
+    "stage": "3",
+    "combat": {
+     "frames": 840,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 1.4,
+     "sim": 0.3,
+     "ren": 1.1,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      0.8
+     ],
+     "gpu": 0.6,
+     "calls": 58,
+     "steps": 1
+    },
+    "cast": {
+     "frames": 240,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 1.4,
+     "sim": 0.2,
+     "ren": 1.2,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      0.7
+     ],
+     "gpu": 0.7,
+     "calls": 59,
+     "steps": 1
+    },
+    "boss": {
+     "frames": 480,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 2.2,
+     "sim": 0.4,
+     "ren": 1.8,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.1
+     ],
+     "gpu": 0.8,
+     "calls": 82,
+     "steps": 1
+    },
+    "drs": [
+     1,
+     1
+    ],
+    "cpu": {
+     "combat": 2.22,
+     "cast": 2.14,
+     "boss": 2.14
+    },
+    "spikes": [
+     {
+      "seg": "between",
+      "t": 195184,
+      "ms": 418,
+      "newProg": 0,
+      "progNames": [],
+      "drs": "",
+      "heapMB": "332>322",
+      "cpu": [
+       1.5,
+       2,
+       6
+      ],
+      "rsub": [
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "sys": null,
+      "gl": null
+     },
+     {
+      "seg": "between",
+      "t": 195628,
+      "ms": 444,
+      "newProg": 0,
+      "progNames": [],
+      "drs": "",
+      "heapMB": "322>323",
+      "cpu": [
+       1.1,
+       2.1,
+       6
+      ],
+      "rsub": [
+       0,
+       0,
+       0,
+       0,
+       2
+      ],
+      "sys": null,
+      "gl": null
+     }
+    ]
+   },
+   {
+    "stage": "4",
+    "combat": {
+     "frames": 840,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 1.6,
+     "sim": 0.3,
+     "ren": 1.4,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "gpu": 0.7,
+     "calls": 96,
+     "steps": 1
+    },
+    "cast": {
+     "frames": 240,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 1.6,
+     "sim": 0.2,
+     "ren": 1.4,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "gpu": 0.7,
+     "calls": 98,
+     "steps": 1
+    },
+    "boss": {
+     "frames": 479,
+     "med": 16.7,
+     "low1": 20.9,
+     "over20": 0.2,
+     "worst": 33,
+     "js": 2.2,
+     "sim": 0.3,
+     "ren": 1.9,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.3
+     ],
+     "gpu": 0.8,
+     "calls": 118,
+     "steps": 1
+    },
+    "drs": [
+     1,
+     1
+    ],
+    "cpu": {
+     "combat": 2.22,
+     "cast": 2.14,
+     "boss": 2.22
+    },
+    "spikes": []
+   },
+   {
+    "stage": "5",
+    "combat": {
+     "frames": 840,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 1.9,
+     "sim": 0.3,
+     "ren": 1.6,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.1
+     ],
+     "gpu": 0.7,
+     "calls": 113,
+     "steps": 1
+    },
+    "cast": {
+     "frames": 240,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 1.6,
+     "sim": 0.2,
+     "ren": 1.4,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "gpu": 0.7,
+     "calls": 104,
+     "steps": 1
+    },
+    "boss": {
+     "frames": 480,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 2,
+     "sim": 0.3,
+     "ren": 1.7,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.1
+     ],
+     "gpu": 0.8,
+     "calls": 104,
+     "steps": 1
+    },
+    "drs": [
+     1,
+     1
+    ],
+    "cpu": {
+     "combat": 2.22,
+     "cast": 2.22,
+     "boss": 2.22
+    },
+    "spikes": []
+   }
+  ],
+  "rt_bench2": [
+   {
+    "stage": "1",
+    "combat": {
+     "frames": 840,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 1.8,
+     "sim": 0.2,
+     "ren": 1.6,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.1
+     ],
+     "gpu": 0.6,
+     "calls": 126,
+     "steps": 1
+    },
+    "cast": {
+     "frames": 240,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 1.9,
+     "sim": 0.2,
+     "ren": 1.7,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.1
+     ],
+     "gpu": 0.7,
+     "calls": 135,
+     "steps": 1
+    },
+    "boss": {
+     "frames": 480,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 1.9,
+     "sim": 0.3,
+     "ren": 1.6,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.1
+     ],
+     "gpu": 0.7,
+     "calls": 139,
+     "steps": 1
+    },
+    "drs": [
+     1,
+     1
+    ],
+    "cpu": {
+     "combat": 2.14,
+     "cast": 2.22,
+     "boss": 2.14
+    },
+    "spikes": []
+   },
+   {
+    "stage": "2",
+    "combat": {
+     "frames": 838,
+     "med": 16.7,
+     "low1": 20.9,
+     "over20": 0.2,
+     "worst": 33,
+     "js": 1.9,
+     "sim": 0.3,
+     "ren": 1.6,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.1
+     ],
+     "gpu": 0.7,
+     "calls": 114,
+     "steps": 1
+    },
+    "cast": {
+     "frames": 239,
+     "med": 16.7,
+     "low1": 25,
+     "over20": 0.4,
+     "worst": 33,
+     "js": 2,
+     "sim": 0.2,
+     "ren": 1.8,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.2
+     ],
+     "gpu": 0.7,
+     "calls": 110,
+     "steps": 1
+    },
+    "boss": {
+     "frames": 480,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 2.5,
+     "sim": 0.4,
+     "ren": 2.1,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.5
+     ],
+     "gpu": 0.9,
+     "calls": 152,
+     "steps": 1
+    },
+    "drs": [
+     1,
+     1
+    ],
+    "cpu": {
+     "combat": 2.22,
+     "cast": 2.14,
+     "boss": 2.14
+    },
+    "spikes": []
+   },
+   {
+    "stage": "3",
+    "combat": {
+     "frames": 840,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 1.5,
+     "sim": 0.3,
+     "ren": 1.2,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      0.8
+     ],
+     "gpu": 0.7,
+     "calls": 62,
+     "steps": 1
+    },
+    "cast": {
+     "frames": 240,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 1.5,
+     "sim": 0.3,
+     "ren": 1.3,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      0.8
+     ],
+     "gpu": 0.7,
+     "calls": 64,
+     "steps": 1
+    },
+    "boss": {
+     "frames": 480,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 2.1,
+     "sim": 0.4,
+     "ren": 1.7,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.1
+     ],
+     "gpu": 0.8,
+     "calls": 86,
+     "steps": 1
+    },
+    "drs": [
+     1,
+     1
+    ],
+    "cpu": {
+     "combat": 2.14,
+     "cast": 2.14,
+     "boss": 2.14
+    },
+    "spikes": [
+     {
+      "seg": "between",
+      "t": 194882,
+      "ms": 432,
+      "newProg": 0,
+      "progNames": [],
+      "drs": "",
+      "heapMB": "334>324",
+      "cpu": [
+       1.4,
+       2.1,
+       6
+      ],
+      "rsub": [
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "sys": null,
+      "gl": null
+     },
+     {
+      "seg": "between",
+      "t": 195341,
+      "ms": 444,
+      "newProg": 0,
+      "progNames": [],
+      "drs": "",
+      "heapMB": "324>324",
+      "cpu": [
+       1.4,
+       1.9,
+       6
+      ],
+      "rsub": [
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "sys": null,
+      "gl": null
+     }
+    ]
+   },
+   {
+    "stage": "4",
+    "combat": {
+     "frames": 840,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 1.7,
+     "sim": 0.3,
+     "ren": 1.4,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "gpu": 0.7,
+     "calls": 95,
+     "steps": 1
+    },
+    "cast": {
+     "frames": 240,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 1.5,
+     "sim": 0.2,
+     "ren": 1.3,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      0.9
+     ],
+     "gpu": 0.7,
+     "calls": 90,
+     "steps": 1
+    },
+    "boss": {
+     "frames": 476,
+     "med": 16.7,
+     "low1": 33.4,
+     "over20": 0.4,
+     "worst": 67,
+     "js": 2,
+     "sim": 0.2,
+     "ren": 1.8,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.3
+     ],
+     "gpu": 0.8,
+     "calls": 112,
+     "steps": 1
+    },
+    "drs": [
+     1,
+     1
+    ],
+    "cpu": {
+     "combat": 2.22,
+     "cast": 2.14,
+     "boss": 2.14
+    },
+    "spikes": []
+   },
+   {
+    "stage": "5",
+    "combat": {
+     "frames": 839,
+     "med": 16.7,
+     "low1": 18.9,
+     "over20": 0.1,
+     "worst": 33,
+     "js": 1.9,
+     "sim": 0.3,
+     "ren": 1.7,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.2
+     ],
+     "gpu": 0.7,
+     "calls": 120,
+     "steps": 1
+    },
+    "cast": {
+     "frames": 240,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 2,
+     "sim": 0.2,
+     "ren": 1.8,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.1
+     ],
+     "gpu": 0.7,
+     "calls": 132,
+     "steps": 1
+    },
+    "boss": {
+     "frames": 480,
+     "med": 16.7,
+     "low1": 16.8,
+     "over20": 0,
+     "worst": 17,
+     "js": 2.1,
+     "sim": 0.3,
+     "ren": 1.7,
+     "sub": [
+      0,
+      0,
+      0,
+      0,
+      1.2
+     ],
+     "gpu": 0.8,
+     "calls": 108,
+     "steps": 1
+    },
+    "drs": [
+     1,
+     1
+    ],
+    "cpu": {
+     "combat": 2.22,
+     "cast": 2.14,
+     "boss": 2.22
+    },
+    "spikes": []
+   }
+  ]
+ },
+ "bi": {
+  "s1": {
+   "reveal10s": {
+    "worst": 83,
+    "minFps": 52,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": [
+     {
+      "at": 58308,
+      "rel": 4330,
+      "ms": 83,
+      "sim": 0.3,
+      "ren": 1.6,
+      "steps": 5,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     }
+    ]
+   },
+   "bossSpawn": {
+    "worst": 17,
+    "minFps": 60,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": []
+   },
+   "bossIntro": {
+    "worst": 17,
+    "minFps": 60,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": []
+   },
+   "bossAll": {
+    "worst": 67,
+    "minFps": 48,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": [
+     {
+      "at": 72474,
+      "rel": 6260,
+      "ms": 67,
+      "sim": 0.7,
+      "ren": 1.8,
+      "steps": 4,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     }
+    ]
+   }
+  },
+  "s2": {
+   "reveal10s": {
+    "worst": 83,
+    "minFps": 52,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": [
+     {
+      "at": 64061,
+      "rel": 4447,
+      "ms": 83,
+      "sim": 0.8,
+      "ren": 2.2,
+      "steps": 5,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     }
+    ]
+   },
+   "bossSpawn": {
+    "worst": 33,
+    "minFps": 58,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": []
+   },
+   "bossIntro": {
+    "worst": 50,
+    "minFps": 48,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": [
+     {
+      "at": 77077,
+      "rel": 3796,
+      "ms": 50,
+      "sim": 0.8,
+      "ren": 2.3,
+      "steps": 3,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     },
+     {
+      "at": 77144,
+      "rel": 3863,
+      "ms": 50,
+      "sim": 0.9,
+      "ren": 2.2,
+      "steps": 3,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     },
+     {
+      "at": 77194,
+      "rel": 3913,
+      "ms": 50,
+      "sim": 0.8,
+      "ren": 2.2,
+      "steps": 3,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     }
+    ]
+   },
+   "bossAll": {
+    "worst": 50,
+    "minFps": 48,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": [
+     {
+      "at": 77077,
+      "rel": 5263,
+      "ms": 50,
+      "sim": 0.8,
+      "ren": 2.3,
+      "steps": 3,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     },
+     {
+      "at": 77144,
+      "rel": 5330,
+      "ms": 50,
+      "sim": 0.9,
+      "ren": 2.2,
+      "steps": 3,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     },
+     {
+      "at": 77194,
+      "rel": 5380,
+      "ms": 50,
+      "sim": 0.8,
+      "ren": 2.2,
+      "steps": 3,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     },
+     {
+      "at": 78344,
+      "rel": 6530,
+      "ms": 50,
+      "sim": 0.8,
+      "ren": 2.1,
+      "steps": 3,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     }
+    ]
+   }
+  },
+  "s3": {
+   "reveal10s": {
+    "worst": 50,
+    "minFps": 48,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": [
+     {
+      "at": 60375,
+      "rel": 5630,
+      "ms": 50,
+      "sim": 0.7,
+      "ren": 1.7,
+      "steps": 3,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     }
+    ]
+   },
+   "bossSpawn": {
+    "worst": 433,
+    "minFps": 2,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": [
+     {
+      "at": 67691,
+      "rel": 734,
+      "ms": 417,
+      "sim": 1.1,
+      "ren": 1.5,
+      "steps": 6,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     },
+     {
+      "at": 68124,
+      "rel": 1167,
+      "ms": 433,
+      "sim": 1.4,
+      "ren": 1.4,
+      "steps": 6,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     }
+    ]
+   },
+   "bossIntro": {
+    "worst": 17,
+    "minFps": 60,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": []
+   },
+   "bossAll": {
+    "worst": 433,
+    "minFps": 2,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": [
+     {
+      "at": 67691,
+      "rel": 734,
+      "ms": 417,
+      "sim": 1.1,
+      "ren": 1.5,
+      "steps": 6,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     },
+     {
+      "at": 68124,
+      "rel": 1167,
+      "ms": 433,
+      "sim": 1.4,
+      "ren": 1.4,
+      "steps": 6,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     }
+    ]
+   }
+  },
+  "s4": {
+   "reveal10s": {
+    "worst": 50,
+    "minFps": 48,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": [
+     {
+      "at": 55880,
+      "rel": 214,
+      "ms": 50,
+      "sim": 0.2,
+      "ren": 1.5,
+      "steps": 3,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     },
+     {
+      "at": 58047,
+      "rel": 2380,
+      "ms": 50,
+      "sim": 0.6,
+      "ren": 1.9,
+      "steps": 3,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     },
+     {
+      "at": 58147,
+      "rel": 2480,
+      "ms": 50,
+      "sim": 0.4,
+      "ren": 2.1,
+      "steps": 3,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     }
+    ]
+   },
+   "bossSpawn": {
+    "worst": 67,
+    "minFps": 54,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": [
+     {
+      "at": 68030,
+      "rel": 96,
+      "ms": 67,
+      "sim": 0.7,
+      "ren": 3.6,
+      "steps": 4,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     }
+    ]
+   },
+   "bossIntro": {
+    "worst": 17,
+    "minFps": 60,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": []
+   },
+   "bossAll": {
+    "worst": 67,
+    "minFps": 54,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": [
+     {
+      "at": 68030,
+      "rel": 96,
+      "ms": 67,
+      "sim": 0.7,
+      "ren": 3.6,
+      "steps": 4,
+      "prog": 0,
+      "tex": 0,
+      "geo": 0
+     }
+    ]
+   }
+  },
+  "s5": {
+   "reveal10s": {
+    "worst": 100,
+    "minFps": 48,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": [
+     {
+      "at": 57649,
+      "rel": 6442,
+      "ms": 100,
+      "sim": 2,
+      "ren": 1.9,
+      "steps": 6,
+      "prog": 0,
+      "tex": -1,
+      "geo": 0
+     }
+    ]
+   },
+   "bossSpawn": {
+    "worst": 17,
+    "minFps": 60,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": []
+   },
+   "bossIntro": {
+    "worst": 17,
+    "minFps": 60,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": []
+   },
+   "bossAll": {
+    "worst": 17,
+    "minFps": 60,
+    "ltMax": 0,
+    "longtasks": [],
+    "gaps": []
+   }
+  }
+ },
+ "ctxloss": {
+  "timeline": [
+   {
+    "at": "before",
+    "mean": 64.3,
+    "range": 253,
+    "ctx": {
+     "state": "ok",
+     "losses": 0,
+     "restores": 0,
+     "restoreMs": 0,
+     "programs": 115,
+     "note": null,
+     "lostGL": false
+    }
+   },
+   {
+    "at": "lost",
+    "mean": 0.18,
+    "range": 221,
+    "ctx": {
+     "state": "lost",
+     "losses": 1,
+     "restores": 0,
+     "restoreMs": 0,
+     "lostAt": 45553.20000000298,
+     "programs": 115,
+     "note": "Restoring graphics\u2026",
+     "lostGL": true
+    }
+   },
+   {
+    "at": "restored",
+    "ctx": {
+     "state": "ok",
+     "losses": 1,
+     "restores": 1,
+     "restoreMs": 10113,
+     "lostAt": 45553.20000000298,
+     "programs": 50,
+     "note": null,
+     "lostGL": false
+    },
+    "restoreWallMs": 10207
+   },
+   {
+    "at": "after",
+    "mean": 63.9,
+    "range": 255,
+    "ctx": {
+     "state": "ok",
+     "losses": 1,
+     "restores": 1,
+     "restoreMs": 10113,
+     "lostAt": 45553.20000000298,
+     "programs": 50,
+     "note": null,
+     "lostGL": false
+    }
+   }
+  ],
+  "blankAfter": 0,
+  "maxAdvanceMs": 9,
+  "warnings": 4,
+  "errors": []
+ },
+ "select_hands2": {
+  "fonts": {
+   "status": "loaded",
+   "readyAlready": true,
+   "waitedMs": 0.1,
+   "kcaReadyAt": 6246,
+   "now": 6259,
+   "faces": [
+    "EB Garamond 400 normal: loaded",
+    "EB Garamond 500 normal: loaded",
+    "EB Garamond 700 normal: loaded",
+    "EB Garamond 400 italic: unloaded"
+   ],
+   "check700": true,
+   "check400": true
+  },
+  "renderer": "ANGLE (Microsoft Corporation, D3D12 (NVIDIA GeForce RTX 5070), OpenGL 4.6)",
+  "calIdle": 0.144,
+  "refScale": 9.57638888888889,
+  "census": {
+   "calls": 66,
+   "triangles": 521110,
+   "points": 76,
+   "lines": 0,
+   "programs": 54,
+   "geometries": 50,
+   "textures": 70,
+   "drawingBuffer": [
+    1920,
+    1080
+   ],
+   "pixelRatio": 1,
+   "passes": 22,
+   "passPixels1080": 7.94,
+   "clears": 4,
+   "clearPixels1080": 5.02,
+   "passTable": "1:2048x2048:12 2:1920x1080:34 3:960x540:1 4:960x540:1 5:480x270:1 6:240x135:1 7:120x68:1 8:60x34:1 9:30x17:1 10:15x9:1 11:8x5:1 12:15x9:1 13:30x17:1 14:60x34:1 15:120x68:1 16:240x135:1 17:480x270:1 18:960x540:1 19:1920x1080:1 20:1920x1080:1 21:1920x1080:1 0:1920x1080:1",
+   "meshes": 48,
+   "visMeshes": 39,
+   "casters": 13,
+   "skinned": 3,
+   "bones": 122,
+   "instanced": 5,
+   "instances": 42,
+   "transparentMeshes": 19,
+   "lights": 11,
+   "pointLights": 6,
+   "texMB": 241,
+   "texVisMB": 240,
+   "rtMB": 115,
+   "geoMB": 12,
+   "opaqueOdd": "",
+   "vramEstMB": 368
+  },
+  "hands": {
+   "hands": [
+    {
+     "name": "Mesh",
+     "tris": 50128,
+     "visible": true,
+     "skinned": false,
+     "mat": "MeshStandardMaterial",
+     "castShadow": true
+    },
+    {
+     "name": "Mesh",
+     "tris": 50128,
+     "visible": true,
+     "skinned": false,
+     "mat": "MeshStandardMaterial",
+     "castShadow": true
+    },
+    {
+     "name": "Mesh",
+     "tris": 50128,
+     "visible": true,
+     "skinned": false,
+     "mat": "MeshStandardMaterial",
+     "castShadow": true
+    }
+   ],
+   "top": [
+    {
+     "name": "Mesh",
+     "tris": 50128,
+     "visible": true,
+     "skinned": false,
+     "mat": "MeshStandardMaterial",
+     "castShadow": true
+    },
+    {
+     "name": "Mesh",
+     "tris": 50128,
+     "visible": true,
+     "skinned": false,
+     "mat": "MeshStandardMaterial",
+     "castShadow": true
+    },
+    {
+     "name": "Mesh",
+     "tris": 50128,
+     "visible": true,
+     "skinned": false,
+     "mat": "MeshStandardMaterial",
+     "castShadow": true
+    },
+    {
+     "name": "Mesh",
+     "tris": 9600,
+     "visible": true,
+     "skinned": false,
+     "mat": "MeshStandardMaterial",
+     "castShadow": false
+    },
+    {
+     "name": "Mesh",
+     "tris": 3920,
+     "visible": true,
+     "skinned": false,
+     "mat": "MeshStandardMaterial",
+     "castShadow": false
+    },
+    {
+     "name": "Mesh",
+     "tris": 3920,
+     "visible": true,
+     "skinned": false,
+     "mat": "MeshStandardMaterial",
+     "castShadow": false
+    },
+    {
+     "name": "Mesh",
+     "tris": 3920,
+     "visible": true,
+     "skinned": false,
+     "mat": "MeshStandardMaterial",
+     "castShadow": false
+    },
+    {
+     "name": "Mesh",
+     "tris": 3264,
+     "visible": true,
+     "skinned": false,
+     "mat": "MeshStandardMaterial",
+     "castShadow": true
+    },
+    {
+     "name": "Mesh",
+     "tris": 2520,
+     "visible": true,
+     "skinned": false,
+     "mat": "MeshStandardMaterial",
+     "castShadow": false
+    },
+    {
+     "name": "Mesh",
+     "tris": 1008,
+     "visible": true,
+     "skinned": false,
+     "mat": "MeshStandardMaterial",
+     "castShadow": false
+    },
+    {
+     "name": "Mesh",
+     "tris": 640,
+     "visible": true,
+     "skinned": false,
+     "mat": "MeshStandardMaterial",
+     "castShadow": true
+    },
+    {
+     "name": "Mesh",
+     "tris": 64,
+     "visible": true,
+     "skinned": false,
+     "mat": "MeshStandardMaterial",
+     "castShadow": false
+    }
+   ],
+   "meshes": 22,
+   "totalTris": 179276
+  },
+  "js": {
+   "frames": 60,
+   "p50": 1,
+   "max": 182.20000000298023,
+   "p50Laptop": 5,
+   "maxLaptop": 917.7,
+   "cpuCal": 2.7000000029802322,
+   "big": [
+    {
+     "ms": 182.2,
+     "sim": 0,
+     "render": 182.2,
+     "frame": 52,
+     "top": [
+      "renderer.render 182",
+      "world.render 0",
+      "bots.update 0",
+      "input.update 0",
+      "timers.update 0",
+      "ai.update 0",
+      "world.update 0",
+      "mounts.update 0"
+     ],
+     "rsub": "0/0/0/0.2/181.8"
+    }
+   ],
+   "second": {
+    "p50": 0.9000000059604645,
+    "max": 9.399999991059303,
+    "big": []
+   },
+   "newProgAfterFirstDrive": [
+    "kca-prepass{5:uv>false 52:8389635>8520707}"
+   ]
+  },
+  "gpu": {
+   "full": {
+    "n": 20,
+    "est5070": 0.958,
+    "est1650": 9.17
+   },
+   "nohands": {
+    "n": 20,
+    "est5070": 0.788,
+    "est1650": 7.55
+   },
+   "attempts": 20,
+   "rejected": 0,
+   "notClean": 0,
+   "handsMs1650": 1.62
+  },
+  "newProg": [],
+  "errors": []
+ },
+ "s4_flash2": {
+  "sameFrame": {
+   "on": {
+    "n": 20,
+    "attempts": 20,
+    "rejected": 0,
+    "notClean": 0,
+    "est5070": 0.848,
+    "est1650": 8.12
+   },
+   "off": {
+    "n": 20,
+    "attempts": 20,
+    "rejected": 0,
+    "notClean": 0,
+    "est5070": 0.83,
+    "est1650": 7.95
+   },
+   "onAgain": {
+    "n": 20,
+    "attempts": 20,
+    "rejected": 0,
+    "notClean": 0,
+    "est5070": 0.847,
+    "est1650": 8.11
+   },
+   "censusOff": {
+    "calls": 113,
+    "triangles": 1313824
+   },
+   "lumaOff": {
+    "mean": 47.3,
+    "whitePct": 0.14
+   },
+   "deltaMs1650": 0.16
+  },
+  "renderer": "ANGLE (Microsoft Corporation, D3D12 (NVIDIA GeForce RTX 5070), OpenGL 4.6)",
+  "calIdle": 0.144,
+  "refScale": 9.57638888888889,
+  "cpuCal": 2.7000000029802322,
+  "flash0": 0,
+  "flash1": 0.8333333333333333,
+  "base": {
+   "census": {
+    "calls": 87,
+    "triangles": 785449,
+    "points": 120,
+    "lines": 0,
+    "programs": 124,
+    "geometries": 140,
+    "textures": 180,
+    "drawingBuffer": [
+     1920,
+     1080
+    ],
+    "pixelRatio": 1,
+    "passes": 22,
+    "passPixels1080": 7.94,
+    "clears": 3,
+    "clearPixels1080": 4.02,
+    "passTable": "1:2048x2048:15 2:1920x1080:52 3:960x540:1 4:960x540:1 5:480x270:1 6:240x135:1 7:120x68:1 8:60x34:1 9:30x17:1 10:15x9:1 11:8x5:1 12:15x9:1 13:30x17:1 14:60x34:1 15:120x68:1 16:240x135:1 17:480x270:1 18:960x540:1 19:1920x1080:1 20:1920x1080:1 21:1920x1080:1 0:1920x1080:1",
+    "meshes": 118,
+    "visMeshes": 108,
+    "casters": 23,
+    "skinned": 6,
+    "bones": 213,
+    "instanced": 27,
+    "instances": 546,
+    "transparentMeshes": 27,
+    "lights": 6,
+    "pointLights": 2,
+    "texMB": 215,
+    "texVisMB": 209,
+    "rtMB": 115,
+    "geoMB": 19,
+    "opaqueOdd": "Mesh:99990:Tn sky:99000:Tn",
+    "vramEstMB": 349
+   },
+   "gpu": {
+    "n": 20,
+    "attempts": 20,
+    "rejected": 0,
+    "notClean": 0,
+    "est5070": 1.073,
+    "est1650": 10.28
+   },
+   "luma": {
+    "mean": 46.5,
+    "whitePct": 0.15
+   }
+  },
+  "flashPeak": {
+   "census": {
+    "calls": 114,
+    "triangles": 1314144,
+    "points": 120,
+    "lines": 0,
+    "programs": 124,
+    "geometries": 141,
+    "textures": 180,
+    "drawingBuffer": [
+     1920,
+     1080
+    ],
+    "pixelRatio": 1,
+    "passes": 23,
+    "passPixels1080": 8.94,
+    "clears": 3,
+    "clearPixels1080": 4.02,
+    "passTable": "1:1920x1080:20 2:2048x2048:15 1:1920x1080:59 3:960x540:1 4:960x540:1 5:480x270:1 6:240x135:1 7:120x68:1 8:60x34:1 9:30x17:1 10:15x9:1 11:8x5:1 12:15x9:1 13:30x17:1 14:60x34:1 15:120x68:1 16:240x135:1 17:480x270:1 18:960x540:1 19:1920x1080:1 20:1920x1080:1 21:1920x1080:1 0:1920x1080:1",
+    "meshes": 118,
+    "visMeshes": 109,
+    "casters": 23,
+    "skinned": 6,
+    "bones": 213,
+    "instanced": 27,
+    "instances": 546,
+    "transparentMeshes": 28,
+    "lights": 7,
+    "pointLights": 2,
+    "texMB": 215,
+    "texVisMB": 209,
+    "rtMB": 115,
+    "geoMB": 19,
+    "opaqueOdd": "Mesh:99990:Tn sky:99000:Tn",
+    "vramEstMB": 349
+   },
+   "gpu": {
+    "n": 20,
+    "attempts": 20,
+    "rejected": 0,
+    "notClean": 0,
+    "est5070": 0.848,
+    "est1650": 8.12
+   },
+   "luma": {
+    "mean": 85.2,
+    "whitePct": 0.35
+   }
+  },
+  "deltaMs1650": -2.16,
+  "strikeJs": {
+   "ms": 2.7,
+   "sim": 0,
+   "render": 2.7,
+   "laptopMs": 13.6
+  },
+  "envelope": [
+   [
+    0.2,
+    2.3
+   ],
+   [
+    0.1,
+    1.5
+   ],
+   [
+    0,
+    1.6
+   ],
+   [
+    0.42,
+    1.9
+   ],
+   [
+    0.42,
+    1.2
+   ],
+   [
+    0.83,
+    2.1
+   ],
+   [
+    0.91,
+    1.9
+   ],
+   [
+    0.75,
+    2.2
+   ],
+   [
+    0.59,
+    2
+   ],
+   [
+    0.44,
+    1.8
+   ],
+   [
+    0.28,
+    1.8
+   ],
+   [
+    0.37,
+    2
+   ],
+   [
+    0.52,
+    2.2
+   ],
+   [
+    0.68,
+    2.1
+   ],
+   [
+    0.68,
+    1.7
+   ],
+   [
+    0.79,
+    1.7
+   ],
+   [
+    0.72,
+    1.5
+   ],
+   [
+    0.65,
+    1.7
+   ],
+   [
+    0.58,
+    1.5
+   ],
+   [
+    0.51,
+    1.6
+   ],
+   [
+    0.45,
+    2.6
+   ],
+   [
+    0.38,
+    1.5
+   ],
+   [
+    0.34,
+    1.4
+   ],
+   [
+    0.32,
+    1.6
+   ],
+   [
+    0.32,
+    1.4
+   ],
+   [
+    0.31,
+    2
+   ],
+   [
+    0.29,
+    1.5
+   ],
+   [
+    0.28,
+    1.3
+   ],
+   [
+    0.26,
+    1.4
+   ],
+   [
+    0.24,
+    1.2
+   ],
+   [
+    0.23,
+    2
+   ],
+   [
+    0.21,
+    1.5
+   ],
+   [
+    0.19,
+    1.4
+   ],
+   [
+    0.18,
+    1.3
+   ],
+   [
+    0.18,
+    1.2
+   ],
+   [
+    0.16,
+    1.4
+   ],
+   [
+    0.15,
+    1.6
+   ],
+   [
+    0.13,
+    2
+   ],
+   [
+    0.11,
+    1.7
+   ],
+   [
+    0.1,
+    1.7
+   ],
+   [
+    0.08,
+    1.7
+   ],
+   [
+    0.06,
+    1.6
+   ],
+   [
+    0.05,
+    1.4
+   ],
+   [
+    0.03,
+    1.9
+   ],
+   [
+    0.03,
+    1.2
+   ],
+   [
+    0.02,
+    1.5
+   ],
+   [
+    0,
+    1.9
+   ],
+   [
+    0,
+    2.9
+   ]
+  ],
+  "envJsMax": 2.9,
+  "envJsMaxLaptop": 14.6,
+  "newProg": [],
+  "errors": []
+ },
+ "nanguard_mat2": {
+  "renderer": "ANGLE (Microsoft Corporation, D3D12 (NVIDIA GeForce RTX 5070), OpenGL 4.6)",
+  "refScale": 9.57638888888889,
+  "A1": {
+   "census": {
+    "calls": 128,
+    "triangles": 589373,
+    "passPx": 7.94
+   },
+   "gpu": {
+    "n": 24,
+    "attempts": 24,
+    "rejected": 0,
+    "notClean": 0,
+    "est5070": 0.813,
+    "est1650": 7.79,
+    "clean": [
+     0.964,
+     0.821,
+     0.837,
+     0.879,
+     0.823,
+     0.851,
+     0.819,
+     0.815,
+     0.817,
+     0.826,
+     0.813,
+     0.814,
+     0.818,
+     0.816,
+     0.811,
+     0.813,
+     0.757,
+     0.82,
+     0.812,
+     0.818,
+     0.818,
+     0.819,
+     0.813,
+     0.811
+    ]
+   },
+   "programs": {
+    "programs": 116,
+    "guarded": 64,
+    "usedBySceneMaterials": 39,
+    "usedGuarded": 21
+   }
+  },
+  "B1": {
+   "census": {
+    "calls": 128,
+    "triangles": 589373,
+    "passPx": 7.94
+   },
+   "gpu": {
+    "n": 24,
+    "attempts": 24,
+    "rejected": 0,
+    "notClean": 0,
+    "est5070": 0.809,
+    "est1650": 7.75,
+    "clean": [
+     0.809,
+     0.852,
+     0.852,
+     0.812,
+     0.852,
+     0.814,
+     0.845,
+     0.81,
+     0.85,
+     0.83,
+     0.81,
+     0.817,
+     0.814,
+     0.803,
+     0.808,
+     0.813,
+     0.811,
+     0.814,
+     0.807,
+     0.808,
+     0.818,
+     0.809,
+     0.812,
+     0.806
+    ]
+   },
+   "programs": {
+    "programs": 154,
+    "guarded": 64,
+    "usedBySceneMaterials": 39,
+    "usedGuarded": 0
+   }
+  },
+  "B2": {
+   "census": {
+    "calls": 128,
+    "triangles": 589373,
+    "passPx": 7.94
+   },
+   "gpu": {
+    "n": 24,
+    "attempts": 24,
+    "rejected": 0,
+    "notClean": 0,
+    "est5070": 0.808,
+    "est1650": 7.74,
+    "clean": [
+     0.807,
+     0.816,
+     0.81,
+     0.812,
+     0.807,
+     0.813,
+     0.808,
+     0.816,
+     0.81,
+     0.816,
+     0.809,
+     0.815,
+     0.815,
+     0.806,
+     0.813,
+     0.808,
+     0.815,
+     0.808,
+     0.814,
+     0.808,
+     0.81,
+     0.806,
+     0.808,
+     0.814
+    ]
+   },
+   "programs": {
+    "programs": 154,
+    "guarded": 64,
+    "usedBySceneMaterials": 39,
+    "usedGuarded": 0
+   }
+  },
+  "A2": {
+   "census": {
+    "calls": 128,
+    "triangles": 589373,
+    "passPx": 7.94
+   },
+   "gpu": {
+    "n": 24,
+    "attempts": 24,
+    "rejected": 0,
+    "notClean": 0,
+    "est5070": 0.816,
+    "est1650": 7.81,
+    "clean": [
+     0.813,
+     0.821,
+     0.813,
+     0.816,
+     0.818,
+     0.818,
+     0.825,
+     0.816,
+     0.823,
+     0.821,
+     0.822,
+     0.815,
+     0.817,
+     0.819,
+     0.816,
+     0.821,
+     0.821,
+     0.824,
+     0.829,
+     0.819,
+     0.822,
+     0.816,
+     0.817,
+     0.825
+    ]
+   },
+   "programs": {
+    "programs": 155,
+    "guarded": 65,
+    "usedBySceneMaterials": 39,
+    "usedGuarded": 21
+   }
+  },
+  "patched": {
+   "materials": 50,
+   "compileMs": 760
+  },
+  "restored": {
+   "materials": 50,
+   "compileMs": 56
+  },
+  "pooled": {
+   "A_est1650": 7.81,
+   "B_est1650": 7.74,
+   "ratio": 1.01,
+   "deltaMs1650": 0.08
+  },
+  "errors": []
+ }
+}

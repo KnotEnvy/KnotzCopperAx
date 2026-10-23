@@ -1,0 +1,69 @@
+{
+  "url": "http://127.0.0.1:5190/?mode=bench&stages=3&fd=1",
+  "outDir": "/home/knotz2/code/KnotzCopperAx/progress/qa/c2-wrap/perf/rt_bench_s3_fd",
+  "size": [
+    1600,
+    900
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "warnings": [],
+  "files": [
+    "progress/qa/c2-wrap/perf/rt_bench_s3_fd/bench_card.png"
+  ],
+  "info": {
+    "ready": true,
+    "mode": "bench",
+    "fps": 60,
+    "drawCalls": 73,
+    "triangles": 288113,
+    "geometries": 124,
+    "textures": 179,
+    "programs": 104,
+    "actors": 7,
+    "enemies": 6,
+    "heroes": [
+      {
+        "id": 1,
+        "hero": "brann",
+        "hp": 31,
+        "maxHp": 48,
+        "x": 1.53,
+        "z": 0.35,
+        "y": 0,
+        "state": "clinch",
+        "pots": 0,
+        "tier": 0,
+        "player": 1
+      }
+    ],
+    "tick": 1833,
+    "time": 30.55,
+    "timeScale": 1,
+    "stage": {
+      "id": "stage3",
+      "screen": 3,
+      "wave": 2,
+      "phase": "fight",
+      "screens": 4
+    },
+    "flow": "stage",
+    "session": [
+      {
+        "player": 1,
+        "hero": "brann",
+        "lives": 3,
+        "continues": 3,
+        "score": 1261,
+        "bot": true,
+        "out": false,
+        "continue": null
+      }
+    ],
+    "quality": "high",
+    "errors": []
+  },
+  "ok": true,
+  "gpu": "ANGLE (Microsoft Corporation, D3D12 (NVIDIA GeForce RTX 5070), OpenGL 4.6)",
+  "seconds": 124.456
+}

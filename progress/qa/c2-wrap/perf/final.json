@@ -1,0 +1,567 @@
+{
+ "passes": 2,
+ "stages": [
+  {
+   "stage": "s1",
+   "phase": "reveal",
+   "gpu_5070_ms": 0.79,
+   "gpu_1650_ms": 7.57,
+   "js_ms": 1.3,
+   "p95_ms": 6.1,
+   "max_ms": 6.4,
+   "draws": 133,
+   "tris": 575627,
+   "gpu_1650_pass1_pass2": [
+    7.47,
+    7.57
+   ],
+   "js_max_laptop_norm": 6.4,
+   "passPx": 8.94,
+   "od_mean_p95": [
+    2.55,
+    6
+   ],
+   "new_prog": 0,
+   "longtasks": 0
+  },
+  {
+   "stage": "s1",
+   "phase": "combat",
+   "gpu_5070_ms": 0.84,
+   "gpu_1650_ms": 8.04,
+   "js_ms": 6.5,
+   "p95_ms": 37.3,
+   "max_ms": 43,
+   "draws": 141,
+   "tris": 620324,
+   "gpu_1650_pass1_pass2": [
+    8.04,
+    8.04
+   ],
+   "js_max_laptop_norm": 44.6,
+   "passPx": 8.94,
+   "od_mean_p95": [
+    2.65,
+    6
+   ],
+   "new_prog": 0,
+   "longtasks": 0,
+   "rt_low1_ms": 29.2,
+   "rt_worst_ms": 33
+  },
+  {
+   "stage": "s1",
+   "phase": "cast",
+   "gpu_5070_ms": 0.87,
+   "gpu_1650_ms": 8.33,
+   "js_ms": 1.3,
+   "p95_ms": 26.6,
+   "max_ms": 26.6,
+   "draws": 155,
+   "tris": 678457,
+   "gpu_1650_pass1_pass2": [
+    8.33,
+    8.24
+   ],
+   "js_max_laptop_norm": 26.6,
+   "passPx": 8.94,
+   "od_mean_p95": [
+    2.93,
+    7
+   ],
+   "new_prog": 0,
+   "longtasks": 0,
+   "rt_low1_ms": 16.8,
+   "rt_worst_ms": 17
+  },
+  {
+   "stage": "s1",
+   "phase": "boss",
+   "gpu_5070_ms": 0.94,
+   "gpu_1650_ms": 9,
+   "js_ms": 5.9,
+   "p95_ms": 36.6,
+   "max_ms": 41.9,
+   "draws": 151,
+   "tris": 676388,
+   "gpu_1650_pass1_pass2": [
+    9,
+    9
+   ],
+   "js_max_laptop_norm": 43.5,
+   "passPx": 8.94,
+   "od_mean_p95": [
+    2.93,
+    6
+   ],
+   "new_prog": 0,
+   "longtasks": 0,
+   "rt_low1_ms": 16.8,
+   "rt_worst_ms": 17
+  },
+  {
+   "stage": "s2",
+   "phase": "reveal",
+   "gpu_5070_ms": 0.83,
+   "gpu_1650_ms": 7.95,
+   "js_ms": 1.7,
+   "p95_ms": 16.9,
+   "max_ms": 18.4,
+   "draws": 124,
+   "tris": 586266,
+   "gpu_1650_pass1_pass2": [
+    7.95,
+    7.95
+   ],
+   "js_max_laptop_norm": 18.4,
+   "passPx": 8.94,
+   "od_mean_p95": [
+    2.19,
+    4
+   ],
+   "new_prog": 0,
+   "longtasks": 0
+  },
+  {
+   "stage": "s2",
+   "phase": "combat",
+   "gpu_5070_ms": 0.89,
+   "gpu_1650_ms": 8.52,
+   "js_ms": 8.9,
+   "p95_ms": 32.9,
+   "max_ms": 114,
+   "draws": 139,
+   "tris": 616564,
+   "gpu_1650_pass1_pass2": [
+    8.52,
+    8.52
+   ],
+   "js_max_laptop_norm": 117.2,
+   "passPx": 8.94,
+   "od_mean_p95": [
+    1.9,
+    4
+   ],
+   "new_prog": 0,
+   "longtasks": 0,
+   "rt_low1_ms": 20.9,
+   "rt_worst_ms": 33
+  },
+  {
+   "stage": "s2",
+   "phase": "cast",
+   "gpu_5070_ms": 1.15,
+   "gpu_1650_ms": 11.01,
+   "js_ms": 11.4,
+   "p95_ms": 108.8,
+   "max_ms": 108.8,
+   "draws": 157,
+   "tris": 690234,
+   "gpu_1650_pass1_pass2": [
+    11.01,
+    11.01
+   ],
+   "js_max_laptop_norm": 112.8,
+   "passPx": 8.94,
+   "od_mean_p95": [
+    2.7,
+    6
+   ],
+   "new_prog": 0,
+   "longtasks": 0,
+   "rt_low1_ms": 25,
+   "rt_worst_ms": 33
+  },
+  {
+   "stage": "s2",
+   "phase": "boss",
+   "gpu_5070_ms": 0.98,
+   "gpu_1650_ms": 9.38,
+   "js_ms": 6.2,
+   "p95_ms": 30.1,
+   "max_ms": 33.8,
+   "draws": 151,
+   "tris": 683628,
+   "gpu_1650_pass1_pass2": [
+    9.38,
+    9.38
+   ],
+   "js_max_laptop_norm": 33.8,
+   "passPx": 8.94,
+   "od_mean_p95": [
+    2.48,
+    5
+   ],
+   "new_prog": 0,
+   "longtasks": 0,
+   "rt_low1_ms": 16.8,
+   "rt_worst_ms": 17
+  },
+  {
+   "stage": "s3",
+   "phase": "reveal",
+   "gpu_5070_ms": 0.97,
+   "gpu_1650_ms": 9.29,
+   "js_ms": 1.1,
+   "p95_ms": 11.3,
+   "max_ms": 15.8,
+   "draws": 62,
+   "tris": 313443,
+   "gpu_1650_pass1_pass2": [
+    9.29,
+    9.29
+   ],
+   "js_max_laptop_norm": 15.8,
+   "passPx": 7.94,
+   "od_mean_p95": [
+    2.74,
+    6
+   ],
+   "new_prog": 0,
+   "longtasks": 0
+  },
+  {
+   "stage": "s3",
+   "phase": "combat",
+   "gpu_5070_ms": 0.94,
+   "gpu_1650_ms": 9,
+   "js_ms": 5.2,
+   "p95_ms": 24.2,
+   "max_ms": 36.2,
+   "draws": 75,
+   "tris": 366917,
+   "gpu_1650_pass1_pass2": [
+    9,
+    8.52
+   ],
+   "js_max_laptop_norm": 37.5,
+   "passPx": 7.94,
+   "od_mean_p95": [
+    2.65,
+    5
+   ],
+   "new_prog": 0,
+   "longtasks": 0,
+   "rt_low1_ms": 16.8,
+   "rt_worst_ms": 17
+  },
+  {
+   "stage": "s3",
+   "phase": "cast",
+   "gpu_5070_ms": 1.04,
+   "gpu_1650_ms": 9.96,
+   "js_ms": 1.1,
+   "p95_ms": 30.2,
+   "max_ms": 30.2,
+   "draws": 83,
+   "tris": 435447,
+   "gpu_1650_pass1_pass2": [
+    9.96,
+    9.67
+   ],
+   "js_max_laptop_norm": 30.2,
+   "passPx": 7.94,
+   "od_mean_p95": [
+    3.18,
+    6
+   ],
+   "new_prog": 0,
+   "longtasks": 0,
+   "rt_low1_ms": 16.8,
+   "rt_worst_ms": 17
+  },
+  {
+   "stage": "s3",
+   "phase": "boss",
+   "gpu_5070_ms": 0.9,
+   "gpu_1650_ms": 8.62,
+   "js_ms": 5.6,
+   "p95_ms": 22.2,
+   "max_ms": 22.5,
+   "draws": 71,
+   "tris": 366592,
+   "gpu_1650_pass1_pass2": [
+    7.57,
+    8.62
+   ],
+   "js_max_laptop_norm": 22.5,
+   "passPx": 8.94,
+   "od_mean_p95": [
+    2.46,
+    5
+   ],
+   "new_prog": 0,
+   "longtasks": 0,
+   "rt_low1_ms": 16.8,
+   "rt_worst_ms": 17
+  },
+  {
+   "stage": "s4",
+   "phase": "reveal",
+   "gpu_5070_ms": 0.8,
+   "gpu_1650_ms": 7.66,
+   "js_ms": 1.2,
+   "p95_ms": 18.4,
+   "max_ms": 18.8,
+   "draws": 104,
+   "tris": 1261254,
+   "gpu_1650_pass1_pass2": [
+    7.57,
+    7.66
+   ],
+   "js_max_laptop_norm": 19.5,
+   "passPx": 8.94,
+   "od_mean_p95": [
+    2.26,
+    5
+   ],
+   "new_prog": 0,
+   "longtasks": 0
+  },
+  {
+   "stage": "s4",
+   "phase": "combat",
+   "gpu_5070_ms": 0.9,
+   "gpu_1650_ms": 8.62,
+   "js_ms": 8.1,
+   "p95_ms": 44.6,
+   "max_ms": 55.9,
+   "draws": 139,
+   "tris": 1400118,
+   "gpu_1650_pass1_pass2": [
+    8.62,
+    8.62
+   ],
+   "js_max_laptop_norm": 55.9,
+   "passPx": 8.94,
+   "od_mean_p95": [
+    2.25,
+    5
+   ],
+   "new_prog": 0,
+   "longtasks": 0,
+   "rt_low1_ms": 16.8,
+   "rt_worst_ms": 17
+  },
+  {
+   "stage": "s4",
+   "phase": "cast",
+   "gpu_5070_ms": 0.89,
+   "gpu_1650_ms": 8.52,
+   "js_ms": 2.1,
+   "p95_ms": 36.9,
+   "max_ms": 36.9,
+   "draws": 126,
+   "tris": 1323326,
+   "gpu_1650_pass1_pass2": [
+    8.52,
+    8.52
+   ],
+   "js_max_laptop_norm": 38.3,
+   "passPx": 8.94,
+   "od_mean_p95": [
+    2.37,
+    5
+   ],
+   "new_prog": 0,
+   "longtasks": 0,
+   "rt_low1_ms": 16.8,
+   "rt_worst_ms": 17
+  },
+  {
+   "stage": "s4",
+   "phase": "boss",
+   "gpu_5070_ms": 1,
+   "gpu_1650_ms": 9.58,
+   "js_ms": 5.7,
+   "p95_ms": 21.1,
+   "max_ms": 22.7,
+   "draws": 122,
+   "tris": 1440288,
+   "gpu_1650_pass1_pass2": [
+    9.58,
+    9.58
+   ],
+   "js_max_laptop_norm": 23.5,
+   "passPx": 8.94,
+   "od_mean_p95": [
+    2.26,
+    5
+   ],
+   "new_prog": 0,
+   "longtasks": 0,
+   "rt_low1_ms": 33.4,
+   "rt_worst_ms": 67
+  },
+  {
+   "stage": "s5",
+   "phase": "reveal",
+   "gpu_5070_ms": 0.88,
+   "gpu_1650_ms": 8.43,
+   "js_ms": 1.2,
+   "p95_ms": 5,
+   "max_ms": 5.4,
+   "draws": 104,
+   "tris": 789222,
+   "gpu_1650_pass1_pass2": [
+    8.33,
+    8.43
+   ],
+   "js_max_laptop_norm": 5.6,
+   "passPx": 8.94,
+   "od_mean_p95": [
+    1.64,
+    3
+   ],
+   "new_prog": 0,
+   "longtasks": 0
+  },
+  {
+   "stage": "s5",
+   "phase": "combat",
+   "gpu_5070_ms": 0.94,
+   "gpu_1650_ms": 9,
+   "js_ms": 5.4,
+   "p95_ms": 31.2,
+   "max_ms": 35.5,
+   "draws": 129,
+   "tris": 906919,
+   "gpu_1650_pass1_pass2": [
+    9,
+    9
+   ],
+   "js_max_laptop_norm": 35.5,
+   "passPx": 9.94,
+   "od_mean_p95": [
+    1.7,
+    4
+   ],
+   "new_prog": 0,
+   "longtasks": 0,
+   "rt_low1_ms": 18.9,
+   "rt_worst_ms": 33
+  },
+  {
+   "stage": "s5",
+   "phase": "cast",
+   "gpu_5070_ms": 1.01,
+   "gpu_1650_ms": 9.67,
+   "js_ms": 1.4,
+   "p95_ms": 20.8,
+   "max_ms": 20.8,
+   "draws": 140,
+   "tris": 962121,
+   "gpu_1650_pass1_pass2": [
+    9.58,
+    9.67
+   ],
+   "js_max_laptop_norm": 20.8,
+   "passPx": 9.94,
+   "od_mean_p95": [
+    1.86,
+    4
+   ],
+   "new_prog": 0,
+   "longtasks": 0,
+   "rt_low1_ms": 16.8,
+   "rt_worst_ms": 17
+  },
+  {
+   "stage": "s5",
+   "phase": "boss",
+   "gpu_5070_ms": 1.09,
+   "gpu_1650_ms": 10.44,
+   "js_ms": 9.5,
+   "p95_ms": 31.8,
+   "max_ms": 35.4,
+   "draws": 133,
+   "tris": 984134,
+   "gpu_1650_pass1_pass2": [
+    10.34,
+    10.44
+   ],
+   "js_max_laptop_norm": 35.4,
+   "passPx": 8.94,
+   "od_mean_p95": [
+    2.24,
+    5
+   ],
+   "new_prog": 0,
+   "longtasks": 0,
+   "rt_low1_ms": 16.8,
+   "rt_worst_ms": 17
+  }
+ ],
+ "watch": [
+  {
+   "check": "renderer NaN-guard cost",
+   "value": "post guards A/B (&nanguard=0, 6 cells S1/S2/S4 combat+cast) cand/base 0.996\u20131.005, every 95% CI includes 1.0; per-material guard (no flag: materials recompiled with the original opaque/dithering chunks, same frame) 7.81 vs 7.74 ms \u22481650 Ti = +0.08 ms (1%)",
+   "verdict": "PASS \u2014 \u2264 0.1 ms \u22481650 Ti total"
+  },
+  {
+   "check": "83 ms JS max frame from C1",
+   "value": "C1 S4 combat 83.6 ms raw \u2192 now 45.6 / 55.9 ms raw (0\u20131 frame > 50). The > 50 ms frames moved to S2: combat frame 16 = 113/114 ms, cast frame 18 (spell cut-in inset render) = 109/107 ms, identical in both passes; without the GPU sampler 55\u201364 ms raw and the profile is 75% native GL entry points (uniformMatrix4fv 150\u2013209 ms of ~500 busy, uniform3f, bindTexture), our JS \u2248 10 ms",
+   "verdict": "PASS (not a code slice) \u2014 GL command-buffer backpressure at a fixed draw-heavy frame; rule 3 (no own-JS slice > 50 ms) holds"
+  },
+  {
+   "check": "passPx (post pass pixel cost)",
+   "value": "8.94 1080p-equivalents in every cell (S3 7.94; S5 combat/cast 9.94 = one extra full-res pass during the S5 fight) vs budget \u2264 8; unchanged since C1",
+   "verdict": "MISS \u2014 0.9\u20131.9 passes over budget (pre-existing)"
+  },
+  {
+   "check": "stage-1 cast overdraw",
+   "value": "od mean 2.92\u20132.93 / p95 7 (budget 3 / 8) in all three S1 cast checkpoints; hot mask 1.0\u20131.1% of the screen, owners smoke \u00d72 (hot 1.9\u20132.3), fireGlow \u00d72 (1.75\u20132.1), spell vfx_shape (0.5\u20132.8), flames",
+   "verdict": "PASS (marginal on mean)"
+  },
+  {
+   "check": "stage-4 lightning",
+   "value": "same sim frame, flash held at 0.83 of peak: on 8.12 / off 7.95 / on again 8.11 ms \u22481650 Ti \u2192 +0.16 ms + 1 bolt draw; strike frame JS 2.7 ms (\u224814 ms laptop-norm, bolt geometry build), envelope max 2.9 ms; mean luma 47 \u2192 85, white pixels 0.35%; 0 new programs",
+   "verdict": "PASS \u2014 no white-out, < 0.2 ms GPU, no compile"
+  },
+  {
+   "check": "WebGL context-loss restore",
+   "value": "forced loss in a S1 fight: lost frame black (mean luma 0.18) with the 'Restoring graphics\u2026' note, restore 10.1 s (serial shader relink on this box; 50 of 115 programs relinked, rest lazy), 30 frames after restore all normal (mean 63.9, 0 blank, max 9 ms to advance), only the 4 expected log lines, 0 errors",
+   "verdict": "PASS \u2014 restores, no stuck frame"
+  },
+  {
+   "check": "font-timeout captures",
+   "value": "at __KCA.ready document.fonts.status = loaded, EB Garamond 400/500/700 loaded (italic never requested), fonts.ready already resolved (0.1 ms wait); the 4 woff2 served 200 from :5190; no capture tool or test hook waits on fonts (grep: only ranking.js re-fits text on fonts.ready)",
+   "verdict": "PASS \u2014 no capture waits on a webfont timeout"
+  },
+  {
+   "check": "select-screen skeletal hands",
+   "value": "3 hands \u00d7 50,128 tris (unnamed Mesh, MeshStandardMaterial, shadow casters) in a 66-call / 521k-tri select frame: 9.17 ms \u22481650 Ti with hands, 7.55 without \u2192 hands 1.62 ms (18%); BUT one program (kca-prepass no-UV variant) links ~0.8 s after the set appears \u2192 a 158\u2013182 ms frame on the select screen, second pass max 9.4 ms",
+   "verdict": "PASS on GPU cost / MISS (minor) \u2014 un-warmed pre-pass variant compiles on the select screen"
+  },
+  {
+   "check": "boss-appearance hitch",
+   "value": "realtime arcade entry (title \u2192 map \u2192 stage): worst frame at boss spawn S1 17 / S2 33 / S4 67 / S5 17 ms, intro window worst 17\u201350 ms, longtasks 0 in all five stages (C1 critic: 1083\u20132306 ms). S3: two GPU-process stalls of 417\u2013447 ms at +0.7 s and +1.2 s after the boss wave starts (3 ms JS, 0 programs first-drawn, 0 drawn late links, right after the name-tag 512\u00d796 + two 1024\u00b2 texture uploads), reproducible 4/4 runs (both realtime benches 'between' 418/444 and 432/444 ms, bossintro, fd bench); GPU-process trace (bi/s3_trace): each stall is ONE WebGL CommandBuffer::Flush executing 433\u2013436 ms on CrGpuMain (put_offset 18047 then 20857, no finer ANGLE events), i.e. a single synchronous driver operation per stall \u2014 a texture (re)upload with mip generation or a Mesa-d3d12 pipeline-state build for a new state combination; no GL program first-draw",
+   "verdict": "PASS S1/S2/S4/S5 \u2014 MISS S3 (\u22480.85 s of frozen frames at the Cinderwyrm's entrance)"
+  }
+ ],
+ "verdicts": {
+  "perf-1650": {
+   "score": 8,
+   "reason": "Every one of the 40 stage \u00d7 phase cells in both quiet passes is \u2264 11.01 ms \u22481650 Ti against the 12 ms GPU budget with 0 gameplay compiles and pass-to-pass drift \u2264 1.3% in 17/20 cells, but the stage-3 boss entrance still freezes ~0.85 s in the GPU process, passPx sits 0.9\u20131.9 passes over its budget everywhere, and the laptop itself was not measured this wave (conversion is ~10% optimistic, so S2 cast could read ~12 ms there).",
+   "misses": [
+    "S3 boss-arena entry: 2 \u00d7 417\u2013447 ms GPU-process stalls (+0.7 / +1.2 s after the boss wave start), 4/4 runs",
+    "passPx 8.94 (S5 combat/cast 9.94) > 8 budget in every stage",
+    "S3 cast overdraw mean 3.18 > 3 (p95 6 ok)",
+    "select screen: kca-prepass no-UV variant links on screen \u2192 158\u2013182 ms frame",
+    "S2 combat/cast: 55\u201364 ms raw GL-submission frames (113 ms under the sampler) \u2014 backpressure, not our JS, but visible on a 4-core laptop",
+    "no laptop measurement: \u22481650 Ti column is a \u00d79.58 conversion (\u224810% optimistic per PERF.md \u00a70)"
+   ],
+   "top_fixes": [
+    "S3 boss entry: two single GL flushes of ~435 ms in the GPU process at the Cinderwyrm's first frames (trace bi/s3_trace), right after its 2 \u00d7 1024\u00b2 first-draw texture uploads and with 0 program first-draws \u2192 keep the boss textures GPU-resident through startStage or re-upload + draw them behind the curtain in the prewarm (mountUnpatched-style warm draw with the real textures), then re-trace; confirm on the laptop (D3D11) whether the stall exists there",
+    "passPx \u2264 8: fold one full-resolution post pass (sharpen into grade, or SMAA + main merged) and find the extra 1080p pass that appears in S5 fights (9.94)",
+    "warm the kca-prepass no-UV variant in the select set / UI prewarm (and the S3 cast cloud/feather overdraw back to \u2264 3 mean)"
+   ]
+  },
+  "chapter1-integration": {
+   "score": 8,
+   "notes": "Both full Chapter-1 playthroughs (pt-1p Brann, pt-2p Brann+Gorrim) completed title \u2192 ending \u2192 ranking \u2192 title with 0 softlocks, 0 page errors, 0 console errors on the RTX 5070 (sim 2515 / 2558 s, wall 514 / 519 s; continues used 1p: 0\u20131 per stage, 2p: up to 3 in S5); every exclusive realtime cell holds a 16.7 ms median with 1%-low \u2264 33.4 ms and DRS at 100%, boss appearances are longtask-free in all five stages and hitch-free in four \u2014 the one integration gap left is the S3 boss entrance (two ~430 ms GPU-process stalls, reproducible), plus a '[perf] light budget exceeded: 12 point / 3 dir (budget 8/4) \u2014 lit shaders will relink' warning logged in both playthroughs that should be traced to its stage (0 new programs in any perfbench cell)."
+  }
+ },
+ "machine": "WSL2 RTX 5070, quiet: load avg 0.8\u20131.7, GPU 0\u20137% between runs, no other agents; build d5e779da working tree (perfbench cand), 1920x1080 High drs=0 Brann+Seraphine",
+ "evidence": "progress/qa/c2-wrap/perf/ (pass1, pass2, nanguard_ab, nanguard_mat2, s1_odmats, rt_bench1, rt_bench2, rt_bench_s3_fd, fdaudit_s3.log, bi/s1..s5, bi/s3_trace, ctxloss, select_hands2, s4_flash2, pb_js_s2, analysis.md)"
+}

@@ -1,0 +1,69 @@
+{
+  "url": "http://127.0.0.1:5190/?mode=title",
+  "outDir": "/home/knotz2/code/KnotzCopperAx/progress/qa/c2-wrap/perf/bi/s4",
+  "size": [
+    1600,
+    900
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "warnings": [],
+  "files": [
+    "progress/qa/c2-wrap/perf/bi/s4/end.png"
+  ],
+  "info": {
+    "ready": true,
+    "mode": "title",
+    "fps": 60,
+    "drawCalls": 102,
+    "triangles": 1293311,
+    "geometries": 139,
+    "textures": 166,
+    "programs": 110,
+    "actors": 9,
+    "enemies": 2,
+    "heroes": [
+      {
+        "id": 17,
+        "hero": "brann",
+        "hp": 44,
+        "maxHp": 48,
+        "x": 90.37,
+        "z": 1.95,
+        "y": 0,
+        "state": "charge",
+        "pots": 1,
+        "tier": 1,
+        "player": 1
+      }
+    ],
+    "tick": 1646,
+    "time": 27.433,
+    "timeScale": 1,
+    "stage": {
+      "id": "stage4",
+      "screen": 4,
+      "wave": 2,
+      "phase": "fight",
+      "screens": 5
+    },
+    "flow": "stage",
+    "session": [
+      {
+        "player": 1,
+        "hero": "brann",
+        "lives": 3,
+        "continues": 3,
+        "score": 891,
+        "bot": true,
+        "out": false,
+        "continue": null
+      }
+    ],
+    "quality": "high",
+    "errors": []
+  },
+  "ok": true,
+  "gpu": "ANGLE (Microsoft Corporation, D3D12 (NVIDIA GeForce RTX 5070), OpenGL 4.6)",
+  "seconds": 75.454
+}

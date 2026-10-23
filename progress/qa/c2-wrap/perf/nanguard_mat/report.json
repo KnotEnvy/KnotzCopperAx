@@ -1,0 +1,94 @@
+{
+  "url": "http://127.0.0.1:5190/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&drs=0&quality=high&mute&capture=1",
+  "outDir": "/home/knotz2/code/KnotzCopperAx/progress/qa/c2-wrap/perf/nanguard_mat",
+  "size": [
+    1920,
+    1080
+  ],
+  "consoleErrors": [],
+  "pageErrors": [
+    "CAPTURE FAILED: page.evaluate: TypeError: material.customProgramCacheKey is not a function\n    at Object.getParameters (http://127.0.0.1:5190/node_modules/.vite/deps/three.module-Bj7iJlUn.js?v=dc33e070:46296:36)\n    at getProgram (http://127.0.0.1:5190/node_modules/.vite/deps/three.module-Bj7iJlUn.js?v=dc33e070:52233:36)\n    at setProgram (http://127.0.0.1:5190/node_modules/.vite/deps/three.module-Bj7iJlUn.js?v=dc33e070:52388:15)\n    at WebGLRenderer.renderBufferDirect (http://127.0.0.1:5190/node_modules/.vite/deps/three.module-Bj7iJlUn.js?v=dc33e070:51789:20)\n    at renderObject (http://127.0.0.1:5190/node_modules/.vite/deps/three.module-Bj7iJlUn.js?v=dc33e070:52224:17)\n    at renderObjects (http://127.0.0.1:5190/node_modules/.vite/deps/three.module-Bj7iJlUn.js?v=dc33e070:52207:44)\n    at renderScene (http://127.0.0.1:5190/node_modules/.vite/deps/three.module-Bj7iJlUn.js?v=dc33e070:52130:34)\n    at WebGLRenderer.render (http://127.0.0.1:5190/node_modules/.vite/deps/three.module-Bj7iJlUn.js?v=dc33e070:52057:6)\n    at RenderPass.render (http://127.0.0.1:5190/node_modules/.vite/deps/postprocessing.js?v=dc33e070:6185:17)\n    at PostFX.rp.render (http://127.0.0.1:5190/src/render/PostFX.js:188:94)\n    "
+  ],
+  "warnings": [],
+  "files": [
+    "progress/qa/c2-wrap/perf/nanguard_mat/failed.png"
+  ],
+  "info": {
+    "ready": true,
+    "mode": "stage",
+    "fps": 0,
+    "drawCalls": 128,
+    "triangles": 589373,
+    "geometries": 126,
+    "textures": 154,
+    "programs": 154,
+    "actors": 11,
+    "enemies": 3,
+    "heroes": [
+      {
+        "id": 1,
+        "hero": "brann",
+        "hp": 48,
+        "maxHp": 48,
+        "x": 3,
+        "z": 0,
+        "y": 0,
+        "state": "idle",
+        "pots": 3,
+        "tier": 2,
+        "player": 1
+      },
+      {
+        "id": 2,
+        "hero": "seraphine",
+        "hp": 48,
+        "maxHp": 48,
+        "x": 4.2,
+        "z": 1,
+        "y": 0,
+        "state": "idle",
+        "pots": 3,
+        "tier": 1,
+        "player": 2
+      }
+    ],
+    "tick": 420,
+    "time": 7,
+    "timeScale": 1,
+    "stage": {
+      "id": "stage1",
+      "screen": 0,
+      "wave": 0,
+      "phase": "fight",
+      "screens": 3
+    },
+    "flow": "stage",
+    "session": [
+      {
+        "player": 1,
+        "hero": "brann",
+        "lives": 3,
+        "continues": 3,
+        "score": 0,
+        "bot": true,
+        "out": false,
+        "continue": null
+      },
+      {
+        "player": 2,
+        "hero": "seraphine",
+        "lives": 3,
+        "continues": 3,
+        "score": 0,
+        "bot": true,
+        "out": false,
+        "continue": null
+      }
+    ],
+    "quality": "high",
+    "errors": []
+  },
+  "ok": false,
+  "gpu": "ANGLE (Microsoft Corporation, D3D12 (NVIDIA GeForce RTX 5070), OpenGL 4.6)",
+  "seconds": 57.231
+}

@@ -1,0 +1,168 @@
+{
+ "exclusive": true,
+ "results": [
+  {
+   "stage": "3",
+   "drs": [
+    1,
+    1
+   ],
+   "spikes": [
+    {
+     "seg": "between",
+     "t": 65525,
+     "ms": 426,
+     "newProg": 0,
+     "progNames": [],
+     "drs": "",
+     "heapMB": "226>227",
+     "cpu": [
+      1.4,
+      1.9,
+      6
+     ],
+     "rsub": [
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "sys": null,
+     "gl": null
+    },
+    {
+     "seg": "between",
+     "t": 65983,
+     "ms": 447,
+     "newProg": 0,
+     "progNames": [],
+     "drs": "",
+     "heapMB": "227>227",
+     "cpu": [
+      1.1,
+      2.3,
+      6
+     ],
+     "rsub": [
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "sys": null,
+     "gl": null
+    }
+   ],
+   "cpu": {
+    "combat": 2.14,
+    "cast": 2.14,
+    "boss": 2.14
+   },
+   "actors": {
+    "combat": {
+     "hero": 1,
+     "enemy:dead": 1,
+     "enemy": 3,
+     "pickup": 1
+    },
+    "cast": {
+     "hero": 1,
+     "enemy": 3,
+     "pickup": 1
+    },
+    "boss": {
+     "hero": 1,
+     "enemy": 5,
+     "mount": 1
+    }
+   },
+   "combat": {
+    "frames": 840,
+    "med": 16.7,
+    "low1": 16.8,
+    "over20": 0,
+    "worst": 17,
+    "js": 1.5,
+    "sim": 0.3,
+    "ren": 1.2,
+    "sub": [
+     0,
+     0,
+     0,
+     0,
+     0.8
+    ],
+    "gpu": 0.7,
+    "calls": 63,
+    "steps": 1
+   },
+   "cast": {
+    "frames": 240,
+    "med": 16.7,
+    "low1": 16.8,
+    "over20": 0,
+    "worst": 17,
+    "js": 1.6,
+    "sim": 0.2,
+    "ren": 1.4,
+    "sub": [
+     0,
+     0,
+     0,
+     0,
+     0.8
+    ],
+    "gpu": 0.8,
+    "calls": 72,
+    "steps": 1
+   },
+   "boss": {
+    "frames": 478,
+    "med": 16.7,
+    "low1": 25.1,
+    "over20": 0.4,
+    "worst": 33,
+    "js": 2.1,
+    "sim": 0.4,
+    "ren": 1.7,
+    "sub": [
+     0,
+     0,
+     0,
+     0,
+     1.1
+    ],
+    "gpu": 0.8,
+    "calls": 84,
+    "steps": 1
+   },
+   "firstDraw": [
+    {
+     "seg": "between",
+     "t": 64850,
+     "prog": "TEXUPLOAD 512x96",
+     "obj": "",
+     "mat": ""
+    },
+    {
+     "seg": "between",
+     "t": 65068,
+     "prog": "TEXUPLOAD 1024x1024",
+     "obj": "",
+     "mat": ""
+    },
+    {
+     "seg": "between",
+     "t": 65096,
+     "prog": "TEXUPLOAD 1024x1024",
+     "obj": "",
+     "mat": ""
+    }
+   ]
+  }
+ ],
+ "error": null,
+ "card": true
+}

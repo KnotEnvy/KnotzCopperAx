@@ -1,0 +1,236 @@
+{
+ "fonts": {
+  "status": "loaded",
+  "readyAlready": true,
+  "waitedMs": 0.1,
+  "kcaReadyAt": 6246,
+  "now": 6259,
+  "faces": [
+   "EB Garamond 400 normal: loaded",
+   "EB Garamond 500 normal: loaded",
+   "EB Garamond 700 normal: loaded",
+   "EB Garamond 400 italic: unloaded"
+  ],
+  "check700": true,
+  "check400": true
+ },
+ "renderer": "ANGLE (Microsoft Corporation, D3D12 (NVIDIA GeForce RTX 5070), OpenGL 4.6)",
+ "calIdle": 0.144,
+ "refScale": 9.57638888888889,
+ "census": {
+  "calls": 66,
+  "triangles": 521110,
+  "points": 76,
+  "lines": 0,
+  "programs": 54,
+  "geometries": 50,
+  "textures": 70,
+  "drawingBuffer": [
+   1920,
+   1080
+  ],
+  "pixelRatio": 1,
+  "passes": 22,
+  "passPixels1080": 7.94,
+  "clears": 4,
+  "clearPixels1080": 5.02,
+  "passTable": "1:2048x2048:12 2:1920x1080:34 3:960x540:1 4:960x540:1 5:480x270:1 6:240x135:1 7:120x68:1 8:60x34:1 9:30x17:1 10:15x9:1 11:8x5:1 12:15x9:1 13:30x17:1 14:60x34:1 15:120x68:1 16:240x135:1 17:480x270:1 18:960x540:1 19:1920x1080:1 20:1920x1080:1 21:1920x1080:1 0:1920x1080:1",
+  "meshes": 48,
+  "visMeshes": 39,
+  "casters": 13,
+  "skinned": 3,
+  "bones": 122,
+  "instanced": 5,
+  "instances": 42,
+  "transparentMeshes": 19,
+  "lights": 11,
+  "pointLights": 6,
+  "texMB": 241,
+  "texVisMB": 240,
+  "rtMB": 115,
+  "geoMB": 12,
+  "opaqueOdd": "",
+  "vramEstMB": 368
+ },
+ "hands": {
+  "hands": [
+   {
+    "name": "Mesh",
+    "tris": 50128,
+    "visible": true,
+    "skinned": false,
+    "mat": "MeshStandardMaterial",
+    "castShadow": true
+   },
+   {
+    "name": "Mesh",
+    "tris": 50128,
+    "visible": true,
+    "skinned": false,
+    "mat": "MeshStandardMaterial",
+    "castShadow": true
+   },
+   {
+    "name": "Mesh",
+    "tris": 50128,
+    "visible": true,
+    "skinned": false,
+    "mat": "MeshStandardMaterial",
+    "castShadow": true
+   }
+  ],
+  "top": [
+   {
+    "name": "Mesh",
+    "tris": 50128,
+    "visible": true,
+    "skinned": false,
+    "mat": "MeshStandardMaterial",
+    "castShadow": true
+   },
+   {
+    "name": "Mesh",
+    "tris": 50128,
+    "visible": true,
+    "skinned": false,
+    "mat": "MeshStandardMaterial",
+    "castShadow": true
+   },
+   {
+    "name": "Mesh",
+    "tris": 50128,
+    "visible": true,
+    "skinned": false,
+    "mat": "MeshStandardMaterial",
+    "castShadow": true
+   },
+   {
+    "name": "Mesh",
+    "tris": 9600,
+    "visible": true,
+    "skinned": false,
+    "mat": "MeshStandardMaterial",
+    "castShadow": false
+   },
+   {
+    "name": "Mesh",
+    "tris": 3920,
+    "visible": true,
+    "skinned": false,
+    "mat": "MeshStandardMaterial",
+    "castShadow": false
+   },
+   {
+    "name": "Mesh",
+    "tris": 3920,
+    "visible": true,
+    "skinned": false,
+    "mat": "MeshStandardMaterial",
+    "castShadow": false
+   },
+   {
+    "name": "Mesh",
+    "tris": 3920,
+    "visible": true,
+    "skinned": false,
+    "mat": "MeshStandardMaterial",
+    "castShadow": false
+   },
+   {
+    "name": "Mesh",
+    "tris": 3264,
+    "visible": true,
+    "skinned": false,
+    "mat": "MeshStandardMaterial",
+    "castShadow": true
+   },
+   {
+    "name": "Mesh",
+    "tris": 2520,
+    "visible": true,
+    "skinned": false,
+    "mat": "MeshStandardMaterial",
+    "castShadow": false
+   },
+   {
+    "name": "Mesh",
+    "tris": 1008,
+    "visible": true,
+    "skinned": false,
+    "mat": "MeshStandardMaterial",
+    "castShadow": false
+   },
+   {
+    "name": "Mesh",
+    "tris": 640,
+    "visible": true,
+    "skinned": false,
+    "mat": "MeshStandardMaterial",
+    "castShadow": true
+   },
+   {
+    "name": "Mesh",
+    "tris": 64,
+    "visible": true,
+    "skinned": false,
+    "mat": "MeshStandardMaterial",
+    "castShadow": false
+   }
+  ],
+  "meshes": 22,
+  "totalTris": 179276
+ },
+ "js": {
+  "frames": 60,
+  "p50": 1,
+  "max": 182.20000000298023,
+  "p50Laptop": 5,
+  "maxLaptop": 917.7,
+  "cpuCal": 2.7000000029802322,
+  "big": [
+   {
+    "ms": 182.2,
+    "sim": 0,
+    "render": 182.2,
+    "frame": 52,
+    "top": [
+     "renderer.render 182",
+     "world.render 0",
+     "bots.update 0",
+     "input.update 0",
+     "timers.update 0",
+     "ai.update 0",
+     "world.update 0",
+     "mounts.update 0"
+    ],
+    "rsub": "0/0/0/0.2/181.8"
+   }
+  ],
+  "second": {
+   "p50": 0.9000000059604645,
+   "max": 9.399999991059303,
+   "big": []
+  },
+  "newProgAfterFirstDrive": [
+   "kca-prepass{5:uv>false 52:8389635>8520707}"
+  ]
+ },
+ "gpu": {
+  "full": {
+   "n": 20,
+   "est5070": 0.958,
+   "est1650": 9.17
+  },
+  "nohands": {
+   "n": 20,
+   "est5070": 0.788,
+   "est1650": 7.55
+  },
+  "attempts": 20,
+  "rejected": 0,
+  "notClean": 0,
+  "handsMs1650": 1.62
+ },
+ "newProg": [],
+ "errors": []
+}

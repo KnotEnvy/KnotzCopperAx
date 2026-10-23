@@ -3,11 +3,11 @@
   "title": "Performance: GTX 1650 Ti — hitches + 60 fps",
   "wave": "C",
   "status": "critic",
-  "iter": 4,
-  "score": 6.7,
+  "iter": 5,
+  "score": 8,
   "verdict": "FAIL",
-  "gap": "Realtime /?mode=bench still freezes for seconds mid-fight with 0 program links, no DRS change and no heap drop: S3 combat 6080 ms spike (1%-low 6966.7 ms), S1 combat 2195 ms (1%-low 811 ms). Find and remove the stall (trace the S3 combat window at t~196 s of a 5-stage run) until every card cell's 1%-low is under 100 ms",
-  "note": "C1 renderer stability: NaN/Inf guards (post input + bloom input + end-of-shader; HitFlash NaN source bisected) — Morvane NaN frames 8/120→0, crowd/Morvane clips blank 0; WebGL context-loss pause/restore; display-referred post flash (0.1/0.3/0.6 = +5/+15/+29 luma, was +49/+89/+117); 0 new programs",
+  "gap": "C2 wrap QA (Fable, quiet machine, 2 passes): all 40 stage x phase cells <= 11.01 ms ~1650 Ti (budget 12), 0 gameplay compiles, drift <=1.3%. Misses: S3 boss-arena entry 2 x ~435 ms GPU-process flush stalls (4/4 runs, after 2x1024^2 boss texture uploads); passPx 8.94 (S5 fights 9.94) > 8; S3 cast overdraw mean 3.18 > 3; select screen kca-prepass no-UV variant links on screen (158-182 ms frame); '[perf] light budget exceeded 12 point/3 dir' warning in playthroughs. Laptop not measured.",
+  "note": "C2 wrap perfbench x2: 8/10",
   "shots": [
     "progress/shots/perf-1650/c1-render/flash_montage.png",
     "progress/qa/perf-c1/bench2/bench_card.png",
@@ -46,8 +46,16 @@
       "verdict": "FAIL",
       "gap": "Realtime /?mode=bench still freezes for seconds mid-fight with 0 program links, no DRS change and no heap drop: S3 combat 6080 ms spike (1%-low 6966.7 ms), S1 combat 2195 ms (1%-low 811 ms). Find and remove the stall (trace the S3 combat window at t~196 s of a 5-stage run) until every card cell's 1%-low is under 100 ms",
       "shot": "progress/shots/perf-1650/critic-r3/bench/bench_card.png"
+    },
+    {
+      "t": "2026-10-23T03:30:38.108Z",
+      "iter": 5,
+      "score": 8,
+      "verdict": "FAIL",
+      "gap": "C2 wrap QA (Fable, quiet machine, 2 passes): all 40 stage x phase cells <= 11.01 ms ~1650 Ti (budget 12), 0 gameplay compiles, drift <=1.3%. Misses: S3 boss-arena entry 2 x ~435 ms GPU-process flush stalls (4/4 runs, after 2x1024^2 boss texture uploads); passPx 8.94 (S5 fights 9.94) > 8; S3 cast overdraw mean 3.18 > 3; select screen kca-prepass no-UV variant links on screen (158-182 ms frame); '[perf] light budget exceeded 12 point/3 dir' warning in playthroughs. Laptop not measured.",
+      "shot": "progress/shots/perf-1650/c1-render/flash_montage.png"
     }
   ],
   "created": "2026-09-27T13:16:26.205Z",
-  "updated": "2026-10-21T03:01:32.600Z"
+  "updated": "2026-10-23T03:30:38.108Z"
 }
