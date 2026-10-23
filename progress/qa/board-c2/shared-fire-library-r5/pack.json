@@ -1,0 +1,48 @@
+{
+  "item": "shared-fire-library",
+  "round": 5,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r5/fire-hit-0-495ms.png",
+      "what": "Stage 1 VFX hits showcase magic-fire contact, 0–495 ms at 33 ms intervals, game camera"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r5/fire-hit-2x.png",
+      "what": "2× nearest crop of the magic-fire contact on the target, stage 1 VFX hits showcase"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r5/camp-still/shot.png",
+      "what": "Thieves' Night bonus camp, 1P Gorrim, game camera after 8 s warm-up"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r5/camp-flames-2x.png",
+      "what": "2× nearest crop of the campfire flames from the bonus-camp still"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r5/camp-loop/sheet.png",
+      "what": "Thieves' Night bonus camp fire loop, 60 frames at 33 ms steps, game camera"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r5/roof-stage1/shot.png",
+      "what": "Stage 1 roof fires, 1P Brann, game camera after 8 s warm-up"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r5/blind/blind.png",
+      "what": "Blind comparison of a separate HUD-cropped Thieves' Night camp frame with Absolum and Smite 2 reference images"
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r5/fire-hit/clip.mp4",
+      "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r5/camp-loop/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "progress/qa/board-c2/shared-fire-library-r5/blind/key.json",
+  "notes": "All five capture reports (camp still, camp loop, roof still, fire hit, and separate blind source) show the RTX 5070, no page or console errors, and no warnings. Fire clipcheck flagged one motion spike at 0.23 s (frame 7); camp clipcheck found none. Blind source is a separate capture at game time 8.2 s; the HUD-free 880×600 crop SHA-256 was compared with all seven image entries and none is an exact match. The source frame is not otherwise included; blind.png contains its scaled crop as the blind tile. key.json was not opened."
+}

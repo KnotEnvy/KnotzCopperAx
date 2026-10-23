@@ -1,0 +1,27 @@
+You are the Enemy Art team (Claude Opus 5.5, high) on KnotzCopperAx — agent A (Viper Maiden). Item: enemies-art-3, iter 6.
+Read docs/notes/_wave-C2.md (rules), your notes (docs/notes/enemies-art-3.md "Wave C2 r1") and the r5 board verdicts
+progress/qa/board-c2/enemies-art-3-r5/seat-*.json + evidence (fresh/viper_crest_profile_2x.png, seat-fable/vipers_s2_3x.png,
+fresh/viewer_walk_contact.png, fresh/lineup_s2_all/lineup.png) first.
+References (look first): docs/refs/c2/enemies/viper_profile_silhouette.png (THE crest target: in strict profile a big flared
+hood behind the head plus an arching cobra neck/head over the crown — reads even as a black silhouette) and
+docs/refs/c2/enemies/viper_face_sheet.png (youthful fierce face: almond heavy-lidded gold slit eyes, kohl wings, natural
+lips — take age/eyes/liner, not the glamour styling).
+
+Board C2 r5 = 6.83 FAIL (Muse 7.0 / Sol 6.83 / Fable 6.75) — up from 6.67; the jumpsuit read is gone, tiers separate by
+value, the silver ogre is fixed. Two of three seats' largest gap: the SERPENT IDENTITY doesn't read at the game camera —
+the crown serpent is a thin pale loop/"feather plume" at 1×, the hood is invisible in profile, so she reads as "athletic
+woman in a tunic with a bone spear". Fix:
+  1. CREST: a THICK rising serpent with a readable cobra head (≥ 12 px at 1× in the stage-2 lineup, dark eye, lit rim,
+     open-hood silhouette at the head) and a flared hood with real DEPTH beside the head so its edge shows from the side
+     camera (not a flat disc behind the head). Value contrast against the sky/background (dark scales, bright rim/belly
+     scales). Verify with a 1× (not 2×) stage-2 profile crop and a greyscale silhouette check.
+  2. FACE: softer, younger, fierce — fewer hard creases in the bake (lower face AO / smoother cheek pads), less heavy brow
+     ridge, a less square jaw, natural lips; keep the almond lidded gold slit eyes and kohl.
+  3. CAPES: dusk/captain capes are rigid wedges — add cape_* spring bones (the engine's springs.js animates hair_*/cape_*
+     chains; check how) or at least a cloth-like fold shape and hem.
+  4. The WALK is an animation task handled by the Heroes & Animation team in parallel (they'll give vipers their own
+     predatory idle/walk/attack-carry clips) — keep the rig contract and coordinate in _coord-C2.md.
+Blender allowed (2 shared slots; one release). validate-glb ALL OK, skin stretch 0, budgets (viper ≤ ~15k tris).
+Evidence: stage-1/2 lineups + grey50, 1× and 2× profile crops of the crest, viewer faces, a stage fight clip.
+progress: --item enemies-art-3 --status building --iter 6 → critic at the end. Write "## Wave C2 r6" in your notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

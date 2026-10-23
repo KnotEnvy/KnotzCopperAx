@@ -4,9 +4,9 @@
   "wave": "A",
   "status": "critic",
   "iter": 12,
-  "score": 7.17,
+  "score": 7.33,
   "verdict": "FAIL",
-  "gap": "Board C2 r11 (Sol 7.33 / Opus 7.17 / Muse 7.17; flat; readability 8, fidelity 8): the alpha straw-card roof now READS AS STRAW at game camera (all 3 credit it). Gaps: burnt holes = clean cutouts with a thin 1px dashed pink ember outline, flat murky interior, soft brown smear around each hole, smooth unburnt rafters, flames pasted inside the opening with pale bases (want a wide continuous ember band feathering into 2-3 rows of charred straw, consumed/scorched rafter ends, flames rooted in the damaged edge with dark bases + smoke, warm spill on neighbouring courses); foundation stones = identical rounded loaves with painted cracks in a sandbag row (want mixed field stones, 3+ sizes, split faces, gaps, AO contact, moss low, soot rising); unburnt thatch uniform tan (weathering/char variation); mid lane bare with repeated rut banding and identical oval pebbles.",
+  "gap": "roof-hole ember band reads as tube/rope/caterpillar (all 3 seats); stones flat pancakes, ground blotchy, huts repeat",
   "note": "r12 carbon ember bed, split fieldstone, varied ground; GPU9.00/8.91ms meets target; combat CPU103ms remains",
   "shots": [
     "progress/shots/lookdev-stage1/c2r12/final/release-views/screen-1.png",
@@ -125,8 +125,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r11 (Sol 7.33 / Opus 7.17 / Muse 7.17; flat; readability 8, fidelity 8): the alpha straw-card roof now READS AS STRAW at game camera (all 3 credit it). Gaps: burnt holes = clean cutouts with a thin 1px dashed pink ember outline, flat murky interior, soft brown smear around each hole, smooth unburnt rafters, flames pasted inside the opening with pale bases (want a wide continuous ember band feathering into 2-3 rows of charred straw, consumed/scorched rafter ends, flames rooted in the damaged edge with dark bases + smoke, warm spill on neighbouring courses); foundation stones = identical rounded loaves with painted cracks in a sandbag row (want mixed field stones, 3+ sizes, split faces, gaps, AO contact, moss low, soot rising); unburnt thatch uniform tan (weathering/char variation); mid lane bare with repeated rut banding and identical oval pebbles.",
       "shot": "progress/shots/lookdev-stage1/c2r11/final/verified-views/screen-1.png"
+    },
+    {
+      "t": "2026-10-23T12:01:51.483Z",
+      "iter": 12,
+      "score": 7.33,
+      "verdict": "FAIL",
+      "gap": "roof-hole ember band reads as tube/rope/caterpillar (all 3 seats); stones flat pancakes, ground blotchy, huts repeat",
+      "shot": "progress/shots/lookdev-stage1/c2r12/final/release-views/screen-1.png"
     }
   ],
   "created": "2026-09-23T10:04:02.757Z",
-  "updated": "2026-10-23T07:39:35.394Z"
+  "updated": "2026-10-23T12:01:51.483Z"
 }

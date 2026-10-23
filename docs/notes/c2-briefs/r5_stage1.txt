@@ -1,0 +1,40 @@
+You are the Stages & World Look team (GPT-6 Astra, high) on KnotzCopperAx. Item: lookdev-stage1 (Ashen Wilds), iter 13.
+Read docs/notes/_wave-C2.md (rules, including "Git: hands off"), your notes (C2 r11/r12) and the r12 board verdicts
+progress/qa/board-c2/lookdev-stage1-r12/seat-*.json + evidence (views/*.png, crop-*.png) first.
+Reference: docs/refs/c2/world/burnt_thatch_closeup.png (middle panel = the burnt-hole target; right = the stones).
+
+Board C2 r12 = 7.33 FAIL (Sol 7.33 / Opus 7.25 / Muse 7.0), up from 7.17. Credited: straw-card roofs read as straw at game
+camera, thatch char mottling, dusk grade, readable fighters. UNANIMOUS largest gap: the ember band around each roof hole is a
+thick TUBE mesh with evenly spaced spikes — at game camera "a glowing thorny vine / centipede / caterpillar", in close-up "a
+segmented rope", sitting ON the thatch with a hard silhouette; the hole is still a cut-out outlined by a decoration, with a flat
+black-maroon interior. (My r12 wording "wide continuous ember band" was meant as a GLOW REGION, not geometry — sorry.)
+  1. BURNT HOLES (the round's priority). DELETE the tube/spike ember geometry entirely. Build the broken edge out of the straw
+     cards themselves: around each hole, cards end at ragged, uneven lengths (frayed/shortened tips, a few curled or drooping
+     cards hanging into the hole, irregular outline — no smooth oval). The burn is a MATERIAL effect on those cards: a
+     noise-broken, irregular-width char mask (2–3 courses deep) going intact straw → blackened char → glowing tips, with an
+     emissive ember gradient (hot orange-yellow only at the exposed tips and in thin cracks, through red into black char;
+     flicker via a cheap uniform). No continuous bright rim — bright embers are broken into pockets. Hole interior: depth, not a
+     void — lit rafter undersides, an inner warm glow on the far roof slope, a little smoke haze (fireLib smoke column per hole).
+     Rafters across holes: broken/jagged ends, charred dark shafts, small glowing fracture faces only (no pale hook caps, no
+     flat red sticks). Acceptance: show me a 2x crop at game camera and a hut-close where NO ONE could call the edge a
+     rope, vine, worm, tube or outline.
+  2. Vary the huts: screens 2/3 repeat nearly identical hut silhouettes with the same oval damage. Per-hut variation: hole
+     count/size/shape, one partly collapsed roof slope (sagging rafters, exposed frame), different remaining roof mass, one hut
+     burned down to its frame.
+  3. FOUNDATION STONES (Muse: "flat dark pancakes, posts floated on discs"; Opus/Sol: blurry noise, weak contact): stones need
+     height (taller than wide for some), split faces with sharp planar breaks and a lighter fresh-break value, gaps between
+     stones, moss low / soot rising, contact AO where they meet the ground and where posts sit (posts must look seated, not on
+     discs). Bake real detail (normal/AO) at a resolution that stays crisp in the 2x crop — no blurry noise.
+  4. Ground: the 2x crop is muddy splotches with repeated dark oval blotches; the foreground is empty in screens 2/3. Break the
+     repeating blotch pattern (no visible tiling), add ash drifts, compacted cart tracks, scattered charred debris (planks,
+     straw clumps, broken pots) in CLUSTERS, and some foreground dressing in the bottom band (dark silhouetted grass/debris that
+     does not cover fighters' feet). Keep the combat lane readable.
+  5. Hut-close: the thatch washes to monochrome red under fire light — keep the straw's own value/hue variation visible near
+     the fire (limit the fire light's saturation or intensity on the roof).
+PERF: r12 GPU must stay ≤ 9.0 ms combat on the ≈1650 Ti column (perfbench before/after; report both). Removing the tube
+geometry should help.
+Blender allowed (2 shared slots). Evidence: same framings as the r12 pack (screens 1-3, hut-close, roof/stone/ground 2x crops)
++ a "board gap → fixed" panel. Use the reference panel; if you want a new concept ref (e.g. a frayed burnt-thatch hole
+close-up), list it in refs_wanted.
+progress: --item lookdev-stage1 --status building --iter 13 → critic at the end. Write "## Wave C2 r13" in your notes.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

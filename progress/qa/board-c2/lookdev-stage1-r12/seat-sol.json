@@ -1,0 +1,40 @@
+{
+ "seat": "sol",
+ "item": "lookdev-stage1",
+ "round": 12,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.33,
+ "blind_tiles": {
+  "A": {
+   "score": 8,
+   "note": "Cohesive village materials, convincing destruction."
+  },
+  "B": {
+   "score": 9,
+   "note": "Rich architectural detail, controlled lighting."
+  },
+  "C": {
+   "score": 7,
+   "note": "Readable dusk battlefield, but repetitive huts and thick segmented roof-hole borders."
+  }
+ },
+ "blind_result": "Ours C below A and B.",
+ "largest_gap": "The burned roof perimeter reads as a raised red segmented tube covered in chips rather than consumed thatch. Replace the tubular border with broken straw courses of uneven depth, feather blackened fibers into intact thatch, confine bright embers to irregular cracks and exposed tips. Fixed = opening reads as missing burned roof material without a continuous sculpted red rim.",
+ "secondary_notes": [
+  "Screens 2/3 repeat nearly identical hut silhouettes and oval roof damage; vary collapse patterns and remaining roof mass.",
+  "Ground broad mottled with sparse thin grass; strengthen ash, compacted earth and debris groupings while keeping the lane clear.",
+  "Stones vary in size/silhouette but faces share noisy shading and weak contact separation."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/lookdev-stage1-r12/views/hut-close.png",
+  "progress/qa/board-c2/lookdev-stage1-r12/crop-hut-roof-2x.png"
+ ]
+}

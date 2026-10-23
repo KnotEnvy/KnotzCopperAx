@@ -1,0 +1,20 @@
+You are the Heroes & Animation team (Claude Fable 5.1, high) on KnotzCopperAx — animation task for the Enemy Art team's Viper
+Maiden. Read docs/notes/_wave-C2.md (rules) first; then src/enemies/types/viper.js (her anim profile / clip set), src/anim/*
+(how enemy clip sets and profiles work — the bosses team just did per-boss clip sets in src/anim/clips/boss_*.js and
+src/enemies/bosses/_stance.js, a useful pattern) and the board verdicts progress/qa/board-c2/enemies-art-3-r5/seat-*.json
+(evidence: fresh/viewer_walk_contact.png, fresh/fight_vipers/sheet.png).
+
+All three seats flagged her LOCOMOTION: she walks like stiff polearm infantry — upright torso, the spear carried rigidly,
+legs-only shuffle, the same idle for all four tiers. DESIGN §4: "Viper Maiden — whip-spear, leaping attacks, backflips
+away; Tyris-style silhouette." Build a viper clip set:
+  - predatory IDLE (weight on the back leg, low crouch, spear held low and coiling, head forward, slight sway);
+  - WALK / stalk and RUN with hip + shoulder counter-rotation, compressed weight-bearing poses, the spear following
+    through (trailing, swinging), a supple serpentine read;
+  - attack wind-ups that load the spear back with a body coil (keep the existing attack timings/hit frames so combat is
+    unchanged — only the poses);
+  - a little per-tier variation (captain more upright/commanding, dusk lower).
+Keep the rig/clip contract (clip names the AI uses, timings, root motion), no gameplay changes. The Enemy Art agent is
+changing the viper's crest/face/capes in parallel (GLB) — coordinate in _coord-C2.md; don't edit their Blender files.
+Verify: viewer walk/idle sheets, a stage-2 fight clip at the game camera (clipcheck), stretch check on the clips.
+Write a "## Wave C2 r6 — viper animation (Fable)" section in docs/notes/enemies-art-3.md. Don't change progress status.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

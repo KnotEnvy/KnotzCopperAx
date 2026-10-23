@@ -1,0 +1,40 @@
+{
+ "seat": "muse",
+ "item": "lookdev-stage1",
+ "round": 12,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 6,
+  "fidelity_to_brief": 8,
+  "innovation": 6
+ },
+ "avg": 7.0,
+ "blind_tiles": {
+  "A": {
+   "score": 5,
+   "note": "Golden Axe pixel art, primitive by modern standards."
+  },
+  "B": {
+   "score": 9,
+   "note": "Modern Trine-style dusk square; polish bar."
+  },
+  "C": {
+   "score": 6,
+   "note": "Coherent dusk composition, straw roofs read, flatter materials and cruder fire/damage."
+  }
+ },
+ "blind_result": "ours (C) above A, below B",
+ "largest_gap": "Burnt-hole edge reads as a glossy inflated segmented tube with thorn spikes; rafters flat red sticks with pale hook caps; interior flat black void. Fixed: narrow irregular char gradient feathering 2-3 courses into blackened curled straw cards with cracked glowing crust (no tube, no spikes), rafters broken/jagged with scorched shafts and small glowing fracture faces, interior inner-roof depth with ember glow and smoke.",
+ "secondary_notes": [
+  "Footing stones read as flat dark pancakes: no split faces, gaps, moss-low/soot-rising gradient or contact AO; posts look floated on discs.",
+  "Ground 2x crop muddy splotches with sparse ember speckle; mid-lane mottling blotchy at game camera.",
+  "Hut-close thatch washes monochrome red under fire light; edge flames thin blades from ember lumps with pale bases."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/lookdev-stage1-r12/views/hut-close.png",
+  "progress/qa/board-c2/lookdev-stage1-r12/crop-stone-cluster-2x.png"
+ ]
+}

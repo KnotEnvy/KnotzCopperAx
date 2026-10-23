@@ -1,0 +1,41 @@
+{
+ "seat": "opus",
+ "item": "lookdev-stage1",
+ "round": 12,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7.5,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.25,
+ "blind_tiles": {
+  "A": {
+   "score": 7,
+   "note": "Classic 16-bit burning village; dated tech."
+  },
+  "B": {
+   "score": 9,
+   "note": "Painterly modern dusk plaza; shipped finish."
+  },
+  "C": {
+   "score": 6.5,
+   "note": "Good dusk palette and fog, readable fighters, but a bare muddy foreground, smeared ground texture and an odd glowing thorny ring on the roof hole reading as an outline."
+  }
+ },
+ "blind_result": "Ours (C) below B (Trine 5) and slightly below A (Golden Axe).",
+ "largest_gap": "The new 'ember band' around each roof hole is a thick tubular mesh with evenly spaced spikes: at game camera a glowing thorny vine/centipede laid on the thatch, in close-up a segmented rope; it sits ON the thatch with a hard silhouette, the hole still a cut-out outlined by a decoration, interior flat black-maroon. Fixed: no tube geometry - make the broken edge out of the straw cards themselves (ragged frayed card ends of uneven length), an emissive ember gradient in the straw material (hot orange-yellow at the tips, through red into 2-3 courses of blackened char) with noise-broken irregular width; hole underside depth (lit rafter undersides, smoke haze, inner glow). Verify no seat would call the edge a rope/vine/worm/outline.",
+ "secondary_notes": [
+  "Rafters in the hole flat-shaded slabs with bracket caps; glowing broken ends not visible; flames separate cards, no smoke column.",
+  "Foundation improved (angular mixed fieldstones, split faces) but blurry noise texture, moss/soot not visible, weak contact AO.",
+  "Ground still soft smeared purple-brown with repeating dark oval blotches; empty foreground in screens 2/3; thatch char mottling credited."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/lookdev-stage1-r12/crop-hut-roof-2x.png",
+  "progress/qa/board-c2/lookdev-stage1-r12/views/hut-close.png",
+  "progress/qa/board-c2/lookdev-stage1-r12/crop-ground-verge-2x.png"
+ ]
+}

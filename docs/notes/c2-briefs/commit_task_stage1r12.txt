@@ -1,0 +1,15 @@
+Commit task (follow /home/knotz2/code/KnotzCopperAx/docs/notes/c2-briefs/committer.md exactly).
+Message file: docs/notes/c2-briefs/commit_c2_stage1r12_fire5.txt
+INCLUDE (git add -A -- these paths only):
+  docs/notes/board-c2-extras
+  docs/notes/c2-briefs
+  docs/notes/c2_tasks.json
+  docs/notes/_coord-C2.md
+  progress/items/lookdev-stage1.json
+  progress/items/shared-fire-library.json
+  progress/qa/board-c2/lookdev-stage1-r12
+  progress/qa/board-c2/shared-fire-library-r5
+EXCLUDE (live builders / boards in progress — do not stage): .gitignore, blender/build_enemy_viper.py,
+  src/enemies/types/viper.js, src/anim/clips/, progress/items/enemies-art-3.json, docs/CHANGELOG_SHARED.md,
+  every other progress/qa/board-c2/* folder.
+No .gitignore changes. Recently-modified check: none needed beyond the exclude list.

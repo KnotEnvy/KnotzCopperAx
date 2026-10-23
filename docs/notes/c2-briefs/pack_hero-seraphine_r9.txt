@@ -1,0 +1,22 @@
+You are a QA runner (Claude Haiku 5.5) building a critic-board EVIDENCE PACK on KnotzCopperAx. Read
+/home/knotz2/code/KnotzCopperAx/docs/notes/_board-C2.md section 1 + "Pack lessons" and docs/notes/_wave-C2.md (resource
+rules) first, and follow them exactly. You never edit src/, blender/, public/, docs/ (except nothing) or progress/items.
+Use N=/home/knotz2/.local/share/fnm/aliases/default/bin/node for every node command; dev server http://127.0.0.1:5190 only.
+Run captures in the FOREGROUND and keep working until pack.json exists. Kill only processes you start.
+
+Item: hero-seraphine   Round: 9   Pack dir: progress/qa/board-c2/hero-seraphine-r9/
+What changed this round (from the builder; context only — capture fresh, never reuse builder images):
+Seraphine's head rebuilt from a CC0 professional base mesh (lidded almond eyes with separate eyeballs, natural lips, slim neck), hair redesigned as swept-back locks into a French plait and a thick braid, sun-disc circlet, red cheek stripe.
+Builder's notes: docs/notes/hero-seraphine.md (latest "Wave C2" section) — use them for exact URLs/scenarios/timings.
+
+Captures to take (fresh, real game, 1600x900; read every report.json: gpu must be the RTX 5070; list page/console errors):
+  1. Select screen (multi-frame capture) and a 2x crop of Seraphine.
+  2. Stage 1 game camera: Seraphine idle + attacking (--warm 8000, --frames 60 --step 33 --sheet --mp4), plus a still.
+  3. The builder's close camera and in-game face views (notes give the scenario/URLs): face front, 3/4 and profile.
+  4. Model-viewer turnaround (front/side/back) if the notes give a viewer URL.
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a crop, not inside a contact sheet in images[]. Take it from a SEPARATE capture/frame, and before writing pack.json compare it (e.g. imgdiff/md5 of the cropped region) against every image in images[]; report the check in notes.
+Then: clipcheck every clip; 2x nearest close-up crops of the regions named; a blind pair
+($N tools/blindpair.mjs --ours <a game-camera frame NOT used elsewhere in the pack, HUD cropped out> --ref refs/modern/smite2_3d-stylized-hero-lineup.jpg --ref refs/golden-axe/ga-arc_select-player.png
+--out progress/qa/board-c2/hero-seraphine-r9/blind) — do NOT open key.json; pack.json per _board-C2.md (≤ 8 images, most
+important first, include blind/blind.png; `what` = what the capture IS, never a judgement).
+End with ONE fenced json block: {"item":"hero-seraphine","round":9,"pack":"<path to pack.json>","images":N,"clips":N,"errors":[".."],"notes":".."}

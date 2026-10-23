@@ -1,0 +1,40 @@
+{
+ "seat": "astra",
+ "item": "shared-fire-library",
+ "round": 5,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 8,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.5,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Crisp layered luminous effects."
+  },
+  "B": {
+   "score": 7,
+   "note": "Convincing warm campfire lighting, but soft flame edges and a busy plume."
+  },
+  "C": {
+   "score": 9,
+   "note": "Clearly authored flame shapes."
+  }
+ },
+ "blind_result": "ours is B, below A (Smite 2) and C (Absolum).",
+ "largest_gap": "The campfire merges into a broad soft yellow base beneath thin orange ribbons, weakening internal depth and silhouette hierarchy. Break the luminous base into distinct overlapping flame roots with dark fuel gaps and smaller bright cores; at game camera the loop should keep readable individual flame volumes instead of a glowing cushion.",
+ "secondary_notes": [
+  "Contact treatment now separates narrow ignition tongues around an exposed victim; the waist-wide apron is gone.",
+  "Roof flames sparse upright strands; darker attachment points but no spreading burn along the rafters.",
+  "Dark curling soot to ~430 ms not clearly readable at sheet scale."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/shared-fire-library-r5/camp-flames-2x.png",
+  "progress/qa/board-c2/shared-fire-library-r5/fire-hit-2x.png"
+ ]
+}

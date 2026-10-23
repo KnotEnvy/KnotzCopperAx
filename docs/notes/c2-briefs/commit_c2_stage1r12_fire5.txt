@@ -1,0 +1,10 @@
+C2: stage-1 r12 board (7.33, up from 7.17) and fire library r5 board (7.33); round-3 pack briefs and board notes
+
+- lookdev-stage1 r12 board: 7.33 FAIL (sol 7.33 / opus 7.25 / muse 7.0). Straw roofs credited; all three seats
+  read the roof-hole ember band as a tube/rope, so r13 replaces it with frayed straw cards and a char/ember material.
+- shared-fire-library r5 board: 7.33 FAIL (astra 7.5 / muse 7.33 / opus 6.83), best yet. The apron is fixed; the
+  hit flame is now too thin and the campfire base reads as a cushion.
+- Pack briefs for round 3 (hitfx, earth, weapons, UI, bosses, Seraphine, marauders, AI), board notes for earth r11,
+  weapons r4, UI r12 and Seraphine r9, the stage-1 r13 brief, and the orchestrator task log.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

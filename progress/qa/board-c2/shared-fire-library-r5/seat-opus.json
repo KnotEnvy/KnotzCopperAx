@@ -1,0 +1,41 @@
+{
+ "seat": "opus",
+ "item": "shared-fire-library",
+ "round": 5,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 8,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.83,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Dense saturated lightning VFX, shipped polish."
+  },
+  "B": {
+   "score": 6,
+   "note": "Warm campfire with a good light pool and non-clipped core, but a small cluster of thin ribbon strands, no smoke column."
+  },
+  "C": {
+   "score": 8,
+   "note": "Bold stylised flame, readable at a glance."
+  }
+ },
+ "blind_result": "Ours (B) below A (Smite 2) and C (Absolum).",
+ "largest_gap": "The magic-fire hit overcorrected: at game camera it is a few thin flame tongues on the victim's forearm plus 1-2 hair-thin red ribbons, nearly invisible in the full-frame sheet, gone by ~165-200 ms, with no dark soot through 495 ms. Fixed: 3-4 staggered CHUNKY ignition tongues (each ~0.2-0.3x torso height, ~0.5-0.6x torso combined, offset to the strike side, dark gaps so the victim reads at +66 ms) that flare visibly at game camera, plus a dark volumetric curling soot puff rising and persisting to ~430 ms.",
+ "secondary_notes": [
+  "Roof fires: a glowing ember ring outlining a burn hole with 2-3 small flames; no spreading fire mass, no smoke column above the cottage.",
+  "Campfire core no longer washes white, better value contrast, but thin strand ribbons with soft edges; reads small; no smoke above the pot.",
+  "Thin red squiggle ribbons in the hit read as noise lines, lacking the yellow-orange core."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/shared-fire-library-r5/seat-opus/hit_zoom.png",
+  "progress/qa/board-c2/shared-fire-library-r5/fire-hit-0-495ms.png",
+  "progress/qa/board-c2/shared-fire-library-r5/roof-stage1/shot.png"
+ ]
+}

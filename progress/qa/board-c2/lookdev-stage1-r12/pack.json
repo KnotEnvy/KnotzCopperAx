@@ -1,0 +1,47 @@
+{
+  "item": "lookdev-stage1",
+  "round": 12,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/lookdev-stage1-r12/views/screen-1.png",
+      "what": "Stage 1, screen 1; 1600×900 game-camera still after 8 s warmup."
+    },
+    {
+      "path": "progress/qa/board-c2/lookdev-stage1-r12/views/screen-2.png",
+      "what": "Stage 1, screen 2; 1600×900 game-camera still after 8 s warmup."
+    },
+    {
+      "path": "progress/qa/board-c2/lookdev-stage1-r12/views/screen-3.png",
+      "what": "Stage 1, screen 3; 1600×900 game-camera still after 8 s warmup."
+    },
+    {
+      "path": "progress/qa/board-c2/lookdev-stage1-r12/views/hut-close.png",
+      "what": "Stage 1 burnt hut close camera; 1600×900 still."
+    },
+    {
+      "path": "progress/qa/board-c2/lookdev-stage1-r12/crop-hut-roof-2x.png",
+      "what": "2× nearest-neighbour crops of the hut roof, burnt opening and thatch."
+    },
+    {
+      "path": "progress/qa/board-c2/lookdev-stage1-r12/crop-ground-verge-2x.png",
+      "what": "2× nearest-neighbour crop of the ground and verge beside the lane."
+    },
+    {
+      "path": "progress/qa/board-c2/lookdev-stage1-r12/crop-stone-cluster-2x.png",
+      "what": "2× nearest-neighbour crop of the hut footing stone cluster."
+    },
+    {
+      "path": "progress/qa/board-c2/lookdev-stage1-r12/blind/blind.png",
+      "what": "Three-tile blind comparison image."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/lookdev-stage1-r12/melee/clip.mp4",
+      "clipcheck": "freeze 0 · spike 10 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "progress/qa/board-c2/lookdev-stage1-r12/blind/key.json"
+}

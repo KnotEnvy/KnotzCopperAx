@@ -4,9 +4,9 @@
   "wave": "C2",
   "status": "critic",
   "iter": 5,
-  "score": 7.17,
+  "score": 7.33,
   "verdict": "FAIL",
-  "gap": "Board C2 r4 (Astra 7.67 / Muse 7.17 / Opus 7.0; flat 7.17; lighting 8, readability 8; NOTE blind tile reused in pack - pack violation): torn directional tongues and exposed victim credited, campfire plume + light strongest. Gap (all 3): the magic-fire contact is one continuous soft yellow mass joined by a horizontal luminous base 'apron' across the victim's waist, ~torso-sized, hiding him ~132 ms; a straight-edged wedge still appears; soot pale thin steam. Needs staggered separated ignition shapes with dark gaps, ~0.5-0.6x torso, offset to the strike side (victim readable by +66 ms), dark curling soot with volume to ~430 ms. Also roof flames isolated upright tufts (want a spreading fire with a continuous ember bed on rafters and rooted dark bases); campfire core washes white, soft at 2x; chromatic aberration fringing muddies fire edges.",
+  "gap": "Board C2 r5 (Astra 7.5 / Muse 7.33 / Opus 6.83; 7.17 -> 7.33; lighting 8, readability 8): fire-hit apron/wedges FIXED, victim visible through the hit. Gaps: the fire hit OVERCORRECTED - thin 6-10 px uniform ribbons with flat fill, nearly invisible at game camera, gone by ~165-200 ms, no dark soot (want 3-4 chunky tapered tongues ~2x wider at root, white-yellow core -> orange -> deep-red edge, offset to strike side, dark curling soot +165-430 ms); campfire = thin strands over a broad pale-yellow cushion base, no smoke above the pot (want separated rooted tongues with dark fuel gaps, smaller bright cores, a smoke column); roof fire = glowing ember ring with sparse upright tufts (want a spreading burn along the rafters with an ember bed and a smoke column); motion spike at 0.23 s in the hit.",
   "note": "Separated strike-side ignition, readable +66ms victim, dark rising soot, amber camp core and dark roof roots. S1/S5 9.19/9.77ms; S3 latest OD2.80, initial3.27 retained.",
   "shots": [
     "progress/shots/shared-fire-library/r5/camp-final/frame_0000.png",
@@ -62,8 +62,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r4 (Astra 7.67 / Muse 7.17 / Opus 7.0; flat 7.17; lighting 8, readability 8; NOTE blind tile reused in pack - pack violation): torn directional tongues and exposed victim credited, campfire plume + light strongest. Gap (all 3): the magic-fire contact is one continuous soft yellow mass joined by a horizontal luminous base 'apron' across the victim's waist, ~torso-sized, hiding him ~132 ms; a straight-edged wedge still appears; soot pale thin steam. Needs staggered separated ignition shapes with dark gaps, ~0.5-0.6x torso, offset to the strike side (victim readable by +66 ms), dark curling soot with volume to ~430 ms. Also roof flames isolated upright tufts (want a spreading fire with a continuous ember bed on rafters and rooted dark bases); campfire core washes white, soft at 2x; chromatic aberration fringing muddies fire edges.",
       "shot": "progress/shots/shared-fire-library/r4/camp-final/frame_0000.png"
+    },
+    {
+      "t": "2026-10-23T11:58:37.362Z",
+      "iter": 5,
+      "score": 7.33,
+      "verdict": "FAIL",
+      "gap": "Board C2 r5 (Astra 7.5 / Muse 7.33 / Opus 6.83; 7.17 -> 7.33; lighting 8, readability 8): fire-hit apron/wedges FIXED, victim visible through the hit. Gaps: the fire hit OVERCORRECTED - thin 6-10 px uniform ribbons with flat fill, nearly invisible at game camera, gone by ~165-200 ms, no dark soot (want 3-4 chunky tapered tongues ~2x wider at root, white-yellow core -> orange -> deep-red edge, offset to strike side, dark curling soot +165-430 ms); campfire = thin strands over a broad pale-yellow cushion base, no smoke above the pot (want separated rooted tongues with dark fuel gaps, smaller bright cores, a smoke column); roof fire = glowing ember ring with sparse upright tufts (want a spreading burn along the rafters with an ember bed and a smoke column); motion spike at 0.23 s in the hit.",
+      "shot": "progress/shots/shared-fire-library/r5/camp-final/frame_0000.png"
     }
   ],
   "created": "2026-10-23T03:32:36.466Z",
-  "updated": "2026-10-23T07:31:18.860Z"
+  "updated": "2026-10-23T11:58:37.362Z"
 }

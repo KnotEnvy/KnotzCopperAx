@@ -1,0 +1,40 @@
+{
+ "seat": "muse",
+ "item": "shared-fire-library",
+ "round": 5,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 8,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 7
+ },
+ "avg": 7.33,
+ "blind_tiles": {
+  "A": {
+   "score": 8,
+   "note": "Smite 2 lightning spectacle."
+  },
+  "B": {
+   "score": 7,
+   "note": "Warm light pool and sparks carry it, but small flame body with thin separated tongues and a pale washed base."
+  },
+  "C": {
+   "score": 8,
+   "note": "Bold chunky readable flame silhouette."
+  }
+ },
+ "blind_result": "ours (B) below A and C",
+ "largest_gap": "Magic-fire contact tongues are thin (~6-10 px) uniform-width ribbons with hard edges, flat yellow fill, no per-tongue core-to-edge ramp, no dark soot. Fixed: each tongue 2x wider at the root tapering to the tip, white-yellow core inside an orange-to-deep-red edge, a dark smoke curl rising +165-430 ms, victim readable through the gaps as now.",
+ "secondary_notes": [
+  "Campfire base wash persists: wide continuous pale-yellow mass with no dark gaps between tongue roots.",
+  "Roof fire isolated upright tufts with gaps along the char rim, no continuous ember bed on rafters.",
+  "fire-hit clipcheck spike at 0.23 s (frame 7) - check for a pop."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/shared-fire-library-r5/fire-hit-2x.png",
+  "progress/qa/board-c2/shared-fire-library-r5/camp-flames-2x.png"
+ ]
+}
