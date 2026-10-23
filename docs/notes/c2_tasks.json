@@ -16,19 +16,15 @@
   "c2-r2-viper": "Opus high enemies-art-3 i6",
   "c2-board-ui-flow-r12-opus": "board seat",
   "c2-r5-stage1": "Astra high lookdev-stage1 i13",
-  "c2-board-vfx-hitfx-r11-opus": "board seat",
-  "c2-board-vfx-hitfx-r11-astra": "board seat",
-  "c2-board-vfx-hitfx-r11-muse": "board seat",
-  "c2-board-enemies-art-1-r7-fable": "board seat",
-  "c2-board-enemies-art-1-r7-sol": "board seat",
-  "c2-board-enemies-art-1-r7-muse": "board seat",
   "c2-refs-round4": "Sol low imagegen: seraphine_hair_circlet, earth_basalt_fracture_closeup, hero_weapon_materials",
   "c2-r5-earth": "Sol high magic-vfx i12 (sculpted basalt, new approach)",
   "c2-r5-weapons": "Fable high hero-weapons i5 (metal materials)",
   "c2-r3-seraphine": "Fable high hero-seraphine i10 (alpha hair cards, new approach)",
   "c2-board-enemies-ai-r11-fable": "board seat",
   "c2-board-enemies-ai-r11-sol": "board seat",
-  "c2-board-enemies-ai-r11-muse": "board seat"
+  "c2-board-enemies-ai-r11-muse": "board seat",
+  "c2-r6-fire-hitfx": "Sol xhigh vfx-hitfx i12 + shared-fire-library i6",
+  "c2-r3-marauder": "Opus high enemies-art-1 i8"
  },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
@@ -140,7 +136,10 @@
   "board-hero-seraphine-r9": "6.0 FAIL (sol 6.5 / muse 6.17 / opus 5.5), up from 5.75: face credited; hair shell -> r10 NEW APPROACH alpha hair cards + sun disc",
   "c2-commit-boards-r4": "COMMITTED 481192c (26 files) earth/weapons/seraphine boards + briefs",
   "c2-pack-enemies-ai-r11": "pack ok (7 img, 2 clips; s2 2P outer-pinned 7/34 disclosed)",
-  "c2-r1-viper-anim": "DONE viper clip set (_viper.js + base/dusk/captain), stretch 0, s2 clip clean; dismounted Wyrm Rider inherits captain set (not captured on S3) -> viper pack after c2-r2-viper"
+  "c2-r1-viper-anim": "DONE viper clip set (_viper.js + base/dusk/captain), stretch 0, s2 clip clean; dismounted Wyrm Rider inherits captain set (not captured on S3) -> viper pack after c2-r2-viper",
+  "board-vfx-hitfx-r11": "6.17 FAIL (astra 6.92 / opus 6.0 / muse 6.0), down: light core flat grey card, no light -> r12 core diagnosis + light = scaled heavy + contact light",
+  "board-enemies-art-1-r7": "7.33 FAIL (sol 7.5 / fable 7.33 / muse 6.5), up: iron chrome-foil mottle, faces under brow, thief grin, violet fur -> r8",
+  "c2-commit-boards-r5": "COMMITTED ab80b2d (18 files); committer swapped trailer to Haiku -> committer.md now says the file trailer overrides session reminders"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached; harness background jobs die at 30 min)",

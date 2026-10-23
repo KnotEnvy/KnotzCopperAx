@@ -1,0 +1,39 @@
+{
+ "seat": "muse",
+ "item": "ui-flow",
+ "round": 12,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 8,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 7
+ },
+ "avg": 7.33,
+ "blind_tiles": {
+  "A": {
+   "score": 4,
+   "note": "Golden Axe"
+  },
+  "B": {
+   "score": 8,
+   "note": "ours: strong layout, heroes slightly stiff/plastic"
+  },
+  "C": {
+   "score": 9,
+   "note": "Absolum"
+  }
+ },
+ "blind_result": "ours above A, below C",
+ "largest_gap": "Select hands still clay tubing at 2x: knuckles swollen balls, phalanges uniform untapered tubes, fingers splay as straight posts with no relaxed curl. Fixed: tapered phalanges with distinct condyle knuckles, keep the joint gaps, curled resting pose with an opposed thumb breaking the spider-leg silhouette.",
+ "secondary_notes": [
+  "Title witchfire flat additive white-green blobs with hard edges.",
+  "Cobra eyes glowing bead dots without modelled sockets at 2x; ribbon tongues.",
+  "Brann's bare skin pale/plastic with weak midtones."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/ui-flow-r12/crops/hand_select_2x.png"
+ ]
+}

@@ -1,0 +1,28 @@
+You are the UI, Flow, Camps & Integration team (Claude Sonnet 5.5, high) on KnotzCopperAx. Item: ui-flow, iter 13.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off"), your notes (docs/notes/ui-flow.md C2 r12) and the board verdicts
+progress/qa/board-c2/ui-flow-r12/seat-*.json + evidence (flow/04_select_ready.png, crops/title_throne_2x.png, flow/11_ranking.png,
+seat-opus/select/brann_2x.png, gorrim_hand_2x.png) first. Refs: docs/refs/c2/world/serpent_throne.png, cobra_head_sculpt.png.
+
+Board C2 r12 = 7.5 FAIL (Sol 7.58 / Opus 7.5 / Muse 7.33), from 7.42 — readability 8 and fidelity 8; craft 7, lighting 7.5,
+juice 7 hold it back. Credited: cool select set, value separation, cobra hoods/sockets/fangs, the light legible ranking page, the
+map (strongest screen). An Opus hands specialist is rebuilding the skeletal hands in parallel (you own lights/set materials in
+src/ui/select3d.js; they own the hand mesh/bake — coordinate on docs/notes/_coord-C2.md). Your fixes, in order:
+  1. SELECT HERO LIGHTING (Opus's largest gap): the new rim is a uniform fresnel halo — every silhouette edge, even edges facing
+     away from any light, gets the same white-blue fringe, so heroes read as pasted cut-out stickers with flat washed modelling.
+     Replace it with a DIRECTIONAL back/side rim from one cool light (one side of each figure lit, the opposite edge dark) plus a
+     key light that leaves a real shadow side on faces and torsos (skin midtones, Brann not pale plastic). Acceptance: a luma
+     profile across Gorrim shows left/right silhouette edges clearly unequal; no bright fringe on the unlit edge in a 2x crop.
+  2. TITLE THRONE: hood scales show a tiled halftone-like repeat (break the tiling / use the sculpt bake); the relic reads as a
+     flat red/teal painted cartoon axe floating diagonally — make it the lit 3D Copper Ax seated/mounted on the throne (copper
+     metal response, not paint); remove the flat green line-art rings on the throne back (carve or drop them); witchfire still
+     reads as flat additive blobs with hard edges — soft layered flame volume.
+  3. Cobra eyes: bead dots — seat them deeper in sockets with the glow falling off into the socket walls; tongues as tapered
+     volumes, fangs less rodlike.
+  4. Select back wall: blue-black procedural cracked noise — replace with authored masonry/cavern rock with real large forms,
+     darker and quieter than the heroes.
+  5. RANKING: fill/balance the empty bottom-left third and the band above the bottom divider (e.g. a small illustrated vignette,
+     run stats, or a game-voice epitaph block) — keep it legible and in the game's voice.
+Run ui-overlap + ui-flow (must stay green, 51/51). Evidence: select both-ready (multi-frame capture, AFTER the hands land if
+possible), 2x hero crops with a luma profile, greyscale value check, title + 2x throne crop, ranking screen, "board gap → fixed"
+panel. progress: --item ui-flow --status building --iter 13 → critic at the end (wait for / coordinate with the hands specialist so
+the board sees both). Write "## Wave C2 r13" in your notes. Do not commit. Kill every process you started. End with the json block.

@@ -1,0 +1,42 @@
+{
+  "item": "ui-flow",
+  "round": 12,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/ui-flow-r12/blind/blind.png",
+      "what": "Blind side-by-side composite of three tiles (letters only): a character-select screen with both players READY, from a separate capture (/?mode=title, progress/tmp/ui_r12/bothready.mjs, 1600x900), and two shipped reference images"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r12/crops/hand_select_2x.png",
+      "what": "2x nearest crop of the select screen (x 600-980, y 330-560 of flow/04_select_ready.png): the centre skeletal hand on the floor, with the 2P character's boots above it; no READY stamp inside the crop"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r12/crops/greyscale_value.png",
+      "what": "Greyscale (luma) copy of the full 1600x900 character-select screen, both READY, from flow/04_select_ready.png (ui-flow.mjs run, after P2 READY)"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r12/crops/title_throne_2x.png",
+      "what": "2x nearest crop of the title Serpent Throne region (x 1070-1450, y 400-640 of flow/01_title.png); title from /?mode=title in the ui-flow.mjs run, PRESS START state"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r12/map5/map_to5.png",
+      "what": "World map at stage 5 (showcase /?mode=showcase&what=ui&id=map&to=5&t=5.5&capture=1), 1600x900, settled; map label reads STAGE 5 THRONE OF COILS"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r12/tally5/tally_stage5.png",
+      "what": "Stage-clear tally for stage 5 (showcase /?mode=showcase&what=ui&id=tally&stage=5&t=6), 1600x900; header reads STAGE 5 STAGE CLEAR with two player rating columns (1P Brann, 2P Seraphine)"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r12/flow/11_ranking.png",
+      "what": "Ranking screen YOUR STRENGTH (left) and CLASS table (right) from the real flow (ui-flow.mjs, GAME OVER to ranking), 1600x900"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r12/crops/map_tortoise_2x.png",
+      "what": "2x nearest crop of the world-map tortoise (x 470-800, y 430-590 of map5/map_to5.png)"
+    }
+  ],
+  "clips": [],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json"
+}

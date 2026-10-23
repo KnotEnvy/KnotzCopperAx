@@ -1,0 +1,11 @@
+Commit task (follow /home/knotz2/code/KnotzCopperAx/docs/notes/c2-briefs/committer.md exactly — including its rule that the
+message file's Co-Authored-By trailer is used UNMODIFIED).
+Message file: docs/notes/c2-briefs/commit_c2_ui12.txt
+INCLUDE (git add -A -- these paths only):
+  docs/notes/c2-briefs
+  docs/notes/c2_tasks.json
+  docs/refs/c2/world/skeletal_hand_cupped.png
+  docs/refs/c2/world/skeletal_hand_cupped.prompt.txt
+  progress/items/ui-flow.json
+  progress/qa/board-c2/ui-flow-r12
+EXCLUDE: everything else (live builders and boards).

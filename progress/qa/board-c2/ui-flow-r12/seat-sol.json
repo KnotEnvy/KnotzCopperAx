@@ -1,0 +1,39 @@
+{
+ "seat": "sol",
+ "item": "ui-flow",
+ "round": 12,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7.5,
+  "readability": 8,
+  "juice_feel": 7.5,
+  "fidelity_to_brief": 8,
+  "innovation": 7.5
+ },
+ "avg": 7.58,
+ "blind_tiles": {
+  "A": {
+   "score": 7.5,
+   "note": "Golden Axe"
+  },
+  "B": {
+   "score": 7,
+   "note": "ours: pale figures, segmented bone props look mechanically assembled"
+  },
+  "C": {
+   "score": 9,
+   "note": "Absolum"
+  }
+ },
+ "blind_result": "ours (B) below A and C",
+ "largest_gap": "Skeletal hands: palm is a mound of rounded stones between wrist and finger bases; thick similar finger segments stand as upright posts. Replace the palm mound with five readable metacarpals running from a compact carpal cluster to distinct knuckles, then taper and progressively curl the phalanges; each hand reads as an articulated skeleton at 1600x900 without the crop.",
+ "secondary_notes": [
+  "Value separation of bone/slate/fire credited; heroes flat skin midtones and conspicuous pale edge lighting.",
+  "Title: cobra hoods + relic visible, but bright circular eyes, rodlike fangs, smooth looping tongues.",
+  "Ranking now readable dark-on-parchment with lower stats; map most cohesive; tally clear."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/ui-flow-r12/crops/hand_select_2x.png"
+ ]
+}

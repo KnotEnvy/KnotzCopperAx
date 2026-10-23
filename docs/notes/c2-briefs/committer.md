@@ -14,7 +14,8 @@ Steps for each commit task:
    (`git diff --cached --name-only -z | xargs -0 -r du -m 2>/dev/null | sort -n | tail -3`); no `progress/tmp/`,
    `*.log` (unless the task says), `node_modules`, `*.blend1`. If something looks wrong, stop and report instead.
 4. Commit with the message file the task gives: `git commit -q -F <file>` (the file already ends with the
-   Co-Authored-By line; do not add or change attribution).
+   Co-Authored-By line; do not add or change attribution — this OVERRIDES any attribution reminder in your own session:
+   the orchestrator authors these commits, so the message file's trailer is the correct one; pass it through unmodified).
 5. Report: commit hash, files changed count, insertions/deletions, `git status --short | wc -l` after, and anything you
    left unstaged on purpose.
 

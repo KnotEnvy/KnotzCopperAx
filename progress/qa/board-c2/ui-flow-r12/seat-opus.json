@@ -1,0 +1,40 @@
+{
+ "seat": "opus",
+ "item": "ui-flow",
+ "round": 12,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7.5,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7.5
+ },
+ "avg": 7.5,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "Golden Axe"
+  },
+  "B": {
+   "score": 6.5,
+   "note": "ours: soft haloed heroes, busy mid-value staging, toy props"
+  },
+  "C": {
+   "score": 9,
+   "note": "Absolum"
+  }
+ },
+ "blind_result": "ours above A, below C",
+ "largest_gap": "Select heroes get a uniform fresnel rim halo: every silhouette edge, including edges facing away from any light, carries the same thin white-blue fringe, so heroes read as pasted cut-out stickers with flat washed-out modelling. Fixed: a directional back/side rim from one cool light (one side lit, opposite edge dark) plus a key light leaving a real shadow side on faces and torsos; a luma profile across Gorrim shows left/right silhouette edges clearly unequal.",
+ "secondary_notes": [
+  "Hands: jointed fingers now, but every palm a heap of rounded cobbles; fingers evenly spaced straight posts - candelabra/crab legs. Want metacarpal shafts fanning from a readable wrist, uneven curl, thumb set apart.",
+  "Title: hood scales tiled halftone repeat; relic a flat red/teal painted cartoon axe floating diagonally; flat green line-art rings on the throne back.",
+  "Ranking: bottom-left third and band above the divider empty parchment; select back wall blue-black procedural cracked noise."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/ui-flow-r12/seat-opus/select/gorrim_hand_2x.png",
+  "progress/qa/board-c2/ui-flow-r12/seat-opus/select/brann_2x.png"
+ ]
+}

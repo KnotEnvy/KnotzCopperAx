@@ -1,0 +1,27 @@
+You are a hands specialist on the Enemy Art team (Claude Opus 5.5, high) on KnotzCopperAx. Item: ui-flow (character-select
+skeletal hands ONLY), iter 13. Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off") and docs/notes/ui-flow.md (your
+"hands" sections r11/r12; builder blender/build_ui_hand_sculpt.py) and the r12 board verdicts
+progress/qa/board-c2/ui-flow-r12/seat-*.json + evidence (crops/hand_select_2x.png, flow/04_select_ready.png,
+seat-opus/select/*.png) first.
+NEW REF (approved, use this one): docs/refs/c2/world/skeletal_hand_cupped.png. NOTE: the older skeletal_hand_select_cam.png
+itself shows a cobble palm and straight finger posts — that is exactly what the board penalises; do NOT follow it for anatomy.
+
+Board C2 r12 (ui-flow 7.5, from 7.42): joint gaps credited. Unanimous hand gap (Sol's + Muse's largest): every PALM is still a
+heap of rounded cobbles between the wrist and the finger bases, and the fingers stand as evenly spaced straight posts
+("candelabra / crab legs / spider legs"); swollen ball knuckles, untapered tube phalanges. Fix the ANATOMY, in order:
+  1. METACARPALS: five long slender separate shafts (≈40–45 % of the hand's length from carpals to knuckles) fanning across
+     the palm with dark gaps between them, as in the new ref. The hero stands ON these shafts (no cobble platform). Replace the
+     cobble heap with a SMALL compact carpal block (8 small interlocking bones) at the heel of the hand above a narrow wrist.
+  2. CURL: fingers curl inward/upward UNEVENLY from the knuckles around the hero (index/middle more, little finger less) —
+     a loosely cupped hand, not posts. Tapered phalanges (waisted shafts, flared ends, narrowing to the tip), distinct but not
+     swollen condyle knuckles, small dark joint gaps kept.
+  3. THUMB set clearly apart on the side, opposed and angled inward.
+  4. Radius + ulna close together and low into the ground (no splay).
+  5. Bone material stays desaturated aged ivory with cavity shading/stains (the UI builder owns lights/set materials in
+     src/ui/select3d.js and is fixing the hero rim light in parallel — coordinate on docs/notes/_coord-C2.md).
+Acceptance: at the default select camera (1600x900, no crop) each hand reads as a cupped skeletal hand holding its hero; a 2x crop
+shows metacarpal shafts, not pebbles. Budget ≤ 35k tris/hand, same node/orientation/scale contract; heroes' feet must sit on the
+new palm (check every hero, 1P and 2P). Blender allowed (2 shared slots). Evidence: select both-ready (multi-frame capture), 2x hand
+crop at the r12 pack framing, side/top views, greyscale, and an r12 vs r13 side-by-side. Report refs_used.
+Write "## Wave C2 r13 — hands (Opus)" in docs/notes/ui-flow.md. Don't change the ui-flow progress status (the UI builder does).
+Do not commit. Kill every process you started. End with the json block from the shared brief.

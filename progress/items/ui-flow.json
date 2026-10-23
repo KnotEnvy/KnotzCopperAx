@@ -2,11 +2,11 @@
   "id": "ui-flow",
   "title": "UI + game flow screens",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 12,
-  "score": 7.42,
+  "score": 7.5,
   "verdict": "FAIL",
-  "gap": "Board C2 r11 (Muse 7.5 / Astra 7.42 / Opus 7.33; flat ~7.45; readability 8, fidelity 8 everywhere): hands now read as hands, ranking cursor fixed, tally voice, map strongest. Gaps: select screen = one saturated terracotta band (bone/floor/wall/plinths merge; hands = clay props; heroes pale/plastic, weak modelling) - want desaturated ivory bone with cavity AO, a dark contact pool, cool rim on heroes, skin midtones; hand anatomy still soft clay tubing (fused finger roots, swollen joints, pebble carpals; fingers straight posts from the default camera, forearm splay like spider legs) - want tapered metacarpals/phalanges with articulated joint gaps and an opposed thumb; title cobras still clip-art (bead eyes without sockets, slab gums, ribbon tongues, no hood flare) + flat graphic witchfire + 60 px sticker relic; ranking still prints the scoring formula, dim/low-legibility page, empty lower half.",
+  "gap": "Board C2 r12 (Sol 7.58 / Opus 7.5 / Muse 7.33; 7.42 -> 7.5): cool set, cobra hoods, ranking page credited. Hands: cobble palm + straight finger posts (ref itself was wrong -> new skeletal_hand_cupped ref); select heroes uniform fresnel halo = stickers; title relic flat cartoon, hood tiling, flat witchfire; ranking empty lower third",
   "note": "r12: cool-lit select set (bone sat 0.44x floor, rim edges, contact pools, wall breakup), title cobras re-sculpted (broad hood + spectacle + bronze rim, socket eyes, gum ridges, tongue down) + bigger relic + soft volumetric witchfire, ranking in game voice + veil/dim wall-clock bug fixed",
   "shots": [
     "progress/shots/ui-flow/c2r12/select/both_ready_a.png",
@@ -92,8 +92,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r11 (Muse 7.5 / Astra 7.42 / Opus 7.33; flat ~7.45; readability 8, fidelity 8 everywhere): hands now read as hands, ranking cursor fixed, tally voice, map strongest. Gaps: select screen = one saturated terracotta band (bone/floor/wall/plinths merge; hands = clay props; heroes pale/plastic, weak modelling) - want desaturated ivory bone with cavity AO, a dark contact pool, cool rim on heroes, skin midtones; hand anatomy still soft clay tubing (fused finger roots, swollen joints, pebble carpals; fingers straight posts from the default camera, forearm splay like spider legs) - want tapered metacarpals/phalanges with articulated joint gaps and an opposed thumb; title cobras still clip-art (bead eyes without sockets, slab gums, ribbon tongues, no hood flare) + flat graphic witchfire + 60 px sticker relic; ranking still prints the scoring formula, dim/low-legibility page, empty lower half.",
       "shot": "progress/shots/ui-flow/c2r11_hands/bothready/both_ready_a.png"
+    },
+    {
+      "t": "2026-10-23T12:14:58.186Z",
+      "iter": 12,
+      "score": 7.5,
+      "verdict": "FAIL",
+      "gap": "Board C2 r12 (Sol 7.58 / Opus 7.5 / Muse 7.33; 7.42 -> 7.5): cool set, cobra hoods, ranking page credited. Hands: cobble palm + straight finger posts (ref itself was wrong -> new skeletal_hand_cupped ref); select heroes uniform fresnel halo = stickers; title relic flat cartoon, hood tiling, flat witchfire; ranking empty lower third",
+      "shot": "progress/shots/ui-flow/c2r12/select/both_ready_a.png"
     }
   ],
   "created": "2026-09-24T12:09:13.233Z",
-  "updated": "2026-10-23T08:48:11.456Z"
+  "updated": "2026-10-23T12:14:58.186Z"
 }

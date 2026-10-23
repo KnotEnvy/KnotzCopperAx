@@ -1,0 +1,11 @@
+C2: UI r12 board (7.5), a corrected skeletal-hand reference, and the r13 UI + hands briefs
+
+- ui-flow r12: 7.5 FAIL (sol 7.58 / opus 7.5 / muse 7.33), up from 7.42. The cool select set, cobra hoods and the
+  ranking page are credited. The hands still have a cobble palm and straight finger posts, and the select heroes carry a
+  uniform rim halo.
+- The old select-camera hand reference shows the same cobble palm the board penalises. A new reference,
+  docs/refs/c2/world/skeletal_hand_cupped.png (GPT-6.1 Sol image generation, reference only), shows long metacarpals
+  and curled fingers.
+- Briefs r4_ui (Sonnet) and r4_ui_hands (Opus); committer brief clarified about keeping the message file's trailer.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
