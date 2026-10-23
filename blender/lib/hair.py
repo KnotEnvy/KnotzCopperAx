@@ -395,6 +395,9 @@ def groom_swept(sculpt, head_c, region_fn, exit_fn, length_fn, n=64, seed=11, wi
     golden = math.pi * (3 - math.sqrt(5))
     cand = []
     N = n * 8
+    # hero-seraphine C1 r6 (additive): clearance may be a (lo, hi) range -> per-clump jitter, so neighbouring clumps
+    # ride at different heights and read as overlapping masses instead of fusing into one smooth shell
+    clear_rng = clearance if isinstance(clearance, (tuple, list)) else None
     for i in range(N):
         z = 1 - 2 * (i + 0.5) / N
         r = math.sqrt(max(0, 1 - z * z))
@@ -412,7 +415,8 @@ def groom_swept(sculpt, head_c, region_fn, exit_fn, length_fn, n=64, seed=11, wi
     ts = np.linspace(0, 1, arc_steps + 1)
     DIRS = np.array([[_slerp(d0, exit_fn(d0), t) for t in ts] for d0 in cand])          # (m, k, 3)
     rr = scalp_radius(sculpt, head_c, DIRS.reshape(-1, 3)).reshape(m, -1)
-    lift = TH[:, None] * clearance + clear_add * ts[None, :] ** 1.5
+    CL = rng.uniform(clear_rng[0], clear_rng[1], size=m) if clear_rng else np.full(m, float(clearance))
+    lift = (TH * CL)[:, None] + clear_add * ts[None, :] ** 1.5
     ARC = head_c + DIRS * (rr + lift)[..., None]
     ARC[:, 0] = head_c + DIRS[:, 0] * (rr[:, 0] + TH * 0.15)[:, None]
     arc_len = np.linalg.norm(np.diff(ARC, axis=1), axis=2).sum(axis=1)

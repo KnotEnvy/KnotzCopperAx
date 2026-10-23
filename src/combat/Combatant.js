@@ -238,6 +238,7 @@ export function reactionStates() {
     knockdown: {
       tags: ['stunned', 'air'],
       enter(a, ev) {
+        a.solid = false; // C2 r1 (heroes-anim, additive): a flying/floored body never shoves a hero who lands on it (Death Stab)
         a.juggle++;
         const kb = ev ? Math.max(ev.knockback, ev.killed ? 3.8 : 3) / a.weight : 3;
         const launch = ev && ev.launch > 0 ? ev.launch : (ev && ev.killed ? 6.5 : 5.2);
@@ -273,11 +274,12 @@ export function reactionStates() {
         }
         return undefined;
       },
-      exit(a) { a.gravityScale = 1; a.bounceWalls = false; },
+      exit(a) { a.gravityScale = 1; a.bounceWalls = false; a.solid = true; },
     },
     down: {
       tags: ['down'],
       enter(a) {
+        a.solid = false; // C2 r1 (heroes-anim, additive): see knockdown — restored on exit (getup) or kept off by 'dead'
         a.downTimer = a.alive ? a.downTicks : 30;
         a.otgTicks = 30;
         a.vel.x *= 0.3;
@@ -288,7 +290,7 @@ export function reactionStates() {
         if (--a.downTimer <= 0) return a.alive ? 'getup' : 'dead';
         return undefined;
       },
-      exit(a) { a.juggle = 0; },
+      exit(a) { a.juggle = 0; a.solid = !!a.alive; },
     },
     /** Held by a thrower (Hero 'clinch'/'throw' states write our position every tick). data: { by } */
     grabbed: {

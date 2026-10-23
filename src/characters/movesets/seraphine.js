@@ -89,7 +89,8 @@ export default {
       // Flying kick: high priority, widest reach of the three dash attacks.
       clash: 'high', startup: 4, active: 9, recovery: 16,
       hits: [{ box: { x: 1.0, y: 0.6, w: 1.9, h: 1.2, d: 0.8 }, damage: 6, hitstun: 22, knockback: 4.6, launch: 4.5, knockdown: true, hitstop: 7, level: 'heavy', shake: 0.22 }],
-      move: [{ from: 0, to: 12, speed: 8.2, vy: 2.5 }, { from: 12, to: 22, speed: 8.2, ease: 'out' }],
+      // C1 r5: vy 2.5 → 4.0 (apex 0.36 m instead of 0.14: the kick leaves the ground visibly; airtime 22 ticks = the active window + 9)
+      move: [{ from: 0, to: 12, speed: 8.2, vy: 4.0 }, { from: 12, to: 22, speed: 8.2, ease: 'out' }],
     },
     jump_attack: {
       air: true, endOnLand: true, landInto: 'land', startup: 3, active: 40, recovery: 0,
@@ -100,9 +101,12 @@ export default {
       hits: [{ from: 3, to: 43, box: { x: 0.8, y: -0.3, w: 1.5, h: 1.45, d: 0.85 }, damage: 8, hitstun: 24, knockback: 4.6, launch: 4, knockdown: true, hitstop: 7, level: 'heavy', otg: true, shake: 0.24 }],
     },
     death_stab: {
+      // C2 r1: hit volume = the sabre TIPS (re-keyed plunge pose: 0.45-0.55 m ahead, ≈ 0.3 m above the feet), active from mf 8 once
+      // both blades have flipped point-down (the old box reached 0.7 m below the feet and connected on the first active
+      // frame with the sabres still raised above her head); forward dive 6.0 m/s, vy -11 (see brann.js).
       air: true, endOnLand: true, landInto: 'land', anim: 'death_stab', animFallback: ['jump_attack'], startup: 6, active: 45, recovery: 0,
-      move: [{ from: 0, to: 6, speed: 1.4, vy: 1.4 }, { from: 6, to: 51, speed: 2.4, vy: -13 }],
-      hits: [{ from: 6, to: 51, box: { x: 0.5, y: -0.7, w: 1.0, h: 1.3, d: 0.7 }, damage: 13, hitstun: 30, knockback: 2.5, launch: 3, knockdown: true, hitstop: 11, level: 'heavy', otg: true, shake: 0.45 }],
+      move: [{ from: 0, to: 6, speed: 1.4, vy: 1.4 }, { from: 6, to: 51, speed: 6.0, vy: -11 }],
+      hits: [{ from: 8, to: 51, box: { x: 0.5, y: 0.16, w: 0.45, h: 0.4, d: 0.7 }, damage: 13, hitstun: 30, knockback: 0.4, launch: 1.2, knockdown: true, hitstop: 11, level: 'heavy', otg: true, shake: 0.45 }],
     },
     back_attack: {
       anim: 'back_attack', animFallback: ['heavy'], startup: 3, active: 5, recovery: 14,

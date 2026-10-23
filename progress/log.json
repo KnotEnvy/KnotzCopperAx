@@ -1,5 +1,13 @@
 [
   {
+    "t": "2026-10-21T04:32:54.215Z",
+    "msg": "Wave C1 stop point (2026-10-21): builders done; last boards: anim r5 6.08, enemies-ai r10 6.58, enemies-art-1 r5 6.67, enemies-art-3 r4 6.67; ui-flow r9 board pending. Renderer black-frame NaN sources fixed (HitFlash, ShapeFx, stage-5 floor)."
+  },
+  {
+    "t": "2026-10-20T19:45:15.964Z",
+    "msg": "Wave C1 started: 7 area teams (Fable, Opus, GPT-6 Astra, GPT-6.1 Sol, Gemini 4 Argon, Sonnet, Opus xhigh perf)"
+  },
+  {
     "t": "2026-09-30T13:04:11.297Z",
     "msg": "Resumed: builders now Sonnet 5.5 xHigh, critics Opus 5.5; 2 waves then rest+clean; up to 6 agents; 1 Blender. Pruned progress/ (freed 16.7 GB). Wave B24 (1 of 2) launched."
   },

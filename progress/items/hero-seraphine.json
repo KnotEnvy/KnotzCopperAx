@@ -3,12 +3,16 @@
   "title": "Hero: Seraphine Vey (Blender)",
   "wave": "B",
   "status": "critic",
-  "iter": 4,
-  "score": 5.8,
+  "iter": 7,
+  "score": 5.75,
   "verdict": "FAIL",
-  "gap": "Face and hair appeal: faceted low-res face (hard jaw facets, puffy lips, small squinting asymmetric eyes) under a lumpy melted-clay hair cap with torn dangling flaps and noisy dotted texture; rebuild the hair as clean stylised clump shapes (swept crown, readable part, braid root) and resculpt the face planes (larger clear eyes, defined cheekbones and jaw, thinner shaped lips)",
-  "note": "r2 release#4: sealed geometry (geom QA 0 boundary/non-manifold), UV folds fixed, face eyes w/ iris+lids (no pits), skinCheck 0 walk/light_1",
+  "gap": "Board C1 r6 (Astra 6.17 / Muse 5.83 / Opus 4.83); r7 cleanup reverted the face/neck regression and fixed the white rim outline. GLB over triangle budget (31860 > 30000) - rebuild with --hair-tris 7100. C2: new approach for hero heads/hair (reference-driven sculpt or base mesh, alpha hair cards).",
+  "note": "r7 cleanup: jowl/neck regression undone (cord tops buried, neck core 52/38, thin under-chin pad), cut-paper rims = actor edge shader now fades <4 m (shared fix, Brann/Gorrim too), braid root buried; 31860 tris (budget FAIL inherited from r6, fix --hair-tris 7100)",
   "shots": [
+    "progress/shots/hero-seraphine/c1/rel4/face_35/shot.png",
+    "progress/shots/hero-seraphine/c1/rel3/face_35/shot.png",
+    "progress/qa/board-c1/hero-seraphine-r5/face_34/shot.png",
+    "progress/shots/hero-seraphine/c1/rel2/v_face34/shot.png",
     "progress/shots/critic/hero-seraphine-r4/v_34/shot.png",
     "progress/shots/hero-seraphine/r4/v_face/shot.png",
     "progress/shots/critic/hero-seraphine-r3/v_34/shot.png",
@@ -55,8 +59,24 @@
       "verdict": "FAIL",
       "gap": "Face and hair appeal: faceted low-res face (hard jaw facets, puffy lips, small squinting asymmetric eyes) under a lumpy melted-clay hair cap with torn dangling flaps and noisy dotted texture; rebuild the hair as clean stylised clump shapes (swept crown, readable part, braid root) and resculpt the face planes (larger clear eyes, defined cheekbones and jaw, thinner shaped lips)",
       "shot": "progress/shots/critic/hero-seraphine-r4/v_34/shot.png"
+    },
+    {
+      "t": "2026-10-20T21:39:52.544Z",
+      "iter": 5,
+      "score": 5.67,
+      "verdict": "FAIL",
+      "gap": "Board r5 (Opus 5.5 / Astra 6.33 / Argon 5.17): eyes now large and clear, lips thinner, braid root reads — but the hair is still a glossy rigid helmet/swim cap: thin single-layer flaps with bright white cut edges, a dark crevice across the crown, speckled noise, a hard edge above a bald-looking nape. Needs thick overlapping rounded clump masses, hairline blending into the scalp at temples/nape, braid growing out of the mass, soft anisotropic sheen. Also: the neck reads as two tube-like cords in a V (all three seats) and the light attacks stay stiffly upright.",
+      "shot": "progress/qa/board-c1/hero-seraphine-r5/face_34/shot.png"
+    },
+    {
+      "t": "2026-10-21T04:32:54.190Z",
+      "iter": 7,
+      "score": 5.75,
+      "verdict": "FAIL",
+      "gap": "Board C1 r6 (Astra 6.17 / Muse 5.83 / Opus 4.83); r7 cleanup reverted the face/neck regression and fixed the white rim outline. GLB over triangle budget (31860 > 30000) - rebuild with --hair-tris 7100. C2: new approach for hero heads/hair (reference-driven sculpt or base mesh, alpha hair cards).",
+      "shot": "progress/shots/hero-seraphine/c1/rel4/face_35/shot.png"
     }
   ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-09-28T21:28:04.624Z"
+  "updated": "2026-10-21T04:32:54.190Z"
 }

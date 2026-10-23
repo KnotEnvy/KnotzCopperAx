@@ -104,9 +104,14 @@ export default {
     },
     death_stab: {
       // Dash → jump → Light near the apex: hang, then plunge blade-first. Huge damage, OTG.
+      // C2 r1: the hit volume is the BLADE TIP (measured in the plunge pose: 0.55 m ahead, 0.31 m above the feet), active
+      // only once the blade has flipped down (mf 9), so the stab lands when the point is in the foe's head/shoulders
+      // (a lying foe: the hero is ~0.3 m off the floor) instead of 0.7 m below the feet on the first active frame; the
+      // plunge is a forward DIVE (5.6 m/s, vy -11) so he comes down on the foe; the stab PINS the body (knockback 2.5 → 0.4,
+      // launch 3 → 1.2: a jolt, not a swat) so it stays under him and he lands on it.
       air: true, endOnLand: true, landInto: 'land', anim: 'death_stab', animFallback: ['jump_attack'], startup: 7, active: 45, recovery: 0,
-      move: [{ from: 0, to: 7, speed: 1.2, vy: 1.2 }, { from: 7, to: 52, speed: 2.2, vy: -13 }],
-      hits: [{ from: 7, to: 52, box: { x: 0.55, y: -0.7, w: 1.0, h: 1.3, d: 0.7 }, damage: 16, hitstun: 30, knockback: 2.5, launch: 3, knockdown: true, hitstop: 12, level: 'heavy', otg: true, shake: 0.5 }],
+      move: [{ from: 0, to: 7, speed: 1.2, vy: 1.2 }, { from: 7, to: 52, speed: 5.6, vy: -11 }],
+      hits: [{ from: 9, to: 52, box: { x: 0.55, y: 0.16, w: 0.4, h: 0.4, d: 0.7 }, damage: 16, hitstun: 30, knockback: 0.4, launch: 1.2, knockdown: true, hitstop: 12, level: 'heavy', otg: true, shake: 0.5 }],
     },
     back_attack: {
       // Light+Jump: overhead swirl behind (always knocks down).

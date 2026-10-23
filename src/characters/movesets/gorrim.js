@@ -99,9 +99,12 @@ export default {
       hits: [{ from: 4, to: 44, box: { x: 0.8, y: -0.4, w: 1.6, h: 1.4, d: 0.9 }, damage: 11, hitstun: 26, knockback: 5.4, launch: 4, knockdown: true, hitstop: 10, level: 'heavy', otg: true, shake: 0.35 }],
     },
     death_stab: {
+      // C2 r1: hit volume = the axe's top SPIKE (plunge pose: 0.55 m ahead, 0.17 m above the feet), active from mf 10 once
+      // the axe is reversed point-down (the old box reached 0.6 m below the feet and hit on the first active frame);
+      // forward dive 5.0 m/s, vy -11 (see brann.js).
       air: true, endOnLand: true, landInto: 'land', anim: 'death_stab', animFallback: ['jump_attack'], startup: 8, active: 45, recovery: 0,
-      move: [{ from: 0, to: 8, speed: 1.0, vy: 1.0 }, { from: 8, to: 53, speed: 1.8, vy: -14 }],
-      hits: [{ from: 8, to: 53, box: { x: 0.5, y: -0.6, w: 1.2, h: 1.2, d: 0.75 }, damage: 18, hitstun: 30, knockback: 3, launch: 3, knockdown: true, hitstop: 13, level: 'heavy', otg: true, shake: 0.55 }],
+      move: [{ from: 0, to: 8, speed: 1.0, vy: 1.0 }, { from: 8, to: 53, speed: 5.0, vy: -11 }],
+      hits: [{ from: 10, to: 53, box: { x: 0.55, y: 0.02, w: 0.4, h: 0.4, d: 0.75 }, damage: 18, hitstun: 30, knockback: 0.5, launch: 1.2, knockdown: true, hitstop: 13, level: 'heavy', otg: true, shake: 0.55 }],
     },
     back_attack: {
       // Long invulnerable backward roll-stab.

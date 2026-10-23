@@ -405,3 +405,164 @@
 - ai_entry: first entrant 0.17-0.62 s; SECOND foe 2.20/2.33/2.33 s (r7b 4.3/9.4/4.6) — fixed. spc_crowd pairS08 1/52 minPairS .63; spc_coop pairS08 6/87, pairS06 2, minPairS 0.11 (worse). ai_depth crowd 119 px/oneRow 9.6%/rows 2.19 (good); coop 78 px/oneRow 26.8%/rows 1.54 (still one band). bal crowd 10.5 hits/57 dmg per hero-min but only 12 attack starts (knight 1, skeleton 1); coop 10.5/65 (marauder 18 of 26 starts).
 - Blind progress/compare/enemies-ai-r8c (crowd frame_0030 vs SoR4 night-bridge, Towerborne spin, RoDA tavern): ours (C) 6 below SoR4 9, Towerborne 8, RoDA 7.
 - GAP: co-op depth collapse (see progress page).
+
+## Wave C1 r9 (2026-10-20, Claude Opus successor; Gemini agent hit quota before any change)
+Gap (critic r8): co-op collapses onto one depth band (dep coop 78 px / oneRow 27 % / rows 1.54), waiters parked at the frame edge.
+### What changed (src/ai/CrowdDirector.js, src/ai/_kit.js; every piece has an A/B flag on game.ai.director)
+- SHARED FREE ROWS `freeRows()` (flag `rowsV8` restores r8): the two waiting rows are the depths farthest from EVERY hero row
+  (max-min over the band, 0.1 m grid); if nothing clears all hero rows by 1.6 m (co-op heroes spanning the band) both rows go to the
+  band edges (an edge row never bridges two bands); hysteresis keeps current rows while they clear the heroes within 0.6 m of the new
+  picks (`noRowKeep`); slew 0.4 m/assign. Instrumented: in co-op 91–97 % of samples had a waiting row < 1.5 m from the OTHER hero's row.
+- Row balance counts waiters of BOTH heroes near a row's depth (`noGlobalRows`); a waiter's depth walk in the slot cost ×0.6 (was ×1.3,
+  `rowZW`) so the free row 4 m away is reachable.
+- DEPTH-AWARE LANE PACKING (`noDepthPack`): one screen-x packing per depth group (rows ≥ ZVIS apart); the full-screen fallback pad is
+  +1.0 m INSIDE the frame (was −0.6 m = off-screen), final clamp 1.0 m inside; a waiter whose own side of a hero band has no room in the
+  frame waits on the other side (hero near the frame edge — critic's "waiters parked at the left frame edge").
+- Kit (`v8Kit`, finer `v8Walk` / `v8Clamp` / `noOutWalk` / `noRowRush` / `noHoldZ` / `outDelay` / `outSpeed`): waiting goal clamped 1.0 m
+  inside the frame; a waiter off-frame never holds on the clear-path gate (it walks in at 1.35); held waiters still step in depth onto
+  their row; off-row waiters walk 1.0; steer() keeps waiters on their row (z push ×0.35, `v8Steer`).
+- tools/scenarios/ai_depth.mjs: + waiters (screen x of every standing waiter incl. off-screen; out / edge / parkedOut / why), perHero,
+  onScreen composition, rowAdh (row discipline, rowHeroGap), snaps every 100 ticks.
+### Commands
+- depth / spacing / balance (800x450 probes; py normalised to 900):
+  `AI_SECONDS=40 AI_SEED=<s> AI_NOSHOT=1 AI_FLAGS='<json>' node tools/capture.mjs --url "/?mode=showcase&what=ai&id=<coop|crowd>" --size 800x450 --scenario tools/scenarios/ai_<depth|spacing|balance>.mjs --out progress/shots/enemies-ai/c1r9/<scen>_<tag>_<seed>_<id>`
+  r8 control = `AI_FLAGS='{"rowsV8":true,"noDepthPack":true,"noGlobalRows":true,"v8Kit":true}'` (runs at the same time as the new code:
+  other teams' anim/magic/stage edits moved the baseline during the wave — r8 code at 17:55 measured crowd 119/9.6 %/2.19, the same
+  flags 1 h later 94.5/13.9 %/1.59).
+- entry: `AI_SECONDS=60 node tools/capture.mjs --url "/?mode=stage&stage=1&p1=brann&bot=1" --size 800x450 --scenario tools/scenarios/ai_entry.mjs --out progress/shots/enemies-ai/c1r9/entry_<new|r8>`
+- evidence (1600x900): `node tools/capture.mjs --url "/?mode=showcase&what=ai&id=coop" --warm 8000 --frames 60 --step 33 --sheet --mp4 --keep-frames --out progress/shots/enemies-ai/c1r9/coop`
+  (+ `tools/clipcheck.mjs` → freeze/spike/flash/blank 0); `--url "/?mode=showcase&what=ai&id=crowd&p2=seraphine"` same flags → c1r9/coop_crowd;
+  `... id=crowd&p2=seraphine --warm 5000 --frames 12 --step 100 --sheet --keep-frames` → c1r9/coop_still; `... id=crowd --warm 9000` → c1r9/crowd_still/shot.png.
+### Results
+| probe | r8 (same-time control) | C1 r9 final |
+|---|---|---|
+| depth coop spread / oneRow / rows | 88.0 px / 22.2 % / 1.65 (3 seeds) | 107 px / 9.4 % / 1.76 (2 seeds: 95/16.8 %/1.64, 119.5/2.0 %/1.88); pre-edge-flip 3 seeds 112/4 %/1.80, 80 s 3 seeds 107/2.1 %/1.70 |
+| co-op waiters off-frame (all / parked) | 36 % / most held off-screen (hold 110 of 179 off samples) | 9–13 % / **0** (all walking back in after knockbacks) |
+| depth crowd (solo) | 94.5 px / 13.9 % / 1.59 | 116 px / 4.4 % / 1.89 (seed 12345) |
+| spacing coop pairS08 | 22/290 contact frames (7.6 %) | 28/206 (13.6 %) — WORSE (see below) |
+| spacing crowd pairS08 | 0/117 | 8/85 (pre-edge-flip) — WORSE |
+| balance crowd hits/dmg per hero-min | 12 / 51 | 12 / 61.5 (fair: target 6–16 / 20–70) |
+| balance coop per hero-min | 9 / 45 | 11.3 / 52.7 (fair) |
+| entry first entrant / wave lats | 0.62 s / .62 .33 3.18 never | 0.62 s / .62 4.45 .53 (4.45: bot's earth spell knocked both arrivals down 0.9 s after entry; partner thrown) |
+- Spacing bisect (coop pairS08, 3 seeds each): all-new 34/320 · kit reverted (waiters may park off-screen) 5/260 · no depth packing 59/316 ·
+  r8 rows 29/340 · v8Walk 8/306 BUT 27–32 % of waiter samples parked off-frame and coop oneRow 33–49 %. The r8 spacing number partly
+  comes from keeping a third of the waiters off-screen (an off-screen body can't overlap anyone); depth packing itself helps spacing a lot.
+- rows target ≥ 2.2 not met: in co-op the two bot heroes usually stand 1.5–3 m apart in depth on a ~4.7 m band, so a third band ≥ 1.5 m
+  from both hero rows rarely exists; row discipline is ~45–60 % (waiters within 0.5 m of their row; the rest walking after knockbacks).
+### Looked at (views)
+- coop/sheet + frame_0045 (first build): two bands, hero 2 near the left edge with outer foes half cut off → edge-side flip added.
+- coop/sheet (final): fewer edge-clipped bodies; later tiles 4–5 foes mostly mid-band; hero 2's column shared by the iron marauder (frame 8).
+- crowd_still/shot.png: 5 foes in frame on two bands (knight/violet/skeleton/viper back, rust marauder striking front); hero findable.
+- coop_crowd + coop_still: ≤ 5 foes on screen at once (2P camera frames two far-apart heroes; foes get knocked out / killed) — the
+  "≥ 6 foes on screen" still was NOT obtained. coop_crowd frame_0050: renderer glitch, left 84 % of the frame black for one frame
+  (clipcheck flash at 1.65 s) → reported on the coord board (not AI).
+
+## Wave C1 r10 (2026-10-20/21, Claude Opus — Combat, AI & Bosses)
+Board r9 (Muse 6.5 / Astra 6.67 / Fable 6.17): foes fuse on co-op contact frames although no two stand < 1 m apart in the world
+(they line up along the camera's view ray); co-op hero pinned at the frame edge with its fight piled on the outer, clipped side;
+waiters half-clipped on the frame border; one marauder idle 12.9 s in view; thief interactions unproven.
+### Diagnosis (new probe fields, see below)
+- r9 waiters walked across their hero ~600–750 times per 60 s co-op run (hero walks past a waiter → it walked back through him).
+- r9's depth-grouped packing shrank a hero's keep-out band to 1.2 m for waiters on far rows → waiter goals at 1.2–1.7 m, exactly where
+  struck foes reel (1.0–2.2 m). Held waiters ("path blocked") stood wherever they were, incl. inside another hero's strike column.
+- rig.visibleRange() is a flat estimate ~1 m too wide on the back rows: the AI thought waiters were in frame while their feet were
+  off-screen. The co-op camera frames both bots (6–9 m apart in a 14.3 m frame), so each hero is often ~1 m from an edge.
+- The contact probe counts every foe within ±4 m x / ±2 m depth of the hero: near a fight depth separation counts for nothing;
+  away from it (and for the depth probe's |dy| < 55 px test) ≥ ~2 m of depth does separate two bodies.
+### What changed (all r10 code has A/B flags on game.ai.director; r9 behaviour = `{"v9Pack":true,"v9Hold":true,"v9Cross":true,"v9Side":true,"v9View":true,"waitX":2.0}`)
+- src/ai/CrowdDirector.js
+  - SCREEN SLOT RESERVATION `place()` (replaces the waiting-lane packing; `v9Pack`): in perspective-true screen x, heroes reserve
+    ±waitX, busy bodies (attackers, swingers, reeling foes where they will slide in 0.35 s / knocked-down foes 0.9 s, lying foes
+    +0.8 m) reserve ±0.9 m. A reservation blocks a waiter if it is within DZ_SEP 2.2 m of depth of the waiter (now or at its row)
+    OR both share one hero's contact box (BOX 4.3 × 2.1 m). Waiters (inner first) take the point of a free gap nearest their slot
+    goal inside the frame (feet ≥ EDGE_IN 1.0 m inside), on their own side of every hero, with a cost for walking past bodies;
+    if their row has no room, the other waiting row ("pick another row"). Runs every 5 ticks (heroes keep moving), not 15.
+  - `freeSpot()` + kit: a waiter walks toward its goal only inside the gap between its nearest screen neighbours (bodies over the
+    depth span it walks through; heroes as a soft band), steps clear sideways first when a neighbour closes in; the r6 "hold"
+    is off (`v9Hold`).
+  - No-cross: crossCost 2.2 → 9 in co-op; a passed waiter adopts the side it stands on (kit); going round = depth first, 2.5 m off
+    the hero's row (`v9Cross`). Solo (`round()`, one hero): side changes allowed at crossCost 3.5 as a depth detour so the crowd
+    splits over both flanks (waiters on the minority side 10 % → 34 %).
+  - attackSide (`v9Side`): a foe the hero is hitting (reeling/blocking next to him) owns that flank; a hero whose outer strike spot
+    is < 1 m inside the frame is fought from the inner flank (attacker goes round), else the attacker waits.
+  - WAITX 2.0 → 3.2 (co-op), WAITX_SOLO 2.4 (A/B co-op contact pairs: 2.0/2.6/3.2/3.6 → 6.9/6.2/5.0/8.4 %).
+- src/ai/_kit.js: viewRange() from the real camera projection of the floor at depth z (cached per tick; `v9View`); free walk,
+  no-cross flip, depth-first detours. thief.js untouched (camp guard intact).
+- tools/scenarios: ai_spacing (+pCat fused-pair categories, onset attribution "who moved into whom", pDet, geo, dstats),
+  ai_depth (+fusedUp = standing foes only, fDet), ai_balance (+AI_FLAGS, AI_NOSHOT, AI_THIEF='10,30' drops a thief next to hero 1).
+### Commands (800x450 probes, 60 s; dirs progress/shots/enemies-ai/c1r10/probe/)
+- `AI_SECONDS=60 AI_SEED=<s> AI_NOSHOT=1 AI_FLAGS='<json|empty>' node tools/capture.mjs --url "/?mode=showcase&what=ai&id=<coop|crowd>" --size 800x450 --scenario tools/scenarios/ai_<spacing|depth>.mjs --out .../probe/<scen>_<tag>_<id>_<seed>`
+  seeds 12345 7 99 2024 (+1 2 3 4 for the 8-seed spacing sets `spacing_s8_<tag>_coop_*`). Tags: r10d = final code, r10c = final
+  co-op code (solo before the 2.4 m / round change), r9c = r9 behaviour via the flags above, same harness and time.
+- balance: `AI_SECONDS=60 AI_NOSHOT=1 AI_THIEF=10,30 node tools/capture.mjs --url "/?mode=showcase&what=ai&id=<crowd|coop>" --size 800x450 --scenario tools/scenarios/ai_balance.mjs --out .../probe/balance_r10d_<id>`
+- entry: `AI_SECONDS=60 node tools/capture.mjs --url "/?mode=stage&stage=1&p1=brann&bot=1" --size 800x450 --scenario tools/scenarios/ai_entry.mjs --out .../probe/entry_r10d`
+- evidence 1600x900: `--url "/?mode=showcase&what=ai&id=coop" --warm 8000 --frames 60 --step 33 --sheet --mp4 --keep-frames --out progress/shots/enemies-ai/c1r10/coop`
+  (+ `id=crowd&p2=seraphine` same → c1r10/coop_crowd; `id=crowd&p2=seraphine --warm 5000 --frames 12 --step 100 --sheet --keep-frames` → c1r10/coop_still;
+  `id=crowd --warm 9000` same → c1r10/crowd_still); `node tools/clipcheck.mjs` on coop + coop_crowd: freeze/spike/flash/blank 0/0/0/0 both.
+  All captures: RTX 5070, pageErrors 0, consoleErrors 0.
+- NOISE: the probes are not deterministic run to run (same code + seed: co-op pairS08 4.0 % vs 10.8 % on seed 12345). Single-seed
+  numbers swing ±4 points; pooled numbers below are what to trust.
+### Results
+| probe (60 s) | r9 behaviour, same harness (r9c) | C1 r10 final |
+|---|---|---|
+| co-op contact pairs pairS08 | 8.3 % (113/1368, 8 seeds) | 6.8 % pooled (154/2251, 16 runs); seed 12345: 4.0 % (r10d) / 10.8 % (r10c run); seed 7: 3.8 / 2.9 / 3.8 % |
+| co-op minPairS | 0.01 | 0.04–0.35 per run (min over all runs 0.04) — target 0.6 NOT met |
+| co-op depth fused (all / standing only) | 25.7 % / 12.6 % | 18.4 / 11.7 % (r10d), 14.6 / 7.7 % (r10c); seed 12345 25 %, seed 7 16.3 % |
+| co-op rows / per-hero rows / spread | 1.76 / 1.56 / 101 px | 1.62–1.78 / 1.61–1.68 / 97–106 px (per-hero target 2 NOT met) |
+| co-op waiters off-frame / parkedOut / edge | 6.0 % / 0 / 10.1 % | 4.6–6.4 % / ≤ 1.1 % (walking) / 9–12 % |
+| solo contact pairs / minPairS | (r9 board 40 s: n/a) | 2.3 % (6/262) / 0.47 (seeds 12345 1.5 %, 7 2.9 %) |
+| solo depth fused (all / standing) | 28.2 % / 19.9 % | 15.0 % / 8.2 %; rows 1.69 → 1.85, spread 98 → 110 px, edge 5.1 → 3.5 %, off 1.5 % |
+| balance per hero-min (hits / dmg) | board r9: 13.5 / 61.5 solo, 10.5 / 43 co-op | 11 / 64.5 solo, 10.5 / 51.9 co-op (target 6–16 / 20–70) |
+| entry (stage 1 bot) first entrant / waves / worst visible idle before 1st swing | 0.62 s / .62 4.45 .53 / 12.9 s | 0.62 s / .62 .32 .63 (r10c: .62 .32 .17 .23) / 2.7 s |
+| thief | 0 spills | co-op 6 spills (thief dropped next to the bots at 10 s / 30 s; frames balance_r10d_coop/thief*.png); solo 0 spills, 3 escapes |
+- Bisect / A/B (co-op, 8 seeds unless noted): stand-off 2.0/2.6/3.2/3.6 → 6.9/6.2/5.0/8.4 %; lying-body pad 0.4/0.8/1.2 → 5.1/4.8/8.2 %
+  with co-op fused 19.1/16.1/17.6 %; freeR 1.0 + laneGap 1.1 → 7.5 % (worse); solo going-round off / crossCost 2.6 / 3.5 → fused
+  20.9 / 23.2 / 14.6 %, pairs 10.1 / 1.3 / 2.2 %.
+- Remaining co-op fused contact pairs (r10d, 8 seeds): struck foe + moving waiter 26, waiter + waiter 18, attacker + struck foe 13 —
+  transient (knockbacks into a waiter, waiters stepping clear), not parked overlaps.
+### Looked at (views)
+- coop/sheet + frame_0025: 9 bodies in distinct columns across the screen, fight in the middle; the first 3 tiles (spawn crush at
+  t≈8 s) still show 4 bodies tight round Seraphine on the left.
+- look1 (mid-round, before the frame-room rule): hero 2 pinned at the left edge with 3 foes on her clipped outer side, empty middle
+  → frame-room attackSide added.
+- crowd_still/frame_0007: hero right, viper striking, waiters on three depth bands (knight front, skeleton mid, 2 marauders back),
+  all readable — but all on the hero's left; a skeleton/rust marauder pair partly overlaps in depth.
+- coop_still (deterministic, same as r9 pack): Seraphine + her striking marauder share a column (hero–attacker, by design);
+  right group skeleton / Brann / marauder separated. coop_crowd: 2–4 foes left on screen (KOs), separated, lying bodies.
+
+## Wave C2 r1 (pre-commit fix, 2026-10-22, Claude Opus — Combat, AI & Bosses): ogre hurtbox vs the C1 r3 head
+Problem: the standing hurtbox is `height × 0.95` (Actor.js). Ogre `height` 2.75 → hurtbox top 2.61 m, but since the C1 r3
+head rebuild the crown sits at ~3.05 m+ — jump attacks / magic visibly crossed the head without a hit. The Brute Brothers
+had the same gap (gor 2.95 vs ~3.3, mog 2.85 vs ~3.12).
+How `height` is used (why it was NOT just raised): GLBs are never scaled from it (AssetLoader only applies manifest
+`scale`; `height` sizes the placeholder rig only; `_Boss.js` scales true bosses, not these). But it also drives the lying
+hurtbox length/offset, roll pivot, hit-spark/chest/head spell anchors (0.6/0.9 × H), telegraph sparkle, elite name tag,
+rise-from-ground offset, boss camera/occluder tops, showcase framing, thrown-body bowling — and it is an art-owned field.
+Fix (minimal, gameplay-only):
+- `src/enemies/Enemy.js`: new optional def field **`hurtHeight`** → `this.hurt.h` (standing hurtbox only; lying/bones
+  boxes, anchors and visuals unchanged). Documented in the `spawnEnemy.js` type contract.
+- `src/enemies/types/ogre.js`: `hurtHeight` 3.05 (base/green), red 3.1, silver 3.15. `height` stays 2.75.
+- `src/enemies/types/boss_brute.js` (spreads ogre, so needs its own): 3.25 (base + gor), mog 3.1.
+Verified in stage mode (RTX 5070, pageErrors 0, consoleErrors 0, game errors []) — new probe `tools/scenarios/ogre_hurt.mjs`
+(hurtbox top vs. skinned-mesh top measured from the posed vertices, + a head-height jump attack: Brann dropped from 3.6 m in
+front of the frozen foe presses light; logs his hitbox bottom at the first registered hit):
+| body | hurt top before → after | idle mesh top | head bone | 1st jump-attack hit, hitbox bottom before → after |
+|---|---|---|---|---|
+| ogre green | 2.613 → 3.05 | 3.057 | 2.50 | 2.608 → 3.030 |
+| ogre red | 2.613 → 3.10 | 3.106 | 2.50 | 2.608 → 3.079 |
+| ogre silver | 2.613 → 3.15 | 3.184 | 2.52 | 2.608 → 3.122 |
+| brute gor | 2.945 → 3.25 | 3.325 (3.278 walking, in the boss fight) | 2.70 | 2.914 → 3.158 (drop-limited) |
+| brute mog | 2.850 → 3.10 | 3.123 | 2.61 | 2.847 → 3.079 |
+(before = the same probe on the unchanged code; hits only registered once the hitbox had sunk below the shoulders.)
+Regression, `tools/scenarios/ogre_kit.mjs` (bot hero, god mode): showcase `what=ai&id=ogre` 60 s — grab 2 (hero grabbed +
+thrown), pound 1 + shockwave 1, swing 3, both ogres KO'd; stage 1 `screen=2` Brute Brothers 90 s — grab 3 (thrown 3), pound
+1 + shockwave 1, swing 1, fight progressing (gor 271 / mog 226 HP left). In-stage boss probe (`OGRE_MODE=boss`): both
+brothers measured live, head jump hit lands. 0 errors everywhere.
+Evidence `progress/shots/enemies-ai/c2r1/`: `before/` + `after/` (hurt_<type>_<tier>.png with the hurtbox overlay,
+ogre_hurt.json), `boss/` (brothers.png, ogre_hurt.json), `kit_showcase/`, `kit_brothers/` (kit_*s.png, ogre_kit.json).
+Commands: `node tools/capture.mjs --url "/?mode=stage&stage=1&p1=brann&nocache" --scenario tools/scenarios/ogre_hurt.mjs --out <dir>`;
+boss: `OGRE_MODE=boss` + `&screen=2&bot=1`; kit: `--url "/?mode=showcase&what=ai&id=ogre" --scenario tools/scenarios/ogre_kit.mjs`.
+Known / follow-ups: idle tops are below the rest-pose tops (topknot 3.19 / horns 3.25 / crest 3.31) — horn and crest tips
+above the box are thin ornaments, left unhittable on purpose. `bossScale()` (`bosses/_look.js`, wyrm-rider captain ×1.28)
+scales `height` but not `hurt.h` (its comment says it should) — separate, not touched here. Elite name tags anchor at
+`height + 0.38` (would sit in an ogre's crown) — no elite ogres are spawned anywhere, left. Progress status unchanged.

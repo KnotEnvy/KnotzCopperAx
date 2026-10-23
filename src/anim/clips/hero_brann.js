@@ -390,9 +390,9 @@ export default {
       frames: 22, goalSpace: 'chest', grip: 1,
       keys: [
         { f: 0, pose: torso({ pitch: -24 }), hips: [0.04, -0.26, 0], ...ST_WIDE, wpn: W([0.3, -0.3, 0.3], dir(175, -15), [0, 0, 1]) },
-        { f: 4, ease: 'in', pose: { hips: [0, 0, -70], spine: [0, 0, -30], chest: [0, 0, -22], neck: [0, 0, -30], thigh_L: [0, 0, 80], shin_L: [0, 0, -100], thigh_R: [0, 0, 70], shin_R: [0, 0, -95] }, hips: [0.16, -0.5, 0] },
-        { f: 10, pose: { hips: [0, 0, -185], spine: [0, 0, -34], chest: [0, 0, -24], neck: [0, 0, -30], thigh_L: [0, 0, 95], shin_L: [0, 0, -120], thigh_R: [0, 0, 88], shin_R: [0, 0, -115] }, hips: [0.2, -0.56, 0] },
-        { f: 16, pose: { hips: [0, 0, -300], spine: [0, 0, -26], chest: [0, 0, -16], neck: [0, 0, -12], thigh_L: [0, 0, 70], shin_L: [0, 0, -100], thigh_R: [0, 0, 50], shin_R: [0, 0, -95] }, hips: [0.12, -0.36, 0] },
+        { f: 4, ease: 'in', pose: { hips: [0, 0, -70], spine: [0, 0, -30], chest: [0, 0, -22], neck: [0, 0, -30], thigh_L: [0, 0, 80], shin_L: [0, 0, -100], thigh_R: [0, 0, 70], shin_R: [0, 0, -95] }, hips: [0.16, -0.32, 0] },
+        { f: 10, pose: { hips: [0, 0, -185], spine: [0, 0, -34], chest: [0, 0, -24], neck: [0, 0, -30], thigh_L: [0, 0, 95], shin_L: [0, 0, -120], thigh_R: [0, 0, 88], shin_R: [0, 0, -115] }, hips: [0.2, -0.28, 0] }, // C1 r5: inverted-phase hips lifted (-0.5/-0.56 → -0.32/-0.28) so the head clears the floor
+        { f: 16, pose: { hips: [0, 0, -300], spine: [0, 0, -26], chest: [0, 0, -16], neck: [0, 0, -12], thigh_L: [0, 0, 70], shin_L: [0, 0, -100], thigh_R: [0, 0, 50], shin_R: [0, 0, -95] }, hips: [0.12, -0.28, 0] },
         { f: 22, ease: 'out', pose: { hips: [0, 0, -360], spine: [0, 0, -10], chest: [0, 0, -6], neck: [0, 0, 0], thigh_L: [0, 0, 25], shin_L: [0, 0, -30], thigh_R: [0, 0, -10], shin_R: [0, 0, -25] }, hips: [0.02, -0.12, 0] },
       ],
     },
@@ -425,8 +425,8 @@ export default {
     victory: {
       frames: 96, loop: true, grip: 0, breathe: 1,
       keys: [
-        { f: 0, pose: torso({ pelvis: -12, yaw: -6, pitch: 8, look: 0.3, hp: 12 }), hips: [0, -0.04, 0], ...ST_WIDE, wpn: W([0.16, 1.02, 0.34], dir(4, 86), [0, 0, 1]), handL: [0.3, -0.25, -0.5] },
-        { f: 48, pose: torso({ pelvis: -12, yaw: -8, pitch: 10, look: 0.3, hp: 14 }), hips: [0, -0.03, 0], ...ST_WIDE, wpn: W([0.18, 1.04, 0.32], dir(0, 88), [0, 0, 1]), handL: [0.3, -0.22, -0.52] },
+        { f: 0, pose: torso({ pelvis: -12, yaw: -6, pitch: 8, look: 0.3, hp: 12 }), hips: [0, -0.04, 0], ...ST_WIDE, wpn: W([0.16, 1.02, 0.34], dir(4, 86), [0.7, 0, 0.7]), handL: [0.3, -0.25, -0.5] }, // C1 r5: flat at 45 deg (was edge-on to the select camera: a 2 px needle)
+        { f: 48, pose: torso({ pelvis: -12, yaw: -8, pitch: 10, look: 0.3, hp: 14 }), hips: [0, -0.03, 0], ...ST_WIDE, wpn: W([0.18, 1.04, 0.32], dir(0, 88), [0.7, 0, 0.7]), handL: [0.3, -0.22, -0.52] },
       ],
     },
     // magic: Brann drives Grudgebrand into the earth (castPeak) — the spell erupts from the blade

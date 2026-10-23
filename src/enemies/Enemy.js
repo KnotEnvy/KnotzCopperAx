@@ -59,6 +59,9 @@ export class Enemy extends Combatant {
     this.speed = def.speed ?? 2.4;
     this.getupTicks = def.getupTicks ?? 24; // quicker get-up than heroes (30)
     this.hurt.d = def.hurtDepth ?? DEPTH_TOL;
+    // Gameplay-only standing hurtbox height (m). `height` (art-owned, ≈ body height) keeps driving anchors, lying boxes
+    // and the placeholder rig; GLBs are never scaled from either. Used where gear/heads rise above 0.95 × height.
+    if (def.hurtHeight > 0) this.hurt.h = def.hurtHeight;
     this.target = null;
     this.brain = null;
     this.score = def.score || { hit: 10, ko: 150 };

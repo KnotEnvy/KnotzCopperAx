@@ -3,12 +3,17 @@
   "title": "Animation: systems + all hero movesets",
   "wave": "B",
   "status": "critic",
-  "iter": 2,
-  "score": 7,
+  "iter": 6,
+  "score": 6.08,
   "verdict": "FAIL",
-  "gap": "Seraphine's dual-blade near-face swings still send the tapered weapon trail directly across her own face (ms-seraphine frame_0012, crop_face.png crosses nose/mouth height) -- the hips->head self-occlusion capsule mask that fixed this class of bug for Brann's two-hand greatsword (round 1 gap) evidently does not cover Seraphine's twin-dagger rig/grip geometry at this swing angle, so the exact 'trail blots out the wielder's own face' failure survives for a second hero. Recompute/extend the self-mask capsule (or its per-character offset) for Seraphine and re-verify against a full pose-sheet sweep of her attacks, not just Brann's.",
-  "note": "r2: weapon trail rebuilt as tapered grip-pivot crescent w/ self-occlusion mask (no more face-covering wedge); brawl capture warmed past stage card",
+  "gap": "Board C1 r5 (Opus 5.83 / Sol 6.5 / Muse 6.0): Death Stab connects at range on all 3 heroes (blade 1-1.3 m short, hero 1.76 m up; dummy falls untouched) - tighten the hit volume to the blade tip and dive forward onto the foe. Close cam loses the head at the jump apex; slam dummy legs pass through Seraphine; heavy-charge glow washes her face; attacks arm-driven with little hip drive; showcase on mud vs grey mannequins.",
+  "note": "C2 r1: Death Stab hits with the blade tip (box = tip, active after the flip) + forward dive + pinned knockdown; tip-to-body 0-0.09 m standing and lying, lands on the body (24/24 stage-mode checks); rim fade untouched at all drama cams (proof probe); Seraphine 29960 tris ALL OK",
   "shots": [
+    "progress/shots/anim-movesets/c2r1/win-brann-death_stab/window.png",
+    "progress/shots/anim-movesets/c1r5/win-seraphine-death_stab/window.png",
+    "progress/shots/anim-movesets/c1r2-frame489/f489_head_2x.png",
+    "progress/qa/board-c1/anim-movesets-r3/near_seraphine/near_489_face_2x.png",
+    "progress/shots/anim-movesets/c1-rel2-ms-seraphine/sheet.png",
     "progress/shots/critic/anim-movesets-r2/ms-seraphine/crop_face.png",
     "progress/shots/anim-movesets/ms-brann-r3/trail_arc.png",
     "progress/shots/critic/anim-movesets-r1/brawl/frame_0035.png",
@@ -16,6 +21,10 @@
     "progress/shots/orchestrator/b1/shot.png"
   ],
   "clips": [
+    "progress/shots/anim-movesets/c2r1/ds-brann/clip.mp4",
+    "progress/shots/anim-movesets/c1r5/ms-seraphine/clip.mp4",
+    "progress/shots/anim-movesets/c1r2-ms-seraphine/clip.mp4",
+    "progress/shots/anim-movesets/c1-rel2-ms-seraphine/clip.mp4",
     "progress/shots/critic/anim-movesets-r2/brawl/clip.mp4",
     "progress/shots/anim-movesets/ms-brann-r3/clip.mp4",
     "progress/shots/critic/anim-movesets-r1/brawl/clip.mp4",
@@ -37,8 +46,24 @@
       "verdict": "FAIL",
       "gap": "Seraphine's dual-blade near-face swings still send the tapered weapon trail directly across her own face (ms-seraphine frame_0012, crop_face.png crosses nose/mouth height) -- the hips->head self-occlusion capsule mask that fixed this class of bug for Brann's two-hand greatsword (round 1 gap) evidently does not cover Seraphine's twin-dagger rig/grip geometry at this swing angle, so the exact 'trail blots out the wielder's own face' failure survives for a second hero. Recompute/extend the self-mask capsule (or its per-character offset) for Seraphine and re-verify against a full pose-sheet sweep of her attacks, not just Brann's.",
       "shot": "progress/shots/critic/anim-movesets-r2/ms-seraphine/crop_face.png"
+    },
+    {
+      "t": "2026-10-20T21:39:52.569Z",
+      "iter": 3,
+      "score": 6.5,
+      "verdict": "FAIL",
+      "gap": "Board r3 (Opus 6.33 / Astra 6.67 / Argon 6.33): trail-over-face FIXED (0 leaks), but Seraphine's own BLADE now blows out to a white emissive bar that crosses her face (frame 489; the trail probe can't see it). Needs an edge-only capped blade highlight (no bloom halo, never brighter than the trail) and a probe that counts blade glint over the head. Also: trails kink into the same acute V shape on every hero with blunt ends at the head cutout; bodies stay upright while the VFX does the work; evidence clips are mostly idle and miss the dash/jump/Death Stab moves.",
+      "shot": "progress/qa/board-c1/anim-movesets-r3/near_seraphine/near_489_face_2x.png"
+    },
+    {
+      "t": "2026-10-21T04:32:54.007Z",
+      "iter": 5,
+      "score": 6.08,
+      "verdict": "FAIL",
+      "gap": "Board C1 r5 (Opus 5.83 / Sol 6.5 / Muse 6.0): Death Stab connects at range on all 3 heroes (blade 1-1.3 m short, hero 1.76 m up; dummy falls untouched) - tighten the hit volume to the blade tip and dive forward onto the foe. Close cam loses the head at the jump apex; slam dummy legs pass through Seraphine; heavy-charge glow washes her face; attacks arm-driven with little hip drive; showcase on mud vs grey mannequins.",
+      "shot": "progress/shots/anim-movesets/c1r5/win-seraphine-death_stab/window.png"
     }
   ],
   "created": "2026-09-23T21:54:22.702Z",
-  "updated": "2026-09-24T05:28:54.270Z"
+  "updated": "2026-10-23T02:07:16.584Z"
 }

@@ -23,6 +23,8 @@ Goals this round (code/anim side — you own src/enemies/types/boss_*.js, src/ai
      Performance/Stages — via _coord-C2.md if a shared shader change is needed; smallest additive edit + CHANGELOG_SHARED).
   3. Cinderwyrm / Wyrm Rider asset pass: if it needs Blender, write the request for Enemy Art in _coord-C2.md with the
      reference path instead (Enemy Art owns the boss/mount Blender scripts this wave; don't run Blender yourself).
+  4. Small bug from the C2 pre-commit fix: bossScale() in src/enemies/bosses/_look.js scales height but not actor.hurt.h
+     (Wyrm Rider captain ×1.28) — scale hurt.h too (new hurtHeight field, see docs/notes/enemies-ai.md "Wave C2 r1").
 Verify in stage mode (boss intros + fights), clipcheck every MP4, no page errors, perfbench if you add GPU cost.
 progress: --item bosses --status building --iter 11 → critic at the end.
 

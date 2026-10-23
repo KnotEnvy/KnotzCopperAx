@@ -146,7 +146,7 @@ export default {
         { f: 9, ease: 'out', pose: torso({ pelvis: -36, yaw: -42, pitch: 2, look: 1 }), hips: [-0.08, -0.19, 0], wpn: C([-0.14, 0.62, 0.5], dir(168, 34), DIAG), ...ST_WIDE },
         { f: 13, ease: 'in', pose: torso({ pelvis: -30, yaw: -38, pitch: 0, look: 1 }), hips: [-0.02, -0.17, 0], wpn: C([-0.1, 0.62, 0.52], dir(162, 36), DIAG),
           ...feet([0.44, 0.1, -0.08, 10, 8], [-0.3, 0, 0.13, 0, 36]) },
-        { f: 15, ease: 'in', pose: torso({ pelvis: -6, yaw: -12, pitch: -8, look: 0.9 }), hips: [0.12, -0.18, 0], wpn: C([0.34, 0.66, 0.3], dir(40, 66), DIAG),
+        { f: 15, ease: 'in', pose: torso({ pelvis: -6, yaw: -12, pitch: -8, look: 0.9 }), hips: [0.12, -0.18, 0], wpn: C([0.34, 0.7, 0.46], dir(40, 62), DIAG), // C1 r5: z 0.3 → 0.46: the overhead pass runs beside the helm, not over it (trail near-head frames)
           ...feet([0.54, 0.02, -0.08, 0, 8], [-0.36, 0, 0.13, 0, 36]) },
         { f: 16, ease: 'linear', pose: torso({ pelvis: 20, yaw: 16, pitch: -22 }), hips: [0.22, -0.26, 0], wpn: C([0.78, 0.04, 0.06], dir(-14, -20), DIAG),
           ...feet([0.56, 0, -0.08, 0, 8], [-0.44, 0, 0.13, 0, 36]) },
@@ -361,9 +361,9 @@ export default {
     air_slam: {
       frames: 68,
       keys: [
-        { f: 0, ease: 'out', pose: torso({ pelvis: -4, pitch: 10, look: 1 }), ...feet([0.26, 0.42, -0.06, 10, 10], [-0.1, 0.32, 0.1, -24, 20]), wpn: C([-0.06, 0.9, 0.12], dir(180, 44), DOWN), grip: 1 },
-        { f: 7, ease: 'inOut', pose: torso({ pelvis: -4, pitch: 18, look: 1 }), ...feet([0.22, 0.48, -0.06, 10, 10], [-0.06, 0.38, 0.1, -24, 20]), wpn: C([-0.16, 0.98, 0.12], dir(180, 28), DOWN) },
-        { f: 8, ease: 'in', pose: torso({ pelvis: 2, pitch: -8 }), wpn: C([0.44, 0.7, 0.08], dir(0, 60), DOWN) },
+        { f: 0, ease: 'out', pose: torso({ pelvis: -4, pitch: 10, look: 1 }), ...feet([0.26, 0.42, -0.06, 10, 10], [-0.1, 0.32, 0.1, -24, 20]), wpn: C([-0.06, 0.9, 0.3], dir(180, 44), DOWN), grip: 1 }, // C1 r5: hang/dive keys z 0.12/0.08 → 0.3/0.28 (axe beside the helm, not over it)
+        { f: 7, ease: 'inOut', pose: torso({ pelvis: -4, pitch: 18, look: 1 }), ...feet([0.22, 0.48, -0.06, 10, 10], [-0.06, 0.38, 0.1, -24, 20]), wpn: C([-0.16, 0.98, 0.3], dir(180, 28), DOWN) },
+        { f: 8, ease: 'in', pose: torso({ pelvis: 2, pitch: -8 }), wpn: C([0.44, 0.7, 0.28], dir(0, 60), DOWN) },
         { f: 10, ease: 'outCubic', pose: torso({ pelvis: 6, pitch: -30, look: 0.8 }), ...feet([0.22, 0.22, -0.06, 0, 10], [-0.24, 0.12, 0.1, -30, 20]), wpn: C([0.52, -0.3, 0.06], dir(4, -82), DOWN) },
         { f: 68, pose: torso({ pelvis: 6, pitch: -28, look: 0.8 }), ...feet([0.2, 0.18, -0.06, 0, 10], [-0.26, 0.1, 0.1, -30, 20]), wpn: C([0.52, -0.34, 0.06], dir(4, -84), DOWN) },
       ],
@@ -422,9 +422,9 @@ export default {
       frames: 22, goalSpace: 'chest', grip: 1,
       keys: [
         { f: 0, pose: torso({ pitch: -26 }), hips: [0.04, -0.3, 0], ...ST_WIDE, wpn: C([0.3, -0.26, 0.3], dir(175, -15), DOWN) },
-        { f: 4, ease: 'in', pose: pose({ hips: [0, 0, -70], spine: [0, 0, -30], chest: [0, 0, -22], neck: [0, 0, -30] }, leg('L', { thigh: [0.9, -0.35, -0.12], shin: [-0.5, -0.9, -0.1] }), leg('R', { thigh: [0.8, -0.5, 0.12], shin: [-0.55, -0.85, 0.1] })), hips: [0.16, -0.52, 0] },
-        { f: 10, pose: pose({ hips: [0, 0, -185], spine: [0, 0, -34], chest: [0, 0, -24], neck: [0, 0, -30] }, TUCK), hips: [0.2, -0.58, 0] },
-        { f: 16, pose: pose({ hips: [0, 0, -300], spine: [0, 0, -26], chest: [0, 0, -16], neck: [0, 0, -12] }, TUCK), hips: [0.12, -0.4, 0] },
+        { f: 4, ease: 'in', pose: pose({ hips: [0, 0, -70], spine: [0, 0, -30], chest: [0, 0, -22], neck: [0, 0, -30] }, leg('L', { thigh: [0.9, -0.35, -0.12], shin: [-0.5, -0.9, -0.1] }), leg('R', { thigh: [0.8, -0.5, 0.12], shin: [-0.55, -0.85, 0.1] })), hips: [0.16, -0.32, 0] },
+        { f: 10, pose: pose({ hips: [0, 0, -185], spine: [0, 0, -34], chest: [0, 0, -24], neck: [0, 0, -30] }, TUCK), hips: [0.2, -0.28, 0] }, // C1 r5: inverted-phase hips lifted (-0.52/-0.58 → -0.32/-0.28) so the head clears the floor
+        { f: 16, pose: pose({ hips: [0, 0, -300], spine: [0, 0, -26], chest: [0, 0, -16], neck: [0, 0, -12] }, TUCK), hips: [0.12, -0.28, 0] },
         { f: 22, ease: 'out', pose: pose({ hips: [0, 0, -360], spine: [0, 0, -10], chest: [0, 0, -6], neck: [0, 0, 0] }), hips: [0.02, -0.16, 0], ...ST_WIDE, wpn: C([0.4, -0.22, 0.16], dir(-8, 40), DOWN) },
       ],
     },

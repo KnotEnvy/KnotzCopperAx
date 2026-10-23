@@ -410,12 +410,14 @@ function heroStates() {
         // Level-ups: flash + camera tick + event (VFX/audio listen).
         while (h.chargeLevel < 3 && t >= cfg.levels[h.chargeLevel]) {
           h.chargeLevel++;
-          h.flash(CHARGE_COLORS[h.chargeLevel - 1], 9, 0.55 + h.chargeLevel * 0.15);
+          // C2 r1: 9 ticks at 0.7-1.0 washed the whole body (one material per hero: the face went flat peach for a
+          // third of a second). Shorter and dimmer; the level-up read stays on the charge_glint VFX + camera tick.
+          h.flash(CHARGE_COLORS[h.chargeLevel - 1], 6, 0.3 + h.chargeLevel * 0.08);
           if (h.game.cameraRig && h.game.cameraRig.shake) h.game.cameraRig.shake(0.05 + h.chargeLevel * 0.04);
           h.game.bus.emit(EV.CHARGE, { actor: h, level: h.chargeLevel, moveId: run.id });
         }
         // Sustained glow pulse while charged.
-        if (h.chargeLevel > 0 && t % 10 === 0 && h._flash.t <= 0) h.flash(CHARGE_COLORS[h.chargeLevel - 1], 5, 0.12 + h.chargeLevel * 0.06);
+        if (h.chargeLevel > 0 && t % 10 === 0 && h._flash.t <= 0) h.flash(CHARGE_COLORS[h.chargeLevel - 1], 5, 0.07 + h.chargeLevel * 0.04);
         if (h.take('dodge')) { h.endMove(); h.fsm.go('dodge'); return undefined; }
         const held = h.input.isDown(run.def.chargeButton || 'heavy');
         if (!held || t >= cfg.max) {

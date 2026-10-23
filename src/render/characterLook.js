@@ -9,11 +9,13 @@
 //
 //   charUniforms.kRimColor / kRimParams (fresnel intensity, power, ambient floor, non-directional share) — Lighting.apply
 //   charUniforms.kRimEdge  (edge intensity, width px, max N·V, DEBUG: w>0.5 shows lit rim red / suppressed blue)             — Lighting.apply
+//   charUniforms.kRimNear  (edge fade by camera distance: 0 at x m -> full at y m; C1: the 2-3 px edge outlined every form
+//                           like cut paper on the showcase face camera at 1.3 m; the game camera sits at ~13 m)      — Lighting.apply
 //   charUniforms.kKeyColor (colour × intensity) / kKeyAmb (flat actor ambient, linear rgb)               — Lighting.apply
 //   charUniforms.kRimDir / kKeyDir — view-space directions, refreshed every frame by Lighting.update
 //   applyCharacterLook(root, { strength })  strength scales the rim (heroes/enemies/bosses 1, mounts 0.9)
 //   boostRim(root, amount)                  transient per-actor rim boost (e.g. hit confirm, magic cast glow)
-//   preset.character = { rim, intensity, power, floor, base, edge, width, maxNdv,
+//   preset.character = { rim, intensity, power, floor, base, edge, width, maxNdv, edgeNear (1.5 m), edgeFar (4 m),
 //                        key: { color, intensity, wrap (shadow-side share, 0.12), dir:[x,y,z] (world, toward the light) }, ambient: '#hex', ambientIntensity }
 import * as THREE from 'three';
 import { orderFreeKey } from './shaderlib.js';
@@ -22,6 +24,7 @@ export const charUniforms = {
   kRimColor: { value: new THREE.Color('#ffc090') },
   kRimParams: { value: new THREE.Vector4(0.8, 3.0, 0.05, 0.35) },
   kRimEdge: { value: new THREE.Vector4(1.2, 2.5, 0.5, 0.0) },
+  kRimNear: { value: new THREE.Vector2(1.5, 4.0) },
   kRimDir: { value: new THREE.Vector3(0, 0.4, -1).normalize() },
   kKeyColor: { value: new THREE.Color(0, 0, 0) },
   kKeyDir: { value: new THREE.Vector3(0.5, 0.6, 0.6).normalize() },
@@ -100,6 +103,9 @@ const FRAG = /* glsl */`{
   float kfw = max(fwidth(kndv), 1e-4);
   float kedge = 1.0 - smoothstep(kRimEdge.y * kfw * 0.45, kRimEdge.y * kfw, kndv);
   kedge *= 1.0 - smoothstep(kRimEdge.z * 0.6, kRimEdge.z, kndv);
+  // C1 (hero close-ups): the edge is a game-distance readability device; fade it out as the camera comes close so a
+  // face/close camera (1.3-2.5 m) does not print a cut-paper outline round hair, circlets and plate borders
+  kedge *= smoothstep(kRimNear.x, kRimNear.y, length(vViewPosition));
   outgoingLight += kRimColor * kcd * kRimK * (kcf * kRimParams.x + kedge * kRimEdge.x);
   outgoingLight = max(outgoingLight, diffuseColor.rgb * kRimParams.z);
   // r4: actor highlight shoulder (max-channel, hue-preserving) on everything except emissive: combatants never exceed
@@ -136,10 +142,10 @@ export function applyCharacterLook(root, { strength = 1 } = {}) {
         for (const u in charUniforms) shader.uniforms[u] = charUniforms[u];
         shader.uniforms.kRimK = k;
         shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', '#include <common>\nuniform vec3 kRimColor;\nuniform vec4 kRimParams;\nuniform vec4 kRimEdge;\nuniform vec3 kRimDir;\nuniform float kRimK;\nuniform vec3 kKeyColor;\nuniform vec3 kKeyDir;\nuniform vec3 kKeyAmb;\nuniform float kKeyWrap;\nuniform vec4 kKeyTone;\nuniform vec2 kClamp;\nuniform vec4 kSceneGrade;')
+          .replace('#include <common>', '#include <common>\nuniform vec3 kRimColor;\nuniform vec4 kRimParams;\nuniform vec4 kRimEdge;\nuniform vec2 kRimNear;\nuniform vec3 kRimDir;\nuniform float kRimK;\nuniform vec3 kKeyColor;\nuniform vec3 kKeyDir;\nuniform vec3 kKeyAmb;\nuniform float kKeyWrap;\nuniform vec4 kKeyTone;\nuniform vec2 kClamp;\nuniform vec4 kSceneGrade;')
           .replace('#include <opaque_fragment>', FRAG + '#include <opaque_fragment>');
       };
-      m.customProgramCacheKey = () => orderFreeKey(m, prevKey, prev, '|kcaChar4c');
+      m.customProgramCacheKey = () => orderFreeKey(m, prevKey, prev, '|kcaChar4d');
       m.needsUpdate = true;
     }
   });
@@ -150,6 +156,7 @@ export function setCharacterLook(c = {}, { bloomThreshold = 1.1 } = {}) {
   charUniforms.kRimColor.value.set(c.rim || '#ffc090');
   charUniforms.kRimParams.value.set(c.intensity ?? 0.7, c.power ?? 3, c.floor ?? 0.04, c.base ?? 0.35);
   charUniforms.kRimEdge.value.set(c.edge ?? 1.2, c.width ?? 2.5, c.maxNdv ?? 0.5, 0);
+  charUniforms.kRimNear.value.set(c.edgeNear ?? 1.5, c.edgeFar ?? 4.0);
   const key = c.key || {};
   charUniforms.kKeyColor.value.set(key.color || '#ffffff').multiplyScalar(key.intensity ?? 0);
   charKeyWorldDir.fromArray(key.dir || [0.5, 0.6, 0.6]).normalize();

@@ -1,0 +1,16 @@
+C2 pre-commit fixes: Death Stab blade-tip hit volume, ogre/brute head hurtbox, Seraphine under tri budget
+
+- Death Stab (all heroes): the hit volume is now the measured blade tip, active only after the flip, with a
+  forward dive and a pin on the downed foe; Seraphine's plunge re-keyed; knocked-down bodies are non-solid
+  (additive edit in src/combat/Combatant.js) so the dive lands on the body. Stage-mode probe
+  tools/scenarios/death_stab_tip.mjs: 24/24 (tip 0-0.09 m from the body, standing and lying).
+- Rim fade vs close drama cameras: verified harmless (drama cams sit at 9-24 m, fade ends at 4 m);
+  probe tools/scenarios/rim_drama.mjs. Charge level-up face wash dimmed and shortened.
+- Seraphine rebuilt with --hair-tris 7100: 29960 tris, validate-glb ALL OK (was 31860 > 30000);
+  Dawn/Dusk re-exported by the same build.
+- Ogre + Brute Brothers: new gameplay-only enemy field hurtHeight (Enemy.js/spawnEnemy.js) so the standing
+  hurtbox covers the C1 heads (ogre 3.05/3.10/3.15 m, brothers 3.25/3.10 m) without touching art height or
+  GLB scale; probes tools/scenarios/ogre_hurt.mjs, ogre_kit.mjs.
+- Notes, progress items, shared changelog, coordination board.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

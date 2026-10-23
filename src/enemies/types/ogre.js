@@ -8,6 +8,9 @@ export default {
   name: 'Ogre Brute',
   asset: 'enemy_ogre',
   height: 2.75,        // enemies-art-3: GLB is natively ~2.75 m (reference build x1.42)
+  // C2 r1: standing hurtbox top (gameplay; height × 0.95 = 2.61 stopped below the C1 r3 head). Measured idle mesh
+  // tops in game: green 3.06 (crown/topknot), red 3.12 (horns), silver 3.18 (crest) — tiers below.
+  hurtHeight: 3.05,
   hp: 120,
   speed: 2.0,
   radius: 0.62,
@@ -57,8 +60,8 @@ export default {
   },
   tiers: {
     green: { asset: 'enemy_ogre_green' },
-    silver: { asset: 'enemy_ogre_silver', hp: 140, palette: { skin: '#8a8e90', cloth: '#3a3e44' }, ai: { aggression: 0.68, reaction: 12 } },
-    red: { asset: 'enemy_ogre_red', hp: 170, speed: 2.2, palette: { skin: '#9a5a44', cloth: '#5a2a1e' }, ai: { aggression: 0.78, reaction: 10, cooldown: [40, 86] }, damageMul: 1.15 },
+    silver: { asset: 'enemy_ogre_silver', hurtHeight: 3.15, hp: 140, palette: { skin: '#8a8e90', cloth: '#3a3e44' }, ai: { aggression: 0.68, reaction: 12 } },
+    red: { asset: 'enemy_ogre_red', hurtHeight: 3.1, hp: 170, speed: 2.2, palette: { skin: '#9a5a44', cloth: '#5a2a1e' }, ai: { aggression: 0.78, reaction: 10, cooldown: [40, 86] }, damageMul: 1.15 },
   },
   score: { hit: 25, ko: 1000 },
 };

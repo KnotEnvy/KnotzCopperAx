@@ -116,3 +116,119 @@ not a model defect, but consider a rim light in tools/viewer.html for future her
 - [ckpt r4-1] release#7 launched pid 90632 (--no-weapon) -> progress/tmp/sera_rel7.log (stdout buffered until exit)
 - [ckpt r4-2] release#7 DONE 1882 s, 27660 tris, stretch bad 0 all poses
 - [ckpt r4-3] Shots progress/shots/hero-seraphine/r4 (v_face, eye_crop, v_34, ingame, sheet; no page errors, only favicon 404): streak gone, bridge clean, eyeshadow confined to upper lids + outer wing. vite :5147 (mine) stopped. Status -> critic.
+
+## Wave C1 r5 (critic r4 FAIL 5.8: faceted face, small squinting eyes, puffy lips, lumpy noisy hair cap, torn flaps)
+- Hair rebuilt as designed clump masses: CAP n 96 -> 36 clumps, width 74-100 mm, thick 19-25 mm, single smooth tube per
+  clump in BOTH details (grooves=1, no forked tips), k_mass 0.0075 -> fused crown with soft valleys; a side-part groove
+  (`PART`, `_hair_exit()` marches to the outer hair surface, Chain sub r 7.2 mm) from the front hairline over the
+  crown toward the tie; side locks = one chunky tapered lock per side (38 x 17 mm) ending at ear-lobe height, sitting
+  on the skin (0.45 x thick clearance). Scalp cap noise off (lib `gear.scalp_cap(noise=)`, additive, default
+  unchanged). Hair paint: own clean `p_hair` (no fine strand streaks, broad sheen, mild edge/root shade); MICRO
+  'mane' -> new lib recipe 'strands_uv_soft' via KINDS (additive `MICRO["mane_soft"]`). Hair palette lifted a touch.
+- Face: cranium/mid/lower masses with k 0.045 blends, one tapered V jaw chain (5 pts, k 0.036), zygomatic arch +
+  one cheek pad, crisper chin; eyes r 14.5 -> 15.5 mm, aperture 12x32 -> ~15x35 mm (upper lid +7 mm, lower -8 mm),
+  bigger cornea bulge, iris_deg 36; lips thinner/shaped (lip 0.9, mouth_w 1.0). LO head: h_lo 3.6 -> 3.0 mm, head
+  tris 7000 -> 9000.
+- FOUND: the neck-carve ellipsoid (r 0.11/0.13 around the head centre, smooth-sub k 0.012, applied BEFORE the face
+  masses) printed a faint ridge outline brow -> nose side -> mouth corner -> chin on every build (visible as pale
+  lines on the r4 textured face, and in every clay preview incl. the r2 one in git). r5 enlarges it past the whole
+  head (0.15/0.17/0.165) so its boundary never meets the face masses.
+- Clay previews: progress/shots/hero-seraphine/c1/p0 (r4 baseline face), p1 (r5 hair + face v1), p2 (face v2).
+  NOTE the face clay preview always shows eyes as small beads in sockets (lid shell = skin clay) -- judge eyes on
+  the textured GLB only.
+- [ckpt r5-1] ROOT CAUSE of the ridge outline found with a standalone numpy ray-march of the head SDF
+  (progress/tmp/c1_face_diag.py, runs on Blender's bundled python with a stubbed bpy -- no Blender slot; 33 s per
+  view; `skip=a:b` / `grow=i:amt` to bisect ops): NOT the neck carve. sdf.Op evaluates each op only inside
+  prim box +-(2k+0.012); the cranium ellipsoid is a k=0 add, so its front box face (world y -0.070) cuts through the
+  face depth band and later k=0.045 blends see a jump in the accumulated distance there -> a constant-depth contour
+  on the skin (brow centre / nose / lips / chin in front of the plane, cheeks behind). Fix: grow that op's box by
+  0.06 (build script, no lib change). Verified: outline gone (progress/tmp/c1_diag_cmpG.png). Lib-wide fix (margin
+  aware of later blends) left for a pipeline pass -- it would touch every builder.
+- First release attempt killed at UV stage (own pid): body_tris stayed 15600 with head 9000 -> body only 6600 tris.
+  Now --body-tris 17600 (head 9000 + body 8600 as before). Release#8 -> progress/tmp/c1_sera_rel2.log
+
+- [ckpt r5-2] Ray probe through the eye aperture found a 0.2-0.4 mm skin membrane ~10 mm in front of the eyeball (mid-face mass front at -0.093 covers the eyes; the socket carve only reached -0.087). Socket carve -> y -0.086, half-depth 11 mm: aperture rays now clean (min d 2.4 mm before the eye). Release#8 killed at UV (own pid), release#9 -> progress/tmp/c1_sera_rel3.log
+- [ckpt r5-3] Release#9 DONE 362 s (CUDA bake 122 s), 29660 tris (body 17600 incl. head 9000, hair 6794), validate OK,
+  stretch QA bad 0 all poses, geom QA body_lo 1 component / 0 boundary / 0 non-manifold, skinCheck stretched 0 on
+  15 clips (idle..air_slam). Shots progress/shots/hero-seraphine/c1/rel (v_face, v_face34, v_profile, v_34, v_back,
+  ingame, poses, skincheck; RTX 5070, 0 page/console errors). Face: eyes large + clear (green iris, lids, lash),
+  ridge outline gone, no red streak, V jaw; hair: smooth glossy clump masses, part groove, braid root, chunky side
+  locks; in-game stage-1 silhouette reads. Remaining at close-up: dark groove under the lower lip (reads as a frown),
+  chin a touch narrow/pointed -> r5b: mentolabial groove 2 mm/k 8 -> 1.1 mm/k 4.5, chin r_x 16.5 -> 21 mm and 3 mm
+  higher, jaw chain tip wider. Standalone diag OK (progress/tmp/c1_diag_r5b.png). Release#10 -> progress/tmp/c1_sera_rel4.log
+  NOTE: the pale rim along hair/jaw silhouettes in the showcase stills is the showcase rim light (present in r4 too).
+- [ckpt r5-4 DONE] Release#10 (r5b) DONE 413 s, 29660 tris, validate OK, stretch bad 0, skinCheck stretched 0 on 15
+  clips. Final shots progress/shots/hero-seraphine/c1/rel2 (v_face, v_face34, v_profile, v_34 + grey.png, v_back,
+  ingame, poses, skincheck; 0 page/console errors, RTX 5070). Close-up: chin wider, no under-lip groove, large clear
+  eyes, clean cheek/jaw planes; greyscale: skin > hair > teal armour > dark leather still separate. Moveset clip
+  progress/shots/anim-movesets/c1-rel2-ms-seraphine (clipcheck freeze/spike/flash/blank 0). Status -> critic.
+  Next if re-iterated: hair front hairline overhang (clump tips form a small wedge over the circlet), side locks
+  could be swept back more; showcase rim light outlines hair silhouettes (tools/viewer, not the asset).
+
+## Wave C1 r6 (board r5 FAIL 5.67: glossy rigid helmet hair, thin flaps w/ white edges, V neck cords, flat profile)
+- Iteration loop WITHOUT a Blender slot: `progress/tmp/c1r2/diag.py` (Blender's bundled python, stubbed bpy) ray-marches
+  head + neck + the real `hair_sculpts()` output from any yaw (`YAW=35 ... diag.py out.png`, ~90 s a view, hair tinted).
+  Baseline (r5 design) progress/tmp/c1r2/base_y35.png reproduces every board complaint, so the loop is trustworthy.
+- Neck: core RoundCone 0.052/0.036 -> 0.054/0.044 (k 0.03 -> 0.034), sternocleidomastoids r 7.5 -> 5.5 mm, k 0.022 ->
+  0.03, origin moved down/in behind the jaw angle (H ±0.040, 0.026, -0.098), plus a submandibular fill ellipsoid
+  (H 0,-0.016,-0.118 r 46/44/24 mm, k 0.04) so jaw underside -> throat is one soft plane. Nose tip +4 mm, bridge +2 mm,
+  chin +2 mm forward (Argon's flat-profile note).
+- Hair: CAP 36 clumps 74-100 x 19-25 mm at a fixed 0.3 clearance -> 56 ROUNDER clumps 56-78 x 22-28 mm at a jittered
+  0.06-0.3 clearance (lib `groom_swept(clearance=(lo,hi))`, additive), root_thick 0.72 / root_frac 0.06 (full thickness
+  right behind the circlet -- thin roots left a bare band of smooth cap), k_mass 0.008; roots reach lower at the sides
+  and nape (el_min -7/-30 deg) and closer round the ear (exclusion 26 deg -> 13 deg half-width). Scalp cap: ear cut-outs
+  34 -> 26 mm centred on the ear, hairline/ear blends k 0.006/0.008 -> 0.014/0.012 (lib `scalp_cap(k_edge, k_exclude)`,
+  additive) = a rolled hairline instead of a 9 mm cliff above a bald band. The r5 face-framing side locks (the
+  "thin flaps") are gone. NEW: 11 strand-group grooves (flow lines hairline -> tie, r 4.5 mm, 3.2 mm lift, k 3 mm)
+  carved into the outer hair surface next to the side part, so the mass reads as a dozen combed-back locks.
+  Paint: roughness 0.5 -> 0.66 (range 0.5-0.85), sheen band wider/softer, per-clump value jitter 12 -> 10 %;
+  MICRO for 'mane' -> new lib recipe 'mane_clean' = none (the 8-strand sine ribbing read as a swim cap and its
+  per-vertex lock-u jumps printed the dotted noise).
+- Previews: progress/tmp/c1r2/new1_y35.png (30 fat clumps: floating sausages, bare cap -> rejected), new2_y35.png
+  (56 clumps, still one smooth shell -> grooves added), new3_* = current design.
+- [ckpt r6 DONE] Iterations (standalone previews progress/tmp/c1r2/new*_y35.png): v1 30 fat clumps = floating
+  sausages; v2 56 fused = still one shell; v3 grooves = vinyl scratches; v5/v6 = 88 distinct lock tubes 36-52 x
+  19-25 mm, k_mass 0.0035, root_thick 0.62 on the k_edge-rolled cap -> reads as swept-back locks with real valleys.
+  Release#11 (`--hair-tris 9000`) DONE 474 s: 31860 tris (hair 8994), stretch QA bad 0, geom QA hair/body 1 component
+  0 non-manifold. Final shots progress/shots/hero-seraphine/c1/rel3/{face_0,face_35,face_90,full_35,full_180,ingame,
+  poses2} + ingame_head_2x.png (RTX 5070, 0 page/console errors). Face 35: one smooth neck column, soft jaw->throat,
+  matte rounded locks, hairline rolls into the temple, no white rim lines on hair or pauldron; profile: locks sweep
+  over the ear into the tie, nape tucked, no dots. Known: face/neck now read fuller/heavier than r5 (neck ~jaw width);
+  profile nose still modest; a soft shelf where the gathered mass ends above the nape; braid root cuff a bit stark.
+  Weapon GLBs were also rebuilt by the release (same matte painter as the standalone sabre build).
+
+## Wave C1 r7 (cleanup; board r6 FAIL 5.75: puffy jowly face/neck regression, white cut-paper rims in close-ups)
+- Face/neck regression ROOT CAUSE (standalone previews progress/tmp/c1r3/r6_y*.png vs r7a/r7c, numeric skin-width
+  profile progress/tmp/c1r3/widths.mjs): NOT the cheeks (r6 never touched them; cheek rows identical) — the r6
+  sternocleidomastoid tops sat at jaw-angle height (H ±0.040, 0.026, -0.098) with a k 30 mm blend = a jowl bulge each
+  side of the chin, plus the 46 x 44 x 24 mm submandibular fill (k 40) and the 54/44 mm neck core (k 34) = the neck as
+  wide as the jaw. r7a (core 52/38 k 30 + fill shrunk to a thin 26 x 28 x 9 mm under-chin pad k 24) only slimmed the
+  neck rows; r7c additionally buries the cord tops lower in the core (H ±0.030, 0.030, -0.114, k 22) -> jaw-to-chin
+  rows -5..-30 %, neck rows -20..-45 %, cheek rows unchanged. r6 nose/bridge/chin forward and the embedded cords kept.
+- White rim/fringe outlines ROOT CAUSE: not alpha/mips (one opaque material, no alpha). It is the actor
+  "character look" pixel-width silhouette edge (src/render/characterLook.js `kedge`, 2.5 px wide at ANY distance, +1.2 x
+  rim colour with a 35 % shadow-side floor): on the showcase face camera (1.3 m) it outlined every form — hair edges,
+  circlet, pauldron and strap borders — on Brann and Gorrim too (rimcheck/brann_before, gorrim_before). Fix at the
+  source: the edge now fades with camera distance (new uniform `kRimNear`, preset `character.edgeNear/edgeFar`,
+  defaults 1.5 -> 4.0 m; game camera ~13 m and showcase full ~5 m unchanged, cam=close ~35 %). Logged in
+  docs/CHANGELOG_SHARED.md. Before/after: progress/shots/hero-seraphine/c1/rel4/rimcheck/{sera_after_r6glb,brann_after,
+  gamecam_after_head_3x}.png (game-distance edge still present). CRLF restored on both render files (diff 13 + 2 lines).
+- Hair (cheap part only): braid tie moved INSIDE the gathered mass (6 mm off the cap instead of 14) and the braid's body
+  clearance ramps in over its first 6 cm -> root + top cuff emerge from the hair instead of a ring on the cap rim
+  (preview progress/tmp/c1r3/r7b_y150.png). The side-mass "bright perimeter rim" was the shader edge above. Locks as r6.
+- Release#12 (`--hair-tris 9000`, 390 s): 31860 tris, stretch QA bad 0 all 7 poses, geom QA body/hair 1 component /
+  0 boundary / 0 non-manifold, skinCheck stretched 0 on 15 clips, 0 page/console errors (RTX 5070). Shots
+  progress/shots/hero-seraphine/c1/rel4/{face_0,face_35,face_90,full_35,full_180,ingame,poses,skincheck} +
+  ingame_head_2x.png + r5_vs_r7_faces.png (rel2 r5 left, rel4 r7 right). Face 0: tapered jaw, neck narrower than the
+  jaw, no sub-chin bulge, no outlines; 35: smooth jaw -> throat; 90: neck a separate column, forward chin/nose.
+- KNOWN: validate-glb FAILS the triangle budget (31860 > 30000) — inherited from r6's `--hair-tris 9000` (r5 was 29660
+  with 6800); one release build allowed this round, so not rebuilt. Fix = `--hair-tris 7100` (-> 29966) in the next
+  build (C2 head/hair pass). Hair in profile still one smooth shell (C2 scope).
+
+## Wave C2 r1 (triangle budget, done by Heroes & Animation in the pre-commit fix round)
+- ONE release build via tools/blender-run.mjs: `-P blender/build_hero_seraphine.py -- --hair-tris 7100` (log
+  blender/out/seraphine_c2r1_release.log, 5 min on CUDA). `node tools/validate-glb.mjs public/assets/models/hero_seraphine.glb`
+  → 29960 tris (max 30000), 3 × 2048 webp, 24244/24244 verts weighted, 42 joints, height 1.790 m: ALL OK. The script also
+  re-exported weapon_dawn / weapon_dusk (2010 tris each, geometry unchanged). In-game still at 2.6 m (stage 1,
+  progress/shots/anim-movesets/c2r1/rim-drama/face_2.5_on.png + face_2.5_head.png): the hair cap and braid are one
+  continuous shell, no holes; the previous GLB is kept at progress/tmp/c2r1/hero_seraphine_r7_backup.glb.

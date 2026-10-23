@@ -3,12 +3,14 @@
   "title": "Enemy AI: thieves, crowd director, behaviours",
   "wave": "B",
   "status": "critic",
-  "iter": 8,
-  "score": 6.67,
+  "iter": 10,
+  "score": 6.58,
   "verdict": "FAIL",
-  "gap": "Co-op still collapses onto one depth row: ai_depth coop oneRow 27%, rows 1.54, spread 78 px (crowd 119 px/10%); coop sheet shows all 7 foes on one band, 3 bodies fused on hero 2, waiters parked at the left frame edge. Apply the crowd row resolver per hero in co-op (each hero gets front/back rows) and keep waiters inside the frame.",
-  "note": "r8: depth rows (3 bands), wing arrivals, elite cap, watchdog fix",
+  "gap": "Board C1 r10 (Fable 6.25 / Sol 6.83 / Muse 6.67): depth use much better (one-row 27->5.5%). Co-op standing bodies still merge, incl. while walking/circling; attackers stand on top of their hero (hold ~0.6 m offset). In real stage mode a hero pinned at the frame edge is still attacked from the outer side, half off-screen (claim held only in the showcase). One foe visible 10 s before attacking; solo waiters line up on one flank.",
+  "note": "C1r10: screen-slot reservation (projected, depth/contact-box aware), free-gap walk, no-cross, frame-room flanks: coop contact pairs 8.3→6.8% pooled, fused 25.7→~16%, solo fused 28→15%, idle 12.9→2.7s; minPairS/per-hero rows not met",
   "shots": [
+    "progress/shots/enemies-ai/c1r10/coop/frame_0025.png",
+    "progress/shots/enemies-ai/c1r9/coop/frame_0008.png",
     "progress/shots/enemies-ai/critic-r8/crowd/frame_0030.png",
     "progress/shots/enemies-ai/r8/crowd/sheet.png",
     "progress/shots/enemies-ai/critic-r7b/crowd/frame_0030.png",
@@ -31,6 +33,8 @@
     "progress/shots/enemies-ai/r1/crowd/sheet.png"
   ],
   "clips": [
+    "progress/shots/enemies-ai/c1r10/coop/clip.mp4",
+    "progress/shots/enemies-ai/c1r9/coop/clip.mp4",
     "progress/shots/enemies-ai/critic-r8/coop/clip.mp4",
     "progress/shots/enemies-ai/r8/crowd/clip.mp4",
     "progress/shots/enemies-ai/critic-r7b/entry/clip.mp4",
@@ -40,9 +44,7 @@
     "progress/shots/enemies-ai/r6/coop/clip.mp4",
     "progress/shots/enemies-ai/r6/wave/clip.mp4",
     "progress/shots/enemies-ai/critic-r5b/crowd/clip.mp4",
-    "progress/shots/enemies-ai/r5/wave/clip.mp4",
-    "progress/shots/enemies-ai/critic-r5/brawl/clip.mp4",
-    "progress/shots/enemies-ai/r5/crowd/clip.mp4"
+    "progress/shots/enemies-ai/r5/wave/clip.mp4"
   ],
   "history": [
     {
@@ -116,8 +118,16 @@
       "verdict": "FAIL",
       "gap": "Co-op still collapses onto one depth row: ai_depth coop oneRow 27%, rows 1.54, spread 78 px (crowd 119 px/10%); coop sheet shows all 7 foes on one band, 3 bodies fused on hero 2, waiters parked at the left frame edge. Apply the crowd row resolver per hero in co-op (each hero gets front/back rows) and keep waiters inside the frame.",
       "shot": "progress/shots/enemies-ai/critic-r8/crowd/frame_0030.png"
+    },
+    {
+      "t": "2026-10-21T04:32:54.031Z",
+      "iter": 10,
+      "score": 6.58,
+      "verdict": "FAIL",
+      "gap": "Board C1 r10 (Fable 6.25 / Sol 6.83 / Muse 6.67): depth use much better (one-row 27->5.5%). Co-op standing bodies still merge, incl. while walking/circling; attackers stand on top of their hero (hold ~0.6 m offset). In real stage mode a hero pinned at the frame edge is still attacked from the outer side, half off-screen (claim held only in the showcase). One foe visible 10 s before attacking; solo waiters line up on one flank.",
+      "shot": "progress/shots/enemies-ai/c1r10/coop/frame_0025.png"
     }
   ],
   "created": "2026-09-25T14:32:30.297Z",
-  "updated": "2026-09-30T17:51:46.197Z"
+  "updated": "2026-10-21T04:32:54.031Z"
 }

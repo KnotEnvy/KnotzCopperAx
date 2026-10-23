@@ -25,16 +25,19 @@ export default {
     const spots = [[0.2, 0], [1.4, 0.8], [1.6, -0.8]];
     for (const [x, z] of spots) { const d = await ctx.enemy('dummy', { x: ox + x, z, facing: -1 }); if (d) { d.home = { x: ox + x, z }; dummies.push(d); } }
     ctx.gameCam([h], { lock: [ox - 12, ox + 24] });
-    if ((params.cam || 'game') === 'close') game.cameraRig.setFraming({ distance: 8.8, height: 3.1, lookHeight: 1.0, fov: 30, lead: 0.6 });
+    // C2 r1: 8.8 m / look 1.0 / fov 30 cut the hero's head at the leap apex (top of frame 3.36 m, head at ~3.9 m);
+    // 9.2 m / look 1.45 / fov 31 puts the top of frame at ~4.0 m and keeps the floor (hero ≈ 38 % of frame height)
+    if ((params.cam || 'game') === 'close') game.cameraRig.setFraming({ distance: 9.2, height: 3.3, lookHeight: 1.45, fov: 31, lead: 0.6 });
     const dev = h.input.virtual;
     const v = h.stats.run;                       // m/s; run-ins ramp up over ~5 ticks
     const runUp = (ticks) => v * Math.max(0, ticks - 5) / 60;
     // Where each run-in starts so the move connects with the front dummy (ox + 0.2):
     //   run attack: 24 ticks of run then the dash attack's first ~1.3 m of travel carry the active window onto the foe
-    //   Death Stab: 20 ticks of run, 22 ticks of leap at 0.95 v, 6-8 ticks of startup, then the plunge (≈ 0.45 m)
+    //   Death Stab: 20 ticks of run, 22 ticks of leap at 0.95 v, 6-8 ticks of startup = the apex ≈ 0.55 m before the foe
+    //   (the blade tip hangs over it), then the C2 forward dive (≈ 0.9-1.1 m) lands the hero ON the floored body
     //   run-jump slam: 20 ticks of run, 13 ticks of leap, then the dive (≈ 2.0 m incl. the leap)
     const X_RUN_ATTACK = ox + 0.2 - (runUp(24) + 1.3);
-    const X_DEATH_STAB = ox + 0.2 - (runUp(20) + 0.95 * v * 29 / 60 + 0.45 - 0.25);
+    const X_DEATH_STAB = ox + 0.2 - 0.55 - 0.565 * v; // measured c2r1: 20 ticks of run + leap to the Light press = 0.565 v (all three)
     const X_SLAM = ox + 0.2 - (runUp(20) + 0.95 * v * 13 / 60 + 0.5 - 0.3);
     // [action, ticks to wait BEFORE this step]
     const seq = [

@@ -4,7 +4,8 @@
 //   const e = await spawnEnemy(game, 'marauder', { x, z, facing, tier: 'rust', enterFrom: { x, z } });
 //
 // Type module contract (default export):
-//   { id, name, hp, speed, height, radius, weight, asset?, proportions?, palette?, style?, weapon?,
+//   { id, name, hp, speed, height, hurtHeight? (standing hurtbox top, gameplay only; default 0.95 × height), radius,
+//     weight, asset?, proportions?, palette?, style?, weapon?,
 //     behaviour: 'grunt' | null, ai: {...behaviour params}, moves: { id: MoveDef }, score: { hit, ko },
 //     tiers?: { rust: { hp, palette, speed, ai } }, create?(game, opts, ctx) → Actor (fully custom types),
 //     preload?(game) }
