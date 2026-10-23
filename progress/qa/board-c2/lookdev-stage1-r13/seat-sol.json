@@ -1,0 +1,39 @@
+{
+ "seat": "sol",
+ "item": "lookdev-stage1",
+ "round": 13,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7.5,
+  "readability": 8,
+  "juice_feel": 7.5,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.5,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Trine 5"
+  },
+  "B": {
+   "score": 8,
+   "note": "Golden Axe RoDA"
+  },
+  "C": {
+   "score": 7,
+   "note": "ours: sparse ground dressing, regular roof layers"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Exposed hut interiors read as flat dark scaffolding behind a cutout: broad nearly featureless rafters with little separation from the interior. Give broken timbers visible thickness, charred surface response and localized fire bounce separating near rafters from deeper structure; the opening reads as a burned 3D roof cavity at the game camera.",
+ "secondary_notes": [
+  "Straw-integrated damage credited (no tube) - supports the increase.",
+  "Broad blurry ground patches, thin grass strokes, flat brown debris cards.",
+  "Stones substantial but blunt faceting and dark pad-like contacts; repeated roof courses and near-identical hut wall construction."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/lookdev-stage1-r13/crop-game-hole-2x.png"
+ ]
+}

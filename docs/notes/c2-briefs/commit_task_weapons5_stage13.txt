@@ -1,0 +1,40 @@
+Commit task (follow /home/knotz2/code/KnotzCopperAx/docs/notes/c2-briefs/committer.md exactly — the message file's trailer is used UNMODIFIED).
+Message file: docs/notes/c2-briefs/commit_c2_weapons5_stage13.txt
+DO THIS QUICKLY: a stage-1 builder has just started a new round and will soon edit the stage-1 files below. Before staging,
+check `git diff --stat` and file mtimes of src/levels/stages/stage1/ and blender/build_env_stage1_kit.py; if any were modified in
+the last 10 minutes, leave the stage-1 code/asset paths out and say so (commit the rest).
+INCLUDE (git add -A -- these paths only):
+  src/render/characterLook.js
+  src/anim/retarget.js
+  blender/build_weapon_copper_ax.py
+  blender/build_weapon_grudgebrand.py
+  blender/build_weapon_dawn_dusk.py
+  public/assets/models/weapon_copperax.glb
+  public/assets/models/weapon_grudgebrand.glb
+  public/assets/models/weapon_dawn.glb
+  public/assets/models/weapon_dusk.glb
+  'public/assets/textures/gorrim_copperax_*'
+  'public/assets/textures/brann_grudgebrand_*'
+  'public/assets/textures/seraphine_dawn_*'
+  'public/assets/textures/seraphine_dusk_*'
+  tools/strip2x.mjs
+  tools/frames2clip.mjs
+  docs/notes/hero-weapons.md
+  progress/items/hero-weapons.json
+  blender/build_env_stage1_kit.py
+  blender/stage1_straw.py
+  src/levels/stages/stage1/kit.js
+  src/levels/stages/stage1/huts.js
+  src/levels/stages/stage1/firelight.js
+  src/levels/stages/stage1/props.js
+  src/levels/stages/stage1/roadDetail.js
+  public/assets/models/env_stage1_kit.glb
+  public/assets/models/env_stage1_kit.json
+  docs/notes/lookdev-stage1.md
+  progress/items/lookdev-stage1.json
+  progress/qa/board-c2/lookdev-stage1-r13
+  docs/notes/board-c2-extras
+  docs/notes/c2-briefs
+  docs/notes/c2_tasks.json
+EXCLUDE: everything else (other live builders: earth, Seraphine, hit fx, marauders, viper, UI, hands, AI; CHANGELOG_SHARED.md
+and _coord-C2.md are shared and being appended — leave them).

@@ -25,6 +25,12 @@ select; needs a dark face, gold bevel and a narrow bright edge"): VISUAL scale-u
 1.2x longer: tip 0.796 -> 0.936 m = 53 % of Seraphine's 1.76 m, 1.25x thicker, sagitta 11.2 cm, sun disc / crescent
 guards ~1.3x; grip contract unchanged) and Dawn repainted: DARK burnished-gold face, BRIGHT gold bevel planes (0.34 of
 the half width), a warm-white honed edge, the faint gold emissive now on the bevel + edge. Dusk: scale only.
+C2 r5 (board r4 6.42: "Dawn = matte ochre wooden paddle, Dusk flat lavender, both read as thick straight blades"):
+Dawn = METALLIC gold (metal 0.82 flats, rough 0.30-0.44: dark gold face, bright gold bevel, white-hot edge), Dusk =
+violet steel (metal 0.8) with a LIGHTER lavender bevel highlight and a silver edge; sagitta 11.2 -> 16.5 cm = a visible
+sabre curve (blade_tip node follows curve_x; the trail tip is measured from the GLB bbox + node). The engine's
+hue-locked metal (render/characterLook.js, opted in by anim/retarget.js) keeps gold gold and violet violet at every
+angle instead of mirroring the dusk sky, which is why the r2 "mirror" failure no longer applies.
 Run:  blender -b --factory-startup -P blender/build_weapon_dawn_dusk.py -- [--fast] [--only dawn|dusk]
 """
 import os
@@ -54,7 +60,7 @@ OUT_TEX = os.path.join(ROOT, "public", "assets", "textures")
 GUARD_Z = 0.03
 BLADE_Z0 = 0.036
 BLADE_LEN = 0.90           # C2 r4: 0.76 -> 0.90 (tip 0.936; src/anim/profiles.js seraphine blade R/L 1.0)
-SAG = 0.112                # curvature (x offset of the tip toward -X, the back of the blade); C2 r4 scaled with the length
+SAG = 0.165                # curvature (x offset of the tip toward -X, the back of the blade); C2 r5: 11.2 -> 16.5 cm = a visible sabre curve
 VIS = 1.5                  # C2 r4 visual width scale (8-11 cm -> 12-16.5 cm)
 GRIP_TOP, GRIP_BOT = 0.018, -0.112
 POMMEL_Z = -0.130
@@ -201,13 +207,18 @@ def blade_painter(kind):
         # torchlight and olive in play. Inverted: a DARK burnished-gold face (the big area, never blows out), BRIGHT
         # saturated-gold bevel planes (0.34 of the half width each side = the gold read), a warm-white honed edge, and a
         # softer mid-gold fuller stripe on the face so it is not a flat brown bar.
-        flat, bev, fuller, edge, temper = (150, 94, 34), (242, 176, 56), (214, 150, 62), (255, 240, 196), (200, 130, 50)   # fast2/release: saturated gold bevel (fast1 went cream)
-        metal0, rough0 = 0.38, 0.50
+        # C2 r5: METALLIC gold -- dark gold face, bright saturated-gold bevel, white-hot honed edge, metal 0.82 / rough 0.44
+        # flats (0.30 bevel, 0.2 edge); the engine's hue lock keeps the reflection gold, so high metalness is safe again
+        flat, bev, fuller, edge, temper = (138, 86, 22), (252, 192, 62), (214, 150, 62), (255, 248, 226), (204, 132, 46)   # fast1 face a touch brown -> purer dark gold
+        metal0, rough0 = 0.82, 0.44
     else:
         # C2 r2: saturated mid-violet steel (the r1 lilac went grey-pink next to Dawn), deep violet bevel, honed silver
         # edge line, metallic sheen
-        flat, bev, fuller, edge, temper = (148, 118, 226), (42, 26, 94), (98, 76, 156), (238, 234, 252), (118, 86, 190)
-        metal0, rough0 = 0.72, 0.42
+        # C2 r5 (board r4: "Dusk flat lavender, no bevel highlight"): mid violet STEEL face, a LIGHTER lavender bevel
+        # highlight (the bevel reads as the lit plane), deep violet fuller, silver-white honed edge, metal 0.80
+        # fast1: (108, 80, 190) flats read as saturated lavender plastic at the game camera -> greyer violet STEEL
+        flat, bev, fuller, edge, temper = (112, 96, 166), (200, 190, 232), (56, 42, 104), (246, 242, 255), (128, 108, 190)
+        metal0, rough0 = 0.80, 0.40
 
     def p_blade(c, pal):
         u = c.attr("blade_u")
@@ -239,12 +250,12 @@ def blade_painter(kind):
         # C1 r2 lesson: flats must stay ~0.55+ rough under the showcase 3.0 key or they saturate to white bars;
         # the bevel is matte and only the honed edge line is glossy
         # C2 r2: the select key is 1.2 (not the showcase 3.0 the C1 r2 note feared) -> rough 0.38-0.42 flats are safe
-        rough = rough0 + 0.05 * n1 + 0.14 * b - 0.18 * e + 0.04 * fu + 0.25 * rune
-        metal = (metal0 + 0.12 * b + 0.15 * e) * (1.0 - 0.9 * rune)
+        rough = rough0 + 0.05 * n1 - 0.12 * b - 0.22 * e + 0.04 * fu + 0.25 * rune      # C2 r5: glossy bevel + edge on both
+        metal = (metal0 + 0.10 * b + 0.15 * e) * (1.0 - 0.9 * rune)
         if kind == "dawn":
-            rough = rough - 0.06 * hl - 0.14 * b          # glossy gold bevels, satin dark face
-            metal = metal + 0.10 * hl + 0.22 * b
-        return shaders.out(c.n, rgb, np.clip(rough, 0.25, 0.9), np.clip(metal, 0, 1), emit)
+            rough = rough - 0.06 * hl - 0.04 * b          # glossy gold bevels, satin dark face
+            metal = metal + 0.10 * hl + 0.08 * b
+        return shaders.out(c.n, rgb, np.clip(rough, 0.18, 0.9), np.clip(metal, 0, 1), emit)
     return p_blade
 
 

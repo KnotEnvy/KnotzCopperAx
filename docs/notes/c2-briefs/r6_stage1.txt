@@ -1,0 +1,34 @@
+You are the Stages & World Look team (GPT-6 Astra, high) on KnotzCopperAx. Item: lookdev-stage1 (Ashen Wilds), iter 14.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off"), your notes (C2 r12/r13) and the r13 board verdicts
+progress/qa/board-c2/lookdev-stage1-r13/seat-*.json + evidence (views/screen-1..3.png, crop-game-hole-2x.png, crop-hut-roof-2x.png,
+crop-ground-verge-2x.png, crop-stone-cluster-2x.png, melee-retry/frame_0030.png) first.
+Refs: docs/refs/c2/world/burnt_thatch_closeup.png, ashen_wilds.png, burnt_hut.png.
+
+Board C2 r13 = 7.5 FAIL (Sol 7.5 / Opus 7.42 / Muse 7.33) — best yet (7.17 → 7.33 → 7.5). Credited: the tube is gone and the
+damage is integrated into the straw; hut damage varies (frame-only hut, sagging slope); stones are seated and chunky; foreground
+debris. Remaining, in order:
+  1. HOLE INTERIORS (all three seats): the openings read as a black smudge / flat black void with flat dark scaffolding behind a
+     cut-out. Make each opening a burned 3D CAVITY: rafters/purlins with visible thickness and charred surface response, an
+     orange interior glow on the far roof underside and the fire-lit underside of the thatch around the rim (emissive/vertex
+     bounce, or one pooled light per hut), smoke haze inside (fireLib), near rafters separated in value from deeper structure.
+     The char band at the rim only a few cards wide with visible card THICKNESS (no airbrushed black blur); ember pockets
+     broken up — in motion they still form a beaded red ring (melee frame 30); remove the pinkish/flesh-coloured clumps on the
+     frayed ends (check the char gradient's mid colour); ember values within range (no blown-out white blobs).
+  2. GROUND (Muse's largest gap; Opus/Sol secondary, several rounds running): the ground (half the frame) is a muddy purple-brown
+     wash with large soft repeating blotches, midground banding and dark wavy flow-line smears (stretched texture). Rebuild the
+     ground material as MULTI-SCALE: a non-repeating macro variation (world-space noise / stochastic tiling — no visible repeat at
+     game distance), a crisp fine-grain detail layer (ash, grit, cracked dry earth, small pebbles) that stays sharp in the 2x crop,
+     and mid-scale features in the fight lane (cart ruts, ash drifts, footprints, scorch marks) that do not hurt fighter
+     readability. Fix UV stretching. Denser grounded verge tufts with contact shading; debris cards replaced by small real
+     meshes or cards with readable material (wood grain, char) and contact shadows; loose planks with thickness + contact.
+  3. HUT REPETITION: the main huts in screens 1 and 3 share door planks, door glow, side lattice and stone ring — vary doors (open,
+     fallen, missing), wall construction (wattle vs plank), stone footing pattern and roof course regularity.
+  4. STONES: still boxy/faceted with a repeating trim texture — bevelled irregular silhouettes, unique-looking surface (rotate/
+     offset the texture per instance, add a detail normal), no dark pad contacts.
+  5. Fire-lit thatch slope washes monochrome red-orange — keep straw hue/value variation under the fire light.
+PERF: keep GPU ≤ 9.0 ms combat on the ≈1650 Ti column (r13: 8.52); report before/after; 0 new programs if possible. CPU spikes
+115/91 ms are logged for perf — don't make them worse.
+Blender allowed (2 shared slots). Evidence: same framings as the r13 pack + a 2x game-camera hole crop, a ground crop at native and
+2x, and a "board gap → fixed" panel. If a concept ref would help (e.g. a burned roof cavity seen from below/outside, or a dusk
+village ground close-up), list it in refs_wanted. progress: --item lookdev-stage1 --status building --iter 14 → critic at the end.
+Write "## Wave C2 r14" in your notes. Do not commit. Kill every process you started. End with the json block from the shared brief.

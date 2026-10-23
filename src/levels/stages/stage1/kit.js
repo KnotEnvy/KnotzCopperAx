@@ -1,6 +1,7 @@
 // Blender-authored Ashen Wilds: opaque masonry/core and alpha-tested straw.
 // COLOR_0 alpha stores ember weight; texture alpha alone cuts the straw silhouette.
 import * as THREE from 'three';
+import { shared } from '../../../render/shaderlib.js';
 
 export async function loadStage1Kit(game) {
   const [asset, metadata] = await Promise.all([
@@ -39,9 +40,18 @@ export async function loadStage1Kit(game) {
       const previous = mat.onBeforeCompile;
       mat.onBeforeCompile = (shader, renderer) => {
         previous.call(mat, shader, renderer);
-        shader.vertexShader = 'attribute float s1Ember; attribute float s1Warm; varying float vS1Ember; varying float vS1Warm;\n' + shader.vertexShader;
-        shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvS1Ember = s1Ember; vS1Warm = s1Warm;');
-        shader.fragmentShader = 'varying float vS1Ember; varying float vS1Warm;\n' + shader.fragmentShader;
+        shader.uniforms.s1Time = shared.uTime;
+        shader.vertexShader = 'attribute float s1Ember; attribute float s1Warm; varying vec3 vS1Local; varying float vS1Ember; varying float vS1Warm;\n' + shader.vertexShader;
+        shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvS1Local = position; vS1Ember = s1Ember; vS1Warm = s1Warm;');
+        shader.fragmentShader = 'uniform float s1Time; varying vec3 vS1Local; varying float vS1Ember; varying float vS1Warm;\n' + shader.fragmentShader;
+        {
+          // Reduce saturated incident fire on village surfaces while retaining the
+          // authored straw pigments. This does not grade actors or other stages.
+          shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+            vec3 s1Irradiance = reflectedLight.directDiffuse / max(diffuseColor.rgb, vec3(.003));
+            float s1Lum = dot(s1Irradiance, vec3(.2126,.7152,.0722));
+            reflectedLight.directDiffuse = diffuseColor.rgb * mix(vec3(min(s1Lum, 2.2)), min(s1Irradiance, vec3(3.0)), .28);`);
+        }
         // Porous carbon should stay matte beside a nearby flame. The baked
         // vertex tint supplies the same char transition as the roof albedo.
         shader.fragmentShader = shader.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
@@ -52,10 +62,22 @@ export async function loadStage1Kit(game) {
             material.specularColorBlended *= s1Porosity;
             material.specularF90 *= s1Porosity;
           #endif`);
-        shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-          totalEmissiveRadiance += vec3(3.6, .36, .008) * vS1Ember + vec3(.24, .048, .004) * vS1Warm;`);
+        shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', isStraw ? `#include <emissivemap_fragment>
+          // Ember weight is consumed-edge proximity on the cards. Broken heat
+          // pockets and narrow reed cracks cannot form a continuous bright rim.
+          float s1Pockets = sin(vS1Local.x*4.7 + vS1Local.y*2.3) * sin(vS1Local.y*6.8 - vS1Local.x*1.7);
+          float s1Hot = smoothstep(.05,.55,s1Pockets) * smoothstep(.70,.99,vS1Ember);
+          float s1Crack = pow(max(0.0,sin(vMapUv.x*960.0 + sin(vMapUv.y*23.0)*1.4)),12.0);
+          // Average subpixel fissures instead of letting fine reeds scintillate
+          // as the gameplay camera moves. Large pockets still stay separated.
+          s1Crack = mix(s1Crack,.115,smoothstep(.8,3.0,fwidth(vMapUv.x)*960.0));
+          float s1Flicker = .84 + .12*sin(s1Time*5.7 + vMapUv.x*19.0) + .04*sin(s1Time*13.0);
+          totalEmissiveRadiance += mix(vec3(.06,.004,.001),vec3(3.4,.72,.025),s1Crack) * s1Hot * s1Flicker;
+          totalEmissiveRadiance += vec3(.10,.075,.042) * vS1Warm;`
+          : `#include <emissivemap_fragment>
+          totalEmissiveRadiance += vec3(2.4,.48,.025) * vS1Ember * (.88+.12*sin(s1Time*6.1)) + vec3(.16,.09,.035) * vS1Warm * (.35 + diffuseColor.rgb*12.0);`);
       };
-      mat.customProgramCacheKey = () => (isStraw ? 's1AlphaStraw-C2-r12' : 's1BakedVillage-C2-r12') + mat.type;
+      mat.customProgramCacheKey = () => (isStraw ? 's1AlphaStraw-C2-r13' : 's1BakedVillage-C2-r13') + mat.type;
       if (isStraw) strawMaterial = mat; else material = mat;
     }
     const g = o.geometry.clone().applyMatrix4(o.matrixWorld);
@@ -63,7 +85,10 @@ export async function loadStage1Kit(game) {
     const rgb = new Float32Array(c.count * 3), ember = new Float32Array(c.count);
     for (let i = 0; i < c.count; i++) {
       rgb.set([c.getX(i), c.getY(i), c.getZ(i)], i * 3);
-      ember[i] = c.itemSize === 4 ? c.getW(i) : 0;
+      // Opaque char shafts carry cool carbon pigment; only warm fracture-face
+      // pigment may incandesce. Old brace warmth must not make whole red sticks.
+      const fractureFace = c.getX(i) > c.getY(i) * 1.1;
+      ember[i] = c.itemSize === 4 && (isStraw || fractureFace) ? c.getW(i) : 0;
     }
     const warm = new Float32Array(c.count), pos = g.getAttribute('position');
     const anchors = metadata.huts[o.name.replace(/^(hut|straw)_/, '')]?.flames || [];
@@ -73,7 +98,11 @@ export async function loadStage1Kit(game) {
         const d=(pos.getX(i)-a[0])**2+(pos.getY(i)-a[1])**2+(pos.getZ(i)-a[2])**2;
         glow=Math.max(glow, Math.exp(-d/.34));
       }
-      warm[i]=glow * Math.min(1, Math.max(c.getX(i),c.getY(i),c.getZ(i))*3);
+      // Recessed far pitch and timber undersides catch interior bounce. It
+      // follows height/depth and surface pigment, preserving the roof's depth.
+      const inner = !isStraw && anchors.length && pos.getY(i)>2 && pos.getZ(i)<.4
+        ? .13 * Math.exp(-((pos.getY(i)-3.0)**2)/2.8) : 0;
+      warm[i]=(glow*.35+inner) * Math.min(1, Math.max(c.getX(i),c.getY(i),c.getZ(i))*3);
     }
     g.setAttribute('s1Warm', new THREE.BufferAttribute(warm, 1));
     g.setAttribute('color', new THREE.BufferAttribute(rgb, 3));

@@ -5,6 +5,15 @@ import { fbm2, smooth } from './geo.js';
 
 export function groundFirelight(material, huts, rocks = []) {
   const w = 1024, h = 256, data = new Uint8Array(w * h * 4);
+  // Foundation contact comes from the same post stations as the baked huts.
+  // These compact footprints darken only ground immediately under each footing.
+  const contacts=[...rocks];
+  for(const hut of huts) {
+    const halfW=(hut.w||5.4)/2, halfD=(hut.d||3.9)/2, yaw=hut.yaw||0;
+    for(const x of [-halfW,-halfW/3,halfW/3,halfW]) for(const z of [-halfD,halfD]) {
+      contacts.push({x:hut.x+x*Math.cos(yaw)+z*Math.sin(yaw),z:hut.z-x*Math.sin(yaw)+z*Math.cos(yaw),s:.42,sx:1});
+    }
+  }
   const sources = huts.map(o => [o.x, o.z + 4, 4.8, 9.5, o.burning]);
   // Smouldering fallen timbers along the near verge; smaller than the hut pools.
   for (const x of [-12, -2.5, 12.5, 25, 39, 53, 69, 84]) sources.push([x, 6.0, 2.7, 3.1, .52, true]);
@@ -26,7 +35,7 @@ export function groundFirelight(material, huts, rocks = []) {
     data[k + 2] = Math.round(Math.max(0, Math.min(1, (broad - 0.49) * 5)) * 255);
     // Baked contact occlusion from the same placed stones, no floating decals.
     let ao = 1;
-    for (const rock of rocks) {
+    for (const rock of contacts) {
       const dx=(x-rock.x)/(rock.s*(rock.sx||1)+.12), dz=(z-rock.z)/(rock.s+.10);
       const d=dx*dx+dz*dz;
       if(d<7) ao *= 1-.76*Math.exp(-d*1.7);

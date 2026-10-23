@@ -22,11 +22,11 @@ def srgb(c):
 def atlas():
     """Cycles bake four procedural surface studies into a shared padded UV atlas."""
     pipeline.setup_cycles(samples=4 if FAST else 12)
-    size=512 if FAST else 1024
+    size=1024 if FAST else 2048
     color=bpy.data.images.new('Ashen_surface_bake',width=size,height=size,alpha=False)
     normal=bpy.data.images.new('Ashen_normal_bake',width=size,height=size,alpha=False); normal.colorspace_settings.name='Non-Color'
     planes=[]
-    palettes=[((.20,.185,.15),(.62,.55,.41),(65,1.2,1)),((.045,.038,.034),(.22,.17,.12),(28,1.5,1)),((.23,.20,.17),(.64,.57,.45),(8,8,8)),((.18,.20,.21),(.50,.48,.43),(10,10,10))]
+    palettes=[((.20,.185,.15),(.62,.55,.41),(65,1.2,1)),((.045,.038,.034),(.22,.17,.12),(28,1.5,1)),((.23,.20,.17),(.64,.57,.45),(8,8,8)),((.29,.31,.32),(.54,.53,.49),(7,7,7))]
     for k,(c0,c1,stretch) in enumerate(palettes):
         bpy.ops.mesh.primitive_plane_add(size=2,location=(k*3,0,0)); ob=bpy.context.object; planes.append(ob)
         for uv in ob.data.uv_layers.active.data: uv.uv=(uv.uv.x*.5+(k%2)*.5,uv.uv.y*.5+(k//2)*.5)
@@ -53,7 +53,7 @@ def atlas():
             l.new(ramp.outputs[0],mineral.inputs[1]);l.new(noise.outputs['Color'],mineral.inputs[2])
             stonecolor=mineral.outputs[0]
         bs=n.new('ShaderNodeBsdfPrincipled'); bs.inputs['Roughness'].default_value=.94; l.new(stonecolor if k==3 else ramp.outputs[0],bs.inputs['Base Color'])
-        bump=n.new('ShaderNodeBump'); bump.inputs['Strength'].default_value=.55; bump.inputs['Distance'].default_value=.035 if k<2 else .075; l.new(fibre,bump.inputs['Height']); l.new(bump.outputs[0],bs.inputs['Normal'])
+        bump=n.new('ShaderNodeBump'); bump.inputs['Strength'].default_value=.55; bump.inputs['Distance'].default_value=.035 if k<2 else .018; l.new(fibre,bump.inputs['Height']); l.new(bump.outputs[0],bs.inputs['Normal'])
         em=n.new('ShaderNodeEmission'); l.new(stonecolor if k==3 else ramp.outputs[0],em.inputs[0]); out=n.new('ShaderNodeOutputMaterial'); l.new(em.outputs[0],out.inputs['Surface'])
         target=n.new('ShaderNodeTexImage'); target.image=color; n.active=target
         ob['bs']=bs.name; ob['out']=out.name; ob['target']=target.name
@@ -64,6 +64,46 @@ def atlas():
     for ob in planes:
         m=ob.data.materials[0]; n=m.node_tree.nodes; m.node_tree.links.new(n[ob['bs']].outputs[0],n[ob['out']].inputs['Surface']); n[ob['target']].image=normal
     bpy.ops.object.bake(type='NORMAL')
+    # Bake actual carved stone relief (selected high surface -> low atlas plane),
+    # including cavity AO. Release gives this quadrant 1024px, not a blurry
+    # low-resolution noise patch; broad face splits remain in the rock meshes.
+    low=planes[3];resolution=128 if FAST else 192
+    vertices=[];faces=[]
+    for j in range(resolution+1):
+        y=-1+2*j/resolution
+        for i in range(resolution+1):
+            x=-1+2*i/resolution
+            seam=min(abs(y-.21*x-.14),abs(y+.75*x+.48),abs(x-.38-.10*math.sin(y*4)))
+            groove=.032*math.exp(-(seam/.014)**2)
+            grain=.004*math.sin(x*71+math.sin(y*31)) * math.sin(y*83-x*19)
+            flake=.009*math.sin(x*12+y*7)*math.sin(y*16-x*5)
+            vertices.append((x+9,y,.055+grain+flake-groove))
+    for j in range(resolution):
+        for i in range(resolution):
+            a=j*(resolution+1)+i;faces.append((a,a+1,a+resolution+2,a+resolution+1))
+    me=bpy.data.meshes.new('stone_relief_sculpt');me.from_pydata(vertices,[],faces);me.update()
+    high=bpy.data.objects.new('stone_relief_bake_source',me);bpy.context.collection.objects.link(high)
+    sm=bpy.data.materials.new('stone_relief_source');sm.use_nodes=True;high.data.materials.append(sm)
+    for poly in me.polygons:poly.use_smooth=True
+    bpy.ops.object.select_all(action='DESELECT');low.select_set(True);high.select_set(True)
+    bpy.context.view_layer.objects.active=low
+    bake=bpy.context.scene.render.bake;bake.use_selected_to_active=True;bake.cage_extrusion=.15;bake.max_ray_distance=.2
+    target=low.data.materials[0].node_tree.nodes[low['target']]
+    target.image=normal;bpy.ops.object.bake(type='NORMAL')
+    ao=bpy.data.images.new('Ashen_stone_cavity_AO',width=size,height=size,alpha=False)
+    ao.colorspace_settings.name='Non-Color';target.image=ao
+    bpy.context.scene.world.color=(1,1,1)
+    bpy.context.scene.cycles.samples=8 if FAST else 32
+    bpy.ops.object.bake(type='AO')
+    cp=np.asarray(color.pixels[:],np.float32).reshape(size,size,4)
+    ap=np.asarray(ao.pixels[:],np.float32).reshape(size,size,4)
+    ap=(ap*4+np.roll(ap,1,0)+np.roll(ap,-1,0)+np.roll(ap,1,1)+np.roll(ap,-1,1))/8
+    # Only stone's upper-right quadrant was targeted; never darken other tiles.
+    sl=(slice(size//2,size),slice(size//2,size))
+    cp[sl][:,:,:3]*=(.35+.65*np.clip(ap[sl][:,:,:3],0,1))
+    color.pixels.foreach_set(cp.ravel());color.update()
+    bake.use_selected_to_active=False;bpy.data.objects.remove(high,do_unlink=True)
+    bpy.data.images.remove(ao)
     for im in (color,normal): im.pack()
     for ob in planes:bpy.data.objects.remove(ob,do_unlink=True)
     mat=bpy.data.materials.new('Ashen_baked_thatch_daub_char_stone'); mat.use_nodes=True
@@ -113,6 +153,22 @@ class Build:
                 k=(i+1)%sides;self.face([rings[j][i],rings[j][k],rings[j+1][k],rings[j+1][i]],tile,[(i/sides,.02),(k/sides,.02),(k/sides,.98),(i/sides,.98)],col,ember)
         self.face(list(reversed(rings[0])),tile,[(i/sides,.1) for i in range(sides)],col,ember)
         self.face(rings[-1],tile,[(i/sides,.8) for i in range(sides)],col,ember)
+    def broken(self,a,b,r,rng):
+        a,b=Vector(a),Vector(b);axis=(b-a).normalized()
+        side=axis.cross(Vector((1,0,0))).normalized();up=axis.cross(side)
+        root=[];end=[]
+        for i in range(6):
+            v=side*math.cos(i*math.tau/6)+up*math.sin(i*math.tau/6)
+            root.append(a+v*r)
+            end.append(b+v*r*rng.uniform(.55,.95)+axis*rng.uniform(-.10,.045))
+        for i in range(6):
+            k=(i+1)%6
+            self.face([root[i],root[k],end[k],end[i]],1,col=(.085,.095,.105))
+        centre=sum(end,Vector())/6-axis*.035
+        for i in range(6):
+            self.face([end[i],end[(i+1)%6],centre],1,[(.1,.1),(.9,.1),(.5,.8)],
+                      col=(.10,.075,.05),ember=.035 if i%3==0 else .003)
+
     def stone(self,verts,faces,c,scale):
         for f in faces:
             angle=math.sin(float(c[0])*31+float(c[1])*13)*.75 if scale[0]<.6 else 0
@@ -129,10 +185,12 @@ class Build:
                 crown=max(0,min(1,(verts[i][2]+.05)*1.3))
                 foundation=scale[0]<.9
                 height=pp[j][2]
-                contact=.27+.73*max(0,min(1,(height+.08)/.24)) if foundation else .65+.35*crown
-                soot=1-.58*max(0,min(1,(height-.29)/.38)) if foundation else 1
+                contact=.20+.80*max(0,min(1,(height+.02)/.27)) if foundation else .65+.35*crown
+                soot=1-.35*max(0,min(1,(height-.36)/.45)) if foundation else 1
                 moss=max(0,1-abs(height-.12)/.19)*(.45+.55*max(0,math.sin(pp[j][0]*12+pp[j][1]*9))) if foundation else 0
                 mineral=np.array((.80,.86,.89))*tone*contact*soot
+                # Small fresh split planes, broad mineral faces, dark bedding.
+                if len(f)<=4 and crown>.3:mineral*=1.22
                 green=np.array((.23,.31,.075))*contact
                 cols.append(tuple(mineral*(1-moss*.72)+green*moss*.72))
             n=(Vector(pp[1])-Vector(pp[0])).cross(Vector(pp[2])-Vector(pp[0]))
@@ -156,7 +214,7 @@ class Build:
 rockdata=[]; objects=[]
 for k in range(3):
     rng=random.Random(901+k*37)
-    profile=[(1.0,.76,.75),(1.36,.68,.39),(.72,.83,1.08)][k]
+    profile=[(1.0,.76,1.05),(1.26,.68,.65),(.62,.72,1.48)][k]
     bm=bmesh.new()
     for z in [-.62,.65]:
         for x,y in [(-1,-.63),(-.55,-1),(.65,-.94),(1,-.35),(.86,.75),(.10,1),(-.88,.70)]:
@@ -175,7 +233,7 @@ for k in range(3):
     B=Build('stone_'+str(k));B.stone(vv,ff,np.zeros(3),np.ones(3));objects.append(B.finish())
 
 specs=[(19,5.2,3.9,2.5,.5,None,False),(3,5.6,4,2.5,.75,1,False),(5,5.4,3.9,2.5,0,None,True),(7,6,4.2,2.8,1,-.6,False),(11,5.2,3.9,2.5,.35,1.2,False),(13,5.8,3.9,2.5,.8,None,False),(17,5.4,3.9,2.5,0,None,True)]
-meta={'version':2,'revision':'C2-r12-carbon-edge-split-fieldstone','fast':FAST,'huts':{}}
+meta={'version':2,'revision':'C2-r13-frayed-material-burn','fast':FAST,'stoneBake':{'normal':'selected-to-active carved relief','ao':'Cycles cavity AO multiplied into albedo','atlasSize':1024 if FAST else 2048},'huts':{}}
 for seed,w,d,rise,collapse,hu,gutted in specs:
     rng=random.Random(seed);B=Build('hut_'+str(seed));C=Build('straw_'+str(seed)); wall=2.05;H=wall+rise;hx=w/2;hz=d/2;hu=hu if hu is not None else hx*.4
     # Hand-laid mixed footing: large sunk blocks, slabs bridging gaps, small
@@ -183,24 +241,27 @@ for seed,w,d,rise,collapse,hu,gutted in specs:
     for side in [-1,1]:
         x=-hx+.15;stone_index=0
         while x<hx:
-            kind=stone_index%3;size=[.43,.34,.30][kind]*rng.uniform(.82,1.18)
+            kind=stone_index%3;size=[.40,.33,.34][kind]*rng.uniform(.82,1.18)
             extent=size*[1,1.36,.72][kind]
             if not(side==-1 and abs(x)<.63):
                 rv,rf=rockdata[kind]
-                B.stone(rv,rf,np.array((x,side*hz+rng.uniform(-.12,.10),.12+rng.uniform(-.04,.035))),np.array((size,size*rng.uniform(.75,1.0),size)))
-                if rng.random()<.72:
+                B.stone(rv,rf,np.array((x,side*hz+rng.uniform(-.12,.10),.20+rng.uniform(-.035,.035))),np.array((size,size*rng.uniform(.75,1.0),size)))
+                if rng.random()<.35:
                     rv,rf=rockdata[1 if kind!=1 else 0]
-                    B.stone(rv,rf,np.array((x+rng.uniform(-.15,.12),side*hz+rng.uniform(-.04,.09),.36+rng.uniform(-.04,.07))),np.array((rng.uniform(.18,.28),.23,rng.uniform(.17,.26))))
+                    B.stone(rv,rf,np.array((x+rng.uniform(-.15,.12),side*hz+rng.uniform(-.04,.09),.43+rng.uniform(-.04,.07))),np.array((rng.uniform(.18,.28),.23,rng.uniform(.17,.26))))
                 if rng.random()<.55:
                     rv,rf=rockdata[2]
                     B.stone(rv,rf,np.array((x+extent*.85,side*(hz+.11),.055)),np.array((.11,.14,.13)))
-            x+=extent*1.7+rng.uniform(.06,.16);stone_index+=1
+            x+=extent*1.95+rng.uniform(.08,.20);stone_index+=1
     for x in [-hx,hx]:
         for i,z in enumerate(np.arange(-hz+.25,hz,.65)):
-            rv,rf=rockdata[i%3];B.stone(rv,rf,np.array((x,z,.13)),np.array((.30,.34,.29)))
+            rv,rf=rockdata[i%3];B.stone(rv,rf,np.array((x,z,.20)),np.array((.30,.34,.35)))
     # Frame follows roof pitch. Broken front-right posts on gutted variants.
     for x in [-hx,-w/6,w/6,hx]:
-        for y in [-hz,hz]:B.beam((x,y,.15),(x+rng.uniform(-.06,.06),y,wall if not gutted else rng.uniform(.7,wall)),.115)
+        for y in [-hz,hz]:
+            rv,rf=rockdata[2]
+            B.stone(rv,rf,np.array((x,y,.16)),np.array((.37,.35,.32)))
+            B.beam((x,y,.38),(x+rng.uniform(-.06,.06),y,wall if not gutted else rng.uniform(.7,wall)),.115)
     for y in [-hz,hz]:B.beam((-hx-.2,y,wall),(hx+.2,y,wall),.115)
     for x in [-hx,hx]:
         B.beam((x,-hz,wall),(x,0,H),.10);B.beam((x,0,H),(x,hz,wall),.10)
@@ -210,18 +271,17 @@ for seed,w,d,rise,collapse,hu,gutted in specs:
         for side in [-1,1]:
             if gutted and rng.random()<.45:continue
             start=Vector((x,0,H-.08));end=Vector((x,side*(hz+.45),wall-.16))
+            if seed==7 and side==-1:
+                end.z-=.5*max(0,1-abs(x+.5)/2.6)
+                start.z-=.35*max(0,1-abs(x+.5)/2.6)
             burnt=side==-1 and abs(x-hu)<1.0+collapse*1.25
             if burnt:
                 # Consumed sections expose glowing ragged end grain. Separate
                 # upper/lower remnants leave depth and negative space inside.
                 a=start.lerp(end,rng.uniform(.22,.40));b=start.lerp(end,rng.uniform(.68,.87))
-                B.beam(start,a,.072,col=(.030,.036,.041))
-                B.beam(a-(a-start).normalized()*.09,a,.061,col=(.06,.035,.015),ember=.38)
-                B.beam(b,end,.063,col=(.025,.032,.036))
-                B.beam(b,b+(end-b).normalized()*.08,.056,col=(.06,.035,.015),ember=.27)
-                for off in [-.035,.027]:
-                    B.beam(a+Vector((off,0,0)),a+Vector((off+.025,-.035,-.16)),.015,col=(.027,.033,.038),ember=.06)
-            else:B.beam(start,end,.075,col=(.42,.47,.48))
+                B.broken(start,a,.072,rng)
+                B.broken(end,b,.063,rng)
+            else:B.beam(start,end,.075,col=(.14,.16,.17))
     for side in [-1,1]:
         for t in [.32,.68]:
             y=side*(hz+.45)*t;z=H-(rise+.16)*t
@@ -235,6 +295,10 @@ for seed,w,d,rise,collapse,hu,gutted in specs:
         for j in range(4):
             a=Vector((hu-1.25+j*.55,hz*.40,wall+.16));b=Vector((hu-.85+j*.55,hz*.04,H-.55))
             B.beam(a,b,.045,col=(.09,.10,.11),ember=.018 if j%2 else .04)
+    if not gutted:
+        for x in np.arange(-hx+.18,hx,.52):
+            if seed==7 and x<-.7:continue
+            B.beam((x,.12,H-.19),(x,hz-.06,wall+.08),.055,col=(.20,.22,.23))
     # Daub has irregular missing patches, with woven rods underneath.
     for side in [-1,1]:
         for bay in range(3):
@@ -275,12 +339,25 @@ for seed,w,d,rise,collapse,hu,gutted in specs:
         if gutted:continue
         slope=math.hypot(rise+.28,hz+.55);D=Vector((0,side*(hz+.55)/slope,-(rise+.28)/slope));N=Vector((0,side*(rise+.28)/slope,(hz+.55)/slope))
         def hole(u,v):
-            if side==1:return 99
-            du=(u-hu)/(1+collapse*1.25);dv=(v-.45*slope)/(.65+collapse*.8)
-            rag=.10*math.sin(u*9+v*7)+.05*math.sin(u*19-v*11)
+            if side==1:
+                if seed==7:return 1+(u+.7)+.12*math.sin(v*11+u*7)
+                return 99
+            # Distinct destruction histories, not one oval scaled seven times.
+            rag=.08*math.sin(u*9+v*7+seed)+.045*math.sin(u*19-v*11)
+            if seed==11:
+                a=math.hypot((u+1.15)/.62,(v-.36*slope)/.57)
+                b=math.hypot((u-1.1)/.86,(v-.64*slope)/.66)
+                return min(a,b)+rag
+            if seed==7:
+                # Much of the right pitch has fallen; ragged diagonal loss from
+                # ridge to eave exposes sagging rafters rather than an aperture.
+                return 1+(abs(u+.30)-1.35-.30*v-.20*math.sin(v*2.7))+.10*math.sin(u*16-v*9)
+            du=(u-hu)/(1+collapse*.95);dv=(v-.45*slope)/(.65+collapse*.62)
             main=math.hypot(du,dv)+rag
-            notch=max(abs(u-hu-.2*math.sin(v*3))/.40,(.55*slope-v)/.48+1)+rag
-            return min(main,notch)
+            notch=max(abs(u-hu-.2*math.sin(v*3))/.27,(.58*slope-v)/.48+1)+rag
+            return min(main,notch) if seed in (3,13) else main
+        def sag(u,v):
+            return .52*max(0,1-abs(u+.5)/2.8)*math.sin(min(1,v/slope)*math.pi*.8) if seed==7 and side==-1 else 0
         def clamp(x):return max(0,min(1,x))
         def paint(u,v):
             h=hole(u,v)
@@ -295,13 +372,9 @@ for seed,w,d,rise,collapse,hu,gutted in specs:
             straw=np.array((.90,.77,.59))*(1-weather)+np.array((.52,.60,.65))*weather
             straw*=.63+.42*patch
             straw*=1-soot*.88
-            char=np.array((.017,.024,.029))
+            char=np.array((.045,.052,.057))*(.72+.48*abs(math.sin(u*31-v*17)))
             return tuple(straw*(1-burn)+char*burn)
-        def heat(u,v):
-            # Disconnected carbon pockets, not a glowing contour.
-            field=math.sin(u*18+v*12+seed)+.55*math.sin(u*37-v*23)
-            return clamp((field-.52)*1.7)*clamp((1.14-hole(u,v))/.14)*.75
-        stage1_straw.roof(B,C,rng,hx,H,slope,D,N,hole,paint,rim,side)
+        stage1_straw.roof(B,C,rng,hx,H,slope,D,N,hole,paint,rim,side,sag)
     if C.f:objects.append(C.finish(STRAW))
     # Broken timbers spill outward, do not obstruct the combat lane.
     for i in range(5):
@@ -312,7 +385,10 @@ for seed,w,d,rise,collapse,hu,gutted in specs:
     pts=sorted(rim,key=lambda p:math.atan2(p[2]-H*.65,p[0]-hu))
     count=3 if gutted else 6
     anchors=[pts[int((i+.5)*len(pts)/count)%len(pts)] for i in range(count)] if pts else []
-    meta['huts'][str(seed)]={'flames':[[p[0],p[2],-p[1]] for p in anchors]}
+    smoke=[(-1.15,.36),(1.1,.64)] if seed==11 else [(hu,.48)]
+    meta['huts'][str(seed)]={'flames':[[p[0],p[2],-p[1]] for p in anchors],
+      'smoke':[[x,H-(rise+.28)*t,(hz+.55)*t] for x,t in smoke],
+      'damage':'frame' if gutted else 'collapsed-pitch' if seed==7 else 'two-apertures' if seed==11 else 'ragged-aperture'}
 
 bpy.ops.object.select_all(action='DESELECT')
 for ob in objects:ob.select_set(True)

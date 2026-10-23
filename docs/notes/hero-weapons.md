@@ -273,3 +273,74 @@ banding; Gorrim's trail a detached blue streak; copper flat salmon. Reference us
   next lever); the horns read as two dark curls at the game camera but their ridges only in close-up; a sheathed/back-carry
   pose is still not part of this item; the stage-5 relic (re-instances weapon_copperax.glb) now gets the bigger head —
   Stages may want to re-check the altar framing.
+
+## Wave C2 r5 (iter 5) — board r4 6.42 FAIL (Opus 6.5 / Sol 6.42 / Muse 6.0) → MATERIAL: metal that holds at every angle
+
+Board r4 credited the scale-up (weapons read by outline, horns clear the fist, single fuller, no banding, trail on the
+bit) and was unanimous on the new gap: nothing reads as METAL — the Copper Ax is copper only when the flat faces the key
+(grey-blue / dark brown slab turned or in shadow), Grudgebrand icy blue-white plastic with a stepped edge, Dawn a matte
+ochre paddle, Dusk flat lavender, select materials flat. Refs: docs/refs/c2/heroes/hero_weapon_materials.png (NEW: each
+weapon in key light AND in shadow — the copper stays orange-copper in shadow, the greatsword is warm-grey not icy, the
+gold sabre has a dark gold flat / bright bevel / white-hot edge, the violet sabre a lighter violet bevel),
+hero_weapons_closeups.png (copper + steel edge band + teal inlay; ram-skull guard), hero_weapons_in_hand.png.
+
+- ROOT CAUSE (engine, not the bakes): a three.js metal's reflection goes to F90 = WHITE at grazing angles (Schlick), and
+  the stage-1 environment is a violet sky + blue fill + blue hemisphere — so every turned / shadow-side metal texel went
+  grey-blue, and r2-r4 "fixed" it by lowering metalness (0.3-0.5 flats = dielectric paint = no specular response = "matte
+  wooden paddle"). Painting the albedo more orange could never fix an angle problem.
+- FIX 1 — HUE-LOCKED METAL (src/render/characterLook.js, additive, CHANGELOG_SHARED): a per-material opt-in uniform
+  `kMetalTint` (vec4 strength / shadow floor / highlight desaturation; `material.userData.kcaMetalTint`, 0 = off for every
+  other actor material; cache key |kcaChar5, SAME program, 0 new programs). For metal texels (the existing kMet gate) the
+  scene-lit, non-emissive colour is re-tinted to the ALBEDO's chroma at its own luminance, that luminance is floored at
+  0.5 × the albedo luminance (shadow side = dark red-brown copper / dark gold / dark violet, never grey or a black slab)
+  and hot highlights drift toward white (0.5 at lum ≥ 1.1 → a pinkish-white specular edge on copper). The r3 dark rim
+  multiplies before it, the teal rune emissive is excluded, the r4 HDR shoulder runs after it. anim/retarget.js
+  `markEdgeDark()` sets it on the four hero weapon GLBs next to the dark rim (`&metaltint=0` = off, A/B). Because the lock
+  makes the reflection colour safe, the bakes go back to HIGH metalness.
+- FIX 2 — BAKES (Blender, visual only; grip/offhand nodes, hafts, hit boxes unchanged):
+  · Copper Ax (build_weapon_copper_ax.py): cheeks metal 0.78-0.90 / rough 0.30-0.42 (was 0.5-0.7 / 0.46), the forge-welded
+    edge band 1.8 → ~2.6 cm, albedo 250/232/216 warm-white, rough 0.24, metal 0.7 (the "bright bit edge" at 2-3 px), base
+    copper 212/96/38, pinkish specular band 255/212/180, haft wood 70/44/28 → 104/66/40 and the leather wrap 44/28/22 →
+    112/74/50 (worn 176/128/90) so the haft separates from the ground (Muse). Runes unchanged (teal, subtle emissive).
+  · Grudgebrand (build_weapon_grudgebrand.py): WORN STEEL — warm-grey flats 186/180/168 with a low-frequency value
+    variation (fbm 2.6, ±16 %) and anisotropic lengthwise scratches (two fbm fields stretched 14x along the blade; bright
+    fresh + dark old), mid warm-grey satin bevel 128/120/110, dark warm fuller 48/42/40, a NARROW polished edge bevel
+    (|u| 0.935-0.975, 252/248/240, rough 0.2, metal 0.95), no blue temper; flats metal 0.62. Silhouette SMOOTHED: five
+    deep notches (up to 21 % of the width) → two gentle wide bites (12 / 10 %, 8.5 / 7.5 cm half-width).
+  · Dawn & Dusk (build_weapon_dawn_dusk.py): Dawn METALLIC gold — dark gold face 138/86/22, bright gold bevel 252/192/62,
+    white-hot edge 255/248/226, metal 0.82 / rough 0.44 (bevel 0.30, edge 0.2); Dusk violet STEEL — greyer violet face
+    112/96/166 (fast1 at 108/80/190 read as lavender plastic), LIGHTER lavender bevel 200/190/232 (the lit plane), deep
+    violet fuller, silver edge, metal 0.80 / rough 0.40. SABRE CURVE: sagitta 0.112 → 0.165 m (the blade_tip node follows
+    curve_x(tip) = (-0.165, 0, 0.936); the trail / anchors measure the node: Dawn / Dusk anchors 1.9 cm, PASS).
+- NOT changed: the few edge-on ticks of Dawn / Dusk. Deterministic facing probe (fast1-facing-seraphine): R 0.955 mean /
+  4 edge-on of 526 in-plane ticks, L 0.777 / 3 of 519 — all inside light_3 (pirouette), light_2's first coil tick and the
+  jump_attack spin. I tried the "small extra wrist roll" (camera-side flats on light_3 f3 / jump_attack f0 + an explicit
+  light_2 f1 Dusk key): the probe stayed at 4 / 3 — the ticks MOVE (t0-1 → t8, t17) because a 360° spin with the blades out
+  must sweep the flat through the view axis somewhere. Reverted (hero_seraphine.js identical to HEAD): a neutral change
+  is not worth touching Seraphine's files while her head/hair builder works in parallel.
+- NEW tool tools/strip2x.mjs: the same crop box from N frames tiled at 2x (turntable strips).
+- RELEASE (1024² bakes, fine sculpt; logs blender/out/weapon_{copperax,grudgebrand,dawn_dusk}_c2r5_release.log, 0
+  tracebacks): weapon_copperax 2900 tris, weapon_grudgebrand 2542 (blade 542 + hilt 2000; r4 2862 — the two gentle bites
+  need fewer LO stations), weapon_dawn / weapon_dusk 2356. Nodes: bit_edge (0, 0.56, ±0.36), blade_tip 1.265 /
+  (-0.165, 0, 0.936), grip_offhand -0.14 / -0.34 unchanged. Anchors (rel-anchors-*): Gorrim 4.0 cm, Dawn / Dusk 1.9 cm
+  (the curvier blade still measures to the node), Brann 3.8 cm — all < 6.
+- PERF (perfbench --dev, S1 combat, gorrim; perf-after/summary.md): ≈1650 Ti 7.76 ms = r4's 7.76 ms, 1 new program (same
+  as r4), 162 calls / 829 k tris (other teams' stage work) — the hue lock is a uniform branch in the existing actor program.
+- VERIFIED in the running game (RTX 5070 GPU browser, 0 pageErrors / 0 consoleErrors in every capture under
+  progress/shots/hero-weapons/c2r5/): rel-probe-<hero>/ (stage 1, bot, light-light-heavy, 75 × 33 ms: frame_*.png +
+  probe.json + clip.mp4 / sheet.png via the new tools/frames2clip.mjs; clipcheck freeze 0 · flash 0 · blank 0, spikes =
+  hits) → rel-<hero>-{windup,swing,contact,follow}-{native,2x}.png + rel-<hero>-strip-2x.png (unflashed swing + contact
+  at native 1600×900 and 2x); rel-gorrim-12-angles-2x.png (12 stage frames incl. 38-46 — the head is orange-copper with a
+  bright edge band in EVERY frame, also at flat 0.33-0.35 (f40 / f43, the r4 board's grey-blue frames) and in the dodge
+  roll; haft = tan wrap, separates from the ground); rel-gorrim-turn-2x.png (12-frame game-camera turntable, every yaw);
+  rel-gorrim-close / rel-seraphine-close / rel-brann-close; rel-select (same materials on the select screen: grey worn
+  steel Grudgebrand, gold Dawn, violet Dusk, copper ax — no cream cardboard, no salmon); r4-vs-r5-game-camera-2x.png
+  (the r4 crops beside r5, identical frame picks). Probe numbers (unchanged by design — orientation / scale were r4's
+  job): Gorrim flat 0.863 mean / 0 edge-on attack frames / head 77 px, trail tip 4.8 px from bit_edge; Brann 0.835 / 77 px;
+  Seraphine Dawn 0.629 / Dusk 0.662 (bot run; the deterministic facing probe is the number to trust: 0.955 / 0.777).
+- death_stab_tip.mjs (stage=test): Gorrim 8/8, Seraphine 'stand' 4/4 and 'down' FAIL (hit null) exactly as in r4 — the
+  OTG run issue already flagged to Combat (_coord-C2.md c2r4); not a weapon input.
+- Not done / next: Dusk could take one more step toward steel (it is violet metal now, still the most saturated of the
+  four); the edge-on spin ticks (above) need an animation-side solution (blade flats counter-rotating against the
+  pelvis through the pirouette) if the board still calls them out; the hue lock is available to every other actor
+  material via userData.kcaMetalTint (bosses' plate / chainmail would benefit — told the teams on _coord-C2.md).

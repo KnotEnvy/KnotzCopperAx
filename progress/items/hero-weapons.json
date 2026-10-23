@@ -3,12 +3,13 @@
   "title": "Hero weapons: Grudgebrand, Dawn & Dusk, Copper Ax (Blender)",
   "wave": "C2",
   "status": "critic",
-  "iter": 4,
+  "iter": 5,
   "score": 6.42,
   "verdict": "FAIL",
   "gap": "Board C2 r4 (Opus 6.5 / Sol 6.42 / Muse 6.0; 5.83 -> 6.42): scale-up credited, weapons read by outline in play. Unanimous: nothing reads as METAL - Copper Ax goes grey-blue/brown in shadow and edge-on (copper only face-on to key), Grudgebrand icy blue-white plastic/lightsaber with stepped edge, Dawn matte ochre wooden paddle, Dusk flat lavender; select materials flat",
-  "note": "C2 r4: visual scale-up (Grudgebrand tip 1.065→1.265, sabres 0.796→0.936, ax bit reach 0.285→0.36; nodes/hit boxes unchanged); Dawn flats to the camera through every cut (0.32→0.95 flat-to-camera), dark-face/gold-bevel Dawn; near-black 2x horns clear of the fist + single-fuller slab; Gorrim trail now reaches the bit at contact (hitstop sample; 0.46 m→4 px); copper value gradient; S1 combat 7.76 ms, 0 new cost",
+  "note": "C2 r5: hue-locked metal (characterLook kMetalTint, per-material opt-in for the 4 hero weapons, 0 new programs) + rebakes: copper holds orange-copper at every angle incl. frames 38-46 with a bright edge band and a tan haft; Grudgebrand worn warm-grey steel with a smooth edge (2 bites, not 5 notches); Dawn metallic gold, Dusk violet steel, sabre sagitta 11.2->16.5 cm (anchors 1.9 cm); select screen same materials; S1 combat 7.76 ms = r4",
   "shots": [
+    "progress/shots/hero-weapons/c2r5/rel-gorrim-12-angles-2x.png",
     "progress/shots/hero-weapons/c2r4/rel-select/shot.png",
     "progress/shots/hero-weapons/c2r3/rel-select2/shot.png",
     "progress/shots/hero-weapons/c2r2/rel-select2/shot.png",
@@ -21,6 +22,7 @@
     "progress/shots/hero-weapons/c2r1/fast2-brann-close/shot.png"
   ],
   "clips": [
+    "progress/shots/hero-weapons/c2r5/rel-probe-gorrim/clip.mp4",
     "progress/shots/hero-weapons/c2r4/rel-stage1-gorrim/clip.mp4",
     "progress/shots/hero-weapons/c2r3/rel-stage1-brann/clip.mp4",
     "progress/shots/hero-weapons/c2r2/rel-stage1-gorrim/clip.mp4",
@@ -64,5 +66,5 @@
   ],
   "created": "2026-10-23T03:32:50.490Z",
   "owner": "Heroes & Animation",
-  "updated": "2026-10-23T12:06:49.237Z"
+  "updated": "2026-10-23T12:33:41.630Z"
 }

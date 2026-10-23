@@ -25,6 +25,12 @@ scaled up (blade 1.5x wider = 22.5-23.7 cm, 1.2x longer: tip 1.065 -> 1.265 m = 
 guard 37 -> 43 cm; grip / offhand contract unchanged, hit volumes are move-def boxes), the ram horns are NEAR-BLACK
 keratin, bigger (R 9.2 cm, tube 4.6 cm) and swept UP beside the blade root so they clear the fist, and the blade value
 structure is simplified for 15-20 px: bright slab, ONE narrow dark fuller line, mid-dark bevel, white edge line.
+C2 r5 (board r4 6.42: "saturated icy blue-white, plastic / lightsaber against the warm grade; stepped wavy edge"):
+WORN STEEL -- warm-grey neutral flats with low-frequency value variation and fine scratches, a dark warm fuller, a
+mid warm-grey satin bevel and a NARROW bright polished edge bevel (glossy, metal 0.95) that catches the key; the
+engine's hue-locked metal (render/characterLook.js, opted in by anim/retarget.js) keeps the blade neutral-warm at every
+angle instead of mirroring the violet sky, so the flats can be properly metallic again. The silhouette is SMOOTHED:
+two gentle, wide edge bites instead of five deep notches (the stepped outline at the game camera).
 Run standalone:  blender -b --factory-startup -P blender/build_weapon_grudgebrand.py -- [--fast]
 (also called at the end of build_hero_brann.py).
 Outputs public/assets/models/weapon_grudgebrand.glb + public/assets/textures/brann_grudgebrand_*.png.
@@ -69,8 +75,9 @@ FULLER_HW = 0.20         # C2 r4: fuller half-width as a fraction of the half wi
 # silhouette notches: (s centre, side +1 = +X edge / -1 = -X edge, depth m, half-width m)
 # C2 r2 (board r1: notches invisible at the game camera): deeper bites (up to 3.2 cm = 21 % of the width) that break
 # the outline at 12-15 px blade width
-NOTCHES = [(0.20, 1, 0.026 * VIS, 0.065), (0.37, -1, 0.020 * VIS, 0.052), (0.56, 1, 0.032 * VIS, 0.078),
-           (0.69, -1, 0.018 * VIS, 0.047), (0.845, 1, 0.024 * VIS, 0.060)]
+# C2 r5 (board r4: "stepped / wavy edge outline"): two gentle, wide bites only (12 / 10 % of the width), so the edge reads
+# as one clean line with a battle chip, not a saw
+NOTCHES = [(0.33, 1, 0.012 * VIS, 0.085), (0.62, -1, 0.010 * VIS, 0.075)]
 
 
 def width_fn(s):
@@ -193,33 +200,37 @@ def hilt_sculpt():
 
 # ---------------------------------------------------------------------------- painters
 def p_blade(c, pal):
-    """Bright hammered steel flats, a DARK satin bevel plane with a thin mirror edge line, a dark deep fuller,
-    engraved (non-emissive) grudge runes as scorched grooves, faint blue temper on the flats."""
+    """C2 r5 WORN STEEL: warm-grey neutral flats (low-frequency value variation + fine lengthwise scratches), a dark warm
+    fuller, a mid warm-grey satin bevel plane, a NARROW bright polished edge bevel (glossy, metallic), engraved
+    (non-emissive) grudge runes as scorched grooves. No blue temper: the r4 icy blue-white read as plastic."""
     u = c.attr("blade_u")          # -1..1 across
     au = np.abs(u)
     rune = c.paint("rune")
     n1 = c.noise(14.0, 3, 71)
     n2 = c.noise(160.0, 2, 72)
-    # C2 r2 (board r1: "a flat pale-grey bar, no visible fuller / bevel at the game camera"): value contrast beats
-    # detail at 12-15 px — brighter flats, a DARK bevel plane, a DARK wide fuller and a white edge line
-    flat = shaders.srgb(230, 233, 238)
-    rgb = np.tile(flat, (c.n, 1)) * (1.0 + 0.06 * n1 + 0.03 * n2)[:, None]
-    # C2 r4 (board r3, Opus: "diagonal light/dark barber-pole banding instead of fuller + bright edge"): at 12-15 px the five
-    # alternating bands (white edge / black bevel / white flat / black fuller / ...) were 2 px stripes. Now: ONE narrow dark
-    # fuller line (0.20 of the half width), a MID-dark bevel (not black) and the white edge line on a 1.5x wider slab.
+    n0 = c.noise(2.6, 2, 73)                                                      # low-frequency value variation
+    P = c.P
+    # fine scratches along the blade (anisotropic: 60x across, 5x along), two seeds; brighten (fresh) and darken (old)
+    sc1 = sdf.fbm(P[:, 0] * 70.0, P[:, 1] * 70.0, P[:, 2] * 5.0, 2, 1.0, seed=74)
+    sc2 = sdf.fbm(P[:, 0] * 48.0, P[:, 1] * 48.0, P[:, 2] * 3.5, 2, 1.0, seed=75)
+    scr_hi = shaders.smooth01(sc1, 0.70, 0.80)
+    scr_lo = shaders.smooth01(sc2, 0.72, 0.82)
+    flat = shaders.srgb(186, 180, 168)                                            # warm grey (r4: 230/233/238 icy)
+    rgb = np.tile(flat, (c.n, 1)) * (1.0 + 0.05 * n1 + 0.03 * n2 + 0.16 * n0)[:, None]
+    rgb = shaders.mix(rgb, shaders.srgb(226, 220, 206), 0.5 * scr_hi)
+    rgb = shaders.mix(rgb, shaders.srgb(96, 90, 84), 0.45 * scr_lo)
+    # ONE narrow dark fuller line (0.20 of the half width), a MID warm-grey satin bevel and a narrow bright polished edge
     bev = shaders.smooth01(au, 1.0 - BEVEL_HI - 0.03, 1.0 - BEVEL_HI + 0.03)      # bevel plane
-    rgb = shaders.mix(rgb, shaders.srgb(118, 124, 140), bev * 0.95)
-    edge = shaders.smooth01(au, 0.94, 0.985)                                       # honed mirror edge line
-    rgb = shaders.mix(rgb, shaders.srgb(250, 251, 253), edge)
+    rgb = shaders.mix(rgb, shaders.srgb(128, 120, 110) * (1.0 + 0.1 * n0)[:, None], bev * 0.92)
+    edge = shaders.smooth01(au, 0.935, 0.975)                                      # polished edge bevel (narrow, bright)
+    rgb = shaders.mix(rgb, shaders.srgb(252, 248, 240), edge)
     fuller = shaders.smooth01(FULLER_HW - au, 0.0, 0.04)
-    rgb = shaders.mix(rgb, shaders.srgb(40, 44, 60), fuller * 0.92)
-    rgb = shaders.mix(rgb, shaders.srgb(140, 150, 176), 0.1 * shaders.smooth01(n1, 0.25, 0.75) * (1 - bev))    # temper
-    rgb = shaders.mix(rgb, shaders.srgb(48, 26, 18), rune)                          # scorched groove
-    rough = 0.46 + 0.06 * n1 + 0.12 * bev - 0.24 * edge + 0.12 * fuller + 0.3 * rune
-    # LOW metalness on the flats: fast1 at metal 0.62 the slab mirrored the dark sky and read as a dark blue-grey
-    # bar at the game camera (the opposite of 'light bright flats'); stylised painted steel is mostly dielectric
-    metal = (0.30 + 0.3 * bev + 0.4 * edge + 0.1 * fuller) * (1.0 - 0.9 * rune)
-    return shaders.out(c.n, rgb, np.clip(rough, 0.1, 0.9), np.clip(metal, 0, 1), 0.0)
+    rgb = shaders.mix(rgb, shaders.srgb(48, 42, 40), fuller * 0.92)
+    rgb = shaders.mix(rgb, shaders.srgb(52, 30, 20), rune)                          # scorched groove
+    rough = 0.50 + 0.05 * n1 + 0.08 * n0 - 0.12 * bev - 0.30 * edge + 0.14 * fuller + 0.06 * scr_lo + 0.3 * rune
+    # C2 r5: metallic again (0.62 flats / 0.85 bevel / 0.95 edge) -- the engine hue lock keeps the reflections neutral-warm
+    metal = (0.62 + 0.23 * bev + 0.33 * edge - 0.1 * fuller) * (1.0 - 0.9 * rune)
+    return shaders.out(c.n, rgb, np.clip(rough, 0.14, 0.9), np.clip(metal, 0, 1), 0.0)
 
 
 def p_bronze(c, pal):

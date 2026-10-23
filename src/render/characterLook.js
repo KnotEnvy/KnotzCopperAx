@@ -109,6 +109,7 @@ const FRAG = /* glsl */`{
   // C2 r3 (hero-weapons, per-material opt-in: material.userData.kcaEdgeDark, uniform kEdgeDark = 0 elsewhere): a
   // pixel-width DARK rim just inside the silhouette on EVERY side (not key-gated), same distance fade as the lit edge,
   // so a thin blade / horn / ax bit keeps its outline against a bright flash core, pale skin and the ground.
+  // (C2 r5: the dark rim multiplies BEFORE the hue lock below, so it survives on a metal texel too.)
   if (kEdgeDark > 0.0) {
     float kdk = (1.0 - smoothstep(kRimEdge.y * kfw * 1.0, kRimEdge.y * kfw * 2.4, kndv)) * (1.0 - smoothstep(0.25, 0.4, kndv));
     kdk *= smoothstep(kRimNear.x, kRimNear.y, length(vViewPosition));
@@ -116,6 +117,23 @@ const FRAG = /* glsl */`{
   }
   outgoingLight += kRimColor * kcd * kRimK * (kcf * kRimParams.x + kedge * kRimEdge.x);
   outgoingLight = max(outgoingLight, diffuseColor.rgb * kRimParams.z);
+  // C2 r5 (hero-weapons, per-material opt-in: material.userData.kcaMetalTint, uniform kMetalTint = 0 elsewhere): HUE-LOCKED
+  // METAL. A real metal's reflection is F0-tinted at every angle, but Schlick's F90 = 1, the violet sky env and the blue
+  // fill turned copper / gold / violet steel grey-blue at grazing angles and on the shadow side (board r4: "copper only
+  // when the flat faces the key"). Re-tint the scene-lit (non-emissive) colour of metal texels to the ALBEDO's chroma,
+  // keep its luminance (form and highlights survive), floor that luminance at y x the albedo (dark red-brown copper in
+  // shadow, never a grey / black slab) and let hot highlights drift toward white (z) for a pinkish-white specular edge.
+  //   kMetalTint = (strength, shadow floor, highlight desaturation, 0)
+  if (kMetalTint.x > 0.0) {
+    vec3 kme = min(totalEmissiveRadiance, outgoingLight);
+    vec3 kmc = max(outgoingLight - kme, 0.0);
+    float kml = dot(kmc, vec3(0.2126, 0.7152, 0.0722));
+    float kmal = max(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 1e-3);
+    float kmlock = max(kml, kmal * kMetalTint.y);
+    vec3 kmt = diffuseColor.rgb * (kmlock / kmal);
+    kmt = mix(kmt, vec3(kmlock), kMetalTint.z * smoothstep(0.35, 1.1, kmlock));
+    outgoingLight = mix(kmc, kmt, kMet * kMetalTint.x) + kme;
+  }
   // r4: actor highlight shoulder (max-channel, hue-preserving) on everything except emissive: combatants never exceed
   // kClamp.y in HDR, which sits under the bloom threshold -> only true emissives (hit flash, magic, fire) bloom, and
   // lit skin / polished metal keep a crisp un-clipped highlight after the tonemap + grade.
@@ -146,17 +164,20 @@ export function applyCharacterLook(root, { strength = 1 } = {}) {
       m.userData.kcaRimBase = strength;
       // C2 r3 (hero-weapons): per-material dark-rim strength (0 = off; anim/retarget.js sets it on the hero weapons)
       const ed = m.userData.kcaEdgeDarkU || (m.userData.kcaEdgeDarkU = { value: +m.userData.kcaEdgeDark || 0 });
+      // C2 r5 (hero-weapons): per-material hue-locked metal (vec4, 0 = off; anim/retarget.js sets it on the hero weapons)
+      const mt = m.userData.kcaMetalTintU || (m.userData.kcaMetalTintU = { value: new THREE.Vector4().fromArray(m.userData.kcaMetalTint || [0, 0, 0, 0]) });
       const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
       m.onBeforeCompile = (shader, r) => {
         if (prev) prev.call(m, shader, r);
         for (const u in charUniforms) shader.uniforms[u] = charUniforms[u];
         shader.uniforms.kRimK = k;
         shader.uniforms.kEdgeDark = ed;
+        shader.uniforms.kMetalTint = mt;
         shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', '#include <common>\nuniform vec3 kRimColor;\nuniform vec4 kRimParams;\nuniform vec4 kRimEdge;\nuniform vec2 kRimNear;\nuniform vec3 kRimDir;\nuniform float kRimK;\nuniform float kEdgeDark;\nuniform vec3 kKeyColor;\nuniform vec3 kKeyDir;\nuniform vec3 kKeyAmb;\nuniform float kKeyWrap;\nuniform vec4 kKeyTone;\nuniform vec2 kClamp;\nuniform vec4 kSceneGrade;')
+          .replace('#include <common>', '#include <common>\nuniform vec3 kRimColor;\nuniform vec4 kRimParams;\nuniform vec4 kRimEdge;\nuniform vec2 kRimNear;\nuniform vec3 kRimDir;\nuniform float kRimK;\nuniform float kEdgeDark;\nuniform vec4 kMetalTint;\nuniform vec3 kKeyColor;\nuniform vec3 kKeyDir;\nuniform vec3 kKeyAmb;\nuniform float kKeyWrap;\nuniform vec4 kKeyTone;\nuniform vec2 kClamp;\nuniform vec4 kSceneGrade;')
           .replace('#include <opaque_fragment>', FRAG + '#include <opaque_fragment>');
       };
-      m.customProgramCacheKey = () => orderFreeKey(m, prevKey, prev, '|kcaChar4d');
+      m.customProgramCacheKey = () => orderFreeKey(m, prevKey, prev, '|kcaChar5');
       m.needsUpdate = true;
     }
   });

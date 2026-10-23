@@ -55,12 +55,7 @@ function roadTile() {
     for (let j = 0; j < 5; j++) stamp(wrap(cx + (rng.next() - .5) * 42), wrap(cy + (rng.next() - .5) * 32),
       3 + rng.next() * 14, .8 + rng.next() * 2, angle + rng.next() * .5, 1);
   }
-  // Broken heel/toe impressions, not a repeating line of identical boot symbols.
-  for (let i = 0; i < 40; i++) {
-    const x = rng.next() * N, y = rng.next() * N, a = (rng.next() - .5) * .8;
-    stamp(x, y, 8 + rng.next() * 4, 4, a, 2);
-    stamp(x - 13, y, 3, 3.5, a, 2);
-  }
+  // No broad heel/toe stamps: they became repeating dark ovals in the mips.
   const bytes = new Uint8Array(data.length);
   for (let i = 0; i < data.length; i++) bytes[i] = Math.round(THREE.MathUtils.clamp(data[i], 0, 1) * 255);
   const tex = new THREE.DataTexture(bytes, N, N);
@@ -97,21 +92,22 @@ vec4 s1Soil; float s1Reflectance; float s1Ash;`)
         'kgRut = exp(-rutD * rutD / 0.07) * kgRoad * smoothstep(.30,.67,nF.r*.7+nM.b*.3);')
       .replace('crown * 0.45', 'crown * 0.20 * smoothstep(.3,.7,nF.r)')
       .replace('diffuseColor.rgb *= col;', `
-  s1Soil = texture2D(s1SoilMap, p / 8.0);
+  // Offset the fine tile continuously with the nonrepeating world field.
+  vec4 zone = texture2D(s1Zones, (p + vec2(40.,28.)) / vec2(150.,46.));
+  s1Soil = texture2D(s1SoilMap, p / 6.3 + zone.ga * .71);
   vec4 soilWide = texture2D(s1SoilMap, mat2(0.8, -0.6, 0.6, 0.8) * p / 19.7 + 0.37);
   // Relief and pigment continue through the bounced firelight, rather than
   // disappearing underneath an unmodulated emissive wash.
-  s1Reflectance = clamp((s1Soil.r * 1.85 - 0.25) * (0.65 + soilWide.r * 0.65), 0.07, 1.35);
+  s1Reflectance = clamp((s1Soil.r * 1.15 + .16) * (.86 + soilWide.r * .24), .30, 1.12);
   float rutBreak = smoothstep(.29,.62,soilWide.b*.55+soilWide.r*.72);
   float track = exp(-pow(abs(p.y - 0.1 + sin(p.x * .23) * .19 + (soilWide.r-.5)*.65) - .86, 2.0) / .045) * rutBreak;
   s1Reflectance *= 1.0 - track * .48;
-  vec4 zone = texture2D(s1Zones, (p + vec2(40.,28.)) / vec2(150.,46.));
   s1Ash = zone.g * (1.0 - zone.b*.75);
   // Quiet packed wheel bed, cool windblown ash and deeply scorched verge islands.
   float furrow = exp(-pow(p.y - 2.5 - sin(p.x*.29)*.17 - (soilWide.r-.5)*.7, 2.)/.035) * rutBreak;
-  s1Reflectance *= (1.0 - zone.b * .69) * (1.0 - furrow * .45);
+  s1Reflectance *= (1.0 - zone.b * .44) * (1.0 - furrow * .45);
   col = mix(col, vec3(.105,.086,.072), zone.r * .55);
-  col = mix(col, vec3(.15,.15,.165), zone.g * .72);
+  col = mix(col, vec3(.15,.15,.165), zone.g * .85);
   col *= (1.0-zone.a*.42) * s1Reflectance;
   kgH -= furrow*.065;
 
@@ -119,6 +115,6 @@ vec4 s1Soil; float s1Reflectance; float s1Ash;`)
   kgH += s1Soil.g * .07 - track * .045;
   diffuseColor.rgb *= col;`);
   };
-  material.customProgramCacheKey = () => key.call(material) + '|s1RoadDetail-r12';
+  material.customProgramCacheKey = () => key.call(material) + '|s1RoadDetail-r13';
   material.addEventListener('dispose', () => { tex.dispose(); zones.dispose(); });
 }

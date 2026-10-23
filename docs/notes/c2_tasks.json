@@ -14,16 +14,16 @@
  "running": {
   "c2-pack-bosses-r12": "pack runner",
   "c2-r2-viper": "Opus high enemies-art-3 i6",
-  "c2-r5-stage1": "Astra high lookdev-stage1 i13",
   "c2-r5-earth": "Sol high magic-vfx i12 (sculpted basalt, new approach)",
-  "c2-r5-weapons": "Fable high hero-weapons i5 (metal materials)",
   "c2-r3-seraphine": "Fable high hero-seraphine i10 (alpha hair cards, new approach)",
   "c2-r6-fire-hitfx": "Sol xhigh vfx-hitfx i12 + shared-fire-library i6",
   "c2-r3-marauder": "Opus high enemies-art-1 i8",
   "c2-r4-ui-hands": "Opus high select hands r13 (new cupped ref)",
   "c2-r4-ui": "Sonnet high ui-flow i13",
   "c2-r2-ai": "Opus high enemies-ai i12",
-  "c2-commit-ai11": "Haiku committer"
+  "c2-pack-hero-weapons-r5": "pack runner (Haiku)",
+  "c2-r6-stage1": "Astra high lookdev-stage1 i14",
+  "c2-commit-weapons5-stage13": "Haiku committer"
  },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
@@ -143,7 +143,12 @@
   "c2-refs-hand-cupped": "APPROVED skeletal_hand_cupped (compact carpals, 5 long metacarpals, curled fingers, thumb apart); supersedes skeletal_hand_select_cam for anatomy",
   "c2-commit-ui12": "COMMITTED 973cf69 (14 files) UI r12 board + hand ref + briefs; trailer kept",
   "c2-refs-round4": "APPROVED all 3: seraphine_hair_circlet (strand-card hairline, French plait + braid, rayed sun disc, closed lips); earth_basalt_fracture_closeup (offset chunk columns, magma channels up whole shaft, jagged crowns); hero_weapon_materials (worn-grey steel, gold/violet curved sabres, copper ax stays copper in shadow). Builders already pointed at these paths.",
-  "board-enemies-ai-r11": "6.33 FAIL (sol 6.67 / muse 6.5 / fable 6.17): 2P edge collapse (probe blind to victims), skeleton outer attacks 7/34, hero stacking, first-attack 12-20 s -> r12"
+  "board-enemies-ai-r11": "6.33 FAIL (sol 6.67 / muse 6.5 / fable 6.17): 2P edge collapse (probe blind to victims), skeleton outer attacks 7/34, hero stacking, first-attack 12-20 s -> r12",
+  "c2-commit-ai11": "COMMITTED e2fd9af (16 files) AI r11 board + refs + brief",
+  "c2-r5-stage1": "DONE i13: tube ember border removed, material-burned frayed straw holes, varied collapses, split stones, debris; GPU 8.52/8.71 ms (from 8.91/8.81), 0 new programs; CPU max 115/91 ms (perf followup). Orchestrator look: holes read as burnt thatch at game cam; interiors still near-black, stones striped/blurry -> pack",
+  "c2-r5-weapons": "DONE i5: ROOT CAUSE engine (Schlick F90 + violet env => grey-blue metals); hue-locked metal kMetalTint opt-in per material (0 new programs, 7.76 ms); copper/steel/gold/violet rebakes; sabre curve; Dawn/Dusk edge-on 4/3 of 1045 ticks remain. Orchestrator look: copper holds at all 12 angles -> pack. Coord note posted for marauders/bosses.",
+  "c2-pack-lookdev-stage1-r13": "pack ok (8 img, 1 clip, blind separation checked)",
+  "board-lookdev-stage1-r13": "7.5 FAIL (sol 7.5 / opus 7.42 / muse 7.33), best yet: tube gone credited; hole interiors flat void (all 3), muddy repeating ground, hut repetition, boxy stones -> r14"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached; harness background jobs die at 30 min)",
@@ -174,7 +179,9 @@
  "followups": [
   "perf: 30 useProgram \"program not valid\" WebGL warnings in the Gorrim stage-1 run (hero-weapons-r2 pack); suspect background-compiled depth prepass",
   "fire lib next round: rooted roof flames with DARK bases (no pale base), smoke per hole",
-  "perf/platform: capture browsers fell back to SwiftShader twice under load (stage1 r11 pack, firelib r4 pack) - check tools/lib/browser.mjs GPU launch under contention"
+  "perf/platform: capture browsers fell back to SwiftShader twice under load (stage1 r11 pack, firelib r4 pack) - check tools/lib/browser.mjs GPU launch under contention",
+  "perf: stage-1 CPU maxima 115.2/91.4 ms after r13 (allocations unmeasured)",
+  "Combat: death_stab_tip Brann stand now fails on test stage because the foe is a marauder that steps away (weapons r5)"
  ],
  "user_flags": [
   "Seraphine r9 uses a CC0 Blender Foundation Human Base Mesh (downloaded, provenance in docs/ASSET_SOURCES.md) - first third-party asset in the pipeline; tell the user"

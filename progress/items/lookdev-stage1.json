@@ -3,12 +3,13 @@
   "title": "Look-dev + Stage 1: Ashen Wilds",
   "wave": "A",
   "status": "critic",
-  "iter": 12,
-  "score": 7.33,
+  "iter": 13,
+  "score": 7.5,
   "verdict": "FAIL",
-  "gap": "roof-hole ember band reads as tube/rope/caterpillar (all 3 seats); stones flat pancakes, ground blotchy, huts repeat",
-  "note": "r12 carbon ember bed, split fieldstone, varied ground; GPU9.00/8.91ms meets target; combat CPU103ms remains",
+  "gap": "Board C2 r13 (Sol 7.5 / Opus 7.42 / Muse 7.33; 7.33 -> 7.5): tube gone, straw-integrated damage, hut variety, seated stones credited. Hole interiors flat black void + flat scaffolding rafters (all 3); pink rim clumps, beaded ember ring in motion; ground muddy repeating blotches/banding + smears, sparse grass, flat debris cards; stones boxy repeat trim; main huts share door/lattice; fire-lit thatch mono red",
+  "note": "Removed tubular roof rim; frayed material embers, varied collapses, seated baked stones and clustered debris. GPU 8.91→8.52 ms combat; final pack c2r13/final/pack.json.",
   "shots": [
+    "progress/shots/lookdev-stage1/c2r13/final/views/screen-1.png",
     "progress/shots/lookdev-stage1/c2r12/final/release-views/screen-1.png",
     "progress/shots/lookdev-stage1/c2r11/final/verified-views/screen-1.png",
     "progress/shots/lookdev-stage1/c2r10/final/verified-views/screen-1.png",
@@ -40,6 +41,7 @@
     "progress/shots/orchestrator/a3/shot.png"
   ],
   "clips": [
+    "progress/shots/lookdev-stage1/c2r13/final/melee/clip.mp4",
     "progress/shots/lookdev-stage1/c2r12/final/verified-melee/clip.mp4",
     "progress/shots/lookdev-stage1/c2r11/final/melee/clip.mp4",
     "progress/shots/lookdev-stage1/c2r10/final/verified-melee/clip.mp4",
@@ -50,8 +52,7 @@
     "progress/shots/lookdev-stage1/r6/final/melee/clip.mp4",
     "progress/shots/lookdev-stage1/r5/melee/clip.mp4",
     "progress/shots/lookdev-stage1/r4crit_clip/clip.mp4",
-    "progress/shots/lookdev-stage1/r4_clip/clip.mp4",
-    "progress/shots/lookdev-stage1/r3crit_motion/clip.mp4"
+    "progress/shots/lookdev-stage1/r4_clip/clip.mp4"
   ],
   "history": [
     {
@@ -133,8 +134,16 @@
       "verdict": "FAIL",
       "gap": "roof-hole ember band reads as tube/rope/caterpillar (all 3 seats); stones flat pancakes, ground blotchy, huts repeat",
       "shot": "progress/shots/lookdev-stage1/c2r12/final/release-views/screen-1.png"
+    },
+    {
+      "t": "2026-10-23T12:39:51.863Z",
+      "iter": 13,
+      "score": 7.5,
+      "verdict": "FAIL",
+      "gap": "Board C2 r13 (Sol 7.5 / Opus 7.42 / Muse 7.33; 7.33 -> 7.5): tube gone, straw-integrated damage, hut variety, seated stones credited. Hole interiors flat black void + flat scaffolding rafters (all 3); pink rim clumps, beaded ember ring in motion; ground muddy repeating blotches/banding + smears, sparse grass, flat debris cards; stones boxy repeat trim; main huts share door/lattice; fire-lit thatch mono red",
+      "shot": "progress/shots/lookdev-stage1/c2r13/final/views/screen-1.png"
     }
   ],
   "created": "2026-09-23T10:04:02.757Z",
-  "updated": "2026-10-23T12:01:51.483Z"
+  "updated": "2026-10-23T12:39:51.863Z"
 }

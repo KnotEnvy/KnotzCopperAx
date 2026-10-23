@@ -1,0 +1,48 @@
+{
+  "item": "lookdev-stage1",
+  "round": 13,
+  "images": [
+    {
+      "path": "views/screen-1.png",
+      "what": "Stage 1, screen 1, game camera, 2P Brann and Gorrim."
+    },
+    {
+      "path": "views/screen-2.png",
+      "what": "Stage 1, screen 2, game camera, 2P Brann and Gorrim."
+    },
+    {
+      "path": "views/screen-3.png",
+      "what": "Stage 1, screen 3, game camera, 2P Brann and Gorrim."
+    },
+    {
+      "path": "crop-game-hole-2x.png",
+      "what": "2x nearest crop of a burnt roof opening from the game camera."
+    },
+    {
+      "path": "crop-hut-roof-2x.png",
+      "what": "2x nearest crop of the hut roof from the hut-close camera."
+    },
+    {
+      "path": "crop-ground-verge-2x.png",
+      "what": "2x nearest crop of ground and verge dressing near the lane."
+    },
+    {
+      "path": "crop-stone-cluster-2x.png",
+      "what": "2x nearest crop of the hut footing stone cluster."
+    },
+    {
+      "path": "blind/blind.png",
+      "what": "Blind comparison panel with one game frame and two shipped-game references."
+    }
+  ],
+  "clips": [
+    {
+      "path": "melee-retry/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "Fresh 1600x900 captures. Blind source is a separate game-camera capture; HUD-free ROI (x=250,y=120,w=1100,h=650) SHA256 86f449dc5c9e904d715c44a9209ba01dbd73c060b015a491c86d86c002f4adf3. Compared against every images[] entry after normalization: no exact normalized hash matches; details in blind-source-separation.json. The first melee attempt ended at frame 48 without report; the complete retry produced the indexed 60-frame clip. Screen selection used the r11/r12 procedure; hut camera 8,5.4,-0.3 looking at 4.8,3,-10.4."
+}

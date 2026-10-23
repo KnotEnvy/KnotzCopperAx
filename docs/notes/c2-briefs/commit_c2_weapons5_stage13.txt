@@ -1,0 +1,18 @@
+C2: weapons r5 hue-locked metal; stage-1 r13 burnt straw holes (board 7.5)
+
+Weapons r5 (Fable). The board's "nothing reads as metal" came from the renderer: Schlick F90 plus the violet stage-1
+sky/fill turned every metal grey-blue at grazing angles, and earlier rounds had lowered metalness to compensate, which
+read as matte paint. Changes:
+- characterLook.js gets an opt-in per-material hue-locked metal term (kMetalTint, same program). Metal texels keep the
+  albedo chroma at every angle, shadow luminance is floored at half the albedo, and hot highlights drift to white.
+  Only the four hero weapon GLBs opt in (retarget.js; ?metaltint=0 turns it off).
+- Re-baked the Copper Ax (polished copper, hot edge band, lighter haft), Grudgebrand (worn warm-grey steel, smooth
+  edge), Dawn (metallic gold) and Dusk (violet steel, lighter bevel); added sabre curve. S1 combat stays at 7.76 ms.
+
+Stage 1 r13 (Astra; board 7.5 FAIL, up from 7.33):
+- Removed the tube/spike ember border. The burnt holes are now frayed straw cards with a char-to-ember material
+  gradient.
+- Varied the hut collapses, seated split fieldstones, added debris clusters, broke up the ground repetition.
+- GPU combat 8.52 ms, down from 8.91. Board verdicts committed; r14 brief (hole interiors, multi-scale ground).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

@@ -1,0 +1,40 @@
+{
+ "seat": "opus",
+ "item": "lookdev-stage1",
+ "round": 13,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7.5,
+  "readability": 8,
+  "juice_feel": 7.5,
+  "fidelity_to_brief": 7.5,
+  "innovation": 7
+ },
+ "avg": 7.42,
+ "blind_tiles": {
+  "A": {
+   "score": 9.5,
+   "note": "Trine 5"
+  },
+  "B": {
+   "score": 7,
+   "note": "Golden Axe"
+  },
+  "C": {
+   "score": 6.5,
+   "note": "ours: burnt opening a dark smudge, flat interior, empty midground, sparse blocky props"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Burnt roof openings still don't read as holes: burn is a soft airbrushed black smudge, interior a flat black void; frayed straw ends at the rim show pinkish flesh-coloured clumps; ember tips still form a continuous beaded red ring in melee frames. Fixed: inside the hole the fire-lit underside of the thatch and rafter silhouettes against an orange interior glow or smoke; a tight char band a few cards wide with visible card thickness; ember pockets broken up; no pink rim colour.",
+ "secondary_notes": [
+  "Ground lower third: large dark wavy flow-line smears (stretched texture); fight lane a broad empty dirt plane with little mid-scale detail.",
+  "Main huts in screen-1 and screen-3 share door planks, door glow, side lattice, stone ring; only the frame-only hut breaks it.",
+  "Stones seated and chunky but boxy with a repeating trim texture; loose planks thin black sticks without contact shadow; curled shingle debris flat untextured brown cards."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/lookdev-stage1-r13/crop-hut-roof-2x.png",
+  "progress/qa/board-c2/lookdev-stage1-r13/views/screen-3.png"
+ ]
+}

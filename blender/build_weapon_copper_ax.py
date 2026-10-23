@@ -22,6 +22,12 @@ C2 r4 (board r3 5.83: "in play too small for detail to matter; copper faces read
 (bit reach 0.285 -> 0.36 m = 72 cm across, beard span 1.2x; haft / grip / offhand / head_tip unchanged, hit volumes are
 move-def boxes), bit_edge re-measured, and the copper gets real value range: darker burnished copper toward the eye,
 polished bright copper toward the honed edge, darker patina in the cavities, hot ridge highlights.
+C2 r5 (board r4 6.42: "copper only when the flat faces the key; turned / in shadow it goes grey-blue or a dark brown
+slab"): the angle problem is fixed in the ENGINE (render/characterLook.js hue-locked metal, opted in by
+anim/retarget.js for the hero weapons: the lit colour of metal texels keeps the albedo's chroma at every angle, with a
+dark-copper shadow floor), so the bake can go back to HIGH metalness / low-mid roughness on the cheeks (real specular
+response), the steel edge band is wider (~2.6 cm), brighter and glossier (the "bright pinkish-orange bit edge"), and
+the haft wrap / wood are lifted two values so the haft separates from the ground (Muse: "haft lost").
 Run: blender -b --factory-startup -P blender/build_weapon_copper_ax.py -- [--fast]
 Outputs public/assets/models/weapon_copperax.glb (engine asset id 'weapon_copperax', src/assets/manifest.js) and
 public/assets/textures/gorrim_copperax_*.png (albedo, orm, normal, emissive).
@@ -103,7 +109,7 @@ def head_sculpt():
         reg, c = bit_prim(sy)
         S.add(Bounded(reg, lo_all, hi_all), 0.004, mat="copper")
         # bright hammered steel edge band (forge-welded onto the copper), ~3 cm wide
-        inner = Ellipsoid(c + V(0, -sy * 0.004, 0), V(0.09, 0.225 * HY - 0.018, 0.325 * HZ - 0.019))   # C2 r2: ~1.8 cm band
+        inner = Ellipsoid(c + V(0, -sy * 0.004, 0), V(0.09, 0.225 * HY - 0.026, 0.325 * HZ - 0.027))   # C2 r5: ~2.6 cm band (r2: 1.8)
         band = Diff(Offset(reg, 0.0005), inner, k=0.002)
         S.add(Bounded(band, lo_all, hi_all), 0.0006, mat="steel")
         for sx in (1, -1):
@@ -197,7 +203,8 @@ def haft_sculpt(S):
 def p_copper(c, pal):
     """Polished forged copper: bright warm orange-copper on the cheeks (the flats), darker burnished copper on the
     beard curves and rims (surfaces not facing +-X), hammer mottle, verdigris only in the cavities; the engraved
-    knotwork is teal and SUBTLY emissive."""
+    knotwork is teal and SUBTLY emissive. C2 r5: HIGH metalness / low-mid roughness again (the engine's hue-locked
+    metal keeps the chroma at every angle, see the module docstring), a hotter painted specular band."""
     base = pal["copper"]
     n1 = c.noise(16.0, 3, 91)
     n2 = c.noise(70.0, 2, 92)
@@ -207,10 +214,10 @@ def p_copper(c, pal):
     # painted specular band at 2/3 of the reach, so the head reads as curved, polished metal instead of a flat orange card.
     ay = np.abs(c.P[:, 1])
     grad = shaders.smooth01(ay, 0.06, BIT_REACH * 0.9)
-    rgb = shaders.mix(rgb, pal["copper_deep"], 0.74 * (1.0 - grad))
-    rgb = shaders.mix(rgb, pal["copper_hi"], 0.35 * grad)
+    rgb = shaders.mix(rgb, pal["copper_deep"], 0.66 * (1.0 - grad))
+    rgb = shaders.mix(rgb, pal["copper_hi"], 0.40 * grad)
     spec = np.exp(-((ay - BIT_REACH * 0.66) / (BIT_REACH * 0.11)) ** 2)
-    rgb = shaders.mix(rgb, pal["copper_spec"], 0.45 * spec)
+    rgb = shaders.mix(rgb, pal["copper_spec"], 0.5 * spec)
     rune = np.clip(c.paint("rune") * 1.4, 0, 1)
     # light flats / dark bevels: the cheek faces +-X; beard curves, the eye block sides and rims face elsewhere
     nx = np.abs(c.N[:, 0])
@@ -223,20 +230,21 @@ def p_copper(c, pal):
     rgb = shaders.mix(rgb, pal["copper_patina"], pat)
     rgb = shaders.mix(rgb, pal["rune"], rune)
     rgb = shaders.mix(rgb, pal["copper_spec"], 0.75 * c.ridge * (1 - pat) * (1 - rune) * (1 - side))
-    # C2 r2: metal 0.92 / rough 0.30 cheeks reflected the purple dusk sky (grazing Fresnel -> pale blue at the game
-    # camera); stylised painted copper = mostly dielectric with a warm sheen
-    metal = (0.5 + 0.2 * grad) * (1 - 0.9 * pat) * (1 - 0.95 * rune)
-    rough = 0.46 - 0.14 * grad + 0.08 * n1 - 0.12 * c.ridge - 0.1 * spec + 0.4 * pat + 0.1 * side + 0.3 * rune
+    # C2 r5: metal 0.78-0.9 on the cheeks (r2-r4 kept it at 0.5-0.7 because the mirror cheeks reflected the purple dusk
+    # sky; the engine's hue lock now keeps those reflections copper), rough 0.30-0.42 so the key prints a real highlight
+    metal = (0.78 + 0.12 * grad) * (1 - 0.9 * pat) * (1 - 0.95 * rune)
+    rough = 0.42 - 0.12 * grad + 0.06 * n1 - 0.10 * c.ridge - 0.10 * spec + 0.4 * pat + 0.12 * side + 0.3 * rune
     emit = rune
-    return shaders.out(c.n, rgb, np.clip(rough, 0.14, 0.9), np.clip(metal, 0, 1), emit)
+    return shaders.out(c.n, rgb, np.clip(rough, 0.16, 0.9), np.clip(metal, 0, 1), emit)
 
 
 def p_steel(c, pal):
+    # C2 r5: the forge-welded edge band is the "bright pinkish-orange bit edge" -- near-white warm albedo, glossy, metallic
     n1 = c.noise(40.0, 2, 93)
-    rgb = np.tile(pal["steel"], (c.n, 1)) * (1.0 + 0.06 * n1)[:, None]
-    rgb = shaders.mix(rgb, shaders.srgb(250, 246, 236), 0.55 * c.ridge)
-    rgb = shaders.mix(rgb, rgb * 0.55, 0.6 * c.cav)
-    return shaders.out(c.n, rgb, np.clip(0.38 + 0.08 * n1, 0.1, 0.6), 0.35)   # C2 r2: warm-neutral, less mirror
+    rgb = np.tile(pal["steel"], (c.n, 1)) * (1.0 + 0.05 * n1)[:, None]
+    rgb = shaders.mix(rgb, shaders.srgb(255, 250, 242), 0.6 * c.ridge)
+    rgb = shaders.mix(rgb, rgb * 0.6, 0.5 * c.cav)
+    return shaders.out(c.n, rgb, np.clip(0.24 + 0.06 * n1, 0.12, 0.5), 0.7)
 
 
 def p_wood(c, pal):
@@ -255,12 +263,12 @@ def p_brass(c, pal):
 
 PAINTERS = {"copper": p_copper, "steel": p_steel, "wood": p_wood, "brass": p_brass}
 KINDS = {"copper": "bronze", "steel": "iron", "wood": "leather", "brass": "bronze"}
-PAL = dict(copper=shaders.srgb(202, 90, 36), copper_hi=shaders.srgb(255, 164, 88), copper_spec=shaders.srgb(255, 222, 184),   # fast2: deeper (fast1 cheeks still salmon under the stage key)
-           copper_deep=shaders.srgb(108, 40, 18), copper_dark=shaders.srgb(84, 30, 16),          # C2 r4: value range
+PAL = dict(copper=shaders.srgb(212, 96, 38), copper_hi=shaders.srgb(255, 164, 86), copper_spec=shaders.srgb(255, 212, 180),   # C2 r5: pinkish specular
+           copper_deep=shaders.srgb(118, 44, 20), copper_dark=shaders.srgb(92, 34, 18),          # C2 r4: value range
            copper_patina=shaders.srgb(40, 110, 92), copper_patina_amt=0.34, rune=shaders.srgb(36, 176, 150),
-           steel=shaders.srgb(226, 222, 210), wood=shaders.srgb(70, 44, 28),
-           brass=shaders.srgb(232, 184, 92), brass_patina=shaders.srgb(96, 130, 108), brass_patina_amt=0.25,
-           leather_dark=shaders.srgb(44, 28, 22), leather_dark_worn=shaders.srgb(100, 68, 50))
+           steel=shaders.srgb(250, 232, 216), wood=shaders.srgb(104, 66, 40),                     # C2 r5: hot warm edge band; lighter haft
+           brass=shaders.srgb(236, 190, 98), brass_patina=shaders.srgb(96, 130, 108), brass_patina_amt=0.22,
+           leather_dark=shaders.srgb(112, 74, 50), leather_dark_worn=shaders.srgb(176, 128, 90))   # C2 r5: lifted wrap (Muse: haft lost against the ground)
 GLOW = np.array([0.16, 0.78, 0.64])    # teal rune glow (emissive map); fast1 at 1.0x1.6 was neon -> subtle
 
 

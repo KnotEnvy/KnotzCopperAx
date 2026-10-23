@@ -167,10 +167,17 @@ export function attachToSocket(rigInfo, socketName, weapon) {
 // weapons opt into the character look's pixel-width DARK silhouette rim (render/characterLook.js reads
 // material.userData.kcaEdgeDark at patch time — a per-material uniform, no extra program). A thin blade, a horn or an
 // ax bit then holds its outline against a bright flash core, pale skin and the ground at 12-15 px. `&edgedark=0` = off (A/B).
+// C2 r5 (hero-weapons; board r4 "nothing reads as metal: copper only face-on to the key, grey-blue turned / in shadow"):
+// the same four weapons also opt into the look's HUE-LOCKED METAL (characterLook.js kMetalTint: the lit colour of metal
+// texels keeps the albedo's chroma at every angle, luminance floored at 0.5 x the albedo, hot highlights drift to white).
+// `&metaltint=0` = off (A/B). Both are per-material uniforms: no extra program.
 const HERO_WEAPON = /^weapon_(grudgebrand|dawn|dusk|copperax)$/;
 const EDGE_DARK = 0.85;
+const METAL_TINT = [0.85, 0.5, 0.5, 0];
 function markEdgeDark(weapon) {
-  if (typeof location !== 'undefined' && /[?&]edgedark=0(&|$)/.test(location.search)) return;
+  const q = typeof location !== 'undefined' ? location.search : '';
+  const edgeDark = !/[?&]edgedark=0(&|$)/.test(q), metalTint = !/[?&]metaltint=0(&|$)/.test(q);
+  if (!edgeDark && !metalTint) return;
   let hero = false;
   weapon.traverse((o) => { if (HERO_WEAPON.test(o.name)) hero = true; });
   if (!hero) return;
@@ -178,8 +185,14 @@ function markEdgeDark(weapon) {
     if (!o.isMesh) return;
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       if (!m) continue;
-      m.userData.kcaEdgeDark = EDGE_DARK;
-      if (m.userData.kcaEdgeDarkU) m.userData.kcaEdgeDarkU.value = EDGE_DARK;   // look already patched (re-attach)
+      if (edgeDark) {
+        m.userData.kcaEdgeDark = EDGE_DARK;
+        if (m.userData.kcaEdgeDarkU) m.userData.kcaEdgeDarkU.value = EDGE_DARK;   // look already patched (re-attach)
+      }
+      if (metalTint) {
+        m.userData.kcaMetalTint = METAL_TINT;
+        if (m.userData.kcaMetalTintU) m.userData.kcaMetalTintU.value.fromArray(METAL_TINT);
+      }
     }
   });
 }

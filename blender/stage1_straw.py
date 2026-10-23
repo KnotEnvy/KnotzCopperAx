@@ -42,81 +42,68 @@ def material():
     l.new(nt.outputs['Color'],nm.inputs['Color']);l.new(nm.outputs[0],bs.inputs['Normal'])
     return mat
 
-def roof(B,C,rng,hx,H,slope,D,N,hole,paint,rim,side):
-    def clipgrid(make,nu,nv,emit,edge=None):
+def roof(B,C,rng,hx,H,slope,D,N,hole,paint,rim,side,sag):
+    from mathutils import Vector
+    def clipgrid(make,nu,nv,emit,field,edge=None):
         grid=[[make(i/nu,j/nv) for i in range(nu+1)] for j in range(nv+1)]
         for j in range(nv):
             for i in range(nu):
                 for tri in [[grid[j][i],grid[j][i+1],grid[j+1][i+1]],[grid[j][i],grid[j+1][i+1],grid[j+1][i]]]:
                     poly=[];cut=[]
                     for a,b in zip(tri,tri[1:]+tri[:1]):
-                        inside=hole(a[0],a[1])>=1
+                        inside=field(a[0],a[1])>=1
                         if inside:poly.append(a)
-                        if inside!=(hole(b[0],b[1])>=1):
+                        if inside!=(field(b[0],b[1])>=1):
                             lo,hi=a,b
                             for _ in range(9):
                                 mid=tuple((lo[k]+hi[k])*.5 for k in range(5))
-                                if (hole(mid[0],mid[1])>=1)==inside:lo=mid
+                                if (field(mid[0],mid[1])>=1)==inside:lo=mid
                                 else:hi=mid
                             poly.append(mid);cut.append(mid)
                     if len(poly)>2:emit(poly)
                     if len(cut)==2 and edge:edge(*cut)
-    from mathutils import Vector
-    # Recess the opaque core behind the fringes and shorten its eave silhouette.
+    # The backing is consumed farther than the reeds: no cut-wall or outline.
     def core(u,t):
         x=-hx-.38+u*(hx*2+.76);v=t*(slope-.03)
-        return x,v,Vector((x,0,H))+D*v-N*.035,u,t
-    clipgrid(core,30,20,lambda p:B.face([a[2] for a in p],1,[(a[3],a[4]) for a in p],(.23,.21,.18)))
+        return x,v,Vector((x,0,H-sag(x,v)))+D*v-N*.08,u,t
+    def coreface(p):
+        # Back roof underside has real pitch, fibre relief and a warm falloff.
+        colors=[(.34,.30,.25) if side==1 else (.055,.060,.065) for a in p]
+        B.face([a[2] for a in p],1,[(a[3],a[4]) for a in p],colors)
+    clipgrid(core,30,20,coreface,lambda x,v:hole(x,v)-.13)
     for row in range(8):
         x=-hx-.48
         while x<hx+.40:
-            width=min(rng.uniform(.65,1.05),hx+.52-x);start=row*slope/8-.10+rng.uniform(-.065,.065)
+            width=min(rng.uniform(.48,.86),hx+.52-x);start=row*slope/8-.10+rng.uniform(-.065,.065)
             length=slope/8+rng.uniform(.22,.29);phase=rng.random()*6.28
+            # Individual sheaves end at different lengths. Fine serrations and
+            # sparse drooping tips belong to these alpha cards, never to a rim.
+            def field(px,v):
+                return hole(px,v)+.035*math.sin(px*47+phase)+.035*math.sin(px*23-v*13+phase)
             def card(u,t):
                 px=x+width*u+.025*math.sin(t*3+phase)
                 v=start+t*length+.025*math.sin(u*7+phase)*t
-                # Top course sits above the next root; tips curl away from pitch.
+                h=hole(px,v);burn=max(0,min(1,(1.45-h)/.45))
                 lift=.055+(7-row)*.009+.075*t*t+.012*math.sin(u*7+phase)
-                return px,v,Vector((px,0,H))+D*v+N*lift,u,t
+                lift-=burn*(.025+.06*math.sin(phase)**2)
+                return px,v,Vector((px,0,H-sag(px,v)))+D*v+N*lift,u,t
+            def heat(a):
+                return max(0,min(1,(1.24-hole(a[0],a[1]))/.24))
             def emit(p):
                 C.face([a[2] for a in p],-1,[(a[3],1-a[4]) for a in p],
-                       [paint(a[0],a[1]) for a in p],smooth=True)
+                       [paint(a[0],a[1]) for a in p],ember=[heat(a) for a in p],smooth=True)
             def edge(a,b):
-                # A physical, broad combustion bed follows the cut surface.
-                # The old ribbon ran down the thickness, presenting only a pixel
-                # to the camera. This band runs OUT across the visible pitch.
-                def outward(p):
-                    dx=hole(p[0]+.015,p[1])-hole(p[0]-.015,p[1])
-                    dv=hole(p[0],p[1]+.015)-hole(p[0],p[1]-.015)
-                    return (Vector((dx,0,0))+D*dv).normalized()
-                aa,bb=a[2]+N*.012,b[2]+N*.012
-                oa,ob=outward(a),outward(b)
-                wave=.5+.5*math.sin((a[0]+b[0])*9+(a[1]+b[1])*6)
-                width=.055+.055*wave
-                # Carbon thickness and ash-black outer lip, with orange pockets
-                # across a continuous dull-red bed rather than a dashed outline.
-                B.face([aa,bb,bb+ob*(width+.07),aa+oa*(width+.07)],1,col=(.026,.030,.034))
-                hot=.07+.07*wave
-                B.face([aa+N*.006,bb+N*.006,bb+ob*width+N*.006,aa+oa*width+N*.006],1,
-                       col=(.028,.032,.035),ember=[hot,hot*.85,.005,.012])
-                # Small incandescent stalk ends sit in a dark, continuous bed.
-                # Their thin divisions remain charcoal instead of flat peach.
-                steps=max(1,int((bb-aa).length/.025))
-                for j in range(steps):
-                    t=(j+.2)/steps;p=aa.lerp(bb,t);out=oa.lerp(ob,t).normalized()
-                    tangent=(bb-aa).normalized()*.008
-                    length=width*rng.uniform(.35,.95)
-                    weight=rng.uniform(.10,.30) if rng.random()<.75 else .025
-                    B.face([p-tangent+N*.012,p+tangent+N*.012,p+tangent+out*length+N*.012,p-tangent+out*length+N*.012],1,
-                           col=(.025,.03,.032),ember=[weight,weight,.008,.008])
-                B.face([aa,aa-N*.15,bb-N*.15,bb],1,col=(.025,.029,.032),ember=[.035,.002,.003,.05])
-                rim.append(tuple((aa+bb)*.5+(oa+ob)*width*.18))
-                if rng.random()<.58:
-                    p=aa+oa*(width+.05);mid=aa-oa*.045+N*.055;end=mid+D*.045+N*.09
-                    B.beam(p,mid,.015,col=(.035,.041,.046),ember=.025)
-                    B.beam(mid,end,.007,col=(.065,.038,.015),ember=.11+.12*wave)
-            # Resolve char on the cards themselves. Spend geometry only around
-            # the aperture; far courses need no dense grid to hold their curl.
-            near=side==-1 and min(hole(x+width*u,start+length*t) for u in (0,.5,1) for t in (0,.5,1))<1.75
-            clipgrid(card,6 if near else 2,5 if near else 3,emit,edge if side==-1 else None)
+                rim.append(tuple((a[2]+b[2])*.5))
+                if rng.random()>.16:return
+                # A few torn reed sheaves hang INTO the missing roof. The same
+                # straw texture/normal/char material shades them, with no beams.
+                p=a[2].lerp(b[2],.5);w=rng.uniform(.018,.045);ln=rng.uniform(.10,.27)
+                mid=p+D*(ln*.55)-N*.035
+                tip=p+D*ln-N*rng.uniform(.07,.15)
+                for aa,bb,ta,tb in [(p,mid,0,.55),(mid,tip,.55,1)]:
+                    C.face([aa+Vector((-w,0,0)),aa+Vector((w,0,0)),bb+Vector((w*.45,0,0)),bb+Vector((-w*.45,0,0))],-1,
+                           [(.15,1-ta),(.30,1-ta),(.30,1-tb),(.15,1-tb)],
+                           col=(.025,.030,.032),ember=[.35,.35,.85,.85],smooth=True)
+            near=side==-1 and min(hole(x+width*u,start+length*t) for u in (0,.5,1) for t in (0,.5,1))<1.7
+            clipgrid(card,8 if near else 2,7 if near else 3,emit,field,edge if side==-1 else None)
             x+=width*.98

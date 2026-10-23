@@ -1,0 +1,40 @@
+{
+ "seat": "muse",
+ "item": "lookdev-stage1",
+ "round": 13,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.33,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Trine 5"
+  },
+  "B": {
+   "score": 6,
+   "note": "Golden Axe"
+  },
+  "C": {
+   "score": 7,
+   "note": "ours: glowing burnt hole, good haze; muddy ground, coarser detail"
+  }
+ },
+ "blind_result": "ours below A, above B",
+ "largest_gap": "Ground plane is a muddy blotchy wash: large soft purple-brown blotches visibly repeat with midground banding at game camera, blurry smear with sparse wispy grass cards at 2x. Fixed: multi-scale ground albedo detail (fine grain over large patches, no visible repeat at game distance), denser grounded verge tufts with contact shading, debris with readable material response.",
+ "secondary_notes": [
+  "Hut-close hole interior flat black void, flat silhouette rafters, blown-out white ember blobs - needs bounce/fill and ember values in range.",
+  "Footing stones faceted flat-shaded lumps with minimal surface variation.",
+  "Thatch on the fire-lit slope still washes monochrome red-orange."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/lookdev-stage1-r13/views/screen-2.png",
+  "progress/qa/board-c2/lookdev-stage1-r13/crop-ground-verge-2x.png"
+ ]
+}

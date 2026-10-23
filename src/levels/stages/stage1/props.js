@@ -171,6 +171,31 @@ export function buildWoodProps(ctx, mats, fx, rocks = [], huts = []) {
       wood.push(board);
     }
   }
+  // Low composed wreckage clusters at each screen's near corners. Planks,
+  // snapped ceramic walls and loose reed fans remain below ankle height.
+  const pottery=[];
+  for(const [cx,cz] of [[1.2,5.3],[8.0,5.5],[20.2,5.2],[27.7,5.4],[40.3,5.3],[47.5,5.4]]) {
+    for(let i=0;i<6;i++) {
+      const x=cx+(rng.next()-.5)*1.6,z=cz+(rng.next()-.5)*.65;
+      const board=panel(.4+rng.next()*.65,.035,.10+rng.next()*.09,{mask:()=>[.85,0,0,1]});
+      board.rotateY(rng.next()*2.3);board.translate(x,terrainH(x,z)+.045,z);wood.push(board);
+    }
+    // Curved broken pot sections: open arcs with a pale fracture edge, no whole
+    // prop/collision in the fighting belt. All shards merge into one draw.
+    for(let i=0;i<4;i++) {
+      const x=cx+(rng.next()-.5)*1.1,z=cz+(rng.next()-.5)*.8;
+      const shard=new THREE.LatheGeometry([new THREE.Vector2(.17,.08),new THREE.Vector2(.24,-.08),new THREE.Vector2(.223,-.08),new THREE.Vector2(.153,.08),new THREE.Vector2(.17,.08)],7,0,1.1+rng.next()*.8);
+      shard.rotateZ(.55+rng.next());shard.rotateY(rng.next()*6.28);
+      shard.translate(x,terrainH(x,z)+.11,z);pottery.push(shard);
+    }
+    for(let i=0;i<16;i++) {
+      const x=cx+.6+(rng.next()-.5)*.4,z=cz+(rng.next()-.5)*.3;
+      W(V3(x,terrainH(x,z)+.025,z),V3(x+.3+rng.next()*.35,terrainH(x,z)+.04,z+(rng.next()-.5)*.3),.009,
+        {seg:1,sides:3,mask:()=>[.55,0,0,1]});
+    }
+  }
+  const ceramicMat=new THREE.MeshLambertMaterial({color:'#675043',side:THREE.DoubleSide});
+  const ceramic=new THREE.Mesh(merge(pottery),ceramicMat);ceramic.receiveShadow=true;ceramic.name='brokenPotClusters';ctx.group.add(ceramic);
   // Thin fallen thatch gathers in ash drifts rather than uniform confetti.
   for (let i=0;i<150;i++) {
     const x=-14+rng.next()*90,z=3.0+rng.next()*3.5;
