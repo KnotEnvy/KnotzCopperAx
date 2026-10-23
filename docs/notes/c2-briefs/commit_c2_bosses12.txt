@@ -1,0 +1,9 @@
+C2: bosses r12 board (7.17, up from 6.75) and r13 briefs (Varkhul rebuild + intro fixes)
+
+- bosses r12: 7.17 FAIL (sol 7.42 / fable 7.17 / muse 6.67). The Cinderwyrm rebuild, tower shield and Morvane reveal
+  are credited. Varkhul reads as a slim elite knight instead of the giant knight-lord in its reference; the stage-4 name
+  card shows for 8 ticks; Morvane's witchfire is a glint; the captains have no entrance beat.
+- r13 split: r3_boss_assets (Enemy Art C rebuilds Varkhul to docs/refs/c2/bosses/varkhul.png) and r3_bosses (carry pose,
+  stage-4 card/fade, fire-library witchfire, captain entrance, stage-3 framing, stage-1 card cover).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

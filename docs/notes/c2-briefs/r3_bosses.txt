@@ -1,0 +1,29 @@
+You are the Combat, AI & Bosses team (Claude Opus 5.5, high) on KnotzCopperAx — bosses builder. Item: bosses, iter 13.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off"), your notes (docs/notes/bosses.md C2 r12) and the board verdicts
+progress/qa/board-c2/bosses-r12/seat-*.json + evidence (intro-s4/sheet.png + clipcheck.json, intro-s2-final/sheet.png,
+intro-s1/intro_summary.json, stance-s3/stance_0.png, detail-crops.png, seat-fable/*.png) first.
+
+Board C2 r12 = 7.17 FAIL (Sol 7.42 / Fable 7.17 / Muse 6.67), up from 6.75. Credited: the Cinderwyrm rebuild, the tower shield,
+Morvane's re-staged reveal (helmet, axe, casting hand, both heroes framed), the lower-third card. An Enemy Art agent (C, Opus) is
+REBUILDING VARKHUL's model in parallel (giant knight-lord to docs/refs/c2/bosses/varkhul.png, ~2x Gorrim) — coordinate on
+docs/notes/_coord-C2.md (sockets, scale, hurtbox). Your items, in order:
+  1. VARKHUL CARRY + PRESENCE: his flail hangs behind the body so the weapon drops out of the silhouette — carry the flail head
+     FORWARD of the body in idle and walk (inside the silhouette in the lineup and stage-4 intro); a planted, threatening stance
+     (wide base, shoulders forward). Re-fit bossScale/hurtbox to the new model when it lands.
+  2. STAGE-4 INTRO (Muse largest gap): the name card renders only 8 card ticks (vs 84/144 on stages 5/1/2) — a ghost watermark;
+     the reveal pops (clipcheck spike 2 / flash 2; Fable says one is the lightning flash). Fix: the IRON CHANCELLOR VARKHUL card
+     holds ~2 s at full opacity with zero cover of his head; pre-stream/fade him in rather than popping; keep the lightning but not
+     on the same frame as the reveal.
+  3. MORVANE WITCHFIRE (all three seats): still a small green glint on the fist — use the shared fire library (src/vfx/fireLib.js;
+     Sol is editing it right now for round 7 — use its public API, coordinate on _coord-C2.md) for a shaped green flame with licks,
+     an emissive core and a flickering point light, readable at game distance.
+  4. STAGE-2 CAPTAINS: both stand idle for the whole 144-tick card interval while the heroes fight skeletons — add an entrance
+     beat (step forward, shield plant with a dust burst, plume toss) during the card.
+  5. STAGE-3 FRAMING: the eagle-head foreground mass dwarfs the Wyrm Rider at the game camera — reframe (camera or foreground
+     placement) so the boss owns the shot.
+  6. STAGE-1 lower-third covers 27–30 % of the boss (intro_summary) — move/shrink the card or offset the camera so it covers none
+     of the boss's head/torso.
+Keep the softlock gate green (boss fights must still complete). Evidence: intros for stages 1, 2, 4, 5 (60-frame clips, clipcheck),
+the colour + silhouette lineup with the new Varkhul, a stage-3 game-camera frame, a 2x witchfire crop, and a "board gap → fixed"
+panel. progress: --item bosses --status building --iter 13 → critic at the end (when the Varkhul asset has landed).
+Write "## Wave C2 r13" in your notes. Do not commit. Kill every process you started. End with the json block from the shared brief.

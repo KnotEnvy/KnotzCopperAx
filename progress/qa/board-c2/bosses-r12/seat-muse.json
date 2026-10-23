@@ -1,0 +1,40 @@
+{
+ "seat": "muse",
+ "item": "bosses",
+ "round": 12,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.67,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Absolum"
+  },
+  "B": {
+   "score": 6,
+   "note": "Golden Axe"
+  },
+  "C": {
+   "score": 7,
+   "note": "ours: solid plate, wet reflections, stiff cape edge, coarse rain, hero half-cropped"
+  }
+ },
+ "blind_result": "ours below A, above B",
+ "largest_gap": "Stage-4 Varkhul intro broken as a boss reveal: name card renders only cardTicks 8 (vs 84/144 on stages 5/1/2), a near-invisible ghost watermark; reveal pops with clipcheck spike 2 / flash 2. Fixed: lower-third IRON CHANCELLOR VARKHUL card holds ~2 s at full opacity with zero cover of the boss head; zero spikes/flashes (pre-stream/fade the boss instead of popping him in).",
+ "secondary_notes": [
+  "Morvane witchfire small soft green blob over the gauntlet - scale up, core + licks + point-light flicker.",
+  "Morvane cape hem straight-cut tube edge with painted folds - notches/weight, deeper fold cavities.",
+  "Stage-3 game camera dwarfs the Wyrm Rider behind the eagle-head foreground mass - reframe so the boss owns the shot."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/bosses-r12/intro-s4/sheet.png",
+  "progress/qa/board-c2/bosses-r12/detail-crops.png"
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "seat": "fable",
+ "item": "bosses",
+ "round": 12,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7.5,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6.5
+ },
+ "avg": 7.17,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Absolum"
+  },
+  "B": {
+   "score": 6,
+   "note": "Golden Axe"
+  },
+  "C": {
+   "score": 6.5,
+   "note": "ours: narrow boss, no visible weapon, stiff slab cape"
+  }
+ },
+ "blind_result": "ours below A, above B",
+ "largest_gap": "Varkhul does not read as the giant knight-lord: slim figure ~1.3x Gorrim's height, flat teal disc helm (visor slit, no crest/face plate), a single stiff tan cape slab, flail hanging behind the body at the 3/4 game angle so the weapon drops out of the silhouette - an elite Hollow Knight recolour. Fixed: ~2x Gorrim, chest and pauldron mass visibly wider than the Captain's tower-shield silhouette, sculpted great-helm with crest and face plate, flail head carried forward of the body in idle and walk (inside the silhouette in the lineup and stage-4 intro).",
+ "secondary_notes": [
+  "Morvane witchfire still a small green glint - shaped flame with licks + emissive core from the fire library, visible at game distance.",
+  "Stage-2 captains stand idle the whole card interval - no entrance beat (step forward, shield plant, plume toss).",
+  "Clip notes: s4 spikes = lightning flash + card fade, not defects; s5 camStepMax not visible; push-in is a 0.4 s dolly."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/bosses-r12/seat-fable/s4_varkhul_2x.png",
+  "progress/qa/board-c2/bosses-r12/lineup-colour/idle0.6_3_varkhul.png"
+ ]
+}

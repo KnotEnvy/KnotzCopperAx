@@ -1,0 +1,55 @@
+{
+ "item": "hero-weapons",
+ "round": 5,
+ "images": [
+  {
+   "path": "progress/qa/board-c2/hero-weapons-r5/blind/blind.png",
+   "what": "Blind comparison: three tiles labelled A-C in randomised order; one is a stage-1 game-camera frame of Brann (frame 40, HUD cropped out, taken from a separate capture run that is not in this pack), two are reference images (modern-polish hero lineup, modern brawl screenshot). Key file not read by the runner."
+  },
+  {
+   "path": "progress/qa/board-c2/hero-weapons-r5/stage1-brann/frame_0040.png",
+   "what": "Game camera, real stage 1 (mode=stage, p1=brann, bot=1), 1600x900, frame 40 of a 60-frame light-light-heavy run (--warm 8000, 33 ms steps, scenario weapon_stage_lhh.mjs); Brann mid heavy attack with the Grudgebrand greatsword, HUD visible."
+  },
+  {
+   "path": "progress/qa/board-c2/hero-weapons-r5/stage1-seraphine/frame_0040.png",
+   "what": "Game camera, real stage 1 (mode=stage, p1=seraphine, bot=1), 1600x900, frame 40 of the same 60-frame light-light-heavy run (--warm 8000); Seraphine with Dawn (gold) in hand and Dusk (violet) at her side, HUD visible."
+  },
+  {
+   "path": "progress/qa/board-c2/hero-weapons-r5/gorrim-axe-strip-12.png",
+   "what": "Same fixed crop (x300,y320,480x330) from 12 frames (0,5,...,55) of the stage-1 Gorrim light-light-heavy clip, scaled 1.5x nearest, tiled 4 per row left-to-right: the Copper Ax at many angles through the run (added by the orchestrator from the pack's own saved frames)."
+  },
+  {
+   "path": "progress/qa/board-c2/hero-weapons-r5/stage1-gorrim/frame_0040.png",
+   "what": "Game camera, real stage 1 (mode=stage, p1=gorrim, bot=1), 1600x900, frame 40 of the same 60-frame light-light-heavy run (--warm 8000); Gorrim mid attack with the copper double-bit axe, HUD visible."
+  },
+  {
+   "path": "progress/qa/board-c2/hero-weapons-r5/crop-game-weapons-2x.png",
+   "what": "2x nearest-neighbour crops of the weapon regions from the game-camera stills at frame 40: Brann (left), Seraphine (centre), Gorrim (right)."
+  },
+  {
+   "path": "progress/qa/board-c2/hero-weapons-r5/select-shot/shot.png",
+   "what": "Character select screen (mode=showcase, what=ui, id=select, notimer=1), 1600x900, single shot after --warm 1500; all three hero stands visible."
+  },
+  {
+   "path": "progress/qa/board-c2/hero-weapons-r5/crop-select-weapons-2x.png",
+   "what": "2x nearest-neighbour crops of the select-screen weapons from select-shot/shot.png: Brann greatsword (left), Seraphine's Dawn and Dusk (centre), Gorrim's copper ax (right)."
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c2/hero-weapons-r5/stage1-brann/clip.mp4",
+   "clipcheck": "freeze 0 \u00b7 spike 6 \u00b7 flash 0 \u00b7 blank 0"
+  },
+  {
+   "path": "progress/qa/board-c2/hero-weapons-r5/stage1-seraphine/clip.mp4",
+   "clipcheck": "freeze 0 \u00b7 spike 5 \u00b7 flash 0 \u00b7 blank 0"
+  },
+  {
+   "path": "progress/qa/board-c2/hero-weapons-r5/stage1-gorrim/clip.mp4",
+   "clipcheck": "freeze 0 \u00b7 spike 6 \u00b7 flash 0 \u00b7 blank 0"
+  }
+ ],
+ "probes": [],
+ "errors": [],
+ "key": "blind/key.json"
+}

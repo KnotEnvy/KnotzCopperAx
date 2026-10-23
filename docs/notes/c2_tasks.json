@@ -23,8 +23,7 @@
   "c2-r6-weapons": "Fable high hero-weapons i6 (copper value range, select specular, Dusk steel)",
   "c2-board-bosses-r12-fable": "board seat",
   "c2-board-bosses-r12-muse": "board seat",
-  "c2-r7-fire-hitfx": "Sol xhigh vfx-hitfx i13 (authored directional frames, NEW APPROACH) + fire i7",
-  "c2-commit-vfx-r6": "Haiku committer"
+  "c2-r7-fire-hitfx": "Sol xhigh vfx-hitfx i13 (authored directional frames, NEW APPROACH) + fire i7"
  },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
@@ -159,7 +158,8 @@
   "c2-pack-bosses-r12": "pack ok (8 img, 4 clips; s4 reveal 2 spikes/2 flashes); orchestrator moved blind source stance-s4 out + scrubbed notes naming it (3rd pack in a row with this leak)",
   "board-vfx-hitfx-r12": "6.25 FAIL (astra 6.92 / opus 6.17 / muse 5.8): core fixed; all hits one radial star card; no directional shards; chips 0; contact light on floor -> r13 NEW APPROACH (authored directional impact frames per hit type + victim flash) with a frame-sheet ref",
   "c2-refs-hit-frames": "APPROVED hit_impact_frames (light swing wedge -> streaks; heavy jagged burst -> fragments + dust); debris drawn as rock -> use metal sparks",
-  "board-shared-fire-library-r6": "6.92 FAIL (astra 7.33 / opus 6.75 / muse 6.33), from 7.33: fire hit near-invisible, flat orange, stamped comma smoke, tiny fireball impact, sparse roof"
+  "board-shared-fire-library-r6": "6.92 FAIL (astra 7.33 / opus 6.75 / muse 6.33), from 7.33: fire hit near-invisible, flat orange, stamped comma smoke, tiny fireball impact, sparse roof",
+  "c2-commit-vfx-r6": "COMMITTED 0325815 (40 files) hitfx r12 + fire r6 code + boards + hit-frame ref (bosses-r12 seat-muse landed after staging -> next commit)"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached; harness background jobs die at 30 min)",

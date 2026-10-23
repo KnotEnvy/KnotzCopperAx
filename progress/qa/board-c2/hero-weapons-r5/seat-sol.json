@@ -1,0 +1,39 @@
+{
+ "seat": "sol",
+ "item": "hero-weapons",
+ "round": 5,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.5,
+  "lighting_render": 6,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7.5,
+  "innovation": 6.5
+ },
+ "avg": 6.92,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "SoR4"
+  },
+  "B": {
+   "score": 6.5,
+   "note": "ours: readable sword, plain surface"
+  },
+  "C": {
+   "score": 9,
+   "note": "Smite 2"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Copper Ax keeps its copper colour but reads as a painted prop: broadly uniform salmon faces and pale borders across rotations; chalky on select. Rework material/lighting so rotating the head produces visibly travelling bright reflections, darker reflective copper faces, and a sharp polished cutting bevel, across the same 12 angles.",
+ "secondary_notes": [
+  "Colour stability credited; Grudgebrand grey with distinct dark fuller.",
+  "Seraphine's blades materially weak: broad gold and blue-violet bands in game; matte ochre/lavender on select.",
+  "Silhouettes read promptly; select crops show simplified broad faces and uniform edge bands."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hero-weapons-r5/gorrim-axe-strip-12.png"
+ ]
+}

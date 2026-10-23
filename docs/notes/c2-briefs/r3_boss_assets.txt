@@ -1,0 +1,33 @@
+You are the Enemy Art team (Claude Opus 5.5, high) on KnotzCopperAx — agent C (boss & mount assets). Item: bosses (asset side),
+iter 13. Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off"), your notes (docs/notes/bosses.md asset sections + mounts.md
+r12 Cinderwyrm/tower shield) and the boss board verdicts progress/qa/board-c2/bosses-r12/seat-*.json + evidence
+(lineup-colour/lineup_sheet.png, lineup-silhouette/lineup_sheet.png, lineup-colour/idle0.6_3_varkhul.png, intro-s4/sheet.png,
+seat-fable/s4_varkhul_2x.png, detail-crops.png) first.
+REF: docs/refs/c2/bosses/varkhul.png — LOOK at it closely. It already shows what the board wants (massive armoured knight-lord,
+huge layered pauldrons wider than the torso, fur mantle, crested great-helm with a glowing visor/face plate, chain flail with a
+huge spiked ball, tabard + torn cape). The in-game Varkhul does not follow it.
+
+Board C2 r12 (bosses) = 7.17 FAIL (Sol 7.42 / Fable 7.17 / Muse 6.67), up from 6.75. Your Cinderwyrm rebuild (scales, jaw, teeth,
+horns) and the Captain's tower shield are CREDITED. Largest gap (Sol + Fable): IRON CHANCELLOR VARKHUL does not read as the
+stage-4 giant knight-lord — a slim figure ~1.3x Gorrim's height, a flat teal disc helm (visor slit, no crest or face plate), one
+stiff tan cape slab, the flail hanging behind the body so the weapon drops out of the silhouette ("an elite Hollow Knight
+recolour"). REBUILD VARKHUL to the ref:
+  1. Mass and scale: ~2x Gorrim's height; chest and pauldron mass visibly wider than the Captain-with-tower-shield silhouette;
+     layered pauldrons with dragon/serpent ornament, fur mantle across the shoulders, chainmail at the joints, heavy greaves.
+  2. Sculpted great-helm with a crest (red plume) and a face plate / glowing visor — no flat disc.
+  3. Tabard with the crowned-serpent heraldry + a TORN cape with weight and a broken hem (not a stiff slab); cape lit like the
+     other bosses' capes (the bosses builder lit capes in r11 — keep the same material path).
+  4. Flail: a big spiked ball on a heavy chain. The bosses code builder (Opus, running in parallel) owns his idle/walk carry and
+     will bring the flail head FORWARD of the body so it sits inside the silhouette — agree the socket/node names with them on
+     docs/notes/_coord-C2.md before you export; keep the existing node/socket contract where possible.
+  5. Materials: dark blackened steel with gold trim — use the opt-in hue-locked metal term from the weapons round
+     (material.userData.kcaMetalTint, src/render/characterLook.js; see docs/notes/hero-weapons.md "Wave C2 r5") so gold trim stays
+     gold and plate doesn't wash grey-blue; real value range (dark plate, bright worn edges, gold highlights).
+Also, if time: Morvane's cape hem reads as a straight-cut tube edge with painted folds — notch/weight the hem silhouette, deepen fold
+cavities (asset side only).
+Budget: stay within the boss tri/texture budget in your notes; perf: stage-4 boss fight ≈1650 Ti before/after (no new programs).
+Blender allowed (2 shared slots). Validate GLB, skin stretch 0, hurtbox scale consistent with the new size (coordinate with bosses
+builder — bossScale/hurt fix from r11). Evidence: colour + silhouette lineup with the new Varkhul next to the Captain, a stage-4
+game-camera frame, front/3-4/back viewer turnaround, an r12 vs r13 side-by-side. Report refs_used.
+Write "## Wave C2 r13 — assets (Enemy Art C)" in docs/notes/bosses.md. Don't change the bosses progress status (the bosses builder
+does). Do not commit. Kill every process you started. End with the json block from the shared brief.

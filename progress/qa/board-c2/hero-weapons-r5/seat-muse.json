@@ -1,0 +1,39 @@
+{
+ "seat": "muse",
+ "item": "hero-weapons",
+ "round": 5,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.17,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "SoR4"
+  },
+  "B": {
+   "score": 6,
+   "note": "ours: muddy ground, small figures, sword a thin grey sliver"
+  },
+  "C": {
+   "score": 8,
+   "note": "Smite lineup"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Dusk still reads as flat lavender plastic, not violet steel: single-value lavender fill with almost no lengthwise gradient or bright bevel/edge highlight on select; lavender-on-mauve with weak value separation in game. Fixed: a visible bright edge/bevel line holding violet hue plus a darker fuller-to-edge gradient, in the select crop and the game crop.",
+ "secondary_notes": [
+  "Grudgebrand select blade flat mid-grey matte with weak edge light (game camera reads better).",
+  "Dusk low contrast against stage-1 mauve ground - needs value separation, not just hue.",
+  "Dawn/Dusk edge-on ticks in spins (known)."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hero-weapons-r5/crop-select-weapons-2x.png"
+ ]
+}

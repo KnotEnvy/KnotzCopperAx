@@ -1,0 +1,40 @@
+{
+ "seat": "opus",
+ "item": "hero-weapons",
+ "round": 5,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.67,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "SoR4"
+  },
+  "B": {
+   "score": 5,
+   "note": "ours: murky, thin grey sword, low value contrast"
+  },
+  "C": {
+   "score": 9,
+   "note": "Smite 2"
+  }
+ },
+ "blind_result": "ours below both",
+ "largest_gap": "Copper Ax still not polished copper: uniform pale salmon/peach head with near-white edge band and pale teal runes - high-key, low contrast, no dark body tones, no specular highlight; reads as painted ceramic/terracotta. Colour now stable; VALUE RANGE missing. Fix: darker saturated mid-copper body albedo, dark oxidised recesses around runes and bevels, lower roughness so key and braziers put a hot near-white streak on the bit. Verify: 2x crop shows three values (dark brown-orange, mid copper, small bright highlight) in most of 12 strip frames; select axe shows a brazier highlight.",
+ "secondary_notes": [
+  "Select screen materials flat on all four weapons, no brazier highlights - the in-game metal term apparently does not reach the select scene.",
+  "Dusk in play saturated royal blue glossy gradient (neon plastic), edge-on hairline in spins.",
+  "Credit: Grudgebrand warm-grey steel with dark fuller + light edge; Dawn gold; r4 grey-blue wash gone."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hero-weapons-r5/gorrim-axe-strip-12.png",
+  "progress/qa/board-c2/hero-weapons-r5/crop-select-weapons-2x.png"
+ ]
+}

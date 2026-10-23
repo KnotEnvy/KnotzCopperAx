@@ -1,0 +1,10 @@
+Commit task (follow /home/knotz2/code/KnotzCopperAx/docs/notes/c2-briefs/committer.md exactly — the message file's trailer is used UNMODIFIED).
+Message file: docs/notes/c2-briefs/commit_c2_bosses12.txt
+INCLUDE (git add -A -- these paths only):
+  progress/qa/board-c2/bosses-r12
+  progress/qa/board-c2/hero-weapons-r5
+  progress/items/bosses.json
+  docs/notes/board-c2-extras
+  docs/notes/c2-briefs
+  docs/notes/c2_tasks.json
+EXCLUDE: everything else (live builders).

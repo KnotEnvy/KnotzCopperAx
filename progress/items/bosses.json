@@ -4,9 +4,9 @@
   "wave": "B",
   "status": "critic",
   "iter": 12,
-  "score": 6.75,
+  "score": 7.17,
   "verdict": "FAIL",
-  "gap": "Board C2 r11 (Sol 7.33 / Fable 6.83 / Muse 6.5; 7.17 -> 6.75): the five boss SILHOUETTES are now distinct (all seats). Gaps: Cinderwyrm = smooth red plastic toy dragon (no scale breakup, flat wing planes, blunt head without jaw/teeth, rod forelimbs, abrupt neck) - Sol + Muse largest; Morvane's stage-5 reveal plays back/side to camera behind the name card, face/witchfire/axe never shown, heroes cropped during a camera snap (Fable largest); name banners cover bosses in intros; Morvane witchfire a soft green smear; capes smooth two-tone tubes without folds; Brute Brothers overlap in the stage-1 intro, left Brute's hand a fingerless stub; Varkhul + Morvane share one armoured body volume.",
+  "gap": "Board C2 r12 (Sol 7.42 / Fable 7.17 / Muse 6.67; 6.75 -> 7.17): Cinderwyrm rebuild, tower shield, Morvane reveal credited. Varkhul reads as a slim elite knight (~1.3x Gorrim, flat disc helm, slab cape, flail behind body) - ref varkhul.png not followed; s4 name card only 8 ticks + reveal pop; Morvane witchfire small glint; captain no entrance beat; s3 eagle head dwarfs the Wyrm Rider; cape hems straight-cut; s1 lower-third covers 27-30% of the boss",
   "note": "Morvane reveal rebuilt (frames him + both heroes, 3/4 turn, claw+axe before the card, no 5.4 m punch snap), lower-third boss card, witchfire on the fire library, cape folds, Brutes staggered, Varkhul/Morvane proportions, Captain tower shield + shield guard",
   "shots": [
     "progress/shots/bosses/c2r12/final/s5_reveal_sheet.png",
@@ -125,8 +125,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r11 (Sol 7.33 / Fable 6.83 / Muse 6.5; 7.17 -> 6.75): the five boss SILHOUETTES are now distinct (all seats). Gaps: Cinderwyrm = smooth red plastic toy dragon (no scale breakup, flat wing planes, blunt head without jaw/teeth, rod forelimbs, abrupt neck) - Sol + Muse largest; Morvane's stage-5 reveal plays back/side to camera behind the name card, face/witchfire/axe never shown, heroes cropped during a camera snap (Fable largest); name banners cover bosses in intros; Morvane witchfire a soft green smear; capes smooth two-tone tubes without folds; Brute Brothers overlap in the stage-1 intro, left Brute's hand a fingerless stub; Varkhul + Morvane share one armoured body volume.",
       "shot": "progress/shots/bosses/c2r1/final/sil_compare.png"
+    },
+    {
+      "t": "2026-10-23T12:58:13.551Z",
+      "iter": 12,
+      "score": 7.17,
+      "verdict": "FAIL",
+      "gap": "Board C2 r12 (Sol 7.42 / Fable 7.17 / Muse 6.67; 6.75 -> 7.17): Cinderwyrm rebuild, tower shield, Morvane reveal credited. Varkhul reads as a slim elite knight (~1.3x Gorrim, flat disc helm, slab cape, flail behind body) - ref varkhul.png not followed; s4 name card only 8 ticks + reveal pop; Morvane witchfire small glint; captain no entrance beat; s3 eagle head dwarfs the Wyrm Rider; cape hems straight-cut; s1 lower-third covers 27-30% of the boss",
+      "shot": "progress/shots/bosses/c2r12/final/s5_reveal_sheet.png"
     }
   ],
   "created": "2026-09-26T15:13:12.732Z",
-  "updated": "2026-10-23T09:45:29.501Z"
+  "updated": "2026-10-23T12:58:13.551Z"
 }
