@@ -3,12 +3,13 @@
   "title": "Magic spells + VFX",
   "wave": "B",
   "status": "critic",
-  "iter": 8,
-  "score": 6.25,
+  "iter": 9,
+  "score": 6.33,
   "verdict": "FAIL",
-  "gap": "Board C2 r8 (Astra 6.58 / Muse 6.5 / Opus 5.5; up from 5.75 after 4 flat rounds; blind below Absolum + Smite 2): real eruption, staggered row, launches, warm ground, collapse credited. Gaps: occlusion dither = grainy pale screen-door halo around fighters (all 3, worst in the boss fight); columns = broad polygon slabs outlined by an even orange cell web, planar tops; cracks emit almost no light (no bloom, faint pool, no rim on fighters, no breach flash frame); crumble debris = near-cube blocks / smooth blobs, dust a flat smear; L1/L3 box chunks with green rings, L4 titan fist dark and unreadable; cut-in panels flat.",
-  "note": "r8b pre-board fixes",
+  "gap": "Board C2 r9 (Astra 6.67 / Opus 6.17 / Muse 6.0; up from 6.25): dither halo gone, fissure bloom, warm ground, wedge shards credited. Unanimous gap: columns read as flat architectural slabs with uniform-width laser-straight NEON STRIPS drawn on the faces (even brightness, crossbars, no recess, light nothing around them - no bounce on facets, no rim on fighters, no breach flash). Also: boss fight = a near-black continuous wall of slabs across mid-screen hiding the boss; enemies launch beside columns (placed 1.25-1.8 m off their feet), not off them; collapse = flat unlit card slabs hanging in air, no dust burst; L4 titan fist never shown (tier capture mid-frames), L3 box chunks w/ green dot, flat cut-in cards; dust a faint smear.",
+  "note": "r9 opaque basalt; hold 7.46ms OD2.61; canon all tiers; boss/33ms clips verified",
   "shots": [
+    "progress/shots/magic-vfx/c2r9/stage1-verified/hold.png",
     "progress/shots/magic-vfx/c2r1b/cast-release/hold.png",
     "progress/shots/magic-vfx/c2r1/cast-release/hold.png",
     "progress/shots/magic-vfx/r7/cast-grain/hold.png",
@@ -41,6 +42,7 @@
     "progress/shots/magic-vfx/hits1/sheet_a.png"
   ],
   "clips": [
+    "progress/shots/magic-vfx/c2r9/stage1-verified/clip.mp4",
     "progress/shots/magic-vfx/c2r1b/cast-release/clip.mp4",
     "progress/shots/magic-vfx/c2r1/cast-release/clip.mp4",
     "progress/shots/magic-vfx/r7/cast-grain/clip.mp4",
@@ -91,8 +93,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r8 (Astra 6.58 / Muse 6.5 / Opus 5.5; up from 5.75 after 4 flat rounds; blind below Absolum + Smite 2): real eruption, staggered row, launches, warm ground, collapse credited. Gaps: occlusion dither = grainy pale screen-door halo around fighters (all 3, worst in the boss fight); columns = broad polygon slabs outlined by an even orange cell web, planar tops; cracks emit almost no light (no bloom, faint pool, no rim on fighters, no breach flash frame); crumble debris = near-cube blocks / smooth blobs, dust a flat smear; L1/L3 box chunks with green rings, L4 titan fist dark and unreadable; cut-in panels flat.",
       "shot": "progress/shots/magic-vfx/c2r1b/cast-release/hold.png"
+    },
+    {
+      "t": "2026-10-23T05:38:19.897Z",
+      "iter": 9,
+      "score": 6.33,
+      "verdict": "FAIL",
+      "gap": "Board C2 r9 (Astra 6.67 / Opus 6.17 / Muse 6.0; up from 6.25): dither halo gone, fissure bloom, warm ground, wedge shards credited. Unanimous gap: columns read as flat architectural slabs with uniform-width laser-straight NEON STRIPS drawn on the faces (even brightness, crossbars, no recess, light nothing around them - no bounce on facets, no rim on fighters, no breach flash). Also: boss fight = a near-black continuous wall of slabs across mid-screen hiding the boss; enemies launch beside columns (placed 1.25-1.8 m off their feet), not off them; collapse = flat unlit card slabs hanging in air, no dust burst; L4 titan fist never shown (tier capture mid-frames), L3 box chunks w/ green dot, flat cut-in cards; dust a faint smear.",
+      "shot": "progress/shots/magic-vfx/c2r9/stage1-verified/hold.png"
     }
   ],
   "created": "2026-09-24T12:09:13.068Z",
-  "updated": "2026-10-23T04:49:00.550Z"
+  "updated": "2026-10-23T05:38:19.897Z"
 }

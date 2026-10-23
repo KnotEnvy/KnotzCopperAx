@@ -1,0 +1,41 @@
+{
+ "seat": "muse",
+ "item": "magic-vfx",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 6,
+  "juice_feel": 7,
+  "fidelity_to_brief": 5,
+  "innovation": 6
+ },
+ "avg": 6.0,
+ "blind_tiles": {
+  "A": {
+   "score": 8,
+   "note": "Smite 2 ref: vivid purple lightning mass."
+  },
+  "B": {
+   "score": 8,
+   "note": "Absolum ref: crisp layered teal breath shape."
+  },
+  "C": {
+   "score": 5,
+   "note": "Ours: murky warm wash, dim slit emissives on flat slabs."
+  }
+ },
+ "blind_result": "ours (C) below A and B",
+ "largest_gap": "Columns still read as flat polygon slabs with drawn-on fissures: uniform-width laser-straight slits edge to edge with a perpendicular crossbar, evenly bright mid-face instead of recessed/uneven/brightest at the root; column tops are broad planar tan facets. Fixed: break each slit into uneven recessed segments with root-weighted brightness plus bloom falloff, facet/step the faces so no single planar quad dominates a column face.",
+ "secondary_notes": [
+  "Boss hold rebuilds occlusion as a wall: a fence of near-black slabs across mid-screen hides the boss and crowds fighters; no connected wall across the fight plane.",
+  "L4 tier peak missing (no titan fist visible).",
+  "Dust flat tan smear, shards shadowless; L3 sky blobs read as light arcs; cut-in panel flat."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/magic-vfx-r9/crops/column-face-magma_2x.png",
+  "progress/qa/board-c2/magic-vfx-r9/boss-cast/hold.png",
+  "progress/qa/board-c2/magic-vfx-r9/tiers-peak/L1-L4_peak_2x2.png"
+ ]
+}

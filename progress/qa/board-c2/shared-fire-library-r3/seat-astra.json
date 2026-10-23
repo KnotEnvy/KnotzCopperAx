@@ -1,0 +1,41 @@
+{
+ "seat": "astra",
+ "item": "shared-fire-library",
+ "round": 3,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.5,
+  "lighting_render": 8,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7.5,
+  "innovation": 6.5
+ },
+ "avg": 7.25,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Crisp layered energy effects."
+  },
+  "B": {
+   "score": 9,
+   "note": "Clear deliberately shaped flames, cohesive warm lighting."
+  },
+  "C": {
+   "score": 7,
+   "note": "Convincing firelight, but softer flame definition and a visibly segmented smoke plume."
+  }
+ },
+ "blind_result": "C is ours: below A (Smite 2) and B (Absolum).",
+ "largest_gap": "The magic-fire burst still reads as a soft flat flower-shaped flash rather than turbulent flame: +66-198 ms keep broad rounded lobes and two triangular lower wedges, mostly changing colour/opacity. Author evolving asymmetric flame contours with sharp tongues, internal darker separations, and independently rising translucent soot; the sequence should roll and break apart through cooling instead of fading one luminous silhouette.",
+ "secondary_notes": [
+  "Grey-centre complaint fixed (white-yellow cools through orange and red); little readable rolling soot late; natural contact unverified (showcase trigger).",
+  "Campfire strong grounding; soft flame interior and separated smoke puffs less authored than refs.",
+  "Roof flames discrete similarly shaped tufts; more connected burning edges."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/shared-fire-library-r3/hit-strip-33ms-0to495-2x.png",
+  "progress/qa/board-c2/shared-fire-library-r3/crop-magic-fire-contact-2x.png",
+  "progress/qa/board-c2/shared-fire-library-r3/roof-still/shot.png"
+ ]
+}

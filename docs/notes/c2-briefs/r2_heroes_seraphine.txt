@@ -1,0 +1,34 @@
+You are the Heroes & Animation team (Claude Fable 5.1, high) on KnotzCopperAx. Item: hero-seraphine, iter 9.
+Read docs/notes/_wave-C2.md (rules) and your notes (docs/notes/hero-seraphine.md, "Wave C2 r1") first.
+
+The orchestrator reviewed your r8 release (progress/shots/hero-seraphine/c2/rel/ref_vs_ours.png) and did NOT send it to the
+board: next to docs/refs/c2/heroes/seraphine_head.png the face still reads crude — small green bead eyes without readable
+whites/lids, a moustache-like upper-lip shadow, a blocky planar jaw and nose, stern brows — and the hair reads as a turban
+of sausage clumps. This is the sixth round of the procedural SDF / block-in face; the approach has hit its ceiling.
+
+NEW APPROACH (orchestrator decision): start from a professional CC0 human base mesh instead of building the head from SDF
+primitives. Use Blender's official "Human Base Meshes" asset bundle (CC0, published by the Blender Foundation; download it
+from blender.org's demo-files/assets page into a fresh scratch folder such as ~/kca-assets/human-base-meshes/ — NOT inside
+the repo; record the source URL, version and CC0 licence in docs/notes/hero-seraphine.md and in a small
+docs/ASSET_SOURCES.md). Safety: open/append it with --factory-startup and never enable auto-run of Python scripts in the
+.blend; append only mesh data.
+  1. Take the female head (and neck) base mesh, shape it toward the references in Blender by script (proportional
+     sculpt-style deformation, shape keys or lattice/mesh-deform toward measured landmarks): large clear almond eyes with
+     modelled lids and separate eyeball meshes (white sclera, amber-brown iris, dark pupil, small catch-light via
+     material), defined cheekbones, firm jaw/chin, straight nose, natural lips with NO upper-lip shadow (check the AO bake
+     there), soft natural brows, slim neck. Weld/blend it onto your existing body at a neck seam and skin it to the
+     existing rig (keep the rig contract: validate-glb ALL OK, stretch QA 0 bad, ≤ 30000 tris total, existing animations
+     untouched).
+  2. Hair: replace the sausage clumps. Large sculpted clump masses that SWEEP BACK from the face into one thick
+     three-strand braid (refs: seraphine_head.png, seraphine_hair_back.png), a few face-framing strands; vary clump width
+     and overlap; hair texture with strand-direction normals and roughness/AO variation. If you need alpha-tested hair
+     cards for the loose strands, the character material (src/render/characterLook.js — owned by Performance/Stages) has
+     no alpha-test path yet: you may add the smallest additive alphaTest option for the hair material (log in
+     CHANGELOG_SHARED + _coord-C2.md, perfbench before/after), or skip cards this round.
+  3. Keep the sun-disc circlet (it should sit on the hair, not float) and the single red-ochre cheek stripe.
+References (look first): docs/refs/c2/heroes/seraphine_head.png, seraphine_full.png, and (generated now, may land a few
+minutes after you start) seraphine_hair_back.png and seraphine_face_expression.png.
+Iterate in fast builds with close-up captures next to the reference (same 3 angles as ref_vs_ours.png); ONE release.
+Blender allowed (2 shared slots). Evidence: ref-vs-ours panel, in-game close cam, select screen, stage-1 game camera.
+progress: --item hero-seraphine --status building --iter 9 → critic at the end. Write "## Wave C2 r2 (base-mesh head)".
+Do not commit. Kill every process you started. End with the json block from the shared brief.

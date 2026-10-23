@@ -1,0 +1,41 @@
+{
+ "seat": "astra",
+ "item": "magic-vfx",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.67,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Strong lightning layering."
+  },
+  "B": {
+   "score": 9,
+   "note": "Clear attack silhouette, cohesive authored shapes."
+  },
+  "C": {
+   "score": 6.5,
+   "note": "Readable earth eruption and warm ground light, but broad slab faces and straight glowing strips make the pillars look constructed."
+  }
+ },
+ "blind_result": "Ours is C, below A (Smite 2) and B (Absolum).",
+ "largest_gap": "The L2 pillars still read as stacked architectural slabs fitted with luminous strips rather than fractured basalt (stage1 hold, boss hold; column-face crop: nearly constant-width straight emissive segments across broad uninterrupted faces). Break faces into irregular interlocking fractures and recess tapered, branching emissive seams into the geometry; columns must read as split rock containing heat at 1600x900, not neon strips.",
+ "secondary_notes": [
+  "Credit: no dither halo, fissure bloom, warm ground light, angular shards; but the boss frame is crowded by a near-continuous wall of stone.",
+  "Staggered eruption/launches/collapse supported; columnBase offset from targetFoot so baseToTarget=0 doesn't prove pillar contact.",
+  "L3 boulders blunt polygonal, cut-in flat; L4 middle frame doesn't show a readable fist."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/magic-vfx-r9/crops/column-face-magma_2x.png",
+  "progress/qa/board-c2/magic-vfx-r9/boss-cast/hold.png",
+  "progress/qa/board-c2/magic-vfx-r9/tiers-peak/L1-L4_peak_2x2.png"
+ ]
+}

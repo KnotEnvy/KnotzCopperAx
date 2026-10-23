@@ -110,7 +110,7 @@ export function spellKit(ctx, hero, { element, maxTier }) {
         coreGlow(vfx, tp, { size: 1.2 + tier * 0.15, color: pal.hot, tail: pal.mid, intensity: 2.2, life: 0.16, core: 0.25 });
         vfx.shape.emit({ shape: 'ring', pos: [tp.x, tp.y, tp.z + 0.1], size: [3 + tier * 0.4, 3 + tier * 0.4], life: 0.3, color: [pal.hot, pal.tail], alpha: [1, 0], intensity: 1.2, p0: [0.1, 0.1, 0.4, 1], p1: [0.95, 0.02, 0.6, 1] });
         groundRing(vfx, x, y, z, { radius: 2.6 + tier * 0.4, color: [pal.hot, pal.tail], intensity: 0.8, life: 0.45 });
-        dustRing(vfx, x, y, z, { radius: 2 + tier * 0.3, alpha: 0.6, life: 0.9 });
+        if (element !== 'earth') dustRing(vfx, x, y, z, { radius: 2 + tier * 0.3, alpha: 0.6, life: 0.9 });
       },
       /** Lightning strike from the sky onto p (forked main bolt + glow bolt + ground flare + sparks). */
       bolt(p, { height = 9, width = 1.2, life = 0.22, delay = 0, branches = 2, ring = true, bg = false, accent = null } = {}) {

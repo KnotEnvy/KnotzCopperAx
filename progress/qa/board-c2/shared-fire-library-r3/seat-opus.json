@@ -1,0 +1,41 @@
+{
+ "seat": "opus",
+ "item": "shared-fire-library",
+ "round": 3,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.5,
+  "lighting_render": 7.5,
+  "readability": 7,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.75,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Dense art-directed lightning magic."
+  },
+  "B": {
+   "score": 9,
+   "note": "Hand-drawn campfire with a bold shaped silhouette and warm light."
+  },
+  "C": {
+   "score": 5.5,
+   "note": "3D night camp; bright warm fire with good pool light, but small in a wide flat dark ground, sparse props, smoke as separate grey puffs."
+  }
+ },
+ "blind_result": "Ours = C, below A (Smite 2) and B (Absolum).",
+ "largest_gap": "Magic-fire hit: colour ramp fixed (white +33 ms, orange, red by +231 ms), but the burst is a soft near-symmetric blob of stacked petals with straight-edged triangular wedges at lower left/right, ~1.5x the enemy torso, hiding him ~230 ms; soot almost absent (faint maroon haze +264-297 ms, gone by +330). Fixed = ~0.6x size, biased toward the strike direction, tapered broken flame tongues (no straight wedges), target silhouette readable by +132 ms, dark translucent soot curling up and lingering +264-429 ms.",
+ "secondary_notes": [
+  "Roof flames sit in the thatch with dark bases but are evenly spaced same-size tufts, no ember glow on rafters, one flat pink smoke blob.",
+  "Campfire smoke = stack of separate grey puffs, not one thinning plume; flames have a good hot root and varied tongues.",
+  "Campfire light integration is the strongest part; envelope varies across the clip."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/shared-fire-library-r3/hit-strip-33ms-0to495-2x.png",
+  "progress/qa/board-c2/shared-fire-library-r3/seat-opus/roof-crop-2x.png",
+  "progress/qa/board-c2/shared-fire-library-r3/camp-still/shot.png"
+ ]
+}

@@ -1,0 +1,8 @@
+C2: earth magic r9 (board 6.33) - no dither halo, stepped basalt, real fissure light, shard debris; fire library r3 board 7.17
+
+- magic-vfx i9: columns are placed/offset/retired so none covers a fighter (dither removed), stepped basalt masses,
+  root-bright recessed fissures with bloom, ground pool and breach flash, wedge rock shards + smoke, reworked L1-L4;
+  hold 7.46 ms on the ~1650 Ti column, mean overdraw 2.61. Board C2 r9 6.33 FAIL (Astra 6.67 / Opus 6.17 / Muse 6.0).
+- Board verdicts: earth r9, fire library r3 (7.17, up from 6.67); C2 round briefs.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

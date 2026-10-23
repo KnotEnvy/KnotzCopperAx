@@ -1,0 +1,40 @@
+{
+ "seat": "muse",
+ "item": "shared-fire-library",
+ "round": 3,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 8,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 7
+ },
+ "avg": 7.33,
+ "blind_tiles": {
+  "A": {
+   "score": 8,
+   "note": "Dynamic lightning combat VFX."
+  },
+  "B": {
+   "score": 9,
+   "note": "Hand-drawn campfire; bold flame shapes with warm falloff."
+  },
+  "C": {
+   "score": 7,
+   "note": "3D night camp with tripod fire, glow and smoke; flame tongues softer and blobbier than B."
+  }
+ },
+ "blind_result": "Ours (C) below A and B.",
+ "largest_gap": "Magic-fire burst still cools as a radially symmetric 4-5-lobed soft flower dissolving into a pale pink wash: equal-sized circular lobes, no asymmetric filaments, no distinct orange-to-red tongue phase with dark rolling soot lingering 300-500 ms. Fixed = opens white-yellow, breaks into 3-5 uneven tongues cooling orange-to-red over 4-6 frames while translucent dark soot curls rise above and linger after the glow dies.",
+ "secondary_notes": [
+  "Campfire 2x tongues soft/blobby; needs sharper licks and inner filaments.",
+  "Roof flames better seated but still spaced tufts along the ridge rather than a spreading thatch fire.",
+  "Campfire envelope variation modest; flame mass height/shape barely changes."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/shared-fire-library-r3/hit-strip-33ms-0to495-2x.png",
+  "progress/qa/board-c2/shared-fire-library-r3/crop-campfire-flames-2x.png"
+ ]
+}

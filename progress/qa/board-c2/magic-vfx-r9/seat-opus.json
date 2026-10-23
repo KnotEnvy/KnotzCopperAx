@@ -1,0 +1,42 @@
+{
+ "seat": "opus",
+ "item": "magic-vfx",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6.5,
+  "readability": 6.5,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 6,
+  "innovation": 5.5
+ },
+ "avg": 6.17,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Dense violet lightning; spell owns the frame."
+  },
+  "B": {
+   "score": 8.5,
+   "note": "Crisp hand-drawn cyan beam, fully authored."
+  },
+  "C": {
+   "score": 5.5,
+   "note": "Warm coherent scene with launches, but slabs carry thin even orange strokes that barely light surroundings; reads as props, not a spell."
+  }
+ },
+ "blind_result": "Ours (C) below A (Smite 2) and B (Absolum).",
+ "largest_gap": "Column fissures are thin constant-brightness neon strokes stamped on flat slab faces and cast almost no light: dashed/glyph-like orange lines; 2-4 px straight line of one brightness top to bottom, no bloom halo, no spill on neighbouring facets or rim on nearby fighters. Fixed: fewer, wider fissures that taper and branch, white-hot at the root fading to dim red higher up, visible bloom, orange bounce on adjacent facets and a rim light on fighters within ~2 m, and a 1-2 frame breach flash at eruption (33 ms capture).",
+ "secondary_notes": [
+  "Tier sheet: L2 frame shows no columns, L4 no fist/quake; L3 dark box chunks with a green ring dot; flat L3 cut-in card.",
+  "Collapse: centre column breaks into flat unlit tan card slabs hanging in the air, no glow carry-over, no dust burst, no tumble; debris wedge-shaped now but uniformly dark/same size; dust faint smear.",
+  "Columns placed ~1.25-1.8 units from targets' feet; enemies fly up beside a column rather than off it; cast rings thin generic white circles."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/magic-vfx-r9/crops/column-face-magma_2x.png",
+  "progress/qa/board-c2/magic-vfx-r9/seat-opus/frames/pop.png",
+  "progress/qa/board-c2/magic-vfx-r9/tiers-peak/L1-L4_peak_2x2.png",
+  "progress/qa/board-c2/magic-vfx-r9/stage1-cast/strike-probe.json"
+ ]
+}

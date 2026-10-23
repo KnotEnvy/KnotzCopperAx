@@ -68,7 +68,7 @@ export class CutIn {
           vec3 s = 1.0 - exp(-img * 1.6);
           float l = lum(s);
           float band = l < 0.22 ? 0.16 : l < 0.5 ? 0.42 : l < 0.78 ? 0.7 : 0.9;
-          s = mix(s, s * (band / max(l, 0.001)), 0.55);
+          s = mix(s, s * (band / max(l, 0.001)), uMode > 1.5 ? .22 : .55);
           s = mix(s, s * mix(vec3(1.0), uTint, 0.35), 0.8);
           s = mix(s, vec3(0.012), edge * 0.55 * fg);
           // backdrop: flat comic field with radial speed lines + element motif (never over the face)
@@ -90,7 +90,9 @@ export class CutIn {
             }
           } else {
             float n = fbm(uv * vec2(5.0, 3.0) + vec2(uT * 1.5, 0.0));
-            bg = mix(bg, uEdge * 0.3, smoothstep(0.45, 0.8, n) * 0.5);
+            bg = mix(vec3(.035, .028, .025), uEdge * .25, n * smoothstep(.1, 1.0, uv.y));
+            float fault = abs(uv.x - .25 - .11 * sin(uv.y * 12.0) - .04 * sin(uv.y * 29.0));
+            bg += uTint * exp(-fault * 160.0) * (.8 - uv.y * .6);
             bg += uTint * step(0.985, h(floor(uv * vec2(90.0, 30.0) + floor(uT * 10.0)))) * 0.6;
           }
           vec3 col = mix(bg, s, fg);

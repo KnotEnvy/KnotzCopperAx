@@ -7,7 +7,7 @@
 //           onLand(inst), sinkDepth, crumble }) → inst (crumble: shrink/break in place instead of sinking)
 //   f.glow(v)   vein emissive (0..)       energyHammer() → { mesh, material } (lathed storm-cage hammer, uniforms uT/uA/uCol/uHot/uInk)
 import * as THREE from 'three';
-import { stoneMaterial, stoneSightlines, stonePixelCoverage, preloadStoneSurface } from './_earthStone.js';
+import { stoneMaterial, stoneSightlines, preloadStoneSurface } from './_earthStone.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
@@ -35,7 +35,7 @@ function veinTexture() {
   g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256);
   let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   g.lineCap = 'round';
-  // Sparse, broken rune fissures: dark recess, muted amber-green glow, thin hot interior.
+  // Sparse, broken rune fissures: dark recess, warm amber glow, thin hot interior.
   for (let i = 0; i < 4; i++) {
     const points = []; let x = rnd() * 256, y = rnd() * 256;
     for (let k = 0; k < 6; k++) { points.push([x, y]); x += (rnd() - 0.5) * 34; y += 13 + rnd() * 12; }
@@ -139,7 +139,12 @@ export function preloadTitanFist(vfx) {
       let geo = null;
       gltf.scene.updateMatrixWorld(true);
       gltf.scene.traverse((o) => { if (!geo && o.isMesh) geo = o.geometry.clone().applyMatrix4(o.matrixWorld); });
-      return geo ? boxUV(geo, 0.45) : null;
+      if (!geo) return null;
+      const p = geo.attributes.position;
+      // Keep the sculpted fingers/palm full size, compress the long forearm above the wrist.
+      for (let i = 0; i < p.count; i++) if (p.getY(i) > 1.7) p.setY(i, 1.7 + (p.getY(i) - 1.7) * .32);
+      geo.computeVertexNormals();
+      return boxUV(geo, .45);
     }).catch(() => null);
   }
   return _fistGLB.then((geo) => {
@@ -177,7 +182,7 @@ export async function preloadBasalt(vfx) {
   const chip = geos[3].clone(); chip.translate(0, -.42, 0); rockField(vfx, 'chip').geometry(chip);
 }
 const CAPS = { spike: 96, column: 40, boulder: 40, chip: 320, fist: 2 };
-const TINT = { spike: '#7e7b75', column: '#807d77', boulder: '#7f7b73', chip: '#928b80', fist: '#a0937e' };
+const TINT = { spike: '#737477', column: '#68696b', boulder: '#747476', chip: '#928b80', fist: '#a8a19a' };
 
 const fields = new WeakMap();
 
@@ -195,43 +200,34 @@ export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
   const tex = veinTexture();
   const protect = kind === 'column' || kind === 'spike';
   const mat = stoneMaterial(TINT[kind], glow, tex, protect, basalt);
+  if (kind === 'fist') {
+    const patch = mat.onBeforeCompile;
+    mat.onBeforeCompile = shader => {
+      patch(shader);
+      shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float rim = pow(clamp(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 2.3);
+        totalEmissiveRadiance += vec3(1.1, .40, .09) * rim;
+        totalEmissiveRadiance += emissive * texture2D(emissiveMap, vEmissiveMapUv).r * 3.0;`);
+    };
+    mat.customProgramCacheKey = () => 'earth_fist_c2_r9';
+  }
   const cap = CAPS[kind];
   const energy = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1).setUsage(THREE.DynamicDrawUsage);
   if (basalt) geo.setAttribute('aStoneEnergy', energy);
-  const opacity = new THREE.InstancedBufferAttribute(new Float32Array(cap).fill(1), 1);
-  const protectRect = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
-  const masks = Array.from({ length: 4 }, () => new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(THREE.DynamicDrawUsage));
-  opacity.setUsage(THREE.DynamicDrawUsage);
-  protectRect.setUsage(THREE.DynamicDrawUsage);
-  if (protect) {
-    geo.setAttribute('aStoneOpacity', opacity);
-    masks.forEach((attr, i) => geo.setAttribute(`aStoneProtect${i || ''}`, attr));
-  }
   const sightlines = protect ? stoneSightlines(vfx) : null;
   const mesh = new THREE.InstancedMesh(geo, mat, cap);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false;
   mesh.castShadow = !protect; mesh.receiveShadow = true;
   if (protect) mesh.renderOrder = -2; // opaque basalt before scenery: depth rejects the hidden ground/walls
-  mesh.userData.magicOccluder = protect; mesh.userData.magicOpacity = new Float32Array(cap).fill(1); mesh.userData.magicProtectedOpacity = opacity.array; mesh.userData.magicProtectRects = protectRect.array;
-  mesh.userData.magicMaskOnly = protect; mesh.userData.magicDither = protect; mesh.userData.magicMasks = masks.map(attr => attr.array);
-  mesh.userData.magicSampleOpacity = (index, x, y) => stonePixelCoverage(mesh.userData.magicMasks, index, x, y, opacity.getX(index));
+  mesh.userData.magicOccluder = protect;
+  mesh.userData.magicOpacity = new Float32Array(cap).fill(1);
+  mesh.userData.magicDither = false; mesh.userData.magicMaskOnly = false;
   mesh.userData.magicDebrisStats = { bounces: 0, landings: 0 };
+  mesh.userData.magicPlacement = { moved: 0, skipped: 0, retired: 0 };
   mesh.name = `magic_${kind}`; mesh.userData.basaltVariant = basalt ? variant : null;
-  if (sightlines) vfx.game.addSystem({ name: `earthSightlines_${key}`, order: 88, render() {
-    if (!mesh.visible) return;
-    vfx.game.camera.updateMatrixWorld(true);
-    sightlines.prepare();
-    for (let n = 0; n < mesh.count; n++) {
-      mesh.getMatrixAt(n, _m);
-      opacity.setX(n, sightlines.opacity(geo, _m));
-      const r = sightlines.protectRect; protectRect.setXYZW(n, ...r);
-      masks.forEach((attr, k) => { const a = sightlines.masks, j = k * 4; attr.setXYZW(n, a[j], a[j + 1], a[j + 2], a[j + 3]); });
-    }
-    opacity.needsUpdate = true; masks.forEach(a => { a.needsUpdate = true; });
-  } });
   vfx.group.add(mesh);
-  const list = [];
+  const list = [], rendered = [];
   let running = false;
   const f = {
     mesh, mat, list, glowV: 0,
@@ -242,14 +238,24 @@ export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
         if (!next.attributes.aStoneHeat) next.setAttribute('aStoneHeat', new THREE.BufferAttribute(new Float32Array(next.attributes.position.count), 1));
         if (!next.attributes.color) next.setAttribute('color', new THREE.BufferAttribute(new Float32Array(next.attributes.position.count * 3).fill(1), 3));
       }
-      if (protect) {
-        next.setAttribute('aStoneOpacity', opacity);
-        masks.forEach((attr, i) => next.setAttribute(`aStoneProtect${i || ''}`, attr));
-      }
       geo.dispose(); geo = next; mesh.geometry = next;
     },
-    /** The breach footprint is the target's feet. Body masks preserve readability at exact contact. */
-    site(target) { return { x: target.x, z: target.z, yaw: variant * 2.13 }; },
+    /** Erupt beside the contact, or behind it in depth. Never dissolve a stone over a body. */
+    site(it) {
+      if (!sightlines) return true;
+      sightlines.prepare();
+      _e.set(it.tilt[0], it.yaw, it.tilt[1]); _q.setFromEuler(_e); _s.fromArray(it.s);
+      const x = it.x, z = it.z;
+      for (const [dx, dz] of [[0, 0], [-1.25, -.35], [1.25, -.35], [0, -1.8], [-1.7, -1.5], [1.7, -1.5], [0, -3.2], [0, -4.6]]) {
+        _p.set(x + dx, it.y, z + dz); _m.compose(_p, _q, _s);
+        if (!sightlines.blocked(geo, _m)) {
+          it.x = x + dx; it.z = z + dz;
+          if (dx || dz) mesh.userData.magicPlacement.moved++;
+          return true;
+        }
+      }
+      mesh.userData.magicPlacement.skipped++; return false;
+    },
     /** Drop every instance now (vfx.clear() calls this via mesh.userData.vfxReset). */
     reset() { list.length = 0; mesh.count = 0; mesh.visible = false; running = false; f._em = null; },
     add(o) {
@@ -258,6 +264,11 @@ export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
         rise: o.rise ?? 0.12, hold: o.hold ?? 1.2, sink: o.sink ?? 0.5, delay: o.delay ?? 0, t: 0, vel: o.vel ? [...o.vel] : null, gravity: o.gravity ?? 0,
         spin: o.spin || [0, 0, 0], rot: [0, 0, 0], onLand: o.onLand, landed: false, groundY: o.groundY ?? (o.pos.y ?? 0), depth: o.sinkDepth ?? (o.scale ? o.scale[1] : 1) * 1.1,
         simBreach: !!o.simBreach, startTick: vfx.game.tick, update: o.update || null, onBreach: o.onBreach, onCrumble: o.onCrumble, breached: false, fractured: false, crumble: !!o.crumble, bounce: o.bounce || 0, bounces: 0 };
+      if (protect && !f.site(inst)) {
+        inst.omitted = true;
+        if (inst.onBreach) inst.onBreach(inst);
+        return null;
+      }
       list.push(inst);
       if (inst.simBreach) { inst.breached = true; if (inst.onBreach) inst.onBreach(inst); }
       // (re)start the driver; vfx.clear() drops emitters, so a stale `running` must not strand the field frozen
@@ -269,6 +280,7 @@ export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
       if (sightlines) sightlines.prepare();
       for (let i = 0; i < list.length; i++) {
         const it = list[i];
+        if (it.culled) { list.splice(i--, 1); continue; }
         if (it.simBreach) it.t = (vfx.game.tick - it.startTick + 1) / 60;
         else it.t += dt;
         const a = it.t - it.delay;
@@ -311,22 +323,33 @@ export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
         _s.set(it.s[0] * sc, it.s[1] * (it.vel || it.crumble ? sc : 1), it.s[2] * sc);
         _p.set(it.x, it.y + oy, it.z);
         _m.compose(_p, _q, _s);
-        if (sightlines) {
-          opacity.setX(n, sightlines.opacity(geo, _m));
-          const r = sightlines.protectRect; protectRect.setXYZW(n, r[0], r[1], r[2], r[3]);
-          masks.forEach((attr, k) => { const m = sightlines.masks, j = k * 4; attr.setXYZW(n, m[j], m[j + 1], m[j + 2], m[j + 3]); });
+        // If a fighter later crosses a foreground rock, retire it below the ground as a whole.
+        // Placement handles the eruption; this safety catch never creates a screen-space hole.
+        if (sightlines && a > it.rise && sightlines.blocked(geo, _m)) {
+          mesh.userData.magicPlacement.retired++; list.splice(i--, 1); continue;
         }
-        if (basalt) energy.setX(n, Math.exp(-a * 9));
-        mesh.setMatrixAt(n++, _m);
+        if (basalt) energy.setX(n, Math.exp(-a * 7));
+        rendered[n] = it; mesh.setMatrixAt(n++, _m);
       }
       mesh.count = n; mesh.visible = n > 0;
       mesh.instanceMatrix.needsUpdate = true;
       if (basalt) energy.needsUpdate = true;
-      if (sightlines) { opacity.needsUpdate = true; protectRect.needsUpdate = true; masks.forEach(attr => { attr.needsUpdate = true; }); }
       if (!list.length) { running = false; return false; }
       return true;
     },
   };
+  // Camera drama is applied after VFX. Recheck its final view before submitting opaque stones.
+  if (sightlines) vfx.game.addSystem({ name: `earthSightlines_${key}`, order: 88, render() {
+    if (!mesh.visible) return;
+    sightlines.prepare();
+    for (let n = 0; n < mesh.count; n++) {
+      mesh.getMatrixAt(n, _m);
+      if (!sightlines.blocked(geo, _m)) continue;
+      if (rendered[n]) rendered[n].culled = true;
+      mesh.userData.magicPlacement.retired++;
+      _m.makeScale(0, 0, 0); mesh.setMatrixAt(n, _m); mesh.instanceMatrix.needsUpdate = true;
+    }
+  } });
   mesh.userData.vfxReset = () => f.reset();
   per[key] = f;
   return f;

@@ -20,11 +20,11 @@ def texture():
     # Isotropic, seamless mineral mottling; no square stretched bands resembling wood grain.
     yy, xx = np.mgrid[0:n, 0:n] / n * math.tau
     value = np.zeros((n, n)) + .58
-    for frequency, amplitude in [(3, .025), (7, .025), (17, .022), (39, .016), (83, .009)]:
-        for axis in range(3):
+    for frequency, amplitude in [(3, .012), (7, .014), (17, .022), (39, .027), (83, .022)]:
+        for axis in range(7):
             fx = int(rng.integers(1, frequency + 1)); fy = frequency - fx + 1
             value += np.sin(xx * fx + yy * fy + rng.uniform(0, math.tau)) * amplitude
-    value += (rng.random((n, n)) - .5) * .075
+    value += (rng.random((n, n)) - .5) * .13
     pits = rng.random((n, n)) > .988
     value[pits] *= .64
     rgba = np.ones((n, n, 4), dtype=np.float32)
@@ -65,105 +65,112 @@ def build(variant):
         for tri in tessellate_polygon([points]):
             faces.append(tuple(indices[v] if isinstance(v, int) else lookup[tuple(v)] for v in tri))
 
-    # Broad interlocking splinters; split, oblique crowns and chipped shoulders.
-    rods = [(-.16, .01, .34, 1), (.30, -.10, .27, .70 + variant * .035),
-            (-.41, -.12, .22, .48 + variant * .045)]
+    # Separate stepped basalt masses. The silhouette breaks at the strata themselves;
+    # sparse deep fissures carry heat, rather than a luminous outline around every face.
+    rods = [(-.18, .02, .32, 1), (.26, -.14, .25, .66 + variant * .055),
+            (-.40, -.18, .21, .43 + variant * .04), (.03, .22, .19, .36)]
     if variant == 3:
-        rods = [(0, 0, .46, .85)]
+        rods = [(0, 0, .48, .82)]
     first_shard_count = 0
     for rod, (cx, cy, radius, height) in enumerate(rods):
-        sides = 6
-        phase = .17 + variant * .31
-        ring = [(math.cos(phase + k * math.tau / sides) * radius * rng.uniform(.91, 1.12),
-                 math.sin(phase + k * math.tau / sides) * radius * rng.uniform(.91, 1.12)) for k in range(sides)]
-        slope = (rng.uniform(-.40, -.18), rng.uniform(-.22, .28))
-        # Off-centre cleavage: two sloped plateaux, separated by a real dark step.
-        cut = radius * (.08 + .06 * variant)
-        def crown(x, y, high):
-            return height + slope[0] * (x - cx) + slope[1] * (y - cy) - (0 if high else .075)
-
-        for side in range(sides):
-            ax, ay = ring[side]; bx, by = ring[(side + 1) % sides]
-            nx, ny = ay - by, bx - ax
-            norm = math.hypot(nx, ny); nx /= norm; ny /= norm
-            nx, ny = -nx, -ny
-            def point(u, v, inset=0):
-                x, y = ax * (1 - u) + bx * u, ay * (1 - u) + by * u
-                # Horizontal fracture ledges, not evenly spaced corrugated boards.
-                fault = .010 * math.sin(v * 19 + rod * 3) + .006 * math.sin(v * 37 + side)
-                z = v * (crown(cx + x, cy + y, x < cut) - .022 * (.3 + .7 * abs(math.sin(x * 37 + y * 29))))
-                relief = .008 * math.sin(u * 31 + side * 7) * math.sin(v * 53 + rod)
-                return (cx + x - nx * (inset - fault + relief), cy + y - ny * (inset - fault + relief), z)
-
-            # Anisotropic Voronoi fractures: staggered strata with diagonal Y branches.
-            # Each cell is a broad stone platelet with its own recessed bed and chipped bevel.
-            seeds = [(rng.uniform(.10, .46) if k % 2 == 0 else rng.uniform(.56, .90),
-                      (k // 2 + rng.uniform(.20, .85)) / (2 if variant == 3 else 5))
-                     for k in range(4 if variant == 3 else 10)]
-            aspect = .58 if variant == 3 else .34
-            for cell, seed in enumerate(seeds):
-                poly = [(0, 0), (1, 0), (1, 1), (0, 1)]
-                for other in seeds:
-                    if other == seed: continue
-                    dx, dy = other[0] - seed[0], (other[1] - seed[1]) / aspect ** 2
-                    limit = (other[0] ** 2 - seed[0] ** 2 + (other[1] ** 2 - seed[1] ** 2) / aspect ** 2) * .5
-                    poly = clipped(poly, dx, dy, limit)
-                    if not poly: break
-                if len(poly) < 3: continue
-                centre = (sum(p[0] for p in poly) / len(poly), sum(p[1] for p in poly) / len(poly))
-                gap = rng.uniform(.012, .034) * (1.4 if variant == 3 else 1)
-                lip = rng.uniform(.035, .065)
-                tint = rng.uniform(.61, .90)
-                depth = rng.uniform(-.036, .004)
-                rings = []
-                for shrink, inset, hot, shade in [(0, .025, 1, .32), (gap, .022, .55, .42),
-                                                   (gap + lip, depth, 0, tint)]:
-                    ids = []
-                    for u, v in poly:
-                        pu = u + (centre[0] - u) * shrink
-                        pv = v + (centre[1] - v) * shrink
-                        # Hot roots cool toward the crown; some branches nearly close at the summit.
-                        warmth = ((1 - v) ** 2 * .90 + .004)
-                        warmth *= max(.025, min(1, (math.sin(u * 11 + v * 13 + side * 4) + .45) * 1.25))
-                        ids.append(vertex(point(pu, pv, inset), (pu * .75 + side * .17, pv * height * 5.0),
-                                          hot * warmth, shade))
-                    rings.append(ids)
-                for outer, inner in zip(rings, rings[1:]):
-                    for k in range(len(poly)):
-                        j = (k + 1) % len(poly)
-                        faces.extend([(outer[k], outer[j], inner[j]), (outer[k], inner[j], inner[k])])
-                triangulate(rings[-1])
-
-        # Polygon-clipped planar broken summits: no triangle fan, no centre indentation.
-        for high in (True, False):
-            poly = clipped(ring, 1 if high else -1, 0, cut if high else -cut)
-            if len(poly) < 3: continue
-            cap, lip = [], []
-            mx, my = sum(p[0] for p in poly) / len(poly), sum(p[1] for p in poly) / len(poly)
-            for x, y in poly:
-                cap.append(vertex((cx + x, cy + y, crown(cx + x, cy + y, high) - .022 * (.3 + .7 * abs(math.sin(x * 37 + y * 29)))),
-                                  (x * 2, y * 2), 0, .65))
-                ix, iy = x + (mx - x) * .12, y + (my - y) * .12
-                lip.append(vertex((cx + ix, cy + iy, crown(cx + ix, cy + iy, high) + .008),
-                                  (ix * 2, iy * 2), 0, .96 if high else .80))
-            for k in range(len(cap)):
-                j = (k + 1) % len(cap)
-                faces.extend([(cap[k], cap[j], lip[j]), (cap[k], lip[j], lip[k])])
-            triangulate(lip)
-        # Vertical dark fracture between the two crown levels.
-        cross = []
-        for a, b in zip(ring, ring[1:] + ring[:1]):
-            if (a[0] < cut) != (b[0] < cut):
-                t = (cut - a[0]) / (b[0] - a[0])
-                cross.append((cut, a[1] + (b[1] - a[1]) * t))
-        if len(cross) == 2:
-            ids = [vertex((cx + x, cy + y, crown(cx + x, cy + y, high)), (x, y), 0, .42)
-                   for x, y, high in [(*cross[0], True), (*cross[1], True), (*cross[1], False), (*cross[0], False)]]
-            faces.extend([(ids[0], ids[1], ids[2]), (ids[0], ids[2], ids[3])])
-        # Ballistic chunks reveal their undersides: close them as solid rock, never hollow splinters.
+        sides = 7 if variant != 3 else 5
+        phase = .19 + variant * .43 + rod * .37
+        ring = [(math.cos(phase + k * math.tau / sides) * radius * rng.uniform(.78, 1.15),
+                 math.sin(phase + k * math.tau / sides) * radius * rng.uniform(.78, 1.15)) for k in range(sides)]
+        levels = [0, .15, .34, .57, .79, 1] if variant != 3 else [0, .19, .69, 1]
+        shifts = [(rng.uniform(-.045, .045), rng.uniform(-.035, .035), rng.uniform(.80, 1.12)) for _ in levels]
+        slope = (-.35 + rng.random() * .4, -.25 + rng.random() * .35)
+        crown_heights = [height + x * slope[0] + y * slope[1] - rng.uniform(0, .13) for x, y in ring]
+        # Wedge-like debris has unequal corners and broad, sharp fracture faces, never a rounded cube.
         if variant == 3:
-            bottom = [vertex((cx + x, cy + y, 0), (x, y), 0, .64) for x, y in reversed(ring)]
-            triangulate(bottom)
+            crown_heights = [.39, .88, .62, .81, .46]
+            shifts[0] = (.10, -.07, .65); shifts[-1] = (-.11, .03, .71)
+
+        def point(side, level, inset=0):
+            x, y = ring[side % sides]; dx, dy, scale = shifts[level]
+            scale -= inset / radius
+            px, py = cx + x * scale + dx, cy + y * scale + dy
+            z = levels[level] * crown_heights[side % sides]
+            if level == len(levels) - 1:
+                section = 0 if px < cx - radius * .3 else 1 if px < cx + radius * .3 else 2
+                z = height + (px - cx) * slope[0] + (py - cy) * slope[1] - section * .10 - .045
+            return (px, py, z)
+
+        def lerp(a, b, u): return tuple(x + (y - x) * u for x, y in zip(a, b))
+        def face(points, hot=0, shade=.8):
+            ids = [vertex(p, (p[0] * 4 + p[1] * 2, p[2] * 5), hot, shade) for p in points]
+            triangulate(ids)
+
+        crack_paths = [[max(.16, min(.84, .48 + math.sin(level * 1.8 + side * 2.7 + rod) * .25))
+                        for level in range(len(levels))] for side in range(sides)]
+        for band in range(len(levels) - 1):
+            for side in range(sides):
+                b0, b1 = point(side, band), point(side + 1, band)
+                t0, t1 = point(side, band + 1), point(side + 1, band + 1)
+                # A chipped bevel with a real dark bed below each offset layer.
+                bevel = rng.uniform(.012, .027)
+                inner0, inner1 = point(side, band, bevel), point(side + 1, band, bevel)
+                upper0 = lerp(b0, t0, .09); upper1 = lerp(b1, t1, .09)
+                shade = rng.uniform(.62, .96)
+                face([b0, b1, inner1, inner0], 0, .38)
+                face([inner0, inner1, upper1, upper0], 0, shade * .76)
+                active = side % 3 != 1 and (band < 3 or rng.random() < .22)
+                if active:
+                    u0, u1 = crack_paths[side][band], crack_paths[side][band + 1]
+                    gap = rng.uniform(.022, .072) * (1 if band < 3 else .45)
+                    l0, l1 = lerp(upper0, upper1, u0 - gap), lerp(t0, t1, u1 - gap)
+                    r0, r1 = lerp(upper0, upper1, u0 + gap), lerp(t0, t1, u1 + gap)
+                    mid0, mid1 = lerp(l0, r0, .5), lerp(l1, r1, .5)
+                    # Recess the molten core into the rock, with dark fracture walls.
+                    def recess(p): return (p[0] + (cx - p[0]) * .14, p[1] + (cy - p[1]) * .14, p[2])
+                    m0, m1 = recess(mid0), recess(mid1)
+                    face([upper0, l0, l1, t0], 0, shade)
+                    face([r0, upper1, t1, r1], 0, shade * rng.uniform(.84, 1.03))
+                    face([l0, m0, m1, l1], 0, .25)
+                    face([m0, r0, r1, m1], 0, .32)
+                    heat_value = rng.uniform(.35, 1) * (.95 - levels[band] * .83)
+                    # Narrow incandescent ribbon at the deepest part; uneven width and brightness.
+                    face([lerp(m0, l0, .58), lerp(m0, r0, .58), lerp(m1, r1, .58), lerp(m1, l1, .58)], heat_value, .35)
+                    if band < 2 and side % 2 == 0:
+                        face([inner0, inner1, upper1, upper0], heat_value * .35, .42)
+                else:
+                    face([upper0, upper1, t1, t0], 0, shade)
+        # Chipped uneven summit: three oblique cleaved planes and vertical fracture steps.
+        top = [point(k, len(levels) - 1) for k in range(sides)]
+        poly2 = [(p[0], p[1]) for p in top]
+        cuts = [cx - radius * .30, cx + radius * .30]
+        for section in range(3):
+            poly = poly2
+            if section > 0: poly = clipped(poly, -1, 0, -cuts[section - 1])
+            if section < 2: poly = clipped(poly, 1, 0, cuts[section])
+            if len(poly) < 3: continue
+            crown = lambda x, y: height + (x - cx) * slope[0] + (y - cy) * slope[1] - section * .10
+            mx, my = sum(x for x, y in poly) / len(poly), sum(y for x, y in poly) / len(poly)
+            outer = [(x, y, crown(x, y) - .045) for x, y in poly]
+            inner = [(x + (mx - x) * .18, y + (my - y) * .18, crown(x, y)) for x, y in poly]
+            face(inner, 0, .9 - section * .1)
+            for k in range(len(poly)):
+                j = (k + 1) % len(poly)
+                face([outer[k], outer[j], inner[j], inner[k]], 0, .53 + (k % 3) * .1)
+        for section, cut in enumerate(cuts):
+            cross = []
+            for a, b in zip(poly2, poly2[1:] + poly2[:1]):
+                if (a[0] < cut) != (b[0] < cut):
+                    t = (cut - a[0]) / (b[0] - a[0]); cross.append((cut, a[1] + (b[1] - a[1]) * t))
+            if len(cross) == 2:
+                a, b = cross
+                z = lambda p: height + (p[0] - cx) * slope[0] + (p[1] - cy) * slope[1] - section * .1 - .045
+                face([(*a, z(a)), (*b, z(b)), (*b, z(b) - .1), (*a, z(a) - .1)], 0, .35)
+        # Seal the sidewall to its oblique chipped crown and the base to a solid fracture plane.
+        for k in range(sides):
+            j = (k + 1) % sides
+            a, b = top[k], top[j]
+            def crown_edge(p):
+                section = 0 if p[0] < cuts[0] else 1 if p[0] < cuts[1] else 2
+                return (p[0], p[1], height + (p[0] - cx) * slope[0] + (p[1] - cy) * slope[1] - section * .1 - .045)
+            if any(abs(p[2] - crown_edge(p)[2]) > 1e-5 for p in [a, b]):
+                face([a, b, crown_edge(b), crown_edge(a)], 0, .55)
+        face([point(k, 0) for k in reversed(range(sides))], 0, .56)
         if rod == 0: first_shard_count = len(faces) * 3
 
     mesh = bpy.data.meshes.new('earth_relief_fracture')

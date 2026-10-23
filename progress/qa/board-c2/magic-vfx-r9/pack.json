@@ -1,0 +1,49 @@
+{
+ "item": "magic-vfx",
+ "round": 9,
+ "images": [
+  {
+   "path": "progress/qa/board-c2/magic-vfx-r9/stage1-cast/hold.png",
+   "what": "Stage 1 (game camera, 1600x900, GPU RTX 5070) 1P Brann + 2P Seraphine, L2 Stone Pillars cast, hold frame at full eruption; HUD visible"
+  },
+  {
+   "path": "progress/qa/board-c2/magic-vfx-r9/boss-cast/hold.png",
+   "what": "Stage 2 boss screen (screen=3, game camera 1600x900, GPU RTX 5070), Brann L2 Stone Pillars cast, hold frame at full eruption; HUD visible; enemy boss-bar label reads Hollow Knight Captains"
+  },
+  {
+   "path": "progress/qa/board-c2/magic-vfx-r9/tiers-peak/L1-L4_peak_2x2.png",
+   "what": "Earth cast tiers L1 (top-left), L2 (top-right), L3 (bottom-left), L4 (bottom-right), one middle frame per tier from the earth_tiers run, game camera 1600x900"
+  },
+  {
+   "path": "progress/qa/board-c2/magic-vfx-r9/crops/column-top_2x.png",
+   "what": "2x nearest crop of stage1 hold.png region x540-700 y250-420: a stone column top"
+  },
+  {
+   "path": "progress/qa/board-c2/magic-vfx-r9/crops/column-face-magma_2x.png",
+   "what": "2x nearest crop of stage1 hold.png region x555-685 y400-600: a stone column face with magma cracks"
+  },
+  {
+   "path": "progress/qa/board-c2/magic-vfx-r9/crops/debris-dust-base_2x.png",
+   "what": "2x nearest crop of boss-cast hold.png region x0-420 y560-780: debris and dust at the base of the cast"
+  },
+  {
+   "path": "progress/qa/board-c2/magic-vfx-r9/blind/blind.png",
+   "what": "Blind pair: one game-camera frame of the stage1 L2 cast (HUD cropped out, frame earth_0040) vs two reference images from refs/modern; letters randomized; key.json not opened"
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c2/magic-vfx-r9/stage1-cast/clip.mp4",
+   "clipcheck": "freeze 0 · spike 6 · flash 0 · blank 0"
+  }
+ ],
+ "probes": [
+  {
+   "name": "earth-strike-probe",
+   "path": "progress/qa/board-c2/magic-vfx-r9/stage1-cast/strike-probe.json",
+   "headline": "stage1 strike probe JSON from the same capture"
+  }
+ ],
+ "errors": [],
+ "key": "blind/key.json"
+}

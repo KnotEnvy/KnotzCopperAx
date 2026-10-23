@@ -1,9 +1,9 @@
 // VFX palettes + hit classification (shared by effects/*, ScreenFx and Trails).
 // Hit hues stay saturated through bloom; shape and timing carry each weight independently of the ground ring.
-// r2: element palettes are SATURATED and each owns a hue family (earth = ochre-gold → jade, fire = orange → blood red,
+// Element palettes own a hue family (earth = incandescent amber → warm stone, fire = orange → blood red,
 // storm = ice-cyan → violet) so magic reads by colour alone; physical hits use the per-WEIGHT palettes below.
 export const PALETTES = {
-  earth: { core: '#fff6d4', hot: '#c9df72', mid: '#75ab3c', tail: '#276448', glint: '#fff0a8', trail: ['#fff2c0', '#d89a20'], mote: '#c8e070' },
+  earth: { core: '#fff4d8', hot: '#ffd18a', mid: '#ec8b30', tail: '#763c25', glint: '#fff0c2', trail: ['#fff2c0', '#d89a20'], mote: '#efad58' },
   fire: { core: '#fff0c0', hot: '#ffb03a', mid: '#ff5210', tail: '#c01006', glint: '#ffc080', trail: ['#ffe4a0', '#ff4a10'], mote: '#ff7a30' },
   storm: { core: '#f4fcff', hot: '#b0eaff', mid: '#40b0ff', tail: '#7040ff', glint: '#dcf6ff', trail: ['#e8f8ff', '#4aa8ff'], mote: '#9ad8ff' },
   enemy: { core: '#fff0e8', hot: '#ffb8a0', mid: '#ff4c3a', tail: '#a0102c', glint: '#ffd0c0', trail: ['#ffe4d6', '#c85440'], mote: '#ff8a6a' },

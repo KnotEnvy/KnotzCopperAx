@@ -15,8 +15,8 @@ function earthDust(S, x, y, z, n = 4, size = 1.2) {
   if (!S.vfx.fire) return dustPuffs(S.vfx, x, y, z, { n, spread: .6, size: [size * .5, size], alpha: .4 });
   for (let i = 0; i < n; i++) S.vfx.fire.emit({ clip: 'smoke',
     pos: [x + S.r.range(-.65, .65), y + size * .2, z + S.r.range(-.3, .4)],
-    size: [size, size * .75], life: S.r.range(.65, 1), tint: '#96816b', alpha: .48,
-    vel: [S.r.range(-.6, .6), .35, S.r.range(-.15, .3)], grow: .8, core: 0, soft: .25, floor: y,
+    size: [size * .78, size], life: S.r.range(.8, 1.2), tint: '#a48c72', alpha: .42,
+    vel: [S.r.range(-.55, .55), S.r.range(.55, 1.2), S.r.range(-.15, .3)], grow: 1.1, core: 0, soft: .22, floor: y,
     phase: i * .17, rot: S.r.range(-.4, .4) });
 }
 
@@ -27,10 +27,10 @@ function stoneFragments(S, x, y, z, ground, n = 6, size = 0.24, split = true) {
   for (let i = 0; i < n; i++) {
     const a = i / n * Math.PI * 2 + r.range(-0.4, 0.4), s = size * (i === 0 && split ? 1.25 : r.range(0.65, 1.05)), speed = r.range(0.7, 2.3);
     f.add({ pos: { x: x + Math.cos(a) * 0.38, y: y + r.range(-0.28, 0.28), z: z + Math.sin(a) * 0.3 },
-      scale: [s, s * r.range(.75, 1.35), s], yaw: a, vel: [Math.cos(a) * speed, y > ground + 0.5 ? r.range(-1.8, 0.3) : r.range(1.4, 3.4), Math.sin(a) * speed * 0.6],
+      scale: [s * r.range(.65, 1.15), s * r.range(.7, 1.3), s * r.range(.45, .8)], yaw: a, vel: [Math.cos(a) * speed, y > ground + 0.5 ? r.range(-1.8, 0.3) : r.range(1.4, 3.4), Math.sin(a) * speed * 0.6],
       gravity: 15, bounce: 0.3, spin: [r.range(-5, 5), r.range(-4, 4), r.range(-5, 5)], rise: 0, hold: 2.2, sink: 0.45, groundY: ground + s * 0.35,
       onLand: it => {
-        if (i % 3 === 0) dustPuffs(S.vfx, it.x, ground + 0.02, it.z, { n: 2, spread: 0.2, speed: [0.3, 0.8], size: [0.25, 0.55], alpha: 0.35 });
+        if (split && i === 0) earthDust(S, it.x, ground + .02, it.z, 1, .5);
         if (split && i === 0) stoneFragments(S, it.x, ground + 0.12, it.z, ground, 3, s * 0.3, false);
       } });
   }
@@ -46,14 +46,16 @@ function spikeCluster(S, x, z, { n = 5, h = 1.3, delay = 0, hold = 1.0 } = {}) {
   }
   S.vfx.delay(delay, () => {
     crackDecal(S.vfx, x, y, z, { radius: 1.0, glow: S.pal.tail, glowIntensity: 1.8, life: 1.8 });
-    dustRing(S.vfx, x, y, z, { radius: 1.2, alpha: 0.75, life: 0.9 });
-    debris(S.vfx, x, y, z, { n: 8, up: [3, 6], size: [0.06, 0.14] });
+    earthDust(S, x, y + .04, z, 2, .8);
+    stoneFragments(S, x, y + .1, z, y, 4, .14, false);
     groundRing(S.vfx, x, y, z, { radius: 1.3, color: [S.pal.hot, S.pal.tail], intensity: 0.7, life: 0.3 });
   });
 }
 
 function column(S, target, { h = 3.7, hold = .76, variant = 0, scenic = false, lean = 0 } = {}) {
   const f = rockField(S.vfx, 'column', { glow: VEIN, variant }), r = S.r;
+  f.glow(1.5);
+  let rockX, rockZ;
   const id = ++columnSerial, w = scenic ? r.range(1.20, 1.55) : r.range(1.55, 1.85);
   let x = target.pos.x, z = target.pos.z, y = S.gy(x, z);
   const tick = S.g.tick, foot = { x, y: target.pos.y, z };
@@ -63,18 +65,19 @@ function column(S, target, { h = 3.7, hold = .76, variant = 0, scenic = false, l
     tilt: [r.range(-.055, .055), lean + r.range(-.055, .055)], rise: .19, hold, sink: .1, simBreach: true,
     onBreach: it => {
       // Breach and strike run together on the simulation tick; the stone rise uses this same clock.
-      x = it.x = target.pos.x; z = it.z = target.pos.z; y = it.y = S.gy(x, z);
+      // The breach remains at the target foot; the solid mass may erupt immediately beside it.
+      rockX = it.x; rockZ = it.z;
+      x = target.pos.x; z = target.pos.z; y = S.gy(x, z);
       const record = { column: id, variant, target: target.id, breachTick: tick,
-        strikeTick: struck ? S.g.tick : null, base: { x, y, z }, targetFoot: foot,
+        strikeTick: struck ? S.g.tick : null, base: { x, y, z }, columnBase: { x: rockX, y: it.y, z: rockZ }, skipped: !!it.omitted, targetFoot: foot,
         baseToTarget: Math.hypot(x - foot.x, z - foot.z), height: h, targetHeight: target.height,
         launched: !!(target.vel?.y > 0), launchVelocity: target.vel?.y ?? null,
         launchTick: target.vel?.y > 0 ? S.g.tick : null, struck, boss: !!(target.poise || target.kind === 'boss' || target.def?.boss) };
       if (!scenic) S.g.bus.emit('magic:earthBreach', record);
       else S.g.bus.emit('magic:earthRow', { column: id, tick, x, y, z, height: h });
-      crackDecal(S.vfx, x, y, z, { radius: 1.25, glow: '#ffd16b', glowIntensity: 7, life: 1.7 });
-      groundRing(S.vfx, x, y + .04, z, { radius: 1.65, color: ['#fff3c4', '#eb7b17'], intensity: 2.6, life: .3, from: .12 });
-      dustRing(S.vfx, x, y, z, { radius: 1.4, alpha: .65, life: .65, n: 8, size: [.25, .7] });
-      earthDust(S, x, y + .03, z, 4, 1.45);
+      crackDecal(S.vfx, x, y, z, { radius: scenic ? .75 : 1.0, glow: '#ffd16b', glowIntensity: 7, life: 1.7 });
+      groundRing(S.vfx, x, y + .04, z, { radius: scenic ? 1.0 : 1.5, color: ['#fff3c4', '#eb7b17'], intensity: 2.6, life: .3, from: .12 });
+      earthDust(S, x, y + .03, z, 1, scenic ? .85 : 1.05);
       stoneFragments(S, x, y + .2, z, y, scenic ? 6 : 12, .21, false);
       coreGlow(S.vfx, { x, y: y + .2, z: z + .15 }, { size: 2.2, color: '#fff9df', tail: '#ff931b', intensity: 7, life: .065, core: .2 });
       S.g.cameraRig?.shake(scenic ? .12 : .32);
@@ -82,28 +85,25 @@ function column(S, target, { h = 3.7, hold = .76, variant = 0, scenic = false, l
       // Reuse the preallocated light pool: no added lights, shaders, shadow maps or passes.
       S.vfx.light({ x, y: y + 1.0, z: z + .7 }, { color: '#ff9b32', intensity: 6, distance: 2.6, life: .9 });
       if (!scenic) {
-        let last = -1;
         S.vfx.emitter(.65, (u, dt, t) => {
-          if (target.removed || (t * 9 | 0) === last) return;
-          last = t * 9 | 0;
+          if (target.removed) return;
           S.vfx.light({ x: target.pos.x, y: target.pos.y + .7, z: target.pos.z + .7 },
             { color: '#ffac4d', intensity: 6, distance: 2.6, life: .22 });
         });
       }
       // Ground-projected soft radiance persists through hold, independent of the small real light pool.
-      S.vfx.shape.emit({ shape: 'glow', mode: 'plane', pos: [x, y + .045, z], size: [4.4, 3.1],
-        life: hold + .2, color: ['#ff9a28', '#b2440d'], alpha: [.7, 0], intensity: 1.3, p0: [2.3, .2] });
+      if (!scenic) S.vfx.shape.emit({ shape: 'glow', mode: 'plane', pos: [x, y + .045, z], size: [2.8, 2.2],
+        life: hold + .3, color: ['#ff9a28', '#b2440d'], alpha: [.65, .28], intensity: 1.9, p0: [2.3, .2] });
       embers(S.vfx, { x, y: y + .3, z }, { n: 9, dir: 0, speed: [-1, 1], up: [2, 5], color: ['#fff6cb', '#ff9a21'], intensity: 4 });
     },
     onCrumble: () => {
-      // Replace mass with mass in one frame. Ten broad falling blocks plus eighteen smaller pieces;
-      // fragments occupy the whole column height and remain visible through gravity and a damped bounce.
+      // Unequal wedge shards replace the mass throughout its height, then fall and bounce.
       for (const band of [.23, .52, .80]) {
-        stoneFragments(S, x, y + h * band, z, y, band === .52 ? 4 : 3, .85, false);
-        stoneFragments(S, x, y + h * band, z, y, 6, .37, false);
+        stoneFragments(S, rockX, y + h * band, rockZ, y, band === .52 ? 3 : 2, .72, false);
+        stoneFragments(S, rockX, y + h * band, rockZ, y, 3, .33, false);
       }
-      earthDust(S, x, y + .08, z, 5, 1.65);
-      earthDust(S, x, y + h * .4, z, 2, 1.05);
+      earthDust(S, rockX, y + .08, rockZ, 1, 1.35);
+      if (!scenic) earthDust(S, rockX, y + h * .4, rockZ, 1, 1.0);
       rockField(S.vfx, 'chip', { glow: VEIN })._tick(0);
       S.g.bus.emit('magic:earthCrumble', { column: id, tick: S.g.tick, x, y, z, height: h });
     } });
@@ -128,9 +128,12 @@ function boulder(S, target, { delay = 0, size = 0.7, from = null, onLand } = {})
       if (onLand) onLand();
     } });
   // falling trail: molten glow + dust streak behind each boulder
-  vfx.delay(delay, () => vfx.emitter(secs, () => {
+  let trailBeat = -1;
+  vfx.delay(delay, () => vfx.emitter(secs, (u, dt, t) => {
+    if ((t * 18 | 0) === trailBeat) return;
+    trailBeat = t * 18 | 0;
     vfx.add.emit({ pos: [inst.x, inst.y, inst.z], vel: [r.range(-0.5, 0.5), r.range(0.5, 1.5), 0], life: r.range(0.25, 0.5), size: [0.08, 0.02], color: ['#ffd080', '#ff5010'], intensity: 3, shape: 'ember', drag: 1.5 });
-    vfx.alpha.emit({ pos: [inst.x, inst.y + 0.2, inst.z - 0.1], vel: [0, 0.6, 0], life: 0.5, size: [size * 0.8, size * 1.6], color: [[0.3, 0.26, 0.22, 0.45], [0.3, 0.26, 0.22, 0]], shape: 'smoke', drag: 1.2, rot: r.range(0, 6.28) });
+    earthDust(S, inst.x, inst.y + .1, inst.z, 1, size * .7);
   }));
   return Math.round((delay + secs) * 60);
 }
@@ -153,7 +156,7 @@ async function tremorShards(S) {
 async function stonePillars(S) {
   await S.intro({ charge: 22, light: 1.8, dark: .24, dist: 16.3, height: 5.5, lookHeight: 1.8 });
   const h = S.hero, speed = 18, foes = S.alive();
-  S.g.magic?.spellLight(h, VEIN, 27);
+  S.g.magic?.spellLight(h, VEIN, 78);
   // Sword-to-earth breach, 2–3 frames at 60 Hz, followed by the traveling fracture front.
   const gy = S.gy(h.pos.x, h.pos.z);
   coreGlow(S.vfx, { x: h.pos.x + S.F * .7, y: gy + .12, z: h.pos.z + .18 },
@@ -165,7 +168,7 @@ async function stonePillars(S) {
     const left = Math.max(rg.xMin + .7, Math.min(h.pos.x + S.F * 1.8, ...foes.map(e => e.pos.x)) - .8);
     const right = Math.min(rg.xMax - .7, Math.max(h.pos.x + S.F * 1.8, ...foes.map(e => e.pos.x)) + .8);
     let j = 0;
-    for (let x = left; x <= right; x += 1.25) {
+    for (let x = left; x <= right; x += 1.6) {
       if (Math.abs(x - h.pos.x) < 1.35 || foes.some(e => Math.abs(e.pos.x - x) < .8)) continue;
       const i = j++, foreground = i % 3 === 1;
       const z = h.pos.z + (foreground ? .42 : -1.0) + Math.sin(i * 2.1) * .32;
@@ -188,7 +191,7 @@ async function stonePillars(S) {
 }
 
 async function boulderRain(S) {
-  await S.intro({ charge: 26, dark: 0.45 });
+  await S.intro({ charge: 26, dark: .28, light: 2 });
   const g = S.g, h = S.hero;
   S.fx.cloud(h.pos.x + S.F * 3, 7.5, 16, 2.6);
   g.slowmo(0.55, 0.3);
@@ -215,7 +218,7 @@ async function boulderRain(S) {
 
 async function mountainsWrath(S) {
   const g = S.g, h = S.hero, vfx = S.vfx;
-  await S.intro({ charge: 34, dark: 0.58, dist: 21.5, height: 8 });
+  await S.intro({ charge: 34, dark: .32, light: 2.4, dist: 21.5, height: 8 });
   const foes = S.alive();
   const cx = foes.length ? foes.reduce((a, e) => a + e.pos.x, 0) / foes.length : h.pos.x + S.F * 4;
   const cz = 0, gy = S.gy(cx, cz);
@@ -223,7 +226,8 @@ async function mountainsWrath(S) {
   for (let i = 0; i < 4; i++) { S.fx.quake(0.18 + i * 0.07, { dust: 5 }); await S.wait(8); }
   // the fist descends: slow reveal from the sky, then a violent slam
   const fist = rockField(vfx, 'fist', { glow: '#ffc060' });
-  fist.glow(1.6);
+  fist.glow(2.5);
+  g.magic?.spellLight({ pos: { x: cx - .5, y: gy + .1, z: cz + .4 }, facing: 1 }, '#ffb35c', 100);
   const SC = 2.6, y0 = gy + 16, yHit = gy + 0.05;
   const T_REVEAL = 0.55, T_SLAM = 0.13, tick0 = g.tick;
   fist.add({ pos: { x: cx, y: y0, z: cz + 0.2 }, scale: [SC, SC * 0.85, SC], yaw: -0.12 * S.F, tilt: [-0.32, 0.06 * S.F], rise: 0.001, hold: T_REVEAL + T_SLAM + 0.9, sink: 0.7, sinkDepth: SC * 1.2,
@@ -248,7 +252,7 @@ async function mountainsWrath(S) {
   g.cameraRig && g.cameraRig.punch(0.12, 14);
   S.fx.pop({ x: P.x, y: gy + 0.4, z: P.z + 1.4 }, 1.1);
   vfx.light({ x: cx, y: gy + 1.4, z: cz + 2.4 }, { color: '#ffc27a', intensity: 6, distance: 2.6, life: 1.3 });   // key-light the knuckles
-  fist.glow(2.6);
+  fist.glow(3.2);
   vfx.shape.emit({ shape: 'flare', pos: [P.x, P.y, P.z + 0.5], size: [18, 1.2], life: 0.35, color: ['#fff0b0', S.pal.mid], intensity: 1.8, p0: [0.06, 0.12] });
   for (let k = 0; k < 3; k++) groundRing(vfx, cx, gy, cz, { radius: 5 + k * 3, color: [S.pal.hot, S.pal.tail], intensity: 1.1 - k * 0.25, life: 0.5 + k * 0.15, delay: k * 0.07 });
   crackDecal(vfx, cx, gy, cz, { radius: 5.5, glow: S.pal.mid, glowIntensity: 2.4, life: 3 });

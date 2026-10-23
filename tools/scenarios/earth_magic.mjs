@@ -81,7 +81,7 @@ export default async (api) => {
     samples.push(await api.evalGame(() => {
       const g = window.__KCA.game, rocks = [];
       g.vfx.group.traverse(m => { if (m.userData.magicOccluder && m.visible) rocks.push({ kind: m.name, count: m.count, opacity: [...m.userData.magicOpacity.slice(0, m.count)],
-        protectedOpacity: [...m.userData.magicProtectedOpacity?.slice(0, m.count) || []], dither: !!m.userData.magicDither,
+        protectedOpacity: [...m.userData.magicProtectedOpacity?.slice(0, m.count) || []], dither: !!m.userData.magicDither, placement: { ...m.userData.magicPlacement },
         variant: m.userData.basaltVariant, heatMax: m.geometry.attributes.aStoneHeat ? Math.max(...m.geometry.attributes.aStoneHeat.array) : 0,
         energy: m.geometry.attributes.aStoneEnergy ? [...m.geometry.attributes.aStoneEnergy.array.slice(0, m.count)] : [],
         hostOpacity: m.material.opacity, maskOnly: !!m.userData.magicMaskOnly, masks: m.userData.magicMasks?.map(a => [...a.slice(0, m.count * 4)]),
@@ -114,27 +114,27 @@ export default async (api) => {
       measuredCrumble = true; await measure('falling_fragments');
     }
   }
-  // Regression probe: force a cosmetic stone into the sightline, verify it is faded and counted by boss_dom.
+  // Foreground regression: placement must relocate the solid guard, never fade it.
   if (boss && process.env.EARTH_GUARD === '1') {
-    await api.evalGame(async () => {
+    const guard = await api.evalGame(async () => {
       const g = window.__KCA.game, a = g._bossCam.members()[0], M = await import('/src/magic/meshes.js');
-      const f = M.rockField(g.vfx, 'column'); f.glow(0.65);
-      f.add({ pos: { x: a.pos.x, y: a.pos.y, z: a.pos.z + 0.8 }, scale: [1.5, a.height, 1.5], rise: 0.01, hold: 0.8, sink: 0.2 });
-    });
-    await api.advance(66); await api.shot('sightline-guard');
-    const guard = await api.evalGame(() => {
-      const g = window.__KCA.game;
-      const meshes = g.vfx.group.children.filter(m => m.userData.magicOccluder && m.visible);
-      const saved = meshes.map(m => [...m.userData.magicOpacity]);
-      const samplers = meshes.map(m => m.userData.magicSampleOpacity);
+      const f = M.rockField(g.vfx, 'column'); f.glow(1.5);
+      const desired = { x: a.pos.x, y: a.pos.y, z: a.pos.z + .8 };
+      const inst = f.add({ pos: desired, scale: [1.5, a.height, 1.5], rise: .001, hold: .8, sink: .2 });
+      f._tick(.05);
       const dominance = window.__bd.sample();
-      // CPU-only negative control: the exact same geometry must count as an occluder when treated as opaque.
-      for (const m of meshes) { m.userData.magicOpacity.fill(1); m.userData.magicSampleOpacity = null; }
+      const source = performance.getEntriesByType('resource').map(r => r.name).find(n => /\/three\.js|three\.module\.js|deps\/three/.test(n));
+      const T = await import(source), saved = f.mesh.instanceMatrix.array.slice(), count = f.mesh.count;
+      // Put an opaque slab on the captain deliberately: the independent probe must catch it.
+      const matrix = new T.Matrix4().compose(new T.Vector3(desired.x, desired.y, desired.z + .5), new T.Quaternion(), new T.Vector3(3, a.height, 3));
+      f.mesh.setMatrixAt(0, matrix); f.mesh.count = 1; f.mesh.visible = true;
       const opaqueCounterfactual = window.__bd.sample();
-      meshes.forEach((m, i) => { m.userData.magicOpacity.set(saved[i]); m.userData.magicSampleOpacity = samplers[i]; });
-      return { dominance, opaqueCounterfactual, rocks: meshes.map(m => [m.name, [...m.userData.magicOpacity.slice(0, m.count)]]) };
+      f.mesh.instanceMatrix.array.set(saved); f.mesh.instanceMatrix.needsUpdate = true; f.mesh.count = count; f.mesh.visible = count > 0;
+      return { dominance, opaqueCounterfactual, desired, placed: inst ? { x: inst.x, z: inst.z } : null,
+        placement: f.mesh.userData.magicPlacement, dither: f.mesh.userData.magicDither };
     });
-    if (!(guard.dominance.magicFaded > 0) || !(guard.opaqueCounterfactual.magicOcc > 0)) throw new Error('Magic sightline guard/probe negative control failed: ' + JSON.stringify(guard));
+    await api.shot('sightline-guard');
+    if (guard.dither || guard.dominance.magicOcc > 0 || !(guard.opaqueCounterfactual.magicOcc > 0)) throw new Error('Opaque placement/negative control failed: ' + JSON.stringify(guard));
     samples.push({ guard }); api.log('guard ' + JSON.stringify(guard));
   }
   const fadedBelow1 = samples.reduce((n, s) => n + (s.rocks || []).reduce((c, r) => c + r.opacity.filter(a => a < 1).length, 0), 0);

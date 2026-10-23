@@ -87,7 +87,7 @@ export async function installBossDominance(api, GRID = [5, 8]) {
         const mt = Array.isArray(o.material) ? o.material[0] : o.material;
         const magic = o.userData.magicOccluder || /^magic_(spike|column|boulder|fist)$/.test(o.name);
         if (!magic && (!mt || mt.blending === THREE.AdditiveBlending || mt.blending === 2 || mt.depthWrite === false || (mt.transparent && (mt.opacity ?? 1) < 0.5))) return;
-        const test = (b, index = 0) => {
+        const test = (b, index = 0, worldMatrix = o.matrixWorld) => {
           if (magic) {
             magicSeen++;
             const opacity = o.userData.magicOpacity?.[index] ?? mt?.opacity ?? 1;
@@ -103,7 +103,21 @@ export async function installBossDominance(api, GRID = [5, 8]) {
                 y0: (1 - pr[k + 3]) * H / 2, y1: (1 - pr[k + 1]) * H / 2 };
             }
             // Magic can occlude inside the combat band. Do not apply the stage foreground-only filter.
-            if (b.max.y >= 0.5 && dist(b) < bossD) occ.push({ k: 'magic', r: rectB(b), nm: o.name, clear, coverage: sampleOpacity ? (px, py) => sampleOpacity(index, px / W * 2 - 1, 1 - py / H * 2) : null });
+            if (b.max.y >= 0.5) {
+              const stoneBox = o.geometry.boundingBox.clone(), matrix = worldMatrix.clone(), inverse = matrix.clone().invert(), ray = new THREE.Ray(), hit = new THREE.Vector3(), bodyHit = new THREE.Vector3();
+              occ.push({ k: 'magic', r: rectB(b), nm: o.name, clear,
+                coverage: sampleOpacity ? (px, py) => sampleOpacity(index, px / W * 2 - 1, 1 - py / H * 2) : null,
+                // A tall rock's box-centre distance is not its depth at a fighter's torso.
+                // Compare ray/box entry depths per sample; no skinned-mesh CPU raycasts.
+                inFront: (px, py) => {
+                  v.set(px / W * 2 - 1, 1 - py / H * 2, .5).unproject(g.camera);
+                  ray.origin.copy(cp); ray.direction.copy(v).sub(cp).normalize();
+                  const body = ray.intersectBox(bb, bodyHit);
+                  ray.applyMatrix4(inverse);
+                  const stone = ray.intersectBox(stoneBox, hit);
+                  return !!(body && stone && hit.applyMatrix4(matrix).distanceTo(cp) < bodyHit.distanceTo(cp) - .08);
+                } });
+            }
             return;
           }
           if (b.max.y < 0.9 || b.min.z < band.zMin) return;
@@ -113,7 +127,7 @@ export async function installBossDominance(api, GRID = [5, 8]) {
           occ.push({ k: 'stage', r: rectB(b), nm: o.name || (o.parent && o.parent.name) || '?' });
         };
         if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-        if (o.isInstancedMesh) { if (o.count > 64) return; const m4 = new THREE.Matrix4(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); if (m4.elements[0] === 0 && m4.elements[5] === 0) continue; test(box.copy(o.geometry.boundingBox).applyMatrix4(m4).applyMatrix4(o.matrixWorld), i); } }
+        if (o.isInstancedMesh) { if (o.count > 64) return; const m4 = new THREE.Matrix4(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); if (m4.elements[0] === 0 && m4.elements[5] === 0) continue; test(box.copy(o.geometry.boundingBox).applyMatrix4(m4).applyMatrix4(o.matrixWorld), i, new THREE.Matrix4().multiplyMatrices(o.matrixWorld, m4)); } }
         else test(box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));
       });
       const rr = { x0: Math.max(0, r.x0), x1: Math.min(W, r.x1), y0: Math.max(0, r.y0), y1: Math.min(H, r.y1) };
@@ -124,6 +138,7 @@ export async function installBossDominance(api, GRID = [5, 8]) {
         let f = 'boss';
         for (const q of occ) if (px > q.r.x0 && px < q.r.x1 && py > q.r.y0 && py < q.r.y1) {
           if (q.coverage && q.coverage(px, py) < .5) continue;
+          if (q.inFront && !q.inFront(px, py)) continue;
           if (q.clear && px > q.clear.x0 && px < q.clear.x1 && py > q.clear.y0 && py < q.clear.y1) continue;
           if (f === 'boss' || pri[q.k] < pri[f]) f = q.k;
           if (q.k === 'stage' || q.k === 'magic') names[q.nm] = (names[q.nm] || 0) + 1;

@@ -12,17 +12,19 @@
   "pilot": "ok: image_gen__imagegen, 1312x1199, ~1 min; pilot drew a male viper -> _rejected (DESIGN says Viper Maiden)"
  },
  "running": {
-  "c2-r1-seraphine": "Fable high hero-seraphine i8",
   "c2-r1-viper": "Opus high enemies-art-3 i5",
   "c2-r1-marauder": "Opus high enemies-art-1 i6",
   "c2-r1-bosses": "Opus high bosses i11",
   "c2-r1-ai": "Opus high enemies-ai i11",
-  "c2-r2-earth": "Sol high magic-vfx i9",
   "c2-r3-fire-hitfx": "Sol high fire i3 + hitfx i9",
   "c2-r2-stage1": "Astra high lookdev-stage1 i10",
   "c2-r3-weapons": "Fable high hero-weapons i3",
   "c2-r2-ui-hands": "Opus high ui hands sculpt",
-  "c2-r2-ui": "Sonnet high ui-flow i11"
+  "c2-r2-ui": "Sonnet high ui-flow i11",
+  "c2-r2-seraphine": "Fable high hero-seraphine i9 (CC0 base-mesh head)",
+  "c2-board-magic-vfx-r9-opus": "board seat",
+  "c2-board-magic-vfx-r9-astra": "board seat",
+  "c2-board-magic-vfx-r9-muse": "board seat"
  },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
@@ -69,7 +71,14 @@
   "board-hero-weapons-r2": "6.0 FAIL (sol 6.5 / opus 5.83 / muse 5.8), flat. Ax fixed; horns too small, Dawn flat orange, blades eaten by hit flash, Gorrim select edge-on. Note: hitfx r3 moves the flash onto the victim (helps). r3 after hitfx r3 lands.",
   "c2-pack-ui-flow-r10": "pack ok (8 img, flow 49/49); first select run HMR network errors (rerun clean)",
   "board-ui-flow-r10": "7.47 FAIL (sol 7.93 / muse 7.5 / opus 7.17), flat: hands still not hands (5 rounds) -> NEW APPROACH: Opus sculpt specialist builds the hands in Blender; Sonnet does cobras/relic/ranking bug/select light/tally",
-  "c2-refs-hands-2": "APPROVED skeletal_hand_anatomy (excellent) + skeletal_hand_select_cam"
+  "c2-refs-hands-2": "APPROVED skeletal_hand_anatomy (excellent) + skeletal_hand_select_cam",
+  "c2-r1-seraphine": "DONE i8 (29840 tris, validate OK) but orchestrator review: face crude (bead eyes, lip shadow, blocky), hair sausage turban -> NOT boarded; r9 = CC0 Blender Human Base Mesh head (new approach)",
+  "c2-r2-earth": "DONE i9: halo gone, stepped basalt, strong light, shards; hold 7.46 ms OD 2.61; stage-2 stones read tan under that grade -> pack",
+  "c2-commit-ui-stage1-perf": "COMMITTED 96d37ae (95 files, path-limited) UI i10 + stage1 i9 + perf i6 + boards",
+  "c2-refs-seraphine-2": "APPROVED seraphine_hair_back (swept clumps -> one braid) + seraphine_face_expression (clear eyes, soft brows, clean lip)",
+  "c2-pack-shared-fire-library-r3": "pack ok (8 img, 2 clips; showcase fire hit, plain roof still)",
+  "c2-pack-magic-vfx-r9": "pack ok (7 img, 1 clip; L1-L4 tier sheet)",
+  "board-shared-fire-library-r3": "7.17 FAIL (muse 7.33 / astra 7.25 / opus 6.75), up from 6.67. fire hit petal blob + wedges, no soot; roof tufts; campfire puffs. r4 waits for hitfx r9 board."
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached; harness background jobs die at 30 min)",
@@ -98,5 +107,8 @@
  },
  "followups": [
   "perf: 30 useProgram \"program not valid\" WebGL warnings in the Gorrim stage-1 run (hero-weapons-r2 pack); suspect background-compiled depth prepass"
+ ],
+ "user_flags": [
+  "Seraphine r9 uses a CC0 Blender Foundation Human Base Mesh (downloaded, provenance in docs/ASSET_SOURCES.md) - first third-party asset in the pipeline; tell the user"
  ]
 }
