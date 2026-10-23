@@ -111,3 +111,276 @@ Architecture (all src/magic):
   Note: PostFX.pulse decays on render frameDt, so under capture's manual clock a pulse lingers far longer than in
   play (was the "stuck" wash) — keep spell flashes small. Draw calls ~180.
 - Open: Inferno Wave still blooms warm where crest emblems overlap near the caster; brann/gorrim t1–2 fine.
+
+## Wave C1 r4 — earth monolith implementation checkpoint
+- `meshes.js` / `_earthStone.js`: granular sandstone/basalt albedo + bump, sediment seams, broken tapered seven-sided
+  geometry, sparse narrow rune fissures in muted amber-green. Rock-coloured fill keeps the surface readable under
+  spell darkening. Uses existing instanced fields (no extra draws).
+- `brann.js`: cosmetic spike/column placement moves behind nearby actors along the current horizontal camera ray;
+  actual damage targeting/timing unchanged. Columns hold 0.72 s, tip as they sink, shed chips and low dust.
+- CPU screen-box test per instance fades nearer overlapping columns/spikes to 30% for any live fighter, including
+  bosses and launched/mounted actors. Rear placement is primary; the fade catches movement after eruption.
+- `tools/scenarios/boss_dom.mjs` now includes magic within the combat band and reports `magicOcc`, `magicSeen`,
+  `magicFaded`; respects the actual per-instance opacity. Previous stage-only band/depthWrite tests excluded them.
+- `tools/scenarios/earth_magic.mjs` captures real stage 1 combat or (EARTH_BOSS=1) stage 2 Captains, T2 cast, 48×66 ms;
+  optional EARTH_GUARD=1 deliberately inserts a stone in the boss sightline to validate the fade/probe together.
+- First real stage-2 Captains run (`r4/boss-first/earth.json`) peaked at 23 rocks and measured **magicOcc=0 in all
+  48 samples**. One naturally overlapping stone faded; deliberate camera-side guard was **0.300000012 opacity**,
+  `magicSeen=3`, `magicFaded=1`, `magicOcc=0`. Overall boss visibility also includes other actors (min .29); that is
+  separate from magic. No page, console or game errors on RTX 5070.
+- Normal stage-1 T2 run (`r4/fight/{hold.png,sheet.png,earth.json}`) viewed at full size: shaded granular brown rock,
+  broken summits, thin recessed fissures, front heroes and launched foes visible, and a chip/dust crumble rather
+  than a 2+ s black wall. Peak 16 rocks, 0 page/console/game errors. Use --frames 48 --every 4 with the scenario so
+  the sheet spans the whole eruption/hold/crumble, not just the first twelve frames.
+- Production cast A/B first attempt (interrupted after cast, before report write): stage 2 candidate .83 ms vs
+  baseline .85 ms on RTX 5070, **A/B .976 [.949,.992]**, 12/12 clean samples; 135 vs 140 calls; 0 new programs.
+  Full persisted cast-only re-run and final boss/ride evidence are in progress; do not use the interrupted output
+  as the sole performance artifact.
+- FINAL stage-2 validation `r4/boss-final/{hold.png,sheet.png,earth.json,sightline-guard.png}` viewed: two Captains,
+  Brann, Seraphine, adds and launched enemies remain in front of the shaded eruption. 48×66 ms samples, peak
+  **21 rocks**, **magicOcc=0 throughout**. Forced guard: opacity 0.300000012, magicFaded=1, magicOcc=0. CPU-only
+  negative control treating that SAME stone as opaque yields **magicOcc=1 / boss vis=0**, proving the probe no
+  longer skips magic. Actual boss visibility can still be low due to heroes/adds (min .16); no magic cover.
+- Final boss and normal-fight report: RTX 5070, **0 page/console/game errors**. Main source + new probes: syntax
+  and whitespace pass (CRLF sources checked with core.whitespace=cr-at-eol). Production baseline/candidate builds pass.
+- FINAL persisted perfbench: `r4/perf-dev-final/summary.md` + `perfbench.json`, stage-2 High cast at 1920×1080,
+  **7.95 ms ≈1650 Ti**, 12/12 clean timer samples, **135 calls / 554k triangles**, overdraw **2.14 / p95 4**,
+  **0 new programs**, normalized JS max 9 ms. Production A/B first cast had no regression; final dev report is the
+  complete persisted verification after the later A/B retry hit shared-browser readiness timeouts.
+- Reproduce boss evidence: `EARTH_BOSS=1 EARTH_GUARD=1 node tools/capture.mjs --url
+  '/?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1&screen=3' --scenario tools/scenarios/earth_magic.mjs
+  --out progress/shots/magic-vfx/r4/boss-final --warm 0 --sheet --frames 48 --every 4`. Normal fight: omit both
+  EARTH env vars, use stage=1 and no screen query, same scenario/frames/every. No Blender or boss source edits.
+
+## Wave C1 r5 — earth footprint/fracture checkpoint
+- Removed camera-relative rear placement. T2 resolves each moving enemy's current footprint when its wave arrives,
+  raises a clustered fractured basalt mass at that location, then launches at the eruption peak; canon damage
+  ledger and hit values retained. Replaced the full-screen decorative rank with target-linked ground fissures.
+- Three unequal, separated basalt splinters form each column's real geometry. Blue-charcoal granular albedo/bump
+  and brighter amber rune/magma seams distinguish it from olive stage scenery. Ground rupture glow/ring, radial
+  dust, camera kick and caster light accompany eruption; original actor-overlap 30% fade stays enabled.
+- Crumble shrinks/breaks the column in place while textured spinning pieces fall, split on landing into smaller
+  chips and settle. New pooled `chip` field (one instanced draw) reuses the earth textures/material.
+- Earth probe reports `fadedBelow1`, footprint bases and boss `magicOcc`; `hold.png` now selects the actual maximum
+  column-height sample instead of a fixed timestamp that can miss a target-dependent eruption. Fresh captures pending.
+- Refinement: fade now applies only within the projected actor protection rectangle; exposed bases/splinters stay
+  opaque. This prevents the whole pillar becoming a ghost. `boss_dom.mjs` uses that same local rectangle and still
+  counts exposed opaque stone (logged in CHANGELOG_SHARED); it does not skip the entire faded instance.
+- FINAL real stage-2 boss evidence `r5/boss-final/{hold.png,sheet.png,sightline-guard.png}` viewed. Peak7 target
+  columns; **fadedBelow1=104** across48 ordinary samples, **magicOcc0 in47/48**, one0.11 sample, mean0.00229.
+  Forced guard opacity0.300000012: **magicOcc0**, same stone treated as opaque: **magicOcc1**. Both Captains,
+  Brann and Seraphine remain legible. No page/console/game errors, RTX5070. No Blender/boss source/shared VFX edits.
+- Normal fight `r5/fight-final/{hold.png,sheet.png}` viewed: three masses erupt under the launched foes (no rear
+  rank), blue-charcoal splinters and amber seams are visible. **fadedBelow1=35**; no page/console/game errors.
+- Exact boss command: `EARTH_BOSS=1 EARTH_GUARD=1 node tools/capture.mjs --url
+  '/?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1&screen=3' --scenario tools/scenarios/earth_magic.mjs
+  --out progress/shots/magic-vfx/r5/boss-final --warm 0 --sheet --frames 48 --every 4`.
+- Exact normal command: `node tools/capture.mjs --url '/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&seed=1'
+  --scenario tools/scenarios/earth_magic.mjs --out progress/shots/magic-vfx/r5/fight-final --warm 0 --sheet
+  --frames 48 --every 4`. Targeted T2 timer/overdraw verification running via `tools/scenarios/earth_perf.mjs`.
+- FINAL targeted T2 perfbench timer/calibration measurements (`r5/perf-t2/earth-perf.json`, 1600×900 High,
+  DRS off): before cast **5.621 ms**, eruption/hold **6.480 ms**, falling fragments **6.190 ms ≈1650 Ti**.
+  All three have12 clean samples (12/12/13 attempts), calls129/144/145; overdraw2.73/2.72/2.80, p957/8/8.
+  These compare phases of one real fight, not an isolated source A/B. Program counts in this targeted wrapper
+  include debug overdraw materials compiled by the official kit; use the ordinary perfbench run for runtime
+  new-program checks. `perf-t2/{hold.png,sheet.png}` are also fresh normal-fight evidence with latest stage1 lighting.
+- Targeted run records three actual `magic_t2` contacts at ticks292/301/313, **8 damage each**, and43 faded samples.
+  The eruption samples' footprint bases and hit coordinates are persisted in `earth.json` (foes move slightly
+  between eruption and the6-tick peak hit). No page/console/game errors.
+- Exact targeted command: `node tools/capture.mjs --url
+  '/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&seed=1&drs=0' --scenario tools/scenarios/earth_perf.mjs
+  --out progress/shots/magic-vfx/r5/perf-t2 --warm 0 --sheet --frames 48 --every 4`.
+- FINAL ordinary perfbench (`r5/perf-dev-final/{summary.md,perfbench.json}`): stage2 High cast,1920×1080,
+  Brann+Seraphine, **8.04 ms ≈1650 Ti**,12 clean samples,133calls/591ktris, overdraw2.06/p954,
+  **0 new runtime programs**, normalized JS max9ms. No exclusive lock used. Build, syntax/whitespace pass;
+  all owned browser/capture/perf processes exited. Ready for critic, no further source edits this round.
+
+QA commands (single lines, run from project root; shared server5190 only):
+```bash
+node tools/capture.mjs --url '/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&seed=1' --scenario tools/scenarios/earth_magic.mjs --out progress/shots/magic-vfx/r5/fight-final --warm 0 --sheet --frames 48 --every 4
+EARTH_BOSS=1 EARTH_GUARD=1 node tools/capture.mjs --url '/?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1&screen=3' --scenario tools/scenarios/earth_magic.mjs --out progress/shots/magic-vfx/r5/boss-final --warm 0 --sheet --frames 48 --every 4
+node tools/capture.mjs --url '/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&seed=1&drs=0' --scenario tools/scenarios/earth_perf.mjs --out progress/shots/magic-vfx/r5/perf-t2 --warm 0 --sheet --frames 48 --every 4
+node tools/perfbench.mjs --dev --stages 2 --phases cast --quality high --samples 12 --frames 2 --no-alloc --retry 0 --cp-secs 60 --timeout 180000 --out progress/shots/magic-vfx/r5/perf-dev-final
+```
+
+### Wave C1 r5 addendum — stage1 storm whiteout
+- Reproduced the board's exact seed3/9s-warm melee clip with call-stack tracing: frame45 luma **42.16→153.65**,
+  then45.32 on frame46; clipcheck flash2/spike2. `storm-before/storm.json` proves two intentional global exposure
+  pulses: co-op `knotSurge.js:35` flash0.4/#fff0e0 at tick618, then Gorrim T2 `chainTempest` flash0.35 at tick635.
+  Brann T2 and Gorrim T2 start on adjacent ticks560/561. This is the post-process overlay, not stage1 haze lighting.
+- Removed those global flash mixes and the analogous T3 Thunder Anvil flash. Existing local sky/target bolts,
+  overhead Knot Surge rings/core, storm-star and optical CA accents preserve the lightning payoff. No extra
+  geometry, particles, lights, render passes or shader programs; no renderer/stage source edits.
+- FINAL board-matched replay `r5/storm-final/clip.mp4`: **clipcheck freeze0/spike0/flash0/blank0**,60frames×33ms,
+  RTX5070,0page/console/game errors. Both T2 casts occur on the same ticks560/561 as the before run; post trace has
+  no positive global-flash calls. Frame44/45/46 mean luma now **42.114/41.893/45.401**, largest whole-clip adjacent
+  luma change **11.688** (under25), persisted in `luma-summary.json`. `storm_0045.png` viewed: heroes and foes clear,
+  local bolts and overhead knot still bright. Before/after final census identical148calls/667692tris/114programs.
+- Exact reproduction/verification (scenario records post-pulse call stacks through the same9s warm):
+```bash
+node tools/capture.mjs --url '/?mode=stage&stage=1&p1=brann&p2=gorrim&bot=1&seed=3' --scenario tools/scenarios/storm_flash.mjs --out progress/shots/magic-vfx/r5/storm-final --warm 0 --sheet --frames 60 --every 5 --mp4 --keep-frames
+node tools/clipcheck.mjs progress/shots/magic-vfx/r5/storm-final
+```
+- T3 + Knot Surge regression `r5/storm-anvil/clip.mp4`:150frames×33ms, actual BrannT2/GorrimT3 casts at tick240,
+  no positive global-flash calls, **clipcheck flash0/freeze0/blank0**. Four motion spikes at2/3 and57/59 inspected:
+  intro camera pull-back/charge and local anvil/star/cut-in impact. Largest adjacent whole-frame luma change
+  **6.760**, below25. Local impact PNGs57/60 viewed; no beige/white overlay. RTX5070,0page/console/game errors.
+  All addendum capture processes exited; syntax/whitespace pass. No GPU additions, damage/timing changes or commits.
+```bash
+STORM_TIER=3 STORM_SURGE=1 node tools/capture.mjs --url '/?mode=stage&stage=1&p1=brann&p2=gorrim&bot=1&seed=3' --scenario tools/scenarios/storm_flash.mjs --out progress/shots/magic-vfx/r5/storm-anvil --warm 0 --sheet --frames 150 --every 13 --mp4 --keep-frames
+node tools/clipcheck.mjs progress/shots/magic-vfx/r5/storm-anvil
+```
+
+
+## Wave C1 r6
+
+Earth fix checkpoint (implementation complete, verification in progress): separate per-fighter screen masks replace the r5 union rectangle in the shader. Protected pixels discard stone and emissive together; exposed stone is alpha 1 and writes depth. Seam radiance also scales by the same visibility through the soft edge. The original union metadata remains available for the existing boss probe; actual four masks are recorded in earth.json.
+
+Target-linked columns now rise 1.05 m behind each foe, 1.4 times logical height (minimum 2.8 m), with stronger crown-clearing launch for ordinary foes. Existing boss poise still owns boss launch immunity. Two companion eruptions fill the three-foe opening wave to a five-column row. Broader cleaved summits and alternating fault offsets add real ledges. Neutral warm-grey stone and dimmer/sparser amber fissures replace saturated blue panes.
+
+Crumble uses cleaved five-plane shards instead of subdivided icosahedra: mostly small splinters and one larger shard per upper burst; downward initial velocity, gravity 18, one damped bounce, secondary chips and contact dust. All fragments remain one instanced draw. Redundant toNonIndexed conversions removed from the already non-indexed boulder and storm pommel. No Blender, new passes, mount, enemy, stage or UI source edits.
+
+Final refinement: each target site tries six lateral offsets (±0.24/0.85/1.2 m), 1.05 or 1.55 m behind the target, and minimizes current fighter overlap before spawning. This is target-linked placement, with the wave still resolving the moving target on arrival. The four independent masks now have rounded body envelopes. A front-face depth check avoids cutting holes in stone already behind the actor. Companion columns use the caster's central gaps (x ±1.2 m in the opening wave), so they do not merge with the later moving-target eruptions.
+
+### Final results (RTX 5070; read the calibrated ≈1650 Ti column)
+
+| Check / evidence | Result |
+|---|---|
+| Boss `boss-final/hold.png`, `sheet.png`, `earth.json` | Maximum summed-height sample **22**, tick **757**: **6** simultaneous columns; **3** completely unmasked, **3** local-mask-only. All exposed stone alpha **1**, no whole-column fade. Boss **magicOcc 0 in all 48 ordinary samples**, including peak. |
+| Boss sightline guard | Forced foreground column clears boss: **magicOcc 0**, boss visibility **1**; identical stone treated as opaque in CPU negative control: **magicOcc 1**. Viewed `sightline-guard.png`: captain clear, exposed stone/base and seams remain. |
+| Normal `normal-verified/hold.png`, `sheet.png`, `earth.json` | Peak sample **23**, tick **322**: **5/5 unmasked opacity 1**. Three real `magic_t2` contacts at ticks **292/301/313**, **8 damage each**. Target column scale ≥1.4× logical foe height (minimum 2.8 m); boss poise still prevents boss launches. |
+| Targeted kit, before cast | **5.801 ms ≈1650 Ti**, 12 clean / 12 attempts, 128 calls, overdraw **2.77 / p95 7**. |
+| Targeted kit, full five-column hold | **6.856 ms ≈1650 Ti**, 12 clean / 12 attempts, 143 calls, overdraw **2.77 / p95 8**. This new checkpoint waits for all five columns, unlike the older wrapper's early `heightSum > 4` checkpoint. |
+| Targeted kit, falling fragments | **6.268 ms ≈1650 Ti**, 12 clean / 14 attempts, 144 calls, overdraw **2.71 / p95 8**. |
+| Pre-edit targeted reference `perf-before/earth-perf.json` | Before / early eruption / falling fragments **5.862 / 6.589 / 6.403 ms**. Different phase density from the final full-five hold; no isolated percentage A/B claim. |
+| Ordinary stage2 High cast `perf-final/summary.md` | **8.04 ms ≈1650 Ti**, 12 clean, 133 calls / 591k triangles, OD **2.06 / p95 4**, **0 new runtime programs**. Same 8.04 ms as r5. Existing shared **passPx 9.94** and normalized **JS max 83 ms** remain above their global gates; this is not a claim that every project perf gate passes. |
+| Final `cast-final/clip.mp4` | Exactly **60 frames ×33 ms** (1.95 s between first/last timestamps), **330 ms charge pre-roll**. Clipcheck **freeze 0 / spike 0 / flash 0 / blank 0**. Sheet, peak, and crumble viewed. |
+| Warnings / errors | Final boss and clip: **0 warnings, 0 page/console/game errors**. All three redundant BufferGeometry conversion warnings gone. Targeted perf-only capture has one **UniformsUtils render-target-clone warning** from the official overdraw kit; no BufferGeometry warnings or errors. |
+| Source checks | Four owned JS/MJS files pass `node --check`; production build with `tools/perfbench.vite.mjs` passes. `git -c core.whitespace=cr-at-eol diff --check` passes (existing meshes.js CRLF retained). |
+
+Viewed findings: boss hold now shows heavy dark grey/green stone under the stage-2 lighting, with visible cut faces and amber fissures confined to the stone. Fighters and both captains remain in front and legible. Normal hold has five separated upright masses across the lane, broad sloping crowns and ledges; one marauder is above a crown, with the later targets still rising/falling. Both 2× crops show strata, recessed edges and restrained seams, with no transparent blue panes or floating orange lines. `normal-verified/crumble.png` shows thin angular, mostly small warm-grey shards near the ground and a few larger splinters, in low dust; the final clip sheet shows the sequential rupture rings, rising row, hold and first collapses. Bounce/gravity are implemented in the shared rock-field driver; these static frames alone are not evidence of bounce timing.
+
+The live boss encounter no longer reproduces the old board's exact seven-column population: this run had nine actual T2 contacts and a peak of six overlapping column lifetimes. Report the real **3 unmasked + 3 mask-only** result, not “5/7 unmasked”. The requested alternative (mask-only fade, solid exposed stone) is implemented. Existing boss super-armour/poise owns boss launch immunity; no enemy/boss source was edited. No Blender, mount/fireball, hit-FX, stage, UI, or renderer edits. All owned capture/perf/build processes exited; no git commit.
+
+Reproduction commands (project root; only server 5190; no exclusive lock):
+
+```bash
+# Node path used for every command in this round:
+N=/home/knotz2/.local/share/fnm/aliases/default/bin/node
+
+# Pre-edit targeted reference (r5-era wrapper; captured before source changes).
+$N tools/capture.mjs --url '/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&seed=1&drs=0' --scenario tools/scenarios/earth_perf.mjs --out progress/shots/magic-vfx/r6/perf-before --warm 0 --sheet --frames 48 --every 4
+
+# Final boss and forced sightline guard.
+EARTH_BOSS=1 EARTH_GUARD=1 $N tools/capture.mjs --url '/?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1&screen=3' --scenario tools/scenarios/earth_magic.mjs --out progress/shots/magic-vfx/r6/boss-final --warm 0 --sheet --frames 48 --every 4
+
+# Final normal fight plus official kit at the full five-column hold and falling-fragment phases.
+EARTH_PERF=1 $N tools/capture.mjs --url '/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&seed=1&drs=0' --scenario tools/scenarios/earth_magic.mjs --out progress/shots/magic-vfx/r6/normal-verified --warm 0 --sheet --frames 48 --every 4
+
+# Final clip: 330 ms unrecorded charge lead-in, then 60 captured steps at 33 ms.
+EARTH_CLIP=1 $N tools/capture.mjs --url '/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&seed=1' --scenario tools/scenarios/earth_magic.mjs --out progress/shots/magic-vfx/r6/cast-final --warm 0 --sheet --frames 60 --step 33 --every 5 --mp4 --keep-frames
+$N tools/clipcheck.mjs progress/shots/magic-vfx/r6/cast-final
+
+$N tools/perfbench.mjs --dev --stages 2 --phases cast --quality high --samples 12 --frames 2 --no-alloc --retry 0 --cp-secs 60 --timeout 180000 --out progress/shots/magic-vfx/r6/perf-final
+PB_OUT=/tmp/kca-earth-r6-build $N node_modules/vite/bin/vite.js build --config tools/perfbench.vite.mjs
+$N --check src/magic/_earthStone.js
+$N --check src/magic/meshes.js
+$N --check src/magic/spells/brann.js
+$N --check tools/scenarios/earth_magic.mjs
+
+git -C /home/knotz2/code/KnotzCopperAx -c core.whitespace=cr-at-eol diff --check -- src/magic/meshes.js src/magic/spells/brann.js
+
+# Exact 2× crops, no retouching.
+$N --input-type=module <<'JS'
+import fs from 'node:fs';
+import sharp from 'sharp';
+const root = 'progress/shots/magic-vfx/r6';
+fs.mkdirSync(root + '/crops', {recursive:true});
+await sharp(root + '/normal-verified/hold.png').extract({left:450,top:285,width:170,height:300}).resize(340,600).png().toFile(root + '/crops/column_2x.png');
+await sharp(root + '/boss-final/hold.png').extract({left:1180,top:190,width:230,height:530}).resize(460,1060).png().toFile(root + '/crops/boss_column_2x.png');
+JS
+```
+
+## Wave C1 r7
+
+Implementation checkpoint: read all three r6 seats and Opus eruption tiles. Pre-edit exact standard stage-2 cast command remains **8.04 ms ≈1650 Ti**, 12 clean/13 attempts, passPx9.94, 0 runtime programs; normalized JS max16ms (raw23.5), so the previous83ms max was not reproduced in this run.
+
+Each T2 column now owns a real target and breaches at its feet on the SAME simulation tick as S.strike; column rise uses simulation age, including hitstop. Removed the two empty early eruptions beside Brann. Canon8 damage remains in SpellKit's ledger. Three authored basalt variants (seven hexagonal joints each, unequal broken crowns, recessed hot surfaces, substantial open fractures) are queued for the two shared Blender slots. Heat is encoded in a second UV channel (also vertex alpha for asset inspection), converted to a separate geometry attribute on load; exposed stone remains solid with the same four independent fighter masks. Eruption energy cools white-hot→amber in the existing lit material; pooled warm light plus baked warm bevels, existing magic.darkHold/spellLight and camera shake/punch. Crumble swaps the whole mass into10 large shaded blocks+18 smaller chunks per column, gravity15, bounce.3 and dust; one instanced fragment draw, no new passes.
+
+Verification pending assets and real-game captures. Final table and exact commands will follow below.
+
+Preview checkpoint: `normal-preview/strike-probe.json` passes **3/3 actual foes** (three grunts in this opening wave): distances0, breach/strike/launch ticks277/281/281, each8 damage, column3.3m versus fighter1.86m (**1.77×**). No cosmetic columns. Viewed hold/peak/crumble/sheet: seven-joint clusters and brighter recessed seams are readable; real chunks occupy the former mass. Preview held seams were too pale, so final shader cools to stronger saturated amber. Normal probe records101 bounces/102 landings by the last sample. Existing magic hooks reach exposure multiplier.4, caster light32; camera trauma peak.975.
+
+Boss preview found a regression that is NOT accepted as final: magicOcc.14 in2/48 frames, even though peak was0. A depth shortcut incorrectly classified a joint projecting in front of the captain; removed the shortcut and now protect every projected body overlap, still as four separate masks with exposed stone fully opaque. Captains are Enemy group members with `poise`, not kind `boss`; fixed that classification in strike telemetry (their launch remains canonically blocked by boss poise). Final boss verification pending. Preview clipcheck: freeze0/flash0/blank0,9 motion spikes at15–23 during the visible camera kick/eruption; final clip will be checked separately.
+
+Reproduction commands (all from project root; one existing server5190, shared slot wrappers; `N=/home/knotz2/.local/share/fnm/aliases/default/bin/node`):
+
+```bash
+N=/home/knotz2/.local/share/fnm/aliases/default/bin/node
+$N tools/progress.mjs --item magic-vfx --status building --iter 7
+
+# Same standard 1080p High cast command before/after; no new server or exclusive lock.
+$N tools/perfbench.mjs --dev --stages 2 --phases cast --quality high --samples 12 --frames 2 --no-alloc --retry 0 --cp-secs 60 --timeout 180000 --out progress/shots/magic-vfx/r7/perf-before
+$N tools/perfbench.mjs --dev --stages 2 --phases cast --quality high --samples 12 --frames 2 --no-alloc --retry 0 --cp-secs 60 --timeout 180000 --out progress/shots/magic-vfx/r7/perf-after
+
+# The first queued preview wrapper ended143 before acquiring a slot; retry below completed. One release build.
+$N tools/blender-run.mjs --log blender/out/magic_basalt_r7_preview.log --what 'magic basalt preview' --owner magic-vfx -- -b --factory-startup -P blender/build_magic_basalt.py -- --preview
+$N tools/blender-run.mjs --log blender/out/magic_basalt_r7_release.log --what 'magic basalt release' --owner magic-vfx -- -b --factory-startup -P blender/build_magic_basalt.py -- --release
+
+# Initial real-game inspection (before final amber cooling / conservative masks).
+EARTH_PERF=1 $N tools/capture.mjs --url '/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&seed=1&drs=0' --scenario tools/scenarios/earth_magic.mjs --out progress/shots/magic-vfx/r7/normal-preview --warm 0 --sheet --frames 48 --every 4
+EARTH_BOSS=1 EARTH_GUARD=1 $N tools/capture.mjs --url '/?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1&screen=3' --scenario tools/scenarios/earth_magic.mjs --out progress/shots/magic-vfx/r7/boss-preview --warm 0 --sheet --frames 48 --every 4
+EARTH_CLIP=1 $N tools/capture.mjs --url '/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&seed=1' --scenario tools/scenarios/earth_magic.mjs --out progress/shots/magic-vfx/r7/cast-preview --warm 0 --sheet --frames 60 --step 33 --every 5 --mp4 --keep-frames
+$N tools/clipcheck.mjs progress/shots/magic-vfx/r7/cast-preview
+
+# Final release assets + amber cooling. earth.json and strike-probe.json are produced by every run.
+EARTH_PERF=1 $N tools/capture.mjs --url '/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&seed=1&drs=0' --scenario tools/scenarios/earth_magic.mjs --out progress/shots/magic-vfx/r7/normal-verified --warm 0 --sheet --frames 48 --every 4
+EARTH_BOSS=1 EARTH_GUARD=1 $N tools/capture.mjs --url '/?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1&screen=3' --scenario tools/scenarios/earth_magic.mjs --out progress/shots/magic-vfx/r7/boss-verified --warm 0 --sheet --frames 48 --every 4
+EARTH_CLIP=1 $N tools/capture.mjs --url '/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&seed=1' --scenario tools/scenarios/earth_magic.mjs --out progress/shots/magic-vfx/r7/cast-grain --warm 0 --sheet --frames 60 --step 33 --every 5 --mp4 --keep-frames
+$N tools/clipcheck.mjs progress/shots/magic-vfx/r7/cast-grain
+
+PB_OUT=/tmp/kca-earth-r7-build $N node_modules/vite/bin/vite.js build --config tools/perfbench.vite.mjs
+$N --check src/magic/_earthStone.js
+$N --check src/magic/meshes.js
+$N --check src/magic/spells/brann.js
+$N --check tools/scenarios/earth_magic.mjs
+python -m py_compile blender/build_magic_basalt.py
+git -C /home/knotz2/code/KnotzCopperAx -c core.whitespace=cr-at-eol diff --check -- src/magic/meshes.js src/magic/spells/brann.js
+```
+
+Rejected evidence checkpoint: the first amber-cooling edit declared GLSL `radiance`, colliding with Three's `lights_fragment_begin` local. `cast-final` and `normal-final` showed invisible columns despite empty ordinary console/game-error counters (Renderer disables `checkShaderErrors` outside debug). Those directories are NOT final evidence. Renamed to `stoneRadiance` and added an explicit LINK_STATUS audit before casting and after evidence capture in earth_magic.mjs. `cast-verified` and `normal-verified` are the replacement runs; boss-final had not acquired a capture slot before this correction. The invisible-column clip was also clipchecked (0freeze/8motion/0flash/0blank), but it is rejected regardless of that result.
+
+Verified shader/mask checkpoint: `boss-final/earth.json` now has **magicOcc0 in48/48** ordinary samples, peak9 target columns with9 local masks (all exposed stone solid), forced guard0 versus opaque negative control1; strike probe9/9 pass including2 canonically unlaunched poise captains. All122 linked programs pass the new link audit. `cast-verified` has116/116 linked programs and3/3 exact tick contacts; clipcheck0freeze/9motion/0flash/0blank, eruption15–17 and shake15–23.
+
+Final surface refinement after viewing the2× crops: periodic sine grain still produced wood-like horizontal alias bands on tall rods. Replaced it with integer-hashed mineral grain and reduced basalt bump. No added texture samples, materials, lights, geometry or passes. `boss-grain` / `cast-grain` are the final recaptures for this texture-only change; `normal-verified` was queued and loads the final source. No further source edits planned.
+
+### Final results (RTX5070; calibrated ≈1650Ti, not realtime fps)
+
+| Check / evidence | Result |
+|---|---|
+| Final boss `boss-verified/{hold,sheet}.png`, earth.json | **magicOcc0 in48/48**, peak9 target columns (all9 local-mask-only, exposed stone opacity1); forced guard0 versus opaque control1. Strike probe9/9 pass, including2 poise captains with canonical launch immunity.122/122 programs linked;0warnings/page/console/gameerrors. |
+| Standard stage2 High1080p cast, exact same command | Before **8.04ms**,12clean/13; after **8.04ms**,12clean/12.133calls/595ktris,passPx**9.94** unchanged,OD2.06/p954,max17,0new runtime programs. |
+| Shared JS gate remeasurement | Before normalized max**16ms** (raw23.5), after**8ms** (raw11). The previous83ms normalized max did not recur; this does not establish a global project's worst-case JS pass. Shared passPx9.94 still exceeds8. |
+| Targeted T2 kit `normal-verified/earth-perf.json` | Before**5.868ms** (12clean/18), full3-column hold**7.214ms** (12/17), falling fragments**6.391ms** (12/19). Hold149calls/623ktris,OD2.62/p956; fragments142calls/610ktris,OD2.50/p956. The r6 hold6.856ms was5 columns with different roster/geometry; do not call these an isolated same-density A/B. |
+| Stage1 `normal-verified/strike-probe.json` + `cast-grain/strike-probe.json` | **3/3 pass**, base distance**0**, strikeTick==breachTick==launchTick**277/281/281**,8damage each.3.3m columns /1.86m fighters =**1.77×**. Exactly3 actual foes, no dummy fillers around the hero. |
+| Final clip health | **0freeze /9motion /0flash /0blank**,0warnings/page/console/gameerrors; all9 flagged frames15–23 viewed. |
+| Final60-frame stage1 cast | `cast-grain/clip.mp4`:60×33ms,330ms charge pre-roll, eruption in frames**15–17**. Peak3 columns; exposed opacity1,1 fully unmasked +2 with local masks at the latest peak. Frame28 right-hand variant0 is unmasked and used for the2× peak crop. |
+| Final radiance crop | `crops/lighting-pixels.json`: frame19 fixed130×190 column-face ROI (x1400,y410):**495 near-white pixels** (R≥245,G≥230,B≥190),**922 hot pixels** (R≥240,G≥170). No ground-ring pixels in this ROI. Viewed eruption and peak crops: warm light on the rock lip and nearby launched foe; amber hold crop keeps dark shaded sides. |
+| Crumble |10 broad shaded blocks +18 smaller chunks per column (84 crumbling pieces across3 foes), gravity15,bounce.3,dust. Final clip ends with62 bounces/32 landings; longer targeted run records101/102 including eruption chips. `cast-grain/crumble.png` and normal-verified/crumble.png show real mass spread over the lower half of former columns, with low brown dust. |
+| Shader and source checks | Explicit LINK_STATUS: cast-grain116/116 and normal-verified149/149 valid (the latter includes official overdraw clones). JS/MJS syntax checks, Python compilation, production Vite build and CRLF-aware whitespace check pass. |
+
+Final stage1 material evidence is `cast-grain/{hold,peak,crumble,sheet}.png`; the normal-verified browser had already loaded the earlier grain while waiting for its capture, so its timing/physics/performance evidence remains useful but its albedo is superseded. No geometry, lights, samples, materials or passes were added by the last grain-only refinement.
+
+The final texture boss recapture `boss-grain` exited130 after42/48 frames, before writing earth.json/report/sheet. It is partial evidence only; no claim of a completed probe for that directory. Retrying the same48-sample boss scenario as `boss-verified`. The already completed pre-grain boss-final48/48 zero-occlusion result remains recorded above.
+
+Viewed final stage1 findings: bright base rings are centred on the three actual grunts; the grunts leave their bases as the columns rise and are well above the crowns at hold. Exposed stone stays dark and solid; the new grain removes the horizontal sine bands. Crops show bright recesses and warm lips, with one intentionally broad central molten pocket; the held pocket is orange, rather than white. Large planar facets remain visible at2×. The earliest crumble still shows ten heavy blocks spread over the full column height; the longer normal fight's later crumble shows those blocks fallen into a low pile with dust. Local body masks are conspicuous as holes in some dense boss clusters; this preserves readability, not a claim of invisible masking.
+
+Exact crop/motion-strip/lighting-ROI reproduction: `$N progress/shots/magic-vfx/r7/build-evidence.mjs`. The script asserts column variant0 is fully unmasked at frame28 before writing peak_unmasked_column_2x.png (first fully clear frame, strongest remaining energy). Frame25 was still locally masked under the corrected conservative policy and is not the final unmasked crop.
+
+Final clipcheck: `cast-grain`: **freeze0 / spike9 / flash0 / blank0**,60frames/1.95s. All9 flagged transitions15–23 viewed in `crops/kick_frames_15_23.png`: expanding rupture rings, rising columns, launched foes and camera kick; no blank/frozen frames or global flash. Final clip has0warnings,0page/console/gameerrors. Targeted-perf capture alone has the official kit's one UniformsUtils render-target-clone warning.
+
+A final redundant standard benchmark attempt (`--out progress/shots/magic-vfx/r7/perf-verified`, otherwise identical to the recorded command) exited130 after acquiring a slot, before measurements. It is not a result. Retain the complete `perf-before` / `perf-after`8.04ms pair; the subsequent material edits changed colour/noise values and fixed the local GLSL name, with no new GPU work or passes. The final T2 material/physics is independently exercised by LINK_STATUS and the targeted GPU kit; do not claim the interrupted benchmark passed.
+
+Final boss retry completed: `boss-verified`48 ordinary samples +guard,9 simultaneous target columns at peak (tick765), all9 use local masks, **0magicOcc throughout**. Guard remains0 versus opaque negative1.9/9 strike probe passes (7 launched minions,2 canonically armoured captains);122/122 linked programs,0warnings and0page/console/gameerrors. Viewed hold/sheet/guard: captains and heroes stay legible amid tall clusters; the body-shaped windows are visible in the most crowded shot. Collapsing stones produce a substantial shaded pile and brown dust; no claim that the mask cutouts are aesthetically invisible. Final pack: progress/shots/magic-vfx/r7/pack.json. Review HTML previewed with no console messages.
+
+Handoff: ready for blind critique, iter7. All owned capture, perfbench, build and Blender processes exited; no server started and no git commit. No mount/fireball, hit-FX, enemies, stages, renderer, UI or boss-camera edits. Remaining limits: broad planar basalt facets / conspicuous local body cutouts under crowding; shared passPx9.94; final redundant standard bench interrupted as disclosed. No new render passes. The final source still needs the critic board's aesthetic judgment.

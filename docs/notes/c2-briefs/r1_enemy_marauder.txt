@@ -1,0 +1,30 @@
+You are the Enemy Art team (Claude Opus 5.5, high) on KnotzCopperAx — agent B (Ashen Marauders + Pot Thief). Item: enemies-art-1, iter 6.
+Read /home/knotz2/code/KnotzCopperAx/docs/notes/_wave-C2.md FIRST (shared brief, hard resource rules, reference-image
+rules, final JSON format) and follow it exactly. Then read docs/refs/README.md and LOOK at every reference image listed
+below before you plan. The previous critic board's verdicts are in progress/items/<item>.json ("gap") and the latest
+section of docs/notes/<item>.md; the board evidence is under progress/qa/board-c1/<item>-r<N>/ (seat-*.json).
+The board judges you blind from the game camera first, then close-ups; PASS needs 2 of 3 seats ≥ 8 + blind parity
+with shipped games. Plateaued approaches must change — don't polish what the board already called a dead end.
+
+Board C1 r5 (6.67): STRAW tier's ash-white arms read as a white long-sleeve shirt (hard neckline and cuff) — needs a broken,
+mottled wash with skin showing through (all 3 seats); skin is flat vinyl on all tiers; the deltoid sits like a ball cap;
+grime over the eye on straw/iron; the thief has no cloak (hood = balaclava) and a lumpy face.
+References (look first):
+  docs/refs/c2/enemies/marauder.png — THE fix for the shirt read: ash-grey war paint as smeared stripes and a HANDPRINT on
+       bare skin, muscles and skin tone visible through it, broken edges, no cuffs/necklines; studded open vest, single
+       pauldron, rope belt with bone trophies, fur scraps, iron-bound club; sculpted forearms with bracers.
+  docs/refs/c2/enemies/marauder_tiers.png — the tier ladder by VALUE + GEAR: straw (yellow tabard, skull cap, bone
+       necklace) / rust (red cloth, iron cap, bandolier) / violet (purple cloth, horned helm, crossed chains, skull
+       buckle) / iron (dark full plate, big horns). Weapons: club / mace / spiked mace / flanged mace.
+  docs/refs/c2/enemies/pot_thief.png — patched ragged hooded CLOAK (not a balaclava), big ears and long nose, cackling grin,
+       barefoot; blue sack full of glinting pots vs green sack with meat.
+Goals: paint reads as paint at game distance (verify with a stage-1 game-cam still + a close-up), skin gets subsurface-ish
+warmth/roughness variation instead of vinyl, deltoid anatomy flows into the arm, thief cloak + face rebuilt, tiers
+separated in a greyscale check. validate-glb ALL OK, rig contract, budgets.
+Blender: allowed (2 shared slots shared with 3 other art builders — iterate fast/preview, ONE release per family).
+Owned: blender/build_enemy_marauder.py, build_enemy_thief.py, blender/lib/charkit.py (shared — log changes), marauder/thief
+GLBs, src/enemies/types/{marauder,thief}.js visual fields only.
+progress: --item enemies-art-1 --status building --iter 6 → critic at the end.
+
+Write a "## Wave C2 r1" section in docs/notes/<item>.md (checkpoint after each milestone). Post READY/DONE in docs/notes/_coord-C2.md.
+Do not commit. Kill every process you started. End with the single fenced json block from the shared brief (include refs_used / refs_wanted).

@@ -26,10 +26,33 @@ export function heroOpen(t) {
   return !!(ta && !ta.anyHit && ta.frame > (ta.def.startup || 0) + (ta.def.active || 0));
 }
 
-/** Visible x range at depth z (thieves run off-screen, spawners). */
+/** Visible x range at depth z (thieves run off-screen, spawners). c1r10: measured on the real camera projection of
+ *  the floor (feet) at depth z — rig.visibleRange() is a flat-plane estimate that runs ~1 m wide on the back rows, so
+ *  waiters the AI thought were in frame stood with their feet past the screen edge. Falls back to the rig estimate. */
+const _vr = { tick: -1, cam: null, m: new Map() };
 export function viewRange(game, z = 0) {
-  const r = game.cameraRig && game.cameraRig.visibleRange ? game.cameraRig.visibleRange(z) : null;
+  const rig = game.cameraRig, c = rig && rig.camera;
+  if (c && c.projectionMatrix && !(game.ai && game.ai.director && game.ai.director.v9View)) {
+    if (_vr.tick !== game.tick || _vr.cam !== c) { _vr.tick = game.tick; _vr.cam = c; _vr.m.clear(); }
+    const k = Math.round(z * 10);
+    let r = _vr.m.get(k);
+    if (!r) {
+      const V = c.position.constructor, cx = c.position.x;
+      c.updateMatrixWorld();
+      const p0 = new V(cx, 0, z).project(c).x, p1 = new V(cx + 1, 0, z).project(c).x, sl = p1 - p0;
+      r = Number.isFinite(sl) && sl > 1e-4 ? { xMin: cx + (-1 - p0) / sl, xMax: cx + (1 - p0) / sl } : null;
+      if (r) _vr.m.set(k, r);
+    }
+    if (r) return r;
+  }
+  const r = rig && rig.visibleRange ? rig.visibleRange(z) : null;
   return r && Number.isFinite(r.xMin) ? r : { xMin: -9, xMax: 9 };
+}
+
+/** c1r9: is e's body (feet ± ~0.5 m) outside the camera frame at its depth? */
+export function offFrame(game, e, pad = 0.5) {
+  const vr = viewRange(game, e.pos.z);
+  return e.pos.x < vr.xMin + pad || e.pos.x > vr.xMax - pad;
 }
 
 export function clampZ(game, z, pad = 0.2) {
@@ -57,7 +80,7 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
   let lastCtl = game.tick;
   let retreatUntil = 0, nextRetreat = 0, feintCool = 0, tauntCool = rng.int(120, 300);
   let mode = 'approach';
-  let blockWait = 0, holdWalk = 0, waitHeld = 0, waitFree = 0; // r6 clear-path gate counters (waiters hold ≤ holdMax ticks, then walk on)
+  let blockWait = 0, holdWalk = 0, waitHeld = 0, waitFree = 0, offTicks = 0; // r6 clear-path gate counters (waiters hold ≤ holdMax ticks, then walk on)
   const heroCount = () => game.world.query({ kind: 'hero' }).length;
   const cool = (aggr) => Math.round(rng.int(P.cooldown[0], P.cooldown[1]) * Math.max(0.5, 1.3 - aggr) * (heroCount() > 1 ? 0.85 : 1));
   const brain = {
@@ -164,7 +187,8 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         // r5 front-row hand-over: still walking in from an outer ring past a waiting ally's column → pass it the turn.
         const ff = !van && !crossing && adx > reach + 0.6 && d && d.frontFoe ? d.frontFoe(e, t) : null;
         if (ff && tk) { tk.release(e); e.aiWhy = 'handover'; cooldown = rng.int(24, 48); ff.brain.cooldown = 0; game.bus.emit('ai:handover', { actor: e, to: ff }); return; }
-        const ax = t.pos.x + side * (queued ? Math.min(4.2, lane.queue) : reach * 0.85), az = crossing ? crossZ(game, t.pos.z, e.pos.z >= t.pos.z ? 1 : -1) : clampZ(game, t.pos.z + lane.dz);
+        let ax = t.pos.x + side * (queued ? Math.min(4.2, lane.queue) : reach * 0.85), az = crossing ? crossZ(game, t.pos.z, e.pos.z >= t.pos.z ? 1 : -1, d && !d.v9Cross ? 2.5 : 2.1) : clampZ(game, t.pos.z + lane.dz);
+        if (crossing && d && !d.v9Cross && Math.abs(az - e.pos.z) > 0.6 && Math.abs(e.pos.z - t.pos.z) < 2.0) ax = e.pos.x; // c1r10: round the hero depth first
         const sg = d && d.steer && (crossing || queued || !laneOk || adx > reach + 0.6) ? d.steer(e, ax, az) : { x: ax, z: az };
         // r5: passing through another body's column → run so the overlap is a flicker; a body still reeling in the lane
         // ahead (hitstun / knockdown) → hold a beat until it clears instead of walking into the same silhouette.
@@ -192,15 +216,29 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       let gx = t.pos.x + slot.side * ring;
       // Never wait off-frame: pull the slot well inside the visible range.
       const vr = viewRange(game, slot.z ?? t.pos.z + slot.dz);
-      gx = Math.max(vr.xMin - 0.6, Math.min(vr.xMax + 0.6, gx)); // r6: the director's lane pass keeps goals in frame (VIEWPAD) unless the screen is full
+      const inX = (x) => (d && (d.v8Kit || d.v8Clamp) ? Math.max(vr.xMin - 0.6, Math.min(vr.xMax + 0.6, x)) : Math.max(vr.xMin + 1.0, Math.min(vr.xMax - 1.0, x))); // c1r9: a waiting goal is always inside the frame (was ±0.6 m past the edge: co-op waiters parked off-screen)
+      gx = inX(gx);
+      // c1r10 NO-CROSS: a waiter on the other side of its hero from its slot (the hero walked past it, a knockback, a
+      // slot shuffle) adopts the side it stands on instead of walking back through the hero and the fight (critic r9:
+      // ~700 crossings per 40 s co-op run, half the fused contact frames). Only when that side has no room in the frame
+      // does it still go round.
+      const sideNow = Math.sign(e.pos.x - t.pos.x);
+      if (d && !d.v9Cross && !slot.cross && sideNow && sideNow !== slot.side && adx > 0.35) {
+        const kx = inX(t.pos.x + sideNow * ring);
+        if (Math.abs(kx - t.pos.x) >= 1.6) { slot.side = sideNow; slot.src = 'keep'; gx = kx; d.stats.xKeep = (d.stats.xKeep || 0) + 1; }
+      }
       // Going round to the far side: detour in depth instead of walking through the hero.
       const crossing = Math.sign(e.pos.x - t.pos.x) !== slot.side && adx < ring;
+      if (crossing && !e.aiCrossing && d && d.stats) { const k = 'xStart_' + (slot.src || '?'); d.stats[k] = (d.stats[k] || 0) + 1; }
       e.aiCrossing = crossing;
       // Waiting foes keep prowling: a slow depth drift so the ring breathes instead of parking.
       // r8: the breathing stays small (±0.5 m) so a waiting foe keeps to its depth row (rows are ~2.3 m apart).
-      const drift = 0.3 * Math.sin((tick + e.id * 53) / 85);
-      let gz = clampZ(game, crossing ? crossZ(game, t.pos.z, e.pos.z >= t.pos.z ? 1 : -1) : (slot.z ?? t.pos.z + slot.dz) + orbit * 0.2 + drift);
-      if (d && d.steer) { const sg = d.steer(e, gx, gz, !crossing); gx = sg.x; gz = clampZ(game, sg.z); }
+      const drift = (d && d.zDrift != null ? d.zDrift : 0.3) * Math.sin((tick + e.id * 53) / 85);
+      let gz = clampZ(game, crossing ? crossZ(game, t.pos.z, e.pos.z >= t.pos.z ? 1 : -1, d && !d.v9Cross ? 2.5 : 2.1) : (slot.z ?? t.pos.z + slot.dz) + orbit * (d && d.zDrift != null ? d.zDrift * 0.6 : 0.2) + drift);
+      // c1r10: going round = depth first (out of the hero's contact box, behind / in front of his fight), then across
+      let depthFirst = false;
+      if (crossing && d && !d.v9Cross && Math.abs(gz - e.pos.z) > 0.6 && Math.abs(e.pos.z - t.pos.z) < 2.0) { gx = e.pos.x; depthFirst = true; }
+      if (d && d.steer && !depthFirst) { const sg = d.steer(e, gx, gz, !crossing); gx = inX(sg.x); gz = clampZ(game, sg.z); }
       // r5: while passing through another body's screen column, walk briskly so the overlap is a flicker, not a pose.
       const inLane = d && d.laneFree && !d.laneFree(e, e.pos.x, e.pos.z);
       // r6: the walk to a new waiting spot would pass through a fighting body's screen column (an attacker squaring
@@ -209,13 +247,32 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       // r7: a fresh arrival still far out (> ring + 1.6 m) walks on to its ring instead of parking at the frame edge
       // behind a blocker (critic r6: a wave loitering 10 m from the hero); the lane pass keeps it out of columns.
       const fresh = e.arrivedAt != null && tick - e.arrivedAt < 240 && adx > ring + 1.6 && !(d && d.noFreshWalk);
-      if (!crossing && !inLane && !fresh && d && d.pathBlocker && tick >= waitFree) {
+      // c1r9: a waiter outside the frame never holds (critic r8: co-op waiters held behind a blocker while the camera
+      // panned away, parked off-screen for seconds): it walks in briskly; a fused flicker beats an invisible foe.
+      const off = !(d && (d.v8Kit || d.v8Walk || d.noOutWalk)) && offFrame(game, e);
+      offTicks = off ? offTicks + 1 : 0;
+      const outF = off && offTicks > (d ? d.outDelay ?? 0 : 0); // c1r9: held off-frame for outDelay ticks → walk in
+      // c1r10 SCREEN-FREE WALK (replaces the r6 hold): the waiter walks toward its goal only as far as the free screen
+      // gap it stands in reaches (never into / through another body's or a hero's strike column, at any depth), and a
+      // waiter whose spot became occupied (a foe knocked back into it, a hero stepping up) steps out to the nearest clear
+      // spot on its own side. Critic r9: held waiters stood fused for seconds; pairs fused on 11–14 % of contact frames.
+      const free = !!(d && d.freeSpot && !d.v9Hold && !crossing && !outF);
+      let esc = false;
+      if (free) { const fs = d.freeSpot(e, gx, gz, t); if (fs) { gx = inX(fs.x); esc = fs.esc; if (esc) gz = e.pos.z + Math.max(-0.3, Math.min(0.3, gz - e.pos.z)); } } // stepping clear: sideways first
+      e.aiFreeEsc = esc; e.aiFreeT = free ? game.tick : e.aiFreeT; e.aiOutF = outF;
+      if (!free && !crossing && !inLane && !fresh && !outF && d && d.pathBlocker && tick >= waitFree) {
         const blk = d.pathBlocker(e, gx, gz);
-        if (blk && (d.holdAll !== false || !(blk.brain && blk.brain.mode === 'circle' && !(tokens() && tokens().has(blk))))) { if (++waitHeld > (adx > ring + 1.6 ? d.holdFar ?? Infinity : d.holdMax ?? Infinity)) { waitHeld = 0; waitFree = tick + 60; } e.aiHold = game.tick; e.stopMoving(); e.faceToward(t); return; } // r6: any body, incl. other waiters (director then packs round this spot)
+        if (blk && (d.holdAll !== false || !(blk.brain && blk.brain.mode === 'circle' && !(tokens() && tokens().has(blk))))) {
+          if (++waitHeld > (adx > ring + 1.6 ? d.holdFar ?? Infinity : d.holdMax ?? Infinity)) { waitHeld = 0; waitFree = tick + 60; }
+          e.aiHold = game.tick;
+          // c1r9 row discipline: a held waiter still steps straight in depth onto its row (x fixed: crosses no column)
+          if (!d.v8Kit && !d.v8Walk && !d.noHoldZ && Math.abs(gz - e.pos.z) > 0.45) e.moveTo(e.pos.x, gz, 0.72); else e.stopMoving();
+          e.faceToward(t); return;
+        } // r6: any body, incl. other waiters (director then packs round this spot)
       }
       waitHeld = 0;
       const tail = !crossing && d && d.columnAhead && d.columnAhead(e, gx); // r5b: in step behind an ally → drop back
-      if (Math.hypot(gx - e.pos.x, gz - e.pos.z) > 0.25) e.moveTo(gx, gz, tail ? 0.45 : adx > P.spacing * 2.6 ? 1.35 : inLane ? 1.3 : 0.72);
+      if (Math.hypot(gx - e.pos.x, gz - e.pos.z) > (esc ? 0.04 : 0.25)) e.moveTo(gx, gz, outF ? (d && d.outSpeed) || 1.35 : esc ? 1.3 : tail && !free ? 0.45 : adx > P.spacing * 2.6 ? 1.35 : inLane ? 1.3 : !(d && (d.v8Kit || d.v8Walk || d.noRowRush)) && Math.abs(gz - e.pos.z) > 0.6 ? 1.0 : 0.72); // c1r9: off its row → a brisker walk back onto it
       else {
         e.stopMoving();
         if (tauntCool <= 0 && e.moves && rng.chance(P.taunt)) { tauntCool = rng.int(240, 480); e.pause(40, { anim: 'taunt' }); game.bus.emit('ai:taunt', { actor: e }); return; }

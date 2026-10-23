@@ -13,12 +13,12 @@ import { shellH, rimZ } from './shell.js';
 // r4: few, small stilt huts on the FAR slope of the crest (stilts lashed down to the costal plates), spaced ~16 m so
 // the shell crest and the open water beyond it stay visible between them.
 export const HUTS = [
-  { x: -7.5, z: -6.1, yaw: 0.08, w: 3.8, d: 3.0, seed: 21 },
-  { x: 11.5, z: -6.1, yaw: -0.06, w: 4.2, d: 3.2, seed: 3 },
-  { x: 29.0, z: -6.1, yaw: 0.1, w: 3.8, d: 3.0, seed: 7 },
-  { x: 44.5, z: -6.1, yaw: -0.12, w: 4.4, d: 3.2, seed: 13 },
-  { x: 60.0, z: -6.1, yaw: 0.06, w: 3.8, d: 3.0, seed: 19 },
-  { x: 74.0, z: -6.1, yaw: -0.1, w: 3.6, d: 2.9, seed: 29 },
+  { x: -2.5, z: -6.1, yaw: 0.08, w: 3.8, d: 3.0, seed: 21 },
+  { x: 16.5, z: -6.1, yaw: -0.06, w: 4.2, d: 3.2, seed: 3 },
+  { x: 34.5, z: -6.1, yaw: 0.1, w: 3.8, d: 3.0, seed: 7 },
+  { x: 53.0, z: -6.1, yaw: -0.12, w: 4.4, d: 3.2, seed: 13 },
+  { x: 73.0, z: -6.1, yaw: 0.06, w: 3.8, d: 3.0, seed: 19 },
+  { x: 88.0, z: -6.1, yaw: -0.1, w: 3.6, d: 2.9, seed: 29 },
 ];
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -37,7 +37,7 @@ export function buildVillage(ctx, { ringZones, lightSpots }) {
   const mats = {
     wood: M.wood({ color: '#4a4034', color2: '#6e604e', charColor: '#2a241e', char: 0, emberIntensity: 0 }),
     daub: M.daub({ color: '#857a62', color2: '#a0957a', soot: '#4a4a3a' }),
-    thatch: M.thatch({ color: '#6e6444', color2: '#8e8458', burnt: '#4a4a30', emberIntensity: 0 }),
+    thatch: M.thatch({ color: '#4f5145', color2: '#74705a', burnt: '#4a4a30', emberIntensity: 0 }),
     red: M.wood({ color: '#6a1c16', color2: '#8e2a1e', charColor: '#2a0e0a', char: 0, emberIntensity: 0 }),
   };
   const woodG = [], redG = [], ropeG = [];
@@ -90,6 +90,21 @@ export function buildVillage(ctx, { ringZones, lightSpots }) {
     const lb = V3(lx, gy, lz + 1.0), lt = V3(lx, floor, lz);
     for (const o of [-0.25, 0.25]) T(lb.clone().add(V3(o * cs, 0, -o * sn)), lt.clone().add(V3(o * cs, 0.5, -o * sn)), 0.04);
     for (let t = 0.12; t < 1; t += 0.14) { const p = lb.clone().lerp(lt, t); T(p.clone().add(V3(-0.27 * cs, 0, 0.27 * sn)), p.clone().add(V3(0.27 * cs, 0, -0.27 * sn)), 0.025); }
+    // Lash the shack to seam stakes; spare fishing line rests on the apron.
+    for (const side of [-1, 1]) {
+      const [sx, sz] = corner(side * (hw + 0.55), hd - 0.25);
+      const sy = shellH(sx, sz);
+      T(V3(sx, sy - 0.08, sz), V3(sx, sy + 0.4, sz), 0.055);
+      const [tx, tz] = corner(side * hw * 0.9, hd * 0.9);
+      rope(sagLine(V3(sx, sy + 0.28, sz), V3(tx, floor + 0.32, tz), 0.06, 5), 0.028);
+    }
+    const [cx, cz] = corner(-hw * 0.65, hd + 0.1);
+    const coil = [];
+    for (let k = 0; k <= 100; k++) {
+      const a = k / 100 * Math.PI * 6, r = 0.13 + k / 100 * 0.22;
+      coil.push(V3(cx + Math.cos(a) * r, floor + 0.085, cz + Math.sin(a) * r * 0.8));
+    }
+    rope(coil, 0.023);
     // barrels/crates on the platform or under it
     if (rng.next() < 0.8) props.push({ kind: rng.next() < 0.5 ? 'barrel' : 'crate', x: corner(-hw * 0.7, hd)[0], y: floor + 0.06, z: corner(-hw * 0.7, hd)[1], yaw: rng.next() * 3, s: 0.8 + rng.next() * 0.3 });
   }
@@ -122,7 +137,7 @@ export function buildVillage(ctx, { ringZones, lightSpots }) {
 
   // ---- r4: no continuous boardwalk (it walled off the crest). Lantern poles lashed to the far vertebral edge, a few
   // crates/barrels roped down on the crest behind the lane.
-  const BW = { z1: -3.35 };
+  const BW = { z1: -4.1 };
   for (let x = -9; x < 76; x += 8 + rng.next() * 3) {
     const z = BW.z1, g = shellH(x, z) - 0.1;
     T(V3(x, g, z), V3(x, g + 3.3, z), 0.075);
@@ -157,13 +172,13 @@ export function buildVillage(ctx, { ringZones, lightSpots }) {
   }
   for (const zn of ringZones) {
     for (const [x, s] of [[zn.x0, -1], [zn.x1, 1]]) {
-      const z = railZ(x);
-      redG.push(timber(V3(x, shellH(x, z) - 0.15, z), V3(x, 1.75, z), { r: 0.09, r2: 0.08, rng, mask: wmask, sides: 6 }));
-      redG.push(timber(V3(x, 1.62, z), V3(x - s * 0.55, 1.68, z), { r: 0.045, rng, mask: wmask, sides: 5 }));
-      lanterns.push({ x: x - s * 0.5, y: 1.64, z, len: 0.35, s: 0.7, red: true });
-      // snapped rail stub pointing into the gap
-      woodG.push(timber(V3(x + s * 0.1, shellH(x, z) + 0.45, z), V3(x - s * 0.9, shellH(x, z) + 0.41, z + 0.08), { r: 0.08, rng, mask: wmask, sides: 6, broken: 0.15 }));
-      flagLines.push({ a: V3(x, 1.72, z), b: V3(x + s * 2.2, 3.1, BW.z1 + 0.15 + 0.6), sag: 0.35, red: true });
+      const z = rimZ(x) - 0.16, base = shellH(x, 2.8) - 0.12;
+      redG.push(timber(V3(x, base - 0.25, z), V3(x, base + 0.35, z), { r: 0.09, r2: 0.08, rng, mask: wmask, sides: 6 }));
+      redG.push(timber(V3(x, base + 0.26, z), V3(x - s * 0.32, base + 0.3, z), { r: 0.045, rng, mask: wmask, sides: 5 }));
+
+      // The warning posts mark the drop by themselves. Cross-lane pennants and snapped
+      // rail ends formerly occupied the boss camera-to-fighter sightline.
+
     }
   }
 
@@ -186,7 +201,7 @@ export function buildVillage(ctx, { ringZones, lightSpots }) {
   }
   addMesh(ropeG.splice(0), ropeMat, 'flagRopes');
   if (flags.length) {
-    const fg = new THREE.PlaneGeometry(0.34, 0.42, 3, 1); fg.translate(0, -0.22, 0);
+    const fg = new THREE.PlaneGeometry(0.25, 0.28, 3, 1); fg.translate(0, -0.15, 0);
     const fm = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, side: THREE.DoubleSide });
     patchStandard(fm, {
       key: 'kcaFlag2',

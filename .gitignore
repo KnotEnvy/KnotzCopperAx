@@ -13,3 +13,10 @@ progress/devserver.log
 scratchpad/
 public/_bench/
 progress/locks/
+# build logs and board scratch (C2)
+blender/out/*.log
+progress/qa/board-*/**
+!progress/qa/board-*/**/
+!progress/qa/board-*/**/board.json
+!progress/qa/board-*/**/seat-*.json
+!progress/qa/board-*/**/pack.json

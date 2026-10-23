@@ -152,7 +152,7 @@ export function stolenSpell(fx, boss, hero, element = elementOf(hero)) {
   const game = fx.game, v = vfxOf(game), C = ELEMENT_COLORS[element] || ELEMENT_COLORS.fire;
   const colors = { core: C.core, hot: C.hot, mid: C.mid, tail: C.mid };
   game.bus.emit('boss:stolenSpell', { boss, hero, element });
-  if (game.renderer && game.renderer.post && game.renderer.post.pulse) game.renderer.post.pulse({ ca: 0.35, desat: 0.3, duration: 0.8 });
+  if (game.renderer && game.renderer.post && game.renderer.post.pulse) game.renderer.post.pulse({ ca: 0.008, desat: 0.3, duration: 0.8 });
   if (v) {
     const hp = { x: boss.pos.x + boss.facing * 0.5, y: boss.height * 0.8, z: boss.pos.z + 0.2 };
     v.shape.emit({ shape: 'star', pos: [hp.x, hp.y, hp.z], size: [2.2, 2.2], life: 0.9, color: [C.core, C.mid], intensity: 6, spin: 3 });
@@ -344,51 +344,122 @@ export function serpentCoils(fx, boss) {
   };
 }
 
-/** Heavy war cape (closed, thick slab — never a single-sided card): hangs from the shoulders behind the back,
- *  sways with the boss's velocity. Parented to boss.body. update(dt) */
-export function cape(fx, boss, { color = '#1a2a1e', trim = '#b08a3a', width = 0.95, length = 1.0, top = 0.78 } = {}) {
-  const H = boss.height, W = H * width * 0.36, L = H * length * 0.62, T = H * 0.012;
-  const geo = new THREE.BoxGeometry(W, L, T, 10, 16, 1);
+/** Heavy war cape (closed, thick cloth — never a single-sided card): hangs from the shoulders behind the back,
+ *  sways with the boss's velocity. Parented to the chest bone. update(dt)
+ *  C1 r9 (board: "near-black flat slab, dead-straight edge, no fold shading"): wrapped round the shoulders, flared to
+ *  the hem, three vertical pleats (real geometry → lit fold shading, + baked crease AO in the maps), a ragged hem that
+ *  follows the pleats, and its own materials: outer cloth / contrasting LINING (inner face + cut edges) / trim. */
+export function cape(fx, boss, { color = '#1a2a1e', trim = '#b08a3a', lining = '#6a4a2a', width = 0.95, length = 1.0, top = 0.78 } = {}) {
+  const H = boss.height, W = H * width * 0.36, L = H * length * 0.62, T = H * 0.014;
+  const geo = new THREE.BoxGeometry(W, L, T, 30, 22, 1);
   geo.translate(0, -L / 2, 0);
-  const pos = geo.attributes.position, base = new Float32Array(pos.array);
-  // curve around the back + ragged hem
+  const pos = geo.attributes.position, uv = geo.attributes.uv, base = new Float32Array(pos.array);
+  const PLEAT = 2.5, PH = Math.PI;   // 3 outward fold ridges (centre + both sides), 2 creases between
   for (let i = 0; i < pos.count; i++) {
     const x = base[i * 3], y = base[i * 3 + 1];
-    const u = x / (W / 2), v = -y / L;
-    base[i * 3 + 2] += -Math.cos(u * 1.1) * H * 0.05 * (0.5 + v) + H * 0.05;
-    if (v > 0.92) base[i * 3 + 1] += Math.sin(x * 31) * L * 0.03 + Math.sin(x * 73) * L * 0.015;
-    base[i * 3] *= 1 + v * 0.35;
+    const u = x / (W / 2), v = Math.min(1, -y / L);
+    uv.setXY(i, x / W + 0.5, 1 - v);   // one mapping for both faces (Box mirrors -Z): baked creases line up with the pleats
+    const fold = Math.cos(u * Math.PI * PLEAT + PH);
+    let z = base[i * 3 + 2];
+    z += H * 0.085 * u * u * (1 - 0.45 * v);               // wraps forward round the shoulders, opens toward the hem
+    z -= H * 0.07 * v * v + H * 0.03 * v;                  // the hem kicks back off the calves (creases stay clear of the back)
+    z += H * 0.03 * (0.2 + 0.8 * v) * fold;                // pleats, deepening toward the hem
+    // r10 (board r9: "rigid slab with a straight diagonal edge"): 2½ gravity folds down the length — the side
+    // silhouette (the back profile) bellies out and tucks in instead of running as one straight line; the bellies
+    // are offset between the pleat ridges and the creases so the folds twist a little across the width.
+    z -= H * 0.03 * Math.sin(v * Math.PI * 2.5 + 0.35 + 0.5 * fold) * Math.sin(v * Math.PI * 0.95 + 0.15);
+    let yy = y;
+    const v4 = v * v * v * v;
+    yy -= L * v4 * (0.055 * (fold + 1) * 0.5 + 0.03 * Math.sin(u * 9.1 + 1.3) + 0.018 * Math.sin(u * 23.7) + 0.035 * u);   // ragged, uneven hem
+    base[i * 3] = x * (1 + v * 0.42);
+    base[i * 3 + 1] = yy;
+    base[i * 3 + 2] = z;
   }
   pos.array.set(base);
   geo.computeVertexNormals();
-  const tex = canvasTexture('boss_cape_' + color, 128, 256, (g2, w, h) => {
+  // crease AO / ridge sheen baked along u (outer face: recessed where fold > 0; the lining sees the opposite)
+  const crease = (g2, w, h, outer) => {
+    for (let x = 0; x < w; x++) {
+      const u = (x / w) * 2 - 1, f = Math.cos(u * Math.PI * PLEAT + PH) * (outer ? 1 : -1);
+      const dark = Math.max(0, f) ** 1.6 * 0.5, lit = Math.max(0, -f) ** 3 * 0.12;
+      const gr = g2.createLinearGradient(0, 0, 0, h);   // creases deepen toward the hem like the pleats
+      gr.addColorStop(0, `rgba(0,0,0,${dark * 0.35})`); gr.addColorStop(1, `rgba(0,0,0,${dark})`);
+      g2.fillStyle = gr; g2.fillRect(x, 0, 1, h);
+      if (lit > 0.005) { g2.fillStyle = `rgba(255,240,220,${lit})`; g2.fillRect(x, 0, 1, h); }
+    }
+  };
+  const weave = (g2, w, h, a = 1) => {
+    for (let i = 0; i < 700; i++) { g2.fillStyle = `rgba(0,0,0,${Math.random() * 0.06 * a})`; g2.fillRect(Math.random() * w, Math.random() * h, 1, 6 + Math.random() * 22); }
+    for (let i = 0; i < 500; i++) { g2.fillStyle = `rgba(255,255,255,${Math.random() * 0.05 * a})`; g2.fillRect(Math.random() * w, Math.random() * h, 1, 4 + Math.random() * 12); }
+  };
+  const outerTex = canvasTexture('boss_cape9_' + color + trim, 256, 256, (g2, w, h) => {
     g2.fillStyle = color; g2.fillRect(0, 0, w, h);
-    for (let i = 0; i < 500; i++) { g2.fillStyle = `rgba(0,0,0,${Math.random() * 0.12})`; g2.fillRect(Math.random() * w, Math.random() * h, 1, 6 + Math.random() * 20); }
-    for (let i = 0; i < 400; i++) { g2.fillStyle = `rgba(255,255,255,${Math.random() * 0.04})`; g2.fillRect(Math.random() * w, Math.random() * h, 1, 4 + Math.random() * 10); }
-    g2.fillStyle = trim; g2.fillRect(0, 0, w, 10); g2.fillRect(0, 0, 6, h); g2.fillRect(w - 6, 0, 6, h);
-    const grd = g2.createLinearGradient(0, h * 0.7, 0, h); grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(10,8,4,0.6)');
-    g2.fillStyle = grd; g2.fillRect(0, 0, w, h);
+    const lift = g2.createLinearGradient(0, 0, 0, h); lift.addColorStop(0, 'rgba(255,235,210,0.10)'); lift.addColorStop(0.5, 'rgba(255,235,210,0)'); lift.addColorStop(1, 'rgba(8,6,4,0.45)');
+    g2.fillStyle = lift; g2.fillRect(0, 0, w, h);   // shoulders catch light, hem sinks into shadow
+    weave(g2, w, h); crease(g2, w, h, true);
+    g2.fillStyle = trim; g2.fillRect(0, 0, w, 9); g2.fillRect(0, 0, 7, h); g2.fillRect(w - 7, 0, 7, h);   // embroidered border
+    g2.fillStyle = 'rgba(0,0,0,0.35)'; g2.fillRect(0, 9, w, 2); g2.fillRect(7, 0, 2, h); g2.fillRect(w - 9, 0, 2, h);
+    for (let y = 18; y < h; y += 14) { g2.fillStyle = trim; g2.fillRect(2, y, 3, 5); g2.fillRect(w - 5, y, 3, 5); }   // stitch dashes
+    for (let x = 0; x < w; x += 3) { const d = 4 + Math.random() * 10; g2.fillStyle = 'rgba(0,0,0,0.5)'; g2.fillRect(x, h - d, 2, d); }   // frayed hem
   });
-  const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, metalness: 0, normalMap: normalFromNoise({ size: 128, scale: 20, strength: 1.2 }) });
-  const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = true; mesh.name = 'boss_cape';
+  const liningTex = canvasTexture('boss_cape9L_' + lining, 128, 256, (g2, w, h) => {
+    g2.fillStyle = lining; g2.fillRect(0, 0, w, h);
+    const sh = g2.createLinearGradient(0, 0, 0, h); sh.addColorStop(0, 'rgba(0,0,0,0.25)'); sh.addColorStop(0.4, 'rgba(255,240,220,0.06)'); sh.addColorStop(1, 'rgba(0,0,0,0.2)');
+    g2.fillStyle = sh; g2.fillRect(0, 0, w, h);
+    weave(g2, w, h, 0.7); crease(g2, w, h, false);
+  });
+  const nrm = normalFromNoise({ size: 128, scale: 20, strength: 1.2 });
+  // The cape joins the body AFTER the boss's character-look patch, so it never gets the actor key light (patching it
+  // would link a new program at boss spawn): a faint self-lit floor in the cloth's own colour stands in for it, so the
+  // back-lit side profile reads as cloth, not a black slab (uniform only; far under the bloom threshold).
+  const outer = new THREE.MeshStandardMaterial({ map: outerTex, roughness: 0.78, metalness: 0, normalMap: nrm, emissive: new THREE.Color(color).multiplyScalar(0.3) });
+  const inner = new THREE.MeshStandardMaterial({ map: liningTex, roughness: 0.55, metalness: 0, normalMap: nrm, emissive: new THREE.Color(lining).multiplyScalar(0.2) });   // silk-ish lining: a touch of sheen
+  // Box groups: +x, -x, +y, -y, +z (against the back = lining), -z (outer). Cut edges show the lining colour.
+  // Re-pack the index into 2 groups (lining, outer) → 2 draws instead of 6.
+  { const idx = geo.index.array, sel = (ids) => geo.groups.filter((gr, k) => ids.includes(k)).flatMap((gr) => Array.from(idx.subarray(gr.start, gr.start + gr.count)));
+    const a = sel([0, 1, 3, 4]), o = sel([2, 5]);
+    geo.setIndex([...a, ...o]); geo.clearGroups(); geo.addGroup(0, a.length, 0); geo.addGroup(a.length, o.length, 1); }
+  const mesh = new THREE.Mesh(geo, [inner, outer]); mesh.castShadow = true; mesh.name = 'boss_cape';
   mesh.position.set(0, H * top, -H * 0.075);
   boss.body.add(mesh); fx.objs.push(mesh);
+  // C1 r8: hang it from the chest bone (bind pose) so it leans with the torso — on the body root it stayed upright and
+  // read as a flat black slab behind the head whenever the boss bent into a smash.
+  const chest = boss.modelRoot && boss.modelRoot.getObjectByName('chest');
+  if (chest) { try { boss.view.updateWorldMatrix(true, true); chest.attach(mesh); } catch (e) { reportError('boss.cape', e); } }
   let swing = 0, sv = 0;
+  // r10 secondary motion: the hem lags the chest bone's WORLD motion (flail wind-ups, lunges, casts, turns) through a
+  // damped spring in the cape's local frame — the cloth trails then swings through instead of moving as a rigid plate.
+  const wp = new THREE.Vector3(), prev = new THREE.Vector3(), wq = new THREE.Quaternion(), wv = new THREE.Vector3();
+  let havePrev = false, lx = 0, lz = 0, vlx = 0, vlz = 0;
   return {
     mesh,
     update(dt, time) {
       const vx = boss.vel.x * boss.facing;
       const target = Math.max(-0.15, Math.min(0.7, vx * 0.12)) + 0.05 + Math.sin(time * 1.3) * 0.03;
       sv += (target - swing) * 30 * dt; sv *= Math.exp(-5 * dt); swing += sv * dt * 4;
+      if (dt > 0) {
+        mesh.getWorldPosition(wp);
+        if (havePrev && wp.distanceToSquared(prev) < 1) {   // > 1 m in a tick = a teleport / respawn: no whip
+          wv.subVectors(wp, prev).divideScalar(dt);
+          mesh.getWorldQuaternion(wq); wv.applyQuaternion(wq.invert());   // world velocity → cape-local (x across, z out of the back)
+          const tx = Math.max(-0.35, Math.min(0.35, -wv.x * 0.07)), tz = Math.max(-0.35, Math.min(0.45, -wv.z * 0.07));
+          vlx += (tx - lx) * 90 * dt; vlz += (tz - lz) * 90 * dt;
+          const damp = Math.exp(-7 * dt); vlx *= damp; vlz *= damp;
+          lx += vlx * dt; lz += vlz * dt;
+        }
+        prev.copy(wp); havePrev = true;
+      }
       for (let i = 0; i < pos.count; i++) {
-        const y = base[i * 3 + 1], v = Math.min(1, -y / L);
+        const x = base[i * 3], y = base[i * 3 + 1], v = Math.min(1, Math.max(0, -y / L)), u = x / (W * 0.71);   // top row y can be +1e-17: clamp (sqrt below)
         const bend = swing * v * v * L * 0.8;
-        pos.array[i * 3 + 2] = base[i * 3 + 2] - bend;
-        pos.array[i * 3 + 1] = base[i * 3 + 1] + Math.abs(bend) * 0.25 * v;
-        pos.array[i * 3] = base[i * 3] + Math.sin(time * 2.1 + v * 3) * 0.015 * v * H;
+        const v15 = v * Math.sqrt(v);
+        const ripple = Math.sin(time * 1.9 - v * 4.2 + u * 1.3) * 0.016 * H * v;   // slow travelling ripple down the folds
+        pos.array[i * 3 + 2] = base[i * 3 + 2] - bend + lz * v15 * L + ripple;
+        pos.array[i * 3 + 1] = base[i * 3 + 1] + (Math.abs(bend) + Math.abs(lz) * v15 * L * 0.6) * 0.25 * v;
+        pos.array[i * 3] = base[i * 3] + Math.sin(time * 2.1 + v * 3) * 0.015 * v * H + lx * v15 * L;
       }
       pos.needsUpdate = true;
-      if ((fx.t & 7) === 0) geo.computeVertexNormals();
+      if ((fx.t & 1) === 0) geo.computeVertexNormals();
     },
   };
 }
@@ -498,7 +569,7 @@ export async function copperAxImpale(fx, boss, { from = null } = {}) {
   }
   game.hitstop(12);
   shake(game, 0.9);
-  if (game.renderer && game.renderer.post && game.renderer.post.pulse) game.renderer.post.pulse({ flash: 0.9, flashColor: '#ffd8a0', ca: 0.6, duration: 0.7 });
+  if (game.renderer && game.renderer.post && game.renderer.post.pulse) game.renderer.post.pulse({ flash: 0, ca: 0.01, desat: 0.3, duration: 0.7 });   // r10: was ca 0.6 / flash 0.9 (flash mixes in linear HDR pre-tonemap: even 0.03 milks the blacks)
   if (v) {
     v.shape.emit({ shape: 'burst', pos: [chest.x, chest.y, chest.z + 0.3], size: [2.2, 2.2], life: 0.3, color: ['#fff4d8', '#ff7020'], intensity: 7 });
     v.shape.emit({ shape: 'ring', pos: [chest.x, chest.y, chest.z + 0.3], size: [6, 6], life: 0.7, color: ['#ffd090', WITCH.mid], intensity: 4, grow: [0.2, 1.5] });

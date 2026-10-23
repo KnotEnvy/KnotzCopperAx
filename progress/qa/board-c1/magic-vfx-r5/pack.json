@@ -1,0 +1,49 @@
+{
+ "item": "magic-vfx",
+ "round": 5,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r5/boss-fight/hold.png",
+   "what": "Brann's earth magic (T2 cast, tools/scenarios/earth_magic.mjs EARTH_BOSS=1) in stage 2 Shellback Crossing, screen 3, Hollow Knight Captains boss fight: hold still at the sample where the rock columns are highest (sample index 21 of 0-47, 66 ms steps after the cast); seven magic columns are on screen"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r5/boss-fight/sheet.png",
+   "what": "Stage-2 boss fight earth magic cast contact sheet: 48 frames at 66 ms (every 4th frame shown, 12 tiles) covering eruption, hold and crumble, same run as hold.png"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r5/normal-fight/hold.png",
+   "what": "Brann's earth magic (T2 cast, same scenario, EARTH_BOSS unset) in stage 1 normal combat, hold still at the sample where the rock columns are highest (sample index 26 of 0-47; peak three columns)"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r5/normal-fight/sheet.png",
+   "what": "Stage-1 normal fight earth magic cast contact sheet: 48 frames at 66 ms (every 4th frame shown, 12 tiles) covering eruption, hold and crumble"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r5/crops/column_2x.png",
+   "what": "2x nearest-neighbour crop (160x380 source region, x 100-260, y 300-680) of the boss-fight hold frame around one magic_column instance: the probe projects its base onto the blue-charcoal basalt base with amber seams (instance opacity 0.30, a faded magic occluder, so it is not stage scenery). The upper column is partly covered by the lightning overlay and the stage's wooden post"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r5/blind/blind.png",
+   "what": "Blind pair: three tiles (A, B, C) in random order; one is the in-game boss-fight hold still, two are reference images. Key not opened"
+  }
+ ],
+ "clips": [],
+ "probes": [
+  {
+   "name": "boss and normal earth probes",
+   "path": "progress/qa/board-c1/magic-vfx-r5/probes/earth-summary.json",
+   "headline": "Boss: fadedBelow1 104 over 48 samples, magicOcc max 0.11 (above zero in 1 of 48), peak 7 columns, 9 magic_t2 hits; guard faded 1 vs opaque counterfactual magicOcc 1. Normal: fadedBelow1 43, peak 3 columns, 3 magic_t2 hits"
+  },
+  {
+   "name": "boss run raw",
+   "path": "progress/qa/board-c1/magic-vfx-r5/boss-fight/earth.json",
+   "headline": "Raw per-sample scenario JSON (rock counts, per-instance opacity, boss dominance probe)"
+  }
+ ],
+ "errors": [
+  "The 2x column crop was located with a separate probe run (progress/qa/board-c1/_runner-r9/boss-cols, same scenario plus column projection, no guard). Its hold frame differs slightly from boss-fight/hold.png, so the projection is used to pick the column and the crop is cut from boss-fight/hold.png; the crop is not a pixel-identical copy of that probe frame",
+  "The crop's upper column is hard to read because the lightning overlay crosses it; the verification is the instance probe, not the pixels alone",
+  "normal-fight/hold.png was selected by the scenario's column-height score; the stage-1 fight peaks at only 3 columns (fadedBelow1 43)"
+ ],
+ "key": "progress/qa/board-c1/magic-vfx-r5/blind/key.json"
+}

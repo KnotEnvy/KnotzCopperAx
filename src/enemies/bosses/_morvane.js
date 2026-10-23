@@ -30,7 +30,7 @@ export function morvaneScript() {
         b.pos.x = H0.swarm.x; b.pos.z = band ? Math.max(band.zMin + 0.3, Math.min(band.zMax - 0.3, H0.swarm.z)) : H0.swarm.z;
         if (b.prevPos) b.prevPos.copy(b.pos);
       } else pile = bonePile(fx, b.pos.x, b.pos.z - 0.2);
-      capeFx = cape(fx, b, { color: '#15241a', trim: '#a8822e', width: 1.0, length: 1.0, top: 0.8 });
+      capeFx = cape(fx, b, { color: '#2e4c36', trim: '#b8903a', lining: '#7a3a6c', width: 1.0, length: 1.0, top: 0.8 });
       const H = envHook(b.game);
       if (opts.captives !== false && !(H && H.captives === false)) {
         try { capt = await captives(fx, b.pos.x - 1.2, b.pos.z, { y: 4.4 }); } catch (e) { reportError('morvane.captives', e); }

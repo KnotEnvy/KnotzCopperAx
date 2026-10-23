@@ -1,0 +1,152 @@
+// Brann T2 in real combat, with moving actors and per-instance stone opacity census.
+// /?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&seed=1
+// EARTH_BOSS=1: /?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1&screen=3
+// --warm 0 --sheet; 48 frames at 66 ms. EARTH_GUARD=1 places one test stone in the camera-to-boss ray.
+// EARTH_CLIP=1: 330 ms charge pre-roll, then exactly 60 frames at 33 ms. EARTH_PERF=1 measures the complete targeted column hold.
+import fs from 'node:fs';
+import path from 'node:path';
+import { installBossDominance } from './boss_dom.mjs';
+export default async (api) => {
+  const boss = process.env.EARTH_BOSS === '1', clip = process.env.EARTH_CLIP === '1';
+  const frameCount = clip ? 60 : 48, step = clip ? 33 : 66;
+  const perf = process.env.EARTH_PERF === '1', perfRows = [];
+  const auditPrograms = async () => {
+    const result = await api.evalGame(() => {
+      const R = window.__KCA.game.renderer.webgl, gl = R.getContext();
+      const bad = R.info.programs.filter(p => !gl.getProgramParameter(p.program, gl.LINK_STATUS))
+        .map(p => ({ name: p.name, log: gl.getProgramInfoLog(p.program) }));
+      return { count: R.info.programs.length, bad };
+    });
+    if (result.bad.length) throw new Error('Unlinked render programs: ' + JSON.stringify(result));
+    return result;
+  };
+  if (perf) await api.page.addScriptTag({ content: fs.readFileSync(path.resolve('tools/perfbench.page.js'), 'utf8') });
+  const measure = async phase => {
+    const census = await api.evalGame(() => window.__PB.census());
+    const overdraw = await api.evalGame(() => window.__PB.overdraw());
+    await api.evalGame(() => window.__PB.gpuWarm());
+    const samples = [];
+    for (let i = 0; i < 48 && samples.filter(s => s.valid && s.calMax < 0.1872).length < 12; i++) {
+      samples.push(await api.evalGame(() => window.__PB.gpuSample({ frames: 2 })));
+    }
+    const clean = samples.filter(s => s.valid && s.calMax < 0.1872), valid = samples.filter(s => s.valid);
+    const quantile = (a, p) => a.sort((x, y) => x - y)[Math.floor((a.length - 1) * p)];
+    const ratio = clean.length >= 4 ? quantile(clean.map(s => s.frame / s.cal), 0.25) : quantile(valid.map(s => s.frame), 0.1) / quantile(valid.map(s => s.cal), 0.1);
+    const row = { phase, clean: clean.length, attempts: samples.length, est1650ms: ratio * 1.379, est5070ms: ratio * 0.144,
+      calls: census.calls, triangles: census.triangles, programs: census.programs, overdraw, samples };
+    perfRows.push(row); fs.writeFileSync(path.join(api.outDir, 'earth-perf.json'), JSON.stringify(perfRows, null, 2));
+    api.log('earth perf ' + JSON.stringify({ ...row, samples: undefined }));
+    if (clean.length < 4) throw new Error('Insufficient clean GPU samples for ' + phase);
+  };
+  await api.evalGame((boss) => {
+    const K = window.__KCA, g = K.game; K.debug.god(true);
+    const h = g.world.query({ kind: 'hero' })[0]; g.bots.detach(h); K.input.releaseAll(); h.fsm.go('idle');
+    if (boss) {
+      const L = g.levels, last = L.screens.length - 1;
+      for (const e of g.world.query({ team: 'enemies' })) K.debug.kill(e.id);
+      L.waveActors.clear(); L.pendingSpawns = 0;
+      h.pos.x = L.screens[last].x[0] + 4;
+      const h2 = g.world.query({ kind: 'hero' })[1]; if (h2) h2.pos.x = h.pos.x + 2;
+      L.enterScreen(last); L.waveActors.clear(); L.pendingSpawns = 0;
+      L.waveIndex = (L.screens[last].waves || []).length - 1; L.nextWave();
+    }
+  }, boss);
+  await api.advance(boss ? 9000 : 4000);
+  if (boss) {
+    await api.advance(2500); // let the intro banner complete before judging the spell
+    await installBossDominance(api, [7, 10]);
+    const lead = await api.evalGame(() => window.__KCA.game._bossCam?.members().map(a => [a.typeId, a.fsm.name]));
+    if (!lead?.length) throw new Error('No stage-2 boss members');
+    api.log('boss ' + JSON.stringify(lead));
+  }
+  await api.shot('before');
+  await auditPrograms();
+  if (perf) await measure('before_cast');
+  await api.evalGame(() => {
+    window.__earthHits = [];
+    window.__earthBreaches = []; window.__earthCrumbles = [];
+    window.__KCA.game.bus.on('magic:earthBreach', e => window.__earthBreaches.push(e));
+    window.__KCA.game.bus.on('magic:earthCrumble', e => window.__earthCrumbles.push(e));
+    window.__KCA.game.bus.on('hit', e => {
+      if (e.moveId === 'magic_t2') window.__earthHits.push({ tick: window.__KCA.game.tick, id: e.target.id, x: e.target.pos.x, z: e.target.pos.z, damage: e.damage, moveId: e.moveId });
+    });
+  });
+  await api.evalGame(() => window.__KCA.debug.cast(1, 2));
+  const preRollMs = clip ? 330 : 0;
+  if (preRollMs) await api.advance(preRollMs);
+  const samples = []; let bestHold = 0, peakSample = -1, hottest = 0, hotSample = -1, mostChips = 0, crumbleSample = -1, measuredHold = false, measuredCrumble = false;
+  for (let i = 0; i < frameCount; i++) {
+    await api.frames(1, step, 'earth');
+    if ([18, 34, 42].includes(i)) await api.shot(['eruption', 'crumble', 'settle'][[18, 34, 42].indexOf(i)]);
+    samples.push(await api.evalGame(() => {
+      const g = window.__KCA.game, rocks = [];
+      g.vfx.group.traverse(m => { if (m.userData.magicOccluder && m.visible) rocks.push({ kind: m.name, count: m.count, opacity: [...m.userData.magicOpacity.slice(0, m.count)],
+        variant: m.userData.basaltVariant, heatMax: m.geometry.attributes.aStoneHeat ? Math.max(...m.geometry.attributes.aStoneHeat.array) : 0,
+        energy: m.geometry.attributes.aStoneEnergy ? [...m.geometry.attributes.aStoneEnergy.array.slice(0, m.count)] : [],
+        hostOpacity: m.material.opacity, maskOnly: !!m.userData.magicMaskOnly, masks: m.userData.magicMasks?.map(a => [...a.slice(0, m.count * 4)]),
+        heightSum: Array.from({ length: m.count }, (_, j) => Math.abs(m.instanceMatrix.array[j * 16 + 5])).reduce((a, b) => a + b, 0),
+        heights: Array.from({ length: m.count }, (_, j) => Math.abs(m.instanceMatrix.array[j * 16 + 5])),
+        bases: Array.from({ length: m.count }, (_, j) => [m.instanceMatrix.array[j * 16 + 12], m.instanceMatrix.array[j * 16 + 14]]) }); });
+      const boss = window.__bd?.sample?.();
+      const chip = g.vfx.group.children.find(m => m.name === 'magic_chip');
+      return { tick: g.tick, rocks, boss, chips: chip?.visible ? chip.count : 0,
+        exposure: g.renderer.exposureMul, spellLight: g.magic.light.intensity, trauma: g.cameraRig.trauma,
+        camera: g.camera.position.toArray(), pooledLights: g.vfx.lights.map(s => s.light.intensity),
+        debrisStats: { ...chip?.userData.magicDebrisStats },
+        actors: g.world.actors.filter(a => a.pos && !a.removed && a.height && (a.team === 'enemies' || a.team === 'players'))
+          .map(a => ({ id: a.id, kind: a.kind, type: a.typeId, height: a.height, x: a.pos.x, y: a.pos.y, z: a.pos.z, state: a.fsm?.name })),
+        errors: window.__KCA.info().errors };
+    }));
+    const score = samples.at(-1).rocks.filter(r => r.kind === 'magic_column').reduce((n, r) => n + r.heightSum, 0);
+    const heat = samples.at(-1).rocks.reduce((n, r) => n + r.energy.reduce((a, e) => a + e, 0), 0);
+    if (heat > hottest) { hottest = heat; hotSample = i; await api.shot('peak'); }
+    if (score > 0 && score >= bestHold) { bestHold = score; peakSample = i; await api.shot('hold'); }
+    if (samples.at(-1).chips > mostChips && score < bestHold * 0.6) {
+      mostChips = samples.at(-1).chips; crumbleSample = i; await api.shot('crumble');
+    }
+    const liveColumns = samples.at(-1).rocks.filter(r => r.kind === 'magic_column').reduce((n, r) => n + r.count, 0);
+    const breaches = await api.evalGame(() => window.__earthBreaches.length);
+    if (perf && !measuredHold && liveColumns >= 3 && liveColumns === breaches && heat < .3) {
+      measuredHold = true; await measure('target_column_hold');
+    }
+    if (perf && measuredHold && !measuredCrumble && samples.at(-1).chips > 20 && score < bestHold * 0.2) {
+      measuredCrumble = true; await measure('falling_fragments');
+    }
+  }
+  // Regression probe: force a cosmetic stone into the sightline, verify it is faded and counted by boss_dom.
+  if (boss && process.env.EARTH_GUARD === '1') {
+    await api.evalGame(async () => {
+      const g = window.__KCA.game, a = g._bossCam.members()[0], M = await import('/src/magic/meshes.js');
+      const f = M.rockField(g.vfx, 'column'); f.glow(0.65);
+      f.add({ pos: { x: a.pos.x, y: a.pos.y, z: a.pos.z + 0.8 }, scale: [1.5, a.height, 1.5], rise: 0.01, hold: 0.8, sink: 0.2 });
+    });
+    await api.advance(66); await api.shot('sightline-guard');
+    const guard = await api.evalGame(() => {
+      const g = window.__KCA.game;
+      const meshes = g.vfx.group.children.filter(m => m.userData.magicOccluder && m.visible);
+      const saved = meshes.map(m => [...m.userData.magicOpacity]);
+      const dominance = window.__bd.sample();
+      // CPU-only negative control: the exact same geometry must count as an occluder when treated as opaque.
+      for (const m of meshes) m.userData.magicOpacity.fill(1);
+      const opaqueCounterfactual = window.__bd.sample();
+      meshes.forEach((m, i) => m.userData.magicOpacity.set(saved[i]));
+      return { dominance, opaqueCounterfactual, rocks: meshes.map(m => [m.name, [...m.userData.magicOpacity.slice(0, m.count)]]) };
+    });
+    if (!(guard.dominance.magicFaded > 0) || !(guard.opaqueCounterfactual.magicOcc > 0)) throw new Error('Magic sightline guard/probe negative control failed: ' + JSON.stringify(guard));
+    samples.push({ guard }); api.log('guard ' + JSON.stringify(guard));
+  }
+  const fadedBelow1 = samples.reduce((n, s) => n + (s.rocks || []).reduce((c, r) => c + r.opacity.filter(a => a < 1).length, 0), 0);
+  const peak = samples[peakSample];
+  const peakColumns = peak?.rocks.filter(r => r.kind === 'magic_column') || [];
+  const peakSummary = { sample: peakSample, tick: peak?.tick, count: peakColumns.reduce((n, r) => n + r.count, 0),
+    fullyOpaque: peakColumns.reduce((n, r) => n + r.opacity.filter(a => a >= 0.9).length, 0),
+    maskOnly: peakColumns.every(r => r.maskOnly), magicOcc: peak?.boss?.magicOcc ?? null };
+  const strikeProbe = await api.evalGame(() => ({ columns: window.__earthBreaches, crumbles: window.__earthCrumbles }));
+  strikeProbe.pass = strikeProbe.columns.length > 0 && strikeProbe.columns.every(c => c.baseToTarget <= .01 && c.strikeTick === c.breachTick && (c.boss || c.launchTick === c.breachTick));
+  fs.writeFileSync(path.join(api.outDir, 'strike-probe.json'), JSON.stringify(strikeProbe, null, 2));
+  const programAudit = await auditPrograms();
+  const R = { url: api.page.url(), boss, frameCount, step, preRollMs, peak: peakSummary, hotSample, crumbleSample, fadedBelow1, programAudit, strikeProbe, hits: await api.evalGame(() => window.__earthHits), samples };
+  fs.writeFileSync(path.join(api.outDir, 'earth.json'), JSON.stringify(R, null, 2));
+  api.log(JSON.stringify({ samples: samples.length, peak: peakSummary, fadedBelow1, peakRocks: Math.max(...samples.map(s => s.rocks?.reduce((n, r) => n + r.count, 0) || 0)), minBossVisibility: Math.min(...samples.filter(s => s.boss).map(s => s.boss.vis)), maxMagicOcc: Math.max(0, ...samples.filter(s => s.boss).map(s => s.boss.magicOcc || 0)) }));
+  if (perf && (!measuredHold || !measuredCrumble)) throw new Error('Missed earth perf checkpoint: ' + JSON.stringify({ measuredHold, measuredCrumble }));
+};

@@ -1,9 +1,9 @@
-// ShapeFx: GPU-instanced, SHAPE-DESIGNED procedural effect quads (no textures, no flipbooks), one draw call per
+// ShapeFx: GPU-instanced designed effect quads (analytic shapes + one cached authored contact flame), one draw call per
 // pool. Each instance is a quad oriented one of three ways and shaded by an analytic shape whose evolution is
 // driven by its life progress t (0..1) and 4 shape params that ease from p0 → p1 over life.
 //
 //   pool.emit({
-//     shape: 'glow'|'ring'|'star'|'slash'|'line'|'crack'|'bolt'|'flame'|'ripple'|'flare'|'dustring'|'disc'|'burst'|'orb',
+//     shape: 'glow'|'ring'|'star'|'slash'|'line'|'crack'|'bolt'|'flame'|'ripple'|'flare'|'dustring'|'disc'|'burst'|'orb'|'shard'|'lick'|'spike'|'contact'|'combustion'|'cutarc',
 //     mode:  'billboard' (camera-facing, rot/spin) | 'plane' (world plane: normal, default ground [0,1,0]) |
 //            'axial' (long axis = dir, width faces the camera: slashes, speed lines, bolts, flame tongues),
 //     pos: [x,y,z], vel?, drag?, gravity?,
@@ -14,12 +14,14 @@
 //     color: [c0, c1] (hex|Color|[r,g,b,a]), intensity, alpha: [a0, a1] (default [1, 0] for hex colours),
 //     p0: [a,b,c,d], p1: [a,b,c,d] (shape params, see FRAG), seed, occ (0 additive … 0.9 mostly solid; DEF_OCC) })
 //
+// contact/combustion/cutarc use designed HDR colours in the normal-blended pool for a stable dark contour.
 // Pools: new ShapePool({ additive: true }) → emissive HDR (vfx.shape);  { additive: false, lit: true } → albedo lit by
 // the stage lights (vfx.shapeLit: dust rings, crack stains).
 import * as THREE from 'three';
+import { contactFlame } from './hitArt.js';
 import { NOISE, LIT, FOG_ADDITIVE, litUniforms } from './glsl.js';
 
-export const SHAPE_IDS = { glow: 0, ring: 1, star: 2, slash: 3, line: 4, crack: 5, bolt: 6, flame: 7, ripple: 8, flare: 9, dustring: 10, disc: 11, burst: 12, orb: 13 };
+export const SHAPE_IDS = { glow: 0, ring: 1, star: 2, slash: 3, line: 4, crack: 5, bolt: 6, flame: 7, ripple: 8, flare: 9, dustring: 10, disc: 11, burst: 12, orb: 13, shard: 14, lick: 15, spike: 16, contact: 17, combustion: 18, cutarc: 19 };
 const MODE_IDS = { billboard: 0, plane: 1, axial: 2 };
 const EASE = [
   (t) => 1 - (1 - t) ** 3,                                   // out
@@ -31,13 +33,13 @@ const EASE = [
 const EASE_IDS = { out: 0, in: 1, inout: 2, linear: 3, back: 4 };
 // Default occlusion (premultiplied 'over' amount, 0..0.9) per shape: silhouettes that must read on pale bodies
 // cover more; big soft/ground shapes stay nearly additive.
-const DEF_OCC = { glow: 0.2, ring: 0.1, star: 0.6, slash: 0.6, line: 0.5, crack: 0.3, bolt: 0.5, flame: 0.12, ripple: 0.1, flare: 0.3, disc: 0, burst: 0.55, orb: 0.15 };
+const DEF_OCC = { glow: 0.2, ring: 0.1, star: 0.6, slash: 0.6, line: 0.5, crack: 0.3, bolt: 0.5, flame: 0.12, ripple: 0.1, flare: 0.3, disc: 0, burst: 0.55, orb: 0.15, shard: 0.7 };
 // Default shape params per shape (p0 when not given).
 const DEF_P = {
   glow: [2.2, 0.6, 0, 0], ring: [0.2, 0.25, 0.5, 1], star: [8, 22, 1, 0.6], slash: [0.35, 0.22, 0.5, 1],
   line: [0.35, 1, 1, 0], crack: [1, 0.06, 0.6, 7], bolt: [0.35, 0.05, 0.08, 0], flame: [0.6, 0.6, 1.5, 0.8],
   ripple: [0.3, 0.05, 0.12, 0.6], flare: [0.08, 0.2, 0, 0], dustring: [0.3, 0.15, 0, 0.5], disc: [2, 0, 0, 0],
-  burst: [7, 0.42, 0.12, 0], orb: [0.6, 0.5, 2.0, 0.5],
+  burst: [7, 0.42, 0.12, 0], orb: [0.6, 0.5, 2.0, 0.5], shard: [0.4, 0.5, 0, 0], lick: [0.7, 0.5, 1, 0], spike: [0.2, 0.1, 0, 0], contact: [0, 0, 0, 0], combustion: [0.65, 0.5, 1, 0], cutarc: [0.36, 0.28, 0, 0],
 };
 
 const VERT = /* glsl */`
@@ -54,6 +56,7 @@ varying vec4 vPar2;
 varying vec3 vN;
 varying vec3 vViewPos;
 #include <fog_pars_vertex>
+vec3 vfxUnit(vec3 v) { return v * inversesqrt(max(dot(v, v), 1e-12)); }
 void main() {
   vUv = uv; vCol = iCol; vPar = iPar; vPar2 = iPar2;
   vec2 c = position.xy * 2.0;
@@ -69,15 +72,15 @@ void main() {
     vec3 ax = iAx, ay = iAy;
     if (mode == 2) {
       vec3 wc = (modelMatrix * vec4(iPos, 1.0)).xyz;
-      vec3 toCam = normalize(cameraPosition - wc);
-      vec3 d = normalize(iAx + vec3(1e-6));
+      vec3 toCam = vfxUnit(cameraPosition - wc);
+      vec3 d = vfxUnit(iAx + vec3(1e-6));
       vec3 side = cross(d, toCam);
       float sl = length(side);
       side = sl > 1e-4 ? side / sl : vec3(0.0, 1.0, 0.0);
       ay = side * iAy.x;
     }
     mvPosition = modelViewMatrix * vec4(iPos + ax * c.x + ay * c.y, 1.0);
-    vN = normalize(normalMatrix * normalize(cross(ax, ay) + vec3(0.0, 1e-5, 0.0)));
+    vN = vfxUnit(normalMatrix * vfxUnit(cross(ax, ay) + vec3(0.0, 1e-5, 0.0)));
     if (vN.z < 0.0) vN = -vN;
   }
   vViewPos = mvPosition.xyz;
@@ -92,11 +95,13 @@ varying vec4 vPar;
 varying vec4 vPar2;
 varying vec3 vN;
 varying vec3 vViewPos;
+uniform sampler2D uContactFlame;
 #include <common>
 ${lit ? '#include <lights_pars_begin>' : ''}
 #include <fog_pars_fragment>
 ${NOISE}
 ${lit ? LIT : ''}
+vec3 vfxUnit(vec3 v) { return v * inversesqrt(max(dot(v, v), 1e-12)); }
 void main() {
   vec2 p = vUv * 2.0 - 1.0;
   float d = length(p);
@@ -106,6 +111,7 @@ void main() {
   vec4 P = vPar2;
   int s = int(vPar.x + 0.5);
   float a = 0.0, hot = 0.0;
+  vec3 designed = vec3(-1.0);
   if (s == 0) {            // GLOW  P: falloff, core
     a = pow(max(0.0, 1.0 - d), P.x); hot = pow(max(0.0, 1.0 - d), P.x * 4.0) * P.y;
   } else if (s == 1) {     // RING  P: radius, thickness, breakup, inner softness
@@ -203,8 +209,14 @@ void main() {
     float sec = (ang / 6.2831853 + 0.5) * N;
     float id = floor(sec), f = fract(sec);
     float L = mix(0.55, 1.0, vfxH11(id + floor(seed * 97.0)));
-    float tri = 1.0 - abs(f * 2.0 - 1.0);
-    float R = mix(P.y * mix(0.8, 1.0, L), L, tri) * 0.98;
+    // Intersect the viewing ray with an actual polygon edge. Interpolating polar radii makes flower petals.
+    float a0 = (id + (f < 0.5 ? 0.0 : 0.5)) / N * 6.2831853 - 3.14159265;
+    float a1 = a0 + 3.14159265 / N;
+    float valley = P.y * 0.98, peak = L * 0.98;
+    vec2 v0 = vec2(cos(a0), sin(a0)) * (f < 0.5 ? valley : peak);
+    vec2 v1 = vec2(cos(a1), sin(a1)) * (f < 0.5 ? peak : valley);
+    vec2 ev = v1 - v0;
+    float R = (v0.x * v1.y - v0.y * v1.x) / max(0.001, cs.x * ev.y - cs.y * ev.x);
     float edge = R - d;
     float fill = smoothstep(0.0, 0.012, edge);
     float hole = smoothstep(P.w * R - 0.015, P.w * R + 0.05, d);
@@ -218,19 +230,102 @@ void main() {
     float halo = exp(-max(0.0, d - r * 0.8) * 9.0) * 0.35;
     a = max(body, halo) * smoothstep(1.0, 0.9, d);
     hot = (1.0 - smoothstep(0.0, r * 0.75, d)) * P.w * (0.8 + 0.4 * n);
+  } else if (s == 14) {    // SHARD: tapered mineral splinter, with a darker split face
+    float width = mix(0.7, 0.0, smoothstep(-0.65, 0.95, p.x));
+    float sd = max(abs(p.y) - width, max(-0.88 - p.x, p.x - 0.95));
+    a = 1.0 - smoothstep(-0.025, 0.005, sd);
+    a *= mix(0.48, 1.0, smoothstep(-0.03, 0.03, p.y + p.x * 0.18));
+    hot = 0.0;
+  } else if (s == 15) {    // Authored cubic flame with a hooked crown, forked licks and nested contact core.
+    vec2 f = vec2(-p.y, p.x);
+    f.x += sin(f.y * 4.0 - t * 7.0 + seed * 3.0) * t * 0.12;
+    vec4 ink = texture2D(uContactFlame, f * 0.5 + 0.5);
+    a = ink.a;
+    designed = pow(ink.rgb, vec3(2.2)) * 1.35;
+  } else if (s == 16) {    // SPIKE: asymmetric swept nib; dark copper contour and a narrow hot interior.
+    float u = p.x * 0.5 + 0.5;
+    float bend = P.x * sin(u * 3.14159265);
+    float width = pow(max(0.0, 1.0 - u), 1.6) * smoothstep(0.0, 0.12, u) * 0.82;
+    float sd = width - abs(p.y - bend);
+    float aa = max(fwidth(sd), 0.006);
+    a = smoothstep(-aa, aa, sd);
+    float inset = smoothstep(0.01, 0.12 + P.y, sd);
+    designed = vCol.rgb * mix(0.24, 1.3, inset);
+  } else if (s == 17) {    // CONTACT: copper contour + tiny hot kernel; P.x selects compact boss/repeat contacts.
+    float sd = length(p * vec2(1.0, 1.15)) - 0.21;
+    for (int i = 0; i < 6; i++) {
+      float j = float(i);
+      if (P.x > 0.5 && i >= 3) break;
+      float angle = j * (P.x > 0.5 ? 2.0944 : 1.0472) + sin(j * 2.9) * 0.18;
+      vec2 axis = vec2(cos(angle), sin(angle));
+      float along = dot(p, axis), across = dot(p, vec2(-axis.y, axis.x));
+      float len = P.x > 0.5 ? 0.52 : 0.72 + 0.23 * sin(j * 2.3 + 1.6);
+      float width = P.x > 0.5 ? 0.065 : 0.15 + 0.065 * cos(j * 1.7);
+      float nib = max(abs(across) - width * (1.0 - along / len), max(-along, along - len));
+      sd = min(sd, nib);
+    }
+    float aa = max(fwidth(sd), 0.004);
+    a = 1.0 - smoothstep(-aa, aa, sd);
+    float rim = smoothstep(0.012, 0.065, -sd);
+    vec3 copper = vec3(0.075, 0.009, 0.003);
+    vec3 amber = mix(vec3(1.25, 0.16, 0.008), vec3(3.1, 1.7, 0.48), smoothstep(0.0, 0.16, -sd));
+    designed = mix(copper, amber, rim);
+    float kernel = 1.0 - smoothstep(0.07, 0.18, length(p * vec2(0.85, 1.1)));
+    designed = mix(designed, P.x > 0.5 ? vec3(2.4, 1.8, 0.9) : vec3(6.0, 5.4, 4.2), kernel);
+  } else if (s == 18) {    // COMBUSTION: advected flame volume; lobes, inner gradient and holes evolve independently.
+    vec2 f = vec2(-p.y, p.x);
+    float h = f.y * 0.5 + 0.5;
+    float phase = t * 5.8 + seed * 15.0;
+    // Smooth advected contours: avoid a texture/grid threshold turning the flame into rectangular holes.
+    float wave = sin(h * 12.0 - phase * 2.1 + sin(f.x * 7.0 + phase));
+    float bend = sin(h * 5.4 - phase * 1.3) * (0.03 + h * 0.21);
+    float root = smoothstep(0.015, 0.14, h);
+    float width = pow(max(0.0, 0.96 - h), 0.72) * 0.48 * root;
+    float edge = width + wave * 0.035 - abs(f.x - bend);
+    // Forked, curling side tongues have different heights and phases.
+    float sideA = sin(h * 4.5 + phase * 0.35) * 0.23 - 0.2;
+    float sideB = sin(h * 5.8 - phase * 0.45) * 0.24 + 0.18;
+    float wa = pow(max(0.0, 0.73 - h), 0.8) * 0.25 * root;
+    float wb = pow(max(0.0, 0.84 - h), 0.9) * 0.22 * root;
+    edge = max(edge, max(wa - abs(f.x - sideA), wb - abs(f.x - sideB)));
+    float hole = 0.5 + 0.5 * sin(f.x * 17.0 + h * 13.0 + phase * 3.0) * sin(f.x * 8.0 - h * 21.0 - phase * 4.0);
+    float erode = smoothstep(0.28, 1.0, t) * 0.68;
+    a = smoothstep(-0.012, 0.022, edge) * smoothstep(erode, erode + 0.17, hole);
+    a *= 1.0 - smoothstep(0.94, 1.0, h);
+    float heat = clamp(edge / max(0.07, width), 0.0, 1.0) * (1.0 - h * 0.52);
+    vec3 red = vec3(0.38, 0.009, 0.001);
+    vec3 orange = vec3(1.65, 0.22, 0.006);
+    vec3 gold = vec3(3.1, 1.5, 0.22);
+    designed = mix(red, orange, smoothstep(0.0, 0.32, heat));
+    designed = mix(designed, gold, smoothstep(0.35, 0.83, heat));
+    designed = mix(designed, vec3(3.8, 3.2, 1.7), smoothstep(0.84, 1.0, heat));
+    designed *= 0.8 + 0.2 * sin(h * 11.0 - phase + f.x * 5.0);
+  } else if (s == 19) {    // CUTARC: swept blade crescent with copper edge, graded belly and fine incandescent seam.
+    float u = p.x * 0.5 + 0.5;
+    float curve = sin(u * 3.14159) * P.x - 0.15;
+    float width = pow(max(0.0, sin(u * 3.14159)), 0.8) * P.y;
+    float edge = width - abs(p.y - curve);
+    float aa = max(fwidth(edge), 0.006);
+    a = smoothstep(-aa, aa, edge);
+    float belly = smoothstep(0.01, max(0.03, width * 0.8), edge);
+    designed = mix(vec3(0.12, 0.009, 0.003), vCol.rgb * 2.4, belly);
+    float seam = exp(-abs(p.y - curve - width * 0.4) * 55.0) * sin(u * 3.14159);
+    designed += vec3(2.8, 1.8, 0.65) * seam;
   } else {                 // DISC  P: falloff
     a = pow(max(0.0, 1.0 - d), P.x);
   }
   a *= vCol.a;
   if (a < 0.002) discard;
   ${lit ? `
-  vec3 col = vCol.rgb * mix(1.0, 0.3, clamp(hot, 0.0, 1.0)) * vfxIrradiance(normalize(vN), vViewPos);
+  vec3 col = vCol.rgb * mix(1.0, 0.3, clamp(hot, 0.0, 1.0)) * vfxIrradiance(vfxUnit(vN), vViewPos);
+  if (s >= 17 && designed.x >= 0.0) col = designed;
   gl_FragColor = vec4(col, a);` : `
   float mx = max(vCol.r, max(vCol.g, vCol.b));
   // r2: hot zones brighten IN HUE first and only the innermost core goes white (h²), so weights/elements keep colour.
   float hh = clamp(hot, 0.0, 1.0);
   // r3: coloured cores — the white lift is capped so no motif blows out to a pure-white disc.
-  vec3 col = mix(vCol.rgb * (1.0 + 0.45 * hh), vec3(mx * 1.1), hh * hh * 0.3);
+  vec3 col = mix(vCol.rgb * (1.0 + 0.45 * hh), vec3(mx * 1.1), hh * hh * 0.06);
+  if (designed.x >= 0.0) col = designed * (s == 15 ? max(vCol.r, 0.0) : 1.0);
   gl_FragColor = vec4(col * a, a * occ);`}
   ${lit ? '#include <fog_fragment>' : FOG_ADDITIVE}
 }`;
@@ -259,6 +354,7 @@ export class ShapePool {
     geo.instanceCount = 0;
     this.geo = geo;
     const uniforms = this.lit ? litUniforms() : THREE.UniformsUtils.merge([THREE.UniformsLib.fog]);
+    uniforms.uContactFlame = { value: contactFlame() };
     this.material = new THREE.ShaderMaterial({
       vertexShader: VERT, fragmentShader: FRAG(this.lit), uniforms, lights: this.lit,
       transparent: true, depthWrite: false, depthTest: true, fog: true, side: THREE.DoubleSide,

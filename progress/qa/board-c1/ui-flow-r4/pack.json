@@ -1,0 +1,48 @@
+{
+ "item": "ui-flow",
+ "round": 4,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/ui-flow-r4/blind/blind.png",
+   "what": "Blind pair: tiles A-C in random order (map to-stage-4 1600x900 + 2 map/menu refs), labels stripped"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r4/labels_to5_2x.png",
+   "what": "2x nearest crops of every stage label on the to-stage-5 map (1600x900, 5 g.lbl), stacked; crop rects from label_rects.json"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r4/map/1600x900_to5/shot.png",
+   "what": "Map screen, route drawn to stage 5, 1600x900, showcase t=5.5"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r4/hud_2p/shot.png",
+   "what": "In-game HUD, 2P showcase (Brann + Seraphine), 1600x900"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r4/title/shot.png",
+   "what": "Title screen (press start), 1600x900"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r4/select/shot.png",
+   "what": "Character select, 1600x900"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r4/stage_clear_tally/shot.png",
+   "what": "Stage clear tally card, showcase t=9, 1600x900"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r4/ranking/shot.png",
+   "what": "Ranking screen (YOUR STRENGTH / CLASS), showcase t=3, 1600x900"
+  }
+ ],
+ "clips": [],
+ "probes": [
+  {
+   "name": "tools/scenarios/ui-flow.mjs",
+   "path": "progress/qa/board-c1/ui-flow-r4/flow/ui-flow.json",
+   "headline": "28/28 checks PASS; FAIL: none; errors 0"
+  }
+ ],
+ "errors": [],
+ "key": "ui-flow-r4/blind/key.json"
+}

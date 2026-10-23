@@ -7,6 +7,7 @@ export default {
   name: 'Morvane Deathcoil',
   title: 'The Adder King',
   stage: 'stage5',
+  arenaX: 52,
   type: 'boss_morvane',
   async create(game, opts = {}) {
     return spawnEnemy(game, 'boss_morvane', { x: opts.x ?? 0, z: opts.z ?? 0, facing: opts.facing ?? -1, ...opts });

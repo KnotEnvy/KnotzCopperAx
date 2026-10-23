@@ -1,0 +1,682 @@
+{
+ "wave": "C1",
+ "started": "2026-10-20",
+ "round": 1,
+ "prefix": "node:delegated-task:command%3Amcp%3Afa0bcbe2-c20a-433c-9dd0-12bbcc0b9496%3Adelegate-task%3A",
+ "builders": {
+  "heroes": "kca-c1-heroes-r1",
+  "enemyart": "kca-c1-enemyart-r1",
+  "stages": "kca-c1-stages-r1",
+  "vfx": "kca-c1-vfx-r1",
+  "combat": "kca-c1-combat-r1",
+  "ui": "kca-c1-ui-r1",
+  "perf": "kca-c1-perf-r1",
+  "combat_bosses": "kca-c1-combat-r1b-bosses",
+  "combat_ai": "kca-c1-combat-r1c-ai",
+  "stages_s1": "kca-c1-stages-s1-exposure (lookdev-stage1 r5: stage-1 actor washout)",
+  "combat-bosses-opus": "node:delegated-task:command%3Amcp%3Afa0bcbe2-c20a-433c-9dd0-12bbcc0b9496%3Adelegate-task%3Akca-c1-combat-r1d-bosses-opus",
+  "combat-ai-opus": "node:delegated-task:command%3Amcp%3Afa0bcbe2-c20a-433c-9dd0-12bbcc0b9496%3Adelegate-task%3Akca-c1-combat-r1e-ai-opus",
+  "vfx-r6-earth": "kca-c1-vfx-r6-earth (Sol)",
+  "vfx-r10-fireball": "kca-c1-vfx-r10-fireball (Sol)",
+  "ui-r6": "kca-c1-ui-r6 (Sonnet 5.5): hands Blender remodel, webfont, combo order, tally math, ranking footnote, map art; numbering untouched pending user"
+ },
+ "items": {
+  "heroes": [
+   "hero-seraphine",
+   "anim-movesets"
+  ],
+  "enemyart": [
+   "enemies-art-3",
+   "enemies-art-1"
+  ],
+  "stages": [
+   "stage2-env"
+  ],
+  "vfx": [
+   "vfx-hitfx",
+   "mounts"
+  ],
+  "combat": [
+   "bosses",
+   "enemies-ai"
+  ],
+  "ui": [
+   "bonus-camp",
+   "ui-flow"
+  ],
+  "perf": [
+   "perf-1650",
+   "chapter1-integration"
+  ]
+ },
+ "next": "when all builders done: Haiku evidence packs -> board (Opus medium, Astra medium, Argon high via attachments) -> round 2 fixes -> board -> wrap-up (quiet-machine perfbench baseline, 1P/2P playthroughs, prune, commit, RESUME)",
+ "done": {
+  "vfx": true,
+  "stages": true,
+  "ui": true,
+  "heroes": true,
+  "enemyart": true,
+  "perf": true,
+  "stages_s1": true
+ },
+ "packs": {
+  "vfx": "kca-c1-pack-vfx-r1",
+  "stages": "kca-c1-pack-stage2-r1",
+  "ui": "kca-c1-pack-ui-r1",
+  "stages_r7": "kca-c1-pack-stage2-r7",
+  "vfx_hitfx_r4": "kca-c1-pack-vfx-hitfx-r4-retry",
+  "mounts_magic_r2": "kca-c1-pack-mounts-magic-r2",
+  "heroes": "kca-c1-pack-heroes-r1",
+  "enemyart": "kca-c1-pack-enemyart-r1",
+  "camp_r10": "kca-c1-pack-camp-r10",
+  "stage2_r8": "kca-c1-pack-stage2-r8",
+  "lookdev_s1": "kca-c1-pack-lookdev-s1-r5",
+  "ui_r5": "kca-c1-pack-ui-r5",
+  "vfx_hitfx_r5": "kca-c1-pack-vfx-hitfx-r5",
+  "mounts_magic_r3": "kca-c1-pack-mounts-magic-r3"
+ },
+ "board_brief": "docs/notes/_board-C1.md",
+ "board": {
+  "stage2-env-r6": [
+   "kca-c1-board-stage2-r6-opus",
+   "kca-c1-board-stage2-r6-sol",
+   "kca-c1-board-stage2-r6-argon"
+  ],
+  "vfx-hitfx-r3": [
+   "kca-c1-board-vfx-hitfx-r3-opus",
+   "kca-c1-board-vfx-hitfx-r3-astra",
+   "kca-c1-board-vfx-hitfx-r3-argon"
+  ],
+  "mounts-r7": [
+   "kca-c1-board-mounts-r7-opus",
+   "kca-c1-board-mounts-r7-astra",
+   "kca-c1-board-mounts-r7-argon"
+  ],
+  "bonus-camp-r9": [
+   "kca-c1-board-bonus-camp-r9-opus",
+   "kca-c1-board-bonus-camp-r9-astra",
+   "kca-c1-board-bonus-camp-r9-argon"
+  ],
+  "ui-flow-r4": [
+   "kca-c1-board-ui-flow-r4-opus",
+   "kca-c1-board-ui-flow-r4-astra",
+   "kca-c1-board-ui-flow-r4-argon"
+  ],
+  "stage2-env-r7": [
+   "kca-c1-board-stage2-env-r7-opus",
+   "kca-c1-board-stage2-env-r7-sol",
+   "kca-c1-board-stage2-env-r7-argon"
+  ],
+  "stage2-env-r7-argon-msg": "mcp:c3db7c8b-ada6-40bb-8f56-873c7d1bd975",
+  "mounts-r8": [
+   "kca-c1-board-mounts-r8-opus",
+   "kca-c1-board-mounts-r8-astra",
+   "kca-c1-board-mounts-r8-argon"
+  ],
+  "magic-vfx-r4": [
+   "kca-c1-board-magic-vfx-r4-opus",
+   "kca-c1-board-magic-vfx-r4-astra",
+   "kca-c1-board-magic-vfx-r4-argon"
+  ],
+  "argon_msgs": {
+   "mounts-r8": "mcp:b49cc91d-da7b-47dc-8e0d-ee8e5e6bf08c",
+   "magic-vfx-r4": "mcp:4b8c3c05-bb8f-4550-aebd-caa03e31487d",
+   "vfx-hitfx-r4": "mcp:ee7f2505-c202-499e-8688-617f86f2afe7",
+   "hero-seraphine-r5": "mcp:0acf7f61-7130-476d-9246-62abd8826015",
+   "anim-movesets-r3": "mcp:f214136b-577f-49d0-b569-e7fa4c41dca4",
+   "stage2-env-r8": "mcp:9c057e4c-efe1-4ccd-bb84-d66c620affbf",
+   "enemies-art-3-r2": "mcp:f3ad46ce-3771-4312-a01e-9b4ef75fe6e9",
+   "enemies-art-1-r3": "mcp:f96c2f66-804c-48bd-bddc-98df4f44345e",
+   "bonus-camp-r10": "mcp:79319511-b1ea-491e-b95d-6d924d444cd9",
+   "lookdev-stage1-r5": "mcp:becc2440-00e5-43ee-b4df-e901c35c3bb8",
+   "vfx-hitfx-r5": "mcp:6ec21e34-158c-48e3-b115-68df8a3e4c79",
+   "ui-flow-r5": "mcp:b5c39a4f-a6c5-4221-b4bb-1dd25e4b5660"
+  },
+  "vfx-hitfx-r4": [
+   "kca-c1-board-vfx-hitfx-r4-opus",
+   "kca-c1-board-vfx-hitfx-r4-astra",
+   "kca-c1-board-vfx-hitfx-r4-argon"
+  ],
+  "hero-seraphine-r5": [
+   "kca-c1-board-hero-seraphine-r5-opus",
+   "kca-c1-board-hero-seraphine-r5-astra",
+   "kca-c1-board-hero-seraphine-r5-argon"
+  ],
+  "anim-movesets-r3": [
+   "kca-c1-board-anim-movesets-r3-opus",
+   "kca-c1-board-anim-movesets-r3-astra",
+   "kca-c1-board-anim-movesets-r3-argon"
+  ],
+  "stage2-env-r8": [
+   "kca-c1-board-stage2-env-r8-opus",
+   "kca-c1-board-stage2-env-r8-sol",
+   "kca-c1-board-stage2-env-r8-argon"
+  ],
+  "enemies-art-3-r2": [
+   "kca-c1-board-enemies-art-3-r2-fable",
+   "kca-c1-board-enemies-art-3-r2-astra",
+   "kca-c1-board-enemies-art-3-r2-argon"
+  ],
+  "enemies-art-1-r3": [
+   "kca-c1-board-enemies-art-1-r3-fable",
+   "kca-c1-board-enemies-art-1-r3-astra",
+   "kca-c1-board-enemies-art-1-r3-argon"
+  ],
+  "bonus-camp-r10": [
+   "kca-c1-board-bonus-camp-r10-opus",
+   "kca-c1-board-bonus-camp-r10-astra",
+   "kca-c1-board-bonus-camp-r10-argon"
+  ],
+  "lookdev-stage1-r5": [
+   "kca-c1-board-lookdev-stage1-r5-opus",
+   "kca-c1-board-lookdev-stage1-r5-sol",
+   "kca-c1-board-lookdev-stage1-r5-argon"
+  ],
+  "vfx-hitfx-r5": [
+   "kca-c1-board-vfx-hitfx-r5-opus",
+   "kca-c1-board-vfx-hitfx-r5-astra",
+   "kca-c1-board-vfx-hitfx-r5-argon"
+  ],
+  "ui-flow-r5": [
+   "kca-c1-board-ui-flow-r5-opus",
+   "kca-c1-board-ui-flow-r5-astra",
+   "kca-c1-board-ui-flow-r5-argon"
+  ],
+  "mounts-r9": [
+   "kca-c1-board-mounts-r9-opus",
+   "kca-c1-board-mounts-r9-astra",
+   "(third seat pending: muse after calibration)"
+  ],
+  "magic-vfx-r5": [
+   "kca-c1-board-magic-vfx-r5-opus",
+   "kca-c1-board-magic-vfx-r5-astra",
+   "(third seat pending)"
+  ],
+  "ui-flow-r5-muse-calib": [
+   "kca-c1-board-ui-flow-r5-muse-calib (calibration vs median 7.0: astra 6.92 opus 7.17 argon 7.0)"
+  ],
+  "bosses-r8": [
+   "kca-c1-board-bosses-r8-fable",
+   "kca-c1-board-bosses-r8-astra",
+   "kca-c1-board-bosses-r8-muse"
+  ],
+  "mounts-r11": [
+   "opus",
+   "astra",
+   "muse"
+  ]
+ },
+ "tools": "progress/tmp/critic_prompt.mjs (prompt gen), progress/tmp/t3up.mjs (attachment upload)",
+ "results": {
+  "stage2-env-r6": {
+   "avg": 5.17,
+   "verdict": "FAIL",
+   "gap": "turf deck not carapace; neck seam; no rim"
+  },
+  "vfx-hitfx-r3": {
+   "avg": 4.83,
+   "verdict": "FAIL"
+  },
+  "mounts-r7": {
+   "avg": 6.33,
+   "verdict": "FAIL"
+  },
+  "bonus-camp-r9": {
+   "avg": 6.67,
+   "verdict": "FAIL"
+  },
+  "ui-flow-r4": {
+   "avg": 6.75,
+   "verdict": "FAIL"
+  },
+  "stage2-env-r7": {
+   "avg": 6.17,
+   "verdict": "FAIL"
+  },
+  "mounts-r8": {
+   "avg": 6.5,
+   "verdict": "FAIL"
+  },
+  "magic-vfx-r4": {
+   "avg": 5,
+   "verdict": "FAIL",
+   "note": "earth spell only; overcorrected to background"
+  },
+  "vfx-hitfx-r4": {
+   "avg": 4.67,
+   "verdict": "FAIL"
+  },
+  "hero-seraphine-r5": {
+   "avg": 5.67,
+   "verdict": "FAIL"
+  },
+  "anim-movesets-r3": {
+   "avg": 6.5,
+   "verdict": "FAIL"
+  },
+  "stage2-env-r8": {
+   "avg": 6.08,
+   "verdict": "FAIL",
+   "note": "last C1 round; C2: polygon growth lines, rim foam, village density"
+  },
+  "enemies-art-3-r2": {
+   "avg": 6,
+   "verdict": "FAIL"
+  },
+  "enemies-art-1-r3": {
+   "avg": 6.17,
+   "verdict": "FAIL"
+  },
+  "bonus-camp-r10": {
+   "avg": 6.67,
+   "verdict": "FAIL",
+   "note": "C2: tents, bedrolls, debris chips, tally column"
+  },
+  "lookdev-stage1-r5": {
+   "avg": 6.83,
+   "verdict": "FAIL"
+  },
+  "vfx-hitfx-r5": {
+   "avg": 4.83,
+   "verdict": "FAIL",
+   "note": "3 rounds flat; C2 needs a different approach (authored flipbook/texture shapes)"
+  },
+  "ui-flow-r5": {
+   "median": 7,
+   "seats": {
+    "astra": 6.92,
+    "opus": 7.17,
+    "argon": 7
+   },
+   "verdict": "FAIL",
+   "gap_opus": "select skeletal hands sausage fingers / frosting-white selection; bundle webfont",
+   "gap_argon": "select READY state ghosted (pack artefact per opus: mid-animation still)",
+   "gap_astra": "see seat-astra.json",
+   "c2": "hands Blender remodel w/ phalanges+aged-bone albedo; @font-face; map desk/vignette + richer vignettes; 2P combo widget order; tally rating math; pack: settle frames before stills"
+  },
+  "mounts-r9": {
+   "median": 6.67,
+   "seats": {
+    "opus": 6.58,
+    "astra": 6.75
+   },
+   "note": "2-seat (Argon out of quota); gap: flat peach petal lobes, no temp ramp/soot"
+  },
+  "magic-vfx-r5": {
+   "median": 5.42,
+   "seats": {
+    "opus": 4.83,
+    "astra": 6
+   },
+   "note": "2-seat; gap: 6/7 peak columns ghosted at 0.30 with full-bright seams; cauliflower chips"
+  },
+  "lookdev-stage1-r6": {
+   "median": 6.67,
+   "seats": {
+    "sol": 7.42,
+    "opus": 6.67,
+    "muse": 6.67
+   },
+   "prev": 6.83,
+   "note": "floor value/roofs/recession fixed; new gaps: untextured ground slab, dead bottom band, clipped roof-flame blobs (muse). r7 running with all three."
+  },
+  "mounts-r10": {
+   "median": 7.33,
+   "seats": {
+    "astra": 7.33,
+    "opus": 6.92,
+    "muse": 7.67
+   },
+   "prev": 6.67,
+   "note": "smoke blob; ribbon edges; star ignition; core detaches. r11 running."
+  },
+  "magic-vfx-r6": {
+   "median": 5.58,
+   "seats": {
+    "opus": 4.67,
+    "astra": 6.58,
+    "muse": 5.67
+   },
+   "prev": 5.42,
+   "note": "readability fixed (8); gaps: no strike on foes, dim seams no light, plank/prism columns, weak crumble, no T2 beat. r7 launched (Sol, Blender allowed)."
+  },
+  "bosses-r8": {
+   "median": 7.08,
+   "seats": {
+    "fable": 6.92,
+    "astra": 6.5,
+    "muse": 7.33
+   },
+   "prev": 6.5,
+   "note": "framing/banner/monolith fixed. gaps: hit-flash whiteout (VFX fix running), Wyrm Rider knock-off hidden/clipping, capes flat, Wyrm Rider look, Morvane downed pile. r9 launched (Opus). Stage3 foreground eagle head -> Stages C2. Fable console error = transient basalt GLB export race (resolved)."
+  },
+  "mounts-r11": {
+   "median": 7.42,
+   "seats": {
+    "astra": 7.5,
+    "muse": 7.33,
+    "opus": 7
+   },
+   "prev": 7.33,
+   "note": "readability+fidelity medians 8. gaps: flight streak/flat arc/gap before blast (opus); smooth ribbon tentacle fan (astra, muse); ball ignition; biscuit smoke cards; no smoulder. r12 launched."
+  },
+  "lookdev-stage1-r7": {
+   "median": 6.92,
+   "seats": {
+    "sol": 7.08,
+    "opus": 7.17,
+    "muse": 6.83
+   },
+   "prev": 6.67,
+   "note": "all 3: roof flame cards; floor confetti/discs; mid-fight lane dim (magic darken). r8 running, muse notes forwarded."
+  },
+  "magic-vfx-r7": {
+   "median": 5.75,
+   "seats": {
+    "astra": 6.08,
+    "opus": 5,
+    "muse": 5.67
+   },
+   "prev": 5.58,
+   "note": "strike fixed + crumble real; still: prism/plank rock (programmer art), hard rectangular mask holes, seams cast no light, empty breach frame, not screen-filling. Probe opacity vs screen mismatch."
+  },
+  "ui-flow-r6": {
+   "median": 7,
+   "seats": {
+    "muse": 7.33,
+    "astra": 7.25,
+    "opus": 6.83
+   },
+   "prev": 7,
+   "note": "readability fixed; gaps: map art schematic (blind gate), hands = floating dog-bone ring, select set bare, ranking math bug. r7 launched (Sonnet)."
+  },
+  "lookdev-stage1-r8": {
+   "median": 7.08,
+   "seats": {
+    "sol": 7.17,
+    "opus": 7.08,
+    "muse": 6.5
+   },
+   "prev": 6.92,
+   "note": "lane lit (56), recession fixed per opus; remaining: roof modelling + flames (ribbons, no core, no ember rim), placeholder stones, empty tufted floor, flat light shafts."
+  },
+  "mounts-r12": {
+   "median": 7.42,
+   "seats": {
+    "astra": 7.58,
+    "muse": 7.5,
+    "opus": 6.83
+   },
+   "prev": 7.42,
+   "note": "flight fixed; regressions: smoulder lattice glitch, invisible smoke, rune scorch; +0 white oval. Plateau 7.33-7.42."
+  },
+  "mounts-final-C1": "7.42 (r12 board) + r13 cleanup verified by orchestrator",
+  "hero-seraphine-r6": {
+   "median": 5.75,
+   "seats": {
+    "muse": 5.83,
+    "astra": 6.17,
+    "opus": 4.83
+   },
+   "prev": 5.67,
+   "note": "face regressed puffy/jowly (opus); hair clay/swim-cap; white rim outline render bug. r7 cleanup launched (revert face/neck, fix rims). C2: different approach for hero heads."
+  },
+  "anim-movesets-r4": {
+   "median": 6.25,
+   "seats": {
+    "opus": 6.08,
+    "astra": 6.5,
+    "muse": 6
+   },
+   "prev": 6.5,
+   "note": "face bar fixed; Death Stab never plays (roll, head in floor), slam weak, Gorrim trail near head, showcase void staging. r5 running (Fable), muse notes forwarded."
+  },
+  "enemies-ai-r9": {
+   "median": 6.33,
+   "seats": {
+    "fable": 6.17,
+    "astra": 6.67,
+    "muse": 6.5
+   },
+   "prev": 6.67,
+   "note": "all 3: co-op pile on a hero (screen overlap); waiters half-clipped on the frame edge 15-18%; co-op passive. r10 running, fable notes forwarded."
+  },
+  "enemies-art-3-r3": {
+   "median": 6.5,
+   "seats": {
+    "muse": 7.17,
+    "astra": 6.58,
+    "fable": 6
+   },
+   "prev": 6,
+   "note": "ogre heads fixed; viper silhouette/face/hood (consensus), spear validate+thin, silver skin near-white, hammer dent. r4 launched (Opus): viper rebuild."
+  },
+  "enemies-art-1-r4": {
+   "median": 6.33,
+   "seats": {
+    "astra": 6.67,
+    "muse": 6.33,
+    "fable": 6
+   },
+   "prev": 6.17,
+   "note": "materials credited; arms = ringed tubes (consensus), tier values compress, fold-free garments, grime over eye, thief sacks/hood. r5 launched (Opus)."
+  },
+  "bosses-r9": {
+   "median": 7.17,
+   "seats": {
+    "fable": 6.5,
+    "astra": 7.08,
+    "muse": 7.33
+   },
+   "prev": 7.08,
+   "note": "hit-flash, knock-off, Morvane spacing fixed. BUG (fable, verified): boss PostFX pulses ca 0.35-0.8 vs doc 0..0.01 -> rainbow smear/whiteout at stagger/defeat. Silhouettes alike (C2). r10 bug-fix launched."
+  },
+  "ui-flow-r7": {
+   "median": 7.5,
+   "seats": {
+    "muse": 8.33,
+    "astra": 7.42,
+    "opus": 7.33
+   },
+   "passes": 1,
+   "prev": 7,
+   "note": "FIRST PASS vote of C1 (muse). map diorama big win (blind: above GA for all, above DDG for muse). Hands = consensus gap. r8 launched (Sonnet): hands, map hatching/tortoise, title backdrop."
+  },
+  "ui-flow-r8": {
+   "median": 7.58,
+   "seats": {
+    "muse": 7.83,
+    "astra": 7.5,
+    "opus": 7.25
+   },
+   "passes": 0,
+   "prev": 7.5,
+   "note": "map at blind parity for all 3. Hands = consensus gap (3rd round): discrete-bone rebuild asked. Title throne reads as bunny/insect (opus, astra). BUG verified: Brann 1P HUD portrait black. Rocks, ranking highlight, tortoise head/route, tally microtype. r9 launched (Sonnet)."
+  },
+  "anim-movesets-r5": {
+   "median": 6.08,
+   "seats": {
+    "opus": 5.83,
+    "sol": 6.5,
+    "muse": 6
+   },
+   "passes": 0,
+   "prev": 6.25,
+   "note": "ALL 3: Death Stab connects at range (blade 1-1.3 m short, hero 1.76 m up; dummy falls untouched) - hit volume + forward dive (C2 top). Close cam loses head at apex; slam dummy legs through body; heavy-charge glow washes Seraphine face; body poses arm-driven (no hip drive); showcase mannequins/mud. Muse also penalised slash crescents (vfx-hitfx). No r6 (stop point)."
+  },
+  "enemies-art-3-r4": {
+   "median": 6.67,
+   "seats": {
+    "fable": 6.5,
+    "sol": 6.5,
+    "muse": 7.67
+   },
+   "passes": 0,
+   "prev": 6.5,
+   "note": "viper rebuild credited (distinct from marauders), ogre heads/tiers + hammer + spear credited. Gaps: viper hood flare invisible from 3/4 front, uniform-like buttons/pom-pom belt (fable); doll face, big round eyes, boxy lips (sol, fable, muse); jade/crimson/dusk hue-only in grey (muse, sol); silver ogre chalk under stage-1 fire, mask hides face; viper walk stiff (needs clips); ogre stretch 7/50. No r5 (stop point)."
+  },
+  "enemies-ai-r10": {
+   "median": 6.58,
+   "seats": {
+    "fable": 6.25,
+    "sol": 6.83,
+    "muse": 6.67
+   },
+   "passes": 0,
+   "prev": 6.33,
+   "note": "depth use credited (one-row 27->5.5%). Gaps: standing bodies merge in co-op incl. walk/circle (sol, muse); attackers stand on top of heroes (fable: hold 0.6 m offset); STAGE MODE: pinned-hero inner-side claim fails (fable capture, attacker half off-frame 1.3 s); visible idle 9.98 s; solo flank bias; downed foe cut by edge. Next: verify in stage mode not only showcase. No r11 (stop point)."
+  },
+  "enemies-art-1-r5": {
+   "median": 6.67,
+   "seats": {
+    "fable": 6.33,
+    "sol": 6.67,
+    "muse": 7.33
+   },
+   "passes": 0,
+   "prev": 6.33,
+   "note": "arm rings gone, muscle masses, tier values, cloth folds, sack credited. Consensus: straw ash arms read as a white long-sleeve shirt (all 3) -> broken mottled wash, feathered edges, skin through. Skin = flat vinyl albedo (fable, muse); deltoid ball-cap pinch (sol); grime over eye straw/iron (fable); thief: no cloak, hood = balaclava, lumpy face. No r6 (stop point)."
+  },
+  "ui-flow-r9": {
+   "median": 7.5,
+   "seats": {
+    "muse": 7.67,
+    "sol": 7.58,
+    "opus": 7.33
+   },
+   "passes": 0,
+   "prev": 7.58,
+   "note": "flat. throne flat vector clip-art (sol, muse); hands overcorrected - floating segments w/ gaps, ceramic, sugar-cube carpals, forearm pillars (opus). Next: painted textured throne; hand segments touching at condyles + aged surface + lower forearms. Heroes spawn stacked at stage entry."
+  }
+ },
+ "round2": {
+  "stages": "kca-c1-stages-r2",
+  "vfxA": "kca-c1-vfx-r2a",
+  "vfxB": "kca-c1-vfx-r2b",
+  "uiA": "kca-c1-ui-r2a",
+  "uiB": "kca-c1-ui-r2b",
+  "stages_done": true,
+  "vfxA_done": true,
+  "vfxB_done": true,
+  "uiA_done": true,
+  "uiB_done": true,
+  "heroes": "kca-c1-heroes-r2",
+  "enemyartA": "kca-c1-enemyart-r2a",
+  "enemyartB": "kca-c1-enemyart-r2b",
+  "stages_s1": "kca-c1-stages-s1-r2"
+ },
+ "notes": [
+  "Enemy Art: thief sacks read as smooth blobs clipping into backs (camp board, Gemini) — mention in enemies-art-1 round 2",
+  "Combat r1 (kca-c1-combat-r1) crashed at Gemini 256k context after banner fix in src/ui/UI.js; restarted as two lean agents",
+  "Perf exclusive bench blocked all slots ~20 min; told perf no more exclusive runs until wrap-up",
+  "Board seats: enemy art (Opus-built) -> Claude seat = Fable 5.1 medium",
+  "Perf follow-up: VFX r5 reports stage-1 overdraw increased during concurrent changes (stage1 haze + hit fx) — check in wrap-up perfbench",
+  "Stage-1 melee clip: one-frame full-screen beige flash during Gorrim storm magic (luma 42->154); sent to VFX agent B",
+  "Camp board: dark square rock chips burst on thief kicks — likely VFX r5 Debris.js on light hits; check in hitfx board",
+  "VFX B follow-up turn (stage-1 lightning full-screen flash) running in thread kca-c1-vfx-r3b",
+  "2026-10-20 ~22:00 Gemini Argon quota exhausted (reset ~4d5h). combat-r1b-bosses died at quota mid-verification; combat-r1c-ai did nothing. Successors on Opus 5.5: kca-c1-combat-r1d-bosses-opus, kca-c1-combat-r1e-ai-opus. Argon board seat needs substitute (probing gemini-3.8-flash, muse).",
+  "Muse (muse-spark-1.3-contributor) can read images from disk + shell; calibrating as Argon-seat substitute on ui-flow-r5. gemini-3.8-flash-high also answers (separate quota) — backup seat. critic_prompt.mjs now forbids opening other seats files.",
+  "vfx-debris-fix (Sol) DONE: chips only on earth hits (5 small), none on physical/landing/camp; orchestrator viewed contact_eight_133ms.png — confirmed. GPU 8.14 ms s2 / 8.04 camp ≈1650Ti. vfx-hitfx score stays 4.83 this wave; C2 = new approach (authored flipbooks).",
+  "Muse calibrated on ui-flow r5: 7.0 (= median), gap matches Opus. Adopted as third seat (seat name muse). New find: ranking footnote formula garbled.",
+  "stages-s1-r2 (Astra) DONE lookdev-stage1 iter 6: floor luma 37.5, roofs fixed, recession; GPU 7.85/8.33 ms; known: pass pixels 8.94, cast overdraw 3.18 over budget (perf wrap-up). Pack kca-c1-pack-lookdev-s1-r6 running; board seats: Sol (Astra-built), Opus, Muse.",
+  "vfx-r10-fireball (Sol) DONE: star flash +0, curling tongues +33..99, dark soot +132..165 (orchestrator viewed strip; soot cloud maybe heavy). Pack kca-c1-pack-mounts-r10 running; seats opus/astra/muse.",
+  "combat-r1d-bosses-opus DONE bosses iter 8: all 4 targets pass (banner gone ~2.5 s; boss height median 48.5-52.3%, min 25.9% Wyrm Rider; in-frame 100%; poise ok); capes fixed; flail 12 links. Boss HP bar CSS fade wall-clock -> steered to ui-r6. Stage-4 random lightning trips clipcheck flash (Stages, C2/wrap-up check). Pack kca-c1-pack-bosses-r8 running; seats fable/astra/muse (Opus-built).",
+  "lookdev-stage1 r6 board: sol 7.42, opus 6.67, muse pending. Gap: untextured ground slab / dead bottom band. Fix round kca-c1-stages-s1-r3 (Astra, iter 7) launched early; Muse seat result will be forwarded.",
+  "vfx-r6-earth (Sol) DONE magic-vfx iter 6: solid columns + local masks, 5-col row, angular shards; magicOcc 0/48; 8.04 ms cast. Orchestrator viewed boss hold: solid basalt, fighters clear. Pack kca-c1-pack-magic-r6 running; seats opus/astra/muse.",
+  "mounts r10 board: astra 7.33, opus 6.92, muse pending. Gap: one-frame switch to opaque dark smoke blob. Fix round kca-c1-vfx-r11-fireball (Sol) launched; forward muse when in.",
+  "bosses-r8 pack done: heights 48.5-52.4% median, in-frame 95.7-100%, banner absent t5/15/30; machine load made some runs 0-6 fps (probes CPU-side). Seats fable/astra/muse.",
+  "bosses r8: astra 6.5, muse 7.33, fable pending. Shared gap = hit-flash whiteout at contact on bosses + overlapping 2P bursts -> VFX fix kca-c1-vfx-bossflash (Sol). Boss-side secondaries (Wyrm Rider eagle-head foreground, Morvane downed-hero pile, monolith boxing, boss silhouettes alike) -> decide after fable.",
+  "vfx-r11-fireball (Sol) DONE mounts iter 11: filled ignition, torso-rooted flames, separate ember-lit soot puffs gone by ~200 ms, visual lob (src/mounts/breath.js logged). Impact 5.79 ms. Orchestrator viewed strip: good; tongues still uniform pale tendrils. Pack kca-c1-pack-mounts-r11 running.",
+  "ui-r6 (Sonnet) DONE ui-flow iter 6: hands Blender remodel (52k tris), EB Garamond OFL, combo order, tally deaths/damage rows, ranking footnote/seam, map desk/eagles, boss HP fade on frame dt, settleCss. overlap 93/93, flow 42/42. Orchestrator viewed select: hands now read as rings of floating disconnected dog-bones (gaps too big) - risk. Pack kca-c1-pack-ui-r6 running.",
+  "stages-s1-r3 (Astra) DONE lookdev-stage1 iter 7: textured earth+relief, blooming ember cracks, foreground firelight, bounded roof flames, stump removed; bottom band 37.5/28.9 lineup, 36.6/31.0 fight; GPU 8.52 ms; cast overdraw 3.18->2.97. Orchestrator viewed frame_0050: ground much better. Pack kca-c1-pack-lookdev-s1-r7 running.",
+  "mounts-r11 pack: in-stage smoke gate borderline (0.508 fail, rerun 0.489 pass) - disclosed to seats. Pack lesson added: never rerun to pass a gate.",
+  "vfx-r7-earth (Sol) DONE magic-vfx iter 7: target-synced eruptions (strike probe pass), 3 Blender basalt variants, hot-to-amber fissures, camera kick, bouncing crumble; T2 7.21 ms, std 8.04. Orchestrator viewed stage-1 hold: columns still read as stacked grey-blue boxes with orange bars; conspicuous rectangular body cutout. Expect <6. If it fails again -> C2 different approach (authored sculpt/art-directed spell). Pack kca-c1-pack-magic-r7 running.",
+  "lookdev-stage1 r7: sol 7.08, opus 7.17, muse pending. Gap: roof flame cards w/ straight bases; floor props flat discs/confetti chips. Stage r8 launched (kca-c1-stages-s1-r4). Spell world-darken (earth r7) hurts stage readability -> Magic next round: brief, shallow, actors lit.",
+  "heroes-r2 (Fable) DONE: hero-seraphine iter 6 (88 lock tubes, scalp cap, fuller neck, 31.9k tris) + anim-movesets iter 4 (white sabre bars = HitFlash bug, fixed in src/vfx/HitFlash.js; matte sabres; 0 hot-over-face frames). Orchestrator viewed face_35: hair lumpy clay cap, face heavy/jowly, cheek lump - expect low. HitFlash.js conflict with vfx-bossflash -> steered Sol to re-read/merge. Pack kca-c1-pack-heroes-r2 running (seats opus/astra/muse).",
+  "vfx-bossflash (Sol) DONE vfx-hitfx iter 6: boss flash capped below bloom, compact contacts, 100 ms repeat limit; Varkhul clipped-white 30->0; brute contacts separable; merged Heroes HitFlash fix (0 hot-face); throw sparks on victim. Orchestrator viewed Varkhul contact crop: armour fully readable. Judged via bosses r9 board (no separate hitfx board; hitfx redesign stays C2).",
+  "vfx-r12-fireball (Sol) DONE mounts iter 12: detached ball + visible arc + chest handoff, randomized textured lobes, wisps, ~300 ms smoulder; gates 3/3 (.429/.438/.243); impact 5.80 ms. Orchestrator viewed in-stage strip: +0 large clipped white blob; ragged textured flames good; smoulder renders as a regular # grid of orange lines on the torso (may read as texture artefact); blast smaller. Pack kca-c1-pack-mounts-r12 running.",
+  "stages-s1-r4 (Astra) DONE lookdev-stage1 iter 8: torn ember-lit roofs w/ exposed rafters + soft varied flames, rounded stones, clustered debris, dashed fissures; GPU 8.14/8.52 ms, overdraw flat. Orchestrator viewed roof-2x: card edges gone; flames thin/candle-like. Pack kca-c1-pack-lookdev-s1-r8 running.",
+  "NOTE: T3 MCP session reconnected; new delegate task ids use prefix command%3Amcp%3A731743ce-9adc-407a-b9f7-68dd995dfa9e (old ones fa0bcbe2-...). Stage-1 r8 board seats launched under new prefix: kca-c1-board-lookdev-stage1-r8-{sol,opus,muse}.",
+  "combat-r2-bosses (Opus) DONE bosses iter 9: Wyrm Rider unhorsed state + wyrm backs off (rider vis 100% >=0.6 knocked-off, 4 cycles); spacing pass (skel near Morvane 40->8.6%); capes folds/lining/hem; Wyrm Rider recolour (asset pass C2); stances C2. No perfbench (machine saturated). Pack kca-c1-pack-bosses-r9 running (incl. hit-flash fix); seats fable/astra/muse.",
+  "enemyart-r2a (Opus) DONE enemies-art-3 iter 3: ogre head 1.5x on thick neck, amber eyes, underbite+tusks; tiers by silhouette+value (green topknot/necklace, red horned helm, silver crested war-mask + spiked pauldrons); anti-chalk skin; maul hammer; viper bare arms + spring hood tail + bolder whip-spear. validate 7/7, skin ogres 45/50 clips 0 (worst 5), vipers 0/50; 9.38 ms s2. Known: silver skin near-white in stage 2. Orchestrator viewed heads 2x: clear. Pack kca-c1-pack-enemyart3-r3 running (seats fable/astra/muse).",
+  "heroes packs done (hero-seraphine-r6, anim-movesets-r4; failed attempts kept). Boards launched opus/astra/muse for both (new prefix). Probes: 0 hot-over-face all heroes; Gorrim 5 near-head frames.",
+  "vfx-r13-fireball-cleanup DONE (mounts iter 13): lattice smoulder + rune scorch removed, soft grey smoke restored, flight/flames kept; gates 3/3; impact 5.81 ms (noise vs 5.80). Orchestrator verified the in-stage strip. Mounts closed for C1 at board median 7.42 (r12) + verified cleanup; fire rework -> C2 shared fire library.",
+  "enemyart-r2b (Opus) DONE enemies-art-1 iter 4: rag-cloth/leather/steel painters, arm anatomy, face paint stripes, rust clipping root-caused, violet flank, thief burlap sacks; tier luma S1 34/22/18/32, S2 63/54/46/64 (S2 compression). Launched kca-c1-stages-s2-actors (Astra) for stage-2 actor exposure + pack kca-c1-pack-enemyart1-r4 (seats fable/astra/muse).",
+  "anim-movesets r4: opus 6.08, astra 6.5, muse pending. Both: Death Stab never plays (backward roll, head into floor) - possible gameplay bug; slam weak/short. Launched kca-c1-heroes-anim-r5 (Fable): prove death_stab in real gameplay input scenario, fix showcase/gameplay, slam, Seraphine torso.",
+  "enemies-ai r9: muse 6.5, astra 6.67, fable pending. Gap: co-op screen-projected overlap on contact frames (world 1.03 m but projected 0.08). Launched kca-c1-combat-r3-ai (Opus) r10: screen-space slot reservation, both seeds.",
+  "enemies-art-1-r4 pack done (33 captures clean, skin 0 on all six); stage-2 lineup predates the stage2 actor-light fix. Board fable/astra/muse launched. characterLook.js/Lighting.js edits = Seraphine cleanup agent rim-edge near-camera fade (white cut-paper outline root cause) - in scope; asked it to restore CRLF + log in CHANGELOG.",
+  "stages-s2-actors (Astra) DONE: stage-2 actor exposure fixed in stage2.js only; tiers within 3.3 pp of stage 1; env unchanged; GPU 9.19->9.29 ms. Orchestrator viewed fight-0: heroes naturally lit. Both enemy-art agents notified.",
+  "ui-r7 (Sonnet) DONE ui-flow iter 7: Blender relief-diorama map + ink post on a lamp-lit oak desk; connected hands (chunky at default cam); select set flagstone/vault/braziers (+3 draws, +1 point light on select only); ranking formula + tally rule fixed. overlap 93/93, flow 42/42. Orchestrator viewed map: big upgrade. Blender slots held 70+ min by enemy-art builds (UI queued ~100 min). Pack kca-c1-pack-ui-r7 running.",
+  "heroes-r3-cleanup (Fable) DONE hero-seraphine iter 7: jowl/neck cause fixed (cords at jaw height + fill + neck core), nose kept; white rim outlines = shared silhouette edge -> fades < 4 m (kRimNear), Brann/Gorrim fixed too, game distance unchanged; braid root buried; CRLF restored. validate-glb tri budget FAIL 31860>30000 (from r6 --hair-tris 9000).",
+  "opus ui r7: hero weapons render as thin needles (Brann greatsword 1-2 px on select; thin blue sticks in game) - Heroes team, likely from matte sabre rebuild; check in anim r5 / C2.",
+  "heroes-anim-r5 (Fable) DONE anim-movesets iter 5: Death Stab works from real input for all 3 heroes (showcase timing was wrong, r4 tick map ~165 ticks early). Showcase rewritten (stage-1 slice, close cam, run-ins land on dummy). Seraphine lights hip-shoulder, flying kick vy 4.0 (frame data, CHANGELOG), rolls off the floor, Gorrim axe beside helm, victory blade 45 deg (needle swords = edge-on pose). Face probe: Seraphine/Brann 0/0/0; Gorrim 4 near. Chunky blades -> C2 Blender. Orchestrator viewed Seraphine DS window: reads well. Pack kca-c1-pack-anim-r5 running.",
+  "combat-r4-bosses (Opus) DONE bosses iter 10: pulses ca<=0.01 flash 0 (PostFX clamp), Varkhul+Captains stagger/defeat clips flash0/blank0; spacing all 5 arenas boss-on-lying 0%; .kca-boss probe proven (bannerSeen); cape folds+hem spring. Cross-team: renderer black frames (3 sightings) + flash-before-tonemap -> launched kca-c1-perf-render-fix (Opus). Hazard: half-saved CrowdDirector.js hot-reloaded into other teams captures (shared dev server).",
+  "pack-ui-r8 DONE (overlap 93/93, flow 42/42, 8 imgs). Board ui-flow r8 launched: kca-c1-board-ui-flow-r8-{opus,astra,muse}. Stages s5_floor NaN fix launched: kca-c1-stages-s5-nan (Astra).",
+  "ui-flow r8 board 7.58 FAIL (0 passes). r9 launched kca-c1-ui-r9 (Sonnet).",
+  "2026-10-20 USER: stop for a break after this round. Plan: finish in-flight builders (ui r9, ai r10, marauders r5, s5 floor NaN) + their packs/boards (anim r5, enemies-art-3 r4); launch NO new build rounds; then checkpoint docs/RESUME.md + memory + progress page; ask user before committing. Wrap-up (perfbench x2, playthroughs) resumes after the break.",
+  "vfx-nan-flash (Sol) DONE: HitFlash pow base clamped + ShapeFx normalize guarded; Morvane 0 NaN/120 with post guards off; flash re-tuned (Seraphine 0.05->0.18). Found latent s5_floor NaN.",
+  "enemyart-r3a (Opus) DONE enemies-art-3 iter 4: viper rebuilt (own proportions, sera female head, cobra hood, slim suit; grey lineup distinct; skin 0/50), whip-spear validate ALL PASS (x1.4 thicker), ogre silver mid-grey + bigger eyes/tusks, hammer dent removed; 8.43 ms. Orchestrator viewed 2x vipers: slim hooded women, readable. Pack kca-c1-pack-enemyart3-r4 launched.",
+  "stages-s5-nan (Astra) DONE: floor.js:97 s5Mirror negative where dust/chips overlap -> pow(0,neg); max(...,0) at source. Unguarded scan 3972 NaN -> 0/120. GPU unchanged (~8.9/9.6 ms 1650Ti est). Stills progress/shots/stage5-env/c1-nan/matched-verified/.",
+  "pack-anim-r5 DONE (7 imgs, 3 clips; DS input proof 4/4 x3 heroes; QA trail probe 0/0/14, 0/0/11, 1/0/21 vs builder 0/0/0 - disclosed). Board anim-movesets r5 launched: kca-c1-board-anim-movesets-r5-{opus,astra,muse}.",
+  "anim r5 astra seat FAILED: gpt-6-astra at capacity. Substituted Sol seat (gpt-6.1-sol, OpenAI family, not the anim builder): kca-c1-board-anim-movesets-r5-sol. If Astra stays at capacity, Sol covers OpenAI seats (except on Sol-built items: magic-vfx, vfx-hitfx).",
+  "anim-movesets r5 board 6.08 FAIL (opus 5.83, sol 6.5, muse 6.0). pack-enemyart3-r4 DONE (validate 9/9 PASS, viper stretch 0, ogre 7/50 max 4). Board enemies-art-3 r4 launched: fable/sol/muse (Sol for Astra, capacity).",
+  "enemies-art-3 r4 board 6.67 FAIL. Pack lesson: in-game blind tiles must crop out the HUD (fable could identify ours).",
+  "combat-r3-ai (Opus) DONE enemies-ai iter 10: screen-space waiter slots, no-cross waiters, frame-edge attack side, real-projection viewRange. Co-op contact pairs 8.3->6.8% (target <5 not met), co-op fused 25.7->~16%, solo 28->15%, worst idle 12.9->2.7 s; minPair/rows targets not met; probes non-deterministic (+-4 pts). Pack kca-c1-pack-enemies-ai-r10 launched (3+ runs pooled).",
+  "enemyart-r3b (Opus) DONE enemies-art-1 iter 5: rubber-band arm rings removed (shared groove + painted lines + war paint), sculpted arm masses; per-tier body wash -> S1 44.4/33.3/21.0/10.5, S2 46.5/33.6/21.9/11.0 (steps>=10.5); tunic folds, worn dented cuirass, eyes clear; thief sack/hood/skirt reworked; opt-in cross-weave in shaders.py (CHANGELOG_SHARED). Orchestrator viewed S2 torso/arm 2x: arms read as muscle now; straw arms pale (sleeve-ish, as builder says). Shared anatomy.arm biceps behind the arm -> Heroes FYI. Pack kca-c1-pack-enemyart1-r5 launched.",
+  "pack-enemies-ai-r10 DONE: pooled co-op pairs 4.9%, solo 1.9%; co-op fused 14.5 (standing 7.4), rows 1.73; repeat runs on same seed were byte-identical here (contradicts builder noise claim); QA found a wave-1 rust marauder idle 9.98 s (builder metric only covers first foe per wave). Blind pierceable (frame also in pack). Board enemies-ai r10 launched: fable/sol/muse.",
+  "enemies-ai r10 board 6.58 FAIL (fable 6.25, sol 6.83, muse 6.67). pack-enemyart1-r5 DONE: QA luminance S1 45.2/33.1/21.2/10.2, S2 45.7/33.4/22.6/10.9; skin 0; thief validate hips-flag by design. Board enemies-art-1 r5 launched: fable/sol/muse.",
+  "ui-r9 (Sonnet) DONE ui-flow iter 9: hands = 30 discrete bones w/ gaps (50k tris/hand, numpy slot-free ui_hand_bones.py), neutral ivory; title throne repaint (serpent coils + hooded head); HUD portrait bug fixed (programGuard layer-30 hid actor during one-shot portrait render, empty frame cached) + pixel-checking flow probe 44/44; rocks smooth; ranking row continuous; tally 16.5px; map route off the tortoise. Orchestrator viewed: portrait OK; throne reads (flat vector, odd green halo); hand = upright stacked bones with floating fingertips - may read as a bone cage, not a hand. Pack kca-c1-pack-ui-r9 launched. NOTE programGuard HIDE_MASK 1<<30 coupling with portraits.js.",
+  "ui-flow r9 board 7.5 FAIL. ALL C1 boards done. STOP POINT reached 2026-10-21 (user asked to break)."
+ ],
+ "round3": {
+  "stages": "kca-c1-stages-r3",
+  "vfxB": "kca-c1-vfx-r3b",
+  "vfxA": "kca-c1-vfx-r3a",
+  "stages_done": true,
+  "vfxA_done": true,
+  "vfxB_done": true
+ },
+ "wrapup": [
+  "Quiet-machine 5-stage exclusive bench x2 (docs/PERF.md §5c) run by an independent Fable 5.1 QA seat = board verdict for perf-1650 + chapter1-integration (numeric items)",
+  "1P/2P playthroughs (Haiku)",
+  "prune, commit, RESUME.md, progress page"
+ ],
+ "user_decisions": [
+  "Camp r10: 1P hero is walled to their side of the fire for the 20 s hunt (no crossing). Builder offers crossing-with-fade instead. Mentioned to user; keeping wall unless they object.",
+  "Stage numbering: DESIGN §10 says arcade numbering incl. camps (1-9); code (B17, QA r1) numbers action stages 1-5; tally/map still show the 1-9 numbers (Shellback=3, throne=9) -> inconsistent. Proposed: keep 1-5 everywhere and update DESIGN; ask user."
+ ],
+ "fixes": {
+  "debris": "kca-c1-vfx-debris-fix",
+  "lightning_flash": "DONE: Knot Surge + Gorrim T2/T3 global flashes removed; clipcheck flash 0, max luma jump 11.7"
+ },
+ "c2": {
+  "magic-vfx": "DEFERRED from C1 after 4 flat rounds (5.0->5.42->5.58->5.75). C2 = different approach, art-directed: sculpted+textured basalt set (bevels, chipped fracture, real relief, recessed branching emissive cracks), real light (bloom halo + ground light pool + rim on nearby fighters), soft dithered silhouette fade (no rect holes) or framing placement, 2-3 frame breach flash + debris burst, visible impalement frames, bigger screen-filling row; fix probe opacity/screen mismatch; brief shallow world-darken that keeps actors lit.",
+  "lookdev-stage1": "Stop C1 at r8 (6.67->6.92->7.08). C2: Blender-built burnt hut roofs (thickness, layered thatch, torn ember rim, rafters on pitch), sculpted stones, varied floor dressing/composition, softer light shafts; fire from the shared fire library.",
+  "shared-fire-library": "NEW C2 item: authored fire/smoke/ember flipbook atlas (Blender-simmed or painted, hot core->falloff, alpha-eroded tips, varied shapes) + one shader; consumers: stage-1 roof fires, campfire, Cinderwyrm fireball impact, Emberdrake breath, hit-fx (magic_fire), earth-spell fissure glow. Three boards in C1 hit the same procedural-fire ceiling.",
+  "mounts": "Cinderwyrm/Emberdrake fire -> shared fire library in C2 (plateau ~7.4 after r10-r12). r13 = cleanup only (remove lattice smoulder, restore visible smoke, plain scorch), orchestrator-verified, no board.",
+  "bosses": "Per-boss idle/weapon-carry clips (silhouette differentiation); Cinderwyrm/Wyrm Rider Blender asset pass; key-lit cape program; stage-3 foreground eagle head (Stages).",
+  "hero-heads": "Seraphine stuck ~5.7 over several rounds with procedural SDF sculpt; C2 needs a different approach for hero faces/hair (reference-driven sculpt / base-mesh workflow, hair cards with proper alpha), plus light-attack poses with hip-led twist/compression.",
+  "hero-weapons": "Blender rebuild of hero weapons with stylised proportions (>=1.6x width, 2x thickness, lighter flats) - realistic blades read ~8 px at belt scale."
+ },
+ "stop_after_round": true,
+ "wrapup_perf_checks": [
+  "renderer NaN-guard cost",
+  "JS max frame 83 ms spike",
+  "passPx",
+  "stage-1 cast overdraw",
+  "stage-4 lightning",
+  "context-loss restore",
+  "font-timeout captures",
+  "select-screen hand tris (97k r8; r9 rebuild)"
+ ],
+ "wrapup_fixes_before_commit": [
+  "rebuild hero_seraphine.glb with --hair-tris 7100 (triangle budget fail)",
+  "whip-spear validate [FIXED r4 viper agent: ALL PASS]",
+  "rim fade (kRimNear <4 m) vs close drama cameras",
+  "s5_floor NaN [FIXED floor.js:97 clamp]",
+  "ogre hurtbox 2.75 m vs visual 3.05 m"
+ ],
+ "after_break_first": [
+  "Death Stab hit volume: connects 1-1.3 m short with hero 1.76 m up (all 3 heroes, all 3 seats anim r5). Tighten active hit volume to blade tip near foe head/shoulders + forward dive so hero lands on foe; probe blade-tip<=0.3 m at contact. Also close cam apex framing, heavy-charge face wash."
+ ]
+}

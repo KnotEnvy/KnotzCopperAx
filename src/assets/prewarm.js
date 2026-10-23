@@ -7,7 +7,8 @@
 //                                  off-world "warm actor" of each (spawnEnemy/mounts.spawn with add:false).
 //   await prewarmStage(game)       in startStage after the env + heroes exist, BEHIND A BLACK CURTAIN: warm actors are
 //                                  placed in view, hidden pools (VFX, spell rock fields…) are forced visible, the whole
-//                                  scene is compiled with compileAsync (parallel shader compile), then two real frames
+//                                  scene is compiled (parallel shader compile; waitPrograms waits while programs keep
+//                                  finishing — no fixed cap, slow-compile drivers included), then two real frames
 //                                  go through the full post chain (shadow-map programs, texture/geometry uploads,
 //                                  post passes). Everything is restored, the warm actors are dropped (their materials
 //                                  are never disposed, so the linked programs stay cached for the real spawns), and
@@ -27,7 +28,8 @@ const BOSS_WARM = {
   captains: { enemies: [['boss_captain', 'all', true], ['knight', 'all', true]] },
   wyrm_rider: { enemies: [['viper', 'all']], mounts: ['cinderwyrm'] },
   varkhul: { enemies: [['boss_varkhul']], gltf: ['boss_varkhul_ball'] },
-  morvane: { enemies: [['boss_morvane']] },
+  // fx: exported material builders of bosses/_fx.js that the encounter first calls mid-fight (warmed + drawn under the curtain)
+  morvane: { enemies: [['boss_morvane']], fx: ['scaleMat'] },
 };
 
 const stageId = (s) => { const v = String(s ?? '1'); return /^\d+$/.test(v) ? `stage${v}` : v; };
@@ -38,7 +40,7 @@ const cache = new Map(); // stage id → Promise<{ id, actors: Actor[], ms }>
 
 /** Collect the warm list for a stage module: [{ type, tier, elite }], mounts, extra GLB ids. */
 export async function warmList(game, mod) {
-  const enemies = new Map(), mounts = new Set(), gltf = new Set(), looks = new Set();
+  const enemies = new Map(), mounts = new Set(), gltf = new Set(), looks = new Set(), fx = new Set();
   const addEnemy = (type, tier, elite) => { const k = `${type}|${tier || ''}|${elite ? 1 : ''}`; if (!enemies.has(k)) enemies.set(k, { type, tier, elite }); };
   const screens = mod.screens || [];
   for (const s of screens) for (const w of s.waves || []) for (const sp of w.spawns || []) {
@@ -61,8 +63,9 @@ export async function warmList(game, mod) {
     for (const m of b.mounts || []) mounts.add(m);
     for (const g of b.gltf || []) gltf.add(g);
     for (const t of b.look || []) looks.add(t);
+    for (const k of b.fx || []) fx.add(k);
   }
-  return { enemies: [...enemies.values()], mounts: [...mounts], gltf: [...gltf], looks: [...looks] };
+  return { enemies: [...enemies.values()], mounts: [...mounts], gltf: [...gltf], looks: [...looks], fx: [...fx] };
 }
 
 async function build(game, id) {
@@ -162,6 +165,39 @@ export function warmCurtain(game, on, fadeMs = 380) {
   }
 }
 
+/** perf C1: the prewarm is still making progress — push the curtain's 60 s failsafe back (it must only fire on a stuck load). */
+function keepCurtain(game) {
+  if (!curtainEl || curtainEl.style.opacity === '0') return;
+  clearTimeout(curtainFailsafe);
+  curtainFailsafe = setTimeout(() => warmCurtain(game, false), 60000);
+}
+
+/**
+ * perf C1: wait until every material's program has finished compiling (KHR_parallel_shader_compile; three's
+ * program.isReady()), for as long as programs KEEP finishing. compileAsync behind a fixed 30 s cap was not enough where
+ * shader compiles are slow: on the WSL2 dev box (ANGLE → OpenGL → Mesa d3d12) one GPU process compiles ~0.5 s per program,
+ * serially; a stage links 60–120 programs, and with a second page compiling at the same time stage 5's warm hit both caps
+ * (58.7 s), started the stage incomplete and linked 10 programs after the boss appeared. Gives up only after `stallMs`
+ * with no program finishing, or `maxMs` in total (a stuck driver must never hold a stage). Re-arms the curtain failsafe
+ * while it progresses.
+ */
+async function waitPrograms(game, mats, { stallMs = 15000, maxMs = 150000 } = {}) {
+  const W = game.renderer.webgl, t0 = performance.now(), left = new Set(mats);
+  let last = t0, n = left.size;
+  for (;;) {
+    for (const m of left) {
+      let p; try { p = W.properties.get(m).currentProgram; } catch (e) { p = undefined; }
+      if (p === undefined || p.isReady()) left.delete(m);
+    }
+    const now = performance.now();
+    if (!left.size || now - t0 > maxMs) break;
+    if (left.size < n) { n = left.size; last = now; keepCurtain(game); }
+    else if (now - last > stallMs) break;
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  return { ms: Math.round(performance.now() - t0), materials: mats.size, left: left.size };
+}
+
 /** Compile + upload everything the current stage will draw. Resolves when the stage may start. */
 export async function prewarmStage(game, { stage, card = null } = {}) {
   const g = game;
@@ -210,10 +246,12 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
     // A cut-in that fires in the same frame a new foe first appears draws it before the look/hit-flash patches are
     // applied (MagicSystem.render runs before Renderer.render): link that unpatched inset variant for each warm actor.
     const ciRT = g.magic && g.magic.cutIn && g.magic.cutIn.rt;
+    const pending = new Set(); // perf C1: every material compiled below; waitPrograms() waits for all of them at once
     if (ciRT && actors.length) {
       const vg0 = g.vfx && g.vfx.group, vis0 = vg0 ? vg0.visible : true, prev0 = R.webgl.getRenderTarget();
       R.scene.add(group); group.updateMatrixWorld(true);
-      try { if (vg0) vg0.visible = false; R.webgl.setRenderTarget(ciRT); await cap(R.webgl.compileAsync(group, R.camera, R.scene), 8000); }
+      // compile() links the unpatched inset variants now (parallel compile); their readiness is awaited with the rest
+      try { if (vg0) vg0.visible = false; R.webgl.setRenderTarget(ciRT); await cap(waitPrograms(g, R.webgl.compile(group, R.camera, R.scene), { stallMs: 4000, maxMs: 20000 }), 25000); }
       catch (e) { /* optional */ } finally { R.webgl.setRenderTarget(prev0); if (vg0) vg0.visible = vis0; R.scene.remove(group); }
     }
     // Mounts are never patched by lookForActors (they have no modelRoot): a fresh mount draws with the PLAIN standard program
@@ -272,6 +310,21 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
     } catch (e) { /* optional */ }
     // lazily created shared spell programs (emblems: first created by a spell mid-fight) — one invisible warm draw
     try { const EM = await import('../magic/emblems.js'); if (EM.warmMesh) { const em = EM.warmMesh(); em.position.set(f.x, 1, f.z || 0); group.add(em); } } catch (e) { reportError('prewarm.emblem', e); }
+    // perf C1: boss FX materials built lazily mid-encounter (bosses/_fx.js scaleMat: Morvane's intro snake swarm and phase-2
+    // serpent coils — two procedural canvas textures generated on the main thread and uploaded at the reveal beat; bench
+    // S5 boss intro: a 133 ms frame). Build them now and draw one tiny caster with each (texture upload + first draw).
+    const fxList = pre && pre.list && pre.list.fx;
+    if (fxList && fxList.length) {
+      try {
+        const FX = await import('../enemies/bosses/_fx.js');
+        for (const k of fxList) {
+          if (typeof FX[k] !== 'function') continue;
+          const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), FX[k]());
+          m.castShadow = true; m.position.set(f.x, 0.5, f.z || 0); m.name = 'warmBossFx:' + k; group.add(m);
+        }
+        rep.bossFx = fxList.join(' ');
+      } catch (e) { reportError('prewarm.bossFx', e); }
+    }
     // boss-lock occluder fade (enemies/bosses/_occluders.js): the transparent clone variant of every env material that
     // can fade — linked at the boss it stalled 1.7–3.9 s in getProgramParameter (perfbench r3, S2 captains)
     try { const OC = await import('../enemies/bosses/_occluders.js'); if (OC.fadeWarmProxies) { const px = OC.fadeWarmProxies(g); for (const p of px) group.add(p); rep.fadeWarm = px.length; } } catch (e) { reportError('prewarm.fade', e); }
@@ -313,16 +366,20 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
     // CutIn hides the vfx group while it draws — that group holds the pooled vfx lights, so every lit material has a
     // second light-count variant for the inset: compile the whole scene in that state too (compile ignores frustum).
     const vgrp = g.vfx && g.vfx.group;
+    // perf C1: link both targets' variants first (compile() only queues the parallel compiles), then wait for all of them
+    // while they keep finishing (waitPrograms) — was compileAsync per target behind a fixed 30 s cap
     for (const t of [tgt, cut]) {
       const vgVis = vgrp ? vgrp.visible : true;
       try {
         if (t === cut && vgrp) vgrp.visible = false;
         R.webgl.setRenderTarget(t);
-        await cap(R.webgl.compileAsync(R.scene, R.camera), 30000);
-      } catch (e) { try { R.webgl.compile(R.scene, R.camera); } catch (e2) { reportError('prewarm.compile', e2); } }
+        for (const m of R.webgl.compile(R.scene, R.camera)) pending.add(m);
+      } catch (e) { reportError('prewarm.compile', e); }
       finally { R.webgl.setRenderTarget(prevRT); if (vgrp) vgrp.visible = vgVis; }
       if (!cut) break;
     }
+    try { rep.compileWait = await waitPrograms(g, pending); } catch (e) { reportError('prewarm.compileWait', e); }
+    keepCurtain(g);
     g.warmHold = false;
     // The real cut-in path once (its own camera, MSAA target, vfx hidden, shadows frozen), then a main frame with the
     // panel up — exactly what a T3+ spell does, so neither the inset render nor the panel links programs mid-spell.

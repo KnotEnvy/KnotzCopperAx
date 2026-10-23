@@ -67,6 +67,14 @@ export class ProgramGuard {
     this.pending.clear();
   }
 
+  /** perf C1: after a WebGL context restore every program is gone — forget what was prepared (Renderer._onContextRestored). */
+  reset() {
+    this.releaseAll();
+    this.seen = new WeakMap();
+    if (this._recent) this._recent.clear();
+    this._frame = FULL_EVERY - 1; // full walk on the next frame
+  }
+
   _ready(m) {
     const p = this.gl.properties.get(m).currentProgram;
     return !p || !p.isReady || p.isReady();

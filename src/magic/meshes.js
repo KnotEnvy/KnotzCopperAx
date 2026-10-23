@@ -1,12 +1,13 @@
 // Procedural spell props (magic-owned): lit instanced stone (earth spikes, basalt columns, boulders, the titan
 // fist) with glowing element veins, and an emissive lightning-hammer. One InstancedMesh per prop kind, lazily built
-// and kept for the session (a draw call only while something is alive).
+// and kept for the session (a draw call only while something is alive; columns use three instanced variants).
 //
-//   const f = rockField(vfx, 'spike'|'column'|'boulder'|'fist', { glow: '#7cff9a' })
+//   const f = rockField(vfx, 'spike'|'column'|'boulder'|'chip'|'fist', { glow: '#7cff9a' })
 //   f.add({ pos:{x,y,z}, scale:[sx,sy,sz], yaw, tilt:[x,z], rise, hold, sink, delay, vel:[..], gravity, spin:[..],
-//           onLand(inst), sinkDepth }) → inst      (rise: seconds to erupt out of the ground; sink: crumble back down)
+//           onLand(inst), sinkDepth, crumble }) → inst (crumble: shrink/break in place instead of sinking)
 //   f.glow(v)   vein emissive (0..)       energyHammer() → { mesh, material } (lathed storm-cage hammer, uniforms uT/uA/uCol/uHot/uInk)
 import * as THREE from 'three';
+import { stoneMaterial, stoneSightlines } from './_earthStone.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
@@ -34,14 +35,18 @@ function veinTexture() {
   g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256);
   let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   g.lineCap = 'round';
-  for (let pass = 0; pass < 2; pass++) {
-    for (let i = 0; i < 16; i++) {
-      let x = rnd() * 256, y = rnd() * 256, a = rnd() * 6.28;
-      g.beginPath(); g.moveTo(x, y);
-      for (let k = 0; k < 7; k++) { a += (rnd() - 0.5) * 1.4; x += Math.cos(a) * 18; y += Math.sin(a) * 18; g.lineTo(x, y); }
-      g.strokeStyle = pass ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.18)';
-      g.lineWidth = pass ? 1.6 : 7; g.stroke();
+  // Sparse, broken rune fissures: dark recess, muted amber-green glow, thin hot interior.
+  for (let i = 0; i < 4; i++) {
+    const points = []; let x = rnd() * 256, y = rnd() * 256;
+    for (let k = 0; k < 6; k++) { points.push([x, y]); x += (rnd() - 0.5) * 34; y += 13 + rnd() * 12; }
+    for (let pass = 0; pass < 2; pass++) {
+      g.beginPath(); points.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py));
+      g.strokeStyle = pass ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.12)';
+      g.lineWidth = pass ? 1.8 : 5; g.stroke();
     }
+    // Chiselled rune cross-stroke; interrupted instead of a web of identical neon lines.
+    const [px, py] = points[2]; g.beginPath(); g.moveTo(px - 7, py - 6); g.lineTo(px + 7, py + 3); g.lineTo(px - 3, py + 12);
+    g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 2.4; g.stroke();
   }
   _veinTex = new THREE.CanvasTexture(c);
   _veinTex.wrapS = _veinTex.wrapT = THREE.RepeatWrapping;
@@ -54,14 +59,40 @@ function spikeGeo() {
   return roughen(g.toNonIndexed(), 0.12, { keepBase: true });
 }
 function columnGeo() {
-  // hexagonal basalt column, height 1 (scaled per instance), bevelled cracked top
-  const g = new THREE.CylinderGeometry(0.5, 0.58, 1, 6, 5, false);
-  g.translate(0, 0.5, 0);
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.99) p.setY(i, 1 + (p.getX(i) * 0.12 + p.getZ(i) * 0.07));
-  return roughen(g.toNonIndexed(), 0.06, { keepBase: true, yScale: 0.4 });
+  // Three offset basalt splinters form a fractured mass; gaps and unequal summits supply real fracture depth.
+  const pieces = [];
+  for (let j = 0; j < 3; j++) {
+    const h = [1, 0.72, 0.54][j], a = j * 2.4, d = j ? 0.42 : 0;
+    const g = new THREE.CylinderGeometry(j ? 0.22 : 0.3, j ? 0.29 : 0.38, h, 5, 6, false);
+    g.translate(Math.cos(a) * d, h * 0.5, Math.sin(a) * d);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i), band = Math.round(y / h * 6);
+      // Unequal fault offsets make actual ledges and a slanting cleaved crown, rather than painted flat slabs.
+      if (y > h - 0.01) p.setY(i, h + p.getX(i) * 0.28 - p.getZ(i) * 0.19);
+      if (band > 0 && band < 6) {
+        const step = band % 2 ? 1.08 : 0.89;
+        p.setX(i, (p.getX(i) - Math.cos(a) * d) * step + Math.cos(a) * d + (band % 2 ? 0.025 : -0.025));
+        p.setZ(i, (p.getZ(i) - Math.sin(a) * d) * step + Math.sin(a) * d);
+      }
+    }
+    pieces.push(roughen(g.toNonIndexed(), 0.075, { keepBase: true, yScale: 0.6 }));
+  }
+  return boxUV(mergeGeometries(pieces), 1.35);
 }
-function boulderGeo() { return roughen(new THREE.IcosahedronGeometry(1, 1).toNonIndexed(), 0.38); }
+function boulderGeo() { return boxUV(roughen(new THREE.IcosahedronGeometry(1, 1), 0.38), 1.4); }
+function chipGeo() {
+  // Equant broken basalt, broad shaded faces and bevels rather than thin flat splinters.
+  const g = new THREE.CylinderGeometry(0.39, 0.47, 0.94, 6, 2, false);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i), edge = Math.abs(y) > .4;
+    if (edge) { p.setX(i, p.getX(i) * .78); p.setZ(i, p.getZ(i) * .78); }
+    if (y > 0) p.setY(i, y + p.getX(i) * .23 - p.getZ(i) * .31);
+  }
+  return boxUV(roughen(g.toNonIndexed(), .065), 1.1);
+}
+
 function fistGeo() {
   // Stone titan fist, knuckles down (+Y up the forearm). ~1 unit = 1 m at scale 1; instance scale ~3.
   const parts = [];
@@ -79,7 +110,7 @@ function fistGeo() {
   return roughen(g, 0.09);
 }
 
-const GEOS = { spike: spikeGeo, column: columnGeo, boulder: boulderGeo, fist: fistGeo };
+const GEOS = { spike: spikeGeo, column: columnGeo, boulder: boulderGeo, chip: chipGeo, fist: fistGeo };
 
 /** Box-projected UVs (per-face dominant axis) so the vein emissive map wraps a sculpted GLB without seams mattering. */
 function boxUV(geo, scale = 0.5) {
@@ -117,30 +148,82 @@ export function preloadTitanFist(vfx) {
     if (f.mesh.geometry !== geo) { f.mesh.geometry.dispose(); f.mesh.geometry = geo; }
   });
 }
-const CAPS = { spike: 96, column: 40, boulder: 40, fist: 2 };
-const TINT = { spike: '#5a5046', column: '#34302c', boulder: '#4a4038', fist: '#a0937e' };
+let basaltGLBs;
+/** Three authored fracture silhouettes, instanced separately; one material program, no extra render pass. */
+export async function preloadBasalt(vfx) {
+  if (!basaltGLBs) basaltGLBs = import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) =>
+    Promise.all([0, 1, 2].map(async variant => {
+      const gltf = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL || '/'}assets/models/magic_basalt${variant}.glb`);
+      let geo;
+      gltf.scene.updateMatrixWorld(true);
+      gltf.scene.traverse(o => { if (!geo && o.isMesh) geo = o.geometry.clone().applyMatrix4(o.matrixWorld); });
+      const color = geo?.attributes.color_1 || geo?.attributes.color, uv = geo?.attributes.uv1;
+      if (!color || !uv) throw new Error('Basalt fracture attributes missing');
+      geo.setAttribute('aStoneHeat', new THREE.BufferAttribute(Float32Array.from({ length: uv.count }, (_, i) => uv.getX(i)), 1));
+      const rgb = new Float32Array(color.count * 3);
+      for (let i = 0; i < color.count; i++) rgb.set([color.getX(i), color.getY(i), color.getZ(i)], i * 3);
+      geo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+      return geo;
+    })));
+  const geos = await basaltGLBs;
+  geos.forEach((g, variant) => rockField(vfx, 'column', { variant }).geometry(g.clone()));
+}
+const CAPS = { spike: 96, column: 40, boulder: 40, chip: 320, fist: 2 };
+const TINT = { spike: '#8d8a87', column: '#afbbc7', boulder: '#9b8e83', chip: '#a4a5a5', fist: '#a0937e' };
 
 const fields = new WeakMap();
 
-export function rockField(vfx, kind, { glow = '#8dff9e' } = {}) {
+export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
   let per = fields.get(vfx);
   if (!per) { per = {}; fields.set(vfx, per); }
-  if (per[kind]) { per[kind].mat.emissive.set(glow); return per[kind]; }
-  const geo = GEOS[kind]();
+  const key = kind === 'column' ? `column${variant}` : kind;
+  if (per[key]) { per[key].mat.emissive.set(glow); return per[key]; }
+  let geo = GEOS[kind]();
+  const basalt = kind === 'column';
+  if (basalt) {
+    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(1), 3));
+    geo.setAttribute('aStoneHeat', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count), 1));
+  }
   const tex = veinTexture();
-  const mat = new THREE.MeshStandardMaterial({ color: TINT[kind], roughness: 0.93, metalness: 0.02, flatShading: true, emissive: new THREE.Color(glow), emissiveMap: tex, emissiveIntensity: 0 });
+  const protect = kind === 'column' || kind === 'spike';
+  const mat = stoneMaterial(TINT[kind], glow, tex, protect, basalt);
   const cap = CAPS[kind];
+  const energy = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1).setUsage(THREE.DynamicDrawUsage);
+  if (basalt) geo.setAttribute('aStoneEnergy', energy);
+  const opacity = new THREE.InstancedBufferAttribute(new Float32Array(cap).fill(1), 1);
+  const protectRect = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
+  const masks = Array.from({ length: 4 }, () => new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(THREE.DynamicDrawUsage));
+  opacity.setUsage(THREE.DynamicDrawUsage);
+  protectRect.setUsage(THREE.DynamicDrawUsage);
+  if (protect) {
+    geo.setAttribute('aStoneOpacity', opacity);
+    masks.forEach((attr, i) => geo.setAttribute(`aStoneProtect${i || ''}`, attr));
+  }
+  const sightlines = protect ? stoneSightlines(vfx) : null;
   const mesh = new THREE.InstancedMesh(geo, mat, cap);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false;
-  mesh.castShadow = true; mesh.receiveShadow = true;
-  mesh.name = `magic_${kind}`;
+  mesh.castShadow = !protect; mesh.receiveShadow = true;
+  mesh.userData.magicOccluder = protect; mesh.userData.magicOpacity = opacity.array; mesh.userData.magicProtectRects = protectRect.array;
+  mesh.userData.magicMaskOnly = protect; mesh.userData.magicMasks = masks.map(attr => attr.array);
+  mesh.userData.magicDebrisStats = { bounces: 0, landings: 0 };
+  mesh.name = `magic_${kind}`; mesh.userData.basaltVariant = basalt ? variant : null;
   vfx.group.add(mesh);
   const list = [];
   let running = false;
   const f = {
     mesh, mat, list, glowV: 0,
     glow(v) { f.glowV = v; mat.emissiveIntensity = v; },
+    geometry(next) {
+      if (basalt) next.setAttribute('aStoneEnergy', energy);
+      if (protect) {
+        next.setAttribute('aStoneOpacity', opacity);
+        masks.forEach((attr, i) => next.setAttribute(`aStoneProtect${i || ''}`, attr));
+      }
+      geo.dispose(); geo = next; mesh.geometry = next;
+    },
+    /** The breach footprint is the target's feet. Body masks preserve readability at exact contact. */
+    site(target) { return { x: target.x, z: target.z, yaw: variant * 2.13 }; },
     /** Drop every instance now (vfx.clear() calls this via mesh.userData.vfxReset). */
     reset() { list.length = 0; mesh.count = 0; mesh.visible = false; running = false; f._em = null; },
     add(o) {
@@ -148,19 +231,27 @@ export function rockField(vfx, kind, { glow = '#8dff9e' } = {}) {
       const inst = { x: o.pos.x, y: o.pos.y ?? 0, z: o.pos.z, s: o.scale || [1, 1, 1], yaw: o.yaw ?? vfx.rng.range(0, 6.28), tilt: o.tilt || [0, 0],
         rise: o.rise ?? 0.12, hold: o.hold ?? 1.2, sink: o.sink ?? 0.5, delay: o.delay ?? 0, t: 0, vel: o.vel ? [...o.vel] : null, gravity: o.gravity ?? 0,
         spin: o.spin || [0, 0, 0], rot: [0, 0, 0], onLand: o.onLand, landed: false, groundY: o.groundY ?? (o.pos.y ?? 0), depth: o.sinkDepth ?? (o.scale ? o.scale[1] : 1) * 1.1,
-        update: o.update || null };
+        simBreach: !!o.simBreach, startTick: vfx.game.tick, update: o.update || null, onBreach: o.onBreach, onCrumble: o.onCrumble, breached: false, fractured: false, crumble: !!o.crumble, bounce: o.bounce || 0, bounces: 0 };
       list.push(inst);
+      if (inst.simBreach) { inst.breached = true; if (inst.onBreach) inst.onBreach(inst); }
       // (re)start the driver; vfx.clear() drops emitters, so a stale `running` must not strand the field frozen
       if (!running || !vfx.emitters.includes(f._em)) { running = true; f._em = vfx.emitter(1e9, (u, dt) => f._tick(dt)); }
       return inst;
     },
     _tick(dt) {
       let n = 0;
+      if (sightlines) sightlines.prepare();
       for (let i = 0; i < list.length; i++) {
         const it = list[i];
-        it.t += dt;
+        if (it.simBreach) it.t = (vfx.game.tick - it.startTick + 1) / 60;
+        else it.t += dt;
         const a = it.t - it.delay;
         if (a < 0) continue;
+        if (!it.breached) { it.breached = true; if (it.onBreach) it.onBreach(it); }
+        if (it.onCrumble && a >= it.rise + it.hold) {
+          if (!it.fractured) { it.fractured = true; it.onCrumble(it); }
+          list.splice(i--, 1); continue;
+        }
         const end = it.rise + it.hold + it.sink;
         if (a > end) { list.splice(i--, 1); continue; }
         let oy = 0, sc = 1;
@@ -168,26 +259,50 @@ export function rockField(vfx, kind, { glow = '#8dff9e' } = {}) {
           it.vel[1] -= it.gravity * dt;
           it.x += it.vel[0] * dt; it.y += it.vel[1] * dt; it.z += it.vel[2] * dt;
           for (let k = 0; k < 3; k++) it.rot[k] += it.spin[k] * dt;
-          if (it.y <= it.groundY && it.vel[1] < 0) { it.landed = true; it.y = it.groundY; it.hold = Math.max(0, a - it.rise) + it.hold; if (it.onLand) try { it.onLand(it); } catch (e) { /* cosmetic */ } }
+          if (it.y <= it.groundY && it.vel[1] < 0) {
+            it.y = it.groundY;
+            if (it.bounce && !it.bounces && it.vel[1] < -1.2) {
+              it.vel[1] *= -it.bounce; it.vel[0] *= 0.5; it.vel[2] *= 0.5; it.bounces++; mesh.userData.magicDebrisStats.bounces++;
+              for (let k = 0; k < 3; k++) it.spin[k] *= 0.45;
+              if (it.onLand) try { it.onLand(it); } catch (e) { /* cosmetic */ }
+            } else {
+              mesh.userData.magicDebrisStats.landings++;
+              it.landed = true; it.hold = Math.max(0, a - it.rise) + 0.24;
+              if (!it.bounces && it.onLand) try { it.onLand(it); } catch (e) { /* cosmetic */ }
+            }
+          }
         } else if (!it.vel) {
           if (a < it.rise) { const k = a / it.rise; oy = -it.depth * (1 - (1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2)); }
         }
         if (it.update) it.update(it, a, dt);
-        if (a > it.rise + it.hold) { const k = (a - it.rise - it.hold) / it.sink; oy -= it.depth * k * k * 0.9; sc = 1 - k * 0.35; }
+        if (a > it.rise + it.hold) {
+          const k = (a - it.rise - it.hold) / it.sink;
+          if (it.crumble) { sc = Math.max(0, 1 - k); it.rot[2] += dt * 0.8; }
+          else { oy -= it.depth * k * k * 0.9; sc = 1 - k * 0.35; }
+        }
         _e.set(it.tilt[0] + it.rot[0], it.yaw + it.rot[1], it.tilt[1] + it.rot[2]);
         _q.setFromEuler(_e);
-        _s.set(it.s[0] * sc, it.s[1] * (it.vel ? sc : 1), it.s[2] * sc);
+        _s.set(it.s[0] * sc, it.s[1] * (it.vel || it.crumble ? sc : 1), it.s[2] * sc);
         _p.set(it.x, it.y + oy, it.z);
-        mesh.setMatrixAt(n++, _m.compose(_p, _q, _s));
+        _m.compose(_p, _q, _s);
+        if (sightlines) {
+          opacity.setX(n, sightlines.opacity(geo, _m));
+          const r = sightlines.protectRect; protectRect.setXYZW(n, r[0], r[1], r[2], r[3]);
+          masks.forEach((attr, k) => { const m = sightlines.masks, j = k * 4; attr.setXYZW(n, m[j], m[j + 1], m[j + 2], m[j + 3]); });
+        }
+        if (basalt) energy.setX(n, Math.exp(-a * 9));
+        mesh.setMatrixAt(n++, _m);
       }
       mesh.count = n; mesh.visible = n > 0;
       mesh.instanceMatrix.needsUpdate = true;
+      if (basalt) energy.needsUpdate = true;
+      if (sightlines) { opacity.needsUpdate = true; protectRect.needsUpdate = true; masks.forEach(attr => { attr.needsUpdate = true; }); }
       if (!list.length) { running = false; return false; }
       return true;
     },
   };
   mesh.userData.vfxReset = () => f.reset();
-  per[kind] = f;
+  per[key] = f;
   return f;
 }
 
@@ -201,7 +316,7 @@ export function energyHammer() {
   head.rotateZ(Math.PI / 2); head.rotateX(Math.PI / 16);
   const haft = new THREE.CylinderGeometry(0.2, 0.25, 4.6, 12, 10); haft.translate(0, 3.1, 0);
   const pom = new THREE.OctahedronGeometry(0.42, 1); pom.scale(1, 1.3, 1); pom.translate(0, 5.6, 0);
-  const strip = (g) => { const n = g.toNonIndexed(); for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); return n; };
+  const strip = (g) => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); return n; };
   const geo = mergeGeometries([strip(head), strip(haft), strip(pom)]);
   const material = new THREE.ShaderMaterial({
     uniforms: { uT: { value: 0 }, uA: { value: 0 }, uCol: { value: new THREE.Color('#4a28e0') }, uHot: { value: new THREE.Color('#bfeaff') },

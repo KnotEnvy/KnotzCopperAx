@@ -1,0 +1,70 @@
+{
+ "item": "bonus-camp",
+ "round": 10,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r10/busiest_1p.png",
+   "what": "1P camp hunt, Gorrim vs bot, camp 2, 1600x900; frame 40 of hunt1p_full (450 ms steps, 0-based), picked by eye as busiest from the sheet"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r10/blind/blind.png",
+   "what": "Blind pair: tiles A-C in random order (busiest_1p.png + 2 refs), labels stripped"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r10/busiest_2p.png",
+   "what": "2P camp hunt, Gorrim + Brann vs bots, camp 3, 1600x900; frame 50 of hunt2p_full (450 ms steps, 0-based), picked by eye as busiest"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r10/fire_crop_2x.png",
+   "what": "2x nearest crop of the campfire area (x670-930, y330-600 px) from busiest_1p.png"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r10/tally_2p/tally.png",
+   "what": "Thieves Caught tally card, 2P camp 3, frame 62 of the tally_2p run (450 ms steps), about 4 s after the tally card first appears (frame 53)"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r10/hunt1p_full/sheet.png",
+   "what": "Contact sheet, 1P full camp run, 60 frames at 450 ms (every 5th frame shown, frames 0-55; theft to tally)"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r10/hunt2p_full/sheet.png",
+   "what": "Contact sheet, 2P full camp run, 60 frames at 450 ms (every 5th frame shown, frames 0-55; theft to tally)"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r10/camp_props/bed_r.png",
+   "what": "camp_props.mjs close still 'bed_r' (free camera on the right bedroll), 1P camp 2, 1600x900"
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r10/hunt1p_full/clip.mp4",
+   "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r10/hunt2p_full/clip.mp4",
+   "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r10/hunt1p_step33/clip.mp4",
+   "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r10/hunt2p_step33/clip.mp4",
+   "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+  }
+ ],
+ "probes": [
+  {
+   "name": "camp_fire.mjs (1P camp 2)",
+   "path": "progress/qa/board-c1/bonus-camp-r10/probe_camp_fire_1p/camp_fire.json",
+   "headline": "1P camp 2 over 172 samples: minBand H 2.30 / T 1.45, minGround H 2.62 / T 1.64; overlapPct 0, softPct 0, crossings 0"
+  },
+  {
+   "name": "camp_fire.mjs (2P camp 3)",
+   "path": "progress/qa/board-c1/bonus-camp-r10/probe_camp_fire_2p/camp_fire.json",
+   "headline": "2P camp 3 over 212 samples: minBand H 1.45 / T 1.45, minGround H 1.57 / T 1.58; overlapPct 0, softPct 0, crossings 0"
+  }
+ ],
+ "errors": [],
+ "key": "progress/qa/board-c1/bonus-camp-r10/blind/key.json"
+}

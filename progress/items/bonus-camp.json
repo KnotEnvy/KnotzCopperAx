@@ -3,12 +3,16 @@
   "title": "Pickups + Thieves' Night camp",
   "wave": "B24",
   "status": "critic",
-  "iter": 8,
-  "score": 7,
+  "iter": 10,
+  "score": 6.67,
   "verdict": "FAIL",
-  "gap": "The hunt's fights collapse onto the campfire at frame centre: in the busiest 1P still (busy_4) Gorrim and a thief are buried inside the flame billboard, tripod, black cauldron and burst flare - neither fighter nor the kick reads. Keep thieves' run ellipse and hero engagement out of the fire footprint (no-go radius ~1.2 m around the fire, route the ellipse in front/behind with a z gap) and fade/soften the fire flare+cauldron when an actor overlaps it",
-  "note": "r8: designed magic pots (glazed clay flask, rune, wax seal, gem charm) + roast haunch pickups; pop/flip/squash/hover rig; loot_fx; camp/stage verified 0 errors",
+  "gap": "Board r10 (Opus 6.83 / Astra 6.83 / Argon 6.67): fire overlap FIXED (0% in 1P and 2P), the new layered campfire praised, tally clear. Remaining primitives: zero-thickness black wedge tents (largest set pieces), bedrolls as rigid slabs on paper-thin rectangles with streaky/barcode texture, box woodpile; kicks spray dark square rock chips over the fire; oversized pot props on a bedroll; the tally's 'Thieves caught' row sits in the 2P column only.",
+  "note": "r10: fire is a screen-footprint wall (overlap 0%, fade 0%), per-side thief loops; authored camp (atlas-textured rocks/logs/bedrolls/cauldron, 4 conifer species, soft layered fire), thieves-caught tally row; +1.3 ms ≈1650 Ti",
   "shots": [
+    "progress/qa/board-c1/bonus-camp-r10/busiest_1p.png",
+    "progress/shots/bonus-camp/r10/busiest_2p.png",
+    "progress/qa/board-c1/bonus-camp-r9/busiest_2p.png",
+    "progress/shots/bonus-camp/r9/hunt1p/frame_0030.png",
     "progress/compare/bonus-camp-r8c/camp_2p/busy_2.png",
     "progress/shots/bonus-camp/r8/stage/close_pots.png",
     "progress/tmp/bonus-camp-c7/p2/hunt_2.png",
@@ -41,6 +45,9 @@
     "progress/shots/bonus-camp/r1/sheet.png"
   ],
   "clips": [
+    "progress/shots/bonus-camp/r10/hunt2p/clip.mp4",
+    "progress/qa/board-c1/bonus-camp-r9/hunt2p_full/clip.mp4",
+    "progress/shots/bonus-camp/r9/hunt2p/clip.mp4",
     "progress/compare/bonus-camp-r8c/camp_2p/clip.mp4",
     "progress/shots/bonus-camp/r8/camp_1p/clip.mp4",
     "progress/tmp/bonus-camp-c7/p2/clip.mp4",
@@ -49,10 +56,7 @@
     "progress/shots/bonus-camp/r6/clip_2p/clip.mp4",
     "progress/shots/bonus-camp/r6/clip_1p/clip.mp4",
     "progress/tmp/critic-bonus-camp-r5/2p/clip.mp4",
-    "progress/shots/bonus-camp/critic-r5/p2/clip.mp4",
-    "progress/shots/bonus-camp/r5/clip_1p.mp4",
-    "progress/shots/bonus-camp/r5/clip_2p.mp4",
-    "progress/tmp/critic-bonus-camp-r4/burst2p/clip.mp4"
+    "progress/shots/bonus-camp/critic-r5/p2/clip.mp4"
   ],
   "history": [
     {
@@ -126,8 +130,24 @@
       "verdict": "FAIL",
       "gap": "The hunt's fights collapse onto the campfire at frame centre: in the busiest 1P still (busy_4) Gorrim and a thief are buried inside the flame billboard, tripod, black cauldron and burst flare - neither fighter nor the kick reads. Keep thieves' run ellipse and hero engagement out of the fire footprint (no-go radius ~1.2 m around the fire, route the ellipse in front/behind with a z gap) and fade/soften the fire flare+cauldron when an actor overlaps it",
       "shot": "progress/compare/bonus-camp-r8c/camp_2p/busy_2.png"
+    },
+    {
+      "t": "2026-10-20T20:24:41.937Z",
+      "iter": 9,
+      "score": 6.67,
+      "verdict": "FAIL",
+      "gap": "Board (Opus 6.33 / Astra 6.67 / Argon 6.33): the mechanic, pop-ups and tally work well, but (1) fighters still overlap the fire ON SCREEN — the 1.2 m ground circle doesn't cover the tall flame/tripod when actors pass behind it in depth (fade active 50% of the hunt); exclude the fire's screen footprint (depth ellipse ~2.5 m behind / 1.5 m in front, or route the hunt to the left/right thirds); (2) the camp is primitive geometry — flat cone fire core and hard flame cards, stacked-cone pines, box/cylinder bedrolls and logs, smooth sphere rocks and cauldron.",
+      "shot": "progress/qa/board-c1/bonus-camp-r9/busiest_2p.png"
+    },
+    {
+      "t": "2026-10-20T21:44:37.032Z",
+      "iter": 10,
+      "score": 6.67,
+      "verdict": "FAIL",
+      "gap": "Board r10 (Opus 6.83 / Astra 6.83 / Argon 6.67): fire overlap FIXED (0% in 1P and 2P), the new layered campfire praised, tally clear. Remaining primitives: zero-thickness black wedge tents (largest set pieces), bedrolls as rigid slabs on paper-thin rectangles with streaky/barcode texture, box woodpile; kicks spray dark square rock chips over the fire; oversized pot props on a bedroll; the tally's 'Thieves caught' row sits in the 2P column only.",
+      "shot": "progress/qa/board-c1/bonus-camp-r10/busiest_1p.png"
     }
   ],
   "created": "2026-09-27T04:40:37.692Z",
-  "updated": "2026-09-30T16:00:03.351Z"
+  "updated": "2026-10-20T21:44:37.032Z"
 }

@@ -38,6 +38,7 @@ export function bossLook(root, { floor = 0.25, liftMax = 1.5, key = 0.72, wrap =
  *  works on top (it scales from the new base). */
 export function bossRim(root, k = 1.4) {
   if (!root) return;
+  root.userData.kcaBossFlash = true; // VFX: compact, bloom-safe hit confirms on group bosses too.
   if (!root.userData.kcaLook) applyCharacterLook(root, { strength: 1 });
   root.traverse((o) => {
     if (!o.isMesh) return;

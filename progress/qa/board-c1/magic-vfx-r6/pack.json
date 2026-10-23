@@ -1,0 +1,65 @@
+{
+ "item": "magic-vfx",
+ "round": 6,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r6/boss-fight/hold.png",
+   "what": "Brann's EARTH MAGIC (T2 cast, tools/scenarios/earth_magic.mjs with EARTH_BOSS=1 EARTH_GUARD=1) in stage 2 Shellback Crossing, screen 3, Hollow Knight Captains boss fight: hold still at the peak-column sample (sample 22 of 0-47, tick 757). Six magic columns are on screen; three are fully opaque and three are masked where fighters stand in front of them. The forced guard stone is added after the sampling loop, so it is not in this still"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r6/crops/boss_column_2x.png",
+   "what": "2x nearest-neighbour crop of the boss hold still, source rect x 735-875, y 225-655 (140x430 px of the 1600x900 frame, output 280x860). The central column in the crop is the one judged; it sits between the left fighter group and the red fighter and has no fighter body in front of it. A blue shield edge at the top left, a skeleton hand low down and a red spear at the right edge touch the rect margins but do not cross the column's centre"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r6/cast-clip/sheet.png",
+   "what": "Stage-1 normal fight earth magic cast contact sheet from the 60-frame, 33 ms-step clip run (EARTH_CLIP=1, 330 ms unrecorded charge lead-in): every 5th frame shown, 12 tiles"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r6/normal-fight/hold.png",
+   "what": "Brann's earth magic (T2 cast, same scenario, EARTH_BOSS and EARTH_GUARD unset, EARTH_PERF unset) in stage 1 normal combat: hold still at the peak-column sample (sample 23 of 0-47, tick 322). Five magic columns are on screen, all at opacity 1 and unmasked"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r6/normal-fight/crumble.png",
+   "what": "Stage-1 normal fight earth magic crumble still (the scenario's crumble sample) from the same run as normal-fight/hold.png"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r6/blind/blind.png",
+   "what": "Blind pair: three tiles (A, B, C) in random order; one is the in-game boss-fight hold still, two are reference images. Labels stripped; key not opened"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r6/boss-fight/sheet.png",
+   "what": "Stage-2 boss fight earth magic cast contact sheet: 48 frames at 66 ms (every 4th frame shown, 12 tiles) covering eruption, hold and crumble, same run as boss-fight/hold.png"
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r6/cast-clip/clip.mp4",
+   "what": "Stage-1 normal fight earth magic cast: 60 frames at 33 ms (1.95 s between first and last timestamps), after 330 ms of unrecorded charge lead-in. Clipcheck: freeze 0, spike 0, flash 0, blank 0"
+  }
+ ],
+ "probes": [
+  {
+   "name": "earth summary (boss and normal)",
+   "path": "progress/qa/board-c1/magic-vfx-r6/probes/earth-summary.json",
+   "headline": "Boss peak sample 22 (tick 757): 6 columns, 3 at opacity >= 0.9, 3 masked below 0.9. Boss magicOcc is 0 in all 48 samples (max 0, mean 0). Boss visibility min 0.71, max 1. Normal peak sample 23 (tick 322): 5 columns, all at opacity 1"
+  },
+  {
+   "name": "boss run raw",
+   "path": "progress/qa/board-c1/magic-vfx-r6/boss-fight/earth.json",
+   "headline": "Raw per-sample scenario JSON for the boss run (rock counts, per-instance opacity, boss dominance probe)"
+  },
+  {
+   "name": "normal run raw",
+   "path": "progress/qa/board-c1/magic-vfx-r6/normal-fight/earth.json",
+   "headline": "Raw per-sample scenario JSON for the normal run (rock counts and per-instance opacity)"
+  }
+ ],
+ "errors": [
+  "The boss run used EARTH_GUARD=1 as the brief asked. The guard stone is added after the sample loop, so the peak hold and the crop do not include it; its sightline result is only in boss-fight/sightline-guard.png and earth.json, which were not part of this pack",
+  "The column crop was chosen by eye from boss-fight/hold.png. It was not projected from the column world positions (earth.json has bases in world coordinates, not screen rects), so the rect is a judgement, not a probe result",
+  "The normal run used the plain stage-1 command (EARTH_PERF unset, no drs flag). The builder's r6 normal-verified command also set EARTH_PERF=1, which measures the five-column hold; that was not used",
+  "The blind pair's reference images could not be recovered: the r5 pack does not record them and only its key.json names them, which was not opened. Fallback used: refs/modern/torchlight3_3d-magic-circle.jpg and refs/golden-axe/roda_dora-magic-earth-lightning.png. The ours tile is the fresh boss hold still",
+  "Run results: boss, normal and cast captures each report gpu ANGLE (D3D12, NVIDIA GeForce RTX 5070) with 0 page errors, 0 console errors and 0 warnings. The cast clip passed tools/clipcheck.mjs with 0 freezes, spikes, flashes and blanks"
+ ],
+ "key": "progress/qa/board-c1/magic-vfx-r6/blind/key.json"
+}

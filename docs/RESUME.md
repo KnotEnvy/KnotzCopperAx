@@ -1,4 +1,48 @@
-# Resume point (2026-10-20: new machine, tools ported; Wave B24 still mid-pair)
+# Resume point (2026-10-21: Wave C1 stop point — all builders done, boards done, wrap-up not started)
+
+The user asked to stop after this round and take a break. Every Wave C1 builder has finished and every last round has
+been judged by the critic board; no agents are running. **Nothing from Wave C1 is committed yet** (ask the user before
+committing). Wave C1 coordination lives in `docs/notes/_wave-C1.md` (brief + hard resource rules),
+`docs/notes/_board-C1.md` (board protocol + pack lessons), `docs/notes/_coord-C1.md` (cross-team board), and the
+orchestrator's task log `docs/notes/c1_tasks.json` (every result, C2 plans, pre-commit fixes). Board evidence and seat
+verdicts: `progress/qa/board-c1/<item>-r<N>/` (seat-*.json, board.json).
+
+## Wave C1 results (latest board median per item; PASS = 2 of 3 seats + blind parity; no item passed)
+| Item | Latest board | Next (C2 or after the break) |
+|---|---|---|
+| ui-flow | r9 7.5 (r7 got C1's only PASS vote) | map at blind parity; title Serpent Throne is flat clip-art (paint a textured throne); hands overcorrected — bone segments float apart (make them touch, age the surface, lower the forearms); heroes spawn stacked at stage entry |
+| mounts | r12 7.42 (+ r13 cleanup verified) | dragon fire from a new shared authored fire/smoke flipbook library |
+| bosses | r9 7.17 (+ r10 pulse fix) | per-boss idle/weapon-carry clips (silhouettes alike); Cinderwyrm/Wyrm Rider asset pass; key-lit capes |
+| lookdev-stage1 | r8 7.08 | Blender burnt roofs, fire-library flames, sculpted stones, floor dressing, softer shafts |
+| enemies-art-1 | r5 6.67 | straw ash arms read as a white long-sleeve shirt (all 3 seats); vinyl skin; deltoid ball cap; thief cloak |
+| enemies-art-3 | r4 6.67 | viper = hooded jumpsuit from the game cam (hood flare, uniform buttons/belt), doll face, hue-only tiers |
+| bonus-camp | r10 6.67 | tents, bedrolls, debris chips, tally column |
+| enemies-ai | r10 6.58 | co-op bodies merge / attackers on top of heroes; **stage-mode** frame-edge attacks fail (verify in stage mode, not only the showcase); 10 s idle foe; solo flank bias |
+| anim-movesets | r5 6.08 | **Death Stab connects 1–1.3 m short** (all 3 heroes, all 3 seats) — tighten hit volume + forward dive (first fix after the break); close cam loses head at apex; hip drive |
+| stage2-env | r8 6.08 | polygon growth lines, rim foam, village density |
+| hero-seraphine | r6 5.75 (+ r7 face/rim cleanup) | new approach for hero heads/hair (reference-driven sculpt or base mesh, alpha hair cards) |
+| magic-vfx (earth) | r7 5.75 | art-directed rebuild: sculpted basalt, real emitted light, dithered fade, breach flash |
+| vfx-hitfx | r5 4.83 | authored flipbook hit shapes (shared fire library) |
+| perf-1650, chapter1-integration | not boarded | judged in wrap-up (below) |
+
+Also fixed this wave (orchestrator-verified): renderer black frames — NaN pixels smeared by bloom; sources fixed in
+HitFlash (pow base), ShapeFx (normalize) and the stage-5 floor (`floor.js:97`, negative mirror weight); post flash now
+after tonemap; WebGL context-loss pause/restore; boss PostFX pulses clamped; Brann's black HUD portrait (programGuard
+layer-30 hide during the one-shot portrait render — keep `HIDE_MASK` in sync with `src/ui/portraits.js`); tools/capture.mjs
+no longer holds a slot when `browser.close()` hangs.
+
+## After the break, in order
+1. **Pre-commit fixes:** rebuild `hero_seraphine.glb` with `--hair-tris 7100` (31860 > 30000 tris budget); rim fade
+   (`kRimNear`, < 4 m) vs close drama cameras; ogre hurtbox 2.75 m vs visual 3.05 m; Death Stab hit volume (above).
+2. **Wrap-up:** quiet-machine exclusive 5-stage perfbench ×2 by an independent Fable QA seat (verdict for perf-1650 +
+   chapter1-integration; check NaN-guard cost, the 83 ms JS max, passPx, stage-1 cast overdraw, stage-4 lightning,
+   context-loss restore, font-timeout captures, select-screen hand 50k tris); 1P + 2P Chapter 1 playthroughs (Haiku);
+   `node tools/prune-progress.mjs` (dry run, then `--apply`); commit with attribution; progress page; this file; memory.
+3. **User decisions still open:** stage numbering (HUD 1–5 vs map/tally 1–9; DESIGN §10 says 1–9 incl. camps — proposal:
+   1–5 everywhere and update DESIGN); camp 1P hero walled to their side of the fire for the 20 s hunt (keeping the wall
+   unless the user objects).
+4. **Wave C2** themes: shared authored fire/smoke flipbook library; hero heads/hair + stylised hero weapons (Blender);
+   earth spell rebuild; boss silhouettes; stage-1 roofs/stones; enemy-art and AI gaps from the table.
 
 ## Machine port (2026-10-20) — DONE and tested
 The project moved from the Windows GTX 1650 Ti laptop to **WSL2 Ubuntu 24.04 (RTX 5070 12 GB, 20 threads, 31 GB)**.
@@ -27,7 +71,7 @@ FULL ACCESS (Codex agents are sandboxed otherwise and cannot reach :5190 or the 
 | Enemy, Boss & Mount Art (enemy/boss/mount Blender) | Claude Opus 5.5 · high | delegate_task / Agent |
 | Stages & World Look (src/levels/stages, src/render, env Blender) | GPT-6 Astra · high | delegate_task codex, runtimeMode full-access |
 | Magic, VFX & Hit Feel (src/magic, src/vfx) | GPT-6.1 Sol · high | delegate_task codex, runtimeMode full-access |
-| Combat, AI & Bosses gameplay (src/characters, src/combat, src/ai, src/enemies, src/mounts) | Gemini 4 Argon (high) | delegate_task antigravity |
+| Combat, AI & Bosses gameplay (src/characters, src/combat, src/ai, src/enemies, src/mounts) | Claude Opus 5.5 · high (Gemini Argon out of quota since C1) | delegate_task claudeAgent |
 | UI, Flow, Camps & Integration (src/ui, src/game, audio upkeep) | Claude Sonnet 5.5 · high | delegate_task / Agent |
 | Performance & Platform (logged fixes anywhere, tools/) | Claude Opus 5.5 · xhigh | delegate_task / Agent |
 | QA runners (evidence packs, playthroughs, probes) | Claude Haiku 5.5 · medium | delegate_task |
@@ -41,40 +85,12 @@ Calibration (same 6 stills, blind): medians mounts 4.67 · bosses 5.0 · stage 2
 Shared board verdicts to fix first: Varkhul intro banner still on screen at 30 s + boss framed tiny at the edge; stage-2
 shell reads as glossy banded discs + white glare/bloom washing out the left lane; mount fights merge into one silhouette.
 
-## Next (user, 2026-10-20)
-1. ~~Design the new team structure~~ DONE (above).
-2. Then finish B24 and run B25 (below). The old B24 workflow run can't be resumed across machines/sessions; its script is
-   in the migration backup (`/mnt/d/Claude projects migration/_claude-home/projects/D--JavaScript-Games-KnotzCopperAx/
-   c07f7739-7708-4a40-a0f6-27386bfb21df/workflows/scripts/kca-wave-b24-wf_00a1ee36-b1e.js`) — rebuild the remaining steps
-   (perf QA r4, enemies-art-3 critic r2, enemies-art-1 r2 marauder skin re-bake + critic) with Linux paths and :5190.
+**Board seats in practice (Wave C1):** Gemini Argon ran out of quota, so the third family is **Muse Spark 1.3**
+(`providerInstanceId: muse`, reasoningEffort high; reads images from disk; calibrated on ui-flow r5 at the median).
+GPT-6 Astra hit "model at capacity" late in C1, so **GPT-6.1 Sol** took the OpenAI seat on items Sol didn't build.
+Rule: no model judges its own team's item. Seat prompts: `node tools/board/critic_prompt.mjs <item> <round> <seat>
+<extra.txt>` (round context files: docs/notes/board-c1-extras/); median: `node tools/board/board_median.mjs <board dir>`.
+
 
 ---
-
-# Previous resume point (2026-09-30, mid-pair: Wave B24 of B24+B25)
-
-## Operating model (user, 2026-09-30)
-- Builders run on **Sonnet 5.5 at xHigh** (`model:'sonnet', effort:'xhigh'`). Critics and QA run on **Opus 5.5** at medium effort (no `model` set).
-- ~~Run 2 waves, then rest and clean~~ (superseded 2026-10-20: no forced rest; close processes, share tools, prune + commit as needed).
-- Up to **6 concurrent agents** (to be revisited with the new team design). Blender only through `tools/blender-run.mjs` (2 slots). Only the **:5190** dev server. 6 capture browser slots.
-
-## State
-Chapter 1 plays end to end (tag `chapter1-e2e`). By perfbench, the estimated worst-phase GPU time is 9.2–10.8 ms at 1080p High in every stage. Real-time freezes were root-caused and fixed in perf r4: no stall above 183 ms apart from one external 2.6 s gap. That still needs QA confirmation.
-
-## Wave B24 results (stopped after every builder had finished; only two read-only critics were interrupted)
-| Item | Latest | Largest gap / status |
-|---|---|---|
-| perf-1650 | r4 built; QA r4 interrupted | resume re-runs QA r4 |
-| enemies-art-3 | r2 built (proper 2048 release exports for ogre red/silver); critic r2 interrupted | resume re-runs the critic |
-| enemies-art-1 | r2 not started (Blender marauder skin re-bake) | resume runs it after the art-3 critic |
-| mounts | 7.0 | Cinderwyrm blast looks like crumpled translucent paper petals (hard polygon tongues, milky beige interior) |
-| bonus-camp | 7.0 | the hunt's fights pile up on the campfire in the centre of the frame |
-| enemies-ai | 6.67 | co-op still collapses onto one depth row (the row resolver works solo, not with 2 heroes) |
-| bosses | 6.5 | poise works (grounded 0%, was 16–69%); Gorrim's earth-magic monoliths hide the boss for 2 s+ |
-
-Older scores are in the previous table in git history (`git show HEAD~1:docs/RESUME.md`). Passed: foundation-engine, audio.
-
-## How to resume
-1. Start ONE dev server (the app's `dev` preview on :5190).
-2. Finish B24: `Workflow({scriptPath: <session>/workflows/scripts/kca-wave-b24-wf_00a1ee36-b1e.js, resumeFromRunId: "wf_00a1ee36-b1e"})`. Finished agents replay from cache. This re-runs perf QA r4 and the enemies-art-3 critic, then enemies-art-1 r2 (Blender) and its critic.
-3. Then run **B25** (the second wave of the pair). Its fixes come from the table above, plus older items: Seraphine face (Blender), stage 2–5 environments, look-dev atmosphere, Brann, anim, magic, UI.
-4. After B25: rest, then clean (kill processes, prune, commit).
+Older resume points (B24/B25, the machine port plan) are in git history: `git log -p docs/RESUME.md`.

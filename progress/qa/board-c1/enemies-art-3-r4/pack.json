@@ -1,0 +1,62 @@
+{
+ "item": "enemies-art-3",
+ "round": 4,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r4/ingame/stage2_lineup_heads.png",
+   "what": "Stage 2 in-game lineup, fresh capture 2026-10-20 (RTX 5070), URL /?mode=stage&stage=2&p1=brann, Brann (P1) in a stage-2 fight; spawn list viper jade, marauder straw, ogre silver, viper crimson, marauder iron, ogre green, viper dusk, ogre red in two depth rows in front of P1. Top: frame lineup2 (about 1.9 s after spawn), 1600x900 (the crimson viper is hidden behind the silver ogre in this frame). Middle: 2x nearest crop of source x770-1390, y350-590 (vipers). Next: 2x nearest crop of source x950-1530, y250-380 (ogre heads). Bottom: the same frame at 50% size, greyscale transform of the same pixels (not a new render), 800x450."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r4/ingame/stage1/lineup2.png",
+   "what": "Stage 1 in-game lineup, fresh capture 2026-10-20 (RTX 5070), URL /?mode=stage&stage=1&p1=brann, same spawn list and P1 as the stage-2 lineup. Frame lineup2 (about 1.9 s after spawn), 1600x900."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r4/viewer/tiers_colour_grey.png",
+   "what": "Viewer three-quarter rest pose, 800x900 per tile, each with weapon_ogre_hammer. Top row colour captures (viewer grey=0): ogre green, ogre red, ogre silver, left to right. Bottom row the same three with viewer grey=1 (rendered greyscale by the viewer, not a post-transform)."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r4/viper/vipers_colour_grey.png",
+   "what": "Viewer three-quarter rest pose, 700x900 per tile, each with weapon_whip_spear. Top row colour captures (viewer grey=0): viper jade, viper crimson, viper dusk, viper captain, left to right. Bottom row the same four with viewer grey=1 (rendered greyscale by the viewer)."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r4/viper/vipers_side_back_heads.png",
+   "what": "Viewer, 700x900 per tile, each with weapon_whip_spear, colour (grey=0). Top row downscaled to 350x450: side view, viper jade, crimson, dusk, captain, left to right. Second row: back view, same four tiers. Bottom: 2x nearest face crops (source x150-570, y130-750 of the viewer face view) for viper jade (left) and viper captain (right)."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r4/sheets/walk_boss.png",
+   "what": "Showcase sheets, 1800 px wide (downscaled from the 2578 px capture sheets to fit the size cap). Top: what=enemy id=viper tier=jade anim=walk yaw=70, cam default, 600x800 frames, 12 frames at 60 ms steps (contact sheet). Bottom: what=boss id=wyrm_rider scene=fight, 12 frames at 400 ms steps (contact sheet). The captain is seated on the wyrm in most frames."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r4/weapons/weapons_hammer_spear.png",
+   "what": "Viewer front view, 800x900 per tile, weapon solo: left weapon_ogre_hammer, right weapon_whip_spear."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r4/blind/blind.png",
+   "what": "Blind pair, tiles A-C in random order: the stage-2 in-game lineup (lineup2 frame above) plus two reference images. Labels stripped; key.json not opened."
+  }
+ ],
+ "clips": [],
+ "probes": [
+  {
+   "name": "validate-glb",
+   "path": "progress/qa/board-c1/enemies-art-3-r4/probes/validate_summary.json",
+   "headline": "node tools/validate-glb.mjs re-run on enemy_viper_jade/crimson/dusk/captain, enemy_ogre_green/red/silver, weapon_ogre_hammer, weapon_whip_spear: ALL PASS (21 checks each for the 7 enemy GLBs; 6 each for the 2 weapons). The whip-spear blade-along-+Y check passes this round (r3 failed it)."
+  },
+  {
+   "name": "skin-scan",
+   "path": "progress/qa/board-c1/enemies-art-3-r4/probes/skin_scan_summary.json",
+   "headline": "Engine skin scan re-run, 50 clips each: viper jade/crimson/dusk/captain 0 clips with stretch. Ogre green/red/silver (identical numbers): 7 clips with stretch, sum 18, max 4 (r3: 5 clips, sum 19, max 5). Not driven to zero this round. Stage-1 and stage-2 lineup skinCheck both 0. No page errors in any scan."
+  }
+ ],
+ "errors": [
+  "No clips: motion is delivered as contact sheets (r4 notes' commands are not --mp4), so clipcheck was not run.",
+  "walk_boss.png: the two showcase sheets were downscaled to 1800 px wide to stay under the 9 MB image cap; the full-size sheets are kept at sheets/walk_jade/sheet.png and sheets/boss_wyrm_sheet/sheet.png.",
+  "Blind refs: the two reference images were recovered by visual match against the r3 blind composite (r3 blind/key.json was not opened). The reference names are withheld from this pack.",
+  "Stage-2 lineup frame: the Brann hero state reads 'down' in the capture info at the time of the shot (hp 44/48). Recorded as observed; not a page error.",
+  "Stage-2 lineup: the crimson viper is occluded by the silver ogre in the frame, so it appears only partially in the vipers crop.",
+  "Ogre residual stretch remains: 7 of 50 clips with stretch, sum 18, max 4 (same for all three tiers). Recorded as measured; not rerun.",
+  "Pageerrors/consoleErrors: none in any of the 39 report.json files. gpu on all 39: ANGLE (D3D12, NVIDIA GeForce RTX 5070).",
+  "validate-glb: all nine GLBs PASS; no failing run kept or rerun."
+ ],
+ "key": "progress/qa/board-c1/enemies-art-3-r4/blind/key.json"
+}

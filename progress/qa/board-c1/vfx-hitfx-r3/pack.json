@@ -1,0 +1,19 @@
+{
+  "item": "vfx-hitfx",
+  "round": 3,
+  "images": [
+    {"path": "progress/qa/board-c1/vfx-hitfx-r3/hits/contact_eight_motifs.png", "what": "Contact sheet of 8 hit kinds (light, heavy, knockdown, KO, OTG, magic_fire, magic_earth, magic_storm), each at +33 ms after firing in the vfx showcase (what=vfx&id=hits), 1600x900 capture, ground rings on (builder scenario tools/scenarios/vfx.mjs), RTX 5070"},
+    {"path": "progress/qa/board-c1/vfx-hitfx-r3/hits/magic_fire_close_peak_a33ms.png", "what": "magic_fire hit, showcase, +33 ms after firing: 480x480 crop around the victim from the 1600x900 still"},
+    {"path": "progress/qa/board-c1/vfx-hitfx-r3/hits/magic_fire_close_b133ms.png", "what": "magic_fire hit, showcase, +133 ms after firing: same 480x480 crop as the +33 ms still"},
+    {"path": "progress/qa/board-c1/vfx-hitfx-r3/hits/magic_fire_victim_crop2x.png", "what": "magic_fire hit, showcase, +33 ms: 2x nearest-neighbour crop of the victim (280x460 source region)"},
+    {"path": "progress/qa/board-c1/vfx-hitfx-r3/brawl-stage2-hits/hit_06.png", "what": "Stage 2 in-game brawl (stage=2, p1=brann, bot=1), Light attack scenario /tmp/qa-scripts/s2_hits.mjs, frame hit_06 (seventh shot of 14, taken 120 ms after a Light press; a foe on the ground in frame), 1600x900 full frame"},
+    {"path": "progress/qa/board-c1/vfx-hitfx-r3/blind/blind.png", "what": "Blind pair: three tiles (A, B, C) in random order; one is the stage-2 in-game hit still (hit_06), two are reference images. Key not opened"},
+    {"path": "progress/qa/board-c1/vfx-hitfx-r3/brawl-stage1/sheet.png", "what": "Stage 1 in-game brawl (stage=1, p1=brann, bot=1): 60 frames at 33 ms, contact sheet"}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c1/vfx-hitfx-r3/brawl-stage1/clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"}
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json"
+}

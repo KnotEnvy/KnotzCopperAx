@@ -6,10 +6,10 @@ import * as THREE from 'three';
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _ax = new THREE.Vector3();
 const _c = new THREE.Color();
-const KIND = { rock: 0, clod: 1, splinter: 2 };
+const KIND = { rock: 0, clod: 1, splinter: 2, stone: 3 };
 
 function rockGeometry() {
-  const g = new THREE.IcosahedronGeometry(0.5, 0);
+  const g = new THREE.IcosahedronGeometry(0.5, 1);
   const pos = g.attributes.position;
   // Deterministic jitter per unique vertex → chunky faceted chip, flattened a bit.
   const seen = new Map();
@@ -34,9 +34,33 @@ export class DebrisPool {
     this.bounce = new Float32Array(N); this.rest = new Uint8Array(N);
     this.col = new Float32Array(N * 3);
     this.material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, flatShading: true });
+    // Stone surface is opt-in, so metal/wood and other effects retain their original material response.
+    this.material.onBeforeCompile = shader => {
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute float iStone; varying vec3 vStonePos; varying float vStone;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStonePos = position; vStone = iStone;');
+      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vStonePos; varying float vStone;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          if (vStone > 0.5) {
+            vec3 cells = floor(vStonePos * 65.0);
+            float grain = fract(sin(dot(cells,vec3(127.1,311.7,74.7))) * 43758.5453);
+            float band = sin(vStonePos.x * 36.0 + vStonePos.y * 24.0 + sin(vStonePos.z * 21.0) * 1.3);
+            diffuseColor.rgb *= (0.92 + grain * 0.16) * mix(0.9,1.0,smoothstep(-0.92,-0.65,band));
+          }`)
+        .replace('#include <opaque_fragment>', `
+          // Warm mineral fill and a small rim keep shadowed stone facets readable at night.
+          if (vStone > 0.5) {
+            float rim = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.0);
+            outgoingLight = max(outgoingLight, diffuseColor.rgb * vec3(0.38, 0.33, 0.26));
+            outgoingLight += diffuseColor.rgb * vec3(0.12, 0.09, 0.045) * rim;
+          }
+          #include <opaque_fragment>`);
+    };
+    this.material.customProgramCacheKey = () => 'vfxStoneSurface2';
     this.mesh = new THREE.InstancedMesh(rockGeometry(), this.material, N);
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3).setUsage(THREE.DynamicDrawUsage);
+    this.stoneAttribute = new THREE.InstancedBufferAttribute(new Float32Array(N), 1).setUsage(THREE.DynamicDrawUsage);
+    this.mesh.geometry.setAttribute('iStone', this.stoneAttribute);
     this.mesh.count = 0;
     this.mesh.frustumCulled = false;
     this.mesh.castShadow = shadows;
@@ -117,11 +141,13 @@ export class DebrisPool {
       _p.set(this.pos[o], this.pos[o + 1], this.pos[o + 2]);
       _m.compose(_p, _q, _s);
       _m.toArray(M, i * 16);
+      this.stoneAttribute.array[i] = k === 3 ? 1 : 0;
       C[o] = this.col[o]; C[o + 1] = this.col[o + 1]; C[o + 2] = this.col[o + 2];
     }
     this.mesh.count = this.n;
     this.mesh.instanceMatrix.needsUpdate = true;
     this.mesh.instanceColor.needsUpdate = true;
+    this.stoneAttribute.needsUpdate = true;
   }
 
   clear() { this.n = 0; this.mesh.count = 0; }

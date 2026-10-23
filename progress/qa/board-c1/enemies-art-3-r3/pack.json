@@ -1,0 +1,58 @@
+{
+ "item": "enemies-art-3",
+ "round": 3,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r3/ingame/stage2_lineup_heads.png",
+   "what": "Stage 2 in-game lineup, fresh capture 2026-10-20 (RTX 5070), URL /?mode=stage&stage=2&p1=brann, Brann (P1) in a stage-2 fight; spawn list ogre green, ogre red, ogre silver, viper jade, viper crimson, marauder straw, marauder iron in two depth rows in front of P1. Top: frame lineup2 (about 1.9 s after spawn), 1600x900. Bottom: 2x nearest crop of the heads (source x730-1170, y250-440) from the same frame."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r3/blind/blind.png",
+   "what": "Blind pair, tiles A-C in random order: the stage-2 in-game lineup (lineup2 frame above) plus two reference images. Labels stripped; key.json not opened."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r3/ingame/stage1_lineup_heads.png",
+   "what": "Stage 1 in-game lineup, fresh capture 2026-10-20 (RTX 5070), URL /?mode=stage&stage=1&p1=brann, same spawn list and P1 as the stage-2 lineup. Top: frame lineup2 (about 1.9 s after spawn), 1600x900. Bottom: 2x nearest crop of the heads (source x730-1170, y250-440) from the same frame."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r3/crops/stage2_lineup_grey50.png",
+   "what": "Stage-2 in-game lineup frame lineup2 (as above) at 50% size, greyscale transform of the same pixels (not a new render), 800x450."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r3/viewer/tiers_colour_grey.png",
+   "what": "Viewer three-quarter rest pose, 800x900 per tile, each with weapon_ogre_hammer. Top row colour captures (viewer grey=0): ogre green, ogre red, ogre silver, left to right. Bottom row the same three with viewer grey=1 (rendered greyscale by the viewer, not a post-transform)."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r3/sheets/walk_attack_tiers.jpg",
+   "what": "Showcase sheets, what=enemy, cam=game, 900x700 frames. Rows: ogre green, ogre red, ogre silver. Left column anim=walk (8 frames at 110 ms steps; capture.mjs kept frames 0, 2, 4, 6). Right column anim=light_1 (8 frames at 80 ms steps; kept frames 0, 2, 4, 6)."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r3/viper/vipers_colour.png",
+   "what": "Viewer three-quarter rest pose, 700x900 per tile, each with weapon_whip_spear, colour captures: viper jade, viper crimson, viper dusk, viper captain, left to right."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r3/weapons/weapons_hammer_spear.png",
+   "what": "Viewer front view, 800x900 per tile, weapon solo: left weapon_ogre_hammer, right weapon_whip_spear."
+  }
+ ],
+ "clips": [],
+ "probes": [
+  {
+   "name": "validate-glb",
+   "path": "progress/qa/board-c1/enemies-art-3-r3/probes/validate_summary.json",
+   "headline": "node tools/validate-glb.mjs re-run on enemy_ogre_green/red/silver, enemy_viper_jade/crimson/dusk/captain, weapon_ogre_hammer: ALL PASS (21 checks each; hammer 6). weapon_whip_spear: FAILED 1 check (blade along +Y: +Y reach 1.518 m, pommel -0.685 m, length 2.204 m), exit 1, not rerun."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r3/probes/skin_scan_summary.json",
+   "headline": "Engine skin scan (qa/skin_scan.mjs, 50 clips each, re-run): ogre green/red/silver 5 clips with stretch, sum 19, max 5 (taunt); viper jade and captain 0 clips with stretch. Stage-1 lineup skinCheck stretched 0; stage-2 lineup skinCheck not recorded (see errors)."
+  }
+ ],
+ "errors": [
+  "validate-glb weapon_whip_spear.glb: FAILED 'blade along +Y' (exit 1). Kept as-is, not rerun.",
+  "Stage-2 lineup skinCheck line was not recorded: stdout was cut by a tail command and report.json carries no log. Stage-1 skinCheck is recorded (stretched 0).",
+  "qa/scan.sh has a Windows cd path (D:/JavaScript Games/KnotzCopperAx); its capture line was run directly from the project root with the same arguments.",
+  "First walk-sheet attempt failed before any capture ran (sheets/ directory missing); rerun after mkdir.",
+  "Pageerrors/consoleErrors: none in any of the 29 report.json files. gpu on all 29: ANGLE (D3D12, NVIDIA GeForce RTX 5070)."
+ ],
+ "key": "progress/qa/board-c1/enemies-art-3-r3/blind/key.json"
+}

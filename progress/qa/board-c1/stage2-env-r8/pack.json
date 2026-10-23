@@ -1,0 +1,54 @@
+{
+ "item": "stage2-env",
+ "round": 8,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/stage2-env-r8/fight/fight-still.png",
+   "what": "Stage 2 Shellback Crossing, /?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1&screen=1, 1600x900. Frame 45 of the fresh 60-frame step-33 fight clip (warm 6000 ms), same frame index as r7. Bot heroes Brann and Seraphine and enemies on screen. RTX 5070, no page or console errors."
+  },
+  {
+   "path": "progress/qa/board-c1/stage2-env-r8/fight/fight-greyscale.png",
+   "what": "Greyscale copy (sharp .greyscale()) of fight/fight-still.png, same frame 45."
+  },
+  {
+   "path": "progress/qa/board-c1/stage2-env-r8/boss-arena/intro_6.png",
+   "what": "Stage 2 boss arena, /?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1&screen=3, 1600x900. Captured by tools/scenarios/boss_stage.mjs (BOSS_AFTER=2.5,6), this file is 6 s after bossIntro. Hollow Knight Captains and the boss health bar are on screen. Upright faceted blue rock slabs with yellow crack glow stand at the right edge; these appear to be hero earth-magic spires (a hero spell), not stage scenery. RTX 5070, no page or console errors."
+  },
+  {
+   "path": "progress/qa/board-c1/stage2-env-r8/opening/shot.png",
+   "what": "Stage 2 opening, /?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1, 1600x900, warm 4000 ms. RTX 5070, no page or console errors."
+  },
+  {
+   "path": "progress/qa/board-c1/stage2-env-r8/crops/crop-neck-shell-join.png",
+   "what": "2x nearest crop of opening/shot.png, region x 930-1230 y 250-450 (1600x900 space): tortoise neck meeting the shell. Same region as r7."
+  },
+  {
+   "path": "progress/qa/board-c1/stage2-env-r8/crops/crop-front-rim-bottom.png",
+   "what": "2x nearest crop of opening/shot.png, region x 0-800 y 720-900 (1600x900 space): front shell rim along the bottom of the frame. Same region as r7."
+  },
+  {
+   "path": "progress/qa/board-c1/stage2-env-r8/crops/crop-shell-plates.png",
+   "what": "2x nearest crop of fight/fight-still.png (frame 45), region x 560-860 y 620-820 (1600x900 space): deck plates under the fighters. Same region as r7."
+  },
+  {
+   "path": "progress/qa/board-c1/stage2-env-r8/blind/blind.png",
+   "what": "Blind tiles A, B, C: one of them is our fight still, the other two are references. Key in blind/key.json; not opened by the QA runner."
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c1/stage2-env-r8/clip/clip.mp4",
+   "clipcheck": "freeze 0 · spike 2 · flash 0 · blank 0"
+  }
+ ],
+ "probes": [],
+ "errors": [
+  "clipcheck flags two spikes: 1.78 s (frame 54, 3.49x median) and 1.85 s (frame 56, 3.39x median). Flagged by clipcheck only; not inspected beyond the flag. Compare r7, which had four spikes (0.92, 1.78, 1.85, 1.88 s).",
+  "The fight still is clip frame 45 (same frame index as r7), not an independent capture. The clip's full frame PNGs (--keep-frames) and sheet.png are in the clip folder but not in the pack (image limit).",
+  "The crops and greyscale are derived from fresh captures with sharp; they were not independently re-captured. Crop regions are the same as r7.",
+  "The fight clip waited about 2 minutes in the browser-slot queue; all captures ran in the foreground and completed. No captures were re-run.",
+  "The blind-pair composer also wrote blind/key.json; it was not opened.",
+  "No pageErrors or consoleErrors in the opening, boss-arena or clip reports; all three report gpu as the RTX 5070."
+ ],
+ "key": "progress/qa/board-c1/stage2-env-r8/blind/key.json"
+}

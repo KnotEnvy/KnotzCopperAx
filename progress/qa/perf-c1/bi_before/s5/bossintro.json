@@ -1,0 +1,136 @@
+{
+ "stage": 5,
+ "hero": "brann",
+ "boss": "boss_morvane",
+ "cpuCal": 3.5,
+ "kNorm": 3.89,
+ "waitIntroMs": 2561,
+ "prewarm": {
+  "id": "stage5",
+  "actors": 15,
+  "forced": 10,
+  "compileMs": 27665,
+  "frames": 2,
+  "audioMs": 0,
+  "totalMs": 40970,
+  "bake": {
+   "baked": 670,
+   "rigs": 13,
+   "ms": 91,
+   "workMs": 84
+  },
+  "buildMs": 1744,
+  "warmIds": "prop prop thief:blue thief:green marauder:violet marauder:iron marauder:rust viper:dusk skeleton:white skeleton:purple emberdrake ogre:red knight:silver knight:gold boss_morvane",
+  "mountUnpatched": 1,
+  "fadeWarm": 2,
+  "pools": 11,
+  "prepassWarm": 59,
+  "settleMs": 1680,
+  "hud": {
+   "empty": false,
+   "blocks": 3,
+   "tiers": 4,
+   "pots": 6,
+   "on": true
+  },
+  "doneAt": 59183
+ },
+ "errors": [],
+ "windows": [
+  {
+   "name": "reveal10s",
+   "a": 59183,
+   "frames": 587,
+   "worst": 100,
+   "minFps": 48,
+   "p50Fps": 60,
+   "over34": 2,
+   "longtasks": [],
+   "ltMax": 0,
+   "gaps": [
+    {
+     "at": 59426,
+     "rel": 243,
+     "ms": 50,
+     "sim": 0.8,
+     "ren": 2.2,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 62759,
+     "rel": 3576,
+     "ms": 100,
+     "sim": 1.6,
+     "ren": 2.8,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    }
+   ]
+  },
+  {
+   "name": "bossSpawn",
+   "a": 71467,
+   "frames": 147,
+   "worst": 133,
+   "minFps": 46,
+   "p50Fps": 60,
+   "over34": 1,
+   "longtasks": [],
+   "ltMax": 0,
+   "gaps": [
+    {
+     "at": 71675,
+     "rel": 209,
+     "ms": 133,
+     "sim": 0.7,
+     "ren": 3.1,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 2
+    }
+   ]
+  },
+  {
+   "name": "bossIntro",
+   "a": 73027,
+   "frames": 239,
+   "worst": 33,
+   "minFps": 58,
+   "p50Fps": 60,
+   "over34": 0,
+   "longtasks": [],
+   "ltMax": 0,
+   "gaps": []
+  },
+  {
+   "name": "bossAll",
+   "a": 71467,
+   "frames": 446,
+   "worst": 133,
+   "minFps": 46,
+   "p50Fps": 60,
+   "over34": 1,
+   "longtasks": [],
+   "ltMax": 0,
+   "gaps": [
+    {
+     "at": 71675,
+     "rel": 209,
+     "ms": 133,
+     "sim": 0.7,
+     "ren": 3.1,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 2
+    }
+   ]
+  }
+ ]
+}

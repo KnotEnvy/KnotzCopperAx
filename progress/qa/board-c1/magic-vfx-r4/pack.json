@@ -1,0 +1,50 @@
+{
+ "item": "magic-vfx",
+ "round": 4,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r4/boss-fight/hold.png",
+   "what": "Brann's earth magic (T2 cast, tools/scenarios/earth_magic.mjs EARTH_BOSS=1) in stage 2 Shellback Crossing, screen 3, Hollow Knight Captains boss fight: hold still at the sample where the rock columns are fully up (frame 26 of 48, 66 ms steps after the cast)"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r4/boss-fight/sheet.png",
+   "what": "Stage-2 boss fight earth magic cast contact sheet: 48 frames at 66 ms (every 4th frame shown, 12 tiles) covering eruption, hold and crumble, same run as hold.png"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r4/normal-fight/hold.png",
+   "what": "Brann's earth magic (T2 cast, same scenario, EARTH_BOSS unset) in stage 1 normal combat, hold still at the same sample index as the boss run (frame 26 of 48)"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r4/normal-fight/sheet.png",
+   "what": "Stage-1 normal fight earth magic cast contact sheet: 48 frames at 66 ms (every 4th frame shown, 12 tiles) covering eruption, hold and crumble"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r4/crops/pillar_2x.png",
+   "what": "2x nearest-neighbour crop (130x220 source region, x 670-800, y 330-550) of a rock column from the boss-fight hold frame; the stage also has rock props, so this crop is not verified to be an earth-magic column"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r4/blind/blind.png",
+   "what": "Blind pair: three tiles (A, B, C) in random order; one is the in-game boss-fight hold still, two are reference images. Key not opened"
+  }
+ ],
+ "clips": [],
+ "probes": [
+  {
+   "name": "boss occlusion and fades",
+   "path": "progress/qa/board-c1/magic-vfx-r4/probes/boss-earth-summary.json",
+   "headline": "48 samples: magicOcc max 0 (total 0); peak 18 rock columns; 352 sampled instance opacities, min 1.0, none faded; EARTH_GUARD not run"
+  },
+  {
+   "name": "normal fight fades",
+   "path": "progress/qa/board-c1/magic-vfx-r4/probes/normal-earth-summary.json",
+   "headline": "48 samples: peak 16 rock columns; 306 sampled instance opacities, min 1.0, none faded"
+  },
+  {
+   "name": "boss run raw",
+   "path": "progress/qa/board-c1/magic-vfx-r4/boss-fight/earth.json",
+   "headline": "Raw per-sample scenario JSON (rock counts, per-instance opacity, boss dominance probe)"
+  }
+ ],
+ "errors": [],
+ "key": "blind/key.json"
+}

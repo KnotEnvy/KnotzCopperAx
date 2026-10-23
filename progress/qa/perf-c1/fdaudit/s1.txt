@@ -1,0 +1,112 @@
+prewarmReport {"id":"stage1","actors":16,"forced":6,"compileMs":31641,"frames":2,"audioMs":0,"totalMs":47382,"bake":{"baked":665,"rigs":13,"ms":1,"workMs":1},"buildMs":1468,"warmIds":"prop prop thief:blue thief:green cluckhorn marauder:straw marauder:rust marauder:violet marauder:iron boss_brute boss_brute:gor ogre ogre:red ogre:green ogre:silver boss_brute:mog","mountUnpatched":1,"fadeWarm":2,"pools":10,"prepassWarm":5,"settleMs":2129,"hud":{"empty":false,"blocks":3,"tiers":4,"pots":6,"on":true},"doneAt":50469}
+after prewarm + 3000 ms: linked 111, never drawn 39
+  UNDRAWN M_weapon_club …,0,0,0,0,1,0,0,0,0,8421456,8522755,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388624,8522755,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN M_hero_brann …0,0,0,8421456,8522787,srgb,onBeforeCompile() {}|kcaHitFlash1 | (no live owner)
+  UNDRAWN M_weapon_grudgebrand …0,0,0,8388688,8522755,srgb,onBeforeCompile() {}|kcaHitFlash1 | (no live owner)
+  UNDRAWN  …fragment>`);
+    shader.fragmentShader = fs;
+  }|kcaGround | (no live owner)
+  UNDRAWN  …0,1,0,0,0,0,1,0,0,0,0,1024,8520705,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8520705,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …e_fragment>`);
+    shader.fragmentShader = fs;
+  }|kcaWood | (no live owner)
+  UNDRAWN  …e_fragment>`);
+    shader.fragmentShader = fs;
+  }|kcaDaub | (no live owner)
+  UNDRAWN  …fragment>`);
+    shader.fragmentShader = fs;
+  }|kcaThatch | (no live owner)
+  UNDRAWN  …e_fragment>`);
+    shader.fragmentShader = fs;
+  }|kcaBark | (no live owner)
+  UNDRAWN  …e_fragment>`);
+    shader.fragmentShader = fs;
+  }|kcaRock | (no live owner)
+  UNDRAWN  …_fragment>`);
+    shader.fragmentShader = fs;
+  }|kcaGrass | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8389635,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8391681,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8391681,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8391681,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389635,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8522755,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8524801,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8391683,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389635,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388627,8520711,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8391683,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8391683,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389635,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,8388625,8389639,srgb,earth_stone_c1_protected | Mesh:magic_spike/MeshStandardMaterial ; Mesh:magic_column/MeshStandardMaterial
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388625,8520711,srgb,earth_stone_c1_solid | Mesh:magic_boulder/MeshStandardMaterial ; Mesh:magic_fist/MeshStandardMaterial
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8389633,srgb,onBeforeCompile() {} | Mesh:magic_cutin/ShaderMaterial
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388624,8520707,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …0,1,0,0,0,0,1,0,0,0,0,1024,8389633,srgb,onBeforeCompile() {} | LineSegments:debugDraw/LineBasicMaterial
+  UNDRAWN M_hero_brann …456,8522787,srgb,onBeforeCompile() {}|kcaChar4c|kcaHitFlash1 | (no live owner)
+  UNDRAWN M_weapon_grudgebrand …688,8522755,srgb,onBeforeCompile() {}|kcaChar4c|kcaHitFlash1 | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388624,8520707,srgb,onBeforeCompile() {} | (no live owner)
+deleteProgram 0, linkProgram 0 since boss start
+FIRST-DRAWN after boss start: 0
+after boss start + 6 s: linked 111, never drawn 39
+  UNDRAWN M_weapon_club …,0,0,0,0,1,0,0,0,0,8421456,8522755,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388624,8522755,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN M_hero_brann …0,0,0,8421456,8522787,srgb,onBeforeCompile() {}|kcaHitFlash1 | (no live owner)
+  UNDRAWN M_weapon_grudgebrand …0,0,0,8388688,8522755,srgb,onBeforeCompile() {}|kcaHitFlash1 | (no live owner)
+  UNDRAWN  …fragment>`);
+    shader.fragmentShader = fs;
+  }|kcaGround | (no live owner)
+  UNDRAWN  …0,1,0,0,0,0,1,0,0,0,0,1024,8520705,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8520705,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …e_fragment>`);
+    shader.fragmentShader = fs;
+  }|kcaWood | (no live owner)
+  UNDRAWN  …e_fragment>`);
+    shader.fragmentShader = fs;
+  }|kcaDaub | (no live owner)
+  UNDRAWN  …fragment>`);
+    shader.fragmentShader = fs;
+  }|kcaThatch | (no live owner)
+  UNDRAWN  …e_fragment>`);
+    shader.fragmentShader = fs;
+  }|kcaBark | (no live owner)
+  UNDRAWN  …e_fragment>`);
+    shader.fragmentShader = fs;
+  }|kcaRock | (no live owner)
+  UNDRAWN  …_fragment>`);
+    shader.fragmentShader = fs;
+  }|kcaGrass | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8389635,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8391681,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8391681,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8391681,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389635,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8522755,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8524801,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8391683,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389635,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388627,8520711,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8391683,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8391683,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389635,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,8388625,8389639,srgb,earth_stone_c1_protected | Mesh:magic_column/MeshStandardMaterial
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388625,8520711,srgb,earth_stone_c1_solid | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388624,8520707,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …0,1,0,0,0,0,1,0,0,0,0,1024,8389633,srgb,onBeforeCompile() {} | LineSegments:debugDraw/LineBasicMaterial
+  UNDRAWN M_hero_brann …456,8522787,srgb,onBeforeCompile() {}|kcaChar4c|kcaHitFlash1 | (no live owner)
+  UNDRAWN M_weapon_grudgebrand …688,8522755,srgb,onBeforeCompile() {}|kcaChar4c|kcaHitFlash1 | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388624,8520707,srgb,onBeforeCompile() {} | (no live owner)
+no page/console errors

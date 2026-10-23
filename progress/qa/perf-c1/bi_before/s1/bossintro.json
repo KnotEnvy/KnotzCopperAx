@@ -1,0 +1,286 @@
+{
+ "stage": 1,
+ "hero": "brann",
+ "boss": null,
+ "cpuCal": 4,
+ "kNorm": 3.4,
+ "waitIntroMs": 4530,
+ "prewarm": {
+  "id": "stage1",
+  "actors": 16,
+  "forced": 6,
+  "compileMs": 31362,
+  "frames": 2,
+  "audioMs": 0,
+  "totalMs": 45331,
+  "bake": {
+   "baked": 665,
+   "rigs": 13,
+   "ms": 68,
+   "workMs": 67
+  },
+  "buildMs": 1425,
+  "warmIds": "prop prop thief:blue thief:green cluckhorn marauder:straw marauder:rust marauder:violet marauder:iron boss_brute boss_brute:gor boss_brute:mog ogre:red ogre ogre:silver ogre:green",
+  "mountUnpatched": 1,
+  "fadeWarm": 2,
+  "pools": 10,
+  "prepassWarm": 5,
+  "settleMs": 1832,
+  "hud": {
+   "empty": false,
+   "blocks": 3,
+   "tiers": 4,
+   "pots": 6,
+   "on": true
+  },
+  "doneAt": 61358
+ },
+ "errors": [],
+ "windows": [
+  {
+   "name": "reveal10s",
+   "frames": 566,
+   "worst": 200,
+   "minFps": 18,
+   "p50Fps": 60,
+   "over34": 3,
+   "longtasks": [],
+   "ltMax": 0,
+   "gaps": [
+    {
+     "at": 61580,
+     "rel": 222,
+     "ms": 183,
+     "sim": 0.8,
+     "ren": 2.3,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 61863,
+     "rel": 505,
+     "ms": 200,
+     "sim": 0.5,
+     "ren": 1.8,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 66063,
+     "rel": 4705,
+     "ms": 133,
+     "sim": 0.5,
+     "ren": 2.2,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    }
+   ]
+  },
+  {
+   "name": "bossSpawn",
+   "frames": 227,
+   "worst": 100,
+   "minFps": 28,
+   "p50Fps": 60,
+   "over34": 8,
+   "longtasks": [
+    {
+     "rel": 2666,
+     "ms": 98
+    }
+   ],
+   "ltMax": 98,
+   "gaps": [
+    {
+     "at": 75080,
+     "rel": 1291,
+     "ms": 67,
+     "sim": 2.8,
+     "ren": 4.6,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 75163,
+     "rel": 1375,
+     "ms": 67,
+     "sim": 1.8,
+     "ren": 4.6,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 75230,
+     "rel": 1441,
+     "ms": 67,
+     "sim": 1.4,
+     "ren": 3.1,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 75363,
+     "rel": 1575,
+     "ms": 83,
+     "sim": 1.5,
+     "ren": 3.4,
+     "steps": 5,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 76380,
+     "rel": 2591,
+     "ms": 67,
+     "sim": 1.9,
+     "ren": 5.4,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 76546,
+     "rel": 2758,
+     "ms": 100,
+     "sim": 3.1,
+     "ren": 6.5,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    }
+   ]
+  },
+  {
+   "name": "bossIntro",
+   "frames": 219,
+   "worst": 67,
+   "minFps": 50,
+   "p50Fps": 60,
+   "over34": 1,
+   "longtasks": [],
+   "ltMax": 0,
+   "gaps": [
+    {
+     "at": 78429,
+     "rel": 1111,
+     "ms": 67,
+     "sim": 0.5,
+     "ren": 3.4,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    }
+   ]
+  },
+  {
+   "name": "bossAll",
+   "frames": 509,
+   "worst": 100,
+   "minFps": 28,
+   "p50Fps": 60,
+   "over34": 9,
+   "longtasks": [
+    {
+     "rel": 2666,
+     "ms": 98
+    }
+   ],
+   "ltMax": 98,
+   "gaps": [
+    {
+     "at": 75080,
+     "rel": 1291,
+     "ms": 67,
+     "sim": 2.8,
+     "ren": 4.6,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 75163,
+     "rel": 1375,
+     "ms": 67,
+     "sim": 1.8,
+     "ren": 4.6,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 75230,
+     "rel": 1441,
+     "ms": 67,
+     "sim": 1.4,
+     "ren": 3.1,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 75363,
+     "rel": 1575,
+     "ms": 83,
+     "sim": 1.5,
+     "ren": 3.4,
+     "steps": 5,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 76380,
+     "rel": 2591,
+     "ms": 67,
+     "sim": 1.9,
+     "ren": 5.4,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 76546,
+     "rel": 2758,
+     "ms": 100,
+     "sim": 3.1,
+     "ren": 6.5,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 78429,
+     "rel": 4641,
+     "ms": 67,
+     "sim": 0.5,
+     "ren": 3.4,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    }
+   ]
+  }
+ ]
+}

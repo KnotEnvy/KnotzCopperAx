@@ -1,0 +1,163 @@
+{
+ "stage": 3,
+ "hero": "brann",
+ "boss": null,
+ "cpuCal": 3.6,
+ "kNorm": 3.78,
+ "waitIntroMs": 2421,
+ "prewarm": {
+  "id": "stage3",
+  "actors": 22,
+  "forced": 10,
+  "compileMs": 30075,
+  "frames": 2,
+  "audioMs": 0,
+  "totalMs": 44084,
+  "bake": {
+   "baked": 968,
+   "rigs": 19,
+   "ms": 53,
+   "workMs": 52
+  },
+  "buildMs": 1436,
+  "warmIds": "prop prop thief:blue thief:green marauder:rust marauder:straw marauder:violet marauder:iron marauder skeleton skeleton:white skeleton:purple viper:jade viper:crimson viper viper:dusk viper:captain cinderwyrm emberdrake knight:silver knight:red knight:gold",
+  "mountUnpatched": 2,
+  "fadeWarm": 1,
+  "pools": 11,
+  "compileWait": {
+   "ms": 1711,
+   "materials": 116,
+   "left": 0
+  },
+  "prepassWarm": 29,
+  "settleMs": 1471,
+  "hud": {
+   "empty": false,
+   "blocks": 3,
+   "tiers": 4,
+   "pots": 6,
+   "on": true
+  },
+  "doneAt": 59623
+ },
+ "errors": [],
+ "windows": [
+  {
+   "name": "reveal10s",
+   "a": 59623,
+   "frames": 581,
+   "worst": 150,
+   "minFps": 44,
+   "p50Fps": 60,
+   "over34": 4,
+   "longtasks": [],
+   "ltMax": 0,
+   "gaps": [
+    {
+     "at": 59803,
+     "rel": 180,
+     "ms": 50,
+     "sim": 0.5,
+     "ren": 2.2,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 59886,
+     "rel": 263,
+     "ms": 67,
+     "sim": 0.3,
+     "ren": 1.6,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 62986,
+     "rel": 3363,
+     "ms": 150,
+     "sim": 1.4,
+     "ren": 2.7,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 66169,
+     "rel": 6546,
+     "ms": 50,
+     "sim": 0.6,
+     "ren": 2.8,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    }
+   ]
+  },
+  {
+   "name": "bossSpawn",
+   "a": 71870,
+   "frames": 140,
+   "worst": 50,
+   "minFps": 52,
+   "p50Fps": 60,
+   "over34": 1,
+   "longtasks": [],
+   "ltMax": 0,
+   "gaps": [
+    {
+     "at": 71985,
+     "rel": 116,
+     "ms": 50,
+     "sim": 1.2,
+     "ren": 2.6,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    }
+   ]
+  },
+  {
+   "name": "bossIntro",
+   "a": 73291,
+   "frames": 238,
+   "worst": 33,
+   "minFps": 58,
+   "p50Fps": 60,
+   "over34": 0,
+   "longtasks": [],
+   "ltMax": 0,
+   "gaps": []
+  },
+  {
+   "name": "bossAll",
+   "a": 71870,
+   "frames": 438,
+   "worst": 50,
+   "minFps": 52,
+   "p50Fps": 60,
+   "over34": 1,
+   "longtasks": [],
+   "ltMax": 0,
+   "gaps": [
+    {
+     "at": 71985,
+     "rel": 116,
+     "ms": 50,
+     "sim": 1.2,
+     "ren": 2.6,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    }
+   ]
+  }
+ ]
+}

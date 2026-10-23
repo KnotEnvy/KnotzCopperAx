@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import * as M from '../../../render/materials.js';
 import { smooth, fbm2 } from './geo.js';
+import { groundFirelight } from './firelight.js';
+import { roadDetail } from './roadDetail.js';
 
 export const ROAD = { z: 0.1, halfWidth: 1.95 };
 
@@ -19,7 +21,7 @@ export function terrainH(x, z) {
   return front * (0.5 + fbm2(x * 0.08, z * 0.1, 5, 3) * 0.9);
 }
 
-export function buildTerrain(ctx) {
+export function buildTerrain(ctx, huts = []) {
   const x0 = -70, x1 = 160, z0 = -120, z1 = 18;
   const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, 230, 120);
   g.rotateX(-Math.PI / 2);
@@ -34,11 +36,13 @@ export function buildTerrain(ctx) {
   g.computeVertexNormals();
   const mat = M.ground({
     road: { z: ROAD.z, halfWidth: ROAD.halfWidth, soft: 0.5, rut: 0.78 },
-    // r3: a further ~15% darker so every lit fighter clears 3:1; breakup (crowns/drifts/debris) in the ground shader.
-    // r2 value re-key: cool ash grey-violet belt, ~30% darker than r1, so lit combatants separate from the ground.
+    // Cool charred albedo remains under the r6 baked firelight/ash reflection.
+    // Lower bump avoids the old repeated fine ridges sparkling at game distance.
     roadColor: '#4a4751', rutColor: '#23212a', field: '#322f33', field2: '#3b3836', verge: '#5a5450', burnt: '#151318',
-    puddles: 0.8, burn: 1, embers: 1, emberIntensity: 3.2,
+    puddles: 0.65, burn: 1, embers: 1, emberIntensity: 3.2, bump: 0.28,
   });
+  roadDetail(mat);
+  groundFirelight(mat, huts);
   const mesh = new THREE.Mesh(g, mat);
   mesh.receiveShadow = true;
   mesh.name = 'terrain';

@@ -1,0 +1,28 @@
+You are the Heroes & Animation team (Claude Fable 5.1, high) on KnotzCopperAx — weapons builder. New item: hero-weapons, iter 1.
+Read /home/knotz2/code/KnotzCopperAx/docs/notes/_wave-C2.md FIRST (shared brief, hard resource rules, reference-image
+rules, final JSON format) and follow it exactly. Then read docs/refs/README.md and LOOK at every reference image listed
+below before you plan. The previous critic board's verdicts are in progress/items/<item>.json ("gap") and the latest
+section of docs/notes/<item>.md; the board evidence is under progress/qa/board-c1/<item>-r<N>/ (seat-*.json).
+The board judges you blind from the game camera first, then close-ups; PASS needs 2 of 3 seats ≥ 8 + blind parity
+with shipped games. Plateaued approaches must change — don't polish what the board already called a dead end.
+
+Situation: the hero weapons are realistic-proportioned and read as ~8 px slivers at belt scale (boards in C1). Target:
+  docs/refs/c2/heroes/hero_weapons.png — Grudgebrand (Brann's two-handed greatsword: very broad chunky blade, deep fuller,
+  bold bevels, notched edge, bronze ram-skull guard; KEEP our two-handed grip length — the reference grip is too short),
+  Dawn & Dusk (Seraphine's sabres: gold-bronze sun-disc vs violet-steel crescent-moon), the Copper Ax (Gorrim's double-bit
+  copper greataxe with teal rune knotwork and brass bands — it is the game's title relic, make it iconic).
+Rebuild them in Blender with stylised proportions (≥ 1.6× realistic blade width, ~2× thickness, light bright flats + dark
+bevels so they read at game distance; emissive runes only on the Copper Ax and subtle). Keep the existing weapon contract
+(grip/pivot location, +Y blade axis, attach bones, trail/hit anchors used by src/anim and src/characters; check
+blender/build_weapon_dawn_dusk.py and the weapon_*_report.json files, and `node tools/validate-glb.mjs`). Check the trails
+(anim.blade tip/pommel) still line up with the longer/wider blades. Verify in game: all three heroes idle/attack sheets
+at game camera + select-screen close-up. Note the relic Copper Ax on the stage-5 altar may reuse the model (tell Stages in
+_coord-C2.md, don't edit their files).
+Blender: allowed (2 shared slots; weapon builds are short — release each weapon once at the end).
+Owned: blender/build_weapon_*.py for the hero weapons (NOT whip_spear / ogre_hammer = Enemy Art), public/assets/models/
+weapon_{grudgebrand,dawn,dusk,copper_ax}* (check actual names), weapon defs in src/characters only if anchors change.
+progress: create the item with node tools/progress.mjs --item hero-weapons --status building --iter 1 (check tools/progress.mjs
+--help for creating an item and its title/area), then critic at the end.
+
+Write a "## Wave C2 r1" section in docs/notes/<item>.md (checkpoint after each milestone). Post READY/DONE in docs/notes/_coord-C2.md.
+Do not commit. Kill every process you started. End with the single fenced json block from the shared brief (include refs_used / refs_wanted).

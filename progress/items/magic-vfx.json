@@ -3,12 +3,24 @@
   "title": "Magic spells + VFX",
   "wave": "B",
   "status": "critic",
-  "iter": 3,
-  "score": 7.2,
+  "iter": 7,
+  "score": 5.75,
   "verdict": "FAIL",
-  "gap": "During Gorrim's Thunder Anvil (tier 3) mid-cast telegraph, a large axis-aligned rectangular prism (~1/3 screen wide) with a squiggly white lightning-scribble texture flatly mapped onto its faces appears floating over the caster for a full beat (frame_0024.png in this round's capture) -- it reads exactly as an unstyled bounding-box/placeholder primitive, not a spell shape, and instantly breaks the illusion the r2 emblem-silhouette work was built to fix. Fix: replace the box-primitive 'storm cage' telegraph (src/magic/spells/gorrim.js / SpellKit fx.cloud or bolt bg-mode) with a shaped volumetric cage (vertical bolt lattice on a cylinder/dome, or the same ink-rimmed emblem technique used for the payoff star) so no flat rectangular solid is ever visible.",
-  "note": "r3: Thunder Anvil hammer = lathed storm-cage war-hammer (glass core, ink rim, jagged bolt lattice) + vertical cage bolts; storm-star emblem gets inked facet spokes; Inferno Wave crest = pillar emblems, wash removed; 13-tier sweep 0 errors",
+  "gap": "Board C1 r7 (Astra 6.08 / Muse 5.67 / Opus 5.0), earth spell flat over 4 rounds. C2 different approach: sculpted/textured basalt set, real light (halo, ground pool, rim on fighters), dithered fade instead of rectangular holes, breach flash + debris, screen-filling row; brief shallow world-darken that keeps actors lit.",
+  "note": "C1 r7: 0m same-tick target breach/launch; 3 basalt GLBs, hot-to-amber recessed seams, pooled spill, heavy bouncing crumble. Boss magicOcc0/48,9/9 probes. T2 hold7.21ms; standard8.04ms; 60x33 clip0freeze/flash/blank.",
   "shots": [
+    "progress/shots/magic-vfx/r7/cast-grain/hold.png",
+    "progress/shots/magic-vfx/r6/normal-verified/hold.png",
+    "progress/shots/magic-vfx/r5/storm-final/storm_0045.png",
+    "progress/shots/magic-vfx/r5/boss-final/hold.png",
+    "progress/shots/magic-vfx/r5/boss-final/sheet.png",
+    "progress/shots/magic-vfx/r5/perf-t2/hold.png",
+    "progress/shots/magic-vfx/r5/perf-t2/sheet.png",
+    "progress/qa/board-c1/magic-vfx-r4/boss-fight/hold.png",
+    "progress/shots/magic-vfx/r4/boss-final/hold.png",
+    "progress/shots/magic-vfx/r4/boss-final/sheet.png",
+    "progress/shots/magic-vfx/r4/fight/hold.png",
+    "progress/shots/magic-vfx/r4/fight/sheet.png",
     "progress/shots/magic-vfx/r5/gor_t3c/sheet.png",
     "progress/shots/magic-vfx/r5/sweep/E_fix.png",
     "progress/shots/magic-vfx/r5/sweep/D_gor.png",
@@ -27,6 +39,10 @@
     "progress/shots/magic-vfx/hits1/sheet_a.png"
   ],
   "clips": [
+    "progress/shots/magic-vfx/r7/cast-grain/clip.mp4",
+    "progress/shots/magic-vfx/r6/cast-final/clip.mp4",
+    "progress/shots/magic-vfx/r5/storm-final/clip.mp4",
+    "progress/shots/magic-vfx/r5/storm-anvil/clip.mp4",
     "progress/shots/magic-vfx/r4/phoenix_mp4/clip.mp4",
     "progress/shots/critic/magic-vfx-r2/ser_t6/clip.mp4",
     "progress/shots/magic-vfx/r3/phoenix_mp4/clip.mp4"
@@ -47,8 +63,24 @@
       "verdict": "FAIL",
       "gap": "During Gorrim's Thunder Anvil (tier 3) mid-cast telegraph, a large axis-aligned rectangular prism (~1/3 screen wide) with a squiggly white lightning-scribble texture flatly mapped onto its faces appears floating over the caster for a full beat (frame_0024.png in this round's capture) -- it reads exactly as an unstyled bounding-box/placeholder primitive, not a spell shape, and instantly breaks the illusion the r2 emblem-silhouette work was built to fix. Fix: replace the box-primitive 'storm cage' telegraph (src/magic/spells/gorrim.js / SpellKit fx.cloud or bolt bg-mode) with a shaped volumetric cage (vertical bolt lattice on a cylinder/dome, or the same ink-rimmed emblem technique used for the payoff star) so no flat rectangular solid is ever visible.",
       "shot": "progress/shots/critic/magic-vfx-r2/gor_t3/frame_0024.png"
+    },
+    {
+      "t": "2026-10-20T21:20:52.269Z",
+      "iter": 4,
+      "score": 5,
+      "verdict": "FAIL",
+      "gap": "Board r4, earth spell only (Opus 4.67 / Astra 6.67 / Argon 5.0): the fix over-corrected — pillars now erupt in a rank BEHIND the fighters, so fighters stay clear (0 boss occlusion) but the spell reads as background stage props: dull olive-brown slabs, no emissive fissures, columns never visibly strike a foe, crumble just sinks, debris is flat-shaded polyhedra. Needs columns erupting at/under each target with glowing fissure flash, ground-rupture ring, camera kick, fracture into fragments, and the overlap fade actually exercised to keep fighters readable.",
+      "shot": "progress/qa/board-c1/magic-vfx-r4/boss-fight/hold.png"
+    },
+    {
+      "t": "2026-10-21T04:32:54.167Z",
+      "iter": 7,
+      "score": 5.75,
+      "verdict": "FAIL",
+      "gap": "Board C1 r7 (Astra 6.08 / Muse 5.67 / Opus 5.0), earth spell flat over 4 rounds. C2 different approach: sculpted/textured basalt set, real light (halo, ground pool, rim on fighters), dithered fade instead of rectangular holes, breach flash + debris, screen-filling row; brief shallow world-darken that keeps actors lit.",
+      "shot": "progress/shots/magic-vfx/r7/cast-grain/hold.png"
     }
   ],
   "created": "2026-09-24T12:09:13.068Z",
-  "updated": "2026-09-25T00:19:40.571Z"
+  "updated": "2026-10-21T04:32:54.167Z"
 }

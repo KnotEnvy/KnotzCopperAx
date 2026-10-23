@@ -4,112 +4,98 @@
 // Fire/smoke/glow emitters are pushed into the shared fire kit; `lights` collects candidate spots for the pooled
 // flicker lights. Each hut = 3 draw calls (wood, daub, thatch).
 import * as THREE from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { timber, panel, tube, merge, xform, rngFrom, V3, smooth, fbm2 } from './geo.js';
 
 function thatchSlope(o, rng, side) {
-  // Local hut frame: long axis X, ridge at (u, H, 0), eave toward z = side * (d/2 + ov).
   const { w, d, wallH, rise, ov, gov, hole } = o;
-  const H = wallH + rise;
-  const eaveY = wallH - 0.28, eaveZ = side * (d / 2 + ov);
+  const H = wallH + rise, eaveY = wallH - .28, eaveZ = side * (d / 2 + ov);
   const Dv = V3(0, eaveY - H, eaveZ).normalize();
-  const slopeLen = Math.hypot(eaveY - H, eaveZ);
-  const Nn = V3(0, Math.abs(Dv.z), -side * Dv.y * side * -1).normalize(); // outward (up + toward the eave side)
-  Nn.set(0, Math.abs(Dv.z), side * Math.abs(Dv.y)).normalize();
-  const Lu = w + gov * 2, nu = Math.ceil(Lu / 0.22), nv = Math.ceil(slopeLen / 0.2);
-  const seed = rng.next() * 100;
-  const top = [], bot = [], uvs = [], km = [];
-  const keep = [];
+  const Nn = V3(0, Math.abs(Dv.z), side * Math.abs(Dv.y)).normalize();
+  const slopeLen = Math.hypot(eaveY - H, eaveZ), Lu = w + gov * 2;
+  const nu = Math.ceil(Lu / .16), nv = Math.ceil(slopeLen / .16), seed = rng.next() * 100;
   const holeOn = hole && hole.side === side;
   const holeF = (u, v) => {
     if (!holeOn) return 9;
     const du = (u - hole.u) / hole.ru, dv = (v - hole.v * slopeLen) / hole.rv;
-    return Math.sqrt(du * du + dv * dv) + (fbm2(u * 1.3 + seed, v * 1.3, 4, 3) - 0.5) * 0.7;
+    const rag = (fbm2(u * 2.2 + seed, v * 2.1, 4, 3) - .5) * .4;
+    const main = Math.hypot(du, dv) + rag;
+    // A narrow collapsed run reaches the eave; the roof no longer ends in one
+    // uninterrupted rectangular skirt below a round cookie-cutter opening.
+    const notch = Math.max(Math.abs(u - hole.u - .22 * Math.sin(v * 2.7)) / .44,
+      (hole.v * slopeLen + .35 - v) / .4 + 1) + rag;
+    return Math.min(main, notch);
   };
-  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
-    const u = -Lu / 2 + (i / nu) * Lu;
-    const vMax = slopeLen + (fbm2(u * 2.2 + seed, side * 3, 2, 2) - 0.5) * 0.34;
-    const v = (j / nv) * vMax;
-    const hf = holeF(u, v);
-    const sag = holeOn ? (1 - smooth(1, 1.9, hf)) * 0.35 : 0;
-    const bulge = (fbm2(u * 1.1 + seed, v * 1.1, 5, 3) - 0.5) * 0.12 + Math.sin((v / slopeLen) * Math.PI) * 0.05 - Math.sin(((u + Lu / 2) / Lu) * Math.PI) * 0.06 * (v / slopeLen);
-    const base = V3(u, H, 0).addScaledVector(Dv, v).addScaledVector(Nn, 0.1 + bulge - sag);
-    const thick = 0.24 - 0.1 * (v / slopeLen);
-    top.push(base); bot.push(base.clone().addScaledVector(Nn, -thick));
-    uvs.push([u, v]);
-    const burnt = holeOn ? 1 - smooth(1.0, 1.75, hf) : 0;
-    const patch = smooth(0.62, 0.78, fbm2(u * 0.5 + seed, v * 0.5, 8, 3)) * o.char;
-    const emb = holeOn ? (1 - smooth(1.0, 1.35, hf)) * smooth(0.8, 1.0, hf) : 0;
-    km.push([Math.min(1, burnt + patch * 0.7), Math.min(1, emb + patch * 0.3), 0, 1]);
+  const make = (u, v) => {
+    const hf = holeF(u,v), sag = holeOn ? (1 - smooth(1,1.7,hf)) * .15 : 0;
+    const bulge = (fbm2(u*1.1+seed,v*1.1,5,3)-.5)*.09;
+    const top = V3(u,H,0).addScaledVector(Dv,v).addScaledVector(Nn,.1+bulge-sag);
+    const patch = smooth(.4,.7,fbm2(u*.5+seed,v*.5,8,3))*o.char;
+    const burnt = holeOn ? 1-smooth(1.02,1.65,hf) : 0;
+    const ember = holeOn ? (1-smooth(1.03,1.32,hf)) * (.4+.6*fbm2(u*7,v*5,29,2)) : 0;
+    const spill = holeOn ? 1-smooth(1.0,2.05,hf) : 0;
+    return { u,v,hf,top,bot:top.clone().addScaledVector(Nn,-(.24-.1*v/slopeLen)),
+      mask:[Math.min(1,burnt+patch),ember,spill,1] };
+  };
+  const rows=[];
+  for(let j=0;j<=nv;j++) for(let i=0;i<=nu;i++) {
+    const u=-Lu/2+i/nu*Lu;
+    const v=j/nv*(slopeLen+(fbm2(u*3.4+seed,side*3,2,2)-.5)*.42);
+    rows.push(make(u,v));
   }
-  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
-    const u = -Lu / 2 + ((i + 0.5) / nu) * Lu, v = ((j + 0.5) / nv) * slopeLen;
-    keep.push(holeF(u, v) > 1.0);
-  }
-  const K = (i, j) => i >= 0 && j >= 0 && i < nu && j < nv && keep[j * nu + i];
-  const id = (i, j) => j * (nu + 1) + i;
-  const mk = (pts, rev) => {
-    const pos = [], uv = [], m = [], idx = [];
-    for (let k = 0; k < pts.length; k++) { pos.push(pts[k].x, pts[k].y, pts[k].z); uv.push(...uvs[k]); m.push(...km[k]); }
-    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
-      if (!K(i, j)) continue;
-      const a = id(i, j), b = id(i + 1, j), c = id(i, j + 1), e = id(i + 1, j + 1);
-      // Winding so the TOP faces outward (+Nn): check once with a cross product sign.
-      if (!rev) idx.push(a, c, b, b, c, e); else idx.push(a, b, c, b, e, c);
+  const pos=[],uv=[],mask=[],rim=[];
+  const vert=(a, bottom=false, cutEdge=false)=>{const p=bottom?a.bot:a.top;pos.push(p.x,p.y,p.z);uv.push(a.u+(cutEdge?1000:0),a.v);mask.push(...a.mask);};
+  const face=(poly,bottom=false)=>{
+    if(poly.length<3)return;
+    for(let k=1;k<poly.length-1;k++){
+      const tri=[poly[0],poly[k],poly[k+1]];
+      const normal=tri[1].top.clone().sub(tri[0].top).cross(tri[2].top.clone().sub(tri[0].top));
+      if((normal.dot(Nn)<0)!==bottom) [tri[1],tri[2]]=[tri[2],tri[1]];
+      for(const a of tri)vert(a,bottom);
     }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    g.setAttribute('kmask', new THREE.Float32BufferAttribute(m, 4));
-    g.setIndex(idx); g.computeVertexNormals();
-    return g;
   };
-  // Decide winding from geometry: normal of (a,c,b) for cell (0,0) must point along +Nn.
-  const t0 = top[id(0, 0)], t1 = top[id(0, 1)], t2 = top[id(1, 0)];
-  const nrm = t1.clone().sub(t0).cross(t2.clone().sub(t0));
-  const flip = nrm.dot(Nn) < 0;
-  const gTop = mk(top, flip), gBot = mk(bot, !flip);
-  // Edge strips wherever a kept cell borders a removed/out-of-range cell (gives the thatch its thickness).
-  const sp = [], su = [], sm = [], si = [];
-  const strip = (pa, pb, qa, qb, ua, ub, ka, kb) => {
-    const base = sp.length / 3;
-    for (const [p, u, k] of [[pa, ua, ka], [pb, ub, kb], [qa, ua, ka], [qb, ub, kb]]) { sp.push(p.x, p.y, p.z); sm.push(...k); su.push(u, 0); }
-    su[su.length - 3] = 0.24; su[su.length - 1] = 0.24;
-    si.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
+  const edge=(a,b)=>{vert(a,false,true);vert(a,true,true);vert(b,false,true);vert(b,false,true);vert(a,true,true);vert(b,true,true);};
+  const cross=(a,b)=>{
+    // Refine the actual irregular contour, rather than leaving square missing cells.
+    let lo=a,hi=b;
+    for(let k=0;k<6;k++) {const mid=make((lo.u+hi.u)/2,(lo.v+hi.v)/2);if((mid.hf>=1)===(lo.hf>=1))lo=mid;else hi=mid;}
+    return make((lo.u+hi.u)/2,(lo.v+hi.v)/2);
   };
-  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
-    if (!K(i, j)) continue;
-    const edges = [[i, j, i + 1, j, 0, -1], [i, j + 1, i + 1, j + 1, 0, 1], [i, j, i, j + 1, -1, 0], [i + 1, j, i + 1, j + 1, 1, 0]];
-    for (const [ai, aj, bi, bj, di, dj] of edges) {
-      if (K(i + di, j + dj)) continue;
-      if (dj === -1 && j === 0) continue; // ridge line is covered by the ridge cap
-      const A = id(ai, aj), B = id(bi, bj);
-      const kA = km[A], kB = km[B];
-      strip(top[A], top[B], bot[A], bot[B], uvs[A][0] + uvs[A][1], uvs[B][0] + uvs[B][1], kA, kB);
+  const clip=tri=>{
+    const poly=[],cut=[];
+    for(let k=0;k<3;k++){
+      const a=tri[k],b=tri[(k+1)%3],A=a.hf>=1,B=b.hf>=1;
+      if(A)poly.push(a);
+      if(A!==B){const c=cross(a,b);poly.push(c);cut.push(c);}
     }
+    face(poly);face(poly,true);
+    if(cut.length===2){edge(cut[0],cut[1]);rim.push(cut[0].top.clone());}
+  };
+  const at=(i,j)=>rows[j*(nu+1)+i];
+  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){
+    const a=at(i,j),b=at(i+1,j),c=at(i,j+1),e=at(i+1,j+1);
+    clip([a,c,b]);clip([b,c,e]);
   }
-  const gS = new THREE.BufferGeometry();
-  gS.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
-  gS.setAttribute('uv', new THREE.Float32BufferAttribute(su, 2));
-  gS.setAttribute('kmask', new THREE.Float32BufferAttribute(sm, 4));
-  gS.setIndex(si); gS.computeVertexNormals();
-  // Hole rim points (for flames/embers) in local space.
-  const rim = [];
-  if (holeOn) for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
-    if (!K(i, j)) continue;
-    if ((!K(i, j - 1) && j > 0) || !K(i, j + 1) || !K(i - 1, j) || !K(i + 1, j)) { if (j < nv - 1 && i > 0 && i < nu - 1) rim.push(top[id(i, j)].clone()); }
-  }
-  return { geos: [gTop, gBot, gS], rim, H, slopeLen, Dv, Nn };
+  const outer=(a,b)=>{if(a.hf>=1&&b.hf>=1)edge(a,b);else if((a.hf>=1)!==(b.hf>=1)){const c=cross(a,b);edge(a.hf>=1?a:c,b.hf>=1?b:c);}};
+  for(let i=0;i<nu;i++)outer(at(i,nv),at(i+1,nv));
+  for(let j=0;j<nv;j++){outer(at(0,j),at(0,j+1));outer(at(nu,j),at(nu,j+1));}
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setAttribute('kmask',new THREE.Float32BufferAttribute(mask,4));
+  const roof = mergeVertices(g, 1e-4); g.dispose(); roof.computeVertexNormals();
+  return {geos:[roof],rim,H,slopeLen,Dv,Nn};
 }
 
 export function buildHut(o, rng0) {
   const rng = rngFrom(o.seed ?? 1);
   const w = o.w ?? 5.4, d = o.d ?? 3.9, wallH = o.wallH ?? 2.05, rise = o.rise ?? 2.5, ov = o.ov ?? 0.55, gov = 0.4;
-  const burn = o.burning ?? 1, char = o.char ?? 0.5, gutted = !!o.gutted;
+  const burn = o.burning ?? 1, char = o.char ?? 0.78, gutted = !!o.gutted;
   const H = wallH + rise;
   const wood = [], daub = [], thatch = [];
   const out = { flames: [], smoke: [], glows: [], lights: [], sparks: [] };
   const wm = (base, emb = 0) => (t) => [Math.min(1, base + (rng.next() - 0.5) * 0.2 + t * 0.15), emb, 0, 1];
-  const T = (a, b, r, extra = {}) => wood.push(timber(a, b, { r, r2: r * 0.92, rng, mask: wm(char * 0.8, extra.emb ?? 0), sides: 5, ...extra }));
+  const T = (a, b, r, extra = {}) => wood.push(timber(a, b, { r, r2: r * 0.92, rng, mask: wm(char * 0.8, extra.emb ?? 0), sides: 6, ...extra }));
   // ---- frame
   const hx = w / 2, hz = d / 2;
   const posts = [[-hx, -hz], [hx, -hz], [-hx, hz], [hx, hz], [-w / 6, hz], [w / 6, hz], [-w / 6, -hz], [w / 6, -hz], [-hx, 0], [hx, 0]];
@@ -137,7 +123,7 @@ export function buildHut(o, rng0) {
   if (!gutted) T(V3(-hx - 0.5, H + 0.02, 0), V3(hx + (holeSide > 0 && o.collapse > 0.6 ? 0.2 : 0.5), H + 0.02, 0), 0.1);
   // common rafters (show through the hole)
   if (!gutted) for (let x = -hx + 0.7; x < hx - 0.3; x += 0.75) for (const s of [-1, 1]) {
-    const inHole = o.collapse > 0 && s === 1 && Math.abs(x - (o.holeU ?? hx * 0.4)) < 0.9;
+    const inHole = o.collapse > 0 && s === 1 && Math.abs(x - (o.holeU ?? hx * 0.4)) < 1.6;
     if (inHole && rng.next() < 0.6) {
       // snapped rafter hanging into the hut
       T(V3(x, H - 0.1, 0.1), V3(x + 0.1, wallH + 0.3, hz * 0.55), 0.05, { broken: 0.15, emb: 1 });
@@ -181,11 +167,21 @@ export function buildHut(o, rng0) {
   // ---- roof
   let rim = [];
   if (!gutted) {
-    const hole = o.collapse > 0 ? { side: 1, u: o.holeU ?? hx * 0.4, v: o.holeV ?? 0.45, ru: 0.9 + o.collapse * 1.1, rv: 0.55 + o.collapse * 0.7 } : null;
+    const hole = o.collapse > 0 ? { side: 1, u: o.holeU ?? hx * 0.4, v: o.holeV ?? 0.45, ru: 1.0 + o.collapse * 1.25, rv: 0.65 + o.collapse * 0.8 } : null;
     for (const side of [1, -1]) {
       const s = thatchSlope({ w, d, wallH, rise, ov, gov, hole, char }, rng, side);
       thatch.push(...s.geos);
-      if (side === 1) rim = s.rim;
+      if (side === 1) {
+        rim = s.rim;
+        // Split reed ends catch ember light along the torn opening. Merged into
+        // the existing wood mesh; they break the silhouette without alpha layers.
+        const stride = Math.max(1, Math.floor(rim.length / 22));
+        for (let i = 0; i < rim.length; i += stride) {
+          const p = rim[i], end = p.clone().addScaledVector(s.Dv, .10 + rng.next() * .20);
+          end.y -= rng.next() * .07;
+          T(p, end, .012, { r2: .003, sides: 3, seg: 1, broken: .04, mask: () => [.88, .15, 0, 1] });
+        }
+      }
     }
     // ridge cap bundle
     const rp = [], rr = [];
@@ -204,17 +200,19 @@ export function buildHut(o, rng0) {
   // ---- fire emitters (local space; transformed below)
   if (burn > 0) {
     const rimPts = rim.length ? rim : [V3(0, H - 0.4, hz * 0.3)];
-    const nF = gutted ? 3 : Math.round(3 + burn * 5);
+    const nF = gutted ? 3 : Math.round(2 + burn * 4);
     for (let i = 0; i < nF; i++) {
-      const p = rimPts[Math.floor(rng.next() * rimPts.length)];
-      out.flames.push({ p: p.clone().add(V3(0, 0.05, 0.05)), h: (0.9 + rng.next() * 1.2) * (0.6 + burn * 0.5), I: 3 + rng.next() * 2 });
+      const p = rimPts[Math.floor(((i + .25 + rng.next() * .5) / nF) * rimPts.length) % rimPts.length];
+      const h = (.8 + rng.next() * 1.05) * (.6 + burn * .5);
+      out.flames.push({ p: p.clone().add(V3(0, -.09, .035)), h, w: h * (.40 + rng.next() * .28),
+        I: 3 + rng.next() * 2, seed: rng.next(), speed: .7 + rng.next() * .65 });
     }
     if (!gutted) {
       out.flames.push({ p: V3(-0.2, 0, -hz + 0.6), h: 1.4, I: 3.5 }, { p: V3(0.4, 0, -hz + 0.9), h: 1.0, I: 3 });   // inside, seen through the door
       out.glows.push({ p: V3(0, 0.9, hz + 0.1), s: 3.2, c: '#ff5a1a', I: 0.8 });
     }
     const c = rimPts.reduce((a, b) => a.add(b), V3()).multiplyScalar(1 / rimPts.length);
-    out.glows.push({ p: c.clone().add(V3(0, 0.6, 0.2)), s: 4.5 + burn * 2, c: '#ff6a24', I: 0.7 });
+    out.glows.push({ p: c.clone().add(V3(0, 0.6, 0.2)), s: 3.8 + burn, c: '#ff6a24', I: 0.22 });
     out.smoke.push({ p: c.clone().add(V3(0, 0.6, 0)), puffs: gutted ? 6 : 10, rise: gutted ? 7 : 11, size: [1.1, gutted ? 3.8 : 6.0], opacity: gutted ? 0.47 : 0.7, life: 7 });   // perf-1650 r3: was 10/18 puffs (S1 od p95 hot spot)
     out.sparks.push({ p: c.clone(), rate: gutted ? 10 : 22 });
     out.lights.push(c.clone().add(V3(0, 0.3, 1.2)));

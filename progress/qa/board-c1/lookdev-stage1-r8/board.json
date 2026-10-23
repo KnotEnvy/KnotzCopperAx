@@ -1,0 +1,30 @@
+{
+ "seats": [
+  {
+   "seat": "muse",
+   "verdict": "FAIL",
+   "avg": 6.5
+  },
+  {
+   "seat": "opus",
+   "verdict": "FAIL",
+   "avg": 7.08
+  },
+  {
+   "seat": "sol",
+   "verdict": "FAIL",
+   "avg": 7.17
+  }
+ ],
+ "scores": {
+  "craft": 6.5,
+  "lighting_render": 7.5,
+  "readability": 7.5,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7.5,
+  "innovation": 6.5
+ },
+ "avg": 7.08,
+ "passes": 0,
+ "verdict": "FAIL"
+}

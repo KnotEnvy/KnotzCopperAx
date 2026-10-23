@@ -1,0 +1,6 @@
+Read /home/knotz2/code/KnotzCopperAx/docs/notes/_wave-C2.md FIRST (shared brief, hard resource rules, reference-image
+rules, final JSON format) and follow it exactly. Then read docs/refs/README.md and LOOK at every reference image listed
+below before you plan. The previous critic board's verdicts are in progress/items/<item>.json ("gap") and the latest
+section of docs/notes/<item>.md; the board evidence is under progress/qa/board-c1/<item>-r<N>/ (seat-*.json).
+The board judges you blind from the game camera first, then close-ups; PASS needs 2 of 3 seats ≥ 8 + blind parity
+with shipped games. Plateaued approaches must change — don't polish what the board already called a dead end.

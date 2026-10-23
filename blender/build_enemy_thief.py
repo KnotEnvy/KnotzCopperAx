@@ -40,7 +40,7 @@ for _m in (sdf, rig, anatomy, meshutil, preview, gear, hair, pipeline, shaders, 
 import build_enemy_marauder as BM
 importlib.reload(BM)
 
-from lib.sdf import (V, norm, rot, basis, Sculpt, Sphere, Ellipsoid, Capsule, Chain, HalfSpace, Inter, Union, Diff,
+from lib.sdf import (V, norm, rot, basis, Sculpt, Warp, Sphere, Ellipsoid, Capsule, Chain, HalfSpace, Inter, Union, Diff,
                      Bounded, Offset, RoundCone, RoundBox, Torus, Slab, Shell, Displace, SymX)
 from lib.charkit import ray_hit, trace_in
 
@@ -64,8 +64,8 @@ STYLE = dict(brow=0.8, jaw=0.82, scowl=0.35, cheek=1.3, chin=1.35, nose_len=1.15
 MATERIALS = ["skin", "eye", "nail", "brow", "hood", "tunic", "hose", "leather", "leather_dark", "sole", "rope",
              "iron"]
 SACK_MATS = ["sack", "sack_patch", "rope", "pot", "meat", "bone"]
-KINDS = {"hood": "cloth", "tunic": "cloth", "hose": "cloth", "rope": "cloth", "sack": "cloth",
-         "sack_patch": "cloth", "pot": "iron", "meat": "leather", "bone": "nail"}
+KINDS = {"hood": "homespun", "tunic": "burlap", "hose": "cloth", "rope": "cloth", "sack": "burlap",
+         "sack_patch": "burlap", "pot": "iron", "meat": "leather", "bone": "nail"}
 HAND_CUT_T = 0.8
 WRIST_CUT_T = 0.9
 BELT_Z = 0.44
@@ -207,7 +207,10 @@ def hose(S, snap):
 def tunic(S, snap, L):
     t = 0.008
     nk = L["neck"]
-    cuts = [BM.arm_cutter(L, s, t=0.55)[0] for s in ("L", "R")]           # sleeves to mid-upper-arm
+    # sleeves to mid-upper-arm. r3: the arm-plane cutter (sphere r 0.42 round the elbow) also sliced the lower pot
+    # belly on this tiny body -> a bare skin crescent between tunic and skirt. Keep the cut outboard of the torso.
+    cuts = [Inter(BM.arm_cutter(L, s, t=0.55)[0], HalfSpace(V((1 if s == "L" else -1) * 0.125, 0, 0),
+                                                            V(-1 if s == "L" else 1, 0, 0))) for s in ("L", "R")]
     reg = Diff(Inter(Offset(snap, t), HalfSpace(V(0, 0, float(nk[2]) + 0.03), V(0, 0, 1)),
                      HalfSpace(V(0, 0, BELT_Z - 0.03), V(0, 0, -1)), k=0.004), Union(*cuts), k=0.004)
     S.add(Bounded(Displace(reg, 0.0015, 18.0, 2, seed=3), V(-0.4, -0.3, BELT_Z - 0.06), V(0.4, 0.3, 0.82)), 0.0,
@@ -244,15 +247,50 @@ def hood(S, L, H):
     tip = [H(0, 0.03, 0.07), H(0, 0.055, 0.15), H(0.025, 0.075, 0.215), H(0.07, 0.08, 0.25), H(0.115, 0.062,
                                                                                                  0.235)]
     reg = Union(reg, Chain(tip, [0.085 * s, 0.056 * s, 0.034 * s, 0.02 * s, 0.01 * s]), k=0.03)
-    reg = Diff(reg, face, k=0.006)
+    # r5: the opening's outline wanders (cloth edge, not a cut oval) and sags lower on the left
+    face_cut = Displace(Union(face, Ellipsoid(H(0.025, -0.15, -0.075), H.r(0.07, 0.09, 0.08)), k=0.02), 0.0045 * s,
+                        16.0, 2, seed=41)
+    reg = Diff(reg, face_cut, k=0.006)
     lo, hi = V(-0.36, -0.3, 0.45), V(0.36, 0.3, 1.25)
-    S.add(Bounded(Displace(reg, 0.002, 16.0, 3, seed=19), lo, hi), 0.0, mat="hood")
-    rim = Inter(Offset(snap, 0.021), Diff(Offset(face, 0.013), face), head_keep, k=0.002)
-    S.add(Bounded(rim, lo, hi), 0.002, mat="hood")
+    # r5 (board r4: 'the hood is a rigid tube framing the face'): broad cloth undulation on top of the weave noise,
+    # a thinner, irregular rolled edge, and drape folds sculpted in below
+    S.add(Bounded(Displace(Displace(reg, 0.002, 16.0, 3, seed=19), 0.0035, 5.0, 2, seed=23), lo, hi), 0.0, mat="hood")
+    # rolled hem only across the TOP of the opening (folded back over the brow), fading out down the cheeks
+    rim = Inter(Offset(snap, 0.0195), Diff(Offset(face_cut, 0.009), face_cut), head_keep,
+                HalfSpace(H(0, 0, -0.035), V(0, 0, -1)), k=0.012)
+    S.add(Bounded(Displace(rim, 0.0018, 22.0, 2, seed=29), lo, hi), 0.003, mat="hood")
+    hood_folds(S, L, H)
     # patch on the hood side (sewn square)
     p = ray_hit(S, H(0, 0.0, 0.03), V(-0.8, 0.4, 0.5))
     n = S.grad(p[None])[0]
     S.add(RoundBox(p, V(0.022, 0.018, 0.003), basis(n)[:, [1, 2, 0]], r=0.003), 0.002, mat="tunic")
+
+
+def _fold(S, pts, r, pro, mat, k=0.008):
+    """Broad soft cloth fold: a wide tube sunk to show only `pro` of its crown; tapered ends sink away."""
+    anatomy.surf_chain(S, pts, [r * 0.45, r, r * 0.55] if len(pts) == 3 else [r * 0.45, r, r * 0.9, r * 0.45],
+                       depth=r - pro, k=k, mat=mat)
+
+
+def hood_folds(S, L, H):
+    """r5 hood drape: folds sweeping from the face opening back over the skull and down to the nape, a crease over
+    the crown, and the cowl's folds radiating from the neck over the shoulders (back + sides, never the face)."""
+    s = H.s
+    for sx in (1, -1):
+        _fold(S, [H(sx * 0.09, -0.075, 0.02), H(sx * 0.112, -0.01, -0.02), H(sx * 0.1, 0.055, -0.085)],
+              0.014 * s, 0.0035 * s, "hood")
+        _fold(S, [H(sx * 0.085, -0.085, -0.075), H(sx * 0.105, -0.03, -0.125), H(sx * 0.1, 0.025, -0.175)],
+              0.013 * s, 0.0035 * s, "hood")
+        _fold(S, [H(sx * 0.05, -0.07, 0.095), H(sx * 0.07, -0.0, 0.11), H(sx * 0.07, 0.07, 0.07)],
+              0.012 * s, 0.003 * s, "hood")
+    nk = L["neck"]
+    for sx in (1, -1):        # V-folds under the chin, falling from the opening's lower corners into the cowl
+        _fold(S, [H(sx * 0.06, -0.1, -0.13), H(sx * 0.045, -0.105, -0.17), nk + V(sx * 0.03, -0.1, -0.05)],
+              0.012 * s, 0.0035 * s, "hood")
+    for a in (-2.5, -1.75, -1.05, 1.0, 1.7, 2.45, 3.1):
+        d = V(math.sin(a), -math.cos(a), 0)
+        _fold(S, [nk + d * 0.065 + V(0, 0, 0.005), nk + d * 0.1 + V(0, 0, -0.035), nk + d * 0.135 + V(0, 0, -0.07)],
+              0.014, 0.0038, "hood")
 
 
 def rope_belt(S, snap):
@@ -288,14 +326,26 @@ def skirt(kp):
     S = Sculpt(materials=MATERIALS, default_mat="tunic")
     cy = kp["cy"]
     n = 6
+    z_top, z_hem = kp["top_z"], kp["hem_z"]
+
+    def flute(X, Y, Z):
+        """r5 (board r4: 'burlap skirt reads as wood-plank grain'): radial pleats gathered at the belt, opening into
+        soft flutes toward the hem (amplitude 0 -> 9 mm), slightly irregular -- cloth, not barrel staves."""
+        dy = (Y - cy)
+        r = np.sqrt(X * X + dy * dy) + 1e-6
+        ang = np.arctan2(X, -dy)
+        f = np.clip((z_top - Z) / (z_top - z_hem), 0.0, 1.0)
+        amp = 0.009 * f ** 1.3
+        w = amp * np.sin(17.0 * ang + 0.9 * np.sin(3.0 * ang + 1.3) + 0.6 * np.sin(5.0 * ang))
+        return X / r * w, dy / r * w, 0.0 * Z
     for i in range(n):
         a_c = (i + 0.5) / n * 2 * math.pi
         layer = i % 2
-        a_half = math.pi / n * (1.06 if layer else 0.97)
+        a_half = math.pi / n * (1.2 if layer else 1.1)      # r5: panels overlap (slits read as barrel staves)
         hz = kp["hem_z"] - 0.008 * layer
         cone = RoundCone(V(0, cy, kp["top_z"] + 0.04), V(0, cy + 0.008, hz - 0.05), kp["r_top"] - 0.01 + 0.004 * layer,
                          kp["r_hem"] + 0.02 + 0.006 * layer, squash=(kp["squash"], 1.0))
-        sh = Shell(cone, 0.0045)
+        sh = Shell(Warp(cone, flute, pad=0.012), 0.0045)
         d0 = V(math.sin(a_c - a_half), -math.cos(a_c - a_half), 0)
         d1 = V(math.sin(a_c + a_half), -math.cos(a_c + a_half), 0)
         n0 = norm(np.cross(V(0, 0, 1), d0)) * -1.0
@@ -317,15 +367,27 @@ def sack(variant, L, S_body=None):
     S = Sculpt(materials=SACK_MATS, default_mat="sack")
     rng = np.random.RandomState(5 if variant == "blue" else 6)
     c = V(0, 0.27, 0.64)
-    body = Ellipsoid(c, V(0.25, 0.19, 0.29))
-    S.add(Displace(body, 0.006, 7.0, 3, seed=2), 0.0, mat="sack")
-    for i in range(7):                                 # pots/meat pressing through the cloth
-        a = rng.uniform(-2.4, 2.4)
-        z = rng.uniform(0.45, 0.82)
-        d = norm(V(math.sin(a), -math.cos(a) * 0.4 + 0.9, (z - 0.64) * 1.2))
-        p = c + V(d[0] * 0.19, d[1] * 0.13, (z - 0.64))
-        S.add(Sphere(p, rng.uniform(0.07, 0.1)), 0.05, mat="sack")
-    S.add(Ellipsoid(c + V(0, 0.01, -0.2), V(0.21, 0.16, 0.12)), 0.06, mat="sack")      # sagging bottom
+    # r4 (board: 'smooth rigid balloons'): a slumped, HEAVY pear -- narrow gathered top, the load settled into a wide
+    # sagging bottom that bellies out behind, a flattened face where it presses on the thief's back, a squashed base;
+    # contents push angular lumps through the cloth low down; creases radiate from the gathered neck, a sag crease
+    # where the top slumps onto the load, a raised side seam.
+    upper = Ellipsoid(c + V(0, -0.005, 0.13), V(0.16, 0.13, 0.17))
+    lower = Ellipsoid(c + V(0.03, 0.04, -0.11), V(0.28, 0.21, 0.19))      # load slumped low + a little to one side
+    # r5 (board r4: 'long straight recessed channels + a rigid horizontal ledge = moulded shell'): the top melts into
+    # the load (wide blend, no shoulder), the cloth is pulled taut over the contents (bigger, tighter lumps) and sags
+    # between them; folds are RAISED, curved, and run from the gathered neck toward each lump's crown.
+    mass = Inter(Union(upper, lower, k=0.15), HalfSpace(V(0, 0, c[2] - 0.29), V(0, 0, -1)),
+                 HalfSpace(V(0, 0.085, 0), V(0, -1, 0)), k=0.06)
+    S.add(Displace(Displace(mass, 0.007, 6.0, 3, seed=2), 0.006, 2.5, 2, seed=4), 0.0, mat="sack")
+    crowns = []
+    for i in range(6):                                 # pots/meat pressing through the cloth (settled low, behind)
+        a = rng.uniform(-2.2, 2.2)
+        z = rng.uniform(0.42, 0.66)
+        d = norm(V(math.sin(a), abs(math.cos(a)) * 0.6 + 0.5, (z - 0.55) * 0.8))
+        p = c + V(d[0] * 0.21, 0.035 + d[1] * 0.14, z - 0.64)
+        S.add(RoundBox(p, V(0.05, 0.05, 0.045) * rng.uniform(0.95, 1.3), rot(0, 0, math.degrees(a)), r=0.032), 0.032,
+              mat="sack")
+        crowns.append((p, d))
     # gathered neck + rope tie + frill
     top = V(0, 0.29, 0.93)
     S.add(RoundCone(top - V(0, 0, 0.04), top + V(0, 0.01, 0.06), 0.085, 0.05), 0.04, mat="sack")
@@ -351,6 +413,22 @@ def sack(variant, L, S_body=None):
         S.add(Capsule(b0, b1, 0.012), 0.004, mat="bone")
         for sx in (1, -1):
             S.add(Sphere(b1 + V(sx * 0.012, 0.004, 0.006), 0.016), 0.004, mat="bone")
+    # folds: from the gathered neck toward the crown of each content lump (the load pulls the cloth there), curving
+    # over the slump; uneven lengths, all raised + tapered -- no carved channels, no horizontal crease
+    for j, (p, d) in enumerate(crowns):
+        nrm = norm(V(p[0] - top[0], p[1] - top[1], 0))
+        start = top + nrm * 0.085 + V(0, 0, -0.06)
+        mid = (start + p) * 0.5 + V(0, 0, 0.02) + nrm * 0.07
+        end = p + nrm * 0.03 + V(0, 0, 0.01)
+        anatomy.surf_chain(S, [start, mid, end], [0.007, 0.02, 0.009], depth=0.02 - 0.0075, k=0.012, mat="sack")
+    for a in (-0.4, 0.9, 2.6):                         # a few short gather folds dying out on the upper slump
+        dd = V(math.sin(a), math.cos(a) * 0.8, 0)
+        raw = [top + dd * 0.08 + V(0, 0, -0.06), top + dd * 0.13 + V(0, 0, -0.12), top + dd * 0.17 + V(0, 0, -0.17)]
+        anatomy.surf_chain(S, raw, [0.006, 0.012, 0.005], depth=0.012 - 0.004, k=0.01, mat="sack")
+    for sx in (1, -1):
+        raw = np.array([V(sx * 0.3, 0.3, z) for z in np.linspace(0.42, 0.84, 10)])
+        P = S.project(raw, offset=0.001)
+        S.add(Chain(list(P), 0.0035), 0.004, mat="sack")
     # sewn patch on the right side
     pp = ray_hit(S, c, V(-0.9, 0.2, 0.2), r_max=0.5)
     n = S.grad(pp[None])[0]
@@ -374,7 +452,7 @@ def sack(variant, L, S_body=None):
 # face pops out of the dark cowl; mustard tunic ~44%; sack = the big saturated shape: blue ~30% / green ~38% luma,
 # brightest chroma on screen; striped hose cream/umber; sandals mid leather. Rope pale straw ~55%.
 PAL = dict(
-    skin=shaders.srgb(222, 162, 128), skin_warm=shaders.srgb(226, 96, 84), skin_cool=shaders.srgb(150, 110, 104),
+    skin=shaders.srgb(204, 140, 108), skin_warm=shaders.srgb(212, 86, 72), skin_cool=shaders.srgb(140, 102, 96),   # r3: less pale
     lips=shaders.srgb(150, 70, 66), skin_rough=0.6,
     iris=shaders.srgb(120, 170, 60), sclera=shaders.srgb(230, 222, 200),
     brow=shaders.srgb(40, 30, 26), brow_hi=shaders.srgb(90, 70, 60), brow_hi_amt=0.04, brow_rough=0.85,
@@ -383,14 +461,21 @@ PAL = dict(
     hose_b=shaders.srgb(70, 44, 36),
     leather=shaders.srgb(116, 78, 48), leather_worn=shaders.srgb(170, 124, 84),
     leather_dark=shaders.srgb(52, 36, 26), leather_dark_worn=shaders.srgb(100, 72, 52),
-    sole=shaders.srgb(70, 48, 32), rope=shaders.srgb(190, 164, 110), iron=shaders.srgb(90, 90, 96),
+    sole=shaders.srgb(70, 48, 32), rope=shaders.srgb(128, 100, 64),    # r3: darker (pale belt under the belly read as bare midriff)
+    iron=shaders.srgb(90, 90, 96),
     iron_patina=shaders.srgb(96, 58, 40), iron_patina_amt=0.5,
     sack=shaders.srgb(50, 96, 206), sack_patch=shaders.srgb(160, 130, 80),
     pot=shaders.srgb(40, 140, 240), meat=shaders.srgb(150, 70, 36), bone=shaders.srgb(232, 220, 196),
     bone_dark=shaders.srgb(120, 100, 76),
 )
-VAR_PAL = {"blue": dict(sack=shaders.srgb(48, 92, 210), sack_patch=shaders.srgb(170, 136, 80)),
-           "green": dict(sack=shaders.srgb(62, 150, 52), sack_patch=shaders.srgb(150, 110, 70))}
+# r4: blue and green read identical in greyscale -> blue = dark indigo burlap (~22% luma), green = sun-bleached
+# olive-lime burlap (~52%); the patches swap value so each sack keeps a contrast accent.
+# r5 (board r4: S1 torso band blue 15.6 vs green 18.5 -> need >= 8 pts): blue = deep indigo sack + dark umber-ochre
+# tunic, green = bleached lime sack + pale straw tunic.
+VAR_PAL = {"blue": dict(sack=shaders.srgb(26, 40, 104), sack_patch=shaders.srgb(176, 146, 96),
+                        tunic=shaders.srgb(140, 98, 40)),
+           "green": dict(sack=shaders.srgb(156, 192, 78), sack_patch=shaders.srgb(92, 66, 40),
+                         tunic=shaders.srgb(206, 172, 96))}
 
 
 def p_hose(c, pal):
@@ -409,8 +494,26 @@ def p_sack(c, pal, key="sack"):
     """Coarse burlap: dyed, weave noise, darker folds/gathers, dusty light ridges, stitched seam lines."""
     n1 = c.noise(6.0, 3, 88)
     n2 = c.noise(140.0, 1, 89)
-    rgb = np.tile(pal[key], (c.n, 1)) * (0.9 + 0.14 * n1 + 0.06 * n2)[:, None]
-    rgb = shaders.mix(rgb, rgb * 0.42, np.clip(c.cav * 1.1, 0, 1))
+    n3 = c.noise(2.5, 2, 87)
+    rgb = np.tile(pal[key], (c.n, 1)) * (0.86 + 0.22 * n1 + 0.08 * n2)[:, None]
+    # r4: COARSE burlap weave (~7 mm threads, the sack is the biggest cloth on screen) + slubs + stitched side seams
+    P = c.P
+    ang = np.arctan2(P[:, 0], P[:, 1] - 0.27)
+    # weave from anisotropic value noise (warp + weft threads, ~9 mm) -- a sin cross-hatch moired into rings
+    weft = sdf.fbm(P[:, 0] * 0.1, P[:, 1] * 0.1, P[:, 2] * 1.0, 2, 110.0, seed=94)
+    warp = sdf.fbm(P[:, 0] * 1.0, P[:, 1] * 1.0, P[:, 2] * 0.1, 2, 110.0, seed=95)
+    rgb *= (0.9 + 0.11 * weft + 0.11 * warp)[:, None]
+    if key == "sack":
+        seam = 1 - shaders.smooth01(np.abs(np.abs(ang) - math.pi / 2) * 0.24, 0.002, 0.006)
+        stitch = (1 - shaders.smooth01(np.abs(np.abs(np.abs(ang) - math.pi / 2) * 0.24 - 0.009), 0.001, 0.003)) * \
+            shaders.smooth01(np.sin(P[:, 2] * 2 * math.pi / 0.014), -0.1, 0.2)
+        rgb = shaders.mix(rgb, rgb * 0.4, 0.7 * seam)
+        rgb = shaders.mix(rgb, shaders.srgb(150, 120, 80), 0.75 * stitch)
+    rgb = shaders.mix(rgb, np.minimum(rgb * 1.3 + 0.03, 1) * np.array([0.95, 0.92, 0.85]),
+                      0.3 * shaders.smooth01(n3, 0.15, 0.6))
+    low = 1 - shaders.smooth01(P[:, 2], 0.45, 0.85)
+    rgb = shaders.mix(rgb, rgb * np.array([0.6, 0.52, 0.42]), 0.45 * low)
+    rgb = shaders.mix(rgb, rgb * 0.36, np.clip(c.cav * 1.3, 0, 1))
     rgb = shaders.mix(rgb, np.minimum(pal[key] * 1.35 + 0.05, 1), 0.35 * c.ridge)
     return shaders.out(c.n, rgb, np.clip(0.86 + 0.06 * n1, 0.5, 0.95))
 
@@ -510,7 +613,16 @@ def crotch_mask(P):
 
 
 def build(args):
+    global OUT_MODELS, OUT_TEX
     T0 = time.time()
+    report_path = os.path.join(HERE, "out", "thief_report.json")
+    if args.outdir:                       # r4 staging build: models + textures + report go to <outdir> (promote by hand)
+        od = os.path.abspath(args.outdir)
+        OUT_MODELS = os.path.join(od, "models")
+        OUT_TEX = os.path.join(od, "textures")
+        os.makedirs(OUT_MODELS, exist_ok=True)
+        os.makedirs(OUT_TEX, exist_ok=True)
+        report_path = os.path.join(od, "thief_report.json")
     fast = args.fast
     res = 1024 if fast else 2048
     h_body, h_head, h_hand, h_kilt, h_sack = ((0.003, 0.0012, 0.0009, 0.002, 0.002) if fast else
@@ -662,9 +774,9 @@ def build(args):
         bpy.data.objects.remove(body, do_unlink=True)
         report["variants"][v] = rep
         pipeline.log(f"[{v}] DONE {out} ({rep['glb_mb']:.1f} MB, {rep['tris']} tris) {rep['seconds']:.0f}s")
-        pipeline.write_json(os.path.join(HERE, "out", "thief_report.json"), report)
+        pipeline.write_json(report_path, report)
     report["seconds"] = time.time() - T0
-    pipeline.write_json(os.path.join(HERE, "out", "thief_report.json"), report)
+    pipeline.write_json(report_path, report)
     pipeline.log(f"DONE {ASSET} {variants} in {report['seconds']:.0f}s")
 
 
@@ -677,6 +789,7 @@ def parse():
     ap.add_argument("--fast", action="store_true")
     ap.add_argument("--stage", default="all")
     ap.add_argument("--variants", default=None)
+    ap.add_argument("--outdir", default=None)
     ap.add_argument("--device", default="AUTO")
     ap.add_argument("--skin", default="sdf")
     ap.add_argument("--body-tris", type=int, default=7200)

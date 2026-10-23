@@ -13,7 +13,7 @@
 //   env:   { intensity }   exposure: 1.0   background: 'sky' | '#hex'
 //   tonemap: 'agx'|'aces'|'neutral'   grade: { saturation, contrast, vibrance, lift, gamma, gain, wb, shadowTint, highlightTint, split }
 //   bloom: { intensity, threshold, smoothing, radius }   vignette: { offset, darkness }   grain: 0..0.06
-//   character: { rim, intensity, power, floor, base, edge, width, maxNdv, key:{color,intensity,dir}, ambient, ambientIntensity }
+//   character: { rim, intensity, power, floor, base, edge, width, maxNdv, edgeNear, edgeFar, key:{color,intensity,dir}, ambient, ambientIntensity }
 //              (actor-only rim edge + Fresnel + key light; see characterLook.js)
 //   wind: { dir:[x,z], strength, gust }                  (foliage, smoke, flames, particles)
 // }

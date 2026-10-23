@@ -1,27 +1,28 @@
-// Iron Chancellor Varkhul encounter script (stage 4, inner gate). Used by types/boss_varkhul.js.
-//   intro   : stage 4 hooks (env.sp.openInner(), env.storm.strike()) — the portcullis rises, lightning, he strides out
-//             from the inner gate (hook.arena.gateX) swinging the flail, plants it, roars → boss card.
-//   phase 2 : at 60 % he raises the flail and calls his SHIELD WALL: 2 Hollow Knights march in and line up in front of
-//             him; he hangs back and smashes the flail over their heads (the brain's 'wall' mode) until they fall.
-//   flail   : haft GLB (boss_varkhul_flail) + runtime chain (instanced links) + spiked ball GLB (boss_varkhul_ball) on a
-//             verlet pendulum from the haft's head_tip; attacks drive the ball along the move's arc.
+// Iron Chancellor Varkhul — visual attachments (chain-and-spiked-ball flail, tattered cloak) + intro / phaseShift
+// choreography (bosses agent; paired with types/boss_varkhul.js and src/ai/bosses/varkhul.js).
 import * as THREE from 'three';
 import { fxSystem, cape } from './_fx.js';
 import { reportError } from '../../core/log.js';
 
-const envOf = (game) => (game.levels && game.levels.env) || null;
+function envOf(g) {
+  const reg = typeof window !== 'undefined' && window.__KCA && window.__KCA.registry && window.__KCA.registry.stage4;
+  return (g.levels && g.levels.env) || reg || null;
+}
 
-export function flailRig(fx, b) {
-  const game = b.game;
-  const g = new THREE.Group(); g.name = 'boss_flail';
-  const H = b.height;
-  const L = H * 0.36, N = 14;
-  const chainMat = new THREE.MeshStandardMaterial({ color: '#5a5650', metalness: 0.85, roughness: 0.4 });
-  const link = new THREE.TorusGeometry(H * 0.018, H * 0.0055, 5, 10);
-  const links = new THREE.InstancedMesh(link, chainMat, N); links.castShadow = true; links.frustumCulled = false; g.add(links);
+/** Iron chain (12 interlocking instanced links — 5 read as floating dots in the r8 stills) + spiked ball driven by damped verlet from the mace's `head_tip` anchor; attack moves override
+ *  the ball target so smash slams the ground ahead and sweep/spin whip it around a wide arc. */
+function flailRig(fx, b) {
+  const game = b.game, H = b.height;
+  const g = new THREE.Group(); g.name = 'varkhul_flail';
+  const N = 12, L = H * 0.42;
+  const linkMat = new THREE.MeshStandardMaterial({ color: '#26282e', roughness: 0.45, metalness: 0.85 });
+  const linkGeo = new THREE.TorusGeometry(H * 0.02, H * 0.0065, 6, 10);
+  const links = new THREE.InstancedMesh(linkGeo, linkMat, N);
+  links.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  g.add(links);
   const ball = new THREE.Group(); g.add(ball);
   const fallback = () => {
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(H * 0.075, 1), new THREE.MeshStandardMaterial({ color: '#4a4a4e', metalness: 0.9, roughness: 0.35 }));
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(H * 0.085, 1), new THREE.MeshStandardMaterial({ color: '#1c1e24', roughness: 0.4, metalness: 0.88 }));
     for (let i = 0; i < 12; i++) { const s = new THREE.Mesh(new THREE.ConeGeometry(H * 0.018, H * 0.06, 6), m.material); const d = new THREE.Vector3().randomDirection(); s.position.copy(d.clone().multiplyScalar(H * 0.08)); s.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); m.add(s); }
     return m;
   };
@@ -67,11 +68,11 @@ export function varkhulScript() {
   const S = {
     async setup(b, opts = {}) {
       fx = b.fx = fxSystem(b);
-      capeFx = cape(fx, b, { color: '#5a1418', trim: '#c89a48', width: 1.05, length: 0.95, top: 0.8 });
+      capeFx = cape(fx, b, { color: '#8a2a2c', trim: '#d0a450', lining: '#b88a3c', width: 1.05, length: 0.95, top: 0.8 });
       flail = b.flail = flailRig(fx, b);
       b.homeX = b.pos.x;
       const gx = opts.hook && opts.hook.arena && opts.hook.arena.gateX;
-      if (Number.isFinite(gx) && !opts.showcase) { b.pos.x = gx + 1.5; b.gateStart = true; }
+      if (Number.isFinite(gx) && !opts.showcase) { b.pos.x = gx + 1.2; b.homeX = Math.max(b.homeX, gx - 1.6); b.gateStart = true; }
     },
     intro(b, t) {
       const g = b.game, env = envOf(g);
@@ -84,19 +85,19 @@ export function varkhulScript() {
       // stride out from the gate to the fighting spot
       if (!strode) {
         const dx = b.homeX - b.pos.x;
-        if (Math.abs(dx) > 0.2 && t < 200) { b.vel.x = Math.sign(dx) * 1.6; b.setFacing(dx); if (t % 40 === 1) b.play('walk', { fade: 0.2, loop: true }); return false; }
+        if (Math.abs(dx) > 0.25 && t < 80) { b.vel.x = Math.sign(dx) * 2.4; b.setFacing(dx); if (t % 30 === 1) b.play('walk', { fade: 0.2, loop: true }); return false; }
         strode = true; b.vel.x = 0; b.faceToward(b.heroes()[0] || { pos: { x: b.pos.x - 1 } });
-        b.play('flail_spin', { restart: true, fade: 0.15, duration: 1.1 });
+        b.play('flail_spin', { restart: true, fade: 0.15, duration: 1.0 });
         b.introMark = t;
       }
       const k = t - (b.introMark ?? t);
-      if (k === 40) {
+      if (k === 28) {
         b.play('taunt', { restart: true, fade: 0.1 });
         b.announce();
         if (env && env.storm && typeof env.storm.strike === 'function') try { env.storm.strike(); } catch (e) { reportError('stage4.strike', e); }
         if (g.cameraRig && g.cameraRig.shake) g.cameraRig.shake(0.5);
       }
-      if (k >= 110) { if (cam) { cam.release(); cam = null; } return true; }
+      if (k >= 92) { if (cam) { cam.release(); cam = null; } return true; }
       return false;
     },
     phaseShift(b, t) {

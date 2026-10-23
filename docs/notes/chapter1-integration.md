@@ -81,3 +81,24 @@ sections (screens:) of src/levels/stages/stage1..5.js, tools/scenarios/playthrou
 - r11 = final 1P confirm (strand fix + curtain .985).
 - r11 1P (strand fix): COMPLETE deaths 2/3/4/4/5=18, 1 QA credit consumed in S5 (variance vs r9 15). v4: S3 .42, S5 .34 + bossDamage .6, mercy floor .45. r12 = 1P confirm.
 - r12 1P (v4): COMPLETE on standard credits, deaths 1/3/2/3/5=14, 3 continues, 0 QA credits, 0 err/softlock/linger; perf min/avg S1 60/60 S2 35/37 S3 50/57 S4 58/60 S5 45/49. vite 16424 stopped. DONE r2.
+
+# Wave C1 r3 (Performance & Platform, Opus 5.5) — boss appearance + stage reveal stalls
+Critic r2 numbers (S1 boss 1083/2306 ms longtask, S3 1966/1636, reveal min fps 0–6) were taken on the GTX 1650 Ti laptop
+on 2026-09-27, before perf r1–r4. Re-measured here (WSL2 RTX 5070, heavily shared machine) with the arcade entry
+(title → map → stage: prefetch + prewarm) — tools/scenarios/bossintro.mjs (rAF gaps, longtasks, V8 profile of the reveal
+and boss windows, ≈laptop = raw × 13.6 / cpuCal), revealtrace.mjs (RT_SKIA=1: Skia ops inside each GPU raster flush),
+compileprobe.mjs (prewarm shader compile timeline), fdaudit --boss --cast. Evidence progress/qa/perf-c1/.
+- BEFORE, boss (S1–S5): NO main-thread longtask ≥ 100 ms in the spawn → intro window (max 98 ms S1, 60 ms S3; the
+  profile attributes them to waiting on the GPU process, ~10 ms JS); intro window (bossIntro −1 s … +3 s) min fps
+  46–58 (S3 34), worst frame 33–83 ms. Remaining: S5 Morvane's intro builds bosses/_fx.js scaleMat (2 canvas textures
+  on the main thread + upload) → 133 ms frame; an S1 DRS resize (183 ms longtask, setSize 55 ms JS) in the boss window.
+- BEFORE, reveal: two GPU-process raster flushes right as the curtain lifts (S1 160 + 61 + 111 ms; trace: 39
+  StrokeTessellateOps) = the stage card's clip-path wipe re-rasterising the stroked forge SVG tile by tile (card off → 0).
+- FIXES: styles.js stage card wipe = mask-position (UI team informed); prewarm warms boss FX materials (BOSS_WARM fx) and
+  waits for slow compiles without a fixed cap; DRS ignores misses while the GPU is idle.
+- AFTER (bi_after, load 4–8 — before runs were at load 18–164, so realtime deltas mix code + machine): boss spawn worst frame
+  17–67 ms, intro window min fps 48–60, 0 longtasks in every boss window; reveal min fps 28–48, curtain-lift gaps ≤ 67 ms
+  (were 167–200 ms); one intermittent 117–200 ms GPU-process gap at +1.7–3.7 s in S1/S3/S4 (≤ 4 ms JS, 0 programs/textures;
+  not reproduced in an S4 trace). Exclusive bench2: 0 frames ≥ 100 ms in all 5 stages. fdaudit S5 after: 0 late links.
+  Tables: progress/qa/perf-c1/SUMMARY.md. OPEN: laptop re-measure (critic r2's numbers were laptop); 40–60 s prewarm curtain
+  on this box = its serial Mesa d3d12 shader compile.

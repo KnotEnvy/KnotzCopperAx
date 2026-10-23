@@ -1,0 +1,312 @@
+stage 3 boss null · cpuCal 4 ms → ≈laptop ×3.4 (JS-bound) · intro 2456 ms after the jump · prewarm 48161 ms
+
+== reveal10s: frames 410 worst 267 ms (≈laptop 908) minFps 14 p50 60 >34ms 29 longtask max 107 ms [78@1844 94@4426 107@5375 50@6165]
+   gap   167 ms @246 js 2 (sim 0.6 ren 1.6 st 6) ≈laptop js 7 · prog +0 tex +0 geo +0
+   gap   200 ms @579 js 2 (sim 0.4 ren 1.6 st 6) ≈laptop js 7 · prog +0 tex +0 geo +0
+   gap    50 ms @1779 js 5 (sim 1.5 ren 3.1 st 3) ≈laptop js 16 · prog +0 tex +0 geo +0
+   gap    83 ms @1913 js 19 (sim 10.1 ren 9 st 5) ≈laptop js 65 · prog +0 tex +0 geo +0
+   gap   100 ms @2013 js 6 (sim 2.8 ren 3.3 st 6) ≈laptop js 21 · prog +0 tex +0 geo +0
+   gap    67 ms @2113 js 3 (sim 0.6 ren 2.6 st 4) ≈laptop js 11 · prog +0 tex +0 geo +0
+   gap    50 ms @2629 js 3 (sim 0.7 ren 2.2 st 3) ≈laptop js 10 · prog +0 tex +0 geo +0
+   gap    50 ms @4079 js 4 (sim 0.9 ren 2.8 st 3) ≈laptop js 13 · prog +0 tex +0 geo +0
+   gap   100 ms @4512 js 15 (sim 10.4 ren 4.1 st 6) ≈laptop js 49 · prog +0 tex +0 geo +0
+   gap    67 ms @4596 js 5 (sim 1.8 ren 3.5 st 4) ≈laptop js 18 · prog +0 tex +0 geo +0
+   gap    50 ms @4679 js 4 (sim 1.2 ren 2.7 st 3) ≈laptop js 13 · prog +0 tex +0 geo +0
+   gap    50 ms @5112 js 4 (sim 1.7 ren 2.6 st 3) ≈laptop js 15 · prog +0 tex +0 geo +0
+   gap    50 ms @5162 js 12 (sim 1.6 ren 10.3 st 3) ≈laptop js 40 · prog +0 tex +0 geo +0
+   gap   117 ms @5479 js 10 (sim 3.2 ren 6.5 st 6) ≈laptop js 33 · prog +0 tex +0 geo +0
+   gap    67 ms @6062 js 4 (sim 1.3 ren 2.7 st 4) ≈laptop js 14 · prog +0 tex +0 geo +0
+   gap    50 ms @6212 js 7 (sim 1.7 ren 5.6 st 3) ≈laptop js 25 · prog +0 tex +0 geo +0
+   gap    50 ms @6346 js 6 (sim 2.8 ren 3 st 3) ≈laptop js 20 · prog +0 tex +0 geo +0
+   gap   267 ms @6662 js 3 (sim 0.9 ren 2.1 st 6) ≈laptop js 10 · prog +0 tex +0 geo +0
+   gap    67 ms @6846 js 4 (sim 0.8 ren 3.1 st 4) ≈laptop js 13 · prog +0 tex +0 geo +0
+   gap   100 ms @7212 js 3 (sim 1 ren 2.3 st 6) ≈laptop js 11 · prog +0 tex +0 geo +0
+
+== bossSpawn: frames 134 worst 67 ms (≈laptop 228) minFps 38 p50 60 >34ms 2 longtask max 60 ms [60@1239]
+   gap    67 ms @134 js 3 (sim 1.3 ren 1.8 st 4) ≈laptop js 11 · prog +0 tex +0 geo +0
+   gap    50 ms @1284 js 6 (sim 3.6 ren 2.2 st 3) ≈laptop js 20 · prog +0 tex +0 geo +0
+
+== bossIntro: frames 191 worst 83 ms (≈laptop 282) minFps 34 p50 60 >34ms 2 longtask max 0 ms []
+   gap    83 ms @2512 js 6 (sim 2.4 ren 3.4 st 5) ≈laptop js 20 · prog +0 tex +0 geo +0
+   gap    50 ms @3528 js 3 (sim 0.7 ren 2.7 st 1) ≈laptop js 12 · prog +0 tex +0 geo +0
+
+== bossAll: frames 354 worst 100 ms (≈laptop 340) minFps 32 p50 60 >34ms 10 longtask max 60 ms [60@1239]
+   gap    67 ms @134 js 3 (sim 1.3 ren 1.8 st 4) ≈laptop js 11 · prog +0 tex +0 geo +0
+   gap    50 ms @1284 js 6 (sim 3.6 ren 2.2 st 3) ≈laptop js 20 · prog +0 tex +0 geo +0
+   gap    83 ms @3967 js 6 (sim 2.4 ren 3.4 st 5) ≈laptop js 20 · prog +0 tex +0 geo +0
+   gap    50 ms @4984 js 3 (sim 0.7 ren 2.7 st 1) ≈laptop js 12 · prog +0 tex +0 geo +0
+   gap    67 ms @5817 js 3 (sim 0.8 ren 2.1 st 4) ≈laptop js 10 · prog +0 tex +0 geo +0
+   gap    50 ms @5967 js 3 (sim 1 ren 2 st 3) ≈laptop js 10 · prog +0 tex +0 geo +0
+   gap    67 ms @6067 js 4 (sim 1.5 ren 2.3 st 4) ≈laptop js 13 · prog +0 tex +0 geo +0
+   gap    50 ms @7201 js 5 (sim 0.8 ren 3.7 st 3) ≈laptop js 15 · prog +0 tex +0 geo +0
+   gap    67 ms @7301 js 22 (sim 2.2 ren 20 st 4) ≈laptop js 75 · prog +0 tex +0 geo +0
+   gap   100 ms @7401 js 12 (sim 5.2 ren 6.7 st 6) ≈laptop js 40 · prog +0 tex +0 geo +0
+
+-- reveal gap 83 ms @+1913 (js 19 ms): sampled 87.2 ms  SELF:
+         3.2 ms  set deps/three.module-Bj7iJlUn.js:8894
+         0.9 ms  update deps/three.module-Bj7iJlUn.js:44598
+         0.7 ms  (garbage collector) :0
+         0.4 ms  bufferSubData :0
+         0.3 ms  uniformMatrix4fv :0
+         0.3 ms  setValueT1 deps/three.module-Bj7iJlUn.js:45119
+         0.3 ms  setValueV4f deps/three.module-Bj7iJlUn.js:44959
+   INCLUSIVE:
+         6.1 ms  (root) :0
+         5.4 ms  loop src/core/Game.js:197
+         3.2 ms  set deps/three.module-Bj7iJlUn.js:8894
+         3.2 ms  update src/levels/stages/stage3/eagle.js:327
+         3.2 ms  update src/levels/stages/stage3.js:114
+         3.2 ms  update src/levels/LevelDirector.js:257
+         3.2 ms  step src/core/Game.js:146
+         3.2 ms  _advanceReal src/core/Game.js:171
+         2.2 ms  WebGLRenderer.render deps/three.module-Bj7iJlUn.js:51996
+         2.2 ms  render deps/postprocessing.js:1157
+         2.2 ms  render src/render/PostFX.js:216
+         2.2 ms  render src/render/Renderer.js:244
+         2.2 ms  renderFrame src/core/Game.js:158
+         1.3 ms  render deps/postprocessing.js:6171
+         1.3 ms  PostFX.rp.render src/render/PostFX.js:141
+         1.2 ms  update deps/three.module-Bj7iJlUn.js:44598
+         1.2 ms  projectObject deps/three.module-Bj7iJlUn.js:52080
+         1.0 ms  setProgram deps/three.module-Bj7iJlUn.js:52328
+         1.0 ms  WebGLRenderer.renderBufferDirect deps/three.module-Bj7iJlUn.js:51786
+         1.0 ms  renderObject deps/three.module-Bj7iJlUn.js:52210
+         1.0 ms  renderObjects deps/three.module-Bj7iJlUn.js:52200
+         1.0 ms  renderScene deps/three.module-Bj7iJlUn.js:52125
+         0.9 ms  render deps/postprocessing.js:3560
+         0.9 ms  update deps/postprocessing.js:3845
+
+-- boss gap 100 ms @+7401 (js 12 ms): sampled 104.1 ms  SELF:
+         1.5 ms  needsUpdate deps/three.module-Bj7iJlUn.js:42958
+         1.2 ms  update src/levels/stages/stage3/sky.js:176
+         1.1 ms  uniform3f :0
+         0.9 ms  update src/core/World.js:56
+         0.8 ms  updateMatrixWorld deps/three.module-Bj7iJlUn.js:10046
+         0.6 ms  texSubImage2D :0
+         0.5 ms  update src/levels/LevelDirector.js:257
+         0.4 ms  ball src/vfx/effects/mount_fire.js:230
+         0.4 ms  bindTexture :0
+         0.4 ms  render src/core/Game.js:68
+         0.3 ms  update src/levels/stages/stage3/eagle.js:327
+         0.3 ms  projectObject deps/three.module-Bj7iJlUn.js:52080
+   INCLUSIVE:
+        13.7 ms  loop src/core/Game.js:197
+        13.7 ms  (root) :0
+         8.2 ms  renderFrame src/core/Game.js:158
+         6.6 ms  render src/render/PostFX.js:216
+         6.6 ms  render src/render/Renderer.js:244
+         6.3 ms  render deps/postprocessing.js:1157
+         6.0 ms  WebGLRenderer.render deps/three.module-Bj7iJlUn.js:51996
+         5.8 ms  render deps/postprocessing.js:6171
+         5.8 ms  PostFX.rp.render src/render/PostFX.js:141
+         5.1 ms  _advanceReal src/core/Game.js:171
+         4.8 ms  renderObject deps/three.module-Bj7iJlUn.js:52210
+         4.8 ms  renderObjects deps/three.module-Bj7iJlUn.js:52200
+         4.8 ms  renderScene deps/three.module-Bj7iJlUn.js:52125
+         4.6 ms  step src/core/Game.js:146
+         4.5 ms  WebGLRenderer.renderBufferDirect deps/three.module-Bj7iJlUn.js:51786
+         2.2 ms  setProgram deps/three.module-Bj7iJlUn.js:52328
+         2.0 ms  update src/levels/LevelDirector.js:257
+         1.7 ms  update src/core/World.js:56
+         1.7 ms  update src/core/Game.js:66
+         1.6 ms  upload deps/three.module-Bj7iJlUn.js:45414
+         1.5 ms  needsUpdate deps/three.module-Bj7iJlUn.js:42958
+         1.5 ms  setup deps/three.module-Bj7iJlUn.js:42887
+         1.5 ms  update src/levels/stages/stage3.js:114
+         1.2 ms  update src/levels/stages/stage3/sky.js:176
+
+-- boss gap 83 ms @+3967 (js 6 ms): sampled 87.1 ms  SELF:
+         4.2 ms  uploadTexture deps/three.module-Bj7iJlUn.js:48548
+         3.8 ms  update src/combat/CombatSystem.js:26
+         3.7 ms  projectObject deps/three.module-Bj7iJlUn.js:52080
+         3.6 ms  rotateWorld src/anim/ik.js:29
+         0.2 ms  (garbage collector) :0
+   INCLUSIVE:
+        15.6 ms  (root) :0
+        15.3 ms  loop src/core/Game.js:197
+        11.5 ms  renderFrame src/core/Game.js:158
+         7.9 ms  WebGLRenderer.render deps/three.module-Bj7iJlUn.js:51996
+         7.9 ms  render deps/postprocessing.js:6171
+         7.9 ms  PostFX.rp.render src/render/PostFX.js:141
+         7.9 ms  render deps/postprocessing.js:1157
+         7.9 ms  render src/render/PostFX.js:216
+         7.9 ms  render src/render/Renderer.js:244
+         4.2 ms  uploadTexture deps/three.module-Bj7iJlUn.js:48548
+         4.2 ms  setValue deps/three.module-Bj7iJlUn.js:45406
+         4.2 ms  setProgram deps/three.module-Bj7iJlUn.js:52328
+         4.2 ms  WebGLRenderer.renderBufferDirect deps/three.module-Bj7iJlUn.js:51786
+         4.2 ms  renderObject deps/three.module-Bj7iJlUn.js:52210
+         4.2 ms  renderObjects deps/three.module-Bj7iJlUn.js:52200
+         4.2 ms  renderScene deps/three.module-Bj7iJlUn.js:52125
+         3.8 ms  update src/combat/CombatSystem.js:26
+         3.8 ms  step src/core/Game.js:146
+         3.8 ms  _advanceReal src/core/Game.js:171
+         3.7 ms  projectObject deps/three.module-Bj7iJlUn.js:52080
+         3.6 ms  rotateWorld src/anim/ik.js:29
+         3.6 ms  _rot src/anim/RigPost.js:110
+         3.6 ms  _layers src/anim/RigPost.js:206
+         3.6 ms  apply src/anim/RigPost.js:112
+
+-- boss gap 67 ms @+134 (js 3 ms): sampled 69.3 ms  SELF:
+        12.7 ms  WebGLRenderer.setSize deps/three.module-Bj7iJlUn.js:51456
+         1.1 ms  render deps/postprocessing.js:610
+         1.0 ms  setProgram deps/three.module-Bj7iJlUn.js:52328
+         1.0 ms  strokeText :0
+         0.7 ms  dustRing src/vfx/effects/_lib.js:81
+         0.7 ms  traverse deps/three.module-Bj7iJlUn.js:9986
+         0.7 ms  multiplyMatrices deps/three.module-Bj7iJlUn.js:8252
+         0.7 ms  spawn src/mounts/MountSystem.js:48
+         0.4 ms  startCam src/enemies/bosses/_hook.js:65
+         0.4 ms  update src/vfx/ParticleSystem.js:192
+         0.4 ms  conv src/assets/AssetLoader.js:252
+         0.4 ms  activeTexture :0
+   INCLUSIVE:
+        30.5 ms  (root) :0
+        23.2 ms  loop src/core/Game.js:197
+        20.0 ms  renderFrame src/core/Game.js:158
+        18.3 ms  render src/render/Renderer.js:244
+        13.1 ms  resize src/render/Renderer.js:180
+        13.1 ms  _drsApply src/render/Renderer.js:242
+        13.1 ms  _updateDRS src/render/Renderer.js:210
+        12.7 ms  WebGLRenderer.setSize deps/three.module-Bj7iJlUn.js:51456
+        12.7 ms  WebGLRenderer.setPixelRatio deps/three.module-Bj7iJlUn.js:51433
+         4.9 ms  render deps/postprocessing.js:1157
+         4.9 ms  render src/render/PostFX.js:216
+         3.8 ms  render deps/postprocessing.js:6171
+         3.8 ms  PostFX.rp.render src/render/PostFX.js:141
+         3.8 ms  WebGLRenderer.render deps/three.module-Bj7iJlUn.js:51996
+         3.2 ms  step src/core/Game.js:146
+         3.2 ms  _advanceReal src/core/Game.js:171
+         2.8 ms  WebGLRenderer.renderBufferDirect deps/three.module-Bj7iJlUn.js:51786
+         2.4 ms  setProgram deps/three.module-Bj7iJlUn.js:52328
+         2.1 ms  renderObject deps/three.module-Bj7iJlUn.js:52210
+         2.1 ms  renderObjects deps/three.module-Bj7iJlUn.js:52200
+         2.1 ms  renderScene deps/three.module-Bj7iJlUn.js:52125
+         2.0 ms  Enemy src/enemies/Enemy.js:50
+         2.0 ms  spawnEnemy src/enemies/spawnEnemy.js:43
+         1.8 ms  (anon) :1
+
+-- boss gap 67 ms @+5817 (js 3 ms): sampled 71.2 ms  SELF:
+   INCLUSIVE:
+
+-- boss gap 67 ms @+6067 (js 4 ms): sampled 68.2 ms  SELF:
+         3.5 ms  bufferSubData :0
+         0.3 ms  setProgram deps/three.module-Bj7iJlUn.js:52328
+         0.3 ms  arraysEqual deps/three.module-Bj7iJlUn.js:44900
+         0.3 ms  copyArray deps/three.module-Bj7iJlUn.js:44905
+         0.3 ms  bindVertexArray :0
+         0.2 ms  upload deps/three.module-Bj7iJlUn.js:45414
+   INCLUSIVE:
+         5.0 ms  WebGLRenderer.render deps/three.module-Bj7iJlUn.js:51996
+         5.0 ms  render deps/postprocessing.js:1157
+         5.0 ms  render src/render/PostFX.js:216
+         5.0 ms  render src/render/Renderer.js:244
+         5.0 ms  renderFrame src/core/Game.js:158
+         5.0 ms  loop src/core/Game.js:197
+         5.0 ms  (root) :0
+         4.6 ms  render deps/postprocessing.js:6171
+         4.6 ms  PostFX.rp.render src/render/PostFX.js:141
+         3.5 ms  bufferSubData :0
+         3.5 ms  updateBuffer deps/three.module-Bj7iJlUn.js:42062
+         3.5 ms  update deps/three.module-Bj7iJlUn.js:42100
+         3.5 ms  update deps/three.module-Bj7iJlUn.js:44378
+         3.5 ms  update deps/three.module-Bj7iJlUn.js:44598
+         3.5 ms  projectObject deps/three.module-Bj7iJlUn.js:52080
+         1.5 ms  WebGLRenderer.renderBufferDirect deps/three.module-Bj7iJlUn.js:51786
+         1.5 ms  renderObject deps/three.module-Bj7iJlUn.js:52210
+         1.5 ms  renderObjects deps/three.module-Bj7iJlUn.js:52200
+         1.5 ms  renderScene deps/three.module-Bj7iJlUn.js:52125
+         1.2 ms  setProgram deps/three.module-Bj7iJlUn.js:52328
+         0.6 ms  setValueM4 deps/three.module-Bj7iJlUn.js:45003
+         0.6 ms  setValue deps/three.module-Bj7iJlUn.js:45406
+         0.3 ms  render deps/postprocessing.js:14061
+         0.3 ms  arraysEqual deps/three.module-Bj7iJlUn.js:44900
+
+-- boss gap 67 ms @+7301 (js 22 ms): sampled 70.7 ms  SELF:
+         2.4 ms  bufferSubData :0
+         0.8 ms  updateMatrixWorld deps/three.module-Bj7iJlUn.js:10046
+         0.6 ms  copyArray deps/three.module-Bj7iJlUn.js:44905
+         0.4 ms  m.animate src/mounts/types/cinderwyrm.js:47
+         0.4 ms  setValueV2f deps/three.module-Bj7iJlUn.js:44923
+         0.4 ms  spawn src/levels/stages/stage3/sky.js:277
+         0.3 ms  setProgram deps/three.module-Bj7iJlUn.js:52328
+         0.3 ms  setValueV1f deps/three.module-Bj7iJlUn.js:44917
+         0.3 ms  update src/levels/stages/stage3/eagle.js:327
+         0.3 ms  update src/core/Game.js:66
+         0.3 ms  desired src/enemies/bosses/_camera.js:68
+         0.3 ms  setValueV4f deps/three.module-Bj7iJlUn.js:44959
+   INCLUSIVE:
+         8.8 ms  loop src/core/Game.js:197
+         8.8 ms  (root) :0
+         6.8 ms  renderFrame src/core/Game.js:158
+         5.4 ms  WebGLRenderer.render deps/three.module-Bj7iJlUn.js:51996
+         5.4 ms  render deps/postprocessing.js:1157
+         5.4 ms  render src/render/PostFX.js:216
+         5.4 ms  render src/render/Renderer.js:244
+         5.0 ms  render deps/postprocessing.js:6171
+         5.0 ms  PostFX.rp.render src/render/PostFX.js:141
+         2.6 ms  setProgram deps/three.module-Bj7iJlUn.js:52328
+         2.6 ms  WebGLRenderer.renderBufferDirect deps/three.module-Bj7iJlUn.js:51786
+         2.6 ms  renderObject deps/three.module-Bj7iJlUn.js:52210
+         2.6 ms  renderObjects deps/three.module-Bj7iJlUn.js:52200
+         2.6 ms  renderScene deps/three.module-Bj7iJlUn.js:52125
+         2.4 ms  bufferSubData :0
+         2.4 ms  updateBuffer deps/three.module-Bj7iJlUn.js:42062
+         2.4 ms  update deps/three.module-Bj7iJlUn.js:42100
+         2.4 ms  update deps/three.module-Bj7iJlUn.js:44598
+         2.4 ms  projectObject deps/three.module-Bj7iJlUn.js:52080
+         2.0 ms  step src/core/Game.js:146
+         2.0 ms  _advanceReal src/core/Game.js:171
+         1.3 ms  upload deps/three.module-Bj7iJlUn.js:45414
+         0.8 ms  updateMatrixWorld deps/three.module-Bj7iJlUn.js:10046
+         0.8 ms  saddleWorld src/mounts/Mount.js:188
+
+-- boss gap 50 ms @+1284 (js 6 ms): sampled 54 ms  SELF:
+   INCLUSIVE:
+
+-- boss gap 50 ms @+4984 (js 3 ms): sampled 54.3 ms  SELF:
+         3.1 ms  test deps/three.module-Bj7iJlUn.js:9177
+         2.4 ms  bindBuffer :0
+   INCLUSIVE:
+         5.6 ms  projectObject deps/three.module-Bj7iJlUn.js:52080
+         5.6 ms  WebGLRenderer.render deps/three.module-Bj7iJlUn.js:51996
+         5.6 ms  render deps/postprocessing.js:6171
+         5.6 ms  PostFX.rp.render src/render/PostFX.js:141
+         5.6 ms  render deps/postprocessing.js:1157
+         5.6 ms  render src/render/PostFX.js:216
+         5.6 ms  render src/render/Renderer.js:244
+         5.6 ms  renderFrame src/core/Game.js:158
+         5.6 ms  loop src/core/Game.js:197
+         5.6 ms  (root) :0
+         3.1 ms  test deps/three.module-Bj7iJlUn.js:9177
+         2.4 ms  bindBuffer :0
+         2.4 ms  updateBuffer deps/three.module-Bj7iJlUn.js:42062
+         2.4 ms  update deps/three.module-Bj7iJlUn.js:42100
+         2.4 ms  update deps/three.module-Bj7iJlUn.js:44378
+         2.4 ms  update deps/three.module-Bj7iJlUn.js:44598
+
+-- whole spawn window jump→intro: sampled 2455.9 ms  INCLUSIVE:
+       439.4 ms  (root) :0
+       417.3 ms  loop src/core/Game.js:197
+       332.7 ms  renderFrame src/core/Game.js:158
+       248.7 ms  render src/render/Renderer.js:244
+       172.8 ms  render deps/postprocessing.js:1157
+       172.8 ms  render src/render/PostFX.js:216
+       165.1 ms  WebGLRenderer.render deps/three.module-Bj7iJlUn.js:51996
+       150.1 ms  render deps/postprocessing.js:6171
+       150.1 ms  PostFX.rp.render src/render/PostFX.js:141
+       103.2 ms  WebGLRenderer.renderBufferDirect deps/three.module-Bj7iJlUn.js:51786
+        98.5 ms  renderScene deps/three.module-Bj7iJlUn.js:52125
+        97.5 ms  renderObjects deps/three.module-Bj7iJlUn.js:52200
+        94.4 ms  renderObject deps/three.module-Bj7iJlUn.js:52210
+        79.7 ms  setProgram deps/three.module-Bj7iJlUn.js:52328
+        74.3 ms  _advanceReal src/core/Game.js:171
+        72.6 ms  step src/core/Game.js:146
+        71.2 ms  resize src/render/Renderer.js:180
+        71.2 ms  _drsApply src/render/Renderer.js:242
+        71.2 ms  _updateDRS src/render/Renderer.js:210
+        70.9 ms  WebGLRenderer.setSize deps/three.module-Bj7iJlUn.js:51456
+        70.9 ms  WebGLRenderer.setPixelRatio deps/three.module-Bj7iJlUn.js:51433
+        59.2 ms  render src/core/Game.js:68
+        58.9 ms  render src/core/World.js:158
+        47.3 ms  render src/combat/Combatant.js:160

@@ -1,19 +1,19 @@
 {
   "asset": "weapon_ogre_hammer",
   "tris": 2600,
-  "uv_fill": 0.4901403078025541,
+  "uv_fill": 0.444411270505509,
   "geom_qa": {
     "components": 1,
     "smallest_component_verts": 1300,
     "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "flipped_edges": 0,
-    "degenerate_faces": 24,
-    "signed_volume_m3": 0.08272,
+    "degenerate_faces": 0,
+    "signed_volume_m3": 0.08459,
     "validate_repaired": false
   },
-  "seconds": 1268.2236726284027,
-  "mb": 0.56982,
+  "seconds": 115.45731568336487,
+  "mb": 0.675892,
   "nodes": {
     "grip_main": [
       0.0,

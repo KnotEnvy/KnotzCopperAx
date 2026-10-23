@@ -1,0 +1,67 @@
+{
+ "item": "anim-movesets",
+ "round": 3,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r3/blind/blind.png",
+   "what": "Blind pair, tiles A/B/C in randomised order. OURS = Seraphine moveset frame 10 (1600x900, the frame of closest trail approach to her face in the probe). REFS = refs/modern/sor4_crowd-brawl.jpg and refs/modern/towerborne_3d-spin-vfx.jpg."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r3/near_seraphine/near_010_face_2x.png",
+   "what": "2x nearest-neighbour crop of Seraphine moveset frame 10 (/?mode=showcase&what=moveset&id=seraphine, warm 800 ms, step 33 ms), centred on the trail sample nearest her face (2.89 head radii)."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r3/near_seraphine/near_395_face_2x.png",
+   "what": "2x crop of Seraphine moveset frame 395 (same timeline), centred on the trail sample nearest her face (3.22 head radii)."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r3/near_seraphine/near_489_face_2x.png",
+   "what": "2x crop of Seraphine moveset frame 489 (same timeline), centred on the trail sample nearest her face (3.29 head radii)."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r3/ms-seraphine/sheet.png",
+   "what": "Seraphine moveset showcase contact sheet: 60 frames x 33 ms from warm 800 ms, one tile every 5 frames (12 tiles), 1600x900 source frames."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r3/ms-brann/sheet.png",
+   "what": "Brann moveset showcase contact sheet: 60 frames x 33 ms from warm 800 ms, one tile every 5 frames (12 tiles)."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r3/ms-gorrim/sheet.png",
+   "what": "Gorrim moveset showcase contact sheet: 60 frames x 33 ms from warm 800 ms, one tile every 5 frames (12 tiles)."
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r3/ms-seraphine/clip.mp4",
+   "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0"
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r3/ms-brann/clip.mp4",
+   "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r3/ms-gorrim/clip.mp4",
+   "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+  }
+ ],
+ "probes": [
+  {
+   "name": "trail_face_vis seraphine",
+   "path": "progress/qa/board-c1/anim-movesets-r3/probe_seraphine/vis.json",
+   "headline": "600 frames: 0 near-head frames (<2.5 radii), 0 leak frames; closest sample 2.89 head radii"
+  },
+  {
+   "name": "trail_face_vis brann",
+   "path": "progress/qa/board-c1/anim-movesets-r3/probe_brann/vis.json",
+   "headline": "600 frames: 0 near-head frames (<2.5 radii), 0 leak frames; closest sample 2.96 head radii"
+  },
+  {
+   "name": "trail_face_vis gorrim",
+   "path": "progress/qa/board-c1/anim-movesets-r3/probe_gorrim/vis.json",
+   "headline": "600 frames: 1 near-head frame (<2.5 radii), 0 leak frames; closest sample 2.33 head radii"
+  }
+ ],
+ "errors": [],
+ "key": "progress/qa/board-c1/anim-movesets-r3/blind/key.json"
+}

@@ -1,0 +1,534 @@
+{
+ "stage": 3,
+ "hero": "brann",
+ "boss": null,
+ "cpuCal": 4,
+ "kNorm": 3.4,
+ "waitIntroMs": 2456,
+ "prewarm": {
+  "id": "stage3",
+  "actors": 22,
+  "forced": 10,
+  "compileMs": 31898,
+  "frames": 2,
+  "audioMs": 0,
+  "totalMs": 48161,
+  "bake": {
+   "baked": 968,
+   "rigs": 19,
+   "ms": 61,
+   "workMs": 60
+  },
+  "buildMs": 1895,
+  "warmIds": "prop prop thief:blue thief:green marauder:rust marauder:straw marauder:violet marauder:iron marauder skeleton:white skeleton skeleton:purple viper:jade viper:crimson viper:dusk viper viper:captain cinderwyrm emberdrake knight:silver knight:red knight:gold",
+  "mountUnpatched": 2,
+  "fadeWarm": 1,
+  "pools": 11,
+  "prepassWarm": 29,
+  "settleMs": 1967,
+  "hud": {
+   "empty": false,
+   "blocks": 3,
+   "tiers": 4,
+   "pots": 6,
+   "on": true
+  },
+  "doneAt": 66000
+ },
+ "errors": [],
+ "windows": [
+  {
+   "name": "reveal10s",
+   "frames": 410,
+   "worst": 267,
+   "minFps": 14,
+   "p50Fps": 60,
+   "over34": 29,
+   "longtasks": [
+    {
+     "rel": 1844,
+     "ms": 78
+    },
+    {
+     "rel": 4426,
+     "ms": 94
+    },
+    {
+     "rel": 5375,
+     "ms": 107
+    },
+    {
+     "rel": 6165,
+     "ms": 50
+    }
+   ],
+   "ltMax": 107,
+   "gaps": [
+    {
+     "at": 66246,
+     "rel": 246,
+     "ms": 167,
+     "sim": 0.6,
+     "ren": 1.6,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 66580,
+     "rel": 579,
+     "ms": 200,
+     "sim": 0.4,
+     "ren": 1.6,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 67780,
+     "rel": 1779,
+     "ms": 50,
+     "sim": 1.5,
+     "ren": 3.1,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 67913,
+     "rel": 1913,
+     "ms": 83,
+     "sim": 10.1,
+     "ren": 9,
+     "steps": 5,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 68013,
+     "rel": 2013,
+     "ms": 100,
+     "sim": 2.8,
+     "ren": 3.3,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 68113,
+     "rel": 2113,
+     "ms": 67,
+     "sim": 0.6,
+     "ren": 2.6,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 68630,
+     "rel": 2629,
+     "ms": 50,
+     "sim": 0.7,
+     "ren": 2.2,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 70080,
+     "rel": 4079,
+     "ms": 50,
+     "sim": 0.9,
+     "ren": 2.8,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 70513,
+     "rel": 4512,
+     "ms": 100,
+     "sim": 10.4,
+     "ren": 4.1,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 70596,
+     "rel": 4596,
+     "ms": 67,
+     "sim": 1.8,
+     "ren": 3.5,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 70679,
+     "rel": 4679,
+     "ms": 50,
+     "sim": 1.2,
+     "ren": 2.7,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 71113,
+     "rel": 5112,
+     "ms": 50,
+     "sim": 1.7,
+     "ren": 2.6,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 71163,
+     "rel": 5162,
+     "ms": 50,
+     "sim": 1.6,
+     "ren": 10.3,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 71479,
+     "rel": 5479,
+     "ms": 117,
+     "sim": 3.2,
+     "ren": 6.5,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 72063,
+     "rel": 6062,
+     "ms": 67,
+     "sim": 1.3,
+     "ren": 2.7,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 72213,
+     "rel": 6212,
+     "ms": 50,
+     "sim": 1.7,
+     "ren": 5.6,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 72346,
+     "rel": 6346,
+     "ms": 50,
+     "sim": 2.8,
+     "ren": 3,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 72663,
+     "rel": 6662,
+     "ms": 267,
+     "sim": 0.9,
+     "ren": 2.1,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 72846,
+     "rel": 6846,
+     "ms": 67,
+     "sim": 0.8,
+     "ren": 3.1,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 73213,
+     "rel": 7212,
+     "ms": 100,
+     "sim": 1,
+     "ren": 2.3,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 73746,
+     "rel": 7746,
+     "ms": 83,
+     "sim": 1.5,
+     "ren": 5.5,
+     "steps": 5,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 73979,
+     "rel": 7979,
+     "ms": 167,
+     "sim": 0.8,
+     "ren": 2.4,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 74096,
+     "rel": 8096,
+     "ms": 117,
+     "sim": 1.2,
+     "ren": 2.7,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 74146,
+     "rel": 8146,
+     "ms": 50,
+     "sim": 1.4,
+     "ren": 2.5,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    }
+   ]
+  },
+  {
+   "name": "bossSpawn",
+   "frames": 134,
+   "worst": 67,
+   "minFps": 38,
+   "p50Fps": 60,
+   "over34": 2,
+   "longtasks": [
+    {
+     "rel": 1239,
+     "ms": 60
+    }
+   ],
+   "ltMax": 60,
+   "gaps": [
+    {
+     "at": 78379,
+     "rel": 134,
+     "ms": 67,
+     "sim": 1.3,
+     "ren": 1.8,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 79529,
+     "rel": 1284,
+     "ms": 50,
+     "sim": 3.6,
+     "ren": 2.2,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    }
+   ]
+  },
+  {
+   "name": "bossIntro",
+   "frames": 191,
+   "worst": 83,
+   "minFps": 34,
+   "p50Fps": 60,
+   "over34": 2,
+   "longtasks": [],
+   "ltMax": 0,
+   "gaps": [
+    {
+     "at": 82212,
+     "rel": 2512,
+     "ms": 83,
+     "sim": 2.4,
+     "ren": 3.4,
+     "steps": 5,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 83229,
+     "rel": 3528,
+     "ms": 50,
+     "sim": 0.7,
+     "ren": 2.7,
+     "steps": 1,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    }
+   ]
+  },
+  {
+   "name": "bossAll",
+   "frames": 354,
+   "worst": 100,
+   "minFps": 32,
+   "p50Fps": 60,
+   "over34": 10,
+   "longtasks": [
+    {
+     "rel": 1239,
+     "ms": 60
+    }
+   ],
+   "ltMax": 60,
+   "gaps": [
+    {
+     "at": 78379,
+     "rel": 134,
+     "ms": 67,
+     "sim": 1.3,
+     "ren": 1.8,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 79529,
+     "rel": 1284,
+     "ms": 50,
+     "sim": 3.6,
+     "ren": 2.2,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 82212,
+     "rel": 3967,
+     "ms": 83,
+     "sim": 2.4,
+     "ren": 3.4,
+     "steps": 5,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 83229,
+     "rel": 4984,
+     "ms": 50,
+     "sim": 0.7,
+     "ren": 2.7,
+     "steps": 1,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 84062,
+     "rel": 5817,
+     "ms": 67,
+     "sim": 0.8,
+     "ren": 2.1,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 84212,
+     "rel": 5967,
+     "ms": 50,
+     "sim": 1,
+     "ren": 2,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 84312,
+     "rel": 6067,
+     "ms": 67,
+     "sim": 1.5,
+     "ren": 2.3,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 85446,
+     "rel": 7201,
+     "ms": 50,
+     "sim": 0.8,
+     "ren": 3.7,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 85546,
+     "rel": 7301,
+     "ms": 67,
+     "sim": 2.2,
+     "ren": 20,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 85646,
+     "rel": 7401,
+     "ms": 100,
+     "sim": 5.2,
+     "ren": 6.7,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    }
+   ]
+  }
+ ]
+}

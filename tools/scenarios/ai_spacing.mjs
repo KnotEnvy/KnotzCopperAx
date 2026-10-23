@@ -68,6 +68,15 @@ export default async (api) => {
       for (let i = 0; i < near.length; i++) for (let j = i + 1; j < near.length; j++) {
         const d = Math.abs(SX(near[i]) - SX(near[j]));
         if (d < ms) ms = d;
+        if (d < 0.8) { // c1r10 category: A attacker (token / swing), R reeling (hitstun/block/knockback), W waiter (s = standing, m = moving, x = crossing its hero), E entering; ok = the waiter's own goal is clear of the other body
+          const cat = (e) => { const tkn = g.ai.tokens && g.ai.tokens.has(e); if (e.fsm.is('enter')) return 'E'; if (e.fsm.is('hitstun', 'block', 'knockdown')) return 'R'; if (tkn || e.fsm.is('attack') || (e.brain && e.brain.mode === 'attack')) return 'A'; const mv = e.vel && Math.hypot(e.vel.x, e.vel.z) > 0.3; return 'W' + (e.aiCrossing ? 'x' : mv ? 'm' : 's'); };
+          const k2 = [cat(near[i]), cat(near[j])].sort().join('+'); (S.pCat = S.pCat || {})[k2] = (S.pCat[k2] || 0) + 1;
+          if (d < 0.6) (S.pCat06 = S.pCat06 || {})[k2] = (S.pCat06[k2] || 0) + 1;
+          if ((S.pDet = S.pDet || []).length < 40) { // detail: [cat, sx rel contact hero, z, target hero id, goal sx rel its hero, slot src, fsm, aiWhy]
+            const det = (e) => { const sl = e.aiSlot, h = e.aiTarget; return [cat(e), +(SX(e) - SX(hero)).toFixed(2), +e.pos.z.toFixed(1), h && h.id, sl && sl.x != null && h ? +(D.sx(h.pos.x + sl.side * sl.x, sl.z ?? h.pos.z + (sl.dz || 0)) - SX(h)).toFixed(2) : null, sl && sl.src, e.fsm.name, e.aiWhy || '']; };
+            S.pDet.push([g.tick, hero.id, +d.toFixed(2), det(near[i]), det(near[j])]);
+          }
+        }
         if (d < 0.8) { const tag = (e) => e.fsm.name + '/' + (e.brain && e.brain.mode) + (g.ai.tokens && g.ai.tokens.has(e) ? 'T' : ''); const k = [tag(near[i]), tag(near[j])].sort().join(' + ') + (Math.abs(near[i].pos.z - near[j].pos.z) < 0.6 ? ' ~z' : ' dz'); (S.sCause = S.sCause || {})[k] = (S.sCause[k] || 0) + 1; }
       }
       if (ms < (S.minPairS ?? 99)) S.minPairS = ms;
@@ -84,6 +93,38 @@ export default async (api) => {
         else if ((S.oneSide = S.oneSide || []).push({ tick: g.tick, hero: [hero.id, +hero.pos.x.toFixed(2), +hero.pos.z.toFixed(2)], heroes: g.world.query({ kind: 'hero' }).map((h) => [h.id, +h.pos.x.toFixed(1), +h.pos.z.toFixed(1)]), foes: g.world.query({ team: 'enemies' }).map((e) => [e.typeId, e.fsm.name, e.brain && e.brain.mode, +e.pos.x.toFixed(1), +e.pos.z.toFixed(1), e.aiTarget && e.aiTarget.id, g.ai.tokens.has(e) ? "T" : "", e.aiSlot && e.aiSlot.side]) }) > 4) S.oneSide.shift();
       }
     });
+    // c1r10 onset attribution (every tick): a near-hero pair becoming fused (< 0.8 m on screen) — who moved into whom.
+    // mover = the body whose screen x changed more over the last 8 ticks; key = mover category > other category.
+    const hist = new Map(), live = new Map();
+    const catT = (e) => { const tkn = g.ai.tokens && g.ai.tokens.has(e); if (e.fsm.is('enter')) return 'E'; if (e.fsm.is('hitstun', 'block', 'knockdown')) return 'R'; if (e.fsm.is('attack')) return 'S'; if (tkn || (e.brain && e.brain.mode === 'attack')) return 'A'; if (e.brain && e.brain.mode === 'retreat') return 'T'; return 'W' + (e.aiCrossing ? 'x' : '') + (e.aiFreeEsc ? 'e' : ''); };
+    const sys = { name: 'spacing-onset', order: 99, update: () => {
+      const D = g.ai.director; if (!D || !D.sx) return;
+      const foes = g.world.query({ team: 'enemies' }).filter((e) => e.kind !== 'boss' && STAND(e));
+      for (const e of foes) { const h = hist.get(e.id) || []; h.push(D.sx(e.pos.x, e.pos.z)); if (h.length > 9) h.shift(); hist.set(e.id, h); }
+      const seen = new Set();
+      for (const hero of g.world.query({ kind: 'hero' })) {
+        const near = foes.filter((e) => Math.abs(e.pos.x - hero.pos.x) < 4 && Math.abs(e.pos.z - hero.pos.z) < 2);
+        for (let i = 0; i < near.length; i++) for (let j = i + 1; j < near.length; j++) {
+          const A = near[i], B = near[j], k = Math.min(A.id, B.id) + ':' + Math.max(A.id, B.id);
+          if (seen.has(k)) continue;
+          const d = Math.abs(D.sx(A.pos.x, A.pos.z) - D.sx(B.pos.x, B.pos.z));
+          if (d >= 0.8) continue;
+          seen.add(k);
+          const O = (S.onset = S.onset || { ep: {}, ticks: {} });
+          if (!live.has(k)) {
+            const mv = (e) => { const h = hist.get(e.id) || [0]; return Math.abs(h[h.length - 1] - h[0]); };
+            const [m, o] = mv(A) >= mv(B) ? [A, B] : [B, A];
+            const key = catT(m) + '>' + catT(o);
+            live.set(k, key); O.ep[key] = (O.ep[key] || 0) + 1;
+            if (key.startsWith('We>We') && (O.snap = O.snap || []).length < 30) { const hs0 = D.sx(hero.pos.x, hero.pos.z); O.snap.push({ t: g.tick, key, m: m.id, o: o.id, heroes: g.world.query({ kind: 'hero' }).map((h) => [h.id, +(D.sx(h.pos.x, h.pos.z) - hs0).toFixed(2), +h.pos.z.toFixed(1), h.fsm.name, +(h.vel ? h.vel.x : 0).toFixed(1)]), foes: foes.filter((e) => Math.abs(e.pos.x - hero.pos.x) < 6).map((e) => { const sl = e.aiSlot, h = e.aiTarget; const hh = hist.get(e.id) || [0]; return [e.id, catT(e), +(D.sx(e.pos.x, e.pos.z) - hs0).toFixed(2), +e.pos.z.toFixed(1), +(hh[hh.length - 1] - hh[0]).toFixed(2), h && h.id, sl && sl.x != null && h ? +(D.sx(h.pos.x + sl.side * sl.x, sl.z ?? h.pos.z + (sl.dz || 0)) - hs0).toFixed(2) : null, e.fsm.name, e.aiWhy || '', e.aiCell ? e.aiCell.map((v) => (Number.isFinite(v) ? +(v - hs0).toFixed(2) : null)) : null, +(e.vel ? e.vel.x : 0).toFixed(2)]; }) }); }
+          }
+          const key = live.get(k); O.ticks[key] = (O.ticks[key] || 0) + 1;
+        }
+      }
+      for (const k of [...live.keys()]) if (!seen.has(k)) live.delete(k);
+      if (g.tick % 10 === 0) { const hs = g.world.query({ kind: 'hero' }); const vr = g.cameraRig && g.cameraRig.visibleRange ? g.cameraRig.visibleRange(0) : null; const on = vr ? foes.filter((e) => e.pos.x > vr.xMin && e.pos.x < vr.xMax).length : 0; const Q = (S.geo = S.geo || { n: 0, sep: [0, 0, 0, 0, 0], on: {}, w: 0 }); Q.n++; if (hs.length > 1) { const sp = Math.abs(hs[0].pos.x - hs[1].pos.x); Q.sep[Math.min(4, Math.floor(sp / 3))]++; } Q.on[on] = (Q.on[on] || 0) + 1; if (vr) Q.w = vr.xMax - vr.xMin; }
+    } };
+    if (g.addSystem) g.addSystem(sys); else if (g.systems) g.systems.push(sys);
   }, Number(process.env.AI_SEED || 12345));
   for (let s = 0; s < secs; s += 2) {
     await api.advance(2000);
@@ -104,7 +145,7 @@ export default async (api) => {
     let mx = 0;
     for (const set of S.swings.values()) { hist[set.size] = (hist[set.size] || 0) + 1; mx = Math.max(mx, set.size); }
     const d = window.__KCA.game.ai.director.stats;
-    return { contacts: S.contacts, waitInfeasible: S.waitInfeasible || 0, pairS08: S.pairS08 || 0, pairS06: S.pairS06 || 0, minPairS: +(S.minPairS ?? 99).toFixed(2), sCause: S.sCause || {}, worstS: S.worstS || [], pairX08: S.pairX08, pairX06: S.pairX06 || 0, heroX06: S.heroX06, minPairX: +S.minPairX.toFixed(2), minPair: +S.minPair.toFixed(2), under1: S.under1, engaged3: S.engaged3, bothSides3: S.bothSides3, maxTargetsPerSwing: mx, swingHist: hist, xCause: S.xCause || {}, hCause: S.hCause || {}, worstX: S.worstX, worst: S.worst, oneSide: S.oneSide || [], directorMinSep: d.minSep != null ? +d.minSep.toFixed(2) : null, errors: window.__KCA.info().errors.slice(-4) };
+    return { geo: S.geo || null, onset: S.onset || null, pDet: S.pDet || [], dstats: Object.fromEntries(Object.entries(d).filter(([, v]) => typeof v === 'number')), pCat: S.pCat || {},pCat06: S.pCat06 || {}, contacts: S.contacts, waitInfeasible: S.waitInfeasible || 0, pairS08: S.pairS08 || 0, pairS06: S.pairS06 || 0, minPairS: +(S.minPairS ?? 99).toFixed(2), sCause: S.sCause || {}, worstS: S.worstS || [], pairX08: S.pairX08, pairX06: S.pairX06 || 0, heroX06: S.heroX06, minPairX: +S.minPairX.toFixed(2), minPair: +S.minPair.toFixed(2), under1: S.under1, engaged3: S.engaged3, bothSides3: S.bothSides3, maxTargetsPerSwing: mx, swingHist: hist, xCause: S.xCause || {}, hCause: S.hCause || {}, worstX: S.worstX, worst: S.worst, oneSide: S.oneSide || [], directorMinSep: d.minSep != null ? +d.minSep.toFixed(2) : null, errors: window.__KCA.info().errors.slice(-4) };
   });
   api.log('SPACING ' + JSON.stringify(out));
   const fs = await import('node:fs'), path = await import('node:path');

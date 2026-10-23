@@ -154,8 +154,10 @@ def hilt_sculpt(kind):
 
 def blade_painter(kind):
     if kind == "dawn":
-        base, edge, fuller, temper = (192, 196, 204), (236, 240, 244), (140, 146, 156), (206, 180, 130)
-        metal0 = 0.62
+        # C1 r2 (board anim-movesets r3: both sabres rendered as blown-out white bars across her face): darker, more
+        # matte steel -- the flat of a 0.16-0.3 roughness blade under the 3.0 key light saturated to the actor clamp
+        base, edge, fuller, temper = (150, 156, 166), (214, 220, 228), (112, 118, 128), (190, 166, 122)
+        metal0 = 0.6
     else:
         base, edge, fuller, temper = (56, 66, 92), (170, 182, 206), (36, 42, 62), (86, 60, 120)
         metal0 = 0.5
@@ -172,9 +174,13 @@ def blade_painter(kind):
         rgb = shaders.mix(rgb, shaders.srgb(*fuller), fu * 0.8)
         rgb = shaders.mix(rgb, shaders.srgb(*temper), 0.14 * shaders.smooth01(n1, 0.3, 0.8))
         rgb = shaders.mix(rgb, shaders.srgb(60, 24, 16), rune)
-        rough = 0.3 + 0.08 * n1 - 0.14 * e + 0.1 * fu + 0.25 * rune
-        metal = (metal0 + 0.3 * np.clip(e, 0, 1)) * (1.0 - 0.9 * rune)
-        return shaders.out(c.n, rgb, np.clip(rough, 0.1, 0.9), np.clip(metal, 0, 1), rune)
+        # C1 r2: brushed flats (rough ~0.52) with a crisper honed edge (~0.36) -- the highlight is an edge line, not
+        # a saturated bar (verified: at roughness 0.6 the blade max luma fell 239 -> 180 in the frame-489 repro)
+        # (second pass: 0.52 flats still saturated under the showcase 3.0 key -- the in-page A/B only went clean at a
+        # uniform 0.6, so the flats sit at ~0.64 and only the honed edge line stays glossy)
+        rough = 0.64 + 0.05 * n1 - 0.22 * e + 0.04 * fu + 0.25 * rune
+        metal = (metal0 + 0.1 + 0.2 * np.clip(e, 0, 1)) * (1.0 - 0.9 * rune)
+        return shaders.out(c.n, rgb, np.clip(rough, 0.3, 0.9), np.clip(metal, 0, 1), rune)
     return p_blade
 
 

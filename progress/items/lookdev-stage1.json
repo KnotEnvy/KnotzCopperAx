@@ -3,12 +3,20 @@
   "title": "Look-dev + Stage 1: Ashen Wilds",
   "wave": "A",
   "status": "critic",
-  "iter": 4,
-  "score": 7,
+  "iter": 8,
+  "score": 7.08,
   "verdict": "FAIL",
-  "gap": "Blind-compared against Trine 5 (trine5_dusk-fires.jpg) and SOR4 (sor4_rain-dusk-atmosphere.jpg): ours ranked clearly below both on atmospheric depth. The r3->r4 contrast/clipping fix genuinely worked (fresh measurement, 21/21 actor samples WCAG>=3.05, 0 skin/metal channel clipping >=253, metal now reads as steel with form not a flat wash - see progress/shots/lookdev-stage1/r4crit_metrics/metrics.json and r4crit_w9000/shot.png char crop), but the scene still reads as 3 flat stacked layers (character band / burning-hut cutout / hill silhouette) with no volumetric haze or depth falloff tying them together, so it looks like a diorama next to the modern refs' fog-and-firelight atmosphere. Fix: add a depth-based fog gradient (denser + cool-shifted with distance, picking up ember-light scatter near the burning hut) plus softer falloff/DOF on the fence/dead-tree midground and hill silhouette so depth reads continuously, matching how Trine 5's plaza glow visibly scatters into the air. Verify: rerun the blind pair vs trine5_dusk-fires.jpg and confirm ours ranks equal or better on atmospheric depth specifically.",
-  "note": "r3: directional rim restored local colour; open gap: 62% of actor samples <3:1 WCAG, skin highlight clipping",
+  "gap": "Board C1 r8 (Sol 7.17 / Opus 7.08 / Muse 6.5): lane lit, recession fixed. C2: Blender-built burnt roofs (thickness, thatch, ember rim), flames from the shared fire library, sculpted stones, richer floor dressing, softer light shafts.",
+  "note": "R8 roof tears, soft varied rooted flames, filtered straw, rounded stones and clustered char; luma gates pass; GPU 8.14/8.52ms, overdraw flat.",
   "shots": [
+    "progress/shots/lookdev-stage1/r8/lineup/lineup.png",
+    "progress/shots/lookdev-stage1/r8/melee/mid-fight.png",
+    "progress/shots/lookdev-stage1/r7/final/melee/frame_0050.png",
+    "progress/shots/lookdev-stage1/r6/final/melee/frame_0050.png",
+    "progress/shots/lookdev-stage1/r6/final/lineup/lineup.png",
+    "progress/shots/lookdev-stage1/r6/final/opening/shot.png",
+    "progress/qa/board-c1/lookdev-stage1-r5/melee/frame_0050.png",
+    "progress/shots/lookdev-stage1/r5/after/lineup.png",
     "progress/shots/lookdev-stage1/r4crit_w9000/shot.png",
     "progress/shots/lookdev-stage1/r4_final_brawl.png",
     "progress/shots/orchestrator/b2/shot.png",
@@ -20,6 +28,10 @@
     "progress/shots/orchestrator/a3/shot.png"
   ],
   "clips": [
+    "progress/shots/lookdev-stage1/r8/melee/clip.mp4",
+    "progress/shots/lookdev-stage1/r7/final/melee/clip.mp4",
+    "progress/shots/lookdev-stage1/r6/final/melee/clip.mp4",
+    "progress/shots/lookdev-stage1/r5/melee/clip.mp4",
     "progress/shots/lookdev-stage1/r4crit_clip/clip.mp4",
     "progress/shots/lookdev-stage1/r4_clip/clip.mp4",
     "progress/shots/lookdev-stage1/r3crit_motion/clip.mp4",
@@ -60,8 +72,24 @@
       "verdict": "FAIL",
       "gap": "Blind-compared against Trine 5 (trine5_dusk-fires.jpg) and SOR4 (sor4_rain-dusk-atmosphere.jpg): ours ranked clearly below both on atmospheric depth. The r3->r4 contrast/clipping fix genuinely worked (fresh measurement, 21/21 actor samples WCAG>=3.05, 0 skin/metal channel clipping >=253, metal now reads as steel with form not a flat wash - see progress/shots/lookdev-stage1/r4crit_metrics/metrics.json and r4crit_w9000/shot.png char crop), but the scene still reads as 3 flat stacked layers (character band / burning-hut cutout / hill silhouette) with no volumetric haze or depth falloff tying them together, so it looks like a diorama next to the modern refs' fog-and-firelight atmosphere. Fix: add a depth-based fog gradient (denser + cool-shifted with distance, picking up ember-light scatter near the burning hut) plus softer falloff/DOF on the fence/dead-tree midground and hill silhouette so depth reads continuously, matching how Trine 5's plaza glow visibly scatters into the air. Verify: rerun the blind pair vs trine5_dusk-fires.jpg and confirm ours ranks equal or better on atmospheric depth specifically.",
       "shot": "progress/shots/lookdev-stage1/r4crit_w9000/shot.png"
+    },
+    {
+      "t": "2026-10-20T21:45:34.860Z",
+      "iter": 5,
+      "score": 6.83,
+      "verdict": "FAIL",
+      "gap": "Board r5 (Opus 6.17 / Sol 7.33 / Argon 6.83): actor wash-out FIXED and the backdrop now has haze and light shafts. Remaining: (1) the fighting ground is an unlit near-black slab — bottom third of the fight still at mean luma 8.8; no hut firelight reaches the floor, so dark costumes merge with the road; (2) distance doesn't recede — the far keep stays dark and crisp (darker than the nearer hills, floating roof pieces), palisades a crisp band. Needs firelight pools on the floor + actor rim light, and graded aerial perspective from palisade to keep.",
+      "shot": "progress/qa/board-c1/lookdev-stage1-r5/melee/frame_0050.png"
+    },
+    {
+      "t": "2026-10-21T04:32:54.145Z",
+      "iter": 8,
+      "score": 7.08,
+      "verdict": "FAIL",
+      "gap": "Board C1 r8 (Sol 7.17 / Opus 7.08 / Muse 6.5): lane lit, recession fixed. C2: Blender-built burnt roofs (thickness, thatch, ember rim), flames from the shared fire library, sculpted stones, richer floor dressing, softer light shafts.",
+      "shot": "progress/shots/lookdev-stage1/r8/lineup/lineup.png"
     }
   ],
   "created": "2026-09-23T10:04:02.757Z",
-  "updated": "2026-09-25T10:31:02.370Z"
+  "updated": "2026-10-21T04:32:54.145Z"
 }

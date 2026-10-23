@@ -1,0 +1,26 @@
+{
+  "item": "stage2-env",
+  "round": 6,
+  "images": [
+    {"path": "progress/qa/board-c1/stage2-env-r6/fight/fight-still.png", "what": "Stage 2 Shellback Crossing, /?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1&screen=1, 1600x900. Frame 45 of the 60-frame step-33 fight clip (warm 6000 ms), bot heroes Brann and Seraphine with enemies on screen. RTX 5070, no page or console errors."},
+    {"path": "progress/qa/board-c1/stage2-env-r6/fight/fight-greyscale.png", "what": "Greyscale copy (sharp .greyscale()) of fight/fight-still.png, same frame 45."},
+    {"path": "progress/qa/board-c1/stage2-env-r6/boss-arena/intro_6.png", "what": "Stage 2 boss arena, /?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1&screen=3, 1600x900. Captured by tools/scenarios/boss_stage.mjs (BOSS_AFTER=2.5,6), this file is 6 s after bossIntro. Hollow Knight Captains and the boss health bar are on screen. RTX 5070, no page or console errors."},
+    {"path": "progress/qa/board-c1/stage2-env-r6/opening/shot.png", "what": "Stage 2 opening, /?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1, 1600x900, warm 4000 ms. RTX 5070, no page or console errors."},
+    {"path": "progress/qa/board-c1/stage2-env-r6/crops/crop-neck-shell-join.png", "what": "2x nearest crop of opening/shot.png, region x 930-1230 y 250-450 (1600x900 space): tortoise neck meeting the shell."},
+    {"path": "progress/qa/board-c1/stage2-env-r6/crops/crop-left-lane-hits.png", "what": "2x nearest crop of fight/fight-still.png (frame 45), region x 0-500 y 380-680: left lane during hits."},
+    {"path": "progress/qa/board-c1/stage2-env-r6/crops/crop-shell-plates.png", "what": "2x nearest crop of fight/fight-still.png (frame 45), region x 560-860 y 620-820: shell floor plates."},
+    {"path": "progress/qa/board-c1/stage2-env-r6/blind/blind.png", "what": "Blind tiles A, B, C: one of them is our fight still, the other two are references. Key in blind/key.json; not opened by the QA runner."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c1/stage2-env-r6/clip/clip.mp4", "clipcheck": "freeze 0 · spike 2 · flash 0 · blank 0"}
+  ],
+  "probes": [],
+  "errors": [
+    "clipcheck spikes at 1.78 s (frame 54, 3.39x median) and 1.85 s (frame 56, 3.23x median). Frames are hit/combo frames, not verified as camera shake; not inspected beyond the clipcheck flag.",
+    "The first boss capture (progress/qa/board-c1/stage2-env-r6/boss/shot.png, URL screen=3, warm 12000 ms, no scenario) shows no boss or Captains. It was superseded by boss-arena/intro_6.png and is not in the pack.",
+    "The 6 s fight still (fight/shot.png) had no enemies in frame. Frame 45 of the clip was used as the mid-fight still instead.",
+    "The crops and greyscale are derived from fresh captures with sharp; they were not independently re-captured.",
+    "The blind-pair composer also wrote blind/key.json; it was not opened."
+  ],
+  "key": "blind/key.json"
+}

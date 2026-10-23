@@ -1,0 +1,25 @@
+Wave C1 checkpoint: area-team builds + 3-model critic boards (no item passed; best ui-flow 7.5, mounts 7.42)
+
+Wave C1 ran area teams (Fable heroes/anim, Opus enemy art + combat/AI/bosses, Astra/Sol stages + VFX, Sonnet UI,
+Opus perf) judged by a three-model blind critic board (per-axis median, PASS = 2 of 3 + blind parity).
+Latest board medians: ui-flow 7.5, mounts 7.42, bosses 7.17, lookdev-stage1 7.08, enemies-art-1 6.67,
+enemies-art-3 6.67, bonus-camp 6.67, enemies-ai 6.58, anim-movesets 6.08, stage2-env 6.08, hero-seraphine 5.75,
+magic-vfx 5.75, vfx-hitfx 4.83.
+
+Highlights:
+- Renderer black frames fixed at the source (NaN pixels smeared by bloom): HitFlash pow base, ShapeFx normalize,
+  stage-5 floor mirror weight (floor.js:97); post flash after tonemap; WebGL context-loss pause/restore.
+- Brann's black HUD portrait fixed (programGuard layer-30 hide during the one-shot portrait render).
+- Enemy art: viper rebuild (4 tiers), ogre heads/tiers, whip-spear + hammer; marauder sculpted arms, value ladder,
+  worn iron; thief cloth.
+- UI: Blender-rendered world map at blind parity, title paint, 30-bone skeletal select hands (slot-free numpy builder).
+- AI screen-slot waiters and depth bands; boss PostFX pulses clamped; mount fire cleanup.
+- Board tooling preserved in tools/board/ (critic_prompt.mjs, board_median.mjs); round extras in
+  docs/notes/board-c1-extras/; orchestrator task log docs/notes/c1_tasks.json; board verdicts in progress/qa/board-c1.
+- Wave C2 setup: docs/notes/_wave-C2.md, round-1 briefs in docs/notes/c2-briefs/, AI concept reference sheets
+  (GPT-6.1 Sol image generation, reference only, never shipped) in docs/refs/c2/.
+
+Pre-commit fixes still in flight (next commit): Death Stab hit volume, rim fade vs close cams, Seraphine
+--hair-tris 7100 rebuild (GLB currently 31860 > 30000 tris), ogre hurtbox 2.75 m vs 3.05 m visual.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

@@ -8,6 +8,7 @@
 // rations (+1 bar each) and "THE KEEP AWAITS" … then the stage clears.
 // Hooks used: thief behaviour spawn opts { steal, sack } + 'ai:steal' / 'ai:escape' / 'ai:thiefSpill';
 // EV.POT_PICKUP { hero, kind: 'pot'|'food' }. Pots/life carry over between stages via Flow's snapshotCarry (session.players[i].carry).
+import * as THREE from 'three';
 import { EV } from '../../../core/EventBus.js';
 import { safeImport } from '../../../core/safeImport.js';
 import { createCampHud } from './hud.js';
@@ -15,7 +16,13 @@ import { CAMP } from './env.js';
 
 const HUNT_SECONDS = 20;
 // the firelit ring the thieves panic round (thief behaviour opts.camp): escapes only count past |x| > lit
-export const CAMP_RUN = { x: 0, z: -0.15, ax: 3.9, az: 1.65, lit: 5.6, minRun: 204 };
+// r10: the camera squashes depth (pitch ≈ 14°), so a fighter ANYWHERE in front of / behind the fire in z still draws over the flame —
+// tools/scenarios/camp_footprint.mjs: overlap is 0 only past |x| ≈ 1.3 whatever the depth. So the fire is a wall: each thief runs its own
+// small loop on ONE side of it (sides = centre ±dx, radii ax/az) and heroes stay on their side of FIRE_KEEP.
+export const CAMP_RUN = { x: 0, z: -0.1, ax: 1.5, az: 2.0, lit: 5.8, minRun: 204, sides: { dx: 3.1, ax: 1.5, az: 2.0, z: -0.1 } };
+// no-go band round the fire for every fighter (heroes, thieves, loot): |x − fire.x| < FIRE_KEEP (±0.2 with depth) at ANY depth; a body box 0.45 m
+// wide then stays ≥ 0.15 m clear of the flame sprite (±0.8) on screen
+export const FIRE_KEEP = 1.55;
 const TAUNTS = ['NYEH!', 'HEE HEE!', 'MINE!', 'CATCH ME!'];
 const WAKE_FAILSAFE = 60 * 7;
 // camera (bonus-camp r5): pinned on the campfire clearing, close enough that thieves read at ~15–20% of frame height;
@@ -50,7 +57,7 @@ export function installScriptStates(h) {
   h.fsm.define({
     campSleep: {
       tags: ['down'],
-      enter(a) { a.vel.set(0, 0, 0); a.play('down_loop', { fade: 0.05, fallback: ['knockdown', 'idle'] }); },
+      enter(a) { a.vel.set(0, 0, 0); a.play('down_loop', { fade: 0, startAt: 0.97, fallback: ['knockdown', 'idle'] }); }, // r10: no blend, and a fallback fall clip starts at its lying end — no snap in the opening frames
       update(a, dt) { a.friction(20, dt); if (a._campWake) { a._campWake = false; return 'getup'; } return undefined; },
     },
     campPose: {
@@ -98,12 +105,15 @@ export function createCamp(game, env) {
   const n = campNumber(game), quiet = isQuietCamp(game);
   const hud = createCampHud(game);
   const heroes = () => game.world.query({ kind: 'hero', alive: false }).filter((h) => h.alive);
-  const S = { phase: 'wait', t: 0, huntT: 0, wrapT: 0, casts: 0, magicEnd: -999, stolen: 0, stolenFrom: [0, 0], escaped: 0, recovered: [0, 0], kept: [0, 0], meat: [0, 0], spawned: 0, pending: 0, live: new Set(), schedule: [], ended: false };
+  const S = { phase: 'wait', t: 0, huntT: 0, wrapT: 0, casts: 0, magicEnd: -999, stolen: 0, stolenFrom: [0, 0], escaped: 0, recovered: [0, 0], kept: [0, 0], meat: [0, 0], spawned: 0, pending: 0, caught: new Set(), live: new Set(), schedule: [], ended: false };
   let E = null;
   const loadE = async () => E || (E = await safeImport(() => import('../../../enemies/spawnEnemy.js'), 'enemies/spawnEnemy'));
   loadE();
 
-  const spawnThief = async (side, { tier = 'blue', steal = 0, sack = 1, z = null } = {}) => {
+  const sideOf = (a) => ((a.pos.x - CAMP.fire.x) < 0 ? -1 : 1);
+  /** r10: the sides of the fire that have a hero on them (thieves always spawn where somebody can kick them). */
+  const heroSides = () => { const s = [...new Set(heroes().map(sideOf))].sort(); return s.length ? s : [-1]; };
+  const spawnThief = async (side, { tier = 'blue', steal = 0, sack = 1, z = null, markSide } = {}) => {
     S.pending++; // before the await: the hunt's "all thieves dealt with" check must not see a gap
     const mod = await loadE(); if (!mod || S.ended) { S.pending--; return; }
     const cam = game.cameraRig;
@@ -111,7 +121,7 @@ export function createCamp(game, env) {
     const vr = cam && cam.visibleRange ? cam.visibleRange(zz) : { xMin: -9, xMax: 9 };
     const x = side > 0 ? vr.xMax + 1.2 : vr.xMin - 1.2;
     try {
-      const pr = mod.spawnEnemy(game, 'thief', { x, z: zz, facing: -side, tier, steal, sack, camp: CAMP_RUN });
+      const pr = mod.spawnEnemy(game, 'thief', { x, z: zz, facing: -side, tier, steal, sack, camp: CAMP_RUN, markSide });
       if (game.track) game.track(pr);
       const e = await pr;
       if (e) { S.live.add(e); if (!S.spawned++) S.firstSpawn = S.t; }
@@ -138,6 +148,7 @@ export function createCamp(game, env) {
   const above = (a, k = 1.2) => ({ x: a.pos.x, y: Math.min(a.pos.y, 0.35) + Math.max((a.height || 1) * k, 2.1), z: a.pos.z }); // ≥ hero head height: words float over the scrum, not on a fighter
   scope.on('ai:thiefSpill', (ev) => {
     if (!ev || !ev.actor || !ev.n || (S.phase !== 'hunt' && S.phase !== 'sleep')) return;
+    S.caught.add(ev.actor); // r10: tally "Thieves caught"
     hud.pop(ev.kind === 'food' ? `+${ev.n} MEAT` : `+${ev.n} ${ev.n === 1 ? 'POT' : 'POTS'}`, above(ev.actor), ev.kind === 'food' ? 'food' : 'pot'); // r7: one bold line, icon + count
     if (game.audio && game.audio.play) game.audio.play('ui_confirm', { bus: 'ui', volume: 0.35 });
   });
@@ -180,7 +191,7 @@ export function createCamp(game, env) {
     const H = [[90, 1, { tier: 'green', sack: 2 }], [260, -1, { sack: 3 }], [430, 1, { sack: 2 }], [600, -1, { tier: 'green', sack: 1 }]];
     if (n >= 2) H.push([740, 1, { sack: 2 }]);
     if (n >= 3) H.push([820, -1, { sack: 3 }], [900, 1, { tier: 'green', sack: 2 }]);
-    for (const [at, side, o] of H) S.schedule.push({ at: S.t + at, fn: () => spawnThief(side, o) });
+    for (const [at, side, o] of H) S.schedule.push({ at: S.t + at, fn: () => { const sd = heroSides(); spawnThief(sd.includes(side) ? side : sd[(S.spawned + S.pending) % sd.length], o); } });
     game.bus.emit('camp:wake', { why });
   };
   // hunt over → 'wrap': the fight freezes at once — casts are locked (game.magic.lock) and any spell in flight is
@@ -261,8 +272,8 @@ export function createCamp(game, env) {
     else if (rec < S.stolen || (S.escaped > 0 && rec <= S.stolen)) outcome = 'some';
     else if (S.stolen === 0 && rec === 0) outcome = 'held';
     else outcome = 'caught';
-    hud.tally({ stolen: S.stolen, escaped: S.escaped, rows, camp: n, outcome });
-    game.bus.emit('camp:tally', { stolen: S.stolen, escaped: S.escaped, rows, outcome });
+    hud.tally({ stolen: S.stolen, escaped: S.escaped, rows, camp: n, outcome, caught: S.caught.size, total: S.spawned });
+    game.bus.emit('camp:tally', { stolen: S.stolen, escaped: S.escaped, rows, outcome, caught: S.caught.size, total: S.spawned });
     game.after(60 * 5.2, finish);
   };
   const quietBeat = () => {
@@ -324,11 +335,55 @@ export function createCamp(game, env) {
     if (quiet) { S.phase = 'quiet0'; game.after(20, quietBeat); return; }
     S.phase = 'sleep';
     // the sneak-in: blue thieves tip-toe to the sleepers (one per sleeper with pots, plus one on later camps)
-    const potted = hs.filter((h) => (h.pots || 0) > 0).length;
-    const k = Math.max(1, Math.min(3, potted + (n >= 2 ? 1 : 0)));
-    for (let i = 0; i < k; i++) S.schedule.push({ at: 90 + i * 70, fn: () => spawnThief(i % 2 ? 1 : -1, { steal: 1 + (n >= 3 ? 1 : 0) + (i === 0 ? 1 : 0), sack: 1, z: CAMP.beds[i % 2].z + (i % 2 ? 0.3 : -0.3) }) });
+    // (r10: each sneak thief is bound to one potted sleeper's side of the fire — nobody ever crosses it)
+    const pottedHs = hs.filter((h) => (h.pots || 0) > 0);
+    const k = Math.max(1, Math.min(3, pottedHs.length + (n >= 2 ? 1 : 0)));
+    for (let i = 0; i < k; i++) {
+      const mk = pottedHs.length ? pottedHs[i % pottedHs.length] : hs[0], sd = mk ? sideOf(mk) : -1;
+      S.schedule.push({ at: 90 + i * 70, fn: () => spawnThief(sd, { steal: 1 + (n >= 3 ? 1 : 0) + (i === 0 ? 1 : 0), sack: 1, z: CAMP.beds[0].z + (i % 2 ? 0.35 : -0.35), markSide: sd }) });
+    }
     game.bus.emit('camp:start', { camp: n, quiet });
   });
+
+  // ---- r9/r10: fire keep-out + fade. The band |x − fire.x| < FIRE_KEEP is a soft wall at every depth (see CAMP_RUN): fighters are
+  // eased out sideways (fast enough to feel like a wall, never a teleport) and lose their inward velocity, so heroes slide along
+  // it; loot that lands in it is nudged out toward the nearest hero. If a fighter still overlaps the flare/cauldron on screen
+  // (knock-downs, scripted poses) the fire softens (env.setSoft).
+  const keepOut = (a, rate = 0.14) => {
+    // (perspective: a body BEHIND the fire is drawn smaller, so the band widens with depth — ≈ 1.76 at the back, 1.45 at the front)
+    const dx = a.pos.x - CAMP.fire.x, R = Math.max(FIRE_KEEP - 0.1, Math.min(FIRE_KEEP + 0.21, FIRE_KEEP - 0.12 * (a.pos.z - CAMP.fire.z))) + (a.kind === 'pickup' ? 0.1 : 0), ax = Math.abs(dx);
+    if (ax >= R) { if (ax > R + 0.3) a._fireSide = Math.sign(dx); return false; }
+    let sd = Math.abs(dx) > 0.04 ? Math.sign(dx) : (a._fireSide || 0);
+    if (!sd) { let bd = 9; for (const h of heroes()) { const d = Math.abs(h.pos.x - a.pos.x); if (d < bd) { bd = d; sd = sideOf(h); } } if (!sd) sd = 1; }
+    a.pos.x += sd * Math.min(rate, R - ax + 0.001);
+    if (a.vel && a.vel.x * sd < 0) a.vel.x = 0;
+    return true;
+  };
+  const applyKeepOut = () => {
+    for (const h of heroes()) keepOut(h);
+    for (const e of S.live) if (!e.removed) keepOut(e);
+    for (const p of game.world.query({ kind: 'pickup' })) if (!p.removed && p.grounded) keepOut(p, 0.06);
+  };
+  let soft = 0;
+  const projVec = new THREE.Vector3();
+  const updateSoft = () => {
+    const cam = game.cameraRig && game.cameraRig.camera; if (!cam || !env.setSoft) return;
+    // screen footprint of the flare+cauldron (x ±0.95, y 0–1.9 over the fire) vs every fighter's body box (x ±0.45, y 0–h)
+    const proj = (x, y, z) => { const v = projVec.set(x, y, z).project(cam); return [v.x, v.y]; };
+    const box = (cx, cz, hw, h) => { let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const dx of [-hw, hw]) for (const y of [0, h]) { const [px, py] = proj(cx + dx, y, cz); x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); } return [x0, x1, y0, y1]; };
+    const F = box(CAMP.fire.x, CAMP.fire.z, 0.95, 1.9);
+    let over = 0;
+    const test = (a) => {
+      if (!a || a.removed || a.alive === false) return;
+      const B = box(a.pos.x, a.pos.z, 0.45, Math.max(0.9, a.height || 1.4) + Math.max(0, a.pos.y));
+      const ox = Math.min(F[1], B[1]) - Math.max(F[0], B[0]), oy = Math.min(F[3], B[3]) - Math.max(F[2], B[2]);
+      if (ox > 0 && oy > 0) over = Math.max(over, Math.max(0, Math.min(1, ((ox * oy) / ((B[1] - B[0]) * (B[3] - B[2])) - 0.2) / 0.5))); // ≥ 20% of the fighter's box over the flare starts the fade, 70% = full
+    };
+    for (const h of heroes()) test(h);
+    for (const e of S.live) test(e);
+    soft += (over - soft) * (over > soft ? 0.18 : 0.06);
+    env.setSoft(soft < 0.01 ? 0 : soft);
+  };
 
   return {
     state: S,
@@ -366,6 +421,8 @@ export function createCamp(game, env) {
           if (++k >= 4) break;
         }
       }
+      if (S.phase === 'sleep' || S.phase === 'hunt' || S.phase === 'wrap') applyKeepOut();
+      if (!quiet && S.phase !== 'tally') updateSoft(); else if (soft > 0) { soft = 0; if (env.setSoft) env.setSoft(0); }
       hud.update(dt);
     },
     dispose() {

@@ -335,7 +335,13 @@ PAINTERS = {"skin": p_skin, "eye": p_eye, "nail": p_nail, "brow": p_brow, "hair"
 MICRO = {"skin": "pores", "eye": "none", "nail": "none", "brow": "strands_world", "hair": "strands_world",
          "leather": "grain", "leather_dark": "grain", "fur": "strands_world", "bronze": "hammered",
          "iron": "hammered", "cloth": "weave", "sole": "grain", "rune": "none", "locks": "strands_uv", "mane": "strands_uv",
-         "furlocks": "strands_uv_fine", "mail": "chainmail"}
+         "furlocks": "strands_uv_fine", "mail": "chainmail",
+         # hero-seraphine C1 (additive): clean stylised clump hair -- one gentle strand set, no noise phase
+         "mane_soft": "strands_uv_soft",
+         # hero-seraphine C1 r6 (additive): sculpted clump hair with no node-side strand ribbing at all
+         "mane_clean": "none",
+         # enemies-art-1 C1 r5 (additive): cross-weave cloth kinds (opt-in via a build's KINDS map)
+         "homespun": "weave_cyl", "burlap": "burlap_cyl"}
 # hero-gorrim (additive): 'chainmail' = riveted ring lattice around the vertical body axis (rows along Z, rings
 # staggered every other row), node-side so it stays crisp at any mesh resolution. Tunables (metres) below.
 MAIL = dict(pitch_u=0.0086, pitch_v=0.0062, ring=0.36, wire=0.13, axis_y=0.0, radius=0.2)
@@ -480,6 +486,25 @@ def _micro(nb, recipe, obj_co, uv):
         h = nb.math("ADD", vor.outputs["Distance"], nb.math("MULTIPLY", noi.outputs["Fac"], 0.15))
         rough = nb.math("MULTIPLY", nb.math("SUBTRACT", noi.outputs["Fac"], 0.5), 0.18)
         return h, None, rough, 0.00045
+    if recipe in ("weave_cyl", "burlap_cyl"):
+        # enemies-art-1 C1 r5 (additive): CROSS weave in cylindrical object coords (warp = arc length round the
+        # vertical axis, weft = height), so the threads run round curved garments instead of the single-axis
+        # 'weave' bands that moire into wood-grain rings on surfaces facing +-X. burlap = coarser + slubbed.
+        period = 0.0032 if recipe == "weave_cyl" else 0.0065
+        sep = nb.n("ShaderNodeSeparateXYZ")
+        nb.link(obj_co, sep.inputs[0])
+        u = nb.math("MULTIPLY", nb.math("ARCTAN2", sep.outputs["X"], sep.outputs["Y"]), 0.16)
+        k = 2 * math.pi / period
+        noi = nb.n("ShaderNodeTexNoise")
+        noi.inputs["Scale"].default_value = 60.0 if recipe == "weave_cyl" else 28.0
+        nb.link(obj_co, noi.inputs["Vector"])
+        jit = nb.math("MULTIPLY", nb.math("SUBTRACT", noi.outputs["Fac"], 0.5), 1.6)
+        weft = nb.math("SINE", nb.math("ADD", nb.math("MULTIPLY", sep.outputs["Z"], k), jit))
+        warp = nb.math("SINE", nb.math("ADD", nb.math("MULTIPLY", u, k), jit))
+        h = nb.math("ADD", nb.math("MULTIPLY", nb.math("ADD", weft, warp), 0.25), 0.5)
+        if recipe == "burlap_cyl":
+            h = nb.math("ADD", h, nb.math("MULTIPLY", noi.outputs["Fac"], 0.35))
+        return h, None, None, 0.0003 if recipe == "weave_cyl" else 0.0006
     if recipe == "weave":
         wav = nb.n("ShaderNodeTexWave", wave_type="BANDS")
         wav.inputs["Scale"].default_value = 420.0
@@ -503,6 +528,14 @@ def _micro(nb, recipe, obj_co, uv):
         h = nb.math("ADD", nb.math("MULTIPLY", s, 0.65), nb.math("MULTIPLY", s2, 0.25))
         alb = nb.math("ADD", nb.math("MULTIPLY", h, 0.1), 1.0)
         return h, alb, None, 0.0006 if recipe == "strands_uv" else 0.0012
+    if recipe == "strands_uv_soft":
+        # hero-seraphine C1 (additive): smooth stylised hair. A single low-amplitude strand set along the
+        # clump flow (the strands_uv noise phase + second set read as dotted noise on wide clean clumps).
+        sep = nb.n("ShaderNodeSeparateXYZ")
+        nb.link(uv, sep.inputs[0])
+        s = nb.math("SINE", nb.math("MULTIPLY", sep.outputs["X"], 8.0 * 2 * math.pi))
+        alb = nb.math("ADD", nb.math("MULTIPLY", s, 0.035), 1.0)
+        return s, alb, None, 0.00022
     if recipe == "chainmail":
         sep = nb.n("ShaderNodeSeparateXYZ")
         nb.link(obj_co, sep.inputs[0])

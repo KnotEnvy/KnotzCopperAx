@@ -1,0 +1,54 @@
+{
+ "item": "mounts",
+ "round": 9,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/mounts-r9/contact/contact-strip-2x.png",
+   "what": "Cinderwyrm fireball contact strip, showcase ride (cinderwyrm, scene=ride), 9 tiles 2x nearest-neighbour chest crops at +0, +33, ... +264 ms from the first rendered frame containing the actual beast_fireball hit (tile labels show offset); row order left to right, top to bottom"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r9/contact/peak_contact.png",
+   "what": "Cinderwyrm fireball peak contact frame: full 1600x900 frame at +33 ms after the first beast_fireball contact (500 ms after the Light press); selected as the offset with the most near-white pixels (RGB all >= 235) in the 2x chest crop (1,566 px)"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r9/contact/peak_chest_2x.png",
+   "what": "2x nearest-neighbour crop of the struck foe's chest from the peak contact frame (+33 ms), 320x240 source region around the projected chest"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r9/blind/blind.png",
+   "what": "Blind pair: three tiles (A, B, C) in random order; one is the Cinderwyrm peak contact frame (+33 ms), two are reference images. Key not opened"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r9/showcase-emberdrake-breath/sheet.png",
+   "what": "Emberdrake turntable showcase with anim=breath: 36 frames at 50 ms, contact sheet"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r9/showcase-cluckhorn-tailwhip/sheet.png",
+   "what": "Cluckhorn turntable showcase with anim=tail_whip: 36 frames at 50 ms, contact sheet"
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c1/mounts-r9/contact/clip.mp4",
+   "clipcheck": "freeze 0 · spike 4 (frames 29-32, the hit sequence) · flash 0 · blank 0"
+  }
+ ],
+ "probes": [
+  {
+   "name": "contact timing",
+   "path": "progress/qa/board-c1/mounts-r9/contact/contact.json",
+   "headline": "Press-to-contact 500 ms; offsets 0..264 ms at 33 ms; projectile shell visible=false, live=false, opacity 0 at all nine offsets"
+  },
+  {
+   "name": "peak selection",
+   "path": "progress/qa/board-c1/mounts-r9/contact/peak.json",
+   "headline": "Near-white counts (RGB all >= 235) in chest crops: +0 1491, +33 1566, +66 1489, +99 520, +132..+264 0"
+  }
+ ],
+ "errors": [
+  "Peak offset differs from round 8: this run's near-white count selects +33 ms (r8 reported +0 ms with its own count, so the two rounds are not directly comparable)",
+  "Contact capture uses the showcase ride, not the stage fight; the in-game ride from round 8 is not repeated this round",
+  "Showcase sheets use the round-8 commands (no scenario); the builder's r9 emberdrake-final run (mounts_breath_perf.mjs) is not part of this pack"
+ ],
+ "key": "progress/qa/board-c1/mounts-r9/blind/key.json"
+}

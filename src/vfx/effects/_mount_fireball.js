@@ -1,10 +1,9 @@
 // Cinderwyrm fireball bodies (mounts agent; private helper of mount_fire.js — effect API lives in that file's header).
 //   COMET  — the projectile in flight: closed hemispherical head + a licking, wobbling tail, shaped in the vertex shader.
-//   BLAST  — the impact: a thin, TRANSPARENT-CENTRED shell of fire whose surface is pushed out into licking tongues and
-//            eroded by the same flow-stretched fbm the breath cone uses. Its middle is nearly see-through (the struck foe
-//            stays readable), the silhouette is dense flame that breaks into tongues, then dissolves in ~0.5 s. Smoke,
-//            flash, embers, scorch and light are layered around it by mount_fire.js (`ballBurst`).
-// Both are premultiplied 'over' single meshes (1 draw call each, never at the same time except a 0.1 s hand-off).
+//   BLAST  — ONE instanced draw: asymmetric ignition, 5..8 randomized textured combustion lobes,
+//            five soft rising smoke wisps; lingering heat uses the existing independent embers.
+//            Smoke, embers, scorch and light are layered around it by mount_fire.js (`ballBurst`).
+// Both are premultiplied 'over' single meshes. Contact retires the entire comet on that tick.
 // COLOUR: a smooth analytic heat ramp (exponential red channel, power-law green/blue: C1-continuous, no piecewise kinks
 // = no Mach bands) + interleaved-gradient-noise dither on the heat, so there are no posterised contour bands.
 import * as THREE from 'three';
@@ -88,76 +87,143 @@ function cometGeo() {
 
 // ---------------------------------------------------------------- BLAST (impact)
 const BLAST_VERT = /* glsl */`
-uniform float uTime, uRb, uReach, uAge, uSeed;
-varying vec3 vDir;
-varying float vFacing, vTip;
+uniform float uAge, uSeed, uDir;
+float rand12(float x) { return fract(sin(x * 91.3458 + uSeed * 17.17) * 47453.5453); }
+uniform vec3 uOrigin;
+attribute vec4 aBillow;  // fire: angle/travel/size/seed; soot: x/y/size/seed
+attribute vec3 aPhase;  // kind (0 flame, 1 soot, 2 ignition), birth seconds, end seconds
+varying vec2 vUv;
+varying float vSeed, vKind, vAge, vFade;
 #include <fog_pars_vertex>
-${NOISE}
-// Sparse peaks over the sphere (continuous: a linear map of the direction into a 2D noise domain) = flame tongues.
-float tongueField(vec3 d, float seed) {
-  float a = vfxNoise(d.xy * 2.7 + d.z * 1.9 + seed);
-  float b = vfxNoise(d.yz * 3.9 - d.x * 1.4 + seed * 1.7 + 4.0);
-  return clamp((a * 0.55 + b * 0.45 - 0.34) * 2.3, 0.0, 1.0);
-}
 void main() {
-  vec3 d = normalize(position);
-  vDir = d;
-  float tg = tongueField(d, uSeed);
-  tg = pow(tg, 1.6);                                             // fewer, sharper peaks
-  float lump = 1.0 + 0.09 * sin(d.x * 5.0 + d.y * 3.0 + uTime * 6.0 + uSeed) + 0.06 * sin(d.z * 7.0 - d.y * 4.0 - uTime * 9.0);
-  float lick = uReach * tg * (0.3 + 0.7 * smoothstep(0.0, 0.45, uAge));      // tongues lick OUTWARD as the blast ages
-  vec3 p = d * (uRb * lump + lick);
-  p.x *= 1.14; p.z *= 0.8;                                       // wider than deep: less shell in front of the foe
-  p.y += (tg * 0.4 + 0.25) * uRb * uAge;                         // heat lift: tips curl upward
-  vTip = tg;
-  vec4 mv = modelViewMatrix * vec4(p, 1.0);
-  vec3 n = normalize(normalMatrix * d);
-  vFacing = abs(dot(n, normalize(-mv.xyz)));
-  gl_Position = projectionMatrix * mv;
-  vec4 mvPosition = mv;
+  vUv = uv; vSeed = aBillow.w + uSeed; vKind = aPhase.x;
+  float age = uAge * 0.44;
+  vAge = age;
+  vec4 mvPosition = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+  float rnd = rand12(aBillow.w);
+  if (vKind > 1.5) {
+    mvPosition.xy += position.xy * vec2(1.16, 0.78);
+    mvPosition.z += 0.60;
+    vFade = 1.0 - smoothstep(0.012, 0.034, age);
+  } else if (vKind > 0.5) {
+    float s = max(0.0, age - aPhase.y);
+    float t = clamp(s / (aPhase.z - aPhase.y), 0.0, 1.0);
+    // Smoke lifts from the contact position while the chest falls away beneath it.
+    mvPosition = viewMatrix * vec4(uOrigin, 1.0);
+    vec2 offset = vec2(aBillow.x * uDir, aBillow.y);
+    offset.x += uDir * s * (0.20 + rnd * 0.3);
+    offset.y += s * 2.8;
+    float angle = sin(vSeed) * 0.7 + s * 2.0;
+    mat2 turn = mat2(cos(angle), -sin(angle), sin(angle), cos(angle));
+    float size = aBillow.z * (0.95 + t * 0.30) * mix(1.0, 0.58, smoothstep(0.13, 0.29, age));
+    mvPosition.xy += offset + turn * position.xy * vec2(size * 0.95, size * 1.15);
+    mvPosition.z += 0.50;
+    float tail = 0.28 * (1.0 - smoothstep(0.264, 0.315, age));
+    vFade = smoothstep(0.0, 0.025, age - aPhase.y) * max(1.0 - smoothstep(0.28, 1.0, t), tail);
+  } else {
+    float grow = 1.0 - exp(-age * 38.0);
+    float shrink = 1.0 - smoothstep(0.060, aPhase.z, age) * 0.30;
+    // 5..8 lobes, fresh irregular placement/length per hit; forward-biased, no radial fan.
+    float angle = mix(-0.72, 2.10, rand12(aBillow.w + 1.7)) + sin(vSeed + age * 19.0) * 0.16;
+    vec2 axis = normalize(vec2(cos(angle) * uDir, sin(angle)));
+    float len = (0.35 + grow * 0.95) * mix(0.60, 1.10, rnd) * shrink;
+    float width = mix(0.65, 0.95, rand12(aBillow.w + 3.1));
+    vec2 lobe = axis * ((position.x + 0.18) * len) + vec2(-axis.y, axis.x) * position.y * width;
+    mvPosition.xy += vec2(0.12 * uDir, 0.04) + lobe;
+    mvPosition.z -= 0.18 + rnd * 0.26;
+    vFade = (1.0 - smoothstep(0.095, aPhase.z, age)) * step(aBillow.y, 5.0 + floor(rand12(13.1) * 4.0));
+  }
+  gl_Position = projectionMatrix * mvPosition;
   #include <fog_vertex>
 }`;
 const BLAST_FRAG = /* glsl */`
-uniform float uTime, uK, uSeed, uI, uAge, uCentre;
-varying vec3 vDir;
-varying float vFacing, vTip;
+uniform float uK, uI, uDir;
+varying vec2 vUv;
+varying float vSeed, vKind, vAge, vFade;
 #include <common>
 #include <fog_pars_fragment>
 ${NOISE}
 ${RAMP}
 void main() {
-  float f = vFacing, rim = 1.0 - f;
-  vec3 d = vDir;
-  // the breath cone's erosion: a slow broad layer + a fast fine layer racing upward over the surface
-  // (licks: tall in y, narrow across the surface, scrolling upward)
-  float n1 = vfxFbm(vec2(d.x * 3.6 + d.z * 3.1, d.y * 1.5 - uTime * 3.4) + uSeed);
-  float n2 = vfxFbm(vec2(d.z * 8.5 - d.x * 5.2, d.y * 3.2 - uTime * 7.5) + uSeed * 1.7 + 3.0);
-  float n = clamp((n1 * 0.55 + n2 * 0.45 - 0.5) * 2.0 + 0.5, 0.0, 1.0);
-  // see-through middle, dense silhouette: the victim behind the blast's centre stays visible
-  float shell = mix(uCentre, mix(0.85, 0.45, uAge), smoothstep(0.05, 0.9, rim));
-  // erosion front sweeps in with age: the body breaks into separate tongues, the tips last longest
-  float thr = mix(0.02, 0.92, pow(uAge, 0.9));                    // young: closed shell (no dark pin-holes in the glow)
-  float dens = smoothstep(thr, thr + 0.15, n * 0.9 + vTip * 0.4);
-  float a = dens * shell * uK;
+  if (vFade < 0.002) discard;
+  vec2 p = vUv * 2.0 - 1.0;
+  float a, occ;
+  vec3 col;
+  if (vKind > 1.5) {
+    // Filled asymmetric pressure kernel with broad forward and upward lobes at age zero.
+    vec2 q = vec2(p.x * uDir, p.y) + vec2(0.08, -0.03);
+    float n = vfxFbm(q * 6.0 + vSeed);
+    float core = length(q / vec2(0.58, 0.57));
+    float forward = length((q - vec2(0.39, 0.13)) / vec2(0.42, 0.32));
+    float upper = length((q - vec2(-0.12, 0.35)) / vec2(0.27, 0.42));
+    float angle = atan(q.y, q.x);
+    float spikes = pow(max(0.0, sin(angle * 5.0 + vSeed)), 12.0) * 0.17;
+    float dist = min(core, min(forward, upper)) + (n - 0.5) * 0.50 - spikes;
+    a = (1.0 - smoothstep(0.62, 1.05, dist)) * vFade;
+    float heat = clamp(0.90 - dist * 0.38 + (n - 0.5) * 0.45, 0.0, 1.0);
+    col = mix(vec3(0.7, 0.10, 0.002), vec3(10.0, 7.0, 2.2), smoothstep(0.40, 0.92, heat)) * uI;
+    col *= mix(0.22, 1.0, smoothstep(0.05, 0.80, a));
+    occ = 0.07;
+  } else if (vKind > 0.5) {
+    vec2 q = p + vec2(sin(p.y * 4.0 + vSeed + vAge * 13.0), cos(p.x * 4.0 - vAge * 15.0 + vSeed)) * 0.18;
+    vec2 flow = q * 4.2 + vec2(vSeed + vAge * 3.0, -vAge * 5.5);
+    float n = vfxNoise(flow), fine = vfxNoise(flow * 2.2 + n * 1.7);
+    float envelope = 1.0 - smoothstep(0.12, 0.92, length(q));
+    float filaments = smoothstep(0.18, 0.72, n + fine * 0.12);
+    a = envelope * filaments * vFade * 0.90 * uK;
+    // Neutral dark grey, with no warm/tan underside.
+    col = mix(vec3(0.022), vec3(0.065), n);
+    occ = 1.0;
+  } else {
+    // Domain-warped round combustion lobes, with noise holes and scallops over the ENTIRE edge.
+    // There is no analytic taper or straight-sided ribbon underneath the erosion.
+    vec2 flow = p * 4.4 + vec2(vSeed - vAge * 10.0, vAge * 13.0);
+    float n = vfxFbm(flow), fine = vfxNoise(flow * 2.9 + n * 2.5);
+    vec2 q = p + vec2(sin(p.y * 5.0 + vSeed - vAge * 22.0), cos(p.x * 4.5 + vSeed + vAge * 26.0)) * 0.14;
+    float lobes = min(length(q / vec2(0.85, 0.62)),
+      min(length((q - vec2(0.36, 0.18)) / vec2(0.38, 0.46)), length((q + vec2(0.28, 0.24)) / vec2(0.46, 0.34))));
+    float edge = lobes + (n - 0.5) * 1.10 + (fine - 0.5) * 0.42;
+    float mask = 1.0 - smoothstep(0.58, 1.05, edge);
+    mask *= 1.0 - smoothstep(0.78, 0.97, max(abs(p.x), abs(p.y)));
+    float erosion = smoothstep(0.040, 0.14, vAge);
+    float holes = smoothstep(0.24 + erosion * 0.24, 0.53 + erosion * 0.20, n + fine * 0.15);
+    a = mask * holes * vFade * uK;
+    float heat = clamp(0.40 + n * 0.48 + (fine - 0.5) * 0.55 - lobes * 0.20 - erosion * 0.15, 0.0, 1.0);
+    vec3 fire = mix(vec3(0.30, 0.006, 0.001), vec3(3.7, 0.42, 0.005), smoothstep(0.18, 0.58, heat));
+    fire = mix(fire, vec3(7.0, 3.0, 0.16), smoothstep(0.60, 0.82, heat));
+    col = fire * uI;
+    occ = 1.0 - smoothstep(0.55, 0.85, heat) * 0.88;
+  }
   if (a < 0.004) discard;
-  float life = 1.0 - uAge;
-  float heat = pow(life, 1.3) * (0.4 + 0.65 * f) + (n - 0.5) * mix(0.3, 0.9, uAge) - vTip * 0.1;   // young = evenly white-hot, ages into streaky orange/red
-  heat = clamp(heat + (vfxIGN(gl_FragCoord.xy) - 0.5) * 0.04, 0.0, 1.0);
-  vec3 col = fireRamp(heat) * mix(0.5, 1.5, heat * heat) * uI;
-  float occ = mix(0.38, 0.06, smoothstep(0.3, 0.85, heat)) * (0.25 + 0.75 * smoothstep(0.0, 0.6, uAge));   // soot darkening arrives with age          // hot = almost additive glow, cool edge = darker flame body
   gl_FragColor = vec4(col * a, a * occ);
   ${FOG_ADDITIVE}
 }`;
 let _blastGeo = null;
 function blastGeo() {
   if (_blastGeo) return _blastGeo;
-  const g = new THREE.SphereGeometry(1, 56, 34);
-  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 3);
+  const quad = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry();
+  g.index = quad.index; g.attributes.position = quad.attributes.position; g.attributes.uv = quad.attributes.uv;
+  const data = [], phases = [];
+  // Smoke first, flames through its base, flash last. Still ONE instanced draw, no extra material/texture.
+  const puffs = [[-0.12, 0.15, 0.75], [0.24, 0.32, 0.85], [0.48, 0.18, 0.70], [0.02, 0.54, 0.72], [0.38, 0.56, 0.78]];
+  for (let i = 0; i < puffs.length; i++) {
+    data.push(...puffs[i], i * 3.731 + 2.2);
+    phases.push(1, 0.048 + i * 0.006, 0.285 + i * 0.006);
+  }
+  for (let i = 0; i < 8; i++) {
+    data.push(0, i + 1, 1, i * 3.731 + 1.2);
+    phases.push(0, 0, 0.152 + (i % 3) * 0.016);
+  }
+  data.push(0, 0, 1, 0); phases.push(2, 0, 0.034);
+  g.setAttribute('aBillow', new THREE.InstancedBufferAttribute(new Float32Array(data), 4));
+  g.setAttribute('aPhase', new THREE.InstancedBufferAttribute(new Float32Array(phases), 3));
+  g.instanceCount = phases.length / 3;
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 3);
   return (_blastGeo = g);
 }
 
 // ---------------------------------------------------------------- meshes + lifecycle
-export const FIREBALL_R = 0.38, FIREBALL_LEN = 2.5, BLAST_LIFE = 0.55;
+export const FIREBALL_R = 0.27, FIREBALL_LEN = 0.78, BLAST_LIFE = 0.44;
 const shader = (vertexShader, fragmentShader, uniforms, side) => new THREE.ShaderMaterial({
   vertexShader, fragmentShader, fog: true, transparent: true, depthWrite: false, side,
   blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
@@ -165,7 +231,7 @@ const shader = (vertexShader, fragmentShader, uniforms, side) => new THREE.Shade
 });
 function makeBlast() {
   const m = new THREE.Mesh(blastGeo(), shader(BLAST_VERT, BLAST_FRAG, { uTime: { value: 0 }, uK: { value: 0 }, uSeed: { value: 0 }, uI: { value: 1 },
-    uRb: { value: 0.3 }, uReach: { value: 0.6 }, uAge: { value: 0 }, uCentre: { value: 0.3 } }, THREE.DoubleSide));
+    uAge: { value: 0 }, uDir: { value: 1 }, uOrigin: { value: new THREE.Vector3() } }, THREE.FrontSide));
   m.name = 'mount_fireblast'; m.frustumCulled = false; m.renderOrder = 17; m.castShadow = false; m.receiveShadow = false;
   m.onAfterRender = () => { if (!m.userData.live) m.visible = false; };
   return m;
@@ -208,39 +274,29 @@ export function fireballHide(mesh) {
   mesh.visible = false; mesh.userData.live = false; mesh.userData.token = (mesh.userData.token | 0) + 1;
   park(mesh, mesh.userData.home);
 }
-const _wp = new THREE.Vector3();
-/** Impact at `c` ({x,y,z}, on the struck foe's near side): the comet flares and collapses in 0.1 s while the BLAST shell
- *  (transparent middle, tongues) takes over and burns out in BLAST_LIFE s. */
-export function fireballExplode(vfx, comet, c, seed = 0) {
-  comet.getWorldPosition(_wp);
-  const q = comet.rotation.y, home = comet.userData.home;
-  if (comet.parent) comet.parent.remove(comet);
-  vfx.group.add(comet); comet.position.copy(_wp); comet.rotation.set(0, q, 0);
-  const tokC = comet.userData.token, UC = comet.material.uniforms;
-  comet.visible = true; comet.userData.live = true;
-  vfx.emitter(0.1, (t) => {
-    if (comet.userData.token !== tokC) return false;              // a new fireball took the body over
-    UC.uTime.value = vfx.game.time || 0;
-    UC.uK.value = 1 - t * t; UC.uLen.value = FIREBALL_LEN * (1 - 0.7 * t); UC.uI.value = 1.4 + 0.8 * t;
-    if (t >= 0.999) { comet.visible = false; comet.userData.live = false; park(comet, home); }
-    return true;
-  });
+/** Impact at `c`: retire head AND tail before the contact frame, then ignite directional, curling combustion. */
+export function fireballExplode(vfx, comet, c, seed = 0, victim = null, dir = 1) {
+  fireballHide(comet);
+  comet.material.uniforms.uK.value = 0;
   const B = comet.userData.blast;
   if (!B) return;
   if (B.parent) B.parent.remove(B);
   vfx.group.add(B); B.position.set(c.x, c.y, c.z);
+  const offsetY = victim ? c.y - victim.pos.y : 0;
+  const chest = victim && victim.modelRoot && victim.modelRoot.getObjectByName('chest');
   const tokB = B.userData.token = (B.userData.token | 0) + 1, U = B.material.uniforms;
-  U.uSeed.value = seed || B.userData.seed; U.uAge.value = 0; U.uK.value = 1;
+  U.uDir.value = dir; U.uSeed.value = seed || B.userData.seed; U.uAge.value = 0; U.uK.value = 1;
+  if (chest) { chest.getWorldPosition(B.position); B.position.z += 0.12; }
+  U.uOrigin.value.copy(B.position);
   B.visible = true; B.userData.live = true;
   vfx.emitter(BLAST_LIFE, (t) => {
     if (B.userData.token !== tokB) return false;
-    const grow = 1 - Math.pow(1 - Math.min(1, t * 2.4), 3);
     U.uTime.value = vfx.game.time || 0;
     U.uAge.value = t;
-    U.uRb.value = 0.26 + 0.32 * grow;
-    U.uReach.value = 0.5;
-    U.uCentre.value = 0.34 - 0.16 * t;                            // the middle thins out as it ages
-    U.uI.value = 1.6 - 0.8 * t;
+    if (t < 0.76 && chest && victim && !victim.removed) {
+      chest.getWorldPosition(B.position); B.position.y += 0.02; B.position.z += 0.18;
+    } else if (t < 0.76 && victim && !victim.removed) B.position.set(victim.pos.x, victim.pos.y + offsetY, victim.pos.z + 0.12);
+    U.uI.value = 1.15 - 0.25 * t;
     U.uK.value = t < 0.6 ? 1 : Math.max(0, (1 - t) / 0.4);
     if (t >= 0.999) { B.visible = false; B.userData.live = false; park(B, comet); }
     return true;

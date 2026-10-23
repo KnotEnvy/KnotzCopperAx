@@ -1,0 +1,85 @@
+{
+  "item": "enemies-ai",
+  "round": 9,
+  "images": [
+    {
+      "path": "progress/qa/board-c1/enemies-ai-r9/coop_still/frame_0005.png",
+      "what": "2P co-op crowd still: showcase url ?mode=showcase&what=ai&id=crowd&p2=seraphine at 1600x900, warm 5000 ms, frame 5 of a 12-frame run at 100 ms steps; 3-5 standing foes visible (approximate, not measured); Brann and Seraphine as the two heroes. This is the blind 'ours' tile."
+    },
+    {
+      "path": "progress/qa/board-c1/enemies-ai-r9/coop_still/sheet.png",
+      "what": "2P co-op crowd still sheet: same url and run as coop_still/frame_0005.png, all 12 frames at 100 ms steps in a 3-column grid, row order left to right, top to bottom."
+    },
+    {
+      "path": "progress/qa/board-c1/enemies-ai-r9/coop_crowd/sheet.png",
+      "what": "2P co-op crowd 60-frame clip sheet: url ?mode=showcase&what=ai&id=crowd&p2=seraphine at 1600x900, warm 8000 ms, 60 frames at 33 ms steps (kept frames of the clip)."
+    },
+    {
+      "path": "progress/qa/board-c1/enemies-ai-r9/coop/sheet.png",
+      "what": "2P co-op clip sheet: url ?mode=showcase&what=ai&id=coop at 1600x900, warm 8000 ms, 60 frames at 33 ms steps (kept frames of the clip)."
+    },
+    {
+      "path": "progress/qa/board-c1/enemies-ai-r9/crowd_still/sheet.png",
+      "what": "Solo crowd still sheet: url ?mode=showcase&what=ai&id=crowd at 1600x900, warm 9000 ms, 12 frames at 100 ms steps in a 3-column grid, row order left to right, top to bottom."
+    },
+    {
+      "path": "progress/qa/board-c1/enemies-ai-r9/blind/blind.png",
+      "what": "Blind pair: three tiles (A, B, C) in random order; one is the 2P co-op crowd still (coop_still/frame_0005.png), two are reference images. Key not opened."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c1/enemies-ai-r9/coop/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c1/enemies-ai-r9/coop_crowd/clip.mp4",
+      "clipcheck": "freeze 0 · spike 4 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "ai_depth co-op seed 12345",
+      "path": "progress/qa/board-c1/enemies-ai-r9/probes/depth_coop_s12345/ai_depth.json",
+      "headline": "samples 101 · spread mean 95 px (p10 50) · rows 1.64 · oneRow 16.8 % · spread150 1 % · waiters off-frame 13.1 %, parked-off 0"
+    },
+    {
+      "name": "ai_depth co-op seed 7",
+      "path": "progress/qa/board-c1/enemies-ai-r9/probes/depth_coop_s7/ai_depth.json",
+      "headline": "samples 98 · spread mean 119.9 px (p10 78) · rows 1.95 · oneRow 4.1 % · spread150 17.3 % · waiters off-frame 12.2 %, parked-off 0"
+    },
+    {
+      "name": "ai_depth solo crowd seed 12345",
+      "path": "progress/qa/board-c1/enemies-ai-r9/probes/depth_crowd_s12345/ai_depth.json",
+      "headline": "samples 114 · spread mean 116.2 px (p10 89) · rows 1.89 · oneRow 4.4 % · spread150 5.3 % · waiters off-frame 1.9 %, parked-off 0"
+    },
+    {
+      "name": "ai_depth solo crowd seed 7",
+      "path": "progress/qa/board-c1/enemies-ai-r9/probes/depth_crowd_s7/ai_depth.json",
+      "headline": "samples 106 · spread mean 100.9 px (p10 61) · rows 1.69 · oneRow 7.5 % · spread150 0 % · fused 38.7 % · waiters off-frame 2.1 %, parked-off 0"
+    },
+    {
+      "name": "ai_spacing co-op seed 12345",
+      "path": "progress/qa/board-c1/enemies-ai-r9/probes/spacing_coop_s12345/ai_spacing.json",
+      "headline": "contacts 107 · pairS08 14 · pairS06 9 · minPairS 0.08 · waitInfeasible 4"
+    },
+    {
+      "name": "ai_balance solo crowd (40 s, god)",
+      "path": "progress/qa/board-c1/enemies-ai-r9/probes/balance_crowd/ai_balance.json",
+      "headline": "per hero-min: enemy hits 13.5, enemy dmg 61.5, hero hits 48, virtual KOs 1.28"
+    },
+    {
+      "name": "ai_balance co-op (40 s, god)",
+      "path": "progress/qa/board-c1/enemies-ai-r9/probes/balance_coop/ai_balance.json",
+      "headline": "per hero-min: enemy hits 10.5, enemy dmg 43.1, hero hits 71.3, virtual KOs 0.9"
+    },
+    {
+      "name": "ai_entry stage 1 bot (60 s)",
+      "path": "progress/qa/board-c1/enemies-ai-r9/probes/entry_new/ai_entry.json",
+      "headline": "first entrant lat 0.62 s · wave lats 0.62 / 4.45 / 0.53 (4.45: bot earth spell knocked arrivals down)"
+    }
+  ],
+  "errors": [],
+  "key": "progress/qa/board-c1/enemies-ai-r9/blind/key.json",
+  "notes": "progress/qa/board-c1/enemies-ai-r9/notes.md"
+}

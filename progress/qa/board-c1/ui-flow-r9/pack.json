@@ -1,0 +1,60 @@
+{
+  "item": "ui-flow",
+  "round": 9,
+  "images": [
+    {
+      "path": "progress/qa/board-c1/ui-flow-r9/title_menu/title_menu_throne.png",
+      "what": "Composite 2468x1808. Left, stacked 1:1 (1600x1808): top = title screen with PRESS START (title_menu/01_title.png); bottom = mode menu after down x2 and up x2, ARCADE highlighted (title_menu/02_menu.png). Right: 2x nearest-neighbour crop of the title's throne region, source x 1170-1600, y 380-790 of 01_title.png. Real game via tools/scenarios/ui-r8-title.mjs; each still 600 ms wall clock + settleCss before the shot"
+    },
+    {
+      "path": "progress/qa/board-c1/ui-flow-r9/select/select_both_ready.png",
+      "what": "Character select, both players READY, 1600x900, default camera. Real flow from progress/qa/board-c1/ui-flow-r9/_runner/select_r9_settlecss.mjs (same steps as tools/scenarios/ui-r8-select.mjs; shot() runs settleCss from tools/lib/uioverlap.mjs first). Shot taken after P2's READY press"
+    },
+    {
+      "path": "progress/qa/board-c1/ui-flow-r9/select/hand_centre_toast_2x.png",
+      "what": "Composite 880x658. Top: 2x nearest-neighbour crop of the duplicate-pick toast (BRANN IS TAKEN — CHOOSE ANOTHER), source x 580-1020, y 105-170 of select/select_duplicate_pick.png (P1 readied Brann, P2 pressed on Brann, shot 500 ms after the press). Bottom: 2x nearest-neighbour crop of the centre hand area at the default camera, source x 580-1020, y 240-500 of select/select_both_ready.png. Made by _runner/compose_r9.mjs"
+    },
+    {
+      "path": "progress/qa/board-c1/ui-flow-r9/map/1600x900_to5/map_to5.png",
+      "what": "World map, route drawn to stage 5, 1600x900. Showcase id=map to=5 t=5.5 (fresh r9 capture), 600 ms wall clock then settleCss (tools/lib/uioverlap.mjs) before the shot, via tools/scenarios/ui-r8-settled.mjs"
+    },
+    {
+      "path": "progress/qa/board-c1/ui-flow-r9/map/tortoise_shadow_2x.png",
+      "what": "Composite 680x608, two 2x nearest-neighbour crops from map/1600x900_to5/map_to5.png, stacked. Top: the shellback tortoise with the route at its foot, source x 470-810, y 430-600. Bottom: a shadowed region of the central mountain foot with the route and an X marker, source x 640-980, y 230-360. Made by _runner/compose_r9.mjs"
+    },
+    {
+      "path": "progress/qa/board-c1/ui-flow-r9/tally_ranking/tally_ranking_stack.png",
+      "what": "Stacked 1:1 composite (1600x1808): top = stage-clear tally (showcase id=tally t=6, tally_ranking/tally/tally.png); bottom = ranking screen (showcase id=ranking t=6, tally_ranking/ranking/ranking.png). Each 1600x900 still settled with 600 ms wall clock + settleCss before the shot"
+    },
+    {
+      "path": "progress/qa/board-c1/ui-flow-r9/flow/07_hud.png",
+      "what": "In-game HUD frame after stage entry, 1600x900, frame 07_hud from the real flow (tools/scenarios/ui-flow.mjs, stage 1 Ashen Wilds). Top bar: BRANN (1P) and SERAPHINE (2P) portraits with life blocks. The stage title card is still fading in over the centre of the frame"
+    },
+    {
+      "path": "progress/qa/board-c1/ui-flow-r9/blind/blind.png",
+      "what": "Blind pair: tiles A-C in random order, labels stripped. One tile is the map to-stage-4 capture (1600x900, showcase id=map to=4 t=5.5, fresh r9 capture settled 600 ms wall clock + settleCss, map/1600x900_to4/map_to4.png); the other two are reference images. Key in blind/key.json (not opened by the runner)"
+    }
+  ],
+  "clips": [],
+  "probes": [
+    {
+      "name": "tools/ui-overlap.mjs --selftest",
+      "path": "progress/qa/board-c1/ui-flow-r9/probes/overlap/overlap.json",
+      "headline": "ui-overlap: 93/93 PASS (31 states x 3 sizes 1280x720, 1600x900, 1920x1080; no text overlap, nothing off-screen; selftest PASS at all 3 sizes); gpu RTX 5070; pageErrors 0"
+    },
+    {
+      "name": "tools/scenarios/ui-flow.mjs",
+      "path": "progress/qa/board-c1/ui-flow-r9/flow/ui-flow.json",
+      "headline": "44/44 checks PASS; FAIL: none; errors []; HUD portrait pixels lit 0.538 (BRANN, mean 56.2) / 0.462 (SERAPHINE, mean 52.2), both above the 15 % threshold; portrait selftest (black medallion) lit 0; gpu RTX 5070; pageErrors 0, consoleErrors 0"
+    },
+    {
+      "name": "tools/validate-glb.mjs public/assets/models/ui_skeletal_hand.glb --kind prop --tris 60000",
+      "path": "progress/qa/board-c1/ui-flow-r9/probes/hand_glb_validate_prop.txt",
+      "headline": "ui_skeletal_hand.glb: 50,128 tris, 1.56 MB; prop triangle budget PASS (60000); validator OK. Character-kind run FAILS 10 checks (no rig, no bones, no textures; not applicable to a hand), see probes/hand_glb_validate_character.txt"
+    }
+  ],
+  "errors": [
+    "tools/validate-glb.mjs --kind character on ui_skeletal_hand.glb: exit 1, 10 FAIL lines (rig/bone/skin/texture contract; the hand is not a character). The --kind prop run passes (probes/hand_glb_validate_prop.txt)"
+  ],
+  "key": "progress/qa/board-c1/ui-flow-r9/blind/key.json"
+}

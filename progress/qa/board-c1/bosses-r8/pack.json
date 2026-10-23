@@ -1,0 +1,26 @@
+{
+  "item": "bosses",
+  "round": 8,
+  "images": [
+    {"path": "progress/qa/board-c1/bosses-r8/dom_s4/t15.png", "what": "Varkhul (stage 4 boss), in-stage fight, 1600x900, HUD on: fresh capture of ?mode=stage&stage=4&p1=brann&p2=gorrim&bot=1&screen=4 with 2 bot heroes, still 15 s after the boss spawn (boss_dom run)."},
+    {"path": "progress/qa/board-c1/bosses-r8/dom_s4/t5.png", "what": "Varkhul (stage 4 boss), in-stage fight, 1600x900, HUD on: same run as the t=15 still, still 5 s after the boss spawn."},
+    {"path": "progress/qa/board-c1/bosses-r8/dom_s4/t30.png", "what": "Varkhul (stage 4 boss), in-stage fight, 1600x900, HUD on: same run as the t=15 still, still 30 s after the boss spawn."},
+    {"path": "progress/qa/board-c1/bosses-r8/dom_s5/t15.png", "what": "Morvane (stage 5 boss), in-stage fight, 1600x900, HUD on: fresh capture of ?mode=stage&stage=5&p1=brann&p2=gorrim&bot=1&screen=2 with 2 bot heroes, still 15 s after the boss spawn."},
+    {"path": "progress/qa/board-c1/bosses-r8/dom_s5/t30.png", "what": "Morvane (stage 5 boss), in-stage fight, 1600x900, HUD on: same run as the t=15 still, still 30 s after the boss spawn."},
+    {"path": "progress/qa/board-c1/bosses-r8/dom_s3/t15.png", "what": "Wyrm Rider (stage 3 boss, mounted), in-stage fight, 1600x900, HUD on: fresh capture of ?mode=stage&stage=3&p1=brann&p2=gorrim&bot=1&screen=3 with 2 bot heroes, still 15 s after the boss spawn."},
+    {"path": "progress/qa/board-c1/bosses-r8/blind/blind.png", "what": "Blind side-by-side, three tiles labelled A, B, C in random order, equal height. One tile is the Varkhul in-stage still at t=15 s from this pack; the other two are external images with origins not named here. Answer key is blind/key.json (not opened by the QA runner)."},
+    {"path": "progress/qa/board-c1/bosses-r8/crops/varkhul-t15-box-2x.png", "what": "2x nearest crop of the Varkhul t=15 still, source x 569-894, y 244-765 (his projected box plus 30 px padding), 652x1044 output."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c1/bosses-r8/clip_varkhul/clip.mp4", "clipcheck": "freeze 0 · spike 1 · flash 1 · blank 0"}
+  ],
+  "probes": [
+    {"name": "five bosses in-stage composite (boss_dom, AT 5/15/30)", "path": "progress/qa/board-c1/bosses-r8/probes/boss-probes.json", "headline": "Boss height % of frame, median (min): Varkhul 49.2 (42.6), Morvane 49.3 (38.1), Wyrm Rider 52.4 (26.0), Brute Brothers 48.6 (47.4), Captains 48.5 (40.5). Lead box fully in frame: 100, 100, 95.7, 100, 100 %. Heroes in frame: 100, 97.6, 100, 98.1, 100 %. Banner (.kca-boss) null at t5, t15 and t30 in all five runs."},
+    {"name": "Varkhul in-stage probe (boss_dom.json)", "path": "progress/qa/board-c1/bosses-r8/dom_s4/boss_dom.json", "headline": "Varkhul in-stage, 98 samples: height % median 49.2 (min 42.6), 100 % of samples at or above 25 %, box fully in frame 100 %, heroes in frame 100 %, banner null at t5/15/30."},
+    {"name": "Brute Brothers showcase telemetry (boss_fight.json)", "path": "progress/qa/board-c1/bosses-r8/fight_brutes/boss_fight.json", "headline": "Brute Brothers showcase fight: TTK 52.8 s; moves grab 3, pound 6, swing 6; memberDown and bossPhase 2 at 44.98 s, boss:defeat 52.78 s, finaleDone 55.3 s. Banner logged once, at age 1.63 s (opacity 1), absent from later logged samples. Camera soft walls: 135 pushes, 0.64 m total, max 0.095 m per tick. Height % median 48.6 (min 47.7); box in frame 100 %."},
+    {"name": "Varkhul clip contact sheet", "path": "progress/qa/board-c1/bosses-r8/clip_varkhul/sheet.png", "headline": "Contact sheet of the Varkhul showcase fight clip (60 frames, 33 ms step, warmed 12 s)."}
+  ],
+  "errors": [],
+  "key": "progress/qa/board-c1/bosses-r8/blind/key.json",
+  "notes": "Captures are fresh this round (none reused from the builder). All seven runs report gpu RTX 5070 with 0 page and 0 console errors. Known artefact (builder-reported, not judged by the QA runner): the boss HP bar may be missing or mid-fade at t=5 under the capture clock (CSS kca-in animation on wall-clock time). This is UI-owned and being fixed. Stage 4 has random ambient lightning (storm.js, a strike every 4.5-11.5 s): the clip's spike and flash at frame 12 (0.4 s) match a strike, not a freeze or blank; the clip shows the Varkhul showcase fight, which uses stage 4 scenery. The banner is absent at 5, 15 and 30 s in every in-stage run; the ~2.5 s animate-out timing is not sampled at 2.5 s in this pack (only the Brute Brothers log shows it, at 1.63 s). The machine was busy during these runs (fps 0-6 in several), so the boss_dom probes (CPU-side) are the stable numbers; sample counts vary by run (n 31-98)."
+}

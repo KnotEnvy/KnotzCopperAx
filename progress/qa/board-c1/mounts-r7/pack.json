@@ -1,0 +1,20 @@
+{
+  "item": "mounts",
+  "round": 7,
+  "images": [
+    {"path": "progress/qa/board-c1/mounts-r7/impact-crops/close_impact_peak_f01.png", "what": "Cinderwyrm fireball impact, in-game ride sandbox (cinderwyrm, scene=ride), Light fires, crop around the first marauder, frame imp_01 (second sample; 800 ms skip after the press, then 33 ms steps)"},
+    {"path": "progress/qa/board-c1/mounts-r7/impact-crops/victim_chest_crop2x_f01.png", "what": "2x nearest-neighbour crop of the victim's chest from impact frame imp_01 (160x160 source region)"},
+    {"path": "progress/qa/board-c1/mounts-r7/impact-crops/close_impact_peak_f00.png", "what": "Cinderwyrm fireball impact, same ride sandbox, crop around the first marauder, frame imp_00"},
+    {"path": "progress/qa/board-c1/mounts-r7/impact-crops/strip.png", "what": "Cinderwyrm fireball impact strip: 16 crops (imp_00 to imp_15) at 33 ms, around the first marauder"},
+    {"path": "progress/qa/board-c1/mounts-r7/showcase-cinderwyrm-fireball/sheet.png", "what": "Cinderwyrm turntable showcase with anim=fireball: 36 frames at 50 ms, 12 tiles shown; fireball flight visible in the last tiles (no foe in this showcase, so no impact)"},
+    {"path": "progress/qa/board-c1/mounts-r7/showcase-emberdrake-breath/sheet.png", "what": "Emberdrake turntable showcase with anim=breath: 36 frames at 50 ms, contact sheet"},
+    {"path": "progress/qa/board-c1/mounts-r7/showcase-cluckhorn-tailwhip/sheet.png", "what": "Cluckhorn turntable showcase with anim=tail_whip: 36 frames at 50 ms, contact sheet"},
+    {"path": "progress/qa/board-c1/mounts-r7/blind/blind.png", "what": "Blind pair: three tiles (A, B, C) in random order; one is the in-game Cinderwyrm impact still (imp_01), two are reference images. Key not opened"}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c1/mounts-r7/ride-cinderwyrm-fireball/clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"}
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json"
+}

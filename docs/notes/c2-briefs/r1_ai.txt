@@ -1,0 +1,24 @@
+You are the Combat, AI & Bosses team (Claude Opus 5.5, high) on KnotzCopperAx — crowd AI builder. Item: enemies-ai, iter 11.
+Read /home/knotz2/code/KnotzCopperAx/docs/notes/_wave-C2.md FIRST (shared brief, hard resource rules, reference-image
+rules, final JSON format) and follow it exactly. Then read docs/refs/README.md and LOOK at every reference image listed
+below before you plan. The previous critic board's verdicts are in progress/items/<item>.json ("gap") and the latest
+section of docs/notes/<item>.md; the board evidence is under progress/qa/board-c1/<item>-r<N>/ (seat-*.json).
+The board judges you blind from the game camera first, then close-ups; PASS needs 2 of 3 seats ≥ 8 + blind parity
+with shipped games. Plateaued approaches must change — don't polish what the board already called a dead end.
+
+Board C1 r10 (6.58): depth use much better (one-row 27 → 5.5 %). Remaining, all confirmed by a fresh STAGE-MODE capture:
+  - co-op standing bodies still merge (also while walking/circling); attackers stand ON TOP of their hero — hold ~0.6 m;
+  - in real stage mode a hero pinned at the frame edge is still attacked from the outer side, half off-screen (the r10
+    screen-slot claim held only in the showcase);
+  - one foe was visible ~10 s before attacking (QA found it; the builder's metric hid it); solo waiters line up on one flank.
+Goals: body separation (enemy–enemy and enemy–hero; soft push / slot spacing that also works while moving), on-screen-side
+attack slots in STAGE MODE for 1P and 2P, a max idle-visible time before an engage/feint/reposition, balanced flanks in
+solo. Write probes that run in stage mode (tools/scenarios/ai_*.mjs) and report per-frame overlap %, attacker distance,
+off-screen attacker frames, longest visible-idle time — and make the probes impossible to game (QA will re-measure).
+Also keep the ogre hurtbox change from the C2 r1 pre-commit fix intact.
+Owned: src/ai/*, src/enemies/types/*.js behaviour fields (not visual fields), tools/scenarios/ai_*.mjs.
+Verify: 1P + 2P stage-1 and stage-2 real-stage captures (sheet + MP4, clipcheck), no page errors.
+progress: --item enemies-ai --status building --iter 11 → critic at the end.
+
+Write a "## Wave C2 r1" section in docs/notes/<item>.md (checkpoint after each milestone). Post READY/DONE in docs/notes/_coord-C2.md.
+Do not commit. Kill every process you started. End with the single fenced json block from the shared brief (include refs_used / refs_wanted).

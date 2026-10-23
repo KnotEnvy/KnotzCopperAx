@@ -102,7 +102,7 @@ async function infernoWave(S) {
   const speed = 10, x0 = h.pos.x;
   const reach = Math.max(rg.xMax - x0, x0 - rg.xMin) + 1.5;
   const secs = reach / speed;
-  ctx_flash(S, 0.05, "#ff9040");
+  ctx_flash(S, 0.18, "#ff9040");
   // r3: the wave CREST is a rank of ink-rimmed pillar emblems (defined flame silhouettes) dropped every ~0.1 s at the
   // front; the additive tongues behind it are dimmed so the wave never blooms into a flat white smear
   const crest = { 1: -1, [-1]: -1 };

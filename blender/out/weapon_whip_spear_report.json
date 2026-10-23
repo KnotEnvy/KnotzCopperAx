@@ -1,19 +1,19 @@
 {
   "asset": "weapon_whip_spear",
-  "tris": 2400,
-  "uv_fill": 0.4320613461145303,
+  "tris": 2600,
+  "uv_fill": 0.3721426441758875,
   "geom_qa": {
     "components": 1,
-    "smallest_component_verts": 1196,
+    "smallest_component_verts": 1276,
     "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "flipped_edges": 0,
     "degenerate_faces": 0,
-    "signed_volume_m3": 0.00189,
+    "signed_volume_m3": 0.00516,
     "validate_repaired": false
   },
-  "seconds": 810.7011461257935,
-  "mb": 0.612328,
+  "seconds": 95.53720474243164,
+  "mb": 0.773912,
   "nodes": {
     "grip_main": [
       0.0,

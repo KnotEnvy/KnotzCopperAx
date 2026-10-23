@@ -98,7 +98,7 @@ void main() {
   vec3 col = vColor.rgb * vfxIrradiance(n3, vViewPos) * (0.82 + 0.18 * p.y);
   gl_FragColor = vec4(col, a);` : `
   float mx = max(vColor.r, max(vColor.g, vColor.b));
-  vec3 col = mix(vColor.rgb, vec3(mx * 1.15), clamp(hot, 0.0, 1.0) * 0.8);
+  vec3 col = mix(vColor.rgb, vec3(mx * 1.15), clamp(hot, 0.0, 1.0) * 0.12);
   gl_FragColor = additive > 0.5 ? vec4(col * a, a * uOcc) : vec4(col, a);`}
   ${lit ? '#include <fog_fragment>' : FOG_ADDITIVE}
 }`;

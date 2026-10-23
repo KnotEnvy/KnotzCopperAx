@@ -1,0 +1,430 @@
+{
+ "stage": 1,
+ "hero": "brann",
+ "boss": null,
+ "cpuCal": 4.1,
+ "kNorm": 3.32,
+ "waitIntroMs": 3897,
+ "prewarm": {
+  "id": "stage1",
+  "actors": 16,
+  "forced": 6,
+  "compileMs": 33257,
+  "frames": 2,
+  "audioMs": 0,
+  "totalMs": 48391,
+  "bake": {
+   "baked": 665,
+   "rigs": 13,
+   "ms": 65,
+   "workMs": 63
+  },
+  "buildMs": 1266,
+  "warmIds": "prop prop thief:blue thief:green cluckhorn marauder:straw marauder:rust marauder:violet marauder:iron boss_brute boss_brute:gor boss_brute:mog ogre:green ogre:red ogre:silver ogre",
+  "mountUnpatched": 1,
+  "fadeWarm": 2,
+  "pools": 10,
+  "prepassWarm": 5,
+  "settleMs": 1920,
+  "hud": {
+   "empty": false,
+   "blocks": 3,
+   "tiers": 4,
+   "pots": 6,
+   "on": true
+  },
+  "doneAt": 67522
+ },
+ "errors": [],
+ "windows": [
+  {
+   "name": "reveal10s",
+   "a": 67522,
+   "frames": 504,
+   "worst": 217,
+   "minFps": 16,
+   "p50Fps": 60,
+   "over34": 16,
+   "longtasks": [
+    {
+     "rel": 3159,
+     "ms": 82
+    },
+    {
+     "rel": 6834,
+     "ms": 70
+    },
+    {
+     "rel": 7366,
+     "ms": 78
+    }
+   ],
+   "ltMax": 82,
+   "gaps": [
+    {
+     "at": 67702,
+     "rel": 180,
+     "ms": 133,
+     "sim": 0.2,
+     "ren": 2.2,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 67886,
+     "rel": 363,
+     "ms": 50,
+     "sim": 0.4,
+     "ren": 2.1,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 68152,
+     "rel": 630,
+     "ms": 217,
+     "sim": 0.2,
+     "ren": 3.6,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 68752,
+     "rel": 1230,
+     "ms": 50,
+     "sim": 0.7,
+     "ren": 2.9,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 70752,
+     "rel": 3230,
+     "ms": 83,
+     "sim": 3.1,
+     "ren": 3,
+     "steps": 5,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 71119,
+     "rel": 3596,
+     "ms": 200,
+     "sim": 0.8,
+     "ren": 3.2,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 74035,
+     "rel": 6513,
+     "ms": 100,
+     "sim": 2.9,
+     "ren": 4.4,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 74135,
+     "rel": 6613,
+     "ms": 83,
+     "sim": 0.8,
+     "ren": 2.5,
+     "steps": 5,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 74219,
+     "rel": 6696,
+     "ms": 83,
+     "sim": 1.2,
+     "ren": 2.9,
+     "steps": 5,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 74285,
+     "rel": 6763,
+     "ms": 67,
+     "sim": 0.9,
+     "ren": 3.3,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 74352,
+     "rel": 6830,
+     "ms": 67,
+     "sim": 3.1,
+     "ren": 64.3,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 74419,
+     "rel": 6896,
+     "ms": 67,
+     "sim": 1,
+     "ren": 3.4,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 74485,
+     "rel": 6963,
+     "ms": 50,
+     "sim": 0.5,
+     "ren": 9.6,
+     "steps": 1,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 74952,
+     "rel": 7430,
+     "ms": 67,
+     "sim": 0.4,
+     "ren": 3.5,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 75302,
+     "rel": 7779,
+     "ms": 50,
+     "sim": 0.4,
+     "ren": 2.1,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    }
+   ]
+  },
+  {
+   "name": "bossSpawn",
+   "a": 79926,
+   "frames": 220,
+   "worst": 67,
+   "minFps": 48,
+   "p50Fps": 60,
+   "over34": 1,
+   "longtasks": [],
+   "ltMax": 0,
+   "gaps": [
+    {
+     "at": 81885,
+     "rel": 1959,
+     "ms": 67,
+     "sim": 1.2,
+     "ren": 3.5,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    }
+   ]
+  },
+  {
+   "name": "bossIntro",
+   "a": 82823,
+   "frames": 224,
+   "worst": 50,
+   "minFps": 46,
+   "p50Fps": 60,
+   "over34": 2,
+   "longtasks": [],
+   "ltMax": 0,
+   "gaps": [
+    {
+     "at": 83885,
+     "rel": 1062,
+     "ms": 50,
+     "sim": 0.5,
+     "ren": 2.6,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 83935,
+     "rel": 1112,
+     "ms": 50,
+     "sim": 0.6,
+     "ren": 3.2,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    }
+   ]
+  },
+  {
+   "name": "bossAll",
+   "a": 79926,
+   "frames": 469,
+   "worst": 200,
+   "minFps": 15,
+   "p50Fps": 60,
+   "over34": 11,
+   "longtasks": [
+    {
+     "rel": 7180,
+     "ms": 183
+    }
+   ],
+   "ltMax": 183,
+   "gaps": [
+    {
+     "at": 81885,
+     "rel": 1959,
+     "ms": 67,
+     "sim": 1.2,
+     "ren": 3.5,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 83885,
+     "rel": 3959,
+     "ms": 50,
+     "sim": 0.5,
+     "ren": 2.6,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 83935,
+     "rel": 4009,
+     "ms": 50,
+     "sim": 0.6,
+     "ren": 3.2,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 86868,
+     "rel": 6942,
+     "ms": 67,
+     "sim": 0.7,
+     "ren": 4.1,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 86985,
+     "rel": 7059,
+     "ms": 50,
+     "sim": 1.2,
+     "ren": 3.3,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 87101,
+     "rel": 7176,
+     "ms": 50,
+     "sim": 0.9,
+     "ren": 181,
+     "steps": 3,
+     "prog": 0,
+     "tex": -1,
+     "geo": 0
+    },
+    {
+     "at": 87301,
+     "rel": 7376,
+     "ms": 200,
+     "sim": 3.9,
+     "ren": 6.9,
+     "steps": 6,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 87385,
+     "rel": 7459,
+     "ms": 67,
+     "sim": 0.9,
+     "ren": 2.4,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 87451,
+     "rel": 7526,
+     "ms": 67,
+     "sim": 0.6,
+     "ren": 2,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 87835,
+     "rel": 7909,
+     "ms": 67,
+     "sim": 0.6,
+     "ren": 3,
+     "steps": 4,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    },
+    {
+     "at": 87918,
+     "rel": 7992,
+     "ms": 50,
+     "sim": 0.7,
+     "ren": 2.6,
+     "steps": 3,
+     "prog": 0,
+     "tex": 0,
+     "geo": 0
+    }
+   ]
+  }
+ ]
+}

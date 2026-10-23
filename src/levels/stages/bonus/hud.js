@@ -180,7 +180,7 @@ export function createCampHud(game) {
     clearPops() { for (const f of el.querySelectorAll('.fl,.toast,.wp')) f.remove(); boxes.length = 0; },
     /** probe: HUD band + live pop/flash boxes (layer px) */
     _lanes() { return { band: hudBand(), boxes: boxes.map((b) => ({ kind: b.kind, x: b.x, y: b.y, hw: b.hw, up: b.up, t: b.t })) }; },
-    tally({ stolen, escaped = 0, rows, camp, outcome = 'caught' }) {
+    tally({ stolen, escaped = 0, rows, camp, outcome = 'caught', caught = 0, total = 0 }) {
       tm.classList.remove('on'); tm.style.display = 'none'; api.clearPops();
       const veil = document.createElement('div'); veil.className = 'veil'; el.appendChild(veil);
       const p = document.createElement('div'); p.className = 'tally';
@@ -200,6 +200,8 @@ export function createCampHud(game) {
         // pots actually banked (Hero.addPots caps at maxPots — a full pack shows "+N (full)", matching the HUD)
         tr('Pots recovered', (r) => { const k = r.kept ?? r.recovered; return `<td class="${k ? 'good' : 'zero'}">${k ? `+${k}` : '0'}${r.full ? ' <small class="full">(full)</small>' : ''}</td>`; }),
         tr('Meat taken', (r) => `<td class="${r.meat ? 'good' : 'zero'}">× ${r.meat}</td>`),
+        // r10: the board asked for the headline's number — thieves actually kicked (≥ 1 kick) of the thieves that turned up
+        `<tr class="r"><td>Thieves caught</td><td colspan="${rows.length}" class="${caught ? 'good' : 'zero'}">${caught} / ${total}</td></tr>`,
         tr('Net pots', (r) => `<td class="${cls(r.net)}">${sgn(r.net)}</td>`, 'net'),
         tr('Camp bonus', (r) => `<td class="${r.bonus ? '' : 'zero'}">+${r.bonus.toLocaleString('en-US')}</td>`, 'bonus'),
       ];

@@ -31,7 +31,7 @@ export class Hud {
     this.stagePlate = h(`<div class="kca-stageplate"><div class="cap">${forge('STAGE', { metal: 'ivory', track: 16 })}</div><div class="num"></div><div class="sn"></div></div>`);
     this.el.appendChild(this.stagePlate);
     this.stageKey = null;
-    this.boss = { el: h(`<div class="kca-bosshp"><div class="nm"></div><div class="bar"><i class="g"></i><i class="f"></i></div><div class="pz"><i></i></div></div>`), actor: null, hp: 0, ghost: 0 };
+    this.boss = { el: h(`<div class="kca-bosshp"><div class="nm"></div><div class="bar"><i class="g"></i><i class="f"></i></div><div class="pz"><i></i></div></div>`), actor: null, hp: 0, ghost: 0, fade: 1 };
     this.el.appendChild(this.boss.el);
     this.portraits = new Map(); // heroId → dataURL (set by ui/portraits.js)
     const bus = this.game.bus;
@@ -95,7 +95,15 @@ export class Hud {
     if (!actor) { B.el.classList.remove('on'); return; }
     const name = (actor.def && actor.def.name) || actor.name || actor.typeId || 'BOSS';
     B.el.querySelector('.nm').innerHTML = forge(name, { metal: 'ember', track: 10 });
-    B.hp = B.ghost = actor.hp; B.el.classList.add('on');
+    B.hp = B.ghost = actor.hp; B.fade = 0; this._bossFade(0); B.el.classList.add('on');
+  }
+
+  /** Boss bar entrance on render-frame dt (capture-clock safe): 0.5 s fade + settle from 90 % scale. */
+  _bossFade(dt) {
+    const B = this.boss; B.fade = Math.min(0.5, (B.fade || 0) + dt);
+    const k = B.fade / 0.5, e = 1 - (1 - k) * (1 - k);
+    B.el.style.opacity = String(e.toFixed(3));
+    B.el.style.transform = k >= 1 ? '' : `translateX(-50%) scale(${(0.9 + 0.1 * e).toFixed(3)})`;
   }
 
   _playerData(i) {
@@ -163,8 +171,9 @@ export class Hud {
       const hid = hr.typeId || (hr.def && hr.def.id);
       if (!this.portraits.has(hid) && !this._noPortraits) {
         st.faceT = (st.faceT || 0) + dt;
-        if (st.faceT > 0.5 && hr.alive !== false && hr.pos && hr.pos.y <= 0.05) {
-          st.faceT = -3; // retry later on failure
+        const inStage = !this.game.flow || this.game.flow.state !== 'select';   // r9: never grab the select-screen puppets (different light rig)
+        if (inStage && st.faceT > 0.5 && hr.alive !== false && hr.pos && hr.pos.y <= 0.05) {
+          st.faceT = -0.5; // retry in ~1 s on failure (guard-hidden / empty frame)
           try { const url = capturePortrait(this.game, hr); if (url) this.setPortrait(hid, url); } catch { this._noPortraits = true; }
         }
       }
@@ -211,6 +220,7 @@ export class Hud {
     }
     const B = this.boss;
     if (B.actor) {
+      if (B.fade < 0.5) this._bossFade(dt);
       const mx = B.actor.maxHp || 1, hp = Math.max(0, B.actor.hp);
       B.hp += (hp - B.hp) * Math.min(1, dt * 12); B.ghost = B.ghost > B.hp ? Math.max(B.hp, B.ghost - dt * mx * 0.25) : B.hp;
       B.el.querySelector('.f').style.transform = `scaleX(${(B.hp / mx).toFixed(3)})`;

@@ -1,0 +1,23 @@
+{
+  "item": "lookdev-stage1",
+  "round": 6,
+  "images": [
+    {"path": "progress/qa/board-c1/lookdev-stage1-r6/melee/frame_0050.png", "what": "Stage 1 (Ashen Wilds), 1600x900, frame 50 of the melee clip: fresh capture of ?mode=stage&stage=1&p1=brann&p2=gorrim&bot=1&seed=3 at warm 9000 ms (about 10.65 s game time); lightning and combat effects on screen."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r6/blind/blind.png", "what": "Blind side-by-side, three tiles labelled A, B, C in random order, equal height. One tile is the mid-fight still of this pack; the other two are external images with origins not named here. Answer key is blind/key.json (not opened by the QA runner)."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r6/crops/floor-fight-lane-2x.png", "what": "2x nearest crop of the melee frame 50 floor in the fighting lane, source rows 640-899, full width (1600x260 source)."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r6/crops/huts-background-2x.png", "what": "2x nearest crop of the melee frame 50 background, source x 740-1199, y 80-399: distant burning huts with a thatched roof over its walls."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r6/lineup/lineup.png", "what": "Character lineup, 1600x900: fresh capture of ?mode=stage&stage=1&p1=brann&seed=3 at warm 9000 ms with the builder's spawn scenario lineup.mjs; 8 actors (hero Brann plus 4 marauders, 2 thieves, 1 ogre) in idle, camera fixed."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r6/crops/torsos-lineup-2x.png", "what": "2x nearest crop of the lineup, source x 560-799, y 415-504: torsos of the rust marauder (left) and the violet marauder (right)."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r6/opening/shot.png", "what": "Opening screen, 1600x900: fresh capture of ?mode=stage&stage=1&p1=brann&p2=gorrim&bot=1&seed=3 at warm 4000 ms (about 4 s game time)."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r6/greyscale/midfight-grey.png", "what": "Greyscale copy (sharp.greyscale) of the melee frame 50 mid-fight still, 1600x900."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c1/lookdev-stage1-r6/melee/clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"}
+  ],
+  "probes": [
+    {"name": "floor luma (mid-fight and lineup)", "path": "progress/qa/board-c1/lookdev-stage1-r6/probe/floor-luma.json", "headline": "Greyscale mean/std over rect x 0-1599, y 650-899 (fighting-lane floor): mid-fight mean 37.304 / std 26.993; lineup mean 36.588 / std 21.636."},
+    {"name": "lineup greyscale", "path": "progress/qa/board-c1/lookdev-stage1-r6/greyscale/lineup-grey.png", "headline": "Greyscale copy (sharp.greyscale) of the lineup still, 1600x900."}
+  ],
+  "errors": [],
+  "key": "progress/qa/board-c1/lookdev-stage1-r6/blind/key.json"
+}

@@ -54,17 +54,22 @@ export default {
       return n;
     };
     // ---- camp panic run (see header)
-    const angOf = () => Math.atan2((e.pos.z - C.z) / C.az, (e.pos.x - C.x) / C.ax);
+    // r10: opts.camp.sides = { dx, ax, az, z } → every thief runs its OWN loop on one side of the fire (centre x = ±dx), never across it
+    const loopOf = (s) => (C.sides ? { cx: C.x + s * C.sides.dx, cz: C.sides.z ?? C.z, ax: C.sides.ax, az: C.sides.az } : { cx: C.x, cz: C.z, ax: C.ax, az: C.az });
+    let L = C ? loopOf(side) : null;
+    const angOf = () => Math.atan2((e.pos.z - L.cz) / L.az, (e.pos.x - L.cx) / L.ax);
     const wrapA = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
     const startRun = () => {
       R.restart = false; R.leg = false;
-      const v = e.speed * 1.27, rMean = Math.sqrt((C.ax * C.ax + C.az * C.az) / 2), exitLen = Math.max(0.5, C.lit - C.ax);
+      const s0 = Math.sign(e.pos.x - C.x) || side; L = loopOf(s0);
+      const v = e.speed * 1.27, rMean = Math.sqrt((L.ax * L.ax + L.az * L.az) / 2), exitLen = Math.max(0.5, C.lit - Math.abs(L.cx - C.x) - L.ax);
       const needT = Math.max(150, (C.minRun || 204) - R.ticks);
       const arcNeed = Math.max(1, needT / 60 * v - exitLen);
       const a0 = angOf();
       let best = null;
-      for (const th of [0, Math.PI]) for (const dir of [1, -1]) {
+      for (const th of C.sides ? [s0 > 0 ? 0 : Math.PI] : [0, Math.PI]) for (const dir of [1, -1]) {
         let d = (dir * (th - a0)) % (Math.PI * 2); if (d < 0) d += Math.PI * 2; if (d < 0.4) d += Math.PI * 2;
+        if (C.sides && d * rMean < arcNeed) d += Math.PI * 2; // a small side loop: one more lap
         const len = d * rMean, ok = len >= arcNeed;
         const score = ok ? len : 1000 - len;
         if (!best || score < best.score) best = { score, d, dir, th };
@@ -94,7 +99,9 @@ export default {
       }
       const a = angOf(); R.ang += wrapA(a - R.last); R.last = a;
       const prog = R.dir * (R.ang - R.start), left = R.dir * (R.end - R.ang);
-      if (R.tauntAt >= 0 && prog >= R.tauntAt) {
+      // (r9: not while it is hidden behind the campfire — the kick window has to be somewhere a hero can reach and see it)
+      const behindFire = C.fire && e.pos.z < C.fire.z - 0.3 && Math.abs(e.pos.x - C.fire.x) < 2.6;
+      if (R.tauntAt >= 0 && prog >= R.tauntAt && !behindFire) {
         // the telegraphed kick window: stops dead, shakes the sack at the nearest hero and cackles
         R.tauntAt = -1; R.taunted = true;
         if (h) e.faceToward(h);
@@ -104,7 +111,7 @@ export default {
       R.ticks++; runFx();
       if (left > 0.08 && game.tick - R.t0 < (C.minRun || 204) + 360) {
         const ta = R.ang + R.dir * Math.min(0.55, left);
-        e.moveTo(C.x + Math.cos(ta) * C.ax, clampZ(game, C.z + Math.sin(ta) * C.az), 1.27);
+        e.moveTo(L.cx + Math.cos(ta) * L.ax, clampZ(game, L.cz + Math.sin(ta) * L.az), 1.27);
       } else { R.leg = true; e.moveTo(C.x + R.exit * (C.lit + 4), clampZ(game, e.pos.z), 1.35); }
     };
     const campKick = (ev, spilled) => {
@@ -155,7 +162,8 @@ export default {
         if (mode === 'steal') {
           e.faceMove = false;
           // Sneak to the hero with the most pots and pinch them.
-          const mark = heroes().filter((x) => (x.pots || 0) > 0).sort((a, b) => b.pots - a.pots)[0];
+          // camp r10: o.markSide keeps a sneak thief on the sleeper's own side of the fire (never across it)
+          const mark = heroes().filter((x) => (x.pots || 0) > 0 && (o.markSide == null || Math.sign(x.pos.x - (C ? C.x : 0)) === o.markSide)).sort((a, b) => b.pots - a.pots)[0];
           if (!mark) { mode = C ? (e.sack > 0 ? 'run' : 'flee') : e.stolen ? 'flee' : 'keep'; return; }
           e.target = mark;
           const gx = mark.pos.x + (Math.sign(e.pos.x - mark.pos.x) || 1) * 0.55;
@@ -175,7 +183,7 @@ export default {
         }
         if (mode === 'run') { if (e.sack > 0 || R.out) campRun(h); else mode = 'flee'; return; }
         if (mode === 'flee') {
-          const dir = Math.sign(dx) || side;
+          const dir = C && C.sides ? (Math.sign(e.pos.x - C.x) || side) : (Math.sign(dx) || side); // camp r10: out on its own side, never across the fire
           e.target = null; e.faceMove = true;
           const edge = dir > 0 ? vr.xMax + 2.5 : vr.xMin - 2.5;
           e.moveTo(edge + dir * 2, clampZ(game, e.pos.z + zOff * 0.2), 1.65);
@@ -189,7 +197,7 @@ export default {
         e.target = h;
         if (mode === 'enter' && C) {
           // camp: scurry in to the edge of the firelight, cackle (first kick window), then the panic run
-          const gx = C.x + Math.sign(e.pos.x - C.x || side) * C.ax;
+          const es = Math.sign(e.pos.x - C.x || side), EL = loopOf(es), gx = EL.cx + es * EL.ax;
           e.moveTo(gx, clampZ(game, C.z + zOff), 1.3);
           if (Math.abs(e.pos.x - gx) < 0.5 || age > 200) { mode = e.sack > 0 ? 'run' : 'flee'; R.restart = true; cackle(40); }
           return;

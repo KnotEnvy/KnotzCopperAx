@@ -1,0 +1,18 @@
+You are the Combat, AI & Bosses team (Claude Opus 5.5) on KnotzCopperAx. Read
+/home/knotz2/code/KnotzCopperAx/docs/notes/_wave-C2.md first (shared brief + hard resource rules) and follow it exactly.
+
+This is a short PRE-COMMIT FIX: the Ogre Brute's gameplay height/hurtbox is 2.75 m (src/enemies/types/ogre.js
+`height: 2.75`) but since the C1 head rebuild the visual crown is ~3.05 m (topknot 3.19, red horns 3.25, silver
+crest 3.31; see docs/notes/enemies-art-3.md lines ~96 and ~153). Jump attacks and magic can visually pass through
+the head without hitting.
+
+1. Find how `height` is used (hurtbox, shadow, lifebar/name anchor, camera framing, KO/launch arcs, grabs, model
+   scaling — confirm the engine does NOT rescale the GLB from `height`). Make the hurtbox cover the visual head
+   (about 3.05 m) without changing the model's size, and without breaking the ogre grab/toss, ground-pound or the
+   boss_brute (Brute Brothers) fight. Keep the change minimal; if `height` drives model scaling, add a separate
+   hurtbox height instead.
+2. Verify in stage mode (stage 1 Brute Brothers, and a showcase ogre): a jump attack aimed at the head now hits;
+   a probe prints hurtbox top vs. the measured model bbox top for green/red/silver; no page errors.
+3. Write a "## Wave C2 r1 (pre-commit fix)" section in docs/notes/enemies-ai.md, log any cross-team edit in
+   docs/CHANGELOG_SHARED.md, post a DONE line in docs/notes/_coord-C2.md. Don't change progress status.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

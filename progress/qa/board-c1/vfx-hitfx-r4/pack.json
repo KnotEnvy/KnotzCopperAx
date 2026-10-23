@@ -1,0 +1,47 @@
+{
+ "item": "vfx-hitfx",
+ "round": 4,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/vfx-hitfx-r4/hits/contact_eight_motifs.png",
+   "what": "Contact sheet, 4x2 grid of 8 hit kinds (light, heavy, knockdown, KO, OTG, magic_fire, magic_earth, magic_storm), each frame at +33 ms after firing in the VFX showcase (/?mode=showcase&what=vfx&id=hits&at=99&every=99&drs=0, tools/scenarios/vfx.mjs), 1600x900 captures scaled to 800x450, ground effects on, RTX 5070"
+  },
+  {
+   "path": "progress/qa/board-c1/vfx-hitfx-r4/hits/magic_fire_33ms_crop2x.png",
+   "what": "magic_fire hit, VFX showcase, +33 ms after firing: 2x nearest-neighbour crop of the 260x260 region at x780 y250 of the 1600x900 still (victim and fire at contact)"
+  },
+  {
+   "path": "progress/qa/board-c1/vfx-hitfx-r4/hits/magic_fire_133ms_crop2x.png",
+   "what": "magic_fire hit, VFX showcase, +133 ms after firing: 2x nearest-neighbour crop of the same 260x260 region at x780 y250 as the +33 ms crop"
+  },
+  {
+   "path": "progress/qa/board-c1/vfx-hitfx-r4/light-game/light_gameplay.png",
+   "what": "In-game LIGHT hit, stage 2 gameplay camera (/?mode=stage&stage=2&p1=brann&seed=1&drs=0, tools/scenarios/vfx_light_game.mjs; Brann vs one marauder, real Light input, first contact at t 8.40 s), 1600x900 full frame, scenario still"
+  },
+  {
+   "path": "progress/qa/board-c1/vfx-hitfx-r4/brawl-stage2-hits/sheet.png",
+   "what": "In-game brawl, stage 2 (/?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1&drs=0, tools/scenarios/vfx_hits_game.mjs), 120 frames at 33 ms from t 8.0 s, contact sheet; 11 hits connected during the clip (run_attack, death_stab, light_1-3, light_1, light_1, back_attack, magic_t2 earth x2), recorded in connecting-hits.json"
+  },
+  {
+   "path": "progress/qa/board-c1/vfx-hitfx-r4/blind/blind.png",
+   "what": "Blind pair: three tiles (A, B, C) in random order; one is the in-game stage-2 LIGHT hit still (light_gameplay.png, first contact of a real Light input), two are reference images. Rebuilt by the orchestrator so the blind tile shows a normal hit rather than an earth-magic cast. Key not opened"
+  },
+  {
+   "path": "progress/qa/board-c1/vfx-hitfx-r4/brawl-stage2-hits/hit_113_magic_t2.png",
+   "what": "In-game stage-2 brawl frame hit_113, magic_t2 earth hit on a marauder (t 11.52 s, frame 113 of the run), 1600x900 full frame; earth-magic cast frame (the spell itself is a separate item; judge only the hit feedback on the struck foe)"
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c1/vfx-hitfx-r4/brawl-stage2-hits/clip.mp4",
+   "clipcheck": "freeze 0 · spike 19 · flash 0 · blank 0"
+  },
+  {
+   "path": "progress/qa/board-c1/vfx-hitfx-r4/light-game/clip.mp4",
+   "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0"
+  }
+ ],
+ "probes": [],
+ "errors": [],
+ "key": "progress/qa/board-c1/vfx-hitfx-r4/blind/key.json"
+}

@@ -1,0 +1,65 @@
+{
+ "item": "bonus-camp",
+ "round": 9,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r9/busiest_1p.png",
+   "what": "1P camp hunt, Gorrim vs bot, camp 2, 1600x900; frame 22 of hunt1p_full (step 450 ms run), picked by eye as busiest from the sheet"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r9/fire_crop_2x.png",
+   "what": "2x nearest crop of the campfire area (x670-930, y330-600 px) from busiest_1p.png"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r9/busiest_2p.png",
+   "what": "2P camp hunt, Gorrim + Brann vs bots, camp 3, 1600x900; frame 18 of hunt2p_full, picked by eye as busiest"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r9/tally_2p/tally.png",
+   "what": "Thieves Caught tally card, 2P camp 3, 4 s after the tally phase starts"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r9/blind/blind.png",
+   "what": "Blind pair: tiles A-C in random order (busiest_1p.png + 2 refs), labels stripped"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r9/hunt1p_full/sheet.png",
+   "what": "Contact sheet, 1P full camp run, 60 frames at 450 ms (theft to tally)"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r9/hunt2p_full/sheet.png",
+   "what": "Contact sheet, 2P full camp run, 60 frames at 450 ms (theft to tally)"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r9/hunt1p_step33/sheet.png",
+   "what": "Contact sheet, 1P opening run, 60 frames at 33 ms (first ~2 s: sleep to theft)"
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r9/hunt1p_step33/clip.mp4",
+   "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r9/hunt1p_full/clip.mp4",
+   "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r9/hunt2p_step33/clip.mp4",
+   "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+  },
+  {
+   "path": "progress/qa/board-c1/bonus-camp-r9/hunt2p_full/clip.mp4",
+   "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+  }
+ ],
+ "probes": [
+  {
+   "name": "camp_fire.mjs (1P camp 2)",
+   "path": "progress/qa/board-c1/bonus-camp-r9/probe_camp_fire/camp_fire.json",
+   "headline": "1P camp 2: closest fighter to fire 1.09 m (heroes), 1.12 m (thieves) during hunt+wrap; peak soft 1.00; soft>0.3 on 50% of 187 hunt/wrap samples"
+  }
+ ],
+ "errors": [],
+ "key": "bonus-camp-r9/blind/key.json"
+}

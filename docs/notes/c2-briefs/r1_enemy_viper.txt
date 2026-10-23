@@ -1,0 +1,36 @@
+You are the Enemy Art team (Claude Opus 5.5, high) on KnotzCopperAx — agent A (Viper Maiden + Ogres). Item: enemies-art-3, iter 5.
+Read /home/knotz2/code/KnotzCopperAx/docs/notes/_wave-C2.md FIRST (shared brief, hard resource rules, reference-image
+rules, final JSON format) and follow it exactly. Then read docs/refs/README.md and LOOK at every reference image listed
+below before you plan. The previous critic board's verdicts are in progress/items/<item>.json ("gap") and the latest
+section of docs/notes/<item>.md; the board evidence is under progress/qa/board-c1/<item>-r<N>/ (seat-*.json).
+The board judges you blind from the game camera first, then close-ups; PASS needs 2 of 3 seats ≥ 8 + blind parity
+with shipped games. Plateaued approaches must change — don't polish what the board already called a dead end.
+
+Board C1 r4 (6.67): viper reads as a HOODED JUMPSUIT from the game camera (hood flare visible only from behind, button
+placket + pom-pom belt), DOLL FACE (big round eyes, no lids, boxy lip paint), jade/crimson/dusk differ by HUE ONLY in
+greyscale, stiff viper walk; silver ogre chalk-white under stage-1 fire and its mask hides the face.
+References (look first):
+  docs/refs/c2/enemies/viper_maiden_v2.png  — PRIMARY target (armoured skirmisher: high ponytail, rigid flared cobra-hood
+       CREST rising BEHIND the head — not a cloth hood over it — jade scale cuirass, bare arms with serpent armlets, one
+       layered scale shoulder mantle, bone-fang hip belt, long torn scale-leather tabards over dark leggings, wrapped shins,
+       flat sandals, whip-spear with kris blade + braided cord). If v2 is missing use viper_maiden.png for shapes only.
+  docs/refs/c2/enemies/viper_maiden.png / viper_tiers.png — use ONLY for crest shape and the tier VALUE/GEAR ladder
+       (jade = light value + bone trims; crimson = mid value + bronze bracers; dusk = dark value + dark half-cape;
+       captain = gold trims, spiked gold crest, both pauldrons, red cape). IGNORE their pin-up costume, heels and twin sickles.
+  docs/refs/c2/bosses/wyrm_rider.png — the Viper captain riding the Cinderwyrm (captain read).
+  docs/refs/c2/enemies/ogre_brutes.png — green / red-with-silver-paint brothers (fix the chalk-white silver tier: value
+       down, warm paint read, face visible).
+Watch-out: v2's high collar + dark leggings could merge back into a one-piece suit at game distance — keep hard
+value breaks (bare arms + armlets, belt, light tabards, shin wraps) and keep the crest silhouette visible from the side.
+Goals: from the game camera she must read as "serpent warrior woman with a cobra crest", not hood/jumpsuit; a real face
+(lids, brows, natural lips, the reference's sharp kohl look); tiers separated by VALUE in a greyscale check (show it);
+keep validate-glb ALL OK and the rig/springs contract; stiff walk is an anim note for Heroes & Animation — post it in
+_coord-C2.md unless it's in your viper.js anim params.
+Blender: allowed (2 shared slots shared with 3 other art builders — iterate fast/preview, ONE release per asset family).
+Owned: blender/build_enemy_viper.py, build_enemy_ogre.py, build_weapon_whip_spear.py, build_weapon_ogre_hammer.py,
+blender/lib/shaders.py (shared — log changes), public/assets/models/enemy_viper*, enemy_ogre*, src/enemies/types/viper.js
+visual fields only.
+progress: --item enemies-art-3 --status building --iter 5 → critic at the end.
+
+Write a "## Wave C2 r1" section in docs/notes/<item>.md (checkpoint after each milestone). Post READY/DONE in docs/notes/_coord-C2.md.
+Do not commit. Kill every process you started. End with the single fenced json block from the shared brief (include refs_used / refs_wanted).

@@ -1,0 +1,126 @@
+[locks] waiting for "capture" (6 slots; held by 567467 (http://127.0.0.1:5190/?mode=showcase&what=hero&id=seraphine&cam=full&yaw=90&spin=0&capture=1), 565133 (http://127.0.0.1:5190/?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1&screen=3&capture=1), 565433 (http://127.0.0.1:5190/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&seed=1&capture=1), 567468 (http://127.0.0.1:5190/?mode=showcase&what=hero&id=seraphine&cam=close&yaw=35&spin=0&capture=1), 567469 (http://127.0.0.1:5190/?mode=showcase&what=moveset&id=seraphine&capture=1), 566343 (http://127.0.0.1:5190/?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1&drs=0&capture=1)) — 0 s
+prewarmReport {"id":"stage3","actors":22,"forced":10,"compileMs":34616,"frames":2,"audioMs":0,"totalMs":53119,"bake":{"baked":968,"rigs":19,"ms":2,"workMs":2},"buildMs":802,"warmIds":"prop prop thief:blue thief:green emberdrake marauder:rust marauder marauder:straw skeleton:white viper:jade skeleton marauder:violet knight:silver skeleton:purple marauder:iron knight:red viper:crimson knight:gold viper viper:captain viper:dusk cinderwyrm","mountUnpatched":2,"fadeWarm":1,"pools":11,"prepassWarm":29,"settleMs":3037,"hud":{"empty":false,"blocks":3,"tiers":4,"pots":6,"on":true},"doneAt":58441}
+after prewarm + 3000 ms: linked 103, never drawn 36
+  UNDRAWN M_weapon_mace …,0,0,0,0,1,0,0,0,0,8421456,8522755,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN M_hero_brann …0,0,0,8421456,8522787,srgb,onBeforeCompile() {}|kcaHitFlash1 | (no live owner)
+  UNDRAWN M_weapon_grudgebrand …0,0,0,8388688,8522755,srgb,onBeforeCompile() {}|kcaHitFlash1 | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8520705,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …ragment>`);
+    shader.fragmentShader = fs;
+  }|kcaS3Spire | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8389648,8520711,srgb,onBeforeCompile() {} | Mesh:stoneArch/MeshStandardMaterial
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388624,8520711,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8520707,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388624,8520707,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …ragment>`);
+    shader.fragmentShader = fs;
+  }|kcaS3Under | (no live owner)
+  UNDRAWN  …ragment>`);
+    shader.fragmentShader = fs;
+  }|kcaS3DeckF | (no live owner)
+  UNDRAWN  …ment>`);
+    shader.fragmentShader = fs;
+  }|kcaS3MemnearW | (no live owner)
+  UNDRAWN  …ent>`);
+    shader.fragmentShader = fs;
+  }|kcaS3WingnearW | (no live owner)
+  UNDRAWN  …gment>`);
+    shader.fragmentShader = fs;
+  }|kcaS3MemfarW | (no live owner)
+  UNDRAWN  …ment>`);
+    shader.fragmentShader = fs;
+  }|kcaS3WingfarW | (no live owner)
+  UNDRAWN  …fragment>`);
+    shader.fragmentShader = fs;
+  }|kcaS3Tail | (no live owner)
+  UNDRAWN  …fragment>`);
+    shader.fragmentShader = fs;
+  }|kcaS3Head | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8389139,8522755,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389635,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8524801,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8391683,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389635,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388627,8520711,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8391683,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8391683,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389635,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,8388625,8389639,srgb,earth_stone_c1_protected | Mesh:magic_spike/MeshStandardMaterial ; Mesh:magic_column/MeshStandardMaterial
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388625,8520711,srgb,earth_stone_c1_solid | Mesh:magic_boulder/MeshStandardMaterial ; Mesh:magic_fist/MeshStandardMaterial
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8389633,srgb,onBeforeCompile() {} | Mesh:magic_cutin/ShaderMaterial
+  UNDRAWN M_weapon_grudgebrand …688,8522755,srgb,onBeforeCompile() {}|kcaChar4c|kcaHitFlash1 | (no live owner)
+  UNDRAWN  …0,1,0,0,0,0,1,0,0,0,0,1024,8389633,srgb,onBeforeCompile() {} | LineSegments:debugDraw/LineBasicMaterial
+  UNDRAWN M_hero_brann …456,8522787,srgb,onBeforeCompile() {}|kcaChar4c|kcaHitFlash1 | (no live owner)
+deleteProgram 0, linkProgram 0 since boss start
+FIRST-DRAWN after boss start: 0
+  DUMP mount_cinderwyrm_mesh<mount_cinderwyrm mat=M_mount_cinderwyrm key=56,8522787,srgb,onBeforeCompile() {}|kcaChar4c obc=( hader, r) => {
+        if (prev) prev custom=onBeforeCompile() {}|kcaChar4c
+  DUMP mount_fireball< mat= key=,1,0,0,0,0,0,8389635,srgb,onBeforeCompile() {} obc=onBeforeCompile() {} custom=onBeforeCompile() {}
+  DUMP mount_fireblast<mount_fireball mat= key=,1,0,0,0,0,0,8389635,srgb,onBeforeCompile() {} obc=onBeforeCompile() {} custom=onBeforeCompile() {}
+  DUMP enemy_viper_captain_mesh<enemy_viper_captain mat=M_enemy_viper_captain key=gb,onBeforeCompile() {}|kcaChar4c|kcaHitFlash1 obc=( hader, r) => {
+    if (prev) prev.call custom=le() {}|kcaChar4c|kcaHitFlash1
+  DUMP contactShadow<enemy:viper#26 mat= key=,0,0,8388608,8389633,srgb,onBeforeCompile() {} obc=onBeforeCompile() {} custom=onBeforeCompile() {}
+  DUMP enemy_viper_crimson_mesh<enemy_viper_crimson mat=M_enemy_viper_crimson key=gb,onBeforeCompile() {}|kcaChar4c|kcaHitFlash1 obc=( hader, r) => {
+        if (prev) prev custom=le() {}|kcaChar4c|kcaHitFlash1
+  DUMP contactShadow<enemy:viper#27 mat= key=,0,0,8388608,8389633,srgb,onBeforeCompile() {} obc=onBeforeCompile() {} custom=onBeforeCompile() {}
+  DUMP mount actor modelRoot=false view.kcaLook=true defId=cinderwyrm
+after boss start + 6 s: linked 103, never drawn 36
+  UNDRAWN M_weapon_mace …,0,0,0,0,1,0,0,0,0,8421456,8522755,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN M_hero_brann …0,0,0,8421456,8522787,srgb,onBeforeCompile() {}|kcaHitFlash1 | (no live owner)
+  UNDRAWN M_weapon_grudgebrand …0,0,0,8388688,8522755,srgb,onBeforeCompile() {}|kcaHitFlash1 | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8520705,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …ragment>`);
+    shader.fragmentShader = fs;
+  }|kcaS3Spire | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8389648,8520711,srgb,onBeforeCompile() {} | Mesh:stoneArch/MeshStandardMaterial
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388624,8520711,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8520707,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388624,8520707,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …ragment>`);
+    shader.fragmentShader = fs;
+  }|kcaS3Under | (no live owner)
+  UNDRAWN  …ragment>`);
+    shader.fragmentShader = fs;
+  }|kcaS3DeckF | (no live owner)
+  UNDRAWN  …ment>`);
+    shader.fragmentShader = fs;
+  }|kcaS3MemnearW | (no live owner)
+  UNDRAWN  …ent>`);
+    shader.fragmentShader = fs;
+  }|kcaS3WingnearW | (no live owner)
+  UNDRAWN  …gment>`);
+    shader.fragmentShader = fs;
+  }|kcaS3MemfarW | (no live owner)
+  UNDRAWN  …ment>`);
+    shader.fragmentShader = fs;
+  }|kcaS3WingfarW | (no live owner)
+  UNDRAWN  …fragment>`);
+    shader.fragmentShader = fs;
+  }|kcaS3Tail | (no live owner)
+  UNDRAWN  …fragment>`);
+    shader.fragmentShader = fs;
+  }|kcaS3Head | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8389139,8522755,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389635,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8524801,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8391683,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389635,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388627,8520711,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8391683,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8391683,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389635,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,8388625,8389639,srgb,earth_stone_c1_protected | Mesh:magic_column/MeshStandardMaterial
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388625,8520711,srgb,earth_stone_c1_solid | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN M_weapon_grudgebrand …688,8522755,srgb,onBeforeCompile() {}|kcaChar4c|kcaHitFlash1 | (no live owner)
+  UNDRAWN  …0,1,0,0,0,0,1,0,0,0,0,1024,8389633,srgb,onBeforeCompile() {} | LineSegments:debugDraw/LineBasicMaterial
+  UNDRAWN M_hero_brann …456,8522787,srgb,onBeforeCompile() {}|kcaChar4c|kcaHitFlash1 | (no live owner)
+no page/console errors

@@ -1,0 +1,33 @@
+You are the Heroes & Animation team (Claude Fable 5.1, high) on KnotzCopperAx. Item: hero-seraphine, iter 8.
+Read /home/knotz2/code/KnotzCopperAx/docs/notes/_wave-C2.md FIRST (shared brief, hard resource rules, reference-image
+rules, final JSON format) and follow it exactly. Then read docs/refs/README.md and LOOK at every reference image listed
+below before you plan. The previous critic board's verdicts are in progress/items/<item>.json ("gap") and the latest
+section of docs/notes/<item>.md; the board evidence is under progress/qa/board-c1/<item>-r<N>/ (seat-*.json).
+The board judges you blind from the game camera first, then close-ups; PASS needs 2 of 3 seats ≥ 8 + blind parity
+with shipped games. Plateaued approaches must change — don't polish what the board already called a dead end.
+
+Situation: Seraphine has been stuck at 5.7–5.8 for several rounds with the procedural SDF head sculpt + sculpted hair cap
+(board: faceted face, small squinting eyes, puffy lips, lumpy noisy / glossy rigid "helmet" hair, thin flaps with white
+edges, jowly neck). C2 = a DIFFERENT approach, driven by the new references:
+  docs/refs/c2/heroes/seraphine_head.png   (the face/hair target: clean heroic face, large clear almond eyes with lids,
+                                            defined cheekbones and jaw, natural lips, slim neck; one thick braid in big
+                                            sculpted clumps; loose face-framing strands; gold sun-disc circlet; one red
+                                            ochre stripe across both cheekbones)
+  docs/refs/c2/heroes/seraphine_full.png   (outfit/proportion read: bronze-green scale bodice, bare upper arms, bracers,
+                                            crimson sash with long tails, layered leather skirt, leggings, wrapped boots.
+                                            IGNORE its heeled boots — she keeps FLAT wrapped boots.)
+Approach options (pick and justify in notes): a clean base-mesh head (subdivided topology built in Blender with proper eye
+sockets, lids, lip line) instead of the SDF sculpt; hair as a few big readable sculpted clump masses + alpha hair cards for
+the face-framing strands and braid tips, with roughness/AO variation (not a uniform gloss). Keep the existing rig contract,
+body and animations working (validate-glb ALL OK, budget ≤ 30000 tris, stretch QA 0 bad). Iterate in fast/preview mode
+and look at close-ups against the reference side by side; ONE release build at the end.
+Blender: allowed (2 shared slots; queueing is normal; weapons team also builds short jobs).
+Owned: blender/build_hero_seraphine.py, blender/lib/{hair,heads?}.py (log shared lib changes in CHANGELOG_SHARED and keep
+Brann/Gorrim builds working — re-run their fast build once if you change a shared lib), public/assets/models/hero_seraphine*.
+Evidence for the board: in-game 3/4 close-up (select screen + gameplay close cam), game-camera still in stage 1, a
+side-by-side "reference vs ours" panel (for YOUR notes; the board won't see the reference unless I add it).
+progress: node tools/progress.mjs --item hero-seraphine --status building --iter 8 at start; at the end --status critic
+with --note/--shot.
+
+Write a "## Wave C2 r1" section in docs/notes/<item>.md (checkpoint after each milestone). Post READY/DONE in docs/notes/_coord-C2.md.
+Do not commit. Kill every process you started. End with the single fenced json block from the shared brief (include refs_used / refs_wanted).

@@ -1,21 +1,19 @@
 // Boss-fight camera mode (bosses agent; CameraRig.setMode API). Started by the hook runner when a boss wave spawns and
 // held until the finale token dies (or the boss leaves the world — continue/stage change). Critic r2: in 3/5 in-stage
 // fights the boss sat on/over the right edge of the frame (arena locks end at the stage edge and bosses back into it).
-//   - framing target: the centroid of every live hero + boss member, biased 35 % toward the arena (lock) centre;
-//   - the lead boss is kept inside the centre 68 % of the frame, every hero/boss inside 90 % (pull-out up to ×1.3);
-//   - a slightly higher, slightly wider base framing (bosses stand 1.35–1.6× hero height);
-//   - arena "soft walls": once a boss member has walked into the arena it cannot back further than the point where
-//     the locked camera still holds it inside the centre ~50 % (knockback/retreats stop there).
-//   const cam = bossCam(game, { lead, members, arena: [x0, x1], wallLeft = .3, wallRight = .7 }) · cam.stop()
-//   (wall* = frame fractions the boss may reach when the camera sits at a lock end; stage 3 keeps the Wyrm Rider
-//   left of the eagle's head, a foreground prop that hid him)
+//   - framing target: the centroid of every live hero + boss member, biased toward the lead boss + arena centre;
+//   - the lead boss's 3D box is kept inside the central band of the frame (≥ 34 % height, ≥ 8 % margin from frame edges),
+//     every hero/boss inside 90 % (pull-out capped so the boss never shrinks below ~34 % of frame height);
+//   - arena + view "soft walls": once a boss member has walked into the arena it cannot back further than the point where
+//     the locked/current camera holds its full silhouette comfortably inside the frame.
+//   const cam = bossCam(game, { lead, members, arena: [x0, x1], wallLeft = .35, wallRight = .65 }) · cam.stop()
 import { clamp, damp, lerp } from '../../core/math.js';
 import { fadeOccluders } from './_occluders.js';
 
-const INNER = 0.56, OUTER = 0.88, EDGE = 0.9, BIAS = 0.05, LEADPULL = 0.5;
-// r5 focal framing: lead feet at FEET ndc (−1 bottom), lead silhouette ≈ SPAN of frame height; every combatant's feet
-// above BOT, head below TOPN (ndc); lead-boss camera depth in [DMIN, base×DMAXK]
-const FEET = -0.66, SPAN = 0.52, BOT = 0.94, TOPN = 0.9, DMIN = 7.2, DMAXK = 1.3;
+const INNER = 0.44, EDGE = 0.88, BIAS = 0.08, LEADPULL = 0.65;
+// Focal framing: lead feet at FEET ndc (−1 bottom), lead silhouette ≈ SPAN of frame height; every combatant's feet
+// above BOT, head below TOPN (ndc); lead-boss camera depth in [DMIN, dMaxCap] so boss height stays ≥ 34 % of frame.
+const FEET = -0.60, SPAN = 0.50, BOT = 0.84, TOPN = 0.80, DMIN = 7.4, DMAXK = 1.12;
 
 export function bossCam(game, { lead, members, arena, wallLeft = 0.35, wallRight = 0.65 } = {}) {
   const rig = game.cameraRig;
@@ -25,13 +23,13 @@ export function bossCam(game, { lead, members, arena, wallLeft = 0.35, wallRight
   const framing = { distance: base.distance, height: base.height, lookHeight: base.lookHeight, fov: base.fov };
   // stage pitch lowered 1.5° (a more heroic, upward-leaning view of the boss), kept within 5–9°
   const pitch = clamp(Math.atan2(base.height - base.lookHeight, base.distance) - 0.026, 0.087, 0.157);
-  const dMax = base.distance * DMAXK;
   let depth = null, breath = 0;
   const offBus = [];
   if (game.bus && game.bus.on) for (const ev of ['boss:summon', 'boss:rally', 'boss:phaseShift', 'boss:eruption', 'boss:corrupt'])
-    offBus.push(game.bus.on(ev, () => { breath = 1.6; }));
+    offBus.push(game.bus.on(ev, () => { breath = 1.4; }));
   const inside = new WeakSet();
   let stopped = false, hwNow = null;
+  const stats = { pushes: 0, pushM: 0, maxStep: 0 };   // soft-wall corrections (QA: boss_fight.mjs reads g._bossCam.stats)
   const occ = game.params && game.params.get && game.params.get('bossfade') === '0' ? null : fadeOccluders(game, { members: () => list() });
   const dt = 1 / 60;
   const space = !(game.params && game.params.get && game.params.get('bossspace') === '0');
@@ -63,10 +61,36 @@ export function bossCam(game, { lead, members, arena, wallLeft = 0.35, wallRight
     const L = list();
     return !L.length || L.every((m) => !m || m.removed || (m.world && m.world !== game.world));
   };
+  const top = (a) => {
+    const mt = a.mountedOn;
+    const extra = mt ? (mt.saddleY || 1.2) * (mt.modelScale || 1) : 0;
+    let t = (a.pos.y || 0) + (a.height || 2) + extra;
+    if (mt && mt.pos) t = Math.max(t, (mt.pos.y || 0) + (mt.height || 0));
+    return t;
+  };
+  const syncDramas = (Hb, c, fz, Dc, hC) => {
+    if (!Array.isArray(rig._dramas)) return;
+    for (const dr of rig._dramas) {
+      if (!dr || !dr.opts) continue;
+      if (dr.priority < 0 && dr.opts.focus) {
+        if (dr._origFocusX === undefined) dr._origFocusX = dr.opts.focus.x;
+        dr.opts.focus.x = c;
+      } else if (dr.priority === 0) {
+        // Hero spell drama during a boss fight: keep the boss+hero framing focus and cap pull-out so the boss stays readable
+        dr.opts.focus = { x: c, y: 0, z: fz };
+        if (dr.opts.distance !== undefined) dr.opts.distance = Math.min(dr.opts.distance, Dc * 1.1);
+        if (dr.opts.height !== undefined) dr.opts.height = Math.min(dr.opts.height, hC + 0.8);
+      } else if (dr.priority >= 4) {
+        const minD = Hb / (Math.tan(((dr.opts.fov || 30) * Math.PI / 180) / 2) * 1.32);
+        if (dr.opts.distance !== undefined && dr.opts.distance < minD) dr.opts.distance = minD;
+        if (dr.opts.lookHeight !== undefined && Hb > 3.3) dr.opts.lookHeight = Math.max(dr.opts.lookHeight, Hb * 0.46);
+      }
+    }
+  };
   const mode = {
-    framing, blend: 1.2, id: 'boss',
+    framing, blend: 0.7, id: 'boss',
     desired(d) {
-      if (stopped) return null;
+      if (stopped || rig.manual) return null;
       if (gone()) { api.stop(); return null; }
       const B = list().filter(visible);
       if (!B.length) return null;
@@ -78,72 +102,104 @@ export function bossCam(game, { lead, members, arena, wallLeft = 0.35, wallRight
       let xMin = Infinity, xMax = -Infinity, cx = 0, cz = 0;
       for (const a of all) { xMin = Math.min(xMin, a.pos.x); xMax = Math.max(xMax, a.pos.x); cx += a.pos.x; cz += a.pos.z; }
       cx /= all.length; cz /= all.length;
-      // r5 FOCAL FRAMING (critic r4: lead boss only 32–39 % of frame height, bottom quarter empty floor): a lower,
-      // closer camera solved each tick — the lead boss's feet sit at FEET ndc and its silhouette spans SPAN of the
-      // frame; the camera then backs off (×1.04 steps) only as far as needed to keep every combatant's head, feet and
-      // x-spread inside the frame, plus a short "breath" out on big moves (summon / rally / phase shift / eruption).
       const lb = (lead.members ? B[0] : (visible(lead) ? lead : B[0]));
-      const top = (a) => { let t = (a.pos.y || 0) + (a.height || 2); const mt = a.mountedOn; if (mt && mt.pos) t = Math.max(t, (mt.pos.y || 0) + (mt.height || 0)); return t; };
-      const Hb = Math.max(1.6, top(lb));
+      const Hb = Math.max(1.8, top(lb));
       const tf = Math.tan((framing.fov * Math.PI / 180) / 2), asp = (game.camera && game.camera.aspect) || 16 / 9;
+      const dMax = Math.max(DMIN + 1, Math.min(base.distance * DMAXK, Hb / (tf * 0.68)));
       const fz = rig.focus ? rig.focus.z : cz, zb = lb.pos.z;
       const off = Math.atan(-FEET * tf);                      // angle of the lead's feet below the view axis
-      let dd = clamp(Hb / (tf * SPAN * 2), DMIN, dMax);         // lead-boss depth for the target span
-      // r5: frame centre leans toward the lead boss (critic: focal point), mildly toward the arena centre; the zoom is
-      // solved for the symmetric group spread (tightest shot) and the centre is then clamped into the feasible band
+      let dd = clamp(Hb / (tf * SPAN * 2), DMIN, dMax);       // lead-boss depth for the target span
       let c = lerp(cx, lb.pos.x, LEADPULL);
       if (mid !== null) c = lerp(c, mid, BIAS);
       if (lk) { const hw0 = rig.halfWidth(framing); c = clamp(c, lk.xMin + hw0, Math.max(lk.xMin + hw0, lk.xMax - hw0)); }
       const spreadX = (xMax - xMin) / 2 + 0.9;
-      const ok = (d) => {
-        const h = d * Math.tan(pitch + off), D = d - (fz - zb);
+      const ok = (dist) => {
+        const h = dist * Math.tan(pitch + off), D = dist - (fz - zb);
         for (const a of all) {
-          const da = Math.max(2, D + fz - a.pos.z), y0 = a.pos.y || 0;
-          if (Math.tan(Math.atan((h - y0) / da) - pitch) / tf > BOT) return false;          // feet below the frame
-          if (Math.tan(pitch - Math.atan((h - top(a)) / da)) / tf > TOPN) return false;     // head above the frame
+          const da = Math.max(2.2, D + fz - a.pos.z), daF = Math.max(2.0, da - 0.35), y0 = a.pos.y || 0;
+          if (Math.tan(Math.atan((h - y0) / daF) - pitch) / tf > BOT) return false;         // feet below the frame
+          if (Math.tan(pitch - Math.atan((h - top(a)) / daF)) / tf > TOPN) return false;    // head above the frame
           if (spreadX > EDGE * Math.hypot(da, h - top(a) * 0.5) * tf * asp) return false;
         }
         return true;
       };
       for (let i = 0; i < 16 && dd < dMax && !ok(dd); i++) dd = Math.min(dMax, dd * 1.04);
-      if (breath > 0) { dd *= 1 + 0.14 * Math.min(1, breath / 0.4); breath -= dt; }
-      depth = depth === null ? dd : damp(depth, dd, dd > depth ? 3.2 : 1.4, dt);
+      if (breath > 0) { dd = Math.min(dMax, dd * (1 + 0.08 * Math.min(1, breath / 0.4))); breath -= dt; }
+      depth = depth === null ? dd : damp(depth, dd, dd > depth ? 3.6 : 1.8, dt);
       const hC = depth * Math.tan(pitch + off), Dc = Math.max(4, depth - (fz - zb));
-      framing.distance = damp(framing.distance, Dc, 3, dt);
-      framing.height = damp(framing.height, hC, 3, dt);
-      framing.lookHeight = damp(framing.lookHeight, hC - Dc * Math.tan(pitch), 3, dt);
+      framing.distance = damp(framing.distance, Dc, 3.6, dt);
+      framing.height = damp(framing.height, hC, 3.6, dt);
+      framing.lookHeight = damp(framing.lookHeight, hC - Dc * Math.tan(pitch), 3.6, dt);
       const hw = rig.halfWidth(framing);
+      const hwLead = Math.max(2.5, rig.halfWidth(framing, (zb + 0.3) - fz));
+      const bodyW = Math.max(0.9, (lb.height || 2.8) * (lb.mountedOn ? 0.36 : 0.30));
+      const maxOff = Math.max(0.5, INNER * hwLead - bodyW * 0.5);
       hwNow = hw;
       const bl = lb.pos.x;
-      // constraints: lead boss inside the centre band, everyone inside the outer band
-      const lo = Math.max(bl - INNER * hw, xMax + 0.6 - EDGE * hw), hi = Math.min(bl + INNER * hw, xMin - 0.6 + EDGE * hw);
-      c = lo <= hi ? clamp(c, lo, hi) : clamp(c, bl - INNER * hw, bl + INNER * hw);
-      // arena soft walls (the camera itself is still clamped to the lock by CameraRig)
-      if (lk) {
-        const wl = lk.xMin + hw * 2 * wallLeft + 0.4, wr = lk.xMax - hw * 2 * (1 - wallRight) - 0.4;   // frame fractions at the lock ends
-        if (wl < wr) for (const m of B) {
-          const x = m.pos.x;
-          // latch once inside the walls, or once its entrance walk has ended (a flanker parked near the edge is
-          // then eased in at ≤ 6 m/s instead of snapping)
-          if (!inside.has(m)) { if ((x > wl && x < wr) || (m.fsm && !m.fsm.is('enter', 'bossWait', 'bossIntro'))) inside.add(m); else continue; }
-          if (x > wr || x < wl) {
-            const cl = clamp(x, wl, wr), nx = Math.abs(x - cl) > 0.4 ? x + Math.sign(cl - x) * 0.1 : cl;
-            m.pos.x = nx; if (m.vel && Math.sign(m.vel.x) === Math.sign(x - nx)) m.vel.x = 0;
-            const mt = m.mountedOn; if (mt && mt.pos) mt.pos.x = nx;
-          }
+      // constraints: lead boss's full box inside the centre band, everyone inside the outer band
+      const lo = Math.max(bl - maxOff, xMax + 0.6 - EDGE * hw), hi = Math.min(bl + maxOff, xMin - 0.6 + EDGE * hw);
+      c = lo <= hi ? clamp(c, lo, hi) : clamp(c, bl - maxOff, bl + maxOff);
+      if (lk) c = clamp(c, lk.xMin + hw, Math.max(lk.xMin + hw, lk.xMax - hw));
+      const targetZ = lerp(d.z, cz, 0.5);
+      syncDramas(Hb, c, targetZ, Dc, hC);
+      // arena + camera-view soft walls (keeps boss 3D bounding box inside the frame even in wide arenas)
+      const wl = lk ? lk.xMin + hw * 2 * wallLeft + 0.4 : -Infinity;
+      const wr = lk ? lk.xMax - hw * 2 * (1 - wallRight) - 0.4 : Infinity;
+      const fxCam = rig.focus && Number.isFinite(rig.focus.x) ? lerp(rig.focus.x, c, 0.35) : c;
+      for (const m of B) {
+        const x = m.pos.x;
+        const hwM = Math.max(2.5, rig.halfWidth(rig.current || framing, (m.pos.z + 0.3) - fz));
+        const mBodyW = Math.max(0.85, (m.height || 2.8) * (m.mountedOn ? 0.36 : 0.30));
+        const pad = m === lb ? Math.max(0.55, hwM * 0.22) : Math.max(0.4, hwM * 0.14);
+        const vwL = fxCam - hwM + mBodyW + pad, vwR = fxCam + hwM - mBodyW - pad;
+        const loX = lk && wl < wr ? Math.max(wl, vwL) : vwL, hiX = lk && wl < wr ? Math.min(wr, vwR) : vwR;
+        const minX = loX <= hiX ? loX : (vwL <= vwR ? vwL : fxCam - 0.4);
+        const maxX = loX <= hiX ? hiX : (vwL <= vwR ? vwR : fxCam + 0.4);
+        if (!inside.has(m)) {
+          if ((x >= minX && x <= maxX) || (m.fsm && !m.fsm.is('enter', 'bossWait', 'bossIntro'))) inside.add(m);
+          else continue;
+        }
+        if (x > maxX || x < minX) {
+          const cl = clamp(x, minX, maxX);
+          const hardL = fxCam - hwM + mBodyW + 0.16, hardR = fxCam + hwM - mBodyW - 0.16;
+          const nx = clamp(Math.abs(x - cl) > 0.35 ? x + Math.sign(cl - x) * 0.22 : cl, hardL, hardR);
+          const st = Math.abs(nx - x); stats.pushes++; stats.pushM += st; if (st > stats.maxStep) stats.maxStep = st;
+          m.pos.x = nx; if (m.vel && Math.sign(m.vel.x) === Math.sign(x - nx)) m.vel.x = 0;
+          const mt = m.mountedOn; if (mt && mt.pos) mt.pos.x = nx;
         }
       }
-      return { x: c, z: lerp(d.z, cz, 0.5) };
+      return { x: c, z: targetZ };
     },
   };
   const api = {
     mode, lead, members: () => list(),
     get halfWidth() { return hwNow; },
+    stats,
     occluders: occ,
-    stop() { if (stopped) return; stopped = true; for (const f of offBus) try { f && f(); } catch (e) { /* */ } if (occ) { occ.stop(); if (game.removeSystem) game.removeSystem('boss.occluders'); } rig.clearMode(mode); if (game._bossCam === api) game._bossCam = null; },
+    stop() {
+      if (stopped) return;
+      stopped = true;
+      if (Array.isArray(rig._dramas)) for (const dr of rig._dramas) if (dr && dr.opts && dr.opts.focus && dr._origFocusX !== undefined) dr.opts.focus.x = dr._origFocusX;
+      for (const f of offBus) try { f && f(); } catch (e) { /* */ }
+      if (occ) { occ.stop(); if (game.removeSystem) game.removeSystem('boss.occluders'); }
+      rig.clearMode(mode);
+      if (game._bossCam === api) game._bossCam = null;
+    },
   };
   // the fader runs as its own system: intro / drama cameras override this mode's desired() but must fade too
-  if (occ && game.addSystem) game.addSystem({ name: 'boss.occluders', order: 95, update: () => { if (stopped) return; if (gone()) { api.stop(); return; } occ.update(dt); } });
+  if (occ && game.addSystem) game.addSystem({
+    name: 'boss.occluders', order: 95,
+    update: () => {
+      if (stopped) return;
+      if (gone()) { api.stop(); return; }
+      const B = list().filter(visible);
+      if (B.length) {
+        const lb = (lead.members ? B[0] : (visible(lead) ? lead : B[0]));
+        syncDramas(Math.max(1.8, top(lb)), rig.focus ? rig.focus.x : lb.pos.x, rig.focus ? rig.focus.z : lb.pos.z, framing.distance, framing.height);
+      }
+      occ.update(dt);
+    },
+  });
   rig.setMode(mode);
   game._bossCam = api;
   return api;

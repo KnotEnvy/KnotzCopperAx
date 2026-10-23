@@ -5,14 +5,31 @@
 //   T4 Mountain's Wrath the ground quakes, a colossal stone titan's fist descends and smashes the screen (cut-in)
 // Damage stays canon: every foe on screen takes exactly ctx.damage in total (S.strike ledger).
 import { spellKit } from '../SpellKit.js';
-import { rockField, preloadTitanFist } from '../meshes.js';
+import { rockField, preloadTitanFist, preloadBasalt } from '../meshes.js';
 import { groundRing, dustRing, debris, crackDecal, dustPuffs, embers, coreGlow } from '../../vfx/effects/_lib.js';
 
-const VEIN = '#b8e860';
+const VEIN = '#ffad42';
+let columnSerial = 0;
+
+// Textured, spinning basalt fragments share one instanced draw. Larger pieces burst into smaller chips on landing.
+function stoneFragments(S, x, y, z, ground, n = 6, size = 0.24, split = true) {
+  const f = rockField(S.vfx, 'chip', { glow: VEIN }), r = S.r;
+  f.glow(0.08);
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2 + r.range(-0.4, 0.4), s = size * (i === 0 && split ? 1.25 : r.range(0.65, 1.05)), speed = r.range(0.7, 2.3);
+    f.add({ pos: { x: x + Math.cos(a) * 0.38, y: y + r.range(-0.28, 0.28), z: z + Math.sin(a) * 0.3 },
+      scale: [s, s * r.range(.75, 1.35), s], yaw: a, vel: [Math.cos(a) * speed, y > ground + 0.5 ? r.range(-1.8, 0.3) : r.range(1.4, 3.4), Math.sin(a) * speed * 0.6],
+      gravity: 15, bounce: 0.3, spin: [r.range(-5, 5), r.range(-4, 4), r.range(-5, 5)], rise: 0, hold: 2.2, sink: 0.45, groundY: ground + s * 0.35,
+      onLand: it => {
+        if (i % 3 === 0) dustPuffs(S.vfx, it.x, ground + 0.02, it.z, { n: 2, spread: 0.2, speed: [0.3, 0.8], size: [0.25, 0.55], alpha: 0.35 });
+        if (split && i === 0) stoneFragments(S, it.x, ground + 0.12, it.z, ground, 3, s * 0.3, false);
+      } });
+  }
+}
 
 function spikeCluster(S, x, z, { n = 5, h = 1.3, delay = 0, hold = 1.0 } = {}) {
   const f = rockField(S.vfx, 'spike', { glow: VEIN }), r = S.r, y = S.gy(x, z);
-  f.glow(1.0);
+  f.glow(3.6);
   for (let i = 0; i < n; i++) {
     const a = (i / n) * 6.28 + r.range(-0.3, 0.3), d = i === 0 ? 0 : r.range(0.25, 0.6);
     const sc = h * (i === 0 ? 1.15 : r.range(0.55, 0.9));
@@ -26,17 +43,48 @@ function spikeCluster(S, x, z, { n = 5, h = 1.3, delay = 0, hold = 1.0 } = {}) {
   });
 }
 
-function column(S, x, z, { h = 2.6, delay = 0, hold = 1.1 } = {}) {
-  const f = rockField(S.vfx, 'column', { glow: VEIN }), r = S.r, y = S.gy(x, z);
-  f.glow(0.8);
-  const w = r.range(0.85, 1.15);
-  f.add({ pos: { x, y, z }, scale: [w, h, w], tilt: [r.range(-0.12, 0.12), r.range(-0.12, 0.12)], rise: 0.11, hold, sink: 0.6, delay });
-  S.vfx.delay(delay, () => {
-    crackDecal(S.vfx, x, y, z, { radius: 1.1, glow: S.pal.tail, glowIntensity: 1.5, life: 1.8 });
-    dustRing(S.vfx, x, y, z, { radius: 1.3, alpha: 0.8, life: 1.0 });
-    debris(S.vfx, x, y, z, { n: 7, up: [4, 7], size: [0.07, 0.16] });
-    embers(S.vfx, { x, y: y + h, z }, { n: 4, dir: 0, speed: [-0.5, 0.5], up: [1, 2.5], color: [S.pal.hot, S.pal.tail], intensity: 2.5 });
-  });
+function column(S, target, { h = 3.3, hold = .88, variant = 0 } = {}) {
+  const f = rockField(S.vfx, 'column', { glow: VEIN, variant }), r = S.r;
+  const id = ++columnSerial, w = r.range(1.3, 1.6);
+  let x = target.pos.x, z = target.pos.z, y = S.gy(x, z);
+  const tick = S.g.tick, foot = { x, y: target.pos.y, z };
+  const struck = S.strike(target, 1, { final: true, launch: Math.sqrt(56 * (h + .5)), knockback: .8, hitstop: 0, shake: .0 });
+  if (!struck) return false; // wait out an ordinary foe's get-up invulnerability before its visible breach
+  f.add({ pos: { x, y, z }, scale: [w, h, w], yaw: variant * 2.13 + r.range(-.25, .25),
+    tilt: [r.range(-.025, .025), r.range(-.025, .025)], rise: .14, hold, sink: .1, simBreach: true,
+    onBreach: it => {
+      // Breach and strike run together on the simulation tick; the stone rise uses this same clock.
+      x = it.x = target.pos.x; z = it.z = target.pos.z; y = it.y = S.gy(x, z);
+      const record = { column: id, variant, target: target.id, breachTick: tick,
+        strikeTick: struck ? S.g.tick : null, base: { x, y, z }, targetFoot: foot,
+        baseToTarget: Math.hypot(x - foot.x, z - foot.z), height: h, targetHeight: target.height,
+        launched: !!(target.vel?.y > 0), launchVelocity: target.vel?.y ?? null,
+        launchTick: target.vel?.y > 0 ? S.g.tick : null, struck, boss: !!(target.poise || target.kind === 'boss' || target.def?.boss) };
+      S.g.bus.emit('magic:earthBreach', record);
+      crackDecal(S.vfx, x, y, z, { radius: 1.25, glow: '#ffd16b', glowIntensity: 7, life: 1.7 });
+      groundRing(S.vfx, x, y + .04, z, { radius: 2, color: ['#fff3c4', '#eb7b17'], intensity: 4, life: .4, from: .12 });
+      dustRing(S.vfx, x, y, z, { radius: 1.4, alpha: .65, life: .65, n: 8, size: [.25, .7] });
+      stoneFragments(S, x, y + .2, z, y, 6, .19, false);
+      coreGlow(S.vfx, { x, y: y + .2, z: z + .15 }, { size: 1.5, color: '#fff3be', tail: '#ff931b', intensity: 5, life: .12, core: .12 });
+      S.g.cameraRig?.shake(.46);
+      S.g.cameraRig?.punch(.055, 11);
+      // Reuse the preallocated light pool: no added lights, shaders, shadow maps or passes.
+      S.vfx.light({ x, y: y + h * .43, z: z + .85 }, { color: '#ffb954', intensity: 6, distance: 2.6, life: .6 });
+      embers(S.vfx, { x, y: y + .3, z }, { n: 9, dir: 0, speed: [-1, 1], up: [2, 5], color: ['#fff6cb', '#ff9a21'], intensity: 4 });
+    },
+    onCrumble: () => {
+      // Replace mass with mass in one frame. Ten broad falling blocks plus eighteen smaller pieces;
+      // fragments occupy the whole column height and remain visible through gravity and a damped bounce.
+      for (const band of [.23, .52, .80]) {
+        stoneFragments(S, x, y + h * band, z, y, band === .52 ? 4 : 3, .85, false);
+        stoneFragments(S, x, y + h * band, z, y, 6, .37, false);
+      }
+      dustPuffs(S.vfx, x, y + .15, z, { n: 6, spread: .7, speed: [.7, 1.5], size: [.65, 1.5], alpha: .42 });
+      dustPuffs(S.vfx, x, y + h * .45, z, { n: 3, spread: .45, speed: [.3, .8], size: [.5, 1.1], alpha: .3 });
+      rockField(S.vfx, 'chip', { glow: VEIN })._tick(0);
+      S.g.bus.emit('magic:earthCrumble', { column: id, tick: S.g.tick, x, y, z, height: h });
+    } });
+  return true;
 }
 
 function boulder(S, target, { delay = 0, size = 0.7, from = null, onLand } = {}) {
@@ -80,25 +128,22 @@ async function tremorShards(S) {
 }
 
 async function stonePillars(S) {
-  await S.intro({ charge: 22 });
-  const h = S.hero, rg = S.g.cameraRig ? S.g.cameraRig.visibleRange() : { xMin: h.pos.x - 9, xMax: h.pos.x + 9 };
-  const speed = 11; // m/s wave front
-  for (const dir of [1, -1]) {
-    const reach = dir > 0 ? rg.xMax - h.pos.x : h.pos.x - rg.xMin;
-    for (let x = 1.4, i = 0; x < reach + 1; x += 1.75, i++) {
-      const px = h.pos.x + dir * x;
-      const big = dir === S.F;
-      column(S, px, h.pos.z + (i % 2 ? 0.9 : -0.9) + S.r.range(-0.3, 0.3), { h: (big ? 2.4 : 1.8) + S.r.range(0, 0.9), delay: x / speed, hold: 1.0 });
-      if (i % 4 === 2) column(S, px + dir * 0.4, h.pos.z + S.r.range(-2, 2), { h: 1.4 + S.r.range(0, 0.7), delay: x / speed + 0.04, hold: 0.9 });
-      if (i % 2 === 0) S.g.after(Math.round((x / speed) * 60), () => S.fx.quake(0.14, { dust: 2 }));
-    }
-  }
-  for (const e of S.alive()) {
-    const t = Math.abs(e.pos.x - h.pos.x) / speed;
-    column(S, e.pos.x, e.pos.z, { h: 2.8, delay: t, hold: 1.1 });
-    S.g.after(Math.max(1, Math.round(t * 60) + 6), () => S.strike(e, 1, { final: true, launch: 8.5, knockback: 1.5, hitstop: 8 }));
-  }
-  await S.outro(84);
+  await S.intro({ charge: 22, light: 2.1, dark: .6, dist: 15.2, height: 5.8 });
+  const h = S.hero, speed = 18, foes = S.alive();
+  S.g.magic?.spellLight(h, VEIN, 32);
+  // Every eruption owns a real foe; the authored multi-joint clusters supply the row's density.
+  // No cosmetic opening columns around Brann, and no delayed contact after the rock has risen.
+  foes.forEach((e, i) => {
+    const t = Math.min(.3, Math.abs(e.pos.x - h.pos.x) / speed);
+    S.fx.crackRun({ x: h.pos.x, z: h.pos.z }, { x: e.pos.x, z: e.pos.z }, { secs: Math.max(.07, t) });
+    const erupt = (attempt = 0) => {
+      if (e.removed || e.alive === false) return;
+      if (!column(S, e, { h: Math.max(3.3, (e.height || 1.8) * 1.7), hold: .88 + i * .025, variant: i % 3 }) && attempt < 18)
+        S.g.after(3, () => erupt(attempt + 1));
+    };
+    S.g.after(Math.max(1, Math.round(t * 60)), () => erupt());
+  });
+  await S.outro(96);
 }
 
 async function boulderRain(S) {
@@ -197,8 +242,8 @@ export default {
   tiers: { 1: { name: 'Tremor Shards' }, 2: { name: 'Stone Pillars' }, 3: { name: 'Boulder Rain' }, 4: { name: "Mountain's Wrath" } },
   async preload(ctx) {
     if (!ctx.vfx || !ctx.vfx.group) return;
-    for (const k of ['spike', 'column', 'boulder', 'fist']) rockField(ctx.vfx, k, { glow: VEIN });
-    await preloadTitanFist(ctx.vfx);
+    for (const k of ['spike', 'column', 'boulder', 'chip', 'fist']) rockField(ctx.vfx, k, { glow: VEIN });
+    await Promise.all([preloadTitanFist(ctx.vfx), preloadBasalt(ctx.vfx)]);
   },
   async cast(ctx, hero, tier) {
     const S = spellKit(ctx, hero, { element: 'earth', maxTier: 4 });

@@ -1,6 +1,6 @@
 {
   "asset": "enemy_thief",
-  "device": "OPTIX",
+  "device": "CUDA",
   "fast": false,
   "res": 2048,
   "parts": {
@@ -22,54 +22,59 @@
         },
         "reach": {
           "bad": 0,
-          "soft": 18,
+          "soft": 15,
           "pairs": {
             "clavicle_L <-> spine": 7,
-            "spine <-> upperarm_L": 6,
-            "spine <-> upperarm_R": 3,
-            "clavicle_R <-> spine": 2
+            "clavicle_R <-> spine": 4,
+            "spine <-> upperarm_L": 2,
+            "spine <-> upperarm_R": 2
           }
         },
         "overhead": {
           "bad": 0,
-          "soft": 5,
+          "soft": 3,
           "pairs": {
-            "spine <-> upperarm_L": 3,
-            "spine <-> upperarm_R": 2
+            "spine <-> upperarm_L": 2,
+            "clavicle_L <-> spine": 1
           }
         },
         "kick": {
           "bad": 0,
-          "soft": 1,
+          "soft": 7,
           "pairs": {
-            "kilt_F_2 <-> thigh_R": 1
+            "kilt_F_2 <-> thigh_R": 3,
+            "kilt_B_2 <-> thigh_R": 3,
+            "spine <-> thigh_L": 1
           }
         },
         "crouch": {
           "bad": 0,
-          "soft": 0,
-          "pairs": {}
+          "soft": 2,
+          "pairs": {
+            "spine <-> thigh_R": 1,
+            "spine <-> thigh_L": 1
+          }
         },
         "twist": {
           "bad": 0,
-          "soft": 33,
+          "soft": 25,
           "pairs": {
-            "clavicle_L <-> head": 18,
-            "clavicle_R <-> head": 15
+            "clavicle_R <-> head": 16,
+            "clavicle_L <-> head": 9
           }
         },
         "split": {
           "bad": 0,
-          "soft": 2,
+          "soft": 5,
           "pairs": {
-            "kilt_F_2 <-> thigh_R": 1,
-            "kilt_B_2 <-> thigh_R": 1
+            "kilt_B_2 <-> thigh_R": 3,
+            "kilt_F_2 <-> thigh_L": 2
           }
         }
       },
-      "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_thief_blue.glb",
-      "glb_mb": 2.393528,
-      "seconds": 861.8747382164001
+      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/thief_c1r5_rel/models/enemy_thief_blue.glb",
+      "glb_mb": 2.06134,
+      "seconds": 219.63819074630737
     },
     "green": {
       "tris": 11400,
@@ -81,65 +86,70 @@
         },
         "reach": {
           "bad": 0,
-          "soft": 18,
+          "soft": 15,
           "pairs": {
             "clavicle_L <-> spine": 7,
-            "spine <-> upperarm_L": 6,
-            "spine <-> upperarm_R": 3,
-            "clavicle_R <-> spine": 2
+            "clavicle_R <-> spine": 4,
+            "spine <-> upperarm_L": 2,
+            "spine <-> upperarm_R": 2
           }
         },
         "overhead": {
           "bad": 0,
-          "soft": 5,
+          "soft": 3,
           "pairs": {
-            "spine <-> upperarm_L": 3,
-            "spine <-> upperarm_R": 2
+            "spine <-> upperarm_L": 2,
+            "clavicle_L <-> spine": 1
           }
         },
         "kick": {
           "bad": 0,
-          "soft": 1,
+          "soft": 7,
           "pairs": {
-            "kilt_F_2 <-> thigh_R": 1
+            "kilt_F_2 <-> thigh_R": 3,
+            "kilt_B_2 <-> thigh_R": 3,
+            "spine <-> thigh_L": 1
           }
         },
         "crouch": {
           "bad": 0,
-          "soft": 0,
-          "pairs": {}
+          "soft": 2,
+          "pairs": {
+            "spine <-> thigh_R": 1,
+            "spine <-> thigh_L": 1
+          }
         },
         "twist": {
           "bad": 0,
-          "soft": 33,
+          "soft": 25,
           "pairs": {
-            "clavicle_L <-> head": 18,
-            "clavicle_R <-> head": 15
+            "clavicle_R <-> head": 16,
+            "clavicle_L <-> head": 9
           }
         },
         "split": {
           "bad": 0,
-          "soft": 2,
+          "soft": 5,
           "pairs": {
-            "kilt_F_2 <-> thigh_R": 1,
-            "kilt_B_2 <-> thigh_R": 1
+            "kilt_B_2 <-> thigh_R": 3,
+            "kilt_F_2 <-> thigh_L": 2
           }
         }
       },
-      "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\enemy_thief_green.glb",
-      "glb_mb": 2.38736,
-      "seconds": 686.2130696773529
+      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/thief_c1r5_rel/models/enemy_thief_green.glb",
+      "glb_mb": 2.097416,
+      "seconds": 212.05278396606445
     }
   },
   "kilt": {
     "top_z": 0.452,
     "hem_z": 0.3,
-    "r_top": 0.1249408054607299,
-    "r_hem": 0.16242304709894886,
-    "squash": 0.9284669267807274,
+    "r_top": 0.1298706923756643,
+    "r_hem": 0.16883190008836357,
+    "squash": 0.8932223548949818,
     "cy": -0.003991852185185801
   },
-  "islands_dropped": 9,
+  "islands_dropped": 5,
   "geom_qa": {
     "body": {
       "components": 1,
@@ -148,7 +158,7 @@
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.03252,
+      "signed_volume_m3": 0.03253,
       "validate_repaired": false
     },
     "hand_L": {
@@ -178,7 +188,7 @@
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00159,
+      "signed_volume_m3": 0.00174,
       "validate_repaired": false
     },
     "sack_blue": {
@@ -188,7 +198,7 @@
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.07117,
+      "signed_volume_m3": 0.06544,
       "validate_repaired": false
     },
     "sack_green": {
@@ -198,11 +208,11 @@
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.07095,
+      "signed_volume_m3": 0.06477,
       "validate_repaired": false
     }
   },
-  "uv_refolded": 505,
-  "uv_fill": 0.5031875040411626,
-  "seconds": 2521.286022424698
+  "uv_refolded": 465,
+  "uv_fill": 0.46244736005683884,
+  "seconds": 717.9631896018982
 }

@@ -1,0 +1,162 @@
+
+--- paint / raster events from −300 ms to +5000 ms of PREWARM_DONE (ms @rel):
+    3.0 ms @-298 [CrGpuMain] RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 
+    3.1 ms @-291 [CrGpuMain] RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 
+    3.1 ms @-279 [CrGpuMain] RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 
+    4.4 ms @-251 [CrRendererMain] ProxyMain::BeginMainFrame 
+    3.3 ms @-251 [CrRendererMain] FireAnimationFrame 
+    3.4 ms @-225 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.3 ms @-225 [CrRendererMain] FireAnimationFrame 
+    3.3 ms @-203 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.5 ms @-202 [CrRendererMain] FireAnimationFrame 
+    3.9 ms @-181 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.9 ms @-181 [CrRendererMain] FireAnimationFrame 
+    4.5 ms @-165 [CrRendererMain] ProxyMain::BeginMainFrame 
+    3.3 ms @-165 [CrRendererMain] FireAnimationFrame 
+    2.3 ms @-162 [CrGpuMain] RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 
+    3.7 ms @-143 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.7 ms @-143 [CrRendererMain] FireAnimationFrame 
+    4.7 ms @-124 [CrRendererMain] ProxyMain::BeginMainFrame 
+    3.6 ms @-124 [CrRendererMain] FireAnimationFrame 
+    4.1 ms @-99 [CrRendererMain] ProxyMain::BeginMainFrame 
+    3.1 ms @-99 [CrRendererMain] FireAnimationFrame 
+    3.9 ms @-83 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.8 ms @-83 [CrRendererMain] FireAnimationFrame 
+    3.7 ms @-65 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.7 ms @-65 [CrRendererMain] FireAnimationFrame 
+    3.7 ms @-47 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.6 ms @-47 [CrRendererMain] FireAnimationFrame 
+    3.6 ms @-23 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.4 ms @-23 [CrRendererMain] FireAnimationFrame 
+    8.3 ms @-3 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.6 ms @-3 [CrRendererMain] FireAnimationFrame 
+    2.9 ms @-1 [CrRendererMain] FireAnimationFrame 
+    1.1 ms @3 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    1.0 ms @3 [CrRendererMain] Paint div#ui.kca-ui clip [-4000,-4000,5600,-4000,5600,4900,-4000,4900]
+    0.8 ms @3 [CrRendererMain] Paint div.kca-combo.p1.on clip [-8388608,-8388608,8388607,-8388608,8388607,8388607,-8388608
+    0.0 ms @3 [CrRendererMain] Paint i.bar clip [-8388608,-8388608,8388607,-8388608,8388607,8388607,-8388608
+    0.0 ms @4 [CrRendererMain] Paint b clip [-8388608,-8388608,8388607,-8388608,8388607,8388607,-8388608
+    0.0 ms @4 [CrRendererMain] Paint div.main.kca-card-sub clip [0,0,840,0,840,76,0,76]
+    6.3 ms @18 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.6 ms @18 [CrRendererMain] FireAnimationFrame 
+    0.2 ms @23 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.0 ms @23 [CrRendererMain] Paint div.kca-tier.sel clip [-8388786,-8388688,8388429,-8388688,8388429,8388527,-8388786
+    0.0 ms @23 [CrRendererMain] Paint div.kca-tier clip [-8388846,-8388688,8388369,-8388688,8388369,8388527,-8388846
+    0.0 ms @23 [CrRendererMain] Paint em clip [-8388608,-8388608,8388607,-8388608,8388607,8388607,-8388608
+    0.0 ms @23 [CrRendererMain] Paint div.kca-tier clip [-8388889,-8388688,8388326,-8388688,8388326,8388527,-8388889
+    0.0 ms @23 [CrRendererMain] Paint em clip [-8388608,-8388608,8388607,-8388608,8388607,8388607,-8388608
+    0.1 ms @23 [CrRendererMain] Paint div.kca-card.in clip [-4445,-4347,5424,-4347,5424,4803,-4445,4803]
+    4.0 ms @34 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.4 ms @34 [CrRendererMain] FireAnimationFrame 
+    2.5 ms @36 [CrGpuMain] RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 
+    0.1 ms @37 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.0 ms @37 [CrRendererMain] Paint div.kca-card.in clip [-4437,-4340,5417,-4340,5417,4796,-4437,4796]
+    3.0 ms @40 [CrGpuMain] RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 
+    4.9 ms @59 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.7 ms @59 [CrRendererMain] FireAnimationFrame 
+    2.2 ms @60 [CrGpuMain] RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 
+    0.2 ms @62 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.1 ms @62 [CrRendererMain] Paint div.kca-tier clip [-8388846,-8388688,8388369,-8388688,8388369,8388527,-8388846
+    0.0 ms @62 [CrRendererMain] Paint div.kca-tier clip [-8388889,-8388688,8388326,-8388688,8388326,8388527,-8388889
+    0.1 ms @62 [CrRendererMain] Paint div.kca-card.in clip [-4430,-4334,5410,-4334,5410,4789,-4430,4789]
+    2.8 ms @66 [CrGpuMain] RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 
+    4.2 ms @86 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.4 ms @86 [CrRendererMain] FireAnimationFrame 
+    0.2 ms @89 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.1 ms @90 [CrRendererMain] Paint div.kca-tier clip [-8388846,-8388688,8388369,-8388688,8388369,8388527,-8388846
+    0.0 ms @90 [CrRendererMain] Paint div.kca-tier clip [-8388889,-8388688,8388326,-8388688,8388326,8388527,-8388889
+    0.0 ms @90 [CrRendererMain] Paint div.kca-card.in clip [-4416,-4321,5395,-4321,5395,4775,-4416,4775]
+    4.7 ms @107 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.7 ms @107 [CrRendererMain] FireAnimationFrame 
+    0.2 ms @110 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.1 ms @110 [CrRendererMain] Paint div.kca-tier clip [-8388846,-8388688,8388369,-8388688,8388369,8388527,-8388846
+    0.0 ms @110 [CrRendererMain] Paint div.kca-tier clip [-8388889,-8388688,8388326,-8388688,8388326,8388527,-8388889
+    0.0 ms @111 [CrRendererMain] Paint div.kca-card.in clip [-4409,-4314,5388,-4314,5388,4768,-4409,4768]
+    3.0 ms @121 [CrGpuMain] RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 
+    5.0 ms @142 [CrRendererMain] ProxyMain::BeginMainFrame 
+    3.2 ms @143 [CrRendererMain] FireAnimationFrame 
+    0.2 ms @146 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.0 ms @147 [CrRendererMain] Paint div.kca-tier clip [-8388846,-8388688,8388369,-8388688,8388369,8388527,-8388846
+    0.0 ms @147 [CrRendererMain] Paint div.kca-tier clip [-8388889,-8388688,8388326,-8388688,8388326,8388527,-8388889
+    0.1 ms @147 [CrRendererMain] Paint div.kca-card.in clip [-4394,-4302,5374,-4302,5374,4755,-4394,4755]
+   10.7 ms @148 [CrGpuMain] RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 
+    5.3 ms @193 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.9 ms @194 [CrRendererMain] FireAnimationFrame 
+    0.3 ms @197 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.1 ms @197 [CrRendererMain] Paint div.kca-tier clip [-8388846,-8388688,8388369,-8388688,8388369,8388527,-8388846
+    0.0 ms @197 [CrRendererMain] Paint div.kca-tier clip [-8388889,-8388688,8388326,-8388688,8388326,8388527,-8388889
+    0.1 ms @198 [CrRendererMain] Paint div.kca-card.in clip [-4373,-4282,5353,-4282,5353,4734,-4373,4734]
+    0.0 ms @198 [CrRendererMain] Paint div.main.kca-card-sub clip [0,0,840,0,840,76,0,76]
+   14.9 ms @200 [CrGpuMain] RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 
+    5.5 ms @256 [CrRendererMain] ProxyMain::BeginMainFrame 
+    3.1 ms @256 [CrRendererMain] FireAnimationFrame 
+    0.3 ms @260 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.1 ms @260 [CrRendererMain] Paint div.kca-tier clip [-8388846,-8388688,8388369,-8388688,8388369,8388527,-8388846
+    0.0 ms @260 [CrRendererMain] Paint div.kca-tier clip [-8388889,-8388688,8388326,-8388688,8388326,8388527,-8388889
+    0.1 ms @260 [CrRendererMain] Paint div.kca-card.in clip [-4345,-4257,5325,-4257,5325,4708,-4345,4708]
+    0.0 ms @260 [CrRendererMain] Paint div.main.kca-card-sub clip [0,0,840,0,840,76,0,76]
+   14.2 ms @267 [CrGpuMain] RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 
+    5.4 ms @319 [CrRendererMain] ProxyMain::BeginMainFrame 
+    3.4 ms @319 [CrRendererMain] FireAnimationFrame 
+    0.3 ms @323 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.2 ms @323 [CrRendererMain] Paint div.kca-combo.p1.on clip [-8388608,-8388608,8388607,-8388608,8388607,8388607,-8388608
+    0.1 ms @323 [CrRendererMain] Paint i.bar clip [-8388608,-8388608,8388607,-8388608,8388607,8388607,-8388608
+    0.1 ms @324 [CrRendererMain] Paint div.kca-card.in clip [-4318,-4232,5297,-4232,5297,4681,-4318,4681]
+    0.0 ms @324 [CrRendererMain] Paint div.main.kca-card-sub clip [0,0,840,0,840,76,0,76]
+    2.9 ms @325 [CrGpuMain] RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 
+    4.2 ms @344 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.6 ms @344 [CrRendererMain] FireAnimationFrame 
+    2.8 ms @347 [CrGpuMain] RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 
+    0.1 ms @348 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.1 ms @348 [CrRendererMain] Paint div.kca-card.in clip [-4311,-4226,5290,-4226,5290,4675,-4311,4675]
+    0.0 ms @348 [CrRendererMain] Paint div.main.kca-card-sub clip [0,0,840,0,840,76,0,76]
+    3.6 ms @367 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.5 ms @367 [CrRendererMain] FireAnimationFrame 
+    0.1 ms @370 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.0 ms @370 [CrRendererMain] Paint div.main.kca-card-sub clip [0,0,840,0,840,76,0,76]
+    4.7 ms @389 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.8 ms @389 [CrRendererMain] FireAnimationFrame 
+    0.2 ms @392 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.1 ms @392 [CrRendererMain] Paint div.main.kca-card-sub clip [0,0,840,0,840,76,0,76]
+    2.3 ms @416 [CrGpuMain] RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 
+    3.8 ms @417 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.2 ms @417 [CrRendererMain] FireAnimationFrame 
+    0.2 ms @419 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.0 ms @419 [CrRendererMain] Paint div.main.kca-card-sub clip [0,0,840,0,840,76,0,76]
+    0.0 ms @420 [CrRendererMain] Paint div#kca-warm-curtain clip [0,0,1600,0,1600,900,0,900]
+    3.7 ms @436 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.5 ms @436 [CrRendererMain] FireAnimationFrame 
+    3.7 ms @439 [CrGpuMain] RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 
+    0.1 ms @439 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.0 ms @439 [CrRendererMain] Paint div.main.kca-card-sub clip [0,0,840,0,840,76,0,76]
+    3.9 ms @459 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.7 ms @459 [CrRendererMain] FireAnimationFrame 
+    0.1 ms @462 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.0 ms @462 [CrRendererMain] Paint div.main.kca-card-sub clip [0,0,840,0,840,76,0,76]
+    4.1 ms @478 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.8 ms @478 [CrRendererMain] FireAnimationFrame 
+    0.1 ms @481 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.0 ms @481 [CrRendererMain] Paint div.main.kca-card-sub clip [0,0,840,0,840,76,0,76]
+    3.0 ms @500 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.0 ms @500 [CrRendererMain] FireAnimationFrame 
+    0.1 ms @502 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.0 ms @502 [CrRendererMain] Paint div.main.kca-card-sub clip [0,0,840,0,840,76,0,76]
+    3.9 ms @516 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.8 ms @516 [CrRendererMain] FireAnimationFrame 
+    0.1 ms @520 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.0 ms @520 [CrRendererMain] Paint div.main.kca-card-sub clip [0,0,840,0,840,76,0,76]
+    3.4 ms @535 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.4 ms @535 [CrRendererMain] FireAnimationFrame 
+    0.1 ms @538 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.0 ms @538 [CrRendererMain] Paint div.main.kca-card-sub clip [0,0,840,0,840,76,0,76]
+    4.0 ms @551 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.9 ms @551 [CrRendererMain] FireAnimationFrame 
+    0.1 ms @555 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.0 ms @555 [CrRendererMain] Paint div.main.kca-card-sub clip [0,0,840,0,840,76,0,76]
+    4.5 ms @571 [CrRendererMain] ProxyMain::BeginMainFrame 
+    3.4 ms @571 [CrRendererMain] FireAnimationFrame 
+    0.1 ms @575 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]
+    0.0 ms @575 [CrRendererMain] Paint div.main.kca-card-sub clip [0,0,840,0,840,76,0,76]
+    4.1 ms @588 [CrRendererMain] ProxyMain::BeginMainFrame 
+    2.9 ms @588 [CrRendererMain] FireAnimationFrame 
+    0.1 ms @592 [CrRendererMain] Paint #document clip [0,0,1600,0,1600,900,0,900]

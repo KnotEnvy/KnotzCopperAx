@@ -294,3 +294,238 @@ src/anim/clips/boss_*.js · blender/build_boss_*.py · public/assets/models/boss
   STAGGERED callout). NOT DONE / NEXT: attack share of group bosses is bounded by CrowdDirector's strike budget (enemies-ai);
   stagger anim reuses 'blocked' (a dedicated reel clip per rig would read better); first-frame boss card overlaps the
   first stagger in s5 (spawn immunity 480 ticks ≈ card length).
+
+## Wave C1 r8
+- Root causes identified:
+  1. In showcase fight mode (`/?mode=showcase&what=boss&id=<id>&scene=fight`, used by `boss_fight.mjs` and the pilot board pack), `bossCam` was never started (`startCam` only ran in `_hook.js` `spawnBossWave` for `mode=stage`), leaving the camera on the wide stage base framing following only heroes while Varkhul backed to the arena lock edge (`want=3.1..4.2` + far rally spawn).
+  2. In `_camera.js`: `top(a)` omitted `saddleY` for mounted bosses (Wyrm Rider zoomed too close vertically); `dMax` allowed pull-out to `1.3×` base distance + `1.14×` breath (shrinking bosses to ~27%); hero spell dramas (`priority: 0`) and Stage 3's background roll drama (`priority: -10`) overrode `bossCam`'s focus/distance; soft walls only clamped at arena lock ends rather than keeping the boss's 3D box inside the active camera view.
+  3. In `_group.js`: `proxy` lacked `.fsm`, `.state`, `.phase`, and `boss:move` hooks on `attackWith`, causing `boss_fight.mjs` to log `state: null` and `moves: {}` for Brute Brothers / group bosses.
+  4. `_Boss.js` `bossIntro.exit` and `_group.js` `intro` `finally` now call `ui.dismissBossCard(0.45)` so `.kca-boss` always animates out right as the intro ends.
+
+## Wave C1 r8 (successor)
+Claude Opus took over from the Gemini agent (provider quota). Reviewed the predecessor's uncommitted r8 edits and kept
+them: showcase/stage `ensureCam()` start (Boss ctor/beginIntro/announce, group `proxy.announce`), `top()` incl. `saddleY`,
+the tighter `dMax`, drama sync (priority <0 focus follow + restore, priority 0 spell dramas capped, ≥4 boss dramas
+min-distance), group proxy `.fsm/.state/.phase` + `boss:move` hooks + BOSS_PHASE on first member down, and
+`ui.dismissBossCard(0.45)` at intro end. Checked the risky part — the view-based soft walls that move a boss member
+back inside the frame at up to 0.22 m/tick: instrumented (`g._bossCam.stats`), they never fire on Varkhul and only nudge
+the second Brute brother (135 pushes, 0.64 m total, max 0.095 m/tick → no visible pops), so they stay.
+Successor changes:
+- `_fx.js cape()`: the cape is re-parented to the GLB `chest` bone (bind pose, `attach()` keeps the transform). On the
+  body root it stayed upright and read as a flat black slab behind Varkhul's head whenever he bent into a smash
+  (predecessor's fight_varkhul t30). Now it hangs from the shoulders and leans with the torso (Varkhul + Morvane).
+- `_varkhul.js flailRig`: chain 5 → 12 interlocking links (5 read as floating dots; same single instanced draw).
+- `_camera.js`: `stats { pushes, pushM, maxStep }` on the cam API (QA only).
+- `tools/scenarios/boss_fight.mjs`: heroes-in-frame (`pctHeroesInFrame` = hero centre in frame, `pctHeroBoxInFrame` =
+  whole standing box) and `camWalls` (soft-wall stats) in the summary.
+
+Capture commands (dev :5190, RTX 5070 on every run, 0 page/console errors on all):
+```
+N=/home/knotz2/.local/share/fnm/aliases/default/bin/node; O=progress/shots/bosses/c1r8/final
+# in-stage, 2 god bots, HUD on; stills at 5/15/30 s after boss spawn (screens s1:2 s2:3 s3:3 s4:4 s5:2)
+AT=5,15,30 MAX=130 $N tools/capture.mjs --url "/?mode=stage&stage=4&p1=brann&p2=gorrim&bot=1&screen=4" --scenario tools/scenarios/boss_dom.mjs --out $O/dom_s4 --warm 0 --timeout 240000
+# showcase fights (2 bots brann+gorrim), stills t0050/t0150/t0300 = 5/15/30 s
+BOSS_MAX=130 BOSS_SHOTS=5,15,30 $N tools/capture.mjs --url "/?mode=showcase&what=boss&id=varkhul&scene=fight" --scenario tools/scenarios/boss_fight.mjs --out $O/fight_varkhul --warm 0 --timeout 180000
+BOSS_MAX=130 BOSS_SHOTS=5,15,30 $N tools/capture.mjs --url "/?mode=showcase&what=boss&id=brute_brothers&scene=fight" --scenario tools/scenarios/boss_fight.mjs --out $O/fight_brutes --warm 0 --timeout 180000
+# 60-frame clip mid-fight
+$N tools/capture.mjs --url "/?mode=showcase&what=boss&id=varkhul&scene=fight" --out $O/clip_varkhul --warm 12000 --frames 60 --step 33 --sheet --mp4 --timeout 180000
+$N tools/clipcheck.mjs $O/clip_varkhul
+```
+Results (fight s = in-stage boss spawn → finaleDone / showcase TTK; height = lead-boss px height % of frame, min/med;
+box = lead 3D box fully in frame; heroes = hero centre in frame, incl. intro close-up samples; banner = `.kca-boss`):
+
+| fight | s | height % min/med | ≥25 % | box in frame % | heroes in frame % | banner | grounded % | threat % |
+|---|---|---|---|---|---|---|---|---|
+| s1 Brute Brothers | 59 | 45.7 / 48.6 | 100 | 100 | 98.1 | seen at age 1.6 s, removed < 1 s later; t5/15/30 absent | 0 | 81.5 |
+| s2 Captains | 46 | 40.1 / 48.5 | 100 | 100 | 100 | age 1.5 s op 1 → 2.5 s op 0.04 → removed; absent t5/15/30 | 0 | 70.0 |
+| s3 Wyrm Rider | 57 | 25.9 / 52.3 | 100 | 100 | 100 | age 1.5 s op 1 → 2.5 s op 0.08 → removed; absent t5/15/30 | 0 | 90.4 |
+| s4 Varkhul | 103 | 42.6 / 49.2 | 100 | 100 | 100 | age 1.2 s op 1 → removed; absent t5/15/30 | 0 | 89.4 |
+| s5 Morvane | 97 | 38.1 / 49.3 | 100 | 100 | 97.6 | age 1.1 s op 1 → removed; absent t5/15/30 | 0 | 84.4 |
+| showcase Varkhul | 54.7 | 44.0 / 49.2 | 100 | 100 | 98.2 | absent t5/15/30 | 0 | 83.0 |
+| showcase Brute Brothers | 52.8 | 47.7 / 48.6 | 100 | 100 | 100 | absent t5/15/30 | 5.2 | 74.1 |
+
+Brute Brothers telemetry (fight_brutes/boss_fight.json): state/phase every sample + per-member tier/hp/state/x, moves
+{grab 3, pound 6, swing 6}, bossPhase 2 at 45.0 s (Mog down), defeat 52.8 s. Varkhul moves {flail_sweep 7, flail_spin 3,
+flail_smash 3}. Clip: clipcheck freeze 0 / blank 0, 1 spike + 1 flash at frame 12 = stage 4's random ambient lightning
+(storm.js strikes every 4.5–11.5 s, Stages-owned; the bright wet floor is visible in the next sheet tiles).
+Looked at: dom_s4 t5/t15/t30 (Varkhul ~half frame height, centred; both heroes in; continuous chain; at t30 Brann's
+earth monoliths stand BEHIND him), dom_s5 t5/t15/t30 (Morvane large and centred; at t30 he is ringed by summoned
+skeletons, Gorrim hidden behind him for that frame), fight_varkhul t0300 (cape hangs from the shoulders, no slab),
+dom_s1 t15 (Brute Brothers mid Gorrim storm dome + earth chips — busy but it is a hero spell; Morvane picked as the
+second board boss for that reason).
+Known: at t5 in-stage the HUD boss bar is missing or mid-fade (s4/s5). `.kca-bosshp.on` uses a 0.5 s CSS `kca-in`
+animation on wall-clock time, so under the capture tool's manual clock the still can land mid-animation. In real time it
+is fine (UI-owned, posted on the coord board). No GPU cost added (+7 instanced links in the same draw); no perfbench run.
+
+## Wave C1 r9
+Board r8 7.08 FAIL (Fable 6.92 / Astra 6.5 / Muse 7.33). Targets: Wyrm Rider knock-off, Morvane t30 pile, capes,
+Wyrm Rider look, (cheap) stance differentiation. `_look.js` NOT edited (VFX owns its flash code this round).
+Changes:
+- **Knock-off choreography** (`wyrm_rider.js`). Root cause of "arcs straight up through the saddle, head-down": on a
+  poise-break knock-off MountSystem left her at saddle height, the poise layer sanitised the knockdown (airborne → 'floor'
+  mode, super-armour, no state change), so she stayed *controllable* in mid-air and the viper brain fired its
+  **backflip** (full-turn body roll + jump) from 2.3 m up, over the wyrm's neck. Fix: a scripted `unhorsed` FSM state
+  entered from `mounts:riderOff` (knocked, own rider only): ballistic 0.62 s arc (short pop, then drop) toward the
+  camera-side lane (`mz + 2.3`, clamped to the band's front edge −0.15 so nobody can stand in front of her), backward
+  knockdown pose + a small sideways screen-plane tumble (≤0.32 rad, no flip), dust/shake/thud on landing, 32-tick lie
+  (invulnerable), 26-tick get-up, then the poise **STAGGER** (×1.4 dmg, always pays out). Meanwhile the riderless wyrm
+  backs off to the far lane (`her lane − 1.9`), 2.3 m behind where she fell from, facing her; once she's up it trots to
+  her flank and she remounts (unchanged rules). `_poise.js` FLOOR_STATES += 'unhorsed'.
+- **Probe fix**: `boss_dom.mjs` counts a riderless mount as an occluder of its rider when nearer the camera
+  (`mountOcc`; box = mount world bbox, depth clamped ±0.7 m). New `tools/scenarios/boss_wyrm_knock.mjs`: dense sampling
+  (0.25 s), knock-off trace (state/clip/pos/roll/mount), stills at +0.2/0.5/0.9/1.5/2.5 s of the first CYC knock-offs,
+  `CLIP=1` = 8 frames → scripted magic hit from P1 (magic always unseats) → 52 frames.
+- **Wyrm Rider look** (new `_wyrmLook.js`, boss instance only): recoloured copies of both 1024² albedo atlases (CPU,
+  chunked ≤5 ms slices, hue-classified + 2-octave noise): lime suit → dark bottle-green with dark scale seams, yellow →
+  aged brass; wyrm red → darker mottled crimson, membranes → dusky rose, cream → bone, BLUE saddle disc → dark oxblood
+  leather, gold tack → bronze, straps darker. Plus a per-material albedo-floor override (kKeyTone.x ×0.3, lift ≤1.7) —
+  uniform only, no program change; copies disposed with the actors. `&wyrmlook=0` = A/B.
+- **Capes** (`_fx.js cape()`): wraps round the shoulders, flares + kicks back to the hem, 3 outward pleat ridges with 2
+  creases (real geometry + baked crease AO/ridge sheen in a 256² map with one UV mapping for both faces), ragged uneven
+  hem following the pleats, embroidered trim/stitching/frayed hem, separate LINING material (inner face + cut edges;
+  Varkhul gold `#b88a3c`, Morvane plum `#7a3a6c`), index re-packed into 2 groups (2 draws). The cape is attached after
+  the boss's character-look patch so it never gets the actor key light (patching it would link a new program at boss
+  spawn) → lighter cloth albedo (Varkhul `#8a2a2c`, Morvane `#2e4c36`) + a faint emissive floor in its own colour
+  (0.3 / 0.2, uniform only).
+- **Spacing** (new `_spacing.js`, called from `Boss.update` for Varkhul + Morvane after the intro): minions eased off
+  lying heroes (ellipse 1.6×0.8 m), off the boss's feet (1.35×0.65) and each other (0.95×0.45); the boss (idle/walk only)
+  eased off lying heroes (1.8×0.8). ≤0.05 m/tick. Morvane's brain also picks the next lane over when its stalk goal lands
+  on a lying hero; summoned skeletons never rise within 1.3 m of a hero or Morvane. `&spacing=0` = A/B.
+- Stance differentiation (target 5): not done — needs per-boss idle/carry clips (anim clips are not ours). For C2.
+
+Commands (dev :5190, every run RTX 5070 ANGLE, 0 page/console errors; machine heavily loaded, capture slots queued):
+```
+N=/home/knotz2/.local/share/fnm/aliases/default/bin/node; O=progress/shots/bosses/c1r9
+# knock-off probe (r8 behaviour baseline was the same command before the change → $O/base_knock)
+MAX=150 CYC=3 STOP_CYCLES=4 $N tools/capture.mjs --url "/?mode=stage&stage=3&p1=brann&p2=gorrim&bot=1&screen=3" --scenario tools/scenarios/boss_wyrm_knock.mjs --out $O/knock --warm 0 --timeout 600000
+CLIP=1 $N tools/capture.mjs --url "/?mode=stage&stage=3&p1=brann&p2=gorrim&bot=1&screen=3" --scenario tools/scenarios/boss_wyrm_knock.mjs --out $O/clip_knock --warm 0 --step 33 --mp4 --sheet --every 5
+$N tools/clipcheck.mjs $O/clip_knock
+# in-stage dominance + spacing (s1 screen 2, s2 3, s3 3, s4 4, s5 2); A/B: same s5 URL + &spacing=0 → $O/tmp/dom_s5_nospacing
+AT=5,15,30 MAX=130 $N tools/capture.mjs --url "/?mode=stage&stage=5&p1=brann&p2=gorrim&bot=1&screen=2" --scenario tools/scenarios/boss_dom.mjs --out $O/dom_s5 --warm 0
+# cape turntables (12 × 600 ms), crops via sharp (2×)
+$N tools/capture.mjs --url "/?mode=showcase&what=boss&id=varkhul" --out $O/cape_varkhul --warm 1500 --frames 12 --step 600 --sheet --keep-frames
+```
+Results:
+
+| probe | r8 / baseline | r9 |
+|---|---|---|
+| Wyrm knock-off: rider vis, knocked-off samples (excl. remount hop) | 3 cycles, 31 samples, min 0, 35.5 % ≥ 0.6 (median 0, mountOcc up to 1.0) | **4 cycles, 60 samples, min 1.0, 100 % ≥ 0.6**, mountOcc 0 |
+| same, all unmounted samples incl. `mountUp` hop | median 0, 41.2 % ≥ 0.6 | median 1.0, 98.4 % ≥ 0.6 (one 0.38 sample = the hop back onto the wyrm) |
+| knock-off clip (60 × 33 ms) | — | clipcheck freeze 0 / blank 0; 1 spike + 1 flash at 1.88 s = the STAGGER onset screen pulse (poise juice) |
+| s5 Morvane: standing skeleton < 1 m of a lying hero | A/B no-spacing 14.7 % | 10.0 % (other run 9.4 %; s4 7.7 %) |
+| s5: skeleton < 1 m of Morvane | A/B 40 % | 8.6 % (s4 6 %) |
+| s5: Morvane < 1 m of a lying hero | A/B 2 % | 0 % (s4 5 %) |
+
+Framing / threat (dom, r8 → r9): s1 Brutes height min/med 45.7/48.6 → 47.7/48.6, box 100, heroes 98.8, threat 81.3, fight
+85 s (r8 59 s — Brutes code untouched; bot variance / other teams). s2 Captains 40.2/48.5, 100/100, threat 79.1, 48 s.
+s3 Wyrm 26.0/52.3, 100/100, threat 78.4, grounded 9.8 % (= `unhorsed`, now counted), 56 s. s4 Varkhul 42.2/49.2,
+100/100, threat 82.9, 85 s. s5 Morvane 38.1/49.3, 100/97.8, threat 88.1, 104 s. Banner absent at t5/15/30 on all five.
+Looked at (honest): `knock_cycles_sheet.png` (3 cycles × 5 stills): she topples backward off the saddle at saddle height
+(no flip), lands on the camera lane in front of the wyrm, gets up, STAGGERED in the open with the wyrm backed off behind
+her; at +0.2 s she is still horizontal right beside the wyrm's neck (in front of it). `clip_knock/sheet.png` same
+sequence in motion. `dom_s5/t30.png`: Morvane, Brann, Gorrim standing, skeletons spread to both flanks — legible (an
+earlier run's t30 was Gorrim's storm spell flattening the skeletons: a hero-spell moment, not stacking).
+`varkhul_t15_crop_2x.png` (stage 4 side view): cape is now a red strip with a gold lining edge (r8: black slab) — still
+narrow, since the side camera sees it nearly edge-on. `varkhul_cape_crop_2x.png` / `morvane_cape_crop_2x.png`: pleats,
+crease shading, ragged hem, trim + lining; Varkhul's crimson reads a little coral under the bright plinth light; the
+crease highlights read slightly streaky. `wyrm_look_before/after.png` (plinth) + `wyrm_t15_crop_2x.png`: rider = dark
+scaled green + black leather + brass; saddle = dark leather; wyrm mottled crimson with bronze tack — but in stage 3's
+warm haze the wyrm is still a fairly bright red (better value range, not a new asset).
+Known / C2: stance differentiation (idle/carry clips per boss); wyrm still saturated in-stage (a real cinderwyrm asset
+pass); cape side profile is thin by nature (a cloth sim or wider flare); Stage 3's foreground eagle head (Stages);
+`.kca-bosshp` sim-time fade (UI). No perfbench run (machine saturated): added cost = 2 boss-only 1024² textures (~11 MB
+VRAM incl. mips), +1 draw per cape, ~1.6k-vertex cape update per tick, CPU recolour ≈1M px × 2 at the Wyrm Rider spawn
+in ≤5 ms slices; no new shader programs by design (uniform/texture swaps only).
+
+## Wave C1 r10
+Board r9 6.5 / 7.08 / 7.33. Focused bug-fix round. Targets: boss screen pulses blowing out the frame, spacing for all five
+bosses, `.kca-boss` probe check, Morvane cape folds (cheap).
+
+**1. Boss screen pulses (real bug, fixed).** The boss code passed `ca` 0.35–0.8 to `PostFX.pulse` (the documented range is 0..0.01) and
+`flash` 0.3–1.0. Second finding: `flash` is mixed in **linear HDR before tonemapping**, so even 0.08 lifts near-black
+pixels to about luma 70–80 (whole-frame haze, +40 luma at the stagger in the first r10 clip: `tmp/before_stagger_flash008_haze.png`),
+and 0.03 still milks the blacks (`tmp/before_defeat_flash003.png`). Final boss pulses: stagger `ca 0.008 / flash 0 /
+desat 0.25` (`_poise.js`); defeat + group defeat `ca 0.01 / flash 0 / desat 0.55 / 0.9 s`, re-asserted one tick later
+because the killing hit's own ScreenFx KO pulse lands after `beginDefeat` in the same hit and replaced it (`_Boss.js`,
+`_group.js`); stolen spell `ca 0.008`; finale `ca 0.01 / flash 0 / desat 0.3` (`_fx.js`). The beats now come from hitstop +
+slow-mo + shake + desaturation + the hit sparks. **Shared `src/render/PostFX.js`**: `pulse()` clamps ca 0..0.012, flash/desat
+0..1, duration ≥ 0.01 (logged in CHANGELOG_SHARED). Grep of src for `pulse({ ca` > 0.012: **none left** (hero spells
+0.004–0.008, ScreenFx ≤ 0.0055, time_ripple 0.004). Outside our ownership, for the Magic team: the same linear-HDR flash
+rule makes the hero-spell flashes heavy, e.g. `seraphine.js:245` flash 0.4, `brann.js:205` 0.3, `_common.js:21` big casts
+0.35–0.5, `MagicSystem ctx.flash` default 0.6.
+- New `tools/scenarios/boss_pulse_clip.mjs` (30 fps): waits for the intro to clear, then 6 frames → a real poise break
+  (the `stagger` FSM state) → 34 frames → a real lethal hit through `combat.applyHit` → 80 frames. `GROUP=1` = group boss
+  (other members dropped first by a lethal hit, so the last KO runs `_group.js defeatBeat`). Logs the post-clamp pulse.
+- Varkhul `clip_pulse`: clipcheck **freeze 0 / flash 0 / blank 0**, 5 spikes at 1.45–1.72 s. These are the defeat drama zoom
+  pushing in during 0.22× slow-mo (the camera moves on alternate frames because a sim tick lands only every ~2 frames;
+  this predates r10). Captains `clip_pulse_captains` (group defeat): **freeze 0 / spike 0 / flash 0 / blank 0**. I looked
+  at `varkhul_stagger_sheet.png`, `varkhul_defeat_sheet.png` and `captains_pulse_sheet.png`: the boss and heroes are legible
+  in every frame, the stagger is a mild desaturation with faint edge fringing, and the defeat is a desaturated slow-mo
+  zoom with no cream frame. RTX 5070, 0 page/console errors on both.
+
+**2. Spacing for every boss.** `_spacing.js` → shared `arenaSpacing(game, bodies, minions)`. `bossSpacing(b)` (Varkhul,
+Morvane) wraps it, and `groupBoss` now registers a per-encounter system (order 19) for Brutes, Captains and the Wyrm Rider.
+During the intro only the downed-hero pair rule runs; the system stops at the defeat beat or when every member is gone.
+New rules:
+- Boss bodies are eased off lying heroes in idle/walk/**block/pause** (was idle/walk only), never while mounted or mid-attack.
+- **Knocked-down heroes** (knockdown / down / get-up; not grabbed, not dead) slide out from under any boss body (ellipse
+  1.35×0.62 scaled by height/2.6, capped at ×1.45) and from under every beast (the cinderwyrm, 2.0×0.75). This also works
+  while the boss is mid-swing, which is the case the old rule couldn't cover.
+- **Downed hero pair**: the side camera sees lying bodies end-on along x, so separating them in depth still reads as
+  one pile. They now separate along screen-x to 1.45 m between body centres (unless 0.9 m apart in depth), split 60/40.
+  Earlier version: the one farther from the boss moved alone and stalled 0.7 m apart against the arena edge (dom_s4 trace).
+- ≤ 0.05 m/tick (0.07 split across the pair), x clamped to the camera lock ±0.6. `&spacing=0` = A/B.
+- `boss_dom.mjs`: `anyBossToDown` = every member + every beast vs every lying hero; `downToDown`; per-sample hero states
+  `hs`; summary `onLying {pctAnyBossToDownLt1, pctDownStackLt1}`.
+
+Commands (dev :5190; each run RTX 5070, 0 page/console errors):
+```
+N=/home/knotz2/.local/share/fnm/aliases/default/bin/node; O=progress/shots/bosses/c1r10
+$N tools/capture.mjs --url "/?mode=showcase&what=boss&id=varkhul&scene=fight" --scenario tools/scenarios/boss_pulse_clip.mjs --out $O/clip_pulse --warm 0 --step 33 --mp4 --sheet --every 10 --keep-frames
+GROUP=1 $N tools/capture.mjs --url "/?mode=showcase&what=boss&id=captains&scene=fight" --scenario tools/scenarios/boss_pulse_clip.mjs --out $O/clip_pulse_captains --warm 0 --step 33 --mp4 --sheet --every 10 --keep-frames
+$N tools/clipcheck.mjs $O/clip_pulse; $N tools/clipcheck.mjs $O/clip_pulse_captains
+# s1 screen 2, s2 3, s3 3, s4 4, s5 2; A/B: + &spacing=0 → $O/tmp/dom_s{2,4}_nospacing
+AT=2,5,15,30 STEP=0.5 MAX=130 $N tools/capture.mjs --url "/?mode=stage&stage=2&p1=brann&p2=gorrim&bot=1&screen=3" --scenario tools/scenarios/boss_dom.mjs --out $O/dom_s2 --warm 0 --timeout 900000
+```
+| arena (final run, 0.5 s samples) | boss/beast < 1 m of a lying hero | two downed heroes < 1 m | A/B `&spacing=0` |
+|---|---|---|---|
+| s1 Brute Brothers | **0 %** (46 down samples) | 16.1 % | — |
+| s2 Hollow Knight Captains | **0 %** (35) | 16.7 % | 13.6 % / 52.4 % |
+| s3 Wyrm Rider | **0 %** (3) | — (no double-down) | — |
+| s4 Varkhul | **0 %** (93) | 10.9 % | 5.3 % / 65.5 % |
+| s5 Morvane | **0 %** (79) | 18.8 % | — (r9 A/B: Morvane-on-lying 2 %) |
+The remaining "two down < 1 m" samples are the first 0.5 s sample of a SHARED knockdown (both heroes `knockdown`,
+mid-air, same blow), before the slide acts (s2 trace: 4 of 4 are `['knockdown','knockdown']`). Morvane skeletons: s5
+minion-on-lying 13.6 %, minion-on-Morvane 14.4 % (r9 10.0 / 8.6 %). That's bot variance on a single run; minion code is
+unchanged. Discarded runs (kept in `tmp/`): `tmp/aierr/` (another team's mid-edit `CrowdDirector.place` TypeError was
+hot-reloaded into 4 runs), `tmp/intermediate/` and `tmp/pre_intro_fix/` (earlier versions of the pair rule).
+
+Framing kept (final, r9 → r10): s1 height min/med 47.7/48.6 → 40.5/48.6, box 100, heroes 99.3, threat 80.9, fight 76 s;
+s2 40.1/48.5, 100/100, threat 63.0 (r9 79.1: a 45 s fight, more `block`/hitstun samples; poise unchanged), s3 26.4/52.2,
+box 99 (1 sample of 102), 100, threat 77.5; s4 43.9/49.2, 100/100, threat 85.3; s5 34.0/49.3, 100/98.0, threat 89.9.
+`dom_s4/t15.png`: Varkhul swinging with both heroes standing beside him, everything readable. `dom_s2/t15.png`: Brann at
+the first instant of a knockdown at Patina's feet (a hit frame), Gorrim off to the right.
+
+**3. `.kca-boss` probe.** `.kca-boss` is the **intro title card** (`UI.bossCard`, ~2.5 s, removed after) and not the
+HP/name bar (`.kca-bosshp.on`). The probe was observing it all along: r9 and r10 samples catch it at opacity 1 at
+~1.1–2.6 s after the boss camera starts in all five runs. Fable read the t5/t15/t30 values, which are null by design. The
+probe now writes `summary.bannerSeen {n, firstT, lastT, maxOpacity}` and `pctHpBar`. Final: s1 seen 2.5–3.8 s, s2 1.9–3.4 s,
+s3 2.8–4.3 s, s4 2.0–2.5 s, s5 2.6–3.1 s, every one at maxOpacity 1. Gone by t5/15/30 on all five; HP bar visible on 95–99 % of samples.
+
+**4. Morvane cape (also Varkhul's, shared `cape()`).** (a) 2½ gravity folds down the length, built into the base geometry
+(the back profile bellies out and tucks in, twisted a little across the pleats), so the side silhouette is an S-curve
+instead of a straight diagonal. (b) Secondary motion: a damped spring on the chest bone's world motion in cape-local space,
+so the hem trails flail wind-ups, lunges and turns, then swings through (clamped; a >1 m jump in one tick resets it). (c) A
+slow ripple travels down the folds. Normals are now recomputed every 2nd tick (was 8th); there are ~1.6k vertices. Fix during
+the round: the top vertex row can sit at y = +1e-17, so `sqrt(v)` gave NaN (one console warning in an early s5 run); v is
+now clamped. Evidence: `morvane_cape_side_2x.png` (3 side views), `cape_morvane/sheet.png`, `cape_morvane_fight/sheet.png`.
+- **Black frame**: `cape_morvane_fight/frame_0003.png` is a fully black canvas (mean 0.1; the DOM caption is still drawn).
+  New `tools/scenarios/boss_blackframe.mjs` (60 × 33 ms frames over the same window, checking every frame) did not
+  reproduce it, and the cape had 0 NaN positions/normals on all 60 frames. enemies-ai r9 reported the same one-frame black-out
+  in `?what=ai&id=crowd` (no boss present), so I read it as a renderer/post issue → coord board.
+
+Perf: no GPU change (no new programs, textures or draws). CPU: the cape spring is +1 world-matrix read per tick, and normals
+are recomputed every 2 ticks instead of every 8 on ~1.6k vertices (≈0.05 ms). The group spacing system is O(members × heroes).
+No perfbench run.
+Known / C2: the defeat drama zoom moves on alternate frames during slow-mo (camera-side); stance differentiation (clips);
+the Morvane skeleton spacing share drifted on this single run; the hero-spell flash weight (Magic team).

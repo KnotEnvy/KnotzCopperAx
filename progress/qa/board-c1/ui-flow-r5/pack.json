@@ -1,0 +1,58 @@
+{
+ "item": "ui-flow",
+ "round": 5,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/ui-flow-r5/blind/blind.png",
+   "what": "Blind pair: tiles A-C in random order, labels stripped. One tile is the map to-stage-4 capture (1600x900, showcase t=5.5); the other two are reference images (map/menu screens). Key in blind/key.json (not opened by the runner)"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r5/map/1600x900_to5/shot.png",
+   "what": "Map screen, route drawn to stage 5, 1600x900, showcase id=map to=5 t=5.5 (fresh capture)"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r5/labels_to5_2x.png",
+   "what": "2x nearest crops of every stage label (5 g.lbl) on the to-stage-5 map, stacked in label_rects.json order: 1 The Ashen Wilds, 2 Shellback Crossing, 3 Eaglespine Skies, 4 Serpent Keep Gates, 5 Throne of Coils. Crop rects from map/1600x900_to5/label_rects.json"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r5/select_dup/shot.png",
+   "what": "Character select, duplicate-pick state, 1600x900: P1 readied Brann, P2 pressed on Brann; the TAKEN toast is live (captured 120 ms after P2's press). Real select flow via the dup_pick scenario (_runner/dup_pick.mjs), read in toast.json"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r5/flow/04_select_ready.png",
+   "what": "Character select, both players READY, 1600x900, real flow from tools/scenarios/ui-flow.mjs (step 04, 300 ms after P2 readies Seraphine)"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r5/title_menu_stack.png",
+   "what": "Stacked composite of two fresh 1600x900 stills from the real flow, 1:1 (1600x1800): top = 01_title (PRESS START); bottom = 02_menu after down x2 then up x2, ARCADE selected"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r5/hud_2p/shot.png",
+   "what": "In-game HUD, 2P showcase (Brann + Seraphine), 1600x900, showcase id=hud (fresh capture)"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r5/tally_ranking_stack.png",
+   "what": "Stacked composite of two fresh 1600x900 stills, 1:1 (1600x1800): top = stage-clear tally card (showcase id=tally t=9); bottom = ranking screen, YOUR STRENGTH / CLASS (showcase id=ranking t=3)"
+  }
+ ],
+ "clips": [],
+ "probes": [
+  {
+   "name": "tools/ui-overlap.mjs",
+   "path": "progress/qa/board-c1/ui-flow-r5/probes/overlap/overlap.json",
+   "headline": "ui-overlap: 87/87 PASS (29 states x 3 sizes 1280x720, 1600x900, 1920x1080; no text overlap, nothing off-screen); gpu RTX 5070; no --selftest run"
+  },
+  {
+   "name": "tools/scenarios/ui-flow.mjs",
+   "path": "progress/qa/board-c1/ui-flow-r5/flow/ui-flow.json",
+   "headline": "42/42 checks PASS; FAIL: none; errors 0 (overlap check run at every captured state)"
+  },
+  {
+   "name": "duplicate-pick toast read (dup_pick scenario)",
+   "path": "progress/qa/board-c1/ui-flow-r5/select_dup/toast.json",
+   "headline": "toast text \"BRANN IS TAKEN — CHOOSE ANOTHER\"; P2 READY stamp count 0 at capture"
+  }
+ ],
+ "errors": [],
+ "key": "progress/qa/board-c1/ui-flow-r5/blind/key.json"
+}

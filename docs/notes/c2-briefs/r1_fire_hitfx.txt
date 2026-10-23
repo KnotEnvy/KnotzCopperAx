@@ -1,0 +1,35 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, high) on KnotzCopperAx — fire library + hit effects. Items:
+shared-fire-library (NEW, iter 1) and vfx-hitfx (iter 7).
+Read /home/knotz2/code/KnotzCopperAx/docs/notes/_wave-C2.md FIRST (shared brief, hard resource rules, reference-image
+rules, final JSON format) and follow it exactly. Then read docs/refs/README.md and LOOK at every reference image listed
+below before you plan. The previous critic board's verdicts are in progress/items/<item>.json ("gap") and the latest
+section of docs/notes/<item>.md; the board evidence is under progress/qa/board-c1/<item>-r<N>/ (seat-*.json).
+The board judges you blind from the game camera first, then close-ups; PASS needs 2 of 3 seats ≥ 8 + blind parity
+with shipped games. Plateaued approaches must change — don't polish what the board already called a dead end.
+
+Why: three C1 boards (stage-1 roof fires, mounts' dragon fire, campfire, hit-fx magic_fire) hit the same ceiling —
+procedural fire reads as flat perforated cards. vfx-hitfx sat at 4.83 for three rounds: light hits vanish in a real
+stage-2 brawl (~40 px symmetric star sticker), heavy/knockdown share identical rigid crescents, rings are thin uniform
+strokes, and a REGRESSION spawns dark flat-shaded rock chips on non-earth hits (knockdown/OTG/back attack, thief kicks).
+References (look first):
+  docs/refs/c2/vfx/fire_library.png — the flame/impact/smoke/ember shapes to author: hot white-yellow core → orange → red
+       tips, eroded broken tongues; 6-frame fireball impact (flash → fireball → smoke); curling smoke puffs; ember clusters.
+  docs/refs/c2/vfx/hit_sparks.png — slash hit (white-hot crescent + orange streaks, 5 frames), heavy blunt hit (chunky
+       star burst + shock ring + dust), magic fire hit, storm hit. Bold graphic shapes readable at small size.
+Build:
+  1. An authored flipbook atlas library (fire loops, fire bursts, smoke puffs, embers, hit shapes) — author the frames
+     (Blender sim/render, or procedural painting in numpy/python offline — NOT the AI reference image itself) into
+     public/assets/vfx/*, plus ONE shared shader/material (soft particles, erosion/alpha-threshold over life, HDR core
+     tint, premultiplied blending) and a tiny API (e.g. src/vfx/fireLib.js) other teams can call. Document it in
+     docs/ENGINE_API.md.
+  2. Hit effects rebuilt on it: light / heavy / knockdown / magic-fire / storm hits with distinct shapes and timing; light
+     hits must read in a REAL stage-2 4-enemy brawl at game camera (prove with captures); remove the rock-chip regression.
+  3. First consumers you may switch yourself: hit-fx and the campfire (log it). Stage-1 roof fires (Stages) and dragon fire
+     (Enemy Art / mounts) — post the API in _coord-C2.md for them; don't edit their files.
+Perf: atlas sizes and overdraw within budget — perfbench before/after (≈1650 Ti column), especially stage 1 and stage 5.
+Blender: allowed for offline sims/renders (2 shared slots; keep jobs short).
+Owned: src/vfx/*, public/assets/vfx/*, src/magic hit-related hooks only if needed (log).
+progress: create shared-fire-library (check tools/progress.mjs usage) --iter 1, and vfx-hitfx --iter 7; critic at the end.
+
+Write a "## Wave C2 r1" section in docs/notes/<item>.md (checkpoint after each milestone). Post READY/DONE in docs/notes/_coord-C2.md.
+Do not commit. Kill every process you started. End with the single fenced json block from the shared brief (include refs_used / refs_wanted).

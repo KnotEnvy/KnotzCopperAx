@@ -1,14 +1,19 @@
 // UI stylesheet (injected once). Hand-forged copper/bronze + parchment + illuminated-manuscript look.
 // Display lettering is vector (src/ui/lettering.js); body text uses a humanist serif stack in small caps.
 // Motion: springy transforms (cubic-bezier(.2,1.5,.35,1)) and purposeful fades; no default browser chrome.
-const NOISE = `url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .4  0 0 0 0 .3  0 0 0 .55 0"/></filter><rect width="220" height="220" filter="url(#n)"/></svg>')}")`;
-const PARCH = `url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><filter id="p"><feTurbulence type="fractalNoise" baseFrequency=".012 .02" numOctaves="4" seed="7"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .15  0 0 0 .45 0"/></filter><rect width="400" height="400" filter="url(#p)"/></svg>')}")`;
+const NOISE = `url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><filter id="n" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .4  0 0 0 0 .3  0 0 0 .55 0"/></filter><rect width="220" height="220" filter="url(#n)"/></svg>')}")`;
+const PARCH = `url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640"><filter id="p" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".008 .012" numOctaves="4" seed="7" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .15  0 0 0 .45 0"/></filter><rect width="640" height="640" filter="url(#p)"/></svg>')}")`;
 const EASE = 'cubic-bezier(.2,1.5,.35,1)';
 
-const CSS = `
+// Bundled body face (r6): EB Garamond (SIL OFL 1.1, public/assets/fonts/EBGaramond-OFL.txt), latin subset, 400/500/700. Without it Linux fell
+// back to a system serif with SYNTHESISED small caps. font-display:block + an explicit load() in injectStyles keep first paint on the real face.
+const FB = `${import.meta.env.BASE_URL || '/'}assets/fonts/`;
+const FONT_FACES = [400, 500, 700].map((w) => `@font-face { font-family: "EB Garamond"; font-style: normal; font-weight: ${w}; font-display: block; src: url("${FB}eb-garamond-latin-${w}-normal.woff2") format("woff2"); }`).concat(`@font-face { font-family: "EB Garamond"; font-style: italic; font-weight: 400; font-display: block; src: url("${FB}eb-garamond-latin-400-italic.woff2") format("woff2"); }`).join('\n');
+
+const CSS = `${FONT_FACES}
 .kca-ui { --copper:#c8743a; --copper-hi:#ffc58a; --gold:#ffd070; --gold-hi:#fff0b8; --bronze:#8a6034; --bronze-dk:#3a2412; --ink:#140b06;
   --parch:#ecdcb6; --parch-dk:#b89868; --ivory:#f4e6c8; --ember:#ff7a30; --p1:#ff9a3c; --p2:#5fb2ff; --blood:#b3261a;
-  --body: "Constantia", "Palatino Linotype", "Book Antiqua", Palatino, "Iowan Old Style", Georgia, serif;
+  --body: "EB Garamond", "Constantia", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
   position: fixed; inset: 0; pointer-events: none; font-family: var(--body); color: var(--ivory); user-select: none; z-index: 5;
   will-change: transform; } /* perf-1650: own compositor layer — a canvas resize (dynamic resolution) no longer re-rasters the whole HUD */
 .kca-ui * { box-sizing: border-box; }
@@ -38,10 +43,10 @@ const CSS = `
 
 /* ---------- menus (title, pause, options) */
 .kca-menu { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.kca-mi { position: relative; height: 38px; display: flex; align-items: center; justify-content: center; opacity: .62; transform: scale(.92); transition: transform .28s ${EASE}, opacity .2s, filter .2s; filter: saturate(.6) brightness(.85); }
+.kca-mi { position: relative; height: 38px; display: flex; align-items: center; justify-content: center; opacity: .8; transform: scale(.94); transition: transform .16s ${EASE}, opacity .12s, filter .12s; filter: saturate(.85) brightness(.92); }
 .kca-mi .forge { height: 30px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.9)); }
 .kca-mi .alt { display: none; }
-.kca-mi.sel { opacity: 1; transform: scale(1.06); filter: none; }
+.kca-mi.sel { opacity: 1; transform: scale(1.12); filter: drop-shadow(0 0 14px rgba(255,190,90,.6)) brightness(1.12); }
 .kca-mi.sel .alt { display: inline-block; } .kca-mi.sel .base { display: none; }
 .kca-mi.dis { opacity: .3; }
 .kca-cursor { position: absolute; left: 0; top: 0; transition: transform .32s ${EASE}; filter: drop-shadow(0 3px 3px #000) drop-shadow(0 0 10px rgba(255,190,90,.55)); }
@@ -105,7 +110,7 @@ const CSS = `
 .kca-pot .f { display: none; } .kca-pot.full .f { display: block; } .kca-pot.full .e { display: none; }
 .kca-pot.pop { animation: kca-potpop .35s ${EASE}; }
 @keyframes kca-potpop { from { transform: scale(1.8) translateY(-4px); filter: brightness(2); } }
-.kca-score { font-size: 27px; line-height: 1; font-weight: 700; letter-spacing: .08em; font-variant-numeric: tabular-nums; font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+.kca-score { font-size: 27px; line-height: 1; font-weight: 700; letter-spacing: .08em; font-variant-numeric: tabular-nums; font-family: var(--body);
   background: linear-gradient(#fff3c8, #ffcf6a 50%, #c47a22); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #1a0802) drop-shadow(0 2px 3px #000); }
 .kca-score.bump { animation: kca-bump .25s ease-out; }
 @keyframes kca-bump { from { transform: scale(1.15); } }
@@ -123,7 +128,7 @@ const CSS = `
 @keyframes kca-tick { 0% { transform: scale(1.35); filter: brightness(1.8); } 30% { transform: scale(1); filter: none; } }
 .kca-pp.cont .kca-medal .face { opacity: .45; filter: grayscale(.85); }
 .kca-combo { position: absolute; top: 128px; display: flex; align-items: flex-end; gap: 8px; opacity: 0; transform: translateX(-20px); transition: opacity .25s, transform .35s ${EASE}; }
-.kca-combo.p2 { flex-direction: row-reverse; transform: translateX(20px); }
+.kca-combo.p2 { transform: translateX(20px); } /* r6: same left-to-right order as 1P (number · HITS · rank) — the mirrored row-reverse read "KNOT HITS 52"; the right-edge anchoring keeps it mirrored */
 .kca-combo.on { opacity: 1; transform: none; }
 .kca-combo.muted { display: none; }
 .kca-combo .n, .kca-combo .r { will-change: transform; } /* perf-1650: hit pops animate on the compositor */
@@ -147,7 +152,7 @@ const CSS = `
 .kca-stageplate .sn { max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; letter-spacing: .24em; color: #d8c09a; font-variant: small-caps; text-shadow: 0 1px 2px #000; }
 .kca-stageplate .sn:empty { display: none; }
 .kca-bosshp { position: fixed; bottom: 44px; left: 50%; width: min(640px, 58vw); transform: translateX(-50%); display: none; z-index: 2; } /* bosses r3: own bottom-centre slot (was inside the top HUD strip, over the STAGE plate) */
-.kca-bosshp.on { display: block; animation: kca-in .5s ${EASE}; }
+.kca-bosshp.on { display: block; } /* fade-in is driven by render-frame dt in Hud.update (a wall-clock CSS animation was caught missing/mid-fade by manual-clock captures) */
 .kca-bosshp .nm { text-align: center; margin-bottom: 4px; } .kca-bosshp .nm .forge { height: 20px; }
 .kca-bosshp .bar { height: 14px; padding: 2px; border: 1.5px solid #9a6a3a; background: #120804; border-radius: 3px; box-shadow: 0 0 0 1.5px #0a0502; position: relative; }
 .kca-bosshp .pz { display: none; height: 5px; margin: 3px 4% 0; padding: 1px; border: 1px solid #6a4a2a; background: #120804; border-radius: 3px; position: relative; opacity: .92; } .kca-bosshp .pz.on { display: block; } .kca-bosshp .pz i { position: absolute; inset: 1px; transform-origin: left; will-change: transform; background: linear-gradient(90deg, #b8862e, #ffe6a0); } .kca-bosshp .pz.lock i { background: #7a6a58; } .kca-bosshp .pz.brk i { background: #fff; animation: kca-pzflash .24s steps(2) infinite; } @keyframes kca-pzflash { 50% { background: #ffb84a; } }
@@ -174,14 +179,21 @@ const CSS = `
 .kca-card .kicker .forge { height: 26px; filter: drop-shadow(0 2px 3px #000); }
 .kca-card .main .forge { height: 76px; filter: drop-shadow(0 5px 5px rgba(0,0,0,.9)) drop-shadow(0 0 28px rgba(255,140,60,.35)); }
 .kca-card .orn-rule { width: 760px; }
-.kca-card .main { overflow: hidden; clip-path: inset(0 100% 0 0); will-change: transform; } /* perf-1650: own layer — the clip-path wipe no longer re-rasters the filtered lettering every frame */
+/* perf C1: the left-to-right wipe slides a hard-edged MASK (200 % wide gradient, opaque half → transparent half) instead
+   of animating clip-path. Any wipe that clips the lettering geometrically (clip-path, or an overflow box) lets Chrome
+   drop the lettering's raster tiles from the prewarm and re-rasterise the stroked forge SVG tile by tile as the edge
+   uncovers it: 3 GPU-process raster flushes (147 / 55 / 103 ms, 39 StrokeTessellateOps) the moment the stage curtain
+   lifted (reveal trace, tools/scenarios/revealtrace.mjs RT_SKIA=1). With the mask the lettering layer stays "visible",
+   keeps its tiles, and only the cheap gradient mask repaints: largest flush 16 ms, reveal raster total 399 → 82 ms. */
+.kca-card .main { overflow: hidden; will-change: transform; -webkit-mask-image: linear-gradient(90deg, #000 50%, transparent 50%); mask-image: linear-gradient(90deg, #000 50%, transparent 50%); -webkit-mask-size: 200% 100%; mask-size: 200% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 100% 0; mask-position: 100% 0; }
 .kca-card.in .main { animation: kca-wipe .7s .12s cubic-bezier(.3,.8,.3,1) forwards; }
-@keyframes kca-wipe { to { clip-path: inset(0 0 0 0); } }
+@keyframes kca-wipe { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
 .kca-card.big { top: 42%; }
 .kca-card.big .main .forge { height: 150px; filter: drop-shadow(0 6px 0 #2a1204) drop-shadow(0 10px 14px rgba(0,0,0,.9)) drop-shadow(0 0 40px rgba(255,160,50,.45)); }
 .kca-card.big .kicker .forge { height: 30px; }
 .kca-card.big .kca-card-sub { font-size: 132px; line-height: 1; background-image: linear-gradient(180deg, #fff6d2, #ffd866 34%, #e09a34 58%, #8a4a16 86%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .kca-card.big .ribbon::before { display: none; }
+.kca-card.big .main { -webkit-mask-image: none; mask-image: none; clip-path: inset(0 100% 0 0); } /* big card: no wipe — hidden until .in, then the slam (unchanged) */
 .kca-card.big.in .main { animation: kca-slam .6s cubic-bezier(.2,1.4,.4,1) forwards; clip-path: none; }
 @keyframes kca-slam { 0% { transform: scale(2.6); opacity: 0; filter: blur(6px); } 60% { opacity: 1; filter: none; } 100% { transform: none; opacity: 1; } }
 .kca-veil { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease;
@@ -190,6 +202,7 @@ const CSS = `
     linear-gradient(rgba(10,4,2,.55), transparent 40%); }
 .kca-veil::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(120,50,20,.22), rgba(60,20,6,.18)); mix-blend-mode: color; }
 .kca-veil.on { opacity: 1; }
+.kca-toast.top { bottom: auto; top: 118px; z-index: 5; }
 .kca-toast { position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%); padding: 8px 22px; background: rgba(20,12,8,.85); border: 1px solid #7a5530; border-radius: 3px; font-size: 16px; letter-spacing: .14em; font-variant: small-caps; }
 /* boss intro */
 .kca-boss { position: absolute; left: 0; right: 0; top: 58%; height: 150px; pointer-events: none; }
@@ -207,6 +220,10 @@ const CSS = `
 /* ---------- title */
 .kca-title { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 9vh;
   background: radial-gradient(ellipse at 50% 40%, rgba(10,4,2,.15) 20%, rgba(8,3,1,.78) 100%), linear-gradient(rgba(6,2,1,.45), transparent 30%, transparent 60%, rgba(6,2,1,.85)); }
+.kca-title { isolation: isolate; }
+.kca-title > .bd { position: absolute; inset: -3%; z-index: -1; pointer-events: none; background: url(${FB.replace("fonts/", "ui/")}title_backdrop.webp) center / cover no-repeat;
+  animation: kca-bdzoom 90s ease-in-out infinite alternate; }
+@keyframes kca-bdzoom { from { transform: scale(1.0) translateX(0); } to { transform: scale(1.06) translateX(-1.2%); } }
 .kca-logo { position: relative; display: flex; flex-direction: column; align-items: center; opacity: 0; transform: scale(.9); }
 .kca-title.in .kca-logo { animation: kca-logo 1.4s cubic-bezier(.2,1.2,.3,1) forwards; }
 @keyframes kca-logo { 0% { opacity: 0; transform: scale(1.25); filter: blur(10px) brightness(3); } 50% { opacity: 1; filter: none; } 100% { opacity: 1; transform: none; } }
@@ -229,9 +246,14 @@ const CSS = `
 .kca-logo .l2 .forge { height: 150px; filter: drop-shadow(0 7px 0 #1c0802) drop-shadow(0 12px 16px rgba(0,0,0,.95)) drop-shadow(0 0 50px rgba(255,120,40,.35)); }
 .kca-logo .tag { margin-top: 8px; font-size: 19px; letter-spacing: .75em; padding-left: .75em; color: #e8d0a4; text-shadow: 0 2px 4px #000; font-variant: small-caps; }
 .kca-logo .axe { position: absolute; right: -86px; top: 88px; width: 120px; transform: rotate(18deg); filter: drop-shadow(0 6px 6px #000); }
-.kca-press { margin-top: 7vh; height: 40px; animation: kca-blink 1.3s steps(1) infinite; }
-.kca-press .forge { height: 30px; filter: drop-shadow(0 3px 3px #000) drop-shadow(0 0 14px rgba(255,200,120,.35)); }
-.kca-menuwrap { margin-top: 4.5vh; display: flex; flex-direction: column; align-items: center; }
+.kca-press { position: relative; margin-top: 7vh; height: 40px; padding: 8px 54px 0; isolation: isolate; animation: kca-pulse 1.4s ease-in-out infinite; }
+.kca-press::before { content: ''; position: absolute; inset: -4px 0 -6px; z-index: -1; border-radius: 4px; border-top: 1.5px solid rgba(224,160,64,.55); border-bottom: 1.5px solid rgba(224,160,64,.55);
+  background: linear-gradient(90deg, transparent, rgba(8,4,2,.9) 14%, rgba(8,4,2,.9) 86%, transparent); }
+.kca-press .forge { height: 34px; filter: drop-shadow(0 3px 3px #000) drop-shadow(0 0 16px rgba(255,214,140,.7)) brightness(1.15); }
+@keyframes kca-pulse { 50% { opacity: .72; } }
+.kca-menuwrap { position: relative; isolation: isolate; margin-top: 4.5vh; padding: 12px 0 10px; display: flex; flex-direction: column; align-items: center; }
+.kca-menuwrap::before { content: ''; position: absolute; inset: 0 -130px; z-index: -1; border-radius: 6px; border-top: 1.5px solid rgba(224,160,64,.4); border-bottom: 1.5px solid rgba(224,160,64,.4);
+  background: linear-gradient(90deg, transparent, rgba(8,4,2,.88) 12%, rgba(8,4,2,.88) 88%, transparent); }
 .kca-menuwrap.hidden, .kca-press.hidden { display: none; }
 .kca-menu-in { animation: kca-in .45s cubic-bezier(.2,1.5,.35,1); }
 .kca-credit { position: absolute; bottom: 22px; right: 34px; font-size: 16px; letter-spacing: .3em; color: #e8d0a4; text-shadow: 0 2px 3px #000; }
@@ -277,10 +299,12 @@ const CSS = `
 .kca-flag.f1 { left: 16px; } .kca-flag.f2 { right: 16px; }
 @keyframes kca-flag { from { transform: translateY(-30px); opacity: 0; } }
 .kca-flag svg { width: 100%; height: 100%; }
-.kca-stamp { position: absolute; right: 14px; top: 52px; transform: rotate(-12deg) scale(2.2); opacity: 0; transition: transform .3s cubic-bezier(.3,1.6,.4,1), opacity .15s; pointer-events: none; }
-.kca-stamp.on { opacity: 1; transform: rotate(-12deg) scale(1); }
-.kca-stamp .forge { height: 30px; }
-.kca-stamp.s2 { top: 52px; }
+.kca-stamp { position: absolute; left: 50%; top: -46px; padding: 5px 20px 4px; border-radius: 3px; border: 2px solid var(--p1); background: linear-gradient(#2a180c, #0c0603); box-shadow: 0 0 0 1px #0a0503, 0 6px 14px rgba(0,0,0,.7), 0 0 22px rgba(255,150,60,.35);
+  transform: translateX(-50%) rotate(-4deg) scale(2.2); opacity: 0; transition: transform .3s cubic-bezier(.3,1.6,.4,1), opacity .15s; pointer-events: none; z-index: 4; }
+.kca-stamp.on { opacity: 1; transform: translateX(-50%) rotate(-4deg) scale(1); }
+.kca-stamp .forge { height: 26px; display: block; }
+.kca-stamp.s2 { border-color: var(--p2); box-shadow: 0 0 0 1px #0a0503, 0 6px 14px rgba(0,0,0,.7), 0 0 22px rgba(80,160,255,.35); }
+.kca-hcard.locked:not(.hov) { filter: saturate(.55) brightness(.8); } /* a readied hero's card dims once its cursor leaves; the READY plaque is hung above the card, never over text */
 .kca-select .kca-btnrow { position: absolute; bottom: 16px; left: 0; right: 0; }
 .kca-select .join2 { position: absolute; top: 108px; right: 60px; font-size: 14px; letter-spacing: .35em; color: var(--p2); text-shadow: 0 2px 3px #000; animation: kca-blink 1.2s steps(1) infinite; }
 
@@ -316,6 +340,9 @@ const CSS = `
 .kca-tbody { display: grid; grid-template-columns: 1fr 132px; gap: 20px; align-items: stretch; }
 .kca-trow { display: flex; justify-content: space-between; height: 30px; align-items: center; font-size: 16px; letter-spacing: .18em; font-variant: small-caps; color: #d8c09a; border-bottom: 1px solid rgba(200,150,90,.14); opacity: 0; transform: translateX(-16px); transition: opacity .2s, transform .3s ${EASE}; }
 .kca-trow.on { opacity: 1; transform: none; }
+.kca-rrule { margin-top: 14px; text-align: center; font-size: 16.5px; line-height: 1.5; letter-spacing: .04em; font-style: italic; color: #dcc397; text-shadow: 0 1px 2px #000; }
+.kca-rrule .cl { font-style: normal; color: #f0d79e; font-size: 17px; letter-spacing: .1em; margin-top: 2px; font-variant: small-caps; }
+.kca-trow.info { height: 24px; font-size: 14.5px; color: #c4a67e; } .kca-trow.info b { color: #e8d4a8; font-weight: 500; } .kca-tally .kca-panel.duo .kca-trow.info { font-size: 14.5px; }
 .kca-trow b { font-variant-numeric: tabular-nums; color: #ffe8b8; font-weight: 700; letter-spacing: .08em; }
 .kca-trow.total { border-bottom: 0; border-top: 1px solid rgba(255,200,120,.4); font-size: 18px; color: #ffe0a0; margin-top: 4px; }
 .kca-trow.total b { color: var(--gold); font-size: 22px; }
@@ -332,10 +359,22 @@ const CSS = `
 @keyframes kca-stampin { to { opacity: 1; transform: rotate(-6deg); } }
 
 /* ---------- map interlude */
-.kca-map { background: #0a0604; display: grid; place-items: center; }
-.kca-map .sheet { position: relative; width: min(1320px, 92vw); aspect-ratio: 16/9; max-height: 88vh; transform: rotate(-.6deg); animation: kca-unroll .9s cubic-bezier(.2,1,.3,1); overflow: hidden; }
+.kca-map { display: grid; place-items: center; overflow: hidden; background: #160a04; }
+.kca-map > .desk { position: absolute; inset: 0; z-index: 0; background: url(${FB.replace('fonts/', 'ui/')}desk.webp) center / cover, #2a1608; } /* r7: baked oak planks + lamp pool (blender/ui_desk_paint.py) */
+.kca-map > .desk::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 50% 46% at 18% 4%, rgba(255,196,110,.34), rgba(255,160,70,.1) 52%, transparent 78%); mix-blend-mode: screen; animation: kca-lampflick 3.7s ease-in-out infinite; }
+@keyframes kca-lampflick { 0%, 100% { opacity: .92; } 18% { opacity: 1; } 41% { opacity: .86; } 63% { opacity: .98; } 82% { opacity: .9; } }
+.kca-map > .sheet, .kca-map > .deskshadow { grid-area: 1 / 1; }
+.kca-map .deskshadow { position: relative; z-index: 1; width: min(1320px, 92vw); aspect-ratio: 16/9; max-height: 88vh; transform: rotate(-.6deg); box-shadow: 18px 30px 60px rgba(0,0,0,.82), 4px 6px 12px rgba(0,0,0,.7); }
+.kca-map .sheet { position: relative; z-index: 2; width: min(1320px, 92vw); aspect-ratio: 16/9; max-height: 88vh; transform: rotate(-.6deg); animation: kca-unroll .9s cubic-bezier(.2,1,.3,1); overflow: hidden; }
 @keyframes kca-unroll { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
 .kca-map svg.mapsvg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kca-map img.relief { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s; user-select: none; } .kca-map img.relief.on { opacity: 1; }
+/* lamp-lit sheet: a warm pool from the lamp (upper left), the far corner falls into shadow, and the paper edge lifts off the desk */
+.kca-map .sheet .lamp { position: absolute; inset: 0; pointer-events: none; z-index: 3; background: radial-gradient(ellipse 66% 80% at 6% 0%, rgba(255,226,150,.66), rgba(255,190,100,.26) 46%, transparent 80%); mix-blend-mode: screen; animation: kca-lampflick 3.7s ease-in-out infinite; }
+.kca-map .sheet .lamp::after { content: ''; position: absolute; inset: 0; background: linear-gradient(118deg, transparent 26%, rgba(40,16,2,.40) 58%, rgba(22,8,0,.72) 100%); mix-blend-mode: multiply; }
+.kca-map .sheet .wear { position: absolute; inset: 0; pointer-events: none; z-index: 3; box-shadow: inset 0 0 90px rgba(80,36,8,.5), inset 0 0 14px rgba(50,20,2,.55), inset 2px 2px 0 rgba(255,236,190,.22), inset -3px -3px 6px rgba(30,10,0,.4); }
+.kca-map .ring .pulse { transform-box: fill-box; transform-origin: center; animation: kca-ringp 2.4s ease-out infinite; }
+@keyframes kca-ringp { from { transform: scale(1); opacity: .9; } to { transform: scale(1.4); opacity: 0; } }
 .kca-map .route { stroke-dasharray: 3000; stroke-dashoffset: 3000; }
 .kca-map .cap { position: absolute; left: 0; right: 0; bottom: 3.5%; text-align: center; pointer-events: none; }
 .kca-map .cap::before, .kca-map .title::before { content: ''; position: absolute; left: 50%; top: 50%; width: 760px; height: 150%; transform: translate(-50%, -50%); z-index: -1;
@@ -347,21 +386,25 @@ const CSS = `
 .kca-map .title::before { width: 860px; height: 170%; } .kca-map .title .forge { height: 34px; }
 
 /* ---------- ranking (YOUR STRENGTH) */
-.kca-rank { background: radial-gradient(ellipse at 50% 30%, #1e1008, #070302 80%); display: grid; place-items: center; }
+.kca-rank { background: radial-gradient(ellipse at 50% 30%, #1e1008, #070302 80%); display: grid; place-items: center; grid-template-rows: 100%; grid-template-columns: 100%; } /* r6: explicit 100% track — a sheet taller than the viewport used to grow the auto track downward, so the --fit scale (about the centre) pushed the PERFECT! seal off-screen at 720p */
 .kca-rank .sheet { position: relative; width: 1180px; padding: 34px 50px 30px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 72px; transform: scale(var(--fit, 1)); }
 .kca-rank h2 { margin: 0 0 10px; text-align: center; } .kca-rank h2 .forge { height: 40px; }
-.kca-rank table { width: 100%; border-collapse: collapse; font-size: 15px; letter-spacing: .1em; color: #3a1e08; }
+.kca-rank table { width: 100%; border-collapse: collapse; font-size: 16.5px; letter-spacing: .1em; color: #3a1e08; }
 .kca-rank th { font-weight: 400; font-variant: small-caps; letter-spacing: .25em; font-size: 13px; color: #6a3c14; border-bottom: 2px solid #8a5a2a; padding: 4px 6px; text-align: right; }
-.kca-rank td { padding: 5px 6px; border-bottom: 1px solid rgba(120,70,30,.25); text-align: right; font-variant-numeric: tabular-nums; }
+.kca-rank td { padding: 8px 6px; border-bottom: 1px solid rgba(120,70,30,.25); text-align: right; font-variant-numeric: tabular-nums; }
 .kca-rank th:first-child, .kca-rank td:first-child { text-align: left; }
 .kca-rank td .sn { display: inline-block; width: 22px; margin-right: 8px; text-align: center; font-weight: 700; color: #8a2a10; border-right: 1px solid rgba(120,70,30,.35); }
 .kca-rank tr.tot td { border-top: 2px solid #8a5a2a; border-bottom: 0; font-weight: 700; }
-.kca-rank .strength { margin-top: 16px; display: flex; align-items: baseline; justify-content: center; gap: 16px; font-variant: small-caps; letter-spacing: .3em; color: #5a3010; }
+.kca-rank .strength { margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: #5a3010; } .kca-rank .strength .cap { font-variant: small-caps; letter-spacing: .5em; padding-left: .5em; font-size: 17px; }
 .kca-rank .strength .forge { height: 58px; }
-.kca-rank .formula { text-align: center; font-size: 12px; letter-spacing: .12em; color: #7a5028; font-style: italic; }
+.kca-rank .formula { text-align: center; font-size: 13.5px; letter-spacing: .08em; line-height: 1.5; color: #6a4420; font-style: italic; } .kca-rank .formula b { font-style: normal; font-weight: 700; color: #4a2808; }
+.kca-rank .kca-ladder td { padding: 11.5px 6px; font-size: 17.5px; }
+.kca-rank .verdict { margin-top: 18px; text-align: center; font-variant: small-caps; letter-spacing: .22em; font-size: 16px; color: #5a3010; } .kca-rank .verdict b { font-size: 22px; color: #8a2a10; letter-spacing: .12em; }
 .kca-ladder { position: relative; font-size: 14px; }
 .kca-ladder td { padding: 2px 8px; } .kca-ladder td.c { font-weight: 700; letter-spacing: .12em; text-align: left; width: 90px; } .kca-ladder td.t { text-align: left; font-style: italic; color: #5a3212; }
-.kca-ladder tr.me td { color: #7a0e04; background: linear-gradient(90deg, rgba(200,60,20,.2), transparent); }
+.kca-ladder tr.me td { color: #7a0e04; background: rgba(196,64,26,.20); box-shadow: inset 0 1px 0 rgba(150,40,14,.35), inset 0 -1px 0 rgba(150,40,14,.35); }
+.kca-ladder tr.me td.c { box-shadow: inset 4px 0 0 #a8321a, inset 0 1px 0 rgba(150,40,14,.35), inset 0 -1px 0 rgba(150,40,14,.35); }
+.kca-ladder tr.me td:last-child { box-shadow: inset -4px 0 0 rgba(168,50,26,.55), inset 0 1px 0 rgba(150,40,14,.35), inset 0 -1px 0 rgba(150,40,14,.35); }
 .kca-rank .cur { position: absolute; left: -54px; top: 20px; transition: top .7s ${EASE}; filter: drop-shadow(0 2px 2px rgba(60,20,0,.6)); }
 /* PERFECT! lives in its own reserved foot band (between two rules), never over the ledger */
 .kca-rank .foot.has-perfect { display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 124px; }
@@ -369,7 +412,7 @@ const CSS = `
 .kca-rank .perfect { flex: none; opacity: 0; transform: scale(2.4) rotate(-4deg); }
 .kca-rank .perfect.on { animation: kca-perfect .6s cubic-bezier(.3,1.5,.4,1) forwards; }
 @keyframes kca-perfect { to { opacity: 1; transform: rotate(-4deg) scale(1); } }
-.kca-rank .perfect .seal { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 34px 8px; border: 2px solid #8a2a10; border-radius: 6px;
+.kca-rank .perfect .seal { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 34px 12px; border: 2px solid #8a2a10; border-radius: 6px;
   background: radial-gradient(ellipse at 50% 40%, rgba(255,200,140,.35), rgba(140,40,10,.12) 70%); box-shadow: inset 0 0 0 3px rgba(240,220,180,.5), inset 0 0 0 4.5px #8a2a10; }
 .kca-rank .perfect .forge { height: 76px; filter: drop-shadow(0 4px 2px rgba(60,10,0,.55)); }
 .kca-rank .perfect small { font-size: 12px; letter-spacing: .3em; color: #7a1e08; font-variant: small-caps; font-style: italic; }
@@ -407,4 +450,5 @@ export function injectStyles() {
   s.id = 'kca-ui-styles';
   s.textContent = CSS;
   document.head.appendChild(s);
+  if (document.fonts && document.fonts.load) for (const w of [400, 500, 700]) document.fonts.load(`${w} 16px "EB Garamond"`).catch(() => {});
 }

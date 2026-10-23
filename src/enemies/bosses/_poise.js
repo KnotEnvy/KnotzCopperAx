@@ -40,7 +40,7 @@ const DEF = {
 };
 
 const merge = (c) => ({ ...DEF, ...c, add: { ...DEF.add, ...(c.add || {}) }, flinch: { ...DEF.flinch, ...(c.flinch || {}) }, stagger: { ...DEF.stagger, ...(c.stagger || {}) } });
-const FLOOR_STATES = ['knockdown', 'down', 'getup', 'thrown', 'grabbed'];
+const FLOOR_STATES = ['knockdown', 'down', 'getup', 'thrown', 'grabbed', 'unhorsed'];   // unhorsed: wyrm_rider.js knock-off
 
 function heroCount(game) { let n = 0; for (const h of game.world.query({ kind: 'hero' })) if (h.alive !== false && !h.removed) n++; return Math.max(1, n); }
 
@@ -230,7 +230,7 @@ function staggerState() {
         if (g.cameraRig && g.cameraRig.shake) g.cameraRig.shake(0.55);
         if (g.slowmo) g.slowmo(0.4, 0.45, { inTime: 0.03, out: 0.3 });
         const post = g.renderer && g.renderer.post;
-        if (post && post.pulse) post.pulse({ flash: 0.3, flashColor: '#ffe9b0', ca: 0.45, desat: 0, duration: 0.32 });
+        if (post && post.pulse) post.pulse({ flash: 0, ca: 0.008, desat: 0.25, duration: 0.32 });   // r10: ca ≤ 0.01, no flash (PostFX mixes flash in linear HDR before tonemap: 0.08 already hazes the whole frame)
         if (g.audio && g.audio.play) { g.audio.play('hit_ko', { volume: 0.9, pitch: 0.75 }); g.audio.play('land_heavy', { volume: 0.8, pitch: 0.8, delay: 0.05 }); }
       } catch (e) { reportError('boss.stagger', e); }
     },

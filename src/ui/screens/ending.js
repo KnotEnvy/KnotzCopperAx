@@ -7,7 +7,7 @@ import { forge } from '../lettering.js';
 import { h, CONFIRM } from '../widgets.js';
 
 const CSS = `
-.kca-screen-ending{position:absolute;inset:0;pointer-events:none;overflow:hidden;font-family:"Palatino Linotype","Book Antiqua",Georgia,serif;color:#f2e2c0}
+.kca-screen-ending{position:absolute;inset:0;pointer-events:none;overflow:hidden;font-family:"EB Garamond","Palatino Linotype","Book Antiqua",Georgia,serif;color:#f2e2c0}
 .kca-end .bar{position:absolute;left:0;right:0;height:0;background:#000;transition:height 1.2s cubic-bezier(.4,0,.2,1);z-index:3}
 .kca-end .bar.t{top:0}.kca-end .bar.b{bottom:0}
 .kca-end.bars .bar{height:10.5%}

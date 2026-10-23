@@ -1,10 +1,11 @@
 // Iron Chancellor Varkhul brain (bosses agent; attached by types/boss_varkhul.js).
 //   close (|dx| < 2.5): flail sweep (wide depth) / windmill spin (when crowded by 2 heroes)
-//   mid   (2.5 – 4.3) : overhead flail smash (reach 3 m + shock)
+//   mid   (2.1 – 4.3) : overhead flail smash (reach 3 m + shock)
 //   lieutenant       : 'rally' calls a Hollow Knight (≤ 85 % HP, none of his knights alive, 35 s cooldown)
 //   phase 2 (60 %)   : callWall() — 2 knights march in as a shield wall in front of him; while they stand he hangs
 //                      back behind them and smashes over their heads (wall mode).
 import { clampZ } from '../_kit.js';
+import { clamp } from '../../core/math.js';
 import { reportError } from '../../core/log.js';
 
 export default {
@@ -34,7 +35,8 @@ export default {
         const side = asWall ? (b.facing > 0 ? 'left' : 'right') : (i % 2 ? 'left' : 'right');
         const vis = game.cameraRig && game.cameraRig.visibleRange ? game.cameraRig.visibleRange(z) : { xMin: b.pos.x - 9, xMax: b.pos.x + 9 };
         const x = side === 'left' ? vis.xMin - 1.4 : vis.xMax + 1.4;
-        const enterX = asWall ? b.pos.x + b.facing * (1.9 + (i % 2) * 0.4) : (side === 'left' ? vis.xMin + 2.5 : vis.xMax - 2.5);
+        // Lieutenants and shield-wall knights both form up near Varkhul so they don't drag heroes to the arena edge
+        const enterX = clamp(b.pos.x + b.facing * (asWall ? 1.9 + (i % 2) * 0.4 : 2.1), vis.xMin + 2.6, vis.xMax - 2.6);
         const p = mod.spawnEnemy(game, 'knight', { x, z, tier, facing: side === 'left' ? 1 : -1, enterFrom: { x: enterX, z, run: true }, summoned: true, hp: hp * (b.heroes().length > 1 ? 1.4 : 1) });
         game.track(p);
         p.then((e) => { if (!e) return; e.damageMul = (e.damageMul || 1) * 0.7; b.addMinion(e); if (asWall) wall.add(e); });
@@ -72,11 +74,14 @@ export default {
             return;
           }
         }
-        // Positioning: behind the shield wall at smash range, else close to flail range.
-        const side = Math.sign(b.pos.x - t.pos.x) || 1;
-        const want = busy ? 4.2 : walling ? 3.4 : (cool.flail_smash <= 0 ? 3.1 : 2.0);
-        const gx = t.pos.x + side * want, gz = clampZ(game, t.pos.z, 0.3);
-        if (Math.hypot(gx - b.pos.x, gz - b.pos.z) > 0.35) b.moveTo(gx, gz, adx > 6 ? 1.3 : 0.9);
+        // Positioning: behind the shield wall at smash range, else close to flail range; never back into the arena edge.
+        const lk = game.cameraRig && game.cameraRig.lock;
+        const mid = lk ? (lk.xMin + lk.xMax) / 2 : (b.homeX ?? b.pos.x);
+        let side = Math.sign(b.pos.x - t.pos.x) || 1;
+        const want = busy ? 2.9 : walling ? 2.7 : (cool.flail_smash <= 0 ? 2.6 : 1.9);
+        if (Math.abs(t.pos.x + side * want - mid) > 3.8 && Math.abs(t.pos.x - side * want - mid) < Math.abs(t.pos.x + side * want - mid)) side = -side;
+        const gx = clamp(t.pos.x + side * want, mid - 4.0, mid + 4.0), gz = clampZ(game, t.pos.z, 0.3);
+        if (Math.hypot(gx - b.pos.x, gz - b.pos.z) > 0.35) b.moveTo(gx, gz, adx > 4.5 ? 1.35 : 0.95);
         else { b.stopMoving(); b.faceToward(t); }
       },
       dispose() {},

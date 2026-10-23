@@ -1,12 +1,12 @@
 {
   "asset": "weapon_dusk",
-  "device": "OPTIX",
+  "device": "CUDA",
   "res": 1024,
   "parts": {
     "blade_lo": 310,
     "hilt_lo": 1700
   },
-  "uv_fill": 0.26399920548514344,
+  "uv_fill": 0.26400057376089603,
   "tris": 2010,
   "nodes": {
     "grip_main": [
@@ -20,6 +20,6 @@
       0.7960000038146973
     ]
   },
-  "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\weapon_dusk.glb",
-  "seconds": 299.660742521286
+  "glb": "/home/knotz2/code/KnotzCopperAx/public/assets/models/weapon_dusk.glb",
+  "seconds": 27.559789180755615
 }

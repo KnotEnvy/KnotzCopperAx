@@ -93,7 +93,8 @@ s5Wet = inSlab > 0.5 ? 1.0 - dust * 0.6 : 0.15;
 // border setts: irregular — per-sett polish (some glassy like the slabs, most matte) under patchy grime, so the border
 // band melts into the slabs in places instead of drawing an even dark grid line around every slab
 float settPol = smoothstep(0.35, 0.95, s5h(sid + 7.1)) * (1.0 - smoothstep(0.3, 0.7, dust));
-s5Mirror = inSlab > 0.5 ? (0.9 - dust * 0.7 - chip * 0.6) * (1.0 - seam) : settPol * 0.55 * (1.0 - seam);
+// Dust + chips can exceed the polish budget; keep mirror weights nonnegative (pow(0, negative) is undefined).
+s5Mirror = inSlab > 0.5 ? max(0.9 - dust * 0.7 - chip * 0.6, 0.0) * (1.0 - seam) : settPol * 0.55 * (1.0 - seam);
 roughnessFactor = inSlab > 0.5 ? mix(0.06, 0.5, dust) + chip * 0.3  : 0.88;
 // perf-1650 look fix: every slab's bevel (normals tilted toward the seam) mirrored the green witchfire into a thin
 // bright line and the rough sett border caught a broad sheen → the floor read as a neon grid. Bevels keep a quarter of

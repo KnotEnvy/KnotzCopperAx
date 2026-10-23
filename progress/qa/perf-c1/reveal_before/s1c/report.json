@@ -1,0 +1,70 @@
+{
+  "url": "http://127.0.0.1:5190/?mode=title",
+  "outDir": "/home/knotz2/code/KnotzCopperAx/progress/qa/perf-c1/reveal_before/s1c",
+  "size": [
+    1600,
+    900
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "warnings": [
+    "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.",
+    "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+  ],
+  "files": [],
+  "info": {
+    "ready": true,
+    "mode": "title",
+    "fps": 43,
+    "drawCalls": 131,
+    "triangles": 549302,
+    "geometries": 119,
+    "textures": 135,
+    "programs": 86,
+    "actors": 10,
+    "enemies": 1,
+    "heroes": [
+      {
+        "id": 15,
+        "hero": "brann",
+        "hp": 46,
+        "maxHp": 48,
+        "x": 1.78,
+        "z": 0.31,
+        "y": 0,
+        "state": "land",
+        "pots": 0,
+        "tier": 0,
+        "player": 1
+      }
+    ],
+    "tick": 1127,
+    "time": 18.783,
+    "timeScale": 0.8752499999999794,
+    "stage": {
+      "id": "stage1",
+      "screen": 0,
+      "wave": 1,
+      "phase": "fight",
+      "screens": 3
+    },
+    "flow": "stage",
+    "session": [
+      {
+        "player": 1,
+        "hero": "brann",
+        "lives": 3,
+        "continues": 3,
+        "score": 627,
+        "bot": true,
+        "out": false,
+        "continue": null
+      }
+    ],
+    "quality": "high",
+    "errors": []
+  },
+  "ok": true,
+  "gpu": "ANGLE (Microsoft Corporation, D3D12 (NVIDIA GeForce RTX 5070), OpenGL 4.6)",
+  "seconds": 74.271
+}

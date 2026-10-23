@@ -1,0 +1,27 @@
+You are the Stages & World Look team (GPT-6 Astra, high) on KnotzCopperAx. Item: lookdev-stage1 (Ashen Wilds), iter 9.
+Read /home/knotz2/code/KnotzCopperAx/docs/notes/_wave-C2.md FIRST (shared brief, hard resource rules, reference-image
+rules, final JSON format) and follow it exactly. Then read docs/refs/README.md and LOOK at every reference image listed
+below before you plan. The previous critic board's verdicts are in progress/items/<item>.json ("gap") and the latest
+section of docs/notes/<item>.md; the board evidence is under progress/qa/board-c1/<item>-r<N>/ (seat-*.json).
+The board judges you blind from the game camera first, then close-ups; PASS needs 2 of 3 seats ≥ 8 + blind parity
+with shipped games. Plateaued approaches must change — don't polish what the board already called a dead end.
+
+Board C1 r8 (7.08): lane lit, recession fixed. C2 asks: Blender-built burnt hut roofs (thickness, layered thatch, torn ember
+rim, rafters on the pitch), sculpted stones, richer/varied floor dressing and composition, softer light shafts; flames from
+the shared fire library (being built this round by Magic & VFX — use its API from _coord-C2.md when it lands; until then
+keep the current fire).
+References (look first):
+  docs/refs/c2/world/burnt_hut.png — THE roof target: thick clumped layered thatch, large burnt-through holes with charred
+       black edges and a thin glowing ember rim, exposed charred rafters on the pitch, smoke-stained wattle-and-daub wall,
+       stone foundation, broken door, smoke.
+  docs/refs/c2/world/ashen_wilds.png — mood/dressing/composition target at blood-red dusk: burnt huts, broken palisade,
+       carts, barrels, rocks with moss, grass clumps, crows, gallows lantern, tattered banner, burning keep on a hill,
+       volumetric haze and soft shafts, a readable walkable path.
+Build the huts and stones in Blender (2 shared slots, shared with 4 other art builders — iterate fast, ONE release), bake
+textures, keep draw calls/tris within the stage-1 budget (perfbench before/after, ≈1650 Ti column; stage-1 cast overdraw
+is on the perf watch list). Verify in real stage mode at game camera (all screens) + a close cam still.
+Owned: src/levels/stages/stage1*, env Blender scripts for stage 1, src/render only via the usual shared-file protocol.
+progress: --item lookdev-stage1 --status building --iter 9 → critic at the end.
+
+Write a "## Wave C2 r1" section in docs/notes/<item>.md (checkpoint after each milestone). Post READY/DONE in docs/notes/_coord-C2.md.
+Do not commit. Kill every process you started. End with the single fenced json block from the shared brief (include refs_used / refs_wanted).

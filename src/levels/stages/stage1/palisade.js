@@ -14,7 +14,8 @@ export function buildPalisade(ctx, mats, fx, lightSpots) {
     const y0 = terrainH(x, z) - 0.3;
     const lx = (rng.next() - 0.5) * 0.08 + (o.lean || 0), lz = (rng.next() - 0.5) * 0.06;
     const top = V3(x + lx * h, y0 + h, z + lz * h);
-    const broken = o.broken ?? rng.next() < 0.1;
+    const broken = o.broken ?? (rng.next() < 0.1 || Math.sin(x * 1.4) + Math.sin(x * .6) > .9);
+    if (broken) top.y -= h * (.12 + .2 * Math.abs(Math.sin(x * 1.7)));
     const charTop = o.char ?? (0.25 + rng.next() * 0.35);
     wood.push(timber(V3(x, y0, z), top, {
       r, r2: r * 0.9, rng, sides: 6, seg: 3, bow: 0.012, jitter: 0.14,

@@ -41,7 +41,7 @@
 //   director.requestRetreat(e, t, ticks) → bool · director.group(name) → shared object
 // Events: 'ai:react' { actor, order: 'dodge'|'brace', from }
 import { EV } from '../core/EventBus.js';
-import { viewRange } from './_kit.js';
+import { viewRange, offFrame } from './_kit.js';
 
 export const DIFFICULTY = {
   easy: { tokens: 1, tokenHold: 130, reaction: 1.35, aggro: 0.8, stunLimit: 14, dodge: 0.25, brace: 0.35, strikeGap: 130, pressureToken: false, threatCap: 2, eliteCap: 1, dmgPerMin: 42 },
@@ -63,7 +63,12 @@ const XSEP = 0.95;  // m: screen-x lane, two visible foes want at least this muc
 const ZVIS = 2.5;   // m: depth window inside which two bodies overlap on screen (side camera). r8: was 3.4; rows sit ≥ 2.5 m apart, bodies on different rows are separate silhouettes
 const HCOL = 0.75;  // m: a hero's own screen column, waiting / walking foes keep out of it
 const VIEWPAD = 1.5; // m: r6, waiting goals stay this far inside the frame edge (was 2.0: packed the outer lanes together)
-const WAITX = 2.0;  // m: r6, waiting foes stand at least this far (screen x) from any hero: the strike columns at ~1.1 m stay clear
+const WAITX = 3.2;  // m: waiting foes stand at least this far (screen x) from any hero. r6: 2.0 (strike columns at ~1.1 m clear); c1r10: 3.2 — struck foes reel to ~1.5–2.2 m and fused with waiters at 2.0 (A/B: 2.0 / 2.6 / 3.2 / 3.6 → 6.9 / 6.2 / 5.0 / 8.4 % co-op contact pairs)
+const EDGE_IN = 1.0;  // m: c1r10, a waiter's feet stay at least this far inside the frame edge (one body width: never half clipped)
+const WAITX_SOLO = 2.4; // m: c1r10, solo stand-off (one hero: 3.2 parked the crowd at the frame edge on one side)
+const DZ_SEP = 2.2;  // m: c1r10, bodies this far apart in depth read as separate on screen (feet ≥ ~60 px apart): they may share a screen column
+const BOX_X = 4.3, BOX_Z = 2.1; // m: c1r10, a hero's contact box (what the player reads as 'his fight'): every body inside it gets its own screen column
+const FREE_R = 0.9;   // m: c1r10, screen half-width a standing body blocks for a waiter's walk / stand (pairs < 0.8 m read as one blob)
 const ENTRY_GAP = 1.1; // m: r5b, distinct arrival x between entering foes and every other visible body
 const SLIDE_MODES = ['circle', 'retreat', 'keep']; // r5b: brain modes that may be slid sideways out of a shared screen column
 const NOPUSH = ['thrown', 'grabbed', 'clinch', 'bones', 'rise', 'dead'];
@@ -130,7 +135,12 @@ export class CrowdDirector {
     this.scope.on('ai:telegraph', () => this.stats.telegraphs++);
   }
 
-  reset() { if (this._rowSt) this._rowSt.clear(); this._lastGo.clear(); this._want.clear(); this._reserve.clear(); this._heat.clear(); this._pressure.clear(); this.groups.clear(); this.retreats.clear(); this.flying.length = 0; }
+  reset() { if (this._rowSt) this._rowSt.clear(); this._free = null; this._lastGo.clear(); this._want.clear(); this._reserve.clear(); this._heat.clear(); this._pressure.clear(); this.groups.clear(); this.retreats.clear(); this.flying.length = 0; }
+
+  /** c1r10 waiting stand-off (screen x from a hero): co-op WAITX; solo waitXSolo (one fight: the crowd waits closer). */
+  wx() { return this.waitX ?? ((this._nh || 1) > 1 || this.v9Pack ? WAITX : this.waitXSolo ?? WAITX_SOLO); }
+  /** c1r10 may a waiter go round its hero (depth detour behind / in front of the fight) to balance the sides? solo only by default. */
+  round() { return this.roundOk ?? ((this._nh || 1) === 1 && !this.v9Pack && !this.noRoundSolo); }
 
   heroes() { return this.game.world.query({ kind: 'hero' }).filter((h) => h.alive && !(h.fsm && h.fsm.is('dead'))); }
   engaged() { return this.game.world.query({ team: 'enemies' }).filter((e) => e.alive && e.brain && !(e.def && e.def.passive) && e.kind !== 'boss'); }
@@ -241,6 +251,7 @@ export class CrowdDirector {
    *  edge). Rows are absolute z (they don't follow every hero step) slewed 0.4 m per assign when the layout changes.
    *  → { m: 0, a: dz, b: dz, az, bz }: dz relative to the hero (what slots store), az / bz the absolute row z. */
   rows(h) {
+    if (!this.rowsV8 && !this.noRows) return this.freeRows(h);
     const band = this.game.world.band || { zMin: -3, zMax: 3 };
     const lo = band.zMin + 0.25, hi = band.zMax - 0.25, z = Math.max(lo, Math.min(hi, h.pos.z));
     const up = hi - z, dn = z - lo, T = this.rowMin ?? 1.0;
@@ -264,6 +275,54 @@ export class CrowdDirector {
     return { m: 0, a: st.a - h.pos.z, b: st.b - h.pos.z, az: st.a, bz: st.b };
   }
 
+  /** c1r9 SHARED FREE ROWS (replaces the per-hero layout above; director.rowsV8 = true restores it). The two waiting
+   *  rows are the depths farthest from EVERY hero's strike row (max-min over the walkable band, 0.1 m grid): one hero at
+   *  mid-band → both band edges (as r8); a hero off-centre → the far edge + half-way (three bands ≥ 1.6 m apart instead
+   *  of a row 1 m from the hero that smears into its band); co-op → rows clear of BOTH heroes' strike rows (critic r8:
+   *  each hero's waiting row landed ~1 m from the other hero's row, the whole co-op crowd read as one band). A second
+   *  row that can't clear every hero row by ROWMIN goes to a band edge (an edge row never bridges two bands). Rows are
+   *  absolute z shared by all heroes, kept stable (0.3 m preference for the current rows) and slewed 0.4 m per assign. */
+  freeRows(h) {
+    const g = this.game;
+    let st = this._free;
+    if (!st || st.tick !== g.tick) {
+      const band = g.world.band || { zMin: -3, zMax: 3 };
+      const lo = band.zMin + 0.25, hi = band.zMax - 0.25, ROWMIN = this.rowMinFree ?? 1.6;
+      const O = this.heroes().map((o) => Math.max(lo, Math.min(hi, o.pos.z)));
+      const prev = st && st.init ? st : null;
+      const dist = (z, extra) => { let d = Infinity; for (const o of O) d = Math.min(d, Math.abs(z - o)); for (const o of extra) d = Math.min(d, Math.abs(z - o)); return d; };
+      const pick = (extra) => {
+        let best = lo, bs = -Infinity;
+        for (let z = lo; z <= hi + 1e-6; z += 0.1) {
+          const sc = dist(z, extra) + (prev && (Math.abs(z - prev.a) < 0.35 || Math.abs(z - prev.b) < 0.35) ? 0.3 : 0);
+          if (sc > bs) { bs = sc; best = z; }
+        }
+        return best;
+      };
+      let p1 = pick([]);
+      // no depth clears every hero row by ROWMIN (co-op heroes spanning the band): a row between them would bridge the
+      // two hero bands into one smear → both rows go to the band edges (an edge row at worst merges with one band)
+      if (!this.noEdgeFallback && dist(p1, []) < ROWMIN) p1 = Math.abs(lo - (O.reduce((x, y) => x + y, 0) / O.length)) > Math.abs(hi - (O.reduce((x, y) => x + y, 0) / O.length)) ? lo : hi;
+      let p2 = pick([p1]);
+      if (dist(p2, [p1]) < ROWMIN) p2 = Math.abs(lo - p1) > Math.abs(hi - p1) ? lo : hi;
+      // keep row identities (a stays a): the pairing nearest the current rows
+      let a = Math.max(p1, p2), b = Math.min(p1, p2);
+      // stability: every row move walks the waiters on it across the fight (co-op spacing: walkers through other bodies'
+      // columns). Keep the current target rows while they still clear the heroes nearly as well as the new picks.
+      if (prev && !this.noRowKeep) {
+        const cl = (x, y) => Math.min(dist(x, [y]), dist(y, [x]));
+        if (cl(prev.ta, prev.tb) >= Math.min(ROWMIN, cl(a, b)) - (this.rowKeep ?? 0.6) && dist(prev.ta, []) >= 0.9 && dist(prev.tb, []) >= 0.9) { a = prev.ta; b = prev.tb; }
+        else this.stats.rowMoves = (this.stats.rowMoves || 0) + 1;
+      }
+      if (prev && Math.abs(b - prev.a) + Math.abs(a - prev.b) < Math.abs(a - prev.a) + Math.abs(b - prev.b)) { const t = a; a = b; b = t; }
+      if (!prev) st = this._free = { a, b, init: true };
+      else { st.a += Math.max(-0.4, Math.min(0.4, a - st.a)); st.b += Math.max(-0.4, Math.min(0.4, b - st.b)); }
+      st.tick = g.tick; st.ta = a; st.tb = b;
+    }
+    (this._rowSt = this._rowSt || new Map()).set(h.id, { mode: 'free', a: st.a, b: st.b, tick: g.tick });
+    return { m: 0, a: st.a - h.pos.z, b: st.b - h.pos.z, az: st.a, bz: st.b };
+  }
+
   requestRetreat(e, t, ticks = 90) {
     if (!t) return false;
     const r = this.retreats.get(t.id);
@@ -278,6 +337,7 @@ export class CrowdDirector {
     for (const [k, v] of this._heat) { const n = v * hd; if (n < 0.2) this._heat.delete(k); else this._heat.set(k, n); }
     for (const [k, v] of this._pressure) { const n = v * 0.985; if (n < 0.5) this._pressure.delete(k); else this._pressure.set(k, n); }
     if (g.tick % 15 === 0) this.assign();
+    else if (g.tick % 5 === 0 && !this.v9Pack) this.lanes(); // c1r10: waiting spots follow the moving heroes
     this.separate();
     if (g.tick % 60 === 0) for (const id of this._want.keys()) { const o = g.world.byId.get(id); if (!o || !o.alive || o.removed) this._want.delete(id); }
     this.reactToThrows();
@@ -344,6 +404,44 @@ export class CrowdDirector {
     return d > 1 ? c.position.x + (x - c.position.x) * cz / d : x;
   }
 
+  /** c1r10 SCREEN-FREE WAIT SPOT for waiter e heading to (gx, gz) around hero t. In screen x (sx, any depth: under this
+   *  camera a foe 2–3 m deeper still overlaps the nearer one's torso) every other standing body keeps ±FREE_R clear and
+   *  every hero ±waitX (its strike column + the lane its struck foes reel into). The waiter never passes its nearest
+   *  neighbour on either side: it walks toward its goal only inside the gap between them, steps back out when a neighbour
+   *  closes in (a foe knocked back toward it, a hero walking up), and splits the difference when the gap is too tight.
+   *  A reeling body counts where it will slide in the next ~0.3 s. → { x (world, at depth gz), esc (stepping clear) } */
+  freeSpot(e, gx, gz, t) {
+    const R = this.freeR ?? FREE_R, W = this.wx(), DZS = this.dzSep ?? DZ_SEP;
+    const me = this.sx(e.pos.x, e.pos.z), goal = this.sx(gx, gz);
+    const z0 = Math.min(e.pos.z, gz), z1 = Math.max(e.pos.z, gz), zd = (z) => (z < z0 ? z0 - z : z > z1 ? z - z1 : 0);
+    const boxes = this.heroes().filter((h) => [[e.pos.x, e.pos.z], [gx, gz]].some(([x, z]) => Math.abs(x - h.pos.x) < BOX_X && Math.abs(z - h.pos.z) < BOX_Z));
+    const shared = (x, z) => boxes.some((h) => Math.abs(x - h.pos.x) < BOX_X && Math.abs(z - h.pos.z) < BOX_Z);
+    // two levels: body spacing (hard) and the heroes' bands (applied only where they fit inside the body gap — a waiter
+    // squeezed between a hero walking up and its neighbour holds its body gap instead of pushing the whole row)
+    const B = [-Infinity, Infinity], H = [-Infinity, Infinity];
+    const add = (o, s0, s1, r, L) => {
+      const left = Math.abs(s0 - me) > 0.04 ? s0 < me : o.pos.x < e.pos.x || (o.pos.x === e.pos.x && o.id < e.id);
+      if (left) L[0] = Math.max(L[0], Math.max(s0, s1) + r); else L[1] = Math.min(L[1], Math.min(s0, s1) - r);
+    };
+    for (const o of this.game.world.query({ team: 'enemies' })) {
+      if (o === e || o.removed || !o.alive || o.kind === 'boss' || o.pos.y > 1.2 || (o.fsm && o.fsm.is('dead', 'thrown', 'grabbed', 'clinch', 'bones'))) continue;
+      if (o.fsm && o.fsm.is('enter') && offFrame(this.game, o, 0)) continue;
+      const oh = o.aiTarget || o.target, oz2 = oh && oh.kind === 'hero' && Math.abs(oh.pos.x - o.pos.x) < 4.5 ? oh.pos.z : o.pos.z;
+      if (zd(o.pos.z) >= DZS && zd(oz2) >= DZS && !shared(o.pos.x, o.pos.z)) continue; // c1r10: a body this far in depth from every depth e passes on its way (and from its hero's fight) is a separate silhouette
+      const s0 = this.sx(o.pos.x, o.pos.z);
+      const la = o.fsm && o.fsm.is('knockdown') ? this.downLook ?? 0.9 : 0.3, s1 = o.fsm && o.fsm.is('hitstun', 'knockdown') && o.vel ? this.sx(o.pos.x + (o.vel.x || 0) * la, o.pos.z + (o.vel.z || 0) * la) : s0;
+      add(o, s0, s1, R + (o.fsm && o.fsm.is('down', 'knockdown', 'getup') ? this.downPad ?? 0.8 : 0), B);
+    }
+    for (const h of this.heroes()) { if (zd(h.pos.z) >= DZS) continue; const s0 = this.sx(h.pos.x, h.pos.z); add(h, s0, s0, W, H); }
+    let a = B[0], b = B[1];
+    if (a <= b) { const a2 = Math.max(a, H[0]), b2 = Math.min(b, H[1]); if (a2 <= b2) { a = a2; b = b2; } else if (H[0] > a && H[0] <= b) a = b; else if (H[1] < b && H[1] >= a) b = a; }
+    const s = a <= b ? Math.max(a, Math.min(b, goal)) : (a + b) / 2;
+    const esc = me < a - 0.02 || me > b + 0.02;
+    if (this.debugCells) e.aiCell = [a, b, me, goal, s, B[0], B[1], H[0], H[1]]; // probe (director.debugCells)
+    if (esc) this.stats.freeEsc = (this.stats.freeEsc || 0) + 1; else if (Math.abs(s - goal) > 0.05) this.stats.freeClamp = (this.stats.freeClamp || 0) + 1;
+    return { x: this.unsx(s, gz), esc };
+  }
+
   /** r6: inverse of sx — the world x at depth z that lands on screen x s. */
   unsx(s, z) {
     const c = this.game.cameraRig && this.game.cameraRig.camera;
@@ -372,10 +470,12 @@ export class CrowdDirector {
     // Keep the goal out of every hero's own column (a body straight behind / in front of the hero hides both).
     for (const h of this.heroes()) {
       const hx = this.sx(gx + sx, gz) - this.sx(h.pos.x, h.pos.z);
-      const hc = waiting ? this.waitX ?? WAITX : HCOL; // r6: a waiting foe keeps out of the attackers' strike columns too
+      const hc = waiting ? this.wx() : HCOL; // r6: a waiting foe keeps out of the attackers' strike columns too
       if (Math.abs(hx) < hc && Math.abs(gz - h.pos.z) < ZVIS) sx += (Math.sign(hx) || Math.sign(e.pos.x - h.pos.x) || 1) * (hc - Math.abs(hx));
     }
-    return { x: gx + sx, z: gz + sz * 1.2 };
+    // c1r9: a waiting foe keeps to its depth row (row discipline: waiters stood ~1 m off their rows, the bands smeared);
+    // ally avoidance acts mostly in x for it, the lane pass already spaced the waiting goals
+    return { x: gx + sx, z: gz + sz * (waiting && !this.v8Steer ? this.waitSz ?? 0.35 : 1.2) };
   }
 
   /** Front row first (r5): a waiting ally nearer the hero on e's flank at another depth is about to attack, so e (which
@@ -657,6 +757,26 @@ export class CrowdDirector {
       if (s === own && !(o.fsm && o.fsm.is('attack')) && (ox > ex || (Math.abs(ox - ex) < 0.05 && o.id > e.id))) continue;
       busy[s]++; far[s] = Math.max(far[s], ox);
     }
+    // c1r10: a foe the hero is hitting right now (reeling / blocking next to him, token or not) owns that flank too —
+    // a second attacker walking up behind it in depth stood in its screen column (critic r9: three bodies on one hero)
+    if (!this.v9Side) for (const o of this.game.world.query({ team: 'enemies' })) {
+      if (o === e || o.removed || !o.alive || o.kind === 'boss' || !(o.fsm && o.fsm.is('hitstun', 'knockdown', 'block'))) continue;
+      const ox = Math.abs(o.pos.x - t.pos.x), s = Math.sign(o.pos.x - t.pos.x) || 1;
+      if (ox > 2.4 || Math.abs(o.pos.z - t.pos.z) > 1.8 || (s === own && ox > ex)) continue;
+      busy[s]++; far[s] = Math.max(far[s], ox); this.stats.reelBusy = (this.stats.reelBusy || 0) + 1;
+    }
+    // c1r10 FRAME ROOM: a hero pinned near the frame edge (co-op: the camera frames both heroes, so each often stands
+    // ~1 m from an edge) can't be fought from the outer side — that attacker stood half clipped by the frame and its
+    // whole fight piled there while the middle of the screen stayed empty. The strike spot must be ≥ EDGE_IN inside the
+    // frame; if it isn't, the attacker goes round (depth detour) to the inner flank, or waits for it.
+    if (!this.v9Side) {
+      const vr = viewRange(this.game, t.pos.z), ins = (sd) => { const x = t.pos.x + sd * 1.1; return x > vr.xMin + EDGE_IN && x < vr.xMax - EDGE_IN; };
+      if (!ins(own)) {
+        this.stats.sideRoom = (this.stats.sideRoom || 0) + 1;
+        if (!busy[-own] && ins(-own)) return { side: -own, dz: 0 };
+        return { side: own, dz: 0, yield: true };
+      }
+    }
     if (!busy[own]) return { side: own, dz: 0 };
     // Co-op (r5): the space round each hero is shared with the other hero's crowd, and a flanking run crosses one
     // hero's screen column and often the other's too, so with 2+ heroes a foe never crosses: it yields its turn.
@@ -712,6 +832,7 @@ export class CrowdDirector {
     }
     // Slots: token holders first, then nearest; cost = distance to the slot point + a crossing penalty.
     const tk = this.ai.tokens;
+    const rowZs = []; // c1r9: absolute z of every waiter's row assigned so far this pass, across BOTH heroes in co-op
     for (const [hid, list] of by) {
       const h = g.world.byId.get(hid);
       list.sort((a, b) => ((tk && tk.has(b)) - (tk && tk.has(a))) || dist(a, h) - dist(b, h));
@@ -731,7 +852,7 @@ export class CrowdDirector {
           // 2nd token holder: forced to the opposite side of the 1st (both flanks attack; one swing can't sweep both).
           if (holder && holders === 1 && side[s.side] > 0) return;
           const px = h.pos.x + s.side * sp * s.ring, pz = s.row === 'm' ? h.pos.z : R[s.row + 'z'];
-          const cross = !holder && Math.sign(e.pos.x - h.pos.x) !== s.side && Math.abs(e.pos.x - h.pos.x) > 0.6 ? (this.crossCost ?? 2.2) : 0; // r6 A/B: 5 (fewer side swaps) measured worse, packing goes infeasible
+          const cross = !holder && Math.sign(e.pos.x - h.pos.x) !== s.side && Math.abs(e.pos.x - h.pos.x) > 0.6 ? (this.crossCost ?? (this.v9Cross ? 2.2 : this.round() ? 3.5 : 9)) : 0; // r6 A/B: 5 (fewer side swaps) measured worse, packing goes infeasible
           const vr = viewRange(g, pz), off = px < vr.xMin + 2.0 || px > vr.xMax - 2.0 ? 8 : 0; // never park off-frame
           // Waiting foes balance the flanks too (a crowd on one side only reads as a queue).
           const bal = holder ? 0 : side[s.side] * 1.3;
@@ -739,9 +860,14 @@ export class CrowdDirector {
           const betw = !holder && hs.some((o) => o !== h && Math.sign(o.pos.x - h.pos.x) === s.side && Math.abs(o.pos.x - h.pos.x) < 7) ? 2.5 : 0;
           // r8: waiters spread over the depth rows (a crowd sharing one row is the conga line), the hero's row is for strikers
           // r8 stickiness: a waiter keeps its row (each row change is a 2–4 m walk across the fight)
-          const rowBal = holder ? 0 : rowN[s.row] * (this.rowBal ?? 1.7) + (s.row === 'm' ? this.rowMid ?? 2.5 : 0) + (prevRow && prevRow !== s.row ? this.rowStick ?? 1.8 : 0);
+          // c1r9 co-op: the balance counts waiters of EVERY hero standing near that row's depth (critic r8: each hero's
+          // lone waiter picked the same front row → the whole co-op crowd on one band)
+          const nRow = this.noGlobalRows ? rowN[s.row] : rowZs.reduce((n, z) => n + (Math.abs(z - pz) < 1.2), 0);
+          const rowBal = holder ? 0 : nRow * (this.rowBal ?? 1.7) + (s.row === 'm' ? this.rowMid ?? 2.5 : 0) + (prevRow && prevRow !== s.row ? this.rowStick ?? 1.8 : 0);
           const twin = !holder && (cells.get(s.side + '|' + s.row) || '').includes(look(e) + ';') ? this.twinCost ?? 2.2 : 0;
-          const c = Math.hypot(px - e.pos.x, (pz - e.pos.z) * 1.3) + cross + off + bal + betw + rowBal + twin + i * 0.25;
+          // c1r9: a waiter's walk to another depth row is weighted less (×rowZW) than a holder's (×1.3): at 1.3 a free
+          // row 4 m away cost ~5 m vs a row-balance of 1.7, so every waiter piled onto the rows nearest the heroes
+          const c = Math.hypot(px - e.pos.x, (pz - e.pos.z) * (holder ? 1.3 : this.rowZW ?? (this.v8Kit ? 1.3 : 0.6))) + cross + off + bal + betw + rowBal + twin + i * 0.25;
           costs[i] = c;
           if (c < bc) { bc = c; best = i; }
         });
@@ -752,9 +878,9 @@ export class CrowdDirector {
         if (best < 0) best = 0;
         used.add(best);
         side[SLOTS[best].side]++;
-        if (holder) holders++; else rowN[SLOTS[best].row]++;
+        if (holder) holders++; else { rowN[SLOTS[best].row]++; rowZs.push(SLOTS[best].row === 'm' ? h.pos.z : R[SLOTS[best].row + 'z']); }
         { const ck = SLOTS[best].side + '|' + SLOTS[best].row; cells.set(ck, (cells.get(ck) || '') + look(e) + ';'); }
-        e.aiSlot = { ...SLOTS[best], dz: R[SLOTS[best].row], z: SLOTS[best].row === 'm' ? undefined : R[SLOTS[best].row + 'z'], i: best };
+        e.aiSlot = { ...SLOTS[best], dz: R[SLOTS[best].row], z: SLOTS[best].row === 'm' ? undefined : R[SLOTS[best].row + 'z'], i: best, src: 'slot' };
       }
       // r5 screen-x lanes: turn the chosen slots into concrete x distances per flank, innermost ring first, each at
       // least XSEP+0.05 outside the previous one whatever the foe types' own spacing (knight 2.6 vs grunt 2.2 used
@@ -771,6 +897,99 @@ export class CrowdDirector {
         }
       }
     }
+    this.lanes(es, hs);
+  }
+
+  /** c1r10 SCREEN SLOT RESERVATION (replaces the r5–c1r9 waiting-lane packing; director.v9Pack = true restores it).
+   *  Critic r9: foes fused on 11–14 % of co-op contact frames although no two stood closer than 1 m in the world — they
+   *  lined up along the camera's view ray. Everything here is in perspective-true screen x (sx), at every depth:
+   *   - reserved columns: each hero ±waitX (its strike columns + the lane its struck foes reel into), every busy body
+   *     (attacker, swinger, reeling foe — where it will slide in ~0.35 s —, downed foe) ±FREE_R;
+   *   - the free gaps between them, clipped ≥ EDGE_IN inside the frame, are where waiters stand. A waiter stays in the gap
+   *     it stands in (moving to another gap = walking through a body); one standing inside a reserved column goes to the
+   *     gap on its own side of that hero (never through him) or the nearer edge of a body's column;
+   *   - in each gap the waiters keep their screen order and are packed ≥ GAP apart as near their slot (ring / row) goals
+   *     as fits; a gap with no room in the frame (a hero at the frame edge) hands its waiters to the next gap inward.
+   *  Writes each waiter's slot (side, x) — the kit walks there through its own free gap (freeSpot). */
+  place(W, F, hs, GAP) {
+    if (!W.length) return;
+    const need = this.wx(), R = this.freeR ?? FREE_R, DZS = this.dzSep ?? DZ_SEP, st = this.stats;
+    const B = [];
+    for (const h of hs) { const c = this.sx(h.pos.x, h.pos.z); B.push({ lo: c - need, hi: c + need, c, x: h.pos.x, z: h.pos.z, hero: true }); }
+    for (const f of F) {
+      const o = f.e, down = o && o.fsm && o.fsm.is('down', 'knockdown', 'getup');
+      let lo = f.s - R, hi = f.s + R;
+      if (o && o.fsm && o.fsm.is('hitstun', 'knockdown') && o.vel) { const la = o.fsm.is('knockdown') ? this.downLook ?? 0.9 : 0.35, s1 = this.sx(o.pos.x + (o.vel.x || 0) * la, o.pos.z + (o.vel.z || 0) * la); lo = Math.min(lo, s1 - R); hi = Math.max(hi, s1 + R); }
+      if (down) { const dp = this.downPad ?? 0.8; lo -= dp; hi += dp; } // a body on the floor is ~1.8 m long on screen
+      const h = o && (o.aiTarget || o.target); // a body fighting a hero shares that hero's contact box (±2 m depth)
+      B.push({ lo, hi, c: f.s, x: o ? o.pos.x : this.unsx(f.s, f.z), z: f.z, z2: h && h.kind === 'hero' && Math.abs(h.pos.x - o.pos.x) < 4.5 ? h.pos.z : f.z });
+    }
+    for (const w of W) { w.cur = this.sx(w.e.pos.x, w.e.pos.z); w.hd = Math.min(...B.filter((b) => b.hero).map((b) => Math.abs(w.cur - b.c))); }
+    W.sort((p, q) => p.hd - q.hd); // inner waiters first: they get the spots next to the fight
+    const placed = [];
+    const rowZ = this._free && !this.noRowSwap ? { a: this._free.a, b: this._free.b } : null;
+    for (const w of W) {
+      const zc = w.e.pos.z, row0 = w.e.aiSlot && w.e.aiSlot.row;
+      // candidate rows: its own, then (c1r10 "pick another row") the other waiting row
+      const rows = [{ z: w.z, row: row0, pen: 0 }];
+      if (rowZ && (row0 === 'a' || row0 === 'b')) { const o = row0 === 'a' ? 'b' : 'a'; if (Math.abs(rowZ[o] - w.z) > 0.5) rows.push({ z: rowZ[o], row: o, pen: (this.rowSwapCost ?? 1.2) + 0.25 * Math.abs(rowZ[o] - w.z) }); }
+      let best = null, bc = Infinity, bz = null, g0 = [];
+      for (const rw of rows) {
+        const zr = rw.z, near = (z) => Math.abs(zr - z) < DZS || Math.abs(zc - z) < DZS; // until it stands on its row, judged at both depths
+        // two bodies inside one hero's contact box (±BOX_X, ±BOX_Z) always need their own columns, whatever their depths
+        const xs = [w.e.pos.x, this.unsx(w.sd, zr)], boxes = hs.filter((h) => Math.abs(zr - h.pos.z) < BOX_Z && xs.some((x) => Math.abs(x - h.pos.x) < BOX_X));
+        const shared = (x, z) => boxes.some((h) => Math.abs(x - h.pos.x) < BOX_X && Math.abs(z - h.pos.z) < BOX_Z);
+        const iv = [];
+        for (const b of B) if (near(b.z) || (b.z2 != null && near(b.z2)) || shared(b.x, b.z)) iv.push([b.lo, b.hi]);
+        for (const p of placed) if (near(p.z) || near(p.zc) || shared(p.x, p.z)) iv.push([p.s - GAP, p.s + GAP]);
+        const FL = this.sx(w.vr.xMin + EDGE_IN, zr), FR = this.sx(w.vr.xMax - EDGE_IN, zr);
+        iv.sort((p, q) => p[0] - q[0]);
+        const M = [];
+        for (const v of iv) { const L = M[M.length - 1]; if (L && v[0] <= L[1]) L[1] = Math.max(L[1], v[1]); else M.push(v.slice()); }
+        const gaps = [];
+        let lo = FL;
+        for (const m of M) { if (m[1] <= FL) continue; if (m[0] >= FR) break; if (m[0] > lo) gaps.push([lo, m[0]]); lo = Math.max(lo, m[1]); }
+        if (lo < FR) gaps.push([lo, FR]);
+        if (rw === rows[0]) g0 = gaps;
+        // never across a hero standing within DZS of the waiter's depth now or at that row (the walk goes through his fight)
+        const za = Math.min(zc, zr), zb = Math.max(zc, zr), span = (z) => (z < za ? za - z : z > zb ? z - zb : 0) < DZS; // any depth the walk passes
+        const walls = B.filter((b) => b.hero && span(b.z) && Math.abs(w.cur - b.c) > 0.3);
+        const obst = [...B.filter((b) => !b.hero && (span(b.z) || (b.z2 != null && span(b.z2)))), ...W.filter((o) => o !== w && span(o.e.pos.z)).map((o) => ({ c: o.cur }))];
+        const sd = this.sx(this.unsx(w.sd, w.z), zr);
+        for (const gp of gaps) {
+          const s = Math.max(gp[0], Math.min(gp[1], sd));
+          // going round a hero = a depth detour behind / in front of his fight (kit: depth first, ≥ 2.5 m off his row),
+          // allowed when this side is crowded (cost wallCost per hero rounded, plus the detour's bodies)
+          const nw = walls.filter((b) => Math.sign(s - b.c) !== Math.sign(w.cur - b.c)).length;
+          if (nw && (!this.round() || nw > 1)) continue; // A/B director.roundOk (measured: solo fused 20.6 → 26.3 %, off by default)
+          const pass = nw ? 0 : obst.filter((o) => (o.c - w.cur) * (o.c - s) < 0 && Math.abs(o.c - w.cur) > 0.3).length;
+          const c = Math.abs(s - sd) + (this.passCost ?? 2.5) * pass + rw.pen + nw * (this.wallCost ?? 3.0);
+          if (c < bc) { bc = c; best = s; bz = rw; w.round = nw > 0; }
+        }
+      }
+      w.cross = !!(best != null && w.round);
+      if (w.cross) st.placeRound = (st.placeRound || 0) + 1;
+      if (best == null) { // no free spot on its side in the frame on either row: the nearest free spot on its row (it goes round)
+        const zr = w.z, FL = this.sx(w.vr.xMin + EDGE_IN, zr), FR = this.sx(w.vr.xMax - EDGE_IN, zr);
+        bz = rows[0];
+        for (const gp of this.noPlaceCross ? [] : g0) { const x = Math.max(gp[0], Math.min(gp[1], w.sd)), c = Math.abs(x - w.cur); if (c < bc) { bc = c; best = x; } }
+        if (best != null) { w.cross = true; st.placeCross = (st.placeCross || 0) + 1; }
+        else { best = Math.max(Math.min(FL, FR), Math.min(Math.max(FL, FR), w.sd)); st.placeOvf = (st.placeOvf || 0) + 1; }
+      }
+      if (bz.row !== row0) { st.rowSwap = (st.rowSwap || 0) + 1; w.z = bz.z; w.e.aiSlot = { ...w.e.aiSlot, row: bz.row, z: bz.z, dz: bz.z - w.h.pos.z }; }
+      w.s = best;
+      placed.push({ s: best, z: w.z, zc, x: this.unsx(best, w.z) });
+    }
+    for (const w of W) {
+      const r = this.unsx(w.s, w.z) - w.h.pos.x;
+      w.e.aiSlot = { ...w.e.aiSlot, side: Math.sign(r) || w.e.aiSlot.side, x: Math.abs(r), cross: !!w.cross, src: w.cross ? 'placeX' : 'place' };
+    }
+  }
+
+  /** Waiting-goal lane pass (every assign, and c1r10 every 5 ticks between: the heroes keep moving). */
+  lanes(es = this.engaged(), hs = this.heroes()) {
+    const g = this.game, tk = this.ai.tokens;
+    if (!hs.length) return;
     // Global lane pass (r5, r6 in perspective-true screen x): relax every waiting foe's goal apart from every other
     // waiting goal, from every body that is busy fighting (token holders, swingers, reeling foes: fixed obstacles) and
     // from each hero's strike columns — judged as the player sees it (sx), since at the frame edges two goals 1 m apart
@@ -781,53 +1000,83 @@ export class CrowdDirector {
       const h = e.aiTarget, sl = e.aiSlot;
       const waiting = es.includes(e) && h && sl && sl.x != null && !(tk && tk.has(e)) && !(e.fsm && e.fsm.is('attack', 'hitstun', 'knockdown', 'down', 'getup', 'block', 'enter'));
       // r6: a waiter holding its spot (its walk was blocked) is a fixed body for this pass, not a movable goal
-      if (!waiting || (!this.noHoldFix && g.tick - (e.aiHold ?? -99) < 20)) { F.push(this.sx(e.pos.x, e.pos.z)); continue; }
+      // (c1r9: unless it is holding off-frame — it then walks in, so its goal stays movable)
+      if (!waiting && !this.v9Pack && e.fsm && e.fsm.is('enter') && offFrame(g, e, 0)) continue; // c1r10: an arrival still off-screen reserves no screen column
+      if (!waiting || (!this.noHoldFix && this.v9Pack && g.tick - (e.aiHold ?? -99) < 20 && (this.v8Kit || this.v8Walk || this.noOutWalk || !offFrame(g, e)))) { F.push({ s: this.sx(e.pos.x, e.pos.z), z: e.pos.z, e }); continue; }
       const z = sl.z ?? h.pos.z + sl.dz, vr = viewRange(g, z);
-      W.push({ e, h, z, vr, sd: this.sx(h.pos.x + sl.side * sl.x, z) });
+      // c1r10 no-cross: the desired spot is on the side of its hero the waiter stands on now (the kit refuses to walk
+      // through the hero anyway; a goal across it only made the packing and the walk disagree)
+      const ps = Math.sign(e.pos.x - h.pos.x), side = !this.v9Cross && !this.round() && ps && Math.abs(e.pos.x - h.pos.x) > 0.35 ? ps : sl.side;
+      W.push({ e, h, z, vr, sd: this.sx(h.pos.x + side * sl.x, z) });
     }
+    if (!this.v9Pack) { this.place(W, F, hs, GAP); return; }
+    let worst = Infinity;
     if (W.length) {
-      const need = this.waitX ?? WAITX; // r6: clear of the attackers' strike columns (~1.1 m), not just the hero's
-      const H = hs.map((o) => this.sx(o.pos.x, o.pos.z));
-      // 1D packing in screen x: forbidden bands round each hero (strike columns) and each busy body, merged; waiters
-      // placed left→right in desired order (snapping to the nearer edge of a band), then right→left against the frame.
-      const M = [];
-      for (const iv of [...H.map((x) => [x - need, x + need, 1]), ...F.map((x) => [x - GAP, x + GAP, 0])].sort((p, q) => p[0] - q[0])) {
-        const L = M[M.length - 1];
-        if (L && iv[0] <= L[1]) { L[1] = Math.max(L[1], iv[1]); L[2] |= iv[2]; } else M.push(iv);
-      }
-      const inBand = (x) => M.find((iv) => x > iv[0] + 1e-6 && x < iv[1] - 1e-6);
-      // A band holding a hero is never jumped across (that walks the waiter through the hero and the fight): the
-      // waiter keeps to its own side, packed tighter if it must.
-      const edge = (iv, x, from, pref) => iv[2] ? (from < (iv[0] + iv[1]) / 2 ? iv[0] : iv[1]) : pref;
-      // A full screen (co-op: two heroes' strike bands + attackers + waiters) can't hold every waiting lane inside the
-      // frame: then the outer waiters stand just past the frame edge (off-screen, the classic arcade wait) rather
-      // than doubling up in a column.
-      let worst = Infinity;
-      for (const pad of [VIEWPAD, -0.6]) {
-      for (const w of W) { w.s = w.sd; w.lo = this.sx(w.vr.xMin + pad, w.z); w.hi = this.sx(w.vr.xMax - pad, w.z); }
-      W.sort((p, q) => p.s - q.s);
-      let prev = -Infinity;
-      for (const w of W) {
-        let x = Math.max(w.s, prev + GAP);
-        const iv = inBand(x);
-        if (iv) x = edge(iv, x, w.s, iv[0] >= prev + GAP && x - iv[0] < iv[1] - x ? iv[0] : iv[1]);
-        if (w.lo < w.hi) x = Math.max(x, w.lo);
-        w.s0 = w.s; w.s = prev = x;
-      }
-      let next = Infinity;
-      for (let i = W.length - 1; i >= 0; i--) {
-        const w = W[i];
-        let x = Math.min(w.s, next - GAP);
-        if (w.lo < w.hi) x = Math.min(x, w.hi);
-        const iv = x < w.s ? inBand(x) : null;
-        if (iv) x = edge(iv, x, w.s0, iv[0]);
-        w.s = next = x;
-      }
-      W.sort((p, q) => p.s - q.s);
-      worst = Infinity;
-      for (let i = 1; i < W.length; i++) worst = Math.min(worst, W[i].s - W[i - 1].s);
-      if (worst >= GAP - 0.05) break;
-      this.stats.waitOverflow = (this.stats.waitOverflow || 0) + (pad > 0 ? 1 : 0);
+      const need = this.wx(); // r6: clear of the attackers' strike columns (~1.1 m), not just the hero's
+      const H = hs.map((o) => ({ s: this.sx(o.pos.x, o.pos.z), z: o.pos.z }));
+      // c1r9 DEPTH-AWARE PACKING: waiters on rows ≥ ZVIS apart in depth are separate silhouettes on screen (one stands
+      // a band above the other), so they don't compete for the same x lanes. Co-op (critic r8: 2 heroes' strike bands
+      // + attackers filled the 16 m frame, the outer waiters were packed past the frame edge) now gets one x packing
+      // per depth group: twice the room, and no waiter is ever parked off-frame.
+      const byZ = [...W].sort((p, q) => p.z - q.z), groups = [];
+      for (const w of byZ) { const G = groups[groups.length - 1]; if (G && w.z - G[G.length - 1].z < (this.rowSplit ?? ZVIS)) G.push(w); else groups.push([w]); }
+      for (const G of (this.noDepthPack || !this.v9Pack ? [W] : groups)) { // c1r10: one screen packing for all depths (pairs on rows 2–3 m apart still overlap on screen)
+        const zlo = Math.min(...G.map((w) => w.z)), zhi = Math.max(...G.map((w) => w.z));
+        const near = (z) => this.noDepthPack || !this.v9Pack || (z > zlo - ZVIS && z < zhi + ZVIS); // c1r10: every hero keeps its full strike band at every depth (a far-row waiter 1.2 m from the hero stood exactly where struck foes reel)
+        // 1D packing in screen x: forbidden bands round each hero (strike columns; a hero far off this group's depth
+        // only keeps its own column + a margin) and each busy body at this depth, merged; waiters placed left→right in
+        // desired order (snapping to the nearer edge of a band), then right→left against the frame.
+        const M = [];
+        const bands = [...H.map((o) => { const r = near(o.z) ? need : HCOL + 0.45; return [o.s - r, o.s + r, 1]; }), ...F.filter((f) => near(f.z)).map((f) => [f.s - GAP, f.s + GAP, 0])];
+        for (const iv of bands.sort((p, q) => p[0] - q[0])) {
+          const L = M[M.length - 1];
+          if (L && iv[0] <= L[1]) { L[1] = Math.max(L[1], iv[1]); L[2] |= iv[2]; } else M.push(iv);
+        }
+        const inBand = (x) => M.find((iv) => x > iv[0] + 1e-6 && x < iv[1] - 1e-6);
+        // A band holding a hero is never jumped across (that walks the waiter through the hero and the fight): the
+        // waiter keeps to its own side, packed tighter if it must.
+        // c1r9: …unless the waiter's own side has no room inside the frame (a hero near the frame edge — critic r8: co-op
+        // waiters squeezed against the left edge, half cut off): then it waits on the side that fits.
+        const edge = (iv, x, from, pref, w) => {
+          if (!iv[2]) return pref;
+          let e2 = from < (iv[0] + iv[1]) / 2 ? iv[0] : iv[1];
+          const o = e2 === iv[0] ? iv[1] : iv[0];
+          if (w && !this.v8Kit && w.lo < w.hi && (e2 < w.lo || e2 > w.hi) && o >= w.lo && o <= w.hi) { e2 = o; this.stats.edgeFlip = (this.stats.edgeFlip || 0) + 1; }
+          return e2;
+        };
+        // A full screen: the second pass packs against a tighter frame pad, still inside the frame (c1r9: was −0.6 m,
+        // i.e. past the edge — critic r8 saw co-op waiters parked at the left frame edge).
+        let gw = Infinity;
+        for (const pad of [VIEWPAD, this.v8Kit || this.v8Clamp ? -0.6 : this.padMin ?? 1.0]) {
+          for (const w of G) { w.s = w.sd; w.lo = this.sx(w.vr.xMin + pad, w.z); w.hi = this.sx(w.vr.xMax - pad, w.z); }
+          G.sort((p, q) => p.s - q.s);
+          let prev = -Infinity;
+          for (const w of G) {
+            let x = Math.max(w.s, prev + GAP);
+            const iv = inBand(x);
+            if (iv) x = edge(iv, x, w.s, iv[0] >= prev + GAP && x - iv[0] < iv[1] - x ? iv[0] : iv[1], w);
+            if (w.lo < w.hi) x = Math.max(x, w.lo);
+            w.s0 = w.s; w.s = prev = x;
+          }
+          let next = Infinity;
+          for (let i = G.length - 1; i >= 0; i--) {
+            const w = G[i];
+            let x = Math.min(w.s, next - GAP);
+            if (w.lo < w.hi) x = Math.min(x, w.hi);
+            const iv = x < w.s ? inBand(x) : null;
+            if (iv) x = edge(iv, x, w.s0, iv[0], w);
+            w.s = next = x;
+          }
+          G.sort((p, q) => p.s - q.s);
+          gw = Infinity;
+          for (let i = 1; i < G.length; i++) gw = Math.min(gw, G[i].s - G[i - 1].s);
+          if (gw >= GAP - 0.05) break;
+          this.stats.waitOverflow = (this.stats.waitOverflow || 0) + (pad === VIEWPAD ? 1 : 0);
+        }
+        // never off-frame: the last word is the frame (a tight pair beats a waiter nobody can see)
+        if (!this.v8Kit && !this.v8Clamp) for (const w of G) { const lo = this.sx(w.vr.xMin + 1.0, w.z), hi = this.sx(w.vr.xMax - 1.0, w.z); if (lo < hi) w.s = Math.max(lo, Math.min(hi, w.s)); }
+        worst = Math.min(worst, gw);
+        for (const w of G) for (const o of H) if (Math.abs(w.s - o.s) < need - 0.05) { const k = 'gInBand_' + (gw >= GAP - 0.05 ? 'ok' : 'ovf') + (Math.abs(w.s0 - o.s) < need - 0.05 ? '_s0' : '') + (Math.abs(w.sd - o.s) < need - 0.05 ? '_sd' : ''); this.stats[k] = (this.stats[k] || 0) + 1; }
       }
       this.stats.waitGap = worst;
       // r6 order-preserving hand-out: the k-th waiting foe from the left (on screen, now) takes the k-th goal from the
@@ -835,7 +1084,7 @@ export class CrowdDirector {
       // r8: the hand-out runs per depth row (a foe on the front row never swaps rows just to keep the x order: that
       // walks it 4+ m across the fight); rows share the x packing above, so lanes stay distinct across rows too.
       const goals = new Map(W.map((w) => [w, { s: w.s, z: w.z, h: w.h, slot: w.e.aiSlot }]));
-      const across = (w, gl) => { const a = this.sx(w.e.pos.x, w.e.pos.z); return H.some((hx) => (a - hx) * (gl.s - hx) < 0 && Math.abs(a - hx) > 0.6); };
+      const across = (w, gl) => { const a = this.sx(w.e.pos.x, w.e.pos.z); return H.some(({ s: hx }) => (a - hx) * (gl.s - hx) < 0 && Math.abs(a - hx) > 0.6); };
       const byRow = new Map();
       for (const w of W) { const r = (w.e.aiSlot && w.e.aiSlot.row) || 'm'; if (!byRow.has(r)) byRow.set(r, []); byRow.get(r).push(w); }
       const perm = new Map();
@@ -851,10 +1100,10 @@ export class CrowdDirector {
         const gl = keep ? goals.get(w) : perm.get(w);
         const r = this.unsx(gl.s, gl.z) - gl.h.pos.x;
         w.e.aiTarget = gl.h;
-        w.e.aiSlot = { ...gl.slot, side: Math.sign(r) || gl.slot.side, x: Math.abs(r) };
+        w.e.aiSlot = { ...gl.slot, side: Math.sign(r) || gl.slot.side, x: Math.abs(r), src: (keep ? 'pack' : 'perm') + (Math.sign(r) && Math.sign(r) !== gl.slot.side ? 'F' : '') + (gl.h !== w.h ? 'H' : '') };
       }
     }
-  }
+    }
 
   /** Allies in a thrown enemy's flight path dodge aside in depth or brace for the impact. */
   reactToThrows() {

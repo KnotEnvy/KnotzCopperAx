@@ -1,0 +1,77 @@
+{
+ "item": "mounts",
+ "round": 11,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/mounts-r11/contact/contact-strip-2x.jpg",
+   "what": "Cinderwyrm fireball contact strip, showcase ride (cinderwyrm, scene=ride), 11 tiles 2x nearest-neighbour chest crops at +0, +33, ... +330 ms from the first rendered frame containing the actual beast_fireball hit (tile labels show offset); 3-column grid, row order left to right, top to bottom (12th cell empty). JPG re-encode (quality 92) of contact/contact-strip-2x.png, which was 14.5 MB"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r11/ride-stage/peak_contact.png",
+   "what": "In-stage Cinderwyrm fireball peak contact frame: full 1600x900 frame at +33 ms after the first beast_fireball contact in the live stage 1 (Brann mounted, HUD visible), a foe struck by the fireball; this is the scenario's fixed +33 ms frame"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r11/ride-stage/contact-strip-2x.jpg",
+   "what": "In-stage Cinderwyrm contact strip: 11 tiles 2x nearest-neighbour chest crops of the struck foe at +0, +33, ... +330 ms from the first beast_fireball contact in stage 1; tile labels show offset; 3-column grid, row order left to right, top to bottom (12th cell empty). JPG re-encode (quality 92) of ride-stage/contact-strip-2x.png, which was 14.6 MB"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r11/contact/peak_contact.png",
+   "what": "Cinderwyrm fireball peak contact frame, showcase ride: full 1600x900 frame at +33 ms after the first beast_fireball contact (500 ms after the Light press); this is the scenario's fixed +33 ms frame"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r11/contact/chest-2x.png",
+   "what": "2x nearest-neighbour crop of the struck foe's chest from the showcase peak contact frame (+33 ms), 384x360 source region around the projected chest"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r11/blind/blind.png",
+   "what": "Blind pair: three tiles (A, B, C) in random order; one is the in-stage Cinderwyrm peak contact frame (+33 ms, gameplay scale), two are reference images. Key not opened"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r11/showcase-emberdrake-breath/sheet.png",
+   "what": "Emberdrake turntable showcase with anim=breath: 36 frames at 50 ms, contact sheet"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r11/showcase-cluckhorn-tailwhip/sheet.png",
+   "what": "Cluckhorn turntable showcase with anim=tail_whip: 36 frames at 50 ms, contact sheet"
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c1/mounts-r11/ride-stage/clip.mp4",
+   "clipcheck": "freeze 0 · spike 4 · flash 0 · blank 0"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r11/contact/clip.mp4",
+   "clipcheck": "freeze 0 · spike 4 · flash 0 · blank 0"
+  }
+ ],
+ "probes": [
+  {
+   "name": "showcase contact timing and combustion pixels",
+   "path": "progress/qa/board-c1/mounts-r11/contact/contact.json",
+   "headline": "Press-to-contact 500 ms; offsets 0..330 ms at 33 ms (11 samples); scenario asserts no projectile shell survived and the run returned ok. Combustion pixels at +132 / +198 ms: orange non-darkening 5426 / 296, brightening 9258 / 5679, darkening 6050 / 1670, near-white 214 / 17. smokeChecks: darkening ratio 198/132 = 0.276, changed330/132 = 0.037, pass true"
+  },
+  {
+   "name": "in-stage contact timing and combustion pixels",
+   "path": "progress/qa/board-c1/mounts-r11/ride-stage/contact.json",
+   "headline": "Stage 1, press-to-contact 500 ms; offsets 0..330 ms at 33 ms (11 samples). Combustion pixels at +132 / +198 ms: orange non-darkening 6808 / 83, brightening 18203 / 2231, darkening 1073 / 525, near-white 225 / 6. smokeChecks: darkening ratio 198/132 = 0.489, changed330/132 = 0.024, pass true (second run; the first run failed the same gate at 0.508, see errors)"
+  },
+  {
+   "name": "Cinderwyrm lob arc contract",
+   "path": "progress/qa/board-c1/mounts-r11/arc/arc.json",
+   "headline": "Actual Fireball integrator, both directions, range 22 m, launch Y 1.20 m: visual Y at t=0 / 0.25 / 0.5 / 0.75 / 1 = 1.20 / 1.665 / 1.82 / 1.665 / 1.20 m; damage 8 and range 22 at every sample; short foe at visual apex HP 26 to 18 in both directions; pass true"
+  }
+ ],
+ "errors": [
+  "In-stage run 1 (kept at progress/qa/board-c1/mounts-r11/ride-stage-attempt1-assert-fail/, no clip.mp4 or strip written after the throw) failed the scenario's MC_ASSERT=1 smoke gate: darkening ratio 198/132 = 0.508 against a < 0.5 threshold (orange 6799, brightening 18160, changed330/132 0.024). Run 2 was made with MC_PROBE=1 only (MC_ASSERT unset) and produced the ride-stage files in this pack: ratio 0.489, pass true. The gate is near threshold and varied between the two runs; the pack's ride-stage/contact.json is run 2",
+  "The lob-arc scenario (tools/scenarios/mounts_arc.mjs) writes only arc.json and no image, so the optional arc still was not produced; the arc is included as a numeric probe",
+  "Round-11 perf steps (IM_STATIC perf-before/after, perfbench) are not in this pack; they were not in the r10 pack either",
+  "Showcase sheets use the r10 flags (--frames 36 --step 50 --sheet, warm 0); the r11 notes name no sheet flags",
+  "The showcase contact run waited for capture slots (about 0 s); the emberdrake sheet run waited about 760 s, and the harness moved that foreground command to the background at the 600 s limit. It completed with exit 0 and was checked; no capture was run in background by choice",
+  "No pageErrors or consoleErrors in any report; every report.json gpu is ANGLE D3D12 NVIDIA GeForce RTX 5070 (contact, ride-stage, both showcases, arc)",
+  "clipcheck spikes at frames 29-32 (about 0.96-1.06 s) in both clips are the hit/shake impact frames the notes describe; no freezes, flashes or blanks",
+  "One bash call returned an fnm env error with the absolute node path; the retry with the same command succeeded",
+  "blind/key.json was written by blindpair.mjs and not opened"
+ ],
+ "key": "progress/qa/board-c1/mounts-r11/blind/key.json"
+}

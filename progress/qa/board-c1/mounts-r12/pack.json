@@ -1,0 +1,94 @@
+{
+ "item": "mounts",
+ "round": 12,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/mounts-r12/ride-stage/flight-strip.png",
+   "what": "In-stage Cinderwyrm flight strip, stage 1 (Brann mounted, HUD visible), scenario mounts_contact, run 1 of 3: 7 labelled 800x450 tiles from the 1600x900 frames, in a 3-column grid (row order left to right, top to bottom; last 2 cells empty). Tiles show the projectile at launch (+0 ms) and every 33.3 ms to +166.7 ms, then the first actual beast_fireball contact at +183.3 ms (tile labelled CONTACT)"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r12/ride-stage/contact-strip-2x.jpg",
+   "what": "In-stage Cinderwyrm contact strip, stage 1, run 1 of 3: 11 tiles of 2x nearest-neighbour chest crops of the struck foe at +0, +33, ... +330 ms from the first beast_fireball contact; tile labels show the offset; 3-column grid, row order left to right, top to bottom (12th cell empty). JPG re-encode (quality 92) of ride-stage/contact-strip-2x.png, which was 13.9 MB"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r12/handoff/contact-strip-2x.jpg",
+   "what": "Showcase Cinderwyrm contact strip (url ?mode=showcase&what=mount&id=cinderwyrm&scene=ride): 11 tiles of 2x nearest-neighbour chest crops of the struck foe at +0, +33, ... +330 ms from the first beast_fireball contact; tile labels show the offset; 3-column grid, row order left to right, top to bottom (12th cell empty). JPG re-encode (quality 92) of handoff/contact-strip-2x.png, which was 13.5 MB"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r12/ride-stage/peak_contact.png",
+   "what": "In-stage Cinderwyrm fireball peak contact frame, stage 1 (Brann mounted, HUD visible), run 1 of 3: full 1600x900 frame at +33 ms after the first beast_fireball contact, a foe struck by the fireball; this is the scenario's fixed +33 ms frame"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r12/ride-stage/chest-0-33-66-2x.png",
+   "what": "2x nearest-neighbour chest crops of the struck foe in stage 1 (run 1 of 3) at +0, +33 and +66 ms after the first beast_fireball contact, three 768x720 tiles left to right. Composed by the QA runner from ride-stage/chest_000ms_2x.png, chest_033ms_2x.png and chest_066ms_2x.png (no other change)"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r12/showcase-emberdrake-breath/sheet.png",
+   "what": "Emberdrake turntable showcase with anim=breath (url ?mode=showcase&what=mount&id=emberdrake&anim=breath&capture=1): 36 frames at 50 ms, contact sheet of the kept frames"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r12/showcase-cluckhorn-tailwhip/sheet.png",
+   "what": "Cluckhorn turntable showcase with anim=tail_whip (url ?mode=showcase&what=mount&id=cluckhorn&anim=tail_whip&capture=1): 36 frames at 50 ms, contact sheet of the kept frames"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r12/blind/blind.png",
+   "what": "Blind pair: three tiles (A, B, C) in random order; one is the in-stage Cinderwyrm peak contact frame (+33 ms, gameplay scale), two are reference images. Key not opened"
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c1/mounts-r12/ride-stage/clip.mp4",
+   "clipcheck": "freeze 0 · spike 4 · flash 0 · blank 0"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r12/handoff/clip.mp4",
+   "clipcheck": "freeze 0 · spike 4 · flash 0 · blank 0"
+  }
+ ],
+ "probes": [
+  {
+   "name": "in-stage smoke gate run 1 of 3 (MC_VARIANT 0, MC_ASSERT=1)",
+   "path": "progress/qa/board-c1/mounts-r12/ride-stage/contact.json",
+   "headline": "Stage 1, press-to-contact 500 ms; offsets 0..330 ms at 33 ms (11 samples). smokeChecks: orange non-darkening at +132 ms 4231, brightening 8961, darkening ratio 198/132 = 9/27 = 0.3333, changed330/132 = 0; pass true. +132 ms: orange 4243 (non-darkening 4231), bright 8961, dark 27, near-white 631. +198 ms: dark 9. Gate threshold < 0.5"
+  },
+  {
+   "name": "in-stage smoke gate run 2 of 3 (MC_VARIANT 11, MC_ASSERT=1)",
+   "path": "progress/qa/board-c1/mounts-r12/ride-stage-run2-v11/contact.json",
+   "headline": "Stage 1, press-to-contact 500 ms; offsets 0..330 ms at 33 ms (11 samples). smokeChecks: orange non-darkening at +132 ms 4258, brightening 9590, darkening ratio 198/132 = 14/49 = 0.2857, changed330/132 = 0; pass true. +132 ms: orange 4276 (non-darkening 4258), bright 9590, dark 49. +198 ms: dark 14. Gate threshold < 0.5"
+  },
+  {
+   "name": "in-stage smoke gate run 3 of 3 (MC_VARIANT 23, MC_ASSERT=1)",
+   "path": "progress/qa/board-c1/mounts-r12/ride-stage-run3-v23/contact.json",
+   "headline": "Stage 1, press-to-contact 500 ms; offsets 0..330 ms at 33 ms (11 samples). smokeChecks: orange non-darkening at +132 ms 4226, brightening 9848, darkening ratio 198/132 = 14/69 = 0.2029, changed330/132 = 0; pass true. +132 ms: orange 4247 (non-darkening 4226), bright 9848, dark 69. +198 ms: dark 14. Gate threshold < 0.5"
+  },
+  {
+   "name": "showcase contact timing and combustion pixels",
+   "path": "progress/qa/board-c1/mounts-r12/handoff/contact.json",
+   "headline": "Showcase, press-to-contact 500 ms; offsets 0..330 ms at 33 ms (11 samples). smokeChecks: orange non-darkening at +132 ms 4602, brightening 5835, darkening ratio 198/132 = 13/206 = 0.0631, changed330/132 = 0; pass true. +132 ms: orange 4619 (non-darkening 4602), dark 206. +198 ms: dark 13"
+  },
+  {
+   "name": "Cinderwyrm lob arc contract",
+   "path": "progress/qa/board-c1/mounts-r12/arc/arc.json",
+   "headline": "Both directions: arcDistance 5.2 m to the collision plane, lift 1.05 m, endY 1.26 m, range 22 m, damage 8 on every sample; hits take the short foe from HP 26 to 18 (grounded and airborne, both directions); miss samples at arcDistance 22 pass; pass true"
+  },
+  {
+   "name": "builder-reported perf numbers (copied, NOT re-measured by QA)",
+   "path": "progress/qa/board-c1/mounts-r12/builder-perf.json",
+   "headline": "Builder's progress/shots/mounts/r12/perf.json copied verbatim; QA did not run IM_STATIC or perfbench. Builder GTX 1650 Ti estimates (GPU timer): static no-impact control 5.803 -> 5.833 ms (12/12 clean each); static impact+66 ms 5.412 -> 5.799 ms (12/17 -> 12/13 clean; prior round 5.793 ms); stage 1 combat High 1920x1080 estRefMs 8.04 (12/12 clean, 160 calls, 645724 tris, overdraw mean 2.42 p95 6, no new programs, no errors). Builder caveat: before impact sample was below its own control, no significance claim"
+  }
+ ],
+ "errors": [
+  "Run attempts that failed without a gate value are kept: ride-stage-attempt1-screenshot-timeout/ (CAPTURE FAILED: page.screenshot Timeout 30000ms, waiting for fonts; no contact.json). ride-stage-run2-v11-attempt1-screenshot-timeout/ (same error at the scenario's contact-strip screenshot; no contact.json). The re-runs into ride-stage/ and ride-stage-run2-v11/ completed with pass true; no gate was rerun to pass",
+  "Variant 11 was queued for a capture slot for more than 600 s in several attempts. The harness stopped those foreground commands at its limit, and their node capture processes (--out ride-stage-run2-v11) stayed alive; the runner killed those two processes by PID after confirming they were its own. They produced no output in the pack",
+  "The in-stage gate values differ from the builder's round-12 notes (builder: 0.4286 / 0.4375 / 0.2432 / 0.2813). The three fresh runs in this pack are 0.3333 / 0.2857 / 0.2029, all pass. Both sets are reported; neither was selected",
+  "tools/scenarios/mounts_arc.mjs writes only arc.json and report.json (no image); the arc is a numeric probe only",
+  "Showcase sheets use the round-11 flags (--frames 36 --step 50 --sheet, warm 0); each sheet.png contains the scenario's 4 kept frames",
+  "Round-12 perf steps (IM_STATIC perf-before/after, perfbench) were not re-run; the builder-perf probe copies the builder's numbers",
+  "The chest composite and the two JPG re-encodes (quality 92) were made by a QA script (/tmp/kca-qa-r12/encode.cjs) using the project's sharp; source PNGs are kept beside them",
+  "Spikes at frames 29-32 (0.96-1.06 s) in both clips are the contact-frame changes; no freezes, flashes or blanks",
+  "All report.json gpu fields read ANGLE D3D12 NVIDIA GeForce RTX 5070, including the two failed attempts. No pageErrors or consoleErrors in the accepted captures",
+  "One bash call returned the fnm env error on a chained cd command; the retry with absolute paths and no cd succeeded",
+  "blind/key.json was written by blindpair.mjs and not opened"
+ ],
+ "key": "progress/qa/board-c1/mounts-r12/blind/key.json"
+}

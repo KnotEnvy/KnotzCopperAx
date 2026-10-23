@@ -1,0 +1,22 @@
+{
+  "item": "lookdev-stage1",
+  "round": 7,
+  "images": [
+    {"path": "progress/qa/board-c1/lookdev-stage1-r7/melee/frame_0020.png", "what": "Stage 1 (Ashen Wilds), 1600x900, frame 20 of the 60-frame melee clip: fresh capture of ?mode=stage&stage=1&p1=brann&p2=gorrim&bot=1&seed=3 at warm 9000 ms, 33 ms steps; Brann and Gorrim in combat with marauders and a thief, magic circles on screen. No stone pillars in this frame. This is the mid-fight still of this pack."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r7/blind/blind.png", "what": "Blind side-by-side, three tiles labelled A, B, C in random order, equal height. One tile is the mid-fight still of this pack (melee frame 20); the other two are external images with origins not named here. Answer key is blind/key.json (not opened by the QA runner)."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r7/crops/roof-flames-2x.png", "what": "2x nearest crop of the melee frame 20 hut roof with its flames, source x 850-1189, y 50-219 (340x170 source, 680x340 output)."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r7/crops/floor-fight-lane-2x.png", "what": "2x nearest crop of the melee frame 20 floor in the fighting lane, source rows 640-899, full width (1600x260 source)."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r7/lineup/lineup.png", "what": "Character lineup, 1600x900: fresh capture of ?mode=stage&stage=1&p1=brann&seed=3 at warm 9000 ms with the r7 scenario final-lineup.mjs; this still is captured before its bloom-only diagnostic override. 8 actors (hero Brann plus marauders, thieves and an ogre) in idle, camera fixed."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r7/crops/huts-background-2x.png", "what": "2x nearest crop of the melee frame 20 background, source x 740-1199, y 80-399: distant burning huts with a thatched roof over its walls."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r7/opening/shot.png", "what": "Opening screen, 1600x900: fresh capture of ?mode=stage&stage=1&p1=brann&p2=gorrim&bot=1&seed=3 at warm 4000 ms (about 4 s game time)."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r7/crops/torsos-lineup-2x.png", "what": "2x nearest crop of the lineup, source x 560-799, y 415-504: torsos of the rust marauder (left) and the violet marauder (right)."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c1/lookdev-stage1-r7/melee/clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"}
+  ],
+  "probes": [
+    {"name": "band-luma (bottom band y 775-899, lineup and mid-fight)", "path": "progress/qa/board-c1/lookdev-stage1-r7/probe/band-luma.json", "headline": "Greyscale mean/std over x 0-1599, y 775-899: lineup mean 37.524 / std 28.902; mid-fight (melee frame 20) mean 34.013 / std 31.400. Fighting-lane rect x 0-1599, y 650-899: lineup mean 56.670 / std 41.052; mid-fight mean 28.537 / std 28.786."}
+  ],
+  "errors": [],
+  "key": "progress/qa/board-c1/lookdev-stage1-r7/blind/key.json"
+}

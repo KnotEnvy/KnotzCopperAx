@@ -1,0 +1,27 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, high) on KnotzCopperAx — earth spell builder. Item: magic-vfx (Brann's
+EARTH magic), iter 8.
+Read /home/knotz2/code/KnotzCopperAx/docs/notes/_wave-C2.md FIRST (shared brief, hard resource rules, reference-image
+rules, final JSON format) and follow it exactly. Then read docs/refs/README.md and LOOK at every reference image listed
+below before you plan. The previous critic board's verdicts are in progress/items/<item>.json ("gap") and the latest
+section of docs/notes/<item>.md; the board evidence is under progress/qa/board-c1/<item>-r<N>/ (seat-*.json).
+The board judges you blind from the game camera first, then close-ups; PASS needs 2 of 3 seats ≥ 8 + blind parity
+with shipped games. Plateaued approaches must change — don't polish what the board already called a dead end.
+
+Board C1 r7 (5.75), flat for 4 rounds (5.0 → 5.42 → 5.58 → 5.75): the earth spell needs a DIFFERENT, art-directed approach.
+Reference (look first): docs/refs/c2/vfx/earth_stone_pillars.png — Stone Pillars: a long row of jagged basalt columns
+erupting from cracked ground toward the enemies; chipped fracture edges; branching glowing orange-magma cracks; enemies
+launched; dense rock debris and dust clouds; a bright white-orange breach flash at the sword strike; warm light pooling on
+the ground and rim-lighting the fighters. (Its columns are blocky; faceted hexagonal basalt is fine too.)
+Build: a sculpted + textured basalt set (Blender-built meshes with bevels, chipped fracture, real relief, recessed branching
+emissive cracks — allowed to use Blender), real light (bloom halo, ground light pool, rim on nearby fighters), dithered
+silhouette fade (no rectangular holes), a 2–3 frame breach flash + debris burst, visible impalement/launch frames, a bigger
+screen-filling row, a brief shallow world-darken that keeps actors lit. Fix the probe opacity/screen mismatch noted in
+docs/notes/magic-vfx.md. Debris/dust may use the new shared fire/smoke library when it lands (the other Sol builder posts
+its API in _coord-C2.md) — don't block on it.
+All four earth tiers should share the new set, but L2 Stone Pillars is the board's showcase; get it great first.
+Perf: perfbench the cast moment before/after (≈1650 Ti column).
+Owned: src/magic/* (earth), its assets, blender/build_vfx_earth*.py (new).
+progress: --item magic-vfx --status building --iter 8 → critic at the end.
+
+Write a "## Wave C2 r1" section in docs/notes/<item>.md (checkpoint after each milestone). Post READY/DONE in docs/notes/_coord-C2.md.
+Do not commit. Kill every process you started. End with the single fenced json block from the shared brief (include refs_used / refs_wanted).

@@ -1,12 +1,9 @@
-// Morvane Deathcoil brain (bosses agent). Not a behaviours-registry entry: types/boss_morvane.js attaches it.
-// Pattern AI: stalk the target at axe range, then pick a move by range/phase with per-move cooldowns:
-//   close  (|dx| < 2.7, |dz| < 0.9): cleave (overhead) / sweep (wide depth)          — long telegraphs
-//   mid/far                         : plant (homing spark; the crouch = vulnerable window) · shadow (eruptions)
-//   summon                          : 4 elite purple skeletons rise when none are alive (≤ 85 % HP, 30 s cooldown)
-//   phase 2                         : lunge (serpent-coil dash) · sparks split into 6 · mirror = after he floors a
-//                                     hero he casts that hero's own element back at every hero
-// Targets alternate between co-op heroes (never camps a downed hero; waits while the target is getting up).
+// Morvane Deathcoil brain (bosses agent; attached by types/boss_morvane.js).
+//   phase 1 (100–55 %): cleave, sweep, plant (ground witchfire orbs, vulnerable window), shadow (eruptions), summon
+//   phase 2 (< 55 %)  : faster cooldowns, serpent lunge across the arena, mirror (steals a knocked hero's magic),
+//                       6-way plant orb burst; drops a GA-style roast on the phase transition.
 import { EV } from '../../core/EventBus.js';
+import { clamp } from '../../core/math.js';
 import { spark, eruption, stolenSpell, elementOf } from '../../enemies/bosses/_fx.js';
 import { reportError } from '../../core/log.js';
 import { clampZ } from '../_kit.js';
@@ -80,11 +77,21 @@ export default {
             return;
           }
         }
-        // Stalk: hold axe range on the target's lane (far range while the target is getting up — no wake-up camping).
-        const side = Math.sign(b.pos.x - t.pos.x) || 1;
-        const want = busy ? 3.6 : (cool.cleave <= 0 || cool.sweep <= 0 ? 2.0 : 3.0);
-        const gx = t.pos.x + side * want, gz = clampZ(game, t.pos.z, 0.3);
-        if (Math.hypot(gx - b.pos.x, gz - b.pos.z) > 0.35) b.moveTo(gx, gz, adx > 6 ? 1.3 : 0.85);
+        // Stalk: hold axe range on the target's lane (far range while the target is getting up — no wake-up camping); stay inside arena centre.
+        const lk = game.cameraRig && game.cameraRig.lock;
+        const mid = lk ? (lk.xMin + lk.xMax) / 2 : b.pos.x;
+        let side = Math.sign(b.pos.x - t.pos.x) || 1;
+        const want = busy ? 3.1 : (cool.cleave <= 0 || cool.sweep <= 0 ? 2.0 : 2.8);
+        if (Math.abs(t.pos.x + side * want - mid) > 4.2 && Math.abs(t.pos.x - side * want - mid) < Math.abs(t.pos.x + side * want - mid)) side = -side;
+        const gx = clamp(t.pos.x + side * want, mid - 4.4, mid + 4.4);
+        let gz = clampZ(game, t.pos.z, 0.3);
+        // C1 r9: never plant his feet on a lying hero — take the next lane over (board r8 "downed-hero pile")
+        for (const h of b.heroes()) {
+          if (h === t || !h.fsm || !h.fsm.is('down', 'knockdown', 'getup')) continue;
+          const lx = h.pos.x - (h.facing || 1) * (h.height || 1.9) * 0.2;
+          if (Math.abs(lx - gx) < 1.9 && Math.abs(h.pos.z - gz) < 0.9) gz = clampZ(game, h.pos.z + (gz >= h.pos.z ? 1.1 : -1.1), 0.3);
+        }
+        if (Math.hypot(gx - b.pos.x, gz - b.pos.z) > 0.35) b.moveTo(gx, gz, adx > 5 ? 1.3 : 0.85);
         else { b.stopMoving(); b.faceToward(t); }
       },
       onAttackTick(run) {
@@ -136,9 +143,17 @@ export default {
       if (game.cameraRig && game.cameraRig.shake) game.cameraRig.shake(0.35);
       let mod = null;
       try { mod = await import('../../enemies/spawnEnemy.js'); } catch (e) { reportError('ai:morvane.summon', e); return; }
-      const spots = [[-3.2, -0.9], [3.4, 0.9], [-2.2, 1.2], [2.4, -1.3]];
+      const spots = [[-2.6, -0.9], [2.8, 0.9], [-2.0, 1.2], [2.2, -1.3]];
       for (let i = 0; i < n; i++) {
-        const x = cx + spots[i][0], z = clampZ(game, spots[i][1] + rng.range(-0.3, 0.3), 0.4);
+        let x = cx + spots[i][0];
+        const z = clampZ(game, spots[i][1] + rng.range(-0.3, 0.3), 0.4);
+        // C1 r9: never rise on top of a hero (lying or not) or at Morvane's feet — slide the spot outward
+        const sx = Math.sign(spots[i][0]) || 1;
+        for (let k = 0; k < 6; k++) {
+          const near = [...hs, b].some((a) => Math.abs(a.pos.x - x) < 1.3 && Math.abs(a.pos.z - z) < 0.8);
+          if (!near) break;
+          x += sx * 0.6;
+        }
         const p = mod.spawnEnemy(game, 'skeleton', { x, z, tier: 'purple', rise: true, facing: x > cx ? -1 : 1, summoned: true });
         game.track(p);
         p.then((e) => { if (e) { if (n < 4) e.damageMul = (e.damageMul || 1) * 0.8; b.addMinion(e); if (b.defeated && game.combat) game.combat.applyHit(b, e, { damage: 999, knockdown: true, level: 'magic' }, { moveId: 'boss_fall' }); } });

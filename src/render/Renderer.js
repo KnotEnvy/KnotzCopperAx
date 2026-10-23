@@ -15,17 +15,26 @@ import { DepthPrepass } from './depthPrepass.js';
 /**
  * NaN/Inf guard for every built-in material: a single NaN pixel (degenerate normal, 0/0 in a light falloff)
  * gets smeared across the whole frame by the bloom mip chain and the screen flashes black. Clamp + scrub the
- * lit colour before it is written. Custom ShaderMaterials (sky, particles) must guard themselves.
+ * lit colour before it is written. Custom ShaderMaterials (sky, particles) must guard themselves — and PostFX guards
+ * the whole post-chain input (FINITE_GLSL) as the last line of defence.
+ * perf C1: (1) a bit test on the exponent instead of isnan()/isinf(), which fast-math shader compilers (FXC behind
+ * ANGLE/D3D11 on the owner's laptop) may fold to false; (2) a second scrub at the very END of every built-in fragment
+ * shader (start of dithering_fragment): code patched in AFTER opaque_fragment — vfx/HitFlash's surface highlight
+ * (before tonemapping_fragment), fog — bypassed the first one. Wave C1: Morvane's axe wrote a NaN pixel during hit
+ * flashes (tools/scenarios/nan_bisect.mjs) → whole black frames. A few ALU ops per fragment, no new programs.
  */
+const FINITE_OUT = '{ uvec3 kcaB = floatBitsToUint( outgoingLight ); outgoingLight = mix( outgoingLight, vec3( 0.0 ), equal( kcaB & 0x7f800000u, uvec3( 0x7f800000u ) ) ); }\n';
+const FINITE_END = '{ uvec4 kcaE = floatBitsToUint( gl_FragColor ); gl_FragColor = mix( gl_FragColor, vec4( 0.0 ), equal( kcaE & 0x7f800000u, uvec4( 0x7f800000u ) ) ); }\n';
 let nanGuardInstalled = false;
 export function installNanGuard() {
   if (nanGuardInstalled) return;
   nanGuardInstalled = true;
   THREE.ShaderChunk.opaque_fragment = THREE.ShaderChunk.opaque_fragment.replace(
     'gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
-    'outgoingLight = ( any( isnan( outgoingLight ) ) || any( isinf( outgoingLight ) ) ) ? vec3( 0.0 ) : min( outgoingLight, vec3( 16384.0 ) );\n' +
+    FINITE_OUT + 'outgoingLight = min( outgoingLight, vec3( 16384.0 ) );\n' +
     'gl_FragColor = vec4( outgoingLight, clamp( diffuseColor.a, 0.0, 1.0 ) );',
   );
+  THREE.ShaderChunk.dithering_fragment = FINITE_END + THREE.ShaderChunk.dithering_fragment;
 }
 
 /**
@@ -127,6 +136,14 @@ export class Renderer {
     webgl.domElement.id = 'game-canvas';
     container.appendChild(webgl.domElement);
     this.webgl = webgl;
+    // perf C1: WebGL context loss (GPU reset / driver timeout / an overloaded GPU process — one Wave C1 capture got
+    // CONTEXT_LOST_WEBGL, then only "program not valid" warnings and a black canvas). three preventDefault()s the loss
+    // (so the browser may restore) and rebuilds its own GL state on restore; _onContextLost / _onContextRestored handle
+    // the game side: pause, a status line, and relinking every program in the background before drawing again.
+    // renderer.context = { state: 'ok' | 'lost' | 'restoring', losses, restores, restoreMs } (tools/scenarios/context_loss.mjs)
+    this.context = { state: 'ok', losses: 0, restores: 0, restoreMs: 0 };
+    webgl.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this._onContextLost(); }, false);
+    webgl.domElement.addEventListener('webglcontextrestored', () => { this._onContextRestored(); }, false);
 
     this.scene = new THREE.Scene();
     this.scene.name = 'world';
@@ -147,7 +164,13 @@ export class Renderer {
     // ignored), recovers 0.05 per 3 s of clean play (backing off ×2 when a step up doesn't hold). Below native, the
     // post chain's adaptive sharpen (PostFX.setUpscale) keeps edges crisp through the browser's bilinear upscale.
     // Off in manual-clock captures and with &drs=0. renderer.drs.scale is readable (__KCA.game.renderer.drs).
-    this.drs = { scale: 1, min: this.quality.drsMin ?? 1, win: [], lastChange: 0, lastUp: 0, lastDown: 0, upWait: 3000, changes: 0, off: !!(game.params.capture || (game.params.get && game.params.get('drs') === '0')) };
+    this.drs = { scale: 1, min: this.quality.drsMin ?? 1, win: [], lastChange: 0, lastUp: 0, lastDown: 0, upWait: 3000, changes: 0, gpuHi: -1, gpuAt: 0, off: !!(game.params.capture || (game.params.get && game.params.get('drs') === '0')) };
+    // perf C1: DRS needs to know whether a missed frame was the GPU's fault. The probe's frame timer, reduced to ONE
+    // TIME_ELAPSED query per frame (read back a few frames later, never stalls), feeds _updateDRS. Without it a busy
+    // machine (other GPU processes, compositor stalls) read as "GPU overload": the realtime bench stepped an RTX 5070 at
+    // 0.7 ms GPU down to 85 % and every step is a canvas + render-target resize (setSize 55 ms JS + a 200 ms frame).
+    // Only when DRS can act (realtime play); &perf=1 / the bench keep their own probe settings. &drsgpu=0 off (A/B).
+    if (this.perf && this.perf.gpuAvailable && !this.drs.off && !this.perf.gpuOn && !(game.params.get && game.params.get('drsgpu') === '0')) { this.perf.gpuOn = true; this.perf.gpuSegs = false; }
     /** Late shader programs link in the background instead of freezing the frame (render/programGuard.js). */
     this.guard = game.params.get && game.params.get('guard') === '0' ? null : new ProgramGuard(this);
     /** Static env pieces skip the per-frame matrix recompose (render/staticFreeze.js). */
@@ -158,7 +181,8 @@ export class Renderer {
     this.camera = camera;
     if (!this.post) {
       const lum = this.game.params && this.game.params.get ? Number(this.game.params.get('bloomlum')) : NaN;
-      this.post = new PostFX(this.webgl, this.scene, camera, this.quality, { lumScale: lum > 0 && lum <= 1 ? lum : 0.5, prepass: this.prepass });
+      const nanGuard = !(this.game.params && this.game.params.get && this.game.params.get('nanguard') === '0'); // &nanguard=0: A/B / repro
+      this.post = new PostFX(this.webgl, this.scene, camera, this.quality, { lumScale: lum > 0 && lum <= 1 ? lum : 0.5, prepass: this.prepass, nanGuard });
       this.lighting.post = this.post;
       this.post.applyLook(this.lighting.look || {});
       if (this.perf) this.perf.wrapPasses();
@@ -219,7 +243,14 @@ export class Renderer {
     // own call, > 9 ms — e.g. a heat-throttled laptop CPU) is not a GPU/fill problem: lowering the resolution would only
     // blur the image. Only misses with a light main thread count toward stepping down.
     const cpuOther = (g.perf.sim || 0) + Math.max(0, (g.perf.render || 0) - (this._rwPrev || 0));
-    d.win.push(ms > 20.5 && cpuOther < 9 ? 1 : 0);
+    // perf C1: …and with a frame timer, only misses while the GPU was actually loaded count (decaying max of the recent GPU
+    // frame times ≥ 11 ms, i.e. ≥ 2/3 of the 60 Hz frame). A miss with an idle GPU is contention / compositor / OS
+    // scheduling; a lower resolution cannot fix it and the resize itself is a hitch. No reading (no timer, disjoint, or
+    // stale > 0.5 s) → old behaviour. Drivers whose frame query includes vsync waits read ~16 ms → old behaviour too.
+    const pg = this.perf && this.perf.gpuOn ? this.perf.gpu : null;
+    if (pg && pg.at && pg.at !== d.gpuAt) { d.gpuAt = pg.at; d.gpuHi = Math.max(pg.total, d.gpuHi * 0.92); }
+    const gpuIdle = !!(pg && pg.at && now - pg.at < 500 && d.gpuHi >= 0 && d.gpuHi < 11);
+    d.win.push(ms > 20.5 && cpuOther < 9 && !gpuIdle ? 1 : 0);
     if (d.win.length > 600) d.win.shift();
     const n = d.win.length;
     const missed = (k) => { let s = 0; for (let i = n - k; i < n; i++) s += d.win[i]; return s; };
@@ -241,8 +272,67 @@ export class Renderer {
 
   _drsApply(now) { const d = this.drs; d.lastChange = now; d.win.length = 0; d.changes++; this.resize(); }
 
+  _onContextLost() {
+    const c = this.context;
+    c.state = 'lost'; c.losses++; c.lostAt = performance.now();
+    console.warn('[render] WebGL context lost — waiting for the browser to restore it');
+    // don't let the fight run on behind a black screen: open the stage pause menu (the player resumes when the picture
+    // is back). Not in manual-clock captures (the harness drives the clock) and not outside a stage.
+    try { const f = this.game.flow; if (f && f.pause && f.state === 'stage' && !f.paused && !this.game.manual) f.pause(); } catch (e) { /* ignore */ }
+    this._ctxNote('Restoring graphics…');
+    clearTimeout(this._ctxTimer);
+    this._ctxTimer = setTimeout(() => { if (c.state === 'lost') this._ctxNote('The graphics device was reset and has not come back — reload the page (F5) to continue.'); }, 15000);
+  }
+
+  async _onContextRestored() {
+    const c = this.context, W = this.webgl, t0 = performance.now();
+    c.state = 'restoring'; clearTimeout(this._ctxTimer);
+    try {
+      if (this.perf && this.perf.onContextRestored) this.perf.onContextRestored(); // fresh timer-query extension + pool
+      if (this.guard && this.guard.reset) this.guard.reset(); // every program is gone: nothing is "prepared" any more
+      W.shadowMap.needsUpdate = true;
+      // relink every program the scene uses NOW, in the background (KHR_parallel_shader_compile), while frames are
+      // skipped — instead of ~100 synchronous links on the first restored frame. Compiled for the HDR target the
+      // scene is really drawn into. A stuck driver never holds the game: 60 s cap.
+      if (this.camera) {
+        const prev = W.getRenderTarget();
+        let p = null;
+        try { W.setRenderTarget(this.post && this.postEnabled && this.post.composer ? this.post.composer.inputBuffer : null); p = W.compileAsync(this.scene, this.camera); } finally { W.setRenderTarget(prev); }
+        if (p) await Promise.race([p, new Promise((r) => setTimeout(r, 60000))]);
+        // …but the post chain, shadow-depth and depth-prepass programs are not scene materials: two real frames behind
+        // the note link them (as the stage prewarm does) — measured 12 s for the first visible frame without this
+        for (let i = 0; i < 2 && c.state === 'restoring'; i++) {
+          this._ctxWarm = true;
+          try { this.render(0); } finally { this._ctxWarm = false; }
+          await new Promise((r) => setTimeout(r, 0));
+        }
+      }
+    } catch (e) { console.warn('[render] context restore warm-up failed: ' + (e && e.message)); }
+    if (c.state !== 'restoring') return; // lost again meanwhile
+    c.restoreMs = Math.round(performance.now() - t0); c.restores++; c.state = 'ok';
+    this._ctxNote(null);
+    console.warn(`[render] WebGL context restored (programs relinked in ${c.restoreMs} ms)`);
+  }
+
+  /** Black cover + status line over the canvas while the GL context is gone (a lost canvas paints white in Chromium,
+   *  whatever its CSS background); null removes it. Under the HUD's own layers, input passes through. */
+  _ctxNote(text) {
+    let el = this._ctxEl;
+    if (!text) { if (el) { el.remove(); this._ctxEl = null; } return; }
+    if (!el) {
+      el = this._ctxEl = document.createElement('div');
+      el.className = 'kca-context-note';
+      el.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;'
+        + 'background:#000;pointer-events:none;padding:0 10%;'
+        + 'font:600 15px/1.5 Georgia,serif;letter-spacing:.14em;color:#e9dcc0;text-shadow:0 1px 3px #000';
+      this.webgl.domElement.after(el); // right after the canvas: the HUD / pause menu (later in the DOM) stay on top
+    }
+    el.textContent = text;
+  }
+
   render(frameDt) {
     if (!this.camera || this.game.warmHold) return; // stage prewarm compiling behind the curtain (assets/prewarm.js)
+    if (this.context.state !== 'ok' && !this._ctxWarm) return; // GL context lost / relinking after a restore (_onContextRestored)
     const _rw0 = performance.now();
     this._updateDRS();
     shared.uTime.value = this.game.realTime ?? this.game.time ?? 0;

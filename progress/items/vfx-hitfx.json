@@ -2,18 +2,35 @@
   "id": "vfx-hitfx",
   "title": "VFX: hit feedback + effect library",
   "wave": "B",
-  "status": "review",
-  "iter": 2,
-  "score": 4.5,
+  "status": "critic",
+  "iter": 6,
+  "score": 4.83,
   "verdict": "FAIL",
-  "gap": "The magic_fire hit VFX renders a broken-looking duplicated/smeared ghost of the victim's own body silhouette radiating from the impact point (reproducible in progress/shots/critic/vfx-hitfx-r2/showcase/magic_fire_a.png and magic_fire_b.png) -- reads as a rendering bug, not a flame effect. Beyond that glitch, light/heavy/knockdown/ko/otg/magic_earth hits are still visually near-identical generic white-line starbursts with a blown-out white core, distinguished only by the ground-ring tint color -- the claimed per-weight/element motif differentiation did not land.",
-  "note": "gaps fixed in magic-vfx r1 (fire ghost, weight motifs, trail mask)",
+  "gap": "Board r5 (Opus 4.83 / Astra 5.83 / Argon 4.33): light hits now read in controlled stills on both stages (white core, dark contour, body flash) — but in a real stage-2 brawl they still vanish (~40 px symmetric star sticker). Fire is still flat perforated cards; heavy/knockdown share rigid identical crescents; rings are thin uniform strokes. REGRESSION: dark flat-shaded rock chips now spawn on non-earth hits (knockdown/OTG/back attack, thief kicks in the camp). Three rounds this wave without movement (4.83 → 4.67 → 4.83): needs a different approach (authored flipbook/texture-based shapes) in C2.",
+  "note": "C1 note-only: HitFlash NaN clamp/finite normalize + post-flash retune; Morvane 0/120 NaN with post guards off and all non-floor material guards off. Separate s5_floor guard-off NaNs escalated. Orange luma +1.43→+5.17; GPU combat/cast7.95/8.33ms≈1650Ti. Evidence c1-nan; status/iter unchanged.",
   "shots": [
+    "progress/shots/vfx-hitfx/c1-flash/verified/matched-varkhul/after_contact_0ms_box2x.png",
+    "progress/shots/vfx-hitfx/r5/debris-fix/contact_eight_133ms.png",
+    "progress/qa/board-c1/vfx-hitfx-r5/gameplay_contacts.png",
+    "progress/shots/vfx-hitfx/r5/light-stage2/contact_33ms.png",
+    "progress/shots/vfx-hitfx/r5/gameplay_contacts.png",
+    "progress/shots/vfx-hitfx/r5/contact_eight_33ms.png",
+    "progress/shots/vfx-hitfx/r5/magic_fire_133ms_crop2x.png",
+    "progress/qa/board-c1/vfx-hitfx-r4/light-game/light_gameplay.png",
+    "progress/shots/vfx-hitfx/r4/final/contact_eight_a.png",
+    "progress/qa/board-c1/vfx-hitfx-r3/hits/contact_eight_motifs.png",
+    "progress/shots/vfx-hitfx/r3/ringless/contact_a.png",
+    "progress/shots/vfx-hitfx/r3/ringless/contact_b.png",
+    "progress/shots/vfx-hitfx/r3/showcase-fire/sheet.png",
     "progress/shots/critic/vfx-hitfx-r2/brawl/frame_0032.png",
     "progress/shots/vfx-hitfx/r2d/sheet_b.png",
     "progress/shots/critic/vfx-hitfx-r1/weights/ko_b.png"
   ],
   "clips": [
+    "progress/shots/vfx-hitfx/r5/brawl-stage2/clip.mp4",
+    "progress/shots/vfx-hitfx/r4/light-game-retry/clip.mp4",
+    "progress/shots/vfx-hitfx/r3/brawl1/clip.mp4",
+    "progress/shots/vfx-hitfx/r3/brawl2/clip.mp4",
     "progress/shots/critic/vfx-hitfx-r2/brawl/clip.mp4",
     "progress/shots/vfx-hitfx/r2-brawl2/clip.mp4",
     "progress/shots/critic/vfx-hitfx-r1/brawl/clip.mp4"
@@ -34,8 +51,32 @@
       "verdict": "FAIL",
       "gap": "The magic_fire hit VFX renders a broken-looking duplicated/smeared ghost of the victim's own body silhouette radiating from the impact point (reproducible in progress/shots/critic/vfx-hitfx-r2/showcase/magic_fire_a.png and magic_fire_b.png) -- reads as a rendering bug, not a flame effect. Beyond that glitch, light/heavy/knockdown/ko/otg/magic_earth hits are still visually near-identical generic white-line starbursts with a blown-out white core, distinguished only by the ground-ring tint color -- the claimed per-weight/element motif differentiation did not land.",
       "shot": "progress/shots/critic/vfx-hitfx-r2/brawl/frame_0032.png"
+    },
+    {
+      "t": "2026-10-20T20:20:06.055Z",
+      "iter": 3,
+      "score": 4.83,
+      "verdict": "FAIL",
+      "gap": "Board (Opus 4.83 / Astra 5.67 / Argon 4.67; ghost bug gone per 2 of 3): the hit motifs are still primitive shapes — magic_fire is stiff translucent orange cones/strips hugging the victim, no flame shape, no hot core; earth is a flat mint paper star, heavy a flat yellow star. Light hits are nearly invisible in game (thin ribbon, no contact spark/flash). Needs designed flame licks with a yellow-white core + embers, shaded rock shards, comic slash spikes, and a crisp contact spark on every light hit.",
+      "shot": "progress/qa/board-c1/vfx-hitfx-r3/hits/contact_eight_motifs.png"
+    },
+    {
+      "t": "2026-10-20T21:21:45.698Z",
+      "iter": 4,
+      "score": 4.67,
+      "verdict": "FAIL",
+      "gap": "Board r4 (Opus 4.5 / Astra 5.33 / Argon 4.33): unanimous — in-game hits are still nearly invisible at gameplay distance on the bright beige stage-2 deck: light hits are a few pale-gold pixels with no core, spikes or flash (the round-1 brightness cap made them vanish on light stages). Up close the motifs are still flat 2D cutouts (fire = a flat flame sticker that splits into two skewed copies; heavy/knockdown = flat star polygons; earth debris = flat-shaded polyhedra). Needs a ~60 px contact spark with a white-hot core, dark/warm contrast contour and thick directional spikes on every hit, plus animated, layered fire.",
+      "shot": "progress/qa/board-c1/vfx-hitfx-r4/light-game/light_gameplay.png"
+    },
+    {
+      "t": "2026-10-20T21:49:39.645Z",
+      "iter": 5,
+      "score": 4.83,
+      "verdict": "FAIL",
+      "gap": "Board r5 (Opus 4.83 / Astra 5.83 / Argon 4.33): light hits now read in controlled stills on both stages (white core, dark contour, body flash) — but in a real stage-2 brawl they still vanish (~40 px symmetric star sticker). Fire is still flat perforated cards; heavy/knockdown share rigid identical crescents; rings are thin uniform strokes. REGRESSION: dark flat-shaded rock chips now spawn on non-earth hits (knockdown/OTG/back attack, thief kicks in the camp). Three rounds this wave without movement (4.83 → 4.67 → 4.83): needs a different approach (authored flipbook/texture-based shapes) in C2.",
+      "shot": "progress/qa/board-c1/vfx-hitfx-r5/gameplay_contacts.png"
     }
   ],
   "created": "2026-09-23T21:54:22.996Z",
-  "updated": "2026-09-24T14:07:39.945Z"
+  "updated": "2026-10-21T03:10:43.055Z"
 }

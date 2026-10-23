@@ -1,0 +1,42 @@
+{
+ "item": "hero-seraphine",
+ "round": 6,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/hero-seraphine-r6/blind/blind.png",
+   "what": "Blind pair, tiles A/B/C in randomised order. One tile is the in-game stage-1 still (/?mode=stage&stage=1&p1=seraphine&bot=1, warm 6000 ms, 1600x900); the other two tiles are reference images (identities withheld from this pack). Composer: tools/blindpair.mjs."
+  },
+  {
+   "path": "progress/qa/board-c1/hero-seraphine-r6/face_35/shot.png",
+   "what": "Seraphine face close-up, three-quarter yaw 35: /?mode=showcase&what=hero&id=seraphine&cam=face&yaw=35&spin=0, warm 600 ms, 1600x900, RTX 5070."
+  },
+  {
+   "path": "progress/qa/board-c1/hero-seraphine-r6/face_0/shot.png",
+   "what": "Seraphine face close-up, front yaw 0: /?mode=showcase&what=hero&id=seraphine&cam=face&yaw=0&spin=0, warm 600 ms, 1600x900, RTX 5070."
+  },
+  {
+   "path": "progress/qa/board-c1/hero-seraphine-r6/face_90/shot.png",
+   "what": "Seraphine face close-up, profile yaw 90: /?mode=showcase&what=hero&id=seraphine&cam=face&yaw=90&spin=0, warm 600 ms, 1600x900, RTX 5070."
+  },
+  {
+   "path": "progress/qa/board-c1/hero-seraphine-r6/full_35_180.png",
+   "what": "Full-body showcase stills side by side, both colour (not greyscale): left cam=full yaw=35, right cam=full yaw=180 (/?mode=showcase&what=hero&id=seraphine&cam=full&yaw=<35|180>&spin=0, warm 600 ms, 1600x900 each, scaled to 1200 px wide for this pack)."
+  },
+  {
+   "path": "progress/qa/board-c1/hero-seraphine-r6/ingame/shot.png",
+   "what": "In-game stage 1 (/?mode=stage&stage=1&p1=seraphine&bot=1), warm 6000 ms, 1600x900. Seraphine is bot-controlled in the fight phase with 2 enemies on the stage (engine info)."
+  },
+  {
+   "path": "progress/qa/board-c1/hero-seraphine-r6/ingame_head_2x.png",
+   "what": "2x nearest-neighbour crop of the head of the in-game stage-1 still (240x220 source px, source box left 563, top 352, centred on the head near x 683, y 462)."
+  },
+  {
+   "path": "progress/qa/board-c1/hero-seraphine-r6/poses/poses.png",
+   "what": "Pose sheet from tools/scenarios/anim_poses.mjs (cam=full yaw=90, crop 450,40,700,820, 8 columns, 25 tiles): walk 0/8/16/24, light_1 0/6/12, light_2 0/6/12, light_3 0/8/16, heavy 0/10/20, launcher 0/8/16, run_attack 0/8/16, back_attack 0/8/16."
+  }
+ ],
+ "clips": [],
+ "probes": [],
+ "errors": [],
+ "key": "progress/qa/board-c1/hero-seraphine-r6/blind/key.json"
+}

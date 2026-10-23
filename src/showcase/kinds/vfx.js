@@ -14,6 +14,15 @@ export default {
     const { params, game } = ctx;
     const id = params.id || 'hit_spark';
     await ctx.stage(params.get('stage', 'stage1'));
+    // Idle A/B proved the pale victim was the stage's actor key, before any hit/flash. Give this inspection
+    // showcase a restrained key so material colour and a brief contact flash can both be assessed.
+    // &lighting=stage restores the exact stage rig for comparison; real stage gameplay keeps its own rig.
+    if (params.get('lighting') !== 'stage') {
+      const light = game.renderer.lighting, p = light.preset;
+      light.apply({ ...p, character: { ...p.character,
+        key: { ...p.character.key, intensity: 1.15, wrap: 0.18, albedoFloor: 0.08, albedoLiftMax: 1.4 },
+        ambientIntensity: 0.16, clamp: { knee: 0.55, max: 0.95 } } });
+    }
     const hitMode = id === 'hit_spark' || id === 'hits';
     const heroId = params.get('hero', 'brann');
     const hero = await ctx.hero(heroId, { x: hitMode ? -1.0 : -1.6, puppet: true });

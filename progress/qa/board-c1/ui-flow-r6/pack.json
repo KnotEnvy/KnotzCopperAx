@@ -1,0 +1,53 @@
+{
+ "item": "ui-flow",
+ "round": 6,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/ui-flow-r6/select/select_both_ready.png",
+   "what": "Character select, both players READY, 1600x900, real flow from tools/scenarios/ui-r6-select.mjs, shot taken after P2's READY press (both READY stamps on, no toast). Settle: scenario settle() waits until every finite CSS animation has finished, then 120 ms wall clock; 3D set built + 1.5 s sim advance before the select shots"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r6/select/hand_centre_2x.png",
+   "what": "2x nearest-neighbour crop of the centre skeletal hand, from select/hand_center_palm.png (region x 520-1100, y 300-600). Source still: select scenario, UI hidden, camera pos [0.2, 3.4, 4.8] look [0, 1.2, 0] fov 30, settled with scenario settle() (finite CSS animations finished + 120 ms). Crop made by _runner/compose.mjs"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r6/select/select_duplicate_pick.png",
+   "what": "Character select, duplicate-pick state, 1600x900: P1 readied Brann, P2 pressed on Brann; TAKEN toast reads BRANN IS TAKEN — CHOOSE ANOTHER, shot 500 ms after P2's press. Settle: scenario settle() (finite CSS animations finished + 120 ms); toast life counts render-frame time, so it is still live"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r6/map/1600x900_to5/map_to5.png",
+   "what": "Map screen, route drawn to stage 5, 1600x900, showcase id=map to=5 t=5.5 (fresh capture). Settle: 600 ms wall clock, then settleCss (tools/lib/uioverlap.mjs) before the shot, via _runner/settled.mjs"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r6/hud_2p/hud_2p.png",
+   "what": "In-game HUD, 2P showcase (Brann + Seraphine) with both combo widgets set by the showcase (P1 14 hits rank B, P2 52 hits rank KNOT), 1600x900, showcase id=hud. Settle: 600 ms wall clock, then settleCss before the shot"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r6/tally_ranking_stack.png",
+   "what": "Stacked composite of two fresh 1600x900 stills, 1:1 (1600x1800): top = stage-clear tally (showcase id=tally t=9); bottom = ranking screen (showcase id=ranking t=3). Each still settled with 600 ms wall clock + settleCss before the shot (_runner/settled.mjs)"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r6/title_menu_stack.png",
+   "what": "Stacked composite of two fresh 1600x900 stills, 1:1 (1600x1800): top = title screen, PRESS START (01_title); bottom = mode menu after down x2 then up x2, ARCADE selected (02_menu). Real game via _runner/title_menu.mjs; each still 600 ms wall clock + settleCss before the shot"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r6/blind/blind.png",
+   "what": "Blind pair: tiles A-C in random order, labels stripped. One tile is the map to-stage-4 capture (1600x900, showcase id=map to=4 t=5.5, settled 600 ms wall clock + settleCss); the other two are reference images. Key in blind/key.json (not opened by the runner)"
+  }
+ ],
+ "clips": [],
+ "probes": [
+  {
+   "name": "tools/ui-overlap.mjs --selftest",
+   "path": "progress/qa/board-c1/ui-flow-r6/probes/overlap/overlap.json",
+   "headline": "ui-overlap: 93/93 PASS (31 states x 3 sizes 1280x720, 1600x900, 1920x1080; no text overlap, nothing off-screen; selftest PASS at all 3 sizes); gpu RTX 5070; pageErrors 0"
+  },
+  {
+   "name": "tools/scenarios/ui-flow.mjs",
+   "path": "progress/qa/board-c1/ui-flow-r6/flow/ui-flow.json",
+   "headline": "42/42 checks PASS; FAIL: none; errors 0; gpu RTX 5070; pageErrors 0, consoleErrors 0"
+  }
+ ],
+ "errors": [],
+ "key": "progress/qa/board-c1/ui-flow-r6/blind/key.json"
+}

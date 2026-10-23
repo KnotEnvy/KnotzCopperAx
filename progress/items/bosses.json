@@ -3,12 +3,15 @@
   "title": "Bosses: Brute Brothers → Morvane Deathcoil",
   "wave": "B",
   "status": "critic",
-  "iter": 7,
-  "score": 6.5,
+  "iter": 10,
+  "score": 7.17,
   "verdict": "FAIL",
-  "gap": "Hero earth-magic monoliths (flat black slabs with lime cracks) spawn in front of the boss and hide it for 2+ s. Varkhul's rally is fully hidden (fight_s4 sheet), and so are Morvane's stagger (dom_s5 t30) and the Brute Brothers (dom_s1 t30). boss_dom vis reads 0.95-0.98 because it ignores these meshes. In boss arenas, place monoliths behind or beside the boss's screen box or fade them to about 30% where they overlap it, and add magic props to boss_dom's occluders.",
-  "note": "r7 poise: super-armour, flinch grace, poise meter -> STAGGER + counter, break immunity; lead boss grounded 0% in all 5 arenas (was 16-69%), threat 81-85%, TTK 50-92 s",
+  "gap": "Board C1 r9 (Fable 6.5 / Astra 7.08 / Muse 7.33); r10 fixed the verified PostFX pulse blowout (no board after). C2: boss silhouettes/stances read alike (per-boss idle and weapon carry), Cinderwyrm/Wyrm Rider asset pass, key-lit capes.",
+  "note": "Boss pulses fixed (ca ≤0.01, flash 0; PostFX clamp): stagger/defeat clips flash 0 / blank 0; spacing for all 5 bosses: boss on lying hero 0 %; .kca-boss probe confirmed + bannerSeen; Morvane cape folds + hem spring",
   "shots": [
+    "progress/shots/bosses/c1r10/varkhul_defeat_sheet.png",
+    "progress/shots/bosses/c1r9/knock_cycles_sheet.png",
+    "progress/shots/bosses/c1r8/final/dom_s4/t15.png",
     "progress/shots/bosses/critic_r7/dom_s1/t12.png",
     "progress/shots/bosses/r9/clip_s5/sheet.png",
     "progress/shots/bosses/r9/final_s2/t30.png",
@@ -27,6 +30,9 @@
     "progress/shots/bosses/r3/stage5/sheet.png"
   ],
   "clips": [
+    "progress/shots/bosses/c1r10/clip_pulse/clip.mp4",
+    "progress/shots/bosses/c1r9/clip_knock/clip.mp4",
+    "progress/shots/bosses/c1r8/final/clip_varkhul/clip.mp4",
     "progress/shots/bosses/critic_r7/fight_s4/clip.mp4",
     "progress/shots/bosses/r9/clip_s5/clip.mp4",
     "progress/shots/bosses/critic_r6/fight_s5/clip.mp4",
@@ -35,10 +41,7 @@
     "progress/shots/bosses/r7/r5clip4/clip.mp4",
     "progress/shots/bosses/crit4/fight_s4/clip.mp4",
     "progress/shots/bosses/crit4/clip5/clip.mp4",
-    "progress/shots/bosses/r7/s2fight/clip.mp4",
-    "progress/shots/bosses/crit3/fight5/clip.mp4",
-    "progress/shots/bosses/r5/s4clip/clip.mp4",
-    "progress/shots/bosses/crit2/stage1/clip.mp4"
+    "progress/shots/bosses/r7/s2fight/clip.mp4"
   ],
   "history": [
     {
@@ -104,8 +107,16 @@
       "verdict": "FAIL",
       "gap": "Hero earth-magic monoliths (flat black slabs with lime cracks) spawn in front of the boss and hide it for 2+ s. Varkhul's rally is fully hidden (fight_s4 sheet), and so are Morvane's stagger (dom_s5 t30) and the Brute Brothers (dom_s1 t30). boss_dom vis reads 0.95-0.98 because it ignores these meshes. In boss arenas, place monoliths behind or beside the boss's screen box or fade them to about 30% where they overlap it, and add magic props to boss_dom's occluders.",
       "shot": "progress/shots/bosses/critic_r7/dom_s1/t12.png"
+    },
+    {
+      "t": "2026-10-21T04:32:54.100Z",
+      "iter": 10,
+      "score": 7.17,
+      "verdict": "FAIL",
+      "gap": "Board C1 r9 (Fable 6.5 / Astra 7.08 / Muse 7.33); r10 fixed the verified PostFX pulse blowout (no board after). C2: boss silhouettes/stances read alike (per-boss idle and weapon carry), Cinderwyrm/Wyrm Rider asset pass, key-lit capes.",
+      "shot": "progress/shots/bosses/c1r10/varkhul_defeat_sheet.png"
     }
   ],
   "created": "2026-09-26T15:13:12.732Z",
-  "updated": "2026-09-30T18:34:29.577Z"
+  "updated": "2026-10-21T04:32:54.100Z"
 }

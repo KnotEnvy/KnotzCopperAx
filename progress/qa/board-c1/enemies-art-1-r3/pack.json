@@ -1,0 +1,42 @@
+{
+ "item": "enemies-art-1",
+ "round": 3,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r3/ingame/stage2/lineup2.png",
+   "what": "Stage 2 in-game lineup, 1600x900, fresh capture 2026-10-20 (RTX 5070). Brann (P1) in a stage-2 fight; scenario spawns marauder straw, rust, violet, iron, then thief blue and thief green in two depth rows in front of P1; frame lineup2 (about 1.9 s after spawn). Skin check 0 stretched."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r3/blind/blind.png",
+   "what": "Blind pair, tiles A-C in random order: the stage-2 lineup above plus two reference images (refs/modern/absolum_magic-green-crowd.jpg, refs/golden-axe/ga-art_enemies-official.png). Labels stripped."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r3/ingame/stage2/lineup2_grey.png",
+   "what": "Greyscale of the stage-2 lineup above (sharp grayscale transform of the same capture; not a new render), 1600x900."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r3/ingame/stage2/lineup2_grey_50pct.png",
+   "what": "Greyscale of the stage-2 lineup, downscaled to 50 percent (800x450, lanczos3). Derived from the same capture."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r3/viewer/tiers_four_three_quarter_colour.png",
+   "what": "Viewer three-quarter, rest pose, 800x900 per tile, left to right: marauder straw (weapon_club), rust (weapon_mace), violet (weapon_mace_flanged), iron (weapon_mace_spiked). Four fresh viewer captures tiled into one image."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r3/viewer/tiers_four_three_quarter_grey.png",
+   "what": "Greyscale of the four viewer tiles above (same pixels, sharp grayscale transform of the colour captures; not a new render), left to right straw, rust, violet, iron."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r3/ingame/stage1/lineup2.png",
+   "what": "SECONDARY: stage-1 in-game lineup, 1600x900, same spawn list as the stage-2 lineup. Stage-1 lighting is known to wash out actors (stage team issue, not an actor defect)."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r3/crops/stage2_marauder_torso_arm_2x.png",
+   "what": "2x nearest crop (140x185 source px, x1395-1535 y385-570) of the stage-2 lineup: torsos and arms of a straw marauder (left, yellow vest) and a rust marauder (right, orange jerkin, bare forearm)."
+  }
+ ],
+ "clips": [],
+ "probes": [],
+ "errors": [],
+ "key": "progress/qa/board-c1/enemies-art-1-r3/blind/key.json"
+}

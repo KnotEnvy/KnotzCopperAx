@@ -222,6 +222,43 @@ frame), `&fd=1` (first-draw program log + texture uploads ≥ 512 px after the f
 0.7–3.3 s gaps at their start, and a reload in the same browser hides first-compile stalls (the GPU process keeps its shader caches) —
 `perf-freshtrace.mjs` traces from a FRESH browser.
 
+### 5c. Wave C1: the QA / baseline command set (repeat these on a quiet machine)
+Every number in the C1 results (§6) came from these commands. Run them in this order (the exclusive bench must not overlap
+anything else of yours); evidence goes to `progress/qa/perf-c1/<run>`. Label every result with the machine state (`uptime`
+load, other captures / Blender running).
+```
+# 1. realtime 5-stage bench, exclusive (takes all KCA_CAPTURE_SLOTS; ~7 min once it has them, but it blocks every other
+#    team's captures while it drains the slots — 18+ min on a busy day). WAVE RULE (orchestrator, C1): only at wrap-up on a
+#    quiet machine; during a wave use the non-exclusive tools below. The quiet-machine baseline = exactly this, twice:
+KCA_EXCLUSIVE=1 node tools/capture.mjs --realtime --url "/?mode=bench&stages=1,2,3,4,5" --scenario tools/scenarios/perf_bench.mjs --out progress/qa/perf-c1/quiet_bench1 --timeout 2400000
+KCA_EXCLUSIVE=1 node tools/capture.mjs --realtime --url "/?mode=bench&stages=1,2,3,4,5" --scenario tools/scenarios/perf_bench.mjs --out progress/qa/perf-c1/quiet_bench2 --timeout 2400000
+#    read: the log must say exclusive=true; every cell's 1 %-low < 100 ms, no frame > 250 ms, medians ≈ 16.7, DRS 100 % on the
+#    RTX 5070; record `uptime` load before/after. (On Linux boostBrowser() can't raise priority — it prints 0; that's expected.)
+# 2. GPU / programs / JS budgets, all stages × phases, High + Low, 1080p (~60 min)
+node tools/perfbench.mjs --quality high,low --out progress/qa/perf-c1/pb_suite
+#    JS slices > 50 ms without the GPU sampler's blocker floods, with a V8 profile per phase (attribution)
+node tools/perfbench.mjs --stages 1,2,4 --phases combat,cast --quality high,low --no-gpu --no-overdraw --cpuprof --nominify --out progress/qa/perf-c1/pb_js
+# 3. stage reveal + boss appearance in real time, arcade entry (title → map → stage), per stage N = 1..5 (~3 min each)
+BI_STAGE=N node tools/capture.mjs --realtime --url "/?mode=title" --scenario tools/scenarios/bossintro.mjs --out progress/qa/perf-c1/bi/sN --timeout 300000
+# 4. what the GPU process does at the reveal (Skia ops inside each raster flush), and the prewarm's shader-compile timeline
+WP_STAGE=N RT_SKIA=1 RT_AFTER=1500 node tools/capture.mjs --realtime --url "/?mode=title" --scenario tools/scenarios/revealtrace.mjs --out progress/qa/perf-c1/reveal/sN --timeout 300000
+CP_STAGE=N node tools/capture.mjs --realtime --url "/?mode=title" --scenario tools/scenarios/compileprobe.mjs --out progress/qa/perf-c1/compile/sN --timeout 300000
+# 5. programs linked / first drawn after the boss start (incl. a spell), per stage
+node tools/fdaudit.mjs "/?mode=stage&stage=N&p1=brann&bot=1" 3000 --boss --cast
+```
+`bossintro.mjs` windows: `reveal10s` (curtain lift + 10 s), `bossSpawn` (boss wave start → `bossIntro` event), `bossIntro`
+(−1 s … +3 s around the event), `bossAll`. Per window: worst rAF gap, min fps over any 500 ms, longtasks, and every gap ≥ 50 ms
+with that frame's JS (sim / render), programs linked and textures uploaded; with the V8 profile (`BI_PROF=reveal,boss`) the
+top functions inside each gap and longtask. "≈laptop" = raw × 13.6 / this page's cpuCal (JS-bound work only — a gap with
+little JS is GPU-process / compositor time and does not scale that way). `cardwipe.mjs` shoots the stage card's wipe at fixed
+wall-clock times (look check for any card CSS change).
+
+**This machine's shader path is slow (C1 finding).** ANGLE → OpenGL → Mesa d3d12 compiles ~0.5 s per program, serially in the
+GPU process (`compileprobe.mjs`: 59 programs, link → ready p50 1.9 s, max 34 s), so each stage's prewarm curtain lasts
+40–60 s here (one page) — a dev-box property, not the laptop's (ANGLE/D3D11 compiles in parallel worker threads). The
+prewarm therefore waits for programs as long as they keep finishing (`waitPrograms`, 15 s stall / 150 s cap) instead of a
+fixed 30 s cap.
+
 ## 6. Results log
 (see below; newest last)
 
@@ -329,3 +366,18 @@ GPU-process dedicated memory, one page, S1 → S5 in a run (MB): before 633 / 94
 (live GL textures 340 → 225). Console `GL_INVALID_OPERATION` per boot: 28+ → 0. perfbench (final tree, 1080p High, S2/S3 × combat/boss; run pbfinal): est GPU 7.7 / 8.45 / 7.49 ms and S3 boss 11.31 (noisy 1/80 — not a measurement; r3 clean value 9.99),
 0 new programs in every cell, JS p50 (idle-norm) 19.2 / 19.8 (S2), 14.6 / 16.5 (S3) — budgets met, no render-cost change (prewarm draws are behind the curtain;
 release / re-upload happens during the stage load).
+
+### 2026-10-20 · Wave C1 (perf-1650 QA of r4 + chapter1-integration r3) — WSL2 RTX 5070, busy shared machine
+Evidence and full tables: `progress/qa/perf-c1/SUMMARY.md` (commands: §5c). Load avg 4–164 during the wave (6 teams, Blender).
+- **Realtime exclusive bench** (1600×900 High, DRS on), bench1 (r4 tree) → bench2 (final): every median 16.7 in both; 1 %-low max
+  50.1 → 35.5; worst frame 67 → 50 ms; frames ≥ 100 ms 9 → 0 (bench1's were the stage-card raster at the reveal); DRS 85–95 % →
+  100 % everywhere. The r4 multi-second freeze does not reproduce on this machine.
+- **perfbench 1080p** (all 40 cells clean 20/20): ≈1650 Ti GPU High 6.99–10.73 ms (max S2 combat), Low 4.60–7.09 → budgets 12 / 8
+  met; 0 new programs everywhere. JS frames > 50 ms (laptop-norm) only inside the GL draw submission (backpressure; pb_js with
+  --cpuprof: native `uniformMatrix4fv` dominates, our JS ≈ 10 ms) — not a code slice.
+- **Fixes**: (1) stage card wipe animated as a mask (styles.js) — reveal GPU raster 399 → 114 ms, largest flush 160 → 29 ms;
+  (2) DRS steps down only when the per-frame GPU timer says the GPU is loaded (≥ 11 ms) — no more contention-driven resizes;
+  (3) prewarm waits for slow shader compiles while they progress (no fixed 30 s cap; curtain failsafe re-armed) — S5's
+  late-linked boss-window programs 10 → 0; (4) prewarm warms Morvane's lazily built FX material (bosses/_fx.js scaleMat).
+- **This machine's shader compile is ~0.5 s per program, serial** (compileprobe): 40–60 s prewarm curtains here. Re-measure the
+  curtain time on the laptop before judging load times.

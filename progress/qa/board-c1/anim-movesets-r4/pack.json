@@ -1,0 +1,77 @@
+{
+ "item": "anim-movesets",
+ "round": 4,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r4/blind/blind.png",
+   "what": "Blind pair, tiles A/B/C in randomised order. One tile is the Seraphine moveset still at clip frame 489 (/?mode=showcase&what=moveset&id=seraphine, warm 800 ms, 33 ms steps, 1600x900); the other two tiles are reference images (identities withheld from this pack). Composer: tools/blindpair.mjs."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r4/seraphine_489/f489.png",
+   "what": "Seraphine moveset frame 489 (/?mode=showcase&what=moveset&id=seraphine, warm 800 ms, 490 steps of 33 ms, 1600x900, RTX 5070). Engine info at capture: hero state attack, time 16.97 s."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r4/seraphine_489/f489_head_2x.png",
+   "what": "2x nearest-neighbour crop of the head of Seraphine moveset frame 489 (240x220 source px, box left 594, top 305, centred on the trail_face_vis head position x 714, y 415)."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r4/ms-seraphine/sheet.png",
+   "what": "Seraphine moveset showcase contact sheet: 720 frames x 33 ms from warm 800 ms, one tile every 60 frames (frames 0-660, 12 tiles), 1600x900 source frames."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r4/seraphine_late/late_sheet.png",
+   "what": "Seraphine moveset stills at clip frames 628-716 (every 8th frame, 33 ms steps from warm 800 ms, 1600x900 sources), labelled by frame index, 4x3 grid. The window covers the builder notes' Death Stab (about frames 629-680) and run-jump slam (about frames 689-714)."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r4/ms-brann/sheet.png",
+   "what": "Brann moveset showcase contact sheet: 720 frames x 33 ms from warm 800 ms, one tile every 60 frames (frames 0-660, 12 tiles)."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r4/ms-gorrim/sheet.png",
+   "what": "Gorrim moveset showcase contact sheet: 720 frames x 33 ms from warm 800 ms, one tile every 60 frames (frames 0-660, 12 tiles)."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r4/gorrim_closest/closest_f393_head_2x.png",
+   "what": "2x nearest-neighbour crop of the head of Gorrim moveset frame 393 (240x220 source px, box left 593, top 150, centred on the trail_face_vis closest sample x 713, y 260 = 2.05 head radii)."
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r4/ms-seraphine/clip.mp4",
+   "clipcheck": "freeze 0 · spike 2 · flash 0 · blank 0"
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r4/ms-brann/clip.mp4",
+   "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0"
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r4/ms-gorrim/clip.mp4",
+   "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+  }
+ ],
+ "probes": [
+  {
+   "name": "trail_face_vis seraphine",
+   "path": "progress/qa/board-c1/anim-movesets-r4/probe_seraphine/vis.json",
+   "headline": "600 frames: 0 near-head frames (<2.5 radii), 0 leak frames; closest sample 2.79 head radii (row 10); 50 blade-over-head frames; 0 hot-over-face frames"
+  },
+  {
+   "name": "trail_face_vis brann",
+   "path": "progress/qa/board-c1/anim-movesets-r4/probe_brann/vis.json",
+   "headline": "600 frames: 0 near-head frames (<2.5 radii), 0 leak frames; closest sample 2.70 head radii (row 396); 10 blade-over-head frames; 0 hot-over-face frames"
+  },
+  {
+   "name": "trail_face_vis gorrim",
+   "path": "progress/qa/board-c1/anim-movesets-r4/probe_gorrim/vis.json",
+   "headline": "600 frames: 5 near-head frames (<2.5 radii), 0 leak frames; closest sample 2.05 head radii (row 393); 24 blade-over-head frames; 0 hot-over-face frames"
+  }
+ ],
+ "errors": [
+  "ms-gorrim first attempt (kept as ms-gorrim-attempt1-failed/): page.screenshot timeout after 30 s during the frame loop; the rerun in ms-gorrim/ completed with 0 page or console errors.",
+  "ms-brann first attempt (kept as ms-brann-attempt1-failed/): page.screenshot timeout after 30 s during the frame loop (about frame 632); rerun.",
+  "ms-brann second attempt (kept as ms-brann-attempt2-interrupted/): run stalled at frame 23 and was killed when its foreground call was moved to the background; no report.json; rerun.",
+  "ms-brann third attempt (kept as ms-brann-attempt3-failed/): Protocol error Page.captureScreenshot 'Unable to capture screenshot' at about frame 183; rerun.",
+  "The ms-brann/ and ms-gorrim/ clips and sheets are from the reruns (all three runs were attempted under machine-wide capture-slot contention, not for a gate)."
+ ],
+ "key": "progress/qa/board-c1/anim-movesets-r4/blind/key.json"
+}

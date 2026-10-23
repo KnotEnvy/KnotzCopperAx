@@ -1,0 +1,26 @@
+{
+ "wave": "C2",
+ "started": "2026-10-22",
+ "task_prefix": "node:delegated-task:command%3Amcp%3Acff7078b-7492-4d9f-8bcb-a38256610176%3Adelegate-task%3A",
+ "plan": [
+  "A: C1 pre-commit fixes (Fable: Death Stab, rim fade, Seraphine hair-tris; Opus: ogre hurtbox) + Sol 6.1 low concept refs (docs/refs/c2)",
+  "B: C1 wrap-up: quiet perfbench x2 (Fable QA seat), 1P+2P playthroughs (Haiku), prune, ask user to commit",
+  "C: C2 round 1 builders, each art item briefed with its reviewed refs"
+ ],
+ "refs": {
+  "policy": "user 2026-10-22: use Sol 6.1 low imagegen for model reference images when it helps scores; reference only, never shipped",
+  "pilot": "ok: image_gen__imagegen, 1312x1199, ~1 min; pilot drew a male viper -> _rejected (DESIGN says Viper Maiden)"
+ },
+ "running": {
+  "c2-fix-heroes-1": "Fable high: Death Stab + rim fade + seraphine 7100",
+  "c2-fix-combat-1": "Opus high: ogre hurtbox"
+ },
+ "results": {
+  "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
+  "c2-refs-heroes-1": "APPROVED all 5. seraphine_head = strongest target (clean heroic face, big braid clumps, circlet, ochre stripe); seraphine_full good outfit read but boots have heels -> builders use flat wrapped boots; brann_head + gorrim_head on-model; hero_weapons great chunky read but Grudgebrand grip too short for a two-hander -> keep our 2-hand grip length",
+  "c2-refs-bosses-1": "APPROVED all 4: varkhul (huge pauldrons+fur mantle, glowing visor slit, serpent tabard, spiked flail - very distinct silhouette); morvane P1 snake-crown tyrant + P2 coiled horror (great for phase read); hollow_knight_captain (crested helm, blue torn cape, tower shield, moss/rust - distinct from base knight); wyrm_rider (gold cobra-crest captain on red bipedal ember-cracked Cinderwyrm; also a strong Viper Maiden captain target)",
+  "c2-refs-world-1": "APPROVED all 6 with notes: serpent_throne excellent (carved scale coils, rearing cobra heads, green witchfire braziers, axe relic on altar, logo space); skeletal_hands_select = use the HANDS/pedestals only (phalanges touching at knuckle joints, aged ivory, moss, low forearms into ground) - the 3 heroes in it are off-model (archer instead of Gorrim), ignore them; ashen_wilds great mood/dressing target (burnt thatch, rafters, palisade, carts, haze); burnt_hut = exact roof target (layered thatch thickness, charred rafters, ember rim); shellback_crossing strong shell growth lines/barnacles/foam (pagoda roofs are optional flavour); thieves_camp = set dressing only (tents, bedrolls, pots, spit) - 3rd hero is a wizard, off-model",
+  "c2-refs-enemies-1": "APPROVED 5: marauder (ash paint reads as smeared paint on bare skin + handprint - the exact fix for 'white long-sleeve shirt'; studded vest, single pauldron, rope belt w/ bone trophies, fur, iron-bound club); marauder_tiers (straw yellow tabard+skull cap / rust red+iron cap+bandolier / violet+horned helm+chains / iron full plate+big horns - great value+gear ladder); pot_thief (blue pots / green meat sack, patched ragged cloak, big ears/nose); ogre_brutes (green + red w/ silver paint, harness, stone hammers). viper_maiden + viper_tiers: crest shape, scale mantle, bone-fang belt, tabards, value ladder good BUT over-sexualised pin-up + high heels, tiers carry twin sickles not the whip-spear -> use tiers for VALUE/GEAR ladder only; regenerating viper_maiden_v2 (armoured, flat sandals)",
+  "c2-refs-viper-v2": "APPROVED viper_maiden_v2: armoured skirmisher, rigid cobra crest behind ponytail, scale cuirass, scale mantle, bone-fang belt, torn tabards, cobra knee cops, wrapped shins, flat sandals, wavy kris whip-spear. Risk: high collar + dark leggings could re-merge into a 'jumpsuit' -> brief tells builder to keep hard value breaks (bare arms, belt, tabards, wraps)"
+ }
+}

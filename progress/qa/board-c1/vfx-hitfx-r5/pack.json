@@ -1,0 +1,47 @@
+{
+ "item": "vfx-hitfx",
+ "round": 5,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/vfx-hitfx-r5/gameplay_contacts.png",
+   "what": "2x2 composite of full 1600x900 frames from the normal single-player stage gameplay camera (real Light input, Brann vs one rust marauder, first connecting light_1 at t 8.40 s, HP 999 to 994): top row stage 1 at contact +0 ms and +33 ms, bottom row stage 2 at contact +0 ms and +33 ms (tools/scenarios/vfx_light_contact.mjs, RTX 5070)"
+  },
+  {
+   "path": "progress/qa/board-c1/vfx-hitfx-r5/contact_crops_3x.png",
+   "what": "2x2 composite of 3x crops (240x240 region around the projected contact point, scaled to 720x720) from the same four gameplay frames: top row stage 1 at +0 ms and +33 ms, bottom row stage 2 at +0 ms and +33 ms"
+  },
+  {
+   "path": "progress/qa/board-c1/vfx-hitfx-r5/blind/blind.png",
+   "what": "Blind pair: three tiles (A, B, C) in random order, all scaled to equal height. One tile is an in-game stage-2 light hit frame at contact +0 ms (real Light input, normal gameplay camera); the other two are reference images. Key not opened"
+  },
+  {
+   "path": "progress/qa/board-c1/vfx-hitfx-r5/contact_eight_33ms.png",
+   "what": "Contact sheet, 4x2 grid of 8 hit kinds (light, heavy, knockdown, KO, OTG, magic_fire, magic_earth, magic_storm), each frame at +33 ms after firing in the VFX showcase (/?mode=showcase&what=vfx&id=hits&at=99&every=99&drs=0, tools/scenarios/vfx.mjs), 1600x900 captures scaled to 480x270, ground effects on, RTX 5070"
+  },
+  {
+   "path": "progress/qa/board-c1/vfx-hitfx-r5/magic_fire_33ms_crop2x.png",
+   "what": "magic_fire hit, VFX showcase, +33 ms after firing: 2x crop of the 430x540 region at x700 y180 of the 1600x900 still, resized to 860x1080"
+  },
+  {
+   "path": "progress/qa/board-c1/vfx-hitfx-r5/contact_eight_133ms.png",
+   "what": "Contact sheet, 4x2 grid of the same 8 hit kinds in the same VFX showcase run, each frame at +133 ms after firing, 1600x900 captures scaled to 480x270, ground effects on, RTX 5070"
+  },
+  {
+   "path": "progress/qa/board-c1/vfx-hitfx-r5/magic_fire_133ms_crop2x.png",
+   "what": "magic_fire hit, VFX showcase, +133 ms after firing: 2x crop of the same 430x540 region at x700 y180, resized to 860x1080"
+  },
+  {
+   "path": "progress/qa/board-c1/vfx-hitfx-r5/brawl-stage2/connecting-hits-sheet.png",
+   "what": "In-game brawl, stage 2 (/?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1&drs=0, tools/scenarios/vfx_hits_game.mjs, bot vs bot, 1600x900): contact sheet of the 11 frames where CombatSystem hits connected (run_attack, death_stab, light_1, light_2, light_3 x2, light_1 x2, back_attack, magic_t2 earth x2), recorded in connecting-hits.json"
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c1/vfx-hitfx-r5/brawl-stage2/clip.mp4",
+   "clipcheck": "freeze 0 · spike 17 · flash 0 · blank 0"
+  }
+ ],
+ "probes": [],
+ "errors": [],
+ "key": "progress/qa/board-c1/vfx-hitfx-r5/blind/key.json"
+}

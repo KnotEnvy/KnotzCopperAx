@@ -3,12 +3,16 @@
   "title": "Enemies art 1: Pot Thief + Ashen Marauder tiers",
   "wave": "B",
   "status": "critic",
-  "iter": 2,
-  "score": 6,
+  "iter": 5,
+  "score": 6.67,
   "verdict": "FAIL",
-  "gap": "In stage lighting the marauders' bare skin (roughly 60% of each silhouette) renders as a flat, pale peach-clay mass with almost no value or hue change from chest to arms to face. All 4 tiers read as the same naked mannequin, and the tier comes only from thin accent straps and the helm. Darken and warm the skin albedo (sunburn/ash-grime tone, value at least 25% below the gear highlights), add cavity/AO in the skin so muscle form survives the stage key, and make each tier's torso gear cover more of the chest. Verify with in-game stage-1 and stage-2 lineup stills where the tiers still separate by value in greyscale at 50% downscale.",
-  "note": "planning: tiers as per-tier GLBs from one bake; writing build scripts",
+  "gap": "Board C1 r5 (Fable 6.33 / Sol 6.67 / Muse 7.33): arm rings gone, muscle, tier values, folds credited. Straw tier's ash-white arms read as a white long-sleeve shirt (hard neckline and cuff) - needs a broken mottled wash with skin showing through. Skin is flat vinyl on all tiers; deltoid sits like a ball cap; grime over the eye on straw/iron; thief has no cloak (hood = balaclava), lumpy face.",
+  "note": "r5: sculpted arm anatomy (no painted rings), per-tier body wash + re-valued cloth -> S1/S2 tier steps >=10 (thieves >=10), tunic folds, dented/worn iron, eyes clear, thief sack/hood/skirt reworked; skin 0",
   "shots": [
+    "progress/shots/enemies-art-1/c1r5/final/viewer/tiers_34_colour.png",
+    "progress/shots/enemies-art-1/c1r4/final/s2/lineup2.png",
+    "progress/qa/board-c1/enemies-art-1-r3/ingame/stage2/lineup2.png",
+    "progress/shots/enemies-art-1/c1/ingame/s2/lineup2.png",
     "progress/shots/critic/enemies-art-1-r2/s1_lineup/lineup.png",
     "progress/shots/critic/enemies-art-1-r1/stage1_with_enemies/with_enemies.png",
     "progress/shots/critic/enemies-art-1-r1/marauder_iron/shot.png",
@@ -31,8 +35,24 @@
       "verdict": "FAIL",
       "gap": "In stage lighting the marauders' bare skin (roughly 60% of each silhouette) renders as a flat, pale peach-clay mass with almost no value or hue change from chest to arms to face. All 4 tiers read as the same naked mannequin, and the tier comes only from thin accent straps and the helm. Darken and warm the skin albedo (sunburn/ash-grime tone, value at least 25% below the gear highlights), add cavity/AO in the skin so muscle form survives the stage key, and make each tier's torso gear cover more of the chest. Verify with in-game stage-1 and stage-2 lineup stills where the tiers still separate by value in greyscale at 50% downscale.",
       "shot": "progress/shots/critic/enemies-art-1-r2/s1_lineup/lineup.png"
+    },
+    {
+      "t": "2026-10-20T21:42:26.750Z",
+      "iter": 3,
+      "score": 6.17,
+      "verdict": "FAIL",
+      "gap": "Board r3 (Fable 6.17 / Astra 6.33 / Argon 6.17): the bare-mannequin gap is FIXED (full torso garments, weathered skin, tiers separate by colour). Now the marauders read as smooth vinyl figurines: single-tone cloth with no weave/folds/wear, flat grey iron with no worn edges, pale paint-spill grime, arms as smooth cylinders, grime smeared over the eyes; tiers still compress at 50% greyscale (straw/rust/iron); thief sacks are smooth balloons.",
+      "shot": "progress/qa/board-c1/enemies-art-1-r3/ingame/stage2/lineup2.png"
+    },
+    {
+      "t": "2026-10-21T04:32:54.054Z",
+      "iter": 5,
+      "score": 6.67,
+      "verdict": "FAIL",
+      "gap": "Board C1 r5 (Fable 6.33 / Sol 6.67 / Muse 7.33): arm rings gone, muscle, tier values, folds credited. Straw tier's ash-white arms read as a white long-sleeve shirt (hard neckline and cuff) - needs a broken mottled wash with skin showing through. Skin is flat vinyl on all tiers; deltoid sits like a ball cap; grime over the eye on straw/iron; thief has no cloak (hood = balaclava), lumpy face.",
+      "shot": "progress/shots/enemies-art-1/c1r5/final/viewer/tiers_34_colour.png"
     }
   ],
   "created": "2026-09-24T23:15:21.124Z",
-  "updated": "2026-09-28T21:57:29.627Z"
+  "updated": "2026-10-21T04:32:54.054Z"
 }

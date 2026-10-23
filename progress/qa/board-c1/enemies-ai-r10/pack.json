@@ -1,0 +1,164 @@
+{
+  "item": "enemies-ai",
+  "round": 10,
+  "images": [
+    {
+      "path": "progress/qa/board-c1/enemies-ai-r10/coop_still/frame_0005.png",
+      "what": "2P co-op crowd still: showcase url ?mode=showcase&what=ai&id=crowd&p2=seraphine at 1600x900, warm 5000 ms, frame 5 of a 12-frame run at 100 ms steps; about 3 standing foes and 1 downed foe on screen (counted by eye, approximate); two heroes. Not stage mode. The bottom-left debug label is visible in this file."
+    },
+    {
+      "path": "progress/qa/board-c1/enemies-ai-r10/coop_still/sheet.png",
+      "what": "2P co-op crowd still sheet: same url and run as coop_still/frame_0005.png, all 12 frames at 100 ms steps in a 3-column grid, row order left to right, top to bottom. Game enemy-team count 7 at the last frame (6.2 s), includes downed bodies."
+    },
+    {
+      "path": "progress/qa/board-c1/enemies-ai-r10/coop/sheet.png",
+      "what": "2P co-op clip sheet: url ?mode=showcase&what=ai&id=coop at 1600x900, warm 8000 ms, 60 frames at 33 ms steps (kept frames of the clip)."
+    },
+    {
+      "path": "progress/qa/board-c1/enemies-ai-r10/coop_crowd/sheet.png",
+      "what": "2P co-op crowd 60-frame clip sheet: url ?mode=showcase&what=ai&id=crowd&p2=seraphine at 1600x900, warm 8000 ms, 60 frames at 33 ms steps (kept frames of the clip)."
+    },
+    {
+      "path": "progress/qa/board-c1/enemies-ai-r10/crowd_still/sheet.png",
+      "what": "Solo crowd still sheet: url ?mode=showcase&what=ai&id=crowd at 1600x900, warm 9000 ms, 12 frames at 100 ms steps in a 3-column grid, row order left to right, top to bottom."
+    },
+    {
+      "path": "progress/qa/board-c1/enemies-ai-r10/coop_still/closeup_right_edge_2x.png",
+      "what": "Close-up of coop_still/frame_0005.png: crop of 360x300 px at x 1240, y 380 (right frame edge), 2x nearest-neighbour upscale."
+    },
+    {
+      "path": "progress/qa/board-c1/enemies-ai-r10/blind/blind.png",
+      "what": "Blind pair: three tiles (A, B, C) in random order; one is the 2P co-op crowd still (coop_still/frame_0005.png) with the bottom debug strip cropped out, two are reference frames (one Golden Axe frame with its HUD cropped). Key not opened."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c1/enemies-ai-r10/coop/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c1/enemies-ai-r10/coop_crowd/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "ai_spacing co-op seed 12345 run a",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/spacing_coop_s12345_a/ai_spacing.json",
+      "headline": "contacts 150 · pairS08 6 · pairS06 3 · minPairS 0.08 · waitInfeasible 0"
+    },
+    {
+      "name": "ai_spacing co-op seed 12345 run b (byte-identical to run a)",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/spacing_coop_s12345_b/ai_spacing.json",
+      "headline": "contacts 150 · pairS08 6 · pairS06 3 · minPairS 0.08 · waitInfeasible 0"
+    },
+    {
+      "name": "ai_spacing co-op seed 7",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/spacing_coop_s7/ai_spacing.json",
+      "headline": "contacts 132 · pairS08 5 · pairS06 3 · minPairS 0.35 · waitInfeasible 0"
+    },
+    {
+      "name": "ai_spacing co-op seed 99",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/spacing_coop_s99/ai_spacing.json",
+      "headline": "contacts 154 · pairS08 12 · pairS06 6 · minPairS 0.10 · waitInfeasible 0"
+    },
+    {
+      "name": "ai_spacing co-op POOLED (4 runs; 3 distinct seeds: 5.3 % pairS08)",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/summary.json",
+      "headline": "pooled pairS08 29/586 = 4.9 % · pairS06 15/586 = 2.6 % · minPairS min 0.08"
+    },
+    {
+      "name": "ai_spacing solo seed 12345 run a",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/spacing_crowd_s12345_a/ai_spacing.json",
+      "headline": "contacts 65 · pairS08 1 · pairS06 1 · minPairS 0.53 · waitInfeasible 0"
+    },
+    {
+      "name": "ai_spacing solo seed 12345 run b (byte-identical to run a)",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/spacing_crowd_s12345_b/ai_spacing.json",
+      "headline": "contacts 65 · pairS08 1 · pairS06 1 · minPairS 0.53 · waitInfeasible 0"
+    },
+    {
+      "name": "ai_spacing solo seed 7",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/spacing_crowd_s7/ai_spacing.json",
+      "headline": "contacts 69 · pairS08 2 · pairS06 1 · minPairS 0.47 · waitInfeasible 0"
+    },
+    {
+      "name": "ai_spacing solo seed 99",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/spacing_crowd_s99/ai_spacing.json",
+      "headline": "contacts 63 · pairS08 1 · pairS06 0 · minPairS 0.62 · waitInfeasible 0"
+    },
+    {
+      "name": "ai_spacing solo POOLED (4 runs)",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/summary.json",
+      "headline": "pooled pairS08 5/262 = 1.9 % · pairS06 3/262 = 1.1 % · minPairS min 0.47"
+    },
+    {
+      "name": "ai_depth co-op seed 12345 run a",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/depth_coop_s12345_a/ai_depth.json",
+      "headline": "samples 162 · spread mean 101.5 px (p10 64) · rows 1.69 · oneRow 6.8 % · spread150 3.1 % · fused 16.0 % (standing 6.2 %) · waiters off-frame 5.4 %, parked-off 0.6 %, edge 10.1 %"
+    },
+    {
+      "name": "ai_depth co-op seed 12345 run b (byte-identical to run a)",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/depth_coop_s12345_b/ai_depth.json",
+      "headline": "samples 162 · spread mean 101.5 px (p10 64) · rows 1.69 · oneRow 6.8 % · spread150 3.1 % · fused 16.0 % (standing 6.2 %) · waiters off-frame 5.4 %, parked-off 0.6 %, edge 10.1 %"
+    },
+    {
+      "name": "ai_depth co-op seed 7",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/depth_coop_s7/ai_depth.json",
+      "headline": "samples 173 · spread mean 103.4 px (p10 74) · rows 1.67 · oneRow 2.3 % · spread150 0 % · fused 16.2 % (standing 9.2 %) · waiters off-frame 4.4 %, parked-off 0, edge 9.2 %"
+    },
+    {
+      "name": "ai_depth co-op seed 99",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/depth_coop_s99/ai_depth.json",
+      "headline": "samples 163 · spread mean 106.7 px (p10 69) · rows 1.85 · oneRow 6.1 % · spread150 0 % · fused 9.8 % (standing 8.0 %) · waiters off-frame 5.1 %, parked-off 0, edge 9.9 %"
+    },
+    {
+      "name": "ai_depth co-op POOLED (4 runs; 3 distinct seeds: fused 14.0 %)",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/summary.json",
+      "headline": "mean of runs: spread 103.3 px (p10 67.8) · rows 1.73 · oneRow 5.5 % · spread150 1.6 % · fused 14.5 % (standing 7.4 %) · off-frame 5.1 % · edge 9.8 %"
+    },
+    {
+      "name": "ai_depth solo seed 12345 run a",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/depth_crowd_s12345_a/ai_depth.json",
+      "headline": "samples 175 · spread mean 111.1 px (p10 71) · rows 1.85 · oneRow 2.3 % · spread150 1.7 % · fused 8.6 % (standing 5.7 %) · waiters off-frame 1.7 %, parked-off 0.3 %, edge 3.3 %"
+    },
+    {
+      "name": "ai_depth solo seed 12345 run b (byte-identical to run a)",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/depth_crowd_s12345_b/ai_depth.json",
+      "headline": "samples 175 · spread mean 111.1 px (p10 71) · rows 1.85 · oneRow 2.3 % · spread150 1.7 % · fused 8.6 % (standing 5.7 %) · waiters off-frame 1.7 %, parked-off 0.3 %, edge 3.3 %"
+    },
+    {
+      "name": "ai_depth solo seed 7",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/depth_crowd_s7/ai_depth.json",
+      "headline": "samples 170 · spread mean 112.3 px (p10 72) · rows 1.92 · oneRow 3.5 % · spread150 0 % · fused 10.6 % (standing 4.7 %) · waiters off-frame 1.2 %, parked-off 0, edge 3.2 %"
+    },
+    {
+      "name": "ai_depth solo seed 99",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/depth_crowd_s99/ai_depth.json",
+      "headline": "samples 172 · spread mean 108.4 px (p10 65) · rows 1.81 · oneRow 8.7 % · spread150 3.5 % · fused 16.3 % (standing 5.2 %) · waiters off-frame 1.6 %, parked-off 0.4 %, edge 3.3 %"
+    },
+    {
+      "name": "ai_depth solo POOLED (4 runs; 3 distinct seeds: fused 11.8 %)",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/summary.json",
+      "headline": "mean of runs: spread 110.7 px (p10 69.8) · rows 1.86 · oneRow 4.2 % · spread150 1.7 % · fused 11.0 % (standing 5.3 %) · off-frame 1.5 % · edge 3.3 %"
+    },
+    {
+      "name": "ai_balance solo crowd (60 s, god, thieves at 10 s and 30 s)",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/balance_crowd/ai_balance.json",
+      "headline": "per hero-min: enemy hits 11, enemy dmg 67.8, hero hits 51, virtual KOs 1.41 · spills 0, escapes 3"
+    },
+    {
+      "name": "ai_balance co-op (60 s, god, thieves at 10 s and 30 s)",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/balance_coop/ai_balance.json",
+      "headline": "per hero-min: enemy hits 8, enemy dmg 49.7, hero hits 69, virtual KOs 1.04 · spills 3, escapes 2"
+    },
+    {
+      "name": "ai_entry stage 1 bot (60 s)",
+      "path": "progress/qa/board-c1/enemies-ai-r10/probes/entry_r10/ai_entry.json",
+      "headline": "first entrant lat 0.62 s · wave first-foe lats 0.62 / 0.32 / 0.63 · one rust marauder (wave 1) lat 9.98 s visible to first attack"
+    }
+  ],
+  "errors": [],
+  "key": "progress/qa/board-c1/enemies-ai-r10/blind/key.json",
+  "notes": "progress/qa/board-c1/enemies-ai-r10/notes.md"
+}

@@ -65,8 +65,9 @@ void main() {
     float h = clamp(dot(p - vBody.xy, ab) / max(1e-6, dot(ab, ab)), 0.0, 1.0);
     float d = length(p - vBody.xy - ab * h);
     // r3: radius swells toward the head end (faces are the worst offenders) and the fade band is wider.
+    // C1 r4: wider still (0.7..1.8 r) so the cut through the ribbon is a long feather, not a blunt-ended wedge.
     float rr = vT.z * mix(0.9, 1.6, h);
-    a *= smoothstep(rr * 0.85, rr * 1.55, d);
+    a *= smoothstep(rr * 0.7, rr * 1.8, d);
   }
   if (a < 0.003) discard;
   // r2: element-coloured body (HDR, blooms) + a THIN white-hot leading line, so the smear never reads as blade steel.
@@ -78,6 +79,7 @@ void main() {
 }`;
 
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _inv = new THREE.Matrix4(), _box = new THREE.Box3(), _m = new THREE.Matrix4();
+const persistOf = (t) => t.style.persist ?? 0.1;
 const _c = new THREE.Color(), _d = new THREE.Vector3(), _vd = new THREE.Vector3(), _tg = new THREE.Vector3(), _sd = new THREE.Vector3();
 const _h0 = new THREE.Vector3(), _h1 = new THREE.Vector3(), _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion();
 
@@ -247,7 +249,25 @@ export class TrailSystem {
         t.ref.updateWorldMatrix(true, false);
         const tip = t.tipL.clone().applyMatrix4(t.ref.matrixWorld), base = t.baseL.clone().applyMatrix4(t.ref.matrixWorld);
         let sp = 0;
-        if (t.last) { _a.subVectors(tip, t.last); sp = _a.length() / Math.max(1e-4, adt); if (sp > 0.01) { t.vel.copy(_a).normalize(); t.speed = sp; t.velAt = now; } }
+        if (t.last) {
+          _a.subVectors(tip, t.last); sp = _a.length() / Math.max(1e-4, adt);
+          if (sp > 0.01) {
+            _a.multiplyScalar(1 / Math.max(1e-6, _a.length()));
+            // C1 r4 (board r3: "trails kink into an acute V-shaped polygonal fold on every hero"): the fold is the
+            // windup->strike reversal drawn as ONE ribbon. When the tip motion reverses (> ~110 deg) at swing speed,
+            // retire the older samples quickly (not a pop: they fade over the next ~70 ms) so the strike starts a
+            // fresh arc from the reversal point.
+            // (compare against the ribbon's direction over the last few samples, not just the previous step: a curved
+            // reversal turns through 180 deg gradually, so step-to-step dots never go negative)
+            const nS = t.samples.length;
+            if (nS >= 2 && sp > t.style.minSpeed * 0.6) {
+              _b.subVectors(t.samples[0].t, t.samples[Math.min(4, nS - 1)].t);
+              const lb = _b.length();
+              if (lb > 0.02 && _b.multiplyScalar(1 / lb).dot(_a) < -0.2) for (const s of t.samples) s.age = Math.max(s.age, persistOf(t) * 0.6);
+            }
+            t.vel.copy(_a); t.speed = sp; t.velAt = now;
+          }
+        }
         t.last = tip.clone();
         t.samples.unshift({ b: base, t: tip, age: 0, sp });
         if (t.samples.length > MAX_RAW) t.samples.length = MAX_RAW;
@@ -329,7 +349,10 @@ export class TrailSystem {
     this.geo.index.clearUpdateRanges(); this.geo.index.addUpdateRange(0, Math.max(1, ii)); this.geo.index.needsUpdate = true;
   }
 
-  /** Owner's hips→head capsule in projected view space ([ax, ay, bx, by, r]; r = 0 disables the mask). */
+  /** Owner's hips→head capsule in projected view space ([ax, ay, bx, by, r]; r = 0 disables the mask).
+   *  Verify changes here with tools/scenarios/trail_face_vis.mjs (moveset showcase; replicates the fragment maths
+   *  across every ribbon segment and flags visible samples inside the head disc) for ALL heroes — wave C1: 0 leak
+   *  frames for seraphine / brann / gorrim over the full 600-frame move list. */
   _bodyCapsule(t, cam) {
     const out = t._bc || (t._bc = [0, 0, 0, 0, 0]);
     out[4] = 0;

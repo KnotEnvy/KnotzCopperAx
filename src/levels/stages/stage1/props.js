@@ -1,6 +1,7 @@
 // Stage 1 props: boulders (3 displaced variants, instanced), broken rail/wattle fences along the road verge,
 // a wrecked cart, barrels, stumps. Wood pieces merge into one mesh per material.
 import * as THREE from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { timber, tube, panel, merge, rngFrom, V3, fbm2, vnoise } from './geo.js';
 import { terrainH } from './terrain.js';
 
@@ -13,11 +14,15 @@ export function rockGeometry(seed, detail = 3) {
     const n = fbm2(v.x * 1.3 + rs, v.y * 1.3 + v.z * 0.7, seed, 4);
     const facet = Math.round(vnoise(v.x * 2.5 + rs, v.z * 2.5 - v.y, seed + 3) * 3) / 3;
     v.multiplyScalar(0.72 + n * 0.5 + facet * 0.12);
-    v.y = v.y > 0 ? v.y * 0.75 : v.y * 0.35;
+    v.y = v.y > 0 ? v.y * 0.95 : v.y * 0.35;
     p.setXYZ(i, v.x * (1 + (seed % 3) * 0.12), v.y, v.z * 0.85);
   }
-  g.computeVertexNormals();
-  return g;
+  // IcosahedronGeometry is non-indexed: recomputing normals on it made every
+  // triangle flat. Weld positions first so the rounded crown shades continuously.
+  g.deleteAttribute('normal'); g.deleteAttribute('uv');
+  const rounded = mergeVertices(g, 1e-4); g.dispose();
+  rounded.computeVertexNormals();
+  return rounded;
 }
 
 export function scatterRocks(ctx, mat, placements) {
@@ -36,7 +41,7 @@ export function scatterRocks(ctx, mat, placements) {
 }
 
 /** Wood props (fences, cart, barrels, stumps) → one merged mesh. Returns fire/smoke spots. */
-export function buildWoodProps(ctx, mats, fx) {
+export function buildWoodProps(ctx, mats, fx, rocks = [], huts = []) {
   const rng = rngFrom(53);
   const wood = [];
   const W = (a, b, r, o = {}) => wood.push(timber(a, b, { r, r2: r * 0.9, rng, sides: 5, seg: 3, mask: o.mask || (() => [0.35 + rng.next() * 0.3, 0, 0, 1]), ...o }));
@@ -100,10 +105,36 @@ export function buildWoodProps(ctx, mats, fx) {
     const g = merge(parts); g.rotateY(rng.next()); g.translate(x, terrainH(x, z), z); wood.push(g);
   }
   // Burnt stumps (a couple smoulder)
-  for (const [x, z, sm] of [[-6, -5.5, 1], [21, -4.4, 0], [38, -5.2, 1], [52, 4.2, 0], [-2, 4.6, 0], [29, 4.8, 1]]) {
+  for (const [x, z, sm] of [[-6, -5.5, 1], [21, -4.4, 0], [38, -5.2, 1], [52, 4.2, 0], [29, 4.8, 1]]) {
     const r = 0.25 + rng.next() * 0.15, h = 0.4 + rng.next() * 0.5;
     W(V3(x, terrainH(x, z) - 0.1, z), V3(x + 0.05, terrainH(x, z) + h, z), r, { sides: 7, broken: 0.15, mask: (t) => [0.6 + t * 0.4, t > 0.8 ? 0.9 : 0, 0, 1] });
     if (sm) fx.smoke([x, terrainH(x, z) + h + 0.1, z], { puffs: 7, rise: 3.5, size: [0.4, 1.8], opacity: 0.3, life: 5, warm: 0.5 });
+  }
+  // C1 r6: scattered collapsed rafters anchor the near-verge firelight pools.
+  // Kept below boot height and outside the playable belt; merged into this draw.
+  const coalRng = rngFrom(906);
+  for (const x of [-12, -2.5, 12.5, 25, 39, 53, 69, 84]) {
+    for (let i = 0; i < 4; i++) {
+      const px = x + (coalRng.next() - 0.5) * 1.3, z = 3.85 + coalRng.next() * 0.9;
+      const y = terrainH(px, z) + 0.055;
+      W(V3(px, y, z), V3(px + 0.3 + coalRng.next() * 0.7, y + coalRng.next() * 0.06, z + (coalRng.next() - 0.5) * 0.7),
+        0.04 + coalRng.next() * 0.025, { sides: 5, seg: 2, broken: 0.08, mask: t => [0.85, 0.3 + t * 0.25, 0, 1] });
+    }
+  }
+  // Splintered boards gather around stones and ruined buildings, leaving the
+  // walkable lane quiet. Existing wood draw, no transparent scorch decals.
+  const piles = rocks.filter(p => p.z > 3.8 && p.z < 6.4).map(p => [p.x, p.z, p.s]);
+  for (const h of huts) piles.push([h.x, h.z + 3.2, .7]);
+  for (const [cx, cz, scale] of piles) {
+    const angle = rng.next() * 6.28;
+    for (let i = 0; i < 3 + Math.floor(scale * 3); i++) {
+      const x = cx + (rng.next() - .5) * 1.8, z = cz + (rng.next() - .5) * .8;
+      const y = terrainH(x, z) + .035, a = angle + (rng.next() - .5) * 1.2;
+      const length = .22 + Math.pow(rng.next(), 2) * 1.3;
+      W(V3(x,y,z), V3(x + Math.cos(a)*length,y + .03,z + Math.sin(a)*length),
+        .018 + rng.next() * .036, { sides: 4, seg: 3, broken: .12, r2: .009,
+          mask: t => [.62 + t * .25, i === 0 ? .16 * t : 0, 0, 1] });
+    }
   }
   const g = merge(wood);
   const m = new THREE.Mesh(g, mats.wood);

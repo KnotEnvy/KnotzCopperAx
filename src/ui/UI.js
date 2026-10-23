@@ -92,17 +92,54 @@ export class UI {
     return el;
   }
 
-  /** Boss intro name card: a blood-red band slashes in with the forged name + epithet. */
-  bossCard(name, epithet = '', seconds = 3.2) {
+  /** Boss intro name card: a blood-red band slashes in with the forged name + epithet (sim-time driven). */
+  bossCard(name, epithet = '', seconds = 2.5) {
     if (this._boss) this._boss.remove();
     const el = document.createElement('div');
-    el.className = 'kca-boss';
+    el.className = 'kca-boss in';
     el.innerHTML = `<div class="band"></div><div class="txt"><div class="ep">${epithet}</div><div class="nm">${forge(name, { metal: 'ember', track: 12, glint: 2 })}</div></div>`;
+    el.dataset.life = String(seconds);
+    el.dataset.t = '0';
+    el.dataset.t0 = String(this.game.time ?? 0);
     this.fxLayer.appendChild(el);
-    requestAnimationFrame(() => el.classList.add('in'));
     this._boss = el;
-    setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); if (this._boss === el) this._boss = null; }, 600); }, seconds * 1000);
+    this._syncBoss(0);
     return el;
+  }
+
+  /** Clamp remaining boss banner life so it finishes animating out within `fadeSec` once the intro ends. */
+  dismissBossCard(fadeSec = 0.35) {
+    const b = this._boss;
+    if (!b) return;
+    const t = Number(b.dataset.t) || 0, life = Number(b.dataset.life) || 2.5;
+    if (life - t > fadeSec) b.dataset.life = String(t + fadeSec);
+  }
+
+  _syncBoss(dt) {
+    const b = this._boss;
+    if (!b) return;
+    const simElapsed = Math.max(0, (this.game.time ?? 0) - Number(b.dataset.t0 || 0));
+    const t = Math.max(Number(b.dataset.t || 0) + dt, simElapsed);
+    const life = Number(b.dataset.life || 2.5);
+    b.dataset.t = String(t);
+    if (t >= life) { b.remove(); this._boss = null; return; }
+    const band = b.querySelector('.band'), txt = b.querySelector('.txt');
+    if (t < 0.32) {
+      const k = t / 0.32;
+      b.style.opacity = String(Math.min(1, k * 1.15));
+      if (band) band.style.transform = `skewY(-3deg) scaleX(${k.toFixed(3)})`;
+      if (txt) { txt.style.opacity = String(k); txt.style.transform = `translateY(${((1 - k) * 10).toFixed(1)}px) scale(${(1.06 - 0.06 * k).toFixed(3)})`; }
+    } else if (t > life - 0.4) {
+      const k = Math.max(0, (life - t) / 0.4);
+      b.classList.add('out');
+      b.style.opacity = String(k);
+      if (band) band.style.transform = `skewY(-3deg) scaleX(${k.toFixed(3)})`;
+      if (txt) { txt.style.opacity = String(k); txt.style.transform = `translateY(${(-(1 - k) * 8).toFixed(1)}px)`; }
+    } else {
+      b.style.opacity = '1';
+      if (band) band.style.transform = 'skewY(-3deg) scaleX(1)';
+      if (txt) { txt.style.opacity = '1'; txt.style.transform = 'translateY(0) scale(1)'; }
+    }
   }
 
   /** Attract-mode banner (DEMO PLAY · PRESS START). */
@@ -117,12 +154,12 @@ export class UI {
 
   go(on) { this._go.classList.toggle('on', !!on); }
 
-  toast(text, seconds = 2) {
+  toast(text, seconds = 2, cls = '') {
     const el = document.createElement('div');
-    el.className = 'kca-toast';
+    el.className = 'kca-toast' + (cls ? ' ' + cls : '');
     el.textContent = text;
     this.fxLayer.appendChild(el);
-    setTimeout(() => el.remove(), seconds * 1000);
+    (this._toasts || (this._toasts = [])).push({ el, left: seconds }); // life counts render-frame dt (capture clock safe)
   }
 
   /** Route an input action to the top-most screen that wants it. */
@@ -132,6 +169,7 @@ export class UI {
   }
 
   update() {
+    if (this._boss) this._syncBoss(0);
     // Feed screens with press edges from both players (same PlayerInput path as gameplay).
     const ins = this.game.input.players;
     for (let i = 0; i < ins.length; i++) {
@@ -143,6 +181,7 @@ export class UI {
 
   render(alpha, frameDt) {
     this.hud.render(frameDt);
+    if (this._toasts && this._toasts.length) this._toasts = this._toasts.filter((t) => { t.left -= frameDt; if (t.left > 0) return true; t.el.remove(); return false; });
     for (const [id, s] of this.screens) { if (s.update) { try { s.update(frameDt); } catch (e) { reportError(`ui:${id}.update`, e); } } }
     if (this._card) {
       const t = Number(this._card.dataset.t) + frameDt, life = Number(this._card.dataset.life);
@@ -152,6 +191,7 @@ export class UI {
       this._card.style.transform = `translate(-50%, -50%) scale(${0.97 + 0.03 * k})`;
       if (t > life) { this._card.remove(); this._card = null; if (this._veil) this._veil.classList.remove('on'); }
     }
+    if (this._boss) this._syncBoss(frameDt);
   }
 
   clearStage() {

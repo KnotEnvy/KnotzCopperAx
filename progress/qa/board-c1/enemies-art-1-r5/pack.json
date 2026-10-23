@@ -1,0 +1,102 @@
+{
+ "item": "enemies-art-1",
+ "round": 5,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r5/ingame/s1/lineup2.png",
+   "what": "Stage 1 in-game lineup, 1600x900, fresh capture 2026-10-21, lineup2 file time 00:09:12 (-0400, RTX 5070). Brann (P1) in stage 1; enemies frozen in an idle pose after spawn (enemy brains removed, stage wave enemies parked off-screen): marauder straw, rust, violet, iron, then thief blue and thief green in two depth rows in front of P1; frame lineup2 (about 1.9 s after spawn). Command: docs/notes/enemies-art-1.md Wave C1 r5, final_game.sh (c1r4 lineup.mjs), on the promoted r5 assets."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r5/ingame/s2/lineup2.png",
+   "what": "Stage 2 in-game lineup, 1600x900, fresh capture 2026-10-21, lineup2 file time 00:08:15 (-0400, RTX 5070). Brann (P1) in stage 2; enemies frozen in an idle pose after spawn, same spawn list and frame as the stage-1 lineup (marauder straw, rust, violet, iron, thief blue, thief green in two depth rows); frame lineup2 (about 1.9 s after spawn). Same command as the stage-1 lineup."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r5/ingame/lineup_grey50_s1_top_s2_bottom.png",
+   "what": "800x900 composite of the 50 percent greyscale (lanczos3, sharp) of each stage's lineup2 frame: top = stage 1 (800x450), bottom = stage 2 (800x450). Made by derive.mjs from the two lineups above; no new render."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r5/crops/stage2_torso_arm_2x_and_faces_4x.png",
+   "what": "Stage 2 crops from the stage-2 lineup2 frame, stacked in one 786x362 image: top = 2x nearest torso/arm band tiles, bottom = 4x nearest face tiles, both in lineup order (marauder straw, rust, violet, iron, thief blue, thief green; the thief tiles are small). Derived by derive.mjs from the capture; no new render."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r5/viewer/tiers_four_three_quarter_colour_over_grey.png",
+   "what": "Viewer three-quarter, rest pose, 3200x1812: top = colour, bottom = greyscale (viewer grey=1 mode). Each row is four 800x900 centre crops of fresh viewer captures (1600x900 each), left to right: marauder straw (weapon_club), rust (weapon_mace), violet (weapon_mace_flanged), iron (weapon_mace_spiked)."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r5/viewer/arm_closeup_straw_iron_over_bust_sheet.png",
+   "what": "4992x1232 stack. Top: 1432x520, two 710x520 crops at the same offset of fresh viewer captures in the ready pose, bust view with weapon: left marauder straw, right marauder iron (arm region). Bottom: bust sheet, four bust-view viewer captures scaled to 700 px high (montage.mjs), left to right straw, rust, violet, iron."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r5/viewer/thieves_sheet_over_detail.png",
+   "what": "4992x1612 stack. Top: thieves viewer sheet, 3200x900, four 800x900 centre crops of fresh viewer captures, left to right: thief blue three-quarter, thief blue back, thief green three-quarter, thief green back. Bottom: thieves detail sheet (montage.mjs, 700 px high), left to right: thief blue face view (hood), thief green face view, thief blue side view (sack and skirt), thief green side view."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r5/blind/blind.png",
+   "what": "Blind pair, tiles A-C in random order (blindpair.mjs), labels stripped. Ours = stage-1 frozen lineup, the lineup.png frame of the same capture as ingame/s1/lineup2.png (a different frame, not used elsewhere in this pack), cropped to y 428-900 to remove the HUD and the stage-1 intro banner. Refs = refs/modern/absolum_magic-green-crowd.jpg and refs/golden-axe/ga-art_enemies-official.png, the same two references as enemies-art-1-r4, recovered from the r4 pack.json text (not from r4 key.json). Ours is a cropped frame; the refs are full images."
+  }
+ ],
+ "clips": [],
+ "probes": [
+  {
+   "name": "stage-1 torso luminance (derive.mjs re-run on the fresh lineup2, 50 % greyscale, bone-placed boxes + silhouette masks)",
+   "path": "progress/qa/board-c1/enemies-art-1-r5/ingame/s1/lineup2_luminance.json",
+   "headline": "S1 box torso 50%-grey luma: straw 55.5, rust 15.3, violet 2.2, iron 15.4, blue 16.3, green 25.2 (%). Silhouette-mask torso band: straw 45.2, rust 21.2, violet 10.2, iron 33.1, blue 13.2, green 23.2 (%)."
+  },
+  {
+   "name": "stage-2 torso luminance (derive.mjs re-run on the fresh lineup2, 50 % greyscale, bone-placed boxes + silhouette masks)",
+   "path": "progress/qa/board-c1/enemies-art-1-r5/ingame/s2/lineup2_luminance.json",
+   "headline": "S2 box torso 50%-grey luma: straw 57.5, rust 19.8, violet 2.5, iron 16.3, blue 21.7, green 30.1 (%). Silhouette-mask torso band: straw 45.7, rust 22.6, violet 10.9, iron 33.4, blue 14.6, green 28.2 (%)."
+  },
+  {
+   "name": "torso luminance steps from the mask band (summary of the two derive JSONs; straw-iron / iron-rust / rust-violet)",
+   "path": "progress/qa/board-c1/enemies-art-1-r5/probes/luminance_summary.json",
+   "headline": "Marauder steps S1 12.1 / 11.9 / 11.0 (min 11.0); S2 12.3 / 10.8 / 11.7 (min 10.8). Thieves mask band S1 blue 13.2 green 23.2; S2 blue 14.6 green 28.2."
+  },
+  {
+   "name": "lineup skin check, stage 1 frozen (skinCheck in lineup.mjs, log)",
+   "path": "progress/qa/board-c1/enemies-art-1-r5/ingame/s1.log",
+   "headline": "SKIN stretched 0. The stage-2 frozen (ingame/s2.log), stage-1 natural (ingame/s1_natural.log) and stage-2 natural (ingame/s2_natural.log) lineup logs also report SKIN stretched 0."
+  },
+  {
+   "name": "skin check sweep, marauder straw (showcase, 53 clips x 3 samples)",
+   "path": "progress/qa/board-c1/enemies-art-1-r5/skin/skin_marauder_straw/skinscan.json",
+   "headline": "clips 53, with-stretch 0."
+  },
+  {
+   "name": "skin check sweep, marauder rust (showcase, 53 clips x 3 samples)",
+   "path": "progress/qa/board-c1/enemies-art-1-r5/skin/skin_marauder_rust/skinscan.json",
+   "headline": "clips 53, with-stretch 0."
+  },
+  {
+   "name": "skin check sweep, marauder violet (showcase, 53 clips x 3 samples)",
+   "path": "progress/qa/board-c1/enemies-art-1-r5/skin/skin_marauder_violet/skinscan.json",
+   "headline": "clips 53, with-stretch 0."
+  },
+  {
+   "name": "skin check sweep, marauder iron (showcase, 53 clips x 3 samples)",
+   "path": "progress/qa/board-c1/enemies-art-1-r5/skin/skin_marauder_iron/skinscan.json",
+   "headline": "clips 53, with-stretch 0."
+  },
+  {
+   "name": "skin check sweep, thief blue (showcase, 50 clips x 3 samples)",
+   "path": "progress/qa/board-c1/enemies-art-1-r5/skin/skin_thief_blue/skinscan.json",
+   "headline": "clips 50, with-stretch 0."
+  },
+  {
+   "name": "skin check sweep, thief green (showcase, 50 clips x 3 samples)",
+   "path": "progress/qa/board-c1/enemies-art-1-r5/skin/skin_thief_green/skinscan.json",
+   "headline": "clips 50, with-stretch 0."
+  },
+  {
+   "name": "validate-glb, all marauder and thief GLBs in public/assets/models (--kind character, merged from eight runs)",
+   "path": "progress/qa/board-c1/enemies-art-1-r5/probes/validate_all.json",
+   "headline": "Marauders OK: straw 11379, rust 13333, violet 13229, iron 14099 tris (and the untiered enemy_marauder.glb OK, 11379). Thieves enemy_thief, _blue, _green: 11400 tris, all checks pass except 'hips at pelvis height' (hips y 0.410 = 0.34-0.35 of height), which fails on all three."
+  }
+ ],
+ "errors": [
+  "validate-glb: enemy_thief.glb, enemy_thief_blue.glb and enemy_thief_green.glb exit 1 on the check 'hips at pelvis height' (hips y 0.410 = 0.34-0.35 of height). The r5 notes list this as by design; kept visible and not rerun. See probes/validate_all.json.",
+  "Runner shell: the first validate-glb loop and the first blindpair call did not run (the 'cd && ...' chain and the fnm env hook). Both were rerun as script files / absolute paths with the absolute node binary. No capture was affected."
+ ],
+ "key": "progress/qa/board-c1/enemies-art-1-r5/blind/key.json",
+ "notes": "QA runner (Haiku), enemies-art-1 r5. All captures fresh, run in the foreground one group at a time, on the promoted r5 assets (RTX 5070). 38 report.json, every one gpu RTX 5070 with empty pageErrors and consoleErrors: 4 lineups (stage 1/2 frozen and natural), 6 skin sweeps, 28 viewer captures (marauder 4 tiers x 5 views, thieves 2 x 4 views). Skin: lineup SKIN stretched 0 on all four lineup logs; showcase skinscan stretched 0 on all six enemies (53 clips for marauders, 50 for thieves, 3 samples each). Timing: src/levels/stages/stage2.js (10-20 21:29 -0400), src/render/characterLook.js and src/render/Lighting.js (10-20 21:35 -0400) and the last promoted GLB (enemy_marauder_iron.glb 10-20 23:59 -0400) all predate the captures (10-21 00:08-00:16 -0400, last file times), so no capture predates a shipped edit. Mask-band torso numbers match the builder's r5 table within about 1 point (S2 straw 45.7 vs 46.5, iron 33.4 vs 33.6, rust 22.6 vs 21.9, violet 10.9 vs 11.0; S1 straw 45.2 vs 44.4, iron 33.1 vs 33.3, rust 21.2 vs 21.0, violet 10.2 vs 10.5); those builder numbers are copied from notes for comparison only, not used as evidence. The box-based torso numbers are the derive.mjs bone-placed boxes and differ more from the mask numbers (not investigated further); both are reported. Not captured this round: clips (none requested; clipcheck not run). Composites made by progress/tmp/enemies-art-1-r5-qa/compose.mjs (crops, stacks and the blind ours crop only). The blind ours tile is the lineup.png frame, not lineup2, so no ours frame appears unmodified elsewhere in the pack. Derive/blindpair/validate outputs stayed in the pack dir; key.json was not opened."
+}

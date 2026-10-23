@@ -50,12 +50,12 @@ export default {
   create(ui, opts = {}) {
     let top = null;
     try { top = loadScores()[0]; } catch { top = null; }
-    const el = h(`<div class="kca-title"><div class="kca-noise"></div>
+    const el = h(`<div class="kca-title"><div class="bd" aria-hidden="true"></div><div class="kca-noise"></div>
       <div class="kca-logo">${backer()}<div class="emb">${knot({ size: 108, band: 7.5, metal: 'copper' })}</div>
         <div class="l1">${braid({ length: 150, height: 18, metal: 'bronze' })}${forge('KNOTZ', { metal: 'gold', track: 26, glint: 5 })}${braid({ length: 150, height: 18, metal: 'bronze', style: 'transform:scaleX(-1)' })}</div>
         <div class="l2">${forge('COPPER AX', { metal: 'copper', track: 12, glint: 4.2, rim: 8 })}</div>
         <div class="tag">A Legend Reforged</div></div>
-      <div class="kca-press">${forge('PRESS START', { metal: 'ivory', track: 18 })}</div>
+      <div class="kca-press">${forge('PRESS START', { metal: 'gold', track: 18, glint: 2.4 })}</div>
       <div class="kca-menuwrap hidden"></div>
       <div class="kca-hs-mini">${top ? `TOP LEGEND &nbsp;<b>${top.initials}</b> &nbsp;<b>${fmt(top.score)}</b>` : ''}</div>
       <div class="kca-copy">© 2026 KNOTZ · A TRIBUTE TO THE ARCADE AXE · 1–2 PLAYERS</div>
@@ -64,7 +64,7 @@ export default {
     const setCredits = () => { cr.textContent = String(Math.min(99, credits)).padStart(2, '0'); };
     if (opts.credits != null) credits = opts.credits;
     setCredits();
-    const m = menu(ITEMS, { ui, desc: true, height: 32, onPick: (id, player) => { if (opts.onSelect) opts.onSelect(id, player); } });
+    const m = menu(ITEMS, { ui, desc: true, height: 32, metal: 'ivory', onPick: (id, player) => { if (opts.onSelect) opts.onSelect(id, player); } });
     wrap.append(m.el, m.desc);
     let stage = 'press';
     const openMenu = () => { stage = 'menu'; press.classList.add('hidden'); wrap.classList.remove('hidden'); wrap.classList.add('kca-menu-in'); requestAnimationFrame(() => m.place()); };

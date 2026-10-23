@@ -1,0 +1,84 @@
+{
+ "item": "enemies-art-1",
+ "round": 4,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r4/ingame/s2/lineup2.png",
+   "what": "Stage 2 in-game lineup, 1600x900, fresh capture 2026-10-21 01:26-01:27 UTC (RTX 5070). Brann (P1) in stage 2; enemies frozen in an idle pose after spawn (enemy brains removed, stage wave enemies parked off-screen): marauder straw, rust, violet, iron, then thief blue and thief green in two depth rows in front of P1; frame lineup2 (about 1.9 s after spawn, command from docs/notes/enemies-art-1.md r4). Captured before the stage-2 lighting edits listed in notes."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r4/ingame/s1/lineup2.png",
+   "what": "Stage 1 in-game lineup, 1600x900, fresh capture 2026-10-21 01:27-01:28 UTC (RTX 5070). Same frozen spawn list and frame as the stage-2 lineup (Brann P1, marauder straw/rust/violet/iron, thief blue/green in two rows)."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r4/ingame/lineup_grey50_s1_top_s2_bottom.png",
+   "what": "800x900 composite of two fresh captures' 50 percent greyscale (lanczos3 from lineup2.png of each stage): top = stage 1, bottom = stage 2. Each half is 800x450 and derived from the lineup above; no new render."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r4/crops/stage2_torso_arm_2x_and_faces_4x.png",
+   "what": "Stage 2 crops from the stage-2 lineup, stacked in one image: top = 2x torso/arm crop (790x234 px, straw and rust marauders' torsos and arms, from lineup2_torso_arm_2x.png); bottom = 4x faces crop (640x116 px, from lineup2_faces_4x.png). Derived by derive.mjs from the capture; no new render."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r4/viewer/tiers_four_three_quarter_colour.png",
+   "what": "Viewer three-quarter, rest pose, 3200x900: four 800x900 centre crops of fresh viewer captures (1600x900 each), left to right: marauder straw (weapon_club), rust (weapon_mace), violet (weapon_mace_flanged), iron (weapon_mace_spiked)."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r4/viewer/tiers_four_three_quarter_grey.png",
+   "what": "Viewer three-quarter, greyscale, 3200x900: four 800x900 centre crops of the fresh viewer captures rendered with grey=1 (viewer's own greyscale mode), same tier order straw, rust, violet, iron, same weapons."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r4/viewer/thieves_viewer_sheet.png",
+   "what": "Thieves viewer sheet, 3200x900: four 800x900 centre crops of fresh viewer captures, left to right: thief blue three-quarter, thief blue back, thief green three-quarter, thief green back."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-1-r4/blind/blind.png",
+   "what": "Blind pair, tiles A-C in random order: the stage-1 in-game lineup above plus two reference images (refs/modern/absolum_magic-green-crowd.jpg, refs/golden-axe/ga-art_enemies-official.png). Labels stripped. Same two references as enemies-art-1-r3, recovered from r3 pack.json, not from r3 key.json."
+  }
+ ],
+ "clips": [],
+ "probes": [
+  {
+   "name": "stage-2 torso luminance (derive.mjs, 50 % greyscale, bone-placed boxes)",
+   "path": "progress/qa/board-c1/enemies-art-1-r4/ingame/s2/lineup2_luminance.json",
+   "headline": "S2 torso 50%-grey luma: straw 64.2, rust 59.3, violet 50.7, iron 57.8, blue 62.7, green 59.9 (%). Silhouette-mask torso band: straw 63.2, rust 54.2, violet 46.9, iron 63.9, blue 54.9, green 62.8 (%)."
+  },
+  {
+   "name": "stage-1 torso luminance (derive.mjs, 50 % greyscale, bone-placed boxes)",
+   "path": "progress/qa/board-c1/enemies-art-1-r4/ingame/s1/lineup2_luminance.json",
+   "headline": "S1 torso 50%-grey luma: straw 39.0, rust 17.6, violet 6.6, iron 14.2, blue 19.5, green 19.8 (%). Silhouette-mask torso band: straw 35.2, rust 22.5, violet 18.5, iron 32.4, blue 15.6, green 18.5 (%)."
+  },
+  {
+   "name": "skin check sweep, marauder straw (showcase, 53 clips x 3 samples)",
+   "path": "progress/qa/board-c1/enemies-art-1-r4/skin/skin_marauder_straw/skinscan.json",
+   "headline": "clips 53, with-stretch 0."
+  },
+  {
+   "name": "skin check sweep, marauder rust (showcase, 53 clips x 3 samples)",
+   "path": "progress/qa/board-c1/enemies-art-1-r4/skin/skin_marauder_rust/skinscan.json",
+   "headline": "clips 53, with-stretch 0."
+  },
+  {
+   "name": "skin check sweep, marauder violet (showcase, 53 clips x 3 samples)",
+   "path": "progress/qa/board-c1/enemies-art-1-r4/skin/skin_marauder_violet/skinscan.json",
+   "headline": "clips 53, with-stretch 0."
+  },
+  {
+   "name": "skin check sweep, marauder iron (showcase, 53 clips x 3 samples)",
+   "path": "progress/qa/board-c1/enemies-art-1-r4/skin/skin_marauder_iron/skinscan.json",
+   "headline": "clips 53, with-stretch 0."
+  },
+  {
+   "name": "skin check sweep, thief blue (showcase, 50 clips x 3 samples)",
+   "path": "progress/qa/board-c1/enemies-art-1-r4/skin/skin_thief_blue/skinscan.json",
+   "headline": "clips 50, with-stretch 0."
+  },
+  {
+   "name": "skin check sweep, thief green (showcase, 50 clips x 3 samples)",
+   "path": "progress/qa/board-c1/enemies-art-1-r4/skin/skin_thief_green/skinscan.json",
+   "headline": "clips 50, with-stretch 0."
+  }
+ ],
+ "errors": [],
+ "key": "progress/qa/board-c1/enemies-art-1-r4/blind/key.json",
+ "notes": "QA runner (Haiku), r4, all captures fresh and run in the foreground on RTX 5070 (all 33 report.json: gpu RTX 5070, 0 pageErrors, 0 consoleErrors). Skin check: lineup SKIN stretched 0 for stage 1 and stage 2; showcase skinscan re-run on all six enemies, 0 stretched. Stage-2 timing: the stage-2 lineup was captured 2026-10-21 01:26:25-01:27:25 UTC. src/levels/stages/stage2.js (01:29:03 UTC), src/render/characterLook.js (01:31:29 UTC) and src/render/Lighting.js (01:33:17 UTC) were modified after the stage-2 lineup, so the stage-2 lineup predates those edits. characterLook.js was modified during the viewer captures (viewer ran 01:28-01:31 UTC), so viewer frames captured after 01:31:29 UTC may include it; the Lighting.js edit came after every viewer and skin capture. Stage-1 lineup (01:27-01:28 UTC) predates all three. Mask torso-band S2 numbers match the builder's r4 'after' numbers within about 1.5 points (violet 46.9 here vs 45.6 builder-reported). Colour and grey tier sheets are byte-identical in size and content to the builder's progress/shots/enemies-art-1/c1r4/final/ composites, which indicates deterministic renders of the same assets; the captures themselves are fresh (own timestamps). The thieves sheet differs from the builder's file. Not captured this round: natural walking lineups (KCA_FREEZE=0 KCA_MASK=0), and derive's _maskcheck images are not in the pack. Composites were built by progress/tmp/enemies-art-1-r4-qa/compose.mjs from the fresh captures (crops and stacks only). The fnm env message appeared in the shell hook; it did not affect any capture (all exit 0)."
+}

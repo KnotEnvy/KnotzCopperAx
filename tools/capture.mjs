@@ -117,8 +117,14 @@ async function finish(code) {
   report.ok = code === 0;
   fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(report, null, 2));
   console.log(JSON.stringify({ ok: report.ok, outDir, gpu: report.gpu, files: report.files, pageErrors: report.pageErrors, consoleErrors: report.consoleErrors.slice(0, 15), info: report.info, seconds: report.seconds }, null, 2));
-  try { await browser.close(); } catch {}
+  // browser.close() can hang forever after outputs are written (seen in Wave C1: a capture held a slot for ~2 h).
+  // Cap it, free the capture slot first, then kill only this process's own child browser if it is still alive.
+  const closed = await Promise.race([browser.close().then(() => true, () => true), new Promise((r) => setTimeout(() => r(false), 15000))]);
   releaseSlot();
+  if (!closed) {
+    console.error('[capture] browser.close() timed out after 15 s; killing own child browser');
+    try { (await import('node:child_process')).execSync(`pkill -KILL -P ${process.pid}`); } catch {}
+  }
   process.exit(code);
 }
 

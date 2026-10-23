@@ -4,10 +4,13 @@
 import { registries } from '../../core/registries.js';
 import { HERO_IDS } from '../../core/config.js';
 
-function sampleRun(stages = 3, perfect = false) {
+export function sampleRun(stages = 3, perfect = false) {
+  // Varied showcase data: per-stage score gains differ (stages weigh more, bonus camps are small), so the ranking ledger never shows a column of identical rows.
+  const gain = (id, i, p) => (id === 'bonus' ? 6400 + ((i * 3) % 4) * 1750 : 29800 + ((i * 7) % 5) * 5150 + i * 3100) + p * (1900 + ((i * 5) % 3) * 640);
+  const run0 = [0, 0];
   const mk = (id, num, i) => ({ id, num, t0: 0, time: 150 + i * 40, cleared: true, screens: 5,
-    players: [0, 1].map((p) => ({ active: true, hero: p ? 'seraphine' : 'brann', kills: 22 + i * 6 - p * 4, killValue: (22 + i * 6) * 1.3, ringouts: i, deaths: perfect ? 0 : (i + p) % 3 === 0 ? 1 : 0,
-      pots: 3 + i, food: 1, damage: perfect ? 0 : 20 + i * 12, cleanScreens: 2, bestCombo: 18 + i * 7, scoreStart: i * 42000, scoreEnd: (i + 1) * 42000 + p * 3000 })) });
+    players: [0, 1].map((p) => { const start = run0[p], end = (run0[p] += gain(id, i, p)); return { active: true, hero: p ? 'seraphine' : 'brann', kills: 22 + i * 6 - p * 4 + (id === 'bonus' ? -14 : 0), killValue: (22 + i * 6) * 1.3, ringouts: i, deaths: perfect ? 0 : (i + p) % 3 === 0 ? 1 : 0,
+      pots: 3 + i, food: 1, damage: perfect ? 0 : 20 + i * 12, cleanScreens: 2, bestCombo: 18 + i * 7, scoreStart: start, scoreEnd: end }; }) });
   const out = [];
   for (let i = 0; i < stages; i++) { out.push(mk(String(i + 1), i + 1, i)); if (i < stages - 1) out.push(mk('bonus', 0, i)); }
   return { stages: out, startedAt: 0 };
@@ -57,6 +60,7 @@ export default {
       if (id === 'entry') await ui.show('highscore', { entries: [{ player: 0, score: 187650, hero: 'gorrim', stage: '4' }], anyPlayer: true, hold: 1e9, onDone() {} });
     } else if (id === 'select') {
       const s = await ui.show('select', { heroes: await heroes(), onConfirm() {}, onBack() {}, noTimer: !!p('notimer', null) });
+      await s.ready; // the 3D barrow set builds asynchronously: without this the first frames are a black void
       ctx.expose({ screen: s });
     } else if (id === 'map') {
       await ui.show('map', { t0: Number(p('t', 0)), to: Number(p('to', 2)), from: p('from', null) != null ? Number(p('from', 0)) : undefined, onDone() {} });
@@ -76,6 +80,8 @@ export default {
         + row(art.braid({ length: 900, height: 22 }));
       ui.screenLayer.appendChild(el);
     }
-    ctx.label(`ui · ${id}`);
+    // No ctx.label here: the showcase caption is a fixed bottom-left overlay and it sat on top of real UI copy
+    // (title 'TOP LEGEND'). The id is in the URL / document title instead.
+    document.title = `KCA ui · ${id}`;
   },
 };

@@ -8,7 +8,7 @@ import { ZC, LIP_Z, FRONT, BACK, WATER_Y } from './shell.js';
 
 const RIM_GLSL = /* glsl */`
 uniform vec4 kWaRim;   // ZC, LIP_Z, FRONT.x0, FRONT.len
-uniform vec4 kWaRim2;  // BACK.x0, BACK.len, flow speed, time
+uniform vec4 kWaRim2;  // BACK.x0, BACK.len, flow speed, far waterline z
 uniform vec4 kWaObs[4]; // extra foam circles: x, z, radius, strength (neck, legs)
 float kSq(float x) {
   float u = 0.0;
@@ -20,7 +20,8 @@ float kSq(float x) {
 float kShellDist(vec2 p) {
   float k = kSq(p.x);
   float hw = (kWaRim.y - kWaRim.x) * k;
-  float d = abs(p.y - kWaRim.x) - hw;
+  float farZ = kWaRim.x + (kWaRim2.w - kWaRim.x) * k;
+  float d = max(p.y - (kWaRim.x + hw), farZ - p.y);
   // ends: distance along x past the tips
   float dx = max(p.x - (kWaRim.z + kWaRim.w), kWaRim2.x - kWaRim2.y - p.x);
   return max(d, dx);
@@ -44,12 +45,12 @@ export function buildWater(ctx, o = {}) {
   g.setIndex(ix);
   g.computeBoundingSphere();
 
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.08, metalness: 0.0, envMapIntensity: o.env ?? 1.0, transparent: false });
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.48, metalness: 0.0, envMapIntensity: o.env ?? 0.18, transparent: false });
   const U = {
     kWaDeep: { value: new THREE.Color(o.deep || '#0d2a2c') }, kWaShallow: { value: new THREE.Color(o.shallow || '#2a5a52') },
-    kWaFoam: { value: new THREE.Color(o.foam || '#a9bab4') },
+    kWaFoam: { value: new THREE.Color(o.foam || '#7d9690') },
     kWaRim: { value: new THREE.Vector4(ZC, LIP_Z + 0.05, FRONT.x0, FRONT.len) },
-    kWaRim2: { value: new THREE.Vector4(BACK.x0, BACK.len, o.flow ?? 1.1, 0) },
+    kWaRim2: { value: new THREE.Vector4(BACK.x0, BACK.len, o.flow ?? 1.1, -11.4) },
     kWaObs: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] },
     kWaAmp: { value: o.amp ?? 1 },
   };
@@ -118,7 +119,7 @@ vec3 kWaveN(vec2 p, float t) {
   diffuseColor.rgb = mix(c, kWaFoam, foam);
 `,
     rough: /* glsl */`
-  roughnessFactor = mix(0.07, 0.85, kWaFoamAmt);
+  roughnessFactor = mix(0.48, 0.9, kWaFoamAmt);
 `,
     bump: /* glsl */`
   {
@@ -153,7 +154,7 @@ void main() {
   float life = 1.25 + aP.w * 0.35;
   float u = clamp(t / life, 0.0, 1.0);
   float live = step(t, life);
-  vec3 v0 = vec3(aP.x * 1.4 - 1.1, 2.3 + aP.w * 2.4, aP.y * 1.1);
+  vec3 v0 = vec3(aP.x * 1.4 - 1.1, 0.9 + aP.w * 1.2, aP.y * 1.1);
   vec3 p = aE.xyz + v0 * t + vec3(0.0, -4.9 * t * t, 0.0);
   // gust: per-emitter burst strength follows the sway surge (bigger over the lip when the shell dips)
   float gate = smoothstep(0.25, 0.75, sin(aE.x * 0.21 + kTime * 0.35 + aE.w * 3.0) * 0.5 + 0.5 + uSurge * 0.4);
@@ -161,7 +162,7 @@ void main() {
   vSeed = vec2(aE.w, aP.z);
   vec4 mvPosition = viewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mvPosition;
-  gl_PointSize = aP.z * (0.6 + u * 1.3) * uScale / max(1.0, -mvPosition.z);
+  gl_PointSize = aP.z * (0.65 + u * 0.25) * uScale / max(1.0, -mvPosition.z);
   #include <fog_vertex>
 }`;
 const SPRAY_F = /* glsl */`
@@ -176,7 +177,7 @@ void main() {
   float a2 = exp(-r * r * 3.5);
   a = a2 * vA * (0.75 + 0.25 * sin(vSeed.x * 91.0));
   if (a < 0.01) discard;
-  gl_FragColor = vec4(uColor, a * 0.32);
+  gl_FragColor = vec4(uColor, a * 0.2);
   #include <fog_fragment>
 }`;
 
@@ -192,7 +193,7 @@ export function buildSpray(ctx, emitters, o = {}) {
     for (let j = 0; j < per; j++, k++) {
       const s = r(k + 1), s2 = r(k * 3.1 + 7), s3 = r(k * 5.7 + 2);
       aE.set([e[0] + (s - 0.5) * 1.4, e[1], e[2] + (s2 - 0.5) * 0.3, ei * 0.137 + j * 0.019 + s3 * 0.05], k * 4);
-      aP.set([(e[3] || 0) + (s2 - 0.5) * 0.8, (e[4] ?? 1) * (0.4 + s * 0.6), 0.28 + s3 * 0.45, s], k * 4);
+      aP.set([(e[3] || 0) + (s2 - 0.5) * 0.8, (e[4] ?? 1) * (0.4 + s * 0.6), 0.045 + s3 * 0.08, s], k * 4);
     }
   });
   const g = new THREE.BufferGeometry();
@@ -201,7 +202,7 @@ export function buildSpray(ctx, emitters, o = {}) {
   g.setAttribute('aP', new THREE.BufferAttribute(aP, 4));
   const mat = new THREE.ShaderMaterial({
     vertexShader: SPRAY_V, fragmentShader: SPRAY_F, transparent: true, depthWrite: false, fog: true,
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uSurge: { value: 0 }, uScale: { value: 1500 }, uColor: { value: new THREE.Color(o.color || '#e4eee8') } }]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uSurge: { value: 0 }, uScale: { value: 1500 }, uColor: { value: new THREE.Color(o.color || '#9eb6af') } }]),
   });
   mat.uniforms.kTime = shared.uTime;
   const pts = new THREE.Points(g, mat);
@@ -220,7 +221,7 @@ export function buildSplashes(o = {}) {
   g.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1));
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: true,
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uScale: { value: 1500 }, uColor: { value: new THREE.Color("#eef4f0") } }]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uScale: { value: 1500 }, uColor: { value: new THREE.Color("#a2bbb2") } }]),
     vertexShader: /* glsl */`
 #include <common>
 #include <fog_pars_vertex>
@@ -234,7 +235,7 @@ void main() { vA = aAlpha; vec4 mvPosition = modelViewMatrix * vec4(position, 1.
 #include <fog_pars_fragment>
 uniform vec3 uColor; varying float vA;
 void main() { float r = length(gl_PointCoord - 0.5) * 2.0; float a = smoothstep(1.0, 0.25, r) * vA; if (a < 0.01) discard;
-  gl_FragColor = vec4(uColor, a * 0.8);
+  gl_FragColor = vec4(uColor, a * 0.48);
   #include <fog_fragment>
 }`,
   });
@@ -253,7 +254,7 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; float a = smoothstep(
         const up = col ? 5 + rng() * 4.5 : 2.2 + rng() * 2.6;
         const out = col ? 0.6 : 2 + rng() * 2.2;
         vel.set([Math.cos(a) * out - 0.8, up * power, Math.sin(a) * out * 0.8], k * 3);
-        life[k] = 0.7 + rng() * 0.7; age[k] = 0; size[k] = (col ? 0.35 : 0.22) + rng() * 0.3;
+        life[k] = 0.7 + rng() * 0.7; age[k] = 0; size[k] = (col ? 0.06 : 0.04) + rng() * 0.09;
       }
     },
     update(dt) {
@@ -266,7 +267,7 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; float a = smoothstep(
         pos[k * 3] += vel[k * 3] * dt; pos[k * 3 + 1] += vel[k * 3 + 1] * dt; pos[k * 3 + 2] += vel[k * 3 + 2] * dt;
         const u = age[k] / life[k];
         alpha[k] = (1 - u) * Math.min(1, u * 12);
-        size[k] += dt * 0.5;
+        size[k] += dt * 0.035;
       }
       if (any || this._was) { g.attributes.position.needsUpdate = true; g.attributes.aSize.needsUpdate = true; g.attributes.aAlpha.needsUpdate = true; }
       this._was = any;

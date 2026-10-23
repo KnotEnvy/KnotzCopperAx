@@ -1,0 +1,38 @@
+{
+ "item": "enemies-art-3",
+ "round": 2,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r2/ingame/stage2/lineup2.png",
+   "what": "Stage 2 in-game lineup, 1600x900, fresh capture 2026-10-20 (RTX 5070). Brann (P1) in a stage-2 fight; scenario spawns ogre green, ogre red, ogre silver, viper jade, viper crimson, marauder straw, marauder iron in two depth rows in front of P1; frame lineup2 (about 1.9 s after spawn). Skin check 0 stretched."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r2/blind/blind.png",
+   "what": "Blind pair, tiles A-C in random order: the stage-2 lineup above plus two reference images (refs/modern/torchlight3_3d-stylized-heroes.jpg, refs/golden-axe/ga-art_enemies-official.png). Labels stripped."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r2/viewer/tiers_three_quarter_colour.png",
+   "what": "Viewer three-quarter, rest pose, 800x900 per tile, left to right: ogre green, ogre red, ogre silver (each with weapon_ogre_hammer). Three fresh viewer captures tiled into one image."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r2/viewer/tiers_three_quarter_grey.png",
+   "what": "Greyscale of the three viewer tiles above (same pixels, sharp grayscale transform of the colour captures; not a new render), left to right green, red, silver."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r2/showcase/green_walk_attack.png",
+   "what": "Engine showcase, ogre green, cam=game, 900x700 tiles. Top row: anim=walk, 8 frames at 110 ms steps. Bottom row: anim=light_1, 8 frames at 80 ms steps."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r2/crops/green_attack_skirt_2x.png",
+   "what": "2x nearest crop (270x270 source px, x290-560 y230-500) of showcase frame_0004 from the ogre green light_1 attack run: skirt panels and thighs during the swing."
+  },
+  {
+   "path": "progress/qa/board-c1/enemies-art-3-r2/ingame/stage1/lineup2.png",
+   "what": "SECONDARY: stage-1 in-game lineup, 1600x900, same spawn list as the stage-2 lineup. Stage-1 lighting is known to wash out actors (stage team issue, not an actor defect)."
+  }
+ ],
+ "clips": [],
+ "probes": [],
+ "errors": [],
+ "key": "progress/qa/board-c1/enemies-art-3-r2/blind/key.json"
+}

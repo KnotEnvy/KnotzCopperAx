@@ -1,0 +1,27 @@
+You are the Heroes & Animation team (Claude Fable 5.1) on KnotzCopperAx. Read
+/home/knotz2/code/KnotzCopperAx/docs/notes/_wave-C2.md first (shared brief + hard resource rules) and follow it exactly.
+
+This is a short PRE-COMMIT FIX round: three focused fixes left over from Wave C1. No new features. Each must be
+verified in the running game (stage mode, not only the showcase) with numbers.
+
+1. DEATH STAB HIT VOLUME (item anim-movesets; top priority). All three critic seats on anim r5 saw the Death Stab
+   (the down-stab on a lying foe, all three heroes) connect 1–1.3 m short of the foe with the hero still ~1.76 m up.
+   Fix: tighten the active hit volume so it only hits when the blade tip is at the foe's head/shoulders, and add a
+   forward dive so the hero lands on/over the foe. Probe: blade tip within 0.3 m of the foe's body at the contact
+   frame, for Brann, Seraphine and Gorrim. Also, if cheap: the close camera loses the hero's head at the jump apex,
+   and the heavy-charge face wash. Files: src/characters/movesets/{brann,seraphine,gorrim}.js,
+   src/characters/Hero.js, src/anim/clips/hero_*.js (see docs/notes/anim-movesets.md, latest section first, and
+   tools/scenarios/death_st*). Re-capture the three Death Stabs (sheet + MP4, clipcheck).
+2. RIM FADE vs CLOSE DRAMA CAMERAS (src/render/characterLook.js `kRimNear`, preset character.edgeNear/edgeFar).
+   The rim/edge fades to 0 under ~1.5–4 m camera distance. Check the close drama cameras (magic cast close-ups,
+   boss intros, Death Stab close cam) still read with a rim; if the fade kills the rim there, fix it (e.g. fade
+   only the thin edge-outline term, not the rim light, or lower edgeNear). Show before/after stills.
+3. SERAPHINE TRIANGLE BUDGET: rebuild hero_seraphine.glb with `--hair-tris 7100` (r7 release is 31860 > 30000; see
+   docs/notes/hero-seraphine.md "KNOWN"). ONE release build via tools/blender-run.mjs (it queues for a slot). Then
+   `node tools/validate-glb.mjs public/assets/models/hero_seraphine.glb` must be ALL OK, and an in-game still of
+   Seraphine must show no hair holes.
+
+Write a "## Wave C2 r1 (pre-commit fixes)" section in docs/notes/anim-movesets.md (and a short one in
+hero-seraphine.md for #3). Update progress: `node tools/progress.mjs --item anim-movesets --status building --iter 6`
+at start; at the end same item with --note/--shot (status "critic"). Post a DONE line in docs/notes/_coord-C2.md.
+Do not commit. Kill every process you started. End with the json block from the shared brief.

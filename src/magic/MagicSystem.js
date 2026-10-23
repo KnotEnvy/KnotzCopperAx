@@ -127,7 +127,7 @@ export class MagicSystem {
       darkHold: (amount) => this.darkHold(amount),
       slowmo: (scale, hold) => g.slowmo(scale, hold),
       shake: (t) => g.cameraRig && g.cameraRig.shake(t),
-      flash: ({ color = '#ffffff', strength = 0.6, duration = 0.3 } = {}) => g.renderer && g.renderer.post && g.renderer.post.pulse({ flash: strength, flashColor: color, duration }),
+      flash: ({ color = '#ffffff', strength = (tier === 4 ? 0.6 : 0.4), duration = 0.3 } = {}) => g.renderer && g.renderer.post && g.renderer.post.pulse({ flash: strength, flashColor: color, duration }),
     };
   }
 

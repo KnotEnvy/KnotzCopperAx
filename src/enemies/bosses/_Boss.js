@@ -19,6 +19,8 @@ import { EV } from '../../core/EventBus.js';
 import { reportError } from '../../core/log.js';
 import { bossRim, bossGrade } from './_look.js';
 import { initPoise, poisePre, poiseHit, tickPoise, resetPoise } from './_poise.js';
+import { bossCam } from './_camera.js';
+import { bossSpacing } from './_spacing.js';
 
 export class Boss extends Enemy {
   constructor(game, def, model, opts = {}) {
@@ -34,6 +36,8 @@ export class Boss extends Enemy {
     this.superArmor = def.armorDamage ?? 9;
     this.minions = new Set();
     this.showcase = !!opts.showcase;
+    this._plinth = opts.captives === false;
+    this._arena = (opts.hook && opts.hook.arena && opts.hook.arena.x) || opts.arena || null;
     this.introDone = false;
     this.defeated = false;
     this.token = { alive: true, removed: false, boss: this };
@@ -49,16 +53,25 @@ export class Boss extends Enemy {
     this.fsm.define(bossStates());
     this.poise = def.poise === false ? null : initPoise(this, def.poise || {}, { wrap: false });
     this.fsm.go(opts.skipIntro ? 'idle' : 'bossWait');
-    if (opts.skipIntro) this.introDone = true;
+    if (opts.skipIntro) { this.introDone = true; if (!this._plinth) this.ensureCam(); }
   }
 
   get controllable() { return this.alive && this.introDone && this.fsm.is('idle', 'walk') && this.hitstop <= 0 && !this.pendingPhase; }
 
+  /** Ensure the boss-framing camera mode is running (both in-stage and in showcase fight/intro scenes). */
+  ensureCam() {
+    const g = this.game, rig = g && g.cameraRig;
+    if (this._plinth || !rig || rig.manual || g._bossCam || (g.params && g.params.get && g.params.get('bosscam') === '0')) return;
+    const arena = this._arena || (rig.lock ? [rig.lock.xMin, rig.lock.xMax] : null);
+    try { bossCam(g, { ...(this.def && this.def.camera || {}), lead: this, arena }); } catch (e) { reportError('boss.camera', e); }
+  }
+
   /** Start the intro now (the hook runner calls it; the showcase calls it on a timer). */
-  beginIntro() { if (this.fsm.is('bossWait')) this.fsm.go('bossIntro'); }
+  beginIntro() { this.ensureCam(); if (this.fsm.is('bossWait')) this.fsm.go('bossIntro'); }
 
   /** Reveal beat: boss card + HUD boss bar + music. */
   announce() {
+    this.ensureCam();
     if (this._announced) return;
     this._announced = true;
     this.game.bus.emit(EV.BOSS_INTRO, { boss: this });
@@ -126,7 +139,11 @@ export class Boss extends Enemy {
       g.hitstop(16);
       g.slowmo(0.22, 1.5, { inTime: 0.05, out: 0.7 });
       const post = g.renderer && g.renderer.post;
-      if (post && post.pulse) post.pulse({ flash: 1.0, flashColor: '#fff6e0', ca: 0.8, desat: 0.4, duration: 0.9 });
+      if (post && post.pulse) {   // r10: was ca 0.8 / flash 1.0 (cream blank frame). Re-asserted next tick: the killing
+        // hit's own ScreenFx KO pulse lands after this call in the same hit and would replace the defeat desat.
+        const P = () => post.pulse({ flash: 0, ca: 0.01, desat: 0.55, duration: 0.9 });
+        P(); if (g.after) g.after(1, P);
+      }
       if (g.cameraRig && g.cameraRig.drama) this._defeatCam = g.cameraRig.drama({ focus: this, distance: 10, height: 3.2, fov: 30, lookHeight: this.height * 0.45, in: 0.2, hold: null, priority: 5 });
       if (g.cameraRig && g.cameraRig.shake) g.cameraRig.shake(0.8);
       if (g.vfx && g.vfx.spawn) {
@@ -172,6 +189,7 @@ export class Boss extends Enemy {
     if (this.poise) tickPoise(this);
     if (this.pendingPhase && this.alive && this.fsm.is('idle', 'walk', 'attack', 'hitstun', 'pause', 'block', 'stagger') && this.grounded) this.fsm.go('phaseShift', { phase: this.pendingPhase });
     if (this.script.update) { try { this.script.update(this, dt); } catch (e) { reportError(`boss:${this.typeId}.update`, e); this.script.update = null; } }
+    if (!this.fsm.is('bossWait', 'bossIntro', 'phaseShift', 'bossDying')) try { bossSpacing(this); } catch (e) { reportError('boss.spacing', e); }
     super.update(dt);
   }
 
@@ -206,7 +224,11 @@ function bossStates() {
         if (done || b.fsm.ticks > 60 * 12) return 'idle';
         return undefined;
       },
-      exit(b) { b.hurtable = true; b.introDone = true; b.announce(); b.invuln = Math.max(b.invuln, 20); },
+      exit(b) {
+        b.hurtable = true; b.introDone = true; b.announce();
+        if (b.game && b.game.ui && b.game.ui.dismissBossCard) b.game.ui.dismissBossCard(0.45);
+        b.invuln = Math.max(b.invuln, 20);
+      },
     },
     bossDying: {
       tags: ['busy', 'dead'],

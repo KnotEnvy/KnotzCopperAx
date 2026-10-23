@@ -1,15 +1,9 @@
-// Stage 2 — Old Shellfather: the Blender head/neck (skinned: neck_1..3, head) + a fore leg, from
-// env_stage2_tortoise.glb (authored at 1/10 scale).
-// r4 staging: the HEAD IS ALWAYS IN FRAME. The tortoise has craned his long neck around to regard the passengers on
-// his back: the neck rises out of the misty lake far behind the crest (upper right of the belt frame) with the head in
-// profile against the bright horizon sky. As the fight advances along the shell (camera focus x) the head swings closer
-// and turns further toward the camera. The head material skips the scene fog (it would grey it into a rock) and uses its
-// own light aerial haze + a strong warm rim light, a saturated warm hide, a big glowing amber eye that blinks, and an
-// additive eye-glow sprite so the eye reads at 100 m.
-// Foreground cue: a giant clawed fore leg periodically heaves up out of the lake at the camera-side rim (lower right
-// of the frame), rakes back through the water and plunges, with splashes and foam.
+// Stage 2 — Old Shellfather's close, backward-looking head and neck.
+// The broad costal deck meets a keratin nuchal hood and a continuous skin fold; the old detached carapace-quarter mesh is hidden. The head sits below the
+// HUD, in the open span between huts. The wading foreleg stays in far water below the deck.
 import * as THREE from 'three';
 import { patchStandard } from '../../../render/shaderlib.js';
+import { shellMaterial } from './shell.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const DEG = Math.PI / 180;
@@ -17,24 +11,21 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export const TORTOISE = {
-  // r5: the rig = carapace front (nuchal + marginal scutes) + massive neck leaving from under the rim + head. It rides
-  // the lake out in the right background of every belt frame (placed relative to the camera focus x): the shell's
-  // front quarter fills the right edge, the neck runs left out from under the rim, the head looks back at the players.
-  // ox = x offset from the focus, z = world z of the rig root (neck root), S = scale (GLB authored at 1/10),
-  // yaw = rig heading (deg, 0 = head faces +Z). far = first screen, near = last screen.
-  far: { ox: 38, z: -102, S: 10, yaw: -60 },
-  near: { ox: 37, z: -97, S: 10.5, yaw: -58 },
+  // The neck regards the passengers from the far rim. Keep its hood rooted in the
+  // broad costal surface across the scrolling composition, with only a small breathing heave.
+  far: { ox: 7, z: -12, S: 3.8, yaw: -120 },
+  near: { ox: 7, z: -12, S: 3.8, yaw: -120 },
   waterZ: -0.15,                                           // rig-space (model units) lake line, see the Blender script
   span: [4, 64],
-  turn: { neck_1: [0, 0], neck_2: [2, 0], neck_3: [4, 0], head: [3, 0] },   // [pitch, yaw] deg per bone (−pitch = up)
-  rim: { color: '#ffdca0', intensity: 2.2 },
+  turn: { neck_1: [0, 0], neck_2: [-8, 0], neck_3: [-8, -10], head: [-5, -45] },   // [pitch, yaw] deg per bone (−pitch = up)
+  rim: { color: '#ffdca0', intensity: 0.32 },
   haze: { color: '#d0d6c8', amount: 0.1, start: 40, range: 300 },
   tint: [0.92, 0.85, 0.7], sat: 1.3, legTint: [0.95, 0.92, 0.84],
-  leg: { S: 2.8, period: 9, shoulder: [2.2, -3.6, -2.2], dx0: 5.0, dx1: 3.0, z: 5.6, peak: 1.9 },
+  leg: { S: 2.8, period: 9, shoulder: [2.2, -3.6, 2.2], dx0: 5.0, dx1: 3.0, z: -14, peak: -1.5 },
 };
 
 function tortoiseMaterial(T, { wet = false } = {}) {
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.72, metalness: 0, envMapIntensity: 0.8 });
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.72, metalness: 0, envMapIntensity: 0.22 });
   m.fog = !!wet;             // the far head does its own haze
   const U = {
     kTRim: { value: new THREE.Vector4(...new THREE.Color(T.rim.color).toArray(), T.rim.intensity) },
@@ -58,7 +49,7 @@ function tortoiseMaterial(T, { wet = false } = {}) {
       diffuseColor.rgb = c;
     }`,
     rough: 'roughnessFactor = mix(roughnessFactor, 0.42, kTWet); roughnessFactor = mix(roughnessFactor, 0.1, step(0.2, vGlow));',
-    emissive: 'totalEmissiveRadiance += (vec3(1.0, 0.55, 0.12) * min(vGlow, 0.6) * 2.2 + vec3(1.0, 0.97, 0.9) * smoothstep(0.85, 0.98, vGlow) * 2.0) * kTEye;',
+    emissive: 'totalEmissiveRadiance += (vec3(1.0, 0.55, 0.12) * min(vGlow, 0.6) * 0.7 + vec3(1.0, 0.97, 0.9) * smoothstep(0.85, 0.98, vGlow) * 0.3) * kTEye;',
     fragEnd: /* glsl */`
     {
       float ndv = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
@@ -92,6 +83,75 @@ function glowTexture() {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
+// A nuchal hood continuous with the broad costal deck. Back skirt sinks into the deck;
+// its arched leading edge overhangs the neck root, leaving the throat visible below.
+function buildNuchalHood() {
+  const vertices = [], scutes = [], indices = [];
+  const rows = 24, sides = 32;
+  for (let j = 0; j <= rows; j++) {
+    const t = j / rows, z = -2.7 + t * 2.85;
+    const width = 1.7 - t * 0.84;
+    for (let i = 0; i <= sides; i++) {
+      const u = i / sides * 2 - 1;
+      const arch = Math.sqrt(Math.max(0, 1 - u * u));
+      const y = -0.1 + Math.sin(t * Math.PI / 2) * (0.18 + arch * 0.62);
+      vertices.push(u * width, y, z);
+      scutes.push(u * width * 5 + 2.5, z * 5 - 3.5);
+      if (j < rows && i < sides) {
+        const a = j * (sides + 1) + i, b = a + sides + 1;
+        indices.push(a, b, a + 1, a + 1, b, b + 1);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  g.setAttribute('aSc', new THREE.Float32BufferAttribute(scutes, 2));
+  g.setIndex(indices); g.computeVertexNormals();
+  const mesh = new THREE.Mesh(g, shellMaterial());
+  mesh.name = 'shellfatherNuchalHood'; mesh.receiveShadow = true;
+  return mesh;
+}
+
+// A continuous folded dermal lip bridges the neck and the keratin hood. Its back
+// sinks into the hood; wrinkles taper across it instead of separate armour segments.
+function buildNuchalCollar() {
+  const pos = [], uv = [], idx = [], sides = 72, rows = 24;
+  for (let j = 0; j <= rows; j++) {
+    const t = j / rows, z = -0.24 + t * 0.54;
+    for (let i = 0; i <= sides; i++) {
+      const a = -Math.PI * 0.16 + i / sides * Math.PI * 1.32;
+      const fold = Math.sin(t * Math.PI) * (0.032 + 0.009 * Math.sin(a * 11 + t * 3));
+      const crease = 0.008 * Math.sin(t * 19 + Math.sin(a * 7) * 0.7) * Math.sin(t * Math.PI);
+      const rx = 0.88 - t * 0.07 + fold + crease, ry = 0.73 - t * 0.035 + fold + crease;
+      pos.push(Math.cos(a) * rx, Math.sin(a) * ry - 0.02, z);
+      uv.push(a * 0.85, z);
+      if (j < rows && i < sides) {
+        const k = j * (sides + 1) + i;
+        idx.push(k, k + 1, k + sides + 1, k + 1, k + sides + 2, k + sides + 1);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({color:'#454431', roughness:0.86, side:THREE.DoubleSide, envMapIntensity:0.15});
+  patchStandard(mat, {
+    key:'kcaNuchalSkin8',
+    fragHead:'float kSkinH;',
+    albedo: `
+      vec4 n = kN(vKUv * vec2(1.2, 2.0));
+      float folds = sin(vKUv.y * 38.0 + sin(vKUv.x * 7.0) * 0.5);
+      diffuseColor.rgb *= 0.82 + n.g * 0.3 + folds * 0.07;
+      kSkinH = folds * 0.0015 + (n.b - 0.5) * 0.002;
+    `,
+    bump:'normal = kBump(-vViewPosition, normal, kSkinH, 1.0, faceDirection);',
+  });
+  const skin = new THREE.Mesh(g, mat);
+  skin.name = 'shellfatherCollar'; skin.receiveShadow = true;
+  return skin;
+}
+
 export async function buildTortoise(ctx, { splash } = {}) {
   const { game, group } = ctx;
   const res = game.assets && game.assets.instance ? await game.assets.instance('env_stage2_tortoise', { cloneMaterials: false }).catch(() => null) : null;
@@ -99,14 +159,13 @@ export async function buildTortoise(ctx, { splash } = {}) {
   if (!root || res.source === 'placeholder') return null;
   const T = TORTOISE;
   const headMat = tortoiseMaterial(T), legMat = tortoiseMaterial({ ...T, tint: T.legTint || T.tint }, { wet: true });
-  const rimMat = tortoiseMaterial({ ...T, tint: T.rimTint || [1.12, 1.02, 0.9], sat: T.rimSat || 1.15 });
   let legMesh = null, neckMesh = null;
   const bones = {};
   root.traverse((o) => {
     if (o.isMesh) { prepGeometry(o.geometry); o.material = headMat; o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; }
     if (o.name === 'tortoise_neck') neckMesh = o;
     if (o.name === 'tortoise_leg') legMesh = o;
-    if (o.name === 'tortoise_rim') o.material = rimMat;
+    if (o.name === 'tortoise_rim') o.visible = false;
     if (o.isBone) bones[o.name] = o;
   });
   const neckG = new THREE.Group(); neckG.name = 'shellfatherNeck';
@@ -117,6 +176,8 @@ export async function buildTortoise(ctx, { splash } = {}) {
     legMesh.material = legMat;
   }
   neckG.add(root);
+  neckG.add(buildNuchalHood());
+  neckG.add(buildNuchalCollar());
   group.add(neckG);
   const rest = {};
   for (const k of Object.keys(bones)) rest[k] = bones[k].quaternion.clone();
@@ -134,7 +195,7 @@ export async function buildTortoise(ctx, { splash } = {}) {
   sprite.renderOrder = 5;
   group.add(sprite);
 
-  // foreground leg: shoulder deep under the rim; the forearm + claws break the surface
+  // Far-side wading leg: its entire stroke stays below the deck, behind the playable belt.
   let leg = null;
   if (legMesh) {
     const pivot = new THREE.Group(); pivot.name = 'shellfatherLeg';
@@ -144,11 +205,9 @@ export async function buildTortoise(ctx, { splash } = {}) {
     leg = { pivot, mesh: legMesh, prevY: -9, foot: new THREE.Vector3(), xs: null, cyc: -1 };
   }
 
-  const q = new THREE.Quaternion(), e = new THREE.Euler(), hw = new THREE.Vector3(), cp = new THREE.Vector3();
+  const q = new THREE.Quaternion(), e = new THREE.Euler(), cp = new THREE.Vector3();
   const mBasis = new THREE.Matrix4(), vX = new THREE.Vector3(), vY = new THREE.Vector3(), vZ = new THREE.Vector3();
   let lift = 0, liftT = 0, liftTarget = 0, blinkT = 3, blink = 0;
-  const target = new THREE.Vector3();
-  let inited = false;
 
   const api = {
     neckG, bones, T, leg,
@@ -163,8 +222,8 @@ export async function buildTortoise(ctx, { splash } = {}) {
       lift += (liftTarget - lift) * Math.min(1, dt / Math.max(0.4, liftT * 0.35));
       const S = lerp(F.S, N.S, u);
       neckG.scale.setScalar(S);
-      // the whole beast heaves gently in the swell (the shell is afloat) — rig root rides the lake line
-      const heave = Math.sin(t * 0.42) * 0.25 + Math.sin(t * 0.23 + 1.3) * 0.18;
+      // Small breath motion preserves the overlap between the hood skirt and the deck.
+      const heave = Math.sin(t * 0.42) * 0.06;
       neckG.position.set(focusX + lerp(F.ox, N.ox, u), -1.0 - T.waterZ * S + heave, lerp(F.z, N.z, u));
       neckG.rotation.y = (lerp(F.yaw, N.yaw, u) + Math.sin(t * 0.13) * 1.5 + (sway || 0) * 8) * DEG;
       const br = Math.sin(t * 0.42) * 0.5 + Math.sin(t * 0.23 + 1.3) * 0.5;
@@ -189,11 +248,11 @@ export async function buildTortoise(ctx, { splash } = {}) {
         const eye = a.distanceToSquared(camera.position) < b.distanceToSquared(camera.position) ? a : b;
         const toCam = cp.copy(camera.position).sub(eye); const D = toCam.length();
         sprite.position.copy(eye).addScaledVector(toCam, 2.2 / D);
-        const s = neckG.scale.x * (T.eyeGlow || 0.32) * (0.8 + 0.2 * Math.sin(t * 2.1));
+        const s = neckG.scale.x * (T.eyeGlow || 0.10) * (0.8 + 0.2 * Math.sin(t * 2.1));
         sprite.scale.set(s, s * (0.12 + 0.88 * open), 1);
-        sprite.material.opacity = 0.55 * open;
+        sprite.material.opacity = 0.2 * open;
       }
-      // ---- foreground leg stroke
+      // ---- far-side leg stroke
       if (leg) {
         const L = T.leg, P = L.period;
         const cyc = Math.floor(t / P), ph = (t / P) % 1;

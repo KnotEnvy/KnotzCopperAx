@@ -3,12 +3,21 @@
   "title": "Stage 2: Shellback Crossing",
   "wave": "B",
   "status": "critic",
-  "iter": 5,
-  "score": 5.5,
+  "iter": 8,
+  "score": 6.08,
   "verdict": "FAIL",
-  "gap": "The colossal tortoise is still not the thing you stand on: the head/neck (grey, flat-lit, half under the P2 HUD) floats top-right behind a hut as a separate animal in the lake, with no visible join to the deck, while the belt plates read as terraced paddy/cheese-wheel mounds; and on screen 0 the 5-claw foreleg sits in the lower-right lane for the whole 2 s clip, occluding fighters. Make the neck visibly emerge from the SAME carapace the heroes stand on (continuous shell rim leading into the neck in-frame) and keep the leg out of the playable lane.",
-  "note": "r4 redirected staging: belt on the crest, water both sides, huge domed ringed scutes, head always in frame (rim-lit, glowing blinking eye), foreground leg rake",
+  "gap": "Board r8 (Opus 6.0 / Sol 6.92 / Argon 5.5): fighter contrast FIXED (deck darker, lane reads at once); serrated rim and collar improved. New gap (all three): the keratin growth bands are big soft concentric OVALS — they read as sawn tree rings / bullseyes / a topo map, plus a rectangular texture patch on the flank by the neck. Needs polygon-following growth ridges packed toward each scute's seams, smooth darker centres with fine striation and a horn sheen, continuous flank texture. Next: water foam/wake at the rim, a denser lived-in village lashed to the shell.",
+  "note": "C1 actor-only exposure fix: tiers within3.7pp of stage1; environment crop luma unchanged; silver skin shaded. GPU9.19→9.29ms,0newprograms. Evidence c1-actors/pack.json. Status/iter unchanged.",
   "shots": [
+    "progress/qa/board-c1/stage2-env-r8/fight/fight-still.png",
+    "progress/shots/stage2-env/r8/final/fight/fight-still.png",
+    "progress/qa/board-c1/stage2-env-r7/fight/fight-still.png",
+    "progress/shots/stage2-env/r7/fight/fight-still.png",
+    "progress/qa/board-c1/stage2-env-r6/fight/fight-still.png",
+    "progress/shots/stage2-env/r6/tour/opening.png",
+    "progress/shots/stage2-env/r6/fight/fight-still.png",
+    "progress/shots/stage2-env/r6/boss/boss-arena.png",
+    "progress/shots/stage2-env/r6/fight/fight-greyscale.png",
     "progress/shots/stage2-env/critic-r5/tour/scr1.png",
     "progress/shots/stage2-env/r5/tour/grid.png",
     "progress/shots/stage2-env/critic-r4/scr1_final.png",
@@ -21,14 +30,18 @@
     "progress/shots/stage2-env/r1/grid.png"
   ],
   "clips": [
+    "progress/qa/board-c1/stage2-env-r8/clip/clip.mp4",
+    "progress/shots/stage2-env/r8/final/fight/clip.mp4",
+    "progress/qa/board-c1/stage2-env-r7/clip/clip.mp4",
+    "progress/shots/stage2-env/r7/fight/clip.mp4",
+    "progress/qa/board-c1/stage2-env-r6/clip/clip.mp4",
+    "progress/shots/stage2-env/r6/fight/clip.mp4",
     "progress/shots/stage2-env/critic-r5/clip/clip.mp4",
     "progress/shots/stage2-env/r5/clip/clip.mp4",
     "progress/shots/stage2-env/r4/clip/clip.mp4",
     "progress/shots/stage2-env/critic-r3/clip/clip.mp4",
     "progress/shots/stage2-env/r3/clip/clip.mp4",
-    "progress/shots/stage2-env/r2/reveal_clip/clip.mp4",
-    "progress/shots/stage2-env/r1critic/clip/clip.mp4",
-    "progress/shots/stage2-env/r1/clip/clip.mp4"
+    "progress/shots/stage2-env/r2/reveal_clip/clip.mp4"
   ],
   "history": [
     {
@@ -70,8 +83,32 @@
       "verdict": "FAIL",
       "gap": "The colossal tortoise is still not the thing you stand on: the head/neck (grey, flat-lit, half under the P2 HUD) floats top-right behind a hut as a separate animal in the lake, with no visible join to the deck, while the belt plates read as terraced paddy/cheese-wheel mounds; and on screen 0 the 5-claw foreleg sits in the lower-right lane for the whole 2 s clip, occluding fighters. Make the neck visibly emerge from the SAME carapace the heroes stand on (continuous shell rim leading into the neck in-frame) and keep the leg out of the playable lane.",
       "shot": "progress/shots/stage2-env/critic-r5/tour/scr1.png"
+    },
+    {
+      "t": "2026-10-20T20:18:49.331Z",
+      "iter": 6,
+      "score": 5.17,
+      "verdict": "FAIL",
+      "gap": "Board (Opus 5.0 / Sol 5.17 / Argon 5.3, 0/3 PASS, ours below both refs): the walkable deck still reads as green turf mounds / pillow terraces, not a carapace, and the neck meets a grassy hump at a raw seam with no shell rim or collar. Needs large polygonal scutes with growth-ring grooves and weathered keratin (moss only in seams), a raised marginal rim along the shoreline that wraps a collar where the neck emerges. Glare is fixed; foreleg out of the lane.",
+      "shot": "progress/qa/board-c1/stage2-env-r6/fight/fight-still.png"
+    },
+    {
+      "t": "2026-10-20T21:15:06.360Z",
+      "iter": 7,
+      "score": 6.17,
+      "verdict": "FAIL",
+      "gap": "Board r7 (Opus 6.0 / Sol 6.25 / Argon 6.17; up from 5.17): angular scutes, seam moss, front rim and collar now read as a shell layout, but all three say the surface is one flat beige clay/sandstone material — pillowy blocks with blurry engraved rectangle lines and black gaps, like paving, not keratin; tan fighters merge with the deck in greyscale. Needs per-scute keratin colour (amber centres to umber/olive edges, growth-ring bands), one continuous carapace curvature with thinner irregular seams, a deck ≥15% darker than skin, a scalloped overhanging rim, and an organic collar lip.",
+      "shot": "progress/qa/board-c1/stage2-env-r7/fight/fight-still.png"
+    },
+    {
+      "t": "2026-10-20T21:40:46.235Z",
+      "iter": 8,
+      "score": 6.08,
+      "verdict": "FAIL",
+      "gap": "Board r8 (Opus 6.0 / Sol 6.92 / Argon 5.5): fighter contrast FIXED (deck darker, lane reads at once); serrated rim and collar improved. New gap (all three): the keratin growth bands are big soft concentric OVALS — they read as sawn tree rings / bullseyes / a topo map, plus a rectangular texture patch on the flank by the neck. Needs polygon-following growth ridges packed toward each scute's seams, smooth darker centres with fine striation and a horn sheen, continuous flank texture. Next: water foam/wake at the rim, a denser lived-in village lashed to the shell.",
+      "shot": "progress/qa/board-c1/stage2-env-r8/fight/fight-still.png"
     }
   ],
   "created": "2026-09-25T07:47:54.055Z",
-  "updated": "2026-09-26T06:24:28.709Z"
+  "updated": "2026-10-21T01:34:26.239Z"
 }

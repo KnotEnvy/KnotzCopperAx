@@ -1,0 +1,69 @@
+{
+ "item": "mounts",
+ "round": 10,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/mounts-r10/contact/contact-strip-2x.jpg",
+   "what": "Cinderwyrm fireball contact strip, showcase ride (cinderwyrm, scene=ride), 9 tiles 2x nearest-neighbour chest crops at +0, +33, ... +264 ms from the first rendered frame containing the actual beast_fireball hit (tile labels show offset); row order left to right, top to bottom. JPG re-encode (quality 92) of contact/contact-strip-2x.png, which was over 9 MB"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r10/ride-stage/peak_contact.png",
+   "what": "In-stage Cinderwyrm fireball peak contact frame: full 1600x900 frame at +33 ms after the first beast_fireball contact in the live stage 1 (Brann mounted, HUD visible, title expired), a foe struck by the fireball"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r10/ride-stage/contact-strip-2x.jpg",
+   "what": "In-stage Cinderwyrm contact strip: 9 tiles 2x nearest-neighbour chest crops of the struck foe at +0, +33, ... +264 ms from the first beast_fireball contact in stage 1; tile labels show offset; row order left to right, top to bottom. JPG re-encode (quality 92) of ride-stage/contact-strip-2x.png, which was over 9 MB"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r10/contact/peak_contact.png",
+   "what": "Cinderwyrm fireball peak contact frame, showcase ride: full 1600x900 frame at +33 ms after the first beast_fireball contact (500 ms after the Light press)"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r10/contact/chest-2x.png",
+   "what": "2x nearest-neighbour crop of the struck foe's chest from the showcase peak contact frame (+33 ms), 320x240 source region around the projected chest"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r10/blind/blind.png",
+   "what": "Blind pair: three tiles (A, B, C) in random order; one is the in-stage Cinderwyrm peak contact frame (+33 ms, gameplay scale), two are reference images. Key not opened"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r10/showcase-emberdrake-breath/sheet.png",
+   "what": "Emberdrake turntable showcase with anim=breath: 36 frames at 50 ms, contact sheet"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r10/showcase-cluckhorn-tailwhip/sheet.png",
+   "what": "Cluckhorn turntable showcase with anim=tail_whip: 36 frames at 50 ms, contact sheet"
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c1/mounts-r10/ride-stage/clip.mp4",
+   "clipcheck": "freeze 0 · spike 3 · flash 0 · blank 0"
+  },
+  {
+   "path": "progress/qa/board-c1/mounts-r10/contact/clip.mp4",
+   "clipcheck": "freeze 0 · spike 4 · flash 0 · blank 0"
+  }
+ ],
+ "probes": [
+  {
+   "name": "in-stage contact timing",
+   "path": "progress/qa/board-c1/mounts-r10/ride-stage/contact.json",
+   "headline": "Stage 1, press-to-contact 500 ms; offsets 0..264 ms at 33 ms; projectile visible=false, live=false, opacity 0 at all nine offsets; mounted=true and target state knockdown at all nine offsets"
+  },
+  {
+   "name": "showcase contact timing and combustion pixels",
+   "path": "progress/qa/board-c1/mounts-r10/contact/contact.json",
+   "headline": "Press-to-contact 500 ms; offsets 0..264 ms at 33 ms; projectile visible=false, live=false, opacity 0 at all nine offsets. Blast-hidden difference pixels changed at +33/+66/+132/+198 ms: 13393/18534/23859/21509; near-white 2116/2734/3/0"
+  }
+ ],
+ "errors": [
+  "Contact strip PNG exceeded the 9 MB limit (contact 9.5 MB, in-stage 10.3 MB); the pack uses JPG re-encodes (quality 92) of the same captures, originals kept as contact/contact-strip-2x.png and ride-stage/contact-strip-2x.png",
+  "Round-9 blind references could not be identified without opening mounts-r9/blind/key.json (not opened); used refs/modern/hades2_vfx-burst.jpg and refs/golden-axe/ga-arc_s3_ax-blue-dragon-firebreath.png. No refs/golden-axe/ga1_dragon-fire.* file exists",
+  "Peak still is the scenario's fixed +33 ms frame (scenario copies contact[1]); no peak.json is written by this scenario, so there is no near-white peak probe this round",
+  "Showcase sheets used the r9 URLs (from the r9 report.json) with --frames 36 --step 50 --sheet; r9's exact capture flags were not recorded, so the flags are reconstructed, and the default warm was kept",
+  "In-stage contact.json has an empty combustion array (MC_PROBE not set for the stage run, as in the builder's command)",
+  "Capture slots were contended: the contact run waited 0 s, the Cluckhorn run waited on 6 held slots before starting; no page, console or GPU errors in any report"
+ ],
+ "key": "progress/qa/board-c1/mounts-r10/blind/key.json"
+}

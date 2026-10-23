@@ -19,11 +19,15 @@ export default {
   async encounter(game, ctx = {}) {
     const x = ctx.x ?? 0;
     const vis = game.cameraRig && game.cameraRig.visibleRange ? game.cameraRig.visibleRange(0) : { xMin: x - 9, xMax: x + 9 };
-    const two = game.world.query({ kind: 'hero' }).length > 1;
+    const hs = game.world.query({ kind: 'hero' });
+    const two = hs.length > 1;
+    const hx = hs.length ? hs.reduce((s, h) => s + h.pos.x, 0) / hs.length : x - 4;
+    const targetX = Math.min(x, hx + 4.4);
+    const startX = Math.min(vis.xMax - 1.2, targetX + 2.2);
     const hp = two ? [450, 515] : [300, 340], tiers = ['gor', 'mog'], zs = [0.9, -1.1];
     const members = [];
     for (let i = 0; i < 2; i++) {
-      const e = await spawnEnemy(game, 'boss_brute', { x: vis.xMax + 1.8 + i * 1.2, z: zs[i], facing: -1, tier: tiers[i], hp: Math.round(hp[i] * (two ? 1.5 : 1)), group: two ? 'brutes_' + tiers[i] : 'brutes', enterFrom: { x: x - i * 1.6, z: zs[i] } });
+      const e = await spawnEnemy(game, 'boss_brute', { x: startX + i * 1.1, z: zs[i], facing: -1, tier: tiers[i], hp: Math.round(hp[i] * (two ? 1.5 : 1)), group: two ? 'brutes_' + tiers[i] : 'brutes', enterFrom: { x: targetX - i * 1.5, z: zs[i] } });
       if (e) {
         bossLook(e.modelRoot || e.view); bossRim(e.modelRoot || e.view, 1.35);
         // r7 poise: super-armour on every swing / pound / grab, 7-tick flinches, a stagger only after a real combo, armoured swing counter
@@ -42,10 +46,10 @@ export default {
     return {
       lead: G.proxy, actors: members, tokens: [G.token], group: G,
       begin() {
-        const focus = { get pos() { const a = members.filter((m) => m.alive); return a.length ? { x: a.reduce((s, m) => s + m.pos.x, 0) / a.length, y: 0, z: 0 } : { x, y: 0, z: 0 }; } };
-        game.track(G.intro({ focus, ticks: 170, announceAt: 112, onBeat(t) {
-          if (t === 100) for (const m of members) if (m.alive && m.pause) m.pause(50, { anim: 'light_3', face: true });
-          if (t === 118) {
+        const focus = { get pos() { const a = members.filter((m) => m.alive); return a.length ? { x: a.reduce((s, m) => s + m.pos.x, 0) / a.length, y: 0, z: 0 } : { x: targetX, y: 0, z: 0 }; } };
+        game.track(G.intro({ focus, ticks: 132, announceAt: 62, onBeat(t) {
+          if (t === 54) for (const m of members) if (m.alive && m.pause) m.pause(50, { anim: 'light_3', face: true });
+          if (t === 70) {
             for (const m of members) if (m.alive && game.vfx && game.vfx.spawn) { const p = { x: m.pos.x + m.facing * 1.1, y: 0.02, z: m.pos.z }; game.vfx.spawn('fx_shockwave', { pos: p, radius: 2.6, element: 'earth', dust: true, debris: 10 }); game.vfx.spawn('fx_crack', { pos: p, radius: 1.3, element: 'earth' }); }
             if (game.cameraRig && game.cameraRig.shake) game.cameraRig.shake(0.7);
           }

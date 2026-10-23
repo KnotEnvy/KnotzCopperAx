@@ -55,7 +55,7 @@ export default {
     const paint = () => {
       cards.forEach((c, k) => {
         const p1 = cur[0].joined && cur[0].i === k, p2 = cur[1].joined && cur[1].i === k;
-        c.classList.toggle('p1', p1); c.classList.toggle('p2', p2); c.classList.toggle('hov', p1 || p2);
+        c.classList.toggle('locked', (p1 && cur[0].locked) || (p2 && cur[1].locked)); c.classList.toggle('p1', p1); c.classList.toggle('p2', p2); c.classList.toggle('hov', p1 || p2);
         c.querySelector('.f1').classList.toggle('on', p1); c.querySelector('.f2').classList.toggle('on', p2);
         c.querySelector('.s1').classList.toggle('on', p1 && cur[0].locked); c.querySelector('.s2').classList.toggle('on', p2 && cur[1].locked);
         c.dataset.taken = lockedBy(k, -1) >= 0 ? 'yes' : '';
@@ -72,19 +72,21 @@ export default {
       const c = cur[p];
       if (lockedBy(c.i, p) >= 0) { // TAKEN by the other player
         const card = cards[c.i]; if (card.animate) card.animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 220 });
-        ui.toast(`${heroes[c.i].name.split(' ')[0].toUpperCase()} IS TAKEN — CHOOSE ANOTHER`, 1.6); sfx(ui, 'back'); return;
+        ui.toast(`${heroes[c.i].name.split(' ')[0].toUpperCase()} IS TAKEN — CHOOSE ANOTHER`, 1.6, 'top'); sfx(ui, 'back'); return;
       }
       c.locked = true; sfx(ui, 'confirm');
       if (set) set.confirm(c.i, p);
       if (cur.every((x) => !x.joined || x.locked)) finish();
     };
     paint();
+    let ready = Promise.resolve();
     if (!opts.no3d) {
-      import('../select3d.js').then((m) => game.track(m.buildSelectSet(game, heroes.map((d) => d.id)))).then((s) => { if (disposed) { if (s) s.dispose(); return; } set = s; paint(); }).catch((e) => reportError('ui:select3d', e));
+      ready = import('../select3d.js').then((m) => game.track(m.buildSelectSet(game, heroes.map((d) => d.id)))).then((s) => { if (disposed) { if (s) s.dispose(); return; } set = s; paint(); }).catch((e) => reportError('ui:select3d', e));
     }
     return {
       el,
       get set() { return set; },
+      ready, // resolves once the 3D set (hands, torches, heroes) is built — captures/showcases await it
       cursors: cur,
       update(dt) {
         if (set) set.update(dt);

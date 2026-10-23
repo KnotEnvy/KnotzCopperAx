@@ -1,0 +1,165 @@
+{
+ "ext": true,
+ "rep": {
+  "id": "stage1",
+  "actors": 16,
+  "forced": 6,
+  "compileMs": 34266,
+  "frames": 2,
+  "audioMs": 0,
+  "totalMs": 49968,
+  "bake": {
+   "baked": 665,
+   "rigs": 13,
+   "ms": 59,
+   "workMs": 57
+  },
+  "buildMs": 1432,
+  "warmIds": "prop prop thief:blue thief:green cluckhorn marauder:straw marauder:rust marauder:violet marauder:iron boss_brute boss_brute:gor boss_brute:mog ogre ogre:green ogre:silver ogre:red",
+  "mountUnpatched": 1,
+  "fadeWarm": 2,
+  "pools": 10,
+  "prepassWarm": 5,
+  "settleMs": 1954,
+  "hud": {
+   "empty": false,
+   "blocks": 3,
+   "tiers": 4,
+   "pots": 6,
+   "on": true
+  },
+  "doneAt": 67786
+ },
+ "programs": 59,
+ "neverReady": 0,
+ "latency": {
+  "p10": 55,
+  "p50": 1873,
+  "p90": 11839,
+  "max": 34115
+ },
+ "maxInFlight": 25,
+ "cadenceMs": {
+  "p50": 0,
+  "p90": 1398
+ },
+ "firstLink": 4,
+ "lastReady": 56854,
+ "done": 58906,
+ "linkCallMs": 1,
+ "polls": 719,
+ "block": [
+  {
+   "fn": "getProgramParameter",
+   "k": 35718,
+   "ms": 110,
+   "t": 6,
+   "id": 1
+  },
+  {
+   "fn": "getProgramParameter",
+   "k": 35718,
+   "ms": 57,
+   "t": 125,
+   "id": 2
+  },
+  {
+   "fn": "getProgramParameter",
+   "k": 35718,
+   "ms": 55,
+   "t": 183,
+   "id": 3
+  },
+  {
+   "fn": "getProgramParameter",
+   "k": 35718,
+   "ms": 23,
+   "t": 239,
+   "id": 4
+  },
+  {
+   "fn": "getProgramParameter",
+   "k": 35718,
+   "ms": 44,
+   "t": 279,
+   "id": 6
+  },
+  {
+   "fn": "getProgramParameter",
+   "k": 35718,
+   "ms": 94,
+   "t": 10017,
+   "id": 34
+  },
+  {
+   "fn": "getProgramParameter",
+   "k": 35718,
+   "ms": 61,
+   "t": 12193,
+   "id": 35
+  },
+  {
+   "fn": "getProgramParameter",
+   "k": 35718,
+   "ms": 2818,
+   "t": 12282,
+   "id": 36
+  },
+  {
+   "fn": "getProgramParameter",
+   "k": 35718,
+   "ms": 70,
+   "t": 19615,
+   "id": 37
+  },
+  {
+   "fn": "getProgramParameter",
+   "k": 35718,
+   "ms": 569,
+   "t": 19690,
+   "id": 38
+  },
+  {
+   "fn": "getProgramParameter",
+   "k": 35718,
+   "ms": 296,
+   "t": 20261,
+   "id": 39
+  },
+  {
+   "fn": "getProgramParameter",
+   "k": 35718,
+   "ms": 1242,
+   "t": 20809,
+   "id": 55
+  },
+  {
+   "fn": "getProgramParameter",
+   "k": 35718,
+   "ms": 72,
+   "t": 22053,
+   "id": 56
+  },
+  {
+   "fn": "getProgramParameter",
+   "k": 35718,
+   "ms": 1306,
+   "t": 53534,
+   "id": 57
+  },
+  {
+   "fn": "getProgramParameter",
+   "k": 35718,
+   "ms": 1244,
+   "t": 54855,
+   "id": 58
+  },
+  {
+   "fn": "getProgramParameter",
+   "k": 35718,
+   "ms": 743,
+   "t": 56113,
+   "id": 59
+  }
+ ]
+}

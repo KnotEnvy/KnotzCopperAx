@@ -1,0 +1,30 @@
+You are the UI, Flow, Camps & Integration team (Claude Sonnet 5.5, high) on KnotzCopperAx. Item: ui-flow, iter 10.
+Read /home/knotz2/code/KnotzCopperAx/docs/notes/_wave-C2.md FIRST (shared brief, hard resource rules, reference-image
+rules, final JSON format) and follow it exactly. Then read docs/refs/README.md and LOOK at every reference image listed
+below before you plan. The previous critic board's verdicts are in progress/items/<item>.json ("gap") and the latest
+section of docs/notes/<item>.md; the board evidence is under progress/qa/board-c1/<item>-r<N>/ (seat-*.json).
+The board judges you blind from the game camera first, then close-ups; PASS needs 2 of 3 seats ≥ 8 + blind parity
+with shipped games. Plateaued approaches must change — don't polish what the board already called a dead end.
+
+Board C1 r9 (7.5; r7 got the wave's only PASS vote): the map is at blind parity. Gaps:
+  - Title: the Serpent Throne is flat vector clip-art (Sol, Muse: largest gap) — needs a painted, textured throne lit into
+    the dusk.
+  - Character-select skeletal hands overcorrected: finger segments float apart with air gaps, smooth ceramic surface,
+    sugar-cube carpals, forearm pillars between the cards (Opus: largest gap).
+  - Map tortoise head chunky, stamped tree repeats; heroes spawn stacked at stage entry.
+References (look first):
+  docs/refs/c2/world/serpent_throne.png — the title target: obsidian throne of colossal coiled serpents with carved scales,
+       two cobra heads rearing over the backrest, chipped cracked stone, green witchfire braziers, the copper axe relic on
+       the altar, dusk-violet haze, logo space at the top. Build it as a real lit asset (Blender relief/paint pipeline as
+       for the map/title paint — see memory notes in docs/notes/ui-flow.md; do NOT paste the reference image in).
+  docs/refs/c2/world/skeletal_hands_select.png — use the HANDS/pedestals only: phalanges touching at rounded knuckle joints,
+       metacarpals fanning from a carpal cluster, aged ivory-brown bone with cracks/moss/soot, forearm bones going into the
+       ground at a LOW angle. Ignore the heroes in it (off-model).
+Also fix the stacked spawn at stage entry (coordinate with Combat via _coord-C2.md if it lives in their files).
+The open user decision on stage numbering (HUD 1–5 vs map/tally 1–9) is still pending — don't change numbering.
+The select-screen hand is 50k tris/hand — keep total select-screen cost sane (perf watch list); prefer baked detail.
+Owned: src/ui/*, src/game/*, blender/ui_*.py, blender/lib/maptort.py, UI assets.
+progress: --item ui-flow --status building --iter 10 → critic at the end.
+
+Write a "## Wave C2 r1" section in docs/notes/<item>.md (checkpoint after each milestone). Post READY/DONE in docs/notes/_coord-C2.md.
+Do not commit. Kill every process you started. End with the single fenced json block from the shared brief (include refs_used / refs_wanted).

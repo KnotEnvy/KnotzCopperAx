@@ -1,0 +1,53 @@
+{
+ "item": "ui-flow",
+ "round": 8,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/ui-flow-r8/map/1600x900_to5/map_to5.png",
+   "what": "Map screen, route drawn to stage 5, 1600x900, showcase id=map to=5 t=5.5 (fresh r8 capture). Settle: 600 ms wall clock, then settleCss (tools/lib/uioverlap.mjs) before the shot, via tools/scenarios/ui-r8-settled.mjs"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r8/select/select_both_ready.png",
+   "what": "Character select, both players READY, 1600x900, default camera, real flow from tools/scenarios/ui-r8-select.mjs (run as progress/qa/board-c1/ui-flow-r8/_runner/select_r8_settlecss.mjs: identical steps, its shot() uses settleCss from tools/lib/uioverlap.mjs). Shot taken after P2's READY press"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r8/select/hand_centre_default_2x.png",
+   "what": "2x nearest-neighbour crop of the centre hand area at the default camera, from select/select_both_ready.png (source region x 620-1000, y 240-500; crop made by progress/qa/board-c1/ui-flow-r8/_runner/compose_r8.mjs)"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r8/map/tortoise_shadow_2x.png",
+   "what": "2x nearest-neighbour crops from map/1600x900_to5/map_to5.png, stacked: top = the shellback tortoise (source x 470-810, y 430-610); bottom = a shadowed region at the foot of the central mountain (source x 690-830, y 330-420). Made by _runner/compose_r8.mjs"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r8/title_menu_stack.png",
+   "what": "Stacked composite of two fresh 1600x900 stills, 1:1 (1600x1808): top = title screen, PRESS START (title_menu/01_title.png); bottom = mode menu after down x2 then up x2 (title_menu/02_menu.png). Real game via tools/scenarios/ui-r8-title.mjs; each still 600 ms wall clock + settleCss before the shot"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r8/tally_ranking_stack.png",
+   "what": "Stacked composite of two fresh 1600x900 stills, 1:1 (1600x1808): top = stage-clear tally (showcase id=tally t=6, stage_clear_tally/tally.png); bottom = ranking screen (showcase id=ranking t=6, ranking/ranking.png). Each still settled with 600 ms wall clock + settleCss before the shot"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r8/select/select_duplicate_pick.png",
+   "what": "Character select, duplicate-pick state, 1600x900: P1 readied Brann, P2 pressed on Brann; TAKEN toast reads BRANN IS TAKEN — CHOOSE ANOTHER, shot 500 ms after P2's press. Settle: settleCss before the shot; toast life counts render-frame time, so it is still live"
+  },
+  {
+   "path": "progress/qa/board-c1/ui-flow-r8/blind/blind.png",
+   "what": "Blind pair: tiles A-C in random order, labels stripped. One tile is the map to-stage-4 capture (1600x900, showcase id=map to=4 t=5.5, settled 600 ms wall clock + settleCss); the other two are reference images. Key in blind/key.json (not opened by the runner)"
+  }
+ ],
+ "clips": [],
+ "probes": [
+  {
+   "name": "tools/ui-overlap.mjs --selftest",
+   "path": "progress/qa/board-c1/ui-flow-r8/probes/overlap/overlap.json",
+   "headline": "ui-overlap: 93/93 PASS (31 states x 3 sizes 1280x720, 1600x900, 1920x1080; no text overlap, nothing off-screen; selftest PASS at all 3 sizes); gpu RTX 5070; pageErrors 0"
+  },
+  {
+   "name": "tools/scenarios/ui-flow.mjs",
+   "path": "progress/qa/board-c1/ui-flow-r8/flow/ui-flow.json",
+   "headline": "42/42 checks PASS; FAIL: none; errors 0; gpu RTX 5070; pageErrors 0, consoleErrors 0"
+  }
+ ],
+ "errors": [],
+ "key": "progress/qa/board-c1/ui-flow-r8/blind/key.json"
+}

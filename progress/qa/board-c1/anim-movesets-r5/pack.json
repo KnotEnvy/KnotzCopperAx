@@ -1,0 +1,88 @@
+{
+ "item": "anim-movesets",
+ "round": 5,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r5/blind/blind.png",
+   "what": "Blind trio, tiles A/B/C in randomised order. One tile is a Seraphine Death Stab contact frame (/?mode=showcase&what=moveset&id=seraphine&stage=1&cam=close, frame at tick 1583 = attack death_stab#6, hero y 1.76, dummy knockdown; 1600x900; RTX 5070). The other two tiles are reference images (identities withheld from this pack). Composer: tools/blindpair.mjs."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r5/composites/death_stab_seraphine_brann_gorrim.jpg",
+   "what": "Three Death Stab window sheets stacked top to bottom: Seraphine, Brann, Gorrim (/?mode=showcase&what=moveset&id=<hero>&stage=1&cam=close, warm 0, ticks 1548-1605 in 33 ms steps, 30 tiles each, 2x crops centred on the hero). Tiles labelled tick / state / move#frame / hero y / front dummy state. Re-encoded from the 19-26 MB PNG window sheets to JPEG q86 to fit the size limit; the PNG originals are in win-<hero>-death_stab/window.png."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r5/composites/slam_seraphine.jpg",
+   "what": "Seraphine run-jump slam window sheet (/?mode=showcase&what=moveset&id=seraphine&stage=1&cam=close, warm 0, ticks 1700-1757, 30 tiles at 33 ms, 2x crops centred on the hero, labelled tick / state / move#frame / y / dummy). JPEG q86 re-encode of win-seraphine-slam/window.png."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r5/composites/lights_seraphine.jpg",
+   "what": "Seraphine light-string window sheet (/?mode=showcase&what=moveset&id=seraphine&stage=1&cam=close, warm 0, ticks 28-73, 24 tiles at 33 ms, 2x crops centred on the hero, labelled tick / state / move#frame / y / dummy). JPEG q86 re-encode of win-seraphine-lights/window.png."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r5/composites/gorrim_head_overhead_headbutt_2x.png",
+   "what": "Gorrim head crops, 2x nearest-neighbour, 240x220 source px each, centred on the trail_face_vis head position of the same tick (left: overhead air_slam at tick 799, probe row 379, head x 718 y 209, closest blade/trail sample 2.03 head radii; right: headbutt run_attack at tick 1305, probe row 635, head x 903 y 464). Source frames: win-gorrim-overhead/f_0799.png and win-gorrim-headbutt/f_1305.png (/?mode=showcase&what=moveset&id=gorrim&stage=1&cam=close, warm 0)."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r5/ms-seraphine/sheet.png",
+   "what": "Seraphine full move-list contact sheet (/?mode=showcase&what=moveset&id=seraphine&stage=1&cam=close, warm 800, 930 frames x 33 ms, one tile every 78 frames, 1600x900 sources, RTX 5070)."
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r5/composites/ms_brann_gorrim_sheets.jpg",
+   "what": "Brann full move-list contact sheet (top) and Gorrim full move-list contact sheet (bottom), stacked (/?mode=showcase&what=moveset&id=<hero>&stage=1&cam=close, warm 800, 930 frames x 33 ms, one tile every 78 frames). JPEG q88 re-encode of ms-brann/sheet.png and ms-gorrim/sheet.png."
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r5/ms-seraphine/clip.mp4",
+   "clipcheck": "freeze 0 · spike 219 · flash 0 · blank 0"
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r5/ms-brann/clip.mp4",
+   "clipcheck": "freeze 0 · spike 213 · flash 0 · blank 0"
+  },
+  {
+   "path": "progress/qa/board-c1/anim-movesets-r5/ms-gorrim/clip.mp4",
+   "clipcheck": "freeze 0 · spike 211 · flash 0 · blank 0"
+  }
+ ],
+ "probes": [
+  {
+   "name": "death_stab_input seraphine",
+   "path": "progress/qa/board-c1/anim-movesets-r5/ds-input-seraphine/death_stab.json",
+   "headline": "4/4 checks pass (stage=test, real input path): Light 22 ticks after the jump starts death_stab (vel.y at press 1.12, tick 86); origin apex 2.01 m, feet at apex 2.51 m vs body height 1.76 m; contact at tick 92, damage 13, foe knocked down at tick 92; control Light 10 ticks after the jump starts run_jump_attack (vel.y at press 5.52)."
+  },
+  {
+   "name": "death_stab_input brann",
+   "path": "progress/qa/board-c1/anim-movesets-r5/ds-input-brann/death_stab.json",
+   "headline": "4/4 checks pass: death_stab started at tick 86 (vel.y at press 0.41); origin apex 1.73 m, feet at apex 2.24 m vs body height 1.95 m; contact at tick 93, damage 16, knockdown at tick 93; control gives run_jump_attack (vel.y at press 4.81)."
+  },
+  {
+   "name": "death_stab_input gorrim",
+   "path": "progress/qa/board-c1/anim-movesets-r5/ds-input-gorrim/death_stab.json",
+   "headline": "4/4 checks pass: death_stab started at tick 86 (vel.y at press -0.36); origin apex 1.42 m, feet at apex 1.77 m vs body height 1.38 m; contact at tick 94, damage 18, knockdown at tick 94; control gives run_jump_attack (vel.y at press 4.04)."
+  },
+  {
+   "name": "trail_face_vis seraphine",
+   "path": "progress/qa/board-c1/anim-movesets-r5/probe-seraphine/vis.json",
+   "headline": "960 frames (stage=1&cam=close, warm 800): 0 near-head frames (<2.5 radii; closest sample 2.85 radii, row 10), 0 leak frames, 14 hot-over-face frames (6 blade-tagged, 8 other), 51 blade-over-head frames."
+  },
+  {
+   "name": "trail_face_vis brann",
+   "path": "progress/qa/board-c1/anim-movesets-r5/probe-brann/vis.json",
+   "headline": "960 frames: 0 near-head frames (closest sample 2.51 radii, row 382), 0 leak frames, 11 hot-over-face frames (4 blade-tagged, 7 other), 16 blade-over-head frames."
+  },
+  {
+   "name": "trail_face_vis gorrim",
+   "path": "progress/qa/board-c1/anim-movesets-r5/probe-gorrim/vis.json",
+   "headline": "960 frames: 1 near-head frame (closest sample 2.03 radii, row 379 = air_slam at tick 799), 0 leak frames, 21 hot-over-face frames (0 blade-tagged, 21 other), 51 blade-over-head frames. Hot-frame counts differ from the r5 notes' 0/0/0, 0/0/0, 4/0/2 (sampling-phase sensitive); reported as this run measured them."
+  }
+ ],
+ "errors": [
+  "Every report.json (7 window/slam/lights/overhead/headbutt sheets, 3 death-stab inputs, 3 move-list runs, 3 probes) reads gpu ANGLE ... D3D12 (NVIDIA GeForce RTX 5070); pageErrors and consoleErrors empty in all of them.",
+  "Plain node printed an fnm 'We can't find the necessary environment variables' message at the start of the first capture; the absolute fnm node path was used for every command and the run completed (exit 0). The message is shell-profile output, not a capture error.",
+  "The trail_face_vis run for brann and gorrim (one Bash call) exceeded the 600 s foreground limit and was moved to the background by the tool; it was waited on to completion (exit 0, both reports read). No run was repeated.",
+  "The window sheets (19-26 MB PNG) were re-encoded to JPEG for the pack; the PNG originals remain beside them in each window directory.",
+  "Clipcheck spike counts (211-219 per clip) are high; the r5 notes attribute them to hit flashes, camera shakes and the 11 run-in camera cuts. Not judged here."
+ ],
+ "key": "progress/qa/board-c1/anim-movesets-r5/blind/key.json"
+}

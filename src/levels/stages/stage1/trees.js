@@ -19,7 +19,7 @@ export function treeGeometry(seed, o = {}) {
     const sides = lod ? [5, 4, 3, 3][level] : [8, 6, 4, 3][level];
     const pts = [start.clone()], radii = [rad];
     let d = dir.clone(), p = start.clone();
-    const gnarl = [0.22, 0.35, 0.45, 0.5][level];
+    const gnarl = [0.16, 0.22, 0.28, 0.3][level];
     for (let i = 1; i <= segs; i++) {
       const t = i / segs;
       d.add(randPerp(d, rng).multiplyScalar(gnarl * (0.5 + rng.next()))).add(V3(0, level === 0 ? 0.06 : 0.12, 0)).normalize();

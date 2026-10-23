@@ -18,7 +18,7 @@ export async function baselineCast(ctx, hero, tier, { element, maxTier, pattern 
     ctx.shake(0.25 + tier * 0.08);
     await ctx.wait(10 + tier * 2);
   }
-  if (big) { ctx.flash({ color, strength: 0.35 + tier * 0.05, duration: 0.35 }); ctx.shake(0.6); }
+  if (big) { ctx.flash({ color, strength: tier === 4 ? 0.6 : Math.min(0.45, 0.35 + tier * 0.05), duration: 0.35 }); ctx.shake(0.6); }
   // Damage = ctx.damage, the canon tier total (DESIGN §2: 4/8/16/24/32/40), applied once per enemy.
   ctx.hitAll({ damage: ctx.damage, knockdown: true, launch: 5 + tier * 0.6, knockback: 3.5, hitstop: 8 + tier, hitstun: 30, spark: 'hit_spark', level: 'magic' });
   await ctx.wait(30);

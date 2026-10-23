@@ -1,0 +1,55 @@
+{
+ "item": "lookdev-stage1",
+ "round": 5,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/lookdev-stage1-r5/melee/frame_0050.png",
+   "what": "Mid-fight still: frame 50 of the fresh 60-frame step-33 melee clip, /?mode=stage&stage=1&p1=brann&p2=gorrim&bot=1&seed=3, 1600x900, warm 9000 ms. Bot Brann and Gorrim fight marauders and a thief on the Stage 1 ground; a blue lightning spell arc crosses the frame. RTX 5070, no page or console errors."
+  },
+  {
+   "path": "progress/qa/board-c1/lookdev-stage1-r5/blind/blind.png",
+   "what": "Blind tiles A, B, C: one tile is the mid-fight still (frame 50 above), the other two are reference images. Key in blind/key.json; not opened by the QA runner."
+  },
+  {
+   "path": "progress/qa/board-c1/lookdev-stage1-r5/lineup/lineup.png",
+   "what": "Character lineup, fresh capture of /?mode=stage&stage=1&p1=brann&seed=3 via tools/capture.mjs --scenario progress/shots/lookdev-stage1/r5/neutral-lineup.mjs (builder's spawn list): Brann, marauder tiers straw/rust/violet/iron, thieves blue and green, ogre green, fixed camera and idle poses, 1600x900, captured at about 1.5 s game time. The Stage 1 title banner overlays the middle of the frame. RTX 5070, no page or console errors."
+  },
+  {
+   "path": "progress/qa/board-c1/lookdev-stage1-r5/derived/lineup-grey.png",
+   "what": "Greyscale copy (sharp .greyscale()) of lineup/lineup.png, full 1600x900."
+  },
+  {
+   "path": "progress/qa/board-c1/lookdev-stage1-r5/derived/lineup-half-grey.png",
+   "what": "Greyscale copy (sharp .greyscale()) of lineup/lineup.png, downscaled 50 % to 800x450."
+  },
+  {
+   "path": "progress/qa/board-c1/lookdev-stage1-r5/derived/crop-lineup-torsos-2x.png",
+   "what": "2x nearest crop of lineup/lineup.png, region x 540-820 y 420-540 (1600x900 space): torsos of the rust and violet marauders in the lineup."
+  },
+  {
+   "path": "progress/qa/board-c1/lookdev-stage1-r5/derived/crop-distant-hut-2x.png",
+   "what": "2x nearest crop of lineup/lineup.png, region x 1000-1260 y 0-150 (1600x900 space): distant hill and castle silhouette with burning towers in the Stage 1 background."
+  },
+  {
+   "path": "progress/qa/board-c1/lookdev-stage1-r5/opening/shot.png",
+   "what": "Opening still, /?mode=stage&stage=1&p1=brann&p2=gorrim&bot=1&seed=3, 1600x900, warm 4000 ms. Brann and Gorrim bots, HUD visible, burning huts and the far castle in the background. RTX 5070, no page or console errors."
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c1/lookdev-stage1-r5/melee/clip.mp4",
+   "clipcheck": "freeze 0 · spike 2 · flash 2 · blank 0"
+  }
+ ],
+ "probes": [],
+ "errors": [
+  "Melee clip frames 45-46 are a whole-frame brightness flash (clipcheck: 42.17 -> 153.66 -> 45.33 mean luma, spike 13.96x and 13.63x the median). Frame 45 is washed out, so it is not used as the mid-fight still. The builder's notes name this frame for the fight still; the flash cause (likely the lightning spell) was not inspected beyond the flag. Frame 50 is clean and is used instead; frame 40 is also clean.",
+  "The blind pair was first built with frame 45 as ours, then rebuilt with frame 50 (the first blind output was deleted before anything was read). Only the final pair is in blind/. key.json was not opened.",
+  "Lineup report lists 10 actors and 9 enemies, and the hero list has Brann only. The builder's spawn list is Brann plus 7 enemies. The count was not investigated.",
+  "The lineup scenario ran the builder's neutral-lineup.mjs as is; lineup-old-rig.png and swatches.png were also written to lineup/ and are not in the pack (image limit).",
+  "The melee clip was captured with tools/capture.mjs flags (--warm 9000 --frames 60 --step 33 --sheet --mp4 --keep-frames) with the builder's melee URL, not the builder's melee.mjs scenario, so no events.json was written. The builder's pots/bot setup was not reproduced beyond the URL.",
+  "The opening still uses the melee URL (p2=gorrim, bot=1, seed=3) at warm 4000 ms, not the builder's r5 opening URL (no p2).",
+  "The 2x crops and greyscale images are derived from the fresh captures with sharp; they were not re-captured."
+ ],
+ "key": "progress/qa/board-c1/lookdev-stage1-r5/blind/key.json"
+}

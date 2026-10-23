@@ -1,0 +1,79 @@
+stage 2 boss null · cpuCal 3.5 ms → ≈laptop ×3.89 (JS-bound) · intro 3056 ms after the jump · prewarm 47073 ms
+
+== reveal10s: frames 587 worst 117 ms (≈laptop 455) minFps 48 p50 60 >34ms 3 longtask max 0 ms []
+   gap    50 ms @179 js 2 (sim 0.3 ren 1.7 st 3) ≈laptop js 8 · prog +0 tex +0 geo +0
+   gap    50 ms @245 js 3 (sim 0.5 ren 2.2 st 3) ≈laptop js 10 · prog +0 tex +0 geo +0
+   gap   117 ms @4445 js 4 (sim 1.1 ren 2.4 st 6) ≈laptop js 14 · prog +0 tex +0 geo +0
+
+== bossSpawn: frames 181 worst 67 ms (≈laptop 260) minFps 54 p50 60 >34ms 1 longtask max 0 ms []
+   gap    67 ms @117 js 4 (sim 1.2 ren 3.1 st 4) ≈laptop js 17 · prog +0 tex +0 geo +0
+
+== bossIntro: frames 235 worst 33 ms (≈laptop 128) minFps 52 p50 60 >34ms 0 longtask max 0 ms []
+
+== bossAll: frames 476 worst 67 ms (≈laptop 260) minFps 52 p50 60 >34ms 1 longtask max 0 ms []
+   gap    67 ms @117 js 4 (sim 1.2 ren 3.1 st 4) ≈laptop js 17 · prog +0 tex +0 geo +0
+
+-- boss gap 67 ms @+117 (js 4 ms): sampled 70.8 ms  SELF:
+         1.9 ms  WebGLRenderer.renderBufferDirect deps/three.module-Bj7iJlUn.js:51786
+         0.8 ms  updateWorldMatrix deps/three.module-Bj7iJlUn.js:10068
+         0.8 ms  (garbage collector) :0
+         0.7 ms  multiplyMatrices deps/three.module-Bj7iJlUn.js:8252
+         0.7 ms  updateMatrixWorld deps/three.module-Bj7iJlUn.js:10046
+         0.7 ms  update src/levels/LevelDirector.js:257
+         0.7 ms  projectObject deps/three.module-Bj7iJlUn.js:52080
+         0.4 ms  render src/ui/Hud.js:144
+         0.4 ms  compose deps/three.module-Bj7iJlUn.js:8562
+         0.4 ms  endQuery :0
+         0.4 ms  setProgram deps/three.module-Bj7iJlUn.js:52328
+         0.4 ms  loop src/core/Game.js:197
+   INCLUSIVE:
+        16.8 ms  (root) :0
+        15.3 ms  loop src/core/Game.js:197
+        12.6 ms  renderFrame src/core/Game.js:158
+         9.8 ms  render src/render/Renderer.js:257
+         8.8 ms  render deps/postprocessing.js:1157
+         8.8 ms  render src/render/PostFX.js:216
+         8.5 ms  WebGLRenderer.render deps/three.module-Bj7iJlUn.js:51996
+         8.4 ms  PostFX.rp.render src/render/PostFX.js:141
+         7.5 ms  render deps/postprocessing.js:6171
+         6.0 ms  WebGLRenderer.renderBufferDirect deps/three.module-Bj7iJlUn.js:51786
+         5.7 ms  renderObject deps/three.module-Bj7iJlUn.js:52210
+         5.7 ms  renderObjects deps/three.module-Bj7iJlUn.js:52200
+         5.7 ms  renderScene deps/three.module-Bj7iJlUn.js:52125
+         2.7 ms  setProgram deps/three.module-Bj7iJlUn.js:52328
+         2.1 ms  _advanceReal src/core/Game.js:171
+         1.7 ms  step src/core/Game.js:146
+         1.5 ms  render src/combat/Combatant.js:160
+         1.5 ms  render src/core/World.js:158
+         1.5 ms  render src/core/Game.js:68
+         1.4 ms  updateMatrixWorld deps/three.module-Bj7iJlUn.js:10046
+         1.2 ms  apply src/anim/RigPost.js:112
+         1.2 ms  render src/anim/Animator.js:275
+         0.9 ms  render src/render/depthPrepass.js:89
+         0.8 ms  updateWorldMatrix deps/three.module-Bj7iJlUn.js:10068
+
+-- whole spawn window jump→intro: sampled 3055.3 ms  INCLUSIVE:
+       706.7 ms  (root) :0
+       682.5 ms  loop src/core/Game.js:197
+       543.9 ms  renderFrame src/core/Game.js:158
+       375.5 ms  render src/render/Renderer.js:257
+       352.7 ms  render src/render/PostFX.js:216
+       352.3 ms  render deps/postprocessing.js:1157
+       341.2 ms  WebGLRenderer.render deps/three.module-Bj7iJlUn.js:51996
+       319.5 ms  PostFX.rp.render src/render/PostFX.js:141
+       269.1 ms  render deps/postprocessing.js:6171
+       225.9 ms  WebGLRenderer.renderBufferDirect deps/three.module-Bj7iJlUn.js:51786
+       211.2 ms  renderScene deps/three.module-Bj7iJlUn.js:52125
+       210.8 ms  renderObjects deps/three.module-Bj7iJlUn.js:52200
+       208.7 ms  renderObject deps/three.module-Bj7iJlUn.js:52210
+       169.6 ms  setProgram deps/three.module-Bj7iJlUn.js:52328
+       129.0 ms  render src/core/World.js:158
+       129.0 ms  render src/core/Game.js:68
+       126.0 ms  _advanceReal src/core/Game.js:171
+       125.6 ms  render src/combat/Combatant.js:160
+       122.4 ms  step src/core/Game.js:146
+       119.9 ms  render src/anim/Animator.js:275
+        77.9 ms  apply src/anim/RigPost.js:112
+        63.8 ms  projectObject deps/three.module-Bj7iJlUn.js:52080
+        55.0 ms  upload deps/three.module-Bj7iJlUn.js:45414
+        49.8 ms  update src/core/Game.js:66

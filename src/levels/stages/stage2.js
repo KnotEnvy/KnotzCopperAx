@@ -9,6 +9,7 @@
 // dropped enough to reveal the tortoise's head — a drama camera turns toward it while he lifts it from the mist.
 // Hooks for later waves: screens[i].graveRise = [{ x, z }] (skeleton rise points), screens[3].bossHook.
 import * as THREE from 'three';
+import { charUniforms } from '../../render/characterLook.js';
 import { createShafts } from '../../render/shafts.js';
 import { createAmbient } from '../../render/particles.js';
 import { createGrass, grassPushers } from '../../render/foliage.js';
@@ -41,25 +42,28 @@ export default {
   playerStart: { x: 3, z: 0 },
   lighting: {
     base: 'misty-lake',
-    sky: { zenith: '#4a6a84', top: '#8aa4b4', horizon: '#d4d8c8', horizonSun: '#ffe6c0', bottom: '#5a6a66', sunDir: [-0.42, 0.16, -1], sunColor: '#ffe0b4',
-      sunDisc: '#fff4dc', sunDiscIntensity: 5, sunSize: 0.02, sunGlow: 1.0, hazeHeight: 0.55,
+    sky: { zenith: '#4a6a84', top: '#8aa4b4', horizon: '#bfd3d2', horizonSun: '#b9c7bd', bottom: '#45676d', sunDir: [-0.42, 0.16, -1], sunColor: '#ffe0b4',
+      sunDisc: '#fff4dc', sunDiscIntensity: 1.8, sunSize: 0.02, sunGlow: 0.35, hazeHeight: 0.55,
       clouds: { cover: 0.45, color: '#8e9ea8', lit: '#fff0dc', scale: 1, speed: 0.002, opacity: 0.7, band: [0.02, 0.08, 0.36, 0.78], stretch: [0.3, 1] } },
     sun: { color: '#ffeedc', intensity: 2.3, dir: [-0.55, 0.62, 0.55], shadow: true, radius: 4, frustum: [-18, 18, 15, -11] },
     fill: { color: '#7ab0c0', intensity: 0.45, dir: [0.7, 0.3, 0.6] },
     hemi: { sky: '#a4bcc4', ground: '#2e3a30', intensity: 0.55 },
     rim: { color: '#ffe4bc', intensity: 1.2, dir: [-0.35, 0.3, -1] },
-    fog: { color: '#98acaa', near: 22, far: 330,
-      height: { density: 0.028, base: -1, falloff: 0.3, start: 26, max: 0.62, color: '#aebfba' },
-      sun: { color: '#ffe8c4', strength: 0.55, power: 10 },
-      depthGrade: { start: 12, end: 48, dim: 0.26, desat: 0.22, tint: '#6e8c8c' } },
-    env: { intensity: 0.45 },
+    fog: { color: '#88a8ad', near: 22, far: 330,
+      height: { density: 0.028, base: -1, falloff: 0.3, start: 26, max: 0.62, color: '#9fbabc' },
+      sun: { color: '#ffe8c4', strength: 0.2, power: 10 },
+      depthGrade: { start: 22, end: 70, dim: 0.24, desat: 0.17, tint: '#6e8c8c' } },
+    env: { intensity: 0.3 },
     exposure: 1.0,
-    grade: { saturation: 1.1, contrast: 1.14, vibrance: 0.14, lift: [0.0, 0.006, 0.01], gamma: [1, 1, 1.01], gain: [1.0, 1.0, 0.99],
-      shadowTint: [0.34, 0.5, 0.52], highlightTint: [0.6, 0.54, 0.44], split: 0.24 },
-    bloom: { intensity: 0.85, threshold: 1.15, smoothing: 0.35, radius: 0.7 },
+    grade: { saturation: 1.08, contrast: 1.18, vibrance: 0.12, lift: [0.0, 0.006, 0.01], gamma: [1, 1, 1.01], gain: [1.0, 1.0, 0.99],
+      shadowTint: [0.26, 0.48, 0.55], highlightTint: [0.6, 0.54, 0.44], split: 0.3 },
+    bloom: { intensity: 0.3, threshold: 1.7, smoothing: 0.2, radius: 0.5 },
     vignette: { offset: 0.28, darkness: 0.5 },
-    character: { rim: '#ffe8c8', intensity: 0.35, power: 3.0, floor: 0.06, base: 0.0, edge: 2.6, width: 2.4, maxNdv: 0.6,
-      key: { color: '#fff4e6', intensity: 2.7, wrap: 0.35, dir: [-0.74, 0.52, 0.42] }, ambient: '#a6bec6', ambientIntensity: 0.45 },
+    // C1 actor exposure: the same restrained, forward key as stage 1 preserves
+    // authored skin/cloth/iron values; the lake sun stays on the environment.
+    character: { rim: '#ffe8c8', intensity: 0.16, power: 3.0, floor: 0.06, base: 0.0, edge: 1.45, width: 1.8, maxNdv: 0.6,
+      key: { color: '#fff3e8', intensity: 1.2, wrap: 0.12, dir: [0.78, 0.52, 0.36], albedoFloor: 0, albedoLiftMax: 1, metalAmbient: 0.6 },
+      ambient: '#a6bec6', ambientIntensity: 0.12, clamp: { knee: 0.65, max: 1.0 } },
     wind: { dir: [-1, 0.2], strength: 0.55, gust: 0.8 },
   },
   async build(ctx) {
@@ -107,15 +111,15 @@ export default {
     const seamDensity = (x, z) => {
       if (nearHut(x, z, 2.6) || shellH(x, z) < WATER_Y + 0.25) return 0;
       const e = scuteEdge(x, z);
-      return e < 0.3 ? 1.4 * smooth01(0.3, 0.55, fbm2(x * 0.2, z * 0.2, 31, 3)) : 0;
+      return e < 0.17 ? 0.8 * smooth01(0.3, 0.55, fbm2(x * 0.2, z * 0.2, 31, 3)) : 0;
     };
-    group.add(createGrass(rng, { x0: -18, x1: 90, z0: -6.5, z1: -2.7, density: low ? 1.0 : 1.6, densityFn: seamDensity, y: shellH, quality: q, height: [0.2, 0.55],
+    group.add(createGrass(rng, { x0: -18, x1: 90, z0: -6.5, z1: -2.7, density: low ? 1.0 : 1.6, densityFn: seamDensity, y: shellH, quality: q, height: [0.15, 0.35],
       base: '#10180f', tip: '#5e8a40', dry: '#8a8a5a', tints: ['#ffffff', '#e0ecd8', '#c8dcc0', '#d8d8b0'], receiveShadow: true }));
 
     // ---- light shafts through the morning mist (sun low behind-left)
     const shafts = [];
     for (let x = -24; x < 110; x += 8 + rng.next() * 7) shafts.push({ pos: [x, 16 + rng.next() * 6, -30 - rng.next() * 18], length: 26 + rng.next() * 10, width: 2 + rng.next() * 3, intensity: 0.5 + rng.next() * 0.5, seed: rng.next() });
-    const sh = createShafts(shafts, { dir: [0.42, -0.55, 0.72], color: '#ffe6c4', intensity: 0.55, quality: q });
+    const sh = createShafts(shafts, { dir: [0.42, -0.55, 0.72], color: '#c8d4bf', intensity: 0.22, quality: q });
     if (sh) { sh.name = 'mistShafts'; worldInner.add(sh); }
 
     // ---- motes + drifting mist droplets around the camera
@@ -156,7 +160,7 @@ export default {
         tortoise.update(dt, lt, tilt, fxX, cam && cam.camera);
         // foam where the neck leaves the lake + churn around the raking fore leg
         const nb = tortoise.bones.neck_2;
-        if (nb) { nb.getWorldPosition(_v); water.uniforms.kWaObs.value[0].set(_v.x, _v.z, 12, 3); }
+        if (nb) { nb.getWorldPosition(_v); water.uniforms.kWaObs.value[0].set(_v.x, _v.z, 3.5, 0.5); }
         const L = tortoise.leg;
         if (L) { const near = Math.max(0, 1 - Math.abs(L.foot.y - WATER_Y) / 2.5); water.uniforms.kWaObs.value[1].set(L.foot.x, L.foot.z, 1.2 + 1.8 * near, near > 0.05 ? 0.4 + 1.2 * near : 0); }
       }
@@ -175,12 +179,19 @@ export default {
       for (const v of grassPushers.value) v.set(0, 0, 0, 0);
     };
     update(0, 0);
+    // Existing actor-only scene grade (before key/rim/emissive): retain a little
+    // lake bounce without washing out every tier. No light, material or program
+    // changes. Install only after the build succeeds; restore on stage unload so
+    // persistent heroes and later stages recover their normal scene lighting.
+    const previousSceneGrade = charUniforms.kSceneGrade.value.clone();
+    charUniforms.kSceneGrade.value.set(0.15, 0.15, 0.15, 0);
     const env = {
       update,
       tortoise, ring, village,
       groundAt: (x, z) => shellH(x, z),
       crestAt: crestH,
       dispose() {
+        charUniforms.kSceneGrade.value.copy(previousSceneGrade);
         if (game.cameraRig && game.cameraRig.resetFraming) game.cameraRig.resetFraming();
         ring.dispose();
         if (active === env) active = null;

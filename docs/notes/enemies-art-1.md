@@ -43,3 +43,207 @@ public/assets/textures/enemy_thief*/enemy_marauder*; visual fields of src/enemie
   blue thief spawned, 0 page/console errors. Private vite stopped. Progress -> review.
   Open: thief belly skin gap between tunic and kilt reads as bare midriff (intentional-ish; critic call); violet/iron horns
   push GLB height to 2.06/2.09 m (validator 'height' only).
+
+## Wave C1 r3 (Opus, WSL2 / RTX 5070) — marauder skin + torso coverage
+- [c1 ckpt 0] ROOT CAUSE of "bare mannequin" side view: tunic/jerkin/cuirass armholes were `arm_cutter` = a plane
+  perpendicular to the A-pose upper arm through the shoulder, which slices the whole flank away below the armpit (clay
+  progress/shots/enemies-art-1/c1/dev0). NEW `armhole_cutter` (upright ellipse round the shoulder + everything outboard of
+  the arm root): every tier now wears a FULL torso garment (c1/dev1: straw vest, rust studded jerkin, violet vest + chains,
+  iron full cuirass). Trim band = Diff(Offset(C), C) round the new hole.
+- NEW painter `p_raider_skin` (+ `war_paint`, `_limb`): base skin (150,98,74) ~43% luma (was 186,152,128 ~62%), olive /
+  ruddy temperature patches, sun-burn on up-facing skin, forearms/hands darker+browner, top-down value gradient, ash
+  grime, cavity x(0.58,0.40,0.34) up to 88%, dark stubble scalp/jaw (40,34,32); per-tier marks on the upper arms
+  (straw ash smears, rust red-ochre claw stripes, violet woad bands + deltoid spiral, iron pale crossing scars).
+  composite tint (0.42,0.27,0.23) (deeper AO). Palette: rust leather (150,62,28) brighter rust, violet cloth darker
+  (78,26,120), iron steel blued mid-tone (140,146,156). Gear tris jerkin 1600 / cuirass 1200. New CLI --outdir (staging).
+- Fast build (4 tiers) -> progress/tmp/marauder_c1_fast (log blender/out/marauder_c1_fast.log).
+- [c1 ckpt 1] FAST 4 tiers OK (731 s; build stretch QA bad 0 on every pose, iron 14099 tris). Viewer c1/fast/m_fast.png:
+  tiers now separate by a big torso colour mass; skin reads ruddy tan with form. Fixes before release: claw/ash marks sat
+  on TOP of the arm (camera never sees) -> rewritten as diagonal wraps / noise ash patches over front+outer arm; rust
+  leather read salmon-clay -> (118,46,22); iron steel still chrome in the viewer -> rough 0.44 / metal 0.6.
+  RELEASE 4 tiers -> staging progress/tmp/marauder_c1_rel (log blender/out/marauder_c1_rel.log).
+- THIEF: the "bare midriff" is real skin: the tunic's sleeve cutter (BM.arm_cutter t=0.55, sphere r 0.42 round the elbow)
+  also sliced the lower pot belly. Fix: cut intersected with |x| > 0.125 (outboard of torso). Also r3 palette: skin
+  (204,140,108) less pale, rope belt/straps darker (128,100,64), sacks less toy-plastic (blue 44,80,172 / green 56,126,46)
+  + burlap weave, dusty patches, dirt toward the bottom, deeper fold cavities. Re-release log blender/out/thief_c1_rel2.log.
+- [c1 ckpt 2] RELEASE 4 tiers DONE (2676 s incl. contention; 2048 atlas): straw 10819 / rust 13339 / violet 13231 /
+  iron 14099 tris; build stretch QA bad 0 on every pose for every tier; validate-glb ALL PASS (incl. height now).
+  PROMOTED (models + textures + blender/out/marauder_report.json). Staging progress/tmp/marauder_c1_rel.
+  THIEF: blue released with the belly fix (c1/v_thief_blue2: no midriff crescent); the harness stopped my queued
+  wrapper after blue, green re-run alone (--variants green, log thief_c1_rel3.log). validate: only the by-design
+  'hips at pelvis height 0.35' (gnome legs + tall hood).
+- [c1 FINAL] Evidence: viewer c1/rel/m_viewer.png (4 tiers colour + grey: straw light vest / rust mid leather + red-ochre
+  claw slashes / violet dark + woad bands / iron plate; >= 4 value groups each), stage 2 lineup c1/ingame/s2/lineup2.png
+  (tiers + both thieves; ruddy skin with form, tiers separate by colour AND value), stage 1 c1/ingame/s1/lineup2.png,
+  50%-grey check c1/ingame/half_grey.png. Engine scans c1/scan/: thieves 0 stretched on all 50 clips; marauders 48/53 clips
+  0, residual = loincloth panel corners (kilt_F_1<->kilt_R_1/L_1: land 20, swing 6, sidestep 4, launched 2; geometry
+  unchanged this round). In-game lineups skinCheck 0 (s2) / 4 (s1, kilt). 0 page errors.
+  OPEN (not mine): stage-1 'ashen-dusk' lifts all actor albedo toward white (marauders, Brann, ogre hammer) -> tiers only
+  weakly separate by value in S1 greyscale. In-page A/B: albedoFloor 0.3->0.12 and actor key x0.6 both ~no change ->
+  scene lights/grade on actors. Posted to _coord-C1 for Stages & World.
+  r4 candidates: slit the loincloth panels at the corners (kilt seam stretch); straw ash patches read a little blotchy
+  close-up; iron steel still bright in the studio viewer.
+
+## Wave C1 r4 (Opus, agent B: marauders + thieves) — surface craft + value ladder
+Board r3 FAIL 6.17: 'smooth vinyl figurines' (single-tone cloth/leather, flat grey iron, pale grime blotches, arms as
+cylinders, dark smear over the eyes), tiers compress at 50% grey, rust jerkin clips at strap/collar, violet flank slab,
+thief sacks = smooth balloons with identical grey values.
+- [r4 ckpt 0] MEASURED first (new scenario progress/shots/enemies-art-1/c1r4/lineup.mjs: frozen 4 tiers + 2 thieves,
+  stage enemies parked off-screen, bone-projected boxes; derive.mjs = grey / 50% grey / per-tier luma / 2x torso + 4x
+  face crops). 50%-grey torso luma BEFORE: S1 straw/rust/violet/iron 46/22/9/13 % (ladder OK except iron dark);
+  S2 70/60/55/50 % (everything pale). S2 actor key = 2.7 / wrap .35 / ambient .45; in-page A/B at S1 levels only gets
+  S2 to 54/46/42/40 -> most of the S2 lift is the stage's scene lights. Posted to _coord-C1 for Stages (their file).
+- ROOT CAUSE 'rust leather clips at strap/collar': the jerkin (and iron cuirass) shells were draped over the shared
+  body INCLUDING the baldric + belt -> copied the baldric ridge and the buckle boss, baldric studs poked through the
+  decimated LO shell (white specks, before/v_rust_zoom). FIX: baldric left the shared body -> straw-tier gear
+  (baldric_gear, gradient-projected strap shell + studs); all torso gear is built over a GridSDF of the tunic-level body
+  (build_gear n_ops = info['n_ops_tunic']); jerkin shell 0.019/0.008 tucks under the belt (bottom = BELT_Z).
+- Painters (marauder-only; BM.p_rag untouched because knight/viper/skeleton/thief/sword import it):
+  p_tunic (slub weave + 5 mm hatch, drape folds + belt bunching, dirty armhole/neck/loincloth hems, sweat armpits,
+  dark side/shoulder seams + pale stitch dashes, stitched patch on the left flank = the side the camera sees),
+  p_tleather (pebble grain, mottling, scuffed edges + scratches; rust jerkin panel seams + saddle stitching),
+  p_steel rewrite (brushed bright steel 172/178/188, near-white worn bevels, near-black seams/rivets + rust bleed,
+  painted lame seams over 2 real 4 mm cuirass grooves, metal 0.42 faces so plate keeps its value under the actor key).
+  Skin: grime = multiply (always darker), straw arm marks = dark soot finger-smears (were pale ash), iron = dark tattoo
+  bands; face paint = 2 cheek stripes per side + forehead stripe in tier colour (eyes/brow/nose stay skin), face cavity
+  capped; painted arm planes (top-light on delt/biceps, delt-insertion V, lateral biceps line, elbow crease + knob);
+  flank shadow under the armpit; vest armhole rz 0.135 -> 0.12. Palette: rust leather 132/52/26, violet cloth 64/20/102.
+- Thief: sack = slumped heavy pear (narrow top, wide sagging base, flattened against the back, squashed bottom),
+  low angular content lumps, 7 creases from the gathered neck, sag crease, raised side seams; coarse 7 mm burlap weave +
+  slubs + stitched side seams; blue = dark indigo (36,56,130), green = bleached olive-lime (116,150,56). New --outdir.
+- Pre-Blender checks (no slot): painter_smoke.py (all painters/tiers finite) + sdf_preview.py (numpy ray-march of the
+  real sculpts: sdfprev/gear.png, baldric.png, sacks.png).
+- Fast staging builds: progress/tmp/marauder_c1r4_fast, progress/tmp/thief_c1r4_fast (logs blender/out/*_c1r4_fast.log).
+- [r4 ckpt 1] FAST staging OK (876 s, stretch QA bad 0 every pose/tier; thief 248 s). Viewer + in-game (staging GLBs
+  loaded in-page via KCA_ASSETDIR, no shared files touched): faces legible with stripes, soot smears + delt lines on
+  arms, rust jerkin smooth + tucked (no buckle boss / baldric ridge), iron = bright plate w/ dark lame seams, violet
+  flank covered when the arm lifts; sacks = slumped pears w/ seam + sag crease, blue/green separate by value.
+  Tuned for release: rust leather wear down (was salmon), stronger tunic drape/bunch + grime, skin 142/92/68 + stronger
+  arm planes, steel smudges, sack weave via anisotropic noise (sin hatch moired into rings), longer neck creases.
+  Silhouette-mask luminance (lineup.mjs mask_* re-renders, derive.mjs MASK lines) S1 fast build torso band:
+  straw/rust/violet/iron 35.6/25.5/19.0/33.1 %.
+
+### QA runner: exact capture commands (r4)
+All from the project root; N=/home/knotz2/.local/share/fnm/aliases/default/bin/node. Lineup = frozen 4 tiers + 2 thieves
+(stage wave enemies parked off-screen), shots lineup/lineup2 + mask_* re-renders, boxes.json, skinCheck in the log.
+  $N tools/capture.mjs --url "/?mode=stage&stage=2&p1=brann&capture=1" --scenario progress/shots/enemies-art-1/c1r4/lineup.mjs --out <dir>/s2 --warm 0
+  $N tools/capture.mjs --url "/?mode=stage&stage=1&p1=brann&capture=1" --scenario progress/shots/enemies-art-1/c1r4/lineup.mjs --out <dir>/s1 --warm 0
+  $N progress/shots/enemies-art-1/c1r4/derive.mjs <dir>/s2     # -> lineup2_grey/_grey_50pct/_luminance.json (MASK torso band %)/_torso_arm_2x/_faces_4x
+  (natural, walking lineup: prefix KCA_FREEZE=0 KCA_MASK=0 — same as the r3 board scenario)
+  bash progress/shots/enemies-art-1/c1r4/viewer.sh /assets/models <dir>/viewer     # 3/4 colour + grey, torso zoom, face, violet arms-up side, thieves 3/4 + back
+- [r4 ckpt 2] RELEASE: straw/rust/violet from progress/tmp/marauder_c1r4_rel (the harness stopped my 2 h background
+  chain mid-iron -- mostly queue wait), iron re-run alone (progress/tmp/marauder_c1r4_rel_iron), thief
+  progress/tmp/thief_c1r4_rel (595 s). Stretch QA bad 0 on every pose for every tier. validate-glb: 4 marauders OK
+  (straw 11375 / rust 13329 / violet 13227 / iron 14093 tris, 2048 webp); thieves only the by-design 'hips at pelvis
+  height' (0.35/0.34). PROMOTED with progress/shots/enemies-art-1/c1r4/promote.sh (+ blender/out reports).
+  No GPU-cost change: same material/texture count + resolution, tris within +-560 per tier, no shader edits.
+- Mask luminance BEFORE (r3, same scenario) torso band S2 straw/rust/violet/iron 67.6/52.8/48.9/56.9, thieves (full
+  figure) blue/green 52.2/54.7; S1 39.6/22.5/18.8/27.7, thieves 20.6/20.3.
+- [r4 FINAL] Evidence (promoted assets, RTX 5070, 0 page/console errors) in progress/shots/enemies-art-1/c1r4/final/:
+  s2/ + s1/ frozen lineups (lineup2.png, _grey, _grey_50pct, _torso_arm_2x, _faces_4x, _maskcheck, _luminance.json),
+  s2_natural/ + s1_natural/ walking lineups (+ grey/50% grey), tiers_four_three_quarter_colour.png + _grey.png,
+  thieves_viewer.png, viewer/ (torso zooms, faces, violet arms-up side, rust side), skin_*/skinscan.json.
+  MASK torso-band luma (50% grey area mean) AFTER vs BEFORE:
+    S2 straw/rust/violet/iron 63.2/54.0/45.6/63.8 (before 67.6/52.8/48.9/56.9); thieves full figure blue/green
+       49.4/56.4 (before 52.2/54.7)
+    S1 34.3/22.5/18.1/32.4 (before 39.6/22.5/18.8/27.7); thieves 19.0/21.7 (before 20.6/20.3)
+  -> iron is now the bright-metal tier (+7 S2 / +5 S1), violet the darkest, straw > rust > violet holds in both stages;
+  blue vs green sacks now differ (S2 7 pts). S2 still compresses everything into ~45-65 % because of the stage's
+  actor/scene lighting (posted to Stages with the A/B), so the S1 numbers are the true authored ladder.
+  skinCheck: lineups 0 stretched (S1 + S2); showcase sweep 0 stretched on all 53 marauder / 50 thief clips (3 samples
+  each) -- r3's scan had kilt-corner stretch on 'land'; my sampling did not hit it (geometry unchanged, still a candidate).
+  OPEN / next: S2 actor lighting (Stages); arms still read fairly smooth under S2's flat key (painted planes help most in
+  S1); thief hood/tunic still use the shared BM.p_rag (rings in the hood weave at close range); kilt corner slits.
+
+## Wave C1 r5 (Opus, Enemy Art) — sculpted arms, value ladder, folds, worn iron, thief cloth
+Board r4 FAIL 6.33 (Astra 6.67 / Muse 6.33 / Fable 6.0). Targets: arms = smooth tubes with painted rings; S1 tier
+steps < 10 pts (thieves < 8); fold-free tunics; chrome iron; grime over eyes; thief sack channels/ledge, rigid hood
+tube, skirt wood-grain; residual sheen.
+- [r5 ckpt 0] ROOT CAUSES. (a) the 'rubber band' rings = anatomy.arm_details' deltoid-insertion GROOVE (a 1.3 mm line
+  wrapping the outer arm) + the r4 painted separations (delt-insertion stroke, biceps line, elbow crease) + every
+  tier's arm war paint (straw smears / rust slashes / violet bands / iron tattoo bands). (b) the arm 'tube': the shared
+  anatomy.arm core is ~as thick at the elbow as mid-arm (STYLE arm 1.16) and its 'biceps' ellipsoid sits at -f
+  (behind; f = front). (c) thief skirt 'wood grain' = shared MICRO 'weave' (single-axis object-space wave bands) ->
+  vertical stripes on the front, moire rings on the sides; plus 6 butt-jointed panels = barrel staves.
+- Arms (build_enemy_marauder.py only, shared anatomy untouched): core built with arm=ARM_CORE 0.9 (slimmer joints /
+  elbow) + raider_arm(): surface-relative muscle masses (_bulge: protrude N mm beyond the current surface along a
+  direction from the limb axis) -- deltoid lateral cap + anterior/posterior heads, peaked biceps in FRONT, brachialis,
+  triceps lateral + long heads, olecranon point, soft elbow crease, brachioradialis/flexor on the forearm; veins kept.
+  No insertion groove. Painter: separations + all arm war paint removed; top-light planes + cavity remain.
+- Clay previews (numpy ray-march of the real sculpt, no Blender slot): c1r5/armprev/{before2,v3}.png (front34 / lateral
+  / front / back / back34), torsoprev/{straw2,iron2}.png, thiefprev/{new2,new4,hood_old_vs_new}.png. Scripts
+  c1r5/{clay,arm_preview,torso_preview,thief_preview}.py (+ RAIDER_OLD=1 / THIEF_OLD=1 for the r4 geometry).
+- Value ladder: one shared skin can't span >= 10-pt steps under the S1 key (the profile torso band is ~half bare arm),
+  so a per-tier BODY WASH (arms/shoulders/chest, ragged daubed edge, fades out up the neck + under the bracers; faces
+  stay natural): straw = ash-whitened (204,198,184 @0.66, the 'Ashen' marauder), violet = dark woad (40,38,78 @0.8);
+  straw tunic 220/198/124, violet cloth 50/16/82. Thieves: blue sack 26/40/104 + umber-ochre tunic 140/98/40, green
+  sack 156/192/78 + pale straw tunic 206/172/96.
+- Garments: tunic_folds() (after the torso-gear snapshot, so jerkin/cuirass/baldric shells never copy them): broad
+  tapered drape folds chest->belt, armpit wrinkles, back folds, broken bunching rolls above the belt; painted drape
+  0.42 -> 0.2. Cuirass: 11 battle dents (3.5-6 cm, 2-3.5 mm deep in the 13 mm plate). p_steel rewrite: oxide mottling,
+  downward grime runs, 2 scratch families + dark gouges, dent-hollow darkening, chipped edge wear; metal 0.42 -> 0.34,
+  rough 0.38 -> 0.5 base (matte worn metal, not chrome); steel base 172 -> 182 to hold the iron step.
+- Faces: ash grime off the head; eye zone (2.8 eye radii) pulled back to clean skin + stubble kept off it.
+- Thief: sack = wide upper/lower blend (no ledge), bigger/tighter content lumps, RAISED curved folds from the gathered
+  neck to each lump's crown + short gather folds (all carved channels + the horizontal sag crease removed). Hood =
+  low-frequency cloth undulation, wavy/asymmetric face opening, rolled hem only across the top, side/crown/chin
+  V-folds + cowl folds. Skirt = overlapping panels with radial flutes (Warp of the cone, 0 at the belt -> 9 mm at the
+  hem, 17 irregular pleats).
+- Shared (additive, logged): shaders MICRO 'homespun'/'burlap' -> cross weave in cylindrical coords; marauder cloth +
+  thief hood/tunic/sack opt in via KINDS. Roughness: tunic 0.93 base, leather/leather_dark (bracers, belt) floored
+  0.82/0.80, tier leather 0.74 base.
+- Builds queued 02:2x UTC behind enemies-art-3's two release builds: FAST staging progress/tmp/{marauder,thief}_c1r5_fast.
+- [r5 ckpt 1] FAST staging #1 (marauder 797 s, thief 276 s; stretch QA bad 0 every pose): S1 band straw/rust/violet/
+  iron 43.5/21.0/14.1/33.3 (rust-violet 6.9 FAIL), thieves 12.9/23.9. Viewer: the wash stopped at shoulder height (the
+  'never on the head' z-cut also caught the delt tops -> a sleeve edge), violet woad only ~(96,64,80) because the
+  wash mixes in LINEAR space. Fix: neck/head fade limited to the neck column (radial), violet 30/30/64 @0.97, straw
+  ash mottled 0.4 (skin shows through: daubed, not a sleeve), rust ochre 0.25, iron oxide/runs stronger. FAST #2:
+  45.1/21.7/10.2/35.3 (straw-iron 9.8) -> ash greyer 194/186/172, straw tunic 228/206/132, iron steel 186, iron chains
+  matte (p_metal +0.18 rough, floor 0.45).
+- [r5 ckpt 2] RELEASE (2048): progress/tmp/marauder_c1r5_rel (1941 s), thief progress/tmp/thief_c1r5_rel (718 s), then
+  iron alone progress/tmp/marauder_c1r5_rel_iron (711 s, steel 186 -> 176 for margin: one S1 run had straw-iron 9.9).
+  Stretch QA bad 0 on every pose/tier/variant. validate-glb: marauders OK (straw 11379 / rust 13333 / violet 13229 /
+  iron 14099 tris); thieves 11400, only the by-design 'hips at pelvis height'. Promoted with c1r5/promote.sh.
+  Perf: no GPU-cost change -- same single material + 2048 albedo/normal/ORM per GLB, tris within +6 of r4, no runtime
+  shader/program edits (bake-time micro only), so no perfbench run. GLB downloads grew (iron 2.3 -> 2.8 MB: sharper
+  webp detail).
+
+### r5 QA: exact commands (project root; N=/home/knotz2/.local/share/fnm/aliases/default/bin/node)
+  # clay previews (no Blender): PY=~/.local/opt/blender-5.2.1-linux-x64/5.2/python/bin/python3.13
+  $PY progress/shots/enemies-art-1/c1r5/arm_preview.py progress/shots/enemies-art-1/c1r5/armprev v3   (RAIDER_OLD=1 -> before2)
+  $PY progress/shots/enemies-art-1/c1r5/torso_preview.py progress/shots/enemies-art-1/c1r5/torsoprev iron2 cuirass
+  $PY progress/shots/enemies-art-1/c1r5/thief_preview.py progress/shots/enemies-art-1/c1r5/thiefprev new4 blue  (THIEF_OLD=1 -> old)
+  $PY progress/shots/enemies-art-1/c1r5/painter_smoke.py --thief ; $PY progress/shots/enemies-art-1/c1r5/wash_probe.py
+  # builds
+  $N tools/blender-run.mjs --log blender/out/marauder_c1r5_rel.log --owner enemies-art-1 -- -b --factory-startup -P blender/build_enemy_marauder.py -- --outdir progress/tmp/marauder_c1r5_rel
+  $N tools/blender-run.mjs --log blender/out/marauder_c1r5_rel_iron.log --owner enemies-art-1 -- -b --factory-startup -P blender/build_enemy_marauder.py -- --tiers iron --outdir progress/tmp/marauder_c1r5_rel_iron
+  $N tools/blender-run.mjs --log blender/out/thief_c1r5_rel.log --owner enemies-art-1 -- -b --factory-startup -P blender/build_enemy_thief.py -- --outdir progress/tmp/thief_c1r5_rel
+  bash progress/shots/enemies-art-1/c1r5/promote.sh
+  # in-game (promoted assets): frozen lineup + masks + derive, natural lineup, skin sweep (r4 scenario scripts)
+  bash progress/shots/enemies-art-1/c1r5/final_game.sh        # = c1r4/lineup.mjs + derive.mjs + skinscan.mjs into c1r5/final
+  (staging GLBs in-page: prefix KCA_ASSETDIR=/progress/tmp/<x>/models KCA_THIEFDIR=/progress/tmp/<y>/models)
+  bash progress/shots/enemies-art-1/c1r5/viewer.sh /assets/models progress/shots/enemies-art-1/c1r5/final/viewer
+
+### r5 RESULTS (promoted assets, RTX 5070, 0 page errors in every viewer/game capture)
+MASK torso-band luma (% of white, 50 % grey area mean; derive.mjs on lineup2):
+| run | straw | iron | rust | violet | steps (s-i / i-r / r-v) | thief blue | green | step |
+| r4 final S1 | 34.3 | 32.4 | 22.5 | 18.1 | 1.9 / 9.9 / 4.4 | 19.0* | 21.7* | 2.7 |
+| r5 S1 (final/s1)  | 44.4 | 33.3 | 21.0 | 10.5 | 11.1 / 12.3 / 10.5 | 12.9 | 23.4 | 10.5 |
+| r5 S1 (final/s1b) | 45.2 | 33.3 | 21.3 | 10.5 | 11.9 / 12.0 / 10.8 | 13.2 | 23.9 | 10.7 |
+| r5 S2 (final/s2, after the Stages 01:34 exposure fix) | 46.5 | 33.6 | 21.9 | 11.0 | 12.9 / 11.7 / 10.9 | 14.0 | 27.8 | 13.8 |
+| r4 assets S2 re-measured after the fix (c1r5/before/s2) | 35.5 | 32.5 | 23.5 | 19.8 | 3.0 / 9.0 / 3.7 | 17.4 | 22.6 | 5.2 |
+(*r4 thief numbers were full-figure; torso band r4 S1 15.7/18.5.) Every S1/S2 step >= 10 (marauders), >= 8 (thieves).
+Skin: lineups S1/S2 frozen + natural 0 stretched; showcase sweep 0 stretched on 53 clips x 4 marauder tiers and
+50 clips x 2 thieves; Blender stretch QA bad 0 on every pose.
+Evidence (progress/shots/enemies-art-1/c1r5/): final/s1, final/s1b, final/s2 (lineup2.png, _grey, _grey_50pct,
+_luminance.json, _torso_arm_2x = 2x arm crops per tier, _faces_4x, _maskcheck), final/s{1,2}_natural, final/viewer/
+{tiers_34_colour, tiers_34_grey, tiers_bust, tiers_arm (ready pose), tiers_face, thieves_sheet, thieves_detail}.png +
+arm_crops_straw_iron.png, final/skin_*/ ; clay previews armprev/ torsoprev/ thiefprev/.
+Viewed honestly: arms read as sculpted (delt cap, biceps peak, triceps, elbow point, forearm swell) in the bust /
+ready / S2 2x crops, no ring stripes; faces: eyes clear on all tiers; thief skirt = pleated cloth (no plank grain),
+sack sags over lumpy contents with raised folds, hood opening irregular with drape folds.
+OPEN / caveats: straw's ash-washed arms are very pale -- at viewer distance they can still read a little like pale
+sleeves (mottled, form visible); iron plate is still the brightest shape on screen (worn/dented/scratched now, but a
+bright plate by design of the ladder); violet chains still dark/semi-gloss; thief hood still frames the face more than
+a real cowl would (opening is irregular, rim only on top) and a small dark notch at the left cheek edge in the face
+close-up; the shared anatomy.arm puts its 'biceps' ellipsoid behind the arm (f is the front) -- FYI Heroes, not edited.

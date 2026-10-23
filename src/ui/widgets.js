@@ -44,6 +44,7 @@ export function menu(items, { onPick, onMove, onBack, ui = null, metal = 'bronze
     Rc.style.transform = `translate(${cw / 2 + w * 0.5 + 28}px, ${y}px)`;
     if (d) d.textContent = items[sel].desc || '';
   };
+  rows.forEach((r, i) => r.classList.toggle('sel', i === sel)); // selected look from the first frame (no fade-in)
   requestAnimationFrame(place);
   const move = (dir) => {
     let n = sel;

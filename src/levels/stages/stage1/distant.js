@@ -68,7 +68,14 @@ function keepGeometry(rng) {
   const parts = [];
   const box = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y + h / 2, z); parts.push(g); };
   const cyl = (r, h, x, y, z, s = 10) => { const g = new THREE.CylinderGeometry(r, r * 1.06, h, s); g.translate(x, y + h / 2, z); parts.push(g); };
-  const cone = (r, h, x, y, z, broken = false) => { const g = new THREE.ConeGeometry(r, h, 10); if (broken) { g.scale(1, 0.55, 1); g.rotateZ(0.35); } g.translate(x, y + h / 2, z); parts.push(g); };
+  // Keep the eave ring on the tower after shortening a damaged roof. Tilting a
+  // scaled cone around its centre left a visible strip of sky below both roofs.
+  const cone = (r, h, x, y, z, broken = false) => {
+    const height = broken ? h * 0.55 : h;
+    const g = new THREE.ConeGeometry(r, height, 10);
+    if (broken) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) + (p.getY(i) + height / 2) * 0.3); }
+    g.translate(x, y + height / 2 - 0.12, z); parts.push(g);
+  };
   const crenel = (x0, x1, y, z, d = 1.2) => { for (let x = x0; x < x1; x += 1.6) box(0.9, 1.0, d, x, y, z); };
   // hill mound
   const mound = new THREE.SphereGeometry(1, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2); mound.scale(70, 7, 24); mound.translate(0, 0, 0); parts.push(mound);
@@ -101,10 +108,11 @@ export function buildDistant(ctx, farFx) {
   // far → near: lighter and closer to the horizon colour the farther it is
   // far → near: cool blue-violet crests (the scene's cool counter-colour) whose feet sink into the blood-red horizon
   // haze; each nearer layer is darker, with crags and a burnt-forest skyline so no ridge reads as a flat shape.
+  // C1 r5: distance loses contrast/chroma into cool smoke; reserve the hot red for fire/sky.
   const layers = [
-    { z: -420, h0: 14, h1: 62, freq: 0.006, seed: 3, top: '#4c3c66', bottom: '#a23a36', dip: [155, 70, 0.85], crag: 5, trees: 0.25, treeH: [3, 7] },
-    { z: -300, h0: 8, h1: 26, freq: 0.011, seed: 7, top: '#2c2446', bottom: '#72283a', dip: [120, 50, 0.7], crag: 3.5, trees: 0.45, treeH: [3, 7], rim: '#c0402a' },
-    { z: -165, h0: 1, h1: 11, freq: 0.02, seed: 11, top: '#171324', bottom: '#3c1c2c', crag: 2, trees: 0.6, treeH: [2.5, 6], rim: '#8a2e2a' },
+    { z: -420, h0: 14, h1: 62, freq: 0.006, seed: 3, top: '#8b6a76', bottom: '#9a747a', dip: [155, 70, 0.85], crag: 5, trees: 0.25, treeH: [3, 7] },
+    { z: -300, h0: 8, h1: 26, freq: 0.011, seed: 7, top: '#695967', bottom: '#85656e', dip: [120, 50, 0.7], crag: 3.5, trees: 0.45, treeH: [3, 7], rim: '#c0402a' },
+    { z: -165, h0: 1, h1: 11, freq: 0.02, seed: 11, top: '#4d414f', bottom: '#655160', crag: 2, trees: 0.6, treeH: [2.5, 6], rim: '#8a2e2a' },
   ];
   for (const L of layers) { const m = new THREE.Mesh(ridge(L), mat); m.name = 'ridge'; m.renderOrder = -900; m.frustumCulled = false; grp.add(m); }
   // the keep on the middle ridge
@@ -113,12 +121,14 @@ export function buildDistant(ctx, farFx) {
   const kx = 57, kz = -212, ky = 1.5, S = 0.85;
   const W = (x, y, z) => [kx + x * S, ky + y * S, kz + z * S];
   const keepGrp = new THREE.Group(); keepGrp.position.set(kx, ky, kz); keepGrp.scale.setScalar(S); grp.add(keepGrp);
-  const keepMat = new THREE.MeshBasicMaterial({ color: '#1c1428', fog: false });
+  // Pre-hazed stone sits ABOVE the near ridge value; distant fires lose their
+  // white-hot window contrast along with the architecture.
+  const keepMat = new THREE.MeshBasicMaterial({ color: '#a18a99', fog: false });
   const keep = new THREE.Mesh(keepGeometry(rng), keepMat);
   keep.name = 'keep'; keep.frustumCulled = false; keep.renderOrder = -890;
   keepGrp.add(keep);
   // glowing windows / breaches
-  const winMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 1.0, 0.25), fog: false, toneMapped: false });
+  const winMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.72, 0.38, 0.21), fog: false, toneMapped: false });
   const win = [];
   const wq = (x, y, w = 0.8, h = 1.6) => { const g = new THREE.PlaneGeometry(w, h); g.translate(x, y, 5.1); win.push(g); };
   for (let i = 0; i < 5; i++) wq(-1 + i * 1.9 + rng.next() * 0.3, 14 + (i % 2) * 5, 0.8, 1.8);
@@ -131,8 +141,8 @@ export function buildDistant(ctx, farFx) {
   // crown fires + smoke columns + horizon glows (far kit: un-fogged, pre-hazed colours)
   const fires = [[3, 27.5, -1], [-22, 20.5, 0], [22, 18.5, 0], [-8, 25, -9], [12, 15, 1.5]];
   for (const [x, y, z] of fires) {
-    for (let i = 0; i < 3; i++) farFx.flame(W(x + (rng.next() - 0.5) * 3, y - 0.5, z + 5), { height: (4 + rng.next() * 4) * S, width: 3.5 * S, intensity: 2.6, soot: false });
-    farFx.glow(W(x, y + 2, z + 8), { size: 26 * S, color: '#ff4a14', intensity: 0.55, flicker: 0.15 });
+    for (let i = 0; i < 3; i++) farFx.flame(W(x + (rng.next() - 0.5) * 3, y - 0.5, z + 5), { height: (4 + rng.next() * 4) * S, width: 3.5 * S, intensity: 0.95, soot: false });
+    farFx.glow(W(x, y + 2, z + 8), { size: 26 * S, color: '#ff4a14', intensity: 0.25, flicker: 0.1 });
   }
   // perf-1650 r3: ~0.6× the puffs (slightly bigger, denser) — overlapping far puffs were the S1 cast overdraw p95
   farFx.smoke(W(3, 30, -2), { puffs: 18, rise: 95, size: [9, 46], life: 34, drift: 1.4, opacity: 0.78, warm: 0.5, dark: 0.55, base: 3 });

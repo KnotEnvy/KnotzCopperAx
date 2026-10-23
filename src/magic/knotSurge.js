@@ -32,7 +32,9 @@ export default async function knotSurge(ctx, a, b) {
   }
   coreGlow(vfx, kp, { size: 2.4, color: A.core, tail: B.mid, intensity: 2, life: 0.3, core: 0.3 });
   const post = g.renderer && g.renderer.post;
-  if (post) post.pulse({ flash: 0.4, flashColor: '#fff0e0', ca: 0.006, duration: 0.4 });
+  // The overhead knot/core supplies the local flash. A full-frame exposure mix erased fighters for one frame
+  // when the next hit's CA pulse replaced it; keep only the optical accent here.
+  if (post) post.pulse({ ca: 0.006, duration: 0.4 });
   g.cameraRig && g.cameraRig.shake(0.6);
   await ctx.wait(12);
   const foes = ctx.enemies();

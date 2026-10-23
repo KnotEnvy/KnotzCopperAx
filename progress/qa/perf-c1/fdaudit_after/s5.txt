@@ -1,0 +1,81 @@
+[locks] waiting for "capture" (6 slots; held by 579164 (http://127.0.0.1:5190/?mode=stage&stage=bonus&p1=gorrim&bot=1&camp=2&capture=1), 569457 (ui-overlap audit), 582017 (http://127.0.0.1:5190/tools/viewer.html?model=/assets/models/enemy_thief_blue.glb&view=three-quarter&grey=0&nocache&capt), 568735 (http://127.0.0.1:5190/?mode=showcase&what=moveset&id=seraphine&capture=1), 577314 (http://127.0.0.1:5190/?mode=stage&stage=2&p1=brann&p2=seraphine&bot=1&seed=1&screen=3&capture=1), 577378 (http://127.0.0.1:5190/?mode=showcase&what=mount&id=cinderwyrm&scene=ride&capture=1)) — 0 s
+prewarmReport {"id":"stage5","actors":15,"forced":10,"compileMs":33188,"frames":2,"audioMs":0,"totalMs":47992,"bake":{"baked":670,"rigs":13,"ms":1,"workMs":1},"buildMs":798,"warmIds":"prop prop thief:blue thief:green emberdrake marauder:violet skeleton:white marauder:iron skeleton:purple viper:dusk marauder:rust knight:silver ogre:red knight:gold boss_morvane","mountUnpatched":1,"bossFx":"scaleMat","fadeWarm":2,"pools":11,"compileWait":{"ms":762,"materials":101,"left":0},"prepassWarm":59,"settleMs":2483,"hud":{"empty":false,"blocks":3,"tiers":4,"pots":6,"on":true},"doneAt":51256}
+after prewarm + 3000 ms: linked 105, never drawn 37
+  UNDRAWN M_boss_morvane_glow …,0,0,0,0,8388624,8522787,srgb,onBeforeCompile() {}|kcaChar4c | (no live owner)
+  UNDRAWN M_boss_morvane_axe …,0,0,0,0,8421456,8522755,srgb,onBeforeCompile() {}|kcaChar4c | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388624,8520707,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN M_hero_brann …0,0,0,8421456,8522787,srgb,onBeforeCompile() {}|kcaHitFlash1 | (no live owner)
+  UNDRAWN M_weapon_grudgebrand …0,0,0,8388688,8522755,srgb,onBeforeCompile() {}|kcaHitFlash1 | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388624,8520707,srgb,s5:floor | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8520705,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,7,0,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8391697,8520707,srgb,s5:kit | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8520707,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8391681,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388624,8524803,srgb,s5:pitwall | Mesh:s5_pit/MeshStandardMaterial
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8389635,srgb,onBeforeCompile() {} | Mesh:/MeshBasicMaterial
+  UNDRAWN  …,7,0,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8391696,8520707,srgb,s5:kit | (no live owner)
+  UNDRAWN M_weapon_copperax …,0,0,0,0,1,0,0,0,0,8421456,8522755,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8391681,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8391696,8520707,srgb,s5:captive | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388625,8520707,srgb,s5:chain | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8391681,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8391681,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8524801,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8391683,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389635,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388627,8520711,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8391683,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8391683,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389635,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,8388625,8389639,srgb,earth_stone_c1_protected | Mesh:magic_spike/MeshStandardMaterial ; Mesh:magic_column/MeshStandardMaterial
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388625,8520711,srgb,earth_stone_c1_solid | Mesh:magic_boulder/MeshStandardMaterial ; Mesh:magic_fist/MeshStandardMaterial
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8389633,srgb,onBeforeCompile() {} | Mesh:magic_cutin/ShaderMaterial
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388624,8520707,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …0,1,0,0,0,0,1,0,0,0,0,1024,8389633,srgb,onBeforeCompile() {} | LineSegments:debugDraw/LineBasicMaterial
+  UNDRAWN M_hero_brann …456,8522787,srgb,onBeforeCompile() {}|kcaChar4c|kcaHitFlash1 | (no live owner)
+  UNDRAWN M_weapon_grudgebrand …688,8522755,srgb,onBeforeCompile() {}|kcaChar4c|kcaHitFlash1 | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8389633,srgb,onBeforeCompile() {} | (no live owner)
+deleteProgram 0, linkProgram 0 since boss start
+FIRST-DRAWN after boss start: 0
+after boss start + 6 s: linked 105, never drawn 37
+  UNDRAWN M_boss_morvane_glow …,0,0,0,0,8388624,8522787,srgb,onBeforeCompile() {}|kcaChar4c | (no live owner)
+  UNDRAWN M_boss_morvane_axe …,0,0,0,0,8421456,8522755,srgb,onBeforeCompile() {}|kcaChar4c | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388624,8520707,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN M_hero_brann …0,0,0,8421456,8522787,srgb,onBeforeCompile() {}|kcaHitFlash1 | (no live owner)
+  UNDRAWN M_weapon_grudgebrand …0,0,0,8388688,8522755,srgb,onBeforeCompile() {}|kcaHitFlash1 | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388624,8520707,srgb,s5:floor | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8520705,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,7,0,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8391697,8520707,srgb,s5:kit | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8520707,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8391681,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388624,8524803,srgb,s5:pitwall | Mesh:s5_pit/MeshStandardMaterial
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8389635,srgb,onBeforeCompile() {} | Mesh:/MeshBasicMaterial
+  UNDRAWN  …,7,0,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8391696,8520707,srgb,s5:kit | (no live owner)
+  UNDRAWN M_weapon_copperax …,0,0,0,0,1,0,0,0,0,8421456,8522755,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8391681,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8391696,8520707,srgb,s5:captive | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388625,8520707,srgb,s5:chain | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8391681,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8391681,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388609,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8524801,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8391683,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389635,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388627,8520711,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8391683,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8391683,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,1,0,0,0,0,0,8389635,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,1,0,0,0,0,8388625,8389639,srgb,earth_stone_c1_protected | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388625,8520711,srgb,earth_stone_c1_solid | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8389633,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388624,8520707,srgb,onBeforeCompile() {} | (no live owner)
+  UNDRAWN  …0,1,0,0,0,0,1,0,0,0,0,1024,8389633,srgb,onBeforeCompile() {} | LineSegments:debugDraw/LineBasicMaterial
+  UNDRAWN M_hero_brann …456,8522787,srgb,onBeforeCompile() {}|kcaChar4c|kcaHitFlash1 | (no live owner)
+  UNDRAWN M_weapon_grudgebrand …688,8522755,srgb,onBeforeCompile() {}|kcaChar4c|kcaHitFlash1 | (no live owner)
+  UNDRAWN  …,0,0,0,0,1,0,0,0,0,8388608,8389633,srgb,onBeforeCompile() {} | (no live owner)
+no page/console errors

@@ -3,12 +3,21 @@
   "title": "UI + game flow screens",
   "wave": "B",
   "status": "critic",
-  "iter": 3,
-  "score": 6.7,
+  "iter": 9,
+  "score": 7.5,
   "verdict": "FAIL",
-  "gap": "Map screen label/icon collision: the Eaglespine Skies stage label is overlapped by the mountain-range glyph linework and the red route dash/X-marker cuts straight through the letters (reads as 'EAGLESRINE SKIES' at a glance) -- the same overlay-collision defect class that failed round 1 on HUD/tally/ranking (now fixed there) has resurfaced unaddressed on the map screen. Give the stage label a clear halo/backdrop or offset it below the icon cluster so route lines and mountain strokes never cross the glyphs.",
-  "note": "r2: overlay collisions fixed (in-slot CONTINUE, tally rating plaque column, ranking PERFECT seal footer); arcade stage plate 1-9; difficulty drives AI tokens; sculpted skeletal-hand GLB; resolution-scaled UI zoom; audit 1280/1920 clean; ui-flow scenario 28/28",
+  "gap": "Board C1 r9 (Muse 7.67 / Sol 7.58 / Opus 7.33), flat vs r8 7.58; map at blind parity or above for all seats; readability/overlap fixes and Brann's HUD portrait confirmed. Gaps: title Serpent Throne is flat vector clip-art (Sol, Muse largest; Opus secondary) - needs a painted, textured throne lit into the dusk; skeletal hands overcorrected - finger segments float apart with air gaps, smooth ceramic surface, sugar-cube carpals, forearm pillars between the cards (Opus largest). Map tortoise head chunky, stamped tree repeats; heroes spawn stacked at stage entry.",
+  "note": "r9: hands rebuilt as 30 discrete bone meshes (50k tris), title throne+serpent repainted, HUD portrait guard-layer bug fixed + pixel probe, ranking/tally/map fixes; overlap 93/93, flow 44/44",
   "shots": [
+    "progress/shots/ui-flow/r9/select/select_both_ready.png",
+    "progress/shots/ui-flow/r8/select/select_both_ready.png",
+    "progress/shots/ui-flow/r8/map/map_to5.png",
+    "progress/shots/ui-flow/r8/title/02_menu.png",
+    "progress/shots/ui-flow/r7/evidence/01_map_to_stage9_throne.png",
+    "progress/shots/ui-flow/r6/evidence/08_hand_closeup_2x.png",
+    "progress/shots/ui-flow/r5/overlap/1600x900_map_to3.png",
+    "progress/qa/board-c1/ui-flow-r4/map/1600x900_to5/shot.png",
+    "progress/shots/ui-flow/r4/best/map_to4_1600x900.png",
     "progress/shots/ui-flow/r3/b_map_5_1600x900/shot.png",
     "progress/shots/ui-flow-critic/r1/map/shot.png",
     "progress/shots/ui-flow/r2b/audit3/sheet_1920x1080.png",
@@ -43,8 +52,24 @@
       "verdict": "FAIL",
       "gap": "Map screen label/icon collision: the Eaglespine Skies stage label is overlapped by the mountain-range glyph linework and the red route dash/X-marker cuts straight through the letters (reads as 'EAGLESRINE SKIES' at a glance) -- the same overlay-collision defect class that failed round 1 on HUD/tally/ranking (now fixed there) has resurfaced unaddressed on the map screen. Give the stage label a clear halo/backdrop or offset it below the icon cluster so route lines and mountain strokes never cross the glyphs.",
       "shot": "progress/shots/ui-flow-critic/r1/map/shot.png"
+    },
+    {
+      "t": "2026-10-20T20:24:20.555Z",
+      "iter": 4,
+      "score": 6.75,
+      "verdict": "FAIL",
+      "gap": "Board (Opus 6.83 / Astra 6.83 / Argon 6.83): map label collision FIXED. Remaining: overlap defects elsewhere — character select duplicate-pick toast 'BRANN IS TAKEN' covers both cards' magic rows and the READY stamp covers Brann's subtitle; title screen's 'UI · TITLE' label overlaps 'TOP LEGEND'; PRESS START is low-contrast grey and the selected menu item is dimmer than an unselected one. Map art is schematic (stamped mountains/trees, empty tortoise island, parchment banding seams).",
+      "shot": "progress/qa/board-c1/ui-flow-r4/map/1600x900_to5/shot.png"
+    },
+    {
+      "t": "2026-10-21T04:35:04.092Z",
+      "iter": 9,
+      "score": 7.5,
+      "verdict": "FAIL",
+      "gap": "Board C1 r9 (Muse 7.67 / Sol 7.58 / Opus 7.33), flat vs r8 7.58; map at blind parity or above for all seats; readability/overlap fixes and Brann's HUD portrait confirmed. Gaps: title Serpent Throne is flat vector clip-art (Sol, Muse largest; Opus secondary) - needs a painted, textured throne lit into the dusk; skeletal hands overcorrected - finger segments float apart with air gaps, smooth ceramic surface, sugar-cube carpals, forearm pillars between the cards (Opus largest). Map tortoise head chunky, stamped tree repeats; heroes spawn stacked at stage entry.",
+      "shot": "progress/shots/ui-flow/r9/select/select_both_ready.png"
     }
   ],
   "created": "2026-09-24T12:09:13.233Z",
-  "updated": "2026-09-24T23:40:51.110Z"
+  "updated": "2026-10-21T04:35:04.092Z"
 }

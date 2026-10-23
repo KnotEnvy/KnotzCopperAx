@@ -2,13 +2,17 @@
   "id": "enemies-art-3",
   "title": "Enemies art 3: Ogre Brute + Viper Maiden",
   "wave": "B",
-  "status": "building",
-  "iter": 2,
-  "score": 3.8,
+  "status": "critic",
+  "iter": 4,
+  "score": 6.67,
   "verdict": "FAIL",
-  "gap": "enemy_ogre_red.glb and enemy_ogre_silver.glb are the pre-fix fast r0 exports (12:07/12:22, before the rescale fix): torso/arms are shattered shards in the viewer and in-game, skinCheck 40-180 stretched on every clip (hand_R<->hand_R, spine<->upperarm). Re-export both tiers from the fixed build_enemy_ogre.py release build so they skinCheck 0 like green idle/walk",
-  "note": "r2: ogre red/silver/green release re-exported (sealed, 2048 tex, armpit skin fix: arm-clip stretch 25-37 -> 10-17); viper verified clean; hammer stone darker",
+  "gap": "Board C1 r4 (Fable 6.5 / Sol 6.5 / Muse 7.67): viper rebuild credited (distinct from marauders); ogre heads/tiers, hammer and spear good. Viper reads as a hooded jumpsuit from the game camera (hood flare only visible from behind, button placket + pom-pom belt); doll face (big round eyes, no lids, boxy lip paint); jade/crimson/dusk differ by hue only in greyscale; silver ogre chalk-white under stage-1 fire, mask hides face; stiff viper walk.",
+  "note": "C1 r4: Viper Maiden rebuilt (own slim long-legged proportions, female head + kohl/berry lips, thin suit + scale corset + loin tongues, flared cobra-sheet hood, tail to calves, scale shoulder mantle); whip-spear validate ALL PASS (butt -0.25, x1.4 thicker); ogre silver mid-grey, eyes/tusks +20%, mouth contrast, body forms + skin relief, hammer faces flat/crowned; vipers skin 0/50, S2 8.43ms",
   "shots": [
+    "progress/shots/enemies-art-3/c1r4/ingame/stage2/lineup.png",
+    "progress/shots/enemies-art-3/c1r3/final/ingame/stage2/lineup.png",
+    "progress/qa/board-c1/enemies-art-3-r2/viewer/tiers_three_quarter_colour.png",
+    "progress/shots/enemies-art-3/c1/m_ogre.png",
     "progress/shots/enemies-art-3/r2/m_ogre.png",
     "progress/shots/enemies-art-3/r2/m_viper.png",
     "progress/shots/enemies-art-3/r2/ingame/lineup2.png",
@@ -23,8 +27,24 @@
       "verdict": "FAIL",
       "gap": "enemy_ogre_red.glb and enemy_ogre_silver.glb are the pre-fix fast r0 exports (12:07/12:22, before the rescale fix): torso/arms are shattered shards in the viewer and in-game, skinCheck 40-180 stretched on every clip (hand_R<->hand_R, spine<->upperarm). Re-export both tiers from the fixed build_enemy_ogre.py release build so they skinCheck 0 like green idle/walk",
       "shot": "progress/shots/enemies-art-3/critic-r1/m_ogre.png"
+    },
+    {
+      "t": "2026-10-20T21:42:26.727Z",
+      "iter": 2,
+      "score": 6,
+      "verdict": "FAIL",
+      "gap": "Board r2 (Fable 6.0 / Astra 6.0 / Argon 6.17; up from 3.8): torn geometry FIXED on all three tiers. Now: the ogre has no readable head — a neckless lump sunk into the torso with no eyes, jaw or ears; in game the ogres read as headless coloured barrels; tiers are identical in greyscale. Needs a brute head on a short neck (eyes, underbite jaw with tusks, ears) and per-tier headgear that changes the silhouette. Also: Viper Maiden reads as a hooded jumpsuit with a thin rod; plain box hammer head; skirt-corner stretch/finger clip on attacks.",
+      "shot": "progress/qa/board-c1/enemies-art-3-r2/viewer/tiers_three_quarter_colour.png"
+    },
+    {
+      "t": "2026-10-21T04:32:54.077Z",
+      "iter": 4,
+      "score": 6.67,
+      "verdict": "FAIL",
+      "gap": "Board C1 r4 (Fable 6.5 / Sol 6.5 / Muse 7.67): viper rebuild credited (distinct from marauders); ogre heads/tiers, hammer and spear good. Viper reads as a hooded jumpsuit from the game camera (hood flare only visible from behind, button placket + pom-pom belt); doll face (big round eyes, no lids, boxy lip paint); jade/crimson/dusk differ by hue only in greyscale; silver ogre chalk-white under stage-1 fire, mask hides face; stiff viper walk.",
+      "shot": "progress/shots/enemies-art-3/c1r4/ingame/stage2/lineup.png"
     }
   ],
   "created": "2026-09-26T15:13:12.929Z",
-  "updated": "2026-09-30T19:32:42.480Z"
+  "updated": "2026-10-21T04:32:54.077Z"
 }

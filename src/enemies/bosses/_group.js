@@ -2,15 +2,17 @@
 // Wyrm Rider) get the same boss treatment as a Boss actor — one HUD boss bar over the whole group (a proxy with
 // summed hp/maxHp), an intro camera + name card, a finale token that holds the stage until the defeat beat has played,
 // and the defeat beat itself (hitstop, slow-mo, KO flash + CA pulse, drama zoom) on the last member's KO.
-//   const g = groupBoss(game, { name, title, typeId, members: [actors], element })
+//   const g = groupBoss(game, { name, title, typeId, members: [actors], element, camera })
 //   g.proxy (→ EV.BOSS_INTRO { boss: proxy }) · g.token · g.intro({ focus, ticks, onBeat(t) }) → Promise · g.dispose()
 import { EV } from '../../core/EventBus.js';
 import { reportError } from '../../core/log.js';
+import { bossCam } from './_camera.js';
+import { arenaSpacing } from './_spacing.js';
 
-export function groupBoss(game, { name, title, typeId, members = [], element = 'earth' }) {
+let groupSeq = 0;
+export function groupBoss(game, { name, title, typeId, members = [], element = 'earth', camera = null }) {
   const list = [...members];
-  // boss members read through the boss card + HUD bar, never an elite rank nameplate ("GEN. OXIDE" over Sskara)
-  for (const m of list) if (m && m.nameTag) { m.nameTag.visible = false; m.nameTag.scale.set(0, 0, 0); }
+  let phaseNum = 1;
   const token = { alive: true, removed: false };
   const proxy = {
     kind: 'boss', typeId, name, title, def: { name, title, id: typeId }, members: list, token,
@@ -20,32 +22,88 @@ export function groupBoss(game, { name, title, typeId, members = [], element = '
     get alive() { return list.some((a) => a.alive && !a.removed); },
     get pos() { const a = list.find((m) => m.alive) || list[0]; return a ? a.pos : { x: 0, y: 0, z: 0 }; },
     get poise() { const a = list.find((m) => m.alive && !m.removed); return a ? a.poise || null : null; },   // bosses r7: the HUD poise sliver follows the lead member
+    get fsm() { const a = list.find((m) => m && m.alive && !m.removed) || list[0]; return a && a.fsm ? a.fsm : null; },
+    get state() { const f = this.fsm; return f ? f.name : null; },
+    get phase() {
+      const live = list.filter((m) => m && m.alive && !m.removed);
+      if (phaseNum > 1 || (live.length > 0 && live.length < list.length) || live.some((m) => m.enraged || (m.brain && m.brain.enraged))) return 2;
+      return 1;
+    },
+    announce() {
+      ensureCam();
+      if (proxy._announced) return;
+      proxy._announced = true;
+      game.bus.emit(EV.BOSS_INTRO, { boss: proxy });
+    },
+  };
+  const hookMember = (m) => {
+    if (!m || m._bossHooked) return;
+    m._bossHooked = true;
+    // boss members read through the boss card + HUD bar, never an elite rank nameplate ("GEN. OXIDE" over Sskara)
+    if (m.nameTag) { m.nameTag.visible = false; m.nameTag.scale.set(0, 0, 0); }
+    if (typeof m.attackWith === 'function') {
+      const orig = m.attackWith.bind(m);
+      m.attackWith = (id, t) => {
+        const ok = orig(id, t);
+        if (ok && game && game.bus) game.bus.emit('boss:move', { boss: proxy, actor: m, moveId: m.mountedOn ? 'wyrm_' + id : id });
+        return ok;
+      };
+    }
+  };
+  for (const m of list) hookMember(m);
+  const ensureCam = () => {
+    const rig = game && game.cameraRig;
+    if (!rig || rig.manual || game._bossCam || (game.params && game.params.get && game.params.get('bosscam') === '0')) return;
+    const arena = rig.lock ? [rig.lock.xMin, rig.lock.xMax] : null;
+    try { bossCam(game, { ...(camera || {}), lead: proxy, members: () => list, arena }); } catch (e) { reportError('boss.camera', e); }
   };
   const scope = game.bus.scope();
   let done = false;
-  const add = (a) => { if (a && !list.includes(a)) list.push(a); };
+  // r10: the arena spacing pass (Boss.update runs it for single bosses) — members off lying heroes, lying heroes out
+  // from under members / the wyrm. During the intro only the downed-hero pair rule runs; off once the defeat beat starts.
+  let introRunning = false;
+  const spaceName = 'boss.groupSpacing.' + typeId + '.' + (++groupSeq);
+  const stopSpacing = () => { if (game.removeSystem) try { game.removeSystem(spaceName); } catch (e) { /* already gone */ } };
+  if (game.addSystem) game.addSystem({ name: spaceName, order: 19, update() {
+    if (done || (list.length && list.every((a) => !a || a.removed))) { stopSpacing(); return; }
+    if (introRunning) { try { arenaSpacing(game, [], []); } catch (e) { /* reported below on the next live tick */ } return; }   // intro: only the downed-hero pair rule
+    const B = list.filter((a) => a && a.alive && !a.removed && !(a.fsm && a.fsm.is('enter', 'bossWait', 'bossIntro', 'phaseShift')));
+    try {
+      const moved = arenaSpacing(game, B, []); if (moved) { const S = proxy._spacing || (proxy._spacing = { pushes: 0, m: 0 }); S.pushes++; S.m += moved; } } catch (e) { reportError('boss.groupSpacing', e); stopSpacing(); }
+  } });
+  const add = (a) => { if (a && !list.includes(a)) { hookMember(a); list.push(a); } };
   scope.on(EV.KO, ({ actor, by }) => {
     if (done || !list.includes(actor)) return;
-    if (list.some((a) => a !== actor && a.alive && !a.removed)) { game.bus.emit('boss:memberDown', { boss: proxy, actor }); return; }
+    if (list.some((a) => a !== actor && a.alive && !a.removed)) {
+      game.bus.emit('boss:memberDown', { boss: proxy, actor });
+      if (phaseNum < 2) { phaseNum = 2; game.bus.emit(EV.BOSS_PHASE, { boss: proxy, phase: 2 }); }
+      return;
+    }
     done = true;
     defeatBeat(game, actor, by, element).then(() => { token.alive = false; game.bus.emit('boss:finaleDone', { boss: proxy }); scope.dispose(); });
   });
   return {
-    proxy, token, members: list, add,
-    async intro({ focus, ticks = 150, distance = 11, height = 3.2, announceAt = 60, onBeat } = {}) {
+    proxy, token, members: list, add, ensureCam,
+    async intro({ focus, ticks = 150, distance = 11, height = 3.2, lookHeight = 1.4, announceAt = 60, onBeat } = {}) {
+      ensureCam();
       let cam = null;
+      introRunning = true;
       try {
-        if (game.cameraRig && game.cameraRig.drama) cam = game.cameraRig.drama({ focus, distance, height, fov: 30, lookHeight: 1.4, in: 0.5, hold: null, priority: 4 });
+        if (game.cameraRig && game.cameraRig.drama) cam = game.cameraRig.drama({ focus, distance, height, fov: 30, lookHeight, in: 0.5, hold: null, priority: 4 });
         for (const a of list) a.invuln = Math.max(a.invuln || 0, ticks + 20);
         for (let t = 0; t < ticks; t++) {
-          if (t === announceAt) game.bus.emit(EV.BOSS_INTRO, { boss: proxy });
+          if (t === announceAt) proxy.announce();
           if (onBeat) try { onBeat(t); } catch (e) { reportError('groupBoss.intro', e); }
           await game.wait(1);
         }
-      } finally { if (cam) cam.release(); }
-      if (!proxy._announced) { proxy._announced = true; }
+      } finally {
+        introRunning = false;
+        if (cam) cam.release();
+        if (game && game.ui && game.ui.dismissBossCard) game.ui.dismissBossCard(0.45);
+      }
+      if (!proxy._announced) proxy.announce();
     },
-    dispose() { scope.dispose(); },
+    dispose() { scope.dispose(); stopSpacing(); },
   };
 }
 
@@ -57,7 +115,11 @@ export async function defeatBeat(game, actor, by, element = 'earth') {
     game.hitstop(16);
     game.slowmo(0.22, 1.4, { inTime: 0.05, out: 0.7 });
     const post = game.renderer && game.renderer.post;
-    if (post && post.pulse) post.pulse({ flash: 1.0, flashColor: '#fff6e0', ca: 0.8, desat: 0.4, duration: 0.9 });
+    if (post && post.pulse) {   // r10: was ca 0.8 / flash 1.0 (cream blank frame). Re-asserted next tick: the killing
+      // hit's own ScreenFx KO pulse lands after this call in the same hit and would replace the defeat desat.
+      const P = () => post.pulse({ flash: 0, ca: 0.01, desat: 0.55, duration: 0.9 });
+      P(); if (game.after) game.after(1, P);
+    }
     if (game.cameraRig && game.cameraRig.drama) cam = game.cameraRig.drama({ focus: actor, distance: 9.5, height: 2.8, fov: 30, lookHeight: 1.2, in: 0.2, hold: null, priority: 5 });
     if (game.cameraRig && game.cameraRig.shake) game.cameraRig.shake(0.8);
     if (game.vfx && game.vfx.spawn) game.vfx.spawn('fx_shockwave', { pos: { x: actor.pos.x, y: 0.02, z: actor.pos.z }, radius: 3.5, element, dust: true, debris: 12 });

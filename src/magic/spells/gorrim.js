@@ -53,7 +53,8 @@ async function chainTempest(S) {
   }
   // the cloud answers: a bolt onto every foe at once
   const post = g.renderer && g.renderer.post;
-  if (post) post.pulse({ flash: 0.35, flashColor: '#d8f0ff', ca: 0.004, duration: 0.3 });
+  // Local sky/target bolts carry the lightning flash; never mix white across the whole combat view.
+  if (post) post.pulse({ ca: 0.004, duration: 0.3 });
   g.cameraRig && g.cameraRig.shake(0.55);
   for (const e of order) { S.fx.bolt(S.chest(e), { width: 1.4, height: 7 }); S.strike(e, 1, { final: true, launch: 7, hitstop: 9 }); }
   if (order[0]) S.cutIn(order[0], { seconds: 0.9 });
@@ -99,9 +100,9 @@ async function thunderAnvil(S) {
   await S.wait(Math.round(FORM * 60));
   g.slowmo(0.5, 0.15);
   await S.wait(Math.round(SLAM * 60));
-  // SLAM: blinding flash, shockwave, the storm grounds through every foe
+  // SLAM: local lightning, shockwave, the storm grounds through every foe
   const post = g.renderer && g.renderer.post;
-  if (post) post.pulse({ flash: 0.35, flashColor: '#c8e8ff', ca: 0.008, desat: 0.1, duration: 0.4 });
+  if (post) post.pulse({ ca: 0.008, desat: 0.1, duration: 0.4 });
   g.slowmo(0.25, 0.35, { out: 0.35 });
   g.cameraRig && g.cameraRig.shake(1.0);
   g.cameraRig && g.cameraRig.punch(0.12, 14);

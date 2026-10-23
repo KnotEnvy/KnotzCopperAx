@@ -1,0 +1,24 @@
+{
+  "item": "lookdev-stage1",
+  "round": 8,
+  "images": [
+    {"path": "progress/qa/board-c1/lookdev-stage1-r8/melee/mid-fight.png", "what": "Stage 1 (Ashen Wilds), 1600x900, mid-fight still: fresh capture of ?mode=stage&stage=1&p1=brann&p2=gorrim&bot=1&pots=0&seed=3 at warm 4000 ms, 33 ms steps, shot at sample 30 of the 60-frame combat scenario. Brann and Gorrim in melee with marauders and thieves. No magic is active in this scenario (magic flag false in all 60 samples), and no earth-magic stone pillars are in view. This is the mid-fight still of this pack."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r8/blind/blind.png", "what": "Blind side-by-side, three tiles labelled A, B, C in random order, equal height. One tile is the mid-fight still of this pack (melee/mid-fight.png); the other two are external images with origins not named here. Answer key is blind/key.json (not opened by the QA runner)."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r8/lineup/lineup.png", "what": "Character lineup, 1600x900: fresh capture of ?mode=stage&stage=1&p1=brann&seed=3 at warm 9000 ms with the r8 scenario lineup.mjs (reuses the r7 lineup poses). Idle actors, camera fixed. Shader audit: 115 of 115 GL programs linked."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r8/melee/opening.png", "what": "Opening screen, 1600x900: fresh capture of ?mode=stage&stage=1&p1=brann&p2=gorrim&bot=1&pots=0&seed=3 at warm 4000 ms (first shot of the combat scenario, before its 5 s advance)."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r8/crops/roof-flames-2x.png", "what": "2x nearest crop of the focal hut roof and its flames in the mid-fight still (melee/mid-fight.png), source x 625-1094, y 60-319 (470x260 source, 940x520 output). Camera differs from r7, so the r7 box (x 850-1189, y 50-219) was not used. The stage HUD plate overlaps the top edge of the crop."},
+    {"path": "progress/qa/board-c1/lookdev-stage1-r8/crops/floor-fight-lane-2x.png", "what": "2x nearest crop of the fighting-lane floor in the mid-fight still (melee/mid-fight.png), source rows 640-899, full width (1600x260 source, 3200x520 output)."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c1/lookdev-stage1-r8/melee/clip.mp4", "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0"}
+  ],
+  "probes": [
+    {"name": "band-luma (bottom band y 775-899, lineup and mid-fight)", "path": "progress/qa/board-c1/lookdev-stage1-r8/probe/band-luma.json", "headline": "Greyscale mean/std over x 0-1599, y 775-899: lineup mean 36.094 / std 24.409; mid-fight (melee/mid-fight.png) mean 56.294 / std 26.245. Fighting-lane rect x 0-1599, y 650-899: lineup mean 54.881 / std 37.379; mid-fight mean 52.578 / std 24.430."}
+  ],
+  "errors": [
+    "Lineup attempt 1 (kept in lineup-attempt1-context-lost/, not used): report ok:false, shader audit reported linked null for all programs with 29 'useProgram: program not valid' warnings and one CONTEXT_LOST_WEBGL warning; no code path calls loseContext, so treated as a driver/GPU context loss. Source hashes were verified unchanged against the r8 record first.",
+    "Lineup attempts 2-6 did not run a capture: they queued for a capture slot (6 held by other teams) and were killed when the background shell was stopped (attempt 2, logs/lineup-attempt2-queued-then-killed.log) or hit the 590 s foreground bound (attempts 3-6, logs/lineup-attempt3..6.log). Attempt 7 is the valid lineup. The orphaned process from attempt 2 was still polling for a slot when checked (21:02); it was stopped by PID and never wrote output (lineup/ files unchanged since attempt 7).",
+    "Melee clipcheck spike at frame 33 (7.93 = 3.4x median): the viewed melee contact/camera-shake transition, as in r8 builder notes; not treated as an error."
+  ],
+  "key": "progress/qa/board-c1/lookdev-stage1-r8/blind/key.json"
+}

@@ -1,0 +1,90 @@
+{
+ "item": "magic-vfx",
+ "round": 7,
+ "images": [
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r7/crops/eruption_breach_frame.png",
+   "what": "Brann's EARTH MAGIC (T2 cast, tools/scenarios/earth_magic.mjs, stage 1 Ashen Wilds, normal fight, 60-frame 33 ms clip run, EARTH_CLIP=1): frame 14 of 0-59, the frame whose simulation tick (277) equals the breach and strike tick of the first breached column (strike probe, cast-clip/strike-probe.json). Copy of cast-clip/earth_0014.png at 1600x900"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r7/boss-fight/hold.png",
+   "what": "Brann's EARTH MAGIC (T2 cast, EARTH_BOSS=1 EARTH_GUARD=1) in stage 2 Shellback Crossing, screen 3, Hollow Knight Captains boss fight: hold still at the scenario's peak-column sample (sample 28 of 0-47, tick 781). Nine magic columns are on screen. The forced guard stone is added after the sampling loop, so it is not in this still"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r7/crops/unmasked_column_peak_2x.png",
+   "what": "2x nearest-neighbour crop of the stage-1 cast clip at peak (cast-clip/earth_0045.png, sample 45, tick 338), source rect x 1360-1600, y 250-680 (240x430 px of the 1600x900 frame, output 480x860). The column in the crop is the one the recorded peak data marks as variant 0 with instance opacity 1 and no body masks; its screen position was chosen by eye from the frame, not projected from world coordinates"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r7/normal-fight/hold.png",
+   "what": "Brann's earth magic (T2 cast, EARTH_PERF=1 and drs=0, EARTH_BOSS and EARTH_GUARD unset) in stage 1 normal combat: hold still at the scenario's peak-column sample (sample 27 of 0-47, tick 338). Three magic columns are on screen"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r7/cast-clip/crumble.png",
+   "what": "Stage-1 normal fight earth magic crumble still (the scenario's crumble sample, index 49 of the 60-frame run, the sample with the most falling chips) from the same run as cast-clip/sheet.png"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r7/cast-clip/sheet.png",
+   "what": "Stage-1 normal fight earth magic cast contact sheet from the 60-frame, 33 ms-step clip run (EARTH_CLIP=1, 330 ms unrecorded charge lead-in): every 5th frame shown, 12 tiles"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r7/blind/blind.png",
+   "what": "Blind pair: three tiles (A, B, C) in random order; one is the in-game boss-fight hold still (boss-fight/hold.png), two are reference images. Labels stripped; key not opened"
+  },
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r7/boss-fight/sheet.png",
+   "what": "Stage-2 boss fight earth magic cast contact sheet: 48 frames at 66 ms (every 4th frame shown, 12 tiles) covering eruption, hold and crumble, same run as boss-fight/hold.png"
+  }
+ ],
+ "clips": [
+  {
+   "path": "progress/qa/board-c1/magic-vfx-r7/cast-clip/clip.mp4",
+   "clipcheck": "freeze 0 · spike 9 · flash 0 · blank 0"
+  }
+ ],
+ "probes": [
+  {
+   "name": "earth summary (boss, normal, cast clip)",
+   "path": "progress/qa/board-c1/magic-vfx-r7/probes/earth-summary.json",
+   "headline": "Boss peak sample 28 (tick 781): 9 columns; recorded instance opacity 0 for all 9 (maskedBelow0.9 = 9, opaque = 0). Boss magicOcc: 0 in 47 of 48 samples, one nonzero sample (0.14 at tick 769); guard run magicOcc 0 vs opaque control 1. Normal peak sample 27 (tick 338): 3 columns, opacity [1, 0, 0] (1 opaque, 2 below 0.9). Cast clip peak sample 45 (tick 338): same [1, 0, 0]"
+  },
+  {
+   "name": "strike probe, boss fight (9 columns)",
+   "path": "progress/qa/board-c1/magic-vfx-r7/boss-fight/strike-probe.json",
+   "headline": "pass true, 9/9 columns, 9 crumbles. Base-to-target distance 0 at breach for all 9. Breach = strike tick for every column (717 to 731). Launch tick = breach tick for the 7 launched columns (717, 718, 719, 720, 723, 724, 731); the 2 captain columns (target 24 at tick 727, target 25 at tick 729) are boss:true with no launch"
+  },
+  {
+   "name": "strike probe, stage-1 normal fight (3 columns)",
+   "path": "progress/qa/board-c1/magic-vfx-r7/normal-fight/strike-probe.json",
+   "headline": "pass true, 3/3 columns, 3 crumbles. Base-to-target 0 for all 3. Breach = strike = launch tick: 277 (target 24), 281 (targets 23 and 25)"
+  },
+  {
+   "name": "strike probe, stage-1 cast clip (3 columns)",
+   "path": "progress/qa/board-c1/magic-vfx-r7/cast-clip/strike-probe.json",
+   "headline": "pass true, 3/3 columns, 3 crumbles. Base-to-target 0 for all 3. Breach = strike = launch tick: 277 (target 24), 281 (targets 23 and 25). Column heights 3.3 m versus target heights 1.86 m"
+  },
+  {
+   "name": "boss run raw",
+   "path": "progress/qa/board-c1/magic-vfx-r7/boss-fight/earth.json",
+   "headline": "Raw per-sample scenario JSON for the boss run: rock counts, per-instance opacity, masks, boss dominance probe (magicOcc, vis), guard result"
+  },
+  {
+   "name": "cast clip raw",
+   "path": "progress/qa/board-c1/magic-vfx-r7/cast-clip/earth.json",
+   "headline": "Raw per-sample scenario JSON for the 60-frame stage-1 cast clip: rock counts, per-instance opacity, strike probe, program audit (116 linked, 0 bad)"
+  }
+ ],
+ "errors": [
+  "Boss peak data does not match the builder's r7 notes. This fresh run records per-instance opacity 0 for all 9 columns at the peak sample (28, tick 781), with body masks present and host opacity 1. The notes record exposed stone at opacity 1 and 0 magicOcc throughout. Recorded values are reported as they are; not rerun",
+  "Boss magicOcc is not zero throughout: one of 48 samples (tick 769) records magicOcc 0.14. The notes record 0 in all 48 samples. Recorded here as observed",
+  "Normal and cast-clip peaks (samples 27 and 45, tick 338) record instance opacity [1, 0, 0]: two of three columns are below 0.9 (masks present). The round-6 normal peak had all columns at opacity 1",
+  "Cast clip clipcheck flagged 9 spike frames (15 to 23, 3.2x to 7.4x the median change) against a freeze/flash/blank count of 0. Frames 15 to 23 overlap the eruption and camera kick. Reported as the clipcheck result, not judged, and not rerun",
+  "The unmasked column crop was chosen by eye from the 1600x900 peak frame. It was not projected from world coordinates (earth.json stores bases in world coordinates), so the rect is a judgement, not a probe result. The data link (variant 0, opacity 1, no masks at peak) is recorded but was not checked against the screen position",
+  "The eruption frame is the breach-tick frame (frame 14, tick 277), not the frame with the largest clipcheck spike (frame 17). The breach-tick frame was chosen so it matches the strike probe",
+  "The stage-1 normal-fight run used the r7 verified command with EARTH_PERF=1 and drs=0, unlike the round-6 normal fight (plain command). EARTH_PERF makes the scenario take extra GPU samples during the run; the perf numbers in earth-perf.json are not part of this pack",
+  "The stage-1 normal-fight run's stdout log was written to /tmp/kca-r7-normal.log, outside the pack, and the clip run's log to /tmp/kca-r7-clip.log. Both runs exited 0",
+  "Run results: boss-fight, normal-fight and cast-clip reports each show gpu ANGLE (D3D12, NVIDIA GeForce RTX 5070) with 0 pageErrors and 0 consoleErrors. The cast clip's report.json shows 0 warnings. No runs were repeated",
+  "Not captured in this pack: the r7 perfbench before/after commands (--phases cast). The brief did not ask for them; the 8.04 ms figure in the notes is not re-measured here",
+  "Blind pair: refs are refs/modern/torchlight3_3d-magic-circle.jpg and refs/golden-axe/roda_dora-magic-earth-lightning.png, the same as round 6. key.json was not opened"
+ ],
+ "key": "progress/qa/board-c1/magic-vfx-r7/blind/key.json"
+}

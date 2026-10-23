@@ -11,7 +11,7 @@ export function installPerfProbe(game, renderer) {
   if (typeof window === 'undefined') return null;
   if (window.__PERF) return window.__PERF;
   const gl = renderer.webgl.getContext();
-  const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+  let ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
   const P = {
     on: false, frames: [], longtasks: [], marks: [], gpuAvailable: !!ext,
     gpu: { seg: {}, last: {} }, _pending: [], _free: [], _cur: null, _frameSegs: null,
@@ -21,6 +21,11 @@ export function installPerfProbe(game, renderer) {
     mark(name, fn) { const t = performance.now(); try { return fn(); } finally { const d = performance.now() - t; if (d > 2) this.marks.push([name, Math.round(t), Math.round(d * 10) / 10]); } },
   };
   window.__PERF = P;
+  // perf C1: extension objects and query names die with a lost WebGL context — re-query, drop the pools (Renderer)
+  P.onContextRestored = () => {
+    ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+    P.gpuAvailable = !!ext; P._free.length = 0; P._pending.length = 0; P._cur = null; P._frameSegs = null;
+  };
 
   try {
     new PerformanceObserver((li) => { for (const e of li.getEntries()) P.longtasks.push([Math.round(e.startTime), Math.round(e.duration)]); if (P.longtasks.length > 2000) P.longtasks.splice(0, 1000); })
@@ -53,7 +58,7 @@ export function installPerfProbe(game, renderer) {
       let tot = 0; const agg = {};
       for (const [n, qq] of f.segs) { const ns = gl.getQueryParameter(qq, gl.QUERY_RESULT); P._free.push(qq); if (!disjoint) { const ms = ns / 1e6; agg[n] = (agg[n] || 0) + ms; tot += ms; } }
       if (disjoint) continue;
-      P.gpu.last = agg; P.gpu.total = tot;
+      P.gpu.last = agg; P.gpu.total = tot; P.gpu.at = performance.now(); // .at: Renderer._updateDRS ignores stale readings
       for (const n in agg) P.gpu.seg[n] = P.gpu.seg[n] === undefined ? agg[n] : P.gpu.seg[n] * 0.95 + agg[n] * 0.05;
       const fr = P.frames[f.idx]; // the frame record pushed right after this frame's render
       if (fr) { fr[4] = Math.round(tot * 100) / 100; fr[7] = agg; }

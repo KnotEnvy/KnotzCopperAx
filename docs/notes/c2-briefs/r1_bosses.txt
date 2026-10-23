@@ -1,0 +1,30 @@
+You are the Combat, AI & Bosses team (Claude Opus 5.5, high) on KnotzCopperAx — bosses builder. Item: bosses, iter 11.
+Read /home/knotz2/code/KnotzCopperAx/docs/notes/_wave-C2.md FIRST (shared brief, hard resource rules, reference-image
+rules, final JSON format) and follow it exactly. Then read docs/refs/README.md and LOOK at every reference image listed
+below before you plan. The previous critic board's verdicts are in progress/items/<item>.json ("gap") and the latest
+section of docs/notes/<item>.md; the board evidence is under progress/qa/board-c1/<item>-r<N>/ (seat-*.json).
+The board judges you blind from the game camera first, then close-ups; PASS needs 2 of 3 seats ≥ 8 + blind parity
+with shipped games. Plateaued approaches must change — don't polish what the board already called a dead end.
+
+Board C1 r9 (7.17; r10 fixed the PostFX pulse blowout): boss silhouettes and stances read alike — every boss idles and
+carries its weapon the same way; capes are unlit/flat; Cinderwyrm/Wyrm Rider assets are the weakest.
+References (silhouette and attitude targets — look first):
+  docs/refs/c2/bosses/varkhul.png (towering, huge fur-mantled pauldrons, narrow waist, long serpent tabard, glowing visor
+       slit, spiked flail on a chain hanging low), morvane.png (P1 snake-crowned tyrant with a giant bronze axe and green
+       witchfire in the off hand; P2 serpent-coiled horror), hollow_knight_captain.png (crested helm, torn blue cape, tower
+       shield + halberd, planted defensive stance), wyrm_rider.png (gold cobra-crest captain on a red ember-cracked
+       bipedal Cinderwyrm), docs/refs/c2/enemies/ogre_brutes.png (Brute Brothers' hammers).
+Goals this round (code/anim side — you own src/enemies/types/boss_*.js, src/ai boss logic, boss anim params):
+  1. A distinct idle + weapon-carry + walk attitude per boss so a black-silhouette lineup reads as five different bosses
+     (Varkhul: flail ball dragging/swinging low, chin up, imperious; Morvane P1: axe on shoulder, witchfire hand forward;
+     Captain: shield-forward guard, halberd planted; Brute Brothers: hammers dragged, hunched; Wyrm Rider: rider posture).
+     Prove it with a silhouette lineup sheet (same camera, black fill) before/after.
+  2. Key-lit capes: capes/tabards get key + rim like the bodies (coordinate with src/render/characterLook.js owners —
+     Performance/Stages — via _coord-C2.md if a shared shader change is needed; smallest additive edit + CHANGELOG_SHARED).
+  3. Cinderwyrm / Wyrm Rider asset pass: if it needs Blender, write the request for Enemy Art in _coord-C2.md with the
+     reference path instead (Enemy Art owns the boss/mount Blender scripts this wave; don't run Blender yourself).
+Verify in stage mode (boss intros + fights), clipcheck every MP4, no page errors, perfbench if you add GPU cost.
+progress: --item bosses --status building --iter 11 → critic at the end.
+
+Write a "## Wave C2 r1" section in docs/notes/<item>.md (checkpoint after each milestone). Post READY/DONE in docs/notes/_coord-C2.md.
+Do not commit. Kill every process you started. End with the single fenced json block from the shared brief (include refs_used / refs_wanted).

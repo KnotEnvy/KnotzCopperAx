@@ -186,17 +186,25 @@ def torc(S, L, R=0.088, r=0.0078, tilt=18.0, z=None, gap=0.5):
         S.add(Sphere(c + M @ (rad * R) + M @ V(0, -1, 0) * 0.004, r * 1.45), 0.002, mat="bronze")
 
 
-def scalp_cap(S, snap_head, H, thick=0.007, front_z=0.062, back_z=-0.12, exclude=()):
-    """Hair mass over the cranium above a hairline plane (material 'hair'). exclude: prims kept bare (ears)."""
+def scalp_cap(S, snap_head, H, thick=0.007, front_z=0.062, back_z=-0.12, exclude=(), noise=0.0022, k_edge=0.006,
+              k_exclude=0.008):
+    """Hair mass over the cranium above a hairline plane (material 'hair'). exclude: prims kept bare (ears).
+    noise: amplitude of the surface wobble (hero-seraphine C1, additive: 0 = a clean smooth cap under sculpted
+    clump hair, where the wobble read as a lumpy clay cap). k_edge / k_exclude (hero-seraphine C1 r6, additive):
+    blend radii of the hairline cut and the ear cut-outs -- larger = the cap rolls into the skin instead of ending
+    in a `thick`-high cliff (the r5 cap edge read as a rigid helmet rim above a bald band)."""
     from .sdf import Diff
     c1 = H(0, -0.095, front_z)
     c2 = H(0, 0.115, back_z)
     d1 = c2 - c1
     nrm = norm(np.cross(V(1, 0, 0), d1))        # points up/back
     lo, hi = H(-0.12, -0.13, -0.2), H(0.12, 0.14, 0.13)
-    cap = Inter(Displace(Offset(snap_head, thick), 0.0022, 90.0, 2, seed=7), HalfSpace(c1, -nrm), k=0.006)
+    base = Offset(snap_head, thick)
+    if noise > 0:
+        base = Displace(base, noise, 90.0, 2, seed=7)
+    cap = Inter(base, HalfSpace(c1, -nrm), k=k_edge)
     for ex in exclude:
-        cap = Diff(cap, ex, k=0.008)
+        cap = Diff(cap, ex, k=k_exclude)
     S.add(Bounded(cap, lo, hi), 0.004, mat="hair")
 
 
