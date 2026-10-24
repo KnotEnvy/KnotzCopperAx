@@ -3,12 +3,13 @@
   "title": "Enemies art 1: Pot Thief + Ashen Marauder tiers",
   "wave": "B",
   "status": "critic",
-  "iter": 8,
-  "score": 7.33,
+  "iter": 9,
+  "score": 7.42,
   "verdict": "FAIL",
-  "gap": "Board C2 r8 (Sol 7.5 / Muse 7.33 / Fable 7.25; flat 7.33): gunmetal plate, thief teeth, rank progression credited; iron breastplate = two domes + cleavage seam (bodice); faces unreadable at game cam on all tiers; rust/violet same grey value, violet mantle pale; iron no rim vs dark props; flat straw vest; kilt stretch",
-  "note": "r8 promoted: smooth gunmetal iron (darkest torso 9.8%), lit faces, rust harness (straw/rust 14 pts grey), violet fur mantle, thief teeth rows; validate/stretch/skin clean; perf flat; known green-thief nose shard",
+  "gap": "Board C2 r9 (Sol 7.5 / Astra 7.42 / Muse 7.0), best yet: faceted iron cuirass + rank ladder + thieves credited; UNANIMOUS faces vanish at game camera (20-25 px near-profile heads, iron eyes black under brim); chrome mace; peach rust / lavender violet in viewer -> r10_enemy_marauder.txt (+ Enemy.js cheatYaw)",
+  "note": "r9: faceted iron cuirass (keel + flat planes), readable faces (eye whites, brow bars, mouth line), tier ladder steps 11-14 (r8 7-9), per-rank trousers, kilt 0 stretched, thief nose fixed; perf flat",
   "shots": [
+    "progress/shots/enemies-art-1/c2r9/final/board_gaps_r8_vs_r9.png",
     "progress/shots/enemies-art-1/c2r8/final/board_gaps_r7_vs_r8.png",
     "progress/shots/enemies-art-1/c2r7/final/s2/lineup2.png",
     "progress/shots/enemies-art-1/c2r1/final/viewer/tiers_34_colour.png",
@@ -22,6 +23,7 @@
     "progress/shots/enemies-art-1/r1/marauder_tiers_lineup.png"
   ],
   "clips": [
+    "progress/shots/enemies-art-1/c2r9/final/fight_s1/clip.mp4",
     "progress/shots/enemies-art-1/c2r8/final/fight_s1/clip.mp4",
     "progress/shots/enemies-art-1/c2r7/final/fight_s1/clip.mp4"
   ],
@@ -81,8 +83,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r8 (Sol 7.5 / Muse 7.33 / Fable 7.25; flat 7.33): gunmetal plate, thief teeth, rank progression credited; iron breastplate = two domes + cleavage seam (bodice); faces unreadable at game cam on all tiers; rust/violet same grey value, violet mantle pale; iron no rim vs dark props; flat straw vest; kilt stretch",
       "shot": "progress/shots/enemies-art-1/c2r8/final/board_gaps_r7_vs_r8.png"
+    },
+    {
+      "t": "2026-10-24T16:58:33.829Z",
+      "iter": 9,
+      "score": 7.42,
+      "verdict": "FAIL",
+      "gap": "Board C2 r9 (Sol 7.5 / Astra 7.42 / Muse 7.0), best yet: faceted iron cuirass + rank ladder + thieves credited; UNANIMOUS faces vanish at game camera (20-25 px near-profile heads, iron eyes black under brim); chrome mace; peach rust / lavender violet in viewer -> r10_enemy_marauder.txt (+ Enemy.js cheatYaw)",
+      "shot": "progress/shots/enemies-art-1/c2r9/final/board_gaps_r8_vs_r9.png"
     }
   ],
   "created": "2026-09-24T23:15:21.124Z",
-  "updated": "2026-10-24T02:36:05.922Z"
+  "updated": "2026-10-24T16:58:33.829Z"
 }

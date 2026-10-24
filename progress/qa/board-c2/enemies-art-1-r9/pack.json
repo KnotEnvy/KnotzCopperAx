@@ -1,0 +1,48 @@
+{
+  "item": "enemies-art-1",
+  "round": 9,
+  "images": [
+    {
+      "path": "s1_lineup_pair.png",
+      "what": "Stage 1 in-game lineup at the game camera, fresh capture on the RTX 5070, frozen idle pose at 1600x900: four marauder tiers (straw, rust, violet, iron) and two pot thieves (blue, green) in front of P1. Left: colour. Right: 50% greyscale copy."
+    },
+    {
+      "path": "s2_lineup_pair.png",
+      "what": "Stage 2 in-game lineup at the game camera, fresh capture on the RTX 5070, frozen idle pose at 1600x900: four marauder tiers and two pot thieves in front of P1. Left: colour. Right: 50% greyscale copy."
+    },
+    {
+      "path": "fight60/sheet.png",
+      "what": "Contact sheet of the stage 1 fight clip (fight60/clip.mp4): 60 frames at 33 ms steps after an 8000 ms warm-up, in-game, with the bot-driven hero and marauders plus a thief on screen."
+    },
+    {
+      "path": "thief/thieves.png",
+      "what": "Stage 1 in-game still at the game camera of the three pot thieves (blue, green, blue) facing the hero, captured after 1500 ms with the idle pose frozen."
+    },
+    {
+      "path": "viewer_colour.png",
+      "what": "Model viewer captures, colour, 2 rows of 3. Top: violet marauder bust, iron marauder bust (default yaw), blue thief face close-up. Bottom: violet marauder three-quarter full body, iron marauder bust at yaw 25 (near frontal), iron marauder bust at yaw -10 (three-quarter). Views verified by pixel comparison: the yaw values produce different framings."
+    },
+    {
+      "path": "viewer_grey.png",
+      "what": "Model viewer captures, greyscale (grey=1 viewer option), left to right: violet marauder three-quarter full body, iron marauder three-quarter full body, iron marauder bust at yaw 35."
+    },
+    {
+      "path": "detail_crops.png",
+      "what": "Nearest-neighbour 2x crops from the stage 1 in-game lineup and thief still: top row = iron marauder head and torso, violet marauder mantle, blue thief face; bottom row = 4x all-tier marauder face strip at the game camera (heads about 20 to 25 px tall in game)."
+    },
+    {
+      "path": "blind/blind.png",
+      "what": "Blind comparison tiles: one in-game capture (HUD removed) and two modern reference images, randomised letters."
+    }
+  ],
+  "clips": [
+    {
+      "path": "fight60/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "All captures are fresh on the RTX 5070 (ANGLE D3D12) at 1600x900. Every report.json read: zero pageErrors and zero consoleErrors across all capture reports (s1, s2, fight60, thief, viewer shots, blind source). Lineups use the frozen idle pose (lineup.mjs) with 50% greyscale blends from derive.mjs. Fight clip: clipcheck freeze 0 / spike 0 / flash 0 / blank 0. Viewer: the first iron cuirass bust at yaw 35 measured near frontal (the bust camera already sits at azimuth 25), so it is shown only as a greyscale tile; the three-quarter cuirass tile uses yaw -10 and the frontal one yaw 25, both captured fresh. Game-camera face crops are small: the heads are about 20 to 25 px tall at this camera. Blind check: the blind tile source was taken from a separate capture kept outside this pack directory, with the HUD cut away before compositing. Compared as raw RGB: 40 random 96-px row segments from the blind source searched in every non-blind pack image (s1/s2 pairs, fight sheet, thief still, viewer grids, detail crops): 0 matches; file and region md5 differ from all of them. The blind tile was composed with tools/blindpair.mjs using two modern references."
+}

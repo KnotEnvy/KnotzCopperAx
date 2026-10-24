@@ -75,9 +75,9 @@
           }
         }
       },
-      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/thief_c2r8_rel2/models/enemy_thief_blue.glb",
-      "glb_mb": 2.216948,
-      "seconds": 6770.033461809158
+      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/thief_c2r9_rel/models/enemy_thief_blue.glb",
+      "glb_mb": 2.234976,
+      "seconds": 311.8562822341919
     },
     "green": {
       "tris": 13428,
@@ -140,9 +140,9 @@
           }
         }
       },
-      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/thief_c2r8_rel4/models/enemy_thief_green.glb",
-      "glb_mb": 2.329012,
-      "seconds": 343.38996934890747
+      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/thief_c2r9_rel/models/enemy_thief_green.glb",
+      "glb_mb": 2.21664,
+      "seconds": 291.93714714050293
     }
   },
   "kilt": {
@@ -238,8 +238,19 @@
   },
   "uv_refolded": 303,
   "uv_fill": 0.46308488477682264,
-  "seconds": {
-    "part1": null,
-    "part2": 711.9501249790192
-  }
+  "uv_degenerate_fixed": {
+    "body": 6,
+    "hand_L": 0,
+    "hand_R": 0,
+    "kilt": 3,
+    "cloak": 0,
+    "teeth": 0,
+    "sack_blue": 0,
+    "sack_green": 0
+  },
+  "face_bake_faces": [
+    440,
+    17
+  ],
+  "seconds": 903.681736946106
 }

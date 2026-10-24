@@ -1,0 +1,33 @@
+You are Enemy Art agent B (Claude Opus 5.5, high) on KnotzCopperAx. Item: enemies-art-1 (Ashen Marauders + pot thieves), iter 10.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes
+(docs/notes/enemies-art-1.md "Wave C2 r9") and the r9 board verdicts progress/qa/board-c2/enemies-art-1-r9/seat-*.json + evidence
+(s1_lineup_pair.png, s2_lineup_pair.png, detail_crops.png — esp. its bottom all-tier face strip — viewer_colour.png,
+viewer_grey.png, thief/thieves.png, blind/blind.png) first. Refs: docs/refs/c2/enemies/marauder_tiers.png, marauder.png,
+marauder_iron_dusk.png, pot_thief_face.png. Reference only.
+
+Board C2 r9 = 7.42 FAIL (Sol 7.5 / Astra 7.42 / Muse 7.0), from 7.33 — best yet; fidelity 8-8.5, craft/readability 7.5 from two
+seats. Credited by all three: the faceted iron cuirass (no chest domes), the light-to-dark rank ladder, the thieves' loot roles
+and toothy faces. Blind: below Torchlight III / Absolum (6-6.5 vs 8-9).
+UNANIMOUS LARGEST GAP — FACES AT THE GAME CAMERA: the sclera / brow bar / scowl you built read in the viewer and vanish at
+gameplay scale (heads 20-25 px, near side-on; iron's eye region almost black under its brim). Make the face a BIG two-value
+pattern that survives 1x, and get the face turned toward the lens:
+  1. HEAD TURN: the game shows marauders nearly in profile because Enemy.js does not pass a per-enemy cheatYaw (your r9 coord
+     request). Combat/AI owns Enemy.js — post a concrete one-line patch on _coord-C2.md (def.cheatYaw forwarded to Actor, default
+     unchanged) and ask the orchestrator to route it if nobody picks it up; then set the marauder cheatYaw ~0.45 so faces show
+     three-quarter. If it is not available this round, solve it in the asset (head/neck turned slightly toward the camera side
+     in the idle/walk poses is NOT yours — post that to Animation).
+  2. FEWER, LARGER FACE SHAPES (Sol): one pale cheek/face plane, one dark brow-and-eye band, one dark mouth bar — tuned to read
+     at 20-25 px in side/three-quarter view. IRON: lift/shorten the brim (or open the visor) and brighten the face patch so the
+     eye band separates from the helmet shadow; a small rim/face fill on the material is fine (no new programs).
+     Acceptance: in unscaled 1600x900 lineups on stage 1 AND stage 2, each tier shows a readable light-vs-dark scowling face
+     pattern; include a 4x crop strip of the same frames and an r9-vs-r10 panel at 1x.
+  3. MATERIALS: the spiked mace head blows out to near-white chrome — worn gunmetal (roughness up, specular clamp); rust jerkin
+     reads peach in neutral light — deepen saturation at the same value; violet torso pale lavender in the viewer vs mid-dark in
+     game — align the albedo; violet mantle "blunt hanging lobes" — narrower tapered fur clumps with darker roots.
+  4. If budget allows: rank-specific posture (straw slouch, iron upright/heavy) — post pose requests to Animation; the art side
+     can vary shoulder/neck proportions per rank.
+Keep: the tier value ladder (steps ≥ 11, aim 12), 0 stretched kilt triangles, anchors/rig, tri budgets, S1/S2 combat unchanged
+≈1650 Ti, 0 new programs. ONE release (all 6 variants) via tools/blender-run.mjs, run in the foreground. Evidence: s1/s2 lineups
++ greyscale, game-camera 4x face strip, viewer colour/grey (verified yaw), mace/violet crops, fight clip, r9-vs-r10 panel.
+progress: --item enemies-art-1 --status building --iter 10 → critic. Notes "## Wave C2 r10". Do not commit. Kill every process you
+started. End with the json block.

@@ -25,6 +25,8 @@ foes AROUND the hero and stayed inside seed noise — fix it at the SOURCE inste
      clear step-back + guard, a head turn toward the floored ally) so the cause-and-response reads in a 4 s clip.
   5. 2P length: the first full-2P gate try ran over the 900 s stage cap in the stage-4 Varkhul fight — check 2P boss pacing with the
      bosses team (do not just raise the cap).
+  6. SMALL ASK from Enemy Art B: forward a per-enemy def.cheatYaw from Enemy.js to Actor (default unchanged) so marauder faces
+     can turn three-quarter to the lens (see their r9 entry on _coord-C2.md); tell them on the coord board when it lands.
 GATE: strict 1P + full 1P + full 2P, 0 softlocks (keep failed tries next to re-runs). Evidence: per-seed probe table (one2, first
 p90/max + ctl, eh06, pinned outer), melee-only 4 s clips (S1 2P, S2 2P, skeleton 2P, crowd reaction, pinned hero). progress:
 --item enemies-ai --status building --iter 14 → critic. Notes "## Wave C2 r4 (iter 14)". Do not commit. Kill every process you

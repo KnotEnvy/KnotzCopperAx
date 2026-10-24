@@ -1,0 +1,22 @@
+{
+ "seat": "astra",
+ "item": "enemies-art-1",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7.5,
+  "lighting_render": 7,
+  "readability": 7.5,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8.5,
+  "innovation": 7
+ },
+ "avg": 7.42,
+ "blind_result": "Ours is A, below B (Torchlight III) and C (Absolum); tiles A6.5 B9 C9",
+ "largest_gap": "Marauder facial expressions still disappear at gameplay scale: detail_crops.png's bottom strip reduces eyes and mouths to indistinct shadow marks, iron's eye region almost black; lineup pairs confirm at normal distance. Rework the gameplay-facing facial lighting and brow/helmet occlusion into a readable cheek plane, eye opening and scowling mouth. Fixed: all four ranks visibly read as scowling faces in unscaled 1600x900 captures on both stages.",
+ "secondary_notes": [
+  "Convincing planar iron cuirass (no domes) and a useful light-to-dark rank progression - credited.",
+  "Violet mantle blunt hanging lobes with limited fur definition; iron's mace much brighter than its armour.",
+  "Thieves' loot roles read clearly; marauders repeat nearly identical hunched profiles across ranks - individuality carried by equipment."
+ ]
+}

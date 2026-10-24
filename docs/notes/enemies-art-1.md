@@ -449,3 +449,76 @@ grin + striped brows; (4) violet fur mantle = flat grey noise slab; (5) straw vs
   tips) — darker root/mid ramp and wider, flatter clumps; (d) iron cuirass still sculpts two rounded pec domes, and a
   few dark grime blotches sit on the pauldron crowns; (e) marauder faces at the game camera are lighter than r7 but still
   small/dim in profile; (f) per-tier idle request to Animation still open on the coord board.
+
+## Wave C2 r9 (Opus 5.5, Enemy Art agent B) — faceted iron cuirass, game-camera faces, tier ladder, kilt + nose fixes
+Board C2 r8 FAIL 7.33 (Sol 7.5 / Muse 7.33 / Fable 7.25). Fixes in brief order (round 14 rules, r14_common.txt):
+- [1] IRON CUIRASS (build_enemy_marauder.py): the shell used to be an offset of the sculpted body, so it copied the
+  pec domes + cleavage (probe: 1.3 cm cleavage at z 1.37). Now `cuirass_form()` = body smooth-unioned with a FACETED
+  WEDGE (`CUIRASS_FORM`, `cuirass_planes()`): a medial keel (each half falls back 0.24 m/m from the centre line = a
+  shallow V in plan), an upper pectoral plane tilted to the sky, a lower belly plane tilted down (crease at z 1.30,
+  rounded k 3 cm), a steep collar plane up to the throat and a side bevel into the flanks; the wedge is capped at
+  |x| 0.165 / y -0.06 (an uncapped bevel left a vertical sliver at each flank). Shell, seam grooves, raised keel
+  ridge (Chain on the form) and gorget band all follow the form. p_steel: the two keel planes a clear value step
+  apart (0.84 / 1.0). Clay previews c2r9/torsoprev/cuirass{1..5}.png (cuirass_r8.png = before); viewer three-quarter
+  colour + grey: no dome pair, one broad plate + keel.
+- [2] FACES (all tiers): STYLE brow 1.45 -> 1.35, eye 1.0 -> 1.16, squint 1.15 -> 0.92, mouth_w 1.12; NEW
+  `open_eyes()` = an almond cut through the lids in front of each eyeball (EYE_OPEN w 16.4 / h 7.1 mm, shifted 2.8 mm
+  to the outer corner so it reads in the near-profile game view) + the ball re-added, and the cut lid walls painted
+  sclera ('eyewhite' channel; the game mesh coarsens the lids and the r8 sclera was a 2 mm slit); brows thick 1.2 -> 1.8
+  as ONE flat dark bar (KINDS brow 'mane_clean' + p_brow_flat; skin browpaint strands removed); a dark MOUTH LINE
+  ('mouth' channel, 7-point chain bowed down at the corners, no lip sheen over it) with the stubble cleared round the
+  lips; sclera 248,244,234, iris lighter amber; face lift 0.2/0.45 -> 0.28/0.6; rust/violet cheek stripes moved down
+  and back (one swipe at the jaw, they merged with the eyes into one dark bar); iron cheek plates 1.4 cm further back
+  and 1 cm shorter, soot face stripes 0.45 -> 0.3. (Optional request to Combat/AI on _coord-C2: Enemy.js doesn't
+  forward def.cheatYaw — the default 0.32 rad shows every face near-profile at the game camera.)
+- [3] TIER VALUES: iron can't go much below ~9 % in game (the actor key floors dark-metal reflectance), so the ladder
+  is spread at the TOP: straw paler ash-dusted skin (188,140,112) + lighter vest; rust lighter jerkin (230,132,74) +
+  cloth, dark-brown (not black) harness, lighter claw paint; violet cloth / woad a touch lighter but the MANTLE dark
+  (pelt mid 40,33,30, root 11,9,9, tips only at the very end: tipm^1.5 x 0.5) so it no longer inverts against the
+  cloth; iron: soot wash on the bare skin down to the bracers (44,39,38 @ 0.72), forearm drags dark, a cool lighter
+  steel where the plates turn into the side-view silhouette (|N.x| small: chest front, back, shoulder tops) and
+  glTF extras kcaRimScale 1.35 on the iron material (characterLook per-material rim; uniform only) -> iron keeps an
+  edge against dark crates.
+- [4] SMALLER: straw vest = value shapes 5-25 cm (deeper drape valleys, broad stains, dirty hem band, bleached tops);
+  handprints off (a smear at game distance); per-rank TROUSERS (straw tan 98,76,50 / rust oxblood 86,34,22 / violet
+  46,30,60 / iron steel-blue 30,33,42; iron keeps its knee cops); KILT: the loincloth is 6 separate pieces but
+  charkit.skin_kilt shares each vertex between the two nearest chains -> `kilt_pieces_one_chain()` puts every piece
+  on ONE chain (front F, back B, tassets L/R by centroid), hips/thigh blend kept. THIEF nose shard: NOT a projection
+  miss (hood-free head bake + long rays left it identical) — two nose-tip LO triangles had all three UVs on ONE texel
+  (zero UV area) of the sack island (c2r9/nose_uv.mjs). NEW additive charkit.fix_degenerate_uvs() (after packing)
+  maps such faces onto their best edge-neighbour's UV triangle (thief 29 body faces, marauder 26). The thief build
+  also bakes the face's skin faces from a hood-free copy of the head HI (nose-tip faces with long rays) as the brief
+  asked — harmless, kept.
+- Builds (one Blender job at a time): marauder fast x3 (967 / 834 / 786 s), thief fast x3 (415 / 378 / 372 s), marauder
+  RELEASE (2060 s) + an iron-only release with crisper cuirass facets (k_ul 0.012 / k_side 0.01 / k_co 0.015, 778 s:
+  the first release's rounded facet blends still caught the studio light as two soft lobes in the frontal bust),
+  thief RELEASE (904 s). Promoted via c2r9/promote.sh; blender/out/marauder_report.json (all4 + iron rerun merged),
+  thief_report.json. Tris unchanged (straw 11379 / rust 14227 / violet 14121 / iron 15215; thieves 13428).
+### r9 RESULTS (promoted assets, RTX 5070, 0 page errors in every capture)
+  | stage | straw | rust | violet | iron | steps s-r / r-v / v-i |
+  | S2 | 45.6 | 34.5 | 21.6 | 9.0 | 11.1 / 12.9 / 12.6 |
+  | S1 | 46.1 | 32.2 | 21.5 | 10.2 | 13.9 / 10.7 / 11.3 |
+  (r8: S2 39.5 / 25.7 / 19.0 / 9.8 = 13.8 / 6.7 / 9.2; S1 13.9 / 7.2 / 8.8.) Run-to-run noise ~±1 point (the staged
+  release run gave S2 12.8 / 12.7 / 12.4, S1 11.8 / 11.6 / 11.0): every step is now 11-14, rust->violet no longer a
+  hue-only step; two steps sit ~1 point under the 12 target on one stage each.
+  validate-glb: marauders ALL OK x5; thieves only the by-design 'hips at pelvis height'. Stretch QA bad 0 every
+  pose/tier/variant. Skin: frozen S1/S2 0; showcase sweeps 0 (53 clips x 4 tiers, 50 x 2 thieves). KILT: kiltcheck.mjs
+  (8 live marauders, stage 2, skinCheck on every enemy x 40 samples): r8 GLBs 417 stretched (worst 19 / marauder,
+  kilt_B_1<->kilt_L_1 / kilt_F_1<->kilt_R_1) -> r9 0. Fight clip final/fight_s1/clip.mp4: clipcheck freeze 0 /
+  flash 0 / blank 0, 6 spikes = knockdowns / combo hits. Perf (perfbench --dev, high, combat, ≈1650 Ti ms, same
+  session) before (r8 assets) -> after (r9): S1 8.91 -> 8.91, S2 9.48 -> 9.48 (same 176 / 144 calls, tris, 0 new
+  programs). The absolute numbers are above r8's 7.47 / 8.43 because the scene changed since (other teams), not us.
+  Evidence c2r9/: final/board_gaps_r8_vs_r9.png (r8 vs r9 per board gap), final/faces_gamecam_r8_vs_r9_6x.png (GAME
+  CAMERA front-row face strip, S1 + S2, 6x nearest; r9 row = the first release, iron before the facet rerun) +
+  final/faces_gamecam_r9_final_6x.png, final/tiers_34_colour.png (colour + grey per tier), final/tiers_face.png,
+  final/thieves.png, final/iron_cuirass34_colour_grey_fast3.png, rel_iron/{cuirass_front,34,34_grey}, final/s1|s2/
+  {lineup2, lineup2_grey(_50pct), lineup2_luminance.json, lineup2_torso_arm_2x, lineup2_faces_4x}, final/s*_natural,
+  final/skin_*, final/fight_s1/{clip.mp4,sheet.png}, final/kilt_s2, kilt/{r8,fast}, perf/{before,after}, torsoprev/,
+  headprev/. Scripts: game.sh, final_game.sh, viewer.sh, faces.sh/faces.mjs/facestrip.mjs, kiltcheck.mjs,
+  nose_uv.mjs, glb_extras.py, paint_smoke.py, torso_preview.py, head_preview2.py, panel.mjs, montage.mjs, promote.sh.
+  OPEN: (a) faces at the game camera are clearly better (separate dark brow bar, white eye almonds, dark mouth line)
+  but heads are ~20-25 px and near-profile (Actor cheatYaw 0.32) — optional Enemy.js `cheatYaw: def.cheatYaw` request
+  on _coord-C2; iron's face is still the darkest under its brim; (b) ladder steps 10.7-11.1 on one stage each (target
+  12) — more needs either a lighter straw body or a lower iron floor (characterLook key); (c) rust jerkin reads
+  peach-orange in the neutral viewer (it was lifted for the ladder; reads orange in game); (d) the bright spiked
+  mace head is unchanged (weapon_mace_spiked.glb); (e) per-tier idle request to Animation still open.

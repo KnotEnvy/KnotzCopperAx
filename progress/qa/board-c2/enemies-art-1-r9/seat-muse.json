@@ -1,0 +1,22 @@
+{
+ "seat": "muse",
+ "item": "enemies-art-1",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 6
+ },
+ "avg": 7.0,
+ "blind_result": "ours (A) below B and below C; tiles A6 B8 C9",
+ "largest_gap": "Marauder faces still unreadable at the game camera: heads are 20-25 px near side-on and iron's face sits in brim shadow, so the sclera/brow-bar/mouth work visible in viewer_colour.png vanishes in s1_lineup_pair.png (detail_crops.png face strip). Fixed: in a fresh s1 game-camera crop each tier shows a distinct light-vs-dark face pattern (re-aim heads toward camera, lift/shorten iron's brim, brighten face patch), verifiable at 4x.",
+ "secondary_notes": [
+  "Spiked mace head blows out to near-white chrome - raise roughness / clamp specular.",
+  "Rust jerkin peach under neutral light - deepen saturation/value so in-game rust holds outside stage lighting.",
+  "Violet torso pale lavender in direct viewer light vs mid-dark in game - align albedo."
+ ]
+}

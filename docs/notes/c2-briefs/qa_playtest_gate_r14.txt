@@ -1,0 +1,28 @@
+You are a QA runner (Claude Haiku 5.5, medium) on KnotzCopperAx: the PLAYTEST GATE before the owner plays this build.
+Project root /home/knotz2/code/KnotzCopperAx. Read docs/notes/_wave-C2.md (resource rules, UPDATED 2026-10-24: memory gate,
+close everything you start, share the :5190 dev server) first. Use N=/home/knotz2/.local/share/fnm/aliases/default/bin/node
+for every node command; dev server http://127.0.0.1:5190 only. Never edit src/, blender/, public/, docs/ or progress/items.
+Run everything in the FOREGROUND (Bash timeout up to 600000 ms; re-run the wait if needed) and keep working until every
+step below has a result. Kill only processes you start. Output dir: progress/qa/c2-r14-gate/.
+
+Round 14 changed a lot at once (hit effects, fire, earth magic, stage-1 ground, title/select UI + skeletal hands, weapon
+glints, Viper cobra crest, marauders/thieves, Seraphine's hair, boss fixes incl. Morvane's cape and the group-boss intros, crowd
+AI incl. bone-pile handling). This gate checks the whole game still plays end to end. Note: the playthrough harness caps a stage
+at 900 s; an earlier 2P run hit it in the stage-4 Varkhul fight — if that happens, record the stage time and re-run once.
+
+1. 1P full Chapter 1 (bot plays Brann; extra credits allowed so the ending is reached):
+   $N tools/capture.mjs --url "/?mode=title" --scenario tools/scenarios/playthrough.mjs --out progress/qa/c2-r14-gate/1p --timeout 180000
+   (see the header of tools/scenarios/playthrough.mjs for env vars; leave the defaults). Read playthrough.json.
+2. 2P full Chapter 1: the same with PT_P2=1, --out progress/qa/c2-r14-gate/2p.
+3. Strict 1P arcade run (PT_ARCADE=1: game over ends it) — record how far the bot gets; this is information, not pass/fail.
+4. perfbench, all stages, High, 1920x1080: $N tools/perfbench.mjs --out progress/qa/c2-r14-gate/perf (it builds the working
+   tree into public/_bench and opens it through :5190; it takes a while). Read the "≈1650 Ti ms" column per stage × phase.
+5. clipcheck any MP4 the runs produced; look at each stage's sheet.png and note anything visibly broken (missing models,
+   T-poses, black frames, a boss that never appears, a softlock).
+PASS = runs 1 and 2 complete Chapter 1 (5 stages, 4 camps, 5 bosses, ending, ranking) with 0 softlocks and 0 page/console/
+game errors. Report every error message verbatim. If a run fails, re-run it ONCE and keep both results.
+Write progress/qa/c2-r14-gate/summary.md: a table per run (per stage: time, deaths, continues, boss, errors, fps sample), the
+perfbench table (stage × phase ≈1650 Ti ms; flag anything above the 12 ms budget (docs/PERF.md) and anything above 11 ms as near-budget), the strict-run result, and a list of issues seen.
+End with ONE fenced json block: {"gate":"c2-r14","p1":"PASS|FAIL","p2":"PASS|FAIL","softlocks":N,"errors":["..."],
+"strict_1p":"reached stage N / completed","perf_max_1650ti_ms":n,"perf_over_budget":["stage/phase ms"],"issues":["..."],
+"summary":"progress/qa/c2-r14-gate/summary.md"}

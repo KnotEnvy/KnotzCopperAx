@@ -1,0 +1,22 @@
+{
+ "seat": "sol",
+ "item": "enemies-art-1",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7.5,
+  "lighting_render": 7.5,
+  "readability": 7.5,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8.5,
+  "innovation": 7
+ },
+ "avg": 7.5,
+ "blind_result": "Ours is A: below B (Torchlight III) and C (Absolum); tiles A6.5 B9 C9",
+ "largest_gap": "Marauder expressions still disappear at the gameplay camera: detail_crops.png's all-tier face strip shows indistinct facial marks, iron's eye region obscured beneath its brim. Rework the visible side-profile brow, eye opening and mouth into fewer, larger contrasting shapes, and lift the brim or facial lighting until an angry eye-and-mouth expression reads without enlargement in both lineup pairs.",
+ "secondary_notes": [
+  "Credible angular iron cuirass with broad chest planes; useful light-to-dark rank separation - support the increase.",
+  "Closely repeated upright marauder poses and proportions; rank-specific posture would strengthen appeal.",
+  "Iron mace head substantially brighter than its armour."
+ ]
+}

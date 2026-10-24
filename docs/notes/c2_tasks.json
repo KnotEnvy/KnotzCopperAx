@@ -12,7 +12,7 @@
   "pilot": "ok: image_gen__imagegen, 1312x1199, ~1 min; pilot drew a male viper -> _rejected (DESIGN says Viper Maiden)"
  },
  "running": {
-  "c2-r14-marauder": "Opus 5.5 high \u2014 r9_enemy_marauder.txt"
+  "c2-qa-gate-r14": "Haiku \u2014 qa_playtest_gate_r14.txt"
  },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
@@ -229,7 +229,11 @@
   "c2-pack-bosses-r14": "pack ok (8 img, 6 clips; s5 fight 120f no ribbon; s1 intro run1 TDR garbage kept, re-run clean; floor-spark crop not conclusive; card 112-113 ticks all five)",
   "board-bosses-r14": "7.33 FAIL (sol 7.42 / muse 7.33 / astra 7.17), flat: ribbon + intros credited; TDR capture garbage counted (platform -> TdrDelay); Varkhul soft materials -> r5_bosses.txt (Combat) + r4_boss_assets.txt (Enemy Art C)",
   "c2-pack-enemies-ai-r13": "pack ok (8 img, 4 clips, 9 probes; S2 2P first-attack 11.97 s single seed; co-op one-sided 77-98%; pinned 0/19 outer; first 2P gate try 2 softlocks at the 900 s cap kept)",
-  "board-ai-r13": "6.17 FAIL (astra 6.33 / sol 6.17 / muse 5.83), from 6.33: co-op flanking unanimous -> r4_ai.txt (wave entry / flank slots)"
+  "board-ai-r13": "6.17 FAIL (astra 6.33 / sol 6.17 / muse 5.83), from 6.33: co-op flanking unanimous -> r4_ai.txt (wave entry / flank slots)",
+  "c2-commit-r14d": "COMMITTED 62fac29 (41 files): bosses r14 + AI r13 + boards/briefs. Left: marauder/thief files (builder running)",
+  "c2-r14-marauder": "DONE enemies-art-1 i9: iron cuirass faceted plate (no domes), faces (sclera, brow bar, scowl), tier ladder steps 10.7-14, violet dark pelt, kilt springs 0 stretch, thief nose UV fix (charkit.fix_degenerate_uvs). Perf S1/S2 unchanged. Faces still small at game cam (near-profile; Enemy.js cheatYaw request). Orchestrator look OK -> pack",
+  "c2-pack-enemies-art-1-r9": "pack ok (8 img, 1 clip clean; cuirass 3/4 = verified yaw -10; blind source swapped to a stage not in the pack)",
+  "board-marauder-r9": "7.42 FAIL (sol 7.5 / astra 7.42 / muse 7.0), from 7.33, best yet: faces at game camera unanimous -> r10_enemy_marauder.txt (+ Enemy.js cheatYaw for Combat)"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached)",
@@ -308,7 +312,7 @@
   "ui-flow": "docs/notes/c2-briefs/r6_ui.txt (Sonnet high, iter 15) + r6_ui_hands.txt (Opus high, hands)",
   "hero-weapons": "docs/notes/c2-briefs/r8_heroes_weapons.txt (Astra high while the swap holds, else Fable high; iter 8)",
   "enemies-art-3": "docs/notes/c2-briefs/r8_enemy_viper.txt (Opus high, iter 8)",
-  "enemies-art-1": "docs/notes/c2-briefs/r9_enemy_marauder.txt (Opus high, iter 9) \u2014 launch after the owner playtest",
+  "enemies-art-1": "docs/notes/c2-briefs/r10_enemy_marauder.txt (Opus high, iter 10); Combat: forward def.cheatYaw in Enemy.js",
   "enemies-ai": "docs/notes/c2-briefs/r4_ai.txt (Argon high if quota back, else Opus high; iter 14)",
   "hero-seraphine": "docs/notes/c2-briefs/r5_heroes_seraphine.txt (Astra high while the swap holds, else Fable high; iter 12)",
   "bosses": "docs/notes/c2-briefs/r5_bosses.txt (Argon high if quota back, else Opus high; iter 15) + r4_boss_assets.txt (Opus high, Enemy Art C)",
@@ -348,7 +352,7 @@
    "c2-r14-marauder": {
     "who": "Opus 5.5 high \u2014 r9_enemy_marauder.txt",
     "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-marauder",
-    "status": "running"
+    "status": "DONE"
    },
    "c2-r14-ui-hands": {
     "who": "Opus 5.5 high \u2014 r5_ui_hands.txt",
@@ -586,6 +590,31 @@
    "c2-board-ai-r13-muse": {
     "who": "muse seat",
     "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ai-r13-muse",
+    "status": "DONE"
+   },
+   "c2-pack-enemies-art-1-r9": {
+    "who": "Haiku \u2014 pack_enemies-art-1_r9.txt",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-enemies-art-1-r9",
+    "status": "DONE"
+   },
+   "c2-qa-gate-r14": {
+    "who": "Haiku \u2014 qa_playtest_gate_r14.txt",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-qa-gate-r14",
+    "status": "running"
+   },
+   "c2-board-marauder-r9-astra": {
+    "who": "astra seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-marauder-r9-astra",
+    "status": "DONE"
+   },
+   "c2-board-marauder-r9-sol": {
+    "who": "sol seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-marauder-r9-sol",
+    "status": "DONE"
+   },
+   "c2-board-marauder-r9-muse": {
+    "who": "muse seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-marauder-r9-muse",
     "status": "DONE"
    }
   },
