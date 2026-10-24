@@ -1,0 +1,31 @@
+You are the UI, Flow, Camps & Integration team (Claude Sonnet 5.5, high) on KnotzCopperAx. Item: ui-flow, iter 14.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes
+(docs/notes/ui-flow.md "Wave C2 r13") and the board verdicts progress/qa/board-c2/ui-flow-r13/seat-*.json + evidence
+(flow/01_title.png, crops/title_throne_2x.png, flow/04_select_ready.png, crops/heroes_edges_2x.png, crops/greyscale_value.png,
+flow/11_ranking.png, blind/blind.png) first. Refs: docs/refs/c2/world/serpent_throne.png, cobra_head_sculpt.png.
+
+Board C2 r13 = 7.33 FAIL (Sol 7.5 / Opus 7.33 / Muse 7.33), from 7.5; readability 8 and fidelity 8 everywhere, craft 7 holds
+it back. Credited: the directional rim + real shadow side on the select heroes, the masonry wall, the mounted copper relic,
+the soft witchfire layer, the filled ranking lower third (road strip + seal), the map (best screen in the flow). An Opus
+hands specialist is rebuilding the skeletal hands' fingers in parallel (they own the hand mesh/bake; you own select3d.js
+lights, boneGrade and the set) — coordinate on docs/notes/_coord-C2.md. Your fixes, in order:
+  1. TITLE COBRAS + WITCHFIRE (Muse's largest gap): hood scales are uniform stamped scallop rows with identical arc highlights
+     and plastic-smooth shading; the witchfire braziers are solid neon-green gradient blobs with a hard white core, no tongues,
+     no translucency. Per-scale size / rotation / tint variation with a matte keratin response (break the halftone rhythm), and
+     authored flame tongues with soft falloff whose colour matches the green light thrown on the coils.
+  2. TITLE RELIC (all three seats): the axe's broad orange blades and bright cyan rune circles read as a flat graphic emblem /
+     decals. Make it read as dimensional copper metal: carved or inlaid runes with relief and darker recess, a polished bevel
+     highlight, value range from oxide shadow to bright edge (the weapons team's Copper Ax bake is the in-game reference).
+  3. TITLE SKY: replace the cheap radial god-ray burst over banded sunset gradients with a dithered grade and light direction
+     motivated by the scene (no banding at 1600x900).
+  4. SELECT: Brann's flank still washes warm from the brazier and flattens his shadow side (edge ratio 1.5x vs 2.6x / 4.3x) —
+     dim or cool that brazier's contribution on him or add an occluder; give the bone a little warm brazier bounce in
+     boneGrade once the new hands land (keep bone ≤ 0.6 of hero value).
+  5. FLOW CAPTURE STATE: the board's "both READY" frame showed only 1P READY plus a "BRANN IS TAKEN" toast (the scripted
+     duplicate-pick step). Make tools/scenarios/ui-flow.mjs capture its select_ready frame after BOTH players are ready and
+     the toast has cleared (keep the duplicate-pick test, just capture after it).
+Run ui-overlap + ui-flow (must stay green). Evidence: title + 2x throne crop (scales, relic, witchfire), r13-vs-r14 title
+panel, both-ready select + greyscale + hero edge crops with luma profile, ranking, "board gap → fixed" panel, select perf
+(tools/scenarios/select_hands_perf.mjs). progress: --item ui-flow --status building --iter 14 → critic at the end (wait for /
+coordinate with the hands specialist so the board sees both). Notes "## Wave C2 r14". Do not commit. Kill every process you
+started. End with the json block.

@@ -2,13 +2,14 @@
   "id": "enemies-art-1",
   "title": "Enemies art 1: Pot Thief + Ashen Marauder tiers",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 8,
   "score": 7.33,
   "verdict": "FAIL",
   "gap": "Board C2 r7 (Sol 7.5 / Fable 7.33 / Muse 6.5; 7.17 -> 7.33): iron darkest + rank gear credited. Iron = crumpled chrome foil mottle; marauder faces dark under brow; thief grin fused at game cam; violet fur flat slab; straw/rust merge in grey",
-  "note": "C2 r7: iron = dark gunmetal (torso S2 12.4 / S1 13.8%, darkest; was ~31), straw paint thin upper-arm drags + clean face, ranks by size + gear (iron x1.11 gorget/huge pauldrons/rerebraces/big mace, violet fur collar, straw lean), thief face opened + lit",
+  "note": "r8 promoted: smooth gunmetal iron (darkest torso 9.8%), lit faces, rust harness (straw/rust 14 pts grey), violet fur mantle, thief teeth rows; validate/stretch/skin clean; perf flat; known green-thief nose shard",
   "shots": [
+    "progress/shots/enemies-art-1/c2r8/final/board_gaps_r7_vs_r8.png",
     "progress/shots/enemies-art-1/c2r7/final/s2/lineup2.png",
     "progress/shots/enemies-art-1/c2r1/final/viewer/tiers_34_colour.png",
     "progress/shots/enemies-art-1/c1r5/final/viewer/tiers_34_colour.png",
@@ -21,6 +22,7 @@
     "progress/shots/enemies-art-1/r1/marauder_tiers_lineup.png"
   ],
   "clips": [
+    "progress/shots/enemies-art-1/c2r8/final/fight_s1/clip.mp4",
     "progress/shots/enemies-art-1/c2r7/final/fight_s1/clip.mp4"
   ],
   "history": [
@@ -74,5 +76,5 @@
     }
   ],
   "created": "2026-09-24T23:15:21.124Z",
-  "updated": "2026-10-23T12:12:30.068Z"
+  "updated": "2026-10-24T02:19:11.284Z"
 }

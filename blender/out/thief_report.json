@@ -4,6 +4,7 @@
   "fast": false,
   "res": 2048,
   "parts": {
+    "teeth": 300,
     "body": 7200,
     "hand_L": 600,
     "hand_R": 600,
@@ -14,7 +15,7 @@
   },
   "variants": {
     "blue": {
-      "tris": 13128,
+      "tris": 13428,
       "stretch_qa": {
         "arms_down": {
           "bad": 0,
@@ -59,9 +60,9 @@
         },
         "twist": {
           "bad": 0,
-          "soft": 11,
+          "soft": 14,
           "pairs": {
-            "clavicle_R <-> head": 6,
+            "clavicle_R <-> head": 9,
             "clavicle_L <-> head": 5
           }
         },
@@ -74,12 +75,12 @@
           }
         }
       },
-      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/thief_c2r7_rel/models/enemy_thief_blue.glb",
-      "glb_mb": 2.205128,
-      "seconds": 320.48708057403564
+      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/thief_c2r8_rel2/models/enemy_thief_blue.glb",
+      "glb_mb": 2.216948,
+      "seconds": 6770.033461809158
     },
     "green": {
-      "tris": 13128,
+      "tris": 13428,
       "stretch_qa": {
         "arms_down": {
           "bad": 0,
@@ -124,9 +125,9 @@
         },
         "twist": {
           "bad": 0,
-          "soft": 11,
+          "soft": 14,
           "pairs": {
-            "clavicle_R <-> head": 6,
+            "clavicle_R <-> head": 9,
             "clavicle_L <-> head": 5
           }
         },
@@ -139,9 +140,9 @@
           }
         }
       },
-      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/thief_c2r7_rel/models/enemy_thief_green.glb",
-      "glb_mb": 2.191596,
-      "seconds": 440.96293783187866
+      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/thief_c2r8_rel4/models/enemy_thief_green.glb",
+      "glb_mb": 2.329012,
+      "seconds": 343.38996934890747
     }
   },
   "kilt": {
@@ -156,12 +157,12 @@
   "geom_qa": {
     "body": {
       "components": 1,
-      "smallest_component_verts": 3590,
+      "smallest_component_verts": 3600,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.03245,
+      "signed_volume_m3": 0.03244,
       "validate_repaired": false
     },
     "hand_L": {
@@ -223,9 +224,22 @@
       "degenerate_faces": 0,
       "signed_volume_m3": 0.0648,
       "validate_repaired": false
+    },
+    "teeth": {
+      "components": 6,
+      "smallest_component_verts": 24,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.0,
+      "validate_repaired": false
     }
   },
-  "uv_refolded": 367,
-  "uv_fill": 0.4615977306370712,
-  "seconds": 1183.2348985671997
+  "uv_refolded": 303,
+  "uv_fill": 0.46308488477682264,
+  "seconds": {
+    "part1": null,
+    "part2": 711.9501249790192
+  }
 }

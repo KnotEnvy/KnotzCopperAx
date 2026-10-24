@@ -1,0 +1,24 @@
+You are a QA runner (Claude Haiku 5.5) building a critic-board EVIDENCE PACK on KnotzCopperAx. Read
+/home/knotz2/code/KnotzCopperAx/docs/notes/_board-C2.md section 1 + "Pack lessons" and docs/notes/_wave-C2.md (resource rules, UPDATED 2026-10-24: memory gate, at most 2 captures of your own at a time, close everything you start) (resource
+rules) first, and follow them exactly. You never edit src/, blender/, public/, docs/ (except nothing) or progress/items.
+Use N=/home/knotz2/.local/share/fnm/aliases/default/bin/node for every node command; dev server http://127.0.0.1:5190 only.
+Run captures in the FOREGROUND and keep working until pack.json exists. Kill only processes you start.
+
+Item: ui-flow   Round: 13   Pack dir: progress/qa/board-c2/ui-flow-r13/
+What changed this round (from the builder; context only — capture fresh, never reuse builder images):
+UI & flow: title-screen Serpent Throne (Cycles-lit 3D asset), character select staged in giant skeletal hands, world map, stage-clear tally, ranking. Round 13: select heroes lit by a DIRECTIONAL cool back/side rim plus a key light that leaves a real shadow side (r12 had a uniform fresnel halo); the skeletal hands rebuilt by a specialist (curved metacarpal deck under the feet, compact carpals, tapering curled fingers, thumb apart); the select back wall is authored masonry; centre card + READY plaques moved off the centre palm, chosen-hand spot trimmed; title throne: the Copper Ax relic mounted in the seat as lit copper metal, relief panels instead of green line-art rings, deeper cobra eyes, a separate soft witchfire layer; ranking lower third filled (inked "road walked" strip + wax-seal line). Include a 2x hand crop at the select camera, a 2x crop of each hero showing the lit and unlit silhouette edges, a greyscale value copy of the select frame, the title + 2x throne crop, the ranking screen. Do NOT put a select clip in the pack if the blind frame comes from it.
+Builder's notes: docs/notes/ui-flow.md ("Wave C2 r13" and "Wave C2 r13 — hands (Opus)") — use them for exact URLs/scenarios/timings.
+
+Captures to take (fresh, real game, 1600x900; read every report.json: gpu must be the RTX 5070; list page/console errors):
+  1. The real flow from /?mode=title with tools/scenarios/ui-flow.mjs (it must pass; quote its PASS count): keep its title,
+     menu, select (both ready), map, stage-1 entry (2P), stage-clear tally and ranking screens.
+  2. Select screen (both ready) at the default select camera — the 2x hand crop and the per-hero 2x crops come from here.
+  3. 2x crops: the title throne, one skeletal hand at the select camera, Brann / Seraphine / Gorrim (edges visible).
+  4. Probe: select-screen perf — $N tools/capture.mjs --url "/?mode=title&quality=high" --size 1920x1080 --scenario
+     tools/scenarios/select_hands_perf.mjs --out progress/qa/board-c2/ui-flow-r13/perf ; put its ≈1650 Ti ms in probes.
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a crop, not inside a contact sheet in images[]. Take it from a SEPARATE capture/frame (a second select both-ready capture), and before writing pack.json compare it (md5 of the cropped region) against every image in images[]; report the check in notes. Keep the blind source capture OUTSIDE the pack directory (progress/tmp/blindsrc-ui-flow-r13/), and never name or describe the blind source frame anywhere in pack.json — critics read pack.json.
+Then: clipcheck every clip; 2x nearest close-up crops of the regions named; a blind pair
+($N tools/blindpair.mjs --ours <the separate select screen (both ready) frame> --ref refs/modern/absolum_ui-skill-menu.jpg --ref refs/golden-axe/ga-arc_select-player.png
+--out progress/qa/board-c2/ui-flow-r13/blind) — do NOT open, read, require or load key.json in any way; pack.json per _board-C2.md (≤ 8 images, most
+important first, include blind/blind.png; `what` = what the capture IS, never a judgement).
+End with ONE fenced json block: {"item":"ui-flow","round":13,"pack":"<path to pack.json>","images":N,"clips":N,"errors":[".."],"notes":".."}

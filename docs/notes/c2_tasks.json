@@ -13,14 +13,13 @@
  },
  "running": {
   "c2-r13-perf-platform": "Opus xhigh perf-1650 platform guard",
-  "c2-r13-marauder": "Opus high enemies-art-1 i8 promote",
-  "c2-r13-viper": "Opus high enemies-art-3 i6 release",
   "c2-r13-varkhul": "Opus high Enemy Art C Varkhul assets",
   "c2-r13-bosses": "Opus high bosses i13 verify",
   "c2-r13-ai": "Opus high enemies-ai i12 final batch + gate",
   "c2-r13-seraphine": "Fable high hero-seraphine i10 release",
-  "c2-r13-weapons": "Fable high hero-weapons i6 release + evidence",
-  "c2-r13-ui": "Sonnet high ui-flow i13"
+  "c2-pack-hero-weapons-r6": "Haiku medium pack",
+  "c2-pack-enemies-art-3-r6": "Haiku medium pack",
+  "c2-pack-enemies-art-1-r8": "Haiku medium pack"
  },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
@@ -173,7 +172,14 @@
   "c2-commit-boards-r13a": "COMMITTED 26c1bc0 (27 files) earth r12 + stage1 r14 boards, hitfx/fire handoff notes, next briefs",
   "board-shared-fire-library-r7": "6.5 FAIL (astra 6.92 / opus 6.5 / muse 6.5), down: unanimous = fire hit/fireball are identical frozen flame stamps fixed in world space (float after knockback), no evolution; roof tufts no smoke; campfire hidden behind tripod -> combined Sol brief with hitfx r13 board",
   "c2-pack-vfx-hitfx-r13": "pack ok (6 img, 1 clip spike 9 on contacts; blind from separate seed-2 brawl, no pixel match vs 105 images)",
-  "board-vfx-hitfx-r13": "6.42 FAIL (astra 6.75 / opus 6.33 / muse 6.0), up from 6.25: directional wedge + heavy fan credited; light flare overshoots onto bystanders (flat orange cutout), kick finisher no effect, ghost-white victim flash, heavy≈light at 400x225 -> next brief docs/notes/c2-briefs/r8_fire_hitfx.txt (with fire r7 gaps)"
+  "board-vfx-hitfx-r13": "6.42 FAIL (astra 6.75 / opus 6.33 / muse 6.0), up from 6.25: directional wedge + heavy fan credited; light flare overshoots onto bystanders (flat orange cutout), kick finisher no effect, ghost-white victim flash, heavy≈light at 400x225 -> next brief docs/notes/c2-briefs/r8_fire_hitfx.txt (with fire r7 gaps)",
+  "c2-commit-boards-r13b": "COMMITTED 72d429c (16 files) hitfx r13 + fire r7 boards + r8 Sol brief",
+  "c2-r13-ui": "DONE ui-flow i13: directional select rim + key (edge ratios Gorrim 2.6x / Seraphine 4.3x / Brann 1.5x), masonry wall, card + READY off palm, chosen spot trimmed, mounted copper Ax relic, relief panels, ranking road strip; ui-overlap 93/93, ui-flow 51/51; perf not re-measured (pack probe). Orchestrator look: select reads well, hands read; throne axe runes still decal-like; Gorrim copper axe pale salmon at select (weapons team) -> pack",
+  "c2-r13-weapons": "DONE hero-weapons i6: release bakes copperax/dawn/dusk, anchors identical, S1 7.28=7.28 ms, select 9.07 both ways; value_range copper 3/12 (tool filter discards pale bevel), Dawn 6/12, Grudge 3/12; Dusk deep indigo (bake next). Orchestrator look: in-game copper ax now dark copper w/ teal runes at all angles (big step from pale salmon); select ax still pale/painted -> pack",
+  "c2-r13-viper": "DONE enemies-art-3 i6 RELEASE promoted (31 min build; validate ALL OK x4; stretch 0; S2 combat 8.43 ms ≈1650 Ti, 0 new programs). Jade/crimson crest still reads light at 1x (inner hood face + belly stripe) -> next bake darkens. Orchestrator look: vipers read as armoured skirmishers, tiers separate -> pack",
+  "c2-r13-marauder": "DONE enemies-art-1 i8 promoted (first thief release had old teeth -> unused; green rebaked once; validate/stretch/skin clean; greyscale straw 39.6 / rust 25.7 / violet 18.8 / iron 9.8; perf flat). Open: green nose shard, rust->violet step 7, violet mantle grey-tan fingers, iron chest domes. Orchestrator look: chrome foil gone, thief teeth/brows clean; violet mantle reads as rows of pale fingers, iron breastplate has bust-like domes -> pack",
+  "c2-pack-ui-flow-r13": "pack ok (8 img, 0 clips; flow 51/51; select perf 9.06 ms ≈1650 Ti, hands ≈0; blind separate both-READY capture, no match)",
+  "board-ui-flow-r13": "7.33 FAIL (sol 7.5 / opus 7.33 / muse 7.33), from 7.5: hands = bead fingers in a ring (opus+sol largest), title cobra scales stamped + neon witchfire (muse largest), relic decal runes -> next split briefs r5_ui.txt (Sonnet) + r5_ui_hands.txt (Opus)"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached)",
@@ -195,7 +201,8 @@
  "policy": [
   "orchestrator reviews each returned item against its refs before the board; obvious defects go back as an rNb pass (cheaper than a 3-seat board)",
   "pack lesson: weapon packs must include unflashed frames (wind-up/follow-through) as well as contact; hit flashes can hide the item being judged",
-  "If gpt-6.1-sol is at capacity for a board seat, use gpt-6-astra (if Astra did not build the item) - same family swap."
+  "If gpt-6.1-sol is at capacity for a board seat, use gpt-6-astra (if Astra did not build the item) - same family swap.",
+  "pack lesson (ui r13): the flow scenario select_ready frame showed only 1P READY + a duplicate-pick toast; UI r14 brief fixes the scenario; pack briefs must check both READY plaques are visible"
  ],
  "gates": {
   "enemies-ai": "strict 1P + 2P playthrough with 0 softlocks before board (perf found 5 lock-edge softlocks)"
@@ -206,7 +213,8 @@
   "perf/platform: capture browsers fell back to SwiftShader twice under load (stage1 r11 pack, firelib r4 pack) - check tools/lib/browser.mjs GPU launch under contention",
   "perf: stage-1 CPU maxima 115.2/91.4 ms after r13 (allocations unmeasured)",
   "Combat: death_stab_tip Brann stand now fails on test stage because the foe is a marauder that steps away (weapons r5)",
-  "perf: S5 combat 10.15 ms ≈1650 Ti after hitfx r13 (was 9.29 at r6); CPU maxima 155 ms in S5"
+  "perf: S5 combat 10.15 ms ≈1650 Ti after hitfx r13 (was 9.29 at r6); CPU maxima 155 ms in S5",
+  "bosses: Wyrm Rider captain uses the new enemy_viper_captain.glb (viper r6) — check on S3"
  ],
  "user_flags": [
   "Seraphine r9 uses a CC0 Blender Foundation Human Base Mesh (downloaded, provenance in docs/ASSET_SOURCES.md) - first third-party asset in the pipeline; tell the user"
@@ -233,6 +241,7 @@
  "next_briefs": {
   "magic-vfx": "docs/notes/c2-briefs/r6_earth.txt (Sol high, iter 13) — launch after the owner playtest",
   "lookdev-stage1": "docs/notes/c2-briefs/r7_stage1.txt (Astra high, iter 15) — launch after the owner playtest",
-  "vfx-hitfx + shared-fire-library": "docs/notes/c2-briefs/r8_fire_hitfx.txt (Sol high, hitfx i14 + fire i8) — launch after the owner playtest"
+  "vfx-hitfx + shared-fire-library": "docs/notes/c2-briefs/r8_fire_hitfx.txt (Sol high, hitfx i14 + fire i8) — launch after the owner playtest",
+  "ui-flow": "docs/notes/c2-briefs/r5_ui.txt (Sonnet high, iter 14) + r5_ui_hands.txt (Opus high, hands) — launch after the owner playtest"
  }
 }

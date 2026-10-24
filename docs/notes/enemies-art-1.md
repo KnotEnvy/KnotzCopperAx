@@ -414,3 +414,38 @@ grin + striped brows; (4) violet fur mantle = flat grey noise slab; (5) straw vs
   lighter. A black facet under the nose tip appeared (sculpt probe: nose = plain skin -> bake projection picking up the
   newly dark mouth behind the coarse LO tip); mouth colour softened to (78,30,30). Thief RELEASE queued
   (progress/tmp/thief_c2r8_rel); marauder FAST running (progress/tmp/marauder_c2r8_fast).
+- [c2r8 ckpt 2 — RESUME r13, after the 23 Oct overload + restart] No rebuild of stale work was needed except one green
+  rebake. Provenance from the predecessor's session log (UTC): last marauder edit 12:56:11 (face lift 0.2/0.45), release
+  killed + relaunched 12:56:23 -> its straw (09:17 local) is FINAL; rust/violet/iron from the `--tiers rust,violet,iron`
+  rerun (16:25) FINAL. Last thief edit 13:07:59 (report line only; teeth module 13:05:42); thief_c2r8_rel (08:56-09:01
+  local, 187 body ops / 13128 tris) = OLD teeth -> NOT promoted; release2 (launched 13:07:59) blue + release3 green
+  (`--variants green`) = FINAL (181 ops / 13428 tris).
+  Green showed a black shard on the far side of the nose tip (viewer face). channel=albedo/normal: one LO triangle at the
+  nose tip baked HOOD texels (olive albedo + wrong normal) — a projection miss tied to green's atlas layout (thief UVs
+  are packed per variant with its sack). Green-only rebake (progress/tmp/thief_c2r8_rel4, 712 s) reproduces it exactly
+  (deterministic) -> shipped rel4 green with this known issue (≈2 px at the game camera, invisible in heads_3x).
+  validate-glb: marauder ALL OK x5 (incl. untiered); thieves only the by-design 'hips at pelvis height'. Stretch QA bad 0
+  every pose/tier/variant. PROMOTED via c2r8/promote.sh (GREEN_DIR=progress/tmp/thief_c2r8_rel4): models + textures,
+  merged blender/out/marauder_report.json (4 tiers) + thief_report.json (2 variants).
+### r8 RESULTS (promoted assets, RTX 5070, 0 page errors in every capture)
+  | stage | straw | rust | violet | iron | steps s-r / r-v / v-i | thief blue | green |
+  | S2 | 39.5 | 25.7 | 19.0 | 9.8 | 13.8 / 6.7 / 9.2 | 12.7 | 27.9 |
+  | S1 | 39.7 | 25.8 | 18.6 | 9.8 | 13.9 / 7.2 / 8.8 | 12.0 | 23.6 |
+  (r7: iron 12.4 / 13.8, v-i 6.4 / 5.7.) Iron = darkest by ~9 points; straw vs rust 14 points apart in greyscale.
+  Skin: frozen S1/S2 + natural 0 stretched; showcase sweeps 0 (53 clips x 4 tiers, 50 x 2 thieves). Fight clip
+  final/fight_s1/clip.mp4: clipcheck freeze 0 / flash 0 / blank 0, 3 spikes = big hits / knockdowns.
+  Perf (perfbench --dev, high, combat, ≈1650 Ti ms) before (r7 assets) -> after: S1 7.47 -> 7.47, S2 8.33 -> 8.43
+  (same calls 169/139, tris, 0 new programs; S2 +1 % = noise). before13/ + after13/ in c2r8/perf/.
+  Viewer (staged GLBs = promoted bytes): iron = smooth gunmetal, broad specular, rim wear only, no mottle/texel blocks
+  (r7 = chrome foil); amber eyes read under the iron brim; rust's dark crossed harness + ring; violet mantle = tufted
+  clumps; thieves: separate upper/lower teeth with a dark mouth gap, clean brows, lit hood lining.
+  Evidence: c2r8/final/board_gaps_r7_vs_r8.png (r7 vs r8 per board gap), s1|s2/{lineup2, lineup2_grey(_50pct),
+  lineup2_torso_arm_2x (in-game iron close-up), lineup2_faces_4x}.png, s*_natural, skin_*, fight_s1/{clip.mp4,sheet.png},
+  thiefface/{thieves,heads_3x,heads_6x}.png; viewer c2r8/rel/viewer/{tiers_*,thieves_*}.png + per-shot dirs;
+  rel4/ch_{albedo,normal} (green shard diagnosis). Scripts: c2r8/promote.sh, final_game.sh, panel.mjs, diag/.
+  OPEN: (a) green thief nose-tip shard (fix: in build_enemy_thief.py exclude hood_hi from the head projection or raise
+  the nose-tip LO density / cage for that island, then rebake both variants); (b) rust->violet step 6.7-7.2 still under
+  8; (c) violet mantle reads light grey-tan + finger-like in the neutral viewer (notes intended a dark pelt with pale
+  tips) — darker root/mid ramp and wider, flatter clumps; (d) iron cuirass still sculpts two rounded pec domes, and a
+  few dark grime blotches sit on the pauldron crowns; (e) marauder faces at the game camera are lighter than r7 but still
+  small/dim in profile; (f) per-tier idle request to Animation still open on the coord board.

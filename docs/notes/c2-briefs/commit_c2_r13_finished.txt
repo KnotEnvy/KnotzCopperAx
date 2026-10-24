@@ -1,0 +1,16 @@
+C2 r13: UI r13 (board 7.33), weapons r6 releases, Viper r6 release, marauders/thieves r8 promoted
+
+- UI r13 (Sonnet): directional cool rim + key with a shadow side on the select heroes, authored masonry wall, centre
+  card and READY plaques off the palm, chosen-hand spot trimmed; title relic mounted as copper, relief panels, deeper
+  cobra eyes, soft witchfire layer; ranking lower third filled. ui-overlap 93/93, ui-flow 51/51. Board 7.33 FAIL
+  (sol 7.5 / opus 7.33 / muse 7.33): hand fingers read as bead rings, title scales stamped + neon witchfire, decal runes.
+  Next: c2-briefs/r5_ui.txt + r5_ui_hands.txt.
+- Weapons r6 (Fable): release bakes for the Copper Ax and Dawn/Dusk (value range: oxide recesses, polished bevel, key
+  streak), select-screen weapon reflection env, value_range tool option. S1 combat 7.28 = 7.28 ms on the 1650 Ti column.
+- Viper r6 (Opus): release promoted — cupped cobra hood + thick open-mouthed serpent crest, own CC0 base-mesh head fit,
+  cape spring chains. validate ALL OK, stretch 0, S2 combat 8.43 ms.
+- Marauders/thieves r8 (Opus): the overload-era release outputs checked and promoted (smooth gunmetal iron, lit faces,
+  rust harness, violet fur mantle, separate thief teeth); green thief rebaked once.
+- Pack briefs and board context files for these items.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

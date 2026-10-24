@@ -1,7 +1,7 @@
 {
   "asset": "weapon_copperax",
   "device": "CUDA",
-  "res": 512,
+  "res": 1024,
   "tris_lo": 2900,
   "uv_fill": 0.3922134667320793,
   "tris": 2900,
@@ -40,5 +40,5 @@
     ]
   },
   "glb": "/home/knotz2/code/KnotzCopperAx/public/assets/models/weapon_copperax.glb",
-  "seconds": 50.26277017593384
+  "seconds": 138.5735502243042
 }

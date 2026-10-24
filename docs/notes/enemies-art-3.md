@@ -385,3 +385,35 @@ Refs (looked at first): docs/refs/c2/enemies/viper_profile_silhouette.png (crest
   grey), d3_cap.png (captain capes), face6.png (face), fit_viperA.png (head fit), glb_jade_tex.png (fast #2 GLB with its
   own texture), ig2/stage2/lineup.png + ig2/jade_1x_4x.png (in game, 1x: cobra head ~14 px, hood behind the head; still
   pale = fast #2 before the metal/outer painter fix), vfast2/m2.png (viewer).
+- [c2r6 RELEASE — r13 resume, 2026-10-24, Opus] TO FINISH steps 1-5 done after the machine restart (no other change to
+  the source). Evidence root progress/shots/enemies-art-3/c2r6/rel/.
+    1. release: blender-run slot acquired at once (machine idle after the restart), 1854 s, log c2r6/dev/viper_rel.log;
+       head grid reused (blender/out/viper_head_sdf_0.8.npz). Tris jade 13778 / crimson 14298 / dusk 13976 / captain
+       15820; stretch QA bad 0 on all 7 poses x 4 tiers (soft: kick 24, crouch 9, split 39 = same as fast #2).
+    2. validate-glb ALL OK x4 (progress/tmp/viper_c2r6_rel/models).
+    3. crest back: slot-free glbview (rel/glb_{jade,dusk}_tex.png) = dark hood back, as baked. Viewer (rel/viewer/,
+       RTX 5070, 0 errors): the hood back is now matte (no sky sparkle — the metal x0.2 / rough +0.12 fix holds) and
+       clearly darker than the body, but the viewer's studio light lifts it to a mid green (rel/crest_fast2_vs_rel.png =
+       fast #2 vs release, back view: nearly the same value, release flatter). IN GAME the vipers face the heroes, so the
+       game camera sees the hood's INNER (scale-coloured) face + pale rim and the serpent's pale belly stripe; the dark
+       outer face only shows from behind. Result at 1x (rel/ingame/jade_crest_4x_fast2_vs_rel.png, stage2_crest_1x.png):
+       the jade crest still reads light jade + cream stripes against the stage-2 sky — an open cobra head on a thick neck
+       over a cupped hood (cobra head ~14 px), but NOT a dark-scaled silhouette. Dusk = dark, captain = gold rim (fine).
+       Next round (needs a re-bake): darken the INNER face + belly stripe on jade/crimson (keep only a pale rim band).
+    4. promoted: public/assets/models/enemy_viper{,_jade,_crimson,_dusk,_captain}.glb + public/assets/textures/
+       enemy_viper_*_{albedo,normal,orm}.png + blender/out/viper_report.json (coord line posted).
+    5. lineups (KCA_GAP=1.12 KCA_PRE=4600 KCA_SPAWN="viper:jade,marauder:straw,ogre:silver,viper:crimson,marauder:iron,
+       ogre:green,viper:dusk,viper:captain" qa/lineup_all.mjs, stages 1+2): rel/ingame/stage{1,2}/lineup.png, RTX 5070,
+       0 page/console errors. skinCheck on EVERY enemy, 3 times per stage while they walk in: vipers 0 stretched (6/6
+       checks) — the crimson kilt_B_1/kilt_L_1 tris from fast #2 are gone; the 2-9 stretched kilt tris are all on the
+       marauders (enemies-art-1). Crops: stage{1,2}_lineup_grey50.png, stage2_crest_1x(_grey).png, stage2_vipers_2x.png,
+       stage1_vipers_2x.png. Viewer montages: viewer/vipers_colour_grey.png (grey ladder holds: jade light / crimson mid /
+       dusk dark / captain black+gold), vipers_side_back.png (capes: dusk half-cape, captain full cape on the back),
+       vipers_profile_heads_2x.png (profile: cupped hood flares beside the head, open-mouthed serpent arching forward),
+       viper_faces.png (younger face, lidded gold slit eyes, short kohl, no mouth-corner 'grin' lines).
+       Fight clip: rel/fight_s2/{clip.mp4,sheet.png} (scen/viper_fight.mjs, VIPER_FRAMES=150, 4 tiers beside Brann + bot):
+       clipcheck freeze 0 / flash 0 / blank 0 / spike 2 (4.49 s, 4.72 s = the bot's earth-magic pillar hits, checked
+       frames 135-143 — not model pops). Perf: perfbench --dev --stages 2 --phases combat --samples 12 -> rel/perf:
+       0.88 ms est = 8.43 ms ≈1650 Ti (12/12 clean), 139 calls, 601k tris, 0 new programs (shared tree, not an A/B).
+  Known: jade/crimson crest reads pale at 1x from the game camera (above); the serpent's open mouth reads a little
+  beak-like in strict profile; capes not yet seen swinging in a captured clip (spring chains are in the GLB).

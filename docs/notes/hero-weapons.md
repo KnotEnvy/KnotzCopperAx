@@ -400,3 +400,60 @@ colour bands. Refs: hero_weapon_materials.png (copper ax = dark red-brown body, 
   the Seraphine builder is editing her head / hair in parallel, so hero_seraphine.js is untouched this round.
 - NEW TOOL tools/value_range.mjs: per probe frame, pixels in the weapon's hue band inside the grip/tip/bit box →
   luminance p10 / p50 / p90, dark (< 0.22) and bright (> 0.62) fractions, 3-VALUE verdict (p10 < 0.22 AND p90 > 0.62).
+
+### r6 RESUME (2026-10-24, after the 23 Oct overload) — release bakes + evidence pass
+
+The r6 engine work (characterLook kMetalEnv / key streak / contrast, retarget.js tables, weaponEnv.js + the 3 additive
+select3d.js lines) and the FAST bakes were in the tree at commit 129f918; the release wrapper had queued 4.5 h behind the
+two hung enemy releases and never ran. Resumed on the restarted machine (3-Blender cap, memory gate).
+
+- RELEASE BAKES (one each, sequential, both acquired a slot at once on the fresh machine): Copper Ax 139 s, res 1024, 2900
+  tris, UV fill 39.2 %; Dawn 62 s + Dusk 50 s, res 1024, 2356 tris each. Grudgebrand untouched (r5 release GLB). Anchor
+  nodes identical to r5: copperax grip_main 0 / grip_offhand z -0.34 / head_tip z 0.795 / bit_edge (0, -0.36, 0.56);
+  dawn + dusk grip_main 0 / blade_tip (-0.165, 0, 0.936); blade widths 12.0 / 13.9 / 16.5 / 9.9 cm unchanged. The
+  Dawn/Dusk script had one edit after its fast bake (Dusk face 92/84/128 → 104/86/130, the fast1 navy fix) — this release
+  is the first bake of that value. No tracebacks. rel-anchors-{gorrim,brann,seraphine} (showcase close cam — the
+  predecessor's script pointed the showcase-only scenario at stage=test, fixed): every hand PASS, trail tip 1.9–4.0 cm
+  from the node, bboxes unchanged (ax 0.091 × 0.819 × 0.721, Grudgebrand 0.744 × 1.265, Dawn/Dusk 0.27 × 0.936).
+- VALUE RANGE (tools/value_range.mjs on the release probes, 12 frames f0..f55 step 5, p10/p50/p90 luminance of the
+  weapon's hue band inside the grip/tip/bit box; 3-VALUE = p10 < 0.22 AND p90 > 0.62). r5 numbers from the r5 release
+  probes with the same settings:
+  · Copper Ax (hue 5–45, sat ≥ 0.3): r5 1/12, p10 .21 / p50 .38 / p90 .62, dark 12 % → r6 3/12, p10 .18 / p50 .30 /
+    p90 .58, dark 24 %, bright 11 %. The DARK side landed (p10 and p50 down, a quarter of the head below 0.22 — the oxide
+    recesses and shadow cheek); the strict bright test still fails on 9/12 frames because the hot pixels are the pale
+    polished bevel (246/214/192) and the desaturated key streak, which the sat ≥ 0.3 filter throws away; at sat ≥ 0.12 the
+    p90 is 0.62 on the nose. Visually (rel-gorrim-12-angles-2x.png) every frame shows dark oxide brown, mid copper and a
+    bright bevel / cheek streak; the streak travels (f15 upper bit, f25–f30 lower bit, f45 cheek).
+  · Dawn (R, hue 25–60): r5 1/12 (p10 .32 — no darks, "broad bands") → r6 6/12 with p10 .22 / p50 .44 / p90 .68 (pad 15),
+    9/12 with the default box; dark face + bright bevel line + highlight read in the strip.
+  · Grudgebrand (R, hue 0–60, sat ≥ 0.08): r5 2/12 → r6 3/12, p10 .18 / p90 .58 (engine floor/contrast only, bake
+    unchanged) — warm steel, dark fuller, lit edge.
+  · Dusk (L, hue 200–300, sat ≥ 0.1, --lmin 0.04 (new tool option: the L-hand box of a dark-clothed hero is full of
+    near-black texels)): r5 4/12 p50 .42 → r6 1/12 p50 .17, p90 .37. Dusk is now a DEEP INDIGO with a bright edge/bevel
+    streak (rel-seraphine-dusk-f25-2x.png): a clear value step DOWN from the mauve ground and a hue-holding bright edge,
+    but not the "greyer violet steel" asked for, and dark in most frames. A/Bs that did NOT move it: lock 0.85 for the
+    whole vec4 (more saturated blue-violet, 4/75), menv 0.8 (3/75, p50 .17). The saturation is baked (face 104/86/130
+    through the stage-1 blue fill), so the fix is bake-side: a lighter, greyer face (~126/118/140) + lighter fuller —
+    next round, not a second release this round.
+  · Engine A/Bs on the ax (fast bake, URL hooks): menv 0.25 and contrast 1.0 both reproduce 3/12 with p10/p90 within
+    0.01 of the shipped values — the knobs are not the limiter; tables unchanged.
+- SELECT: rel-select-weapons-2x.png (showcase select) + rel-select-bothready-weapons-2x.png (UI's both-READY scenario,
+  Brann / Seraphine / Gorrim on their hands). With the weapon env every blade shows a lit bevel band and a darker fuller /
+  face (Grudgebrand lighter left bevel, Dawn bright bevel line, Dusk pale edge, ax darker body + lighter cheek), but it is
+  a soft gradient, not a crisp brazier streak. New hook `&wenv=<x>` (weaponEnv.js) scales the env intensity: 2× / 3×
+  (progress/tmp/c2r6/select-wenv-1-2-3.png) only lift the ax cheeks paler and barely touch the blades — the hue lock
+  re-tints and floors the reflection, so intensity is not the lever; shipped 1.0 kept. Next: a tighter, hotter soft box
+  in ENV_FRAG placed where the stand poses' bevels actually mirror (per weapon), or a tiny rim light on the chosen hand.
+- CLIPS: rel-probe-{gorrim,seraphine,brann}/clip.mp4 (75 f) — clipcheck 0 freeze / 0 flash / 0 blank; spikes only on the
+  hitstop/contact frames (gorrim f18–20, f45–46, f54–55, f65–67; seraphine f70–71; brann f47–48 — hit flashes).
+- PERF: perfbench --dev S1 combat gorrim, A/B cand (r6 values) vs base (`&mtint=0.85,0.5,0.5,0&menv=1&wenv=0` = r5
+  lock, no streak, no select env): ≈1650 Ti 7.28 vs 7.28 ms, ratio 0.995 [0.993, 1.002], 165 calls, 0 new programs
+  (perf-ab/summary.md). Select screen (select_hands_perf.mjs, 1920×1080 high): wenv on 9.07 / off 9.07 ≈1650 Ti ms, 77
+  calls, 59 programs both, texVis 297 vs 291 MB (the 256 px PMREM).
+- EVIDENCE (progress/shots/hero-weapons/c2r6/): rel-gorrim-12-angles-{1.5x,2x}.png, rel-gorrim-turn-2x.png (12-frame
+  game-cam turntable), rel-<hero>-{windup,swing,contact,follow}-{native,2x}.png + rel-<hero>-strip-2x.png (unflashed
+  wind-up / swing + contact + follow-through per hero), rel-seraphine-dusk-f{3,25,40}-2x.png, rel-select/shot.png,
+  rel-select-weapons-2x.png, rel-select-bothready/both_ready_b.png + rel-select-bothready-weapons-2x.png,
+  r5-vs-r6-2x.png, rel-probe-*/clip.mp4 + value_range.json, rel-anchors-*/anchors.json, perf-ab/, perf-select-wenv{0,1}/.
+- Machine: one Blender of mine at a time, ≤ 2 captures at a time; every capture / Blender / perfbench I started has
+  exited (checked with ps by PID); the two enemies-art-3 lineup captures alive at the end are not mine.

@@ -1,0 +1,31 @@
+Commit task (follow /home/knotz2/code/KnotzCopperAx/docs/notes/c2-briefs/committer.md exactly — the message file's trailer is used UNMODIFIED).
+Message file: docs/notes/c2-briefs/commit_c2_r13_finished.txt
+INCLUDE (git add -A -- these paths / globs only; quote the globs):
+  src/ui
+  src/render/weaponEnv.js
+  tools/value_range.mjs
+  blender/build_ui_throne.py
+  blender/ui_title_paint.py
+  public/assets/ui
+  'public/assets/models/weapon_*'
+  'public/assets/models/enemy_viper*'
+  'public/assets/models/enemy_marauder*'
+  'public/assets/models/enemy_thief*'
+  'public/assets/textures/gorrim_copperax_*'
+  'public/assets/textures/seraphine_dawn_*'
+  'public/assets/textures/seraphine_dusk_*'
+  'public/assets/textures/enemy_viper_*'
+  'public/assets/textures/enemy_marauder_*'
+  'public/assets/textures/enemy_thief_*'
+  blender/out/copperax_report.json blender/out/weapon_dawn_report.json blender/out/weapon_dusk_report.json
+  blender/out/viper_report.json blender/out/marauder_report.json blender/out/thief_report.json
+  docs/notes/ui-flow.md docs/notes/hero-weapons.md docs/notes/enemies-art-3.md docs/notes/enemies-art-1.md
+  progress/items/ui-flow.json progress/items/hero-weapons.json progress/items/enemies-art-3.json progress/items/enemies-art-1.json
+  progress/qa/board-c2/ui-flow-r13
+  docs/notes/board-c2-extras docs/notes/c2-briefs docs/notes/c2_tasks.json
+EXCLUDE: everything else — live builders are editing Seraphine (seraphine_albedo/normal/orm/hair_*, hero_seraphine.glb,
+blender/out/seraphine_report.json, progress/items/hero-seraphine.json), Varkhul / bosses (anything with "boss" or "varkhul"),
+crowd AI (src/ai, src/enemies, progress/items/enemies-ai.json), tools/lib, tools/doctor.mjs, tools/blender-run.mjs,
+tools/capture.mjs, src/render/characterLook.js, docs/CHANGELOG_SHARED.md and docs/notes/_coord-C2.md. Do NOT stage those.
+Check `git diff --cached --name-only` before committing: no path containing seraphine_albedo / seraphine_normal /
+seraphine_orm / seraphine_hair / hero_seraphine / boss / varkhul / characterLook / CHANGELOG / _coord may be staged.

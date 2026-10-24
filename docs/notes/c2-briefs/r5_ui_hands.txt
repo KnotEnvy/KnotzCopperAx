@@ -1,0 +1,31 @@
+You are a hands specialist on the Enemy Art team (Claude Opus 5.5, high) on KnotzCopperAx. Item: ui-flow (character-select
+skeletal hands ONLY), iter 14. Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance
+rules) and docs/notes/ui-flow.md (your "hands" sections r11-r13; builder blender/build_ui_hand_sculpt.py) and the r13 board
+verdicts progress/qa/board-c2/ui-flow-r13/seat-*.json + evidence (crops/hand_select_2x.png, crops/greyscale_value.png,
+flow/04_select_ready.png, blind/blind.png) first. Ref: docs/refs/c2/world/skeletal_hand_cupped.png (anatomy). Reference only.
+
+Board C2 r13 = ui-flow 7.33 FAIL (Sol 7.5 / Opus 7.33 / Muse 7.33). Your r13 palm is credited (the ribbed metacarpal deck and
+the carpal block replaced the cobble heap). The hands are still the largest gap for Opus AND Sol, and Muse's first secondary:
+  - the five fingers are chains of separate rounded "bone sausages" / ball-jointed bamboo with visible dark GAPS between the
+    phalanges and blunt widened ends that interrupt each arc ("disconnected bone posts");
+  - they rise straight up and arc into a near-closed RING behind/around the hero, so at 1600x900 each hand reads as a bone
+    hoop or cage, not a hand cupping a champion;
+  - the deck reads as a flat dark plate whose grooves look like a ramp;
+  - all three hands are identical uniform matte grey — no ivory warmth, no porosity or tint variation, no brazier bounce.
+Fixes, in order (same node / orientation / scale / PALM_Y contract; no select3d.js edit — lights/grade are UI's):
+  1. CONTINUOUS DIGITS: each finger one articulated digit — phalanges that meet at tight, slightly overlapping condyle
+     knuckles (convex head into a concave base), tapering toward the tip, no visible gap or bead at 1x; no blunt widened end
+     caps (rounded taper into the distal tuft).
+  2. POSE: fingers bend FORWARD toward the camera and out to the sides as a cupping hand (the hero visible between them),
+     not a closed ring behind the hero; a clearly opposing thumb on the camera side; let floor show between the separate
+     metacarpals at the heel.
+  3. MATERIAL: warm aged ivory with porosity and tint variation per bone (darker at joints and the deck, lighter on the
+     knuckle tops) so the orange braziers have something warm to pick up; vary the three hands (one older/darker, one with
+     more moss/soot) — keep the overall value BELOW the heroes (r13 bone L* p50 20.7 vs heroes 41.4; stay ≤ 0.6 of the
+     heroes). Coordinate with UI (Sonnet) on _coord-C2.md: they own boneGrade and the lights.
+Acceptance: in a greyscale copy of the both-READY select frame at full resolution, each hand's outline reads as a hand within
+one second (fingers + thumb distinguishable, no hoop); a 2x crop shows no gaps between phalanges.
+Slot-free previews first (bundled python, `--preview`), fast bakes via tools/blender-run.mjs, ONE release; ≤ 34k tris/hand,
+one watertight component, select perf ≈ r13 (9.06 ms ≈1650 Ti). Evidence: both-READY frame + greyscale, 2x hand crop (centre
+and one side), r13-vs-r14 panel, views from the select camera. Notes "## Wave C2 r14 — hands (Opus)". Do NOT change
+progress status (UI owns it). Do not commit. Kill every process you started. End with the json block.

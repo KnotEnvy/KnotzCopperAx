@@ -1,7 +1,7 @@
 {
   "asset": "weapon_dusk",
   "device": "CUDA",
-  "res": 512,
+  "res": 1024,
   "parts": {
     "blade_lo": 606,
     "hilt_lo": 1750
@@ -39,5 +39,5 @@
     "0.85": 9.9
   },
   "glb": "/home/knotz2/code/KnotzCopperAx/public/assets/models/weapon_dusk.glb",
-  "seconds": 13.120211362838745
+  "seconds": 49.94334149360657
 }

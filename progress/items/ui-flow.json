@@ -2,13 +2,14 @@
   "id": "ui-flow",
   "title": "UI + game flow screens",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 13,
-  "score": 7.5,
+  "score": 7.33,
   "verdict": "FAIL",
-  "gap": "Board C2 r12 (Sol 7.58 / Opus 7.5 / Muse 7.33; 7.42 -> 7.5): cool set, cobra hoods, ranking page credited. Hands: cobble palm + straight finger posts (ref itself was wrong -> new skeletal_hand_cupped ref); select heroes uniform fresnel halo = stickers; title relic flat cartoon, hood tiling, flat witchfire; ranking empty lower third",
-  "note": "r12: cool-lit select set (bone sat 0.44x floor, rim edges, contact pools, wall breakup), title cobras re-sculpted (broad hood + spectacle + bronze rim, socket eyes, gum ridges, tongue down) + bigger relic + soft volumetric witchfire, ranking in game voice + veil/dim wall-clock bug fixed",
+  "gap": "Board C2 r13 (Sol 7.5 / Opus 7.33 / Muse 7.33; 7.5 -> 7.33): select rim/shadow side, masonry, mounted relic, ranking + map credited; hands = disconnected bead fingers curled into a ring (hoop/cage), uniform grey; title cobra scales stamped + neon witchfire blobs; relic runes decal-like; banded god-ray sky; Brann flank",
+  "note": "r13: directional select rim+key (Gorrim edge 2.6x), masonry wall, mounted copper relic + soft flame layer + relief panel, ranking road strip + wax seal, READY plaques/cards off the centre palm; overlap 93/93, flow 51/51",
   "shots": [
+    "progress/shots/ui-flow/c2r13/select/both_ready_a.png",
     "progress/shots/ui-flow/c2r12/select/both_ready_a.png",
     "progress/shots/ui-flow/c2r11_hands/bothready/both_ready_a.png",
     "progress/shots/ui-flow/c2r11_hands/hand_select_2x.png",
@@ -100,8 +101,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r12 (Sol 7.58 / Opus 7.5 / Muse 7.33; 7.42 -> 7.5): cool set, cobra hoods, ranking page credited. Hands: cobble palm + straight finger posts (ref itself was wrong -> new skeletal_hand_cupped ref); select heroes uniform fresnel halo = stickers; title relic flat cartoon, hood tiling, flat witchfire; ranking empty lower third",
       "shot": "progress/shots/ui-flow/c2r12/select/both_ready_a.png"
+    },
+    {
+      "t": "2026-10-24T02:29:21.782Z",
+      "iter": 13,
+      "score": 7.33,
+      "verdict": "FAIL",
+      "gap": "Board C2 r13 (Sol 7.5 / Opus 7.33 / Muse 7.33; 7.5 -> 7.33): select rim/shadow side, masonry, mounted relic, ranking + map credited; hands = disconnected bead fingers curled into a ring (hoop/cage), uniform grey; title cobra scales stamped + neon witchfire blobs; relic runes decal-like; banded god-ray sky; Brann flank",
+      "shot": "progress/shots/ui-flow/c2r13/select/both_ready_a.png"
     }
   ],
   "created": "2026-09-24T12:09:13.233Z",
-  "updated": "2026-10-23T12:15:59.437Z"
+  "updated": "2026-10-24T02:29:21.782Z"
 }

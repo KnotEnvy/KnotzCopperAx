@@ -2,13 +2,14 @@
   "id": "enemies-art-3",
   "title": "Enemies art 3: Ogre Brute + Viper Maiden",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 6,
   "score": 6.83,
   "verdict": "FAIL",
   "gap": "Board C2 r5 (Muse 7.0 / Sol 6.83 / Fable 6.75; up from 6.67): hooded-jumpsuit read gone, bare arms + layered armour, value-separated tiers, lidded fierce faces, silver ogre face visible - credited. Gaps: the crown serpent reads as a thin pale loop/feather plume at 1x and the cobra hood is invisible in profile (serpent identity only from the spear) - need a thick rising serpent with a readable cobra head (12+ px, dark eye, lit rim) and a flared hood edge with depth beside the head from the side camera; stiff polearm-infantry walk (upright torso, fixed spear) - want hip/shoulder counter-rotation, compressed weight, spear follow-through; faces hard/masculine/assembled up close; dusk/captain capes rigid wedges; one shared idle for all four.",
-  "note": "C2 r1: Viper rebuilt to the v2 ref (no hood/suit): spade cobra hood + rising serpent crest, ponytail, bare arms, cuirass, fang belt, torn tabards, wrapped shins, sandals; lidded almond eyes + natural lips; greyscale tier ladder jade light/crimson mid/dusk dark; silver ogre unmasked, warm stone-grey + silver paint; all GLBs validate OK, viper skin 0/50 x4, S2 9.86 ms",
+  "note": "C2 r6 release: thick open-mouthed cobra crest on a cupped hood, viper's own fit of the CC0 head (younger face, lidded gold eyes, short kohl), cape spring chains, matte dark hood back; validate ALL OK x4, vipers 0 stretched in lineups, S2 combat 8.43 ms ~1650 Ti; known: jade/crimson crest still reads pale at 1x (inner face + rim seen from the game camera)",
   "shots": [
+    "progress/shots/enemies-art-3/c2r6/rel/ingame/stage2/lineup.png",
     "progress/shots/enemies-art-3/c2r1/final/ingame/stage2/lineup.png",
     "progress/shots/enemies-art-3/c1r4/ingame/stage2/lineup.png",
     "progress/shots/enemies-art-3/c1r3/final/ingame/stage2/lineup.png",
@@ -19,7 +20,9 @@
     "progress/shots/enemies-art-3/r2/ingame/lineup2.png",
     "progress/shots/enemies-art-3/critic-r1/m_ogre.png"
   ],
-  "clips": [],
+  "clips": [
+    "progress/shots/enemies-art-3/c2r6/rel/fight_s2/clip.mp4"
+  ],
   "history": [
     {
       "t": "2026-09-28T23:14:04.726Z",
@@ -55,5 +58,5 @@
     }
   ],
   "created": "2026-09-26T15:13:12.929Z",
-  "updated": "2026-10-23T11:59:12.898Z"
+  "updated": "2026-10-24T02:15:49.265Z"
 }
