@@ -40,6 +40,13 @@ briefs in `docs/notes/c2-briefs/` (`resume_r13_common.txt` + `r13_resume_*.txt`,
    `docs/notes/c2-briefs/committer.md`).
 4. Stop point for the owner's playtest: 1P + 2P full Chapter 1 playthroughs (0 softlocks / errors), perfbench, commit.
 
+## GitHub (owner rule 2026-10-24)
+`origin` = github.com/KnotEnvy/KnotzCopperAx, branch **`main`** = the game only: code, shipped assets, tools, Blender
+pipeline scripts, build config, core docs. No captures, clips, board evidence, reference screenshots/concept sheets,
+notes or logs. Local `master` keeps everything and is never pushed. Publish committed work with
+`node tools/publish-github.mjs` (dry run) → `--commit --push` (builds `main` from master with a private index; safe
+while builders run). The first publish went up in 5 chunks (`--chunks`).
+
 ## Team structure (owner-approved; reaffirmed 2026-10-24)
 | Area | Model · effort |
 |---|---|

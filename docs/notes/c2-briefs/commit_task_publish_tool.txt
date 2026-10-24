@@ -1,0 +1,4 @@
+Commit task (follow /home/knotz2/code/KnotzCopperAx/docs/notes/c2-briefs/committer.md exactly — the message file's trailer is used UNMODIFIED).
+Message file: docs/notes/c2-briefs/commit_c2_publish_tool.txt
+INCLUDE: the whole working tree (`git add -A -- .`). EXCLUDE: nothing (no agents are running).
+Expected: 4 paths (tools/publish-github.mjs, docs/RESUME.md, and these two commit files). Normal sanity checks apply.

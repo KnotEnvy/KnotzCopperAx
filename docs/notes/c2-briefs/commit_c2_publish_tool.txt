@@ -1,0 +1,8 @@
+tools: publish-github.mjs — push only the game (code, assets, tools, docs) to GitHub main
+
+Owner rule (2026-10-24): GitHub gets game files and supporting tools only — no captures, clips, board evidence,
+reference screenshots, concept sheets, notes or logs. The script builds `main` from a committed ref with a private git
+index (never touches the working tree), commits only when the shipped tree changed, and can push the first publish in
+chunks so every push stays small. Local `master` keeps the full history. docs/RESUME.md documents it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
