@@ -464,3 +464,8 @@
 - 2026-10-23 C2 r7 fire/hitfx: additive src/render/characterLook.js kContactPoint/kContactFill/kContactWhite per-material uniforms + contactFill/updateContactFills; existing weapon metal blocks preserved. Warm torso/weapon-arm local fill, heavy two-frame white rim; same shader variant warmed at load. src/vfx/Debris.js adds metal kind4, thin incandescent splinters in existing instanced program; stone branch unchanged. Coordination posted before edit.
 - [2026-10-23 C2 r6, addendum] hero-weapons: the same `characterLook.js` lock block also adds a POLISHED KEY STREAK for materials with kMetalEnv < 1 (the IBL energy taken away is handed to a soft lobe, exponent 16→5 by roughness, where the reflection vector meets the actor key; 0 for every material at the default kMetalEnv = 1). No new uniform, same program.
 
+
+## 2026-10-24 — Orchestrator: memory gate + Blender cap after the 2026-10-23 overload
+- `tools/lib/platform.mjs`: `memAvailableMB()` (MemAvailable; `KCA_FAKE_MEMAVAIL_MB` for tests).
+- `tools/blender-run.mjs`: slots default 3, hard cap 3 (owner rule); a new build waits while free memory < `KCA_BLENDER_MIN_FREE_MB` (14000).
+- `tools/capture.mjs`: a capture waits while free memory < `KCA_CAPTURE_MIN_FREE_MB` (3000).

@@ -1,0 +1,32 @@
+You are the Performance & Platform team (Claude Opus 5.5, xhigh) on KnotzCopperAx. Item: perf-1650 (platform/tools), C2 r13.
+Read first: docs/notes/_wave-C2.md (updated resource rules), docs/notes/c2-briefs/resume_r13_common.txt ("what happened"),
+docs/PERF.md §0, docs/notes/perf-1650.md (latest section), tools/lib/locks.mjs, tools/lib/platform.mjs,
+tools/blender-run.mjs, tools/capture.mjs, tools/lib/browser.mjs, tools/doctor.mjs.
+
+Why: on 23 Oct the machine (31 GB RAM, 8 GB swap, 20 threads) fell over. Two enemy release bakes grew to 12 + 9 GB while up
+to 6 capture browsers ran; swap filled, load reached 60-98, `node -e 1` took 97 s, one Cycles EMIT bake took 4 h instead of
+~1 min, and most builder agents lost their API connection (ECONNRESET). Waiting wrappers also burned 30-55 % CPU each while
+polling (load ~60 from waiters alone). The owner's rules now: never more than 3 Blenders; close every instance; share the
+one dev server. The orchestrator already landed an INTERIM gate (see CHANGELOG_SHARED 2026-10-24): `memAvailableMB()` in
+platform.mjs; blender-run waits while MemAvailable < KCA_BLENDER_MIN_FREE_MB (14000) and caps slots at 3; capture waits
+while MemAvailable < KCA_CAPTURE_MIN_FREE_MB (3000). Builders are running against these tools while you work.
+
+Goals, in order (keep every change backwards compatible — same CLI, same lock files; test before you save, because every
+new capture/Blender launch loads your file immediately: write to a temp copy, `node --check`, and dry-run it first):
+  1. Review and harden the interim gate (thresholds sane for this box? swap use as an extra signal? a capture slot whose
+     browser is starting shouldn't let 6 browsers start in the same second — stagger slot grants so memory is re-read
+     after each launch). Keep the defaults conservative.
+  2. Make waiting cheap: find why each waiting wrapper burned 30-55 % CPU under load (pgrep every 5 s? lock-dir scans?
+     heartbeat writes?) and fix it (back-off to ~15 s, check lock files before spawning pgrep, etc.). Measure before/after
+     with 6 fake waiters (KCA_FAKE_MEMAVAIL_MB makes them wait).
+  3. Blender watchdog in blender-run: every 60 s append one line to the --log file (child RSS, MemAvailable, swap used);
+     if the child's log output hasn't grown for 45 min, write a loud STALL line (do NOT kill it); `--status` shows RSS,
+     runtime and minutes since the last log line for each held slot.
+  4. doctor.mjs: show memory + swap; list live wrappers whose Blender log is silent > 45 min; `--cleanup` unchanged (never
+     kills a live wrapper).
+  5. If time remains: the open platform follow-ups in docs/notes/c2_tasks.json "followups" — capture browsers falling back
+     to SwiftShader under load (tools/lib/browser.mjs GPU launch under contention) and the 30 'useProgram: program not
+     valid' WebGL warnings in the Gorrim stage-1 run. Diagnose; fix only if small and safe; otherwise write it up.
+Log every change in docs/CHANGELOG_SHARED.md, update docs/ARCHITECTURE.md §0 rule 5 / docs/PERF.md if a rule changes,
+write "## Wave C2 r13 (platform)" in docs/notes/perf-1650.md. Kill only processes you start. Do not commit.
+End with the single fenced json block the shared brief asks for (id "perf-1650").

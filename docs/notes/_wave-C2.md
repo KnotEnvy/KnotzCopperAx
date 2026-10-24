@@ -21,8 +21,9 @@ steps), its progress file `progress/items/<item>.json`, and the coordination boa
   machine-wide slots; queueing is normal. Read the printed `gpu` (must be the RTX 5070, never SwiftShader) and
   `pageErrors`/`consoleErrors`. Prefer `--sheet` over many single frames.
 - **Blender:** ONLY via `node tools/blender-run.mjs [--log f] [--what label] [--owner <item>] -- -b --factory-startup -P
-  blender/<script>.py -- <args>`. 2 machine-wide slots shared by three art teams — queueing is expected. Fast/preview modes
+  blender/<script>.py -- <args>`. 3 machine-wide slots (owner hard cap: never more than 3 Blenders); a build also waits until 14 GB of memory is free — queueing is expected. Fast/preview modes
   while iterating; ONE release build at the end. Only teams whose brief says Blender may use it.
+- **Memory (2026-10-24, after the 23 Oct overload):** two release bakes (12 + 9 GB) plus captures filled swap, load hit ~90, bakes took 4 h and most agents lost their API connection. The wrappers now wait for free memory (Blender 14 GB, capture 3 GB). Never bypass them, never run Blender/Chromium directly, and close every browser, Blender, watcher or monitor you start as soon as you have its output. Use the ONE shared dev server (:5190) and the shared Xvfb display — never start your own server or display (perf A/B builds go to public/_bench and are opened through :5190).
 - **Processes:** kill every process YOU start (by PID) when done. Never `pkill`/`killall` anything; never kill processes
   you didn't start. `node tools/doctor.mjs --cleanup` is the only safe way to clear orphans/stale locks.
 - **Git: hands off.** Never run `git checkout -- <file>`, `git restore`, `git stash`, `git reset --hard`, `git clean` or any

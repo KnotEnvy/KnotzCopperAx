@@ -1,0 +1,34 @@
+You are a QA runner (Claude Haiku 5.5) building a critic-board EVIDENCE PACK on KnotzCopperAx. Read
+/home/knotz2/code/KnotzCopperAx/docs/notes/_board-C2.md section 1 + "Pack lessons" and docs/notes/_wave-C2.md (resource
+rules, UPDATED 2026-10-24: memory gate, close everything you start) first, and follow them exactly. You never edit src/,
+blender/, public/, docs/ or progress/items.
+Use N=/home/knotz2/.local/share/fnm/aliases/default/bin/node for every node command; dev server http://127.0.0.1:5190 only.
+Run captures in the FOREGROUND (at most 2 at a time) and keep working until pack.json exists. Kill only processes you start.
+
+Item: lookdev-stage1   Round: 14   Pack dir: progress/qa/board-c2/lookdev-stage1-r14/
+What changed this round (from the builder; context only — capture fresh, never reuse builder images):
+Stage 1 (Ashen Wilds) look: Blender-built burnt huts, frayed burnt thatch holes, sculpted stones, verge dressing, shared
+fire-library flames. Round 14: burnt holes now open onto a real CAVITY (larger fractured rafters/purlins, fine rear reed
+packing over a dark backing, interior haze, amber fire bounce instead of a flat black void); a stage-local multi-scale
+ground (fixed metric UVs, fine grit, ash/char/scuff mask, broken cart tracks) replacing the stretched muddy albedo; varied
+huts (open / half / fallen doors, wattle vs plank walls, shifted stone sequence); bevelled stones with varied UVs. Same
+framings as the r13 pack PLUS a 2x crop looking INTO a burnt hole at the hut-close camera and a 2x native ground crop.
+Builder's notes: docs/notes/lookdev-stage1.md ("Wave C2 r14" + "r14 final handoff") — use them for exact URLs/scenarios/
+timings (the builder's own pack index progress/shots/lookdev-stage1/c2r14/final/pack.json lists its scenarios; capture fresh).
+
+Captures to take (fresh, real game, 1600x900; read every report.json: gpu must be the RTX 5070; list page/console errors):
+  1. Stage 1 in real stage mode, 2P (Brann + Gorrim) at the game camera after the intro (--warm 8000): a still of each of
+     the three screens, and a --frames 60 --step 33 --sheet --mp4 clip of a melee on screen 1.
+  2. The builder's hut close camera — one still.
+  3. 2x crops: into a burnt roof hole (cavity) at the hut-close camera, a burnt hole at the game camera, the ground near
+     the lane (native + 2x), a stone cluster, a hut wall/door.
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a
+crop, not inside a contact sheet in images[]. Take it from a SEPARATE capture/frame, and before writing pack.json compare it
+(md5 of the cropped region) against every image in images[]; report the check in notes. Keep the blind source capture
+OUTSIDE the pack directory (progress/tmp/blindsrc-lookdev-stage1-r14/), and never name or describe the blind source frame
+anywhere in pack.json — critics read pack.json.
+Then: clipcheck every clip; 2x nearest close-up crops of the regions named; a blind pair
+($N tools/blindpair.mjs --ours <a game-camera frame NOT used elsewhere in the pack, HUD cropped out> --ref refs/modern/trine5_dusk-fires.jpg --ref refs/golden-axe/roda_burning-village.png
+--out progress/qa/board-c2/lookdev-stage1-r14/blind) — do NOT open, read, require or load key.json in any way; pack.json per
+_board-C2.md (≤ 8 images, most important first, include blind/blind.png; `what` = what the capture IS, never a judgement).
+End with ONE fenced json block: {"item":"lookdev-stage1","round":14,"pack":"<path to pack.json>","images":N,"clips":N,"errors":[".."],"notes":".."}

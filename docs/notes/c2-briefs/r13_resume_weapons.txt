@@ -1,0 +1,15 @@
+You are the Heroes & Animation team (Claude Fable 5.1, high) on KnotzCopperAx. Item: hero-weapons, iter 6 — RESUME.
+Read first: docs/notes/c2-briefs/resume_r13_common.txt (what happened + updated rules), then your original brief
+docs/notes/c2-briefs/r6_heroes_weapons.txt, then docs/notes/hero-weapons.md "Wave C2 r6 (iter 6)".
+
+Where it stopped: the engine value-range controls (kMetalEnv + polished key streak + contrast in characterLook.js, your
+lock block; per-weapon tables in anim/retarget.js), the select-screen weapon reflection env (src/render/weaponEnv.js +
+3 additive lines in select3d.js) and the Copper Ax / Dawn / Dusk FAST bakes are in the tree. Release bakes and the whole
+evidence pass were still pending. Note the VFX team added a separate contact-fill block in characterLook.js — keep it.
+To do:
+  1. ONE release bake per changed weapon (Copper Ax, Dawn/Dusk; Grudgebrand unchanged), validate, anchors unchanged.
+  2. Evidence: tools/value_range.mjs on the probe frames (3-value verdict per weapon), 12-angle Gorrim axe strip at the
+     game camera, unflashed wind-up / follow-through frames for every hero, select both-ready 2x weapon crops, turntable,
+     clip + clipcheck, perf A/B (S1 combat; select screen).
+  3. Notes, coordination line, progress → critic, json.
+Kill processes by PID only — last round a kill pattern matched your own shell.

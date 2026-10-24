@@ -1,0 +1,30 @@
+RESUME after the 2026-10-23 machine overload (applies to every resumed builder this round)
+
+What happened: on 23 Oct two enemy release bakes (12 + 9 GB) plus up to 6 capture browsers filled memory and swap; load
+reached ~90, one texture bake took 4 h, and most builder agents lost their API connection (ECONNRESET) or were
+interrupted. The machine has since been RESTARTED, so NO process from before is alive: no Blender, no capture, no
+monitor, no wait loop. Do not wait for any old PID or monitor. The dev server is up again on http://127.0.0.1:5190.
+
+Your predecessor's partial work is committed (commit 129f918, "C2: work-in-progress checkpoint after the machine
+overload") and is in the working tree. Before doing anything:
+  1. Read docs/notes/_wave-C2.md again. Its resource rules were UPDATED: the wrappers now wait for free memory (Blender
+     needs 14 GB free, a capture 3 GB), Blender is capped at 3 machine-wide, and you must close every browser, Blender,
+     watcher or monitor you start as soon as you have its output. Share the ONE dev server (:5190) and the shared Xvfb
+     display. Never start your own server/display; never run Blender or Chromium directly.
+  2. Read your original brief (named in your item brief) — it still applies in full.
+  3. Read your notes file's latest section and `git -C /home/knotz2/code/KnotzCopperAx diff 7241e41 129f918 --stat` (your
+     predecessor's round-13 edits) + `git status --short` for your owned files (never run git checkout/restore/stash/reset/clean).
+  4. Continue from where it stopped (your item brief says where). Do not redo finished, verified steps.
+
+Machine etiquette this round (12 agents share the box):
+- Run at most 2 captures of your own at the same time (the AI team may use 3). Prefer one --sheet capture over many stills.
+- ONE Blender job of your own at a time; fast/preview while iterating, ONE release at the end. If your queued wrapper
+  prints "waiting for memory", that is the gate working — wait, don't bypass it.
+- A Blender log that hasn't grown in 45 minutes means trouble: post it on docs/notes/_coord-C2.md with the PID and stop
+  only your own job.
+- When you finish, run `ps -o pid,etime,args -u knotz2 | grep -E "capture|blender|chrom|perfbench"` and stop anything
+  of yours that is still alive.
+
+Finish: complete your notes section ("## Wave C2 rN"), the coordination line, `node tools/progress.mjs --item <id>
+--status critic --iter N --note "..." --shot ...`, and end with the single fenced json block the shared brief asks for.
+Do not commit.

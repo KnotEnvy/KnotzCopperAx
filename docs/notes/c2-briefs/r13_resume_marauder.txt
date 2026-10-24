@@ -1,0 +1,20 @@
+You are Enemy Art agent B (Claude Opus 5.5, high) on KnotzCopperAx. Item: enemies-art-1 (marauders + pot thieves), iter 8 — RESUME.
+Read first: docs/notes/c2-briefs/resume_r13_common.txt (what happened + updated rules), then your original brief
+docs/notes/c2-briefs/r3_enemy_marauder.txt, then docs/notes/enemies-art-1.md "Wave C2 r8".
+
+Where it stopped: all r8 source changes are in (gunmetal iron, lit faces, thief teeth rows, fur mantle, rust harness).
+The RELEASE builds finished but were never checked or promoted — the game still ships the r7 GLBs (public/ 04:22, 23 Oct).
+  - Marauders: progress/tmp/marauder_c2r8_rel/ — straw from the first release run (finished 09:17 local; that run then
+    spent 4 h on a memory-starved body bake), rust/violet/iron from the rerun `--tiers rust,violet,iron` (exit 0, 16:25).
+    Logs blender/out/marauder_c2r8_rel.log, marauder_c2r8_rel2.log; reports marauder_report*.json in that folder.
+  - Thieves: progress/tmp/thief_c2r8_rel/ (08:56-09:01 — check whether that run had the NEW teeth or the old ones: the
+    notes say the release was queued right after ckpt 1) and progress/tmp/thief_c2r8_rel2/ (blue from the rerun, green
+    from `--variants green`, 16:07). Logs blender/out/thief_c2r8_rel{,2,3}.log.
+To do:
+  1. For each tier/variant decide which output matches the FINAL r8 source (compare log start times with the mtimes of
+     blender/build_enemy_marauder.py / build_enemy_thief.py and the notes' checkpoints). Rebuild ONLY what is stale
+     (one Blender job at a time; tier/variant flags keep it small).
+  2. validate-glb (ALL OK), stretch QA, your viewer/slot-free checks, then promote the matching GLBs + textures + reports.
+  3. In-game evidence: stage-1/2 lineups of every tier + both thieves at the game camera, 2x face crops, greyscale value
+     ladder (straw vs rust must separate), iron close-up (no chrome-foil mottle), perfbench --stages 1,2 --phases combat.
+  4. Notes, coordination line, progress → critic, json. The per-tier idle request to Animation stays on the coord board.

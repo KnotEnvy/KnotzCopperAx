@@ -1,0 +1,20 @@
+You are the Combat, AI & Bosses team (Claude Opus 5.5, high — Gemini Argon is out of quota) on KnotzCopperAx.
+Item: bosses, iter 13 (code) — RESUME.
+Read first: docs/notes/c2-briefs/resume_r13_common.txt (what happened + updated rules), then your original brief
+docs/notes/c2-briefs/r3_bosses.txt, then docs/notes/bosses.md "Wave C2 r13" (Checkpoint A) and the Varkhul contract
+lines on docs/notes/_coord-C2.md.
+
+Where it stopped: Checkpoint A — all code is in with A/B switches: Varkhul carry pose + ball carry + new-asset auto-fit,
+stage-4 intro (quiet storm, shaded emergence, one strike, card at t46, flail spin), witchfire rebuilt on the public
+FirePool API + flickering green light in the last pop-light slot, captain shield_plant entrance, card clearance
+(_camera.js cardClear), stage-3 framing. The carry probe and stage-4 intro v2 had just finished when the connection
+dropped; the remaining verification never ran. r12 copies: tmp/bosses13/*.r12.js.
+To do:
+  1. Verify everything except the new Varkhul GLB now: boss_intro_full probe on all five bosses (cardFullTicks,
+     bandCover*), stage-4 intro clip + clipcheck (0 flash/spike target), witchfire stills at contact, captains' entrance
+     sheet, stage-3 framing still (eagle vs rider), stage-1 card cover; 0 page/console errors; perfbench on boss phases.
+  2. Enemy Art C is rebuilding Varkhul in parallel and will post on _coord-C2.md when the release GLB is in
+     public/assets/models. Check the board every ~10 min. When it lands: Varkhul lineup next to Gorrim, carry probe,
+     stage-4 intro clip on the new asset, hurtbox/radius fit. If it hasn't landed 2 h after you finish step 1, write up
+     everything else, note the Varkhul part as pending, and finish.
+  3. Notes, coordination line, progress → critic, json.

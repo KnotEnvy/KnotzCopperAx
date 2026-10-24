@@ -49,6 +49,19 @@ export function blenderExe() {
 }
 
 /** PIDs of every running Blender on this machine (ours or not). */
+/**
+ * Free memory (MemAvailable, MB) on Linux/WSL; Infinity where /proc/meminfo is missing. KCA_FAKE_MEMAVAIL_MB overrides
+ * it for testing. Used by blender-run and capture to wait instead of starting a job that would push the machine into
+ * swap (2026-10-23: two release bakes at 12 + 9 GB filled swap, load ~90, agents lost their connections).
+ */
+export function memAvailableMB() {
+  if (process.env.KCA_FAKE_MEMAVAIL_MB) return Number(process.env.KCA_FAKE_MEMAVAIL_MB);
+  try {
+    const m = /MemAvailable:\s+(\d+)\s*kB/.exec(fs.readFileSync('/proc/meminfo', 'utf8'));
+    return m ? Number(m[1]) / 1024 : Infinity;
+  } catch { return Infinity; }
+}
+
 export function runningBlenders() {
   try {
     if (IS_WIN) {

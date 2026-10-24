@@ -1,0 +1,19 @@
+You are the Heroes & Animation team (Claude Fable 5.1, high) on KnotzCopperAx. Item: hero-seraphine, iter 10 — RESUME.
+Read first: docs/notes/c2-briefs/resume_r13_common.txt (what happened + updated rules), then your original brief
+docs/notes/c2-briefs/r3_heroes_seraphine.txt, then docs/notes/hero-seraphine.md "Wave C2 r3 (iter 10)".
+
+Where it stopped: hair CARDS over a dark under-mass (blender/seraphine_hair_cards.py), sun-disc circlet and the face
+fixes are in. Fast build #2 showed pale "paper flake" cards (specular at grazing angles); the fixes were then written
+(atlas roughness 0.90-0.98, KHR_materials_specular 0.12 via patch_glb, torn strip edges, A' shingle, hairline wisps
+above the band, lid_drop 2.8 mm, --hair-tris 3300) but NOT yet verified in a build. The ONE release queued 100+ min
+behind the enemy releases and never ran. public/assets/models/hero_seraphine.glb in the tree may be a fast build —
+check it against your notes; the release replaces it.
+To do:
+  1. One fast build to confirm the specular fix in the LIVE game (stage 1 game camera + close, select screen): no pale
+     flakes, the sun disc visible, closed lips. Iterate slot-free where you can.
+  2. ONE release (≤ 30000 tris incl. cards; validate ALL OK).
+  3. Evidence: stage-1 game camera, select both-ready crop, close/drama camera, 2x hair crops front/side/back, hair
+     r9-vs-r10 panel, motion clip (hair cards must not pop/flicker; clipcheck), perf A/B vs the r9 baseline in your notes
+     (S1 combat ≈1650 Ti 6.03 ms; the second skinned mesh + alpha-tested shadow clone must stay cheap).
+  4. Notes, coordination line, progress → critic, json.
+Hands off hero_seraphine.js clip edits beyond your brief; the weapons builder (also Fable) works on her blades in parallel.

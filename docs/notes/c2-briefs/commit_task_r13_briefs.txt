@@ -1,0 +1,4 @@
+Commit task (follow /home/knotz2/code/KnotzCopperAx/docs/notes/c2-briefs/committer.md exactly — the message file's trailer is used UNMODIFIED).
+Message file: docs/notes/c2-briefs/commit_c2_r13_briefs.txt
+INCLUDE: the whole working tree (`git add -A -- .`). EXCLUDE: nothing (no agents are running).
+Expected: about 20 paths (tools/*.mjs, docs/*.md, docs/notes/*, docs/notes/c2-briefs/*). Normal sanity checks apply.

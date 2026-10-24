@@ -11,19 +11,7 @@
   "policy": "user 2026-10-22: use Sol 6.1 low imagegen for model reference images when it helps scores; reference only, never shipped",
   "pilot": "ok: image_gen__imagegen, 1312x1199, ~1 min; pilot drew a male viper -> _rejected (DESIGN says Viper Maiden)"
  },
- "running": {
-  "c2-r2-viper": "Opus high enemies-art-3 i6",
-  "c2-r3-seraphine": "Fable high hero-seraphine i10 (alpha hair cards, new approach)",
-  "c2-r3-marauder": "Opus high enemies-art-1 i8",
-  "c2-r4-ui": "Sonnet high ui-flow i13",
-  "c2-r2-ai": "Opus high enemies-ai i12",
-  "c2-r6-stage1": "Astra high lookdev-stage1 i14",
-  "c2-r6-weapons": "Fable high hero-weapons i6 (copper value range, select specular, Dusk steel)",
-  "c2-r7-fire-hitfx": "Sol xhigh vfx-hitfx i13 (authored directional frames, NEW APPROACH) + fire i7",
-  "c2-r3-boss-assets": "Opus high Enemy Art C: Varkhul rebuild to ref",
-  "c2-r3-bosses": "Opus high bosses i13 (intros, witchfire, captain beat, framing)",
-  "c2-pack-magic-vfx-r12": "pack runner (Luna)"
- },
+ "running": {},
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
   "c2-refs-heroes-1": "APPROVED all 5. seraphine_head = strongest target (clean heroic face, big braid clumps, circlet, ochre stripe); seraphine_full good outfit read but boots have heels -> builders use flat wrapped boots; brann_head + gorrim_head on-model; hero_weapons great chunky read but Grudgebrand grip too short for a two-hander -> keep our 2-hand grip length",
@@ -162,7 +150,10 @@
   "board-bosses-r12": "7.17 FAIL (sol 7.42 / fable 7.17 / muse 6.67), up from 6.75: Varkhul slim (ref not followed), s4 card 8 ticks + pop, witchfire glint, captain no entrance, s3 framing -> r13 split",
   "c2-commit-bosses12": "COMMITTED 7241e41 (14 files) bosses r12 + weapons r5 boards + briefs",
   "c2-r4-ui-hands": "DONE r13 hands: root cause = ~10 deg select camera flattens the palm; curved metacarpal deck (75 px vs 20), compact carpals, tapered curling fingers, thumb apart; 34k tris, 0 cost. Orchestrator look: reads as a skeletal hand. Coord note to UI: card/READY stamp off palm, trim chosen-hand spot. Board waits for c2-r4-ui.",
-  "c2-r5-earth": "DONE i12 sculpted basalt chunks, full-shaft magma channels, boss clearance, cooling collapse, dust, articulated fist; hold 6.96 ms OD 2.42. Orchestrator look: channels climb full height (read a bit like zigzag neon), columns stacked chunks -> pack"
+  "c2-r5-earth": "DONE i12 sculpted basalt chunks, full-shaft magma channels, boss clearance, cooling collapse, dust, articulated fist; hold 6.96 ms OD 2.42. Orchestrator look: channels climb full height (read a bit like zigzag neon), columns stacked chunks -> pack",
+  "c2-overload-2026-10-23": "Machine overload ~13:00-20:00 UTC 23 Oct: marauder+thief r8 release bakes 12+9 GB, swap full, load 60-98; body EMIT bake 4 h; Claude builders died with ECONNRESET (UI, bosses, seraphine, weapons), viper/varkhul cancelled, AI/marauder/fire-hitfx/earth-pack interrupted; machine restarted ~00:10 UTC 24 Oct. Stage1 r14 + ui-hands r13 + earth r12 finished before it. Previously running: {\"c2-r2-viper\":\"Opus high enemies-art-3 i6\",\"c2-r3-seraphine\":\"Fable high hero-seraphine i10 (alpha hair cards, new approach)\",\"c2-r3-marauder\":\"Opus high enemies-art-1 i8\",\"c2-r4-ui\":\"Sonnet high ui-flow i13\",\"c2-r2-ai\":\"Opus high enemies-ai i12\",\"c2-r6-stage1\":\"Astra high lookdev-stage1 i14\",\"c2-r6-weapons\":\"Fable high hero-weapons i6 (copper value range, select specular, Dusk steel)\",\"c2-r7-fire-hitfx\":\"Sol xhigh vfx-hitfx i13 (authored directional frames, NEW APPROACH) + fire i7\",\"c2-r3-boss-assets\":\"Opus high Enemy Art C: Varkhul rebuild to ref\",\"c2-r3-bosses\":\"Opus high bosses i13 (intros, witchfire, captain beat, framing)\",\"c2-pack-magic-vfx-r12\":\"pack runner (Luna)\"}",
+  "c2-commit-crash-checkpoint": "COMMITTED 129f918 (143 files) WIP checkpoint of every builder (new orchestrator thread 2026-10-24)",
+  "c2-memory-gate": "Orchestrator interim fix 2026-10-24: blender-run waits for 14 GB free + hard cap 3 Blenders (owner rule); capture waits for 3 GB free; _wave-C2 rules updated (close everything, share :5190). Thorough version -> perf r13 platform brief."
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached; harness background jobs die at 30 min)",
@@ -179,7 +170,7 @@
   "Sonnet-built": "opus/sol/muse"
  },
  "user_decisions": [
-  "2026-10-22 stage numbering: 1-5 everywhere (HUD, map, tally, ranking); camps named not numbered; DESIGN \u00a710 updated. TODO: UI applies it after c2-r1-ui returns (map/tally still show 1-9).",
+  "2026-10-22 stage numbering: 1-5 everywhere (HUD, map, tally, ranking); camps named not numbered; DESIGN §10 updated. TODO: UI applies it after c2-r1-ui returns (map/tally still show 1-9).",
   "camp 1P wall kept (user did not object)"
  ],
  "policy": [
@@ -199,5 +190,24 @@
  ],
  "user_flags": [
   "Seraphine r9 uses a CC0 Blender Foundation Human Base Mesh (downloaded, provenance in docs/ASSET_SOURCES.md) - first third-party asset in the pipeline; tell the user"
- ]
+ ],
+ "resume_round": {
+  "status": "BRIEFS READY, NOT LAUNCHED (owner: push/merge/clean up first, then wait for instructions)",
+  "common": "docs/notes/c2-briefs/resume_r13_common.txt",
+  "tasks": {
+   "c2-r13-perf-platform": "Opus 5.5 xhigh — docs/notes/c2-briefs/r13_perf_platform.txt",
+   "c2-r13-fire-hitfx": "GPT-6.1 Sol high (codex full-access) — r13_resume_fire_hitfx.txt",
+   "c2-r13-marauder": "Opus 5.5 high (Enemy Art B) — r13_resume_marauder.txt",
+   "c2-r13-viper": "Opus 5.5 high (Enemy Art A) — r13_resume_viper.txt",
+   "c2-r13-varkhul": "Opus 5.5 high (Enemy Art C) — r13_resume_varkhul.txt",
+   "c2-r13-bosses": "Opus 5.5 high (Combat; Argon out of quota until ~25 Oct 03:00 UTC) — r13_resume_bosses.txt",
+   "c2-r13-ai": "Opus 5.5 high (Combat) — r13_resume_ai.txt",
+   "c2-r13-seraphine": "Fable 5.1 high — r13_resume_seraphine.txt",
+   "c2-r13-weapons": "Fable 5.1 high — r13_resume_weapons.txt",
+   "c2-r13-ui": "Sonnet 5.5 high — r13_resume_ui.txt",
+   "c2-pack-lookdev-stage1-r14": "Haiku 5.5 medium — pack_lookdev-stage1_r14.txt",
+   "c2-pack-magic-vfx-r12": "Haiku 5.5 medium — pack_magic-vfx_r12_resume.txt"
+  },
+  "after": "each finished item -> orchestrator look -> pack (Haiku) -> 3-seat board -> commit; then 1P+2P playthrough gate + perfbench -> owner playtest stop point; prune-progress only after the round (it deletes progress/tmp outputs builders need)"
+ }
 }

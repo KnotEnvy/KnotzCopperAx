@@ -1,0 +1,11 @@
+RESUME of an interrupted pack (Claude Haiku 5.5 QA runner). Your brief is docs/notes/c2-briefs/pack_magic-vfx_r12.txt —
+read it and follow it in full (ignore its first line naming another model; you are the runner now). Also read
+docs/notes/c2-briefs/resume_r13_common.txt "What happened" + the updated rules in docs/notes/_wave-C2.md (memory gate, at
+most 2 captures of your own at a time, close everything you start).
+
+The previous runner (23 Oct) was interrupted by the machine overload. Its partial attempt is in
+progress/qa/board-c2/magic-vfx-r12/ (blind/ with blind.png + key.json, stage1-1p and two retries with failed.png, a
+stage1-2p sheet). It is unclear which frame its blind tile came from, so do NOT reuse any of it: first MOVE the whole
+partial folder to progress/tmp/pack-magic-vfx-r12-partial/ (mv, not delete; never open key.json), then build the pack
+fresh in progress/qa/board-c2/magic-vfx-r12/. The earth-magic code has not changed since the builder finished.
+End with the json block the pack brief asks for.

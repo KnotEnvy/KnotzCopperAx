@@ -35,7 +35,7 @@
 // and printed to stdout — ALWAYS read them.
 
 import { launchBrowser, gpuRenderer, isSoftwareRenderer } from './lib/browser.mjs';
-import { KCA_HOST } from './lib/platform.mjs';
+import { KCA_HOST, memAvailableMB } from './lib/platform.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -75,7 +75,21 @@ const t0 = Date.now();
 const { acquire, claimPriority } = await import('./lib/locks.mjs');
 // KCA_EXCLUSIVE=1 (perf-1650): claim priority first so other captures leave the free slots to this run (see lib/locks.mjs)
 if (process.env.KCA_EXCLUSIVE === '1') await claimPriority('capture', { info: { what: 'exclusive ' + url.slice(0, 100), owner: 'perf-1650' } });
-const releaseSlot = await acquire('capture', { slots: Number(process.env.KCA_CAPTURE_SLOTS || 6), info: { what: url.slice(0, 120) } });
+// Also wait while free memory is low (a capture browser needs ~1.5-2.5 GB; KCA_CAPTURE_MIN_FREE_MB overrides).
+const CAPTURE_MIN_FREE_MB = Number(process.env.KCA_CAPTURE_MIN_FREE_MB || 3000);
+let memWaitLogged = 0;
+const releaseSlot = await acquire('capture', {
+  slots: Number(process.env.KCA_CAPTURE_SLOTS || 6), info: { what: url.slice(0, 120) },
+  extraBusy: async () => {
+    const free = memAvailableMB();
+    if (free >= CAPTURE_MIN_FREE_MB) return false;
+    if (!memWaitLogged || Date.now() - memWaitLogged > 60000) {
+      memWaitLogged = Date.now();
+      console.error(`[capture] waiting for memory: ${Math.round(free)} MB free, need ${CAPTURE_MIN_FREE_MB} MB (KCA_CAPTURE_MIN_FREE_MB)`);
+    }
+    return true;
+  },
+});
 const browser = await launchBrowser({
   tool: 'capture',
   args: ['--autoplay-policy=no-user-gesture-required',

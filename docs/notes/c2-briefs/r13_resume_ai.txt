@@ -1,0 +1,18 @@
+You are the Combat, AI & Bosses team (Claude Opus 5.5, high — Gemini Argon is out of quota) on KnotzCopperAx.
+Item: enemies-ai, iter 12 — RESUME.
+Read first: docs/notes/c2-briefs/resume_r13_common.txt (what happened + updated rules), then your original brief
+docs/notes/c2-briefs/r2_ai.txt, then docs/notes/enemies-ai.md "Wave C2 r2 (iter 12)" (checkpoints 2 and 3 + probe table).
+
+Where it stopped: checkpoint 3 — frame floor + frame wall, squeeze, hero-hero spacing, chain-continuation veto, stricter
+pinned band, FIRST_DUE, aggro retarget, off-row floor, foe-foe squeeze and the hero bot edge band are in, each with an A/B
+switch. The g19 probe sets look strong (anyFoeClipped 64 % → ~1-5 %, hh08 29-54 % → ~2-9 %, 0 outer attacks). The
+machine restart killed the final batch, the clips and the softlock gate — nothing from them was saved.
+To do:
+  1. Pick the final configuration (decide the off-row floor and foe-foe squeeze from the existing numbers plus a short
+     confirm batch); remove nothing, just set defaults.
+  2. Final probe batch: S1 / S2 / skeleton wave, 2P, 4 seeds each (you may run 3 captures at a time, not more).
+  3. Clips: one 2P stage-mode brawl per scenario at the game camera (--frames 60 --step 33 --sheet --mp4) + clipcheck.
+  4. THE GATE (required before the board): strict 1P game-over run + full 1P and full 2P Chapter 1 playthroughs
+     (tools/scenarios/playthrough.mjs) with 0 softlocks and 0 page/console/game errors.
+  5. Notes (finish "Wave C2 r2 (iter 12)" with the final table), coordination line, progress → critic, json.
+The stage-2 grave rise at x 11 is a stage-data issue (already posted for Stages); don't change stage files.

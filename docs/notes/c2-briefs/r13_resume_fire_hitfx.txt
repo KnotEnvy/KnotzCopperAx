@@ -1,0 +1,16 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, high) on KnotzCopperAx. Items: vfx-hitfx iter 13 + shared-fire-library
+iter 7 — RESUME (small: verification and handoff only, no new art).
+Read first: docs/notes/c2-briefs/resume_r13_common.txt (what happened + updated rules), then your original brief
+docs/notes/c2-briefs/r7_fire_hitfx.txt, then docs/notes/vfx-hitfx.md and docs/notes/shared-fire-library.md "Wave C2 r7".
+
+Where it stopped: all r7 code and art are done (four-pose light slash wedge / asymmetric heavy fan, metal splinters,
+per-material contact fill in characterLook.js, wider rooted flames, advected smoke, 355 ms fire hit + soot, contact-rooted
+fireball). The evidence pack was assembled; the final Stage-5 combat perf and the newest opposite-direction capture were
+stalled by the overloaded machine and stopped; the handoff (notes / progress status) may not have been written.
+To do:
+  1. Check what the interrupted handoff wrote (notes sections, progress/items/vfx-hitfx.json + shared-fire-library.json,
+     your verification.json / pack.json under progress/shots/).
+  2. Run the two outstanding checks on the now-quiet machine: perfbench S5 combat (and S1 if your final number predates
+     the last source change), and the opposite-direction light/heavy capture. Retain earlier failures as context.
+  3. Finish both notes sections, coordination line, progress → critic for both items, json (both items).
+No source changes unless a check fails; no Blender.

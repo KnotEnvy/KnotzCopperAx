@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The ONLY sanctioned way to run Blender for KnotzCopperAx. It caps how many Blender processes run machine-wide
-// (KCA_BLENDER_SLOTS, default 2). Callers queue on progress/locks/blender-<i>.lock.
+// (KCA_BLENDER_SLOTS, default 3 = the owner's hard cap; a new build also waits until KCA_BLENDER_MIN_FREE_MB, default 14000, is free). Callers queue on progress/locks/blender-<i>.lock.
 //
 //   node tools/blender-run.mjs [--log <file>] [--what "<short label>"] [--owner <agent/item id>] -- <blender args…>
 //   e.g. node tools/blender-run.mjs --log blender/out/gorrim_rel.log --what "gorrim release" --owner hero-gorrim -- -b --factory-startup -P blender/build_hero_gorrim.py -- --release
@@ -17,9 +17,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { acquire, status, LOCK_DIR } from './lib/locks.mjs';
-import { IS_WSL, blenderExe, runningBlenders, withLibPath } from './lib/platform.mjs';
+import { IS_WSL, blenderExe, runningBlenders, withLibPath, memAvailableMB } from './lib/platform.mjs';
 
-const SLOTS = Number(process.env.KCA_BLENDER_SLOTS || 2);
+const SLOTS = Math.min(3, Number(process.env.KCA_BLENDER_SLOTS || 3)); // owner rule: never more than 3 Blenders
+// A release bake can grow to ~12 GB. Only start when this much memory is free (KCA_BLENDER_MIN_FREE_MB overrides).
+const MIN_FREE_MB = Number(process.env.KCA_BLENDER_MIN_FREE_MB || 14000);
 const BLENDER = blenderExe();
 const argv = process.argv.slice(2);
 const sep = argv.indexOf('--');
@@ -38,12 +40,22 @@ if (opt.status) {
 }
 if (!blenderArgs.length) { console.error('usage: node tools/blender-run.mjs [--log f] [--what label] [--owner id] -- <blender args>'); process.exit(2); }
 
+let memWaitLogged = 0;
 const release = await acquire('blender', {
   slots: SLOTS,
   info: { owner: opt.owner || process.env.KCA_OWNER || '', what: opt.what || blenderArgs.join(' ').slice(0, 120) },
   pollMs: Math.max(100, Number(opt['poll-ms']) || 5000),
-  // Also wait while the machine is already at the cap (unmanaged Blenders count too).
-  extraBusy: async () => runningBlenders().length >= SLOTS,
+  // Also wait while the machine is already at the cap (unmanaged Blenders count too), or while free memory is low.
+  extraBusy: async () => {
+    if (runningBlenders().length >= SLOTS) return true;
+    const free = memAvailableMB();
+    if (free >= MIN_FREE_MB) return false;
+    if (!memWaitLogged || Date.now() - memWaitLogged > 60000) {
+      memWaitLogged = Date.now();
+      console.error(`[blender-run] waiting for memory: ${Math.round(free)} MB free, need ${MIN_FREE_MB} MB (KCA_BLENDER_MIN_FREE_MB)`);
+    }
+    return true;
+  },
 });
 const childFile = path.join(LOCK_DIR, `blender-${release.slot ?? 0}.child`);
 

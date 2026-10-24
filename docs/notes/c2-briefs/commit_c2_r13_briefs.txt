@@ -1,0 +1,11 @@
+C2: memory gate + 3-Blender cap, round-13 resume briefs, RESUME.md rewritten
+
+- tools: blender-run waits until 14 GB is free and never runs more than 3 Blenders (owner rule); capture waits for
+  3 GB free (memAvailableMB in tools/lib/platform.mjs). Prevents the 23 Oct swap overload from repeating.
+- docs/notes/_wave-C2.md: updated resource rules (memory, close every instance, share the :5190 server).
+- docs/notes/c2-briefs: resume_r13_common + one resume brief per unfinished item, the perf/platform brief, and the
+  stage-1 r14 + earth r12 pack briefs. Launch list in docs/notes/c2_tasks.json (resume_round).
+- docs/RESUME.md: current C2 stop point, item table, launch order, team structure.
+- Removed two clean perf-bench worktrees and pruned five stale Windows-era worktree entries (git metadata only).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

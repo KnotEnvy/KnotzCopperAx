@@ -1,0 +1,19 @@
+You are Enemy Art agent C (Claude Opus 5.5, high) on KnotzCopperAx. Item: bosses — Varkhul asset rebuild (asset side
+only; the bosses CODE builder owns progress status) — RESUME.
+Read first: docs/notes/c2-briefs/resume_r13_common.txt (what happened + updated rules), then your original brief
+docs/notes/c2-briefs/r3_boss_assets.txt, then docs/notes/bosses.md "Wave C2 r13 — assets (Enemy Art C)" and your
+contract lines on docs/notes/_coord-C2.md (search "Varkhul rebuild").
+
+Where it stopped: Checkpoint A — the new blender/build_boss_varkhul.py (bulked knight-lord, huge layered pauldrons with
+a gilt serpent, fur mantle, crested great-helm with a glowing T-visor, tabard, long torn crimson cape) and the rewritten
+flail/ball in build_boss_weapons.py are written and clay-checked slot-free (tmp/vk13/vk_preview.py, clay_v1 → v3).
+NOTHING has been baked: the flail+ball bake waited in the queue from 09:43 and never ran.
+To do:
+  1. Flail + ball bake (one Blender job), validate, check grip_main / head_tip (+0.24 m) / ring_tip / centre (-0.27 m).
+  2. Body: one fast build → in-game check (stage-4 lineup next to Gorrim, game camera; ref docs/refs/c2/bosses/varkhul.png)
+     → ONE release. Keep the contract: same 33 joints/names, 2.0 m reference rig, same hip landmarks, cape MESH name
+     contains "cape" (e.g. varkhul_cape) so the code skips its runtime cape, kcaMetalTint/kcaMetalEnv extras.
+  3. validate-glb, stretch QA, promote to public/assets/models, then post on _coord-C2.md: final height at the rig,
+     pauldron span, ball radius, release path — the bosses code builder (running in parallel) waits for that post to run
+     its Varkhul lineup and stage-4 intro.
+  4. Notes ("Wave C2 r13 — assets"), json. Do not change progress/items/bosses.json (code builder owns it).

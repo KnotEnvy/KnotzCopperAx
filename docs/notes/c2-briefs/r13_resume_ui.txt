@@ -1,0 +1,19 @@
+You are the UI, Flow, Camps & Integration team (Claude Sonnet 5.5, high) on KnotzCopperAx. Item: ui-flow, iter 13 — RESUME.
+Read first: docs/notes/c2-briefs/resume_r13_common.txt (what happened + updated rules), then your original brief
+docs/notes/c2-briefs/r4_ui.txt, then docs/notes/ui-flow.md (the "Wave C2 r13 — hands (Opus)" section is the hands
+specialist's finished work; your own r13 section was never written).
+
+Where it stopped: partial code is in the tree with no notes yet — blender/build_ui_throne.py (+200 lines),
+blender/ui_title_paint.py, public/assets/ui/title_backdrop.webp, src/ui/screens/ranking.js, src/ui/select3d.js,
+src/ui/selectTex.js, src/ui/styles.js (see `git diff 7241e41 129f918 -- <file>` or `git show 7241e41:<file>` for what you
+changed since r12; select3d.js also carries the weapons team's 3 additive weaponEnv lines — keep them). The r13 hands HAVE
+LANDED (public/assets/models/ui_skeletal_hand.glb, orchestrator-approved).
+To do:
+  1. Review your partial edits against brief items 1-5 (directional select rim + key with a real shadow side; title throne
+     tiling / lit 3D Copper Ax relic / no line-art rings / soft layered witchfire; cobra eyes/tongues/fangs; authored back
+     wall; ranking lower third) and finish what's missing.
+  2. The hands specialist's asks: keep the centre card and the 2P READY stamp off the centre palm (screen y ≈ 505-560 at
+     1600x900) and trim the select spotlight on the CHOSEN hand (it washes the bone pale grey).
+  3. ui-overlap + ui-flow must stay green (51/51).
+  4. Evidence per the original brief (both-ready multi-frame, 2x hero crops + luma profile, greyscale, title + 2x throne,
+     ranking, "board gap → fixed" panel). Write "## Wave C2 r13" in your notes, coordination line, progress → critic, json.

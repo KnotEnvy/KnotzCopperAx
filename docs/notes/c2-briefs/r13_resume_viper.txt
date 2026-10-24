@@ -1,0 +1,17 @@
+You are Enemy Art agent A (Claude Opus 5.5, high) on KnotzCopperAx. Item: enemies-art-3 (Viper Maiden), iter 6 — RESUME.
+Read first: docs/notes/c2-briefs/resume_r13_common.txt (what happened + updated rules), then your original brief
+docs/notes/c2-briefs/r2_enemy_viper.txt, then docs/notes/enemies-art-3.md "Wave C2 r6 (Opus, Enemy Art agent A)".
+
+Where it stopped: the r6 source is complete (cupped hood + thick open-mouthed serpent crest, the viper's own fit of the
+CC0 base-mesh head, cape spring chains, outer-paint/metal fix, lip-slit fill, shorter kohl wing). The ONE release never
+got a Blender slot (both slots were held by the marauder/thief releases), so the game still ships the committed r1 GLBs.
+To do — the notes' "TO FINISH" list, steps 1-5, exactly:
+  1. ONE release: tools/blender-run.mjs --log progress/shots/enemies-art-3/c2r6/dev/viper_rel.log --what "viper c2r6
+     release" --owner enemies-art-3 -- -b --factory-startup -P blender/build_enemy_viper.py -- --outdir
+     progress/tmp/viper_c2r6_rel (~25-40 min; the head grid regenerates if missing).
+  2. validate-glb ALL OK for jade / crimson / dusk / captain.
+  3. Check the dark crest back (viewer + slot-free glbview.py) — the fix for the pale plume must hold in the release.
+  4. Promote GLBs + textures + viper_report.json.
+  5. Lineups (stages 1 + 2), 1x crest crop, profile view, face crop, fight clip + clipcheck, the 3 stretched tabard tris
+     seen in one crimson walk frame (kilt_B_1/kilt_L_1) — check under the new walk clips, perfbench --stages 2 --phases combat.
+Then notes, coordination line, progress → critic, json.
