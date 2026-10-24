@@ -11,9 +11,7 @@
   "policy": "user 2026-10-22: use Sol 6.1 low imagegen for model reference images when it helps scores; reference only, never shipped",
   "pilot": "ok: image_gen__imagegen, 1312x1199, ~1 min; pilot drew a male viper -> _rejected (DESIGN says Viper Maiden)"
  },
- "running": {
-  "c2-pack-bosses-r13-finish": "Haiku medium pack finish (intro s1/s3/s5, crops, blind, pack.json)"
- },
+ "running": {},
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
   "c2-refs-heroes-1": "APPROVED all 5. seraphine_head = strongest target (clean heroic face, big braid clumps, circlet, ochre stripe); seraphine_full good outfit read but boots have heels -> builders use flat wrapped boots; brann_head + gorrim_head on-model; hero_weapons great chunky read but Grudgebrand grip too short for a two-hander -> keep our 2-hand grip length",
@@ -194,7 +192,9 @@
   "c2-qa-playtest-gate-r13": "PASS: 1P + 2P full Chapter 1 complete, 0 softlocks, 0 errors, 60 fps every stage (RTX 5070); strict 1P game over in S5 after 4 bosses. perfbench ≈1650 Ti: 10/20 cells > 9.3 ms (S5 cast 11.40, S4 boss 10.73, S3 combat 10.06, S4 cast 10.06); S1 ≤ 8.14. progress/qa/c2-r13-gate/summary.md",
   "c2-publish-r13": "PUBLISHED GitHub main 66efe4d (from master b47598f, game files only)",
   "c2-pack-bosses-r13": "INCOMPLETE: runner ended its session with 2 captures in the background (lost); lineups, stances s1-s5, intro s2/s4 done; finishing runner launched",
-  "c2-r13-perf-platform-resume": "DONE perf-1650 i7 platform (tools only): FIFO queue + inotify waits (Blender waiter CPU 22-28x less), memgate.mjs (usable = avail - 0.5 swap - promised; learned per-script Blender peaks, Varkhul release 18.4 GB; capture 4 GB; PSI/VRAM gates; staggered grants), blender-run watchdog + STALL line + --status, wrapper stop kills Blender, doctor memory/PSI/VRAM/GPU resets. ROOT CAUSE of context loss/striped frames/SwiftShader = Windows TDR GPU resets (TdrDelay unset = 2 s) -> owner decision TdrDelay 10. capture flags gpuEvents + striped frames; playthrough resumes unrequested pause. Quiet prod perf: S4 boss 11.11, S5 combat 10.25 (+162 ms CPU slice), S5 boss 12.26 OVER 12. Its forced context-loss test likely triggered 2 GPU resets (00:38:55, 00:39:30). NOTE: budget is 12 ms (PERF.md) — the gate brief wrongly flagged > 9.3"
+  "c2-r13-perf-platform-resume": "DONE perf-1650 i7 platform (tools only): FIFO queue + inotify waits (Blender waiter CPU 22-28x less), memgate.mjs (usable = avail - 0.5 swap - promised; learned per-script Blender peaks, Varkhul release 18.4 GB; capture 4 GB; PSI/VRAM gates; staggered grants), blender-run watchdog + STALL line + --status, wrapper stop kills Blender, doctor memory/PSI/VRAM/GPU resets. ROOT CAUSE of context loss/striped frames/SwiftShader = Windows TDR GPU resets (TdrDelay unset = 2 s) -> owner decision TdrDelay 10. capture flags gpuEvents + striped frames; playthrough resumes unrequested pause. Quiet prod perf: S4 boss 11.11, S5 combat 10.25 (+162 ms CPU slice), S5 boss 12.26 OVER 12. Its forced context-loss test likely triggered 2 GPU resets (00:38:55, 00:39:30). NOTE: budget is 12 ms (PERF.md) — the gate brief wrongly flagged > 9.3",
+  "c2-pack-bosses-r13-finish": "pack ok (8 img, 5 intro clips; s1/s3 re-run after context loss, failing runs kept; s2 clip freeze 2 not re-run; no witchfire crop; card probes s1 143/113, s2 141/111, s3 142/113 cover max 0.2, s4 140/111, s5 85/55)",
+  "board-bosses-r13": "7.33 FAIL (sol 7.5 / muse 7.33 / fable 6.83), from 7.17: Varkhul rebuild credited; BUG tan ribbon in S5 Morvane fight (fable), GPU resets in intros (sol), s2 stall (muse = the 00:10 TDR); Morvane card short; Varkhul seen from behind -> next brief r4_bosses.txt"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached)",
@@ -238,7 +238,8 @@
   "perf/integration: WebGL context loss during playthrough.mjs realtime perf sample opens PAUSE and the harness never resumes (AI r12)",
   "perf: S4 boss phase ~12.6 ms ≈1650 Ti after Varkhul rebuild (+7k tris, +1 skinned cape mesh) vs 12 ms budget — confirm on quiet machine",
   "game: throttle/stagger the shader relink in Renderer._onContextRestored (~26 s relink after a context loss may itself trigger TDR resets)",
-  "perf round: S5 boss 12.26 ms (boss actors LOD / Varkhul cape merge, S5 instanced env, post fill) + S5 combat 162 ms CPU slice; confirm on the laptop"
+  "perf round: S5 boss 12.26 ms (boss actors LOD / Varkhul cape merge, S5 instanced env, post fill) + S5 combat 162 ms CPU slice; confirm on the laptop",
+  "bosses/perf: stage-1 Brute Brothers intro hit a GPU-process context loss twice (bosses r13 + pack, no Windows TDR logged at 00:42:45) — bisect stage-1 arena content on a quiet box"
  ],
  "user_flags": [
   "Seraphine r9 uses a CC0 Blender Foundation Human Base Mesh (downloaded, provenance in docs/ASSET_SOURCES.md) - first third-party asset in the pipeline; tell the user"
@@ -272,7 +273,8 @@
   "enemies-art-3": "docs/notes/c2-briefs/r7_enemy_viper.txt (Opus high, iter 7) — launch after the owner playtest",
   "enemies-art-1": "docs/notes/c2-briefs/r9_enemy_marauder.txt (Opus high, iter 9) — launch after the owner playtest",
   "enemies-ai": "docs/notes/c2-briefs/r3_ai.txt (Argon high if quota back ~25 Oct 03:00 UTC, else Opus high; iter 13) — launch after the owner playtest",
-  "hero-seraphine": "docs/notes/c2-briefs/r4_heroes_seraphine.txt (Fable high, iter 11) — launch after the owner playtest"
+  "hero-seraphine": "docs/notes/c2-briefs/r4_heroes_seraphine.txt (Fable high, iter 11) — launch after the owner playtest",
+  "bosses": "docs/notes/c2-briefs/r4_bosses.txt (Argon high if quota back, else Opus high; iter 14) — fix the S5 tan ribbon FIRST; Varkhul asset asks via coord to Enemy Art C"
  },
  "task_prefix_2": "node:delegated-task:command%3Amcp%3A6bb156c1-ef2a-49fb-8107-808b600408f4%3Adelegate-task%3A (MCP session changed mid-round, 2026-10-24 ~03:20 UTC)",
  "user_decisions_pending": [

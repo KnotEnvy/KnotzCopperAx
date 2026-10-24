@@ -1,0 +1,8 @@
+C2 r13 close: bosses r13 board (7.33, up from 7.17) and r4 brief; stop-point docs
+
+- bosses r13: 7.33 FAIL (sol 7.5 / muse 7.33 / fable 6.83). The Varkhul rebuild and the sustained stage-4 card are credited.
+  Found: a tan ribbon stretching from Morvane across the stage-5 fight (a visible bug), GPU resets in the intro captures,
+  Morvane's short card, Varkhul seen from behind. Next: c2-briefs/r4_bosses.txt (fix the ribbon first).
+- docs/RESUME.md: perf budget corrected to 12 ms (PERF.md), TdrDelay decision, bosses row; c2_tasks.json results.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

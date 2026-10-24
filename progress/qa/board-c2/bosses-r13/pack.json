@@ -1,0 +1,35 @@
+{
+  "item": "bosses",
+  "round": 13,
+  "images": [
+    {"path": "progress/qa/board-c2/bosses-r13/blind/blind.png", "what": "Blind pair: three tiles (A-C) at equal height, labels neutral, one tile is a stage-4 game-camera frame with HUD cropped; two reference tiles from refs/REFERENCES.md"},
+    {"path": "progress/qa/board-c2/bosses-r13/stance-s4/stance_0.png", "what": "Full game-camera frame, stage 4 in-stage fight (screen 4), Iron Chancellor Varkhul in idle/walk, 1600x900, RTX 5070 capture"},
+    {"path": "progress/qa/board-c2/bosses-r13/crops/varkhul_helm_2x.png", "what": "2x nearest crop of stance-s4 stance_0: Varkhul great-helm, gold crest, T-visor, red plume"},
+    {"path": "progress/qa/board-c2/bosses-r13/crops/varkhul_pauldron_2x.png", "what": "2x nearest crop of stance-s4 stance_0: Varkhul shoulder pauldron and gorget"},
+    {"path": "progress/qa/board-c2/bosses-r13/crops/varkhul_cape_2x.png", "what": "2x nearest crop of stance-s4 stance_0: Varkhul crimson cape and tabard lower edge"},
+    {"path": "progress/qa/board-c2/bosses-r13/lineup-colour/lineup_sheet.png", "what": "Colour lineup, all five bosses on the same camera offset (hero=gorrim scale), idle and walk rows"},
+    {"path": "progress/qa/board-c2/bosses-r13/lineup-silhouette/lineup_sheet.png", "what": "Silhouette lineup, all five bosses, same poses and camera as the colour lineup"},
+    {"path": "progress/qa/board-c2/bosses-r13/intro-s4/sheet.png", "what": "Contact sheet of the stage-4 Varkhul intro clip (stage 4 screen 4, STEP 33 ms)"}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/bosses-r13/intro-s1/clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/bosses-r13/intro-s2/clip.mp4", "clipcheck": "freeze 2 · spike 3 · flash 1 · blank 0"},
+    {"path": "progress/qa/board-c2/bosses-r13/intro-s3/clip.mp4", "clipcheck": "freeze 0 · spike 3 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/bosses-r13/intro-s4/clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 1 · blank 0"},
+    {"path": "progress/qa/board-c2/bosses-r13/intro-s5/clip.mp4", "clipcheck": "freeze 0 · spike 8 · flash 0 · blank 0"}
+  ],
+  "probes": [
+    {"name": "intro-s1 card timing", "path": "progress/qa/board-c2/bosses-r13/intro-s1/intro_probe.json", "headline": "Brute Brothers intro: card 143 ticks (113 full opacity), first card tick 126, bandCover mean 0 max 0"},
+    {"name": "intro-s2 card timing", "path": "progress/qa/board-c2/bosses-r13/intro-s2/intro_probe.json", "headline": "Captains intro: card 141 ticks (111 full), first card tick 107, bandCover mean 0 max 0"},
+    {"name": "intro-s3 card timing", "path": "progress/qa/board-c2/bosses-r13/intro-s3/intro_probe.json", "headline": "Wyrm Rider intro: card 142 ticks (113 full), first card tick 143, bandCover mean 0.063 max 0.201"},
+    {"name": "intro-s4 card timing", "path": "progress/qa/board-c2/bosses-r13/intro-s4/intro_probe.json", "headline": "Varkhul intro: card 140 ticks (111 full), first card tick 50, bandCover mean 0 max 0"},
+    {"name": "intro-s5 card timing", "path": "progress/qa/board-c2/bosses-r13/intro-s5/intro_probe.json", "headline": "Morvane intro: card 85 ticks (55 full), first card tick 153, bandCover mean 0.015 max 0.16"}
+  ],
+  "errors": [
+    "intro-s1-ctxloss/ and intro-s3-ctxloss/ are failing runs kept beside their re-runs: WebGL context lost mid-intro ('Restoring graphics...', then 'graphics device was reset'), black frames from about 0.8 s (s3) and 1.2 s (s1); the re-runs in intro-s1/ and intro-s3/ have no such frames and no page or console errors",
+    "intro-s2 clip has 2 freeze runs (frame 81; frames 83-91, about 2.7 s), not re-run",
+    "No 2x Morvane witchfire-hand crop in this pack: the stage-5 in-fight spark captures (witch-s5/, not in images[]) show a tan rope effect, not the green witchfire hand",
+    "intro-s5 clipcheck reports 8 spikes (in the intro clip; not inspected frame by frame)"
+  ],
+  "key": "blind/key.json"
+}

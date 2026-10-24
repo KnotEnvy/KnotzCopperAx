@@ -1,0 +1,35 @@
+You are the Combat, AI & Bosses team on KnotzCopperAx (owner's table: Gemini 4 Argon high if its quota is back, else Claude Opus 5.5
+high, who built r12/r13). Item: bosses, iter 14 (code). Work context-lean; checkpoint your notes often.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), docs/notes/bosses.md ("Wave C2
+r13" Checkpoints A-C) and the r13 board verdicts progress/qa/board-c2/bosses-r13/seat-*.json + evidence (witch-s5/sheet.png,
+seat-fable/witch_rope_1p5x.png, seat-fable/morvane_hand_2x.png, intro-s5/sheet.png + intro_summary.json, stance-s4/stance_0.png,
+stance-s3/stance_0.png, intro-s2/clipcheck.json, intro-s1-ctxloss/report.json, seat-sol/intro-s*-review.png) first.
+
+Board C2 r13 = 7.33 FAIL (Sol 7.5 / Muse 7.33 / Fable 6.83), up from 7.17; readability 8 and fidelity 8 from two seats. Credited
+by all three: the Varkhul rebuild (≈2.2x Gorrim, fur mantle, layered gold-trimmed pauldrons, torn cape, bigger ball carried
+forward) and the sustained stage-4 entrance card. Fixes, in order:
+  1. BUG — MORVANE'S TAN RIBBON (Fable's largest gap; visible in play): in the stage-5 fight a flat beige rope ~0.3 m thick
+     stretches from Morvane off the right edge of the screen in every sampled frame (witch-s5/*, seat-fable/witch_rope_1p5x.png),
+     covering Brann. Find what it is (his homing spark / witchfire projectile? a runtime cape or sash whose spring chain
+     explodes? a trail with a stale anchor?) and fix it. Then the spark must read as the intended small green witchfire
+     (brazier hue, emissive + flickering light) crawling along the floor toward the hero. Acceptance: no tan geometry in any
+     frame of a 4 s in-fight capture at stage=5 screen=2 (both swing directions / both heroes).
+  2. GRAPHICS RESETS IN BOSS INTROS (Sol's largest gap): intro captures ended on "The graphics device was reset" (stage 2 at a
+     logged Windows TDR; stage 1 twice with NO Windows reset logged; stage 3 once). Coordinate with Performance (docs/notes/
+     perf-1650.md "Wave C2 r13 (platform)"): the post-restore relink of every program (~26 s) may itself trigger resets —
+     throttle/stagger Renderer._onContextRestored if you own that path or request it on _coord-C2.md; bisect the stage-1
+     arena/intro content for the GPU-process loss (heavy single draws, shader compiles at the reveal). Acceptance: each of
+     the five intros captured 3 times in a row with no reset, black frame or restore prompt.
+  3. MORVANE'S INTRO: the shortest card of the five (85 ticks, 55 full, first at tick 153 vs ~140/111 elsewhere) and in the 6 s
+     intro he never resolves (a dark red clump on the bone pile at the right edge). Hold the card ~140/111 and frame him (and
+     the snake-swarm formation) in the shot.
+  4. VARKHUL'S PRESENTATION: in the stage-4 fight frames he is seen from BEHIND as a cape slab, hiding the T-visor, pauldrons and
+     serpent tabard — turn his idle/stance and intro beats so the game camera sees his front three-quarter; his cape needs more
+     overlapping motion in the entrance. (Asset-side asks — the cape reads salmon instead of deep crimson, the plume is a lumpy
+     coral sausage, the gold medallions/tabard don't read at distance — go to Enemy Art C via _coord-C2.md.)
+  5. Morvane's casting hand competes with the brighter green braziers — separate it (value/size) at the game camera.
+  (Stage-3 eagle head still fills ~25 % of the frame: Stages' decision — keep the r13 neck ease unless they take it over.)
+Evidence: 4 s stage-5 fight capture (no tan geometry), the five intros ×3 with clipcheck + card probes, stage-4 front-3/4 stance
+frames, a Morvane intro sheet where he resolves, perfbench boss phases (S5 boss was 12.26 ms ≈1650 Ti — don't raise it).
+GATE: all five boss fights still complete. progress: --item bosses --status building --iter 14 → critic. Notes "## Wave C2 r14".
+Do not commit. Kill every process you started. End with the json block.

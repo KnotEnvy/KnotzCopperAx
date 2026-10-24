@@ -4,9 +4,9 @@
   "wave": "B",
   "status": "critic",
   "iter": 13,
-  "score": 7.17,
+  "score": 7.33,
   "verdict": "FAIL",
-  "gap": "Board C2 r12 (Sol 7.42 / Fable 7.17 / Muse 6.67; 6.75 -> 7.17): Cinderwyrm rebuild, tower shield, Morvane reveal credited. Varkhul reads as a slim elite knight (~1.3x Gorrim, flat disc helm, slab cape, flail behind body) - ref varkhul.png not followed; s4 name card only 8 ticks + reveal pop; Morvane witchfire small glint; captain no entrance beat; s3 eagle head dwarfs the Wyrm Rider; cape hems straight-cut; s1 lower-third covers 27-30% of the boss",
+  "gap": "Board C2 r13 (Sol 7.5 / Muse 7.33 / Fable 6.83; 7.17 -> 7.33): Varkhul rebuild + s4 card credited; BUG: Morvane's spark = giant tan ribbon off-screen in the S5 fight; intro captures hit GPU resets (s1 twice with no TDR logged); Morvane card 85 ticks + never resolves; Varkhul seen from behind (cape slab, salmon), lumpy plume",
   "note": "r13: s4 card 8→111 full ticks + shaded reveal (0 spike/flash), s1 card cover 27%→0.7%, captains' shield-plant entrance, shaped witchfire, s3 true-height framing + eagle duck, Varkhul release fitted (ball forward, ~2.2x Gorrim); fights all complete, perf A/B ≤1.02",
   "shots": [
     "progress/shots/bosses/c2r13/v4/gap_panel.png",
@@ -134,8 +134,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r12 (Sol 7.42 / Fable 7.17 / Muse 6.67; 6.75 -> 7.17): Cinderwyrm rebuild, tower shield, Morvane reveal credited. Varkhul reads as a slim elite knight (~1.3x Gorrim, flat disc helm, slab cape, flail behind body) - ref varkhul.png not followed; s4 name card only 8 ticks + reveal pop; Morvane witchfire small glint; captain no entrance beat; s3 eagle head dwarfs the Wyrm Rider; cape hems straight-cut; s1 lower-third covers 27-30% of the boss",
       "shot": "progress/shots/bosses/c2r12/final/s5_reveal_sheet.png"
+    },
+    {
+      "t": "2026-10-24T06:09:13.161Z",
+      "iter": 13,
+      "score": 7.33,
+      "verdict": "FAIL",
+      "gap": "Board C2 r13 (Sol 7.5 / Muse 7.33 / Fable 6.83; 7.17 -> 7.33): Varkhul rebuild + s4 card credited; BUG: Morvane's spark = giant tan ribbon off-screen in the S5 fight; intro captures hit GPU resets (s1 twice with no TDR logged); Morvane card 85 ticks + never resolves; Varkhul seen from behind (cape slab, salmon), lumpy plume",
+      "shot": "progress/shots/bosses/c2r13/v4/gap_panel.png"
     }
   ],
   "created": "2026-09-26T15:13:12.732Z",
-  "updated": "2026-10-24T03:35:02.487Z"
+  "updated": "2026-10-24T06:09:13.161Z"
 }

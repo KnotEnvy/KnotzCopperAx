@@ -4,8 +4,8 @@ Round 13 (the resume after the 23 Oct overload) is finished. Every builder lande
 board (none passed), every item has its next brief written, and the playtest gate passed: full 1P and 2P Chapter 1
 playthroughs complete with 0 softlocks and 0 errors, 60 fps sampled on every stage (RTX 5070). Committed (b47598f) and
 published to GitHub `main` (66efe4d, game files only). The owner is playtesting; the next build session launches the
-briefs in `c2_tasks.json` → `next_briefs` after their feedback. Still running at the stop point: the Performance &
-Platform resume (tools only, never src/ while the owner plays) and the bosses r13 pack/board.
+briefs in `c2_tasks.json` → `next_briefs` after their feedback. Nothing is running: the Performance &
+Platform resume finished (tools only) and the bosses r13 board is in (7.33; a tan-ribbon bug in the S5 Morvane fight).
 
 ## How to play
 Dev server: `http://127.0.0.1:5190` (if it is down: `setsid nohup npm run dev > progress/devserver.log 2>&1 &`).
@@ -25,7 +25,7 @@ P2 keyboard: Arrows · Numpad1 light · Numpad2 heavy · Numpad3 jump · Numpad5
 | vfx-hitfx | 6.42 | +0.17 | light flare overshoots onto bystanders; kick finisher has no effect → r8_fire_hitfx.txt (Sol) |
 | enemies-ai | 6.33 | flat | first attacks up to 10 s; same-side flanking → r3_ai.txt (Argon if quota back, else Opus) |
 | hero-seraphine | 6.25 | +0.25 | hair cards read as plates on a shell → r4_heroes_seraphine.txt (Fable) |
-| bosses | (pending) | — | Varkhul rebuilt to his reference; s4 intro, card, captains, witchfire, s3 framing fixed |
+| bosses | 7.33 | +0.16 | BUG: tan ribbon from Morvane across the S5 fight; GPU resets in intros; Morvane card short → r4_bosses.txt |
 
 ## Performance (GTX 1650 Ti estimate; budget ≤ 12 ms per stage × phase at High 1080p, docs/PERF.md)
 Playtest-gate perfbench (busy machine): every cell ≤ 11.40 ms, i.e. within budget, but the headroom shrank — the last perf
