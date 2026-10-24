@@ -377,7 +377,7 @@ Scenario gotchas:
 The atlas is original offline painting (`python3 src/vfx/author_atlas.py`, requires numpy + Pillow),
 `public/assets/vfx/fire-hit-atlas.png`: 2048² RGBA8, 8×8 cells of256px, trilinear mipmaps (~21.3MiB GPU). Shader gradients clamp mip selection to level3,
 so transparent eight-pixel gutters isolate adjacent clips at gameplay sizes.
-The concept reference sheets are never sampled or shipped. Rows: `flame` loop; `fireBurst` incandescent contact→cooling flame lobes (soot is a separate `smoke` instance); `smoke` shaded curling puffs; `embers`; `slash`; `blunt`; `knockdown`; `storm`.
+The concept reference sheets are never sampled or shipped. Rows: `flame` loop; `fireBurst` incandescent contact→cooling flame lobes (soot is a separate `smoke` instance); `smoke` advected irregular density masses; `embers`; `slash` four-pose directional light wedge; `blunt` distinct four-pose heavy fan; `knockdown`; `storm`.
 
 ```js
 import { FirePool, preloadFireLibrary } from '../vfx/fireLib.js';
@@ -412,3 +412,15 @@ C2 pre-board atlas guard: `python3 src/vfx/author_atlas.py --check` verifies all
 alpha on their 2px border and writes `public/assets/vfx/fire-hit-atlas.check.json` with per-frame transparent
 padding. Packing applies an8-18px smooth gutter and6px RGB bleed; runtime clamps to cell texel centres,
 uses ClampToEdgeWrapping, and bounds mip gradients to level3 to prevent neighbouring-frame bleed.
+
+C2 r7 contact authoring: `slash`/`blunt` use four authored poses at 0/33/66/99ms
+(the remaining atlas cells duplicate the final pose); each billboard rotates to the
+weapon-tip velocity projected onto the camera basis. Other rows retain eight frames.
+Incandescent physical chips use `vfx.debris.emit({kind:'metal', ...})`; only magic-earth
+may use stone. Both kinds share the existing pool/program.
+`contactFill(root, worldPoint, {radius,strength,life,heavy})` in `render/characterLook.js`
+drives per-material warm fill and an optional 28ms heavy white rim. VfxSystem advances
+and clears this render-clock state; defaults have zero gain and all uniforms warm at load.
+Rooted non-bed flame cards widen 1.45x / height 1.08x around the supplied floor anchor;
+looping smoke widens 1.28x and gains 1.15x alpha (capped at one). No cross-aperture
+geometry, lights, passes, extra pools or implicit smoke emitters are added.

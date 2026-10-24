@@ -122,7 +122,7 @@ export class Enemy extends Combatant {
    *  (default: the chest). Falls back to the plain flash when there is no VFX system (headless tools). */
   localFlash(color, ticks, strength, { point = null, radius = 0.55 } = {}) {
     const hf = this.game.vfx && this.game.vfx.hitFlash;
-    const P = this.game.params, off = P && P.get && P.get('teleglint') === '0';
+    const P = this.game.params, off = !!(P && ((P.raw && P.raw.get && P.raw.get('teleglint') === '0') || (P.get && P.get('teleglint') === '0'))); // C2 r2: params are config (URLSearchParams in .raw)
     if (!hf || off || !this.modelRoot) { this.flash(color, ticks, strength); return; }
     const p = point || { x: this.pos.x, y: this.pos.y + (this.height || 1.8) * 0.62, z: this.pos.z };
     hf.hit(this, p, { color, ticks, strength, radius, tint: true });
@@ -272,7 +272,10 @@ export class Enemy extends Combatant {
     const hot = this.game.ai && this.game.ai.director && run.target && this.game.ai.director.heat(run.target) > 1.0; // over the damage budget: no follow-up
     if (ch && !run._chained && !hot && f >= ch.at && (!ch.hit || run.anyHit) && this.moves[ch.into]) {
       run._chained = true;
-      if (this.game.rng.chance(ch.chance ?? 0.7)) { this.startMove(ch.into, { target: this.target }); return undefined; }
+      // C2 r2: a chain continuation is a new attack start — the director's edge / pinned-hero veto applies to it too
+      // (board r11: all 7 stage-2 outer-side attacks were skeleton slash → slash_2 strings)
+      const dir = this.game.ai && this.game.ai.director;
+      if (this.game.rng.chance(ch.chance ?? 0.7) && !(dir && dir.attackVeto && dir.attackVeto(this, this.target, true))) { this.startMove(ch.into, { target: this.target }); return undefined; }
     }
     // Grab window: def.grab = { from, to, reach } → a grabbable hero in reach is clinched (then tossed, def.grab on the type).
     const gb = d.grab;

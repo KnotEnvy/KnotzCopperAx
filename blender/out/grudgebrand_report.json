@@ -3,11 +3,11 @@
   "device": "CUDA",
   "res": 1024,
   "parts": {
-    "blade_lo": 862,
+    "blade_lo": 542,
     "hilt_lo": 2000
   },
-  "uv_fill": 0.33163611588031333,
-  "tris": 2862,
+  "uv_fill": 0.32770844516142045,
+  "tris": 2542,
   "nodes": {
     "grip_main": [
       0.0,
@@ -45,5 +45,5 @@
     "0.9": 13.1
   },
   "glb": "/home/knotz2/code/KnotzCopperAx/public/assets/models/weapon_grudgebrand.glb",
-  "seconds": 203.09094858169556
+  "seconds": 221.8724970817566
 }

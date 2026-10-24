@@ -127,14 +127,14 @@ def body_sculpt(L):
     anatomy.torso_details(S, L, STYLE)
     for s, ai in info["arms"].items():
         anatomy.arm_details(S, L, s, STYLE, ai)
-    viper_brows(S, H)
+    viper_brows(S, H, info["head"])
     face_paint(S, H, info["head"])
     snap = S.snapshot()
     for s in ("L", "R"):
         el, wr, b, Lf = forearm_frame(L, s)
         c = el + b * Lf * WRIST_CUT_T
         S.sub(Bounded(Inter(HalfSpace(c, -b), Sphere(wr, 0.17)), wr - 0.17, wr + 0.17))
-    hair_cap(S, snap, H)
+    hair_cap(S, snap, H, info["head"])
     leggings(S, snap, L)
     for s in ("L", "R"):
         sandal(S, snap, L, s)
@@ -152,62 +152,145 @@ def body_sculpt(L):
 
 
 # ---------------------------------------------------------------------------- head + face
+# C2 r6 (board r5: "face hard/masculine/assembled up close: angular cheeks, lumpy nose, hard brow, square jaw"):
+# the head is now the Viper's OWN fit of the CC0 Blender Human Base Meshes female head (docs/ASSET_SOURCES.md) --
+# the same fitting script as Seraphine's (blender/seraphine_basemesh.py fit, numpy + scipy venv) but with viper
+# params: smaller cat-tilted almond eyes, higher cheekbones, a tapered (not square) jaw, a softer brow ridge. The
+# grid is fitted in Seraphine's head frame (eye line of the old SDF head) and mapped into the viper's (XGrid).
+VIPER_FIT = dict(eye_scale=1.16, canthus_lift=0.0035, cheek_out=0.006, jaw_in=0.0048, brow_soft=0.0016,
+                 chin_fwd=0.0018, nose_w=0.9)
+HEAD_MM = 0.8
+_VHEAD = {}
+
+
+def viper_grid():
+    """(GridPrim in SERAPHINE's head frame, landmarks) of the viper fit; cached in blender/out (gitignored)."""
+    if "g" in _VHEAD:
+        return _VHEAD["g"]
+    path = os.path.join(HERE, "out", f"viper_head_sdf_{HEAD_MM:.1f}.npz")
+    if not os.path.exists(path):
+        import subprocess
+        tmp = os.path.join(HERE, "out", f"viper_head_{HEAD_MM:.1f}")
+        cmd = [BH.VENV_PY, os.path.join(HERE, "seraphine_basemesh.py"), "fit", tmp, "--sdf", str(HEAD_MM), "--params"]
+        cmd += [f"{k}={json.dumps(v)}" for k, v in VIPER_FIT.items()]
+        subprocess.run(cmd, check=True)
+        os.replace(os.path.join(tmp, "head_sdf.npz"), path)
+    d = np.load(path)
+    lm = json.loads(str(d["landmarks"]))
+    for k, v in list(lm.items()):
+        if isinstance(v, list) and len(v) == 3:
+            lm[k] = V(*v)
+    _VHEAD["g"] = (BH.GridPrim(d["G"], d["x0"], float(d["h"])), lm)
+    return _VHEAD["g"]
+
+
+class XGrid(sdf.Prim):
+    """A world-frame grid prim fitted in frame Hs, re-placed (uniform scale + offset) into frame Hv."""
+
+    def __init__(self, g, Hs, Hv):
+        self.g, self.cs, self.cv, self.a = g, V(Hs.c), V(Hv.c), Hv.s / Hs.s
+        self.lo, self.hi = self.fwd(g.lo), self.fwd(g.hi)
+
+    def fwd(self, q):          # Seraphine frame -> viper frame
+        return self.cv + (V(q) - self.cs) * self.a
+
+    def d(self, X, Y, Z):
+        cs, cv, a = self.cs, self.cv, self.a
+        return self.g.d(cs[0] + (X - cv[0]) / a, cs[1] + (Y - cv[1]) / a, cs[2] + (Z - cv[2]) / a) * a
+
+
 def viper_head(S, L):
-    """BH.sera_head + C2 r1 lids (board C1 r4: "doll face: big round eyes, no lids"): a heavier upper lid that
-    comes down over the top of the iris with a cat-eye tilt (outer corner up), a raised lower lid, a soft upper
-    lid crease -- an almond, narrowed, predatory eye instead of a round stare."""
-    hi = BH.sera_head(S, L)
-    H = hi["H"]
+    """The fitted base-mesh head (see VIPER_FIT) welded onto the SDF body like BH.sera_head (slim neck column,
+    separate eyeballs, lash line), then the viper's lids: a heavier upper lid over the top of the iris with a
+    cat-eye tilt -- an almond, narrowed, predatory eye. No lid-crease roll any more (board: 'hard creases')."""
+    H = anatomy.HeadFrame(L)
+    Hs = anatomy.HeadFrame(rig.landmarks(BH.SERA))
+    g, lm_s = viper_grid()
+    X = XGrid(g, Hs, H)
+    lm = {k: (X.fwd(v) if isinstance(v, np.ndarray) and v.shape == (3,) else v) for k, v in lm_s.items()}
+    for k in ("eye_r", "mouth_half_w"):
+        lm[k] = float(lm_s[k]) * X.a
+    neck_cut = float(X.fwd(V(0, 0, BH.NECK_CUT))[2])
     s = H.s
-    er = hi["eye_r"]
-    for sx, ec in zip((1, -1), hi["eyes"]):
-        lid_t = 0.0018 * s
-        nU = rot(-12, sx * -13, 0) @ V(0, 0, -1)             # points down; tilted: the outer corner sits higher
-        S.add(Inter(Sphere(ec, er + lid_t), HalfSpace(ec + V(0, -0.002, 0.0054) * s, nU), k=0.001), 0.0012,
+    S.sub(Bounded(Inter(Ellipsoid(H(0, 0.0, -0.02), H.r(0.15, 0.17, 0.165)), HalfSpace(H(0, 0, -0.19), V(0, 0.25, -1)),
+                        k=0.01), H(0, 0, -0.02) - 0.2, H(0, 0, -0.02) + 0.2), 0.012)
+    S.sub(Sphere(L["head"] + V(0, -0.044, -0.035), 0.0135), 0.012)
+    top = X.fwd(V(0, 0.046, BH.NECK_CUT + 0.035))
+    S.add(RoundCone(L["neck"] + V(0, 0.014, -0.03), top, 0.048, 0.034, squash=(1.05, 0.95)), 0.028)
+    S.add(Ellipsoid(L["neck"] + V(0, -0.030, -0.052), V(0.029, 0.017, 0.025)), 0.03)
+    head = Inter(X, HalfSpace(V(0, 0, neck_cut), V(0, 0, -1)), k=0.006)
+    S.add(Bounded(head, X.lo, X.hi), 0.010)
+    er = lm["eye_r"]
+    eyes = []
+    for key in ("eye_R", "eye_L"):
+        ec = lm[key]
+        S.add(Sphere(ec, er), 0.0, mat="eye")
+        S.add(Sphere(ec + V(0, -0.49 * er, 0), 0.545 * er), 0.0012, mat="eye")
+        eyes.append(ec)
+    f = er / 0.0150
+    for ec in eyes:
+        sx = 1 if ec[0] > 0 else -1
+        raw = np.array([ec + V(sx * x * f, -0.02, z * f) for x, z in ((-0.0125, 0.0034), (-0.0065, 0.0068), (0.0, 0.0080),
+                                                                      (0.0075, 0.0074), (0.0140, 0.0056), (0.0180, 0.0046))])
+        P = anatomy.surface_hit(S, raw, V(0, 1, 0))
+        S.paint(Chain(list(P), [0.0009, 0.0013, 0.0017, 0.0018, 0.0015, 0.0008]), "lash", soft=0.0012)
+    # heavier upper lid: a thin skin cap over the top of the eyeball, its edge tilted (outer corner up)
+    for sx, ec in zip((1, -1), eyes):
+        nU = rot(-10, sx * -12, 0) @ V(0, 0, -1)
+        S.add(Inter(Sphere(ec, er + 0.0012), HalfSpace(ec + V(0, -0.002, 0.0056 * f), nU), k=0.0008), 0.0014,
               mat="skin")
-        # lid crease roll (casts the shadow line that reads as a lid at game distance)
-        S.add(Inter(Sphere(ec + V(0, -0.0006, 0.0018) * s, er + 0.0034 * s),
-                    HalfSpace(ec + V(0, 0, 0.0085) * s, nU)), 0.003, mat="skin")
-    return hi
+    return dict(H=H, eyes=eyes, eye_r=er, eye_fwd=(0.0, -1.0, 0.0), nose_dz=0.0, mouth_dz=0.0,
+                zm=float(lm["lip_line"][2]), lip=1.0, mouth_w=1.0, lm=lm)
 
 
-def viper_brows(S, H):
-    """Fierce, straighter brows: the inner ends low and thick, a sharp lift toward the tail (no doll arch)."""
+def ear_clear(hi):
+    lm = hi["lm"]
+    return [Sphere(lm[k] + V(sx * 0.004, 0.0, 0.004), 0.025) for k, sx in (("ear_R", 1), ("ear_L", -1))]
+
+
+def viper_brows(S, H, hi):
+    """Fierce brows on the fitted brow line: the inner ends low, a straight rise to a lifted tail (no doll arch,
+    no heavy ridge -- just a thin sculpted lift under the paint)."""
+    ez = float(hi["eyes"][0][2])
+    f = hi["eye_r"] / 0.0138
     for sx in (1, -1):
-        raw = np.array([H(sx * x, -0.2, z) for x, z in ((0.009, -0.002), (0.02, 0.0025), (0.033, 0.0085),
-                                                         (0.046, 0.0115), (0.058, 0.0075))])
+        raw = np.array([V(sx * x * f, -0.2, ez + z * f) for x, z in ((0.010, 0.0128), (0.021, 0.0150), (0.034, 0.0184),
+                                                                     (0.047, 0.0202), (0.057, 0.0170))])
         P = anatomy.surface_hit(S, raw, V(0, 1, 0))
         P, _ = anatomy.resample(P, step=0.002)
         n = len(P)
-        rr = np.interp(np.linspace(0, 1, n), [0, 0.2, 0.7, 1], [0.0027, 0.0028, 0.0021, 0.0008]) * H.s
+        rr = np.interp(np.linspace(0, 1, n), [0, 0.2, 0.7, 1], [0.0022, 0.0025, 0.0019, 0.0007])
         S.paint(Chain(list(P), list(rr)), "browpaint", soft=0.0012)
         Nn = S.grad(P)
-        rs = rr * 0.9
-        S.add(Chain(list(P - Nn * (rs - 0.0004)[:, None]), list(rs)), 0.003)
+        rs = rr * 0.7
+        S.add(Chain(list(P - Nn * (rs - 0.0003)[:, None]), list(rs)), 0.004)
 
 
 def face_paint(S, H, hi):
-    """C2 r1 make-up: lips painted on the SCULPTED lip shapes (BH.sera_head's lip ellipsoids, slightly grown) so the
-    colour follows the vermilion border (r4's two flat ellipses = 'boxy lip paint'); a sharp kohl: thick upper
-    liner on the new lid edge, a long wing to the temple, a lower liner on the outer half; a little smoky lid; two
-    small scale marks under the left eye (v2 ref)."""
+    """C2 r6 make-up on the fitted face: natural lips painted from the fitted lip line (both lips, no box), a
+    sharp kohl -- a thick upper liner on the lid edge with a long wing to the temple and a lower liner on the outer
+    half, a little smoky lid -- and a soft warm contour under the cheekbones."""
     s = H.s
-    zm = -0.0855
-    lips = []
-    for sx in (1, -1):
-        lips.append(Ellipsoid(H(sx * 0.0100, -0.0942, zm - 0.0004), H.r(0.0136, 0.007, 0.0036),
-                              rot(0, sx * 12, sx * -8)))
-        lips.append(Ellipsoid(H(sx * 0.0085, -0.0930, zm - 0.0082), H.r(0.0116, 0.008, 0.0046),
-                              rot(0, sx * -8, sx * 12)))
-    lips.append(Ellipsoid(H(0, -0.0978, zm - 0.0006), H.r(0.004, 0.006, 0.003)))
-    S.paint(Union(*lips, k=0.002 * s), "lips", soft=0.0011)
+    lm = hi["lm"]
+    lip = lm["lip_line"]
+    mw = min(float(lm["mouth_half_w"]), 0.025)
+    S.paint(Union(Ellipsoid(lip + V(0, 0.002, 0.0034), V(mw, 0.010, 0.0044)),
+                  Ellipsoid(lip + V(0, 0.002, -0.0050), V(mw * 0.9, 0.010, 0.0056)), k=0.003), "lips", soft=0.0022)
+    raw = np.array([lip + V(x * mw * 0.9, -0.02, -0.0004 * (abs(x) * 2) ** 2) for x in np.linspace(-1, 1, 9)])
+    P = anatomy.surface_hit(S, raw, V(0, 1, 0))
+    # fill the base mesh's lip slit along its own curve (the 2300-tri head LO kept the slit as a long 'grin'
+    # crease that baked as lines out of the mouth corners) -- the parting line is painted instead
+    S.add(Chain(list(P + V(0, 0.0024, 0)), [0.0012, 0.0016, 0.0019, 0.002, 0.002, 0.002, 0.0019, 0.0016, 0.0012]),
+          0.0016)
+    S.paint(Chain(list(P), [0.0003, 0.0005, 0.0006, 0.0007, 0.0007, 0.0007, 0.0006, 0.0005, 0.0003]), "tattoo",
+            soft=0.0006, value=0.4)                                    # the lip parting line
     for sx, e in zip((1, -1), hi["eyes"]):
         # smoky lid (between the liner and the crease)
         S.paint(Inter(Ellipsoid(e + V(sx * 0.003, -0.012, 0.0075) * s, H.r(0.018, 0.02, 0.0062)),
                       HalfSpace(e + V(0, 0, 0.004) * s, V(0, 0, -1)), k=0.002), "tattoo", soft=0.0025, value=0.35)
         for uw, rr, val in (([(-0.0125, 0.0036), (-0.006, 0.0052), (0.0, 0.0058), (0.007, 0.0058), (0.0135, 0.0064),
-                              (0.021, 0.0092), (0.029, 0.0128), (0.037, 0.0166)],
-                             [0.0011, 0.0016, 0.0019, 0.0019, 0.0018, 0.0013, 0.0009, 0.0004], 0.95),
+                              (0.0195, 0.0086), (0.025, 0.0108), (0.0295, 0.0126)],
+                             [0.0012, 0.0017, 0.0021, 0.0021, 0.0021, 0.0019, 0.0015, 0.0009], 0.95),
                             ([(0.0, -0.0062), (0.0075, -0.0058), (0.0135, -0.0042), (0.019, -0.0016)],
                              [0.0006, 0.0009, 0.0011, 0.0006], 0.85)):
             raw = np.array([e + V(sx * u, -0.02, w) * s for u, w in uw])
@@ -215,22 +298,31 @@ def face_paint(S, H, hi):
             P, _ = anatomy.resample(P, step=0.0015)
             r_ = np.interp(np.linspace(0, 1, len(P)), np.linspace(0, 1, len(rr)), rr) * s
             S.paint(Chain(list(P), list(r_)), "tattoo", soft=0.0007, value=val)
-    # soft contour: warm under the cheekbones
-    S.paint(Union(Sphere(H(0.05, -0.07, -0.058), 0.016 * s), Sphere(H(-0.05, -0.07, -0.058), 0.016 * s)), "blush",
-            soft=0.016, value=0.5)
+    # soft warm contour under the cheekbones (+ a touch on the nose tip / ears)
+    ec = hi["eyes"][0]
+    S.paint(Union(Sphere(V(0.046, ec[1] - 0.004, ec[2] - 0.030), 0.019), Sphere(V(-0.046, ec[1] - 0.004, ec[2] - 0.030), 0.019),
+                  Sphere(lm["nose_tip"] + V(0, 0.004, 0), 0.008)), "blush", soft=0.02, value=0.45)
 
 
-def hair_cap(S, snap, H):
-    """Slicked-back hair over the skull, combed up to the crown tie (grooves converge there)."""
-    gear.scalp_cap(S, snap, H, thick=0.0068, front_z=0.074, back_z=-0.125, exclude=BH.ear_clear(H), noise=0.0,
-                   k_edge=0.012, k_exclude=0.01)
+HAIR_FRONT_Z, HAIR_BACK_Z = 0.074, -0.125
+
+
+def hair_cap(S, snap, H, hi):
+    """Slicked-back hair over the skull, combed back to the tie (grooves converge there). C2 r6: the comb grooves
+    are clipped to the cap (one ran onto the forehead in r1 and read as a scar)."""
+    gear.scalp_cap(S, snap, H, thick=0.0068, front_z=HAIR_FRONT_Z, back_z=HAIR_BACK_Z, exclude=ear_clear(hi),
+                   noise=0.0, k_edge=0.012, k_exclude=0.01)
+    c1, c2 = H(0, -0.095, HAIR_FRONT_Z), H(0, 0.115, HAIR_BACK_Z)
+    nrm = norm(np.cross(V(1, 0, 0), c2 - c1))
     tie = PONY_TIE(H)
     for j in range(11):
         a = -1.25 + 2.5 * j / 10
-        start = H(math.sin(a) * 0.075, -math.cos(a) * 0.085 + 0.01, 0.035 - 0.05 * abs(math.sin(a)))
+        start = H(math.sin(a) * 0.072, -math.cos(a) * 0.08 + 0.01, 0.06 - 0.05 * abs(math.sin(a)))
         raw = [start + (tie - start) * f for f in np.linspace(0, 0.92, 7)]
         P = gear.project_path(S, raw, step=0.004, offset=0.0)
-        S.sub(Chain(list(P), 0.0011 * H.s), 0.0009)
+        P = P[(P - c1) @ nrm > 0.012]
+        if len(P) >= 3:
+            S.sub(Chain(list(P), 0.0011 * H.s), 0.0009)
 
 
 def PONY_TIE(H):
@@ -505,88 +597,171 @@ def pony_bounds(C):
 
 
 # ============================================================================ rigid gear
-CREST_SC, CREST_SR = (0.0, -0.2, 0.03), 0.34          # crest sheet: sphere-shell centre + radius (H units)
+# C2 r6 HOOD (board r5: "the hood is invisible in profile -- a flat disc behind the head"): a CUPPED cobra-hood
+# shell -- a slice of an ellipsoid shell tilted forward (top over the crown), cut to a spade outline in its own
+# front plane. Where the outline reaches the ellipsoid's equator (the wide flares at temple height) the rim comes
+# forward beside the head; at the top and the nape it stays back -- so from the side camera the hood shows as a
+# deep curved shape behind/above the head with a bright rim, and from the front as a wide flared frame.
+HOOD_C = (0.0, 0.01, 0.035)          # ellipsoid centre (H units)
+HOOD_R = (0.21, 0.165, 0.215)         # radii: x / back (b) / up (u)
+HOOD_TILT = 9.0                      # deg: the top leans forward over the crown
+HOOD_T = 0.0072                      # shell half-thickness (H units)
+HOOD_APEX = 0.19                     # u of the spade's apex (where the serpent leaves the hood)
+
+
+def hood_axes():
+    th = math.radians(HOOD_TILT)
+    u = V(0, -math.sin(th), math.cos(th))
+    b = V(0, math.cos(th), math.sin(th))
+    return V(1, 0, 0), b, u
+
+
+def hood_pt(x, zu, out=0.0):
+    """H-frame point on the hood's mid surface at local (x, u); out = offset along the back axis (H units)."""
+    X, b, u = hood_axes()
+    rx, rb, ru = HOOD_R
+    yb = rb * math.sqrt(max(1.0 - (x / rx) ** 2 - (zu / ru) ** 2, 0.0))
+    return V(*HOOD_C) + X * x + b * (yb + out) + u * zu
 
 
 def crest_back_y(z, x=0.0):
-    """H-y of the crest sheet at (x, z)."""
-    c, R = CREST_SC, CREST_SR
-    return c[1] + math.sqrt(max(R * R - (x - c[0]) ** 2 - (z - c[2]) ** 2, 1e-6))
+    """H-y of the hood's mid surface (back side) at H-height z (bisection along +y)."""
+    X, b, u = hood_axes()
+    c = V(*HOOD_C)
+    rx, rb, ru = HOOD_R
+    lo, hi = c[1], c[1] + 0.5
+    for _ in range(40):
+        m = (lo + hi) / 2
+        q = V(x, m, z) - c
+        f = (x / rx) ** 2 + (float(q @ b) / rb) ** 2 + (float(q @ u) / ru) ** 2
+        lo, hi = (m, hi) if f < 1 else (lo, m)
+    return (lo + hi) / 2
+
+
+def serpent_path(H):
+    """The crest serpent's spine (H frame -> world): up the hood's back from just above the ponytail ring, over the
+    apex, rising free above the crown and arching forward into the head over the brow."""
+    pts = [hood_pt(0, zu, 0.024) for zu in (0.0, 0.05, 0.1, 0.14)]
+    ap = hood_pt(0, HOOD_APEX, 0.012)
+    pts += [ap + V(0, 0.004, 0.02), ap + V(0, -0.006, 0.07), ap + V(0, -0.03, 0.11), ap + V(0, -0.062, 0.128)]
+    P, _ = anatomy.resample(np.array([H(*p) for p in pts]), step=0.005)
+    return P
 
 
 def crest(H, captain=False):
-    """The cobra crest (C2 r1d). Two parts, both rigid on the head:
-    1) the HOOD: a stiff spade-shaped scale sheet standing behind the head (concave to it), wider than the skull on
-       both sides, narrowing into the nape -- frames the face from the front / 3/4 (v2 ref);
-    2) the SERPENT: a scaled cobra body rising up the hood's back and arching forward over the crown into a cobra
-       head above the brow (viper_tiers ref) -- the PROFILE read: at the beat-'em-up camera the enemies face
-       sideways, where r1a's flat sheet vanished edge-on and r1b/r1c's wrapping shells read as a helmet/bonnet.
-    The ponytail is threaded through a trim-ringed hole low in the hood. Inner face: pale belly scales with soft
-    bands; serpent belly pale; trim rims; captain: gold + a crown of spikes along the hood rim."""
+    """The cobra crest (C2 r6). Both parts rigid on the head:
+    1) the HOOD: cupped spade-shaped scale shell (see HOOD_*): DARK scaled outer face (paint 'outer'), pale belly
+       inner face with dark cross bands (the cobra's hood markings), a bright rolled rim -- the value contrast that
+       makes the shape read against sky and rock; the ponytail threads through a ringed hole low on its back;
+    2) the SERPENT: a thick scaled cobra body up the hood's back and over the apex, rising free above the crown and
+       arching forward: its own flared hood just behind the head, a big wedge head over the brow with an OPEN mouth
+       (upper + lower jaw, red mouth, bone fangs), dark bead eyes under bright brow ridges, a pale belly stripe
+       down its front. Captain: gold + a crown of spikes along the hood's upper rim."""
     S = Sculpt(materials=GEAR_MATS, default_mat="scale")
     s = H.s
-    c = H(*CREST_SC)
-    R = CREST_SR * s
-    t = 0.0068 * s
-    outline = Union(Ellipsoid(H(0, 0.0, 0.075), H.r(0.2, 1.0, 0.125)),
-                    Ellipsoid(H(0, 0.0, -0.07), H.r(0.085, 1.0, 0.1)), k=0.05 * s)
-    behind = HalfSpace(H(0, 0.03, 0), V(0, -1, 0))
+    Xa, b, u = hood_axes()
+    M = np.stack([Xa, b, u], axis=1)
+    c = H(*HOOD_C)
+    rx, rb, ru = HOOD_R
+    E = Ellipsoid(c, H.r(rx, rb, ru), M)
+    t = HOOD_T * s
+    big = 3.0
+    outline = Union(Ellipsoid(c + u * 0.012 * s, H.r(0.204, big, 0.185), M),
+                    Ellipsoid(c - u * 0.11 * s, H.r(0.088, big, 0.1), M), k=0.05 * s)
+    apex = c + u * HOOD_APEX * s
+    for sx in (1, -1):
+        outline = Inter(outline, HalfSpace(apex, norm(u + Xa * sx * 0.5)), k=0.03 * s)
+    keep = Inter(outline, HalfSpace(c - u * 0.16 * s, -u), HalfSpace(c + b * 0.01 * s, -b), k=0.006 * s)
     hz = -0.035
     hole_c = H(0, crest_back_y(hz), hz)
-    hole = Ellipsoid(hole_c, H.r(0.023, 0.06, 0.023))
-    lo, hi = H(0, 0, 0.05) - 0.32, H(0, 0, 0.05) + 0.32
-    sheet = Diff(Inter(Shell(Sphere(c, R), t), outline, behind, k=0.003), hole, k=0.002)
+    hole = Ellipsoid(hole_c, H.r(0.022, 0.06, 0.022))
+    lo, hi = c - 0.32, c + 0.32
+    sheet = Diff(Inter(Shell(E, t), keep, k=0.003), hole, k=0.002)
     S.add(Bounded(BH.ScaleField(sheet, amp=0.0018), lo, hi), 0.0, mat="scale")
-    frim = Inter(Shell(Sphere(c, R), t + 0.0022), Diff(outline, Offset(outline, -0.011 * s)), behind, k=0.002)
-    S.add(Bounded(frim, lo, hi), 0.002, mat="trim")
-    S.add(Torus(hole_c, 0.023 * s, 0.0045 * s, basis(V(0, 1, 0), V(0, 0, 1))[:, [1, 2, 0]]), 0.002, mat="trim")
-    front = Inter(Diff(Sphere(c, R - t * 0.3), Sphere(c, R - t * 3.0)), outline)
-    S.paint(Bounded(front, lo, hi), "belly", soft=0.002, value=1.0)
-    for j in range(5):
-        z = -0.08 + 0.055 * j
-        S.paint(Bounded(Inter(front, Slab(H(0, 0, z), V(0, 0, 1), 0.005 * s)), lo, hi), "mark2", soft=0.003,
-                value=0.32)
-    # the serpent: up the hood's back, over the crown, a cobra head above the brow
-    raw = [H(0, crest_back_y(0.0) + 0.018, 0.0), H(0, crest_back_y(0.1) + 0.02, 0.1), H(0, 0.1, 0.19),
-           H(0, 0.05, 0.225), H(0, -0.0, 0.232), H(0, -0.04, 0.218)]
-    P, _ = anatomy.resample(np.array(raw), step=0.006)
-    f = np.linspace(0, 1, len(P))
-    Rb = (0.026 - 0.009 * f) * s
-    body = Chain(list(P), list(Rb), squash=(0.85, 1.0), ref=(0, -1, 0))
-    S.add(BH.ScaleField(body, amp=0.0014), 0.006 * s, mat="scale")
-    hc = H(0, -0.075, 0.205)
-    hd = norm(V(0, -1, -0.45))
-    Mh = basis(hd, V(0, 0, 1))
-    S.add(Ellipsoid(hc, H.r(0.052, 0.021, 0.034), Mh), 0.012 * s, mat="scale")                 # flat wedge head
-    for sx in (1, -1):
-        S.add(Ellipsoid(hc + H.r(sx * 0.02, 0.006, 0.0) + hd * 0.004 * s, H.r(0.016, 0.013, 0.012), Mh), 0.008 * s,
-              mat="scale")                                                                     # jaw cheeks
-        S.add(Sphere(hc + H.r(sx * 0.02, -0.012, 0.012), 0.0065 * s), 0.002, mat="bronze")     # eyes
-        tip = hc + hd * 0.036 * s + H.r(sx * 0.009, 0, -0.012)
-        S.add(RoundCone(tip, tip + norm(V(0, -0.25, -1)) * 0.028 * s, 0.0042 * s, 0.0008), 0.002, mat="bone")
+    rim = Inter(Shell(E, t + 0.0026), Diff(outline, Offset(outline, -0.012 * s)), keep, k=0.002)
+    S.add(Bounded(rim, lo, hi), 0.002, mat="trim")
+    hb = norm(hole_c - c)
+    S.add(Torus(hole_c, 0.023 * s, 0.0045 * s, basis(hb, V(0, 0, 1))[:, [1, 2, 0]]), 0.002, mat="trim")
+    # value design: dark outer face, pale inner face with dark hood bands
+    S.paint(Bounded(Diff(Offset(sheet, 0.004), E), lo, hi), "outer", soft=0.002, value=1.0)
+    inner = Inter(Offset(sheet, 0.004), E)
+    for j, zu in enumerate((-0.1, -0.045, 0.01, 0.065, 0.12)):    # dark hood bands on the scale-coloured inner face
+        S.paint(Bounded(Inter(inner, Slab(c + u * zu * s, u, (0.011 - 0.0012 * j) * s)), lo, hi), "mark2", soft=0.004,
+                value=0.6)
+    S.paint(Bounded(Inter(inner, Diff(outline, Offset(outline, -0.03 * s))), lo, hi), "belly", soft=0.01, value=0.6)
+    # ---- the serpent
+    P = serpent_path(H)
+    n = len(P)
+    f = np.linspace(0, 1, n)
+    Rb = np.interp(f, [0, 0.08, 0.5, 0.85, 1.0], [0.012, 0.029, 0.028, 0.022, 0.02]) * s
     T_ = np.gradient(P, axis=0)
     T_ /= np.linalg.norm(T_, axis=1, keepdims=True)
-    i_n = int(len(P) * 0.8)                  # the cobra's own small flared hood just behind its head
-    tn = norm(T_[i_n] - V(1, 0, 0) * float(T_[i_n][0]))
-    Mf = np.stack([V(1, 0, 0), tn, np.cross(V(1, 0, 0), tn)], axis=1)
-    S.add(Ellipsoid(P[i_n], H.r(0.046, 0.04, 0.0095), Mf), 0.008 * s, mat="scale")
-    for k in np.linspace(0.12, 0.7, 6):      # dark bands: the serpent reads as a banded snake, not a pale plume
-        i = int(k * (len(P) - 1))
-        S.paint(Bounded(Inter(Slab(P[i], T_[i], 0.0062 * s), Sphere(P[i], float(Rb[i]) * 1.6)), P[i] - 0.06,
-                        P[i] + 0.06), "mark2", soft=0.003, value=0.8)
-    for i in range(1, len(P) - 1):           # pale belly scales on the serpent's front/under side
-        S.paint(Bounded(Inter(Sphere(P[i], float(Rb[i]) * 1.3), HalfSpace(P[i], norm(V(0, 1, 0.2)))), P[i] - 0.05,
-                        P[i] + 0.05), "belly", soft=0.004, value=0.9)
-    if captain:                              # spikes radiating along the hood rim, upper half
+    body = Chain(list(P), list(Rb), squash=(0.92, 1.0), ref=(0, -1, 0))
+    S.add(BH.ScaleField(body, amp=0.0014), 0.008 * s, mat="scale")
+    Nf = np.cross(T_, V(1, 0, 0))                    # body 'front' normal (belly side), in the yz plane
+    Nf /= np.linalg.norm(Nf, axis=1, keepdims=True)
+    Nf *= np.where(Nf[:, 1] < 0, 1, -1)[:, None]     # face forward (-y) / down
+    for i in range(1, n - 1):
+        S.paint(Bounded(Inter(Sphere(P[i], float(Rb[i]) * 1.25), HalfSpace(P[i] + Nf[i] * float(Rb[i]) * 0.25, -Nf[i])),
+                        P[i] - 0.05, P[i] + 0.05), "belly", soft=0.003, value=0.95)
+        if f[i] < 0.86:
+            S.paint(Bounded(Inter(Sphere(P[i], float(Rb[i]) * 1.3), HalfSpace(P[i] + Nf[i] * float(Rb[i]) * 0.1, Nf[i])),
+                            P[i] - 0.05, P[i] + 0.05), "outer", soft=0.004, value=0.9)
+    # the cobra's own flared hood just behind its head (cupped back -> a swelling of the neck in profile)
+    i_n = int(n * 0.84)
+    tn = T_[i_n]
+    nb = -Nf[i_n]
+    Mf = np.stack([V(1, 0, 0), nb, tn], axis=1)
+    fl = Ellipsoid(P[i_n] + nb * 0.006 * s, H.r(0.084, 0.022, 0.06), Mf)
+    S.add(BH.ScaleField(fl, amp=0.0012), 0.01 * s, mat="scale")
+    S.paint(Bounded(Inter(Offset(fl, 0.004), HalfSpace(P[i_n], nb)), P[i_n] - 0.1, P[i_n] + 0.1), "belly", soft=0.004,
+            value=0.9)
+    S.paint(Bounded(Inter(Offset(fl, 0.004), HalfSpace(P[i_n] + nb * 0.004 * s, -nb)), P[i_n] - 0.1, P[i_n] + 0.1),
+            "outer", soft=0.004, value=0.9)
+    S.add(Inter(Shell(Offset(fl, 0.0), 0.0022 * s), Diff(Ellipsoid(P[i_n], H.r(0.088, 0.06, 0.064), Mf),
+                                                       Ellipsoid(P[i_n], H.r(0.072, 0.06, 0.05), Mf))), 0.002,
+          mat="trim")
+    # head: a wedge over the brow, mouth OPEN (C2 r6: >= 12 px long at 1x in the stage-2 lineup)
+    k_ = 1.3
+    hd = norm(T_[-1] * 0.6 + V(0, -1, -0.32) * 0.4)
+    up = norm(V(0, 0, 1) - hd * float(hd[2]))
+    lat0 = norm(np.cross(hd, up))
+    Mh = np.stack([lat0, hd, up], axis=1)                     # x lateral, y forward, z up
+    hinge = P[-1] + hd * 0.004 * s
+    hc = hinge + hd * 0.05 * k_ * s + up * 0.006 * s
+    S.add(Ellipsoid(hc, H.r(0.034, 0.064, 0.021) * k_, Mh), 0.012 * s, mat="scale")              # upper head
+    S.add(Ellipsoid(hc - hd * 0.03 * k_ * s + up * 0.004 * s, H.r(0.04, 0.03, 0.022) * k_, Mh), 0.01 * s,
+          mat="scale")                                                                          # jowls
+    ca, sa = math.cos(math.radians(30)), math.sin(math.radians(30))
+    jd = norm(hd * ca - up * sa)
+    Mj = np.stack([lat0, jd, norm(np.cross(lat0, jd))], axis=1)
+    jc = hinge + jd * 0.04 * k_ * s - up * 0.012 * s
+    S.add(Ellipsoid(jc, H.r(0.026, 0.046, 0.0085) * k_, Mj), 0.006 * s, mat="scale")             # lower jaw
+    mouth = Union(Ellipsoid(hc - up * 0.02 * k_ * s + hd * 0.008 * s, H.r(0.022, 0.05, 0.012) * k_, Mh),
+                  Ellipsoid(jc + Mj[:, 2] * 0.008 * s, H.r(0.018, 0.04, 0.007) * k_, Mj), k=0.006 * s)
+    S.paint(mouth, "mouth", soft=0.004, value=1.0)
+    S.paint(Bounded(Inter(Ellipsoid(hc, H.r(0.05, 0.09, 0.05) * k_, Mh), HalfSpace(hc - up * 0.004 * s, -up)),
+                    hc - 0.12, hc + 0.12), "outer", soft=0.006, value=1.0)
+    for sx in (1, -1):
+        lat = lat0 * sx
+        ec = hc + lat * 0.026 * k_ * s - hd * 0.014 * k_ * s + up * 0.008 * k_ * s
+        S.add(Sphere(ec, 0.0085 * k_ * s), 0.002, mat="leather_dark")                        # dark bead eye
+        S.add(Ellipsoid(ec + up * 0.0075 * k_ * s + lat * 0.002 * s, H.r(0.009, 0.016, 0.004) * k_, Mh), 0.003 * s,
+              mat="trim")                                                                       # bright brow ridge
+        tip = hc + hd * 0.05 * k_ * s + lat * 0.012 * k_ * s - up * 0.012 * k_ * s
+        S.add(RoundCone(tip, tip - up * 0.036 * k_ * s + hd * 0.006 * s, 0.0048 * k_ * s, 0.0009), 0.002,
+              mat="bone")                                                                       # fangs
+    if captain:                              # spikes radiating along the hood's upper rim
         for j in range(9):
-            a = math.radians(-82 + j * 20.5)
+            a = math.radians(-80 + j * 20)
             if abs(j - 4) < 0.5:
                 continue                     # the serpent rises there
             d2 = V(math.sin(a), 0, math.cos(a))
-            bx, bz = d2[0] * 0.19, 0.075 + d2[2] * 0.118
-            p = H(bx, crest_back_y(bz, bx), bz)
+            lx, lz = d2[0] * 0.196, 0.03 + d2[2] * 0.15
+            p = H(*hood_pt(lx, lz, 0.0))
+            dw = norm(Xa * d2[0] + u * d2[2])
             ln = (0.058 - 0.014 * abs(j - 4) / 4) * s
-            S.add(RoundCone(p - d2 * 0.008, p + d2 * ln, 0.0085 * s, 0.0016), 0.004, mat="trim")
+            S.add(RoundCone(p - dw * 0.008, p + dw * ln, 0.0085 * s, 0.0016), 0.004, mat="trim")
     return S
 
 
@@ -637,25 +812,45 @@ def bracer_plate(snapF, L, side):
     return S
 
 
+def cape_fill(half):
+    """(axis a, axis b, radius) of the capsule the cape drapes over (behind the back)."""
+    return V(0.06 if half else 0.0, 0.035, 1.34), V(0.07 if half else 0.0, 0.065, 1.02), 0.14
+
+
 def cape(snapT, L, half=False):
     """Dusk: a dark torn half-cape hanging from the LEFT shoulder down the back-left to the hips. Captain: a short
-    red cape across both shoulders to the waist. Skinned to the torso/clavicles (no spring chain: short + stiff)."""
+    red cape across both shoulders to the waist. C2 r6 (board r5: 'capes are rigid wedges'): cloth FOLDS -- fold
+    ridges fanning out from the shoulders to a fuller wavy hem -- and the cape now hangs on cape_L/cape_R spring
+    chains (src/anim/springs.js 'cape' family), so it swings with the walk, hits and turns."""
     S = Sculpt(materials=GEAR_MATS, default_mat="cape")
-    fill = Capsule(V(0.06 if half else 0.0, 0.05, 1.34), V(0.07 if half else 0.0, 0.085, 1.02), 0.14)
+    fa, fb, fr = cape_fill(half)
+    fill = Capsule(fa, fb, fr)
+    hz = 1.0 if half else 1.06
+    ridges = []
+    xs = (0.015, 0.075, 0.135, 0.19) if half else (-0.15, -0.075, 0.0, 0.075, 0.15)
+    for i, x in enumerate(xs):
+        def yb(z):
+            t = (fa[2] - z) / (fa[2] - fb[2])
+            ay = fa[1] + (fb[1] - fa[1]) * t
+            ax = fa[0] + (fb[0] - fa[0]) * t
+            return ay + math.sqrt(max(fr * fr - (x - ax) ** 2, 0.0))
+        z0, z1 = 1.36, hz - 0.03
+        a = V(x, yb(z0) - 0.012, z0)
+        b = V(x * 1.12 + (0.012 if i % 2 else -0.012), yb(z1) + 0.008, z1)
+        ridges.append(RoundCone(a, b, 0.006, 0.027 + 0.006 * (i % 2)))
     drape = Union(Offset(snapT, 0.014), fill, k=0.05)
+    drape = Union(drape, *ridges, k=0.022)
     sheet = Shell(drape, 0.0032)
     if half:
         keep = Inter(HalfSpace(V(-0.03, 0, 0), V(-1, 0, 0)), HalfSpace(V(0.235, 0, 0), V(1, 0, 0)),
                      HalfSpace(V(0, -0.02, 0), V(0, -1, 0)), k=0.01)
-        hz = 1.0
     else:
         keep = Inter(HalfSpace(V(-0.2, 0, 0), V(-1, 0, 0)), HalfSpace(V(0.2, 0, 0), V(1, 0, 0)),
                      HalfSpace(V(0, -0.015, 0), V(0, -1, 0)), k=0.01)
-        hz = 1.06
     shoulder = Union(*[Sphere(L["shoulder_" + s_] + V(-0.01 * (1 if s_ == "L" else -1), 0.0, 0.03), 0.075)
                        for s_ in (("L",) if half else ("L", "R"))])
     top = Union(HalfSpace(V(0, 0, 1.47), V(0, 0, 1)), shoulder)
-    hem = Displace(HalfSpace(V(0, 0, hz), V(0, 0, -1)), 0.02, 20.0, 2, seed=41 if half else 43)
+    hem = Displace(HalfSpace(V(0, 0, hz), V(0, 0, -1)), 0.022, 18.0, 2, seed=41 if half else 43)
     reg = Inter(sheet, keep, top, hem, k=0.004)
     reg = Diff(reg, arm_cutter(L, r_up=0.064, r_fore=0.06), k=0.004)
     rng = np.random.RandomState(7 if half else 9)
@@ -663,18 +858,62 @@ def cape(snapT, L, half=False):
         ln = rng.uniform(0.05, 0.1)
         reg = Diff(reg, Ellipsoid(V(float(x) + rng.uniform(-0.02, 0.02), 0.15, hz + ln * 0.4), V(0.005, 0.15, ln)),
                    k=0.002)
-    lo, hi = V(-0.32, -0.25, 0.9), V(0.32, 0.3, 1.62)
+    lo, hi = V(-0.32, -0.25, 0.9), V(0.32, 0.36, 1.62)
     S.add(Bounded(Displace(reg, 0.001, 16.0, 2, seed=5), lo, hi), 0.0, mat="cape")
     clasp = L["shoulder_L"] + V(-0.06, -0.06, 0.035)
     S.add(Bounded(Inter(Offset(snapT, 0.02), Sphere(clasp, 0.022)), clasp - 0.05, clasp + 0.05), 0.003, mat="trim")
     return S
 
 
+# cape spring chains (rig: cape_L_1..2 + cape_R_1..2 under chest; jade/crimson carry them unweighted)
+CAPE_CHAIN_Z = (1.40, 1.21, 1.0)
+CAPE_CHAIN_X = 0.1
+
+
+def cape_chain_bones():
+    out = []
+    for side, sx in (("L", 1), ("R", -1)):
+        par, conn = "chest", False
+        for i in range(len(CAPE_CHAIN_Z) - 1):
+            za, zb = CAPE_CHAIN_Z[i], CAPE_CHAIN_Z[i + 1]
+            ya, yb_ = 0.15 + 0.02 * i, 0.15 + 0.02 * (i + 1)
+            nm = f"cape_{side}_{i+1}"
+            out.append((nm, V(sx * CAPE_CHAIN_X, ya, za), V(sx * CAPE_CHAIN_X * 1.08, yb_, zb), par, conn))
+            par, conn = nm, True
+    return out
+
+
+def cape_post(half):
+    """skin.skin post hook: the cape's top stays on the sdf torso weights (chest / clavicles), below it the cape
+    hangs on its chain(s) -- a smooth z blend chest -> cape_*_1 -> cape_*_2, and L/R by x for the captain."""
+    z0, z1, z2 = CAPE_CHAIN_Z
+
+    def post(P, names, W):
+        z, x = P[:, 2], P[:, 0]
+        chain = [i for i, n in enumerate(names) if n.startswith("cape_")]
+        W = W.copy()
+        W[:, chain] = 0.0
+        W = W / np.maximum(W.sum(axis=1, keepdims=True), 1e-9)
+        w_top = shaders.smooth01(z, z0 - 0.07, z0 + 0.01)
+        w2 = shaders.smooth01(-z, -(z1 + 0.02), -(z1 - 0.09))
+        w1 = np.clip(1.0 - w_top - w2, 0, 1)
+        sL = np.ones(len(P)) if half else np.clip(0.5 + x / 0.12, 0, 1)
+        W = W * w_top[:, None]
+        for side, ws in (("L", sL), ("R", 1 - sL)):
+            for k, wk in ((1, w1), (2, w2)):
+                nm = f"cape_{side}_{k}"
+                if nm in names:
+                    W[:, names.index(nm)] += wk * ws
+        W, _ = skin.top_k(W, 4)
+        return W / np.maximum(W.sum(axis=1, keepdims=True), 1e-9)
+    return post
+
+
 def gear_bounds(name, L):
     if name.startswith("crest"):
         return V(-0.3, -0.25, 1.4), V(0.3, 0.32, 2.0)
     if name.startswith("cape"):
-        return V(-0.32, -0.25, 0.9), V(0.32, 0.3, 1.62)
+        return V(-0.32, -0.25, 0.9), V(0.32, 0.36, 1.62)
     if name.startswith("plate"):
         el, wr, b, Lf = forearm_frame(L, name[-1])
         c = el + b * Lf * 0.6
@@ -725,7 +964,7 @@ def build_gear(S_body, L, H, names, h=0.0028):
     return out
 
 
-GEAR_TRIS = {"crest": 1300, "crest_captain": 1700, "mantle": 540, "plate": 260, "cape_half": 700, "cape_captain": 820}
+GEAR_TRIS = {"crest": 1700, "crest_captain": 1900, "mantle": 540, "plate": 260, "cape_half": 760, "cape_captain": 860}
 SYM_GEAR = ("crest", "cape_captain")
 
 
@@ -781,10 +1020,22 @@ def p_viper_scale(c, pal):
     if w.any():
         rgb = shaders.mix(rgb, rgb / np.maximum(pal["scale"], 1e-3) * pal["belly"] * 0.8 + pal["belly"] * 0.2,
                           np.clip(w, 0, 1) * 0.85)
+    w = c.paint("outer")              # C2 r6: the crest's DARK outer scales (value contrast vs sky / rock)
+    if w.any():
+        dk = np.asarray(pal["scale_deep"]) * 1.05 + np.asarray(pal["scale"]) * 0.06
+        lum = rgb.mean(axis=1) / max(float(np.mean(pal["scale"])), 1e-3)   # keep only a faint scale pattern
+        dark = dk[None, :] * np.clip(0.6 + 0.4 * lum, 0.65, 1.35)[:, None]
+        wo = np.clip(w, 0, 1)
+        rgb = shaders.mix(rgb, dark, wo * 0.94)
+        metal = metal * (1.0 - 0.8 * wo)          # no bright metallic scale lips on the dark side
+        rough = rough + 0.12 * wo
     for key in ("mark", "mark2"):
         w = c.paint(key)
         if w.any():
             rgb = shaders.mix(rgb, pal[key], np.clip(w, 0, 1) * 0.92)
+    w = c.paint("mouth")              # the crest cobra's open mouth
+    if w.any():
+        rgb = shaders.mix(rgb, shaders.srgb(120, 26, 30), np.clip(w, 0, 1) * 0.9)
     return rgb, rough, metal, emit
 
 
@@ -798,8 +1049,8 @@ def p_viper_skin(c, pal):
     """BH.p_skin (lash line, brow strokes) + natural matte lips (lip colour follows the sculpted lip shapes) and
     the small scale marks under the left eye."""
     face = shaders.smooth01(c.P[:, 2], 1.55, 1.6)
-    c.cf = c.cf * (1.0 - 0.55 * face)        # softer painted creases on the face (fast r1 read 'older/harsh')
-    c.cb = c.cb * (1.0 - 0.55 * face)
+    c.cf = c.cf * (1.0 - 0.8 * face)         # C2 r6: much softer painted creases on the face (board: 'hard creases')
+    c.cb = c.cb * (1.0 - 0.8 * face)
     rgb, rough, metal, emit = BH.p_skin(c, pal)
     lips = np.clip(c.paint("lips") * 1.1, 0, 1)
     if lips.any():
@@ -956,7 +1207,7 @@ def build(args):
     pipeline.log(f"sculpts ready {time.time()-t:.1f}s ({len(S.ops)} body ops)")
     L["kilt_chain_pts"] = charkit.kilt_chain_points(KP, KILT_CHAIN)
     L["hair_chain_pts"] = chain_points(PC, H)
-    arm = rig.build_armature(L, ASSET, hair_chain=HAIR_CHAIN, kilt_chain=KILT_CHAIN)
+    arm = rig.build_armature(L, ASSET, hair_chain=HAIR_CHAIN, kilt_chain=KILT_CHAIN, extra=cape_chain_bones())
 
     t = time.time()
     his = {}
@@ -1007,7 +1258,7 @@ def build(args):
     pipeline.log(f"LO meshes {time.time()-t:.1f}s tris={report['parts']}")
 
     t = time.time()
-    body_bones = [b.name for b in arm.data.bones if b.use_deform and not b.name.startswith(("kilt_", "hair_"))]
+    body_bones = [b.name for b in arm.data.bones if b.use_deform and not b.name.startswith(("kilt_", "hair_", "cape_"))]
     body_W = skin.skin(los["body"], arm, method=args.skin, S=S, allowed=body_bones,
                        overrides=[(charkit.head_mask(H), "head"), (crotch_mask, "hips")] +
                                  [(charkit.wrist_mask(L, s, beyond=0.03), "hand_" + s) for s in ("L", "R")])
@@ -1023,8 +1274,10 @@ def build(args):
     skin.skin(los["pony"], arm, method="sdf", allowed=["head"] + [f"hair_{i+1}" for i in range(HAIR_CHAIN)],
               power=3.0, overrides=[(pony_root, "head")])
     for nm, (_, bone) in G.items():
-        if bone is None:                  # capes: skinned to the upper torso + clavicles
-            skin.skin(los[nm], arm, method="sdf", allowed=CAPE_BONES, power=3.0, smooth=2)
+        if bone is None:                  # capes: top on the upper torso + clavicles, the rest on the cape chains
+            chain = [b_[0] for b_ in cape_chain_bones() if nm.endswith("captain") or "_L_" in b_[0]]
+            skin.skin(los[nm], arm, method="sdf", allowed=CAPE_BONES + chain, power=3.0, smooth=2,
+                      post=cape_post(nm.endswith("half")), restrict=False)
         else:
             charkit.rigid_bind(los[nm], arm, bone)
     pipeline.log(f"skinning {time.time()-t:.1f}s")
@@ -1042,7 +1295,8 @@ def build(args):
         return
 
     t = time.time()
-    report["uv_refolded"] = charkit.body_unwrap(los["body"], arm, body_W, H, face_density=2.4, head_density=1.2)
+    report["uv_refolded"] = charkit.body_unwrap(los["body"], arm, body_W, H, face_density=2.8, head_density=1.0,
+                                                 face_box=(-0.012, -0.16, 0.5))   # C2 r6: no forehead seam
     for s in ("L", "R"):
         charkit.smart_uv(los["hand_" + s], 66.0, 1.2)
     charkit.smart_uv(los["kilt"], 70.0, 0.9)
@@ -1053,7 +1307,7 @@ def build(args):
     pipeline.log(f"UV charts {time.time()-t:.1f}s")
 
     extra_p = dict(eyes=[tuple(e) for e in hi_["eyes"]], eye_r=hi_["eye_r"], eye_fwd=hi_["eye_fwd"],
-                   z_knee=float(VIPER["knee_z"]), z_chest=float(VIPER["chest_z"]), iris_deg=30.0, pupil_deg=11.0)
+                   z_knee=float(VIPER["knee_z"]), z_chest=float(VIPER["chest_z"]), iris_deg=28.0, pupil_deg=11.0)
     sculpt_of = {"body": S, "hand_L": Sh["L"], "hand_R": Sh["R"], "kilt": Sk, "fangs": Sf, "pony": St}
     sculpt_of.update({k: v[0] for k, v in G.items()})
     for k, lst in his.items():
@@ -1121,8 +1375,8 @@ def parse():
     ap.add_argument("--outdir", default=None)
     ap.add_argument("--device", default="AUTO")
     ap.add_argument("--skin", default="sdf")
-    ap.add_argument("--body-tris", type=int, default=8200)
-    ap.add_argument("--head-tris", type=int, default=1800)
+    ap.add_argument("--body-tris", type=int, default=7700)
+    ap.add_argument("--head-tris", type=int, default=2300)
     ap.add_argument("--hand-tris", type=int, default=460)
     ap.add_argument("--kilt-tris", type=int, default=1700)
     return ap.parse_args(argv)

@@ -344,3 +344,59 @@ hero_weapons_closeups.png (copper + steel edge band + teal inlay; ram-skull guar
   four); the edge-on spin ticks (above) need an animation-side solution (blade flats counter-rotating against the
   pelvis through the pirouette) if the board still calls them out; the hue lock is available to every other actor
   material via userData.kcaMetalTint (bosses' plate / chainmail would benefit — told the teams on _coord-C2.md).
+
+## Wave C2 r6 (iter 6) — board r5 6.92 FAIL (Muse 7.17 / Sol 6.92 / Opus 6.67) → VALUE RANGE: polished metal, not painted ceramic
+
+Board r5 credited the hue lock (colour stable at every angle, grey-blue wash gone, Grudgebrand warm steel with a dark
+fuller, Dawn gold) and was unanimous on the gap: the metals read as PAINTED CERAMIC — the Copper Ax a uniform pale
+salmon head with a wide near-white edge band and pale teal runes (no dark body, no highlight in any of 12 frames), the
+select weapons flat matte with no brazier highlight, Dusk flat lavender on select / neon royal blue in play, Dawn broad
+colour bands. Refs: hero_weapon_materials.png (copper ax = dark red-brown body, bright pink-orange edge, DARK recesses).
+
+- ROOT CAUSES (measured, not guessed): (1) a polished vertical flat seen from the game camera mirrors the SKY — stage 1's
+  sky is a near-uniform violet, so the IBL filled every cheek with the same mid value and the r5 lock (floor 0.5 x albedo)
+  then lifted whatever was darker up to that mid: one value. (2) The select set's sky is near-black (env 0.22): a metal
+  texel there reflects nothing, the lock floors it at the albedo → flat paint; the braziers sit BEHIND the heroes and
+  cannot mirror into a camera-facing flat at all. (3) The r4/r5 bakes carried a PAINTED specular band + bright-copper lift
+  + a 2.6 cm warm-white edge band — fixed pale stripes that print the same in every frame. (4) Dusk's lock re-tinted the
+  whole lit range to a blue-violet albedo chroma → saturated royal blue at high luminance.
+- ENGINE (src/render/characterLook.js, my lock block only; CHANGELOG_SHARED; cache key |kcaChar7 with the VFX team's
+  parallel contact-fill edit): per-material VALUE-RANGE controls, 0 / 1 = r5 behaviour for every other actor material:
+  · `kMetalEnv` (new per-material uniform, material.userData.kcaMetalEnv, default 1) scales the IBL specular on metal
+    texels BEFORE the lock; the energy taken away is handed to a POLISHED KEY STREAK — a soft lobe (exponent 16 → 5 by
+    roughness) where the reflection vector meets the actor key, so a turning bit / bevel sweeps a hot streak instead of
+    mirroring a structureless sky (0 at kMetalEnv = 1).
+  · `kMetalTint.w` = contrast: the lit luminance is expanded about the albedo's own luminance (pow(lit / albedo, 1 + w)),
+    so recesses / the shadow side go DARKER than the albedo and the streak hotter, a texel lit to its albedo is unchanged;
+    the floor (y) applies after the expansion.
+  · anim/retarget.js: per-weapon tables — copperax [0.85, floor 0.22, desat 0.6, contrast 0.7] env 0.4; grudgebrand
+    [0.85, 0.3, 0.5, 0.45] env 0.6; dawn [0.85, 0.24, 0.55, 0.6] env 0.45; dusk [0.5, 0.24, 0.8, 0.6] env 0.45 (half the
+    neutral scene-lit colour passes + strong highlight desaturation = grey-violet steel, not royal blue). A/B hooks
+    `&mtint=s,f,d,c` and `&menv=x`.
+- SELECT (src/ui/select3d.js, UI-owned, 3 additive lines: import + `applySelectWeaponEnv(game, heroes)` after the hero
+  loop + its dispose; posted on _coord-C2.md, logged in CHANGELOG_SHARED): NEW src/render/weaponEnv.js gives ONLY the
+  four hero weapon materials (per-instance clones, AssetLoader.weapon → cloneMats) a small reflection PMREM of the
+  barrow set — cool slate vault above, warm brazier glow low on both sides, two warm soft boxes high in front where the
+  chosen-hand spot sits, a cool back lamp — rendered once at set build at the set's env resolution (same cube-UV program
+  variant as the scene environment → no new program), disposed with the set. No light / camera / hand / floor change.
+  `&wenv=0` = off. Probe progress/tmp/c2r6/select_env_probe.mjs: all four materials carry the env, patched, tint set.
+- BAKES (Blender, visual only; grip / offhand / blade_tip / bit_edge nodes, hafts, hit boxes unchanged):
+  · Copper Ax (build_weapon_copper_ax.py): darker, more saturated mid copper 182/74/26 (r5 212/96/38), copper_deep 98/34/14,
+    the painted specular band 0.5 → 0.12 and the bright-copper lift 0.40 → 0.22 (real highlights come from the lights now),
+    DARK OXIDISED RECESSES: an 'oxide' paint halo (r +5 mm, soft 5 mm) round every knot ring, knot tail and rune stroke +
+    cavity term → 54/20/11 tarnish, rougher, slightly less metallic; cheeks rough 0.20-0.30 (r5 0.30-0.42); the forge-welded
+    edge band 2.6 → ~1.3 cm and now a POLISHED pale-copper bevel 246/214/192, metal 0.92, rough ~0.14 (r5: a warm-white
+    0.7-metal border); rune teal 36/176/150 → 22/132/112 and the glow 0.16/0.78/0.64 → 0.10/0.52/0.42; bake-post cavity
+    tint 0.5/0.36/0.3 → 0.30/0.20/0.16.
+  · Dawn & Dusk (build_weapon_dawn_dusk.py): a fuller-to-edge VALUE GRADIENT on every flat (dark at the back / fuller
+    side, lighter toward the cutting bevel), the bevel plane RAMPS from a mid tone at its inner line to the bright colour
+    next to the honed edge (a bright bevel LINE that holds the hue, not a flat pale band), glossier (rough 0.32-0.34 flats,
+    bevel -0.14, edge -0.16), bake-post cavity tint → 0.34/0.26/0.24. Dawn: face 112/64/12, bevel 184/128/36 → 252/196/70,
+    fuller 196/134/52. Dusk: face 104/86/130 (fast1's 92/84/128 printed dark NAVY under the stage-1 blue shadow grade),
+    bevel 132/112/174 → 218/200/246, fuller 48/32/84, silver edge.
+  · Grudgebrand: bake unchanged (board credit); engine floor / contrast / env + the select env only.
+- NOT changed: Dawn / Dusk edge-on spin ticks (light_3 / jump_attack pirouettes). The r5 probe already showed a 360° spin
+  with the blades out must sweep the flat through the view axis somewhere (the ticks only MOVE with extra wrist roll);
+  the Seraphine builder is editing her head / hair in parallel, so hero_seraphine.js is untouched this round.
+- NEW TOOL tools/value_range.mjs: per probe frame, pixels in the weapon's hue band inside the grip/tip/bit box →
+  luminance p10 / p50 / p90, dark (< 0.22) and bright (> 0.62) fractions, 3-VALUE verdict (p10 < 0.22 AND p90 > 0.62).

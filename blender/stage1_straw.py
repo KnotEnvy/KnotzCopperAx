@@ -65,16 +65,21 @@ def roof(B,C,rng,hx,H,slope,D,N,hole,paint,rim,side,sag):
     # The backing is consumed farther than the reeds: no cut-wall or outline.
     def core(u,t):
         x=-hx-.38+u*(hx*2+.76);v=t*(slope-.03)
-        return x,v,Vector((x,0,H-sag(x,v)))+D*v-N*.08,u,t
+        return x,v,Vector((x,0,H-sag(x,v)))+D*v-N*(.14+.025*math.sin(x*29)),u,t
     def coreface(p):
-        # Back roof underside has real pitch, fibre relief and a warm falloff.
-        colors=[(.34,.30,.25) if side==1 else (.055,.060,.065) for a in p]
+        # The dark backing has real pitch; fine reed packing below it receives bounce.
+        colors=[(.65,.53,.36) if side==1 else (.12,.14,.15) for a in p]
         B.face([a[2] for a in p],1,[(a[3],a[4]) for a in p],colors)
+        if side==1:
+            # Fine reed packing on the actual far pitch, visible from inside.
+            # The same straw atlas supplies strands instead of stretched trim.
+            C.face([a[2]-N*.025 for a in p],-1,
+                   [(a[3]*9,1-a[4]*3) for a in p],col=(.60,.48,.31),smooth=True)
     clipgrid(core,30,20,coreface,lambda x,v:hole(x,v)-.13)
     for row in range(8):
         x=-hx-.48
         while x<hx+.40:
-            width=min(rng.uniform(.48,.86),hx+.52-x);start=row*slope/8-.10+rng.uniform(-.065,.065)
+            width=min(rng.uniform(.48,.86),hx+.52-x);start=row*slope/8-.10+rng.uniform(-.07,.07)
             length=slope/8+rng.uniform(.22,.29);phase=rng.random()*6.28
             # Individual sheaves end at different lengths. Fine serrations and
             # sparse drooping tips belong to these alpha cards, never to a rim.
@@ -94,6 +99,12 @@ def roof(B,C,rng,hx,H,slope,D,N,hole,paint,rim,side,sag):
                        [paint(a[0],a[1]) for a in p],ember=[heat(a) for a in p],smooth=True)
             def edge(a,b):
                 rim.append(tuple((a[2]+b[2])*.5))
+                # Each cut sheaf has its own 3cm exposed cross section. It uses
+                # the same reed texture and gaps as the card above, not a rim tube.
+                depth=.025+.018*abs(math.sin(phase))
+                C.face([a[2],b[2],b[2]-N*depth,a[2]-N*depth],-1,
+                       [(a[3],1-a[4]),(b[3],1-b[4]),(b[3],.95),(a[3],.95)],
+                       col=(.08,.09,.085),ember=0,smooth=False)
                 if rng.random()>.16:return
                 # A few torn reed sheaves hang INTO the missing roof. The same
                 # straw texture/normal/char material shades them, with no beams.
@@ -103,7 +114,7 @@ def roof(B,C,rng,hx,H,slope,D,N,hole,paint,rim,side,sag):
                 for aa,bb,ta,tb in [(p,mid,0,.55),(mid,tip,.55,1)]:
                     C.face([aa+Vector((-w,0,0)),aa+Vector((w,0,0)),bb+Vector((w*.45,0,0)),bb+Vector((-w*.45,0,0))],-1,
                            [(.15,1-ta),(.30,1-ta),(.30,1-tb),(.15,1-tb)],
-                           col=(.025,.030,.032),ember=[.35,.35,.85,.85],smooth=True)
+                           col=(.025,.030,.032),ember=[0,0,.25,.25],smooth=True)
             near=side==-1 and min(hole(x+width*u,start+length*t) for u in (0,.5,1) for t in (0,.5,1))<1.7
             clipgrid(card,8 if near else 2,7 if near else 3,emit,field,edge if side==-1 else None)
             x+=width*.98

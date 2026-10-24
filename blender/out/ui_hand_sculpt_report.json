@@ -2,30 +2,30 @@
   "device": "CUDA",
   "fast": false,
   "res": 2048,
-  "ops": 58,
+  "ops": 61,
   "probe": {
     "palm_top_under_feet": {
-      "min": 1.158,
-      "max": 1.216,
-      "mean": 1.1994,
+      "min": 1.16,
+      "max": 1.208,
+      "mean": 1.18235,
       "holes": 0,
       "target": 1.216
     }
   },
-  "hi_tris": 1781456,
+  "hi_tris": 1040912,
   "lo_tris": 34000,
   "geom_qa": {
-    "components": 2,
-    "smallest_component_verts": 76,
+    "components": 1,
+    "smallest_component_verts": 16998,
     "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "flipped_edges": 0,
     "degenerate_faces": 0,
-    "signed_volume_m3": 0.29289,
+    "signed_volume_m3": 0.12547,
     "validate_repaired": false
   },
-  "uv_fill": 0.4382194501945313,
-  "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/hands_r12/release.glb",
-  "glb_mb": 2.403456,
-  "seconds": 129.64556312561035
+  "uv_fill": 0.4289222277760577,
+  "glb": "progress/tmp/hands_r13/release.glb",
+  "glb_mb": 2.1066,
+  "seconds": 122.67951488494873
 }

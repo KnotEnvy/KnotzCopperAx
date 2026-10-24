@@ -275,10 +275,10 @@ def sera_head(S, L):
     # slim ONE-column neck: visible below the weld, hidden inside the base-mesh neck above it (no cords)
     S.add(RoundCone(L["neck"] + V(0, 0.014, -0.03), V(0, 0.046, NECK_CUT + 0.035), 0.050, 0.035, squash=(1.05, 0.95)),
           0.028)
-    S.add(Ellipsoid(L["neck"] + V(0, -0.030, -0.052), V(0.030, 0.018, 0.026)), 0.03)       # suprasternal fill
+    S.add(Ellipsoid(L["neck"] + V(0, -0.030, -0.050), V(0.040, 0.022, 0.034)), 0.040)      # suprasternal fill (C2 r3: wider, softer)
     # ---- the fitted base-mesh head + neck, cut at the weld plane (inside the column), soft weld
     head = Inter(grid, HalfSpace(V(0, 0, NECK_CUT), V(0, 0, -1)), k=0.006)     # keep z > NECK_CUT
-    S.add(Bounded(head, grid.lo, grid.hi), 0.010)
+    S.add(Bounded(head, grid.lo, grid.hi), 0.016)                              # C2 r3: softer weld (throat crease)
     # ---- eyeballs: separate surfaces in the sockets (white sclera, amber-brown iris, dark pupil in p_eye)
     eye_r = float(lm["eye_r"])
     eyes = []
@@ -614,7 +614,11 @@ LOCKS = [(7, 35, 60, 0.044, 0.016, 0.006, 0.002, 0.35),
          (158, -22, -24, 0.038, 0.014, 0.002, 0.0, 0.50)]
 LOCKS_UP = [(15, 50, 64, 0.042, 0.014, 0.004, 0.002, 0.40), (42, 48, 54, 0.042, 0.014, 0.004, -0.002, 0.45),
             (68, 42, 36, 0.040, 0.014, 0.003, 0.002, 0.50)]
-UP_LIFT = 0.006
+UP_LIFT = 0.004
+# C2 r3: the solid locks are the under-mass beneath alpha hair cards (seraphine_hair_cards.py)
+UNDER = dict(thick=0.80, bulge=0.60, k_mass=0.0060)
+CARD_CUTOFF = 0.4
+CARD_SPECULAR = 0.12      # KHR_materials_specular on the card material (grazing Fresnel cap; fast build #2 = mirror flakes)
 # temple tendrils (head-frame points, right side; mirrored): width, thick
 # v3: 25 mm further back (fast build #1: they hung across the eye in profile) -- beside the cheekbone / in front of the ear
 TENDRILS = [([(0.066, -0.030, 0.022), (0.076, -0.038, 0.002), (0.082, -0.036, -0.022), (0.083, -0.044, -0.046),
@@ -686,17 +690,21 @@ def hair_design(S_body, L, H, seed=17):
     tie = hc + g_dir * (tie_r + GATHER["off"])
     rng = np.random.RandomState(seed)
     locks = []
+    card_locks, card_tendrils = [], []
     for layer, lift in ((LOCKS, 0.0), (LOCKS_UP, UP_LIFT)):
         for li, (az, el, elt, w, th, bulge, bow, pk) in enumerate(layer):
             sides = (1, -1) if az > 0 else (1,)
             for sx in sides:
                 azr = math.radians(sx * az + rng.uniform(-2.0, 2.0))
                 elr = math.radians(el + rng.uniform(-1.5, 1.5))
-                wj, tj = w * rng.uniform(0.94, 1.06) * s, th * rng.uniform(0.94, 1.06) * s
-                stag = 0.003 * (li % 2)              # every other lock rides 3 mm higher = shingle steps
-                P, nrm = _lock_path(S_body, hc, _dir(azr, elr), _dir(math.pi, math.radians(elt)), tj, bulge * s,
+                # C2 r3: the solid locks are only the UNDER-MASS beneath the alpha hair cards -> thinner, lower
+                wj, tj = w * rng.uniform(0.94, 1.06) * s, th * UNDER["thick"] * rng.uniform(0.94, 1.06) * s
+                stag = 0.0015 * (li % 2)             # every other lock rides 1.5 mm higher = shingle steps
+                g_dir_l = _dir(math.pi, math.radians(elt))
+                P, nrm = _lock_path(S_body, hc, _dir(azr, elr), g_dir_l, tj, bulge * UNDER["bulge"] * s,
                                     sx * bow * s, lift=(lift + stag) * s, peak=pk)
                 locks.append(dict(path=P, width=wj, thick=tj, root_dir=_dir(azr, elr), normal=nrm))
+                card_locks.append(dict(root_dir=_dir(azr, elr), g_dir=g_dir_l, width=wj))
     # temple tendrils: loose round strands from the temple hairline down beside the cheek, hugging the skin
     for sx in (1, -1):
         for pts, w, th in TENDRILS:
@@ -709,8 +717,7 @@ def hair_design(S_body, L, H, seed=17):
                     break
                 P[bad] -= S_body.grad(P[bad]) * dd[bad][:, None]
             P[0] = S_body.project(P[:1], offset=-0.003)[0]
-            nrm = S_body.grad(P[len(P) // 2][None])[0]
-            locks.append(dict(path=P, width=w * s, thick=th * s, root_dir=norm(P[0] - hc), normal=nrm, strands=False))
+            card_tendrils.append(P)          # C2 r3: tendrils are alpha cards resting on the cheek (not tubes)
     # ---- French plait centre line on the scalp: centre-back from the crown down to the gather
     els = np.linspace(FRENCH["el0"], GATHER["el"], 36)
     dirs = np.array([_dir(math.pi, e) for e in els])
@@ -772,7 +779,8 @@ def hair_design(S_body, L, H, seed=17):
     jt = min(j_tie + 3, len(C) - 1)
     jt2 = min(j_tie + 8, len(C) - 1)
     ties = dict(top=(C[jt], Tn[jt], R[jt]), top2=(C[jt2], Tn[jt2], R[jt2] * 0.97), bottom=(C[j0], Tn[j0], R[j0]))
-    return locks + tuft, braid, ties, C[free], tie + g_dir * 0.004
+    cards_src = dict(locks=card_locks, tendrils=card_tendrils, g_dir=g_dir, hc=hc, s=s)
+    return locks + tuft, braid, ties, C[free], tie + g_dir * 0.004, cards_src
 
 
 class StrandChain(Prim):
@@ -837,12 +845,13 @@ def _torus_frame(t):
 
 
 def hair_sculpts(S_body, L, H, seed=17):
-    soft, braid, ties, C, gather_c = hair_design(S_body, L, H, seed)
+    soft, braid, ties, C, gather_c, cards_src = hair_design(S_body, L, H, seed)
     out = {}
     ring_cache = {}
     for detail in ("lo", "hi"):
-        # lock masses: own ring-free sculpt (smooth-k chains); hi = 3 fused sub-strands per lock for the normal bake
-        Ss, meta_s = lock_sculpt(soft, detail=detail, seed=seed)
+        # C2 r3: the lock masses are a SOFT under-mass (k_mass 4 mm, no strand grooves) under the alpha hair cards;
+        # gaps between cards read as its shadow, never as a seam
+        Ss, meta_s = lock_sculpt(soft, detail=detail, seed=seed, k_mass=UNDER["k_mass"], grooves=False)
         Sb, meta_b = hair.clump_sculpt(braid, mat="mane", materials=HAIR_MATS, detail=detail, grooves=3, seed=seed,
                                        split_tips=False, k_clump=0.002, k_mass=0.0022, tip_frac=0.10, root_frac=0.04,
                                        root_thick=0.90)
@@ -864,7 +873,30 @@ def hair_sculpts(S_body, L, H, seed=17):
                 Ss.add(Torus(c + t * 0.012, r * 0.76, 0.003, M), 0.001, mat="bronze")
         circlet(Ss, S_body, H, ring_cache)
         out[detail] = (Ss, meta_s + meta_b)
-    return out["hi"][0], out["lo"][0], out["hi"][1], C, len(soft)
+    S_lo = out["lo"][0]
+    cards = design_hair_cards(S_body, S_lo, cards_src, seed)
+    return out["hi"][0], S_lo, out["hi"][1], C, len(soft), cards
+
+
+def design_hair_cards(S_body, S_under, src, seed=17):
+    """C2 r3: alpha-tested strand cards over the under-mass (blender/seraphine_hair_cards.py). The combined field
+    body + under-mass is what the cards ride on; tendrils rest on the body (cheek) field."""
+    import seraphine_hair_cards as HCARDS
+    importlib.reload(HCARDS)
+
+    def dist(P):
+        return np.minimum(S_body.dist(P), S_under.dist(P))
+
+    def grad(P):
+        P = np.asarray(P, float)
+        g = np.zeros_like(P)
+        for a in range(3):
+            o = np.zeros(3)
+            o[a] = 0.0015
+            g[:, a] = (dist(P + o) - dist(P - o)) / 0.003
+        return g / np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)
+    return HCARDS.design_cards(dist, grad, S_body.dist, S_body.grad, src["hc"], src["locks"], src["tendrils"],
+                               src["g_dir"], s=src["s"], seed=seed + 5)
 
 
 def circlet(S, S_body, H, ring_cache):
@@ -906,12 +938,18 @@ def circlet(S, S_body, H, ring_cache):
     fn = norm(f - hc)
     up = norm(V(0, 0, 1) - fn * fn[2])
     side = np.cross(fn, up)
-    S.add(Chain([f - fn * 0.0006, f + fn * 0.0024], 0.0100), 0.0008, mat="bronze")          # disc
-    for i in range(8):
-        a = i * math.pi / 4
+    # C2 r3 (board r9: "a wire with a bead"): a visible rayed gold sun-disc medallion (reference
+    # seraphine_hair_circlet.png): 15 mm disc, 12 tapering rays to 26 mm, a hammered dome, two side diamonds
+    S.add(Chain([f - fn * 0.0004, f + fn * 0.0030], 0.0150), 0.0006, mat="bronze")          # disc
+    for i in range(12):
+        a = i * math.pi / 6
         d = up * math.cos(a) + side * math.sin(a)
-        S.add(Capsule(f + fn * 0.0012 + d * 0.0090, f + fn * 0.0006 + d * 0.0158, 0.0015), 0.0008, mat="bronze")
-    S.add(Sphere(f + fn * 0.0030, 0.0046), 0.0008, mat="bronze")                              # centre dome
+        ln = 0.0265 if i % 2 == 0 else 0.0215
+        S.add(RoundCone(f + fn * 0.0022 + d * 0.0135, f + fn * 0.0008 + d * ln, 0.0022, 0.0006), 0.0006, mat="bronze")
+    S.add(Sphere(f + fn * 0.0012, 0.0092), 0.0010, mat="bronze")                               # dome
+    for sgn in (1, -1):                                                                        # gold beads on the band
+        j = int(round(sgn * 7)) % len(ring)
+        S.add(Sphere(ring[j] + norm(ring[j] - hc) * 0.0016, 0.0042), 0.0006, mat="bronze")
 
 
 
@@ -946,6 +984,7 @@ PAL = dict(
     tattoo=shaders.srgb(178, 50, 34),
     iris=shaders.srgb(150, 94, 38), sclera=shaders.srgb(232, 226, 218),   # C2 r2: amber-brown iris (reference), not green
     hair=shaders.srgb(130, 40, 10), hair_tip=shaders.srgb(188, 86, 30), hair_hi=shaders.srgb(240, 160, 90),
+    card=shaders.srgb(126, 40, 9), card_hi=shaders.srgb(232, 138, 66), card_dark=shaders.srgb(52, 14, 4),   # C2 r3 hair cards
     hair_sheen=0.22, hair_rough=0.7, hair_hi_amt=0.1,
     brow=shaders.srgb(86, 30, 16), brow_hi=shaders.srgb(120, 50, 30), brow_hi_amt=0.05, brow_rough=0.85,
     leather=shaders.srgb(62, 38, 24), leather_worn=shaders.srgb(104, 70, 48),
@@ -1019,7 +1058,12 @@ def p_hair(c, pal):
     rgb *= (0.78 + 0.22 * shaders.smooth01(along, 0.0, 0.12))[:, None]     # roots shaded
     rgb = shaders.mix(rgb, rgb * 0.65, c.cav * 0.6)                          # valleys between locks
     rough = 0.62 + 0.10 * (rnd2 - 0.5) + 0.06 * (1 - streak) + 0.05 * along
-    return shaders.out(c.n, np.clip(rgb, 0, 1), np.clip(rough, 0.45, 0.85))
+    n_lock = float(c.x.get("n_lock", 0))
+    if n_lock > 0:          # C2 r3: ids below n_lock = the solid under-mass beneath the hair cards -> dark, matte
+        um = (lid < n_lock - 0.5).astype(float)
+        rgb = shaders.mix(rgb, rgb * 0.52, um)
+        rough = rough + 0.12 * um
+    return shaders.out(c.n, np.clip(rgb, 0, 1), np.clip(rough, 0.45, 0.9))
 
 
 
@@ -1096,7 +1140,7 @@ def preview_main(args):
                 mesh_sculpt(Sh, "hand_" + s, 0.0014, w - 0.16, w + 0.16)
             Sk, _ = kilt_parts(L)
             mesh_sculpt(Sk, "kilt", 0.003)
-            _, S_lo, _, _, _ = hair_sculpts(S, L, info["head"]["H"])
+            _, S_lo, _, _, _, _ = hair_sculpts(S, L, info["head"]["H"])
             mesh_sculpt(S_lo, "hair", 0.0022)
         views = [dict(target=(0, 0, 0.9), ortho=2.0, yaw=y, dist=6) for y in (0, 35, 90, 180)]
         preview.render_views(os.path.join(out, args.preview + ".png"), views, res=(620, 1000))
@@ -1115,7 +1159,7 @@ def preview_main(args):
             preview.render_views(os.path.join(out, "face.png"), views, res=(800, 900))
         else:
             mesh_sculpt(S, "head", args.h or 0.0016, V(-0.25, -0.2, 1.0), V(0.25, 0.25, 1.8))
-            _, S_lo, _, _, _ = hair_sculpts(S, L, H)
+            _, S_lo, _, _, _, _ = hair_sculpts(S, L, H)
             mesh_sculpt(S_lo, "hair", args.h or 0.0016)
             views = [dict(target=(0, 0.0, 1.45), ortho=0.75, yaw=y, dist=4, pitch=4) for y in (0, 40, 110, 180)]
             preview.render_views(os.path.join(out, "hair.png"), views, res=(640, 800))
@@ -1438,7 +1482,8 @@ def build(args):
     H = info["head"]["H"]
     Sk, kinfo = kilt_parts(L)
     Sh = {s: hand_sculpt(L, s)[0] for s in ("L", "R")}
-    Sm_hi, Sm_lo, hair_meta, braid_C, n_soft = hair_sculpts(S, L, H)
+    Sm_hi, Sm_lo, hair_meta, braid_C, n_soft, cards = hair_sculpts(S, L, H)
+    n_lock = n_soft - 7                    # soft = locks + braid-end tuft (7); tendrils are cards now
     pipeline.log(f"sculpts ready {time.time()-t:.1f}s ({len(S.ops)} body ops)")
 
     L["hair_chain_pts"] = hair_chain_points(braid_C)
@@ -1559,7 +1604,8 @@ def build(args):
     # ---------------------------------------------------------------- paint
     t = time.time()
     extra = dict(eyes=info["head"]["eyes"], eye_r=info["head"]["eye_r"], z_knee=L["knee_L"][2],
-                 z_chest=L["chest"][2], hair_band_z=H(0, 0, 0.07)[2], iris_deg=38.0, pupil_deg=13.0, lid_shadow=0.55)
+                 z_chest=L["chest"][2], hair_band_z=H(0, 0, 0.07)[2], iris_deg=43.0, pupil_deg=13.5, lid_shadow=0.80,
+                 n_lock=n_lock)
     for o, Sx in ((body_hi, S), (head_hi, S), (hands_hi["L"], Sh["L"]), (hands_hi["R"], Sh["R"]), (kilt_hi, Sk)):
         shaders.assign_bake_materials(o, Sx.materials, kinds=KINDS)
         shaders.paint_mesh(o, Sx.materials, L, PAL, extra, painters=PAINTERS)
@@ -1580,6 +1626,15 @@ def build(args):
     pipeline.log(f"bake total {time.time()-t:.1f}s")
     tex = composite_maps(maps, res)
     report["textures"] = {k: [res, res] for k in tex}
+    # C2 r3: the hair cards are created AFTER the bake (fast build #1: the card mesh was visible to the bake rays and
+    # the under-mass baked the cards' default material = a bald pink dome)
+    cards_ob = None
+    if not args.no_cards:
+        import seraphine_hair_cards as HCARDS
+        cards_ob, cinfo = HCARDS.build_card_object(ASSET + "_hair", cards, arm)
+        report["parts"]["hair_cards"] = cinfo["tris"]
+        report["hair_cards"] = cinfo
+        pipeline.log(f"hair cards: {cinfo}")
 
     mat = pipeline.final_material("M_" + ASSET, tex["albedo"], tex["normal"], tex["orm"])
     for o in los:
@@ -1597,7 +1652,23 @@ def build(args):
     report["stretch_qa"] = qa
     pipeline.log("stretch QA: " + ", ".join(f"{k}: bad {v['bad']} soft {v['soft']}" for k, v in qa.items()))
     out = os.path.join(OUT_MODELS, ASSET + ".glb")
-    pipeline.export_glb(out, [arm, body], scene_name=ASSET)
+    objs = [arm, body]
+    if cards_ob is not None:
+        # C2 r3: the hair cards are a second skinned mesh with their own alpha-masked material + authored atlas
+        tex_paths = HCARDS.make_atlas(OUT_TEX, pal=dict(hair=PAL["card"], hair_hi=PAL["card_hi"], hair_dark=PAL["card_dark"]))
+        pipeline.strip_for_export(cards_ob)
+        HCARDS.reapply_normals(cards_ob)
+        cmat = HCARDS.card_material("M_" + ASSET + "_hair", tex_paths["albedo"], tex_paths["normal"], tex_paths["orm"],
+                                    cutoff=CARD_CUTOFF)
+        cards_ob.data.materials.clear()
+        cards_ob.data.materials.append(cmat)
+        report["tris_total"] += meshutil.tri_count(cards_ob)
+        objs.append(cards_ob)
+    pipeline.export_glb(out, objs, scene_name=ASSET)
+    if cards_ob is not None:
+        info_m = HCARDS.patch_glb(out, "M_" + ASSET + "_hair", cutoff=CARD_CUTOFF, double_sided=True, specular=CARD_SPECULAR)
+        report["hair_card_material"] = info_m
+        pipeline.log(f"hair card material: {info_m}")
     report["glb"] = out
     report["glb_mb"] = os.path.getsize(out) / 1e6
     report["seconds"] = time.time() - T0
@@ -1654,6 +1725,7 @@ def parse():
     ap.add_argument("--kilt-tris", type=int, default=3000)
     ap.add_argument("--hair-tris", type=int, default=6800)
     ap.add_argument("--save-blend", action="store_true")
+    ap.add_argument("--no-cards", action="store_true")     # C2 r3: skip the alpha hair cards (A/B)
     return ap.parse_args(argv)
 
 

@@ -67,13 +67,15 @@ MARAUDER = dict(
 )
 STYLE = dict(muscle=1.22, defin=0.6, fat=0.55, chest=1.16, lats=1.1, traps=1.38, waist=1.16, delts=1.2, arm=1.16,
              forearm=1.32, neck=1.32,
-             brow=1.6, jaw=1.34, scowl=1.35, cheek=1.12, chin=1.2, nose_len=1.0, nose_w=1.45, nose_bump=1.9,
-             lip=1.02, mouth_w=1.06, eye=0.92, squint=1.3, skull_w=1.05, skull_h=0.97, ear=1.04, fem=0.0)
+             brow=1.45, jaw=1.34, scowl=1.35, cheek=1.12, chin=1.2, nose_len=1.0, nose_w=1.45, nose_bump=1.9,
+             lip=1.02, mouth_w=1.06, eye=1.0, squint=1.15, skull_w=1.05, skull_h=0.97, ear=1.04, fem=0.0)
 MATERIALS = ["skin", "eye", "nail", "brow", "cloth", "cloth_trim", "pants", "leather", "leather_dark", "fur",
              "bronze", "iron", "sole"]
-GEAR_MATS = ["tleather", "leather_dark", "iron", "steel", "bone", "horn", "cloth", "fur", "bronze"]
-KINDS = {"cloth": "homespun", "cloth_trim": "homespun", "pants": "cloth", "tleather": "leather", "steel": "iron", "bone": "nail",
-         "horn": "nail"}
+GEAR_MATS = ["tleather", "leather_dark", "iron", "steel", "bone", "horn", "cloth", "fur", "bronze", "pelt"]   # r8: +pelt
+# C2 r8: steel -> 'plate' (no MICRO entry = no node-side bump / roughness noise). The 'iron' kind's hammered voronoi
+# bump (1 cm cells) on low-roughness metal was the board's 'crumpled chrome foil' sparkle.
+KINDS = {"cloth": "homespun", "cloth_trim": "homespun", "pants": "cloth", "tleather": "leather", "steel": "plate", "bone": "nail",
+         "horn": "nail", "pelt": "fur"}
 WRIST_CUT_T = 0.90
 HAND_CUT_T = 0.84
 GRIP_R = 0.021
@@ -87,12 +89,15 @@ DELT_CORE = 0.72     # C2: the core's 4 deltoid ellipsoids were a ball (radius ~
 
 TIERS = {
     "straw": ["helm_straw", "baldric"],
-    "rust": ["helm_rust", "jerkin", "pauldron_leather_L"],
+    "rust": ["helm_rust", "jerkin", "pauldron_leather_L", "harness"],
     "violet": ["helm_skull", "chains", "pauldron_iron_R", "mantle"],
     "iron": ["helm_iron", "cuirass", "pauldron_steel_L", "pauldron_steel_R", "rerebrace_L", "rerebrace_R",
              "kneecop_L", "kneecop_R"],
 }
 HORNS = []          # (base, tip) of every horn (painter gradient)
+# C2 r8 (board r7: 'square texel blocks on the helmet brim / cheek guards'): more texels on the iron rank's steel
+UV_DENSITY = {"helm_iron": 1.75, "cuirass": 1.25, "pauldron_steel_L": 1.25, "pauldron_steel_R": 1.25,
+              "rerebrace_L": 1.15, "rerebrace_R": 1.15}
 
 
 # ============================================================================ helpers
@@ -264,7 +269,7 @@ def brute_face(S, L, hi):
     """Ashen raider face: heavy brows, shaved stubbled scalp + jaw, soot war-paint mask across the eyes."""
     H = hi["H"]
     s = H.s
-    anatomy.eyebrows(S, H, scowl=1.35, thick=1.35)
+    anatomy.eyebrows(S, H, scowl=1.25, thick=1.2)        # C2 r8: was 1.35 / 1.35 (brow shadow over the eyes)
     S.paint(Union(Ellipsoid(H(0, -0.045, -0.105), H.r(0.074, 0.07, 0.045)),
                   Ellipsoid(H(0, -0.06, -0.075), H.r(0.06, 0.05, 0.02)), k=0.01), "stubble", soft=0.012, value=0.85)
     # C2: scalp stubble stays behind the hairline (the old ellipsoid reached the brow ridge + nose bridge = 'grime
@@ -624,9 +629,10 @@ def helm_iron(snapH, H):
     huge dark horns in steel collars."""
     S = Sculpt(materials=GEAR_MATS, default_mat="steel")
     s = H.s
-    c1, c2 = H(0, -0.104, 0.018), H(0, 0.112, -0.05)
-    dome, nrm, keep, ears, (lo, hi_) = head_dome(S, snapH, H, 0.011, c1, c2, "steel", disp=0.0006)
-    band = Inter(Offset(dome, 0.005), Slab(c1 + nrm * 0.013, nrm, 0.013), keep, k=0.002)
+    # C2 r8 (board r7: faces = dark smudges under the brow): brim raised 1.2 cm, band 1 mm thinner
+    c1, c2 = H(0, -0.104, 0.03), H(0, 0.112, -0.05)
+    dome, nrm, keep, ears, (lo, hi_) = head_dome(S, snapH, H, 0.011, c1, c2, "steel", disp=0.0)   # r8: smooth plate
+    band = Inter(Offset(dome, 0.004), Slab(c1 + nrm * 0.012, nrm, 0.012), keep, k=0.002)
     for e in ears:
         band = Diff(band, e, k=0.004)
     S.add(Bounded(band, lo, hi_), 0.0015, mat="steel")
@@ -666,7 +672,9 @@ def pauldron(snapF, L, side, kind):
     plane = HalfSpace(sh - up * 0.035, -up)         # keep above a plane through the arm, below the cap
     inner = HalfSpace(V(float(sh[0]) - sx * 0.07, 0, 0), V(-sx, 0, 0))   # clear of the neck
     body = Inter(shell(snapF, t, t - 0.009), Sphere(cap, R), plane, inner, k=0.004)
-    S.add(Bounded(Displace(body, 0.0008, 30.0, 2, seed=3), lo, hi), 0.0, mat=mat)
+    if kind != "steel":                 # C2 r8: the steel plate stays smooth (one broad specular per lame)
+        body = Displace(body, 0.0008, 30.0, 2, seed=3)
+    S.add(Bounded(body, lo, hi), 0.0, mat=mat)
     n_lames = {"leather": 3, "iron": 2}.get(kind, 3)
     for i in range(n_lames):                         # overlapping lames down the upper arm
         c = sh + a * (0.1 + (0.05 if kind == "steel" else 0.045) * i)
@@ -797,6 +805,30 @@ def jerkin(snapF, L):
     return S
 
 
+def harness(snapF, L):
+    """C2 r8 rust rank value accent (board r7: straw and rust merge in greyscale -- same bare arms + pose): a crossed
+    near-black leather harness over the orange jerkin, front and back (two 5 cm straps shoulder -> opposite hip), a
+    rusted iron ring where they cross on the chest, studs along the straps. Body weights transferred."""
+    S = Sculpt(materials=GEAR_MATS, default_mat="leather_dark")
+    lo, hi = V(-0.4, -0.35, BELT_Z - 0.06), V(0.4, 0.35, 1.7)
+    for sy in (-1, 1):                 # front / back
+        for sx in (1, -1):
+            pts = [V(sx * 0.13, sy * 0.02, 1.53), V(sx * 0.08, sy * 0.16, 1.41), V(sx * 0.0, sy * 0.19, 1.27),
+                   V(-sx * 0.1, sy * 0.16, 1.12), V(-sx * 0.165, sy * 0.09, 1.02)]
+            P, _ = anatomy.resample(grid_project(snapF, np.array(pts), 0.02), step=0.012)
+            P = grid_project(snapF, P, 0.02)
+            S.add(Bounded(Inter(shell(snapF, 0.029, 0.012), Chain(list(P), 0.025), k=0.0025), lo, hi), 0.0,
+                  mat="leather_dark")
+            for p in P[3:-2:4]:
+                if abs(p[2] - 1.27) < 0.05:
+                    continue
+                S.add(Sphere(grid_project(snapF, p[None], 0.029)[0], 0.0052), 0.001, mat="iron")
+        c = grid_project(snapF, np.array([V(0, sy * 0.2, 1.27)]), 0.031)[0]
+        n = S.grad(c[None])[0]
+        S.add(Torus(c + n * 0.002, 0.024, 0.0068, basis(n)[:, [1, 2, 0]]), 0.002, mat="iron")
+    return S
+
+
 def cuirass(snapF, L):
     """Steel cuirass (iron tier): front + back plates at a standoff, raised medial ridge, riveted edges; faulds."""
     S = Sculpt(materials=GEAR_MATS, default_mat="steel")
@@ -827,12 +859,13 @@ def cuirass(snapF, L):
     # r5 battle dents (board r4: 'clean chrome, a white blob at stage-1 distance'): shallow (2-3.5 mm, never through
     # the 13 mm plate) soft hollows 3.5-6 cm across, scattered over chest, flanks and back -- the bake turns them into
     # light/shadow breaks across the plate
-    dents(S, [(az, z) for az, z in zip(np.random.RandomState(23).uniform(-2.9, 2.9, 11),
-                                       np.random.RandomState(24).uniform(BELT_Z + 0.1, float(nk[2]) - 0.1, 11))])
+    # C2 r8 (board r7: 'crumpled chrome foil'): the 11 dents broke every plate's specular into blotches -> only
+    # three broad, very shallow ones (back + flanks), the chest plate stays one clean curved specular shape
+    dents(S, [(2.5, BELT_Z + 0.24), (-1.7, BELT_Z + 0.2), (1.9, BELT_Z + 0.3)], depth_scale=0.6)
     return S
 
 
-def dents(S, at_list, c0=V(0, 0.01, 0)):
+def dents(S, at_list, c0=V(0, 0.01, 0), depth_scale=1.0):
     rng = np.random.RandomState(len(at_list) * 7 + 3)
     for az, z in at_list:
         d = V(math.sin(az), -math.cos(az), 0)
@@ -841,7 +874,7 @@ def dents(S, at_list, c0=V(0, 0.01, 0)):
             continue
         n = S.grad(p[None])[0]
         r = rng.uniform(0.035, 0.06)
-        depth = rng.uniform(0.002, 0.0035)
+        depth = rng.uniform(0.002, 0.0035) * depth_scale
         S.sub(Sphere(p + n * (r - depth), r), 0.012)
 
 
@@ -871,7 +904,7 @@ def rerebrace(snapF, L, side):
     arm = Capsule(sh + a * ln * 0.3, el + a * 0.01, 0.1)
     reg = Inter(shell(snapF, 0.016, 0.006), Slab(c, a, ln * 0.2), arm, k=0.003)
     lo, hi = c - 0.2, c + 0.2
-    S.add(Bounded(Displace(reg, 0.0006, 30.0, 2, seed=7), lo, hi), 0.0, mat="steel")
+    S.add(Bounded(reg, lo, hi), 0.0, mat="steel")         # C2 r8: smooth (no displacement speckle)
     for f in (-0.18, 0.18):          # rolled rims top + bottom
         rim = Inter(shell(snapF, 0.021, 0.012), Slab(c + a * ln * f, a, 0.0055), arm, k=0.002)
         S.add(Bounded(rim, lo, hi), 0.002, mat="steel")
@@ -919,23 +952,58 @@ def gorget_ring(snapF, L):
 
 
 def mantle(snapF, L):
-    """C2 r7 violet rank: a shaggy dark fur collar-mantle (ref: fur collar on the violet marauder) -- one continuous
-    ring of fur round the neck base: over the collarbones in front, over the traps and the left shoulder top, a
-    thicker hump behind the neck (the violet silhouette); stops short of the right shoulder (the iron pauldron).
-    Body weights transferred."""
-    S = Sculpt(materials=GEAR_MATS, default_mat="fur")
+    """Violet rank fur collar-mantle: one ring of fur round the neck base (over the collarbones in front, the traps
+    and the left shoulder top, a hump behind the neck), stopping short of the right shoulder (iron pauldron).
+    C2 r8 (board r7: 'flat grey noise slab with a jagged cut edge'): the base is a smooth padded roll and the fur is
+    real geometry -- three shingled rows of tapering fur clumps (RoundCones) growing out and down from the roll, the
+    lowest row longest so the lower edge is a TUFTED silhouette; a 'furtip' paint channel on every clump's outer
+    half drives the root -> tip value ramp (p_pelt). Body weights transferred."""
+    S = Sculpt(materials=GEAR_MATS, default_mat="pelt")
     zc = float(L["shoulder_L"][2])
     keep = Ellipsoid(V(0, 0.05, zc + 0.01), V(0.25, 0.21, 0.16))       # narrows toward the front: a rounded collar
     NC = neck_cutter(L, r0=0.084)
     shR = L["shoulder_R"]
     cuts = Union(NC, *[arm_cutter(L, sd, t=0.12)[0] for sd in ("L", "R")], Sphere(shR + V(0.02, 0, 0.0), 0.1), k=0.01)
     low = HalfSpace(V(0, 0, zc - 0.06), norm(V(0, -0.6, -1)))       # lower edge: at the collarbones in front, low behind
-    reg = Diff(Inter(shell(snapF, 0.045, 0.006), keep, low, k=0.03), cuts, k=0.012)
-    hump = Inter(shell(snapF, 0.08, 0.006), Ellipsoid(V(0, 0.1, zc + 0.0), V(0.17, 0.12, 0.12)), k=0.02)
+    reg = Diff(Inter(shell(snapF, 0.034, 0.006), keep, low, k=0.03), cuts, k=0.012)
+    hump = Inter(shell(snapF, 0.066, 0.006), Ellipsoid(V(0, 0.1, zc + 0.0), V(0.17, 0.12, 0.12)), k=0.02)
     reg = Union(reg, Diff(hump, cuts, k=0.01), k=0.025)
     lo, hi = V(-0.42, -0.32, zc - 0.3), V(0.42, 0.36, zc + 0.3)
-    tufts = Displace(Displace(reg, 0.008, 20.0, 2, seed=61), 0.004, 64.0, 2, seed=62)
-    S.add(Bounded(tufts, lo, hi), 0.0, mat="fur")
+    base = Bounded(Displace(reg, 0.004, 9.0, 2, seed=61), lo, hi)
+    S.add(base, 0.0, mat="pelt")
+    Sb = Sculpt(materials=GEAR_MATS, default_mat="pelt")     # rays find the roll, never an earlier clump
+    Sb.add(base, 0.0, mat="pelt")
+    nk = L["neck"]
+    o = V(0.0, float(nk[1]) + 0.02, zc + 0.02)
+    rng = np.random.RandomState(61)
+    down = V(0, 0, -1)
+    # rows of clumps, top to bottom: (height above the shoulder line, clump length, root radius, count). Points are
+    # found with HORIZONTAL rays at each height (the roll's outer face); clumps lie DOWN along the surface (shingled
+    # like a pelt), each row overlapping the one below; the bottom row is longest and hangs past the edge.
+    # r8 fast: ~200 thin clumps decimated into pale faceted shards ('a row of fangs') -> fewer, fatter clumps that
+    # merge into a tufted mass (wide blend), each clump its own tip value
+    for dz, ln, r0, cnt in ((0.07, 0.032, 0.02, 16), (0.035, 0.04, 0.021, 20), (0.0, 0.046, 0.021, 22),
+                            (-0.035, 0.054, 0.02, 22), (-0.07, 0.062, 0.019, 20)):
+        for i in range(cnt):
+            th = -math.pi + (i + 0.5 + 0.4 * rng.uniform(-1, 1)) / cnt * 2 * math.pi
+            org = o + V(0, 0, dz)
+            d = V(math.sin(th), -math.cos(th), 0.0)
+            p = trace_in(Sb, org, d, r=0.45)
+            if np.linalg.norm(p - org) < 0.06 or np.linalg.norm(p - shR) < 0.11:
+                continue
+            n = Sb.grad(p[None])[0]
+            tdown = down - n * float(np.dot(down, n))
+            if np.linalg.norm(tdown) < 0.2:          # on top of the roll: fall outward instead
+                tdown = d
+            tdown = norm(tdown)
+            tang = norm(np.cross(n, tdown))
+            dirv = norm(tdown * 0.85 + n * 0.32 + tang * rng.uniform(-0.25, 0.25))
+            L_ = ln * rng.uniform(0.6, 1.3)                 # uneven hem, never a row of equal points
+            ra = r0 * rng.uniform(0.85, 1.15)
+            a, b = p - n * 0.006, p + dirv * L_
+            S.add(RoundCone(a, b, ra, 0.0095), 0.012, mat="pelt")          # blunt clump tips, not fangs
+            S.paint(RoundCone(p + dirv * L_ * 0.6, b, ra * 0.9, 0.0085), "furtip", soft=0.012,
+                    value=float(rng.uniform(0.35, 1.0)))
     return S
 
 
@@ -954,7 +1022,8 @@ GEAR = {  # name -> (builder(snapF, snapH, L, H), bone or None = transfer body w
     "pauldron_steel_R": (lambda F, Hs, L, H: pauldron(F, L, "R", "steel"), "upperarm_R", 760),
     "rerebrace_L": (lambda F, Hs, L, H: rerebrace(F, L, "L"), "upperarm_L", 360),
     "rerebrace_R": (lambda F, Hs, L, H: rerebrace(F, L, "R"), "upperarm_R", 360),
-    "mantle": (lambda F, Hs, L, H: mantle(F, L), None, 900),
+    "mantle": (lambda F, Hs, L, H: mantle(F, L), None, 2600),
+    "harness": (lambda F, Hs, L, H: harness(F, L), None, 900),
     "kneecop_L": (lambda F, Hs, L, H: kneecop(F, L, "L"), "shin_L", 180),
     "kneecop_R": (lambda F, Hs, L, H: kneecop(F, L, "R"), "shin_R", 180),
 }
@@ -1011,7 +1080,7 @@ PAL = dict(
     skin_olive=shaders.srgb(118, 104, 74), skin_burn=shaders.srgb(160, 82, 60), ash=shaders.srgb(92, 88, 84),
     stubble=shaders.srgb(40, 34, 32), scar=shaders.srgb(178, 122, 104),
     lips=shaders.srgb(110, 62, 54), skin_rough=0.7, tattoo=shaders.srgb(24, 20, 22),
-    iris=shaders.srgb(120, 96, 50), sclera=shaders.srgb(214, 204, 188),
+    iris=shaders.srgb(156, 120, 58), sclera=shaders.srgb(238, 230, 214),     # C2 r8: eyes read at the game camera
     brow=shaders.srgb(26, 22, 20), brow_hi=shaders.srgb(70, 60, 54), brow_hi_amt=0.04, brow_rough=0.85,
     hair=shaders.srgb(26, 22, 20),
     leather=shaders.srgb(70, 46, 30), leather_worn=shaders.srgb(128, 94, 66),
@@ -1044,12 +1113,15 @@ TIER_PAL = {
                    tleather=shaders.srgb(72, 46, 82), tleather_worn=shaders.srgb(120, 90, 126),
                    iron=shaders.srgb(58, 56, 64), iron_patina=shaders.srgb(60, 40, 70), iron_patina_amt=0.35,
                    bronze=shaders.srgb(120, 118, 128),
-                   fur=shaders.srgb(58, 50, 52), fur_root=shaders.srgb(20, 16, 18), fur_tip=shaders.srgb(132, 122, 120)),
+                   wash_form=0.32,   # C2 r8: woad shaded by the body forms (board r7: 'violet torso cloth flat')
+                   fur=shaders.srgb(58, 47, 42), fur_root=shaders.srgb(14, 11, 11), fur_tip=shaders.srgb(124, 108, 94)),
     "iron": dict(cloth=shaders.srgb(36, 40, 52), cloth_trim=shaders.srgb(20, 22, 30),
                  # C2 r7: DARK GUNMETAL (board r6: 'chalky white-painted cloth'; ref marauder_iron_dusk.png): blackened
                  # steel albedo, high metalness + low roughness -> crisp bright specular on edges / dome, value from
                  # the reflections, not from a pale base colour
-                 steel=shaders.srgb(34, 36, 43), steel_edge=shaders.srgb(200, 204, 212),
+                 # C2 r8: smooth gunmetal (board r7: 'crumpled chrome foil') -- base a touch up (rougher plate reflects
+                 # less), rim / scratch wear a mid steel, never near-white
+                 steel=shaders.srgb(40, 42, 50), steel_edge=shaders.srgb(150, 154, 164),
                  tleather=shaders.srgb(34, 27, 24), iron=shaders.srgb(46, 47, 52), iron_patina_amt=0.25,
                  leather=shaders.srgb(40, 30, 24), leather_worn=shaders.srgb(84, 66, 50),
                  bronze=shaders.srgb(120, 104, 70), bronze_patina_amt=0.35,
@@ -1229,81 +1301,133 @@ def p_tleather(c, pal, key="tleather"):
     return shaders.out(c.n, rgb, rough)
 
 
+def p_pelt(c, pal):
+    """C2 r8 violet fur mantle: dark roots in the cavities between clumps, the clump body mid, lighter tips on the
+    outer half of every clump (sculpt paint 'furtip'), a broad low-frequency colour drift (no high-frequency noise ->
+    no grey speckle); node side adds world-space strands (kind 'fur')."""
+    root = pal.get("fur_root", shaders.srgb(30, 24, 20))
+    mid = pal.get("fur", shaders.srgb(74, 64, 54))
+    tip = pal.get("fur_tip", shaders.srgb(150, 136, 118))
+    tipm = np.clip(c.paint("furtip"), 0, 1)
+    drift = c.noise(5.0, 2, 141)
+    rgb = np.tile(mid, (c.n, 1)) * (1.0 + 0.08 * drift)[:, None]
+    rgb = shaders.mix(rgb, tip, 0.7 * tipm)
+    rgb = shaders.mix(rgb, root, np.clip(1.6 * c.cav, 0, 0.9))
+    rgb = shaders.mix(rgb, root, 0.35 * shaders.smooth01(-c.N[:, 2], 0.2, 0.9) * (1 - tipm))   # under-planes
+    rough = np.clip(0.86 - 0.06 * tipm, 0.6, 0.95)
+    return shaders.out(c.n, rgb, rough)
+
+
+def _scratch_segments():
+    """C2 r8: 2-3 deliberate scratches per steel panel, as 2D segments in a projection plane (dims), gated by which
+    way the surface faces (fdim, fsign) -- deterministic, so every tier bake / rebuild gets the same marks."""
+    rng = np.random.RandomState(808)
+    s0, s1 = CUIRASS_SEAMS
+    out = []
+
+    def add(n, dims, fdim, fsign, box, ln=(0.035, 0.075)):
+        for _ in range(n):
+            c = np.array([rng.uniform(*box[0]), rng.uniform(*box[1])])
+            a = rng.uniform(0.25, 1.25) * rng.choice([-1, 1])         # never horizontal / vertical
+            d = np.array([math.cos(a), math.sin(a)]) * rng.uniform(*ln) * 0.5
+            out.append((dims, fdim, fsign, c - d, c + d, rng.uniform(0.0007, 0.0011)))
+    add(3, (0, 2), 1, -1, ((-0.13, 0.13), (s1 + 0.05, 1.36)))           # chest plate
+    add(1, (0, 2), 1, -1, ((-0.12, 0.12), (s0 + 0.012, s1 - 0.012)), (0.03, 0.05))   # upper lame
+    add(1, (0, 2), 1, -1, ((-0.12, 0.12), (BELT_Z + 0.07, s0 - 0.01)), (0.03, 0.05))  # lower lame
+    add(3, (0, 2), 1, 1, ((-0.14, 0.14), (BELT_Z + 0.1, 1.36)))           # back plate
+    for sx in (1, -1):                                                      # pauldrons (side projection)
+        add(3, (1, 2), 0, sx, ((-0.08, 0.07), (1.44, 1.58)), (0.03, 0.06))
+    add(2, (0, 2), 1, -1, ((-0.07, 0.07), (1.76, 1.86)), (0.025, 0.045))   # helm brow / dome
+    return out
+
+
+SCRATCHES = _scratch_segments()
+
+
 def p_steel(c, pal):
-    """C2 r7 DARK GUNMETAL plate (iron tier; board r6: 'chalky white-painted cloth, brighter than rust and violet';
-    ref docs/refs/c2/enemies/marauder_iron_dusk.png = blackened steel with crisp bright highlights). Blackened steel
-    albedo + high metalness and low roughness, so the plate's value comes from sharp env / key reflections on the
-    curved faces, never from a pale base; per-panel value steps (chest plate / lames / collar / pauldron lames
-    alternate), cool oxide + brown grime runs, thin bright scratches, near-white chipped bevels on every edge (the
-    crisp read at game distance), near-black cavity AO at the collar, armholes and seams, rust bleeding out of rivets."""
-    P = c.P
-    L = c.L
-    n1 = c.noise(8.0, 3, 97)
-    brushed = sdf.fbm(P[:, 0] * 1.0, P[:, 1] * 1.0, P[:, 2] * 0.08, 2, 110.0, seed=93)
-    base = np.tile(pal["steel"], (c.n, 1)) * (1.0 + 0.06 * brushed + 0.08 * n1)[:, None]
-    # per-panel value steps: lames below each cuirass seam step darker, the collar band + pauldron crowns lighter
+    """C2 r8 SMOOTH GUNMETAL plate (iron tier). Board r7: the r7 plate read as 'crumpled chrome foil' -- dense black /
+    white mottling, near-continuous bright seam outlines, sparkle on a black blob at the game camera. Causes: the
+    'iron' kind's hammered voronoi bump (now kind 'plate' = no micro bump), sculpt displacement + 11 dents (gone /
+    3 broad shallow ones), and an edge-wear mask from the BROAD curvature that covered every small curved piece
+    (helmet, pauldrons) with value-noise blocks. Now: a smooth dark base (metal ~1, roughness ~0.45 -> one or two
+    broad specular shapes per plate), 4-6 flat value-stepped panels, bright wear ONLY on the panel rims (fine
+    curvature of the now-smooth plate = rims / ridges / rivets) broken into chipped lengths, 2-3 placed scratches
+    per panel, dark cavity AO in the seams between panels."""
+    P, N, L = c.P, c.N, c.L
     z = P[:, 2]
+    soft = c.noise(2.2, 2, 97)                          # very broad, gentle (no thresholds -> no blocks)
+    base = np.tile(pal["steel"], (c.n, 1)) * (1.0 + 0.05 * soft)[:, None]
+    # ---- flat value-stepped panels
     panel = np.ones(c.n)
     on = (np.abs(P[:, 0]) < 0.3) & (z < 1.3)
     s0, s1 = CUIRASS_SEAMS
-    panel = np.where(on & (z < s1), 0.8, panel)
-    panel = np.where(on & (z < s0), 0.92, panel)
+    half = shaders.smooth01(P[:, 0], -0.012, 0.012)     # breastplate halves (split on the medial ridge)
+    front = P[:, 1] < 0.0
+    chest = np.where(front, 0.9 + 0.1 * half, 0.86)
+    panel = np.where(on & (z >= s1), chest, panel)
+    panel = np.where(on & (z < s1), 0.74, panel)        # upper lame: the darkest band
+    panel = np.where(on & (z < s0), 0.88, panel)
     nk = L["neck"]
     rn = np.sqrt(P[:, 0] ** 2 + (P[:, 1] - float(nk[1])) ** 2)
     collar = (rn < 0.15) & (z > float(nk[2]) - 0.06) & (z < float(nk[2]) + 0.1)
-    panel = np.where(collar, 1.04, panel)
+    panel = np.where(collar, 1.16, panel)                # gorget: the lightest band (frames the face)
     for sd in ("L", "R"):
         t, d, _ = _limb(P, L["shoulder_" + sd], L["elbow_" + sd])
-        arm = (d < 0.2) & (np.abs(P[:, 0]) > 0.16)
+        arm = (d < 0.2) & (np.abs(P[:, 0]) > 0.16) & (z < 1.62)
         lame = np.floor(np.clip((t - 0.2) / 0.16, 0, 3))
-        panel = np.where(arm & (t > 0.2) & (z < 1.62), np.where(lame % 2 == 0, 0.76, 0.94), panel)
-        panel = np.where(arm & (t <= 0.2) & (z < 1.62), 1.06, panel)
+        panel = np.where(arm & (t > 0.2), np.where(lame % 2 == 0, 0.78, 0.96), panel)
+        panel = np.where(arm & (t <= 0.2), 1.12, panel)  # pauldron crown
+        panel = np.where(arm & (t > 0.45), 0.86, panel)   # rerebrace band
     rgb = base * panel[:, None]
-    # oxide (cool, darker) + brown grime runs streaking DOWN the plate
-    ox = shaders.smooth01(c.noise(3.2, 3, 91), 0.0, 0.55)
-    rgb = shaders.mix(rgb, rgb * np.array([0.7, 0.72, 0.78]), 0.5 * ox)
-    runs = shaders.smooth01(sdf.fbm(P[:, 0] * 1.0, P[:, 1] * 1.0, P[:, 2] * 0.12, 2, 45.0, seed=92), 0.15, 0.55)
-    runs = runs * shaders.smooth01(c.noise(2.0, 2, 90), -0.2, 0.3)
-    rgb = shaders.mix(rgb, rgb * np.array([0.78, 0.62, 0.5]), 0.45 * runs)
-    # scratches: thin bright lines, clustered (metallic, so they flash in the key light)
-    sc = 1.0 - shaders.smooth01(np.abs(c.noise(22.0, 2, 95)), 0.0, 0.018)
-    sc2 = 1.0 - shaders.smooth01(np.abs(sdf.fbm(P[:, 0] * 1.0, P[:, 1] * 1.0, P[:, 2] * 0.35, 2, 30.0, seed=89)), 0.0, 0.014)
-    clus = shaders.smooth01(c.noise(4.0, 2, 96), -0.1, 0.4)
-    scr = np.clip(0.3 * sc * clus + 0.18 * sc2 * (1 - clus), 0, 0.32)
-    rgb = shaders.mix(rgb, shaders.srgb(150, 154, 164), scr)
-    # dent hollows (sculpted, cuirass): the bowl of each dent darker
-    dent = shaders.smooth01(c.cav, 0.008, 0.06) * (1 - shaders.smooth01(c.cav, 0.12, 0.3))
-    rgb = shaders.mix(rgb, rgb * 0.7, 0.5 * dent)
-    # painted lame seams (the cuirass grooves): near-black line + a bright bevel just above it
+    # soft top-light gradient inside each piece: upper faces a touch lighter, under-planes darker
+    up = shaders.smooth01(N[:, 2], -0.6, 0.8)
+    rgb = rgb * (0.86 + 0.2 * up)[:, None]
+    # ---- quiet surface wear (broad, low contrast): cool oxide, faint brown runs down the plate
+    ox = shaders.smooth01(c.noise(3.0, 2, 91), 0.05, 0.6)
+    rgb = shaders.mix(rgb, rgb * np.array([0.82, 0.84, 0.9]), 0.3 * ox)
+    runs = shaders.smooth01(sdf.fbm(P[:, 0] * 1.0, P[:, 1] * 1.0, P[:, 2] * 0.12, 2, 30.0, seed=92), 0.2, 0.6)
+    runs = runs * shaders.smooth01(c.noise(2.0, 2, 90), -0.1, 0.4)
+    rgb = shaders.mix(rgb, rgb * np.array([0.8, 0.68, 0.58]), 0.22 * runs)
+    # ---- painted lame seams: a near-black groove line (the bright bevel is only a faint lip now)
+    seam = np.zeros(c.n)
     if pal.get("tier") == "iron":
         for zz in CUIRASS_SEAMS:
             dz = z - zz
-            line = 1.0 - shaders.smooth01(np.abs(dz), 0.0025, 0.0045)
-            bev = 1.0 - shaders.smooth01(np.abs(dz - 0.0065), 0.001, 0.003)
-            rgb = shaders.mix(rgb, shaders.srgb(10, 10, 12), 0.9 * line * on)
-            rgb = shaders.mix(rgb, pal.get("steel_edge", shaders.srgb(206, 210, 218)), 0.6 * bev * on)
-    # cavity AO: collar (round the neck opening) + armpits / armhole rims + under each pauldron lame
+            seam = np.maximum(seam, (1.0 - shaders.smooth01(np.abs(dz), 0.0025, 0.005)) * on)
+            lip = 1.0 - shaders.smooth01(np.abs(dz - 0.007), 0.0012, 0.0035)
+            rgb = shaders.mix(rgb, pal.get("steel_edge", shaders.srgb(150, 154, 162)), 0.2 * lip * on)
+        rgb = shaders.mix(rgb, shaders.srgb(8, 8, 10), 0.9 * seam)
+    # ---- cavity AO between panels: collar, armholes, under the pauldron lames, seams / rivet holes
     pit = 1 - shaders.smooth01(_armhole_e(P, L, grow=0.012), 0.95, 1.3)
     neck_ao = (1 - shaders.smooth01(rn, 0.1, 0.14)) * shaders.smooth01(z, float(nk[2]) - 0.1, float(nk[2]) - 0.02) * \
         (1 - collar)
     rgb = shaders.mix(rgb, rgb * 0.35, np.clip(0.6 * pit * (z < 1.5) + 0.55 * neck_ao, 0, 0.75))
-    # worn bright edges on every ridge (chipped: broken by noise) -- thin and crisp
-    # edges from the BROAD curvature (+ only strong fine ridges): the fine curvature of the displaced / dented plate is
-    # speckle noise -> on dark gunmetal it painted a white 'dalmatian' pattern over whole plates (c2r7 fast)
-    rid = np.clip(np.maximum(c.cb, 0) * 0.75 + np.maximum(c.cf - 0.3, 0) * 0.9, 0, 1)
-    edge = shaders.smooth01(rid, 0.16, 0.46) * (0.55 + 0.45 * shaders.smooth01(c.noise(40.0, 2, 86), -0.3, 0.3))
-    rgb = shaders.mix(rgb, pal.get("steel_edge", shaders.srgb(206, 210, 218)), 0.7 * edge)
-    # seams / rivet holes: near-black, rust bleeding out of the deepest ones
-    cav = shaders.smooth01(c.cav, 0.05, 0.35)
-    rust = shaders.smooth01(c.cav, 0.22, 0.6) * shaders.smooth01(n1, -0.3, 0.3)
-    rgb = shaders.mix(rgb, rgb * 0.12, 0.92 * cav)
-    rgb = shaders.mix(rgb, shaders.srgb(96, 44, 22), 0.5 * rust)
+    cav = shaders.smooth01(c.cav, 0.08, 0.4)
+    rgb = shaders.mix(rgb, rgb * 0.18, 0.88 * cav)
+    rust = shaders.smooth01(c.cav, 0.3, 0.65) * shaders.smooth01(c.noise(6.0, 2, 98), -0.1, 0.4)
+    rgb = shaders.mix(rgb, shaders.srgb(86, 40, 20), 0.4 * rust)
+    # ---- bright wear ONLY on panel rims (fine convex curvature), broken into chipped lengths
+    rim = shaders.smooth01(c.cf, 0.3, 0.75)
+    chip = shaders.smooth01(c.noise(9.0, 2, 86), -0.45, 0.2)
+    edge = rim * (0.35 + 0.65 * chip)
+    rgb = shaders.mix(rgb, pal.get("steel_edge", shaders.srgb(150, 154, 162)), 0.6 * edge)
+    # ---- 2-3 placed scratches per panel (thin, bright, a dark hairline beside each)
+    scr = np.zeros(c.n)
+    for dims, fdim, fsign, a2, b2, w in SCRATCHES:
+        Q = P[:, dims]
+        ab = b2 - a2
+        tt = np.clip(((Q - a2) @ ab) / float(ab @ ab), 0, 1)
+        d = np.linalg.norm(Q - (a2 + tt[:, None] * ab), axis=1)
+        taper = np.minimum(tt, 1 - tt) * 2.0
+        face = shaders.smooth01(N[:, fdim] * fsign, 0.25, 0.55)
+        scr = np.maximum(scr, (1 - shaders.smooth01(d, w * 0.35, w * (0.6 + 0.4 * taper))) * face * (taper > 0.02))
+    rgb = shaders.mix(rgb, pal.get("steel_edge", shaders.srgb(150, 154, 162)) * 0.95, 0.75 * scr)
     # dirt toward the lower edge of each piece
     low = 1.0 - shaders.smooth01(z, 1.02, 1.2)
-    rgb = shaders.mix(rgb, rgb * np.array([0.7, 0.62, 0.55]), 0.35 * low * shaders.smooth01(n1, -0.3, 0.5))
-    metal = np.clip(0.86 + 0.1 * edge - 0.18 * ox - 0.5 * rust - 0.35 * cav - 0.2 * runs, 0.1, 0.98)
-    rough = np.clip(0.34 + 0.05 * brushed + 0.12 * ox + 0.12 * runs - 0.12 * edge + 0.35 * rust + 0.08 * low +
-                    0.06 * dent, 0.16, 0.8)
+    rgb = shaders.mix(rgb, rgb * np.array([0.72, 0.64, 0.56]), 0.3 * low)
+    metal = np.clip(0.97 - 0.12 * ox - 0.5 * rust - 0.35 * cav - 0.15 * runs - 0.4 * seam, 0.1, 1.0)
+    rough = np.clip(0.45 + 0.04 * soft + 0.07 * ox + 0.06 * runs - 0.1 * edge - 0.12 * scr + 0.3 * rust +
+                    0.06 * low + 0.15 * cav, 0.3, 0.85)
     return shaders.out(c.n, rgb, rough, metal)
 
 
@@ -1364,7 +1488,7 @@ WARPAINT = {"straw": shaders.srgb(178, 176, 172), "rust": shaders.srgb(120, 28, 
             "violet": shaders.srgb(36, 26, 70), "iron": shaders.srgb(30, 30, 36)}
 # C2 r7: face stripe strength per tier -- straw's pale ash swipes read as a grey smudge on the cheek / temple beside
 # the eye (board r6), so the straw face is clean skin (its paint lives on the arms); iron's are soot-dark
-WARPAINT_AMT = {"straw": 0.0, "rust": 0.85, "violet": 0.85, "iron": 0.7}
+WARPAINT_AMT = {"straw": 0.0, "rust": 0.85, "violet": 0.85, "iron": 0.45}   # C2 r8: iron 0.7 -> 0.45 (face too dark)
 
 
 def war_paint(c, pal):
@@ -1583,6 +1707,11 @@ def p_raider_skin(c, pal):
         md = pal.get("wash_mott", 0.18)          # straw: deeper mottling = daubed ash, skin shows through (not a sleeve)
         mott = (1 - md) + md * shaders.smooth01(c.noise(14.0, 3, 332) + 0.5 * c.noise(40.0, 2, 334), -0.4, 0.5)
         wcol = np.tile(wash_col, (c.n, 1)) * (1.0 + 0.1 * n1 + 0.05 * n2)[:, None]
+        wf = pal.get("wash_form", 0.0)
+        if wf:          # C2 r8: lit tops / shadowed under-planes + darker toward the belt, so the paint keeps the form
+            upf = shaders.smooth01(c.N[:, 2], -0.6, 0.8)
+            hz = shaders.smooth01(P[:, 2], BELT_Z + 0.05, 1.45)
+            wcol = wcol * (1.0 - wf * 0.55 + wf * (0.75 * upf + 0.35 * hz))[:, None]
         rgb = shaders.mix(rgb, wcol, np.clip(wash_amt * wm * mott, 0, 1))
     # C2 tier war paint ON bare skin (ref docs/refs/c2/enemies/marauder.png): finger-dragged streaks running DOWN the
     # arms (never round them -> no rings), a handprint clamped over the left deltoid, swipes over the traps, a dry
@@ -1665,10 +1794,48 @@ def p_raider_skin(c, pal):
     return shaders.out(c.n, rgb, np.clip(rough, 0.3, 0.92))
 
 
-PAINTERS = {"skin": p_raider_skin, "cloth": p_tunic, "cloth_trim": lambda c, pal: p_tunic(c, pal, "cloth_trim"),
+def _face_mask(c):
+    """C2 r8: 1 on the face (brow -> chin, cheek to cheek), 0 past ~12 cm from it or behind the cheekbones."""
+    ex = c.x.get("eyes") if c.x else None
+    if not ex:
+        return np.zeros(c.n)
+    E = np.array([V(*e) for e in ex])
+    fc = np.mean(E, axis=0) + V(0, 0.0, -0.03)
+    d = np.linalg.norm(c.P - fc, axis=1)
+    front = 1 - shaders.smooth01(c.P[:, 1] - float(fc[1]), 0.035, 0.075)
+    return (1 - shaders.smooth01(d, 0.085, 0.12)) * front
+
+
+def _eye_zone(c):
+    ex = c.x.get("eyes") if c.x else None
+    if not ex:
+        return np.zeros(c.n)
+    er = float(c.x.get("eye_r", 0.012))
+    de = np.min(np.stack([np.linalg.norm(c.P - V(*e), axis=1) for e in ex]), axis=0)
+    return 1 - shaders.smooth01(de, 1.6 * er, 3.4 * er)
+
+
+def _face_lit(fn, lift=0.0, socket=0.0):
+    """C2 r8 (board r7: all four marauder faces are dark smudges under the helmet brow at the game camera): brighten
+    the face (warm bounce on the under-planes, an extra lift in the eye sockets = the 'eye fill') and write the
+    face mask into the spare EMIT channel of the prm pass; build() lifts the baked AO off the face with it."""
+    def p(c, pal):
+        rgb, rough, metal, emit = fn(c, pal)
+        m = _face_mask(c)
+        if lift or socket:
+            low = shaders.smooth01(-c.N[:, 2], -0.3, 0.6)
+            rgb = shaders.mix(rgb, np.minimum(rgb * (1 + lift), 1), m)
+            rgb = shaders.mix(rgb, np.minimum(rgb * np.array([1.16, 1.04, 0.94]), 1), 0.5 * m * low)
+            rgb = shaders.mix(rgb, np.minimum(rgb * (1 + socket), 1), _eye_zone(c) * m)
+        return rgb, rough, metal, np.maximum(emit, m)
+    return p
+
+
+PAINTERS = {"skin": _face_lit(p_raider_skin, 0.2, 0.45), "eye": _face_lit(shaders.PAINTERS["eye"]),
+            "brow": _face_lit(shaders.PAINTERS["brow"]), "cloth": p_tunic, "cloth_trim": lambda c, pal: p_tunic(c, pal, "cloth_trim"),
             "pants": keyed(shaders.p_cloth, "pants", "cloth"),
             "tleather": p_tleather,
-            "steel": p_steel, "bone": p_bone, "horn": p_horn,
+            "steel": p_steel, "bone": p_bone, "horn": p_horn, "pelt": p_pelt,
             "iron": lambda c, pal: _matte(shaders.p_metal(c, pal, "iron"), 0.18, 0.45),   # r5: no glossy black chains
             "leather": lambda c, pal: _matte(shaders.p_leather(c, pal), 0.2, 0.82),
             "leather_dark": lambda c, pal: _matte(shaders.p_leather_dark(c, pal), 0.15, 0.8)}
@@ -1920,7 +2087,7 @@ def build(args):
         charkit.smart_uv(los["hand_" + s], 66.0, 1.25)
     charkit.smart_uv(los["kilt"], 70.0, 0.9)
     for nm in G:
-        charkit.smart_uv(los[nm], 62.0, 1.0 if not nm.startswith("helm") else 1.3)
+        charkit.smart_uv(los[nm], 62.0, UV_DENSITY.get(nm, 1.3 if nm.startswith("helm") else 1.0))
     order = common + list(G)
     fill = pipeline.pack_atlas_shape([los[k] for k in order], margin_px=6 if not fast else 4, res=res)
     report["uv_fill"] = fill
@@ -1952,7 +2119,13 @@ def build(args):
         maps = B.run(passes=[("albedo", "EMIT", spp["albedo"]), ("prm", "EMIT", spp["prm"]),
                              ("ao", "EMIT", spp["ao"]), ("normal", "NORMAL", spp["normal"])])
         prefix = f"{ASSET}_{tier}"
-        tex = charkit.composite_maps(maps, OUT_TEX, prefix, tint=(0.42, 0.27, 0.23))   # r3: deeper AO in skin folds
+        # C2 r8: lift the baked occlusion off the face (mask = prm EMIT channel, written by _face_lit) so the eyes
+        # aren't buried under the brow / helmet AO (thief r7 pattern)
+        fm = np.clip(maps["prm"][..., 2], 0, 1)
+        ao_f = maps["ao"].copy()
+        for ch in (0, 1):
+            ao_f[..., ch] = ao_f[..., ch] + (1 - ao_f[..., ch]) * fm * (0.5 if ch == 0 else 0.8)
+        tex = charkit.composite_maps(dict(maps, ao=ao_f), OUT_TEX, prefix, tint=(0.42, 0.27, 0.23))   # r3: deeper AO
         mat = pipeline.final_material("M_" + prefix, tex["albedo"], tex["normal"], tex["orm"])
         dups = []
         for k in parts:

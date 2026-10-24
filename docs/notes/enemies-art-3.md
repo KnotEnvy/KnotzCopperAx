@@ -296,3 +296,92 @@ silver GLB /tmp/enemy_ogre_silver.c1r4.glb (git has all GLBs).
   bars above the head at 2x -- both need a re-bake (one release per family this wave) -> next round; face still a bit
   hard/older at 2x (sera_head creases in the bake); dusk half-cape / captain cape are body-skinned (no spring) and read as
   flat back panels; crest serpent reads 'crest' more than 'cobra' at 1x; ogre residual stretch 7 clips max 4.
+
+## Wave C2 r6 — viper animation (Fable)
+Heroes & Animation task for the Enemy Art item (board r5, all three seats: "stiff polearm infantry — upright torso, the
+spear carried rigidly, legs-only shuffle, one idle for all four tiers"). Poses only: move frames, hit ticks, root motion,
+clip names the AI uses and the backflip body roll (ai/behaviours/viper.js) are untouched; reactions stay humanoid_base.
+- NEW `src/anim/clips/_viper.js` (builder, not registered) + registered sets `enemy_viper.js` (character viper / viper_dusk /
+  viper_captain / boss_wyrm_rider, priority 5), `enemy_viper_dusk.js` + `enemy_viper_captain.js` (idle/walk/run
+  overrides, priority 6). `types/viper.js`: tiers dusk/captain get `animCharacter: 'viper_dusk' / 'viper_captain'`
+  (smallest additive edit; GLBs untouched). Clips are named after the MOVE IDS (poke, poke_2, leap, jump_slash, backflip,
+  dash — Animator.play prefers them) with light_1 / light_2 / jump_attack / run_attack aliases.
+- IDLE (150 f): weight sunk over the back (spear-side) leg, hips -0.20 (dusk -0.26, captain -0.13), torso pitched
+  forward 16° (dusk 21°, captain 9°), bladed 24°, head forward with the eyes up; the spear held LOW at the right hip with
+  the tip ahead and down (a raised cobra head) drawing a slow figure (az ±14°, el ±11°), the head weaving with it, the
+  free hand low and open. Captain: chin up, the tip pointed at the heroes (spearHigh 0.6).
+- WALK (0.62 s, v 3.1 hip-heights/s = 3.2 m/s at speed 1 — matches the enemy FSM's speed/3.2): long low strides
+  (hips -0.16, dusk -0.20, captain -0.11), pelvis twist ±14° with the shoulders countering ×1.6 plus pelvis roll and
+  shoulder roll on the weight-bearing leg; the grip swings with the right arm and the tip LAGS it by a quarter cycle
+  (follow-through), the free arm swings 34° wide. RUN (0.5 s, v 5.9 = 6 m/s): lean 24°, flight, spear levelled at the hip
+  and pumping. Dusk stride ×1.12 / captain ×0.85.
+- ATTACKS on the move frame counts: poke 28 (coil f5: spear drawn 0.36 arm-lengths back along the side, body turned
+  34° away, off hand on the shaft; thrust f8 = first active tick; pull-back f17), poke_2 31 (tip whipped down and back
+  f3, rising hook f7, tip at 62° f11), leap 42 / jump_slash 32 (crouch load, open upward with the spear overhead f8,
+  plunging dive with trailing legs from f14), backflip 32 (spring f3, tuck f10–20 with the spear vertical along the body
+  so the brain's 360° roll reads as one compact spin, open f27, landing crouch), dash 46 (deep two-hand coil held through
+  the red telegraph f6–13, flat full-extension lunge f15–26, recover f36).
+- Verify (all RTX 5070, 0 page/console errors): showcase sheets at yaw 70 per clip
+  `progress/shots/enemies-art-3/c2r6/{jade,crimson,dusk,captain}_tq/sheet_<clip>.png` (scenario c2r6/scen/viper_clips.mjs,
+  composer sheets.cjs); engine skinCheck (stretch) after every clip on every tier: stretched 0 on all 8 clips × 4 tiers
+  (`*_tq/stretch.json`). Stage-2 game camera: `c2r6/fight_s2_long/{clip.mp4,sheet.png,vipers_2x.png}` (4 tiers spawned
+  beside Brann, 150 frames) clipcheck freeze 0 · spike 0 · flash 0 · blank 0; the shorter `c2r6/fight_s2/` likewise.
+  At 1x the four vipers crouch with the spears low and ahead, the stalk strides read, poke / poke_2 / dash coils show.
+- Not done / known: the Wyrm Rider on foot inherits the captain idle/walk/run + viper attacks via 'boss_wyrm_rider'
+  (not captured this round — bosses team FYI in _coord-C2.md); the showcase `cam=game` sheet (c2r6/jade_game) is too far
+  to be useful (use the stage-2 crops); the whip-spear is rigid (no bend) so the "whip" is in the body coil only;
+  prewarm bakes one extra clip set per dusk/captain animator (same per-clip cost as any character set).
+
+## Wave C2 r6 (Opus, Enemy Art agent A) — board C2 r5 6.83: crown serpent = thin pale loop at 1x, hood invisible in profile, face hard/masculine, capes rigid wedges
+Refs (looked at first): docs/refs/c2/enemies/viper_profile_silhouette.png (crest target), viper_face_sheet.png (age/eyes/liner).
+- [c2r6 ckpt 0] HEAD: BH.sera_head became Seraphine's CC0 base-mesh head grid this wave (world-frame grid = would
+  float at Seraphine's height on the viper). The viper now has its OWN fit of the same CC0 head (blender/seraphine_basemesh.py
+  fit, venv numpy+scipy, NO Blender slot): VIPER_FIT eye_scale 1.16 (Sera 1.24), canthus_lift 0.0035 (cat tilt),
+  cheek_out 0.006, jaw_in 0.0048 (tapered jaw), brow_soft 0.0016, chin_fwd 0.0018, nose_w 0.9 -> cached
+  blender/out/viper_head_sdf_0.8.npz (gitignored, regenerated by the build when missing), mapped from Seraphine's head
+  frame into the viper's by XGrid (uniform scale 0.964 + offset). Lid-crease roll removed; thinner upper lid cap;
+  brows/lips/blush placed from the fitted landmarks; hair-comb grooves clipped to the cap (r1 forehead 'scar');
+  painted face creases damped 80 % (was 55 %); head LO budget 1800 -> 2300 (body 8200 -> 7700).
+- [c2r6 ckpt 1] CREST rebuilt: cupped HOOD = tilted (9 deg) ellipsoid-shell slice cut to a spade/arch outline -> the
+  flares come forward beside the head, the top arches over the crown, so the side camera sees a deep curved hood with a
+  bright rim; DARK outer face (new 'outer' paint -> scale_deep), scale-coloured inner face with 5 dark hood bands + pale
+  rim band. SERPENT: thick (r 2.9 -> 2.0 cm H) up the hood's back over the apex, rising free and arching forward; its
+  own cupped flare + trim behind the head; head x1.3 with an OPEN mouth (lower jaw 30 deg, red mouth paint, bone
+  fangs), dark bead eyes under bright brow ridges, pale belly stripe down its front, dark back. Slot-free preview tool:
+  progress/shots/enemies-art-3/qa/vdiag.py (bundled python, ray-marches the real sculpts, ~55 s for 4 views + a 1x
+  game-camera strip + greyscale) -> c2r6/dev/d1..d3*.png: the cobra reads in profile at 1x.
+- [c2r6 ckpt 2] CAPES: fold ridges fanning from the shoulders to a fuller wavy hem; NEW spring chains cape_L_1..2 /
+  cape_R_1..2 (rig extra bones, parent chest; src/anim/springs.js 'cape' family) -- dusk half-cape on the L chain,
+  captain cape on both (blend by x); top stays on chest/clavicles (cape_post). Coord note posted (rig otherwise unchanged).
+- [c2r6 ckpt 3] fast #1/#2 (staging progress/tmp/viper_c2r6_fast{,2}, 526/659 s): validate ALL OK x4, stretch QA bad 0
+  every pose, jade 13798 / crimson 14318 / dusk 13996 / captain 15840 tris; cape_L/R chains in the GLB. Findings:
+  (a) the crest's dark 'outer' paint WAS baked (dark chart in the atlas; GLB rendered with its own texture via the new
+  slot-free qa/glbview.py = dark hood back/side) but read pale in the viewer and in game: BH.p_scale's scale lips are
+  metal 0.55 -> they mirror the bright sky. Fix: outer paint -> direct mix to scale_deep (faint pattern only), metal x0.2,
+  rough +0.12. (Probably also r1's 'thin pale plume'.) (b) face: thin lines out of the mouth corners = the base mesh's
+  lip slit kept as a long 'grin' crease by the 2300-tri head LO -> slit filled along its own curve (chain 2.4 mm behind
+  the parting line; a fixed ellipsoid poked out -- the mouth curves back 1 cm by the corners) + a painted parting line;
+  the 'crack' from the eye to the temple = the over-long thin kohl wing -> shorter + thicker; face UV chart now has no
+  top cap (Seraphine's region; the r1 box cut a seam across the brows), face density 2.8. (c) one crimson walk frame
+  showed 3 stretched tabard tris (kilt_B_1<->kilt_L_1) in the stage-2 lineup under the NEW viper walk clips.
+- [c2r6 STOPPED before the release] the r6 source is complete (crest/face/capes/painter fixes above), but the ONE
+  release never got a Blender slot: both slots were held 13:00-19:40 UTC by enemies-art-1's marauder/thief releases,
+  which stopped logging at ~15:09 UTC (GPU 4 %, wrappers reparented to init; reported in _coord-C2.md). My queued
+  fast #3 and then the release waited 1.8 h + 4.5 h and were stopped by me (nothing of mine is running).
+  public/assets/models/enemy_viper*.glb = the COMMITTED r1 GLBs (a fast #2 test build was promoted 08:58-15:05 local
+  for the in-game check, then restored byte-identical to HEAD). Board must NOT judge r6 until the release lands.
+  TO FINISH (next agent / orchestrator), from the project root, N=/home/knotz2/.local/share/fnm/aliases/default/bin/node:
+    1. $N tools/blender-run.mjs --log progress/shots/enemies-art-3/c2r6/dev/viper_rel.log --what "viper c2r6 release" \
+         --owner enemies-art-3 -- -b --factory-startup -P blender/build_enemy_viper.py -- --outdir progress/tmp/viper_c2r6_rel
+       (~25-40 min; needs blender/out/viper_head_sdf_0.8.npz, regenerated automatically if missing)
+    2. for t in jade crimson dusk captain: $N tools/validate-glb.mjs progress/tmp/viper_c2r6_rel/models/enemy_viper_$t.glb (ALL OK)
+    3. check the dark crest back in the viewer: bash progress/shots/enemies-art-3/qa/viewer_viper4.sh <out> /progress/tmp/viper_c2r6_rel/models
+       and slot-free: ~/kca-assets/venv/bin/python progress/shots/enemies-art-3/qa/glbview.py <glb> /tmp/g.png 0,40,90,160 1.35 <out_tex.png>
+    4. promote: cp progress/tmp/viper_c2r6_rel/models/*.glb public/assets/models/ ; cp progress/tmp/viper_c2r6_rel/textures/* public/assets/textures/ ;
+       cp progress/tmp/viper_c2r6_rel/viper_report.json blender/out/
+    5. lineups (KCA_GAP=1.12 KCA_PRE=4600 KCA_SPAWN=... qa/lineup_all.mjs, stages 1+2), 1x crest crop, fight clip
+       (qa/viper_fight.mjs --frames 60 + clipcheck), perfbench --dev --stages 2 --phases combat; progress --status critic.
+  Evidence so far (fast #2 + slot-free previews): c2r6/dev/d3_jade.png (crest sculpt: 4 views + 1x game-camera strip +
+  grey), d3_cap.png (captain capes), face6.png (face), fit_viperA.png (head fit), glb_jade_tex.png (fast #2 GLB with its
+  own texture), ig2/stage2/lineup.png + ig2/jade_1x_4x.png (in game, 1x: cobra head ~14 px, hood behind the head; still
+  pale = fast #2 before the metal/outer painter fix), vfast2/m2.png (viewer).

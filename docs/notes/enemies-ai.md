@@ -648,3 +648,56 @@ frames checked) `progress/shots/enemies-ai/c2r1/`: `s1_1p`, `s1_2p` (warm 14 s),
 Commands: `node tools/capture.mjs --url "<url>" --warm <ms> --frames 90 --step 33 --sheet --mp4 --keep-frames --out <dir>` then
 `node tools/clipcheck.mjs <dir>`; probes via `probe/aiprobe.sh`.
 ### No GPU cost added (uniform-only glint changes); `space()` is ~24 projections + ≤ 10×66 pair checks per tick.
+
+## Wave C2 r2 (iter 12) (2026-10-23, Claude Opus — Combat, AI & Bosses): board C2 r11 6.33 gaps — edge collapse, skeleton outer attacks, co-op hero stacking, first-attack latency
+(in progress — checkpoint) Probe extended (tools/scenarios/ai_stage.mjs: anyFoeClipped / clipStates / clipShots, hh hero–hero overlap,
+first = time-to-first-attack per foe, atk.outerByType, ehWhy, AI_WAVE=k direct wave start; runner progress/shots/enemies-ai/c2r2/probe/aiprobe.sh).
+Baseline (unchanged r11 code, same seeds — the stage probes ARE deterministic per seed: S1 2P reproduces the board's numbers exactly):
+anyFoeClipped S1 2P 64.1 % / S2 2P 64.3 % / S2 skeleton wave 67.5 %; hero–hero hh08 28.6 / 35.5 / 53.5 %.
+Root cause of the edge collapse: screen locks put the lock wall on the frame edge (stage 1 screen 0 lock x[-3,16]); foes enter
+from that edge, the bots walked out to meet them and pinned themselves at x≈13.9 (hero clamp 15.7), and ENEMIES HAVE NO SCREEN
+CLAMP (boundsMode 'band' = world extents only) — knockbacks carried struck foes past the lock edge, off-frame (clipShots: foes at
+x 893–965 px on an 800 px frame). Skeleton outer attacks: chain continuations (slash → slash_2, Enemy.onAttackTick) bypassed
+attackVeto, and the veto's 12 % band + overdue / failed-detour exemptions let slash/thrust starts through in the probe's 15 % band.
+### Checkpoint 2 (changes so far — every piece has an A/B switch)
+- `src/enemies/Enemy.js`: chain continuations (def.chain, onAttackTick) ask `director.attackVeto(e, t, chain=true)` (rng draw order kept).
+  Also `localFlash`'s `&teleglint=0` read `game.params.get` (doesn't exist: params are config, URLSearchParams in `.raw`) — fixed.
+- `src/ai/CrowdDirector.js`:
+  - FRAME FLOOR in `space()` (`noFrameFloor`): standing / reeling foes keep their centre EDGE_FOE 1.0 m inside the frame (slid in
+    ≤ 0.075 m/tick, swingers 0.03); the pair floor's bounds are that line too. `frameWall()`: knockdown / throw flights meet a wall at
+    EDGE_WALL 1.15 m (bounce ×0.25), bodies on the floor / skeleton bones eased in 0.02 m/tick. SQUEEZE (`noSqueeze`): a foe held
+    between the floor and a hero on his row steps off the row in depth (0.05 m/tick) and the hero floor releases it.
+  - HERO SPACE `heroSpace()` (`noHeroSpace`): two standing heroes (idle/walk/run/block, grounded) whose silhouettes overlap keep
+    SP_HH 0.85 m of screen x, soft 0.025 m/tick each (never pushes moves / jumps / grabs).
+  - attackVeto: STRIKE_IN 0.6 → 0.95 m, pinned band PIN 0.12 → PIN_VETO 0.17 (probe 0.15); `pinExempt()`: no exemption against a
+    bot-driven hero (hero.aiBot), against a human only overdue / failed detour AND ≥ 1.4 m inside. attackSide hard band PIN_SIDE 0.2,
+    soft 0.24. `v11Veto` = r11 veto/side behaviour.
+  - FIRST_DUE 180 ticks (`noFirstDue`): a foe that has never attacked becomes overdue 3 s after it first stands in frame, whatever
+    it did meanwhile; an overdue first-timer only waits out a 45-tick strike gap (heat ceiling still holds).
+  - AGGRO (`noAggro`): a foe struck by a hero retargets that hero (releases a token held on the other); the co-op balance pass
+    leaves it 1.5 s (trace: a skeleton beaten by Brann kept its token on Gorrim 9 m away, 25 s without a swing).
+  - OFF-ROW FLOOR (`noEhFar`): foes a band off a hero's row (non-crossing) keep SP_EH_FAR 0.68 m of screen x from him.
+  - `mateCol` (partner-column flank refusal) — tried, measured worse (detours ×3, foe-on-hero 9.6 → 20.5 %), off.
+- `src/ai/heroBot.js` (`&botedge=0` = r11 bot): hero.aiBot; EDGE_BAND 0.25 — the bot never walks further out to reach a foe (holds,
+  lets the crowd come), pinned with its foe on the outer side it steps inward (hysteresis to 0.29); foe choice penalises foes near /
+  past the edge and next to the partner; a thief already at the edge is ignored; partner spacing MATE_GAP 1.9 m (`&botgap=`) in x
+  (toward the middle) or depth; no jump attack onto the partner's spot; band relaxes after 5 s without a landed hit (2.5 s vs a
+  wave's last foe — the C2 softlock pattern was a last foe at the lock edge).
+- tools: `ai_stage.mjs` (+ first.ctl/hit, atkSides), `ai_trace.mjs` (per-foe trace, AI_WAVE).
+### Checkpoint 3 — late changes + measurements so far
+- Late: foe–foe SQUEEZE (two foes pressed together against the frame floor: the one at the floor steps off the other's row in
+  depth) — g19 runs showed occasional W+W / A+W foe pairs pinned at the floor (ee08 6–10 % in 3 of 14 runs, r11 ~0).
+- OFF-ROW FLOOR (SP_EH_FAR 0.68) kept on: S1 2P seed 12345 eh06 6.0 → 1.55 %, skeleton wave 4.0 → 7.0 % (2 runs; inconclusive —
+  the AI runs are chaotic: the same code re-run after a 0.01 m/tick change diverges completely within seconds).
+- MACHINE (23 Oct afternoon): load 60–100 on 20 threads, MemAvailable ~3 GB; `node -e 1` took 97 s (27 s sys) — every capture
+  queued > 1 h for one of the 6 slots. Numbers are deterministic per seed (manual clock), only wall time suffered.
+Probe sets (2P, 120 s stage / 60 s skeleton wave; progress/shots/enemies-ai/c2r2/probe/<tag>_<scen>_<seed>/ai_stage.json):
+| set (seeds) | anyFoeClipped | hero–hero hh08 | outer/pinned atk | eh06 (row) | first-attack p90 / max | ee08 |
+|---|---|---|---|---|---|---|
+| base = r11 code (default seed) S1 / S2 / skel | 64.1 / 64.3 / 67.5 | 28.6 / 35.5 / 53.5 | 0 / 7 (all skeleton) / 4 (skeleton) | 8.85 / 7.21 / 5.28 | 10.3/12.3 · 7.0/7.0 · 3.8 | 0 / 0 / 0 |
+| g19 S1 (4 seeds) | 0.8–1.5 | 3.9–9.2 | 0 / 176 | 3.2–6.0 | 3.9–7.1 / 4.6–13.8 | 0.5–6.3 |
+| g19 S2 (4 seeds) | 1.3–2.1 | 2.5–9.3 | 0 / 201 | 7.0–12.5 | 6.8–9.6 / 9.2–16.5 | 0.5–7.6 |
+| g19 skeleton wave (4 seeds) | 1.9–4.7 | 2.3–8.4 | 0 / 115 | 1.1–5.9 | 5.1–11.3 | 0–0.8 |
+(g19 = all changes but the off-row floor and the foe–foe squeeze; partner gap 1.9 m — the same set at 1.15 m: hh08 6.0–13.3, avg 8.2 vs 6.3.)
+Remaining clip frames are mostly the stage-2 GRAVE RISE (skeletons scripted to rise at x 11 while the camera sits on the lock's
+left end: 52 frames per skeleton-wave run) and knockdown flights reaching the wall — a stage-data spot, not AI (posted on coord).

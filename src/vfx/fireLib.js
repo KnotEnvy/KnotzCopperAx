@@ -70,7 +70,8 @@ void main() {
   alpha*=erode*visibility;
   // Continuous premultiplied falloff; no alpha-test contour on impact silhouettes.
   float hot=smoothstep(.55,.92,min(color.r,min(color.g,color.b)));
-  color*=vTint.rgb;
+  // Preserve near-white thermal roots; tint belongs to cool paint, not the hot core.
+  color*=mix(vTint.rgb,vec3(1.),hot);
   // Impact paint must retain its orange/yellow structure through the scene bloom threshold.
   // Per-instance ceiling: ambient fire/embers retain their established HDR range.
   if(vExtra.z>0.) color*=min(1.,vExtra.z/max(.0001,max(color.r,max(color.g,color.b))));
@@ -146,6 +147,13 @@ export class FirePool {
     additive = false, rooted = false, spread = true, emberBed = false, fadeIn = 0, radiance = 0, mirror = 1, skew = 0 } = {}) {
     if (!(clip in FIRE_CLIPS)) throw new Error(`Unknown fire clip: ${clip}`);
     if (this.items.length >= this.capacity) return null;
+    // Existing roof anchors keep their floor/contact. Fill the burning edge with
+    // a wider four-tongue cluster; no interpolation/geometry across the aperture.
+    if (rooted && clip==='flame' && !emberBed) {
+      size=[size[0]*1.45,size[1]*1.08];
+      pos=[pos[0],pos[1]+size[1]*.025,pos[2]];
+    }
+    if (loop && clip==='smoke') { size=[size[0]*1.28,size[1]]; alpha=Math.min(1,alpha*1.15); }
     const c = new THREE.Color(tint);
     const o={ row: FIRE_CLIPS[clip], pos:[...pos], size:[...size], life:Math.max(.001,life), loop, phase:((phase%1)+1)%1, rot,
       tint:[c.r,c.g,c.b], alpha, core, erosion, vel:[...vel], grow, growY, spin, soft, floor, additive, rooted, emberBed, fadeIn, radiance, mirror, skew:Math.max(-.4,Math.min(.4,skew)), age:-delay };
@@ -167,14 +175,14 @@ export class FirePool {
       if(!o.loop && o.age>=o.life) { this.items.splice(i--,1); continue; }
       if(o.age<0) continue;
       const t=o.loop ? ((o.age/o.life+o.phase)%1) : Math.min(1,o.age/o.life);
-      const frame=o.loop ? t*8 : Math.min(6.999,t*7);
+      const impact=o.row===FIRE_CLIPS.slash || o.row===FIRE_CLIPS.blunt;
+      const frame=o.loop ? t*8 : impact ? Math.min(3,o.age/.033) : Math.min(6.999,t*7);
       const growth=1+o.grow*t;
       A.iPosition.setXYZW(n,o.pos[0]+o.vel[0]*o.age,o.pos[1]+o.vel[1]*o.age,o.pos[2]+o.vel[2]*o.age,o.rot+o.spin*o.age);
       A.iFrame.setXYZW(n,o.size[0]*growth,o.size[1]*(1+o.growY*t),Math.min(7.999,frame),o.row);
       const onset=o.fadeIn>0 ? Math.min(1,o.age/o.fadeIn) : 1;
       A.iTint.setXYZW(n,o.tint[0],o.tint[1],o.tint[2],o.alpha*onset*(o.loop ? 1 : 1-Math.max(0,(t-.65)/.35)));
       A.iExtra.setXYZW(n,o.additive ? 1 : 0,o.emberBed ? 2 : o.rooted ? 1 : 0,o.radiance,(o.mirror<0 ? -1 : 1)*(1+o.skew));
-      const impact=o.row===FIRE_CLIPS.slash || o.row===FIRE_CLIPS.blunt;
       const cool=Math.max(0,Math.min(1,(o.age-.030)/.035));
       const heat=impact ? 1-cool*cool*(3-2*cool) : 1;
       A.iLife.setXYZW(n,o.loop ? 0 : o.erosion*t,o.core*heat,o.soft,o.floor); n++;

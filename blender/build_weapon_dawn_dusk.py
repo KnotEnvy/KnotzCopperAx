@@ -31,6 +31,13 @@ violet steel (metal 0.8) with a LIGHTER lavender bevel highlight and a silver ed
 sabre curve (blade_tip node follows curve_x; the trail tip is measured from the GLB bbox + node). The engine's
 hue-locked metal (render/characterLook.js, opted in by anim/retarget.js) keeps gold gold and violet violet at every
 angle instead of mirroring the dusk sky, which is why the r2 "mirror" failure no longer applies.
+C2 r6 (board r5 6.92: "Dusk = flat lavender plastic on select / saturated neon royal blue in game, no value step against
+the mauve ground; Dawn = gold but broad colour bands"): VALUE RANGE on both blades. Dusk = violet STEEL: greyer, darker
+violet face with a fuller-to-edge gradient (dark at the fuller, lighter toward the bevel), a bevel that ramps from mid
+violet to a BRIGHT lavender line next to the silver edge, a deeper fuller; Dawn = darker burnished face with the same
+gradient, bevel ramp from mid gold to bright gold at the edge; both glossier (rough 0.32-0.34 flats, 0.18-0.2 bevel/edge)
+so the key prints a travelling streak; deeper cavity darkening in the bake post. Engine: anim/retarget.js per-weapon lock
+floor / contrast / sky-reflection scale (characterLook.js kMetalTint.w, kMetalEnv).
 Run:  blender -b --factory-startup -P blender/build_weapon_dawn_dusk.py -- [--fast] [--only dawn|dusk]
 """
 import os
@@ -209,16 +216,22 @@ def blade_painter(kind):
         # softer mid-gold fuller stripe on the face so it is not a flat brown bar.
         # C2 r5: METALLIC gold -- dark gold face, bright saturated-gold bevel, white-hot honed edge, metal 0.82 / rough 0.44
         # flats (0.30 bevel, 0.2 edge); the engine's hue lock keeps the reflection gold, so high metalness is safe again
-        flat, bev, fuller, edge, temper = (138, 86, 22), (252, 192, 62), (214, 150, 62), (255, 248, 226), (204, 132, 46)   # fast1 face a touch brown -> purer dark gold
-        metal0, rough0 = 0.82, 0.44
+        # C2 r6: darker burnished face, bevel ramp (bev_in -> bev at the edge), glossier
+        flat, bev, fuller, edge, temper = (112, 64, 12), (252, 196, 70), (196, 134, 52), (255, 248, 226), (190, 118, 40)
+        bev_in, flat_lo, flat_hi = (184, 128, 36), (74, 42, 8), (168, 104, 28)
+        metal0, rough0 = 0.84, 0.34
     else:
         # C2 r2: saturated mid-violet steel (the r1 lilac went grey-pink next to Dawn), deep violet bevel, honed silver
         # edge line, metallic sheen
         # C2 r5 (board r4: "Dusk flat lavender, no bevel highlight"): mid violet STEEL face, a LIGHTER lavender bevel
         # highlight (the bevel reads as the lit plane), deep violet fuller, silver-white honed edge, metal 0.80
         # fast1: (108, 80, 190) flats read as saturated lavender plastic at the game camera -> greyer violet STEEL
-        flat, bev, fuller, edge, temper = (112, 96, 166), (200, 190, 232), (56, 42, 104), (246, 242, 255), (128, 108, 190)
-        metal0, rough0 = 0.80, 0.40
+        # C2 r6 (board r5 "flat lavender plastic / neon royal blue, no value step against the ground"): violet STEEL --
+        # greyer darker face, dark fuller side -> lighter bevel side gradient, bevel ramps to a BRIGHT lavender line
+        # fast1: (92, 84, 128) printed dark NAVY under the stage-1 blue shadow grade -> more red in every violet
+        flat, bev, fuller, edge, temper = (104, 86, 130), (218, 200, 246), (48, 32, 84), (248, 242, 255), (126, 104, 166)
+        bev_in, flat_lo, flat_hi = (132, 112, 174), (62, 46, 90), (142, 120, 176)
+        metal0, rough0 = 0.84, 0.32
 
     def p_blade(c, pal):
         u = c.attr("blade_u")
@@ -227,9 +240,16 @@ def blade_painter(kind):
         n1 = c.noise(14.0, 3, 71)
         n2 = c.noise(160.0, 2, 72)
         rgb = np.tile(shaders.srgb(*flat), (c.n, 1)) * (1.0 + 0.07 * n1 + 0.03 * n2)[:, None]
+        # C2 r6: fuller-to-edge VALUE GRADIENT on the flat (dark at the back / fuller side, lighter toward the cutting bevel)
+        rgb = shaders.mix(rgb, shaders.srgb(*flat_lo), 0.7 * shaders.smooth01(-u, 0.05, 0.75))
+        rgb = shaders.mix(rgb, shaders.srgb(*flat_hi), 0.55 * shaders.smooth01(u, 0.25, 0.70))
         bv = BEVEL_DAWN if kind == "dawn" else BEVEL_HI
         b = shaders.smooth01(au, 1.0 - bv - 0.03, 1.0 - bv + 0.03)
-        rgb = shaders.mix(rgb, shaders.srgb(*bev), b * (0.96 if kind == "dawn" else 0.92))
+        # C2 r6: the bevel plane RAMPS from a mid tone at its inner line to the bright colour next to the edge (a bright
+        # bevel line that holds the hue), instead of one flat pale band
+        bt = shaders.smooth01(au, 1.0 - bv + 0.02, 0.965)
+        bev_rgb = shaders.mix(np.tile(shaders.srgb(*bev_in), (c.n, 1)), shaders.srgb(*bev), bt)
+        rgb = shaders.mix(rgb, bev_rgb, b * (0.96 if kind == "dawn" else 0.94))
         e = shaders.smooth01(u, 0.955, 0.99) + 0.6 * shaders.smooth01(-u, 0.96, 0.995)    # honed edge (+X) bright
         e = np.clip(e, 0, 1)
         rgb = shaders.mix(rgb, shaders.srgb(*edge), e)
@@ -250,8 +270,8 @@ def blade_painter(kind):
         # C1 r2 lesson: flats must stay ~0.55+ rough under the showcase 3.0 key or they saturate to white bars;
         # the bevel is matte and only the honed edge line is glossy
         # C2 r2: the select key is 1.2 (not the showcase 3.0 the C1 r2 note feared) -> rough 0.38-0.42 flats are safe
-        rough = rough0 + 0.05 * n1 - 0.12 * b - 0.22 * e + 0.04 * fu + 0.25 * rune      # C2 r5: glossy bevel + edge on both
-        metal = (metal0 + 0.10 * b + 0.15 * e) * (1.0 - 0.9 * rune)
+        rough = rough0 + 0.05 * n1 - 0.14 * b - 0.16 * e + 0.06 * fu + 0.25 * rune      # C2 r6: glossier flats, bevel + edge
+        metal = (metal0 + 0.10 * b + 0.12 * e) * (1.0 - 0.9 * rune)
         if kind == "dawn":
             rough = rough - 0.06 * hl - 0.04 * b          # glossy gold bevels, satin dark face
             metal = metal + 0.10 * hl + 0.08 * b
@@ -326,7 +346,8 @@ def build_one(kind, args):
     cov = alb[..., 3] > 0.5
     ao_s, ao_l = np.clip(maps["ao"][..., 0], 0, 1), np.clip(maps["ao"][..., 1], 0, 1)
     occl = np.clip(1.0 - 0.7 * (1 - ao_s) - 0.35 * (1 - ao_l), 0, 1)[..., None]
-    rgb = alb[..., :3] * (np.array([0.5, 0.36, 0.3]) + (1 - np.array([0.5, 0.36, 0.3])) * occl)
+    tint = np.array([0.34, 0.26, 0.24])   # C2 r6: deeper cavity darkening (r5 0.5/0.36/0.3)
+    rgb = alb[..., :3] * (tint + (1 - tint) * occl)
     prm = maps["prm"]
     orm = np.stack([np.clip(0.4 + 0.6 * ao_l * ao_s, 0, 1), np.clip(prm[..., 0], 0.05, 1), np.clip(prm[..., 1], 0, 1)], -1)
     rgb, orm, nrm = (pipeline.dilate(x, cov, 12) for x in (rgb, orm, maps["normal"][..., :3]))

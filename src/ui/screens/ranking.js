@@ -25,6 +25,21 @@ const EPITAPH = {
   E: 'The gnome is telling it at every fire. Kindly, for a gnome.',
   F: 'The thieves emptied the camp while you slept. The road waits, and so does the Ax.',
 };
+// C2 r13 (board r12: empty bottom-left third): an inked road strip under the deeds - five waymarks, a filled seal where a realm was walked,
+// red tally ticks for each fall there - and a wax seal under the verdict. All pure SVG/CSS, in the ledger's voice.
+const ROAD_SHORT = { 1: 'Ashen Wilds', 2: 'Shellback', 3: 'Eaglespine', 4: 'Keep Gates', 5: 'Throne' };
+function road(rows) {
+  const by = {}; for (const r of rows) if (r.num) by[r.num] = r;
+  const xs = [9.5, 29.5, 49.5, 69.5, 89.5], ys = [28, 10, 34, 14, 30];            // % across, px down
+  let d = `M ${xs[0] * 4.76} ${ys[0] + 19}`;
+  for (let i = 1; i < 5; i++) { const x0 = xs[i - 1] * 4.76, x1 = xs[i] * 4.76, mx = (x0 + x1) / 2; d += ` C ${mx} ${ys[i - 1] - 6}, ${mx} ${ys[i] + 46}, ${x1} ${ys[i] + 19}`; }
+  const nodes = xs.map((x, i) => {
+    const n = i + 1, r = by[n];
+    let ticks = ''; for (let k = 0; r && k < Math.min(5, r.deaths); k++) ticks += '<i></i>';
+    return `<div class="wp${r ? ' on' : ''}" style="left:${x}%;top:${ys[i]}px"><span class="wn">${n}</span>${ticks ? `<span class="tk">${ticks}</span>` : ''}<span class="wl">${ROAD_SHORT[n]}</span></div>`;
+  }).join('');
+  return `<div class="roadmap"><svg viewBox="0 0 476 112" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#8a5a2a" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>${nodes}</div>`;
+}
 const fate = (d) => (d === 0 ? 'Not once did the earth take you.' : d === 1 ? 'The earth took you once, and gave you back.' : `The earth took you ${d} times, and each time you rose.`);
 
 export default {
@@ -53,12 +68,14 @@ export default {
             <div><b>${S.rows.filter((r) => r.num).length}</b><span>${S.rows.filter((r) => r.num).length === 1 ? 'realm' : 'realms'} walked</span></div>
             <div><b>${tot.d}</b><span>${tot.d === 1 ? 'fall' : 'falls'}</span></div>
           </div>
-          <div class="fate">${fate(S.deaths)}</div></div>
+          <div class="fate">${fate(S.deaths)}</div>
+          <div class="roadcap">The road walked</div>${road(S.rows)}</div>
         <div><h2>${forge('CLASS', { metal: 'bronze', track: 14 })}</h2>
           <div style="position:relative"><table class="kca-ladder"><thead><tr><th>Class</th><th style="text-align:left">Title</th><th>Players</th></tr></thead><tbody>
           ${CLASSES.map((c) => `<tr class="${c.id === S.cls.id ? 'me' : ''}" data-c="${c.id}"><td class="c">${c.id}</td><td class="t">${c.title}</td><td>${c.pct}%</td></tr>`).join('')}</tbody></table>
           <div class="cur">${sword({ size: 54 })}</div></div>
-          <div class="verdict">Your class <b>${S.cls.id}</b> · ${S.cls.title}</div></div>
+          <div class="verdict">Your class <b>${S.cls.id}</b> · ${S.cls.title}</div>
+          <div class="waxline"><span class="wax"><b>${S.cls.id}</b></span><span class="waxtxt">Entered in the Ledger of the Keep<br><i>by the hand of the Keeper of the Ax</i></span></div></div>
         <div class="foot${S.perfect ? ' has-perfect' : ''}">${S.perfect
           ? `${rule({ width: 340 })}<div class="perfect"><div class="seal">${forge('PERFECT!', { metal: 'ember', track: 8, glint: 1.4 })}<small>no life lost · the realm remembers</small></div></div>${rule({ width: 340 })}`
           : rule({ width: 700 })}</div></div>`;

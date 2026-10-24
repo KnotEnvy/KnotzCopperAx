@@ -241,7 +241,7 @@ def scale_shader(nt):
     col_attr = N(nt, 'ShaderNodeAttribute', attribute_name='Col', attribute_type='GEOMETRY')
     sep = N(nt, 'ShaderNodeSeparateXYZ')
     nt.links.new(uv.outputs['UV'], sep.inputs['Vector'])
-    X, Y = sep.outputs['X'], sep.outputs['Y']
+    X0, Y0 = sep.outputs['X'], sep.outputs['Y']
 
     def m(op, a, b=None):
         n = N(nt, 'ShaderNodeMath', operation=op)
@@ -254,6 +254,16 @@ def scale_shader(nt):
                 nt.links.new(v, n.inputs[i])
         return n.outputs[0]
 
+    # C2 r13 (board r12 "hood scales tile as a halftone repeat"): warp the scale lattice with two low-frequency noises so rows wander and scale
+    # sizes breathe instead of printing a regular dot grid (at title size a perfect lattice aliases into halftone).
+    wz1 = N(nt, 'ShaderNodeTexNoise'); wz1.inputs['Scale'].default_value = 0.55; wz1.inputs['Detail'].default_value = 2.0
+    nt.links.new(uv.outputs['UV'], wz1.inputs['Vector'])
+    voff = N(nt, 'ShaderNodeVectorMath', operation='ADD'); voff.inputs[1].default_value = (7.3, 3.1, 0.0)
+    nt.links.new(uv.outputs['UV'], voff.inputs[0])
+    wz2 = N(nt, 'ShaderNodeTexNoise'); wz2.inputs['Scale'].default_value = 0.8; wz2.inputs['Detail'].default_value = 2.0
+    nt.links.new(voff.outputs[0], wz2.inputs['Vector'])
+    X = m('ADD', X0, m('MULTIPLY', m('SUBTRACT', wz1.outputs['Fac'], 0.5), 1.1))
+    Y = m('ADD', Y0, m('MULTIPLY', m('SUBTRACT', wz2.outputs['Fac'], 0.5), 0.55))
     row = m('FLOOR', Y)
     par = m('MODULO', row, 2.0)
     xs = m('ADD', X, m('MULTIPLY', par, 0.5))
@@ -749,7 +759,7 @@ def frames(P, wref=None, wref_from=1e9):
 
 
 def sweep(name, P, A, B, mat, seg=28, wref=None, wref_from=1e9, cap_start=True, cap_end=True, scale_u=1.0, scale_v=1.0, pale=None,
-          offset_fn=None, paint=None):
+          offset_fn=None, paint=None, scale_fn=None):
     """Swept elliptical tube: width axis A (along Bw), depth axis B (along Bd).  UV u = around (scale units), v = along (scale rows)."""
     P = np.asarray(P, np.float64)
     n = len(P)
@@ -765,10 +775,11 @@ def sweep(name, P, A, B, mat, seg=28, wref=None, wref_from=1e9, cap_start=True, 
         V = offset_fn(V, s, nrm_t)
     # uvs: around-count follows the local circumference so scales keep a constant size
     circ = 2 * np.pi * np.sqrt((A ** 2 + B ** 2) / 2)
-    cs = np.maximum(np.round(circ / (0.17 * scale_u)), 3.0)
-    U = np.cumsum(np.concatenate([[0], 0.5 * (cs[1:] + cs[:-1]) * 0])) * 0
+    mult = np.ones(n) if scale_fn is None else np.asarray(scale_fn(s), np.float64)      # r13: per-ring scale size (hood big, head fine)
+    cs = np.maximum(np.round(circ / (0.17 * scale_u * mult)), 3.0)
     uu = (th / (2 * np.pi))[None, :] * cs[:, None]
-    vv = np.broadcast_to((s / (0.15 * scale_v))[:, None], uu.shape)
+    ds = np.concatenate([[0.0], np.diff(s)]) / (0.15 * scale_v * mult)
+    vv = np.broadcast_to(np.cumsum(ds)[:, None], uu.shape)
     verts = V.reshape(-1, 3)
     faces = []
     for i in range(n - 1):
@@ -928,14 +939,11 @@ for k in range(5):
 for sg in (-1, 1):
     for k in range(6):
         spire(f'cs{k}{sg}', sg * 2.95, BACK_Y - 0.75, DAIS_TOP + 2.7 + k * 1.15, 0.14, 0.5, M['stone_b'], 3)
-# carved medallion on the back panel: two intertwined glowing rings (serpent knot)
-for k, (ox, rr_) in enumerate(((-0.42, 0.9), (0.42, 0.9))):
-    th = np.linspace(0, 2 * np.pi, 60)
-    pts = np.stack([ox + rr_ * np.cos(th), np.full_like(th, BACK_Y - 0.74), DAIS_TOP + 5.6 + rr_ * 1.25 * np.sin(th)], 1)
-    ob, _ = sweep(f'knot{k}', np.vstack([pts, pts[:3]]), 0.075, 0.075, M['rune'], seg=10)
-# vertical carved flutes on the panel (sunk emissive lines)
-for xx in (-1.35, 1.35):
-    box(f'flute{xx}', (xx, BACK_Y - 0.74, DAIS_TOP + 5.0), (0.07, 0.05, 4.2), M['rune'], bevel=0.0, chip=0.0, step=2)
+# C2 r13 (board r12 "flat green line-art rings on the throne back"): the emissive knot rings and flutes are gone. The panel carries real relief
+# instead - two tall sunk gothic fields with bevelled stone frames either side of the centre, the middle left clear for the mounted Copper Ax.
+for sg in (-1, 1):
+    box(f'fieldfr{sg}', (sg * 1.62, BACK_Y - 0.74, DAIS_TOP + 5.0), (0.62, 0.12, 4.5), M['stone_b'], step=0.45, bevel=0.06, chip=0.03, seed=70 + sg)
+    box(f'fieldin{sg}', (sg * 1.62, BACK_Y - 0.80, DAIS_TOP + 5.0), (0.34, 0.10, 4.1), M['obsidian'], step=0.45, bevel=0.05, chip=0.02, seed=72 + sg)
 # gold inlay bands across the panel
 for zz in (2.9, 7.55):
     box(f'inlay{zz}', (0, BACK_Y - 0.72, DAIS_TOP + zz), (3.2, 0.08, 0.14), M['gold'], bevel=0.02, chip=0.0, step=0.6)
@@ -989,41 +997,71 @@ def axe():
     lh = Vector((0.0, 0.0, 0.0)); lh[ax_h] = sg_h
     le = Vector((0.0, 0.0, 0.0)); le[ax_e] = sg_e
     lt = lh.cross(le)
-    alpha = math.radians(17.0)
-    d = Vector((math.cos(alpha), 0.0, math.sin(alpha)))            # haft direction in the scene
-    e = Vector((-math.sin(alpha), 0.0, math.cos(alpha)))           # edge points up (and a little left, away from the head)
+    # C2 r13 (board r12 "flat red/teal painted axe floating diagonally"): the relic now STANDS in the seat, pommel on the cushion, haft leaning back
+    # against the panel (two iron straps hold it), broad cheek turned to the camera; the material is real copper (below), not the painted albedo.
+    d = Vector((0.13, 0.17, 1.0)).normalized()                      # haft direction in the scene: up, leaning right and back onto the panel
+    t0 = Vector((0.0, -1.0, 0.0))                                   # cheek normal wanted: toward the camera
+    e = t0.cross(d).normalized()
     t = d.cross(e)
     Lm = Matrix((lh, le, lt)).transposed()                         # columns = local basis
     Wm = Matrix((d, e, t)).transposed()
-    R = Matrix.Rotation(math.radians(15.0), 3, e) @ Wm @ Lm.inverted()          # cheek turned ~15 deg toward the green brazier so the metal catches its light
-    SC = 5.8                                                         # r12: was 3.5 (~60 px at title size)
+    R = Matrix.Rotation(math.radians(12.0), 3, d) @ Wm @ Lm.inverted()          # cheek turned ~12 deg about the haft toward the green brazier so the metal catches its light
+    SC = 4.6
     pommel_l = Vector(ctr)
     pommel_l[ax_h] = lo[ax_h] if sg_h > 0 else hi[ax_h]
-    a_pt = Vector((-3.75, CY - 1.35, DAIS_TOP + 3.25))              # pommel rests on the cushion's left
+    a_pt = Vector((-0.55, CY + 0.15, DAIS_TOP + 2.34))              # pommel stands on the cushion top (DAIS_TOP + 2.2)
+    global AXE_D, AXE_P
+    AXE_D, AXE_P = d.copy(), a_pt.copy()
     root.rotation_mode = 'XYZ'                                       # the glTF importer leaves quaternion mode
     root.rotation_euler = R.to_euler()
     root.scale = (SC, SC, SC)
     root.location = a_pt - (R @ pommel_l) * SC
     bpy.context.view_layer.update()
-    # glow the knotwork a little more (it is small at title scale) and make the cheeks catch light
+    # C2 r13: REAL COPPER. The painted albedo only drives the tone (so the bit keeps its worn / polished variation and the verdigris in the
+    # engraving); metallic is 1 everywhere with a low, ORM-driven roughness, a pale copper highlight tone and a deep red-brown shadow tone, and
+    # only the rune knotwork (the emissive map) glows - the cheeks no longer glow orange like paint.
     for slot in root.material_slots:
-        nt_ = slot.material.node_tree
+        mt_ = slot.material
+        nt_ = mt_.node_tree
+        tex_ = {}
         for n_ in nt_.nodes:
+            if n_.type == 'TEX_IMAGE' and n_.image:
+                for key in ('albedo', 'emissive', 'normal', 'orm'):
+                    if key in n_.image.name.lower():
+                        tex_[key] = n_
+        if 'albedo' not in tex_:
+            continue
+        out_ = [n for n in nt_.nodes if n.type == 'OUTPUT_MATERIAL'][0]
+        for n_ in list(nt_.nodes):
             if n_.type == 'BSDF_PRINCIPLED':
-                for sock, op, val in (('Metallic', 'MAXIMUM', 0.86), ('Roughness', 'MINIMUM', 0.42)):
-                    inp = n_.inputs[sock]
-                    mn = nt_.nodes.new('ShaderNodeMath')
-                    mn.operation = op
-                    mn.inputs[1].default_value = val
-                    if inp.links:
-                        src = inp.links[0].from_socket
-                        nt_.links.new(src, mn.inputs[0])
-                    else:
-                        mn.inputs[0].default_value = inp.default_value
-                    nt_.links.new(mn.outputs[0], inp)
-                for k_ in ('Emission Strength',):
-                    if k_ in n_.inputs:
-                        n_.inputs[k_].default_value = 4.5
+                nt_.nodes.remove(n_)
+        alb = tex_['albedo'].outputs['Color']
+        bw = N(nt_, 'ShaderNodeRGBToBW')
+        nt_.links.new(alb, bw.inputs['Color'])
+        tone = ramp(nt_, [(0.04, (0.060, 0.020, 0.010, 1)), (0.22, (0.36, 0.13, 0.055, 1)), (0.45, (0.80, 0.34, 0.15, 1)), (0.80, (1.0, 0.64, 0.40, 1))])
+        nt_.links.new(bw.outputs[0], tone.inputs['Fac'])
+        sp_ = N(nt_, 'ShaderNodeSeparateColor')
+        nt_.links.new(alb, sp_.inputs['Color'])
+        teal = mathn(nt_, 'MULTIPLY', mathn(nt_, 'SUBTRACT', sp_.outputs['Blue'], sp_.outputs['Red'], clamp=True), 2.2, clamp=True)
+        base = mix(nt_, mathn(nt_, 'MULTIPLY', teal, 0.35), tone, (0.10, 0.42, 0.34, 1))      # verdigris only where the art is teal
+        pb = principled(nt_, rough=0.3, metal=1.0, spec=0.6)
+        nt_.links.new(base.outputs[2], pb.inputs['Base Color'])
+        pb.inputs['Metallic'].default_value = 1.0
+        if 'orm' in tex_:
+            osp = N(nt_, 'ShaderNodeSeparateColor')
+            nt_.links.new(tex_['orm'].outputs['Color'], osp.inputs['Color'])
+            rr_ = mathn(nt_, 'ADD', 0.20, mathn(nt_, 'MULTIPLY', osp.outputs['Green'], 0.45), clamp=True)
+            nt_.links.new(rr_.outputs[0], pb.inputs['Roughness'])
+        if 'normal' in tex_:
+            nm_ = N(nt_, 'ShaderNodeNormalMap')
+            nm_.inputs['Strength'].default_value = 1.4
+            tex_['normal'].image.colorspace_settings.name = 'Non-Color'
+            nt_.links.new(tex_['normal'].outputs['Color'], nm_.inputs['Color'])
+            nt_.links.new(nm_.outputs['Normal'], pb.inputs['Normal'])
+        if 'emissive' in tex_:
+            nt_.links.new(tex_['emissive'].outputs['Color'], pb.inputs['Emission Color'])
+            pb.inputs['Emission Strength'].default_value = 3.0
+        nt_.links.new(pb.outputs[0], out_.inputs['Surface'])
     head_c = ctr.copy()
     head_c[ax_h] = ctr[ax_h] + sg_h * ext[ax_h] * 0.30
     head_world = root.matrix_world @ Vector(tuple(head_c))
@@ -1032,6 +1070,12 @@ def axe():
 
 
 AXE_HEAD = axe()
+# two iron straps pin the haft to the back panel (the relic is MOUNTED, not balanced): a collar round the haft + a stay running back to the panel face
+for k_, lz_ in enumerate((3.7, 5.5)):
+    pt_ = AXE_P + AXE_D * (lz_ / AXE_D.z)
+    box(f'strap{k_}', (pt_.x, pt_.y, pt_.z), (0.46, 0.34, 0.20), M['iron'], rot=(0, 0, 0), step=0.5, bevel=0.05, chip=0.0, seed=80 + k_)
+    box(f'stay{k_}', (pt_.x, (pt_.y + 4.78) / 2, pt_.z), (0.14, abs(4.78 - pt_.y) + 0.1, 0.12), M['iron'], step=0.5, bevel=0.03, chip=0.0, seed=84 + k_)
+    box(f'plate{k_}', (pt_.x, 4.74, pt_.z), (0.62, 0.10, 0.42), M['iron'], step=0.5, bevel=0.04, chip=0.0, seed=88 + k_)
 
 def flame_sheet(name, base, H, W, yaw, lean, seed, mat, nu=10, nv=26):
     """One teardrop tongue as a gently cupped, S-curved sheet standing on `base`, turned by `yaw` about the vertical (0 = broad face to the camera)."""
@@ -1230,7 +1274,7 @@ def cobra(sg, seed, name):
             du = (across - sx * 0.60) / 0.27
             dv = (q - 0.55 + 0.10 * du ** 2) / 0.30                         # teardrop-ish: the ring's ends droop toward the centre line
             rr = np.sqrt(du ** 2 + dv ** 2)
-            ring = smooth01((rr - 0.50) / 0.14) * (1 - smooth01((rr - 0.95) / 0.12))
+            ring = smooth01((rr - 0.42) / 0.36) * (1 - smooth01((rr - 0.92) / 0.30)) * 0.62      # r13: soft, partial mix (a thin hard ring of parchment scales printed as a halftone)
             spect = np.maximum(spect, ring)
         spect = spect * inhood * facing
         nx_, ny_ = ct / Aa, st / Bb
@@ -1269,9 +1313,9 @@ def cobra(sg, seed, name):
         xw = (V - P[:, None, :]) @ wv                                             # across-the-hood coordinate
         shh = (s_arr - (s_hood0 - 1.4))[:, None]                                  # distance up from a fan origin below the hood's base
         phi = np.arctan2(xw, shh)
-        rib = (0.5 + 0.5 * np.cos(phi * 46.0 + 0.6 * np.sin(s_arr[:, None] * 0.9))) ** 1.4          # radiating ribs, like the real hood
+        rib = (0.5 + 0.5 * np.cos(phi * 19.0 + 1.3 * np.sin(s_arr[:, None] * 0.9) + 0.9 * np.sin(phi * 7.0 + 2.0))) ** 1.6          # r13: fewer, irregular radiating ribs (46 evenly spaced ribs beat against the scale lattice into a halftone)
         face = np.abs(Nrm[..., 1])
-        V += Nrm * (0.16 * rib * inh[:, None] * face)[..., None]
+        V += Nrm * (0.13 * rib * inh[:, None] * face)[..., None]
 
         # ---- skull sculpt (world-space anisotropic Gaussians placed on the undisplaced surface)
         def anchor(s_t, sx, wside, wup):
@@ -1306,20 +1350,20 @@ def cobra(sg, seed, name):
         V += Nrm * (disp * wu)[..., None]
         return V
 
-    ob, fr = sweep(name, P, A, Bd, M['scales'], seg=56, wref=(math.cos(PSI), sg * math.sin(PSI), 0), wref_from=(s_top - 5.5) / S_total, pale=pale,
+    ob, fr = sweep(name, P, A, Bd, M['scales'], seg=56, scale_fn=lambda s_: 1.25 + 0.30 * smooth01((s_ - (s_hood0 - 0.8)) / 1.2) - 0.80 * smooth01((s_ - (s_top - 0.1)) / 0.9), wref=(math.cos(PSI), sg * math.sin(PSI), 0), wref_from=(s_top - 5.5) / S_total, pale=pale,
                    offset_fn=head_offsets, paint=paint)
     T, Bw, Bdv, s_, Vf, Nf = fr
     # ---- eyes: a glowing iris nested in each socket + a faint green point light so the socket walls and brow glow with falloff
     for sx in (-1, 1):
         a, na = ANCH[sx]
-        ctr = a - na * 0.10 * HS                     # sunk: the socket rim wraps it
-        ellipsoid(name + f'_eye{sx}', ctr, head_dir, na, (0.27 * HS, 0.22 * HS, 0.16 * HS), M['eye'], u=24, v=14)
+        ctr = a - na * 0.20 * HS                     # r13: seated deep - the brow and lids overhang it and the socket walls take the glow
+        ellipsoid(name + f'_eye{sx}', ctr, head_dir, na, (0.21 * HS, 0.17 * HS, 0.12 * HS), M['eye'], u=24, v=14)
         ln_e = bpy.data.lights.new(name + f'_eyelight{sx}', 'POINT')
         ln_e.color = (0.45, 1.0, 0.15)
-        ln_e.energy = 22.0
+        ln_e.energy = 34.0
         ln_e.shadow_soft_size = 0.05
         lo_e = link(bpy.data.objects.new(name + f'_eyelight{sx}', ln_e))
-        lo_e.location = tuple(a + na * 0.12 * HS)
+        lo_e.location = tuple(a - na * 0.02 * HS)
     # ---- jaws: lower jaw swept from the head base, opened ~40 deg
     jaw_len = 2.15 * HS
     d_open = head_dir * math.cos(math.radians(40)) - up * math.sin(math.radians(40))
@@ -1366,9 +1410,9 @@ def cobra(sg, seed, name):
         sc = sx * (Nf[ii] @ side) * 0.45 - (Nf[ii] @ up) * 1.0
         jj = int(np.argmax(sc))
         root_ = Vf[ii, jj]
-        fp = [root_ + up * 0.08, root_ - up * 0.40 * HS + head_dir * 0.03 + side * sx * 0.02, root_ - up * 0.90 * HS + head_dir * 0.16 * HS, root_ - up * 1.40 * HS + head_dir * 0.42 * HS]
+        fp = [root_ + up * 0.08, root_ - up * 0.34 * HS - head_dir * 0.03 * HS + side * sx * 0.03, root_ - up * 0.80 * HS + head_dir * 0.02 * HS + side * sx * 0.05 * HS, root_ - up * 1.22 * HS + head_dir * 0.30 * HS + side * sx * 0.03 * HS]
         FQ = catmull(fp, 8)
-        fr_ = np.linspace(0.185 * HS, 0.012, len(FQ)) ** 1.1
+        fr_ = 0.012 + 0.175 * HS * (1 - np.linspace(0, 1, len(FQ))) ** 1.9              # r13: swelling root, fast taper, needle tip (was a straight cone)
         sweep(name + f'_fang{sx}', FQ, fr_, fr_ * 0.9, M['fang'], seg=12, pale=lambda ff, nrm: np.tile(np.linspace(0, 1, len(FQ))[:, None], (1, 13)))
         ellipsoid(name + f'_gum{sx}', root_ - up * 0.06, head_dir, -up, (0.25 * HS, 0.29 * HS, 0.20 * HS), M['mouth'], u=14, v=8)
     # forked tongue (r12): a TAPERED muscular tongue that leaves the mouth and curls DOWN and back in (was a horizontal red spike that read as a horn);
@@ -1377,8 +1421,8 @@ def cobra(sg, seed, name):
           head_p0 + (head_dir * 2.50 - up * 1.55) * HS, head_p0 + (head_dir * 2.34 - up * 2.05) * HS]
     TP = catmull(tp, 9)
     tfr = np.linspace(0, 1, len(TP))
-    tw = np.linspace(0.27, 0.085, len(TP))
-    tt = np.linspace(0.17, 0.05, len(TP))
+    tw = 0.05 + 0.19 * (1 - tfr) ** 0.85
+    tt = 0.04 + 0.13 * (1 - tfr) ** 0.9
     sweep(name + '_tongue', TP, tw, tt, M['tongue'], seg=14, wref=tuple(side), wref_from=0.0, pale=lambda ff, nrm: np.tile(tfr[:, None], (1, 15)))
     for sx in (-1, 1):
         fk = [TP[-1], TP[-1] - up * 0.20 * HS + head_dir * 0.06 + side * sx * 0.10, TP[-1] - up * 0.42 * HS - head_dir * 0.04 + side * sx * 0.30, TP[-1] - up * 0.60 * HS - head_dir * 0.18 + side * sx * 0.55]
@@ -1498,7 +1542,7 @@ wo = link(bpy.data.objects.new('warm', warm))
 wo.rotation_euler = (-Vector((-0.78, -0.42, 0.40)).normalized()).to_track_quat('-Z', 'Y').to_euler()
 
 axl = bpy.data.lights.new('axeglow', 'POINT')
-axl.energy = 620.0
+axl.energy = 900.0
 axl.color = (1.0, 0.45, 0.14)
 axl.shadow_soft_size = 0.4
 ao_ = link(bpy.data.objects.new('axeglow', axl))
@@ -1584,19 +1628,56 @@ sc.render.image_settings.color_mode = 'RGBA'
 sc.render.image_settings.color_depth = '16'
 p = os.path.join(tmp, 'throne_rgba.exr')
 sc.render.filepath = p
-bpy.ops.render.render(write_still=True)
-im = bpy.data.images.load(p)
-im.colorspace_settings.name = 'Non-Color'
-wd, ht = im.size
-a = np.empty(wd * ht * 4, np.float32)
-im.pixels.foreach_get(a)
-a = a.reshape(ht, wd, 4)[::-1]
 OUT_NPY = arg('--npy', os.path.join(tmp, 'throne_rgba.npy'), str)
-np.save(OUT_NPY, a.astype(np.float16))
 PNG = arg('--png', '', str)
-if PNG:                                   # dev preview: composite over a dusk grey, sRGB-encode, write a PNG
-    al = a[..., 3:4]
-    comp = a[..., :3] * 1.0 + np.array([0.20, 0.09, 0.07])[None, None, :] * (1 - al)
+
+
+def render_rgba():
+    bpy.ops.render.render(write_still=True)
+    im_ = bpy.data.images.load(p)
+    im_.colorspace_settings.name = 'Non-Color'
+    wd_, ht_ = im_.size
+    a_ = np.empty(wd_ * ht_ * 4, np.float32)
+    im_.pixels.foreach_get(a_)
+    bpy.data.images.remove(im_)
+    return a_.reshape(ht_, wd_, 4)[::-1].copy()
+
+
+# C2 r13 (board r12 "witchfire reads as flat additive blobs with hard edges"): the flames are rendered as their OWN layer. Pass A = the scene
+# without any flame object; pass B = only the flames (every other mesh is a holdout, so the bowl rim and coils still occlude them) into
+# <npy>_flames.npy. blender/ui_title_paint.py adds that layer to the dusk plate (additively, softened over three radii) instead of alpha-over,
+# so a tongue never prints an opaque cut-out outline over the plate.
+FLAME_OBJS = [o for o in bpy.data.objects if o.name.startswith(('flame', 'firevol'))]
+SPLIT = bool(FLAME_OBJS) and not arg('--noflamesplit', False)
+if SPLIT:
+    for o in FLAME_OBJS:
+        o.hide_render = True
+a = render_rgba()
+wd, ht = a.shape[1], a.shape[0]
+np.save(OUT_NPY, a.astype(np.float16))
+af = None
+if SPLIT:
+    for o in FLAME_OBJS:
+        o.hide_render = False
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and o not in FLAME_OBJS:
+            o.is_holdout = True
+    af = render_rgba()
+    np.save(OUT_NPY.replace('.npy', '_flames.npy'), af.astype(np.float16))
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and o not in FLAME_OBJS:
+            o.is_holdout = False
+    for o in FLAME_OBJS:
+        o.hide_render = False
+elif os.path.exists(OUT_NPY.replace('.npy', '_flames.npy')):
+    os.remove(OUT_NPY.replace('.npy', '_flames.npy'))
+if PNG:                                   # dev preview: composite over a dusk grey (flames added back additively), sRGB-encode, write a PNG
+    comp_src = a.copy()
+    if af is not None:
+        comp_src[..., :3] += af[..., :3]
+        comp_src[..., 3:4] = np.clip(comp_src[..., 3:4] + af[..., 3:4], 0, 1)
+    al = comp_src[..., 3:4]
+    comp = comp_src[..., :3] * 1.0 + np.array([0.20, 0.09, 0.07])[None, None, :] * (1 - al)
     comp = 1 - np.exp(-np.clip(comp, 0, None) * 1.25)
     enc = np.where(comp <= 0.0031308, comp * 12.92, 1.055 * comp ** (1 / 2.4) - 0.055)
     pim = bpy.data.images.new('prev', wd, ht, alpha=False)
@@ -1605,7 +1686,6 @@ if PNG:                                   # dev preview: composite over a dusk g
     pim.filepath_raw = PNG
     pim.file_format = 'PNG'
     pim.save()
-bpy.data.images.remove(im)
 try:
     os.remove(p)
 except OSError:

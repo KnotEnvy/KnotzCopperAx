@@ -29,7 +29,7 @@ def flame(t, burst=False):
     for j in range(4):
         base_x=-.58+j*.37
         height=.30+.55*(.5+.5*math.sin(phase+j*2.4))
-        width=.19+.028*math.sin(phase*2+j*3)
+        width=.235+.035*math.sin(phase*2+j*3)
         yy=y/height
         bend=base_x+.19*np.sin(yy*6-phase+j)*yy+.15*np.sin(phase+j*3)*yy*yy
         w=width*np.maximum(0,1-yy)**1.18+.003
@@ -44,7 +44,7 @@ def flame(t, burst=False):
         channel=np.exp(-((x-bend-w*.36*np.sin(yy*8+j))/(w*.25+.003))**2)
         body*=1-channel*smooth(.13,.33,yy)*.88
         field=np.maximum(field*(1-channel*smooth(.20,.40,yy)*.26),body)
-        heat=np.maximum(heat,lick*body*.86)
+        heat=np.maximum(heat,lick*body)
         # A detached curling tip changes position, brightness and silhouette every loop cell.
         cx=base_x+.18*math.sin(phase+j);cy=height+.07
         tip=np.sqrt(((x-cx)/.05)**2+((y-cy)/.055)**2)
@@ -52,9 +52,9 @@ def flame(t, burst=False):
         field=np.maximum(field,fleck);heat=np.maximum(heat,fleck*.55)
     field*=smooth(.025,.09,y+.012*np.sin(x*19+phase))
     # Fuel breaks stay dark even when the consumer overlaps several phased cards.
-    roots=np.maximum.reduce([np.exp(-((x-c)/.17)**4) for c in [-.58,-.21,.16,.53]])
+    roots=np.maximum.reduce([np.exp(-((x-c)/.13)**4) for c in [-.58,-.21,.16,.53]])
     field*=1-(1-roots)*(1-smooth(.10,.31,y))
-    stops=np.array([[.34,.022,.002],[.76,.10,.004],[1,.31,.009],[1,.58,.035],[1,.80,.14],[1,.94,.42]])
+    stops=np.array([[.26,.009,.002],[.67,.052,.003],[1,.24,.006],[1,.57,.025],[1,.86,.24],[1,.995,.88]])
     value=np.clip(heat*5,0,4.999);i=value.astype(int);f=(value-i)[...,None]
     return rgba(stops[i]*(1-f)+stops[i+1]*f,field)
 
@@ -77,55 +77,47 @@ def turbulence(u, v, t):
 
 
 def smoke(t):
-    # One continuous tapering plume. Curl creases modulate its interior, never a stack of discs.
+    # Advected unequal density masses. No angular/circular glyphs or fixed curl centres.
     phase=t*math.tau
-    spine=.055*np.sin(y*8-phase)+.025*np.sin(y*17+phase)
-    width=.10+.18*np.sin(np.clip(y,0,1)*math.pi)**.8
-    width*=1+.13*np.sin(y*23-phase*2)
-    d=(x*.5-spine)/width
-    n=turbulence(x,y,t)
-    edge=1-smooth(.62,1.14,np.abs(d)+.19*n)
-    envelope=smooth(.035,.17,y)*(1-smooth(.72,.94,y))
-    crease=np.zeros_like(x)
-    for j,cy in enumerate([.23,.44,.65,.80]):
-        dx=x*.5-spine+(-1 if j%2 else 1)*.075
-        dy=y-cy
-        radius=np.sqrt((dx/.16)**2+(dy/.14)**2)
-        curl=np.sin(np.arctan2(dy,dx)*1.4-radius*6+phase*.6+j)
-        crease=np.maximum(crease,smooth(.38,.94,curl)*(1-smooth(.5,1.45,radius)))
-    # Atlas is sRGB: values near .04 decoded to .003 linear and disappeared after grading.
-    # Charcoal rolls now retain a visible shaded face with nearly black curl creases.
-    light=np.clip(.29+.095*(1-d*d)+.038*n-.16*crease,.12,.43)
-    col=np.dstack([light*1.06,light*.94,light*.87])
-    return rgba(col,edge*envelope*(.96-.29*y)*(1-crease*.34))
+    n=turbulence(x,y,t*.45)
+    fine=turbulence(x,y,t*.82+1.7)
+    spine=.075*np.sin(y*6.3-phase)+.035*np.sin(y*12.1+phase*2)
+    width=.115+.25*y
+    warp=x*.5-spine+n*.095
+    d=np.abs(warp)/width
+    edge=1-smooth(.60,1.14,d+n*.40+fine*.18)
+    envelope=smooth(.025,.16,y)*(1-smooth(.65,.98,y))
+    density=np.clip(.88+n*.52+fine*.25,0,1)
+    light=np.clip(.24+n*.14+fine*.065+warp*.14,.095,.44)
+    col=np.dstack([light*1.05,light*.97,light*.92])
+    return rgba(col,edge*envelope*density*(1-.34*y))
 
 
 def fireball(t):
-    # Four unequal torn tongues peel toward +X. Dark cuts remain between them at ignition.
-    n=turbulence(x,y,t*.7)
+    # Four offset fuel roots with their own near-white ignition. Empty cuts survive
+    # the broad roots; later frames tear/cool the tips instead of erasing the whole body.
+    n=turbulence(x,y,t*.5)
     field=np.zeros_like(x);heat=np.zeros_like(x)
-    for j,(root,height,width,bend) in enumerate([(-.34,.57,.105,.07),(-.08,.78,.114,.13),(.22,.54,.094,.12)]):
-        base=[.13,.25,.08,.31][j]+t*(.13+.04*j)
-        yy=(y-base)/(height*(1-.27*t))
+    for j,(root,height,width,bend,base) in enumerate([
+            (-.30,.65,.145,.07,.10),(-.035,.73,.165,.10,.22),
+            (.255,.59,.15,.06,.07),(.36,.44,.08,-.07,.29)]):
+        base+=t*(.065+.012*j)
+        yy=(y-base)/(height*(1-.16*t))
         along=np.clip(yy,0,1)
-        spine=root+bend*along+.043*np.sin(along*12-t*7+j*1.9)*along
-        w=width*np.maximum(0,1-along)**1.2
-        w*=1+.22*np.sin(along*37+t*6+j)+.12*n
+        spine=root+bend*along+.038*np.sin(along*11-t*6+j*2.3)*along
+        w=width*np.maximum(0,1-along)**.86
+        w*=1+.16*np.sin(along*31+t*5+j)+.16*n
         d=np.abs(x*.5-spine)/np.maximum(w,.003)
-        torn=.15*np.sin(y*71+x*39+j+t*6)+.14*n
-        body=(1-smooth(.72,1.02,d+torn))*smooth(-.04,.055,yy)*(1-smooth(.88,1.,yy))
-        # Open inner rips roll and stretch independently of the silhouette.
-        rip=np.exp(-((x*.5-spine-.055*np.sin(along*15+t*5+j))/(.007+.012*(1-along)))**2)
-        body*=1-rip*smooth(.42,.65,along)*.65
-        body*=1-smooth(.48+.03*j,1.,t)
+        torn=.11*np.sin(y*67+x*39+j+t*6)+.18*n
+        body=(1-smooth(.77,1.04,d+torn))*smooth(-.025,.045,yy+n*.045+.018*np.sin(x*51+j))*(1-smooth(.87,1.,yy))
+        rip=np.exp(-((x*.5-spine-.035*np.sin(along*14+t*5+j))/(.005+.010*(1-along)))**2)
+        body*=1-rip*smooth(.37,.72,along)*.72
+        body*=1-smooth(.67+.025*j,1.05,t)
         field=np.maximum(field,body)
-        h=np.clip(1.13-.43*along-.74*t-.70*d+.06*n,0,1)
+        h=np.clip(1.14-.45*along-.37*t-.75*d+.07*n,0,1)
         heat=np.maximum(heat,h*body)
-    # Small yellow-white ignition, no round luminous body underneath the tongues.
-    core_shape=np.sqrt(((x+.24+.012*np.sin(y*49))/.065)**2+((y-.30)/.046)**2)+.10*n
-    core=(1-smooth(.65,1.,core_shape))*(1-smooth(.02,.29,t))
-    field=np.maximum(field,core);heat=np.maximum(heat,core)
-    stops=np.array([[.28,.006,.001],[.75,.025,.002],[1,.14,.003],[1,.40,.009],[1,.77,.07],[1,.99,.73]])
+    stops=np.array([[.22,.004,.001],[.64,.018,.002],[1,.13,.004],
+                    [1,.43,.012],[1,.83,.21],[1,.995,.92]])
     value=np.clip(heat*5,0,4.999);i=value.astype(int);f=(value-i)[...,None]
     return rgba(stops[i]*(1-f)+stops[i+1]*f,field)
 
@@ -180,6 +172,54 @@ def storm(t):
     return Image.alpha_composite(im.resize((SIZE,SIZE),Image.Resampling.LANCZOS),flash_im)
 
 
+def directional_impact(kind,t):
+    # Four authored poses, +X is blade travel. Layered metal streaks, never a radial card.
+    frame=min(3,round(t*3)); heavy=kind=='blunt'
+    s=768; im=Image.new('RGBA',(s,s))
+    def polygon(points,color):
+        layer=Image.new('RGBA',(s,s));draw=ImageDraw.Draw(layer)
+        draw.polygon([(int((u+.5)*s),int((.5-v)*s)) for u,v in points],fill=color)
+        return layer
+    # Every bolt has its own elbow, missing flank and unequal split. The compact root
+    # at the contact breaks open at pose 2; no opaque/dark disc can remain there.
+    bolts=([(.10,.44,.105),(.68,.43,.115),(-.43,.38,.082),(1.48,.31,.070),(-1.02,.26,.058),(.29,.47,.043)]
+           if heavy else [(0,.46,.15),(.48,.38,.085),(-.45,.36,.072)])
+    for j,(angle,length,width) in enumerate(bolts):
+        travel=[0,.035,.135,.26][frame]*(1+j*.07)
+        length*= [1,.93,.62,.26][frame]
+        width*= [1,.86,.60,.28][frame]
+        ca,sa=math.cos(angle),math.sin(angle)
+        start=-.055 if frame<2 else .04
+        # Distinct back edge, fork notch, forward point and torn trailing edge.
+        outline=[(start,-width*.55),(.02,-width),(.12,-width*.34),
+                 (length*.69,-width*.28),(length,0),(length*.53,width*.34),
+                 (length*.65,width*.85),(.11,width*.52),(-.065,width*.34)]
+        for scale,color in [(1.24,(116,16,5,235)),(1,(247,63,5,255)),
+                            (.65,(255,166,25,255)),(.32,(255,244,175,255))]:
+            pts=[((u+travel)*ca-v*scale*sa,(u+travel)*sa+v*scale*ca) for u,v in outline]
+            im=Image.alpha_composite(im,polygon(pts,color))
+    if frame<2:
+        # Slender asymmetric ivory wedge, with a fork instead of an isotropic point.
+        h=.10 if heavy else .052;length=.24 if heavy else .30
+        pts=[(-.10,-h*.28),(-.038,-h),(.04,-h*.22),(length,-h*.09),
+             (.10,h*.18),(.15,h*.60),(.02,h*.40),(-.055,h*.72)]
+        im=Image.alpha_composite(im,polygon(pts,(255,255,247,255 if frame==0 else 215)))
+    # Separately travelling hot metal splinters: small thin diamonds, no rock silhouettes.
+    for j,(a,radius) in enumerate([(.43,.26),(-.52,.24),(.98,.19)] if heavy else [(.42,.24),(-.54,.22),(.12,.36)]):
+        radius+=frame*.045
+        cx=math.cos(a)*radius;cy=math.sin(a)*radius
+        length=(.057 if heavy else .042)*(1-frame*.15);w=.009 if heavy else .006
+        pts=[(cx-length,cy-w*.3),(cx,cy-w),(cx+length,cy+w*.2),(cx-.009,cy+w)]
+        im=Image.alpha_composite(im,polygon(pts,(255,174,41,255)))
+        pts=[(cx-length*.45,cy),(cx+length*.60,cy),(cx,cy+w*.42)]
+        im=Image.alpha_composite(im,polygon(pts,(255,255,219,255)))
+    # Short counter-flow at the cut origin makes the direction unambiguous.
+    if frame<2:
+        pts=[(-.24,-.025),(-.025,-.013),(.02,0),(-.07,.012)]
+        im=Image.alpha_composite(im,polygon(pts,(255,198,70,230)))
+    return im.resize((SIZE,SIZE),Image.Resampling.LANCZOS)
+
+
 def painted(kind,t):
     if kind == 'knockdown': return knockdown(t)
     if kind == 'storm': return storm(t)
@@ -188,42 +228,7 @@ def painted(kind,t):
     rng=np.random.default_rng(982)
     fade=int(255*(1-max(0,t-.35)/.8))
     if kind in ('slash','blunt'):
-        # A single five/six-tooth silhouette with a continuous thermal ramp, never
-        # separately outlined, nested triangles. Same heavy recipe scales to light.
-        rays=[(-1.23,.31,.105),(-.46,.44,.14),(.12,.47,.15),(.84,.34,.12),(2.15,.26,.09),(-2.73,.31,.11)]
-        if kind=='slash': rays.pop(4)
-        U=x*.5; V=.5-y
-        alpha=np.zeros_like(x); heat=np.zeros_like(x)
-        for j,(a,length,width) in enumerate(rays):
-            a+=math.sin(j*3.7+t*4)*t*.32
-            travel=max(0,t-.48)*(.69+.04*j)
-            cx=math.cos(a)*travel;cy=math.sin(a)*travel
-            length*=1-.68*t;width*=1-.48*t
-            root=-.065 if t<.55 else .018
-            pts=[(cx+math.cos(a)*root,cy+math.sin(a)*root),
-                 (cx-math.sin(a)*width,cy+math.cos(a)*width),
-                 (cx+math.cos(a)*length*.70-math.sin(a)*width*.12,cy+math.sin(a)*length*.70+math.cos(a)*width*.12),
-                 (cx+math.cos(a)*length,cy+math.sin(a)*length),
-                 (cx+math.sin(a)*width*.61,cy-math.cos(a)*width*.61)]
-            mask=Image.new('L',(s,s));md=ImageDraw.Draw(mask)
-            md.polygon([(int((u+.5)*s),int((v+.5)*s)) for u,v in pts],fill=255)
-            coverage=np.asarray(mask.resize((SIZE,SIZE),Image.Resampling.LANCZOS)).astype(float)/255
-            along=(U-cx)*math.cos(a)+(V-cy)*math.sin(a)
-            cross=-(U-cx)*math.sin(a)+(V-cy)*math.cos(a)
-            span=width*np.maximum(.08,1-along/max(length,.001))
-            ridge=np.clip(1-np.abs(cross+span*.15)/np.maximum(span,.001),0,1)
-            value=.20+.61*ridge-.17*np.maximum(0,along)/max(length,.001)
-            heat=np.maximum(heat,value*coverage)
-            alpha=np.maximum(alpha,coverage)
-        # Soft thermal falloff within an angular union; no flat grey polygon centre.
-        ignition=(1-smooth(.42,.65,t))*np.exp(-((U/.087)**2+(V/.066)**2)*1.25)
-        heat=np.maximum(heat,ignition)
-        stops=np.array([[.55,.025,.002],[.92,.09,.003],[1,.30,.007],
-                        [1,.60,.035],[1,.83,.22],[1,.96,.62],[1,1,.96]])
-        value=np.clip(heat*6,0,5.999);index=value.astype(int);f=(value-index)[...,None]
-        col=stops[index]*(1-f)+stops[index+1]*f
-        alpha*=max(0,1-t)**.40
-        return rgba(col,alpha)
+        return directional_impact(kind,t)
     # Deliberately unequal tapered impact streaks, separate from central shape.
     for j in range(30 if kind=='embers' else 11):
         a=float(rng.random())*math.tau
@@ -283,7 +288,7 @@ def main():
     atlas=Image.new('RGBA',(SIZE*8,SIZE*8))
     for row,kind in enumerate(KINDS):
         for frame in range(8):
-            t=frame/8 if row==0 else frame/7
+            t=frame/8 if row==0 else min(frame,3)/3 if row in (4,5) else frame/7
             im=flame(t) if row==0 else fireball(t) if row==1 else smoke(t) if row==2 else painted(kind,t)
             atlas.paste(pack_cell(im),(frame*SIZE,row*SIZE))
     atlas.save(file,optimize=True)

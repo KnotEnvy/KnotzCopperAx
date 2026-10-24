@@ -171,16 +171,29 @@ export function attachToSocket(rigInfo, socketName, weapon) {
 // the same four weapons also opt into the look's HUE-LOCKED METAL (characterLook.js kMetalTint: the lit colour of metal
 // texels keeps the albedo's chroma at every angle, luminance floored at 0.5 x the albedo, hot highlights drift to white).
 // `&metaltint=0` = off (A/B). Both are per-material uniforms: no extra program.
+// C2 r6 (hero-weapons; board r5 6.92 "metals read as painted ceramic: one mid value, no dark body, no highlight"): the lock
+// is tuned PER WEAPON for value range: a lower shadow floor (y), a contrast term (w, characterLook.js kMetalTint.w) and a
+// per-material IBL scale (kMetalEnv: the violet sky's uniform reflection is what filled the heads with one pale value).
+// A/B hooks: `&mtint=s,f,d,c` overrides the vec4 for all four weapons, `&menv=x` the IBL scale.
 const HERO_WEAPON = /^weapon_(grudgebrand|dawn|dusk|copperax)$/;
 const EDGE_DARK = 0.85;
-const METAL_TINT = [0.85, 0.5, 0.5, 0];
+const METAL_TINT = {                       // [strength, shadow floor, highlight desaturation, contrast]
+  weapon_copperax: [0.85, 0.22, 0.6, 0.7],
+  weapon_grudgebrand: [0.85, 0.3, 0.5, 0.45],
+  weapon_dawn: [0.85, 0.24, 0.55, 0.6],
+  weapon_dusk: [0.5, 0.24, 0.8, 0.6],      // weaker lock + strong highlight desaturation: half the neutral scene-lit colour passes -> grey-violet STEEL with white-ish highlights, not royal blue
+};
+const METAL_ENV = { weapon_copperax: 0.4, weapon_grudgebrand: 0.6, weapon_dawn: 0.45, weapon_dusk: 0.45 };
 function markEdgeDark(weapon) {
   const q = typeof location !== 'undefined' ? location.search : '';
   const edgeDark = !/[?&]edgedark=0(&|$)/.test(q), metalTint = !/[?&]metaltint=0(&|$)/.test(q);
   if (!edgeDark && !metalTint) return;
-  let hero = false;
-  weapon.traverse((o) => { if (HERO_WEAPON.test(o.name)) hero = true; });
+  let hero = null;
+  weapon.traverse((o) => { if (HERO_WEAPON.test(o.name)) hero = o.name; });
   if (!hero) return;
+  const mo = /[?&]mtint=([\d.,-]+)/.exec(q), eo = /[?&]menv=([\d.]+)/.exec(q);
+  const tint = mo ? mo[1].split(',').map(Number) : METAL_TINT[hero];
+  const env = eo ? Number(eo[1]) : METAL_ENV[hero];
   weapon.traverse((o) => {
     if (!o.isMesh) return;
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
@@ -190,8 +203,10 @@ function markEdgeDark(weapon) {
         if (m.userData.kcaEdgeDarkU) m.userData.kcaEdgeDarkU.value = EDGE_DARK;   // look already patched (re-attach)
       }
       if (metalTint) {
-        m.userData.kcaMetalTint = METAL_TINT;
-        if (m.userData.kcaMetalTintU) m.userData.kcaMetalTintU.value.fromArray(METAL_TINT);
+        m.userData.kcaMetalTint = tint;
+        if (m.userData.kcaMetalTintU) m.userData.kcaMetalTintU.value.fromArray(tint);
+        m.userData.kcaMetalEnv = env;
+        if (m.userData.kcaMetalEnvU) m.userData.kcaMetalEnvU.value = env;
       }
     }
   });

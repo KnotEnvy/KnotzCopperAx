@@ -280,25 +280,16 @@ export function fireballExplode(vfx, comet, c, seed = 0, victim = null, dir = 1)
   comet.material.uniforms.uK.value = 0;
   const B = comet.userData.blast;
   if (!B) return;
-  if (B.parent) B.parent.remove(B);
-  vfx.group.add(B); B.position.set(c.x, c.y, c.z);
-  const offsetY = victim ? c.y - victim.pos.y : 0;
-  const chest = victim && victim.modelRoot && victim.modelRoot.getObjectByName('chest');
-  const tokB = B.userData.token = (B.userData.token | 0) + 1, U = B.material.uniforms;
-  U.uDir.value = dir; U.uSeed.value = seed || B.userData.seed; U.uAge.value = 0; U.uK.value = 1;
-  if (chest) { chest.getWorldPosition(B.position); B.position.z += 0.12; }
-  U.uOrigin.value.copy(B.position);
-  B.visible = true; B.userData.live = true;
-  vfx.emitter(BLAST_LIFE, (t) => {
-    if (B.userData.token !== tokB) return false;
-    U.uTime.value = vfx.game.time || 0;
-    U.uAge.value = t;
-    if (t < 0.76 && chest && victim && !victim.removed) {
-      chest.getWorldPosition(B.position); B.position.y += 0.02; B.position.z += 0.18;
-    } else if (t < 0.76 && victim && !victim.removed) B.position.set(victim.pos.x, victim.pos.y + offsetY, victim.pos.z + 0.12);
-    U.uI.value = 1.15 - 0.25 * t;
-    U.uK.value = t < 0.6 ? 1 : Math.max(0, (1 - t) / 0.4);
-    if (t >= 0.999) { B.visible = false; B.userData.live = false; park(B, comet); }
-    return true;
-  });
+  // Shared contact-rooted combustion. The old chest-following blast left its soot
+  // at the standing pose while the launch reaction moved the victim away below it.
+  B.visible = false; B.userData.live = false;
+  park(B, comet);
+  const origin = {x:c.x,y:c.y,z:c.z};
+  vfx.fire.emit({clip:'smoke',pos:[origin.x+dir*.14,origin.y+.12,origin.z+.18],
+    size:[1.7,1.9],life:.54,delay:.055,fadeIn:.06,core:0,alpha:1,tint:'#b7aaa0',
+    vel:[dir*.22,.75,0],grow:.50});
+  vfx.fire.emit({clip:'fireBurst',pos:[origin.x+dir*.16,origin.y+.10,origin.z+.22],
+    size:[1.85,1.75],life:.36,core:3.4,alpha:1,radiance:1.8,erosion:0,mirror:dir,rot:-dir*.15});
+  vfx.fire.emit({clip:'fireBurst',pos:[origin.x-dir*.10,origin.y-.10,origin.z+.20],
+    size:[1.25,.9],life:.15,core:4.5,alpha:.9,radiance:1.8,erosion:0,mirror:-dir,rot:dir*.70});
 }

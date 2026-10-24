@@ -6,7 +6,7 @@
 //   g.proxy (→ EV.BOSS_INTRO { boss: proxy }) · g.token · g.intro({ focus, ticks, onBeat(t) }) → Promise · g.dispose()
 import { EV } from '../../core/EventBus.js';
 import { reportError } from '../../core/log.js';
-import { bossCam } from './_camera.js';
+import { bossCam, cardClear } from './_camera.js';
 import { arenaSpacing } from './_spacing.js';
 
 let groupSeq = 0;
@@ -108,8 +108,15 @@ export function groupBoss(game, { name, title, typeId, members = [], element = '
           const cx = (x0 + x1) / 2 + (fp.x - (x0 + x1) / 2) * 0.3, hw = Math.max(cx - x0, x1 - cx) / 0.88;
           const dd = Math.max(distance, Math.min(distance * 1.45, hw / (tf * asp)));
           const kk = 1 - Math.exp(-2.4 / 60);
-          F.x += (cx - F.x) * kk; F.z += ((fp.z || 0) - F.z) * kk; o.distance += (dd - o.distance) * kk;
+          // C2 r13: the encounter's frame limits (stage 3: the eagle's head stays out of the boss shot)
+          const vmx = camera && Number.isFinite(camera.viewMaxX) && !/[?&]bossframe=0/.test(location.search) ? camera.viewMaxX : null;
+          const cxv = vmx === null ? cx : Math.min(cx, vmx - o.distance * tf * asp);
+          F.x += (cxv - F.x) * kk; F.z += ((fp.z || 0) - F.z) * kk; o.distance += (dd - o.distance) * kk;
+          // C2 r13: lift the members' feet clear of the lower-third card band (vertical camera shift, same pitch)
+          const drop = cardClear(game, ms, cc, { distance: o.distance, fov: o.fov });
+          o.height = height - drop; o.lookHeight = lookHeight - drop;
         };
+        const cc = {};
         for (const a of list) a.invuln = Math.max(a.invuln || 0, ticks + 20);
         for (let t = 0; t < ticks; t++) {
           if (t === announceAt) proxy.announce();

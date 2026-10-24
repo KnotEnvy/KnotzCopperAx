@@ -344,6 +344,15 @@ if os.path.exists(FR_NPY):
     reg = img[ty0 + cy0:ty0 + cy1, tx0 + cx0:tx0 + cx1]
     a_ = al[cy0:cy1, cx0:cx1]
     img[ty0 + cy0:ty0 + cy1, tx0 + cx0:tx0 + cx1] = seg_[cy0:cy1, cx0:cx1] + reg * (1 - a_)
+    # C2 r13: the witchfire is its own render layer (blender/build_ui_throne.py: _flames.npy). It is ADDED to the plate (never alpha-over), softened over
+    # three radii (sharp tongues + a mid halo + a wide bloom) so no tongue prints an opaque, hard-edged cut-out over the dusk.
+    FL_NPY = FR_NPY.replace('.npy', '_flames.npy')
+    if os.path.exists(FL_NPY):
+        fl = np.clip(resample(np.load(FL_NPY).astype(np.float32), fw, fh), 0, None)[..., :3]
+        soft = fl * .60
+        for sg_, wt_ in ((2.0, .30), (6.5, .26), (16.0, .14)):
+            soft = soft + np.stack([blur(fl[..., c_], max(1, int(round(sg_ * S)))) for c_ in range(3)], -1) * wt_
+        img[ty0 + cy0:ty0 + cy1, tx0 + cx0:tx0 + cx1] += soft[cy0:cy1, cx0:cx1]
     if kj:
         for k_, br in enumerate(kj['braziers']):
             fire_fn = witch_glow if kj.get('flames') == 'rendered' else witchfire

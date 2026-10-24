@@ -2,8 +2,8 @@
   "id": "ui-flow",
   "title": "UI + game flow screens",
   "wave": "B",
-  "status": "critic",
-  "iter": 12,
+  "status": "building",
+  "iter": 13,
   "score": 7.5,
   "verdict": "FAIL",
   "gap": "Board C2 r12 (Sol 7.58 / Opus 7.5 / Muse 7.33; 7.42 -> 7.5): cool set, cobra hoods, ranking page credited. Hands: cobble palm + straight finger posts (ref itself was wrong -> new skeletal_hand_cupped ref); select heroes uniform fresnel halo = stickers; title relic flat cartoon, hood tiling, flat witchfire; ranking empty lower third",
@@ -103,5 +103,5 @@
     }
   ],
   "created": "2026-09-24T12:09:13.233Z",
-  "updated": "2026-10-23T12:14:58.186Z"
+  "updated": "2026-10-23T12:15:59.437Z"
 }

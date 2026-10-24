@@ -37,6 +37,27 @@ const run = gait({
   },
 });
 
+// C2 r13 entrance beat (board r12: "both captains stand idle for the whole card interval"): played once per captain
+// under the name card (bosses/captains.js drives the root forward over f4-22 = one stride). The lead (left) foot lifts
+// and re-plants a stride ahead while the trailing foot stays planted in the world (so it slides back in local space),
+// the tower shield is hauled up and SLAMMED rim-first into the floor at f26 (dust burst + thud from the script), the
+// head snaps back to toss the plume (f44), the trailing foot steps up and he settles into the shield guard.
+const PL = (pitch, hp) => torso({ pelvis: -12, yaw: 6, pitch, look: 0.95, hp });
+const pk = (f, o) => ({ f, pose: PL(-7, 0), hips: [0, -0.14, 0], footL: [0.3, 0, -0.08, 0, 6], footR: [-0.28, 0, 0.12, 0, 32], wpn: HAL(), handL: SH(), grip: 0, ...o });
+const shieldPlant = [
+  pk(0),
+  pk(4, { pose: PL(-5, 4), handL: SH(0.02, 0.08) }),
+  pk(12, { pose: PL(-3, 6), hips: [0.02, -0.1, 0], footL: [0.32, 0.15, -0.08, -10, 6], footR: [-0.43, 0, 0.12, 0, 32], handL: SH(0.04, 0.24), wpn: HAL(-0.02, 0.06) }),
+  pk(20, { pose: PL(-6, 2), hips: [0.04, -0.16, 0], footL: [0.3, 0.02, -0.1, 0, 6], footR: [-0.55, 0, 0.13, 0, 32], handL: SH(0.06, 0.2), wpn: HAL(0, 0.04) }),
+  pk(26, { pose: PL(-17, -6), hips: [0.07, -0.26, 0], footL: [0.3, 0, -0.1, 0, 6], footR: [-0.58, 0, 0.14, 0, 32], handL: SH(0.1, -0.44), wpn: HAL(0.04, -0.08) }),
+  pk(32, { pose: PL(-15, -4), hips: [0.07, -0.25, 0], footL: [0.3, 0, -0.1, 0, 6], footR: [-0.58, 0, 0.14, 0, 32], handL: SH(0.1, -0.4), wpn: HAL(0.04, -0.06) }),
+  pk(38, { pose: PL(-11, 6), hips: [0.05, -0.22, 0], footL: [0.3, 0, -0.1, 0, 6], footR: [-0.44, 0.11, 0.13, -8, 30], handL: SH(0.09, -0.38), wpn: HAL(0.02, -0.03) }),
+  pk(44, { pose: PL(-8, 18), hips: [0.03, -0.18, 0], footL: [0.3, 0, -0.09, 0, 6], footR: [-0.3, 0, 0.12, 0, 32], handL: SH(0.08, -0.36), wpn: HAL(0, 0.02) }),
+  pk(52, { pose: PL(-9, -4), hips: [0.02, -0.17, 0], handL: SH(0.06, -0.32) }),
+  pk(62, { pose: PL(-8, 2), hips: [0.01, -0.15, 0], handL: SH(0.03, -0.12) }),
+  pk(76),
+];
+
 export default {
   rig: 'humanoid', character: ['boss_captain'], priority: 6,
   clips: {
@@ -45,6 +66,7 @@ export default {
       keys: [k(0), k(75, { pose: T(-1.2), hips: [0, -0.15, 0], wpn: HAL(0, -0.01), handL: SHIELD_OFF ? [0.48, 0.13, 0.12] : SH(0, -0.012) }), k(150)],
     },
     run: { duration: 0.62, loop: true, keys: run, events: [{ n: 0.02, name: 'footstep', foot: 'L' }, { n: 0.52, name: 'footstep', foot: 'R' }] },
+    shield_plant: { frames: 76, loop: false, grip: 0, keys: SHIELD_OFF ? [k(0), k(76)] : shieldPlant, events: [{ n: 0.16, name: 'footstep', foot: 'L' }, { n: 0.5, name: 'footstep', foot: 'R' }] },
     walk: { duration: 0.76, loop: true, keys: walk, events: [{ n: 0.02, name: 'footstep', foot: 'L' }, { n: 0.52, name: 'footstep', foot: 'R' }] },
   },
 };

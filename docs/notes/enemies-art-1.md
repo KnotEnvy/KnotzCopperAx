@@ -379,3 +379,38 @@ specular), pot_thief_face.png (eyes + grin inside the hood), marauder.png, marau
   game). Rerebraces sit mostly under the much bigger pauldrons (a steel band shows above the elbow). Violet fur collar
   front edge is a little boxy. Thief eyes are ~2 px at the game camera: the face reads as a lit face with nose/cheeks,
   not individual eyes/teeth.
+
+## Wave C2 r8 (Opus, Enemy Art agent B) — smooth gunmetal iron, lit faces, thief teeth rows, fur mantle, rust harness
+Board C2 r7 FAIL 7.33 (Sol 7.5 / Fable 7.33 / Muse 6.5). Gaps: (1) iron = crumpled chrome foil (mottle, bright seam
+outlines, texel blocks); (2) marauder faces dark smudges under the brow; (3) thief hood socket band + fused grey gum-tooth
+grin + striped brows; (4) violet fur mantle = flat grey noise slab; (5) straw vs rust merge in greyscale; (6) per-tier idle
+(Animation's domain -> request posted on _coord-C2.md). Refs: marauder_iron_dusk.png, marauder_tiers.png, pot_thief_face.png.
+- [c2r8 ckpt 0] ROOT CAUSES (iron): texture study c2r8/tex/ (albedo/orm/normal crops). (a) steel used KINDS 'iron' ->
+  MICRO 'hammered' = 1 cm voronoi bump in the NORMAL map + roughness noise: on rough-0.34 metal = sparkle; (b) the
+  edge-wear mask used the BROAD curvature, which is high over every small curved piece (helmet dome, pauldrons) -> whole
+  pieces painted near-white, broken by value-noise contours that are grid-aligned -> the 'square texel blocks';
+  (c) sculpt Displace on helm / pauldron / rerebrace + 11 cuirass dents broke the specular into blotches.
+- Fixes (build_enemy_marauder.py): KINDS steel -> 'plate' (no MICRO = no bump), no Displace on steel pieces, dents 11 -> 3
+  broad shallow (back/flanks); new p_steel: smooth base steel (40,42,50) +-5 % very-low-freq, metal ~0.97, rough ~0.45;
+  flat panel steps (breastplate halves 1.0/0.9, upper lame 0.74, lower 0.88, gorget 1.16, pauldron crown 1.12, lames
+  0.78/0.96, rerebrace 0.86) + soft top-light gradient; rim wear only from FINE curvature (rims/ridges/rivets on the now
+  smooth plate) in chipped lengths at 0.6 x steel_edge (150,154,164, was near-white 200); 2-3 PLACED scratches per panel
+  (deterministic 2D segments per projection, SCRATCHES); seams near-black with only a faint lip; cavity AO between panels.
+  UV density: helm_iron 1.75 (was 1.3), cuirass / steel pauldrons 1.25, rerebraces 1.15.
+- Faces (all tiers): STYLE brow 1.6 -> 1.45, squint 1.3 -> 1.15, eye 0.92 -> 1.0, eyebrows scowl/thick 1.35 -> 1.25/1.2;
+  sclera (238,230,214), iris lighter amber; _face_lit wrapper on skin/eye/brow (+14 % face, +30 % in the eye sockets,
+  warm under-plane bounce) + face mask in prm EMIT -> build() lifts the baked AO off the face (thief r7 pattern); iron
+  helm brim +1.2 cm higher and 1 mm thinner; iron face soot stripes 0.7 -> 0.45.
+- Rust accent: NEW gear 'harness' = crossed near-black leather straps front + back over the orange jerkin, rusted iron
+  ring at each crossing, studs (clay c2r8/torsoprev/harness.png).
+- Violet: mantle rebuilt = smooth padded roll + 7 shingled rows of ~200 tapering fur clumps lying DOWN the surface
+  (bottom row longest -> tufted lower edge), 'furtip' paint -> new p_pelt root/mid/tip ramp, no high-freq noise
+  (clay c2r8/torsoprev/mantle2.png); dark brown-black pelt with pale tips; woad wash shaded by form (wash_form 0.32).
+- Thief (build_enemy_thief.py): teeth = 3 upper incisors (one long snaggle) rooted by marching to the real cavity roof
+  + 3 lowers between them rooted in the floor, 5-7 mm dark mouth gap (clay c2r8/torsoprev/thief_face6.png); carved mouth
+  painted dark warm red ('mouth' channel); teeth painter clean ivory; brows = KINDS 'mane_clean' + flat p_brow_clean, skin
+  browpaint flattened (no 900/m strand stripes); hood lining (158,122,88) @0.66, wider, and in the EMIT mask (AO lift).
+- [c2r8 ckpt 1] thief FAST (old teeth; 467 s, stretch QA bad 0): viewer c2r8/thieffast: brows clean, mouth dark, lining
+  lighter. A black facet under the nose tip appeared (sculpt probe: nose = plain skin -> bake projection picking up the
+  newly dark mouth behind the coarse LO tip); mouth colour softened to (78,30,30). Thief RELEASE queued
+  (progress/tmp/thief_c2r8_rel); marauder FAST running (progress/tmp/marauder_c2r8_fast).

@@ -261,7 +261,7 @@ function buildBakedHut(o) {
   if (!o.gutted) flames.push({p:V3(0,.45,0).applyMatrix4(group.matrixWorld),h:1.3,w:.65,I:3.5});
   return { group, flames,
     smoke:(o.kit.metadata.huts[o.seed].smoke || [local[0]]).map(p=>({p:new THREE.Vector3(...p).applyMatrix4(group.matrixWorld),puffs:5,rise:o.gutted?5:6,size:[.45,2.8],opacity:.38,life:5})),
-    glows:[{p:V3(0,.9,(o.d||3.9)/2+.1).applyMatrix4(group.matrixWorld),s:3.2,c:'#ff5a1a',I:.65}],
+    glows:[{p:V3(o.seed===11?.45:0,.7,(o.d||3.9)/2-.35).applyMatrix4(group.matrixWorld),s:o.seed===11?2.1:2.8,c:'#ff6924',I:o.seed===11?.32:.50}],
     sparks:[{p:centre.clone(),rate:o.gutted?5:9}],
     lights:[centre.clone().add(V3(0,.3,1.2))],
   };

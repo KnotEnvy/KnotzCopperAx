@@ -176,7 +176,7 @@ export default {
     if (ctx.showcase && game.cameraRig && game.cameraRig.setLock) game.cameraRig.setLock(-6.1, 7.9);
     const two = game.world.query({ kind: 'hero' }).length > 1;
     const riderOpts = { elite: 4, tier: 'captain', hp: two ? 1080 : 700 };
-    const spawnX = Math.max(-1.5, Math.min(1.6, vis.xMax - 2.4));
+    const spawnX = Math.max(-1.5, Math.min(/[?&]bossframe=0/.test(typeof location !== 'undefined' ? location.search : '') ? 1.6 : 0.9, vis.xMax - 2.4));
     let rider = null, mount = null;
     if (game.mounts && game.mounts.spawn) {
       try { mount = await game.mounts.spawn('cinderwyrm', { x: spawnX, z: -0.3, facing: -1, rider: 'viper', riderOpts }); rider = mount && mount.rider; } catch (e) { rider = null; }
@@ -197,7 +197,11 @@ export default {
     // boss-only art (viper captain tier + the wyrm): stronger rim so the pair reads over heroes + fire VFX
     for (const a of [rider, mount]) if (a && (a.modelRoot || a.view)) try { bossRim(a.modelRoot || a.view, 1.4); } catch (e) { /* optional */ }
     try { wyrmRiderLook(game, rider, mount); } catch (e) { /* cosmetic */ }   // r9: material breakup + value range (boss instance only)
-    const camOpts = { wallLeft: 0.38, wallRight: 0.56 };   // the eagle's head (foreground, right third) hid her in r2; tail lip on left
+    // the eagle's head (foreground, right third) hid her in r2; tail lip on left. C2 r13 (board r12: "the eagle-head
+    // foreground mass dwarfs the Wyrm Rider at the game camera"): she fills more of the frame (span 0.6 → the camera
+    // dollies in) and the frame's right edge stops at x 4.2 at her depth (head base x 4.85), so the boss owns the shot.
+    const R13 = !/[?&]bossframe=0/.test(typeof location !== 'undefined' ? location.search : '');
+    const camOpts = R13 ? { wallLeft: 0.38, wallRight: 0.56, span: 0.6, viewMaxX: 4.2 } : { wallLeft: 0.38, wallRight: 0.56 };
     const G = groupBoss(game, { name: NAME, title: TITLE, typeId: 'cinderwyrm', members, element: 'fire', camera: camOpts });
     return {
       lead: G.proxy, actors: members, tokens: [G.token], group: G, mount,

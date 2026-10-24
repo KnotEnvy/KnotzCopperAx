@@ -68,18 +68,20 @@ def export_from_bundle():
 PARAMS = dict(
     scale=0.92,                 # base head 0.223 m chin-crown -> 0.205 m
     eye_target=(0.0304, -0.0451, 1.6472),   # where the (right, +x) eye centre lands (old SDF head eye position)
-    eye_scale=1.24,             # lids/aperture grow about the eye centre (big clear almond eyes; v3: +6 %)
+    eye_scale=1.20,             # lids/aperture grow about the eye centre (C2 r3: 1.24 -> 1.20, less "startled")
     eye_r_mul=1.0,              # eyeball radius vs the scaled base socket sphere
     canthus_lift=0.0020,        # outer corners up (almond)
     cheek_out=0.0050,           # zygomatic push (outward + forward)
-    chin_fwd=0.0025, chin_down=0.0025,
-    jaw_in=0.0030,              # gonial angle tucked in (taper; v3: narrower lower face)
+    chin_fwd=0.0025, chin_down=0.0030,
+    jaw_in=0.0040,              # gonial angle tucked in (taper; v3: narrower lower face; C2 r3: 4 mm, softer jaw)
     nose_w=0.93,                # alae narrower
     lip_lower_fwd=0.0012, lip_upper_fwd=0.0006,
     neck_slim=0.90,             # neck xy about its axis below the jaw
     skull_w=1.0,
-    brow_soft=0.0010,           # brow ridge pushed back a touch (soft natural brows)
-    lip_close=0.0024,           # morphological closing radius (m) in a box round the mouth: the base mesh's deep
+    brow_soft=0.0020,           # brow ridge pushed back (soft natural brows; C2 r3: 2 mm, board r9 "heavy brow")
+    lid_drop=0.0028,            # C2 r3: upper lid margin lowered over the iris (board r9: exposed round irises)
+    sulcus_fill=0.0010,         # C2 r3: the crease under the lower lip filled 1 mm (dark under-lip slit)
+    lip_close=0.0034,           # morphological closing radius (m) in a box round the mouth: the base mesh's deep
                                 # lip slit baked as a black line (fast build #1); the slit is filled to ~1.6 mm
 )
 
@@ -200,9 +202,14 @@ def fit(params):
         W = scale_about(W, ala, 0.014, (p["nose_w"], 1, 1))
         brow = np.array([sx * 0.030, ec[1] - 0.019, ec[2] + 0.020])
         W = move(W, brow, 0.022, (0, p["brow_soft"], 0))
+        if p.get("lid_drop", 0.0):      # upper lid margin down over the iris (front of the eye only)
+            lidc = np.array([ec[0], ec[1] - 0.012, ec[2] + 0.0085])
+            W = move(W, lidc, 0.015, (0, -0.6 * p["lid_drop"], -p["lid_drop"]), axes=(1.0, 0.6, 1.4))   # down + forward (stays off the ball)
     W = move(W, chin + np.array([0, 0.0, 0.006]), 0.022, (0, -p["chin_fwd"], -p["chin_down"]))
     W = move(W, lip + np.array([0, 0, -0.007]), 0.013, (0, -p["lip_lower_fwd"], 0), axes=(0.7, 1, 1))
     W = move(W, lip + np.array([0, 0, 0.006]), 0.012, (0, -p["lip_upper_fwd"], 0), axes=(0.7, 1, 1))
+    if p.get("sulcus_fill", 0.0):       # C2 r3: fill the mentolabial crease (baked as a dark under-lip slit)
+        W = move(W, lip + np.array([0, 0.004, -0.012]), 0.009, (0, -p["sulcus_fill"], 0), axes=(0.8, 1, 1))
     if p["skull_w"] != 1.0:
         W = scale_about(W, np.array([0, eyeR[1] + 0.06, eyeR[2] + 0.04]), 0.13, (p["skull_w"], 1, 1))
     # neck slimming: xy about the neck axis, full below the chin bottom, fading over 2.5 cm up to the jaw

@@ -3,12 +3,13 @@
   "title": "Magic spells + VFX",
   "wave": "B",
   "status": "critic",
-  "iter": 11,
+  "iter": 12,
   "score": 6.67,
   "verdict": "FAIL",
   "gap": "Board C2 r11 (Astra 7.25 / Muse 6.5 / Opus 6.42; 6.5 -> 6.67): wide base seams + spill credited; upper 2/3 of shafts still thin straight pinstripe seams on broad flat plates, blade crowns; boss = dark slabs no magma; collapse unlit crumpled chunks little dust; L4 barrel/mitten no quake; L3 flat card",
-  "note": "r11 wide recessed fractures, warm spill, dark boss basalt; hold6.79ms OD2.33; bossOcc0; canon all tiers",
+  "note": "r12 sculpted joint masses/full-shaft magma; hold6.96ms OD2.42; bossOcc0; canon all tiers; ONE release",
   "shots": [
+    "progress/shots/magic-vfx/c2r12/stage1-2p-release/hold.png",
     "progress/shots/magic-vfx/c2r11/stage1-2p-verified/hold.png",
     "progress/shots/magic-vfx/c2r10/stage1-release/hold.png",
     "progress/shots/magic-vfx/c2r9/stage1-verified/hold.png",
@@ -44,6 +45,7 @@
     "progress/shots/magic-vfx/hits1/sheet_a.png"
   ],
   "clips": [
+    "progress/shots/magic-vfx/c2r12/stage1-2p-release/clip.mp4",
     "progress/shots/magic-vfx/c2r11/stage1-2p-verified/clip.mp4",
     "progress/shots/magic-vfx/c2r10/stage1-release/clip.mp4",
     "progress/shots/magic-vfx/c2r9/stage1-verified/clip.mp4",
@@ -54,8 +56,7 @@
     "progress/shots/magic-vfx/r5/storm-final/clip.mp4",
     "progress/shots/magic-vfx/r5/storm-anvil/clip.mp4",
     "progress/shots/magic-vfx/r4/phoenix_mp4/clip.mp4",
-    "progress/shots/critic/magic-vfx-r2/ser_t6/clip.mp4",
-    "progress/shots/magic-vfx/r3/phoenix_mp4/clip.mp4"
+    "progress/shots/critic/magic-vfx-r2/ser_t6/clip.mp4"
   ],
   "history": [
     {
@@ -124,5 +125,5 @@
     }
   ],
   "created": "2026-09-24T12:09:13.068Z",
-  "updated": "2026-10-23T12:06:49.214Z"
+  "updated": "2026-10-23T13:13:11.529Z"
 }

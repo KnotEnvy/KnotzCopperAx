@@ -2,8 +2,8 @@
   "id": "enemies-art-1",
   "title": "Enemies art 1: Pot Thief + Ashen Marauder tiers",
   "wave": "B",
-  "status": "critic",
-  "iter": 7,
+  "status": "building",
+  "iter": 8,
   "score": 7.33,
   "verdict": "FAIL",
   "gap": "Board C2 r7 (Sol 7.5 / Fable 7.33 / Muse 6.5; 7.17 -> 7.33): iron darkest + rank gear credited. Iron = crumpled chrome foil mottle; marauder faces dark under brow; thief grin fused at game cam; violet fur flat slab; straw/rust merge in grey",
@@ -74,5 +74,5 @@
     }
   ],
   "created": "2026-09-24T23:15:21.124Z",
-  "updated": "2026-10-23T12:11:17.271Z"
+  "updated": "2026-10-23T12:12:30.068Z"
 }

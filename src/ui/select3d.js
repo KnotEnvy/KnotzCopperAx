@@ -11,7 +11,8 @@ import { createFireKit } from '../render/fire.js';
 import { FirePool, preloadFireLibrary } from '../vfx/fireLib.js';
 import { noiseTexture, normalFromNoise } from '../assets/proceduralTextures.js';
 import { createHero } from '../characters/spawnHero.js';
-import { flagstoneMaps, rockMaps } from './selectTex.js';
+import { flagstoneMaps, rockMaps, masonryMaps } from './selectTex.js';
+import { applySelectWeaponEnv } from '../render/weaponEnv.js';   // C2 r6 (hero-weapons, additive): hero weapon reflections on this set
 
 // C2 r12 (board r11 "monochrome terracotta band"): the set is lit COOL (slate moon from behind-left, a cool back lamp that edges every
 // hero / hand against the wall) and only the braziers + chosen-hand lamps are warm, so bone, floor, wall and plinths separate by hue + value.
@@ -20,12 +21,12 @@ export const SELECT_LIGHTING = {
   sun: { color: '#bccaf0', intensity: 3.3, dir: [-0.5, 0.8, 0.25], frustum: [-10, 10, 8, -4] },
   background: '#050407',
   hemi: { sky: '#4c6592', ground: '#1c1a22', intensity: 0.5 },
-  rim: { color: '#86bcff', intensity: 2.0, dir: [0.25, 0.42, -1] },
+  rim: { color: '#86bcff', intensity: 2.0, dir: [-0.62, 0.4, -0.78] },
   fill: { color: '#6a7aa8', intensity: 0.22, dir: [0, 0.3, 1] },
   fog: { color: '#07060a', near: 22, far: 62 },
   env: { intensity: 0.22 },
   exposure: 1.05,
-  character: { rim: '#a8d4ff', intensity: 0.9, power: 2.6, base: 0.5, edge: 2.0, width: 3.0, maxNdv: 0.55, key: { color: '#ffd0a4', intensity: 1.3, wrap: 0.04, dir: [0.75, 0.5, 0.45] }, ambient: '#7a8cb8', ambientIntensity: 0.22 },
+  character: { rim: '#a8d4ff', intensity: 0.55, power: 3.2, floor: 0.02, base: 0.0, edge: 1.7, width: 2.4, maxNdv: 0.5, key: { color: '#ffd0a4', intensity: 1.55, wrap: 0.0, dir: [-0.72, 0.5, 0.48] }, ambient: '#6a7aa8', ambientIntensity: 0.12 },
   bloom: { intensity: 0.8, threshold: 0.85 },
 };
 export const HAND_X = [-3.9, 0, 3.9];
@@ -211,7 +212,7 @@ function buildVault(mat) {
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i) - 2.5;
     const m1 = Math.sin(x * 0.37 + Math.sin(y * 0.21 + 1.3) * 1.7) * Math.cos(y * 0.33 - x * 0.11 + 0.6), m2 = Math.sin(x * 0.93 + 2.1) * Math.sin(y * 0.71 + x * 0.19);
-    const v = 1.85 * (0.74 + 0.34 * m1 + 0.12 * m2) * (1 - 0.5 * Math.min(1, Math.max(0, (y - 5.5) / 9))) * (1 - 0.35 * Math.min(1, Math.abs(x) / 14));
+    const v = 1.7 * (0.8 + 0.2 * m1 + 0.07 * m2) * (1 - 0.5 * Math.min(1, Math.max(0, (y - 5.5) / 9))) * (1 - 0.35 * Math.min(1, Math.abs(x) / 14));
     const hue = 0.5 + 0.5 * Math.sin(x * 0.22 + y * 0.15 + z * 0.1);
     col[i * 3] = v * (0.9 + 0.12 * hue); col[i * 3 + 1] = v * (0.97 + 0.04 * hue); col[i * 3 + 2] = v * (1.04 - 0.1 * hue);
   }
@@ -269,9 +270,9 @@ export async function buildSelectSet(game, heroIds) {
   // C2 r12: no loose pebbles / gravel on the floor at all (board: "pebble spheres on floor"); the flagstones + the dark contact pools carry it.
   // Back wall (r7): a curved ossuary vault — layered rock with a vaulted alcove behind each hand and pilasters between them,
   // washed by the braziers (the r6 wall was a row of flat black slabs beyond the torch light).
-  const rock = rockMaps(1024, 9);
+  const rock = masonryMaps(1024, 9);
   for (const t of [rock.map, rock.normalMap]) t.repeat.set(5, 2);
-  const wallMat = new THREE.MeshStandardMaterial({ color: '#b4c2d0', map: rock.map, normalMap: rock.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 0.93, side: THREE.BackSide, vertexColors: true });
+  const wallMat = new THREE.MeshStandardMaterial({ color: '#7a8795', map: rock.map, normalMap: rock.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 0.93, side: THREE.BackSide, vertexColors: true });
   // Second, rotated + rescaled sample of the normal map blended in: the wall's relief no longer repeats on a visible grid.
   wallMat.onBeforeCompile = (sh) => {
     sh.fragmentShader = sh.fragmentShader.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;', `vec2 nuvB = mat2(0.80, -0.60, 0.60, 0.80) * vNormalMapUv * 0.41 + vec2(0.31, 0.17);
@@ -315,8 +316,8 @@ export async function buildSelectSet(game, heroIds) {
       gm.rotation.x = -Math.PI / 2; gm.position.set(x, 0.02, z + 0.9); gm.renderOrder = 3; group.add(gm); }
     fx.glow([x, 1.85 * BS, z], { size: 2.6, color: '#ff7a2a', intensity: 1.0 });
     fx.sparks([x, 1.7 * BS, z], { count: 10, radius: 0.3, rise: 2.4 });
-    const L = new THREE.PointLight('#ffb070', 5, 10, 1.7); L.position.set(x, 2.0, z + 0.3); group.add(L);
-    torches.push({ L, base: 5, phase: x });
+    const L = new THREE.PointLight('#ffb070', 2.6, 10, 1.7); L.position.set(x, 2.0, z + 0.3); group.add(L);
+    torches.push({ L, base: 2.6, phase: x });
   }
   const pm = new THREE.Mesh(mergeGeometries(ped), pedMat); pm.castShadow = true; pm.receiveShadow = true; group.add(pm);
   const im = new THREE.Mesh(mergeGeometries(iron), ironMat); im.castShadow = true; group.add(im);
@@ -335,7 +336,7 @@ export async function buildSelectSet(game, heroIds) {
   // Selection = firelight, not a whitened material (r6): a warm (P1) / cool (P2) rim lamp behind each hand's fingers that fades up
   // when a cursor is on it; the chosen-hand spot is a soft low wash (it used to frost the whole hand pale).
   const rims = HAND_X.map((x) => {
-    const L = new THREE.PointLight('#ff8a3a', 0, 7.5, 1.4); L.position.set(x * 1.04, 3.1, -1.9); group.add(L);
+    const L = new THREE.PointLight('#ff8a3a', 0, 7.5, 1.4); L.position.set(x * 1.04 - 1.7, 3.1, -1.9); group.add(L);
     return { L, a: 0, b: 0 };
   });
   // Contact shadows under the heroes' feet: a wide soft one + a tight dark core per hero.
@@ -389,6 +390,10 @@ export async function buildSelectSet(game, heroIds) {
       heroes.push(h);
     } catch (e) { heroes.push(null); }
   }
+  // C2 r6 (hero-weapons, additive; board r5 "select weapons flat, no highlight"): the four hero WEAPON materials only get a
+  // small reflection environment of this set (render/weaponEnv.js) — the near-black sky gave the metals nothing to mirror.
+  // No light / camera / hand / floor change; `&wenv=0` = off (A/B); released in dispose().
+  const weaponEnvOff = applySelectWeaponEnv(game, heroes);
   // Camera: fixed, low and slightly heroic.
   const cam = game.cameraRig;
   cam.manual = true;
@@ -440,18 +445,18 @@ export async function buildSelectSet(game, heroIds) {
       spots.forEach((s, i) => {
         s.x += (s.tx - s.x) * Math.min(1, dt * 9); s.on += (s.ton - s.on) * Math.min(1, dt * 6);
         const both = hov[0] != null && hov[0] === hov[1];
-        s.S.position.set(s.x + (both ? (i ? 0.5 : -0.5) : 0), 8.5, 3.5); s.S.target.position.set(s.x, PALM_Y + 0.6, 0);
+        s.S.position.set(s.x - 2.4 + (both ? (i ? 0.5 : -0.5) : 0), 8.5, 3.5); s.S.target.position.set(s.x, PALM_Y + 0.6, 0);
         // C2 r11: Seraphine (light armour, pale skin) clipped to near-white under the centre key while Brann/Gorrim held their values -> the
         // centre spot is held to ~55 % (smooth in x, so the glide between hands stays continuous).
         const keyK = 1 - 0.45 * Math.max(0, 1 - Math.abs(s.x) / 1.8);
-        s.S.intensity += (s.on * 70 * keyK - s.S.intensity) * Math.min(1, dt * 6);
+        s.S.intensity += (s.on * 56 * keyK - s.S.intensity) * Math.min(1, dt * 6);
       });
       place();
     },
     dispose() {
       game.world.groundAt = () => 0;
       cam.manual = false;
-      unpark(); firePool.dispose();
+      unpark(); firePool.dispose(); weaponEnvOff();
     },
   };
 }

@@ -2,8 +2,8 @@
   "id": "enemies-ai",
   "title": "Enemy AI: thieves, crowd director, behaviours",
   "wave": "B",
-  "status": "critic",
-  "iter": 11,
+  "status": "building",
+  "iter": 12,
   "score": 6.33,
   "verdict": "FAIL",
   "gap": "Board C2 r11 (Sol 6.67 / Muse 6.5 / Fable 6.17; C1 6.58): ee08 0% and depth credited. 2P brawl collapses onto the left edge, foes fought half/fully off-screen (probe counts attackers only); s2 2P 7/34 outer attacks all skeletons; co-op heroes stack; time-to-first-attack 12-20 s; one-flank waiters 85.7%",
@@ -146,5 +146,5 @@
     }
   ],
   "created": "2026-09-25T14:32:30.297Z",
-  "updated": "2026-10-23T12:20:23.863Z"
+  "updated": "2026-10-23T12:21:04.847Z"
 }

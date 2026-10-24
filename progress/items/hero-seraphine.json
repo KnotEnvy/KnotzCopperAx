@@ -2,8 +2,8 @@
   "id": "hero-seraphine",
   "title": "Hero: Seraphine Vey (Blender)",
   "wave": "B",
-  "status": "critic",
-  "iter": 9,
+  "status": "building",
+  "iter": 10,
   "score": 6,
   "verdict": "FAIL",
   "gap": "Board C2 r9 (Sol 6.5 / Muse 6.17 / Opus 5.5; 5.75 -> 6.0): base-mesh face credited. Unanimous: hair = segmented hard shell (slab seams, dark gaps, painted bump, ribbon tendrils, swim-cap profile); circlet a wire+bead not a sun disc; parted slack mouth/startled irises; neck/clavicle crease; Dawn wooden",
@@ -88,5 +88,5 @@
     }
   ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-10-23T12:06:49.260Z"
+  "updated": "2026-10-23T12:15:53.537Z"
 }

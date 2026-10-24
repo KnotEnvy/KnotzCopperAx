@@ -65,7 +65,8 @@ MATERIALS = ["skin", "eye", "nail", "brow", "hood", "tunic", "hose", "leather", 
              "iron", "teeth"]
 SACK_MATS = ["sack", "sack_patch", "rope", "pot", "meat", "bone"]
 KINDS = {"hood": "homespun", "tunic": "burlap", "hose": "cloth", "rope": "cloth", "sack": "burlap",
-         "sack_patch": "burlap", "pot": "iron", "meat": "leather", "bone": "nail"}
+         "sack_patch": "burlap", "pot": "iron", "meat": "leather", "bone": "nail",
+         "brow": "mane_clean"}   # C2 r8: no node-side strand bands on the brows (board r7: 'brows striped noise')
 HAND_CUT_T = 0.8
 WRIST_CUT_T = 0.9
 BELT_Z = 0.44
@@ -125,16 +126,21 @@ def body_sculpt(L, gear_on=True):
     return S, info
 
 
+TEETH = []      # C2 r8: tooth primitives (built as their own 'teeth' part, rigid to the head -- see build())
+
+
 def imp_face(S, L, hi):
     H = hi["H"]
     s = H.s
     dzm = hi["mouth_dz"]
+    TEETH.clear()
     # long pointy nose with a red bulb tip, hooked a touch downward
     S.add(RoundCone(H(0, -0.098, -0.028), H(0, -0.16, -0.07), 0.0165 * s, 0.0105 * s), 0.012)
     S.add(RoundCone(H(0, -0.16, -0.07), H(0, -0.182, -0.088), 0.0105 * s, 0.0085 * s), 0.006)
     S.add(Sphere(H(0, -0.181, -0.087), 0.0105 * s), 0.005)
     for sx in (1, -1):
-        S.sub(Ellipsoid(H(sx * 0.007, -0.172, -0.097), H.r(0.004, 0.006, 0.003)), 0.002)
+        # C2 r8: shallow nostrils (the deep pits baked one big LO facet under the nose tip near-black)
+        S.sub(Ellipsoid(H(sx * 0.007, -0.172, -0.0975), H.r(0.0032, 0.0045, 0.0018)), 0.002)
     S.paint(Union(Sphere(H(0, -0.178, -0.085), 0.024 * s), Sphere(H(0.052, -0.078, -0.052), 0.022 * s),
                   Sphere(H(-0.052, -0.078, -0.052), 0.022 * s)), "blush", soft=0.02, value=1.0)
     # pointy chin + round cheek apples pushed up by the grin. C2 (board r5: 'lumpy cheek transitions, sharply pinched
@@ -163,19 +169,44 @@ def imp_face(S, L, hi):
         cres.append(Pl[i] - Nl[i] * 0.003 * s + V(0, 0, -0.0045 * s * (1 - u * u)))
         rr.append((0.0022 + 0.0062 * (1 - u * u)) * s)
     S.sub(Chain(cres, rr), 0.003 * s)
-    # teeth: crooked upper row set back in the opening (one gap, one long snaggle tooth), a few lowers
-    for i, x in enumerate(xs[2:9]):
-        j = i + 2
-        if j == 6:
-            continue                                          # the gap
-        u = x / 0.041
-        tc = Pl[j] - Nl[j] * 0.0042 * s + V(0, 0, -0.0018 * s * (1 - u * u))
-        ln = 0.0042 * s * (1.0 + 0.25 * ((j * 7) % 3 == 0)) * (1.6 if j == 4 else 1.0)
-        S.add(RoundCone(tc + V(0, 0, 0.0015 * s), tc - V(0, 0, ln * 1.15), 0.0039 * s, 0.0028 * s), 0.0012, mat="teeth")
-    for j in (3, 5, 7):
-        u = xs[j] / 0.041
-        tc = Pl[j] - Nl[j] * 0.0046 * s + V(0, 0, -0.0105 * s * (1 - u * u))
-        S.add(RoundCone(tc - V(0, 0, 0.002 * s), tc + V(0, 0, 0.0032 * s), 0.003 * s, 0.0022 * s), 0.0012, mat="teeth")
+    # C2 r8 (board r7: 'the grin is a fused grey gum-tooth mass / jagged shards'): two SEPARATE rows with a dark
+    # mouth gap between them. Upper row hangs from the top of the opening (3 blunt incisors, one a long
+    # snaggle tooth), lower row rises from the bottom (3 shorter teeth, between the uppers); 5-7 mm of
+    # dark mouth shows between the rows. Tight blends (k 0.6 mm) so neighbours never web together.
+    # Each row is anchored by marching from the centre of the carved opening straight up (roof) / down (floor) to the
+    # real cavity surface, so the teeth are rooted 1 mm into the gum whatever the face curvature does at the corners
+    # (only the middle of the grin: at the corners the opening is too shallow and teeth poked through the cheeks).
+    def _march(p, d, t_max=0.03):
+        t = 0.0
+        while t < t_max:
+            dist = float(S.dist((p + d * t)[None])[0])
+            if dist < 2e-4:
+                return p + d * t
+            t += max(dist * 0.9, 2e-4)
+        return None
+    for j in (4, 5, 6):
+        c0 = cres[j] - Nl[j] * 0.0012 * s           # tooth axis 4.2 mm behind the lip surface
+        roof = _march(c0, V(0, 0, 1), 0.012 * s)    # off-centre starts can sit outside the carve -> skip them
+        if roof is None or float(S.dist(c0[None])[0]) < 0:
+            continue
+        top = roof + V(0, 0, 0.001 * s)
+        ln = (0.0068 if j == 4 else 0.0047 - 0.0006 * (j == 6)) * s + 0.001 * s
+        r0 = (0.0035 - 0.0004 * abs(xs[j] / 0.041)) * s
+        TEETH.append(RoundCone(top, top - V(0, 0, ln), r0, r0 * (0.6 if j == 4 else 0.84)))
+    for j in (3, 4, 5):                    # lowers sit BETWEEN the uppers
+        c0 = (cres[j] + cres[j + 1]) / 2 - norm(Nl[j] + Nl[j + 1]) * 0.0016 * s
+        floor = _march(c0, V(0, 0, -1), 0.014 * s)
+        if floor is None or float(S.dist(c0[None])[0]) < 0:
+            continue
+        bot = floor - V(0, 0, 0.001 * s)
+        ln = (0.0036 + 0.0006 * (j == 4)) * s + 0.001 * s
+        r0 = 0.003 * s
+        TEETH.append(RoundCone(bot, bot + V(0, 0, ln), r0, r0 * 0.78))
+    # The teeth are NOT added to the head sculpt: decimated into the 3.6k-tri head they only existed as albedo
+    # projected onto the cavity (board r7: 'jagged shards'). build() makes them a separate small LO part.
+    # dark mouth interior: paint only the carved cavity (the chain pushed 2 mm further in than the cut)
+    inner = [p - Nl[i] * 0.0015 * s for i, p in enumerate(cres)]
+    S.paint(Chain(inner, [r + 0.0008 * s for r in rr]), "mouth", soft=0.0015, value=1.0)
     S.paint(Chain(list(Pl), [0.006 * s] * len(Pl)), "lips", soft=0.004, value=0.7)
     anatomy.eyebrows(S, H, scowl=0.3, thick=1.25)
 
@@ -676,8 +707,9 @@ def p_rope(c, pal):
 
 def p_teeth(c, pal):
     """C2: crooked yellowed teeth, darker at the gums / gaps."""
-    rgb = np.tile(pal["teeth"], (c.n, 1)) * (0.9 + 0.12 * c.noise(200.0, 1, 91))[:, None]
-    rgb = shaders.mix(rgb, rgb * np.array([0.55, 0.45, 0.35]), np.clip(c.cav * 1.5, 0, 0.8))
+    # C2 r8: clean ivory (the per-vertex noise read as grey grit), a soft yellow-brown only in the roots
+    rgb = np.tile(pal["teeth"], (c.n, 1)) * (0.97 + 0.04 * c.noise(20.0, 1, 91))[:, None]
+    rgb = shaders.mix(rgb, rgb * np.array([0.7, 0.58, 0.44]), np.clip(c.cav * 1.2, 0, 0.6))
     return shaders.out(c.n, rgb, 0.4)
 
 
@@ -692,10 +724,13 @@ def p_cloak(c, pal):
         to = fc - P
         dist = np.linalg.norm(to, axis=1)
         facing = np.sum(N * to, axis=1) / np.maximum(dist, 1e-6)
-        inner = shaders.smooth01(facing, -0.2, 0.4) * (1 - shaders.smooth01(dist, 0.1, 0.16))
+        inner = shaders.smooth01(facing, -0.2, 0.4) * (1 - shaders.smooth01(dist, 0.11, 0.18))
         # C2 r7: the inside of the hood round the face is a lighter warm lining (bounce from the face / torch
         # light), not a darkened pit -- the board couldn't find the face in the r6 near-black hood interior
-        rgb = shaders.mix(rgb, shaders.srgb(132, 100, 70), 0.5 * inner)
+        # C2 r8 (board r7: 'hood interior still a dark socket band at the game camera'): one more step lighter,
+        # wider, and the lining joins the face in the EMIT mask (build() lifts the baked AO off it)
+        rgb = shaders.mix(rgb, shaders.srgb(158, 122, 88), 0.66 * inner)
+        emit = np.maximum(emit, 0.75 * inner)
     # patched + faded: broad lighter sun-bleached patches, darker grime toward hems (low z)
     n = c.noise(4.0, 2, 93)
     rgb = shaders.mix(rgb, np.minimum(rgb * 1.3 + 0.02, 1), 0.3 * shaders.smooth01(n, 0.2, 0.6))
@@ -729,9 +764,30 @@ def _face_lit(fn, lift=0.0):
     return p
 
 
+def p_brow_clean(c, pal):
+    """C2 r8 (board r7: 'brows striped noise'): one soft dark brow mass -- darker in the root cavities, a faint warm
+    sheen on the ridge, no strand noise."""
+    rgb = np.tile(pal["brow"], (c.n, 1)) * (1.0 + 0.05 * c.noise(25.0, 1, 211))[:, None]
+    rgb = shaders.mix(rgb, rgb * 0.6, np.clip(c.cav, 0, 0.8))
+    rgb = shaders.mix(rgb, pal.get("brow_hi", rgb), 0.18 * c.ridge)
+    return shaders.out(c.n, rgb, 0.8)
+
+
+def p_imp_skin(c, pal):
+    """Shared skin painter + C2 r8: the painted brow under the sculpted brow is a flat soft brow tone (the shared
+    painter's 900/m strand stripes read as striped noise), and the carved mouth interior is dark."""
+    rgb, rough, metal, emit = shaders.PAINTERS["skin"](c, pal)
+    bp = np.clip(c.paint("browpaint"), 0, 1)
+    rgb = shaders.mix(rgb, pal["brow"] * 1.15, 0.8 * bp)
+    mo = np.clip(c.paint("mouth"), 0, 1)
+    rgb = shaders.mix(rgb, shaders.srgb(78, 30, 30), 0.88 * mo)
+    rough = rough * (1 - mo) + 0.5 * mo
+    return rgb, rough, metal, emit
+
+
 PAINTERS = {"hood": p_cloak, "teeth": _face_lit(p_teeth),
-            "skin": _face_lit(shaders.PAINTERS["skin"], 0.18), "eye": _face_lit(shaders.PAINTERS["eye"]),
-            "brow": _face_lit(shaders.PAINTERS["brow"]), "tunic": lambda c, pal: BM.p_rag(c, pal, "tunic"),
+            "skin": _face_lit(p_imp_skin, 0.18), "eye": _face_lit(shaders.PAINTERS["eye"]),
+            "brow": _face_lit(p_brow_clean), "tunic": lambda c, pal: BM.p_rag(c, pal, "tunic"),
             "hose": p_hose, "rope": p_rope, "sack": p_sack, "sack_patch": lambda c, pal: p_sack(c, pal, "sack_patch"),
             "pot": p_pot, "meat": p_meat, "bone": p_bone, "iron": lambda c, pal: shaders.p_metal(c, pal, "iron")}
 
@@ -825,6 +881,10 @@ def build(args):
     Sc = cloak(L, S)
     Sh = {s: hand_sculpt(L, s) for s in ("L", "R")}
     G = {"sack_" + v: sack(v, L, S, Sc)[0] for v in variants}
+    St = Sculpt(materials=MATERIALS, default_mat="teeth")         # C2 r8: real tooth geometry in the game mesh
+    for tp in TEETH:
+        St.add(tp, 0.0006, mat="teeth")
+    tb = (np.min([tp.lo for tp in TEETH], axis=0) - 0.006, np.max([tp.hi for tp in TEETH], axis=0) + 0.006)
     pipeline.log(f"sculpts ready {time.time()-t:.1f}s ({len(S.ops)} body ops)")
     L["kilt_chain_pts"] = charkit.kilt_chain_points(KP, KILT_CHAIN)
     arm = rig.build_armature(L, ASSET, hair_chain=0, kilt_chain=KILT_CHAIN)
@@ -841,6 +901,7 @@ def build(args):
             his["hand_" + s] = [pipeline.sculpt_mesh(Sh[s], "hand_hi_" + s, h_hand, w - 0.1, w + 0.1)]
         his["kilt"] = [pipeline.sculpt_mesh(Sk, "kilt_hi", h_kilt)]
         his["cloak"] = [pipeline.sculpt_mesh(Sc, "cloak_hi", h_kilt)]
+        his["teeth"] = [pipeline.sculpt_mesh(St, "teeth_hi", 0.00035, tb[0], tb[1])]
         for nm, Sg in G.items():
             his[nm] = [pipeline.sculpt_mesh(Sg, nm + "_hi", h_sack)]
     pipeline.log(f"HI meshes {time.time()-t:.1f}s")
@@ -867,6 +928,10 @@ def build(args):
     for o in los.values():
         charkit.drop_islands(o, 0.0036, min_verts=24)
         o.data.validate()
+    # teeth after the island sweep (each tooth IS a small island)
+    los["teeth"] = pipeline.lowpoly(St, "teeth_lo", 0.0005, 300, tb[0], tb[1], symmetry=False)
+    los["teeth"].data.validate()
+    report["parts"]["teeth"] = meshutil.tri_count(los["teeth"])
     report["geom_qa"] = {k: charkit.geom_qa(o) for k, o in los.items()}
     for k, o in los.items():
         report["parts"][k] = meshutil.tri_count(o)
@@ -889,8 +954,9 @@ def build(args):
                                                          "upperarm_L", "upperarm_R"], power=3.0, smooth=6)
     for nm in G:
         charkit.rigid_bind(los[nm], arm, "chest")
+    charkit.rigid_bind(los["teeth"], arm, "head")
     pipeline.log(f"skinning {time.time()-t:.1f}s")
-    common = ["body", "hand_L", "hand_R", "kilt", "cloak"]
+    common = ["body", "hand_L", "hand_R", "kilt", "cloak", "teeth"]
     if args.stage == "skin":
         obs = [los[k] for k in common] + [los[list(G)[0]]]
         for o in obs:
@@ -909,6 +975,7 @@ def build(args):
         charkit.smart_uv(los["hand_" + s], 66.0, 1.3)
     charkit.smart_uv(los["kilt"], 70.0, 0.9)
     charkit.smart_uv(los["cloak"], 66.0, 0.9)
+    charkit.smart_uv(los["teeth"], 66.0, 1.6)
     for nm in G:
         charkit.smart_uv(los[nm], 62.0, 0.8)
     order = common + list(G)
@@ -917,14 +984,14 @@ def build(args):
 
     extra_p = dict(eyes=info["head"]["eyes"], eye_r=info["head"]["eye_r"], z_knee=L["knee_L"][2],
                    z_chest=L["chest"][2])
-    sculpt_of = {"body": S, "hand_L": Sh["L"], "hand_R": Sh["R"], "kilt": Sk, "cloak": Sc}
+    sculpt_of = {"body": S, "hand_L": Sh["L"], "hand_R": Sh["R"], "kilt": Sk, "cloak": Sc, "teeth": St}
     sculpt_of.update(G)
     for k, lst in his.items():
         for o in lst:
             shaders.assign_bake_materials(o, sculpt_of[k].materials, prefix=f"bk_{k}_", kinds=KINDS)
     all_hi = [o for lst in his.values() for o in lst]
     ext = {"body": (0.008, 0.02), "hand_L": (0.004, 0.01), "hand_R": (0.004, 0.01), "kilt": (0.004, 0.01),
-           "cloak": (0.004, 0.01)}
+           "cloak": (0.004, 0.01), "teeth": (0.0015, 0.004)}
     for v in variants:
         tt = time.time()
         pal = var_pal(v)

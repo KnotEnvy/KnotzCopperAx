@@ -66,18 +66,18 @@ export async function loadStage1Kit(game) {
           // Ember weight is consumed-edge proximity on the cards. Broken heat
           // pockets and narrow reed cracks cannot form a continuous bright rim.
           float s1Pockets = sin(vS1Local.x*4.7 + vS1Local.y*2.3) * sin(vS1Local.y*6.8 - vS1Local.x*1.7);
-          float s1Hot = smoothstep(.05,.55,s1Pockets) * smoothstep(.70,.99,vS1Ember);
+          float s1Hot = smoothstep(.45,.78,s1Pockets) * smoothstep(.70,.99,vS1Ember);
           float s1Crack = pow(max(0.0,sin(vMapUv.x*960.0 + sin(vMapUv.y*23.0)*1.4)),12.0);
           // Average subpixel fissures instead of letting fine reeds scintillate
           // as the gameplay camera moves. Large pockets still stay separated.
           s1Crack = mix(s1Crack,.115,smoothstep(.8,3.0,fwidth(vMapUv.x)*960.0));
           float s1Flicker = .84 + .12*sin(s1Time*5.7 + vMapUv.x*19.0) + .04*sin(s1Time*13.0);
-          totalEmissiveRadiance += mix(vec3(.06,.004,.001),vec3(3.4,.72,.025),s1Crack) * s1Hot * s1Flicker;
-          totalEmissiveRadiance += vec3(.10,.075,.042) * vS1Warm;`
+          totalEmissiveRadiance += mix(vec3(.06,.004,.001),vec3(1.9,.34,.012),s1Crack) * s1Hot * s1Flicker;
+          totalEmissiveRadiance += vec3(.32,.16,.032) * vS1Warm * (.22 + diffuseColor.rgb*4.0);`
           : `#include <emissivemap_fragment>
-          totalEmissiveRadiance += vec3(2.4,.48,.025) * vS1Ember * (.88+.12*sin(s1Time*6.1)) + vec3(.16,.09,.035) * vS1Warm * (.35 + diffuseColor.rgb*12.0);`);
+          totalEmissiveRadiance += vec3(2.4,.48,.025) * vS1Ember * (.88+.12*sin(s1Time*6.1)) + vec3(.32,.16,.034) * vS1Warm * clamp(sampledDiffuseColor.rgb*18.0,vec3(.12),vec3(1.5));`);
       };
-      mat.customProgramCacheKey = () => (isStraw ? 's1AlphaStraw-C2-r13' : 's1BakedVillage-C2-r13') + mat.type;
+      mat.customProgramCacheKey = () => (isStraw ? 's1AlphaStraw-C2-r14' : 's1BakedVillage-C2-r14') + mat.type;
       if (isStraw) strawMaterial = mat; else material = mat;
     }
     const g = o.geometry.clone().applyMatrix4(o.matrixWorld);
@@ -100,9 +100,14 @@ export async function loadStage1Kit(game) {
       }
       // Recessed far pitch and timber undersides catch interior bounce. It
       // follows height/depth and surface pigment, preserving the roof's depth.
-      const inner = !isStraw && anchors.length && pos.getY(i)>2 && pos.getZ(i)<.4
-        ? .13 * Math.exp(-((pos.getY(i)-3.0)**2)/2.8) : 0;
-      warm[i]=(glow*.35+inner) * Math.min(1, Math.max(c.getX(i),c.getY(i),c.getZ(i))*3);
+      const interior = !isStraw && anchors.length && pos.getY(i)>2 && pos.getZ(i)<.4;
+      const n=g.getAttribute('normal');
+      const facing=interior ? .4+.6*Math.abs(n.getZ(i)) : 1;
+      const inner = interior ? .70*Math.exp(-((pos.getY(i)-3.0)**2)/3.0)
+        * (.60+.40*Math.cos(pos.getX(i)*1.6+pos.getY(i))) * facing : 0;
+      const reedUnder=isStraw && pos.getZ(i)<-.10 && pos.getY(i)>2
+        ? .80*Math.exp(-((pos.getY(i)-3.1)**2)/2.8) : 0;
+      warm[i]=glow*(isStraw?.45:.85)+inner+reedUnder;
     }
     g.setAttribute('s1Warm', new THREE.BufferAttribute(warm, 1));
     g.setAttribute('color', new THREE.BufferAttribute(rgb, 3));

@@ -123,13 +123,28 @@ const FRAG = /* glsl */`{
   // when the flat faces the key"). Re-tint the scene-lit (non-emissive) colour of metal texels to the ALBEDO's chroma,
   // keep its luminance (form and highlights survive), floor that luminance at y x the albedo (dark red-brown copper in
   // shadow, never a grey / black slab) and let hot highlights drift toward white (z) for a pinkish-white specular edge.
-  //   kMetalTint = (strength, shadow floor, highlight desaturation, 0)
+  //   kMetalTint = (strength, shadow floor, highlight desaturation, contrast)
+  // C2 r6 (board r5 "painted ceramic: one mid value, no dark body tones, no highlight"): two VALUE-RANGE controls, both
+  // per-material uniforms (1 / 0 = the r5 behaviour for every other material):
+  //   kMetalEnv    scales the IBL (environment) specular on metal texels before the lock. A polished vertical flat seen
+  //                from the game camera mirrors the SKY, a near-uniform violet wash that filled every weapon with the same
+  //                mid value; scaling it down lets the key / sun / brazier highlights and the albedo's own darks show.
+  //   kMetalTint.w contrast: the lit luminance is expanded about the albedo's own luminance (pow(lit / albedo, 1 + w)),
+  //                so recesses and the shadow side go darker than the albedo and the specular streak goes hotter, while a
+  //                texel lit exactly to its albedo value is unchanged. The floor (y) still applies after the expansion.
+  //   The IBL energy taken away by kMetalEnv is handed to a POLISHED KEY STREAK: a soft lobe (exponent 16 at rough 0,
+  //                5 at rough 1) where the reflection vector meets the actor key, so a turning bit / bevel sweeps a hot
+  //                near-white streak across itself instead of mirroring a structureless sky. (0 when kMetalEnv = 1.)
   if (kMetalTint.x > 0.0) {
     vec3 kme = min(totalEmissiveRadiance, outgoingLight);
     vec3 kmc = max(outgoingLight - kme, 0.0);
+    kmc = max(kmc - reflectedLight.indirectSpecular * (kMet * (1.0 - kMetalEnv)), 0.0);
+    float kmh = pow(max(dot(kR, kKeyDir), 0.0), mix(16.0, 5.0, kRgh)) * (1.0 - 0.7 * kRgh);
+    kmc += kF0 * kMet * mix(kKn, vec3(1.0), 0.5) * kmh * (1.0 - kMetalEnv) * 4.0 * dot(kKeyColor, vec3(0.2126, 0.7152, 0.0722));
     float kml = dot(kmc, vec3(0.2126, 0.7152, 0.0722));
     float kmal = max(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 1e-3);
-    float kmlock = max(kml, kmal * kMetalTint.y);
+    float kmr = pow(max(kml / kmal, 1e-4), 1.0 + kMetalTint.w);
+    float kmlock = max(kmr * kmal, kmal * kMetalTint.y);
     vec3 kmt = diffuseColor.rgb * (kmlock / kmal);
     kmt = mix(kmt, vec3(kmlock), kMetalTint.z * smoothstep(0.35, 1.1, kmlock));
     outgoingLight = mix(kmc, kmt, kMet * kMetalTint.x) + kme;
@@ -144,6 +159,16 @@ const FRAG = /* glsl */`{
     float kk = kClamp.x, kw = max(kClamp.y - kClamp.x, 1e-3);
     float kt = km <= kk ? km : kk + kw * (1.0 - exp(-(km - kk) / kw));
     outgoingLight = kc * (kt / max(km, 1e-5)) + kem;
+  }
+  // C2 r7 contact fill: body-local warm lift plus a two-frame heavy rim, after the
+  // actor shoulder. Per-material uniforms keep the existing program and texture detail.
+  if (kContactPoint.w > 0.0 && kContactFill.a > 0.0) {
+    vec3 kcp = (viewMatrix * vec4(kContactPoint.xyz, 1.0)).xyz;
+    vec3 kdelta = kcp + vViewPosition;
+    float kcf = 1.0 - smoothstep(kContactPoint.w * 0.18, kContactPoint.w, length(kdelta));
+    float kface = 0.40 + 0.60 * max(0.0, dot(normal, normalize(kdelta + vec3(0.0, 0.0, 0.15))));
+    outgoingLight += kContactFill.rgb * kContactFill.a * kcf * kface * (0.20 + diffuseColor.rgb * 0.80);
+    outgoingLight += vec3(1.0, 0.98, 0.88) * kContactWhite * kcf * pow(1.0 - kndv, 1.25);
   }
   if (kRimEdge.w > 1.5) outgoingLight = vec3(0.0, 0.1 + step(0.5, kMet) * 0.6, 0.0); // debug 2: metalness mask (green)
   else if (kRimEdge.w > 0.5) outgoingLight = vec3(kcd * 10.0 * kedge, 0.0, kedge * 0.3); // debug: red = lit rim, blue = suppressed edge
@@ -166,18 +191,27 @@ export function applyCharacterLook(root, { strength = 1 } = {}) {
       const ed = m.userData.kcaEdgeDarkU || (m.userData.kcaEdgeDarkU = { value: +m.userData.kcaEdgeDark || 0 });
       // C2 r5 (hero-weapons): per-material hue-locked metal (vec4, 0 = off; anim/retarget.js sets it on the hero weapons)
       const mt = m.userData.kcaMetalTintU || (m.userData.kcaMetalTintU = { value: new THREE.Vector4().fromArray(m.userData.kcaMetalTint || [0, 0, 0, 0]) });
+      // C2 r6 (hero-weapons): per-material IBL scale on metal texels (1 = unchanged; anim/retarget.js lowers it on the hero weapons)
+      const menv = m.userData.kcaMetalEnvU || (m.userData.kcaMetalEnvU = { value: m.userData.kcaMetalEnv === undefined ? 1 : +m.userData.kcaMetalEnv });
+      const contact = m.userData.kcaContact || (m.userData.kcaContact = {
+        point: { value: new THREE.Vector4() }, fill: { value: new THREE.Vector4() }, white: { value: 0 }, age: 0, life: 0,
+      });
       const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
       m.onBeforeCompile = (shader, r) => {
         if (prev) prev.call(m, shader, r);
         for (const u in charUniforms) shader.uniforms[u] = charUniforms[u];
+        shader.uniforms.kContactPoint = contact.point;
+        shader.uniforms.kContactFill = contact.fill;
+        shader.uniforms.kContactWhite = contact.white;
         shader.uniforms.kRimK = k;
         shader.uniforms.kEdgeDark = ed;
         shader.uniforms.kMetalTint = mt;
+        shader.uniforms.kMetalEnv = menv;
         shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', '#include <common>\nuniform vec3 kRimColor;\nuniform vec4 kRimParams;\nuniform vec4 kRimEdge;\nuniform vec2 kRimNear;\nuniform vec3 kRimDir;\nuniform float kRimK;\nuniform float kEdgeDark;\nuniform vec4 kMetalTint;\nuniform vec3 kKeyColor;\nuniform vec3 kKeyDir;\nuniform vec3 kKeyAmb;\nuniform float kKeyWrap;\nuniform vec4 kKeyTone;\nuniform vec2 kClamp;\nuniform vec4 kSceneGrade;')
+          .replace('#include <common>', '#include <common>\nuniform vec4 kContactPoint;\nuniform vec4 kContactFill;\nuniform float kContactWhite;\nuniform vec3 kRimColor;\nuniform vec4 kRimParams;\nuniform vec4 kRimEdge;\nuniform vec2 kRimNear;\nuniform vec3 kRimDir;\nuniform float kRimK;\nuniform float kEdgeDark;\nuniform vec4 kMetalTint;\nuniform float kMetalEnv;\nuniform vec3 kKeyColor;\nuniform vec3 kKeyDir;\nuniform vec3 kKeyAmb;\nuniform float kKeyWrap;\nuniform vec4 kKeyTone;\nuniform vec2 kClamp;\nuniform vec4 kSceneGrade;')
           .replace('#include <opaque_fragment>', FRAG + '#include <opaque_fragment>');
       };
-      m.customProgramCacheKey = () => orderFreeKey(m, prevKey, prev, '|kcaChar5');
+      m.customProgramCacheKey = () => orderFreeKey(m, prevKey, prev, '|kcaChar7');
       m.needsUpdate = true;
     }
   });
@@ -218,5 +252,32 @@ export function lookForActors(world) {
     if (s === undefined) continue;
     const root = a.modelRoot || null;
     if (root && !root.userData.kcaLook) applyCharacterLook(root, { strength: s });
+  }
+}
+
+// C2 r7: short render-clock fills, independent of simulation hitstop.
+const contactMaterials = new Set();
+export function contactFill(root, point, { radius = 1.05, strength = 1.8, life = .09, heavy = false } = {}) {
+  root?.traverse(o => {
+    if (!o.isMesh) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      const u = m?.userData.kcaContact;
+      if (!u) continue;
+      u.point.value.set(point.x, point.y, point.z, radius);
+      u.fill.value.set(1.0, .34, .055, strength);
+      u.white.value = heavy ? 2.5 : 0;
+      u.age = 0; u.life = life; u.strength = strength; u.heavy = heavy;
+      contactMaterials.add(u);
+    }
+  });
+}
+export function updateContactFills(dt, clear = false) {
+  for (const u of contactMaterials) {
+    u.age += dt;
+    if (clear || u.age >= u.life) {
+      u.point.value.w = 0; u.fill.value.w = 0; u.white.value = 0; contactMaterials.delete(u); continue;
+    }
+    u.fill.value.w = u.strength * (1 - u.age / u.life);
+    u.white.value = u.heavy && u.age < .028 ? 2.5 * (1 - u.age / .028) : 0;
   }
 }

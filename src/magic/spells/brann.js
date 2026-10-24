@@ -14,16 +14,16 @@ let columnSerial = 0;
 function earthDust(S, x, y, z, n = 4, size = 1.2, dense = false) {
   if (!S.vfx.fire) return dustPuffs(S.vfx, x, y, z, { n, spread: .6, size: [size * .5, size], alpha: .4 });
   for (let i = 0; i < n; i++) S.vfx.fire.emit({ clip: 'smoke',
-    pos: [x + S.r.range(-.65, .65), y + size * (dense ? .42 : .2), z + S.r.range(-.3, .4)],
-    size: [size * .78, size], life: S.r.range(dense ? .55 : .8, dense ? .85 : 1.2), tint: dense ? '#9b8e7d' : '#a48c72', alpha: dense ? .86 : .42,
-    vel: [S.r.range(-.55, .55), S.r.range(.55, 1.2), S.r.range(-.15, .3)], grow: dense ? .65 : 1.1, core: 0, soft: .14, floor: y,
+    pos: [x + S.r.range(-.65, .65), y + size * (dense ? .60 : .2), z + S.r.range(dense ? .45 : -.3, dense ? 1.0 : .4)],
+    size: [size * .92, size * (dense ? 1.25 : 1)], life: S.r.range(dense ? .75 : .8, dense ? 1.05 : 1.2), tint: dense ? '#e0cdb2' : '#a48c72', alpha: dense ? 1 : .42, erosion: dense ? .02 : .15,
+    vel: [S.r.range(-.55, .55), S.r.range(.8, 1.7), S.r.range(-.15, .3)], grow: dense ? .65 : 1.1, core: 0, soft: .14, floor: y,
     phase: i * .17, rot: S.r.range(-.4, .4) });
 }
 
 // Textured, spinning basalt fragments share one instanced draw. Larger pieces burst into smaller chips on landing.
 function stoneFragments(S, x, y, z, ground, n = 6, size = 0.24, split = true) {
   const f = rockField(S.vfx, 'chip', { glow: VEIN }), r = S.r;
-  f.glow(0.08);
+  f.glow(.65);
   for (let i = 0; i < n; i++) {
     const a = i / n * Math.PI * 2 + r.range(-0.4, 0.4), s = size * (i === 0 && split ? 1.25 : r.range(0.4, 1.2)), speed = r.range(0.7, 2.3);
     f.add({ pos: { x: x + Math.cos(a) * 0.38, y: y + r.range(-0.28, 0.28), z: z + Math.sin(a) * 0.3 },
@@ -103,8 +103,8 @@ function column(S, target, { h = 3.7, hold = .76, variant = 0, scenic = false, l
       stoneFragments(S, rockX, y + h * .45, rockZ, y, 9, .16, false);
       stoneFragments(S, rockX, y + .2, rockZ, y, 9, .075, false);
       // Compact opaque dust lobes at the base: denser locally without a full-screen alpha sheet.
-      earthDust(S, rockX, y + .08, rockZ, scenic ? 4 : 10, scenic ? .9 : 1.25, true);
-      if (!scenic) earthDust(S, rockX, y + h * .4, rockZ, 1, 1.0);
+      earthDust(S, rockX, y + .08, rockZ, scenic ? 4 : 12, scenic ? .9 : 1.35, true);
+      if (!scenic) earthDust(S, rockX, y + h * .35, rockZ, 3, 1.1, true);
       rockField(S.vfx, 'chip', { glow: VEIN })._tick(0);
       S.g.bus.emit('magic:earthCrumble', { column: id, tick: S.g.tick, x, y, z, height: h });
     } });
@@ -179,6 +179,11 @@ async function stonePillars(S) {
         column(S, { pos: { x, y: gy, z }, height: 0 }, { h: height, hold: .80, variant: i % 3, scenic: true, lean: foreground ? (i % 2 ? .20 : -.18) : .06 }));
     }
   }
+  if (bosses.length) {
+    const rg=S.g.cameraRig?.visibleRange();
+    const edge=rg ? Math.max(rg.xMin+1.4, Math.min(...bosses.map(b=>b.pos.x))-3.3) : h.pos.x-3;
+    S.g.after(12,()=>column(S,{pos:{x:edge,y:gy,z:h.pos.z-1.8},height:0},{h:2.6,hold:1.0,variant:2,scenic:true}));
+  }
   foes.forEach((e, i) => {
     const t = Math.min(.3, Math.abs(e.pos.x - h.pos.x) / speed);
     S.fx.crackRun({ x: h.pos.x, z: h.pos.z }, { x: e.pos.x, z: e.pos.z }, { secs: Math.max(.07, t) });
@@ -229,11 +234,11 @@ async function mountainsWrath(S) {
   for (let i = 0; i < 4; i++) { S.fx.quake(0.18 + i * 0.07, { dust: 5 }); await S.wait(8); }
   // the fist descends: slow reveal from the sky, then a violent slam
   const fist = rockField(vfx, 'fist', { glow: '#ffc060' });
-  fist.glow(.4);
+  fist.glow(1.0);
   g.magic?.spellLight({ pos: { x: cx - .5, y: gy + .1, z: cz + .4 }, facing: 1 }, '#ffb35c', 100);
   const SC = 2.6, y0 = gy + 16, yHit = gy + 0.05;
   const T_REVEAL = 0.55, T_SLAM = 0.13, tick0 = g.tick;
-  fist.add({ pos: { x: cx, y: y0, z: cz + 0.2 }, scale: [SC, SC * 0.85, SC], yaw: -0.12 * S.F, tilt: [-0.32, 0.06 * S.F], rise: 0.001, hold: T_REVEAL + T_SLAM + 0.9, sink: 0.7, sinkDepth: SC * 1.2,
+  fist.add({ pos: { x: cx, y: y0, z: cz + 0.2 }, scale: [SC, SC * 0.85, SC], yaw: -0.12 * S.F, tilt: [0.03, 0.025 * S.F], rise: 0.001, hold: T_REVEAL + T_SLAM + 0.9, sink: 0.7, sinkDepth: SC * 1.2,
     update: (it) => {
       // driven by the SIM clock (the impact is scheduled on sim ticks; the render clock lags under slow-mo, which
       // made the fist arrive AFTER its own impact in r1 → read as a tower rising out of the spikes)
@@ -248,6 +253,7 @@ async function mountainsWrath(S) {
   });
   await S.wait(Math.round((T_REVEAL + T_SLAM) * 60));
   // IMPACT
+  g.bus.emit('magic:earthFistImpact',{tick:g.tick,x:cx,y:gy,z:cz});
   const P = { x: cx, y: gy + 0.8, z: cz + 0.4 };
   g.slowmo(0.25, 0.35, { out: 0.35 });
   S.g.renderer && S.g.renderer.post && S.g.renderer.post.pulse({ flash: 0.3, flashColor: '#ffe8a0', ca: 0.006, duration: 0.4 });
@@ -257,10 +263,12 @@ async function mountainsWrath(S) {
   for (const [ticks, strength] of [[5,.72],[11,.55],[18,.38]]) g.after(ticks,()=>g.cameraRig?.shake(strength));
   S.fx.pop({ x: P.x, y: gy + 0.4, z: P.z + 1.4 }, 1.1);
   vfx.light({ x: cx, y: gy + 1.4, z: cz + 2.4 }, { color: '#ffc27a', intensity: 6, distance: 2.6, life: 1.3 });   // key-light the knuckles
-  fist.glow(.6);
+  fist.glow(1.25);
   vfx.shape.emit({ shape: 'flare', pos: [P.x, P.y, P.z + 0.5], size: [18, 1.2], life: 0.35, color: ['#fff0b0', S.pal.mid], intensity: 1.8, p0: [0.06, 0.12] });
   for (let k = 0; k < 3; k++) groundRing(vfx, cx, gy, cz, { radius: 5 + k * 3, color: [S.pal.hot, S.pal.tail], intensity: 1.1 - k * 0.25, life: 0.5 + k * 0.15, delay: k * 0.07 });
   crackDecal(vfx, cx, gy, cz, { radius: 5.5, glow: S.pal.mid, glowIntensity: 2.4, life: 3 });
+  earthDust(S,cx,gy+.06,cz,10,1.8,true);
+  earthDust(S,cx,gy+.05,cz+1.9,8,1.6,true);
   dustRing(vfx, cx, gy, cz, { radius: 6, alpha: 0.9, life: 1.6, n: 28, size: [0.6, 1.8], stretchX: 1.5 });
   debris(vfx, cx, gy, cz, { n: 40, speed: [3, 9], up: [5, 11], size: [0.08, 0.26] });
   // shockwave of spikes rippling outward

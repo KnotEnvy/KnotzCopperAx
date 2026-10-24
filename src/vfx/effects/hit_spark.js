@@ -9,6 +9,7 @@
 // A physical hit carrying an element (hit.element) adds a small element accent on top of its weight motif.
 // Sparks orient along the attacker's actual weapon-tip velocity (vfx.trails.swingDir) when known.
 import * as THREE from 'three';
+import { contactFill } from '../../render/characterLook.js';
 import { bodyContact, frontContact } from '../contact.js';
 import { hitKind, hitPalette, PALETTES } from '../palette.js';
 import { coreGlow, impactBurst, sparkSpray, speedLines, groundRing, dustRing, dustPuffs, embers, flare, crackDecal } from './_lib.js';
@@ -24,6 +25,16 @@ function repeatContact(vfx, target) {
   if (last !== undefined && tick >= last && tick - last < 6) return true;
   state.targets.set(target, tick);
   return false;
+}
+
+function metalChips(vfx, q, sw, heavy, gy) {
+  const r=vfx.rng;
+  for (let i=0;i<(heavy ? 5 : 3);i++) {
+    const speed=r.range(heavy ? 5 : 4,heavy ? 11 : 8);
+    vfx.debris.emit({kind:'metal',pos:[q.x,q.y,q.z],
+      vel:[sw.x*speed+r.range(-1,1),sw.y*speed+r.range(.6,2),sw.z*speed+r.range(-.7,.7)],
+      size:r.range(.035,.062),color:i%2 ? '#ff9b28' : '#ffdf92',life:r.range(.12,.24),spin:r.range(-18,18),groundY:gy,bounce:.1});
+  }
 }
 
 const _dir = new THREE.Vector3(), _sw = new THREE.Vector3(), _v = new THREE.Vector3();
@@ -60,10 +71,10 @@ const ELEMENT_FX = {
   fire(vfx, q, pal, { gy, hs, dir, s = 1 }) {
     const scale = 0.65 + s * 0.35;
     // Independently rising soot behind the small premultiplied combustion tongues.
-    if (s >= 1) vfx.fire.emit({ clip: 'smoke', pos: [q.x + dir*.28, q.y + .38, q.z + .10], size: [1.25, 1.7],
-      delay: .065, fadeIn: .10, life: .54, vel: [dir*.30, .82, 0], core: 0, tint: '#9d8d80', alpha: .92, grow: .22, spin: -dir*.24 });
-    vfx.fire.emit({ clip: 'fireBurst', pos: [q.x + dir*.22, q.y + .10, q.z + .025], size: [.88 * scale, 1.05 * scale],
-      life: .255, alpha: .96, core: .7, erosion: 0, grow: .07, radiance: 1.8, mirror: dir, rot: -dir * .12 });
+    if (s >= 1) vfx.fire.emit({ clip: 'smoke', pos: [q.x - dir*.18, q.y + .16, q.z + .10], size: [1.65, 1.8],
+      delay: .075, fadeIn: .065, life: .52, vel: [dir*.24, .65, 0], core: 0, tint: '#b1a69c', alpha: 1.0, grow: .52, spin: -dir*.24 });
+    vfx.fire.emit({ clip: 'fireBurst', pos: [q.x - dir*.30, q.y + .10, q.z + .025], size: [1.28 * scale, 1.30 * scale],
+      life: .355, alpha: 1, core: 2.6, erosion: 0, grow: .07, radiance: 1.8, mirror: dir, rot: -dir * .12 });
     vfx.fire.emit({ clip: 'embers', pos: [q.x, q.y + .3, q.z + .03], size: [1.6 * scale, 1.8 * scale],
       life: 0.5, core: 0.2, alpha: .65, grow: 0.3 });
     vfx.light(q, { color: pal.mid, intensity: 1.5, distance: 1.6, life: 0.1 });
@@ -191,13 +202,17 @@ export default {
     const nearGround = p.y - gy < 2.4;
 
     if (kind === 'light') {
-      // Three frames of contact-centred heat, then a moving fragmented sweep. No hitstop hold.
-      const extent = Math.min(2.08, Math.max(1.85, px * 130)) * r.range(.94, 1.06);
-      vfx.fire.emit({ clip: 'blunt', pos: [q.x, q.y, q.z], size: [extent, extent * r.range(.76,.84)],
-        skew: r.range(-.30,.30), rot: swA + r.range(-.12,.12), life: .115, core: 10, radiance: 1.15, erosion: .04, grow: .10, growY: -.12,
+      // Four authored directional wedge poses with open streaks and travelling metal.
+      const extent = Math.min(4.15, Math.max(3.95, px * 255)) * r.range(.94, 1.06);
+      vfx.fire.emit({ clip: 'slash', pos: [q.x, q.y, q.z], size: [extent, extent * r.range(.78,.82)],
+        skew: r.range(-.30,.30), rot: swA, life: .12, core: 10, radiance: 1.15, erosion: .04, grow: .10, growY: -.12,
         vel: [sw.x*.8, sw.y*.8, sw.z*.8] });
-      sparkSpray(vfx, q, sw, { n: 9, speed: [6, 13], cone: .55, life: [.05, .10], size: [.025, .006],
+      sparkSpray(vfx, q, sw, { n: 9, speed: [6, 13], cone: .55, life: [.09, .18], size: [.025, .006],
         color: ['#ffd976', pal.tail], intensity: 1.1, gravity: 8, floor: gy + .02, stretch: .020 });
+      metalChips(vfx,q,sw,false,gy);
+      contactFill(t?.modelRoot, {x:p.x,y:(t?.pos.y || gy)+(t?.height || 1.8)*.60,z:p.z+.22});
+      const arm=o.attacker?.model?.sockets?.R;
+      if(arm) contactFill(o.attacker.modelRoot,arm.getWorldPosition(new THREE.Vector3()),{radius:.72,strength:1.1,life:.075});
       // A surface-level light reaches the torso and weapon arm; one existing pool slot is reused.
       vfx.light({x:p.x-dir*.27,y:p.y+.16,z:p.z+.42}, { color: '#ffd18a', intensity: 18, distance: 1.65, life: .060, contact: true });
       accent(0.35);
@@ -228,13 +243,17 @@ export default {
     // Real heavy moves carry knockdown; retain their weight-specific contact at +0.
     if (kind === 'heavy' || (kind === 'knockdown' && /^heavy/.test(o.moveId || ''))) {
       // Authored blunt burst and broken painted shock rim, with ground dust.
-      vfx.fire.emit({ clip: 'blunt', pos: [q.x, q.y, q.z], size: [r.range(2.55,2.85), r.range(2.0,2.3)], life: .15,
-        skew: r.range(-.24,.24), core: 10, radiance: 1.15, erosion: .06, grow: .22, growY: -.18, vel: [sw.x*1.4,sw.y*1.4,sw.z*1.4], rot: swA+r.range(-.14,.14) });
+      vfx.fire.emit({ clip: 'blunt', pos: [q.x, q.y, q.z], size: [r.range(3.0,3.25), r.range(2.7,2.9)], life: .15,
+        skew: r.range(-.24,.24), core: 10, radiance: 1.15, erosion: .06, grow: .22, growY: -.18, vel: [sw.x*1.4,sw.y*1.4,sw.z*1.4], rot: swA });
       sparkSpray(vfx, q, sw, { n: 14, speed: [8, 15], cone: 0.7, life: [0.12, 0.3], color: [pal.hot, pal.tail], intensity: 2.088, gravity: 11, floor: gy + 0.02 });
-      groundRing(vfx, gx, gy, gz, { radius: 1.75, color: ['#ffe6a0', '#e57525'], intensity: 1.35, life: .14, thick: [.08, .025], breakup: .35 });
+      metalChips(vfx,q,sw,true,gy);
+      contactFill(t?.modelRoot,{x:p.x,y:(t?.pos.y || gy)+(t?.height || 1.8)*.60,z:p.z+.2},{strength:2.4,radius:1.25,life:.10,heavy:true});
+      const arm=o.attacker?.model?.sockets?.R;
+      if(arm) contactFill(o.attacker.modelRoot,arm.getWorldPosition(new THREE.Vector3()),{radius:.78,strength:1.4,life:.09});
+      groundRing(vfx, gx, gy, gz, { radius: .80, color: ['#a68b69', '#65513d'], intensity: .34, life: .065, thick: [.14, .065], breakup: .90 });
       vfx.shape.emit({ shape: 'glow', mode: 'plane', pos: [gx, gy + .035, gz], size: [3.2, 2.8], life: .065, color: ['#ffc063', '#f47d20'], intensity: 1.5, p0: [2.6, .2] });
       if (nearGround) {
-        dustRing(vfx, gx, gy, gz, { radius: 1.4, alpha: 0.7, life: 0.8 });
+        dustRing(vfx, gx, gy, gz, { radius: .82, alpha: .55, life: .30, n: 6, band: false, size: [.15,.35] });
       }
       embers(vfx, q, { n: 5, dir, color: [pal.hot, pal.tail] });
       vfx.light({x:p.x,y:gy+.65,z:p.z+.18}, { color: '#ffd478', intensity: 6, distance: 2.6, life: .05 });
@@ -246,8 +265,10 @@ export default {
       // The ranged light-string finisher keeps a short blade-direction contact before its floor slam.
       if (o.moveId === 'close_finisher') {
         // Foot contact needs a hot core even when the body is small and the kick floors it.
-        vfx.fire.emit({ clip: 'blunt', pos: [q.x,q.y,q.z], size: [1.25,1.05], life: .10,
-          core: 7, radiance: 1.15, erosion: .06, rot: swA+r.range(-.12,.12), mirror: dir });
+        // Compact compressed shock arc for a boot/pommel, separate from both blade clips.
+        vfx.shape.emit({shape:'ring',pos:[q.x,q.y,q.z],size:[.68,.42],life:.075,rot:swA,
+          color:['#fff4cc','#bd7131'],intensity:1.6,p0:[.32,.12,.85,1],p1:[.82,.035,.85,1],grow:[.7,1.1]});
+        bladeLine(vfx,q,swA,{length:.48,width:.055,color:['#fff9df','#e9a44b'],life:.06,intensity:2.4});
       } else if (o.moveId === 'light_3') {
         vfx.fire.emit({ clip: 'slash', pos: [q.x, q.y, q.z + .025], size: [2.1, 1.5], life: .12,
           rot: swA, vel: [sw.x, sw.y, sw.z], grow: .20, growY: -.12, core: 8, radiance: 1.15, erosion: .08 });

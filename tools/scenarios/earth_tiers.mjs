@@ -5,7 +5,8 @@ export default async api => {
     const K = window.__KCA, g = K.game; K.debug.god(true); K.input.releaseAll();
     for (const h of g.world.query({kind:'hero'})) { g.bots.detach(h); h.fsm.go('idle'); }
     for (const e of g.world.query({team:'enemies'})) { e.brain = null; e.hp = e.maxHp = 1000; }
-    window.__tierHits = [];
+    window.__tierHits = []; window.__fistImpact=null;
+    g.bus.on('magic:earthFistImpact',e=>window.__fistImpact=e);
     g.bus.on('hit', e => { if (e.moveId?.startsWith('magic_t')) window.__tierHits.push({tier:window.__testedTier, target:e.target.id, damage:e.damage}); });
   });
   const evidence = [];
@@ -46,10 +47,11 @@ export default async api => {
       g.world.query({team:'enemies'}).forEach((e,i) => { e.brain=null; e.fsm.go('idle'); e.pos.x=h.pos.x+2+i*1.8; e.pos.z=(i%3-1)*.7; e.pos.y=0; e.vel.set?.(0,0,0); e.invuln=0; });
       K.debug.cast(1,tier);
     }, tier);
-    let peakScore = 0, peakTick = null, peakFrame = null;
+    let peakScore = 0, peakTick = null, peakFrame = null, impactShot=false;
     const frames = [];
     for (let frame=0;frame<150;frame++) {
-      await api.advance(33);
+      if(tier===4 && process.env.EARTH_T4_CLIP==='1') await api.frames(1,33,'fist');
+      else await api.advance(33);
       const snapshot = await api.evalGame(tier => {
         const g = window.__KCA.game;
         let score=0, fistVisible=false;
@@ -65,9 +67,12 @@ export default async api => {
             if(visible) { score+=Math.abs(a[offset+5]) * (tier===4 ? 1 / (1+Math.abs(a[offset+13])) : 1); if(tier===4)fistVisible=true; }
           }
         });
-        return {tick:g.tick,score,fistVisible,trauma:g.cameraRig.trauma,exposure:g.renderer.exposureMul};
+        const impact=window.__fistImpact;
+        if(tier===4 && impact && g.tick>=impact.tick && g.tick<=impact.tick+8) score*=2;
+        return {tick:g.tick,score,fistVisible,trauma:g.cameraRig.trauma,exposure:g.renderer.exposureMul,impact};
       },tier);
       frames.push(snapshot);
+      if(tier===4 && snapshot.impact && !impactShot){impactShot=true;await api.shot('L4_impact');}
       if(snapshot.score > peakScore) {
         peakScore=snapshot.score;peakTick=snapshot.tick;peakFrame=frame;
         await api.shot(`L${tier}_peak`);

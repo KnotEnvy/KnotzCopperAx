@@ -13,7 +13,8 @@ export default {
   weight: 0.85,
   weapon: 'spear',      // procedural fallback; GLB weapon = manifest weapon_whip_spear
   // whip-spear tip y 1.52, rattle butt -0.25 (C1 r4); C2 r1: hair_* = the high ponytail (lighter than the old hood
-  // tail) -> a lively but less floppy swing
+  // tail) -> a lively but less floppy swing. C2 r6 (anim): clip sets anim/clips/enemy_viper*.js; dusk / captain tiers
+  // use their own anim character ids (lower / more upright variants of idle + locomotion; attacks shared).
   anim: { blade: { R: 1.5, pommel: 0.25 }, springs: { hair: 1.4, stiff: 0.7 } },
   proportions: { shoulderW: 0.19, chestR: [0.17, 0.12], waistR: [0.12, 0.1], hipR: [0.16, 0.12], upperArmR: 0.045, foreArmR: 0.038, thighR: 0.07, shinR: 0.052, headR: 0.108 },
   palette: { skin: '#c89a78', hair: '#1c1612', cloth: '#2a4a3a', leather: '#4a3222', boots: '#2e2218', metal: '#a08850', accent: '#b08a3a', eyes: '#1a120c', armor: '#2f5a52' },
@@ -59,9 +60,9 @@ export default {
   tiers: {
     jade: { asset: 'enemy_viper_jade' },
     crimson: { asset: 'enemy_viper_crimson', hp: 46, speed: 3.3, palette: { cloth: '#6a1e22', armor: '#5a2a2a' }, ai: { aggression: 0.8, reaction: 8, dash: 0.35 }, damageMul: 1.15 },
-    dusk: { asset: 'enemy_viper_dusk', hp: 54, speed: 3.4, palette: { cloth: '#2a2438', armor: '#3a2e50' }, ai: { aggression: 0.88, reaction: 7, dash: 0.4, leap: 0.5 }, damageMul: 1.25 },
+    dusk: { asset: 'enemy_viper_dusk', animCharacter: 'viper_dusk', hp: 54, speed: 3.4, palette: { cloth: '#2a2438', armor: '#3a2e50' }, ai: { aggression: 0.88, reaction: 7, dash: 0.4, leap: 0.5 }, damageMul: 1.25 },
     // Wyrm Rider boss look (enemies-art-3): visual only -- the boss agent sets its own stats.
-    captain: { asset: 'enemy_viper_captain' },
+    captain: { asset: 'enemy_viper_captain', animCharacter: 'viper_captain' },
   },
   score: { hit: 15, ko: 300 },
 };

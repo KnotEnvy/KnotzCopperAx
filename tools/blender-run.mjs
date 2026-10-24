@@ -41,7 +41,7 @@ if (!blenderArgs.length) { console.error('usage: node tools/blender-run.mjs [--l
 const release = await acquire('blender', {
   slots: SLOTS,
   info: { owner: opt.owner || process.env.KCA_OWNER || '', what: opt.what || blenderArgs.join(' ').slice(0, 120) },
-  pollMs: 5000,
+  pollMs: Math.max(100, Number(opt['poll-ms']) || 5000),
   // Also wait while the machine is already at the cap (unmanaged Blenders count too).
   extraBusy: async () => runningBlenders().length >= SLOTS,
 });

@@ -28,6 +28,14 @@ anim/retarget.js for the hero weapons: the lit colour of metal texels keeps the 
 dark-copper shadow floor), so the bake can go back to HIGH metalness / low-mid roughness on the cheeks (real specular
 response), the steel edge band is wider (~2.6 cm), brighter and glossier (the "bright pinkish-orange bit edge"), and
 the haft wrap / wood are lifted two values so the haft separates from the ground (Muse: "haft lost").
+C2 r6 (board r5 6.92: "uniform pale salmon head with a near-white edge band and pale teal runes: painted ceramic, no dark
+body tones, no highlight in any of 12 frames"): VALUE RANGE. Darker, more saturated mid-copper body (the painted specular
+band and most of the bright-copper lift are gone: real highlights come from the lights now), DARK OXIDISED RECESSES: an
+'oxide' paint halo around every rune / knot groove + a stronger cavity darkening in the bake post, lower roughness on the
+cheeks (0.20-0.30) so the key / braziers print a hot streak that travels as the head turns, the edge band narrowed from
+2.6 cm to ~1.3 cm and made a glossy polished pale-copper bevel (not a wide warm-white border), the rune teal deeper and its
+glow lower so it no longer washes the head pale. Engine side: anim/retarget.js gives this material a lower hue-lock floor,
+a contrast term and a reduced sky reflection (characterLook.js kMetalTint.w / kMetalEnv).
 Run: blender -b --factory-startup -P blender/build_weapon_copper_ax.py -- [--fast]
 Outputs public/assets/models/weapon_copperax.glb (engine asset id 'weapon_copperax', src/assets/manifest.js) and
 public/assets/textures/gorrim_copperax_*.png (albedo, orm, normal, emissive).
@@ -109,7 +117,7 @@ def head_sculpt():
         reg, c = bit_prim(sy)
         S.add(Bounded(reg, lo_all, hi_all), 0.004, mat="copper")
         # bright hammered steel edge band (forge-welded onto the copper), ~3 cm wide
-        inner = Ellipsoid(c + V(0, -sy * 0.004, 0), V(0.09, 0.225 * HY - 0.026, 0.325 * HZ - 0.027))   # C2 r5: ~2.6 cm band (r2: 1.8)
+        inner = Ellipsoid(c + V(0, -sy * 0.004, 0), V(0.09, 0.225 * HY - 0.013, 0.325 * HZ - 0.014))   # C2 r6: ~1.3 cm polished bevel (r5: 2.6 cm border)
         band = Diff(Offset(reg, 0.0005), inner, k=0.002)
         S.add(Bounded(band, lo_all, hi_all), 0.0006, mat="steel")
         for sx in (1, -1):
@@ -123,14 +131,17 @@ def head_sculpt():
                 cc = kc + ey * (sy * math.cos(a) * 0.023) + V(0, 0, math.sin(a) * 0.023)     # C2 r4: knot 1.2x with the head
                 S.sub(Torus(cc - n * 0.0004, 0.038, 0.0034, M), 0.0008)
                 S.paint(Torus(cc, 0.038, 0.0042, M), "rune", soft=0.001)
+                S.paint(Torus(cc, 0.038, 0.0095, M), "oxide", soft=0.005)     # C2 r6: dark oxidised halo round the groove
             S.sub(Torus(kc - n * 0.0004, 0.066, 0.0034, M), 0.0008)
             S.paint(Torus(kc, 0.066, 0.0042, M), "rune", soft=0.001)
+            S.paint(Torus(kc, 0.066, 0.0095, M), "oxide", soft=0.005)
             # two short knot tails from the ring toward the beard tips
             for sz in (1, -1):
                 pa = V(sx * (t_face(0.165 * HY) + 0.0004), sy * 0.165 * HY, HEAD_Z + sz * 0.070)
                 pb = V(sx * (t_face(0.215 * HY) + 0.0004), sy * 0.215 * HY, HEAD_Z + sz * 0.162)
                 S.sub(Capsule(pa, pb, 0.0030), 0.0007)
                 S.paint(Capsule(pa, pb, 0.0042), "rune", soft=0.001)
+                S.paint(Capsule(pa, pb, 0.0090), "oxide", soft=0.005)
             # ---- rune column near the edge band (angular glyphs), engraved + rune
             segs = weapon.rune_strokes(seed=21 if sy > 0 else 34, n=4, s0=0.1, s1=0.64, cell_u=0.2)
             for (s_a, u_a), (s_b, u_b) in segs:
@@ -141,6 +152,7 @@ def head_sculpt():
                     pa.append(V(sx * (t_face(abs(yy)) + 0.0004), yy, zz))
                 S.sub(Capsule(pa[0], pa[1], 0.0030), 0.0007)
                 S.paint(Capsule(pa[0], pa[1], 0.0042), "rune", soft=0.001)
+                S.paint(Capsule(pa[0], pa[1], 0.0085), "oxide", soft=0.005)
             # ---- triquetra knot boss near the eye (raised brass rings on a copper dome)
             bc = V(sx * (t_face(0.078 * HY) - 0.001), sy * 0.078 * HY, HEAD_Z)
             Mb = _frame((0, 1, 0), (0, 0, 1), (sx, 0, 0))
@@ -214,11 +226,18 @@ def p_copper(c, pal):
     # painted specular band at 2/3 of the reach, so the head reads as curved, polished metal instead of a flat orange card.
     ay = np.abs(c.P[:, 1])
     grad = shaders.smooth01(ay, 0.06, BIT_REACH * 0.9)
-    rgb = shaders.mix(rgb, pal["copper_deep"], 0.66 * (1.0 - grad))
-    rgb = shaders.mix(rgb, pal["copper_hi"], 0.40 * grad)
+    rgb = shaders.mix(rgb, pal["copper_deep"], 0.70 * (1.0 - grad))
+    rgb = shaders.mix(rgb, pal["copper_hi"], 0.22 * grad)
+    # C2 r6: the r4/r5 PAINTED specular band (a fixed pale stripe at 2/3 reach) read as a uniform salmon wash in every frame
+    # -> a faint trace only; the real streak comes from the lights on a glossier cheek (rough 0.20-0.30 below)
     spec = np.exp(-((ay - BIT_REACH * 0.66) / (BIT_REACH * 0.11)) ** 2)
-    rgb = shaders.mix(rgb, pal["copper_spec"], 0.5 * spec)
+    rgb = shaders.mix(rgb, pal["copper_spec"], 0.12 * spec)
     rune = np.clip(c.paint("rune") * 1.4, 0, 1)
+    # C2 r6: DARK OXIDISED RECESSES -- an 'oxide' halo painted round every rune / knot groove (head_sculpt) plus the
+    # cavity term: dark brown-red tarnish, rougher, slightly less metallic, so the knotwork reads as a dark pattern in
+    # a polished field (ref hero_weapon_materials.png: darker recesses, strong value range) instead of pale lines
+    oxide = np.clip(c.paint("oxide") * 1.2, 0, 1) * (1.0 - rune)
+    oxide = np.clip(oxide + 0.6 * shaders.smooth01(c.cav, 0.1, 0.45), 0, 1) * (1.0 - rune)
     # light flats / dark bevels: the cheek faces +-X; beard curves, the eye block sides and rims face elsewhere
     nx = np.abs(c.N[:, 0])
     side = 1.0 - shaders.smooth01(nx, 0.55, 0.85)
@@ -228,23 +247,27 @@ def p_copper(c, pal):
     pat = np.clip(0.9 * shaders.smooth01(c.cav, 0.12, 0.5) + 0.08 * shaders.smooth01(n1, 0.6, 0.9), 0, 1)
     pat *= pal.get("copper_patina_amt", 0.4)
     rgb = shaders.mix(rgb, pal["copper_patina"], pat)
+    rgb = shaders.mix(rgb, pal["copper_oxide"], 0.8 * oxide)
     rgb = shaders.mix(rgb, pal["rune"], rune)
-    rgb = shaders.mix(rgb, pal["copper_spec"], 0.75 * c.ridge * (1 - pat) * (1 - rune) * (1 - side))
+    rgb = shaders.mix(rgb, pal["copper_spec"], 0.6 * c.ridge * (1 - pat) * (1 - rune) * (1 - side) * (1 - oxide))
     # C2 r5: metal 0.78-0.9 on the cheeks (r2-r4 kept it at 0.5-0.7 because the mirror cheeks reflected the purple dusk
     # sky; the engine's hue lock now keeps those reflections copper), rough 0.30-0.42 so the key prints a real highlight
-    metal = (0.78 + 0.12 * grad) * (1 - 0.9 * pat) * (1 - 0.95 * rune)
-    rough = 0.42 - 0.12 * grad + 0.06 * n1 - 0.10 * c.ridge - 0.10 * spec + 0.4 * pat + 0.12 * side + 0.3 * rune
+    # C2 r6: glossier cheeks (0.20-0.30; r5 0.30-0.42 blurred the key into a wash), tarnish rougher
+    metal = (0.80 + 0.12 * grad) * (1 - 0.9 * pat) * (1 - 0.95 * rune) * (1 - 0.15 * oxide)
+    rough = 0.30 - 0.10 * grad + 0.05 * n1 - 0.08 * c.ridge + 0.4 * pat + 0.12 * side + 0.3 * rune + 0.28 * oxide
     emit = rune
-    return shaders.out(c.n, rgb, np.clip(rough, 0.16, 0.9), np.clip(metal, 0, 1), emit)
+    return shaders.out(c.n, rgb, np.clip(rough, 0.14, 0.9), np.clip(metal, 0, 1), emit)
 
 
 def p_steel(c, pal):
     # C2 r5: the forge-welded edge band is the "bright pinkish-orange bit edge" -- near-white warm albedo, glossy, metallic
+    # C2 r6: a NARROW polished pale-copper bevel (metal 0.92, rough ~0.14): it mirrors the lights as a sharp hot line
+    # instead of printing a wide warm-white border at every angle
     n1 = c.noise(40.0, 2, 93)
-    rgb = np.tile(pal["steel"], (c.n, 1)) * (1.0 + 0.05 * n1)[:, None]
-    rgb = shaders.mix(rgb, shaders.srgb(255, 250, 242), 0.6 * c.ridge)
-    rgb = shaders.mix(rgb, rgb * 0.6, 0.5 * c.cav)
-    return shaders.out(c.n, rgb, np.clip(0.24 + 0.06 * n1, 0.12, 0.5), 0.7)
+    rgb = np.tile(pal["steel"], (c.n, 1)) * (1.0 + 0.04 * n1)[:, None]
+    rgb = shaders.mix(rgb, shaders.srgb(255, 236, 222), 0.5 * c.ridge)
+    rgb = shaders.mix(rgb, rgb * 0.55, 0.6 * c.cav)
+    return shaders.out(c.n, rgb, np.clip(0.14 + 0.05 * n1, 0.10, 0.4), 0.92)
 
 
 def p_wood(c, pal):
@@ -263,13 +286,14 @@ def p_brass(c, pal):
 
 PAINTERS = {"copper": p_copper, "steel": p_steel, "wood": p_wood, "brass": p_brass}
 KINDS = {"copper": "bronze", "steel": "iron", "wood": "leather", "brass": "bronze"}
-PAL = dict(copper=shaders.srgb(212, 96, 38), copper_hi=shaders.srgb(255, 164, 86), copper_spec=shaders.srgb(255, 212, 180),   # C2 r5: pinkish specular
-           copper_deep=shaders.srgb(118, 44, 20), copper_dark=shaders.srgb(92, 34, 18),          # C2 r4: value range
-           copper_patina=shaders.srgb(40, 110, 92), copper_patina_amt=0.34, rune=shaders.srgb(36, 176, 150),
-           steel=shaders.srgb(250, 232, 216), wood=shaders.srgb(104, 66, 40),                     # C2 r5: hot warm edge band; lighter haft
+PAL = dict(copper=shaders.srgb(182, 74, 26), copper_hi=shaders.srgb(238, 132, 60), copper_spec=shaders.srgb(255, 206, 172),   # C2 r6: darker, more saturated mid copper
+           copper_deep=shaders.srgb(98, 34, 14), copper_dark=shaders.srgb(80, 28, 14),           # C2 r4: value range (r6 a step darker)
+           copper_oxide=shaders.srgb(54, 20, 11),                                                 # C2 r6: dark oxidised recesses
+           copper_patina=shaders.srgb(40, 110, 92), copper_patina_amt=0.34, rune=shaders.srgb(22, 132, 112),   # C2 r6: deeper teal
+           steel=shaders.srgb(246, 214, 192), wood=shaders.srgb(104, 66, 40),                     # C2 r6: polished pale-copper bevel; lighter haft
            brass=shaders.srgb(236, 190, 98), brass_patina=shaders.srgb(96, 130, 108), brass_patina_amt=0.22,
            leather_dark=shaders.srgb(112, 74, 50), leather_dark_worn=shaders.srgb(176, 128, 90))   # C2 r5: lifted wrap (Muse: haft lost against the ground)
-GLOW = np.array([0.16, 0.78, 0.64])    # teal rune glow (emissive map); fast1 at 1.0x1.6 was neon -> subtle
+GLOW = np.array([0.10, 0.52, 0.42])    # teal rune glow (emissive map); C2 r6: lower (the pale teal washed the head high-key)
 
 
 def build(args):
@@ -298,7 +322,7 @@ def build(args):
     cov = alb[..., 3] > 0.5
     ao_s, ao_l = np.clip(maps["ao"][..., 0], 0, 1), np.clip(maps["ao"][..., 1], 0, 1)
     occl = np.clip(1.0 - 0.7 * (1 - ao_s) - 0.35 * (1 - ao_l), 0, 1)[..., None]
-    tint = np.array([0.5, 0.36, 0.3])
+    tint = np.array([0.30, 0.20, 0.16])   # C2 r6: deeper cavity darkening (r5 0.5/0.36/0.3) -- dark recesses round the knotwork
     rgb = alb[..., :3] * (tint + (1 - tint) * occl)
     prm = maps["prm"]
     orm = np.stack([np.clip(0.4 + 0.6 * ao_l * ao_s, 0, 1), np.clip(prm[..., 0], 0.05, 1), np.clip(prm[..., 1], 0, 1)], -1)

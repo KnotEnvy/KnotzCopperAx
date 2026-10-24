@@ -72,7 +72,7 @@ export default {
       rock: villageKit.material,
     };
     await preloadFireLibrary();
-    const villageFire = new FirePool({ capacity: 96, name: 's1AuthoredFire' });
+    const villageFire = new FirePool({ capacity: 128, name: 's1AuthoredFire' });
     group.add(villageFire.mesh);
     const fx = createFireKit({ quality: q });
     // Centre-anchored flipbooks: keep the painted flame roots on the Blender rim.
@@ -98,6 +98,11 @@ export default {
       for (const s of r.smoke) villageFire.emit({ clip: 'smoke', pos: [s.p.x, s.p.y + 2.1, s.p.z],
         size: [2.0, 5.0], life: 4.5, loop: true, phase: h.x*.13, core: 0, alpha: .68,
         tint: '#8c8189', rot: -.09, soft: .3, floor: s.p.y-.3 });
+      // A separate low-density wisp lives behind each opening, not only above it.
+      // All puffs remain in the shared fire draw and occlude against real rafters.
+      for (const s of r.smoke) villageFire.emit({clip:'smoke',pos:[s.p.x,s.p.y-.12,s.p.z-.65],
+        size:[1.65,1.6],life:5.3,loop:true,phase:h.seed*.137,core:0,alpha:.22,
+        tint:'#a38c70',rot:.12,soft:.12,floor:s.p.y-1.0});
       for (const g of r.glows) fx.glow(g.p.toArray(), { size: g.s, color: g.c, intensity: g.I });
       for (const s of r.sparks) fx.sparks(s.p.toArray(), { count: s.rate, radius: 1.6, rise: 2.6 });
       // Broad, faint light-on-air scatter in front of the hut, behind all actors.
@@ -147,10 +152,10 @@ export default {
       addRock(x,z,.045+rng.next()*.11,{sy:.45+rng.next()*.7});
     }
     // Sparse chips on screen 2/3 packed-earth margins; no tall lane obstacles.
-    for (let i=0; i<95; i++) {
-      const x=18+rng.next()*45, z=(rng.next()-.5)*4.7;
-      if (Math.abs(z)<.6 || rng.next()>.62) continue;
-      addRock(x,z,.025+rng.next()*.055,{sy:.35+rng.next()*.55});
+    for (let i=0; i<210; i++) {
+      const x=-8+rng.next()*75, z=(rng.next()-.5)*4.7;
+      if (Math.abs(z)<.35 || rng.next()>.72) continue;
+      addRock(x,z,.035+rng.next()*.065,{sy:.35+rng.next()*.55});
     }
     // Wind-caught rubble islands on the later lane margins: clusters with a
     // size hierarchy, different minerals and burial, leaving the centre open.
@@ -187,7 +192,7 @@ export default {
     // Short burnt stalks need less world-space wind: the full bend pushes their
     // tips below the terrain, leaving jagged strips where the ground clips them.
     const fgDensity = (x,z) => groundZones(x,z).clump;
-    group.add(createGrass(rng, { x0: -34, x1: 96, z0: 2.9, z1: 7.5, density: 20, densityFn: fgDensity, y: terrainH, quality: q, height: [0.22, 0.72], width: 0.052, blades: 5, distinctForms: true, wind: 0.10, receiveShadow: false,
+    group.add(createGrass(rng, { x0: -34, x1: 96, z0: 2.9, z1: 7.5, density: 30, densityFn: fgDensity, y: terrainH, quality: q, height: [0.22, 0.72], width: 0.067, blades: 6, distinctForms: true, wind: 0.10, receiveShadow: false,
       base: '#18191d', tip: '#8d8870', dry: '#9c8965', tints: ['#ffffff', '#d3ccae', '#a5aaa3', '#bd9673', '#717c75'] }));
     group.add(createGrass(rng, { x0: -60, x1: 130, z0: -44, z1: -17, density: 0.9, chunk: 32, densityFn: (x, z) => (Math.abs(z - PALISADE_Z(x)) < 1 ? 0 : 0.9), y: terrainH, quality: q, height: [0.6, 1.2], blades: 7, width: 0.075, receiveShadow: false,
       base: '#2a261c', tip: '#8a7644', dry: '#a08a5a' }));

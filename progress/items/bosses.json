@@ -2,8 +2,8 @@
   "id": "bosses",
   "title": "Bosses: Brute Brothers → Morvane Deathcoil",
   "wave": "B",
-  "status": "critic",
-  "iter": 12,
+  "status": "building",
+  "iter": 13,
   "score": 7.17,
   "verdict": "FAIL",
   "gap": "Board C2 r12 (Sol 7.42 / Fable 7.17 / Muse 6.67; 6.75 -> 7.17): Cinderwyrm rebuild, tower shield, Morvane reveal credited. Varkhul reads as a slim elite knight (~1.3x Gorrim, flat disc helm, slab cape, flail behind body) - ref varkhul.png not followed; s4 name card only 8 ticks + reveal pop; Morvane witchfire small glint; captain no entrance beat; s3 eagle head dwarfs the Wyrm Rider; cape hems straight-cut; s1 lower-third covers 27-30% of the boss",
@@ -136,5 +136,5 @@
     }
   ],
   "created": "2026-09-26T15:13:12.732Z",
-  "updated": "2026-10-23T12:58:13.551Z"
+  "updated": "2026-10-23T13:01:00.130Z"
 }

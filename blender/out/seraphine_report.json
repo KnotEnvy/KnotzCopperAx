@@ -1,27 +1,28 @@
 {
   "asset": "hero_seraphine",
   "device": "CUDA",
-  "fast": false,
-  "res": 2048,
+  "fast": true,
+  "res": 1024,
   "parts": {
-    "body_lo": 18462,
+    "body_lo": 18438,
     "hand_lo_L": 1150,
     "hand_lo_R": 1150,
     "kilt_lo": 2966,
-    "hair_lo": 6088
+    "hair_lo": 3494,
+    "hair_cards": 2792
   },
   "head_source": "Blender Human Base Meshes v1.4.1 (CC0) female realistic head, fitted (seraphine_basemesh.py)",
   "head_grid_mm": 0.8,
-  "islands_dropped": 26,
+  "islands_dropped": 23,
   "geom_qa": {
     "body_lo": {
-      "components": 2,
-      "smallest_component_verts": 25,
+      "components": 1,
+      "smallest_component_verts": 9207,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
-      "degenerate_faces": 8,
-      "signed_volume_m3": 0.10094,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.10102,
       "validate_repaired": false
     },
     "hand_lo_L": {
@@ -55,8 +56,8 @@
       "validate_repaired": false
     },
     "hair_lo": {
-      "components": 3,
-      "smallest_component_verts": 62,
+      "components": 1,
+      "smallest_component_verts": 1741,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
@@ -66,32 +67,37 @@
     },
     "body_hi": {
       "components": 1,
-      "smallest_component_verts": 773612,
-      "boundary_edges": 372,
+      "smallest_component_verts": 210911,
+      "boundary_edges": 146,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
-      "degenerate_faces": 20,
-      "signed_volume_m3": 0.09393,
+      "degenerate_faces": 6,
+      "signed_volume_m3": 0.09353,
       "validate_repaired": false
     }
   },
-  "tris_total": 29816,
-  "uv_refolded": 3832,
-  "uv_fill": 0.41194206193995603,
-  "uv_overlap_after_pack": 334,
+  "tris_total": 29990,
+  "uv_refolded": 3980,
+  "uv_fill": 0.34531032174409376,
+  "uv_overlap_after_pack": 359,
   "textures": {
     "albedo": [
-      2048,
-      2048
+      1024,
+      1024
     ],
     "orm": [
-      2048,
-      2048
+      1024,
+      1024
     ],
     "normal": [
-      2048,
-      2048
+      1024,
+      1024
     ]
+  },
+  "hair_cards": {
+    "tris": 2792,
+    "cards": 97,
+    "verts": 2385
   },
   "stretch_qa": {
     "arms_down": {
@@ -102,11 +108,12 @@
     },
     "reach": {
       "bad": 0,
-      "soft": 2,
+      "soft": 6,
       "where": null,
       "pairs": {
-        "chest <-> clavicle_R": 1,
-        "chest <-> clavicle_L": 1
+        "chest <-> clavicle_R": 3,
+        "chest <-> clavicle_L": 2,
+        "chest <-> chest": 1
       }
     },
     "overhead": {
@@ -114,19 +121,20 @@
       "soft": 1,
       "where": null,
       "pairs": {
-        "chest <-> clavicle_L": 1
+        "chest <-> clavicle_R": 1
       }
     },
     "kick": {
       "bad": 0,
-      "soft": 18,
+      "soft": 20,
       "where": null,
       "pairs": {
-        "hips <-> thigh_L": 7,
-        "thigh_L <-> thigh_L": 3,
+        "hips <-> thigh_L": 6,
+        "thigh_L <-> thigh_L": 5,
         "kilt_B_3 <-> thigh_R": 3,
         "kilt_B_3 <-> thigh_L": 3,
-        "kilt_F_3 <-> thigh_R": 2
+        "kilt_F_3 <-> thigh_R": 2,
+        "hips <-> hips": 1
       }
     },
     "crouch": {
@@ -134,9 +142,10 @@
       "soft": 13,
       "where": null,
       "pairs": {
-        "hips <-> thigh_L": 8,
-        "hips <-> thigh_R": 3,
-        "thigh_L <-> thigh_L": 2
+        "hips <-> thigh_R": 4,
+        "thigh_L <-> thigh_L": 4,
+        "hips <-> thigh_L": 4,
+        "thigh_R <-> thigh_R": 1
       }
     },
     "twist": {
@@ -156,7 +165,28 @@
       }
     }
   },
+  "hair_card_material": {
+    "alphaCutoff": 0.4,
+    "alphaMode": "MASK",
+    "doubleSided": true,
+    "name": "M_hero_seraphine_hair",
+    "normalTexture": {
+      "index": 0,
+      "scale": 0.800000011920929
+    },
+    "occlusionTexture": {
+      "index": 1
+    },
+    "pbrMetallicRoughness": {
+      "baseColorTexture": {
+        "index": 2
+      },
+      "metallicRoughnessTexture": {
+        "index": 1
+      }
+    }
+  },
   "glb": "/home/knotz2/code/KnotzCopperAx/public/assets/models/hero_seraphine.glb",
-  "glb_mb": 3.865992,
-  "seconds": 367.50642108917236
+  "glb_mb": 2.913716,
+  "seconds": 172.94170093536377
 }

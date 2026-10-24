@@ -4,12 +4,13 @@ import * as THREE from 'three';
 let surface;
 let authoredSurface;
 export async function preloadStoneSurface() {
-  if (!authoredSurface) authoredSurface = new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL || '/'}assets/textures/magic_earth_basalt.png`).then(map => {
-    map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping;
-    map.anisotropy = 4;
-    const bump = map.clone(); bump.colorSpace = THREE.NoColorSpace; bump.needsUpdate = true;
-    const tex = stoneSurface(); tex.map.image = map.image; tex.map.needsUpdate = true;
-    tex.bump.image = bump.image; tex.bump.needsUpdate = true;
+  if (!authoredSurface) authoredSurface = Promise.all(['magic_earth_basalt.png','magic_earth_normal.png','magic_earth_ao.png'].map(name =>
+    new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL || '/'}assets/textures/${name}`))).then(([map,normal,ao]) => {
+    map.colorSpace = THREE.SRGBColorSpace;
+    const tex=stoneSurface();
+    for (const [key,src] of [['map',map],['normal',normal],['ao',ao]]) {
+      tex[key].image=src.image;tex[key].flipY=false;tex[key].anisotropy=4;tex[key].needsUpdate=true;
+    }
   });
   return authoredSurface;
 }
@@ -33,12 +34,19 @@ export function stoneSurface() {
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
   // A separate linear bump texture uses the same pixels (albedo remains sRGB).
   const bump = new THREE.CanvasTexture(canvas); bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
-  return (surface = { map, bump });
+  const neutral = (rgba) => {
+    const c=document.createElement('canvas');c.width=c.height=1;
+    const g=c.getContext('2d');g.putImageData(new ImageData(new Uint8ClampedArray(rgba),1,1),0,0);
+    const t=new THREE.CanvasTexture(c);t.channel=0;return t;
+  };
+  return (surface = { map, bump, normal: neutral([128,128,255,255]), ao: neutral([255,255,255,255]) });
 }
 
 export function stoneMaterial(color, glow, veins, protect, basalt = false) {
   const tex = stoneSurface();
-  const mat = new THREE.MeshStandardMaterial({ color, map: tex.map, bumpMap: tex.bump, bumpScale: basalt ? .025 : .055,
+  const mat = new THREE.MeshStandardMaterial({ color, map: tex.map, bumpMap: basalt ? null : tex.bump, bumpScale: .055,
+    normalMap: basalt ? tex.normal : null, normalScale: new THREE.Vector2(.85,.85),
+    aoMap: basalt ? tex.ao : null, aoMapIntensity: .85,
     roughness: basalt ? 1 : .91, metalness: 0, flatShading: true, vertexColors: basalt,
     emissive: new THREE.Color(glow), emissiveMap: basalt ? null : veins, emissiveIntensity: 0,
     transparent: false, depthWrite: true });
@@ -78,11 +86,11 @@ export function stoneMaterial(color, glow, veins, protect, basalt = false) {
         float mineral = clamp(texture2D(map, vMapUv).r * 1.8, .35, 1.);
         float facet = .58 + .42 * max(0., dot(normalize(normal), normalize(vec3(-.4,.7,1.))));
         vec3 magma = mix(vec3(.055,.001,.0001), vec3(2.2,.055,.001), smoothstep(.14,.48,heat));
-        magma = mix(magma, vec3(24.,9.,1.6), smoothstep(.44,.80,heat));
-        magma = mix(magma, vec3(38.,25.,10.), smoothstep(.72,.98,heat));
+        magma = mix(magma, vec3(24.,9.,1.6), smoothstep(.37,.72,heat));
+        magma = mix(magma, vec3(38.,25.,10.), smoothstep(.67,.91,heat));
         totalEmissiveRadiance = magma * heat * uStoneGain * mineral * facet;
-        totalEmissiveRadiance += vec3(1.8,.32,.035) * pow(vStoneBounce,1.35) * vStoneEnergy * mineral;
-        totalEmissiveRadiance += diffuseColor.rgb * .06;
+        totalEmissiveRadiance += vec3(.32,.075,.009) * pow(vStoneBounce,1.35) * vStoneEnergy * mineral * uStoneGain;
+        totalEmissiveRadiance += diffuseColor.rgb * .22;
       `);
     }
     if (basalt) shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -95,7 +103,7 @@ export function stoneMaterial(color, glow, veins, protect, basalt = false) {
     `);
 
   };
-  mat.customProgramCacheKey = () => `earth_stone_c2_r11_${protect ? 'protected' : 'solid'}_${basalt ? 'basalt' : 'rock'}`;
+  mat.customProgramCacheKey = () => `earth_stone_c2_r12_${protect ? 'protected' : 'solid'}_${basalt ? 'basalt' : 'rock'}`;
   return mat;
 }
 

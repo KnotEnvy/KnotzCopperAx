@@ -41,31 +41,43 @@ export default async (api) => {
       const heroes = g.world.query({ kind: 'hero' }).filter((h) => !h.removed).map((h) => { const bx = box(h); return { id: h.heroId || h.typeId, box: bx, cut: bx[0] < 0 || bx[2] > W || bx[1] < 0 || bx[3] > H }; });
       let card = null;
       const el = document.querySelector('.kca-boss');
-      if (el) { const band = el.querySelector('.band'); const r = (band || el).getBoundingClientRect(); const cv = (g.renderer.webgl && g.renderer.webgl.domElement) || document.querySelector("canvas"); const cr = cv.getBoundingClientRect(); const sx = W / cr.width, sy = H / cr.height; card = { op: +Number(getComputedStyle(el).opacity).toFixed(2), r: [(r.left - cr.left) * sx, (r.top - cr.top) * sy, (r.right - cr.left) * sx, (r.bottom - cr.top) * sy].map(Math.round) }; }
-      let cover = null;
+      if (el) { const band = el.querySelector('.band'); const r = (band || el).getBoundingClientRect(); const cv = (g.renderer.webgl && g.renderer.webgl.domElement) || document.querySelector("canvas"); const cr = cv.getBoundingClientRect(); const sx = W / cr.width, sy = H / cr.height; const rise = Math.max(0, r.height - ((band || el).offsetHeight || 0)) * sy; card = { rise: Math.round(rise), bh: Math.round(((band || el).offsetHeight || 0) * sy), op: +Number(getComputedStyle(el).opacity).toFixed(2), r: [(r.left - cr.left) * sx, (r.top - cr.top) * sy, (r.right - cr.left) * sx, (r.bottom - cr.top) * sy].map(Math.round) }; }
+      let cover = null, coverBand = null;
       if (card && card.op > 0.2 && bosses.length) {
         let ov = 0, ar = 0;
         for (const b of bosses) { if (!b.vis) continue; const [a0, b0, a1, b1] = b.box; ar += (a1 - a0) * (b1 - b0); const ix = Math.max(0, Math.min(a1, card.r[2]) - Math.max(a0, card.r[0])), iy = Math.max(0, Math.min(b1, card.r[3]) - Math.max(b0, card.r[1])); ov += ix * iy; }
         cover = ar ? +(ov / ar).toFixed(3) : null;
+        // C2 r13: TRUE band cover — the band is a skewed strip (top edge climbs to the right by `rise` px over its width),
+        // so integrate the box columns below the strip's top edge and above its bottom edge (the bbox above over-counts)
+        let ovT = 0;
+        for (const b of bosses) { if (!b.vis) continue; const [a0, b0, a1, b1] = b.box; const n = 24;
+          for (let i = 0; i < n; i++) { const x = a0 + (a1 - a0) * (i + 0.5) / n; const u = Math.max(0, Math.min(1, (card.r[2] - x) / Math.max(1, card.r[2] - card.r[0])));
+            const t0 = card.r[1] + card.rise * u, t1 = t0 + card.bh; ovT += Math.max(0, Math.min(b1, t1) - Math.max(b0, t0)) * (a1 - a0) / n; } }
+        coverBand = ar ? +(ovT / ar).toFixed(3) : null;
       }
       const c = g.camera.position;
-      P.push({ t: g.tick, cam: [+c.x.toFixed(2), +c.y.toFixed(2), +c.z.toFixed(2)], bosses, heroes, card, cover });
+      P.push({ t: g.tick, cam: [+c.x.toFixed(2), +c.y.toFixed(2), +c.z.toFixed(2)], bosses, heroes, card, cover, coverBand });
     } });
   });
   await api.frames(Math.round(MS / STEP), STEP, 'clip');
   const P = await api.evalGame(() => window.__INTRO);
   fs.writeFileSync(path.join(api.outDir, 'intro_probe.json'), JSON.stringify(P));
   // summary: card coverage, hero cuts, max camera step per tick, yaw while the card is up
-  const s = { ticks: P.length, coverMax: 0, coverMean: 0, cardTicks: 0, heroCutTicks: 0, heroCutWhileCard: 0, camStepMax: 0, camStepAt: null, yawCard: [] };
-  let cs = 0;
+  const s = { ticks: P.length, coverMax: 0, coverMean: 0, bandCoverMax: 0, bandCoverMean: 0, cardFullTicks: 0, cardFirstTick: null, cardTicks: 0, heroCutTicks: 0, heroCutWhileCard: 0, camStepMax: 0, camStepAt: null, yawCard: [] };
+  let cs = 0, cb = 0;
   for (let i = 0; i < P.length; i++) {
     const p = P[i];
+    if (p.card && p.card.op >= 0.95) s.cardFullTicks++;
+    if (p.cover !== null && s.cardFirstTick === null) s.cardFirstTick = i;
+    if (p.coverBand !== null && p.coverBand !== undefined) { cb += p.coverBand; s.bandCoverMax = Math.max(s.bandCoverMax, p.coverBand); }
     if (p.cover !== null) { s.cardTicks++; cs += p.cover; s.coverMax = Math.max(s.coverMax, p.cover); if (p.bosses[0]) s.yawCard.push(p.bosses[0].yaw); }
     const cut = p.heroes.some((h) => h.cut);
     if (cut) { s.heroCutTicks++; if (p.cover !== null) s.heroCutWhileCard++; }
     if (i) { const a = P[i - 1].cam, b = p.cam; const d = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (d > s.camStepMax) { s.camStepMax = +d.toFixed(3); s.camStepAt = p.t; } }
   }
   s.coverMean = s.cardTicks ? +(cs / s.cardTicks).toFixed(3) : 0;
+  s.bandCoverMean = s.cardTicks ? +(cb / s.cardTicks).toFixed(3) : 0;
+  // cardTicks / cardFullTicks = sim ticks (60 Hz) with the card up / at full opacity; cardFirstTick = ticks from spawn
   const yc = s.yawCard; s.yawCard = yc.length ? { min: Math.min(...yc), max: Math.max(...yc), first: yc[0] } : null;
   fs.writeFileSync(path.join(api.outDir, 'intro_summary.json'), JSON.stringify(s, null, 1));
   api.log('intro summary ' + JSON.stringify(s));

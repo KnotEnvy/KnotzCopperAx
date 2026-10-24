@@ -389,7 +389,7 @@ const CSS = `${FONT_FACES}
 
 /* ---------- ranking (YOUR STRENGTH) */
 .kca-rank { background: radial-gradient(ellipse at 50% 40%, #3a2112, #130a05 85%); display: grid; place-items: center; grid-template-rows: 100%; grid-template-columns: 100%; } /* r6: explicit 100% track — a sheet taller than the viewport used to grow the auto track downward, so the --fit scale (about the centre) pushed the PERFECT! seal off-screen at 720p */
-.kca-rank .sheet { position: relative; width: 1180px; padding: 34px 50px 30px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 72px; transform: scale(var(--fit, 1)); }
+.kca-rank .sheet { position: relative; width: 1180px; padding: 34px 50px 30px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px 72px; transform: scale(var(--fit, 1)); }
 .kca-rank h2 { margin: 0 0 10px; text-align: center; } .kca-rank h2 .forge { height: 40px; }
 .kca-rank table { width: 100%; border-collapse: collapse; font-size: 16.5px; letter-spacing: .1em; color: #3a1e08; }
 .kca-rank th { font-weight: 400; font-variant: small-caps; letter-spacing: .25em; font-size: 13px; color: #6a3c14; border-bottom: 2px solid #8a5a2a; padding: 4px 6px; text-align: right; }
@@ -405,6 +405,18 @@ const CSS = `${FONT_FACES}
 .kca-rank .deeds > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px 10px; border: 1px solid rgba(110,56,18,.55); border-radius: 3px; background: linear-gradient(rgba(150,90,40,.16), rgba(150,90,40,.05)); box-shadow: inset 0 0 14px rgba(90,40,10,.22); }
 .kca-rank .deeds b { font-size: 34px; line-height: 1; font-weight: 700; color: #7a2208; text-shadow: 0 1px 0 rgba(255,230,180,.5); font-variant-numeric: tabular-nums; }
 .kca-rank .deeds span { font-variant: small-caps; letter-spacing: .26em; font-size: 13.5px; color: #4a2608; padding-left: .26em; }
+.kca-rank .roadcap { margin: 10px 0 0; text-align: center; font-variant: small-caps; letter-spacing: .34em; font-size: 14px; color: #6a3c14; }
+.kca-rank .roadmap { position: relative; height: 112px; margin: 0 auto; max-width: 476px; }
+.kca-rank .roadmap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kca-rank .wp { position: absolute; width: 0; display: flex; flex-direction: column; align-items: center; }
+.kca-rank .wn { flex: none; width: 38px; height: 38px; margin-left: 0; display: grid; place-items: center; border-radius: 50%; border: 1.8px dashed #a88a5c; color: #a88a5c; font-size: 19px; background: rgba(240,222,176,.55); }
+.kca-rank .wp.on .wn { border: 2px solid #3a1204; background: radial-gradient(circle at 35% 30%, #a8421e, #6a1c08 70%); color: #f6e2b0; font-weight: 700; box-shadow: inset 0 0 0 2px rgba(232,200,138,.55), 0 2px 3px rgba(60,20,0,.4); }
+.kca-rank .wl { margin-top: 5px; white-space: nowrap; font-variant: small-caps; letter-spacing: .14em; font-size: 14.5px; color: #a88a5c; } .kca-rank .wp.on .wl { color: #5a2208; }
+.kca-rank .tk { display: flex; gap: 3px; margin-top: 3px; } .kca-rank .tk i { width: 2.5px; height: 14px; background: #a8321a; transform: rotate(18deg); border-radius: 1px; }
+.kca-rank .waxline { display: flex; align-items: center; justify-content: center; gap: 20px; margin-top: 26px; }
+.kca-rank .wax { flex: none; width: 78px; height: 78px; border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; display: grid; place-items: center; color: #f4d8a0; font-size: 31px; letter-spacing: .04em; text-shadow: 0 -1px 0 rgba(40,6,0,.7), 0 1px 0 rgba(255,190,120,.35);
+  background: radial-gradient(circle at 35% 30%, #d8553a 0%, #a8321a 38%, #6e1608 100%); box-shadow: inset 0 0 0 4px rgba(120,20,6,.55), inset 0 0 0 5.5px rgba(240,150,100,.35), 0 3px 5px rgba(60,10,0,.45); }
+.kca-rank .waxtxt { font-size: 16.5px; line-height: 1.55; letter-spacing: .1em; color: #4a2608; text-align: left; font-variant: small-caps; } .kca-rank .waxtxt i { font-variant: normal; letter-spacing: .06em; color: #5a3010; font-size: 16px; }
 .kca-rank .fate { margin-top: 12px; text-align: center; font-size: 15.5px; letter-spacing: .08em; font-style: italic; color: #4a2608; }
 .kca-rank .sheet.kca-parch, .kca-rank .kca-parch { background: ${PARCH}, radial-gradient(ellipse at 50% 45%, #fbefd0 0%, #efdaaa 60%, #d9b27a 100%); box-shadow: inset 0 0 36px rgba(110,56,18,.34), inset 0 0 6px rgba(60,20,0,.5), 0 20px 50px rgba(0,0,0,.6); }
 .kca-rank table { color: #24100a; } .kca-rank th { color: #4a2608; border-bottom-color: #6a3c14; } .kca-rank td { border-bottom-color: rgba(100,56,24,.38); }

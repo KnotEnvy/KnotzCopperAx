@@ -72,10 +72,11 @@ export function bossScale(actor, k = 1.15) {
  *  Returns a handle: handle.k scales key + rim live (1 = authored; drive it for pulses, never 0-count lights).
  *  Call on a freshly cloned body BEFORE its first render (Boss create), after bossRim/applyCharacterLook. */
 export function bossGrade(root, { scene = [1, 1, 1], desat = 0, rim = null, rimMul = 1, key = null, keyMul = 1, amb = null } = {}, handle = null) {
-  const h = handle || { k: 1 };   // C2 r1: pass the body's handle to grade attachments (capes) with the same live k
+  const h = handle || { k: 1, shade: 1 };   // C2 r1: pass the body's handle to grade attachments (capes) with the same live k
   if (!root) return h;
   if (!root.userData.kcaLook) applyCharacterLook(root, { strength: 1 });
   const grade = { value: new THREE.Vector4(scene[0], scene[1], scene[2], desat) };
+  (h.grades || (h.grades = [])).push({ u: grade, base: [scene[0], scene[1], scene[2]] });   // C2 r13: bossShade() dims every graded part (body + cape) together
   const rimC = rim ? new THREE.Color(rim) : null, keyC = key ? new THREE.Color(key) : null;
   const ambC = amb ? new THREE.Color(amb[0]).multiplyScalar(amb[1] ?? 1) : null;
   const lum = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
@@ -84,7 +85,10 @@ export function bossGrade(root, { scene = [1, 1, 1], desat = 0, rim = null, rimM
   const uRimP = { get value() { return rp.copy(charUniforms.kRimParams.value).setX(charUniforms.kRimParams.value.x * rimMul * h.k); } };
   const uRimE = { get value() { return re.copy(charUniforms.kRimEdge.value).setX(charUniforms.kRimEdge.value.x * rimMul * h.k); } };
   const uKey = keyC && { get value() { return kc.copy(keyC).multiplyScalar(lum(charUniforms.kKeyColor.value) * keyMul * h.k / Math.max(lum(keyC), 1e-3)); } };
-  const uAmb = ambC && { get value() { return ambC; } };
+  // C2 r13 shade (bossShade): the actor ambient and the hue-locked metal's shadow floor are added AFTER the scene grade,
+  // so a "dark" boss stayed lit — both follow h.shade too (default 1 = untouched values)
+  const ka = new THREE.Color();
+  const uAmbS = { get value() { const sh = h.shade ?? 1; return sh >= 1 ? (ambC || charUniforms.kKeyAmb.value) : ka.copy(ambC || charUniforms.kKeyAmb.value).multiplyScalar(sh); } };
   root.traverse((o) => {
     if (!o.isMesh) return;
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
@@ -96,10 +100,22 @@ export function bossGrade(root, { scene = [1, 1, 1], desat = 0, rim = null, rimM
         sh.uniforms.kSceneGrade = grade; sh.uniforms.kRimParams = uRimP; sh.uniforms.kRimEdge = uRimE;
         if (uRimC) sh.uniforms.kRimColor = uRimC;
         if (uKey) sh.uniforms.kKeyColor = uKey;
-        if (uAmb) sh.uniforms.kKeyAmb = uAmb;
+        sh.uniforms.kKeyAmb = uAmbS;
+        const mt = sh.uniforms.kMetalTint;
+        if (mt && mt.value && mt.value.isVector4) { const v4 = new THREE.Vector4(); sh.uniforms.kMetalTint = { get value() { const s0 = h.shade ?? 1; return s0 >= 1 ? mt.value : v4.copy(mt.value).setY(mt.value.y * s0); } }; }
       };
       // program key untouched on purpose (same shader source as every kcaChar material → shared, prewarmed program)
     }
   });
   return h;
+}
+
+/** C2 r13 (board r12: Varkhul popped into the stage-4 reveal on the lightning frame): shade a graded boss into / out of
+ *  darkness — d = 0 authored … 1 a near-black silhouette (scene-lit colour × 0.06, actor key + rim × 0). Uniform values
+ *  only (same program); body and cape share the handle so they dim together. */
+export function bossShade(h, d) {
+  if (!h) return;
+  const k = 1 - Math.max(0, Math.min(1, d));
+  h.k = k; h.shade = k;
+  if (h.grades) for (const g of h.grades) { const m = 0.06 + 0.94 * k; g.u.value.set(g.base[0] * m, g.base[1] * m, g.base[2] * m, g.u.value.w); }
 }

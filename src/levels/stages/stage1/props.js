@@ -161,7 +161,7 @@ export function buildWoodProps(ctx, mats, fx, rocks = [], huts = []) {
       const length = .24 + Math.pow(rng.next(), 2) * .65;
       // Broad flat fractured planks, not tapered four-sided spikes. Low ash-grey
       // char keeps their edges legible beside the rock and leaves gaps in the pile.
-      const board = panel(length, .035, .075 + rng.next() * .065,
+      const board = panel(length, .065, .12 + rng.next() * .10,
         { mask: () => [.42 + rng.next() * .14, 0, 0, 1] });
       const bp = board.getAttribute('position');
       for (let v = 0; v < bp.count; v++) if (bp.getX(v) > 0 && bp.getZ(v) > 0)
@@ -177,8 +177,8 @@ export function buildWoodProps(ctx, mats, fx, rocks = [], huts = []) {
   for(const [cx,cz] of [[1.2,5.3],[8.0,5.5],[20.2,5.2],[27.7,5.4],[40.3,5.3],[47.5,5.4]]) {
     for(let i=0;i<6;i++) {
       const x=cx+(rng.next()-.5)*1.6,z=cz+(rng.next()-.5)*.65;
-      const board=panel(.4+rng.next()*.65,.035,.10+rng.next()*.09,{mask:()=>[.85,0,0,1]});
-      board.rotateY(rng.next()*2.3);board.translate(x,terrainH(x,z)+.045,z);wood.push(board);
+      const board=panel(.4+rng.next()*.65,.075,.13+rng.next()*.09,{mask:()=>[.34,0,0,1]});
+      board.rotateY(rng.next()*2.3);board.translate(x,terrainH(x,z)+.037,z);wood.push(board);
     }
     // Curved broken pot sections: open arcs with a pale fracture edge, no whole
     // prop/collision in the fighting belt. All shards merge into one draw.
@@ -194,8 +194,19 @@ export function buildWoodProps(ctx, mats, fx, rocks = [], huts = []) {
         {seg:1,sides:3,mask:()=>[.55,0,0,1]});
     }
   }
-  const ceramicMat=new THREE.MeshLambertMaterial({color:'#675043',side:THREE.DoubleSide});
-  const ceramic=new THREE.Mesh(merge(pottery),ceramicMat);ceramic.receiveShadow=true;ceramic.name='brokenPotClusters';ctx.group.add(ceramic);
+  // Rough fired clay with mineral speckle and lighter exposed broken edges.
+  const clayData=new Uint8Array(128*128*4);
+  for(let i=0;i<128*128;i++) {
+    const grit=rng.next(), tone=.65+grit*.5;
+    clayData.set([107*tone,78*tone,53*tone,255],i*4);
+  }
+  const clayMap=new THREE.DataTexture(clayData,128,128);
+  clayMap.colorSpace=THREE.SRGBColorSpace;clayMap.wrapS=clayMap.wrapT=THREE.RepeatWrapping;
+  clayMap.generateMipmaps=true;clayMap.minFilter=THREE.LinearMipmapLinearFilter;
+  clayMap.needsUpdate=true;
+  const ceramicMat=new THREE.MeshLambertMaterial({map:clayMap,side:THREE.DoubleSide});
+  ceramicMat.addEventListener('dispose',()=>clayMap.dispose());
+  const ceramic=new THREE.Mesh(merge(pottery),ceramicMat);ceramic.receiveShadow=true;ceramic.castShadow=true;ceramic.name='brokenPotClusters';ctx.group.add(ceramic);
   // Thin fallen thatch gathers in ash drifts rather than uniform confetti.
   for (let i=0;i<150;i++) {
     const x=-14+rng.next()*90,z=3.0+rng.next()*3.5;

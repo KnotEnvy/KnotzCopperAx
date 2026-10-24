@@ -811,3 +811,70 @@ ROTS="0,120,0" $N tools/capture.mjs --url "/?mode=showcase&what=boss&scene=lineu
 $N tools/capture.mjs --url "/?mode=stage&stage=2&p1=brann&p2=gorrim&bot=1&screen=3" --scenario tools/scenarios/boss_newprograms.mjs --out $O/v6/progs_s2 --warm 0
 $N tools/perfbench.mjs --baseline self --base-extra "&captainshield=0&witchhand=0" --stages 2,5 --phases boss --samples 14 --no-alloc --no-overdraw --out $O/v6/perf_self
 ```
+
+## Wave C2 r13
+Board C2 r12 = 7.17 FAIL (Sol 7.42 / Fable 7.17 / Muse 6.67). Credited: Cinderwyrm, tower shield, Morvane reveal, lower-third
+card. Gaps (in brief order): Varkhul carry/presence (+ Enemy Art C rebuilding his GLB in parallel), stage-4 intro (8-tick
+card, pop on the lightning frame), witchfire glint, captains idle under the card, stage-3 eagle head dwarfs the rider,
+stage-1 card covers 27-30 % of the Brutes. r12 copies of every file I touched: tmp/bosses13/*.r12.js.
+
+**Checkpoint A (code in; verification running).**
+- Varkhul (anim/clips/boss_varkhul.js; `&varkhulcarry=0` = r12): planted wide stance (feet ±0.17/0.2 hip units, hips −0.075),
+  shoulders forward (pitch −9, chin down), flail fist ahead of the hip on the camera side, haft forward-down; free fist low and
+  clenched; heavy forward-leaning stalk (lean −8, width 0.11). Probe (`tmp/bosses13/carry_probe.mjs`, lineup only=varkhul):
+  BEFORE — facing +X the flail hand is on the camera side (z +0.52) but the slack chain let the ball roll back UNDER him
+  (ball x 7.55 vs haft tip 8.09, body 7.4). `_varkhul.js carry()`: in idle/walk/run/pause/puppet/intro the ball is softly
+  driven (k 3.2 idle / 6 moving, chain physics kept) to ~1.0 m ahead of the body / 0.22 m past the tip, 0.42 m toward the
+  lens, on the floor; a stride swing; the intro flail spin whirls it round him at chest height.
+- New-asset auto-fit (Enemy Art's contract on the coord board): GLB mesh named *cape* → no runtime cape; head_tip < 0.4 m →
+  chain 0.52 H; either → bodyScale back to 1:1, radius 0.8, hurt.w 1.6 (`&varkhulfit=0` off); ball floor clamp from the ball
+  GLB bbox (the new ball hangs below its ring).
+- Stage-4 intro (`_varkhul.js intro`, `&varkhulintro=0` = r12): storm.quiet(4.5 s) (random strikes held), he is SHADED out of
+  the gate's darkness t1→54 (`_look.js bossShade(handle, d)`: scene grade ×0.06, key + rim ×0, and — found in the first run —
+  the actor ambient + hue-locked metal floor, which are added after the grade, now follow `handle.shade`; values only),
+  ONE softer strike (power 0.62) at t14, card at t46 mid-stride, flail spin on arrival, taunt + shake 0.22 at spin+58, intro
+  ends ≥ card+150 ticks. v1 (before the shade fix): clipcheck 0/0/0/0 (was spike 2 / flash 2), card 140 ticks (was 8).
+- Witchfire (`_morvane.js`, `&witchfire=r12` = old): body tongue 0.40×1.02 m + 2 side licks in the pool's NORMAL blend (a
+  silhouetted flame — additive-only read as a glint), additive hot core, detached licks every 9 ticks, palm core glow 1.5,
+  flickering green point light = the LAST VfxSystem pop-light slot re-armed every tick (scene point-light count unchanged).
+- Captains (`captains.js plantBeat`, clip `shield_plant` in anim/clips/boss_captain.js, `&captainbeat=0` = r12 taunt): card at
+  t52; Patina t54 / Oxide t66: stride (root 1.5 m/s f4-22, trailing foot planted), tower shield slammed at f26 → dust +
+  land_impact puffs at the shield's lower rim + shake 0.2 + land_heavy, plume toss f44; intro 172 ticks.
+- Card clearance (`_camera.js cardClear`, used by `_group.js` intros and `revealCam`, `&cardclear=0`): drops the intro
+  camera (height + look, same pitch) until every boss's feet sit above the skewed band's top edge AT ITS SCREEN X, capped so
+  heads stay below 10 %. Probe `boss_intro_full.mjs` now also reports `bandCover*` (true skewed-band overlap; the old `cover`
+  uses the band's bounding box, ~120 px taller on the right), `cardFullTicks`, `cardFirstTick`.
+- Stage 3 (`wyrm_rider.js` camOpts + `_camera.js bossCam({span, viewMaxX})` + `_group.js` intro limit, `&bossframe=0`): span
+  0.6 (dolly in), frame right edge ≤ x 4.2 at her depth (eagle head base x 4.85), spawn x ≤ 0.9.
+
+## Wave C2 r13 — assets (Enemy Art C)
+Board C2 r12 7.17 FAIL; Sol + Fable largest gap = Varkhul "slim figure ~1.3x Gorrim, flat teal disc helm, one stiff tan cape
+slab, flail behind the body — an elite Hollow Knight recolour". Ref: docs/refs/c2/bosses/varkhul.png. Asset side only;
+progress status untouched (bosses code builder owns it). Contract posted on _coord-C2.md (same 33-joint rig + names, 2.0 m
+reference, knight hip landmarks → the hipHeight fit is unchanged; flail grip_main/head_tip, ball ring_tip/centre).
+
+**Checkpoint A (new build, clay iterations — slot-free).**
+- NEW `blender/build_boss_varkhul.py` (old build_boss_armor.py untouched; knight kit imported + re-parameterised in-process,
+  never edited): bulked frame (shoulder_x .262, STYLE muscle 1.5 / chest 1.5 / traps 1.75 / delts 1.6 / arm 1.42), heavier
+  fused plate (cuirass +4.4 cm, raised plastron with a gold rim, sternum cross, 4 flared faulds, 3-lame gorget, flared
+  vambraces, big couters, HEAVY greaves with a front ridge + gold rim, big poleyns with a gold DIAMOND knee plate, broad
+  sabatons), gilt serpent medallions + chain on the chest; HUGE layered pauldrons (rigid upperarm): domed cop r .215 +
+  three stepped lames, raised haute-piece, gold rims/rivets, a gilt SERPENT coiled over the dome striking forward, two
+  gold-capped spikes; FUR MANTLE collar over the shoulders (torus + shoulder masses + tufts, sdf-skinned chest/neck/spine);
+  crested GREAT-HELM (tall bucket, raised face plate, gold keel, T-visor with an emissive glow bar in the slit, flared
+  cheek plates, gold comb crest with a forward point, swept gold crown fins, red horsehair plume falling down the back);
+  cream TABARD front (painted crowned serpent, crimson border, gold edge line, gold cross, torn hem) + two torn crimson
+  side rags; long TORN crimson CAPE (upper part shoulders → belt in the mantle, lower part belt → ankles on the kilt chains,
+  same cone family so it reads as one cape; gathered band at the belt; heavy vertical folds; ragged tongues + slit tears;
+  gold border; gold crowned serpent painted on the back). Painters: blackened steel (46/44/48, warm 200/188/168 worn
+  edges, rust-brown oil drift), gold 222/166/64 metal, mail at the joints (KINDS skin→mail micro), fur, linen.
+- Materials get glTF extras `kcaMetalTint [.85,.3,.45,.5]` / `kcaMetalEnv .5` (patched into the GLB JSON after export;
+  GLTFLoader → material.userData → characterLook hue-locked metal) — no code change needed.
+- Flail/ball (`build_boss_weapons.py` flail_sculpt/ball_sculpt rewritten): short blackened-iron grip (grip_main origin,
+  head_tip +0.24 m, was 0.60) — the chain leaves the fist like the ref; ball r .17 (+22 four-sided spikes on gold collars to
+  r ≈ .30, riveted gold bands), ring_tip at origin, centre −0.27 (was −0.17), 2600 tris.
+- Slot-free clay preview `tmp/vk13/vk_preview.py` (Blender's bundled python + stubbed bpy, OpenVDB polygonize, vectorized
+  point-splat z-buffer, ~100 s for 4 views on an idle-ish machine): clay_v1 → v3 fixed the fur being carved away, a
+  floating chest swag, swiss-cheese cape holes, scalloped tabard folds, the cape "shelf" at the belt.
+- MACHINE: both Blender slots held 5 h+ by enemies-art-1 marauder/thief releases (12 + 9 GB RSS, swap 100 % full, load
+  65–98, 7 wrappers queued incl. my flail+ball bake since 09:43) — posted on the coord board.

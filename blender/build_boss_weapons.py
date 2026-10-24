@@ -91,51 +91,74 @@ def axe_sculpt():
 
 
 def flail_sculpt():
-    S = Sculpt(materials=W.MATS, default_mat="wood")
-    S.add(RoundCone(V(0, 0, -0.2), V(0, 0, 0.5), 0.024, 0.022), 0.0, mat="wood")
-    S.add(RoundCone(V(0, 0, -0.26), V(0, 0, -0.18), 0.03, 0.026), 0.004, mat="iron")
-    S.add(Ellipsoid(V(0, 0, -0.28), V(0.032, 0.032, 0.026)), 0.004, mat="bronze")
-    S.add(RoundCone(V(0, 0, -0.1), V(0, 0, 0.1), 0.026, 0.026), 0.003, mat="leather")
-    for z in (-0.11, 0.11, 0.3, 0.46):
-        S.add(Torus(V(0, 0, z), 0.026, 0.0065), 0.002, mat="bronze")
-    for a in range(4):                                                                      # iron langets
-        d = V(math.cos(a * math.pi / 2), math.sin(a * math.pi / 2), 0)
-        S.add(RoundBox(d * 0.022 + V(0, 0, 0.36), V(0.006, 0.006, 0.12), r=0.003), 0.003, mat="iron")
-    S.add(RoundCone(V(0, 0, 0.48), V(0, 0, 0.55), 0.03, 0.02), 0.004, mat="iron")
-    S.add(Torus(V(0, 0, 0.585), 0.024, 0.008, M=SWAP_XZ), 0.003, mat="iron")
+    """C2 r13 (ref varkhul.png: the chain leaves the fist): a SHORT blackened-iron grip -- leather-wrapped haft under the
+    fist, gold bands, a flanged pommel, and a heavy collar + forged ring at head_tip (+0.24 m) where the runtime chain
+    hangs. grip_main = origin (unchanged contract)."""
+    S = Sculpt(materials=W.MATS, default_mat="iron")
+    S.add(RoundCone(V(0, 0, -0.15), V(0, 0, 0.17), 0.026, 0.028), 0.0, mat="iron")
+    S.add(RoundCone(V(0, 0, -0.09), V(0, 0, 0.09), 0.03, 0.03), 0.003, mat="leather")
+    for z in (-0.095, 0.095):
+        S.add(Torus(V(0, 0, z), 0.031, 0.007), 0.002, mat="bronze")
+    S.add(Ellipsoid(V(0, 0, -0.165), V(0.042, 0.042, 0.03)), 0.006, mat="bronze")             # pommel
+    for a in range(4):                                                                       # pommel flanges
+        d = V(math.cos(a * math.pi / 2 + 0.785), math.sin(a * math.pi / 2 + 0.785), 0)
+        S.add(RoundCone(V(0, 0, -0.165) + d * 0.03, V(0, 0, -0.2) + d * 0.045, 0.012, 0.004), 0.004, mat="bronze")
+    S.add(RoundCone(V(0, 0, 0.13), V(0, 0, 0.2), 0.036, 0.03), 0.004, mat="iron")             # collar
+    S.add(Torus(V(0, 0, 0.165), 0.037, 0.0075), 0.002, mat="bronze")
+    S.add(Torus(V(0, 0, 0.228), 0.03, 0.011, M=SWAP_XZ), 0.003, mat="iron")                  # forged ring
     return S
 
 
 SWAP_XZ = [[0, 0, 1], [0, 1, 0], [1, 0, 0]]
+BALL_C = -0.27          # C2 r13: centre node (ring_tip stays at the origin)
 
 
 def ball_sculpt():
+    """C2 r13 (ref varkhul.png): a BIG blackened-iron ball (r 0.17 at the 2 m reference, ~1.45x the r1 ball) with 22
+    heavy four-sided spikes on raised gold collars, two riveted gold bands, a forged neck + ring at the origin."""
     S = Sculpt(materials=W.MATS, default_mat="iron")
-    c = V(0, 0, -0.17)
-    S.add(Sphere(c, 0.12), 0.0, mat="iron")
-    for sy in (1, -1):                                                                      # welded flange bands
-        S.add(Inter(Sphere(c, 0.128), Slab(c, V(0, 1, 0.3 * sy), 0.01)), 0.004, mat="bronze")
+    c = V(0, 0, BALL_C)
+    R = 0.17
+    S.add(Displace(Sphere(c, R), 0.0025, 18.0, 2, seed=5), 0.0, mat="iron")
+    for sy in (1, -1):                                                                      # riveted bands
+        nb = norm(V(0, 1, 0.35 * sy))
+        S.add(Inter(Sphere(c, R + 0.009), Slab(c, nb, 0.013)), 0.004, mat="bronze")
+        for i in range(10):
+            a = i / 10 * 2 * math.pi
+            M = basis(nb)
+            d = norm(M[:, 1] * math.cos(a) + M[:, 2] * math.sin(a))
+            S.add(Sphere(c + d * (R + 0.01), 0.008), 0.002, mat="bronze")
     phi = (1 + 5 ** 0.5) / 2
-    dirs = []
-    for i in range(18):
-        z = 1 - 2 * (i + 0.5) / 18
+    n = 22
+    for i in range(n):
+        z = 1 - 2 * (i + 0.5) / n
         r = math.sqrt(1 - z * z)
         a = 2 * math.pi * i / phi
-        dirs.append(norm(V(math.cos(a) * r, math.sin(a) * r, z)))
-    for d in dirs:
-        if d[2] > 0.85:
+        d = norm(V(math.cos(a) * r, math.sin(a) * r, z))
+        if d[2] > 0.8:
             continue
-        S.add(RoundCone(c + d * 0.1, c + d * 0.2, 0.03, 0.003), 0.006, mat="steel")
-    S.add(RoundCone(c + V(0, 0, 0.1), V(0, 0, -0.03), 0.028, 0.02), 0.004, mat="iron")
-    S.add(Torus(V(0, 0, -0.01), 0.022, 0.008, M=SWAP_XZ), 0.003, mat="iron")
+        S.add(Inter(Sphere(c, R + 0.018), Capsule(c, c + d * 0.4, 0.05)), 0.006, mat="bronze")   # gold collar
+        M = basis(d)
+        tip = c + d * (R + 0.13)
+        base = c + d * (R + 0.008)
+        sp = Inter(RoundCone(base, tip, 0.05, 0.002),
+                   *[HalfSpace(base + (M[:, 1] * math.cos(k * math.pi / 2) + M[:, 2] * math.sin(k * math.pi / 2)) * 0.033,
+                               norm((M[:, 1] * math.cos(k * math.pi / 2) + M[:, 2] * math.sin(k * math.pi / 2)) + d * 0.3))
+                     for k in range(4)], k=0.003)
+        S.add(sp, 0.006, mat="steel")
+    S.add(RoundCone(c + V(0, 0, R - 0.02), V(0, 0, -0.045), 0.05, 0.034), 0.006, mat="iron")    # neck
+    S.add(Torus(V(0, 0, -0.06), 0.04, 0.008), 0.002, mat="bronze")
+    S.add(Torus(V(0, 0, -0.026), 0.026, 0.0095, M=SWAP_XZ), 0.003, mat="iron")                 # ring (top ~ origin)
     return S
 
 
 PAL_AXE = dict(W.PAL, steel=shaders.srgb(96, 108, 102), steel_rust=shaders.srgb(56, 108, 78), rust_amt=0.4,
                wood=shaders.srgb(38, 30, 26), leather=shaders.srgb(56, 40, 30), bronze=shaders.srgb(182, 140, 64),
                bronze_patina=shaders.srgb(60, 96, 70), iron=shaders.srgb(72, 76, 74))
-PAL_FLAIL = dict(W.PAL, steel=shaders.srgb(170, 172, 178), steel_rust=shaders.srgb(110, 66, 36), rust_amt=0.45,
-                 wood=shaders.srgb(62, 42, 30), bronze=shaders.srgb(196, 150, 70), iron=shaders.srgb(92, 92, 96))
+PAL_FLAIL = dict(W.PAL, steel=shaders.srgb(84, 80, 80), steel_rust=shaders.srgb(96, 54, 28), rust_amt=0.3,
+                 wood=shaders.srgb(62, 42, 30), bronze=shaders.srgb(216, 160, 62), bronze_patina=shaders.srgb(96, 66, 30),
+                 bronze_patina_amt=0.25, iron=shaders.srgb(50, 48, 50), iron_patina=shaders.srgb(92, 54, 30),
+                 iron_patina_amt=0.35, leather=shaders.srgb(70, 42, 28))   # C2 r13: blackened iron + gold (Varkhul ref)
 
 
 # ============================================================================ Brute Brothers hammers (FULL game scale)
@@ -335,8 +358,8 @@ def main():
                                 "blade_tip": V(0, 0, TOP)}, fast=a.fast, h_hi=hh, density=1.0)
     if "flail" in only:
         meshutil.clear_scene()
-        W.bake_weapon(flail_sculpt(), "boss_varkhul_flail", V(-0.06, -0.06, -0.32), V(0.06, 0.06, 0.63), 1400,
-                      PAL_FLAIL, {"grip_main": V(0, 0, 0), "head_tip": V(0, 0, 0.6)}, fast=a.fast, h_hi=hh, density=1.0)
+        W.bake_weapon(flail_sculpt(), "boss_varkhul_flail", V(-0.08, -0.08, -0.24), V(0.08, 0.08, 0.27), 1400,
+                      PAL_FLAIL, {"grip_main": V(0, 0, 0), "head_tip": V(0, 0, 0.24)}, fast=a.fast, h_hi=hh, density=1.0)
     for b in ("gor", "mog"):
         if "hammer_" + b in only:
             import build_enemy_skeleton as BS
@@ -355,8 +378,8 @@ def main():
                           h_hi=0.0014 if a.fast else 0.0009, h_lo=0.0025, density=1.0)
     if "ball" in only:
         meshutil.clear_scene()
-        W.bake_weapon(ball_sculpt(), "boss_varkhul_ball", V(-0.24, -0.24, -0.4), V(0.24, 0.24, 0.02), 1800,
-                      PAL_FLAIL, {"ring_tip": V(0, 0, 0.0), "centre": V(0, 0, -0.17)}, fast=a.fast, h_hi=hh,
+        W.bake_weapon(ball_sculpt(), "boss_varkhul_ball", V(-0.33, -0.33, -0.6), V(0.33, 0.33, 0.02), 2600,
+                      PAL_FLAIL, {"ring_tip": V(0, 0, 0.0), "centre": V(0, 0, BALL_C)}, fast=a.fast, h_hi=hh,
                       density=1.0)
 
 

@@ -9,13 +9,18 @@
 //   const cam = bossCam(game, { lead, members, arena: [x0, x1], wallLeft = .35, wallRight = .65 }) · cam.stop()
 import { clamp, damp, lerp } from '../../core/math.js';
 import { fadeOccluders } from './_occluders.js';
+import * as THREE from 'three';
 
 const INNER = 0.44, EDGE = 0.88, BIAS = 0.08, LEADPULL = 0.65;
 // Focal framing: lead feet at FEET ndc (−1 bottom), lead silhouette ≈ SPAN of frame height; every combatant's feet
 // above BOT, head below TOPN (ndc); lead-boss camera depth in [DMIN, dMaxCap] so boss height stays ≥ 34 % of frame.
 const FEET = -0.60, SPAN = 0.50, BOT = 0.84, TOPN = 0.80, DMIN = 7.4, DMAXK = 1.12;
 
-export function bossCam(game, { lead, members, arena, wallLeft = 0.35, wallRight = 0.65 } = {}) {
+// C2 r13 options: span (lead height as a fraction of the frame, default SPAN) · viewMaxX / viewMinX (world x the frame
+// edge may not pass at the lead's depth — stage 3: keep the eagle's head out of the boss shot). &bossframe=0 = ignore.
+const FRAME_OFF = typeof location !== 'undefined' && /[?&]bossframe=0/.test(location.search);
+export function bossCam(game, { lead, members, arena, wallLeft = 0.35, wallRight = 0.65, span = SPAN, viewMaxX = null, viewMinX = null } = {}) {
+  if (FRAME_OFF) { span = SPAN; viewMaxX = null; viewMinX = null; }
   const rig = game.cameraRig;
   if (!rig || !rig.setMode || !lead) return { stop() {} };
   const list = () => (members ? (typeof members === 'function' ? members() : members) : (lead.members || [lead]));
@@ -108,7 +113,7 @@ export function bossCam(game, { lead, members, arena, wallLeft = 0.35, wallRight
       const dMax = Math.max(DMIN + 1, Math.min(base.distance * DMAXK, Hb / (tf * 0.68)));
       const fz = rig.focus ? rig.focus.z : cz, zb = lb.pos.z;
       const off = Math.atan(-FEET * tf);                      // angle of the lead's feet below the view axis
-      let dd = clamp(Hb / (tf * SPAN * 2), DMIN, dMax);       // lead-boss depth for the target span
+      let dd = clamp(Hb / (tf * span * 2), DMIN, dMax);       // lead-boss depth for the target span
       let c = lerp(cx, lb.pos.x, LEADPULL);
       if (mid !== null) c = lerp(c, mid, BIAS);
       if (lk) { const hw0 = rig.halfWidth(framing); c = clamp(c, lk.xMin + hw0, Math.max(lk.xMin + hw0, lk.xMax - hw0)); }
@@ -140,6 +145,8 @@ export function bossCam(game, { lead, members, arena, wallLeft = 0.35, wallRight
       const lo = Math.max(bl - maxOff, xMax + 0.6 - EDGE * hw), hi = Math.min(bl + maxOff, xMin - 0.6 + EDGE * hw);
       c = lo <= hi ? clamp(c, lo, hi) : clamp(c, bl - maxOff, bl + maxOff);
       if (lk) c = clamp(c, lk.xMin + hw, Math.max(lk.xMin + hw, lk.xMax - hw));
+      if (viewMaxX !== null) c = Math.min(c, viewMaxX - hwLead);
+      if (viewMinX !== null) c = Math.max(c, viewMinX + hwLead);
       const targetZ = lerp(d.z, cz, 0.5);
       syncDramas(Hb, c, targetZ, Dc, hC);
       // arena + camera-view soft walls (keeps boss 3D bounding box inside the frame even in wide arenas)
@@ -217,6 +224,7 @@ export function revealCam(b, { yaw = 12, fov = 24, fill = 0.54, bias = 0.4, dMin
   const focus = { x: b.pos.x, y: 0, z: b.pos.z };
   const o = { focus, distance: 12, height: 2.6, fov, lookHeight: b.height * 0.42, yaw: yaw * (b.facing || -1), in: 0.75, out: 0.6, hold: null, priority: 4 };
   let init = false;
+  const cc = {};
   const d = rig.drama(o);
   d.tick = () => {
     const asp = (g.camera && g.camera.aspect) || 16 / 9, H = Math.max(2.4, b.height);
@@ -233,6 +241,8 @@ export function revealCam(b, { yaw = 12, fov = 24, fill = 0.54, bias = 0.4, dMin
     o.distance += (dist - o.distance) * kk;
     o.lookHeight = H * lookK - o.distance * tf * lift;
     o.height = o.lookHeight + 0.55;
+    const drop = cardClear(g, [b], cc, { distance: o.distance, fov });   // C2 r13: feet clear of the card band
+    o.lookHeight -= drop; o.height -= drop;
   };
   return d;
 }
@@ -253,4 +263,52 @@ export function introStandoff(b, t, gap = 3.4) {
     const tz = Math.max(b.pos.z - 0.7, Math.min(b.pos.z + 0.9, h.pos.z));
     if (Math.abs(tz - h.pos.z) > 1e-3) h.pos.z += Math.sign(tz - h.pos.z) * Math.min(Math.abs(tz - h.pos.z), 0.035);
   }
+}
+
+/** C2 r13 card clearance (board r12: the stage-1 lower-third covered 27–30 % of the Brutes' box): the boss name card is a
+ *  skewed band (styles.js .kca-boss: top 75 %, 108 px, skewY(-4°) about its left edge → its top edge climbs to the right).
+ *  Each intro tick this measures, through the camera of the last frame, how far every boss's FEET sit below the band's top
+ *  edge at the boss's own screen x, and returns a camera DROP (m) — applied to both the camera height and the look height
+ *  (a pure vertical shift, same pitch) — that lifts the bosses clear of it, capped so no boss head rises into the top HUD
+ *  strip (10 %). Damped (no pop); relaxes when there is room. Uses the live band rect once the card exists, the CSS
+ *  geometry before. state = {} per intro. `&cardclear=0` disables. */
+const CARD_OFF = typeof location !== 'undefined' && /[?&]cardclear=0/.test(location.search);
+const _cc = new THREE.Vector3();
+export function cardBandTopFn(game) {
+  const el = typeof document !== 'undefined' && document.querySelector('.kca-boss .band');
+  const cv = game.renderer && game.renderer.webgl && game.renderer.webgl.domElement;
+  if (el && cv && el.offsetHeight > 0) {
+    const r = el.getBoundingClientRect(), c = cv.getBoundingClientRect();
+    if (r.width > 4 && c.height > 0) {
+      const rise = Math.max(0, r.height - el.offsetHeight);
+      return (fx) => { const x = c.left + fx * c.width; return (r.top + rise * Math.max(0, Math.min(1, (r.right - x) / r.width)) - c.top) / c.height; };
+    }
+  }
+  // CSS fallback (before the card exists): band spans -5 %..105 % of the width, top 75 %, skew 4° about its left edge
+  const asp = (game.camera && game.camera.aspect) || 16 / 9, t4 = Math.tan(4 * Math.PI / 180);
+  return (fx) => 0.75 - t4 * (fx + 0.05) * asp;
+}
+export function cardClear(game, actors, state, { distance = 12, fov = 30, margin = 0.02, headTop = 0.1, maxDrop = 1.8 } = {}) {
+  if (CARD_OFF || !state) return 0;
+  const cam = game.camera; if (!cam || !actors || !actors.length) return state.drop || 0;
+  const top = cardBandTopFn(game);
+  let over = -Infinity, room = Infinity;
+  for (const a of actors) {
+    if (!a || a.removed || a.alive === false || (a.view && a.view.visible === false)) continue;
+    const mt = a.mountedOn, gp = mt && mt.pos ? mt.pos : a.pos;
+    _cc.set(gp.x, 0, gp.z).project(cam);
+    if (_cc.z > 1) continue;
+    const fx = (_cc.x + 1) / 2, fy = (1 - _cc.y) / 2;
+    over = Math.max(over, fy - (top(fx) - margin));
+    const h = (a.pos.y || 0) + (a.height || 2) + (mt ? (mt.saddleY || 1.2) * (mt.modelScale || 1) : 0);
+    _cc.set(a.pos.x, h, a.pos.z).project(cam);
+    room = Math.min(room, (1 - _cc.y) / 2 - headTop);
+  }
+  if (!Number.isFinite(over)) return state.drop || 0;
+  const m = 2 * distance * Math.tan(fov * Math.PI / 360);   // frame height (m) at the subject
+  const d0 = state.drop || 0;
+  let target = d0 + Math.min(over, Math.max(0, room)) * m;
+  target = Math.max(0, Math.min(maxDrop, target));
+  state.drop = d0 + (target - d0) * (1 - Math.exp(-3.2 / 60));
+  return state.drop;
 }

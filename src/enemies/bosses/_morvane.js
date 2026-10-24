@@ -30,13 +30,28 @@ const WH_OFF = typeof location !== 'undefined' && /[?&]witchhand=0/.test(locatio
 const _wh = { v: null };
 // dz: the pool soft-fades against the depth behind it over 0.2 m — rooted flush on the gauntlet the armour behind ate
 // them (a green haze), so the quads sit ~0.4 m toward the lens (a few px of parallax off-centre at game distance)
-const TONGUES = [   // [dx along facing, dy, dz toward camera, w, h, cycle s, phase, mirror, lean]
-  [0.10, 0.02, 0.42, 0.21, 0.56, 0.62, 0.0, 1, -0.10],   // narrow + tall: the authored flame bed is wide (read as a
-  [0.0, 0.0, 0.48, 0.16, 0.44, 0.53, 0.37, -1, 0.16],    //  sideways streak at the fist) — squeezed, the tongues lead
-  [0.18, -0.02, 0.36, 0.14, 0.38, 0.47, 0.71, 1, 0.26],
+const WH_R12 = typeof location !== 'undefined' && /[?&]witchfire=r12/.test(location.search);
+// C2 r13 (board r12, all three seats: "still a small green glint on the fist"): a SHAPED flame, not a glow. The r12
+// tongues were additive only — on the dark gauntlet that reads as a luminous patch with no outline. Now: a tall body
+// tongue + two side licks in the pool's NORMAL (premultiplied, silhouetted) mode, green-graded, so the flame has an edge
+// against the armour and the hall; an additive hot inner tongue (emissive core, bloom), short detached licks that break
+// off the top and rise, a tighter brighter palm core glow, and a flickering green point light — one reused slot of the
+// VfxSystem's pooled pop lights (the scene's point-light count never changes → no new programs).
+// [dx along facing, dy, dz toward camera, w, h, cycle s, phase, mirror, lean, additive, core, tint]
+const BODY = [0.28, 1.5, 0.52], CORE = [0.9, 2.6, 1.3];
+const TONGUES = WH_R12 ? [
+  [0.10, 0.02, 0.42, 0.21, 0.56, 0.62, 0.0, 1, -0.10, true, 1.6, null],
+  [0.0, 0.0, 0.48, 0.16, 0.44, 0.53, 0.37, -1, 0.16, true, 1.6, null],
+  [0.18, -0.02, 0.36, 0.14, 0.38, 0.47, 0.71, 1, 0.26, true, 1.6, null],
+] : [
+  [0.06, 0.0, 0.40, 0.40, 1.02, 0.58, 0.0, 1, -0.04, false, 0.42, BODY],    // body tongue
+  [-0.10, -0.04, 0.44, 0.24, 0.66, 0.49, 0.41, -1, 0.34, false, 0.35, BODY], // back lick (leans off the fist)
+  [0.20, -0.06, 0.36, 0.22, 0.58, 0.44, 0.73, 1, -0.30, false, 0.35, BODY],  // front lick
+  [0.06, 0.0, 0.50, 0.17, 0.50, 0.37, 0.19, 1, 0.0, true, 1.9, CORE],       // hot inner core (additive)
 ];
-const GREEN = [0.14, 1.85, 0.7];   // the authored red tongue edges stayed orange-red at r 0.3
+const GREEN = [0.14, 1.85, 0.7];   // r12 additive tint (the authored red tongue edges stayed orange-red at r 0.3)
 function dropTongues(b) {
+  if (b._whLight) { b._whLight.t = b._whLight.life; b._whLight.light.intensity = 0; b._whLight = null; }
   const L = b._whT; if (!L) return;
   const pool = b.game.vfx && b.game.vfx.fire;
   if (pool) for (const o of L) { const i = pool.items.indexOf(o); if (i >= 0) pool.items.splice(i, 1); }
@@ -62,9 +77,9 @@ function witchHand(b, force = false) {
     if (!b._whT) {
       b._whT = [];
       for (const T of TONGUES) {
-        const o = pool.emit({ clip: 'flame', loop: true, life: T[5], phase: T[6], size: [T[3], T[4]], additive: true, core: 1.6, mirror: T[7], pos: [p.x, p.y, p.z] });
+        const o = pool.emit({ clip: 'flame', loop: true, life: T[5], phase: T[6], size: [T[3], T[4]], additive: T[9], core: T[10], mirror: T[7], pos: [p.x, p.y, p.z], radiance: T[9] ? 0 : 0.6 });
         if (!o) break;
-        o.tint = [...GREEN];
+        o.tint = [...(T[11] || GREEN)];
         b._whT.push(o);
       }
     }
@@ -77,10 +92,26 @@ function witchHand(b, force = false) {
       o.rot = (T[8] * -f) + lean; o.vel[0] = o.vel[1] = o.vel[2] = 0;
     }
   }
-  if (t % 2) return;
   const fx0 = p.x + f * 0.1;
+  if (!WH_R12) {
+    const cz = g.camera ? Math.sign(g.camera.position.z - p.z) || 1 : 1;
+    // flickering green light: the last pooled pop-light slot, re-armed every tick while the flame burns
+    const L = v.lights && v.lights[v.lights.length - 1];
+    if (L) {
+      const fl = 0.78 + 0.22 * Math.sin(t * 0.43) * Math.sin(t * 0.171 + 1.3) + (Math.random() - 0.5) * 0.12;
+      L.light.position.set(fx0, p.y + 0.3, p.z + cz * 0.55); L.light.color.set(0x4dff7a);
+      L.light.distance = 2.6; L.base = 4.2 * fl; L.t = 0; L.life = 0.12; L.hold = 0.1; L.light.intensity = L.base;
+      b._whLight = L;
+    }
+    // detached licks: a small flame breaks off the crown and rises / fades
+    if (pool && t % 9 === 0) {
+      const o = pool.emit({ clip: 'flame', life: 0.34, size: [0.13, 0.3], additive: false, core: 0.4, radiance: 0.5, mirror: t % 18 ? 1 : -1, pos: [p.x + f * (0.04 + Math.random() * 0.1), p.y + 0.62 + Math.random() * 0.12, p.z + cz * 0.42], vel: [-vx * 0.15 + (Math.random() - 0.5) * 0.3, 1.5, 0], growY: -0.4 });
+      if (o) o.tint = [...BODY];
+    }
+  }
+  if (t % 2) return;
   // palm glow: small and tight (was a 0.75 m soft disc — the "smear")
-  if (t % 4 === 0) v.shape.emit({ shape: 'glow', pos: [fx0, p.y + 0.03, p.z + 0.4], size: [0.3 * k, 0.28 * k], life: 0.14, color: [WITCH.hot, WITCH.mid], intensity: 0.8, alpha: [0.6, 0] });
+  if (t % 4 === 0) v.shape.emit({ shape: 'glow', pos: [fx0, p.y + 0.03, p.z + 0.4], size: WH_R12 ? [0.3 * k, 0.28 * k] : [0.42 * k, 0.4 * k], life: 0.14, color: [WITCH.hot, WITCH.mid], intensity: WH_R12 ? 0.8 : 1.5, alpha: [WH_R12 ? 0.6 : 0.8, 0] });
   if (t % 6 === 0) v.add.emit({ pos: [fx0 + (Math.random() - 0.5) * 0.12, p.y + 0.26, p.z + 0.42], vel: [(Math.random() - 0.5) * 0.5 - vx * 0.2, 1.1 + Math.random() * 0.9, (Math.random() - 0.5) * 0.4], life: 0.55, size: [0.07, 0.012], color: [WITCH.hot, WITCH.tail], intensity: 3.5, shape: 'spark', stretch: 0.02, gravity: -1.5, drag: 1.5 });
 }
 

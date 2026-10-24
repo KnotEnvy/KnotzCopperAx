@@ -163,7 +163,7 @@ class Build:
             end.append(b+v*r*rng.uniform(.55,.95)+axis*rng.uniform(-.10,.045))
         for i in range(6):
             k=(i+1)%6
-            self.face([root[i],root[k],end[k],end[i]],1,col=(.085,.095,.105))
+            self.face([root[i],root[k],end[k],end[i]],1,col=(.38,.41,.43))
         centre=sum(end,Vector())/6-axis*.035
         for i in range(6):
             self.face([end[i],end[(i+1)%6],centre],1,[(.1,.1),(.9,.1),(.5,.8)],
@@ -185,7 +185,7 @@ class Build:
                 crown=max(0,min(1,(verts[i][2]+.05)*1.3))
                 foundation=scale[0]<.9
                 height=pp[j][2]
-                contact=.20+.80*max(0,min(1,(height+.02)/.27)) if foundation else .65+.35*crown
+                contact=.45+.55*max(0,min(1,(height+.02)/.20)) if foundation else .65+.35*crown
                 soot=1-.35*max(0,min(1,(height-.36)/.45)) if foundation else 1
                 moss=max(0,1-abs(height-.12)/.19)*(.45+.55*max(0,math.sin(pp[j][0]*12+pp[j][1]*9))) if foundation else 0
                 mineral=np.array((.80,.86,.89))*tone*contact*soot
@@ -196,7 +196,15 @@ class Build:
             n=(Vector(pp[1])-Vector(pp[0])).cross(Vector(pp[2])-Vector(pp[0]))
             axis=max(range(3),key=lambda k:abs(n[k]))
             uvaxes=[(1,2),(0,2),(0,1)][axis]
-            self.face(pp,3,[(verts[i][uvaxes[0]]*.27+.5,verts[i][uvaxes[1]]*.31+.5) for i in f],col=cols,smooth=False)
+            # Rotate and offset within the padded quadrant per stone, not per face.
+            phase=float(c[0])*17+float(c[1])*11+float(scale[2])*31
+            ca,sa=math.cos(phase),math.sin(phase)
+            uv=[]
+            for i in f:
+                u,v=verts[i][uvaxes[0]],verts[i][uvaxes[1]]
+                uv.append((.5+(u*ca-v*sa)*.18+math.sin(phase*3)*.12,
+                           .5+(u*sa+v*ca)*.18+math.cos(phase*2)*.12))
+            self.face(pp,3,uv,col=cols,smooth=False)
     def finish(self,material=None):
         me=bpy.data.meshes.new(self.name);me.from_pydata(self.v,[],self.f);me.update()
         ob=bpy.data.objects.new(self.name,me);bpy.context.collection.objects.link(ob);me.materials.append(material or MAT)
@@ -225,7 +233,7 @@ for k in range(3):
             bm.verts.new((px,py,pz))
     hull=bmesh.ops.convex_hull(bm,input=list(bm.verts))
     bmesh.ops.delete(bm,geom=hull.get('geom_interior',[]),context='VERTS')
-    bmesh.ops.bevel(bm,geom=list(bm.edges),offset=.045,segments=1,affect='EDGES')
+    bmesh.ops.bevel(bm,geom=list(bm.edges),offset=.09,segments=2,affect='EDGES')
     bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
     bm.verts.ensure_lookup_table();bm.verts.index_update()
     vv=[tuple(v.co) for v in bm.verts];ff=[tuple(v.index for v in f.verts) for f in bm.faces]
@@ -233,7 +241,7 @@ for k in range(3):
     B=Build('stone_'+str(k));B.stone(vv,ff,np.zeros(3),np.ones(3));objects.append(B.finish())
 
 specs=[(19,5.2,3.9,2.5,.5,None,False),(3,5.6,4,2.5,.75,1,False),(5,5.4,3.9,2.5,0,None,True),(7,6,4.2,2.8,1,-.6,False),(11,5.2,3.9,2.5,.35,1.2,False),(13,5.8,3.9,2.5,.8,None,False),(17,5.4,3.9,2.5,0,None,True)]
-meta={'version':2,'revision':'C2-r13-frayed-material-burn','fast':FAST,'stoneBake':{'normal':'selected-to-active carved relief','ao':'Cycles cavity AO multiplied into albedo','atlasSize':1024 if FAST else 2048},'huts':{}}
+meta={'version':2,'revision':'C2-r14-cavity-and-ground','fast':FAST,'stoneBake':{'normal':'selected-to-active carved relief','ao':'Cycles cavity AO multiplied into albedo','atlasSize':1024 if FAST else 2048},'huts':{}}
 for seed,w,d,rise,collapse,hu,gutted in specs:
     rng=random.Random(seed);B=Build('hut_'+str(seed));C=Build('straw_'+str(seed)); wall=2.05;H=wall+rise;hx=w/2;hz=d/2;hu=hu if hu is not None else hx*.4
     # Hand-laid mixed footing: large sunk blocks, slabs bridging gaps, small
@@ -241,7 +249,7 @@ for seed,w,d,rise,collapse,hu,gutted in specs:
     for side in [-1,1]:
         x=-hx+.15;stone_index=0
         while x<hx:
-            kind=stone_index%3;size=[.40,.33,.34][kind]*rng.uniform(.82,1.18)
+            kind=(stone_index+seed)%3;size=[.40,.33,.34][kind]*rng.uniform(.82,1.18)
             extent=size*[1,1.36,.72][kind]
             if not(side==-1 and abs(x)<.63):
                 rv,rf=rockdata[kind]
@@ -279,26 +287,26 @@ for seed,w,d,rise,collapse,hu,gutted in specs:
                 # Consumed sections expose glowing ragged end grain. Separate
                 # upper/lower remnants leave depth and negative space inside.
                 a=start.lerp(end,rng.uniform(.22,.40));b=start.lerp(end,rng.uniform(.68,.87))
-                B.broken(start,a,.072,rng)
-                B.broken(end,b,.063,rng)
-            else:B.beam(start,end,.075,col=(.14,.16,.17))
+                B.broken(start,a,.105,rng)
+                B.broken(end,b,.092,rng)
+            else:B.beam(start,end,.095,col=(.48,.50,.49))
     for side in [-1,1]:
         for t in [.32,.68]:
             y=side*(hz+.45)*t;z=H-(rise+.16)*t
             if side==-1:
-                B.beam((-hx,y,z),(hu-.35,y,z-.04),.055,col=(.035,.041,.045))
-                B.beam((hu+.20,y,z-.08),(hx,y,z),.047,col=(.03,.038,.042))
-            else:B.beam((-hx,y,z),(hx,y,z),.055,col=(.25,.29,.31))
+                B.beam((-hx,y,z),(hu-.35,y,z-.04),.085,col=(.40,.43,.45))
+                B.beam((hu+.20,y,z-.08),(hx,y,z),.075,col=(.30,.33,.35))
+            else:B.beam((-hx,y,z),(hx,y,z),.075,col=(.55,.51,.43))
     # Recessed diagonal charred inner bracing catches uneven fire spill. It is
     # behind the aperture, not an opaque plane filling its silhouette.
     if not gutted:
         for j in range(4):
             a=Vector((hu-1.25+j*.55,hz*.40,wall+.16));b=Vector((hu-.85+j*.55,hz*.04,H-.55))
-            B.beam(a,b,.045,col=(.09,.10,.11),ember=.018 if j%2 else .04)
+            B.beam(a,b,.065,col=(.32,.35,.37))
     if not gutted:
         for x in np.arange(-hx+.18,hx,.52):
             if seed==7 and x<-.7:continue
-            B.beam((x,.12,H-.19),(x,hz-.06,wall+.08),.055,col=(.20,.22,.23))
+            B.beam((x,.12,H-.19),(x,hz-.06,wall+.08),.075,col=(.55,.50,.43))
     # Daub has irregular missing patches, with woven rods underneath.
     for side in [-1,1]:
         for bay in range(3):
@@ -309,7 +317,13 @@ for seed,w,d,rise,collapse,hu,gutted in specs:
                 # Crumbled top contour rather than a ruler-straight panel.
                 pts=[(x0+.1,side*(hz-.025),.4),(x1-.1,side*(hz-.025),.4),(x1-.1,side*(hz-.025),top-.14),(x1-.48,side*(hz-.025),top+.04),((x0+x1)/2,side*(hz-.025),top-.07),(x0+.1,side*(hz-.025),top)]
                 B.face(pts,2,[(0,.02),(.98,.02),(.98,.95),(.75,.98),(.5,.9),(.02,.98)],col=[(.96,.94,.9),(.95,.92,.88),(.32,.30,.29),(.42,.39,.36),(.57,.53,.48),(.72,.67,.59)])
-            if side==-1:
+            if side==-1 and seed in (11,13):
+                for i,x in enumerate(np.arange(x0+.15,x1-.08,.23)):
+                    top=wall-rng.uniform(.05,.48)
+                    B.box((x,-hz-.045,(top+.42)/2),(.095,.065,(top-.42)/2),1,
+                          col=(.65+i%3*.11,.64+i%3*.10,.58+i%3*.08))
+                if bay==2:B.beam((x0+.1,-hz-.14,.72),(x1-.1,-hz-.14,1.65),.065,col=(.8,.78,.68))
+            elif side==-1:
                 for z in np.arange(.65,wall-.1,.13):
                     if bay==0 and not gutted and z<1.72:continue
                     B.beam((x0+.1,-hz-.03,z),(x1-.1,-hz-.045,z+rng.uniform(-.035,.035)),.021,col=(1.5,1.35,1.1))
@@ -320,7 +334,15 @@ for seed,w,d,rise,collapse,hu,gutted in specs:
             B.face([(x,-hz,wall),(x,hz,wall),(x,0,H-.15)],2,[(.01,.01),(.99,.01),(.5,.99)],(.55,.52,.47))
         # Crooked door planks, a dark recess visible between them.
         B.box((0,hz-.2,1.1),(hx-.1,.05,1),1,col=(.2,.24,.3))
-        for i in range(3):B.beam((-.55+i*.22,-hz-.10,.37),( -.42+i*.22,-hz-.13,1.50+rng.random()*.25),.12,col=(.6,.65,.7))
+        if seed in (3,19):
+            # One skewed half-door; the second half has fallen onto the sill.
+            for i in range(3):
+                B.box((-.52+i*.20,-hz-.10,1.04),(.085,.07,.68-i*.06),1,col=(.72,.75,.72))
+            B.beam((-.7,-hz-.18,.75),(-.04,-hz-.18,.68),.045,col=(.8,.8,.73))
+        elif seed==7:
+            for i in range(4):B.box((-.4+i*.23,-hz-.72,.085+i*.012),(.10,.66,.055),1,col=(.6,.63,.60))
+        # 11/13 have an entirely open doorway and an offset warm recess.
+        elif seed==11:B.box((.58,-hz-.75,.11),(.24,.65,.07),1,col=(.75,.72,.62))
     if seed in (3,7,13):
         # Smoke-blackened stone chimney, deliberately off-centre in the roof mass.
         B.box((-hx+.42,.45,3.85),(.24,.24,1.95),3,col=(.24,.25,.25))
@@ -363,7 +385,7 @@ for seed,w,d,rise,collapse,hu,gutted in specs:
             h=hole(u,v)
             # Carbon directly tints each straw card over 2-3 adjacent courses.
             # No brown intermediate halo: weathered reed -> grey ash -> black.
-            burn=clamp((1.55-h+.07*math.sin(u*23-v*17))/.43)
+            burn=clamp((1.27-h+.045*math.sin(u*23-v*17))/.21)
             soot=0
             if side==-1:
                 soot=math.exp(-((u-hu)/(1.0+collapse*.75))**2)*clamp((slope*.46-v)/.75)*(.54+.30*math.sin(u*13+v*.7)**2)
@@ -371,7 +393,7 @@ for seed,w,d,rise,collapse,hu,gutted in specs:
             weather=clamp(v/slope*.75+patch*.40)
             straw=np.array((.90,.77,.59))*(1-weather)+np.array((.52,.60,.65))*weather
             straw*=.63+.42*patch
-            straw*=1-soot*.88
+            straw*=1-soot*.38
             char=np.array((.045,.052,.057))*(.72+.48*abs(math.sin(u*31-v*17)))
             return tuple(straw*(1-burn)+char*burn)
         stage1_straw.roof(B,C,rng,hx,H,slope,D,N,hole,paint,rim,side,sag)
@@ -388,6 +410,8 @@ for seed,w,d,rise,collapse,hu,gutted in specs:
     smoke=[(-1.15,.36),(1.1,.64)] if seed==11 else [(hu,.48)]
     meta['huts'][str(seed)]={'flames':[[p[0],p[2],-p[1]] for p in anchors],
       'smoke':[[x,H-(rise+.28)*t,(hz+.55)*t] for x,t in smoke],
+      'door':'half-door' if seed in (3,19) else 'fallen' if seed==7 else 'open',
+      'walls':'plank' if seed in (11,13) else 'wattle',
       'damage':'frame' if gutted else 'collapsed-pitch' if seed==7 else 'two-apertures' if seed==11 else 'ragged-aperture'}
 
 bpy.ops.object.select_all(action='DESELECT')

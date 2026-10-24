@@ -6,7 +6,7 @@ import * as THREE from 'three';
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _ax = new THREE.Vector3();
 const _c = new THREE.Color();
-const KIND = { rock: 0, clod: 1, splinter: 2, stone: 3 };
+const KIND = { rock: 0, clod: 1, splinter: 2, stone: 3, metal: 4 };
 
 function rockGeometry() {
   const g = new THREE.IcosahedronGeometry(0.5, 1);
@@ -40,7 +40,7 @@ export class DebrisPool {
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStonePos = position; vStone = iStone;');
       shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vStonePos; varying float vStone;')
         .replace('#include <color_fragment>', `#include <color_fragment>
-          if (vStone > 0.5) {
+          if (vStone > 0.5 && vStone < 1.5) {
             vec3 cells = floor(vStonePos * 65.0);
             float grain = fract(sin(dot(cells,vec3(127.1,311.7,74.7))) * 43758.5453);
             float band = sin(vStonePos.x * 36.0 + vStonePos.y * 24.0 + sin(vStonePos.z * 21.0) * 1.3);
@@ -48,14 +48,16 @@ export class DebrisPool {
           }`)
         .replace('#include <opaque_fragment>', `
           // Warm mineral fill and a small rim keep shadowed stone facets readable at night.
-          if (vStone > 0.5) {
+          if (vStone > 0.5 && vStone < 1.5) {
             float rim = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.0);
             outgoingLight = max(outgoingLight, diffuseColor.rgb * vec3(0.38, 0.33, 0.26));
             outgoingLight += diffuseColor.rgb * vec3(0.12, 0.09, 0.045) * rim;
           }
+          // Thin incandescent metal splinters use this same warmed pool/program.
+          if (vStone > 1.5) outgoingLight = max(outgoingLight, diffuseColor.rgb * 4.0);
           #include <opaque_fragment>`);
     };
-    this.material.customProgramCacheKey = () => 'vfxStoneSurface2';
+    this.material.customProgramCacheKey = () => 'vfxStoneMetalSurface3';
     this.mesh = new THREE.InstancedMesh(rockGeometry(), this.material, N);
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3).setUsage(THREE.DynamicDrawUsage);
@@ -137,11 +139,11 @@ export class DebrisPool {
       _ax.set(this.axis[o], this.axis[o + 1], this.axis[o + 2]);
       _q.setFromAxisAngle(_ax, this.ang[i]);
       const k = this.kind[i];
-      if (k === 2) _s.set(s * 0.35, s * 2.2, s * 0.35); else if (k === 1) _s.set(s * 1.2, s * 0.8, s * 1.1); else _s.set(s, s, s);
+      if (k === 4) _s.set(s * 0.22, s * 2.8, s * 0.12); else if (k === 2) _s.set(s * 0.35, s * 2.2, s * 0.35); else if (k === 1) _s.set(s * 1.2, s * 0.8, s * 1.1); else _s.set(s, s, s);
       _p.set(this.pos[o], this.pos[o + 1], this.pos[o + 2]);
       _m.compose(_p, _q, _s);
       _m.toArray(M, i * 16);
-      this.stoneAttribute.array[i] = k === 3 ? 1 : 0;
+      this.stoneAttribute.array[i] = k === 3 ? 1 : k === 4 ? 2 : 0;
       C[o] = this.col[o]; C[o + 1] = this.col[o + 1]; C[o + 2] = this.col[o + 2];
     }
     this.mesh.count = this.n;

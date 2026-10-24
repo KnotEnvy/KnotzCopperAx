@@ -77,7 +77,7 @@ export default async (api) => {
   await api.evalGame(() => window.__KCA.debug.cast(1, 2));
   const preRollMs = clip ? 330 : 0;
   if (preRollMs) await api.advance(preRollMs);
-  const samples = []; let bestHold = 0, peakSample = -1, hottest = 0, hotSample = -1, mostChips = 0, crumbleSample = -1, measuredHold = false, measuredCrumble = false;
+  const samples = []; let bestHold = 0, peakSample = -1, hottest = 0, hotSample = -1, mostChips = 0, crumbleSample = -1, measuredHold = false, measuredCrumble = false, unlitShot = false;
   for (let i = 0; i < frameCount; i++) {
     await api.frames(1, step, 'earth');
     if ([18, 34, 42].includes(i)) await api.shot(['eruption', 'crumble', 'settle'][[18, 34, 42].indexOf(i)]);
@@ -100,12 +100,22 @@ export default async (api) => {
         debrisStats: { ...chip?.userData.magicDebrisStats },
         actors: g.world.actors.filter(a => a.pos && !a.removed && a.height && (a.team === 'enemies' || a.team === 'players'))
           .map(a => ({ id: a.id, kind: a.kind, type: a.typeId, height: a.height, x: a.pos.x, y: a.pos.y, z: a.pos.z, state: a.fsm?.name })),
+        smokeCount:g.vfx.fire?.items.filter(o=>o.row===2).length||0,
+        smokePeakAlpha:Math.max(0,...(g.vfx.fire?.items.filter(o=>o.row===2).map(o=>o.alpha)||[])),
         errors: window.__KCA.info().errors };
     }));
     const score = samples.at(-1).rocks.filter(r => r.kind === 'magic_column').reduce((n, r) => n + r.heights.reduce((sum,h,i)=>sum+(r.collapse[i]>0?0:h),0), 0);
     const heat = samples.at(-1).rocks.reduce((n, r) => n + r.energy.reduce((a, e) => a + e, 0), 0);
     if (heat > hottest) { hottest = heat; hotSample = i; await api.shot('peak'); }
-    if (score > 0 && score > bestHold) { bestHold = score; peakSample = i; await api.shot('hold'); }
+    if (score > 0 && score > bestHold) { bestHold = score; peakSample = i; await api.shot('hold');
+      if (process.env.EARTH_UNLIT === '1' && !unlitShot && i>=24) {
+        unlitShot=true;
+        await api.shot('silhouette-lit');
+        const gains=await api.evalGame(()=>{const a=[];window.__KCA.game.vfx.group.traverse(m=>{if(m.material?.userData.stoneHeatGain){a.push([m.uuid,m.material.userData.stoneHeatGain.value]);m.material.userData.stoneHeatGain.value=0;}});window.__KCA.game.renderer.render(0);return a;});
+        await api.shot('silhouette-unlit');
+        await api.evalGame(gains=>{window.__KCA.game.vfx.group.traverse(m=>{const a=gains.find(a=>a[0]===m.uuid);if(a)m.material.userData.stoneHeatGain.value=a[1];});window.__KCA.game.renderer.render(0);},gains);
+      }
+    }
     const falling = samples.at(-1).rocks.flatMap(r=>r.collapse || []);
     const maxFall = Math.max(0,...falling);
     if (samples.at(-1).chips > mostChips && maxFall > .12 && maxFall < .4) {

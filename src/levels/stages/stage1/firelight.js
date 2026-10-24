@@ -30,7 +30,7 @@ export function groundFirelight(material, huts, rocks = []) {
     }
     const edge = Math.min(1, Math.max(0, (z + 28) / 6), Math.max(0, (18 - z) / 5));
     const k = (j * w + i) * 4;
-    data[k] = Math.min(255, Math.round(heat * (0.45 + broad * 0.9) * edge * 255));
+    data[k] = Math.min(255, Math.round(heat * (0.79 + broad * 0.22) * edge * 255));
     data[k + 1] = Math.round(Math.max(0, Math.min(1, (drifts - 0.36) * 3.2)) * edge * 255);
     data[k + 2] = Math.round(Math.max(0, Math.min(1, (broad - 0.49) * 5)) * 255);
     // Baked contact occlusion from the same placed stones, no floating decals.
@@ -38,7 +38,7 @@ export function groundFirelight(material, huts, rocks = []) {
     for (const rock of contacts) {
       const dx=(x-rock.x)/(rock.s*(rock.sx||1)+.12), dz=(z-rock.z)/(rock.s+.10);
       const d=dx*dx+dz*dz;
-      if(d<7) ao *= 1-.76*Math.exp(-d*1.7);
+      if(d<7) ao *= 1-.40*Math.exp(-d*2.5);
     }
     data[k + 3] = Math.round(ao * 255);
   }
@@ -46,7 +46,7 @@ export function groundFirelight(material, huts, rocks = []) {
   tex.name = 'stage1-firelight-ash'; tex.generateMipmaps = true;
   tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
   tex.anisotropy = 4; tex.needsUpdate = true;
-  const gain = { value: new THREE.Vector3(1.35, 0.14, 0.18) };
+  const gain = { value: new THREE.Vector3(.90, 0.14, 0.18) };
   material.userData.groundFirelightGain = gain;
   const prev = material.onBeforeCompile, key = material.customProgramCacheKey;
   material.onBeforeCompile = (shader, renderer) => {
@@ -61,7 +61,7 @@ export function groundFirelight(material, huts, rocks = []) {
         vec3 baked = groundBake.rgb;
         vec4 grain = kN(vKW.xz * vec2(0.29, 0.63) + 0.137);
         float nearGround = 1.0 - smoothstep(8.0, 20.0, -vKW.z);
-        float scuff = mix(0.55, 1.15, grain.g) * (1.0 - kgRut * 0.38);
+        float scuff = mix(0.92, 1.06, grain.g) * (1.0 - kgRut * 0.38);
         // Cool ash reflects the dusk; amber illumination follows the burning huts
         // across the road. Scorched islands and tracks remain dark inside the pools.
         // Keep the actor-foot belt inside its 35–60 value range while preserving
@@ -69,7 +69,7 @@ export function groundFirelight(material, huts, rocks = []) {
         float beltBalance = mix(.78, 1.0, smoothstep(2.2, 3.6, abs(vKW.z)));
         vec3 bounce = vec3(0.48, 0.205, 0.075) * baked.r * baked.r * scuff * s1GroundGain.x * beltBalance;
         vec3 ash = vec3(0.045, 0.043, 0.056) * (0.3 + baked.g * 1.7) * s1GroundGain.y;
-        float scar = 1.0 - baked.b * 0.62;
+        float scar = 1.0 - baked.b * 0.20;
         totalEmissiveRadiance += vec3(.015, .016, .023) * s1Ash * nearGround * groundBake.a;
         totalEmissiveRadiance += (bounce + ash) * scar * nearGround * s1Reflectance * groundBake.a;
         // Sparse ember fissures in scorched near-verge soil, derivative filtered.
@@ -79,11 +79,11 @@ export function groundFirelight(material, huts, rocks = []) {
         float seam = (1.0 - smoothstep(0.009, 0.009 + aa, line)) * broken;
         float bed = smoothstep(0.12, 0.6, baked.b) * baked.r * smoothstep(2.1, 3.8, abs(vKW.z));
         float coal = s1Soil.a * smoothstep(0.35, 0.65, baked.b);
-        totalEmissiveRadiance += vec3(4.2, 0.65, 0.035) * (seam * bed * s1GroundGain.z + coal * .65) * nearGround;
+        totalEmissiveRadiance += vec3(4.2, 0.65, 0.035) * (seam * bed * s1GroundGain.z * .25 + coal * .65) * nearGround;
         // Only scattered hot sections cross the dusk look's 1.2 HDR-luma bloom
         // threshold. Only short, separated ember sections glow; no continuous lava veins.
         float hot = smoothstep(.60, .72, grain.b);
-        totalEmissiveRadiance += vec3(7.0, 2.4, .12) * seam * bed * hot * nearGround * 1.5;
+        totalEmissiveRadiance += vec3(7.0, 2.4, .12) * seam * bed * hot * nearGround * .18;
         diffuseColor.rgb *= groundBake.a;
       }`);
   };

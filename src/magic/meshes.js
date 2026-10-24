@@ -161,41 +161,14 @@ function boxUV(geo, scale = 0.5) {
   return g;
 }
 
-let _fistGLB = null;
-/** Swap the procedural fist for the sculpted GLB (blender/build_fx_titanfist.py). Safe to call repeatedly. */
-export function preloadTitanFist(vfx) {
-  if (!_fistGLB) {
-    _fistGLB = import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) =>
-      new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL || '/'}assets/models/fx_titan_fist.glb`)).then((gltf) => {
-      let geo = null;
-      gltf.scene.updateMatrixWorld(true);
-      gltf.scene.traverse((o) => { if (!geo && o.isMesh) geo = o.geometry.clone().applyMatrix4(o.matrixWorld); });
-      if (!geo) return null;
-      const p = geo.attributes.position;
-      // Keep the sculpted fingers/palm full size, compress the long forearm above the wrist.
-      for (let i = 0; i < p.count; i++) {
-        const y=p.getY(i),x=p.getX(i),z=p.getZ(i);
-        // Erode the two manufactured cuff rings into the continuous stone forearm.
-        const band=1-.16*Math.exp(-(((y-2.36)/.25)**2))-.15*Math.exp(-(((y-3.51)/.14)**2));
-        const chip=.010*Math.sin(x*9+y*5)*Math.sin(z*8-y*4);
-        p.setXYZ(i,x*band+chip,y>1.7?1.7+(y-1.7)*.28:y,z*band+chip*.7);
-      }
-      geo.computeVertexNormals();
-      return fracturedRock(boxUV(geo, 1.4), 2.1, true);
-    }).catch(() => null);
-  }
-  return _fistGLB.then((geo) => {
-    if (!geo) return;
-    const f = rockField(vfx, 'fist');
-    if (f.mesh.geometry !== geo) f.geometry(geo.clone());
-  });
-}
+/** The fist and every earth tier share the sculpted/baked basalt family. */
+export function preloadTitanFist(vfx) { return preloadBasalt(vfx); }
 let basaltGLBs;
 /** Three authored fracture silhouettes, instanced separately; one material program, no extra render pass. */
 export async function preloadBasalt(vfx) {
   if (!basaltGLBs) basaltGLBs = import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) =>
-    Promise.all([0, 1, 2, 3].map(async variant => {
-      const gltf = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL || '/'}assets/models/${variant === 3 ? 'magic_earth_chip' : `magic_basalt${variant}`}.glb`);
+    Promise.all([0, 1, 2, 3, 4, 5].map(async variant => {
+      const gltf = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL || '/'}assets/models/${['magic_basalt0', 'magic_basalt1', 'magic_basalt2', 'magic_earth_chip', 'magic_earth_boulder', 'magic_earth_fist'][variant]}.glb`);
       let geo;
       gltf.scene.updateMatrixWorld(true);
       gltf.scene.traverse(o => { if (!geo && o.isMesh) { geo = o.geometry.clone().applyMatrix4(o.matrixWorld); geo.userData.earthShardIndexCount = o.userData.earthShardIndexCount; } });
@@ -216,17 +189,20 @@ export async function preloadBasalt(vfx) {
     })));
   const [geos] = await Promise.all([basaltGLBs, preloadStoneSurface()]);
   geos.slice(0, 3).forEach((g, variant) => rockField(vfx, 'column', { variant }).geometry(g.clone()));
-  // Every tier draws from the same authored fracture family (the titan keeps its canonical fist silhouette).
-  const shard = geos[1].clone();
-  // A narrow complete fractured crown remains a spike rather than a cropped root cell.
-  shard.scale(.48, 1.7, .48); rockField(vfx, 'spike').geometry(shard);
-  // Rounded irregular icosahedral boulders; no box-shaped column shard or green vein map.
-  const rock = boulderGeo();
-  rockField(vfx, 'boulder').geometry(rock);
-  const chip = geos[3].clone(); chip.translate(0, -.42, 0); rockField(vfx, 'chip').geometry(chip);
+  // Lower-cost pointed chipped rocks for the many T1/T4 fault spikes; full columns remain hero assets.
+  const shard = geos[3].clone(), sp = shard.attributes.position;
+  for (let i=0;i<sp.count;i++) {
+    const taper=Math.max(.12,1-sp.getY(i)*.95);
+    sp.setXYZ(i,sp.getX(i)*taper*.70,sp.getY(i)*1.9,sp.getZ(i)*taper*.70);
+  }
+  shard.computeVertexNormals(); shard.computeBoundingBox(); shard.computeBoundingSphere();
+  rockField(vfx, 'spike').geometry(shard);
+  rockField(vfx, 'boulder').geometry(geos[4].clone());
+  rockField(vfx, 'fist').geometry(geos[5].clone());
+  const chip = geos[3].clone(); chip.translate(0, -.40, 0); rockField(vfx, 'chip').geometry(chip);
 }
 const CAPS = { spike: 96, column: 40, boulder: 40, chip: 320, fist: 2 };
-const TINT = { spike: '#737477', column: '#4d515a', boulder: '#747476', chip: '#737478', fist: '#5c6069' };
+const TINT = { spike: '#737477', column: '#777e89', boulder: '#747476', chip: '#737478', fist: '#8b9099' };
 
 const fields = new WeakMap();
 
@@ -391,7 +367,9 @@ export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
         }
         if (basalt) {
           const fall = it.fractured ? Math.max(0, a - it.rise - it.hold) : 0;
-          energy.setX(n, (kind === 'chip' ? .42 : .82 + .18 * Math.exp(-a * 7)) * Math.exp(-fall * 5));
+          // Fracture faces stay orange then cool through red over ~0.6 s, including small airborne grit.
+          const cooling = it.fracture ? fall : kind === 'chip' ? a * .55 : 0;
+          energy.setX(n, (kind === 'chip' ? .92 : .94 + .06 * Math.exp(-a * 7)) * Math.exp(-cooling * 2.7));
           collapse.setXY(n, it.fracture ? fall : 0, it.groundY);
         }
         rendered[n] = it; mesh.setMatrixAt(n++, _m);

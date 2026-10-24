@@ -1,0 +1,20 @@
+C2: work-in-progress checkpoint after the 2026-10-23 machine overload (round 13 builders unfinished)
+
+On 2026-10-23 two enemy release bakes used ~21 GB between them, swap filled, and load reached ~90. Bakes slowed to a
+crawl (one texture bake took 4 h), and most builder agents dropped their API connection. The machine has since been
+restarted. This commit saves every builder's partial work so the resume round starts from a clean tree:
+
+- Stage 1 r14 (done): cavity framing, multi-scale soil, varied hut doors/walls, bevelled stones; ONE release kit.
+- Earth magic r12 (done): sculpted basalt columns, full-shaft magma channels, articulated fist, AO/normal bake.
+- Select hands r13 (done): curved metacarpal deck, compact carpals, curling fingers (34k tris).
+- Hit fx r13 + fire r7 (code done, final S5 perf + direction capture outstanding).
+- Weapons r6 (engine value-range + select reflection env + fast bakes; release bakes outstanding).
+- Seraphine r10 (alpha hair cards, sun-disc circlet, face fixes; release build outstanding).
+- Viper r6 (crest/hood, own head fit, cape chains; source only, game still ships the r1 GLBs).
+- Marauders/thieves r8 (source; release outputs in progress/tmp, not yet promoted).
+- Varkhul rebuild (new build_boss_varkhul.py + flail/ball; not yet built) and bosses r13 code (carry, stage-4 intro,
+  witchfire, captain entrance, card clearance, stage-3 framing; verification outstanding).
+- Crowd AI r12 (frame floor, hero spacing, veto/first-attack changes; final probe batch + gate outstanding).
+- UI r13 (partial: throne, ranking, select lighting).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

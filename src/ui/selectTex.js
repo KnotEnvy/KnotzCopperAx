@@ -95,3 +95,56 @@ export function rockMaps(n = 1024, seed = 9) {
   c.putImageData(id, 0, 0); h.putImageData(hd, 0, 0);
   return { map: tex(col, true), normalMap: tex(normalFrom(hgt, n, 4.5), false) };
 }
+
+/** C2 r13 (board r12 "blue-black procedural cracked noise"): authored ashlar masonry for the vault — five courses per tile of large dressed
+ *  blocks (running bond, 1.5-2.6 m on the vault), each with its own tint, a bevelled doming, chipped corners, water streaks off the lower
+ *  edge and sunk dark mortar, so the wall reads as large quiet forms (a few big joints) instead of a busy crack network. Low contrast on purpose:
+ *  the wall must stay darker and quieter than the heroes in front of it. */
+export function masonryMaps(n = 1024, seed = 9) {
+  const R = rng(seed), col = mk(n), hgt = mk(n), c = col.getContext('2d'), h = hgt.getContext('2d');
+  c.fillStyle = '#06070a'; c.fillRect(0, 0, n, n); h.fillStyle = '#000'; h.fillRect(0, 0, n, n);
+  const pal = ['#5b6068', '#50555e', '#666a72', '#474c55', '#5d6169', '#53585f', '#4a4e57', '#6a6963'];
+  const rows = 5, rh = n / rows;
+  for (let r = 0; r < rows; r++) {
+    const cnt = 3, w = []; let tot = 0;
+    for (let i = 0; i < cnt; i++) { w.push(0.75 + R() * 0.65); tot += w[i]; }
+    let x = R() * n;
+    for (let i = 0; i < cnt; i++) {
+      const sw = (w[i] / tot) * n, g = 7 + R() * 3;
+      const x0 = x + g, x1 = x + sw - g, y0 = r * rh + g, y1 = (r + 1) * rh - g;
+      const base = pal[Math.floor(R() * pal.length)], lean = (R() - 0.5) * 10;
+      for (const ox of [-n, 0, n]) {
+        const j = () => (R() - 0.5) * 6;
+        const P = [[x0 + ox + j(), y0 + j()], [x1 + ox + j(), y0 + j()], [x1 + ox + lean * 0.3 + j(), y1 + j()], [x0 + ox + lean * 0.3 + j(), y1 + j()]];
+        const cp = (ctx) => { ctx.beginPath(); P.forEach((p, q) => (q ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); };
+        const gr = c.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, '#9a9fa8'); gr.addColorStop(0.45, base); gr.addColorStop(1, '#23262d');
+        cp(c); c.fillStyle = base; c.fill(); c.globalAlpha = 0.5; c.fillStyle = gr; c.fill(); c.globalAlpha = 1;
+        // lit top bevel / dark bottom lip painted into the albedo so the course relief reads even where the normal map is flat
+        c.lineJoin = 'miter'; c.lineWidth = 4; c.strokeStyle = 'rgba(190,196,206,.14)'; c.beginPath(); c.moveTo(P[3][0] + 3, P[0][1] + 3); c.lineTo(P[1][0] - 3, P[1][1] + 3); c.stroke();
+        c.strokeStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.moveTo(P[3][0] + 3, P[3][1] - 3); c.lineTo(P[2][0] - 3, P[2][1] - 3); c.stroke();
+        // chipped corners cut back to mortar
+        for (let k = 0; k < 2; k++) if (R() < 0.55) {
+          const q = [P[0], P[1], P[2], P[3]][Math.floor(R() * 4)], dx = (q[0] > (x0 + x1) / 2 + ox ? -1 : 1), dy = (q[1] > (y0 + y1) / 2 ? -1 : 1), s = 14 + R() * 26;
+          c.fillStyle = '#07080b'; c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[0] + dx * s, q[1]); c.lineTo(q[0], q[1] + dy * s * (0.6 + R() * 0.6)); c.closePath(); c.fill();
+          h.fillStyle = '#000'; h.beginPath(); h.moveTo(q[0], q[1]); h.lineTo(q[0] + dx * s, q[1]); h.lineTo(q[0], q[1] + dy * s); h.closePath(); h.fill();
+        }
+        const cxm = (x0 + x1) / 2 + ox, cym = (y0 + y1) / 2, rr = Math.hypot(sw, rh) * 0.55;
+        const hg = h.createRadialGradient(cxm, cym, 0, cxm, cym, rr); hg.addColorStop(0, '#e0e0e0'); hg.addColorStop(1, '#8c8c8c');
+        cp(h); h.fillStyle = hg; h.fill();
+      }
+      x += sw;
+    }
+  }
+  // quiet weathering: low-frequency tone, a little grit, and water stains running down from the joints; no hairline crack network
+  const f1 = fbmField(n, 6, 4, seed + 1), f2 = fbmField(n, 40, 3, seed + 2), f3 = fbmField(n, 3, 2, seed + 3);
+  const id = c.getImageData(0, 0, n, n), d = id.data, hd = h.getImageData(0, 0, n, n), hdd = hd.data;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const i = y * n + x, m = 0.88 + 0.2 * f1[i] + 0.1 * (f2[i] - 0.5), stain = Math.max(0, f3[i] - 0.55) * (0.5 + 0.5 * Math.sin(x * 0.07 + f1[i] * 9));
+    const k = m * (1 - 0.3 * stain);
+    d[i * 4] *= k * 0.98; d[i * 4 + 1] *= k; d[i * 4 + 2] *= k * 1.02;
+    const v = Math.min(255, hdd[i * 4] * (0.88 + 0.24 * f2[i]));
+    hdd[i * 4] = hdd[i * 4 + 1] = hdd[i * 4 + 2] = v;
+  }
+  c.putImageData(id, 0, 0); h.putImageData(hd, 0, 0);
+  return { map: tex(col, true), normalMap: tex(normalFrom(hgt, n, 3.4), false) };
+}

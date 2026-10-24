@@ -417,3 +417,71 @@ not a model defect, but consider a rim light in tools/viewer.html for future her
   shot.png, in-game 3/4 close-ups r2rel/ingame_face/{close_cam,close_34,face_34,face_front}.png (+ *_head.png crops),
   reference panel r2rel/ref_vs_ours.png. Scratch (ignored): progress/tmp/c2r2/ (fit / diag / patch scripts, fast-build
   backups, numpy previews). All own processes exited (Blender + capture chains); no server started; no commit.
+
+## Wave C2 r3 (iter 10) — hair CARDS over a dark under-mass; sun-disc circlet; face appeal (board r9 FAIL 6.0: segmented shell hair)
+- Board C2 r9 (Sol 6.5 / Muse 6.17 / Opus 5.5): the base-mesh face is credited by every seat; the unanimous gap is the
+  sculpted-solid hair (slab seams, dark gaps, low-res stripe bump, flat ribbon tendrils, swim-cap profile), the circlet
+  (a wire + bead), the parted mouth / exposed irises and the throat crease. Refs used: seraphine_head.png,
+  seraphine_hair_back.png, seraphine_face_expression.png and the NEW seraphine_hair_circlet.png (tapered locks with a
+  wispy hairline, plait + braid, rayed sun-disc circlet).
+- APPROACH CHANGE (hair): alpha-tested HAIR CARDS. New file blender/seraphine_hair_cards.py:
+  * `make_atlas` (pure numpy, no Blender slot, 3 s): a 1024 x 1024 strand atlas of 8 strips (4 dense lock strips with
+    a solid body to ~62 % and tapered split tips, 2 medium strips with ragged edges, 2 wispy strips of 11 thick
+    strands) -> public/assets/textures/seraphine_hair_{albedo (RGBA: alpha = strand coverage), normal (from the
+    strand height field), orm}.png; per-strand value variation, roots in shadow, a painted sheen band a third of
+    the way down, warmer tips, colour dilated under zero alpha (mip bleed). Strand widths 1.8-4.8 px so the
+    strips survive alpha test (cutoff 0.4) + mips at the game camera.
+  * `design_cards` (numpy, rides the body + under-mass field): layer A = one dense card per designed lock (same roots /
+    flow as the under-mass locks, 1.05 x lock width, 1.6 mm above the under-mass), layer B = a half-offset shingle of
+    narrower medium cards 3.6-4.6 mm up, 62-82 % length (tapered tips end mid-crown), 26 hairline wisps from a
+    hairline ring 5 deg below the old lock roots (roots on the forehead / temple skin, flowing back over the band),
+    4 temple tendrils = thin wispy cards resting 1.6 mm ON the cheek skin (projected on the body field), 10 nape
+    cards behind the ears down to the gather. `card_mesh`: 3 verts across (1.2 mm cup), UVs into the atlas strips
+    (root at v = 1), SCALP normals (the under-mass gradient) as custom normals so the cards shade as one volume.
+  * `build_card_object` (bpy): a SECOND skinned mesh `hero_seraphine_hair` (100 % head), `card_material`: Principled
+    with albedo alpha -> Math GREATER_THAN 0.4 -> Alpha (the 5.2 glTF exporter writes alphaMode MASK / alphaCutoff
+    0.4 from that pattern), double sided; `patch_glb` forces the same in the GLB JSON after export (safety net).
+    The game: GLTFLoader -> MeshStandardMaterial alphaTest 0.4, characterLook patches it like any lit material;
+    Renderer leaves alpha-tested casters to three's per-material depth clone (alpha-tested shadows); the depth
+    pre-pass skips it. No runtime file touched.
+  * Under-mass: the designed locks stay but 0.8 x thickness, 0.6 x bulge, k_mass 6 mm (no hard valleys), no
+    StrandChain grooves, painted dark + matte in p_hair (ids < n_lock via extra n_lock: rgb x 0.52, rough + 0.12), so
+    every gap between cards reads as shadow. The sculpted tube tendrils are gone (cards). Braid / French plait
+    unchanged and still vivid.
+- Sun-disc circlet: 15 mm disc + 12 tapering rays to 21.5 / 26.5 mm + a 9 mm dome on the band centre, gold beads on
+  the band at +-7 ring samples (reference seraphine_hair_circlet.png).
+- Face (seraphine_basemesh.py PARAMS; the 0.8 mm grid was refitted -> blender/out/seraphine_head_sdf_0.8.npz, r2 grid
+  kept at progress/tmp/c2r3/head_sdf_0.8_r2_backup.npz): eye_scale 1.24 -> 1.20, NEW lid_drop 2.0 mm (upper lid
+  margin moved down over the iris, front of the eye only), NEW sulcus_fill 1.0 mm (the crease under the lower lip
+  that baked as a dark slit), lip_close 2.4 -> 3.4 mm (lips together), jaw_in 3 -> 4 mm, chin_down 2.5 -> 3 mm,
+  brow_soft 1 -> 2 mm; iris_deg 38 -> 41, lid_shadow 0.55 -> 0.72. Neck: weld k 10 -> 16 mm, suprasternal fill
+  40 x 22 x 34 mm at k 40 mm (throat crease / collarbone dip).
+- Perf baseline BEFORE (r9 GLB; progress/tmp/c2r3/perf_before/summary.md): S1 combat seraphine ≈1650 Ti 6.03 ms
+  (est 0.63 ms, 131 calls, 706 k tris).
+- Slot-free iteration: progress/tmp/c2r3/diag.py = the r2 numpy ray-marcher + the cards rasterised with the ATLAS
+  alpha / albedo (depth-tested against the march) -> progress/tmp/c2r3/diag/v1_* (flat card colours: wreath-like
+  hairline, crossing layer-B flows, cards too wide) and v2_* (regularised shingle, hairline lowered, nape ring):
+  reads as swept strand hair with a visible plait from the back.
+- [ckpt c2r3-1] fast build #1 (242 s, 29710 tris incl. 2512 card tris / 86 cards, validate ALL OK, 6 webp textures,
+  0 page / console errors on every capture incl. stage 1 and the two-mesh GLB): the card material exported as MASK
+  0.4 double-sided and alpha-tests in the game; BUT the under-mass baked as a bald pink dome: the card mesh was in
+  the scene during the bake and the hair_lo bake rays hit the cards' default material. Fixed: the card object is
+  created AFTER the bake. Also: card albedo too pale under the game grade (card base 156/56/16 -> 126/40/9), dense
+  strip lateral fade 10 -> 16 px, lid_drop 1.3 -> 2.0 mm (lids barely moved), neck weld softened.
+- [ckpt c2r3-2] fast build #2 (173 s, 29990 tris: under-mass 3494 + 97 cards 2792; validate OK, 0 errors on all 10
+  captures; progress/shots/hero-seraphine/c2/r3fast2/* + crops/hair_r9_vs_r10.png, face_r9_vs_r10_front.png): the
+  under-mass bakes dark now, the mouth is closed (no slit), the jaw/throat softer. BUT the cards rendered as PALE
+  WHITE-BLUE "paper flakes" and the sun disc was hidden under the hairline wisps. Diagnosed in the LIVE renderer with
+  a material-override scenario (progress/tmp/c2r3/matvar.mjs, panels progress/tmp/c2r3/matvar/panel*.png): the
+  embedded webp albedo matches the source (dark copper), black albedo / no rim / metalness 0 / normalScale 0 /
+  envMapIntensity 0 all keep the white flakes, roughness 10 removes them -> it is SPECULAR: the thin cards sit at
+  grazing angles everywhere and Schlick Fresnel turns a glossy (ORM G ~0.58) dielectric into a mirror of the cool
+  fill. Fixes: atlas roughness 0.90-0.98 (the sheen is painted), KHR_materials_specular specularFactor 0.12 written
+  by patch_glb (three -> MeshPhysicalMaterial.specularIntensity = F90 cap; verified live: isMeshPhysicalMaterial,
+  specularIntensity 0.3 on the test patch, 0 errors), sheen band 0.42 -> 0.26, torn lateral strip edges (24 px +
+  row noise), an interleaved A' shingle (narrower cards between the A roots, 0.62-0.74 x width; A 0.92 x), hairline
+  wisps at |az| < 26 deg start above the band (el >= 44) so the medallion shows, lid_drop 2.0 -> 2.8 mm (+ 1.7 mm
+  forward so the lid stays off the ball), iris 43 deg, lid_shadow 0.80, --hair-tris 3300 for budget margin.
+  Side finding (not shipped-relevant): removing a texture map from the card material at runtime (needsUpdate) makes
+  the card mesh disappear in the showcase; needsUpdate alone, colour / roughness / metalness / normalScale uniforms
+  are fine; no console warning. The game never changes the maps (hit flash = emissive uniform).

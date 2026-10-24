@@ -78,6 +78,7 @@ const SP_EE_FAR = 0.84; // m: …for pairs SP_DZ..SP_DZMAX apart in depth (one s
 const SP_EH = 0.82;    // m: foe–hero centre gap (critic: "attackers stand on top of their hero, hold ~0.6 m"); hero clinch contact is ≤ 1.0 m
 const SP_EH_PRESS = 0.78; // m: …while the hero walks / lunges into the foe (ordinary body contact: walk-in clinch, close strings)
 const SP_DZ_EH = 1.2; // m: the foe–hero floor holds only on the hero's own depth row (a detour round him passes behind / in front)
+const SP_EH_FAR = 0.68; // C2 r2: foe–hero screen gap for standing foes a band off his row (the probe flags < 0.6 m)
 const SP_DZ = 1.5, SP_DZMAX = 2.9;
 const SP_VOV = 0.42; // silhouette height overlap at/above which two bodies need their own screen columns (probe flags ≥ 0.5) // m: depth gaps — below SP_DZMAX two upright bodies overlap ≥ ~50 % of their height on screen
 const SP_STEP = 0.08; // m per tick: the most a body is slid by the floor (≈ 4.8 m/s; 0.055 lost the dense 2P crowd — 3 seeds pooled: 0.07 → 5.2 %, 0.085 → 3.3 % overlap)
@@ -96,6 +97,20 @@ const FLANK_BAL = 2.0; // solo waiter placement: cost per waiter a side holds be
 const PIN = 0.12;      // hard band: an outer-side attacker here would stand < ~0.7 m from the edge (half cut off) — never
 const PIN_PREF = 0.2;  // soft band (board: 'within ~15 %'): the first attacker on the hero takes the inner flank while it is free
 const STRIKE_IN = 0.6; // body half-width ~0.4 + margin: the whole body is inside the frame // m: an attacker's body centre must be at least this far inside the frame to start a move
+// C2 r2 FRAME FLOOR (board r11: "foes take the slot beyond the pinned heroes and are fought half or wholly off-screen —
+// '5 HITS' on a foe clipped at x 0–40"; enemies have no screen clamp, only the world extents, so knockbacks carried them
+// past a screen lock out of the frame). Every foe out of its walk-in keeps its body centre EDGE_FOE m inside the frame
+// (90 px at 1600 wide ≈ 0.8 m at the hero row; 1.0 m keeps the margin on the back rows): walkers / reeling foes are slid
+// in, a knockback / throw flight meets an invisible wall at EDGE_WALL (a small bounce, SoR-style), a body on the floor
+// is eased in. A foe squeezed between that floor and a hero on the hero's row steps off his row in depth and goes round.
+const EDGE_FOE = 1.0;
+const EDGE_WALL = 1.15;
+const PIN_VETO = 0.17; // C2 r2: attack-start veto band (probe 'pinned' = 15 %); PIN stays the slot-side reference
+const PIN_SIDE = 0.2;  // C2 r2: attackSide routes attackers to the inner flank inside this band (before the veto applies)
+const STRIKE_IN2 = 0.95; // C2 r2: an attacker's centre must be this far inside the frame to start a move (was 0.6)
+const SP_HH = 0.85;   // C2 r2: hero–hero screen gap below which two standing heroes are eased apart (board: co-op heroes stack)
+const SP_HH_STEP = 0.025; // m per tick per hero (≈ 1.5 m/s: a soft body, never fights the stick)
+const FIRST_DUE = 180; // C2 r2: ticks after a foe first stands fully in frame without having attacked → priority (cap ≤ 6 s)
 const SLIDE_MODES = ['circle', 'retreat', 'keep']; // r5b: brain modes that may be slid sideways out of a shared screen column
 const NOPUSH = ['thrown', 'grabbed', 'clinch', 'bones', 'rise', 'dead'];
 
@@ -132,6 +147,12 @@ export class CrowdDirector {
       if (!a || !t) return;
       if (a.kind === 'hero' && t.team === 'enemies' && !ev.blocked) this._pressure.set(a.id, Math.min(80, (this._pressure.get(a.id) || 0) + (ev.damage || 0)));
       if (t.kind === 'hero') this._pressure.set(t.id, (this._pressure.get(t.id) || 0) * 0.4);
+      // C2 r2 AGGRO: a foe struck by a hero turns on that hero (board r11: a skeleton beaten by one hero kept its token on the
+      // other one 9 m away and walked there for 25 s without a swing). The co-op balance pass leaves it there for 1.5 s.
+      if (a.kind === 'hero' && t.team === 'enemies' && t.brain && !this.noAggro && a.alive && t.aiTarget !== a) {
+        if (this.ai.tokens && this.ai.tokens.has(t)) this.ai.tokens.release(t);
+        t.aiTarget = a; t.aiAggroT = game.tick; this.stats.aggro = (this.stats.aggro || 0) + 1;
+      } else if (a.kind === 'hero' && t.team === 'enemies') t.aiAggroT = game.tick;
       // Rider jump-slash (GA): an enemy hit flagged `dismount` knocks a mounted hero off its beast (Mount API).
       if (a.team === 'enemies' && ev.hit && ev.hit.dismount && !ev.blocked && t.mountedOn && t.mountedOn.dismount) {
         try { t.mountedOn.dismount({ knocked: true }); } catch (e) { /* mounts specialist owns the rules */ }
@@ -241,7 +262,9 @@ export class CrowdDirector {
     const back = e && this.isElite(e) && Math.sign(e.pos.x - t.pos.x) === -(t.facing || 1) ? 1.35 : 1;
     // r8: co-op has two heroes soaking the crowd (twice the attack starts at the same per-hero gap): a wider gap keeps a 2P run in budget
     const gap = this.cfg.strikeGap * (this._nh > 1 ? 1.2 : 1) * last.w * gov * back * (punish && h <= 1 ? 0.5 : 1) * (1 - Math.min(0.3, this.pressure(t) / 120));
-    if (this.game.tick - last.tick < gap) return false;
+    // C2 r2: a foe that has not attacked yet and is due (FIRST_DUE) only waits out a short gap (the heat ceiling still holds)
+    const first = e && e.aiOverdue && !e.aiHasAtk && !this.noFirstDue ? Math.min(gap, 45) : gap;
+    if (this.game.tick - last.tick < first) return false;
     // A starved tank's reserved strike: everybody else holds their swing until it commits (or the hold lapses).
     const r = this._reserve.get(t.id);
     if (r && e && r.id !== e.id) {
@@ -388,6 +411,9 @@ export class CrowdDirector {
     const k = (z) => this.sk(z);
     const tk = this.ai.tokens, B = [], V = c.position.constructor;
     c.updateMatrixWorld();
+    const ff = !this.noFrameFloor, eIn = ff ? this.edgeFoe ?? EDGE_FOE : 0.5;
+    if (ff) this.frameWall(g);
+    if (!this.noHeroSpace) this.heroSpace(g, c);
     for (const a of g.world.actors) {
       if (a.removed || !a.alive || a.pos.y > 0.45 || a.kind === 'boss' || a.kind === 'mount') continue;
       const hero = a.kind === 'hero';
@@ -405,9 +431,17 @@ export class CrowdDirector {
       else if ((tk && tk.has(a)) || (a.brain && a.brain.mode === 'attack')) w = 0.45;
       // silhouette height on screen (NDC y of feet and head): two bodies interact only while their silhouettes overlap
       const ft = new V(a.pos.x, a.pos.y, a.pos.z).project(c).y, hd = new V(a.pos.x, a.pos.y + (a.height || 1.8), a.pos.z).project(c).y;
-      B.push({ a, hero, w, cap, s, z: a.pos.z, k: k(a.pos.z), lo: this.sx(vr.xMin + 0.5, a.pos.z), hi: this.sx(vr.xMax - 0.5, a.pos.z), moved: 0, y0: ft, y1: hd });
+      B.push({ a, hero, w, cap, s, z: a.pos.z, k: k(a.pos.z), lo: this.sx(vr.xMin + (hero ? 0.5 : eIn), a.pos.z), hi: this.sx(vr.xMax - (hero ? 0.5 : eIn), a.pos.z), moved: 0, em: 0, y0: ft, y1: hd });
     }
-    if (B.length < 2) return;
+    // C2 r2 FRAME FLOOR: a standing / reeling foe whose body centre is within EDGE_FOE of the frame edge (or past it) is
+    // slid back in (walkers fastest, a swinger barely); the pair floor below then never pushes it back out
+    if (ff) for (const b of B) {
+      if (b.hero) continue;
+      const f = b.a.fsm, capE = f.is('attack') ? 0.03 : f.is('hitstun', 'block') ? 0.06 : 0.075;
+      const m = b.s < b.lo ? Math.min(capE, b.lo - b.s) : b.s > b.hi ? -Math.min(capE, b.s - b.hi) : 0;
+      if (m) { b.s += m; b.em = Math.abs(m); b.dir = Math.sign(m); this.stats.edgeFloor = (this.stats.edgeFloor || 0) + 1; }
+    }
+    if (B.length < 2) { for (const b of B) if (b.em) this.unslide(b, g); return; }
     let pushes = 0;
     for (let it = 0, nIt = this.spIters ?? 10; it < nIt; it++) {
       let any = false;
@@ -426,10 +460,17 @@ export class CrowdDirector {
           if (e.fsm.is('clinch', 'hitstun') || (h.fsm && h.fsm.is('grabbed', 'clinch'))) continue; // a foe reeling from the hero's string: the combo owns that spacing
           // a band off the hero's row only WAITERS keep clear of his column (a waiter parked behind him hides his torso); an
           // attacker going round behind / in front of him (depth detour) must pass it
-          if (dz >= (this.spDzEH ?? SP_DZ_EH) && (e.aiCrossing || (tk && tk.has(e)) || !e.brain || e.brain.mode !== 'circle')) continue;
+          // C2 r2 OFF-ROW FLOOR: …and every other standing foe (a token holder walking in, a reeling foe, a swinger) keeps
+          // SP_EH_FAR off his column: the board's 'foe within 0.6 m of a hero' was mostly these (a hero walking past a foe on
+          // another row, the partner's attacker a band behind him). Detours round him (aiCrossing / squeezed) still pass.
+          let far = false;
+          if (dz >= (this.spDzEH ?? SP_DZ_EH) && (e.aiCrossing || (tk && tk.has(e)) || !e.brain || e.brain.mode !== 'circle' || (e.aiSqueeze != null && g.tick - e.aiSqueeze < 40))) {
+            if (this.noEhFar || e.aiCrossing || !e.brain || (e.aiSqueeze != null && g.tick - e.aiSqueeze < 40)) continue;
+            far = true;
+          }
           // the HERO pressing in (walking into the foe, or lunging in a move) is held by ordinary body contact, not a shove
           const press = (h.fsm && h.fsm.is('attack', 'run')) || (h.vel && h.vel.x * Math.sign(e.pos.x - h.pos.x) > 0.4);
-          needM = press ? SP_EH_PRESS : SP_EH;
+          needM = far ? this.spEhFar ?? SP_EH_FAR : press ? SP_EH_PRESS : SP_EH;
         }
         const need = needM * (p.k + q.k) / 2;
         const d = q.s - p.s, ad = Math.abs(d);
@@ -441,8 +482,13 @@ export class CrowdDirector {
         const hv = eh ? (() => { const h = p.hero ? p.a : q.a; return h.vel ? Math.abs(h.vel.x) / 60 : 0; })() : 0;
         const room = (b, sgn) => (b.hero ? 0 : Math.max(0, Math.min(Math.max(b.cap, eh ? hv + 0.01 : 0) - b.moved, sgn > 0 ? b.hi - b.s : b.s - b.lo)));
         const rp = room(p, -dir), rq = room(q, dir);
-        if (rp + rq <= 1e-5) continue;
         let over = need - ad, sp = p.w / Math.max(1e-6, p.w + q.w);
+        // C2 r2 SQUEEZE: a foe between the frame floor and a hero on his row can't make room in x → it leaves his row in depth
+        if (eh && ff) { const fb = p.hero ? q : p, fd = p.hero ? dir : -dir, fr = fd > 0 ? fb.hi - fb.s : fb.s - fb.lo; if (fr < over - 0.02) fb.sq = p.hero ? p.a : q.a; }
+        // …and two foes pressed together against the frame floor (one walking out to the edge, one mid-swing there): the one at
+        // the floor that can't make the room steps off the other's row in depth too
+        else if (!eh && ff && !this.noSqueeze && dz < SP_DZ && rp + rq < over - 0.02) { const pAt = (dir > 0 ? p.s - p.lo : p.hi - p.s) < 0.05, qAt = (dir > 0 ? q.hi - q.s : q.s - q.lo) < 0.05, fb = pAt ? p : qAt ? q : null; if (fb && !fb.sq && !fb.a.fsm.is('attack')) fb.sq = fb === p ? q.a : p.a; }
+        if (rp + rq <= 1e-5) continue;
         let mp = Math.min(rp, over * sp), mq = Math.min(rq, over - mp);
         if (mq < over - mp - 1e-6) mp = Math.min(rp, over - mq); // q is stuck (frame edge / cap): p takes the rest
         if (mp > 0) { p.s -= dir * mp; p.moved += mp; p.dir = -dir; }
@@ -452,13 +498,67 @@ export class CrowdDirector {
       if (!any) break;
     }
     for (const b of B) {
-      if (b.hero || !b.moved) continue;
-      const a = b.a, nx = this.unsx(b.s, a.pos.z);
-      a.pos.x = nx;
-      if (a.vel && Math.sign(a.vel.x) === -b.dir) a.vel.x = 0; // walking into the neighbour: stop pressing
-      a.aiPush = { t: g.tick, dir: b.dir };
+      if (b.hero) continue;
+      if (b.sq && !this.noSqueeze) this.squeeze(b, g);
+      if (b.moved || b.em) this.unslide(b, g);
     }
     if (pushes) this.stats.spacePush = (this.stats.spacePush || 0) + pushes;
+  }
+  /** write a slid body back (screen x → world x at its depth); its velocity into the neighbour / the frame edge is cancelled */
+  unslide(b, g) {
+    const a = b.a;
+    a.pos.x = this.unsx(b.s, a.pos.z);
+    if (a.vel && Math.sign(a.vel.x) === -b.dir) a.vel.x = 0; // walking into the neighbour: stop pressing
+    a.aiPush = { t: g.tick, dir: b.dir };
+  }
+  /** C2 r2: foe b is pinned between the frame floor and hero b.sq on his row → it steps off his row in depth (the hero
+   *  floor no longer holds it there, the frame floor then eases it round to the inner side; the kit walks it round). */
+  squeeze(b, g) {
+    const a = b.a, h = b.sq, band = g.world.band || { zMin: -3, zMax: 3 };
+    if (a.fsm.is('attack')) return;
+    let sg = Math.sign(a.pos.z - h.pos.z);
+    if (!sg) sg = band.zMax - h.pos.z > h.pos.z - band.zMin ? 1 : -1;
+    const z = Math.max(band.zMin + 0.2, Math.min(band.zMax - 0.2, a.pos.z + sg * 0.05));
+    if (Math.abs(z - a.pos.z) < 0.005) { sg = -sg; } else a.pos.z = z;
+    a.aiSqueeze = g.tick; a.aiSqueezeH = h.id; a.aiSqueezeZ = sg;
+    this.stats.squeeze = (this.stats.squeeze || 0) + 1;
+  }
+  /** C2 r2: knockback / throw flights meet an invisible wall EDGE_WALL inside the frame (bounce ×0.25); bodies on the floor
+   *  (down / getting up / skeleton bones) are eased in. Walk-ins, grabbed bodies, riders and bosses are left alone. */
+  frameWall(g) {
+    for (const a of g.world.actors) {
+      if (a.removed || !a.alive || a.team !== 'enemies' || a.kind === 'boss' || a.kind === 'mount' || a.mountedOn || a.grabbedBy || !a.fsm || a.typeId === 'thief') continue;
+      if (!a.fsm.is('knockdown', 'thrown', 'down', 'getup', 'reform', 'bones')) continue;
+      const vr = viewRange(g, a.pos.z), air = a.fsm.is('knockdown', 'thrown'), W = this.edgeWall ?? EDGE_WALL;
+      const lo = vr.xMin + W, hi = vr.xMax - W, cap = air ? 0.14 : 0.02;
+      let m = 0;
+      if (a.pos.x < lo) { m = Math.min(cap, lo - a.pos.x); if (a.vel && a.vel.x < 0) a.vel.x = air ? -a.vel.x * 0.25 : 0; }
+      else if (a.pos.x > hi) { m = -Math.min(cap, a.pos.x - hi); if (a.vel && a.vel.x > 0) a.vel.x = air ? -a.vel.x * 0.25 : 0; }
+      if (m) { a.pos.x += m; this.stats.frameWall = (this.stats.frameWall || 0) + 1; }
+    }
+  }
+  /** C2 r2 HERO SPACE (board r11: "Seraphine lands on Brann, Brann stands on Gorrim"): two standing heroes whose silhouettes
+   *  overlap on screen keep SP_HH apart in screen x — a soft push of SP_HH_STEP per tick each (≈ 1.5 m/s: a human
+   *  player walks through it if they insist; moves, jumps, throws and grabs are never pushed). director.noHeroSpace: off. */
+  heroSpace(g, c) {
+    const V = c.position.constructor, free = (h) => h.pos.y < 0.05 && !h.mountedOn && h.fsm && h.fsm.is('idle', 'walk', 'run', 'block');
+    const hs = g.world.query({ kind: 'hero' }).filter((h) => h.alive && !h.removed && free(h));
+    if (hs.length < 2) return;
+    const sc = g.world.screen || { xMin: -Infinity, xMax: Infinity };
+    for (let i = 0; i < hs.length; i++) for (let j = i + 1; j < hs.length; j++) {
+      const p = hs[i], q = hs[j];
+      const yp0 = new V(p.pos.x, 0, p.pos.z).project(c).y, yp1 = new V(p.pos.x, p.height || 1.8, p.pos.z).project(c).y;
+      const yq0 = new V(q.pos.x, 0, q.pos.z).project(c).y, yq1 = new V(q.pos.x, q.height || 1.8, q.pos.z).project(c).y;
+      const vov = (Math.min(yp1, yq1) - Math.max(yp0, yq0)) / Math.max(1e-6, Math.min(yp1 - yp0, yq1 - yq0));
+      if (vov < SP_VOV) continue;
+      const sp = this.sx(p.pos.x, p.pos.z), sq = this.sx(q.pos.x, q.pos.z), d = sq - sp, need = (this.spHH ?? SP_HH) * (this.sk(p.pos.z) + this.sk(q.pos.z)) / 2;
+      if (Math.abs(d) >= need) continue;
+      const dir = Math.sign(d) || (p.id < q.id ? 1 : -1), m = Math.min(this.spHHStep ?? SP_HH_STEP, (need - Math.abs(d)) / 2);
+      const mv = (h, s) => { const nx = Math.max(sc.xMin, Math.min(sc.xMax, h.pos.x + s * m)); const got = Math.abs(nx - h.pos.x); h.pos.x = nx; return got; };
+      if (mv(p, -dir) < m * 0.5) mv(q, dir); // p against the frame: q takes the push
+      if (mv(q, dir) < m * 0.5) mv(p, -dir);
+      this.stats.heroSpace = (this.stats.heroSpace || 0) + 1;
+    }
   }
 
   /** C2 r1 IDLE CAP bookkeeping (every tick): e.aiIdleT = visible ticks in control since its last attack start, e.aiIdleA =
@@ -468,7 +568,12 @@ export class CrowdDirector {
     const g = this.game;
     for (const e of this.engaged()) {
       if (!e.brain || !e.brain.P || !e.fsm) continue;
-      if (e.fsm.is('attack')) { e.aiIdleA = 0; e.aiIdleT = 0; if (e.aiOverdue) { e.aiOverdue = false; this.stats.overdueServed = (this.stats.overdueServed || 0) + 1; } continue; }
+      if (e.fsm.is('attack')) { e.aiIdleA = 0; e.aiIdleT = 0; e.aiHasAtk = true; if (e.aiOverdue) { e.aiOverdue = false; this.stats.overdueServed = (this.stats.overdueServed || 0) + 1; } continue; }
+      // C2 r2 TIME TO FIRST ATTACK (board r11: 12.3–19.8 s from first sight to the first swing — the idle cap only counted
+      // idle / walk ticks, a foe being hit or detouring never got due): FIRST_DUE ticks after it first stands fully in
+      // frame, a foe that has never attacked gets the overdue priority whatever it has been doing.
+      if (e.aiSeen == null && !e.fsm.is('enter', 'rise', 'bones', 'reform') && !offFrame(g, e, 0.6)) e.aiSeen = g.tick;
+      if (!this.noFirstDue && !e.aiHasAtk && !e.aiOverdue && e.aiSeen != null && g.tick - e.aiSeen > (this.firstDue ?? FIRST_DUE)) { e.aiOverdue = true; this.stats.firstDue = (this.stats.firstDue || 0) + 1; }
       if (e.fsm.is('pause')) { e.aiIdleA = 0; continue; }
       if (!e.controllable || e.fsm.is('enter')) continue;
       const vr = viewRange(g, e.pos.z);
@@ -483,23 +588,33 @@ export class CrowdDirector {
 
   /** C2 r1: a hero's pinned side — -1 / +1 when its screen centre is within PIN of the frame width from the left / right
    *  edge (camera projection, the same test the stage probe makes), else 0. */
-  pinnedSide(t) {
+  pinnedSide(t, P = this.pin ?? PIN) {
     const vr = viewRange(this.game, t.pos.z), w = vr.xMax - vr.xMin;
     if (!(w > 1)) return 0;
     const f = (t.pos.x - vr.xMin) / w;
-    return f < (this.pin ?? PIN) ? -1 : f > 1 - (this.pin ?? PIN) ? 1 : 0;
+    return f < P ? -1 : f > 1 - P ? 1 : 0;
   }
   /** C2 r1 (Enemy.attackWith hook): may e start a move on t from where it stands? Not with its body centre < STRIKE_IN m
    *  inside the frame (half cut off), and not from the OUTER side of a hero pinned at the frame edge. Bosses exempt. */
-  attackVeto(e, t) {
+  attackVeto(e, t, chain = false) {
     if (this.noVeto || !e || e.kind === 'boss' || !e.brain || !e.brain.P) return false;
-    const vr = viewRange(this.game, e.pos.z);
-    if (e.pos.x < vr.xMin + STRIKE_IN || e.pos.x > vr.xMax - STRIKE_IN) { this.stats.vetoEdge = (this.stats.vetoEdge || 0) + 1; return true; }
+    const vr = viewRange(this.game, e.pos.z), sIn = this.v11Veto ? STRIKE_IN : STRIKE_IN2;
+    if (e.pos.x < vr.xMin + sIn || e.pos.x > vr.xMax - sIn) { this.stats.vetoEdge = (this.stats.vetoEdge || 0) + 1; if (chain) this.stats.vetoChain = (this.stats.vetoChain || 0) + 1; return true; }
     if (t && t.kind === 'hero') {
-      const ps = this.starved(e) || (e.aiRoundFail != null && this.game.tick - e.aiRoundFail < 300) ? 0 : this.pinnedSide(t);
-      if (ps && Math.sign(e.pos.x - t.pos.x) === ps && Math.abs(e.pos.x - t.pos.x) < 4.5) { this.stats.vetoPinned = (this.stats.vetoPinned || 0) + 1; return true; }
+      const ps = this.pinExempt(e, t) ? 0 : this.pinnedSide(t, this.v11Veto ? PIN : this.pinVeto ?? PIN_VETO);
+      if (ps && Math.sign(e.pos.x - t.pos.x) === ps && Math.abs(e.pos.x - t.pos.x) < 4.5) { this.stats.vetoPinned = (this.stats.vetoPinned || 0) + 1; if (chain) this.stats.vetoChain = (this.stats.vetoChain || 0) + 1; return true; }
     }
     return false;
+  }
+  /** C2 r2: may e still fight pinned hero t from his outer side? r11 let any overdue foe or a foe whose detour failed do it
+   *  (board: all 7 stage-2 outer attacks). Now never against a bot-driven hero (the bot steps inward instead, heroBot), and
+   *  against a human only after a failed detour / when overdue AND with its whole body ≥ 1.4 m inside the frame. */
+  pinExempt(e, t) {
+    if (this.v11Veto) return this.starved(e) || (e.aiRoundFail != null && this.game.tick - e.aiRoundFail < 300);
+    if (!t || t.aiBot) return false;
+    if (!(this.starved(e) || (e.aiRoundFail != null && this.game.tick - e.aiRoundFail < 300))) return false;
+    const vr = viewRange(this.game, e.pos.z);
+    return e.pos.x > vr.xMin + 1.4 && e.pos.x < vr.xMax - 1.4;
   }
 
   /** Hard spacing constraint: no two grounded foes closer than SEP m. The one mid-swing holds its ground. */
@@ -957,8 +1072,8 @@ export class CrowdDirector {
       // slightly wider band here than the attackWith veto, so attackers are already on the inner side when it applies)
       const band = (P) => { const w = vr.xMax - vr.xMin, f = (t.pos.x - vr.xMin) / w; return f < P ? -1 : f > 1 - P ? 1 : 0; };
       const rf = e.aiRoundFail != null && this.game.tick - e.aiRoundFail < 300; // its detour to the inner side failed (kit)
-      const ps = this.noVeto || this.starved(e) || rf ? 0 : band((this.pin ?? PIN) + 0.03); // hard: an overdue foe stuck between a wall and the hero may still go
-      const pref = this.noVeto || rf ? 0 : band(PIN_PREF);                                    // soft: inner flank preferred while it is free
+      const ps = this.noVeto || this.pinExempt(e, t) ? 0 : band(this.v11Veto ? (this.pin ?? PIN) + 0.03 : this.pinSide ?? PIN_SIDE); // hard (C2 r2: no exemption against a bot hero, see pinExempt)
+      const pref = this.noVeto || (rf && !t.aiBot) ? 0 : band(Math.max(PIN_PREF, this.v11Veto ? 0 : (this.pinSide ?? PIN_SIDE) + 0.04)); // soft: inner flank preferred while it is free
       if (!ins(own) || ps === own) {
         this.stats.sideRoom = (this.stats.sideRoom || 0) + 1;
         if (!busy[-own] && ins(-own) && ps !== -own) return { side: -own, dz: 0, room: true };
@@ -966,6 +1081,12 @@ export class CrowdDirector {
       }
       if (pref === own && !busy[-own] && ins(-own) && !this.committed(t, e).length) { // solo only: in co-op a detour round one hero crosses the other's fight
         this.stats.sidePref = (this.stats.sidePref || 0) + 1; return { side: -own, dz: 0, room: true }; }
+    }
+    // C2 r2 PARTNER COLUMN (board r11 probe: most remaining foe-on-hero frames were an attacker of one hero standing in the
+    // OTHER hero's screen column a band off in depth): a strike spot inside another hero's column is a busy flank.
+    if (this.mateCol && this._nh > 1) { // A/B only (director.mateCol = true): measured worse — every refusal is a detour round the hero (stage-2 2P crossings ×3, foe-on-hero 9.6 → 20.5 %)
+      const inCol = (sd) => { const sx0 = this.sx(t.pos.x + sd * 1.06, t.pos.z); return this.heroes().some((o) => o !== t && Math.abs(o.pos.z - t.pos.z) < SP_DZMAX && Math.abs(this.sx(o.pos.x, o.pos.z) - sx0) < 0.8 * this.sk(o.pos.z)); };
+      if (inCol(own) && !busy[-own] && !inCol(-own)) { this.stats.mateCol = (this.stats.mateCol || 0) + 1; if (Math.abs(e.pos.x - t.pos.x) > 1.6 || Math.abs(e.pos.z - t.pos.z) > 1.0) return { side: -own, dz: 0, room: true }; }
     }
     if (!busy[own]) return { side: own, dz: 0 };
     // Co-op (r5): the space round each hero is shared with the other hero's crowd, and a flanking run crosses one
@@ -1015,7 +1136,7 @@ export class CrowdDirector {
         const lo = g.world.byId.get(loId), hi = g.world.byId.get(hiId);
         hiL.sort((a, b) => (dist(a, lo) - dist(a, hi)) - (dist(b, lo) - dist(b, hi)));
         // r5: never hand over a foe that would have to walk through its old hero's screen column to reach the new one.
-        const k = hiL.findIndex((f) => !((hi.pos.x - f.pos.x) * (lo.pos.x - hi.pos.x) > 0 && Math.abs(hi.pos.x - f.pos.x) > 0.3));
+        const k = hiL.findIndex((f) => !((hi.pos.x - f.pos.x) * (lo.pos.x - hi.pos.x) > 0 && Math.abs(hi.pos.x - f.pos.x) > 0.3) && !(f.aiAggroT != null && g.tick - f.aiAggroT < 90 && !this.noAggro));
         if (k < 0) break;
         const mv = hiL.splice(k, 1)[0]; loL.push(mv); mv.aiTarget = lo;
       }

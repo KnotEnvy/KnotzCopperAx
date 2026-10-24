@@ -26,6 +26,7 @@ import { reportError } from '../core/log.js';
 import { EV } from '../core/EventBus.js';
 import { ScreenFx } from './ScreenFx.js';
 import { HitFlash } from './HitFlash.js';
+import { updateContactFills } from '../render/characterLook.js';
 
 const COMBO_MILESTONES = new Set([10, 20, 30, 50, 75, 100, 150, 200]);
 // enemy telegraph glint radius (m) around the weapon hand, by Enemy TELE kind (perf-1650 C2 r1)
@@ -261,6 +262,7 @@ export class VfxSystem {
         this.tracked.splice(i--, 1);
       }
     }
+    updateContactFills(dt);
     this.hitFlash.render(dt);
     this.screen.render(frameDt);
   }
@@ -271,6 +273,7 @@ export class VfxSystem {
     for (const tr of this.tracked) this.group.remove(tr.obj);
     this.tracked.length = 0;
     for (const c of this.group.children) if (c.userData.vfxReset) c.userData.vfxReset();   // persistent pools (magic rock fields)
+    updateContactFills(0, true);
     this.hitFlash.clear();
   }
 

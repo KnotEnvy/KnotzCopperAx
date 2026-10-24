@@ -2,8 +2,8 @@
   "id": "shared-fire-library",
   "title": "Shared authored fire library",
   "wave": "C2",
-  "status": "critic",
-  "iter": 6,
+  "status": "building",
+  "iter": 7,
   "score": 6.75,
   "verdict": "FAIL",
   "gap": "Board C2 r6 (Astra 7.33 / Opus 6.75 / Muse 6.33; 7.33 -> 6.75): rooted camp tongues + roof ember beds credited. Fire HIT near-invisible (thin wisps ~0.1% of frame, gone by 198 ms, faint soot); flat single-value orange, no core ramp; campfire smoke = stamped comma spirals; fireball impact tiny lump + floating puff; roof sparse tufts no smoke column",
@@ -83,5 +83,5 @@
     }
   ],
   "created": "2026-10-23T03:32:36.466Z",
-  "updated": "2026-10-23T12:55:44.098Z"
+  "updated": "2026-10-23T12:57:22.983Z"
 }
