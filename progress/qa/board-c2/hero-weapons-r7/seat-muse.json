@@ -1,0 +1,22 @@
+{
+ "seat": "muse",
+ "item": "hero-weapons",
+ "round": 7,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.17,
+ "blind_result": "ours (C) below both references (A smite2 lineup, B sor4 brawl); tiles A8 B8 C5",
+ "largest_gap": "Grudgebrand still does not hold a travelling tight glint plus a light-to-dark range in every pose: the unflashed 2x strips show a broad full-blade-width white bar that barely moves between consecutive frames rather than a small hotspot travelling along bevel/flats; its select crop stays flat mid-grey with only a soft streak; no Grudgebrand value_range JSON in the pack (builder notes concede whole-blade three-value ~13/43 unflashed). Fixed = a tight near-white hotspot visibly changing position along the blade every 1-2 frames in unflashed strips, dark-fuller-to-bright-bevel range in all swing poses, and a crisp select streak like Dawn's.",
+ "secondary_notes": [
+  "Dusk select-vs-play mismatch persists: near-white pale lavender on select vs saturated blue-violet in play.",
+  "Copper Ax strip frame 4 blows out to a fully white-pink cheek with no copper hue - the bright region clips instead of staying a bounded hotspot.",
+  "At game camera all three weapons are small; metal detail visible only in 2x crops."
+ ]
+}

@@ -16,8 +16,6 @@
   "c2-r14-ai": "Opus 5.5 high \u2014 r3_ai.txt",
   "c2-r14-viper": "Opus 5.5 high \u2014 r7_enemy_viper.txt",
   "c2-r14-marauder": "Opus 5.5 high \u2014 r9_enemy_marauder.txt",
-  "c2-r14-ui": "Sonnet 5.5 high \u2014 r5_ui.txt",
-  "c2-r14-weapons": "Astra high (for Fable) \u2014 r7_heroes_weapons.txt",
   "c2-r14-seraphine": "Astra high (for Fable) \u2014 r4_heroes_seraphine.txt"
  },
  "results": {
@@ -214,7 +212,14 @@
   "board-stage1-r15": "7.5 FAIL (sol 7.67 / opus 7.5 / muse 7.17), flat x3: cavity + breakup credited; unanimous ground gap (camouflage islands, no continuous ruts) -> r8_stage1.txt (change method: authored/baked lane strip)",
   "c2-pack-magic-vfx-r13": "pack ok (8 img, 4 clips, 2 probes, 0 errors; 0.5x thumb omitted at 8-image cap)",
   "board-hitfx-r14": "6.5 FAIL (astra 6.92 / opus 6.5 / muse 5.67), from 6.42: unanimous light hit overcorrected (tiny blade smear) -> r9_fire_hitfx.txt",
-  "board-earth-r13": "7.33 FAIL (astra 7.5 / muse 7.33 / opus 7.0), best yet: channels + dust credited; stone surface / channel shape / collapse glow / L4 fist -> r7_earth.txt"
+  "board-earth-r13": "7.33 FAIL (astra 7.5 / muse 7.33 / opus 7.0), best yet: channels + dust credited; stone surface / channel shape / collapse glow / L4 fist -> r7_earth.txt",
+  "c2-r14-weapons": "DONE hero-weapons i7 (Astra for Fable): travelling glint (visible moving streak), darker Grudgebrand, greyer Dusk, recessed teal inlay, select reflections. characterLook.js (glint + hitfx rim constants) now complete -> commit with weapons. Orchestrator look OK -> pack",
+  "c2-commit-r14a": "COMMITTED 02ca058 (89 files): fire r8, hitfx r14, earth r13, stage1 r15, hands r14 + boards/briefs. Left for later: characterLook.js (weapons), ui-flow.md, the r4 Seraphine / r7 weapons briefs (Astra header edit)",
+  "c2-r14-ui": "DONE ui-flow i14 (Sonnet): per-scale cobras + matte keratin, translucent witchfire, carved relic, painted sun rays (CSS burst gone); select rim spotlights, boneGrade 0.58 chroma + per-hand looks for the r14 hand; flow both-READY fixed (wall-clock CSS anim). ui-overlap 93/93, ui-flow 53/53, select 9.64 ms. Orchestrator look OK -> pack",
+  "c2-pack-ui-flow-r14": "pack ok (8 img, 0 clips, perf probe 9.64 ms; both READY verified; flow 53/53)",
+  "board-ui-r14": "7.33 FAIL (sol 7.58 / opus 7.33 / muse 7.33), flat: hands do not cradle; title cobras/witchfire/relic focus -> r6_ui.txt (Sonnet) + r6_ui_hands.txt (Opus)",
+  "c2-pack-hero-weapons-r7": "pack ok (8 img, 3 clips, 0 errors; Gorrim strip f28-39 no hitstop; no Brann value_range probe)",
+  "board-weapons-r7": "7.17 FAIL (sol 7.33 / muse 7.17 / opus 6.42), from 6.75, best yet (Astra build): glint = hard full-width stripe; Dusk mismatch; Grudgebrand range -> r8_heroes_weapons.txt"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached)",
@@ -240,7 +245,9 @@
   "pack lesson (ui r13): the flow scenario select_ready frame showed only 1P READY + a duplicate-pick toast; UI r14 brief fixes the scenario; pack briefs must check both READY plaques are visible",
   "pack lesson (ai r12): AI clips must use melee-only hero bots (no magic) and 4 s windows; include a deliberate pinned-hero sequence",
   "pack lesson (seraphine r10): \"profile/back\" head tiles were still frontal (yaw/spin param did not apply); packs must verify true yaw 90/180 frames (use yaw=90&spin=0) before listing them",
-  "pack lesson (bosses r13): a Haiku runner ended its session with captures in the background and lost them \u2014 pack briefs must repeat: foreground only, never end before pack.json exists"
+  "pack lesson (bosses r13): a Haiku runner ended its session with captures in the background and lost them \u2014 pack briefs must repeat: foreground only, never end before pack.json exists",
+  "pack lesson (ui r14): the world map lived only in flow/ (not in images[]); UI packs must list the map screen among the 8 images",
+  "pack lesson (weapons r7): the blind tile's HUD crop kept the '3 HITS' combo counter (identifies ours) \u2014 crop out ALL HUD incl. combo counter / score popups"
  ],
  "gates": {
   "enemies-ai": "strict 1P + 2P playthrough with 0 softlocks before board (perf found 5 lock-edge softlocks)"
@@ -287,8 +294,8 @@
  "next_briefs": {
   "magic-vfx": "docs/notes/c2-briefs/r7_earth.txt (Sol high, iter 14)",
   "lookdev-stage1": "docs/notes/c2-briefs/r8_stage1.txt (Astra high, iter 16)",
-  "ui-flow": "docs/notes/c2-briefs/r5_ui.txt (Sonnet high, iter 14) + r5_ui_hands.txt (Opus high, hands) \u2014 launch after the owner playtest",
-  "hero-weapons": "docs/notes/c2-briefs/r7_heroes_weapons.txt (Fable high, iter 7) \u2014 launch after the owner playtest",
+  "ui-flow": "docs/notes/c2-briefs/r6_ui.txt (Sonnet high, iter 15) + r6_ui_hands.txt (Opus high, hands)",
+  "hero-weapons": "docs/notes/c2-briefs/r8_heroes_weapons.txt (Astra high while the swap holds, else Fable high; iter 8)",
   "enemies-art-3": "docs/notes/c2-briefs/r7_enemy_viper.txt (Opus high, iter 7) \u2014 launch after the owner playtest",
   "enemies-art-1": "docs/notes/c2-briefs/r9_enemy_marauder.txt (Opus high, iter 9) \u2014 launch after the owner playtest",
   "enemies-ai": "docs/notes/c2-briefs/r3_ai.txt (Argon high if quota back ~25 Oct 03:00 UTC, else Opus high; iter 13) \u2014 launch after the owner playtest",
@@ -340,7 +347,7 @@
    "c2-r14-ui": {
     "who": "Sonnet 5.5 high \u2014 r5_ui.txt",
     "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-ui",
-    "status": "running"
+    "status": "DONE"
    },
    "c2-r14-earth": {
     "who": "Sol high \u2014 r6_earth.txt",
@@ -360,7 +367,7 @@
    "c2-r14-weapons": {
     "who": "Astra high (for Fable) \u2014 r7_heroes_weapons.txt",
     "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-weapons",
-    "status": "running"
+    "status": "DONE"
    },
    "c2-r14-seraphine": {
     "who": "Astra high (for Fable) \u2014 r4_heroes_seraphine.txt",
@@ -445,6 +452,49 @@
    "c2-board-earth-r13-muse": {
     "who": "muse seat",
     "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-earth-r13-muse",
+    "status": "DONE"
+   },
+   "c2-pack-hero-weapons-r7": {
+    "who": "Haiku 5.5 medium",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-hero-weapons-r7",
+    "status": "DONE"
+   },
+   "c2-commit-r14a": {
+    "status": "DONE"
+   },
+   "c2-pack-ui-flow-r14": {
+    "who": "Haiku 5.5 medium",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-ui-flow-r14",
+    "status": "DONE"
+   },
+   "c2-board-ui-r14-opus": {
+    "who": "opus seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ui-r14-opus",
+    "status": "DONE"
+   },
+   "c2-board-ui-r14-sol": {
+    "who": "sol seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ui-r14-sol",
+    "status": "DONE"
+   },
+   "c2-board-ui-r14-muse": {
+    "who": "muse seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ui-r14-muse",
+    "status": "DONE"
+   },
+   "c2-board-weapons-r7-opus": {
+    "who": "opus seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-weapons-r7-opus",
+    "status": "DONE"
+   },
+   "c2-board-weapons-r7-sol": {
+    "who": "sol seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-weapons-r7-sol",
+    "status": "DONE"
+   },
+   "c2-board-weapons-r7-muse": {
+    "who": "muse seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-weapons-r7-muse",
     "status": "DONE"
    }
   },

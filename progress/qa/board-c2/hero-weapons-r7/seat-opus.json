@@ -1,0 +1,22 @@
+{
+ "seat": "opus",
+ "item": "hero-weapons",
+ "round": 7,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.5,
+  "lighting_render": 7,
+  "readability": 6,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 6.5,
+  "innovation": 6
+ },
+ "avg": 6.42,
+ "blind_result": "ours (C) below A (Smite 2 lineup) and B (SoR4 crowd brawl); tiles A9 B9 C5. Blind tile C still shows the combo counter (HUD leak).",
+ "largest_gap": "The new 'travelling glint' is a hard-edged, full-width white bar crossing the whole blade at right angles: it slides between frames but reads as a stuck-on stripe, not a key-light specular (Grudgebrand unflashed rows 1-2, Dawn/Dusk rows 3-6, Copper Ax collar f32-f39); the Copper Ax faces get no hotspot, only whole-face brightening to flat peach in f28-f31. Fixed: a small, soft-falloff near-white highlight elongated ALONG the bevel/edge that changes length and intensity with angle to the key light, fades out edge-on or turned away; on the Copper Ax a hotspot rides across the bit faces. Verify with 12 consecutive unflashed frames per weapon: hotspot at different spots/shapes/brightness, absent in at least one frame.",
+ "secondary_notes": [
+  "Dusk hue still mismatched: navy-indigo in play but near-white/pale on select; masked probe three-value 23/59 vs Dawn 45/59.",
+  "Copper Ax still reads salmon/peach ceramic on select and in lit play frames; dull oxblood in shadow; teal inlay recess darker but inlay flat.",
+  "Grudgebrand has a dark fuller line but is still mostly an even light-grey slab with no dark shadow side; select streak soft and painted-looking."
+ ]
+}

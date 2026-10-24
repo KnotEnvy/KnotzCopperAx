@@ -1,0 +1,24 @@
+You are a QA runner (Claude Haiku 5.5) building a critic-board EVIDENCE PACK on KnotzCopperAx. Read
+/home/knotz2/code/KnotzCopperAx/docs/notes/_board-C2.md section 1 + "Pack lessons" and docs/notes/_wave-C2.md (resource rules, UPDATED 2026-10-24: memory gate, at most 2 captures of your own at a time, close everything you start) (resource
+rules) first, and follow them exactly. You never edit src/, blender/, public/, docs/ (except nothing) or progress/items.
+Use N=/home/knotz2/.local/share/fnm/aliases/default/bin/node for every node command; dev server http://127.0.0.1:5190 only.
+Run captures in the FOREGROUND and keep working until pack.json exists. Kill only processes you start.
+
+Item: hero-weapons   Round: 7   Pack dir: progress/qa/board-c2/hero-weapons-r7/
+What changed this round (from the builder; context only — capture fresh, never reuse builder images):
+Hero weapons: Grudgebrand slab greatsword with ram-skull guard, Dawn & Dusk gold/violet sabres, the Copper Ax with teal rune knotwork; a hue-locked metal shader term keeps metals coloured at grazing angles. Round 6's board said NO specular highlight moved (the pale rim was the same band at every angle), Grudgebrand was a flat grey slab, Dusk was near-black in play but lavender on select, and the select screen looked matte. Round 7: a TRAVELLING GLINT (a small near-white hotspot/streak that moves along the bevels and flats as the weapon turns); darker Grudgebrand fuller with a pale honed bevel and dark shadow side; Dusk a greyer violet-steel reading the same hue in play and on select; recessed teal inlay on the Copper Ax; per-weapon select reflections (weaponEnv). Builder scenarios: tools/scenarios/weapon_read_metal.mjs, weapon_select_turn.mjs, weapon_anchors.mjs (and weapon_stage_lhh.mjs). Include the 12-frame Gorrim strip (the hotspot must be seen to move between frames), per-hero UNFLASHED wind-up/follow-through strips at 2x, a select-screen rotation/turn sequence with 2x weapon crops (both READY plaques visible), and the value_range JSON (incl. its new "pale highlight" pass).
+Builder's notes: docs/notes/hero-weapons.md (latest "Wave C2 r7" section) — use them for exact URLs/scenarios/timings.
+
+Captures to take (fresh, real game, 1600x900; read every report.json: gpu must be the RTX 5070; list page/console errors):
+  1. Character select screen (both ready), plus a 2x crop of each hero's weapon.
+  2. Stage 1 in real stage mode, each hero (Brann, Seraphine, Gorrim): a --frames 60 --step 33 --sheet --mp4 clip of a light
+     combo + heavy attack that connects (--warm 8000), and from it an unflashed wind-up frame and the contact frame.
+  3. A 12-frame 2x strip of Gorrim's axe head across one run (several angles, at least half of them not covered by hit flash).
+  4. 2x crops of each weapon from unflashed game-camera frames.
+  5. Probe: $N tools/value_range.mjs on the Gorrim and Seraphine probe frames (see the notes for the command); keep its JSON.
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a crop, not inside a contact sheet in images[]. Take it from a SEPARATE capture/frame, and before writing pack.json compare it (md5 of the cropped region) against every image in images[]; report the check in notes. Keep the blind source capture OUTSIDE the pack directory (progress/tmp/blindsrc-hero-weapons-r7/), and never name or describe the blind source frame anywhere in pack.json — critics read pack.json.
+Then: clipcheck every clip; 2x nearest close-up crops of the regions named; a blind pair
+($N tools/blindpair.mjs --ours <an unflashed game-camera frame NOT used elsewhere in the pack, HUD cropped out> --ref refs/modern/smite2_3d-stylized-hero-lineup.jpg --ref refs/modern/sor4_crowd-brawl.jpg
+--out progress/qa/board-c2/hero-weapons-r7/blind) — do NOT open, read, require or load key.json in any way; pack.json per _board-C2.md (≤ 8 images, most
+important first, include blind/blind.png; `what` = what the capture IS, never a judgement).
+End with ONE fenced json block: {"item":"hero-weapons","round":7,"pack":"<path to pack.json>","images":N,"clips":N,"errors":[".."],"notes":".."}

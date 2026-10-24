@@ -1,0 +1,22 @@
+{
+ "seat": "sol",
+ "item": "ui-flow",
+ "round": 14,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7.0,
+  "lighting_render": 7.5,
+  "readability": 8.0,
+  "juice_feel": 7.0,
+  "fidelity_to_brief": 8.5,
+  "innovation": 7.5
+ },
+ "avg": 7.58,
+ "blind_result": "Ours is B: above Golden Axe A, below Absolum C; tiles A7 B7.5 C9",
+ "largest_gap": "The skeletal supports still read as splayed branch racks rather than hands cupping the heroes (select/select_both_ready.png, crops/hand_select_2x.png): long, nearly parallel palm bones, thin angular fingers, weakly differentiated knuckles. Resculpt palm proportions and phalange joints into a convincingly cupped skeletal hand with rounded joint heads and articulated fingertips; the silhouette must read at 1600x900 without the crop.",
+ "secondary_notes": [
+  "Brann's torso still has broad flat orange planes and abrupt shoulder transitions; light separation cannot supply missing anatomical modelling.",
+  "Cobra hood scales remain repeated shingle rows; green flame bases remain luminous masses; relic rune detail not assessable at title resolution.",
+  "Both READY plaques now visible; map and ranking cohesive (support the increase over 7.33)."
+ ]
+}

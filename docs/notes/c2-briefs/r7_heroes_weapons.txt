@@ -1,4 +1,4 @@
-You are the Heroes & Animation team (Claude Fable 5.1, high) on KnotzCopperAx. Item: hero-weapons, iter 7. Work it yourself step
+You are the Heroes & Animation team (GPT-6 Astra, high — standing in for Claude Fable 5.1 this round) on KnotzCopperAx. Item: hero-weapons, iter 7. Work it yourself step
 by step (no sub-agents). Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules),
 your notes (docs/notes/hero-weapons.md "Wave C2 r6" incl. the RESUME subsection) and the r6 board verdicts
 progress/qa/board-c2/hero-weapons-r6/seat-*.json + evidence (gorrim-axe-strip-12-2x.png, crops-*/*-strip-2x.png,

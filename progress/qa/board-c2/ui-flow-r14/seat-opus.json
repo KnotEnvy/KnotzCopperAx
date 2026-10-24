@@ -1,0 +1,22 @@
+{
+ "seat": "opus",
+ "item": "ui-flow",
+ "round": 14,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.33,
+ "blind_result": "Ours is B: above A (Golden Axe arcade select), below C (Absolum skill menu); tiles A6 B7 C9",
+ "largest_gap": "Select-screen skeletal hands (select/select_both_ready.png; crops/hand_select_2x.png): each hand is a fan of long, smooth, uniform-thickness rods with one notch per finger, splayed almost flat (~150 deg), converging on a tiny carpal cluster at the card edge. No palm mass, so the heroes stand on the deck among the fingertips rather than being cradled IN a palm (Golden Axe canon). Fixed = a readable palm/metacarpal platform under each hero's boots (feet visibly on bone), fingers curling up and around the hero to form a cup whose tips rise to roughly knee-to-hip height, at least two visible phalanx joints with tapering per finger, and a knuckle/wrist that reads at 1x.",
+ "secondary_notes": [
+  "Title: cobras still a near-black green mass at 1x; hoods shingle rows; the green witchfire bases are still the highest-saturation element and pull focus from the copper relic, which is carved but small and dim - make the relic the brightest focal point, witchfire lower in saturation.",
+  "Select heroes: Brann's flank now modelled (rim lights work); Seraphine's pose and low value separation from the blue wall weaken her at 1x; in greyscale the centre hero/hand compete with the brazier flames.",
+  "Ranking clean; the world map was not in the pack; probe reports EB Garamond 400 italic unloaded - check for faux-italic on cold load."
+ ]
+}

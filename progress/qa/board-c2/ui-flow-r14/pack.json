@@ -1,0 +1,48 @@
+{
+  "item": "ui-flow",
+  "round": 14,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/ui-flow-r14/blind/blind.png",
+      "what": "Blind side-by-side of three tiles, letters A-C only, random order, no other labels (reference tiles: refs/modern/absolum_ui-skill-menu.jpg and refs/golden-axe/ga-arc_select-player.png)"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r14/select/select_both_ready.png",
+      "what": "Character select, both players READY (Brann 1P, Seraphine 2P, plaques on, no toast), default select camera, 1600x900, live capture from /?mode=title with the select steps of tools/scenarios/ui-flow.mjs"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r14/crops/hand_select_2x.png",
+      "what": "2x nearest crop of the centre skeletal hand at the select camera (x 630-980, y 280-590 of select/select_both_ready.png), Seraphine's feet on the deck above it"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r14/crops/heroes_edges_2x.png",
+      "what": "Three 2x nearest crops side by side, bottoms aligned, from select/select_both_ready.png: Brann (x 90-300, y 110-480), Seraphine (x 700-870, y 168-488), Gorrim (x 1200-1490, y 240-490); select-camera lighting as captured"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r14/crops/greyscale_value.png",
+      "what": "Greyscale (luma) copy of the full 1600x900 select screen in select/select_both_ready.png"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r14/flow/01_title.png",
+      "what": "Title screen from /?mode=title (tools/scenarios/ui-flow.mjs run, first step), 1600x900, PRESS START state, Serpent Throne at lower right"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r14/crops/title_throne_2x.png",
+      "what": "2x nearest crop of the title Serpent Throne (x 1075-1455, y 406-702 of flow/01_title.png), copper-ax relic in the seat, cobra heads at top"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r14/flow/11_ranking.png",
+      "what": "Ranking screen after GAME OVER in the ui-flow.mjs run, 1600x900: left page YOUR STRENGTH for 1P Brann (stage table, stat tiles, road-walked strip); right page CLASS table with the F row highlighted and a red seal beside 'Entered in the Ledger of the Keep'"
+    }
+  ],
+  "clips": [],
+  "probes": [
+    {
+      "name": "select_hands_perf",
+      "path": "progress/qa/board-c2/ui-flow-r14/perf/select_hands.json",
+      "headline": "Select screen, quality=high, 1920x1080: 9.64 ms ≈1650 Ti (n=20, 0 rejected); hands-hidden 9.64 ms, so hands ≈ 0 ms; 77 draw calls; hand mesh 34,000 tris"
+    }
+  ],
+  "errors": [],
+  "key": "blind/key.json"
+}

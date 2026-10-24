@@ -1,0 +1,35 @@
+You are the Heroes & Animation team (GPT-6 Astra, high while the owner's Fable→Astra swap holds; otherwise Claude Fable 5.1,
+high) on KnotzCopperAx. Item: hero-weapons, iter 8. Work it yourself step by step (no sub-agents). Read docs/notes/_wave-C2.md
+(rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes (docs/notes/hero-weapons.md "Wave C2 r7")
+and the r7 board verdicts progress/qa/board-c2/hero-weapons-r7/seat-*.json + evidence (crops/unflashed-windup-followthrough-2x.png,
+crops/gorrim-axe-strip-12-2x.png, crops/select-weapons-2x.png, select/select_both_ready.png, seat-opus/*.png,
+seat-sol/select-turn-sheet.png, stage1-*/value_range_*.json, blind/blind.png) first. Refs: docs/refs/c2/heroes/
+hero_weapon_materials.png, hero_weapons_closeups.png. Reference only.
+
+Board C2 r7 = 7.17 FAIL (Sol 7.33 / Muse 7.17 / Opus 6.42), from 6.75 — BEST YET (6.42 → 6.92 → 6.75 → 7.17); fidelity 8 in
+every seat. Credited: a highlight now moves (Sol: "the blanket claim of no changing highlight is no longer justified"),
+Grudgebrand's dark fuller, pale bevels and face separation. Blind: below Smite 2 / SoR4 in every seat (5-6.5 vs 8-9).
+Fixes, in order:
+  1. THE GLINT SHAPE (UNANIMOUS largest gap): the r7 glint is a hard-edged, FULL-WIDTH white bar crossing the blade at right
+     angles — a pasted-on stripe, not a specular. Replace it with a small, soft-falloff near-white hotspot ELONGATED ALONG the
+     bevel/edge, whose position, length and intensity follow the real key-light angle: it travels along the edge as the blade
+     turns, fades when the blade is edge-on or turned away, and sits on a graded reflective surface (roughness/falloff tuned
+     so the flats carry a value gradient, not matte grey + stripe). On the Copper Ax the hotspot rides across the bit faces
+     — no whole-face brightening to flat peach (f28-f31) and NO clipping to white-pink (Muse: strip frame 4); keep the copper
+     hue inside the highlight. Acceptance: 12 consecutive unflashed frames per weapon (Copper Ax, Grudgebrand, Dawn, Dusk) show
+     the hotspot at different positions along the edge, with different shape/brightness, absent in at least one frame; no
+     frame shows a transverse full-width band; verify at game-camera 1x as well as 2x.
+  2. DUSK IDENTITY (all three seats, third round): navy/blue-violet in play, near-white pale lavender on select. Match them:
+     measure Dusk's blade hue/value in both scenes and tune the select weaponEnv/key for Dusk (or its material response) until
+     both crops sit in one violet-steel family. Acceptance: select and play crops side by side within one hue family and
+     ±15 % median value.
+  3. GRUDGEBRAND RANGE (Muse's largest gap; Opus secondary): still mostly an even light-grey slab with no dark shadow side;
+     whole-blade three-value ~13/43. A dark shadow side and fuller in every swing pose, a crisp select streak like Dawn's;
+     include a Grudgebrand value_range probe in your evidence (r7's pack had none).
+  4. COPPER AX: still salmon/peach on select and in lit play; teal loops read as surface decoration — recess the knotwork
+     (darker channel walls, a lit lip), deeper red-copper body.
+Keep: anchors/nodes/hit volumes, 0 new programs, S1 combat ≈ r7, select ≤ 9.64 ms ≈1650 Ti. Coordinate any select3d.js /
+weaponEnv change with UI on _coord-C2.md (Sonnet rebuilds the select lighting this round). Evidence: 12-frame unflashed strips
+per weapon at 1x + 2x, select both-READY 2x weapon crops + turn sequence, Dusk select-vs-play panel, r7-vs-r8 panel,
+value-range JSON for all four blades, clips + clipcheck, perf A/B. progress: --item hero-weapons --status building --iter 8 →
+critic. Notes "## Wave C2 r8". Do not commit. Kill every process you started. End with the json block.

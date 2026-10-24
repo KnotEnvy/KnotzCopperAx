@@ -1,0 +1,22 @@
+{
+ "seat": "muse",
+ "item": "ui-flow",
+ "round": 14,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.33,
+ "blind_result": "ours (B) above golden-axe ref (A), below modern ref (C); tiles A5 B7 C9",
+ "largest_gap": "Title Serpent Throne cobras (crops/title_throne_2x.png) still read as smooth lofted tubes with uniform stamped scale rows (identical scallop highlights, shingle-like hood rows at 2x) and dot eyes, flanked by witchfire that renders as uniform translucent green gel with a hard-clipped base; fixed = per-scale sculpt/tilt/tint breakup visible at 2x with matte keratin response, modeled eyes and fangs, and flames with a hot core fading to a soft transparent tip and grounded base contact.",
+ "secondary_notes": [
+  "Brann's right flank/hip still catches a flat orange brazier wash; mask or re-angle that fill so his edge reads as rim, not flood.",
+  "Gorrim's axe head reads as a flat printed graphic at select distance; give the blade thickness and an edge highlight.",
+  "Seraphine's legs read glossy plastic under the rim light; roughen the pant response."
+ ]
+}

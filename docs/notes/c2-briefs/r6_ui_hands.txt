@@ -1,0 +1,26 @@
+You are a hands specialist on the Enemy Art team (Claude Opus 5.5, high) on KnotzCopperAx. Item: ui-flow (character-select
+skeletal hands ONLY), iter 15. Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance
+rules) and docs/notes/ui-flow.md (your "hands" sections r11-r14; builder blender/build_ui_hand_sculpt.py; your slot-free
+projector progress/tmp/hands_r14/proj.py) and the r14 board verdicts progress/qa/board-c2/ui-flow-r14/seat-*.json + evidence
+(select/select_both_ready.png, crops/hand_select_2x.png, crops/greyscale_value.png, blind/blind.png — tile A is the 1989
+Golden Axe select with the canonical cradling hands) first. Ref: docs/refs/c2/world/skeletal_hand_cupped.png. Reference only.
+
+Board C2 r14 (ui-flow) = 7.33 FAIL (Sol 7.58 / Opus 7.33 / Muse 7.33), flat. Credited: the fingers now read as fingers (no
+bead rings), the warm ivory and per-hand grades (UI's boneGrade). Largest gap for Opus AND Sol: the hands do not CRADLE the
+heroes. Opus: "a fan of long, smooth, uniform-thickness rods with one notch per finger, splayed almost flat (~150°),
+converging on a tiny carpal cluster at the card edge; no palm mass, so the heroes stand on the deck among the fingertips."
+Sol: "splayed branch racks — long nearly parallel palm bones, thin angular fingers, weakly differentiated knuckles."
+Your r14 pose curled the fingertips toward the CAMERA (open cup facing us); at the select camera that reads as a flat fan.
+  1. A PALM PLATFORM: a broad, readable metacarpal/palm mass directly under each hero's boots (feet visibly on bone, with
+     contact shadow), the carpal/wrist block behind and below it, reading at 1x.
+  2. FINGERS CURL UP AND AROUND THE HERO: the four fingers rise from the palm's far/side edges and curl inward so the tips
+     stand at roughly knee-to-hip height around the hero (a cradle, not a fan); the thumb on the camera side, lower, turning
+     in. Keep the hero, the card and the READY plaques unoccluded (silhouette check at the select camera — fingers may pass
+     behind/beside the hero, never across the face/torso).
+  3. ARTICULATION: at least two visible phalanx joints per finger with rounded joint heads (condyles) and tapering phalanges
+     toward the tips; differentiated knuckles; keep the continuous, gapless construction from r14.
+Keep: node/orientation/scale/PALM_Y contract (or coordinate any change with UI on _coord-C2.md first), ≤ 40k tris/hand, one
+release build, select ≈ 9.64 ms ≈1650 Ti with hands ≈ 0, bone value ≤ 0.6 of the heroes under UI's boneGrade.
+Evidence: greyscale both-READY frame (each hand outline reads as a hand cradling its hero), 2x hand crop, side/close views,
+r14-vs-r15 panel, perf with/without hands. Notes "## Wave C2 r15 — hands (Opus)". Do not touch progress status (UI owns it).
+Do not commit. Kill every process you started. End with the json block.

@@ -3,12 +3,13 @@
   "title": "Hero weapons: Grudgebrand, Dawn & Dusk, Copper Ax (Blender)",
   "wave": "C2",
   "status": "critic",
-  "iter": 6,
-  "score": 6.75,
+  "iter": 7,
+  "score": 7.17,
   "verdict": "FAIL",
-  "gap": "Board C2 r6 (Sol 7.17 / Opus 6.75 / Muse 6.0; 6.92 -> 6.75): in-game copper ax no longer salmon (dark copper + pale bevel) credited; NO travelling specular glint on any weapon (rim = painted cel edge); Grudgebrand flat grey slab; Dusk near-black in play vs pale lavender at select; select weapons matte; flat teal inlay",
-  "note": "C2 r6 (resume): release bakes Copper Ax + Dawn/Dusk (1024, anchors = r5); value-range metals: ax dark oxide / mid copper / bright polished bevel + travelling key streak (dark 12->24 %, 3-value 1->3/12 strict), Dawn 1->6/12, Grudgebrand warm steel; select weapons get a reflection env (lit bevels, +0 ms); Dusk deep indigo w/ bright edge (greyer face = next bake); S1 combat 7.28 = 7.28 ms, 0 new programs",
+  "gap": "Board C2 r7 (Sol 7.33 / Muse 7.17 / Opus 6.42), best yet: a moving highlight + Grudgebrand fuller credited; UNANIMOUS: glint is a hard full-width white bar across the blade (pasted stripe), Copper Ax brightens/clips to peach; Dusk select vs play mismatch; Grudgebrand no dark side -> r8_heroes_weapons.txt",
+  "note": "R7 release: moving glints (Copper9/9 unflashed strip), darker Grudge/fullers, grey-violet Dusk23/59 masked three-value, select reflection placement; anchors unchanged,0new programs. Legacy hue/per-pose and global budget limits documented in pack.",
   "shots": [
+    "progress/shots/hero-weapons/c2r7/gorrim-axe-strip-12-2x.png",
     "progress/shots/hero-weapons/c2r6/rel-gorrim-12-angles-2x.png",
     "progress/shots/hero-weapons/c2r5/rel-gorrim-12-angles-2x.png",
     "progress/shots/hero-weapons/c2r4/rel-select/shot.png",
@@ -23,6 +24,7 @@
     "progress/shots/hero-weapons/c2r1/fast2-brann-close/shot.png"
   ],
   "clips": [
+    "progress/shots/hero-weapons/c2r7/rel-gorrim/clip.mp4",
     "progress/shots/hero-weapons/c2r6/rel-probe-gorrim/clip.mp4",
     "progress/shots/hero-weapons/c2r5/rel-probe-gorrim/clip.mp4",
     "progress/shots/hero-weapons/c2r4/rel-stage1-gorrim/clip.mp4",
@@ -80,9 +82,17 @@
       "verdict": "FAIL",
       "gap": "Board C2 r6 (Sol 7.17 / Opus 6.75 / Muse 6.0; 6.92 -> 6.75): in-game copper ax no longer salmon (dark copper + pale bevel) credited; NO travelling specular glint on any weapon (rim = painted cel edge); Grudgebrand flat grey slab; Dusk near-black in play vs pale lavender at select; select weapons matte; flat teal inlay",
       "shot": "progress/shots/hero-weapons/c2r6/rel-gorrim-12-angles-2x.png"
+    },
+    {
+      "t": "2026-10-24T14:39:20.519Z",
+      "iter": 7,
+      "score": 7.17,
+      "verdict": "FAIL",
+      "gap": "Board C2 r7 (Sol 7.33 / Muse 7.17 / Opus 6.42), best yet: a moving highlight + Grudgebrand fuller credited; UNANIMOUS: glint is a hard full-width white bar across the blade (pasted stripe), Copper Ax brightens/clips to peach; Dusk select vs play mismatch; Grudgebrand no dark side -> r8_heroes_weapons.txt",
+      "shot": "progress/shots/hero-weapons/c2r7/gorrim-axe-strip-12-2x.png"
     }
   ],
   "created": "2026-10-23T03:32:50.490Z",
   "owner": "Heroes & Animation",
-  "updated": "2026-10-24T02:33:44.415Z"
+  "updated": "2026-10-24T14:39:20.519Z"
 }

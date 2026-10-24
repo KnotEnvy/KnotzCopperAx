@@ -1,0 +1,31 @@
+You are the UI, Flow, Camps & Integration team (Claude Sonnet 5.5, high) on KnotzCopperAx. Item: ui-flow, iter 15.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes
+(docs/notes/ui-flow.md "Wave C2 r14") and the board verdicts progress/qa/board-c2/ui-flow-r14/seat-*.json + evidence
+(flow/01_title.png, crops/title_throne_2x.png, select/select_both_ready.png, crops/heroes_edges_2x.png, crops/greyscale_value.png,
+flow/05_map.png, flow/11_ranking.png, perf/select_hands.json, blind/blind.png) first. Refs: docs/refs/c2/world/serpent_throne.png,
+cobra_head_sculpt.png. Reference only. An Opus hands specialist rebuilds the select hands in parallel (r6_ui_hands.txt) —
+coordinate on docs/notes/_coord-C2.md; you own select3d.js, boneGrade and the lights.
+
+Board C2 r14 = 7.33 FAIL (Sol 7.58 / Opus 7.33 / Muse 7.33), flat (7.42 → 7.42 → 7.5 → 7.33 → 7.33); readability 8, fidelity
+8-8.5; craft, lighting, appeal, innovation 7. Credited: both READY plaques, the map and ranking, Brann's flank now modelled
+(Opus), the carved relic silhouette. Blind: above the Golden Axe arcade select, below Absolum in every seat. Fixes, in order:
+  1. TITLE THRONE (Muse's largest gap; Opus and Sol secondary): the cobras still read as smooth lofted TUBES with stamped
+     scale rows, shingle hoods and dot eyes, and are a near-black green mass at 1x. Sculpt the cobra heads (skull cap, brow
+     ridges, modelled eyes with a lit lens, fangs/mouth line) and break the hood rows (per-scale sculpt depth, staggered
+     rows, size falloff toward the hood edge) so they read at 1x, with a value lift so the cobras separate from the dark set.
+     WITCHFIRE: still uniform green gel with a hard-clipped base and the highest saturation in the corner — a hot core at the
+     base fading to a soft transparent tip, grounded base contact in the brazier, LOWER saturation. RELIC: make the copper
+     relic the throne's brightest focal point (its own key/rim, slightly larger read), above the witchfire in luma.
+  2. SELECT LIGHTING: Muse still sees a flat orange brazier wash on Brann's right flank/hip — mask or re-angle that fill so his
+     edge reads as rim; in the greyscale the centre hero and hand compete with the brazier flames at similar luma — drop the
+     flame luma or lift the heroes; Seraphine separates poorly from the blue wall and her legs read glossy — rougher cloth
+     response, a value/hue separation from the wall. (Gorrim's axe reads as a flat printed graphic at select distance —
+     post it to Heroes on _coord-C2.md with a crop; weaponEnv is theirs.)
+  3. FONTS: perf/select_hands.json reports "EB Garamond 400 italic: unloaded" while the ranking uses italic titles — make
+     sure the italic face is preloaded (no synthesized faux-italic on a cold load); add a check to ui-overlap or ui-flow.
+  4. EVIDENCE: the 2P flag / READY plaque CSS animations run on the wall clock — move them to the UI clock so frame-stepped
+     captures need no wall wait.
+Keep: ui-overlap 93/93, ui-flow passing, select ≤ 9.64 ms ≈1650 Ti, bone value ≤ 0.6 of the heroes with the new hand.
+Evidence: the flow screens (title, select both READY with the new hand, map, tally, ranking), title + 2x throne crop, r14-vs-r15
+title/throne panel, per-hero 2x edge crops, greyscale select, perf. progress: --item ui-flow --status building --iter 15 → critic.
+Notes "## Wave C2 r15". Do not commit. Kill every process you started. End with the json block.

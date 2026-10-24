@@ -1,0 +1,22 @@
+{
+ "seat": "sol",
+ "item": "hero-weapons",
+ "round": 7,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 7.5,
+  "juice_feel": 7.5,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.33,
+ "blind_result": "Ours is C, below A (Smite 2) and B (SoR4); tiles A9 B8.5 C6.5",
+ "largest_gap": "The new highlights still read as hard white stripes over broadly matte blade faces (crops/unflashed-windup-followthrough-2x.png: Grudgebrand and the sabres show abrupt transverse bands; select-weapons-2x.png the same on subdued flats). Tune reflection shape, roughness and highlight falloff so rotation carries a concentrated glint through a graded reflective surface, without a pasted-on stripe. Verify at game-camera scale and on select.",
+ "secondary_notes": [
+  "Credit: Grudgebrand's dark fuller, pale bevels, stronger face separation; the Copper Ax strip shows a changing brightness - 'no changing highlight' no longer holds.",
+  "Dusk blue-violet in play but pale lavender-white on select - identity changes between presentations.",
+  "Copper Ax teal loops read as surface decoration rather than recessed knotwork."
+ ]
+}
