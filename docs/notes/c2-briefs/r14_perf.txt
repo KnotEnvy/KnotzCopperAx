@@ -1,0 +1,18 @@
+You are the Performance & Platform team (Claude Opus 5.5, xhigh) on KnotzCopperAx. Item: perf-1650 (game-side perf). Read
+docs/notes/_wave-C2.md (rules incl. resource rules), docs/PERF.md, docs/notes/perf-1650.md (latest sections incl. "Wave C2 r13
+(platform)") and the round-14 playtest gate progress/qa/c2-r14-gate/summary.md + perf/perfbench.json first.
+
+State after round 14 (gate PASS, 0 softlocks): every stage x phase is within the 12 ms budget on the ≈1650 Ti estimate
+(High 1080p): max S5 cast 11.20 ms; 10-11 ms: S2 cast 10.25, S3 cast 10.73, S4 boss 10.34, S5 boss 10.34 (S5 boss was 12.26 in
+r13 — no longer over). The remaining risks are CPU-side and headroom:
+  1. JS frame spikes: perfbench JS max 110-135 ms in the combat/cast phases of stages 1-4 (S3 combat 135); stage-1 CPU combat max
+     ~67 ms raw in the Stages team's runs; a 162 ms S5 combat spike in r13. Find what they are (GC? first-use shader/texture
+     uploads? lazy imports? AI director bursts?) with the allocation sampler and a trace; fix the largest causes.
+  2. Stage 4 allocates 822-861 KB/frame (combat/cast/boss) vs 150-300 KB elsewhere — find and remove the per-frame allocations
+     (likely GC pressure behind the spikes).
+  3. Headroom on casts: S5 cast 11.20, S3 cast 10.73 — bring every cast cell under ~10.5 ms (shared VFX/post costs) without
+     visible quality loss; coordinate with Magic & VFX on _coord-C2.md.
+  4. Then confirm the numbers on the real GTX 1650 Ti laptop if the owner can run the perfbench there (docs/PERF.md).
+Rules: perf A/B builds go to public/_bench and are opened through :5190; no forced context-loss tests; 3-Blender cap; memory
+gate. Log every change outside tools/ in docs/CHANGELOG_SHARED.md. Notes "## Wave C2 r14 (game perf)". Do not commit. Kill every
+process you started. End with the json block.

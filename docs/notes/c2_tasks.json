@@ -11,9 +11,7 @@
   "policy": "user 2026-10-22: use Sol 6.1 low imagegen for model reference images when it helps scores; reference only, never shipped",
   "pilot": "ok: image_gen__imagegen, 1312x1199, ~1 min; pilot drew a male viper -> _rejected (DESIGN says Viper Maiden)"
  },
- "running": {
-  "c2-qa-gate-r14": "Haiku \u2014 qa_playtest_gate_r14.txt"
- },
+ "running": {},
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
   "c2-refs-heroes-1": "APPROVED all 5. seraphine_head = strongest target (clean heroic face, big braid clumps, circlet, ochre stripe); seraphine_full good outfit read but boots have heels -> builders use flat wrapped boots; brann_head + gorrim_head on-model; hero_weapons great chunky read but Grudgebrand grip too short for a two-hander -> keep our 2-hand grip length",
@@ -233,7 +231,9 @@
   "c2-commit-r14d": "COMMITTED 62fac29 (41 files): bosses r14 + AI r13 + boards/briefs. Left: marauder/thief files (builder running)",
   "c2-r14-marauder": "DONE enemies-art-1 i9: iron cuirass faceted plate (no domes), faces (sclera, brow bar, scowl), tier ladder steps 10.7-14, violet dark pelt, kilt springs 0 stretch, thief nose UV fix (charkit.fix_degenerate_uvs). Perf S1/S2 unchanged. Faces still small at game cam (near-profile; Enemy.js cheatYaw request). Orchestrator look OK -> pack",
   "c2-pack-enemies-art-1-r9": "pack ok (8 img, 1 clip clean; cuirass 3/4 = verified yaw -10; blind source swapped to a stage not in the pack)",
-  "board-marauder-r9": "7.42 FAIL (sol 7.5 / astra 7.42 / muse 7.0), from 7.33, best yet: faces at game camera unanimous -> r10_enemy_marauder.txt (+ Enemy.js cheatYaw for Combat)"
+  "board-marauder-r9": "7.42 FAIL (sol 7.5 / astra 7.42 / muse 7.0), from 7.33, best yet: faces at game camera unanimous -> r10_enemy_marauder.txt (+ Enemy.js cheatYaw for Combat)",
+  "c2-commit-r14e": "COMMITTED 8103fdd (45 files): marauders/thieves r9 + board/brief. Tree clean except gate dirs.",
+  "c2-qa-gate-r14": "PASS: 1P + 2P full Chapter 1 complete, 0 softlocks, 0 errors; strict 1P game over S4 (Varkhul); 2P S4 761.5 s (<900 cap). Perfbench max S5 cast 11.20 ms \u22481650 Ti, none over 12 (S5 boss 10.34, was 12.26). Issues: JS max spikes 110-135 ms S1-4; S4 allocs 822-861 KB/frame"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached)",
@@ -316,7 +316,8 @@
   "enemies-ai": "docs/notes/c2-briefs/r4_ai.txt (Argon high if quota back, else Opus high; iter 14)",
   "hero-seraphine": "docs/notes/c2-briefs/r5_heroes_seraphine.txt (Astra high while the swap holds, else Fable high; iter 12)",
   "bosses": "docs/notes/c2-briefs/r5_bosses.txt (Argon high if quota back, else Opus high; iter 15) + r4_boss_assets.txt (Opus high, Enemy Art C)",
-  "vfx-hitfx + shared-fire-library": "docs/notes/c2-briefs/r9_fire_hitfx.txt (Sol high, hitfx i15 + fire i9)"
+  "vfx-hitfx + shared-fire-library": "docs/notes/c2-briefs/r9_fire_hitfx.txt (Sol high, hitfx i15 + fire i9)",
+  "perf-1650": "docs/notes/c2-briefs/r14_perf.txt (Opus xhigh) \u2014 CPU spikes, S4 allocations, cast headroom (optional; nothing over budget)"
  },
  "task_prefix_2": "node:delegated-task:command%3Amcp%3A6bb156c1-ef2a-49fb-8107-808b600408f4%3Adelegate-task%3A (MCP session changed mid-round, 2026-10-24 ~03:20 UTC)",
  "user_decisions_pending": [
@@ -600,7 +601,7 @@
    "c2-qa-gate-r14": {
     "who": "Haiku \u2014 qa_playtest_gate_r14.txt",
     "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-qa-gate-r14",
-    "status": "running"
+    "status": "DONE"
    },
    "c2-board-marauder-r9-astra": {
     "who": "astra seat",
@@ -618,6 +619,7 @@
     "status": "DONE"
    }
   },
-  "later": "perf round (S5 boss 12.26 ms + S5 combat CPU spike) after builders land; then packs/boards; playthrough gate"
+  "later": "perf round (S5 boss 12.26 ms + S5 combat CPU spike) after builders land; then packs/boards; playthrough gate",
+  "status": "DONE 2026-10-24 \u2014 all 11 items boarded + committed (02ca058, 29249a1, 8f1eae0, 62fac29, 8103fdd); gate PASS; owner playtest stop point"
  }
 }
