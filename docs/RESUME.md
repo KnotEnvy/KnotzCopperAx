@@ -1,7 +1,7 @@
 # Resume point (2026-10-24: Wave C2 round 14 DONE — owner playtest stop point)
 
 Round 14 is finished. All 11 builders landed; every item was judged by the 3-seat board (none passed; seven improved, three
-held flat, one dropped) and committed in five checkpoints (02ca058, 29249a1, 8f1eae0, 62fac29, 8103fdd). Every item has its
+held flat, one dropped) and committed in five checkpoints (02ca058, 29249a1, 8f1eae0, 62fac29, 8103fdd) and published to GitHub `main` (bd8172e, game files only). Every item has its
 next brief (`c2_tasks.json` → `next_briefs`). Playtest gate PASS: full 1P and 2P Chapter 1 complete, 0 softlocks, 0 errors,
 60 fps sampled on every stage (RTX 5070). The Stage-5 Morvane "tan ribbon" bug is FIXED (his cape spring). Owner change used
 this round: Fable 5.1 replaced by GPT-6 Astra high (hero builders + Fable's critic seat) — briefs say "Astra while the swap

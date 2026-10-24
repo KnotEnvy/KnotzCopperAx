@@ -233,7 +233,8 @@
   "c2-pack-enemies-art-1-r9": "pack ok (8 img, 1 clip clean; cuirass 3/4 = verified yaw -10; blind source swapped to a stage not in the pack)",
   "board-marauder-r9": "7.42 FAIL (sol 7.5 / astra 7.42 / muse 7.0), from 7.33, best yet: faces at game camera unanimous -> r10_enemy_marauder.txt (+ Enemy.js cheatYaw for Combat)",
   "c2-commit-r14e": "COMMITTED 8103fdd (45 files): marauders/thieves r9 + board/brief. Tree clean except gate dirs.",
-  "c2-qa-gate-r14": "PASS: 1P + 2P full Chapter 1 complete, 0 softlocks, 0 errors; strict 1P game over S4 (Varkhul); 2P S4 761.5 s (<900 cap). Perfbench max S5 cast 11.20 ms \u22481650 Ti, none over 12 (S5 boss 10.34, was 12.26). Issues: JS max spikes 110-135 ms S1-4; S4 allocs 822-861 KB/frame"
+  "c2-qa-gate-r14": "PASS: 1P + 2P full Chapter 1 complete, 0 softlocks, 0 errors; strict 1P game over S4 (Varkhul); 2P S4 761.5 s (<900 cap). Perfbench max S5 cast 11.20 ms \u22481650 Ti, none over 12 (S5 boss 10.34, was 12.26). Issues: JS max spikes 110-135 ms S1-4; S4 allocs 822-861 KB/frame",
+  "publish-r14": "GitHub main bd8172e (from master 8103fdd), game files only, pushed"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached)",
