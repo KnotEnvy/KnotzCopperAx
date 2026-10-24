@@ -12,9 +12,7 @@
   "pilot": "ok: image_gen__imagegen, 1312x1199, ~1 min; pilot drew a male viper -> _rejected (DESIGN says Viper Maiden)"
  },
  "running": {
-  "c2-pack-bosses-r13": "Haiku medium pack",
-  "c2-qa-playtest-gate-r13": "Haiku medium: 1P + 2P full playthroughs, strict 1P, perfbench all stages",
-  "c2-commit-r13-final": "Haiku committer"
+  "c2-pack-bosses-r13-finish": "Haiku medium pack finish (intro s1/s3/s5, crops, blind, pack.json)"
  },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
@@ -191,7 +189,12 @@
   "board-hero-seraphine-r10": "6.25 FAIL (muse 6.67 / sol 6.42 / opus 5.5), from 6.0: hair cards read as plates on a shell (unanimous; true yaw90/180 = swim cap); pack yaw/spin views did not rotate -> next brief r4_heroes_seraphine.txt",
   "c2-r13-varkhul": "DONE Varkhul asset RELEASED: heavy blackened-steel knight-lord (pauldrons span 1.68 m at rig, fur mantle, crested helm + T-visor + plume, serpent tabard, own cape mesh boss_varkhul_cape), flail head_tip +0.24, ball centre -0.27; 23194 tris; stretch 0 all poses (2 release bakes). Validator: 191 cape-hem verts far from joints (contract limit). S4 boss ~12.6 ms ≈1650 Ti vs 12 budget (single run) -> perf. Orchestrator look: matches ref, huge step from the slim teal r12 knight",
   "c2-r13-bosses": "DONE bosses i13 code: re-verified from scratch; s4 card 140/111 ticks 0 cover clipcheck 0; s1 cover 0.7%; captains plant beat; witchfire flame + light; Varkhul release auto-fit + ball graded (was black); s3 saddle-height double-scale bug fixed + eagle neck x0.78; all 5 fights complete; A/B 0.90-1.00, worst ~12.2 ms. Orchestrator look: gap panel shows clear gains -> pack",
-  "c2-r13-perf-platform": "CANCELLED after ~25 min of work + ~80 min blocked on an approval for `cd /tmp/kca-plat-new3 && rm -f progress/locks/*` (flagged as the project lock dir; cd chains fail silently here). Work so far only in /tmp/kca-plat-* copies (waiter CPU 39x lower measured); project tools/ untouched. Relaunch with a resume brief after the playtest gate (absolute /tmp paths, never touch the project locks, tools only during the owner playtest)."
+  "c2-r13-perf-platform": "CANCELLED after ~25 min of work + ~80 min blocked on an approval for `cd /tmp/kca-plat-new3 && rm -f progress/locks/*` (flagged as the project lock dir; cd chains fail silently here). Work so far only in /tmp/kca-plat-* copies (waiter CPU 39x lower measured); project tools/ untouched. Relaunch with a resume brief after the playtest gate (absolute /tmp paths, never touch the project locks, tools only during the owner playtest).",
+  "c2-commit-r13-final": "COMMITTED b47598f (69 files) AI r12 + Seraphine r10 + Varkhul + bosses r13 code + AI/Seraphine boards; tree clean",
+  "c2-qa-playtest-gate-r13": "PASS: 1P + 2P full Chapter 1 complete, 0 softlocks, 0 errors, 60 fps every stage (RTX 5070); strict 1P game over in S5 after 4 bosses. perfbench ≈1650 Ti: 10/20 cells > 9.3 ms (S5 cast 11.40, S4 boss 10.73, S3 combat 10.06, S4 cast 10.06); S1 ≤ 8.14. progress/qa/c2-r13-gate/summary.md",
+  "c2-publish-r13": "PUBLISHED GitHub main 66efe4d (from master b47598f, game files only)",
+  "c2-pack-bosses-r13": "INCOMPLETE: runner ended its session with 2 captures in the background (lost); lineups, stances s1-s5, intro s2/s4 done; finishing runner launched",
+  "c2-r13-perf-platform-resume": "DONE perf-1650 i7 platform (tools only): FIFO queue + inotify waits (Blender waiter CPU 22-28x less), memgate.mjs (usable = avail - 0.5 swap - promised; learned per-script Blender peaks, Varkhul release 18.4 GB; capture 4 GB; PSI/VRAM gates; staggered grants), blender-run watchdog + STALL line + --status, wrapper stop kills Blender, doctor memory/PSI/VRAM/GPU resets. ROOT CAUSE of context loss/striped frames/SwiftShader = Windows TDR GPU resets (TdrDelay unset = 2 s) -> owner decision TdrDelay 10. capture flags gpuEvents + striped frames; playthrough resumes unrequested pause. Quiet prod perf: S4 boss 11.11, S5 combat 10.25 (+162 ms CPU slice), S5 boss 12.26 OVER 12. Its forced context-loss test likely triggered 2 GPU resets (00:38:55, 00:39:30). NOTE: budget is 12 ms (PERF.md) — the gate brief wrongly flagged > 9.3"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached)",
@@ -216,7 +219,8 @@
   "If gpt-6.1-sol is at capacity for a board seat, use gpt-6-astra (if Astra did not build the item) - same family swap.",
   "pack lesson (ui r13): the flow scenario select_ready frame showed only 1P READY + a duplicate-pick toast; UI r14 brief fixes the scenario; pack briefs must check both READY plaques are visible",
   "pack lesson (ai r12): AI clips must use melee-only hero bots (no magic) and 4 s windows; include a deliberate pinned-hero sequence",
-  "pack lesson (seraphine r10): \"profile/back\" head tiles were still frontal (yaw/spin param did not apply); packs must verify true yaw 90/180 frames (use yaw=90&spin=0) before listing them"
+  "pack lesson (seraphine r10): \"profile/back\" head tiles were still frontal (yaw/spin param did not apply); packs must verify true yaw 90/180 frames (use yaw=90&spin=0) before listing them",
+  "pack lesson (bosses r13): a Haiku runner ended its session with captures in the background and lost them — pack briefs must repeat: foreground only, never end before pack.json exists"
  ],
  "gates": {
   "enemies-ai": "strict 1P + 2P playthrough with 0 softlocks before board (perf found 5 lock-edge softlocks)"
@@ -232,13 +236,15 @@
   "enemies-art-1: marauder kilt stretched tris (2-9) in stage lineups (seen by viper r6 builder + pack)",
   "animation: viper walk spear locked horizontal (no follow-through/counter-swing) — viper r6 board (fable)",
   "perf/integration: WebGL context loss during playthrough.mjs realtime perf sample opens PAUSE and the harness never resumes (AI r12)",
-  "perf: S4 boss phase ~12.6 ms ≈1650 Ti after Varkhul rebuild (+7k tris, +1 skinned cape mesh) vs 12 ms budget — confirm on quiet machine"
+  "perf: S4 boss phase ~12.6 ms ≈1650 Ti after Varkhul rebuild (+7k tris, +1 skinned cape mesh) vs 12 ms budget — confirm on quiet machine",
+  "game: throttle/stagger the shader relink in Renderer._onContextRestored (~26 s relink after a context loss may itself trigger TDR resets)",
+  "perf round: S5 boss 12.26 ms (boss actors LOD / Varkhul cape merge, S5 instanced env, post fill) + S5 combat 162 ms CPU slice; confirm on the laptop"
  ],
  "user_flags": [
   "Seraphine r9 uses a CC0 Blender Foundation Human Base Mesh (downloaded, provenance in docs/ASSET_SOURCES.md) - first third-party asset in the pipeline; tell the user"
  ],
  "resume_round": {
-  "status": "LAUNCHED 2026-10-24 01:33 UTC",
+  "status": "DONE 2026-10-24 — owner playtest stop point (bosses r13 pack/board + perf resume still running)",
   "common": "docs/notes/c2-briefs/resume_r13_common.txt",
   "tasks": {
    "c2-r13-perf-platform": "Opus 5.5 xhigh — docs/notes/c2-briefs/r13_perf_platform.txt",
@@ -268,5 +274,8 @@
   "enemies-ai": "docs/notes/c2-briefs/r3_ai.txt (Argon high if quota back ~25 Oct 03:00 UTC, else Opus high; iter 13) — launch after the owner playtest",
   "hero-seraphine": "docs/notes/c2-briefs/r4_heroes_seraphine.txt (Fable high, iter 11) — launch after the owner playtest"
  },
- "task_prefix_2": "node:delegated-task:command%3Amcp%3A6bb156c1-ef2a-49fb-8107-808b600408f4%3Adelegate-task%3A (MCP session changed mid-round, 2026-10-24 ~03:20 UTC)"
+ "task_prefix_2": "node:delegated-task:command%3Amcp%3A6bb156c1-ef2a-49fb-8107-808b600408f4%3Adelegate-task%3A (MCP session changed mid-round, 2026-10-24 ~03:20 UTC)",
+ "user_decisions_pending": [
+  "Windows TdrDelay=10 / TdrDdiDelay=20 (admin + reboot) to stop GPU resets that break browsers/captures — recommended by perf r13"
+ ]
 }

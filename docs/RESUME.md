@@ -1,14 +1,40 @@
-# Resume point (2026-10-24: Wave C2 round 13 — resume briefs ready, not launched)
+# Resume point (2026-10-24: Wave C2 round 13 DONE — owner playtest stop point)
 
-On 2026-10-23 the machine ran out of memory mid-round: two enemy release bakes (12 + 9 GB) plus capture browsers filled
-swap, load reached ~90, one texture bake took 4 h, and most builder agents lost their API connection. The machine was
-restarted. A new orchestrator thread (2026-10-24) audited every item, committed all partial work (**129f918**, clean tree),
-added a memory gate to the wrappers, and wrote one resume brief per unfinished item. **Nothing is running.** The owner
-asked to push/merge/clean up first and then wait for instructions before building.
+Round 13 (the resume after the 23 Oct overload) is finished. Every builder landed, nine items were judged by the 3-seat
+board (none passed), every item has its next brief written, and the playtest gate passed: full 1P and 2P Chapter 1
+playthroughs complete with 0 softlocks and 0 errors, 60 fps sampled on every stage (RTX 5070). Committed (b47598f) and
+published to GitHub `main` (66efe4d, game files only). The owner is playtesting; the next build session launches the
+briefs in `c2_tasks.json` → `next_briefs` after their feedback. Still running at the stop point: the Performance &
+Platform resume (tools only, never src/ while the owner plays) and the bosses r13 pack/board.
 
-Coordination: `docs/notes/_wave-C2.md` (shared builder brief + resource rules), `_board-C2.md` (board procedure + pack
-lessons), `_coord-C2.md` (cross-team messages), `c2_tasks.json` (every result; `resume_round` = the launch list),
-briefs in `docs/notes/c2-briefs/` (`resume_r13_common.txt` + `r13_resume_*.txt`, `r13_perf_platform.txt`, packs).
+## How to play
+Dev server: `http://127.0.0.1:5190` (if it is down: `setsid nohup npm run dev > progress/devserver.log 2>&1 &`).
+P1 keyboard: WASD move · J light · K heavy · L jump · I magic · U dodge · Enter start.
+P2 keyboard: Arrows · Numpad1 light · Numpad2 heavy · Numpad3 jump · Numpad5 magic · Numpad0 dodge · NumpadEnter start.
+
+## Round 13 board results (median; PASS needs every axis ≥ 8 + blind parity)
+| Item | r13 board | Change | Largest gap → next brief |
+|---|---|---|---|
+| lookdev-stage1 | 7.5 | flat | flat brown-violet ground over half the frame; cavity lit pink → r7_stage1.txt (Astra) |
+| ui-flow | 7.33 | -0.17 | hand fingers = bead rings; stamped title scales + neon witchfire → r5_ui.txt (Sonnet) + r5_ui_hands.txt (Opus) |
+| enemies-art-1 (marauders) | 7.33 | flat | iron breastplate chest domes; faces unreadable at game cam → r9_enemy_marauder.txt (Opus) |
+| magic-vfx (earth) | 7.08 | +0.41 | neon channels, flat faces, dark collapse smoke → r6_earth.txt (Sol) |
+| enemies-art-3 (viper) | 6.83 | flat | crown serpent not a cobra at 1x (3rd round) → r7_enemy_viper.txt (Opus) |
+| hero-weapons | 6.75 | -0.17 | no travelling glint; flat Grudgebrand; Dusk inconsistent → r7_heroes_weapons.txt (Fable) |
+| shared-fire-library | 6.5 | -0.42 | identical frozen flame stamps that float after knockback → r8_fire_hitfx.txt (Sol) |
+| vfx-hitfx | 6.42 | +0.17 | light flare overshoots onto bystanders; kick finisher has no effect → r8_fire_hitfx.txt (Sol) |
+| enemies-ai | 6.33 | flat | first attacks up to 10 s; same-side flanking → r3_ai.txt (Argon if quota back, else Opus) |
+| hero-seraphine | 6.25 | +0.25 | hair cards read as plates on a shell → r4_heroes_seraphine.txt (Fable) |
+| bosses | (pending) | — | Varkhul rebuilt to his reference; s4 intro, card, captains, witchfire, s3 framing fixed |
+
+## Performance (GTX 1650 Ti estimate; budget ≤ 12 ms per stage × phase at High 1080p, docs/PERF.md)
+Playtest-gate perfbench (busy machine): every cell ≤ 11.40 ms, i.e. within budget, but the headroom shrank — the last perf
+round had every cell ≤ 9.3 ms; now S5 cast 11.40, S4 boss 10.73, S3 combat / S4 cast 10.06 (progress/qa/c2-r13-gate/summary.md).
+The Performance resume measured on a quieter machine (production build): S4 boss 11.11 (in budget), S5 combat 10.25 (plus a
+162 ms CPU spike), S5 boss 12.26 (slightly OVER) — driven by the boss actors (Varkhul + captains ~+2 ms), the S5 instanced
+scenery and the post/HDR fill. Next perf round: S5 boss + the S5 combat CPU slice, then confirm on the real laptop.
+Root cause of the capture context losses / striped frames / SwiftShader browsers found: Windows GPU resets (TDR, TdrDelay
+unset = 2 s). Owner decision pending: raise TdrDelay (e.g. 10 s, TdrDdiDelay 20; admin + reboot). Tools now detect resets.
 
 ## Resource rules (owner, 2026-10-24)
 - Never more than **3 Blenders** (tools/blender-run.mjs hard cap). A new build waits until **14 GB** is free
@@ -16,29 +42,6 @@ briefs in `docs/notes/c2-briefs/` (`resume_r13_common.txt` + `r13_resume_*.txt`,
 - Close every instance you start (browsers, Blender, monitors). Share the one dev server **:5190** and the Xvfb display.
 - `node tools/doctor.mjs [--cleanup]` checks the toolchain / clears orphans. `prune-progress --apply` only at the END of a
   round (it deletes progress/tmp outputs that builders still need; dry run = ~32 GB of old captures).
-
-## Item status (latest board median; PASS = 2 of 3 seats + blind parity; nothing has passed in C1/C2)
-| Item | Last board | State now | Next step |
-|---|---|---|---|
-| lookdev-stage1 | r13 7.5 | r14 DONE (real hole cavities, multi-scale ground, varied huts) | pack r14 → board |
-| magic-vfx (earth) | r11 6.67 | r12 DONE (sculpted basalt, full-shaft magma, fist) | pack r12 (restart) → board |
-| ui-flow | r12 7.5 | hands r13 DONE; Sonnet r13 partial (throne, ranking, select light) | resume UI r13 |
-| vfx-hitfx + shared-fire-library | r12 6.25 / r6 6.92 | r13 / r7 code done; S5 perf + direction capture missing | resume Sol (verify + handoff) |
-| enemies-art-1 (marauders/thieves) | r7 7.33 | r8 release builds finished but NOT promoted | resume: pick final outputs, promote, evidence |
-| enemies-art-3 (viper) | r5 6.83 | r6 source done; release never ran (game ships r1 GLBs) | resume: ONE release + evidence |
-| bosses | r12 7.17 | r13 code checkpoint A; Varkhul rebuild clay-only (no bake yet) | resume Varkhul assets + bosses code |
-| enemies-ai | r11 6.33 | r12 checkpoint 3 (strong probe numbers); final batch + gate lost | resume: final batch, clips, softlock gate |
-| hero-seraphine | r9 6.0 | r10 hair cards; specular fix unverified; no release | resume: fast check + ONE release |
-| hero-weapons | r5 6.92 | r6 engine + select env + fast bakes | resume: release bakes + evidence |
-| mounts 7.42 · bonus-camp 6.67 · anim-movesets 6.08 · stage2 6.08 · stage3 5.75 · stage4 5.83 | C1 | not in C2 yet | later rounds |
-
-## Launch order when the owner says go
-1. Start the dev server detached: `setsid nohup npm run dev > progress/devserver.log 2>&1 &` (check :5190 first).
-2. Launch the 12 tasks in `c2_tasks.json` → `resume_round.tasks` (models/effort listed there; Codex with runtimeMode
-   full-access; each prompt = "read docs/notes/c2-briefs/<file> and follow it").
-3. As each item returns: orchestrator look vs refs → pack (Haiku 5.5 medium) → 3-seat board → commit (Haiku committer,
-   `docs/notes/c2-briefs/committer.md`).
-4. Stop point for the owner's playtest: 1P + 2P full Chapter 1 playthroughs (0 softlocks / errors), perfbench, commit.
 
 ## GitHub (owner rule 2026-10-24)
 `origin` = github.com/KnotEnvy/KnotzCopperAx, branch **`main`** = the game only: code, shipped assets, tools, Blender

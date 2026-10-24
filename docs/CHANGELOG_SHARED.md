@@ -475,3 +475,40 @@
   `material.userData.kcaRimScale` when present (glTF material extras → GLTFLoader userData; default 1 = unchanged). Used by
   the Seraphine hair-card material (`kcaRimScale` 0.3): alpha-tested cards sit at grazing angles everywhere, so the full
   hero rim washed every silhouette card pale tan. No other material carries the key.
+
+## 2026-10-24 — Performance & Platform (perf-1650 C2 r13): shared-machine tools after the 23 Oct overload
+Same CLIs, same lock files; tested in /tmp rigs first (details + numbers: docs/notes/perf-1650.md "Wave C2 r13 (platform)").
+- **Queue + cheap waiting** (`tools/lib/locks.mjs`): waiters queue first-come-first-served (`progress/locks/<family>-wait-<pid>-<n>.ticket`,
+  heartbeat like a lock; stale ones are removed by any waiter or `doctor --cleanup`), sleep on a directory watch and wake when
+  a slot/queue file changes (fallback poll backs off to 15 s), and the expensive checks run only in the head waiter when a slot
+  is free. Starts are staggered per family (capture 10 s, Blender 30 s; `KCA_CAPTURE_STAGGER_MS` / `KCA_BLENDER_STAGGER_MS`) so
+  the memory gate sees each launch's memory. Pre-r13 waiters still running keep their old polling (they ignore the queue).
+  `acquire()` options added: `queue`, `staggerMs`, `maxPollMs`, `signals`, `memGate`, `info.holdOnly` (placeholder slots: no gate,
+  no stagger — used by `lib/exclusive.mjs` and `perf-freshtrace.mjs`); `release.update(fields)` (atomic lock rewrite).
+  A 'capture' acquire without its own `extraBusy` now gets the memory gate (perfbench, fdaudit, glboot, ui-overlap, doctor).
+- **Memory gate** (NEW `tools/lib/memgate.mjs`, used by capture + blender-run): usable = MemAvailable − 0.5 × swap used − memory
+  still promised to running jobs (each Blender: expected peak − current RSS; each capture < 2 min old: 1.5 GB). Blender needs
+  max(14 GB, its expected peak + 4 GB) (cap 80 % of RAM); capture 4 GB (was 3); both also wait while memory pressure (PSI some
+  avg10) ≥ 10 % or free VRAM < 1 GB. Expected Blender peak: `--mem-mb`, else LEARNED from the same script's earlier runs
+  (`progress/locks/blender-peaks.json`, written by every wrapper on exit), else release 16 / fast 6 / other 10 GB.
+- **`tools/lib/platform.mjs`**: `runningBlenders()` scans /proc instead of forking `pgrep` (the fork per 5 s poll was the waiting
+  wrappers' cost); new `memState()`, `procMem()`, `procCpuSec()`, `gpuMem()`.
+- **`tools/blender-run.mjs`**: new `--mem-mb`; watchdog line in the `--log` every 60 s (RSS/peak/swap, CPU, MemAvailable, swap,
+  pressure, VRAM, minutes since Blender's last output); 45 min of silence → loud `STALL` line (log + stderr, repeated every
+  15 min; the job is NOT killed); `--status` shows per slot RSS, peak, runtime, minutes since last output, stalled, queue, memory;
+  stopping the wrapper (SIGTERM/SIGINT/SIGHUP) now stops its Blender (before: slot released, Blender left running).
+  NEW `tools/lib/jobs.mjs` (slot view for --status/doctor).
+- **`tools/doctor.mjs`**: memory/swap/pressure/VRAM row, one row per Blender slot (RSS, runtime, silent minutes, launcher gone),
+  "silent Blender logs" warning (> 45 min), queues, GPU resets in the last 24 h (Windows TDR count + time), `.ticket` locks.
+  Its GPU-browser check takes a capture slot (skips if none frees in 45 s); its Blender probe is skipped at 3 running Blenders.
+  `--cleanup` unchanged (stale locks/tickets + orphans only; never a live wrapper).
+- **GPU resets → `tools/capture.mjs` + `tools/lib/browser.mjs`**: the context losses, striped "readback garbage" frames and
+  SwiftShader browsers of 23-24 Oct line up with Windows GPU resets (TDR: nvlddmkm 153 + LiveKernelEvent 141). capture.mjs now
+  records `report.gpuEvents` (context lost/restored + frame), re-checks the renderer at the end (`gpuEnd`), scans every saved frame
+  for the striped garbage (`report.readback`; ~25 ms/frame, `KCA_READBACK_CHECK=0` skips) and adds a pageError for each;
+  `report.warningCounts` counts every warning (the 30-entry list was hiding counts). `KCA_EXPECT_CONTEXT_LOSS=1` for tests that
+  lose the context on purpose. browser.mjs relaunches a GPU browser that comes up on SwiftShader (20/40/60 s, `KCA_GPU_RETRIES`)
+  and passes `--disable-gpu-process-crash-limit`.
+- **`tools/scenarios/playthrough.mjs`** (chapter1-integration's harness, small additive fix): a pause it did not ask for is
+  resumed (the game pauses on a context loss when the manual clock is off = the realtime perf sample), a lost context is waited
+  for (≤ 60 s) and the perf sample retried once; `playthrough.json` gains `gpuLosses`, `unrequestedPauses`.

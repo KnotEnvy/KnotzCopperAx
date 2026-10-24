@@ -1,0 +1,14 @@
+C2 r13: platform guard (queue, memory gate, Blender watchdog, GPU-reset detection), playtest gate PASS, stop-point docs
+
+- tools (Performance & Platform, Opus xhigh; tools only, each change tested in /tmp first): FIFO slot queue with inotify
+  waits (waiting Blender wrappers 22-28x less CPU, no fork per poll); tools/lib/memgate.mjs (usable memory = available -
+  half the swap in use - memory promised to running jobs; learned per-script Blender peaks; capture needs 4 GB; PSI and
+  VRAM gates; staggered grants); blender-run watchdog (60 s log line, 45-min STALL line, --status, stopping the wrapper
+  stops Blender); doctor shows memory/swap/PSI/VRAM, silent slots and GPU resets. Root cause of capture context losses,
+  striped frames and SwiftShader browsers: Windows GPU resets (TDR, 2 s default) — capture.mjs now flags them and scans
+  frames for striped garbage, browser.mjs relaunches SwiftShader browsers, playthrough.mjs resumes an unrequested pause.
+- Playtest gate (Haiku): 1P + 2P full Chapter 1 complete, 0 softlocks, 0 errors, 60 fps every stage on the RTX 5070;
+  strict 1P reached stage 5. perfbench ≈1650 Ti: every cell ≤ 11.4 ms in the gate run (budget 12); quiet-run S5 boss 12.26.
+- docs/RESUME.md: round-13 stop point (board table, next briefs, how to play, perf); pack lessons; resume briefs.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

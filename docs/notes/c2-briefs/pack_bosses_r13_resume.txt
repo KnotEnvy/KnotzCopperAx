@@ -1,0 +1,16 @@
+RESUME of an unfinished pack (Claude Haiku 5.5 QA runner). Your brief is docs/notes/c2-briefs/pack_bosses_r13.txt — read it and
+follow it in full. The previous runner ended its session while two captures were still "running in the background", so they
+were lost. HARD RULE: run every capture in the FOREGROUND (Bash timeout up to 600000 ms; re-run the wait if needed) and do not
+end your session until pack.json exists. Never start a capture in the background.
+
+Already captured this session in progress/qa/board-c2/bosses-r13/ (fresh, RTX 5070, report ok — REUSE them, don't redo):
+  lineup-colour/, lineup-silhouette/, stance-s1/ … stance-s5/, intro-s2/ (with clip.mp4), intro-s4/ (with clip.mp4).
+Still to do:
+  1. intro-s1/ (empty — the lost run): the stage-1 Brute Brothers intro clip. Also intro-s3/ (Wyrm Rider) and intro-s5/
+     (Morvane) clips. Use tools/scenarios/boss_intro_full.mjs with the URLs from docs/notes/bosses.md; at most 2 at a time.
+  2. clipcheck every clip (intro-s1..s5); keep the card-timing probe numbers (cardFullTicks / bandCover) from each intro.
+  3. The 2x crops (Varkhul at the game camera: helm, pauldrons, cape; Morvane's witchfire hand).
+  4. The blind pair from a SEPARATE stage-4 capture kept in progress/tmp/blindsrc-bosses-r13/ (HUD cropped), md5-checked
+     against every image in images[]; never opened key.json; never name the blind source in pack.json.
+  5. pack.json per docs/notes/_board-C2.md (≤ 8 images, blind/blind.png included).
+End with the json block the pack brief asks for.

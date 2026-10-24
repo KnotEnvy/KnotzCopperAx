@@ -1,0 +1,34 @@
+RESUME of the Performance & Platform task (Claude Opus 5.5, xhigh). Your brief is docs/notes/c2-briefs/r13_perf_platform.txt —
+read it and follow it in full, with the changes below.
+
+Why you are resuming: the previous agent (same brief, same model) worked ~25 minutes, then sat ~80 minutes blocked on a
+command approval and was cancelled. The blocked command was
+  `cd /tmp/kca-plat-new3 && rm -f progress/locks/* && ...`
+The safety check resolved `progress/locks/*` against the PROJECT (the shell resets cwd, and on this machine `cd a && b` chains
+can fail silently because of a shell hook) — had the cd failed, it would have deleted the live builders' slot locks.
+HARD RULES for this resume:
+  - Never run rm/mv on any path under /home/knotz2/code/KnotzCopperAx/progress/locks, and never use a RELATIVE path with
+    rm. Use absolute /tmp/... paths only, one command per Bash call (no `cd x && rm`).
+  - Test rigs live only under /tmp/kca-plat-*; point them at their own lock dir (e.g. an env var or a copied tools tree whose
+    root resolves to /tmp), and verify with `ls` that the project's progress/locks is untouched afterwards.
+  - The owner may be PLAYTESTING the game while you work: change tools/ only (no src/ edits — write up any game-side
+    finding instead), and every tools/ save must be tested first in /tmp (node --check + a dry run) because new captures and
+    Blender wrappers load your files immediately.
+
+What the previous agent already found (its rigs are still on disk — reuse them):
+  - /tmp/kca-plat-tests/ (waiters.mjs harness: N fake waiters with KCA_FAKE_MEMAVAIL_MB; NOLOCKS=1 mode; fakeblend script),
+    /tmp/kca-plat-before*/ (copy of the pre-change tools), /tmp/kca-plat-new2/ and /tmp/kca-plat-new3/ (its modified tools).
+  - Measured: with all slots busy, a waiting Blender wrapper's CPU dropped ~39x, child forks to 0, minor faults ~64x, capture
+    waiter overhead about halved — the fix skips extraBusy (pgrep) while slots are full, only the HEAD waiter evaluates the
+    memory gate, scanning /proc without forking, with back-off to ~15 s. It was about to measure the memory-blocked case
+    (slots free, fake low memory) and to run an end-to-end blender-run test with fakeblend (watchdog lines, STALL line,
+    --status, shutdown).
+  - Diff its /tmp/kca-plat-new3/tools against the project's tools/ to see exactly what it changed; NOTHING has been saved
+    into the project yet.
+New items from this round to include in part 5 (write up; fix only tools-side):
+  - WebGL context loss during tools/scenarios/playthrough.mjs's realtime perf sample opens the game's PAUSE menu and the
+    harness never resumes (enemies-ai r12, one full-1P run) — make the harness resume an unrequested pause / retry the sample.
+  - Capture batches of 2 occasionally produce striped readback frames (bosses r13) — investigate the capture readback path.
+  - S5 combat rose to ~10.15 ms ≈1650 Ti and the S4 boss phase is ~12.2-12.6 ms (Varkhul rebuild) — measure on the
+    quieter machine and report which items drive it (perfbench --parts); do not change game code now.
+End with the single fenced json block the shared brief asks for (id "perf-1650").

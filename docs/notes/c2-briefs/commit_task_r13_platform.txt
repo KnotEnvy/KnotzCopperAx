@@ -1,0 +1,9 @@
+Commit task (follow /home/knotz2/code/KnotzCopperAx/docs/notes/c2-briefs/committer.md exactly — the message file's trailer is used UNMODIFIED).
+Message file: docs/notes/c2-briefs/commit_c2_r13_platform.txt
+INCLUDE (git add -A -- these paths only):
+  tools docs progress/items/perf-1650.json
+  progress/qa/c2-r13-gate/summary.md
+  progress/qa/c2-r13-gate/1p/playthrough.json progress/qa/c2-r13-gate/2p/playthrough.json
+  progress/qa/c2-r13-gate/strict1p/playthrough.json progress/qa/c2-r13-gate/perf/summary.md
+EXCLUDE: everything else — in particular the rest of progress/qa/c2-r13-gate (515 MB of frames and logs) and
+progress/qa/board-c2/bosses-r13 (a QA runner is writing there now). Normal sanity checks apply.
