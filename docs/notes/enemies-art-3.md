@@ -417,3 +417,57 @@ Refs (looked at first): docs/refs/c2/enemies/viper_profile_silhouette.png (crest
        0.88 ms est = 8.43 ms ≈1650 Ti (12/12 clean), 139 calls, 601k tris, 0 new programs (shared tree, not an A/B).
   Known: jade/crimson crest reads pale at 1x from the game camera (above); the serpent's open mouth reads a little
   beak-like in strict profile; capes not yet seen swinging in a captured clip (spring chains are in the GLB).
+
+## Wave C2 r7 (Opus, Enemy Art agent A, round 14) — board C2 r6 6.83: crown serpent = heron/crane in profile, lollipop in 3q, pale loop / dark blob / halo disc at 1x
+Refs: docs/refs/c2/enemies/viper_profile_silhouette.png (the '?' serpent over the cupped hood), viper_maiden_v2.png.
+Evidence root progress/shots/enemies-art-3/c2r7/ (dev/ = slot-free previews + build logs, scen/ = scenarios/crop tools).
+- [c2r7 ckpt 0] baseline dev/d0_jade.png (vdiag): confirmed the board's read — the hood in profile is a bird body
+  (with the pale stripe = wing), the thin neck (r 0.02 H vs a 0.17 H open beak-jaw) rises 0.13 H above the apex.
+- [c2r7 ckpt 1] DECISION: kept the ref composition (serpent out of the hood apex, cupped spade hood behind the head)
+  but rebuilt the serpent to the seats' numbers instead of the helm alternative — the slot-free 1x previews read as a
+  cobra at once (dev/d1..d4). SERPENT: thick neck r 0.028-0.032 H, flattened laterally (squash 1.22 x 0.86, i.e.
+  ~0.078 H wide = 79 % of the head width), a SHORT '?' rise (hinge 0.088 H above the apex, was 0.128 + 0.062 fwd);
+  BLUNT head (cranium + jowls + rounded snout, 0.135 H long x KH 1.15 = ~13 px at the ~97 px/m game camera), only a
+  13 deg jaw gap (carved), two short fangs, a red FORKED tongue, dark bead eyes under bright brow ridges, DARK dorsal
+  ('outer' on the back of the neck + the top of the head), mid-value throat (belly 0.45) with two dark throat bands.
+  r6's separate neck flare removed (the 3q 'lollipop disc'). HOOD inner face (what the game camera sees): 'outer'
+  0.74 everywhere + 5 broad near-black bands (mark2 0.88); the r6 pale inner rim band removed; rolled rim thinner
+  (0.009 H). CAPTAIN: the 8-spike crown removed (the 'halo / sun disc'); same cobra hood, gold only as the thin rim.
+  Crest budget 1800 tris (captain 1900 -> 1800). gear_bounds crest z top 2.0 -> 2.08 (headroom; head top ~2.01 m).
+- [c2r7 ckpt 2] fast1 (progress/tmp/viper_c2r7_fast1, 7 min after a short queue): validate ALL OK x4, stretch QA bad 0
+  all poses, jade 13862 / crimson 14382 / dusk 14060 / captain 15706 tris. Promoted TEMPORARILY to public for the
+  in-game check (coord line). Stage 1+2 lineups (fast1/stage{1,2}, RTX 5070, 0 errors): vipers 0 stretched (6/6
+  skinChecks per stage). fast1/s2_crest_1x_4x.png: a cobra head + '?' neck on all four tiers at 1x.
+- [c2r7 ckpt 3] CAPES (fix 3): new in-game scenario scen/cape_clip.mjs (dusk + captain spawned 4 m from Brann run in,
+  a heavy launch hit at frame 45 -> knockdown, down, getup; logs each cape chain bone's angle off rest + its screen
+  position) + scen/cape_crops.cjs (3x crops per viper + a cropped 2x clip). Measured on BOTH the r6 GLBs
+  (cape_r6base) and fast1 (cape_fast1): the chains already swing hard in game — cape_L_1 up to 63 deg, cape_L_2 /
+  cape_R_2 up to 87 deg (run-in streaming 20-50 deg, knockdown/getup 50-87 deg). The board's 'rigid wedge' came from
+  the static T-pose viewer only. No spring/weight change needed (gain >1 would only push the hem into the body);
+  evidence = the clip.
+- [c2r7 ckpt 4] coord: spear follow-through request posted to Heroes & Animation (fix 4, not mine).
+- [c2r7 ckpt 5] last tweak before the release (dev/d4_jade.png): hood inner face 'outer' 0.62 -> 0.74, inner pale rim
+  band removed, rim 0.012 -> 0.009 H, neck belly 0.55 -> 0.45 (fast1 jade still showed two cream stripes in profile).
+- [c2r7 RELEASE] ONE release, split by the harness: the run (dev/viper_rel.log) finished jade / crimson / dusk and was
+  killed by my agent's 30-min background-task limit while baking the captain; the captain was re-run alone
+  (--tiers captain, dev/viper_rel_captain.log, 751 s, outdir progress/tmp/viper_c2r7_rel_cap). Same source for both.
+  Tris jade 13876 / crimson 14396 / dusk 14074 / captain 15720; stretch QA bad 0 on all 7 poses x 4 tiers (soft kick
+  24 / crouch 9 / split 39, unchanged). validate-glb ALL OK x4. Promoted: public/assets/models/enemy_viper{,_jade,
+  _crimson,_dusk,_captain}.glb (enemy_viper.glb = jade) + textures enemy_viper_*_{albedo,normal,orm}.png;
+  blender/out/viper_report.json = the two reports merged (note field).
+- [c2r7 EVIDENCE] (all RTX 5070, 0 page/console errors) progress/shots/enemies-art-3/c2r7/rel/:
+  r6_vs_r7.png (strict profile jade, 3q crimson, 1x crest crops: r6 board vs r7 release);
+  ingame/s2_crest_1x_4x.png + s1_crest_1x_4x.png (1x / 4x / 4x grey crest crops, jade crimson dusk captain from the
+  stage lineups) — a '?'-necked cobra with a blunt head on every tier; ingame/stage{1,2}/lineup.png +
+  stage{1,2}_lineup_grey.png; close/{jade,dusk,crimson,captain}_y{90,35}/shot.png (showcase cam=close, strict profile
+  + three-quarter); cape/clip.mp4 + cape/cape_crops.png + cape/cape_crops_clip.mp4 (dusk + captain run in, launched,
+  down, getup; chain angles in cape/capes.json, cape_L_1 up to 63 deg, cape_L_2/R_2 up to 87 deg); clipcheck on
+  cape/: freeze 0 / flash 0 / blank 0, spikes at 1.58 s and 1.88-1.98 s = the scripted launch hit, a marauder's hit
+  on Brann and the camera follow (frames 47-60 checked, no model pop). skinCheck in the lineups: vipers 0 stretched in
+  5 of 6 checks; one stage-2 check had 2 dusk tabard tris (kilt_B_1 <-> kilt_L_1; kilt unchanged since r6, which
+  showed the same pair once on crimson in fast #2). Perf: rel/perf (perfbench --dev --stages 2 --phases combat
+  --samples 12): 0.89 ms est = 8.52 ms ≈1650 Ti (12/13 clean), 142 calls, 617k tris, 0 new programs (shared tree,
+  r6 8.43 ms; the crest is +~100 tris per viper).
+  Known: jade's near hood flare still shows the light rim as a thin cream line in profile; dusk on the stage-1 burnt
+  wall is dark-on-dark (rim only); the captain's cobra head is smaller-looking against busy backgrounds; the spear
+  walk swing is with Heroes & Animation (coord request).

@@ -1,4 +1,4 @@
-You are the Heroes & Animation team (Claude Fable 5.1, high) on KnotzCopperAx. Item: hero-seraphine, iter 11. Work it yourself
+You are the Heroes & Animation team (GPT-6 Astra, high — standing in for Claude Fable 5.1 this round) on KnotzCopperAx. Item: hero-seraphine, iter 11. Work it yourself
 step by step (no sub-agents). Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance
 rules), your notes (docs/notes/hero-seraphine.md "Wave C2 r3 (iter 10)") and the r10 board verdicts
 progress/qa/board-c2/hero-seraphine-r10/seat-*.json + evidence — ESPECIALLY seat-opus/yaw90/shot.png and

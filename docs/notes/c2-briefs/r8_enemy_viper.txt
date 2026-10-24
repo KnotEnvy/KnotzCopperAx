@@ -1,0 +1,32 @@
+You are Enemy Art agent A (Claude Opus 5.5, high) on KnotzCopperAx. Item: enemies-art-3 (Viper Maiden), iter 8.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes
+(docs/notes/enemies-art-3.md "Wave C2 r7") and the r7 board verdicts progress/qa/board-c2/enemies-art-3-r7/seat-*.json +
+evidence (lineup/stage1/lineup.png, lineup/stage2/lineup.png, crops/s2_crests_4x_colour.png, crops/s2_crests_4x_grey.png,
+crops/s2_jade_dusk_2x.png, crops/viewer_profile_y90.png, crops/viewer_threequarter_y35.png, seat-sol/stage/lineup.png,
+walk_jade/sheet.png, blind/blind.png) first. Refs: docs/refs/c2/enemies/viper_profile_silhouette.png, viper_maiden_v2.png.
+
+Board C2 r7 = 7.08 FAIL (Sol 7.17 / Astra 7.0 / Muse 6.67), from 6.83 — best yet. Credited by all three: the blunt snake head
+and thick connected neck (jade/crimson read as a snake up close), the captain's halo spikes gone, the cape motion (probe
+60-87°), the scale armour and tier palettes. Blind: below Torchlight 3 in every seat (6-6.5 vs 8-9).
+UNANIMOUS LARGEST GAP (4th round on the crest, now narrowed to 1x READ): at native 1600x900 game camera the crest collapses
+into "a tall hooked headdress" (Sol) / "a ~10 px stalk with no resolvable head" (Muse) / "dusk merges with her hair, captain's
+head an indistinct ornament above a dark oval" (Astra). The 4x crops show the anatomy; the 1x frame does not. Fix the
+SILHOUETTE AND VALUE MASSES, not finer markings:
+  1. BROAD HOOD: the hood must be the dominant shape — wider flares beside/behind the head (a clear spade/shield outline wider
+     than the head at the game camera), the cobra head + neck rising from its top centre as one connected silhouette. Keep it
+     clear of the hair mass behind (separate it by a gap or a value step).
+  2. VALUE SEPARATION PER TIER: hood, neck and head each a distinct value from the hair, helmet and background at the game
+     camera. No pale belly stripe running the full neck on the camera side (Muse) — a continuous dark dorsal, pale only in a
+     small throat patch. DUSK: dark-on-dark against stage 1's burnt wall and her hair — a lighter hood rim / inner-hood value
+     or a cooler steel tone so it separates (test against both stages). CAPTAIN: a bigger head on the cobra (it reads small
+     against busy backgrounds) and a hood with gold rim + darker centre bands that reads as a hood, not a dark oval.
+     Acceptance: in an uncropped 1600x900 lineup on stage 1 AND stage 2, every tier reads as "cobra-crowned" within 1 s; a
+     greyscale lineup shows hood / head / hair as three separate value masses; r7-vs-r8 1x panel.
+  3. Secondary: capes at rest read as flat rigid triangles in the viewer — add thickness and fold shading (motion is fine);
+     the 2 stretched dusk tabard triangles (kilt_B_1 ↔ kilt_L_1) — fix them; the walk's constant forward spear (torso/wrist
+     follow-through) is the animation team's — re-post it on _coord-C2.md if they have not picked it up.
+Release: ONE release at the end via tools/blender-run.mjs; to avoid the 30-minute harness limit that split r7, run the release
+in the foreground per tier if needed, and report each tier's build. Keep: tri budgets (≤ 16k), anchors, stage-2 combat ≈ 8.5 ms
+≈1650 Ti, 0 new programs. Evidence: uncropped stage-1/stage-2 lineups (all four tiers) + greyscale, 1x and 4x crest crops per
+tier, viewer yaw 35 / 90 (verified rotated, heads fully in frame), fight clip, r7-vs-r8 panel. progress: --item enemies-art-3
+--status building --iter 8 → critic. Notes "## Wave C2 r8". Do not commit. Kill every process you started. End with the json block.

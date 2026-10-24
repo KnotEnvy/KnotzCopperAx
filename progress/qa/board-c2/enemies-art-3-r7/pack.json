@@ -1,0 +1,58 @@
+{
+  "item": "enemies-art-3",
+  "round": 7,
+  "images": [
+    {
+      "path": "lineup/stage2/lineup.png",
+      "what": "In-game stage 2 lineup at the game camera, 1600x900 with 1P HUD: Brann, viper jade, marauder straw, ogre silver, viper crimson, marauder iron, ogre green, viper dusk, viper captain spawned in a row in front of P1; frame taken 0.7 s after the spawn settles."
+    },
+    {
+      "path": "lineup/stage1/lineup.png",
+      "what": "In-game stage 1 lineup at the game camera, 1600x900 with 1P HUD: same spawn row as stage 2 (viper jade, crimson, dusk, captain among marauders and ogres), taken 0.7 s after the spawn settles."
+    },
+    {
+      "path": "crops/s2_crests_4x_colour.png",
+      "what": "Nearest-neighbour 4x crops of the viper head and crest from the stage 2 lineup, colour, left to right: jade, crimson, dusk, captain."
+    },
+    {
+      "path": "crops/s2_crests_4x_grey.png",
+      "what": "The same four 4x head and crest crops from the stage 2 lineup, greyscale, left to right: jade, crimson, dusk, captain."
+    },
+    {
+      "path": "crops/s2_jade_dusk_2x.png",
+      "what": "Nearest-neighbour 2x crops of the viper head and crest from the stage 2 lineup, colour: jade (left), dusk (right)."
+    },
+    {
+      "path": "crops/viewer_profile_y90.png",
+      "what": "Showcase close camera, idle, yaw 90 spin 0, 700x900 per tile downscaled to 350x450: jade, crimson, dusk, captain, left to right."
+    },
+    {
+      "path": "crops/viewer_threequarter_y35.png",
+      "what": "Showcase close camera, idle, yaw 35 spin 0, 700x900 per tile downscaled to 350x450: jade, crimson, dusk, captain, left to right."
+    },
+    {
+      "path": "blind/blind.png",
+      "what": "Blind pair: one game-camera frame and two reference images, tiles labelled A, B, C in random order."
+    }
+  ],
+  "clips": [
+    {
+      "path": "fight_s2/clip.mp4",
+      "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0"
+    },
+    {
+      "path": "cape/clip.mp4",
+      "clipcheck": "freeze 0 · spike 5 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "cape chain angles (in-game launch hit)",
+      "path": "cape/capes.json",
+      "headline": "Max degrees off rest over 120 frames, scripted launch hit at frame 50: dusk cape_L_1 63.4, cape_L_2 86.8, cape_R_2 86.9; captain cape_L_1 63.5, cape_L_2 87.1, cape_R_2 87.0."
+    }
+  ],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "Captures (all 1600x900 except the showcase views at 700x900; all RTX 5070 ANGLE D3D12; pageErrors and consoleErrors empty in every report.json). Clip files: fight_s2 = stage 2 viper_fight scenario, warm 8000 ms, 60 frames at 33 ms (clip spike at 1.88 s = whip impact). cape/clip.mp4 = stage 2 cape_clip scenario, dusk and captain run in and take a scripted launch hit at frame 50; spikes at frames 50-53 are that hit, the spike at frame 95 (3.14 s) is not explained by the script. Skin check on the stage 2 lineup: the dusk viper has 2 stretched tris (kilt_B_1 <-> kilt_L_1); the 2-9 stretched tris in the lineups are on marauders, not vipers. Stage lineups also in lineup/stage{1,2}/ as lineup2.png (1.9 s later). Profile check: the yaw 90 and yaw 35 views differ for every tier (distinct image hashes) and the yaw 90 silhouettes are side-on. Framing limit: the showcase close camera crops each head at the right edge of the 700x900 tile, so in the profile montage the heads are partly cut off; the crest crops come from the stage lineup. In the stage 2 lineup the dusk head is partly crossed by a whip-spear shaft. Not in images (8-image cap): fight_s2/sheet.png, walk_jade/sheet.png (viper walk, 24 frames at 33 ms, yaw 70), lineup/stage{1,2}_lineup_grey50.png (50 % scale, greyscale). Blind pair: a raw-pixel check found no pack image containing the blind tile region."
+}

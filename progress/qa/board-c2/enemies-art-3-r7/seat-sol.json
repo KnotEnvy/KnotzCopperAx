@@ -1,0 +1,22 @@
+{
+ "seat": "sol",
+ "item": "enemies-art-3",
+ "round": 7,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.17,
+ "blind_result": "Ours is C: below A (Golden Axe official art) and B (Torchlight 3); tiles A7 B9 C6.5",
+ "largest_gap": "The cobra emblem still fails to read consistently at native gameplay size, especially on dusk and captain: in lineup/stage1/lineup.png and seat-sol/stage/lineup.png the dark hood and tiny projecting head collapse into a tall hooked headdress; crops/s2_crests_4x_grey.png confirms weak separation. Broaden the readable cobra hood beneath the head and give its major surfaces enough value separation to identify a hooded cobra within one second at 1600x900 on both stages, without enlargement.",
+ "secondary_notes": [
+  "Credited: blunt snake head, thicker neck, captain spikes gone; scale armour and tier palettes remain strengths.",
+  "Walk: leg articulation but restrained torso, wrist and weapon follow-through; the segmented spear dominates the agile pose.",
+  "Cape motion established; RTX 5070, no errors, clipchecks clean."
+ ]
+}

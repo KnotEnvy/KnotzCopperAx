@@ -1,0 +1,39 @@
+You are the Heroes & Animation team (GPT-6 Astra, high while the owner's Fable→Astra swap holds; otherwise Claude Fable 5.1,
+high) on KnotzCopperAx. Item: hero-seraphine, iter 12. Work it yourself step by step (no sub-agents). Read
+docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes
+(docs/notes/hero-seraphine.md "Wave C2 r4 (iter 11)") and the r11 board verdicts progress/qa/board-c2/hero-seraphine-r11/
+seat-*.json + evidence (crops/head_views_2x.png — verified true yaw 0/35/90/180 — turn/sheet.png, crops/select_seraphine_2x.png,
+ingame/shot.png, blind/blind.png) first. Refs: docs/refs/c2/heroes/seraphine_hair_circlet.png, seraphine_head.png,
+seraphine_hair_back.png. Reference only.
+
+Board C2 r11 = 6.25 FAIL (Sol 6.67 / Muse 6.33 / Opus 6.08) — flat (6.0 → 6.25 → 6.25); craft 5.5. Credited: the crown and back
+are now covered (no bald cap at true yaw 90/180), the enlarged bevelled sun disc, the face-clearing select pose, a clear
+teal/red read at the game camera. Blind: below the modern lineup AND the Golden Axe select in every seat.
+THE HAIR IS THE UNANIMOUS GAP FOR THE FOURTH ROUND (shell → cards-on-shell → covered-but-wig). Three readings of one problem:
+Muse "one glossy plastic wig-cap: continuous shell, painted wood-grain streaks, a single hot centre specular"; Sol "stepped
+rectangular overlaps on the crown, dark gaps and dangling fragments at the temple, pale jagged braid border, dark root patch";
+Opus "the braid is a smeared lumpy ridge with pale torn slits along its edges; the nape tie a grey rock". Fixes, in order:
+  1. HAIR SHADING, NOT JUST GEOMETRY: the cards read as one shell because they share one smooth normal field and one broad
+     specular. Give the locks per-lock variation (tangent-based/anisotropic streak highlight broken per lock and shifted along
+     the strand, AO darkening between locks, slight hue/value variation per lock, tapered alpha tips), MATTE fibre roughness,
+     no continuous hot highlight across the crown. Use existing material extras / the hair material; if a shader change is
+     truly needed, coordinate it on _coord-C2.md and keep 0 new programs.
+  2. LOCK STRUCTURE: break the crown into interleaved tapered locks of consistent strand scale swept back from the hairline
+     (no stepped rectangular overlaps, no dangling thin fragments, no dark gaps at the temples).
+  3. THE BRAID + TIE: rebuild the French/free braid as interlaced strand-textured sections (cards or a textured sculpt) in the
+     same red and roughness as the locks, an even pitch, no pale specks or blown highlights, no torn edges where it meets the
+     scalp; the nape tie a gold/leather wrap matching the gold ring below it.
+     Acceptance for 1-3: at verified yaw 0/35/90/180 2x crops, the hair reads as swept hair with visible lock structure and no
+     shell highlight, the braid reads as a braid, no exposed card boundary or pale seam; r11-vs-r12 panel at the same angles.
+  4. FACE: lips with defined corners and a soft philtrum (not a flat sausage); the war paint a crisp painted stripe (clean
+     edge, slight brush texture), no bruise-like cheek blotch; soften the heavy low-face shadow and the outlined nostril; fix
+     the hard pale/dark seam under the jaw.
+  5. CIRCLET: the band sits on the hair (no wire sticking out at the temples, no ring floating around the back), with a metal
+     bevel; the sun disc must not blow out to flat pale yellow at 3/4.
+  6. If budget allows: slimmer upper arms/shoulders toward the "lithe 1.76 m blade-dancer" brief; a select pose with more
+     contrapposto (not parallel legs) — coordinate the select pose with UI.
+Keep: ≤ 30k tris, 0 inverted triangles (keep your build assert), anchors/rig, S1 combat ≈ 8.04 ms ≈1650 Ti, 0 new programs.
+ONE release at the end via tools/blender-run.mjs. Evidence: verified true-yaw head views (0/35/90/180) at 2x, a turn clip,
+in-game face camera, stage-1 still + idle/attack clips, select 2x crop, r11-vs-r12 panel, perf A/B. progress: --item
+hero-seraphine --status building --iter 12 → critic. Notes "## Wave C2 r5 (iter 12)". Do not commit. Kill every process you
+started. End with the json block.

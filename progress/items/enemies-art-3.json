@@ -3,12 +3,13 @@
   "title": "Enemies art 3: Ogre Brute + Viper Maiden",
   "wave": "B",
   "status": "critic",
-  "iter": 6,
-  "score": 6.83,
+  "iter": 7,
+  "score": 7.08,
   "verdict": "FAIL",
-  "gap": "Board C2 r6 (Sol 7.17 / Muse 7.0 / Fable 6.67; flat 6.83): armour, tiers, face, walk stride credited; UNANIMOUS: crown serpent still not a cobra at 1x (heron/beak in profile, lollipop in 3/4, pale sliver/loop at game cam), captain hood = halo disc, capes rigid wedges, spear locked in walk",
-  "note": "C2 r6 release: thick open-mouthed cobra crest on a cupped hood, viper's own fit of the CC0 head (younger face, lidded gold eyes, short kohl), cape spring chains, matte dark hood back; validate ALL OK x4, vipers 0 stretched in lineups, S2 combat 8.43 ms ~1650 Ti; known: jade/crimson crest still reads pale at 1x (inner face + rim seen from the game camera)",
+  "gap": "Board C2 r7 (Sol 7.17 / Astra 7.0 / Muse 6.67), best yet: blunt head + thick neck + captain halo gone + cape motion credited; UNANIMOUS: at 1x game camera the crest collapses (hooked headdress / 10 px stalk), dusk dark-on-dark, captain head tiny; broaden the hood + value separation -> r8_enemy_viper.txt",
+  "note": "Crest serpent rebuilt as a cobra (thick ? neck, blunt head, dark dorsal, dark hood inner face, captain spikes removed); release x4 validate OK; cape swing clip; S2 8.52 ms",
   "shots": [
+    "progress/shots/enemies-art-3/c2r7/rel/r6_vs_r7.png",
     "progress/shots/enemies-art-3/c2r6/rel/ingame/stage2/lineup.png",
     "progress/shots/enemies-art-3/c2r1/final/ingame/stage2/lineup.png",
     "progress/shots/enemies-art-3/c1r4/ingame/stage2/lineup.png",
@@ -21,6 +22,7 @@
     "progress/shots/enemies-art-3/critic-r1/m_ogre.png"
   ],
   "clips": [
+    "progress/shots/enemies-art-3/c2r7/rel/cape/cape_crops_clip.mp4",
     "progress/shots/enemies-art-3/c2r6/rel/fight_s2/clip.mp4"
   ],
   "history": [
@@ -63,8 +65,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r6 (Sol 7.17 / Muse 7.0 / Fable 6.67; flat 6.83): armour, tiers, face, walk stride credited; UNANIMOUS: crown serpent still not a cobra at 1x (heron/beak in profile, lollipop in 3/4, pale sliver/loop at game cam), captain hood = halo disc, capes rigid wedges, spear locked in walk",
       "shot": "progress/shots/enemies-art-3/c2r6/rel/ingame/stage2/lineup.png"
+    },
+    {
+      "t": "2026-10-24T15:05:32.602Z",
+      "iter": 7,
+      "score": 7.08,
+      "verdict": "FAIL",
+      "gap": "Board C2 r7 (Sol 7.17 / Astra 7.0 / Muse 6.67), best yet: blunt head + thick neck + captain halo gone + cape motion credited; UNANIMOUS: at 1x game camera the crest collapses (hooked headdress / 10 px stalk), dusk dark-on-dark, captain head tiny; broaden the hood + value separation -> r8_enemy_viper.txt",
+      "shot": "progress/shots/enemies-art-3/c2r7/rel/r6_vs_r7.png"
     }
   ],
   "created": "2026-09-26T15:13:12.929Z",
-  "updated": "2026-10-24T02:35:00.235Z"
+  "updated": "2026-10-24T15:05:32.602Z"
 }

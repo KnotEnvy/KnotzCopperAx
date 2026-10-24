@@ -1,0 +1,22 @@
+{
+ "seat": "sol",
+ "item": "hero-seraphine",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5.5,
+  "lighting_render": 6.5,
+  "readability": 7.5,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 8,
+  "innovation": 6
+ },
+ "avg": 6.67,
+ "blind_result": "A is ours: below modern B (6 vs 9) and Golden Axe C (6 vs 8)",
+ "largest_gap": "Hair construction remains visibly fragmented (crops/head_views_2x.png): stepped rectangular overlaps on the crown, dark gaps and dangling thin fragments at the temple, and the rear braid meets the scalp through pale jagged borders and a dark root patch. Rebuild the scalp-to-braid transition and overlapping locks as a continuous groom with consistent strand scale and roughness. Fixed: front, 35, profile and rear views show coherent swept hair without exposed card boundaries, pale seams or a disconnected braid root.",
+ "secondary_notes": [
+  "Fuller crown/back coverage and a readable sun circlet credited; hard dark cheek plane and an outlined nostril undermine facial softness.",
+  "Select: face-clearing pose and correct costume; upright torso and nearly parallel legs give limited blade-dancer appeal.",
+  "Game distance: clear teal/red identity and blade silhouettes; fine face/hair detail not assessable there."
+ ]
+}

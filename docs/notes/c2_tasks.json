@@ -14,9 +14,7 @@
  "running": {
   "c2-r14-bosses": "Opus 5.5 high \u2014 r4_bosses.txt",
   "c2-r14-ai": "Opus 5.5 high \u2014 r3_ai.txt",
-  "c2-r14-viper": "Opus 5.5 high \u2014 r7_enemy_viper.txt",
-  "c2-r14-marauder": "Opus 5.5 high \u2014 r9_enemy_marauder.txt",
-  "c2-r14-seraphine": "Astra high (for Fable) \u2014 r4_heroes_seraphine.txt"
+  "c2-r14-marauder": "Opus 5.5 high \u2014 r9_enemy_marauder.txt"
  },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
@@ -219,7 +217,14 @@
   "c2-pack-ui-flow-r14": "pack ok (8 img, 0 clips, perf probe 9.64 ms; both READY verified; flow 53/53)",
   "board-ui-r14": "7.33 FAIL (sol 7.58 / opus 7.33 / muse 7.33), flat: hands do not cradle; title cobras/witchfire/relic focus -> r6_ui.txt (Sonnet) + r6_ui_hands.txt (Opus)",
   "c2-pack-hero-weapons-r7": "pack ok (8 img, 3 clips, 0 errors; Gorrim strip f28-39 no hitstop; no Brann value_range probe)",
-  "board-weapons-r7": "7.17 FAIL (sol 7.33 / muse 7.17 / opus 6.42), from 6.75, best yet (Astra build): glint = hard full-width stripe; Dusk mismatch; Grudgebrand range -> r8_heroes_weapons.txt"
+  "board-weapons-r7": "7.17 FAIL (sol 7.33 / muse 7.17 / opus 6.42), from 6.75, best yet (Astra build): glint = hard full-width stripe; Dusk mismatch; Grudgebrand range -> r8_heroes_weapons.txt",
+  "c2-commit-r14b": "COMMITTED 29249a1 (58 files): weapons r7 + UI r14 + characterLook + boards/briefs. Left: Renderer.js (bosses), r4 Seraphine brief, all Seraphine/enemy/AI files",
+  "c2-r14-viper": "DONE enemies-art-3 i7: crown serpent rebuilt as a cobra (thick ?-neck, blunt head, tongue, dark eyes), dark-banded hood inner face, captain halo removed; capes measured 60-87 deg in game (no change); spear walk swing requested from Heroes. S2 combat 8.52. Release split by the 30-min harness limit (captain re-run). Orchestrator look OK (reads as cobra) -> pack",
+  "c2-r14-seraphine": "DONE hero-seraphine i11 (Astra for Fable): hair coverage/winding rebuilt (cohesive mass), circlet + face, relaxed idle/select; 29,688 tris. Orchestrator look: hair more cohesive but cap-like; circlet thick band -> pack",
+  "c2-pack-enemies-art-3-r7": "pack ok (8 img, 2 clips, cape probe 63-87 deg; dusk 2 stretched tabard tris; unexplained cape-clip spike f95)",
+  "c2-pack-hero-seraphine-r11": "pack ok (8 img, 3 clips; true yaw 0/35/90/180 verified by readback; turn spikes = sword crossing face cam)",
+  "board-viper-r7": "7.08 FAIL (sol 7.17 / astra 7.0 / muse 6.67), from 6.83, best yet: crest anatomy credited; 1x read (broad hood, value masses, dusk/captain) -> r8_enemy_viper.txt",
+  "board-seraphine-r11": "6.25 FAIL (sol 6.67 / muse 6.33 / opus 6.08), flat: coverage credited; hair = wig-cap shading + braid -> r5_heroes_seraphine.txt"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached)",
@@ -296,10 +301,10 @@
   "lookdev-stage1": "docs/notes/c2-briefs/r8_stage1.txt (Astra high, iter 16)",
   "ui-flow": "docs/notes/c2-briefs/r6_ui.txt (Sonnet high, iter 15) + r6_ui_hands.txt (Opus high, hands)",
   "hero-weapons": "docs/notes/c2-briefs/r8_heroes_weapons.txt (Astra high while the swap holds, else Fable high; iter 8)",
-  "enemies-art-3": "docs/notes/c2-briefs/r7_enemy_viper.txt (Opus high, iter 7) \u2014 launch after the owner playtest",
+  "enemies-art-3": "docs/notes/c2-briefs/r8_enemy_viper.txt (Opus high, iter 8)",
   "enemies-art-1": "docs/notes/c2-briefs/r9_enemy_marauder.txt (Opus high, iter 9) \u2014 launch after the owner playtest",
   "enemies-ai": "docs/notes/c2-briefs/r3_ai.txt (Argon high if quota back ~25 Oct 03:00 UTC, else Opus high; iter 13) \u2014 launch after the owner playtest",
-  "hero-seraphine": "docs/notes/c2-briefs/r4_heroes_seraphine.txt (Fable high, iter 11) \u2014 launch after the owner playtest",
+  "hero-seraphine": "docs/notes/c2-briefs/r5_heroes_seraphine.txt (Astra high while the swap holds, else Fable high; iter 12)",
   "bosses": "docs/notes/c2-briefs/r4_bosses.txt (Argon high if quota back, else Opus high; iter 14) \u2014 fix the S5 tan ribbon FIRST; Varkhul asset asks via coord to Enemy Art C",
   "vfx-hitfx + shared-fire-library": "docs/notes/c2-briefs/r9_fire_hitfx.txt (Sol high, hitfx i15 + fire i9)"
  },
@@ -332,7 +337,7 @@
    "c2-r14-viper": {
     "who": "Opus 5.5 high \u2014 r7_enemy_viper.txt",
     "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-viper",
-    "status": "running"
+    "status": "DONE"
    },
    "c2-r14-marauder": {
     "who": "Opus 5.5 high \u2014 r9_enemy_marauder.txt",
@@ -372,7 +377,7 @@
    "c2-r14-seraphine": {
     "who": "Astra high (for Fable) \u2014 r4_heroes_seraphine.txt",
     "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-seraphine",
-    "status": "running"
+    "status": "DONE"
    },
    "c2-pack-vfx-hitfx-r14": {
     "who": "Haiku 5.5 medium",
@@ -495,6 +500,46 @@
    "c2-board-weapons-r7-muse": {
     "who": "muse seat",
     "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-weapons-r7-muse",
+    "status": "DONE"
+   },
+   "c2-pack-enemies-art-3-r7": {
+    "who": "Haiku 5.5 medium",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-enemies-art-3-r7",
+    "status": "DONE"
+   },
+   "c2-pack-hero-seraphine-r11": {
+    "who": "Haiku 5.5 medium",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-hero-seraphine-r11",
+    "status": "DONE"
+   },
+   "c2-board-viper-r7-astra": {
+    "who": "astra seat (high, Fable seat)",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-viper-r7-astra",
+    "status": "DONE"
+   },
+   "c2-board-viper-r7-sol": {
+    "who": "sol seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-viper-r7-sol",
+    "status": "DONE"
+   },
+   "c2-board-viper-r7-muse": {
+    "who": "muse seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-viper-r7-muse",
+    "status": "DONE"
+   },
+   "c2-board-seraphine-r11-opus": {
+    "who": "opus seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-seraphine-r11-opus",
+    "status": "DONE"
+   },
+   "c2-board-seraphine-r11-sol": {
+    "who": "sol seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-seraphine-r11-sol",
+    "status": "DONE"
+   },
+   "c2-board-seraphine-r11-muse": {
+    "who": "muse seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-seraphine-r11-muse",
     "status": "DONE"
    }
   },

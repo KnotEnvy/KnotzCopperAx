@@ -1,0 +1,22 @@
+{
+ "seat": "muse",
+ "item": "hero-seraphine",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.33,
+ "blind_result": "ours (A) below modern ref (B) and below GA ref (C); tiles A5 B9 C6",
+ "largest_gap": "Hair mass still reads as one glossy plastic wig-cap: the back/profile crown (head_views_2x yaw 90/180, turn/sheet.png back rows) shows a continuous shell with painted wood-grain streaks and a single hot centre specular; the braid coarse/lumpy with pale blown highlights. Fixed = interleaved tapered strand locks with matte fibre shading and no continuous shell highlight, and a refined even-pitch braid with no blowout, verified at 2x yaw 90/180.",
+ "secondary_notes": [
+  "Sun-disc circlet blows out to flat pale yellow at 3/4; band a flat strap with no metal bevel.",
+  "Face mannequin-stern: heavy low-face shadowing, flat pursed lips, blank affect; war-paint a hard-edged band.",
+  "Game camera fine but small/dark; select full body is the strongest view."
+ ]
+}

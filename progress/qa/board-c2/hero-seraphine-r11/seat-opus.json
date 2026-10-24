@@ -1,0 +1,22 @@
+{
+ "seat": "opus",
+ "item": "hero-seraphine",
+ "round": 11,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5.5,
+  "lighting_render": 6,
+  "readability": 6.5,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6.5,
+  "innovation": 6
+ },
+ "avg": 6.08,
+ "blind_result": "Ours (A) below modern B (5.5 vs 9.5) and slightly below Golden Axe C (5.5 vs 6)",
+ "largest_gap": "Back/profile hair at the braid root (head_views_2x.png yaw 180 and 90): the sculpted braid from crown to nape is a smeared lumpy ridge with pale grazing highlights; where it meets the card shell there are pale torn slits (white flecks both sides of the ridge above and below the circlet); a dark grey rock-like bulb at the nape meant as a hair tie. Fixed: at yaw 180 and 90 the braid shows clearly interlaced strand-textured sections in the same red and roughness as the card locks, no pale specks or gaps along its edges, and the tie reads as a gold/leather wrap matching the gold ring below.",
+ "secondary_notes": [
+  "Face: lips a flat rubbery sausage with undefined corners; war paint a soft blurred band plus a dark cheek blotch (reads as bruise); hard pale/dark seam under the jaw.",
+  "Circlet band still a thin flat wire sticking out past the hair at the temples and floating as a ring at the back (sun disc improved); upper arms/shoulders thick and plastic vs 'lithe blade-dancer'.",
+  "Game camera: reads by palette (head ~10 px); select pose clears the face but a white blade behind her head reads as a feather plume."
+ ]
+}

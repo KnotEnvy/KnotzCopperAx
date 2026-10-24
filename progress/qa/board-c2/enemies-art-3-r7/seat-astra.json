@@ -1,0 +1,22 @@
+{
+ "seat": "astra",
+ "item": "enemies-art-3",
+ "round": 7,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 7.5,
+  "innovation": 7
+ },
+ "avg": 7,
+ "blind_result": "Ours is C, below A (Golden Axe official art) and B (Torchlight 3); tiles A8 B9 C6",
+ "largest_gap": "The cobra crest still fails to communicate consistently at native gameplay size, especially on dusk and captain: in lineup/stage1/lineup.png and lineup/stage2/lineup.png dusk's hood merges with her dark hair and the background, while captain's small head becomes an indistinct ornament above a dark oval; crops/s2_crests_4x_colour.png reveals anatomy the 1x presentation does not preserve. Strengthen the connected head-neck-hood silhouette and its broad value separation, rather than adding finer markings. Fixed: all four tiers read immediately as cobra-crowned fighters in uncropped 1600x900 gameplay on both stages.",
+ "secondary_notes": [
+  "Rounded muzzle and connected neck now support a snake reading on jade and crimson; captain's radiating spikes gone - credited.",
+  "Walk sheet: substantial leg travel but little torso counter-rotation or expressive weapon carriage; constant forward spear pose weakens the agile fighter.",
+  "Cape probe confirms articulation; resting panels in the profile view are stiff and angular; cape sheet obscured by a stage banner; unexplained spike at 3.14 s."
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "seat": "muse",
+ "item": "enemies-art-3",
+ "round": 7,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 6,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.67,
+ "blind_result": "ours (C) below modern reference (B), about equal to Golden Axe reference (A); tiles A6 B8 C6",
+ "largest_gap": "The crown serpent still does not read as a COBRA at 1x game camera: in crops/s2_crests_4x_colour.png the jade neck keeps a pale belly stripe down its full length, the dusk crest is dark-on-dark and crossed by a whip-spear shaft, and in lineup/stage2/lineup.png and blind tile C each crest is a ~10px stalk with no resolvable head/jaw/fang; fixed means a dark continuous dorsal from the camera side with no pale stripe, and a blunt head with jaw gap and forked tongue silhouette legible at 1x without 4x zoom.",
+ "secondary_notes": [
+  "Captain: spike crown removal works (thin gold rim, no halo), but the cobra head reads small against busy backgrounds.",
+  "Capes: the probe proves motion, yet viewer_profile_y90.png shows the captain's red cape as a flat rigid triangle at rest - needs thickness and fold shading.",
+  "Dusk tier dark-on-dark against stage 1's burnt wall; 2 stretched dusk tabard tris persist."
+ ]
+}
