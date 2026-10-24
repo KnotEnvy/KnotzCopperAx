@@ -1,0 +1,20 @@
+{
+  "item": "enemies-art-3",
+  "round": 6,
+  "images": [
+    {"path": "stills/s2_lineup.png", "what": "Game camera, stage 2 (1600x900, RTX 5070, HUD visible), in-game lineup ~1.2 s after spawn: four viper tiers (jade, crimson, dusk, captain) in a row with marauders and ogres, Brann at left."},
+    {"path": "blind/blind.png", "what": "Blind side-by-side composite: three tiles labelled A, B, C in random order, all scaled to equal height. Tiles are in-game and reference images; HUD removed from the in-game tile."},
+    {"path": "stills/crest_crops_1x_2x.png", "what": "Game-camera crops of the viper head and hood crest, jade (top row) and dusk (bottom row); left column 1x native pixels, right column 2x nearest-neighbour enlargement."},
+    {"path": "stills/fight_s2_sheet.png", "what": "Contact sheet, 12 frames (stage 2, game camera, 33 ms step) from a fight clip with the four viper tiers spawned beside Brann and a bot player; vipers in attack and walk states."},
+    {"path": "stills/viewer_viper_tiers_4x4.png", "what": "Model viewer 4x4 grid, rows jade / crimson / dusk / captain, columns three-quarter front, side, back, face close-up; colour, model viewer page (tools/viewer.html)."},
+    {"path": "stills/walk_jade_sheet.png", "what": "Showcase walk clip, jade viper tier, 24 frames at 33 ms step (showcase contact sheet)."},
+    {"path": "stills/s1_lineup.png", "what": "Game camera, stage 1 (1600x900, RTX 5070, HUD visible), same in-game lineup as the stage 2 still: four viper tiers with marauders and ogres, Brann at left."},
+    {"path": "stills/s2_lineup_grey50.png", "what": "The stage 2 lineup still with a 50% greyscale mix (colour blended 50/50 with its luma)."}
+  ],
+  "clips": [
+    {"path": "clips/fight_s2.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"}
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json"
+}

@@ -6,7 +6,7 @@
   "iter": 8,
   "score": 7.33,
   "verdict": "FAIL",
-  "gap": "Board C2 r7 (Sol 7.5 / Fable 7.33 / Muse 6.5; 7.17 -> 7.33): iron darkest + rank gear credited. Iron = crumpled chrome foil mottle; marauder faces dark under brow; thief grin fused at game cam; violet fur flat slab; straw/rust merge in grey",
+  "gap": "Board C2 r8 (Sol 7.5 / Muse 7.33 / Fable 7.25; flat 7.33): gunmetal plate, thief teeth, rank progression credited; iron breastplate = two domes + cleavage seam (bodice); faces unreadable at game cam on all tiers; rust/violet same grey value, violet mantle pale; iron no rim vs dark props; flat straw vest; kilt stretch",
   "note": "r8 promoted: smooth gunmetal iron (darkest torso 9.8%), lit faces, rust harness (straw/rust 14 pts grey), violet fur mantle, thief teeth rows; validate/stretch/skin clean; perf flat; known green-thief nose shard",
   "shots": [
     "progress/shots/enemies-art-1/c2r8/final/board_gaps_r7_vs_r8.png",
@@ -73,8 +73,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r7 (Sol 7.5 / Fable 7.33 / Muse 6.5; 7.17 -> 7.33): iron darkest + rank gear credited. Iron = crumpled chrome foil mottle; marauder faces dark under brow; thief grin fused at game cam; violet fur flat slab; straw/rust merge in grey",
       "shot": "progress/shots/enemies-art-1/c2r7/final/s2/lineup2.png"
+    },
+    {
+      "t": "2026-10-24T02:36:05.922Z",
+      "iter": 8,
+      "score": 7.33,
+      "verdict": "FAIL",
+      "gap": "Board C2 r8 (Sol 7.5 / Muse 7.33 / Fable 7.25; flat 7.33): gunmetal plate, thief teeth, rank progression credited; iron breastplate = two domes + cleavage seam (bodice); faces unreadable at game cam on all tiers; rust/violet same grey value, violet mantle pale; iron no rim vs dark props; flat straw vest; kilt stretch",
+      "shot": "progress/shots/enemies-art-1/c2r8/final/board_gaps_r7_vs_r8.png"
     }
   ],
   "created": "2026-09-24T23:15:21.124Z",
-  "updated": "2026-10-24T02:19:11.284Z"
+  "updated": "2026-10-24T02:36:05.922Z"
 }

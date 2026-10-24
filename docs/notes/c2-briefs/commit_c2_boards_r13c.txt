@@ -1,0 +1,13 @@
+C2: boards for weapons r6 (6.75), Viper r6 (6.83) and marauders r8 (7.33); next briefs
+
+- weapons r6: 6.75 FAIL (sol 7.17 / opus 6.75 / muse 6.0). The in-game Copper Ax losing its salmon ceramic look is
+  credited. Shared root gap: no specular glint travels across any weapon; Grudgebrand is a flat grey slab; Dusk is
+  near-black in play but pale lavender on select; select weapons matte. Next: c2-briefs/r7_heroes_weapons.txt.
+- Viper r6: 6.83 FAIL (sol 7.17 / muse 7.0 / fable 6.67), flat. Armour, tiers, face and walk stride credited.
+  Unanimous (third round): the crown serpent does not read as a cobra at 1x. Next: c2-briefs/r7_enemy_viper.txt (numeric
+  acceptance + an approach-change option).
+- marauders r8: 7.33 FAIL (sol 7.5 / muse 7.33 / fable 7.25), flat. Gunmetal plate, thief teeth and rank progression
+  credited. Gaps: the iron breastplate's two chest domes, unreadable faces at the game camera, rust and violet at the same
+  grey value. Next: c2-briefs/r9_enemy_marauder.txt.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

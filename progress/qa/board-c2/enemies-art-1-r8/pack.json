@@ -1,0 +1,48 @@
+{
+  "item": "enemies-art-1",
+  "round": 8,
+  "images": [
+    {
+      "path": "s1_lineup_pair.png",
+      "what": "Stage 1 game-camera lineup at the game camera (four marauder tiers and two thieves beside P1), colour left and 50% greyscale copy right; fresh capture, frozen idle pose."
+    },
+    {
+      "path": "s2_lineup_pair.png",
+      "what": "Stage 2 game-camera lineup at the game camera (four marauder tiers and two thieves beside P1), colour left and 50% greyscale copy right; fresh capture, frozen idle pose."
+    },
+    {
+      "path": "fight60/sheet.png",
+      "what": "Contact sheet of the stage 1 fight clip (12 sampled frames of the 60-frame clip at 33 ms steps, after 8000 ms warm-up): four marauders and a blue thief against two bot-driven heroes in god mode."
+    },
+    {
+      "path": "thief/thieves.png",
+      "what": "Stage 1 game-camera still of three thieves (blue, green, blue) facing the hero, frozen idle pose, capture after 1500 ms."
+    },
+    {
+      "path": "viewer_colour.png",
+      "what": "Viewer three-quarter captures: tier 3 violet marauder, tier 4 iron marauder, and a face close-up of the blue thief, colour."
+    },
+    {
+      "path": "viewer_grey.png",
+      "what": "Viewer three-quarter captures of tier 3 violet and tier 4 iron marauders, greyscale (grey=1 viewer option)."
+    },
+    {
+      "path": "detail_crops.png",
+      "what": "Nearest-neighbour 2x game-camera crops from the stage 1 lineup and thief still: iron torso, violet face, violet mantle, thief face."
+    },
+    {
+      "path": "blind/blind.png",
+      "what": "Blind comparison tiles: one game capture and two shipped-game references, randomised letters."
+    }
+  ],
+  "clips": [
+    {
+      "path": "fight60/clip.mp4",
+      "clipcheck": "freeze 0 · spike 6 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "Fresh captures on the RTX 5070 (ANGLE D3D12) at 1600x900; every report.json read, zero pageErrors and zero consoleErrors across 9 capture reports (s1, s2, thief, fight60, five viewer shots). Lineups use the frozen idle pose with 50% greyscale blends; viewer tier 3/4 colour and greyscale are the grey=1 viewer option. Fight clip: 60 frames at 33 ms after 8000 ms warm-up, clipcheck freeze 0 / flash 0 / blank 0 and 6 spikes (timestamps 0.26 s, 1.12 s, 1.16 s, 1.75 s, 1.78 s, 1.82 s; the clip's own hits and knockdowns, not glitches). Detail crops are 2x nearest from the stage 1 lineup (iron torso, violet face, violet mantle) and the thief still (thief face, tight crop). Blind check: the blind tile's source region was md5-compared (file and raw pixels) against every non-blind image in images[] (s1/s2 pairs, viewer colour/grey, detail crops, fight sheet, thief still, both lineup2 frames): 0 matches. The blind pair was composed with tools/blindpair.mjs using two modern references."
+}

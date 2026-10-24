@@ -6,7 +6,7 @@
   "iter": 6,
   "score": 6.83,
   "verdict": "FAIL",
-  "gap": "Board C2 r5 (Muse 7.0 / Sol 6.83 / Fable 6.75; up from 6.67): hooded-jumpsuit read gone, bare arms + layered armour, value-separated tiers, lidded fierce faces, silver ogre face visible - credited. Gaps: the crown serpent reads as a thin pale loop/feather plume at 1x and the cobra hood is invisible in profile (serpent identity only from the spear) - need a thick rising serpent with a readable cobra head (12+ px, dark eye, lit rim) and a flared hood edge with depth beside the head from the side camera; stiff polearm-infantry walk (upright torso, fixed spear) - want hip/shoulder counter-rotation, compressed weight, spear follow-through; faces hard/masculine/assembled up close; dusk/captain capes rigid wedges; one shared idle for all four.",
+  "gap": "Board C2 r6 (Sol 7.17 / Muse 7.0 / Fable 6.67; flat 6.83): armour, tiers, face, walk stride credited; UNANIMOUS: crown serpent still not a cobra at 1x (heron/beak in profile, lollipop in 3/4, pale sliver/loop at game cam), captain hood = halo disc, capes rigid wedges, spear locked in walk",
   "note": "C2 r6 release: thick open-mouthed cobra crest on a cupped hood, viper's own fit of the CC0 head (younger face, lidded gold eyes, short kohl), cape spring chains, matte dark hood back; validate ALL OK x4, vipers 0 stretched in lineups, S2 combat 8.43 ms ~1650 Ti; known: jade/crimson crest still reads pale at 1x (inner face + rim seen from the game camera)",
   "shots": [
     "progress/shots/enemies-art-3/c2r6/rel/ingame/stage2/lineup.png",
@@ -55,8 +55,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r5 (Muse 7.0 / Sol 6.83 / Fable 6.75; up from 6.67): hooded-jumpsuit read gone, bare arms + layered armour, value-separated tiers, lidded fierce faces, silver ogre face visible - credited. Gaps: the crown serpent reads as a thin pale loop/feather plume at 1x and the cobra hood is invisible in profile (serpent identity only from the spear) - need a thick rising serpent with a readable cobra head (12+ px, dark eye, lit rim) and a flared hood edge with depth beside the head from the side camera; stiff polearm-infantry walk (upright torso, fixed spear) - want hip/shoulder counter-rotation, compressed weight, spear follow-through; faces hard/masculine/assembled up close; dusk/captain capes rigid wedges; one shared idle for all four.",
       "shot": "progress/shots/enemies-art-3/c2r1/final/ingame/stage2/lineup.png"
+    },
+    {
+      "t": "2026-10-24T02:35:00.235Z",
+      "iter": 6,
+      "score": 6.83,
+      "verdict": "FAIL",
+      "gap": "Board C2 r6 (Sol 7.17 / Muse 7.0 / Fable 6.67; flat 6.83): armour, tiers, face, walk stride credited; UNANIMOUS: crown serpent still not a cobra at 1x (heron/beak in profile, lollipop in 3/4, pale sliver/loop at game cam), captain hood = halo disc, capes rigid wedges, spear locked in walk",
+      "shot": "progress/shots/enemies-art-3/c2r6/rel/ingame/stage2/lineup.png"
     }
   ],
   "created": "2026-09-26T15:13:12.929Z",
-  "updated": "2026-10-24T02:15:49.265Z"
+  "updated": "2026-10-24T02:35:00.235Z"
 }

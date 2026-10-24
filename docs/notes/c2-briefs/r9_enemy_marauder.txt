@@ -1,0 +1,33 @@
+You are Enemy Art agent B (Claude Opus 5.5, high) on KnotzCopperAx. Item: enemies-art-1 (marauders + pot thieves), iter 9.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes
+(docs/notes/enemies-art-1.md "Wave C2 r8") and the r8 board verdicts progress/qa/board-c2/enemies-art-1-r8/seat-*.json + evidence
+(viewer_colour.png, viewer_grey.png, s1_lineup_pair.png, s2_lineup_pair.png, s1/lineup2_faces_4x.png,
+seat-fable/s1_marauders_6x.png, seat-fable/s1_ironthieves_6x.png, detail_crops.png, blind/blind.png) first.
+Refs: docs/refs/c2/enemies/marauder_iron_dusk.png, marauder_tiers.png, marauder.png, pot_thief_face.png. Reference only.
+
+Board C2 r8 = 7.33 FAIL (Sol 7.5 / Muse 7.33 / Fable 7.25) — flat (7.17 → 7.33 → 7.33); fidelity 8 everywhere. Credited:
+smooth gunmetal plate (no foil mottle), separate thief teeth with a dark mouth gap, readable rank progression by harness /
+horns / mantle / iron, blue vs green thief sacks. Fixes, in order:
+  1. IRON CUIRASS (Sol's and Muse's largest gap): the breastplate is two smooth hemispherical chest domes with a centre
+     cleavage seam — it reads as a moulded bodice / bra-like cuirass, and at the game camera a glossy black torso with
+     paired round highlights. Resculpt as a broad connected male cuirass: flat angled pectoral planes, a raised sternum ridge
+     (medial keel), flat panel value steps. Acceptance: viewer three-quarter with no round highlight pair; plate construction
+     readable in both stage lineups.
+  2. FACES AT THE GAME CAMERA (Fable's largest gap; Muse's secondary): all four tiers are still smudges at ~12 px heads (straw
+     a pink oval with one streak, rust/violet a dark bar for eyes, iron a black blob under the brim). Lift skin albedo under
+     the brow, paint stylised eye whites, dark brow lines and a mouth at a scale that survives a 12 px head; a small fill on
+     the face from the helmet-side rim. Acceptance: a fresh 4x face strip from the GAME CAMERA (not the viewer) where eyes,
+     brows and mouth are countable on all four tiers.
+  3. TIER VALUES: rust and violet are the same midtone in greyscale (step ~7, target ≥ 12); the violet mantle reads light
+     grey-tan and inverts against the violet cloth. Darken the violet torso a full step and the pelt (dark root/mid, pale tips
+     only). Iron is darkest but has no rim separation against dark crates/barrels — a cool rim or lighter plate highlights on
+     the silhouette edges. Acceptance: torso greyscale ladder with each step ≥ 12 points, iron edge visible against the crates.
+  4. SMALLER: the straw vest is a flat untextured yellow slab and the pale hand-print reads as a smear at game distance;
+     all four tiers share identical dark trousers/boots (give the lower half a tier cue); marauder KILT stretched triangles
+     (2-9 tris seen in stage lineups by two other agents — fix the kilt weights); the green thief's nose-tip shard (exclude
+     hood_hi from the head bake projection, rebake both thief variants).
+ONE Blender job at a time; fast builds while iterating, ONE release per model. validate / stretch / skin checks clean, perf
+flat (S1 7.47 / S2 8.43 ms ≈1650 Ti). Evidence: game-camera 4x face strip, viewer busts colour + grey, iron cuirass three-quarter,
+stage-1/2 lineups + greyscale with the torso ladder numbers, fight clip + clipcheck, r8-vs-r9 panel. progress: --item
+enemies-art-1 --status building --iter 9 → critic. Notes "## Wave C2 r9". Do not commit. Kill every process you started.
+End with the json block.

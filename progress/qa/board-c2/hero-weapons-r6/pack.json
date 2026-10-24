@@ -1,0 +1,72 @@
+{
+  "item": "hero-weapons",
+  "round": 6,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r6/blind/blind.png",
+      "what": "Blind comparison: three tiles labelled A-C in randomised order; one is a game-camera frame (HUD cropped out), two are reference images (modern-polish hero lineup, modern brawl screenshot)."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r6/gorrim-axe-strip-12-2x.png",
+      "what": "Same fixed crop (x349,y388,363x289) from 12 frames of the stage-1 Gorrim light-light-heavy run (frames 0,3,10,12,17,24,32,36,41,44,49,51; 33 ms steps; scenario weapon_read_probe.mjs), tiled 4 per row at 2x nearest. No hit-flash frames in this set (hitstop flag 0 on all 12); the Copper Ax head at several angles."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r6/crops-gorrim/gorrim-strip-2x.png",
+      "what": "2x nearest strip of the Gorrim weapon region from the stage-1 run (mode=stage, p1=gorrim, bot=1, --warm 8000): wind-up frame 12 (heavy), swing frame 17, contact frame 18 (labelled HITSTOP), follow-through frame 24."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r6/crops-brann/brann-strip-2x.png",
+      "what": "2x nearest strip of the Brann weapon region from the stage-1 run (mode=stage, p1=brann, bot=1, --warm 8000): wind-up frame 2 (light_3), swing frame 3, contact frame 4 (labelled HITSTOP), follow-through frame 8."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r6/crops-seraphine/seraphine-strip-2x.png",
+      "what": "2x nearest strip of the Seraphine weapon region (Dawn in R hand, Dusk in L hand) from the stage-1 run (mode=stage, p1=seraphine, bot=1, --warm 8000): wind-up frame 2 (light_2), swing frame 3, contact frame 4 (labelled HITSTOP), follow-through frame 6."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r6/select/select_both_ready.png",
+      "what": "Character select screen, both players READY (Brann 1P, Seraphine 2P; Gorrim not selected), 1600x900, scenario ui-r8-select.mjs, after the READY lock settle."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r6/select-weapons-2x.png",
+      "what": "2x nearest crops of the weapons from select/select_both_ready.png: Brann greatsword (left), Seraphine Dawn and Dusk (centre), Gorrim Copper Ax (right)."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r6/stage1-gorrim/clip.mp4",
+      "clipcheck": "freeze 0 · flash 0 · blank 0 · spike 8 (hit/contact frames 45-46, 54-55 and similar)"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r6/stage1-seraphine/clip.mp4",
+      "clipcheck": "freeze 0 · flash 0 · blank 0 · spike 9 (hit/contact frames 15-16, 41-42 and similar)"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r6/stage1-brann/clip.mp4",
+      "clipcheck": "freeze 0 · flash 0 · blank 0 · spike 11 (hit/contact frames 42, 46-48 and similar)"
+    }
+  ],
+  "probes": [
+    {
+      "name": "Gorrim Copper Ax value range (R hand, hue 5-45, sat 0.3, 60 frames)",
+      "path": "progress/qa/board-c2/hero-weapons-r6/value_range_gorrim_R.json",
+      "headline": "3-value frames 14/60; p10 0.172, p50 0.302, p90 0.592; dark 24.6 %, bright 11.3 %"
+    },
+    {
+      "name": "Seraphine Dawn value range (R hand, hue 25-60, sat 0.3, pad 15, 60 frames)",
+      "path": "progress/qa/board-c2/hero-weapons-r6/value_range_seraphine_R_dawn.json",
+      "headline": "3-value frames 32/60; p10 0.207, p50 0.430, p90 0.684; dark 15.9 %, bright 20.9 %"
+    },
+    {
+      "name": "Seraphine Dusk value range (L hand, hue 200-300, sat 0.1, lmin 0.04, 60 frames)",
+      "path": "progress/qa/board-c2/hero-weapons-r6/value_range_seraphine_L_dusk.json",
+      "headline": "3-value frames 3/60; p10 0.066, p50 0.151, p90 0.341; dark 71.3 %, bright 1.1 %"
+    },
+    {
+      "name": "Gorrim stage-1 weapon read probe (per-frame flat, width, trail, hitstop)",
+      "path": "progress/qa/board-c2/hero-weapons-r6/stage1-gorrim/probe.json",
+      "headline": "R hand: flat mean over attack frames 0.788, min 0.21; blade width mean 73.5 px (min 35.6); 1 edge-on attack frame"
+    }
+  ],
+  "errors": [],
+  "key": "blind/key.json"
+}

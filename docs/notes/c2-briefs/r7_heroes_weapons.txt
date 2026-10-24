@@ -1,0 +1,35 @@
+You are the Heroes & Animation team (Claude Fable 5.1, high) on KnotzCopperAx. Item: hero-weapons, iter 7. Work it yourself step
+by step (no sub-agents). Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules),
+your notes (docs/notes/hero-weapons.md "Wave C2 r6" incl. the RESUME subsection) and the r6 board verdicts
+progress/qa/board-c2/hero-weapons-r6/seat-*.json + evidence (gorrim-axe-strip-12-2x.png, crops-*/*-strip-2x.png,
+select-weapons-2x.png, value_range_*.json, blind/blind.png) first. Refs: docs/refs/c2/heroes/hero_weapon_materials.png,
+hero_weapons_closeups.png. Reference only.
+
+Board C2 r6 = 6.75 FAIL (Sol 7.17 / Opus 6.75 / Muse 6.0), from 6.92 — flat for four rounds (6.42 → 6.92 → 6.75). Credited:
+the in-game Copper Ax lost its flat salmon ceramic look (darker red-copper faces, pale bevel, readable teal knotwork); Dawn
+improved; Grudgebrand's silhouette and fuller read. The shared root problem, in all three seats: NO SPECULAR HIGHLIGHT MOVES.
+Fixes, in order:
+  1. A TRAVELLING GLINT (Opus's largest gap; Muse's too): across the 12-frame Copper Ax strip the pale rim is the same even
+     band at every angle — it reads as a painted cel edge, not a key-light glint; no frame shows a hotspot sliding across a
+     bit or bevel. Find WHY the r6 key streak doesn't show at the game camera (measure the specular term on the bevel texels
+     in the live renderer — roughness, the lobe exponent, the light direction vs the camera, the contrast curve) and make a
+     small near-white hotspot/streak that moves along the bevels and flats as the weapon turns. A view-dependent highlight
+     keyed to the swing is acceptable if a physical one can't read. Acceptance: in a fresh 12-frame Gorrim strip ≥ 4 frames
+     show a near-white hotspot on the Copper Ax and it changes position between frames; the same for Grudgebrand and Dawn
+     in their wind-up/follow-through strips.
+  2. GRUDGEBRAND (Muse's largest gap): a flat mid-grey slab in all four strip frames (flat ≈ 0.95). Give it the value-range
+     treatment: darker fuller, pale honed bevel line, a dark shadow side. Acceptance: unflashed game-camera frames show blade
+     p10 < 0.25 and p90 > 0.6 with flat < 0.8.
+  3. DUSK, CONSISTENT VIOLET STEEL (all three seats): near-black indigo in play (3/60 three-value, 71 % dark, bright 1.1 %)
+     yet pale washed lavender on the select screen. One restrained violet-steel body (your own next step: lighter, greyer face
+     ~126/118/140, lighter fuller) with a narrow bright bevel, reading the same hue in both scenes. Acceptance: Dusk probe
+     bright > 8 % and three-value ≥ 20/60; select crop and game crop within one hue family.
+  4. SELECT SCREEN (Sol's largest gap): every weapon still looks matte there (salmon ceramic axe, flat grey Grudgebrand, mustard
+     Dawn). Make rotating heads produce a localized bright highlight travelling across the bevel while faces keep dark
+     recesses — per-weapon soft boxes in the weapon env aimed where each stand pose's bevel mirrors, or a small rim light on
+     the chosen hand. Coordinate with UI (Sonnet) on _coord-C2.md for any select3d.js change.
+  5. Copper Ax teal inlay: flat saturated fill — add recess darkening around and inside the knotwork.
+Keep: anchors/nodes/hit volumes, 0 new programs, S1 combat ≈ 7.28 ms ≈1650 Ti, select ≈ 9.07 ms. Extend tools/value_range.mjs
+with the "pale highlight" pass you proposed and report both. Evidence: 12-frame Gorrim strip, per-hero wind-up/follow strips,
+select both-ready 2x weapon crops, r6-vs-r7 panel, value-range JSON, clips + clipcheck, perf A/B. progress: --item hero-weapons
+--status building --iter 7 → critic. Notes "## Wave C2 r7". Do not commit. Kill every process you started. End with the json block.

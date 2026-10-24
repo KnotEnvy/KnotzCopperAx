@@ -1,0 +1,10 @@
+Commit task (follow /home/knotz2/code/KnotzCopperAx/docs/notes/c2-briefs/committer.md exactly — the message file's trailer is used UNMODIFIED).
+Message file: docs/notes/c2-briefs/commit_c2_boards_r13c.txt
+INCLUDE (git add -A -- these paths only):
+  progress/qa/board-c2/hero-weapons-r6
+  progress/qa/board-c2/enemies-art-3-r6
+  progress/qa/board-c2/enemies-art-1-r8
+  progress/items/hero-weapons.json progress/items/enemies-art-3.json progress/items/enemies-art-1.json
+  docs/notes/board-c2-extras docs/notes/c2-briefs docs/notes/c2_tasks.json
+EXCLUDE: everything else (Seraphine, Varkhul/bosses, crowd AI and Performance builders are live). The .gitignore limits
+board dirs to board.json / seat-*.json / pack.json.

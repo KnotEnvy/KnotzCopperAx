@@ -16,10 +16,7 @@
   "c2-r13-varkhul": "Opus high Enemy Art C Varkhul assets",
   "c2-r13-bosses": "Opus high bosses i13 verify",
   "c2-r13-ai": "Opus high enemies-ai i12 final batch + gate",
-  "c2-r13-seraphine": "Fable high hero-seraphine i10 release",
-  "c2-pack-hero-weapons-r6": "Haiku medium pack",
-  "c2-pack-enemies-art-3-r6": "Haiku medium pack",
-  "c2-pack-enemies-art-1-r8": "Haiku medium pack"
+  "c2-r13-seraphine": "Fable high hero-seraphine i10 release"
  },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
@@ -179,7 +176,14 @@
   "c2-r13-viper": "DONE enemies-art-3 i6 RELEASE promoted (31 min build; validate ALL OK x4; stretch 0; S2 combat 8.43 ms ≈1650 Ti, 0 new programs). Jade/crimson crest still reads light at 1x (inner hood face + belly stripe) -> next bake darkens. Orchestrator look: vipers read as armoured skirmishers, tiers separate -> pack",
   "c2-r13-marauder": "DONE enemies-art-1 i8 promoted (first thief release had old teeth -> unused; green rebaked once; validate/stretch/skin clean; greyscale straw 39.6 / rust 25.7 / violet 18.8 / iron 9.8; perf flat). Open: green nose shard, rust->violet step 7, violet mantle grey-tan fingers, iron chest domes. Orchestrator look: chrome foil gone, thief teeth/brows clean; violet mantle reads as rows of pale fingers, iron breastplate has bust-like domes -> pack",
   "c2-pack-ui-flow-r13": "pack ok (8 img, 0 clips; flow 51/51; select perf 9.06 ms ≈1650 Ti, hands ≈0; blind separate both-READY capture, no match)",
-  "board-ui-flow-r13": "7.33 FAIL (sol 7.5 / opus 7.33 / muse 7.33), from 7.5: hands = bead fingers in a ring (opus+sol largest), title cobra scales stamped + neon witchfire (muse largest), relic decal runes -> next split briefs r5_ui.txt (Sonnet) + r5_ui_hands.txt (Opus)"
+  "board-ui-flow-r13": "7.33 FAIL (sol 7.5 / opus 7.33 / muse 7.33), from 7.5: hands = bead fingers in a ring (opus+sol largest), title cobra scales stamped + neon witchfire (muse largest), relic decal runes -> next split briefs r5_ui.txt (Sonnet) + r5_ui_hands.txt (Opus)",
+  "c2-pack-hero-weapons-r6": "pack ok (7 img, 3 clips; value_range copper 14/60, Dawn 32/60, Dusk 3/60 (71% dark); blind md5 vs 202 frames 0 matches)",
+  "c2-pack-enemies-art-3-r6": "pack ok (8 img, 1 clip clean; walk sheet showcase cam; marauder kilt stretch 2-6 tris seen in lineups -> enemies-art-1 followup)",
+  "c2-commit-r13-finished": "COMMITTED 09bf502 (93 files) UI r13 + board, weapons r6, viper r6, marauders r8 builder outputs + pack briefs/extras",
+  "c2-pack-enemies-art-1-r8": "pack ok (8 img, 1 clip, 6 spikes on hits; blind 0 matches)",
+  "board-hero-weapons-r6": "6.75 FAIL (sol 7.17 / opus 6.75 / muse 6.0), from 6.92: copper no longer salmon credited; no travelling glint (opus), Grudgebrand flat slab (muse), select matte (sol), Dusk inconsistent -> next brief r7_heroes_weapons.txt",
+  "board-enemies-art-3-r6": "6.83 FAIL (sol 7.17 / muse 7.0 / fable 6.67), flat: crown serpent not a cobra at 1x (unanimous, 3rd round) -> next brief r7_enemy_viper.txt with numeric acceptance + approach-change option (cobra-head helm)",
+  "board-enemies-art-1-r8": "7.33 FAIL (sol 7.5 / muse 7.33 / fable 7.25), flat: iron bodice domes (sol+muse), faces unreadable at game cam (fable), rust≈violet value, iron no rim -> next brief r9_enemy_marauder.txt"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached)",
@@ -214,7 +218,9 @@
   "perf: stage-1 CPU maxima 115.2/91.4 ms after r13 (allocations unmeasured)",
   "Combat: death_stab_tip Brann stand now fails on test stage because the foe is a marauder that steps away (weapons r5)",
   "perf: S5 combat 10.15 ms ≈1650 Ti after hitfx r13 (was 9.29 at r6); CPU maxima 155 ms in S5",
-  "bosses: Wyrm Rider captain uses the new enemy_viper_captain.glb (viper r6) — check on S3"
+  "bosses: Wyrm Rider captain uses the new enemy_viper_captain.glb (viper r6) — check on S3",
+  "enemies-art-1: marauder kilt stretched tris (2-9) in stage lineups (seen by viper r6 builder + pack)",
+  "animation: viper walk spear locked horizontal (no follow-through/counter-swing) — viper r6 board (fable)"
  ],
  "user_flags": [
   "Seraphine r9 uses a CC0 Blender Foundation Human Base Mesh (downloaded, provenance in docs/ASSET_SOURCES.md) - first third-party asset in the pipeline; tell the user"
@@ -242,6 +248,9 @@
   "magic-vfx": "docs/notes/c2-briefs/r6_earth.txt (Sol high, iter 13) — launch after the owner playtest",
   "lookdev-stage1": "docs/notes/c2-briefs/r7_stage1.txt (Astra high, iter 15) — launch after the owner playtest",
   "vfx-hitfx + shared-fire-library": "docs/notes/c2-briefs/r8_fire_hitfx.txt (Sol high, hitfx i14 + fire i8) — launch after the owner playtest",
-  "ui-flow": "docs/notes/c2-briefs/r5_ui.txt (Sonnet high, iter 14) + r5_ui_hands.txt (Opus high, hands) — launch after the owner playtest"
+  "ui-flow": "docs/notes/c2-briefs/r5_ui.txt (Sonnet high, iter 14) + r5_ui_hands.txt (Opus high, hands) — launch after the owner playtest",
+  "hero-weapons": "docs/notes/c2-briefs/r7_heroes_weapons.txt (Fable high, iter 7) — launch after the owner playtest",
+  "enemies-art-3": "docs/notes/c2-briefs/r7_enemy_viper.txt (Opus high, iter 7) — launch after the owner playtest",
+  "enemies-art-1": "docs/notes/c2-briefs/r9_enemy_marauder.txt (Opus high, iter 9) — launch after the owner playtest"
  }
 }

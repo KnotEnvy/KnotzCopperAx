@@ -1,0 +1,29 @@
+You are Enemy Art agent A (Claude Opus 5.5, high) on KnotzCopperAx. Item: enemies-art-3 (Viper Maiden), iter 7.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes
+(docs/notes/enemies-art-3.md "Wave C2 r6") and the r6 board verdicts progress/qa/board-c2/enemies-art-3-r6/seat-*.json +
+evidence (stills/crest_crops_1x_2x.png, stills/viewer_viper_tiers_4x4.png, seat-fable/idle_side_close/shot.png,
+seat-fable/idle_3q_close/shot.png, seat-fable/s2_vipers_3x.png, seat-fable/s2_vipers_right_3x.png) first.
+Refs: docs/refs/c2/enemies/viper_profile_silhouette.png, viper_maiden_v2.png, viper_face_sheet.png. Reference only.
+
+Board C2 r6 = 6.83 FAIL (Sol 7.17 / Muse 7.0 / Fable 6.67) — flat (6.83 → 6.83). Credited: the armour, the value-separated
+tiers, the face, the deeper walk stride. UNANIMOUS largest gap, now three rounds running: the crown serpent does not read as
+a COBRA at the game camera. In strict profile it is a heron/crane (neck ~1/5 of the head width rising to a long open
+beak-like jaw); in three-quarter a stubby lollipop stem with a flat disc mouth over a bonnet-like hood; at 1x jade is a pale
+loop/flame, dusk a dark cap/blob, the captain's gold-rimmed hood a halo/sun disc. Fixes, in order:
+  1. A COBRA AT 1x. Use the seats' acceptance numbers: neck ≥ 60 % of the head width; a blunt rounded cobra snout with a
+     short jaw gap (not a beak; fangs or a forked tongue as the cue); the head covering ≥ 12 px at the game camera with a
+     dark eye and a dark dorsal colour; a darker band on the hood's INNER face (the side the game camera sees) with only a
+     thin pale rim, so the crest reads dark against sky/water. Turn the hood flare toward the game camera.
+     If you cannot reach that at the current crest scale, change approach rather than iterate: e.g. a cobra-head helm/cowl
+     whose head rises ABOVE her face with the hood spread behind it, scaled so the cobra head is ~25-30 % of her head height
+     — readable at small size like a jaguar-helm. Decide with slot-free 1x previews (your vdiag.py) before any bake.
+     Acceptance: a fresh 1x game crop of jade AND dusk in which a viewer identifies a snake without the spear.
+  2. CAPTAIN HOOD: not a halo disc — a cobra hood shape with the dark hood bands, gold only as a trim.
+  3. CAPES: dusk/captain capes still hang as rigid flat wedges in the viewer; make the chains move the silhouette (weights /
+     spring settings) and show it in a run/knockback clip.
+  4. (Request to Heroes & Animation via _coord-C2.md, not yours: the walk's spear stays locked horizontal for all 12 frames —
+     needs follow-through / counter-swing against the hips.)
+ONE Blender job at a time; fast builds while iterating, ONE release. validate ALL OK, stretch 0, S2 combat ≈ 8.43 ms ≈1650 Ti.
+Evidence: 1x + 2x crest crops (jade, dusk, captain) from the game camera, strict profile + three-quarter viewer close-ups,
+stage-1/2 lineups + greyscale, a cape clip, r6-vs-r7 panel. progress: --item enemies-art-3 --status building --iter 7 →
+critic. Notes "## Wave C2 r7". Do not commit. Kill every process you started. End with the json block.
