@@ -980,3 +980,83 @@ reference, knight hip landmarks → the hipHeight fit is unchanged; flail grip_m
   ~96/10/16 or a lower roughness); a mild waist pinch in the back view (upper cape r .50 → lower top .39); the cape's
   normal map shows fine corduroy-like ripples close up (Displace freq 11 on the cape shells) — invisible at game camera;
   in-game height is the code builder's def.height (board asked ~2× Gorrim — the fight frame already shows more).
+
+## Wave C2 r14
+Builder: Claude Opus 5.5 high (Argon out of quota). Board C2 r13 = 7.33 FAIL. Evidence dir progress/shots/bosses/c2r14/.
+
+**Checkpoint A (code in, verification running).**
+- 1. TAN RIBBON = MORVANE'S OWN RUNTIME CAPE (`_fx.js cape()`), not the spark. Probe `tmp/bosses14/rope_probe.mjs` (meshes
+  under the boss view + fx objs, world extents): `boss_cape` 70.6 × 3.1 × 16.6 m at the first spark (rope0). Cause: both cape
+  springs stepped ONCE per rendered frame with the frame dt; the swing spring (k 120, damping 5) is unstable above dt ≈ 0.3 s.
+  Captures advance 500 ms per render (Game.advance → renderFrame(ms/1000)) → the swing grew ×1.3 per frame into a sheared
+  70 m strip (pleat lines = the "strands"; the gold collar band + key light = the tan). Real play clamps dt at 0.1 s (stable)
+  but any long frame fed it too. Fix: frame dt capped at 0.1 s and integrated in fixed 1/60 s substeps, state bounded
+  (swing ≤ 1.2, lag ≤ 0.6/0.7, NaN-safe); `&capespring=r13` = old. rope1: cape 1.5–1.8 m in every frame. Also Varkhul's
+  runtime cape uses the same code (skipped with the r13 GLB).
+- Spark (`_fx.js stepSpark`, `&witchspark=r13` = old white orb): 3 fire-pool flame items per spark (2 silhouetted tongues in
+  the hand's green body tint + an additive hot core), rooted on the floor, leaning back along the crawl, grow-in over 10 ticks;
+  floor hot-spot orb 0.3 m green (was 0.55 m core-white, intensity 7 → blew out white); green crackle; scorch glow; ONE
+  flickering green light for the lead spark = pooled pop-light slot 1 (hand keeps the last slot; light count unchanged → 0
+  new programs). Flames/light dropped on pop and fx.dispose.
+- 3. Morvane intro holds until t 290 (was 215): the card (announce at t 150) is dismissed at intro exit → ~140 ticks
+  (`&morvaneintro=r13` = old).
+- 5. Witchfire hand vs braziers (`&witchhand=r13` = old): deeper emerald body tint [0.04,1.2,0.3] around a hotter core
+  [1.5,3.2,1.9] (value contrast inside the flame; braziers are pale mint), tongues ×1.14, core ×1.23, core gain 2.3, light 5.2.
+- 4. Varkhul (`&varkhulturn=0` = r13): cheatYaw 0.78 rad (front 3/4) standing/stalking/posturing, 0.46 in attacks, 0.9 in
+  the intro after the stride (eased 0.02 rad/tick); cape kicks via RigPost springs on the stride stop, every 12 ticks of the
+  spin, and the taunt; looser kilt/cape chains (def.anim.springs.stiff 0.62).
+- 2. GPU resets: shared additive edit Renderer._onContextRestored stagger 1.5–6 s (CHANGELOG_SHARED, `&ctxstagger=0`).
+
+**Checkpoint B (verification, 10:10).** All captures RTX 5070, 0 page/console errors unless noted.
+- Cape (acceptance 1): `spark_a` (Brann+Gorrim, 1st spark, 120 frames × 33 ms after 500 ms advances = the board cadence) cape max
+  extent 2.04 m; `spark_b` (Seraphine+Brann, 3rd spark) 1.98 m; `spark_look*` both facings (−1/+1) ≤ 1.99 m (r13: 70 m).
+  Sheets show no tan geometry. Spark: first look (0.26×0.62 tongues) read as a 16 px glint (`spark_crop24.png`) → tongues
+  0.38×0.92 / 0.27×0.66 / core 0.18×0.5, emerald tint, and moved 0.36 m toward the lens + 0.04 m up (the fire pool soft-fades
+  against depth within 0.2 m — on the floor it ate the tongues, same reason the hand sits 0.4 m forward).
+- Morvane intro (`intro_s5`, STEP 50): card 141 ticks / 111 full (r13 85/55), first tick 153, bandCover 0, heroes never
+  cut; he rises, turns 3/4 and holds the reveal with the card. clipcheck spike 6 = the 0.6 s camera hand-back after the
+  intro → revealCam `out` option, Morvane 1.1 s. Swarm formation: green glow pool + spiralling motes added under it.
+- Varkhul intro ×3 (`intros/s4_r1..3`): card 141/111, 0 GPU events, readback clean; clipcheck 0/2/2/0, 0/0/0/0, 0/1/0/0 —
+  the flashes are the intro's own back-light strike (t 14) and the stage's storm after the 4.5 s quiet. Sheet: front 3/4 —
+  T-visor, pauldrons and tabard visible through the card and into the fight.
+- GPU resets: Windows nvlddmkm 153 at 09:49:54/59 and 09:53:09/11 (4 perfbench runs + ~6 captures on the GPU, load 16)
+  broke `s3_r3` (context lost frame 53) and `s1_r2` (ended "NO WEBGL2"). Platform-side; posted on the coord board; re-runs queued.
+
+**Checkpoint C (11:20) — root cause for the stage 1–3 intro losses found (my bug).** Capture wall-time per 120-frame intro:
+s1 900–1000 s, s2 1250–1290, s3 1100–1210 vs s4 156–208, s5 111–134. Probe `tmp/bosses14/pending_probe.mjs` (wraps game.track,
+lists pending promises + stacks, times advance): in the s1 intro every advance(50) took 8.0–10.0 s; ONE pending promise, 60 s old,
+from `brute_brothers.js begin()` → `game.track(G.intro(...))`. Game.advance() first awaits pending promises (8 s cap), then ticks,
+then awaits again (2 s) — but the group intro is a tick-driven script (game.wait per tick), so it can only progress when ticks
+advance: a deadlock that times out every frame. Captains and the Wyrm Rider do the same (s4/s5 are Boss-class, untracked →
+fast). Real rAF play never awaits pending promises → players unaffected; every scripted capture of the stage 1–3 boss intros
+since C1 ran at ~1/8 speed with the page idle 10 s between frames — and these are exactly the stages with context losses that
+had no Windows reset logged (r13 s1 ×2; today s1_r5 at 10:54, no nvlddmkm event). Fix: `_group.js G.run(p)` runs the intro
+untracked (errors reported), used by brute_brothers / captains (×2) / wyrm_rider; `&introtrack=1` = old. Pre-fix runs: s1 r1/r3/r4
+clean, r2 (09:49 Windows reset) and r5 (no reset logged) lost the context; s2 r1/r2 clean; s3 r3 lost (09:49 reset), r4 clean.
+Post-fix batch s1 r6–r8, s2 r4–r6, s3 r5–r7 running.
+
+**Checkpoint D (11:45) — intros ×3 acceptance.** Post-fix stage 1–3 captures run 112–150 s (was 900–1300 s). Table
+`progress/shots/bosses/c2r14/intros/summary.json` (tool `tmp/bosses14/intro_table.mjs`), STEP 50, MS 6000:
+| intro | runs | GPU events / readback garbage | clipcheck freeze/spike/flash/blank | card ticks / full / first | bandCover max |
+|---|---|---|---|---|---|
+| s1 Brutes | r6 r7 r8 | 0 / 0 | 0/0/0/0 ×3 | 144 / 114 / 126 | 0.048 |
+| s2 Captains | r4 r5 r6 | 0 / 0 | 0/0/0/0 ×3 | 141 / 111 / 107 | 0.002 |
+| s3 Wyrm Rider | r7 r8 r9 | 0 / 0 | 0/0/0/0 ×3 | 141–144 / 111–114 / 142–144 | 0.20 (wyrm legs, as r13) |
+| s4 Varkhul | r1 r2 r3 | 0 / 0 | 0/2/2/0, 0/0/0/0, 0/1/0/0 (own t14 back-light strike + storm after the quiet) | 141 / 111 / 49–50 | 0 |
+| s5 Morvane | r1 r2 r3 | 0 / 0 | 0/1/0/0 ×3 | 141 / 111 / 153 (r13 85/55) | 0 |
+s3 r5/r6 (`intros/noboss/`) never reached the boss: the screen's last regular enemy survived 2 min of bot attacks (the probe
+skips vipers) — flagged to Enemies & AI / Stages; r8/r9 used a probe copy that also clears vipers (`tmp/bosses14/boss_intro_full_kv.mjs`).
+
+**Checkpoint E (12:00) — DONE → critic.**
+- Softlock gate (`fights/s1..s5`, boss_stage_fight, god bots 2P, 0 page/console errors, 0 GPU events): all five reach
+  finaleDone + stageClear — TTK s1 97.9 s, s2 35.6, s3 92.1, s4 101.2, s5 89.4. s5 carried a 120-frame × 33 ms clip from
+  the first spark after the scenario's 500 ms advances (Morvane facing +X this time): no tan geometry (`fights/s5/sheet.png`).
+- Perf A/B (`perf_ab/`, perfbench --baseline self, boss phase, base = all r14 toggles off): S4 11.87 ms ≈1650 Ti, ratio
+  0.997 [0.994, 1.001]; S5 12.74 vs base 13.12 ms, ratio 0.967 [0.961, 0.970] (cheaper — smaller orb / no runaway cape);
+  0 new programs. Absolute S5 is above the r13 12.26 because of today's machine noise; the same-browser ratio is the measure.
+- Spark final (`spark_look5`, crops `spark_r14_2x_a/b.png`): mint-white core + emerald tongues on the floor, glow pool,
+  green crackle; lead spark lights the floor (light 2.6–3.7). Core 0.26×0.62, orb 0.5 m.
+- Varkhul stance (`stance_s4/stance_crops.png`): front 3/4 in idle/walk — visor, pauldrons, mantle, tabard read.
+- Known: cape salmon / plume / medallions = Enemy Art C asks (coord board); the spark is still modest at game distance
+  (by design "small"); s3 regular-wave stall flagged to Enemies & AI; Windows TDR resets remain a platform risk
+  (TdrDelay owner action, perf-1650 notes); the s1 card covers ≤ 4.8 % of the Brutes' box (was 0.1 % in the deadlocked runs).

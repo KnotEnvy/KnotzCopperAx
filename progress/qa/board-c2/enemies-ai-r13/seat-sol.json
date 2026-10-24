@@ -1,0 +1,22 @@
+{
+ "seat": "sol",
+ "item": "enemies-ai",
+ "round": 13,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 6,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 6
+ },
+ "avg": 6.17,
+ "blind_result": "Ours is A, below B (SoR4) and C (Double Dragon Gaiden); tiles A6 B9 C8",
+ "largest_gap": "Co-op foes still converge on the same side instead of surrounding their target (clips/s1_2p_fight, s2_2p_fight sheets; one2 98 % S1, 88.64 % S2, 77.36 % skeleton). Make a second foe complete a visible depth-separated route to the opposite side of an unpinned hero; verify sustained opposite-side positioning in both co-op clips and one2 < 20 % across the same probes while retaining pinned-edge safety.",
+ "secondary_notes": [
+  "Engagement latency inconsistent: S2 2P first-attack p90/max 11.97 s, two foes > 6 s; controllable-time max 5.18 s.",
+  "Pinned safety credited (19 inner, 0 outer, 0 outer chains).",
+  "Crowd reactions present but visually understated (3 flinches in S2); S2 combat frame compresses overlapping bodies against the left boundary."
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "seat": "astra",
+ "item": "bosses",
+ "round": 14,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.5,
+  "lighting_render": 7,
+  "readability": 7.5,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.17,
+ "blind_result": "Ours is C: below Absolum A and Golden Axe B; tiles A9 B8 C6.5",
+ "largest_gap": "Stage-1 intro reliability unresolved: intro-s1-run1-readback-garbage/report.json records ten striped frames from clip_0156.png (frame 156 visibly corrupted across the screen); the clean rerun does not erase the retained failure. Diagnose the GPU-reset/readback failure and demonstrate repeated complete intro-to-fight captures with zero corrupted frames and pageErrors. Evidence establishes capture corruption, not that boss code caused the Windows TDR.",
+ "secondary_notes": [
+  "Credited: contained cape (no ribbon), Morvane rising into a sustained card, Varkhul's front armour exposed; lineup silhouettes distinguish the archetypes.",
+  "Varkhul: broad stiff cape panels, granular pink plume, mottled collar competing with glossy armour - refine cloth folds, plume strand grouping, material response.",
+  "Morvane's hand effect a fan of straight tapered green spikes; braziers dominate; the floor spark not identifiable."
+ ]
+}

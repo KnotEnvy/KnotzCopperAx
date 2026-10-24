@@ -1,0 +1,22 @@
+{
+ "seat": "sol",
+ "item": "bosses",
+ "round": 14,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7.5,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.42,
+ "blind_result": "Ours is C: below Absolum A and Golden Axe B; tiles A9 B8 C7",
+ "largest_gap": "The stage-1 intro capture still records GPU readback corruption: intro-s1-run1-readback-garbage/report.json reports 10 striped frames from clip_0156.png - treated as an automatic error FAIL despite the clean rerun. Diagnose the reset/readback failure and demonstrate repeated complete intro captures with zero corrupted frames and no pageErrors; the report alone does not establish game-side vs capture-side.",
+ "secondary_notes": [
+  "Credited: bounded Morvane cape (fight-s5), Varkhul's front armour exposed, Morvane resolving beneath a sustained card.",
+  "Varkhul's salmon cape and granular plume remain conspicuous material weaknesses.",
+  "Morvane's hand flame identifiable but brighter braziers dominate the fight frames; floor spark not verifiable from these images."
+ ]
+}

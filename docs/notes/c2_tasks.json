@@ -12,8 +12,6 @@
   "pilot": "ok: image_gen__imagegen, 1312x1199, ~1 min; pilot drew a male viper -> _rejected (DESIGN says Viper Maiden)"
  },
  "running": {
-  "c2-r14-bosses": "Opus 5.5 high \u2014 r4_bosses.txt",
-  "c2-r14-ai": "Opus 5.5 high \u2014 r3_ai.txt",
   "c2-r14-marauder": "Opus 5.5 high \u2014 r9_enemy_marauder.txt"
  },
  "results": {
@@ -224,7 +222,14 @@
   "c2-pack-enemies-art-3-r7": "pack ok (8 img, 2 clips, cape probe 63-87 deg; dusk 2 stretched tabard tris; unexplained cape-clip spike f95)",
   "c2-pack-hero-seraphine-r11": "pack ok (8 img, 3 clips; true yaw 0/35/90/180 verified by readback; turn spikes = sword crossing face cam)",
   "board-viper-r7": "7.08 FAIL (sol 7.17 / astra 7.0 / muse 6.67), from 6.83, best yet: crest anatomy credited; 1x read (broad hood, value masses, dusk/captain) -> r8_enemy_viper.txt",
-  "board-seraphine-r11": "6.25 FAIL (sol 6.67 / muse 6.33 / opus 6.08), flat: coverage credited; hair = wig-cap shading + braid -> r5_heroes_seraphine.txt"
+  "board-seraphine-r11": "6.25 FAIL (sol 6.67 / muse 6.33 / opus 6.08), flat: coverage credited; hair = wig-cap shading + braid -> r5_heroes_seraphine.txt",
+  "c2-commit-r14c": "COMMITTED 8f1eae0 (56 files): viper r7 + Seraphine r11 + boards/briefs (committer put a Haiku trailer instead of the Opus one; left as is)",
+  "c2-r14-bosses": "DONE bosses i14: tan ribbon = Morvane cape spring exploding at 500 ms steps -> fixed substeps (cape <= 2.04 m); green floor witchfire spark; group-boss intro capture deadlock (game.track) fixed -> 5 intros x3 clean; Renderer ctx-restore stagger 1.5-6 s; Morvane card 141/111; Varkhul front 3/4 + cape swings; hand separated. All 5 fights complete; S5 boss A/B 0.967x (12.74 ms abs, busy). S3 last-enemy stall -> steered into the AI task. Orchestrator look OK -> pack",
+  "c2-r14-ai": "DONE enemies-ai i13: first-attack p90 S1-2P 4.7 / S2-2P 6.5 / skel 5.7 / S1-1P 4.1 (all better); crowd reactions 2-11/run (was 0); 1P flank one-sided 13%; CO-OP FLANK NOT FIXED (70-89%); pinned probe 0 outer attacks; bone-pile OTG fix (S3 stall) 4/4; eh06 worse 4.9-7.0%. Gate strict1p/full1p/full2p 0 softlocks (first 2P try over the 900 s cap in S4, re-run 663 s) -> pack",
+  "c2-pack-bosses-r14": "pack ok (8 img, 6 clips; s5 fight 120f no ribbon; s1 intro run1 TDR garbage kept, re-run clean; floor-spark crop not conclusive; card 112-113 ticks all five)",
+  "board-bosses-r14": "7.33 FAIL (sol 7.42 / muse 7.33 / astra 7.17), flat: ribbon + intros credited; TDR capture garbage counted (platform -> TdrDelay); Varkhul soft materials -> r5_bosses.txt (Combat) + r4_boss_assets.txt (Enemy Art C)",
+  "c2-pack-enemies-ai-r13": "pack ok (8 img, 4 clips, 9 probes; S2 2P first-attack 11.97 s single seed; co-op one-sided 77-98%; pinned 0/19 outer; first 2P gate try 2 softlocks at the 900 s cap kept)",
+  "board-ai-r13": "6.17 FAIL (astra 6.33 / sol 6.17 / muse 5.83), from 6.33: co-op flanking unanimous -> r4_ai.txt (wave entry / flank slots)"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached)",
@@ -271,7 +276,8 @@
   "perf: S4 boss phase ~12.6 ms \u22481650 Ti after Varkhul rebuild (+7k tris, +1 skinned cape mesh) vs 12 ms budget \u2014 confirm on quiet machine",
   "game: throttle/stagger the shader relink in Renderer._onContextRestored (~26 s relink after a context loss may itself trigger TDR resets)",
   "perf round: S5 boss 12.26 ms (boss actors LOD / Varkhul cape merge, S5 instanced env, post fill) + S5 combat 162 ms CPU slice; confirm on the laptop",
-  "bosses/perf: stage-1 Brute Brothers intro hit a GPU-process context loss twice (bosses r13 + pack, no Windows TDR logged at 00:42:45) \u2014 bisect stage-1 arena content on a quiet box"
+  "bosses/perf: stage-1 Brute Brothers intro hit a GPU-process context loss twice (bosses r13 + pack, no Windows TDR logged at 00:42:45) \u2014 bisect stage-1 arena content on a quiet box",
+  "Stage 3 screen 3 stalled twice on its last regular enemy (bots could not kill it, likely a viper) \u2014 steered into the r14 AI task"
  ],
  "user_flags": [
   "Seraphine r9 uses a CC0 Blender Foundation Human Base Mesh (downloaded, provenance in docs/ASSET_SOURCES.md) - first third-party asset in the pipeline; tell the user"
@@ -303,9 +309,9 @@
   "hero-weapons": "docs/notes/c2-briefs/r8_heroes_weapons.txt (Astra high while the swap holds, else Fable high; iter 8)",
   "enemies-art-3": "docs/notes/c2-briefs/r8_enemy_viper.txt (Opus high, iter 8)",
   "enemies-art-1": "docs/notes/c2-briefs/r9_enemy_marauder.txt (Opus high, iter 9) \u2014 launch after the owner playtest",
-  "enemies-ai": "docs/notes/c2-briefs/r3_ai.txt (Argon high if quota back ~25 Oct 03:00 UTC, else Opus high; iter 13) \u2014 launch after the owner playtest",
+  "enemies-ai": "docs/notes/c2-briefs/r4_ai.txt (Argon high if quota back, else Opus high; iter 14)",
   "hero-seraphine": "docs/notes/c2-briefs/r5_heroes_seraphine.txt (Astra high while the swap holds, else Fable high; iter 12)",
-  "bosses": "docs/notes/c2-briefs/r4_bosses.txt (Argon high if quota back, else Opus high; iter 14) \u2014 fix the S5 tan ribbon FIRST; Varkhul asset asks via coord to Enemy Art C",
+  "bosses": "docs/notes/c2-briefs/r5_bosses.txt (Argon high if quota back, else Opus high; iter 15) + r4_boss_assets.txt (Opus high, Enemy Art C)",
   "vfx-hitfx + shared-fire-library": "docs/notes/c2-briefs/r9_fire_hitfx.txt (Sol high, hitfx i15 + fire i9)"
  },
  "task_prefix_2": "node:delegated-task:command%3Amcp%3A6bb156c1-ef2a-49fb-8107-808b600408f4%3Adelegate-task%3A (MCP session changed mid-round, 2026-10-24 ~03:20 UTC)",
@@ -327,12 +333,12 @@
    "c2-r14-bosses": {
     "who": "Opus 5.5 high \u2014 r4_bosses.txt",
     "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-bosses",
-    "status": "running"
+    "status": "DONE"
    },
    "c2-r14-ai": {
     "who": "Opus 5.5 high \u2014 r3_ai.txt",
     "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-ai",
-    "status": "running"
+    "status": "DONE"
    },
    "c2-r14-viper": {
     "who": "Opus 5.5 high \u2014 r7_enemy_viper.txt",
@@ -540,6 +546,46 @@
    "c2-board-seraphine-r11-muse": {
     "who": "muse seat",
     "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-seraphine-r11-muse",
+    "status": "DONE"
+   },
+   "c2-pack-bosses-r14": {
+    "who": "Haiku 5.5 medium",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-bosses-r14",
+    "status": "DONE"
+   },
+   "c2-pack-enemies-ai-r13": {
+    "who": "Haiku 5.5 medium",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-enemies-ai-r13",
+    "status": "DONE"
+   },
+   "c2-board-bosses-r14-astra": {
+    "who": "astra seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-bosses-r14-astra",
+    "status": "DONE"
+   },
+   "c2-board-bosses-r14-sol": {
+    "who": "sol seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-bosses-r14-sol",
+    "status": "DONE"
+   },
+   "c2-board-bosses-r14-muse": {
+    "who": "muse seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-bosses-r14-muse",
+    "status": "DONE"
+   },
+   "c2-board-ai-r13-astra": {
+    "who": "astra seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ai-r13-astra",
+    "status": "DONE"
+   },
+   "c2-board-ai-r13-sol": {
+    "who": "sol seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ai-r13-sol",
+    "status": "DONE"
+   },
+   "c2-board-ai-r13-muse": {
+    "who": "muse seat",
+    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ai-r13-muse",
     "status": "DONE"
    }
   },

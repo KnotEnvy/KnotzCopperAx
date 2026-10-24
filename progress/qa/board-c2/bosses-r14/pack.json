@@ -1,0 +1,101 @@
+{
+  "item": "bosses",
+  "round": 14,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/bosses-r14/blind/blind.png",
+      "what": "Blind comparison: three tiles labelled A-C in random order; one is a HUD-cropped game-camera frame of Iron Chancellor Varkhul (stage 4, walking) from this game, two are shipped-game boss references"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r14/lineup-colour/lineup_sheet.png",
+      "what": "Boss showcase lineup in colour with the Gorrim reference figure (hero=gorrim): five bosses by column, idle at 0.6 and 1.8 s and walk at 0.15 and 0.45 s"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r14/lineup-silhouette/lineup_sheet.png",
+      "what": "Boss showcase lineup in silhouette with the Gorrim reference figure (hero=gorrim): five bosses by column, idle at 0.6 and 1.8 s and walk at 0.15 and 0.45 s"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r14/stance-s4/stance_crops.png",
+      "what": "In-stage game-camera crops of the stage 4 Varkhul boss box, one tile per sampled stance (idle or walk, per stance.json)"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r14/varkhul_front34_upper_2x.png",
+      "what": "2x nearest crop of Iron Chancellor Varkhul from a stage 4 game-camera in-stage frame: helm, gorget and pauldrons (no HUD)"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r14/morvane_witchfire_hand_2x.png",
+      "what": "2x nearest crop of Morvane's green witchfire hand from a stage 5 screen 2 in-fight game-camera frame (fight clip frame 90), with two hero figures at left"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r14/fight-s5/sheet.png",
+      "what": "Stage 5 screen 2 Morvane fight, 120 samples at 33 ms steps starting 0.5 s after the intro ends (4 tiles shown; full clip in clip.mp4)"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r14/intro-s4/sheet.png",
+      "what": "Stage 4 screen 4 game-camera Varkhul intro, 60 samples at 33 ms steps from boss-wave spawn"
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/bosses-r14/intro-s1/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r14/intro-s2/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r14/intro-s3/clip.mp4",
+      "clipcheck": "freeze 0 · spike 4 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r14/intro-s4/clip.mp4",
+      "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r14/intro-s5/clip.mp4",
+      "clipcheck": "freeze 0 · spike 8 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/bosses-r14/fight-s5/clip.mp4",
+      "clipcheck": "freeze 0 · spike 9 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "stage1_brutes_intro",
+      "path": "progress/qa/board-c2/bosses-r14/intro-s1/intro_probe.json",
+      "headline": "cardTicks 143 (full 113, first at tick 126); bandCover max 0.046; heroCutWhileCard 0; camStepMax 0.535 m"
+    },
+    {
+      "name": "stage2_captain_intro",
+      "path": "progress/qa/board-c2/bosses-r14/intro-s2/intro_probe.json",
+      "headline": "cardTicks 143 (full 113, first at tick 105); bandCover max 0; heroCutTicks 6, heroCutWhileCard 0; camStepMax 0.669 m"
+    },
+    {
+      "name": "stage3_wyrm_rider_intro",
+      "path": "progress/qa/board-c2/bosses-r14/intro-s3/intro_probe.json",
+      "headline": "cardTicks 142 (full 112, first at tick 142); bandCover mean 0.144 max 0.2 (card over the wyrm legs); heroCutWhileCard 0; camStepMax 0.424 m"
+    },
+    {
+      "name": "stage4_varkhul_intro",
+      "path": "progress/qa/board-c2/bosses-r14/intro-s4/intro_probe.json",
+      "headline": "cardTicks 142 (full 113, first at tick 49); bandCover max 0; heroCutWhileCard 0; camStepMax 0.562 m"
+    },
+    {
+      "name": "stage5_morvane_intro",
+      "path": "progress/qa/board-c2/bosses-r14/intro-s5/intro_probe.json",
+      "headline": "cardTicks 142 (full 113, first at tick 153); bandCover max 0; heroCutWhileCard 0; camStepMax 0.804 m at t 3597 ms"
+    },
+    {
+      "name": "stage5_morvane_fight_states",
+      "path": "progress/qa/board-c2/bosses-r14/fight-s5/fight_probe.json",
+      "headline": "boss states over the 120-frame clip: idle, walk, attack"
+    }
+  ],
+  "errors": [
+    "intro-s1 first run (kept at intro-s1-run1-readback-garbage/): GPU readback garbage, 10 striped frames (Windows TDR); re-run once, the re-run intro-s1 is clean",
+    "stance-s3 boss probe reports typeId viper (state ride_idle) for the mounted boss; the crops show the Wyrm Rider on the Cinderwyrm"
+  ],
+  "key": "blind/key.json"
+}

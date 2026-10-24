@@ -3,12 +3,13 @@
   "title": "Enemy AI: thieves, crowd director, behaviours",
   "wave": "B",
   "status": "critic",
-  "iter": 12,
-  "score": 6.33,
+  "iter": 13,
+  "score": 6.17,
   "verdict": "FAIL",
-  "gap": "Board C2 r12 (Sol 6.83 / Fable 6.17 / Muse 5.8; flat 6.33): frame floor/wall + hero spacing credited; first-attack max 8.6-10.1 s (target 6); two foes on one side 69/93/100 % (flank.one2, worse); no crowd reactions to ally knockdowns; clips dominated by hero magic; entry half-cut foe",
-  "note": "2P edge collapse fixed (anyFoeClipped 64%→1-4%), 0 outer attacks, hero stacking 29-54%→3.5-5%; gate 0 softlocks (thief fix in bot)",
+  "gap": "Board C2 r13 (Astra 6.33 / Sol 6.17 / Muse 5.83), from 6.33: pinned safety, 1P flank + first attack, reactions credited; UNANIMOUS co-op flanking (one2 77-98 %); S2 2P first attack 11.97 s; eh06 up; reactions understated -> r4_ai.txt (fix at wave entry)",
+  "note": "First swing p90/max 4.7/7.6 S1 2P, 6.5/7.4 S2 2P, 5.7 skel, 4.9 1P (r12 8.3/9.8/8.7/10.1); crowd reactions 2-11/run (was 0); 1P flank 13%; co-op flank NOT fixed (70-89%); stage-3 bone-pile stall fixed; gate 0 softlocks",
   "shots": [
+    "progress/shots/enemies-ai/c2r3/clips/c_s1_2p/frame_0009.png",
     "progress/shots/enemies-ai/c2r2/clips/r13_s1_2p/sheet.png",
     "progress/shots/enemies-ai/c2r1/coop/frame_0060.png",
     "progress/shots/enemies-ai/c1r10/coop/frame_0025.png",
@@ -35,6 +36,7 @@
     "progress/shots/enemies-ai/r1/crowd/sheet.png"
   ],
   "clips": [
+    "progress/shots/enemies-ai/c2r3/clips/c_s1_2p/clip.mp4",
     "progress/shots/enemies-ai/c2r2/clips/r13_s1_2p/clip.mp4",
     "progress/shots/enemies-ai/c2r1/s1_2p/clip.mp4",
     "progress/shots/enemies-ai/c1r10/coop/clip.mp4",
@@ -45,8 +47,7 @@
     "progress/shots/enemies-ai/r7/brawl2/clip.mp4",
     "progress/shots/enemies-ai/critic-r6/brawl2/clip.mp4",
     "progress/shots/enemies-ai/r6/crowd/clip.mp4",
-    "progress/shots/enemies-ai/r6/coop/clip.mp4",
-    "progress/shots/enemies-ai/r6/wave/clip.mp4"
+    "progress/shots/enemies-ai/r6/coop/clip.mp4"
   ],
   "history": [
     {
@@ -152,8 +153,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r12 (Sol 6.83 / Fable 6.17 / Muse 5.8; flat 6.33): frame floor/wall + hero spacing credited; first-attack max 8.6-10.1 s (target 6); two foes on one side 69/93/100 % (flank.one2, worse); no crowd reactions to ally knockdowns; clips dominated by hero magic; entry half-cut foe",
       "shot": "progress/shots/enemies-ai/c2r2/clips/r13_s1_2p/sheet.png"
+    },
+    {
+      "t": "2026-10-24T16:23:22.890Z",
+      "iter": 13,
+      "score": 6.17,
+      "verdict": "FAIL",
+      "gap": "Board C2 r13 (Astra 6.33 / Sol 6.17 / Muse 5.83), from 6.33: pinned safety, 1P flank + first attack, reactions credited; UNANIMOUS co-op flanking (one2 77-98 %); S2 2P first attack 11.97 s; eh06 up; reactions understated -> r4_ai.txt (fix at wave entry)",
+      "shot": "progress/shots/enemies-ai/c2r3/clips/c_s1_2p/frame_0009.png"
     }
   ],
   "created": "2026-09-25T14:32:30.297Z",
-  "updated": "2026-10-24T02:54:32.345Z"
+  "updated": "2026-10-24T16:23:22.890Z"
 }

@@ -1,0 +1,26 @@
+You are the Combat, AI & Bosses team on KnotzCopperAx (owner's table: Gemini 4 Argon high if its quota is back, else Claude Opus
+5.5 high, who built r12-r14). Item: bosses, iter 15 (code). Work context-lean; checkpoint your notes often.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), docs/notes/bosses.md
+("## Wave C2 r14") and the r14 board verdicts progress/qa/board-c2/bosses-r14/seat-*.json + evidence (fight-s5/sheet.png,
+morvane_witchfire_hand_2x.png, lineup-colour/lineup_sheet.png, intro-s1-run1-readback-garbage/report.json, seat-*/intro-s*.png)
+first. Enemy Art C rebuilds Varkhul's cape/plume/mantle in parallel (r4_boss_assets.txt) — coordinate on _coord-C2.md.
+
+Board C2 r14 = 7.33 FAIL (Sol 7.42 / Muse 7.33 / Astra 7.17), flat. Credited by all three: the ribbon is gone (bounded cape in every
+fight frame), Morvane rises into a sustained card, Varkhul's front armour is exposed, the five archetypes read in silhouette.
+Sol's and Astra's largest gap is NOT boss code: one stage-1 intro run in the pack hit a Windows GPU reset (10 striped readback
+frames); the clean re-run "does not erase the retained failure". The owner decides on raising Windows TdrDelay; your part:
+  1. CAPTURE RELIABILITY EVIDENCE: run each of the five intros 3x in a row in the board's capture mode AND one full intro-to-fight
+     capture per stage; report every GPU event with the Windows event time (tools/doctor.mjs shows resets) and show that any
+     corruption coincides with a logged TDR on a busy GPU (co-scheduled perfbench/captures), not with boss content. If any run
+     corrupts without a logged reset, bisect it (the stage-1 Brute Brothers reveal: heavy single draws, shader compiles at the
+     reveal) and fix it. Coordinate with Performance (perf-1650 notes) — do not run forced context-loss tests.
+  2. MORVANE'S CASTING CUE (all three seats' secondary): the hand flame is a fan of straight tapered spikes with hard alpha edges
+     and blocky pixels at 2x, and the brighter braziers dominate the fight frames. Soft shaped tongues that hold up at 2x (use the
+     shared fire library's authored atlas/FirePool API), and clearer local contrast (dim or desaturate the nearest braziers while
+     he casts, or a darker halo behind the hand). The green FLOOR SPARK could not be identified in any seat's samples — make it
+     readable at the game camera (size/brightness/a ground glow trail) without becoming a large effect, and capture it at 2x.
+  3. IDLE LIFE (Muse): the lineup idle rows at 0.6 s and 1.8 s are near-identical per column — add a visible second-phase
+     sway/breath to each boss idle.
+GATE: all five boss fights still complete; boss-phase perf must not rise (S5 boss was ~12.07-12.74 ms ≈1650 Ti — at/over budget;
+report an A/B). progress: --item bosses --status building --iter 15 → critic. Notes "## Wave C2 r15". Do not commit. Kill every
+process you started. End with the json block.

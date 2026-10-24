@@ -1,0 +1,40 @@
+{
+  "item": "enemies-ai",
+  "round": 13,
+  "images": [
+    {"path": "progress/qa/board-c2/enemies-ai-r13/blind/blind.png", "what": "Blind side-by-side composite: three tiles labelled with letters only, HUD cropped from the game-camera tile; references are shipped modern-polish stills (sor4_crowd-brawl, ddg_combo-chain-hits)."},
+    {"path": "progress/qa/board-c2/enemies-ai-r13/clips/s2_2p_fight/frame_0030.png", "what": "Real stage mode, stage 2, 2P melee-only bot play (gorrim + brann, seed 12345, &botmagic=0), 1600x900, frame 30 of a 120-frame run at 33 ms steps after --warm 8000 ms."},
+    {"path": "progress/qa/board-c2/enemies-ai-r13/clips/s1_2p_fight/frame_0030.png", "what": "Real stage mode, stage 1, 2P melee-only bot play (brann + seraphine, seed 12345, &botmagic=0), 1600x900, frame 30 of a 120-frame run at 33 ms steps after --warm 8000 ms."},
+    {"path": "progress/qa/board-c2/enemies-ai-r13/crops/s2_2p_f30_center_2x.png", "what": "2x nearest-neighbour crop of the centre region of the stage 2 2P frame 30 (x 500-1100, y 300-720 at 1600x900), from the same run as the stage 2 frame above."},
+    {"path": "progress/qa/board-c2/enemies-ai-r13/clips/pinned_hero/frame_0000.png", "what": "Real stage mode, stage 2 skeleton wave, 1P melee-only bot (gorrim, seed 7), hero held at the left frame edge by the ai_pinned.mjs probe; frame 0 of the 120-frame pinned sequence at 33 ms steps."},
+    {"path": "progress/qa/board-c2/enemies-ai-r13/clips/crowd_react/sheet.png", "what": "Contact sheet of the crowd-reaction clip: real stage mode, stage 1, 2P melee-only bots (brann + seraphine, seed 7), 12 tiles from 120 frames at 33 ms steps, AI_FIND=react (a marauder braces after its ally is floored)."},
+    {"path": "progress/qa/board-c2/enemies-ai-r13/clips/s1_2p_fight/sheet.png", "what": "Contact sheet of the stage 1 2P melee-only clip (12 tiles from 120 frames at 33 ms steps, warm 8000 ms, seed 12345). Earth-magic pillars in later tiles are hero spell effects, not stage props."},
+    {"path": "progress/qa/board-c2/enemies-ai-r13/clips/s2_2p_fight/sheet.png", "what": "Contact sheet of the stage 2 2P melee-only clip (12 tiles from 120 frames at 33 ms steps, warm 8000 ms, seed 12345)."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/enemies-ai-r13/clips/s1_2p_fight/clip.mp4", "clipcheck": "freeze 0 · spike 9 · flash 0 · blank 0 (spikes at 0.40–0.46 s and 3.00–3.07 s, 3.33–3.40 s: hit impacts)"},
+    {"path": "progress/qa/board-c2/enemies-ai-r13/clips/s2_2p_fight/clip.mp4", "clipcheck": "freeze 0 · spike 13 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/enemies-ai-r13/clips/crowd_react/clip.mp4", "clipcheck": "freeze 0 · spike 15 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/enemies-ai-r13/clips/pinned_hero/clip.mp4", "clipcheck": "freeze 0 · spike 4 · flash 0 · blank 0"}
+  ],
+  "probes": [
+    {"name": "stage1_2p_seed12345", "path": "progress/qa/board-c2/enemies-ai-r13/probe/s1_2p_seed12345/ai_stage.json", "headline": "Real stage 1 2P, default bots, 120 s, 1600x900. anyFoeClipped 1.31%; hh08 4.46% (hh05 1.90%); eh06 3.46%; outer/pinned attacks 0/0; first-attack p50 1.45 s, p90 6.60 s, max 6.90 s; ee08 2.03%; 51 attacks; flank one2 98% (n2 100). gpu RTX 5070, 0 page/console errors."},
+    {"name": "stage2_2p_seed12345", "path": "progress/qa/board-c2/enemies-ai-r13/probe/s2_2p_seed12345/ai_stage.json", "headline": "Real stage 2 2P, default bots, 120 s, 1600x900. anyFoeClipped 1.65%; hh08 3.76% (hh05 1.42%); eh06 7.68%; outer/pinned attacks 0/0; first-attack p90 11.97 s, max 11.97 s; ee08 1.54%; 39 attacks; flank one2 88.6% (n2 44). gpu RTX 5070, 0 page/console errors."},
+    {"name": "stage2_skeleton_wave_2p_seed12345", "path": "progress/qa/board-c2/enemies-ai-r13/probe/skel_2p_seed12345/ai_stage.json", "headline": "Stage 2 skeleton wave (AI_WAVE=1), 2P, 60 s, default bots, 1600x900. anyFoeClipped 1.42%; hh08 6.20%; eh06 8.73%; outer/pinned attacks 0/0; first-attack p90 4.87 s, max 4.87 s, over 6 s 0; ee08 0.51%; 31 attacks; flank one2 77% (n2 53). gpu RTX 5070, 0 page/console errors."},
+    {"name": "stage1_1p_seed12345", "path": "progress/qa/board-c2/enemies-ai-r13/probe/s1_1p_seed12345/ai_stage.json", "headline": "Real stage 1 1P (brann, default bot), 120 s, 1600x900. anyFoeClipped 1.13%; eh06 0%; outer/pinned attacks 0/0; first-attack p90 4.52 s, max 5.27 s, over 6 s 0; ee08 1.22%; 38 attacks; flank one2 8.6% (n2 128). gpu RTX 5070, 0 page/console errors."},
+    {"name": "pinned_hero_skeleton_1p_seed7", "path": "progress/qa/board-c2/enemies-ai-r13/probe/pinned/ai_pinned.json", "headline": "ai_pinned.mjs, stage 2 skeleton wave, 1P melee-only bot (seed 7), hero held at the left edge (mean frame fraction 0.113, range 0.064–0.233). 19 attack starts on him: 19 inner, 0 outer; 5 chain continuations, 0 outer chains; director vetoPinned 0, sideRoom 46."},
+    {"name": "gate_strict1p_arcade", "path": "progress/qa/board-c2/enemies-ai-r13/probe/gate/strict1p.playthrough.json", "headline": "Builder gate playthrough, strict 1P (PT_ARCADE=1): result gameover in stage 5, softlocks 0, errors 0."},
+    {"name": "gate_full1p", "path": "progress/qa/board-c2/enemies-ai-r13/probe/gate/full1p.playthrough.json", "headline": "Builder gate playthrough, full 1P: result complete (1 extra credit), softlocks 0, errors 0."},
+    {"name": "gate_full2p_rerun", "path": "progress/qa/board-c2/enemies-ai-r13/probe/gate/full2p.playthrough.json", "headline": "Builder gate playthrough, full 2P (re-run after the bone-pile fix): result complete, softlocks 0, errors 0."},
+    {"name": "gate_full2p_first_try", "path": "progress/qa/board-c2/enemies-ai-r13/probe/gate/full2p_try1_stagecap.playthrough.json", "headline": "Builder gate playthrough, full 2P FIRST try (kept, before the bone-pile fix): result complete, but 2 softlocks logged in stage 4 (at 902 s and 905 s, the 900 s stage cap during the Varkhul fight)."}
+  ],
+  "errors": [
+    "No page or console errors in any fresh capture; every fresh report.json reads ANGLE D3D12 NVIDIA GeForce RTX 5070, no GPU reset events.",
+    "Stage 2 2P probe first-attack p90 and max are both 11.97 s (one run, seed 12345); the builder's own 4-seed table put stage 2 at p90 6.5 s. Reported as measured, not rerun.",
+    "Stage 1 1P first-attack max 5.27 s and stage 2 2P anyFoeClipped/clipOuter (77 frames on the outer side) are as measured; no rerun was taken for a better number.",
+    "Co-op one-sidedness remains: flank one2 is 88.6% (stage 2 2P), 98% (stage 1 2P) and 77% (skeleton wave 2P) in these single-seed runs.",
+    "Blind check: the 'ours' tile was cropped from a separate capture kept outside the pack directory. The cropped region's md5 and the whole-frame md5 of that source were compared against every image in images[] and no match was found. This checks exact-byte equality only, not perceptual or pixel-region matches inside larger images.",
+    "The single-hero spacing still is the pinned-hero frame (the hero is held at the left edge by the probe). No separate unpinned one-hero still was captured."
+  ],
+  "key": "blind/key.json"
+}

@@ -1,0 +1,23 @@
+{
+ "seat": "muse",
+ "item": "enemies-ai",
+ "round": 13,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 5,
+  "juice_feel": 6,
+  "fidelity_to_brief": 5,
+  "innovation": 6
+ },
+ "avg": 5.83,
+ "blind_result": "ours (A) below both references (B SoR4, C DDG); tiles A6 B9 C8",
+ "largest_gap": "Co-op flanking still broken: foes pile on ONE side of the hero in 2P (one2 98 % S1 2P, 88.6 % S2 2P, 77 % skeleton 2P; pinned probe 19/19 inner, 0 outer, vetoPinned 0 with sideRoom 46 unused). Fixed means 2P surround with foes engaging from both sides (one2 well under half) and outer-side attacks actually firing on a pinned hero.",
+ "secondary_notes": [
+  "S2 2P first-attack p90/max 11.97 s (target 6 s; over6 2).",
+  "Body crowding rose: eh06 7.68 % in S2 2P (r12 2.2-4.4 %).",
+  "Gate first-try full-2P hit the 900 s stage cap twice in the stage-4 Varkhul fight; rerun passes only after the bone-pile fix."
+ ],
+ "orchestrator_note": "Muse's 'outer-side attacks actually firing on a pinned hero' contradicts the board's own r11/r12 requirement (no attacks from a pinned hero's off-screen side); the next brief keeps the pinned veto."
+}

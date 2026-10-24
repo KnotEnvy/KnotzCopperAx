@@ -1,0 +1,22 @@
+{
+ "seat": "astra",
+ "item": "enemies-ai",
+ "round": 13,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 6,
+  "juice_feel": 7,
+  "fidelity_to_brief": 6,
+  "innovation": 6
+ },
+ "avg": 6.33,
+ "blind_result": "A is ours: below B (SoR4) and C (Double Dragon Gaiden); tiles A6 B9 C8",
+ "largest_gap": "Co-op enemies still fail to establish opposite-side pressure: S1/S2 fight sheets show repeated bunching around the left-side melee; S2 frame_0030 partly hides Gorrim behind overlapping fighters; one2 98 % (100 samples), 88.64 % (44), 77.36 % (53 skeleton). Resolve co-op flank assignment and route completion so an available second foe visibly reaches the other side through a separate depth lane; verify in melee-only clips and one2 < 20 % across multiple seeds, preserving the pinned-hero exception.",
+ "secondary_notes": [
+  "First-attack pacing inconsistent: S2 2P p90/max 11.97 s vs 6 s target (ctlMax 5.18 s); S1 1P strong (max 5.27 s, one-sided 8.59 %).",
+  "Crowd reactions: clear knockdowns and re-engagement but the bystander's brace is less legible - stronger pose separation needed.",
+  "Pinned test credited; final gate runs 0 softlocks; the first 2P run's two stage-4 cap failures retained."
+ ]
+}

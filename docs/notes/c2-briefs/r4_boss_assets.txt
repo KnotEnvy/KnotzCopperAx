@@ -1,0 +1,26 @@
+You are the Enemy Art team (Claude Opus 5.5, high) on KnotzCopperAx — agent C (boss & mount assets). Item: bosses (asset side),
+iter 15. Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes
+(docs/notes/bosses.md asset sections, "Wave C2 r13 — assets") and the r14 board verdicts progress/qa/board-c2/bosses-r14/
+seat-*.json + evidence (stance-s4/stance_crops.png, varkhul_front34_upper_2x.png, lineup-colour/lineup_sheet.png,
+lineup-silhouette/lineup_sheet.png, blind/blind.png tile C) first, plus the Combat team's asks on docs/notes/_coord-C2.md
+(bosses entries, r14). REF: docs/refs/c2/bosses/varkhul.png. Reference only.
+
+Board C2 r14 (bosses) = 7.33 FAIL (Sol 7.42 / Muse 7.33 / Astra 7.17), flat. The gameplay side is credited (Morvane's ribbon
+gone, his intro resolves, Varkhul now turned front three-quarter so his armour shows). The remaining ART gap is Varkhul's soft
+materials, named by all three seats (Muse's largest gap): at the game camera "the cape is a flat untextured salmon slab, the plume
+a lumpy pink worm, the white mantle a cluster of popcorn blobs" — "broad stiff cape panels, a granular pink plume and a mottled
+collar competing with the glossy armour" (Astra). Fixes, in order:
+  1. CAPE: a dark blood-red / deep crimson heavy cloth (not salmon under the stage-4 key — check the albedo against the stage-4
+     light and the rain grade), graded vertical folds with AO in the troughs and lit ridges, a torn hem with thickness; a slimmer
+     profile at the sides so the silhouette is not a "cape-dominated bell" swallowing the visor and pauldrons (Muse).
+  2. PLUME: a layered horsehair/feather crest with strand grouping and directional breakup (clumps that taper, darker roots,
+     lit tips), deep red to match the cape — not a lumpy pink sausage.
+  3. FUR MANTLE: matted fur with directional clumps and dark gaps (fur cards or a sculpted clump pattern + normal), a warm grey /
+     dark pelt rather than white popcorn blobs; it must not compete in value with the gold trim.
+  4. Medallions/tabard (from the r13 ask): readable at distance — fewer, larger shapes with a clear value step.
+Acceptance: a 2x game-camera crop of Varkhul at stage 4 where cape, plume and mantle each show material breakup instead of flat
+colour; the black silhouette lineup reads helm + pauldrons + flail, not a bell; r14-vs-r15 panel.
+Keep: rig/anchors/scale (≈2.2x Gorrim), the front-3/4 turn the Combat team added, tri budget, S4 boss phase ≤ 11.1 ms ≈1650 Ti
+(perf is near the budget — report an A/B), 0 new programs. ONE release via tools/blender-run.mjs (Varkhul's learned peak is
+~18 GB: the memory gate will queue you; run the release in the foreground and report it). Notes "## Wave C2 r15 — assets".
+Do not touch progress status (Combat owns it). Do not commit. Kill every process you started. End with the json block.

@@ -758,3 +758,129 @@ Posted to Performance (coord). Re-ran: clean.
 - Bots lean on magic in the skeleton wave (heroBot cast rules, unchanged): good for pressure, hides crowd AI in short clips.
 ### Perf: no GPU cost (no render/material change). CPU: the foe–foe squeeze now off (less work); the bot thief filter runs only
 while a thief is alive (≤ 2 viewRange calls per bot tick).
+
+## Wave C2 r3 (iter 13) (2026-10-24, round 14, Claude Opus 5.5 high — Combat, AI & Bosses; Argon out of quota)
+Board C2 r12 = 6.33 FAIL. Gaps in order: (1) first-attack latency (max 8.6 / 9.1 / 8.8 / 10.1 s), (2) co-op flanking (flank.one2
+69 / 93 / 100 %), (3) no crowd reactions (reacts 0), (4) keep r12 gains + entry half-cut at the left edge. Runner + aggregator:
+progress/shots/enemies-ai/c2r3/probe/batch.sh (tag|scen s1/s2/sk/s1p|seed|flags|extra-url) + agg.cjs; traces c2r3/trace/tr.sh +
+an.cjs (per-foe timeline); per-tick debug progress/tmp/ai_r3/dbg_one.mjs. Baseline (unchanged r12 code, seed 12345) reproduces the
+board's probes exactly for 2P (s1p differs slightly: other teams' changes since).
+### Checkpoint 1 — diagnosis (traces of the four slowest first attacks)
+- S1 1P marauder 28 (10.07 s, 9.3 s in control): token holder 'walking' 6 s without moving — pinned by the body-space PAIR floor
+  against a fleeing loot THIEF that the FRAME floor held at the frame edge (the floor zeroes the walker's velocity every tick).
+- S1 2P / S2 2P (8.6 / 9.1 s): the bots hover at 25 % / 75 % of the frame and dance (EDGE_BAND 0.25 step-in, hysteresis 0.29);
+  an attacker walking in on a bot's outer side chases it for 2+ s, then the hero hits it first. A first-timer that was beaten
+  up also did the hurt-retreat, then a detour round the hero (sideRoom band 0.2 / soft 0.24) — 5 s more.
+- Co-op one-sidedness is structural: waiters never cross their hero in co-op (place(): walls; attackSide: a 2nd engager on the
+  same side yields), the outer side of a bot at 25 % has ~2.7 m of frame (WAITX 3.2 does not fit), and waves enter from one edge.
+### Checkpoint 2 — changes so far (every piece has an A/B switch on game.ai.director unless noted)
+- FIRST RUSH (`_kit.js`, `noFirstRush`): an overdue foe that has never swung has no cooldown, runs in (×1.45), never gives its token
+  up on a long walk (give-up ×3), may strike from a short lunge (reach +0.2 m, depth tol ×1.5), never feints, never hurt-retreats.
+  FIRST_DUE 180 → 120 ticks; its strike gap is FIRST_GAP 12 ticks (was 45; never two starts on one frame); a non-tank's reserved
+  strike no longer holds it (`canStrike`). An overdue first-timer whose flank is busy queues one lane back on its own side
+  instead of a detour / yield (`noFirstQueue`).
+- LANE STICKINESS (`attackSide` wrapper, `noLaneStick`): a foe going round its hero keeps that side 120 ticks (traces: the side
+  flipped every tick as it passed behind the hero; detours took 3–5 s). PIN_SIDE 0.2 → 0.18 (just above the 0.17 veto).
+- THIEVES out of the body-space floor (`thiefSpace` = old): a fleeing thief held at the frame edge pinned a token holder 6 s.
+- AGGRO across the partner (`noAcross`): a hit (spell) from the far hero no longer turns a foe on him through the partner;
+  assign() retargets a foe whose hero is now across the partner.
+- CO-OP FLANK: `flankPass` (`noFlankPass`) — when all of a hero's standing foes are on one side and his other side is open
+  (`openFlank`: frame room for a 1.7 m spot, not within PIN_SIDE, partner not on it), ONE waiter goes round behind / in front of
+  his fight to stand FLANK_X 2.3 m out there; a token on the way keeps the role (attackSide sends it round), 8 s cap, ends
+  when the flank is shut 0.75 s; the co-op balance never hands a flanker over. Outer-side waiting band shrinks in co-op too
+  (a hero near the frame edge kept no waiting room on his outer side). `coBal` (A/B, off): the solo flank balance in place()
+  per hero (a waiter may go round its OWN hero only, to an open flank).
+- PINCER ENTRY (`noPincer`): co-op generic walk-ins enter from the edge with fewer foes on that half (rarely fires: stage waves
+  are 3 foes, the vanguard + wing already split edges).
+- ALLY-DOWN REACTIONS (`allyDown`, `noAllyReact`): on EV.KNOCKDOWN / EV.THROW of a foe by a hero, up to 2 nearby allies in
+  control react (flinch / brace / step back / rally), then re-engage with a short cooldown; never token holders or overdue
+  first-timers; 4 s per-foe cooldown; 'ai:react' { actor, order, from, by, why }.
+- ENTRY: entryHold never slows a walk-in whose body straddles the frame edge (`noEdgeWalk`).
+- BOT (`heroBot.js`): steps back in from the edge only inside PIN_BAND 0.18 (hysteresis 0.22; was 0.25 → 0.29), also for ANY
+  close foe on its outer side (`&botouter=0` = target only); magic only into a crowd (3+, or 2+ with a strong spell when the
+  stock is full / the hero is hurt; `&botmagic=r12` = old rule: it opened every wave with a spell), `&botmagic=0` melee-only.
+- Probe diagnostics (tools/scenarios/ai_stage.mjs): flank.bins / flank.shots (diagnostics only, the counts are unchanged).
+### Probe history (seed 12345 single runs are chaotic — any change reshuffles the whole run; decisions use 4 seeds)
+| set (4 seeds 12345/7/2024/99) | first max S1 / S2 / skel / S1 1P | flank one2 S1 / S2 / skel | n2 | eh06 S1/S2/skel | apm |
+|---|---|---|---|---|---|
+| r12 final (c2r2 r13g) | 8.3 / 9.8 / 8.7 / – | 63.5 / 65.7 / 97.5 | 43 / 43 / 38 | 2.2 / 3.7 / 4.4 | 24–25 |
+| v3m (first rush, bot band 0.18, flankPass v1) | 6.6 / 8.6 / 4.2 / 7.4 | 78.6 / 86.3 / 89.6 | 60 / 48 / 19 | 6.8 / 5.9 / 10.3 | 22–25 |
+v3m diagnosis: remaining slow first attacks = token holders on detours round the hero (bot pinned at the edge while chasing a
+foe on its inner side; solo 2nd-attacker side flip-flopping); one-sided co-op samples = both waiters on the hero's OUTER side,
+flanker still on its way; eh06 spikes = detours stalled inside the hero's screen column.
+### Checkpoint 3 — A/B results (4 seeds unless noted; probe c2r3/probe/<tag>_<scen>_<seed>)
+| set | first max S1 / S2 / skel / 1P | flank one2 S1 / S2 / skel | eh06 S1 / S2 / skel |
+|---|---|---|---|
+| v4 (+ lane stickiness, first-timer queue, bot outer-foe step, flank hysteresis) | 8.5 / 8.6 / 6.2 / 7.3 | 87.6 / 76.4 / 77.8 | 9.7 / 7.5 / 8.8 |
+| v4b (coBal placement balance instead of flankPass) | 8.5 / 7.4 / 3.6 / – | 90.8 / 85.1 / 96.7 | 7.4 / 5.9 / 7.9 |
+| v5a (2 seeds: no flankPass, no lane stickiness) | 7.5 / 8.2 / 2.9 | 81.3 / 75.2 / 90.0 | 4.6 / 3.7 / 14.4 |
+Findings: (1) probe `preWhy` (new diagnostic: what a foe did while in control before its first swing): ~60 % token holder
+walking to its strike spot after a moving hero, ~20 % token holder on a detour round the hero, ~10 % cooldown. (2) eh06 is
+dominated by token holders on detours (W/attack/X: r12 434 frames / 12 runs → v4 1640): the SOFT inner-flank band (0.22, applies
+whenever nobody is on the hero yet) sent most first attackers round a bot standing at 18–25 % of the frame. (3) flankPass: 1 of 6
+flankers arrived; lane stickiness made detours longer → both OFF by default (A/B flags flankPass / laneStick). (4) The co-op
+outer-side waiting room I added for flankers let each hero's waiters park one per depth row on his OUTER side — the one-sided
+samples were "both waiters outer, nobody in the middle" → v6 caps a cramped outer side at ONE waiter (rest overflow to the middle).
+### Checkpoint 4 — v6–v8 (4 seeds × S1 2P / S2 2P / skeleton wave 2P / S1 1P)
+- v6: flankPass + lane stickiness OFF by default; soft inner-flank band OFF (`softPin` restores); co-op cramped outer side holds
+  ONE waiter (`noCramp`); bot outer-foe step; reactions widened (≤ 3 reactors within 6 m, 3 s per-foe cooldown, a token holder
+  still > 2.2 m out gets a short flinch / brace). v7: + co-op SPREAD-IN entry (`noSpreadIn`; rarely fires — 3-foe waves, the
+  vanguard + wing are exempt), every never-swung token holder runs in, approach LEAD (aim 0.3 s ahead of a moving hero, `noLead`).
+  v8: bot step-in band back to 0.25 (a 0.18 band put co-op bots within 20 % of an edge 22–24 % of the time vs r12 12–17 % and
+  sent their foes round), but outside the hard 0.18 band a foe already upon it (< 1.8 m) on its outer side is fought.
+| set | first max (p90) S1 / S2 / skel / 1P | ctlMax S1/S2/skel/1P | flank one2 S1/S2/skel/1P | eh06 S1/S2/skel | reacts / run |
+|---|---|---|---|---|---|
+| r12 (c2r2 r13g) | 8.3 (5.7) / 9.8 (9.8) / 8.7 (8.7) / board 10.1 | 4.6/5.8/5.4/9.3 | 63.5/65.7/97.5/board 52 | 2.2/3.7/4.4 | 0–1 |
+| v6 | 7.1 (5.0) / 9.6 (9.5) / 4.5 / 5.7 | 5.0/5.7/3.1/4.3 | 76/84/60/10 | 4.9/5.5/3.7 | 3–12 |
+| v7 | 5.8 (4.4) / 8.6 (7.9) / 4.5 / 5.3 | 3.3/4.8/2.9/3.5 | 69/90/55/17 | 4.0/8.9/7.2 | 2–10 |
+| v8 | 7.6 (4.7) / 7.4 (6.5) / 5.7 / 4.9 | 4.3/2.9/3.4/3.4 | 86/70/89/13 | 5.8/4.9/7.0 | 2–11 |
+Remaining > 6 s first attacks are mostly foes beaten up for 4–6.5 s of the window (probe `hit`), in-control time ≤ 3–4 s.
+### Checkpoint 5 — FINAL (v8 = shipped defaults)
+A/B to close (4 seeds, S1/S2 2P): v8 vs `noCramp` vs `softPin` — co-op flank one2 70–93 % in every variant (seed ranges 29–97),
+first-attack / eh06 differences inside the seed noise → v8 kept. Co-op flanking is NOT fixed (see Known).
+Final 4-seed probe table (v8, progress/shots/enemies-ai/c2r3/probe/v8_<scen>_<seed>/ai_stage.json; RTX 5070, page/console errors 0):
+| scenario | first p90 / max (mean of seeds) [max range] | ctlMax | flank one2 (n2) | reacts/run | anyFoeClipped | hh08 | eh06 | outer/pinned | atk/min |
+|---|---|---|---|---|---|---|---|---|---|
+| S1 2P | 4.7 / 7.6 [5.4–12.4] (r12 5.7 / 8.3) | 4.3 | 86 (56) (r12 64) | 11 | 1.3 | 4.6 | 5.8 (r12 2.2) | 0/2 | 24.9 |
+| S2 2P | 6.5 / 7.4 [6.0–9.6] (r12 9.8 / 9.8) | 2.9 | 70 (64) (r12 66) | 10 | 2.8 | 4.8 | 4.9 (r12 3.7) | 0/3 | 32.0 |
+| skeleton wave 2P | 5.7 / 5.7 [4.5–8.3] (r12 8.7) | 3.4 | 89 (34) (r12 98) | 2 | 1.4 | 6.0 | 7.0 (r12 4.4) | 0/5 | 24.8 |
+| S1 1P | 4.1 / 4.9 [4.0–5.3] (board 10.1) | 3.4 | 13 (106) (board 52) | 9 | 1.0 | – | 0.1 | 0/4 | 20.7 |
+PINNED-HERO probe (tools/scenarios/ai_pinned.mjs, hero held at the frame edge, skeleton wave 1P, melee-only bot, seed 7, 40 s;
+progress/shots/enemies-ai/c2r3/pinned/): left pin (frac mean 0.12) 17 attack starts on him, 0 outer, 3 chain continuations (all
+inner); right pin (frac mean 0.87) 14 starts, 0 outer, 2 chains, the director routed foes round to his open side 50× (sideRoom),
+the swing veto never had to fire.
+Clips (1600x900, melee-only bots &botmagic=0, 120 frames @ 33 ms, --sheet --mp4, clipcheck; progress/shots/enemies-ai/c2r3/clips/):
+c_s1_2p (AI_FIND=sandwich: Seraphine with a marauder on each side, one swinging, a third on Brann — frame_0009), c_s2_2p (the
+remaining co-op gap: all three foes on one side of both heroes), c_sk_2p (skeleton wave, foes both sides of the pair), c_s1_1p_b
+(Brann sandwiched, one foe thrown), c_react (AI_FIND=react: two marauders recoil when Brann floors their ally; first try had 41
+GPU-striped frames → kept as c_react_try1_striped, re-run clean), c_pinned (hero pinned at the right edge, foes come round). All
+RTX 5070, page/console errors 0, freeze 0 / flash 0 / blank 0 (spikes = hit impacts / throws).
+### Known / not fixed
+- CO-OP FLANKING: one2 70–89 % (r12 64–98 %). Measured causes: each wave walks in from the edge nearest its hero and stays between
+  him and that edge; making foes go round afterwards (flankPass, coBal, lane stickiness, the soft inner band) was slow (detours
+  in the hero's silhouette: eh06 up to ×3) and never beat the seed noise; spread-in at entry rarely applies (3-foe waves, vanguard
+  + wing exempt). Next: give the WING (2nd arrival) the spread-in path in co-op, or have the stage spawn data feed both edges.
+- First-attack max still > 6 s in 2P on some seeds: those foes spent 4–6.5 s of the window being comboed (probe `hit`); their
+  in-control time is ≤ 3–4 s. eh06 is above r12 (4.9–7.0 vs 2.2–4.4): token holders still detour round heroes pinned within
+  18 % of an edge (sideRoom).
+- n2 (samples with ≥ 2 waiters on a hero) < 50 in the skeleton wave: foes there now attack promptly (fewer waiters).
+### Perf: no render / material / shader change → no GPU cost. CPU: allyDown runs per knockdown event (≤ 3 reactors), place()'s
+cramp check is one find per gap, entryLane spread-in per arrival; flankPass / laneStick / coBal off.
+### Stage-3 stall (orchestrator / bosses r14 report) — FOUND + FIXED (src/ai/heroBot.js, `&botbones=0` = old rule)
+The "last enemy the bots couldn't finish" at stage 3 screen 3 was a SKELETON BONE PILE (bosses' boss_intro_full.mjs kills every
+regular foe but vipers each 250 ms; debug.kill only crumbles a skeleton). A pile stays down only to an OTG hit (jump attack /
+air slam) or magic; the bot had no pile rule (bones ≠ 'down'), and with both bots on the pile the "no jump onto the partner's spot"
+rule blocked the jump attack forever; my r14 magic rule had removed the accidental fix (a full-stock spell on a lone foe). Now a pile
+in reach always gets the jump attack (partner rule only while the partner is airborne) and air strikes slam piles.
+Evidence: boss_intro_full.mjs stage 3 screen 3, 2P bots god: 4/4 reach the Wyrm Rider (c2r3/gate/s3boss_1..4, RTX 5070, 0 errors);
+kill-all-but-vipers repro 5/5 (progress/tmp/ai_r3/vs3_a..e).
+### THE GATE (tools/scenarios/playthrough.mjs from the title, real flow, no god mode; progress/shots/enemies-ai/c2r3/gate/)
+| run | result | softlocks | errors page/console/game | stage sim s (1/2/3/4/5) |
+|---|---|---|---|---|
+| strict1p (PT_ARCADE=1) | GAME OVER in stage 5 (stages 1–4 cleared, incl. the stage-3 boss) | 0 | 0/0/0 | 259/490/456/607/381 |
+| full1p | complete (ending → ranking), 1 QA extra credit | 0 | 0/0/0 | 235/538/373/549/487 |
+| full2p | complete | 0 | 0/0/0 | 329/513/366/663/691 |
+First full-2P attempt (before the bone-pile fix; kept as gate/full2p_try1_stagecap): complete but stage 4 ran 907 s > the harness's
+900 s stage cap during the Varkhul fight (boss 224 HP) → 2 logged softlocks. r13's 2P stage 4 was already 841 s; 2P stages ran
+~10 % slower this round (more foe pressure, bots casting less). The re-run cleared stage 4 in 663 s. 1P runs before the fix:
+gate/*_prebones (both clean).

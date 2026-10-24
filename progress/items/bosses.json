@@ -3,12 +3,13 @@
   "title": "Bosses: Brute Brothers → Morvane Deathcoil",
   "wave": "B",
   "status": "critic",
-  "iter": 13,
+  "iter": 14,
   "score": 7.33,
   "verdict": "FAIL",
-  "gap": "Board C2 r13 (Sol 7.5 / Muse 7.33 / Fable 6.83; 7.17 -> 7.33): Varkhul rebuild + s4 card credited; BUG: Morvane's spark = giant tan ribbon off-screen in the S5 fight; intro captures hit GPU resets (s1 twice with no TDR logged); Morvane card 85 ticks + never resolves; Varkhul seen from behind (cape slab, salmon), lumpy plume",
-  "note": "r13: s4 card 8→111 full ticks + shaded reveal (0 spike/flash), s1 card cover 27%→0.7%, captains' shield-plant entrance, shaped witchfire, s3 true-height framing + eagle duck, Varkhul release fitted (ball forward, ~2.2x Gorrim); fights all complete, perf A/B ≤1.02",
+  "gap": "Board C2 r14 (Sol 7.42 / Muse 7.33 / Astra 7.17) flat: ribbon fixed, Morvane intro, Varkhul front 3/4 credited; Sol+Astra: one retained s1 intro run with TDR readback garbage (platform); Muse: Varkhul salmon cape / lumpy plume / popcorn fur; Morvane hand spikes vs braziers, floor spark unreadable -> r5_bosses.txt + r4_boss_assets.txt",
+  "note": "Tan ribbon = Morvane's runtime cape spring blowing up on long frames (fixed: substeps+bounds); green floor witchfire spark; group-boss intro capture deadlock found+fixed (all 5 intros x3 clean); Morvane card 141/111; Varkhul front 3/4; perf S5 0.967x",
   "shots": [
+    "progress/shots/bosses/c2r14/fights/s5/sheet.png",
     "progress/shots/bosses/c2r13/v4/gap_panel.png",
     "progress/shots/bosses/c2r12/final/s5_reveal_sheet.png",
     "progress/shots/bosses/c2r1/final/sil_compare.png",
@@ -33,6 +34,7 @@
     "progress/shots/bosses/r3/stage5/sheet.png"
   ],
   "clips": [
+    "progress/shots/bosses/c2r14/fights/s5/clip.mp4",
     "progress/shots/bosses/c2r13/v4/intro_s4b/clip.mp4",
     "progress/shots/bosses/c2r12/v5/intro_s5/clip.mp4",
     "progress/shots/bosses/c2r1/clip_s4/clip.mp4",
@@ -43,8 +45,7 @@
     "progress/shots/bosses/r9/clip_s5/clip.mp4",
     "progress/shots/bosses/critic_r6/fight_s5/clip.mp4",
     "progress/shots/bosses/r8/p2b/grid.png",
-    "progress/shots/bosses/critic_r5/fight_s5b/clip.mp4",
-    "progress/shots/bosses/r7/r5clip4/clip.mp4"
+    "progress/shots/bosses/critic_r5/fight_s5b/clip.mp4"
   ],
   "history": [
     {
@@ -142,8 +143,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r13 (Sol 7.5 / Muse 7.33 / Fable 6.83; 7.17 -> 7.33): Varkhul rebuild + s4 card credited; BUG: Morvane's spark = giant tan ribbon off-screen in the S5 fight; intro captures hit GPU resets (s1 twice with no TDR logged); Morvane card 85 ticks + never resolves; Varkhul seen from behind (cape slab, salmon), lumpy plume",
       "shot": "progress/shots/bosses/c2r13/v4/gap_panel.png"
+    },
+    {
+      "t": "2026-10-24T16:11:44.442Z",
+      "iter": 14,
+      "score": 7.33,
+      "verdict": "FAIL",
+      "gap": "Board C2 r14 (Sol 7.42 / Muse 7.33 / Astra 7.17) flat: ribbon fixed, Morvane intro, Varkhul front 3/4 credited; Sol+Astra: one retained s1 intro run with TDR readback garbage (platform); Muse: Varkhul salmon cape / lumpy plume / popcorn fur; Morvane hand spikes vs braziers, floor spark unreadable -> r5_bosses.txt + r4_boss_assets.txt",
+      "shot": "progress/shots/bosses/c2r14/fights/s5/sheet.png"
     }
   ],
   "created": "2026-09-26T15:13:12.732Z",
-  "updated": "2026-10-24T06:09:13.161Z"
+  "updated": "2026-10-24T16:11:44.442Z"
 }

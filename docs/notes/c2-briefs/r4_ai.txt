@@ -1,0 +1,31 @@
+You are the Combat, AI & Bosses team on KnotzCopperAx (owner's table: Gemini 4 Argon high — if Argon's quota is back, it runs this
+brief; otherwise Claude Opus 5.5 high, who built r11-r13). Item: enemies-ai, iter 14. Work context-lean (grep / sed ranges, no whole
+big files or big JSON dumps; checkpoint your notes often). Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the
+2026-10-24 memory/instance rules), docs/notes/enemies-ai.md (latest section, iter 13, incl. your own "next steps") and the r13 board
+verdicts progress/qa/board-c2/enemies-ai-r13/seat-*.json + evidence (clips/s1_2p_fight, clips/s2_2p_fight, clips/crowd_react,
+clips/pinned_hero sheets + frame_0030, probe/*/ai_stage.json, probe/pinned/ai_pinned.json, probe/gate/*.json) first.
+
+Board C2 r13 = 6.17 FAIL (Astra 6.33 / Sol 6.17 / Muse 5.83), from 6.33. Credited: pinned-hero safety (19 inner starts, 0 outer),
+1P flanking (one-sided 8.6-13 %), 1P first attack (max 5.3 s), crowd reactions present, 0 softlocks on the final gate runs.
+UNANIMOUS LARGEST GAP — CO-OP FLANKING (as you reported): one2 98 % (S1 2P), 88.6 % (S2 2P), 77 % (skeleton 2P); the fight sheets
+show foes bunching around one melee, at times hiding a hero (S2 frame_0030 hides Gorrim). Your five r13 go-round mechanisms moved
+foes AROUND the hero and stayed inside seed noise — fix it at the SOURCE instead:
+  1. WAVE ENTRY: in co-op, feed waves from BOTH edges (stage spawn data or a co-op spawn rule) or give each wave's 2nd/4th arrival
+     (the "wing") a spread-in path that enters the gap between/behind the heroes along a separate depth lane, so the opposite
+     side is filled on arrival rather than by a detour mid-fight. Assign flank slots per hero at wave start (left/right per hero,
+     depth-staggered) and keep them sticky; respect the pinned-hero exception (no attacks from a pinned hero's off-screen side —
+     KEEP this veto; Muse's request for outer-side attacks on a pinned hero contradicts the board's own r11/r12 rule).
+     Acceptance: one2 < 20 % (eligible samples) on S1 2P, S2 2P and the skeleton wave across ≥ 3 seeds, with melee-only clips
+     showing a sustained sandwich (foes on both sides of an unpinned hero, separate depth lanes, nobody hidden behind a body).
+  2. FIRST ATTACK in co-op stage 2: the pack's single-seed run read p90/max 11.97 s (ctlMax 5.18 s) — target ≤ 6 s p90 across
+     seeds; report total and in-control times.
+  3. BODY CROWDING: foe-within-0.6 m-of-a-hero rose to 4.9-7.7 % (r12 2.2-4.4 %) — bring it back under 4.5 % (the flank fix should
+     remove the detours that caused it).
+  4. READABLE REACTIONS: the bystander brace/flinch poses are understated next to hero attacks — longer/larger reaction poses (a
+     clear step-back + guard, a head turn toward the floored ally) so the cause-and-response reads in a 4 s clip.
+  5. 2P length: the first full-2P gate try ran over the 900 s stage cap in the stage-4 Varkhul fight — check 2P boss pacing with the
+     bosses team (do not just raise the cap).
+GATE: strict 1P + full 1P + full 2P, 0 softlocks (keep failed tries next to re-runs). Evidence: per-seed probe table (one2, first
+p90/max + ctl, eh06, pinned outer), melee-only 4 s clips (S1 2P, S2 2P, skeleton 2P, crowd reaction, pinned hero). progress:
+--item enemies-ai --status building --iter 14 → critic. Notes "## Wave C2 r4 (iter 14)". Do not commit. Kill every process you
+started. End with the json block.

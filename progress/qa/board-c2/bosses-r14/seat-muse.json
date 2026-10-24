@@ -1,0 +1,22 @@
+{
+ "seat": "muse",
+ "item": "bosses",
+ "round": 14,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.33,
+ "blind_result": "ours (C) below modern ref A, above retro ref B; tiles A9 B6 C7",
+ "largest_gap": "Iron Chancellor Varkhul's salmon-pink cape, lumpy plume and popcorn fur mantle at game-camera distance (stance-s4/stance_crops.png, blind tile C): the cape a flat untextured salmon slab, the plume a lumpy pink worm, the white mantle a cluster of blobs; fixed = a dark blood-red heavy cloth cape with graded folds, a layered feather/plume with strand breakup, and a matted-fur mantle, verified in a 2x game-camera crop.",
+ "secondary_notes": [
+  "Morvane witchfire hand billboards show hard alpha edges and blocky pixels at 2x.",
+  "Lineup idle rows (0.6 s vs 1.8 s) near-identical per column - idle needs a visible second-phase sway/breath.",
+  "Varkhul silhouette is a cape-dominated bell with visor/pauldrons swallowed - thin the cape profile."
+ ]
+}
