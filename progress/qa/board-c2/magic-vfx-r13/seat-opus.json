@@ -1,0 +1,22 @@
+{
+ "seat": "opus",
+ "item": "magic-vfx",
+ "round": 13,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 7
+ },
+ "avg": 7.0,
+ "blind_result": "Ours (C) below A (Absolum, 6.5 vs 8) and B (Smite 2, 6.5 vs 8.5)",
+ "largest_gap": "The L2 column SURFACES, not the channels, now hold the item back: at the game camera (stage1-1p/hold.png, stage1-2p/hold.png, 2x column top/face crops) every column is covered in hundreds of tiny jagged triangular facets with a cool blue-grey specular sheen - reads as crumpled tinfoil or shredded paper, not heavy hexagonal basalt; no large planar faces, no column edges, no value grouping. Fix: each stacked chunk 3-6 large mostly-flat dark warm-grey faces with clear hexagonal/prismatic edges and an edge highlight; facet density down ~5x; cut the blue sky specular. Done: at 1600x900 the column reads as stacked basalt prisms with magma cracks between them; 2x crop shows big readable planes.",
+ "secondary_notes": [
+  "L4 fist reads as a lumpy rock mound with sausage knuckle blobs and a glossy magma-marbled top; no wrist/forearm/titan scale cues, no quake framing; fist/clip.mp4 never shows the fist (all frames are the wind-up).",
+  "Collapse: warm translucent dust and glowing fracture faces credited, but at +100/+200 ms whole columns wash out to flat pale peach - reads as fade-to-glow, not stone splitting into chunks.",
+  "Boss hold: columns stay behind the boss; ground debris uniform black dots; gold starburst decals look like stickers."
+ ]
+}

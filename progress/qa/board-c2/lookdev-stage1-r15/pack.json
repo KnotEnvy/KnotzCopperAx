@@ -1,0 +1,21 @@
+{
+  "item": "lookdev-stage1",
+  "round": 15,
+  "images": [
+    {"path": "progress/qa/board-c2/lookdev-stage1-r15/views/screen-1.png", "what": "Stage 1 (Ashen Wilds), real stage mode, 2P Brann + Gorrim (bot), 1600x900 game camera, captured at game time 8000 ms after the intro with no repositioning. Full HUD. RTX 5070."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r15/views/screen-2.png", "what": "Stage 1 second screen, 2P, 1600x900 game camera: enemies removed and heroes placed at the screen centre, captured 350 ms after a 4 s settle following the screen switch. Full HUD."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r15/views/screen-3.png", "what": "Stage 1 third screen, 2P, 1600x900 game camera: same procedure as screen 2 (enemies removed, heroes placed, 4 s settle, 350 ms capture). Full HUD."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r15/views/hut-close.png", "what": "Hut-close camera (fixed eye 8,5.4,-0.3 looking at 4.8,3,-10.4), 1600x900, captured after the screen loop. Full HUD."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r15/crops/cavity-hutclose-2x.png", "what": "2x nearest-neighbour crop of hut-close.png at x860 y300, 300x200 source px: interior of a burnt roof hole at the hut-close camera."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r15/crops/hole-gamecamera-2x.png", "what": "2x nearest-neighbour crop of screen-1.png at x760 y150, 240x150 source px: burnt roof hole at the game camera."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r15/crops/crops-sheet-2x.png", "what": "Stacked crops, 800 px wide: top tile is the lane ground at native 1x (screen-1.png x300 y650, 400x200 source); then the same ground at 2x nearest-neighbour; then a 2x stone cluster (hut-close.png x270 y780, 300x120 source); then a 2x hut door and wall (hut-close.png x880 y640, 360x260 source)."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r15/blind/blind.png", "what": "Blind comparison sheet: three tiles in random order, labels stripped, HUD cropped out of the ours tile, all tiles scaled to equal height. The answer key is in blind/key.json."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/lookdev-stage1-r15/melee/clip.mp4", "clipcheck": "freeze 0 · spike 6 · flash 0 · blank 0"}
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "Captures: all fresh this round on http://127.0.0.1:5190 at 1600x900, shared nocache=1&capture=1. views/ = stage 1 2P (brann+gorrim, bot=1, seed=3) at --warm 8000, screen-1 still, then screens 2-3 and hut-close via the builder's views scenario (god mode on; enemies removed on screens 2-3). melee/ = same stage URL with botmagic=0&pots=0, --warm 8000, 60 frames at 33 ms, sheet + mp4, melee scenario (opening + 3 s advance, then 60 frames). All reports: GPU ANGLE D3D12 NVIDIA GeForce RTX 5070; pageErrors, consoleErrors and warnings empty. Clipcheck: freeze 0, flash 0, blank 0; six spike frames (16-21, 0.53-0.69 s, 3.4-7x median change). Frames 16 and 17 were viewed: a light hit with sparks and camera shake during the fight, with the huts and ground holding position, so the spikes read as hit and camera motion rather than an environment pop. The clip has no magic casts. Crops are nearest-neighbour from unedited captures; the native and 2x ground crops share one region. Blind check (method and counts only): the blind tile's source region was compared against all 8 images[] entries, plus the melee files. Results: 0 whole-file md5 matches; 0 textured 16x16 exact-block matches over a full-position scan of every image (flat-colour blocks excluded, std below 12); aligned pixel equality of the full-frame images was at most 1.12%. No probes this round. Remaining caveats are the runner's only: the views scenario uses god mode, which the builder's own pack also used, and the screen 2 and 3 heroes are repositioned by the scenario."
+}

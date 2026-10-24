@@ -1,0 +1,26 @@
+ROUND 14 (2026-10-24) — applies to every builder this round. Read this, then your item brief.
+
+State: round 13 is closed and committed (master 4a9dbf2). The owner playtested the full game and liked it ("looking better
+and better"). Your item brief lists the round-13 board verdicts and the fixes, in order. Start from the working tree as it is.
+
+Team change this round (owner): Claude Fable 5.1 is replaced by GPT-6 Astra (high). Astra builds the hero items
+(hero-weapons, hero-seraphine) in addition to Stages, and takes Fable's critic seat. The Fable notes in docs/notes/hero-*.md
+are your predecessor's; continue them in the same style.
+
+Machine etiquette (about 11 agents share one box: WSL2, 47 GB RAM, RTX 5070):
+- Blender ONLY via tools/blender-run.mjs; captures ONLY via tools/capture.mjs; browsers ONLY via tools/lib/browser.mjs on the
+  shared Xvfb. Never start your own dev server (use http://127.0.0.1:5190) or display. Max 3 Blenders machine-wide (hard cap).
+- The memory gate (tools/lib/memgate.mjs) queues jobs FIFO: Blender needs max(14 GB, its learned peak + 4 GB) of usable memory,
+  a capture needs 4 GB. "waiting for memory"/"queued" is the gate working — wait, never bypass it.
+- Run at most 2 captures of your own at a time (AI team: 3). Prefer one --sheet capture over many stills.
+- ONE Blender job of your own at a time; fast/preview while iterating, ONE release at the end.
+- blender-run prints a STALL line when a job stops progressing: post it on docs/notes/_coord-C2.md and stop only your own job.
+- GPU resets (Windows TDR) still happen: capture reports carry gpuEvents / striped-frame flags. If a capture hits one, re-run it
+  once and note it; never run forced context-loss tests.
+- Perf: every stage x phase must stay <= 12 ms on the ~1650 Ti estimate (docs/PERF.md). S5 boss is already at 12.26 ms and
+  S5 cast 11.40 — do not add GPU cost there; report a perf A/B for anything you change in the renderer or shaders.
+- When you finish: `ps -o pid,etime,args -u knotz2 | grep -E "capture|blender|chrom|perfbench"` and stop anything of yours.
+
+Git: hands off (no checkout/restore/stash/reset/clean/commit). Finish with your notes section ("## Wave C2 rN"), the
+coordination line, `node tools/progress.mjs --item <id> --status critic --iter N --note "..." --shot ...`, and end with the
+single fenced json block the shared brief asks for.

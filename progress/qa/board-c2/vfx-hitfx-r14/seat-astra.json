@@ -1,0 +1,22 @@
+{
+ "seat": "astra",
+ "item": "vfx-hitfx",
+ "round": 14,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 7.5,
+  "innovation": 6.5
+ },
+ "avg": 6.92,
+ "blind_result": "C ours, below A (SoR4) and B (TMNT); tiles A9 B9 C6",
+ "largest_gap": "The light impact merges with the bright horizontal sword instead of reading as a distinct contact event (brawl/contact_3_light_1.png, 400x225 sheet): its narrow white-orange kernel resembles another blade highlight. Give the torso contact a compact, asymmetric burst extending visibly ACROSS the blade's axis, with a separated opening shape and fragment release; reads as a hit at 400x225 in the crowded stage while confined around the victim.",
+ "secondary_notes": [
+  "Light flare leaves the bystander unobscured; victim keeps skin/clothing colours at 33 ms; heavy still gives the torso a pale sheen.",
+  "Heavy vs light distinguishable this round (broader branching fan, detached fragments); thin orange extremities lose authority against warm scenery.",
+  "Kick payoff present; chips (3/5 in probes) too small to verify visually in full frames."
+ ]
+}

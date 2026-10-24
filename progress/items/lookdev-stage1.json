@@ -3,12 +3,14 @@
   "title": "Look-dev + Stage 1: Ashen Wilds",
   "wave": "A",
   "status": "critic",
-  "iter": 14,
+  "iter": 15,
   "score": 7.5,
   "verdict": "FAIL",
-  "gap": "Board C2 r14 (Opus 7.58 / Sol 7.58 / Muse 7.17; flat at 7.5): cavity geometry + hut variety credited; ground = flat brown-violet wash over half the frame (tracks/ash mask invisible, flat debris cards); cavity backing lit the same pink as the exterior thatch (reads as lattice window); stamped oval holes, regular courses, cold toy-like stones",
-  "note": "Cavity framing and fine underside; metric soil, hut and stone variation. Combat7.47ms/0programs; CPU and motion-lighting mismatch documented.",
+  "gap": "Board C2 r15 (Sol 7.67 / Opus 7.5 / Muse 7.17) flat x3: darker cavity + ground breakup credited; UNANIMOUS ground: flat camouflage/lavender-puddle zones with blurry or posterized edges, no continuous shaded ruts; stones toy boxes; thatch courses regular -> r8_stage1.txt",
+  "note": "Readable ash/char/ruts, recessed cavity, varied collapsed roofs, warm stones. Combat8.04ms; A/B1.001–1.005/0programs. CPU/cavity target limits documented.",
   "shots": [
+    "progress/shots/lookdev-stage1/c2r15/final/views/screen-1.png",
+    "progress/shots/lookdev-stage1/c2r15/final/r14-vs-r15-ground-histogram.png",
     "progress/shots/lookdev-stage1/c2r14/final/views/screen-1.png",
     "progress/shots/lookdev-stage1/c2r13/final/views/screen-1.png",
     "progress/shots/lookdev-stage1/c2r12/final/release-views/screen-1.png",
@@ -42,6 +44,7 @@
     "progress/shots/orchestrator/a3/shot.png"
   ],
   "clips": [
+    "progress/shots/lookdev-stage1/c2r15/final/melee/clip.mp4",
     "progress/shots/lookdev-stage1/c2r14/final/melee/clip.mp4",
     "progress/shots/lookdev-stage1/c2r13/final/melee/clip.mp4",
     "progress/shots/lookdev-stage1/c2r12/final/verified-melee/clip.mp4",
@@ -52,8 +55,7 @@
     "progress/shots/lookdev-stage1/r8/melee/clip.mp4",
     "progress/shots/lookdev-stage1/r7/final/melee/clip.mp4",
     "progress/shots/lookdev-stage1/r6/final/melee/clip.mp4",
-    "progress/shots/lookdev-stage1/r5/melee/clip.mp4",
-    "progress/shots/lookdev-stage1/r4crit_clip/clip.mp4"
+    "progress/shots/lookdev-stage1/r5/melee/clip.mp4"
   ],
   "history": [
     {
@@ -151,8 +153,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r14 (Opus 7.58 / Sol 7.58 / Muse 7.17; flat at 7.5): cavity geometry + hut variety credited; ground = flat brown-violet wash over half the frame (tracks/ash mask invisible, flat debris cards); cavity backing lit the same pink as the exterior thatch (reads as lattice window); stamped oval holes, regular courses, cold toy-like stones",
       "shot": "progress/shots/lookdev-stage1/c2r14/final/views/screen-1.png"
+    },
+    {
+      "t": "2026-10-24T14:10:50.505Z",
+      "iter": 15,
+      "score": 7.5,
+      "verdict": "FAIL",
+      "gap": "Board C2 r15 (Sol 7.67 / Opus 7.5 / Muse 7.17) flat x3: darker cavity + ground breakup credited; UNANIMOUS ground: flat camouflage/lavender-puddle zones with blurry or posterized edges, no continuous shaded ruts; stones toy boxes; thatch courses regular -> r8_stage1.txt",
+      "shot": "progress/shots/lookdev-stage1/c2r15/final/views/screen-1.png"
     }
   ],
   "created": "2026-09-23T10:04:02.757Z",
-  "updated": "2026-10-24T01:57:34.052Z"
+  "updated": "2026-10-24T14:10:50.505Z"
 }

@@ -1,0 +1,22 @@
+{
+ "seat": "muse",
+ "item": "vfx-hitfx",
+ "round": 14,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 5,
+  "juice_feel": 5,
+  "fidelity_to_brief": 6,
+  "innovation": 6
+ },
+ "avg": 5.67,
+ "blind_result": "ours (C) below both A (SoR4) and B (TMNT); tiles A8 B9 C5",
+ "largest_gap": "Real-brawl game-camera hit has no force: the light_1 burst in brawl/contact_3_light_1.png is a ~15 px translucent smear on the blade/torso, near-identical to non-contact frames and invisible at 400x225, while the references fill a sixth to a third of the tile with opaque shards. Fixed = an opaque, larger, 2-frame-hold kernel plus shard shapes that read at full frame and at 400x225.",
+ "secondary_notes": [
+  "Light vs heavy collapse at distance: heavy HDR luma 2.72 vs light 1.96 but both read as the same tiny glint at 400x225.",
+  "3/5 chips fire on every contact but resolve as sub-pixel dots; splinters do not read as metal fragments.",
+  "Kick close_finisher burst is a few-pixel puff at 400x225 with no knockdown weight."
+ ]
+}

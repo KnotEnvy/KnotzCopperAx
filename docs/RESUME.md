@@ -1,4 +1,10 @@
-# Resume point (2026-10-24: Wave C2 round 13 DONE — owner playtest stop point)
+# Resume point (2026-10-24: Wave C2 round 14 RUNNING — 11 builders launched 13:20 UTC)
+
+Round 14 = every next brief below, launched after the owner's playtest ("looking better and better"). Owner change for this
+round: Fable 5.1 is replaced by GPT-6 Astra high (hero builders + Fable's critic seat). Task ids: c2_tasks.json → round14.
+Shared rules: docs/notes/c2-briefs/r14_common.txt.
+
+## Round 13 (previous stop point)
 
 Round 13 (the resume after the 23 Oct overload) is finished. Every builder landed, nine items were judged by the 3-seat
 board (none passed), every item has its next brief written, and the playtest gate passed: full 1P and 2P Chapter 1

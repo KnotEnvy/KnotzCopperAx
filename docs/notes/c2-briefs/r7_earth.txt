@@ -1,0 +1,35 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, high) on KnotzCopperAx. Item: magic-vfx (Brann's EARTH magic), iter 14.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes
+(docs/notes/magic-vfx.md "## Wave C2 r13") and the r13 board verdicts progress/qa/board-c2/magic-vfx-r13/seat-*.json + evidence
+(stage1-1p/hold.png, stage1-2p/hold.png, crops-2x-stage1-1p-hold.png, collapse-plus-100-200-300ms.png, fist/L4_impact.png,
+fist/sheet.png, boss/hold.png, blind/blind.png) first. Refs: docs/refs/c2/vfx/earth_basalt_fracture_closeup.png,
+earth_stone_pillars.png. Reference only.
+
+Board C2 r13 = 7.33 FAIL (Astra 7.5 / Muse 7.33 / Opus 7.0) — best yet (6.67 → 7.08 → 7.33); readability 8 and fidelity 8 from
+two seats; craft, lighting, appeal, innovation 7. Credited by all three: the recessed graded channels (dark rim → orange → hot
+core), the glowing fracture faces, the warm translucent collapse dust. Blind: below Absolum/Smite 2 in every seat (6-7 vs 8-9).
+Fixes, in order:
+  1. THE STONE SURFACE (Opus's and Astra's largest gap). Opus: hundreds of tiny jagged triangle facets with a cool blue-grey
+     specular read as crumpled tinfoil / shredded paper. Astra: broad smooth flat-shaded shards with thin plate crown tips.
+     Both are the same root cause — geometry noise instead of STRUCTURE + MATERIAL. Build each stacked chunk as a basalt
+     PRISM: 3-6 large, mostly flat faces with clear hexagonal/prismatic edges and a warm edge highlight (facet density ~5x
+     lower), chipped thickness on the edges and crowns (no paper-thin plates), and the fine fracture relief / roughness
+     variation in the baked normal + roughness maps, not in the silhouette. Dark warm-grey albedo; cut the blue sky
+     specular so the stone sits in the stage's warm key. Acceptance: at 1600x900 the unlit stone reads as stacked basalt
+     prisms without relying on the orange channels; the 2x crop shows big readable planes with fine surface grain.
+  2. CHANNEL SHAPE (Muse's largest gap): channels still run as uniform full-height stripes, crown to base, constant width.
+     Break each column's channel into 2-3 staggered segments of varying width that follow the chunk seams, with at least one
+     fork and one tapered termination per column, ending before crown and base.
+  3. COLLAPSE: at +100/+200 ms the fracture glow + bloom washes whole columns to flat pale peach/white (Opus, Muse) — clamp the
+     glow so column silhouettes and chunk edges survive; make the break read as stone splitting into chunks with directional
+     ejecta, not a fade-to-glow.
+  4. L4 FIST (all three seats' secondary): a lumpy molten mound with fused sausage/bead knuckles, no thumb, a flat slab palm
+     with stretched lava texture. Give it a readable titan fist: separated fingers + thumb, wrist/forearm rising out of the
+     ground for scale, stone (not lava-marbled) surfaces with magma only in the joints; frame the impact; fix the white
+     square confetti on the inset card. The fist clip must show the fist and its impact (r13's showed only the wind-up).
+  5. Boss hold: ground debris is uniform black dots and the gold starburst decals read as stickers — vary and integrate.
+Keep: L2 hold ≤ 7 ms ≈1650 Ti (r13 7.44 — bring it back under 7; the prism rebuild with fewer facets should help), 0 new
+programs, boss clearance, contact counts 4/8/16/24. Blender: ONE release build at the end via tools/blender-run.mjs.
+Evidence: 1P + 2P holds, 2x crown/face crops (bloom on/off), collapse +100/+200/+300 ms, L1-L4 peak sheet, an L4 fist clip that
+shows the impact + still, boss hold, r13-vs-r14 panel, clips + clipcheck, perfbench. progress: --item magic-vfx --status
+building --iter 14 → critic. Notes "## Wave C2 r14". Do not commit. Kill every process you started. End with the json block.

@@ -1,0 +1,22 @@
+{
+ "seat": "astra",
+ "item": "magic-vfx",
+ "round": 13,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7.5,
+  "readability": 8,
+  "juice_feel": 7.5,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.5,
+ "blind_result": "Ours is C: below A (Absolum) and B (Smite 2)",
+ "largest_gap": "The L2 basalt surfaces still read as smooth, flat-shaded polygon shards rather than fractured stone (tallest pillars in stage1-2p/hold.png, crops-2x-stage1-1p-hold.png): broad clean faces and thin plate-like crown tips dominate. Add chipped thickness, smaller fracture relief and restrained roughness variation to faces and crowns. Fixed: the unlit stone reads as broken basalt at 1600x900 without relying on orange channels to describe its structure.",
+ "secondary_notes": [
+  "Credit the recessed channels (dark edges, graded orange) and illuminated fracture faces through warm translucent dust.",
+  "L4 below hero-spell craft: broad slab palm with bead-like finger segments and diffuse orange streaks; inset enemy pale and flattened.",
+  "Stage 1 holds preserve fighter space; boss/hold.png substantially more crowded."
+ ]
+}

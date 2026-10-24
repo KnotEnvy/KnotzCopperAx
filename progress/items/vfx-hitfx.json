@@ -3,12 +3,13 @@
   "title": "VFX: hit feedback + effect library",
   "wave": "B",
   "status": "critic",
-  "iter": 13,
-  "score": 6.42,
+  "iter": 14,
+  "score": 6.5,
   "verdict": "FAIL",
-  "gap": "Board C2 r13 (Astra 6.75 / Opus 6.33 / Muse 6.0; 6.25 -> 6.42): directional wedges + heavy fan fragments credited; light flare overshoots ~250 px onto bystanders as a broad flat orange cutout; kick close_finisher has NO effect (0 chips); pale translucent victim flash on heavy; heavy vs light identical at 400x225; chips unreliable",
-  "note": "Resume verified: opposite Light/Heavy directions, metal fragments and 20 contact projections; S1/S5 7.47/10.15ms,0 new programs. Pack complete; CPU excess retained.",
+  "gap": "Board C2 r14 (Astra 6.92 / Opus 6.5 / Muse 5.67), from 6.42: no bystander spill + kick burst + heavy vs light credited; UNANIMOUS: light hit overcorrected - tiny smear on the blade, reads as a sword highlight, invisible at 400x225; heavy fades by 66 ms; chips sub-pixel -> r9_fire_hitfx.txt",
+  "note": "Bounded open Light streaks; Heavy payoff/kick5chips; warm texture-preserving fill.10clean captures; S1/S5 paired GPU unchanged,0new programs. Pack r14.",
   "shots": [
+    "progress/shots/vfx-hitfx/r14/light-fwd/contact-000ms.png",
     "progress/shots/vfx-hitfx/r13/light-native.png",
     "progress/shots/vfx-hitfx/r13/contacts-and-refs-400x225.png",
     "progress/shots/vfx-hitfx/r13/swing-direction-panel.png",
@@ -42,6 +43,7 @@
     "progress/shots/critic/vfx-hitfx-r1/weights/ko_b.png"
   ],
   "clips": [
+    "progress/shots/vfx-hitfx/r14/brawl/clip.mp4",
     "progress/shots/vfx-hitfx/r13/brawl/clip.mp4",
     "progress/shots/vfx-hitfx/r12/brawl-final2/clip.mp4",
     "progress/shots/vfx-hitfx/r11/brawl-final/clip.mp4",
@@ -52,8 +54,7 @@
     "progress/shots/vfx-hitfx/r7/four-enemy-clean/clip.mp4",
     "progress/shots/vfx-hitfx/r5/brawl-stage2/clip.mp4",
     "progress/shots/vfx-hitfx/r4/light-game-retry/clip.mp4",
-    "progress/shots/vfx-hitfx/r3/brawl1/clip.mp4",
-    "progress/shots/vfx-hitfx/r3/brawl2/clip.mp4"
+    "progress/shots/vfx-hitfx/r3/brawl1/clip.mp4"
   ],
   "history": [
     {
@@ -151,8 +152,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r13 (Astra 6.75 / Opus 6.33 / Muse 6.0; 6.25 -> 6.42): directional wedges + heavy fan fragments credited; light flare overshoots ~250 px onto bystanders as a broad flat orange cutout; kick close_finisher has NO effect (0 chips); pale translucent victim flash on heavy; heavy vs light identical at 400x225; chips unreliable",
       "shot": "progress/shots/vfx-hitfx/r13/light-native.png"
+    },
+    {
+      "t": "2026-10-24T14:12:30.727Z",
+      "iter": 14,
+      "score": 6.5,
+      "verdict": "FAIL",
+      "gap": "Board C2 r14 (Astra 6.92 / Opus 6.5 / Muse 5.67), from 6.42: no bystander spill + kick burst + heavy vs light credited; UNANIMOUS: light hit overcorrected - tiny smear on the blade, reads as a sword highlight, invisible at 400x225; heavy fades by 66 ms; chips sub-pixel -> r9_fire_hitfx.txt",
+      "shot": "progress/shots/vfx-hitfx/r14/light-fwd/contact-000ms.png"
     }
   ],
   "created": "2026-09-23T21:54:22.996Z",
-  "updated": "2026-10-24T02:07:25.347Z"
+  "updated": "2026-10-24T14:12:30.727Z"
 }

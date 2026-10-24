@@ -1,0 +1,44 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, high) on KnotzCopperAx. Items: vfx-hitfx iter 15 + shared-fire-library
+iter 9 (one builder, both items — they share the atlas and FirePool).
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes (vfx-hitfx.md
+"## Wave C2 r14", shared-fire-library.md "## Wave C2 r8") and the six board verdicts first:
+progress/qa/board-c2/vfx-hitfx-r14/seat-*.json (+ brawl/contact_3_light_1.png, sheets/contact-400x225-light-left-heavy-right.png,
+sheets/crops2x-light0-heavy0-victim33.png, sheets/directions-native-480x270.png, kick/kick-strip-400x225.png, blind/blind.png)
+and progress/qa/board-c2/shared-fire-library-r8/seat-*.json (+ fire-hit/strip-0-528ms-game-camera.png, fire-hit/crop2x-66-198-
+264-396ms.png, fireball/strip-0-495ms-impact.png, camp-still/still-with-2x-flames.png, roof/roof-still-with-2x-hole.png).
+Refs: docs/refs/c2/vfx/hit_impact_frames.png, hit_sparks.png, fire_library.png. Reference only.
+
+HIT FX — Board C2 r14 = 6.5 FAIL (Astra 6.92 / Opus 6.5 / Muse 5.67), from 6.42. Credited: no more bystander spill, the kick
+finisher burst exists, heavy now differs from light. Blind: ours 4-6 vs SoR4/TMNT 8-9 in every seat.
+  1. THE LIGHT HIT OVERCORRECTED (UNANIMOUS largest gap): in the real brawl (contact_3_light_1.png) it is a ~15-60 px gold
+     smear ON THE BLADE that reads as another sword highlight and vanishes at 400x225. Keep the hurtbox clamp, but make the
+     light contact a distinct event ON THE VICTIM'S TORSO: an opaque, asymmetric burst ~100-150 px at 1600x900 that extends
+     ACROSS the blade axis (not along it), a separated opening shape + fragment release, a hot kernel HELD 2 frames, and a
+     visible additive victim flash at 33 ms. Acceptance: at 400x225 a viewer finds every light contact in the brawl sheet
+     within 1 s; the burst stays inside the victim's hurt projection (no bystander covered); compare r14 vs r15 at 400x225.
+  2. HEAVY PAYOFF: the heavy fan nearly reaches a bystander's chest (clamp it to the victim's hurt bounds like the light) and
+     fades to nothing by 66 ms — hold a hot core / smear for 2-3 frames so the hit has a beat of force; thicker, more opaque
+     spikes that keep authority against warm scenery. The kick close_finisher burst must read at 400x225 (it is a few-px puff).
+  3. METAL CHIPS: the 3/5 chips resolve as sub-pixel dots — make them readable incandescent splinters (longer streaks, brighter
+     heads) at the game camera.
+
+FIRE — Board C2 r8 = 7.0 FAIL (Astra 7.17 / Muse 6.8 / Opus 6.5), from 6.5. Credited: fireball flames ride the knocked-back
+body, taller campfire with a steady smoke column.
+  4. CONNECTED COMBUSTION (Astra's largest gap; Muse's): hit and fireball flames are separate soft "stickers" — rounded white
+     cores in a row at the hips with isolated tongues. Author one connected, irregular burning mass whose cores merge near the
+     body and whose tips split and dissolve; every tongue changes silhouette each 33 ms step; the last flames dwindle to
+     embers ON THE BODY instead of popping to grey smoke at ~200 ms. Fireball/hit smoke must advect with the body, not linger
+     at the impact point. Acceptance: both impact strips read as evolving fire wrapped around the victim.
+  5. FIRE-HIT EVIDENCE: the r8 fire-hit scenario had no knockback, so attachment could not be judged; one tongue hung in air
+     ~45 px off the torso at 165-231 ms — fix that and make the scenario include a knockback.
+  6. ROOF FIRES (Opus's largest gap; Muse's): still thin flat streaks on the thatch with a faint smudge of smoke. Each burning
+     hole: a fire mass at least as tall as the hole is wide rising off the roof, lit thatch rims, and a grey smoke column
+     above every burning roof drifting past the roofline into the sky band, visible at the game camera without an inset.
+     (Coordinate with Stages on _coord-C2.md — Astra rebuilds the stage-1 ground/thatch this round.)
+  7. CAMPFIRE close-up: waxy smooth gradients — inner tongue texture and lick-cycle variation; near-white core at the base.
+
+Perf: S5 boss is 12.07 ms ≈1650 Ti (over the 12 ms budget; not caused by VFX per your A/B) — do not add cost there; S1/S5 combat
+must not rise; 0 new programs. Evidence per item as in r14/r8 (both swing directions, 400x225, kick strip, brawl clip ≥ 40
+frames, fire strips stepped at 33 ms WITH knockback, fireball strip, campfire still + clip, roof still), clips + clipcheck,
+perf A/B. progress: both items --status building (vfx-hitfx --iter 15, shared-fire-library --iter 9) → critic. Notes
+"## Wave C2 r15" / "## Wave C2 r9". Do not commit. Kill every process you started. End with the json block (both items).

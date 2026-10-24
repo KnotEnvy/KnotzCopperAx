@@ -512,3 +512,17 @@ Same CLIs, same lock files; tested in /tmp rigs first (details + numbers: docs/n
 - **`tools/scenarios/playthrough.mjs`** (chapter1-integration's harness, small additive fix): a pause it did not ask for is
   resumed (the game pauses on a context loss when the manual clock is off = the realtime perf sample), a lost context is waited
   for (≤ 60 s) and the perf sample retried once; `playthrough.json` gains `gpuLosses`, `unrequestedPauses`.
+
+- 2026-10-24 C2 r14 — Magic & VFX (hitfx14/fire8): `src/render/characterLook.js` contactFill's heavy-only white rim amplitude reduced 2.5 → .24 (two uniform assignments, no shader/program changes), removing the pale whole-body contact read. Existing local warm fill now receives lower strengths from hit_spark. Camp consumer `src/levels/stages/bonus/campfire.js` enlarged existing pooled flames above the pot, raised thermal core and smoke; geometry/anchors untouched. Earth branches unchanged.
+
+## 2026-10-24 — Heroes & Animation / hero-weapons C2 r7
+- characterLook.js: additive per-material kWeaponGlint and local-position varying; a finite, bounded white reflection follows weapon orientation after the body shoulder. Default strength zero for every other actor. Preserve VFX contact fills and Seraphine hair-rim multiplier. Shared cache suffix kcaChar8.
+- anim/retarget.js: opt the four hero weapons into the finite reflection; wglint=0 A/B. Dusk neutral hue lock/floor adjusted for its lighter grey-violet bake. No anchor, clip, move or collision changes.
+- weaponEnv.js: keep select weapon IBL at .45 to preserve recesses while the shared finite reflection supplies the moving peak; no select3d.js edits.
+
+## 2026-10-24 — Combat, AI & Bosses / bosses C2 r14
+- render/Renderer.js `_onContextRestored` (Performance-owned; additive, perf-1650 r13 follow-up): waits a random 1.5–6 s before the post-restore relink so pages that lost the GPU in the same Windows reset do not all relink ~100 programs at once (hypothesised trigger of reset clusters). Bails out if the context is lost again while waiting. `&ctxstagger=0` = old immediate relink. No change on a healthy context.
+
+## 2026-10-24 — hero-weapons C2 r7 verification unblock (Earth notified)
+- src/magic/CutIn.js: one null guard after the new Earth `this.update(0)` call. update may call hide() when the target is unavailable, leaving active=null; unconditionally assigning active.snapshot then threw during the real S5 top-tier cast. Set snapshot only if active remains. No rendering/target-selection change. First bad capture retained at hero-weapons/c2r7/perf-s5-fixed; clean retry required.
+- Final weapon-only settings: Grudgebrand material colour1.35 preserves the dark fuller while raising its unflashed whole-blade p90 to.616. Select-only finite reflection aimed down the raised Grudgebrand/Dawn stand poses (length fraction .50/.72; Grudgebrand reflection strength1.8); Copper Ax select body scale.65 retains darker cheeks under the hand light. No select3d/hero pose edits. Shared CutIn change above remains ONLY the null guard, not the Earth team's other changes.

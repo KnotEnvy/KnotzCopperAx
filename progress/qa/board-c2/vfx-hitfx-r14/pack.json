@@ -1,0 +1,83 @@
+{
+  "item": "vfx-hitfx",
+  "round": 14,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r14/blind/blind.png",
+      "what": "Blind pair, three tiles in neutral letters: one game-camera tile and two shipped-game references (SoR4 crowd brawl, TMNT hit impact). Tile order is random."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r14/brawl/contact_3_light_1.png",
+      "what": "Stage 2 real brawl (URL /?mode=stage&stage=2&p1=brann&seed=1&drs=0, warm 8000, tools/scenarios/vfx_r5_brawl.mjs), 1P Brann light_1 contact at 0 ms, game camera, 1600x900, HUD visible, four live enemies with four brains, real virtual-device input, tick 489."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r14/sheets/directions-native-480x270.png",
+      "what": "Contact sequences at native pixels, 480x270 crops centred on each contact's 0 ms flash point, 0/33/66/99/132 ms from contact (columns). Rows: light forward, light reverse, heavy forward, heavy reverse (tools/scenarios/vfx_r7_contact.mjs, stage 2, real input, four marauders, game camera; reverse rows via R7_REVERSE, heavy rows via R6_MOVE=heavy)."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r14/sheets/contact-400x225-light-left-heavy-right.png",
+      "what": "Downscale to 400x225 of one forward light contact frame (left, 0 ms) and one forward heavy contact frame (right, 0 ms), full 1600x900 game-camera frames, same scenario as the contact sequences."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r14/sheets/crops2x-light0-heavy0-victim33.png",
+      "what": "Nearest-neighbour 2x crops (320x180 source to 640x360): forward light contact 0 ms (left), forward heavy contact 0 ms (centre), and the light-contact victim body 33 ms after contact (right). Game camera, native pixels."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r14/sheets/light-flare-lights-off-vs-on.png",
+      "what": "Forward light contact at 0 ms, full game-camera frame downscaled to 800x450 each: vfx point lights off (left) and on (right). Same scenario and frame as the contact sequence."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r14/kick/kick-strip-400x225.png",
+      "what": "Thieves' Night (stage bonus) Brann kick on a thief, five frames 0/33/66/99/132 ms from the close_finisher contact, 400x225 per tile, game camera, HUD visible (tools/scenarios/vfx_r7_kick.mjs)."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r14/brawl/sheet.png",
+      "what": "Contact sheet of the 60-frame stage 2 real brawl clip (same run as clip.mp4), game camera, HUD visible, 1600x900 frames downscaled to tiles."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r14/brawl/clip.mp4",
+      "clipcheck": "freeze 0 · spike 5 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "real brawl contacts",
+      "path": "progress/qa/board-c2/vfx-hitfx-r14/brawl/contacts.json",
+      "headline": "Stage 2 real-input brawl, 60 frames: Brann light_1 at tick 489, light_2 at 502, light_3 (heavy knockdown) at 518, jab and swing later, all unblocked with 4 live enemies and 4 brains. Metal chips recorded per hit."
+    },
+    {
+      "name": "flash placement in victim hurt projection",
+      "path": "progress/qa/board-c2/vfx-hitfx-r14/brawl/flash-placement.json",
+      "headline": "Brawl contact probes for light_1, light_2 and light_3, screenDistancePx 0 for all (flash inside victim projection)."
+    },
+    {
+      "name": "light forward contact core probe",
+      "path": "progress/qa/board-c2/vfx-hitfx-r14/contact-light-fwd/core-probe.json",
+      "headline": "Stage 2 light_1 forward contact, one contact probe at distance 0; linear HDR sample at the flash point 0/33/66/99/132 ms; 3 metal chips at contact."
+    },
+    {
+      "name": "light reverse contact core probe",
+      "path": "progress/qa/board-c2/vfx-hitfx-r14/contact-light-rev/core-probe.json",
+      "headline": "Stage 2 light_1 reverse-direction contact, one contact probe at distance 0; HDR samples 0/33/66/99/132 ms; 3 metal chips at contact."
+    },
+    {
+      "name": "heavy forward contact core probe",
+      "path": "progress/qa/board-c2/vfx-hitfx-r14/contact-heavy-fwd/core-probe.json",
+      "headline": "Stage 2 heavy forward contact (knockdown tagged), one contact probe at distance 0; HDR samples 0/33/66/99/132 ms; 5 metal chips at contact."
+    },
+    {
+      "name": "heavy reverse contact core probe",
+      "path": "progress/qa/board-c2/vfx-hitfx-r14/contact-heavy-rev/core-probe.json",
+      "headline": "Stage 2 heavy reverse-direction contact (knockdown tagged), one contact probe at distance 0; HDR samples 0/33/66/99/132 ms; 5 metal chips at contact."
+    },
+    {
+      "name": "thieves kick finisher hits",
+      "path": "progress/qa/board-c2/vfx-hitfx-r14/kick/kick.json",
+      "headline": "Thieves' Night kick chain on one thief: light_1, light_2, pommel_1, pommel_2, close_finisher, with chip counts per hit recorded."
+    }
+  ],
+  "errors": [],
+  "key": "blind/key.json"
+}

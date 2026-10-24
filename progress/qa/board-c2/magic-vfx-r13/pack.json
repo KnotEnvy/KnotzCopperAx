@@ -1,0 +1,71 @@
+{
+  "item": "magic-vfx",
+  "round": 13,
+  "images": [
+    {
+      "path": "stage1-1p/hold.png",
+      "what": "Stage 1, Brann 1P, L2 Stone Pillars cast at full eruption hold (peak score tick 308), game camera, 1600x900"
+    },
+    {
+      "path": "stage1-2p/hold.png",
+      "what": "Stage 1, Brann and Seraphine 2P, L2 Stone Pillars cast at full eruption hold, game camera, 1600x900"
+    },
+    {
+      "path": "boss/hold.png",
+      "what": "Stage 2 screen 3 boss fight (Brann and Seraphine 2P), L2 Stone Pillars cast at full eruption hold, game camera, 1600x900"
+    },
+    {
+      "path": "tiers/L1-L4_peak_2x2.png",
+      "what": "Stage 1 game-camera peak frames for L1 spikes, L2 pillars, L3 boulders and L4 fist casts, one frame each, 2x2 layout (L4 from the lethal-release run)"
+    },
+    {
+      "path": "crops-2x-stage1-1p-hold.png",
+      "what": "2x nearest crops from stage1-1p/hold.png: a column top (basalt crown), a column face with magma cracks, and the base debris and dust"
+    },
+    {
+      "path": "collapse-plus-100-200-300ms.png",
+      "what": "Stage 1 1P L2 cast, collapse offsets +100, +200 and +300 ms, game camera, three 800x450 tiles from the 1P capture"
+    },
+    {
+      "path": "fist/L4_impact.png",
+      "what": "Stage 1 1P L4 fist cast at first impact frame, game camera with impact inset card, 1600x900"
+    },
+    {
+      "path": "blind/blind.png",
+      "what": "Blind comparison triptych: three tiles labelled A, B, C, HUD cropped, game-camera earth cast frame and two shipped-game references"
+    }
+  ],
+  "clips": [
+    {
+      "path": "stage1-1p/clip.mp4",
+      "clipcheck": "freeze 0 · spike 4 · flash 0 · blank 0"
+    },
+    {
+      "path": "stage1-2p/clip.mp4",
+      "clipcheck": "freeze 0 · spike 2 · flash 0 · blank 0"
+    },
+    {
+      "path": "boss/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "fist/clip.mp4",
+      "clipcheck": "freeze 0 · spike 14 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "earth strike probe (stage 1 1P)",
+      "path": "stage1-1p/strike-probe.json",
+      "headline": "column contact/strike/launch check pass: true"
+    },
+    {
+      "name": "earth tier sweep (L1-L4)",
+      "path": "tiers/all-tiers.json",
+      "headline": "pass true for L1-L4; triangles per tier 1,079,020 / 1,127,948 / 1,168,134 / 1,237,816; opaque-stone GPU check pass true (tiers/opaque-gpu.json)"
+    }
+  ],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "Captures are fresh this round, 1600x900, all on the ANGLE D3D12 NVIDIA GeForce RTX 5070 renderer. report.json for stage1-1p, stage1-2p, boss, tiers and fist: 0 pageErrors, 0 consoleErrors, 0 warnings. Stage 1 1P and 2P: 60 frames at 33 ms from cast start with a 330 ms pre-roll, clip.mp4 and sheet.png; stills are the full-eruption hold frames. Boss: 48 frames at 66 ms, stage 2 screen 3, the hold still shows the boss framing; earth.json reports magic occlusion 0 and all five columns fully opaque at the hold. Collapse triplet and crumble offsets come from the 1P capture (EARTH_DETAIL shots). Tier sheet: earth_tiers scenario, one peak frame per tier; L4 is the lethal-release fist test frame. Fist clip: earth_fist scenario at 33 ms for 150 frames. Clipcheck: stage1-1p spikes fall at frames 15-22 (eruption and launch window); stage1-2p spikes at frames 17 and 38; fist spikes cluster at the impact and card return; boss has none. None of the spikes was judged. Crops are 2x nearest from stage1-1p/hold.png; the column-face crop was moved off the hero sword. The 0.5x thumbnail of the 1P hold is not included because the 8-image cap is reached. Blind check: the 'ours' tile is the game-camera earth cast frame with the top 215 px (HUD) removed; raw-pixel MD5 and mean absolute difference of that region were compared against every native 1600x900 still and frame in the pack: 0 exact matches, closest native frame at mean |diff| 9.2/255 (same scene, different timing). Sheets and the tier sheet are downscaled, so exact hashing does not apply to them; they were not visually matched to the blind tile. Reference images in the blind triptych are shipped-game references only."
+}

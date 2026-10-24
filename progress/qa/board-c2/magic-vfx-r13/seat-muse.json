@@ -1,0 +1,22 @@
+{
+ "seat": "muse",
+ "item": "magic-vfx",
+ "round": 13,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.33,
+ "blind_result": "ours (C) below both references (A Absolum beam, B Smite2 lightning)",
+ "largest_gap": "Magma channels still run as continuous uniform full-height vertical stripes at game camera: near-constant width, crown-to-base unbroken, no taper, fork or termination, so they read as painted neon seams rather than cracks in stone (stage1-1p/hold.png). Fixed = break each channel into 2-3 staggered segments of varying width with at least one fork and one tapered termination per column, ending before crown and base.",
+ "secondary_notes": [
+  "L4 fist reads as a fused molten-boulder pile: finger blobs merged, no thumb, palm a flat slab with stretched lava texture, blocky white square confetti on the inset card (fist/L4_impact.png).",
+  "Collapse flash blows out to white-yellow bloom that erases column silhouettes at +100-200 ms; dust arrives as uniform puffs with no directional ejecta.",
+  "L2 hold 7.44 ms vs the 7 ms item target."
+ ]
+}

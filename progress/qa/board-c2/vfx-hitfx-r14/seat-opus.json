@@ -1,0 +1,22 @@
+{
+ "seat": "opus",
+ "item": "vfx-hitfx",
+ "round": 14,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.5,
+ "blind_result": "Ours is C, below A (SoR4) and B (TMNT); tiles A9 B9 C4",
+ "largest_gap": "The light hit is now too small and sits on the blade instead of the victim: brawl/contact_3_light_1.png light_1 shows only a ~60 px gold smear along the sword tip; at 400x225 the light contact is effectively invisible; the victim at 33 ms shows no readable additive flash. Last round's overshoot fix went too far. Fixed: at 0-33 ms the light contact draws a shaped, high-contrast flash on the victim's torso (about 100-150 px at 1600x900, still inside the hurtbox projection), plus a visible additive victim flash at 33 ms, so the contact reads within 1 s at 400x225.",
+ "secondary_notes": [
+  "Credited: kick close_finisher now has a heavy burst with directional chips; the light hit no longer spills onto bystanders; heavy reads differently from light at 400x225.",
+  "Heavy forward at 0 ms: the fan's right-side spikes reach almost to a bystander's chest - clamp fan length to the victim's hurt bounds.",
+  "Both heavy rows fade to almost nothing by 66 ms; the payoff needs a longer-lasting hot core or smear for 2-3 frames."
+ ]
+}
