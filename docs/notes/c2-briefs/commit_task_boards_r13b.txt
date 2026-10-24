@@ -1,0 +1,11 @@
+Commit task (follow /home/knotz2/code/KnotzCopperAx/docs/notes/c2-briefs/committer.md exactly — the message file's trailer is used UNMODIFIED).
+Message file: docs/notes/c2-briefs/commit_c2_boards_r13b.txt
+INCLUDE (git add -A -- these paths only):
+  progress/qa/board-c2/vfx-hitfx-r13
+  progress/qa/board-c2/shared-fire-library-r7
+  progress/items/vfx-hitfx.json
+  progress/items/shared-fire-library.json
+  docs/notes/board-c2-extras
+  docs/notes/c2-briefs
+  docs/notes/c2_tasks.json
+EXCLUDE: everything else (about 9 builders are live). The .gitignore limits board dirs to board.json / seat-*.json / pack.json.

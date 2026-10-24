@@ -20,9 +20,7 @@
   "c2-r13-ai": "Opus high enemies-ai i12 final batch + gate",
   "c2-r13-seraphine": "Fable high hero-seraphine i10 release",
   "c2-r13-weapons": "Fable high hero-weapons i6 release + evidence",
-  "c2-r13-ui": "Sonnet high ui-flow i13",
-  "c2-pack-vfx-hitfx-r13": "Haiku medium pack",
-  "c2-pack-shared-fire-library-r7": "Haiku medium pack"
+  "c2-r13-ui": "Sonnet high ui-flow i13"
  },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
@@ -170,7 +168,12 @@
   "c2-pack-magic-vfx-r12-v2": "pack ok (8 img, 2 clips; partial attempt moved to progress/tmp/pack-magic-vfx-r12-partial; blind md5 checked; 1P clip 7 spikes in eruption window)",
   "board-magic-vfx-r12": "7.08 FAIL (muse 7.17 / astra 7.0 / opus 6.83), best yet from 6.67: stacked chunks + full-height channels credited; channels uniform neon (no recess/falloff), flat faces + plate crowns, collapse unlit + opaque dark smoke, L4 cube pile -> next brief docs/notes/c2-briefs/r6_earth.txt (after the playtest)",
   "c2-pack-lookdev-stage1-r14": "pack ok (8 img, 1 clip clean); blind = different frame of screen 3 (no exact match, MAD 9.2/255 vs screen-3.png) — acceptable for env items",
-  "board-lookdev-stage1-r14": "7.5 FAIL (opus 7.58 / sol 7.58 / muse 7.17), flat: cavity geometry + hut variety credited; ground flat wash over half the frame (opus+muse largest), cavity backing same pink as exterior (sol largest), porthole holes, regular courses, cold stones -> next brief docs/notes/c2-briefs/r7_stage1.txt (after the playtest)"
+  "board-lookdev-stage1-r14": "7.5 FAIL (opus 7.58 / sol 7.58 / muse 7.17), flat: cavity geometry + hut variety credited; ground flat wash over half the frame (opus+muse largest), cavity backing same pink as exterior (sol largest), porthole holes, regular courses, cold stones -> next brief docs/notes/c2-briefs/r7_stage1.txt (after the playtest)",
+  "c2-pack-shared-fire-library-r7": "pack ok (8 img, 3 clips; fire hit spike1, fireball spike2; fire hit on showcase vfx URL; blind md5 vs 72 images 0 matches)",
+  "c2-commit-boards-r13a": "COMMITTED 26c1bc0 (27 files) earth r12 + stage1 r14 boards, hitfx/fire handoff notes, next briefs",
+  "board-shared-fire-library-r7": "6.5 FAIL (astra 6.92 / opus 6.5 / muse 6.5), down: unanimous = fire hit/fireball are identical frozen flame stamps fixed in world space (float after knockback), no evolution; roof tufts no smoke; campfire hidden behind tripod -> combined Sol brief with hitfx r13 board",
+  "c2-pack-vfx-hitfx-r13": "pack ok (6 img, 1 clip spike 9 on contacts; blind from separate seed-2 brawl, no pixel match vs 105 images)",
+  "board-vfx-hitfx-r13": "6.42 FAIL (astra 6.75 / opus 6.33 / muse 6.0), up from 6.25: directional wedge + heavy fan credited; light flare overshoots onto bystanders (flat orange cutout), kick finisher no effect, ghost-white victim flash, heavy≈light at 400x225 -> next brief docs/notes/c2-briefs/r8_fire_hitfx.txt (with fire r7 gaps)"
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached)",
@@ -229,6 +232,7 @@
  },
  "next_briefs": {
   "magic-vfx": "docs/notes/c2-briefs/r6_earth.txt (Sol high, iter 13) — launch after the owner playtest",
-  "lookdev-stage1": "docs/notes/c2-briefs/r7_stage1.txt (Astra high, iter 15) — launch after the owner playtest"
+  "lookdev-stage1": "docs/notes/c2-briefs/r7_stage1.txt (Astra high, iter 15) — launch after the owner playtest",
+  "vfx-hitfx + shared-fire-library": "docs/notes/c2-briefs/r8_fire_hitfx.txt (Sol high, hitfx i14 + fire i8) — launch after the owner playtest"
  }
 }

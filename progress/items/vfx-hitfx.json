@@ -4,9 +4,9 @@
   "wave": "B",
   "status": "critic",
   "iter": 13,
-  "score": 6.25,
+  "score": 6.42,
   "verdict": "FAIL",
-  "gap": "Board C2 r12 (Astra 6.92 / Opus 6.17 / Muse 5.8; 6.17 -> 6.25): HDR core fixed (probe 9.84 luma) credited. All hit types = one flat radial orange 8-point star card differing only in scale; no swing-aligned wedge/shards/streaks; debris chips 0 (r11 fragments gone); contact light lights floor pool not torso; heavy ring = selection ellipse + dark disc at 66 ms; magic_fire too small to judge",
+  "gap": "Board C2 r13 (Astra 6.75 / Opus 6.33 / Muse 6.0; 6.25 -> 6.42): directional wedges + heavy fan fragments credited; light flare overshoots ~250 px onto bystanders as a broad flat orange cutout; kick close_finisher has NO effect (0 chips); pale translucent victim flash on heavy; heavy vs light identical at 400x225; chips unreliable",
   "note": "Resume verified: opposite Light/Heavy directions, metal fragments and 20 contact projections; S1/S5 7.47/10.15ms,0 new programs. Pack complete; CPU excess retained.",
   "shots": [
     "progress/shots/vfx-hitfx/r13/light-native.png",
@@ -143,8 +143,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r12 (Astra 6.92 / Opus 6.17 / Muse 5.8; 6.17 -> 6.25): HDR core fixed (probe 9.84 luma) credited. All hit types = one flat radial orange 8-point star card differing only in scale; no swing-aligned wedge/shards/streaks; debris chips 0 (r11 fragments gone); contact light lights floor pool not torso; heavy ring = selection ellipse + dark disc at 66 ms; magic_fire too small to judge",
       "shot": "progress/shots/vfx-hitfx/r12/light-brawl-native.png"
+    },
+    {
+      "t": "2026-10-24T02:07:25.347Z",
+      "iter": 13,
+      "score": 6.42,
+      "verdict": "FAIL",
+      "gap": "Board C2 r13 (Astra 6.75 / Opus 6.33 / Muse 6.0; 6.25 -> 6.42): directional wedges + heavy fan fragments credited; light flare overshoots ~250 px onto bystanders as a broad flat orange cutout; kick close_finisher has NO effect (0 chips); pale translucent victim flash on heavy; heavy vs light identical at 400x225; chips unreliable",
+      "shot": "progress/shots/vfx-hitfx/r13/light-native.png"
     }
   ],
   "created": "2026-09-23T21:54:22.996Z",
-  "updated": "2026-10-24T01:38:54.599Z"
+  "updated": "2026-10-24T02:07:25.347Z"
 }

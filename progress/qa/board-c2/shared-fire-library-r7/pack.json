@@ -1,0 +1,56 @@
+{
+  "item": "shared-fire-library",
+  "round": 7,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r7/fire-hit/strip-0-495ms-game-camera.png",
+      "what": "Magic-fire hit sequence, 16 frames from contact at 0 ms to 495 ms in 33 ms steps, game camera, cropped to the contact region (showcase vfx hit_spark, builder scenario vfx_r7_fire)"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r7/fire-hit/crop2x-264ms.png",
+      "what": "Nearest-neighbour 2x crop of the magic-fire contact region at 264 ms, from the same capture"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r7/fireball/strip-impact.png",
+      "what": "Cinderwyrm mounted fireball impact on a marauder, 16 frames from the real contact tick (beast_fireball tick 67) at 0 to 495 ms in 33 ms steps, cropped to the impact region"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r7/camp-still/shot.png",
+      "what": "Thieves' Night bonus camp, 1P, game-camera still at 8,000 ms warm time"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r7/camp-still/crop2x-flames.png",
+      "what": "Nearest-neighbour 2x crop of the campfire flames and fuel roots from the 8,000 ms still"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r7/camp-clip/sheet.png",
+      "what": "Thieves' Night bonus camp fire loop, 60 frames at 33 ms steps, contact sheet"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r7/roof/roof-still-with-2x-hole.png",
+      "what": "Stage 1 (Ashen Wilds) roof fires at the game camera (builder scenario vfx_r7_roof, default warm time), with a 2x nearest-neighbour crop of one burning roof hole inset bottom-left"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r7/blind/blind.png",
+      "what": "Blind comparison: three tiles labelled A-C in random order; one is a HUD-cropped game-camera frame from this game, two are shipped-game references"
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r7/camp-clip/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r7/fire-hit/clip.mp4",
+      "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r7/fireball/clip.mp4",
+      "clipcheck": "freeze 0 · spike 2 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "All five capture reports read: GPU ANGLE D3D12 NVIDIA GeForce RTX 5070 on every capture; zero page errors, zero console errors, zero warnings. Captures are fresh this round; no builder images used. Fire hit: the builder's vfx_r7_fire scenario on the showcase vfx hit_spark URL at the game camera, not a stage-1 level; the library-off comparison frames it also writes are excluded from the pack. Clipchecks: camp 60 frames freeze 0 spike 0 flash 0 blank 0; fire hit 17 frames spike 1 at 0.1 s (frame 3, change 5.68x median), other counts 0; fireball 16 frames spike 2 at 0.03 s and 0.07 s (5.09x and 5.21x median), other counts 0. The fireball spikes sit at the initial contact frames and were not inspected in detail by the runner. Roof image is the builder-scenario still at the default warm time with the 2x hole crop composited into its bottom-left corner. Blind check: the blind 'ours' tile comes from a separate campfire capture (different warm time) kept outside the pack directory; its HUD band was cropped before blindpair. Its 1600x780 region was compared by raw-pixel md5 against all 8 pack images and against the matching region of all 64 full-frame 1600x900 source captures in the pack: no match (0 hits). The 'ours' tile is not in any pack image. No probes were named by the brief, so none were run beyond the builder's own scenario logs."
+}

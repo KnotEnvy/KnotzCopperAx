@@ -1,0 +1,12 @@
+C2: boards for hit fx r13 (6.42, up from 6.25) and fire library r7 (6.5); combined Sol r8 brief
+
+- hit fx r13: 6.42 FAIL (astra 6.75 / opus 6.33 / muse 6.0). Directional light wedges in both swing directions and the
+  heavy fan's fragments are credited. Gaps: the light flare overshoots onto bystanders as a broad flat orange cutout; the
+  kick close_finisher has no effect (0 chips); a pale translucent victim flash on heavy; heavy and light look alike at
+  400x225.
+- fire library r7: 6.5 FAIL (astra 6.92 / opus 6.5 / muse 6.5). The visible fire hit and the fireball soot are credited.
+  Unanimous gap: fire-hit and fireball flames are identical frozen stamps fixed in world space (they float after
+  knockback); roof fire is thin tufts with no smoke column; the campfire hides behind the tripod.
+- Next: docs/notes/c2-briefs/r8_fire_hitfx.txt (one Sol builder, both items), after the owner's playtest.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

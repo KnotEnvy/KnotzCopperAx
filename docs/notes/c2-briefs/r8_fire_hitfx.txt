@@ -1,0 +1,48 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, high) on KnotzCopperAx. Items: vfx-hitfx iter 14 + shared-fire-library
+iter 8 (one builder, both items — they share the atlas and FirePool).
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes (vfx-hitfx.md
+and shared-fire-library.md, "Wave C2 r7") and the six board verdicts first:
+progress/qa/board-c2/vfx-hitfx-r13/seat-*.json (+ brawl/contact_3_light_1.png, sheets/*.png, kick/kick-strip-400x225.png,
+kick/kick.json, brawl/contacts.json) and progress/qa/board-c2/shared-fire-library-r7/seat-*.json (+ fire-hit/strip-0-495ms-
+game-camera.png, fire-hit/crop2x-264ms.png, fireball/strip-impact.png, camp-still/shot.png, roof/roof-still-with-2x-hole.png).
+Refs: docs/refs/c2/vfx/hit_impact_frames.png, hit_sparks.png, fire_library.png. Reference only.
+
+HIT FX — board C2 r13 = 6.42 FAIL (Astra 6.75 / Opus 6.33 / Muse 6.0), up from 6.25. Credited: directional light wedges in
+both swing directions, an asymmetric heavy fan with fragments at 66-99 ms, contact light now reaches the victim and weapon
+arm; "radial star only" no longer applies. Fixes, in order:
+  1. LIGHT WEDGE SIZE + STRUCTURE (Opus's and Astra's largest gap): the light flare runs ~250 px past the victim onto the
+     enemy behind (a beam, not a blade biting a body) and reads as a broad flat orange cutout spanning neighbours. Clamp it
+     to about the victim's hurt-box width + 30 % on the exit side; put the brightest mass on the victim's torso silhouette;
+     narrow the solid orange and break the trailing part into separated tapered streaks with negative space and internal
+     streak structure (no smooth banded fill with hard alpha edges); at 66 ms it reads as dispersing fragments.
+     Acceptance: at 400x225 the hit victim is the brightest-edged body and no bystander is overlapped by flare at 0/33 ms.
+  2. FINISHER (Muse's largest gap): Brann's kick close_finisher on the thief has no hit effect (kick.json chips 0, nothing in
+     the 0-132 ms strip). Every finisher / chain payoff hit gets the biggest contact in the chain (heavy-class sequence +
+     ≥ 3 chips); also chip emission must be reliable on every connecting hit (brawl light_3 knockdown emitted 0).
+     Acceptance: kick.json chips > 0 and a visible 0 ms burst; contacts.json shows chips on every contact.
+  3. VICTIM FLASH: at 0 ms on heavy the victim turns pale, near-translucent white (reads as a ghost/LOD pop), and the light
+     fill flattens skin into flat peach. Use a short warm additive rim/fill that keeps albedo, shading and silhouette.
+  4. HEAVY vs LIGHT at game distance: at 400x225 they are two near-identical small orange stars; give heavy more mass and an
+     earlier fragment breakup (already at 0-33 ms, not only from 66 ms).
+
+FIRE LIBRARY — board C2 r7 = 6.5 FAIL (Astra 6.92 / Opus 6.5 / Muse 6.5), down from 6.92. Credited: the fire hit is now
+clearly visible with soot after it; the fireball soot column; campfire fuel anchoring and an irregular smoke plume.
+UNANIMOUS largest gap — fix first:
+  5. FROZEN STAMPS: the fire hit and the fireball impact are 2-4 identical flame-tongue cards side by side that keep the
+     same silhouette for ~300 ms and stay fixed in world space while the target moves (fireball frames 5-11: three tongues
+     hanging in mid-air after the marauder is knocked away; fire-hit frame 7: the sword passes through them). Each tongue a
+     different shape, size and flipbook phase (mirroring allowed); silhouettes visibly change every 33 ms (lick, merge,
+     shrink); flames ride the hit body (follow its hurt centre / bone) or drop to the ground as a rooted burn patch; a
+     staggered burn-down instead of an abrupt shrink to a translucent red blob. Acceptance: stepping the strips, no two
+     tongues share an outline and no flame floats in the air after knockback.
+  6. ROOF: still thin isolated tufts along the hole edges ("a scorched roof with candles"), no smoke column reading against
+     the dusk sky — fuller flame mass at the burning holes and smoke columns with enough value contrast to read at the game
+     camera. (Stage geometry and anchors are the Stages team's; use your rooted API — coordinate on _coord-C2.md.)
+  7. CAMPFIRE: at the game camera the flame mass is small and mostly hidden behind the tripod and pot; make it a bold focal
+     shape that rises clear of the pot, with a full core-to-tip ramp (near-white core, not orange-capped).
+
+Perf: S5 combat rose to 10.15 ms ≈1650 Ti (r6 9.29) — bring it back to ≤ 9.3 or show with an A/B that the rise is not
+yours; 0 new programs. Evidence per item as in your r7 (both swing directions, 400x225, kick strip, fire strips stepped at
+33 ms, fireball strip, campfire still + clip, roof still), clips + clipcheck, perfbench S1/S5.
+progress: both items --status building (vfx-hitfx --iter 14, shared-fire-library --iter 8) → critic. Notes "## Wave C2 r8" /
+"## Wave C2 r14". Do not commit. Kill every process you started. End with the json block (both items).
