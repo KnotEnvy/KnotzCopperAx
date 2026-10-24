@@ -2,13 +2,14 @@
   "id": "bosses",
   "title": "Bosses: Brute Brothers → Morvane Deathcoil",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 13,
   "score": 7.17,
   "verdict": "FAIL",
   "gap": "Board C2 r12 (Sol 7.42 / Fable 7.17 / Muse 6.67; 6.75 -> 7.17): Cinderwyrm rebuild, tower shield, Morvane reveal credited. Varkhul reads as a slim elite knight (~1.3x Gorrim, flat disc helm, slab cape, flail behind body) - ref varkhul.png not followed; s4 name card only 8 ticks + reveal pop; Morvane witchfire small glint; captain no entrance beat; s3 eagle head dwarfs the Wyrm Rider; cape hems straight-cut; s1 lower-third covers 27-30% of the boss",
-  "note": "Morvane reveal rebuilt (frames him + both heroes, 3/4 turn, claw+axe before the card, no 5.4 m punch snap), lower-third boss card, witchfire on the fire library, cape folds, Brutes staggered, Varkhul/Morvane proportions, Captain tower shield + shield guard",
+  "note": "r13: s4 card 8→111 full ticks + shaded reveal (0 spike/flash), s1 card cover 27%→0.7%, captains' shield-plant entrance, shaped witchfire, s3 true-height framing + eagle duck, Varkhul release fitted (ball forward, ~2.2x Gorrim); fights all complete, perf A/B ≤1.02",
   "shots": [
+    "progress/shots/bosses/c2r13/v4/gap_panel.png",
     "progress/shots/bosses/c2r12/final/s5_reveal_sheet.png",
     "progress/shots/bosses/c2r1/final/sil_compare.png",
     "progress/shots/bosses/c1r10/varkhul_defeat_sheet.png",
@@ -32,6 +33,7 @@
     "progress/shots/bosses/r3/stage5/sheet.png"
   ],
   "clips": [
+    "progress/shots/bosses/c2r13/v4/intro_s4b/clip.mp4",
     "progress/shots/bosses/c2r12/v5/intro_s5/clip.mp4",
     "progress/shots/bosses/c2r1/clip_s4/clip.mp4",
     "progress/shots/bosses/c1r10/clip_pulse/clip.mp4",
@@ -42,8 +44,7 @@
     "progress/shots/bosses/critic_r6/fight_s5/clip.mp4",
     "progress/shots/bosses/r8/p2b/grid.png",
     "progress/shots/bosses/critic_r5/fight_s5b/clip.mp4",
-    "progress/shots/bosses/r7/r5clip4/clip.mp4",
-    "progress/shots/bosses/crit4/fight_s4/clip.mp4"
+    "progress/shots/bosses/r7/r5clip4/clip.mp4"
   ],
   "history": [
     {
@@ -136,5 +137,5 @@
     }
   ],
   "created": "2026-09-26T15:13:12.732Z",
-  "updated": "2026-10-23T13:01:00.130Z"
+  "updated": "2026-10-24T03:35:02.487Z"
 }

@@ -1,0 +1,32 @@
+You are the Heroes & Animation team (Claude Fable 5.1, high) on KnotzCopperAx. Item: hero-seraphine, iter 11. Work it yourself
+step by step (no sub-agents). Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance
+rules), your notes (docs/notes/hero-seraphine.md "Wave C2 r3 (iter 10)") and the r10 board verdicts
+progress/qa/board-c2/hero-seraphine-r10/seat-*.json + evidence — ESPECIALLY seat-opus/yaw90/shot.png and
+seat-opus/yaw180/shot.png (true profile / back; the pack's own "profile/back" tiles were still frontal), crops/head_views_2x.png,
+ingame_face/face_34_head.png, crops/select_seraphine_2x.png. Refs: docs/refs/c2/heroes/seraphine_hair_circlet.png,
+seraphine_head.png, seraphine_hair_back.png. Reference only.
+
+Board C2 r10 = 6.25 FAIL (Muse 6.67 / Sol 6.42 / Opus 5.5), up from 6.0. Credited: the face (lowered lids, closed lips), the
+sun-disc rays now reading, no card flicker in motion, the teal/gold/crimson identity at the game camera. UNANIMOUS largest gap:
+the HAIR still reads as plates on a shell — at the close cameras a segmented shell of chunky strand-textured plates (stair-step
+shingle edges across the crown, dark slit gaps showing the under-mass at temples and above the circlet, pale blunt patches,
+exposed card rectangles at the temples); at true profile/back (yaw 90/180) a smooth glossy swim-cap with small pale cards at
+random angles "like torn paper", a bare band above the ear, and the braid leaving a bald-looking crown. Fixes, in order:
+  1. HAIR COVERAGE + FLOW: at yaw 0/35/90/180 the under-mass is fully covered by cards that FOLLOW the scalp and are combed back
+     into the braid root; overlapping, feathered cards with buried roots, staggered joints hidden under the half-offset shingle,
+     tips resolving into tapered strands; per-card highlight variation along continuous auburn locks; no individual card
+     rectangle or pale plate edge visible; the outline breaks the cap into soft strand clumps (not a dome); hairline at the
+     temples and above the ear blends in through wisps. Darken/matte the under-mass toward the hair's shadow colour so any
+     gap reads as depth, not skin or gloss. Stay ≤ 30k tris (trim elsewhere if needed). If the card layout cannot hide the
+     shell, say so early and propose the next approach in your notes rather than iterating blind.
+  2. FACE: the nostrils have a dark ring outline (reads as a nose ring); heavy lower lip vs thin upper lip, soft chin plane;
+     the cheek stripe is a flat hard band with ragged edges — feather it into the skin as war paint; refine lids/brows.
+  3. CIRCLET: the band is a thin wire (a gold line around the skull at yaw 90/180) — give it a real band width/thickness; the
+     sun disc a substantial central disc with crisper rays and a metallic response at the select camera.
+  4. (Animation, yours too, if time allows: the idle is a stiff wide crouch with straight arms; the select face reads startled
+     with an open mouth.)
+EVIDENCE (board lesson): verify TRUE yaw views — capture the head at yaw 0 / 35 / 90 / 180 with spin=0 (seat-opus used
+`yaw=90&spin=0`; check every frame actually rotated before using it), a 2x crop of each, plus the in-game face camera, the
+stage-1 game camera still + clips (clipcheck), the select 2x crop, r10-vs-r11 panel, and a like-for-like perf A/B.
+progress: --item hero-seraphine --status building --iter 11 → critic. Notes "## Wave C2 r4 (iter 11)". Do not commit. Kill
+every process you started. End with the json block.

@@ -12,11 +12,9 @@
   "pilot": "ok: image_gen__imagegen, 1312x1199, ~1 min; pilot drew a male viper -> _rejected (DESIGN says Viper Maiden)"
  },
  "running": {
-  "c2-r13-perf-platform": "Opus xhigh perf-1650 platform guard",
-  "c2-r13-varkhul": "Opus high Enemy Art C Varkhul assets",
-  "c2-r13-bosses": "Opus high bosses i13 verify",
-  "c2-r13-ai": "Opus high enemies-ai i12 final batch + gate",
-  "c2-r13-seraphine": "Fable high hero-seraphine i10 release"
+  "c2-pack-bosses-r13": "Haiku medium pack",
+  "c2-qa-playtest-gate-r13": "Haiku medium: 1P + 2P full playthroughs, strict 1P, perfbench all stages",
+  "c2-commit-r13-final": "Haiku committer"
  },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
@@ -183,7 +181,17 @@
   "c2-pack-enemies-art-1-r8": "pack ok (8 img, 1 clip, 6 spikes on hits; blind 0 matches)",
   "board-hero-weapons-r6": "6.75 FAIL (sol 7.17 / opus 6.75 / muse 6.0), from 6.92: copper no longer salmon credited; no travelling glint (opus), Grudgebrand flat slab (muse), select matte (sol), Dusk inconsistent -> next brief r7_heroes_weapons.txt",
   "board-enemies-art-3-r6": "6.83 FAIL (sol 7.17 / muse 7.0 / fable 6.67), flat: crown serpent not a cobra at 1x (unanimous, 3rd round) -> next brief r7_enemy_viper.txt with numeric acceptance + approach-change option (cobra-head helm)",
-  "board-enemies-art-1-r8": "7.33 FAIL (sol 7.5 / muse 7.33 / fable 7.25), flat: iron bodice domes (sol+muse), faces unreadable at game cam (fable), rust≈violet value, iron no rim -> next brief r9_enemy_marauder.txt"
+  "board-enemies-art-1-r8": "7.33 FAIL (sol 7.5 / muse 7.33 / fable 7.25), flat: iron bodice domes (sol+muse), faces unreadable at game cam (fable), rust≈violet value, iron no rim -> next brief r9_enemy_marauder.txt",
+  "c2-commit-boards-r13c": "COMMITTED 3f7131e (24 files) weapons r6 / viper r6 / marauders r8 boards + next briefs",
+  "c2-r13-ai": "DONE enemies-ai i12: final config (off-row floor ON, foe-foe squeeze OFF); new softlock fix (bots ignore lone loot thief at GO/edge); probes 2P x4: anyFoeClipped 64-67% -> 1.1/1.8/4.1, hh08 -> 3.5-5.3, outer 0, eh06 2.2/3.7/4.4; GATE strict 1P (GO S5) + full 1P + full 2P 0 softlocks. Harness hazard: WebGL context loss opens PAUSE in playthrough.mjs (posted to perf) -> pack",
+  "c2-r13-seraphine": "DONE hero-seraphine i10 RELEASE 29750 tris (cards over matte under-mass; lavender sheen = under-mass Fresnel, fixed; sun disc rebuilt as card-mesh geometry; kcaRimScale 0.3 additive characterLook edit); A/B +0.02 ms. Orchestrator look: face good, sun disc reads; hair cards look like torn paper patches with flat plates + smooth dome in profile/back -> pack",
+  "c2-pack-enemies-ai-r12": "pack ok (6 img, 2 clips clean, 7 probes; S1 2P reproduces builder seed; first-attack max 8.78/10.07 s > 6 s target; no hero-near-edge still)",
+  "board-enemies-ai-r12": "6.33 FAIL (sol 6.83 / fable 6.17 / muse 5.8), flat: frame floor + hero spacing credited; first-attack latency (sol+muse), single-sided flanking worse (fable), no crowd reactions, magic-dominated clips -> next brief r3_ai.txt (Argon if quota back, else Opus; melee-only AI clips)",
+  "c2-pack-hero-seraphine-r10": "pack ok (8 img, 3 clips; spin_face clean; blind 0 matches)",
+  "board-hero-seraphine-r10": "6.25 FAIL (muse 6.67 / sol 6.42 / opus 5.5), from 6.0: hair cards read as plates on a shell (unanimous; true yaw90/180 = swim cap); pack yaw/spin views did not rotate -> next brief r4_heroes_seraphine.txt",
+  "c2-r13-varkhul": "DONE Varkhul asset RELEASED: heavy blackened-steel knight-lord (pauldrons span 1.68 m at rig, fur mantle, crested helm + T-visor + plume, serpent tabard, own cape mesh boss_varkhul_cape), flail head_tip +0.24, ball centre -0.27; 23194 tris; stretch 0 all poses (2 release bakes). Validator: 191 cape-hem verts far from joints (contract limit). S4 boss ~12.6 ms ≈1650 Ti vs 12 budget (single run) -> perf. Orchestrator look: matches ref, huge step from the slim teal r12 knight",
+  "c2-r13-bosses": "DONE bosses i13 code: re-verified from scratch; s4 card 140/111 ticks 0 cover clipcheck 0; s1 cover 0.7%; captains plant beat; witchfire flame + light; Varkhul release auto-fit + ball graded (was black); s3 saddle-height double-scale bug fixed + eagle neck x0.78; all 5 fights complete; A/B 0.90-1.00, worst ~12.2 ms. Orchestrator look: gap panel shows clear gains -> pack",
+  "c2-r13-perf-platform": "CANCELLED after ~25 min of work + ~80 min blocked on an approval for `cd /tmp/kca-plat-new3 && rm -f progress/locks/*` (flagged as the project lock dir; cd chains fail silently here). Work so far only in /tmp/kca-plat-* copies (waiter CPU 39x lower measured); project tools/ untouched. Relaunch with a resume brief after the playtest gate (absolute /tmp paths, never touch the project locks, tools only during the owner playtest)."
  },
  "devserver": {
   "how": "setsid nohup npm run dev > progress/devserver.log (detached)",
@@ -206,7 +214,9 @@
   "orchestrator reviews each returned item against its refs before the board; obvious defects go back as an rNb pass (cheaper than a 3-seat board)",
   "pack lesson: weapon packs must include unflashed frames (wind-up/follow-through) as well as contact; hit flashes can hide the item being judged",
   "If gpt-6.1-sol is at capacity for a board seat, use gpt-6-astra (if Astra did not build the item) - same family swap.",
-  "pack lesson (ui r13): the flow scenario select_ready frame showed only 1P READY + a duplicate-pick toast; UI r14 brief fixes the scenario; pack briefs must check both READY plaques are visible"
+  "pack lesson (ui r13): the flow scenario select_ready frame showed only 1P READY + a duplicate-pick toast; UI r14 brief fixes the scenario; pack briefs must check both READY plaques are visible",
+  "pack lesson (ai r12): AI clips must use melee-only hero bots (no magic) and 4 s windows; include a deliberate pinned-hero sequence",
+  "pack lesson (seraphine r10): \"profile/back\" head tiles were still frontal (yaw/spin param did not apply); packs must verify true yaw 90/180 frames (use yaw=90&spin=0) before listing them"
  ],
  "gates": {
   "enemies-ai": "strict 1P + 2P playthrough with 0 softlocks before board (perf found 5 lock-edge softlocks)"
@@ -220,7 +230,9 @@
   "perf: S5 combat 10.15 ms ≈1650 Ti after hitfx r13 (was 9.29 at r6); CPU maxima 155 ms in S5",
   "bosses: Wyrm Rider captain uses the new enemy_viper_captain.glb (viper r6) — check on S3",
   "enemies-art-1: marauder kilt stretched tris (2-9) in stage lineups (seen by viper r6 builder + pack)",
-  "animation: viper walk spear locked horizontal (no follow-through/counter-swing) — viper r6 board (fable)"
+  "animation: viper walk spear locked horizontal (no follow-through/counter-swing) — viper r6 board (fable)",
+  "perf/integration: WebGL context loss during playthrough.mjs realtime perf sample opens PAUSE and the harness never resumes (AI r12)",
+  "perf: S4 boss phase ~12.6 ms ≈1650 Ti after Varkhul rebuild (+7k tris, +1 skinned cape mesh) vs 12 ms budget — confirm on quiet machine"
  ],
  "user_flags": [
   "Seraphine r9 uses a CC0 Blender Foundation Human Base Mesh (downloaded, provenance in docs/ASSET_SOURCES.md) - first third-party asset in the pipeline; tell the user"
@@ -242,7 +254,8 @@
    "c2-pack-lookdev-stage1-r14": "Haiku 5.5 medium — pack_lookdev-stage1_r14.txt",
    "c2-pack-magic-vfx-r12": "Haiku 5.5 medium — pack_magic-vfx_r12_resume.txt"
   },
-  "after": "each finished item -> orchestrator look -> pack (Haiku) -> 3-seat board -> commit; then 1P+2P playthrough gate + perfbench -> owner playtest stop point; prune-progress only after the round (it deletes progress/tmp outputs builders need)"
+  "after": "each finished item -> orchestrator look -> pack (Haiku) -> 3-seat board -> commit; then 1P+2P playthrough gate + perfbench -> owner playtest stop point; prune-progress only after the round (it deletes progress/tmp outputs builders need)",
+  "playtest_gate": "docs/notes/c2-briefs/qa_playtest_gate_r13.txt (Haiku medium) — launch when Varkhul, bosses, AI, Seraphine and perf builders are all done; then commit + publish to GitHub main + hand the build to the owner"
  },
  "next_briefs": {
   "magic-vfx": "docs/notes/c2-briefs/r6_earth.txt (Sol high, iter 13) — launch after the owner playtest",
@@ -251,6 +264,9 @@
   "ui-flow": "docs/notes/c2-briefs/r5_ui.txt (Sonnet high, iter 14) + r5_ui_hands.txt (Opus high, hands) — launch after the owner playtest",
   "hero-weapons": "docs/notes/c2-briefs/r7_heroes_weapons.txt (Fable high, iter 7) — launch after the owner playtest",
   "enemies-art-3": "docs/notes/c2-briefs/r7_enemy_viper.txt (Opus high, iter 7) — launch after the owner playtest",
-  "enemies-art-1": "docs/notes/c2-briefs/r9_enemy_marauder.txt (Opus high, iter 9) — launch after the owner playtest"
- }
+  "enemies-art-1": "docs/notes/c2-briefs/r9_enemy_marauder.txt (Opus high, iter 9) — launch after the owner playtest",
+  "enemies-ai": "docs/notes/c2-briefs/r3_ai.txt (Argon high if quota back ~25 Oct 03:00 UTC, else Opus high; iter 13) — launch after the owner playtest",
+  "hero-seraphine": "docs/notes/c2-briefs/r4_heroes_seraphine.txt (Fable high, iter 11) — launch after the owner playtest"
+ },
+ "task_prefix_2": "node:delegated-task:command%3Amcp%3A6bb156c1-ef2a-49fb-8107-808b600408f4%3Adelegate-task%3A (MCP session changed mid-round, 2026-10-24 ~03:20 UTC)"
 }

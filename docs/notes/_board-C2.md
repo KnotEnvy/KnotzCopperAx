@@ -78,3 +78,10 @@ Combat items (bosses, enemies-ai) are now Opus-built → Fable seat replaces Opu
   not a magic or fire motif frame (vfx-hitfx r9 used a magic_fire +165 ms puff for the blind tile).
 - Pack lesson (hitfx r12): the runner left the blind source folder inside the pack dir and wrote "the core-light frame is the
   blind source" in pack.json notes — critics read pack.json. Blind sources live outside the pack dir; pack.json never names them.
+- Pack lessons (r13, 2026-10-24):
+  - UI: a "both READY" select frame must show BOTH READY plaques and no leftover toast (ui r13's flow frame showed 1P only
+    plus the duplicate-pick toast) — check the frame before listing it.
+  - AI: crowd-AI clips must use MELEE-ONLY hero bots and 4 s windows (r12 clips were half hero spell spam, ~1 s of foe melee),
+    and include a deliberate pinned-hero sequence so the outer-side veto is exercised.
+  - Characters: every "profile"/"back" view must be verified to have actually rotated (seraphine r10's yaw/spin params did not
+    apply, so the pack hid the worst angles; `yaw=90&spin=0` worked for the Opus seat). Compare silhouettes before listing.

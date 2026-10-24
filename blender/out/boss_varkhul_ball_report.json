@@ -1,19 +1,19 @@
 {
   "asset": "boss_varkhul_ball",
-  "tris": 1800,
-  "uv_fill": 0.4287156212307814,
+  "tris": 2600,
+  "uv_fill": 0.3538006169799227,
   "geom_qa": {
     "components": 1,
-    "smallest_component_verts": 900,
+    "smallest_component_verts": 1302,
     "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "flipped_edges": 0,
-    "degenerate_faces": 12,
-    "signed_volume_m3": 0.0086,
+    "degenerate_faces": 0,
+    "signed_volume_m3": 0.0268,
     "validate_repaired": false
   },
-  "seconds": 587.313549041748,
-  "mb": 0.45198,
+  "seconds": 143.57277965545654,
+  "mb": 0.710592,
   "nodes": {
     "ring_tip": [
       0.0,
@@ -23,7 +23,7 @@
     "centre": [
       0.0,
       0.0,
-      -0.17
+      -0.27
     ]
   }
 }

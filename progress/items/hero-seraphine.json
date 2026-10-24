@@ -2,13 +2,14 @@
   "id": "hero-seraphine",
   "title": "Hero: Seraphine Vey (Blender)",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 10,
-  "score": 6,
+  "score": 6.25,
   "verdict": "FAIL",
-  "gap": "Board C2 r9 (Sol 6.5 / Muse 6.17 / Opus 5.5; 5.75 -> 6.0): base-mesh face credited. Unanimous: hair = segmented hard shell (slab seams, dark gaps, painted bump, ribbon tendrils, swim-cap profile); circlet a wire+bead not a sun disc; parted slack mouth/startled irises; neck/clavicle crease; Dawn wooden",
-  "note": "C2 r2: head rebuilt from the CC0 Blender Human Base Meshes female head (fitted + deformed to the reference as an SDF grid, welded to the SDF body), separate amber-iris eyeballs, lid shadow, flat natural brows, filled lip slit; hair = swept-back lock masses into a French plait + thick braid, temple tendrils, sun-disc circlet; release 29816 tris, validate ALL OK, stretch bad 0",
+  "gap": "Board C2 r10 (Muse 6.67 / Sol 6.42 / Opus 5.5; 6.0 -> 6.25): face + sun rays + no card flicker credited; UNANIMOUS: hair cards = plates on a shell (stair-step shingles, dark slits, pale plates; profile/back = glossy swim-cap with torn-paper cards, bald crown at braid root); nose-ring nostril outline, hard cheek stripe, wire circlet",
+  "note": "C2 r3 (r13 resume): alpha-tested hair CARDS over a dark matte under-mass (card specular capped: atlas rough 0.90-0.98 + KHR specular 0.12; under-mass grazing sheen fixed: rough 0.96); rayed gold sun-disc medallion as geometry in the card mesh; closed lips, lowered lids, soft hairline; release 29750 tris validate OK; S1 combat like-for-like +0.02 ms est vs r9",
   "shots": [
+    "progress/shots/hero-seraphine/c2/r3rel/face_35/shot.png",
     "progress/shots/hero-seraphine/c2/r2rel/face_35/shot.png",
     "progress/shots/hero-seraphine/c2/rel/face_35/shot.png",
     "progress/shots/hero-seraphine/c1/rel4/face_35/shot.png",
@@ -24,6 +25,7 @@
     "progress/shots/critic/hero-seraphine-r1/v_34/shot.png"
   ],
   "clips": [
+    "progress/shots/hero-seraphine/c2/r3rel/spin_face/clip.mp4",
     "progress/shots/critic/hero-seraphine-r4/e_walk/clip.mp4",
     "progress/shots/critic/hero-seraphine-r3/ingame/shot.png",
     "progress/shots/critic/hero-seraphine-r2/ingame/shot.png",
@@ -85,8 +87,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r9 (Sol 6.5 / Muse 6.17 / Opus 5.5; 5.75 -> 6.0): base-mesh face credited. Unanimous: hair = segmented hard shell (slab seams, dark gaps, painted bump, ribbon tendrils, swim-cap profile); circlet a wire+bead not a sun disc; parted slack mouth/startled irises; neck/clavicle crease; Dawn wooden",
       "shot": "progress/shots/hero-seraphine/c2/r2rel/face_35/shot.png"
+    },
+    {
+      "t": "2026-10-24T02:58:27.115Z",
+      "iter": 10,
+      "score": 6.25,
+      "verdict": "FAIL",
+      "gap": "Board C2 r10 (Muse 6.67 / Sol 6.42 / Opus 5.5; 6.0 -> 6.25): face + sun rays + no card flicker credited; UNANIMOUS: hair cards = plates on a shell (stair-step shingles, dark slits, pale plates; profile/back = glossy swim-cap with torn-paper cards, bald crown at braid root); nose-ring nostril outline, hard cheek stripe, wire circlet",
+      "shot": "progress/shots/hero-seraphine/c2/r3rel/face_35/shot.png"
     }
   ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-10-23T12:15:53.537Z"
+  "updated": "2026-10-24T02:58:27.115Z"
 }

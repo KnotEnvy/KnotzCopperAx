@@ -1,0 +1,188 @@
+{
+  "device": "CUDA",
+  "q": "med",
+  "res": 2048,
+  "parts": {
+    "body": 9956,
+    "hand_L": 600,
+    "hand_R": 598,
+    "skirt": 1300,
+    "cape": 2000,
+    "helm": 2992,
+    "pauldron_L": 1500,
+    "pauldron_R": 1500,
+    "mantle": 2588
+  },
+  "islands_dropped": 28,
+  "geom_qa": {
+    "body": {
+      "components": 6,
+      "smallest_component_verts": 30,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.32661,
+      "validate_repaired": false
+    },
+    "hand_L": {
+      "components": 1,
+      "smallest_component_verts": 300,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00252,
+      "validate_repaired": false
+    },
+    "hand_R": {
+      "components": 1,
+      "smallest_component_verts": 299,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00252,
+      "validate_repaired": false
+    },
+    "skirt": {
+      "components": 3,
+      "smallest_component_verts": 173,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00748,
+      "validate_repaired": false
+    },
+    "cape": {
+      "components": 1,
+      "smallest_component_verts": 994,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.03618,
+      "validate_repaired": false
+    },
+    "helm": {
+      "components": 1,
+      "smallest_component_verts": 1498,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.03235,
+      "validate_repaired": false
+    },
+    "pauldron_L": {
+      "components": 1,
+      "smallest_component_verts": 742,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.01432,
+      "validate_repaired": false
+    },
+    "pauldron_R": {
+      "components": 1,
+      "smallest_component_verts": 744,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.01429,
+      "validate_repaired": false
+    },
+    "mantle": {
+      "components": 3,
+      "smallest_component_verts": 57,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.04798,
+      "validate_repaired": false
+    }
+  },
+  "uv_refolded": 3773,
+  "uv_fill": 0.3042536275805633,
+  "tris": 23194,
+  "tris_cape": 2000,
+  "stretch_qa": {
+    "body:arms_down": {
+      "bad": 0,
+      "soft": 0
+    },
+    "body:reach": {
+      "bad": 0,
+      "soft": 108
+    },
+    "body:overhead": {
+      "bad": 0,
+      "soft": 98
+    },
+    "body:kick": {
+      "bad": 0,
+      "soft": 34
+    },
+    "body:crouch": {
+      "bad": 0,
+      "soft": 69
+    },
+    "body:twist": {
+      "bad": 0,
+      "soft": 52
+    },
+    "body:split": {
+      "bad": 0,
+      "soft": 26
+    },
+    "cape:arms_down": {
+      "bad": 0,
+      "soft": 0
+    },
+    "cape:reach": {
+      "bad": 0,
+      "soft": 0
+    },
+    "cape:overhead": {
+      "bad": 0,
+      "soft": 0
+    },
+    "cape:kick": {
+      "bad": 0,
+      "soft": 13
+    },
+    "cape:crouch": {
+      "bad": 0,
+      "soft": 14
+    },
+    "cape:twist": {
+      "bad": 0,
+      "soft": 0
+    },
+    "cape:split": {
+      "bad": 0,
+      "soft": 17
+    }
+  },
+  "extent": {
+    "min": [
+      -0.8409629464149475,
+      -0.34184592962265015,
+      -2.559059976192657e-05
+    ],
+    "max": [
+      0.8408277034759521,
+      0.5640664100646973,
+      2.2711241245269775
+    ],
+    "hip_z": 0.99,
+    "shoulder_x": 0.262
+  },
+  "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/varkhul_r13/boss_varkhul_rel2.glb",
+  "glb_mb": 4.448668,
+  "seconds": 1035.2669894695282
+}

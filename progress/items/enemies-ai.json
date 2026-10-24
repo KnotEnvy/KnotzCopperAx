@@ -2,13 +2,14 @@
   "id": "enemies-ai",
   "title": "Enemy AI: thieves, crowd director, behaviours",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 12,
   "score": 6.33,
   "verdict": "FAIL",
-  "gap": "Board C2 r11 (Sol 6.67 / Muse 6.5 / Fable 6.17; C1 6.58): ee08 0% and depth credited. 2P brawl collapses onto the left edge, foes fought half/fully off-screen (probe counts attackers only); s2 2P 7/34 outer attacks all skeletons; co-op heroes stack; time-to-first-attack 12-20 s; one-flank waiters 85.7%",
-  "note": "C2r1: hard screen-space body floor + strike veto + idle cap: stage 1/2 1P+2P foe overlap 0-0.1%, on-hero row <=1.4%, pinned-outer 0-1 (2P S2: 7/8 near edge), act idle <=5 s",
+  "gap": "Board C2 r12 (Sol 6.83 / Fable 6.17 / Muse 5.8; flat 6.33): frame floor/wall + hero spacing credited; first-attack max 8.6-10.1 s (target 6); two foes on one side 69/93/100 % (flank.one2, worse); no crowd reactions to ally knockdowns; clips dominated by hero magic; entry half-cut foe",
+  "note": "2P edge collapse fixed (anyFoeClipped 64%→1-4%), 0 outer attacks, hero stacking 29-54%→3.5-5%; gate 0 softlocks (thief fix in bot)",
   "shots": [
+    "progress/shots/enemies-ai/c2r2/clips/r13_s1_2p/sheet.png",
     "progress/shots/enemies-ai/c2r1/coop/frame_0060.png",
     "progress/shots/enemies-ai/c1r10/coop/frame_0025.png",
     "progress/shots/enemies-ai/c1r9/coop/frame_0008.png",
@@ -34,6 +35,7 @@
     "progress/shots/enemies-ai/r1/crowd/sheet.png"
   ],
   "clips": [
+    "progress/shots/enemies-ai/c2r2/clips/r13_s1_2p/clip.mp4",
     "progress/shots/enemies-ai/c2r1/s1_2p/clip.mp4",
     "progress/shots/enemies-ai/c1r10/coop/clip.mp4",
     "progress/shots/enemies-ai/c1r9/coop/clip.mp4",
@@ -44,8 +46,7 @@
     "progress/shots/enemies-ai/critic-r6/brawl2/clip.mp4",
     "progress/shots/enemies-ai/r6/crowd/clip.mp4",
     "progress/shots/enemies-ai/r6/coop/clip.mp4",
-    "progress/shots/enemies-ai/r6/wave/clip.mp4",
-    "progress/shots/enemies-ai/critic-r5b/crowd/clip.mp4"
+    "progress/shots/enemies-ai/r6/wave/clip.mp4"
   ],
   "history": [
     {
@@ -143,8 +144,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r11 (Sol 6.67 / Muse 6.5 / Fable 6.17; C1 6.58): ee08 0% and depth credited. 2P brawl collapses onto the left edge, foes fought half/fully off-screen (probe counts attackers only); s2 2P 7/34 outer attacks all skeletons; co-op heroes stack; time-to-first-attack 12-20 s; one-flank waiters 85.7%",
       "shot": "progress/shots/enemies-ai/c2r1/coop/frame_0060.png"
+    },
+    {
+      "t": "2026-10-24T02:54:32.345Z",
+      "iter": 12,
+      "score": 6.33,
+      "verdict": "FAIL",
+      "gap": "Board C2 r12 (Sol 6.83 / Fable 6.17 / Muse 5.8; flat 6.33): frame floor/wall + hero spacing credited; first-attack max 8.6-10.1 s (target 6); two foes on one side 69/93/100 % (flank.one2, worse); no crowd reactions to ally knockdowns; clips dominated by hero magic; entry half-cut foe",
+      "shot": "progress/shots/enemies-ai/c2r2/clips/r13_s1_2p/sheet.png"
     }
   ],
   "created": "2026-09-25T14:32:30.297Z",
-  "updated": "2026-10-23T12:21:04.847Z"
+  "updated": "2026-10-24T02:54:32.345Z"
 }

@@ -1,28 +1,28 @@
 {
   "asset": "hero_seraphine",
   "device": "CUDA",
-  "fast": true,
-  "res": 1024,
+  "fast": false,
+  "res": 2048,
   "parts": {
-    "body_lo": 18438,
+    "body_lo": 18162,
     "hand_lo_L": 1150,
     "hand_lo_R": 1150,
     "kilt_lo": 2966,
-    "hair_lo": 3494,
-    "hair_cards": 2792
+    "hair_lo": 3198,
+    "hair_cards": 3124
   },
   "head_source": "Blender Human Base Meshes v1.4.1 (CC0) female realistic head, fitted (seraphine_basemesh.py)",
   "head_grid_mm": 0.8,
-  "islands_dropped": 23,
+  "islands_dropped": 25,
   "geom_qa": {
     "body_lo": {
-      "components": 1,
-      "smallest_component_verts": 9207,
+      "components": 3,
+      "smallest_component_verts": 25,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
-      "degenerate_faces": 0,
-      "signed_volume_m3": 0.10102,
+      "degenerate_faces": 8,
+      "signed_volume_m3": 0.10097,
       "validate_repaired": false
     },
     "hand_lo_L": {
@@ -57,47 +57,48 @@
     },
     "hair_lo": {
       "components": 1,
-      "smallest_component_verts": 1741,
+      "smallest_component_verts": 1593,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00144,
+      "signed_volume_m3": 0.00143,
       "validate_repaired": false
     },
     "body_hi": {
       "components": 1,
-      "smallest_component_verts": 210911,
-      "boundary_edges": 146,
+      "smallest_component_verts": 773493,
+      "boundary_edges": 392,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
-      "degenerate_faces": 6,
-      "signed_volume_m3": 0.09353,
+      "degenerate_faces": 22,
+      "signed_volume_m3": 0.09349,
       "validate_repaired": false
     }
   },
-  "tris_total": 29990,
-  "uv_refolded": 3980,
-  "uv_fill": 0.34531032174409376,
-  "uv_overlap_after_pack": 359,
+  "tris_total": 29750,
+  "uv_refolded": 3707,
+  "uv_fill": 0.4266349519839528,
+  "uv_overlap_after_pack": 297,
   "textures": {
     "albedo": [
-      1024,
-      1024
+      2048,
+      2048
     ],
     "orm": [
-      1024,
-      1024
+      2048,
+      2048
     ],
     "normal": [
-      1024,
-      1024
+      2048,
+      2048
     ]
   },
   "hair_cards": {
-    "tris": 2792,
-    "cards": 97,
-    "verts": 2385
+    "tris": 3124,
+    "cards": 124,
+    "verts": 2749,
+    "medallion": true
   },
   "stretch_qa": {
     "arms_down": {
@@ -108,12 +109,11 @@
     },
     "reach": {
       "bad": 0,
-      "soft": 6,
+      "soft": 3,
       "where": null,
       "pairs": {
-        "chest <-> clavicle_R": 3,
         "chest <-> clavicle_L": 2,
-        "chest <-> chest": 1
+        "chest <-> clavicle_R": 1
       }
     },
     "overhead": {
@@ -121,20 +121,19 @@
       "soft": 1,
       "where": null,
       "pairs": {
-        "chest <-> clavicle_R": 1
+        "chest <-> clavicle_L": 1
       }
     },
     "kick": {
       "bad": 0,
-      "soft": 20,
+      "soft": 18,
       "where": null,
       "pairs": {
-        "hips <-> thigh_L": 6,
-        "thigh_L <-> thigh_L": 5,
+        "hips <-> thigh_L": 8,
         "kilt_B_3 <-> thigh_R": 3,
         "kilt_B_3 <-> thigh_L": 3,
-        "kilt_F_3 <-> thigh_R": 2,
-        "hips <-> hips": 1
+        "thigh_L <-> thigh_L": 2,
+        "kilt_F_3 <-> thigh_R": 2
       }
     },
     "crouch": {
@@ -142,10 +141,9 @@
       "soft": 13,
       "where": null,
       "pairs": {
-        "hips <-> thigh_R": 4,
-        "thigh_L <-> thigh_L": 4,
-        "hips <-> thigh_L": 4,
-        "thigh_R <-> thigh_R": 1
+        "hips <-> thigh_L": 8,
+        "hips <-> thigh_R": 3,
+        "thigh_L <-> thigh_L": 2
       }
     },
     "twist": {
@@ -184,9 +182,17 @@
       "metallicRoughnessTexture": {
         "index": 1
       }
+    },
+    "extensions": {
+      "KHR_materials_specular": {
+        "specularFactor": 0.12
+      }
+    },
+    "extras": {
+      "kcaRimScale": 0.3
     }
   },
   "glb": "/home/knotz2/code/KnotzCopperAx/public/assets/models/hero_seraphine.glb",
-  "glb_mb": 2.913716,
-  "seconds": 172.94170093536377
+  "glb_mb": 4.240872,
+  "seconds": 397.68088483810425
 }

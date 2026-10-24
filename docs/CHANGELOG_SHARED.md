@@ -469,3 +469,9 @@
 - `tools/lib/platform.mjs`: `memAvailableMB()` (MemAvailable; `KCA_FAKE_MEMAVAIL_MB` for tests).
 - `tools/blender-run.mjs`: slots default 3, hard cap 3 (owner rule); a new build waits while free memory < `KCA_BLENDER_MIN_FREE_MB` (14000).
 - `tools/capture.mjs`: a capture waits while free memory < `KCA_CAPTURE_MIN_FREE_MB` (3000).
+
+## 2026-10-24 — Heroes & Animation (hero-seraphine r13): per-material rim scale in characterLook
+- `src/render/characterLook.js` (additive, 3 lines in `applyCharacterLook`): the rim strength of a material is multiplied by
+  `material.userData.kcaRimScale` when present (glTF material extras → GLTFLoader userData; default 1 = unchanged). Used by
+  the Seraphine hair-card material (`kcaRimScale` 0.3): alpha-tested cards sit at grazing angles everywhere, so the full
+  hero rim washed every silhouette card pale tan. No other material carries the key.

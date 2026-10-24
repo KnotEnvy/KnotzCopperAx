@@ -1,0 +1,30 @@
+You are the Combat, AI & Bosses team on KnotzCopperAx (owner's table: Gemini 4 Argon high — if Argon's quota is back, it runs this
+brief; otherwise Claude Opus 5.5 high, who built r11/r12). Item: enemies-ai, iter 13. Work context-lean (grep / sed ranges, no whole
+big files or big JSON dumps; checkpoint your notes often).
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), docs/notes/enemies-ai.md
+("Wave C2 r2 (iter 12)" final table) and the r12 board verdicts progress/qa/board-c2/enemies-ai-r12/seat-*.json + evidence
+(clips/*/sheet.png, clips/s1_2p_fight/frame_0015.png, clips/s2_2p_fight/frame_0030.png, seat-fable/*_tiles.png,
+probe/*/ai_stage.json) first. DESIGN.md's crowd section is the spec ("surround, flank from behind").
+
+Board C2 r12 = 6.33 FAIL (Sol 6.83 / Fable 6.17 / Muse 5.8) — flat (6.33 → 6.33). Credited by all three: the frame floor/wall
+(no clipped foe in any mid-fight still) and the co-op hero spacing. Fixes, in order:
+  1. FIRST-ATTACK LATENCY (Sol's and Muse's largest gap): first-attack max 8.58 s (S1 2P), 9.10 s (S2 2P), 8.78 s with ctlMax
+     8.3 s (skeleton wave), 10.07 s with ctlMax 9.32 s (S1 1P); idle.worst shows circle/cd + attack/- loops, and a marauder
+     idles at the right frame edge while the heroes fight in the middle. Make overdue foes get a reachable attack position and
+     their turn within 6 s of eligible control time, keeping the attack-token / heat limits (your own idea: let an overdue
+     first-timer bypass the global strike gap once). Acceptance: first-attack p90 AND max ≤ 6 s on all four probes.
+  2. FLANKING (Fable's largest gap; Muse's secondary): with two foes on one hero they stand on the SAME side 69 % (S1 2P),
+     93 % (S2 2P) and 100 % (skeleton wave) of the time (probe flank.one2; r11 was 85.7 % — worse on two of three runs);
+     atkSides minorShare 0.21-0.34. Assign a second engager to the hero's open side (respecting the frame floor and the
+     pinned-band veto) and let a third circle behind in depth. Acceptance: flank.one2 ≤ 35 % with n2 ≥ 50 in all three 2P
+     probes, and a 2P clip tile where a hero is visibly sandwiched (one foe each side within range) while a third circles.
+  3. CROWD REACTIONS: dstats reacts/dodges/braces are 0 in both 2P stage probes — nearby foes should visibly react when an
+     ally is knocked down or thrown (flinch, brace, step back, re-engage), as the spec and the SoR4 reference do.
+  4. Keep r12's gains: anyFoeClipped, hh08, eh06, outer/pinned 0, 0 softlocks. Entry: a half-cut foe body at the left edge on
+     entry (enter-incl 4.07 %) — enter from just outside the frame and step in fully.
+EVIDENCE (board lesson): the r12 clips were half hero spell spam (earth pillars, lightning), giving ~1 s of foe melee each. For
+AI clips run the hero bots MELEE-ONLY (no magic; add a bot switch if needed) and capture a 4 s clip (--frames 120 --step 33)
+per scenario. Also capture a deliberate PINNED-HERO sequence (a hero held at the frame edge with chain continuations) so the
+outer-side veto is actually exercised (r12 probes had 0 pinned opportunities). Probes: S1/S2/skeleton 2P × 4 seeds + S1 1P.
+GATE before critic: strict 1P + full 1P + full 2P playthroughs, 0 softlocks. progress: --item enemies-ai --status building --iter
+13 → critic. Notes "## Wave C2 r3 (iter 13)". Do not commit. Kill every process you started. End with the json block.

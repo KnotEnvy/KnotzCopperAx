@@ -1,0 +1,16 @@
+C2 r13: crowd AI r12, Seraphine r10 hair cards, Varkhul rebuild + bosses r13 code; AI and Seraphine boards
+
+- Crowd AI r12 (Opus): frame floor/wall, co-op hero spacing, chain-continuation veto, first-attack due, aggro retarget,
+  off-row floor; hero bots ignore a lone loot thief at GO / the frame edge (fixes the gate softlock). Gate: strict 1P +
+  full 1P + full 2P, 0 softlocks. Board 6.33 FAIL (sol 6.83 / fable 6.17 / muse 5.8): first-attack latency and same-side
+  flanking. Next: c2-briefs/r3_ai.txt.
+- Seraphine r10 (Fable): alpha-tested hair cards over a matte under-mass, sun-disc medallion as geometry, per-material rim
+  scale (kcaRimScale, additive characterLook edit), lowered lids, closed lips; 29,750 tris, +0.02 ms. Board 6.25 FAIL
+  (muse 6.67 / sol 6.42 / opus 5.5): cards read as plates on a shell. Next: c2-briefs/r4_heroes_seraphine.txt.
+- Varkhul rebuild (Opus, Enemy Art C): new build_boss_varkhul.py — heavy knight-lord, fur mantle, crested helm with a
+  glowing visor, own cape mesh; new flail + spiked ball; stretch 0.
+- Bosses r13 code (Opus): Varkhul carry + auto-fit + graded ball, stage-4 intro (card 140 ticks), stage-1 card clearance,
+  captains' shield-plant entrance, FirePool witchfire + green light, stage-3 saddle-height camera fix + eagle neck ease.
+- Pack lessons in _board-C2.md; pack briefs + board context for the bosses and the playtest gate.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

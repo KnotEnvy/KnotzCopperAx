@@ -1,7 +1,7 @@
 {
   "asset": "boss_varkhul_flail",
   "tris": 1400,
-  "uv_fill": 0.4697004685442152,
+  "uv_fill": 0.5269995204271085,
   "geom_qa": {
     "components": 1,
     "smallest_component_verts": 700,
@@ -9,11 +9,11 @@
     "nonmanifold_edges": 0,
     "flipped_edges": 0,
     "degenerate_faces": 0,
-    "signed_volume_m3": 0.00181,
+    "signed_volume_m3": 0.00139,
     "validate_repaired": false
   },
-  "seconds": 509.6172444820404,
-  "mb": 0.447704,
+  "seconds": 34.423444986343384,
+  "mb": 0.372748,
   "nodes": {
     "grip_main": [
       0.0,
@@ -23,7 +23,7 @@
     "head_tip": [
       0.0,
       0.0,
-      0.6
+      0.24
     ]
   }
 }

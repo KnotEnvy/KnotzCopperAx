@@ -847,6 +847,68 @@ stage-1 card covers 27-30 % of the Brutes. r12 copies of every file I touched: t
 - Stage 3 (`wyrm_rider.js` camOpts + `_camera.js bossCam({span, viewMaxX})` + `_group.js` intro limit, `&bossframe=0`): span
   0.6 (dolly in), frame right edge ≤ x 4.2 at her depth (eagle head base x 4.85), spawn x ≤ 0.9.
 
+**Checkpoint B (resume after the 23 Oct overload — verification of everything but the new Varkhul body).** The v2 batch
+had died in the overload (lineup frames = "Restoring graphics…", s4 READY timeout). Fresh batch `progress/shots/bosses/c2r13/v3/`
+(RTX 5070, 0 page/console errors in every run; probe `boss_intro_full.mjs`, MS 6000 STEP 100):
+| intro | card ticks / full-opacity | first card tick | bandCover mean / max | clipcheck freeze/spike/flash/blank |
+|---|---|---|---|---|
+| s1 Brutes | 144 / 114 | 126 | 0.007 / 0.023 (r12: 0.27–0.30) | 0/0/0/0 |
+| s2 Captains | 138 / 108 | 107 | 0 / 0 | 0/0/0/0 |
+| s3 Wyrm Rider | 138 / 108 | 144 | 0.154 / 0.175 (the mounted probe box is saddle + rider tall → no head room to drop the camera) | 0/0/0/0 |
+| s4 Varkhul | 144 / 114 (r12: 8) | 48 | 0 / 0 | 0/0/0/0 (r12: spike 2 / flash 2) |
+| s5 Morvane | 84 / 54 | 153 | 0.01 / 0.10 | 0/0/0/0 |
+camStepMax 0.8–1.6 m per 6 ticks = the drama release blends after the intros (probe samples every rendered frame = 6 ticks).
+- Carry probe artifact found: the flail chain is simulated in `render()` (per rendered frame), and `carry_probe.mjs` advanced
+  600/1200 ms per render → the ball was caught mid-swing at y 1.8–1.9. Probe now steps at 60 Hz (`adv()`): idle/walk ball
+  rests on the floor clamp ahead of him (x 8.35–8.72 vs body 7.4; r12 7.55–7.71 under him), toward the lens (z +0.42–0.53).
+  NOTE for clips: STEP 100 captures step the chain once per 100 ms (dt clamped 1/30) — the ball looks slow-mo there; STEP 33
+  and real 60 fps are right.
+- Witchfire stills (`v3/witch`, `v3/witch2`): shaped tongues + licks + core read; body tint red 0.28 → 0.08 (the flame
+  atlas' red tips read orange-brown at 2x) → green tips (`v3/witch2_crop5.png`).
+- Captains (`v3/s2_plant_crops.png`): stride → shield planted → plume toss under the card, card 0 cover.
+- Stage 3: span 0.6 + viewMaxX 4.2 makes her bigger but the eagle head (Stages' `eagleNeck`, x 4.85, nearer the lens) still
+  reads big; viewMaxX 3.4 / span 0.66 (`v3/stance_s3_b`, `&s3vmx= &s3span=` A/B params) barely changed it. NEW
+  `wyrm_rider.js eagleDuck()`: while the fight lives the neck's scale eases ×0.78 (0.82 → 0.64, pivot at its base on the
+  deck) over 1.5 s and back after; scale only (eagle.js keeps animating rotation), `&eagleduck=1` off; FYI on the coord board.
+  Probe `tmp/bosses13/duck_probe.mjs`: 0.80 → 0.64 in 1.5 s.
+- Stage-3 follow-ups (after Checkpoint B): the s3 intro card still covered 15–19 % of the probe box. Cause: the mount's
+  `saddleY` is already world-scale (`scaleBeast` multiplies it) but `cardClear`, the fight camera's `top()` (since C1) and the
+  probe all multiplied it by `modelScale` again → the Wyrm Rider was framed ~1 m taller than she is (smaller in frame, "no
+  head room" for the card drop). Fixed in all three (`&saddlefix=0` = old fight framing). With her real height the intro
+  `viewMaxX` clamp then cut the wyrm's tail when she advanced → both clamps (`_group.js` intro + `bossCam`) now yield to
+  the members' own reach (mounted 3.0 m, foot 1.4 m). Result (`v4/intro_s3`): whole wyrm + rider in frame, the card only
+  over the wyrm's legs (bandCover 0.17 = legs; head/torso/rider clear), clipcheck 0/0/0/0.
+- Morvane witchfire body tint r 0.28 → 0.08.
+
+**Checkpoint C (Varkhul RELEASE body, 22:52 — Enemy Art C: 23.2k tris, own cape mesh, kcaMetal extras).**
+`progress/shots/bosses/c2r13/v4/` (RTX 5070, 0 page/console errors in every run):
+- Fit (`carry_gorrim/carry.json`, probe `tmp/bosses13/carry_probe2.mjs`): r13Asset fires → runtime cape skipped (meshes =
+  boss_varkhul_cape + body + flail), bodyScale dropped → uniform 1.514, radius 0.8, hurt 1.6 × 2.99 × 0.45 m, chain 0.52 H,
+  ball floor clamp 0.79 (ring height with the ball resting). Height kept at 3.15 m: ≈ 2.2× Gorrim in the lineup
+  (`&hero=gorrim`, new lineup option in `src/showcase/kinds/boss.js`; `carry_gorrim/idle1.8.png`). Carry: ball rests on the
+  floor ~1 m ahead of him (x 8.35–8.72 vs body 7.4) toward the lens in idle + walk.
+- Ball fix: the new ball (metallic blackened iron, no extras) rendered PITCH BLACK in the dark stage-4 hall (it was loaded
+  raw outside the character look; the showcase env hid it). `_varkhul.js` now grades it with the body's own `bossGrade`
+  handle (look + grade + intro shade; `&ballgrade=0` raw). Floor-clamp bbox now measured in the ball group's frame.
+- Stage-4 intro on the release body (`intro_s4b`, STEP 33, 182 frames): card 140 ticks / 111 full, first at tick 50,
+  bandCover 0, heroes never cut; clipcheck 0 freeze / 0 spike / 0 blank / 1 flash = the stage's own storm strike at 4.9 s,
+  ~1.6 s AFTER the intro ended (the intro holds strikes 4.5 s) — not on the reveal or the card. (`intro_s4` same run in a
+  2-capture batch: frames 29+ striped readback garbage — the known capture glitch, sim probe normal.) Sheet
+  `s4_release_sheet.png`.
+- In-fight stance crops `stance_s4/stance_crops.png`; colour + silhouette lineups `lineup_col3/`, `lineup_sil3/`
+  (boss_lineup.mjs now steps at 60 Hz + 2 frames per slot; the lineup pins actors to their slots — at a true 60 Hz the
+  puppets drifted). 0 new programs at the stage-4 boss spawn (127 → 127, `progs_s4`).
+- perfbench same-build A/B (r13 toggles on vs off, boss phase, ≈1650 Ti): s2 11.68 ms (0.997), s3 9.19 (1.024; 95 vs 84
+  calls — tighter framing shows more deck), s4 12.07 (1.018), s5 12.16 (0.997); 0 new programs (`v3/perf_ab`). Re-run on s3/s4
+  after the saddle/ball changes (`v4/perf_ab`): s3 9.77 ms (0.897 — the true-height framing is tighter, 92 vs 99 calls), s4
+  11.87 (0.994), 0 new programs.
+- Softlock gate (`boss_stage_fight.mjs`, god bots, 2P, `v4/fight_s1..s5`): all five fights reach finaleDone + stageClear,
+  0 page/console errors — TTK s1 115.9 s, s2 83.2, s3 65.7, s4 103.9, s5 105.7.
+- Board panel: `v4/gap_panel.png` (6 rows: Varkhul, s4 intro, s1 card, captains, witchfire, s3 framing).
+- Known: the stage-3 eagle head is still a large foreground mass (scale ×0.78 is modest; a lower/turned boss-fight head pose
+  is a Stages call — offered on the coord board); Varkhul's plate reads near-black at a distance with gold trim carrying the
+  read (asset's blackened steel); the s5 card holds 54 full ticks (unchanged this round).
+
 ## Wave C2 r13 — assets (Enemy Art C)
 Board C2 r12 7.17 FAIL; Sol + Fable largest gap = Varkhul "slim figure ~1.3x Gorrim, flat teal disc helm, one stiff tan cape
 slab, flail behind the body — an elite Hollow Knight recolour". Ref: docs/refs/c2/bosses/varkhul.png. Asset side only;
@@ -878,3 +940,43 @@ reference, knight hip landmarks → the hipHeight fit is unchanged; flail grip_m
   floating chest swag, swiss-cheese cape holes, scalloped tabard folds, the cape "shelf" at the belt.
 - MACHINE: both Blender slots held 5 h+ by enemies-art-1 marauder/thief releases (12 + 9 GB RSS, swap 100 % full, load
   65–98, 7 wrappers queued incl. my flail+ball bake since 09:43) — posted on the coord board.
+
+**Checkpoint B (RESUME after the 23 Oct overload, 2026-10-24) — baked, fixed, RELEASED.**
+- Flail + ball baked (one job, 3 min): flail 1400 tris grip_main 0 / head_tip +0.24; ball 2600 tris ring_tip 0 / centre
+  −0.27, sphere r .17, spike tips r ≈ .27 (bbox ±0.27, bottom −0.54). 0 boundary/non-manifold edges. validate-glb weapon
+  "blade along +Y" fails exactly like the r12 files (a sword heuristic; n/a for a short grip and a hanging ball).
+- Body fast build → in-game check (lineup + plinth turntable) found: (1) the cape was JOINED into the body mesh — the
+  code's runtime-cape skip needs a mesh named *cape* → the cape is now its own skinned mesh `boss_varkhul_cape` (same
+  atlas material, same skin); (2) plate read CHROME (edge wear `ridge*1.45` + a scratch layer lightened most plate texels)
+  → wear = smooth01(ridge, .22, .7), scratch .32 → .16: now dark blackened steel with bright rims + gold (ref); (3) cape
+  = narrow upper piece swallowed by the bulked back + a lampshade flare from a belt "shelf" (hourglass) → upper cape r .38
+  → .50 drapes OUTSIDE the back pauldron-to-pauldron, a sloped yoke tucks its top under the fur (side view no longer a
+  board standing off the shoulders), its hem overlaps the lower cape's top (+1 cm step, gathered belt band removed),
+  both on the SAME 9 fold angles (one fold line shoulders → hem), lower flare r_hem+.3 → +.2, hem .11 → .13; (4) plume
+  fell in 3 strands to mid-back (red on red) → one mass to the upper back; (5) the greave "front ridge" (S.project
+  points slid onto the foot) was a floating zig-zag wire down to the sabaton → traced from the shin axis; (6) cape
+  border tan rag colour → gilt-thread painter (semi-metal), 2 cm; tabard w .125 → .14 and both serpents bolder.
+- Weights (all numbers from skin.stretch_report + my numpy LBS re-check `tmp/vk13/stretch_np.py` on the GLB): fast build
+  body reach 21 / overhead 18 bad (torso flank at chest height bound to upperarm), cape kick/split bad (thigh share .55).
+  Fixes: `armpit_post` (upperarm weight → chest when > .05–.18 m below/inside the upper-arm axis, ramp calibrated in numpy
+  `tmp/vk13/armsim.py`), `mantle_post` (fur + upper cape weighted by HEIGHT hips → spine → chest; sdf + smoothing had
+  leaked neck weight to the belt → twist tore it), `skin_kilt_vk` (thigh share .3, centre seam .2 tabard / .35 cape).
+  Release 1 still had reach 13 / overhead 13 / twist 14 → release 2 = **0 bad in all 7 poses, body and cape**.
+- Release (2 release bakes, ~18 min each — the first one's QA wasn't 0, so a second was needed): 23194 tris (body 9956,
+  helm 2992, mantle 2588, cape 2000, pauldrons 2×1500, tabard/rags 1300, hands 1198), 4.4 MB, 2048 atlas. Height 2.27 m
+  at the rig to the plume top (helm + crest front 2.16), hips y 1.04 (same landmarks → hipHeight fit unchanged), pauldron
+  span 1.68 m (±0.84), depth −0.34..+0.56. validate-glb: ALL PASS except "far-away joints": 191 cape-hem verts 0.75–0.91 m
+  from kilt_*_2. That can't be avoided for an ankle-length cape on the 2-joint kilt chain (no new joints allowed by the
+  contract); the Captains' cape fails it the same way. Body far-joints 0 (fast build had 166).
+- Promoted to public/assets/models/boss_varkhul.glb (r12 GLBs kept in tmp/vk13/r12/); release posted on _coord-C2.md.
+- Perf: S4 boss phase `perfbench --dev --stages 4 --phases boss` = 1.32 ms est (RTX 5070) ≈ **12.6 ms ≈1650 Ti**, 142
+  calls, 1.59 M tris, 0 new programs; `--parts actors` (boss + 2 heroes) = 36 % ≈ 0.45 ms. NO A/B possible for an asset
+  (baseline builds load the same public GLB); the delta is +7k tris and +1 skinned mesh (+1 draw, +1 shadow draw). The
+  PERF.md S4 boss row (9.65) is from an older calibration/tree, not comparable — flagged to Performance on the board.
+- Evidence (progress/shots/bosses/c2r13/assets/): final_lineup_col/lineup_sheet.png, final_lineup_sil/lineup_sheet.png,
+  r12_vs_r13_colour.png, r12_vs_r13_sil.png, final_turn/sheet.png (8 yaws: front / 3-4 / side / back),
+  final_s4_fight/sheet.png + frame_0003.png (stage-4 game camera, next to Gorrim: >2× his height).
+- Known / next: the cape reads salmon-red under the stage-4 key (the ref crimson is deeper: try cloth 118/14/20 →
+  ~96/10/16 or a lower roughness); a mild waist pinch in the back view (upper cape r .50 → lower top .39); the cape's
+  normal map shows fine corduroy-like ripples close up (Displace freq 11 on the cape shells) — invisible at game camera;
+  in-game height is the code builder's def.height (board asked ~2× Gorrim — the fight frame already shows more).

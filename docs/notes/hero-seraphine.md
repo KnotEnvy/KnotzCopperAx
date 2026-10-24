@@ -485,3 +485,62 @@ not a model defect, but consider a rim light in tools/viewer.html for future her
   Side finding (not shipped-relevant): removing a texture map from the card material at runtime (needsUpdate) makes
   the card mesh disappear in the showcase; needsUpdate alone, colour / roughness / metalness / normalScale uniforms
   are fine; no console warning. The game never changes the maps (hit flash = emissive uniform).
+
+## Wave C2 r3 (iter 10) — r13 RESUME after the 23 Oct overload: specular verified, medallion as geometry, under-mass sheen
+- Resumed from commit 129f918 (fast build #2 GLB in the tree, the written-but-unbuilt fixes, the release that never ran:
+  its wrapper timed out after 21 400 s waiting behind the two hung enemy releases). Machine restarted; captures now run
+  two at a time (progress/tmp/c2r3/caps_pairs.sh), one Blender at a time.
+- [ckpt c2r3-3] fast build #3 (211 s; the queued fixes: atlas roughness 0.90-0.98, KHR_materials_specular 0.12, torn
+  edges, A' shingle, wisps above the band, lid_drop 2.8 mm; progress/shots/hero-seraphine/c2/r3fast3): the mass of
+  white flakes is GONE, lips closed, 0 errors on 6 captures — but (a) 30622 tris (A' = +26 cards) > budget, (b) the sun
+  disc was STILL a bead, (c) a few smooth pale-LAVENDER patches stayed at the crown silhouette, (d) card roots on the
+  forehead skin read as cut paper.
+- Live probes on #3 (progress/tmp/c2r3/matvar3/panel_a..e.png; VAR=specI0 / rough10 / env0 / norim / single / bodyrough /
+  bodyhide): the lavender survives specularIntensity 0, roughness 1 and envMapIntensity 0 on the CARD material, vanishes
+  with roughness 1 on the BODY material and is absent with the body hidden -> it was the UNDER-MASS (M_hero_seraphine,
+  p_hair rough ~0.74): a broad cool grazing-angle Fresnel sheen on the smooth dome. The predecessor's "roughness 10
+  removes them" probe touched only the card material, so #2's white flakes (cards) and this (under-mass) were two
+  different things. Fix: p_hair under-mass rough -> 0.96, value 0.52 -> 0.42 (gaps read as shadow). The rim-0 probe
+  showed a second contributor on the far-side cards: the hero look's rim (kcaRimK) on cards that are edge-on everywhere
+  -> pale tan backs. Fix: per-material rim scale (below).
+- SUN DISC as GEOMETRY: the SDF disc (15 mm, 3 mm proud) + 12 rays (0.6-2.2 mm) + dome never survived the 2.4 mm
+  polygonisation + 3300-tri decimation of hair_lo (only the 9 mm dome did = "a bead"). circlet() now only stores the
+  medallion frame (ring_cache["medallion"]); seraphine_hair_cards.medallion_geom builds it in the CARD mesh: a slightly
+  convex hammered disc (r 13 mm, centre +1.7 mm) + 16 alternating 17 / 12 mm pointed rays (base 4 mm), every vertex
+  ray-cast from the head centre against body + under-mass (band included) and lifted by elevation: 3.0 mm over the
+  forehead skin, 0.8 mm resting ON the band, 6.0 mm above the hair cards over the under-mass (smooth blends). 97 verts,
+  80 tris. Gold = a metallic patch in the card atlas (bottom 12.5 % of the two wispy strips: albedo 236/190/98 with 26
+  hammered dents, ORM occ 1 / rough 0.34 / METAL 1; KHR specular F90 = 1 for metal, so the 0.12 cap does not dull it);
+  wispy strands end by 0.84 and the wispy card UVs stop at v 0.835 (fast build #5 leaked gold flecks onto the tendril /
+  wisp tips). Reference: docs/refs/c2/heroes/seraphine_hair_circlet.png (flat hammered disc, ~16 rays, mostly on skin).
+- Hairline: wispy strands grow in from nothing over the first 16 % (root taper) and the dense / medium backing + strands
+  fade in over ~5 % with a ragged edge; hairline cards use wispy strips only (a medium strip's solid backing on skin was
+  the cut edge). Sample counts trimmed for the budget: A 10 -> 8, A' 9 -> 8, B 8 -> 7, hairline / nape 7 -> 6.
+- Rim: src/render/characterLook.js (ADDITIVE, 3 lines, logged in docs/CHANGELOG_SHARED.md): material.userData
+  .kcaRimScale (from glTF material extras via GLTFLoader) scales that material's rim; patch_glb writes extras
+  {kcaRimScale: 0.3} on M_hero_seraphine_hair. No other material carries the key.
+- Pitfall (fast build #4): shaders.mix(array, scalar, t) broadcasts to an n x n matrix (58 GiB) -> write a + (b - a) * t.
+- [ckpt c2r3-4] fast build #5 (241 s, 29726 tris = 26602 + 3124 cards incl. medallion; validate OK): lavender gone,
+  rays visible, gold flecks on tendrils (fixed). fast build #6 (224 s, same counts; progress/shots/hero-seraphine/c2/
+  r3fast6 + crops/fast5_vs_fast6.png): clean — rayed gold sun on the band at face / close cams, no pale flakes, closed
+  lips, hairline soft, 0 errors on 6 captures. Build args for the release: --head-tris 9900 --body-tris 18200
+  --hair-tris 3200 (budget margin 274 tris).
+- [ckpt c2r3-5] ONE RELEASE (398 s, 22:37; blender/out/seraphine_c2r3_release.log): public/assets/models/hero_seraphine.glb
+  4.2 MB, 29750 tris (body 18162 / hands 2 x 1150 / kilt 2966 / under-mass 3198 / cards + medallion 3124), validate ALL
+  OK, stretch bad 0, card material MASK 0.4 double-sided + KHR specular 0.12 + extras kcaRimScale 0.3. Captures (two at a
+  time, all RTX 5070, 0 page / console errors): progress/shots/hero-seraphine/c2/r3rel/{face_0,face_35,face_90,
+  face_180,close_35,full_35,full_180,ingame,select,ingame_face,stage_idle,stage_attack,spin_face} + crops/
+  {review_heads,review_game,face34_head_2x,front_head_2x,profile_head_2x,select_seraphine_2x,hair_r9_vs_r10,
+  face_r9_vs_r10_front}.png. Clips: stage_idle (bot) freeze 0 / flash 0 / blank 0, 2 spikes = the bot's own attack
+  frames; stage_attack (L-L-H) 7 spikes = hits + shake; spin_face (face cam, 60 frames, head turning) spike 0 / flash 0
+  / blank 0, 1 duplicated frame — the hair cards do not pop or flicker.
+- PERF (S1 combat, seraphine, 12 x 2 GPU samples): the r9 baseline in these notes (6.03 ms ≈1650 Ti) was measured before
+  the stage-1 r14 / enemy / VFX releases, so the raw after (0.75 ms est = 7.18 ms ≈1650 Ti, 143 calls, 984 k tris) is not
+  attributable. Like-for-like under today's world (progress/tmp/c2r3/perf_r9now vs perf_r10now, r9 GLB swapped in for
+  one run and restored, back to back): r9 0.72 ms est (6.89 ms ≈1650 Ti, 141 calls) vs r10 0.74 ms est (7.09 ms, 143
+  calls, od 2.34 both, 0 new programs) -> the second skinned mesh + its alpha-tested shadow clone cost ~0.02 ms est
+  (≈0.2 ms on the 1650 Ti, 2 draw calls). Within noise; cheap.
+- Remaining / next: a few flat pale card plates still show at the top-back silhouette in profile (back faces at
+  grazing angles); the hairline on the far temple can still show one or two card roots; the medallion is flat gold
+  (no painted highlight) at the select camera. Ideas: per-card backface darkening (vertex colour -> kEdgeDark), a 2nd
+  wisp pass at the temples, a brighter kcaMetalTint on the card material for the gold patch.

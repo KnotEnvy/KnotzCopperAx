@@ -650,7 +650,7 @@ Commands: `node tools/capture.mjs --url "<url>" --warm <ms> --frames 90 --step 3
 ### No GPU cost added (uniform-only glint changes); `space()` is ~24 projections + ≤ 10×66 pair checks per tick.
 
 ## Wave C2 r2 (iter 12) (2026-10-23, Claude Opus — Combat, AI & Bosses): board C2 r11 6.33 gaps — edge collapse, skeleton outer attacks, co-op hero stacking, first-attack latency
-(in progress — checkpoint) Probe extended (tools/scenarios/ai_stage.mjs: anyFoeClipped / clipStates / clipShots, hh hero–hero overlap,
+(checkpoints 1–3 below; FINAL = "Checkpoint 4" at the end, 2026-10-24 r13 resume) Probe extended (tools/scenarios/ai_stage.mjs: anyFoeClipped / clipStates / clipShots, hh hero–hero overlap,
 first = time-to-first-attack per foe, atk.outerByType, ehWhy, AI_WAVE=k direct wave start; runner progress/shots/enemies-ai/c2r2/probe/aiprobe.sh).
 Baseline (unchanged r11 code, same seeds — the stage probes ARE deterministic per seed: S1 2P reproduces the board's numbers exactly):
 anyFoeClipped S1 2P 64.1 % / S2 2P 64.3 % / S2 skeleton wave 67.5 %; hero–hero hh08 28.6 / 35.5 / 53.5 %.
@@ -701,3 +701,60 @@ Probe sets (2P, 120 s stage / 60 s skeleton wave; progress/shots/enemies-ai/c2r2
 (g19 = all changes but the off-row floor and the foe–foe squeeze; partner gap 1.9 m — the same set at 1.15 m: hh08 6.0–13.3, avg 8.2 vs 6.3.)
 Remaining clip frames are mostly the stage-2 GRAVE RISE (skeletons scripted to rise at x 11 while the camera sits on the lock's
 left end: 52 frames per skeleton-wave run) and knockdown flights reaching the wall — a stage-data spot, not AI (posted on coord).
+### Checkpoint 4 — FINAL (2026-10-24, round-13 resume after the 23 Oct overload; Claude Opus 5.5)
+Final configuration (defaults set; nothing removed — every piece keeps its A/B switch):
+- OFF-ROW FLOOR stays ON (`noEhFar` = off). Foe–foe SQUEEZE is now OFF by default (`director.ffSqueeze = true` turns it on;
+  `noFfSqueeze` gone, the hero squeeze keeps `noSqueeze`). Decided on a 3-way A/B, same seeds 12345 + 7, 2P, S1/S2/skeleton
+  wave (progress/shots/enemies-ai/c2r2/probe/r13on_* / r13nf_* / r13nq_*):
+  | variant (S1+S2, 2 seeds) | eh06 | hh08 | ee08 | first-attack ctlMax (in control) / runs over 6 s |
+  |---|---|---|---|---|
+  | all on (off-row floor + foe–foe squeeze) | 1.1–5.4 | 2.5–4.7 | 0.5–5.7 | 8.2 / 9.7 / 12.3 / 14.6 — 4 of 4 over 6 s |
+  | no off-row floor | 3.7–7.9 | 1.8–10.3 | 0.1–4.5 | 4.1–6.9 — 1 of 4 |
+  | no foe–foe squeeze (CHOSEN) | 2.1–5.6 | 3.8–7.0 | 0.7–5.7 | 5.4–5.6 — 0 of 4 |
+  The squeeze stepped walkers off their row in depth and parked them: a foe in control 8–15 s before its first swing, with
+  ee08 no better. The off-row floor halves foe-on-hero contact (S1 eh06 4.5 → 2.2). (Probes are deterministic per seed: the
+  default-code re-run of the chosen variant reproduced r13nq exactly.)
+- NEW — SOFTLOCK GATE FIX (`src/ai/heroBot.js`, `&botthief=0` = old rule): the first gate run on the chosen config FAILED —
+  full 2P: stage 1 stuck 800 s at screen 1 wave 2 (5 softlocks incl. the stage-cap cascade); strict 1P: 1 softlock in stage 4.
+  Both = a LONE LOOT THIEF at the left lock wall (x 16 / x 40, z −2.4) in the 'go' phase: thieves never hold a wave, so the
+  stage showed GO, but the bot still targeted the thief (hurtable), walked into its camera clamp at the frame edge and never
+  walked on. Now a thief (def.passive) is dropped from the bot's targets once the stage can advance or while it is within
+  THIEF_EDGE 0.15 of a frame edge (the level's strand check removes it). Same class as the r9 2P thief softlock.
+### Final probe batch (default code incl. the bot fix; 2P, 4 seeds 12345/7/2024/99; 120 s stage / 60 s skeleton wave; 800x450;
+RTX 5070 all 12, pageErrors 0, consoleErrors 0) — progress/shots/enemies-ai/c2r2/probe/r13g_<scen>_2p_<seed>/ai_stage.json
+| set | anyFoeClipped | hero–hero hh08 | outer/pinned atk | eh06 (row) | first-attack p90 · ctlMax (runs > 6 s) | ee08 | strict idle | atk/min · hero dmg/min |
+|---|---|---|---|---|---|---|---|---|
+| r11 base (board) S1 / S2 / skel | 64.1 / 64.3 / 67.5 | 28.6 / 35.5 / 53.5 | 0/2 · 7/8 · 4/5 | 8.85 / 7.21 / 5.28 | 10.3 · 7.0 · 3.8 (latency incl. being hit) | 0 / 0 / 0 | 6.4 / 4.1 / 3.6 | 14–21 · 19–48 |
+| FINAL S1 (4 seeds) | 1.13 [0.5–2.0] | 5.25 [3.1–6.4] | 0 / 2 | 2.23 [0.3–4.4] (0.55) | 5.7 · 4.6 [3.1–7.9] (1/4) | 2.79 [1.0–5.4] | 6.3 | 24.0 · 35.9 |
+| FINAL S2 (4 seeds) | 1.80 [1.0–3.0] | 3.50 [2.5–4.6] | 0 / 5 | 3.67 [1.3–7.1] (1.18) | 9.8 · 5.8 [3.9–7.6] (2/4) | 1.29 [0.2–3.4] | 6.8 | 25.4 · 39.9 |
+| FINAL skeleton wave (4 seeds) | 4.05 [2.4–6.0] | 4.27 [1.1–11.0] | 0 / 2 | 4.38 [2.3–6.1] (2.20) | 8.7 · 5.4 [2.6–8.3] (1/4) | 0.91 [0.4–1.5] | 7.2 | 24.6 · 28.6 |
+Board gap → fixed: (1) EDGE COLLAPSE anyFoeClipped 64–67 % → 1.1 / 1.8 / 4.1 %; every struck foe inside the frame in all 4
+clips (min inset 166–217 px at 1600). (2) SKELETON OUTER ATTACKS 7 + 4 → 0 outer-side attacks in 12 runs (0 of 9 pinned starts).
+(3) CO-OP HERO STACKING hh08 28.6–53.5 % → 3.5–5.3 % mean. (4) FIRST ATTACK: in-control latency ≤ 6 s in 8 of 12 runs, worst 8.3 s
+(p90 incl. time spent being comboed 5.7–9.8 s); waiters split both flanks. (5) foe–hero < 0.6 m: S1 8.85 → 2.2 %, S2 7.21 → 3.7 %
+(target < 3 %: met on S1, close on S2), on-row 0.6–1.2 %. Pressure kept: 24–25 attacks/min, 29–40 hero dmg/min (2 heroes).
+### Clips (1600x900 game camera, 2P stage mode, 60 frames @ 33 ms, --sheet --mp4, ai_clip.mjs; RTX 5070, page/console errors 0)
+progress/shots/enemies-ai/c2r2/clips/: r13_s1_2p (warm 14 s), r13_s2_2p (warm 20 s), r13_sk_2p (skeleton wave, warm 4 s — bots
+mostly magic), r13_sk_2p_b (skeleton wave, seed 7, warm 1.2 s — skeletons reform and walk in, best AI read). clip_foes.json:
+struck foes inside 90 px: 8/8, 27/27, 6/6 (none struck in _b). clipcheck: freeze 0 / flash 0 / blank 0 on all; spikes = magic
+casts (sk frame 7, sk_b frames 4–7 = end of a lightning cast; frames checked). sk: the only near-edge body is a knocked-down
+loot thief (frameWall exempts thieves by design — they flee off-screen).
+### THE GATE (tools/scenarios/playthrough.mjs from the title, real flow, no god mode; progress/shots/enemies-ai/c2r2/gate/)
+| run | result | softlocks | errors (page / console / game) | notes |
+|---|---|---|---|---|
+| r13_arcade1p (strict, PT_ARCADE=1) | GAME OVER in stage 5 (all 4 earlier stages cleared) | 0 | 0 / 0 / 0 | before the bot fix: 1 (stage-4 thief) |
+| r13_full1p | complete (ending → ranking) | 0 | 0 / 0 / 0 | 1 QA extra credit |
+| r13_full2p | complete | 0 | 0 / 0 / 0 | before the bot fix: 5 (stage 1 961 s → now 291 s) |
+Pre-fix runs kept in gate/r13a_failed/. One full-1P re-run was NOT an AI softlock and is kept in gate/r13b_paused/: stage 4
+loaded to a blank white canvas (WebGL context lost under machine load), and Renderer._onContextLost opened the PAUSE menu during
+the harness's realtime perf sample (manual clock off) — the harness never resumes, so every later check counted as a softlock.
+Posted to Performance (coord). Re-ran: clean.
+### Known / not fixed
+- First-attack tail: 4 of 12 runs have 1–2 foes 7.6–8.3 s in control before its first swing (mostly late waves, heat ceiling
+  with 4–6 foes up); FIRST_DUE (3 s) makes it overdue but the global heat/strike gap still queues it.
+- ee08 2.8 / 1.3 / 0.9 % (r11: 0): almost all W+W (two walkers crossing); still pairs ≤ 0.4 %. The foe–foe squeeze that targeted
+  them cost first-attack latency (above).
+- Skeleton wave anyFoeClipped 2.4–6 %: the stage-2 grave rise at x 11 (stage data, posted to Stages) + knocked-down thieves.
+- Bots lean on magic in the skeleton wave (heroBot cast rules, unchanged): good for pressure, hides crowd AI in short clips.
+### Perf: no GPU cost (no render/material change). CPU: the foe–foe squeeze now off (less work); the bot thief filter runs only
+while a thief is alive (≤ 2 viewRange calls per bot tick).
