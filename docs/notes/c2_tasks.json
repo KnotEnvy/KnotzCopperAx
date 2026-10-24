@@ -1,7 +1,7 @@
 {
  "wave": "C2",
  "started": "2026-10-22",
- "task_prefix": "node:delegated-task:command%3Amcp%3Ab8a2bd7b-f5b9-47dd-ad99-e9db75f04dd1%3Adelegate-task%3A",
+ "task_prefix": "node:delegated-task:command%3Amcp%3A2ea3920f-0913-4064-9cb9-ac5f18cd18bc%3Adelegate-task%3A",
  "plan": [
   "A: C1 pre-commit fixes (Fable: Death Stab, rim fade, Seraphine hair-tris; Opus: ogre hurtbox) + Sol 6.1 low concept refs (docs/refs/c2)",
   "B: C1 wrap-up: quiet perfbench x2 (Fable QA seat), 1P+2P playthroughs (Haiku), prune, ask user to commit",
@@ -11,7 +11,19 @@
   "policy": "user 2026-10-22: use Sol 6.1 low imagegen for model reference images when it helps scores; reference only, never shipped",
   "pilot": "ok: image_gen__imagegen, 1312x1199, ~1 min; pilot drew a male viper -> _rejected (DESIGN says Viper Maiden)"
  },
- "running": {},
+ "running": {
+  "c2-r13-perf-platform": "Opus xhigh perf-1650 platform guard",
+  "c2-r13-marauder": "Opus high enemies-art-1 i8 promote",
+  "c2-r13-viper": "Opus high enemies-art-3 i6 release",
+  "c2-r13-varkhul": "Opus high Enemy Art C Varkhul assets",
+  "c2-r13-bosses": "Opus high bosses i13 verify",
+  "c2-r13-ai": "Opus high enemies-ai i12 final batch + gate",
+  "c2-r13-seraphine": "Fable high hero-seraphine i10 release",
+  "c2-r13-weapons": "Fable high hero-weapons i6 release + evidence",
+  "c2-r13-ui": "Sonnet high ui-flow i13",
+  "c2-pack-vfx-hitfx-r13": "Haiku medium pack",
+  "c2-pack-shared-fire-library-r7": "Haiku medium pack"
+ },
  "results": {
   "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
   "c2-refs-heroes-1": "APPROVED all 5. seraphine_head = strongest target (clean heroic face, big braid clumps, circlet, ochre stripe); seraphine_full good outfit read but boots have heels -> builders use flat wrapped boots; brann_head + gorrim_head on-model; hero_weapons great chunky read but Grudgebrand grip too short for a two-hander -> keep our 2-hand grip length",
@@ -153,14 +165,18 @@
   "c2-r5-earth": "DONE i12 sculpted basalt chunks, full-shaft magma channels, boss clearance, cooling collapse, dust, articulated fist; hold 6.96 ms OD 2.42. Orchestrator look: channels climb full height (read a bit like zigzag neon), columns stacked chunks -> pack",
   "c2-overload-2026-10-23": "Machine overload ~13:00-20:00 UTC 23 Oct: marauder+thief r8 release bakes 12+9 GB, swap full, load 60-98; body EMIT bake 4 h; Claude builders died with ECONNRESET (UI, bosses, seraphine, weapons), viper/varkhul cancelled, AI/marauder/fire-hitfx/earth-pack interrupted; machine restarted ~00:10 UTC 24 Oct. Stage1 r14 + ui-hands r13 + earth r12 finished before it. Previously running: {\"c2-r2-viper\":\"Opus high enemies-art-3 i6\",\"c2-r3-seraphine\":\"Fable high hero-seraphine i10 (alpha hair cards, new approach)\",\"c2-r3-marauder\":\"Opus high enemies-art-1 i8\",\"c2-r4-ui\":\"Sonnet high ui-flow i13\",\"c2-r2-ai\":\"Opus high enemies-ai i12\",\"c2-r6-stage1\":\"Astra high lookdev-stage1 i14\",\"c2-r6-weapons\":\"Fable high hero-weapons i6 (copper value range, select specular, Dusk steel)\",\"c2-r7-fire-hitfx\":\"Sol xhigh vfx-hitfx i13 (authored directional frames, NEW APPROACH) + fire i7\",\"c2-r3-boss-assets\":\"Opus high Enemy Art C: Varkhul rebuild to ref\",\"c2-r3-bosses\":\"Opus high bosses i13 (intros, witchfire, captain beat, framing)\",\"c2-pack-magic-vfx-r12\":\"pack runner (Luna)\"}",
   "c2-commit-crash-checkpoint": "COMMITTED 129f918 (143 files) WIP checkpoint of every builder (new orchestrator thread 2026-10-24)",
-  "c2-memory-gate": "Orchestrator interim fix 2026-10-24: blender-run waits for 14 GB free + hard cap 3 Blenders (owner rule); capture waits for 3 GB free; _wave-C2 rules updated (close everything, share :5190). Thorough version -> perf r13 platform brief."
+  "c2-memory-gate": "Orchestrator interim fix 2026-10-24: blender-run waits for 14 GB free + hard cap 3 Blenders (owner rule); capture waits for 3 GB free; _wave-C2 rules updated (close everything, share :5190). Thorough version -> perf r13 platform brief.",
+  "c2-r13-fire-hitfx": "DONE hitfx i13 + fire i7 verify: opposite-direction light/heavy pass; S1/S5 combat 7.47/10.15 ms ≈1650 Ti (S5 up from 9.29 — shared world/AI changes, perf follow-up), 0 new programs; CPU maxima 59.8/155.5 ms. Orchestrator look: directional wedge/fan reads like the TMNT/SoR4 refs; victims look pale/translucent in the frames after contact (contact fill) -> board judges -> packs",
+  "c2-pack-magic-vfx-r12-v2": "pack ok (8 img, 2 clips; partial attempt moved to progress/tmp/pack-magic-vfx-r12-partial; blind md5 checked; 1P clip 7 spikes in eruption window)",
+  "board-magic-vfx-r12": "7.08 FAIL (muse 7.17 / astra 7.0 / opus 6.83), best yet from 6.67: stacked chunks + full-height channels credited; channels uniform neon (no recess/falloff), flat faces + plate crowns, collapse unlit + opaque dark smoke, L4 cube pile -> next brief docs/notes/c2-briefs/r6_earth.txt (after the playtest)",
+  "c2-pack-lookdev-stage1-r14": "pack ok (8 img, 1 clip clean); blind = different frame of screen 3 (no exact match, MAD 9.2/255 vs screen-3.png) — acceptable for env items",
+  "board-lookdev-stage1-r14": "7.5 FAIL (opus 7.58 / sol 7.58 / muse 7.17), flat: cavity geometry + hut variety credited; ground flat wash over half the frame (opus+muse largest), cavity backing same pink as exterior (sol largest), porthole holes, regular courses, cold stones -> next brief docs/notes/c2-briefs/r7_stage1.txt (after the playtest)"
  },
  "devserver": {
-  "how": "setsid nohup npm run dev > progress/devserver.log (detached; harness background jobs die at 30 min)",
-  "vite_pid": 413324,
-  "started": "2026-10-22"
+  "how": "setsid nohup npm run dev > progress/devserver.log (detached)",
+  "started": "2026-10-24 01:32 UTC"
  },
- "task_prefix_note": "session prefix changed after a restart; the old prefix cff7078b... covers refs/fixes/wrap tasks",
+ "task_prefix_note": "orchestrator thread 5dd9e676 (2026-10-24); older prefixes b8a2bd7b / cff7078b belong to the previous thread",
  "round": "C2 r1 builders launched",
  "board_seats": {
   "Fable-built": "opus/sol/muse",
@@ -186,13 +202,14 @@
   "fire lib next round: rooted roof flames with DARK bases (no pale base), smoke per hole",
   "perf/platform: capture browsers fell back to SwiftShader twice under load (stage1 r11 pack, firelib r4 pack) - check tools/lib/browser.mjs GPU launch under contention",
   "perf: stage-1 CPU maxima 115.2/91.4 ms after r13 (allocations unmeasured)",
-  "Combat: death_stab_tip Brann stand now fails on test stage because the foe is a marauder that steps away (weapons r5)"
+  "Combat: death_stab_tip Brann stand now fails on test stage because the foe is a marauder that steps away (weapons r5)",
+  "perf: S5 combat 10.15 ms ≈1650 Ti after hitfx r13 (was 9.29 at r6); CPU maxima 155 ms in S5"
  ],
  "user_flags": [
   "Seraphine r9 uses a CC0 Blender Foundation Human Base Mesh (downloaded, provenance in docs/ASSET_SOURCES.md) - first third-party asset in the pipeline; tell the user"
  ],
  "resume_round": {
-  "status": "BRIEFS READY, NOT LAUNCHED (owner: push/merge/clean up first, then wait for instructions)",
+  "status": "LAUNCHED 2026-10-24 01:33 UTC",
   "common": "docs/notes/c2-briefs/resume_r13_common.txt",
   "tasks": {
    "c2-r13-perf-platform": "Opus 5.5 xhigh — docs/notes/c2-briefs/r13_perf_platform.txt",
@@ -209,5 +226,9 @@
    "c2-pack-magic-vfx-r12": "Haiku 5.5 medium — pack_magic-vfx_r12_resume.txt"
   },
   "after": "each finished item -> orchestrator look -> pack (Haiku) -> 3-seat board -> commit; then 1P+2P playthrough gate + perfbench -> owner playtest stop point; prune-progress only after the round (it deletes progress/tmp outputs builders need)"
+ },
+ "next_briefs": {
+  "magic-vfx": "docs/notes/c2-briefs/r6_earth.txt (Sol high, iter 13) — launch after the owner playtest",
+  "lookdev-stage1": "docs/notes/c2-briefs/r7_stage1.txt (Astra high, iter 15) — launch after the owner playtest"
  }
 }

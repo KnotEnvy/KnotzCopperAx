@@ -1,0 +1,20 @@
+{
+  "item": "lookdev-stage1",
+  "round": 14,
+  "images": [
+    {"path": "progress/qa/board-c2/lookdev-stage1-r14/views/screen-1.png", "what": "Stage 1 (Ashen Wilds), 2P Brann + Gorrim (bots), 1600x900 game camera, captured at game time 8000 ms after the intro, no repositioning. Full HUD."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r14/views/screen-2.png", "what": "Stage 1 second screen, 2P, 1600x900 game camera: enemies removed, heroes placed at the screen centre, 350 ms after the switch. Full HUD."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r14/views/screen-3.png", "what": "Stage 1 third screen, 2P, 1600x900 game camera: enemies removed, heroes placed at the screen centre, 350 ms after the switch. Full HUD."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r14/views/hut-close.png", "what": "Hut-close camera (fixed eye 8,5.4,-0.3 looking at 4.8,3,-10.4), 1600x900, captured after the screen loop. Full HUD."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r14/crops/cavity-hutclose-2x.png", "what": "2x nearest-neighbour crop of hut-close.png at x690 y250, 300x200 px source: interior of a burnt roof hole."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r14/crops/hole-gamecamera-2x.png", "what": "2x nearest-neighbour crop of screen-1.png at x790 y110, 240x150 px source: burnt roof hole at the game camera."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r14/crops/crops-sheet-2x.png", "what": "Stacked 2x nearest-neighbour crops: ground beside the lane (screen-1.png x300 y650, 400x200 source), stone cluster (hut-close.png x270 y790, 260x110 source), hut door and wall (hut-close.png x880 y640, 360x260 source). Native-scale ground crop is on disk at crops/ground-lane-native.png."},
+    {"path": "progress/qa/board-c2/lookdev-stage1-r14/blind/blind.png", "what": "Blind comparison sheet: three tiles, letters in random order, labels stripped, HUD cropped out of every tile. Answer key is in blind/key.json."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/lookdev-stage1-r14/melee/clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"}
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json"
+}

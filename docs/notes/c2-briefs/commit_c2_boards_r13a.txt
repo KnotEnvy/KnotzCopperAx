@@ -1,0 +1,12 @@
+C2: boards for earth r12 (7.08, up from 6.67) and stage-1 r14 (7.5, flat); hit fx r13 + fire r7 handoff; next briefs
+
+- earth magic r12: 7.08 FAIL (muse 7.17 / astra 7.0 / opus 6.83), best yet. Stacked basalt chunks and full-height magma
+  channels credited. Gaps: channels read as uniform neon strips (no recess walls or falloff), flat faceted faces and plate
+  crowns, an unlit collapse with opaque dark smoke, an L4 fist that reads as a cube pile. Next: c2-briefs/r6_earth.txt.
+- stage 1 r14: 7.5 FAIL (opus 7.58 / sol 7.58 / muse 7.17). Real hole cavities and hut variety credited. Gaps: the ground
+  is a flat brown-violet wash over half the frame; the cavity backing is lit the same pink as the outside thatch; porthole
+  holes, regular thatch courses, cold toy-like stones. Next: c2-briefs/r7_stage1.txt.
+- hit fx r13 + fire r7 (Sol): resume verification done (both swing directions pass; S1/S5 combat 7.47/10.15 ms on the
+  1650 Ti column, 0 new programs); notes and progress at critic. Pack briefs for both + board context files.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

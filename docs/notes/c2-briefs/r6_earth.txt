@@ -1,0 +1,33 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, high) on KnotzCopperAx — earth spell builder. Item: magic-vfx, iter 13.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes (C2 r12)
+and the r12 board verdicts progress/qa/board-c2/magic-vfx-r12/seat-*.json + evidence (stage1-1p/hold.png,
+stage1-2p/hold.png, stage1-1p/crumble.png, stage1-2p/crumble.png, stage1-2p/sheet.png, crop-seam-face.png, crop-crown.png,
+crop-debris-dust.png, boss/hold.png, tiers/L1-L4_peak_2x2.png) first.
+Refs: docs/refs/c2/vfx/earth_basalt_fracture_closeup.png (channel cross-section, offset chunks, jagged crowns) and
+docs/refs/c2/vfx/earth_stone_pillars.png. Reference only — never ship them.
+
+Board C2 r12 = 7.08 FAIL (Muse 7.17 / Astra 7.0 / Opus 6.83) — best yet (6.25 → 6.33 → 6.5 → 6.67 → 7.08); readability
+8 from two seats. Credited: the stacked offset chunks, jagged channels climbing the full height, warm ground light, the
+readable eruption → launch → collapse, one column kept clear of the boss. Still ours is below both blind references.
+Fixes, in order:
+  1. CHANNELS AS RECESSED CRACKS, NOT NEON (Muse's largest gap, Astra's too): today every channel glows the same full-bright
+     white-yellow from base to crown with hard edges, and bloom hides any depth. Build a real cross-section: dark inner
+     channel walls, then a radial gradient white core → orange → dark-red crust at the lips; 2-3 pinch points per shaft
+     (the crack narrows/closes and reopens); brightness falls off with height so crowns run dimmer and redder than bases.
+     Acceptance: in a 2x crop at 1600x900 with bloom OFF (A/B switch) the channel still reads as a recess with walls and a
+     gradient; with bloom on no channel is uniform white along its length.
+  2. ROCK SURFACE + CROWNS (Astra's largest gap): broad faces still read as smooth faceted triangles with uniform grey
+     shading; crowns are flat-cut tops / thin pointed plates. Add chipped thickness, rough stone relief and AO breakup on the
+     lit planes, and broken crowns (several jagged chunks, not one cap). Acceptance: crop-crown framing shows ≥ 3 separate
+     broken chunks per crown and no flat face wider than ~1/3 of the column width without relief.
+  3. COLLAPSE (Opus's largest gap): at crumble +100-300 ms the broken columns are unlit blue-grey chunks wrapped in flat,
+     opaque, dark-brown smoke cards ("dirty blobs"). Every fracture face gets an emissive ember gradient (orange at the break,
+     fading to dark rock over ~20-30 % of the chunk) that cools over ~0.5 s; the dust becomes a lighter, warm-lit,
+     semi-transparent billow lit by the magma, with varied alpha, fading faster. Acceptance: at the game camera no
+     collapsing column reads darker than the ground around it.
+  4. L4 FIST + L3: L4 reads as a pile of glowing cubes — give it knuckle/finger segmentation and a clear silhouette beat
+     before impact; fix the empty reaction inset; L3 boulders need form shading (not flat dark cubes).
+Keep: perf (L2 hold ≤ 7 ms ≈1650 Ti, 0 new programs), boss clearance, contact counts 4/8/16/24.
+Evidence: 1P + 2P holds, crumble at +100/+200/+300 ms, bloom-on/off 2x channel pair, crown crop, boss hold, L1-L4 peak sheet,
+clips + clipcheck, perfbench. progress: --item magic-vfx --status building --iter 13 → critic at the end. Notes "## Wave C2 r13".
+Do not commit. Kill every process you started. End with the json block.

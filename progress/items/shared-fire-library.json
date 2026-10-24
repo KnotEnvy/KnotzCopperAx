@@ -2,13 +2,17 @@
   "id": "shared-fire-library",
   "title": "Shared authored fire library",
   "wave": "C2",
-  "status": "building",
+  "status": "critic",
   "iter": 7,
   "score": 6.75,
   "verdict": "FAIL",
   "gap": "Board C2 r6 (Astra 7.33 / Opus 6.75 / Muse 6.33; 7.33 -> 6.75): rooted camp tongues + roof ember beds credited. Fire HIT near-invisible (thin wisps ~0.1% of frame, gone by 198 ms, faint soot); flat single-value orange, no core ramp; campfire smoke = stamped comma spirals; fireball impact tiny lump + floating puff; roof sparse tufts no smoke column",
-  "note": "Chunky ramped hit tongues plus dark soot through429ms, separated camp roots/smoke, rooted roof ember beds. 64 padded cells pass; S1/S5 7.37/9.29ms,0 new programs; board pending.",
+  "note": "Resume complete: rooted fire/smoke and contact fireball evidence indexed; S1/S5 7.47/10.15ms,0 new programs. Early fire coverage excess and CPU/roof limits retained.",
   "shots": [
+    "progress/shots/shared-fire-library/r7/camp-final/frame_0000.png",
+    "progress/shots/shared-fire-library/r7/fire-final/fire-strip.png",
+    "progress/shots/shared-fire-library/r7/board-gap-fixed.png",
+    "progress/shots/shared-fire-library/r7/roof-final/roof-game.png",
     "progress/shots/shared-fire-library/r6/fire-hit-2x.png",
     "progress/shots/shared-fire-library/r5/camp-final/frame_0000.png",
     "progress/shots/shared-fire-library/r4/camp-final/frame_0000.png",
@@ -24,6 +28,9 @@
     "progress/shots/shared-fire-library/r1/atlas-preview.png"
   ],
   "clips": [
+    "progress/shots/shared-fire-library/r7/camp-final/clip.mp4",
+    "progress/shots/shared-fire-library/r7/fire-final/clip.mp4",
+    "progress/shots/shared-fire-library/r7/fireball/clip.mp4",
     "progress/shots/shared-fire-library/r6/fire-final2/clip.mp4",
     "progress/shots/shared-fire-library/r5/camp-final/clip.mp4",
     "progress/shots/shared-fire-library/r4/camp-final/clip.mp4",
@@ -83,5 +90,5 @@
     }
   ],
   "created": "2026-10-23T03:32:36.466Z",
-  "updated": "2026-10-23T12:57:22.983Z"
+  "updated": "2026-10-24T01:38:54.667Z"
 }

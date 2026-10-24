@@ -2,13 +2,17 @@
   "id": "vfx-hitfx",
   "title": "VFX: hit feedback + effect library",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 13,
   "score": 6.25,
   "verdict": "FAIL",
   "gap": "Board C2 r12 (Astra 6.92 / Opus 6.17 / Muse 5.8; 6.17 -> 6.25): HDR core fixed (probe 9.84 luma) credited. All hit types = one flat radial orange 8-point star card differing only in scale; no swing-aligned wedge/shards/streaks; debris chips 0 (r11 fragments gone); contact light lights floor pool not torso; heavy ring = selection ellipse + dark disc at 66 ms; magic_fire too small to judge",
-  "note": "HDR core proven at 9.65/2.09 Y at0/+33ms; scaled Heavy light burst, torso/arm light A/B, small dusty kick. S1/S5 7.37/9.29ms,0 new programs; board pending.",
+  "note": "Resume verified: opposite Light/Heavy directions, metal fragments and 20 contact projections; S1/S5 7.47/10.15ms,0 new programs. Pack complete; CPU excess retained.",
   "shots": [
+    "progress/shots/vfx-hitfx/r13/light-native.png",
+    "progress/shots/vfx-hitfx/r13/contacts-and-refs-400x225.png",
+    "progress/shots/vfx-hitfx/r13/swing-direction-panel.png",
+    "progress/shots/vfx-hitfx/r13/board-gap-fixed.png",
     "progress/shots/vfx-hitfx/r12/light-brawl-native.png",
     "progress/shots/vfx-hitfx/r11/light-brawl-native.png",
     "progress/shots/vfx-hitfx/r10/light-brawl-native.png",
@@ -38,6 +42,7 @@
     "progress/shots/critic/vfx-hitfx-r1/weights/ko_b.png"
   ],
   "clips": [
+    "progress/shots/vfx-hitfx/r13/brawl/clip.mp4",
     "progress/shots/vfx-hitfx/r12/brawl-final2/clip.mp4",
     "progress/shots/vfx-hitfx/r11/brawl-final/clip.mp4",
     "progress/shots/vfx-hitfx/r10/brawl-verified/clip.mp4",
@@ -48,8 +53,7 @@
     "progress/shots/vfx-hitfx/r5/brawl-stage2/clip.mp4",
     "progress/shots/vfx-hitfx/r4/light-game-retry/clip.mp4",
     "progress/shots/vfx-hitfx/r3/brawl1/clip.mp4",
-    "progress/shots/vfx-hitfx/r3/brawl2/clip.mp4",
-    "progress/shots/critic/vfx-hitfx-r2/brawl/clip.mp4"
+    "progress/shots/vfx-hitfx/r3/brawl2/clip.mp4"
   ],
   "history": [
     {
@@ -142,5 +146,5 @@
     }
   ],
   "created": "2026-09-23T21:54:22.996Z",
-  "updated": "2026-10-23T12:57:22.874Z"
+  "updated": "2026-10-24T01:38:54.599Z"
 }

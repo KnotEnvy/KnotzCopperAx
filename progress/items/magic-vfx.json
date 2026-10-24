@@ -4,9 +4,9 @@
   "wave": "B",
   "status": "critic",
   "iter": 12,
-  "score": 6.67,
+  "score": 7.08,
   "verdict": "FAIL",
-  "gap": "Board C2 r11 (Astra 7.25 / Muse 6.5 / Opus 6.42; 6.5 -> 6.67): wide base seams + spill credited; upper 2/3 of shafts still thin straight pinstripe seams on broad flat plates, blade crowns; boss = dark slabs no magma; collapse unlit crumpled chunks little dust; L4 barrel/mitten no quake; L3 flat card",
+  "gap": "Board C2 r12 (Muse 7.17 / Astra 7.0 / Opus 6.83; 6.67 -> 7.08, best yet): stacked chunks + full-height channels credited; channels = uniform full-bright neon strips (no recess walls, no falloff, bloom hides depth), broad flat faceted faces, plate crowns; collapse unlit + opaque dark smoke blobs; L4 fist reads as cube pile, empty inset",
   "note": "r12 sculpted joint masses/full-shaft magma; hold6.96ms OD2.42; bossOcc0; canon all tiers; ONE release",
   "shots": [
     "progress/shots/magic-vfx/c2r12/stage1-2p-release/hold.png",
@@ -122,8 +122,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r11 (Astra 7.25 / Muse 6.5 / Opus 6.42; 6.5 -> 6.67): wide base seams + spill credited; upper 2/3 of shafts still thin straight pinstripe seams on broad flat plates, blade crowns; boss = dark slabs no magma; collapse unlit crumpled chunks little dust; L4 barrel/mitten no quake; L3 flat card",
       "shot": "progress/shots/magic-vfx/c2r11/stage1-2p-verified/hold.png"
+    },
+    {
+      "t": "2026-10-24T01:52:13.425Z",
+      "iter": 12,
+      "score": 7.08,
+      "verdict": "FAIL",
+      "gap": "Board C2 r12 (Muse 7.17 / Astra 7.0 / Opus 6.83; 6.67 -> 7.08, best yet): stacked chunks + full-height channels credited; channels = uniform full-bright neon strips (no recess walls, no falloff, bloom hides depth), broad flat faceted faces, plate crowns; collapse unlit + opaque dark smoke blobs; L4 fist reads as cube pile, empty inset",
+      "shot": "progress/shots/magic-vfx/c2r12/stage1-2p-release/hold.png"
     }
   ],
   "created": "2026-09-24T12:09:13.068Z",
-  "updated": "2026-10-23T13:13:11.529Z"
+  "updated": "2026-10-24T01:52:13.425Z"
 }

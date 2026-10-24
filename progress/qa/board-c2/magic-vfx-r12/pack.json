@@ -1,0 +1,52 @@
+{
+  "item": "magic-vfx",
+  "round": 12,
+  "images": [
+    {
+      "path": "stage1-1p/hold.png",
+      "what": "Stage 1, Brann 1P, L2 Stone Pillars cast at full eruption hold, game camera, 1600x900"
+    },
+    {
+      "path": "stage1-2p/hold.png",
+      "what": "Stage 1, Brann and Seraphine 2P, L2 Stone Pillars cast at full eruption hold, game camera, 1600x900"
+    },
+    {
+      "path": "boss/hold.png",
+      "what": "Stage 2 screen 3 boss fight (Brann and Seraphine 2P), L2 Stone Pillars cast at full eruption hold, game camera"
+    },
+    {
+      "path": "tiers/L1-L4_peak_2x2.png",
+      "what": "Stage 1 game-camera peak frames for L1, L2, L3 and L4 earth casts, one frame each, 2x2 layout"
+    },
+    {
+      "path": "crop-crown.png",
+      "what": "2x nearest crop of a basalt column crown from stage1-1p/hold.png"
+    },
+    {
+      "path": "crop-seam-face.png",
+      "what": "2x nearest crop of a basalt column face with recessed magma cracks from stage1-2p/hold.png"
+    },
+    {
+      "path": "crop-debris-dust.png",
+      "what": "2x nearest crop of a column base with debris and dust from stage1-2p/hold.png"
+    },
+    {
+      "path": "blind/blind.png",
+      "what": "Blind comparison triptych: three tiles labelled A, B, C, HUD cropped, game-camera earth cast frame and two shipped-game references"
+    }
+  ],
+  "clips": [
+    {
+      "path": "stage1-1p/clip.mp4",
+      "clipcheck": "freeze 0 · spike 7 · flash 0 · blank 0"
+    },
+    {
+      "path": "stage1-2p/clip.mp4",
+      "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "Captures: stage1-1p and stage1-2p are 60 frames at 33 ms (clip.mp4 and sheet.png, cast start through eruption, launches and crumble); each hold is the full-eruption frame. boss is 48 frames at 66 ms with the boss-fight hold. tiers/ is the earth_tiers scenario: L1-L4 peaks, all-tiers.json pass with totals 4/8/16/24 per tier, peak census 1,238,079 triangles on T4 (under 1.5M), 0 game or link errors. Report gpu for every capture is the RTX 5070 (ANGLE D3D12 NVIDIA GeForce RTX 5070), with 0 pageErrors and 0 consoleErrors in stage1-1p, stage1-2p, boss and tiers. Clipcheck: stage1-1p spikes fall at frames 15-22 (eruption window); stage1-2p has one spike. Blind pair: the 'ours' tile is HUD-cropped (top 215 px removed). Hash check: raw-pixel MD5 of the blind tile source and of its cropped region compared against all 7 non-blind images[] files, 0 matches. Crops are 2x nearest from stage1-1p/hold.png and stage1-2p/hold.png. The 0.5x thumbnail of the 1P hold was not produced because the 8-image cap is reached."
+}

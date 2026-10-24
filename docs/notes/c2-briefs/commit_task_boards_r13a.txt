@@ -1,0 +1,16 @@
+Commit task (follow /home/knotz2/code/KnotzCopperAx/docs/notes/c2-briefs/committer.md exactly — the message file's trailer is used UNMODIFIED).
+Message file: docs/notes/c2-briefs/commit_c2_boards_r13a.txt
+INCLUDE (git add -A -- these paths only):
+  progress/qa/board-c2/magic-vfx-r12
+  progress/qa/board-c2/lookdev-stage1-r14
+  progress/items/magic-vfx.json
+  progress/items/lookdev-stage1.json
+  progress/items/vfx-hitfx.json
+  progress/items/shared-fire-library.json
+  docs/notes/vfx-hitfx.md
+  docs/notes/shared-fire-library.md
+  docs/notes/board-c2-extras
+  docs/notes/c2-briefs
+  docs/notes/c2_tasks.json
+EXCLUDE: everything else (about 9 builders are live and editing src/, blender/, public/, other notes, progress items and
+docs/notes/_coord-C2.md). The .gitignore already limits board dirs to board.json / seat-*.json / pack.json.

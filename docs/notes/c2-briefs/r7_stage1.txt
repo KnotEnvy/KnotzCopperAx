@@ -1,0 +1,32 @@
+You are the Stages & World Look team (GPT-6 Astra, high) on KnotzCopperAx. Item: lookdev-stage1 (Ashen Wilds), iter 15.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes (C2 r13/r14)
+and the r14 board verdicts progress/qa/board-c2/lookdev-stage1-r14/seat-*.json + evidence (views/screen-1..3.png,
+views/hut-close.png, crops/cavity-hutclose-2x.png, crops/hole-gamecamera-2x.png, crops/ground-lane-native.png,
+crops/crops-sheet-2x.png, blind/blind.png) first.
+Refs: docs/refs/c2/world/ashen_wilds.png (ground + dressing density), burnt_hut.png, burnt_thatch_closeup.png. Reference only.
+
+Board C2 r14 = 7.5 FAIL (Opus 7.58 / Sol 7.58 / Muse 7.17) — flat (7.17 → 7.33 → 7.5 → 7.5); readability 8-8.5 and
+fidelity 8 everywhere, craft 7 and innovation 6-7.5 hold it back. Credited: the black void is gone (real rafters, purlins,
+rear reed packing), hut variety (bare-frame hut, half-collapsed hut), dusk haze + burning keep, clear fighters. Blind: below
+Trine 5 (6.5-7.3 vs 9-9.5). Fixes, in order:
+  1. THE GROUND (Opus's and Muse's largest gap): the lane covers about half of every frame and still reads as an almost
+     uniform flat brown-violet plane with soft horizontal banding, sparse tufts, pea-sized pebbles and flat black slab cards;
+     the r14 cart tracks and ash/char/scuff mask barely show at 1600x900. Make large-scale breakup readable at the game
+     camera: darker char/ash patches, rutted cart tracks with shaded raised edges, trampled-mud vs dry-dirt zones, scorch
+     marks near the burning huts, denser verge/debris that breaks the bands; replace flat debris cards with props that have
+     thickness and contact shadows. Acceptance: a luminance histogram of the lane region (y 500-750 at 1600x900) clearly
+     wider than r14's, and no 200 px patch that repeats another; compare r14 vs r15 side by side in your evidence.
+  2. CAVITY VALUE (Sol's largest gap, both others' secondary): the rear reed backing is lit the same pink as the outside
+     thatch, so at the game camera the hole reads as a pink lattice window. Interior at ~30-40 % of the exterior thatch's
+     brightness with a dark backing gradient and per-slat value variation; amber bounce only from below/near the fire;
+     break the continuous backing into recessed irregular remnants; charred texture on the rafters, dimensional broken ends
+     with contact shadows. Acceptance: hole-gamecamera crop reads as a dark damaged volume without the close-up.
+  3. HOLE SHAPES + COURSES: screen-3's two holes are near-identical smooth ovals with a cross-bar ("portholes") — irregular
+     collapsed outlines, different per hut; thatch courses less regular (vary course height/offset, sag).
+  4. STONES: low-poly facets, smeared texture, cold blue-grey that clashes with the warm grade — warmer, rougher albedo
+     breakup, harder edge highlights, no toy-like soft highlight.
+Flames on the holes are the Magic & VFX team's fire library (not yours); keep using its API.
+Keep: combat ≤ 9 ms ≈1650 Ti, 0 new programs; CPU frame maxima must not grow (they are already over budget — report them).
+Evidence: the three screens, hut close, the four crops above, r14-vs-r15 ground panel + histogram, melee clip + clipcheck,
+perfbench. progress: --item lookdev-stage1 --status building --iter 15 → critic. Notes "## Wave C2 r15". Do not commit.
+Kill every process you started. End with the json block.
