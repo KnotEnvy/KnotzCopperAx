@@ -1502,9 +1502,10 @@
       },
       "c2-r16c-weapons": {
         "who": "Opus 5.5 high (swap from Sonnet) — r11_heroes_weapons.txt",
-        "status": "RUNNING",
+        "status": "DONE",
         "port": 5190,
-        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16c-weapons"
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16c-weapons",
+        "result": "i11 critic: ax own shader branch + rebake (salmon 0 %), Dusk thin trail, Grudgebrand bevel-only highlight; ~2 min GLSL error ~16:50Z fixed"
       },
       "c2-pack-magic-vfx-r17": {
         "status": "DONE",
@@ -1607,6 +1608,14 @@
       "c2-pack-enemies-ai-r16": {
         "status": "RUNNING",
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-pack-enemies-ai-r16"
+      },
+      "c2-commit-r16p": {
+        "status": "DONE",
+        "result": "COMMITTED 44d9ea6 (14 files) AI i16 + Seraphine r15 board"
+      },
+      "c2-pack-hero-weapons-r11": {
+        "status": "RUNNING",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-pack-hero-weapons-r11"
       }
     },
     "results": {

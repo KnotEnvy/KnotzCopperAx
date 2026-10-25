@@ -594,3 +594,77 @@ Fixes in the brief's order. ONE Blender release (Grudgebrand, after one fast pre
 - PERF (perfbench --dev --baseline self --base-extra "&wglint=0", same session, Gorrim, 1920x1080 high): S1 combat 7.37 vs 7.37 ms ≈1650 Ti (ratio .998 [.993,1.001]), S5 combat 9.00 vs 8.91 (1.004 [.998,1.005]); 0 new programs (S1 shows the same pre-existing common storm ShaderMaterial transition in both). Select perf (select_hands_perf, 1920x1080 high, hands included): 9.21 ms ≈1650 Ti (<= 9.64), 77 calls, 61 programs (same as r9). Round-15 gate S5 combat 11.30 ms is for the full Brann+Seraphine run; weapon changes add arithmetic only inside the uniform-gated weapon branch.
 - Incidents: none this round (Trails.js and characterLook.js both passed `node --check` before every save; no backticks in the GLSL template strings). A stray `perfbench --help` started a real run for ~2 min (stopped).
 - Not done / limits: Copper Ax whole-head p90 stays ~.56 (Muse's .65 would need the key bit pushed into peach); Dusk select luminance still ~20 % over play; Dawn/Dusk edge-on pirouette ticks unchanged (no attack-clip edits).
+
+## Wave C2 r11 (iter 11) — round 16, Claude Opus 5.5 (board r10 7.25: Sol 7.5 / Opus 7.17 / Muse 7.17)
+
+Fixes in the brief's order. ONE Blender release (Copper Ax, after two fast previews); everything else shader / uniform / trail
+code. Anchors, named nodes, hit volumes, rigs, clips untouched. Evidence: progress/shots/hero-weapons/c2r11/evidence/.
+
+### 1. The Copper Ax — cause found by term isolation, then fixed
+- NEW TOOL tools/scenarios/weapon_ax_terms.mjs: on chosen probe frames it re-renders the SAME pose (renderer.render(0)) once per
+  variant, switching one term off through the per-material uniforms (hotOff = streak ~0, glintOff = whole weapon branch,
+  lockOff = + hue lock, rimOff, envOff, postOff = no AgX/grade), reads back LINEAR HDR of the depth-tested ax pixels, and classes
+  each pixel by its albedo texel (body / pale band / rune / brass). Also takes candidate uniform sets (AX_CANDS) so several looks
+  are compared on identical poses in one capture; AX_HAND / AX_YMIN / AX_BASE=moves make it work for any blade.
+- MEASURED CAUSES (r10, f27-38): (a) the axe "streak" was a wash: 7 cm wide x 40-55 % of the head, tint (1, .25, .14) x 1.8 —
+  with it off the median ax pixel drops x2.7 (lin lum .093 -> .035); red clips and AgX + the grade turn it pale salmon (a numpy
+  model of the exact AgX + grade chain, progress/tmp/c2r11/chain.py, reproduces it: HDR (.67, .44, .30) -> (220, 178, 150));
+  (b) under it the body was a dark maroon because the hue-lock ceiling held it at .75 x albedo; (c) the "cel outline" is IN THE
+  ALBEDO: p_copper's ridge lift painted every convex edge (beard curves, eye block, knot lips) copper_spec 255/206/172; rim /
+  env / fog are not the cause (rimOff / envOff change < 1 %). Panel: evidence/ax-term-isolation-r10-vs-r11.png.
+- SHADER (src/render/characterLook.js): the weapon-glint block is now a uniform branch — swords keep their r10 arithmetic, the axe
+  gets its own: (1) face VALUE STRUCTURE (dark toward the socket and horn tips, lit toward the cutting edge, the bit away from the
+  key x.55-.62; runes = the only non-metal head texels, kept at half value = recessed inlay); (2) a COMPACT ANISOTROPIC hotspot
+  (Gaussian width 5 cm, 3.2x longer along the edge) placed by the real key/view half vector — along the haft with half.y, ACROSS
+  the face socket -> edge with the bit's half.z (logged per frame: half.z flips sign at f31, so the hot bit switches), orange skirt
+  (1, .34, .06) -> warm yellow-white core (1, .80, .30). The axe body ceiling is a knob now. Knobs kWeaponShape = (ceiling 1.3,
+  amplitude 2.8, width .05, depth 1) in retarget.js, A/B hook `&axshape=a,b,c,d`. Targets chosen with the inverse of the chain
+  model (orange copper on screen needs HDR G/R ~.2 with ~0 blue; the hot core G/R ~.87).
+- BAKE (blender/build_weapon_copper_ax.py, 2 fast previews + ONE release 1.6 min): ridge / knot-lip lift -> saturated copper_hi
+  at .35 (not pale peach at .6); the cutting band warmer (250/206/128, ridge 255/232/190) and burnished back to copper toward the
+  horn tips; palette toward orange (copper 172/68/22, hi 230/120/44, spec 255/204/140); runes recessed verdigris 30/96/80, glow
+  halved. GLB contract vs r10: node transforms identical, POSITION 3701 / indices 8670 / bounds identical; validate-glb as r6-r10
+  (only the pre-existing generic sword +Y reach-ratio rule fails on the axe).
+- RESULT (canonical rel-gorrim, 12 unflashed frames f26-37, depth-tested blade masks, display luminance; evidence/
+  ax_strip_f26-37_stats.json vs ax_strip_r10_f27-38_stats.json): p90 mean .664 (8/12 frames >= .65; r10 .664 but from salmon),
+  dark third 66 % (r10 55 %), clipped white 0, SALMON share 0 % (r10 14.6 %), body hue 16-23 deg (orange copper). Whole-run
+  value_range (75 frames incl. a hitstun this run took at f38): blade three-value 36/75, p90 .568. Strip: evidence/ax-strip-12-
+  unflashed-1x-2x.png (r10: ax-strip-r10-12-1x-2x.png). Note: the hot core passes the bloom threshold, so it carries a small
+  gleam halo at f32-36.
+
+### 2. Dusk's trail (src/vfx/Trails.js — node --check + GLSL compile check before saving)
+- Why the sabres differ: same style, same emitter; the left hand's light_3 path sweeps the blade about its own grip (a fan) and
+  through a long arc, so the 30 cm band profile filled a wide area; violet (#8a4cff) additive reads as a solid card where gold
+  reads as glow. The pale lavender "card round the hip" at r10 f21 is most likely the Dusk BLADE itself at a grazing angle
+  (probe: L flat .55, 49 px) — see the blades-hidden split.
+- NEW TOOLS: tools/scenarios/weapon_move_split.mjs (removes the foes and FORCE-PLAYS moves via Combatant.startMove, so light_3
+  is deterministic without hits; every frame also re-rendered with trails hidden / blades hidden), weapon_trail_split.mjs.
+- FIX: new optional style fields `line` (core-line profile: alpha concentrated just inside the tip path, falling off across the
+  width, the head fading in from 0 instead of a 45 % straight cut along the blade chord) and `maskLow` (self-mask capsule pulled
+  down over the hips / sash); sabre: line 1, span .30 -> .20, alpha .85 -> .80, maskLow -.3, Dusk tint ['#f2ecff', '#a487f2'].
+  Both sabres share it. Persist unchanged (.085 s, gone in ~3 frames). Panels: evidence/seraphine-trails-light3-r10-vs-r11-2x.png
+  (identical forced poses; R = Dawn gold, L = Dusk violet; third column trails only), seraphine-trails-canonical-f13-24-2x.png.
+  Remaining: when a blade spins about its grip (light_3 #9) the ribbon is still a faint fan — soft-edged now, not a card.
+
+### 3. Grudgebrand follow-through, Dusk dark side, select
+- Grudgebrand: term isolation on the forced clean heavy showed the pale wash is r10's constant honed-bevel response — r10's
+  re-bake made the flat's honed facets glossy (rough < .2), so the roughness-only gate lifted the whole flat. Gated to the edge
+  bevel (outer quarter of the across scale, about the sabre curve). Clean follow-through f29-36: dark third 36 % -> 55 %, p90
+  .64, three-value whole run 35/75 (p90 .653). Panel evidence/brann-clean-followthrough-r10-vs-r11-2x.png.
+- Dusk play: tint [1, .30, .12, .35] -> [1, .15, .12, .70], colour (1, .73, 1) -> (1.1, .8, 1.1): dark violet-steel body with a lit
+  edge (whole-blade three-value 40/75 -> 48/74; strict violet-hue filter stays 0/70 — it rejects neutral highlights, as r7-r10).
+- Select (weaponEnv.js): Dusk colour (.10, .055, .17) -> (.075, .04, .13) + select tint [1, .10, .12, 1.0]; violet-pixel p50 .172 ->
+  .129 vs play .148 (masked). evidence/dusk-select-vs-play-2x.png, select-weapons-2x.png (both READY).
+
+### Checks / perf / incidents
+- Anchors (anchors.json): bit_edge 3.99 cm, Dawn/Dusk 1.89 cm, Grudgebrand 3.80 cm (= r7-r10). Clips rebuilt (frames2clip) +
+  clipcheck: 0 freeze / 0 flash / 0 blank; spikes only on hitstop / hit / KO-burst / run_attack frames (Gorrim f18-21, f38;
+  Seraphine f16-19; Brann-clean f4-6, f10-14, f65-74 as r10). value_range JSONs for all four blades in evidence/.
+- PERF (perfbench --dev --baseline self --base-extra "&wglint=0", same session, 1920x1080 high): Gorrim S1 combat 6.90/6.90 ms
+  ≈1650 Ti (1.001 [.998, 1.008]), S5 combat 8.91/8.91 (1.002); Brann+Seraphine S1 combat 9.10/9.10, S1 cast 9.67/9.67, S5 combat
+  10.53/10.44 (1.003 [.995, 1.007]), S5 cast 10.92/10.92; 0 new programs every row. Trails change = ALU in the one ribbon draw.
+  Select (select_hands_perf): 9.14 ms on / 9.15 off (&wglint=0&wenv=0), 61 programs, <= 9.64.
+- INCIDENT (mine): ~16:50Z a mis-targeted replace put an undefined GLSL variable into the SWORD branch of characterLook.js for
+  ~2 min (JS parsed fine; every character material would fail to compile on pages loaded then). Posted on _coord-C2.md, fixed.
+  NEW TOOL tools/scenarios/glsl_check_look.mjs compiles a candidate copy (src/render/_look_check.js / src/vfx/_trails_check.js,
+  GLSL_TRAILS=1) in the live page and fails on any unlinked program; every later save went through it (negative test caught).

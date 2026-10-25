@@ -98,7 +98,12 @@ export function applySelectWeaponEnv(game, heroes, { intensity = 1.0 } = {}) {
           if (w.getObjectByName('weapon_dusk')) {
             // C2 r10 (board r9: select Dusk still pale lavender-grey / blue-white at the tip vs the richer violet in play): a more violet
             // body (green down, blue up; select reads brighter than play at the same colour, so luminance is set ~20% under the r8 value) and a violet-tinted glint (chroma share .32 -> .8), select only.
-            m.color.setRGB(0.10, 0.055, 0.17);
+            // C2 r11 (board r10: select still ~20 % brighter / milkier than play, no dark side): darker body + the select's own
+            // lower floor / stronger contrast, measured to the play median (violet pixels p50 .14 select vs .148 play).
+            m.color.setRGB(0.075, 0.04, 0.13);
+            const dt = [1.0, 0.10, 0.12, 1.0];
+            m.userData.kcaMetalTint = dt;
+            if (m.userData.kcaMetalTintU) m.userData.kcaMetalTintU.value.fromArray(dt);
             if (m.userData.kcaWeaponShape) {
               const sh = [...m.userData.kcaWeaponShape]; sh[2] = 0.8;
               m.userData.kcaWeaponShape = sh;

@@ -85,6 +85,9 @@ export default async (api) => {
     return out;
   });
   const rows = [];
+  // C2 r11: LHH_CLEAN0=1 removes every live foe BEFORE the first press -> a deterministic, unhit light string (the hero can't be
+  // knocked into hitstun first; trails still emit on the moves' hit windows)
+  if (process.env.LHH_CLEAN0) await api.evalGame(() => { const K = window.__KCA; for (const e of K.game.world.query({ team: 'enemies' })) if (e.alive) K.debug.kill(e.id); });
   await api.advance(400);
   api.press(0, 'light', 60); await api.advance(step * 12);
   api.press(0, 'light', 60); await api.advance(step * 2);

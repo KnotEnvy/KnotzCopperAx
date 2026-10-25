@@ -3,12 +3,13 @@
   "title": "Hero weapons: Grudgebrand, Dawn & Dusk, Copper Ax (Blender)",
   "wave": "C2",
   "status": "critic",
-  "iter": 10,
-  "score": 7.17,
+  "iter": 11,
+  "score": 7.25,
   "verdict": "FAIL",
-  "gap": "Seraphine trails = flat salmon cards; Copper Ax streak even peach rim, flat faces, thin at 1x; Grudgebrand uniform charcoal face",
-  "note": "r10: Seraphine soft Dawn-gold/Dusk-violet crescent trails; Copper Ax key-side highlight + face gradient (3-value 39/75); Grudgebrand forged hammer-mark roughness (1 release); Dusk select violet; perf S1 7.37/7.37 S5 9.00/8.91, select 9.21 ms",
+  "gap": "Copper Ax pale salmon panels + perimeter rim, runes loudest; Dusk trail hard violet card through body; Grudgebrand follow-through flat pale; Dusk select milky",
+  "note": "Copper Ax cause isolated (axe streak wash + .75 body ceiling + albedo ridge rim) and fixed: own axe shader branch + ONE release; strip p90 .664, dark third 66 %, salmon 14.6 %->0; Dusk trail core-line profile; Grudgebrand bevel constant gated; Dusk dark side + select matched; perf neutral, 0 new programs",
   "shots": [
+    "progress/shots/hero-weapons/c2r11/evidence/ax-strip-12-unflashed-1x-2x.png",
     "progress/shots/hero-weapons/c2r10/evidence/seraphine-trails-r9-vs-r10.png",
     "progress/shots/hero-weapons/c2r9/ax-r8-vs-r9-2x.png",
     "progress/shots/hero-weapons/c2r9/ax-12-unflashed-2x.png",
@@ -114,9 +115,17 @@
       "verdict": "FAIL",
       "gap": "Seraphine trails = flat salmon cards; Copper Ax streak even peach rim, flat faces, thin at 1x; Grudgebrand uniform charcoal face",
       "shot": "progress/shots/hero-weapons/c2r9/ax-r8-vs-r9-2x.png"
+    },
+    {
+      "t": "2026-10-25T16:36:07.205Z",
+      "iter": 10,
+      "score": 7.25,
+      "verdict": "FAIL",
+      "gap": "Copper Ax pale salmon panels + perimeter rim, runes loudest; Dusk trail hard violet card through body; Grudgebrand follow-through flat pale; Dusk select milky",
+      "shot": "progress/shots/hero-weapons/c2r10/evidence/seraphine-trails-r9-vs-r10.png"
     }
   ],
   "created": "2026-10-23T03:32:50.490Z",
   "owner": "Heroes & Animation",
-  "updated": "2026-10-25T15:36:34.711Z"
+  "updated": "2026-10-25T18:31:05.001Z"
 }
