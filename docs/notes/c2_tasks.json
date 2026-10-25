@@ -1,626 +1,807 @@
 {
- "wave": "C2",
- "started": "2026-10-22",
- "task_prefix": "node:delegated-task:command%3Amcp%3A2ea3920f-0913-4064-9cb9-ac5f18cd18bc%3Adelegate-task%3A",
- "plan": [
-  "A: C1 pre-commit fixes (Fable: Death Stab, rim fade, Seraphine hair-tris; Opus: ogre hurtbox) + Sol 6.1 low concept refs (docs/refs/c2)",
-  "B: C1 wrap-up: quiet perfbench x2 (Fable QA seat), 1P+2P playthroughs (Haiku), prune, ask user to commit",
-  "C: C2 round 1 builders, each art item briefed with its reviewed refs"
- ],
- "refs": {
-  "policy": "user 2026-10-22: use Sol 6.1 low imagegen for model reference images when it helps scores; reference only, never shipped",
-  "pilot": "ok: image_gen__imagegen, 1312x1199, ~1 min; pilot drew a male viper -> _rejected (DESIGN says Viper Maiden)"
- },
- "running": {},
- "results": {
-  "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
-  "c2-refs-heroes-1": "APPROVED all 5. seraphine_head = strongest target (clean heroic face, big braid clumps, circlet, ochre stripe); seraphine_full good outfit read but boots have heels -> builders use flat wrapped boots; brann_head + gorrim_head on-model; hero_weapons great chunky read but Grudgebrand grip too short for a two-hander -> keep our 2-hand grip length",
-  "c2-refs-bosses-1": "APPROVED all 4: varkhul (huge pauldrons+fur mantle, glowing visor slit, serpent tabard, spiked flail - very distinct silhouette); morvane P1 snake-crown tyrant + P2 coiled horror (great for phase read); hollow_knight_captain (crested helm, blue torn cape, tower shield, moss/rust - distinct from base knight); wyrm_rider (gold cobra-crest captain on red bipedal ember-cracked Cinderwyrm; also a strong Viper Maiden captain target)",
-  "c2-refs-world-1": "APPROVED all 6 with notes: serpent_throne excellent (carved scale coils, rearing cobra heads, green witchfire braziers, axe relic on altar, logo space); skeletal_hands_select = use the HANDS/pedestals only (phalanges touching at knuckle joints, aged ivory, moss, low forearms into ground) - the 3 heroes in it are off-model (archer instead of Gorrim), ignore them; ashen_wilds great mood/dressing target (burnt thatch, rafters, palisade, carts, haze); burnt_hut = exact roof target (layered thatch thickness, charred rafters, ember rim); shellback_crossing strong shell growth lines/barnacles/foam (pagoda roofs are optional flavour); thieves_camp = set dressing only (tents, bedrolls, pots, spit) - 3rd hero is a wizard, off-model",
-  "c2-refs-enemies-1": "APPROVED 5: marauder (ash paint reads as smeared paint on bare skin + handprint - the exact fix for 'white long-sleeve shirt'; studded vest, single pauldron, rope belt w/ bone trophies, fur, iron-bound club); marauder_tiers (straw yellow tabard+skull cap / rust red+iron cap+bandolier / violet+horned helm+chains / iron full plate+big horns - great value+gear ladder); pot_thief (blue pots / green meat sack, patched ragged cloak, big ears/nose); ogre_brutes (green + red w/ silver paint, harness, stone hammers). viper_maiden + viper_tiers: crest shape, scale mantle, bone-fang belt, tabards, value ladder good BUT over-sexualised pin-up + high heels, tiers carry twin sickles not the whip-spear -> use tiers for VALUE/GEAR ladder only; regenerating viper_maiden_v2 (armoured, flat sandals)",
-  "c2-refs-viper-v2": "APPROVED viper_maiden_v2: armoured skirmisher, rigid cobra crest behind ponytail, scale cuirass, scale mantle, bone-fang belt, torn tabards, cobra knee cops, wrapped shins, flat sandals, wavy kris whip-spear. Risk: high collar + dark leggings could re-merge into a 'jumpsuit' -> brief tells builder to keep hard value breaks (bare arms, belt, tabards, wraps)",
-  "c2-commit-c1-checkpoint": "COMMITTED a5c88ec (709 files) C1 checkpoint via Haiku 5.5 medium; fix-agent files + perf-c1 logs left for the next commit",
-  "c2-fix-combat-1": "DONE: hurtHeight field (Enemy.js/spawnEnemy.js); ogre 3.05/3.10/3.15, brothers 3.25/3.10; head jump-attack hits; grab/pound/swing ok; 0 errors. Follow-up -> bosses r1: bossScale() doesn't scale hurt.h (Wyrm Rider captain x1.28)",
-  "c2-fix-heroes-1": "DONE: Death Stab blade-tip volume + forward dive + pin, downed bodies non-solid (Combatant.js additive), 24/24 stage-mode tip checks; rim fade proven harmless (drama cams 9-24 m); seraphine 29960 tris validate ALL OK; charge wash dimmed. FOUND: pale untextured horned humanoid at stage-1 right edge just after spawn (rim-drama/face_2.5_on.png) -> investigate",
-  "c2-commit-fixes": "COMMITTED c5a7090 (45 files) pre-commit fixes; progress/qa/perf-c1/*.log left untracked -> add 'progress/qa/**/*.log' to .gitignore in the next commit",
-  "c2-wrap-playthrough": "PASS: 1P + 2P full Chapter 1 complete, 0 softlocks, 0 page/console/game errors, all 5 bosses + 4 camps, 60 fps except one 1P S2 sample 46 (avg 57); RTX 5070. 2P S3 first-frame overlay = Gorrim storm cut-in (normal). S3 sheet still one beige value band (stage3-env 5.75, later round)",
-  "c2-wrap-ghost": "FIXED: pale figure = enemy telegraph whole-body emissive flash (statue 3-5 frames, S1/S2/S5); now weapon-hand glint via vfx.hitFlash (VfxSystem.js additive), perf A/B identical, 0 errors. Remaining statue flashes (knight guard-break, ogre enrage, skeleton reform/block) -> AI r1 brief",
-  "c2-commit-pale": "COMMITTED d5e779d (18 files) pale-figure fix + .gitignore progress/qa/**/*.log (committer used a Haiku co-author line)",
-  "c2-commit-prelaunch": "COMMITTED b1f516b (84 files) perf QA + board C2 tooling + briefs; tree clean",
-  "c2-wrap-perfbench": "perf-1650 8/10, chapter1-integration 8/10 (progress/qa/c2-wrap/perf/summary.md); misses -> r1_perf",
-  "c2-r1-earth": "returned r8: big improvement; orchestrator pre-board review -> r8b (pinwheel caps, plank/lavender faces, lane wall, debris blob)",
-  "c2-r1-fire-hitfx": "returned: fire atlas 64 frames + FirePool API, campfire + hit consumers switched, light hits read in brawl, 0 rock chips; pre-board review -> r1b (clipped fireball/smoke cells = square fire hit, cauliflower impact, white paper knockdown fan, thin storm lines)",
-  "c2-refs-weapons-2": "APPROVED hero_weapons_closeups (ram-skull guard + Copper Ax boss/knotwork/steel edges/teal triquetra) and hero_weapons_in_hand (great on-screen weapon scale target: blades ~1/2-2/3 of hero height, broad flats facing camera). For weapons r2 if the board asks.",
-  "c2-r1-stage1": "returned i9: Blender huts/rafters/holes/stones/dressing; pre-board review -> 9b (shingle-tile roof not thatch, no char, wire ember rim, block chimney)",
-  "c2-r1-weapons": "DONE i1 chunky stylised weapons; pack runner launched",
-  "c2-pack-hero-weapons-r1": "pack ok: progress/qa/board-c2/hero-weapons-r1/pack.json (7 img, 3 clips, 0 errors; Gorrim contact inferred)",
-  "board-hero-weapons-r1": "6.0 FAIL (opus 5.67 / sol 6.17 / muse 6.0); blind below both refs. gaps: Copper Ax steel-blue not copper; Grudgebrand flat bar; Dawn&Dusk not a pair; select poses hide weapons -> r2",
-  "c2-commit-fire": "COMMITTED 3095deb (35 files, path-limited): fire library + hitfx + weapons board r1 + refs + DESIGN numbering",
-  "c2-pack-shared-fire-library-r1": "pack ok (7 img, 2 clips; campfire + Seraphine magic-fire hit; no separate fireball impact)",
-  "board-shared-fire-library-r1": "6.33 FAIL (astra 6.67 / opus 6.33 / muse 6.3). campfire picket-fence cards w/o merged core, static silhouette; hit = hard starburst + grey disc, no smoke. r2 waits for the vfx-hitfx r7 board so Sol gets one combined brief",
-  "c2-pack-vfx-hitfx-r7": "pack ok (8 img, 2 clips): stage-2 4-enemy brawl, stage-1 motif stills, thieves kick 0 chips",
-  "board-vfx-hitfx-r7": "5.67 FAIL (astra 6.17 / muse 5.67 / opus 5.33), up from 4.83. unanimous: rigid crescent held ~200 ms, needs contact flash + swing-aligned burst breaking into streaks by 100-130 ms",
-  "c2-r1b-earth": "DONE r8b: charcoal basalt, branching magma (a bit cellular), staggered row, rubble; also unblock-fixed CrowdDirector parse error + stage1 splinters (logged). -> pack",
-  "c2-r1-ui": "DONE i10: throne Cycles-lit 3D, hands touching 36k tris, spawn separated, tortoise slimmer; overlap 93/93 flow 44/44. Orchestrator: hands pale ceramic + numbering not applied -> 10b",
-  "c2-pack-magic-vfx-r8": "pack ok (7 img, 1 clip; strike 3/3, boss 10/10; tier sheet L1/L3/L4)",
-  "board-magic-vfx-r8": "6.25 FAIL (astra 6.58 / muse 6.5 / opus 5.5), up from 5.75: dither halo, slabs w/ cell web, no light, cube debris, dark L4 fist -> r9",
-  "c2-commit-earth": "COMMITTED f37387e (42 files, path-limited) earth r8 + board verdicts + r2 briefs",
-  "c2-r1-perf": "DONE i6: S3 boss stall fixed (wyrmLook textures prebuilt), passPx 7.69 everywhere, select prepass link + light warning fixed; suite 7.7-10.7 ms ~1650 Ti. Open: S3 cast OD 3.3-3.4 (VFX smoke), select 0.4 s GPU flush (dev box), 5 SOFTLOCKS (last foe parks at lock edge) -> AI gate. Commit HELD: touches select3d.js (UI 10b + weapons r2 editing) and _wyrmLook.js (bosses) - commit after those return.",
-  "c2-r1b-stage1": "DONE 9b: clumped thatch bundles + char + ember patches; orchestrator: now too dark/uniform brown vs golden straw ref -> board decides (second pre-board pass skipped)",
-  "c2-pack-vfx-hitfx-r8": "pack ok (7 img, 2 clips): light_1-3 chain strip w/ 4 live enemies, motif 5x5 sheet, camp 0 chips",
-  "c2-pack-shared-fire-library-r2": "pack ok (7 img, 2 clips): campfire still/clip, showcase fire hit, roof still",
-  "board-vfx-hitfx-r8": "6.0 FAIL (astra 6.5 / opus 5.83 / muse 5.83), up from 5.67. unanimous: contact flash sits in the air gap, not on the victim torso; light_3 crescent lingers 300 ms; no flash on heroes when hit. r3 brief waits for fire lib r2 board.",
-  "board-shared-fire-library-r2": "6.67 FAIL (astra 7.3 / opus 6.5 / muse 6.5), up from 6.33: magic-fire hit grey badge snapping to soot; roof tufts; campfire envelope constant",
-  "c2-pack-lookdev-stage1-r9": "pack ok (8 img, 1 clip); runner require()d key.json existence only (runner, not a seat - no blind impact)",
-  "c2-r1b-ui": "DONE 10b: hands aged bone (darker than heroes), numbering 1-5 everywhere (map caption was to*2-1), flow 49/49, overlap 93/93 -> pack",
-  "board-lookdev-stage1-r9": "7.17 FAIL (sol 7.25 / opus 7.08 / muse 7.0), up from 7.08: flat foreground ground, padded roof lobes, stuck-on flames -> r10",
-  "board-hero-weapons-r2": "6.0 FAIL (sol 6.5 / opus 5.83 / muse 5.8), flat. Ax fixed; horns too small, Dawn flat orange, blades eaten by hit flash, Gorrim select edge-on. Note: hitfx r3 moves the flash onto the victim (helps). r3 after hitfx r3 lands.",
-  "c2-pack-ui-flow-r10": "pack ok (8 img, flow 49/49); first select run HMR network errors (rerun clean)",
-  "board-ui-flow-r10": "7.47 FAIL (sol 7.93 / muse 7.5 / opus 7.17), flat: hands still not hands (5 rounds) -> NEW APPROACH: Opus sculpt specialist builds the hands in Blender; Sonnet does cobras/relic/ranking bug/select light/tally",
-  "c2-refs-hands-2": "APPROVED skeletal_hand_anatomy (excellent) + skeletal_hand_select_cam",
-  "c2-r1-seraphine": "DONE i8 (29840 tris, validate OK) but orchestrator review: face crude (bead eyes, lip shadow, blocky), hair sausage turban -> NOT boarded; r9 = CC0 Blender Human Base Mesh head (new approach)",
-  "c2-r2-earth": "DONE i9: halo gone, stepped basalt, strong light, shards; hold 7.46 ms OD 2.61; stage-2 stones read tan under that grade -> pack",
-  "c2-commit-ui-stage1-perf": "COMMITTED 96d37ae (95 files, path-limited) UI i10 + stage1 i9 + perf i6 + boards",
-  "c2-refs-seraphine-2": "APPROVED seraphine_hair_back (swept clumps -> one braid) + seraphine_face_expression (clear eyes, soft brows, clean lip)",
-  "c2-pack-shared-fire-library-r3": "pack ok (8 img, 2 clips; showcase fire hit, plain roof still)",
-  "c2-pack-magic-vfx-r9": "pack ok (7 img, 1 clip; L1-L4 tier sheet)",
-  "board-shared-fire-library-r3": "7.17 FAIL (muse 7.33 / astra 7.25 / opus 6.75), up from 6.67. fire hit petal blob + wedges, no soot; roof tufts; campfire puffs. r4 waits for hitfx r9 board.",
-  "board-magic-vfx-r9": "6.33 FAIL (astra 6.67 / opus 6.17 / muse 6.0): neon strips on slabs, boss wall, launch beside columns, L4 fist unseen -> r10 geometric fracture seams",
-  "c2-commit-earth9": "COMMITTED 41067d4 (36 files) earth r9 + fire r3 board",
-  "c2-r1-marauder": "DONE i6: paint on bare skin, non-vinyl skin, deltoid, thief cloak; S2 torso ladder 43/32/21/12; orchestrator OK -> pack (seats fable/sol/muse)",
-  "c2-pack-vfx-hitfx-r9": "pack ok (8 img, 1 clip; flash 0 px off on 7 contacts)",
-  "board-vfx-hitfx-r9": "5.83 FAIL (astra 6.75 / opus 5.83 / muse 5.83): placement fixed; blown-white disc cores, no designed spikes, nothing lit -> r4 combined brief (xhigh)",
-  "c2-pack-lookdev-stage1-r10": "pack ok (8 img, 1 clip)",
-  "c2-pack-enemies-art-1-r6": "pack ok (8 img, 1 clip)",
-  "board-lookdev-stage1-r10": "7.13 FAIL (sol 7.42 / opus 7.0 / muse 6.83), flat: foreground fixed; thatch still slabs (3 rounds) -> r11 alpha-card straw approach",
-  "c2-refs-thatch": "APPROVED burnt_thatch_closeup (frayed courses, char hole, rooted flames, stones)",
-  "board-enemies-art-1-r6": "7.17 FAIL (muse 7.17 / sol 7.17 / fable 6.83), up from 6.67: iron chalky white, straw paint coverage, tiers palette swaps, thief face unreadable -> r7",
-  "c2-commit-marauder6": "COMMITTED 8bb72f3 (81 files) marauders r6 + stage1 r10 + boards + refs",
-  "c2-refs-marauder-2": "APPROVED marauder_iron_dusk (escalating ranks: lean straw -> hulking dark gunmetal iron with specular edges; distinct silhouettes) + pot_thief_face (eyes + crooked grin read inside the hood, distance inset). Note: inset thief wears boots - DESIGN/our thief stays barefoot.",
-  "c2-r2-ui": "DONE i11: cobra skulls/fangs/tongues, real Copper Ax relic, in-render witchfire, ranking cursor bug fixed (+check), select light/fire/gravel, tally world voice, 2P spawn verified; flow 50/50. Hood flare still not visible at title angle. BOARD HELD until the hands sculpt (c2-r2-ui-hands) lands, then one ui-flow r11 board.",
-  "c2-r1-bosses": "DONE i11: 5 distinct boss stances (sil lineup before/after strong), lit capes (0 new programs, A/B ~1.0), Morvane witchfire hand, bossScale hurt fix, Morvane intro pop fixed. Pending Enemy Art: Captain tower shield, Cinderwyrm asset pass -> pack (seats fable/sol/muse)",
-  "c2-r1-ai": "DONE i11: screen-space body floor, strike veto, idle cap, coop bot spacing, local flashes; overlap ~0, idle <=5.1 s; weak: solo flank balance, coop edge attacks (S2 2P 7/8), crowd swing gaps 16-26 s. Did NOT run softlock gate -> gate run first. Its notes were wiped mid-round by a git checkout/restore (unknown agent) -> new hard rule.",
-  "c2-r1-viper": "DONE i5: viper rebuilt to v2 (cobra hood + serpent crest), greyscale tier ladder, silver ogre open helm; crest small at 1x, face hard -> pack (seats fable/sol/muse) + refs for next round",
-  "c2-refs-viper-3": "APPROVED viper_profile_silhouette (big flared hood + arching cobra neck/head reads in strict profile silhouette - exactly the side-camera fix) + viper_face_sheet (youthful fierce face, almond lidded gold slit eyes, kohl, natural lips, cheek scales). Note: face sheet leans glamour; builder should keep the profile/hood shapes, face age/lids/kohl.",
-  "claude-rate-limit": "~06:20 UTC 2026-10-23: Claude API rate limit failed 7 tasks (gate, 2 packs, weapons r3, marauder r7, seraphine r9, ui-hands). Cancelled; runners moved to codex gpt-6-luna medium. Claude builders + Claude board seats wait for the limit; relaunch with RESUME briefs (partial work in tree). | T3 auto limit-resume fired after the limit cleared but the tasks were already cancelled -> interrupted. LESSON: on a rate limit do NOT cancel; T3 resumes them automatically.",
-  "c2-r4-fire-hitfx": "DONE hitfx i10 + fire i4 (directional coloured stars, contact light; torn tongues + soot, plumes); S1 9.58 ms flagged",
-  "c2-r3-stage1": "DONE i11 alpha straw courses, ember holes, fieldstones; GPU 9.86 ms (over), CPU 94 ms",
-  "c2-r3-earth": "DONE i10 fractured emissive chunks, collapse, launch under foes, tier peaks; hold 7.46 OD 2.40",
-  "c2-r3-weapons": "DONE i3 (resume verified): big dark ram horns outside blade, gold Dawn, kEdgeDark rim (A/B 1.006), Gorrim stand broad face, ax trail to bit edge; orchestrator OK -> pack",
-  "c2-r2-ui-hands": "DONE: sculpted hands read as hands at select cam, bone 46% darker than heroes, 34k tris, +0.04 ms; with Sonnet r11 -> UI r11 pack",
-  "c2-pack-lookdev-stage1-r11": "pack ok (8 img, 1 clip; superseded SwiftShader/import-fail attempts excluded)",
-  "board-lookdev-stage1-r11": "7.17 FAIL (sol 7.33 / opus 7.17 / muse 7.17): straw roof now reads as straw; burnt holes outline+smear, sandbag stones, uniform tan -> r12 (+ perf recovery 9.86 ms)",
-  "c2-pack-shared-fire-library-r4": "pack ok (7 img, 2 clips); one SwiftShader fallback clip retained + RTX retry",
-  "c2-pack-bosses-r11": "pack ok (6 img, 3 clips); SwiftShader+context loss in 2 early captures (replaced)",
-  "c2-pack-vfx-hitfx-r10": "pack ok (8 img, 1 clip; blind frame verified separate by orchestrator)",
-  "board-shared-fire-library-r4": "7.17 FAIL (astra 7.67 / muse 7.17 / opus 7.0), flat; blind reused in pack. fire hit = horizontal apron/soft mass, pale soot; roof tufts. r5 combined with hitfx r10 board.",
-  "board-bosses-r11": "6.75 FAIL (sol 7.33 / fable 6.83 / muse 6.5): silhouettes credited; Cinderwyrm toy, Morvane back-to-camera reveal, banners, witchfire smear, flat capes -> r12 split: Enemy Art C (Cinderwyrm build + tower shield) + bosses code",
-  "c2-refs-cinderwyrm": "APPROVED cinderwyrm_sheet (excellent)",
-  "board-vfx-hitfx-r10": "6.5 FAIL (astra 6.92 / muse 6.5 / opus 5.83), best yet: disc fixed, heavy best; light hits too small, heavy dome, identical needle stars, thief blowout",
-  "c2-pack-ui-flow-r11": "pack ok (flow 50/50); orchestrator removed clip containing the blind frame, swapped tortoise crop for ranking",
-  "c2-pack-magic-vfx-r10": "pack ok (8 img, 3 clips); SwiftShader boss capture replaced",
-  "c2-commit-bosses11": "COMMITTED 5704cae (90 files) bosses r11 + boards/refs/briefs",
-  "c2-pack-hero-weapons-r3": "pack ok (8 img, 3 clips, unflashed frames; SwiftShader select attempt discarded)",
-  "board-magic-vfx-r10": "6.5 FAIL (astra 6.92 / muse 6.5 / opus 6.42), rising: gaps too narrow -> still neon strips; r11 wide recessed seams + spill",
-  "board-ui-flow-r11": "7.42 FAIL (muse 7.5 / astra 7.42 / opus 7.33), flat: terracotta value band, hand articulation, cobras, ranking formula -> r12 split Sonnet + Opus hands",
-  "c2-commit-ui11": "COMMITTED a5b5b39 (39 files) UI r11 + boards/refs",
-  "c2-refs-cobra": "APPROVED cobra_head_sculpt",
-  "board-hero-weapons-r3": "5.83 FAIL (astra 6.42 / opus 5.83 / muse 5.0), flat 3 rounds: select reads, play too small; r4 = visual scale-up + Dawn flat-to-camera + dark horns + trail bug",
-  "c2-pack-enemies-art-3-r5": "pack ok (8 img, 1 clip); SwiftShader preliminary captures replaced",
-  "round2-done": "All r2/r3 builders done; commit 1d60498 (286 files, clean tree). AI gate PASS (0 softlocks strict 1P gameover/full 1P/2P). Viper board 6.83.",
-  "board-shared-fire-library-r5": "7.33 FAIL (astra 7.5 / muse 7.33 / opus 6.83), best yet: apron fixed; hit overcorrected thin ribbons no soot; campfire cushion base; roof ring tufts. r6 combined with hitfx r11 board.",
-  "board-lookdev-stage1-r12": "7.33 FAIL (sol 7.33 / opus 7.25 / muse 7.0), up from 7.17: roof-hole ember band = tube/rope/caterpillar (unanimous); stones flat pancakes; ground blotches; huts repeat -> r13",
-  "c2-pack-magic-vfx-r11": "pack ok (8 img, 2 clips, blind md5 checked)",
-  "c2-pack-hero-weapons-r4": "pack ok (8 img, 3 clips); runner loaded key.json via require (contents not read) - critics unaffected",
-  "c2-pack-ui-flow-r12": "pack ok (8 img, 0 clips: only clip shared blind frame; flow 51/51)",
-  "c2-pack-hero-seraphine-r9": "pack ok (8 img, 3 clips); orchestrator look: face much better, hair cap strip artifacts",
-  "c2-pack-vfx-hitfx-r11": "pack ok (8 img, 1 clip 25 frames; warm-300 banner captures superseded)",
-  "c2-pack-enemies-art-1-r7": "pack ok (8 img, 1 clip)",
-  "c2-commit-stage1r12": "COMMITTED 7d573b6 (35 files) stage1 r12 + fire r5 boards + pack briefs",
-  "board-magic-vfx-r11": "6.67 FAIL (astra 7.25 / muse 6.5 / opus 6.42), rising: base seams credited, upper shafts flat plates w/ pinstripes -> r12 NEW APPROACH sculpted basalt columns",
-  "board-hero-weapons-r4": "6.42 FAIL (opus 6.5 / sol 6.42 / muse 6.0), up from 5.83: scale-up worked; nothing reads as metal (copper ax grey in shadow) -> r5 materials",
-  "board-hero-seraphine-r9": "6.0 FAIL (sol 6.5 / muse 6.17 / opus 5.5), up from 5.75: face credited; hair shell -> r10 NEW APPROACH alpha hair cards + sun disc",
-  "c2-commit-boards-r4": "COMMITTED 481192c (26 files) earth/weapons/seraphine boards + briefs",
-  "c2-pack-enemies-ai-r11": "pack ok (7 img, 2 clips; s2 2P outer-pinned 7/34 disclosed)",
-  "c2-r1-viper-anim": "DONE viper clip set (_viper.js + base/dusk/captain), stretch 0, s2 clip clean; dismounted Wyrm Rider inherits captain set (not captured on S3) -> viper pack after c2-r2-viper",
-  "board-vfx-hitfx-r11": "6.17 FAIL (astra 6.92 / opus 6.0 / muse 6.0), down: light core flat grey card, no light -> r12 core diagnosis + light = scaled heavy + contact light",
-  "board-enemies-art-1-r7": "7.33 FAIL (sol 7.5 / fable 7.33 / muse 6.5), up: iron chrome-foil mottle, faces under brow, thief grin, violet fur -> r8",
-  "c2-commit-boards-r5": "COMMITTED ab80b2d (18 files); committer swapped trailer to Haiku -> committer.md now says the file trailer overrides session reminders",
-  "board-ui-flow-r12": "7.5 FAIL (sol 7.58 / opus 7.5 / muse 7.33), from 7.42: cobble palm + finger posts (old ref showed it!), hero fresnel halo, cartoon relic -> r13 split",
-  "c2-refs-hand-cupped": "APPROVED skeletal_hand_cupped (compact carpals, 5 long metacarpals, curled fingers, thumb apart); supersedes skeletal_hand_select_cam for anatomy",
-  "c2-commit-ui12": "COMMITTED 973cf69 (14 files) UI r12 board + hand ref + briefs; trailer kept",
-  "c2-refs-round4": "APPROVED all 3: seraphine_hair_circlet (strand-card hairline, French plait + braid, rayed sun disc, closed lips); earth_basalt_fracture_closeup (offset chunk columns, magma channels up whole shaft, jagged crowns); hero_weapon_materials (worn-grey steel, gold/violet curved sabres, copper ax stays copper in shadow). Builders already pointed at these paths.",
-  "board-enemies-ai-r11": "6.33 FAIL (sol 6.67 / muse 6.5 / fable 6.17): 2P edge collapse (probe blind to victims), skeleton outer attacks 7/34, hero stacking, first-attack 12-20 s -> r12",
-  "c2-commit-ai11": "COMMITTED e2fd9af (16 files) AI r11 board + refs + brief",
-  "c2-r5-stage1": "DONE i13: tube ember border removed, material-burned frayed straw holes, varied collapses, split stones, debris; GPU 8.52/8.71 ms (from 8.91/8.81), 0 new programs; CPU max 115/91 ms (perf followup). Orchestrator look: holes read as burnt thatch at game cam; interiors still near-black, stones striped/blurry -> pack",
-  "c2-r5-weapons": "DONE i5: ROOT CAUSE engine (Schlick F90 + violet env => grey-blue metals); hue-locked metal kMetalTint opt-in per material (0 new programs, 7.76 ms); copper/steel/gold/violet rebakes; sabre curve; Dawn/Dusk edge-on 4/3 of 1045 ticks remain. Orchestrator look: copper holds at all 12 angles -> pack. Coord note posted for marauders/bosses.",
-  "c2-pack-lookdev-stage1-r13": "pack ok (8 img, 1 clip, blind separation checked)",
-  "board-lookdev-stage1-r13": "7.5 FAIL (sol 7.5 / opus 7.42 / muse 7.33), best yet: tube gone credited; hole interiors flat void (all 3), muddy repeating ground, hut repetition, boxy stones -> r14",
-  "c2-r6-fire-hitfx": "DONE hitfx i12 (HDR core fixed, light from heavy recipe, contact light proven, kick ring) + fire i6 (chunky tongues + soot, camp roots + smoke, roof ember beds); S1/S5 7.37/9.29 ms, 0 new programs. Orchestrator look: light hit visible at 400x225, fire hit soot reads -> packs",
-  "c2-commit-weapons5-stage13": "COMMITTED 9b78f8e (50 files) weapons r5 hue-locked metal + stage1 r13 code/assets/board",
-  "c2-pack-hero-weapons-r5": "pack ok (7 img, 3 clips) + orchestrator added gorrim-axe-strip-12 from the pack frames (runner skipped it); axe reads pale salmon at game cam - board judges",
-  "board-hero-weapons-r5": "6.92 FAIL (muse 7.17 / sol 6.92 / opus 6.67), up from 6.42: colour stability credited; copper = pale ceramic (no value range/highlight), select flat matte, Dusk lavender/neon -> r6",
-  "c2-pack-vfx-hitfx-r12": "pack ok (7 img, 60-frame clip); orchestrator moved blind source out of pack dir + scrubbed pack.json notes that named it",
-  "c2-pack-shared-fire-library-r6": "pack ok (8 img, 1 clip); orchestrator moved blind-source/ out + genericised blind what/notes",
-  "c2-pack-bosses-r12": "pack ok (8 img, 4 clips; s4 reveal 2 spikes/2 flashes); orchestrator moved blind source stance-s4 out + scrubbed notes naming it (3rd pack in a row with this leak)",
-  "board-vfx-hitfx-r12": "6.25 FAIL (astra 6.92 / opus 6.17 / muse 5.8): core fixed; all hits one radial star card; no directional shards; chips 0; contact light on floor -> r13 NEW APPROACH (authored directional impact frames per hit type + victim flash) with a frame-sheet ref",
-  "c2-refs-hit-frames": "APPROVED hit_impact_frames (light swing wedge -> streaks; heavy jagged burst -> fragments + dust); debris drawn as rock -> use metal sparks",
-  "board-shared-fire-library-r6": "6.92 FAIL (astra 7.33 / opus 6.75 / muse 6.33), from 7.33: fire hit near-invisible, flat orange, stamped comma smoke, tiny fireball impact, sparse roof",
-  "c2-commit-vfx-r6": "COMMITTED 0325815 (40 files) hitfx r12 + fire r6 code + boards + hit-frame ref (bosses-r12 seat-muse landed after staging -> next commit)",
-  "board-bosses-r12": "7.17 FAIL (sol 7.42 / fable 7.17 / muse 6.67), up from 6.75: Varkhul slim (ref not followed), s4 card 8 ticks + pop, witchfire glint, captain no entrance, s3 framing -> r13 split",
-  "c2-commit-bosses12": "COMMITTED 7241e41 (14 files) bosses r12 + weapons r5 boards + briefs",
-  "c2-r4-ui-hands": "DONE r13 hands: root cause = ~10 deg select camera flattens the palm; curved metacarpal deck (75 px vs 20), compact carpals, tapered curling fingers, thumb apart; 34k tris, 0 cost. Orchestrator look: reads as a skeletal hand. Coord note to UI: card/READY stamp off palm, trim chosen-hand spot. Board waits for c2-r4-ui.",
-  "c2-r5-earth": "DONE i12 sculpted basalt chunks, full-shaft magma channels, boss clearance, cooling collapse, dust, articulated fist; hold 6.96 ms OD 2.42. Orchestrator look: channels climb full height (read a bit like zigzag neon), columns stacked chunks -> pack",
-  "c2-overload-2026-10-23": "Machine overload ~13:00-20:00 UTC 23 Oct: marauder+thief r8 release bakes 12+9 GB, swap full, load 60-98; body EMIT bake 4 h; Claude builders died with ECONNRESET (UI, bosses, seraphine, weapons), viper/varkhul cancelled, AI/marauder/fire-hitfx/earth-pack interrupted; machine restarted ~00:10 UTC 24 Oct. Stage1 r14 + ui-hands r13 + earth r12 finished before it. Previously running: {\"c2-r2-viper\":\"Opus high enemies-art-3 i6\",\"c2-r3-seraphine\":\"Fable high hero-seraphine i10 (alpha hair cards, new approach)\",\"c2-r3-marauder\":\"Opus high enemies-art-1 i8\",\"c2-r4-ui\":\"Sonnet high ui-flow i13\",\"c2-r2-ai\":\"Opus high enemies-ai i12\",\"c2-r6-stage1\":\"Astra high lookdev-stage1 i14\",\"c2-r6-weapons\":\"Fable high hero-weapons i6 (copper value range, select specular, Dusk steel)\",\"c2-r7-fire-hitfx\":\"Sol xhigh vfx-hitfx i13 (authored directional frames, NEW APPROACH) + fire i7\",\"c2-r3-boss-assets\":\"Opus high Enemy Art C: Varkhul rebuild to ref\",\"c2-r3-bosses\":\"Opus high bosses i13 (intros, witchfire, captain beat, framing)\",\"c2-pack-magic-vfx-r12\":\"pack runner (Luna)\"}",
-  "c2-commit-crash-checkpoint": "COMMITTED 129f918 (143 files) WIP checkpoint of every builder (new orchestrator thread 2026-10-24)",
-  "c2-memory-gate": "Orchestrator interim fix 2026-10-24: blender-run waits for 14 GB free + hard cap 3 Blenders (owner rule); capture waits for 3 GB free; _wave-C2 rules updated (close everything, share :5190). Thorough version -> perf r13 platform brief.",
-  "c2-r13-fire-hitfx": "DONE hitfx i13 + fire i7 verify: opposite-direction light/heavy pass; S1/S5 combat 7.47/10.15 ms \u22481650 Ti (S5 up from 9.29 \u2014 shared world/AI changes, perf follow-up), 0 new programs; CPU maxima 59.8/155.5 ms. Orchestrator look: directional wedge/fan reads like the TMNT/SoR4 refs; victims look pale/translucent in the frames after contact (contact fill) -> board judges -> packs",
-  "c2-pack-magic-vfx-r12-v2": "pack ok (8 img, 2 clips; partial attempt moved to progress/tmp/pack-magic-vfx-r12-partial; blind md5 checked; 1P clip 7 spikes in eruption window)",
-  "board-magic-vfx-r12": "7.08 FAIL (muse 7.17 / astra 7.0 / opus 6.83), best yet from 6.67: stacked chunks + full-height channels credited; channels uniform neon (no recess/falloff), flat faces + plate crowns, collapse unlit + opaque dark smoke, L4 cube pile -> next brief docs/notes/c2-briefs/r6_earth.txt (after the playtest)",
-  "c2-pack-lookdev-stage1-r14": "pack ok (8 img, 1 clip clean); blind = different frame of screen 3 (no exact match, MAD 9.2/255 vs screen-3.png) \u2014 acceptable for env items",
-  "board-lookdev-stage1-r14": "7.5 FAIL (opus 7.58 / sol 7.58 / muse 7.17), flat: cavity geometry + hut variety credited; ground flat wash over half the frame (opus+muse largest), cavity backing same pink as exterior (sol largest), porthole holes, regular courses, cold stones -> next brief docs/notes/c2-briefs/r7_stage1.txt (after the playtest)",
-  "c2-pack-shared-fire-library-r7": "pack ok (8 img, 3 clips; fire hit spike1, fireball spike2; fire hit on showcase vfx URL; blind md5 vs 72 images 0 matches)",
-  "c2-commit-boards-r13a": "COMMITTED 26c1bc0 (27 files) earth r12 + stage1 r14 boards, hitfx/fire handoff notes, next briefs",
-  "board-shared-fire-library-r7": "6.5 FAIL (astra 6.92 / opus 6.5 / muse 6.5), down: unanimous = fire hit/fireball are identical frozen flame stamps fixed in world space (float after knockback), no evolution; roof tufts no smoke; campfire hidden behind tripod -> combined Sol brief with hitfx r13 board",
-  "c2-pack-vfx-hitfx-r13": "pack ok (6 img, 1 clip spike 9 on contacts; blind from separate seed-2 brawl, no pixel match vs 105 images)",
-  "board-vfx-hitfx-r13": "6.42 FAIL (astra 6.75 / opus 6.33 / muse 6.0), up from 6.25: directional wedge + heavy fan credited; light flare overshoots onto bystanders (flat orange cutout), kick finisher no effect, ghost-white victim flash, heavy\u2248light at 400x225 -> next brief docs/notes/c2-briefs/r8_fire_hitfx.txt (with fire r7 gaps)",
-  "c2-commit-boards-r13b": "COMMITTED 72d429c (16 files) hitfx r13 + fire r7 boards + r8 Sol brief",
-  "c2-r13-ui": "DONE ui-flow i13: directional select rim + key (edge ratios Gorrim 2.6x / Seraphine 4.3x / Brann 1.5x), masonry wall, card + READY off palm, chosen spot trimmed, mounted copper Ax relic, relief panels, ranking road strip; ui-overlap 93/93, ui-flow 51/51; perf not re-measured (pack probe). Orchestrator look: select reads well, hands read; throne axe runes still decal-like; Gorrim copper axe pale salmon at select (weapons team) -> pack",
-  "c2-r13-weapons": "DONE hero-weapons i6: release bakes copperax/dawn/dusk, anchors identical, S1 7.28=7.28 ms, select 9.07 both ways; value_range copper 3/12 (tool filter discards pale bevel), Dawn 6/12, Grudge 3/12; Dusk deep indigo (bake next). Orchestrator look: in-game copper ax now dark copper w/ teal runes at all angles (big step from pale salmon); select ax still pale/painted -> pack",
-  "c2-r13-viper": "DONE enemies-art-3 i6 RELEASE promoted (31 min build; validate ALL OK x4; stretch 0; S2 combat 8.43 ms \u22481650 Ti, 0 new programs). Jade/crimson crest still reads light at 1x (inner hood face + belly stripe) -> next bake darkens. Orchestrator look: vipers read as armoured skirmishers, tiers separate -> pack",
-  "c2-r13-marauder": "DONE enemies-art-1 i8 promoted (first thief release had old teeth -> unused; green rebaked once; validate/stretch/skin clean; greyscale straw 39.6 / rust 25.7 / violet 18.8 / iron 9.8; perf flat). Open: green nose shard, rust->violet step 7, violet mantle grey-tan fingers, iron chest domes. Orchestrator look: chrome foil gone, thief teeth/brows clean; violet mantle reads as rows of pale fingers, iron breastplate has bust-like domes -> pack",
-  "c2-pack-ui-flow-r13": "pack ok (8 img, 0 clips; flow 51/51; select perf 9.06 ms \u22481650 Ti, hands \u22480; blind separate both-READY capture, no match)",
-  "board-ui-flow-r13": "7.33 FAIL (sol 7.5 / opus 7.33 / muse 7.33), from 7.5: hands = bead fingers in a ring (opus+sol largest), title cobra scales stamped + neon witchfire (muse largest), relic decal runes -> next split briefs r5_ui.txt (Sonnet) + r5_ui_hands.txt (Opus)",
-  "c2-pack-hero-weapons-r6": "pack ok (7 img, 3 clips; value_range copper 14/60, Dawn 32/60, Dusk 3/60 (71% dark); blind md5 vs 202 frames 0 matches)",
-  "c2-pack-enemies-art-3-r6": "pack ok (8 img, 1 clip clean; walk sheet showcase cam; marauder kilt stretch 2-6 tris seen in lineups -> enemies-art-1 followup)",
-  "c2-commit-r13-finished": "COMMITTED 09bf502 (93 files) UI r13 + board, weapons r6, viper r6, marauders r8 builder outputs + pack briefs/extras",
-  "c2-pack-enemies-art-1-r8": "pack ok (8 img, 1 clip, 6 spikes on hits; blind 0 matches)",
-  "board-hero-weapons-r6": "6.75 FAIL (sol 7.17 / opus 6.75 / muse 6.0), from 6.92: copper no longer salmon credited; no travelling glint (opus), Grudgebrand flat slab (muse), select matte (sol), Dusk inconsistent -> next brief r7_heroes_weapons.txt",
-  "board-enemies-art-3-r6": "6.83 FAIL (sol 7.17 / muse 7.0 / fable 6.67), flat: crown serpent not a cobra at 1x (unanimous, 3rd round) -> next brief r7_enemy_viper.txt with numeric acceptance + approach-change option (cobra-head helm)",
-  "board-enemies-art-1-r8": "7.33 FAIL (sol 7.5 / muse 7.33 / fable 7.25), flat: iron bodice domes (sol+muse), faces unreadable at game cam (fable), rust\u2248violet value, iron no rim -> next brief r9_enemy_marauder.txt",
-  "c2-commit-boards-r13c": "COMMITTED 3f7131e (24 files) weapons r6 / viper r6 / marauders r8 boards + next briefs",
-  "c2-r13-ai": "DONE enemies-ai i12: final config (off-row floor ON, foe-foe squeeze OFF); new softlock fix (bots ignore lone loot thief at GO/edge); probes 2P x4: anyFoeClipped 64-67% -> 1.1/1.8/4.1, hh08 -> 3.5-5.3, outer 0, eh06 2.2/3.7/4.4; GATE strict 1P (GO S5) + full 1P + full 2P 0 softlocks. Harness hazard: WebGL context loss opens PAUSE in playthrough.mjs (posted to perf) -> pack",
-  "c2-r13-seraphine": "DONE hero-seraphine i10 RELEASE 29750 tris (cards over matte under-mass; lavender sheen = under-mass Fresnel, fixed; sun disc rebuilt as card-mesh geometry; kcaRimScale 0.3 additive characterLook edit); A/B +0.02 ms. Orchestrator look: face good, sun disc reads; hair cards look like torn paper patches with flat plates + smooth dome in profile/back -> pack",
-  "c2-pack-enemies-ai-r12": "pack ok (6 img, 2 clips clean, 7 probes; S1 2P reproduces builder seed; first-attack max 8.78/10.07 s > 6 s target; no hero-near-edge still)",
-  "board-enemies-ai-r12": "6.33 FAIL (sol 6.83 / fable 6.17 / muse 5.8), flat: frame floor + hero spacing credited; first-attack latency (sol+muse), single-sided flanking worse (fable), no crowd reactions, magic-dominated clips -> next brief r3_ai.txt (Argon if quota back, else Opus; melee-only AI clips)",
-  "c2-pack-hero-seraphine-r10": "pack ok (8 img, 3 clips; spin_face clean; blind 0 matches)",
-  "board-hero-seraphine-r10": "6.25 FAIL (muse 6.67 / sol 6.42 / opus 5.5), from 6.0: hair cards read as plates on a shell (unanimous; true yaw90/180 = swim cap); pack yaw/spin views did not rotate -> next brief r4_heroes_seraphine.txt",
-  "c2-r13-varkhul": "DONE Varkhul asset RELEASED: heavy blackened-steel knight-lord (pauldrons span 1.68 m at rig, fur mantle, crested helm + T-visor + plume, serpent tabard, own cape mesh boss_varkhul_cape), flail head_tip +0.24, ball centre -0.27; 23194 tris; stretch 0 all poses (2 release bakes). Validator: 191 cape-hem verts far from joints (contract limit). S4 boss ~12.6 ms \u22481650 Ti vs 12 budget (single run) -> perf. Orchestrator look: matches ref, huge step from the slim teal r12 knight",
-  "c2-r13-bosses": "DONE bosses i13 code: re-verified from scratch; s4 card 140/111 ticks 0 cover clipcheck 0; s1 cover 0.7%; captains plant beat; witchfire flame + light; Varkhul release auto-fit + ball graded (was black); s3 saddle-height double-scale bug fixed + eagle neck x0.78; all 5 fights complete; A/B 0.90-1.00, worst ~12.2 ms. Orchestrator look: gap panel shows clear gains -> pack",
-  "c2-r13-perf-platform": "CANCELLED after ~25 min of work + ~80 min blocked on an approval for `cd /tmp/kca-plat-new3 && rm -f progress/locks/*` (flagged as the project lock dir; cd chains fail silently here). Work so far only in /tmp/kca-plat-* copies (waiter CPU 39x lower measured); project tools/ untouched. Relaunch with a resume brief after the playtest gate (absolute /tmp paths, never touch the project locks, tools only during the owner playtest).",
-  "c2-commit-r13-final": "COMMITTED b47598f (69 files) AI r12 + Seraphine r10 + Varkhul + bosses r13 code + AI/Seraphine boards; tree clean",
-  "c2-qa-playtest-gate-r13": "PASS: 1P + 2P full Chapter 1 complete, 0 softlocks, 0 errors, 60 fps every stage (RTX 5070); strict 1P game over in S5 after 4 bosses. perfbench \u22481650 Ti: 10/20 cells > 9.3 ms (S5 cast 11.40, S4 boss 10.73, S3 combat 10.06, S4 cast 10.06); S1 \u2264 8.14. progress/qa/c2-r13-gate/summary.md",
-  "c2-publish-r13": "PUBLISHED GitHub main 66efe4d (from master b47598f, game files only)",
-  "c2-pack-bosses-r13": "INCOMPLETE: runner ended its session with 2 captures in the background (lost); lineups, stances s1-s5, intro s2/s4 done; finishing runner launched",
-  "c2-r13-perf-platform-resume": "DONE perf-1650 i7 platform (tools only): FIFO queue + inotify waits (Blender waiter CPU 22-28x less), memgate.mjs (usable = avail - 0.5 swap - promised; learned per-script Blender peaks, Varkhul release 18.4 GB; capture 4 GB; PSI/VRAM gates; staggered grants), blender-run watchdog + STALL line + --status, wrapper stop kills Blender, doctor memory/PSI/VRAM/GPU resets. ROOT CAUSE of context loss/striped frames/SwiftShader = Windows TDR GPU resets (TdrDelay unset = 2 s) -> owner decision TdrDelay 10. capture flags gpuEvents + striped frames; playthrough resumes unrequested pause. Quiet prod perf: S4 boss 11.11, S5 combat 10.25 (+162 ms CPU slice), S5 boss 12.26 OVER 12. Its forced context-loss test likely triggered 2 GPU resets (00:38:55, 00:39:30). NOTE: budget is 12 ms (PERF.md) \u2014 the gate brief wrongly flagged > 9.3",
-  "c2-pack-bosses-r13-finish": "pack ok (8 img, 5 intro clips; s1/s3 re-run after context loss, failing runs kept; s2 clip freeze 2 not re-run; no witchfire crop; card probes s1 143/113, s2 141/111, s3 142/113 cover max 0.2, s4 140/111, s5 85/55)",
-  "board-bosses-r13": "7.33 FAIL (sol 7.5 / muse 7.33 / fable 6.83), from 7.17: Varkhul rebuild credited; BUG tan ribbon in S5 Morvane fight (fable), GPU resets in intros (sol), s2 stall (muse = the 00:10 TDR); Morvane card short; Varkhul seen from behind -> next brief r4_bosses.txt",
-  "c2-r14-fire-hitfx": "DONE hitfx i14 (hurtbox-sized light paint, 3/5 metal chips, kick finisher heavy burst, additive victim flash) + fire i8 (chest-following combustion, staggered extinction, taller camp flames, roof smoke). Perf A/B: no VFX rise; S5 combat 10.06; S5 boss 12.07 (still 0.07 over, baseline). Orchestrator look OK (camp fire strong). -> packs",
-  "c2-r14-earth": "DONE magic-vfx i13: recessed graded magma channels, rougher crowns, glowing fracture faces, warm translucent dust, segmented L4 fist, impact inset. T2 hold 7.44 ms (> 7 ms target; baseline 7.34); S5 boss over 12 in both A/B. Orchestrator look OK -> pack",
-  "c2-r14-stage1": "DONE lookdev-stage1 i15: ground breakup (snow/ash/mud, shaded ruts), hut scorch, thicker debris, recessed cavities (41% of exterior, target 30-40%), irregular roof collapses. Combat 8.04 ms, all phases <= 8.43. CPU combat max 66.9 raw vs 60.8 control. Orchestrator look OK (ground much better) -> pack",
-  "c2-r14-ui-hands": "DONE hands r14 (Opus): continuous tapering digits, open forward-curled cup, stout thumb, warm ivory bake; promoted ui_skeletal_hand.glb 34k tris, 2.07 MB; select 9.71 ms (hands ~0). Ivory invisible until UI relaxes boneGrade chroma + per-hand material clones -> steered into the running Sonnet UI task. ui-flow pack waits for the UI builder.",
-  "c2-pack-shared-fire-library-r8": "pack ok (8 img, 1 clip, 0 errors; fire/fireball via builder scenarios, camp via plain URL)",
-  "board-firelib-r8": "7.0 FAIL (astra 7.17 / muse 6.8 / opus 6.5), up from 6.5: fireball attach + camp credited; gaps roof fire volume/smoke, connected combustion mass, tongues dwindle to embers, smoke follows body -> next brief r9_fire_hitfx (after hitfx board)",
-  "c2-pack-lookdev-stage1-r15": "pack ok (8 img, 1 clip, 0 errors; clipcheck spike 6 = hit + camera shake)",
-  "c2-pack-vfx-hitfx-r14": "pack ok (8 img, 1 clip 60f, 0 errors; spike 5 on hit frames; kick burst small at 400x225)",
-  "board-stage1-r15": "7.5 FAIL (sol 7.67 / opus 7.5 / muse 7.17), flat x3: cavity + breakup credited; unanimous ground gap (camouflage islands, no continuous ruts) -> r8_stage1.txt (change method: authored/baked lane strip)",
-  "c2-pack-magic-vfx-r13": "pack ok (8 img, 4 clips, 2 probes, 0 errors; 0.5x thumb omitted at 8-image cap)",
-  "board-hitfx-r14": "6.5 FAIL (astra 6.92 / opus 6.5 / muse 5.67), from 6.42: unanimous light hit overcorrected (tiny blade smear) -> r9_fire_hitfx.txt",
-  "board-earth-r13": "7.33 FAIL (astra 7.5 / muse 7.33 / opus 7.0), best yet: channels + dust credited; stone surface / channel shape / collapse glow / L4 fist -> r7_earth.txt",
-  "c2-r14-weapons": "DONE hero-weapons i7 (Astra for Fable): travelling glint (visible moving streak), darker Grudgebrand, greyer Dusk, recessed teal inlay, select reflections. characterLook.js (glint + hitfx rim constants) now complete -> commit with weapons. Orchestrator look OK -> pack",
-  "c2-commit-r14a": "COMMITTED 02ca058 (89 files): fire r8, hitfx r14, earth r13, stage1 r15, hands r14 + boards/briefs. Left for later: characterLook.js (weapons), ui-flow.md, the r4 Seraphine / r7 weapons briefs (Astra header edit)",
-  "c2-r14-ui": "DONE ui-flow i14 (Sonnet): per-scale cobras + matte keratin, translucent witchfire, carved relic, painted sun rays (CSS burst gone); select rim spotlights, boneGrade 0.58 chroma + per-hand looks for the r14 hand; flow both-READY fixed (wall-clock CSS anim). ui-overlap 93/93, ui-flow 53/53, select 9.64 ms. Orchestrator look OK -> pack",
-  "c2-pack-ui-flow-r14": "pack ok (8 img, 0 clips, perf probe 9.64 ms; both READY verified; flow 53/53)",
-  "board-ui-r14": "7.33 FAIL (sol 7.58 / opus 7.33 / muse 7.33), flat: hands do not cradle; title cobras/witchfire/relic focus -> r6_ui.txt (Sonnet) + r6_ui_hands.txt (Opus)",
-  "c2-pack-hero-weapons-r7": "pack ok (8 img, 3 clips, 0 errors; Gorrim strip f28-39 no hitstop; no Brann value_range probe)",
-  "board-weapons-r7": "7.17 FAIL (sol 7.33 / muse 7.17 / opus 6.42), from 6.75, best yet (Astra build): glint = hard full-width stripe; Dusk mismatch; Grudgebrand range -> r8_heroes_weapons.txt",
-  "c2-commit-r14b": "COMMITTED 29249a1 (58 files): weapons r7 + UI r14 + characterLook + boards/briefs. Left: Renderer.js (bosses), r4 Seraphine brief, all Seraphine/enemy/AI files",
-  "c2-r14-viper": "DONE enemies-art-3 i7: crown serpent rebuilt as a cobra (thick ?-neck, blunt head, tongue, dark eyes), dark-banded hood inner face, captain halo removed; capes measured 60-87 deg in game (no change); spear walk swing requested from Heroes. S2 combat 8.52. Release split by the 30-min harness limit (captain re-run). Orchestrator look OK (reads as cobra) -> pack",
-  "c2-r14-seraphine": "DONE hero-seraphine i11 (Astra for Fable): hair coverage/winding rebuilt (cohesive mass), circlet + face, relaxed idle/select; 29,688 tris. Orchestrator look: hair more cohesive but cap-like; circlet thick band -> pack",
-  "c2-pack-enemies-art-3-r7": "pack ok (8 img, 2 clips, cape probe 63-87 deg; dusk 2 stretched tabard tris; unexplained cape-clip spike f95)",
-  "c2-pack-hero-seraphine-r11": "pack ok (8 img, 3 clips; true yaw 0/35/90/180 verified by readback; turn spikes = sword crossing face cam)",
-  "board-viper-r7": "7.08 FAIL (sol 7.17 / astra 7.0 / muse 6.67), from 6.83, best yet: crest anatomy credited; 1x read (broad hood, value masses, dusk/captain) -> r8_enemy_viper.txt",
-  "board-seraphine-r11": "6.25 FAIL (sol 6.67 / muse 6.33 / opus 6.08), flat: coverage credited; hair = wig-cap shading + braid -> r5_heroes_seraphine.txt",
-  "c2-commit-r14c": "COMMITTED 8f1eae0 (56 files): viper r7 + Seraphine r11 + boards/briefs (committer put a Haiku trailer instead of the Opus one; left as is)",
-  "c2-r14-bosses": "DONE bosses i14: tan ribbon = Morvane cape spring exploding at 500 ms steps -> fixed substeps (cape <= 2.04 m); green floor witchfire spark; group-boss intro capture deadlock (game.track) fixed -> 5 intros x3 clean; Renderer ctx-restore stagger 1.5-6 s; Morvane card 141/111; Varkhul front 3/4 + cape swings; hand separated. All 5 fights complete; S5 boss A/B 0.967x (12.74 ms abs, busy). S3 last-enemy stall -> steered into the AI task. Orchestrator look OK -> pack",
-  "c2-r14-ai": "DONE enemies-ai i13: first-attack p90 S1-2P 4.7 / S2-2P 6.5 / skel 5.7 / S1-1P 4.1 (all better); crowd reactions 2-11/run (was 0); 1P flank one-sided 13%; CO-OP FLANK NOT FIXED (70-89%); pinned probe 0 outer attacks; bone-pile OTG fix (S3 stall) 4/4; eh06 worse 4.9-7.0%. Gate strict1p/full1p/full2p 0 softlocks (first 2P try over the 900 s cap in S4, re-run 663 s) -> pack",
-  "c2-pack-bosses-r14": "pack ok (8 img, 6 clips; s5 fight 120f no ribbon; s1 intro run1 TDR garbage kept, re-run clean; floor-spark crop not conclusive; card 112-113 ticks all five)",
-  "board-bosses-r14": "7.33 FAIL (sol 7.42 / muse 7.33 / astra 7.17), flat: ribbon + intros credited; TDR capture garbage counted (platform -> TdrDelay); Varkhul soft materials -> r5_bosses.txt (Combat) + r4_boss_assets.txt (Enemy Art C)",
-  "c2-pack-enemies-ai-r13": "pack ok (8 img, 4 clips, 9 probes; S2 2P first-attack 11.97 s single seed; co-op one-sided 77-98%; pinned 0/19 outer; first 2P gate try 2 softlocks at the 900 s cap kept)",
-  "board-ai-r13": "6.17 FAIL (astra 6.33 / sol 6.17 / muse 5.83), from 6.33: co-op flanking unanimous -> r4_ai.txt (wave entry / flank slots)",
-  "c2-commit-r14d": "COMMITTED 62fac29 (41 files): bosses r14 + AI r13 + boards/briefs. Left: marauder/thief files (builder running)",
-  "c2-r14-marauder": "DONE enemies-art-1 i9: iron cuirass faceted plate (no domes), faces (sclera, brow bar, scowl), tier ladder steps 10.7-14, violet dark pelt, kilt springs 0 stretch, thief nose UV fix (charkit.fix_degenerate_uvs). Perf S1/S2 unchanged. Faces still small at game cam (near-profile; Enemy.js cheatYaw request). Orchestrator look OK -> pack",
-  "c2-pack-enemies-art-1-r9": "pack ok (8 img, 1 clip clean; cuirass 3/4 = verified yaw -10; blind source swapped to a stage not in the pack)",
-  "board-marauder-r9": "7.42 FAIL (sol 7.5 / astra 7.42 / muse 7.0), from 7.33, best yet: faces at game camera unanimous -> r10_enemy_marauder.txt (+ Enemy.js cheatYaw for Combat)",
-  "c2-commit-r14e": "COMMITTED 8103fdd (45 files): marauders/thieves r9 + board/brief. Tree clean except gate dirs.",
-  "c2-qa-gate-r14": "PASS: 1P + 2P full Chapter 1 complete, 0 softlocks, 0 errors; strict 1P game over S4 (Varkhul); 2P S4 761.5 s (<900 cap). Perfbench max S5 cast 11.20 ms \u22481650 Ti, none over 12 (S5 boss 10.34, was 12.26). Issues: JS max spikes 110-135 ms S1-4; S4 allocs 822-861 KB/frame",
-  "publish-r14": "GitHub main bd8172e (from master 8103fdd), game files only, pushed"
- },
- "devserver": {
-  "how": "setsid nohup npm run dev > progress/devserver.log (detached)",
-  "started": "2026-10-24 01:32 UTC"
- },
- "task_prefix_note": "orchestrator thread 5dd9e676 (2026-10-24); older prefixes b8a2bd7b / cff7078b belong to the previous thread",
- "round": 14,
- "board_seats": {
-  "Fable-built": "opus/sol/muse",
-  "Opus-built": "fable/sol/muse",
-  "Sol-built": "opus/astra/muse",
-  "Astra-built": "opus/sol/muse",
-  "Sonnet-built": "opus/sol/muse"
- },
- "user_decisions": [
-  "2026-10-22 stage numbering: 1-5 everywhere (HUD, map, tally, ranking); camps named not numbered; DESIGN \u00a710 updated. TODO: UI applies it after c2-r1-ui returns (map/tally still show 1-9).",
-  "camp 1P wall kept (user did not object)"
- ],
- "policy": [
-  "orchestrator reviews each returned item against its refs before the board; obvious defects go back as an rNb pass (cheaper than a 3-seat board)",
-  "pack lesson: weapon packs must include unflashed frames (wind-up/follow-through) as well as contact; hit flashes can hide the item being judged",
-  "If gpt-6.1-sol is at capacity for a board seat, use gpt-6-astra (if Astra did not build the item) - same family swap.",
-  "pack lesson (ui r13): the flow scenario select_ready frame showed only 1P READY + a duplicate-pick toast; UI r14 brief fixes the scenario; pack briefs must check both READY plaques are visible",
-  "pack lesson (ai r12): AI clips must use melee-only hero bots (no magic) and 4 s windows; include a deliberate pinned-hero sequence",
-  "pack lesson (seraphine r10): \"profile/back\" head tiles were still frontal (yaw/spin param did not apply); packs must verify true yaw 90/180 frames (use yaw=90&spin=0) before listing them",
-  "pack lesson (bosses r13): a Haiku runner ended its session with captures in the background and lost them \u2014 pack briefs must repeat: foreground only, never end before pack.json exists",
-  "pack lesson (ui r14): the world map lived only in flow/ (not in images[]); UI packs must list the map screen among the 8 images",
-  "pack lesson (weapons r7): the blind tile's HUD crop kept the '3 HITS' combo counter (identifies ours) \u2014 crop out ALL HUD incl. combo counter / score popups"
- ],
- "gates": {
-  "enemies-ai": "strict 1P + 2P playthrough with 0 softlocks before board (perf found 5 lock-edge softlocks)"
- },
- "followups": [
-  "perf: 30 useProgram \"program not valid\" WebGL warnings in the Gorrim stage-1 run (hero-weapons-r2 pack); suspect background-compiled depth prepass",
-  "fire lib next round: rooted roof flames with DARK bases (no pale base), smoke per hole",
-  "perf/platform: capture browsers fell back to SwiftShader twice under load (stage1 r11 pack, firelib r4 pack) - check tools/lib/browser.mjs GPU launch under contention",
-  "perf: stage-1 CPU maxima 115.2/91.4 ms after r13 (allocations unmeasured)",
-  "Combat: death_stab_tip Brann stand now fails on test stage because the foe is a marauder that steps away (weapons r5)",
-  "perf: S5 combat 10.15 ms \u22481650 Ti after hitfx r13 (was 9.29 at r6); CPU maxima 155 ms in S5",
-  "bosses: Wyrm Rider captain uses the new enemy_viper_captain.glb (viper r6) \u2014 check on S3",
-  "enemies-art-1: marauder kilt stretched tris (2-9) in stage lineups (seen by viper r6 builder + pack)",
-  "animation: viper walk spear locked horizontal (no follow-through/counter-swing) \u2014 viper r6 board (fable)",
-  "perf/integration: WebGL context loss during playthrough.mjs realtime perf sample opens PAUSE and the harness never resumes (AI r12)",
-  "perf: S4 boss phase ~12.6 ms \u22481650 Ti after Varkhul rebuild (+7k tris, +1 skinned cape mesh) vs 12 ms budget \u2014 confirm on quiet machine",
-  "game: throttle/stagger the shader relink in Renderer._onContextRestored (~26 s relink after a context loss may itself trigger TDR resets)",
-  "perf round: S5 boss 12.26 ms (boss actors LOD / Varkhul cape merge, S5 instanced env, post fill) + S5 combat 162 ms CPU slice; confirm on the laptop",
-  "bosses/perf: stage-1 Brute Brothers intro hit a GPU-process context loss twice (bosses r13 + pack, no Windows TDR logged at 00:42:45) \u2014 bisect stage-1 arena content on a quiet box",
-  "Stage 3 screen 3 stalled twice on its last regular enemy (bots could not kill it, likely a viper) \u2014 steered into the r14 AI task"
- ],
- "user_flags": [
-  "Seraphine r9 uses a CC0 Blender Foundation Human Base Mesh (downloaded, provenance in docs/ASSET_SOURCES.md) - first third-party asset in the pipeline; tell the user"
- ],
- "resume_round": {
-  "status": "DONE 2026-10-24 \u2014 owner playtest stop point (bosses r13 pack/board + perf resume still running)",
-  "common": "docs/notes/c2-briefs/resume_r13_common.txt",
-  "tasks": {
-   "c2-r13-perf-platform": "Opus 5.5 xhigh \u2014 docs/notes/c2-briefs/r13_perf_platform.txt",
-   "c2-r13-fire-hitfx": "GPT-6.1 Sol high (codex full-access) \u2014 r13_resume_fire_hitfx.txt",
-   "c2-r13-marauder": "Opus 5.5 high (Enemy Art B) \u2014 r13_resume_marauder.txt",
-   "c2-r13-viper": "Opus 5.5 high (Enemy Art A) \u2014 r13_resume_viper.txt",
-   "c2-r13-varkhul": "Opus 5.5 high (Enemy Art C) \u2014 r13_resume_varkhul.txt",
-   "c2-r13-bosses": "Opus 5.5 high (Combat; Argon out of quota until ~25 Oct 03:00 UTC) \u2014 r13_resume_bosses.txt",
-   "c2-r13-ai": "Opus 5.5 high (Combat) \u2014 r13_resume_ai.txt",
-   "c2-r13-seraphine": "Fable 5.1 high \u2014 r13_resume_seraphine.txt",
-   "c2-r13-weapons": "Fable 5.1 high \u2014 r13_resume_weapons.txt",
-   "c2-r13-ui": "Sonnet 5.5 high \u2014 r13_resume_ui.txt",
-   "c2-pack-lookdev-stage1-r14": "Haiku 5.5 medium \u2014 pack_lookdev-stage1_r14.txt",
-   "c2-pack-magic-vfx-r12": "Haiku 5.5 medium \u2014 pack_magic-vfx_r12_resume.txt"
+  "wave": "C2",
+  "started": "2026-10-22",
+  "task_prefix": "node:delegated-task:command%3Amcp%3A2ea3920f-0913-4064-9cb9-ac5f18cd18bc%3Adelegate-task%3A",
+  "plan": [
+    "A: C1 pre-commit fixes (Fable: Death Stab, rim fade, Seraphine hair-tris; Opus: ogre hurtbox) + Sol 6.1 low concept refs (docs/refs/c2)",
+    "B: C1 wrap-up: quiet perfbench x2 (Fable QA seat), 1P+2P playthroughs (Haiku), prune, ask user to commit",
+    "C: C2 round 1 builders, each art item briefed with its reviewed refs"
+  ],
+  "refs": {
+    "policy": "user 2026-10-22: use Sol 6.1 low imagegen for model reference images when it helps scores; reference only, never shipped",
+    "pilot": "ok: image_gen__imagegen, 1312x1199, ~1 min; pilot drew a male viper -> _rejected (DESIGN says Viper Maiden)"
   },
-  "after": "each finished item -> orchestrator look -> pack (Haiku) -> 3-seat board -> commit; then 1P+2P playthrough gate + perfbench -> owner playtest stop point; prune-progress only after the round (it deletes progress/tmp outputs builders need)",
-  "playtest_gate": "docs/notes/c2-briefs/qa_playtest_gate_r13.txt (Haiku medium) \u2014 launch when Varkhul, bosses, AI, Seraphine and perf builders are all done; then commit + publish to GitHub main + hand the build to the owner"
- },
- "next_briefs": {
-  "magic-vfx": "docs/notes/c2-briefs/r7_earth.txt (Sol high, iter 14)",
-  "lookdev-stage1": "docs/notes/c2-briefs/r8_stage1.txt (Astra high, iter 16)",
-  "ui-flow": "docs/notes/c2-briefs/r6_ui.txt (Sonnet high, iter 15) + r6_ui_hands.txt (Opus high, hands)",
-  "hero-weapons": "docs/notes/c2-briefs/r8_heroes_weapons.txt (Astra high while the swap holds, else Fable high; iter 8)",
-  "enemies-art-3": "docs/notes/c2-briefs/r8_enemy_viper.txt (Opus high, iter 8)",
-  "enemies-art-1": "docs/notes/c2-briefs/r10_enemy_marauder.txt (Opus high, iter 10); Combat: forward def.cheatYaw in Enemy.js",
-  "enemies-ai": "docs/notes/c2-briefs/r4_ai.txt (Argon high if quota back, else Opus high; iter 14)",
-  "hero-seraphine": "docs/notes/c2-briefs/r5_heroes_seraphine.txt (Astra high while the swap holds, else Fable high; iter 12)",
-  "bosses": "docs/notes/c2-briefs/r5_bosses.txt (Argon high if quota back, else Opus high; iter 15) + r4_boss_assets.txt (Opus high, Enemy Art C)",
-  "vfx-hitfx + shared-fire-library": "docs/notes/c2-briefs/r9_fire_hitfx.txt (Sol high, hitfx i15 + fire i9)",
-  "perf-1650": "docs/notes/c2-briefs/r14_perf.txt (Opus xhigh) \u2014 CPU spikes, S4 allocations, cast headroom (optional; nothing over budget)"
- },
- "task_prefix_2": "node:delegated-task:command%3Amcp%3A6bb156c1-ef2a-49fb-8107-808b600408f4%3Adelegate-task%3A (MCP session changed mid-round, 2026-10-24 ~03:20 UTC)",
- "user_decisions_pending": [
-  "Windows TdrDelay=10 / TdrDdiDelay=20 (admin + reboot) to stop GPU resets that break browsers/captures \u2014 recommended by perf r13"
- ],
- "round14": {
-  "started": "2026-10-24T13:20Z",
-  "common": "docs/notes/c2-briefs/r14_common.txt",
-  "owner_change": "Fable 5.1 replaced by GPT-6 Astra high this round (usage limits): Astra builds hero-weapons + hero-seraphine and takes Fable's critic seat",
-  "seats_r14": {
-   "Opus-built": "astra(high)/sol/muse",
-   "Astra-built (stages + heroes)": "opus/sol/muse",
-   "Sol-built": "opus/astra/muse",
-   "Sonnet-built": "opus/sol/muse"
+  "running": {},
+  "results": {
+    "c2-refs-vfx-1": "APPROVED all 3 (earth_stone_pillars: magma-cracked columns + flash + debris, columns blocky not hexagonal; fire_library: 6 flames/6 impact frames/smoke/embers, great flipbook target; hit_sparks: slash, blunt ring, fire, storm)",
+    "c2-refs-heroes-1": "APPROVED all 5. seraphine_head = strongest target (clean heroic face, big braid clumps, circlet, ochre stripe); seraphine_full good outfit read but boots have heels -> builders use flat wrapped boots; brann_head + gorrim_head on-model; hero_weapons great chunky read but Grudgebrand grip too short for a two-hander -> keep our 2-hand grip length",
+    "c2-refs-bosses-1": "APPROVED all 4: varkhul (huge pauldrons+fur mantle, glowing visor slit, serpent tabard, spiked flail - very distinct silhouette); morvane P1 snake-crown tyrant + P2 coiled horror (great for phase read); hollow_knight_captain (crested helm, blue torn cape, tower shield, moss/rust - distinct from base knight); wyrm_rider (gold cobra-crest captain on red bipedal ember-cracked Cinderwyrm; also a strong Viper Maiden captain target)",
+    "c2-refs-world-1": "APPROVED all 6 with notes: serpent_throne excellent (carved scale coils, rearing cobra heads, green witchfire braziers, axe relic on altar, logo space); skeletal_hands_select = use the HANDS/pedestals only (phalanges touching at knuckle joints, aged ivory, moss, low forearms into ground) - the 3 heroes in it are off-model (archer instead of Gorrim), ignore them; ashen_wilds great mood/dressing target (burnt thatch, rafters, palisade, carts, haze); burnt_hut = exact roof target (layered thatch thickness, charred rafters, ember rim); shellback_crossing strong shell growth lines/barnacles/foam (pagoda roofs are optional flavour); thieves_camp = set dressing only (tents, bedrolls, pots, spit) - 3rd hero is a wizard, off-model",
+    "c2-refs-enemies-1": "APPROVED 5: marauder (ash paint reads as smeared paint on bare skin + handprint - the exact fix for 'white long-sleeve shirt'; studded vest, single pauldron, rope belt w/ bone trophies, fur, iron-bound club); marauder_tiers (straw yellow tabard+skull cap / rust red+iron cap+bandolier / violet+horned helm+chains / iron full plate+big horns - great value+gear ladder); pot_thief (blue pots / green meat sack, patched ragged cloak, big ears/nose); ogre_brutes (green + red w/ silver paint, harness, stone hammers). viper_maiden + viper_tiers: crest shape, scale mantle, bone-fang belt, tabards, value ladder good BUT over-sexualised pin-up + high heels, tiers carry twin sickles not the whip-spear -> use tiers for VALUE/GEAR ladder only; regenerating viper_maiden_v2 (armoured, flat sandals)",
+    "c2-refs-viper-v2": "APPROVED viper_maiden_v2: armoured skirmisher, rigid cobra crest behind ponytail, scale cuirass, scale mantle, bone-fang belt, torn tabards, cobra knee cops, wrapped shins, flat sandals, wavy kris whip-spear. Risk: high collar + dark leggings could re-merge into a 'jumpsuit' -> brief tells builder to keep hard value breaks (bare arms, belt, tabards, wraps)",
+    "c2-commit-c1-checkpoint": "COMMITTED a5c88ec (709 files) C1 checkpoint via Haiku 5.5 medium; fix-agent files + perf-c1 logs left for the next commit",
+    "c2-fix-combat-1": "DONE: hurtHeight field (Enemy.js/spawnEnemy.js); ogre 3.05/3.10/3.15, brothers 3.25/3.10; head jump-attack hits; grab/pound/swing ok; 0 errors. Follow-up -> bosses r1: bossScale() doesn't scale hurt.h (Wyrm Rider captain x1.28)",
+    "c2-fix-heroes-1": "DONE: Death Stab blade-tip volume + forward dive + pin, downed bodies non-solid (Combatant.js additive), 24/24 stage-mode tip checks; rim fade proven harmless (drama cams 9-24 m); seraphine 29960 tris validate ALL OK; charge wash dimmed. FOUND: pale untextured horned humanoid at stage-1 right edge just after spawn (rim-drama/face_2.5_on.png) -> investigate",
+    "c2-commit-fixes": "COMMITTED c5a7090 (45 files) pre-commit fixes; progress/qa/perf-c1/*.log left untracked -> add 'progress/qa/**/*.log' to .gitignore in the next commit",
+    "c2-wrap-playthrough": "PASS: 1P + 2P full Chapter 1 complete, 0 softlocks, 0 page/console/game errors, all 5 bosses + 4 camps, 60 fps except one 1P S2 sample 46 (avg 57); RTX 5070. 2P S3 first-frame overlay = Gorrim storm cut-in (normal). S3 sheet still one beige value band (stage3-env 5.75, later round)",
+    "c2-wrap-ghost": "FIXED: pale figure = enemy telegraph whole-body emissive flash (statue 3-5 frames, S1/S2/S5); now weapon-hand glint via vfx.hitFlash (VfxSystem.js additive), perf A/B identical, 0 errors. Remaining statue flashes (knight guard-break, ogre enrage, skeleton reform/block) -> AI r1 brief",
+    "c2-commit-pale": "COMMITTED d5e779d (18 files) pale-figure fix + .gitignore progress/qa/**/*.log (committer used a Haiku co-author line)",
+    "c2-commit-prelaunch": "COMMITTED b1f516b (84 files) perf QA + board C2 tooling + briefs; tree clean",
+    "c2-wrap-perfbench": "perf-1650 8/10, chapter1-integration 8/10 (progress/qa/c2-wrap/perf/summary.md); misses -> r1_perf",
+    "c2-r1-earth": "returned r8: big improvement; orchestrator pre-board review -> r8b (pinwheel caps, plank/lavender faces, lane wall, debris blob)",
+    "c2-r1-fire-hitfx": "returned: fire atlas 64 frames + FirePool API, campfire + hit consumers switched, light hits read in brawl, 0 rock chips; pre-board review -> r1b (clipped fireball/smoke cells = square fire hit, cauliflower impact, white paper knockdown fan, thin storm lines)",
+    "c2-refs-weapons-2": "APPROVED hero_weapons_closeups (ram-skull guard + Copper Ax boss/knotwork/steel edges/teal triquetra) and hero_weapons_in_hand (great on-screen weapon scale target: blades ~1/2-2/3 of hero height, broad flats facing camera). For weapons r2 if the board asks.",
+    "c2-r1-stage1": "returned i9: Blender huts/rafters/holes/stones/dressing; pre-board review -> 9b (shingle-tile roof not thatch, no char, wire ember rim, block chimney)",
+    "c2-r1-weapons": "DONE i1 chunky stylised weapons; pack runner launched",
+    "c2-pack-hero-weapons-r1": "pack ok: progress/qa/board-c2/hero-weapons-r1/pack.json (7 img, 3 clips, 0 errors; Gorrim contact inferred)",
+    "board-hero-weapons-r1": "6.0 FAIL (opus 5.67 / sol 6.17 / muse 6.0); blind below both refs. gaps: Copper Ax steel-blue not copper; Grudgebrand flat bar; Dawn&Dusk not a pair; select poses hide weapons -> r2",
+    "c2-commit-fire": "COMMITTED 3095deb (35 files, path-limited): fire library + hitfx + weapons board r1 + refs + DESIGN numbering",
+    "c2-pack-shared-fire-library-r1": "pack ok (7 img, 2 clips; campfire + Seraphine magic-fire hit; no separate fireball impact)",
+    "board-shared-fire-library-r1": "6.33 FAIL (astra 6.67 / opus 6.33 / muse 6.3). campfire picket-fence cards w/o merged core, static silhouette; hit = hard starburst + grey disc, no smoke. r2 waits for the vfx-hitfx r7 board so Sol gets one combined brief",
+    "c2-pack-vfx-hitfx-r7": "pack ok (8 img, 2 clips): stage-2 4-enemy brawl, stage-1 motif stills, thieves kick 0 chips",
+    "board-vfx-hitfx-r7": "5.67 FAIL (astra 6.17 / muse 5.67 / opus 5.33), up from 4.83. unanimous: rigid crescent held ~200 ms, needs contact flash + swing-aligned burst breaking into streaks by 100-130 ms",
+    "c2-r1b-earth": "DONE r8b: charcoal basalt, branching magma (a bit cellular), staggered row, rubble; also unblock-fixed CrowdDirector parse error + stage1 splinters (logged). -> pack",
+    "c2-r1-ui": "DONE i10: throne Cycles-lit 3D, hands touching 36k tris, spawn separated, tortoise slimmer; overlap 93/93 flow 44/44. Orchestrator: hands pale ceramic + numbering not applied -> 10b",
+    "c2-pack-magic-vfx-r8": "pack ok (7 img, 1 clip; strike 3/3, boss 10/10; tier sheet L1/L3/L4)",
+    "board-magic-vfx-r8": "6.25 FAIL (astra 6.58 / muse 6.5 / opus 5.5), up from 5.75: dither halo, slabs w/ cell web, no light, cube debris, dark L4 fist -> r9",
+    "c2-commit-earth": "COMMITTED f37387e (42 files, path-limited) earth r8 + board verdicts + r2 briefs",
+    "c2-r1-perf": "DONE i6: S3 boss stall fixed (wyrmLook textures prebuilt), passPx 7.69 everywhere, select prepass link + light warning fixed; suite 7.7-10.7 ms ~1650 Ti. Open: S3 cast OD 3.3-3.4 (VFX smoke), select 0.4 s GPU flush (dev box), 5 SOFTLOCKS (last foe parks at lock edge) -> AI gate. Commit HELD: touches select3d.js (UI 10b + weapons r2 editing) and _wyrmLook.js (bosses) - commit after those return.",
+    "c2-r1b-stage1": "DONE 9b: clumped thatch bundles + char + ember patches; orchestrator: now too dark/uniform brown vs golden straw ref -> board decides (second pre-board pass skipped)",
+    "c2-pack-vfx-hitfx-r8": "pack ok (7 img, 2 clips): light_1-3 chain strip w/ 4 live enemies, motif 5x5 sheet, camp 0 chips",
+    "c2-pack-shared-fire-library-r2": "pack ok (7 img, 2 clips): campfire still/clip, showcase fire hit, roof still",
+    "board-vfx-hitfx-r8": "6.0 FAIL (astra 6.5 / opus 5.83 / muse 5.83), up from 5.67. unanimous: contact flash sits in the air gap, not on the victim torso; light_3 crescent lingers 300 ms; no flash on heroes when hit. r3 brief waits for fire lib r2 board.",
+    "board-shared-fire-library-r2": "6.67 FAIL (astra 7.3 / opus 6.5 / muse 6.5), up from 6.33: magic-fire hit grey badge snapping to soot; roof tufts; campfire envelope constant",
+    "c2-pack-lookdev-stage1-r9": "pack ok (8 img, 1 clip); runner require()d key.json existence only (runner, not a seat - no blind impact)",
+    "c2-r1b-ui": "DONE 10b: hands aged bone (darker than heroes), numbering 1-5 everywhere (map caption was to*2-1), flow 49/49, overlap 93/93 -> pack",
+    "board-lookdev-stage1-r9": "7.17 FAIL (sol 7.25 / opus 7.08 / muse 7.0), up from 7.08: flat foreground ground, padded roof lobes, stuck-on flames -> r10",
+    "board-hero-weapons-r2": "6.0 FAIL (sol 6.5 / opus 5.83 / muse 5.8), flat. Ax fixed; horns too small, Dawn flat orange, blades eaten by hit flash, Gorrim select edge-on. Note: hitfx r3 moves the flash onto the victim (helps). r3 after hitfx r3 lands.",
+    "c2-pack-ui-flow-r10": "pack ok (8 img, flow 49/49); first select run HMR network errors (rerun clean)",
+    "board-ui-flow-r10": "7.47 FAIL (sol 7.93 / muse 7.5 / opus 7.17), flat: hands still not hands (5 rounds) -> NEW APPROACH: Opus sculpt specialist builds the hands in Blender; Sonnet does cobras/relic/ranking bug/select light/tally",
+    "c2-refs-hands-2": "APPROVED skeletal_hand_anatomy (excellent) + skeletal_hand_select_cam",
+    "c2-r1-seraphine": "DONE i8 (29840 tris, validate OK) but orchestrator review: face crude (bead eyes, lip shadow, blocky), hair sausage turban -> NOT boarded; r9 = CC0 Blender Human Base Mesh head (new approach)",
+    "c2-r2-earth": "DONE i9: halo gone, stepped basalt, strong light, shards; hold 7.46 ms OD 2.61; stage-2 stones read tan under that grade -> pack",
+    "c2-commit-ui-stage1-perf": "COMMITTED 96d37ae (95 files, path-limited) UI i10 + stage1 i9 + perf i6 + boards",
+    "c2-refs-seraphine-2": "APPROVED seraphine_hair_back (swept clumps -> one braid) + seraphine_face_expression (clear eyes, soft brows, clean lip)",
+    "c2-pack-shared-fire-library-r3": "pack ok (8 img, 2 clips; showcase fire hit, plain roof still)",
+    "c2-pack-magic-vfx-r9": "pack ok (7 img, 1 clip; L1-L4 tier sheet)",
+    "board-shared-fire-library-r3": "7.17 FAIL (muse 7.33 / astra 7.25 / opus 6.75), up from 6.67. fire hit petal blob + wedges, no soot; roof tufts; campfire puffs. r4 waits for hitfx r9 board.",
+    "board-magic-vfx-r9": "6.33 FAIL (astra 6.67 / opus 6.17 / muse 6.0): neon strips on slabs, boss wall, launch beside columns, L4 fist unseen -> r10 geometric fracture seams",
+    "c2-commit-earth9": "COMMITTED 41067d4 (36 files) earth r9 + fire r3 board",
+    "c2-r1-marauder": "DONE i6: paint on bare skin, non-vinyl skin, deltoid, thief cloak; S2 torso ladder 43/32/21/12; orchestrator OK -> pack (seats fable/sol/muse)",
+    "c2-pack-vfx-hitfx-r9": "pack ok (8 img, 1 clip; flash 0 px off on 7 contacts)",
+    "board-vfx-hitfx-r9": "5.83 FAIL (astra 6.75 / opus 5.83 / muse 5.83): placement fixed; blown-white disc cores, no designed spikes, nothing lit -> r4 combined brief (xhigh)",
+    "c2-pack-lookdev-stage1-r10": "pack ok (8 img, 1 clip)",
+    "c2-pack-enemies-art-1-r6": "pack ok (8 img, 1 clip)",
+    "board-lookdev-stage1-r10": "7.13 FAIL (sol 7.42 / opus 7.0 / muse 6.83), flat: foreground fixed; thatch still slabs (3 rounds) -> r11 alpha-card straw approach",
+    "c2-refs-thatch": "APPROVED burnt_thatch_closeup (frayed courses, char hole, rooted flames, stones)",
+    "board-enemies-art-1-r6": "7.17 FAIL (muse 7.17 / sol 7.17 / fable 6.83), up from 6.67: iron chalky white, straw paint coverage, tiers palette swaps, thief face unreadable -> r7",
+    "c2-commit-marauder6": "COMMITTED 8bb72f3 (81 files) marauders r6 + stage1 r10 + boards + refs",
+    "c2-refs-marauder-2": "APPROVED marauder_iron_dusk (escalating ranks: lean straw -> hulking dark gunmetal iron with specular edges; distinct silhouettes) + pot_thief_face (eyes + crooked grin read inside the hood, distance inset). Note: inset thief wears boots - DESIGN/our thief stays barefoot.",
+    "c2-r2-ui": "DONE i11: cobra skulls/fangs/tongues, real Copper Ax relic, in-render witchfire, ranking cursor bug fixed (+check), select light/fire/gravel, tally world voice, 2P spawn verified; flow 50/50. Hood flare still not visible at title angle. BOARD HELD until the hands sculpt (c2-r2-ui-hands) lands, then one ui-flow r11 board.",
+    "c2-r1-bosses": "DONE i11: 5 distinct boss stances (sil lineup before/after strong), lit capes (0 new programs, A/B ~1.0), Morvane witchfire hand, bossScale hurt fix, Morvane intro pop fixed. Pending Enemy Art: Captain tower shield, Cinderwyrm asset pass -> pack (seats fable/sol/muse)",
+    "c2-r1-ai": "DONE i11: screen-space body floor, strike veto, idle cap, coop bot spacing, local flashes; overlap ~0, idle <=5.1 s; weak: solo flank balance, coop edge attacks (S2 2P 7/8), crowd swing gaps 16-26 s. Did NOT run softlock gate -> gate run first. Its notes were wiped mid-round by a git checkout/restore (unknown agent) -> new hard rule.",
+    "c2-r1-viper": "DONE i5: viper rebuilt to v2 (cobra hood + serpent crest), greyscale tier ladder, silver ogre open helm; crest small at 1x, face hard -> pack (seats fable/sol/muse) + refs for next round",
+    "c2-refs-viper-3": "APPROVED viper_profile_silhouette (big flared hood + arching cobra neck/head reads in strict profile silhouette - exactly the side-camera fix) + viper_face_sheet (youthful fierce face, almond lidded gold slit eyes, kohl, natural lips, cheek scales). Note: face sheet leans glamour; builder should keep the profile/hood shapes, face age/lids/kohl.",
+    "claude-rate-limit": "~06:20 UTC 2026-10-23: Claude API rate limit failed 7 tasks (gate, 2 packs, weapons r3, marauder r7, seraphine r9, ui-hands). Cancelled; runners moved to codex gpt-6-luna medium. Claude builders + Claude board seats wait for the limit; relaunch with RESUME briefs (partial work in tree). | T3 auto limit-resume fired after the limit cleared but the tasks were already cancelled -> interrupted. LESSON: on a rate limit do NOT cancel; T3 resumes them automatically.",
+    "c2-r4-fire-hitfx": "DONE hitfx i10 + fire i4 (directional coloured stars, contact light; torn tongues + soot, plumes); S1 9.58 ms flagged",
+    "c2-r3-stage1": "DONE i11 alpha straw courses, ember holes, fieldstones; GPU 9.86 ms (over), CPU 94 ms",
+    "c2-r3-earth": "DONE i10 fractured emissive chunks, collapse, launch under foes, tier peaks; hold 7.46 OD 2.40",
+    "c2-r3-weapons": "DONE i3 (resume verified): big dark ram horns outside blade, gold Dawn, kEdgeDark rim (A/B 1.006), Gorrim stand broad face, ax trail to bit edge; orchestrator OK -> pack",
+    "c2-r2-ui-hands": "DONE: sculpted hands read as hands at select cam, bone 46% darker than heroes, 34k tris, +0.04 ms; with Sonnet r11 -> UI r11 pack",
+    "c2-pack-lookdev-stage1-r11": "pack ok (8 img, 1 clip; superseded SwiftShader/import-fail attempts excluded)",
+    "board-lookdev-stage1-r11": "7.17 FAIL (sol 7.33 / opus 7.17 / muse 7.17): straw roof now reads as straw; burnt holes outline+smear, sandbag stones, uniform tan -> r12 (+ perf recovery 9.86 ms)",
+    "c2-pack-shared-fire-library-r4": "pack ok (7 img, 2 clips); one SwiftShader fallback clip retained + RTX retry",
+    "c2-pack-bosses-r11": "pack ok (6 img, 3 clips); SwiftShader+context loss in 2 early captures (replaced)",
+    "c2-pack-vfx-hitfx-r10": "pack ok (8 img, 1 clip; blind frame verified separate by orchestrator)",
+    "board-shared-fire-library-r4": "7.17 FAIL (astra 7.67 / muse 7.17 / opus 7.0), flat; blind reused in pack. fire hit = horizontal apron/soft mass, pale soot; roof tufts. r5 combined with hitfx r10 board.",
+    "board-bosses-r11": "6.75 FAIL (sol 7.33 / fable 6.83 / muse 6.5): silhouettes credited; Cinderwyrm toy, Morvane back-to-camera reveal, banners, witchfire smear, flat capes -> r12 split: Enemy Art C (Cinderwyrm build + tower shield) + bosses code",
+    "c2-refs-cinderwyrm": "APPROVED cinderwyrm_sheet (excellent)",
+    "board-vfx-hitfx-r10": "6.5 FAIL (astra 6.92 / muse 6.5 / opus 5.83), best yet: disc fixed, heavy best; light hits too small, heavy dome, identical needle stars, thief blowout",
+    "c2-pack-ui-flow-r11": "pack ok (flow 50/50); orchestrator removed clip containing the blind frame, swapped tortoise crop for ranking",
+    "c2-pack-magic-vfx-r10": "pack ok (8 img, 3 clips); SwiftShader boss capture replaced",
+    "c2-commit-bosses11": "COMMITTED 5704cae (90 files) bosses r11 + boards/refs/briefs",
+    "c2-pack-hero-weapons-r3": "pack ok (8 img, 3 clips, unflashed frames; SwiftShader select attempt discarded)",
+    "board-magic-vfx-r10": "6.5 FAIL (astra 6.92 / muse 6.5 / opus 6.42), rising: gaps too narrow -> still neon strips; r11 wide recessed seams + spill",
+    "board-ui-flow-r11": "7.42 FAIL (muse 7.5 / astra 7.42 / opus 7.33), flat: terracotta value band, hand articulation, cobras, ranking formula -> r12 split Sonnet + Opus hands",
+    "c2-commit-ui11": "COMMITTED a5b5b39 (39 files) UI r11 + boards/refs",
+    "c2-refs-cobra": "APPROVED cobra_head_sculpt",
+    "board-hero-weapons-r3": "5.83 FAIL (astra 6.42 / opus 5.83 / muse 5.0), flat 3 rounds: select reads, play too small; r4 = visual scale-up + Dawn flat-to-camera + dark horns + trail bug",
+    "c2-pack-enemies-art-3-r5": "pack ok (8 img, 1 clip); SwiftShader preliminary captures replaced",
+    "round2-done": "All r2/r3 builders done; commit 1d60498 (286 files, clean tree). AI gate PASS (0 softlocks strict 1P gameover/full 1P/2P). Viper board 6.83.",
+    "board-shared-fire-library-r5": "7.33 FAIL (astra 7.5 / muse 7.33 / opus 6.83), best yet: apron fixed; hit overcorrected thin ribbons no soot; campfire cushion base; roof ring tufts. r6 combined with hitfx r11 board.",
+    "board-lookdev-stage1-r12": "7.33 FAIL (sol 7.33 / opus 7.25 / muse 7.0), up from 7.17: roof-hole ember band = tube/rope/caterpillar (unanimous); stones flat pancakes; ground blotches; huts repeat -> r13",
+    "c2-pack-magic-vfx-r11": "pack ok (8 img, 2 clips, blind md5 checked)",
+    "c2-pack-hero-weapons-r4": "pack ok (8 img, 3 clips); runner loaded key.json via require (contents not read) - critics unaffected",
+    "c2-pack-ui-flow-r12": "pack ok (8 img, 0 clips: only clip shared blind frame; flow 51/51)",
+    "c2-pack-hero-seraphine-r9": "pack ok (8 img, 3 clips); orchestrator look: face much better, hair cap strip artifacts",
+    "c2-pack-vfx-hitfx-r11": "pack ok (8 img, 1 clip 25 frames; warm-300 banner captures superseded)",
+    "c2-pack-enemies-art-1-r7": "pack ok (8 img, 1 clip)",
+    "c2-commit-stage1r12": "COMMITTED 7d573b6 (35 files) stage1 r12 + fire r5 boards + pack briefs",
+    "board-magic-vfx-r11": "6.67 FAIL (astra 7.25 / muse 6.5 / opus 6.42), rising: base seams credited, upper shafts flat plates w/ pinstripes -> r12 NEW APPROACH sculpted basalt columns",
+    "board-hero-weapons-r4": "6.42 FAIL (opus 6.5 / sol 6.42 / muse 6.0), up from 5.83: scale-up worked; nothing reads as metal (copper ax grey in shadow) -> r5 materials",
+    "board-hero-seraphine-r9": "6.0 FAIL (sol 6.5 / muse 6.17 / opus 5.5), up from 5.75: face credited; hair shell -> r10 NEW APPROACH alpha hair cards + sun disc",
+    "c2-commit-boards-r4": "COMMITTED 481192c (26 files) earth/weapons/seraphine boards + briefs",
+    "c2-pack-enemies-ai-r11": "pack ok (7 img, 2 clips; s2 2P outer-pinned 7/34 disclosed)",
+    "c2-r1-viper-anim": "DONE viper clip set (_viper.js + base/dusk/captain), stretch 0, s2 clip clean; dismounted Wyrm Rider inherits captain set (not captured on S3) -> viper pack after c2-r2-viper",
+    "board-vfx-hitfx-r11": "6.17 FAIL (astra 6.92 / opus 6.0 / muse 6.0), down: light core flat grey card, no light -> r12 core diagnosis + light = scaled heavy + contact light",
+    "board-enemies-art-1-r7": "7.33 FAIL (sol 7.5 / fable 7.33 / muse 6.5), up: iron chrome-foil mottle, faces under brow, thief grin, violet fur -> r8",
+    "c2-commit-boards-r5": "COMMITTED ab80b2d (18 files); committer swapped trailer to Haiku -> committer.md now says the file trailer overrides session reminders",
+    "board-ui-flow-r12": "7.5 FAIL (sol 7.58 / opus 7.5 / muse 7.33), from 7.42: cobble palm + finger posts (old ref showed it!), hero fresnel halo, cartoon relic -> r13 split",
+    "c2-refs-hand-cupped": "APPROVED skeletal_hand_cupped (compact carpals, 5 long metacarpals, curled fingers, thumb apart); supersedes skeletal_hand_select_cam for anatomy",
+    "c2-commit-ui12": "COMMITTED 973cf69 (14 files) UI r12 board + hand ref + briefs; trailer kept",
+    "c2-refs-round4": "APPROVED all 3: seraphine_hair_circlet (strand-card hairline, French plait + braid, rayed sun disc, closed lips); earth_basalt_fracture_closeup (offset chunk columns, magma channels up whole shaft, jagged crowns); hero_weapon_materials (worn-grey steel, gold/violet curved sabres, copper ax stays copper in shadow). Builders already pointed at these paths.",
+    "board-enemies-ai-r11": "6.33 FAIL (sol 6.67 / muse 6.5 / fable 6.17): 2P edge collapse (probe blind to victims), skeleton outer attacks 7/34, hero stacking, first-attack 12-20 s -> r12",
+    "c2-commit-ai11": "COMMITTED e2fd9af (16 files) AI r11 board + refs + brief",
+    "c2-r5-stage1": "DONE i13: tube ember border removed, material-burned frayed straw holes, varied collapses, split stones, debris; GPU 8.52/8.71 ms (from 8.91/8.81), 0 new programs; CPU max 115/91 ms (perf followup). Orchestrator look: holes read as burnt thatch at game cam; interiors still near-black, stones striped/blurry -> pack",
+    "c2-r5-weapons": "DONE i5: ROOT CAUSE engine (Schlick F90 + violet env => grey-blue metals); hue-locked metal kMetalTint opt-in per material (0 new programs, 7.76 ms); copper/steel/gold/violet rebakes; sabre curve; Dawn/Dusk edge-on 4/3 of 1045 ticks remain. Orchestrator look: copper holds at all 12 angles -> pack. Coord note posted for marauders/bosses.",
+    "c2-pack-lookdev-stage1-r13": "pack ok (8 img, 1 clip, blind separation checked)",
+    "board-lookdev-stage1-r13": "7.5 FAIL (sol 7.5 / opus 7.42 / muse 7.33), best yet: tube gone credited; hole interiors flat void (all 3), muddy repeating ground, hut repetition, boxy stones -> r14",
+    "c2-r6-fire-hitfx": "DONE hitfx i12 (HDR core fixed, light from heavy recipe, contact light proven, kick ring) + fire i6 (chunky tongues + soot, camp roots + smoke, roof ember beds); S1/S5 7.37/9.29 ms, 0 new programs. Orchestrator look: light hit visible at 400x225, fire hit soot reads -> packs",
+    "c2-commit-weapons5-stage13": "COMMITTED 9b78f8e (50 files) weapons r5 hue-locked metal + stage1 r13 code/assets/board",
+    "c2-pack-hero-weapons-r5": "pack ok (7 img, 3 clips) + orchestrator added gorrim-axe-strip-12 from the pack frames (runner skipped it); axe reads pale salmon at game cam - board judges",
+    "board-hero-weapons-r5": "6.92 FAIL (muse 7.17 / sol 6.92 / opus 6.67), up from 6.42: colour stability credited; copper = pale ceramic (no value range/highlight), select flat matte, Dusk lavender/neon -> r6",
+    "c2-pack-vfx-hitfx-r12": "pack ok (7 img, 60-frame clip); orchestrator moved blind source out of pack dir + scrubbed pack.json notes that named it",
+    "c2-pack-shared-fire-library-r6": "pack ok (8 img, 1 clip); orchestrator moved blind-source/ out + genericised blind what/notes",
+    "c2-pack-bosses-r12": "pack ok (8 img, 4 clips; s4 reveal 2 spikes/2 flashes); orchestrator moved blind source stance-s4 out + scrubbed notes naming it (3rd pack in a row with this leak)",
+    "board-vfx-hitfx-r12": "6.25 FAIL (astra 6.92 / opus 6.17 / muse 5.8): core fixed; all hits one radial star card; no directional shards; chips 0; contact light on floor -> r13 NEW APPROACH (authored directional impact frames per hit type + victim flash) with a frame-sheet ref",
+    "c2-refs-hit-frames": "APPROVED hit_impact_frames (light swing wedge -> streaks; heavy jagged burst -> fragments + dust); debris drawn as rock -> use metal sparks",
+    "board-shared-fire-library-r6": "6.92 FAIL (astra 7.33 / opus 6.75 / muse 6.33), from 7.33: fire hit near-invisible, flat orange, stamped comma smoke, tiny fireball impact, sparse roof",
+    "c2-commit-vfx-r6": "COMMITTED 0325815 (40 files) hitfx r12 + fire r6 code + boards + hit-frame ref (bosses-r12 seat-muse landed after staging -> next commit)",
+    "board-bosses-r12": "7.17 FAIL (sol 7.42 / fable 7.17 / muse 6.67), up from 6.75: Varkhul slim (ref not followed), s4 card 8 ticks + pop, witchfire glint, captain no entrance, s3 framing -> r13 split",
+    "c2-commit-bosses12": "COMMITTED 7241e41 (14 files) bosses r12 + weapons r5 boards + briefs",
+    "c2-r4-ui-hands": "DONE r13 hands: root cause = ~10 deg select camera flattens the palm; curved metacarpal deck (75 px vs 20), compact carpals, tapered curling fingers, thumb apart; 34k tris, 0 cost. Orchestrator look: reads as a skeletal hand. Coord note to UI: card/READY stamp off palm, trim chosen-hand spot. Board waits for c2-r4-ui.",
+    "c2-r5-earth": "DONE i12 sculpted basalt chunks, full-shaft magma channels, boss clearance, cooling collapse, dust, articulated fist; hold 6.96 ms OD 2.42. Orchestrator look: channels climb full height (read a bit like zigzag neon), columns stacked chunks -> pack",
+    "c2-overload-2026-10-23": "Machine overload ~13:00-20:00 UTC 23 Oct: marauder+thief r8 release bakes 12+9 GB, swap full, load 60-98; body EMIT bake 4 h; Claude builders died with ECONNRESET (UI, bosses, seraphine, weapons), viper/varkhul cancelled, AI/marauder/fire-hitfx/earth-pack interrupted; machine restarted ~00:10 UTC 24 Oct. Stage1 r14 + ui-hands r13 + earth r12 finished before it. Previously running: {\"c2-r2-viper\":\"Opus high enemies-art-3 i6\",\"c2-r3-seraphine\":\"Fable high hero-seraphine i10 (alpha hair cards, new approach)\",\"c2-r3-marauder\":\"Opus high enemies-art-1 i8\",\"c2-r4-ui\":\"Sonnet high ui-flow i13\",\"c2-r2-ai\":\"Opus high enemies-ai i12\",\"c2-r6-stage1\":\"Astra high lookdev-stage1 i14\",\"c2-r6-weapons\":\"Fable high hero-weapons i6 (copper value range, select specular, Dusk steel)\",\"c2-r7-fire-hitfx\":\"Sol xhigh vfx-hitfx i13 (authored directional frames, NEW APPROACH) + fire i7\",\"c2-r3-boss-assets\":\"Opus high Enemy Art C: Varkhul rebuild to ref\",\"c2-r3-bosses\":\"Opus high bosses i13 (intros, witchfire, captain beat, framing)\",\"c2-pack-magic-vfx-r12\":\"pack runner (Luna)\"}",
+    "c2-commit-crash-checkpoint": "COMMITTED 129f918 (143 files) WIP checkpoint of every builder (new orchestrator thread 2026-10-24)",
+    "c2-memory-gate": "Orchestrator interim fix 2026-10-24: blender-run waits for 14 GB free + hard cap 3 Blenders (owner rule); capture waits for 3 GB free; _wave-C2 rules updated (close everything, share :5190). Thorough version -> perf r13 platform brief.",
+    "c2-r13-fire-hitfx": "DONE hitfx i13 + fire i7 verify: opposite-direction light/heavy pass; S1/S5 combat 7.47/10.15 ms ≈1650 Ti (S5 up from 9.29 — shared world/AI changes, perf follow-up), 0 new programs; CPU maxima 59.8/155.5 ms. Orchestrator look: directional wedge/fan reads like the TMNT/SoR4 refs; victims look pale/translucent in the frames after contact (contact fill) -> board judges -> packs",
+    "c2-pack-magic-vfx-r12-v2": "pack ok (8 img, 2 clips; partial attempt moved to progress/tmp/pack-magic-vfx-r12-partial; blind md5 checked; 1P clip 7 spikes in eruption window)",
+    "board-magic-vfx-r12": "7.08 FAIL (muse 7.17 / astra 7.0 / opus 6.83), best yet from 6.67: stacked chunks + full-height channels credited; channels uniform neon (no recess/falloff), flat faces + plate crowns, collapse unlit + opaque dark smoke, L4 cube pile -> next brief docs/notes/c2-briefs/r6_earth.txt (after the playtest)",
+    "c2-pack-lookdev-stage1-r14": "pack ok (8 img, 1 clip clean); blind = different frame of screen 3 (no exact match, MAD 9.2/255 vs screen-3.png) — acceptable for env items",
+    "board-lookdev-stage1-r14": "7.5 FAIL (opus 7.58 / sol 7.58 / muse 7.17), flat: cavity geometry + hut variety credited; ground flat wash over half the frame (opus+muse largest), cavity backing same pink as exterior (sol largest), porthole holes, regular courses, cold stones -> next brief docs/notes/c2-briefs/r7_stage1.txt (after the playtest)",
+    "c2-pack-shared-fire-library-r7": "pack ok (8 img, 3 clips; fire hit spike1, fireball spike2; fire hit on showcase vfx URL; blind md5 vs 72 images 0 matches)",
+    "c2-commit-boards-r13a": "COMMITTED 26c1bc0 (27 files) earth r12 + stage1 r14 boards, hitfx/fire handoff notes, next briefs",
+    "board-shared-fire-library-r7": "6.5 FAIL (astra 6.92 / opus 6.5 / muse 6.5), down: unanimous = fire hit/fireball are identical frozen flame stamps fixed in world space (float after knockback), no evolution; roof tufts no smoke; campfire hidden behind tripod -> combined Sol brief with hitfx r13 board",
+    "c2-pack-vfx-hitfx-r13": "pack ok (6 img, 1 clip spike 9 on contacts; blind from separate seed-2 brawl, no pixel match vs 105 images)",
+    "board-vfx-hitfx-r13": "6.42 FAIL (astra 6.75 / opus 6.33 / muse 6.0), up from 6.25: directional wedge + heavy fan credited; light flare overshoots onto bystanders (flat orange cutout), kick finisher no effect, ghost-white victim flash, heavy≈light at 400x225 -> next brief docs/notes/c2-briefs/r8_fire_hitfx.txt (with fire r7 gaps)",
+    "c2-commit-boards-r13b": "COMMITTED 72d429c (16 files) hitfx r13 + fire r7 boards + r8 Sol brief",
+    "c2-r13-ui": "DONE ui-flow i13: directional select rim + key (edge ratios Gorrim 2.6x / Seraphine 4.3x / Brann 1.5x), masonry wall, card + READY off palm, chosen spot trimmed, mounted copper Ax relic, relief panels, ranking road strip; ui-overlap 93/93, ui-flow 51/51; perf not re-measured (pack probe). Orchestrator look: select reads well, hands read; throne axe runes still decal-like; Gorrim copper axe pale salmon at select (weapons team) -> pack",
+    "c2-r13-weapons": "DONE hero-weapons i6: release bakes copperax/dawn/dusk, anchors identical, S1 7.28=7.28 ms, select 9.07 both ways; value_range copper 3/12 (tool filter discards pale bevel), Dawn 6/12, Grudge 3/12; Dusk deep indigo (bake next). Orchestrator look: in-game copper ax now dark copper w/ teal runes at all angles (big step from pale salmon); select ax still pale/painted -> pack",
+    "c2-r13-viper": "DONE enemies-art-3 i6 RELEASE promoted (31 min build; validate ALL OK x4; stretch 0; S2 combat 8.43 ms ≈1650 Ti, 0 new programs). Jade/crimson crest still reads light at 1x (inner hood face + belly stripe) -> next bake darkens. Orchestrator look: vipers read as armoured skirmishers, tiers separate -> pack",
+    "c2-r13-marauder": "DONE enemies-art-1 i8 promoted (first thief release had old teeth -> unused; green rebaked once; validate/stretch/skin clean; greyscale straw 39.6 / rust 25.7 / violet 18.8 / iron 9.8; perf flat). Open: green nose shard, rust->violet step 7, violet mantle grey-tan fingers, iron chest domes. Orchestrator look: chrome foil gone, thief teeth/brows clean; violet mantle reads as rows of pale fingers, iron breastplate has bust-like domes -> pack",
+    "c2-pack-ui-flow-r13": "pack ok (8 img, 0 clips; flow 51/51; select perf 9.06 ms ≈1650 Ti, hands ≈0; blind separate both-READY capture, no match)",
+    "board-ui-flow-r13": "7.33 FAIL (sol 7.5 / opus 7.33 / muse 7.33), from 7.5: hands = bead fingers in a ring (opus+sol largest), title cobra scales stamped + neon witchfire (muse largest), relic decal runes -> next split briefs r5_ui.txt (Sonnet) + r5_ui_hands.txt (Opus)",
+    "c2-pack-hero-weapons-r6": "pack ok (7 img, 3 clips; value_range copper 14/60, Dawn 32/60, Dusk 3/60 (71% dark); blind md5 vs 202 frames 0 matches)",
+    "c2-pack-enemies-art-3-r6": "pack ok (8 img, 1 clip clean; walk sheet showcase cam; marauder kilt stretch 2-6 tris seen in lineups -> enemies-art-1 followup)",
+    "c2-commit-r13-finished": "COMMITTED 09bf502 (93 files) UI r13 + board, weapons r6, viper r6, marauders r8 builder outputs + pack briefs/extras",
+    "c2-pack-enemies-art-1-r8": "pack ok (8 img, 1 clip, 6 spikes on hits; blind 0 matches)",
+    "board-hero-weapons-r6": "6.75 FAIL (sol 7.17 / opus 6.75 / muse 6.0), from 6.92: copper no longer salmon credited; no travelling glint (opus), Grudgebrand flat slab (muse), select matte (sol), Dusk inconsistent -> next brief r7_heroes_weapons.txt",
+    "board-enemies-art-3-r6": "6.83 FAIL (sol 7.17 / muse 7.0 / fable 6.67), flat: crown serpent not a cobra at 1x (unanimous, 3rd round) -> next brief r7_enemy_viper.txt with numeric acceptance + approach-change option (cobra-head helm)",
+    "board-enemies-art-1-r8": "7.33 FAIL (sol 7.5 / muse 7.33 / fable 7.25), flat: iron bodice domes (sol+muse), faces unreadable at game cam (fable), rust≈violet value, iron no rim -> next brief r9_enemy_marauder.txt",
+    "c2-commit-boards-r13c": "COMMITTED 3f7131e (24 files) weapons r6 / viper r6 / marauders r8 boards + next briefs",
+    "c2-r13-ai": "DONE enemies-ai i12: final config (off-row floor ON, foe-foe squeeze OFF); new softlock fix (bots ignore lone loot thief at GO/edge); probes 2P x4: anyFoeClipped 64-67% -> 1.1/1.8/4.1, hh08 -> 3.5-5.3, outer 0, eh06 2.2/3.7/4.4; GATE strict 1P (GO S5) + full 1P + full 2P 0 softlocks. Harness hazard: WebGL context loss opens PAUSE in playthrough.mjs (posted to perf) -> pack",
+    "c2-r13-seraphine": "DONE hero-seraphine i10 RELEASE 29750 tris (cards over matte under-mass; lavender sheen = under-mass Fresnel, fixed; sun disc rebuilt as card-mesh geometry; kcaRimScale 0.3 additive characterLook edit); A/B +0.02 ms. Orchestrator look: face good, sun disc reads; hair cards look like torn paper patches with flat plates + smooth dome in profile/back -> pack",
+    "c2-pack-enemies-ai-r12": "pack ok (6 img, 2 clips clean, 7 probes; S1 2P reproduces builder seed; first-attack max 8.78/10.07 s > 6 s target; no hero-near-edge still)",
+    "board-enemies-ai-r12": "6.33 FAIL (sol 6.83 / fable 6.17 / muse 5.8), flat: frame floor + hero spacing credited; first-attack latency (sol+muse), single-sided flanking worse (fable), no crowd reactions, magic-dominated clips -> next brief r3_ai.txt (Argon if quota back, else Opus; melee-only AI clips)",
+    "c2-pack-hero-seraphine-r10": "pack ok (8 img, 3 clips; spin_face clean; blind 0 matches)",
+    "board-hero-seraphine-r10": "6.25 FAIL (muse 6.67 / sol 6.42 / opus 5.5), from 6.0: hair cards read as plates on a shell (unanimous; true yaw90/180 = swim cap); pack yaw/spin views did not rotate -> next brief r4_heroes_seraphine.txt",
+    "c2-r13-varkhul": "DONE Varkhul asset RELEASED: heavy blackened-steel knight-lord (pauldrons span 1.68 m at rig, fur mantle, crested helm + T-visor + plume, serpent tabard, own cape mesh boss_varkhul_cape), flail head_tip +0.24, ball centre -0.27; 23194 tris; stretch 0 all poses (2 release bakes). Validator: 191 cape-hem verts far from joints (contract limit). S4 boss ~12.6 ms ≈1650 Ti vs 12 budget (single run) -> perf. Orchestrator look: matches ref, huge step from the slim teal r12 knight",
+    "c2-r13-bosses": "DONE bosses i13 code: re-verified from scratch; s4 card 140/111 ticks 0 cover clipcheck 0; s1 cover 0.7%; captains plant beat; witchfire flame + light; Varkhul release auto-fit + ball graded (was black); s3 saddle-height double-scale bug fixed + eagle neck x0.78; all 5 fights complete; A/B 0.90-1.00, worst ~12.2 ms. Orchestrator look: gap panel shows clear gains -> pack",
+    "c2-r13-perf-platform": "CANCELLED after ~25 min of work + ~80 min blocked on an approval for `cd /tmp/kca-plat-new3 && rm -f progress/locks/*` (flagged as the project lock dir; cd chains fail silently here). Work so far only in /tmp/kca-plat-* copies (waiter CPU 39x lower measured); project tools/ untouched. Relaunch with a resume brief after the playtest gate (absolute /tmp paths, never touch the project locks, tools only during the owner playtest).",
+    "c2-commit-r13-final": "COMMITTED b47598f (69 files) AI r12 + Seraphine r10 + Varkhul + bosses r13 code + AI/Seraphine boards; tree clean",
+    "c2-qa-playtest-gate-r13": "PASS: 1P + 2P full Chapter 1 complete, 0 softlocks, 0 errors, 60 fps every stage (RTX 5070); strict 1P game over in S5 after 4 bosses. perfbench ≈1650 Ti: 10/20 cells > 9.3 ms (S5 cast 11.40, S4 boss 10.73, S3 combat 10.06, S4 cast 10.06); S1 ≤ 8.14. progress/qa/c2-r13-gate/summary.md",
+    "c2-publish-r13": "PUBLISHED GitHub main 66efe4d (from master b47598f, game files only)",
+    "c2-pack-bosses-r13": "INCOMPLETE: runner ended its session with 2 captures in the background (lost); lineups, stances s1-s5, intro s2/s4 done; finishing runner launched",
+    "c2-r13-perf-platform-resume": "DONE perf-1650 i7 platform (tools only): FIFO queue + inotify waits (Blender waiter CPU 22-28x less), memgate.mjs (usable = avail - 0.5 swap - promised; learned per-script Blender peaks, Varkhul release 18.4 GB; capture 4 GB; PSI/VRAM gates; staggered grants), blender-run watchdog + STALL line + --status, wrapper stop kills Blender, doctor memory/PSI/VRAM/GPU resets. ROOT CAUSE of context loss/striped frames/SwiftShader = Windows TDR GPU resets (TdrDelay unset = 2 s) -> owner decision TdrDelay 10. capture flags gpuEvents + striped frames; playthrough resumes unrequested pause. Quiet prod perf: S4 boss 11.11, S5 combat 10.25 (+162 ms CPU slice), S5 boss 12.26 OVER 12. Its forced context-loss test likely triggered 2 GPU resets (00:38:55, 00:39:30). NOTE: budget is 12 ms (PERF.md) — the gate brief wrongly flagged > 9.3",
+    "c2-pack-bosses-r13-finish": "pack ok (8 img, 5 intro clips; s1/s3 re-run after context loss, failing runs kept; s2 clip freeze 2 not re-run; no witchfire crop; card probes s1 143/113, s2 141/111, s3 142/113 cover max 0.2, s4 140/111, s5 85/55)",
+    "board-bosses-r13": "7.33 FAIL (sol 7.5 / muse 7.33 / fable 6.83), from 7.17: Varkhul rebuild credited; BUG tan ribbon in S5 Morvane fight (fable), GPU resets in intros (sol), s2 stall (muse = the 00:10 TDR); Morvane card short; Varkhul seen from behind -> next brief r4_bosses.txt",
+    "c2-r14-fire-hitfx": "DONE hitfx i14 (hurtbox-sized light paint, 3/5 metal chips, kick finisher heavy burst, additive victim flash) + fire i8 (chest-following combustion, staggered extinction, taller camp flames, roof smoke). Perf A/B: no VFX rise; S5 combat 10.06; S5 boss 12.07 (still 0.07 over, baseline). Orchestrator look OK (camp fire strong). -> packs",
+    "c2-r14-earth": "DONE magic-vfx i13: recessed graded magma channels, rougher crowns, glowing fracture faces, warm translucent dust, segmented L4 fist, impact inset. T2 hold 7.44 ms (> 7 ms target; baseline 7.34); S5 boss over 12 in both A/B. Orchestrator look OK -> pack",
+    "c2-r14-stage1": "DONE lookdev-stage1 i15: ground breakup (snow/ash/mud, shaded ruts), hut scorch, thicker debris, recessed cavities (41% of exterior, target 30-40%), irregular roof collapses. Combat 8.04 ms, all phases <= 8.43. CPU combat max 66.9 raw vs 60.8 control. Orchestrator look OK (ground much better) -> pack",
+    "c2-r14-ui-hands": "DONE hands r14 (Opus): continuous tapering digits, open forward-curled cup, stout thumb, warm ivory bake; promoted ui_skeletal_hand.glb 34k tris, 2.07 MB; select 9.71 ms (hands ~0). Ivory invisible until UI relaxes boneGrade chroma + per-hand material clones -> steered into the running Sonnet UI task. ui-flow pack waits for the UI builder.",
+    "c2-pack-shared-fire-library-r8": "pack ok (8 img, 1 clip, 0 errors; fire/fireball via builder scenarios, camp via plain URL)",
+    "board-firelib-r8": "7.0 FAIL (astra 7.17 / muse 6.8 / opus 6.5), up from 6.5: fireball attach + camp credited; gaps roof fire volume/smoke, connected combustion mass, tongues dwindle to embers, smoke follows body -> next brief r9_fire_hitfx (after hitfx board)",
+    "c2-pack-lookdev-stage1-r15": "pack ok (8 img, 1 clip, 0 errors; clipcheck spike 6 = hit + camera shake)",
+    "c2-pack-vfx-hitfx-r14": "pack ok (8 img, 1 clip 60f, 0 errors; spike 5 on hit frames; kick burst small at 400x225)",
+    "board-stage1-r15": "7.5 FAIL (sol 7.67 / opus 7.5 / muse 7.17), flat x3: cavity + breakup credited; unanimous ground gap (camouflage islands, no continuous ruts) -> r8_stage1.txt (change method: authored/baked lane strip)",
+    "c2-pack-magic-vfx-r13": "pack ok (8 img, 4 clips, 2 probes, 0 errors; 0.5x thumb omitted at 8-image cap)",
+    "board-hitfx-r14": "6.5 FAIL (astra 6.92 / opus 6.5 / muse 5.67), from 6.42: unanimous light hit overcorrected (tiny blade smear) -> r9_fire_hitfx.txt",
+    "board-earth-r13": "7.33 FAIL (astra 7.5 / muse 7.33 / opus 7.0), best yet: channels + dust credited; stone surface / channel shape / collapse glow / L4 fist -> r7_earth.txt",
+    "c2-r14-weapons": "DONE hero-weapons i7 (Astra for Fable): travelling glint (visible moving streak), darker Grudgebrand, greyer Dusk, recessed teal inlay, select reflections. characterLook.js (glint + hitfx rim constants) now complete -> commit with weapons. Orchestrator look OK -> pack",
+    "c2-commit-r14a": "COMMITTED 02ca058 (89 files): fire r8, hitfx r14, earth r13, stage1 r15, hands r14 + boards/briefs. Left for later: characterLook.js (weapons), ui-flow.md, the r4 Seraphine / r7 weapons briefs (Astra header edit)",
+    "c2-r14-ui": "DONE ui-flow i14 (Sonnet): per-scale cobras + matte keratin, translucent witchfire, carved relic, painted sun rays (CSS burst gone); select rim spotlights, boneGrade 0.58 chroma + per-hand looks for the r14 hand; flow both-READY fixed (wall-clock CSS anim). ui-overlap 93/93, ui-flow 53/53, select 9.64 ms. Orchestrator look OK -> pack",
+    "c2-pack-ui-flow-r14": "pack ok (8 img, 0 clips, perf probe 9.64 ms; both READY verified; flow 53/53)",
+    "board-ui-r14": "7.33 FAIL (sol 7.58 / opus 7.33 / muse 7.33), flat: hands do not cradle; title cobras/witchfire/relic focus -> r6_ui.txt (Sonnet) + r6_ui_hands.txt (Opus)",
+    "c2-pack-hero-weapons-r7": "pack ok (8 img, 3 clips, 0 errors; Gorrim strip f28-39 no hitstop; no Brann value_range probe)",
+    "board-weapons-r7": "7.17 FAIL (sol 7.33 / muse 7.17 / opus 6.42), from 6.75, best yet (Astra build): glint = hard full-width stripe; Dusk mismatch; Grudgebrand range -> r8_heroes_weapons.txt",
+    "c2-commit-r14b": "COMMITTED 29249a1 (58 files): weapons r7 + UI r14 + characterLook + boards/briefs. Left: Renderer.js (bosses), r4 Seraphine brief, all Seraphine/enemy/AI files",
+    "c2-r14-viper": "DONE enemies-art-3 i7: crown serpent rebuilt as a cobra (thick ?-neck, blunt head, tongue, dark eyes), dark-banded hood inner face, captain halo removed; capes measured 60-87 deg in game (no change); spear walk swing requested from Heroes. S2 combat 8.52. Release split by the 30-min harness limit (captain re-run). Orchestrator look OK (reads as cobra) -> pack",
+    "c2-r14-seraphine": "DONE hero-seraphine i11 (Astra for Fable): hair coverage/winding rebuilt (cohesive mass), circlet + face, relaxed idle/select; 29,688 tris. Orchestrator look: hair more cohesive but cap-like; circlet thick band -> pack",
+    "c2-pack-enemies-art-3-r7": "pack ok (8 img, 2 clips, cape probe 63-87 deg; dusk 2 stretched tabard tris; unexplained cape-clip spike f95)",
+    "c2-pack-hero-seraphine-r11": "pack ok (8 img, 3 clips; true yaw 0/35/90/180 verified by readback; turn spikes = sword crossing face cam)",
+    "board-viper-r7": "7.08 FAIL (sol 7.17 / astra 7.0 / muse 6.67), from 6.83, best yet: crest anatomy credited; 1x read (broad hood, value masses, dusk/captain) -> r8_enemy_viper.txt",
+    "board-seraphine-r11": "6.25 FAIL (sol 6.67 / muse 6.33 / opus 6.08), flat: coverage credited; hair = wig-cap shading + braid -> r5_heroes_seraphine.txt",
+    "c2-commit-r14c": "COMMITTED 8f1eae0 (56 files): viper r7 + Seraphine r11 + boards/briefs (committer put a Haiku trailer instead of the Opus one; left as is)",
+    "c2-r14-bosses": "DONE bosses i14: tan ribbon = Morvane cape spring exploding at 500 ms steps -> fixed substeps (cape <= 2.04 m); green floor witchfire spark; group-boss intro capture deadlock (game.track) fixed -> 5 intros x3 clean; Renderer ctx-restore stagger 1.5-6 s; Morvane card 141/111; Varkhul front 3/4 + cape swings; hand separated. All 5 fights complete; S5 boss A/B 0.967x (12.74 ms abs, busy). S3 last-enemy stall -> steered into the AI task. Orchestrator look OK -> pack",
+    "c2-r14-ai": "DONE enemies-ai i13: first-attack p90 S1-2P 4.7 / S2-2P 6.5 / skel 5.7 / S1-1P 4.1 (all better); crowd reactions 2-11/run (was 0); 1P flank one-sided 13%; CO-OP FLANK NOT FIXED (70-89%); pinned probe 0 outer attacks; bone-pile OTG fix (S3 stall) 4/4; eh06 worse 4.9-7.0%. Gate strict1p/full1p/full2p 0 softlocks (first 2P try over the 900 s cap in S4, re-run 663 s) -> pack",
+    "c2-pack-bosses-r14": "pack ok (8 img, 6 clips; s5 fight 120f no ribbon; s1 intro run1 TDR garbage kept, re-run clean; floor-spark crop not conclusive; card 112-113 ticks all five)",
+    "board-bosses-r14": "7.33 FAIL (sol 7.42 / muse 7.33 / astra 7.17), flat: ribbon + intros credited; TDR capture garbage counted (platform -> TdrDelay); Varkhul soft materials -> r5_bosses.txt (Combat) + r4_boss_assets.txt (Enemy Art C)",
+    "c2-pack-enemies-ai-r13": "pack ok (8 img, 4 clips, 9 probes; S2 2P first-attack 11.97 s single seed; co-op one-sided 77-98%; pinned 0/19 outer; first 2P gate try 2 softlocks at the 900 s cap kept)",
+    "board-ai-r13": "6.17 FAIL (astra 6.33 / sol 6.17 / muse 5.83), from 6.33: co-op flanking unanimous -> r4_ai.txt (wave entry / flank slots)",
+    "c2-commit-r14d": "COMMITTED 62fac29 (41 files): bosses r14 + AI r13 + boards/briefs. Left: marauder/thief files (builder running)",
+    "c2-r14-marauder": "DONE enemies-art-1 i9: iron cuirass faceted plate (no domes), faces (sclera, brow bar, scowl), tier ladder steps 10.7-14, violet dark pelt, kilt springs 0 stretch, thief nose UV fix (charkit.fix_degenerate_uvs). Perf S1/S2 unchanged. Faces still small at game cam (near-profile; Enemy.js cheatYaw request). Orchestrator look OK -> pack",
+    "c2-pack-enemies-art-1-r9": "pack ok (8 img, 1 clip clean; cuirass 3/4 = verified yaw -10; blind source swapped to a stage not in the pack)",
+    "board-marauder-r9": "7.42 FAIL (sol 7.5 / astra 7.42 / muse 7.0), from 7.33, best yet: faces at game camera unanimous -> r10_enemy_marauder.txt (+ Enemy.js cheatYaw for Combat)",
+    "c2-commit-r14e": "COMMITTED 8103fdd (45 files): marauders/thieves r9 + board/brief. Tree clean except gate dirs.",
+    "c2-qa-gate-r14": "PASS: 1P + 2P full Chapter 1 complete, 0 softlocks, 0 errors; strict 1P game over S4 (Varkhul); 2P S4 761.5 s (<900 cap). Perfbench max S5 cast 11.20 ms ≈1650 Ti, none over 12 (S5 boss 10.34, was 12.26). Issues: JS max spikes 110-135 ms S1-4; S4 allocs 822-861 KB/frame",
+    "publish-r14": "GitHub main bd8172e (from master 8103fdd), game files only, pushed"
   },
-  "argon": "still out of quota until ~25 Oct 03:00 UTC: Opus high builds combat/AI/bosses; Muse holds the Argon seat",
-  "tasks": {
-   "c2-r14-bosses": {
-    "who": "Opus 5.5 high \u2014 r4_bosses.txt",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-bosses",
-    "status": "DONE"
-   },
-   "c2-r14-ai": {
-    "who": "Opus 5.5 high \u2014 r3_ai.txt",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-ai",
-    "status": "DONE"
-   },
-   "c2-r14-viper": {
-    "who": "Opus 5.5 high \u2014 r7_enemy_viper.txt",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-viper",
-    "status": "DONE"
-   },
-   "c2-r14-marauder": {
-    "who": "Opus 5.5 high \u2014 r9_enemy_marauder.txt",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-marauder",
-    "status": "DONE"
-   },
-   "c2-r14-ui-hands": {
-    "who": "Opus 5.5 high \u2014 r5_ui_hands.txt",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-ui-hands",
-    "status": "DONE"
-   },
-   "c2-r14-ui": {
-    "who": "Sonnet 5.5 high \u2014 r5_ui.txt",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-ui",
-    "status": "DONE"
-   },
-   "c2-r14-earth": {
-    "who": "Sol high \u2014 r6_earth.txt",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-earth",
-    "status": "DONE"
-   },
-   "c2-r14-fire-hitfx": {
-    "who": "Sol high \u2014 r8_fire_hitfx.txt",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-fire-hitfx",
-    "status": "DONE"
-   },
-   "c2-r14-stage1": {
-    "who": "Astra high \u2014 r7_stage1.txt",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-stage1",
-    "status": "DONE"
-   },
-   "c2-r14-weapons": {
-    "who": "Astra high (for Fable) \u2014 r7_heroes_weapons.txt",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-weapons",
-    "status": "DONE"
-   },
-   "c2-r14-seraphine": {
-    "who": "Astra high (for Fable) \u2014 r4_heroes_seraphine.txt",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-seraphine",
-    "status": "DONE"
-   },
-   "c2-pack-vfx-hitfx-r14": {
-    "who": "Haiku 5.5 medium",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-vfx-hitfx-r14",
-    "status": "DONE"
-   },
-   "c2-pack-shared-fire-library-r8": {
-    "who": "Haiku 5.5 medium",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-shared-fire-library-r8",
-    "status": "DONE"
-   },
-   "c2-pack-magic-vfx-r13": {
-    "who": "Haiku 5.5 medium",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-magic-vfx-r13",
-    "status": "DONE"
-   },
-   "c2-pack-lookdev-stage1-r15": {
-    "who": "Haiku 5.5 medium",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-lookdev-stage1-r15",
-    "status": "DONE"
-   },
-   "c2-board-firelib-r8-opus": {
-    "who": "opus seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-firelib-r8-opus",
-    "status": "DONE"
-   },
-   "c2-board-firelib-r8-astra": {
-    "who": "astra seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-firelib-r8-astra",
-    "status": "DONE"
-   },
-   "c2-board-firelib-r8-muse": {
-    "who": "muse seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-firelib-r8-muse",
-    "status": "DONE"
-   },
-   "c2-board-stage1-r15-opus": {
-    "who": "opus seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-stage1-r15-opus",
-    "status": "DONE"
-   },
-   "c2-board-stage1-r15-sol": {
-    "who": "sol seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-stage1-r15-sol",
-    "status": "DONE"
-   },
-   "c2-board-stage1-r15-muse": {
-    "who": "muse seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-stage1-r15-muse",
-    "status": "DONE"
-   },
-   "c2-board-hitfx-r14-opus": {
-    "who": "opus seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-hitfx-r14-opus",
-    "status": "DONE"
-   },
-   "c2-board-hitfx-r14-astra": {
-    "who": "astra seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-hitfx-r14-astra",
-    "status": "DONE"
-   },
-   "c2-board-hitfx-r14-muse": {
-    "who": "muse seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-hitfx-r14-muse",
-    "status": "DONE"
-   },
-   "c2-board-earth-r13-opus": {
-    "who": "opus seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-earth-r13-opus",
-    "status": "DONE"
-   },
-   "c2-board-earth-r13-astra": {
-    "who": "astra seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-earth-r13-astra",
-    "status": "DONE"
-   },
-   "c2-board-earth-r13-muse": {
-    "who": "muse seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-earth-r13-muse",
-    "status": "DONE"
-   },
-   "c2-pack-hero-weapons-r7": {
-    "who": "Haiku 5.5 medium",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-hero-weapons-r7",
-    "status": "DONE"
-   },
-   "c2-commit-r14a": {
-    "status": "DONE"
-   },
-   "c2-pack-ui-flow-r14": {
-    "who": "Haiku 5.5 medium",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-ui-flow-r14",
-    "status": "DONE"
-   },
-   "c2-board-ui-r14-opus": {
-    "who": "opus seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ui-r14-opus",
-    "status": "DONE"
-   },
-   "c2-board-ui-r14-sol": {
-    "who": "sol seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ui-r14-sol",
-    "status": "DONE"
-   },
-   "c2-board-ui-r14-muse": {
-    "who": "muse seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ui-r14-muse",
-    "status": "DONE"
-   },
-   "c2-board-weapons-r7-opus": {
-    "who": "opus seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-weapons-r7-opus",
-    "status": "DONE"
-   },
-   "c2-board-weapons-r7-sol": {
-    "who": "sol seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-weapons-r7-sol",
-    "status": "DONE"
-   },
-   "c2-board-weapons-r7-muse": {
-    "who": "muse seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-weapons-r7-muse",
-    "status": "DONE"
-   },
-   "c2-pack-enemies-art-3-r7": {
-    "who": "Haiku 5.5 medium",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-enemies-art-3-r7",
-    "status": "DONE"
-   },
-   "c2-pack-hero-seraphine-r11": {
-    "who": "Haiku 5.5 medium",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-hero-seraphine-r11",
-    "status": "DONE"
-   },
-   "c2-board-viper-r7-astra": {
-    "who": "astra seat (high, Fable seat)",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-viper-r7-astra",
-    "status": "DONE"
-   },
-   "c2-board-viper-r7-sol": {
-    "who": "sol seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-viper-r7-sol",
-    "status": "DONE"
-   },
-   "c2-board-viper-r7-muse": {
-    "who": "muse seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-viper-r7-muse",
-    "status": "DONE"
-   },
-   "c2-board-seraphine-r11-opus": {
-    "who": "opus seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-seraphine-r11-opus",
-    "status": "DONE"
-   },
-   "c2-board-seraphine-r11-sol": {
-    "who": "sol seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-seraphine-r11-sol",
-    "status": "DONE"
-   },
-   "c2-board-seraphine-r11-muse": {
-    "who": "muse seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-seraphine-r11-muse",
-    "status": "DONE"
-   },
-   "c2-pack-bosses-r14": {
-    "who": "Haiku 5.5 medium",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-bosses-r14",
-    "status": "DONE"
-   },
-   "c2-pack-enemies-ai-r13": {
-    "who": "Haiku 5.5 medium",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-enemies-ai-r13",
-    "status": "DONE"
-   },
-   "c2-board-bosses-r14-astra": {
-    "who": "astra seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-bosses-r14-astra",
-    "status": "DONE"
-   },
-   "c2-board-bosses-r14-sol": {
-    "who": "sol seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-bosses-r14-sol",
-    "status": "DONE"
-   },
-   "c2-board-bosses-r14-muse": {
-    "who": "muse seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-bosses-r14-muse",
-    "status": "DONE"
-   },
-   "c2-board-ai-r13-astra": {
-    "who": "astra seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ai-r13-astra",
-    "status": "DONE"
-   },
-   "c2-board-ai-r13-sol": {
-    "who": "sol seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ai-r13-sol",
-    "status": "DONE"
-   },
-   "c2-board-ai-r13-muse": {
-    "who": "muse seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ai-r13-muse",
-    "status": "DONE"
-   },
-   "c2-pack-enemies-art-1-r9": {
-    "who": "Haiku \u2014 pack_enemies-art-1_r9.txt",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-enemies-art-1-r9",
-    "status": "DONE"
-   },
-   "c2-qa-gate-r14": {
-    "who": "Haiku \u2014 qa_playtest_gate_r14.txt",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-qa-gate-r14",
-    "status": "DONE"
-   },
-   "c2-board-marauder-r9-astra": {
-    "who": "astra seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-marauder-r9-astra",
-    "status": "DONE"
-   },
-   "c2-board-marauder-r9-sol": {
-    "who": "sol seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-marauder-r9-sol",
-    "status": "DONE"
-   },
-   "c2-board-marauder-r9-muse": {
-    "who": "muse seat",
-    "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-marauder-r9-muse",
-    "status": "DONE"
-   }
+  "devserver": {
+    "how": "setsid nohup npm run dev > progress/devserver.log (detached)",
+    "started": "2026-10-24 01:32 UTC"
   },
-  "later": "perf round (S5 boss 12.26 ms + S5 combat CPU spike) after builders land; then packs/boards; playthrough gate",
-  "status": "DONE 2026-10-24 \u2014 all 11 items boarded + committed (02ca058, 29249a1, 8f1eae0, 62fac29, 8103fdd); gate PASS; owner playtest stop point"
- }
+  "task_prefix_note": "orchestrator thread 5dd9e676 (2026-10-24); older prefixes b8a2bd7b / cff7078b belong to the previous thread",
+  "round": 14,
+  "board_seats": {
+    "Fable-built": "opus/sol/muse",
+    "Opus-built": "fable/sol/muse",
+    "Sol-built": "opus/astra/muse",
+    "Astra-built": "opus/sol/muse",
+    "Sonnet-built": "opus/sol/muse"
+  },
+  "user_decisions": [
+    "2026-10-22 stage numbering: 1-5 everywhere (HUD, map, tally, ranking); camps named not numbered; DESIGN §10 updated. TODO: UI applies it after c2-r1-ui returns (map/tally still show 1-9).",
+    "camp 1P wall kept (user did not object)"
+  ],
+  "policy": [
+    "orchestrator reviews each returned item against its refs before the board; obvious defects go back as an rNb pass (cheaper than a 3-seat board)",
+    "pack lesson: weapon packs must include unflashed frames (wind-up/follow-through) as well as contact; hit flashes can hide the item being judged",
+    "If gpt-6.1-sol is at capacity for a board seat, use gpt-6-astra (if Astra did not build the item) - same family swap.",
+    "pack lesson (ui r13): the flow scenario select_ready frame showed only 1P READY + a duplicate-pick toast; UI r14 brief fixes the scenario; pack briefs must check both READY plaques are visible",
+    "pack lesson (ai r12): AI clips must use melee-only hero bots (no magic) and 4 s windows; include a deliberate pinned-hero sequence",
+    "pack lesson (seraphine r10): \"profile/back\" head tiles were still frontal (yaw/spin param did not apply); packs must verify true yaw 90/180 frames (use yaw=90&spin=0) before listing them",
+    "pack lesson (bosses r13): a Haiku runner ended its session with captures in the background and lost them — pack briefs must repeat: foreground only, never end before pack.json exists",
+    "pack lesson (ui r14): the world map lived only in flow/ (not in images[]); UI packs must list the map screen among the 8 images",
+    "pack lesson (weapons r7): the blind tile's HUD crop kept the '3 HITS' combo counter (identifies ours) — crop out ALL HUD incl. combo counter / score popups"
+  ],
+  "gates": {
+    "enemies-ai": "strict 1P + 2P playthrough with 0 softlocks before board (perf found 5 lock-edge softlocks)"
+  },
+  "followups": [
+    "perf: 30 useProgram \"program not valid\" WebGL warnings in the Gorrim stage-1 run (hero-weapons-r2 pack); suspect background-compiled depth prepass",
+    "fire lib next round: rooted roof flames with DARK bases (no pale base), smoke per hole",
+    "perf/platform: capture browsers fell back to SwiftShader twice under load (stage1 r11 pack, firelib r4 pack) - check tools/lib/browser.mjs GPU launch under contention",
+    "perf: stage-1 CPU maxima 115.2/91.4 ms after r13 (allocations unmeasured)",
+    "Combat: death_stab_tip Brann stand now fails on test stage because the foe is a marauder that steps away (weapons r5)",
+    "perf: S5 combat 10.15 ms ≈1650 Ti after hitfx r13 (was 9.29 at r6); CPU maxima 155 ms in S5",
+    "bosses: Wyrm Rider captain uses the new enemy_viper_captain.glb (viper r6) — check on S3",
+    "enemies-art-1: marauder kilt stretched tris (2-9) in stage lineups (seen by viper r6 builder + pack)",
+    "animation: viper walk spear locked horizontal (no follow-through/counter-swing) — viper r6 board (fable)",
+    "perf/integration: WebGL context loss during playthrough.mjs realtime perf sample opens PAUSE and the harness never resumes (AI r12)",
+    "perf: S4 boss phase ~12.6 ms ≈1650 Ti after Varkhul rebuild (+7k tris, +1 skinned cape mesh) vs 12 ms budget — confirm on quiet machine",
+    "game: throttle/stagger the shader relink in Renderer._onContextRestored (~26 s relink after a context loss may itself trigger TDR resets)",
+    "perf round: S5 boss 12.26 ms (boss actors LOD / Varkhul cape merge, S5 instanced env, post fill) + S5 combat 162 ms CPU slice; confirm on the laptop",
+    "bosses/perf: stage-1 Brute Brothers intro hit a GPU-process context loss twice (bosses r13 + pack, no Windows TDR logged at 00:42:45) — bisect stage-1 arena content on a quiet box",
+    "Stage 3 screen 3 stalled twice on its last regular enemy (bots could not kill it, likely a viper) — steered into the r14 AI task"
+  ],
+  "user_flags": [
+    "Seraphine r9 uses a CC0 Blender Foundation Human Base Mesh (downloaded, provenance in docs/ASSET_SOURCES.md) - first third-party asset in the pipeline; tell the user"
+  ],
+  "resume_round": "round15",
+  "next_briefs": {
+    "magic-vfx": "docs/notes/c2-briefs/r7_earth.txt (Sol high, iter 14)",
+    "lookdev-stage1": "docs/notes/c2-briefs/r8_stage1.txt (Astra high, iter 16)",
+    "ui-flow": "docs/notes/c2-briefs/r6_ui.txt (Sonnet high, iter 15) + r6_ui_hands.txt (Opus high, hands)",
+    "hero-weapons": "docs/notes/c2-briefs/r8_heroes_weapons.txt (Astra high while the swap holds, else Fable high; iter 8)",
+    "enemies-art-3": "docs/notes/c2-briefs/r8_enemy_viper.txt (Opus high, iter 8)",
+    "enemies-art-1": "docs/notes/c2-briefs/r10_enemy_marauder.txt (Opus high, iter 10); Combat: forward def.cheatYaw in Enemy.js",
+    "enemies-ai": "docs/notes/c2-briefs/r4_ai.txt (Argon high if quota back, else Opus high; iter 14)",
+    "hero-seraphine": "docs/notes/c2-briefs/r5_heroes_seraphine.txt (Astra high while the swap holds, else Fable high; iter 12)",
+    "bosses": "docs/notes/c2-briefs/r5_bosses.txt (Argon high if quota back, else Opus high; iter 15) + r4_boss_assets.txt (Opus high, Enemy Art C)",
+    "vfx-hitfx + shared-fire-library": "docs/notes/c2-briefs/r9_fire_hitfx.txt (Sol high, hitfx i15 + fire i9)",
+    "perf-1650": "docs/notes/c2-briefs/r14_perf.txt (Opus xhigh) — CPU spikes, S4 allocations, cast headroom (optional; nothing over budget)"
+  },
+  "task_prefix_2": "node:delegated-task:command%3Amcp%3A6bb156c1-ef2a-49fb-8107-808b600408f4%3Adelegate-task%3A (MCP session changed mid-round, 2026-10-24 ~03:20 UTC)",
+  "user_decisions_pending": [
+    "Windows TdrDelay=10 / TdrDdiDelay=20 (admin + reboot) to stop GPU resets that break browsers/captures — recommended by perf r13"
+  ],
+  "round14": {
+    "started": "2026-10-24T13:20Z",
+    "common": "docs/notes/c2-briefs/r14_common.txt",
+    "owner_change": "Fable 5.1 replaced by GPT-6 Astra high this round (usage limits): Astra builds hero-weapons + hero-seraphine and takes Fable's critic seat",
+    "seats_r14": {
+      "Opus-built": "astra(high)/sol/muse",
+      "Astra-built (stages + heroes)": "opus/sol/muse",
+      "Sol-built": "opus/astra/muse",
+      "Sonnet-built": "opus/sol/muse"
+    },
+    "argon": "still out of quota until ~25 Oct 03:00 UTC: Opus high builds combat/AI/bosses; Muse holds the Argon seat",
+    "tasks": {
+      "c2-r14-bosses": {
+        "who": "Opus 5.5 high — r4_bosses.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-bosses",
+        "status": "DONE"
+      },
+      "c2-r14-ai": {
+        "who": "Opus 5.5 high — r3_ai.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-ai",
+        "status": "DONE"
+      },
+      "c2-r14-viper": {
+        "who": "Opus 5.5 high — r7_enemy_viper.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-viper",
+        "status": "DONE"
+      },
+      "c2-r14-marauder": {
+        "who": "Opus 5.5 high — r9_enemy_marauder.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-marauder",
+        "status": "DONE"
+      },
+      "c2-r14-ui-hands": {
+        "who": "Opus 5.5 high — r5_ui_hands.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-ui-hands",
+        "status": "DONE"
+      },
+      "c2-r14-ui": {
+        "who": "Sonnet 5.5 high — r5_ui.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-ui",
+        "status": "DONE"
+      },
+      "c2-r14-earth": {
+        "who": "Sol high — r6_earth.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-earth",
+        "status": "DONE"
+      },
+      "c2-r14-fire-hitfx": {
+        "who": "Sol high — r8_fire_hitfx.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-fire-hitfx",
+        "status": "DONE"
+      },
+      "c2-r14-stage1": {
+        "who": "Astra high — r7_stage1.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-stage1",
+        "status": "DONE"
+      },
+      "c2-r14-weapons": {
+        "who": "Astra high (for Fable) — r7_heroes_weapons.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-weapons",
+        "status": "DONE"
+      },
+      "c2-r14-seraphine": {
+        "who": "Astra high (for Fable) — r4_heroes_seraphine.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-r14-seraphine",
+        "status": "DONE"
+      },
+      "c2-pack-vfx-hitfx-r14": {
+        "who": "Haiku 5.5 medium",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-vfx-hitfx-r14",
+        "status": "DONE"
+      },
+      "c2-pack-shared-fire-library-r8": {
+        "who": "Haiku 5.5 medium",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-shared-fire-library-r8",
+        "status": "DONE"
+      },
+      "c2-pack-magic-vfx-r13": {
+        "who": "Haiku 5.5 medium",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-magic-vfx-r13",
+        "status": "DONE"
+      },
+      "c2-pack-lookdev-stage1-r15": {
+        "who": "Haiku 5.5 medium",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-lookdev-stage1-r15",
+        "status": "DONE"
+      },
+      "c2-board-firelib-r8-opus": {
+        "who": "opus seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-firelib-r8-opus",
+        "status": "DONE"
+      },
+      "c2-board-firelib-r8-astra": {
+        "who": "astra seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-firelib-r8-astra",
+        "status": "DONE"
+      },
+      "c2-board-firelib-r8-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-firelib-r8-muse",
+        "status": "DONE"
+      },
+      "c2-board-stage1-r15-opus": {
+        "who": "opus seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-stage1-r15-opus",
+        "status": "DONE"
+      },
+      "c2-board-stage1-r15-sol": {
+        "who": "sol seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-stage1-r15-sol",
+        "status": "DONE"
+      },
+      "c2-board-stage1-r15-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-stage1-r15-muse",
+        "status": "DONE"
+      },
+      "c2-board-hitfx-r14-opus": {
+        "who": "opus seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-hitfx-r14-opus",
+        "status": "DONE"
+      },
+      "c2-board-hitfx-r14-astra": {
+        "who": "astra seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-hitfx-r14-astra",
+        "status": "DONE"
+      },
+      "c2-board-hitfx-r14-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-hitfx-r14-muse",
+        "status": "DONE"
+      },
+      "c2-board-earth-r13-opus": {
+        "who": "opus seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-earth-r13-opus",
+        "status": "DONE"
+      },
+      "c2-board-earth-r13-astra": {
+        "who": "astra seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-earth-r13-astra",
+        "status": "DONE"
+      },
+      "c2-board-earth-r13-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-earth-r13-muse",
+        "status": "DONE"
+      },
+      "c2-pack-hero-weapons-r7": {
+        "who": "Haiku 5.5 medium",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-hero-weapons-r7",
+        "status": "DONE"
+      },
+      "c2-commit-r14a": {
+        "status": "DONE"
+      },
+      "c2-pack-ui-flow-r14": {
+        "who": "Haiku 5.5 medium",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-ui-flow-r14",
+        "status": "DONE"
+      },
+      "c2-board-ui-r14-opus": {
+        "who": "opus seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ui-r14-opus",
+        "status": "DONE"
+      },
+      "c2-board-ui-r14-sol": {
+        "who": "sol seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ui-r14-sol",
+        "status": "DONE"
+      },
+      "c2-board-ui-r14-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ui-r14-muse",
+        "status": "DONE"
+      },
+      "c2-board-weapons-r7-opus": {
+        "who": "opus seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-weapons-r7-opus",
+        "status": "DONE"
+      },
+      "c2-board-weapons-r7-sol": {
+        "who": "sol seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-weapons-r7-sol",
+        "status": "DONE"
+      },
+      "c2-board-weapons-r7-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-weapons-r7-muse",
+        "status": "DONE"
+      },
+      "c2-pack-enemies-art-3-r7": {
+        "who": "Haiku 5.5 medium",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-enemies-art-3-r7",
+        "status": "DONE"
+      },
+      "c2-pack-hero-seraphine-r11": {
+        "who": "Haiku 5.5 medium",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-hero-seraphine-r11",
+        "status": "DONE"
+      },
+      "c2-board-viper-r7-astra": {
+        "who": "astra seat (high, Fable seat)",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-viper-r7-astra",
+        "status": "DONE"
+      },
+      "c2-board-viper-r7-sol": {
+        "who": "sol seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-viper-r7-sol",
+        "status": "DONE"
+      },
+      "c2-board-viper-r7-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-viper-r7-muse",
+        "status": "DONE"
+      },
+      "c2-board-seraphine-r11-opus": {
+        "who": "opus seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-seraphine-r11-opus",
+        "status": "DONE"
+      },
+      "c2-board-seraphine-r11-sol": {
+        "who": "sol seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-seraphine-r11-sol",
+        "status": "DONE"
+      },
+      "c2-board-seraphine-r11-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-seraphine-r11-muse",
+        "status": "DONE"
+      },
+      "c2-pack-bosses-r14": {
+        "who": "Haiku 5.5 medium",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-bosses-r14",
+        "status": "DONE"
+      },
+      "c2-pack-enemies-ai-r13": {
+        "who": "Haiku 5.5 medium",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-enemies-ai-r13",
+        "status": "DONE"
+      },
+      "c2-board-bosses-r14-astra": {
+        "who": "astra seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-bosses-r14-astra",
+        "status": "DONE"
+      },
+      "c2-board-bosses-r14-sol": {
+        "who": "sol seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-bosses-r14-sol",
+        "status": "DONE"
+      },
+      "c2-board-bosses-r14-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-bosses-r14-muse",
+        "status": "DONE"
+      },
+      "c2-board-ai-r13-astra": {
+        "who": "astra seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ai-r13-astra",
+        "status": "DONE"
+      },
+      "c2-board-ai-r13-sol": {
+        "who": "sol seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ai-r13-sol",
+        "status": "DONE"
+      },
+      "c2-board-ai-r13-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-ai-r13-muse",
+        "status": "DONE"
+      },
+      "c2-pack-enemies-art-1-r9": {
+        "who": "Haiku — pack_enemies-art-1_r9.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-pack-enemies-art-1-r9",
+        "status": "DONE"
+      },
+      "c2-qa-gate-r14": {
+        "who": "Haiku — qa_playtest_gate_r14.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-qa-gate-r14",
+        "status": "DONE"
+      },
+      "c2-board-marauder-r9-astra": {
+        "who": "astra seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-marauder-r9-astra",
+        "status": "DONE"
+      },
+      "c2-board-marauder-r9-sol": {
+        "who": "sol seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-marauder-r9-sol",
+        "status": "DONE"
+      },
+      "c2-board-marauder-r9-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A183005bf-425a-44fc-a47b-f22a07b59d5c%3Adelegate-task%3Ac2-board-marauder-r9-muse",
+        "status": "DONE"
+      }
+    },
+    "later": "perf round (S5 boss 12.26 ms + S5 combat CPU spike) after builders land; then packs/boards; playthrough gate",
+    "status": "DONE 2026-10-24 — all 11 items boarded + committed (02ca058, 29249a1, 8f1eae0, 62fac29, 8103fdd); gate PASS; owner playtest stop point"
+  },
+  "round15": {
+    "started": "2026-10-25T00:10Z",
+    "common": "docs/notes/c2-briefs/r15_common.txt",
+    "note": "Fable→Astra swap still in force (owner, this session). Argon out until ~03:00 UTC: Opus builds AI/bosses. r14_perf.txt skipped (optional, conserving limits).",
+    "tasks": {
+      "c2-r15-fire-hitfx": {
+        "who": "Sol high — r9_fire_hitfx.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-r15-fire-hitfx",
+        "status": "DONE"
+      },
+      "c2-r15-earth": {
+        "who": "Sol high — r7_earth.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-r15-earth",
+        "status": "DONE"
+      },
+      "c2-r15-stage1": {
+        "who": "Astra high — r8_stage1.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-r15-stage1",
+        "status": "DONE"
+      },
+      "c2-r15-weapons": {
+        "who": "Astra high (for Fable) — r8_heroes_weapons.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-r15-weapons",
+        "status": "RUNNING"
+      },
+      "c2-r15-seraphine": {
+        "who": "Astra high (for Fable) — r5_heroes_seraphine.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-r15-seraphine",
+        "status": "RUNNING"
+      },
+      "c2-r15-ui": {
+        "who": "Sonnet 5.5 high — r6_ui.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-r15-ui",
+        "status": "DONE"
+      },
+      "c2-r15-ui-hands": {
+        "who": "Opus 5.5 high — r6_ui_hands.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-r15-ui-hands",
+        "status": "DONE"
+      },
+      "c2-r15-viper": {
+        "who": "Opus 5.5 high — r8_enemy_viper.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-r15-viper",
+        "status": "RUNNING"
+      },
+      "c2-r15-marauder": {
+        "who": "Opus 5.5 high — r10_enemy_marauder.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-r15-marauder",
+        "status": "RUNNING"
+      },
+      "c2-r15-ai": {
+        "who": "Opus 5.5 high (Argon out) — r4_ai.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-r15-ai",
+        "status": "RUNNING"
+      },
+      "c2-r15-bosses": {
+        "who": "Opus 5.5 high (Argon out) — r5_bosses.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-r15-bosses",
+        "status": "RUNNING"
+      },
+      "c2-r15-boss-assets": {
+        "who": "Opus 5.5 high — r4_boss_assets.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-r15-boss-assets",
+        "status": "RUNNING"
+      },
+      "c2-pack-lookdev-stage1-r16": {
+        "who": "Haiku 5.5 medium",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-pack-lookdev-stage1-r16",
+        "status": "DONE"
+      },
+      "c2-pack-vfx-hitfx-r15": {
+        "who": "Haiku 5.5 medium",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-pack-vfx-hitfx-r15",
+        "status": "RUNNING"
+      },
+      "c2-pack-shared-fire-library-r9": {
+        "who": "Haiku 5.5 medium",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-pack-shared-fire-library-r9",
+        "status": "DONE"
+      },
+      "c2-board-stage1-r16-opus": {
+        "who": "opus seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-stage1-r16-opus",
+        "status": "DONE"
+      },
+      "c2-board-stage1-r16-sol": {
+        "who": "sol seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-stage1-r16-sol",
+        "status": "DONE"
+      },
+      "c2-board-stage1-r16-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-stage1-r16-muse",
+        "status": "DONE"
+      },
+      "c2-pack-magic-vfx-r14": {
+        "who": "Haiku 5.5 medium",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-pack-magic-vfx-r14",
+        "status": "RUNNING"
+      },
+      "c2-pack-ui-flow-r15": {
+        "who": "Haiku 5.5 medium",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-pack-ui-flow-r15",
+        "status": "DONE"
+      },
+      "c2-board-firelib-r9-opus": {
+        "who": "opus seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-firelib-r9-opus",
+        "status": "DONE"
+      },
+      "c2-board-firelib-r9-astra": {
+        "who": "astra seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-firelib-r9-astra",
+        "status": "DONE"
+      },
+      "c2-board-firelib-r9-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-firelib-r9-muse",
+        "status": "DONE"
+      },
+      "c2-board-ui-r15-opus": {
+        "who": "opus seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-ui-r15-opus",
+        "status": "DONE"
+      },
+      "c2-board-ui-r15-sol": {
+        "who": "sol seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-ui-r15-sol",
+        "status": "DONE"
+      },
+      "c2-board-ui-r15-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-ui-r15-muse",
+        "status": "DONE"
+      }
+    },
+    "devservers": {
+      "owner_rule": "2026-10-25: up to 4 dev servers (5190-5193); SHUT DOWN 5191-5193 at round end (before the playtest stop)",
+      "assign": {
+        "5190": "heroes (Astra) + QA",
+        "5191": "Sol magic/vfx",
+        "5192": "Opus enemy art + UI hands",
+        "5193": "combat/AI/bosses + Sonnet UI"
+      },
+      "pids": "progress/devservers.pids",
+      "stop": "for p in 5191 5192 5193; do pkill -f \"vite --port $p\"; done"
+    },
+    "close_checklist": [
+      "stop dev servers 5191-5193",
+      "playtest gate",
+      "publish main",
+      "RESUME.md"
+    ],
+    "notes": [
+      "stage-2 shell rim covering the sea in captures is the existing heave design (same in r14 gate), not a regression",
+      "ui r15 pack: centre hand wrist/heel hidden behind the Seraphine info card in both-READY (real layout issue → next UI brief)"
+    ],
+    "results": {
+      "lookdev-stage1": {
+        "round": 16,
+        "median": 7.58,
+        "prev": 7.5,
+        "seats": {
+          "sol": 7.58,
+          "opus": 7.5,
+          "muse": 7.5
+        },
+        "verdict": "FAIL",
+        "gap": "lane stripes: parallel, same layout on all 3 screens; ruts flat paint not troughs"
+      },
+      "shared-fire-library": {
+        "round": 9,
+        "median": 7.08,
+        "prev": 7,
+        "seats": {
+          "astra": 7.33,
+          "opus": 7,
+          "muse": 6.7
+        },
+        "verdict": "FAIL",
+        "gap": "roof fire thin ribbons (no hole-sized mass, ember bed, smoke); hit mantle = white-cored blob hiding torso, pops out in 1 frame at ~330ms; camp no coal bed"
+      },
+      "ui-flow": {
+        "round": 15,
+        "median": 7.33,
+        "prev": 7.33,
+        "seats": {
+          "sol": 7.92,
+          "opus": 7.33,
+          "muse": 7.33
+        },
+        "verdict": "FAIL",
+        "gap": "hands: palm not visible at select camera (floor inside ring) / tubing anatomy / clay surface; cobra scales shaggy; braziers outshine heroes; Seraphine flat"
+      }
+    },
+    "next_briefs": {
+      "lookdev-stage1": "docs/notes/c2-briefs/r9_stage1.txt (Astra high, iter 17)",
+      "ui-flow": "docs/notes/c2-briefs/r7_ui.txt (Sonnet high, iter 16) + r7_ui_hands.txt (Opus high, hands)"
+    }
+  }
 }

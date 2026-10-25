@@ -1,0 +1,49 @@
+{
+  "item": "ui-flow",
+  "round": 15,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/ui-flow-r15/blind/blind.png",
+      "what": "Blind side-by-side of three tiles, letters A-C only, random order, no other labels (reference tiles: refs/modern/absolum_ui-skill-menu.jpg and refs/golden-axe/ga-arc_select-player.png)"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r15/select/select_both.png",
+      "what": "Character select, both players READY (Brann 1P, Seraphine 2P, both READY plaques on, no toast), default select camera, 1600x900, live capture from /?mode=title (ui-flow select steps, no duplicate-pick test)"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r15/crops/hand_select_2x.png",
+      "what": "2x nearest crop of the centre skeletal hand at the select camera (x 630-980, y 400-640 of select/select_both.png), Seraphine's legs and the 1P/2P READY plaques; the hand's wrist and heel below about y 590 sit behind the Seraphine card"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r15/crops/heroes_edges_2x.png",
+      "what": "Three 2x nearest crops side by side from select/select_both.png: Brann (x 90-320, y 110-490), Seraphine (x 700-870, y 168-488), Gorrim (x 1200-1490, y 240-490); select-camera lighting as captured"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r15/crops/greyscale_value.png",
+      "what": "Greyscale (luma) copy of the full 1600x900 select screen in select/select_both.png"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r15/crops/title_throne_2x.png",
+      "what": "2x nearest crop of the title Serpent Throne (x 1075-1455, y 392-702 of flow/01_title.png), cobra heads at top, copper-ax relic in the seat"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r15/flow/05_map.png",
+      "what": "WORLD MAP screen ('The Road to the Serpent Throne') from the ui-flow.mjs run at /?mode=title, 1600x900, Ashen Wilds node with the route drawn, after select -> map"
+    },
+    {
+      "path": "progress/qa/board-c2/ui-flow-r15/flow/11_ranking.png",
+      "what": "Ranking screen after GAME OVER in the ui-flow.mjs run, 1600x900: left page YOUR STRENGTH for 1P Brann; right page CLASS table with the F row highlighted and the sword cursor on it, caption 'Entered in the Ledger of the Keep'"
+    }
+  ],
+  "clips": [],
+  "probes": [
+    {
+      "name": "select_hands_perf",
+      "path": "progress/qa/board-c2/ui-flow-r15/perf/select_hands.json",
+      "headline": "Select screen, quality=high, 1920x1080, RTX 5070 capture: full 9.57 ms ≈1650 Ti (n=23, 3 rejected), hands hidden 9.54 ms, hands 0.03 ms ≈1650 Ti; 77 draw calls, 61 programs, 422,521 tris; 0 page/console errors"
+    }
+  ],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "Flow: tools/scenarios/ui-flow.mjs passed 54/54 (ui-flow.json in flow/); gpu ANGLE D3D12 RTX 5070 in every report; 0 pageErrors, 0 consoleErrors in all reports (flow, select, perf). Clips: none in this pack (stills only). Select frame: both READY plaques landed (opacity 1, no running animation) and no toast; the 2P READY plaque clears the palm of the centre hand, but the centre hand's wrist and heel sit behind the Seraphine card and are not visible. Blind tile: region check run against every image in images[] (md5 of the same cropped region); no match. Title, map, ranking, tally and stage frames are stills from the flow run; the flow run also holds 09_tally.png and 06/07 stage frames, not listed here (image cap). Blind key not opened by the runner."
+}

@@ -1,0 +1,33 @@
+You are the UI, Flow, Camps & Integration team (Claude Sonnet 5.5, high) on KnotzCopperAx. Item: ui-flow, iter 16.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes
+(docs/notes/ui-flow.md "Wave C2 r15") and the board verdicts progress/qa/board-c2/ui-flow-r15/seat-*.json + evidence
+(flow/01_title.png, crops/title_throne_2x.png, select/select_both.png, crops/heroes_edges_2x.png, crops/greyscale_value.png,
+crops/hand_select_2x.png, flow/05_map.png, flow/11_ranking.png, perf/select_hands.json, blind/blind.png) first. Refs:
+docs/refs/c2/world/serpent_throne.png, cobra_head_sculpt.png. Reference only. An Opus hands specialist rebuilds the hand
+palm/anatomy/surface in parallel (r7_ui_hands.txt) — coordinate on docs/notes/_coord-C2.md; you own select3d.js, boneGrade,
+the camera, the cards/plaques and the lights.
+
+Board C2 r15 = 7.33 FAIL (Sol 7.92 / Opus 7.33 / Muse 7.33), flat for three rounds (7.5 → 7.33 → 7.33 → 7.33); readability 8,
+fidelity 8; craft, lighting, appeal, innovation 7. Credited by all three: the world map ("excellent" — Opus) and the ranking
+ledger; the relic is now clearly luminous (Sol); the hands cradle (Sol). Blind: below Absolum in every seat. Fixes, in order:
+  1. TITLE COBRAS (all three seats): the r15 displaced scales read as "shaggy fur or moss topiary" (Opus), "quilted
+     upholstery — uniform pebbly bumps with no size gradation" (Muse), "dense repeating scales overwhelm the larger forms"
+     (Sol). Go the other way: FEWER, larger, flatter overlapping scale plates with clear size gradation (small at the neck,
+     large across the hood, small again at the rim), a smooth ventral hood band / belly plates, simplified relief so the big
+     hood shape and the hood-to-neck transition read at 1x. Keep the brighter skin and the heads/eyes. Make the relic clearly
+     the brightest, sharpest-edged shape in the throne crop; the green eye glow and witchfire must not compete with it.
+  2. SELECT VALUE HIERARCHY (Opus, Muse): in crops/greyscale_value.png the braziers clip to flat white and are the brightest
+     spots; Brann and Gorrim barely separate from the mid-blue wall. Make each HERO the value peak of their bay: brazier
+     flame luma below the hero highlights (no clipped white), rim lights that read as bright edges on all three heroes, a
+     darker wall immediately behind each silhouette. SERAPHINE is still the flattest (edge ratio 1.39; "face and torso wash
+     out, no cheek/jaw shadow" — Muse): give her a directional key with real shadow-side modelling (target edge ratio ≥ 2
+     like Brann) while keeping her separation from the wall.
+  3. CARD / PLAQUE CLEARANCE: the board pack's both-READY frame shows the centre hand's wrist/heel hidden behind the
+     Seraphine info card (and the r15 hands builder asked for plaques below y≈585 at 1600x900). With the hands specialist,
+     make the whole centre hand (palm and heel) visible above the cards in both-READY — adjust card height/position or the
+     camera framing, keeping Brann's sword inside the frame. Add a ui-overlap state for it if practical.
+Keep: ui-overlap 96/96 (plus any new state), ui-flow 54/54, select ≤ 9.64 ms ≈1650 Ti, bone value ≤ 0.6 of the heroes, the map
+and ranking as they are.
+Evidence: the flow screens (title, select both READY with the new hand, map, tally, ranking), title + 2x throne crop, r15-vs-r16
+title/throne panel, per-hero 2x edge crops, greyscale select, perf. Use KCA_PORT=5193. progress: --item ui-flow --status building
+--iter 16 → critic. Notes "## Wave C2 r16". Do not commit. Kill every process you started. End with the json block.

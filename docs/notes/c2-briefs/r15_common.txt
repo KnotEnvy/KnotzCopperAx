@@ -1,0 +1,41 @@
+ROUND 15 (2026-10-25) — applies to every builder this round. Read this, then your item brief.
+
+State: round 14 is closed and committed (master 9a95946; GitHub main bd8172e). The owner playtested it and said "this is great,
+continue the build". Your item brief lists the previous board verdicts and the fixes, in order. Start from the working tree as it is.
+
+Team change, still in force this round (owner): Claude Fable 5.1 is replaced by GPT-6 Astra (high). Astra builds the hero items
+(hero-weapons, hero-seraphine) in addition to Stages, and takes Fable's critic seat. The Fable notes in docs/notes/hero-*.md
+are your predecessor's; continue them in the same style.
+
+Machine etiquette (about 12 agents share one box: WSL2, 47 GB RAM, RTX 5070):
+- Blender ONLY via tools/blender-run.mjs; captures ONLY via tools/capture.mjs; browsers ONLY via tools/lib/browser.mjs on the
+  shared Xvfb. Never start your own dev server (use http://127.0.0.1:5190) or display. Max 3 Blenders machine-wide (hard cap).
+- The memory gate (tools/lib/memgate.mjs) queues jobs FIFO: Blender needs max(14 GB, its learned peak + 4 GB) of usable memory,
+  a capture needs 4 GB. "waiting for memory"/"queued" is the gate working — wait, never bypass it.
+- Run at most 2 captures of your own at a time (AI team: 3). Prefer one --sheet capture over many stills.
+- ONE Blender job of your own at a time; fast/preview while iterating, ONE release at the end.
+- blender-run prints a STALL line when a job stops progressing: post it on docs/notes/_coord-C2.md and stop only your own job.
+- GPU resets (Windows TDR) still happen: capture reports carry gpuEvents / striped-frame flags. If a capture hits one, re-run it
+  once and note it; never run forced context-loss tests.
+- Perf: every stage x phase must stay <= 12 ms on the ~1650 Ti estimate (docs/PERF.md). Round-14 max: S5 cast 11.20 ms, S3 cast 10.73,
+  S4/S5 boss 10.34 — do not add GPU cost to casts or S5; report a perf A/B for anything you change in the renderer or shaders.
+- When you finish: `ps -o pid,etime,args -u knotz2 | grep -E "capture|blender|chrom|perfbench"` and stop anything of yours.
+
+Git: hands off (no checkout/restore/stash/reset/clean/commit). Finish with your notes section ("## Wave C2 rN"), the
+coordination line, `node tools/progress.mjs --item <id> --status critic --iter N --note "..." --shot ...`, and end with the
+single fenced json block the shared brief asks for.
+
+Combat, AI & Bosses: Gemini 4 Argon is still out of quota (back ~25 Oct 03:00 UTC), so Claude Opus 5.5 high builds r4_ai and
+r5_bosses again. Enemy.js is shared this round: r4_ai item 6 owns the def.cheatYaw forwarding; the marauder builder only sets
+the cheatYaw values in its enemy defs. Boss gameplay (r5_bosses) and boss assets (r4_boss_assets) coordinate on _coord-C2.md.
+
+Dev servers (owner, 2026-10-25): 4 shared Vite servers this round, same working tree, all hot-reload. Use YOUR team's server
+by prefixing tool commands with KCA_PORT=<port> (capture.mjs, perfbench.mjs, ui-overlap, audio-render, glboot all honour it;
+or pass --host http://127.0.0.1:<port>). Browser URLs: http://127.0.0.1:<port>/...
+  :5190  Heroes (weapons, Seraphine — Astra) + QA runners (packs, playtest gate)
+  :5191  Magic/VFX (fire + hit fx, earth — Sol)
+  :5192  Enemy Art (Viper, marauders, boss assets, UI hands — Opus)
+  :5193  Combat/AI/Bosses (AI, bosses — Opus) + UI (Sonnet)
+Never start or stop a server yourself; if yours is down, post on _coord-C2.md and use :5190 meanwhile. More servers do NOT
+raise the capture limits: the memory gate, 6 capture slots and your own 2-capture cap still apply. The orchestrator shuts
+:5191-:5193 down at the end of the round.

@@ -3,12 +3,20 @@
   "title": "UI + game flow screens",
   "wave": "B",
   "status": "critic",
-  "iter": 14,
+  "iter": 15,
   "score": 7.33,
   "verdict": "FAIL",
-  "gap": "Board C2 r14 (Sol 7.58 / Opus 7.33 / Muse 7.33) flat: fingers + ivory + READY plaques + map/ranking credited; hands do not cradle (no palm under boots, splayed fan) (Opus, Sol); title cobras lofted tubes + stamped hoods, witchfire gel outshines relic (Muse) -> r6_ui.txt + r6_ui_hands.txt",
-  "note": "C2 r14: cobra scale variation + translucent witchfire + carved copper relic + sun-motivated sky; select edge/bone grade + per-hand look; both-READY capture fixed; overlap 93/93, flow 53/53, select 9.64 ms",
+  "gap": "hands: no palm read (floor shows inside ring), tubing anatomy, clay surface; cobra scales shaggy/quilted; heroes not the value peak (braziers are); Seraphine flat; card covers centre heel",
+  "note": "C2 r15: displaced/edge-compressed hood scales, lit cobras + sculpted heads + corneas, hot-base witchfire, brighter relic; select per-hero grade + camera fov35/y1.82 + flame luma; italic font preload + UI-clock plaques; overlap 96/96, flow 54/54, select 9.53 ms, bone/hero 0.578",
   "shots": [
+    "progress/shots/ui-flow/c2r15/flow/01_title.png",
+    "progress/shots/ui-flow/c2r15/select/both_ready_a.png",
+    "progress/shots/ui-flow/c2r15/title_r14_vs_r15.png",
+    "progress/shots/ui-flow/c2r15/crops/title_throne_2x.png",
+    "progress/shots/ui-flow/c2r15/crops/greyscale_value.png",
+    "progress/shots/ui-flow/c2r15/crops/heroes_edges_2x.png",
+    "progress/shots/ui-flow/c2r15/flow/05_map.png",
+    "progress/shots/ui-flow/c2r15/flow/11_ranking.png",
     "progress/shots/ui-flow/c2r14/flow/01_title.png",
     "progress/shots/ui-flow/c2r13/select/both_ready_a.png",
     "progress/shots/ui-flow/c2r12/select/both_ready_a.png",
@@ -118,8 +126,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r14 (Sol 7.58 / Opus 7.33 / Muse 7.33) flat: fingers + ivory + READY plaques + map/ranking credited; hands do not cradle (no palm under boots, splayed fan) (Opus, Sol); title cobras lofted tubes + stamped hoods, witchfire gel outshines relic (Muse) -> r6_ui.txt + r6_ui_hands.txt",
       "shot": "progress/shots/ui-flow/c2r14/flow/01_title.png"
+    },
+    {
+      "t": "2026-10-25T01:21:17.847Z",
+      "iter": 15,
+      "score": 7.33,
+      "verdict": "FAIL",
+      "gap": "hands: no palm read (floor shows inside ring), tubing anatomy, clay surface; cobra scales shaggy/quilted; heroes not the value peak (braziers are); Seraphine flat; card covers centre heel",
+      "shot": "progress/shots/ui-flow/c2r15/flow/01_title.png"
     }
   ],
   "created": "2026-09-24T12:09:13.233Z",
-  "updated": "2026-10-24T14:32:37.861Z"
+  "updated": "2026-10-25T01:21:17.847Z"
 }

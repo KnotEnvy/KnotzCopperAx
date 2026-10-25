@@ -1,0 +1,33 @@
+You are a hands specialist on the Enemy Art team (Claude Opus 5.5, high) on KnotzCopperAx. Item: ui-flow (character-select
+skeletal hands ONLY), iter 16. Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance
+rules) and docs/notes/ui-flow.md (your "hands" sections r11-r15; builder blender/build_ui_hand_sculpt.py) and the r15 board
+verdicts progress/qa/board-c2/ui-flow-r15/seat-*.json + evidence (select/select_both.png, crops/hand_select_2x.png,
+crops/greyscale_value.png, blind/blind.png — tile C is the 1989 Golden Axe select with the canonical cradling hands) first.
+Ref: docs/refs/c2/world/skeletal_hand_cupped.png. Reference only.
+
+Board C2 r15 (ui-flow) = 7.33 FAIL (Sol 7.92 / Opus 7.33 / Muse 7.33), flat. Credited (Sol): the hands now cradle the
+heroes; perf room is ample (hands 0.03 ms). Three seats, three different hand gaps — all three must be fixed:
+  1. THE PALM DOES NOT READ AT THE GAME'S SELECT CAMERA (Opus, largest gap): in the board's crops/hand_select_2x.png the
+     centre hand is "a hollow loop of bone rods — carpals at the front, metacarpal rods on the sides — and the blue
+     flagstones show through inside it. Seraphine's boots and their contact shadows sit on the floor tiles, not on bone."
+     Your r15 renders showed a palm; the real select frame does not. FIRST find out why in the real game frame (palm below
+     the deck/floor plane, occluded by it, too thin, too dark against the flagstones, gaps between the metacarpals reading
+     as floor, or the camera change): verify with the real select camera at 1600x900 (KCA_PORT=5192, the ui-flow scenario
+     both-READY frame), not only Blender views. Fixed = a solid, slightly cupped bone palm surface (a fused metacarpal plate
+     or webbed palm pad) fills the area under each hero's boots; NO floor visible between or around the boots inside the
+     hand in the same 2x crop; the boot shadow falls on bone; the palm edge reads as a lip in front of the feet. All three
+     heroes, including short Gorrim.
+  2. ANATOMY STILL READS AS TUBING (Sol, largest gap): "nearly uniform finger shafts, collar-like joints, and parallel palm
+     bars." Taper each phalanx (wider at the base, narrower distally, slight waist), integrated asymmetric knuckles (not
+     collars), metacarpals that splay and converge on the carpals rather than lying parallel.
+  3. SURFACE READS AS CLAY / POTTERY (Muse, largest gap): "every finger/palm segment is a featureless beige tube with banded
+     joints, no bone grain, pitting, mottling or dark crevice occlusion." Bake porous bone surfacing: longitudinal grain,
+     pitting/foramina, tonal mottling (aged ivory to brown in crevices), dark occlusion in joint creases — verifiable in a
+     2x crop at the select camera. Keep bone value ≤ 0.6 of the heroes under UI's boneGrade.
+UI owns the camera, the cards and the plaques: the board pack found the centre hand's wrist/heel hidden behind the Seraphine
+info card in both-READY — coordinate on _coord-C2.md (UI is fixing the card/plaque clearance on its side).
+Keep: node/orientation/scale/PALM_Y contract (or coordinate any change with UI first), ≤ 40k tris/hand, one release build,
+select ≤ 9.64 ms ≈1650 Ti with hands ≈ 0, no finger across a hero's face/torso.
+Evidence: from the REAL select frame: greyscale both-READY, 2x crop of each hand with its hero (no floor inside the palm),
+r15-vs-r16 panel at the same camera, perf with/without hands. Notes "## Wave C2 r16 — hands (Opus)". Do not touch progress
+status (UI owns it). Do not commit. Kill every process you started. End with the json block.

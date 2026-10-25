@@ -5,27 +5,27 @@
   "ops": 61,
   "probe": {
     "palm_top_under_feet": {
-      "min": 1.1219999999999999,
-      "max": 1.2129999999999999,
-      "mean": 1.1743,
+      "min": 1.148,
+      "max": 1.214,
+      "mean": 1.18095,
       "holes": 0,
       "target": 1.216
     }
   },
-  "hi_tris": 1049996,
+  "hi_tris": 1104656,
   "lo_tris": 34000,
   "geom_qa": {
     "components": 1,
-    "smallest_component_verts": 16994,
+    "smallest_component_verts": 17002,
     "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "flipped_edges": 0,
     "degenerate_faces": 0,
-    "signed_volume_m3": 0.13346,
+    "signed_volume_m3": 0.1656,
     "validate_repaired": false
   },
-  "uv_fill": 0.42676105680969595,
-  "glb": "progress/tmp/hands_r14/release.glb",
-  "glb_mb": 2.066416,
-  "seconds": 106.05919575691223
+  "uv_fill": 0.4691305616367733,
+  "glb": "progress/tmp/hands_r15/release.glb",
+  "glb_mb": 2.03814,
+  "seconds": 115.73160123825073
 }

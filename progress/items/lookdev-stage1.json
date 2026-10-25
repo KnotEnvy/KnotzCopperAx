@@ -3,12 +3,13 @@
   "title": "Look-dev + Stage 1: Ashen Wilds",
   "wave": "A",
   "status": "critic",
-  "iter": 15,
-  "score": 7.5,
+  "iter": 16,
+  "score": 7.58,
   "verdict": "FAIL",
-  "gap": "Board C2 r15 (Sol 7.67 / Opus 7.5 / Muse 7.17) flat x3: darker cavity + ground breakup credited; UNANIMOUS ground: flat camouflage/lavender-puddle zones with blurry or posterized edges, no continuous shaded ruts; stones toy boxes; thatch courses regular -> r8_stage1.txt",
-  "note": "Readable ash/char/ruts, recessed cavity, varied collapsed roofs, warm stones. Combat8.04ms; A/B1.001–1.005/0programs. CPU/cavity target limits documented.",
+  "gap": "lane = ruler-straight parallel stripes, same layout on all 3 screens; ruts flat paint not troughs; ash bands flat; mud cobble cells; stones faceted",
+  "note": "Authored paired ruts/ash/clay relief; chipped stones, damaged props and irregular thatch. GPU combat8.04ms, 0 programs; A/B 4.1–5.4% faster. CPU max gate FAIL161.8vs150.6ms; see pack.",
   "shots": [
+    "progress/shots/lookdev-stage1/c2r16/final/views/screen-1.png",
     "progress/shots/lookdev-stage1/c2r15/final/views/screen-1.png",
     "progress/shots/lookdev-stage1/c2r15/final/r14-vs-r15-ground-histogram.png",
     "progress/shots/lookdev-stage1/c2r14/final/views/screen-1.png",
@@ -44,6 +45,7 @@
     "progress/shots/orchestrator/a3/shot.png"
   ],
   "clips": [
+    "progress/shots/lookdev-stage1/c2r16/final/melee/clip.mp4",
     "progress/shots/lookdev-stage1/c2r15/final/melee/clip.mp4",
     "progress/shots/lookdev-stage1/c2r14/final/melee/clip.mp4",
     "progress/shots/lookdev-stage1/c2r13/final/melee/clip.mp4",
@@ -54,8 +56,7 @@
     "progress/shots/lookdev-stage1/c2r1/final/dressing-melee/clip.mp4",
     "progress/shots/lookdev-stage1/r8/melee/clip.mp4",
     "progress/shots/lookdev-stage1/r7/final/melee/clip.mp4",
-    "progress/shots/lookdev-stage1/r6/final/melee/clip.mp4",
-    "progress/shots/lookdev-stage1/r5/melee/clip.mp4"
+    "progress/shots/lookdev-stage1/r6/final/melee/clip.mp4"
   ],
   "history": [
     {
@@ -161,8 +162,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r15 (Sol 7.67 / Opus 7.5 / Muse 7.17) flat x3: darker cavity + ground breakup credited; UNANIMOUS ground: flat camouflage/lavender-puddle zones with blurry or posterized edges, no continuous shaded ruts; stones toy boxes; thatch courses regular -> r8_stage1.txt",
       "shot": "progress/shots/lookdev-stage1/c2r15/final/views/screen-1.png"
+    },
+    {
+      "t": "2026-10-25T00:55:40.867Z",
+      "iter": 16,
+      "score": 7.58,
+      "verdict": "FAIL",
+      "gap": "lane = ruler-straight parallel stripes, same layout on all 3 screens; ruts flat paint not troughs; ash bands flat; mud cobble cells; stones faceted",
+      "shot": "progress/shots/lookdev-stage1/c2r16/final/views/screen-1.png"
     }
   ],
   "created": "2026-09-23T10:04:02.757Z",
-  "updated": "2026-10-24T14:10:50.505Z"
+  "updated": "2026-10-25T00:55:40.867Z"
 }
