@@ -1,0 +1,12 @@
+ui-flow — backlog after r16 (7.67, target 7.5 reached; item FROZEN for the rest of round 16). For the owner's next method change.
+Board r16: Sol 7.83 / Muse 7.83 / Sonnet 7.48 (craft 7, lighting 7.5, readability 8, appeal 7.5, fidelity 8, innovation 8).
+Remaining gaps (progress/qa/board-c2/ui-flow-r16/seat-*.json):
+- Hands: palms read as thick rectangular stone slabs inside bone rails (Sol) / matte grey-brown clay, darkest lowest-contrast
+  mass on screen (Sonnet) — want a cupped anatomical palm with splayed metacarpal ridges and a thumb, ivory value variation,
+  cracks/wear, a rim light off the dark floor.
+- Seraphine at select: face does not resolve at 2x (Muse); flattest-lit hero (all three) — per-hero key direction needed
+  (bossGrade kKeyDir is global).
+- Title: cobra heads still lofted balloons with floating fangs; hood plates read as feathers/shingles at 2x; the throne
+  vignette sits small in a large dark field — restage larger.
+- Select braziers: still the brightest shapes in greyscale for one seat; translucent/streaky flame alpha.
+- Map and ranking: "strongest screens, shippable".

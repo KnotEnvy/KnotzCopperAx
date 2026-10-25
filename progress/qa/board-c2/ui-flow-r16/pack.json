@@ -1,0 +1,20 @@
+{
+  "item": "ui-flow",
+  "round": 16,
+  "images": [
+    {"path": "select/select_both_ready.png", "what": "Character select screen, both players READY, default select camera, 1600x900, real game on RTX 5070 (fresh capture)"},
+    {"path": "crops/hands_select_2x.png", "what": "2x nearest crops of the three skeletal hands at the select camera, left to right: Brann, centre (Seraphine), Gorrim; sourced from select/select_both_ready.png"},
+    {"path": "crops/heroes_edges_2x.png", "what": "2x nearest crops of Brann, Seraphine and Gorrim at the select camera (lit and unlit edges); sourced from select/select_both_ready.png"},
+    {"path": "crops/select_greyscale_value.png", "what": "Greyscale copy of select/select_both_ready.png (1600x900)"},
+    {"path": "crops/title_throne_2x.png", "what": "Left: title screen 1600x900 scaled to 800x450 (flow/01_title.png). Right: 2x nearest crop of the title Serpent Throne from the same title frame"},
+    {"path": "flow/05_map.png", "what": "World map screen, 1600x900, reached from the select both-READY state in the ui-flow scenario run"},
+    {"path": "flow/11_ranking.png", "what": "Ranking screen, 1600x900, from the ui-flow scenario run"},
+    {"path": "blind/blind.png", "what": "Blind side-by-side composite of three tiles (letters only), 3 tiles at equal height"}
+  ],
+  "clips": [],
+  "probes": [
+    {"name": "select_hands_perf", "path": "perf/select_hands.json", "headline": "1650 Ti est. (1920x1080, quality high, 20 clean samples per arm, 0 rejected): full select 9.17 ms, hands hidden 7.73 ms, hands 1.44 ms; 77 calls, 61 programs"}
+  ],
+  "errors": [],
+  "key": "blind/key.json"
+}

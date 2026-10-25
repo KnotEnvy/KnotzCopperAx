@@ -3,12 +3,13 @@
   "title": "UI + game flow screens",
   "wave": "B",
   "status": "critic",
-  "iter": 15,
-  "score": 7.33,
+  "iter": 16,
+  "score": 7.67,
   "verdict": "FAIL",
-  "gap": "hands: no palm read (floor shows inside ring), tubing anatomy, clay surface; cobra scales shaggy/quilted; heroes not the value peak (braziers are); Seraphine flat; card covers centre heel",
-  "note": "C2 r15: displaced/edge-compressed hood scales, lit cobras + sculpted heads + corneas, hot-base witchfire, brighter relic; select per-hero grade + camera fov35/y1.82 + flame luma; italic font preload + UI-clock plaques; overlap 96/96, flow 54/54, select 9.53 ms, bone/hero 0.578",
+  "gap": "REACHED 7.5 target (frozen r16). Left: hands slab-like palm / clay surface; Seraphine face unresolved at select; cobra heads balloon; brazier flames translucent",
+  "note": "r16 (Opus): flat graded cobra plates + ventral band, relic brightest; select flames below heroes, -3 point lights (9.12 vs 9.71 ms), cards clear the centre heel",
   "shots": [
+    "progress/shots/ui-flow/c2r16/select_r15_vs_r16.png",
     "progress/shots/ui-flow/c2r15/flow/01_title.png",
     "progress/shots/ui-flow/c2r15/select/both_ready_a.png",
     "progress/shots/ui-flow/c2r15/title_r14_vs_r15.png",
@@ -134,8 +135,16 @@
       "verdict": "FAIL",
       "gap": "hands: no palm read (floor shows inside ring), tubing anatomy, clay surface; cobra scales shaggy/quilted; heroes not the value peak (braziers are); Seraphine flat; card covers centre heel",
       "shot": "progress/shots/ui-flow/c2r15/flow/01_title.png"
+    },
+    {
+      "t": "2026-10-25T13:04:35.334Z",
+      "iter": 16,
+      "score": 7.67,
+      "verdict": "FAIL",
+      "gap": "REACHED 7.5 target (frozen r16). Left: hands slab-like palm / clay surface; Seraphine face unresolved at select; cobra heads balloon; brazier flames translucent",
+      "shot": "progress/shots/ui-flow/c2r16/select_r15_vs_r16.png"
     }
   ],
   "created": "2026-09-24T12:09:13.233Z",
-  "updated": "2026-10-25T01:21:17.847Z"
+  "updated": "2026-10-25T13:04:35.334Z"
 }

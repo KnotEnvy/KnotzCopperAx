@@ -1145,10 +1145,10 @@
       "bosses": 7.58,
       "enemies-art-3": 7.58,
       "lookdev-stage1": 7.58,
-      "enemies-art-1": 7.5
+      "enemies-art-1": 7.5,
+      "ui-flow": 7.67
     },
     "targets": {
-      "ui-flow": 7.33,
       "shared-fire-library": 7.08,
       "magic-vfx": 7.08,
       "hero-weapons": 7,
@@ -1201,7 +1201,7 @@
       "c2-r16-hitfx": {
         "who": "Opus 5.5 high (split from Sol) — r10_fire_hitfx.txt items 1-5 + Debris prewarm",
         "taskId": "node:delegated-task:command%3Amcp%3A6911ceae-405b-48d5-bdd8-e2ebf5eebe68%3Adelegate-task%3Ac2-r16-hitfx",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-r16-fire": {
         "who": "Sol high — r10_fire_hitfx.txt items 6-8",
@@ -1236,7 +1236,7 @@
       "c2-r16b-fire": {
         "who": "Astra high (swap from Sol) — r11_fire.txt",
         "taskId": "node:delegated-task:command%3Amcp%3Afa3fdc63-93d2-4ecc-8807-0cadf8584655%3Adelegate-task%3Ac2-r16b-fire",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-commit-r16a": {
         "who": "Haiku committer",
@@ -1249,7 +1249,7 @@
       },
       "c2-pack-ui-flow-r16": {
         "who": "Haiku",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-board-earth-r15-opus": {
         "status": "DONE"
@@ -1263,6 +1263,25 @@
       "c2-r16b-earth": {
         "who": "Fable 5.1 high (swap from Astra) — r9_earth.txt",
         "taskId": "node:delegated-task:command%3Amcp%3Afa3fdc63-93d2-4ecc-8807-0cadf8584655%3Adelegate-task%3Ac2-r16b-earth",
+        "status": "RUNNING"
+      },
+      "c2-commit-r16b": {
+        "commit": "dfb21e0",
+        "status": "DONE"
+      },
+      "c2-pack-vfx-hitfx-r16": {
+        "status": "RUNNING"
+      },
+      "c2-board-ui-r16-sonnet": {
+        "status": "DONE"
+      },
+      "c2-board-ui-r16-sol": {
+        "status": "DONE"
+      },
+      "c2-board-ui-r16-muse": {
+        "status": "DONE"
+      },
+      "c2-pack-shared-fire-library-r11": {
         "status": "RUNNING"
       }
     },
@@ -1292,11 +1311,26 @@
             "muse": 5.67
           }
         }
+      ],
+      "ui-flow": [
+        {
+          "iter": 16,
+          "models": "Opus screens + Astra hands",
+          "median": 7.67,
+          "prev": 7.33,
+          "seats": {
+            "sol": 7.83,
+            "muse": 7.83,
+            "sonnet": 7.48
+          },
+          "reached": true
+        }
       ]
     },
     "next_briefs": {
       "shared-fire-library": "docs/notes/c2-briefs/r11_fire.txt (Astra — model swap from Sol)",
-      "magic-vfx": "docs/notes/c2-briefs/r9_earth.txt (Fable — swap from Astra)"
+      "magic-vfx": "docs/notes/c2-briefs/r9_earth.txt (Fable — swap from Astra)",
+      "ui-flow": "REACHED 7.5 — frozen; backlog in docs/notes/c2-briefs/r8_ui_backlog.txt"
     },
     "notes": [
       "hands r16: select_hands_perf.mjs fixed — hands really cost 1.58 ms (old ≈0 invalid); select 9.68 vs 9.64 cap; UI builder asked to win back ≥0.05 ms",
