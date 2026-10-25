@@ -1,21 +1,24 @@
-"""Continuous hairline-to-plait scalp, C2 r8. Pure numpy; shares the existing hair material.
+"""Continuous hairline-to-plait scalp, C2 r9. Pure numpy; shares the existing hair material.
 
-Each hemisphere is a single swept patch. Its longitudinal coordinate follows hair from
-its root to the centre plait, so both the clump relief and atlas fibres converge there.
-No overlapping scalp cards, transverse cut edges, or additional runtime material.
+Each hemisphere has one swept backing patch, feathered roots and tapered overlay locks.
+Its longitudinal coordinate follows hair from the root to the centre plait, so the
+irregular relief, larger locks and atlas fibres converge without a new runtime material.
 """
 import math
 import numpy as np
 
 
-def scalp_flow(skin_dist, hc, s=1.0, nu=46, nv=20):
+def scalp_flow(skin_dist, hc, s=1.0, nu=38, nv=17):
     from seraphine_hair_cards import _base_radius, _dir
     hc = np.asarray(hc, float)
     u = np.linspace(0, 1, nu + 1)
-    v = np.linspace(0, 1, nv + 1)
+    v = np.linspace(0, 1, nv + 1)**1.35
     # Front hairline -> temple -> over ear -> nape. Ends disappear under the plait.
     az = np.interp(u, [0, .24, .44, .59, .76, 1], [0, 45, 76, 101, 134, 180])
-    el = np.interp(u, [0, .24, .44, .59, .76, 1], [37, 30, 15, -1, -18, -29])
+    # A low, curved temple continues in front of and above the ear, then behind it.
+    # The previous straight 30 -> 15 degree boundary exposed a shaved triangular slab.
+    el = np.interp(u, [0, .12, .24, .36, .44, .53, .59, .76, 1],
+                   [29, 28, 13, -7, -18, -20, -22, -25, -33])
     target = np.interp(u, [0, .24, .44, .59, .76, 1], [57, 32, 4, -16, -29, -33])
     out = []
     for side in (1, -1):
@@ -31,9 +34,9 @@ def scalp_flow(skin_dist, hc, s=1.0, nu=46, nv=20):
         # Radial envelope comes from the skull/cap, never the old horizontal lock supports.
         R = _base_radius(skin_dist, hc, D.reshape(-1,3), sigma=2.2).reshape(D.shape[:2])
         U,V = np.meshgrid(u,v,indexing='ij')
-        flow_phase = 2*np.pi*(9.0*U + .08*np.sin(np.pi*V)*np.sin(np.pi*U))
-        clump = .0025*(.5+.5*np.cos(flow_phase))*np.sin(np.pi*U)**.35
-        volume = .006 + .0065*np.sin(np.pi*V)**.8
+        group, _ = _clump_field(U, V)
+        clump = .0038*group*np.sin(np.pi*U)**.35
+        volume = .008 + .009*np.sin(np.pi*V)**.8
         # The front centre has a fuller swept crest; all roots grow smoothly from the cap.
         volume += .004*np.exp(-((U-.15)/.25)**2)*np.sin(np.pi*V)
         root = np.clip(V/.12,0,1); root = root*root*(3-2*root)
@@ -61,8 +64,66 @@ def scalp_flow(skin_dist, hc, s=1.0, nu=46, nv=20):
     return out
 
 
+def _clump_field(u, v):
+    """Unequal, curved groups; no periodic stamped relief across the scalp."""
+    centres = np.array([.035, .165, .345, .485, .69, .875, 1.04])
+    widths = np.array([.073, .10, .078, .11, .13, .085, .10])
+    group = np.zeros(np.broadcast_shapes(u.shape, v.shape))
+    for i, (c, w) in enumerate(zip(centres, widths)):
+        bend = (.018 + .008*(i%3))*np.sin(np.pi*v)*(1 if i%2 else -1)
+        ridge = np.exp(-((u-c-bend)/w)**2*2.4)
+        group += ridge*(.68+.24*np.sin(i*2.1+v*2.2))
+    return np.clip(group,0,1), centres
+
+
+def layered_locks(shells, s=1.0):
+    """Broad tapered locks cross the continuous fan and tuck beneath the plait.
+
+    Each panel is sampled ON the shell, with edges buried and the middle rounded.
+    This avoids both floating plates and the former horizontal tier endings.
+    """
+    out=[]
+    for shell in shells:
+        P=shell['verts'].reshape(*shell['grid_shape'],3)
+        N=shell['normal'].reshape(*shell['grid_shape'],3)
+        def sample(A,u,v):
+            x=np.clip(u,0,1)*(A.shape[0]-1); y=np.clip(v,0,1)*(A.shape[1]-1)
+            i=np.minimum(x.astype(int),A.shape[0]-2); j=np.minimum(y.astype(int),A.shape[1]-2)
+            a=(x-i)[...,None];b=(y-j)[...,None]
+            return (A[i,j]*(1-a)*(1-b)+A[i+1,j]*a*(1-b)+A[i,j+1]*(1-a)*b+A[i+1,j+1]*a*b)
+        for k,(centre,width,start) in enumerate(((.105,.16,.015),(.29,.20,.06),(.48,.17,.02),(.68,.21,.08),(.865,.16,.04))):
+            t=np.linspace(0,1,13)[:,None]; x=np.linspace(-1,1,5)[None,:]
+            vv=start+(1-start)*t
+            # Ends are staggered around the braid, producing a gathered rather than cut junction.
+            vv=vv+np.zeros_like(x)
+            width_t=width*(.32+.68*np.sin(np.pi*t)**.65)*(1-.90*t**5)
+            uu=centre+(.025 if k%2 else -.025)*np.sin(np.pi*t)+x*width_t/2
+            pos=sample(P,uu,vv); normal=sample(N,uu,vv)
+            normal/=np.linalg.norm(normal,axis=2,keepdims=True)
+            rounded=np.clip(1-x*x,0,1)**2*np.sin(np.pi*t)**1.2
+            pos+=normal*((-.0015+.0060*rounded)*s)[...,None]
+            # Follow the rounded lock's own surface; reusing the shell normal hid
+            # all volume and left only the intersection line visible.
+            a,b=np.gradient(pos,axis=0),np.gradient(pos,axis=1)
+            lock_normal=np.cross(a,b)
+            lock_normal*=np.where(np.sum(lock_normal*normal,axis=2)>0,1,-1)[...,None]
+            lock_normal/=np.maximum(np.linalg.norm(lock_normal,axis=2,keepdims=True),1e-12)
+            lock_normal=normal*.55+lock_normal*.45
+            lock_normal/=np.linalg.norm(lock_normal,axis=2,keepdims=True)
+            # A narrow opaque atlas interior; long fibres follow the panel into the braid.
+            strip=k%4; uv=np.stack([np.broadcast_to((strip+.15+.70*(x+1)/2)/8,pos.shape[:2]),
+                                    np.broadcast_to(1-(.10+.64*t),pos.shape[:2])],axis=2)
+            q=[]
+            for j in range(12):
+                for i in range(4):
+                    a=j*5+i;q.append((a,a+1,a+6,a+5))
+            out.append(dict(kind='swept_lock',verts=pos.reshape(-1,3),normal=lock_normal.reshape(-1,3),
+                            uv=uv.reshape(-1,2),quads=np.array(q),tris=np.empty((0,3),np.int64)))
+    return out
+
+
 def flow_strip(rng,H,W,pal):
-    """Opaque strand field; the UV's vertical axis follows the swept patch into the braid.
+    """Strand field with feathered roots; vertical UV follows the sweep into the braid.
 
     Broad group shading and fine fibres are continuous along the entire sweep. Highlights
     are painted along fibres and modulated by the existing tangent normal map.
@@ -70,38 +131,33 @@ def flow_strip(rng,H,W,pal):
     from seraphine_hair_cards import _srgb
     u=(np.linspace(0,1,W)[None,:]-.05)/.90; v=(np.linspace(0,1,H)[:,None]-.05)/.115
     base=pal.get('hair',_srgb(126,40,9))
-    phase=2*np.pi*(9*u+.08*np.sin(np.pi*v)*np.sin(np.pi*u))
-    group=.5+.5*np.cos(phase)
-    strand_phase=2*np.pi*(36*u+.15*np.sin(2*np.pi*7*u)+.055*np.sin(v*9+u*7))
+    group,_=_clump_field(u,v)
+    strand_phase=2*np.pi*(51*u+.70*np.sin(2*np.pi*3.3*u)+.16*np.sin(v*5+u*7))
     fibre=(.5+.5*np.cos(strand_phase))**4
     fine=.5+.5*np.sin(2*np.pi*73*u+v*2)
-    val=.48+.40*group+.60*fibre+.09*fine
+    val=.70+.19*group+.21*fibre+.045*fine
     rgb=base[None,None,:]*val[...,None]
     sheen=np.exp(-((v-.40-.10*np.sin(u*5))/.17)**2)*(.35+.65*group)
     hi=pal.get('hair_hi',_srgb(232,138,66))
     rgb += (hi-rgb)*(.08*fibre*(.28+.72*sheen))[...,None]
-    height=2.0*group+.90*fibre+.12*fine
-    return np.ones((H,W)),rgb,height,fibre
+    height=.30*group+.25*fibre+.04*fine
+    # The first ~3 mm break into fine roots. No opaque mesh-cut hairline.
+    edge=.012+.012*(.5+.5*np.sin(u*239+np.sin(u*61)*2))
+    alpha=np.clip((v-edge)/.025,0,1)+np.zeros_like(u)
+    return alpha,rgb,height,fibre
 
 
 def edge_wisps(shells, tendrils, skin_dist, skin_grad, s=1.0):
-    from seraphine_hair_cards import _resample
     out=[]
     for shell in shells:
         shape=shell['grid_shape']
         P=shell['verts'].reshape(*shape,3)
         N=shell['normal'].reshape(*shape,3)
-        for i in (round((shape[0]-1)*f) for f in (.18,.39,.58)):
-            path=P[i,:9].copy()+N[i,:9]*.0006*s
-            widths=np.linspace(.006,.003,len(path))*s
-            out.append(dict(kind='hairline',path=path,normal=N[i,:9],width=widths,
+        for i in (round((shape[0]-1)*f) for f in (.12,.22,.32,.42,.52,.64,.78)):
+            path=P[i,:8].copy()+N[i,:8]*.0008*s
+            widths=np.linspace(.011,.004,len(path))*s
+            out.append(dict(kind='hairline',path=path,normal=N[i,:8],width=widths,
                             strip=6+(i%2),flip=False,cup=0))
-    for raw in tendrils:
-        P=_resample(np.asarray(raw,float),10)
-        for _ in range(6):
-            d=skin_dist(P)-.0015*s
-            P-=skin_grad(P)*np.minimum(d,0)[:,None]
-        out.append(dict(kind='tendril',path=P,normal=skin_grad(P),
-                        width=np.interp(np.linspace(0,1,len(P)),[0,.2,.7,1],[.006,.013,.009,.002])*s,
-                        strip=7,flip=False,cup=0))
+    # Old independent cheek tendrils made the isolated red temple decal. The new
+    # wisps share the lower hairline and sweep back with it, rather than lying on skin.
     return out

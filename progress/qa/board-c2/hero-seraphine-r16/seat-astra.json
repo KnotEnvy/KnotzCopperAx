@@ -1,0 +1,33 @@
+{
+  "seat": "astra",
+  "item": "hero-seraphine",
+  "round": 16,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6,
+    "lighting_render": 6.5,
+    "readability": 7.5,
+    "juice_feel": 7,
+    "fidelity_to_brief": 7.5,
+    "innovation": 6
+  },
+  "avg": 6.75,
+  "blind_tiles": {
+    "A": {
+      "score": 6.5
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 8
+    }
+  },
+  "blind_result": "Ours is A: below B (Smite 2) and C (Golden Axe).",
+  "largest_gap": "Scalp hair still reads as a molded shell rather than swept locks: a continuous rounded dome with repeated grooves; thin pointed overlap edges above the ear and a hard dark underside. Rebuild the visible mass into fewer, deliberately shaped locks with varied volume and clean tapered junctions; front, profile and back must read as gathered hair without shell rims or stacked slivers, incl. at select size.",
+  "secondary_notes": [
+    "Credited: asymmetric hip-and-knee select pose, brown leggings distinct from skin, select_ready clean.",
+    "Select face weak: pale planes with dark eye/nose patches; pinched nostril shading, abrupt clavicle depressions; lip-chin continuous.",
+    "Game camera: clear teal/crimson identity, grounded feet; fine costume detail disappears."
+  ]
+}

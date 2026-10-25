@@ -661,17 +661,18 @@ def braid_geometry(strands, ties):
         side=_norm(np.cross(t, [1,0,0])); up=_norm(np.cross(t,side))
         V,NN,UV,Q=[],[],[],[]
         height=.014 if key=="top" else .011
+        segments=32 if key=="top" else 24
         for j,(z,radius) in enumerate(((-height,.86),(-height+.002,1), (height-.002,1),(height,.86))):
-            for k in range(24):
-                a=k*2*math.pi/24; rad=side*math.cos(a)+up*math.sin(a)
+            for k in range(segments):
+                a=k*2*math.pi/segments; rad=side*math.cos(a)+up*math.sin(a)
                 V.append(c+t*z+rad*r*radius)
                 NN.append(_norm(rad+t*((-.35 if j==0 else .35) if j in (0,3) else 0)))
-                UV.append((u0+(u1-u0)*(.1+.8*k/24),v0+(v1-v0)*(.1+.8*j/3)))
+                UV.append((u0+(u1-u0)*(.1+.8*k/segments),v0+(v1-v0)*(.1+.8*j/3)))
         for j in range(3):
-            for k in range(24):
-                Q.append((j*24+k,j*24+(k+1)%24,(j+1)*24+(k+1)%24,(j+1)*24+k))
+            for k in range(segments):
+                Q.append((j*segments+k,j*segments+(k+1)%segments,(j+1)*segments+(k+1)%segments,(j+1)*segments+k))
         out.append(dict(kind="wrap",verts=np.array(V),normal=np.array(NN),uv=np.array(UV),
-                        quads=np.array(Q),tris=np.empty((0,3),np.int64),moving=True))
+                        quads=np.array(Q),tris=np.empty((0,3),np.int64),moving=key!="top"))
     return out
 
 

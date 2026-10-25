@@ -58,11 +58,11 @@ function spikeCluster(S, x, z, { n = 5, h = 1.3, delay = 0, hold = 1.0, pool = f
   });
 }
 
-function column(S, target, { h = 3.7, hold = .76, variant = 0, scenic = false, lean = 0 } = {}) {
+function column(S, target, { h = 3.7, hold = .76, variant = 0, scenic = false, lean = 0, width = null } = {}) {
   const f = rockField(S.vfx, 'column', { glow: VEIN, variant }), r = S.r;
   f.glow(1.5);
   let rockX, rockZ;
-  const id = ++columnSerial, w = scenic ? r.range(.85, 1.15) : r.range(1.35, 1.55);
+  const id = ++columnSerial, w = width ?? (scenic ? r.range(.85, 1.15) : r.range(1.35, 1.55));
   let x = target.pos.x, z = target.pos.z, y = S.gy(x, z);
   const tick = S.g.tick, foot = { x, y: target.pos.y, z };
   const struck = scenic || S.strike(target, 1, { final: true, launch: Math.sqrt(56 * (h + .12)), knockback: .35, hitstop: 0, shake: .0 });
@@ -198,6 +198,21 @@ async function stonePillars(S) {
     const left=rg ? Math.max(rg.xMin+1.4, bMin-3.3) : h.pos.x-3, right=rg ? Math.min(rg.xMax-1.4, bMax+3.3) : bMax+3.3;
     const flanks=[[left,2.6,2,12],[right,2.3,0,16],[(bMin+bMax)/2-S.F*1.1,3.2,1,20]];
     flanks.forEach(([x,hh,variant,delay],i)=>S.g.after(delay,()=>column(S,{pos:{x,y:gy,z:(i===2?bz-2.6:h.pos.z-1.8)},height:0},{h:hh,hold:1.0,variant,scenic:true,lean:i===2?0:(i?-.08:.08)})));
+    // r18 (board r17: boss columns small and hidden behind the melee pile): ONE full-size showcase cluster in the
+    // clearest open stretch of the visible lane, behind every fighter in depth. The opaque sightline guard still owns
+    // placement, so it can only move further back, never over a fighter.
+    if (rg) {
+      const fighters=S.g.world.actors.filter(a=>!a.removed&&a.pos&&a.height&&(a.team==='players'||a.team==='enemies'));
+      let bestX=null,best=-1;
+      for (let x=rg.xMin+2.2;x<=rg.xMax-2.2;x+=.4) {
+        const clear=Math.min(...fighters.map(a=>Math.abs(a.pos.x-x)-(a.radius||.4)*(a.poise||a.kind==='boss'?2.5:1)));
+        if (clear>best) { best=clear; bestX=x; }
+      }
+      // A crowded lane pushes it deeper so it rises above the melee instead of being skipped.
+      const zBack=Math.min(h.pos.z,...fighters.map(a=>a.pos.z))-(best>.9?1.5:2.8);
+      if (bestX!==null) S.g.after(8,()=>column(S,{pos:{x:bestX,y:gy,z:zBack},height:0},{h:3.7,hold:1.15,variant:0,scenic:true,width:1.5,lean:.04*S.F}));
+      S.g.bus.emit('magic:earthShowcase',{x:bestX,z:zBack,clear:best});
+    }
   }
   foes.forEach((e, i) => {
     const t = Math.min(.3, Math.abs(e.pos.x - h.pos.x) / speed);
@@ -253,8 +268,9 @@ async function mountainsWrath(S) {
   g.magic?.spellLight({ pos: { x: cx - .5, y: gy + .1, z: cz + .4 }, facing: 1 }, '#ffd0a0', 32);
   const SC = 3.35, y0 = gy + 9.5, yHit = gy + 0.05;   // r17: ~3.3 hero heights of hand (was 2.6)
   const T_REVEAL = 0.72, T_SLAM = 0.13, tick0 = g.tick;
-  // r16: three-quarter view from the thumb side so the clenched hand (knuckle row, thumb across the fingers) reads.
-  fist.add({ pos: { x: cx, y: y0, z: cz + 0.2 }, scale: [SC, SC * 0.85, SC], yaw: -0.85 * S.F, tilt: [0.06, 0.03 * S.F], rise: 0.001, hold: T_REVEAL + T_SLAM + 0.9, sink: 0.7, sinkDepth: SC * 3.2,
+  // r18: the low three-quarter pose (knuckle row + thumb toward the camera, wrist and forearm rising back) is baked
+  // into the carved fist mesh; no runtime yaw/squash (r17's yaw -.85 turned the hand side-on and merged the thumb).
+  fist.add({ pos: { x: cx, y: y0, z: cz + 0.2 }, scale: [SC, SC, SC], yaw: 0, tilt: [0, 0], rise: 0.001, hold: T_REVEAL + T_SLAM + 0.9, sink: 0.7, sinkDepth: SC * 3.2,
     update: (it) => {
       // driven by the SIM clock (the impact is scheduled on sim ticks; the render clock lags under slow-mo, which
       // made the fist arrive AFTER its own impact in r1 → read as a tower rising out of the spikes)
@@ -285,7 +301,8 @@ async function mountainsWrath(S) {
   { const slabs = rockField(vfx, 'chip', { glow: VEIN }); slabs.glow(.65);
     for (let i = 0; i < 12; i++) {
       const a = i / 12 * 6.28 + S.r.range(-.2, .2), R = S.r.range(3.6, 5.2), sx = cx + Math.cos(a) * R * 1.25, sz = cz + Math.sin(a) * R * .42;
-      slabs.add({ pos: { x: sx, y: S.gy(sx, sz) - .05, z: sz }, scale: [S.r.range(1.1, 1.7), S.r.range(.28, .42), S.r.range(.7, 1.1)], yaw: a + 1.57, tilt: [Math.sin(a) * .5, -Math.cos(a) * .5], rise: .07, hold: S.r.range(.5, .8), sink: .55, delay: .02 + R * .012 });
+      // r18: slabs scaled to the fist (2-3 m) and already up in the impact frame (board: no ground payoff in the still).
+      slabs.add({ pos: { x: sx, y: S.gy(sx, sz) - .08, z: sz }, scale: [S.r.range(1.8, 2.6), S.r.range(.42, .6), S.r.range(1.1, 1.6)], yaw: a + 1.57, tilt: [Math.sin(a) * .62, -Math.cos(a) * .62], rise: .035, hold: S.r.range(.6, .9), sink: .6, delay: 0 });
     } }
   g.cameraRig && g.cameraRig.shake(1.0);
   g.cameraRig && g.cameraRig.punch(0.16, 14);

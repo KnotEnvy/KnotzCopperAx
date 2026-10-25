@@ -51,6 +51,20 @@ const run = gait({
   },
 });
 
+// Seraphine owns both hover and READY presentation; confirmation must retain the body line.
+const SELECT_PRESENTATION = {
+  // C2 r9 (Seraphine iter 16): hip over the support foot, counter-rotated shoulders and bent off arm; weight over the
+  // right (back) leg with that hip up, the left knee relaxed forward/in on a raised heel, shoulders counter-tilted,
+  // head turned; Dawn raised right, Dusk low outside the hip. The static presentation clears the body,
+  // so disable the gameplay blade guard, which otherwise rotates the low sabre up beside her face.
+  frames: 120, loop: true, plant: 1, guard: 0, breathe: 0.8, tags: ['idle'],
+  keys: [
+    { f: 0, pose: { ...torso({ pelvis: -24, yaw: 29, pitch: -3, roll: 27, pelvisRoll: -16, look: 0.55, hy: -19, hr: -2 }), upperarm_L: [35, 0, -10] }, hips: [-0.025, -0.064, 0.14], ...feet([0.19, 0.09, 0.095, -32, 5], [-0.025, 0, -0.012, 0, 12]), wpn: W([0.3, 0.02, 0.42], dir(24, 64), [0.92, 0.19, 0.35]), wpnL: WL([0.16, -0.16, -0.40], dir(-90, -38), [0.92, 0.19, 0.35]) },
+    { f: 60, pose: { ...torso({ pelvis: -24, yaw: 30, pitch: -2, roll: 26, pelvisRoll: -16, look: 0.55, hy: -19, hr: -2 }), upperarm_L: [35, 0, -10] }, hips: [-0.025, -0.068, 0.14], ...feet([0.19, 0.09, 0.095, -32, 5], [-0.025, 0, -0.012, 0, 12]), wpn: W([0.3, 0.0, 0.42], dir(25, 63), [0.92, 0.19, 0.35]), wpnL: WL([0.17, -0.17, -0.40], dir(-90, -39), [0.92, 0.19, 0.35]) },
+    { f: 120, pose: { ...torso({ pelvis: -24, yaw: 29, pitch: -3, roll: 27, pelvisRoll: -16, look: 0.55, hy: -19, hr: -2 }), upperarm_L: [35, 0, -10] }, hips: [-0.025, -0.064, 0.14], ...feet([0.19, 0.09, 0.095, -32, 5], [-0.025, 0, -0.012, 0, 12]), wpn: W([0.3, 0.02, 0.42], dir(24, 64), [0.92, 0.19, 0.35]), wpnL: WL([0.16, -0.16, -0.40], dir(-90, -38), [0.92, 0.19, 0.35]) },
+  ],
+};
+
 export default {
   rig: 'humanoid', character: 'seraphine', priority: 10,
   clips: {
@@ -451,17 +465,8 @@ export default {
     // select_stand (C2 r2, hero-weapons; src/ui/select3d.js plays it when it exists, else idle): the select camera is
     // ~20 deg off her forward axis (char-space dir ≈ [0.92, 0.19, 0.35]); Dawn raised on the right, Dusk low on the left,
     // both flats to the camera so the gold / violet PAIR reads.
-    select_stand: {
-      // C2 r8 (Seraphine iter 15): clearer counter-tilt and a forward relaxed knee; weight over the
-      // right (back) leg with that hip up, the left knee relaxed forward/in on a raised heel, shoulders counter-tilted,
-      // head tipped; the blades keep the r2 PAIR read (Dawn raised right, Dusk low left, flats to the camera).
-      frames: 120, loop: true, plant: 1, breathe: 0.8, tags: ['idle'],
-      keys: [
-        { f: 0, pose: torso({ pelvis: -18, yaw: 12, pitch: 2, roll: 26, pelvisRoll: -16, look: 0.6, hy: -9, hr: 1 }), hips: [-0.025, -0.052, 0.095], ...feet([0.19, 0.09, 0.095, -32, 5], [-0.025, 0, -0.012, 0, 12]), wpn: W([0.3, 0.02, 0.42], dir(24, 64), [0.92, 0.19, 0.35]), wpnL: WL([0.32, -0.46, -0.44], dir(-45, -34), [0.92, 0.19, 0.35]) },
-        { f: 60, pose: torso({ pelvis: -18, yaw: 13, pitch: 2, roll: 25, pelvisRoll: -16, look: 0.6, hy: -9, hr: 1 }), hips: [-0.025, -0.056, 0.095], ...feet([0.19, 0.09, 0.095, -32, 5], [-0.025, 0, -0.012, 0, 12]), wpn: W([0.3, 0.0, 0.42], dir(25, 63), [0.92, 0.19, 0.35]), wpnL: WL([0.33, -0.47, -0.44], dir(-45, -35), [0.92, 0.19, 0.35]) },
-        { f: 120, pose: torso({ pelvis: -18, yaw: 12, pitch: 2, roll: 26, pelvisRoll: -16, look: 0.6, hy: -9, hr: 1 }), hips: [-0.025, -0.052, 0.095], ...feet([0.19, 0.09, 0.095, -32, 5], [-0.025, 0, -0.012, 0, 12]), wpn: W([0.3, 0.02, 0.42], dir(24, 64), [0.92, 0.19, 0.35]), wpnL: WL([0.32, -0.46, -0.44], dir(-45, -34), [0.92, 0.19, 0.35]) },
-      ],
-    },
+    select_stand: SELECT_PRESENTATION,
+    select_ready: SELECT_PRESENTATION,
     // magic: blades crossed low, then flung up into a burning V (castPeak)
     magic_cast: {
       frames: 50,

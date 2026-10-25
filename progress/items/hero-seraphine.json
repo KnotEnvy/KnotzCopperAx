@@ -2,13 +2,14 @@
   "id": "hero-seraphine",
   "title": "Hero: Seraphine Vey (Blender)",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 16,
-  "score": 6.5,
+  "score": 6.58,
   "verdict": "FAIL",
-  "gap": "swept scalp = swim cap/ribbed helmet: high hairline, bare temples, regular corduroy grooves; select pose mannequin; leggings skin-toned",
-  "note": "Lower natural hairline, irregular swept locks, select line of action; Sol continuing iter15.",
+  "gap": "hair still cap: bare temple/above-ear wedge, hard diagonal edge, regular grooves; braid cuff faceted; select stocky; face flat",
+  "note": "Lower feathered temple/ear hairline; irregular swept clumps; READY pose override fixed; leather leggings. 29858 tris, rig/body topology preserved,236 clean readbacks,0 new programs,max11.40ms. Pack c2/r9rel; fresh board pending.",
   "shots": [
+    "progress/shots/hero-seraphine/c2/r9rel/crops/r15_vs_r16.png",
     "progress/shots/hero-seraphine/c2/r8rel/crops/head_views_2x.png",
     "progress/shots/hero-seraphine/c2/r7rel/crops/head_views_2x.png",
     "progress/shots/hero-seraphine/c2/r6rel/crops/head_views_2x.png",
@@ -30,6 +31,7 @@
     "progress/shots/critic/hero-seraphine-r1/v_34/shot.png"
   ],
   "clips": [
+    "progress/shots/hero-seraphine/c2/r9rel/stage_attack/clip.mp4",
     "progress/shots/hero-seraphine/c2/r8rel/stage_attack/clip.mp4",
     "progress/shots/hero-seraphine/c2/r6rel/stage_attack/clip.mp4",
     "progress/shots/hero-seraphine/c2/r5rel/heads/clip.mp4",
@@ -144,8 +146,24 @@
       "verdict": "FAIL",
       "gap": "swept scalp = swim cap/ribbed helmet: high hairline, bare temples, regular corduroy grooves; select pose mannequin; leggings skin-toned",
       "shot": "progress/shots/hero-seraphine/c2/r8rel/crops/head_views_2x.png"
+    },
+    {
+      "t": "2026-10-25T19:06:30.043Z",
+      "iter": 16,
+      "score": 6.67,
+      "verdict": "FAIL",
+      "gap": "hair still cap: bare temple/above-ear wedge, hard diagonal edge, regular grooves; braid cuff faceted; select stocky; face flat",
+      "shot": "progress/shots/hero-seraphine/c2/r9rel/crops/r15_vs_r16.png"
+    },
+    {
+      "t": "2026-10-25T19:06:38.687Z",
+      "iter": 16,
+      "score": 6.58,
+      "verdict": "FAIL",
+      "gap": "hair still cap: bare temple/above-ear wedge, hard diagonal edge, regular grooves; braid cuff faceted; select stocky; face flat",
+      "shot": "progress/shots/hero-seraphine/c2/r9rel/crops/r15_vs_r16.png"
     }
   ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-10-25T18:16:22.758Z"
+  "updated": "2026-10-25T19:06:38.687Z"
 }

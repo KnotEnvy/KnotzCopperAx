@@ -1,0 +1,33 @@
+{
+  "seat": "muse",
+  "item": "enemies-ai",
+  "round": 16,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7,
+    "lighting_render": 6,
+    "readability": 6,
+    "juice_feel": 6,
+    "fidelity_to_brief": 6,
+    "innovation": 7
+  },
+  "avg": 6.33,
+  "blind_tiles": {
+    "A": {
+      "score": 9
+    },
+    "B": {
+      "score": 8
+    },
+    "C": {
+      "score": 6
+    }
+  },
+  "blind_result": "ours (C) below both references",
+  "largest_gap": "Sustained 2P flanks still collapse to one side: 35-47% on 4 of 5 2P probes vs only s1 12345 at 15%; fixed = both heroes bracketed with one-sided <= 20% across seeds.",
+  "secondary_notes": [
+    "First-attack tail on s2 seed 7: max 7.48 s.",
+    "Launched-foe bodies read as a glitch at game camera (horizontal airborne foe overlapping torch and hero cluster); reactions unreadable.",
+    "S2 clumping: foes stacked behind Brann while Gorrim duels alone."
+  ]
+}

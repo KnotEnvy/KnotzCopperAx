@@ -972,9 +972,10 @@ def design_hair_cards(S_body, S_under, src, seed=17):
 
     # r8: scalp geometry and fibre UVs share a continuous hairline-to-plait fan.
     # The previous tiered under-mass remains a hidden bake support for the tail only.
-    from seraphine_scalp_flow import scalp_flow, edge_wisps
+    from seraphine_scalp_flow import scalp_flow, edge_wisps, layered_locks
     cards = scalp_flow(S_body.dist, src["hc"], s=src["s"])
-    cards.extend(edge_wisps(cards, src["tendrils"], S_body.dist, S_body.grad, s=src["s"]))
+    cards.extend(layered_locks(cards[:2], s=src["s"]))
+    cards.extend(edge_wisps(cards[:2], src["tendrils"], S_body.dist, S_body.grad, s=src["s"]))
     cards.append(HCARDS.medallion_geom(S_body.dist, S_body.grad, src["medallion"], s=src["s"]))
     cards.extend(HCARDS.braid_geometry(src["braid"], src["ties"]))
     cards.append(HCARDS.band_geom(S_body.dist, src["medallion"], s=src["s"],
@@ -1183,6 +1184,9 @@ def p_skin(c, pal):
         rgb = shaders.mix(rgb, pal["lips"], np.clip(0.62 * lips, 0, 0.62))
     ml = c.paint("mouthline")
     if ml.any():         # r6: closed mouth line, deep warm red-brown (stays in the skin/lip colour range)
+        # r9: fade the last few millimetres into the lips; the old dense corner
+        # mask read as a dark smudge under the showcase's side light.
+        ml = ml * (1 - 0.42 * shaders.smooth01(np.abs(c.P[:, 0]), 0.014, 0.022))
         rgb = shaders.mix(rgb, shaders.srgb(96, 40, 36), np.clip(ml * 0.65, 0, 0.65))   # r7: .75 -> .65
     return rgb, rough, metal, emit
 
@@ -1208,7 +1212,7 @@ def p_leather_dark(c, pal):
         w2 = 1 - 2 * np.minimum(g2, 1 - g2)
         seam = np.maximum(shaders.smooth01(w1, 0.84, 0.96), shaders.smooth01(w2, 0.84, 0.96))
         puff = (1 - np.maximum(w1, w2)) ** 1.5           # quilted panel centres a touch lighter
-        base = shaders.srgb(112, 91, 67) * (0.90 + 0.22 * puff)[:, None] * (1.0 + 0.08 * c.noise(40.0, 2, 41))[:, None]
+        base = shaders.srgb(83, 63, 53) * (0.90 + 0.22 * puff)[:, None] * (1.0 + 0.08 * c.noise(40.0, 2, 41))[:, None]
         base = shaders.mix(base, shaders.srgb(43, 31, 24), 0.48 * seam)
         rgb = shaders.mix(rgb, base, leg)
         rough = rough + leg * (0.08 - 0.05 * puff)

@@ -1,0 +1,33 @@
+{
+  "seat": "muse",
+  "item": "hero-seraphine",
+  "round": 16,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6,
+    "lighting_render": 7,
+    "readability": 7,
+    "juice_feel": 7,
+    "fidelity_to_brief": 7,
+    "innovation": 6
+  },
+  "avg": 6.67,
+  "blind_tiles": {
+    "A": {
+      "score": 6
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 5
+    }
+  },
+  "blind_result": "ours (A) below modern ref (B), above retro ref (C)",
+  "largest_gap": "Swept scalp still a tight molded cap: wide band of bare forehead/temple above and ahead of the ear with a hard diagonal cap edge, regular combed grooves in the front view. Fixed = hairline lowered ~1-2 cm with a feathered irregular edge wrapping the temples toward the ears, asymmetric lock clumps replacing uniform grooves.",
+  "secondary_notes": [
+    "Mouth/chin asymmetry: downturned left corner dark smudge, chin crease shelves under the lower lip.",
+    "Braid cuff chunky low-poly gold band clipping the braid, faceted nape junction.",
+    "Face flat and contrasty at distance, uneven heavy-lidded eyes; thigh material flat."
+  ]
+}

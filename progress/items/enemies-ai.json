@@ -6,7 +6,7 @@
   "iter": 16,
   "score": 6.5,
   "verdict": "FAIL",
-  "gap": "sustained flanks fail outside S2 (S1 42-49% one-sided, skeleton 56%); first-attack tails + never-attacking foe; S2 clumping; reactions unreadable at game camera",
+  "gap": "2P flanks one-sided 35-47% (S2 regressed from 18.9%), collapse after 5 s; reactions unreadable; launched bodies glitchy",
   "note": "C2 r16 f19: persistent flank routes, recovery ownership, shared-pair pressure, owed-swing guard and stronger recoil. Pack progress/shots/enemies-ai/c2r16/pack.json: 16 probes+7 long clips+2 pinned+3 gates clean, 0 softlocks, pinned18/18 and19/19 inner. Acceptance NOT met: one-sided means S1/S2/sk30.14/29.28/48.01%; S2 regresses, p90/control/minority misses; 2P S4 782.5s. Strict1P S5 gameover, full1P/2P complete with1logged QA extra each. No new score claim.",
   "shots": [
     "progress/shots/enemies-ai/c2r16/clips/c_s1_2p/fullsheet.png",
@@ -180,8 +180,16 @@
       "verdict": "FAIL",
       "gap": "sustained flanks fail outside S2 (S1 42-49% one-sided, skeleton 56%); first-attack tails + never-attacking foe; S2 clumping; reactions unreadable at game camera",
       "shot": "progress/shots/enemies-ai/c2r5/clips/c_s2_2p/fullsheet.png"
+    },
+    {
+      "t": "2026-10-25T19:07:09.318Z",
+      "iter": 16,
+      "score": 6.5,
+      "verdict": "FAIL",
+      "gap": "2P flanks one-sided 35-47% (S2 regressed from 18.9%), collapse after 5 s; reactions unreadable; launched bodies glitchy",
+      "shot": "progress/shots/enemies-ai/c2r16/clips/c_s1_2p/fullsheet.png"
     }
   ],
   "created": "2026-09-25T14:32:30.297Z",
-  "updated": "2026-10-25T18:29:35.631Z"
+  "updated": "2026-10-25T19:07:09.318Z"
 }

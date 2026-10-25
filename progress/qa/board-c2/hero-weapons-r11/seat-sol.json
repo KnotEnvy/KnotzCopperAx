@@ -1,0 +1,33 @@
+{
+  "seat": "sol",
+  "item": "hero-weapons",
+  "round": 11,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7.5,
+    "lighting_render": 7,
+    "readability": 8,
+    "juice_feel": 7.5,
+    "fidelity_to_brief": 8,
+    "innovation": 7
+  },
+  "avg": 7.5,
+  "blind_tiles": {
+    "A": {
+      "score": 9
+    },
+    "B": {
+      "score": 6
+    },
+    "C": {
+      "score": 9
+    }
+  },
+  "blind_result": "B is ours: below A (SMITE 2) and C (SoR4).",
+  "largest_gap": "The Copper Ax's lit bit becomes a broad cream-white glowing patch across heavy frames 32-37, visible at 1x. Reduce the highlight footprint and bloom until orange copper stays readable across most of the lit face, with a small moving metallic glint and a crisp cutting edge.",
+  "secondary_notes": [
+    "Grudgebrand keeps a dark fuller and bright bevel through most of the clean follow-through; f30 still washes pale.",
+    "Dusk's dark violet side consistent select vs play, but its broad lavender highlight smooth and synthetic beside Dawn's gold.",
+    "Violet trail card absent; a short angular violet hook below Dusk at contact."
+  ]
+}

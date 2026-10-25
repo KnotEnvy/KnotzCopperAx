@@ -1,0 +1,33 @@
+{
+  "seat": "opus",
+  "item": "hero-seraphine",
+  "round": 16,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6,
+    "lighting_render": 6.5,
+    "readability": 7,
+    "juice_feel": 6,
+    "fidelity_to_brief": 7,
+    "innovation": 5.5
+  },
+  "avg": 6.33,
+  "blind_tiles": {
+    "A": {
+      "score": 5.5
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 6.5
+    }
+  },
+  "blind_result": "Ours (A) below modern B; roughly equal to or slightly above Golden Axe C.",
+  "largest_gap": "Side hairline: at yaw 90 the scalp hair still ends in one hard straight diagonal from crown to behind the ear, leaving a large bare-skin wedge over the temple and above/behind the ear - a cap pushed back. Fixed = at yaw 35/90 hair covers the temple and sweeps down to the top/front of the ear with an irregular wispy edge (sideburn/tuck locks), no straight cap edge or bare wedge.",
+  "secondary_notes": [
+    "Braid cuff at yaw 90 renders as fragmented jagged gold shards interpenetrating the braid (clean at yaw 180).",
+    "Select: mild contrapposto, arms hang stiffly fists at hips, boxy torso, small flat-lit face - stocky mannequin, not a lithe 1.76 m blade-dancer; scale-leather torso reads as flat teal tunic.",
+    "Heavy-jawed slack-mouthed expression; muddy clavicle/neck shading; at game camera legible but generic, no signature silhouette."
+  ]
+}

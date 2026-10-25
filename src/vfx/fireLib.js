@@ -122,24 +122,27 @@ vec4 procFire(vec2 uv,float seed,float style,float burn,float px,float core) {
     return vec4(vec3(1.,.16,.012)*g,g);
   }
   if(style>1.5) {
-    // Ignition (+0 ms contact): a compact white-hot core with 5-7 tongues radiating from the contact,
+    // Ignition (+0 ms contact): a compact white-hot core with many spikes radiating from the contact,
     // biased up and along the hit; the burn-away (age) cools the core first, then retracts the tongues.
     vec2 p=vec2(x,y*2.-1.); float r=length(p)+.0001, a=atan(p.y,p.x);
     vec2 dirn=p/r;
     float wob=pNoise(dirn*1.7+vec2(s,s*.37));
-    float lobes=.5+.5*cos(a*(4.+2.*fract(seed*5.3))+s+wob*5.);
-    float spikes=lobes*(.30+.70*pNoise(dirn*2.6+vec2(-s,s)))+.15*wob;
+    // r15: a sharp star (9-13 narrow spikes of uneven length round a small white core) instead of 4-6 soft lobes.
+    float sp=.5+.5*cos(a*floor(9.+4.*fract(seed*5.3))+s+wob*4.); // integer count: no seam at a=pi
+    sp*=sp; sp*=sp;
+    float spikes=sp*(.30+.70*pNoise(dirn*2.6+vec2(-s,s)))+.10*wob;
     float bias=1.+.30*p.y/r+.22*p.x/r;
     float n=pNoise(p*3.4+vec2(s,-t*2.5));
-    float reach=(.24+.74*spikes)*bias;
+    float reach=(.26+.80*spikes)*bias;
     float cool=burn*burn*2.6; // quadratic: still white-hot at +33 ms, cooled and retracting by +66
     float F=1.-r/reach-(n-.5)*.30-cool*.9;
     float T=clamp(F*1.0+.12+(.30-r)*1.2-cool*1.6,0.,1.);
     vec3 c=fireRamp(T,hdr*1.35);
     pOcc=mix(.40,1.,smoothstep(.2,.7,T));
-    return vec4(c,smoothstep(0.,max(px*1.2,.05),F)*mix(.25,1.,smoothstep(.05,.45,T)));
+    return vec4(c,smoothstep(0.,max(px*1.,.02),F)*mix(.45,1.,smoothstep(.05,.40,T)));
   }
   bool sheet=style>.5;
+  float sh=sheet ? 1. : 0.; // body sheets: more, narrower sub-tongues
   // Height pulse (vertex): the flame licks up and drops back inside its card.
   y/=vProc.z;
   if(y>1.) return vec4(0.);
@@ -147,50 +150,77 @@ vec4 procFire(vec2 uv,float seed,float style,float burn,float px,float core) {
   float lean=(fract(seed*3.17)-.5)*.5;
   float bend=(pNoise1(y*1.3-t*1.1+s*3.7)-.5)*1.6*y*y+vProc.x*.5*y+lean*y*y;
   float w1=pNoise(vec2(x*1.6+s,y*2.0-t*2.4));
-  float xw=x+bend+(w1-.5)*.55*(.12+y);
-  // Teardrop envelope: full rounded base (masses merge), tapering body.
-  float base=sheet ? mix(.66,.94,smoothstep(0.,.20,y)) : mix(.58,.94,smoothstep(0.,.22,y));
-  float halfW=base*pow(max(0.,1.-y),sheet ? .62 : .78);
-  float d=abs(xw)/(halfW+.0001);
-  // Outside the reach of the erosion noise nothing can burn: skip the remaining work.
-  if(d>1.7) return vec4(0.);
-  // r14 erosion is sized for the GAME camera (r13's 15-cycle octaves were sub-pixel at 1600x900):
-  // big rising lobes + one medium rag octave. Noise amplitude grows with height, so the upper body breaks
-  // into islands that rise with the scroll and fade: detached fragments live ~150-300 ms.
+  // r15: plus a fast hook wiggle. Displacement keeps a tongue's width (subtracting noise thins it to slivers).
+  float xw=x+bend+(w1-.5)*.55*(.12+y)+sin(y*8.-t*4.3+x*1.7+s)*.07*y;
+  // r15 SHAPE: the card is the union of 2-4 curling sub-tongues standing on one shared hot root mass.
+  // The clefts between them run down to ~35 % of the height, each tongue has its own height, curl and lick,
+  // and the flanks narrow to pointed tips. F = normalised distance into the nearest tongue (1 = its spine);
+  // yr = height relative to that tongue's tip.
+  float nT=sheet ? 4. : 3.;
+  float dom=floor(fract(seed*4.73)*nT);
+  float F=-9., yr=1.;
+  for(int i=0;i<4;i++) {
+    float fi=float(i);
+    if(fi>=nT) break;
+    float h=fract(seed*(7.13+fi*3.71)+fi*.37);
+    float ht=(fi==dom ? .97 : .48+.36*h)*(.88+.12*sin(t*(2.1+1.3*h)+fi*2.3));
+    float off=((fi+.5)/nT*2.-1.)*(.50+.12*sh)+(h-.5)*.16;
+    // Roots converge into the shared mass; the curl wave travels up the tongue and grows with height.
+    float cx=off*(.32+.68*smoothstep(.05,.55,y))+sin(y*(5.+3.*h)-t*(2.0+.8*h)+fi*1.9)*.16*y;
+    float q=min(y/ht,1.);
+    float wi=(.42-.07*sh)*(1.-.16*h)*pow(1.-q,.6)*(1.-.3*q)+.0001;
+    float fi2=1.-abs(xw-cx)/wi;
+    if(fi2>F) { F=fi2; yr=y/ht; }
+  }
+  // Shared root mass: wide and hot at the fuel, narrowing to nothing by ~1/3 of the height.
+  float rootH=.34-.04*sh;
+  float rm=1.-abs(xw)/((.70+.06*sh)*pow(max(0.,1.-y/rootH),.7)+.0001);
+  float hk=max(.35-abs(F-rm),0.);
+  F=max(F,rm)+hk*hk*.7; // smooth union: a fillet where a tongue leaves the mass, not a seam
+  // Outside the reach of the erosion noise nothing can burn: skip the remaining work (perf).
+  if(F<-.45) return vec4(0.);
+  // Moderate rag sized for the GAME camera: big rising lobes + one ridged medium octave for notches.
   float k=clamp(vFrame.y*.40,.85,1.35);
   float n1=pNoise(vec2(xw*1.9*k+s*3.,y*2.3*k-t*2.5));
   float n2=pNoise(vec2(xw*4.3*k-s,y*4.4*k-t*3.9));
   float ridge=1.-abs(n2*2.-1.);
-  float sh=sheet ? 1. : 0.; // body sheets break up harder (they read as panels on the torso)
-  float F=(1.-d)*(1.-.22*y)+(n1-.5)*mix(.28+.12*sh,.95+.15*sh,y)+(ridge-.55)*mix(.18,.46,y)-.10*y;
-  // Fork: 2-3 sub-tongues (body sheets 3-4) open from mid body; valleys cut wide, moving gaps.
-  float count=sheet ? 3.0+fract(seed*5.7)*1.2 : 1.7+fract(seed*3.9)*1.1;
-  float split=.5+.5*cos((xw*count+fract(seed*13.)*2.)*3.14159+vProc.y);
-  F-=(1.-split)*smoothstep(.18,.55,y)*.78;
+  F+=(n1-.5)*mix(.22,.38,y)+(ridge-.55)*mix(.14,.30,y)-.04*y;
   // Burn-away dies back toward the roots: tips go first, ragged by the same noise.
   F-=burn*(.25+.50*n1+1.1*y);
-  // Eroded away: most of each card. Skip the hole/streak noises there (perf: 2 of 6 noises).
+  // Eroded away: most of each card. Skip the hole/streak noises there (perf).
   if(F<=0.) return vec4(0.);
-  // Perforation: transparent holes (several px at 1x) open and rise through the mid body.
-  float gap=pNoise(vec2(xw*2.4*k+s*.7,y*2.9*k-t*2.7))+(n2-.5)*.22;
-  float holeZone=smoothstep(.10,.30,y)*(1.-smoothstep(.80,.95,y));
-  float hole=smoothstep(.62-.05*sh,.62-.05*sh+max(px*.6,.02),gap)*holeZone;
-  // Temperature = distance into the body + heat that pools at the base; short vertical hot streaks.
+  // Tips DISSOLVE over the top half of every tongue: full-width cuts (a fast rising noise blended with the
+  // tongue field) split the tip into pointed islands that rise and fade - detached fragments, not slivers.
+  float D=smoothstep(.50,1.,yr);
+  float cut=.18+.62*D;
+  float kv=1.;
+  if(D>0.) kv=pNoise(vec2(xw*3.0*k+s*1.3,y*4.0*k-t*4.6))-cut+(F-.35)*.9;
+  float keep=smoothstep(0.,max(px*1.5,.03),kv);
+  // Perforation: enclosed, crisp, fully transparent holes, vertically elongated, kept off the outline
+  // (threshold shifted, not masked, so their edges stay organic); rims cool to red.
+  float gap=pNoise(vec2(xw*5.0*k+s*.7,y*3.4*k-t*2.7))+(n2-.5)*.20;
+  float holeZone=smoothstep(.16,.34,y)*(1.-smoothstep(.86,1.,yr));
+  float thr=.60-.04*sh;
+  float gv=gap-(1.-holeZone)*.6-(1.-smoothstep(.22,.45,F))*.6;
+  float hole=smoothstep(thr,thr+max(px*.6,.015),gv);
+  // Temperature = distance into the tongue + heat pooled LOW at the base (cubic), carried up by short vertical
+  // streaks, cooler toward the card sides: the white-hot zone stays a small low core, the bodies orange.
   float streak=pNoise(vec2(xw*4.6+s,y*1.5-t*2.9));
   float yb=1.-y;
-  // Heat pools low but is carried by streaks (no round 'bulb' core at the root).
   // Small limb/hip tongues (< ~1 m) run cooler: a yellow root on a 15 px tongue reads as a dot.
   float small=1.-smoothstep(.35,1.1,vFrame.y);
-  float T=F*.80+.08-small*.10+yb*yb*.22*(.2+1.6*streak)-.30*y+(streak-.5)*.60*yb+(ridge-.5)*.16-smoothstep(.50,.62,gap)*holeZone*.35;
+  float T=min(F,1.)*.64+.06-abs(xw)*.14-small*.10+yb*yb*yb*.42*(.2+1.6*streak)-.30*y-.22*D+(streak-.5)*.55*yb+(ridge-.5)*.14
+    -smoothstep(thr-.06,thr,gv)*.30-(1.-smoothstep(0.,.15,kv))*D*.35;
   T=clamp(T,0.,1.);
   vec3 c=fireRamp(T,hdr);
-  // Alpha follows temperature: hot = dense, red = thin, tips fade as they tear off.
-  // Crisp silhouette (pixel AA) with a thin translucent red rim, dense from orange inward.
-  float alpha=smoothstep(0.,max(px*.8,.015),F)*mix(.60,1.,smoothstep(.10,.32,T));
+  // Crisp 1-px silhouette, dense to the edge so each tongue reads as one solid shape (no soft translucent rim);
+  // only the coolest dark-red wisps and the dissolving tips/fragments fade out.
+  float alpha=smoothstep(0.,max(px*.8,.012),F)*mix(.90,1.,smoothstep(.08,.30,T))*smoothstep(.02,.14,T);
   float rootA=smoothstep(0.,.06+.16*ridge+.10*small,y);
-  alpha*=(1.-hole)*rootA*(1.-(sheet ? .55 : .40)*smoothstep(.70,1.,y));
-  // Cool parts occlude less than they emit: overlapping tongues brighten instead of stacking panels.
-  pOcc=mix(.62,1.,smoothstep(.16,.70,T));
+  alpha*=keep*(1.-hole)*rootA*(1.-.90*smoothstep(.70,1.05,yr));
+  // r15: tongues occlude what is behind them (r13/r14's low-occlusion cool parts summed overlaps into a flat
+  // light-amber sheet and made the bodies look see-through); only the thin red rim stays slightly additive.
+  pOcc=mix(.93,1.,smoothstep(.10,.40,T));
   pHot=smoothstep(.85,1.,T);
   return vec4(c,alpha);
 }
@@ -252,7 +282,12 @@ void main() {
   color=mix(painted,color,procF);
   // Rooted roof flames emerge from a dark brown/red combustion bed in the thatch (thinner on proc tongues).
   float root=min(1.,vExtra.y)*(1.-smoothstep(.04,mix(.18,.10,procF),vUv.y));
-  color=mix(color,vec3(.035,.006,.001)+color*vec3(.15,.025,.006),root);
+  if(root>0.) {
+    // r15: char/ember texture where proc flames meet their fuel: dark char broken by small incandescent specks.
+    vec3 charC=vec3(.035,.006,.001)+color*vec3(.15,.025,.006);
+    float ek=fuelNoise(vUv*vec2(17.,11.)+vec2(fract(vFrame.w)*31.,-uTime*.35));
+    color=mix(color,mix(charC,vec3(1.3,.32,.02),smoothstep(.60,.74,ek)*procF),root);
+  }
   alpha*=mix(1.,smoothstep(.025,.075,vUv.y),min(1.,vExtra.y));
   if(vExtra.y>1.5) {
     // Broad carbon with irregular incandescent pockets, no ring/cell outlines.
@@ -353,21 +388,42 @@ export class FirePool {
     // Pushed .24 m toward the camera: the soft-depth fade ate a burst sitting on the chest surface (fireball +0).
     this.emit({clip:'ignite',pos:[pos[0],pos[1],pos[2]+.24],size:[1.15*k,1.15*k],life:.11,follow,seed:s(0),mirror:dir,
       core:1.1,erosion:.6,fadeStart:.45,grow:.45});
+    // r15 SPREAD: each part catches after a delay set by its screen-plane distance from the contact point
+    // (chest ~+30 ms, hips/arms ~+60-110, far limbs ~+150 ms), grows in from a short lick (growIn) and the
+    // first limbs flash a small catch burst as they light, so the burn visibly runs out from the hit
+    // across the torso and limbs instead of appearing at the waist. Every part uses the same eroded
+    // sub-tongue shape (procFire), not a smooth strip.
+    // The contact point can sit ~.5 m off the chest (in front/beside the body): the spread starts on the body, at the
+    // chest pulled at most .2 m toward the contact (screen plane).
+    const P0=new THREE.Vector3(...pos), c0=chest.at, off=Math.hypot(P0.x-c0.x,P0.y-c0.y), pull=Math.min(1,.2*k/Math.max(1e-4,off));
+    const O={x:c0.x+(P0.x-c0.x)*pull,y:c0.y+(P0.y-c0.y)*pull};
+    const catchAt=at=>Math.min(.15,.025+Math.hypot(at.x-O.x,at.y-O.y)*.19/Math.max(.6,k));
+    let flashes=0;
+    const flash=(at,f,delay)=>{ if(flashes++>=4) return;
+      this.emit({clip:'ignite',pos:[at.x,at.y,at.z+.22],size:[.50*k,.50*k],life:.075,delay,follow:f,seed:s(20+flashes),mirror:dir,
+        core:.9,erosion:.7,fadeStart:.35,grow:.35}); };
     // Torso: a sheet on the chest front and a taller one behind the body whose tongues show
-    // at the silhouette (depth from the bone, not the contact point which sits in front).
+    // at the silhouette (depth from the bone, not the contact point which sits in front). r15: the front sheet
+    // and hip tongues sit further forward (.44/.38 m): on heavy bodies the belly depth-tested them away.
     const c=chest.at;
-    const burn=(clip,o)=>{const it=this.emit({clip,fallShrink:true,core:.8,radiance:1.25,erosion:.34,fadeStart:.80,growY:.12,tint:'#ffc4a0',...o}); if(it) it.tilt=tilt; parts.push(it);};
-    burn('burn',{pos:[c.x,c.y+.22*k,c.z+.30],size:[.70*k,1.00*k],life:.56,delay:.03,fadeIn:.05,follow,seed:s(1),mirror:dir,core:.9});
+    const burn=(clip,o)=>{const it=this.emit({clip,fallShrink:true,core:.8,radiance:1.25,erosion:.34,fadeStart:.80,growY:.12,growIn:.07,tint:'#ffc4a0',...o}); if(it) it.tilt=tilt; parts.push(it);};
+    const dc=catchAt(c);
+    burn('burn',{pos:[c.x,c.y+.20*k,c.z+.44],size:[.82*k,1.00*k],life:.56,delay:dc,fadeIn:.04,follow,seed:s(1),mirror:dir,core:.9});
+    // r15: a small cluster on the chest front itself (the wide front sheet is dragged aside by knockback travel).
+    burn('blaze',{pos:[c.x+dir*.04*k,c.y+.02*k,c.z+.48],size:[.40*k,.58*k],life:.50,delay:dc+.02,follow,seed:s(30),mirror:-dir,core:.8});
     // r13: the back sheet is shorter and wider (more, smaller tongues), no single dominant ribbon.
-    burn('burn',{pos:[c.x-dir*.06*k,c.y+.24*k,c.z-.22],size:[.98*k,1.10*k],life:.60,delay:.04,fadeIn:.05,follow,seed:s(2),mirror:-dir,core:.5});
+    burn('burn',{pos:[c.x-dir*.06*k,c.y+.26*k,c.z-.22],size:[1.08*k,1.10*k],life:.60,delay:dc+.012,fadeIn:.04,follow,seed:s(2),mirror:-dir,core:.5});
     const hips=tracker('hips');
     const h=hips ? hips.at : new THREE.Vector3(c.x,c.y-.12*k,c.z);
-    for(const [dx,w,hh,dl] of [[-.11,.34,.60,.035],[.12,.30,.52,.05]])
-      burn('blaze',{pos:[h.x+dx*k,h.y+hh*.30*k,h.z+.28],size:[w*k,hh*k],life:.46,delay:dl,follow:hips?.follow||follow,seed:s(parts.length+3),mirror:dx<0?1:-1});
-    // Limbs: arms and the near thigh catch a beat later with small tongues.
-    for(const [name,w,hh,delay] of [['forearm_R',.30,.56,.05],['upperarm_L',.30,.56,.065],['forearm_L',.26,.48,.08],['thigh_R',.30,.48,.09]]) {
-      const b=tracker(name); if(!b) continue;
-      burn('blaze',{pos:[b.at.x,b.at.y+hh*.30*k,b.at.z+.16],size:[w*k,hh*k],life:.44,delay,follow:b.follow,seed:s(parts.length+4),erosion:.5});
+    const dh=catchAt(h);
+    for(const [dx,w,hh,dl] of [[-.11,.34,.56,0],[.12,.30,.48,.015]])
+      burn('blaze',{pos:[h.x+dx*k,h.y+hh*.30*k,h.z+.38],size:[w*k,hh*k],life:.46,delay:dh+dl,follow:hips?.follow||follow,seed:s(parts.length+3),mirror:dx<0?1:-1});
+    // Limbs: shoulders, arms and thighs catch in order of distance from the contact.
+    const limbs=[['upperarm_R',.30,.54],['upperarm_L',.30,.54],['forearm_R',.28,.50],['forearm_L',.26,.46],['thigh_R',.30,.48],['thigh_L',.28,.44]]
+      .map(([name,w,hh])=>{const b=tracker(name); return b && {b,w,hh,d:catchAt(b.at)};}).filter(Boolean).sort((p,q)=>p.d-q.d);
+    for(const {b,w,hh,d} of limbs) {
+      flash(b.at,b.follow,d-.01);
+      burn('blaze',{pos:[b.at.x,b.at.y+hh*.30*k,b.at.z+.16],size:[w*k,hh*k],life:.44,delay:d,follow:b.follow,seed:s(parts.length+4),erosion:.5});
     }
     const residue=this.emit({clip:'embers',pos:[pos[0],pos[1]-.20*scale,pos[2]+.04],
       size:[.80*scale,.85*scale],life:.43,delay:.24,fadeIn:.08,follow,core:.35,alpha:.72,grow:-.30});
@@ -378,7 +434,7 @@ export class FirePool {
 
   emit({ clip = 'flame', pos = [0,0,0], size = [1,1], life = .4, loop = false, phase = 0,
     rot = 0, tint = '#ffffff', alpha = 1, core = .65, erosion = .15, vel = [0,0,0], grow = 0, soft = 0, floor = 0, delay = 0, spin = 0, growY = grow,
-    additive = false, rooted = false, spread = true, emberBed = false, fadeIn = 0, fadeStart = .65, radiance = 0, mirror = 1, skew = 0, follow = null, surface = null, rootNormal = null, seed = null, fallShrink = false, keepTint = false } = {}) {
+    additive = false, rooted = false, spread = true, emberBed = false, fadeIn = 0, fadeStart = .65, radiance = 0, mirror = 1, skew = 0, follow = null, surface = null, rootNormal = null, seed = null, fallShrink = false, keepTint = false, growIn = 0 } = {}) {
     if (!(clip in FIRE_CLIPS)) throw new Error(`Unknown fire clip: ${clip}`);
     if (this.items.length >= this.capacity) return null;
     if (loop && clip==='smoke') {
@@ -389,7 +445,7 @@ export class FirePool {
     const c = new THREE.Color(tint);
     if(loop && clip==='smoke' && !keepTint) c.lerp(new THREE.Color('#ffffff'),.82);
     const o={ row: FIRE_CLIPS[clip], pos:[...pos], size:[...size], life:Math.max(.001,life), loop, phase:((phase%1)+1)%1, rot,
-      tint:[c.r,c.g,c.b], alpha, core, erosion, vel:[...vel], grow, growY, spin, soft, floor, additive, rooted, emberBed, fadeIn, fadeStart, radiance, mirror, follow, surface, rootNormal, origin:follow ? [...pos] : null, fallShrink, seed:(((seed ?? (this._seed=(this._seed||0)+1)*.754877)%1)+1)%1, skew:Math.max(-.4,Math.min(.4,skew)), age:-delay };
+      tint:[c.r,c.g,c.b], alpha, core, erosion, vel:[...vel], grow, growY, spin, soft, floor, additive, rooted, emberBed, fadeIn, fadeStart, radiance, mirror, follow, surface, rootNormal, origin:follow ? [...pos] : null, fallShrink, growIn, seed:(((seed ?? (this._seed=(this._seed||0)+1)*.754877)%1)+1)%1, skew:Math.max(-.4,Math.min(.4,skew)), age:-delay };
     this.items.push(o);
     this.update(0); return o;
   }
@@ -418,6 +474,8 @@ export class FirePool {
           lean=-dead*.62+(o.drag||0);
         }
       }
+      // r15: a catching flame licks up from its root over growIn seconds (the spread reads as growth).
+      if(o.growIn>0) hk*=Math.min(1,.35+.65*o.age/o.growIn);
       const growth=1+o.grow*t, fullH=o.size[1]*(1+o.growY*t), h=fullH*hk;
       // Pivot on the root: the card centre sits half its (shrunk) height from the root along its lean.
       A.iPosition.setXYZW(n,o.pos[0]+o.vel[0]*o.age-Math.sin(lean)*h*.5,o.pos[1]+o.vel[1]*o.age-fullH*.5+Math.cos(lean)*h*.5,o.pos[2]+o.vel[2]*o.age,o.rot+o.spin*o.age+lean);

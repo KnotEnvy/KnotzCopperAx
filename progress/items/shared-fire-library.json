@@ -3,12 +3,13 @@
   "title": "Shared authored fire library",
   "wave": "C2",
   "status": "critic",
-  "iter": 14,
-  "score": 7,
+  "iter": 15,
+  "score": 7.33,
   "verdict": "FAIL",
-  "gap": "flames still smooth tapered panels at game scale; flat pale-peach value, no hot base/transparent tips; camp = fence of equal tongues; ignition core",
-  "note": "r14: AgX-aware value ladder (root cause of pale peach), alpha/occlusion by temperature, game-scale erosion/forks/fragments, compact camp under the pot, unequal roof tongues, ignition owns +0; perf flat (S1 combat 8.52=8.52, S5 cast 10.73=10.73), 0 new programs",
+  "gap": "value fixed; shape still smooth tapered lobes at 1x (no holes/clefts survive, tips not transparent); camp small/occluded with side islands; ignition not spreading",
+  "note": "r15: sub-tongue union w/ deep clefts, enclosed holes, dissolving tips; camp wrapped round pot on coals; spiked ignition + distance-ordered spread; perf flat (S5 cast 1.004, S1 .997); contract 26/26",
   "shots": [
+    "progress/shots/shared-fire-library/r15/camp-flames-1x.png",
     "progress/shots/shared-fire-library/r14/r13-vs-r14-camp-1x.png",
     "progress/shots/shared-fire-library/r13/r12-vs-r13-roof-2x.png",
     "progress/shots/shared-fire-library/r12/roof/roof-game.png",
@@ -162,8 +163,16 @@
       "verdict": "FAIL",
       "gap": "flames still smooth tapered panels at game scale; flat pale-peach value, no hot base/transparent tips; camp = fence of equal tongues; ignition core",
       "shot": "progress/shots/shared-fire-library/r13/r12-vs-r13-roof-2x.png"
+    },
+    {
+      "t": "2026-10-25T17:54:49.503Z",
+      "iter": 14,
+      "score": 7.33,
+      "verdict": "FAIL",
+      "gap": "value fixed; shape still smooth tapered lobes at 1x (no holes/clefts survive, tips not transparent); camp small/occluded with side islands; ignition not spreading",
+      "shot": "progress/shots/shared-fire-library/r14/r13-vs-r14-camp-1x.png"
     }
   ],
   "created": "2026-10-23T03:32:36.466Z",
-  "updated": "2026-10-25T17:31:18.203Z"
+  "updated": "2026-10-25T19:00:40.396Z"
 }

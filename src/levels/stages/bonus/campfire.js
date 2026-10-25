@@ -15,15 +15,15 @@ export function buildCampfire({ group, quality = {}, at }) {
   // Shared authored atlas: one broad hot bed and overlapping asymmetric combustion layers.
   const pool = new FirePool({ capacity: 16, fade: kFade, name: 'camp_authored_fire' });
   pool.clear();
-  // r14: ONE compact fire under the pot (r13 was a fence of 7 spears taller than the tripod). Back-to-front
-  // (one draw, emission order = blend order): a broad tongue behind the pot cresting a little above its rim,
-  // two licking its sides, two short shoulder licks and a low front tongue on the pot belly. Varied heights and
-  // overlapping widths merge into one mass; procFire carries its own value ladder (no tint), hottest at the coals.
-  const L = [[0,-.24,2.45,1.00,.0,.94],[-.31,-.06,1.95,.88,.33,.95],[.32,-.03,1.80,.86,.67,.95],
-    [-.56,.04,1.05,.62,.12,.90],[.54,.07,1.15,.62,.85,.90],[-.06,.20,1.10,.92,.52,.92]];
-  for (const [x, z, h, w, phase, a] of L) {
-    pool.emit({ clip: 'blaze', pos: [x,h*.5+.16,z], size: [w,h], life: 1,
-      loop: true, phase, seed: (phase*3.7+.13)%1, mirror: phase>.5?-1:1, core: .55, alpha: a, soft: .10 });
+  // r15: ONE connected fire whose roots sit ON the coals and that reads around the pot: four cards (fewer overlaps, so
+  // stacked tongues don't sum into a flat amber sheet), each split by procFire into 2-4 curling sub-tongues. A broad card
+  // behind the pot crests above its rim, two side cards lick up both flanks to about the rim, and a low wide card stands
+  // in front of the pot base on the front coals. [x, z, height, width, phase, alpha, root y]; roots are charred (rooted).
+  const L = [[0,-.26,2.25,1.50,.0,.94,.14],[-.42,.02,2.00,1.00,.33,.95,.10],[.44,.04,1.90,.98,.67,.95,.10],
+    [-.02,.36,1.20,1.25,.52,.93,.02]];
+  for (const [x, z, h, w, phase, a, b] of L) {
+    pool.emit({ clip: 'blaze', pos: [x,h*.5+b,z], size: [w,h], life: 1, rooted: true,
+      loop: true, phase, seed: (phase*3.7+.13)%1, mirror: phase>.5?-1:1, core: .85, alpha: a, soft: .06 });
   }
   pool.emit({ clip: 'smoke', pos: [0,2.65,-.12], size: [2.1,3.0], life: 2.3,
     loop: true, core: 0, alpha: .68, spin: -.13 });
@@ -78,7 +78,7 @@ export function buildCampfire({ group, quality = {}, at }) {
       const surge = .92 + .12*Math.sin(now*6.7) + .06*Math.sin(now*13.1);
       for (let i=0;i<L.length;i++) {
         const o=pool.items[i], height=L[i][2]*(surge+.10*Math.sin(now*8+i*2));
-        o.size[1]=height; o.pos[1]=height*.5+.16;
+        o.size[1]=height; o.pos[1]=height*.5+L[i][6];
         o.pos[0]=L[i][0]+.07*Math.sin(now*5+i*2);
       }
       const plume=pool.items[L.length];

@@ -1,0 +1,33 @@
+{
+  "seat": "astra",
+  "item": "hero-weapons",
+  "round": 11,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7.5,
+    "lighting_render": 7.5,
+    "readability": 8,
+    "juice_feel": 7.5,
+    "fidelity_to_brief": 8,
+    "innovation": 7
+  },
+  "avg": 7.58,
+  "blind_tiles": {
+    "A": {
+      "score": 8.5
+    },
+    "B": {
+      "score": 6.5
+    },
+    "C": {
+      "score": 9
+    }
+  },
+  "blind_result": "Ours is B, below A (Smite 2) and C (SoR4).",
+  "largest_gap": "Dusk's trail still resolves into an angular violet ribbon at the key moment: f15 a pointed fold beside the blade, f16 a bent loop toward the ground. Smooth the sampled tip trajectory and taper opacity/width continuously; frames 15-18 should read as a soft continuous streak at 1600x900.",
+  "secondary_notes": [
+    "Credited: orange copper against a darker opposite bit, restrained dark runes; Grudgebrand dark steel face through follow-through.",
+    "Copper Ax hotspot + halo too luminous f32-37 - reduce bloom, keep the gradient.",
+    "Dusk highlight smooth lavender, reads as coated plastic."
+  ]
+}

@@ -2,13 +2,14 @@
   "id": "magic-vfx",
   "title": "Magic spells + VFX",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 18,
   "score": 7.08,
   "verdict": "FAIL",
   "gap": "L2 columns render maroon-brown (wood posts) unlike L1/L3 blue stone; straight slits not cracks; L4 fist = stacked boulders + zigzag glyph; boss columns hidden",
-  "note": "Opus 5.5 takeover: L2 stone colour, crack networks, hand-read fist, boss cluster",
+  "note": "Opus 5.5: L2 = same slate stone (spill removed, magma tail gated; face table 0/12 -> 12/12 blue>=red), diagonal glowing joints + spalls + baked forking crack networks (no slits), carved clenched fist (knuckle row, finger gaps, thumb across, narrow wrist; reads unlit), boss showcase cluster (occ 0). Pair 7.06->6.96 ms; A/B 0 new programs, casts <=1.013.",
   "shots": [
+    "progress/shots/magic-vfx/c2r18/stage1-1p/hold.png",
     "progress/shots/magic-vfx/c2r17/stage1-1p/hold.png",
     "progress/shots/magic-vfx/c2r16/stage1-1p/hold.png",
     "progress/shots/magic-vfx/c2r15/stage1-1p/hold.png",
@@ -47,8 +48,7 @@
     "progress/shots/magic-vfx/r4/gor_cut/frame_0002.png",
     "progress/shots/magic-vfx-critic1/seraphine_t6/frame_0040.png",
     "progress/shots/magic-vfx/r2/all.png",
-    "progress/shots/magic-vfx/review3.png",
-    "progress/shots/magic-vfx/hits1/sheet_a.png"
+    "progress/shots/magic-vfx/review3.png"
   ],
   "clips": [
     "progress/shots/magic-vfx/c2r16/stage1-1p/clip.mp4",
@@ -179,5 +179,5 @@
     }
   ],
   "created": "2026-09-24T12:09:13.068Z",
-  "updated": "2026-10-25T17:11:14.503Z"
+  "updated": "2026-10-25T19:05:54.992Z"
 }

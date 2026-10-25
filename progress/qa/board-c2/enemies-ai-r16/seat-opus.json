@@ -1,0 +1,33 @@
+{
+  "seat": "opus",
+  "item": "enemies-ai",
+  "round": 16,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7,
+    "lighting_render": 7,
+    "readability": 6,
+    "juice_feel": 6,
+    "fidelity_to_brief": 7,
+    "innovation": 6
+  },
+  "avg": 6.5,
+  "blind_tiles": {
+    "A": {
+      "score": 9
+    },
+    "B": {
+      "score": 8.5
+    },
+    "C": {
+      "score": 6
+    }
+  },
+  "blind_result": "Ours (C) below A (SoR4) and B (DDG)",
+  "largest_gap": "Sustained 2P flanking still fails and stage 2 regressed: one2o 45.2% (s2 12345, n=42), 34.8% (s2 7), 46.9% (s1 7), 45.5%/35.3% skeleton vs r15 18.9% on S2; in s2 12345 the 5-7 s engagement bins are 25/36 one-sided - the bracket collapses the longer a fight runs; c_s2_2p f126 both heroes facing left with every foe on their left. Fixed = every 2P probe one2o <= 25% with n2o >= 20, no engagement bin >= 5 s above 40%, atkSides minorShare >= .40 per hero.",
+  "secondary_notes": [
+    "First-attack tail mostly fixed (p90 <= 4.1 s in 5/6 2P probes; 1P 1.77 s); s2 seed 7 skeleton waited 7.48 s; a never-attacked marauder in s1 seed 7 (1.78 s control, minor).",
+    "Reactions unreadable at game camera: non-hit foes stand in near-identical upright poses, no flinch/brace when an ally is launched.",
+    "Pinned veto holds 18/18, 19/19; 1P flanking 0%; skeleton wave still two duels; anyFoeClipped 5.28%."
+  ]
+}

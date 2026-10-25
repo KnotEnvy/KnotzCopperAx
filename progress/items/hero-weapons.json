@@ -4,9 +4,9 @@
   "wave": "C2",
   "status": "critic",
   "iter": 11,
-  "score": 7.25,
+  "score": 7.5,
   "verdict": "FAIL",
-  "gap": "Copper Ax pale salmon panels + perimeter rim, runes loudest; Dusk trail hard violet card through body; Grudgebrand follow-through flat pale; Dusk select milky",
+  "gap": "r16 target met (7.5); open: ax hotspot bloom, Dusk no metal range + trail hook at contact, Grudgebrand flat-angle blowout",
   "note": "Copper Ax cause isolated (axe streak wash + .75 body ceiling + albedo ridge rim) and fixed: own axe shader branch + ONE release; strip p90 .664, dark third 66 %, salmon 14.6 %->0; Dusk trail core-line profile; Grudgebrand bevel constant gated; Dusk dark side + select matched; perf neutral, 0 new programs",
   "shots": [
     "progress/shots/hero-weapons/c2r11/evidence/ax-strip-12-unflashed-1x-2x.png",
@@ -123,9 +123,17 @@
       "verdict": "FAIL",
       "gap": "Copper Ax pale salmon panels + perimeter rim, runes loudest; Dusk trail hard violet card through body; Grudgebrand follow-through flat pale; Dusk select milky",
       "shot": "progress/shots/hero-weapons/c2r10/evidence/seraphine-trails-r9-vs-r10.png"
+    },
+    {
+      "t": "2026-10-25T19:04:11.452Z",
+      "iter": 11,
+      "score": 7.5,
+      "verdict": "FAIL",
+      "gap": "r16 target met (7.5); open: ax hotspot bloom, Dusk no metal range + trail hook at contact, Grudgebrand flat-angle blowout",
+      "shot": "progress/shots/hero-weapons/c2r11/evidence/ax-strip-12-unflashed-1x-2x.png"
     }
   ],
   "created": "2026-10-23T03:32:50.490Z",
   "owner": "Heroes & Animation",
-  "updated": "2026-10-25T18:31:05.001Z"
+  "updated": "2026-10-25T19:04:11.452Z"
 }

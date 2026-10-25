@@ -1,0 +1,33 @@
+{
+  "seat": "muse",
+  "item": "hero-weapons",
+  "round": 11,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7,
+    "lighting_render": 7,
+    "readability": 8,
+    "juice_feel": 8,
+    "fidelity_to_brief": 8,
+    "innovation": 7
+  },
+  "avg": 7.5,
+  "blind_tiles": {
+    "A": {
+      "score": 9
+    },
+    "B": {
+      "score": 7
+    },
+    "C": {
+      "score": 9
+    }
+  },
+  "blind_result": "ours (B) below both refs",
+  "largest_gap": "Dusk has zero light-to-dark metal range at the game camera: value_range L three-value 0/60, 0% bright (p90 .459); f21-28 a uniform matte-lavender face with a thin white edge line, unlike Dawn (44/60) and the Copper Ax (37/60). Fixed = angle-driven bright violet-steel flash plus a dark side across a swing.",
+  "secondary_notes": [
+    "Grudgebrand blows out to a uniform bright-silver card at flat-to-camera angles (f22 flat .92).",
+    "Copper Ax hot spot blooms off the blade f32-37.",
+    "Faint soft fan when a sabre spins about its grip."
+  ]
+}

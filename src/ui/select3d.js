@@ -252,7 +252,7 @@ const SELECT_GRADE = {
   // pushed (rimMul) so each reads as a bright edge against the darkened wall pocket; Seraphine's scene-lit share (hemi / fill / spot: flat light)
   // drops and her directional key carries her, so she gets a lit side and a real shadow side.
   brann: { key: '#ffe2c8', keyMul: 0.95, amb: ['#7f93c8', 0.09], scene: [0.95, 0.98, 1.03], rimMul: 1.7 },
-  seraphine: { key: '#fff0dc', keyMul: 2.5, amb: ['#8a9ac8', 0.0], scene: [0.80, 0.76, 0.68], desat: 0.10, rough: 0.86, rimMul: 1.5 },
+  seraphine: { key: '#fff0dc', keyMul: 1.6, amb: ['#8a9ac8', 0.04], scene: [0.80, 0.76, 0.68], desat: 0.10, rough: 0.86, rimMul: 1.0 },
   gorrim: { key: '#ffe6cc', keyMul: 1.18, amb: ['#7f93c8', 0.09], rimMul: 1.8 },
 };
 function gradeSelectHero(h, id) {
@@ -501,7 +501,7 @@ export async function buildSelectSet(game, heroIds) {
     },
     confirm(idx, player) {
       const h = heroes[idx];
-      if (h && h.play) { h.play('victory', { restart: true }); }
+      if (h && h.play) { h.play(h.animator?.has?.('select_ready') ? 'select_ready' : 'victory', { restart: true }); }
       punch = 1;
       const s = spots[player]; if (s) s.S.intensity *= 1.25;
       if (game.cameraRig.shake) game.cameraRig.shake(0.25);

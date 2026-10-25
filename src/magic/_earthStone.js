@@ -100,7 +100,9 @@ export function stoneMaterial(color, glow, veins, protect, basalt = false) {
         vec3 magma = mix(vec3(.10,.001,.0001), vec3(3.4,.22,.004), smoothstep(.08,.44,heat));
         magma = mix(magma, vec3(10.,2.6,.14), smoothstep(.44,.82,heat));
         magma = mix(magma, vec3(16.,9.,3.), smoothstep(.86,.99,heat));
-        totalEmissiveRadiance = magma * heat * uStoneGain * mineral * facet;
+        // r18: interpolated low heat (vertex ramps, crack fringes) must not wash whole faces orange (board r17:
+        // L2 faces read maroon); the crust tail is cut below ~.2 so stone between cracks keeps its own colour.
+        totalEmissiveRadiance = magma * heat * uStoneGain * mineral * facet * smoothstep(.07,.24,heat);
         // Negative heat marks interior cross-sections. Cold cavity walls remain dark while intact;
         // newly exposed breaks light from within, then cool orange -> red over half a second.
         float fracture = max(0.,-vStoneHeat) * step(.0001,vStoneFall);
@@ -133,7 +135,7 @@ export function stoneMaterial(color, glow, veins, protect, basalt = false) {
     `);
 
   };
-  mat.customProgramCacheKey = () => `earth_stone_c2_r17_${protect ? 'protected' : 'solid'}_${basalt ? 'basalt' : 'rock'}`;
+  mat.customProgramCacheKey = () => `earth_stone_c2_r18_${protect ? 'protected' : 'solid'}_${basalt ? 'basalt' : 'rock'}`;
   return mat;
 }
 

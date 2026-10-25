@@ -1,4 +1,7 @@
-"""C2 r17: dark faceted basalt (chamfered edges, per-face value steps), fractured asymmetric prisms (leaning, snapped,
+"""C2 r18: columns = continuous chamfered prisms broken by tilted glowing joints, large silhouette spalls, steep
+varied crown breaks and baked jagged forking crack networks (no slits, no warm spill); the fist is carved from
+bevelled stone blocks (knuckle row, finger planes with real gaps, wrapped thumb, narrow wrist, forearm) in a baked pose.
+C2 r17: dark faceted basalt (chamfered edges, per-face value steps), fractured asymmetric prisms (leaning, snapped,
 split and chipped crowns), forked magma junctions, an articulated titan fist and cracked debris.
 C2 r16 base: continuous hexagonal basalt prisms, a connected clenched titan fist and irregular break faces.
 ONLY run via tools/blender-run.mjs. Preview/release have identical game topology.
@@ -24,7 +27,7 @@ from mathutils import Vector, Euler
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'blender'))
 from lib import pipeline, meshutil
-OUTDIR = os.path.join(ROOT, 'progress/tmp/earth-basalt-r17-build')
+OUTDIR = os.path.join(ROOT, 'progress/tmp/earth-basalt-r18-build')
 os.makedirs(OUTDIR, exist_ok=True)
 RELEASE = '--release' in sys.argv
 GEOMETRY_ONLY = '--geometry-only' in sys.argv
@@ -54,6 +57,10 @@ class Rock:
         for i in range(len(self.v)):
             if self.heat[i]<=.05: self.bounce[i]=max(self.bounce[i], gain*math.exp(-d[i]/radius))
     def finish(self):
+        # r18: drop zero-area faces (clamped coincident rows, collapsed bevel corners) - they draw nothing but break
+        # the family manifold check (an edge between coincident points is counted 4-6 times).
+        key=lambda i: tuple(round(c*1e6) for c in self.v[i])
+        self.f=[f for f in self.f if len({key(i) for i in f})==len(f)]
         me=bpy.data.meshes.new(self.name); me.from_pydata(self.v,[],self.f); me.update()
         ob=bpy.data.objects.new(self.name,me); bpy.context.collection.objects.link(ob)
         for poly in me.polygons: poly.use_smooth=False
@@ -76,231 +83,242 @@ class Rock:
         ob['earthChunkCount']=self.chunks
         return ob
 
-def zig(t, seed):
-    # Piecewise rock faults: direction changes every tenth of the shaft.
-    f=t*10; k=math.floor(f); u=f-k
-    return (math.sin(k*2.37+seed)*.17*(1-u)+math.sin((k+1)*2.37+seed)*.17*u)
-
 def sstep(a,b,x):
     u=max(0.,min(1.,(x-a)/(b-a))); return u*u*(3-2*u)
 
-# Per cluster: prism 0 is the dominant shaft. Styles: snap (offset, shrunk upper shaft on a tilted ledge), kink (upper
-# shaft leans away above its break), split (V-notched crown, two heights), chip (spalled crown corner).
+# r18 (board r17: "charred wooden posts" - long straight luminous slits parallel to the edges, similar crowns).
+# A prism is a continuous 12-point chamfered shaft broken by two TILTED joints (diagonal fracture planes). Each joint is
+# a shallow groove whose floor glows on the camera side and is interrupted; the shaft carries large asymmetric SPALLS
+# (missing wedges at a silhouette corner) and a crown cut on a steep break plane of its own angle. The magma lives in
+# the joints, a hot root seam and a baked jagged forking crack network (heat atlas, same language as L1/L3) - no
+# geometric slits and no metric warm spill (it washed the lit faces maroon).
+# Per cluster: prism 0 is the dominant shaft. Styles: snap (offset, shrunk upper shaft), kink (upper shaft leans away
+# above the top joint), split (V-notched crown), chip (spalled crown corner).
 STYLES=[['snap','kink','split','chip'],['kink','snap','chip','split'],['split','snap','kink','chip']]
-# Magma motifs: 0 fork-up (pools at a wide junction, branch runs over the edge onto the next face), 1 inverted fork
-# (two base channels merge), 2 jag (lateral jog with a pool, crosses the edge), 3 cold dying channel.
-MOTIFS=[[0,2,3,1],[1,0,2,0],[2,0,1,3]]
 CHAMFER=.11   # chamfer facet width as a fraction of a hex edge
+COLD=[3,2,1]  # one dim (cooling) prism per cluster
+COLUMN_PRISMS={}   # variant -> crack metadata per prism, consumed by heat_atlas
 
 def column(variant):
-    rng=random.Random(17120+variant*53); R=Rock('magic_basalt%d'%variant)
-    cluster=[(-.12,.09,.265,1.0),(.25,.12,.205,.83),(-.29,-.22,.19,.64),(.13,-.24,.225,.75)]
-    # The molten face must face the gameplay camera after the runtime yaw (variant*2.13 about up).
-    # Blender -Y is the camera side; glTF yaw th maps local (-sin th, -cos th) in Blender xy to the camera.
-    th=variant*2.13; cam=Vector((-math.sin(th),-math.cos(th),0))
+    rng=random.Random(18120+variant*53); R=Rock('magic_basalt%d'%variant)
+    cluster=[(-.12,.09,.265,1.0),(.25,.12,.205,.78),(-.29,-.22,.19,.57),(.13,-.24,.225,.69)]
+    th=variant*2.13; cam=Vector((-math.sin(th),-math.cos(th),0)); cam_ang=math.atan2(cam.y,cam.x)
+    meta=COLUMN_PRISMS.setdefault(variant,[])
     for prism,(cx,cy,radius,h) in enumerate(cluster):
-        h*=1+(.025*math.sin(variant*3+prism) if prism else 0)
-        style=STYLES[variant][prism]; motif=MOTIFS[variant][prism]
+        h*=1+(.03*math.sin(variant*3+prism) if prism else 0)
+        style=STYLES[variant][prism]; cold=prism==COLD[variant]; gain=.55 if cold else 1.
         phase=.12+variant*.19+prism*.16
         corners=[Vector((math.cos(phase+k*math.tau/6)*radius*rng.uniform(.90,1.10),math.sin(phase+k*math.tau/6)*radius*rng.uniform(.90,1.10),0)) for k in range(6)]
         centre=Vector((cx,cy,0))
-        # Chamfered ring: every corner splits into a before/after point; wide face k runs after_k -> before_{k+1}.
-        pts=[]
+        ring2d=[]
         for k in range(6):
             A=corners[k];B=corners[(k+1)%6];F=corners[(k-1)%6]
-            pts.append((A+(F-A)*CHAMFER, A+(B-A)*CHAMFER))
-        wide=[(pts[k][1],pts[(k+1)%6][0]) for k in range(6)]
-        facing=sorted(range(6),key=lambda k:-((wide[k][0]+wide[k][1]).normalized()).dot(cam))
-        fk=facing[0] if prism%2==0 else facing[1]     # alternate: two best camera-facing faces across the cluster
-        side=1 if (prism+variant)%2 else -1
-        fk2=(fk+side)%6                                 # adjacent wide face that receives the fork / jag
-        A,B=wide[fk]; nf=(A+B).normalized()
-        A2,B2=wide[fk2]; nf2=(A2+B2).normalized()
-        # Lean, kink above the top break, snapped upper shaft, tilted crown plane, split notch, spalled corner.
+            ring2d+= [A+(F-A)*CHAMFER, A+(B-A)*CHAMFER]       # before_k, after_k (12 points, CCW)
+        ring2d=ring2d[1:]+ring2d[:1]                          # start at after_0 (same ordering/winding as r17)
+        angs=[math.atan2(p.y,p.x) for p in ring2d]
+        def rel(j):   # signed angle of ring point j from the camera direction
+            return (angs[j]-cam_ang+math.pi)%math.tau-math.pi
         lean=Vector((rng.uniform(-.10,.10),rng.uniform(-.06,.06),0))
         if prism==0: lean.x=.085 if variant%2 else -.095
-        kink=Vector((rng.uniform(.045,.075)*rng.choice((-1,1)),rng.uniform(-.05,.05),0)) if style in ('kink','snap') else Vector((0,0,0))
-        snap=Vector((.022*(1 if lean.x<0 else -1),-.014,0)) if style=='snap' else Vector((0,0,0))
-        snap_scale=.965 if style=='snap' else 1.
-        ta=rng.uniform(0,math.tau); tilt=rng.uniform(.22,.36)*(1.2 if style=='kink' else 1.)
+        kink=Vector((rng.uniform(.05,.08)*rng.choice((-1,1)),rng.uniform(-.05,.05),0)) if style in ('kink','snap') else Vector((0,0,0))
+        snap=Vector((.024*(1 if lean.x<0 else -1),-.016,0)) if style=='snap' else Vector((0,0,0))
+        snap_scale=.955 if style=='snap' else 1.
+        # Joints: two tilted planes z = h*c + a*x + b*y (diagonal fractures, never parallel to the crown).
+        cuts=[.29+.05*math.sin(prism*2+variant), .61+.05*math.cos(prism+variant*1.7)]
+        joints=[]
+        for ji,c in enumerate(cuts):
+            room=min(c, cuts[1]-cuts[0] if ji==0 else 1-c)*h*.42/radius
+            m=min(.34,room)*rng.uniform(.65,1.)
+            ang=rng.uniform(0,math.tau); joints.append((c,math.cos(ang)*m,math.sin(ang)*m))
+        # Crown: a steep break plane of its own angle (per prism), corner jitter, an off-centre peak.
+        ta=rng.uniform(0,math.tau); tilt=rng.uniform(.12,.27)*(1.2 if style=='kink' else 1.)   # x2.6 on screen (column aspect)
+        tilt=min(tilt,(1-cuts[1])*h*.40/radius)
         sx,sy=math.cos(ta)*tilt,math.sin(ta)*tilt
+        crown=[.045*math.sin(k*2.2+prism+variant)+.02*math.cos(k*4.1+variant) for k in range(12)]
         na=ta+rng.uniform(1.0,2.1); nn=Vector((math.cos(na),math.sin(na),0))
-        chamfer_scale={'snap':.985,'kink':.95,'split':.95,'chip':.96}[style]
-        top_scale={'snap':.95,'kink':.86,'split':.90,'chip':.91}[style]
-        crown=[.030*math.sin(k*2.2+prism+variant)+.012*math.cos(k*4.1+variant) for k in range(6)]
-        chip_k=(fk+3+prism)%6; crown[chip_k]-=(.16 if style=='chip' else .07)
-        cold=motif==3
-        gain=.60 if cold else 1.0
-        t_end={0:.82,1:.80,2:.70,3:.50}[motif]+.04*math.sin(prism+variant*2)
-        t_j=.36+.05*math.cos(prism*3+variant)          # junction / merge / jog height
-        cuts=[.30+.05*math.sin(prism*2+variant), .62+.04*math.cos(prism+variant)]
-        tilts=[(rng.uniform(-.10,.10),rng.uniform(-.10,.10)) for _ in cuts]
-        peak_dir=Vector((sx,sy,0)).normalized()
+        top_scale={'snap':.93,'kink':.86,'split':.90,'chip':.90}[style]; cham_scale={'snap':.975,'kink':.95,'split':.95,'chip':.955}[style]
         def notch(lx,ly):
             if style!='split': return 0.
-            return -.13*max(0.,1.-abs(lx*nn.x+ly*nn.y)/.15)
-        def gfac(k,t):
-            # Spalled corner: the crown corner's two chamfer points move inward above t=.78.
-            if k==chip_k and t>.78: return 1.-(.30 if style=='chip' else .12)*min(1.,(t-.78)/.22)
-            return 1.
-        def rs(t):
-            if t==.955: return chamfer_scale
-            if t==1.: return top_scale
-            return 1.+.04*math.sin(t*4.2+phase)
-        def taper(t,end,w=.16): return max(0.,min(1.,(end-t)/w))
-        def um_of(t): return .44+.16*zig(t,prism*5+variant)+.05*math.sin(t*9+prism)
-        # ---- channel programme per motif: main + extra on face fk, one channel on face fk2 ----
-        def chan_main(t):
-            um=um_of(t); tp=taper(t,t_end)
-            wm=max(.006,(.125-.060*t)*tp); pool=0.; hotb=0.
-            if motif==0:
-                pool=math.exp(-((t-t_j)/.045)**2); wm*=1+.45*pool; hotb=.14*pool
-            if motif==2:
-                jog=sstep(.40,.47,t); um+=side*.26*jog
-                pool=math.exp(-((t-.435)/.04)**2); wm*=1+.55*pool; hotb=.12*pool
-            if motif==3: wm=max(.006,.095*tp)
-            dm=min(.085,(.040+.55*wm))*tp if tp>0 else 0.
-            return um,wm,dm,hotb
-        t_x=None   # height where the fork leaves face fk over the edge
-        def chan_extra(t):
-            # Returns (centre u, half width, depth, kind) of the extra channel on face fk or None (closed).
-            um,wm,dm,_=chan_main(t)
-            if motif==0:
-                o=max(0.,min(1.,(t-t_j)/.07)); run=max(0.,t-t_j)
-                wb=max(.006,.095*o*taper(t,t_end-.02,.14))
-                b=um+side*(wm+.085+run*1.15)
-                hi=.95 if side>0 else .05
-                over=max(0.,(b+wb)-hi) if side>0 else max(0.,(hi-(b-wb)))
-                if over>0: b=(hi-wb) if side>0 else (hi+wb); wb=max(.006,wb*max(0.,1-over/.05))
-                return b,wb,(.036+.55*wb)*o if wb>.0061 else 0.,2
-            if motif==1:
-                k=max(0.,1.-t/t_j); w2=max(.006,.080*k**.6*(1 if k>0 else 0))
-                b=um-side*(.30*k+wm+.03)
-                return b,w2,(.036+.55*w2) if w2>.0061 else 0.,2
-            return None
-        if motif==0:
-            for i in range(400):
-                tt=i/400
-                e=chan_extra(tt)
-                if tt>t_j and e[1]<=.0061: t_x=tt; break
-            if t_x is None: t_x=t_end-.1
-        def chan_face2(t):
-            # Channel on the adjacent face fk2: starts at the shared edge.
-            edge=.05 if side>0 else .95; inward=1 if side>0 else -1
-            if motif==0:
-                if t<t_x: return None
-                o=max(0.,min(1.,(t-t_x)/.05)); run=t-t_x
-                w=max(.006,.080*o*taper(t,t_end-.03,.14)); u=edge+inward*(.03+run*.60)
-                return u,w,(.034+.5*w)*o if w>.0061 else 0.,2
-            if motif==2:
-                if t<.42: return None
-                o=max(0.,min(1.,(t-.42)/.05)); run=t-.42
-                w=max(.006,.075*o*taper(t,t_end-.05,.12)); u=edge+inward*(.04+run*.45)
-                return u,w,(.034+.5*w)*o if w>.0061 else 0.,2
-            if motif==1:
-                if t>.40: return None
-                w=max(.006,.030*taper(t,.40,.10)); u=edge+inward*.10
-                return u,w,.025 if w>.0061 else 0.,2
-            return None
-        def face_items(k,t):
-            # Fixed structure per face (never sorted): face fk = main 4 + extra 4, face fk2 = 4.
-            tp=taper(t,t_end)
-            def four(c,w,d,kind,hot):
-                return [(c-w-.07,0.,0,1.,0.),(c-w,d,kind,0.,hot),(c+w,d,kind,0.,hot),(c+w+.07,0.,0,1.,0.)]
-            items=[]
-            if k==fk:
-                um,wm,dm,hotb=chan_main(t)
-                hot=min(.99,gain*(.97-.40*t)+hotb)
-                main=four(um,wm,dm,1,hot)
-                e=chan_extra(t)
-                if e is None: extra=four(um+side*(wm+.09),.006,0.,2,0.)
-                else: extra=four(e[0],e[1],e[2],e[3],gain*(.97-.40*t)*.74)
-                ex_side=side if motif!=1 else -side
-                items=main+extra if ex_side>0 else extra+main
-            elif k==fk2:
-                e=chan_face2(t)
-                edge=.05 if side>0 else .95
-                if e is None: items=four(edge+(.12 if side>0 else -.12),.006,0.,2,0.)
-                else: items=four(e[0],e[1],e[2],e[3],gain*(.97-.40*t)*.68)
-            # Monotone u (no inverted quads) inside the face.
-            out=[]; last=.012
-            for u,d,kind,sh,hot in items:
-                u=max(last+.006,min(.985,u)); last=u; out.append((u,d,kind,sh,hot))
-            return out
-        def bridge_hot(t):
-            # The crack crossing the edge between fk and fk2: warm the chamfer between them around the crossing.
-            if motif==0 and t_x is not None and abs(t-t_x)<.06: return .55*gain
-            if motif==2 and .40<t<.50: return .50*gain
-            return 0.
-        def place(loc,t,chunk,pivot,seed,z_of,hot,bounce,shade):
-            z=z_of(loc.x,loc.y)
-            q=Vector(loc)
-            if chunk==2: q=q*snap_scale+snap
-            q=q+centre+lean*t+(kink*max(0.,t-cuts[1]) if chunk==2 else Vector((0,0,0)))
-            q.z=z
-            return R.vertex(q,hot,bounce,pivot,seed,shade)
-        def ring(t, z_of, chunk, pivot, seed):
-            row=[]
-            tp=taper(t,t_end)
-            for k in range(6):
-                P,Q=wide[k]; items=[(0.,0.,0,0.,0.)]+face_items(k,t)
-                nfk=(P+Q).normalized()
-                for u,depth,kind,shoulder,hot in items:
-                    g=(1-u)*gfac(k,t)+u*gfac((k+1)%6,t)
-                    loc=P.lerp(Q,u)*rs(t)*g
-                    if depth>0: loc=loc-nfk*depth
-                    bounce=.42*shoulder*max(0.,min(1.,(t_end-t)/.18))
-                    shade=(.92+.10*t)*(.55 if (kind and depth>0) else 1.)
-                    hb=hot
-                    if u==0. and kind==0 and ((side>0 and k==fk2) or (side<0 and k==fk)): hb=bridge_hot(t)
-                    row.append(place(loc,t,chunk,pivot,seed,z_of,hb,bounce,shade))
-                # chamfer start point before_{k+1}
-                kk=(k+1)%6
-                loc=pts[kk][0]*rs(t)*gfac(kk,t)
-                hb=bridge_hot(t) if ((side>0 and kk==fk2) or (side<0 and kk==fk)) else 0.
-                row.append(place(loc,t,chunk,pivot,seed,z_of,hb,0.,(.92+.10*t)))
-            return row
-        rows_t=[0.,.15,cuts[0],.46,cuts[1],.78,.90,.955,1.]
-        chunk_rows=[rows_t[0:3],rows_t[2:5],rows_t[4:9]]
-        def corner_of(lx,ly): return int(round(((math.atan2(ly,lx)-phase)/(math.tau/6))))%6
-        def z_fn(j_t):
-            if j_t in cuts:
-                a,b=tilts[cuts.index(j_t)]
-                return lambda lx,ly,t=j_t: h*t+a*lx+b*ly+.012*math.sin(lx*31+ly*27)
-            if j_t==1.:
-                return lambda lx,ly: h+sx*lx+sy*ly+crown[corner_of(lx,ly)]*.5+notch(lx,ly)
-            if j_t==.955:
-                return lambda lx,ly: h*.955+.6*(sx*lx+sy*ly)+.6*notch(lx,ly)
-            return lambda lx,ly,t=j_t: h*t
-        for ci,trow in enumerate(chunk_rows):
+            return -.16*max(0.,1.-abs(lx*nn.x+ly*nn.y)/.15)
+        def plane(i):
+            # i: 0 ground, 1/2 joints, 3 crown
+            if i==0: return lambda lx,ly: 0.
+            if i<3:
+                c,a,b=joints[i-1]; return lambda lx,ly,c=c,a=a,b=b: h*c+a*lx+b*ly+.010*math.sin(lx*31+ly*27)
+            return lambda lx,ly: h+sx*lx+sy*ly+notch(lx,ly)
+        # Silhouette corner = the chamfer pair most perpendicular to the camera (left or right edge on screen).
+        side=1 if (prism+variant)%2 else -1
+        sil=min(range(12),key=lambda j:abs(rel(j)-side*math.pi/2))
+        front=min(range(12),key=lambda j:abs(rel(j)-(-side)*.55))
+        # Spalls: (chunk, w0, w1, centre point, depth). Large missing wedges that break the silhouette.
+        spalls=[]
+        if prism in (0,3) or style in ('snap','kink'): spalls.append((1,.22,.78,sil,rng.uniform(.38,.52)))
+        if prism==0: spalls.append((0,.30,.80,front,.30))
+        if prism in (1,2): spalls.append((2,.12,.55,(sil+6)%12,rng.uniform(.30,.42)))
+        if style=='chip': spalls.append((2,.50,1.01,(front+3)%12,.40))   # spalled crown corner (reaches the top ring)
+        # Joint groove: depth/heat per point, strongest facing the camera and interrupted by one cold gap.
+        gap=rng.randrange(12)
+        def groove(ji,j):
+            r=rel(j); face=max(0.,math.cos(r))**.7
+            if j==gap or (ji==1 and j==(gap+5)%12): face*=.15
+            return face
+        def spall_f(ci,w,j):
+            f=1.
+            for (sc,w0,w1,jc,depth) in spalls:
+                if sc!=ci or not (w0<w<w1): continue
+                dj=min((j-jc)%12,(jc-j)%12)
+                fall=1. if dj==0 else (.62 if dj==1 else (.15 if dj==2 else 0.))
+                lo=w0+(w1-w0)*.25; hi=w1-(w1-w0)*.25
+                k=1. if lo<=w<=hi else (.55 if w<lo else .80)
+                f=min(f,1-depth*fall*k)
+            return f
+        # Rows per chunk: (w between the chunk's bottom and top planes, kind).
+        DL=.018   # joint lip offset in shaft fraction
+        def rows_for(ci):
+            ws=[0.]
+            if ci==0: ws+= [.035/max(.3,cuts[0]), .50]
+            if ci>0: ws.append(.0001)        # lip just above the joint groove floor
+            if ci<2: ws.append(.9999)        # lip just below the next joint
+            for (sc,w0,w1,jc,depth) in spalls:
+                if sc==ci: ws+= [w for w in (w0,w0+(w1-w0)*.25,w1-(w1-w0)*.25,w1) if w<.99]
+            if ci==2: ws+= [.80,.93]
+            ws.append(1.)
+            ws=sorted(set(round(w,4) for w in ws))
+            return ws
+        meta.append(dict(centre=(cx,cy),lean=(lean.x,lean.y),radius=radius,h=h,cam_ang=cam_ang,cuts=cuts,joints=joints,
+                         gain=gain,side=side,seed=variant*7+prism,chunk0=R.chunks))
+        bottoms=[plane(0),plane(1),plane(2)]; tops=[plane(1),plane(2),plane(3)]
+        for ci in range(3):
             seed=R.chunks+1; R.chunks+=1
-            z0,z1=h*trow[0],h*trow[-1]; pivot=Vector((cx,cy,(z0+z1)/2))
-            rings=[ring(t,z_fn(t),ci,pivot,seed) for t in trow]
-            for vi in rings[-1] if trow[-1]==1. else []: R.shade[vi]*=1.10
+            ws=rows_for(ci)
+            zc=(h*([0.]+cuts)[ci]+h*(cuts+[1.])[ci])/2; pivot=Vector((cx,cy,zc))
+            rings=[]
+            for wi,w in enumerate(ws):
+                row=[]
+                for j,p in enumerate(ring2d):
+                    lx,ly=p.x,p.y
+                    # Lip rows sit just inside the joint so the groove is a narrow V; groove floor is the joint itself.
+                    zb=bottoms[ci](lx,ly); zt=tops[ci](lx,ly)
+                    if ci<2 and w==1.: z=zt
+                    elif ci>0 and w==0.: z=zb
+                    else:
+                        z=zb+(zt-zb)*w
+                        if ci>0: z=max(z,zb+DL*h)
+                        if ci<2: z=min(z,zt-DL*h)
+                    if ci==2 and w==1.: z=zt+crown[j]*.5
+                    sc=spall_f(ci,w,j)
+                    if ci==2 and w==1.: sc*=top_scale
+                    elif ci==2 and w==.93: sc*=cham_scale
+                    heat=0.; shade=.92+.10*(z/h)
+                    # groove floor: joint rows inset and hot
+                    if (ci<2 and w==1.) or (ci>0 and w==0.):
+                        ji=ci if (ci<2 and w==1.) else ci-1
+                        g=groove(ji,j); sc*=1-.16*g; heat=.82*gain*g*(1-.12*ji); shade*=.7
+                    if ci==0 and w==0.:
+                        r=rel(j); heat=.74*gain*max(0.,math.cos(r*1.15))**.8; shade*=.8
+                    if sc<.99: shade*=.84
+                    q=Vector((lx,ly,0))*sc
+                    if ci==2: q=q*snap_scale+snap
+                    t=z/h
+                    q=q+centre+lean*t+(kink*max(0.,t-cuts[1]) if ci==2 else Vector((0,0,0)))
+                    q.z=z
+                    row.append(R.vertex(q,heat,0.,pivot,seed,shade))
+                rings.append(row)
+            if ci==2:
+                for vi in rings[-1]: R.shade[vi]*=1.10
             n=len(rings[0])
             for j in range(len(rings)-1):
                 for k in range(n): R.quad(rings[j][k],rings[j][(k+1)%n],rings[j+1][(k+1)%n],rings[j+1][k])
-            # Caps. Bottom of chunk 0 and top crown are real surfaces; break caps are coincident interior facets
-            # (the snapped prism exposes an up-facing ledge of its lower cap).
-            for which,row_t,ring_v in [('bottom',trow[0],rings[0]),('top',trow[-1],rings[-1])]:
+            for which,ring_v in [('bottom',rings[0]),('top',rings[-1])]:
                 ptsv=[Vector(R.v[i]) for i in ring_v]; c=sum(ptsv,Vector())/len(ptsv)
-                if row_t==1.:
-                    pl=peak_dir*radius*.28*top_scale
-                    pz=h+sx*pl.x+sy*pl.y+.022+notch(pl.x,pl.y)
-                    pq=Vector((pl.x,pl.y,0))*snap_scale+snap+centre+lean+kink*max(0.,1.-cuts[1]); pq.z=pz
-                    cap=[R.vertex(R.v[vi],0.,.03,pivot,seed,1.12*(.92+.10)) for vi in ring_v]
-                    ci_=R.vertex(pq,0.,.03,pivot,seed,1.18); R.fan(cap,ci_,up=True)
-                elif row_t==0.:
-                    cap=[R.vertex(R.v[vi],0.,.02,pivot,seed,.7) for vi in ring_v]
-                    ci_=R.vertex(c-Vector((0,0,.01)),0.,.02,pivot,seed,.7); R.fan(cap,ci_,up=False)
+                if ci==2 and which=='top':
+                    pk=Vector((sx,sy,0)).normalized()*radius*.30*top_scale
+                    pz=h+sx*pk.x+sy*pk.y+.03+notch(pk.x,pk.y)
+                    pq=Vector((pk.x,pk.y,0))*snap_scale+snap+centre+lean+kink*max(0.,1.-cuts[1]); pq.z=pz
+                    cap=[R.vertex(R.v[vi],0.,0.,pivot,seed,1.12*(.92+.10)) for vi in ring_v]
+                    ci_=R.vertex(pq,0.,0.,pivot,seed,1.18); R.fan(cap,ci_,up=True)
+                elif ci==0 and which=='bottom':
+                    cap=[R.vertex(R.v[vi],0.,0.,pivot,seed,.7) for vi in ring_v]
+                    ci_=R.vertex(c-Vector((0,0,.01)),0.,0.,pivot,seed,.7); R.fan(cap,ci_,up=False)
                 else:
-                    k=cuts.index(row_t); rc=random.Random(900+variant*31+prism*7+k)
+                    k=ci if which=='top' else ci-1; rc=random.Random(900+variant*31+prism*7+k)
                     off=Vector((rc.uniform(-.05,.05)*radius,rc.uniform(-.05,.05)*radius,rc.uniform(-.018,.018)*h))
-                    cap=[R.vertex(R.v[vi],-1.,.04,pivot,seed,.85) for vi in ring_v]
-                    ci_=R.vertex(c+off,-1.,.04,pivot,seed,.9)
+                    cap=[R.vertex(R.v[vi],-1.,0.,pivot,seed,.85) for vi in ring_v]
+                    ci_=R.vertex(c+off,-1.,0.,pivot,seed,.9)
                     R.fan(cap,ci_,up=(which=='top'))
-    R.spill(np.array(COLUMN_SCALE),radius=.26,gain=.34)
     return R.finish()
+
+def crack_paths(m, scale):
+    """Jagged forking crack polylines for one prism in metric (s = arc length from the camera direction, z) space.
+    Returns segments as rows (s0,z0,s1,z1,w0,w1,h0,h1). Cracks start at the root seam or a joint and zig-zag
+    diagonally (20-60 deg off vertical), forking once or twice; widths taper to hairlines."""
+    rng=random.Random(5100+m['seed']*37)
+    r=m['radius']*scale[0]; H=m['h']*scale[2]; lim=r*2.2; g=m['gain']
+    segs=[]
+    def walk(s,z,direction,length,w,hot,forks,lean):
+        travelled=0.; sgn=rng.choice((-1,1))
+        while travelled<length:
+            ang=lean+sgn*rng.uniform(.35,1.0); sgn=-sgn
+            L=rng.uniform(.10,.24)
+            ds=math.sin(ang)*L; dz=math.cos(ang)*L*direction
+            s1=max(-lim,min(lim,s+ds)); z1=max(.02,min(H*.985,z+dz))
+            k0=1-travelled/length; k1=max(0.,1-(travelled+L)/length)
+            # sub-jitter so even a straight leg is ragged at the game camera
+            mx,mz=(s+s1)/2+rng.uniform(-.025,.025),(z+z1)/2+rng.uniform(-.02,.02)
+            for (a,b,c,d,u0,u1) in [(s,z,mx,mz,k0,(k0+k1)/2),(mx,mz,s1,z1,(k0+k1)/2,k1)]:
+                segs.append((a,b,c,d,max(.013,w*(.40+.60*u0)),max(.011,w*(.40+.60*u1)),hot*(.70+.30*u0),hot*(.70+.30*u1)))
+            if forks>0 and rng.random()<.45 and travelled>.12:
+                walk(s1,z1,direction,length*rng.uniform(.30,.50),w*.6,hot*.88,forks-1,lean+rng.choice((-1,1))*rng.uniform(.5,.9))
+                forks-=1
+            s,z=s1,z1; travelled+=L
+            if z1<=.03 or z1>=H*.98: break
+    side=m['side']
+    # root crack: from the hot base seam up toward the first joint (widest, hottest)
+    walk(rng.uniform(-.35,.35)*r,.02,1,H*m['cuts'][0]*rng.uniform(.95,1.25),.062,.90*g,2,side*rng.uniform(.15,.4))
+    # from the lower joint up into the middle block, and down from the upper joint (cracks meet the joints)
+    for ji,(c,a,b) in enumerate(m['joints']):
+        for direction in ((1,) if ji==1 else (1,-1)):
+            if rng.random()<(.55 if direction<0 else .95):
+                s0=rng.uniform(-.45,.45)*r
+                lx,ly=m['radius']*math.cos(m['cam_ang']+s0/r),m['radius']*math.sin(m['cam_ang']+s0/r)
+                walk(s0,(m['h']*c+a*lx+b*ly)*scale[2],direction,H*rng.uniform(.18,.30),.050*(1-.15*ji),.80*g*(1-.1*ji),1,-side*rng.uniform(.1,.5)*direction)
+    return np.array(segs,np.float64)
+
+def column_crack_atlas(heat,ob,variant,res):
+    """Rasterize the prism crack networks into the shared AO.B heat atlas (column metres; mesh is scaled here)."""
+    me=ob.data;uv=me.uv_layers['UVMap'];seeds=me.uv_layers['ChunkZI']
+    S=COLUMN_SCALE; prisms=COLUMN_PRISMS[variant]
+    paths=[crack_paths(m,S) for m in prisms]
+    for poly in me.polygons:
+        seed=round(seeds.data[poly.loop_start].uv.y); pi=(seed-1)//3
+        if pi<0 or pi>=len(prisms): continue
+        m=prisms[pi]; segs=paths[pi]
+        if not len(segs): continue
+        lis=list(poly.loop_indices)
+        for tri in [(lis[0],lis[i],lis[i+1]) for i in range(1,len(lis)-1)]:
+            t=np.array([uv.data[li].uv[:] for li in tri])*res
+            q=np.array([me.vertices[me.loops[li].vertex_index].co[:] for li in tri])
+            x0,y0=np.maximum(0,np.floor(t.min(axis=0)).astype(int));x1,y1=np.minimum(res-1,np.ceil(t.max(axis=0)).astype(int))
+            xx,yy=np.meshgrid(np.arange(x0,x1+1)+.5,np.arange(y0,y1+1)+.5)
+            den=(t[1,1]-t[2,1])*(t[0,0]-t[2,0])+(t[2,0]-t[1,0])*(t[0,1]-t[2,1])
+            if abs(den)<1e-10: continue
+            a=((t[1,1]-t[2,1])*(xx-t[2,0])+(t[2,0]-t[1,0])*(yy-t[2,1]))/den
+            b=((t[2,1]-t[0,1])*(xx-t[2,0])+(t[0,0]-t[2,0])*(yy-t[2,1]))/den;c=1-a-b
+            inside=(a>=-.02)&(b>=-.02)&(c>=-.02)
+            if not inside.any(): continue
+            p=a[:,:,None]*q[0]+b[:,:,None]*q[1]+c[:,:,None]*q[2]
+            z=p[:,:,2]; tt=z/(m['h']*S[2])
+            ax=m['centre'][0]*S[0]+m['lean'][0]*S[0]*tt; ay=m['centre'][1]*S[1]+m['lean'][1]*S[1]*tt
+            ang=np.arctan2(p[:,:,1]-ay,p[:,:,0]-ax)-m['cam_ang']; ang=(ang+np.pi)%(2*np.pi)-np.pi
+            s=ang*m['radius']*S[0]
+            P=np.stack([s[inside],z[inside]],1)
+            A=segs[:,0:2];B=segs[:,2:4];AB=B-A;L2=np.maximum((AB**2).sum(1),1e-9)
+            u=np.clip(((P[:,None,:]-A[None])*AB[None]).sum(2)/L2[None],0,1)
+            d=np.sqrt(((P[:,None,:]-(A[None]+u[:,:,None]*AB[None]))**2).sum(2))
+            w=segs[None,:,4]+(segs[None,:,5]-segs[None,:,4])*u; hv=segs[None,:,6]+(segs[None,:,7]-segs[None,:,6])*u
+            val=(np.clip(1-d/w,0,1)**.65*hv).max(1)
+            patch=heat[y0:y1+1,x0:x1+1]; cur=patch[inside]; patch[inside]=np.maximum(cur,val)
+    return heat
 
 def polyhedron(R, centre, scale, seed, planes=6, sub=1, roughness=.07, angles=(0,0,0), crack=None):
     # Irregular broken polyhedron: a jittered ico-sphere clipped by random planes -> flat chipped facets.
@@ -343,132 +361,104 @@ def boulder():
         polyhedron(R,centre,scale,seed,planes=8,sub=3,roughness=.06,angles=ang,crack=crack)
     return R.finish()
 
-def fist():
-    # ONE connected clenched fist (knuckles down, forearm +Z, negative Y faces the gameplay camera) built as a
-    # metaball union, converted to a mesh and decimated into angular stone planes. r17: negative-field carvers cut
-    # real occluded gaps between the curled fingers and under the thumb, a hard knuckle row protrudes on the dorsal
-    # edge, the wrist tapers and the forearm is a stack of twisted CUBE elements (faceted, with spall notches).
-    R=Rock('magic_earth_fist',facet=.8)
-    mb=bpy.data.metaballs.new('fist_mb'); ob=bpy.data.objects.new('fist_mb',mb); bpy.context.collection.objects.link(ob)
-    mb.resolution=.034; mb.render_resolution=.034; mb.threshold=.6
-    def el(x,y,z,r,s=(1,1,1),rot=None,stiff=2.0,neg=False,kind='ELLIPSOID'):
-        # Visible semi-axes = r*s: Blender's field is stiff*(1-d^2/R^2)^3, so R = r / sqrt(1-(threshold/stiff)^(1/3)).
-        e=mb.elements.new(); e.type=kind; e.co=(x,y,z); e.radius=r/math.sqrt(1-(.6/stiff)**(1/3)); e.stiffness=stiff
-        e.size_x,e.size_y,e.size_z=s; e.use_negative=neg
-        if rot: e.rotation=Euler(rot).to_quaternion()
-    # Palm faces the gameplay camera (-Y). Wide metacarpal block; the dorsal slab behind.
-    el(0,.02,.80,.52,(1.58,.70,.84),stiff=3)
-    el(0,.30,.88,.42,(1.32,.50,.78),stiff=4)
-    FX=[-.63,-.21,.21,.63]
-    for i,x in enumerate(FX):
-        st=[.02,.07,.04,-.04][i]; r=[.255,.27,.265,.245][i]
-        knots=[((x,.16,.44+st),r*.98,6),((x,-.08,.30+st),r*1.0,7),((x,-.32,.25+st*1.3),r*1.06,7),
-               ((x,-.52,.42+st),r*.96,8),((x*.98,-.54,.62+st),r*.84,8),((x*.96,-.40,.78+st),r*.70,8)]
-        for (kx,ky,kz),kr,ks in knots: el(kx,ky,kz,kr,stiff=ks)
-        # Hard knuckle: a stiff bump on the dorsal edge of each MCP joint.
-        el(x,.22,.47+st,.15,stiff=10)
-    # Negative carvers: deep occluded gaps between the fingers (follow the curl), and the fold under the thumb.
-    for xm in [(FX[0]+FX[1])/2,(FX[1]+FX[2])/2,(FX[2]+FX[3])/2]:
-        el(xm,-.34,.42,.040,(1.,3.0,2.0),rot=(.35,0,0),stiff=10,neg=True)
-        el(xm,-.47,.72,.035,(1.,1.3,1.6),stiff=10,neg=True)
-    el(0,-.50,.46,.030,(12.,1.,1.2),stiff=10,neg=True)      # proximal fold across the knuckle row
-    # Opposed thumb: root on the radial side of the palm, crossing in front of the index and middle fingers.
-    el(.82,.00,.88,.30,stiff=4)
-    for (kx,ky,kz),kr in [((.80,-.30,.74),.27),((.66,-.60,.60),.26),((.46,-.76,.55),.24),((.22,-.82,.53),.22),((.02,-.80,.53),.18)]: el(kx,ky,kz,kr,stiff=7)
-    el(.40,-.72,.33,.032,(6.,1.,1.3),rot=(0,0,.22),stiff=10,neg=True)   # crease under the thumb
-    # Tapered wrist, then a faceted forearm: twisted CUBE elements (hard planes) with two spall notches.
-    el(0,.14,1.32,.36,(1.05,.84,.70),stiff=3)
-    el(.02,.16,1.70,.15,(.42,.30,.26),rot=(0,0,.22),stiff=5,kind='CUBE')
-    el(.06,.18,2.06,.15,(.48,.34,.28),rot=(.08,.04,-.16),stiff=5,kind='CUBE')
-    el(.10,.20,2.34,.14,(.42,.30,.22),rot=(-.05,.06,.26),stiff=5,kind='CUBE')
-    el(.36,.02,1.92,.11,(.20,.16,.30),rot=(0,.3,.15),stiff=5,kind='CUBE')     # flexor mass, thumb side
-    el(-.42,.28,2.22,.11,(.16,.14,.34),rot=(.25,0,-.2),stiff=5,kind='CUBE')   # ulnar ridge
-    el(-.30,-.30,1.70,.10,(.18,.10,.14),rot=(.3,.2,0),stiff=6,kind='CUBE')    # chipped bulge, camera side
-    el(.30,-.26,2.30,.10,(.16,.10,.16),rot=(0,.3,.4),stiff=6,kind='CUBE')
-    el(-.50,-.20,1.90,.06,(.08,.12,.12),stiff=8,neg=True,kind='CUBE')        # spall notches
-    el(.56,.24,2.28,.06,(.08,.10,.14),rot=(0,0,.4),stiff=8,neg=True,kind='CUBE')
-    el(.10,-.34,2.46,.05,(.14,.06,.08),rot=(.2,0,.3),stiff=8,neg=True,kind='CUBE')
-    meshutil.select_only([ob],ob); bpy.ops.object.convert(target='MESH')
-    ob=bpy.context.object
-    tris0=sum(len(p.vertices)-2 for p in ob.data.polygons)
+def stone_block(R, centre, size, rot=(0,0,0), bevel=.05, seed=0, heat_fn=None, taper=None, shade=1., pivot=None, chunk_seed=1, segs=1, pose=None):
+    """One closed bevelled stone block (hand frame), appended to R with per-face vertices (flat planes, per-face heat).
+    taper=(axis, lo, hi): scale the two other axes from lo (at -half) to hi (at +half) along axis."""
     import bmesh
-    smooth=ob.data.copy()
-    def nonmanifold(o):
-        bm=bmesh.new(); bm.from_mesh(o.data); n=sum(1 for e in bm.edges if not e.is_manifold); bm.free(); return n
-    # Collapse then planar-dissolve into stone planes; the planar pass can leave non-manifold slivers, so clean up
-    # and fall back to a finer angle until the fist is watertight (the family check demands manifold meshes).
-    def repair(o, rounds=8):
-        # Delete faces around over-shared edges, drop wire/loose geometry, fill boundary holes, repeat.
-        for _ in range(rounds):
-            bm=bmesh.new(); bm.from_mesh(o.data)
-            bad=[e for e in bm.edges if not e.is_manifold]
-            if not bad: bm.free(); return 0
-            over=set(f for e in bad if len(e.link_faces)>2 for f in e.link_faces)
-            if over: bmesh.ops.delete(bm,geom=list(over),context='FACES')
-            wire=[e for e in bm.edges if not e.link_faces]
-            if wire: bmesh.ops.delete(bm,geom=wire,context='EDGES')
-            loose=[v for v in bm.verts if not v.link_faces]
-            if loose: bmesh.ops.delete(bm,geom=loose,context='VERTS')
-            bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-4)
-            boundary=[e for e in bm.edges if e.is_boundary]
-            if boundary: bmesh.ops.holes_fill(bm,edges=boundary,sides=0)
-            bmesh.ops.triangulate(bm,faces=bm.faces)
-            bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
-            bm.to_mesh(o.data); bm.free()
-        return nonmanifold(o)
-    for angle in [24,20,16,12,9]:
-        ob.data=smooth.copy()
-        mod=ob.modifiers.new('stone planes','DECIMATE'); mod.ratio=min(1.,4600./max(1,tris0)); bpy.ops.object.modifier_apply(modifier=mod.name)
-        mod=ob.modifiers.new('planar','DECIMATE'); mod.decimate_type='DISSOLVE'; mod.angle_limit=math.radians(angle); bpy.ops.object.modifier_apply(modifier=mod.name)
-        mod=ob.modifiers.new('tri','TRIANGULATE'); bpy.ops.object.modifier_apply(modifier=mod.name)
-        bad=repair(ob)
-        print('FIST_METABALL',tris0,'-> angle',angle,'tris',sum(len(p.vertices)-2 for p in ob.data.polygons),'nonmanifold',bad,flush=True)
-        if bad==0: break
-    assert nonmanifold(ob)==0,'fist decimate left non-manifold edges'
-    # Keep only the largest shell (a negative carver can pinch off a sliver).
-    bm=bmesh.new(); bm.from_mesh(ob.data)
-    seen=set(); shells=[]
+    bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1.)
+    for v in bm.verts:
+        v.co.x*=size[0]; v.co.y*=size[1]; v.co.z*=size[2]
+        if taper:
+            ax,lo,hi=taper; f=lo+(hi-lo)*(v.co[ax]/size[ax]+.5)
+            for k in range(3):
+                if k!=ax: v.co[k]*=f
+    bmesh.ops.bevel(bm,geom=list(bm.edges),offset=bevel,segments=segs,affect='EDGES',profile=.5,clamp_overlap=True)
+    bmesh.ops.triangulate(bm,faces=bm.faces)
+    rng=random.Random(4400+seed)
+    jit={}
+    for v in bm.verts:
+        key=tuple(round(c,4) for c in v.co)
+        if key not in jit: jit[key]=Vector((rng.uniform(-1,1),rng.uniform(-1,1),rng.uniform(-1,1)))*min(size)*.035
+        v.co+=jit[key]
+    M=Euler(rot).to_matrix(); C=Vector(centre)
+    P=pose if pose is not None else Euler((0,0,0)).to_matrix()
+    bm.normal_update()
     for f in bm.faces:
-        if f.index in seen: continue
-        stack=[f]; comp=[]
-        while stack:
-            g=stack.pop()
-            if g.index in seen: continue
-            seen.add(g.index); comp.append(g)
-            for e in g.edges:
-                for n in e.link_faces:
-                    if n.index not in seen: stack.append(n)
-        shells.append(comp)
-    if len(shells)>1:
-        shells.sort(key=len)
-        for comp in shells[:-1]: bmesh.ops.delete(bm,geom=comp,context='FACES')
-        bmesh.ops.delete(bm,geom=[v for v in bm.verts if not v.link_faces],context='VERTS')
-        print('FIST_SHELLS',[len(c) for c in shells],flush=True)
-    bm.to_mesh(ob.data); bm.free()
-    pivot=Vector((0,.1,1.3)); seed=1; start=len(R.v)
-    mids=[(FX[0]+FX[1])/2,(FX[1]+FX[2])/2,(FX[2]+FX[3])/2]
-    for vi in ob.data.vertices:
-        p=vi.co.copy(); n=vi.normal
-        shade=.86+.12*math.sin(p.x*6+p.y*5+p.z*4)**2
-        # Magma glows from inside the finger gaps and the thumb fold: side-facing vertices deep in a carved gap.
-        heat=0.
-        if p.z<.92 and p.y<.05:
-            g=min(abs(p.x-m) for m in mids)
-            if g<.075 and abs(n.x)>.45: heat=.62*max(0.,1-g/.075)
-        if .25<p.x<.62 and -.80<p.y<-.50 and abs(p.z-.36)<.06 and n.z<-.3: heat=max(heat,.5)
-        R.vertex(p,heat,.02 if heat==0. else .0,pivot,seed,shade*(.6 if heat>0 else 1.))
-    for face in ob.data.polygons:
-        ids=[start+i for i in face.vertices]
-        for i in range(1,len(ids)-1):R.f.append((ids[0],ids[i],ids[i+1]))
-    R.chunks+=1; bpy.data.objects.remove(ob,do_unlink=True)
-    R.spill(np.array((1.,1.,1.)),radius=.16,gain=.30)
+        n_hand=(M@f.normal).normalized()
+        ids=[]
+        for v in f.verts:
+            h_pos=M@v.co+C; p=P@h_pos
+            heat=heat_fn(h_pos,n_hand) if heat_fn else 0.
+            s=shade*(.88+.12*math.sin(p.x*7+p.y*5+p.z*6+seed)**2)*(.70 if heat>0 else 1.)
+            ids.append(R.vertex(p,heat,0.,pivot,chunk_seed,s))
+        R.f.append(tuple(ids))
+    bm.free()
+
+FIST_POSE=None   # filled by fist(); hand frame -> mesh frame rotation (Blender, -Y = gameplay camera)
+def fist():
+    """r18 (board r17: "two stacked rounded boulders with a zigzag decal", thumb merged, no wrist). A carved stone
+    titan fist built from bevelled blocks so every plane is crisp: four knuckle heads in a stepped row, the flat
+    proximal finger planes below them separated by real gaps, curled middle phalanges, an opposed thumb wrapped across
+    the front of the index/middle fingers, a clearly narrower wrist and a tapering forearm with muscle masses. Hand frame:
+    x across the knuckles (thumb side +x), y punch direction (knuckle face), z back of the hand. Only the finger gaps
+    and the thumb fold glow (no glyph). The pose bakes a low three-quarter hammer-down view toward the camera."""
+    global FIST_POSE
+    R=Rock('magic_earth_fist',facet=.85)
+    pose_env=os.environ.get('KCA_FIST_POSE')
+    pr=[float(v) for v in pose_env.split(',')] if pose_env else [-2.5,0.0,0.35,1.25]
+    # pose = Rz(yaw) * Ry(roll) * Rx(pitch) applied to the hand frame (Blender XYZ euler), uniform scale pr[3]
+    POSE=Euler((pr[0],pr[1],pr[2]),'XYZ').to_matrix()*pr[3]; FIST_POSE=POSE
+    pivot=Vector((0,0,0)); seed=1; R.chunks=1
+    FX=[.39,.13,-.13,-.38]; FW=[.235,.245,.235,.205]; ST=[0.,.035,0.,-.055]; RE=[0.,.04,0.,-.07]
+    def gap_heat(c,n):
+        # Side walls of the finger planes facing a neighbour glow only DEEP in the gap (per-vertex ramp: the visible
+        # front edge stays cold stone, magma shows down inside the dark slot). r18 preview: whole-wall glow read as slats.
+        if abs(n.x)<.75 or c.z>.20: return 0.
+        if c.x>.47 and n.x>0: return 0.
+        if c.x<-.45 and n.x<0: return 0.
+        return .72*max(0.,min(1.,(.72-c.y)/.10))
+    blocks=[]
+    # back of the hand / metacarpals (tapers toward the wrist) and the palm heel
+    blocks.append(dict(centre=(0,.12,.04),size=(1.02,.72,.40),bevel=.07,taper=(1,.80,1.0)))
+    blocks.append(dict(centre=(.02,.10,-.20),size=(.86,.62,.30),bevel=.07,taper=(1,.78,1.0)))
+    for i,x in enumerate(FX):
+        w=FW[i]; st=ST[i]; re=RE[i]
+        # knuckle head (MCP): protrudes dorsally and forward - the stepped knuckle row
+        blocks.append(dict(centre=(x,.55+re,.17+st),size=(w*1.04,.33,.37),bevel=.11,segs=2))
+        # proximal phalanx: the flat finger plane of the knuckle face, pointing palm-ward
+        blocks.append(dict(centre=(x,.62+re,-.12+st*.5),size=(w,.24,.44),bevel=.05,heat=gap_heat,rot=(.10,0,0)))
+        # middle phalanx: curled back under the palm
+        blocks.append(dict(centre=(x,.42+re*.6,-.42),size=(w*.95,.42,.22),bevel=.06,rot=(-.12,0,0)))
+    # thumb: thenar root on the radial side, then the thumb lying across the front of the index/middle curl
+    blocks.append(dict(centre=(.50,.12,-.22),size=(.30,.56,.36),bevel=.08,rot=(.35,0,-.30)))
+    blocks.append(dict(centre=(.22,.59,-.53),size=(.54,.27,.26),bevel=.08,rot=(0,.10,.14),
+                       heat=lambda c,n: .45 if n.z>.75 and c.z<-.35 and c.y<.62 else 0.))
+    blocks.append(dict(centre=(-.06,.64,-.50),size=(.18,.23,.21),bevel=.07,rot=(0,.15,.30)))
+    # wrist (clearly narrower than the hand) and the forearm widening toward the elbow
+    blocks.append(dict(centre=(0,-.33,-.02),size=(.52,.30,.34),bevel=.06))
+    blocks.append(dict(centre=(0,-1.18,-.03),size=(.56,1.50,.40),bevel=.08,taper=(1,1.20,.90)))
+    blocks.append(dict(centre=(.07,-1.42,-.16),size=(.48,.80,.28),bevel=.09,rot=(0,0,.06)))     # flexor mass
+    blocks.append(dict(centre=(.19,-1.02,.13),size=(.26,.85,.22),bevel=.08,rot=(0,.1,-.05)))    # extensor ridge
+    blocks.append(dict(centre=(-.24,-1.58,.05),size=(.22,.66,.30),bevel=.08,rot=(0,-.15,.04)))   # ulnar mass
+    for bi,b in enumerate(blocks):
+        stone_block(R,b['centre'],b['size'],rot=b.get('rot',(0,0,0)),bevel=b['bevel'],seed=bi,heat_fn=b.get('heat'),
+                    taper=b.get('taper'),pivot=pivot,chunk_seed=seed,segs=b.get('segs',1),pose=POSE)
+    # rest the knuckles on the ground: lowest point at z = -.04, centred on the fist (not the forearm)
+    zs=[v[2] for v in R.v]; zmin=min(zs)
+    hand=[i for i in range(len(R.v)) if R.v[i][2]<zmin+.9]
+    cx=sum(R.v[i][0] for i in hand)/len(hand); cy=sum(R.v[i][1] for i in hand)/len(hand)
+    R.v=[(x-cx,y-cy,z-zmin-.04) for (x,y,z) in R.v]
+    R.pivot=[(0.,0.,1.) for _ in R.v]
     return R.finish()
 
 # UV-rasterized fissures supplement low vertex heat on rounded fist/boulder masses.
 # Barycentric object positions keep widths metric and continuous over UV seams.
 def heat_atlas(obs,res):
     heat=np.zeros((res,res),np.float32)
-    for ob in obs[3:]:
+    # r18: the columns carry baked jagged forking crack networks (same language as the L1 shard / L3 boulder cracks).
+    for variant,ob in enumerate(obs[:3]): column_crack_atlas(heat,ob,variant,res)
+    # r18: the fist has no atlas cracks (board r17: the forearm fracture system read as a zigzag glyph/sigil).
+    for ob in obs[3:5]:
         me=ob.data;uv=me.uv_layers['UVMap']; seeds=me.uv_layers['ChunkZI']
         fist=ob.name.endswith('fist')
         groups={}
@@ -517,8 +507,8 @@ if GEOMETRY_ONLY:
         out=os.path.join(OUTDIR,ob.name+'.glb')
         bpy.ops.export_scene.gltf(filepath=out,export_format='GLB',use_selection=True,export_yup=True,export_normals=True,
             export_texcoords=True,export_extras=True,export_vertex_color='ACTIVE',export_all_vertex_colors=False,export_materials='EXPORT')
-        print('EARTH_R17_GEOMETRY',dict(name=ob.name,triangles=tris,chunks=ob['earthChunkCount']),flush=True)
-    print('EARTH_C2_R17_GEOMETRY_COMPLETE',flush=True); sys.exit(0)
+        print('EARTH_R18_GEOMETRY',dict(name=ob.name,triangles=tris,chunks=ob['earthChunkCount']),flush=True)
+    print('EARTH_C2_R18_GEOMETRY_COMPLETE',flush=True); sys.exit(0)
 for ob in obs[:3]:
     for v in ob.data.vertices:v.co.x*=COLUMN_SCALE[0];v.co.y*=COLUMN_SCALE[1];v.co.z*=COLUMN_SCALE[2]
 # UV islands are unwrapped per game mesh then assigned one stable tile in the shared normal/AO atlas.
@@ -590,11 +580,11 @@ for ob in obs:
     bpy.ops.export_scene.gltf(filepath=out,export_format='GLB',use_selection=True,export_yup=True,export_normals=True,
         export_texcoords=True,export_extras=True,export_vertex_color='ACTIVE',export_all_vertex_colors=False,export_materials='EXPORT')
     manifest.append(dict(name=ob.name,triangles=tris,chunks=ob['earthChunkCount'],bytes=os.path.getsize(out)))
-    print('EARTH_R17_ASSET',manifest[-1],flush=True)
+    print('EARTH_R18_ASSET',manifest[-1],flush=True)
 # Publish complete family only; failed Blender Python scripts sometimes return exit 0.
 if '--no-publish' not in sys.argv:
     for ob in obs:shutil.copyfile(os.path.join(OUTDIR,ob.name+'.glb'),os.path.join(ROOT,'public/assets/models',ob.name+'.glb'))
     for name in ['magic_earth_normal.png','magic_earth_ao.png','magic_earth_basalt.png']:
         shutil.copyfile(os.path.join(OUTDIR,name),os.path.join(ROOT,'public/assets/textures',name))
 with open(os.path.join(OUTDIR,'manifest.json'),'w') as f:json.dump(dict(release=RELEASE,assets=manifest),f,indent=2)
-print('EARTH_C2_R17_FAMILY_COMPLETE',flush=True)
+print('EARTH_C2_R18_FAMILY_COMPLETE',flush=True)

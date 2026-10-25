@@ -1,0 +1,33 @@
+{
+  "seat": "astra",
+  "item": "enemies-ai",
+  "round": 16,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6.5,
+    "lighting_render": 7,
+    "readability": 6,
+    "juice_feel": 6.5,
+    "fidelity_to_brief": 6.5,
+    "innovation": 6.5
+  },
+  "avg": 6.5,
+  "blind_tiles": {
+    "A": {
+      "score": 9
+    },
+    "B": {
+      "score": 8
+    },
+    "C": {
+      "score": 6
+    }
+  },
+  "blind_result": "Ours is C, below A (SoR4) and B (DDG).",
+  "largest_gap": "Co-op flank coverage collapses in ordinary mixed-wave combat: c_s2_2p repeated isolated engagements and same-side pressure on Brann; one-sided 46.88% (s1 7), 45.24% (s2 12345) incl. both marauders on Brann's same side at 19.5-20.5 s. Make opposite-side assignments survive repositioning until the foe reaches and threatens from that side; < 20% one-sided per mixed-stage seed with visible opposite-side attacks after crossings and knockdowns.",
+  "secondary_notes": [
+    "First-swing service credited (1P p90/max 1.77 s); the s2 seed 7 7.48 s tail includes 7.07 s outside control.",
+    "Reaction intent weak at game distance: allies' fear/rally/brace not distinguishable from combat poses.",
+    "Pinned fairness supported; full gates complete without softlocks."
+  ]
+}

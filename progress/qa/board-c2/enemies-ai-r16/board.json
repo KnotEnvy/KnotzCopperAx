@@ -1,0 +1,9 @@
+{"seats":[{"seat":"astra","verdict":"FAIL","avg":6.5},{"seat":"muse","verdict":"FAIL","avg":6.33},{"seat":"opus","verdict":"FAIL","avg":6.5}],"scores":{"craft":7,"lighting_render":7,"readability":6,"juice_feel":6,"fidelity_to_brief":6.5,"innovation":6.5},"avg":6.5,"passes":0,"verdict":"FAIL"}
+l": 6,
+  "fidelity_to_brief": 6.5,
+  "innovation": 6.5
+ },
+ "avg": 6.5,
+ "passes": 0,
+ "verdict": "FAIL"
+}

@@ -1,0 +1,139 @@
+{
+  "item": "enemies-ai",
+  "round": 16,
+  "images": [
+    {
+      "path": "blind/blind.png",
+      "what": "Blind pair: three letter-labelled tiles (A–C, order randomised) scaled to equal height; key withheld until verdict"
+    },
+    {
+      "path": "clips/c_s2_2p/fullsheet.png",
+      "what": "Stage 2 2P melee-only bot fight (Gorrim + Brann, seed 12345, bracket finder), 12 evenly spaced MP4 frames over 8.25 s"
+    },
+    {
+      "path": "clips/c_s1_2p/fullsheet.png",
+      "what": "Stage 1 2P melee-only bot fight (Brann + Seraphine, seed 12345, bracket finder), 12 evenly spaced MP4 frames over 8.25 s"
+    },
+    {
+      "path": "clips/c_sk_pair_2p/fullsheet.png",
+      "what": "Stage 2 skeleton wave 2P, melee-only bots (seed 7, AI_WAVE=1, no finder), 12 evenly spaced MP4 frames over 8.25 s"
+    },
+    {
+      "path": "pinned/pin_left/frame_0126.png",
+      "what": "Pinned-hero sequence, left frame edge (1P Gorrim, stage 2, seed 7), frame 126 of 250 at 1600x900, game camera with HUD"
+    },
+    {
+      "path": "clips/c_s2_2p/frame_0126.png",
+      "what": "Stage 2 2P melee-only bot fight (seed 12345), frame 126 of 250 at 1600x900, two heroes on screen, game camera with HUD"
+    },
+    {
+      "path": "crops/c_s2_2p_frame0126_right-hero-cluster_2x.png",
+      "what": "2x nearest-neighbour crop of clips/c_s2_2p frame 126 around the right-hand hero (Brann) and the foes beside him"
+    },
+    {
+      "path": "clips/c_react/fullsheet.png",
+      "what": "Crowd-reaction clip (stage 1 2P, seed 7, react finder): 12 evenly spaced MP4 frames over 8.25 s"
+    }
+  ],
+  "clips": [
+    {
+      "path": "clips/c_s1_2p/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "clips/c_s2_2p/clip.mp4",
+      "clipcheck": "freeze 0 · spike 28 · flash 0 · blank 0"
+    },
+    {
+      "path": "clips/c_sk_pair_2p/clip.mp4",
+      "clipcheck": "freeze 0 · spike 8 · flash 0 · blank 0"
+    },
+    {
+      "path": "clips/c_react/clip.mp4",
+      "clipcheck": "freeze 0 · spike 15 · flash 0 · blank 0"
+    },
+    {
+      "path": "clips/c_cross_s1/clip.mp4",
+      "clipcheck": "freeze 0 · spike 2 · flash 0 · blank 0"
+    },
+    {
+      "path": "clips/c_down/clip.mp4",
+      "clipcheck": "freeze 0 · spike 25 · flash 0 · blank 0"
+    },
+    {
+      "path": "pinned/pin_left/clip.mp4",
+      "clipcheck": "freeze 0 · spike 23 · flash 0 · blank 0"
+    },
+    {
+      "path": "pinned/pin_right/clip.mp4",
+      "clipcheck": "freeze 0 · spike 9 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "p_s1_2p_12345",
+      "path": "probes/p_s1_2p_12345/ai_stage.json",
+      "headline": "2P stage 1 (Brann+Seraphine), seed 12345, 60 s, real stage mode. One-sided (flank.one2o) 15% of n2o=40 open-flank samples; ee08 2.81%; eh06 16.86%; hh08 1.17%; first-attack n=8 p50/p90/max 0.92/3.42/3.42 s, over6 0; anyFoeClipped 0.51%; RTX 5070 via ANGLE D3D12; 0 page/console errors"
+    },
+    {
+      "name": "p_s1_2p_7",
+      "path": "probes/p_s1_2p_7/ai_stage.json",
+      "headline": "2P stage 1 (Brann+Seraphine), seed 7, 60 s, real stage mode. One-sided (flank.one2o) 46.88% of n2o=32 open-flank samples; ee08 9.3%; eh06 15.3%; hh08 7.77%; first-attack n=8 p50/p90/max 0.78/3.68/3.68 s, over6 0; anyFoeClipped 0.57%; RTX 5070 via ANGLE D3D12; 0 page/console errors"
+    },
+    {
+      "name": "p_s2_2p_12345",
+      "path": "probes/p_s2_2p_12345/ai_stage.json",
+      "headline": "2P stage 2 (Gorrim+Brann), seed 12345, 60 s, real stage mode. One-sided (flank.one2o) 45.24% of n2o=42 open-flank samples; ee08 5.52%; eh06 7.18%; hh08 3.97%; first-attack n=8 p50/p90/max 0.7/3.8/3.8 s, over6 0; anyFoeClipped 1.11%; RTX 5070 via ANGLE D3D12; 0 page/console errors"
+    },
+    {
+      "name": "p_s2_2p_7",
+      "path": "probes/p_s2_2p_7/ai_stage.json",
+      "headline": "2P stage 2 (Gorrim+Brann), seed 7, 60 s, real stage mode. One-sided (flank.one2o) 34.78% of n2o=23 open-flank samples; ee08 3.12%; eh06 5.95%; hh08 3.24%; first-attack n=5 p50/p90/max 3.45/7.48/7.48 s, over6 1; anyFoeClipped 0.13%; RTX 5070 via ANGLE D3D12; 0 page/console errors"
+    },
+    {
+      "name": "p_sk_2p_12345",
+      "path": "probes/p_sk_2p_12345/ai_stage.json",
+      "headline": "2P stage 2 skeleton wave (AI_WAVE=1, Gorrim+Brann), seed 12345, 60 s, real stage mode. One-sided (flank.one2o) 45.45% of n2o=11 open-flank samples; ee08 4.3%; eh06 9.48%; hh08 11.71%; first-attack n=5 p50/p90/max 0.97/4.08/4.08 s, over6 0; anyFoeClipped 5.28%; RTX 5070 via ANGLE D3D12; 0 page/console errors"
+    },
+    {
+      "name": "p_sk_2p_7",
+      "path": "probes/p_sk_2p_7/ai_stage.json",
+      "headline": "2P stage 2 skeleton wave (AI_WAVE=1, Gorrim+Brann), seed 7, 60 s, real stage mode. One-sided (flank.one2o) 35.29% of n2o=17 open-flank samples; ee08 6.55%; eh06 7.04%; hh08 4.53%; first-attack n=5 p50/p90/max 0.93/5.55/5.55 s, over6 0; anyFoeClipped 3.92%; RTX 5070 via ANGLE D3D12; 0 page/console errors"
+    },
+    {
+      "name": "p_s1_1p_12345",
+      "path": "probes/p_s1_1p_12345/ai_stage.json",
+      "headline": "1P stage 1 (Brann), seed 12345, 60 s, real stage mode. One-sided (flank.one2o) 0% of n2o=74 open-flank samples; ee08 0%; eh06 0.36%; hh08 n/a; first-attack n=6 p50/p90/max 1.32/1.77/1.77 s, over6 0; anyFoeClipped 0.89%; RTX 5070 via ANGLE D3D12; 0 page/console errors"
+    },
+    {
+      "name": "pin_left",
+      "path": "pinned/pin_left/ai_pinned.json",
+      "headline": "Pinned hero (left frame edge, 1P Gorrim, stage 2, seed 7, AI_WAVE=1): attack starts 18 (inner 18, outer 0), chain 3, outerChain 0, vetoPinned 0; attackers in frame 18; hero frac 0.07-0.198"
+    },
+    {
+      "name": "pin_right",
+      "path": "pinned/pin_right/ai_pinned.json",
+      "headline": "Pinned hero (right frame edge, 1P Gorrim, stage 2, seed 7, AI_WAVE=1): attack starts 19 (inner 19, outer 0), chain 5, outerChain 0, vetoPinned 0; attackers in frame 19; hero frac 0.8-0.93"
+    },
+    {
+      "name": "gate_strict1p",
+      "path": "gate/strict1p.playthrough.json",
+      "headline": "Gate playthrough (builder run, copied): strict 1P, result gameover; softlocks 0 (playthrough.json)"
+    },
+    {
+      "name": "gate_full1p",
+      "path": "gate/full1p.playthrough.json",
+      "headline": "Gate playthrough (builder run, copied): full 1P, result complete; softlocks 0 (playthrough.json)"
+    },
+    {
+      "name": "gate_full2p",
+      "path": "gate/full2p.playthrough.json",
+      "headline": "Gate playthrough (builder run, copied): full 2P, result complete; softlocks 0 (playthrough.json)"
+    }
+  ],
+  "errors": [
+    "clips/rejected/c_s1_2p-rejected1: GPU READBACK GARBAGE (84 striped frames from frame_0079; WebGL context/TDR reset) — rejected, not used; clean rerun is clips/c_s1_2p (one retry, as the brief allows)"
+  ],
+  "key": "blind/key.json",
+  "notes": "Dev server :5190 only. Captures run in the foreground, at most 2 of this runner's captures at once. Every report.json: gpu ANGLE D3D12 NVIDIA GeForce RTX 5070; pageErrors and consoleErrors empty except the rejected clip listed in errors. Probes (tools/scenarios/ai_stage.mjs, 60 s, real stage mode, bot=1, default co-op bots, no botspread): 2P stage 1 and stage 2 at seeds 12345 and 7, skeleton wave 2P (AI_WAVE=1) at seeds 12345 and 7, one 1P stage 1 run at seed 12345. Flank fields: one2o = % of samples (hero 18–82 % across the frame, both flanks open) with all standing waiters within 9 m on one side; n2o = that sample count. Each percentage is given with its n. Stage 2 screen-0 wave 1 has only two skeletons plus a passive thief (builder note), so two-foe duels there are expected. Clips (tools/scenarios/ai_clip.mjs, melee-only bots botmagic=0, 250 frames at 33 ms = 8.25 s, warm 8000 ms unless stated): c_s1_2p, c_s2_2p (bracket finder), c_sk_pair_2p (AI_WAVE=1, AI_WARM=1200, no finder), c_react (react), c_cross_s1 (cross), c_down (down). clipcheck spikes are hit, impact and camera-trauma frames logged by the scenario; not judged here. fullsheet.png = 12 evenly spaced frames of each clip MP4 (sheet.mjs), not the capture's first-12-frame sheet. Pinned (tools/scenarios/ai_pinned.mjs): stage 2, 1P Gorrim, seed 7, AI_WAVE=1, AI_SECONDS=40 probe then 250 frames held at the edge (AI_PIN_SIDE -1 = left, 1 = right). Probe JSON per side; outer and outerChain are 0 on both sides. Blind duplicate check: the blind tile's source region was hashed (raw pixel md5) against every PNG in this pack (52 images, including sheets and frames; blind/ and rejected/ excluded) and against the lower band of each 1600x900 frame: 0 matches. Gate playthroughs (strict 1P, full 1P, full 2P) are the builder's runs, copied unchanged from progress/shots/enemies-ai/c2r16/gate/; not re-run here. Probe JSONs are fresh captures for this pack."
+}

@@ -199,13 +199,26 @@ export async function preloadBasalt(vfx) {
   shard.computeVertexNormals(); shard.computeBoundingBox(); shard.computeBoundingSphere();
   rockField(vfx, 'spike').geometry(shard);
   rockField(vfx, 'boulder').geometry(geos[4].clone());
-  rockField(vfx, 'fist').geometry(geos[5].clone());
+  // r18: the carved fist is interpenetrating stone blocks; draw its triangles nearest-the-camera first (+Z faces the
+  // gameplay camera in the baked pose) so early-z rejects the hidden block faces behind the knuckles/forearm.
+  const fist = geos[5].clone();
+  if (fist.index) {
+    const ix = fist.index.array, ps = fist.attributes.position, n = ix.length / 3, order = new Uint32Array(n).map((_, i) => i);
+    const cz = new Float32Array(n); for (let t = 0; t < n; t++) cz[t] = ps.getZ(ix[t * 3]) + ps.getZ(ix[t * 3 + 1]) + ps.getZ(ix[t * 3 + 2]);
+    order.sort((u, v) => cz[v] - cz[u]);
+    const sorted = new ix.constructor(ix.length); for (let t = 0; t < n; t++) sorted.set(ix.subarray(order[t] * 3, order[t] * 3 + 3), t * 3);
+    fist.setIndex(new THREE.BufferAttribute(sorted, 1));
+  }
+  rockField(vfx, 'fist').geometry(fist);
   const chip = geos[3].clone(); chip.translate(0, -.40, 0); rockField(vfx, 'chip').geometry(chip);
 }
 const CAPS = { spike: 96, column: 40, boulder: 40, chip: 320, fist: 2 };
 // r17: one cool blue-black basalt for the whole family (board r16: tan columns next to blue-grey fist/debris, faces
 // close to the ground value). The baked per-face value steps carry the facet read; the magma is the brightest element.
-const TINT = { spike: '#5a5e66', column: '#5b5f67', boulder: '#5a5e66', chip: '#5e626a', fist: '#656973' };
+// r18: the L2 columns sit in the warm village light without their own glow pool, and at #5b5f67 they rendered near-black
+// navy (median sRGB 11,7,26); a lighter neutral slate + fill .32 gives cool grey-blue faces (median ~40,34,57) that stay
+// below the warm ground value (lum 37 vs 48) with blue >= red. L1/L3/fist keep their r17 tints.
+const TINT = { spike: '#5a5e66', column: '#8a8f98', boulder: '#5a5e66', chip: '#5e626a', fist: '#656973' };
 
 const fields = new WeakMap();
 
@@ -223,6 +236,7 @@ export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
   const tex = veinTexture();
   const protect = kind === 'column' || kind === 'spike';
   const mat = stoneMaterial(TINT[kind], glow, tex, protect, basalt);
+  if (kind === 'column') mat.userData.stoneFill.value = .32; // r18 (see TINT)
   if (kind === 'fist') mat.userData.stoneFill.value = .44; // r16: .72 flattened the planes into a pale blob; r17 darker still
   const cap = CAPS[kind];
   const collapse = new THREE.InstancedBufferAttribute(new Float32Array(cap * 2), 2).setUsage(THREE.DynamicDrawUsage);
