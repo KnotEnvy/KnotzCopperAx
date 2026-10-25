@@ -1,0 +1,68 @@
+{
+  "item": "hero-weapons",
+  "round": 8,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r8/blind/blind.png",
+      "what": "Blind side-by-side composite: three tiles labelled A, B, C in randomised order, HUD cropped (y 120-900), neutral letters only."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r8/crops/gorrim-axe-strip-12-2x.png",
+      "what": "Gorrim stage 1, real stage mode, 1600x900 game camera (weapon_read_metal run): 12 consecutive frames f25-f36 at 33 ms, 2x nearest crops centred on the Copper Ax grip/tip/bit midpoint, left to right then wrapped. No frame in f25-f36 is inside a hitstop tick; the hitstop ticks are f18-23."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r8/crops/unflashed-windup-followthrough-2x.png",
+      "what": "2x nearest crops from unflashed stage 1 game-camera frames (no hitstop tick). Rows top to bottom: Brann R greatsword wind-up f0-2 then follow-through f9-12; Gorrim R Copper Ax wind-up f10-13 then follow-through f25-28; Seraphine R (Dawn) wind-up f8-10 then follow-through f23-27; Seraphine L (Dusk) wind-up f8-10 then follow-through f23-27."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r8/stage1-gorrim/sheet.png",
+      "what": "Gorrim stage 1, real stage mode, warm 8000 ms, 75 frames at 33 ms (probe ran 75 frames, not 60), every 5th-7th frame shown. Light, light then heavy input sequence; hitstop ticks at f18-23 and f54-56."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r8/select/select_both_ready.png",
+      "what": "Character select, 1600x900, both players READY (1P Brann, 2P Seraphine), Gorrim unselected, after the READY settle."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r8/crops/select-weapons-2x.png",
+      "what": "2x nearest crops from select_both_ready.png, left to right: Brann greatsword, Seraphine sabres, Gorrim Copper Ax."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r8/crops/dusk-select-vs-play-2x.png",
+      "what": "Left: 2x nearest crop of Seraphine's violet sabre (Dusk) from select_both_ready.png. Right: 2x nearest crop of Seraphine's L hand (Dusk) from stage 1 unflashed idle frame f29 (game camera, 1600x900)."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r8/stage1-brann/clip.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 12 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r8/stage1-seraphine/clip.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 7 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r8/stage1-gorrim/clip.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 4 \u00b7 flash 0 \u00b7 blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "value_range Gorrim R (Copper Ax), hue 5-45",
+      "path": "progress/qa/board-c2/hero-weapons-r8/stage1-gorrim/value_range_gorrim_R.json",
+      "headline": "75 frames, blade-masked: whole-blade three-value 0/75 (unflashed 0/66); p10/p90 .043/.412 (unflashed .039/.403); bright 1.9% of blade pixels (unflashed 1.7%)."
+    },
+    {
+      "name": "value_range Seraphine R (Dawn), hue 25-60",
+      "path": "progress/qa/board-c2/hero-weapons-r8/stage1-seraphine/value_range_seraphine_R_dawn.json",
+      "headline": "73 blade-masked frames (75 run): whole-blade three-value 28/73 (unflashed 20/64); blade p10/p90 .146/.644; bright 12.5% of blade pixels."
+    },
+    {
+      "name": "value_range Seraphine L (Dusk), hue 200-300 sat 0.1",
+      "path": "progress/qa/board-c2/hero-weapons-r8/stage1-seraphine/value_range_seraphine_L_dusk.json",
+      "headline": "75 blade-masked frames: whole-blade three-value 27/75 (unflashed 25/66); blade p10/p90 .193/.643; bright 14.2% of blade pixels. Whole-probe three-value (not blade-masked) 0/75."
+    }
+  ],
+  "errors": [],
+  "notes": "All captures fresh this round on the RTX 5070 (ANGLE D3D12), 1600x900; no pageErrors, consoleErrors or gpuEvents in any report.json read (select, stage1-brann, stage1-seraphine, stage1-gorrim, blind source). Stage runs used warm 8000 ms and 33 ms steps. Frame count: weapon_read_metal and weapon_read_probe set 75 frames internally (LHH_FRAMES default), so --frames 60 was not honoured; the clips and sheets have 75 frames. Sheets and clips were encoded with tools/frames2clip.mjs because the probe scenarios write frames outside api.frames(). clipcheck: freeze 0 and flash 0 and blank 0 in all three clips; spikes were not individually matched to hitstop ticks except for the Gorrim frames named above. Gorrim's whole-blade three-value is 0/75 under value_range (p90 .41, so the strict three-value rule fails), reported as measured. Select: the 2x crops are from select_both_ready.png; the rotation-turn frames were not included. Blind tile: its source is kept outside the pack directory and is not described here. Its raw-pixel md5 (full frame and HUD crop) was compared against all 471 PNG files in the pack directory: 0 matches. The source frame is not named or described in this file. key.json was created by blindpair and was not opened by the QA runner.",
+  "key": "blind/key.json"
+}

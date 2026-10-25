@@ -251,7 +251,12 @@
   },
   "user_decisions": [
     "2026-10-22 stage numbering: 1-5 everywhere (HUD, map, tally, ranking); camps named not numbered; DESIGN §10 updated. TODO: UI applies it after c2-r1-ui returns (map/tally still show 1-9).",
-    "camp 1P wall kept (user did not object)"
+    "camp 1P wall kept (user did not object)",
+    {
+      "date": "2026-10-25",
+      "decision": "captures wait while Blender uses the GPU (instead of raising TdrDelay)",
+      "impl": "tools/lib/locks.mjs gpuPeerBusy + blender-run gpu:false for CPU renders; self-tested live (capture paused while marauder release ran)"
+    }
   ],
   "policy": [
     "orchestrator reviews each returned item against its refs before the board; obvious defects go back as an rNb pass (cheaper than a 3-seat board)",
@@ -627,7 +632,7 @@
       "c2-r15-weapons": {
         "who": "Astra high (for Fable) — r8_heroes_weapons.txt",
         "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-r15-weapons",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-r15-seraphine": {
         "who": "Astra high (for Fable) — r5_heroes_seraphine.txt",
@@ -662,7 +667,7 @@
       "c2-r15-bosses": {
         "who": "Opus 5.5 high (Argon out) — r5_bosses.txt",
         "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-r15-bosses",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-r15-boss-assets": {
         "who": "Opus 5.5 high — r4_boss_assets.txt",
@@ -778,6 +783,31 @@
         "who": "muse seat",
         "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-earth-r14-muse",
         "status": "DONE"
+      },
+      "c2-commit-r15c": {
+        "who": "Haiku committer",
+        "commit": "77c24dc",
+        "status": "DONE"
+      },
+      "c2-pack-hero-weapons-r8": {
+        "who": "Haiku 5.5 medium",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-pack-hero-weapons-r8",
+        "status": "DONE"
+      },
+      "c2-board-weapons-r8-opus": {
+        "who": "opus seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-weapons-r8-opus",
+        "status": "DONE"
+      },
+      "c2-board-weapons-r8-sol": {
+        "who": "sol seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-weapons-r8-sol",
+        "status": "DONE"
+      },
+      "c2-board-weapons-r8-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-weapons-r8-muse",
+        "status": "DONE"
       }
     },
     "devservers": {
@@ -800,7 +830,8 @@
     "notes": [
       "stage-2 shell rim covering the sea in captures is the existing heave design (same in r14 gate), not a regression",
       "ui r15 pack: centre hand wrist/heel hidden behind the Seraphine info card in both-READY (real layout issue → next UI brief)",
-      "hitfx r15 pack: heavy-brawl clip moved out of the pack (near-repeat of the blind source); heavy shown via contact strips"
+      "hitfx r15 pack: heavy-brawl clip moved out of the pack (near-repeat of the blind source); heavy shown via contact strips",
+      "bosses r15: 11 of 12 TDR resets on 24 Oct happened during Blender CUDA bakes; S5 boss 12.74 vs 12.83 ms base in-session (gate r14 had 10.34) — recheck at the gate"
     ],
     "results": {
       "lookdev-stage1": {
@@ -862,13 +893,26 @@
         },
         "verdict": "FAIL",
         "gap": "prism rebuild reads as stacked square blocks with streaky woodgrain + one slit per block; L4 fist toy blocks; slab debris"
+      },
+      "hero-weapons": {
+        "round": 8,
+        "median": 7,
+        "prev": 7.17,
+        "seats": {
+          "sol": 7.25,
+          "muse": 7,
+          "opus": 6.67
+        },
+        "verdict": "FAIL",
+        "gap": "Copper Ax no visible hotspot at game camera; Grudgebrand tan trail card; Dusk in-play paler"
       }
     },
     "next_briefs": {
       "lookdev-stage1": "docs/notes/c2-briefs/r9_stage1.txt (Astra high, iter 17)",
       "ui-flow": "docs/notes/c2-briefs/r7_ui.txt (Sonnet high, iter 16) + r7_ui_hands.txt (Opus high, hands)",
       "vfx-hitfx + shared-fire-library": "docs/notes/c2-briefs/r10_fire_hitfx.txt (Sol high, hitfx i16 + fire i10)",
-      "magic-vfx": "docs/notes/c2-briefs/r8_earth.txt (Sol high, iter 15)"
+      "magic-vfx": "docs/notes/c2-briefs/r8_earth.txt (Sol high, iter 15)",
+      "hero-weapons": "docs/notes/c2-briefs/r9_heroes_weapons.txt (Astra high while the swap holds, else Fable high; iter 9)"
     }
   }
 }

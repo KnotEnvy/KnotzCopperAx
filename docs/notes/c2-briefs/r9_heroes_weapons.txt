@@ -1,0 +1,35 @@
+You are the Heroes & Animation team (GPT-6 Astra, high while the owner's Fable→Astra swap holds; otherwise Claude Fable 5.1,
+high) on KnotzCopperAx. Item: hero-weapons, iter 9. Work it yourself step by step (no sub-agents). Read docs/notes/_wave-C2.md
+(rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes (docs/notes/hero-weapons.md "Wave C2 r8")
+and the r8 board verdicts progress/qa/board-c2/hero-weapons-r8/seat-*.json + evidence (crops/gorrim-axe-strip-12-2x.png,
+crops/unflashed-windup-followthrough-2x.png, crops/select-weapons-2x.png, crops/dusk-select-vs-play-2x.png,
+stage1-brann/frame_0010.png, stage1-gorrim/frame_0033.png, stage1-*/value_range_*.json, seat-opus/*.png, blind/blind.png) first.
+Refs: docs/refs/c2/heroes/hero_weapon_materials.png, hero_weapons_closeups.png. Reference only.
+
+Board C2 r8 = 7.0 FAIL (Sol 7.25 / Muse 7.0 / Opus 6.67), down from 7.17. Credited: the r7 full-width pasted stripe is gone
+on the swords; Grudgebrand now has a dark shadow side with a lit fuller line and bright bevel (Opus, Sol); the Dawn hotspot is
+soft and travels; at SELECT the Copper Ax's recessed knotwork and copper speculars read well (Opus). Blind: 5-6 vs 8-9.
+THE COPPER AX — THE TITLE RELIC — IS THE UNANIMOUS LARGEST GAP. Fixes, in order:
+  1. COPPER AX HOTSPOT AT THE GAME CAMERA (all three seats): in the unflashed 12-frame strip (f25-f36) both bits stay a
+     uniform dark maroon — "painted wood, not polished copper" (Opus), "flat painted red-brown" (Muse), "matte-looking,
+     thin pale perimeter supplies little travelling highlight" (Sol). Probe: 1.9 % bright blade pixels, p90 0.41,
+     three-value 0/75 (Dawn/Dusk reach 12-14 % bright and 27-28/75). The select look does not carry to gameplay — find
+     why (stage light rig vs select weaponEnv, roughness/bevel normal width at game-camera texel density, the in-play
+     env map) and fix it in play. Fixed = a warm copper hotspot elongated along each bit's cutting edge that visibly moves
+     across f25-f36 at 1600x900 without enlargement or hit flash; ax probe ≥ ~6 % bright, three-value in ≥ 20/75 frames;
+     the red copper body stays dark (NO clipping to peach — the r7 failure).
+  2. GRUDGEBRAND TRAIL CARD (Opus): a flat, hard-edged tan parallelogram trails the blade tip in the follow-through
+     (stage1-brann/frame_0010.png; unflashed crops row 2, f9-11) — an unshaded swing-trail card. Find its owner (weapon
+     mesh/flag vs src/vfx/Trails.js — the VFX team owns Trails.js; coordinate on _coord-C2.md), then shape and fade it or
+     remove it. Muse also sees the follow-through blade crush to near-black with only a small gold wedge — keep the dark
+     side but keep a lit bevel visible through the follow-through.
+  3. DUSK IN PLAY (Opus, Muse; Sol saw it consistent): in play it still reads pale periwinkle against the select violet —
+     push the in-play tint ~10-15° toward violet with a little more saturation; verify with the same select-vs-play panel.
+  4. Brann's greatsword on SELECT is still flat grey with no visible bevel hotspot (Muse); Copper Ax knotwork reads as
+     surface linework at select resolution (Sol) — darker channel walls / a lit lip.
+Keep: anchors/nodes/hit volumes, 0 new programs, S1 combat ≈ r8, select ≤ 9.64 ms ≈1650 Ti. Coordinate any select3d.js /
+weaponEnv change with UI on _coord-C2.md (Sonnet works on select lighting this round). Use KCA_PORT=5190.
+Evidence: 12-frame unflashed strips per weapon at 1x + 2x (the ax strip first), select both-READY 2x weapon crops, Dusk
+select-vs-play panel, r8-vs-r9 panel, value-range JSON for all four blades, Brann follow-through crop (trail), clips +
+clipcheck, perf A/B. progress: --item hero-weapons --status building --iter 9 → critic. Notes "## Wave C2 r9". Do not commit.
+Kill every process you started. End with the json block.

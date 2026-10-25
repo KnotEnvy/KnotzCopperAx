@@ -39,3 +39,9 @@ or pass --host http://127.0.0.1:<port>). Browser URLs: http://127.0.0.1:<port>/.
 Never start or stop a server yourself; if yours is down, post on _coord-C2.md and use :5190 meanwhile. More servers do NOT
 raise the capture limits: the memory gate, 6 capture slots and your own 2-capture cap still apply. The orchestrator shuts
 :5191-:5193 down at the end of the round.
+
+GPU turn-taking (owner rule 2026-10-25, live now in tools/lib/locks.mjs): captures (capture.mjs, perfbench, ui-overlap, ...)
+WAIT while any Blender GPU job runs, and Blender GPU jobs wait for running captures to finish; arrival order decides. Your
+capture may print "paused: N Blender GPU job running" for as long as a Blender release takes — that is expected: do not kill
+it, do not set KCA_GPU_SHARE, and run long captures in the foreground or a monitored background task. Plan Blender work so
+your own captures are not waiting on your own bake. CPU-only Blender renders (KCA_CYCLES_DEVICE=CPU) are exempt.
