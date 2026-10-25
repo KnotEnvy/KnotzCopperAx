@@ -1,5 +1,5 @@
 // Thieves' Night campfire: shared authored flipbook tongues, curling smoke and ember cluster.
-// Three overlapping combustion layers share one pooled draw; coals, lights and glows remain local.
+// One primary fire and low shoulder licks share one draw; coals, lights and glows remain local.
 // The flame/glow billboards share kFade (camp softens the fire when a fighter overlaps it).
 import * as THREE from 'three';
 import { createFireKit } from '../../../render/fire.js';
@@ -15,9 +15,9 @@ export function buildCampfire({ group, quality = {}, at }) {
   // Shared authored atlas: one broad hot bed and overlapping asymmetric combustion layers.
   const pool = new FirePool({ capacity: 16, fade: kFade, name: 'camp_authored_fire' });
   pool.clear();
-  for (const [x, z, h, w, phase] of [[0,-.10,2.25,1.85,.0],[-.23,.05,2.60,1.38,.33],[.25,.13,1.95,1.30,.67]]) {
+  for (const [x, z, h, w, phase] of [[0,-.10,2.40,2.10,.0],[-.33,.05,1.65,1.22,.33],[.34,.13,1.50,1.18,.67]]) {
     pool.emit({ clip: 'flame', pos: [x,h*.5,z], size: [w,h], life: .46 + phase*.12,
-      loop: true, phase, core: .65, radiance: 1.35, soft: .12 });
+      loop: true, phase, core: .16, alpha: phase===0 ? .96 : .62, radiance: 1.10, soft: .12 });
   }
   pool.emit({ clip: 'smoke', pos: [0,2.65,-.12], size: [2.1,3.0], life: 2.3,
     loop: true, core: 0, alpha: .68, spin: -.13 });
@@ -70,9 +70,9 @@ export function buildCampfire({ group, quality = {}, at }) {
       // Shared slow collapse/regrowth avoids three independent layers averaging to a fixed triangle.
       const surge = .92 + .12*Math.sin(now*6.7) + .06*Math.sin(now*13.1);
       for (let i=0;i<3;i++) {
-        const o=pool.items[i], height=[2.25,2.60,1.95][i]*(surge+.10*Math.sin(now*8+i*2));
+        const o=pool.items[i], height=[2.40,1.65,1.50][i]*(surge+.10*Math.sin(now*8+i*2));
         o.size[1]=height; o.pos[1]=height*.5;
-        o.pos[0]=[0,-.18,.20][i]+.09*Math.sin(now*5+i*2);
+        o.pos[0]=[0,-.33,.34][i]+.09*Math.sin(now*5+i*2);
       }
       const plume=pool.items[3];
       plume.pos[0]=.18*Math.sin(now*2.2); plume.rot=.18*Math.sin(now*1.7);

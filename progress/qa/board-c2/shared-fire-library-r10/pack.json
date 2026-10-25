@@ -1,0 +1,73 @@
+{
+  "item": "shared-fire-library",
+  "round": 10,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r10/blind/blind.png",
+      "what": "Blind side-by-side composite: three tiles lettered A to C in random order, all scaled to equal height. The game-camera tile had its HUD band removed before compositing. Tile letters carry no meaning."
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r10/crops/fire-hit-strip-000-495ms.png",
+      "what": "Stage-1 magic-fire hit in the showcase vfx hit_spark scene at the game camera (URL mode=showcase, what=vfx, id=hit_spark, cam=game, lighting=stage, at=999, every=999; real CombatSystem applyHit with knockback; builder scenario vfx_r9_fire). 16 frames from contact (+0 ms) to +495 ms in 33 ms steps, read left to right, top to bottom, cropped to the action region. The 'VFX · HIT SPARK' caption is outside the crop."
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r10/crops/fire-hit-099ms-flames-2x.png",
+      "what": "Nearest-neighbour 2x crop of the victim's flames in the +99 ms frame of the magic-fire hit capture above."
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r10/crops/fireball-impact-strip-000-495ms.png",
+      "what": "Mounted cinderwyrm fireball impact at the game camera (URL mode=showcase, what=mount, id=cinderwyrm, scene=ride; builder scenario vfx_r9_fireball). 16 frames from the first sampled tick after the real beast_fireball hit to +495 ms in 33 ms steps, read left to right, top to bottom, cropped to the action region. The 'MOUNT · RIDE · CINDERWYRM' caption is outside the crop."
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r10/roof/roof-game.png",
+      "what": "Stage 1 (Ashen Wilds), 1P brann, game camera, one still at start of the builder roof scenario (URL mode=stage, stage=1, p1=brann, drs=0; builder scenario vfx_r10_roof). HUD removed for this capture (the .kca-hud layer hidden before the scene starts). Burning roof huts in frame."
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r10/crops/roof-burning-hole-2x.png",
+      "what": "Nearest-neighbour 2x crop of the burning roof on the central hut in the stage-1 roof still above."
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r10/camp-still/shot.png",
+      "what": "Thieves' Night camp, 1P gorrim bot, stage bonus with camp=2, game camera, one still after --warm 8000 with the HUD and stage banner as rendered."
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r10/crops/camp-campfire-flames-2x.png",
+      "what": "Nearest-neighbour 2x crop of the campfire flames and coal bed in the Thieves' Night camp still above."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r10/camp-clip/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r10/roof/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "fire-hit timing samples",
+      "path": "progress/qa/board-c2/shared-fire-library-r10/fire-hit/fire-timing.json",
+      "headline": "Per-33 ms fire item state and chest/foe world positions during the magic-fire hit scenario"
+    },
+    {
+      "name": "fireball contact",
+      "path": "progress/qa/board-c2/shared-fire-library-r10/fireball/contact.json",
+      "headline": "beast_fireball hit record (tick, point, target position) from the mounted fireball scenario"
+    },
+    {
+      "name": "fireball attached layers",
+      "path": "progress/qa/board-c2/shared-fire-library-r10/fireball/attachment.json",
+      "headline": "Per-33 ms target, chest and attached fire layer positions after the fireball contact"
+    },
+    {
+      "name": "roof fire layer timing",
+      "path": "progress/qa/board-c2/shared-fire-library-r10/roof/roof-timing.json",
+      "headline": "Per-33 ms roof fire layer instances (row, position, size, frame, alpha) across the 48-frame roof loop"
+    }
+  ],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "All pack captures are fresh this round from the real game at 1600x900 on the dev server 127.0.0.1:5190. Every capture report lists gpu ANGLE D3D12 NVIDIA GeForce RTX 5070 with zero pageErrors, consoleErrors and gpuEvents. Clipcheck: camp-clip 60 frames and roof clip 48 frames, zero freeze/spike/flash/blank. Scenario deviations: the magic-fire hit and the fireball use the builder scenarios vfx_r9_fire and vfx_r9_fireball, not --frames 16, because contact has to be triggered by the scenario; the strips are 16 frames from +0 to +495 ms, tiled and labelled as 4x4 grids (no sheet.png). The roof clip is the 48 scenario frames at 33 ms encoded by ffmpeg (30.3 fps); the roof still and clip both have the HUD hidden. The campfire still and clip are plain runs at --warm 8000 (clip 60 frames, step 33, sheet and mp4). Blind tile check: the blind tile's source frame was hashed as raw pixels (full frame and flame region) and compared against every PNG under this pack directory (144 files, including every images[] entry, crops, sheets and roof frames): 0 matches. key.json was not opened. The atlas PNG was not used as evidence."
+}

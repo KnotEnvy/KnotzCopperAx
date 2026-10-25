@@ -21,43 +21,47 @@ def rgba(col, alpha):
     a[:, :4] = a[:, -4:] = 0
     return Image.fromarray(np.uint8(np.dstack([np.clip(col, 0, 1), a]) * 255))
 
+def thermal_palette(value):
+    # Saturated orange/red carries the volume. Ivory occupies only a small fuel seam.
+    stops=np.array([[.075,.006,.003],[.31,.014,.003],[.74,.055,.003],
+                    [1,.22,.008],[1,.49,.025],[1,.78,.12],[1,.96,.64]])
+    v=np.clip(value,0,.9999)*6;i=v.astype(int);f=(v-i)[...,None]
+    return stops[i]*(1-f)+stops[i+1]*f
+
+
 def flame(t, burst=False):
-    # Separated fuel roots, rather than a continuous luminous ellipse underneath the licks.
-    phase=t*math.tau
-    noise=turbulence(x,y,t*2)
-    field=np.zeros_like(x);heat=np.zeros_like(x)
-    for j,(base_x,base_height,base_width) in enumerate([(-.43,.70,.32),(.03,.90,.40),(.46,.63,.29)]):
-        height=base_height*(.82+.16*math.sin(phase+j*2.4))
-        width=base_width*(1+.13*math.sin(phase*2+j*3))
-        yy=y/height
-        bend=base_x+.19*np.sin(yy*6-phase+j)*yy+.15*np.sin(phase+j*3)*yy*yy
-        w=width*np.maximum(0,1-yy)**1.18+.003
-        d=np.abs(x-bend)/w
-        torn=.12*noise+.08*np.sin(x*39+y*43-phase*3)
-        body=(1-smooth(.83,1.02,d+torn))*(1-smooth(.86,1.02,yy))*smooth(.035,.10,y)
-        lick=np.clip(1.30-.83*yy-.29*d+.12*np.sin(y*35+x*21-phase*4)+.13*noise,0,1)
-        # Narrow sinuous hot filaments inside each tongue, with cool breaks between them.
-        filament=np.exp(-((x-bend+.025*np.sin(yy*23-phase*3+j))/(w*.17+.004))**2)
-        lick=np.clip(lick+filament*.43*(1-yy)+.10*np.sin(yy*51+x*35-phase*5)*noise,0,1)
-        # Deep curved channels remain visible even when several ambient layers overlap.
-        channel=np.exp(-((x-bend-w*.36*np.sin(yy*8+j))/(w*.25+.003))**2)
-        body*=1-channel*smooth(.13,.33,yy)*.62
-        field=np.maximum(field*(1-channel*smooth(.20,.40,yy)*.26),body)
-        heat=np.maximum(heat,lick*body)
-        # A detached curling tip changes position, brightness and silhouette every loop cell.
-        cx=base_x+.18*math.sin(phase+j);cy=height+.07
-        tip=np.sqrt(((x-cx)/.05)**2+((y-cy)/.055)**2)
-        fleck=(1-smooth(.55,1.05,tip))*max(0,math.sin(phase+j*2))
-        field=np.maximum(field,fleck);heat=np.maximum(heat,fleck*.55)
-    field*=smooth(.025,.09,y+.012*np.sin(x*19+phase))
-    # Fuel breaks stay dark even when the consumer overlaps several phased cards.
-    roots=np.maximum.reduce([np.exp(-((x-c)/.13)**4) for c in [-.43,.03,.46]])
-    field*=1-(1-roots)*(1-smooth(.10,.31,y))
-    stops=np.array([[.26,.009,.002],[.67,.052,.003],[1,.24,.006],[1,.57,.025],[1,.86,.24],[1,.995,.88]])
-    value=np.clip(heat*5,0,4.999)
-    value=np.floor(value*1.5)/1.5+np.mod(value*1.5,1)*.14
-    i=value.astype(int);f=(value-i)[...,None]
-    return rgba(stops[i]*(1-f)+stops[i+1]*f,field)
+    phase=t*math.tau;n=turbulence(x,y,t*2);fine=turbulence(x,y,t*3.7+1.2)
+    # Connected low fuel volume, with short shoulders and unequal climbing tongues.
+    root_y=.145+.012*np.sin(x*17+phase)
+    root=np.sqrt((x/.79)**2+((y-root_y)/.115)**2)
+    field=1-smooth(.72,1.06,root+n*.16)
+    heat=(.68+.06*n)*field
+    for j,(bx,h,w) in enumerate([(-.54,.49,.30),(-.24,.76,.39),(.18,.88,.40),(.56,.56,.27)]):
+        h*=.86+.13*math.sin(phase+j*2.1)
+        v=np.clip((y-.115)/h,0,1)
+        spine=bx+.16*np.sin(v*7-phase+j)*v+.09*np.sin(v*15+phase*2)*v*v
+        width=w*np.maximum(0,1-v)**.88+.008
+        d=np.abs(x-spine+n*.027)/width
+        contour=d+n*.25+fine*.12
+        body=(1-smooth(.86,1.035,contour))*smooth(-.08,.025,y-.115)*(1-smooth(.87,1.,v))
+        # Open only the upper licks; the low mass remains fused rather than four ribbons.
+        channel=np.exp(-((x-spine-.07*np.sin(v*12-phase))/(.018+.023*v))**2)
+        body*=1-channel*smooth(.35,.82,v)*.72
+        field=np.maximum(field,body)
+        internal=.83-.56*v-.18*d+.095*n+.045*fine
+        heat=np.maximum(heat,internal*body)
+    # Tiny hot seam above dark coals, never broad white filaments up the tongues.
+    seam=np.exp(-((y-.135-.013*np.sin(x*19-phase))/.025)**2)*np.exp(-(x/.57)**6)
+    seam*=smooth(-.12,.24,n+fine*.35)
+    heat=np.maximum(heat,.98*seam)
+    field*=smooth(.025,.075,y)
+    col=thermal_palette(heat)
+    # Broken char and orange fissures ground every consumer without an outlined apron.
+    fuel=(1-smooth(.68,1.,np.sqrt((x/.82)**2+((y-.075)/.040)**2)))
+    coal=smooth(.14,.48,n+fine*.32)*(.75+.25*np.sin(x*35-phase*2))
+    fuel_col=np.array([.027,.008,.004])+coal[...,None]*np.array([.86,.12,.004])
+    col=np.where((fuel>field)[...,None],fuel_col,col)
+    return rgba(col,np.maximum(field,fuel))
 
 def smooth(a, b, v):
     q = np.clip((v-a)/(b-a), 0, 1)
@@ -95,40 +99,44 @@ def smoke(t):
 
 
 def fireball(t):
-    # One connected, turbulent combustion mantle, rooted across the lower torso.
-    # Lobes share an irregular fuel mass; only their tips split into little wisps.
-    n=turbulence(x,y,t*3.8);fine=turbulence(x,y,t*6.1+1.7)
-    burn=smooth(.32,1.,t)
-    base=.19+.012*math.sin(t*24)
-    root=np.sqrt(((x+.025)/(.61*(1-.66*burn)))**2+((y-base)/(.16*(1-.50*burn)))**2)
-    field=(1-smooth(.62,1.06,root+n*.25))*(1-.87*burn)
-    heat=np.clip(1.07-root*.49+n*.19-burn*.45,0,1)*field
-    for j,(root_x,height,width) in enumerate([(-.36,.58,.28),(-.04,.77,.34),(.31,.61,.29)]):
-        phase=t*15+j*2.13
-        h=height*(.86+.14*math.sin(phase))*(1-.64*burn)
-        yy=(y-base)/max(.08,h);v=np.clip(yy,0,1)
-        spine=root_x*(1-.65*burn)+(.19*np.sin(v*6-phase)+.075*np.sin(v*14+phase))*v
-        w=width*(1-.66*burn)*np.maximum(0,1-v)**.86+.005
-        d=np.abs(x-spine+n*.044)/w
-        contour=d+n*.34+fine*.18
-        body=(1-smooth(.70,1.06,contour))*smooth(-.18,.045,yy)*(1-smooth(.86,1.03,yy))
-        # Cool grooves above the connected root; curling cut-outs break the tips.
-        groove=np.exp(-((x-spine-.07*np.sin(v*11-phase))/(.013+.026*v))**2)
-        body*=1-groove*smooth(.32,.75,v)*.88
-        body*=1-smooth(.54,.86,n*.5+.5+v*.16)*smooth(.45,.85,v)
-        body*=1-.92*burn
+    # A thin connected body mantle. The shoulder/head opening stays readable;
+    # orange side tongues cool gradually into body-bound embers over all eight poses.
+    n=turbulence(x,y,t*3.3);fine=turbulence(x,y,t*5.2+1.7)
+    burn=smooth(.36,1.,t);scale=1-.50*burn
+    base=.165
+    root=np.sqrt((x/(.64*scale))**2+((y-base)/(.075*scale))**2)
+    field=(1-smooth(.72,1.06,root+n*.18))*(1-.65*burn)
+    heat=(.71-.32*burn+.045*n)*field
+    for j,(bx,height,width) in enumerate([(-.39,.59,.26),(-.12,.78,.31),(.36,.65,.28)]):
+        phase=t*17+j*2.1
+        h=height*(.89+.10*math.sin(phase))*(1-.57*burn)
+        v=np.clip((y-base)/max(.08,h),0,1)
+        spine=bx*scale+(.14*np.sin(v*7-phase)+.06*np.sin(v*15+phase))*v
+        w=width*scale*np.maximum(0,1-v)**.86+.006
+        d=np.abs(x-spine+n*.027)/w
+        body=(1-smooth(.78,1.04,d+n*.18+fine*.09))*smooth(-.06,.025,y-base)*(1-smooth(.85,1.,v))
+        groove=np.exp(-((x-spine-.065*np.sin(v*11-phase))/(.015+.022*v))**2)
+        body*=1-groove*smooth(.28,.75,v)*.82
+        # Alpha channels expose costume/arms; red-black soot tips never clip to ivory.
+        body*=1-.68*burn
         field=np.maximum(field,body)
-        hval=np.clip(1.06-.69*v-.32*d+n*.20+fine*.12-.46*burn,0,1)
-        heat=np.maximum(heat,hval*body)
-    # As combustion subsides, small hot fragments stay at the body instead of a grey swap.
-    for j in range(8):
-        cx=.43*math.sin(j*2.4+t*8)*(1-.65*burn);cy=.18+(j%3)*.07+t*.035
+        heat=np.maximum(heat,(.76-.50*v-.17*d+.05*n-.33*burn)*body)
+    seam=np.exp(-((y-base)/.022)**2)*np.exp(-(x/(.40*scale))**6)*(1-burn)
+    seam*=smooth(-.10,.24,n+fine*.30)
+    heat=np.maximum(heat,seam*.98)
+    col=thermal_palette(heat)
+    # A deepening charcoal cap is part of each licking silhouette, not detached smoke.
+    soot=smooth(.49-.19*burn,.87-.24*burn,y)*(.30+.28*burn)
+    col=col*(1-soot[...,None])+np.array([.055,.018,.010])*soot[...,None]
+    for j in range(9):
+        cx=.42*math.sin(j*2.4+t*7)*scale;cy=.15+(j%3)*.055
         rad=.012+.008*math.sin(j*3+t*19)**2
-        ember=(1-smooth(.3,1.,np.sqrt(((x-cx)/rad)**2+((y-cy)/(rad*1.9))**2)))*smooth(.44,.78,t)*(1-.65*smooth(.85,1.,t))
-        field=np.maximum(field,ember);heat=np.maximum(heat,ember*.86)
-    stops=np.array([[.28,.006,.001],[.78,.045,.002],[1,.25,.008],[1,.57,.035],[1,.87,.30],[1,.995,.93]])
-    value=np.clip(heat*5,0,4.999);i=value.astype(int);f=(value-i)[...,None]
-    return rgba(stops[i]*(1-f)+stops[i+1]*f,field)
+        ember=(1-smooth(.3,1.,np.sqrt(((x-cx)/rad)**2+((y-cy)/(rad*1.6))**2)))*smooth(.35,.80,t)
+        col=np.where((ember>field)[...,None],np.array([1,.19,.005]),col)
+        field=np.maximum(field,ember*(1-.50*smooth(.85,1.,t)))
+    # Translucent upper combustion leaves the victim visible from the opening pose.
+    field*=.78-.18*smooth(.25,.64,y)
+    return rgba(col,field)
 
 def knockdown(t):
     u=x*.5;v=y
@@ -285,13 +293,21 @@ def main():
     file=OUT/'fire-hit-atlas.png'
     if '--check' in sys.argv:
         check_atlas(file);return
-    atlas=Image.new('RGBA',(SIZE*8,SIZE*8))
+    rows_arg=next((a.split('=',1)[1] for a in sys.argv if a.startswith('--rows=')),None)
+    rows=set(map(int,rows_arg.split(','))) if rows_arg else set(range(8))
+    atlas=Image.open(file).convert('RGBA') if rows_arg and file.exists() else Image.new('RGBA',(SIZE*8,SIZE*8))
     for row,kind in enumerate(KINDS):
+        if row not in rows: continue
         for frame in range(8):
             t=frame/8 if row==0 else min(frame,3)/3 if row in (4,5) else frame/7
             im=flame(t) if row==0 else fireball(t) if row==1 else smoke(t) if row==2 else painted(kind,t)
             atlas.paste(pack_cell(im),(frame*SIZE,row*SIZE))
-    atlas.save(file,optimize=True)
+    # Re-read other rows immediately before promotion in this shared working tree.
+    if rows_arg and file.exists():
+        latest=Image.open(file).convert('RGBA')
+        for row in range(8):
+            if row not in rows: atlas.paste(latest.crop((0,row*SIZE,SIZE*8,(row+1)*SIZE)),(0,row*SIZE))
+    temporary=file.with_suffix('.tmp.png');atlas.save(temporary,optimize=True);temporary.replace(file)
     check_atlas(file)
     print(file)
 

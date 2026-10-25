@@ -86,14 +86,21 @@ void main() {
   if(vExtra.y>1.5) {
     // Short ragged fuel patch, not a border around the aperture. Its centre sits
     // on the consumer's exact edge floor; isolated bright fissures cross dark char.
-    float n=sin(vUv.x*43.+sin(vUv.y*29.)*2.1)*sin(vUv.x*71.-vUv.y*37.);
-    float bed=(1.-smoothstep(.31,.49,abs(vUv.x-.5)+n*.025))
-      *smoothstep(.06,.20,vUv.y)*(1.-smoothstep(.48,.66,vUv.y+n*.035));
-    float coal=smoothstep(.64,.94,n)*(.58+.42*sin(vFrame.z*.8+vUv.x*17.));
-    vec3 fuel=vec3(.027,.004,.001)+vec3(2.8,.48,.012)*coal;
-    float cover=bed*.88*visibility;
-    color=(color*alpha+fuel*cover*(1.-alpha))/max(.0001,alpha+cover*(1.-alpha));
-    alpha+=cover*(1.-alpha);
+    // Unequal warped coal cells. The former crossed-sine cracks aliased into a
+    // bright checker stripe at the roof camera; keep dark crust dominant.
+    vec2 q=vUv*vec2(17.,6.)+vec2(sin(vUv.y*18.)*.75,sin(vUv.x*21.)*.55);
+    vec2 cell=floor(q),local=fract(q)-.5;
+    float seed=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453);
+    float d=length(local*vec2(1.,1.3))+seed*.12;
+    float crack=smoothstep(.29,.43,d)*(1.-smoothstep(.46,.58,d));
+    crack*=.35+.65*seed;
+    float edge=length((vUv-vec2(.5,.36))/vec2(.48,.24));
+    float bed=1.-smoothstep(.70,1.,edge+seed*.08);
+    float flicker=.88+.12*sin(vFrame.z*.8+seed*17.);
+    vec3 fuel=vec3(.025,.004,.001)+vec3(1.10,.14,.003)*crack*flicker;
+    // A fuel patch, not a second mini flame whose opaque paint masks its coals.
+    color=fuel;
+    alpha=bed*.94*visibility;
   }
   // Invisible padded texels need not shade/blend. Threshold is below one alpha byte;
   // the visible premultiplied edge remains continuous (no opaque silhouette cutout).
@@ -156,46 +163,46 @@ export class FirePool {
     }
     // One fused mantle replaces the three offset white-root stamps. The second
     // transient is a small attached ember residue, never another floating tongue.
-    const mantle=this.emit({clip:'fireBurst',pos:[pos[0],pos[1]+.30*scale,pos[2]+.025],
-      size:[1.75*scale,2.0*scale],life:.495,follow,core:1.35,radiance:1.65,
+    const mantle=this.emit({clip:'fireBurst',pos:[pos[0],pos[1]+.20*scale,pos[2]+.025],
+      size:[1.38*scale,1.72*scale],life:.56,follow,core:.24,radiance:1.08,fadeStart:.49,
       erosion:0,mirror:dir,grow:-.08,growY:-.04});
     const residue=this.emit({clip:'embers',pos:[pos[0],pos[1]-.20*scale,pos[2]+.04],
-      size:[.80*scale,.85*scale],life:.40,delay:.22,fadeIn:.04,follow,core:.8,alpha:.85,grow:-.30});
-    this.emit({clip:'smoke',pos:[pos[0],pos[1]+.24,pos[2]-.08],size:[1.30*scale,1.7*scale],
-      life:.54,delay:.11,fadeIn:.10,follow,core:0,alpha:.58,vel:[dir*.10,.42,0],grow:.32});
+      size:[.80*scale,.85*scale],life:.43,delay:.20,fadeIn:.08,follow,core:.35,alpha:.72,grow:-.30});
+    this.emit({clip:'smoke',pos:[pos[0],pos[1]+.12*scale,pos[2]+.025],size:[1.05*scale,1.75*scale],
+      life:.64,delay:.15,fadeIn:.12,follow,core:0,alpha:.52,vel:[0,.32,0],grow:.24});
     return [mantle,residue];
   }
 
   emit({ clip = 'flame', pos = [0,0,0], size = [1,1], life = .4, loop = false, phase = 0,
     rot = 0, tint = '#ffffff', alpha = 1, core = .65, erosion = .15, vel = [0,0,0], grow = 0, soft = 0, floor = 0, delay = 0, spin = 0, growY = grow,
-    additive = false, rooted = false, spread = true, emberBed = false, fadeIn = 0, radiance = 0, mirror = 1, skew = 0, follow = null } = {}) {
+    additive = false, rooted = false, spread = true, emberBed = false, fadeIn = 0, fadeStart = .65, radiance = 0, mirror = 1, skew = 0, follow = null } = {}) {
     if (!(clip in FIRE_CLIPS)) throw new Error(`Unknown fire clip: ${clip}`);
     if (this.items.length >= this.capacity) return null;
     const fuelSize=size;
-    // Existing roof anchors keep their floor/contact. Fill the burning edge with
-    // a wider three-lobe cluster; no interpolation/geometry across the aperture.
+    // Keep the supplied timber floor while broad, unequal fuel masses overlap
+    // across the opening. The prior 3.3x stretch made see-through vertical ribbons.
     if (rooted && clip==='flame' && !emberBed) {
       const oldHeight=size[1];
-      size=[size[0]*1.60,oldHeight*3.30];
+      size=[size[0]*3.40,oldHeight*2.10];
       pos=[pos[0],pos[1]+(size[1]-oldHeight)*.40,pos[2]];
     }
     if (loop && clip==='smoke') {
       // The tall roof plume must crest the roofline; its lower companion stays in the hole.
-      if(size[1]>=4) { pos=[pos[0],pos[1]+size[1]*.22,pos[2]]; size=[size[0],size[1]*1.18]; }
+      if(size[1]>=4) { pos=[pos[0],pos[1]-.40,pos[2]+.08]; size=[size[0]*1.12,size[1]*1.10]; }
       size=[size[0]*1.38,size[1]]; alpha=Math.min(1,alpha*1.45);
     }
     const c = new THREE.Color(tint);
     if(loop && clip==='smoke') c.lerp(new THREE.Color('#ffffff'),.82);
     const o={ row: FIRE_CLIPS[clip], pos:[...pos], size:[...size], life:Math.max(.001,life), loop, phase:((phase%1)+1)%1, rot,
-      tint:[c.r,c.g,c.b], alpha, core, erosion, vel:[...vel], grow, growY, spin, soft, floor, additive, rooted, emberBed, fadeIn, radiance, mirror, follow, origin:follow ? [...pos] : null, skew:Math.max(-.4,Math.min(.4,skew)), age:-delay };
+      tint:[c.r,c.g,c.b], alpha, core, erosion, vel:[...vel], grow, growY, spin, soft, floor, additive, rooted, emberBed, fadeIn, fadeStart, radiance, mirror, follow, origin:follow ? [...pos] : null, skew:Math.max(-.4,Math.min(.4,skew)), age:-delay };
     this.items.push(o);
     // Existing roof consumers already supply the exact frayed edge's floor/anchor.
     // Give each a low combustion bed without requiring stage-source changes.
     // Reserve the climbing tongue first; a full pool drops only the secondary bed.
     if(rooted && spread && clip==='flame' && loop && this.items.length<this.capacity) {
       this.emit({clip:'flame',rooted:true,spread:false,emberBed:true,loop:true,
-        pos:[pos[0],floor+fuelSize[1]*.06,pos[2]+.015],size:[fuelSize[0]*2.5,fuelSize[1]*.34],
-        life,phase:phase+.31,tint,alpha:alpha*.82,core:.08,soft:soft*.5,floor,radiance});
+        pos:[pos[0],floor+fuelSize[1]*.10,pos[2]+.025],size:[fuelSize[0]*2.8,fuelSize[1]*.34],
+        life,phase:phase+.31,tint,alpha:alpha*.94,core:.08,soft:fuelSize[1]*.04,floor,radiance});
     }
     this.update(0); return o;
   }
@@ -216,7 +223,7 @@ export class FirePool {
       A.iPosition.setXYZW(n,o.pos[0]+o.vel[0]*o.age,o.pos[1]+o.vel[1]*o.age,o.pos[2]+o.vel[2]*o.age,o.rot+o.spin*o.age);
       A.iFrame.setXYZW(n,o.size[0]*growth,o.size[1]*(1+o.growY*t),Math.min(7.999,frame),o.row);
       const onset=o.fadeIn>0 ? Math.min(1,o.age/o.fadeIn) : 1;
-      A.iTint.setXYZW(n,o.tint[0],o.tint[1],o.tint[2],o.alpha*onset*(o.loop ? 1 : 1-Math.max(0,(t-.65)/.35)));
+      A.iTint.setXYZW(n,o.tint[0],o.tint[1],o.tint[2],o.alpha*onset*(o.loop ? 1 : 1-Math.max(0,(t-o.fadeStart)/Math.max(.001,1-o.fadeStart))));
       A.iExtra.setXYZW(n,o.additive ? 1 : 0,o.emberBed ? 2 : o.rooted ? 1 : 0,o.radiance,(o.mirror<0 ? -1 : 1)*(1+o.skew));
       const cool=Math.max(0,Math.min(1,(o.age-(o.row===FIRE_CLIPS.blunt ? .066 : .045))/.040));
       const heat=impact ? 1-cool*cool*(3-2*cool) : 1;

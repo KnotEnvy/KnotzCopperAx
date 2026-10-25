@@ -292,7 +292,7 @@
   "user_flags": [
     "Seraphine r9 uses a CC0 Blender Foundation Human Base Mesh (downloaded, provenance in docs/ASSET_SOURCES.md) - first third-party asset in the pipeline; tell the user"
   ],
-  "resume_round": "round15-closed",
+  "resume_round": "round16",
   "next_briefs": {
     "lookdev-stage1": "docs/notes/c2-briefs/r9_stage1.txt (Astra high, iter 17)",
     "ui-flow": "docs/notes/c2-briefs/r7_ui.txt (Sonnet high, iter 16) + r7_ui_hands.txt (Opus high, hands)",
@@ -1136,5 +1136,129 @@
       "from": "37388ea",
       "prev": "bd8172e"
     }
+  },
+  "round16": {
+    "started": "2026-10-25T11:10Z",
+    "common": "docs/notes/c2-briefs/r16_common.txt",
+    "owner_direction": "work ONLY items < 7.5, iterate each (build→board→next brief) until ≥ 7.5; then change method. Swap models where one plateaus. Fable benched ~1 h (back ~12:05 UTC); Argon benched.",
+    "frozen": {
+      "bosses": 7.58,
+      "enemies-art-3": 7.58,
+      "lookdev-stage1": 7.58,
+      "enemies-art-1": 7.5
+    },
+    "targets": {
+      "ui-flow": 7.33,
+      "shared-fire-library": 7.08,
+      "magic-vfx": 7.08,
+      "hero-weapons": 7,
+      "enemies-ai": 6.42,
+      "vfx-hitfx": 6.25,
+      "hero-seraphine": 6.17
+    },
+    "seats": {
+      "Opus-built (hitfx, Seraphine, AI)": "astra high / sol medium / muse high",
+      "ui-flow (Opus screens + Astra hands)": "sonnet medium / sol medium / muse high",
+      "Astra-built (earth)": "opus medium / sol medium / muse high",
+      "Sol-built (fire)": "opus medium / astra medium / muse high",
+      "Sonnet-built (weapons)": "opus medium / sol medium / muse high",
+      "Astra-built (earth, fire)": "opus medium / sol medium / muse high"
+    },
+    "devservers": {
+      "5190": "QA + weapons",
+      "5191": "fire, hitfx, earth",
+      "5192": "UI screens, hands, Seraphine",
+      "5193": "AI",
+      "stop": "shut 5191-5193 at round end"
+    },
+    "tasks": {
+      "c2-r16-ui": {
+        "who": "Opus 5.5 high (was Sonnet) — r7_ui.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A6911ceae-405b-48d5-bdd8-e2ebf5eebe68%3Adelegate-task%3Ac2-r16-ui",
+        "status": "RUNNING"
+      },
+      "c2-r16-ui-hands": {
+        "who": "Astra high (was Opus) — r7_ui_hands.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A6911ceae-405b-48d5-bdd8-e2ebf5eebe68%3Adelegate-task%3Ac2-r16-ui-hands",
+        "status": "DONE"
+      },
+      "c2-r16-weapons": {
+        "who": "Sonnet 5.5 high (was Astra/Fable) — r9_heroes_weapons.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A6911ceae-405b-48d5-bdd8-e2ebf5eebe68%3Adelegate-task%3Ac2-r16-weapons",
+        "status": "RUNNING"
+      },
+      "c2-r16-seraphine": {
+        "who": "Opus 5.5 high (was Astra/Fable) — r6_heroes_seraphine.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A6911ceae-405b-48d5-bdd8-e2ebf5eebe68%3Adelegate-task%3Ac2-r16-seraphine",
+        "status": "RUNNING"
+      },
+      "c2-r16-earth": {
+        "who": "Astra high (was Sol) — r8_earth.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A6911ceae-405b-48d5-bdd8-e2ebf5eebe68%3Adelegate-task%3Ac2-r16-earth",
+        "status": "RUNNING"
+      },
+      "c2-r16-hitfx": {
+        "who": "Opus 5.5 high (split from Sol) — r10_fire_hitfx.txt items 1-5 + Debris prewarm",
+        "taskId": "node:delegated-task:command%3Amcp%3A6911ceae-405b-48d5-bdd8-e2ebf5eebe68%3Adelegate-task%3Ac2-r16-hitfx",
+        "status": "RUNNING"
+      },
+      "c2-r16-fire": {
+        "who": "Sol high — r10_fire_hitfx.txt items 6-8",
+        "taskId": "node:delegated-task:command%3Amcp%3A6911ceae-405b-48d5-bdd8-e2ebf5eebe68%3Adelegate-task%3Ac2-r16-fire",
+        "status": "DONE"
+      },
+      "c2-r16-ai": {
+        "who": "Opus 5.5 high — r5_ai.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A6911ceae-405b-48d5-bdd8-e2ebf5eebe68%3Adelegate-task%3Ac2-r16-ai",
+        "status": "RUNNING"
+      },
+      "c2-pack-shared-fire-library-r10": {
+        "who": "Haiku",
+        "taskId": "node:delegated-task:command%3Amcp%3Afa3fdc63-93d2-4ecc-8807-0cadf8584655%3Adelegate-task%3Ac2-pack-shared-fire-library-r10",
+        "status": "DONE"
+      },
+      "c2-board-firelib-r10-opus": {
+        "who": "opus seat",
+        "taskId": "node:delegated-task:command%3Amcp%3Afa3fdc63-93d2-4ecc-8807-0cadf8584655%3Adelegate-task%3Ac2-board-firelib-r10-opus",
+        "status": "DONE"
+      },
+      "c2-board-firelib-r10-astra": {
+        "who": "astra seat",
+        "taskId": "node:delegated-task:command%3Amcp%3Afa3fdc63-93d2-4ecc-8807-0cadf8584655%3Adelegate-task%3Ac2-board-firelib-r10-astra",
+        "status": "DONE"
+      },
+      "c2-board-firelib-r10-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3Afa3fdc63-93d2-4ecc-8807-0cadf8584655%3Adelegate-task%3Ac2-board-firelib-r10-muse",
+        "status": "DONE"
+      },
+      "c2-r16b-fire": {
+        "who": "Astra high (swap from Sol) — r11_fire.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3Afa3fdc63-93d2-4ecc-8807-0cadf8584655%3Adelegate-task%3Ac2-r16b-fire",
+        "status": "RUNNING"
+      }
+    },
+    "results": {
+      "shared-fire-library": [
+        {
+          "iter": 10,
+          "model": "Sol",
+          "median": 6.75,
+          "prev": 7.08,
+          "seats": {
+            "astra": 7.25,
+            "muse": 6.7,
+            "opus": 6.42
+          }
+        }
+      ]
+    },
+    "next_briefs": {
+      "shared-fire-library": "docs/notes/c2-briefs/r11_fire.txt (Astra — model swap from Sol)"
+    },
+    "notes": [
+      "hands r16: select_hands_perf.mjs fixed — hands really cost 1.58 ms (old ≈0 invalid); select 9.68 vs 9.64 cap; UI builder asked to win back ≥0.05 ms",
+      "Trails.js (weapons/Sonnet edit) did not parse 12:03-12:19 UTC — all VFX lost on every server; fixed comment-only by earth/Astra; coord warning posted"
+    ]
   }
 }

@@ -1,0 +1,41 @@
+You are the builder of the shared fire library on KnotzCopperAx (GPT-6 Astra, high — taking over from GPT-6.1 Sol by owner
+direction: the item fell 7.08 → 6.75 and needs a different hand). Item: shared-fire-library, iter 11.
+Read docs/notes/c2-briefs/r16_common.txt (round rules), docs/notes/shared-fire-library.md (Sol's sections r1-r10: the authored
+atlas pipeline src/vfx/author_atlas.py → public/assets/vfx/fire-hit-atlas.png, FirePool/fire shader in src/vfx/fireLib.js, the
+campfire in src/levels/stages/bonus/campfire.js, the stage-1 roof fire anchors in src/levels/stages/stage1/) and the r10 board
+verdicts progress/qa/board-c2/shared-fire-library-r10/seat-*.json + evidence (roof/roof-game.png, roof/clip.mp4,
+crops/roof-burning-hole-2x.png, roof/roof-timing.json, crops/fire-hit-099ms-flames-2x.png, crops/fire-hit-strip-000-495ms.png,
+crops/camp-campfire-flames-2x.png, camp-still/shot.png, seat-opus/roof_1.5.png, seat-astra/roof-motion.png, blind/blind.png) first.
+Ref: docs/refs/c2/vfx/fire_library.png. Reference only. You also built the stage-1 huts (lookdev-stage1) — stage 1 is FROZEN at
+7.58 this round: you may add roof-fire anchors/decals, but do not change the stage-1 look otherwise.
+
+Board C2 r10 = 6.75 FAIL (Astra 7.25 / Muse 6.7 / Opus 6.42), down from 7.08. Credited: the hit mantle now fades over ~5 frames
+into soot (r9 popped in 1 frame); the victim reads at the edges; the fireball flames ride the falling body; the campfire is the
+best fire (coals, stone ring, smoke, embers) — "the roof and hit fires should borrow its layering and seating" (Opus). Blind:
+6-7.5 vs 8.5-9 (Absolum campfire with a hot yellow core). Fixes, in order:
+  1. ROOF FIRES SEATED IN THE ROOF (unanimous largest gap): today they are "flat-bottomed camera-facing flame cards each on a
+     thin horizontal coal-strip quad, hovering in tiers in front of and above the thatch like floating shelves" (Opus) — 4-5
+     stacked saucers on the central hut, flames in open sky past the left hut's roof edge; "cloned smooth-gradient tongue
+     sprites on a dotted-pixel strip" (Muse). Fixed =
+     a. no visible flame base: roots buried in/behind the roof geometry (soft depth fade against the thatch, or a mesh-
+        conformed ember/char patch on the roof surface — fit irregular ember patches to the roof SLOPE and exposed timbers);
+     b. flames grow from the roof surface along the ridge or the hole outline, overlapping varied clusters across the hole
+        (per-instance flip/scale/phase so no two neighbours match), nothing above the roofline floating free;
+     c. a hole-sized glowing ember/coal bed with area (not a 1-D dotted line);
+     d. a thick smoke plume rising from each burning hut (not one thin wisp).
+     Acceptance: at the game camera the hut reads as one damaged roof burning in depth; a 2x crop shows no horizontal shelves.
+  2. VALUE STRUCTURE IN EVERY FLAME (Opus, Muse, Astra): uniform mid-orange with a faint lighter centre — give flames a hot
+     yellow-white base core, orange body, darker red tongue tips with dark gaps between tongues (the Absolum read), in the
+     atlas and/or the shader ramp. One recognisable blobby tongue silhouette is reused everywhere — add 2-3 distinct shapes.
+  3. HIT MANTLE BASE (all three): a hard straight horizontal bottom edge across the victim's thighs ("an orange skirt") —
+     break the base into separated tongues rising from the body so the lower torso stays legible; keep the ~5-frame fade.
+  4. CAMPFIRE: the coals read white/unlit behind the stones — glowing ember coals; smoke with density variation; internal
+     breakup in the big smooth flame sheets.
+Shared files: an Opus builder owns vfx-hitfx this round (hit_spark.js, Debris.js) and shares fireLib.js / author_atlas.py /
+the atlas PNG with you — claim edits on docs/notes/_coord-C2.md first, keep the atlas layout compatible (or coordinate a
+migration), run `node --check` before saving any JS with shader template strings.
+Keep: 0 new programs (prewarm anything new), GPU A/B within noise (S1/S5 combat, S3/S5 cast), no stage-1 look change beyond
+the fire. Use KCA_PORT=5191. Evidence: roof still at the game camera (HUD hidden) + roof clip ≥ 40 frames + a 2x roof crop,
+fire-hit strip 0-500 ms + 2x, fireball strip, campfire still + clip + 2x, r10-vs-r11 roof panel, perf A/B, clips + clipcheck.
+progress: --item shared-fire-library --status building --iter 11 → critic. Notes "## Wave C2 r11" in shared-fire-library.md.
+Do not commit. Kill every process you started. End with the json block.

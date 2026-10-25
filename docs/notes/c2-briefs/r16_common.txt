@@ -1,0 +1,50 @@
+ROUND 16 (2026-10-25) — applies to every builder this round. Read this, then your item brief.
+
+State: round 15 is closed, committed and published (master 932a155; GitHub main 2f4273a). The owner playtested it ("excellent,
+tremendous progress"). OWNER DIRECTION THIS ROUND: only the items scoring UNDER 7.5 are worked, and each keeps iterating
+(build → board → next brief) until it reaches 7.5. Items already at ≥ 7.5 (bosses, Viper, stage 1, marauders) are frozen —
+do not change their files. Your item brief lists the previous board verdicts and the fixes, in order. Start from the working
+tree as it is.
+
+MODEL SWAPS THIS ROUND (owner: "if a model doesn't seem able to improve the piece, try a different model"): several items have a
+NEW builder model. Your brief's first line may name the previous team/model — the model named in your task prompt is the one
+doing the work now. Read the previous builder's notes section (docs/notes/<item>.md) closely and continue in its style and
+file layout; you inherit their pipeline. Claude Fable 5.1 is benched for about an hour; Gemini 4 Argon stays benched.
+  ui-flow screens → Claude Opus 5.5 (was Sonnet) · ui-flow hands → GPT-6 Astra (was Opus) · hero-weapons → Claude Sonnet 5.5
+  (was Astra/Fable) · hero-seraphine → Claude Opus 5.5 (was Astra/Fable) · magic-vfx (earth) → GPT-6 Astra (was Sol) ·
+  vfx-hitfx → Claude Opus 5.5 (split from Sol) · shared-fire-library → GPT-6.1 Sol (kept, fire items only) ·
+  enemies-ai → Claude Opus 5.5 (kept; improving).
+
+Machine etiquette (about 8-11 agents share one box: WSL2, 47 GB RAM, RTX 5070):
+- Blender ONLY via tools/blender-run.mjs; captures ONLY via tools/capture.mjs; browsers ONLY via tools/lib/browser.mjs on the
+  shared Xvfb. Never start your own dev server (use http://127.0.0.1:5190) or display. Max 3 Blenders machine-wide (hard cap).
+- The memory gate (tools/lib/memgate.mjs) queues jobs FIFO: Blender needs max(14 GB, its learned peak + 4 GB) of usable memory,
+  a capture needs 4 GB. "waiting for memory"/"queued" is the gate working — wait, never bypass it.
+- Run at most 2 captures of your own at a time (AI team: 3). Prefer one --sheet capture over many stills.
+- ONE Blender job of your own at a time; fast/preview while iterating, ONE release at the end.
+- blender-run prints a STALL line when a job stops progressing: post it on docs/notes/_coord-C2.md and stop only your own job.
+- GPU resets (Windows TDR) still happen: capture reports carry gpuEvents / striped-frame flags. If a capture hits one, re-run it
+  once and note it; never run forced context-loss tests.
+- Perf: every stage x phase must stay <= 12 ms on the ~1650 Ti estimate (docs/PERF.md). Round-15 gate (idle machine): max S5
+  combat 11.30 ms, S4 boss 10.73, S3/S5 cast 10.63 — do not add GPU cost to S5 combat or casts; report a perf A/B (same
+  session) for anything you change in the renderer, shaders or VFX. Busy-machine absolute numbers run high — compare A/B.
+- When you finish: `ps -o pid,etime,args -u knotz2 | grep -E "capture|blender|chrom|perfbench"` and stop anything of yours.
+
+Git: hands off (no checkout/restore/stash/reset/clean/commit). Finish with your notes section ("## Wave C2 rN"), the
+coordination line, `node tools/progress.mjs --item <id> --status critic --iter N --note "..." --shot ...`, and end with the
+single fenced json block the shared brief asks for.
+
+Dev servers (owner rule): 4 shared Vite servers this round, same working tree, all hot-reload. Prefix tool commands with
+KCA_PORT=<port> (or pass --host http://127.0.0.1:<port>):
+  :5190  QA runners (packs, gate) + hero-weapons (Sonnet)
+  :5191  Magic/VFX: fire (Sol), hit fx (Opus), earth (Astra)
+  :5192  UI screens (Opus), UI hands (Astra), Seraphine (Opus)
+  :5193  Crowd AI (Opus)
+Never start or stop a server yourself; if yours is down, post on _coord-C2.md and use :5190 meanwhile. More servers do NOT raise
+the capture limits. The orchestrator shuts :5191-:5193 down at the end of the round.
+
+GPU turn-taking (owner rule 2026-10-25, live now in tools/lib/locks.mjs): captures (capture.mjs, perfbench, ui-overlap, ...)
+WAIT while any Blender GPU job runs, and Blender GPU jobs wait for running captures to finish; arrival order decides. Your
+capture may print "paused: N Blender GPU job running" for as long as a Blender release takes — that is expected: do not kill
+it, do not set KCA_GPU_SHARE, and run long captures in the foreground or a monitored background task. Plan Blender work so
+your own captures are not waiting on your own bake. CPU-only Blender renders (KCA_CYCLES_DEVICE=CPU) are exempt.
