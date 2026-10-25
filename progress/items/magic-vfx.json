@@ -3,12 +3,13 @@
   "title": "Magic spells + VFX",
   "wave": "B",
   "status": "critic",
-  "iter": 14,
-  "score": 7.08,
+  "iter": 15,
+  "score": 7,
   "verdict": "FAIL",
-  "gap": "pillars = stacked square blocks with streaky woodgrain + one straight slit/block (crates/hay bales); L4 fist toy/Lego blocks with orange rings; slab debris; Brann salmon-pink; L4 black band",
-  "note": "r14 basalt prisms/forked pockets, clamped collapse, stone fist+full sink; canon/boss pass, hold6.93ms, S5≤11.01ms, 0new programs; shared CPU gate open",
+  "gap": "prisms still have even horizontal seams (stacked crates), rectangular sections; stone unreadable without magma; L4 fist box+capsules; cuboid debris; no boss presence",
+  "note": "Astra: clustered hex basalt, metric 2K grain, curled fist and perimeter ejecta; canon/boss pass, hold6.956ms, finalS5cast10.15ms equal, 0new programs; CPU gate open",
   "shots": [
+    "progress/shots/magic-vfx/c2r15/stage1-1p/hold.png",
     "progress/shots/magic-vfx/c2r14/stage1-2p/hold.png",
     "progress/shots/magic-vfx/c2r14/preview8-tiers/L2_peak.png",
     "progress/shots/magic-vfx/c2r13/target-perf-release/hold.png",
@@ -48,6 +49,7 @@
     "progress/shots/magic-vfx/hits1/sheet_a.png"
   ],
   "clips": [
+    "progress/shots/magic-vfx/c2r15/fist-final/clip.mp4",
     "progress/shots/magic-vfx/c2r14/fist-final/clip.mp4",
     "progress/shots/magic-vfx/c2r13/fist-release/clip.mp4",
     "progress/shots/magic-vfx/c2r12/stage1-2p-release/clip.mp4",
@@ -58,8 +60,7 @@
     "progress/shots/magic-vfx/c2r1/cast-release/clip.mp4",
     "progress/shots/magic-vfx/r7/cast-grain/clip.mp4",
     "progress/shots/magic-vfx/r6/cast-final/clip.mp4",
-    "progress/shots/magic-vfx/r5/storm-final/clip.mp4",
-    "progress/shots/magic-vfx/r5/storm-anvil/clip.mp4"
+    "progress/shots/magic-vfx/r5/storm-final/clip.mp4"
   ],
   "history": [
     {
@@ -149,8 +150,16 @@
       "verdict": "FAIL",
       "gap": "pillars = stacked square blocks with streaky woodgrain + one straight slit/block (crates/hay bales); L4 fist toy/Lego blocks with orange rings; slab debris; Brann salmon-pink; L4 black band",
       "shot": "progress/shots/magic-vfx/c2r14/stage1-2p/hold.png"
+    },
+    {
+      "t": "2026-10-25T12:56:52.918Z",
+      "iter": 15,
+      "score": 7,
+      "verdict": "FAIL",
+      "gap": "prisms still have even horizontal seams (stacked crates), rectangular sections; stone unreadable without magma; L4 fist box+capsules; cuboid debris; no boss presence",
+      "shot": "progress/shots/magic-vfx/c2r15/stage1-1p/hold.png"
     }
   ],
   "created": "2026-09-24T12:09:13.068Z",
-  "updated": "2026-10-25T01:36:12.130Z"
+  "updated": "2026-10-25T12:56:52.918Z"
 }

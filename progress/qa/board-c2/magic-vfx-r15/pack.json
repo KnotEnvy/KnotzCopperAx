@@ -1,0 +1,84 @@
+{
+  "item": "magic-vfx",
+  "round": 15,
+  "images": [
+    {
+      "path": "stage1-1p/hold.png",
+      "what": "Stage 1, Brann 1P, L2 Stone Pillars cast at full eruption hold (peak tick 302), game camera, 1600x900, HUD visible"
+    },
+    {
+      "path": "blind/blind.png",
+      "what": "Blind comparison triptych: three tiles labelled A, B, C, HUD cropped, game-camera earth cast frame and two modern-polish references"
+    },
+    {
+      "path": "stage1-2p/hold.png",
+      "what": "Stage 1, Brann and Seraphine 2P, L2 Stone Pillars cast at full eruption hold, game camera, 1600x900, HUD visible"
+    },
+    {
+      "path": "boss/hold.png",
+      "what": "Stage 2 screen 3 boss fight (Brann and Seraphine 2P), L2 Stone Pillars cast at full eruption hold (peak tick 703), game camera, 1600x900"
+    },
+    {
+      "path": "tiers/L1-L4_peak_2x2.png",
+      "what": "Stage 1 1P game-camera peak frames for L1 spikes, L2 pillars, L3 boulders and L4 fist casts, one frame each, 2x2 layout"
+    },
+    {
+      "path": "crops-2x-stage1-1p-hold.png",
+      "what": "2x nearest crops from stage1-1p/hold.png: column-top-crown, column-face-magma-cracks, base-debris-dust"
+    },
+    {
+      "path": "crops-2x-stage1-1p-unlit-face.png",
+      "what": "2x nearest crops from stage1-1p/silhouette-unlit.png (magic magma heat gain set to 0 for this render, cast rise, not the hold moment): unlit-face-no-magma and unlit-crown"
+    },
+    {
+      "path": "fist/L4_impact.png",
+      "what": "Stage 1 1P L4 earth fist cast at first impact frame, game camera with impact inset card, 1600x900"
+    }
+  ],
+  "clips": [
+    {
+      "path": "stage1-1p/clip.mp4",
+      "clipcheck": "freeze 0 · spike 8 · flash 0 · blank 0"
+    },
+    {
+      "path": "stage1-2p/clip.mp4",
+      "clipcheck": "freeze 0 · spike 10 · flash 0 · blank 0"
+    },
+    {
+      "path": "boss/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "fist/clip.mp4",
+      "clipcheck": "freeze 0 · spike 2 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "earth strike probe (stage 1 1P)",
+      "path": "stage1-1p/strike-probe.json",
+      "headline": "column contact/strike/launch check pass: true"
+    },
+    {
+      "name": "earth strike probe (boss, stage 2)",
+      "path": "boss/strike-probe.json",
+      "headline": "column contact/strike/launch check pass: true; boss magicOcc at peak 0"
+    },
+    {
+      "name": "tier validation (L1-L4, stage 1 1P)",
+      "path": "tiers/all-tiers.json",
+      "headline": "pass true for L1-L4; damage totals 4/8/16/24 per tier; 0 errors; 0 bad programs"
+    },
+    {
+      "name": "L4 fist impact and damage",
+      "path": "fist/fist.json",
+      "headline": "pass true; 24 damage per target; central distinct colours 9210 (readback pass); last top Y -1.235"
+    }
+  ],
+  "errors": [
+    "stage1-2p first run rejected: GPU reset (Windows TDR) mid-capture, 17 striped frames from earth_0039 and 10 black; kept at stage1-2p-tdr-rejected1/, rerun once (clean, 0 striped/black) in stage1-2p/",
+    "No pageErrors or consoleErrors in any accepted run; all reports gpu = ANGLE D3D12 NVIDIA GeForce RTX 5070, OpenGL 4.6; gpuEvents empty",
+    "clipcheck spikes in stage1-1p and stage1-2p cluster at roughly 0.6-0.8 s (frames 19-23), the eruption onset of the cast; no freeze/flash/blank"
+  ],
+  "notes": "Captures are fresh this round from the real game at 1600x900 via tools/capture.mjs with tools/scenarios/earth_magic.mjs (EARTH_CLIP=1, EARTH_DETAIL=1 for collapse, EARTH_UNLIT=1 for the unlit silhouette pair on 1P), earth_tiers.mjs and earth_fist.mjs. Stage 1 2P uses p2=seraphine; boss uses stage=2 screen=3 with Brann and Seraphine. Peak hold frames: 1P tick 302, boss tick 703. Boss scenario probe: magicOcc 0 at peak, so the stones did not hide the boss. Tier census: L1-L4 each pass the damage totals (4/8/16/24) and tier validation. Unlit crop: silhouette-unlit.png was taken at the first cast sample at or after tick 24, so it shows the rising eruption, not the peak hold; the crop shows the same column face with magma heat disabled. Blind check: the blind 'ours' tile is a game-camera frame (earth cast, 1P, frame 36) from a SEPARATE capture kept outside the pack at progress/tmp/blindsrc-magic-vfx-r15/ (HUD removed by cropping y 0-214). Compared against every 1600x900 PNG in the pack (hold, eruption, peak, settle, crumble, earth_*.png, fist, tiers, boss, 2P, bloom, before, silhouette frames): smallest mean abs diff 5.0 (crumble-plus-100ms), no pixel match; the blind frame is not used anywhere else in the pack. blind/key.json was written by blindpair and was not opened. Extra files not in images[]: stage1-1p/crumble-plus-100ms.png, -200ms, -300ms (collapse offsets), thumb-0.5x-stage1-1p-hold.png (0.5x thumbnail of the 1P hold, 800x450), sheet.png contact sheets in stage1-1p, stage1-2p, boss and fist (frames 0-11 only, so motion judgement should use the clips); channel-bloom-on/off.png on 1P and 2P bloom checks. The 2P strike-probe.json was not listed as a probe. Captures and clip checks are the only evidence used; no builder images reused."
+}

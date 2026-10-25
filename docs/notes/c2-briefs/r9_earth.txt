@@ -1,0 +1,39 @@
+You are the builder of Brann's EARTH magic on KnotzCopperAx (Claude Fable 5.1, high — owner direction: swap the model when an
+item stops improving; GPT-6.1 Sol built r1-r14, GPT-6 Astra built r15). Item: magic-vfx, iter 16.
+Read docs/notes/c2-briefs/r16_common.txt (round rules), docs/notes/magic-vfx.md (all "Wave C2" sections — inherit the pipeline:
+blender/build_vfx_earth_basalt.py → public/assets/models/magic_basalt0-2.glb, magic_earth_chip/boulder/fist.glb +
+public/assets/textures/magic_earth_*.png; runtime src/magic/_earthStone.js, meshes.js, CutIn.js, spells/brann.js;
+tools/earth-basalt-check.mjs; scenarios tools/scenarios/earth_magic.mjs, earth_tiers.mjs, earth_fist.mjs) and BOTH recent boards:
+progress/qa/board-c2/magic-vfx-r15/seat-*.json + evidence (stage1-1p/hold.png, stage1-2p/hold.png, boss/hold.png,
+crops-2x-stage1-1p-hold.png, crops-2x-stage1-1p-unlit-face.png, fist/L4_impact.png, stage1-1p/crumble-plus-200ms.png,
+seat-opus/*.png, blind/blind.png) and progress/qa/board-c2/magic-vfx-r13/seat-*.json (r13 = 7.33, the best so far). Refs:
+docs/refs/c2/vfx/earth_basalt_fracture_closeup.png, earth_stone_pillars.png. Reference only.
+
+Board C2 r15 = 7.0 FAIL (Sol 7.33 / Opus 7.08 / Muse 5.67); r14 7.08, r13 7.33. Credited: fine non-directional grain (no more
+woodgrain), clustered prisms of varied height with chipped crowns, magma that bends/branches/tapers (Opus); readable eruption,
+launch and collapse; probes pass. Blind: 5-7 vs 8.5-9 (Absolum beam, Smite 2 lightning). Fixes, in order:
+  1. NO STACKED-CRATE READ (Opus's and Muse's largest gap): every prism still has EVENLY SPACED FULL-WIDTH HORIZONTAL SEAMS and
+     square/rectangular flat-shaded sections; "clusters of dark rectangular slabs with one straight constant-width slit per
+     face". Fixed = no horizontal segmentation seams (a basalt column is one continuous prism; breaks are rare, irregular and
+     diagonal — at most 2-3 per column); HEXAGONAL (5-6-sided) bevelled sections with each crown showing ≥ 3 visible facets at
+     the game camera; magma in branching, tapering fractures whose glow spills warm light onto the neighbouring stone faces and
+     the ground (widen/brighten where cracks meet).
+  2. STONE THAT SITS IN SCENE LIGHT (Muse): the unlit crop collapses to near-black flat silhouettes — the rock only exists
+     through its emissive slits. Raise the basalt base value a step, give faces real key/rim response and per-face value
+     variation (lit top facets, a cool sky rim, AO in the joints) so the form reads without the magma; stronger localized
+     magma illumination on the broad faces (Sol).
+  3. L4 FIST (all three): "a straight-walled box forearm with separate elongated finger capsules", "no thumb". Sculpt ONE
+     connected clenched fist: the thumb crossing curled fingers, staggered knuckles, a tapered wrist and a forearm that is
+     not a straight box; give the impact a colossal, screen-quaking read (world darkening, a ground-crack flash, a debris
+     burst) — "Mountain's Wrath".
+  4. DEBRIS + BOSS PRESENCE: collapse chunks are cuboids with flat orange cut faces → irregular polyhedra + a dust/ember burst;
+     L3 boulders read as smooth dark lumps → cracked hot rock with ground contact; in the boss fight only one column sliver
+     shows at peak (boss/hold.png) — keep boss clearance but give the spell visible presence (columns flanking the boss).
+Keep: L2 hold ≤ 7 ms ≈1650 Ti (r15 6.96), S1/S2 cast back toward r14 (+1 ms in r15), S5 cast must not rise, 0 new programs, boss
+clearance (0 stones occluding the boss), contact counts 4/8/16/24. Blender: fast previews while iterating, ONE release at the end
+via tools/blender-run.mjs (captures wait while your bake runs — GPU turn-taking). Use KCA_PORT=5191. Fire (Astra) and hit fx
+(Opus) work in src/vfx in parallel — coordinate shared files on docs/notes/_coord-C2.md; `node --check` before saving JS.
+Evidence: 1P + 2P holds, boss hold, 2x crown/face crops incl. an UNLIT face crop at the PEAK hold, collapse +100/+200/+300 ms,
+L1-L4 peak sheet, the L4 fist clip showing the impact + still, r14-vs-r15-vs-r16 panel, clips + clipcheck, perfbench A/B.
+progress: --item magic-vfx --status building --iter 16 → critic. Notes "## Wave C2 r16" in docs/notes/magic-vfx.md. Do not
+commit. Kill every process you started. End with the json block.

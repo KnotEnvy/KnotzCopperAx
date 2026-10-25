@@ -27,9 +27,11 @@ function stoneFragments(S, x, y, z, ground, n = 6, size = 0.24, split = true) {
   const f = rockField(S.vfx, 'chip', { glow: VEIN }), r = S.r;
   f.glow(.65);
   for (let i = 0; i < n; i++) {
-    const a = i / n * Math.PI * 2 + r.range(-0.4, 0.4), s = size * (i === 0 ? 1.65 : i % 3 === 0 ? .28 : r.range(0.55, 1.1)), speed = r.range(0.7, 2.3);
-    f.add({ pos: { x: x + Math.cos(a) * 0.38, y: y + r.range(-0.28, 0.28), z: z + Math.sin(a) * 0.3 },
-      scale: [s * r.range(.65, 1.5), s * r.range(.45, 1.3), s * r.range(.35, .95)], yaw: a, vel: [Math.cos(a) * speed, y > ground + 0.5 ? r.range(-1.8, 0.3) : r.range(1.4, 3.4), Math.sin(a) * speed * 0.6],
+    const a = i / n * Math.PI * 2 + r.range(-0.4, 0.4), s = size * (i === 0 ? 1.65 : i % 3 === 0 ? .28 : r.range(0.55, 1.1)), speed = size > .35 ? r.range(3.5, 7) : r.range(0.7, 2.3);
+    // Titan ejecta starts at the hand perimeter; centre-born chunks stay hidden inside the fist.
+    const burstRadius = size > .35 ? 2.35 : .38;
+    f.add({ pos: { x: x + Math.cos(a) * burstRadius, y: y + r.range(-0.28, 0.28), z: z + Math.sin(a) * (size > .35 ? 1.3 : .3) + (size > .35 ? 1.15 : 0) },
+      scale: [s * r.range(.65, 1.5), s * r.range(.75, 1.2), s * r.range(.70, 1.1)], yaw: a, vel: [Math.cos(a) * speed, y > ground + 0.5 ? r.range(-1.8, 0.3) : (size > .35 ? r.range(4, 8) : r.range(1.4, 3.4)), Math.sin(a) * speed * 0.6],
       gravity: 15, bounce: 0.3, spin: [r.range(-5, 5), r.range(-4, 4), r.range(-5, 5)], rise: 0, hold: 2.2, sink: 0.45, groundY: ground + s * 0.35,
       onLand: it => {
         if (split && i === 0) earthDust(S, it.x, ground + .02, it.z, 1, .5);
@@ -160,7 +162,7 @@ async function stonePillars(S) {
   await S.intro({ charge: 22, light: 1.8, dark: .24, dist: 16.3, height: 5.5, lookHeight: 1.8 });
   const h = S.hero, speed = 18, foes = S.alive();
   const bosses = foes.filter(e => e.poise || e.kind === 'boss' || e.def?.boss);
-  S.g.magic?.spellLight(h, VEIN, 78);
+  S.g.magic?.spellLight(h, '#ffd4a2', 18);
   // Sword-to-earth breach, 2–3 frames at 60 Hz, followed by the traveling fracture front.
   const gy = S.gy(h.pos.x, h.pos.z);
   coreGlow(S.vfx, { x: h.pos.x + S.F * .7, y: gy + .12, z: h.pos.z + .18 },
@@ -228,7 +230,7 @@ async function boulderRain(S) {
 
 async function mountainsWrath(S) {
   const g = S.g, h = S.hero, vfx = S.vfx;
-  await S.intro({ charge: 34, dark: .48, light: 2.4, dist: 22.5, height: 8 });
+  await S.intro({ charge: 34, dark: .40, light: 1.2, dist: 20, height: 6.2, lookHeight: 2.7 });
   const foes = S.alive();
   const cx = foes.length ? foes.reduce((a, e) => a + e.pos.x, 0) / foes.length : h.pos.x + S.F * 4;
   const cz = 0, gy = S.gy(cx, cz);
@@ -237,7 +239,7 @@ async function mountainsWrath(S) {
   // the fist descends: slow reveal from the sky, then a violent slam
   const fist = rockField(vfx, 'fist', { glow: '#ffc060' });
   fist.glow(1.0);
-  g.magic?.spellLight({ pos: { x: cx - .5, y: gy + .1, z: cz + .4 }, facing: 1 }, '#ffb35c', 100);
+  g.magic?.spellLight({ pos: { x: cx - .5, y: gy + .1, z: cz + .4 }, facing: 1 }, '#ffd0a0', 32);
   const SC = 2.6, y0 = gy + 9, yHit = gy + 0.05;
   const T_REVEAL = 0.72, T_SLAM = 0.13, tick0 = g.tick;
   fist.add({ pos: { x: cx, y: y0, z: cz + 0.2 }, scale: [SC, SC * 0.85, SC], yaw: -0.30 * S.F, tilt: [0.03, 0.025 * S.F], rise: 0.001, hold: T_REVEAL + T_SLAM + 0.9, sink: 0.7, sinkDepth: SC * 3.4,
@@ -272,7 +274,8 @@ async function mountainsWrath(S) {
   earthDust(S,cx,gy+.06,cz,10,1.8,true);
   earthDust(S,cx,gy+.05,cz+1.9,8,1.6,true);
   dustRing(vfx, cx, gy, cz, { radius: 6, alpha: 0.9, life: 1.6, n: 28, size: [0.6, 1.8], stretchX: 1.5 });
-  debris(vfx, cx, gy, cz, { n: 40, speed: [3, 9], up: [5, 11], size: [0.08, 0.26] });
+  stoneFragments(S, cx, gy + .3, cz, gy, 16, .42, false);
+  debris(vfx, cx, gy, cz, { n: 24, speed: [3, 9], up: [5, 11], size: [0.08, 0.26] });
   // shockwave of spikes rippling outward
   for (let ring = 2; ring <= 4; ring++) {   // ring 1 skipped: nothing hides the fist itself
     const n = 3 + ring * 3;

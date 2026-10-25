@@ -39,13 +39,13 @@ export function stoneSurface() {
     const g=c.getContext('2d');g.putImageData(new ImageData(new Uint8ClampedArray(rgba),1,1),0,0);
     const t=new THREE.CanvasTexture(c);t.channel=0;return t;
   };
-  return (surface = { map, bump, normal: neutral([128,128,255,255]), ao: neutral([255,255,255,255]) });
+  return (surface = { map, bump, normal: neutral([128,128,255,255]), ao: neutral([255,255,0,255]) });
 }
 
 export function stoneMaterial(color, glow, veins, protect, basalt = false) {
   const tex = stoneSurface();
   const mat = new THREE.MeshStandardMaterial({ color, map: tex.map, bumpMap: basalt ? null : tex.bump, bumpScale: .055,
-    normalMap: basalt ? tex.normal : null, normalScale: new THREE.Vector2(.75,.75),
+    normalMap: basalt ? tex.normal : null, normalScale: new THREE.Vector2(.38,.38),
     aoMap: basalt ? tex.ao : null, aoMapIntensity: .85,
     roughness: basalt ? 1 : .91, metalness: 0, flatShading: true, vertexColors: basalt,
     emissive: new THREE.Color(glow), emissiveMap: basalt ? null : veins, emissiveIntensity: 0,
@@ -54,12 +54,12 @@ export function stoneMaterial(color, glow, veins, protect, basalt = false) {
   const stoneFill = mat.userData.stoneFill = { value: .24 };
   mat.onBeforeCompile = (shader) => {
     // Low rock-coloured fill preserves shaded stone during the spell's cinematic world-darkening.
-    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>',
+    if (!basalt) shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>',
       '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * 0.2;');
     if (basalt) {
       shader.uniforms.uStoneGain = heatGain;
       shader.uniforms.uStoneFill = stoneFill;
-      // The packed bake supplies cavity (R) and mineral roughness (G) in one texture read.
+      // The packed bake supplies cavity (R), mineral roughness (G) and fine fracture heat (B) in one texture read.
       shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>',
         '#include <roughnessmap_fragment>\n vec4 stoneCavity = texture2D(aoMap, vAoMapUv); roughnessFactor *= stoneCavity.g;');
       shader.fragmentShader = shader.fragmentShader.replace('#include <aomap_fragment>',
@@ -91,7 +91,7 @@ export function stoneMaterial(color, glow, veins, protect, basalt = false) {
       `);
       shader.fragmentShader = 'uniform float uStoneGain; uniform float uStoneFill; varying float vStoneHeat; varying float vStoneBounce; varying float vStoneEnergy; varying float vStoneFall;\n' + shader.fragmentShader;
       shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float heat = max(0.,vStoneHeat) * vStoneEnergy;
+        float heat = max(max(0.,vStoneHeat), stoneCavity.b) * vStoneEnergy;
         float mineral = clamp(texture2D(map, vMapUv).r * 1.8, .35, 1.);
         float facet = .50 + .50 * max(0., dot(normalize(normal), normalize(vec3(-.4,.7,1.))));
         // A recessed basin carries a narrow ivory kernel, orange shoulders and dark red crust.
@@ -122,7 +122,7 @@ export function stoneMaterial(color, glow, veins, protect, basalt = false) {
     `);
 
   };
-  mat.customProgramCacheKey = () => `earth_stone_c2_r14_${protect ? 'protected' : 'solid'}_${basalt ? 'basalt' : 'rock'}`;
+  mat.customProgramCacheKey = () => `earth_stone_c2_r15_${protect ? 'protected' : 'solid'}_${basalt ? 'basalt' : 'rock'}`;
   return mat;
 }
 
