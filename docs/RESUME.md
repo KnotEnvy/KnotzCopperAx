@@ -1,56 +1,58 @@
-# Resume point (2026-10-25: Wave C2 round 15 DONE — owner playtest stop point)
+# Resume point (2026-10-25: Wave C2 round 16 DONE — owner playtest stop point)
 
-Round 15 is finished. All 12 builders landed (11 items; bosses had a gameplay and an asset builder), every item was judged by
-the 3-seat board (none passed; six improved, one held flat, four slipped) and committed in nine checkpoints (9b0ded4,
-abd8190, 77c24dc, 6ea55b5, 7087c17, 49585c0, 840cb4b, 396c699, 135bc0b) plus the close 37388ea, and published to GitHub `main` (2f4273a, game files only). The Viper got the round's first PASS seat (Muse, 8.0 on
-every axis). Playtest gate PASS: full 1P and 2P Chapter 1 complete, 0 page/console/game errors; perf all ≤ 12 ms. Owner changes
-this round: the Fable→Astra swap stayed; up to 4 dev servers (5191-5193 were shut down at round end); captures now WAIT while
-Blender uses the GPU (instead of raising TdrDelay). Argon was still out of quota at launch; Opus built AI/bosses. Nothing is running.
+Round 16 is finished and the build is ready for player testing. Owner direction this round: work only on items under 7.5,
+swap the builder when a model stops improving; late in the round the cut-off was lowered to **7.0**, and items still under 7
+got ONE final round built on new concept reference images (GPT-6.1 Sol low image generation). Everything is committed on
+`master` and published to GitHub `main` (game files only). Playtest gate PASS. Dev servers 5191-5193 were shut down;
+only :5190 stays up. Nothing else is running.
 
 ## How to play
 Dev server: `http://127.0.0.1:5190` (if it is down: `setsid nohup npm run dev > progress/devserver.log 2>&1 &`).
 P1 keyboard: WASD move · J light · K heavy · L jump · I magic · U dodge · Enter start.
 P2 keyboard: Arrows · Numpad1 light · Numpad2 heavy · Numpad3 jump · Numpad5 magic · Numpad0 dodge · NumpadEnter start.
 
-## What changed in round 15 (worth looking at while playing)
-- Stage 1: an authored lane with continuous paired cart ruts, ash crust, footprints; chipped stones, damaged props.
-- Title/select: brighter cobras with real scales and lit eyes, calmer witchfire, the relic as the focal point; each hero has
-  its own select light; the skeletal hands now hold the heroes on a bone palm.
-- Hits: a solid burst across the body that holds 2 frames, bigger metal sparks. Fire: one connected mantle cooling to embers,
-  roof ember beds, campfire variation. Earth magic: rebuilt columns (the board liked them less — reworked next round).
-- Weapons: soft glints that travel along the edges; darker Grudgebrand; red copper Copper Ax.
-- Seraphine: matte hair and a woven braid with a gold cuff. Viper: a broad cobra hood readable from the side.
-- Marauders: faces you can read in play (scowl, brow, mouth); gunmetal mace. Bosses: Varkhul's crimson cape, plume and fur;
-  Morvane's soft green hand flame; two-beat boss idles.
-- Enemies: in co-op, foes now arrive on both sides of each hero; faster first attacks; bigger reactions.
+## What changed in round 16 (worth looking at while playing)
+- Fire (every fire in the game): no more pale-peach cut-outs — flames now run from a small hot core through orange to dark
+  transparent tips, split into curling tongues with holes, tips that break off; the camp fire wraps round the pot; a fire hit
+  starts as a white star and spreads over the body.
+- Hit effects (frozen at 7.58): directional, bigger, readable at play size.
+- Brann's earth magic: the stone columns are the same slate-blue basalt as the other tiers, with chipped breaks and glowing
+  fissures; the level-4 fist is a carved clenched stone fist with a ground-cracking impact.
+- Weapons: the Copper Ax is orange polished copper with a gleam that slides across the blade (no more salmon panels); soft
+  gold/violet sabre trails; Grudgebrand keeps a dark worked-steel face.
+- Seraphine: new swept hair with volume covering the temples, smooth braid cuff, leather leggings, a hand-on-hip select pose.
+- Title/select UI (frozen at 7.67).
+- Enemies: flankers get their own route round both heroes, every foe swings soon after arriving, and bystanders react with
+  distinct poses (recoil, fear, rally roar, brace, circling) when an ally is smashed.
 
-## Round 15 board results (median; PASS needs every axis ≥ 8 + blind parity)
-| Item | r15 board | Change | Largest gap → next brief |
-|---|---|---|---|
-| bosses | 7.58 | +0.25 (best) | Varkhul's idle/walk silhouette a column; Morvane floor spark never captured → r6_bosses.txt + r5_boss_assets.txt |
-| enemies-art-3 (viper) | 7.58 | +0.5 (best; 1 PASS seat) | hood reads as helmet + snake stalk; hood too bright in game → r9_enemy_viper.txt |
-| lookdev-stage1 | 7.58 | +0.08 | ruts = straight parallel stripes, same layout on all screens → r9_stage1.txt |
-| enemies-art-1 (marauders) | 7.5 | +0.08 (best) | faces = one painted mask; identical rank silhouettes → r11_enemy_marauder.txt |
-| ui-flow | 7.33 | flat | hand palm not visible at the select camera; cobra scales shaggy; braziers outshine heroes → r7_ui.txt + r7_ui_hands.txt |
-| shared-fire-library | 7.08 | +0.08 | roof fire thin ribbons; hit mantle a white blob that pops out → r10_fire_hitfx.txt |
-| magic-vfx (earth) | 7.08 | -0.25 | new columns read as stacked square blocks with woodgrain → r8_earth.txt |
-| hero-weapons | 7.0 | -0.17 | Copper Ax shows no glint in play (fine on select) → r9_heroes_weapons.txt |
-| enemies-ai | 6.42 | +0.25 | co-op flanks collapse after entry; first-attack tail; co-op pace → r5_ai.txt |
-| vfx-hitfx | 6.25 | -0.25 | bursts too small at play size → r10_fire_hitfx.txt |
-| hero-seraphine | 6.17 | -0.08 | face: flat pasted lips, skewed jaw (hair credited) → r6_heroes_seraphine.txt |
+## Round 16 board results (median; PASS needs every axis ≥ 8 + blind parity — no item passed)
+| Item | Start | Final | Builders this round | Open notes (next time) |
+|---|---|---|---|---|
+| ui-flow | 7.33 | 7.67 | Opus (screens), Astra (hands) | frozen at 7.5 |
+| vfx-hitfx | 6.25 | 7.58 | Opus | frozen at 7.5 |
+| magic-vfx (earth) | 7.08 | 7.58 | Astra → Fable → Opus | cracks read as thin lightning; fist blocky |
+| hero-weapons | 7.0 | 7.5 | Sonnet → Opus | ax gleam blooms; Dusk has no dark side; Grudgebrand flat-angle blow-out |
+| shared-fire-library | 7.08 | 7.33 | Sol → Astra → Opus | flame bodies still smooth sheets at 1x; campfire small next to the pot |
+| hero-seraphine | 6.17 | 6.67 | Opus → Sol (+ refs) | face appeal (eyes, jaw, nose); front hair ribbed; faceted braid; stocky select |
+| enemies-ai | 6.42 | 6.33 | Opus → Sol (+ refs) | 2P flanks one-sided 31-43 % (worst in the first seconds); reactions rare at game camera |
+| bosses / viper / stage 1 / marauders | 7.58 / 7.58 / 7.58 / 7.5 | — | frozen | — |
 
-## Playtest gate (progress/qa/c2-r15-gate/summary.md)
-1P full Chapter 1 PASS; 2P PASS on the re-run. The first 2P attempt logged 4 "softlocks" at stage-5 903-916 s: that is the
-harness's 900 s stage-cap rule (tools/scenarios/playthrough.mjs line 162 logs a softlock when a stage exceeds the cap), not a
-stuck game — but it shows co-op stages got slower (stage 4 794-864 s vs r14 761 s; stage 5 816-917 s); folded into r5_ai.txt.
-Strict 1P: game over in stage 5. 0 page/console/game errors in every run.
+Model swaps that worked: Opus on hit fx (+1.33), earth (7.08 → 7.58) and weapons (7.17 → 7.5); fire sat at 6.75 under three
+builders mid-round until Opus's procedural-flame method change, then climbed to 7.33. Enemy AI: the final round (6.33) scored slightly under round 16's 6.5; the final code was
+kept (new reaction poses, a crash guard, gate passed on it) — the 6.5 version is commit 44d9ea6 if preferred.
+Board files: progress/qa/board-c2/<item>-r<N>/; task log docs/notes/c2_tasks.json (round16).
 
-## Performance (GTX 1650 Ti estimate; budget ≤ 12 ms per stage × phase at High 1080p, docs/PERF.md)
-Gate perfbench on a mostly idle machine: NOTHING over budget — max S5 combat 11.30 ms; S4 boss 10.73, S3/S5 cast 10.63, S5 boss
-10.63. The 12.4-12.8 ms boss numbers builders saw mid-round were machine load (12 agents). One shader compiles during play
-(stage-3 boss, vfx_debris fade — a first-use hitch) → r10_fire_hitfx.txt. CPU slices up to ~130 ms in S4/S5 combat → optional
-r14_perf.txt (Opus xhigh). GPU resets: captures now wait while Blender uses the GPU (tools/lib/locks.mjs); no corrupted capture
-was counted by any board this round.
+## Playtest gate (progress/qa/c2-r16-gate/summary.md)
+1P (Brann) and 2P (Brann + Gorrim) full Chapter 1 PASS on the first attempt: 5 stages, 4 camps, 5 bosses, ending, ranking;
+0 softlocks, 0 page/console/game errors. Strict 1P: game over in stage 5. Perfbench on an idle machine (High 1080p,
+≈1650 Ti): nothing over the 12 ms budget — max stage 2 combat 11.11 ms; stage 4 cast 10.92, stage 4 boss 10.63.
+
+## Known issues to watch while playing
+- Seraphine's braid was seen once sticking out sideways along her outstretched arm in a face-camera frame (it hangs normally
+  in other views) — the gate did not play her; check it when you play Seraphine.
+- 2P: enemies still often end up on one side of a hero for the first seconds of a fight.
+- Concept reference sheets added this round: docs/refs/c2/heroes/seraphine_r17_*.png, docs/refs/c2/ai/*.png (reference
+  only, never shipped).
 
 ## Resource rules (owner, 2026-10-24/25)
 - Never more than **3 Blenders** (tools/blender-run.mjs hard cap). A new build waits until **14 GB** is free

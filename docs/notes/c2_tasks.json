@@ -1751,8 +1751,13 @@
         "result": "5191-5193 stopped (vite pids 340292-4), logs moved to progress/tmp/devserver-logs-r16, pids file removed; 5190 stays"
       },
       "c2-qa-playtest-gate-r16": {
-        "status": "RUNNING",
-        "taskId": "node:delegated-task:command%3Amcp%3Afe9525a1-e0ad-4a1d-918e-1f01d10439c1%3Adelegate-task%3Ac2-qa-playtest-gate-r16"
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3Afe9525a1-e0ad-4a1d-918e-1f01d10439c1%3Adelegate-task%3Ac2-qa-playtest-gate-r16",
+        "result": "PASS: 1P + 2P full Chapter 1 first attempt, 0 softlocks, 0 errors; strict 1P game over S5; perf max S2 combat 11.11 ms ≈1650 Ti (idle); Seraphine braid not checked (not played)"
+      },
+      "c2-commit-r16s": {
+        "status": "DONE",
+        "result": "COMMITTED 33d491c (76 files) final rounds + refs + boards"
       }
     },
     "results": {
@@ -1906,6 +1911,16 @@
       "builders that end turns while waiting on background jobs (Sonnet weapons, Fable earth) complete without a final notification — poll their threads",
       "fire: Sol/Astra/Opus all 6.75; the procedural method fixed bulbs/attachment, board now flags sticker rendering style — one targeted Opus pass; if still flat it is a candidate for the owner's method change",
       "AI iter15: builder kept bots stepping in after 5 s without a hit (pace on the gate) over last-foe-only (skeleton flank 54 vs 63 %, but S4 over target 2/3); A/B switch &botspread=r15"
-    ]
+    ],
+    "status": "DONE 2026-10-25 — owner playtest stop point",
+    "final": {
+      "ui-flow": 7.67,
+      "vfx-hitfx": 7.58,
+      "magic-vfx": 7.58,
+      "hero-weapons": 7.5,
+      "shared-fire-library": 7.33,
+      "hero-seraphine": 6.67,
+      "enemies-ai": 6.33
+    }
   }
 }
