@@ -677,7 +677,7 @@
       "c2-pack-vfx-hitfx-r15": {
         "who": "Haiku 5.5 medium",
         "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-pack-vfx-hitfx-r15",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-pack-shared-fire-library-r9": {
         "who": "Haiku 5.5 medium",
@@ -738,6 +738,26 @@
         "who": "muse seat",
         "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-ui-r15-muse",
         "status": "DONE"
+      },
+      "c2-commit-r15a": {
+        "who": "Haiku committer",
+        "commit": "9b0ded4",
+        "status": "DONE"
+      },
+      "c2-board-hitfx-r15-opus": {
+        "who": "opus seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-hitfx-r15-opus",
+        "status": "DONE"
+      },
+      "c2-board-hitfx-r15-astra": {
+        "who": "astra seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-hitfx-r15-astra",
+        "status": "DONE"
+      },
+      "c2-board-hitfx-r15-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-hitfx-r15-muse",
+        "status": "DONE"
       }
     },
     "devservers": {
@@ -759,7 +779,8 @@
     ],
     "notes": [
       "stage-2 shell rim covering the sea in captures is the existing heave design (same in r14 gate), not a regression",
-      "ui r15 pack: centre hand wrist/heel hidden behind the Seraphine info card in both-READY (real layout issue → next UI brief)"
+      "ui r15 pack: centre hand wrist/heel hidden behind the Seraphine info card in both-READY (real layout issue → next UI brief)",
+      "hitfx r15 pack: heavy-brawl clip moved out of the pack (near-repeat of the blind source); heavy shown via contact strips"
     ],
     "results": {
       "lookdev-stage1": {
@@ -797,11 +818,24 @@
         },
         "verdict": "FAIL",
         "gap": "hands: palm not visible at select camera (floor inside ring) / tubing anatomy / clay surface; cobra scales shaggy; braziers outshine heroes; Seraphine flat"
+      },
+      "vfx-hitfx": {
+        "round": 15,
+        "median": 6.25,
+        "prev": 6.5,
+        "seats": {
+          "astra": 6.75,
+          "opus": 6.25,
+          "muse": 6
+        },
+        "verdict": "FAIL",
+        "gap": "impact too small at play size; reverse light weak; light≈heavy; no victim body pop; kick weak"
       }
     },
     "next_briefs": {
       "lookdev-stage1": "docs/notes/c2-briefs/r9_stage1.txt (Astra high, iter 17)",
-      "ui-flow": "docs/notes/c2-briefs/r7_ui.txt (Sonnet high, iter 16) + r7_ui_hands.txt (Opus high, hands)"
+      "ui-flow": "docs/notes/c2-briefs/r7_ui.txt (Sonnet high, iter 16) + r7_ui_hands.txt (Opus high, hands)",
+      "vfx-hitfx + shared-fire-library": "docs/notes/c2-briefs/r10_fire_hitfx.txt (Sol high, hitfx i16 + fire i10)"
     }
   }
 }

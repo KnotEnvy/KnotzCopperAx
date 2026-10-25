@@ -1,0 +1,55 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, high) on KnotzCopperAx. Items: vfx-hitfx iter 16 + shared-fire-library
+iter 10 (one builder, both items — they share the atlas and FirePool).
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes (vfx-hitfx.md
+"## Wave C2 r15", shared-fire-library.md "## Wave C2 r9") and the six board verdicts first:
+progress/qa/board-c2/vfx-hitfx-r15/seat-*.json (+ brawl/contact_03_light_1.png, sheets/contact-400x225-light-left-heavy-right.png,
+sheets/crops2x-light0-heavy0-victim33.png, sheets/directions-native-480x270.png, kick/kick-strip-400x225.png, blind/blind.png)
+and progress/qa/board-c2/shared-fire-library-r9/seat-*.json (+ crops/fire-hit-strip-000-495ms.png, crops/fire-hit-099ms-flames-2x.png,
+crops/fireball-impact-strip-000-495ms.png, camp-still/shot.png, crops/camp-campfire-flames-2x.png, roof/roof-game.png,
+crops/roof-burning-hole-2x.png). Refs: docs/refs/c2/vfx/hit_impact_frames.png, hit_sparks.png, fire_library.png. Reference only.
+
+HIT FX — Board C2 r15 = 6.25 FAIL (Astra 6.75 / Opus 6.25 / Muse 6.0), down from 6.5. Credited: the opaque core + starburst
+now reads as an impact AT NATIVE SIZE, holds 2 frames, heavy clearly stronger (ground glow, spark spray), no bystander
+covered in any direction. Blind: 4.5-6.5 vs 9 / 9 (TMNT, SoR4) in every seat — the references read at thumbnail size, ours
+does not. The bystander-safe construction is right; the problem is now SCALE and PUNCH at play size. Fixes, in order:
+  1. SCALE AT PLAY SIZE (all three seats' largest gap): the light burst is ~60-80 px across at 1600x900 and a 4-5 px dot at
+     400x225 (Opus); "neither light nor heavy shows any discernible burst at 400x225" (Muse). Target: light spikes span
+     120-160 px at 1600x900 for the 0/33 ms frames (≥ 12 px at 400x225, unmistakable as a star on the victim), heavy ~1.5x
+     that — still confined to the victim's hurt volume (spikes may extend past the silhouette edge but must not cover a
+     bystander's head/torso). Use shape (long tapered spikes, a hard star silhouette, a dark/coloured outer ring for
+     contrast against bright scenes) rather than only more bloom.
+  2. REVERSE LIGHT = FORWARD LIGHT (Astra's largest gap; Opus, Muse): row 2 of the direction strip is still a thin glint at
+     blade level; the probe energy is 50/13 vs 89/51 over-threshold pixels. Same transverse silhouette, size and hold in
+     both swing directions (and heavy-rev 62/30/12 up to heavy-fwd 93/59/35).
+  3. LIGHT vs HEAVY SHAPE (Astra): nearly identical silhouettes at thumbnail size — heavy needs its own choreography (a
+     bigger star + a shock ring / ground-crack flash / directional fan), not just more brightness and particles.
+  4. VICTIM BODY POP (all three seats): at +33 ms the victim shows only a faint warm tint; the point light on/off pair is
+     nearly identical. Add a 1-2 frame victim flash-white/rim on the body (keep albedo readable after) so the hit is felt
+     on the body, not only at the point.
+  5. KICK FINISHER (Opus, Muse): a pale foot puff at 400x225 — give the close_finisher a finisher-grade burst on the dark
+     Thieves' Night stage.
+
+FIRE LIBRARY — Board C2 r9 = 7.08 FAIL (Astra 7.33 / Opus 7.0 / Muse 6.7), +0.08. Credited: the fireball's flames ride the
+falling body and shrink to a red glow; the campfire is the best fire (sparks, tall smoke, frame variation). Blind: below
+Absolum's campfire (6.5-7 vs 7-9). Fixes, in order:
+  6. ROOF FIRES (Astra's and Muse's largest gap; Opus secondary): still 3-4 thin, see-through vertical ribbons around a
+     mostly empty hole, no ember bed, no smoke over the central hut. Fixed = one opaque connected burning mass filling the
+     hole's width, seated on the exposed roof timbers, overlapping short and tall tongues with an orange→red value gradient,
+     a glowing ember/char bed at its base, and an attached smoke column rising from it — reads as one burning volume at the
+     game camera without an inset. Add a roof clip (≥ 40 frames) so roof motion can be judged. (Coordinate with Stages on
+     _coord-C2.md — Astra reworks the stage-1 ground/props this round; the roof holes/anchors are theirs.)
+  7. HIT MANTLE (Opus's largest gap; Astra, Muse): one soft opaque ~1.75 x 2 m blob with blown-white cores that hides the
+     victim's torso 0-297 ms, then vanishes in ONE frame at ~330 ms. Fixed = white-hot only in a small band near the base
+     (< ~15 % of the flame area), orange→red tongues with darkened soot tips rising off the body, the victim's head/arms/
+     silhouette readable through the flame, and a fade over ≥ 3 frames (297→396 ms) to glowing embers on the body before
+     the grey smoke. Fireball: the same white-cored blob; its smoke should rise FROM the body, not sit up-right of it.
+  8. CAMPFIRE: seat a glowing coal bed under the flames and ground the pot; tongues as one fire with a hot base and cooler
+     tips (not soft stacked ribbons with hard outlines).
+
+Perf: r14 gate S5 boss 10.34 / S5 cast 11.20 ms ≈1650 Ti; your r15 S5 combat first sample 12.07 (repeat 11.30) — do not add GPU
+cost on S5 or casts; S1/S5 combat must not rise; 0 new programs; perf A/B on the same session. Use KCA_PORT=5191.
+Evidence per item: both swing directions native + 400x225 (with a size measurement of the burst in px), light-vs-heavy at
+400x225, victim +33 ms crop, kick strip, brawl clip ≥ 40 frames WITH both light and heavy contacts; fire strips stepped at
+33 ms WITH knockback, fireball strip, campfire still + clip, roof still + roof clip; clips + clipcheck, perf A/B. progress:
+both items --status building (vfx-hitfx --iter 16, shared-fire-library --iter 10) → critic. Notes "## Wave C2 r16" /
+"## Wave C2 r10". Do not commit. Kill every process you started. End with the json block (both items).

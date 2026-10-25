@@ -1,0 +1,64 @@
+{
+  "item": "shared-fire-library",
+  "round": 9,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r9/blind/blind.png",
+      "what": "Blind side-by-side composite: three tiles lettered A to C in random order, all scaled to equal height, HUD removed from the game-camera tile before compositing; tile letters carry no meaning"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r9/crops/fire-hit-strip-000-495ms.png",
+      "what": "Stage-1 magic-fire hit at game camera, 16 frames from contact (+0 ms) to +495 ms in 33 ms steps, cropped to the action region (showcase vfx hit_spark, stage lighting, real CombatSystem applyHit with knockback; builder scenario vfx_r9_fire)"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r9/crops/fire-hit-099ms-flames-2x.png",
+      "what": "Nearest-neighbour 2x crop of the victim's flames in the +99 ms frame of the magic-fire hit capture"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r9/crops/fireball-impact-strip-000-495ms.png",
+      "what": "Mounted cinderwyrm fireball impact at game camera, 16 frames from the first sampled tick after the real beast_fireball hit (tick 85) to +495 ms in 33 ms steps, cropped to the action region (showcase mount cinderwyrm ride; builder scenario vfx_r9_fireball)"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r9/camp-still/shot.png",
+      "what": "Thieves' Night camp, 1P (stage bonus, camp 2, gorrim bot), game camera, one still after --warm 8000 with the HUD and stage banner as rendered"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r9/crops/camp-campfire-flames-2x.png",
+      "what": "Nearest-neighbour 2x crop of the campfire flames in the Thieves' Night camp still"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r9/roof/roof-game.png",
+      "what": "Stage 1 (Ashen Wilds), 1P, game camera after --warm 8000, burning roof huts in frame (stage url mode stage stage 1 p1 brann; builder roof scenario vfx_r8_roof, first shot before its smoke toggles)"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r9/crops/roof-burning-hole-2x.png",
+      "what": "Nearest-neighbour 2x crop of the burning roof on the central hut in the stage-1 roof still"
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r9/camp-clip/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "fire-hit timing samples",
+      "path": "progress/qa/board-c2/shared-fire-library-r9/fire-hit/fire-timing.json",
+      "headline": "Per-33 ms fire item state and chest/foe world positions during the magic-fire hit scenario"
+    },
+    {
+      "name": "fireball contact",
+      "path": "progress/qa/board-c2/shared-fire-library-r9/fireball/contact.json",
+      "headline": "beast_fireball hit record (tick, point, target position) from the mounted fireball scenario"
+    },
+    {
+      "name": "fireball attached layers",
+      "path": "progress/qa/board-c2/shared-fire-library-r9/fireball/attachment.json",
+      "headline": "Per-33 ms target, chest and attached fire layer positions after the fireball contact"
+    }
+  ],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "Captures are fresh this round from the real game at 1600x900 on the dev server :5190; all five capture reports (camp-still, camp-clip, fire-hit, fireball, roof) list gpu ANGLE D3D12 NVIDIA GeForce RTX 5070, with zero pageErrors, consoleErrors or gpuEvents. Clip check: camp-clip 60 frames, median change 1.2, zero freeze/spike/flash/blank. No clip exists for the fire hit, fireball or roof; those are 33 ms frame strips. Scenario deviations: the magic-fire and fireball items use the builder scenarios vfx_r9_fire and vfx_r9_fireball rather than --frames 16, because the contact has to be triggered by the scenario; the fire strip is 16 frames from +0 to +495 ms and the fireball strip samples from the first observed contact tick. The fire-hit showcase frames carry a 'VFX · HIT SPARK' caption at bottom left; the strip and 2x crop are cropped above it. The roof still is the builder roof scenario's first shot with the HUD as rendered (the card-hide CSS left the HUD visible in this still); the 2x roof crop is from the same still. Roof smoke on/off shots from the scenario are not in the pack. Blind tile check: the blind tile's region was hashed (raw pixels) and compared against all 95 PNGs under the pack directory, including every images[] entry, the sheet-free frames and the crops; 0 matches on region or full-frame hash. key.json was not opened. Missing from the requested list: no sheet.png for the fire or fireball strips (composited as labelled 4x4 strips instead), and the stage-1 roof run has no clip. Canonical r9 builder captures and the blind comparison were not reused; no src, blender, public, docs or progress/items edits; no Blender run; no server started; capture and blindpair processes were foreground and exited."
+}

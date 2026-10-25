@@ -530,3 +530,14 @@ Same CLIs, same lock files; tested in /tmp rigs first (details + numbers: docs/n
 ## 2026-10-24 — enemies-art-1 C2 r9 (marauders + thieves)
 - blender/lib/charkit.py (enemies-art-1-owned, used by other builders): NEW additive helper `fix_degenerate_uvs(ob, res, min_px=0.25)` — remaps faces whose UV triangle collapsed to a point (they sample ONE texel of another island; the green thief's nose-tip 'shard') onto their best edge-neighbour's UV mapping. Called only from build_enemy_thief.py / build_enemy_marauder.py; no existing function changed.
 - Marauder iron GLB carries glTF material extras `kcaRimScale: 1.35` (read by src/render/characterLook.js since hero-seraphine r13; uniform only, no shader/program change).
+- 2026-10-24 C2 r15 enemies-ai: src/enemies/Enemy.js forwards def.cheatYaw to Actor (unset = old 0.32 default) — Enemy Art B ask
+- 2026-10-25 C2 r15 bosses (Combat, AI & Bosses): `tools/capture.mjs` (additive, diagnostics only): report.startedAt, report.frameWall
+  (wall seconds per frame), report.windowsResets (Windows nvlddmkm resets during the capture, via powershell.exe, ~3 s at the end;
+  `KCA_WIN_RESETS=0` skips) and report.gpuResetXref (first bad frame vs the nearest logged reset). A context loss / striped frame with
+  NO reset within 30 s adds a pageError "GPU CORRUPTION WITHOUT A LOGGED WINDOWS RESET". No change to frames, timing or other output.
+
+- C2 r15 hero-weapons iter8: characterLook weapon-only finite glint now uses actual key/view half vector, longitudinal Gaussian footprint and N.L/N.V fade; added per-material kWeaponShape uniform, retained one shared shader variant. retarget sets weapon dimensions/tint; weaponEnv removes stale transverse-band select aim offsets. Hero meshes/clips and blender/lib untouched; perf verification pending.
+
+- 2026-10-25 Magic & VFX hitfx15/fire9: ENGINE_API shared fire contract updated for single495ms mantle + attached soot/ember residue, whole-quad contact containment and heat holds. Debris.js ONLY kind4 metal scale .30/4.2/.20 and emission size .065–.095; earth stone dimensions/material/program unchanged. No shared renderer shader edits.
+
+- 2026-10-25 C2 r15 Enemy Art C (Varkhul assets): src/enemies/bosses/_look.js bossGrade() — ADDITIVE: a material with userData.kcaGradeDesat (glTF material extras) gets its own kSceneGrade uniform (same scene tint, w = min(def desat, kcaGradeDesat)), pushed into handle.grades so bossShade dims it with the body. Only boss_varkhul.glb M_boss_varkhul_cloth carries it (0.08); every other material is unchanged. Uniform-only, program key untouched (0 new programs). `&clothdesat=0` = old behaviour.

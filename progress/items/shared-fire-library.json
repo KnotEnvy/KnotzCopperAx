@@ -3,12 +3,13 @@
   "title": "Shared authored fire library",
   "wave": "C2",
   "status": "critic",
-  "iter": 8,
-  "score": 7,
+  "iter": 9,
+  "score": 7.08,
   "verdict": "FAIL",
-  "gap": "Board C2 r8 (Astra 7.17 / Muse 6.8 / Opus 6.5; 6.5 -> 7.0): fireball flames riding the knocked-back body + taller camp fire + smoke column credited. Gaps: roof fires still thin flat streaks with faint smoke (Opus); combat fire = separated soft flame stickers / rounded white cores, not one connected burning mass (Astra); tongues barely evolve, pop to grey smoke instead of dwindling to embers; fireball smoke stays at impact while body slides (Muse)",
-  "note": "Changing chest-following fire, staggered burn-down, bold camp and roof smoke.10clean captures; S5combat10.06vs10.15baseline,0new programs. Pack r8.",
+  "gap": "roof fire = thin ribbons, no hole-sized mass/ember bed/smoke; hit mantle white-cored blob hiding torso, pops out in 1 frame; camp no coal bed",
+  "note": "Connected body-following mantle+soot+embers, moving fire-hit/fireball, seated roof beds+tall flames, textured camp.10clean captures/0newprograms; narrow roof/CPU limits. Pack r9.",
   "shots": [
+    "progress/shots/shared-fire-library/r9/fire-game-400x225.png",
     "progress/shots/shared-fire-library/r8/camp-final/camp-game.png",
     "progress/shots/shared-fire-library/r7/camp-final/frame_0000.png",
     "progress/shots/shared-fire-library/r7/fire-final/fire-strip.png",
@@ -29,6 +30,7 @@
     "progress/shots/shared-fire-library/r1/atlas-preview.png"
   ],
   "clips": [
+    "progress/shots/shared-fire-library/r9/fireball/clip.mp4",
     "progress/shots/shared-fire-library/r8/fireball/clip.mp4",
     "progress/shots/shared-fire-library/r7/camp-final/clip.mp4",
     "progress/shots/shared-fire-library/r7/fire-final/clip.mp4",
@@ -105,8 +107,24 @@
       "verdict": "FAIL",
       "gap": "Board C2 r8 (Astra 7.17 / Muse 6.8 / Opus 6.5; 6.5 -> 7.0): fireball flames riding the knocked-back body + taller camp fire + smoke column credited. Gaps: roof fires still thin flat streaks with faint smoke (Opus); combat fire = separated soft flame stickers / rounded white cores, not one connected burning mass (Astra); tongues barely evolve, pop to grey smoke instead of dwindling to embers; fireball smoke stays at impact while body slides (Muse)",
       "shot": "progress/shots/shared-fire-library/r8/camp-final/camp-game.png"
+    },
+    {
+      "t": "2026-10-25T01:08:31.648Z",
+      "iter": 9,
+      "score": 7,
+      "verdict": "FAIL",
+      "gap": "roof fire = thin ribbons, no hole-sized mass/ember bed/smoke; hit mantle white-cored blob hiding torso, pops out in 1 frame; camp no coal bed",
+      "shot": "progress/shots/shared-fire-library/r9/fire-game-400x225.png"
+    },
+    {
+      "t": "2026-10-25T01:08:37.399Z",
+      "iter": 9,
+      "score": 7.08,
+      "verdict": "FAIL",
+      "gap": "roof fire = thin ribbons, no hole-sized mass/ember bed/smoke; hit mantle white-cored blob hiding torso, pops out in 1 frame; camp no coal bed",
+      "shot": "progress/shots/shared-fire-library/r9/fire-game-400x225.png"
     }
   ],
   "created": "2026-10-23T03:32:36.466Z",
-  "updated": "2026-10-24T14:06:56.348Z"
+  "updated": "2026-10-25T01:08:37.399Z"
 }

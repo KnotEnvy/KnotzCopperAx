@@ -1,0 +1,70 @@
+{
+  "item": "vfx-hitfx",
+  "round": 15,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r15/sheets/directions-native-480x270.png",
+      "what": "Native 1600x900 game-camera frames, 480x270 crops centred on each contact flash point (tools/scenarios/vfx_r9_contact.mjs, stage 2, four marauders, real input). Rows: light forward, light reverse, heavy forward, heavy reverse. Columns: 0, 33, 66, 99 ms from contact."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r15/blind/blind.png",
+      "what": "Blind pair, three tiles in neutral letters: one game-camera tile and two shipped-game references (SoR4 crowd brawl, TMNT hit impact). Tile order is random."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r15/brawl/contact_03_light_1.png",
+      "what": "Stage 2 real brawl (/?mode=stage&stage=2&p1=brann&drs=0&capture=1, warm 8000, tools/scenarios/vfx_r9_brawl.mjs variant, four live enemies with four brains, real virtual-device input), 1P Brann light_1 contact frame, game camera, 1600x900, HUD visible."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r15/sheets/contact-400x225-light-left-heavy-right.png",
+      "what": "Downscale to 400x225 of two full game-camera frames at 0 ms from contact, same scenario as the native strip: forward light contact (left) and forward heavy contact (right)."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r15/sheets/crops2x-light0-heavy0-victim33.png",
+      "what": "Nearest-neighbour 2x crops (320x180 source to 640x360), native pixels, game camera: forward light contact 0 ms (left), forward heavy contact 0 ms (centre), light-contact victim body 33 ms after contact (right)."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r15/sheets/light-flare-lights-off-vs-on.png",
+      "what": "Forward light contact at 0 ms, full game-camera frame at 800x450 each: point lights off (left) and on (right). Same scenario and frame as the native contact strip."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r15/kick/kick-strip-400x225.png",
+      "what": "Thieves Night (stage bonus) Brann kick on a thief, five frames 0/33/66/99/132 ms from the close_finisher contact, 400x225 per tile, game camera, HUD visible (tools/scenarios/vfx_r7_kick.mjs)."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r15/brawl/sheet.png",
+      "what": "Stage 2 real brawl, 60 frames at 33 ms steps, contact sheet of kept frames from the game camera (sources 1600x900, downscaled), HUD visible. Light presses at frames 0, 6 and 12; light contacts on frames 3, 9 and 17."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r15/brawl/clip.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 5 \u00b7 flash 0 \u00b7 blank 0",
+      "what": "Stage 2 real brawl, 60 frames at 33 ms (about 2 s), game camera, 1P Brann light presses at frames 0, 6, 12, four live enemies. Light contacts at frames 3, 9, 17; spikes at frames 9 and 17-20."
+    }
+  ],
+  "probes": [
+    {
+      "name": "contact-light-fwd",
+      "path": "progress/qa/board-c2/vfx-hitfx-r15/contact-light-fwd/core-probe.json",
+      "headline": "Flash-point linear luma, 0/33/66/99/132 ms: 6.97/6.75/0.55/0.02/0.03. Flash-ROI max luma (5px radius): 6.97/6.75/0.55/0.04/0.10. ROI pixels above bloom threshold: 89/51/0/0/0 (threshold 1.70, exposure 1.00)."
+    },
+    {
+      "name": "contact-light-rev",
+      "path": "progress/qa/board-c2/vfx-hitfx-r15/contact-light-rev/core-probe.json",
+      "headline": "Flash-point linear luma, 0/33/66/99/132 ms: 6.97/6.59/0.53/0.04/0.07. Flash-ROI max luma (5px radius): 6.97/6.59/0.70/0.58/0.80. ROI pixels above bloom threshold: 50/13/0/0/0 (threshold 1.70, exposure 1.00)."
+    },
+    {
+      "name": "contact-heavy-fwd",
+      "path": "progress/qa/board-c2/vfx-hitfx-r15/contact-heavy-fwd/core-probe.json",
+      "headline": "Flash-point linear luma, 0/33/66/99/132 ms: 7.97/7.96/2.64/0.04/0.03. Flash-ROI max luma (5px radius): 7.97/7.97/2.73/0.22/0.22. ROI pixels above bloom threshold: 93/59/35/0/0 (threshold 1.70, exposure 1.00)."
+    },
+    {
+      "name": "contact-heavy-rev",
+      "path": "progress/qa/board-c2/vfx-hitfx-r15/contact-heavy-rev/core-probe.json",
+      "headline": "Flash-point linear luma, 0/33/66/99/132 ms: 7.97/7.92/2.62/0.04/0.02. Flash-ROI max luma (5px radius): 7.97/7.93/2.62/0.19/0.19. ROI pixels above bloom threshold: 62/30/12/0/0 (threshold 1.70, exposure 1.00)."
+    }
+  ],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "Orchestrator: the heavy-brawl clip was removed from this pack (it contained the same event as another pack asset). Heavy contacts are shown in the native direction strip, the 400x225 pair and the 2x crops."
+}

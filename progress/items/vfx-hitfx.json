@@ -3,12 +3,13 @@
   "title": "VFX: hit feedback + effect library",
   "wave": "B",
   "status": "critic",
-  "iter": 14,
-  "score": 6.5,
+  "iter": 15,
+  "score": 6.25,
   "verdict": "FAIL",
-  "gap": "Board C2 r14 (Astra 6.92 / Opus 6.5 / Muse 5.67), from 6.42: no bystander spill + kick burst + heavy vs light credited; UNANIMOUS: light hit overcorrected - tiny smear on the blade, reads as a sword highlight, invisible at 400x225; heavy fades by 66 ms; chips sub-pixel -> r9_fire_hitfx.txt",
-  "note": "Bounded open Light streaks; Heavy payoff/kick5chips; warm texture-preserving fill.10clean captures; S1/S5 paired GPU unchanged,0new programs. Pack r14.",
+  "gap": "impact too small at play size (60-80px, dot at 400x225); reverse light weak; light≈heavy silhouette; no victim body flash; kick finisher weak",
+  "note": "Transverse torso bursts, held cores, bounded Heavy/kick and larger chips; clean50f brawl. S1 8.24/S5repeat11.30ms,0newprograms; reverse-size/CPU limits disclosed. Pack r15.",
   "shots": [
+    "progress/shots/vfx-hitfx/r15/brawl-contacts-400x225.png",
     "progress/shots/vfx-hitfx/r14/light-fwd/contact-000ms.png",
     "progress/shots/vfx-hitfx/r13/light-native.png",
     "progress/shots/vfx-hitfx/r13/contacts-and-refs-400x225.png",
@@ -43,6 +44,7 @@
     "progress/shots/critic/vfx-hitfx-r1/weights/ko_b.png"
   ],
   "clips": [
+    "progress/shots/vfx-hitfx/r15/brawl/clip.mp4",
     "progress/shots/vfx-hitfx/r14/brawl/clip.mp4",
     "progress/shots/vfx-hitfx/r13/brawl/clip.mp4",
     "progress/shots/vfx-hitfx/r12/brawl-final2/clip.mp4",
@@ -53,8 +55,7 @@
     "progress/shots/vfx-hitfx/r7b/four-enemy-clean/clip.mp4",
     "progress/shots/vfx-hitfx/r7/four-enemy-clean/clip.mp4",
     "progress/shots/vfx-hitfx/r5/brawl-stage2/clip.mp4",
-    "progress/shots/vfx-hitfx/r4/light-game-retry/clip.mp4",
-    "progress/shots/vfx-hitfx/r3/brawl1/clip.mp4"
+    "progress/shots/vfx-hitfx/r4/light-game-retry/clip.mp4"
   ],
   "history": [
     {
@@ -160,8 +161,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r14 (Astra 6.92 / Opus 6.5 / Muse 5.67), from 6.42: no bystander spill + kick burst + heavy vs light credited; UNANIMOUS: light hit overcorrected - tiny smear on the blade, reads as a sword highlight, invisible at 400x225; heavy fades by 66 ms; chips sub-pixel -> r9_fire_hitfx.txt",
       "shot": "progress/shots/vfx-hitfx/r14/light-fwd/contact-000ms.png"
+    },
+    {
+      "t": "2026-10-25T01:31:25.579Z",
+      "iter": 15,
+      "score": 6.25,
+      "verdict": "FAIL",
+      "gap": "impact too small at play size (60-80px, dot at 400x225); reverse light weak; light≈heavy silhouette; no victim body flash; kick finisher weak",
+      "shot": "progress/shots/vfx-hitfx/r15/brawl-contacts-400x225.png"
     }
   ],
   "created": "2026-09-23T21:54:22.996Z",
-  "updated": "2026-10-24T14:12:30.727Z"
+  "updated": "2026-10-25T01:31:25.579Z"
 }
