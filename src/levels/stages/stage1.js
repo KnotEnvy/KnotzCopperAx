@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import * as M from '../../render/materials.js';
 import { createFireKit } from '../../render/fire.js';
+import { emitHutFire, finishHutFuel } from './stage1/roofFire.js';
 import { preloadFireLibrary, FirePool } from '../../vfx/fireLib.js';
 import { createAmbient } from '../../render/particles.js';
 import { createShafts } from '../../render/shafts.js';
@@ -93,10 +94,10 @@ export default {
     for (const h of HUTS) {
       const r = buildHut({ ...h, y: terrainH(h.x, h.z) - 0.04, mats, kit: villageKit });
       group.add(r.group);
-      for (const f of r.flames) fx.flame(f.p.toArray(), { height: f.h, width: f.w ?? f.h * .6, intensity: f.I, seed: f.seed, speed: f.speed, roof: true, layers: false, heat: false, soot: false });
+      emitHutFire(villageFire, r);
       // One coherent narrowing plume per roof, in the existing authored-fire draw.
       for (const s of r.smoke) villageFire.emit({ clip: 'smoke', pos: [s.p.x, s.p.y + 2.1, s.p.z],
-        size: [2.0, 5.0], life: 4.5, loop: true, phase: h.x*.13, core: 0, alpha: .68,
+        size: [2.4, 5.0], life: 4.5, loop: true, phase: h.x*.13, core: 0, alpha: .76,
         tint: '#8c8189', rot: -.09, soft: .3, floor: s.p.y-.3 });
       // A separate low-density wisp lives behind each opening, not only above it.
       // All puffs remain in the shared fire draw and occlude against real rafters.
@@ -112,6 +113,7 @@ export default {
       });
       lightSpots.push(...r.lights);
     }
+    const roofFuel = finishHutFuel(villageFire); if (roofFuel) group.add(roofFuel);
     buildPalisade(ctx, mats, fx, lightSpots);
 
     // ---- dead trees (mid-ground frame the belt; far ones stand on the hills behind the palisade)

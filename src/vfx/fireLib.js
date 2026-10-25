@@ -21,6 +21,7 @@ attribute vec4 iPosition; // centre xyz, rotation
 attribute vec4 iFrame; // width, height, frame, row
 attribute vec4 iTint; // linear tint, opacity
 attribute vec4 iLife; // erosion, HDR hot core, ground fade, floor y
+attribute vec4 iSurface; // world surface normal, enabled for roof-conformed fuel patches
 attribute vec4 iExtra; // additive, rooted base, radiance ceiling, mirror sign + silhouette skew
 varying vec4 vExtra;
 varying vec2 vUv; varying vec4 vFrame; varying vec4 vTint; varying vec4 vLife;
@@ -35,6 +36,25 @@ void main() {
   p.xy+=rotated;
   // Camera up/right transformed to world: analytical soft ground intersection, no extra pass.
   vY=iPosition.y+viewMatrix[1][1]*rotated.y+viewMatrix[1][0]*rotated.x;
+  if(iSurface.w<-.5) {
+    // Signed height above the real roof plane: fade the root along the slope,
+    // not a camera-horizontal cut. Camera-facing cards otherwise lean through eaves.
+    vec3 delta=vec3(dot(vec2(viewMatrix[0][0],viewMatrix[0][1]),rotated),
+      dot(vec2(viewMatrix[1][0],viewMatrix[1][1]),rotated),
+      dot(vec2(viewMatrix[2][0],viewMatrix[2][1]),rotated));
+    vY=vLife.w+dot(iSurface.xyz,delta+vec3(0.,iPosition.y-vLife.w,0.));
+  }
+  if(iSurface.w>.5) {
+    vec3 normal=normalize(iSurface.xyz);
+    vec3 right=normalize(cross(normal,vec3(0.,0.,1.)));
+    vec3 up=cross(normal,right);
+    vec3 world=iPosition.xyz+right*rotated.x+up*rotated.y;
+    p=modelViewMatrix*vec4(world,1.);
+    vY=world.y;
+  }
+  if(iSurface.w>1.5) { // Shared-material, mesh-conformed roof fuel vertices.
+    p=modelViewMatrix*vec4(position,1.); vY=position.y;
+  }
   vDepth=-p.z;
   gl_Position=projectionMatrix*p;
 }`;
@@ -55,6 +75,12 @@ vec4 frame(float f) {
   float footprint=max(length(dx),length(dy))*2048.;
   float limit=min(1.,8./max(footprint,.001));
   return textureGrad(uAtlas,p/8.,dx*limit,dy*limit);
+}
+float fuelHash(vec2 p) { return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float fuelNoise(vec2 p) {
+  vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(fuelHash(i),fuelHash(i+vec2(1.,0.)),f.x),
+    mix(fuelHash(i+vec2(0.,1.)),fuelHash(i+vec2(1.,1.)),f.x),f.y);
 }
 void main() {
   float f=floor(vFrame.z), k=fract(vFrame.z);
@@ -80,27 +106,19 @@ void main() {
   // Only the authored ivory kernel receives HDR; its lifetime is bounded on the CPU.
   color*=1.+hot*vLife.y;
   // Rooted roof flames emerge from a dark brown/red combustion bed in the thatch.
-  float root=min(1.,vExtra.y)*(1.-smoothstep(.12,.44,vUv.y));
+  float root=min(1.,vExtra.y)*(1.-smoothstep(.06,.18,vUv.y));
   color=mix(color,vec3(.035,.006,.001)+color*vec3(.15,.025,.006),root);
   alpha*=mix(1.,smoothstep(.025,.075,vUv.y),min(1.,vExtra.y));
   if(vExtra.y>1.5) {
-    // Short ragged fuel patch, not a border around the aperture. Its centre sits
-    // on the consumer's exact edge floor; isolated bright fissures cross dark char.
-    // Unequal warped coal cells. The former crossed-sine cracks aliased into a
-    // bright checker stripe at the roof camera; keep dark crust dominant.
-    vec2 q=vUv*vec2(17.,6.)+vec2(sin(vUv.y*18.)*.75,sin(vUv.x*21.)*.55);
-    vec2 cell=floor(q),local=fract(q)-.5;
-    float seed=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453);
-    float d=length(local*vec2(1.,1.3))+seed*.12;
-    float crack=smoothstep(.29,.43,d)*(1.-smoothstep(.46,.58,d));
-    crack*=.35+.65*seed;
-    float edge=length((vUv-vec2(.5,.36))/vec2(.48,.24));
-    float bed=1.-smoothstep(.70,1.,edge+seed*.08);
-    float flicker=.88+.12*sin(vFrame.z*.8+seed*17.);
-    vec3 fuel=vec3(.025,.004,.001)+vec3(1.10,.14,.003)*crack*flicker;
-    // A fuel patch, not a second mini flame whose opaque paint masks its coals.
-    color=fuel;
-    alpha=bed*.94*visibility;
+    // Broad carbon with irregular incandescent pockets, no ring/cell outlines.
+    vec2 q=vUv*vec2(11.,13.);
+    float coarse=fuelNoise(q),fine=fuelNoise(q*2.7+8.3);
+    float ember=smoothstep(.46,.78,coarse*.78+fine*.22);
+    float fissure=smoothstep(.58,.77,fine)*smoothstep(.43,.70,coarse);
+    float edge=length((vUv-vec2(.5))/vec2(.49,.47));
+    float bed=1.-smoothstep(.58,1.,edge+(coarse-.5)*.18);
+    color=vec3(.018,.004,.002)+vec3(.72,.065,.002)*ember+vec3(.60,.16,.008)*fissure;
+    alpha=bed*.88*visibility;
   }
   // Invisible padded texels need not shade/blend. Threshold is below one alpha byte;
   // the visible premultiplied edge remains continuous (no opaque silhouette cutout).
@@ -115,7 +133,7 @@ export class FirePool {
     this.capacity = capacity; this.items = [];
     const geo = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1));
     this.attributes = {};
-    for (const key of ['iPosition', 'iFrame', 'iTint', 'iLife', 'iExtra']) {
+    for (const key of ['iPosition', 'iFrame', 'iTint', 'iLife', 'iExtra', 'iSurface']) {
       const attr = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4).setUsage(THREE.DynamicDrawUsage);
       geo.setAttribute(key, attr); this.attributes[key] = attr;
     }
@@ -136,20 +154,21 @@ export class FirePool {
     if (!texture) { u.uDepthInfo.value.x=0; return; }
     u.uDepthInfo.value.set(1,camera.near,camera.far,Math.max(.001,softness));
   }
-  /** Root is a real frayed straw-edge anchor; no interpolation across an empty roof hole.
-   *  The short, wide combustion layer follows that edge below an unequal climbing tongue.
-   *  Both layers use the existing draw/atlas. Returns handles for consumer teardown/tuning.
-   */
-  emitRoofEdge({ pos = [0,0,0], height = 1.4, width = height*.6, phase = 0, life = .9,
-    tint = '#ffc078', alpha = .9 } = {}) {
-    const common={clip:'flame',loop:true,rooted:true,spread:false,tint,core:.27,alpha,life,phase,
-      floor:pos[1]-.06*height,soft:.16*height};
-    const tongue=this.emit({...common,pos:[pos[0],pos[1]+height*.40,pos[2]],size:[width*1.1,height*1.12]});
-    const bed=this.emit({...common,emberBed:true,pos:[pos[0],pos[1]+height*.10,pos[2]+.015],
-      size:[width*1.7,height*.34],phase:phase+.31,core:.08,alpha:alpha*.85});
+  /** Roof fuel lies on the supplied surface normal; tongues rise through its charred edge.
+   * Uses the same instanced material as hits/camp, with no extra draw or program. */
+  emitRoofEdge({ pos = [0,0,0], normal = [0,1,0], height = 1.4, width = height*.6, phase = 0, life = .9,
+    tint = '#ffffff', alpha = .93, fuel = true } = {}) {
+    const bed=fuel ? this.emit({clip:'flame',loop:true,emberBed:true,spread:false,
+      pos:pos.map((v,i)=>v+normal[i]*.025),surface:normal,size:[width*1.9,Math.max(.70,width*1.5)],
+      life,phase,alpha:.9,core:0}) : null;
+    const rootZ=pos[2]-height*.18;
+    const roofY=pos[1]-normal[2]/Math.max(.1,normal[1])*(rootZ-pos[2]);
+    const tongue=this.emit({clip:'flame',loop:true,rooted:true,spread:false,tint,core:.65,alpha,life,phase,
+      pos:[pos[0],roofY+height*(.31-.13*normal[2]/Math.max(.1,normal[1]))-.04,rootZ],size:[width*1.65,height],rootNormal:normal,
+      mirror:phase>.5?-1:1,skew:(phase-.5)*.35,soft:height*.18,floor:roofY-.06});
     return {bed,tongue};
   }
-  /** One connected mantle, cooling residue and advected soot share the posed chest
+  /** Body ignition tongues, cooling residue and advected soot share the posed chest
    * displacement through knockback. Tips evolve inside the eight-frame mantle. */
   emitCombustion({pos=[0,1,0],target=null,scale=1,dir=1}={}) {
     const node=target?.modelRoot?.getObjectByName('chest') || target?.modelRoot;
@@ -161,10 +180,10 @@ export class FirePool {
       const initial=target.pos.clone(),current=new THREE.Vector3();
       follow=()=>current.copy(target.pos).sub(initial);
     }
-    // One fused mantle replaces the three offset white-root stamps. The second
+    // One atlas mantle contains separated, staggered body ignition roots. The second
     // transient is a small attached ember residue, never another floating tongue.
     const mantle=this.emit({clip:'fireBurst',pos:[pos[0],pos[1]+.20*scale,pos[2]+.025],
-      size:[1.38*scale,1.72*scale],life:.56,follow,core:.24,radiance:1.08,fadeStart:.49,
+      size:[1.38*scale,1.72*scale],life:.56,follow,core:.65,radiance:1.15,fadeStart:.49,
       erosion:0,mirror:dir,grow:-.08,growY:-.04});
     const residue=this.emit({clip:'embers',pos:[pos[0],pos[1]-.20*scale,pos[2]+.04],
       size:[.80*scale,.85*scale],life:.43,delay:.20,fadeIn:.08,follow,core:.35,alpha:.72,grow:-.30});
@@ -175,17 +194,9 @@ export class FirePool {
 
   emit({ clip = 'flame', pos = [0,0,0], size = [1,1], life = .4, loop = false, phase = 0,
     rot = 0, tint = '#ffffff', alpha = 1, core = .65, erosion = .15, vel = [0,0,0], grow = 0, soft = 0, floor = 0, delay = 0, spin = 0, growY = grow,
-    additive = false, rooted = false, spread = true, emberBed = false, fadeIn = 0, fadeStart = .65, radiance = 0, mirror = 1, skew = 0, follow = null } = {}) {
+    additive = false, rooted = false, spread = true, emberBed = false, fadeIn = 0, fadeStart = .65, radiance = 0, mirror = 1, skew = 0, follow = null, surface = null, rootNormal = null } = {}) {
     if (!(clip in FIRE_CLIPS)) throw new Error(`Unknown fire clip: ${clip}`);
     if (this.items.length >= this.capacity) return null;
-    const fuelSize=size;
-    // Keep the supplied timber floor while broad, unequal fuel masses overlap
-    // across the opening. The prior 3.3x stretch made see-through vertical ribbons.
-    if (rooted && clip==='flame' && !emberBed) {
-      const oldHeight=size[1];
-      size=[size[0]*3.40,oldHeight*2.10];
-      pos=[pos[0],pos[1]+(size[1]-oldHeight)*.40,pos[2]];
-    }
     if (loop && clip==='smoke') {
       // The tall roof plume must crest the roofline; its lower companion stays in the hole.
       if(size[1]>=4) { pos=[pos[0],pos[1]-.40,pos[2]+.08]; size=[size[0]*1.12,size[1]*1.10]; }
@@ -194,16 +205,8 @@ export class FirePool {
     const c = new THREE.Color(tint);
     if(loop && clip==='smoke') c.lerp(new THREE.Color('#ffffff'),.82);
     const o={ row: FIRE_CLIPS[clip], pos:[...pos], size:[...size], life:Math.max(.001,life), loop, phase:((phase%1)+1)%1, rot,
-      tint:[c.r,c.g,c.b], alpha, core, erosion, vel:[...vel], grow, growY, spin, soft, floor, additive, rooted, emberBed, fadeIn, fadeStart, radiance, mirror, follow, origin:follow ? [...pos] : null, skew:Math.max(-.4,Math.min(.4,skew)), age:-delay };
+      tint:[c.r,c.g,c.b], alpha, core, erosion, vel:[...vel], grow, growY, spin, soft, floor, additive, rooted, emberBed, fadeIn, fadeStart, radiance, mirror, follow, surface, rootNormal, origin:follow ? [...pos] : null, skew:Math.max(-.4,Math.min(.4,skew)), age:-delay };
     this.items.push(o);
-    // Existing roof consumers already supply the exact frayed edge's floor/anchor.
-    // Give each a low combustion bed without requiring stage-source changes.
-    // Reserve the climbing tongue first; a full pool drops only the secondary bed.
-    if(rooted && spread && clip==='flame' && loop && this.items.length<this.capacity) {
-      this.emit({clip:'flame',rooted:true,spread:false,emberBed:true,loop:true,
-        pos:[pos[0],floor+fuelSize[1]*.10,pos[2]+.025],size:[fuelSize[0]*2.8,fuelSize[1]*.34],
-        life,phase:phase+.31,tint,alpha:alpha*.94,core:.08,soft:fuelSize[1]*.04,floor,radiance});
-    }
     this.update(0); return o;
   }
   update(dt) {
@@ -224,6 +227,7 @@ export class FirePool {
       A.iFrame.setXYZW(n,o.size[0]*growth,o.size[1]*(1+o.growY*t),Math.min(7.999,frame),o.row);
       const onset=o.fadeIn>0 ? Math.min(1,o.age/o.fadeIn) : 1;
       A.iTint.setXYZW(n,o.tint[0],o.tint[1],o.tint[2],o.alpha*onset*(o.loop ? 1 : 1-Math.max(0,(t-o.fadeStart)/Math.max(.001,1-o.fadeStart))));
+      A.iSurface.setXYZW(n,...(o.surface || o.rootNormal || [0,1,0]),o.surface ? 1 : o.rootNormal ? -1 : 0);
       A.iExtra.setXYZW(n,o.additive ? 1 : 0,o.emberBed ? 2 : o.rooted ? 1 : 0,o.radiance,(o.mirror<0 ? -1 : 1)*(1+o.skew));
       const cool=Math.max(0,Math.min(1,(o.age-(o.row===FIRE_CLIPS.blunt ? .066 : .045))/.040));
       const heat=impact ? 1-cool*cool*(3-2*cool) : 1;

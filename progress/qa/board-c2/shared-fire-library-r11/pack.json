@@ -1,0 +1,67 @@
+{
+  "item": "shared-fire-library",
+  "round": 11,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r11/blind/blind.png",
+      "what": "Blind side-by-side composite: three tiles lettered A to C in random order, all scaled to equal height, with HUD bands removed from game-camera tiles before compositing. Tile letters carry no meaning."
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r11/camp-still/shot.png",
+      "what": "Thieves' Night camp, 1P gorrim bot, stage bonus with camp=2, game camera, one still after --warm 8000 (URL mode=stage, stage=bonus, p1=gorrim, bot=1, camp=2, drs=0), HUD and stage banner as rendered."
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r11/camp-still/campfire-flames-2x.png",
+      "what": "Nearest-neighbour 2x crop of the campfire flames, cauldron and coal bed in the Thieves' Night camp still above."
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r11/roof/roof-game.png",
+      "what": "Stage 1 (Ashen Wilds), 1P brann, game camera, one still at the start of the builder roof scenario (URL mode=stage, stage=1, p1=brann, drs=0, --warm 8000; builder scenario vfx_r10_roof). HUD layer hidden before capture. Burning thatched huts in frame."
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r11/roof/roof-hole-2x.png",
+      "what": "Nearest-neighbour 2x crop of the burning roof on the central hut in the stage-1 roof still above."
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r11/fire-hit/strip-native-000-495ms.png",
+      "what": "Magic-fire hit in the showcase vfx hit_spark scene at the game camera (URL mode=showcase, what=vfx, id=hit_spark, cam=game, lighting=stage, drs=0, at=999, every=999; real CombatSystem applyHit with knockback; builder scenario vfx_r9_fire). 16 native frames from contact (+0 ms) to +495 ms in 33 ms steps, read left to right, top to bottom, cropped to the action region. Caption outside the crop."
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r11/fire-hit/flames-099ms-2x.png",
+      "what": "Nearest-neighbour 2x crop of the victim's flames in the +99 ms frame of the magic-fire hit strip above."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r11/camp-clip/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/shared-fire-library-r11/roof/clip.mp4",
+      "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "fire-hit timing samples",
+      "path": "progress/qa/board-c2/shared-fire-library-r11/fire-hit/fire-timing.json",
+      "headline": "Per-33 ms fire item state and chest/foe world positions during the magic-fire hit scenario"
+    },
+    {
+      "name": "fireball attached layers",
+      "path": "progress/qa/board-c2/shared-fire-library-r11/fireball-impact/attachment.json",
+      "headline": "Per-33 ms target, chest and attached fire layer positions after the mounted fireball contact"
+    },
+    {
+      "name": "roof fire layer timing",
+      "path": "progress/qa/board-c2/shared-fire-library-r11/roof/roof-timing.json",
+      "headline": "Per-33 ms roof fire instance positions, sizes and alpha during the stage-1 roof scenario"
+    }
+  ],
+  "errors": [
+    "camp-still, camp-clip, fire-hit, fireball-impact, roof: all report gpu ANGLE D3D12 NVIDIA GeForce RTX 5070, 0 pageErrors, 0 consoleErrors, 0 gpuEvents, 0 striped/black readback frames.",
+    "fire-hit: a stage-1 attempt (URL mode=stage, stage=1, p1=brann) with scenario vfx_r9_fire threw 'Cannot set properties of undefined (setting puppet)' because window.__KCA.showcase does not exist in stage mode. Its output folder was deleted; the strip uses the builder's showcase hit_spark URL instead, so the fire hit is not captured in stage 1.",
+    "roof clip: clipcheck flags one spike at frame 40 (4.28x median change). Frames 38-42 were inspected (roof/spike-neighbours-38-42.png): a fighter steps into a bright flash, a natural melee contact, not a pop or cut. Retained."
+  ],
+  "key": "blind/key.json"
+}

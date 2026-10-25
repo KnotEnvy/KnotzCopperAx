@@ -8,25 +8,25 @@
       "clip": "flame",
       "frame": 0,
       "border2pxMaxAlpha": 0,
-      "transparentPaddingPx": 10
+      "transparentPaddingPx": 12
     },
     {
       "clip": "flame",
       "frame": 1,
       "border2pxMaxAlpha": 0,
-      "transparentPaddingPx": 10
+      "transparentPaddingPx": 13
     },
     {
       "clip": "flame",
       "frame": 2,
       "border2pxMaxAlpha": 0,
-      "transparentPaddingPx": 10
+      "transparentPaddingPx": 13
     },
     {
       "clip": "flame",
       "frame": 3,
       "border2pxMaxAlpha": 0,
-      "transparentPaddingPx": 10
+      "transparentPaddingPx": 14
     },
     {
       "clip": "flame",
@@ -44,61 +44,61 @@
       "clip": "flame",
       "frame": 6,
       "border2pxMaxAlpha": 0,
-      "transparentPaddingPx": 10
+      "transparentPaddingPx": 13
     },
     {
       "clip": "flame",
       "frame": 7,
       "border2pxMaxAlpha": 0,
-      "transparentPaddingPx": 10
+      "transparentPaddingPx": 12
     },
     {
       "clip": "fireBurst",
       "frame": 0,
       "border2pxMaxAlpha": 0,
-      "transparentPaddingPx": 21
+      "transparentPaddingPx": 24
     },
     {
       "clip": "fireBurst",
       "frame": 1,
       "border2pxMaxAlpha": 0,
-      "transparentPaddingPx": 21
+      "transparentPaddingPx": 32
     },
     {
       "clip": "fireBurst",
       "frame": 2,
       "border2pxMaxAlpha": 0,
-      "transparentPaddingPx": 22
+      "transparentPaddingPx": 28
     },
     {
       "clip": "fireBurst",
       "frame": 3,
       "border2pxMaxAlpha": 0,
-      "transparentPaddingPx": 22
+      "transparentPaddingPx": 32
     },
     {
       "clip": "fireBurst",
       "frame": 4,
       "border2pxMaxAlpha": 0,
-      "transparentPaddingPx": 24
+      "transparentPaddingPx": 32
     },
     {
       "clip": "fireBurst",
       "frame": 5,
       "border2pxMaxAlpha": 0,
-      "transparentPaddingPx": 28
+      "transparentPaddingPx": 33
     },
     {
       "clip": "fireBurst",
       "frame": 6,
       "border2pxMaxAlpha": 0,
-      "transparentPaddingPx": 29
+      "transparentPaddingPx": 33
     },
     {
       "clip": "fireBurst",
       "frame": 7,
       "border2pxMaxAlpha": 0,
-      "transparentPaddingPx": 29
+      "transparentPaddingPx": 33
     },
     {
       "clip": "smoke",

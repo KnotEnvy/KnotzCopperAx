@@ -17,7 +17,7 @@ export function buildCampfire({ group, quality = {}, at }) {
   pool.clear();
   for (const [x, z, h, w, phase] of [[0,-.10,2.40,2.10,.0],[-.33,.05,1.65,1.22,.33],[.34,.13,1.50,1.18,.67]]) {
     pool.emit({ clip: 'flame', pos: [x,h*.5,z], size: [w,h], life: .46 + phase*.12,
-      loop: true, phase, core: .16, alpha: phase===0 ? .96 : .62, radiance: 1.10, soft: .12 });
+      loop: true, phase, mirror: phase>.5?-1:1, skew:(phase-.3)*.3, core: .70, alpha: phase===0 ? .96 : .62, radiance: 1.18, soft: .12 });
   }
   pool.emit({ clip: 'smoke', pos: [0,2.65,-.12], size: [2.1,3.0], life: 2.3,
     loop: true, core: 0, alpha: .68, spin: -.13 });
@@ -51,7 +51,7 @@ export function buildCampfire({ group, quality = {}, at }) {
     CB.blob([x, 0.03 + rr * 0.35 + (1 - r) * 0.025, z], rr * (1 + Rn() * 0.4), rr * 0.7, rr * (1 + Rn() * 0.3), (u, v, pp) => {
       const crack = vnoise(pp[0] * 38 + seed, pp[1] * 38, pp[2] * 38);
       const glow = Math.max(0, Math.min(1, (crack - 0.46) * 4.2)) * (0.45 + 0.9 * hot) * (v > 0.2 ? 1 : 0.35);
-      return [0.07 + 2.5 * glow, 0.035 + 0.78 * glow * glow, 0.02 + 0.1 * glow * glow * glow];
+      return [0.025 + 1.65 * glow, 0.008 + 0.20 * glow * glow, 0.003 + 0.012 * glow * glow * glow];
     }, M(0, 0, 0), { seg: 7, rings: 4, noise: 0.35, seed: i + 3, flatBottom: true });
   }
   const coalMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: true });
@@ -75,6 +75,7 @@ export function buildCampfire({ group, quality = {}, at }) {
         o.pos[0]=[0,-.33,.34][i]+.09*Math.sin(now*5+i*2);
       }
       const plume=pool.items[3];
+      plume.alpha=.62+.12*Math.sin(now*2.3)+.05*Math.sin(now*5.1);
       plume.pos[0]=.18*Math.sin(now*2.2); plume.rot=.18*Math.sin(now*1.7);
       pool.update(Math.max(0, Math.min(.1, now - lastTime))); lastTime = now;
       fire.intensity = 34 * fl * scale; bounce.intensity = 7 * fl * scale;

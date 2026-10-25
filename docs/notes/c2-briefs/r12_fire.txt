@@ -1,0 +1,40 @@
+You are the builder of the shared fire library on KnotzCopperAx (Claude Opus 5.5, high — third model on this item by owner
+direction: GPT-6.1 Sol r1-r10 → GPT-6 Astra r11 → you). Item: shared-fire-library, iter 12.
+Read docs/notes/c2-briefs/r16_common.txt (round rules), docs/notes/shared-fire-library.md (all sections — r1-r10 Sol, r11 Astra:
+atlas pipeline src/vfx/author_atlas.py → public/assets/vfx/fire-hit-atlas.png, FirePool/fire shader src/vfx/fireLib.js, campfire
+src/levels/stages/bonus/campfire.js, Astra's roof-conformed fuel patches in src/levels/stages/stage1/ + fireLib), and BOTH last
+boards: progress/qa/board-c2/shared-fire-library-r11/seat-*.json (+ fire-hit/flames-099ms-2x.png, fire-hit/strip-native-000-495ms.png,
+fireball-impact/strip-native-000-495ms.png, roof/roof-game.png, roof/roof-hole-2x.png, seat-opus/roof-clip-tiles.png,
+camp-still/campfire-flames-2x.png, blind/blind.png) and progress/qa/board-c2/shared-fire-library-r10/seat-*.json. Ref:
+docs/refs/c2/vfx/fire_library.png (and the Absolum campfire in the blind tiles). Reference only.
+
+Board r11 = 6.75 FAIL (Sol 7.17 / Opus 6.67 / Muse 6.5); r10 = 6.75 (Sol). Credited r11: the floating shelves are gone (flames sit in
+a charred hole), the hit-mantle skirt edge is gone (separate roots, gradual fade to soot by ~400 ms), fire stays attached through
+the fireball knockdown, the campfire is still the best fire. TWO DIFFERENT MODELS PLATEAUED AT 6.75 WITH THE SAME ROOT CAUSE —
+THE FLAME SHAPES THEMSELVES: "repeated smooth candle stickers" (Sol), "3-4 identical upright teardrop cards with a round
+saturated yellow bulb at the BOTTOM — floating candles or torch heads" (Opus), "smooth uniform cards, visible billboard
+layering, tongues barely churn" (Muse). CHANGE THE METHOD, not the parameters:
+  1. NEW FLAME CONSTRUCTION: re-author the flame look — e.g. a shader-driven flame (scrolling domain-warped noise eroding a
+     shape mask, a temperature ramp: white-yellow core INSIDE the contact zone → orange → dark red tongue tips with dark gaps,
+     tips that tear away and detach over time), or a re-painted flipbook with asymmetric branching, internal dark gaps,
+     irregular hot cores and evolving silhouettes. No repeated bright bulb at the base, no teardrop-sticker silhouette; every
+     instance different (seeded phase/scale/shape). Keep it inside the existing FirePool/one-program budget (prewarm).
+  2. FIRE ON THE BODY (Opus's largest gap): hit/fireball flames hug the torso and limb silhouette with ragged roots on the cloth
+     or skin (attach to 2-4 bones, not one card stack beside the body), hot value in the contact zone, an ignition flash/burst
+     on the +0 ms contact frame, then the existing fade to embers and soot.
+  3. ROOFS THAT BURN (Muse's largest gap; Opus secondary): keep Astra's seating (roots in the roof, no shelves) but give
+     dense overlapping flame VOLUME of varied heights along the hole perimeter and the ridge, orange under-lighting/glow on
+     the adjacent thatch, and a thicker, denser smoke column per burning hut — at the game camera the roof reads as on fire,
+     not as a black char patch with candles. (Stage 1 is frozen at 7.58: only the fire, its anchors and glow — no other look
+     change.)
+  4. CAMPFIRE: interior dark wisps and ragged tips; a deep orange-red coal bed with dark gaps visible between the stones
+     (not white, not hidden); ember glow on the stones.
+Shared files: vfx-hitfx (Opus builder, done this round) owns hit_spark.js / ShapeFx.js / Debris.js; you own fireLib.js /
+author_atlas.py / the atlas / campfire.js. Atlas rows 4/5 (slash/blunt) are no longer used by hit_spark (the boss payoff still
+uses 'blunt') — keep 'blunt' or coordinate on _coord-C2.md. `node --check` every JS file with shader template strings before
+saving (a stray backtick took down all VFX on the shared servers this round).
+Keep: 0 new programs during play, GPU A/B within noise (S1/S5 combat, S3/S5 cast — S5 cast is the tightest), fire attachment.
+Use KCA_PORT=5191. Evidence: a stage-mode fire hit strip if achievable (else showcase; say which), fire-hit 0-500 ms + 2x at +99 ms,
+fireball strip, roof still at the game camera (HUD hidden) + roof clip ≥ 40 frames + 2x roof crop, campfire still + clip + 2x,
+r11-vs-r12 panels (hit and roof), perf A/B, clips + clipcheck. progress: --item shared-fire-library --status building --iter 12 →
+critic. Notes "## Wave C2 r12" in shared-fire-library.md. Do not commit. Kill every process you started. End with the json block.

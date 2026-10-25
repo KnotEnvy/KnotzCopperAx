@@ -3,12 +3,13 @@
   "title": "Shared authored fire library",
   "wave": "C2",
   "status": "critic",
-  "iter": 10,
+  "iter": 11,
   "score": 6.75,
   "verdict": "FAIL",
-  "gap": "roof flames = cards on floating coal-strip shelves above thatch; flat orange (no core/dark tongues); hit mantle skirt edge; campfire coals white",
-  "note": "Broad rooted roof mass+visible coal beds/smoke; readable orange hit mantle with gradual body-bound ember/soot fade; unified campfire over coals. Four clean RTX clips; isolated A/B max10.73ms,0newprograms; cast16clean repeat9.29=9.29. Pack r10; CPU/atlas limits disclosed.",
+  "gap": "flame shapes = repeated smooth candle/teardrop stickers with a bright bulb base; roof seated but no volume/glow; campfire coals hidden",
+  "note": "Astra r11: roof-clipped fuel and slope-faded roots; separated hot hit tongues; camp embers. Four clean capture packs; eight paired GPU rows <=10.25ms, zero new gameplay programs. Independent board pending.",
   "shots": [
+    "progress/shots/shared-fire-library/r11/r10-vs-r11-roof.png",
     "progress/shots/shared-fire-library/r10/roof/roof-game.png",
     "progress/shots/shared-fire-library/r9/fire-game-400x225.png",
     "progress/shots/shared-fire-library/r8/camp-final/camp-game.png",
@@ -132,8 +133,16 @@
       "verdict": "FAIL",
       "gap": "roof flames = cards on floating coal-strip shelves above thatch; flat orange (no core/dark tongues); hit mantle skirt edge; campfire coals white",
       "shot": "progress/shots/shared-fire-library/r10/roof/roof-game.png"
+    },
+    {
+      "t": "2026-10-25T13:17:59.765Z",
+      "iter": 11,
+      "score": 6.75,
+      "verdict": "FAIL",
+      "gap": "flame shapes = repeated smooth candle/teardrop stickers with a bright bulb base; roof seated but no volume/glow; campfire coals hidden",
+      "shot": "progress/shots/shared-fire-library/r11/r10-vs-r11-roof.png"
     }
   ],
   "created": "2026-10-23T03:32:36.466Z",
-  "updated": "2026-10-25T12:31:18.883Z"
+  "updated": "2026-10-25T13:17:59.765Z"
 }
