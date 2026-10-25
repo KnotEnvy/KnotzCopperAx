@@ -1,0 +1,30 @@
+You are a QA runner (Claude Haiku 5.5) building a critic-board EVIDENCE PACK on KnotzCopperAx. Read
+/home/knotz2/code/KnotzCopperAx/docs/notes/_board-C2.md section 1 + "Pack lessons" and docs/notes/_wave-C2.md (resource rules, UPDATED 2026-10-24: memory gate, at most 2 captures of your own at a time, close everything you start) (resource
+rules) first, and follow them exactly. You never edit src/, blender/, public/, docs/ (except nothing) or progress/items.
+Use N=/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node for every node command; dev server http://127.0.0.1:5190 only.
+Run captures in the FOREGROUND and keep working until pack.json exists. Kill only processes you start.
+
+Item: bosses   Round: 15   Pack dir: progress/qa/board-c2/bosses-r15/
+What changed this round (from the builders; context only — capture fresh, never reuse builder images):
+Five bosses (Brute Brothers, Hollow Knight Captains, Wyrm Rider on the Cinderwyrm, Iron Chancellor Varkhul, Morvane). Round 14's board counted a GPU-reset-corrupted stage-1 intro capture, wanted Morvane's hand flame and floor spark improved, idle life, and Varkhul's cape/plume/fur were salmon and soft. Round 15: the capture corruption was traced to Windows GPU resets during Blender bakes (captures now wait while Blender uses the GPU); Morvane's hand burns as soft green flame masses with a mint core and a dark halo behind the claw, the floor spark has the same soft body and a short glow trail; all five bosses have a two-beat idle (weight shift + breath, then a head scan); Varkhul's cape is deep crimson with sculpted folds, a strand-clump horsehair plume, a shingled dark fur mantle, bigger recessed medallions.
+Builders' notes: docs/notes/bosses.md ("## Wave C2 r15" and "Wave C2 r15 — assets") — use them for exact URLs/scenarios/timings.
+
+Captures to take (fresh, real game, 1600x900; read every report.json: gpu must be the RTX 5070; list page/console errors):
+  1. The colour + silhouette lineup (tools/scenarios/boss_lineup.mjs; see the notes for &hero=gorrim) — only the new lineup.
+  2. In-stage boss frames at the game camera for stages 1-5 while each boss is idle/walking (tools/scenarios/boss_stance_stage.mjs),
+     plus an idle strip per boss at 0.6 s and 1.8 s (the new two-beat idle must be visible).
+  3. Boss intro clips (--frames 60 --step 33 --sheet --mp4): stage 4 Varkhul intro, stage 2 captains' entrance, stage 1 Brute
+     Brothers, stage 3 Wyrm Rider, stage 5 Morvane (tools/scenarios/boss_intro_full.mjs; the notes give the URLs). Clipcheck each;
+     keep its card-timing probe output (cardFullTicks / bandCover).
+  4. 2x crops: Varkhul at the game camera (front 3/4: visor, pauldrons, tabard, crimson cape folds, plume, fur mantle),
+     Morvane's burning hand, the green floor spark (time the frame to catch it — it can hit within ~0.3 s).
+  5. REQUIRED: a 4 s in-fight capture at stage=5 screen=2 (--frames 120 --step 33 --sheet --mp4) of the Morvane fight — it must
+     show NO tan/beige ribbon or stretched geometry in any frame (check every frame; list the result in notes).
+  6. Intros: capture each of the five intros once; report any GPU event / restore prompt / black frame per run.
+  If a capture shows "Restoring graphics…" or a black frame (WebGL context loss), keep it in notes and re-run it once.
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a crop, not inside a contact sheet in images[]. Take it from a SEPARATE capture/frame, and before writing pack.json compare it (md5 of the cropped region) against every image in images[]; report the check in notes. Keep the blind source capture OUTSIDE the pack directory (progress/tmp/blindsrc-bosses-r15/), and never name or describe the blind source frame anywhere in pack.json — critics read pack.json. Crop ALL HUD out of the blind tile (health bars, boss bar, score, combo counter, popups).
+Then: clipcheck every clip; 2x nearest close-up crops of the regions named; a blind pair
+($N tools/blindpair.mjs --ours <a game-camera boss frame (stage 4) NOT used elsewhere in the pack, HUD cropped out> --ref refs/modern/absolum_boss-underking.jpg --ref refs/golden-axe/ga-arc_s1_boss-bad-brothers.png
+--out progress/qa/board-c2/bosses-r15/blind) — do NOT open, read, require or load key.json in any way; pack.json per _board-C2.md (≤ 8 images, most
+important first, include blind/blind.png; `what` = what the capture IS, never a judgement).
+End with ONE fenced json block: {"item":"bosses","round":15,"pack":"<path to pack.json>","images":N,"clips":N,"errors":[".."],"notes":".."}

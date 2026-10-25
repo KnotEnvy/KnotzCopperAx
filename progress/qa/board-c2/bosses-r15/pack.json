@@ -1,0 +1,31 @@
+{
+  "item": "bosses",
+  "round": 15,
+  "images": [
+    {"path": "progress/qa/board-c2/bosses-r15/blind/blind.png", "what": "Blind pair: three tiles at equal height, two shipped reference games (modern boss, Golden Axe boss) and one in-game stage-4 Varkhul frame at the game camera (HUD cropped)"},
+    {"path": "progress/qa/board-c2/bosses-r15/cap/01_lineup_col/lineup_sheet.png", "what": "Colour boss lineup (showcase scene=lineup, hero=gorrim, 1600x900 crops): rows idle 0.6 s, idle 1.8 s, walk 0.15 s, walk 0.45 s; columns Brute Brothers, Hollow Knight Captains, Wyrm Rider, Iron Chancellor Varkhul, Morvane"},
+    {"path": "progress/qa/board-c2/bosses-r15/cap/02_lineup_sil/lineup_sheet.png", "what": "Silhouette boss lineup (same scene, sil=1): same rows and columns as the colour lineup"},
+    {"path": "progress/qa/board-c2/bosses-r15/crop_varkhul_s4_2x.png", "what": "2x nearest crop of Iron Chancellor Varkhul in stage 4 at the game camera, walk frame at 44 s (from cap/03_stance_s4 stance_0)"},
+    {"path": "progress/qa/board-c2/bosses-r15/crop_morvane_hand_2x.png", "what": "2x nearest crop of Morvane's burning hand in the stage-5 in-fight clip (cap/05 clip_0094, game camera)"},
+    {"path": "progress/qa/board-c2/bosses-r15/cap/03_stance_s4/stance_crops.png", "what": "In-stage game-camera stance crops of the stage-4 boss (boss_stance_stage, idle/walk moments, 4 frames)"},
+    {"path": "progress/qa/board-c2/bosses-r15/cap/05_morvane_fight4s/sheet.png", "what": "Stage-5 Morvane in-fight 4 s clip, contact sheet of the first 12 frames at 33 ms steps (every frame of the clip was checked, see notes)"}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/bosses-r15/cap/04_intro_s1/clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/bosses-r15/cap/04_intro_s2/clip.mp4", "clipcheck": "freeze 0 · spike 2 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/bosses-r15/cap/04_intro_s3/clip.mp4", "clipcheck": "freeze 0 · spike 3 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/bosses-r15/cap/04_intro_s4/clip.mp4", "clipcheck": "freeze 0 · spike 1 · flash 1 · blank 0"},
+    {"path": "progress/qa/board-c2/bosses-r15/cap/04_intro_s5/clip.mp4", "clipcheck": "freeze 0 · spike 29 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/bosses-r15/cap/05_morvane_fight4s/clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"}
+  ],
+  "probes": [
+    {"name": "intro s1 Brute Brothers card timing", "path": "progress/qa/board-c2/bosses-r15/cap/04_intro_s1/intro_summary.json", "headline": "cardFirstTick 126, cardFullTicks 113, cardTicks 143, bandCoverMean 0, heroCutTicks 0"},
+    {"name": "intro s2 Hollow Knight Captains card timing", "path": "progress/qa/board-c2/bosses-r15/cap/04_intro_s2/intro_summary.json", "headline": "cardFirstTick 106, cardFullTicks 113, cardTicks 143, bandCoverMean 0, heroCutTicks 0"},
+    {"name": "intro s3 Wyrm Rider card timing", "path": "progress/qa/board-c2/bosses-r15/cap/04_intro_s3/intro_summary.json", "headline": "cardFirstTick 143, cardFullTicks 113, cardTicks 142, bandCoverMean 0.056, bandCoverMax 0.187, heroCutTicks 0"},
+    {"name": "intro s4 Varkhul card timing", "path": "progress/qa/board-c2/bosses-r15/cap/04_intro_s4/intro_summary.json", "headline": "cardFirstTick 49, cardFullTicks 111, cardTicks 141, bandCoverMean 0, heroCutTicks 0"},
+    {"name": "intro s5 Morvane card timing", "path": "progress/qa/board-c2/bosses-r15/cap/04_intro_s5/intro_summary.json", "headline": "cardFirstTick 154, cardFullTicks 111, cardTicks 141, bandCoverMean 0, heroCutTicks 0"}
+  ],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "CAPTURES (all fresh, 1600x900, RTX 5070 in every report.json, pageErrors [], consoleErrors [], gpuEvents [], readback 0 striped / 0 black; no 'Restoring graphics' prompt or black frame in any run; no 'paused: N Blender GPU job running' message appeared in any capture log, so no capture waited on Blender this run). Runs: lineup colour + silhouette (hero=gorrim); stance stage 1 (screen 2, 3 shots), 2 (screen 3, 3), 3 (screen 3), 4 (screen 4), 5 (screen 2); intros once each (boss_intro_full, MS 6000, STEP 33, --warm 0, mp4+sheet); 4 s Morvane in-fight clip (stage 5 screen 2, god-mode bots, 120 frames at 33 ms, scenario progress/tmp/bosses-r15-scn/morvane_fight4s.mjs = clear waves, wait for boss intro to end, then 120 frames). IDLE: the two-beat idle is visible in the lineup rows idle 0.6 s vs idle 1.8 s (no separate strip run). 2x CROPS: Varkhul stage 4 and Morvane hand done; GREEN FLOOR SPARK NOT CAPTURED (the fight clip shows no green spark crawl; hit sparks only). MORVANE FIGHT CHECK: all 120 frames inspected on 10 contact sheets (12 per sheet) plus full-res frames 76, 88, 90, 94 and a boss-region montage of 76/84/88/92/94/96. Result: no detached tan ribbon and no stretched geometry seen; the boss robe hem is a tan/brown cloth panel that stays attached to the body in every frame it is visible, swinging wide at about frames 76-96 and reading as a long hem rather than a separate strip. A critic should judge that panel against the rule. Hand and body shapes did not stretch. CLIPCHECK: intros s1 0/0/0/0, s2 spike 2 (frames 67, 139), s3 spike 3 (frames 47, 97, 147), s4 spike 1 + flash 1 at 4.82 s (frame 146, the stage's storm strike after the intro, as r14), s5 spike 29 (frames 171-179 and more around 5.6-5.9 s, the camera hand-back as r14 noted). Fight clip 0/0/0/0. Intro card probe summaries are in the probes list. BLIND: source = a separate stage-4 walk frame from progress/tmp/blindsrc-bosses-r15/cap_s4 (outside this pack dir), HUD-free crop 500x520 around the boss. The md5 check (raw decoded pixels of the crop and the full source frame vs all 214 files under the pack dir, including every frame kept) gave no matches. The blind source is not named in pack.json images or what. The 2x Varkhul crop comes from a different stance run (cap/03_stance_s4), so it is not the blind frame. blindpair wrote blind/blind.png and blind/key.json; key.json was not opened."
+}

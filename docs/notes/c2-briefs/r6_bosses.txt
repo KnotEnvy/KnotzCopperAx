@@ -1,0 +1,35 @@
+You are the Combat, AI & Bosses team on KnotzCopperAx (owner's table: Gemini 4 Argon high if its quota is back, else Claude Opus
+5.5 high, who built r12-r15). Item: bosses, iter 16 (code + animation). Work context-lean; checkpoint your notes often.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), docs/notes/bosses.md
+("## Wave C2 r15" and "Wave C2 r15 — assets") and the r15 board verdicts progress/qa/board-c2/bosses-r15/seat-*.json + evidence
+(cap/02_lineup_sil/lineup_sheet.png, cap/03_stance_s4/stance_crops.png, cap/04_intro_s4/sheet.png, cap/05_morvane_fight4s/
+sheet.png + clip_0094.png, crop_varkhul_s4_2x.png, crop_morvane_hand_2x.png, seat-astra/*.png, seat-sol/*.png) first.
+Enemy Art C narrows Varkhul's upper cape and reworks fur/plume in parallel (r5_boss_assets.txt) — coordinate on _coord-C2.md.
+
+Board C2 r15 = 7.58 FAIL (Astra 7.58 / Sol 7.58 / Muse 6.83) — best yet (7.33 → 7.58); readability 8, fidelity 8. Credited:
+Varkhul's crimson cape with folds, Morvane's shaped green hand flame ("substantially improved" — Sol), distinct intros with
+111-113 full-card ticks and 0 hero cuts, NO corruption this round (the GPU turn-taking rule works). Blind: above the Golden
+Axe tile in two seats, below Absolum (7-7.5 vs 9). Fixes, in order:
+  1. VARKHUL'S SILHOUETTE (Astra's and Sol's largest gap; Muse secondary): in idle and walk his arms, torso and cape collapse
+     into one upright column in the black silhouette lineup and in game-camera frames; only the intro flourish opens it.
+     Repose the BASELINE stance and walk (src/anim/clips/boss_varkhul.js + the two-beat idle): a wider planted base, the
+     weapon-arm elbow clearly separated from the torso, the flail hand held away from the tabard, a deliberate
+     weight-bearing torso angle — and keep those openings through the idle weight shift and the walk cycle. Fixed = arm
+     gesture, supporting leg and flail preparation distinguishable in an unlit silhouette at gameplay size in ordinary
+     frames, without relying on gold trim or the intro. (Enemy Art narrows the upper cape to open the arm/torso gap; agree
+     the shapes with them.)
+  2. MORVANE'S FLOOR SPARK MUST BE SEEN (Muse's largest gap; Astra, Sol: unverified): the 4 s stage-5 fight capture showed no
+     green floor crawl. Make the cast happen reliably in a capture window (a scenario that triggers it, or a fight capture
+     timed to his crouch) and make it readable: Morvane's crouch visibly plants a green spark that crawls along the floor
+     toward a hero, readable at the game camera for ≥ 1 s. Deliver the scenario so the next pack can capture it.
+  3. MORVANE'S HAND vs THE BRAZIERS (Astra, Sol): the hand flame is identifiable but subordinate to the larger, brighter
+     green braziers. Ask Stages on _coord-C2.md for a hook to dim the nearest stage-5 braziers while the hand burns (or a
+     brazier luma cap during the cast); if not available, raise the hand's priority (contrast halo, size pulse at cast).
+  4. VARKHUL'S STAGE-4 INTRO (Muse): he stays near-black for most of the walk-in, hiding the rebuilt cape/trim — bring the
+     rim/key light up earlier in the intro.
+  5. IDLE ACTING (Astra, Sol): the two-beat idles work but read restrained — give Varkhul whole-body authority (a heavier
+     weight shift, a flail roll), keep the others' beats.
+GATE: all five boss fights still complete; boss-phase perf must not rise — report an A/B (the r15 sessions measured S4/S5 boss
+12.4-12.7 ms ≈1650 Ti with AND without changes; the round-15 playtest gate's number is the reference). Use KCA_PORT=5193.
+progress: --item bosses --status building --iter 16 → critic. Notes "## Wave C2 r16". Do not commit. Kill every process you
+started. End with the json block.

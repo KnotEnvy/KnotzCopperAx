@@ -1060,3 +1060,150 @@ skips vipers) — flagged to Enemies & AI / Stages; r8/r9 used a probe copy that
 - Known: cape salmon / plume / medallions = Enemy Art C asks (coord board); the spark is still modest at game distance
   (by design "small"); s3 regular-wave stall flagged to Enemies & AI; Windows TDR resets remain a platform risk
   (TdrDelay owner action, perf-1650 notes); the s1 card covers ≤ 4.8 % of the Brutes' box (was 0.1 % in the deadlocked runs).
+
+## Wave C2 r15
+Builder: Claude Opus 5.5 high (Argon out of quota). Board C2 r14 = 7.33 FAIL. Evidence dir progress/shots/bosses/c2r15/.
+
+**Checkpoint A (20:40, code in, verification running).**
+- 1. RELIABILITY. The board's `intro-s1-run1-readback-garbage` (frames written 11:51:09 → 11:52:12 at ≈0.34 s/frame, first striped
+  frame 156 ≈ 11:52:03) coincides with a LOGGED Windows reset: nvlddmkm 153 at 11:51:59 + 11:52:02 (powershell Get-WinEvent).
+  At that minute the GPU also carried the marauder RELEASE bake (Cycles CUDA, progress/tmp/marauder_c2r9_rel written 11:51–11:53)
+  and ~5 other capture browsers (enemies-ai gate s3boss_1..4 + full2p). My r14 losses match resets too: s3_r3 (frame 53,
+  09:49:54), s1_r2 (frame 74, 09:49:54/59 or 09:53:09), s1_r5 (frame 16, 10:51:24 — r14's "no reset logged" was wrong; the
+  event was there). Every corruption in the r14 record lines up with a logged TDR on a busy GPU; none with boss content.
+  Shared additive edit `tools/capture.mjs` (CHANGELOG_SHARED): every report now has startedAt, frameWall (wall s per frame),
+  windowsResets (nvlddmkm events during the run) and gpuResetXref (first bad frame vs nearest reset); corruption with NO
+  reset within 30 s → pageError "GPU CORRUPTION WITHOUT A LOGGED WINDOWS RESET". (First version mis-read "no events" as a
+  failed query — powershell exits 1 on an empty result; fixed with a KCA_OK marker; runs started before 20:40 lack the field.)
+- 2. MORVANE HAND (`&witchhand=r14` = old): every 'flame' atlas frame is a cluster of 3 sharp tongues → the 4 fanned quads
+  stacked ~12 spikes. Now 2 silhouetted emerald fireBurst lobes + 1 additive core, scrubbed back/forth through the living
+  frames 0–3 (item age set per tick; erosion 0), licks = tiny dying fireBursts, and a soft dark halo just BEHIND the claw
+  (lit alpha pool, black albedo, depth-tested → only the hall behind darkens). Braziers are stage-owned (fire.js billboards,
+  stage5/hall.js) — not dimmed from boss code; the halo is the local-contrast lever.
+- 2b. SPARK (`&witchspark=r14` = old): same soft fireBurst body (0.50×0.62 + lobe + core), always-on floor hot-spot 0.95 m and
+  an emerald glow TRAIL (floor plane every 2 ticks, 0.9 s).
+- 3. IDLE LIFE (`&bossidle=r14` = old): new private `src/anim/clips/_bossIdle.js twoBeat()` rebuilds the five boss idles
+  (brute, captain, morvane_stance, varkhul, wyrm rider ride_idle 1.5 → 3 s) as 8 keys: one-sine weight shift (hips side
+  3–4 cm + counter roll + yaw), raised-cosine breath (chest pitch 3.5–6°, hips rise, weapon/free-hand lift), head scan
+  leading the sway by 60°. Old idles were one breath of ~2° / < 1 cm.
+
+**Checkpoint B (20:55) — reliability evidence + first visual checks.**
+- Board-mode intros (boss_intro_full, MS 6000, STEP 33, --warm 0 --mp4 --sheet, :5190), table `tmp/bosses15/intro_table.py`,
+  runs in `progress/shots/bosses/c2r15/intros/`: 15 runs (s1..s5 ×3 in a row, 3 lanes): **14 clean** (RTX 5070, 0 events,
+  0/182 striped, 0 page/console errors, card 141–143 ticks / 111–113 full). The one bad run, s1_r3, has 58 striped frames
+  from clip_0059 at t 207.76 s → gpuResetXref: Windows reset logged at 20:21:56.8, **Δ −0.5 s**. Magic-VFX's
+  `magic-vfx/c2r14/preview6-2p` went bad at the 20:19:16 reset (Δ −0.4 s). Resets at 20:19:15, 20:21:55 and 20:37:32 also
+  hit s3_r2, s3_r3, s5_r3, s2_r3 and s4_r3, which stayed CLEAN: a reset corrupts some browsers, never boss-specific.
+  Redo s1 ×3 (`redo_s1_r1..3`) running.
+- Audit of all 550 capture reports written 24 Oct (`tmp/bosses15/corruption_audit.py`): 9 corrupted; 7 have a logged reset
+  inside their run window (with in-flight counts 3–13 captures per reset); 2 context losses without one (ui-flow title page
+  09:51:56, enemies-ai stage-1 probe 11:11:44 — neither a boss scene). Every boss corruption = a logged reset.
+- Blender overlap (`tmp/bosses15/blender_xref.py`): 8 of 9 resets today fell inside a running Blender job (7 of them marauder
+  builds — Cycles CUDA bakes; the 11:51:59 one = marauder RELEASE), the 9th (20:19:15) with 13 captures in flight.
+  → For Performance / the owner: CUDA bakes + many WebGL browsers on the one GPU is the TDR pattern.
+- Brute Brothers reveal bisect (`s1_gpu_rt`, realtime capture + game GPU timer on every frame, probe tmp/bosses15/boss_intro_gpu.mjs):
+  4734 timed frames, programs 123 → 123 through the intro (0 shader compiles at the reveal), GPU p50 0.53 ms / p99 18 ms;
+  outliers 35–98 ms during the intro and one 385 ms at the run's end, at random moments with normal draw counts (106–151) =
+  other processes' GPU work (TIME_ELAPSED includes preemption). Nothing near the 2 s TDR threshold; nothing at the reveal.
+- clipcheck spikes in the intros: s2 frame 37 = a hero hit flash on Brann (bots attack the gold captain), s3 frame 142/149
+  (Wyrm Rider), s4 frame 17 (Varkhul's own back-light strike, as r14), s5 frame 174 (camera hand-back, as r14).
+- Hand/spark look (`look/s5_b`, crops `hand_spark_2x_f40/f48.png`): soft green flame masses with licking tips and a mint core,
+  no spikes; at 1x the hand separates from the pale-mint brazier. Fixes after s5_a: fireBurst made the r14 CORE tint read
+  YELLOW → CORE_SOFT [0.3,2.4,1.4]; lobes taller; the spark's old floor ORB (half sunk into the floor → clipped into a hard
+  white block, also in r14) removed in the soft mode; old every-4-tick glow dropped (trail replaces it), hot-spot 0.72 m.
+- Idle (`lineup2`, metric `tmp/bosses15/lineup_diff.mjs` = % pixels |Δ|>24 between the 0.6 s and 1.8 s rows): r14 board
+  brutes 5.4 / captains 3.7 / wyrm 7.7 / varkhul 5.3 / morvane 5.4 % → r15 6.7 / 6.3 / 8.8 / 11.2 / 7.6 % (amplitudes ×1.4
+  after the first pass). Pairs `/tmp`-checked: brute head drops + shoulders turn + hammer shifts; Varkhul leans/twists, flail moves.
+
+## Wave C2 r15 — assets (Enemy Art C)
+Board C2 r14 bosses 7.33 FAIL; asset gap named by all three seats = Varkhul's soft materials ("salmon cape slab, lumpy pink
+plume, white popcorn mantle", "cape-dominated bell"). Asset side only: blender/build_boss_varkhul.py + boss_varkhul GLB.
+Rig / 33 joints / hip landmarks / flail + ball / cape mesh name unchanged. Progress status untouched (bosses builder owns it).
+
+**Checkpoint A (slot-free clay + 3 fast builds + in-game).**
+- WHY SALMON (measured, `tmp/vk15/redstat.mjs` = median of red-hued px): r14 cape in stage 4 = rgb 184/95/89, G/R .52, value
+  .72. Three causes stacked: (1) albedo 118/14/20 + BM.p_rag's additive `rgb*1.25+0.03` fade (a +0.03 on G/B = pink);
+  (2) the shared actor key (characterLook kKeyTone: floor 0.3, lift ≤ ×4) — any non-metal albedo below 0.075 lin lum is
+  scaled ×4, anything between 0.075 and 0.3 is flattened to the SAME 0.3 (that also made the fur's root→tip range one pale
+  value = the "white popcorn"); (3) boss_varkhul.js grade `desat: 0.3` desaturates the albedo BEFORE that lift, so even a
+  pure red lands pink when key-lit. Plate/gold are metal → no diffuse key, unaffected.
+- Fixes: soft albedos all < 0.075 lin lum (cloth 64/5/9, ridges 104/10/14, plume 72/6/10 → tips 116/16/18, fur 15/11/9 →
+  40/33/27 → 76/64/51, tabard border 70/6/10, ink 38/24/18) and own painters (p_cloth_vk: no additive lift; p_plume_vk;
+  p_fur_vk). All soft parts (cape, upper cape, plume, fur mantle, tabard + rags) are now ONE mesh `boss_varkhul_cape` with
+  its own material `M_boss_varkhul_cloth` (same 3 textures — duplicate glTF texture entries deduped in patch_glb_extras —
+  same program) carrying extras `kcaGradeDesat: 0.08`; additive shared edit in src/enemies/bosses/_look.js bossGrade()
+  honours it (own grade uniform, in h.grades for bossShade; `&clothdesat=0` = old; CHANGELOG_SHARED; asked the bosses builder
+  first on _coord-C2.md, no reply). Result (fast3, stage 4 stance crops): cape rgb 87/23/28 – 107/39/50, G/R .26–.36,
+  value .34–.42 (r14 .52 / .72); programs 127 = 127 without the extra.
+- CAPE geometry: new `FoldShell` SDF prim — the shell radius carries the folds (fold_profile: broad round ridges, narrow
+  troughs, 6–7 folds across, shallow under the fur → 3.4 cm deep and splitting at the hem, same phase on the upper and lower
+  cape so one fold line runs shoulders → hem; flat selvage over the last ~12° so the gilt border is a clean 2.4 cm strip).
+  Folds graded in the painter by the same function (dark AO troughs, lit ridges). r13's piping-tube "folds" and the
+  thickness-modulating Displace (corduroy / swiss-cheese holes) removed. Panel = ±72° round the back (r14 a full half cone =
+  two side slabs + the bell), hem flare .2 → .06, upper cape r .50 → .46 and its top 4 cm further back (the narrower cape
+  was carved by the back plate = holes). Hem thickness .65 → .95 cm. Bug found + fixed: FoldShell's angular gradient term
+  blew up on the cone axis → a sliver of "cloth" along the axis (painted gold by the border band) — ρ clamped at 8 cm.
+- PLUME: 13 flattened tapering strand clumps round a thin core, fanning sideways (∝ q^1.8) and in depth toward the tips,
+  own lengths, 6 mm blend = dark partings; root → tip grading + 700/1900 m⁻¹ strand streaks. Own sculpt, rigid on head.
+- FUR: base pelt only gently lumpy (Displace .014 @ 20 ×3 oct → .006 @ 8, shrunk 8 mm) + 96 shingled clumps (5 rows × 28,
+  trace_in onto the pelt, flow = down + outward, flattened along the normal, tips settle onto the next row; none hanging over
+  the chest); streaks along z, near-black grooves (cavity).
+- MEDALLIONS: r .05 → .068 discs 7.5 cm lower (the fur covered them), recessed DARK steel field, one bold S-serpent r .011.
+  TABARD: serpent width .021 → .032, 2.6 → 1.7 turns, gold outline ring, crown .056 → .07, near-black ink.
+- Tris (fast): body 9200 (was ~9956), helm 2578 + plume 1000, pauldrons 1400 ×2, mantle 2188, upper cape 1200, cape 2624,
+  skirt 1300, hands 1198 → 24 248 total (r14 23 194). Stretch QA bad 0 in all 7 poses, body + cape mesh.
+- Slot-free clay preview `tmp/vk15/vk_preview.py` (r13 tool) for every geometry step; probes tmp/vk15/{matprobe,clear}.py.
+
+**Checkpoint C (21:50) — DONE → critic.** All captures RTX 5070; evidence `progress/shots/bosses/c2r15/` (tools copied to `tools/`).
+- 1. Reliability (`intros/summary.txt`, `reset_audit.txt`, `reset_blender_overlap.txt`):
+  | intro | board-mode runs | clean | note |
+  |---|---|---|---|
+  | s1 Brutes | s1_r1–r3, redo_s1_r1–r3 | 5/6 (redo 3/3 in a row) | s1_r3 striped from frame 59, Windows reset 0.5 s before |
+  | s2 Captains | r1–r3 | 3/3 | survived the 20:37:32 reset (r3) |
+  | s3 Wyrm Rider | r1–r3 | 3/3 | survived 20:19:15 + 20:21:55 |
+  | s4 Varkhul | r1–r3 | 3/3 | survived 20:37:32 |
+  | s5 Morvane | r1–r3 | 3/3 | survived 20:19:15 + 20:21:55 |
+  Intro-to-fight per stage (`fights/` + `fights2/s1`, boss_stage_fight 200 × 50 ms from spawn, `intro_fight_sheet.png` built from
+  the MP4 — the capture's own sheet shows only the first 12 frames): all five reach finaleDone + stageClear (TTK s1 70.2 / 104.7,
+  s2 48.7, s3 77.1, s4 102.5, s5 124.6 s), 0 page/console errors; fights/s1 striped from frame 132 at the 20:58:39 reset
+  (Δ −4.4 s) → fights2/s1 clean. Also hit by a reset: my r14-toggle look run (21:40:50, Δ −0.3 s). 12 resets on 24 Oct, 11 of
+  them during a Blender Cycles CUDA job (marauder, Varkhul fast/release, hands, Seraphine); 773 capture reports: 11 corrupted,
+  9 with a logged reset in their window (first bad frame 0.3–4.4 s after it), 2 non-boss context losses without one.
+  Reveal bisect: 0 shader compiles, no GPU outlier at the reveal (realtime GPU timer, `s1_gpu_rt`). No bisect/fix needed in boss
+  code: no corruption without a logged reset. Owner lever = TdrDelay / not baking on CUDA while browsers capture.
+- 2. Cast cue: `look/hand_spark_r14_vs_r15_2x.png` (old spike fan vs soft fireBurst masses), `look/s5_d/hand_spark_2x_r15.png`
+  (hand + crawling spark with trail at 2x), `look/s5_b/hand_spark_2x_f48.png`.
+- 3. Idle: `lineup2/lineup_sheet.png` (rows idle 0.6 / 1.8 s); Δ-pixel metric above.
+- Perf (`perf_ab*`, perfbench --baseline self, base = `&witchhand=r14&witchspark=r14&bossidle=r14`, :5193): S4 boss 12.07 vs
+  12.26 ms ≈1650 Ti (0.986); S5 boss --repeat 3: **12.74 vs 12.83 ms, A/B 1.002 / 0.984 / 1.000**, JS p50 8.6 vs 8.5, 0 new
+  programs, same calls/tris. Single runs scattered 0.95–1.05 GPU and ±10 ms JS (null A/B 8.0/8.5; JS p50 follows GL-call
+  contention: cpuprof busy totals flipped between runs) — the repeat run is the measure.
+- Known: S5 boss is still at the 12 ms edge (as r14); braziers not dimmed (stage-owned); spark readability depends on catching
+  it mid-crawl (sparks often hit within 0.3 s); s5 TTK 125 s vs r14 89 s (bot RNG; finale reached).
+
+**Checkpoint B (ONE release, promoted).**
+- Release `blender/out/varkhul_c2r15_release.log` (q med, 2048 atlas): 1211 s in Blender (queued ~40 min for memory/slot),
+  peak RSS ~10.5 GB in the fast runs. 24 416 tris (body 9200, helm 2578, plume 1000, pauldrons 1400 ×2, mantle 2188, upper
+  cape 1200, cape 2792, skirt 1300, hands 1198 + glow), 4.45 MB, 3 webp 2048 images shared by both lit materials.
+  Stretch QA bad 0 in all 7 poses (body + cloth mesh). Extent unchanged (±0.841 x, height 2.235, hips y 1.04).
+  validate-glb: ALL PASS except the known "far-away joints" (236 cape-hem verts on kilt_B_2 / 9 kilt_R_2 / 5 thigh_R, r13:
+  191) — an ankle-length cape on the 2-joint kilt chain without new joints (contract), same as r13/r14.
+- Promoted to public/assets/models/boss_varkhul.glb (sha256 971e75ab…; r14 release kept in tmp/vk15/r14/).
+- Evidence (progress/shots/bosses/c2r15/assets/, all RTX 5070, 0 page/console errors, 0 GPU events, programs 127 = fast3
+  without the desat extra): final_stance/stance_crops.png (board's boss_stance_stage scenario, stage 4),
+  varkhul_s4_2x_a.png / _b.png (2x nearest game-camera crops), r14_vs_r15_stance_s4.png, final_lineup_sil/lineup_sheet.png,
+  r14_vs_r15_silhouette.png. Cape in stage 4: median rgb 89/17/30, G/R .19, value .35 (r14 184/95/89, .52, .72).
+- Silhouette: the hem bell is gone (narrower panel, less flare) and the plume reads as strands; in the lineup's near-profile
+  view the hanging arms + the cape behind them still make a column, so the pauldrons don't break out as much as the board
+  wants. A narrower UPPER cape wedge (±55°) would open the arm/torso gap — next round (one release per round).
+- Colour lineup: final_lineup_col/lineup_sheet.png + r14_vs_r15_colour.png (mantle a dark brown pelt, not white; plume strands).
+- PERF A/B (perf_ab/summary.md): two IDENTICAL production builds of the current tree (public/_bench, deleted after) with one
+  bench-only loader patch so boss_varkhul.glb comes from each dist dir — the only differing file is the GLB (r14 vs r15).
+  S4 boss, same browser, 16 clean samples each: ratio cand/base **1.003 [0.996, 1.008]** (no measurable change), calls 151 =
+  151, tris 1.596 M vs 1.594 M, 0 new programs. ABSOLUTE ≈1650 Ti: cand 12.45 / base 12.35 ms — BOTH above the 11.1 target
+  (r14 reported 10.34 for S4/S5 boss), so the overshoot is the current tree / busy machine, not this asset → flagged to
+  Performance on _coord-C2.md.
+- Known: silhouette column in the near-profile lineup view (see Checkpoint B); upper cape top stands ~4 cm off the back (only
+  visible from behind); a fine vertical weave line pattern on the cape close up; validate-glb far-joint rule (by design).
+- Next: narrower upper-cape wedge to open the arm/torso gap; pauldron medallions on the pauldrons themselves (ref) if the
+  board still can't read the chest ones; consider letting the fur collar overlap the cape top at the back.

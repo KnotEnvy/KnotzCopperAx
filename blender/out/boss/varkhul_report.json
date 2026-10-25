@@ -3,26 +3,28 @@
   "q": "med",
   "res": 2048,
   "parts": {
-    "body": 9956,
+    "body": 9200,
     "hand_L": 600,
     "hand_R": 598,
     "skirt": 1300,
-    "cape": 2000,
-    "helm": 2992,
-    "pauldron_L": 1500,
-    "pauldron_R": 1500,
-    "mantle": 2588
+    "cape": 2792,
+    "helm": 2578,
+    "pauldron_L": 1400,
+    "pauldron_R": 1400,
+    "mantle": 2188,
+    "upcape": 1200,
+    "plume": 1000
   },
-  "islands_dropped": 28,
+  "islands_dropped": 29,
   "geom_qa": {
     "body": {
       "components": 6,
-      "smallest_component_verts": 30,
+      "smallest_component_verts": 27,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.32661,
+      "signed_volume_m3": 0.32664,
       "validate_repaired": false
     },
     "hand_L": {
@@ -57,27 +59,37 @@
     },
     "cape": {
       "components": 1,
-      "smallest_component_verts": 994,
+      "smallest_component_verts": 1388,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.03618,
+      "signed_volume_m3": 0.01998,
       "validate_repaired": false
     },
     "helm": {
       "components": 1,
-      "smallest_component_verts": 1498,
+      "smallest_component_verts": 1291,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.03235,
+      "signed_volume_m3": 0.0255,
       "validate_repaired": false
     },
     "pauldron_L": {
       "components": 1,
-      "smallest_component_verts": 742,
+      "smallest_component_verts": 692,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.01434,
+      "validate_repaired": false
+    },
+    "pauldron_R": {
+      "components": 1,
+      "smallest_component_verts": 694,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
@@ -85,31 +97,41 @@
       "signed_volume_m3": 0.01432,
       "validate_repaired": false
     },
-    "pauldron_R": {
+    "mantle": {
       "components": 1,
-      "smallest_component_verts": 744,
+      "smallest_component_verts": 1078,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.01429,
+      "signed_volume_m3": 0.0276,
       "validate_repaired": false
     },
-    "mantle": {
-      "components": 3,
-      "smallest_component_verts": 57,
+    "upcape": {
+      "components": 1,
+      "smallest_component_verts": 600,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.04798,
+      "signed_volume_m3": 0.00998,
+      "validate_repaired": false
+    },
+    "plume": {
+      "components": 1,
+      "smallest_component_verts": 502,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "flipped_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume_m3": 0.00312,
       "validate_repaired": false
     }
   },
-  "uv_refolded": 3773,
-  "uv_fill": 0.3042536275805633,
-  "tris": 23194,
-  "tris_cape": 2000,
+  "uv_refolded": 3355,
+  "uv_fill": 0.2945185885372415,
+  "tris": 24416,
+  "tris_cape": 8480,
   "stretch_qa": {
     "body:arms_down": {
       "bad": 0,
@@ -117,27 +139,27 @@
     },
     "body:reach": {
       "bad": 0,
-      "soft": 108
+      "soft": 99
     },
     "body:overhead": {
       "bad": 0,
-      "soft": 98
+      "soft": 93
     },
     "body:kick": {
       "bad": 0,
-      "soft": 34
+      "soft": 27
     },
     "body:crouch": {
       "bad": 0,
-      "soft": 69
+      "soft": 56
     },
     "body:twist": {
       "bad": 0,
-      "soft": 52
+      "soft": 44
     },
     "body:split": {
       "bad": 0,
-      "soft": 26
+      "soft": 21
     },
     "cape:arms_down": {
       "bad": 0,
@@ -153,11 +175,11 @@
     },
     "cape:kick": {
       "bad": 0,
-      "soft": 13
+      "soft": 15
     },
     "cape:crouch": {
       "bad": 0,
-      "soft": 14
+      "soft": 19
     },
     "cape:twist": {
       "bad": 0,
@@ -165,24 +187,24 @@
     },
     "cape:split": {
       "bad": 0,
-      "soft": 17
+      "soft": 19
     }
   },
   "extent": {
     "min": [
       -0.8409629464149475,
-      -0.34184592962265015,
-      -2.559059976192657e-05
+      -0.343237966299057,
+      1.0438388926559128e-05
     ],
     "max": [
       0.8408277034759521,
-      0.5640664100646973,
-      2.2711241245269775
+      0.46888524293899536,
+      2.2349512577056885
     ],
     "hip_z": 0.99,
     "shoulder_x": 0.262
   },
-  "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/varkhul_r13/boss_varkhul_rel2.glb",
-  "glb_mb": 4.448668,
-  "seconds": 1035.2669894695282
+  "glb": "/home/knotz2/code/KnotzCopperAx/tmp/vk15/release.glb",
+  "glb_mb": 4.454808,
+  "seconds": 1211.2422575950623
 }

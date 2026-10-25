@@ -1,0 +1,24 @@
+You are the Enemy Art team (Claude Opus 5.5, high) on KnotzCopperAx — agent C (boss & mount assets). Item: bosses (asset side),
+iter 16. Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes
+(docs/notes/bosses.md "Wave C2 r15 — assets") and the r15 board verdicts progress/qa/board-c2/bosses-r15/seat-*.json + evidence
+(crop_varkhul_s4_2x.png, cap/02_lineup_sil/lineup_sheet.png, cap/03_stance_s4/stance_crops.png, cap/04_intro_s4/sheet.png) first.
+Ref: docs/refs/c2/bosses/varkhul.png. Reference only. The Combat team reposes Varkhul's idle/walk in parallel (r6_bosses.txt)
+— agree the arm/cape shapes on _coord-C2.md.
+
+Board C2 r15 (bosses) = 7.58 FAIL (Astra 7.58 / Sol 7.58 / Muse 6.83) — best yet. Credited: the crimson cape with defined folds
+and the more directional plume (all seats); the salmon is gone. Fixes, in order:
+  1. OPEN THE SILHOUETTE (Astra's and Sol's largest gap — shared with Combat's repose): in the black silhouette lineup and the
+     stage-4 game camera, arms + upper cape still read as one column. Do your own next step: narrow the upper-cape wedge
+     (~±55°) so the arm/torso gap opens, let the fur collar overlap the cape top at the back (and seat the upper cape — it
+     stands ~4 cm off the back). Fixed = helm + pauldrons + both arms + flail distinguishable in the unlit lineup together
+     with Combat's new stance.
+  2. FUR AND PLUME UP CLOSE (Muse): the fur mantle reads as "paw-like clumps / grapes" and the plume as a flat strand-ribbon
+     at 2x. Vary clump size and direction (longer tapering locks down the back, short at the collar), break the plume into
+     uneven strand groups with depth.
+  3. Optional (your r15 next step): serpent medallions on the pauldrons themselves if the chest medallions still don't read.
+Keep: rig/anchors/joint names/hip landmarks/cape mesh name (code contract), the soft-material fix (albedo < 0.075 lin lum, own
+cloth material, kcaGradeDesat 0.08), scale (≈2.2x Gorrim), tri budget, 0 new programs, S4 boss phase must not rise (A/B; only the
+GLB differs). ONE release via tools/blender-run.mjs (Varkhul's learned peak ~18 GB: the memory gate queues you; captures wait
+while your bake runs — GPU turn-taking rule). Use KCA_PORT=5192. Acceptance: unlit lineup + 2x stage-4 crop + r15-vs-r16
+panel. Notes "## Wave C2 r16 — assets". Do not touch progress status (Combat owns it). Do not commit. Kill every process you
+started. End with the json block.

@@ -827,7 +827,7 @@
       "c2-pack-enemies-art-3-r8": {
         "who": "Haiku 5.5 medium",
         "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-pack-enemies-art-3-r8",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-pack-enemies-art-1-r10": {
         "who": "Haiku 5.5 medium",
@@ -852,17 +852,37 @@
       "c2-board-bosses-r15-astra": {
         "who": "astra seat",
         "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-bosses-r15-astra",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-board-bosses-r15-sol": {
         "who": "sol seat",
         "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-bosses-r15-sol",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-board-bosses-r15-muse": {
         "who": "muse seat",
         "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-bosses-r15-muse",
+        "status": "DONE"
+      },
+      "c2-board-viper-r8-astra": {
+        "who": "astra seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-viper-r8-astra",
         "status": "RUNNING"
+      },
+      "c2-board-viper-r8-sol": {
+        "who": "sol seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-viper-r8-sol",
+        "status": "RUNNING"
+      },
+      "c2-board-viper-r8-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-viper-r8-muse",
+        "status": "RUNNING"
+      },
+      "c2-commit-r15e": {
+        "who": "Haiku committer",
+        "commit": "7087c17",
+        "status": "DONE"
       }
     },
     "devservers": {
@@ -973,6 +993,18 @@
         },
         "verdict": "FAIL",
         "gap": "face: flat pasted lips + corner flecks, skewed recessed jaw; hair lock edges; circlet floats; clavicle"
+      },
+      "bosses": {
+        "round": 15,
+        "median": 7.58,
+        "prev": 7.33,
+        "seats": {
+          "astra": 7.58,
+          "sol": 7.58,
+          "muse": 6.83
+        },
+        "verdict": "FAIL",
+        "gap": "Varkhul idle/walk silhouette column; Morvane floor spark not captured; hand below braziers; fur/plume lumpy; s4 intro dark"
       }
     },
     "next_briefs": {
@@ -981,7 +1013,8 @@
       "vfx-hitfx + shared-fire-library": "docs/notes/c2-briefs/r10_fire_hitfx.txt (Sol high, hitfx i16 + fire i10)",
       "magic-vfx": "docs/notes/c2-briefs/r8_earth.txt (Sol high, iter 15)",
       "hero-weapons": "docs/notes/c2-briefs/r9_heroes_weapons.txt (Astra high while the swap holds, else Fable high; iter 9)",
-      "hero-seraphine": "docs/notes/c2-briefs/r6_heroes_seraphine.txt (Astra high while the swap holds, else Fable high; iter 13)"
+      "hero-seraphine": "docs/notes/c2-briefs/r6_heroes_seraphine.txt (Astra high while the swap holds, else Fable high; iter 13)",
+      "bosses": "docs/notes/c2-briefs/r6_bosses.txt (Argon high if quota back, else Opus high; iter 16) + r5_boss_assets.txt (Opus high, Enemy Art C)"
     }
   }
 }
