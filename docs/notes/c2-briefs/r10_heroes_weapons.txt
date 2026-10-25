@@ -1,0 +1,36 @@
+You are the Heroes & Animation builder for the hero weapons on KnotzCopperAx (Claude Sonnet 5.5, high — you built r9 and fixed the
+Copper Ax's missing hotspot). Item: hero-weapons, iter 10. Work it yourself step by step (no sub-agents).
+Read docs/notes/c2-briefs/r16_common.txt (round rules), docs/notes/hero-weapons.md ("Wave C2 r9", your section) and the r9 board
+verdicts progress/qa/board-c2/hero-weapons-r9/seat-*.json + evidence (crops/gorrim-strip-2x.png, crops/gorrim-strip-1x.png,
+crops/seraphine-strip-2x.png, crops/brann-strip-2x.png, crops/select-weapons-2x.png, crops/dusk-select-2x.png, crops/dusk-play-2x.png,
+seat-opus/*.png, stage1-*/value_range_*.json, blind/blind.png) first. Refs: docs/refs/c2/heroes/hero_weapon_materials.png,
+hero_weapons_closeups.png. Reference only.
+
+Board C2 r9 = 7.17 FAIL (Sol 7.5 / Muse 7.0 / Opus 6.83), up from 7.0; readability 8, fidelity 8. Credited by all three: the Copper
+Ax edge streak now visibly travels along both bits as the head turns (probe 28/51 unflashed three-value, 8.8 % bright — "a clear
+gain"); Dusk reads violet in play; Grudgebrand reads as steel in the swing (lit fuller, dark side). Blind: 5-6.5 vs 8-9 (but the
+wide blind frame makes the weapons tiny — see evidence note below). Fixes, in order:
+  1. SERAPHINE'S SWING TRAILS (Opus's largest gap): her Dawn/Dusk trails are hard-edged flat salmon/tan triangular cards with sharp
+     tips and no falloff (seraphine-strip-2x f10, f20-f22) — the same trail-card problem you fixed on Grudgebrand has moved to her
+     sabres. Give her styles the soft crescent profile too (src/vfx/Trails.js — `node --check` before saving!): a crescent that
+     follows the blade arc, gold-tinted for Dawn and violet for Dusk, bright near the blade and fading to transparent at the tail,
+     no straight polygon edges, gone by ~frame 4 of the follow-through. Check every hero's trail style once.
+  2. COPPER AX AT 1x (Muse's largest gap; Opus): at native width (~78 px) and in a wide frame the head is still a small dark maroon
+     shape with only a thin bright edge; and the streak is an even pale peach band around the whole bit perimeter ("a cel
+     outline") while the big red faces stay flat maroon. Concentrate the highlight where the light hits (key-side, ~2x the pixel
+     width, p90 > ~0.65 across the swing) and give each bit FACE a light-to-dark gradient (hammered copper), keeping the body dark
+     and never clipping to peach.
+  3. GRUDGEBRAND SURFACE (Sol's largest gap): the broad blade face is a uniform charcoal with a narrow pale bevel, and the swing
+     reflection resolves into smooth parallel bands. Add restrained forged surface variation (roughness breakup / subtle hammer
+     marks in the ORM/normal or the shader) that breaks up the broad reflection without hiding the fuller; it must read as worked
+     steel at native scale and on the select close-up. Keep its bevel highlight through hitstun/recovery frames too (Muse).
+  4. Dusk on SELECT still pale lavender-grey / blue-white at the tip vs the richer violet in play — bring select toward play.
+EVIDENCE NOTE (the r9 pack could not verify your Grudgebrand trail fix: the bot was hit right after the heavy, so f44-47 were
+hitstun): make sure your own evidence includes a CLEAN unflashed Brann heavy follow-through (a scenario where the target dies or
+is out of range so the recovery plays), and a closer game-camera crop of each hero with the weapon at ~2x.
+Keep: anchors/nodes/hit volumes, 0 new programs, S1/S5 combat ≈ r9, select ≤ 9.64 ms ≈1650 Ti. Coordinate select3d.js /
+weaponEnv / characterLook.js changes on _coord-C2.md (the hit-fx builder also edits characterLook.js — contactFill). Use KCA_PORT=5190.
+Evidence: 12-frame unflashed strips per weapon at 1x + 2x (the ax strip first), Seraphine trail strip 2x (both sabres), Brann clean
+follow-through strip, select both-READY 2x weapon crops, Dusk select-vs-play panel, r9-vs-r10 panels, value-range JSON for all four
+blades, clips + clipcheck, perf A/B. progress: --item hero-weapons --status building --iter 10 → critic. Notes "## Wave C2 r10".
+Do not commit. Kill every process you started. End with the json block.

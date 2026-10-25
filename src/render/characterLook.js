@@ -315,7 +315,7 @@ export function lookForActors(world) {
 // C2 r16 (vfx-hitfx): optional colour, a full-strength hold (frames) and a whole-body white rim with its own life,
 // so a hit can flash the struck BODY for 1-2 frames and settle back to albedo. Defaults = the r7 behaviour.
 const contactMaterials = new Set();
-export function contactFill(root, point, { radius = 1.05, strength = 1.8, life = .09, heavy = false, color = null, hold = 0, white = null, whiteLife = .028 } = {}) {
+export function contactFill(root, point, { radius = 1.05, strength = 1.8, life = .09, heavy = false, color = null, hold = 0, white = null, whiteLife = .028, delay = 0 } = {}) {
   const w = white ?? (heavy ? .24 : 0);
   root?.traverse(o => {
     if (!o.isMesh) return;
@@ -325,7 +325,9 @@ export function contactFill(root, point, { radius = 1.05, strength = 1.8, life =
       u.point.value.set(point.x, point.y, point.z, radius);
       if (color) u.fill.value.set(color[0], color[1], color[2], strength); else u.fill.value.set(1.0, .34, .055, strength);
       u.white.value = w;
-      u.age = 0; u.life = life + hold; u.hold = hold; u.strength = strength; u.w0 = w; u.wLife = whiteLife;
+      // delay (C2 r17 hit fx): the body flash starts after the impact core, so frame 0 keeps the burst's edge crisp
+      if (delay > 0) { u.fill.value.w = 0; u.white.value = 0; }
+      u.age = -delay; u.life = life + hold; u.hold = hold; u.strength = strength; u.w0 = w; u.wLife = whiteLife;
       contactMaterials.add(u);
     }
   });
@@ -336,6 +338,7 @@ export function updateContactFills(dt, clear = false) {
     if (clear || u.age >= u.life) {
       u.point.value.w = 0; u.fill.value.w = 0; u.white.value = 0; contactMaterials.delete(u); continue;
     }
+    if (u.age < 0) { u.fill.value.w = 0; u.white.value = 0; continue; }
     const h = u.hold || 0, k = u.age <= h ? 1 : 1 - (u.age - h) / Math.max(1e-3, u.life - h);
     u.fill.value.w = u.strength * k;
     u.white.value = u.w0 > 0 && u.age < h + u.wLife ? u.w0 * (u.age <= h ? 1 : 1 - (u.age - h) / u.wLife) : 0;

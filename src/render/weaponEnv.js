@@ -79,13 +79,19 @@ export function applySelectWeaponEnv(game, heroes, { intensity = 1.0 } = {}) {
             shape[3] = raisedSteel ? -0.18 : -0.08;
             // The nearly frontal steel flat needs a wider reflected-light image
             // across its width so its maximum falls on the polished bevel, not the fuller.
-            if (raisedSteel) shape[0] = 0.32;
+            if (raisedSteel) shape[0] = 0.12;   // C2 r9: 0.32 put the image 0.29 m off the 0.12 m half-width blade in the live pose
             m.userData.kcaWeaponShape = shape;
             if (m.userData.kcaWeaponShapeU) m.userData.kcaWeaponShapeU.value.fromArray(shape);
           }
           // The warm chosen-hand rig otherwise washes copper cheeks pale salmon.
           // Keep the recess/body energy below the independent polished reflection peak.
           if (w.getObjectByName('weapon_copperax')) m.color.setScalar(0.60);
+          // C2 r9: the raised greatsword's whole flat read one mid grey (board r8: no visible bevel hotspot): darker body so the bevel streak carries.
+          if (raisedSteel && w.getObjectByName('weapon_grudgebrand')) {
+            const t = [0.85, 0.18, 0.5, 1.05];   // lower floor + stronger contrast: dark face, hot bevel (colour stays 1)
+            m.userData.kcaMetalTint = t;
+            if (m.userData.kcaMetalTintU) m.userData.kcaMetalTintU.value.fromArray(t);
+          }
           // The raised READY pose and the r15 chosen-hand key otherwise put Dusk's
           // whole flat at its reflection ceiling. Keep its violet-steel body value
           // in the same family as play; the independent edge hotspot retains its peak.

@@ -1,0 +1,80 @@
+{
+  "item": "hero-weapons",
+  "round": 9,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r9/crops/gorrim-strip-2x.png",
+      "what": "Gorrim stage 1, real stage mode, 1600x900 game camera (weapon_read_metal run, --warm 8000, 60 frames at 33 ms): 12 consecutive frames f25-f36 of the heavy attack, 2x nearest crops centred on the Copper Ax (labels: frame, flat-to-camera value, projected blade width). Hitstop 0 in every frame f25-f36."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r9/crops/gorrim-strip-1x.png",
+      "what": "Same 12 frames f25-f36 as the 2x strip, at 1x (native 1600x900 game camera, nearest-halved crops of the same weapon box)."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r9/blind/blind.png",
+      "what": "Blind side-by-side composite: three tiles labelled A, B, C in randomised order, HUD cropped (y 120-900), neutral letters only."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r9/crops/brann-strip-2x.png",
+      "what": "Brann stage 1, real stage mode, 1600x900 game camera (weapon_read_metal run, --warm 8000): 2x nearest crops of the greatsword. Left four frames f35-f37 are the unflashed heavy wind-up/swing (hitstop 0); right four frames f44-f47 are the bot's hitstun animation after the heavy connects, not an attack follow-through (labels show 'hitstun')."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r9/crops/seraphine-strip-2x.png",
+      "what": "Seraphine stage 1, real stage mode, 1600x900 game camera (weapon_read_metal run, --warm 8000): 2x nearest crops of her two sabres. Frames f8-f10 are the unflashed light-3 wind-up (hitstop 0); frames f20-f23 are the light-3 follow-through, unflashed (hitstop 0)."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r9/crops/select-weapons-2x.png",
+      "what": "Character select, 1600x900, both players READY (1P Brann, 2P Seraphine; both READY plaques visible; Gorrim unselected), after the READY settle. 2x nearest crops, left to right: Brann greatsword, Seraphine sabres, Gorrim Copper Ax."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r9/crops/dusk-select-2x.png",
+      "what": "2x nearest crop of Seraphine's violet sabre (Dusk) from the character-select both-READY frame (1600x900)."
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r9/crops/dusk-play-2x.png",
+      "what": "2x nearest crop of Seraphine's left-hand sabre (Dusk) from stage 1 frame f29 of the Seraphine stage run (game camera, 1600x900, hitstop 0)."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r9/stage1-gorrim/clip.mp4",
+      "clipcheck": "freeze 0 · spike 5 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r9/stage1-brann/clip.mp4",
+      "clipcheck": "freeze 0 · spike 6 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-weapons-r9/stage1-seraphine/clip.mp4",
+      "clipcheck": "freeze 0 · spike 7 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "value_range Gorrim R (Copper Ax), hue 5-45, blade-masked",
+      "path": "progress/qa/board-c2/hero-weapons-r9/stage1-gorrim/value_range_gorrim_R.json",
+      "headline": "60 frames: whole-blade three-value 32/60 (unflashed 28/51); blade p10/p90 .059/.572 (unflashed .043/.558); bright 10.4% of blade pixels (unflashed 8.8%). Whole-probe bounding-box three-value 39/60."
+    },
+    {
+      "name": "value_range Seraphine R (Dawn), hue 25-60, blade-masked",
+      "path": "progress/qa/board-c2/hero-weapons-r9/stage1-seraphine/value_range_seraphine_R_dawn.json",
+      "headline": "59 blade-masked frames: whole-blade three-value 24/59 (unflashed 17/50); blade p10/p90 .159/.658 (unflashed .142/.641); bright 14.7% of blade pixels."
+    },
+    {
+      "name": "value_range Seraphine L (Dusk), hue 200-300 sat 0.1, blade-masked",
+      "path": "progress/qa/board-c2/hero-weapons-r9/stage1-seraphine/value_range_seraphine_L_dusk.json",
+      "headline": "60 blade-masked frames: whole-blade three-value 14/60 (unflashed 14/51); blade p10/p90 .186/.648 (unflashed .173/.646); bright 15.1% of blade pixels."
+    },
+    {
+      "name": "value_range Brann R (greatsword), hue 5-45, blade-masked",
+      "path": "progress/qa/board-c2/hero-weapons-r9/stage1-brann/value_range_brann_R.json",
+      "headline": "60 blade-masked frames: whole-blade three-value 15/60 (unflashed 12/52); blade p10/p90 .038/.548 unflashed; bright 8.8% of blade pixels. The hue 5-45 band finds almost no pixels in the bounding box (3/8 frames), so only the blade-masked numbers are meaningful for this blade."
+    }
+  ],
+  "errors": [
+    "No pageErrors or consoleErrors in any report.json (select, stage1-gorrim, stage1-brann, stage1-seraphine, blind source). GPU is ANGLE D3D12 RTX 5070 in all.",
+    "stage1-seraphine report.json lists two windowsResets entries (t=155.7 s and 157.5 s, wall clock within the run). The run is kept as captured; no rerun. Its clip has 0 freeze / 0 flash / 0 blank and readback had 0 striped / 0 black frames."
+  ],
+  "notes": "Fresh captures this round on the RTX 5070, 1600x900. Stage runs: weapon_read_metal.mjs (blade masks plus probe.json) with LHH_FRAMES=60, --warm 8000, 33 ms steps; clips and sheets encoded by tools/frames2clip.mjs (scenario captures do not write clip.mp4 themselves). The select set is ui-r8-select.mjs (Brann P1 READY, Seraphine P2 READY). Gorrim's Copper Ax in the strip is the heavy attack; f25-f36 all have hitstop 0 and the weapon box is measured from probe.json. Brann: heavy wind-up f35-f37 (unflashed) and hitstun f44-f47 (after contact at f40 with hitstop 7-1 in f40-43); no separate clean follow-through frame was captured, so the trail card question is answered only for the hitstun frames, where no tan card is visible on the greatsword. Seraphine: light-3 wind-up f8-f10 and follow-through f20-f23, all hitstop 0. Dusk play crop is from frame f29 of the Seraphine run (hitstop 0). Blind tile: the 'ours' source is a separate unflashed capture outside the pack directory, HUD cropped (y<120). It is not any pack image: pixel-hash comparison against every pack image is false, and the 32x18 greyscale mean abs. difference against each pack image is 17.8-49.8. The check compared the source against 13 images, and against itself as a control (0.00). Probes: value_range JSON files are stored next to their capture frames. The blade masks are from the depth-tested weapon_read_metal scenario and the Grudgebrand --across bound does not apply (no Grudgebrand in this pack).",
+  "key": "blind/key.json"
+}

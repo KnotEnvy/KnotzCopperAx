@@ -1186,12 +1186,12 @@
       "c2-r16-weapons": {
         "who": "Sonnet 5.5 high (was Astra/Fable) — r9_heroes_weapons.txt",
         "taskId": "node:delegated-task:command%3Amcp%3A6911ceae-405b-48d5-bdd8-e2ebf5eebe68%3Adelegate-task%3Ac2-r16-weapons",
-        "status": "RUNNING"
+        "status": "DONE (finished 13:33, no notification — status read from thread)"
       },
       "c2-r16-seraphine": {
         "who": "Opus 5.5 high (was Astra/Fable) — r6_heroes_seraphine.txt",
         "taskId": "node:delegated-task:command%3Amcp%3A6911ceae-405b-48d5-bdd8-e2ebf5eebe68%3Adelegate-task%3Ac2-r16-seraphine",
-        "status": "RUNNING"
+        "status": "DONE (12:46, read from thread)"
       },
       "c2-r16-earth": {
         "who": "Astra high (was Sol) — r8_earth.txt",
@@ -1315,6 +1315,43 @@
         "who": "Opus 5.5 high — r11_hitfx.txt",
         "taskId": "node:delegated-task:command%3Amcp%3Afa3fdc63-93d2-4ecc-8807-0cadf8584655%3Adelegate-task%3Ac2-r16b-hitfx",
         "status": "RUNNING"
+      },
+      "c2-commit-r16d": {
+        "commit": "22c2965",
+        "status": "DONE"
+      },
+      "c2-commit-r16e": {
+        "commit": "62f5d06",
+        "status": "DONE"
+      },
+      "c2-pack-hero-weapons-r9": {
+        "status": "DONE (no clean Brann follow-through)"
+      },
+      "c2-pack-hero-seraphine-r13": {
+        "status": "DONE"
+      },
+      "c2-board-weapons-r9-opus": {
+        "status": "DONE"
+      },
+      "c2-board-weapons-r9-sol": {
+        "status": "DONE"
+      },
+      "c2-board-weapons-r9-muse": {
+        "status": "DONE"
+      },
+      "c2-board-seraphine-r13-astra": {
+        "status": "RUNNING"
+      },
+      "c2-board-seraphine-r13-sol": {
+        "status": "RUNNING"
+      },
+      "c2-board-seraphine-r13-muse": {
+        "status": "RUNNING"
+      },
+      "c2-r16b-weapons": {
+        "who": "Sonnet high — r10_heroes_weapons.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16b-weapons",
+        "status": "RUNNING"
       }
     },
     "results": {
@@ -1380,19 +1417,34 @@
             "astra": 6.92
           }
         }
+      ],
+      "hero-weapons": [
+        {
+          "iter": 9,
+          "model": "Sonnet",
+          "median": 7.17,
+          "prev": 7,
+          "seats": {
+            "sol": 7.5,
+            "muse": 7,
+            "opus": 6.83
+          }
+        }
       ]
     },
     "next_briefs": {
       "shared-fire-library": "docs/notes/c2-briefs/r12_fire.txt (Opus — 3rd model; method change: new flame construction)",
       "magic-vfx": "docs/notes/c2-briefs/r9_earth.txt (Fable — swap from Astra)",
       "ui-flow": "REACHED 7.5 — frozen; backlog in docs/notes/c2-briefs/r8_ui_backlog.txt",
-      "vfx-hitfx": "docs/notes/c2-briefs/r11_hitfx.txt (Opus continues)"
+      "vfx-hitfx": "docs/notes/c2-briefs/r11_hitfx.txt (Opus continues)",
+      "hero-weapons": "docs/notes/c2-briefs/r10_heroes_weapons.txt (Sonnet continues)"
     },
     "notes": [
       "hands r16: select_hands_perf.mjs fixed — hands really cost 1.58 ms (old ≈0 invalid); select 9.68 vs 9.64 cap; UI builder asked to win back ≥0.05 ms",
       "Trails.js (weapons/Sonnet edit) did not parse 12:03-12:19 UTC — all VFX lost on every server; fixed comment-only by earth/Astra; coord warning posted",
       "Fable back 12:56 UTC; fable rejects fastMode option (effort only)",
-      "committer recently-modified checks in r16a/b/d used find -newermt \"-N minutes\" which bfs rejects (errored, read as clean); fixed to -mmin -N from r16e. Snapshots may include a new builder's first edits."
+      "committer recently-modified checks in r16a/b/d used find -newermt \"-N minutes\" which bfs rejects (errored, read as clean); fixed to -mmin -N from r16e. Snapshots may include a new builder's first edits.",
+      "builders that end turns while waiting on background jobs (Sonnet weapons, Fable earth) complete without a final notification — poll their threads"
     ]
   }
 }

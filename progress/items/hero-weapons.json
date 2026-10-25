@@ -3,12 +3,17 @@
   "title": "Hero weapons: Grudgebrand, Dawn & Dusk, Copper Ax (Blender)",
   "wave": "C2",
   "status": "critic",
-  "iter": 8,
-  "score": 7,
+  "iter": 9,
+  "score": 7.17,
   "verdict": "FAIL",
-  "gap": "Copper Ax no visible hotspot at game camera (1.9% bright, 0/75 three-value) — reads painted wood; Grudgebrand tan trail card; Dusk in-play paler/bluer",
-  "note": "R8: soft longitudinal/bit hotspots with unflashed fade, dark Grudge face, recessed red copper, Dusk select/play V+0.94% and luma+6.39%; nodes unchanged, select9.57ms,0weapon program delta. Pack records legacy/CPU limits.",
+  "gap": "Seraphine trails = flat salmon cards; Copper Ax streak even peach rim, flat faces, thin at 1x; Grudgebrand uniform charcoal face",
+  "note": "r16: Copper Ax hotspot diagnosed (r8 footprint a 4-8 px speck on one edge + flat gate closed f31-36) and fixed: whole-blade three-value 0/75 -> 30/75, bright 1.9 -> 8.7 %, 0 clipped white, red body dark; Brann trail card = greatsword ribbon, soft profile in Trails.js; Dusk in play hue 250.6 -> 262.8 deg; select Brann bevel + ax channel walls. No bake; perf A/B S1 7.28/7.28 S5 8.91/8.91, select 9.12 ms",
   "shots": [
+    "progress/shots/hero-weapons/c2r9/ax-r8-vs-r9-2x.png",
+    "progress/shots/hero-weapons/c2r9/ax-12-unflashed-2x.png",
+    "progress/shots/hero-weapons/c2r9/select-weapons-2x.png",
+    "progress/shots/hero-weapons/c2r9/dusk-select-vs-play-2x.png",
+    "progress/shots/hero-weapons/c2r9/brann-follow-through-2x.png",
     "progress/shots/hero-weapons/c2r8/r7-vs-r8.png",
     "progress/shots/hero-weapons/c2r7/gorrim-axe-strip-12-2x.png",
     "progress/shots/hero-weapons/c2r6/rel-gorrim-12-angles-2x.png",
@@ -100,9 +105,17 @@
       "verdict": "FAIL",
       "gap": "Copper Ax no visible hotspot at game camera (1.9% bright, 0/75 three-value) — reads painted wood; Grudgebrand tan trail card; Dusk in-play paler/bluer",
       "shot": "progress/shots/hero-weapons/c2r8/r7-vs-r8.png"
+    },
+    {
+      "t": "2026-10-25T14:38:07.748Z",
+      "iter": 9,
+      "score": 7.17,
+      "verdict": "FAIL",
+      "gap": "Seraphine trails = flat salmon cards; Copper Ax streak even peach rim, flat faces, thin at 1x; Grudgebrand uniform charcoal face",
+      "shot": "progress/shots/hero-weapons/c2r9/ax-r8-vs-r9-2x.png"
     }
   ],
   "created": "2026-10-23T03:32:50.490Z",
   "owner": "Heroes & Animation",
-  "updated": "2026-10-25T02:21:53.620Z"
+  "updated": "2026-10-25T14:38:07.748Z"
 }
