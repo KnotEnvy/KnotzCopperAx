@@ -45,9 +45,23 @@ export function emitHutFire(pool, hut) {
     if(!left || !right || left.p.y-hut.group.position.y<2 || right.p.y-hut.group.position.y<2)continue;
     anchors.push({p:left.p.clone().lerp(right.p,.5),h:1.0,w:.48,seed:(a*.173+.23)%1,maxDistance:.38});
   }
+  // r12: the hole burns from inside. Tall blazes rooted below the roof (hidden by the real thatch
+  // and walls through depth) fill the black aperture and rise out of it; no roof geometry changes.
+  const roofAnchors=hut.flames.filter(f=>f.seed!==undefined && f.p.y-hut.group.position.y>2);
+  if(roofAnchors.length>=2) {
+    const c=roofAnchors.reduce((v,f)=>v.add(f.p),new THREE.Vector3()).multiplyScalar(1/roofAnchors.length);
+    const spread=Math.max(...roofAnchors.map(f=>Math.abs(f.p.x-c.x)));
+    const base=(hut.group.position.x*.173)%1;
+    for(const [k,[dx,h,w]] of [[0,2.6,1.35],[-.55,2.0,1.05],[.6,2.1,1.1]].entries()) {
+      const x=c.x+dx*Math.min(1.2,spread),ph=(base+k*.29)%1;
+      pool.emit({clip:'blaze',loop:true,pos:[x,c.y-.55+h*.5,c.z-.25-.08*k],size:[w,h],life:1,phase:ph,seed:(ph*3.1+.07)%1,
+        core:.7,radiance:1.3,alpha:.95,mirror:k%2?-1:1});
+    }
+  }
+  let glowAt=null;
   for(const [i,f] of anchors.entries()) {
     if(f.seed === undefined) { // Explicit doorway emitter, not a low broken roof edge.
-      pool.emit({clip:'flame',loop:true,pos:[f.p.x,f.p.y+f.h*.34,f.p.z],size:[f.w*1.4,f.h],phase:.3,core:.6});
+      pool.emit({clip:'blaze',loop:true,pos:[f.p.x,f.p.y+f.h*.34,f.p.z],size:[f.w*1.4,f.h],phase:.3,core:.6,radiance:1.3});
       continue;
     }
     let nearest=null,distance=Infinity;
@@ -57,9 +71,27 @@ export function emitHutFire(pool, hut) {
       if(d<distance) {distance=d;nearest={pos:q.clone(),normal:surface.normal};}
     }
     if(!nearest || distance>(f.maxDistance ?? .8)**2) continue;
-    const phase=(f.seed ?? i*.317)%1,width=Math.max(.55,f.w*1.2);
+    const phase=(f.seed ?? i*.317)%1,width=Math.max(.6,f.w*1.35),height=Math.max(1.0,f.h*1.7);
     pool.emitRoofEdge({pos:nearest.pos.toArray(),normal:nearest.normal.toArray(),fuel:false,
-      height:Math.max(.8,f.h*1.35),width,phase,life:.70+phase*.55});
+      height,width,phase,life:.70+phase*.55});
+    // r12 volume: unequal satellite tongues along the same burning edge, each re-seated on
+    // real roof fuel (never in the open aperture), plus a radiance pool lying on the thatch.
+    const along=new THREE.Vector3().crossVectors(nearest.normal,new THREE.Vector3(0,0,1)).normalize();
+    const extra=f.maxDistance ? [] : [[-.62,.62],[.58,.78]].slice(0,height>1.2 ? 2 : 1);
+    for(const [k,[off,hk]] of extra.entries()) {
+      const want=nearest.pos.clone().addScaledVector(along,off*width);
+      let best=null,bd=Infinity;
+      for(const surface of triangles) {
+        if(surface.normal.dot(nearest.normal)<.8)continue;
+        surface.tri.closestPointToPoint(want,q);const d=q.distanceToSquared(want);
+        if(d<bd){bd=d;best={pos:q.clone(),normal:surface.normal};}
+      }
+      if(!best || bd>.09)continue;
+      const ph=(phase+.37*(k+1))%1;
+      pool.emitRoofEdge({pos:best.pos.toArray(),normal:best.normal.toArray(),fuel:false,
+        height:height*hk*(.9+.25*ph),width:width*(.62+.2*ph),phase:ph,life:.62+ph*.5});
+    }
+    if(!f.maxDistance && height>(glowAt?.height ?? 0)) glowAt={pos:nearest.pos.clone(),normal:nearest.normal.toArray(),height,width,phase};
     const pw=Math.max(1.05,width*2.1),ph=Math.max(.85,width*1.7);
     for(const surface of triangles) {
       // Exclude far pitch, interior floors and beams behind the selected surface.
@@ -74,6 +106,10 @@ export function emitHutFire(pool, hut) {
     }
     fuel.patches++;
   }
+  // One radiance pool per hut, on the thatch around its tallest roof fire (orange under-lighting).
+  if(glowAt) pool.emit({clip:'glow',loop:true,additive:true,surface:glowAt.normal,
+    pos:glowAt.pos.addScaledVector(new THREE.Vector3(...glowAt.normal),.05).add(new THREE.Vector3(0,.15,0)).toArray(),
+    size:[Math.max(3.2,glowAt.width*6),Math.max(2.2,glowAt.width*3.6)],life:1,phase:glowAt.phase,alpha:.55,tint:'#ffb070',core:0,seed:glowAt.phase});
 }
 
 export function finishHutFuel(pool) {

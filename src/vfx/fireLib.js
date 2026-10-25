@@ -1,7 +1,10 @@
 // Shared authored flipbooks: one atlas, one premultiplied material, one instanced draw per pool.
 import * as THREE from 'three';
 
-export const FIRE_CLIPS = Object.freeze({ flame: 0, fireBurst: 1, smoke: 2, embers: 3, slash: 4, blunt: 5, knockdown: 6, storm: 7 });
+export const FIRE_CLIPS = Object.freeze({ flame: 0, fireBurst: 1, smoke: 2, embers: 3, slash: 4, blunt: 5, knockdown: 6, storm: 7,
+  // r12 procedural combustion (same program): rows >= 8 are evaluated in the shader, the fraction carries a per-instance seed.
+  blaze: 8, burn: 9, ignite: 10, glow: 11 });
+const PROC = 8;
 let atlas, ready;
 export function preloadFireLibrary() {
   if (!ready) {
@@ -62,16 +65,92 @@ const FRAG = /* glsl */`
 uniform sampler2D uAtlas; uniform sampler2D uDepth;
 uniform vec4 uDepthInfo; // enabled, camera near, far, softness metres
 uniform vec2 uViewport;
-uniform float uFade;
+uniform float uFade; uniform float uTime;
 varying vec4 vExtra;
 varying vec2 vUv; varying vec4 vFrame; varying vec4 vTint; varying vec4 vLife;
 varying float vY; varying float vDepth;
+float pHash(vec2 p) { vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float pNoise(vec2 p) {
+  vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(pHash(i),pHash(i+vec2(1.,0.)),f.x),mix(pHash(i+vec2(0.,1.)),pHash(i+vec2(1.,1.)),f.x),f.y);
+}
+float band(float v,float edge,float aa) { return smoothstep(edge-aa,edge+aa,v); }
+// Procedural combustion: an envelope eroded by upward-scrolling, domain-warped noise. The
+// temperature field is cut into painted bands (dark red tips -> orange -> yellow -> ivory
+// streaks), holes open between tongues and thin tips tear off as the noise rises.
+// style 0 blaze (tongue cluster), 1 burn (body sheet), 2 ignite (contact burst), 3 glow.
+float pHot;
+vec4 procFire(vec2 uv,float seed,float style,float burn,float px) {
+  float s=seed*71.3, t=uTime*(.8+.45*fract(seed*7.31))+seed*23.;
+  float x=uv.x*2.-1., y=uv.y;
+  pHot=0.;
+  if(style>2.5) { // soft radiance pool, additive, used on thatch/stones
+    float r=length(vec2(x,y*2.-1.));
+    float g=(1.-smoothstep(.0,1.,r))*(.78+.22*pNoise(vec2(s,t*2.3)));
+    g*=g;
+    return vec4(vec3(1.,.16,.012)*g,g);
+  }
+  if(style>1.5) { // ragged ignition burst (+0 ms contact frame)
+    vec2 p=vec2(x,y*2.-1.); float r=length(p), a=atan(p.y,p.x);
+    float spikes=pNoise(vec2(a*2.6+s,s))*.6+pNoise(vec2(a*6.1-s,s*.5))*.4;
+    float F=1.-r/(.42+.62*spikes*spikes)-burn*1.3;
+    F-=.25*pNoise(p*5.+s);
+    float aa=px*1.5;
+    vec3 c=mix(vec3(.58,.013,.002),vec3(1.,.115,.004),band(F,.14,aa));
+    c=mix(c,vec3(1.,.55,.05),band(F,.30,aa));
+    pHot=band(F,.46,aa);
+    c=mix(c,vec3(1.,.96,.82),pHot);
+    return vec4(c,band(F,0.,aa));
+  }
+  bool sheet=style>.5;
+  // Large slow lick plus faster domain warp; lateral motion grows with height (S-curves).
+  float lean=(fract(seed*3.17)-.5)*.5;
+  float bend=(pNoise(vec2(s,y*1.1-t*.8))-.5)*1.5*y*y+(pNoise(vec2(s+9.,t*.4))-.5)*.45*y+lean*y*y;
+  float w1=pNoise(vec2(x*2.1+s,y*2.8-t*2.6));
+  float xw=x+bend+(w1-.5)*.55*(.15+y);
+  float base=sheet ? mix(.52,.88,smoothstep(0.,.22,y)) : mix(.48,.86,smoothstep(0.,.26,y));
+  float halfW=base*pow(max(0.,1.-y),sheet ? .55 : .8);
+  float across=clamp(1.-(xw*xw)/(halfW*halfW+.0001),0.,1.);
+  // Outside the warped envelope nothing can burn: skip the remaining noise work.
+  if(across<=0.) return vec4(0.);
+  float env=sqrt(across)*(1.-y*y*.4);
+  // Separate tongues in the upper body; their count/phase differ per seed.
+  float count=sheet ? 3.0+fract(seed*5.7)*1.4 : 1.4+fract(seed*3.9)*1.3;
+  float split=.5+.5*cos((xw*count+fract(seed*13.)*2.)*3.14159+(pNoise(vec2(s*2.,t*.55))-.5)*2.6);
+  env*=mix(1.,.25+.75*split,smoothstep(.08,.55,y));
+  // Ragged roots: the base breaks into separate licks, no flat bulb or card edge.
+  float rootN=pNoise(vec2(x*4.5+s,t*1.3));
+  env*=smoothstep(0.,.08+.20*rootN,y);
+  float e=pNoise(vec2(xw*3.2+s*3.,y*2.6-t*3.1))*.6+pNoise(vec2(xw*7.6-s,y*6.4-t*5.2))*.4;
+  // Root licks: the rising erosion noise also splits the base into separate roots.
+  env*=mix(.45+.55*smoothstep(.70,.30,e),1.,smoothstep(.06,.30,y));
+  // Burn-away dies back toward the roots: tips go first, ragged by the same noise.
+  float F=env*.84-e*(.26+.62*y)-burn*(.40+.80*e+1.8*y);
+  // Interior dark gaps: slits that open and rise through the mid body.
+  float gap=pNoise(vec2(xw*4.6+s*.7,y*1.9-t*2.4));
+  F-=.46*smoothstep(.50,.72,gap)*smoothstep(.08,.34,y);
+  float aa=px;
+  // Heat is a separate streaky field: yellow licks and small ivory shards, asymmetric, never
+  // one round bulb. Hottest band sits low inside the fuel/contact zone and cools to red tips.
+  float streak=pNoise(vec2(xw*5.6+s,y*1.8-t*2.6));
+  float H=F*.95+(streak-.5)*.46-y*.12;
+  float ha=px;
+  // Linear ramp, kept below 1 so AgX keeps it saturated (sRGB ~ #610a02 tips, #b42705 red, #e76312 orange, #faa51c yellow; ivory core gets HDR).
+  vec3 c=vec3(.12,.004,.001);
+  c=mix(c,vec3(.46,.020,.002),band(F,.05,aa));
+  c=mix(c,vec3(.80,.125,.004),band(H,.17,ha));
+  c=mix(c,vec3(.95,.38,.012),band(H,.28,ha));
+  pHot=band(H,.47,ha)*smoothstep(.42,.62,streak);
+  c=mix(c,vec3(1.,.87,.51),pHot);
+  float alpha=band(F,0.,aa)*mix(.80,1.,band(F,.05,aa));
+  return vec4(c,alpha);
+}
 float eyeDepth(float z) { return uDepthInfo.y*uDepthInfo.z/(uDepthInfo.z-z*(uDepthInfo.z-uDepthInfo.y)); }
-vec4 frame(float f) {
+vec4 frame(float f,vec2 gx,vec2 gy) {
   // Smooth transparent padding + RGB bleed; clamp to texel centres inside this cell.
   // Bound to mip 3: the eight-pixel gutter remains at least one texel wide.
-  vec2 p=vec2(mod(f,8.),7.-vFrame.w)+clamp(vUv,vec2(.5/256.),vec2(255.5/256.));
-  vec2 dx=dFdx(vUv)/8.,dy=dFdy(vUv)/8.;
+  vec2 p=vec2(mod(f,8.),7.-floor(vFrame.w+.001))+clamp(vUv,vec2(.5/256.),vec2(255.5/256.));
+  vec2 dx=gx/8.,dy=gy/8.;
   float footprint=max(length(dx),length(dy))*2048.;
   float limit=min(1.,8./max(footprint,.001));
   return textureGrad(uAtlas,p/8.,dx*limit,dy*limit);
@@ -83,19 +162,31 @@ float fuelNoise(vec2 p) {
     mix(fuelHash(i+vec2(0.,1.)),fuelHash(i+vec2(1.,1.)),f.x),f.y);
 }
 void main() {
-  float f=floor(vFrame.z), k=fract(vFrame.z);
-  vec4 a=frame(f), b=frame(mod(f+1.,8.));
-  // Interpolate premultiplied samples: transparent texels cannot introduce dark seams.
-  vec4 tex=mix(vec4(a.rgb*a.a,a.a),vec4(b.rgb*b.a,b.a),k);
-  float alpha=tex.a;
-  vec3 color=tex.rgb/max(alpha,.0001);
-  float erode=smoothstep(vLife.x,vLife.x+.09,alpha);
+  // All screen derivatives are taken here, outside the proc/atlas branch: no implicit-gradient op
+  // inside either side, so the D3D/ANGLE compiler keeps a real branch instead of running both.
+  vec2 gx=dFdx(vUv), gy=dFdy(vUv);
+  float px=length(abs(gx)+abs(gy))*2.6+.002;
+  float row=floor(vFrame.w+.001);
+  float alpha, erode=1., hot;
+  vec3 color;
+  if(row>7.5) {
+    vec4 pf=procFire(vUv,fract(vFrame.w+.001),row-8.,vLife.x,px);
+    color=pf.rgb; alpha=pf.a;
+  } else {
+    float f=floor(vFrame.z), k=fract(vFrame.z);
+    vec4 a=frame(f,gx,gy), b=frame(mod(f+1.,8.),gx,gy);
+    // Interpolate premultiplied samples: transparent texels cannot introduce dark seams.
+    vec4 tex=mix(vec4(a.rgb*a.a,a.a),vec4(b.rgb*b.a,b.a),k);
+    alpha=tex.a;
+    color=tex.rgb/max(alpha,.0001);
+    erode=smoothstep(vLife.x,vLife.x+.09,alpha);
+  }
   float visibility=vTint.a*uFade;
   if(vLife.z>0.) visibility*=smoothstep(vLife.w,vLife.w+vLife.z,vY);
   if(uDepthInfo.x>.5) visibility*=clamp((eyeDepth(texture2D(uDepth,gl_FragCoord.xy/uViewport).r)-vDepth)/uDepthInfo.w,0.,1.);
   alpha*=erode*visibility;
   // Continuous premultiplied falloff; no alpha-test contour on impact silhouettes.
-  float hot=smoothstep(.55,.92,min(color.r,min(color.g,color.b)));
+  hot=row>7.5 ? pHot : smoothstep(.55,.92,min(color.r,min(color.g,color.b)));
   // Preserve near-white thermal roots; tint belongs to cool paint, not the hot core.
   color*=mix(vTint.rgb,vec3(1.),hot);
   // Impact paint must retain its orange/yellow structure through the scene bloom threshold.
@@ -139,7 +230,7 @@ export class FirePool {
     }
     geo.instanceCount = 0;
     const material = new THREE.ShaderMaterial({ name: 'shared_fire_flipbook', vertexShader: VERT, fragmentShader: FRAG,
-      uniforms: { uAtlas: { value: atlas }, uFade: fade, uDepth: { value: null }, uDepthInfo: { value: new THREE.Vector4(0,.1,100,.2) }, uViewport: { value: new THREE.Vector2(1600,900) } },
+      uniforms: { uAtlas: { value: atlas }, uFade: fade, uTime: { value: 0 }, uDepth: { value: null }, uDepthInfo: { value: new THREE.Vector4(0,.1,100,.2) }, uViewport: { value: new THREE.Vector2(1600,900) } },
       transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.NormalBlending, toneMapped: false,
     });
     this.mesh = new THREE.Mesh(geo, material); this.mesh.name = name; this.mesh.frustumCulled = false; this.mesh.renderOrder = 7;
@@ -163,38 +254,62 @@ export class FirePool {
       life,phase,alpha:.9,core:0}) : null;
     const rootZ=pos[2]-height*.18;
     const roofY=pos[1]-normal[2]/Math.max(.1,normal[1])*(rootZ-pos[2]);
-    const tongue=this.emit({clip:'flame',loop:true,rooted:true,spread:false,tint,core:.65,alpha,life,phase,
+    const tongue=this.emit({clip:'blaze',loop:true,rooted:true,spread:false,tint,core:.65,alpha,life,phase,seed:(phase*7.13+pos[0]*.37)%1,radiance:1.3,
       pos:[pos[0],roofY+height*(.31-.13*normal[2]/Math.max(.1,normal[1]))-.04,rootZ],size:[width*1.65,height],rootNormal:normal,
       mirror:phase>.5?-1:1,skew:(phase-.5)*.35,soft:height*.18,floor:roofY-.06});
     return {bed,tongue};
   }
-  /** Body ignition tongues, cooling residue and advected soot share the posed chest
-   * displacement through knockback. Tips evolve inside the eight-frame mantle. */
+  /** Body combustion (r12): procedural sheets/tongues ride 2-4 posed bones (chest, hips, near arm and
+   * thigh), so the fire hugs the torso and limbs instead of standing beside them. A ragged ignition
+   * burst owns the +0 ms contact frame; sheets then burn away (erosion) into attached embers and soot. */
   emitCombustion({pos=[0,1,0],target=null,scale=1,dir=1}={}) {
-    const node=target?.modelRoot?.getObjectByName('chest') || target?.modelRoot;
-    let follow=null;
-    if(node) {
-      const initial=node.getWorldPosition(new THREE.Vector3()), current=new THREE.Vector3();
-      follow=()=>node.getWorldPosition(current).sub(initial);
-    } else if(target?.pos) {
+    const root=target?.modelRoot;
+    const tracker=(name)=>{
+      const node=root?.getObjectByName(name);
+      if(node) {
+        const initial=node.getWorldPosition(new THREE.Vector3()),current=new THREE.Vector3();
+        return {at:initial.clone(),follow:()=>node.getWorldPosition(current).sub(initial)};
+      }
+      return null;
+    };
+    let chest=tracker('chest');
+    if(!chest && target?.pos) {
       const initial=target.pos.clone(),current=new THREE.Vector3();
-      follow=()=>current.copy(target.pos).sub(initial);
+      chest={at:new THREE.Vector3(...pos),follow:()=>current.copy(target.pos).sub(initial)};
     }
-    // One atlas mantle contains separated, staggered body ignition roots. The second
-    // transient is a small attached ember residue, never another floating tongue.
-    const mantle=this.emit({clip:'fireBurst',pos:[pos[0],pos[1]+.20*scale,pos[2]+.025],
-      size:[1.38*scale,1.72*scale],life:.56,follow,core:.65,radiance:1.15,fadeStart:.49,
-      erosion:0,mirror:dir,grow:-.08,growY:-.04});
+    if(!chest) chest={at:new THREE.Vector3(...pos),follow:null};
+    const follow=chest.follow, k=scale;
+    const seed=(this._seed=(this._seed||0)+1)*.618034;
+    const s=i=>((seed+i*.381966)%1);
+    const parts=[];
+    // Ignition: one bright ragged burst on the contact point, gone by ~100 ms.
+    this.emit({clip:'ignite',pos:[pos[0],pos[1],pos[2]+.10],size:[1.0*k,1.0*k],life:.10,follow,seed:s(0),
+      core:1.2,radiance:1.6,erosion:.6,fadeStart:.4,grow:.45});
+    // Torso: a sheet on the chest front and a taller one behind the body whose tongues show
+    // at the silhouette (depth from the bone, not the contact point which sits in front).
+    const c=chest.at;
+    const burn=(clip,o)=>parts.push(this.emit({clip,fallShrink:true,core:.8,radiance:1.25,erosion:.34,fadeStart:.80,growY:.12,...o}));
+    burn('burn',{pos:[c.x,c.y+.24*k,c.z+.30],size:[.60*k,.90*k],life:.56,follow,seed:s(1),mirror:dir,core:1.0});
+    burn('burn',{pos:[c.x-dir*.06*k,c.y+.38*k,c.z-.22],size:[.84*k,1.24*k],life:.60,delay:.02,follow,seed:s(2),mirror:-dir,core:.5});
+    const hips=tracker('hips');
+    const h=hips ? hips.at : new THREE.Vector3(c.x,c.y-.12*k,c.z);
+    for(const [dx,w,hh,dl] of [[-.11,.30,.50,.035],[.12,.26,.42,.05]])
+      burn('blaze',{pos:[h.x+dx*k,h.y+hh*.30*k,h.z+.28],size:[w*k,hh*k],life:.46,delay:dl,follow:hips?.follow||follow,seed:s(parts.length+3),mirror:dx<0?1:-1});
+    // Limbs: arms and the near thigh catch a beat later with small tongues.
+    for(const [name,w,hh,delay] of [['forearm_R',.26,.46,.05],['upperarm_L',.26,.46,.065],['forearm_L',.22,.40,.08],['thigh_R',.26,.40,.09]]) {
+      const b=tracker(name); if(!b) continue;
+      burn('blaze',{pos:[b.at.x,b.at.y+hh*.30*k,b.at.z+.16],size:[w*k,hh*k],life:.44,delay,follow:b.follow,seed:s(parts.length+4),erosion:.5});
+    }
     const residue=this.emit({clip:'embers',pos:[pos[0],pos[1]-.20*scale,pos[2]+.04],
-      size:[.80*scale,.85*scale],life:.43,delay:.20,fadeIn:.08,follow,core:.35,alpha:.72,grow:-.30});
+      size:[.80*scale,.85*scale],life:.43,delay:.24,fadeIn:.08,follow,core:.35,alpha:.72,grow:-.30});
     this.emit({clip:'smoke',pos:[pos[0],pos[1]+.12*scale,pos[2]+.025],size:[1.05*scale,1.75*scale],
-      life:.64,delay:.15,fadeIn:.12,follow,core:0,alpha:.52,vel:[0,.32,0],grow:.24});
-    return [mantle,residue];
+      life:.64,delay:.18,fadeIn:.12,follow,core:0,alpha:.52,vel:[0,.32,0],grow:.24});
+    return [parts[0],residue];
   }
 
   emit({ clip = 'flame', pos = [0,0,0], size = [1,1], life = .4, loop = false, phase = 0,
     rot = 0, tint = '#ffffff', alpha = 1, core = .65, erosion = .15, vel = [0,0,0], grow = 0, soft = 0, floor = 0, delay = 0, spin = 0, growY = grow,
-    additive = false, rooted = false, spread = true, emberBed = false, fadeIn = 0, fadeStart = .65, radiance = 0, mirror = 1, skew = 0, follow = null, surface = null, rootNormal = null } = {}) {
+    additive = false, rooted = false, spread = true, emberBed = false, fadeIn = 0, fadeStart = .65, radiance = 0, mirror = 1, skew = 0, follow = null, surface = null, rootNormal = null, seed = null, fallShrink = false } = {}) {
     if (!(clip in FIRE_CLIPS)) throw new Error(`Unknown fire clip: ${clip}`);
     if (this.items.length >= this.capacity) return null;
     if (loop && clip==='smoke') {
@@ -205,12 +320,13 @@ export class FirePool {
     const c = new THREE.Color(tint);
     if(loop && clip==='smoke') c.lerp(new THREE.Color('#ffffff'),.82);
     const o={ row: FIRE_CLIPS[clip], pos:[...pos], size:[...size], life:Math.max(.001,life), loop, phase:((phase%1)+1)%1, rot,
-      tint:[c.r,c.g,c.b], alpha, core, erosion, vel:[...vel], grow, growY, spin, soft, floor, additive, rooted, emberBed, fadeIn, fadeStart, radiance, mirror, follow, surface, rootNormal, origin:follow ? [...pos] : null, skew:Math.max(-.4,Math.min(.4,skew)), age:-delay };
+      tint:[c.r,c.g,c.b], alpha, core, erosion, vel:[...vel], grow, growY, spin, soft, floor, additive, rooted, emberBed, fadeIn, fadeStart, radiance, mirror, follow, surface, rootNormal, origin:follow ? [...pos] : null, fallShrink, seed:(((seed ?? (this._seed=(this._seed||0)+1)*.754877)%1)+1)%1, skew:Math.max(-.4,Math.min(.4,skew)), age:-delay };
     this.items.push(o);
     this.update(0); return o;
   }
   update(dt) {
     const A=this.attributes; let n=0;
+    this.time=(this.time||0)+dt; this.mesh.material.uniforms.uTime.value=this.time%600;
     for(let i=0;i<this.items.length;i++) {
       const o=this.items[i]; o.age+=dt;
       if(!o.loop && o.age>=o.life) { this.items.splice(i--,1); continue; }
@@ -218,13 +334,16 @@ export class FirePool {
       const t=o.loop ? ((o.age/o.life+o.phase)%1) : Math.min(1,o.age/o.life);
       const impact=o.row===FIRE_CLIPS.slash || o.row===FIRE_CLIPS.blunt;
       const frame=o.loop ? t*8 : impact ? Math.min(3,o.age/.033) : Math.min(6.999,(o.row===FIRE_CLIPS.fireBurst ? o.phase+(1-o.phase)*t : t)*7);
+      let hk=1;
       if(o.follow) {
         const delta=o.follow();
         if(delta) for(let axis=0;axis<3;axis++) o.pos[axis]=o.origin[axis]+delta.getComponent(axis);
+        // Upright body fire shortens toward its root when the body falls (no tips hanging in the air).
+        if(delta && o.fallShrink) hk=Math.max(.35,1+Math.min(0,delta.y)*1.15);
       }
       const growth=1+o.grow*t;
-      A.iPosition.setXYZW(n,o.pos[0]+o.vel[0]*o.age,o.pos[1]+o.vel[1]*o.age,o.pos[2]+o.vel[2]*o.age,o.rot+o.spin*o.age);
-      A.iFrame.setXYZW(n,o.size[0]*growth,o.size[1]*(1+o.growY*t),Math.min(7.999,frame),o.row);
+      A.iPosition.setXYZW(n,o.pos[0]+o.vel[0]*o.age,o.pos[1]+o.vel[1]*o.age-o.size[1]*(1+o.growY*t)*(1-hk)*.5,o.pos[2]+o.vel[2]*o.age,o.rot+o.spin*o.age);
+      A.iFrame.setXYZW(n,o.size[0]*growth,o.size[1]*(1+o.growY*t)*hk,Math.min(7.999,frame),o.row>=PROC ? o.row+(o.seed%1)*.98 : o.row);
       const onset=o.fadeIn>0 ? Math.min(1,o.age/o.fadeIn) : 1;
       A.iTint.setXYZW(n,o.tint[0],o.tint[1],o.tint[2],o.alpha*onset*(o.loop ? 1 : 1-Math.max(0,(t-o.fadeStart)/Math.max(.001,1-o.fadeStart))));
       A.iSurface.setXYZW(n,...(o.surface || o.rootNormal || [0,1,0]),o.surface ? 1 : o.rootNormal ? -1 : 0);

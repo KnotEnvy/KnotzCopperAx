@@ -3,12 +3,15 @@
   "title": "Shared authored fire library",
   "wave": "C2",
   "status": "critic",
-  "iter": 11,
+  "iter": 12,
   "score": 6.75,
   "verdict": "FAIL",
-  "gap": "flame shapes = repeated smooth candle/teardrop stickers with a bright bulb base; roof seated but no volume/glow; campfire coals hidden",
-  "note": "Astra r11: roof-clipped fuel and slope-faded roots; separated hot hit tongues; camp embers. Four clean capture packs; eight paired GPU rows <=10.25ms, zero new gameplay programs. Independent board pending.",
+  "gap": "procedural flames still smooth outlined banded ribbons (sticker look): need eroded/perforated/granular/split tips; static roof; upright flames on falling body; white ignition blob; coals hidden",
+  "note": "Opus 5.5: procedural shader flames in the same FirePool program; body fire on 4-6 bones + ignition; roof interior blazes/satellites/glow; camp procedural tongues + coals. S1 combat +1.1%, others within noise, 0 new programs",
   "shots": [
+    "progress/shots/shared-fire-library/r12/roof/roof-game.png",
+    "progress/shots/shared-fire-library/r12/r11-vs-r12-hit.png",
+    "progress/shots/shared-fire-library/r12/campfire-flames-2x.png",
     "progress/shots/shared-fire-library/r11/r10-vs-r11-roof.png",
     "progress/shots/shared-fire-library/r10/roof/roof-game.png",
     "progress/shots/shared-fire-library/r9/fire-game-400x225.png",
@@ -141,8 +144,16 @@
       "verdict": "FAIL",
       "gap": "flame shapes = repeated smooth candle/teardrop stickers with a bright bulb base; roof seated but no volume/glow; campfire coals hidden",
       "shot": "progress/shots/shared-fire-library/r11/r10-vs-r11-roof.png"
+    },
+    {
+      "t": "2026-10-25T15:20:31.743Z",
+      "iter": 12,
+      "score": 6.75,
+      "verdict": "FAIL",
+      "gap": "procedural flames still smooth outlined banded ribbons (sticker look): need eroded/perforated/granular/split tips; static roof; upright flames on falling body; white ignition blob; coals hidden",
+      "shot": "progress/shots/shared-fire-library/r12/roof/roof-game.png"
     }
   ],
   "created": "2026-10-23T03:32:36.466Z",
-  "updated": "2026-10-25T13:17:59.765Z"
+  "updated": "2026-10-25T15:20:31.743Z"
 }

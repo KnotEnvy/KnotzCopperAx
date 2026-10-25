@@ -1,0 +1,58 @@
+{
+  "item": "shared-fire-library",
+  "round": 12,
+  "images": [
+    {
+      "path": "blind/blind.png",
+      "what": "Blind comparison, three tiles labelled A, B, C in random order, HUD removed from the game tile. References: Absolum campfire select (modern polish) and Smite 2 magic lightning (modern polish)."
+    },
+    {
+      "path": "camp-still/shot.png",
+      "what": "Thieves' Night camp, 1P (Gorrim), game camera, --warm 8000 after the intro, HUD as rendered. URL mode=stage&stage=bonus&p1=gorrim&bot=1&camp=2&drs=0."
+    },
+    {
+      "path": "camp-flames-and-clip.png",
+      "what": "Left: 2x nearest-neighbour crop of the campfire flames from camp-still/shot.png (source region x700 y290, 210x240 px). Right: 12 evenly spaced frames of the 60-frame camp clip (every 5th frame, 33 ms step), tiles numbered 0-11 left to right, top to bottom."
+    },
+    {
+      "path": "stage-fire-hit/strip-16.png",
+      "what": "Stage 1 (mode=stage&stage=1&p1=brann&drs=0, --warm 8000, HUD visible): magic-fire hit applied through CombatSystem.applyHit to the nearest live stage enemy (element fire, knockback 6); enemy brain disabled so it holds its pose. 16 frames, +0 to +495 ms in 33 ms steps, tiles numbered 0-15."
+    },
+    {
+      "path": "fire-hit-stage-2x-0-99ms.png",
+      "what": "Same stage-1 fire hit: 2x nearest-neighbour crops of the victim at +0 ms (left) and +99 ms (right), source region x20 y370, 200x250 px."
+    },
+    {
+      "path": "fireball/strip-crop-16.png",
+      "what": "Showcase mounted beast_fireball contact (mode=showcase&what=mount&id=cinderwyrm&scene=ride&drs=0, contact at tick 85): 16 frames +0 to +495 ms in 33 ms steps, 480x270 crops at x1040 y330 around the victim. The crop's bottom edge cuts the victim's feet from about +396 ms."
+    },
+    {
+      "path": "roof/roof-game.png",
+      "what": "Stage 1 game camera, --warm 8000, HUD hidden (.kca-hud, .kca-card, .kca-toast, .kca-ui display none), roof smoke on. URL mode=stage&stage=1&p1=brann&drs=0."
+    },
+    {
+      "path": "roof-hole-and-clip.png",
+      "what": "Left: 2x nearest-neighbour crop of a burning roof hole from roof/roof-game.png (source region x830 y80, 200x180 px). Right: 12 evenly spaced frames of the 48-frame stage-1 roof clip (every 4th frame, 33 ms step), tiles numbered 0-11."
+    }
+  ],
+  "clips": [
+    {
+      "path": "camp-clip/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "roof/clip.mp4",
+      "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "stage-fire-timing",
+      "path": "stage-fire-hit/stage-fire-timing.json",
+      "headline": "Live fire item count per 33 ms sample of the stage-1 fire hit: 11 at contact, 10 by +132 ms, 8 at +495 ms. Foe chest and feet positions per sample, no errors."
+    }
+  ],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "Captures: all fresh this round at 1600x900 from the dev server on :5190 only. GPU is the RTX 5070 in every report (camp-still, camp-clip, fire-hit, fireball, roof, stage-fire-hit). 0 pageErrors, 0 consoleErrors, 0 GPU events, 0 striped or black frames. Clipcheck: camp-clip 0 freeze/spike/flash/blank; roof clip has one spike at 1.32 s (frame 40, 4.4x the median change). Its cause was not checked. Scenario sources: brief named vfx_r9_fireball and vfx_r10_roof; I ran the builder's r12 copies (fire_r12_fireball, fire_r12_roof, which runs the r10 roof loop with HUD hidden) per the builder's notes. Fire hit: stage-mode probe in the image (same CombatSystem hit payload as the builder's showcase fire_r12_hit). The showcase fire hit was captured too (fire-hit/, 0-594 ms) but is not in images because of the 8-image cap. Campfire: game-camera still and 60-frame clip from the bonus camp. Clip sheets are built from evenly spaced MP4 frames, not from the capture's own sheet. Blind check: the blind source region (full width below the HUD band) was compared against every full-res frame in the pack (58 frames: camp clip decodes, stills, roof, stage-hit, showcase-hit, fireball) by exact region md5: 0 matches. Nearest pack frame by mean absolute difference on a 100x48 grey copy: 2.74. Composite images and sheets are downscaled, so exact md5 does not apply to them; the blind source is not in any of them by construction. Blind source capture is kept outside the pack directory. Not run: no Blender, no git, no src/blender/public/docs/progress/items edits, key.json not opened."
+}

@@ -1263,7 +1263,7 @@
       "c2-r16b-earth": {
         "who": "Fable 5.1 high (swap from Astra) — r9_earth.txt",
         "taskId": "node:delegated-task:command%3Amcp%3Afa3fdc63-93d2-4ecc-8807-0cadf8584655%3Adelegate-task%3Ac2-r16b-earth",
-        "status": "RUNNING"
+        "status": "DONE (read from task_status)"
       },
       "c2-commit-r16b": {
         "commit": "dfb21e0",
@@ -1309,12 +1309,12 @@
       "c2-r16c-fire": {
         "who": "Opus 5.5 high (3rd model) — r12_fire.txt",
         "taskId": "node:delegated-task:command%3Amcp%3Afa3fdc63-93d2-4ecc-8807-0cadf8584655%3Adelegate-task%3Ac2-r16c-fire",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-r16b-hitfx": {
         "who": "Opus 5.5 high — r11_hitfx.txt",
         "taskId": "node:delegated-task:command%3Amcp%3Afa3fdc63-93d2-4ecc-8807-0cadf8584655%3Adelegate-task%3Ac2-r16b-hitfx",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-commit-r16d": {
         "commit": "22c2965",
@@ -1362,6 +1362,33 @@
         "commit": "b845575",
         "status": "DONE",
         "note": "Trails.js held back (Sonnet editing)"
+      },
+      "c2-commit-r16g": {
+        "commit": "d353d85",
+        "status": "DONE"
+      },
+      "c2-pack-shared-fire-library-r12": {
+        "status": "DONE (stage-mode hit included)"
+      },
+      "c2-pack-magic-vfx-r16": {
+        "status": "RUNNING"
+      },
+      "c2-pack-vfx-hitfx-r17": {
+        "status": "RUNNING"
+      },
+      "c2-board-firelib-r12-astra": {
+        "status": "DONE"
+      },
+      "c2-board-firelib-r12-sol": {
+        "status": "DONE"
+      },
+      "c2-board-firelib-r12-muse": {
+        "status": "DONE"
+      },
+      "c2-r16d-fire": {
+        "who": "Opus high — r13_fire.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16d-fire",
+        "status": "RUNNING"
       }
     },
     "results": {
@@ -1384,6 +1411,16 @@
           "seats": {
             "sol": 7.17,
             "opus": 6.67,
+            "muse": 6.5
+          }
+        },
+        {
+          "iter": 12,
+          "model": "Opus (procedural method)",
+          "median": 6.75,
+          "seats": {
+            "sol": 6.83,
+            "astra": 6.75,
             "muse": 6.5
           }
         }
@@ -1456,7 +1493,7 @@
       ]
     },
     "next_briefs": {
-      "shared-fire-library": "docs/notes/c2-briefs/r12_fire.txt (Opus — 3rd model; method change: new flame construction)",
+      "shared-fire-library": "docs/notes/c2-briefs/r13_fire.txt (Opus continues — shading pass on procedural flames)",
       "magic-vfx": "docs/notes/c2-briefs/r9_earth.txt (Fable — swap from Astra)",
       "ui-flow": "REACHED 7.5 — frozen; backlog in docs/notes/c2-briefs/r8_ui_backlog.txt",
       "vfx-hitfx": "docs/notes/c2-briefs/r11_hitfx.txt (Opus continues)",
@@ -1468,7 +1505,8 @@
       "Trails.js (weapons/Sonnet edit) did not parse 12:03-12:19 UTC — all VFX lost on every server; fixed comment-only by earth/Astra; coord warning posted",
       "Fable back 12:56 UTC; fable rejects fastMode option (effort only)",
       "committer recently-modified checks in r16a/b/d used find -newermt \"-N minutes\" which bfs rejects (errored, read as clean); fixed to -mmin -N from r16e. Snapshots may include a new builder's first edits.",
-      "builders that end turns while waiting on background jobs (Sonnet weapons, Fable earth) complete without a final notification — poll their threads"
+      "builders that end turns while waiting on background jobs (Sonnet weapons, Fable earth) complete without a final notification — poll their threads",
+      "fire: Sol/Astra/Opus all 6.75; the procedural method fixed bulbs/attachment, board now flags sticker rendering style — one targeted Opus pass; if still flat it is a candidate for the owner's method change"
     ]
   }
 }

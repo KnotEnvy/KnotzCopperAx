@@ -1,0 +1,38 @@
+You are the builder of the shared fire library on KnotzCopperAx (Claude Opus 5.5, high — you built iter 12, the procedural
+shader flames). Item: shared-fire-library, iter 13.
+Read docs/notes/c2-briefs/r16_common.txt (round rules), docs/notes/shared-fire-library.md ("## Wave C2 r12", your section:
+blaze/burn/ignite/glow procedural modes inside the FirePool program, roofFire.js, campfire.js) and the r12 board verdicts
+progress/qa/board-c2/shared-fire-library-r12/seat-*.json + evidence (camp-still/shot.png, camp-flames-and-clip.png,
+roof/roof-game.png, roof-hole-and-clip.png, fire-hit-stage-2x-0-99ms.png, stage-fire-hit/strip-16.png, fireball/strip-crop-16.png,
+seat-astra/camp-motion.png, blind/blind.png — tile A is the Absolum campfire) first. Ref: docs/refs/c2/vfx/fire_library.png.
+
+Board r12 = 6.75 FAIL (Sol 6.83 / Astra 6.75 / Muse 6.5) — the THIRD model at exactly 6.75. Your method change worked on what it
+targeted: the candle bulbs are gone, flames now cover the torso and limbs (Astra), roof seating + smoke + flame height are
+credited, the ignition burst reads, attachment holds through knockdown. What all three seats now name is a RENDERING-STYLE problem
+inside your shader, and it is the same complaint in three words: the flames are "opaque, smooth, nested orange ribbons" (Sol),
+"broad smooth flat-shaded ribbons with hard dark-red outlines and banded fills — vector stickers" (Muse), "separate rubbery
+cutouts … smooth outlined lobes … countable outlined flame badges" (Astra). Because your flames are procedural, this is now a
+parameter/shading pass, not a redraw. Fixes, in order:
+  1. KILL THE STICKER LOOK (unanimous): no hard dark outline band (or make it broken and thin); no banded posterized fills
+     (white core / salmon mid / dark edge in flat steps) — continuous temperature ramp; ALPHA-ERODED silhouettes (domain-warped
+     noise threshold that eats the edges into licking sub-tongues), internal transparency HOLES / perforation, GRANULAR hot-spot
+     cores (small discontinuous streaks, not one rounded cream root), tips that SPLIT and DETACH into fading fragments (not
+     solid to the point), visible upward breakup/turbulence over time. Acceptance: at 2x no flame shows a smooth uniform edge
+     or a closed outline; at the game camera the camp, roof and victim read as connected turbulent burning volumes with no
+     individually countable flame shapes.
+  2. MOTION: the roof fire is near-static across the 12 roof-clip tiles (Muse) and lobes "repeatedly stretch into tall
+     ribbons" (Astra) — faster, less periodic churn; per-instance phase; flames that grow/shrink and lick, not stretch.
+  3. BODY FIRE ON A FALLING VICTIM (Muse, Astra, Sol): world-upright tall spikes persist while the body falls horizontal — orient
+     /compress the flame along the body as it falls (shorter, more numerous tongues hugging the limbs), and break the dominant
+     ribbon into smaller tongues. The +0 ms ignition core blows out to a formless white mass over the torso — cap it (hot but
+     shaped, not a white blob).
+  4. ROOF LIGHT + CAMP COALS: the broad red wash under the roof opening reads as a soft overlay — localize the glow to the
+     thatch and rafters next to the flames; the campfire coal bed is still hidden behind the front stones (raise/reveal it or
+     lower the front stones' occlusion of it) and the opaque salmon-red upper flames clash with the soft smoke.
+Keep: the procedural method (no atlas teardrops), roof seating, attachment, 0 new programs (watch the D3D both-branches cost
+rule you documented), GPU A/B within noise — S1 combat was +1.1 % in r12; bring it back toward flat; S5 cast flat. Hit fx
+(Opus, separate builder) owns hit_spark/ShapeFx/Debris. Stage 1 is frozen (fire/anchors/glow only). `node --check` shader JS.
+Use KCA_PORT=5191. Evidence: a STAGE-mode fire hit strip + 2x at +0/+99 ms, fireball strip, roof still (HUD hidden) + roof clip
+≥ 40 frames + 2x crop, campfire still + clip + 2x, r12-vs-r13 panels at 2x (edges!), perf A/B, clips + clipcheck. progress: --item
+shared-fire-library --status building --iter 13 → critic. Notes "## Wave C2 r13". Do not commit. Kill every process you started.
+End your final message with the json block.

@@ -15,9 +15,12 @@ export function buildCampfire({ group, quality = {}, at }) {
   // Shared authored atlas: one broad hot bed and overlapping asymmetric combustion layers.
   const pool = new FirePool({ capacity: 16, fade: kFade, name: 'camp_authored_fire' });
   pool.clear();
-  for (const [x, z, h, w, phase] of [[0,-.10,2.40,2.10,.0],[-.33,.05,1.65,1.22,.33],[.34,.13,1.50,1.18,.67]]) {
-    pool.emit({ clip: 'flame', pos: [x,h*.5,z], size: [w,h], life: .46 + phase*.12,
-      loop: true, phase, mirror: phase>.5?-1:1, skew:(phase-.3)*.3, core: .70, alpha: phase===0 ? .96 : .62, radiance: 1.18, soft: .12 });
+  // r12: procedural combustion (no painted teardrops): a tall core mass, two shoulders and two
+  // dimmer back licks, every one with its own seed; roots sit low and ragged so coals show between.
+  const L = [[0,-.06,3.05,1.30,.0,.97],[-.40,.06,2.20,1.00,.33,.95],[.42,.12,2.00,.95,.67,.95],[-.18,-.30,2.65,1.10,.21,.92],[.24,-.28,2.45,1.05,.83,.92]];
+  for (const [x, z, h, w, phase, a] of L) {
+    pool.emit({ clip: 'blaze', pos: [x,h*.5+.06,z], size: [w,h], life: 1,
+      loop: true, phase, seed: (phase*3.7+.13)%1, mirror: phase>.5?-1:1, core: .45, alpha: a, radiance: 1.12, soft: .10 });
   }
   pool.emit({ clip: 'smoke', pos: [0,2.65,-.12], size: [2.1,3.0], life: 2.3,
     loop: true, core: 0, alpha: .68, spin: -.13 });
@@ -31,7 +34,7 @@ export function buildCampfire({ group, quality = {}, at }) {
   // ---- smoke, embers, glows (the shared kit; its flame() is not used)
   const fx = createFireKit({ quality });
   fx.glow([F[0], 0.6, F[2]], { size: 4.2, color: '#ff8a3a', intensity: 0.9, flicker: 0.25 });
-  fx.glow([F[0], 0.18, F[2]], { size: 1.7, color: '#ff4a12', intensity: 1.1, flicker: 0.35 });
+  fx.glow([F[0], 0.18, F[2]], { size: 1.7, color: '#ff4a12', intensity: 0.5, flicker: 0.35 });   // r12: lower so coal gaps stay dark
   fx.glow([-4.6, 0.8, -5.2], { size: 1.6, color: '#ffa050', intensity: 0.5, flicker: 0.12 });   // lantern inside the left tent
   fx.sparks([F[0], 0.5, F[2]], { count: low ? 20 : 40, life: 2.4, rise: 3.2, spread: 0.9, size: 0.06, radius: 0.5 });
   fx.sparks([F[0], 0.35, F[2]], { count: low ? 6 : 14, life: 3.8, rise: 2.0, spread: 1.4, size: 0.1, radius: 0.35 });     // fewer, bigger, slower drifters
@@ -48,15 +51,16 @@ export function buildCampfire({ group, quality = {}, at }) {
   for (let i = 0; i < 46; i++) {
     const a = Rn() * Math.PI * 2, r = Math.sqrt(Rn()) * 0.5, x = Math.cos(a) * r, z = Math.sin(a) * r * 0.92, rr = 0.04 + Rn() * 0.065, hot = 1 - r / 0.55;
     const seed = i * 3.1;
-    CB.blob([x, 0.03 + rr * 0.35 + (1 - r) * 0.025, z], rr * (1 + Rn() * 0.4), rr * 0.7, rr * (1 + Rn() * 0.3), (u, v, pp) => {
+    CB.blob([x, 0.05 + rr * 0.35 + (1 - r / 0.5) * 0.24, z],   // r12: a raised coal heap shows above the ring stones
+      rr * (1 + Rn() * 0.4), rr * 0.7, rr * (1 + Rn() * 0.3), (u, v, pp) => {
       const crack = vnoise(pp[0] * 38 + seed, pp[1] * 38, pp[2] * 38);
-      const glow = Math.max(0, Math.min(1, (crack - 0.46) * 4.2)) * (0.45 + 0.9 * hot) * (v > 0.2 ? 1 : 0.35);
-      return [0.025 + 1.65 * glow, 0.008 + 0.20 * glow * glow, 0.003 + 0.012 * glow * glow * glow];
+      const glow = Math.max(0, Math.min(1, (crack - 0.50) * 4.6)) * (0.45 + 0.9 * hot) * (v > 0.2 ? 1 : 0.35);
+      return [0.02 + 1.9 * glow, 0.005 + 0.36 * glow * glow, 0.002 + 0.02 * glow * glow * glow];   // r12: deep orange-red, dark crust gaps
     }, M(0, 0, 0), { seg: 7, rings: 4, noise: 0.35, seed: i + 3, flatBottom: true });
   }
   const coalMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: true });
   const coals = new THREE.Mesh(CB.build(), coalMat); coals.position.set(F[0], 0, F[2]); coals.name = 'camp_coals'; group.add(coals);
-  const bed = new THREE.Mesh(new THREE.CircleGeometry(0.46, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff4a10').multiplyScalar(1.6), transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: true }));
+  const bed = new THREE.Mesh(new THREE.CircleGeometry(0.46, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color('#e0300a').multiplyScalar(1.2), transparent: true, opacity: 0.38, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: true }));
   bed.rotation.x = -Math.PI / 2; bed.position.set(F[0], 0.032, F[2]); group.add(bed);
 
   const fire = new THREE.PointLight('#ff8c42', 0, 17, 1.6); fire.position.set(F[0], 1.05, F[2] + 0.2); group.add(fire);
@@ -69,18 +73,18 @@ export function buildCampfire({ group, quality = {}, at }) {
       const now = shared.uTime.value;
       // Shared slow collapse/regrowth avoids three independent layers averaging to a fixed triangle.
       const surge = .92 + .12*Math.sin(now*6.7) + .06*Math.sin(now*13.1);
-      for (let i=0;i<3;i++) {
-        const o=pool.items[i], height=[2.40,1.65,1.50][i]*(surge+.10*Math.sin(now*8+i*2));
-        o.size[1]=height; o.pos[1]=height*.5;
-        o.pos[0]=[0,-.33,.34][i]+.09*Math.sin(now*5+i*2);
+      for (let i=0;i<L.length;i++) {
+        const o=pool.items[i], height=L[i][2]*(surge+.10*Math.sin(now*8+i*2));
+        o.size[1]=height; o.pos[1]=height*.5+.06;
+        o.pos[0]=L[i][0]+.07*Math.sin(now*5+i*2);
       }
-      const plume=pool.items[3];
+      const plume=pool.items[L.length];
       plume.alpha=.62+.12*Math.sin(now*2.3)+.05*Math.sin(now*5.1);
       plume.pos[0]=.18*Math.sin(now*2.2); plume.rot=.18*Math.sin(now*1.7);
       pool.update(Math.max(0, Math.min(.1, now - lastTime))); lastTime = now;
       fire.intensity = 34 * fl * scale; bounce.intensity = 7 * fl * scale;
       coalMat.color.setScalar((0.8 + 0.3 * fl) * Math.min(1, 0.35 + scale * 0.65));
-      bed.material.opacity = 0.5 * fl * Math.min(1, scale);
+      bed.material.opacity = 0.36 * fl * Math.min(1, scale);
       flames.visible = scale > 0.02; flames.scale.set(1, Math.max(0.35, 0.55 + 0.45 * scale), 1);
     },
   };
