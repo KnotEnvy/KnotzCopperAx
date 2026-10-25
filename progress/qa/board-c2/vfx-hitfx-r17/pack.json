@@ -1,0 +1,53 @@
+{
+  "item": "vfx-hitfx",
+  "round": 17,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r17/brawl/sheet.png",
+      "what": "Stage 2 brawl at the game camera, 1P Brann with four live marauder brains, 60 frames at 33 ms steps; light and heavy contacts occur in this window (contact sheet of the clip frames)"
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r17/brawl/contact_3_light_1.png",
+      "what": "Stage 2 brawl, 1600x900 game camera, first light_1 contact by Brann (clip frame 3, HUD visible)"
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r17/images/03-contact-grid.png",
+      "what": "Scenario vfx_r17_contact at the game camera, 1600x900 captures downscaled to 640x360 tiles. Rows: light forward, light reversed, heavy forward, heavy reversed. Columns: 0, 33, 66, 99 ms after contact"
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r17/images/04-small-400x225-light-heavy-ringcontrol.png",
+      "what": "400x225 downscale at 0 ms after contact, game camera: light forward | heavy forward | heavy forward with the heavy shock ring hidden (ring-hidden control)"
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r17/images/05-2x-crops-light0-heavy0-victim33.png",
+      "what": "2x nearest crops of 260x200 source regions: light contact at 0 ms | heavy contact at 0 ms | victim body in the frame 33 ms after a light contact (forward swing)"
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r17/images/06-kick-finisher-strip.png",
+      "what": "Thieves' Night (stage bonus, camp 2), 1P Brann close finisher kick on a thief: frames 0, 33, 66, 99, 132 ms after contact, then the final frame (each 480x270 downscale of 1600x900)"
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r17/brawl/contact_9_light_2.png",
+      "what": "Stage 2 brawl, 1600x900 game camera, light_2 contact by Brann (clip frame 9); other marauders stand beside the contact"
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r17/blind/blind.png",
+      "what": "Blind side-by-side composite of three tiles (labels stripped), game-camera contact frame and two reference images, order randomised"
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r17/brawl/clip.mp4",
+      "clipcheck": "freeze 0 · spike 8 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "brawl contact flash placement",
+      "path": "progress/qa/board-c2/vfx-hitfx-r17/brawl/flash-placement.json",
+      "headline": "4 Brann contacts (light_1, light_2, light_3, heavy); victim flash point inside the victim hurt projection (screen distance 0 px for all four)"
+    }
+  ],
+  "errors": [],
+  "key": "blind/key.json"
+}

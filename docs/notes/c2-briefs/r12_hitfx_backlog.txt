@@ -1,0 +1,10 @@
+vfx-hitfx — backlog after r17 (7.58, target 7.5 reached; FROZEN for the rest of round 16). For the owner's next method change.
+Board r17: Sol 7.58 / Astra 7.58 / Muse 7.17 (craft 7.5, lighting 7.5, readability 8, appeal 7.5, fidelity 8, innovation 7).
+Path this round: Sol r15 6.25 → Opus r16 7.08 (screen-sized star) → Opus r17 7.58 (gold slash + breaking heavy fan).
+Remaining gaps (progress/qa/board-c2/vfx-hitfx-r17/seat-*.json):
+- Light: still a rigid cluster of similarly prominent outlined triangular blades ("a badge/ornament") holding its silhouette
+  through 0/33/66 ms — want ONE dominant tapered slash along the cut with subordinate irregular streaks that stretch, shear and
+  break apart frame to frame (energy travelling through contact).
+- Heavy/kick: the shock ring is a clean uniform ellipse ("magic seal", "graphic hoop") alive only 0/33 ms — want an irregular
+  hand-drawn shock front of varying width with layered glow that expands, breaks up and fades through ~99 ms.
+- Blind scale: our burst is a compact nugget next to SoR4/TMNT bursts that fill half the frame; kick finisher small at strip scale.

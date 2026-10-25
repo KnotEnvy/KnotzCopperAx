@@ -408,3 +408,53 @@ Builder: Claude Opus 5.5 (hit fx split from Sol; fire items 6-8 stay with Sol). 
 - Bystander rects are taken at spawn; a bystander walking into a held spike over the next 2 frames is possible.
 - Evidence scenarios: tools/scenarios/vfx_r16_contact.mjs (R6_MOVE=heavy, R7_REVERSE=1), vfx_r16_brawl.mjs, vfx_r7_kick.mjs;
   helpers progress/tmp/hitfx_r16/{run.sh,run2.sh,measure.mjs,compose.mjs}.
+
+## Wave C2 r17
+Builder: Claude Opus 5.5 (high). Board r16 7.08: mass + glow, direction, victim flash vs core, heavy weight/kick (fixes 1-4).
+
+**What changed (and why)**
+- **Light = gold slash comet, not a star** (src/vfx/effects/hit_spark.js). One fat blade (2.05 R, 0.8 R wide, taper 0.72) thrown
+  ALONG the cut, a lopsided forward fan (±0.42/±0.48/±1 rad, the bigger side random), two short stubs behind, a soft gold glow mass
+  under it (additive 'glow' ellipse along the cut) and three small inked fragments that fly on along the cut. R 78 px.
+- **Heavy = red-orange broken fan**: 7 broad blades of uneven length over ±1.15 rad round the hit direction (R 116), the two
+  longest SNAPPED (their outer third leaves as a fragment), 6 inked chunks (2 dark) thrown out and decelerating (life 0.2-0.27 s),
+  red glow mass, a thick warm ring on the 0/33 ms frames only (gone by 66 ms, no emblem), and a copper shock crescent ('cutarc',
+  bowed forward) that travels along the hit. The fan dies by ~85 ms; fragments carry 66-250 ms. Kick finisher = heavy x1.06.
+- **Placement in free space** (placeBurst): crowded scenes block the forward direction (stage 2 test: the bystander's torso
+  starts 48 px ahead of the contact). The burst origin slides back along the cut (≤ 0.6 R, never off the victim's own
+  projection) and/or tilts ≤ 0.4 rad, picking the candidate that keeps the most weighted blade length clear. Blades, fragment
+  flights (re-aimed ≤ 0.6 rad, else dropped), the glow (12-ray fit per axis), ring and crescent all stop ≥ 3 px short of
+  bystander head/torso rects (the clip is now strict: `e - 3 < len`).
+- **ShapeFx 'spike'** (only hit fx use it): P.x = taper exponent (fat blades), P.y = contour width in SCREEN PIXELS (constant
+  3-4.5 px dark copper edge on thick blades, survives bloom), no contour at the hub. Same program, same pool.
+- **Victim flash**: `contactFill(..., { delay })` (characterLook.js, JS only; defaults unchanged). Hits now flash the body TINTED
+  (light [1,.48,.12] .85, heavy [1,.34,.09] .9; no white rim on light, .28 on heavy) starting 20 ms after the core, so the 0 ms
+  frame shows the burst's contour against the unbleached body. Measured +33 ms luma +5.5..6.8 (r16 white +19.5..23.3).
+- Evidence-only flag `vfx.debugHideRing` (R17_NORING=1 in tools/scenarios/vfx_r17_contact.mjs) for the ring-hidden control.
+
+**Measurements** (pack progress/shots/vfx-hitfx/r17/pack.json)
+- 400x225 burst: light 32x25 fwd / 27x39 rev, 365 / 507 changed px (r16 same measure 91 / 76); heavy 49x56 / 48x64, 1033 / 1049 px
+  (r16 581 / 541). Light vs heavy distinguishable with the ring hidden (images/03): gold comet along the cut vs red fan + crescent +
+  thrown chunks.
+- Bystanders: 0 blade tips, 0 fragment end points in guard rects across 6 contact captures (nearest 1-3 px).
+- Brawl 60 f (4 live brains): 0 freeze / 0 flash / 0 blank, 8 spikes all on contacts (f9, f17-20, f43-45); chips 3/3/5/5.
+  All reports RTX 5070, 0 page/console errors, 0 GPU events, 0 striped.
+- Perf, frozen builds (public/_bench/hitfx17-cand2 vs hitfx17-base = same tree with my 3 files at r16; r16 hit_spark.js
+  rebuilt by reversing my edits and verified against its recorded sha dcb3b817; ShapeFx r16 from progress/tmp/hitfx_r16/snap-cand2).
+  Final, 2 repeats x 16 clean: S1 combat 8.43 = 8.43 (1.002 [.995,1.010] / 1.007 [1.001,1.012]); S1 cast 9.58 vs 9.48
+  (1.006 [.998,1.010] / 1.008 [1.004,1.012]); S5 combat 10.34 vs 10.25 (1.003 [1.000,1.007] / 1.003 [.994,1.007]); S5 cast
+  10.15 = 10.15 (0.999 [.993,1.006] / 1.005 [.996,1.010]) — S5 cast flat. 0 new programs in every row of every run.
+  First candidate (untrimmed glow), all 18 rows: max 10.73 ms (S5 boss); S1 cast repeats were +1.1/+1.3 %, so the glow quads were
+  trimmed to 0.78 (falloff 1.9; the cut-off ring was < 4 % alpha) → the final numbers above.
+  S3 boss is NOT matched between builds: fxRng also feeds spells (MagicSystem) and stage-4 boulders, so a different number of
+  cosmetic draws in hit fx diverges the boss fight (draw calls 70-104 across runs in each build; A/B 1.101, 1.178, 1.007, 1.117,
+  0.886, 1.037). Inside each build's own S3 boss scene the vfx group costs 1.4 % (cand) vs 2.3 % (base) (--parts vfx), so the
+  swings are scene state, not hit fx. Candidate S3 boss 9.67-10.53 ms ≈1650 Ti, under 12.
+
+**Open / for the board**
+- S1 cast +0.6/+0.8 % (≈ +0.1 ms, one of two CIs above 1) and S1 combat rep 2 1.007 remain; all rows ≤ 10.73 ms.
+- The heavy ring is still a clean ellipse on the 0/33 ms frames (kept per Muse's "thicker, brighter, 2 frames"); gone by 66 ms.
+- In very crowded spots the light comet is short along the cut (it slides/tilts but never crosses a bystander's torso).
+- Light victim tint at +33 ms is modest by design (orange, not white); the burst itself carries the recipient read at 0 ms.
+- characterLook.js also carries hero-weapons' concurrent axe-shader edits (not mine; both perf builds were frozen before them).
+- Helpers: progress/tmp/hitfx_r17/{run.sh,run2.sh,measure.mjs,compose.mjs,strip.mjs,guardcheck.mjs,mp4sheet.mjs,rebuild_r16.py}.

@@ -115,7 +115,8 @@ const FRAG = /* glsl */`{
     kdk *= smoothstep(kRimNear.x, kRimNear.y, length(vViewPosition));
     outgoingLight *= 1.0 - kEdgeDark * kdk;
   }
-  outgoingLight += kRimColor * kcd * kRimK * (kcf * kRimParams.x + kedge * kRimEdge.x);
+  // C2 r10 (hero-weapons): the axe's lit silhouette rim read as an even peach outline round the whole bit (board r9): damped on the axe only.
+  outgoingLight += kRimColor * kcd * kRimK * (kcf * kRimParams.x + kedge * kRimEdge.x) * (1.0 - 0.7 * kWeaponGlint.w);
   outgoingLight = max(outgoingLight, diffuseColor.rgb * kRimParams.z);
   // C2 r5 (hero-weapons, per-material opt-in: material.userData.kcaMetalTint, uniform kMetalTint = 0 elsewhere): HUE-LOCKED
   // METAL. A real metal's reflection is F0-tinted at every angle, but Schlick's F90 = 1, the violet sky env and the blue
@@ -176,23 +177,33 @@ const FRAG = /* glsl */`{
     float kwH = mix(vKWeaponHalf.x, vKWeaponHalf.z, kwAxe);
     float kwCurve = -kWeaponShape.y * pow(clamp((vKWeaponPos.y - 0.036) / 0.9, 0.0, 1.0), 2.0);
     float kwTaper = 1.0 - smoothstep(0.72, 1.0, kwT);
-    float kwEdge = mix(kwCurve + kWeaponShape.x * kwTaper * (kwH / sqrt(kwH * kwH + 0.012)), 0.30, kwAxe);
+    float kwEdge = mix(kwCurve + kWeaponShape.x * kwTaper * (kwH / sqrt(kwH * kwH + 0.012)), 0.265, kwAxe);
     float kwCentre = mix(kWeaponGlint.z, kWeaponGlint.y, mix(0.53 + 0.40 * vKWeaponHalf.y + kWeaponShape.w, clamp(0.55 + 1.1 * vKWeaponHalf.y, 0.12, 0.95), kwAxe));
     // Axe flat-to-camera gate is wide (the head turns through ~50 deg during the heavy); sword gate unchanged.
     float kwFlatGate = mix(1.0, smoothstep(0.38, 0.70, vKWeaponHalf.w), kwAxe);
     float kwFacing = smoothstep(0.16, 0.55, kndv) * kwFlatGate * smoothstep(0.12, 0.68, dot(normal, kKeyDir));
     float kwAlign = mix(smoothstep(0.58, 0.95, dot(normal, kH)), smoothstep(0.40, 0.88, dot(normal, kH)), kwAxe);
-    float kwLength = mix(mix(0.075, 0.17, kwAlign), mix(0.30, 0.42, kwAlign), kwAxe) * (kWeaponGlint.y - kWeaponGlint.z);
-    float kwWidth = mix(mix(0.014, 0.032, kRgh) * 1.0, 0.050, kwAxe);
+    float kwLength = mix(mix(0.075, 0.17, kwAlign), mix(0.40, 0.55, kwAlign), kwAxe) * (kWeaponGlint.y - kWeaponGlint.z);
+    float kwWidth = mix(mix(0.014, 0.032, kRgh) * 1.0, 0.07, kwAxe);
     vec2 kwD = vec2((vKWeaponPos.y - kwCentre) / kwLength, (kwAcross - kwEdge) / kwWidth);
     float kwSpot = exp(-dot(kwD, kwD) * 1.4);
     float kwBlade = smoothstep(kWeaponGlint.z, kWeaponGlint.z + 0.035, vKWeaponPos.y);
     float kwPolish = 1.0 - smoothstep(0.22, 0.62, kRgh);
-    float kwSide = mix(1.0, mix(0.55, 1.0, smoothstep(-0.2, 0.3, sign(vKWeaponPos.z) * vKWeaponHalf.z)), kwAxe);
+    float kwKeySide = smoothstep(-0.2, 0.3, sign(vKWeaponPos.z) * vKWeaponHalf.z);
+    float kwSide = mix(1.0, mix(0.2, 1.0, kwKeySide), kwAxe);
     float kwHot = kwSpot * kwBlade * kwPolish * kwFacing * kwAlign * kwSide * kMet * kWeaponGlint.x;
     vec3 kwChroma = diffuseColor.rgb / max(max(diffuseColor.r, diffuseColor.g), max(diffuseColor.b, 0.001));
     vec3 kwTint = mix(vec3(1.0), kwChroma, kWeaponShape.z);
-    outgoingLight += kwTint * (mix(1.5, 1.35, kwAxe) * (1.0 - exp(-kwHot * 3.0)));
+    // C2 r10 (hero-weapons): each bit FACE gets a light-to-dark gradient (darker toward the socket, lighter toward the edge, leaning to the
+    // key side) with a faint hammered breakup, so the big red faces are not one flat maroon. Axe + metal texels only (mix 0 elsewhere).
+    float kwZ = clamp(abs(vKWeaponPos.z) / 0.30, 0.0, 1.0);
+    float kwGrad = mix(0.4, 1.2, smoothstep(0.15, 1.0, kwZ)) * mix(0.72, 1.15, kwKeySide);
+    float kwHam = 1.0 + 0.07 * sin(vKWeaponPos.y * 71.0 + vKWeaponPos.z * 43.0) * sin(vKWeaponPos.z * 89.0 - vKWeaponPos.y * 53.0);
+    outgoingLight *= mix(1.0, kwGrad * kwHam, kwAxe * kMet);
+    outgoingLight += kwTint * (mix(1.5, 1.8, kwAxe) * (1.0 - exp(-kwHot * 3.0)));
+    // C2 r10 (board r9: the greatsword went flat dark grey in hitstun frames): a small constant response on the honed bevel texels
+    // (roughness < ~.2) so the bevel line survives the poses where the key streak is gated off. Swords only (axe: 0).
+    outgoingLight += kwTint * 0.15 * (1.0 - kwAxe) * (1.0 - smoothstep(0.16, 0.30, kRgh)) * kwBlade * kMet * smoothstep(-0.2, 0.5, kndv);
   }
   // C2 r7 contact fill: body-local warm lift plus a two-frame heavy rim, after the
   // actor shoulder. Per-material uniforms keep the existing program and texture detail.

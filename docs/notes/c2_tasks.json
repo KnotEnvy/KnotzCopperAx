@@ -1146,14 +1146,14 @@
       "enemies-art-3": 7.58,
       "lookdev-stage1": 7.58,
       "enemies-art-1": 7.5,
-      "ui-flow": 7.67
+      "ui-flow": 7.67,
+      "vfx-hitfx": 7.58
     },
     "targets": {
       "shared-fire-library": 7.08,
       "magic-vfx": 7.08,
       "hero-weapons": 7,
       "enemies-ai": 6.42,
-      "vfx-hitfx": 6.25,
       "hero-seraphine": 6.17
     },
     "seats": {
@@ -1211,7 +1211,7 @@
       "c2-r16-ai": {
         "who": "Opus 5.5 high — r5_ai.txt",
         "taskId": "node:delegated-task:command%3Amcp%3A6911ceae-405b-48d5-bdd8-e2ebf5eebe68%3Adelegate-task%3Ac2-r16-ai",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-pack-shared-fire-library-r10": {
         "who": "Haiku",
@@ -1374,7 +1374,7 @@
         "status": "DONE"
       },
       "c2-pack-vfx-hitfx-r17": {
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-board-firelib-r12-astra": {
         "status": "DONE"
@@ -1407,6 +1407,22 @@
         "who": "Fable high — r10_earth.txt",
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16c-earth",
         "status": "RUNNING"
+      },
+      "c2-commit-r16i": {
+        "commit": "d20bcf4",
+        "status": "DONE"
+      },
+      "c2-pack-enemies-ai-r15": {
+        "status": "RUNNING"
+      },
+      "c2-board-hitfx-r17-astra": {
+        "status": "DONE"
+      },
+      "c2-board-hitfx-r17-sol": {
+        "status": "DONE"
+      },
+      "c2-board-hitfx-r17-muse": {
+        "status": "DONE"
       }
     },
     "results": {
@@ -1491,6 +1507,17 @@
             "muse": 7,
             "astra": 6.92
           }
+        },
+        {
+          "iter": 17,
+          "model": "Opus",
+          "median": 7.58,
+          "seats": {
+            "sol": 7.58,
+            "astra": 7.58,
+            "muse": 7.17
+          },
+          "reached": true
         }
       ],
       "hero-weapons": [
@@ -1524,7 +1551,7 @@
       "shared-fire-library": "docs/notes/c2-briefs/r13_fire.txt (Opus continues — shading pass on procedural flames)",
       "magic-vfx": "docs/notes/c2-briefs/r10_earth.txt (Fable continues)",
       "ui-flow": "REACHED 7.5 — frozen; backlog in docs/notes/c2-briefs/r8_ui_backlog.txt",
-      "vfx-hitfx": "docs/notes/c2-briefs/r11_hitfx.txt (Opus continues)",
+      "vfx-hitfx": "REACHED 7.5 — frozen; backlog docs/notes/c2-briefs/r12_hitfx_backlog.txt",
       "hero-weapons": "docs/notes/c2-briefs/r10_heroes_weapons.txt (Sonnet continues)",
       "hero-seraphine": "docs/notes/c2-briefs/r7_heroes_seraphine.txt (Opus continues)"
     },
@@ -1534,7 +1561,8 @@
       "Fable back 12:56 UTC; fable rejects fastMode option (effort only)",
       "committer recently-modified checks in r16a/b/d used find -newermt \"-N minutes\" which bfs rejects (errored, read as clean); fixed to -mmin -N from r16e. Snapshots may include a new builder's first edits.",
       "builders that end turns while waiting on background jobs (Sonnet weapons, Fable earth) complete without a final notification — poll their threads",
-      "fire: Sol/Astra/Opus all 6.75; the procedural method fixed bulbs/attachment, board now flags sticker rendering style — one targeted Opus pass; if still flat it is a candidate for the owner's method change"
+      "fire: Sol/Astra/Opus all 6.75; the procedural method fixed bulbs/attachment, board now flags sticker rendering style — one targeted Opus pass; if still flat it is a candidate for the owner's method change",
+      "AI iter15: builder kept bots stepping in after 5 s without a hit (pace on the gate) over last-foe-only (skeleton flank 54 vs 63 %, but S4 over target 2/3); A/B switch &botspread=r15"
     ]
   }
 }

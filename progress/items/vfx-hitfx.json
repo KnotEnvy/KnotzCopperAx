@@ -2,13 +2,14 @@
   "id": "vfx-hitfx",
   "title": "VFX: hit feedback + effect library",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 17,
-  "score": 7.08,
+  "score": 7.58,
   "verdict": "FAIL",
-  "gap": "light burst thin spikes no glow mass (merges into white victim); symmetric emblem not directional; light≈heavy grammar; victim flash bleaches core",
-  "note": "r17: mass+glow, directional light slash vs heavy broken fan, tinted victim flash",
+  "gap": "REACHED 7.5 target (frozen r16). Left: light burst a rigid outlined blade cluster (badge) — want one dominant slash shearing apart; heavy ring a clean hoop; blind-scale mass below refs",
+  "note": "r17: light = gold slash comet along the cut (fat blade, lopsided fan, glow mass, flying fragments); heavy = red broken fan + thrown chunks + 0/33 ms ring + travelling shock crescent; slides/tilts into free space, 0 tips in bystander rects; tinted victim flash delayed 20 ms. 400x225 light mass 4-7x r16. Frozen A/B: S5 cast flat, S1/S5 combat ~flat, S1 cast +0.7%, 0 new programs.",
   "shots": [
+    "progress/shots/vfx-hitfx/r17/images/02_directions-native-480x270.png",
     "progress/shots/vfx-hitfx/r16/directions-native-480x270.png",
     "progress/shots/vfx-hitfx/r16/directions-400x225.png",
     "progress/shots/vfx-hitfx/r16/light-vs-heavy-400x225.png",
@@ -183,8 +184,16 @@
       "verdict": "FAIL",
       "gap": "light burst thin spikes no glow mass (merges into white victim); symmetric emblem not directional; light≈heavy grammar; victim flash bleaches core",
       "shot": "progress/shots/vfx-hitfx/r16/directions-native-480x270.png"
+    },
+    {
+      "t": "2026-10-25T15:41:14.265Z",
+      "iter": 17,
+      "score": 7.58,
+      "verdict": "FAIL",
+      "gap": "REACHED 7.5 target (frozen r16). Left: light burst a rigid outlined blade cluster (badge) — want one dominant slash shearing apart; heavy ring a clean hoop; blind-scale mass below refs",
+      "shot": "progress/shots/vfx-hitfx/r17/images/02_directions-native-480x270.png"
     }
   ],
   "created": "2026-09-23T21:54:22.996Z",
-  "updated": "2026-10-25T13:19:51.059Z"
+  "updated": "2026-10-25T15:41:14.265Z"
 }
