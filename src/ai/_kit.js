@@ -103,7 +103,8 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       const tick = game.tick;
       // Back in control after a hit or get-up (not after its own swing): often swing straight away.
       const woke = e.fsm.prevName === 'getup' ? 0.85 : e.fsm.prevName === 'hitstun' ? 0.5 : e.fsm.prevName === 'block' ? 0.6 : 0;
-      if (tick - lastCtl > 8 && cooldown > 10 && woke && rng.chance(woke * P.aggression * P.wakeSwing)) cooldown = rng.int(2, 8);
+      if (tick - lastCtl > 8 && woke && !e.aiHasAtk && e.kind !== 'boss' && d && !d.r16Off) { cooldown = 0; e.aiOverdue = true; }
+      else if (tick - lastCtl > 8 && cooldown > 10 && woke && rng.chance(woke * P.aggression * P.wakeSwing)) cooldown = rng.int(2, 8);
       lastCtl = tick;
       if (--think <= 0) { think = (d ? d.reaction(P.reaction) : P.reaction) + rng.int(0, 6); if (rng.chance(0.15)) orbit = rng.range(-0.9, 0.9); }
       if (cooldown > 0) cooldown--;
@@ -122,6 +123,13 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         const sd0 = Math.sign(e.pos.x - t.pos.x) || (e.facing ? -e.facing : 1), vr0 = viewRange(game, e.pos.z);
         let bx = t.pos.x + sd0 * 2.2; if (bx < vr0.xMin + 1.0 || bx > vr0.xMax - 1.0) bx = t.pos.x - sd0 * 2.2;
         mode = 'circle'; e.aiWhy = 'downGap'; e.aiCrossing = false; e.moveTo(bx, e.pos.z, 0.95); e.faceToward(t); if (d.stats) d.stats.downGap = (d.stats.downGap || 0) + 1; return;
+      }
+      const route = !c.heroBusy && d && d.coRoute && d.coRoute(e, t);
+      if (route && !c.heroBusy) {
+        mode = 'circle'; e.aiWhy = 'coRoute'; e.aiCrossing = true;
+        if (tk) tk.release(e);
+        e.moveTo(route.x, clampZ(game, route.z), 1.9); e.faceToward(t);
+        return;
       }
       // r7 vanguard (director.entryLane): the wave's first arrival while nobody is on the hero goes straight in —
       // token now, no queueing / hand-overs / column holds, at a run — so a new wave engages within a beat.
@@ -161,6 +169,8 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       // swings the moment it is back in control (no cooldown), runs in (any foe that has never swung runs in with its token), never gives its token up on a long walk, and may strike
       // from a short lunge further out (reach +0.2 m, depth tolerance ×1.5). The token / threat / heat caps still apply.
       const first = !!(d && e.aiOverdue && !e.aiHasAtk && !d.noFirstDue && !d.noFirstRush);
+      const opening = !!(d && !d.r16Off && !d.noFirstRush && !e.aiHasAtk && e.kind !== 'boss');
+      const service = !!(d && !d.r16Off && e.kind !== 'boss' && (e.aiIdleT || 0) > 180);
       if (first) cooldown = 0;
       const wantsAttack = van || ((cooldown <= 0 || (c.punish && cooldown < 30)) && !c.heroBusy && (!hooks.canAttack || hooks.canAttack(c))
         && !(G && d.frontReady && !prio && !(tk && tk.has(e)) && d.frontReady(e, t)) // r5: front row goes first
@@ -199,7 +209,7 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         const lane = d && d.attackSide ? d.attackSide(e, t) : { side: Math.sign(e.pos.x - t.pos.x) || 1, dz: 0 };
         if (lane.yield && (!van || lane.room) && tk) { tk.release(e); cooldown = rng.int(8, 20); e.aiWhy = 'yield'; e.stopMoving(); e.faceToward(t); return; }
         const side = lane.side;
-        const reach = (c.mounted && e.moves.jump_slash ? 1.7 : P.attackRange), lunge = first ? 0.2 : 0, dTol = P.depthTol * (first ? 1.5 : 1);
+        const reach = (c.mounted && e.moves.jump_slash ? 1.7 : P.attackRange), lunge = opening || service ? 0.45 : first ? 0.2 : 0, dTol = P.depthTol * (first || opening || service ? 1.5 : 1);
         const onSide = Math.sign(e.pos.x - t.pos.x) === side;
         // r5 screen-x lanes: a queued 3rd attacker holds one lane back; the strike spot must be free of other bodies
         // (at any depth) so every attacker keeps its own readable silhouette; closer than 0.55 m steps back out first.
@@ -208,7 +218,7 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         if (onSide && !queued && laneOk && adx <= reach + 0.15 + lunge && adz < dTol && adx > 0.7) { // C2 r1: 0.55 → 0.7 (the body-space floor holds foes ≥ ~0.8 m off a hero)
           if (c.heroBusy) { e.aiWhy = 'heroBusy'; e.stopMoving(); e.faceToward(t); return; } // standing over the downed hero: no swing until he can act
           // Feint: step in, then hop back out of range (baits a whiff, which the brain then punishes).
-          if (!van && !first && !c.punish && feintCool <= 0 && rng.chance(P.feint * aggr)) {
+          if (!van && !first && !opening && !service && !c.punish && feintCool <= 0 && rng.chance(P.feint * aggr)) {
             feintCool = 240; cooldown = rng.int(10, 22);
             e.faceToward(t); e.pause(14, { anim: 'sidestep', vx: -3.2 });
             game.bus.emit('ai:feint', { actor: e, target: t });
@@ -254,7 +264,7 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         // r5b: travelling in step with an ally in the same screen column (a group walking in together) → the one behind
         // drops back so the pair splits into a file instead of arriving as one fused body.
         const tail = G && !van && !crossing && adx > reach + 0.6 && d.columnAhead && d.columnAhead(e, sg.x);
-        e.moveTo(sg.x, clampZ(game, sg.z), van ? (adx > reach + 1.6 ? 1.85 : 1.2) : (first || (d && !d.noFirstRush && !e.aiHasAtk)) && adx > reach + 0.4 ? Math.max(1.45, P.rush * 1.25) : tail ? P.rush * 0.5 : crossing ? Math.max(1.35, P.rush * 1.2) : passing ? Math.max(1.3, P.rush) : P.rush); // flanking runs round briskly
+        e.moveTo(sg.x, clampZ(game, sg.z), (opening || service) && !crossing && adx > 3 ? Math.max(2.05, P.rush * 1.5) : van ? (adx > reach + 1.6 ? 1.85 : 1.2) : (first || (d && !d.noFirstRush && !e.aiHasAtk)) && adx > reach + 0.4 ? Math.max(1.45, P.rush * 1.25) : tail ? P.rush * 0.5 : crossing ? Math.max(1.35, P.rush * 1.2) : passing ? Math.max(1.3, P.rush) : P.rush); // owed swings and never-swung knockback victims close a long chase at a run
         return;
       }
       mode = 'circle';
@@ -345,5 +355,11 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
     },
   };
   for (const k of ['guard', 'preHit', 'onHit', 'react', 'onAttackTick', 'onDeath']) if (hooks[k]) brain[k] = hooks[k];
+  brain.onAttackTick = (run, dt) => {
+    const result = hooks.onAttackTick && hooks.onAttackTick(run, dt);
+    if (result) return result;
+    const d = D(); if (d && d.coRecover) d.coRecover(e, run, dt);
+    return result;
+  };
   return brain;
 }

@@ -2,12 +2,12 @@
   "id": "hero-seraphine",
   "title": "Hero: Seraphine Vey (Blender)",
   "wave": "B",
-  "status": "critic",
-  "iter": 15,
-  "score": 6.67,
+  "status": "building",
+  "iter": 16,
+  "score": 6.5,
   "verdict": "FAIL",
-  "gap": "hair = horizontal stacked shells not flowing into braid (unanimous); lip shelf shadow on chin pad; stiff select pose; thighs merge with ground",
-  "note": "Continuous scalp flow, clean circlet, blended lip/chin, select contrapposto and tan leggings; 29818 tris, exact rig, 236 clean readbacks; neutral S1/S5 combat/cast, max10.73ms, 0 new programs.",
+  "gap": "swept scalp = swim cap/ribbed helmet: high hairline, bare temples, regular corduroy grooves; select pose mannequin; leggings skin-toned",
+  "note": "Lower natural hairline, irregular swept locks, select line of action; Sol continuing iter15.",
   "shots": [
     "progress/shots/hero-seraphine/c2/r8rel/crops/head_views_2x.png",
     "progress/shots/hero-seraphine/c2/r7rel/crops/head_views_2x.png",
@@ -136,8 +136,16 @@
       "verdict": "FAIL",
       "gap": "hair = horizontal stacked shells not flowing into braid (unanimous); lip shelf shadow on chin pad; stiff select pose; thighs merge with ground",
       "shot": "progress/shots/hero-seraphine/c2/r7rel/crops/head_views_2x.png"
+    },
+    {
+      "t": "2026-10-25T18:15:29.191Z",
+      "iter": 15,
+      "score": 6.5,
+      "verdict": "FAIL",
+      "gap": "swept scalp = swim cap/ribbed helmet: high hairline, bare temples, regular corduroy grooves; select pose mannequin; leggings skin-toned",
+      "shot": "progress/shots/hero-seraphine/c2/r8rel/crops/head_views_2x.png"
     }
   ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-10-25T17:50:52.549Z"
+  "updated": "2026-10-25T18:16:22.758Z"
 }

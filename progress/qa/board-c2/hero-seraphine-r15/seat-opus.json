@@ -1,0 +1,33 @@
+{
+  "seat": "opus",
+  "item": "hero-seraphine",
+  "round": 15,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6,
+    "lighting_render": 7,
+    "readability": 7,
+    "juice_feel": 6,
+    "fidelity_to_brief": 7,
+    "innovation": 6
+  },
+  "avg": 6.5,
+  "blind_tiles": {
+    "A": {
+      "score": 6
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 5
+    }
+  },
+  "blind_result": "Ours is tile C: below modern B (5 vs 9) and Golden Axe A (5 vs 6).",
+  "largest_gap": "Scalp hair is one smooth swept mass but sits like a tight swim cap high and far back on the skull: a wide band of bare skin at forehead, temples and above/behind the ears, the cap's lower edge a hard diagonal across the temple (yaw 35/90; in game at 9.2 m a beanie / receding hairline). Fixed = a natural forehead hairline wrapping temples and sideburns down to and behind the ears with a soft edge (wisps/alpha falloff, not a mesh cut), volume above the skull so the circlet sits on hair; at yaw 90 no bare skin between hair edge and ear top.",
+  "secondary_notes": [
+    "Select pose still stiff: off arm hangs straight, hips barely shifted; lighter leggings read as bare beige legs close to skin tone.",
+    "Mouth-chin shelf fixed; dark smudge at left mouth corner, inked nose rim, war paint flat salmon band.",
+    "Game camera: identifiable mainly by the blue blades; small pale low-contrast body."
+  ]
+}

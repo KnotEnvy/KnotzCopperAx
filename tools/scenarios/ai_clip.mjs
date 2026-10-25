@@ -24,11 +24,13 @@ export default async (api) => {
   // standing foe on EACH side within 0.7–2.6 m of screen x (at his depth ±1.8 m) and at least one more foe standing in frame —
   // the board's "a hero visibly sandwiched while a third circles" — then capture from there. Writes the find into clip_foes.json.
   let found = null;
-  if (process.env.AI_FIND === 'sandwich') {
+  // bracket also accepts the two-foe co-op pack: two skeletons cannot supply a third fighter. The legacy sandwich finder
+  // keeps its extra-foe requirement; both modes observe real positions and never move/spawn actors to stage the shot.
+  if (process.env.AI_FIND === 'sandwich' || process.env.AI_FIND === 'bracket') {
     const lim = Number(process.env.AI_FIND_S || 60) * 10;
     for (let i = 0; i < lim && !found; i++) {
       await api.advance(100);
-      found = await E(() => {
+      found = await E((pairOK) => {
         const g = window.__KCA.game, c = g.cameraRig.camera, V = c.position.constructor, w = window.innerWidth;
         c.updateMatrixWorld();
         const NO = ['knockdown', 'down', 'getup', 'thrown', 'grabbed', 'dead', 'bones', 'rise', 'reform', 'enter', 'clinch'];
@@ -40,10 +42,10 @@ export default async (api) => {
           const L = foes.filter((e) => near(e) < 0), R = foes.filter((e) => near(e) > 0);
           if (!L.length || !R.length) continue;
           const third = foes.filter((e) => !L.includes(e) && !R.includes(e) && (() => { const b = sx(e); return b.x > 0.06 * w && b.x < 0.94 * w; })());
-          if (third.length) return { tick: g.tick, hero: h.id, left: L.map((e) => [e.typeId, e.id, e.fsm.name]), right: R.map((e) => [e.typeId, e.id, e.fsm.name]), third: third.map((e) => [e.typeId, e.id, e.fsm.name]) };
+          if (third.length || pairOK) return { tick: g.tick, hero: h.id, left: L.map((e) => [e.typeId, e.id, e.fsm.name]), right: R.map((e) => [e.typeId, e.id, e.fsm.name]), third: third.map((e) => [e.typeId, e.id, e.fsm.name]) };
         }
         return null;
-      });
+      }, process.env.AI_FIND === 'bracket');
     }
     api.log('FIND ' + JSON.stringify(found));
   }
@@ -96,7 +98,12 @@ export default async (api) => {
         foes: g.world.query({ team: 'enemies' }).filter((e) => e.alive && e.kind !== 'boss' && e.kind !== 'mount').map((e) => { const x = sx(e); return [e.typeId, e.id, e.fsm.name, Math.round(x), Math.round(Math.min(x, w - x)), hit.has(e.id) ? 1 : 0]; }) });
     };
   });
-  for (let i = 0; i < n; i++) { await api.frames(1, step); await E(() => window.__CLIP.sample()); } // sampled at the screenshot's tick
+  for (let i = 0; i < n; i++) {
+    await api.frames(1, step); await E(() => window.__CLIP.sample()); // sampled at the screenshot's tick
+    // Full game-camera stills of the recoil, transition and held guard. No extra time advance; the long MP4/sheet remains
+    // the motion evidence, while these retain 1600x900 detail that the MP4's standard 1280-wide encode cannot preserve.
+    if (process.env.AI_FIND === 'react' && [4, 12, 24].includes(i)) await api.shot('reaction_frame_' + String(i).padStart(4, '0'));
+  }
   const r = await E(() => { const R = window.__CLIP, w = window.innerWidth, lim = 90 / 1600 * w; let struck = 0, struckIn = 0, anyCut = 0; for (const f of R.frames) { let cut = false; for (const e of f.foes) { if (e[2] !== 'enter' && e[4] < lim) cut = true; if (e[5]) { struck++; if (e[4] >= lim) struckIn++; } } if (cut) anyCut++; } return { w, frames: R.frames.length, struckFoeFrames: struck, struckInside90px: struckIn, framesAnyFoeWithin90px: anyCut, minStruckInsetPx: Math.min(...R.frames.flatMap((f) => f.foes.filter((e) => e[5]).map((e) => e[4])), 9999), list: R.frames }; });
   r.find = found;
   fs.writeFileSync(path.join(api.outDir, 'clip_foes.json'), JSON.stringify(r));

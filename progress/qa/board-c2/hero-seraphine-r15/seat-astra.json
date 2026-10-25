@@ -1,0 +1,33 @@
+{
+  "seat": "astra",
+  "item": "hero-seraphine",
+  "round": 15,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6.5,
+    "lighting_render": 7,
+    "readability": 7.5,
+    "juice_feel": 6.5,
+    "fidelity_to_brief": 8,
+    "innovation": 6.5
+  },
+  "avg": 7.0,
+  "blind_tiles": {
+    "A": {
+      "score": 8
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 6
+    }
+  },
+  "blind_result": "C is ours: below A (Golden Axe) and B (SMITE 2).",
+  "largest_gap": "Scalp reads as a molded ribbed helmet rather than gathered auburn hair: evenly spaced ridges cover broad uninterrupted surfaces (yaw 90/180) and meet the braid without interwoven root clumps; abrupt cap edge and isolated thin temple streaks. Replace uniform corrugation with varied overlapping tapered clumps visibly converging into the braid, temple strands integrated; must read as swept hair at normal head-view size.",
+  "secondary_notes": [
+    "Select: modest hip shift and separated lighter leggings, but upright torso and planted legs = display mannequin; strengthen the full-body line of action.",
+    "Softened lower-lip transition credited; nose-rim shading and angular neck/clavicle planes remain.",
+    "Modest improvement credited: circlet continuous, no rectangular card ends, leggings separate from platform."
+  ]
+}

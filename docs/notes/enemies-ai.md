@@ -1120,3 +1120,155 @@ S1 28.8 → 30.9, S2 42.4 → 41.1, skel 37.1 → 52.8.
 - Hero damage on skeleton waves +40 % (more back hits); the co-op back-strike gap ×1.2 + heat-gated prod keep 2P pace in target.
 - A/B switches (game.ai.director): v15Bal (r15 rebalance), noSideTurn / turnRun, noCoProd / coProdHeat, coBack, coXT / coXRing /
   coXSpeed / coXDz / coXArr, noCoSwap, noDownGap, v15React, coBal (r3 flank balance, now explicitly on); heroBot &botspread=r15.
+## Wave C2 r16 — iter 16 (2026-10-25, GPT-6.1 Sol high, takeover from Opus)
+Building from the shared working tree; frozen bosses/art untouched, port 5193. Prior board/evidence and r13–15 notes read.
+Baseline at 1600x900: S1 seed12345 one2o50.72%(69), S2 seed12345 18.87%(53), skeleton seed7 55.56%(9),
+first p90 5.48/6.6/2.77s. Baseline files preserved in progress/shots/enemies-ai/c2r16/{CrowdDirector,kit}.r15.txt.
+Checkpoint 1: dedicated coRoute owns a crossing path clear of BOTH hero rows and passing waiters, independent of slot packing;
+arrival requires 1.55m (was0.7), disruptions retain its route, active-control timeout4s; recently recovered attackers preferred
+for the empty flank. Downed/reeling foes no longer count as standing flank cover. Never-swung foes regain control with cooldown0.
+Checkpoint 2: v1/v2 routes arrived but target hand-overs and entry-plan returns still lost flanks; failures retained.
+Checkpoint 3 (v3): S1 seeds12345/7 one2o19.51/4.55%, per-hero minority>=.30, p90 3.38/3.25s; S2 seed12345
+29.27%, skeleton seeds12345/7 83.33/41.38% (6/29 eligible) remain FAIL. 1P seed7 p90 9.22s / control6.22s:
+trace shows a foe blown ~10m away by magic, then chasing at3.6m/s and re-entering a busy flank.
+Checkpoint 4: v4 full 4-seed matrix is running. Both-row geometry contract passes (caught a missed partner row in the first
+implementation), active attack/root-motion/chain windows cannot start the recovery step, recovery duration unchanged.
+Headcount swaps now preserve the arrived flank4s and coSwap rebuilds the slot roster in the same pass. Side turns apply
+while a token is already held (the prior rule only vetoed NEW tokens, and overdue ordinary foes bypassed it).
+V4 adds an inactive-recovery depth step, but route completions alone have NOT met sustained flank targets; known gaps remain.
+No renderer/shader/VFX or boss/frozen-art source changes; no GPU A/B required for these CPU/animation decisions.
+Checkpoint 5: v5 opening approach (never-swung long chase at2.05x, real melee reach +.45, no opening feint) cuts 1P seed7
+p90 from9.22 to1.68s. Persistent-adopt plans (v5/v6) worsened sustained flanks/clumping and were dropped; all runs retained.
+V6 regression test: one standing foe plus a downed ally is NOT a lone foe; don't circle onto the downed ally's flank.
+Checkpoint 6: v7 trajectory test exposed a path cutting toward the hero while switching to the other depth lane (min radius
+1.076m before correction). Corrected aligned-lane arc has min radius1.666–1.681m, arrivals71–102ticks in three opposite-row
+cases, no body-floor rescue. Captures queued under a Blender GPU job until the correction was in place; v7 results clean.
+V7 seed12345 S1/S2 one2o27.27/28.57%; skeleton7 33.33%, per-hero shares.50/.455, p903.82s. 1P7 p902.07/max3.2s.
+Still not the <20% target. V8 prepares the empty flank while a same-side ally is still recovering (unit verifies both the
+same-side and opposite-side downed-ally cases), checks flanks every5ticks, and stops assigning a riser to a hero >5.5m away
+when a hero >2m nearer is available; headcount hand-overs cannot send it straight back to a remote hero or interrupt a swing.
+V8 smoke: S2 seed12345 one2o9.38%(32), minority.44/.50,p902.58s; skeleton12345/7 one2o16.67%(36)/14.63%(41),
+minority.429/.357 and.333/.429,p903.57/2.02s. S1 still35.9–52.17%; first-wave trace shows the balancer's earlier route
+return overruling a never-swung foe's wake-up priority for11.25s. Fixed: overdue first-timer releases its route and attacks
+from its current side, leaving the missing-flank job to an already-engaged comrade. Added wake-up and interrupted-route tests.
+Final f16 four-seed matrix running; all initial variants and failures retained. Source snapshot CrowdDirector.f16.txt/kit.f16.txt.
+NOTE FOR NEXT BUILDER: stage2 screen0 wave1 contains ONLY two skeletons plus a passive thief (stage2.js:219), so strict per-hero
+headcount balancing naturally produces two duels there. The 60s AI_WAVE=1 probe also includes the following mixed 3-foe wave;
+report eligible n with every percentage and inspect the long clip before calling the two-skeleton segment a crowd bracket.
+Checkpoint 7 — shared pressure (f17/f18): two already-fighting foes may focus one hero for8s, then change to the reachable
+partner. Both first swings come first; boss encounters bypass it. Unit caught a cost bias renewing the same hero forever;
+fixed explicit partner hand-off. Near-target/across retargeting cannot erase the active lease; it survives interrupted returns.
+Partner depth-lane influence is hard only on the actual crossing corridor (arrival capped>=1.45m from the partner); this
+cuts static trajectory arrivals102->56ticks in the long reverse-lane cases, min hero radius still>=1.666m.
+F18 final-matrix attempt: S1 mean one2o29.20%, S2 38.99%, skeleton29.73%, 1P10.19%; NOT acceptance. All16 runs RTX5070/0errors,
+0 outer/pinned starts, every1P p90<5s (1.85/4.27/2.47/2.12 by12345/7/2024/99), no never-swung foe>6s control. S2 two p90 failures,
+skel seed99 p908.93s; minority sides miss. Important regression/open item: S2 coverage is WORSE than r15's4-seed mean17.8%.
+F18 two completed8.91s melee clips (S2 + mixed skeleton segment) + their full-duration MP4 sheets viewed; archived in
+clips-f18-before-service-guard/, not canonical final evidence. Remaining queued f17 probes were stopped before loading
+because the fairness-unit failure made them obsolete; their queue logs remain.
+Checkpoint 8 — SERVICE guard (current/final candidate f19): the per-route4s clock reset on arrival, so a foe could repeatedly
+circle without a swing (f18 skeleton29 strict11.47s,110samples circle/coRoute). A foe owed a swing is not sent on another
+run; after4s accumulated control its current run releases, and after3s it approaches briskly, gets the normal short lunge,
+and skips feints. Heat/strike budgets, pinned veto, downed-hero protection and boss behavior remain intact. Added a regression
+unit for cumulative control across multiple routes. All4 contract suites pass. Current snapshots CrowdDirector.f19.txt /
+kit.f19.txt; SHA db374eff4a68b75785c352051043c2b87a92d3997d57508eed6e0f9d951bd2de / 8909bdec394000690a6c1853c2b756c221e2453a8a53cfc19fa749da02eb30b5.
+F19 fresh16-run four-seed matrix COMPLETE: all RTX5070, 0page/console/game errors, 0 outer starts. **Still FAILS acceptance**
+(coverage/minority/p90/control misses remain). Some successful individual runs are not a four-seed pass. No board score claimed.
+The field `control first/between swings` distinguishes control accrued before the first swing from all control accrued between
+attack starts (the latter may span several interruptions). The service guard prevents route chains, not heat-budget bypasses.
+Shared working-tree/boot/camera changes can diverge runs even on the same seed; use the whole table, not one identity run.
+
+### Final f19 four-seed probes — 1600x900, seeds12345/7/2024/99
+|run|one-sided % (n)|minority per hero|first p90/max|control first/between swings|ee08 %|outer/pinned|errors|
+|---|---|---|---|---|---|---|---|
+|f19_s1_12345|13.04 (46)|1:0.417 (10/14), 2:0.286 (10/4)|2.02/3.42|1.15/4.58|1.8|0/0|0|
+|f19_s1_2024|58.18 (55)|1:0.407 (16/11), 2:0.467 (7/8)|3.82/10.73|6.05/6.05|8.73|0/0|0|
+|f19_s1_7|39.06 (64)|1:0.476 (11/10), 2:0.429 (6/8)|3.68/4.33|2.72/5.05|5.75|0/0|0|
+|f19_s1_99|10.26 (39)|1:0.435 (10/13), 2:0.4 (8/12)|3.82/4.13|1.93/5.32|0.7|0/0|0|
+|f19_s1p_12345|7.43 (148)|1:0.447 (17/21)|3.7/7.37|4.95/6.53|0.22|0/1|0|
+|f19_s1p_2024|20.19 (104)|1:0.395 (26/17)|2.35/2.9|2.35/6.67|0|0/0|0|
+|f19_s1p_7|1.64 (61)|1:0.359 (14/25)|1.83/2.07|2.07/5.03|0.86|0/0|0|
+|f19_s1p_99|6.72 (119)|1:0.405 (17/25)|4.23/4.57|2.73/5.28|0.15|0/0|0|
+|f19_s2_12345|25.3 (83)|1:0.467 (14/16), 2:0.333 (7/14)|3.8/4.13|3.9/7|2.93|0/1|0|
+|f19_s2_2024|40.3 (67)|1:0.429 (12/9), 2:0.36 (9/16)|2.5/6.83|2.48/4.93|4.37|0/0|0|
+|f19_s2_7|36.36 (66)|1:0.32 (8/17), 2:0.471 (9/8)|7.48/7.48|2.62/5.88|7.05|0/0|0|
+|f19_s2_99|15.15 (66)|1:0.474 (10/9), 2:0.4 (12/8)|5.23/5.23|3.7/5.37|2.27|0/0|0|
+|f19_sk_12345|45.45 (11)|1:0.273 (8/3), 2:0.25 (3/1)|4.08/4.08|1.82/5.53|4.3|0/1|0|
+|f19_sk_2024|26.67 (15)|1:0.467 (7/8), 2:0.5 (5/5)|0.98/0.98|0.98/4.6|4.57|0/0|0|
+|f19_sk_7|35.29 (17)|1:0.357 (9/5), 2:0.5 (3/3)|5.55/5.55|1.47/5.18|6.55|0/0|0|
+|f19_sk_99|84.62 (13)|1:0.3 (3/7), 2:0.25 (3/9)|8.93/8.93|5.53/6.17|11.33|0/0|0|
+
+### Required flow gate — complete on final f19 source
+From the title, real flow, no god mode, PT_PERF=0. All3 captures RTX5070,0page/console/game errors; boss files/heroBot unchanged.
+Strict1P reached stage5 and exhausted normal credits; full1P+2P reached ending/ranking with1logged QA extra credit each.
+|run|result|softlocks|game/final errors|QA extra credits|stage sim s (1/2/3/4/5)|
+|---|---|---|---|---|---|
+| strict1p | gameover | 0 | 0/0 | 0 | 261.5 / 494.5 / 441.5 / 600.5 / 201.5 |
+| full1p | complete | 0 | 0/0 | 1 | 225.5 / 534.5 / 395.5 / 511.5 / 688.5 |
+| full2p | complete | 0 | 0/0 | 1 | 310.5 / 583.5 / 424.5 / 782.5 / 742.5 |
+2P stage4 **782.5s** is above the brief's approximate770s target; keep this as an OPEN pacing limitation, not a pass claim.
+F19 mean one2o S1/S2/sk=30.14/29.28/48.01%; S2 remains worse than r15's17.8% at1600. All1P p90<5s (3.7/1.83/2.35/4.23
+by12345/7/2024/99). S1 seed2024 first control6.05s still misses the6s bound; max between-swing control S1/S2/sk/1P=
+6.05/7.00/6.17/6.67s (F18 had11.47s on S2). No foe left permanently without an attack accrued>6s control, but the S1 seed2024 foe needed6.05s before finally swinging; minority-side shares still miss on some heroes.
+
+### Canonical clips / pinned — final results
+Seven ~8.9s melee-only clips at1600x900, with12evenly-spaced MP4 frames including first+last for each fullsheet. S1/S2 and
+the later mixed skeleton segment use AI_FIND=bracket (observed two-sided poses; no actor staging). Initial skeleton pair uses
+a fixed1200ms warmup with no finder. Cross/down/react finders retained.
+S1 long sheet VIEWED/clean. Skeleton long sheet VIEWED/clean,0freeze/flash/blank,18spikes in5impact clusters. flagsheet.png
+shows their hit FX at0.231/1.089/2.706/5.577/7.425s (camera trauma, not teleports); keep the flags, do not rerun for zero spikes.
+S2 first attempt REJECTED:270readbacks,110striped+88black fromframe72; Windows resets18:01:14.084Z and18:01:15.884Z, first
+bad136.39s is0.7s after the latter. gpuEvents[] did NOT catch the retained-context corruption. Preserved as c_s2_2p-rejected1;
+rerun ONCE queued after the current3captures finish, alongside the2pinned probes (own cap3).
+Evidence honesty: the bracket finder reached the later MIXED wave in c_sk_2p (find=viper31/skeleton32+marauder30). An additional
+UNSELECTED initial two-skeleton wave clip c_sk_pair_2p (AI_WAVE=1,AI_WARM=1200,no finder) is required and queued; do not label
+the mixed-wave clip as proof of the initial pair. It is the canonical skeleton-wave window, even if the bracket does not hold.
+The seven canonical clips include both segments. Pinned2 + PAR=1 retry/initial-pair runner keep own concurrent captures<=3. Reaction scenario additionally
+keeps full1600x900 stills at clip frames4/12/24 without extra time advance; its MP4 remains the motion evidence.
+F18-before-service-guard clips remain archived separately and are not final evidence. Final validation/index/progress/cleanup pending. No acceptance/board PASS claimed. No new GPU assets,
+shaders, render passes or VFX; CPU behavior/queries are bounded but no CPU cost claim is made. All queue/resource rules kept.
+
+
+
+Checkpoint 9 — final cross/react/down full-duration sheets and reaction stills4/12/24 viewed. All3 clean RTX5070/0errors,
+0striped/black readbacks,0freeze/flash/blank; cross4spikes in3clusters, reaction15in6, down26in6. All before/peak/after
+flagsheets viewed: weapon contacts, impact FX and camera trauma account for the flags; keep them. Reaction recoil is a
+large silhouette change, but subsequent held posture remains subtle at game distance and some reactions are interrupted by hits.
+Cross sheet shows an active crossing/duels rather than a sustained bracket; do not use a finder trigger as a success claim.
+
+Checkpoint 10 — pinned left/right COMPLETE: left18/18 inner starts,3chains, right19/19 inner starts,5chains;
+outer=0 and outerChain=0 both. Both RTX5070/0page-console-game errors,150/150 clean readbacks. Fullsheets and all spike
+clusters viewed (left13spikes/4clusters; right4/2); all hits/impact/camera trauma,0freeze/flash/blank. No own pinned processes remain.
+
+Checkpoint 11 — S2 retry clean:270/270 readbacks,RTX5070,0errors/context events,8.88s MP4,0freeze/flash/blank,
+33spikes in9clusters. Fullsheet+all9before/peak/after flag clusters viewed: contacts, knockdowns, impacts/camera trauma.
+S2 begins with a bracket around Gorrim, then separates into duels and repeatedly bunches near the right hero; this clip does
+not prove sustained coverage. First corrupt S2 attempt remains rejected; exactly one rerun used. Initial-pair clip running.
+
+Reference check: viewed refs/modern/sor4_crowd-brawl.jpg and refs/modern/ddg_combo-chain-hits.jpg (r15 board references).
+Their strongly differentiated attack/recoil silhouettes and grouped pressure still read more forcefully than our small,
+separated duels. No blind ranking or new board score is claimed from this builder check; refs_wanted=[].
+
+Checkpoint 12 — initial-pair attempt REJECTED:48striped/270readbacks beginningframe180, no context event; pageError correctly
+flags retained-context TDR corruption. Archived c_sk_pair_2p-rejected1; its freeze/spike checks are NOT game-behavior evidence.
+One retry for this separate clip now running (S2 already used its own one retry and passed). No acceptance claims from it.
+
+Handoff interpretation: four-seed **S2 coverage regressed** versus r15 despite the lower mean ee08(~4.16% versus8.45%).
+S1 and skeleton coverage are not stable across seeds. Keep the failed runs and the explicit acceptance booleans in
+validation.json; do not promote an individual successful probe or finder-selected frame into a pass. The next board must
+judge this exact source and the unselected skeleton pair, with the owed-swing/coverage tradeoff still open. No more source
+changes after the f19 matrix/gates; a later fix requires fresh corresponding evidence.
+
+### FINAL handoff — critic iter16
+Initial-pair retry clean:270/270 readbacks,RTX5070,0errors/GPUevents,8.88s,0freeze/flash/blank,11spikes in4hit clusters.
+Its fullsheet and4before/peak/after clusters viewed; the unselected initial two-skeleton wave remains mostly separated duels,
+with risers/reforms and brief crossing. It is NOT sustained-bracket proof. Exactly one retry per corrupted clip was used.
+Final validation: **16probes +7long canonical clips +2pinned +3flow gates =28 valid RTX5070 captures**, all page/console/game
+errors0, clean readbacks/context events; source hashes match f19 snapshots. Four contract suites and own3JS syntax checks pass.
+`evidenceComplete=true`, `acceptanceMet=false`: pinned and>=8s melee pass; coverage/minority/firstP90/control/2Pstage4pace do not.
+Pack/index: progress/shots/enemies-ai/c2r16/{pack.json,validation.json}; complete4-seed table in probe/f19-table.txt above.
+No fresh board score, no7.5claim. Strict1P stage5 gameover/0extras; full1P+2P complete/1logged QAextra each;0softlocks all.
+Source and capture claims RELEASED. Process audit saved process-audit.txt: no own capture/Blender/perf/browser jobs remaining;
+shared teammates' jobs/servers untouched. No git mutations, no server/display started or stopped. Port5193 throughout.
+Next: fresh board review, then recover S2 flanks/pace while addressing S1 seed2024 and skeleton seed99 target-handover/service
+traces; keep pinned/downed-hero/heat safeguards. CPU decision cost remains unprofiled; no GPU assets/render/VFX changes.

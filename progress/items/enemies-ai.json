@@ -3,12 +3,13 @@
   "title": "Enemy AI: thieves, crowd director, behaviours",
   "wave": "B",
   "status": "critic",
-  "iter": 15,
+  "iter": 16,
   "score": 6.5,
   "verdict": "FAIL",
   "gap": "sustained flanks fail outside S2 (S1 42-49% one-sided, skeleton 56%); first-attack tails + never-attacking foe; S2 clumping; reactions unreadable at game camera",
-  "note": "C2 r16: coFlank co-op balancer + side turns + no gank pile + reaction reads + 2P pace guard + stage-5 softlock fix; one2o S2 48.8→19.4, S1 32.9→25.4 (skel worse); gate 0 softlocks, 2P S4 ≤ 740",
+  "note": "C2 r16 f19: persistent flank routes, recovery ownership, shared-pair pressure, owed-swing guard and stronger recoil. Pack progress/shots/enemies-ai/c2r16/pack.json: 16 probes+7 long clips+2 pinned+3 gates clean, 0 softlocks, pinned18/18 and19/19 inner. Acceptance NOT met: one-sided means S1/S2/sk30.14/29.28/48.01%; S2 regresses, p90/control/minority misses; 2P S4 782.5s. Strict1P S5 gameover, full1P/2P complete with1logged QA extra each. No new score claim.",
   "shots": [
+    "progress/shots/enemies-ai/c2r16/clips/c_s1_2p/fullsheet.png",
     "progress/shots/enemies-ai/c2r5/clips/c_s2_2p/fullsheet.png",
     "progress/shots/enemies-ai/c2r4/clips/c_s2_2p/frame_0006.png",
     "progress/shots/enemies-ai/c2r3/clips/c_s1_2p/frame_0009.png",
@@ -38,6 +39,7 @@
     "progress/shots/enemies-ai/r1/crowd/sheet.png"
   ],
   "clips": [
+    "progress/shots/enemies-ai/c2r16/clips/c_s1_2p/clip.mp4",
     "progress/shots/enemies-ai/c2r4/clips/c_s2_2p/clip.mp4",
     "progress/shots/enemies-ai/c2r3/clips/c_s1_2p/clip.mp4",
     "progress/shots/enemies-ai/c2r2/clips/r13_s1_2p/clip.mp4",
@@ -48,8 +50,7 @@
     "progress/shots/enemies-ai/r8/crowd/clip.mp4",
     "progress/shots/enemies-ai/critic-r7b/entry/clip.mp4",
     "progress/shots/enemies-ai/r7/brawl2/clip.mp4",
-    "progress/shots/enemies-ai/critic-r6/brawl2/clip.mp4",
-    "progress/shots/enemies-ai/r6/crowd/clip.mp4"
+    "progress/shots/enemies-ai/critic-r6/brawl2/clip.mp4"
   ],
   "history": [
     {
@@ -182,5 +183,5 @@
     }
   ],
   "created": "2026-09-25T14:32:30.297Z",
-  "updated": "2026-10-25T16:14:43.468Z"
+  "updated": "2026-10-25T18:29:35.631Z"
 }

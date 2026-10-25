@@ -1,0 +1,33 @@
+{
+  "seat": "muse",
+  "item": "hero-seraphine",
+  "round": 15,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6,
+    "lighting_render": 6,
+    "readability": 7,
+    "juice_feel": 6,
+    "fidelity_to_brief": 7,
+    "innovation": 6
+  },
+  "avg": 6.33,
+  "blind_tiles": {
+    "A": {
+      "score": 5
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 4
+    }
+  },
+  "blind_result": "ours (C) below both references",
+  "largest_gap": "Scalp hair reads as a ribbed helmet: unnaturally regular parallel corduroy grooves over a solid mass with a high shaved hairline leaving bare temples, plus a stray dark-red texture streak on the temple skin above the brow. Fixed = irregular strand clumps breaking the parallel rhythm, hairline feathered down to the sideburn with no bare slab, zero paint/streak decals on temple skin at 4x.",
+  "secondary_notes": [
+    "Nose rim/nostril line and hard clavicle shading persist despite improved lip-chin blend.",
+    "Gold braid cuff jagged/aliased lower edge.",
+    "Select full-body face overexposed/flat with no readable eyes or mouth; pose frontal and mannequin-like."
+  ]
+}

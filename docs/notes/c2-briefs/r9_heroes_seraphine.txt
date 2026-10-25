@@ -1,0 +1,35 @@
+You are the builder of Seraphine on KnotzCopperAx (GPT-6.1 Sol, high — you built iter 15, the swept scalp-mass method change).
+Item: hero-seraphine, iter 16. Owner target this round: 7.0 (then the project wraps up for player testing). Work context-lean.
+Read docs/notes/c2-briefs/r16_common.txt (round rules), your "## Wave C2 r8 (iter 15)" notes in docs/notes/hero-seraphine.md
+(blender/seraphine_scalp_flow.py etc.) and the r15 board verdicts progress/qa/board-c2/hero-seraphine-r15/seat-*.json + evidence
+(heads/head_views_2x_grid.png, crops/temple_hairline_yaw35_yaw90_4x.png, crops/hair_junction_yaw90_yaw180_4x.png,
+crops/mouth_chin_yaw0_4x.png, ingame_face/face_views_grid.png, select/select_both_ready_2x.png, stage/stage_sheet_idle_attack.png,
+blind/blind.png) first. Refs: docs/refs/c2/heroes/seraphine_head.png, seraphine_hair_back.png, seraphine_hair_circlet.png.
+
+Board C2 r15 = 6.5 FAIL (Astra 7.0 / Opus 6.5 / Muse 6.33) — a dip after the method change, as expected. Credited: no
+rectangular card ends, the circlet continuous on the hair, the lip-to-chin shelf fixed, leggings separate from the platform.
+All three now describe the SAME new problem — your swept mass reads as "a tight swim cap / beanie", "a molded ribbed helmet",
+"corduroy grooves". Fixes, in order:
+  1. HAIRLINE + COVERAGE (Opus's and Muse's largest gap): the cap sits high and far back — a wide band of bare skin at the
+     forehead, temples and above/behind the ears, its lower edge a hard diagonal mesh cut across the temple; in game (9.2 m) she
+     reads as wearing a beanie / a receding hairline. Bring the hairline down to a natural feminine forehead line (ref
+     seraphine_head.png), wrap the temples and sideburn area down to and BEHIND the ears, with a SOFT edge (short alpha-feathered
+     wisp cards or an alpha falloff band, no hard mesh edge), and give the mass some volume above the skull so the circlet sits on
+     hair. Acceptance: at yaw 90 no bare skin between the hair edge and the ear top; at yaw 35 the temple is covered.
+     Remove the stray dark-red streak decal on the temple skin above the brow (Muse).
+  2. BREAK THE CORRUGATION (Astra's largest gap; Muse): evenly spaced parallel ridges over broad uninterrupted surfaces read as a
+     stamped helmet. Vary groove spacing/depth, add overlapping tapered CLUMPS (a few larger locks layered over the base mass) whose
+     direction visibly converges into the braid with interwoven root clumps where they meet it; integrate the thin temple streaks
+     into that flow. Must read as swept hair at normal head-view size, not only in 4x crops.
+  3. SELECT POSE + FACE AT SELECT (all three): still a frontal display mannequin — a real line of action (S-curve through the body,
+     hip clearly over the supporting foot, off arm bent / hand on hip or sabre low, shoulders counter-rotated, head turned).
+     Muse: the select face is overexposed/flat with no readable eyes or mouth — check exposure/rim on her face at select.
+     Leggings now read as bare beige legs close to skin tone (Opus) — a mid-value leather tone distinct from both skin and teal.
+  4. Small: braid cuff jagged/aliased lower edge; dark smudge at the left mouth corner; inked nose rim (try a per-material rim
+     scale on the face if the engine rim allows it — coordinate on _coord-C2.md).
+Keep: ≤ 30k tris, 0 inverted triangles, rig/bind/skinning, the face topology, lip-chin fix, S1 combat ≈ r15, 0 new programs.
+ONE release at the end via tools/blender-run.mjs (max 3 Blenders; captures wait while your bake runs). Use KCA_PORT=5192.
+Evidence: verified true-yaw head views (0/35/90/180) at 2x, 4x temple/hairline crops at yaw 35 and 90, 4x hair-braid junction at
+yaw 90/180, in-game face camera, select both-READY 2x crop, stage-1 still + idle/attack clips (sheets from evenly spaced MP4 frames),
+r15-vs-r16 panel, perf A/B. progress: --item hero-seraphine --status building --iter 16 → critic. Notes "## Wave C2 r9 (iter 16)".
+Do not commit. Kill every process you started. End your final message with the json block.

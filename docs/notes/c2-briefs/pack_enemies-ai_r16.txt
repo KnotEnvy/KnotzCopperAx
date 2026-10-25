@@ -1,0 +1,28 @@
+You are a QA runner (Claude Haiku 5.5) building a critic-board EVIDENCE PACK on KnotzCopperAx. Read
+/home/knotz2/code/KnotzCopperAx/docs/notes/_board-C2.md section 1 + "Pack lessons" and docs/notes/_wave-C2.md (resource rules, UPDATED 2026-10-24: memory gate, at most 2 captures of your own at a time, close everything you start) (resource
+rules) first, and follow them exactly. You never edit src/, blender/, public/, docs/ (except nothing) or progress/items.
+Use N=/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node for every node command; dev server http://127.0.0.1:5190 only.
+Run captures in the FOREGROUND and keep working until pack.json exists. Kill only processes you start.
+
+Item: enemies-ai   Round: 16   Pack dir: progress/qa/board-c2/enemies-ai-r16/
+What changed this round (from the builder; context only — capture fresh, never reuse builder images):
+Crowd AI round 16 (new builder, GPT-6.1 Sol, taking over from Claude Opus). Round 15's board said sustained co-op flanks held only on stage 2 (S1 2P one-sided ~42-49 %, the skeleton wave 56 % = separate duels), first-attack tails and a never-attacking foe, S2 clumping, reactions unreadable at the game camera. Round 16: a dedicated crossing route for the assigned flanker that clears BOTH heroes' rows, arrival held through hand-overs and knockdowns, recently recovered attackers sent to the empty flank, a wake-up swing priority for never-swung foes, shared-pair pressure (two engaged foes may focus one hero for 8 s then switch), a SERVICE guard (a foe owed a swing is not sent on another circling run), stronger reaction poses. The builder reports its own acceptance NOT met: mean one-sided S1 30 % / S2 29 % (worse than r15's ~18 %) / skeleton 48 %; every 1P first-attack p90 < 5 s; stage 4 2P 782 s. NOTE: stage 2 screen 0 wave 1 is only two skeletons plus a passive thief, so two duels there are expected — report eligible n with every percentage. Builder's notes: docs/notes/enemies-ai.md (latest "Wave C2" section, iter 16 — "## Wave C2 r16") — use them for exact URLs/scenarios/seeds.
+
+Captures to take (fresh, real game, 1600x900; read every report.json: gpu must be the RTX 5070; list page/console errors):
+  1. REAL stage mode (not the showcase): stage 1, stage 2 and the stage-2 skeleton wave, 2P, each a run of
+     tools/scenarios/ai_stage.mjs with its probe JSON (anyFoeClipped, hero-hero hh08, foe-on-hero eh06, outer/pinned attacks,
+     first-attack p90/max, ee08), plus one 1P stage-1 run; at most 3 captures at a time.
+  2. Clips with MELEE-ONLY hero bots (default co-op bots — do NOT pass &botspread=0) (&botmagic=0) in >= 8 s windows (--frames 250 --step 33 --sheet --mp4, --warm 8000): a busy 2P
+     fight on stage 1, on stage 2 AND the stage-2 skeleton wave (builder's c_s1_2p / c_s2_2p / c_sk_pair_2p scenarios), a crowd-reaction moment (a foe floored/thrown and its neighbours reacting — the builder's
+     c_react scenario), and a deliberate PINNED-HERO sequence (tools/scenarios/ai_pinned.mjs) with its probe JSON.
+  3. Include the builder's gate playthrough summaries (progress/shots/enemies-ai/c2r16/gate/*/playthrough.json: result +
+     softlocks) as probes.
+  4. Also: a flank-recovery clip (builder's c_cross scenario in tools/scenarios/ai_clip.mjs) and a downed-hero clip (c_down) — build every clip sheet from evenly spaced MP4 frames (capture.mjs scenario sheets show only frames 0-11).
+  5. A frame each showing crowd spacing around one hero and around two heroes, including a hero near the frame edge.
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a crop, not inside a contact sheet in images[]. Take it from a SEPARATE capture/frame, and before writing pack.json compare it (md5 of the cropped region) against every image in images[]; report the check in notes. Keep the blind source capture OUTSIDE the pack directory (progress/tmp/blindsrc-enemies-ai-r16/), and never name or describe the blind source frame anywhere in pack.json — critics read pack.json. Crop ALL HUD out of the blind tile (health bars, score, combo counter, popups).
+Captures wait while any Blender GPU job runs ("paused: N Blender GPU job running") — expected; keep waiting.
+Then: clipcheck every clip; a blind pair
+($N tools/blindpair.mjs --ours <a game-camera fight frame NOT used elsewhere in the pack, HUD cropped out> --ref refs/modern/sor4_crowd-brawl.jpg --ref refs/modern/ddg_combo-chain-hits.jpg
+--out progress/qa/board-c2/enemies-ai-r16/blind) — do NOT open, read, require or load key.json in any way; pack.json per _board-C2.md (≤ 8 images, most
+important first, include blind/blind.png; `what` = what the capture IS, never a judgement). Never rerun a probe just to get a better number — keep failing runs next to reruns.
+End with ONE fenced json block: {"item":"enemies-ai","round":16,"pack":"<path to pack.json>","images":N,"clips":N,"errors":[".."],"notes":".."}
