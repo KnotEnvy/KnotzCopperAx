@@ -1,0 +1,32 @@
+You are a QA runner (Claude Haiku 5.5, medium) on KnotzCopperAx: the PLAYTEST GATE before the owner plays this build.
+Project root /home/knotz2/code/KnotzCopperAx. Read docs/notes/_wave-C2.md (resource rules, UPDATED 2026-10-24: memory gate,
+close everything you start, share the :5190 dev server) first. Use N=/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node
+for every node command; dev server http://127.0.0.1:5190 only. Never edit src/, blender/, public/, docs/ or progress/items.
+Run everything in the FOREGROUND (Bash timeout up to 600000 ms; re-run the wait if needed) and keep working until every
+step below has a result. Kill only processes you start. Output dir: progress/qa/c2-r15-gate/.
+
+Round 15 changed a lot at once (stage-1 authored lane ground, title/select UI + cradle hands, hit effects, fire, earth magic
+rebuild, weapon glints, Seraphine's hair, Viper hood, marauder faces + cheatYaw, boss idles + Morvane's flame + Varkhul's cloth,
+crowd AI incl. co-op flanking at wave entry). This gate checks the whole game still plays end to end. Notes: the playthrough
+harness caps a stage at 900 s — if a run hits it, record the stage time and re-run once. Captures now wait while any Blender GPU
+job runs ("paused: N Blender GPU job running") — expected; do not kill them or set KCA_GPU_SHARE. PERF MATTERS THIS ROUND:
+builders measured the S4/S5 boss phase at 12.4-12.8 ms ≈1650 Ti in busy sessions (r14 gate: 10.34) — the perfbench in step 4
+is the reference number, so run it when no other capture/Blender job is active if you can (check
+`ls progress/locks/`; wait for an idle moment, up to ~10 min) and report whether the machine was idle.
+
+1. 1P full Chapter 1 (bot plays Brann; extra credits allowed so the ending is reached):
+   $N tools/capture.mjs --url "/?mode=title" --scenario tools/scenarios/playthrough.mjs --out progress/qa/c2-r15-gate/1p --timeout 180000
+   (see the header of tools/scenarios/playthrough.mjs for env vars; leave the defaults). Read playthrough.json.
+2. 2P full Chapter 1: the same with PT_P2=1, --out progress/qa/c2-r15-gate/2p.
+3. Strict 1P arcade run (PT_ARCADE=1: game over ends it) — record how far the bot gets; this is information, not pass/fail.
+4. perfbench, all stages, High, 1920x1080: $N tools/perfbench.mjs --out progress/qa/c2-r15-gate/perf (it builds the working
+   tree into public/_bench and opens it through :5190; it takes a while). Read the "≈1650 Ti ms" column per stage × phase.
+5. clipcheck any MP4 the runs produced; look at each stage's sheet.png and note anything visibly broken (missing models,
+   T-poses, black frames, a boss that never appears, a softlock).
+PASS = runs 1 and 2 complete Chapter 1 (5 stages, 4 camps, 5 bosses, ending, ranking) with 0 softlocks and 0 page/console/
+game errors. Report every error message verbatim. If a run fails, re-run it ONCE and keep both results.
+Write progress/qa/c2-r15-gate/summary.md: a table per run (per stage: time, deaths, continues, boss, errors, fps sample), the
+perfbench table (stage × phase ≈1650 Ti ms; flag anything above the 12 ms budget (docs/PERF.md) and anything above 11 ms as near-budget), the strict-run result, and a list of issues seen.
+End with ONE fenced json block: {"gate":"c2-r15","p1":"PASS|FAIL","p2":"PASS|FAIL","softlocks":N,"errors":["..."],
+"strict_1p":"reached stage N / completed","perf_max_1650ti_ms":n,"perf_over_budget":["stage/phase ms"],"issues":["..."],
+"summary":"progress/qa/c2-r15-gate/summary.md"}

@@ -884,3 +884,117 @@ First full-2P attempt (before the bone-pile fix; kept as gate/full2p_try1_stagec
 900 s stage cap during the Varkhul fight (boss 224 HP) → 2 logged softlocks. r13's 2P stage 4 was already 841 s; 2P stages ran
 ~10 % slower this round (more foe pressure, bots casting less). The re-run cleared stage 4 in 663 s. 1P runs before the fix:
 gate/*_prebones (both clean).
+
+## Wave C2 r4 (iter 14) (2026-10-25, round 15, Claude Opus 5.5 high — Combat, AI & Bosses; Argon out of quota)
+Board C2 r13 = 6.17 FAIL; unanimous gap = CO-OP FLANKING (one2 98 / 89 / 77 %). Brief: fix it at the SOURCE (wave entry), keep the
+pinned-hero veto; then co-op first attack, body crowding, readable reactions, 2P boss pacing, def.cheatYaw forwarding.
+Probe runner + aggregator: progress/shots/enemies-ai/c2r4/probe/batch.sh (KCA_PORT=5193; TL=1 adds the co-op timeline) + agg.cjs.
+### Checkpoint 1 (in progress)
+- DONE item 6: src/enemies/Enemy.js forwards `cheatYaw: def.cheatYaw` (unset = Actor default 0.32); CHANGELOG_SHARED + coord line.
+- CO-OP FLANK PLAN (`director.noCoSide` = r14 behaviour): every co-op foe gets a sticky (hero, side) slot — the 4 flanks filled in
+  balance (heroes first, then the emptier side) — set while it is still off-screen (coPick in entryLane): natural walk-in, an
+  unseen edge swap, or a depth lane (>= 1.9 m off every hero row it passes) into the gap between the heroes. Risers (stage data
+  puts them at fixed x) rise on the emptiest open flank (coRiseX, one-line hook in LevelDirector.spawn, CHANGELOG_SHARED);
+  scripted / in-frame entrants pick the hero whose flank they fill (coLate). Slots: assign() cost + place() never park a planned
+  waiter on the other flank (going round its OWN hero allowed, depth first), lanes() goal side = plan side, kit 'keep' rule off
+  for planned waiters, attackSide sends a planned token holder round to its flank (not an overdue first-timer). coRebal re-plans
+  one foe when a hero's foes all hold one flank and the other is open. Pinned veto untouched (openFlank refuses PIN_SIDE flanks).
+- FOUND: r13's `flankPass` A/B gate tested `this.flankPass` = the method (always truthy) → it RAN all through r14 (notes said
+  off). Now explicit: off with the plan (`director.flankOn` = on), noCoSide keeps r14 (on).
+- FOUND (diagnostics: ai_stage.mjs `tl` timeline with AI_TL=1, `openShots`, `coEv` plan events, `hGap` hero-gap histogram):
+  (1) foes spawned on one tick counted each other's pre-plan positions → whole wave on one flank (fixed); (2) bots stand within
+  3.3 m of each other ~60 % of S1 (no gap to flank from: their foes can only flank the PAIR); (3) foes flip heroes several times
+  a second when the heroes jostle (across-the-partner re-target) → plan lost each flip (margin 1.2 m for planned foes now);
+  (4) my sticky hero overrode the r12 aggro rule (fixed: aggro wins). Probe: new `one2e` (hero outside the 18 % pin bands) and
+  `one2o` (both flanks open: not pinned, partner not within 3.3 m on either side) next to raw one2.
+- BOT (heroBot.js, `&botspread=0` off): co-op bots prefer the foes the director put on them and stay out of the partner's fight.
+- REACTIONS (`director.v14React` = r14 poses): two beats from existing clips, slowed — recoil step back → held guard; rally = look
+  at the floored ally → roar.
+### Checkpoint 2 — the go-round (diagnosis by per-foe trace, AI_TRACE_IDS + new fields: goal, vel, slot, push, plan)
+Classifier progress/shots/enemies-ai/c2r4/probe/cat.cjs over `openShots` (one-sided samples with BOTH flanks open): ~80 % were a foe
+whose plan was RIGHT but who was in transit round its hero ('X'), often for 5–14 s. Three stalls, all fixed:
+1. its depth lane was occupied by a waiting comrade → the body-space floor froze it in the hero's column (vel set, pos unchanged
+   1+ s). Now `crossPref`: a planned detour takes the depth side (behind / in front) with fewer bodies in its path, sticky, flips
+   once if it makes no progress near the hero's row for 0.5 s; foe–foe floor skips a planned crosser a band (>= 1 m) off;
+   waiters yield to it (space weight 0.3).
+2. the kit's ally-avoidance `steer()` pushed every goal out of a hero's screen column within ZVIS 2.5 m of depth — the detour lane
+   1.5–2.5 m behind him was forbidden, the foe was pushed back to its own side every tick. A planned crosser on a lane >= 1.2 m
+   off the hero's row is exempt (`director.noCoPass` = old). After this a detour takes ~1.2 s (trace: seed 7 foe 25).
+3. a TOKEN HOLDER going round is the bot's target → the bot matches its depth, it never gets off his row (14 s in s2 seed 7).
+   Now a token holder not round in 1.5 s attacks from where it is and adopts that flank (`noCoGive`); any planned foe still on
+   the wrong side after 4 s adopts its side.
+| set (4 seeds) | one2 S1 / S2 / skel | one2o (both flanks open) | first max S1/S2/skel | eh06 S1/S2/skel |
+|---|---|---|---|---|
+| r14 v8 (shipped) | 86 / 70 / 89 | – | 7.6 / 7.4 / 5.7 | 5.8 / 4.9 / 7.0 |
+| v4 (plan + bot spread, before the go-round fixes) | 80 / 84 / 64 | 82 / 82 / 62 | 7.4 / 6.8 / 3.6 | 4.0 / 3.9 / 6.0 |
+| v5 (+ crossPref, steer / floor exemptions) | 61 [31–92] / 61 [38–94] / 67 [14–100]* | 61 / 61 / 67 | 6.5 / 6.9 / 4.1 | 3.4 / 4.8 / 4.7 |
+(* skeleton seeds 2024/7/99 re-run after a shared-tool crash `GPU_PEER is not defined` — logs kept in probe/failed/; they ran with
+the give-up rule already in the tree.)
+### Checkpoint 3 — rebalance A/B, entry re-route, final candidate (v9 = shipped defaults)
+- v6 (+ give-up), v7 (+ bot: a foe circling the bot on a depth lane costs +3 as a target and is not depth-matched) — within seed
+  noise of v5 (one2 S1 67/82, S2 70/63, skel –/66). Foe–foe overlap rose with the 1.0 m pass exemption (S1 ee08 11.7 %) → the
+  floor exemption now needs the usual SP_DZ 1.5 m depth gap (`coPassDz`).
+- A/B `noCoRebal` (plans from entry only): S1 81 / S2 94 % one-sided, 95 % of them "both planned on the same side" (waves arrive
+  while the bots still stand together: no open gap at plan time) — but first attacks faster. So the mid-fight rebalance is what
+  makes the sandwich; its cost is the visible detour.
+- v9: the rebalance first picks a foe STILL WALKING IN and re-routes its entry (coReroute: straight, or along a depth row >= 1.9 m
+  off every hero it passes; an off-screen walker changes row unseen) — no detour in the fight. Only if none is entering does a
+  standing waiter go round.
+Per-seed probe table (v9; progress/shots/enemies-ai/c2r4/probe/v9_<scen>_<seed>/ai_stage.json; RTX 5070 via :5193, errors 0;
+one2 = raw board metric, one2o = samples with BOTH flanks open: hero outside the 18 % pin bands and partner not within 3.3 m):
+| scen / seed | one2 (n2) | one2o (n2o) | first p90 / max (ctlMax) | eh06 | ee08 | outer pinned |
+|---|---|---|---|---|---|---|
+| S1 2P 12345 | 18.4 (38) | 11.4 | 5.27 / 10.40 (8.88) | 5.42 | 6.32 | 0 |
+| S1 2P 7 | 25.0 (32) | 8.0 | 3.47 / 5.85 (3.03) | 5.44 | 3.25 | 0 |
+| S1 2P 2024 | 39.6 (53) | 47.6 | 3.98 / 5.58 (3.63) | 0.16 | 2.53 | 0 |
+| S1 2P 99 | 66.7 (87) | 54.6 | 5.08 / 6.88 (3.90) | 1.23 | 5.75 | 0 |
+| S2 2P 12345 | 87.5 (56) | 85.1 | 7.87 / 7.87 (3.33) | 5.54 | 3.12 | 0 |
+| S2 2P 7 | 21.9 (73) | 22.1 | 4.53 / 4.53 (4.10) | 3.83 | 0.27 | 0 |
+| S2 2P 2024 | 19.4 (62) | 20.3 | 4.87 / 4.87 (2.45) | 1.41 | 0.00 | 0 |
+| S2 2P 99 | 78.6 (103) | 73.8 | 2.40 / 2.40 (2.40) | 3.54 | 3.46 | 0 |
+| skel 2P 12345 | 0 (4) | 0 | 4.30 / 4.30 (1.32) | 7.92 | 0 | 0 |
+| skel 2P 7 | 23.1 (26) | 13.0 | 7.80 / 7.80 (2.27) | 2.37 | 3.61 | 0 |
+| skel 2P 2024 | 62.5 (24) | 35.7 | 4.28 / 4.28 (2.85) | 3.41 | 5.44 | 0 |
+| skel 2P 99 | 100 (47) | 100 | 7.48 / 7.48 (1.82) | 3.45 | 5.86 | 0 |
+| MEAN S1 / S2 / skel | 37.4 / 51.9 / 46.4 | 30.4 / 50.3 / 37.2 | p90 4.5 / 4.9 / 6.0 | 3.1 / 3.6 / 4.3 | 4.5 / 1.7 / 3.7 | 0 |
+r14 shipped (same probe, 4 seeds): one2 86 / 70 / 89, eh06 5.8 / 4.9 / 7.0; board r13 single seed 98 / 89 / 77.
+Remaining one-sided samples (cat.cjs, v9: 76 open samples): 55 % a foe in transit round its hero, 22 % both planned on one
+side, 22 % plan right but the foe not (yet) moving (mostly token holders mid-approach).
+### Evidence (v9 = shipped; all RTX 5070 via :5193, page / console errors 0)
+- 1P regression (S1 1P, 4 seeds, plan inactive in 1P): one2 11.0 [4.3–14.7] (r14 13), eh06 0.3, outer pinned 0/2, first p90 5.7 /
+  max 6.4 [4.8–7.4] ctlMax 4.7 (r14 4.1 / 4.9) — slower first swings are token holders walking after a moving hero (preWhy
+  'attack/-/T'); A/B with the r14 reaction poses below.
+- PINNED HERO (tools/scenarios/ai_pinned.mjs, skeleton wave 1P, melee-only bot, seed 7, 40 s; c2r4/pinned/): left pin (frac mean
+  0.11) 15 starts, 15 inner, 0 outer, 2 chains (inner); right pin (0.86) 17 starts, 17 inner, 0 outer, 4 chains (inner). Veto kept.
+- GATE (playthrough.mjs from the title, no god mode; c2r4/gate/, first try each): strict1p GAME OVER in stage 5 (1–4 cleared),
+  full1p complete, full2p complete — softlocks 0, errors 0 in all three. Stage sim s: strict 243/481/416/478/282; full1p
+  245/507/348/508/545; full2p 316/556/495/772/628.
+- 2P PACING (item 5; bosses' boss_stage_fight.mjs, stage 4 screen 4, god bots, c2r4/boss/): Varkhul TTK 1P 119.6 s, 2P 79.4 s →
+  the 2P boss is not the problem; 2P stage-4 time = regular screens (co-op foe HP +0.6) + deaths/continues. Posted to bosses.
+- CLIPS (melee-only bots &botmagic=0, 1600x900, 120 frames @ 33 ms, --sheet --mp4, clipcheck; c2r4/clips/): c_s1_2p (sandwich
+  finder: Brann with a marauder each side, Seraphine on her own front; clean), c_s2_2p (Gorrim sandwiched the whole 4 s, Brann on
+  his own foe — r13's clip had every foe on Gorrim's left; 2 spikes = Brann knocked down), c_react (finder: 'back' + guard by the
+  floored ally; clean), c_pinned (right-edge pin, 0 outer; 1 spike = hit). c_sk_2p try 1 (seed 7) found NO sandwich in 60 s
+  (kept as c_sk_2p_try1_nofind) → re-shot on seed 2024 with a 90 s search (below).
+- c_sk_2p (seed 2024, 90 s search): Brann sandwiched (skeleton left, marauder right) the whole 4 s, Gorrim on the viper; 4 spikes =
+  hits / knockdown. Best still for the board: c2r4/clips/c_s2_2p/frame_0006.png.
+- REACTION A/B (1P, 4 seeds): r14 poses (`v14React`) first p90 4.3 / max 4.8 vs the new two-beat poses 5.7 / 6.4 — a foe that had not
+  swung yet lost ~1.5 s in the long pose. FIX (shipped, `reactFirstFull` = old): a foe that has not attacked gets the short 0.4 s
+  guard; the full step-back + held guard / look + roar is for foes already in the fight. Re-check v10: 1P p90 5.1 / max 6.1
+  (seed 7's slow foe is identical in v9 and v10: a token holder chasing a moving hero), one2 1P 14.8; S2 2P seeds 7 / 2024 one2
+  21.9 / 13.3, first max 4.5 / 2.3. The gate / clips / v9 table above ran BEFORE this one-line change (it only shortens a pose).
+### Status vs the brief
+1. Co-op flanking: one2 S1 37 / S2 52 / skel 46 % (4 seeds; r14 86 / 70 / 89, board r13 98 / 89 / 77). < 20 % on 5 of 12 seed
+   runs (+ both S2 re-checks), NOT on all seeds — open item. Sustained sandwiches in all three melee-only clips, nobody hidden.
+2. Co-op first attack: S2 2P p90 4.9 (mean of seeds; seeds 2.4–7.9), max 7.9 (r13 board 11.97); ctlMax <= 4.1. S1 2P max 10.4 on
+   one seed (8.9 s in control: a detour + token give-up) — open.
+3. Body crowding eh06: 3.1 / 3.6 / 4.3 % (target < 4.5; r13 4.9–7.7).
+4. Reactions: two-beat poses (step back + held guard; look at the floored ally + roar), short guard for not-yet-swung foes.
+5. 2P pacing: the Varkhul fight is shorter in 2P (79 vs 120 s TTK); stage-4 2P time is regular waves + deaths. Posted to bosses.
+6. def.cheatYaw forwarding landed (Enemy.js), marauder builder told.
+### Known / next
+- one2 varies 0–100 % by seed: the metric needs >= 2 waiters on one hero, ~40–100 samples per 120 s run = a handful of episodes.
+  Remaining one-sided samples: 55 % a foe in transit round its hero (~1.2 s now), 22 % both planned on one flank (wave planned while
+  the bots stood together), 22 % plan right but the foe still mid-approach. Next: plan waves against the heroes' positions a beat
+  later (the bots spread right after a screen lock), and prefer token holders already on their plan flank.
+- Bot behaviour changed in co-op (own fronts, partner gap 4.5 m, no depth-chasing of a circling foe): `&botspread=0` = r14 bots.

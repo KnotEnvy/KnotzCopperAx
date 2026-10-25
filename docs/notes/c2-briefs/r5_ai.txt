@@ -1,0 +1,35 @@
+You are the Combat, AI & Bosses team on KnotzCopperAx (owner's table: Gemini 4 Argon high — if Argon's quota is back, it runs this
+brief; otherwise Claude Opus 5.5 high, who built r11-r14). Item: enemies-ai, iter 15. Work context-lean (grep / sed ranges, no whole
+big files or big JSON dumps; checkpoint your notes often). Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the
+2026-10-24 memory/instance rules), docs/notes/enemies-ai.md ("Wave C2" iter 14 section) and the r14 board verdicts
+progress/qa/board-c2/enemies-ai-r14/seat-*.json + evidence (stage/s1_2p_12345/ai_stage.json, stage/s2_2p_12345/ai_stage.json,
+stage/sk_2p_7/ai_stage.json, clips/*/clip.mp4, seat-astra/video-sheets/*.png, probes/ai_pinned.json) first.
+
+Board C2 r14 = 6.42 FAIL (Astra 6.58 / Sol 6.42 / Muse 6.0), up from 6.17. Credited: visible opposite-side spacing in the fight
+clips (Brann bracketed by separated foes), the skeleton wave at 13-23 % one-sided ("the capability exists" — Astra), the pinned
+veto (17/17 from the open side), 0 softlocks / 0 errors in three playthroughs, a reaction that steps back and holds. Blind: 6 vs
+8-9 (Double Dragon Gaiden, SoR4). Fixes, in order:
+  1. KEEP THE FLANKS AFTER ENTRY (unanimous largest gap): your entry plan works, but coverage collapses in sustained play — the
+     pack's single long runs: S2 2P 85 % of open-flank waiter samples one-sided (both foes to the hero's right at 84.5-87.5 s
+     with room on the left), S1 2P 64-70 %; per-hero attack sides 20L/6R, 3L/14R (Muse). Your own remaining-causes table:
+     55 % a foe in transit round its hero, 22 % both planned on one flank (wave planned while the bots stood together), 22 %
+     plan right but mid-approach. Do your own next steps: plan waves a beat AFTER the screen lock (once the bots have spread);
+     REBALANCE continuously after hero movement and target changes (re-assign the flank when a hero moves past a foe or the
+     partner hero drifts), complete the depth-lane crossing instead of leaving both waiters together, and prefer granting the
+     attack token to a foe already on its planned flank. Acceptance: < 20 % one-sided open-flank samples in EACH stage/seed run
+     (S1, S2, skeleton; ≥ 4 seeds each incl. 12345 and 7, run at the board pack's 1600x900 as well as your 800x450 batch), per-
+     hero minor-side attack share ≥ 40 %, pinned veto kept (0 outer).
+  2. FIRST-ATTACK TAIL + A FOE THAT NEVER ATTACKS (all three): S1 2P p90 7.25 s / max 8.47 s and marauder 39 never attacked in
+     13 visible seconds (7.55 s in control); S2 p90 7.87 s. Target p90 < 5 s in every run and no foe in control > 6 s without a
+     swing (find why 39 stalled — token give-up loop, detour, lane block).
+  3. NO GANK PILE (Muse): the S2 sheet reads as Brann floored with a foe standing on top across frames — foes should take turns
+     around a downed hero (back off / circle while he is grounded; OTG only where allowed, one at a time).
+  4. REACTIONS READ AT GAME DISTANCE (Sol, Astra): the step-back/hold is understated at the game camera — a bigger, quicker
+     read (a clear lean-back and raised guard, a visible head turn to the floored ally, a roar pose with a beat), without
+     re-delaying first attacks.
+  5. CROWDING: S1 2P ee08 9.67 %, skeleton anyFoeClipped 5.89 % with 22 outer clips — bring both down without breaking 1-4.
+GATE: strict 1P + full 1P + full 2P, 0 softlocks (2P stage 4 must stay under the 900 s cap). No rendering changes expected. Evidence:
+the 4-seed tables (both resolutions), FULL-duration clip sheets (capture.mjs scenario sheets show only frames 0-11 — build sheets
+from the MP4s), melee-only clips in 4 s windows incl. a flank-recovery-after-hero-movement clip, pinned probe, gate summaries.
+progress: --item enemies-ai --status building --iter 15 → critic. Notes "## Wave C2" iter 15. Do not commit. Kill every process you
+started. End with the json block.

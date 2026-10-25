@@ -1,0 +1,35 @@
+{
+  "item": "enemies-ai",
+  "round": 14,
+  "images": [
+    {"path": "progress/qa/board-c2/enemies-ai-r14/blind/blind.png", "what": "Blind side-by-side composite: three tiles labelled with letters only, HUD cropped from the game-camera tile; references are shipped modern-polish stills (sor4_crowd-brawl, ddg_combo-chain-hits). Frame is 1600x900 real stage mode, HUD removed, top 130 px cropped."},
+    {"path": "progress/qa/board-c2/enemies-ai-r14/clips/s2_2p_fight/sheet.png", "what": "Contact sheet of the stage 2 2P melee-only clip (gorrim + brann, seed 12345, &botmagic=0), 1600x900, 120 frames at 33 ms after --warm 8000 ms, AI_FIND=sandwich. Tiles are downscaled frames; the crowd is a skeleton/marauder group around the two heroes."},
+    {"path": "progress/qa/board-c2/enemies-ai-r14/clips/s1_2p_fight/sheet.png", "what": "Contact sheet of the stage 1 2P melee-only clip (brann + seraphine, seed 12345, &botmagic=0), 1600x900, 120 frames at 33 ms after --warm 8000 ms, AI_FIND=sandwich. Earth-magic pillars or flashes, where visible, are hero spell or hit effects, not stage props."},
+    {"path": "progress/qa/board-c2/enemies-ai-r14/clips/crowd_react/sheet.png", "what": "Contact sheet of the crowd-reaction clip: stage 1, 2P melee-only bots (brann + seraphine, seed 7, &botmagic=0), 1600x900, 120 frames at 33 ms after --warm 8000 ms, AI_FIND=react (the scenario's reaction trigger fires during the clip)."},
+    {"path": "progress/qa/board-c2/enemies-ai-r14/clips/pinned_hero/sheet.png", "what": "Contact sheet of the pinned-hero sequence: stage 2 skeleton wave, 1P melee-only bot (gorrim, seed 7, &botmagic=0), hero held at the right frame edge by tools/scenarios/ai_pinned.mjs (AI_PIN_SIDE=1), 1600x900, 120 frames at 33 ms after the probe window."},
+    {"path": "progress/qa/board-c2/enemies-ai-r14/clips/s1_2p_fight/frame_0006.png", "what": "Full frame 6 (0.20 s) of the stage 1 2P melee-only clip (brann + seraphine, seed 12345), 1600x900, game camera, HUD visible. Two heroes on screen with foes around them."},
+    {"path": "progress/qa/board-c2/enemies-ai-r14/clips/pinned_hero/frame_0006.png", "what": "Full frame 6 of the pinned-hero sequence (stage 2 skeleton wave, 1P melee-only, gorrim held at the right frame edge), 1600x900, game camera, HUD visible."},
+    {"path": "progress/qa/board-c2/enemies-ai-r14/clips/s2_2p_fight/frame_0006.png", "what": "Full frame 6 of the stage 2 2P melee-only clip (gorrim + brann, seed 12345), 1600x900, game camera, HUD visible. Foes around both heroes."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/enemies-ai-r14/clips/s1_2p_fight/clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0 (120 frames, 3.93 s)"},
+    {"path": "progress/qa/board-c2/enemies-ai-r14/clips/s2_2p_fight/clip.mp4", "clipcheck": "freeze 0 · spike 7 · flash 0 · blank 0 (spikes at 1.85–3.50 s: hits / knockdown)"},
+    {"path": "progress/qa/board-c2/enemies-ai-r14/clips/crowd_react/clip.mp4", "clipcheck": "freeze 0 · spike 13 · flash 0 · blank 0 (spikes at 0.03–3.60 s: hit impacts)"},
+    {"path": "progress/qa/board-c2/enemies-ai-r14/clips/pinned_hero/clip.mp4", "clipcheck": "freeze 0 · spike 6 · flash 0 · blank 0 (spikes at 2.05–2.38 s: hits)"}
+  ],
+  "probes": [
+    {"name": "stage 1 2P, seed 12345 (AI probe, 120 s)", "path": "progress/qa/board-c2/enemies-ai-r14/stage/s1_2p_12345/ai_stage.json", "headline": "ee08 9.67 · eh06 5.5 · hh08 4.46 · anyFoeClipped 0.37 · atk n 36, outerPinned 0, outerClipped 0 · first p90 7.25 / max 8.47 (n 14) · errors 0"},
+    {"name": "stage 2 2P, seed 12345 (AI probe, 120 s)", "path": "progress/qa/board-c2/enemies-ai-r14/stage/s2_2p_12345/ai_stage.json", "headline": "ee08 3.12 · eh06 5.54 · hh08 7.99 · anyFoeClipped 1.63 · atk n 47, outerPinned 0, outerClipped 0, pinned 1 · first p90 7.87 / max 7.87 (n 8) · errors 0"},
+    {"name": "stage 2 skeleton wave 2P, seed 7 (AI probe, 60 s)", "path": "progress/qa/board-c2/enemies-ai-r14/stage/sk_2p_7/ai_stage.json", "headline": "ee08 3.61 · eh06 2.37 · hh08 0 · anyFoeClipped 5.89 · atk n 28, outerPinned 0, outerClipped 0 · first p90 7.8 / max 7.8 (n 5) · errors 0"},
+    {"name": "stage 1 1P, seed 7 (AI probe, 120 s)", "path": "progress/qa/board-c2/enemies-ai-r14/stage/s1_1p_7/ai_stage.json", "headline": "ee08 0 · eh06 0 · anyFoeClipped 0.19 · atk n 36, outerPinned 0, pinned 1 · first p90 7.4 / max 8.25 (n 13) · errors 0"},
+    {"name": "pinned hero, stage 2 skeleton wave 1P (ai_pinned, 40 s)", "path": "progress/qa/board-c2/enemies-ai-r14/probes/ai_pinned.json", "headline": "Hero held at the right edge (AI_PIN_SIDE=1, frac mean 0.862): starts 17, inner 17, outer 0, chain 5 (inner), outerChain 0 · errors 0"},
+    {"name": "builder gate playthrough, strict 1P (from title, no god mode)", "path": "progress/qa/board-c2/enemies-ai-r14/probes/gate_strict1p.playthrough.json", "headline": "result gameover (stage 5 cleared 1–4 in the run); softlocks 0; errors 0; sim 2062 s"},
+    {"name": "builder gate playthrough, full 1P", "path": "progress/qa/board-c2/enemies-ai-r14/probes/gate_full1p.playthrough.json", "headline": "result complete; softlocks 0; errors 0; sim 2401 s"},
+    {"name": "builder gate playthrough, full 2P", "path": "progress/qa/board-c2/enemies-ai-r14/probes/gate_full2p.playthrough.json", "headline": "result complete; softlocks 0; errors 0; sim 3024 s"}
+  ],
+  "errors": [
+    "No pageErrors or consoleErrors in any of my 9 captures (report.json: 4 stage probes, 4 clips, pinned probe). gpu = RTX 5070 in every report.",
+    "Stage probes ran at 1600x900 (builder's own batch used 800x450); their metrics are in metres, so they should be comparable, but the viewport differs."
+  ],
+  "key": "blind/key.json"
+}
