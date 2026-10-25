@@ -3,12 +3,13 @@
   "title": "Enemy AI: thieves, crowd director, behaviours",
   "wave": "B",
   "status": "critic",
-  "iter": 14,
-  "score": 6.42,
+  "iter": 15,
+  "score": 6.5,
   "verdict": "FAIL",
-  "gap": "co-op opposite-side coverage collapses after entry (S2 85%, S1 64-70% one-sided open-flank; skeleton 13% ok); first-attack tail + a never-attacking foe; reactions understated",
-  "note": "co-op flank plan at wave entry + go-round fixes: one2 S1/S2/skel 37/52/46% (r14 86/70/89), not <20% on all seeds; eh06<=4.3; gate 0 softlocks",
+  "gap": "sustained flanks fail outside S2 (S1 42-49% one-sided, skeleton 56%); first-attack tails + never-attacking foe; S2 clumping; reactions unreadable at game camera",
+  "note": "C2 r16: coFlank co-op balancer + side turns + no gank pile + reaction reads + 2P pace guard + stage-5 softlock fix; one2o S2 48.8→19.4, S1 32.9→25.4 (skel worse); gate 0 softlocks, 2P S4 ≤ 740",
   "shots": [
+    "progress/shots/enemies-ai/c2r5/clips/c_s2_2p/fullsheet.png",
     "progress/shots/enemies-ai/c2r4/clips/c_s2_2p/frame_0006.png",
     "progress/shots/enemies-ai/c2r3/clips/c_s1_2p/frame_0009.png",
     "progress/shots/enemies-ai/c2r2/clips/r13_s1_2p/sheet.png",
@@ -170,8 +171,16 @@
       "verdict": "FAIL",
       "gap": "co-op opposite-side coverage collapses after entry (S2 85%, S1 64-70% one-sided open-flank; skeleton 13% ok); first-attack tail + a never-attacking foe; reactions understated",
       "shot": "progress/shots/enemies-ai/c2r4/clips/c_s2_2p/frame_0006.png"
+    },
+    {
+      "t": "2026-10-25T16:14:43.468Z",
+      "iter": 15,
+      "score": 6.5,
+      "verdict": "FAIL",
+      "gap": "sustained flanks fail outside S2 (S1 42-49% one-sided, skeleton 56%); first-attack tails + never-attacking foe; S2 clumping; reactions unreadable at game camera",
+      "shot": "progress/shots/enemies-ai/c2r5/clips/c_s2_2p/fullsheet.png"
     }
   ],
   "created": "2026-09-25T14:32:30.297Z",
-  "updated": "2026-10-25T03:47:04.616Z"
+  "updated": "2026-10-25T16:14:43.468Z"
 }

@@ -998,3 +998,125 @@ side, 22 % plan right but the foe not (yet) moving (mostly token holders mid-app
   the bots stood together), 22 % plan right but the foe still mid-approach. Next: plan waves against the heroes' positions a beat
   later (the bots spread right after a screen lock), and prefer token holders already on their plan flank.
 - Bot behaviour changed in co-op (own fronts, partner gap 4.5 m, no depth-chasing of a circling foe): `&botspread=0` = r14 bots.
+### Checkpoint 2 — v2/v3 findings
+- v2 S1 one2o 10.5 / 8.8 / 19.4 / 13.3 (all < 20 %), BUT the heroes stood within 3.3 m of each other 33–91 % of the time (b0
+  18–39 %): the v2 bot condition ("never drift away from its own target") switched the co-op drift off most of the time, which
+  HIDES flank samples (a pair standing together has no open inner flank) instead of fixing them. Narrowed in v3 to the actual
+  pace bug (drift only with 2+ fighters left and not stuck); still checking hero spacing per run (close% column) from now on.
+- v3 S1 runs are INVALID (6 console errors: another team's vfx service had a syntax error mid-edit while they loaded — spells
+  failed). S2 / skeleton runs clean. Crossing log (v3 S2+skel): 24 sent, 8 arrived (1.0–5.3 s), 9 lost (re-targeted, mostly
+  knocked down / hit by the PARTNER — r12 aggro rule), 7 failed.
+- v4: AGGRO KEEP (co-op, `v15Bal` = old): a foe within 4 m of its own hero keeps him when the partner strikes it (the gap foe is hit
+  by both heroes; r12's rule was for a foe 9 m off). Arrival at 0.7 m past the hero (was 1.0). Fail reasons logged (xFT timeout /
+  xFS flank shut). REACTIONS (p3, `v15React` = r15): every reaction now starts with a recoil lean-back + squash (Animator.impulse
+  'hit', RigPost's flinch spring) and a head turn to the floored ally (RigPost look-at target held 0.4–0.55 s); the rally roar
+  puffs up (impulse 'jump') facing the hero. No time added (first attacks unaffected), no new clips, no render cost.
+### Checkpoint 3 — v4–v6 (probe tools: tab.cjs, close.cjs = % of time the heroes stand < 3.3 m apart, xing.cjs = crossing
+outcomes, ep.cjs = one-sided episodes from the timeline with their onset cause)
+- Bot A/B (v4 vs v4b `&botspread=r15`): even the narrowed r16 bot rule bunched the heroes (close 32–65 % vs 17–33 %). v5+: the
+  drift is only switched off when ONE fighter is left (the gate's actual pace bug) — and both bots then converge on that last foe.
+- Aggro keep cut 'lost' crossings 19 → 2–3. Crossing timeout 5 s → 2.5 s (a stuck crosser held the hero one-sided for 5 s),
+  failed foes barred 3 s (was 6: sometimes no candidate was left), side-aware headcount hand-over (keeps the giver two-sided,
+  gives the taker a new flank). v6: the crosser is no longer paused mid-run by crowd reactions / menace steps / retreat-when-hurt.
+- ep.cjs: ~90 % of one-sided episodes START the same way — a hero has one foe waiting on a side and a second one comes back into
+  waiting (after its swing, a hit, its entry) on the SAME side; median episode 1 s, p90 1.5 s (= the run round).
+- v6 vs b0 (one2o by seed 12345 / 2024 / 7 / 99): S1 26.3 / 35.3 / 62.2 / 34.0 (b0 37.5 / 40.8 / 8.0 / 45.1), S2 23.4 / 26.3 /
+  14.0 / 47.1 (b0 85.1 / 14.3 / 22.1 / 73.8), skel 13.3 / 50 / 100 / 100 (n2o 30 / 6 / 15 / 7). Minor-side attack share S1
+  0.29–0.43, S2 0.31–0.45 (b0 0.24–0.31 / 0.29–0.39). A/B v6f (crosser ×2.1 on a 1.7 m arc): worse — dropped.
+- skel seeds 7 / 99: the hero (bot) keeps stepping inward from the frame edge (its pin rule) — the crosser chases a moving hero
+  and times out. v7: ONE SWINGS WHILE ONE CIRCLES (`noCoProd`): when a crosser is sent, the nearest other foe on the busy side
+  gets its turn now (cooldown cut) and a ready foe is less likely to be the crosser; the crosser runs ×2.05 (was 1.75) only while
+  its hero walks the same way.
+### Checkpoint 4 — v7 candidate: evidence so far, 2P pace
+- v7 (800x450) one2o S1 26.3 / 32.4 / 35.3 / 1.6, S2 22.4 / 22.4 / 14.3 / 38.5, skel 13.3 / 50 (n 6) / 100 (n 15) / 42.1;
+  first p90 ≤ 5.5 s in every run (S2 2.3–3.4); ctlMax ≤ 4.3. At the board's 1600x900 (h7: NOT identical to 800x450 — the run
+  diverges, so it acts as 4 more seeds) S1 21.7 / 12.5 / 57.1 / 1.9.
+- 2P PLAYTHROUGHS on v7 (c2r5/gate/full2p_a, _b; playthrough.mjs from the title, no god mode): both complete, 0 softlocks, 0
+  errors; stage s 312/552/390/752/815 and 341/483/426/689/821; totals 3071 / 3011 (r14 build 3024, r15 gate 3276 / 3298). Stage 4
+  ≤ 770 ✓ both. Stage 5 ~818 both (9 deaths each, purple skeletons in nearly every death log; r15 gate 817 / 917).
+- Probe damage: v7 hero dmg/min S1 33.7 (b0 28.8), S2 41.6 (42.4), skel 45.6 (37.1) — surrounded heroes take more back hits.
+  v8 PACE GUARD: the 'one swings while one circles' prod only fires while the hero is under 0.8 of his damage budget
+  (`coProdHeat`), and in co-op every strike from BEHIND the hero waits ×1.2 of the strike gap (`coBack`; elites keep ×1.35).
+  New probe scenario s5 (stage 5 2P, 120 s) to read stage-5 damage directly.
+### Checkpoint 5 — v8 / v9, a name collision, v10 A/B
+- v8 (pace guard): one2o mean S1 20.9 / S2 23.0 (b0 32.9 / 48.8); hero dmg/min S2 36.3 (b0 42.4), S1 34.5 (b0 28.8). New stage-5
+  2P probe: s5 12345 40 %, s5 7 92 % one-sided.
+- v9: the crosser's goal is at least 2.2 m out on its new side (`coXRing`; the waiting-spot packer sometimes gave it the hero's x).
+- FOUND (my bug, since v1): my new method was named `coBal`, which shadows the r3 A/B FLAG `director.coBal` (place()'s co-op flank
+  balance + a kit crossing rule, off by default) — so that old rule silently ran in v1–v9. Renamed the balancer to coFlank; v10
+  (flag off, as intended) vs v10c (AI_FLAGS {"coBal":true} = v1–v9 behaviour) decides whether to keep the old rule on explicitly.
+- v10 also: SIDE TURNS alternate after ONE strike from a side (`turnRun`, v9 = 2 in a row: it fired 0–1× per run), turn window 1.25 s.
+- Attack-side imbalance diagnosis (atkL): most strikes land while a hero stands in the 18–30 % / 70–82 % frame zones, from his
+  OUTER side — the co-op camera spreads the two bots toward the edges and new foes walk in from those edges.
+- v10 result (4 seeds, one2o mean S1 / S2 / s5): v10 (flag off, turn after 1) 40.7 / 29.7 / 39.6; v10c (flag on, turn after 1)
+  37.2 / 32.3 / 58.4; v9 (flag on, turn after 2) 29.3 / 23.5 / 46.1. → SHIPPED = v9 behaviour: `turnRun` 2, turn window 1.5 s,
+  `director.coBal = true` set explicitly in the constructor (f9 = the final tag; f9_s1_12345 is the identity check vs v9).
+### Checkpoint 6 — gates, the stage-5 softlock (FOUND + FIXED)
+- 2P playthroughs on v9-final (c2r5/gate): full2p_c complete but 1 SOFTLOCK (stage 5 screen 1 wave 2, at 495 s: last foe hp 78 at
+  x 21.1 by the left lock edge 20, Brann at 22.04/-0.84 and Gorrim at 22.1/+1.68 both idle); full2p_d complete, 0 softlocks
+  (stage s 312/487/424/683/674, total 2837). The r15 gate's first 2P softlock was the same spot (stage 5 screen 1 wave 2, x 20.8).
+- CAUSE: the foe stood on the OUTER side of both heroes (both pinned near the lock edge → the pinned veto forbids its swing), so
+  it tried to go round — but the two heroes stood on both depth lanes around it; and the bot's r15 rule "never chase a foe that is
+  circling round me in depth" kept both bots from stepping in to hit it. FIX (heroBot, `&botspread=r15` = old): that rule is off
+  for a wave's last foe and once the bot is 'stuck' (2.5 s / 5 s without landing a hit).
+- 1P regression (f9 s1p, 4 seeds; r15 shipped = c2r4 v10 s1p): one2o 12.8 / 17.3 / 10.4 / 29.1 (r15 11.9 / 16.7 / 4.3 / 31.8),
+  minor share 0.39–0.50, first p90 4.5 / 7.4 / 3.9 / 4.8 (r15 4.5 / 7.2 / 3.7 / 4.8); one foe 6.2 s in control (seed 2024: a
+  token holder chasing a moving hero, 'attack/-'; r15 3.7) — chaos-level, traced below.
+### THE GATE (final code; tools/scenarios/playthrough.mjs from the title, real flow, no god mode; c2r5/gate/, RTX 5070 via :5193)
+| run | result | softlocks | errors | stage sim s (1 / 2 / 3 / 4 / 5) | total |
+|---|---|---|---|---|---|
+| strict1p | GAME OVER in stage 5 (1–4 cleared; as r14 / r15) | 0 | 0 | 235 / 492 / 451 / 524 / 225 | 2089 |
+| full1p | complete | 0 | 0 | 245 / 520 / 376 / 540 / 641 | 2574 |
+| full2p_e | complete | 0 | 0 | 300 / 566 / 431 / 686 / 713 | 2950 |
+| full2p_f | complete | 0 | 0 | 319 / 520 / 489 / 740 / 645 | 2965 |
+| full2p_g | complete | 0 | 0 | 342 / 501 / 392 / 688 / 732 | 2907 |
+2P PACE vs the brief (r14 S4 761; r15 gate S4 794–864, S5 816–917, totals 3276 / 3298): S4 686 / 740 / 688 (≤ 770 ✓ all), S5 713 /
+645 / 732, totals 2907–2965 (below r14's 3024). Earlier runs on pre-final code (v7: full2p_a / _b, v9: _c / _d) are kept for the
+record; _c is the softlock that led to the bot fix above.
+- Final A/B on the bot fix: 'last foe only' (f10) vs 'last foe or stuck' (f9): 2P stage 4 797 / 763 / 854 s (full2p_h/i/j, all
+  complete, 0 softlocks) vs 686 / 740 / 688; skeleton-wave one2o mean 54 vs 63 % (n2o 9–34 per run). SHIPPED = f9 ('stuck'
+  kept — the pace item and the gate). Identity check: id9 sk 12345 reproduces f9 exactly (94.12 % of 34).
+### Final probe table (SHIPPED = f9; one2o % (n2o) by seed 12345 / 2024 / 7 / 99; progress/shots/enemies-ai/c2r5/probe/f9_* at
+800x450, h9_* at the board's 1600x900 — identical on 11 of 16 runs; RTX 5070 via :5193, page / console errors 0 in every run)
+| scen | b0 = r15 shipped | f9 800x450 | h9 1600x900 | minor-side share f9 (per hero, min) | first p90 f9 | ctlMax f9 |
+|---|---|---|---|---|---|---|
+| S1 2P | 37.5 / 40.8 / 8.0 / 45.1 (mean 32.9) | 30.3 / 47.3 / 22.5 / 1.6 (25.4) | 30.3 / 57.5 / 52.4 / 1.6 | 0.40 / 0.35 / 0.33 / 0.21 (0.16–0.36) | 5.5 / 4.7 / 4.5 / 3.4 | ≤ 4.3 |
+| S2 2P | 85.1 / 14.3 / 22.1 / 73.8 (48.8) | 18.9 / 22.2 / 8.0 / 28.6 (19.4) | 18.9 / 15.7 / 8.0 / 28.6 (17.8) | 0.42 / 0.44 / 0.40 / 0.36 (0.30–0.48) | 6.6 / 3.8 / 3.5 / 4.2 | ≤ 4.3 |
+| skel 2P | 0 / 35.7 / 13.0 / 100 (37.2) | 94.1 / 100 / 55.6 / 3.5 (63.3; n2o 34 / 24 / 9 / 29) | same | 0.42 / 0.38 / 0.15 / 0.28 | 6.8 / 8.8 / 2.8 / 3.7 | ≤ 3.7 |
+| S5 2P (new) | – | 6.7 / 24.6 / 92.8 / 40.0 (41.0) | same | 0.33 / 0.29 / 0.34 / 0.45 | 9.3 / 4.8 / 4.9 / 6.6 | 6.4 (1 foe) |
+| S1 1P | r15 11.9 / 4.3 / 16.7 / 31.8 | 12.8 / 10.4 / 17.3 / 29.1 | – | 0.50 / 0.47 / 0.39 / 0.47 | 4.5 / 3.9 / 7.4 / 4.8 | 6.2 (seed 2024) |
+Crowding (mean of 4 seeds, b0 → f9): S1 ee08 5.0 → 2.2, eh06 4.1 → 3.6, clip 0.8 → 1.7; S2 ee08 1.7 → 4.0, eh06 3.8 → 4.3, clip
+2.4 → 2.8; skel ee08 3.7 → 5.5, eh06 4.5 → 4.6, clip 2.7 → 4.2. Outer attacks on a pinned hero 0 in every run. Hero dmg/min
+S1 28.8 → 30.9, S2 42.4 → 41.1, skel 37.1 → 52.8.
+### Evidence (final code; RTX 5070 via :5193; page / console errors 0)
+- PINNED (tools/scenarios/ai_pinned.mjs, skeleton wave 1P, melee-only, seed 7, 40 s; c2r5/pinned/pin_±1/, + clip + fullsheet):
+  left pin (frac mean 0.13) 19 starts, 19 inner, 0 outer, 4 chains (inner); right pin (0.88) 14 starts, 14 inner, 0 outer, 3 chains.
+- CLIPS (1600x900, melee-only `&botmagic=0`, 120 frames @ 33 ms, --sheet --mp4; FULL-DURATION sheets built from the MP4 =
+  fullsheet.png, 12 frames evenly over the 4 s with time stamps; c2r5/clips/): c_s1_2p (sandwich, s1 12345), c_s2_2p (sandwich, s2
+  12345), c_cross_s2 / c_cross_s1 (NEW AI_FIND=cross: starts as the balancer sends a foe round its hero = flank recovery after the
+  hero moved), c_down (NEW AI_FIND=down: a hero floored with foes near), c_react (s1 7), c_sk_2p (skeleton wave, seed 7, sandwich).
+  clipcheck: freeze 0 / flash 0 / blank 0 in all; spikes = hit impacts / knockdowns.
+- GATE: see the table above (strict 1P to stage 5, full 1P + 3× full 2P complete, 0 softlocks, 0 errors).
+- PERF: no renderer / shader / material change. Reactions drive RigPost's existing procedural layers (flinch spring + look-at,
+  already evaluated every frame) through the public Animator.impulse API — no new GPU or CPU cost worth measuring; no perf A/B run.
+### Status vs the brief
+1. Flanks after entry: S2 one2o 48.8 → 19.4 % mean (3 of 4 seeds < 20 % at 1600x900, 2 of 4 at 800x450), S1 32.9 → 25.4 (1 of 4
+   < 20 %), S5 41 %; minor-side attack share S1 0.33–0.40, S2 0.36–0.44 (b0 0.24–0.39). NOT met: < 20 % in EVERY run (S1 2024 / 7,
+   S2 99, S5 7 / 99) and the skeleton wave is worse (two seeds 100 %, 9–34 samples). Pinned veto kept (0 outer).
+2. First-attack tail: ctlMax ≤ 4.3 s in every 2P stage run (no foe > 6 s in control without a swing; one S5 foe 6.4, one 1P foe 6.2);
+   p90 < 5 s in 10 of 16 2P runs — the slow ones are foes beaten for 3–6 s by the heroes before their first chance (list: ctl / hit).
+3. Gank pile: downed / rising hero → no foe stays within his body (1.9 m); token holders wait 2.1 m out (`noDownGap`).
+4. Reactions: recoil lean-back + squash and a head turn to the floored ally on every reaction; the roar puffs up (`v15React`).
+5. Crowding: S1 ee08 down (5.0 → 2.2); S2 / skel ee08 and clipping up (crossers run past waiters).
+6. 2P pace: S4 686 / 740 / 688 s (≤ 770 ✓), S5 645–732 (r15 816–917), totals 2907–2965 (r14 3024); stage-5 softlock found + fixed.
+### Known / next
+- The skeleton wave: the crosser often makes almost no progress into the gap next to the PARTNER hero (f10 sk 2024: 0.9 m in 2.5 s
+  at dz -1.1..-1.5 while the partner stands 4.4 m on at dz -1.2) — likely the foe–hero body floor of the partner on the depth lane;
+  next: route the crosser's lane clear of the partner's row too (CO_DZ from both heroes), and only send crossers into a gap the
+  partner leaves ≥ 4.5 m wide.
+- 90 % of one-sided episodes start when a second foe returns to waiting on the busy side (after its swing / a hit); the run round
+  takes ~1–1.5 s. The 'one swings while one circles' prod hides some of it; more needs a post-attack recovery that steps the
+  attacker out on the empty side (it stands 1 m from the hero), not a waiter's full run.
+- Hero damage on skeleton waves +40 % (more back hits); the co-op back-strike gap ×1.2 + heat-gated prod keep 2P pace in target.
+- A/B switches (game.ai.director): v15Bal (r15 rebalance), noSideTurn / turnRun, noCoProd / coProdHeat, coBack, coXT / coXRing /
+  coXSpeed / coXDz / coXArr, noCoSwap, noDownGap, v15React, coBal (r3 flank balance, now explicitly on); heroBot &botspread=r15.

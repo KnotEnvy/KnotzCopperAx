@@ -1,0 +1,33 @@
+You are the Combat & AI builder for the enemy crowd AI on KnotzCopperAx (GPT-6.1 Sol, high — taking over from Claude Opus, who
+built r11-r15 with slow gains 6.17 → 6.42 → 6.5; owner direction: swap the model when an item stops improving; Gemini Argon stays
+benched). Item: enemies-ai, iter 16. Work context-lean (grep / sed ranges, no whole big files or big JSON dumps; checkpoint notes).
+Read docs/notes/c2-briefs/r16_common.txt (round rules), docs/notes/enemies-ai.md (the "Wave C2" sections, especially iter 13-15:
+CrowdDirector.js entry plans, the coFlank balancer, side turns, the gank-pile rule, reactions via RigPost/Animator.impulse,
+heroBot.js bot spread + the stage-5 last-foe fix; probes tools/scenarios/ai_stage.mjs, ai_clip.mjs, ai_pinned.mjs) and the r15
+board verdicts progress/qa/board-c2/enemies-ai-r15/seat-*.json + evidence (probes/*/ai_stage.json, clips/*/fullsheet.png,
+clips/c_cross_s2, clips/c_down, clips/c_react, clips/pinned_*/ai_pinned.json) first.
+
+Board C2 r15 = 6.5 FAIL (Sol 6.5 / Muse 6.5 / Astra 6.42). Credited by all three: the pinned-hero veto (19/19, 14/14 inner), breathing
+room around a downed hero (no gank pile), stage 2 2P flanking fixed (one-sided 18.9 % of 53 samples), a successful flank crossing
+(c_cross_s2), 2P stage pace back (stage 4 686-740 s). Blind: 6 vs 8-9 (SoR4, Double Dragon Gaiden). Fixes, in order:
+  1. SUSTAINED FLANKS IN EVERY STAGE (unanimous largest gap): coverage holds on stage 2 only — stage 1 2P one-sided 41.7 % (15/36)
+     /48.8 % of entry samples, skeleton wave 55.6 % (5/9) with only 4/27 attacks from each hero's minority side; the skeleton wave
+     reads as separate duels. The assigned flanker must COMPLETE and MAINTAIN an opposite-side position through hero movement,
+     knockdowns and target changes (Opus's own leads: route the crosser's depth lane clear of BOTH heroes' rows — the skeleton
+     crosser barely moves into the gap beside the partner, likely the partner's body floor on the depth lane; a post-attack
+     recovery that steps the attacker out on the empty side — 90 % of one-sided episodes start when a second foe returns to
+     waiting on the busy side; risers/skeleton spawns that pick the empty flank). Acceptance: < 20 % one-sided eligible samples
+     SEPARATELY in stage 1 2P, stage 2 2P and the skeleton wave, ≥ 4 seeds each (incl. 12345 and 7), ≥ 0.30 minority-side attack
+     share per hero, and LONGER melee-only clips (≥ 8 s) visibly sustaining the bracket.
+  2. FIRST-ATTACK TAILS + A NEVER-ATTACKING FOE: S1 1P p90 7.4 s / max 11.5 s; S2 2P p90 6.6 s; S1 2P max 7.85 s and one marauder
+     (id 45) that never attacked. Target p90 < 5 s in every run, no foe in control > 6 s without a swing (a wake-up swing for
+     never-swung foes right after getup/hitstun).
+  3. CLUMPING: S2 2P ee08 8.45 % — foes bunch (crossers pass waiters); bring it down without breaking 1.
+  4. REACTIONS AT GAME DISTANCE (all three): the lean-back/head-turn/roar still reads as ordinary weapon-ready poses at 1600x900 —
+     a distinct silhouette change (a clear recoil step back, weapon lowered/raised, a big roar pose held a beat), still without
+     delaying first attacks.
+Keep: the pinned-hero veto (0 outer), no gank pile, 2P pace (stage 4 ≤ ~770 s), 0 softlocks. Bosses and the four frozen art items
+are off-limits. GATE: strict 1P + full 1P + full 2P, 0 softlocks. Use KCA_PORT=5193. Evidence: the per-stage 4-seed table at 1600x900,
+≥ 8 s melee-only clips (S1 2P, S2 2P, skeleton wave) with sheets from evenly spaced MP4 frames, a flank-recovery clip, a reaction
+clip, pinned probes, gate summaries. progress: --item enemies-ai --status building --iter 16 → critic. Notes "## Wave C2" iter 16
+in docs/notes/enemies-ai.md. Do not commit. Kill every process you started. End your final message with the json block.

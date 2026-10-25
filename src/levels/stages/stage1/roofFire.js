@@ -52,16 +52,17 @@ export function emitHutFire(pool, hut) {
     const c=roofAnchors.reduce((v,f)=>v.add(f.p),new THREE.Vector3()).multiplyScalar(1/roofAnchors.length);
     const spread=Math.max(...roofAnchors.map(f=>Math.abs(f.p.x-c.x)));
     const base=(hut.group.position.x*.173)%1;
-    for(const [k,[dx,h,w]] of [[0,2.6,1.35],[-.55,2.0,1.05],[.6,2.1,1.1]].entries()) {
+    // r13: five narrower tongues (same total area) so the hole burns as one broken mass, not three sheets.
+    for(const [k,[dx,h,w]] of [[-.28,1.65,.66],[.32,1.8,.70],[0,2.5,.86],[-.55,2.0,.76],[.58,2.1,.78]].entries()) {
       const x=c.x+dx*Math.min(1.2,spread),ph=(base+k*.29)%1;
-      pool.emit({clip:'blaze',loop:true,pos:[x,c.y-.55+h*.5,c.z-.25-.08*k],size:[w,h],life:1,phase:ph,seed:(ph*3.1+.07)%1,
-        core:.7,radiance:1.3,alpha:.95,mirror:k%2?-1:1});
+      pool.emit({clip:'blaze',loop:true,pos:[x,c.y-.55+h*.5,c.z-.25-.06*k],size:[w,h],life:1,phase:ph,seed:(ph*3.1+.07)%1,
+        core:.7,radiance:1.3,alpha:.95,mirror:k%2?-1:1,tint:'#ffc8a4'});
     }
   }
-  let glowAt=null;
+  const glows=[];
   for(const [i,f] of anchors.entries()) {
     if(f.seed === undefined) { // Explicit doorway emitter, not a low broken roof edge.
-      pool.emit({clip:'blaze',loop:true,pos:[f.p.x,f.p.y+f.h*.34,f.p.z],size:[f.w*1.4,f.h],phase:.3,core:.6,radiance:1.3});
+      pool.emit({clip:'blaze',loop:true,pos:[f.p.x,f.p.y+f.h*.34,f.p.z],size:[f.w*1.4,f.h],phase:.3,core:.6,radiance:1.3,tint:'#ffc8a4'});
       continue;
     }
     let nearest=null,distance=Infinity;
@@ -91,7 +92,9 @@ export function emitHutFire(pool, hut) {
       pool.emitRoofEdge({pos:best.pos.toArray(),normal:best.normal.toArray(),fuel:false,
         height:height*hk*(.9+.25*ph),width:width*(.62+.2*ph),phase:ph,life:.62+ph*.5});
     }
-    if(!f.maxDistance && height>(glowAt?.height ?? 0)) glowAt={pos:nearest.pos.clone(),normal:nearest.normal.toArray(),height,width,phase};
+    // r13: light stays local: a small broken radiance patch lies on the thatch at each burning edge
+    // (no broad wash over the hut front).
+    if(!f.maxDistance) glows.push({pos:nearest.pos.clone(),normal:nearest.normal.toArray(),height,width,phase});
     const pw=Math.max(1.05,width*2.1),ph=Math.max(.85,width*1.7);
     for(const surface of triangles) {
       // Exclude far pitch, interior floors and beams behind the selected surface.
@@ -106,10 +109,9 @@ export function emitHutFire(pool, hut) {
     }
     fuel.patches++;
   }
-  // One radiance pool per hut, on the thatch around its tallest roof fire (orange under-lighting).
-  if(glowAt) pool.emit({clip:'glow',loop:true,additive:true,surface:glowAt.normal,
-    pos:glowAt.pos.addScaledVector(new THREE.Vector3(...glowAt.normal),.05).add(new THREE.Vector3(0,.15,0)).toArray(),
-    size:[Math.max(3.2,glowAt.width*6),Math.max(2.2,glowAt.width*3.6)],life:1,phase:glowAt.phase,alpha:.55,tint:'#ffb070',core:0,seed:glowAt.phase});
+  for(const g of glows) pool.emit({clip:'glow',loop:true,additive:true,surface:g.normal,
+    pos:g.pos.addScaledVector(new THREE.Vector3(...g.normal),.05).add(new THREE.Vector3(0,.10,0)).toArray(),
+    size:[Math.max(1.3,g.width*2.4),Math.max(1.0,g.width*1.7)],life:1,phase:g.phase,alpha:.42,tint:'#ffb070',core:0,seed:(g.phase*5.3+.11)%1});
 }
 
 export function finishHutFuel(pool) {

@@ -147,6 +147,7 @@ export class CrowdDirector {
     this.retreats = new Map(); // heroId → { id, until }
     this.flying = [];
     this.stats = { reacts: 0, dodges: 0, braces: 0, breakouts: 0, blocks: 0, telegraphs: 0 };
+    this.coBal = true; // C2 r16: the r3 co-op flank balance in place() + the kit's planned-crosser rule, ON (it ran in all r16 tuning via a name clash; A/B AI_FLAGS {"coBal":false}: S1 one-sided 40.7 vs 37.2 %)
     const bus = game.bus;
     this.scope = bus.scope ? bus.scope() : bus;
     this.scope.on(EV.HIT, (ev) => {
@@ -156,7 +157,11 @@ export class CrowdDirector {
       if (t.kind === 'hero') this._pressure.set(t.id, (this._pressure.get(t.id) || 0) * 0.4);
       // C2 r2 AGGRO: a foe struck by a hero turns on that hero (board r11: a skeleton beaten by one hero kept its token on the
       // other one 9 m away and walked there for 25 s without a swing). The co-op balance pass leaves it there for 1.5 s.
-      if (a.kind === 'hero' && t.team === 'enemies' && t.brain && !this.noAggro && a.alive && t.aiTarget !== a && !this.across(t, a)) {
+      // C2 r16 (co-op): a foe already standing in its own hero's fight (within 4 m of him) keeps him when the partner strikes it — the
+      // r12 rule was for a foe 9 m off; at close range the switch emptied the first hero's flank (the gap foe is hit by both heroes)
+      const keep = !this.v15Bal && t.aiTarget && t.aiTarget.alive && t.aiTarget.kind === 'hero' && this._nh > 1 && Math.abs(t.pos.x - t.aiTarget.pos.x) < 4.0 && Math.abs(t.pos.z - t.aiTarget.pos.z) < 2.5 && !(t.aiTarget.fsm && t.aiTarget.fsm.is('dead'));
+      if (keep && a.kind === 'hero' && t.team === 'enemies' && t.aiTarget !== a) this.stats.aggroKeep = (this.stats.aggroKeep || 0) + 1;
+      if (a.kind === 'hero' && t.team === 'enemies' && t.brain && !this.noAggro && a.alive && t.aiTarget !== a && !this.across(t, a) && !keep) {
         if (this.ai.tokens && this.ai.tokens.has(t)) this.ai.tokens.release(t);
         t.aiTarget = a; t.aiAggroT = game.tick; this.stats.aggro = (this.stats.aggro || 0) + 1;
       } else if (a.kind === 'hero' && t.team === 'enemies') t.aiAggroT = game.tick;
@@ -170,6 +175,8 @@ export class CrowdDirector {
     this._want = new Map();    // tank id → tick it first asked for a token and was refused
     this._reserve = new Map(); // heroId → { id, until } strike reserved for a starved tank
     this._heat = new Map(); // heroId → decayed recent damage taken (τ = HEAT_TAU s)
+    this._sideLog = new Map(); // C2 r16: heroId → sides (±1) of the last attack starts on him
+    this._turn = new Map();    // C2 r16: heroId → { side, until } the other flank's turn
     this.scope.on(EV.HIT, (ev) => {
       const a = ev.attacker, t = ev.target;
       if (a && t && t.kind === 'hero' && a.team === 'enemies' && !ev.blocked) { this._heat.set(t.id, (this._heat.get(t.id) || 0) + (ev.damage || 0)); this.stats.heatPeak = Math.max(this.stats.heatPeak || 0, this.heat(t)); }
@@ -179,6 +186,7 @@ export class CrowdDirector {
       if (a && a.team === 'enemies' && a.kind !== 'boss' && a.target && a.target.kind === 'hero') {
         this.lastStrike.set(a.target.id, { tick: game.tick, w: (a.def && a.def.strikeWeight) || 1 });
         this._lastGo.set(a.id, game.tick);
+        { const L = this._sideLog.get(a.target.id) || []; L.push(Math.sign(a.pos.x - a.target.pos.x) || 1); if (L.length > 4) L.shift(); this._sideLog.set(a.target.id, L); this._turn.delete(a.target.id); } // C2 r16 side turns
         const r = this._reserve.get(a.target.id);
         if (r && r.id === a.id) this._reserve.delete(a.target.id);
       }
@@ -202,7 +210,7 @@ export class CrowdDirector {
     return false;
   }
 
-  reset() { if (this._rowSt) this._rowSt.clear(); this._free = null; this._lastGo.clear(); this._want.clear(); this._reserve.clear(); this._heat.clear(); this._pressure.clear(); this.groups.clear(); this.retreats.clear(); this.flying.length = 0; }
+  reset() { if (this._sideLog) this._sideLog.clear(); if (this._turn) this._turn.clear(); if (this._coX) this._coX.clear(); if (this._rowSt) this._rowSt.clear(); this._free = null; this._lastGo.clear(); this._want.clear(); this._reserve.clear(); this._heat.clear(); this._pressure.clear(); this.groups.clear(); this.retreats.clear(); this.flying.length = 0; }
 
   /** c1r10 waiting stand-off (screen x from a hero): co-op WAITX; solo waitXSolo (one fight: the crowd waits closer). */
   wx() { return this.waitX ?? ((this._nh || 1) > 1 || this.v9Pack ? WAITX : this.waitXSolo ?? WAITX_SOLO); }
@@ -259,6 +267,7 @@ export class CrowdDirector {
     const add = (o) => { if (!o || o === e || seen.has(o.id)) return; seen.add(o.id); n++; sum += this.threatOf(o); if (this.isElite(o)) elites++; };
     if (holders) for (const id of holders.keys()) add(w.byId.get(id));
     for (const o of this.swinging(t, e)) add(o);
+    if (this.sideTurn(e, t)) return false; // C2 r16: the other flank's turn
     if (!n) return this._granted(e, t); // the first attacker is always allowed (a lone ogre still fights)
     if (this.starved(e)) {
       // Priority: only another elite actually mid-swing on this hero keeps a starved tank waiting.
@@ -268,6 +277,31 @@ export class CrowdDirector {
     if (this.isElite(e) && elites >= this.cfg.eliteCap) { this.stats.eliteHolds = (this.stats.eliteHolds || 0) + 1; return this._refuse(e); }
     if (sum + this.threatOf(e) > this.cfg.threatCap) { this.stats.threatHolds = (this.stats.threatHolds || 0) + 1; return this._refuse(e); }
     return this._granted(e, t);
+  }
+  /** C2 r16 SIDE TURNS (board r14: per-hero attack sides 20L/6R, 3L/14R): after two attack starts in a row on hero t from one side,
+   *  a ready foe standing on his OTHER flank gets the next turn — a request from the busy side is refused for up to 1.5 s (its cooldown
+   *  is cut so it steps in now). Never against an overdue first-timer, a vanguard or a starved tank; co-op only unless director.sideTurn1P. */
+  sideTurn(e, t) {
+    if (this.noSideTurn || (this._nh < 2 && !this.sideTurn1P) || this.starved(e) || (e.aiOverdue && !e.aiHasAtk) || e.vanguard) return false;
+    const tick = this.game.tick, sd = Math.sign(e.pos.x - t.pos.x) || 1, cur = this._turn.get(t.id);
+    if (cur) { if (tick > cur.until) return false; if (cur.side === sd) return false; const o = this.game.world.byId.get(cur.id); if (o && o.alive && o.controllable && o.aiTarget === t) { this.stats.sideTurnHold = (this.stats.sideTurnHold || 0) + 1; return true; } this._turn.delete(t.id); return false; }
+    const L = this._sideLog.get(t.id);
+    const run = this.turnRun ?? 2; // C2 r16: after two strikes in a row from one side (A/B v10 turnRun 1: one-sided S1 37–41 % vs 29 %)
+    if (!L || L.length < run || L.slice(-run).some((x) => x !== sd) || !this.openFlank(t, -sd)) return false;
+    const tk = this.ai.tokens;
+    let best = null, bc = Infinity;
+    for (const o of this.engaged()) {
+      if (o === e || o.aiTarget !== t || !o.controllable || !o.brain || !o.fsm || !o.fsm.is('idle', 'walk', 'pause') || (tk && tk.has(o)) || o.aiCoX != null) continue;
+      const dx = (o.pos.x - t.pos.x) * -sd, dz = Math.abs(o.pos.z - t.pos.z);
+      if (dx < 0.8 || dx > 5.2 || dz > 2.8 || offFrame(this.game, o, 0.5)) continue;
+      const c = dx + dz;
+      if (c < bc) { bc = c; best = o; }
+    }
+    if (!best) return false;
+    this._turn.set(t.id, { side: -sd, id: best.id, until: tick + (this.turnT ?? 90) });
+    if ((best.brain.cooldown ?? 0) > 2) best.brain.cooldown = 2;
+    this.stats.sideTurn = (this.stats.sideTurn || 0) + 1;
+    return true;
   }
   /** Strike budget: minimum ticks between enemy attack starts on one hero (a punish window halves it). Passing the
    *  striker `e` also applies the elite concurrency cap (so token-free specials — dashes, leaps — obey it too). */
@@ -279,7 +313,8 @@ export class CrowdDirector {
     // A heavy hitter's swing (knight, ogre: def.strikeWeight) buys the hero a longer breather before the next one.
     // r4: surround makes back-side strikes common; an elite striking from behind the hero waits a little longer
     // (flanking stays a threat, but a pincer of heavies doesn't turn into free back hits).
-    const back = e && this.isElite(e) && Math.sign(e.pos.x - t.pos.x) === -(t.facing || 1) ? 1.35 : 1;
+    const behind = e && Math.sign(e.pos.x - t.pos.x) === -(t.facing || 1);
+    const back = behind && this.isElite(e) ? 1.35 : behind && this._nh > 1 && !this.v15Bal ? this.coBack ?? 1.2 : 1; // C2 r16: co-op flanks hold (more back strikes) → every back strike waits a little longer (2P pace)
     // r8: co-op has two heroes soaking the crowd (twice the attack starts at the same per-hero gap): a wider gap keeps a 2P run in budget
     const gap = this.cfg.strikeGap * (this._nh > 1 ? 1.2 : 1) * last.w * gov * back * (punish && h <= 1 ? 0.5 : 1) * (1 - Math.min(0.3, this.pressure(t) / 120));
     // C2 r2: a foe that has not attacked yet and is due (FIRST_DUE) only waits out a short gap (the heat ceiling still holds)
@@ -401,7 +436,7 @@ export class CrowdDirector {
   }
 
   requestRetreat(e, t, ticks = 90) {
-    if (!t) return false;
+    if (!t || (e.aiCoX != null && !this.v15Bal)) return false; // C2 r16: the co-op crosser finishes its run first
     const r = this.retreats.get(t.id);
     if (r && r.id !== e.id && r.until > this.game.tick && this.game.world.byId.get(r.id)) return false;
     this.retreats.set(t.id, { id: e.id, until: this.game.tick + ticks });
@@ -615,7 +650,7 @@ export class CrowdDirector {
     }
   }
   /** Ticks without any visible action after which waiter e makes a menace move (per-foe jitter so a crowd doesn't pulse). */
-  menaceDue(e) { return !this.noIdleCap && (e.aiIdleA || 0) > (this.menaceT ?? MENACE) + ((e.id * 37) % 50); }
+  menaceDue(e) { return !this.noIdleCap && (e.aiCoX == null || !!this.v15Bal) && (e.aiIdleA || 0) > (this.menaceT ?? MENACE) + ((e.id * 37) % 50); }
 
   /** C2 r1: a hero's pinned side — -1 / +1 when its screen centre is within PIN of the frame width from the left / right
    *  edge (camera projection, the same test the stage probe makes), else 0. */
@@ -1173,6 +1208,101 @@ export class CrowdDirector {
       }
     }
   }
+  /** C2 r16 CO-OP FLANK BALANCER coFlank (replaces coRebal; NB the r3 A/B flag `director.coBal` is a different, older rule; director.v15Bal = r15 rule). Board r14: the entry plan held, but in sustained play the
+   *  flanks collapsed — the r15 rebalance re-planned one foe at a time from STALE plan sides (both foes 'planned' on one flank after the
+   *  hero walked past them), and its crosser picked up a token on the way, was fought where it stood, gave up after 1.5 s, adopted its old
+   *  side and was re-sent (s2 2P seed 99: rb → give → rb for 25 s). Now, every assign pass, per hero, from where his foes actually STAND:
+   *   - every standing foe's plan side = the side it stands on (the hero moved past it → it simply belongs to that flank now), except
+   *   - ONE crosser per hero, sent round to the empty open flank. It is picked out of his reach (not the foe in his face, not a token
+   *     holder squaring up), takes NO token until it is round (coHoldTok; an overdue first-timer still swings from where it is), keeps
+   *     the role until it arrives (stats coXArrive), its flank shuts or 5 s pass (coXFail: then a different foe is picked);
+   *   - before any standing foe goes round, a foe still walking in is re-routed to the empty flank (coReroute: no detour in the fight),
+   *     or a partner's foe standing in the gap on that side is handed over (coSwap) if the partner keeps both his flanks or < 2 foes. */
+  coFlank(es, hs) {
+    const g = this.game, tick = g.tick, tk = this.ai.tokens, X = (this._coX = this._coX || new Map()), st = this.stats;
+    const standing = (o) => o.fsm && !o.fsm.is('enter', 'dead', ...NOPUSH) && o.pos.y < 0.8;
+    for (const h of hs) {
+      const mate = hs.find((o) => o !== h);
+      const mine = es.filter((o) => o.aiTarget === h && o.kind !== 'mount' && standing(o) && Math.abs(o.pos.x - h.pos.x) < 9 && !offFrame(g, o, 0.3));
+      let cr = X.get(h.id);
+      if (cr) {
+        const o = g.world.byId.get(cr.id), dx = o ? o.pos.x - h.pos.x : 0;
+        const inner = mate && Math.sign(mate.pos.x - h.pos.x) === cr.side, open = this.openFlank(h, cr.side, inner ? CO_GAP_MIN : FLANK_MIN);
+        if (open) cr.shut = null; else if (cr.shut == null) cr.shut = tick;
+        let end = null;
+        if (!o || !o.alive || o.removed || o.aiTarget !== h || (o.fsm && o.fsm.is('dead'))) end = 'Lost';
+        else if (Math.sign(dx) === cr.side && Math.abs(dx) > (this.coXArr ?? 0.7)) end = 'Arrive';
+        else if (tick - cr.t > (this.coXT ?? 150)) end = 'FailT';
+        else if (cr.shut != null && tick - cr.shut > 45) end = 'FailS';
+        if (end) { X.delete(h.id); if (o) { o.aiCoX = null; if (end.startsWith('Fail')) o.aiCoNo = tick; if (o.aiCo && end.startsWith('Fail')) o.aiCo = { ...o.aiCo, side: Math.sign(dx) || o.aiCo.side, t: tick }; } st['coX' + end] = (st['coX' + end] || 0) + 1; if (o && o.aiCo) this.coEv(o, 'x' + end[0] + (end[4] || '')); cr = null; }
+        else { if (o.aiCo) o.aiCo.side = cr.side; else o.aiCo = { h: h.id, side: cr.side, t: tick }; }
+      }
+      // plans follow reality: a standing foe belongs to the flank it stands on
+      for (const o of mine) {
+        if (cr && o.id === cr.id) continue;
+        const dx = o.pos.x - h.pos.x;
+        if (Math.abs(dx) < 0.4 || o.aiDeep != null) continue;
+        const sd = Math.sign(dx);
+        if (!o.aiCo || o.aiCo.h !== h.id) o.aiCo = { h: h.id, side: sd, t: tick, late: true };
+        else if (o.aiCo.side !== sd) { o.aiCo = { ...o.aiCo, side: sd, t: tick }; st.coReal = (st.coReal || 0) + 1; }
+      }
+      if (cr) continue;
+      const ents = this.noCoReroute ? [] : es.filter((o) => o.aiCo && o.aiCo.h === h.id && o.fsm && o.fsm.is('enter') && o.enterTarget && o.enterTarget._laned && !o.enterTarget.fixed && o.aiDeep == null);
+      if (mine.length + ents.length < 2) continue;
+      const cov = { 1: 0, '-1': 0 };
+      for (const o of mine) { const dx = o.pos.x - h.pos.x; if (Math.abs(dx) >= 0.4) cov[Math.sign(dx)]++; }
+      for (const o of ents) cov[o.aiCo.side]++;
+      if (cov[1] && cov[-1]) continue;
+      const sd = cov[1] ? -1 : 1, inner = mate && Math.sign(mate.pos.x - h.pos.x) === sd;
+      if (!this.openFlank(h, sd, inner ? CO_GAP_MIN : FLANK_MIN)) continue;
+      // 1. a foe still walking in takes the empty flank (its entry walk goes there)
+      let best = null, bc = Infinity;
+      for (const o of ents) { const c = Math.abs(o.enterTarget.x - h.pos.x) * 0.1; if (c < bc) { bc = c; best = o; } }
+      if (best) { best.aiCo = { ...best.aiCo, side: sd, t: tick }; best.aiCoRb = tick; this.coReroute(best, h, sd); st.coReroute = (st.coReroute || 0) + 1; this.coEv(best, 'rr'); continue; }
+      // 2. a partner's foe standing in the gap on that side (no walk at all)
+      if (inner && !this.noCoSwap) {
+        const hisL = es.filter((o) => o.aiTarget === mate && standing(o) && Math.abs(o.pos.x - mate.pos.x) < 9);
+        for (const o of hisL) {
+          const dx = o.pos.x - h.pos.x;
+          if (Math.sign(dx) !== sd || Math.abs(dx) < 1.2 || Math.abs(dx) > 4.6 || Math.abs(o.pos.z - h.pos.z) > 2.6 || (tk && tk.has(o)) || !o.controllable || (o.fsm && !o.fsm.is('idle', 'walk', 'pause'))) continue;
+          if (o.aiAggroT != null && tick - o.aiAggroT < 90) continue;
+          const rest = hisL.filter((q) => q !== o), rs = new Set(rest.map((q) => Math.sign(q.pos.x - mate.pos.x)));
+          if (rest.length >= 2 && rs.size < 2) continue; // he would be left one-sided
+          const c = Math.abs(dx - sd * 2.3) + Math.abs(o.pos.z - h.pos.z) * 0.3;
+          if (c < bc) { bc = c; best = o; }
+        }
+        if (best) { best.aiTarget = h; best.aiCo = { h: h.id, side: sd, t: tick }; best.aiCoRb = tick; st.coSwap = (st.coSwap || 0) + 1; this.coEv(best, 'sw'); continue; }
+      }
+      // 3. one standing foe goes round (out of his reach, no token on the way)
+      for (const o of mine) {
+        if (!o.controllable || !o.fsm.is('idle', 'walk', 'pause') || (o.brain && o.brain.mode === 'retreat') || (o.aiCoNo != null && tick - o.aiCoNo < (this.coNoT ?? 180))) continue;
+        if (o.aiOverdue && !o.aiHasAtk) continue; // its first swing comes first
+        const adx = Math.abs(o.pos.x - h.pos.x), adz = Math.abs(o.pos.z - h.pos.z), hold = tk && tk.has(o);
+        if (hold && adx < 2.4 && adz < 1.0) continue; // squaring up to strike
+        const c = adx + (adz < 1.2 ? 1.5 : 0) + (adx < 1.5 && adz < 1.2 ? 3 : 0) + (hold ? 2 : 0) + (!this.noCoProd && o.brain && (o.brain.cooldown ?? 0) < 12 ? 1.2 : 0); // C2 r16: a foe ready to swing stays and swings
+        if (c < bc) { bc = c; best = o; }
+      }
+      if (best) {
+        if (tk && tk.has(best)) tk.release(best);
+        best.aiCo = { ...(best.aiCo || { h: h.id }), h: h.id, side: sd, t: tick }; best.aiCoRb = tick; best.aiCoX = tick;
+        X.set(h.id, { id: best.id, side: sd, t: tick, shut: null });
+        st.coXGo = (st.coXGo || 0) + 1; this.coEv(best, 'xg');
+        // C2 r16 ONE SWINGS WHILE ONE CIRCLES: the nearest other foe on the busy side gets its turn now (cooldown cut), so the hero is
+        // pressed from the front while the crosser runs round behind him (SoR4 choreography; director.noCoProd: off)
+        if (!this.noCoProd) {
+          let pr = null, pd = Infinity;
+          for (const o of mine) { if (o === best || !o.brain || !o.controllable || (tk && tk.has(o)) || (o.aiOverdue && !o.aiHasAtk)) continue; const d0 = Math.abs(o.pos.x - h.pos.x) + Math.abs(o.pos.z - h.pos.z) * 0.5; if (d0 < pd) { pd = d0; pr = o; } }
+          if (pr && (pr.brain.cooldown ?? 0) > 3 && this.heat(h) < (this.coProdHeat ?? 0.8)) { pr.brain.cooldown = 3; st.coProd = (st.coProd || 0) + 1; } // not while he is over his damage budget
+        }
+      }
+    }
+  }
+  /** C2 r16: the co-op crosser takes no attack token until it is round (kit wantsAttack). An overdue first-timer / vanguard still may. */
+  coHoldTok(e, t) {
+    if (this.v15Bal || !this._coX || e.aiCoX == null || (e.aiOverdue && !e.aiHasAtk) || e.vanguard) return false;
+    const cr = this._coX.get(t.id);
+    return !!(cr && cr.id === e.id);
+  }
   /** C2 r15 (kit xPref): a planned co-op foe going round its hero takes the depth side (behind / in front of his row) with fewer standing
    *  bodies in its path (r15 trace: a detour walked into a waiting comrade on the back row and the body-space floor froze it in the
    *  hero's column for 1+ s); the choice sticks, and flips once if it makes no depth progress for 0.5 s. Others: their own side. */
@@ -1238,6 +1368,7 @@ export class CrowdDirector {
     if (e.fsm && e.fsm.is('enter') && e.enterTarget && !e.enterTarget._laned) return; // an edge walk-in plans its own slot on its first tick (entryLane)
     const ex = e.fsm && e.fsm.is('enter') && e.enterTarget ? e.enterTarget.x : e.pos.x, sd = Math.sign(ex - t.pos.x) || 1, tick = this.game.tick;
     if (!e.aiCo || e.aiCo.h !== t.id) { const was = e.aiCo; e.aiCo = { h: t.id, side: sd, t: tick, late: true }; e.aiCoOff = null; this.coEv(e, was ? 'hero' : 'new'); return; }
+    if (!this.v15Bal) return; // C2 r16: coFlank sets the plan sides from where the foes stand (and keeps its crosser's)
     if (sd !== e.aiCo.side && Math.abs(ex - t.pos.x) > 1.2 && e.aiDeep == null && !(e.fsm && e.fsm.is('enter'))) {
       if (e.aiCoOff == null) e.aiCoOff = tick;
       else if (tick - e.aiCoOff > 60 && (this.coAdoptAll || (tick - e.aiCoOff > 240 && !this.noCoGive) || !this.openFlank(t, e.aiCo.side) || this.engaged().some((o) => o !== e && o.aiTarget === t && o.fsm && !o.fsm.is('enter', 'dead') && (o.pos.x - t.pos.x) * e.aiCo.side > 0.6))) { /* C2 r15 sticky: it goes back round unless its flank is shut or held */ e.aiCo = { ...e.aiCo, side: sd, t: tick }; e.aiCoOff = null; this.stats.coAdopt = (this.stats.coAdopt || 0) + 1; this.coEv(e, 'adopt'); }
@@ -1486,12 +1617,24 @@ export class CrowdDirector {
         const lo = g.world.byId.get(loId), hi = g.world.byId.get(hiId);
         hiL.sort((a, b) => (dist(a, lo) - dist(a, hi)) - (dist(b, lo) - dist(b, hi)));
         // r5: never hand over a foe that would have to walk through its old hero's screen column to reach the new one.
-        const k = hiL.findIndex((f) => !((hi.pos.x - f.pos.x) * (lo.pos.x - hi.pos.x) > 0 && Math.abs(hi.pos.x - f.pos.x) > 0.3) && !(f.aiAggroT != null && g.tick - f.aiAggroT < 90 && !this.noAggro) && !f.aiFlank);
+        const k = hiL.findIndex((f) => !((hi.pos.x - f.pos.x) * (lo.pos.x - hi.pos.x) > 0 && Math.abs(hi.pos.x - f.pos.x) > 0.3) && !(f.aiAggroT != null && g.tick - f.aiAggroT < 90 && !this.noAggro) && !f.aiFlank && (f.aiCoX == null || this.v15Bal)); // C2 r16: never the co-op crosser
         if (k < 0) break;
-        const mv = hiL.splice(k, 1)[0]; loL.push(mv); mv.aiTarget = lo; this.coKeep(mv, lo, hs);
+        let k2 = k;
+        if (!this.v15Bal && !this.noCoSide) { // C2 r16 side-aware hand-over: keep the giver two-sided, give the taker a new flank
+          const ok = (f) => !((hi.pos.x - f.pos.x) * (lo.pos.x - hi.pos.x) > 0 && Math.abs(hi.pos.x - f.pos.x) > 0.3) && !(f.aiAggroT != null && g.tick - f.aiAggroT < 90 && !this.noAggro) && !f.aiFlank && f.aiCoX == null;
+          const sideOf = (o, h) => Math.sign(o.pos.x - h.pos.x) || 1;
+          let bc = Infinity;
+          hiL.forEach((f, i) => {
+            if (!ok(f)) return;
+            const rest = hiL.filter((q) => q !== f), rs = new Set(rest.map((q) => sideOf(q, hi))), ls = new Set(loL.map((q) => sideOf(q, lo)));
+            const c = (dist(f, lo) - dist(f, hi)) + (rest.length >= 2 && rs.size < 2 ? 3 : 0) + (loL.length && ls.has(sideOf(f, lo)) && ls.size < 2 ? 3 : 0);
+            if (c < bc) { bc = c; k2 = i; }
+          });
+        }
+        const mv = hiL.splice(k2, 1)[0]; loL.push(mv); mv.aiTarget = lo; this.coKeep(mv, lo, hs);
       }
     }
-    if (!this.noCoSide && !this.noCoRebal && hs.length > 1) this.coRebal(es, hs);
+    if (!this.noCoSide && !this.noCoRebal && hs.length > 1) { if (this.v15Bal) this.coRebal(es, hs); else this.coFlank(es, hs); } // C2 r16: coFlank (director.v15Bal = r15 coRebal)
     // Slots: token holders first, then nearest; cost = distance to the slot point + a crossing penalty.
     const tk = this.ai.tokens;
     const rowZs = []; // c1r9: absolute z of every waiter's row assigned so far this pass, across BOTH heroes in co-op
@@ -1872,7 +2015,7 @@ export class CrowdDirector {
     // token holders walking in (still > 2.2 m from their hero) react too, with a short beat (flinch / brace only)
     const busyTk = (e) => tk && tk.has(e) && !(e.target && Math.abs(e.target.pos.x - e.pos.x) > 2.2);
     const list = this.engaged().filter((e) => e !== v && e.controllable && e.fsm && e.fsm.is('idle', 'walk') && e.grounded !== false && e.pos.y < 0.1
-      && !busyTk(e) && !(e.aiOverdue && !e.aiHasAtk) && !(e.aiReactT != null && g.tick - e.aiReactT < 180)
+      && !busyTk(e) && !(e.aiOverdue && !e.aiHasAtk) && !(e.aiReactT != null && g.tick - e.aiReactT < 180) && (e.aiCoX == null || !!this.v15Bal) /* C2 r16: not the co-op crosser mid-run */
       && Math.abs(e.pos.x - v.pos.x) < 6 && Math.abs(e.pos.z - v.pos.z) < 3.2 && !offFrame(g, e, 0.8))
       .sort((a, b) => Math.abs(a.pos.x - v.pos.x) - Math.abs(b.pos.x - v.pos.x));
     let n = 0;
@@ -1903,6 +2046,13 @@ export class CrowdDirector {
   reactPose(e, v, by, order, walking) {
     const g = this.game, free = () => e.alive && !e.removed && e.fsm && e.fsm.is('idle', 'walk', 'pause') && e.hitstop <= 0;
     const guard = (ticks, vx = 0) => { if (!free()) return; e.faceToward(by); e.braced = Math.max(e.braced || 0, ticks + 10); e.pause(ticks, { anim: 'blocked', face: false, vx, duration: ticks / 60 }); };
+    // C2 r16 (board r14: 'understated at the game camera'): every reaction starts with a visible body read from the rig's procedural
+    // layers (anim/RigPost via the Animator API, no new clips, no time added): a recoil lean-back + squash (the hit-flinch spring) and
+    // a head turn to the floored ally (look-at target held for the beat). director.v15React = r15 poses.
+    const an = !this.v15React && e.animator, post = an && an.post;
+    const recoil = (k) => { if (an && an.impulse && free()) an.impulse('hit', k); };
+    const lookAt = (o, s) => { if (post && post.look && o && !o.removed) { post.look.target = o; post.look.refresh = s; } };
+    if (an) { lookAt(v, order === 'rally' ? 0.55 : 0.4); recoil(order === 'flinch' ? 1.7 : order === 'back' ? 1.5 : order === 'brace' ? 1.1 : 0.6); }
     if (walking || (!e.aiHasAtk && !this.reactFirstFull)) { guard(24, order === 'flinch' ? -0.9 : 0); return; } /* C2 r15 A/B: the full two-beat pose on a foe that has not swung yet cost 1P first attacks ~1.5 s (p90 4.3 → 5.7 s): it gets the short guard */
     if (order === 'flinch' || order === 'back') {
       const t1 = order === 'flinch' ? 27 : 33;
@@ -1912,7 +2062,7 @@ export class CrowdDirector {
     else {
       const taunt = e.animator && e.animator.has && e.animator.has('taunt');
       e.faceToward(v); e.pause(18, { anim: 'idle', face: false });
-      g.after(18, () => { if (!free()) return; e.faceToward(by); e.pause(taunt ? 34 : 30, { anim: taunt ? 'taunt' : 'blocked', face: false, duration: taunt ? undefined : 0.5 }); });
+      g.after(18, () => { if (!free()) return; e.faceToward(by); if (an && an.impulse) an.impulse('jump', 0.9); lookAt(by, 0.6); e.pause(taunt ? 34 : 30, { anim: taunt ? 'taunt' : 'blocked', face: false, duration: taunt ? undefined : 0.5 }); }); // C2 r16: the roar puffs up (stretch) facing the hero
     }
   }
 

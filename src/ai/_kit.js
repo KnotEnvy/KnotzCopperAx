@@ -116,6 +116,13 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       c.canStrike = d ? d.canStrike(t, false, e) : true;
       c.flankBusy = !!(d && d.sideBusy && d.sideBusy(e, t, Math.sign(e.pos.x - t.pos.x) || 1)); // gap-closers skip a used flank // offensive specials respect the per-hero strike budget
       const tk = tokens();
+      // C2 r16 NO GANK PILE (board r14: 'Brann floored with a foe standing on top across frames'): while the hero lies / gets up, no foe
+      // stands on him — one within his body's footprint steps back out to ~2.2 m and they take turns when he is up (director.noDownGap: off)
+      if (c.heroBusy && d && !d.noDownGap && adx < 1.9 && adz < 1.1 && e.controllable && e.fsm && e.fsm.is('idle', 'walk')) {
+        const sd0 = Math.sign(e.pos.x - t.pos.x) || (e.facing ? -e.facing : 1), vr0 = viewRange(game, e.pos.z);
+        let bx = t.pos.x + sd0 * 2.2; if (bx < vr0.xMin + 1.0 || bx > vr0.xMax - 1.0) bx = t.pos.x - sd0 * 2.2;
+        mode = 'circle'; e.aiWhy = 'downGap'; e.aiCrossing = false; e.moveTo(bx, e.pos.z, 0.95); e.faceToward(t); if (d.stats) d.stats.downGap = (d.stats.downGap || 0) + 1; return;
+      }
       // r7 vanguard (director.entryLane): the wave's first arrival while nobody is on the hero goes straight in —
       // token now, no queueing / hand-overs / column holds, at a run — so a new wave engages within a beat.
       const van = !!(e.vanguard && tick - e.vanguard < 240 && !(t.fsm && t.fsm.is('dead')) && e.aiTarget === t); // r8: stays a vanguard while the hero is down / getting up (it closes in and swings the moment he can act)
@@ -156,7 +163,8 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       const first = !!(d && e.aiOverdue && !e.aiHasAtk && !d.noFirstDue && !d.noFirstRush);
       if (first) cooldown = 0;
       const wantsAttack = van || ((cooldown <= 0 || (c.punish && cooldown < 30)) && !c.heroBusy && (!hooks.canAttack || hooks.canAttack(c))
-        && !(G && d.frontReady && !prio && !(tk && tk.has(e)) && d.frontReady(e, t))); // r5: front row goes first
+        && !(G && d.frontReady && !prio && !(tk && tk.has(e)) && d.frontReady(e, t)) // r5: front row goes first
+        && !(d && d.coHoldTok && d.coHoldTok(e, t))); // C2 r16: the co-op crosser takes its token once it is round
       // r6 clear path: never commit to a run that walks through another body's screen column (two silhouettes fused
       // for the whole approach). The blocker, if it is a waiting ally of the same hero, goes first instead.
       let pathShut = false;
@@ -168,7 +176,7 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
           if (b.brain && b.aiTarget === t && b.brain.mode === 'circle' && b.controllable && (b.brain.cooldown ?? 0) > 6) b.brain.cooldown = 6;
         } else if (!b) blockWait = 0;
       } else if (!wantsAttack) blockWait = 0;
-      e.aiWhy = !wantsAttack ? (cooldown > 0 ? 'cd' : c.heroBusy ? 'heroBusy' : 'front') : pathShut ? 'pathShut' : ''; // r8 probe: why a foe is not attacking yet
+      e.aiWhy = !wantsAttack ? (cooldown > 0 ? 'cd' : c.heroBusy ? 'heroBusy' : e.aiCoX != null && d && d.coHoldTok && d.coHoldTok(e, t) ? 'coX' : 'front') : pathShut ? 'pathShut' : ''; // r8 probe: why a foe is not attacking yet
       const hasToken = wantsAttack && !pathShut && (tk ? tk.request(e, t) : true);
       if (wantsAttack && !pathShut && !hasToken) e.aiWhy = 'noToken';
       if (!hasToken) atkWalk = 0;
@@ -229,7 +237,7 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         // C2 r3 LEAD (probe preWhy: ~60 % of the time before a first swing was a token holder walking after a hero who kept moving):
         // aim where the hero will be in ~0.3 s while closing in on his own side (director.noLead: off)
         const lead = d && !d.noLead && !crossing && !queued && adx < 4.5 && t.vel ? 0.3 : 0;
-        let ax = t.pos.x + (lead ? t.vel.x * lead : 0) + side * (queued ? Math.min(4.2, lane.queue) : reach * 0.85), az = crossing ? crossZ(game, t.pos.z, xPref(game, e, t), d && !d.v9Cross ? 2.5 : 2.1) : clampZ(game, t.pos.z + lane.dz + (lead && t.vel.z ? t.vel.z * lead : 0));
+        let ax = t.pos.x + (lead ? t.vel.x * lead : 0) + side * (queued ? Math.min(4.2, lane.queue) : c.heroBusy && d && !d.noDownGap ? Math.max(2.1, reach * 0.85) : reach * 0.85), az = crossing ? crossZ(game, t.pos.z, xPref(game, e, t), d && !d.v9Cross ? 2.5 : 2.1) : clampZ(game, t.pos.z + lane.dz + (lead && t.vel.z ? t.vel.z * lead : 0)); // C2 r16: a downed hero → wait 2.1 m out
         if (crossing && d && !d.v9Cross && Math.abs(az - e.pos.z) > 0.6 && Math.abs(e.pos.z - t.pos.z) < 2.0) ax = e.pos.x; // c1r10: round the hero depth first
         const sg = d && d.steer && (crossing || queued || !laneOk || adx > reach + 0.6) ? d.steer(e, ax, az) : { x: ax, z: az };
         // r5: passing through another body's column → run so the overlap is a flicker; a body still reeling in the lane
@@ -264,7 +272,8 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       const slot = d ? d.slotFor(e) : { side: Math.sign(e.pos.x - t.pos.x) || 1, dz: orbit, ring: 1 };
       // Waiting ring stays in the fight; the director hands out distinct x lanes per flank (slot.x, r5).
       // r5: rings are distinct x lanes per slot (cap 4.4 m so the outer lane still differs from the one inside it).
-      const ring = Math.min(5.4, slot.x ?? P.spacing * slot.ring) + 0.08 * Math.sin((tick + e.id * 37) / 50);
+      let ring = Math.min(5.4, slot.x ?? P.spacing * slot.ring) + 0.08 * Math.sin((tick + e.id * 37) / 50);
+      if (e.aiCoX != null && d && !d.v15Bal) ring = Math.max(ring, d.coXRing ?? 2.2); // C2 r16: the crosser's goal is a real flank spot (the packer sometimes put it at the hero's x: it stood behind him for seconds)
       let gx = t.pos.x + slot.side * ring;
       // Never wait off-frame: pull the slot well inside the visible range.
       const vr = viewRange(game, slot.z ?? t.pos.z + slot.dz);
@@ -286,10 +295,11 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       // Waiting foes keep prowling: a slow depth drift so the ring breathes instead of parking.
       // r8: the breathing stays small (±0.5 m) so a waiting foe keeps to its depth row (rows are ~2.3 m apart).
       const drift = (d && d.zDrift != null ? d.zDrift : 0.3) * Math.sin((tick + e.id * 53) / 85);
-      let gz = clampZ(game, crossing ? crossZ(game, t.pos.z, xPref(game, e, t), d && !d.v9Cross ? 2.5 : 2.1) : (slot.z ?? t.pos.z + slot.dz) + orbit * (d && d.zDrift != null ? d.zDrift * 0.6 : 0.2) + drift);
+      const coX = crossing && e.aiCoX != null && d && !d.v15Bal; // C2 r16: the co-op balancer's crosser: a brisk run round, a shorter arc
+      let gz = clampZ(game, crossing ? crossZ(game, t.pos.z, xPref(game, e, t), coX ? d.coXDz ?? 2.0 : d && !d.v9Cross ? 2.5 : 2.1) : (slot.z ?? t.pos.z + slot.dz) + orbit * (d && d.zDrift != null ? d.zDrift * 0.6 : 0.2) + drift);
       // c1r10: going round = depth first (out of the hero's contact box, behind / in front of his fight), then across
       let depthFirst = false;
-      if (crossing && d && !d.v9Cross && Math.abs(gz - e.pos.z) > 0.6 && Math.abs(e.pos.z - t.pos.z) < 2.0) { gx = e.pos.x; depthFirst = true; }
+      if (crossing && d && !d.v9Cross && Math.abs(gz - e.pos.z) > 0.6 && Math.abs(e.pos.z - t.pos.z) < (coX ? 1.6 : 2.0)) { gx = coX && Math.abs(e.pos.x - t.pos.x) > 1.8 ? t.pos.x + Math.sign(e.pos.x - t.pos.x) * 1.6 : e.pos.x; depthFirst = true; } // C2 r16: the crosser closes in diagonally until 1.6 m out
       if (d && d.steer && !depthFirst) { const sg = d.steer(e, gx, gz, !crossing); gx = inX(sg.x); gz = clampZ(game, sg.z); }
       // r5: while passing through another body's screen column, walk briskly so the overlap is a flicker, not a pose.
       const inLane = d && d.laneFree && !d.laneFree(e, e.pos.x, e.pos.z);
@@ -326,7 +336,7 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       // C2 r1: slid aside by the body-space floor a moment ago → don't walk straight back into that neighbour
       if (e.aiPush && tick - e.aiPush.t < 4 && Math.sign(gx - e.pos.x) === -e.aiPush.dir && Math.abs(gx - e.pos.x) < 1.6) gx = e.pos.x;
       const tail = G && !crossing && d.columnAhead && d.columnAhead(e, gx); // r5b: in step behind an ally → drop back
-      if (Math.hypot(gx - e.pos.x, gz - e.pos.z) > (esc ? 0.04 : 0.25)) e.moveTo(gx, gz, crossing && (slot.flank || slot.co) ? 1.5 : outF ? (d && d.outSpeed) || 1.35 : esc ? 1.3 : tail && !free ? 0.45 : adx > P.spacing * 2.6 ? 1.35 : inLane ? 1.3 : !(d && (d.v8Kit || d.v8Walk || d.noRowRush)) && Math.abs(gz - e.pos.z) > 0.6 ? 1.0 : 0.72); // c1r9: off its row → a brisker walk back onto it
+      if (Math.hypot(gx - e.pos.x, gz - e.pos.z) > (esc ? 0.04 : 0.25)) e.moveTo(gx, gz, coX ? d.coXSpeed ?? (t.vel && Math.sign(t.vel.x) === slot.side && Math.abs(t.vel.x) > 1.0 ? 2.05 : 1.75) : crossing && (slot.flank || slot.co) ? 1.5 : outF ? (d && d.outSpeed) || 1.35 : esc ? 1.3 : tail && !free ? 0.45 : adx > P.spacing * 2.6 ? 1.35 : inLane ? 1.3 : !(d && (d.v8Kit || d.v8Walk || d.noRowRush)) && Math.abs(gz - e.pos.z) > 0.6 ? 1.0 : 0.72); // c1r9: off its row → a brisker walk back onto it
       else {
         e.stopMoving();
         if (tauntCool <= 0 && e.moves && rng.chance(P.taunt)) { tauntCool = rng.int(240, 480); e.pause(40, { anim: 'taunt' }); game.bus.emit('ai:taunt', { actor: e }); return; }

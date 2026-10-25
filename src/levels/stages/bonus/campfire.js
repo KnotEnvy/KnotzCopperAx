@@ -15,12 +15,14 @@ export function buildCampfire({ group, quality = {}, at }) {
   // Shared authored atlas: one broad hot bed and overlapping asymmetric combustion layers.
   const pool = new FirePool({ capacity: 16, fade: kFade, name: 'camp_authored_fire' });
   pool.clear();
-  // r12: procedural combustion (no painted teardrops): a tall core mass, two shoulders and two
-  // dimmer back licks, every one with its own seed; roots sit low and ragged so coals show between.
-  const L = [[0,-.06,3.05,1.30,.0,.97],[-.40,.06,2.20,1.00,.33,.95],[.42,.12,2.00,.95,.67,.95],[-.18,-.30,2.65,1.10,.21,.92],[.24,-.28,2.45,1.05,.83,.92]];
+  // r13: seven narrower seeded tongues (back row first: one draw, emission order = blend order) merge
+  // into one connected mass whose detail stays fine at the game camera; a deeper tint keeps the
+  // camp grade/bloom from washing them to pastel. Roots sit on top of the raised coal heap.
+  const L = [[-.14,-.30,2.45,.80,.21,.90],[.20,-.28,2.30,.78,.83,.90],[0,-.04,2.85,.95,.0,.96],[-.30,.08,2.05,.72,.33,.95],
+    [.32,.10,2.20,.75,.67,.95],[-.47,-.04,1.45,.60,.12,.92],[.48,-.02,1.55,.58,.52,.92]];
   for (const [x, z, h, w, phase, a] of L) {
-    pool.emit({ clip: 'blaze', pos: [x,h*.5+.06,z], size: [w,h], life: 1,
-      loop: true, phase, seed: (phase*3.7+.13)%1, mirror: phase>.5?-1:1, core: .45, alpha: a, radiance: 1.12, soft: .10 });
+    pool.emit({ clip: 'blaze', pos: [x,h*.5+.16,z], size: [w,h], life: 1, tint: '#ffb48c',
+      loop: true, phase, seed: (phase*3.7+.13)%1, mirror: phase>.5?-1:1, core: .40, alpha: a, radiance: .95, soft: .10 });
   }
   pool.emit({ clip: 'smoke', pos: [0,2.65,-.12], size: [2.1,3.0], life: 2.3,
     loop: true, core: 0, alpha: .68, spin: -.13 });
@@ -51,7 +53,7 @@ export function buildCampfire({ group, quality = {}, at }) {
   for (let i = 0; i < 46; i++) {
     const a = Rn() * Math.PI * 2, r = Math.sqrt(Rn()) * 0.5, x = Math.cos(a) * r, z = Math.sin(a) * r * 0.92, rr = 0.04 + Rn() * 0.065, hot = 1 - r / 0.55;
     const seed = i * 3.1;
-    CB.blob([x, 0.05 + rr * 0.35 + (1 - r / 0.5) * 0.24, z],   // r12: a raised coal heap shows above the ring stones
+    CB.blob([x, 0.07 + rr * 0.35 + Math.max(0, 1 - r / 0.5) * 0.36, z],   // r13: a higher coal heap shows above the front ring stones
       rr * (1 + Rn() * 0.4), rr * 0.7, rr * (1 + Rn() * 0.3), (u, v, pp) => {
       const crack = vnoise(pp[0] * 38 + seed, pp[1] * 38, pp[2] * 38);
       const glow = Math.max(0, Math.min(1, (crack - 0.50) * 4.6)) * (0.45 + 0.9 * hot) * (v > 0.2 ? 1 : 0.35);
@@ -75,7 +77,7 @@ export function buildCampfire({ group, quality = {}, at }) {
       const surge = .92 + .12*Math.sin(now*6.7) + .06*Math.sin(now*13.1);
       for (let i=0;i<L.length;i++) {
         const o=pool.items[i], height=L[i][2]*(surge+.10*Math.sin(now*8+i*2));
-        o.size[1]=height; o.pos[1]=height*.5+.06;
+        o.size[1]=height; o.pos[1]=height*.5+.16;
         o.pos[0]=L[i][0]+.07*Math.sin(now*5+i*2);
       }
       const plume=pool.items[L.length];

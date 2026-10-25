@@ -1,0 +1,25 @@
+You are a QA runner (Claude Haiku 5.5) building a critic-board EVIDENCE PACK on KnotzCopperAx. Read
+/home/knotz2/code/KnotzCopperAx/docs/notes/_board-C2.md section 1 + "Pack lessons" and docs/notes/_wave-C2.md (resource rules, UPDATED 2026-10-24: memory gate, at most 2 captures of your own at a time, close everything you start) (resource
+rules) first, and follow them exactly. You never edit src/, blender/, public/, docs/ (except nothing) or progress/items.
+Use N=/home/knotz2/.local/share/fnm/aliases/default/bin/node for every node command; dev server http://127.0.0.1:5190 only.
+Run captures in the FOREGROUND and keep working until pack.json exists. Kill only processes you start.
+
+Item: shared-fire-library   Round: 13   Pack dir: progress/qa/board-c2/shared-fire-library-r13/
+What changed this round (from the builder; context only — capture fresh, never reuse builder images):
+Shared authored fire atlas + FirePool (src/vfx/fireLib.js). Round 12's board said the procedural flames still read as smooth outlined banded ribbons ("vector stickers", "rubbery cutouts"), roof fire near-static, upright flames on a falling body, a white ignition blob, campfire coals hidden. Round 13 (Claude Opus, rendering pass): one continuous temperature ramp (no outline band, no stepped fills), noise-eroded ragged licks, transparent perforation holes rising through each flame, granular streak cores, tips that tear off and fade; per-flame grow/drop motion (+29 % roof motion); body flames lean along the chest-hips line and compress as the body falls; a shaped orange ignition burst; roof: five narrower hole blazes + local glow patches on the thatch; camp: seven deeper-orange tongues over a raised coal heap visible above the stones. Scenarios per docs/notes/shared-fire-library.md "## Wave C2 r13". Include a STAGE-mode fire hit strip + 2x at +0/+99 ms, the fireball impact strip (the falling body), campfire still + clip + 2x, the stage-1 roof still (HUD hidden) AND a >= 40-frame roof clip, and a 2x roof crop (edges).
+Builder's notes: docs/notes/shared-fire-library.md (latest "Wave C2" section) — use them for exact URLs/scenarios/timings.
+
+Captures to take (fresh, real game, 1600x900; read every report.json: gpu must be the RTX 5070; list page/console errors):
+  1. Thieves' Night camp (1P): a game-camera still of the campfire after the intro (--warm 8000) and a --frames 60 --step 33
+     --sheet --mp4 clip of the fire loop; a 2x crop of the flames.
+  2. A magic-fire hit in stage 1 from contact in 33 ms steps to ~500 ms (--frames 16 --step 33 --sheet) + a 2x crop.
+  3. The mount fireball impact from contact (builder's vfx_r9_fireball scenario) as a sheet.
+  4. Stage-1 roof fires at the game camera (builder's vfx_r10_roof scenario) + a 2x crop of one burning roof hole.
+  5. The atlas image public/assets/vfx/fire-hit-atlas.png is NOT evidence — judge in-game only.
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a crop, not inside a contact sheet in images[]. Take it from a SEPARATE capture/frame, and before writing pack.json compare it (md5 of the cropped region) against every image in images[]; report the check in notes. Keep the blind source capture OUTSIDE the pack directory (progress/tmp/blindsrc-shared-fire-library-r13/), and never name or describe the blind source frame anywhere in pack.json — critics read pack.json.
+Captures wait while any Blender GPU job runs ("paused: …") — expected; keep waiting. Contact sheets from --scenario captures show only frames 0-11: for clips, build sheets from evenly spaced MP4 frames.
+Then: clipcheck every clip; 2x nearest close-up crops of the regions named; a blind pair
+($N tools/blindpair.mjs --ours <a game-camera frame NOT used elsewhere in the pack, HUD cropped out> --ref refs/modern/absolum_campfire-select.jpg --ref refs/modern/smite2_3d-hero-lightning-magic.jpg
+--out progress/qa/board-c2/shared-fire-library-r13/blind) — do NOT open, read, require or load key.json in any way; pack.json per _board-C2.md (≤ 8 images, most
+important first, include blind/blind.png; `what` = what the capture IS, never a judgement).
+End with ONE fenced json block: {"item":"shared-fire-library","round":13,"pack":"<path to pack.json>","images":N,"clips":N,"errors":[".."],"notes":".."}

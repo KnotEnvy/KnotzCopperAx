@@ -3,12 +3,13 @@
   "title": "Shared authored fire library",
   "wave": "C2",
   "status": "critic",
-  "iter": 12,
+  "iter": 13,
   "score": 6.75,
   "verdict": "FAIL",
   "gap": "procedural flames still smooth outlined banded ribbons (sticker look): need eroded/perforated/granular/split tips; static roof; upright flames on falling body; white ignition blob; coals hidden",
-  "note": "Opus 5.5: procedural shader flames in the same FirePool program; body fire on 4-6 bones + ignition; roof interior blazes/satellites/glow; camp procedural tongues + coals. S1 combat +1.1%, others within noise, 0 new programs",
+  "note": "Opus r13: procedural fire rendering pass — no outline/bands, eroded licks, holes, granular cores, split tips; body fire along falling body; local roof light; camp coals raised; perf flat/better",
   "shots": [
+    "progress/shots/shared-fire-library/r13/r12-vs-r13-roof-2x.png",
     "progress/shots/shared-fire-library/r12/roof/roof-game.png",
     "progress/shots/shared-fire-library/r12/r11-vs-r12-hit.png",
     "progress/shots/shared-fire-library/r12/campfire-flames-2x.png",
@@ -155,5 +156,5 @@
     }
   ],
   "created": "2026-10-23T03:32:36.466Z",
-  "updated": "2026-10-25T15:20:31.743Z"
+  "updated": "2026-10-25T16:00:00.297Z"
 }

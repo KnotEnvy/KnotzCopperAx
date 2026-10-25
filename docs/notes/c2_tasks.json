@@ -1388,7 +1388,7 @@
       "c2-r16d-fire": {
         "who": "Opus high — r13_fire.txt",
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16d-fire",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-commit-r16h": {
         "commit": "f57da9a",
@@ -1413,7 +1413,7 @@
         "status": "DONE"
       },
       "c2-pack-enemies-ai-r15": {
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-board-hitfx-r17-astra": {
         "status": "DONE"
@@ -1423,6 +1423,40 @@
       },
       "c2-board-hitfx-r17-muse": {
         "status": "DONE"
+      },
+      "c2-commit-r16j": {
+        "commit": "c6824c1",
+        "status": "DONE"
+      },
+      "c2-pack-shared-fire-library-r13": {
+        "status": "DONE"
+      },
+      "c2-board-ai-r15-astra": {
+        "status": "DONE"
+      },
+      "c2-board-ai-r15-sol": {
+        "status": "DONE"
+      },
+      "c2-board-ai-r15-muse": {
+        "status": "DONE"
+      },
+      "c2-r16b-ai": {
+        "who": "GPT-6.1 Sol high (swap from Opus) — r6_ai.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16b-ai",
+        "status": "RUNNING",
+        "port": 5193
+      },
+      "c2-board-firelib-r13-astra": {
+        "status": "RUNNING",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-firelib-r13-astra"
+      },
+      "c2-board-firelib-r13-sol": {
+        "status": "RUNNING",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-firelib-r13-sol"
+      },
+      "c2-board-firelib-r13-muse": {
+        "status": "RUNNING",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-firelib-r13-muse"
       }
     },
     "results": {
@@ -1545,7 +1579,8 @@
             "muse": 6.67
           }
         }
-      ]
+      ],
+      "enemies-ai-r15": "6.5 FAIL (astra 6.42 / sol 6.5 / muse 6.5) — Opus plateau, swap to Sol"
     },
     "next_briefs": {
       "shared-fire-library": "docs/notes/c2-briefs/r13_fire.txt (Opus continues — shading pass on procedural flames)",

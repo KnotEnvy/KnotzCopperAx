@@ -1,0 +1,21 @@
+{
+  "item": "shared-fire-library",
+  "round": 13,
+  "images": [
+    {"path": "progress/qa/board-c2/shared-fire-library-r13/blind/blind.png", "what": "Blind side-by-side, three tiles A/B/C in random order, labels are neutral letters only: one tile is a Thieves' Night campfire game-camera frame (1600x900, HUD hidden), two are reference images from refs/modern (Absolum campfire character select; SMITE 2 hero lightning magic)."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r13/stage/stage-fire-strip-16.png", "what": "Stage 1 (mode=stage&stage=1&p1=brann&drs=0, warm 8000, HUD visible), magic-fire hit applied through CombatSystem to the nearest live stage-1 enemy; 16 frames at +0 to +495 ms, 33 ms steps, crop 230x240 at x20 y340 following the struck enemy."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r13/stage/stage-fire-2x-0-99ms.png", "what": "Same stage-1 hit, same crop box, 2x nearest-neighbour: left +0 ms, right +99 ms."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r13/fireball/fireball-impact-sheet-19.png", "what": "Mounted fireball contact in the cinderwyrm ride showcase (mode=showcase&what=mount&id=cinderwyrm&scene=ride&drs=0), 19 frames from the contact tick, 33 ms steps, +0 to +594 ms, crop 300x450 at x1000 y300 on the struck foe, numbered by time."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r13/camp/camp-game.png", "what": "Thieves' Night camp, 1P (mode=stage&stage=bonus&p1=gorrim&bot=1&camp=2&drs=0), game camera, warm 8000 ms, HUD hidden, 1600x900, campfire at centre."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r13/camp/camp-flames-2x.png", "what": "Campfire flames crop from the camp still (x690 y270, 220x260), 2x nearest-neighbour."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r13/roof/roof-game.png", "what": "Stage 1 game camera (mode=stage&stage=1&p1=brann&drs=0), warm 8000 ms, HUD hidden, 1600x900; burning hut roof in the centre-right."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r13/roof/roof-hole-2x.png", "what": "Burning roof hole crop from the stage-1 roof still (x830 y80, 200x180), 2x nearest-neighbour."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/shared-fire-library-r13/camp/camp-clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/shared-fire-library-r13/roof/roof-clip.mp4", "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0"}
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json"
+}

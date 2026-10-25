@@ -26,11 +26,26 @@ attribute vec4 iTint; // linear tint, opacity
 attribute vec4 iLife; // erosion, HDR hot core, ground fade, floor y
 attribute vec4 iSurface; // world surface normal, enabled for roof-conformed fuel patches
 attribute vec4 iExtra; // additive, rooted base, radiance ceiling, mirror sign + silhouette skew
-varying vec4 vExtra;
+uniform float uTime;
+varying vec4 vExtra; varying vec3 vProc;
 varying vec2 vUv; varying vec4 vFrame; varying vec4 vTint; varying vec4 vLife;
 varying float vY; varying float vDepth;
+float vHash(vec2 p) { vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float vNoise(float a,float b) {
+  vec2 p=vec2(a,b),i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(vHash(i),vHash(i+vec2(1.,0.)),f.x),mix(vHash(i+vec2(0.,1.)),vHash(i+vec2(1.,1.)),f.x),f.y);
+}
 void main() {
   vUv=vec2(iExtra.w<0. ? 1.-uv.x : uv.x,uv.y); vFrame=iFrame; vTint=iTint; vLife=iLife; vExtra=iExtra;
+  // r13 per-instance motion, constant across the card (computed per vertex, not per pixel): slow
+  // lateral sway, tongue-split phase, and a licking height pulse so flames grow and drop back
+  // instead of holding one stretched ribbon.
+  vProc=vec3(0.,0.,1.);
+  if(iFrame.w>7.5) {
+    float seed=fract(iFrame.w+.001), s=seed*71.3, t=uTime*(1.05+.5*fract(seed*7.31))+seed*23.;
+    vProc=vec3(vNoise(s+9.,t*.55)-.5,(vNoise(s*2.,t*.8)-.5)*2.8,
+      .70+.24*vNoise(s*1.7,t*1.7)+.10*vNoise(s+4.,t*4.6));
+  }
   vec4 p=modelViewMatrix*vec4(iPosition.xyz,1.);
   float c=cos(iPosition.w),s=sin(iPosition.w);
   vec2 q=position.xy*iFrame.xy;
@@ -66,7 +81,7 @@ uniform sampler2D uAtlas; uniform sampler2D uDepth;
 uniform vec4 uDepthInfo; // enabled, camera near, far, softness metres
 uniform vec2 uViewport;
 uniform float uFade; uniform float uTime;
-varying vec4 vExtra;
+varying vec4 vExtra; varying vec3 vProc;
 varying vec2 vUv; varying vec4 vFrame; varying vec4 vTint; varying vec4 vLife;
 varying float vY; varying float vDepth;
 float pHash(vec2 p) { vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
@@ -75,74 +90,93 @@ float pNoise(vec2 p) {
   return mix(mix(pHash(i),pHash(i+vec2(1.,0.)),f.x),mix(pHash(i+vec2(0.,1.)),pHash(i+vec2(1.,1.)),f.x),f.y);
 }
 float band(float v,float edge,float aa) { return smoothstep(edge-aa,edge+aa,v); }
-// Procedural combustion: an envelope eroded by upward-scrolling, domain-warped noise. The
-// temperature field is cut into painted bands (dark red tips -> orange -> yellow -> ivory
-// streaks), holes open between tongues and thin tips tear off as the noise rises.
+// Procedural combustion (r13 rendering): an envelope eroded by rising, domain-warped multi-octave
+// noise. The edge is a soft noise threshold (licking sub-tongues, no outline band), the fill is
+// ONE continuous temperature ramp (no posterized steps), transparency holes open and rise through
+// the body, hot cores are small discontinuous streaks, and tips tear into separate fragments.
 // style 0 blaze (tongue cluster), 1 burn (body sheet), 2 ignite (contact burst), 3 glow.
 float pHot;
+vec3 fireRamp(float T) {
+  // Linear, kept below 1 so AgX keeps it saturated: dark red -> red -> orange -> yellow.
+  vec3 c=mix(vec3(.24,.008,.001),vec3(.72,.055,.002),smoothstep(0.,.38,T));
+  c=mix(c,vec3(.95,.25,.006),smoothstep(.30,.70,T));
+  return mix(c,vec3(1.,.50,.05),smoothstep(.66,.98,T));
+}
 vec4 procFire(vec2 uv,float seed,float style,float burn,float px) {
-  float s=seed*71.3, t=uTime*(.8+.45*fract(seed*7.31))+seed*23.;
+  float s=seed*71.3, t=uTime*(1.05+.5*fract(seed*7.31))+seed*23.;
   float x=uv.x*2.-1., y=uv.y;
   pHot=0.;
-  if(style>2.5) { // soft radiance pool, additive, used on thatch/stones
-    float r=length(vec2(x,y*2.-1.));
-    float g=(1.-smoothstep(.0,1.,r))*(.78+.22*pNoise(vec2(s,t*2.3)));
+  if(style>2.5) { // radiance on thatch/stones: broken warm patches, additive
+    vec2 p=vec2(x,y*2.-1.); float r=length(p);
+    float n=pNoise(vec2(x*3.1+s,y*4.3-t*.7));
+    float g=(1.-smoothstep(.0,1.,r+(n-.5)*.55))*(.55+.45*n);
     g*=g;
     return vec4(vec3(1.,.16,.012)*g,g);
   }
-  if(style>1.5) { // ragged ignition burst (+0 ms contact frame)
+  if(style>1.5) { // ignition burst (+0 ms contact): ragged spikes, granular heat, NOT a white disc
     vec2 p=vec2(x,y*2.-1.); float r=length(p), a=atan(p.y,p.x);
     float spikes=pNoise(vec2(a*2.6+s,s))*.6+pNoise(vec2(a*6.1-s,s*.5))*.4;
-    float F=1.-r/(.42+.62*spikes*spikes)-burn*1.3;
-    F-=.25*pNoise(p*5.+s);
-    float aa=px*1.5;
-    vec3 c=mix(vec3(.58,.013,.002),vec3(1.,.115,.004),band(F,.14,aa));
-    c=mix(c,vec3(1.,.55,.05),band(F,.30,aa));
-    pHot=band(F,.46,aa);
-    c=mix(c,vec3(1.,.96,.82),pHot);
-    return vec4(c,band(F,0.,aa));
+    float n=pNoise(p*4.+s), f=pNoise(p*10.5-s+vec2(0.,t*2.));
+    float F=1.-r/(.42+.62*spikes*spikes)-burn*1.3-.30*n-.16*f;
+    float T=clamp(.30+F*1.55+(f-.5)*.30,0.,1.);
+    vec3 c=fireRamp(T);
+    pHot=smoothstep(.62,.82,f*.6+n*.4)*smoothstep(.25,.55,F);
+    c=mix(c,vec3(1.,.86,.50),pHot);
+    return vec4(c,smoothstep(0.,max(px*1.5,.10),F));
   }
   bool sheet=style>.5;
+  // Height pulse (vertex): the flame licks up and drops back inside its card.
+  y/=vProc.z;
+  if(y>1.) return vec4(0.);
   // Large slow lick plus faster domain warp; lateral motion grows with height (S-curves).
   float lean=(fract(seed*3.17)-.5)*.5;
-  float bend=(pNoise(vec2(s,y*1.1-t*.8))-.5)*1.5*y*y+(pNoise(vec2(s+9.,t*.4))-.5)*.45*y+lean*y*y;
-  float w1=pNoise(vec2(x*2.1+s,y*2.8-t*2.6));
-  float xw=x+bend+(w1-.5)*.55*(.15+y);
+  float bend=(pNoise(vec2(s,y*1.3-t*1.1))-.5)*1.6*y*y+vProc.x*.5*y+lean*y*y;
+  float w1=pNoise(vec2(x*2.3+s,y*3.0-t*3.2));
+  float xw=x+bend+(w1-.5)*.6*(.15+y);
   float base=sheet ? mix(.52,.88,smoothstep(0.,.22,y)) : mix(.48,.86,smoothstep(0.,.26,y));
   float halfW=base*pow(max(0.,1.-y),sheet ? .55 : .8);
   float across=clamp(1.-(xw*xw)/(halfW*halfW+.0001),0.,1.);
   // Outside the warped envelope nothing can burn: skip the remaining noise work.
   if(across<=0.) return vec4(0.);
   float env=sqrt(across)*(1.-y*y*.4);
-  // Separate tongues in the upper body; their count/phase differ per seed.
-  float count=sheet ? 3.0+fract(seed*5.7)*1.4 : 1.4+fract(seed*3.9)*1.3;
-  float split=.5+.5*cos((xw*count+fract(seed*13.)*2.)*3.14159+(pNoise(vec2(s*2.,t*.55))-.5)*2.6);
-  env*=mix(1.,.25+.75*split,smoothstep(.08,.55,y));
-  // Ragged roots: the base breaks into separate licks, no flat bulb or card edge.
-  float rootN=pNoise(vec2(x*4.5+s,t*1.3));
-  env*=smoothstep(0.,.08+.20*rootN,y);
-  float e=pNoise(vec2(xw*3.2+s*3.,y*2.6-t*3.1))*.6+pNoise(vec2(xw*7.6-s,y*6.4-t*5.2))*.4;
-  // Root licks: the rising erosion noise also splits the base into separate roots.
+  // Separate tongues in the upper body; more and narrower on body sheets.
+  float count=sheet ? 3.6+fract(seed*5.7)*1.8 : 1.5+fract(seed*3.9)*1.4;
+  float split=.5+.5*cos((xw*count+fract(seed*13.)*2.)*3.14159+vProc.y);
+  env*=mix(1.,.18+.82*split,smoothstep(.06,.48,y));
+  // Rising erosion, three octaves: the finest one licks the edge into sub-tongues.
+  float n1=pNoise(vec2(xw*3.2+s*3.,y*2.6-t*3.4));
+  // Fine octaves are stretched vertically: they bite pointed, upward licks into the edge, not round notches.
+  // Their density follows the card's world height, so big roof/camp tongues keep small-scale breakup.
+  float k=clamp(vFrame.y*.62,1.,1.9);
+  float n2=pNoise(vec2(xw*8.0*k-s,y*4.2*k-t*5.0));
+  float n3=pNoise(vec2(xw*15.*k+s*.5,y*6.0*k-t*7.4));
+  float e=n1*.52+n2*.31+n3*.17;
+  // Ragged roots fade in ALPHA (hot, translucent base), not by darkening the paint.
+  float rootA=smoothstep(0.,.04+.20*n2,y);
   env*=mix(.45+.55*smoothstep(.70,.30,e),1.,smoothstep(.06,.30,y));
   // Burn-away dies back toward the roots: tips go first, ragged by the same noise.
-  float F=env*.84-e*(.26+.62*y)-burn*(.40+.80*e+1.8*y);
-  // Interior dark gaps: slits that open and rise through the mid body.
-  float gap=pNoise(vec2(xw*4.6+s*.7,y*1.9-t*2.4));
-  F-=.46*smoothstep(.50,.72,gap)*smoothstep(.08,.34,y);
-  float aa=px;
-  // Heat is a separate streaky field: yellow licks and small ivory shards, asymmetric, never
-  // one round bulb. Hottest band sits low inside the fuel/contact zone and cools to red tips.
-  float streak=pNoise(vec2(xw*5.6+s,y*1.8-t*2.6));
-  float H=F*.95+(streak-.5)*.46-y*.12;
-  float ha=px;
-  // Linear ramp, kept below 1 so AgX keeps it saturated (sRGB ~ #610a02 tips, #b42705 red, #e76312 orange, #faa51c yellow; ivory core gets HDR).
-  vec3 c=vec3(.12,.004,.001);
-  c=mix(c,vec3(.46,.020,.002),band(F,.05,aa));
-  c=mix(c,vec3(.80,.125,.004),band(H,.17,ha));
-  c=mix(c,vec3(.95,.38,.012),band(H,.28,ha));
-  pHot=band(H,.47,ha)*smoothstep(.42,.62,streak);
-  c=mix(c,vec3(1.,.87,.51),pHot);
-  float alpha=band(F,0.,aa)*mix(.80,1.,band(F,.05,aa));
+  float F=env*.86-e*(.24+.66*y)-burn*(.40+.80*e+1.8*y);
+  // Upper body tears apart: the fine octaves dominate, so tips split and detach as they rise.
+  F+=((n2-.5)*.56+(n3-.5)*.30)*smoothstep(.34,1.,y)+(n3-.5)*.12-.11*y*y;
+  // Perforation: transparent holes open and rise through the mid body (alpha, not dark paint).
+  float gap=pNoise(vec2(xw*7.0*k+s*.7,y*3.4*k-t*3.6))+(n3-.5)*.30;
+  float holeZone=smoothstep(.05,.28,y);
+  float hole=smoothstep(.64,.64+max(px*.5,.01),gap)*holeZone;
+  // Temperature: continuous; streaky heat field, hottest low in the fuel zone, cooling to the tips.
+  float streak=pNoise(vec2(xw*11.*k+s,y*1.8*k-t*3.1));
+  float H=F*1.05+(streak-.5)*.42+(n3-.5)*.14-y*.16;
+  // Hole rims cool to red (as in the reference), so a hole never reads as faded yellow smudge.
+  // The edge is never hotter than orange: no faded-yellow fringe over dark backgrounds.
+  float T=clamp(min(.24+H*1.65,.36+F*3.2)-smoothstep(.55,.65,gap)*holeZone*.30,0.,1.);
+  vec3 c=fireRamp(T);
+  // Granular hot cores: small discontinuous streaks, never one rounded root.
+  pHot=smoothstep(.64,.80,streak*.6+n3*.4)*smoothstep(.22,.48,H)*smoothstep(.06,.16,F)*(1.-smoothstep(.25,.70,y));
+  pHot*=1.-smoothstep(.54,.62,gap)*holeZone;
+  c=mix(c,vec3(1.,.86,.50),pHot);
+  // Soft noise-shaped edge (no outline), translucent cool body, dense hot regions, holes punched.
+  float alpha=smoothstep(0.,max(px*.7,.012),F)*mix(.86,.98,smoothstep(.08,.45,H));
+  // Tips fade as they tear off: torn fragments thin out instead of staying solid to the point.
+  alpha*=(1.-hole)*rootA*(1.-(sheet ? .80 : .55)*smoothstep(sheet ? .42 : .55,1.,y));
   return vec4(c,alpha);
 }
 float eyeDepth(float z) { return uDepthInfo.y*uDepthInfo.z/(uDepthInfo.z-z*(uDepthInfo.z-uDepthInfo.y)); }
@@ -248,7 +282,7 @@ export class FirePool {
   /** Roof fuel lies on the supplied surface normal; tongues rise through its charred edge.
    * Uses the same instanced material as hits/camp, with no extra draw or program. */
   emitRoofEdge({ pos = [0,0,0], normal = [0,1,0], height = 1.4, width = height*.6, phase = 0, life = .9,
-    tint = '#ffffff', alpha = .93, fuel = true } = {}) {
+    tint = '#ffc8a4', alpha = .93, fuel = true } = {}) {
     const bed=fuel ? this.emit({clip:'flame',loop:true,emberBed:true,spread:false,
       pos:pos.map((v,i)=>v+normal[i]*.025),surface:normal,size:[width*1.9,Math.max(.70,width*1.5)],
       life,phase,alpha:.9,core:0}) : null;
@@ -279,18 +313,29 @@ export class FirePool {
     }
     if(!chest) chest={at:new THREE.Vector3(...pos),follow:null};
     const follow=chest.follow, k=scale;
+    // r13: the body's chest-hips axis (one read per frame, shared by every body flame). Flames lean
+    // with it and compress along it as the body falls, so a knocked-down victim burns ALONG the body.
+    const chestNode=root?.getObjectByName('chest'), hipsNode=root?.getObjectByName('hips');
+    let tiltAt=-1, tiltVal=0;
+    const va=new THREE.Vector3(), vb=new THREE.Vector3();
+    const tilt=chestNode && hipsNode ? ()=>{
+      if(tiltAt!==this.time) { tiltAt=this.time; chestNode.getWorldPosition(va); hipsNode.getWorldPosition(vb); tiltVal=Math.atan2(va.x-vb.x,va.y-vb.y); }
+      return tiltVal;
+    } : null;
     const seed=(this._seed=(this._seed||0)+1)*.618034;
     const s=i=>((seed+i*.381966)%1);
     const parts=[];
     // Ignition: one bright ragged burst on the contact point, gone by ~100 ms.
-    this.emit({clip:'ignite',pos:[pos[0],pos[1],pos[2]+.10],size:[1.0*k,1.0*k],life:.10,follow,seed:s(0),
-      core:1.2,radiance:1.6,erosion:.6,fadeStart:.4,grow:.45});
+    // r13: hot but shaped (granular core, capped HDR), not a white mass over the torso.
+    this.emit({clip:'ignite',pos:[pos[0],pos[1],pos[2]+.10],size:[.92*k,.92*k],life:.10,follow,seed:s(0),
+      core:.55,radiance:1.3,erosion:.6,fadeStart:.4,grow:.40});
     // Torso: a sheet on the chest front and a taller one behind the body whose tongues show
     // at the silhouette (depth from the bone, not the contact point which sits in front).
     const c=chest.at;
-    const burn=(clip,o)=>parts.push(this.emit({clip,fallShrink:true,core:.8,radiance:1.25,erosion:.34,fadeStart:.80,growY:.12,...o}));
-    burn('burn',{pos:[c.x,c.y+.24*k,c.z+.30],size:[.60*k,.90*k],life:.56,follow,seed:s(1),mirror:dir,core:1.0});
-    burn('burn',{pos:[c.x-dir*.06*k,c.y+.38*k,c.z-.22],size:[.84*k,1.24*k],life:.60,delay:.02,follow,seed:s(2),mirror:-dir,core:.5});
+    const burn=(clip,o)=>{const it=this.emit({clip,fallShrink:true,core:.8,radiance:1.25,erosion:.34,fadeStart:.80,growY:.12,tint:'#ffc4a0',...o}); if(it) it.tilt=tilt; parts.push(it);};
+    burn('burn',{pos:[c.x,c.y+.22*k,c.z+.30],size:[.64*k,.84*k],life:.56,follow,seed:s(1),mirror:dir,core:.9});
+    // r13: the back sheet is shorter and wider (more, smaller tongues), no single dominant ribbon.
+    burn('burn',{pos:[c.x-dir*.06*k,c.y+.24*k,c.z-.22],size:[.92*k,.92*k],life:.60,delay:.02,follow,seed:s(2),mirror:-dir,core:.5});
     const hips=tracker('hips');
     const h=hips ? hips.at : new THREE.Vector3(c.x,c.y-.12*k,c.z);
     for(const [dx,w,hh,dl] of [[-.11,.30,.50,.035],[.12,.26,.42,.05]])
@@ -334,16 +379,25 @@ export class FirePool {
       const t=o.loop ? ((o.age/o.life+o.phase)%1) : Math.min(1,o.age/o.life);
       const impact=o.row===FIRE_CLIPS.slash || o.row===FIRE_CLIPS.blunt;
       const frame=o.loop ? t*8 : impact ? Math.min(3,o.age/.033) : Math.min(6.999,(o.row===FIRE_CLIPS.fireBurst ? o.phase+(1-o.phase)*t : t)*7);
-      let hk=1;
+      let hk=1, wk=1, lean=0;
       if(o.follow) {
-        const delta=o.follow();
+        const px=o.pos[0], delta=o.follow();
         if(delta) for(let axis=0;axis<3;axis++) o.pos[axis]=o.origin[axis]+delta.getComponent(axis);
         // Upright body fire shortens toward its root when the body falls (no tips hanging in the air).
         if(delta && o.fallShrink) hk=Math.max(.35,1+Math.min(0,delta.y)*1.15);
+        if(o.tilt) {
+          // r13: lean with the body axis and compress along it (shorter, wider, more tongues hugging
+          // the body as it goes horizontal); fast travel drags the flames back against the motion.
+          const a=o.tilt(), dead=Math.sign(a)*Math.max(0,Math.abs(a)-.12), tf=Math.min(1,Math.abs(Math.sin(dead)));
+          hk*=1-.6*tf; wk=1+.5*tf;
+          if(dt>0) o.drag=(o.drag||0)*.7+.3*Math.max(-.4,Math.min(.4,(o.pos[0]-px)/dt*.045));
+          lean=-dead*.62+(o.drag||0);
+        }
       }
-      const growth=1+o.grow*t;
-      A.iPosition.setXYZW(n,o.pos[0]+o.vel[0]*o.age,o.pos[1]+o.vel[1]*o.age-o.size[1]*(1+o.growY*t)*(1-hk)*.5,o.pos[2]+o.vel[2]*o.age,o.rot+o.spin*o.age);
-      A.iFrame.setXYZW(n,o.size[0]*growth,o.size[1]*(1+o.growY*t)*hk,Math.min(7.999,frame),o.row>=PROC ? o.row+(o.seed%1)*.98 : o.row);
+      const growth=1+o.grow*t, fullH=o.size[1]*(1+o.growY*t), h=fullH*hk;
+      // Pivot on the root: the card centre sits half its (shrunk) height from the root along its lean.
+      A.iPosition.setXYZW(n,o.pos[0]+o.vel[0]*o.age-Math.sin(lean)*h*.5,o.pos[1]+o.vel[1]*o.age-fullH*.5+Math.cos(lean)*h*.5,o.pos[2]+o.vel[2]*o.age,o.rot+o.spin*o.age+lean);
+      A.iFrame.setXYZW(n,o.size[0]*growth*wk,h,Math.min(7.999,frame),o.row>=PROC ? o.row+(o.seed%1)*.98 : o.row);
       const onset=o.fadeIn>0 ? Math.min(1,o.age/o.fadeIn) : 1;
       A.iTint.setXYZW(n,o.tint[0],o.tint[1],o.tint[2],o.alpha*onset*(o.loop ? 1 : 1-Math.max(0,(t-o.fadeStart)/Math.max(.001,1-o.fadeStart))));
       A.iSurface.setXYZW(n,...(o.surface || o.rootNormal || [0,1,0]),o.surface ? 1 : o.rootNormal ? -1 : 0);
