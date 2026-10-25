@@ -28,6 +28,11 @@ veto (17/17 from the open side), 0 softlocks / 0 errors in three playthroughs, a
      read (a clear lean-back and raised guard, a visible head turn to the floored ally, a roar pose with a beat), without
      re-delaying first attacks.
   5. CROWDING: S1 2P ee08 9.67 %, skeleton anyFoeClipped 5.89 % with 22 outer clips — bring both down without breaking 1-4.
+  6. CO-OP PACE (round-15 playtest gate): 2P stages got slower — stage 4 794-864 s (r14 761 s), stage 5 816-917 s; the first 2P
+     attempt ran stage 5 past the harness's 900 s cap (its "softlocks" at 903-916 s are the cap rule, progress/qa/c2-r15-gate/
+     summary.md). Its first diag shows the last foe (hp 8.8) at x 20.8 by the left lock edge while both bots WALKED at x 22-27
+     without finishing it — check the separate-fronts bot spread (&botspread) near screen edges / last-foe-of-wave, and bring
+     2P stage times back to ≤ r14 (S4 ≤ ~770 s).
 GATE: strict 1P + full 1P + full 2P, 0 softlocks (2P stage 4 must stay under the 900 s cap). No rendering changes expected. Evidence:
 the 4-seed tables (both resolutions), FULL-duration clip sheets (capture.mjs scenario sheets show only frames 0-11 — build sheets
 from the MP4s), melee-only clips in 4 s windows incl. a flank-recovery-after-hero-movement clip, pinned probe, gate summaries.

@@ -46,7 +46,10 @@ Absolum's campfire (6.5-7 vs 7-9). Fixes, in order:
   8. CAMPFIRE: seat a glowing coal bed under the flames and ground the pot; tongues as one fire with a hot base and cooler
      tips (not soft stacked ribbons with hard outlines).
 
-Perf: r14 gate S5 boss 10.34 / S5 cast 11.20 ms ≈1650 Ti; your r15 S5 combat first sample 12.07 (repeat 11.30) — do not add GPU
+Perf: the round-15 gate found ONE shader program compiled during play — stage 3 boss phase, `vfxStoneMetalSurface3`
+(MeshStandardMaterial@vfx_debris#fade, src/vfx/Debris.js): a first-use hitch. Prewarm/compile it at stage load (or reuse an
+existing program) so perfbench reports 0 new programs in every phase. Round-15 gate: max S5 combat 11.30 ms ≈1650 Ti.
+Previous: r14 gate S5 boss 10.34 / S5 cast 11.20 ms ≈1650 Ti; your r15 S5 combat first sample 12.07 (repeat 11.30) — do not add GPU
 cost on S5 or casts; S1/S5 combat must not rise; 0 new programs; perf A/B on the same session. Use KCA_PORT=5191.
 Evidence per item: both swing directions native + 400x225 (with a size measurement of the burst in px), light-vs-heavy at
 400x225, victim +33 ms crop, kick strip, brawl clip ≥ 40 frames WITH both light and heavy contacts; fire strips stepped at

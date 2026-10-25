@@ -30,6 +30,8 @@ the 7 ms target for the first time). Blind: 5.5-7 vs 8.5-9 in every seat. The r1
   5. TWO POSSIBLE ARTIFACTS (Opus) — investigate and fix or explain in your notes: Brann is lit by the cast as a flat
      salmon-pink silhouette in the stage-1 holds; the L4 frames show a hard black band over the bottom ~20 % of the screen
      (if this is the cut-in letterbox, make it read as intended — graded edge, not a hard black slab).
+Note: the round-15 gate saw `vfxStoneMetalSurface3` (vfx_debris fade material) compile during the stage-3 boss phase — the
+VFX/fire builder owns Debris.js prewarm this round; if your chips/boulders use that material, coordinate on _coord-C2.md.
 Keep: L2 hold ≤ 7 ms ≈1650 Ti (r14 6.93), S5 cast must not rise (r14 9.29), 0 new programs, boss clearance, contact counts
 4/8/16/24. Blender: ONE release build at the end via tools/blender-run.mjs. Use KCA_PORT=5191.
 Evidence: 1P + 2P holds, boss hold, 2x crown/face crops (bloom on/off) incl. an UNLIT face crop, collapse +100/+200/+300 ms,

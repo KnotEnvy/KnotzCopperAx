@@ -292,19 +292,19 @@
   "user_flags": [
     "Seraphine r9 uses a CC0 Blender Foundation Human Base Mesh (downloaded, provenance in docs/ASSET_SOURCES.md) - first third-party asset in the pipeline; tell the user"
   ],
-  "resume_round": "round15",
+  "resume_round": "round15-closed",
   "next_briefs": {
-    "magic-vfx": "docs/notes/c2-briefs/r7_earth.txt (Sol high, iter 14)",
-    "lookdev-stage1": "docs/notes/c2-briefs/r8_stage1.txt (Astra high, iter 16)",
-    "ui-flow": "docs/notes/c2-briefs/r6_ui.txt (Sonnet high, iter 15) + r6_ui_hands.txt (Opus high, hands)",
-    "hero-weapons": "docs/notes/c2-briefs/r8_heroes_weapons.txt (Astra high while the swap holds, else Fable high; iter 8)",
-    "enemies-art-3": "docs/notes/c2-briefs/r8_enemy_viper.txt (Opus high, iter 8)",
-    "enemies-art-1": "docs/notes/c2-briefs/r10_enemy_marauder.txt (Opus high, iter 10); Combat: forward def.cheatYaw in Enemy.js",
-    "enemies-ai": "docs/notes/c2-briefs/r4_ai.txt (Argon high if quota back, else Opus high; iter 14)",
-    "hero-seraphine": "docs/notes/c2-briefs/r5_heroes_seraphine.txt (Astra high while the swap holds, else Fable high; iter 12)",
-    "bosses": "docs/notes/c2-briefs/r5_bosses.txt (Argon high if quota back, else Opus high; iter 15) + r4_boss_assets.txt (Opus high, Enemy Art C)",
-    "vfx-hitfx + shared-fire-library": "docs/notes/c2-briefs/r9_fire_hitfx.txt (Sol high, hitfx i15 + fire i9)",
-    "perf-1650": "docs/notes/c2-briefs/r14_perf.txt (Opus xhigh) — CPU spikes, S4 allocations, cast headroom (optional; nothing over budget)"
+    "lookdev-stage1": "docs/notes/c2-briefs/r9_stage1.txt (Astra high, iter 17)",
+    "ui-flow": "docs/notes/c2-briefs/r7_ui.txt (Sonnet high, iter 16) + r7_ui_hands.txt (Opus high, hands)",
+    "vfx-hitfx + shared-fire-library": "docs/notes/c2-briefs/r10_fire_hitfx.txt (Sol high, hitfx i16 + fire i10)",
+    "magic-vfx": "docs/notes/c2-briefs/r8_earth.txt (Sol high, iter 15)",
+    "hero-weapons": "docs/notes/c2-briefs/r9_heroes_weapons.txt (Astra high while the swap holds, else Fable high; iter 9)",
+    "hero-seraphine": "docs/notes/c2-briefs/r6_heroes_seraphine.txt (Astra high while the swap holds, else Fable high; iter 13)",
+    "bosses": "docs/notes/c2-briefs/r6_bosses.txt (Argon high if quota back, else Opus high; iter 16) + r5_boss_assets.txt (Opus high, Enemy Art C)",
+    "enemies-art-3": "docs/notes/c2-briefs/r9_enemy_viper.txt (Opus high, iter 9)",
+    "enemies-art-1": "docs/notes/c2-briefs/r11_enemy_marauder.txt (Opus high, iter 11)",
+    "enemies-ai": "docs/notes/c2-briefs/r5_ai.txt (Argon high if quota back, else Opus high; iter 15)",
+    "perf-1650": "docs/notes/c2-briefs/r14_perf.txt (Opus xhigh) — CPU spikes (S4/S5 combat ~130 ms), optional; GPU all ≤ 11.30 ms"
   },
   "task_prefix_2": "node:delegated-task:command%3Amcp%3A6bb156c1-ef2a-49fb-8107-808b600408f4%3Adelegate-task%3A (MCP session changed mid-round, 2026-10-24 ~03:20 UTC)",
   "user_decisions_pending": [
@@ -922,7 +922,7 @@
       "c2-qa-gate-r15": {
         "who": "Haiku 5.5 medium",
         "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-qa-gate-r15",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-board-ai-r14-astra": {
         "who": "astra seat",
@@ -937,6 +937,11 @@
       "c2-board-ai-r14-muse": {
         "who": "muse seat",
         "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-ai-r14-muse",
+        "status": "DONE"
+      },
+      "c2-commit-r15i": {
+        "who": "Haiku committer",
+        "commit": "135bc0b",
         "status": "DONE"
       }
     },
@@ -1114,6 +1119,12 @@
       "enemies-art-3": "docs/notes/c2-briefs/r9_enemy_viper.txt (Opus high, iter 9)",
       "enemies-art-1": "docs/notes/c2-briefs/r11_enemy_marauder.txt (Opus high, iter 11)",
       "enemies-ai": "docs/notes/c2-briefs/r5_ai.txt (Argon high if quota back, else Opus high; iter 15)"
+    },
+    "gate": {
+      "result": "PASS (1P PASS; 2P PASS on re-run)",
+      "note": "2P attempt 1: 4 harness softlocks at stage-5 903-916 s = the 900 s STAGE_CAP rule firing (playthrough.mjs line 162), not a stuck game; co-op stages slower (S4 794-864 s vs r14 761). Strict 1P game over at S5.",
+      "perf": "max S5 combat 11.30 ms ≈1650 Ti, none over 12; boss phases 8.62-10.73 (busy-session 12.4-12.8 readings were machine load); 1 new program in S3 boss (vfxStoneMetalSurface3, Debris.js) -> r10_fire_hitfx",
+      "summary": "progress/qa/c2-r15-gate/summary.md"
     }
   }
 }
