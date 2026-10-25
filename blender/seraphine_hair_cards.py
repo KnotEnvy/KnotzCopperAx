@@ -282,6 +282,14 @@ def make_atlas(out_dir=TEX_DIR, res=ATLAS_RES, seed=3, pal=None, prefix="seraphi
             a, c, h, cv = _strip_clumps(rng, res, W, pal)
         else:
             a, c, h, cv = _strip(kind, rng, res, W, pal)
+        if k<4:
+            # One warm copper crest and a soft recess per large lock. Fine
+            # fibres remain inside that value group instead of replacing it.
+            crest=np.clip(1-np.abs(np.linspace(-1,1,W)),0,1)[None,:]
+            c=c*(.76+.33*crest)[...,None]
+            warm=(pal or {}).get("hair_hi",_srgb(236,150,78))
+            c=c+(warm-c)*(.045*crest**4)[...,None]
+            h=h+.16*crest
         alpha[:, k * W:(k + 1) * W] = a
         rgb[:, k * W:(k + 1) * W] = c
         height[:, k * W:(k + 1) * W] = h
@@ -549,8 +557,8 @@ def gold_uv_rect(res=ATLAS_RES, pad_px=10):
     return u0, u1, v_bot, v_top
 
 
-def medallion_geom(dist_fn, grad_fn, med, s=1.0, n_rays=16, r_disc=0.0160, ray_len=(0.0140, 0.0090),
-                   ray_base=0.0040, ray_tip=0.00040, lift_skin=0.0040, lift_band=0.0100, lift_hair=0.0100):
+def medallion_geom(dist_fn, grad_fn, med, s=1.0, n_rays=16, r_disc=0.0120, ray_len=(0.0070, 0.0050),
+                   ray_base=0.0040, ray_tip=0.00040, lift_skin=0.0040, lift_band=0.0100, lift_hair=0.0100, groom=None, mount=None):
     """The rayed sun-disc medallion (reference seraphine_hair_circlet.png): a slightly convex hammered disc on the band
     centre + alternating long / short pointed rays, wrapped onto the head: every vertex is ray-cast from the head
     centre against the body + under-mass field (which includes the band) and lifted by an elevation-dependent clearance
@@ -562,6 +570,7 @@ def medallion_geom(dist_fn, grad_fn, med, s=1.0, n_rays=16, r_disc=0.0160, ray_l
     R_max = (r_disc + max(ray_len)) * s * 1.08
     V, N, UV, T, Q = [], [], [], [], []
     lifts = []
+    disc_xy=[]; disc_raise=[]
 
     def lift(el):
         d = el - el_band
@@ -570,6 +579,7 @@ def medallion_geom(dist_fn, grad_fn, med, s=1.0, n_rays=16, r_disc=0.0160, ray_l
         return L * s
 
     def add(x, y, raise_mm=0.0):
+        disc_xy.append((x,y));disc_raise.append(raise_mm)
         Pt = f + side * x + up * y
         d = _norm(Pt - hc)
         el = math.asin(float(np.clip(d[2], -1, 1)))
@@ -603,7 +613,18 @@ def medallion_geom(dist_fn, grad_fn, med, s=1.0, n_rays=16, r_disc=0.0160, ray_l
         t0 = add(tx - sa * ht, ty + ca * ht, 0.0)
         Q.append((b0, b1, t1, t0))
     rays = np.array(V)
-    V = hc + rays * (scalp_ray(dist_fn, hc, rays) + np.array(lifts))[:, None]
+    # Keep the small sun as one convex plaque resting on the outer groom.
+    # Independent radial projection folded its face over the large crown locks.
+    depth=.010*s
+    if groom:
+        gv,_,_,_,_,_=card_mesh(groom);off=gv-f
+        near=(np.abs(off@side)<.030*s)&(np.abs(off@up)<.030*s)
+        if near.any():depth=max(depth,float(np.max(off[near]@fn))+.002*s)
+    if mount is not None:
+        f=np.asarray(mount["verts"][:4]).mean(0);depth=.0008*s
+    f=f+fn*depth
+    xy=np.asarray(disc_xy)
+    V=f+xy[:,0,None]*side+xy[:,1,None]*up+np.asarray(disc_raise)[:,None]*fn
     # Gold needs its actual convex/bevel normals, rather than the scalp normals
     # used to unify the hair. Otherwise the real disc still shades as a flat decal.
     NN = np.zeros_like(V)
@@ -629,7 +650,7 @@ def braid_geometry(strands, ties):
     for ci, strand in enumerate(strands):
         raw = np.asarray(strand["path"])
         arc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(raw,axis=0),axis=1))]
-        n = max(12, int(math.ceil(arc[-1] / (.0075 if strand["tag"]=="french" else .0095)))+1)
+        n = max(12, int(math.ceil(arc[-1] / (.0085 if strand["tag"]=="french" else .011)))+1)
         # Match longitudinal sampling to the real curved strand, not the plait axis.
         P = _resample(raw, n)
         R = np.interp(np.linspace(0,arc[-1],n), arc, strand["R"])
@@ -660,9 +681,13 @@ def braid_geometry(strands, ties):
         c,t,r=ties[key]; t=_norm(t)
         side=_norm(np.cross(t, [1,0,0])); up=_norm(np.cross(t,side))
         V,NN,UV,Q=[],[],[],[]
-        height=.014 if key=="top" else .011
-        segments=32 if key=="top" else 24
-        for j,(z,radius) in enumerate(((-height,.86),(-height+.002,1), (height-.002,1),(height,.86))):
+        if key=="top":
+            near=np.concatenate([a['verts'] for a in out if a.get('kind')=='braid'])-c
+            axial=near@t; radv=near-axial[:,None]*t
+            r=max(r,float(np.max(np.linalg.norm(radv[np.abs(axial)<.020],axis=1)))+.0018)
+        height=.017 if key=="top" else .011
+        segments=48 if key=="top" else 32
+        for j,(z,radius) in enumerate(((-height,.97),(-height+.002,1), (height-.002,1),(height,.97))):
             for k in range(segments):
                 a=k*2*math.pi/segments; rad=side*math.cos(a)+up*math.sin(a)
                 V.append(c+t*z+rad*r*radius)
@@ -854,6 +879,10 @@ def build_card_object(name, cards, arm=None, n_across=3, cup=CARD_CUP):
     # still leaves one exported triangle inward. Split FIRST and orient each
     # triangle (r4: 15 inward triangles, including the visible temple wedge).
     triangles = np.concatenate([Q[:, [0, 1, 2]], Q[:, [0, 2, 3]], TRI])
+    # Trim the collapsed edge triangles where a tapered crown lock meets the
+    # hemisphere seam; retain every nonzero surface triangle.
+    area=np.linalg.norm(np.cross(V[triangles[:,1]]-V[triangles[:,0]], V[triangles[:,2]]-V[triangles[:,0]]),axis=1)
+    triangles=triangles[area>1e-12]
     ob = meshutil.mesh_from_numpy(name, V, tris=triangles)
     me = ob.data
     lv = np.empty(len(me.loops), np.int32)

@@ -1,0 +1,33 @@
+{
+  "seat": "muse",
+  "item": "magic-vfx",
+  "round": 18,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7,
+    "lighting_render": 7,
+    "readability": 8,
+    "juice_feel": 8,
+    "fidelity_to_brief": 8,
+    "innovation": 7
+  },
+  "avg": 7.5,
+  "blind_tiles": {
+    "A": {
+      "score": 8
+    },
+    "B": {
+      "score": 6
+    },
+    "C": {
+      "score": 9
+    }
+  },
+  "blind_result": "ours (B) below both references",
+  "largest_gap": "Magma cracks still read as lightning bolts: thin near-white hard zigzags in the greyscale hold (tall column left of Brann, centre-face crop). Fixed = wider fissures with soft falloff, orange-red core not yellow-white, obtuse branching, glow pooled at fissure mouths and column bases.",
+  "secondary_notes": [
+    "L4 knuckle definition modest at game distance; impact reads as a diagonal stone forearm slab; chunky statue blocks.",
+    "Boss L2 cluster occlusion-free but sits inside the melee pile at the peak tick.",
+    "L2 maroon gap fixed: cool blue-slate matching L1/L3, unlit faces keep definition, greyscale separates stone from ground."
+  ]
+}

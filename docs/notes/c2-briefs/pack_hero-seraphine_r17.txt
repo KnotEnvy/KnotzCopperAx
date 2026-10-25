@@ -1,0 +1,23 @@
+You are a QA runner (Claude Haiku 5.5) building a critic-board EVIDENCE PACK on KnotzCopperAx. Read
+/home/knotz2/code/KnotzCopperAx/docs/notes/_board-C2.md section 1 + "Pack lessons" and docs/notes/_wave-C2.md (resource rules, UPDATED 2026-10-24: memory gate, at most 2 captures of your own at a time, close everything you start) (resource
+rules) first, and follow them exactly. You never edit src/, blender/, public/, docs/ (except nothing) or progress/items.
+Use N=/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node for every node command; dev server http://127.0.0.1:5190 only.
+Run captures in the FOREGROUND and keep working until pack.json exists. Kill only processes you start.
+
+Item: hero-seraphine   Round: 17   Pack dir: progress/qa/board-c2/hero-seraphine-r17/
+What changed this round (from the builder; context only — capture fresh, never reuse builder images):
+Seraphine (CC0 base-mesh head since r9). Round 16's board said the profile still read as a cap pushed back on the head (a hard straight diagonal hair edge and a bare-skin wedge over the temple and above/behind the ear), the mass a molded shell with regular grooves and a hard dark underside, a jagged faceted braid cuff at yaw 90, a stocky select pose and a small flat-lit select face. Round 17 (FINAL round, GPT-6.1 Sol, built on three new reference images docs/refs/c2/heroes/seraphine_r17_*.png): fuller swept locks with volume, hair covering the temples and reaching the ears, a smooth fitted braid cuff, a compact sun-disc on the circlet, a stronger select pose (hand on hip) and a softer select key on her face. Release 29,888 tris. Do NOT put the reference images in the pack (critics judge the game, not the reference). Builder scenarios in docs/notes/hero-seraphine.md "Wave C2 r10 (iter 17)". Include front / 3/4 / TRUE profile (yaw 90) / TRUE back (yaw 180) head views at the close camera — VERIFY each view is actually rotated — 4x hair-junction crops at yaw 90 and yaw 180, a 4x mouth/chin crop, a 4x crop of the TEMPLE/HAIRLINE at yaw 35 and yaw 90 (where hair meets skin above the ear), the in-game face camera, a stage-1 game-camera still (legs vs ground visible) and idle/attack clips (hair must not pop or flicker), and the select screen (both READY) with a 2x crop of Seraphine's full body (pose + leggings).
+Builder's notes: docs/notes/hero-seraphine.md (latest "Wave C2" section, iter 17) — use them for exact URLs/scenarios/timings.
+
+Captures to take (fresh, real game, 1600x900; read every report.json: gpu must be the RTX 5070; list page/console errors):
+  1. Select screen (both ready) and a 2x crop of Seraphine.
+  2. Stage 1 game camera: Seraphine idle + attacking (--warm 8000, --frames 60 --step 33 --sheet --mp4), plus a still.
+  3. The builder's close camera / in-game face views (notes give the scenario/URLs): face front, 3/4, profile AND back.
+  4. A 60-frame face-camera clip while she turns or idles (the builder's seraphine_idle_face / turn scenario) — hair in motion.
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a crop, not inside a contact sheet in images[]. Take it from a SEPARATE capture/frame, and before writing pack.json compare it (md5 of the cropped region) against every image in images[]; report the check in notes. Keep the blind source capture OUTSIDE the pack directory (progress/tmp/blindsrc-hero-seraphine-r17/), and never name or describe the blind source frame anywhere in pack.json — critics read pack.json. Crop ALL HUD out of the blind tile (health bars, score, combo counter, popups).
+Captures wait while any Blender GPU job runs ("paused: …") — expected; keep waiting. Clip sheets from --scenario captures show only frames 0-11: build sheets from evenly spaced MP4 frames.
+Then: clipcheck every clip; 2x nearest close-up crops of the regions named; a blind pair
+($N tools/blindpair.mjs --ours <a game-camera frame NOT used elsewhere in the pack, HUD cropped out> --ref refs/modern/smite2_3d-stylized-hero-lineup.jpg --ref refs/golden-axe/ga-arc_select-player.png
+--out progress/qa/board-c2/hero-seraphine-r17/blind) — do NOT open, read, require or load key.json in any way; pack.json per _board-C2.md (≤ 8 images, most
+important first, include blind/blind.png; `what` = what the capture IS, never a judgement).
+End with ONE fenced json block: {"item":"hero-seraphine","round":17,"pack":"<path to pack.json>","images":N,"clips":N,"errors":[".."],"notes":".."}

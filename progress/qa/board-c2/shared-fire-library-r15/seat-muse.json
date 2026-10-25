@@ -1,0 +1,33 @@
+{
+  "seat": "muse",
+  "item": "shared-fire-library",
+  "round": 15,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 8,
+    "lighting_render": 7,
+    "readability": 8,
+    "juice_feel": 8,
+    "fidelity_to_brief": 7,
+    "innovation": 7
+  },
+  "avg": 7.5,
+  "blind_tiles": {
+    "A": {
+      "score": 8
+    },
+    "B": {
+      "score": 8
+    },
+    "C": {
+      "score": 6
+    }
+  },
+  "blind_result": "Ours (C) below A (Smite 2) and B (Absolum campfire).",
+  "largest_gap": "Campfire still lacks presence at the game camera: flames barely clear the pot rim, the fire a tiny fraction of the frame, a thin glow half-hidden by pot and tripod vs tile B's frame-dominating fire. Fixed = flames clearing the rim by about a pot-height with a wider luminous base filling the stone ring.",
+  "secondary_notes": [
+    "Tips at 1x end in solid burnt-orange edges; bodies monochrome burnt-orange.",
+    "Stage-hit chest front stays clear while fire clings to the sides.",
+    "Roof covers less of the hole than r14; bare thatch at the edge crop."
+  ]
+}

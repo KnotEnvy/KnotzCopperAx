@@ -1,0 +1,33 @@
+{
+  "seat": "sol",
+  "item": "magic-vfx",
+  "round": 18,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7,
+    "lighting_render": 7.5,
+    "readability": 8,
+    "juice_feel": 8,
+    "fidelity_to_brief": 8,
+    "innovation": 7
+  },
+  "avg": 7.58,
+  "blind_tiles": {
+    "A": {
+      "score": 9
+    },
+    "B": {
+      "score": 7
+    },
+    "C": {
+      "score": 8.5
+    }
+  },
+  "blind_result": "Ours is B, below A (SMITE 2) and C (Absolum).",
+  "largest_gap": "L4 fist recognizable, but repeated bevelled finger blocks, straight luminous slots and a broad smooth forearm read as a mechanical gauntlet of primitives rather than fractured basalt. Sculpt asymmetric knuckles, compressed curled fingers, chipped edges, irregular fractures, keeping thumb/finger separation; unlit fist should read as a sculpted volcanic titan hand at 800x450.",
+  "secondary_notes": [
+    "Credited: L2 cool slate with broken crowns and joints, readable unlit; L4 separated fingers + thumb; columns visible in the boss scene.",
+    "L2 uniformly bright thin branching lines resemble orange lightning drawn on stone - vary fissure width/depth, irregular molten interiors.",
+    "Staggered eruption, launch, collapse and L4 escalation in the sheets."
+  ]
+}

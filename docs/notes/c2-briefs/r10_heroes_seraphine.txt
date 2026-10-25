@@ -1,0 +1,43 @@
+You are the builder of Seraphine on KnotzCopperAx (GPT-6.1 Sol, high — you built iter 15-16). Item: hero-seraphine, iter 17.
+THIS IS THE FINAL ROUND before player testing (owner: items under 7.0 get ONE last round built on a new, intricately prompted
+reference; make it count — the best score possible in one round). Work context-lean.
+Read docs/notes/c2-briefs/r16_common.txt (round rules), your "## Wave C2 r9 (iter 16)" notes in docs/notes/hero-seraphine.md and
+the r16 board verdicts progress/qa/board-c2/hero-seraphine-r16/seat-*.json + evidence (heads/head_views_grid.png,
+crops/hair_temple_junction_4x.png, crops/mouth_chin_yaw0_4x.png, select/select_both_ready_2x.png, ingame_face/face_heads_grid.png).
+
+NEW REFERENCES (generated for this round, reviewed by the orchestrator — they SUPERSEDE seraphine_hair_back.png,
+seraphine_hair_circlet.png and seraphine_head.png wherever they disagree; reference only, never ship them):
+  - docs/refs/c2/heroes/seraphine_r17_head_turnaround.png — front / 3/4 / PROFILE / BACK: the hairline and hair MASS to build.
+  - docs/refs/c2/heroes/seraphine_r17_profile_hair_closeup.png — the PROFILE target: hair covering the temple and coming down over
+    the top/front of the ear with tapered wispy strand groups, locks curving back into the braid. IGNORE its pointed V circlet
+    front — the circlet keeps ONE small sun-disc at the brow (DESIGN).
+  - docs/refs/c2/heroes/seraphine_r17_select_pose.png — the SELECT pose + costume read: lithe S-curve contrapposto, readable scale
+    armour, mid-brown leather leggings distinct from skin, sash ends. IGNORE the heeled boots (keep her flat wrapped boots).
+Translate them into your stylised game asset at game-camera scale first: big volumes, value groups and silhouettes, not
+photoreal strands.
+
+Board C2 r16 = 6.58 FAIL (Astra 6.75 / Muse 6.67 / Opus 6.33). Credited: lower feathered front hairline, temple streak gone,
+leather leggings separate from skin, a mild contrapposto. Still failing (all three): the PROFILE — "one hard straight diagonal from
+the crown to behind the ear, a large bare-skin wedge over the temple and above/behind the ear" — and the MASS — "a molded shell
+with repeated grooves … thin pointed overlap edges above the ear and a hard dark underside". Fixes, in order:
+  1. HAIR = THE REFERENCE (all three): volume standing off the skull (the dome is currently skin-tight), the side hair covering the
+     temple and reaching down to the top/front of the ear with an irregular tapered edge (a sideburn strand group in front of the
+     ear, hair tucked behind it) — at yaw 90 NO bare skin between hair and ear and NO straight edge; the mass built from 7-10
+     large, clearly separated locks of different widths/thickness overlapping like feathers, each with a darker recess and a warm
+     copper crest so each lock reads as a volume at select size; the locks converge into the braid root. Replace the regular
+     groove texture with per-lock strand-group detail. No hard dark underside (light the under-layer / AO it softly).
+  2. BRAID CUFF (Opus, Muse): renders as jagged faceted gold shards clipping the braid at yaw 90 — a clean, smooth, slightly
+     wider band sitting ON the braid (enough segments, no interpenetration).
+  3. SELECT POSE + FACE (all three): match the select-pose reference's S-curve (supporting hip out over the foot, free knee bent
+     forward on the ball of the foot, shoulders counter-tilted, off hand on the hip, head turned with a confident expression);
+     she must read lithe, not stocky — check the torso proportions in that pose. The select face is small, flat-lit and contrasty
+     with dark eye/nose patches: soften the key/fill on her face at select (select3d.js SELECT_GRADE.seraphine only) so eyes and
+     mouth read. Scale-leather torso should read as scales (normal/ORM detail), not a flat teal tunic.
+  4. Small (if budget allows): left mouth-corner smudge, chin crease under the lower lip, muddy clavicle shading.
+Keep: ≤ 30k tris, 0 inverted triangles, rig/bind/skinning (stretch 0 in the 7 poses), the 39 gameplay clips, the face topology,
+S1 combat ≈ r16, 0 new programs. ONE release at the end via tools/blender-run.mjs (max 3 Blenders; captures wait while your bake
+runs). Use KCA_PORT=5192. Evidence: a side-by-side panel of the r17 reference turnaround vs your verified true-yaw head views
+(0/35/90/180) at 2x, a 4x profile hair/ear crop next to the profile reference, 4x braid-cuff crop, in-game face camera, select
+both-READY 2x crop next to the select-pose reference, stage-1 still + idle/attack clips (sheets from evenly spaced MP4 frames),
+r16-vs-r17 panel, perf A/B. List the references in refs_used. progress: --item hero-seraphine --status building --iter 17 →
+critic. Notes "## Wave C2 r10 (iter 17)". Do not commit. Kill every process you started. End your final message with the json block.

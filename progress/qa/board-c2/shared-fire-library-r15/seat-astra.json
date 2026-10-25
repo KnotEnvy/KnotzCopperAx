@@ -1,0 +1,33 @@
+{
+  "seat": "astra",
+  "item": "shared-fire-library",
+  "round": 15,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7,
+    "lighting_render": 8,
+    "readability": 7,
+    "juice_feel": 7,
+    "fidelity_to_brief": 8,
+    "innovation": 7
+  },
+  "avg": 7.33,
+  "blind_tiles": {
+    "A": {
+      "score": 9
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 7
+    }
+  },
+  "blind_result": "Ours is C, below A (Smite 2) and B (Absolum).",
+  "largest_gap": "Shared flame silhouette still reads as stretched orange sheets with pointed crowns rather than continually breaking fire; broad uninterrupted bodies dominate at native size; smooth membrane-like surfaces at 2x. Larger asymmetric clefts through individual bodies and detached dissolving tips legible at 1600x900 throughout the cycle.",
+  "secondary_notes": [
+    "Value hierarchy, ground light, smoke, embers convincing - preserve.",
+    "Camp reaches round the pot but reads as two tall side clusters + low centre; tripod/vessel compete with the flame silhouette.",
+    "Ignition star + shoulder/hip catches readable; sustained burn concentrated at arms and waist, full-body spread not established."
+  ]
+}

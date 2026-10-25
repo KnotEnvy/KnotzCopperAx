@@ -1,0 +1,33 @@
+{
+  "seat": "sol",
+  "item": "shared-fire-library",
+  "round": 15,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7,
+    "lighting_render": 8,
+    "readability": 7,
+    "juice_feel": 7,
+    "fidelity_to_brief": 8,
+    "innovation": 7
+  },
+  "avg": 7.33,
+  "blind_tiles": {
+    "A": {
+      "score": 9
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 7
+    }
+  },
+  "blind_result": "Ours is C, below A (SMITE 2) and B (Absolum).",
+  "largest_gap": "Flame bodies still read as long smooth pointed sheets rather than continually breaking fire: clefts visible but broad burnt-orange bodies keep long uninterrupted contours (camp, roof, fireball sail shapes). Break dominant sheets into shorter asymmetrical curling tongues with detached fragments and transparent interruptions legible at native size throughout motion.",
+  "secondary_notes": [
+    "Value ladder effective; camp smoke, embers, ground light convincing.",
+    "Ignition progresses star -> arm/hip catches; native strip reads as burning forearms + waist fringe, chest and lower legs clear.",
+    "Camp flames reach around the pot but the hardware still dominates the silhouette at game distance."
+  ]
+}

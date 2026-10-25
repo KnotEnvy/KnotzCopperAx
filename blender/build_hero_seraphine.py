@@ -972,14 +972,15 @@ def design_hair_cards(S_body, S_under, src, seed=17):
 
     # r8: scalp geometry and fibre UVs share a continuous hairline-to-plait fan.
     # The previous tiered under-mass remains a hidden bake support for the tail only.
-    from seraphine_scalp_flow import scalp_flow, edge_wisps, layered_locks
+    from seraphine_scalp_flow import scalp_flow, edge_wisps, layered_locks, temple_locks
     cards = scalp_flow(S_body.dist, src["hc"], s=src["s"])
     cards.extend(layered_locks(cards[:2], s=src["s"]))
+    cards.extend(temple_locks(S_body.dist, src["hc"], s=src["s"]))
     cards.extend(edge_wisps(cards[:2], src["tendrils"], S_body.dist, S_body.grad, s=src["s"]))
-    cards.append(HCARDS.medallion_geom(S_body.dist, S_body.grad, src["medallion"], s=src["s"]))
     cards.extend(HCARDS.braid_geometry(src["braid"], src["ties"]))
-    cards.append(HCARDS.band_geom(S_body.dist, src["medallion"], s=src["s"],
-                                 groom=[c for c in cards if c.get("kind") != "medallion"]))
+    band=HCARDS.band_geom(S_body.dist, src["medallion"], s=src["s"], groom=cards)
+    cards.append(band)
+    cards.append(HCARDS.medallion_geom(S_body.dist, S_body.grad, src["medallion"], s=src["s"], mount=band))
     return cards
 
 
@@ -1084,7 +1085,7 @@ def p_scale(c, pal):
     n1 = c.noise(30.0, 2, 81)
     rgb *= (1.0 + 0.08 * n1)[:, None]
     lip = shaders.smooth01(0.16 - t, 0.0, 0.1)
-    rgb = shaders.mix(rgb, pal["scale_rim"], 0.55 * lip)
+    rgb = shaders.mix(rgb, pal["scale_rim"], 0.72 * lip)
     rgb = shaders.mix(rgb, pal["scale_deep"], 0.7 * shaders.smooth01(t, 0.55, 1.0))
     rgb = shaders.mix(rgb, np.minimum(base * 1.6, 1), 0.22 * shaders.smooth01(1 - np.abs(xs), 0.6, 1.0) * (1 - t))
     rgb = shaders.mix(rgb, rgb * 0.5, 0.6 * c.cav)
@@ -1150,7 +1151,7 @@ def p_skin(c, pal):
     """lib p_skin + a dark lash line (clear eyes at gameplay distance) and a dry-brushed war-paint stripe."""
     # Local face palette: broad cheek/jaw curvature must not paint a bruised patch.
     face = shaders.smooth01(c.P[:,2], 1.50, 1.56) * (1-shaders.smooth01(c.P[:,1], .005, .045))
-    c = shaders.Ctx(c.P,c.N,c.cf*(1-.60*face),c.cb*(1-.75*face),c.paints,c.attrs,c.L,c.x)
+    c = shaders.Ctx(c.P,c.N,c.cf*(1-.78*face),c.cb*(1-.88*face),c.paints,c.attrs,c.L,c.x)
     rgb, rough, metal, emit = shaders.p_skin(c, pal)
     # r7 (board r13 "harsh throat shadow fusing jaw to chest"): a warm albedo lift on the down-facing skin under the
     # jaw (stylized fill), so the key-light shadow there reads as a soft form shadow, not a dark band
@@ -1186,7 +1187,7 @@ def p_skin(c, pal):
     if ml.any():         # r6: closed mouth line, deep warm red-brown (stays in the skin/lip colour range)
         # r9: fade the last few millimetres into the lips; the old dense corner
         # mask read as a dark smudge under the showcase's side light.
-        ml = ml * (1 - 0.42 * shaders.smooth01(np.abs(c.P[:, 0]), 0.014, 0.022))
+        ml = ml * (1 - 0.75 * shaders.smooth01(np.abs(c.P[:, 0]), 0.012, 0.022))
         rgb = shaders.mix(rgb, shaders.srgb(96, 40, 36), np.clip(ml * 0.65, 0, 0.65))   # r7: .75 -> .65
     return rgb, rough, metal, emit
 

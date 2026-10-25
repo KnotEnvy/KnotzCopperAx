@@ -1,0 +1,33 @@
+{
+  "seat": "astra",
+  "item": "magic-vfx",
+  "round": 18,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7,
+    "lighting_render": 7.5,
+    "readability": 8,
+    "juice_feel": 7.5,
+    "fidelity_to_brief": 8,
+    "innovation": 7.5
+  },
+  "avg": 7.58,
+  "blind_tiles": {
+    "A": {
+      "score": 9
+    },
+    "B": {
+      "score": 6.5
+    },
+    "C": {
+      "score": 8.5
+    }
+  },
+  "blind_result": "Ours is B, below A (Smite 2) and C (Absolum); B shows rubble aftermath vs active refs.",
+  "largest_gap": "L2 branching magma reads as orange electrical linework across intact stone: narrow bright zigzags with little fracture depth; most branching disappears with heat off while the transverse joints remain. Recess dominant branches into irregular chipped fissures with dark lips and varied widths, hot core inside; legible at 800x450 with heat disabled.",
+  "secondary_notes": [
+    "Credited: cool slate stone, substantial rear boss cluster, unlit fist keeps fingers/thumb/wrist, clear L1-L4 escalation.",
+    "L4 recognizable but mechanically blocky: repeated bevelled finger bars, broad mottled planes.",
+    "Reports clean; clipchecks no freeze/flash/blank."
+  ]
+}

@@ -565,3 +565,5 @@ Same CLIs, same lock files; tested in /tmp rigs first (details + numbers: docs/n
 
 - C2 r16 / Seraphine Sol iter16: src/ui/select3d.js confirm now prefers an opt-in hero select_ready clip, falling back to victory. Required because READY replaced the authored contrapposto with gameplay victory. Seraphine supplies its own alias; no camera/light changes and other heroes keep victory. node --check passed; fresh select capture follows.
 - C2 r16 / Seraphine Sol iter16: Seraphine SELECT_GRADE only: keyMul2.5→1.6, ambient0→.04, rimMul1.5→1.0, addressing the board's overexposed READY face. Existing bossGrade uniforms only; no shader/program, camera or other-hero changes.
+
+- C2 r17 Seraphine / Sol: brief-authorized SELECT_GRADE.seraphine only: softer warm key1.15, ambient.13, scene[.86,.83,.78], rough.62, rim.8. Existing uniforms only; other heroes/presentation code unchanged.

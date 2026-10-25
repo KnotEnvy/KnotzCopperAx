@@ -1,0 +1,33 @@
+{
+  "seat": "opus",
+  "item": "hero-seraphine",
+  "round": 17,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6.5,
+    "lighting_render": 7,
+    "readability": 7,
+    "juice_feel": 6,
+    "fidelity_to_brief": 7,
+    "innovation": 5.5
+  },
+  "avg": 6.5,
+  "blind_tiles": {
+    "A": {
+      "score": 6
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 5
+    }
+  },
+  "blind_result": "ours (A) below Smite 2 B; above Golden Axe C",
+  "largest_gap": "Face not yet an appealing heroine face: small flat-lidded eyes with no lash/lid line, broad flat nose with a dark nostril smudge, heavy square jaw and chin pad, no cheekbone highlight, thin flat mouth; war paint a pink plaster. Fixed = stylised-heroine proportions (larger slightly tilted eyes with a dark lid/lash line and catchlight, defined cheekbone, narrower jaw/chin, refined nose, shaped lips) and textured paint edges.",
+  "secondary_notes": [
+    "Hair improved: temples and above the ears covered, crown-to-ear diagonal gone, smooth cuff; front still a ribbed pumpkin helmet; braid segments below the cuff faceted at yaw 180.",
+    "BUG? ingame_face/face_front.png: the braid sticks out horizontally along an outstretched arm (skinned to the arm or spring flung it); hangs correctly in face_34 - verify braid weights/limits.",
+    "Select still stocky (wide shoulders/upper arms, small head, short legs); forward sabre a flat glowing plank pulling focus."
+  ]
+}

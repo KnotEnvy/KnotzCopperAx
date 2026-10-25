@@ -1,0 +1,29 @@
+{
+  "item": "magic-vfx",
+  "round": 18,
+  "images": [
+    {"path": "stage1-1p/hold.png", "what": "Stage 1, 1P Brann (seed 1), game camera 1600x900, HUD visible. Earth tier L2 Stone Pillars at the peak-score hold tick (tick 306, 9 columns in the census)."},
+    {"path": "boss/hold.png", "what": "Stage 2 screen 3 boss fight (Hollow Knight Captains bar visible), 1P Brann + 2P Seraphine, game camera 1600x900. Earth L2 showcase cluster at the peak-hold tick (tick 736, 7 columns, magicOcc 0)."},
+    {"path": "tiers/L1-L4_peak_2x2.png", "what": "Earth tier L1-L4 casts, stage 1 1P, game camera, each tile one frame at that tier's peak-score tick (row-major: L1 top-left, L2 top-right, L3 bottom-left, L4 bottom-right; tiles 800x450 downscaled from 1600x900)."},
+    {"path": "stage1-1p/hold-greyscale.png", "what": "Greyscale (luminance only) copy of stage1-1p/hold.png, same frame, 1600x900."},
+    {"path": "crops/crops-2x-column-top-face-base.png", "what": "2x nearest-neighbour crops of stage1-1p/hold.png: left = column top (x480-640,y250-370); centre = column face with magma cracks (x500-630,y380-600); right = debris and dust at a column base (x1010-1190,y530-650)."},
+    {"path": "crops/crops-2x-face-lit-vs-unlit.png", "what": "2x nearest-neighbour crops of the same column face (x570-680,y380-600) from stage1-2p/silhouette-lit.png (left) and stage1-2p/silhouette-unlit.png (right); both are game-camera frames at the 2P stage-1 peak hold, the right one with the earth heat gain set to 0 for that frame."},
+    {"path": "fist/L4_impact.png", "what": "L4 fist impact frame (tier 4 release), stage 1 1P Brann, game camera 1600x900, HUD and the game's top-left cut-in panel visible."},
+    {"path": "blind/blind.png", "what": "Blind comparison of three tiles A, B, C in random order (blindpair composer; HUD cropped from the game tile; reference tiles are shipped-game screenshots)."}
+  ],
+  "clips": [
+    {"path": "stage1-2p/clip.mp4", "clipcheck": "freeze 0 · spike 11 · flash 0 · blank 0"},
+    {"path": "fist/clip.mp4", "clipcheck": "freeze 0 · spike 3 · flash 0 · blank 0"}
+  ],
+  "probes": [
+    {"name": "earth-2p-hold-probe", "path": "stage1-2p/earth.json", "headline": "2P stage 1 peak hold: tick 304, 8 columns, all fully opaque; fadedBelow1 0; strikeProbe pass true"},
+    {"name": "earth-boss-hold-probe", "path": "boss/earth.json", "headline": "Boss hold: tick 736, 7 columns fully opaque, magicOcc 0; strikeProbe pass true"},
+    {"name": "earth-tier-probe", "path": "tiers/all-tiers.json", "headline": "L1-L4 tier validation: all four pass; max triangles 923,898 (L4); calls 146/150/159/166"},
+    {"name": "fist-hover-lit-still", "path": "fist-unlit/fist-hover-lit.png", "headline": "L4 fist hover still, lit, game camera 1600x900 (paired with fist-unlit/fist-hover-unlit.png, earth heat gain 0)"},
+    {"name": "fist-clip-sheet", "path": "fist/clip-sheet-evenly-spaced.png", "headline": "12 evenly spaced frames (0-149) from fist/clip.mp4, 4x3 grid, game camera"},
+    {"name": "stage1-2p-clip-sheet", "path": "stage1-2p/clip-sheet-evenly-spaced.png", "headline": "12 evenly spaced frames (0-59) from stage1-2p/clip.mp4, 4x3 grid, game camera"}
+  ],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes":"Captures: all fresh on the shared dev server http://127.0.0.1:5190 (not 5191), each report.json gpu = ANGLE D3D12 NVIDIA GeForce RTX 5070; pageErrors, consoleErrors, gpuEvents and readback striped/black all empty or zero for every run. Runs: stage1-2p (EARTH_CLIP+DETAIL+UNLIT, MP4), stage1-1p (EARTH_UNLIT), boss (EARTH_BOSS+GUARD, sightline-guard.png in the dir but not in images), tiers (earth_tiers.mjs, all four tiers pass), fist (earth_fist.mjs, MP4 + 150 frame PNGs), fist-unlit (earth_fist_unlit.mjs). The 1P run had no silhouette pair (the unlit condition did not fire after frame 22); the unlit crops come from the 2P run. clipcheck: stage1-2p has 11 spikes, all inside the eruption window (0.03 s and 0.40-0.76 s, the cast onset and column breach), no freeze/flash/blank; fist has 3 spikes at 2.28-2.38 s around the impact (frames 69-72). Blind: source is a separate seed-5 1P capture outside the pack dir (progress/tmp/blindsrc-magic-vfx-r18/, frame 56, HUD cropped at y<240). Check: exact-md5 matches vs every PNG in the pack = 0. Thumbnail mean-abs-diff (160x90 grey, /255) vs the nearest pack still stage1-1p/hold.png = 7.20, vs stage1-1p/eruption.png = 8.01, vs others 21-55. The scenario layout is deterministic, so the nearest frames are same-stage shots of the same cast; they are different frames of different seeds, not duplicates. An earlier seed-2 blind source was rejected for being near-identical to the 1P hold (3.19) and was removed from the blind pair. Blind tile crop: HUD removed. key.json was written by blindpair and was not opened. Not in images but present in the pack dir: fist/L4_reveal.png, the fist-unlit hover pair (hover-lit listed in probes), the clip sheets, and the raw scenario shots; the stage1-2p dir includes before/eruption/settle/crumble/hold shots that are not listed."
+}

@@ -1,0 +1,23 @@
+{
+  "item": "shared-fire-library",
+  "round": 15,
+  "images": [
+    {"path": "progress/qa/board-c2/shared-fire-library-r15/blind/blind.png", "what": "Blind pair: three tiles, letters A-C in random order, 16:9 in-game campfire frame (HUD-free, game camera, Thieves' Night camp) next to two reference stills. Labels are neutral letters only."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r15/camp/camp-flames-2x-colour-and-grey.png", "what": "2x nearest crop of the campfire flames (source x690 y330 230x220 of the camp still, HUD not in that region): colour on the left, greyscale copy of the same crop on the right."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r15/camp-still/shot.png", "what": "Thieves' Night camp, 1P Gorrim, game camera, 1600x900 still after --warm 8000 (mode=stage&stage=bonus&p1=gorrim&bot=1&camp=2&drs=0&capture=1). HUD as rendered (health, banner, 2P prompt)."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r15/roof-still-clip/still-a.png", "what": "Stage 1 (The Ashen Wilds) burning roof, game camera, 1600x900 still with the HUD hidden (CSS hide of .kca-hud/.kca-ui/.kca-banner), Brann idle at the house; first of three stills 170 ms apart."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r15/roof/roof-hole-2x-and-edge-2x.png", "what": "2x nearest crops from the HUD-hidden roof still: a burning roof hole (source x860 y120 170x140, left) and a roof edge (source x640 y80 150x110, right)."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r15/stage-hit/victim-2x-0-50-99-150ms.png", "what": "Stage 1 magic-fire hit, STAGE mode, 2x nearest crops of the struck foe's torso at 0, 50, 99 and 150 ms after the applied hit (warm-8000 run, samples from the same capture)."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r15/stage-hit/victim-strip-16-0to495ms.png", "what": "Stage 1 magic-fire hit, 1x crops of the struck foe, 16 frames in 33 ms steps from contact (0 to 495 ms), row-major, from the warm-8000 run."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r15/fireball/victim-strip-16-0to495ms.png", "what": "Mounted Cinderwyrm fireball contact (showcase mount ride scene, vfx_r9_fireball scenario), 1x crops of the falling foe, 16 frames in 33 ms steps from the actual projectile contact tick (0 to 495 ms), row-major."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/shared-fire-library-r15/camp-clip/clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/shared-fire-library-r15/roof-still-clip/clip.mp4", "clipcheck": "freeze 0 · spike 4 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/shared-fire-library-r15/roof-vfx-r10/clip.mp4", "clipcheck": "freeze 0 · spike 4 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/shared-fire-library-r15/stage-hit-warm8000/clip.mp4", "clipcheck": "freeze 0 · spike 2 · flash 0 · blank 0"}
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json"
+}

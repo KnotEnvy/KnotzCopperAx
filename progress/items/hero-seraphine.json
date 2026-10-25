@@ -3,12 +3,13 @@
   "title": "Hero: Seraphine Vey (Blender)",
   "wave": "B",
   "status": "critic",
-  "iter": 16,
-  "score": 6.58,
+  "iter": 17,
+  "score": 6.67,
   "verdict": "FAIL",
-  "gap": "hair still cap: bare temple/above-ear wedge, hard diagonal edge, regular grooves; braid cuff faceted; select stocky; face flat",
-  "note": "Lower feathered temple/ear hairline; irregular swept clumps; READY pose override fixed; leather leggings. 29858 tris, rig/body topology preserved,236 clean readbacks,0 new programs,max11.40ms. Pack c2/r9rel; fresh board pending.",
+  "gap": "FINAL r16 (ref round): hair coverage credited; face not yet appealing heroine (eyes/jaw/nose), front hair pumpkin ribs, faceted braid below cuff, stocky select; possible braid-along-arm skin/spring bug in face cam",
+  "note": "Final r17 reference groom/temple coverage, fitted cuff and sun, S-curve select; 29888 tris, rig/topology/39 clips preserved, 236 clean readbacks, A/B max10.82ms zero new programs; board pending.",
   "shots": [
+    "progress/shots/hero-seraphine/c2/r10rel/ingame/shot.png",
     "progress/shots/hero-seraphine/c2/r9rel/crops/r15_vs_r16.png",
     "progress/shots/hero-seraphine/c2/r8rel/crops/head_views_2x.png",
     "progress/shots/hero-seraphine/c2/r7rel/crops/head_views_2x.png",
@@ -31,6 +32,7 @@
     "progress/shots/critic/hero-seraphine-r1/v_34/shot.png"
   ],
   "clips": [
+    "progress/shots/hero-seraphine/c2/r10rel/stage_attack/clip.mp4",
     "progress/shots/hero-seraphine/c2/r9rel/stage_attack/clip.mp4",
     "progress/shots/hero-seraphine/c2/r8rel/stage_attack/clip.mp4",
     "progress/shots/hero-seraphine/c2/r6rel/stage_attack/clip.mp4",
@@ -162,8 +164,16 @@
       "verdict": "FAIL",
       "gap": "hair still cap: bare temple/above-ear wedge, hard diagonal edge, regular grooves; braid cuff faceted; select stocky; face flat",
       "shot": "progress/shots/hero-seraphine/c2/r9rel/crops/r15_vs_r16.png"
+    },
+    {
+      "t": "2026-10-25T19:56:58.561Z",
+      "iter": 17,
+      "score": 6.67,
+      "verdict": "FAIL",
+      "gap": "FINAL r16 (ref round): hair coverage credited; face not yet appealing heroine (eyes/jaw/nose), front hair pumpkin ribs, faceted braid below cuff, stocky select; possible braid-along-arm skin/spring bug in face cam",
+      "shot": "progress/shots/hero-seraphine/c2/r10rel/ingame/shot.png"
     }
   ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-10-25T19:06:38.687Z"
+  "updated": "2026-10-25T19:56:58.561Z"
 }

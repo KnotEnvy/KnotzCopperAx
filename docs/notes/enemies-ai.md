@@ -1272,3 +1272,80 @@ Source and capture claims RELEASED. Process audit saved process-audit.txt: no ow
 shared teammates' jobs/servers untouched. No git mutations, no server/display started or stopped. Port5193 throughout.
 Next: fresh board review, then recover S2 flanks/pace while addressing S1 seed2024 and skeleton seed99 target-handover/service
 traces; keep pinned/downed-hero/heat safeguards. CPU decision cost remains unprofiled; no GPU assets/render/VFX changes.
+
+## Wave C2 r17 — final pre-player-test round (GPT-6.1 Sol high)
+Read r16 rules, f16–f19 notes/evidence, board seats, and both NEW reference images. Baseline source preserved in c2r17.
+Diagnosis: r16 coFlank adopts current sides on every pass, arrival ends at x-only crossing with a timed4s home; attackSide independently gives up at90ticks; the service guard clears the plan, and target/pair handovers reset it. r15 allowed reeling silhouettes to count as cover and picked fewer near-strike/recovery crossers; r16 exclusions + repeated lone-side changes can undo S2 brackets. Implement an explicit flank obligation released by an actual threatening attack, with safe service preemption retaining the obligation; authored reactions instead of identical blocked/hit_high poses.
+
+Checkpoint1: persistent side-duty through real swing, clear service preemption WITHOUT adopting the current side, no lone-foe side churn; pending duty survives get-up/target phases. New auto-discovered enemy_crowd_reactions.js: recoil40f, fear45f, rally45f, brace40f, circling gait; only explicit AI calls use it, no combat/art clips overridden. Added compact living-marauder/skeleton tumble (same physics) for the horizontal-body/torch illusion. V1 smoke S1 13.64%(44), S2 47.44%(78), sk7 46.15%(13): S2 still unacceptable. V2 traces queued behind shared GPU work; no queue bypass. Contracts: new duty/service/pinned + legacy route geometry/trajectory/first swing/pair focus.
+
+Checkpoint2: V2/V3 explicitly failed (S2 34.44%(90) /76.39%(72), S1 seed7 53.09%(81)/43.4%(53)); archived, no selected-pass claim. Traces identified two counter-crossers exchanging sides on neighboring depth lanes and pinning each other at the belt edge for~3s. V4 serialises ALL crossing approaches (including token holders and ordinary waiting-slot returns), lets the non-crosser threaten from the attack row without erasing his obligation, and suspends/restores an outer duty through pinned episodes instead of clearing/reassigning it. V3 downed-hero arc has>=2.1m exit and>=1.9m depth clearance; heat/pinned/first service intact. Own5contract suites pass; V4 smoke running.
+
+Checkpoint3: V5 smoke S2 seed12345 one2o14.75%(61), minority .478/.474, firstp905.95s/control1.75s; S1 seed7 33.87%(62), minority .444/.409; sk12345 4%(25) but minority .214/.077 FAIL. Entrants now actually reroute before contact, preferring a walking-in ally over one already floored. Final adds a bounded side turn to an actual isolated duel after two completed same-side swings (never a standing foe with a floored/reforming comrade). This addresses minority shares without borrowing a partner from an existing bracket. Full frozen-source matrix is pending pose inspection; no broad pass claimed.
+
+Source/evidence boundary: the final batch began before the last lone-duel turn correction (the shell had already read its driver). Its first3captures were completed on the earlier source and are retained under probe/before-duel-turn; they are NOT canonical. The remaining13load the frozen final source; the first3will be rerun after the pipeline. No active work duplicated or unrelated processes stopped.
+
+Checkpoint4: the four-seed sweep exposed regression: final(pre-v6) S2 seed7 74.42%(86), despite V5 seed12345 success. Root cause: every original/fulfilled flank remained a permanent job; requiring ALL allies to have fulfilled before allowing actual-side adoption triggered counter-crosses after hero movement. V6 restores r15 actual-side adoption for ordinary/completed roles and protects ONLY unfulfilled opposite-side jobs. The first matrix is pre-v6 evidence, not canonical. Stopped only own final-evidence coordinator before gates; its active probes allowed to finish normally. Fresh smoke+matrix/gates/clips will follow exact frozen V6 source.
+
+Checkpoint5 — selected final V6 (frozen): S1 seed7 14.89%(47), minority .364/.462; S2 seed12345 28.21%(78), minority .387/.273; S2 seed7 41.82%(110), minority .25/.5. This is materially better than V5 failed-seed regression but is NOT acceptance. Promised job persists to a threatening swing; ordinary/fulfilled positions adopt reality like r15. All6authored poses viewed at1600x900: recoil/fear/rally/brace/circle are distinct. First controlled inspection had the stage card still onscreen and was archived poses-banner-preview; the diagnostic now waits for the real card to clear. Final full16-seed matrix +3gates +6longclips +2pinned +clean6pose panel running via validated-run.sh. No renderer/shader/VFX changes, no GPU assets added; CPU decision cost not profiled.
+
+Final contract audit caught one boundary: an inherited pending duty already on the correct side of a NEW target was being treated as an ordinary occupied flank. Kept the inherited pending flag until coThreat fires, and added the explicit target-handover regression assertion. First3matrix jobs were already loading, so those3will be archived/rechecked after the pipeline; subsequent13probes/gates/clips load this final source. No gameplay edits after this correction.
+
+Final flow gates COMPLETE on frozen guarded V6: strict1P stage5 GAMEOVER on normal credits,0QAextras; full1P/full2P COMPLETE with1logged QAextra each.0softlocks,0page/console/game errors, RTX5070,0GPUevents. Stage sim seconds (1–5): strict249.5/571.5/449.5/519.5/191.5; full1P266.5/550.5/389.5/504.5/510.5; full2P298.5/602.5/424.5/712.5/783.5. S4 2P712.5<=~780 target (r16 782.5); no boss/art source edits. Long clips now capturing; final first3probe+controlled-pose provenance rechecks remain pending.
+
+CORRECTION to the preceding gate entry: strict1P/full1P were error-free; full2P actually logged14repeated coBracket null-plan exceptions, despite completing/0softlocks. coKeep clears aiCo while one partner is dead/out, retaining aiCoDuty; restored2P adopted a completed duty via e.aiCo.side while aiCo was null. Added explicit reconstruction from the retained duty plus ordinary/pending partner-reset regression assertions. The failed full2P gate will be archived and rerun. This null-only guard is unreachable in fixed-roster god-mode probes/clips and 1P gates; their behavior is unchanged. First3target-handover provenance rechecks remain required. No other gameplay change.
+
+Capture audit: S1/S2 melee clips and cross clip clean270/270readbacks. Initial skeleton pair rejected8striped+8black/270 fromframe254; reaction rejected90striped+61black/273 fromframe119 (its short3.99s encode is corrupt-capture fallout, NOT game evidence). Both gpuEvents[]empty, retained-context GPU corruption. Each will be archived and rerunONCE separately under the round rule; no forced-context tests or queue bypass. Natural reaction early clean frame12 shows a deep crouched brace next to Brann; complete motion proof awaits the clean retry. S1/S2 fullsheets and all4S2impact spike clusters viewed: normal contacts/knockdowns/trauma, no freeze/flash/blank.
+
+### FINAL handoff — critic iter17
+Evidence COMPLETE; acceptance NOT met.28valid captures =16probes +6long melee clips +2pinned +3flow gates +1controlled six-pose inspection. All canonical captures RTX5070,0page/console/game errors,0GPUevents; all saved readbacks clean. Six source hashes match final snapshots. All edited JS/MJS pass node--check with Node24.21.0;5contract suites pass, including inherited-duty handover, missing-plan partner reset, pinned suspension, actual-threat completion, first-swing service, safe downed-hero arc, serial crossings and fulfilled-role adoption. Static route trajectories44–57ticks, minimum radius1.718m (no body-floor rescue); this is NOT a claim of1.5s recovery in every moving fight.
+
+Final gates: strict1P reachesStage5 and GAMEOVER with0QAextras; full1P COMPLETE/1QAextra; corrected full2P COMPLETE/2QAextras.0softlocks and0errors in all3. Corrected full2P stage times350.5/522.5/416.5/727.5/748.5s; S4 pace727.5<=~780. Earlier full2P with14null-plan errors is retained as gate/full2p-null-plan-rejected, NOT canonical; its712.5s S4 is superseded by727.5s. Null-only guard is validated by the fresh full2P and regression unit; it is unreachable in1P and fixed-roster god-mode probes/clips (pack.provenance documents the reuse). The first3probes that predated the earlier target-handover correction were separately archived and rerun on the final source.
+
+Final unweighted four-seed means: S1 37.41% (total eligible185), S2 34.76% (306), skeleton-start35.44% (235),1P10.37% (434). S1/S2 regress against archived f19 means30.14/29.28%; the r15 S2 advantage is NOT recovered. Skeleton-start probes now120s rather than r16's60s and include following mixed waves: do NOT compare the mean as a like-duration initial-pair A/B. Coverage<=25% every run, minority>=.35, sustained bins<=40%, p90<5s and control<=6s all still fail somewhere. Pinned, pace, natural reaction,>=8s melee and flow gates pass. No new board score or7.5claim.
+
+Manual review: all6canonical full-duration sheets (12evenly spaced MP4 frames incl first/last), both pinned sheets, all spike clusters, full-resolution reaction stills and all4reference panels viewed. All canonical MP4s freeze0/flash0/blank0. Retained impact spikes: S1 0; S2 9/4clusters; cross29/8; down0; skeleton11/5; reaction34/7; pinned-left8/3 and right3/1. They are weapon contacts, knockdowns, camera trauma and hit FX; the empty end tile in the left pinned flagsheet is montage padding, not a blank game frame. Reaction witness holds the new deep brace for19captured frames (~0.63s). Other reaction outlines are proved in the labelled CONTROLLED panel, not all claimed from this one natural event. The unselected initial skeleton clip still shows mostly two duels and reforms; neither it nor a finder-selected bracket proves sustained coverage. Compact living-foe tumble improves the flat airborne-body silhouette, but physics is unchanged and projected overlaps with background props / hero clusters can still occur.
+
+Rejected captures retained: skeleton8striped+8black fromframe254; reaction90striped+61black fromframe119, both gpuEvents[]empty. Each rerun ONCE, now270/270 and273/273clean respectively, both8.88s. No forced context tests or queue bypass. Captures only through capture.mjs, port5193, max3own at once. No Blender/server/display/Git mutations; frozen bosses, Viper, marauder art, stage1 art, renderer/shaders/VFX untouched. CPU crowd-decision cost unprofiled; no global performance-pass claim.
+
+Refs used (reference only, never shipped): docs/refs/c2/ai/crowd_bracket_2p.png and docs/refs/c2/ai/crowd_reaction_poses.png. refs_wanted=[]. Pack: progress/shots/enemies-ai/c2r17/{pack.json,validation.json}; table: probe/final-table.txt. Source/capture claims RELEASED. Process audit: no own capture/Blender/Chromium/perf jobs left; shared jobs/servers untouched. Next: independent board review of this exact pack; keep the failed seeds and acceptance booleans visible.
+
+### Final four-seed and engagement-bin tables
+|run|one-sided % (n)|minority per hero|first p90/max|control first/between swings|ee08 % (n)|outer/pinned|errors|
+|---|---|---|---|---|---|---|---|
+|final_s1_12345|53.85 (39)|1:0.455 (12/10), 2:0.3 (6/14)|6.2/6.3|1.65/5.12|6.56 (1630)|0/0|0|
+|final_s1_2024|27.78 (36)|1:0.5 (11/11), 2:0.238 (5/16)|2.23/2.67|2.28/4.12|2.05 (1559)|0/0|0|
+|final_s1_7|48.44 (64)|1:0.32 (8/17), 2:0.474 (9/10)|3.73/3.9|3.07/6.2|13.8 (2442)|0/0|0|
+|final_s1_99|19.57 (46)|1:0.417 (10/14), 2:0.368 (7/12)|3.87/6.25|3.08/3.92|4.27 (1825)|0/0|0|
+|final_s1p_12345|0 (62)|1:0.378 (14/23)|3.63/4.2|2.43/5.25|0 (1092)|0/1|0|
+|final_s1p_2024|5.83 (103)|1:0.462 (21/18)|2.45/7.5|7.27/7.27|0 (1789)|0/0|0|
+|final_s1p_7|14.18 (134)|1:0.25 (10/30)|5.07/13.27|8/8|0 (2089)|0/0|0|
+|final_s1p_99|21.48 (135)|1:0.442 (24/19)|2.72/2.78|2.78/6.92|0 (2381)|0/1|0|
+|final_s2_12345|30.95 (42)|1:0.261 (17/6), 2:0.368 (12/7)|3.02/3.02|1.35/6.08|2.47 (1051)|0/0|0|
+|final_s2_2024|24.72 (89)|1:0.435 (10/13), 2:0.296 (8/19)|3.35/3.35|3.13/5.05|4.75 (2612)|0/1|0|
+|final_s2_7|41.82 (110)|1:0.25 (21/7), 2:0.5 (12/12)|5.57/5.57|1.68/5.95|9.07 (2591)|0/0|0|
+|final_s2_99|41.54 (65)|1:0.409 (13/9), 2:0.28 (7/18)|7.8/7.8|2.33/6.17|7.94 (2140)|0/0|0|
+|final_sk_12345|30.43 (69)|1:0.231 (20/6), 2:0.478 (11/12)|2.6/4.23|1.85/6.7|2.43 (1977)|0/0|0|
+|final_sk_2024|35.14 (37)|1:0.364 (14/8), 2:0.316 (13/6)|4.32/4.32|1.93/6.43|4.65 (1442)|0/0|0|
+|final_sk_7|35.29 (85)|1:0.273 (16/6), 2:0.5 (6/6)|7.68/7.68|3.82/6.43|4.84 (2064)|0/1|0|
+|final_sk_99|40.91 (44)|1:0.286 (15/6), 2:0.231 (6/20)|13.67/13.67|6.58/6.58|9.27 (2115)|0/1|0|
+
+|run|0–1s % (n)|1–3s % (n)|3–5s % (n)|5–7s % (n)|7s+ % (n)|
+|---|---|---|---|---|---|
+|final_s1_12345|50.0 (6)|100.0 (6)|87.5 (8)|62.5 (8)|0.0 (11)|
+|final_s1_2024|26.3 (19)|0.0 (8)|60.0 (5)|50.0 (4)|— (0)|
+|final_s1_7|47.1 (17)|41.7 (12)|66.7 (15)|50.0 (12)|25.0 (8)|
+|final_s1_99|31.8 (22)|20.0 (5)|0.0 (7)|0.0 (8)|25.0 (4)|
+|final_s1p_12345|0.0 (4)|0.0 (20)|0.0 (21)|0.0 (10)|0.0 (7)|
+|final_s1p_2024|0.0 (6)|0.0 (17)|0.0 (13)|14.3 (21)|6.5 (46)|
+|final_s1p_7|35.7 (14)|33.3 (18)|0.0 (29)|17.6 (17)|8.9 (56)|
+|final_s1p_99|0.0 (10)|0.0 (26)|15.8 (19)|27.8 (18)|33.9 (62)|
+|final_s2_12345|22.2 (9)|12.5 (16)|50.0 (4)|100.0 (7)|0.0 (6)|
+|final_s2_2024|28.6 (14)|0.0 (11)|40.0 (5)|10.0 (10)|30.6 (49)|
+|final_s2_7|63.6 (11)|23.3 (30)|77.8 (18)|37.5 (24)|33.3 (27)|
+|final_s2_99|50.0 (18)|30.0 (10)|16.7 (6)|0.0 (4)|51.9 (27)|
+|final_sk_12345|50.0 (4)|35.7 (14)|0.0 (16)|7.7 (13)|59.1 (22)|
+|final_sk_2024|23.5 (17)|87.5 (8)|— (0)|28.6 (7)|0.0 (5)|
+|final_sk_7|50.0 (12)|16.7 (30)|29.2 (24)|0.0 (3)|75.0 (16)|
+|final_sk_99|0.0 (7)|27.3 (11)|69.2 (13)|41.7 (12)|100.0 (1)|
+

@@ -1,0 +1,33 @@
+{
+  "seat": "opus",
+  "item": "enemies-ai",
+  "round": 17,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6.5,
+    "lighting_render": 7,
+    "readability": 6,
+    "juice_feel": 6,
+    "fidelity_to_brief": 6.5,
+    "innovation": 6.5
+  },
+  "avg": 6.42,
+  "blind_tiles": {
+    "A": {
+      "score": 5
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 9
+    }
+  },
+  "blind_result": "Ours (A) below B (DDG) and C (SoR4).",
+  "largest_gap": "2P brackets still form on one side and one depth row: s1 2P one-sided 43.21% (n 81), its 1-3 s engagement bin 18/29 (62%) - the moment a player first gets surrounded; marauders queue along the same Z lane left or right of a hero. Fixed = a second foe takes the opposite side and a different Z within ~1.5 s; one-sided <= 25% on s1/s2/skeleton 2P and the 1-3 s bin <= 30%.",
+  "secondary_notes": [
+    "Reactions improved but rare and small: c_react brace 15 foe-frames, fear 3, no rally roar; at the game camera bystanders mostly read as walking upright; the 2x crop shows a real kneel/brace and a foe running off.",
+    "2P s1 first-attack p90 4.3 s / max 6.2 s vs 1P 2.28 s; skeleton late bin 13/22 one-sided.",
+    "Pinned veto holds 18/18; gates 0 softlocks; confirm the coBracket null guard (rejected full2P had 14 TypeErrors)."
+  ]
+}

@@ -53,15 +53,15 @@ const run = gait({
 
 // Seraphine owns both hover and READY presentation; confirmation must retain the body line.
 const SELECT_PRESENTATION = {
-  // C2 r9 (Seraphine iter 16): hip over the support foot, counter-rotated shoulders and bent off arm; weight over the
+  // C2 r10 (Seraphine iter 17): hip over the support foot, counter-rotated shoulders and bent off arm; weight over the
   // right (back) leg with that hip up, the left knee relaxed forward/in on a raised heel, shoulders counter-tilted,
-  // head turned; Dawn raised right, Dusk low outside the hip. The static presentation clears the body,
+  // head turned; Dawn lowered clear of the torso, Dusk held at the hip. The static presentation clears the body,
   // so disable the gameplay blade guard, which otherwise rotates the low sabre up beside her face.
   frames: 120, loop: true, plant: 1, guard: 0, breathe: 0.8, tags: ['idle'],
   keys: [
-    { f: 0, pose: { ...torso({ pelvis: -24, yaw: 29, pitch: -3, roll: 27, pelvisRoll: -16, look: 0.55, hy: -19, hr: -2 }), upperarm_L: [35, 0, -10] }, hips: [-0.025, -0.064, 0.14], ...feet([0.19, 0.09, 0.095, -32, 5], [-0.025, 0, -0.012, 0, 12]), wpn: W([0.3, 0.02, 0.42], dir(24, 64), [0.92, 0.19, 0.35]), wpnL: WL([0.16, -0.16, -0.40], dir(-90, -38), [0.92, 0.19, 0.35]) },
-    { f: 60, pose: { ...torso({ pelvis: -24, yaw: 30, pitch: -2, roll: 26, pelvisRoll: -16, look: 0.55, hy: -19, hr: -2 }), upperarm_L: [35, 0, -10] }, hips: [-0.025, -0.068, 0.14], ...feet([0.19, 0.09, 0.095, -32, 5], [-0.025, 0, -0.012, 0, 12]), wpn: W([0.3, 0.0, 0.42], dir(25, 63), [0.92, 0.19, 0.35]), wpnL: WL([0.17, -0.17, -0.40], dir(-90, -39), [0.92, 0.19, 0.35]) },
-    { f: 120, pose: { ...torso({ pelvis: -24, yaw: 29, pitch: -3, roll: 27, pelvisRoll: -16, look: 0.55, hy: -19, hr: -2 }), upperarm_L: [35, 0, -10] }, hips: [-0.025, -0.064, 0.14], ...feet([0.19, 0.09, 0.095, -32, 5], [-0.025, 0, -0.012, 0, 12]), wpn: W([0.3, 0.02, 0.42], dir(24, 64), [0.92, 0.19, 0.35]), wpnL: WL([0.16, -0.16, -0.40], dir(-90, -38), [0.92, 0.19, 0.35]) },
+    { f: 0, pose: { ...torso({ pelvis: -24, yaw: 29, pitch: -3, roll: 31, pelvisRoll: -20, look: 0.55, hy: -26, hp: 3, hr: -4 }), upperarm_L: [48, 0, -15] }, hips: [-0.015, -0.045, 0.18], ...feet([0.24, 0.10, 0.12, -35, 5], [-0.025, 0, -0.012, 0, 12]), wpn: W([0.14, -0.58, 0.53], dir(34, -58), [0.92, 0.19, 0.35]), wpnL: WL([0.12, -0.25, -0.36], dir(-90, -38), [0.92, 0.19, 0.35]) },
+    { f: 60, pose: { ...torso({ pelvis: -24, yaw: 30, pitch: -2, roll: 30, pelvisRoll: -20, look: 0.55, hy: -26, hp: 3, hr: -4 }), upperarm_L: [48, 0, -15] }, hips: [-0.015, -0.049, 0.18], ...feet([0.24, 0.10, 0.12, -35, 5], [-0.025, 0, -0.012, 0, 12]), wpn: W([0.14, -0.57, 0.53], dir(35, -57), [0.92, 0.19, 0.35]), wpnL: WL([0.13, -0.26, -0.36], dir(-90, -39), [0.92, 0.19, 0.35]) },
+    { f: 120, pose: { ...torso({ pelvis: -24, yaw: 29, pitch: -3, roll: 31, pelvisRoll: -20, look: 0.55, hy: -26, hp: 3, hr: -4 }), upperarm_L: [48, 0, -15] }, hips: [-0.015, -0.045, 0.18], ...feet([0.24, 0.10, 0.12, -35, 5], [-0.025, 0, -0.012, 0, 12]), wpn: W([0.14, -0.58, 0.53], dir(34, -58), [0.92, 0.19, 0.35]), wpnL: WL([0.12, -0.25, -0.36], dir(-90, -38), [0.92, 0.19, 0.35]) },
   ],
 };
 

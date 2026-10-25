@@ -1,0 +1,41 @@
+You are the Combat & AI builder for the enemy crowd AI on KnotzCopperAx (GPT-6.1 Sol, high — you built iter 16). Item: enemies-ai,
+iter 17. THIS IS THE FINAL ROUND before player testing (owner: items under 7.0 get ONE last round built on new, intricately
+prompted reference images; make it count — the best score possible in one round). Work context-lean.
+Read docs/notes/c2-briefs/r16_common.txt (round rules), your "## Wave C2 r16" notes in docs/notes/enemies-ai.md (f16-f19, the
+four-seed table, the snapshots in progress/shots/enemies-ai/c2r16/ incl. CrowdDirector.r15.txt / kit.r15.txt) and the r16 board
+verdicts progress/qa/board-c2/enemies-ai-r16/seat-*.json + evidence (probes/*/ai_stage.json, clips/c_s2_2p/fullsheet.png +
+frame_0126.png, crops/c_s2_2p_frame0126_right-hero-cluster_2x.png, clips/c_react/fullsheet.png, clips/c_sk_pair_2p/fullsheet.png).
+
+NEW REFERENCES (generated for this round, reviewed; reference only, never ship them):
+  - docs/refs/c2/ai/crowd_bracket_2p.png — the STAGING target: two heroes a third of a screen apart, each bracketed (enemies on
+    BOTH his left and right at different lane depths, clear gaps, nobody overlapping), ONE attacker per hero mid-swing, the rest in
+    a loose ring at striking distance waiting/circling, one stepping round to the open side, every foe facing its hero.
+  - docs/refs/c2/ai/crowd_reaction_poses.png — the REACTION pose targets for the same marauder: (1) neutral stance, (2) RECOIL/flinch
+    (big step back, shield thrown up, head away), (3) FEAR/hesitate (hunched, weight back, sword down), (4) RALLY/roar (chest out,
+    head back, sword overhead), (5) BRACE (deep crouch behind the shield), (6) CIRCLING (side-step, foot lifted). Each is a big
+    OUTLINE change readable at a small size.
+
+Board C2 r16 = 6.5 FAIL (Opus 6.5 / Astra 6.5 / Muse 6.33); readability 6 from all three. Credited: first-attack service (1P p90
+1.77 s; 5 of 6 2P probes ≤ 4.1 s), 1P flanking 0 %, the pinned veto (18/18, 19/19, 0 outer), downed-hero space, 0 softlocks.
+Still failing, in order:
+  1. SUSTAINED 2P BRACKET (all three, largest gap): one-sided 15 / 46.9 % (S1 seeds 12345 / 7), 45.2 / 34.8 % (S2), 45.5 / 35.3 %
+     (skeleton); S2 REGRESSED from r15's 18.9 %; in S2 seed 12345 the 5-7 s engagement bins are 25/36 one-sided — the bracket
+     collapses the longer a fight runs; both marauders on Brann's same side at 19.5-20.5 s. Diagnose why the r15 balancer held S2
+     better (diff your f19 against CrowdDirector.r15.txt for S2 behaviour) and keep what helped S1; make an opposite-side
+     assignment PERSIST through repositioning, knockdowns, crossings and target changes until that foe actually threatens from
+     that side, and re-establish it within ~1.5 s when lost. Target: every 2P probe (S1/S2/skeleton, seeds 12345 + 7, ideally all
+     four seeds) one-sided ≤ 25 % with n ≥ 20, no engagement bin ≥ 5 s above 40 %, minority-side attack share ≥ 0.35 per hero.
+     The clips must LOOK like crowd_bracket_2p.png.
+  2. READABLE REACTIONS (all three): non-hit foes stand in near-identical upright poses when an ally is launched or a hero lands a
+     big hit; only the launched body reads. Implement the reference poses as strong procedural/clip overlays (RigPost /
+     Animator.impulse or short authored clips) — recoil, fear, rally roar, brace, circling — chosen by context (an ally launched
+     nearby → recoil or fear; after a hero is floored → rally roar; facing a charging hero → brace), held ~0.4-0.8 s, big enough to
+     change the silhouette at 1600x900, never delaying owed swings (service guard stays). Show them in a reaction clip.
+  3. Small: S2 seed 7 first-attack 7.48 s tail; a launched foe drawn horizontal over a torch/hero cluster read as a glitch (Muse)
+     — check launch arcs don't clip through props/heroes at the game camera.
+Keep: pinned veto (0 outer), downed-hero space, first-swing service, 2P pace (stage 4 ≤ ~780 s), 0 softlocks, bosses/frozen art
+untouched. GATE: strict 1P + full 1P + full 2P, 0 softlocks. Use KCA_PORT=5193. Evidence: the four-seed per-stage table (n with
+every %), engagement-bin one-sided table, ≥ 8 s melee-only clips (S1 2P, S2 2P, skeleton) with sheets from evenly spaced MP4
+frames placed next to crowd_bracket_2p.png, a reaction clip + a still panel next to crowd_reaction_poses.png, pinned probes, gate
+summaries. List the references in refs_used. progress: --item enemies-ai --status building --iter 17 → critic. Notes
+"## Wave C2 r17". Do not commit. Kill every process you started. End your final message with the json block.

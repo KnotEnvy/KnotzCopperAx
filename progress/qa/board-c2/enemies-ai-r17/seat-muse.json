@@ -1,0 +1,33 @@
+{
+  "seat": "muse",
+  "item": "enemies-ai",
+  "round": 17,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6,
+    "lighting_render": 6,
+    "readability": 5,
+    "juice_feel": 5,
+    "fidelity_to_brief": 6,
+    "innovation": 6
+  },
+  "avg": 5.67,
+  "blind_tiles": {
+    "A": {
+      "score": 5
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 8
+    }
+  },
+  "blind_result": "ours (A) below both references",
+  "largest_gap": "Sustained 2P flanking still one-sided: s1 2P 43.21% of n 81 (seed 12345); builder's own four-seed means ~35-37%, S1/S2 slightly worse than r16. Flank duties must persist through repositioning past the first 5 s of a fight.",
+  "secondary_notes": [
+    "Reactions still unreadable at game camera: near-identical upright bystanders around a floored foe; no compact airborne handling visible.",
+    "S1 2P first-attack p90 4.3 s / max 6.2 s, ee08 8.14%.",
+    "Director fragility: rejected full2P kept with 14 coBracket null-plan TypeErrors."
+  ]
+}

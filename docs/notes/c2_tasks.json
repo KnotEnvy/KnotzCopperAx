@@ -1641,7 +1641,7 @@
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-weapons-r11-muse"
       },
       "c2-pack-shared-fire-library-r15": {
-        "status": "RUNNING",
+        "status": "DONE",
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-pack-shared-fire-library-r15"
       },
       "c2-board-seraphine-r16-opus": {
@@ -1670,17 +1670,89 @@
       },
       "c2-ref-seraphine-r17": {
         "who": "GPT-6.1 Sol low imagegen — 3 sheets (head turnaround, profile hair closeup, select pose)",
-        "status": "RUNNING",
-        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-ref-seraphine-r17"
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-ref-seraphine-r17",
+        "review": "ACCEPTED all 3 (turnaround: low hairline covers temples, volume, locks into braid; profile closeup best — ignore pointed circlet front; select pose S-curve, scales, leather leggings — ignore heels)"
       },
       "c2-ref-ai-r17": {
         "who": "GPT-6.1 Sol low imagegen — crowd_bracket_2p + crowd_reaction_poses",
-        "status": "RUNNING",
-        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-ref-ai-r17"
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-ref-ai-r17",
+        "review": "ACCEPTED both (bracket: each hero foes both sides, gaps, one attacker per hero; reaction sheet: 6 distinct silhouettes)"
       },
       "c2-pack-magic-vfx-r18": {
-        "status": "RUNNING",
+        "status": "DONE",
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-pack-magic-vfx-r18"
+      },
+      "c2-r16e-seraphine": {
+        "who": "GPT-6.1 Sol high — r10_heroes_seraphine.txt FINAL round on r17 refs",
+        "status": "DONE",
+        "port": 5192,
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16e-seraphine",
+        "result": "i17 FINAL critic: fuller locks, temple/ear coverage, smooth cuff, compact sun-disc, hand-on-hip select; 29888 tris"
+      },
+      "c2-r16c-ai": {
+        "who": "GPT-6.1 Sol high — r7_ai.txt FINAL round on r17 refs",
+        "status": "DONE",
+        "port": 5193,
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16c-ai",
+        "result": "i17 FINAL critic: persistent flank duties, reaction poses (recoil/fear/rally/brace/circle — read clearly at 1x), compact airborne; flank means S1 37 / S2 35 / skel 35 % (targets unmet); pinned 36/36"
+      },
+      "c2-commit-r16r": {
+        "status": "DONE",
+        "result": "COMMITTED b0eba41 (71 files) earth r18 + fire r15 + Seraphine i16 + boards; refs + logs + gate reports left"
+      },
+      "c2-board-firelib-r15-astra": {
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-firelib-r15-astra"
+      },
+      "c2-board-firelib-r15-sol": {
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-firelib-r15-sol"
+      },
+      "c2-board-firelib-r15-muse": {
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-firelib-r15-muse"
+      },
+      "c2-board-earth-r18-astra": {
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-earth-r18-astra"
+      },
+      "c2-board-earth-r18-sol": {
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-earth-r18-sol"
+      },
+      "c2-board-earth-r18-muse": {
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-earth-r18-muse"
+      },
+      "c2-pack-hero-seraphine-r17": {
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-pack-hero-seraphine-r17"
+      },
+      "c2-board-seraphine-r17-opus": {
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-seraphine-r17-opus"
+      },
+      "c2-board-seraphine-r17-astra": {
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-seraphine-r17-astra"
+      },
+      "c2-board-seraphine-r17-muse": {
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-seraphine-r17-muse"
+      },
+      "c2-pack-enemies-ai-r17": {
+        "status": "RUNNING",
+        "taskId": "node:delegated-task:command%3Amcp%3Afe9525a1-e0ad-4a1d-918e-1f01d10439c1%3Adelegate-task%3Ac2-pack-enemies-ai-r17"
+      },
+      "c2-devservers-shutdown": {
+        "status": "DONE",
+        "result": "5191-5193 stopped (vite pids 340292-4), logs moved to progress/tmp/devserver-logs-r16, pids file removed; 5190 stays"
+      },
+      "c2-qa-playtest-gate-r16": {
+        "status": "RUNNING",
+        "taskId": "node:delegated-task:command%3Amcp%3Afe9525a1-e0ad-4a1d-918e-1f01d10439c1%3Adelegate-task%3Ac2-qa-playtest-gate-r16"
       }
     },
     "results": {
@@ -1813,7 +1885,10 @@
       "hero-seraphine-r15": "6.5 FAIL (astra 7.0 / opus 6.5 / muse 6.33): swept mass = swim cap / ribbed helmet, high hairline, select mannequin -> Sol continues r9_heroes_seraphine.txt (target 7.0)",
       "hero-weapons-r11": "7.5 FAIL (astra 7.58 / sol 7.5 / muse 7.5), from 7.25 — REACHED 7.5, frozen. Open: ax hotspot bloom, Dusk no metal range + contact trail hook, Grudgebrand flat-angle blowout",
       "hero-seraphine-r16": "6.58 FAIL (astra 6.75 / muse 6.67 / opus 6.33): still a cap in profile (bare temple wedge), regular grooves, faceted cuff, stocky select -> MISSES 7: Sol-low ref sheets r17 + ONE final round",
-      "enemies-ai-r16": "6.5 FAIL (opus 6.5 / astra 6.5 / muse 6.33): 2P flanks one-sided 35-47%, S2 regressed; reactions unreadable -> MISSES 7: Sol-low staging refs r17 + ONE final round"
+      "enemies-ai-r16": "6.5 FAIL (opus 6.5 / astra 6.5 / muse 6.33): 2P flanks one-sided 35-47%, S2 regressed; reactions unreadable -> MISSES 7: Sol-low staging refs r17 + ONE final round",
+      "shared-fire-library-r15": "7.33 FAIL (muse 7.5 / sol 7.33 / astra 7.33), flat median (lighting 8): >= 7 cutoff -> DONE. Open: smooth sheet bodies at 1x, campfire presence vs pot/tripod, body burn arms/waist only",
+      "magic-vfx-r18": "7.58 FAIL (astra 7.58 / sol 7.58 / muse 7.5), from 7.08 — Opus swap worked, DONE. Open: cracks read as lightning, fist blocky gauntlet",
+      "hero-seraphine-r17": "6.67 FAIL FINAL (astra 6.83 / muse 6.67 / opus 6.5), up from 6.58 on the r17 refs; hair coverage credited. Stops (owner: one ref round). Open: face appeal, pumpkin front ribs, faceted braid, stocky select, braid-along-arm in face cam (verify)"
     },
     "next_briefs": {
       "shared-fire-library": "docs/notes/c2-briefs/r13_fire.txt (Opus continues — shading pass on procedural flames)",

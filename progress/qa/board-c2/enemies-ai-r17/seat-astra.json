@@ -1,0 +1,33 @@
+{
+  "seat": "astra",
+  "item": "enemies-ai",
+  "round": 17,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6,
+    "lighting_render": 7,
+    "readability": 6.5,
+    "juice_feel": 6,
+    "fidelity_to_brief": 6.5,
+    "innovation": 6.5
+  },
+  "avg": 6.42,
+  "blind_tiles": {
+    "A": {
+      "score": 6
+    },
+    "B": {
+      "score": 8
+    },
+    "C": {
+      "score": 9
+    }
+  },
+  "blind_result": "Ours is A, below B (DDG) and C (SoR4).",
+  "largest_gap": "Sustained co-op flanking unreliable: c_s2_2p 5.97-8.22 s Brann's opponents converge on his left; recovery sheet ends with Gorrim's opponents on his left; s1 2P 43.21%, s2 2P 30.95% one-sided. Flank duties must produce completed bounded-time repositioning after displacement or a completed attack; restore opposite-side threats within 2 s, < 20% one-sided across seeds incl. later windows, pinned safety kept.",
+  "secondary_notes": [
+    "2x crop shows a crouched face-guarding foe vs an upright neighbour (reactions not absent) but full-camera sheets don't show the range of fear/rally/recoil; airborne silhouettes awkwardly splayed.",
+    "2P s1 first-attack p90 4.3 s, max 6.2 s, inactivity up to 6.52 s; 1P s1 30.21% one-sided.",
+    "Pinned 18/18 inner, downed recovery space, clean reports; builder gates not rerun."
+  ]
+}

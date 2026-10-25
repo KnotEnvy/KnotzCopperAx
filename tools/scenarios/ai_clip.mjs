@@ -9,6 +9,7 @@ import path from 'node:path';
 
 export default async (api) => {
   const E = (fn, arg) => api.evalGame(fn, arg);
+  if (process.env.AI_FLAGS) await E(flags => Object.assign(window.__KCA.game.ai.director, flags), JSON.parse(process.env.AI_FLAGS));
   const wave = Number(process.env.AI_WAVE || 0), warm = Number(process.env.AI_WARM || 4000);
   const n = Number(process.env.AI_FRAMES || 180), step = Number(process.env.AI_STEP || 33);
   await E(() => { const k = window.__KCA; if (k.debug && k.debug.god) k.debug.god(true); });
@@ -95,7 +96,7 @@ export default async (api) => {
       const sx = (a) => (new V(a.pos.x, a.pos.y + (a.height || 1.8) * 0.55, a.pos.z).project(c).x + 1) / 2 * w;
       const hit = new Set(R.hits.filter((h) => g.tick - h[0] < 3).map((h) => h[1]));
       R.frames.push({ tick: g.tick, heroes: g.world.query({ kind: 'hero' }).map((h) => [h.id, Math.round(sx(h)), h.fsm.name]),
-        foes: g.world.query({ team: 'enemies' }).filter((e) => e.alive && e.kind !== 'boss' && e.kind !== 'mount').map((e) => { const x = sx(e); return [e.typeId, e.id, e.fsm.name, Math.round(x), Math.round(Math.min(x, w - x)), hit.has(e.id) ? 1 : 0]; }) });
+        foes: g.world.query({ team: 'enemies' }).filter((e) => e.alive && e.kind !== 'boss' && e.kind !== 'mount').map((e) => { const x = sx(e); return [e.typeId, e.id, e.fsm.name, Math.round(x), Math.round(Math.min(x, w - x)), hit.has(e.id) ? 1 : 0, e.animator?.cur?.name || '', +e.pos.y.toFixed(2)]; }) });
     };
   });
   for (let i = 0; i < n; i++) {
@@ -106,6 +107,8 @@ export default async (api) => {
   }
   const r = await E(() => { const R = window.__CLIP, w = window.innerWidth, lim = 90 / 1600 * w; let struck = 0, struckIn = 0, anyCut = 0; for (const f of R.frames) { let cut = false; for (const e of f.foes) { if (e[2] !== 'enter' && e[4] < lim) cut = true; if (e[5]) { struck++; if (e[4] >= lim) struckIn++; } } if (cut) anyCut++; } return { w, frames: R.frames.length, struckFoeFrames: struck, struckInside90px: struckIn, framesAnyFoeWithin90px: anyCut, minStruckInsetPx: Math.min(...R.frames.flatMap((f) => f.foes.filter((e) => e[5]).map((e) => e[4])), 9999), list: R.frames }; });
   r.find = found;
+  r.authoredPoseFrames = {};
+  for (const frame of r.list) for (const foe of frame.foes) if (foe[6]?.startsWith('crowd_')) r.authoredPoseFrames[foe[6]] = (r.authoredPoseFrames[foe[6]] || 0) + 1;
   fs.writeFileSync(path.join(api.outDir, 'clip_foes.json'), JSON.stringify(r));
   api.log('CLIP ' + JSON.stringify({ ...r, list: undefined }));
 };

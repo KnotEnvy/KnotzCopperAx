@@ -4,9 +4,9 @@
   "wave": "B",
   "status": "critic",
   "iter": 18,
-  "score": 7.08,
+  "score": 7.58,
   "verdict": "FAIL",
-  "gap": "L2 columns render maroon-brown (wood posts) unlike L1/L3 blue stone; straight slits not cracks; L4 fist = stacked boulders + zigzag glyph; boss columns hidden",
+  "gap": "r16 done (7.58, >= 7.5). Open: L2 cracks read as lightning linework (recess into chipped fissures), L4 fist blocky gauntlet, boss cluster partly in melee pile",
   "note": "Opus 5.5: L2 = same slate stone (spill removed, magma tail gated; face table 0/12 -> 12/12 blue>=red), diagonal glowing joints + spalls + baked forking crack networks (no slits), carved clenched fist (knuckle row, finger gaps, thumb across, narrow wrist; reads unlit), boss showcase cluster (occ 0). Pair 7.06->6.96 ms; A/B 0 new programs, casts <=1.013.",
   "shots": [
     "progress/shots/magic-vfx/c2r18/stage1-1p/hold.png",
@@ -176,8 +176,16 @@
       "verdict": "FAIL",
       "gap": "L2 columns render maroon-brown (wood posts) unlike L1/L3 blue stone; straight slits not cracks; L4 fist = stacked boulders + zigzag glyph; boss columns hidden",
       "shot": "progress/shots/magic-vfx/c2r17/stage1-1p/hold.png"
+    },
+    {
+      "t": "2026-10-25T19:33:50.603Z",
+      "iter": 18,
+      "score": 7.58,
+      "verdict": "FAIL",
+      "gap": "r16 done (7.58, >= 7.5). Open: L2 cracks read as lightning linework (recess into chipped fissures), L4 fist blocky gauntlet, boss cluster partly in melee pile",
+      "shot": "progress/shots/magic-vfx/c2r18/stage1-1p/hold.png"
     }
   ],
   "created": "2026-09-24T12:09:13.068Z",
-  "updated": "2026-10-25T19:05:54.992Z"
+  "updated": "2026-10-25T19:33:50.603Z"
 }

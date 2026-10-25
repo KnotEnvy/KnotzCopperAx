@@ -1,0 +1,33 @@
+{
+  "seat": "muse",
+  "item": "hero-seraphine",
+  "round": 17,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6,
+    "lighting_render": 7,
+    "readability": 8,
+    "juice_feel": 6,
+    "fidelity_to_brief": 7,
+    "innovation": 6
+  },
+  "avg": 6.67,
+  "blind_tiles": {
+    "A": {
+      "score": 6
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 5
+    }
+  },
+  "blind_result": "Ours (A) below modern B, above retro C.",
+  "largest_gap": "Profile hair still a cap: at yaw 90 a single hard straight diagonal lower edge from crown to behind the ear with a thin pointed overlap strand and a dark hard-shadow underside. Fixed = fuller swept locks with volume covering temples to the ears and a soft feathered hairline, no single diagonal edge or spike tip.",
+  "secondary_notes": [
+    "Braid below the now-smooth cuff renders as chunky faceted blocks at yaw 180.",
+    "Select figure stiff/stocky, thick thighs, small flat-lit face; sabre reads as a flat gold oar in the crop.",
+    "Mouth-corner shadow and nose-base shading persist."
+  ]
+}

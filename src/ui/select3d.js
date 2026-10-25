@@ -252,7 +252,7 @@ const SELECT_GRADE = {
   // pushed (rimMul) so each reads as a bright edge against the darkened wall pocket; Seraphine's scene-lit share (hemi / fill / spot: flat light)
   // drops and her directional key carries her, so she gets a lit side and a real shadow side.
   brann: { key: '#ffe2c8', keyMul: 0.95, amb: ['#7f93c8', 0.09], scene: [0.95, 0.98, 1.03], rimMul: 1.7 },
-  seraphine: { key: '#fff0dc', keyMul: 1.6, amb: ['#8a9ac8', 0.04], scene: [0.80, 0.76, 0.68], desat: 0.10, rough: 0.86, rimMul: 1.0 },
+  seraphine: { key: '#ffe8d2', keyMul: 1.15, amb: ['#b4bdd6', 0.13], scene: [0.86, 0.83, 0.78], desat: 0.07, rough: 0.62, rimMul: 0.8 },
   gorrim: { key: '#ffe6cc', keyMul: 1.18, amb: ['#7f93c8', 0.09], rimMul: 1.8 },
 };
 function gradeSelectHero(h, id) {

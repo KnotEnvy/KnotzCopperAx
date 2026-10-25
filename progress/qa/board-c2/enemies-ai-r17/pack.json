@@ -1,0 +1,101 @@
+{
+  "item": "enemies-ai",
+  "round": 17,
+  "images": [
+    {
+      "path": "blind/blind.png",
+      "what": "Blind comparison composite: three tiles labelled with letters only, order randomised, scaled to equal height. The game tile has its HUD removed (top bars, stage card, combo counter, popups); the other tiles are shipped-game stills from the modern reference set."
+    },
+    {
+      "path": "c_s1_2p/fullsheet.png",
+      "what": "Stage 1 2P melee-only bot fight (Brann + Seraphine, seed 12345, bracket finder, 8 s warm-up), 12 evenly spaced MP4 frames over 8.22 s, timestamps drawn in the corner."
+    },
+    {
+      "path": "c_s2_2p/fullsheet.png",
+      "what": "Stage 2 2P melee-only bot fight (Gorrim + Brann, seed 12345, bracket finder, 8 s warm-up), 12 evenly spaced MP4 frames over 8.22 s, timestamps drawn in the corner."
+    },
+    {
+      "path": "c_sk_pair_2p/fullsheet.png",
+      "what": "Stage 2 skeleton wave (wave 1 of stage 2, Gorrim + Brann, seed 7, melee-only bots, 8 s warm-up), 12 evenly spaced MP4 frames over 8.22 s, timestamps drawn in the corner."
+    },
+    {
+      "path": "img/react_bystanders_2x.png",
+      "what": "2x nearest-neighbour crop of a 1600x900 game-camera still (stage 1, Brann + Seraphine, seed 7, melee-only bots, reaction finder): a floored foe and the neighbouring foes reacting, HUD outside the crop."
+    },
+    {
+      "path": "img/spacing_and_edge_stills.png",
+      "what": "Top: 1600x900 game-camera still scaled to 1200 wide (stage 1 2P, Brann + Seraphine on screen with foes between and around them). Bottom: 1600x900 still scaled to 1200 wide (stage 2 pinned-hero sequence, Gorrim held at the left frame edge, the 2P start prompt visible at top right)."
+    },
+    {
+      "path": "c_pinned_left_s2/fullsheet.png",
+      "what": "Pinned-hero sequence (stage 2, Gorrim held at the left frame edge, melee-only bots, seed 7): 12 evenly spaced MP4 frames over 8.22 s, timestamps drawn in the corner."
+    },
+    {
+      "path": "img/flank_recovery_and_downed_sheets.png",
+      "what": "Top: flank-recovery clip sheet (stage 2, seed 7, co-op flank-balancer finder, melee-only bots), 12 evenly spaced MP4 frames over 8.22 s. Bottom: downed-hero clip sheet (stage 1, seed 7, gank-pile finder, melee-only bots), 12 evenly spaced MP4 frames over 8.22 s."
+    }
+  ],
+  "clips": [
+    { "path": "c_s1_2p/clip.mp4", "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0" },
+    { "path": "c_s2_2p/clip.mp4", "clipcheck": "freeze 0 · spike 26 · flash 0 · blank 0" },
+    { "path": "c_sk_pair_2p/clip.mp4", "clipcheck": "freeze 0 · spike 19 · flash 0 · blank 0" },
+    { "path": "c_react/clip.mp4", "clipcheck": "freeze 0 · spike 31 · flash 0 · blank 0" },
+    { "path": "c_pinned_left_s2/clip.mp4", "clipcheck": "freeze 0 · spike 10 · flash 0 · blank 0" },
+    { "path": "c_cross/clip.mp4", "clipcheck": "freeze 0 · spike 26 · flash 0 · blank 0" },
+    { "path": "c_down/clip.mp4", "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0" }
+  ],
+  "probes": [
+    {
+      "name": "stage 1, 2P, seed 12345, 120 s (ai_stage)",
+      "path": "probe_s1_2p/ai_stage.json",
+      "headline": "eligible: 7020 frames, 2188 with 2+ standing foes. ee08 8.14 % (framesEE 2188), eh06 8.63 %, hh08 7.79 %, anyFoeClipped 0.8 %, first-attack p90 4.3 s / max 6.2 s (n 14), attacks n 47 with outerPinned 0, flank one-sided 43.21 % of n2o 81."
+    },
+    {
+      "name": "stage 2, 2P, seed 12345, 120 s (ai_stage)",
+      "path": "probe_s2_2p/ai_stage.json",
+      "headline": "eligible: 7005 frames, 1051 with 2+ standing foes. ee08 2.47 % (framesEE 1051), eh06 7.42 %, hh08 3.89 %, anyFoeClipped 1.53 %, first-attack p90 3.02 s / max 3.02 s (n 8), attacks n 42 with outerPinned 0, flank one-sided 30.95 % of n2o 42."
+    },
+    {
+      "name": "stage 2 skeleton wave (wave 1), 2P, seed 12345, 120 s (ai_stage)",
+      "path": "probe_sk_2p/ai_stage.json",
+      "headline": "eligible: 6997 frames, 1977 with 2+ standing foes. ee08 2.43 % (framesEE 1977), eh06 7.07 %, hh08 3.32 %, anyFoeClipped 1.7 %, first-attack p90 2.6 s / max 4.23 s (n 11), attacks n 49 with outerPinned 0, flank one-sided 30.43 % of n2o 69."
+    },
+    {
+      "name": "stage 1, 1P, seed 12345, 120 s (ai_stage)",
+      "path": "probe_s1_1p/ai_stage.json",
+      "headline": "eligible: 6886 frames, 1540 with 2+ standing foes. ee08 4.16 % (framesEE 1540), eh06 0.59 %, anyFoeClipped 0.57 %, first-attack p90 2.28 s / max 3.17 s (n 13), attacks n 41 with outerPinned 0, flank one-sided 30.21 % of n2o 96. No 2P hero-hero probe (hh08 not applicable)."
+    },
+    {
+      "name": "pinned hero, stage 2, Gorrim held at left frame edge (ai_pinned)",
+      "path": "c_pinned_left_s2/ai_pinned.json",
+      "headline": "18 attack starts on the pinned hero: inner 18, outer 0, chain continuations 3 (outer chain 0), attackers in frame 18, hero x fraction min 0.076 / mean 0.121 / max 0.198. Director vetoPinned 0, vetoChain 0, vetoEdge 0 in this run."
+    },
+    {
+      "name": "gate strict1P (builder's playthrough summary)",
+      "path": "gate_summaries/strict1p.playthrough.json",
+      "headline": "result gameover, sim 2154 s, softlocks 0, errors 0, finalErrors 0."
+    },
+    {
+      "name": "gate full1P (builder's playthrough summary)",
+      "path": "gate_summaries/full1p.playthrough.json",
+      "headline": "result complete, sim 2477 s, extraCredits 1, softlocks 0, errors 0, finalErrors 0."
+    },
+    {
+      "name": "gate full2P (builder's playthrough summary)",
+      "path": "gate_summaries/full2p.playthrough.json",
+      "headline": "result complete, sim 3022 s, extraCredits 2, softlocks 0, errors 0, finalErrors 0."
+    },
+    {
+      "name": "gate full2P, earlier run with null-plan errors (builder's playthrough summary, failing run kept)",
+      "path": "gate_summaries/full2p-null-plan-rejected.playthrough.json",
+      "headline": "result complete, sim 3076 s, extraCredits 1, softlocks 0, errors 14 (TypeError in CrowdDirector.coBracket, null plan). Kept next to the full2P run above; the later run has errors 0."
+    }
+  ],
+  "errors": [
+    "c_s1_2p first capture: GPU READBACK GARBAGE, 26 striped frames from frame 203 (GPU reset mid-capture). Rejected and rerun once; the rerun is the listed clip. The rejected capture is kept as c_s1_2p-rejected1 and is not listed in images or clips.",
+    "clipcheck spike counts (no freeze, flash or blank in any listed clip): c_s2_2p 26, c_sk_pair_2p 19, c_react 31, c_cross 26. Spikes are change-based flags, not checked one by one as hits.",
+    "Finder-started clips (bracket, react, cross, down) start at the frame where the finder fired; the finder and its frame are recorded in each clip folder's clip_foes.json.",
+    "Gate summaries are the builder's own playthrough runs (not re-run by the QA runner); they are included as the brief asks."
+  ],
+  "key": "blind/key.json"
+}

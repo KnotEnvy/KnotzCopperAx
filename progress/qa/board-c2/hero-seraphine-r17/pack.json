@@ -1,0 +1,62 @@
+{
+  "item": "hero-seraphine",
+  "round": 17,
+  "images": [
+    {
+      "path": "blind/blind.png",
+      "what": "Blind comparison sheet: three unlabelled tiles in shuffled order, each scaled to equal height (game-camera stage frame with HUD removed plus two reference images)"
+    },
+    {
+      "path": "crops/select_seraphine_2x.png",
+      "what": "Select screen with both players READY (1600x900 capture), 2x nearest crop of the Seraphine figure and pose"
+    },
+    {
+      "path": "crops/heads_yaw0_35_90_180.png",
+      "what": "Showcase hero seraphine, cam=face, spin=0: head region at verified body yaw 0, 35, 90 and 180 degrees (left to right), scaled 0.8x"
+    },
+    {
+      "path": "crops/temple_yaw35_90_4x.png",
+      "what": "4x nearest crop of the temple and hairline above the ear: verified yaw 35 (left) and verified yaw 90 (right), showcase cam=face"
+    },
+    {
+      "path": "crops/hairjunction_yaw90_180_4x.png",
+      "what": "4x nearest crop of the hair, nape and braid-cuff junction: verified yaw 90 (left) and verified yaw 180 (right), showcase cam=face"
+    },
+    {
+      "path": "crops/mouth_chin_yaw35_4x.png",
+      "what": "4x nearest crop of the mouth and chin, showcase cam=face at verified yaw 35"
+    },
+    {
+      "path": "stage_attack/sheet_even12.png",
+      "what": "Stage 1 game camera, Seraphine vs bot fight (seed 1): 12 evenly spaced frames from the 90-frame attack clip, 1280x720"
+    },
+    {
+      "path": "ingame_face/face_front.png",
+      "what": "In-game face camera, front framing (2.6 m), Stage 1 Seraphine idle with enemies removed, 1600x900 capture"
+    }
+  ],
+  "clips": [
+    {
+      "path": "stage_idle/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "stage_attack/clip.mp4",
+      "clipcheck": "freeze 0 · spike 11 · flash 0 · blank 0"
+    },
+    {
+      "path": "face_turn/clip.mp4",
+      "clipcheck": "freeze 0 · spike 5 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "head_yaw_verification",
+      "path": "heads/yaw_verification.json",
+      "headline": "Requested vs read-back body yaw (degrees): 0→0, 35→35, 90→90, 180→180"
+    }
+  ],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "All captures fresh from the dev server at 127.0.0.1:5190, 1600x900 unless stated. GPU was ANGLE D3D12 NVIDIA GeForce RTX 5070 in every report; zero pageErrors or consoleErrors across all reports. Head yaws were verified in-page (readback matches request), so the 90 and 180 views are true profile and true back. Clip spikes: stage_attack spikes at frames 67-68 and 78-81 coincide with the logged actor hitstop of the air_slam_land (frames 65-67) and back_attack (frames 78-80) moves. face_turn spikes at frames 3-9: frames 2-5 were reviewed and show the foreground blade crossing the camera; frames 7-9 were not reviewed. Stage clip is a bot fight (seed 1) and the sheet shows 12 evenly spaced MP4 frames, not the first 12 scenario frames. stage_idle is a 72-frame idle clip with enemies removed. Crops are nearest-neighbour from the fresh captures. Reference images are not included in the pack. Select frame shows both READY plaques with no toast."
+}

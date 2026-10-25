@@ -117,19 +117,21 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       c.canStrike = d ? d.canStrike(t, false, e) : true;
       c.flankBusy = !!(d && d.sideBusy && d.sideBusy(e, t, Math.sign(e.pos.x - t.pos.x) || 1)); // gap-closers skip a used flank // offensive specials respect the per-hero strike budget
       const tk = tokens();
+      if (d && d.chargeReact && d.chargeReact(e, t)) return;
+      const route = d && d.coRoute && (!c.heroBusy || !d.v16Bal) && d.coRoute(e, t);
+      if (route) {
+        mode = 'circle'; e.aiWhy = 'coRoute'; e.aiCrossing = true;
+        if (e.animator?.cur?.name === 'crowd_circle') e.gait = null;
+        if (tk) tk.release(e);
+        e.moveTo(route.x, clampZ(game, route.z), route.speed || 1.9); e.faceToward(t);
+        return;
+      }
       // C2 r16 NO GANK PILE (board r14: 'Brann floored with a foe standing on top across frames'): while the hero lies / gets up, no foe
       // stands on him — one within his body's footprint steps back out to ~2.2 m and they take turns when he is up (director.noDownGap: off)
       if (c.heroBusy && d && !d.noDownGap && adx < 1.9 && adz < 1.1 && e.controllable && e.fsm && e.fsm.is('idle', 'walk')) {
         const sd0 = Math.sign(e.pos.x - t.pos.x) || (e.facing ? -e.facing : 1), vr0 = viewRange(game, e.pos.z);
         let bx = t.pos.x + sd0 * 2.2; if (bx < vr0.xMin + 1.0 || bx > vr0.xMax - 1.0) bx = t.pos.x - sd0 * 2.2;
         mode = 'circle'; e.aiWhy = 'downGap'; e.aiCrossing = false; e.moveTo(bx, e.pos.z, 0.95); e.faceToward(t); if (d.stats) d.stats.downGap = (d.stats.downGap || 0) + 1; return;
-      }
-      const route = !c.heroBusy && d && d.coRoute && d.coRoute(e, t);
-      if (route && !c.heroBusy) {
-        mode = 'circle'; e.aiWhy = 'coRoute'; e.aiCrossing = true;
-        if (tk) tk.release(e);
-        e.moveTo(route.x, clampZ(game, route.z), 1.9); e.faceToward(t);
-        return;
       }
       // r7 vanguard (director.entryLane): the wave's first arrival while nobody is on the hero goes straight in —
       // token now, no queueing / hand-overs / column holds, at a run — so a new wave engages within a beat.
@@ -192,6 +194,7 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
       if (!hasToken) atkWalk = 0;
       if (hasToken) {
         mode = 'attack';
+        if (e.animator?.cur?.name === 'crowd_circle') e.gait = null;
         // C2 r1 GIVE-UP: a token holder that hasn't reached a strike spot in ~2.5 s (a hero who keeps moving off, a detour
         // round a hero pinned at the frame edge whose depth keeps following it) hands the token on, so the hero's two
         // attack slots don't sit idle on one stuck foe (showcase crowd: 12 attack starts / min).
@@ -279,7 +282,10 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         if (d.stats) d.stats.menace = (d.stats.menace || 0) + 1;
         return;
       }
-      const slot = d ? d.slotFor(e) : { side: Math.sign(e.pos.x - t.pos.x) || 1, dz: orbit, ring: 1 };
+      let slot = d ? d.slotFor(e) : { side: Math.sign(e.pos.x - t.pos.x) || 1, dz: orbit, ring: 1 };
+      if (d && d.coWaiting && d.coWaiting(e, t) && e.aiCoDuty && (e.pos.x - t.pos.x) * slot.side < -.4) {
+        slot = { ...slot, side: Math.sign(e.pos.x - t.pos.x) || 1, z: t.pos.z, dz: 0, x: 2.35, co: false, cross: false, flank: false };
+      }
       // Waiting ring stays in the fight; the director hands out distinct x lanes per flank (slot.x, r5).
       // r5: rings are distinct x lanes per slot (cap 4.4 m so the outer lane still differs from the one inside it).
       let ring = Math.min(5.4, slot.x ?? P.spacing * slot.ring) + 0.08 * Math.sin((tick + e.id * 37) / 50);
@@ -351,6 +357,7 @@ export function meleeBrain(e, game, params = {}, hooks = {}) {
         e.stopMoving();
         if (tauntCool <= 0 && e.moves && rng.chance(P.taunt)) { tauntCool = rng.int(240, 480); e.pause(40, { anim: 'taunt' }); game.bus.emit('ai:taunt', { actor: e }); return; }
       }
+      if (d && !d.v16React && !d._bossEncounter && !crossing && e.kind !== 'boss' && e.fsm.is('walk') && e.aiHasAtk && e.animator?.has('crowd_circle')) e.play('crowd_circle', { loop: true, fade: .12 });
       e.faceToward(t);
     },
   };

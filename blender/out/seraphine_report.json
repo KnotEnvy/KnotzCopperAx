@@ -9,7 +9,7 @@
     "hand_lo_R": 1000,
     "kilt_lo": 2568,
     "hair_lo": 140,
-    "hair_cards": 9560
+    "hair_cards": 9590
   },
   "head_source": "Blender Human Base Meshes v1.4.1 (CC0) female realistic head, fitted (seraphine_basemesh.py)",
   "head_grid_mm": 0.8,
@@ -82,7 +82,7 @@
       "validate_repaired": false
     }
   },
-  "tris_total": 29858,
+  "tris_total": 29888,
   "uv_refolded": 3478,
   "uv_fill": 0.4199550384903415,
   "uv_overlap_after_pack": 228,
@@ -101,9 +101,9 @@
     ]
   },
   "hair_cards": {
-    "tris": 9560,
-    "cards": 36,
-    "verts": 5701,
+    "tris": 9590,
+    "cards": 32,
+    "verts": 5719,
     "inward_triangles": 0,
     "medallion": true
   },
@@ -253,9 +253,9 @@
     "fins": 5,
     "bubbleTriangles": 0,
     "bodyTriangles": 20298,
-    "totalTriangles": 29858
+    "totalTriangles": 29888
   },
-  "glb": "progress/tmp/c2r9/seraphine/release.glb",
-  "glb_mb": 3.915236,
-  "seconds": 271.11531352996826
+  "glb": "progress/tmp/c2r10/seraphine/release.glb",
+  "glb_mb": 3.925316,
+  "seconds": 295.8457233905792
 }

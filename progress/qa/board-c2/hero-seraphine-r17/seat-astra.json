@@ -1,0 +1,33 @@
+{
+  "seat": "astra",
+  "item": "hero-seraphine",
+  "round": 17,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6.5,
+    "lighting_render": 6.5,
+    "readability": 7.5,
+    "juice_feel": 7,
+    "fidelity_to_brief": 7.5,
+    "innovation": 6
+  },
+  "avg": 6.83,
+  "blind_tiles": {
+    "A": {
+      "score": 6.5
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 8
+    }
+  },
+  "blind_result": "Ours is A, below SMITE 2 B and Golden Axe C.",
+  "largest_gap": "Hair still reads as stacked solid lobes rather than swept locks: an inflated vertically divided front mass; broad slab edges and black triangular recesses above and behind the ear. Resculpt the major locks with tapered curved overlaps and shallower junctions; front, profile and rear one flowing hairstyle without shelf edges or black wedges.",
+  "secondary_notes": [
+    "Modest improvement credited: temple coverage reaches the ears, braid cuff a continuous curved gold band, hand-on-hip select attitude.",
+    "Select appeal below the brief: thick upper arms, broad thighs, bulky greaves, small weak face - heavy silhouette.",
+    "Facial rendering uneven: abrupt dark 3/4 cheek and clavicle shading; flat in-game front face; armour richer than skin and hair."
+  ]
+}

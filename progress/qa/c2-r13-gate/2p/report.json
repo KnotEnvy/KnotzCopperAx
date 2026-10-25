@@ -1,0 +1,45 @@
+{
+  "url": "http://127.0.0.1:5190/?mode=title&capture=1",
+  "outDir": "/home/knotz2/code/KnotzCopperAx/progress/qa/c2-r13-gate/2p",
+  "size": [
+    1600,
+    900
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "warnings": [
+    "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  "files": [],
+  "info": {
+    "ready": true,
+    "mode": "title",
+    "fps": 6,
+    "drawCalls": 22,
+    "triangles": 6587,
+    "geometries": 145,
+    "textures": 330,
+    "programs": 205,
+    "actors": 0,
+    "enemies": 0,
+    "heroes": [],
+    "tick": 172643,
+    "time": 2877.383,
+    "timeScale": 1,
+    "stage": {
+      "id": "stage1",
+      "screen": 2,
+      "wave": 2,
+      "phase": "idle",
+      "screens": 3
+    },
+    "flow": "title",
+    "session": [],
+    "quality": "high",
+    "errors": []
+  },
+  "ok": true,
+  "gpu": "ANGLE (Microsoft Corporation, D3D12 (NVIDIA GeForce RTX 5070), OpenGL 4.6)",
+  "seconds": 566.899
+}

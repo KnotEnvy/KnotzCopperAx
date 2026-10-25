@@ -6,7 +6,7 @@
   "iter": 15,
   "score": 7.33,
   "verdict": "FAIL",
-  "gap": "value fixed; shape still smooth tapered lobes at 1x (no holes/clefts survive, tips not transparent); camp small/occluded with side islands; ignition not spreading",
+  "gap": "r16 done (>= 7). Open: flame bodies still smooth sheets at 1x; campfire small/occluded by pot+tripod; sustained body burn at arms/waist only",
   "note": "r15: sub-tongue union w/ deep clefts, enclosed holes, dissolving tips; camp wrapped round pot on coals; spiked ignition + distance-ordered spread; perf flat (S5 cast 1.004, S1 .997); contract 26/26",
   "shots": [
     "progress/shots/shared-fire-library/r15/camp-flames-1x.png",
@@ -171,8 +171,16 @@
       "verdict": "FAIL",
       "gap": "value fixed; shape still smooth tapered lobes at 1x (no holes/clefts survive, tips not transparent); camp small/occluded with side islands; ignition not spreading",
       "shot": "progress/shots/shared-fire-library/r14/r13-vs-r14-camp-1x.png"
+    },
+    {
+      "t": "2026-10-25T19:16:17.846Z",
+      "iter": 15,
+      "score": 7.33,
+      "verdict": "FAIL",
+      "gap": "r16 done (>= 7). Open: flame bodies still smooth sheets at 1x; campfire small/occluded by pot+tripod; sustained body burn at arms/waist only",
+      "shot": "progress/shots/shared-fire-library/r15/camp-flames-1x.png"
     }
   ],
   "created": "2026-10-23T03:32:36.466Z",
-  "updated": "2026-10-25T19:00:40.396Z"
+  "updated": "2026-10-25T19:16:17.846Z"
 }
