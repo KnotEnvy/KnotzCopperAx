@@ -1,0 +1,33 @@
+{
+  "seat": "sol",
+  "item": "shared-fire-library",
+  "round": 14,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7,
+    "lighting_render": 7.5,
+    "readability": 8,
+    "juice_feel": 7,
+    "fidelity_to_brief": 8,
+    "innovation": 7
+  },
+  "avg": 7.42,
+  "blind_tiles": {
+    "A": {
+      "score": 9
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 7
+    }
+  },
+  "blind_result": "Ours is C: below A (Absolum campfire) and B (Smite 2).",
+  "largest_gap": "The shared flame silhouette still reads as smooth elongated translucent lobes rather than turbulent combustion: isolated side tongues at the camp, long uninterrupted tapered surfaces at the roof hole, repeated beside the fireball victim. Break dominant surfaces into visibly branching, curling tongues with substantial negative-space cuts and detached tips that stay visible at 1600x900 across successive frames.",
+  "secondary_notes": [
+    "Value improvement credited: small pale cores inside orange and dark-red envelopes; remaining weakness is shape.",
+    "Compact camp with rising smoke/embers; varying roof flames.",
+    "Stage hit: bright contact core separated from later body burn; fireball flames shorten and lean through the fall."
+  ]
+}

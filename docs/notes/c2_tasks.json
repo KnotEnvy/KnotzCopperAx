@@ -1527,9 +1527,10 @@
       },
       "c2-r16c-seraphine": {
         "who": "GPT-6.1 Sol high (swap from Opus) — r8_heroes_seraphine.txt",
-        "status": "RUNNING",
+        "status": "DONE",
         "port": 5192,
-        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16c-seraphine"
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16c-seraphine",
+        "result": "i15 critic: continuous swept scalp mass (method change), circlet seated, lip-chin blend, contrapposto, lighter leggings; 29818 tris"
       },
       "c2-board-earth-r17-opus": {
         "status": "DONE",
@@ -1550,8 +1551,50 @@
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16d-earth"
       },
       "c2-pack-shared-fire-library-r14": {
-        "status": "RUNNING",
+        "status": "DONE",
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-pack-shared-fire-library-r14"
+      },
+      "c2-commit-r16n": {
+        "status": "DONE",
+        "result": "COMMITTED c2fcaba (31 files) fire r14 + Seraphine r14 / earth r17 boards + briefs"
+      },
+      "c2-pack-hero-seraphine-r15": {
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-pack-hero-seraphine-r15"
+      },
+      "c2-board-firelib-r14-astra": {
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-firelib-r14-astra"
+      },
+      "c2-board-firelib-r14-sol": {
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-firelib-r14-sol"
+      },
+      "c2-board-firelib-r14-muse": {
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-firelib-r14-muse"
+      },
+      "c2-r16f-fire": {
+        "who": "Opus 5.5 high — r15_fire.txt",
+        "status": "RUNNING",
+        "port": 5191,
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16f-fire"
+      },
+      "c2-board-seraphine-r15-opus": {
+        "status": "RUNNING",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-seraphine-r15-opus"
+      },
+      "c2-board-seraphine-r15-astra": {
+        "status": "RUNNING",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-seraphine-r15-astra"
+      },
+      "c2-board-seraphine-r15-muse": {
+        "status": "RUNNING",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-seraphine-r15-muse"
+      },
+      "c2-commit-r16o": {
+        "status": "RUNNING",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-commit-r16o"
       }
     },
     "results": {
@@ -1679,7 +1722,8 @@
       "shared-fire-library-r13": "7.0 FAIL (sol 7.17 / astra 7.0 / muse 6.67), up from 6.75 x3: still smooth tapered panels at game scale; flat pale value; camp fence -> r14_fire.txt (Opus continues)",
       "hero-weapons-r10": "7.25 FAIL (sol 7.5 / opus 7.17 / muse 7.17), from 7.17: Copper Ax pale salmon + perimeter rim (sol, muse), Dusk trail hard card (opus) -> swap to Opus, r11_heroes_weapons.txt",
       "hero-seraphine-r14": "6.67 FAIL flat (astra 6.67 / sol 6.67 / muse 6.5): hair horizontal shells not flowing into braid (unanimous), lip shelf on chin pad, stiff select -> swap to Sol, r8_heroes_seraphine.txt (method open: sculpted hair mass)",
-      "magic-vfx-r17": "7.08 FAIL (sol 7.33 / opus 7.17 / muse 6.83), from 7.17: L2 renders maroon (wood posts) unlike L1/L3 blue stone; straight slits; fist = stacked boulders -> swap to Opus, r11_earth.txt"
+      "magic-vfx-r17": "7.08 FAIL (sol 7.33 / opus 7.17 / muse 6.83), from 7.17: L2 renders maroon (wood posts) unlike L1/L3 blue stone; straight slits; fist = stacked boulders -> swap to Opus, r11_earth.txt",
+      "shared-fire-library-r14": "7.33 FAIL (sol 7.42 / astra 7.33 / muse 6.67), from 7.0: value ladder credited; shape still smooth lobes at 1x; camp small/occluded -> r15_fire.txt (Opus continues)"
     },
     "next_briefs": {
       "shared-fire-library": "docs/notes/c2-briefs/r13_fire.txt (Opus continues — shading pass on procedural flames)",

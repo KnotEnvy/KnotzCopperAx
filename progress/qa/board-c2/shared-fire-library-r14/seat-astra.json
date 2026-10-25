@@ -1,0 +1,33 @@
+{
+  "seat": "astra",
+  "item": "shared-fire-library",
+  "round": 14,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7,
+    "lighting_render": 7.5,
+    "readability": 8,
+    "juice_feel": 7,
+    "fidelity_to_brief": 7.5,
+    "innovation": 7
+  },
+  "avg": 7.33,
+  "blind_tiles": {
+    "A": {
+      "score": 9
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 7
+    }
+  },
+  "blind_result": "Ours is C, below A (Absolum) and B (Smite 2).",
+  "largest_gap": "Flames still broad smooth tapered lobes at the game camera: rounded shoulders, long uninterrupted tips at camp, roof and fireball +66-132 ms. Break their upper halves into irregular branching tongues with conspicuous moving gaps and detached fragments while keeping connected hot roots; must read at native size without 2x crops.",
+  "secondary_notes": [
+    "Value structure credited: bright yellow bases, orange bodies, darker translucent tips; flat-peach criticism no longer applies.",
+    "Camp dispersed: lateral flame islands separated from the central coal mass - consolidate roots around visible fuel under the pot.",
+    "Stage-hit core a soft four-lobed flash; burn concentrated around the waist instead of a spreading ignition."
+  ]
+}

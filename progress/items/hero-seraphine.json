@@ -2,13 +2,14 @@
   "id": "hero-seraphine",
   "title": "Hero: Seraphine Vey (Blender)",
   "wave": "B",
-  "status": "building",
+  "status": "critic",
   "iter": 15,
   "score": 6.67,
   "verdict": "FAIL",
   "gap": "hair = horizontal stacked shells not flowing into braid (unanimous); lip shelf shadow on chin pad; stiff select pose; thighs merge with ground",
-  "note": "Opus r16 iter 14: hair cards re-layered (no poke-through, clump strips, shared base surface) -> clean yaw 90/180 junctions; mouth Cupid's bow/line forward/sulcus+chin; slimmer neck; quilted leggings + thigh wraps; contrapposto select; release 29832 tris, perf neutral",
+  "note": "Continuous scalp flow, clean circlet, blended lip/chin, select contrapposto and tan leggings; 29818 tris, exact rig, 236 clean readbacks; neutral S1/S5 combat/cast, max10.73ms, 0 new programs.",
   "shots": [
+    "progress/shots/hero-seraphine/c2/r8rel/crops/head_views_2x.png",
     "progress/shots/hero-seraphine/c2/r7rel/crops/head_views_2x.png",
     "progress/shots/hero-seraphine/c2/r6rel/crops/head_views_2x.png",
     "progress/shots/hero-seraphine/c2/r5rel/crops/r11_vs_r12.png",
@@ -29,6 +30,7 @@
     "progress/shots/critic/hero-seraphine-r1/v_34/shot.png"
   ],
   "clips": [
+    "progress/shots/hero-seraphine/c2/r8rel/stage_attack/clip.mp4",
     "progress/shots/hero-seraphine/c2/r6rel/stage_attack/clip.mp4",
     "progress/shots/hero-seraphine/c2/r5rel/heads/clip.mp4",
     "progress/shots/hero-seraphine/c2/r4rel/turn/clip.mp4",
@@ -137,5 +139,5 @@
     }
   ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-10-25T17:05:28.362Z"
+  "updated": "2026-10-25T17:50:52.549Z"
 }

@@ -8,27 +8,27 @@
     "hand_lo_L": 1000,
     "hand_lo_R": 1000,
     "kilt_lo": 2568,
-    "hair_lo": 150,
-    "hair_cards": 9508
+    "hair_lo": 140,
+    "hair_cards": 9520
   },
   "head_source": "Blender Human Base Meshes v1.4.1 (CC0) female realistic head, fitted (seraphine_basemesh.py)",
   "head_grid_mm": 0.8,
-  "islands_dropped": 34,
+  "islands_dropped": 40,
   "region_tris": {
-    "face": 2882,
-    "scalp": 285,
-    "neck": 2704,
-    "rest": 9729
+    "face": 2870,
+    "scalp": 304,
+    "neck": 2672,
+    "rest": 9754
   },
   "geom_qa": {
     "body_lo": {
-      "components": 3,
-      "smallest_component_verts": 52,
+      "components": 1,
+      "smallest_component_verts": 7788,
       "boundary_edges": 10,
       "nonmanifold_edges": 5,
       "flipped_edges": 0,
       "degenerate_faces": 4,
-      "signed_volume_m3": 0.10066,
+      "signed_volume_m3": 0.10054,
       "validate_repaired": false
     },
     "hand_lo_L": {
@@ -63,29 +63,29 @@
     },
     "hair_lo": {
       "components": 2,
-      "smallest_component_verts": 77,
+      "smallest_component_verts": 72,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00074,
+      "signed_volume_m3": 0.00075,
       "validate_repaired": false
     },
     "body_hi": {
       "components": 1,
-      "smallest_component_verts": 768810,
-      "boundary_edges": 448,
+      "smallest_component_verts": 772382,
+      "boundary_edges": 424,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
-      "degenerate_faces": 21,
-      "signed_volume_m3": 0.09109,
+      "degenerate_faces": 20,
+      "signed_volume_m3": 0.09189,
       "validate_repaired": false
     }
   },
-  "tris_total": 29821,
-  "uv_refolded": 3576,
-  "uv_fill": 0.41518440568264536,
-  "uv_overlap_after_pack": 241,
+  "tris_total": 29818,
+  "uv_refolded": 3478,
+  "uv_fill": 0.4199550384903415,
+  "uv_overlap_after_pack": 228,
   "textures": {
     "albedo": [
       2048,
@@ -101,9 +101,9 @@
     ]
   },
   "hair_cards": {
-    "tris": 9508,
-    "cards": 111,
-    "verts": 6554,
+    "tris": 9520,
+    "cards": 20,
+    "verts": 5475,
     "inward_triangles": 0,
     "medallion": true
   },
@@ -116,15 +116,6 @@
     },
     "reach": {
       "bad": 0,
-      "soft": 4,
-      "where": null,
-      "pairs": {
-        "chest <-> clavicle_R": 2,
-        "chest <-> clavicle_L": 2
-      }
-    },
-    "overhead": {
-      "bad": 0,
       "soft": 2,
       "where": null,
       "pairs": {
@@ -132,26 +123,33 @@
         "chest <-> clavicle_R": 1
       }
     },
+    "overhead": {
+      "bad": 0,
+      "soft": 0,
+      "where": null,
+      "pairs": {}
+    },
     "kick": {
       "bad": 0,
       "soft": 16,
       "where": null,
       "pairs": {
-        "hips <-> thigh_L": 7,
+        "hips <-> thigh_L": 5,
         "kilt_F_3 <-> thigh_R": 4,
+        "thigh_L <-> thigh_L": 3,
         "kilt_B_3 <-> thigh_L": 2,
-        "thigh_L <-> thigh_L": 1,
         "hips <-> hips": 1,
         "kilt_B_3 <-> thigh_R": 1
       }
     },
     "crouch": {
       "bad": 0,
-      "soft": 5,
+      "soft": 9,
       "where": null,
       "pairs": {
-        "hips <-> thigh_L": 3,
-        "hips <-> thigh_R": 2
+        "hips <-> thigh_R": 4,
+        "thigh_L <-> thigh_L": 3,
+        "hips <-> thigh_L": 2
       }
     },
     "twist": {
@@ -251,7 +249,13 @@
       "kcaMetalEnv": 0.85
     }
   },
-  "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/c2r6/seraphine/release.glb",
-  "glb_mb": 4.013144,
-  "seconds": 285.7985985279083
+  "mesh_clean": {
+    "fins": 5,
+    "bubbleTriangles": 0,
+    "bodyTriangles": 20298,
+    "totalTriangles": 29818
+  },
+  "glb": "progress/tmp/c2r8/seraphine/release.glb",
+  "glb_mb": 3.927588,
+  "seconds": 263.95535922050476
 }

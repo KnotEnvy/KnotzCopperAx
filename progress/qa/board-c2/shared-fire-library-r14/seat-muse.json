@@ -1,0 +1,33 @@
+{
+  "seat": "muse",
+  "item": "shared-fire-library",
+  "round": 14,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6,
+    "lighting_render": 7,
+    "readability": 7,
+    "juice_feel": 7,
+    "fidelity_to_brief": 7,
+    "innovation": 6
+  },
+  "avg": 6.67,
+  "blind_tiles": {
+    "A": {
+      "score": 8
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 6
+    }
+  },
+  "blind_result": "ours (C) below both references",
+  "largest_gap": "Campfire flames still smooth solid soft-edged tapered ribbons: six opaque pale-amber sheets, smooth unbroken edges, no surviving holes, shallow fork notches, tips fading to darker orange rather than transparent; overlaps wash to flat light amber. Fixed = several-px fully transparent holes, deep fork clefts, tips dissolving to transparent over their top third, verifiable in a 2x nearest crop.",
+  "secondary_notes": [
+    "+0 ms white-hot star core a real improvement, but +99 ms body flames revert to smooth leaf strips with bright painted cores.",
+    "Campfire now too small and occluded: pot and tripod legs swallow the middle; heat source takes a beat to locate.",
+    "Roof strongest (varied heights, brighter thatch glow) but close-up tongues solid soft gradients, no char/ember texture at roots."
+  ]
+}

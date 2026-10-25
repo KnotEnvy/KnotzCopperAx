@@ -1,0 +1,38 @@
+You are the builder of the shared fire library on KnotzCopperAx (Claude Opus 5.5, high — you built iter 12-14; r14's AgX-aware value
+ladder moved it 7.0 → 7.33). Item: shared-fire-library, iter 15. Work it yourself step by step (no sub-agents).
+Read docs/notes/c2-briefs/r16_common.txt (round rules), docs/notes/shared-fire-library.md ("## Wave C2 r14", your section incl. the
+AgX finding and tools/lib-agx-r14.mjs) and the r14 board verdicts progress/qa/board-c2/shared-fire-library-r14/seat-*.json +
+evidence (camp/still/shot.png, crops/camp-flames-2x-pair.png, roof/clip/roof-game.png, crops/roof-hole-2x.png,
+crops/stagehit-2x-0-99ms.png, crops/fireball-strip-16.png, seat-astra/camp-motion.png, seat-astra/roof-motion.png, blind/blind.png —
+tile A is the Absolum campfire) first. Ref: docs/refs/c2/vfx/fire_library.png.
+
+Board r14 = 7.33 FAIL (Sol 7.42 / Astra 7.33 / Muse 6.67); readability 8, lighting 7.5. Credited (all three): the value ladder
+works — small pale cores inside orange and dark-red envelopes, "the flat-peach criticism no longer applies"; a white-hot +0 ms
+ignition star separated from the body burn; flames that shorten and lean with the falling victim; the roof is the strongest case
+(varied heights, brighter thatch glow); compact camp with rising smoke/embers. The ONE remaining complaint, all three: SHAPE —
+"smooth elongated translucent lobes", "broad smooth tapered lobes with rounded shoulders and long uninterrupted tips", "smooth solid
+soft-edged tapered ribbons … no surviving holes, only shallow fork notches, tips fading to darker orange rather than to
+transparent". Your r14 erosion is visible at 2x but not at native size. Fixes, in order:
+  1. BREAKUP THAT SURVIVES 1x (all three): in the UPPER HALF of every tongue — deep fork clefts that split it into 2-4 curling
+     sub-tongues, several fully transparent holes per tongue (≥ 4-6 px at 1600x900), and tips that DISSOLVE to transparent over the
+     top third (not just darken), shedding detached fragments that rise and fade; keep the roots connected and hot. Break up the
+     rounded "shoulders" (the smooth convex outline where a lobe narrows). Budget it so the cuts are large relative to the flame
+     width, not fine noise. Acceptance: at native 1600x900 (no zoom) the camp, roof and fireball read as turbulent branching fire in
+     every frame of the motion sheets; a 1x crop shows holes and clefts. Watch the AgX limit — overlaps wash to flat light amber
+     (Muse): reduce overlap density / alpha so stacked tongues don't sum into a flat sheet.
+  2. CAMPFIRE PRESENCE (Muse, Astra): the fire is now too small and the pot/tripod legs swallow its middle; side "flame islands" sit
+     apart from the coal mass. One connected fire whose roots sit on the visible coals, wide enough to read around the pot (flames
+     licking up both sides and in front of the pot base, reaching about the pot's rim), the heat source found at a glance at the
+     game camera. Roots: char/ember texture where flames meet fuel (Muse, roof too).
+  3. IGNITION SPREAD (Astra, Muse): the +0 ms core is a soft four-lobed flash and the burn then concentrates at the waist; let the
+     fire spread from the contact point over the first ~150 ms across the torso and limbs, with the +99 ms body flames using the
+     same eroded shape language (not smooth leaf strips with a painted core).
+Keep: the value ladder + AgX-aware colours, procedural method, body-aligned flames on falling victims, roof seating, attachment,
+0 new programs, perf flat vs r14 (S1 combat 8.52 / S5 cast 10.73 ≈1650 Ti), S5 cast flat. Hit fx (frozen) owns hit_spark/ShapeFx/
+Debris. Stage 1 is frozen (fire/anchors/glow only). The earth builder (Opus, separate task) shares :5191 and works in src/magic;
+the weapons builder may touch src/vfx/Trails.js — coordinate on _coord-C2.md. `node --check` shader JS. Use KCA_PORT=5191.
+Evidence: camp still + clip (sheet from evenly spaced MP4 frames) + 1x AND 2x crops + greyscale, roof still (HUD hidden) + clip ≥ 40
+frames + 1x AND 2x crops, STAGE-mode fire hit strip + 2x at +0/+50/+99/+150 ms, fireball strip, r14-vs-r15 panels at 1x, perf A/B,
+clips + clipcheck. progress: --item shared-fire-library --status building --iter 15 → critic. Notes "## Wave C2 r15". Do not commit.
+Kill every process you started. End your final message with the json block (don't end a turn while background jobs are pending
+without saying so).

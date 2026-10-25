@@ -648,3 +648,80 @@ Board r12 6.17 FAIL; brief order: lower face → hair lock edges → circlet →
 - Files: blender/build_hero_seraphine.py, blender/seraphine_basemesh.py, blender/seraphine_hair_cards.py,
   blender/seraphine_mesh_clean.py (new), public/assets/models/hero_seraphine.glb (+ the builder's texture PNGs in
   public/assets/textures). seraphine_mouth_finish.py unchanged (now opt-in). No shared lib/tool edits. Hand-off to critic.
+
+## Wave C2 r7 (iter 14) — Claude Opus 5.5 (continues iter 13)
+Board r13 6.67 FAIL; brief order: hair lock junctions -> mouth finish -> neck/shoulders -> leggings + select pose -> circlet/nose.
+Snapshot of r13 sources/GLB/atlas in progress/tmp/c2r7/seraphine/before/; tools/scratch in progress/tmp/c2r7/seraphine/.
+- [checkpoint 1 — hair diagnosis, no Blender] 3200x1800 true-yaw views + live debug textures swapped into the hair
+  material (diag_heads.mjs: flat colour / UV-coded / zone-coded atlas, alpha kept) showed three causes: (a) the cards'
+  1.2 mm "cup" bulge exceeded the 0.35-0.75 mm gaps between card layers, so lower cards (mostly the opaque underlays)
+  poked through upper ones in polygon-shaped patches = "stacked strips / dark slots / sawtooth"; (b) the dense strip
+  ended its solid body along a noisy line (+-4 % at a ~10 px period = rows of triangular teeth) and wavy strands crossed
+  its side edges; (c) lock tips dipped to 45 % of their layer height where all locks converge on the plait, crossing the
+  middles of neighbours (lower back rows at yaw 180).
+- New preview loop without Blender: cardtest.py (numpy card layout, bpy stubbed) + splice_hair.py (replaces the hair
+  primitive + hair atlas of an existing GLB; skin weights copied from the nearest old hair vertex; median 0.1 mm) +
+  crosscheck.py (ray-casts the card mesh from the head centre; counts card pairs whose depth order swaps between
+  neighbouring rays = intersections, by layer). 6 splice iterations took ~2 min each instead of a bake.
+- Hair fixes (seraphine_hair_cards.py): `_strip_clumps` dense strips = 4-6 tapered strand GROUPS with smooth outlines
+  (full width to 58-76 %, clean pointed taper, strands parallel to the group edges, a few fine strays), per-strand 1 px
+  root fade (3 px comb blocks printed a "skyline" where side/back roots lie over other hair); strict layers
+  LAYER underlay 1.5 / split 2.8, 4.1 / top 5.5 / bridge 6.9 mm, cup 1.2 -> 0.4 mm (0 on underlays), a 0.3 mm shingle
+  step per card inside its layer (same-layer neighbours had cut through each other), no tip dip, nape cards 0.7 mm and
+  on the clump strip; underlays + braid sample only the always-opaque rows (OPAQUE_V); roll .72 -> .45 (lower lock
+  edges turned away from the key = dark trenches); every card rides ONE shared smoothed base radius r(az, el)
+  (`_base_radius`, numpy blur, Blender has no scipy). Side lock re-seated: wispy strand group, root under the hairline
+  locks, soft S path (TENDRILS). Scalp paint = the cards' backing colour. Crossing audit 5598 -> ~3.4k flips, the rest
+  under the French plait / tie (hidden). Same 111 cards / 9528 tris / 0 inward.
+- Circlet (fix 5): audit (bandaudit.py) showed the band 8-10 mm off the forehead skin at az 0-15 (fitted to the 80th
+  percentile of the front locks whose roots start at the band line). Fit percentile now 5 at the front -> 80 from az 50.
+- [checkpoint 2 — mouth / neck / legs, numpy SDF previews] sdf_probe.py renders the real body SDF incl. a private head
+  refit (KCA_FIT) in ~80 s. r13 profile: lip line 3 mm behind the lower lip and 5 mm behind the upper (the upper
+  vermilion faced down = the "dark smear"), sulcus 7.6 mm deep (the "shelf"). seraphine_basemesh.py new params:
+  line_fwd 2.5 mm (junction forward), upper_evert 1.0 mm at mid-vermilion, Cupid's bow (bow 1.1 mm peaks + philtral
+  columns + central dip), lower_full 1.8 -> 1.0 mm and narrower, sulcus fill 4 mm over 12 mm, pog_fwd 5.8 -> 8 mm,
+  modiolus mounds + SDF corner smoothing (corner_soft). Lip paint .55 -> .62, mouthline .75 -> .65.
+- Neck: neck_slim .90 -> .86, column 50/35 mm squash 1.05 -> 46/33 .96, front volume 44/40 -> 41/36 mm squash .88,
+  clavicles 1.1 mm proud / softer blend; 94 -> 88 mm wide under the jaw. Warm albedo lift on the down-facing skin
+  under the jaw (soft form shadow instead of a dark band).
+- Leggings: thigh_wraps (two opposite helices of mid-brown leather straps per thigh, knee cop -> mid-thigh) and
+  p_leather_dark override for z 0.47-0.98 only (quilted oxblood-brown leather with diamond stitch lines, lifted off the
+  ground value); straps/cuffs elsewhere unchanged.
+- Select pose: own select_stand clip only (src/anim/clips/hero_seraphine.js; coordination line posted): contrapposto,
+  weight on the right leg, left knee relaxed forward/in on a raised heel, pelvisRoll -9 / roll 7, head tipped; blade
+  goals/flats unchanged. No UI file touched.
+- [checkpoint 3 — builds] fast1 136 s, fast2 165 s, ONE release 319 s (peak ~5.7 GB, no stall). Release
+  29832 tris (body 15595 incl. face 2882 / neck 2667, hands 2000, kilt 2568, tail ~150, groom 9528) <= 30000;
+  validate-glb OK (42 joints, weights OK); 0 inward hair triangles; stretch QA bad 0 in all 7 poses; mesh_clean 5 fins,
+  0 bubbles. SHA256 e5acd6057310d07bd2e5b715b70ac81ecf995a0ad9151a6ce0ce1608be51e91c, promoted to
+  public/assets/models/hero_seraphine.glb (4.0 MB).
+- Evidence progress/shots/hero-seraphine/c2/r7rel: heads/ (verified true yaw 0/35/90/180), crops/head_views_2x.png,
+  crops/mouth_chin_4x.png, crops/hair_junction_yaw90_4x.png + _yaw180_4x.png, crops/ingame_face_views.png,
+  crops/r13_vs_r14.png + r13_vs_r14_mouth.png, turn/ (61 f, spike 5 = sword crossing the lens), ingame/shot.png,
+  stage_idle/ (72 f, 0 flags) + mp4_sheet.png, stage_attack/ (90 f, spike 12 = hit impacts as r12/r13) + mp4_sheet.png,
+  select/select_both_ready_2x.png. All captures RTX 5070, 0 page/console errors.
+- [checkpoint 4 — perf A/B, same session] perfbench --dist public/_bench/seraphine-r14-cand (hard-linked copy of the
+  frozen r13 target, ONLY root seraphine.glb swapped) vs public/_bench/seraphine-r13-cand; stages 1,5 x combat/cast/boss,
+  brann+seraphine, 16 GPU samples. ≈1650 Ti cand/base: S1 combat 8.71/8.71 (1.001 [0.995,1.009]), cast 8.24/8.14
+  (1.003 [0.987,1.017]), boss 8.14/8.24 (0.998); S5 combat 10.34/10.34 (1.001 [0.993,1.010]), cast 10.15/10.06
+  (1.002 [0.994,1.008]), boss 10.53/10.44 (1.007 [1.002,1.013]). Max 10.53 < 12 ms; draw calls and scene tris
+  identical; 0 new programs. Report progress/shots/hero-seraphine/c2/r7rel/perf. Asset + own clip only, no renderer edits.
+- Known limits: a few stepped edges remain at the lower edge of the side hair above the ear and at the temple hairline
+  (wisps over lock roots); the chin pad still reads as a distinct rounded form under a cast lip shadow at yaw 0; the faint
+  renderer rim line on the nose at yaw 0 is unchanged (engine rim, not the asset); war-paint stripe unchanged.
+- Files: blender/build_hero_seraphine.py, blender/seraphine_basemesh.py, blender/seraphine_hair_cards.py,
+  src/anim/clips/hero_seraphine.js (select_stand only), public/assets/models/hero_seraphine.glb + the builder's
+  texture PNGs, public/_bench/seraphine-r14-cand (perf target). No shared lib/tool/renderer edits, no git mutation.
+
+## Wave C2 r8 (iter 15) — GPT-6.1 Sol high
+- Read r16 rules, r14 verdicts and reference head/back/circlet. The broad band steps are structural: horizontal card tiers terminate above the ear and at the plait. Approach: one joined scalp surface with longitudinal UV/relief following a hairline-to-plait fan, sparse edge wisps, existing explicit braid/cuff. R14 source/GLB backed up in progress/tmp/c2r8/seraphine/before. UI untouched; own select clip coordinated.
+- [checkpoint 1] New blender/seraphine_scalp_flow.py: two joined swept hemisphere patches (root boundary over hairline/ear/nape → centre plait), root-to-tip UVs into two opaque atlas regions, nine flow-aligned clump groups, fine longitudinal normal/albedo fibres. Existing braid/cuffs and hair material retained. Circlet now fits the outermost shell instead of percentile-clamping through it. CPU splice1 groom 9372 tris vs r14 9528 (before sparse edge wisps). First fast queued after lower-face CPU trials; no release yet.
+- [checkpoint 2] First engine splice: stepped card seams gone but the scalp was too smooth; increased continuous clump relief/strand contrast and reduced fibre frequency for mip readability. The dark above-ear wedge was the BODY cap below the shell, not a card intersection: cap back hairline shortened and old temple pads removed. Original r14 spring-chain rest points independently recovered from its builder and frozen so this envelope change cannot move rig anchors. Final groom estimate 9520 tris (r14 9528). Lower face uses a broad smooth depth blend (lip/mentolabial/chin profile within ~0.3 mm, no isolated pad); rejected projected and sparse fairing trials. Lighter tan quilted leggings, tapered brush stripe, stronger select-only counter-tilt. Fast Blender remains queued behind an existing perf run; no gate bypass.
+- [checkpoint 3] Fast1 finished in104s,29818tris (groom9520/body20298, face2870), 2.6MB. Validator all checks pass; independent proof:42-joint rig node transforms AND inverse bind matrices byte-exact to r14, weights normalized, groom0 inward/0 zero-area triangles. Seven baked poses body+groom bad0 (groom soft0 throughout). Body-vs-smooth-normal census76 and near-zero4 are identical to r14, not new flips (mesh QA flipped_edges0); source cleanup removes5 mirror fins. Showcase+stage-light visual review queued.
+- [checkpoint 4] Root cause of smooth/no-fibre scalp found: hemisphere mapped into128x800px selected mip2-3 across U. New nearly-square115x118px flow patch preserves the fibres; verified square_preview true0/35/90/180 with0errors. Flow targets lowered into the braid, clump relief2.5mm, sparse edge wisps7 thicker strands. Final texture contrast eased20% from that diagnostic. Body-cap mismatch gone; circlet continuous at90/180. ONE release queued via wrapper; stage close-up still running (the earlier reload trial only advanced600ms and caught the intro; final scenario now settles it).
+- [checkpoint 5 — ONE release / final asset]264s CUDA,5.8GB peak,29818tris /3.928MB; SHA2560e0ea541ed162c5704197b1a9f303bfb8edcb54c7eb8e5c75bd83391fb4e4ee4. Public GLB atomically promoted. Body20298 +groom9520; face2870 (r14 2882), mirror mean/p95/max0mm over538 front-face vertices.42-joint rest transforms AND inverse-bind matrices exact r14; validator all checks pass; groom0inward/0zero-area. Seven build poses body+groom bad0.6 embedded textures /same two materials/program definitions. No renderer/shader/VFX edits, no weapon build. All clip content outside select_stand exact to r14.
+- [checkpoint 6 — final visual evidence] Canonical pack:progress/shots/hero-seraphine/c2/r8rel/pack.json. Verified true0/35/90/1802x,4x hair junctions90/180,4x mouth/chin in showcase AND stage light, in-game face views, S1 still, both-READY2x, r14_vs_r15 +mouth panels. R15 showcase mouth crop is aligned to its mouth at(710,470)-(830,580); r14 original crop retained. Stage portrait now stops level phase as well as script, removes all foes and proves enemies0; this fixes the old scenario spawning the next wave after its remove call. Initial private reload timeout/intro-contaminated trials are diagnostic only, excluded from final pack.
+- Final six capture reports:RTX5070,0page/console/GPUerrors,236readbacks0striped/black. Eight runtime body/hair checks stretched0. Select posed matrices/bone matrices finite, sourceGLB. Decoded evenly spaced MP4 sheets:61-frame turn,72-frame idle,90-frame real bot attacks (death_stab/air_slam/air_slam_land/back_attack). clipcheck:turn freeze0/spike6/flash0/blank0 (all six =Dawn across foreground, flagged panel reviewed); idle all0; attack freeze0/spike11/flash0/blank0 (impact/hitstop;68/81 immediately follow hitstop1, flagged panel reviewed). No observed hair pop/flicker; clip_review.json records limits and exact frames.
+- [checkpoint 7 — same-session frozen perf]463identical runtime/world files in fresh immutable r14-same-world /r15-cand targets, ONLY root seraphine.glb differs; hashes rechecked after run. S1/S5 xcombat/cast/boss,2PBrann+Seraphine,16clean samples per row,0errors/0newprograms. Approx1650Ti cand/base:S1combat8.52/8.52 ratio.999[.997,1.004],cast9.10/9.10 1.000[.998,1.006]; S5combat10.53/10.53 .999[.994,1.006],cast10.73/10.82 1.000[.991,1.002],boss10.34/10.44 .995[.989,.998]. Max candidate10.73<12ms. S1boss8.71/8.62 +1.5% BUT152vs157draws, unmatched state, not attributable to the asset; S5cast143vs149draws too, no speedup claim. S1/S5combat draw counts match. Busy-machine normalized JS maxima62/53ms in candidate combat exceed50; no globalCPU/perfPASS claim. No allocation sampling for this asset +select-only clip change.
+- Final limitations for board: flow grooves remain regular/stylised up close, temple wisps sparse; faint renderer nose rim and inherited neck/clavicle shading remain. No board/qualityPASS claimed. This is a different scalp construction, not another tiered-card edge polish. Board r15 should judge the swept convergence, lip/chin plane, stronger select load, and lower-body value ladder first. Refs used:seraphine_head.png /seraphine_hair_back.png /seraphine_hair_circlet.png; no new refs requested.
+- All owned Blender/capture/perf/ffmpeg jobs exited; required process audit saved in r8rel/process_audit.txt. Source +asset identity13files unchanged after captures; no git mutation, server/display changes or subagents. DONE ->critic15.

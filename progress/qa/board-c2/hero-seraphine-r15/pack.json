@@ -1,0 +1,28 @@
+{
+  "item": "hero-seraphine",
+  "round": 15,
+  "images": [
+    {"path": "progress/qa/board-c2/hero-seraphine-r15/blind/blind.png", "what": "Blind comparison: tiles A/B/C in random order composed by tools/blindpair.mjs. Two tiles are references (modern 3D hero lineup, Golden Axe select player); one tile is a candidate in-game stage frame with the HUD cropped out. Key not opened by the runner."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r15/select/select_both_ready_2x.png", "what": "2x nearest crop of Seraphine (full body) from the character select screen with both players READY (1P Brann, 2P Seraphine), 1600x900, crop box from the posed screen bounds. Full frame at select/select_both_ready.png; both READY plaques visible, no toast."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r15/stage/stage_sheet_idle_attack.png", "what": "Stage 1 game camera (p1=seraphine, pots off, seed 1), 400 px tiles. Top row: idle clip, evenly spaced frames 0,10,20,30,40,50 of stage_idle/clip.mp4 (warm 8000 ms, 60 frames at 33 ms). Bottom row: bot fight attack clip, frames 0,15,30,45,60,75 of stage_attack/clip.mp4 (warm 8000 ms). HUD visible."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r15/heads/head_views_2x_grid.png", "what": "2x2 grid of head views from the showcase face camera (cam=face, spin=0, 1600x900, Seraphine idle): top row yaw 0 (front) and yaw 35 (3/4); bottom row yaw 90 (profile) and yaw 180 (back). Body yaw read back from the game: 0.000 / 35.000 / 90.000 / 180.000 (heads/yaw_verification.json)."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r15/crops/hair_junction_yaw90_yaw180_4x.png", "what": "4x nearest crops from showcase face-camera stills: left = yaw 90 (profile) temple, side lock and ear junction; right = yaw 180 (back) nape and braid junction."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r15/crops/temple_hairline_yaw35_yaw90_4x.png", "what": "4x nearest crops of the temple and hairline above the ear from showcase face-camera stills: left = yaw 35 (3/4); right = yaw 90 (profile)."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r15/crops/mouth_chin_yaw0_4x.png", "what": "4x nearest crop of the mouth and chin from the yaw 0 (front) showcase face-camera still."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r15/ingame_face/face_views_grid.png", "what": "2x2 grid of in-game stage 1 face-camera head crops (tools/scenarios/seraphine_face.mjs, p1=seraphine, warm 3500 ms, enemies removed, hero idle): top row face_front and face_34 (2.6 m); bottom row close_cam and close_34 (9.2 m). Each tile is the head region of its full frame."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/hero-seraphine-r15/stage_idle/clip.mp4", "clipcheck": "freeze 0 · spike 10 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/hero-seraphine-r15/stage_attack/clip.mp4", "clipcheck": "freeze 0 · spike 11 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/hero-seraphine-r15/turn/clip.mp4", "clipcheck": "freeze 0 · spike 4 · flash 0 · blank 0"}
+  ],
+  "probes": [
+    {"name": "head_yaw_verification", "path": "progress/qa/board-c2/hero-seraphine-r15/heads/yaw_verification.json", "headline": "Requested vs read-back body yaw for the four head views: 0 to 0.000, 35 to 35.000, 90 to 90.000, 180 to 180.000."},
+    {"name": "turn_yaw_verification", "path": "progress/qa/board-c2/hero-seraphine-r15/turn/turn_yaws.json", "headline": "61 frames stepping yaw 0 to 180 in 3-degree steps; every frame read back from the game (capture fails above 0.01 degrees)."},
+    {"name": "select_proof", "path": "progress/qa/board-c2/hero-seraphine-r15/select/select_proof.json", "headline": "Select screen posed-bounds probe for select_stand and select_both_ready: finite matrices, no bad vertices, Seraphine source glb."},
+    {"name": "attack_frame_log", "path": "progress/qa/board-c2/hero-seraphine-r15/stage_attack/combat_frames.json", "headline": "90 frames of the bot fight: 41 frames with an active attack move (death_stab, air_slam, air_slam_land, back_attack), 0 frames in hitstop."}
+  ],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "Captures run fresh on the dev server http://127.0.0.1:5190 (not reused from the builder). Every report.json reports gpu ANGLE RTX 5070 (D3D12), pageErrors [] and consoleErrors [], with 0 striped/black readbacks. Stage clips use the bot fight (seed 1, pots off); the attack clip is the seraphine_combat scenario, which records 90 frames rather than 60. The idle clip is 60 frames from plain stage 1 (enemies present). Showcase face-camera stills are used for profile (yaw 90) and back (yaw 180), since the in-game face-camera scenario covers front and 3/4 only; both yaws were read back from the game and the four silhouettes differ. The face-camera turn clip (61 frames, yaw 0 to 180) is the hair-in-motion evidence; the idle-face clip was not separately captured. clipcheck: stage_idle has 10 spikes and stage_attack 11 spikes; the stage_idle spike at 1.19 s (frame 36, 11.7x median) was not reviewed frame by frame. The turn clip's 4 spikes sit at the start of the 3-degree steps and were not individually reviewed. Blind-tile check: the HUD-free crop and the full frame were md5-compared against all 128 PNGs under the pack directory (outside blind/); 0 matches. Process cleanup: no background processes started; all captures ran in the foreground."
+}

@@ -1,0 +1,22 @@
+{
+  "item": "shared-fire-library",
+  "round": 14,
+  "images": [
+    {"path": "progress/qa/board-c2/shared-fire-library-r14/blind/blind.png", "what": "Blind pair: three tiles, A-C in random order, 16:9 in-game campfire crop (HUD-free region of a game-camera frame) next to two reference stills. Labels are neutral letters only."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r14/camp/still/shot.png", "what": "Thieves' Night camp, 1P Gorrim, game camera, after --warm 8000 (mode=stage&stage=bonus&p1=gorrim&bot=1&camp=2&drs=0). HUD as rendered (health, banner, 2P prompt)."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r14/crops/camp-flames-2x-pair.png", "what": "2x nearest crop of the campfire flames (source x660 y330 280x210 of the camp still), colour on the left, greyscale copy on the right."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r14/crops/stagehit-strip-16.png", "what": "Stage 1 (mode=stage&stage=1&p1=brann&drs=0, --warm 8000): magic fire hit applied through CombatSystem to the nearest live enemy, 16 frames +0 to +495 ms at 33 ms, crop x20 y370 200x250, row-major, HUD visible."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r14/crops/stagehit-2x-0-99ms.png", "what": "Same stage-1 hit, 2x nearest crops at +0 ms (left) and +99 ms (right), source x20 y370 200x250."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r14/crops/fireball-strip-16.png", "what": "Showcase mounted beast_fireball contact (mode=showcase&what=mount&id=cinderwyrm&scene=ride&drs=0, vfx_r9_fireball scenario): 16 frames +0 to +495 ms at 33 ms, 480x270 crops at x1040 y330, row-major. The falling victim is in frame."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r14/roof/clip/roof-game.png", "what": "Stage 1 roof at the game camera (mode=stage&stage=1&p1=brann&drs=0, --warm 8000), HUD and card hidden; vfx_r10_roof scenario first shot."},
+    {"path": "progress/qa/board-c2/shared-fire-library-r14/crops/roof-hole-2x.png", "what": "2x nearest crop of a burning roof hole on the stage-1 hut (source x830 y80 200x180 of the roof still)."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/shared-fire-library-r14/camp/clip/clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/shared-fire-library-r14/roof/clip/clip.mp4", "clipcheck": "freeze 0 · spike 4 · flash 0 · blank 0"}
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "Captures: fresh, 1600x900, dev server 127.0.0.1:5190. Every report.json (camp still, camp clip, stage hit, fireball, roof) reports gpu ANGLE D3D12 NVIDIA GeForce RTX 5070, 0 pageErrors, 0 consoleErrors, 0 gpuEvents, 0 striped/black readbacks. Camp clip: 60 frames, 1.95 s. Roof clip: 48 frames, 1.55 s; the 4 spikes are frames 37-40 (1.22-1.32 s). Neighbour frames 35-42 were inspected (progress/tmp/qa-r14/roof-spike-37-40.png, outside the pack): an orange hit-spark ring on an enemy near the centre, not roof fire. Fireball and stage-hit captures were stills/frame sequences, not MP4s, so there is no clipcheck for them. The stage-hit strip covers 0-495 ms; the 2x crop covers +0 and +99 ms. Blind tile check: an exact region md5 comparison and a 160x90 greyscale whole-frame distance against all 78 pack PNGs found no exact match; the closest is the camp still (MAD 2.92 of 255). The blind tile is a 16:9 crop of a separate camp capture, HUD-free region, same subject but a distinct moment. Greyscale copy and the 2x crops are in the same composite images, so the 8-image limit holds. Blind pair composed with tools/blindpair.mjs against refs/modern/absolum_campfire-select.jpg and refs/modern/smite2_3d-hero-lightning-magic.jpg. key.json was not opened. No Blender, no src edits, no processes left running (captures ran in the foreground and exited 0)."
+}
