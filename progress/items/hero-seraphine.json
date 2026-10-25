@@ -3,12 +3,13 @@
   "title": "Hero: Seraphine Vey (Blender)",
   "wave": "B",
   "status": "critic",
-  "iter": 11,
-  "score": 6.25,
+  "iter": 12,
+  "score": 6.17,
   "verdict": "FAIL",
-  "gap": "Board C2 r11 (Sol 6.67 / Muse 6.33 / Opus 6.08) flat: crown/back coverage + sun disc credited; UNANIMOUS hair: glossy wig-cap with one shell highlight, stepped overlaps, lumpy braid with pale torn edges, rock-like tie; face lips/war paint; circlet wire -> r5_heroes_seraphine.txt",
-  "note": "r11: outer-surface hair fitting + correct triangle winding; full crown/profile/back coverage, matte scalp, beveled sun-disc/band, softer face/paint, lighter idle/select. ONE release29688tris; 7clean capture reports + true-yaw proof; GPU A/B near parity. Coarse braid remains; see r4rel/pack.json.",
+  "gap": "face: flat pasted lips with corner flecks, asymmetric/recessed jaw-chin; hair lock overlap sawtooth + black seams; circlet floats off skull; faceted clavicle/neck",
+  "note": "Matte locks, strand braid/gold cuffs, fitted circlet, face/pose refinement; 29818 tris; all capture/rig checks clean; fresh S1/S5 GPU AB max10.44ms, 0 new programs. Close-up lock/lip/neck limits and CPU53.3ms open.",
   "shots": [
+    "progress/shots/hero-seraphine/c2/r5rel/crops/r11_vs_r12.png",
     "progress/shots/hero-seraphine/c2/r4rel/heads/yaw35.png",
     "progress/shots/hero-seraphine/c2/r3rel/face_35/shot.png",
     "progress/shots/hero-seraphine/c2/r2rel/face_35/shot.png",
@@ -26,6 +27,7 @@
     "progress/shots/critic/hero-seraphine-r1/v_34/shot.png"
   ],
   "clips": [
+    "progress/shots/hero-seraphine/c2/r5rel/heads/clip.mp4",
     "progress/shots/hero-seraphine/c2/r4rel/turn/clip.mp4",
     "progress/shots/hero-seraphine/c2/r3rel/spin_face/clip.mp4",
     "progress/shots/critic/hero-seraphine-r4/e_walk/clip.mp4",
@@ -105,8 +107,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r11 (Sol 6.67 / Muse 6.33 / Opus 6.08) flat: crown/back coverage + sun disc credited; UNANIMOUS hair: glossy wig-cap with one shell highlight, stepped overlaps, lumpy braid with pale torn edges, rock-like tie; face lips/war paint; circlet wire -> r5_heroes_seraphine.txt",
       "shot": "progress/shots/hero-seraphine/c2/r4rel/heads/yaw35.png"
+    },
+    {
+      "t": "2026-10-25T03:01:12.639Z",
+      "iter": 12,
+      "score": 6.17,
+      "verdict": "FAIL",
+      "gap": "face: flat pasted lips with corner flecks, asymmetric/recessed jaw-chin; hair lock overlap sawtooth + black seams; circlet floats off skull; faceted clavicle/neck",
+      "shot": "progress/shots/hero-seraphine/c2/r5rel/crops/r11_vs_r12.png"
     }
   ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-10-24T15:08:51.152Z"
+  "updated": "2026-10-25T03:01:12.639Z"
 }

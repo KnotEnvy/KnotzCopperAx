@@ -1,0 +1,26 @@
+{
+  "item": "hero-seraphine",
+  "round": 12,
+  "images": [
+    {"path": "progress/qa/board-c2/hero-seraphine-r12/blind/blind.png", "what": "Blind pair: tiles A/B/C in random order; one tile is an in-game stage-1 game-camera frame (HUD cropped out of the tile), two tiles are references (modern hero lineup, Golden Axe select player). Key not opened."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r12/crops/head_views_2x.png", "what": "2x nearest crops of the head from the showcase face camera (cam=face, spin=0, 1600x900, warm 600 ms, Seraphine idle), 2x2 grid: yaw 0 (front), yaw 35 (3/4), yaw 90 (true profile), yaw 180 (true back). Actual body yaw read back from the game and matched each requested yaw (heads/yaw_verification.json)."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r12/select/select_both_ready_2x.png", "what": "2x nearest crop of Seraphine from the character select screen with both players READY (1P Brann, 2P Seraphine), 1600x900, title to select via tools/scenarios/seraphine_select.mjs; crop box from the posed screen bounds."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r12/crops/ingame_face_views.png", "what": "Four in-game stage-1 close views, 2x2 grid (top-left face_front, top-right face_34, bottom-left close_cam, bottom-right close_34): hero idle, game camera rigs from tools/scenarios/seraphine_face.mjs, warm 3500 ms. A non-hero actor is visible in face_front; the close cams are 3x nearest crops of the head region."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r12/ingame/shot.png", "what": "In-game stage 1 game camera, p1=seraphine, bot on, pots off, seed 2, warm 8000 ms, single still; HUD visible."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r12/stage_attack/sheet.png", "what": "In-game stage 1 game camera (p1=seraphine, bot on, pots off, seed 1), warm 8000 ms, 60 frames at 33 ms, contact sheet of kept frames: light attacks on the bot enemies with the hit counter and combo counter; HUD visible."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r12/stage_idle/sheet.png", "what": "In-game stage 1 game camera (p1=seraphine, pots off, no enemies, hero idle via tools/scenarios/seraphine_idle.mjs), warm 8000 ms, 72 frames at 33 ms, contact sheet of kept frames; HUD visible."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r12/turn/sheet.png", "what": "Showcase face camera (cam=face, spin=0, yaw set explicitly 0 to 180 in 3 degree steps via tools/scenarios/seraphine_turn.mjs), warm 600 ms, Seraphine turning, 61 frames at 33 ms, contact sheet of kept frames. Small debug label bottom-left of the render; the sword blade crosses the face in several frames."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/hero-seraphine-r12/stage_idle/clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/hero-seraphine-r12/stage_attack/clip.mp4", "clipcheck": "freeze 0 · spike 4 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/hero-seraphine-r12/turn/clip.mp4", "clipcheck": "freeze 0 · spike 6 · flash 0 · blank 0"}
+  ],
+  "probes": [
+    {"name": "head yaw verification", "path": "progress/qa/board-c2/hero-seraphine-r12/heads/yaw_verification.json", "headline": "Body yaw read back from the game for the head views: requested 0, 35, 90, 180 degrees; actual values matched each request within 0.01 degrees."},
+    {"name": "select proof", "path": "progress/qa/board-c2/hero-seraphine-r12/select/select_proof.json", "headline": "Select screen Seraphine: source glb, all matrices and bone matrices finite, screen box recorded for select_stand and select_both_ready."},
+    {"name": "idle skin check", "path": "progress/qa/board-c2/hero-seraphine-r12/stage_idle/idle_skin.json", "headline": "Skin check over the idle clip, hair and body meshes checked separately: stretched 0 on every sample."}
+  ],
+  "errors": [],
+  "key": "blind/key.json"
+}

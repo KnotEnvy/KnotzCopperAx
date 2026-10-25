@@ -1,0 +1,37 @@
+You are the Heroes & Animation team (GPT-6 Astra, high while the owner's Fable→Astra swap holds; otherwise Claude Fable 5.1,
+high) on KnotzCopperAx. Item: hero-seraphine, iter 13. Work it yourself step by step (no sub-agents). Read
+docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes
+(docs/notes/hero-seraphine.md "Wave C2 r5 (iter 12)") and the r12 board verdicts progress/qa/board-c2/hero-seraphine-r12/
+seat-*.json + evidence (crops/head_views_2x.png — verified true yaw 0/35/90/180 — crops/ingame_face_views.png,
+select/select_both_ready_2x.png, ingame/shot.png, stage_attack/sheet.png, turn/sheet.png, blind/blind.png) first. Refs:
+docs/refs/c2/heroes/seraphine_head.png, seraphine_hair_circlet.png, seraphine_hair_back.png. Reference only.
+
+Board C2 r12 = 6.17 FAIL (Sol 6.58 / Opus 6.0 / Muse 6.0), flat (6.25 → 6.25 → 6.17). Credited by all three: the matte hair
+and the convincing interwoven three-strand braid with its gold cuff — "a real improvement" (Opus). Keep them. With the hair
+fixed, THE FACE IS NOW THE WEAKEST PART. Fixes, in order:
+  1. LOWER FACE (Opus's and Muse's largest gap; Sol secondary): "the mouth is a flat pale band pasted across the lower face,
+     with white flecks at the corners and no sculpted lip shape; jaw and chin skew to one side at yaw 0 and form a pinched,
+     faceted wedge; at yaw 90 the mouth is only a couple of pink flecks under a wedge nose" (Opus); "asymmetric mouth with
+     dark flecks at both corners, flat pasted lips, recessed chin/weak jaw — reads dour and masculine" (Muse); "dark
+     triangular breaks interrupt the lip contour" (Sol). Rebuild the lip topology (your own next step): real upper and lower
+     lip forms with a defined lip border and a closed mouth line in the skin colour range — no pale band, no white or dark
+     corner flecks (find the stray triangles/UV islands causing them); a jaw and chin symmetric about the centre line at
+     yaw 0 with subtle chin projection; a visible lip and chin silhouette at yaw 90; front and profile read as the same
+     attractive face.
+  2. HAIR LOCK EDGES (Sol's largest gap; Opus, Muse): sawtooth overlap boundaries, deep black seams above the ear and across
+     the back, pale scalp gaps at the temples, lock texture reading as carved wood grain. Refit/taper overlapping locks so
+     roots form continuous coverage and edges resolve into deliberate strand groups; no black slits or ragged shelves at the
+     90/180 views; finer strand texture.
+  3. CIRCLET (Opus, Muse): still a flat straight ring standing off the hair, sticking out past the skull outline at yaw
+     90/180, wavy and clipping at the temples at 3/4; the sun disc pasted on. It must follow the skull curve and touch the
+     hair all the way round, the disc seated in the hair.
+  4. NECK / CLAVICLE (all three): faceted neck shading, pinched sternum crease, deep pits and lumpy collarbones — smooth into
+     real clavicle forms (normals + topology).
+  5. If budget allows: leggings flat grey (material detail); select pose stiff through the torso (more contrapposto —
+     coordinate the select pose with UI).
+Keep: ≤ 30k tris, 0 inverted triangles (keep your build assert), anchors/rig, the hair shading and braid, S1 combat ≈ r12,
+0 new programs. ONE release at the end via tools/blender-run.mjs (captures wait while your bake runs — the GPU turn-taking
+rule in r15_common). Use KCA_PORT=5190. Evidence: verified true-yaw head views (0/35/90/180) at 2x with a mouth/chin 4x crop,
+in-game face camera, stage-1 still + idle/attack clips, select 2x crop, r12-vs-r13 panel, perf A/B. progress: --item
+hero-seraphine --status building --iter 13 → critic. Notes "## Wave C2 r6 (iter 13)". Do not commit. Kill every process you
+started. End with the json block.

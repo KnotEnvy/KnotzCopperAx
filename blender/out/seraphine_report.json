@@ -4,25 +4,25 @@
   "fast": false,
   "res": 2048,
   "parts": {
-    "body_lo": 17322,
+    "body_lo": 14828,
     "hand_lo_L": 1150,
     "hand_lo_R": 1150,
     "kilt_lo": 2966,
-    "hair_lo": 2500,
-    "hair_cards": 4600
+    "hair_lo": 152,
+    "hair_cards": 9524
   },
   "head_source": "Blender Human Base Meshes v1.4.1 (CC0) female realistic head, fitted (seraphine_basemesh.py)",
   "head_grid_mm": 0.8,
-  "islands_dropped": 25,
+  "islands_dropped": 19,
   "geom_qa": {
     "body_lo": {
-      "components": 2,
-      "smallest_component_verts": 44,
+      "components": 1,
+      "smallest_component_verts": 7390,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 8,
-      "signed_volume_m3": 0.10096,
+      "signed_volume_m3": 0.10025,
       "validate_repaired": false
     },
     "hand_lo_L": {
@@ -56,30 +56,30 @@
       "validate_repaired": false
     },
     "hair_lo": {
-      "components": 1,
-      "smallest_component_verts": 1248,
+      "components": 2,
+      "smallest_component_verts": 78,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00141,
+      "signed_volume_m3": 0.00074,
       "validate_repaired": false
     },
     "body_hi": {
       "components": 1,
-      "smallest_component_verts": 773493,
+      "smallest_component_verts": 769537,
       "boundary_edges": 392,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
-      "degenerate_faces": 22,
-      "signed_volume_m3": 0.09349,
+      "degenerate_faces": 25,
+      "signed_volume_m3": 0.09281,
       "validate_repaired": false
     }
   },
-  "tris_total": 29688,
-  "uv_refolded": 3830,
-  "uv_fill": 0.42145327591330717,
-  "uv_overlap_after_pack": 327,
+  "tris_total": 29770,
+  "uv_refolded": 3701,
+  "uv_fill": 0.4223051889017819,
+  "uv_overlap_after_pack": 311,
   "textures": {
     "albedo": [
       2048,
@@ -95,9 +95,9 @@
     ]
   },
   "hair_cards": {
-    "tris": 4600,
-    "cards": 116,
-    "verts": 3725,
+    "tris": 9524,
+    "cards": 111,
+    "verts": 6563,
     "inward_triangles": 0,
     "medallion": true
   },
@@ -110,21 +110,21 @@
     },
     "reach": {
       "bad": 0,
-      "soft": 4,
+      "soft": 5,
       "where": null,
       "pairs": {
-        "chest <-> clavicle_L": 2,
+        "chest <-> clavicle_L": 3,
         "chest <-> chest": 1,
         "chest <-> clavicle_R": 1
       }
     },
     "overhead": {
       "bad": 0,
-      "soft": 2,
+      "soft": 3,
       "where": null,
       "pairs": {
-        "chest <-> clavicle_L": 1,
-        "chest <-> chest": 1
+        "chest <-> chest": 2,
+        "chest <-> clavicle_L": 1
       }
     },
     "kick": {
@@ -133,10 +133,11 @@
       "where": null,
       "pairs": {
         "hips <-> thigh_L": 6,
-        "thigh_L <-> thigh_L": 3,
         "kilt_B_3 <-> thigh_R": 3,
         "kilt_B_3 <-> thigh_L": 3,
-        "kilt_F_3 <-> thigh_R": 2
+        "thigh_L <-> thigh_L": 2,
+        "kilt_F_3 <-> thigh_R": 2,
+        "hips <-> hips": 1
       }
     },
     "crouch": {
@@ -144,9 +145,9 @@
       "soft": 12,
       "where": null,
       "pairs": {
-        "hips <-> thigh_L": 6,
-        "thigh_L <-> thigh_L": 3,
-        "hips <-> thigh_R": 3
+        "hips <-> thigh_R": 5,
+        "hips <-> thigh_L": 5,
+        "thigh_L <-> thigh_L": 2
       }
     },
     "twist": {
@@ -164,6 +165,50 @@
         "kilt_B_3 <-> thigh_L": 5,
         "kilt_F_3 <-> thigh_R": 2
       }
+    }
+  },
+  "hair_stretch_qa": {
+    "arms_down": {
+      "bad": 0,
+      "soft": 0,
+      "where": null,
+      "pairs": {}
+    },
+    "reach": {
+      "bad": 0,
+      "soft": 0,
+      "where": null,
+      "pairs": {}
+    },
+    "overhead": {
+      "bad": 0,
+      "soft": 0,
+      "where": null,
+      "pairs": {}
+    },
+    "kick": {
+      "bad": 0,
+      "soft": 0,
+      "where": null,
+      "pairs": {}
+    },
+    "crouch": {
+      "bad": 0,
+      "soft": 0,
+      "where": null,
+      "pairs": {}
+    },
+    "twist": {
+      "bad": 0,
+      "soft": 0,
+      "where": null,
+      "pairs": {}
+    },
+    "split": {
+      "bad": 0,
+      "soft": 0,
+      "where": null,
+      "pairs": {}
     }
   },
   "hair_card_material": {
@@ -188,21 +233,21 @@
     },
     "extensions": {
       "KHR_materials_specular": {
-        "specularFactor": 0.12
+        "specularFactor": 0.06
       }
     },
     "extras": {
-      "kcaRimScale": 0.08,
+      "kcaRimScale": 0.025,
       "kcaMetalTint": [
-        0.7,
-        0.25,
-        0.35,
-        0.3
+        0.8,
+        0.12,
+        0.12,
+        0.15
       ],
-      "kcaMetalEnv": 0.5
+      "kcaMetalEnv": 0.85
     }
   },
-  "glb": "progress/tmp/c2r4/seraphine/release.glb",
-  "glb_mb": 4.191792,
-  "seconds": 449.9472267627716
+  "glb": "progress/tmp/c2r5/seraphine/release.glb",
+  "glb_mb": 4.005228,
+  "seconds": 459.3928282260895
 }
