@@ -1,0 +1,82 @@
+{
+  "item": "magic-vfx",
+  "round": 14,
+  "images": [
+    {
+      "path": "stage1-2p/hold.png",
+      "what": "Stage 1, Brann and Seraphine 2P, L2 Stone Pillars cast at full eruption hold (peak tick 304), game camera, 1600x900"
+    },
+    {
+      "path": "stage1-1p/hold.png",
+      "what": "Stage 1, Brann 1P, L2 Stone Pillars cast at full eruption hold (peak tick 304), game camera, 1600x900"
+    },
+    {
+      "path": "boss/hold.png",
+      "what": "Stage 2 screen 3 boss fight (Brann and Seraphine 2P), L2 Stone Pillars cast at full eruption hold (peak tick 707), game camera, 1600x900"
+    },
+    {
+      "path": "tiers/L1-L4_peak_2x2.png",
+      "what": "Stage 1 1P game-camera peak frames for L1 spikes, L2 pillars, L3 boulders and L4 fist casts, one frame each, 2x2 layout"
+    },
+    {
+      "path": "crops-2x-stage1-1p-hold.png",
+      "what": "2x nearest crops from stage1-1p/hold.png: a column top (basalt crown), a column face with magma cracks, and the base debris and dust"
+    },
+    {
+      "path": "collapse-crumble-0-100-200-300ms.png",
+      "what": "Stage 1 1P L2 cast collapse, four 800x450 tiles from the 1P clip at crumble sample 44 and +3, +6, +9 frames (about 0, 100, 200, 300 ms at 33 ms steps), game camera, HUD visible"
+    },
+    {
+      "path": "fist/L4_impact.png",
+      "what": "Stage 1 1P L4 earth fist cast at first impact frame, game camera with impact inset card, 1600x900"
+    },
+    {
+      "path": "blind/blind.png",
+      "what": "Blind comparison triptych: three tiles labelled A, B, C, HUD cropped, game-camera earth cast frame and two modern-polish references"
+    }
+  ],
+  "clips": [
+    {
+      "path": "stage1-2p/clip.mp4",
+      "clipcheck": "freeze 0 · spike 9 · flash 0 · blank 0"
+    },
+    {
+      "path": "stage1-1p/clip.mp4",
+      "clipcheck": "freeze 0 · spike 8 · flash 0 · blank 0"
+    },
+    {
+      "path": "boss/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "fist/clip.mp4",
+      "clipcheck": "freeze 0 · spike 17 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "earth strike probe (stage 1 1P)",
+      "path": "stage1-1p/strike-probe.json",
+      "headline": "column contact/strike/launch check pass: true"
+    },
+    {
+      "name": "earth strike probe (boss)",
+      "path": "boss/strike-probe.json",
+      "headline": "column and crumble check pass: true; magic occlusion of boss 0 over 60 frames"
+    },
+    {
+      "name": "L4 fist reaction and damage check",
+      "path": "fist/fist.json",
+      "headline": "fully open card with snapshot and 9091 distinct central colours, both targets take 24 damage, sink top Y -0.595 m before retirement: pass true"
+    },
+    {
+      "name": "opaque stone GPU coverage",
+      "path": "tiers/opaque-gpu.json",
+      "headline": "opaque GPU coverage 1.0, not transparent: pass true"
+    }
+  ],
+  "errors": [
+    "Fist run 1 (progress/tmp/r14-fist-run1-rejected, outside the pack) had striped garbage frames from about frame 105 onward and 14 black-luma frames; clipcheck freeze 8 · spike 37 · flash 25 · blank 14. Rejected and rerun clean; the rerun is the pack clip. No WebGL context loss or GPU events were reported by the capture."
+  ],
+  "notes": "Fresh captures only, 1600x900, all on RTX 5070 with 0 pageErrors, 0 consoleErrors, 0 gpuEvents and 0 striped frames in readback (stage1-2p, stage1-1p, boss, tiers, fist rerun). Scenario: tools/scenarios/earth_magic.mjs (EARTH_CLIP=1, 330 ms pre-roll, 60 frames at 33 ms) for the 1P, 2P and boss clips; boss used EARTH_BOSS=1 without EARTH_GUARD (no test stone in the ray); tiers from earth_tiers.mjs; fist from earth_fist.mjs (150 frames at 33 ms, clip.mp4 encoded from its fist_NNNN frames with ffmpeg). Spikes in the stage clips sit at the breach and launch ticks (about 0.5-0.8 s). Clipcheck spikes on the fist are the entry, impact, card and return beats. The fist clip was rechecked after the rerun.\n\nBlind: ours is a game-camera frame from a separate capture outside the pack directory, Stage 2 screen 1 (non-boss, seed 2), peak sample 28, with the top 215 px HUD band cropped out (names, bars, score, combo counter). References: refs/modern/absolum_magic-beam.jpg and refs/modern/smite2_3d-hero-lightning-magic.jpg. Duplicate check (progress/tmp/r14-pack/dupcheck.mjs): no exact pixel match of the blind source among 363 PNGs in the pack dir; closest 64x36 grey thumbnail distance 37.06 on 0-255 scale (stage1-1p/earth_0046). A first blind source from Stage 1 seed 2 was rejected because it duplicated stage1-1p frames (thumb distance 1.08, the seed did not change the scene); it is kept outside the pack at progress/tmp/r14-blindsrc-rejected-stage1-duplicate. The blind/ folder contains key.json from blindpair; it was not opened.\n\nClip note: the stage1-1p/clip.mp4 and stage1-2p/clip.mp4 contain all 60 frames of the cast. Pack images are the 1P hold (stage1-1p/hold.png), the 2P hold, the boss hold, the 2x crops and the collapse tiles, all from the same two capture runs. The collapse tile sample index is from earth.json crumbleSample 44 (1P)."
+}

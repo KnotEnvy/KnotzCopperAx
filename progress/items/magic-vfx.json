@@ -3,12 +3,14 @@
   "title": "Magic spells + VFX",
   "wave": "B",
   "status": "critic",
-  "iter": 13,
-  "score": 7.33,
+  "iter": 14,
+  "score": 7.08,
   "verdict": "FAIL",
-  "gap": "Board C2 r13 (Astra 7.5 / Muse 7.33 / Opus 7.0), best yet: recessed graded channels + fracture glow + warm dust credited; gaps: stone surface (tinfoil facets / flat shards -> basalt prisms with baked grain), channels uniform full-height stripes, collapse washes to glow, L4 fist lumpy mound -> r7_earth.txt",
-  "note": "r13 recessed graded channels, lit collapse, segmented fist + impact face; canon/boss pass, 0 new programs; hold7.44>7 budget open",
+  "gap": "pillars = stacked square blocks with streaky woodgrain + one straight slit/block (crates/hay bales); L4 fist toy/Lego blocks with orange rings; slab debris; Brann salmon-pink; L4 black band",
+  "note": "r14 basalt prisms/forked pockets, clamped collapse, stone fist+full sink; canon/boss pass, hold6.93ms, S5≤11.01ms, 0new programs; shared CPU gate open",
   "shots": [
+    "progress/shots/magic-vfx/c2r14/stage1-2p/hold.png",
+    "progress/shots/magic-vfx/c2r14/preview8-tiers/L2_peak.png",
     "progress/shots/magic-vfx/c2r13/target-perf-release/hold.png",
     "progress/shots/magic-vfx/c2r12/stage1-2p-release/hold.png",
     "progress/shots/magic-vfx/c2r11/stage1-2p-verified/hold.png",
@@ -46,6 +48,7 @@
     "progress/shots/magic-vfx/hits1/sheet_a.png"
   ],
   "clips": [
+    "progress/shots/magic-vfx/c2r14/fist-final/clip.mp4",
     "progress/shots/magic-vfx/c2r13/fist-release/clip.mp4",
     "progress/shots/magic-vfx/c2r12/stage1-2p-release/clip.mp4",
     "progress/shots/magic-vfx/c2r11/stage1-2p-verified/clip.mp4",
@@ -56,8 +59,7 @@
     "progress/shots/magic-vfx/r7/cast-grain/clip.mp4",
     "progress/shots/magic-vfx/r6/cast-final/clip.mp4",
     "progress/shots/magic-vfx/r5/storm-final/clip.mp4",
-    "progress/shots/magic-vfx/r5/storm-anvil/clip.mp4",
-    "progress/shots/magic-vfx/r4/phoenix_mp4/clip.mp4"
+    "progress/shots/magic-vfx/r5/storm-anvil/clip.mp4"
   ],
   "history": [
     {
@@ -139,8 +141,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r13 (Astra 7.5 / Muse 7.33 / Opus 7.0), best yet: recessed graded channels + fracture glow + warm dust credited; gaps: stone surface (tinfoil facets / flat shards -> basalt prisms with baked grain), channels uniform full-height stripes, collapse washes to glow, L4 fist lumpy mound -> r7_earth.txt",
       "shot": "progress/shots/magic-vfx/c2r13/target-perf-release/hold.png"
+    },
+    {
+      "t": "2026-10-25T01:36:12.130Z",
+      "iter": 14,
+      "score": 7.08,
+      "verdict": "FAIL",
+      "gap": "pillars = stacked square blocks with streaky woodgrain + one straight slit/block (crates/hay bales); L4 fist toy/Lego blocks with orange rings; slab debris; Brann salmon-pink; L4 black band",
+      "shot": "progress/shots/magic-vfx/c2r14/stage1-2p/hold.png"
     }
   ],
   "created": "2026-09-24T12:09:13.068Z",
-  "updated": "2026-10-24T14:13:31.363Z"
+  "updated": "2026-10-25T01:36:12.130Z"
 }

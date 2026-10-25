@@ -1,0 +1,38 @@
+You are the Magic, VFX & Hit Feel team (GPT-6.1 Sol, high) on KnotzCopperAx. Item: magic-vfx (Brann's EARTH magic), iter 15.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes
+(docs/notes/magic-vfx.md "## Wave C2 r14" and "## Wave C2 r13") and BOTH boards' verdicts:
+progress/qa/board-c2/magic-vfx-r14/seat-*.json (+ stage1-1p/hold.png, stage1-2p/hold.png, boss/hold.png, crops-2x-stage1-1p-hold.png,
+tiers/L1-L4_peak_2x2.png, collapse-crumble-0-100-200-300ms.png, fist/L4_impact.png, fist/L4_reveal.png, blind/blind.png) and
+progress/qa/board-c2/magic-vfx-r13/seat-*.json (the round that scored higher) first. Refs: docs/refs/c2/vfx/
+earth_basalt_fracture_closeup.png, earth_stone_pillars.png. Reference only.
+
+Board C2 r14 = 7.08 FAIL (Astra 7.42 / Muse 7.17 / Opus 6.42) — DOWN from r13's 7.33. Readability 8 held; craft 6.5 (was 7).
+Credited: the L2 launch silhouettes, open space around the heroes, the restrained collapse dust (Astra); hold 6.93 ms (under
+the 7 ms target for the first time). Blind: 5.5-7 vs 8.5-9 in every seat. The r14 prism rebuild went "sideways, not up"
+(Opus): all three seats read the new columns as STACKED SQUARE BLOCKS. Fixes, in order:
+  1. BASALT THAT READS AS BASALT (unanimous largest gap): each column is "a stack of square box-blocks with a blurry
+     green-grey mottle that smears longitudinally" — "hay bales/crates" (Opus), "blurred vertical woodgrain" (Astra),
+     "streak-baked flat facets" (Muse). Fixed =
+     a. SILHOUETTE: 5-6-sided prism columns (visible hexagonal crowns), clustered prisms of varied height and width per
+        pillar rather than one stack of equal cubes; chamfered/chipped crowns; irregular chipped edges.
+     b. SURFACE: fine NON-directional mineral grain at metric texel density (no longitudinal smear — check your UVs/bake
+        projection, the streaks look like a stretched planar projection), per-face value variation and AO, crisp lit edge
+        highlights; unlit faces must read as basalt at 1600x900 WITHOUT the magma (Astra's test).
+     c. MAGMA: run it along the JOINTS between prisms and as branching, tapering cracks that fork and fade, with glow
+        scattering onto the neighbouring stone — not one constant-width vertical slit per block (Opus, Muse).
+     Use r13's credited language (recessed graded channels dark rim → orange → hot core, glowing fracture faces).
+  2. L4 FIST (all three seats): "rounded cubes with salmon trim bands — a Lego/Minecraft fist" (Opus), "mechanical gauntlet"
+     (Astra), "Tron trim" (Muse). Vary the block masses, bevel and chip edges, use the same basalt surface, break the
+     orange rings into partial forking fractures with falloff; give the impact a screen-filling quake/debris burst.
+  3. L3 BOULDERS (Muse): matte charcoal lumps with arbitrary orange dots — same crack/falloff language as the pillars.
+  4. COLLAPSE DEBRIS (Opus, Muse): thin smeared stretched-texture slabs — compact polyhedral chunks with thickness that
+     tumble into the dust.
+  5. TWO POSSIBLE ARTIFACTS (Opus) — investigate and fix or explain in your notes: Brann is lit by the cast as a flat
+     salmon-pink silhouette in the stage-1 holds; the L4 frames show a hard black band over the bottom ~20 % of the screen
+     (if this is the cut-in letterbox, make it read as intended — graded edge, not a hard black slab).
+Keep: L2 hold ≤ 7 ms ≈1650 Ti (r14 6.93), S5 cast must not rise (r14 9.29), 0 new programs, boss clearance, contact counts
+4/8/16/24. Blender: ONE release build at the end via tools/blender-run.mjs. Use KCA_PORT=5191.
+Evidence: 1P + 2P holds, boss hold, 2x crown/face crops (bloom on/off) incl. an UNLIT face crop, collapse +100/+200/+300 ms,
+L1-L4 peak sheet, an L4 fist clip showing the impact + still, r13-vs-r14-vs-r15 panel, clips + clipcheck, perfbench.
+progress: --item magic-vfx --status building --iter 15 → critic. Notes "## Wave C2 r15". Do not commit. Kill every process you
+started. End with the json block.

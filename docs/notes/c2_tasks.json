@@ -702,7 +702,7 @@
       "c2-pack-magic-vfx-r14": {
         "who": "Haiku 5.5 medium",
         "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-pack-magic-vfx-r14",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-pack-ui-flow-r15": {
         "who": "Haiku 5.5 medium",
@@ -757,6 +757,26 @@
       "c2-board-hitfx-r15-muse": {
         "who": "muse seat",
         "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-hitfx-r15-muse",
+        "status": "DONE"
+      },
+      "c2-commit-r15b": {
+        "who": "Haiku committer",
+        "commit": "abd8190",
+        "status": "DONE"
+      },
+      "c2-board-earth-r14-opus": {
+        "who": "opus seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-earth-r14-opus",
+        "status": "DONE"
+      },
+      "c2-board-earth-r14-astra": {
+        "who": "astra seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-earth-r14-astra",
+        "status": "DONE"
+      },
+      "c2-board-earth-r14-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-earth-r14-muse",
         "status": "DONE"
       }
     },
@@ -830,12 +850,25 @@
         },
         "verdict": "FAIL",
         "gap": "impact too small at play size; reverse light weak; light≈heavy; no victim body pop; kick weak"
+      },
+      "magic-vfx": {
+        "round": 14,
+        "median": 7.08,
+        "prev": 7.33,
+        "seats": {
+          "astra": 7.42,
+          "muse": 7.17,
+          "opus": 6.42
+        },
+        "verdict": "FAIL",
+        "gap": "prism rebuild reads as stacked square blocks with streaky woodgrain + one slit per block; L4 fist toy blocks; slab debris"
       }
     },
     "next_briefs": {
       "lookdev-stage1": "docs/notes/c2-briefs/r9_stage1.txt (Astra high, iter 17)",
       "ui-flow": "docs/notes/c2-briefs/r7_ui.txt (Sonnet high, iter 16) + r7_ui_hands.txt (Opus high, hands)",
-      "vfx-hitfx + shared-fire-library": "docs/notes/c2-briefs/r10_fire_hitfx.txt (Sol high, hitfx i16 + fire i10)"
+      "vfx-hitfx + shared-fire-library": "docs/notes/c2-briefs/r10_fire_hitfx.txt (Sol high, hitfx i16 + fire i10)",
+      "magic-vfx": "docs/notes/c2-briefs/r8_earth.txt (Sol high, iter 15)"
     }
   }
 }
