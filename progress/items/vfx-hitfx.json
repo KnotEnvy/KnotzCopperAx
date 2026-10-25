@@ -2,13 +2,19 @@
   "id": "vfx-hitfx",
   "title": "VFX: hit feedback + effect library",
   "wave": "B",
-  "status": "critic",
-  "iter": 15,
-  "score": 6.25,
+  "status": "building",
+  "iter": 17,
+  "score": 7.08,
   "verdict": "FAIL",
-  "gap": "impact too small at play size (60-80px, dot at 400x225); reverse light weak; light≈heavy silhouette; no victim body flash; kick finisher weak",
-  "note": "Transverse torso bursts, held cores, bounded Heavy/kick and larger chips; clean50f brawl. S1 8.24/S5repeat11.30ms,0newprograms; reverse-size/CPU limits disclosed. Pack r15.",
+  "gap": "light burst thin spikes no glow mass (merges into white victim); symmetric emblem not directional; light≈heavy grammar; victim flash bleaches core",
+  "note": "r17: mass+glow, directional light slash vs heavy broken fan, tinted victim flash",
   "shots": [
+    "progress/shots/vfx-hitfx/r16/directions-native-480x270.png",
+    "progress/shots/vfx-hitfx/r16/directions-400x225.png",
+    "progress/shots/vfx-hitfx/r16/light-vs-heavy-400x225.png",
+    "progress/shots/vfx-hitfx/r16/victim-33ms-fill-off-on-2x.png",
+    "progress/shots/vfx-hitfx/r16/kick-strip-400x225.png",
+    "progress/shots/vfx-hitfx/r16/brawl-contacts-400x225.png",
     "progress/shots/vfx-hitfx/r15/brawl-contacts-400x225.png",
     "progress/shots/vfx-hitfx/r14/light-fwd/contact-000ms.png",
     "progress/shots/vfx-hitfx/r13/light-native.png",
@@ -44,6 +50,7 @@
     "progress/shots/critic/vfx-hitfx-r1/weights/ko_b.png"
   ],
   "clips": [
+    "progress/shots/vfx-hitfx/r16/brawl/clip.mp4",
     "progress/shots/vfx-hitfx/r15/brawl/clip.mp4",
     "progress/shots/vfx-hitfx/r14/brawl/clip.mp4",
     "progress/shots/vfx-hitfx/r13/brawl/clip.mp4",
@@ -54,8 +61,7 @@
     "progress/shots/vfx-hitfx/r8/brawl-final/clip.mp4",
     "progress/shots/vfx-hitfx/r7b/four-enemy-clean/clip.mp4",
     "progress/shots/vfx-hitfx/r7/four-enemy-clean/clip.mp4",
-    "progress/shots/vfx-hitfx/r5/brawl-stage2/clip.mp4",
-    "progress/shots/vfx-hitfx/r4/light-game-retry/clip.mp4"
+    "progress/shots/vfx-hitfx/r5/brawl-stage2/clip.mp4"
   ],
   "history": [
     {
@@ -169,8 +175,16 @@
       "verdict": "FAIL",
       "gap": "impact too small at play size (60-80px, dot at 400x225); reverse light weak; light≈heavy silhouette; no victim body flash; kick finisher weak",
       "shot": "progress/shots/vfx-hitfx/r15/brawl-contacts-400x225.png"
+    },
+    {
+      "t": "2026-10-25T13:19:37.715Z",
+      "iter": 16,
+      "score": 7.08,
+      "verdict": "FAIL",
+      "gap": "light burst thin spikes no glow mass (merges into white victim); symmetric emblem not directional; light≈heavy grammar; victim flash bleaches core",
+      "shot": "progress/shots/vfx-hitfx/r16/directions-native-480x270.png"
     }
   ],
   "created": "2026-09-23T21:54:22.996Z",
-  "updated": "2026-10-25T01:31:25.579Z"
+  "updated": "2026-10-25T13:19:51.059Z"
 }

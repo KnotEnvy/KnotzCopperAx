@@ -357,3 +357,54 @@ TRAIL_FRAMES=600 node tools/capture.mjs --url '/?mode=showcase&what=moveset&id=s
 - Cleanup complete: doctor stopped0orphans/removed0stale locks; all owned browser/capture/perf/build/atlas processes exited or interrupted attempts are gone. cleanup.json records exitcodes and audit. No server/display/Blender/commit or forbidden git operation; shared jobs retained.
 
 - Late owner server update received after verification/cleanup: future Magic/VFX tool runs use KCA_PORT=5191. This round’s completed canonical captures/perf legitimately used5190 before that update; no jobs remain to migrate.
+
+## Wave C2 r16
+Builder: Claude Opus 5.5 (hit fx split from Sol; fire items 6-8 stay with Sol). Fresh approach to SCALE and PUNCH.
+
+**What changed (and why)**
+- **Screen-sized impact star** (`impactStar()` in src/vfx/effects/hit_spark.js) replaces the atlas slash/blunt paint for
+  light / heavy / knockdown / finisher contacts. Spikes are sized in screen pixels (1600x900 reference), so the burst reads
+  the same at play size and at thumbnail size. The atlas rows 4/5 are no longer emitted for these kinds but stay in the atlas.
+- **Bystander safety is per spike, not per burst.** r15 shrank the whole quad to fit the victim's own projection, which made
+  the reverse-swing burst tiny (its diagonal projection is narrow). Now every other fighter's head + torso is a screen rect
+  (top 78 % of its projected hurt boxes, 4 px margin) and each spike stops 3 px before it. The heavy shock ring is capped at
+  the nearest such rect.
+- **One-instance spike shape**: ShapeFx shape 16 'spike' (unused before) now draws a dark ink contour, a coloured body and a
+  white-hot spine in ONE quad. Separate layers in the pool would swap draw order whenever an older instance dies
+  (`_kill` moves the last instance into the gap).
+- **Light** = 4-point cross-star across the swing (R 76 px: two long transverse spikes 76/67, a forward nib, a short back nib,
+  4 thin diagonals), copper-orange, held 0+33 ms, shrinks at 66, gone by 99. **Heavy** = ragged 9-point star 1.5x
+  (R 116) + a 2-spike fan along the swing, red-orange, + a white shock ring 33-130 ms ('ripple' with no echoes: the 'ring'
+  shape pays fbm over its whole quad) + ground flash and a short glowing crack. Finisher (kick) = heavy x1.06.
+  Small victims (thief) get >= 85 % size.
+- **Victim body pop**: `contactFill()` (src/render/characterLook.js, JS only, defaults unchanged) gained `color`, `hold`,
+  `white`, `whiteLife`. Hits now flash the WHOLE body (sphere radius 0.66 x height round mid-body) with a white rim + warm
+  lift, held through the 33 ms frame, gone by 66 ms.
+- **Perf item (Debris.js)**: the r15 gate's one in-play program (S3 boss, `vfxStoneMetalSurface3` @vfx_debris#fade) was the
+  boss-lock occluder fade (enemies/bosses/_occluders.js) treating a debris chip flying in front of the band as scenery and
+  cloning it as a transparent non-instanced mesh (also leaving a frozen chip copy). Fix: `mesh.userData.bossFade = false`.
+  Proof: progress/tmp/hitfx_r16/debris_test/test.mjs runs the real fadeWarmProxies on the real DebrisPool → baseline 1 proxy
+  (`vfxStoneMetalSurface3`), candidate 0 (progress/shots/vfx-hitfx/r16/debris-bossfade-test.txt).
+
+**Measurements** (pack progress/shots/vfx-hitfx/r16/pack.json)
+- Light main span 143 px at 1600x900 in both directions (target 120-160); 400x225 burst 12x28 fwd / 17x22 rev (target >= 12).
+- Heavy tip box 129x205 / 141x210, 400x225 49x55 / 43x48. Reverse = forward in size, shape and hold (same R, same spikes).
+- Victim +33 ms: mean luma +19.5 / +23.4 in the hurt box, 6089 / 7376 px > +8 (r15 +8.1 / 5110 px).
+- Brawl 60 f (light_1/2/3 + heavy, 4 live brains): 0 freeze / 0 flash / 0 blank, 8 spikes all on contacts (f9, f17-20,
+  f43-45, neighbours in brawl-spike-neighbours.png). All final reports RTX 5070, 0 page/console errors, 0 GPU events, 0 striped.
+- Perf (frozen snapshot builds, candidate vs the same tree with my 4 files reverted; same browser, ABAB):
+  full run S1/S3/S5 x combat/cast/boss: all 18 rows 0 new programs, max 10.63 ms ≈1650 Ti (S5 boss). The first cut rose
+  ~1 % on S1/S5 combat; a no-ShapeFx diagnostic showed the shader was NOT the cause, so I shortened the heavy ground crack
+  (0.55 → 0.2 s) and glow and swapped the fbm ring for 'ripple'. Final (cand3, 16 clean x 2 repeats): S1 combat 8.43 = 8.43,
+  1.004 [0.994,1.010] / 1.007 [0.996,1.013]; S1 cast 9.48 vs 9.38, CIs span 1 both; S5 combat 10.34 vs 10.25,
+  1.006 [0.999,1.010] / 1.011 [0.997,1.016]; S5 cast 10.25 vs 10.06, 1.015 [1.007,1.023] / 1.007 [0.997,1.016] (one repeat
+  above 1: S5 cast not proven flat). 0 new programs every row. After cand3 the light star changed colour/ink only (+1 px main
+  spike width), no new instances.
+
+**Open / for the board**
+- The light star is copper-gold with a thin ink edge; bloom softens the ink at native size. On the white body-flash frame its
+  contrast is lower than the heavy's.
+- Spikes are clipped against the ATTACKER too (no spike over Brann's torso), so kick/close spikes toward the hero are short.
+- Bystander rects are taken at spawn; a bystander walking into a held spike over the next 2 frames is possible.
+- Evidence scenarios: tools/scenarios/vfx_r16_contact.mjs (R6_MOVE=heavy, R7_REVERSE=1), vfx_r16_brawl.mjs, vfx_r7_kick.mjs;
+  helpers progress/tmp/hitfx_r16/{run.sh,run2.sh,measure.mjs,compose.mjs}.

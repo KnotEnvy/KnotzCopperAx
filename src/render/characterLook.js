@@ -170,24 +170,29 @@ const FRAG = /* glsl */`{
   if (kWeaponGlint.x > 0.0 && kMet > 0.0) {
     float kwAxe = kWeaponGlint.w;
     float kwT = clamp((vKWeaponPos.y - kWeaponGlint.z) / (kWeaponGlint.y - kWeaponGlint.z), 0.0, 1.0);
-    float kwAcross = mix(vKWeaponPos.x, vKWeaponPos.z, kwAxe);
+    // Axe: BOTH bits carry a streak along their cutting edge (across = |z|, the edge sits at 0.30 m); the bit on the key
+    // side is the brighter one. Sword: one signed edge as before.
+    float kwAcross = mix(vKWeaponPos.x, abs(vKWeaponPos.z), kwAxe);
     float kwH = mix(vKWeaponHalf.x, vKWeaponHalf.z, kwAxe);
     float kwCurve = -kWeaponShape.y * pow(clamp((vKWeaponPos.y - 0.036) / 0.9, 0.0, 1.0), 2.0);
     float kwTaper = 1.0 - smoothstep(0.72, 1.0, kwT);
-    float kwEdge = kwCurve + kWeaponShape.x * kwTaper * (kwH / sqrt(kwH * kwH + 0.012));
-    float kwCentre = mix(kWeaponGlint.z, kWeaponGlint.y, 0.53 + 0.40 * vKWeaponHalf.y + kWeaponShape.w);
-    float kwFacing = smoothstep(0.16, 0.55, kndv) * mix(1.0, smoothstep(0.82, 0.96, vKWeaponHalf.w), kwAxe) * smoothstep(0.12, 0.68, dot(normal, kKeyDir));
-    float kwAlign = smoothstep(0.58, 0.95, dot(normal, kH));
-    float kwLength = mix(0.075, 0.17, kwAlign) * (kWeaponGlint.y - kWeaponGlint.z);
-    float kwWidth = mix(0.014, 0.032, kRgh) * mix(1.0, 1.8, kwAxe);
+    float kwEdge = mix(kwCurve + kWeaponShape.x * kwTaper * (kwH / sqrt(kwH * kwH + 0.012)), 0.30, kwAxe);
+    float kwCentre = mix(kWeaponGlint.z, kWeaponGlint.y, mix(0.53 + 0.40 * vKWeaponHalf.y + kWeaponShape.w, clamp(0.55 + 1.1 * vKWeaponHalf.y, 0.12, 0.95), kwAxe));
+    // Axe flat-to-camera gate is wide (the head turns through ~50 deg during the heavy); sword gate unchanged.
+    float kwFlatGate = mix(1.0, smoothstep(0.38, 0.70, vKWeaponHalf.w), kwAxe);
+    float kwFacing = smoothstep(0.16, 0.55, kndv) * kwFlatGate * smoothstep(0.12, 0.68, dot(normal, kKeyDir));
+    float kwAlign = mix(smoothstep(0.58, 0.95, dot(normal, kH)), smoothstep(0.40, 0.88, dot(normal, kH)), kwAxe);
+    float kwLength = mix(mix(0.075, 0.17, kwAlign), mix(0.30, 0.42, kwAlign), kwAxe) * (kWeaponGlint.y - kWeaponGlint.z);
+    float kwWidth = mix(mix(0.014, 0.032, kRgh) * 1.0, 0.050, kwAxe);
     vec2 kwD = vec2((vKWeaponPos.y - kwCentre) / kwLength, (kwAcross - kwEdge) / kwWidth);
     float kwSpot = exp(-dot(kwD, kwD) * 1.4);
     float kwBlade = smoothstep(kWeaponGlint.z, kWeaponGlint.z + 0.035, vKWeaponPos.y);
     float kwPolish = 1.0 - smoothstep(0.22, 0.62, kRgh);
-    float kwHot = kwSpot * kwBlade * kwPolish * kwFacing * kwAlign * kMet * kWeaponGlint.x;
+    float kwSide = mix(1.0, mix(0.55, 1.0, smoothstep(-0.2, 0.3, sign(vKWeaponPos.z) * vKWeaponHalf.z)), kwAxe);
+    float kwHot = kwSpot * kwBlade * kwPolish * kwFacing * kwAlign * kwSide * kMet * kWeaponGlint.x;
     vec3 kwChroma = diffuseColor.rgb / max(max(diffuseColor.r, diffuseColor.g), max(diffuseColor.b, 0.001));
     vec3 kwTint = mix(vec3(1.0), kwChroma, kWeaponShape.z);
-    outgoingLight += kwTint * (1.5 * (1.0 - exp(-kwHot * 3.0)));
+    outgoingLight += kwTint * (mix(1.5, 1.35, kwAxe) * (1.0 - exp(-kwHot * 3.0)));
   }
   // C2 r7 contact fill: body-local warm lift plus a two-frame heavy rim, after the
   // actor shoulder. Per-material uniforms keep the existing program and texture detail.
@@ -307,17 +312,20 @@ export function lookForActors(world) {
 }
 
 // C2 r7: short render-clock fills, independent of simulation hitstop.
+// C2 r16 (vfx-hitfx): optional colour, a full-strength hold (frames) and a whole-body white rim with its own life,
+// so a hit can flash the struck BODY for 1-2 frames and settle back to albedo. Defaults = the r7 behaviour.
 const contactMaterials = new Set();
-export function contactFill(root, point, { radius = 1.05, strength = 1.8, life = .09, heavy = false } = {}) {
+export function contactFill(root, point, { radius = 1.05, strength = 1.8, life = .09, heavy = false, color = null, hold = 0, white = null, whiteLife = .028 } = {}) {
+  const w = white ?? (heavy ? .24 : 0);
   root?.traverse(o => {
     if (!o.isMesh) return;
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       const u = m?.userData.kcaContact;
       if (!u) continue;
       u.point.value.set(point.x, point.y, point.z, radius);
-      u.fill.value.set(1.0, .34, .055, strength);
-      u.white.value = heavy ? .24 : 0;
-      u.age = 0; u.life = life; u.strength = strength; u.heavy = heavy;
+      if (color) u.fill.value.set(color[0], color[1], color[2], strength); else u.fill.value.set(1.0, .34, .055, strength);
+      u.white.value = w;
+      u.age = 0; u.life = life + hold; u.hold = hold; u.strength = strength; u.w0 = w; u.wLife = whiteLife;
       contactMaterials.add(u);
     }
   });
@@ -328,7 +336,8 @@ export function updateContactFills(dt, clear = false) {
     if (clear || u.age >= u.life) {
       u.point.value.w = 0; u.fill.value.w = 0; u.white.value = 0; contactMaterials.delete(u); continue;
     }
-    u.fill.value.w = u.strength * (1 - u.age / u.life);
-    u.white.value = u.heavy && u.age < .028 ? .24 * (1 - u.age / .028) : 0;
+    const h = u.hold || 0, k = u.age <= h ? 1 : 1 - (u.age - h) / Math.max(1e-3, u.life - h);
+    u.fill.value.w = u.strength * k;
+    u.white.value = u.w0 > 0 && u.age < h + u.wLife ? u.w0 * (u.age <= h ? 1 : 1 - (u.age - h) / u.wLife) : 0;
   }
 }

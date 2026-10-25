@@ -1,0 +1,69 @@
+{
+  "item": "vfx-hitfx",
+  "round": 16,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r16/brawl/contact_3_light_1.png",
+      "what": "Full 1600x900 game-camera frame, stage 2 (Shellback Crossing), 1P Brann, four marauders, real input; contact frame of the first light hit (light_1) in the brawl clip, HUD visible."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r16/images/02_brawl-40-frames-mp4-sheet.png",
+      "what": "40 evenly spaced frames (of 60) taken from brawl/clip.mp4, same stage 2 brawl; labels are MP4 frame indices. Contains light_1/2/3 and one heavy contact."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r16/images/03_directions-400x225.png",
+      "what": "Full frames downscaled to 400x225, rows: light forward, light reverse, heavy forward, heavy reverse; columns 0, 33, 66 ms after contact. Stage 2 contact captures with fixed positions and real input."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r16/images/04_crops-2x-light-heavy-contact.png",
+      "what": "Nearest-neighbour 2x crops (300x240 source) centred on the star at contact, 0 ms: light forward (left), heavy forward (right)."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r16/images/05_victim-body-033ms-2x.png",
+      "what": "Nearest-neighbour 2x crop (160x240 source) of the victim body, light forward contact, 33 ms after contact."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r16/images/06_kick-finisher-strip-native.png",
+      "what": "Thieves' Night (bonus stage) kick finisher on a thief, native 400x225 crops around the star at 0, 33, 66, 99 and 132 ms after contact."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r16/contact-light-fwd/contact-000ms.png",
+      "what": "Full 1600x900 frame, stage 2, light forward contact at 0 ms, four marauders in the scene, bystanders visible left and right of the victim; no HUD crop."
+    },
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r16/blind/blind.png",
+      "what": "Blind A/B/C comparison of three tiles in random order: two reference frames (refs/modern/sor4_crowd-brawl.jpg, refs/modern/tmnt_hit-impact.jpg) and one game capture, HUD cropped. Answer key in blind/key.json."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/vfx-hitfx-r16/brawl/clip.mp4",
+      "clipcheck": "freeze 0 · spike 8 · flash 0 · blank 0 (60 frames, 1.95 s; spikes at 0.30 s (f9, light_2 contact), 0.56–0.66 s (f17–20, light_3 contact), 1.42–1.49 s (f43–45, heavy contact))"
+    }
+  ],
+  "probes": [
+    {
+      "name": "contact probe, light forward and reverse, heavy forward and reverse",
+      "path": "progress/qa/board-c2/vfx-hitfx-r16/contact-light-fwd/core-probe.json",
+      "headline": "Light star R 76 px centred at (1068,503) fwd and (723,500) rev; heavy knockdown star R 116 px at (1067,507) fwd and (714,499) rev; HDR linear luma at contact and +33 ms recorded per capture; 0 errors."
+    },
+    {
+      "name": "bystander guard check (numbers from the star probes of the four contact captures)",
+      "path": "progress/qa/board-c2/vfx-hitfx-r16/probes/bystander-guard-check.json",
+      "headline": "Spike tips inside bystander guard rects: 0 of 4 captures (0 tips). Nearest spike tip to a guard rect: 2–23 px. Spikes shorter than wanted length: 1, 0, 5, 3 (guard or attacker clip)."
+    },
+    {
+      "name": "brawl flash placement (stage 2, four live brains)",
+      "path": "progress/qa/board-c2/vfx-hitfx-r16/brawl/flash-placement.json",
+      "headline": "Four contacts (light_1, light_2, light_3, heavy) on marauders, flash screen distance from the victim's hurt projection: 0 px for all four."
+    },
+    {
+      "name": "kick finisher on thief (Thieves' Night)",
+      "path": "progress/qa/board-c2/vfx-hitfx-r16/kick/kick.json",
+      "headline": "Real kick chain light_1, light_2, pommel_1, pommel_2, close_finisher on a thief; close_finisher hit at tick recorded in kick.json; debris start 0, end 3."
+    }
+  ],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "Captures (all fresh, 1600x900, dev server :5190, GPU ANGLE D3D12 NVIDIA GeForce RTX 5070 in every report.json, 0 pageErrors, 0 consoleErrors, 0 gpuEvents, 0 striped/black frames): brawl (stage 2, 1P Brann, 4 enemies, --frames 60 --step 33 --sheet --mp4 --keep-frames, vfx_r16_brawl.mjs; light_1/2/3 and heavy contacts, 4 live brains each); contact-light-fwd, contact-light-rev, contact-heavy-fwd, contact-heavy-rev (vfx_r16_contact.mjs, R6_MOVE=heavy and R7_REVERSE=1 variants, 0/33/66/99/132 ms shots); kick (stage=bonus, vfx_r7_kick.mjs, close_finisher hit confirmed). Composites in images/ were built from these captures by a scratch script kept outside the pack. The brawl clip sheet uses 40 of the 60 MP4 frames at even spacing. The builder pack (progress/shots/vfx-hitfx/r16) was not used. Heavy star probes are labelled kind knockdown by the scenario (moveId heavy). Blind check: md5 of the blind crop and of its full source frame were compared against all 110 native 1600x900 pack frames and the 6 composites; no exact match. Closest native frame mean abs diff 43 of 255 (200x120 downscale)."
+}

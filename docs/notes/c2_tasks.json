@@ -1298,17 +1298,22 @@
         "status": "DONE"
       },
       "c2-board-hitfx-r16-astra": {
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-board-hitfx-r16-sol": {
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-board-hitfx-r16-muse": {
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-r16c-fire": {
         "who": "Opus 5.5 high (3rd model) — r12_fire.txt",
         "taskId": "node:delegated-task:command%3Amcp%3Afa3fdc63-93d2-4ecc-8807-0cadf8584655%3Adelegate-task%3Ac2-r16c-fire",
+        "status": "RUNNING"
+      },
+      "c2-r16b-hitfx": {
+        "who": "Opus 5.5 high — r11_hitfx.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3Afa3fdc63-93d2-4ecc-8807-0cadf8584655%3Adelegate-task%3Ac2-r16b-hitfx",
         "status": "RUNNING"
       }
     },
@@ -1362,17 +1367,32 @@
           },
           "reached": true
         }
+      ],
+      "vfx-hitfx": [
+        {
+          "iter": 16,
+          "model": "Opus",
+          "median": 7.08,
+          "prev": 6.25,
+          "seats": {
+            "sol": 7.17,
+            "muse": 7,
+            "astra": 6.92
+          }
+        }
       ]
     },
     "next_briefs": {
       "shared-fire-library": "docs/notes/c2-briefs/r12_fire.txt (Opus — 3rd model; method change: new flame construction)",
       "magic-vfx": "docs/notes/c2-briefs/r9_earth.txt (Fable — swap from Astra)",
-      "ui-flow": "REACHED 7.5 — frozen; backlog in docs/notes/c2-briefs/r8_ui_backlog.txt"
+      "ui-flow": "REACHED 7.5 — frozen; backlog in docs/notes/c2-briefs/r8_ui_backlog.txt",
+      "vfx-hitfx": "docs/notes/c2-briefs/r11_hitfx.txt (Opus continues)"
     },
     "notes": [
       "hands r16: select_hands_perf.mjs fixed — hands really cost 1.58 ms (old ≈0 invalid); select 9.68 vs 9.64 cap; UI builder asked to win back ≥0.05 ms",
       "Trails.js (weapons/Sonnet edit) did not parse 12:03-12:19 UTC — all VFX lost on every server; fixed comment-only by earth/Astra; coord warning posted",
-      "Fable back 12:56 UTC; fable rejects fastMode option (effort only)"
+      "Fable back 12:56 UTC; fable rejects fastMode option (effort only)",
+      "committer recently-modified checks in r16a/b/d used find -newermt \"-N minutes\" which bfs rejects (errored, read as clean); fixed to -mmin -N from r16e. Snapshots may include a new builder's first edits."
     ]
   }
 }

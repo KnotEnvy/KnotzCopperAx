@@ -1,8 +1,8 @@
 // Hit feedback per weight (default HIT spark). opts: { point, dir:±1, level, attacker, target, blocked, killed,
 // knockdown, launch, otg, moveId, hitstop (ticks), element?, kind? (force: light|heavy|knockdown|ko|block|otg|throw|magic) }
-// C2: shared authored flipbooks replace the plateaued procedural contacts.
-// light: asymmetric white-hot slash + warm contour, sized for the game camera.
-// heavy: chunky blunt burst + broken shock rim. knockdown: warm eroded jets + dust.
+// C2 r16: light / heavy / knockdown / finisher contacts are a hard screen-sized spike star (impactStar below):
+// light = 4-point cross-star across the swing; heavy = ragged 9-point star 1.5x + forward fan + shock ring + ground
+// flash/crack. Spikes stop short of any bystander's head/torso; the struck body flashes for 1-2 frames (bodyPop).
 // magic fire: flash -> billowing fire -> soot, ember cluster; storm: branching electric strike.
 // KO / block / OTG / throw keep their established motion/dust and victim-anchored placement.
 // Only full magic-earth hits emit stone chips. Boss/repeat contacts retain bounded kernels.
@@ -37,27 +37,6 @@ function metalChips(vfx, q, sw, heavy, gy) {
   }
 }
 
-// Fit the WHOLE rotated paint quad inside the struck hurt projection. No nearby actor
-// can be covered by an oversized heavy fan, including at a different camera depth.
-function contactSize(vfx,target,q,angle,heavy) {
-  const camera=vfx.game.camera, boxes=target?.hurtboxes?.() || [];
-  const cb=vfx.camBasis();
-  const depth=camera ? new THREE.Vector3(q.x,q.y,q.z).sub(camera.position).dot(cb.fwd) : 18;
-  const pixel=camera ? 2*Math.max(1,depth)*Math.tan(camera.fov*Math.PI/360)/900 : .012;
-  let w=pixel*(heavy ? 215 : 180),h=pixel*(heavy ? 110 : 85);
-  if(camera && boxes.length) {
-    const project=(x,y,z)=>new THREE.Vector3(x,y,z).project(camera);
-    const centre=project(q.x,q.y,q.z);
-    const points=boxes.flatMap(b=>[b.minX,b.maxX].flatMap(x=>[b.minY,b.maxY].flatMap(y=>[b.minZ,b.maxZ].map(z=>project(x,y,z)))));
-    const halfX=Math.max(1,Math.min(centre.x-Math.min(...points.map(p=>p.x)),Math.max(...points.map(p=>p.x))-centre.x)*800);
-    const halfY=Math.max(1,Math.min(centre.y-Math.min(...points.map(p=>p.y)),Math.max(...points.map(p=>p.y))-centre.y)*450);
-    const ca=Math.abs(Math.cos(angle)),sa=Math.abs(Math.sin(angle));
-    const fit=Math.min(1,halfX*2*pixel/(ca*w+sa*h),halfY*2*pixel/(sa*w+ca*h));
-    w*=fit*.98;h*=fit*.98;
-  }
-  return [w,h];
-}
-
 const _dir = new THREE.Vector3(), _sw = new THREE.Vector3(), _v = new THREE.Vector3();
 
 function swing(vfx, o, kind) {
@@ -85,6 +64,62 @@ function bladeLine(vfx, p, a, { length = 1, width = 0.06, color, intensity = 2.2
   const d = camDir(vfx, a);
   vfx.shape.emit({ shape: 'line', mode: 'axial', pos: [p.x, p.y, p.z], dir: [d.x, d.y, d.z], size: [length, width], grow: [0.55, 1.15], growY: [1.3, 0.3], ease: 'out',
     life, hold, delay, color, intensity, p0: [0.5, 1, 1], occ: 0.65 });
+}
+
+// ------------------------------------------------------------------ C2 r16 impact star (light / heavy / finisher)
+// A hard star of long tapered spikes sized in SCREEN pixels (1600x900 reference), so it reads at play size and at
+// thumbnail size. Each spike is one ShapeFx 'spike' instance (ink contour + hot body + white spine in one quad, in
+// the existing vfx_shape pool: no extra draw call or program). Bystander safety is per spike: every other fighter's
+// head + torso is a screen rect and a spike stops just short of it, instead of shrinking the whole burst to fit the
+// victim's own (often diagonal / narrow) projection.
+const _sp = new THREE.Vector3();
+const GUARD_KINDS = new Set(['hero', 'enemy', 'boss', 'mount']);
+function toScreen(camera, x, y, z) { _sp.set(x, y, z).project(camera); return [(_sp.x + 1) * 800, (1 - _sp.y) * 450, _sp.z]; }
+function guardRects(vfx, target, camera) {
+  const out = [];
+  for (const a of vfx.game.world?.actors || []) {
+    if (a === target || a.removed || !GUARD_KINDS.has(a.kind) || !a.hurtboxes) continue;
+    const boxes = a.hurtboxes() || [];
+    if (!boxes.length) continue;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const b of boxes) for (const x of [b.minX, b.maxX]) for (const y of [b.minY, b.maxY]) for (const z of [b.minZ, b.maxZ]) {
+      const [sx, sy] = toScreen(camera, x, y, z);
+      x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+    }
+    // Legs may be crossed by a spike tip; head + torso (top 78 %) may not. 4 px margin.
+    out.push({ x0: x0 - 4, x1: x1 + 4, y0: y0 - 4, y1: y0 + (y1 - y0) * 0.78 + 4 });
+  }
+  return out;
+}
+// Ray (cx,cy)+t(dx,dy): distance at which it enters rect r (0 = starts inside, Infinity = never).
+function rayEnter(cx, cy, dx, dy, r) {
+  let t0 = 0, t1 = Infinity;
+  for (const [o, d, lo, hi] of [[cx, dx, r.x0, r.x1], [cy, dy, r.y0, r.y1]]) {
+    if (Math.abs(d) < 1e-6) { if (o < lo || o > hi) return Infinity; continue; }
+    let a = (lo - o) / d, b = (hi - o) / d;
+    if (a > b) { const tmp = a; a = b; b = tmp; }
+    t0 = Math.max(t0, a); t1 = Math.min(t1, b);
+    if (t0 > t1) return Infinity;
+  }
+  return t0;
+}
+function rectDistance(cx, cy, r) { return Math.hypot(Math.max(0, r.x0 - cx, cx - r.x1), Math.max(0, r.y0 - cy, cy - r.y1)); }
+
+/** spikes: [{ a (screen rad), len (px), w (px) }]. Returns the probe record (screen centre, clipped lengths). */
+function impactStar(vfx, q, spikes, { px, guards, cx, cy, hub = 0.03, body, cool, life, hold, heat = 1, minLen = 14 }) {
+  const out = [];
+  for (const k of spikes) {
+    const dx = Math.cos(k.a), dy = -Math.sin(k.a);
+    let len = k.len;
+    for (const g of guards) { const e = rayEnter(cx, cy, dx, dy, g); if (e < len) len = Math.max(minLen, e - 3); }
+    const r0 = k.len * hub, L = Math.max(4, len - r0), d = camDir(vfx, k.a);
+    const c = (r0 + L * 0.5) * px;
+    vfx.shape.emit({ shape: 'spike', pos: [q.x + d.x * c, q.y + d.y * c, q.z + d.z * c], rot: k.a, size: [L * px, k.w * px],
+      grow: [1, 0.82], growY: [1, 0.35], ease: 'in', life, hold, color: [[...body, 1], [...cool, 0]], occ: 0.9,
+      p0: [k.bend || 0, k.ink ?? 0.5, k.spine ?? 0.2, heat], p1: [k.bend || 0, k.ink ?? 0.5, (k.spine ?? 0.2) * 0.4, heat * 0.3] });
+    out.push({ a: +k.a.toFixed(3), want: Math.round(k.len), len: Math.round(len) });
+  }
+  return out;
 }
 
 // ------------------------------------------------------------------ element motifs (magic + accents)
@@ -229,15 +264,37 @@ export default {
     const accent = (sc) => { if (o.element && ELEMENT_FX[o.element]) ELEMENT_FX[o.element](vfx, q, PALETTES[o.element], { ...ctx, s: sc }); };
     const nearGround = p.y - gy < 2.4;
 
+    // C2 r16 screen-space star frame (shared by light / heavy / finisher).
+    const cam = vfx.game.camera;
+    const [cx, cy] = cam ? toScreen(cam, q.x, q.y, q.z) : [800, 450];
+    const guards = cam ? guardRects(vfx, t, cam) : [];
+    const T = swA + Math.PI * 0.5;   // transverse to the swing: along the victim's body for a level cut
+    // Victim scale: a thief gets ~85 % of a marauder's star, never less.
+    const bodyK = Math.min(1.1, Math.max(0.85, (t?.height || 1.8) / 1.8));
+    const bodyPop = (heavy) => {
+      // 1-2 frame whole-body flash (white rim + warm-white lift), then back to albedo.
+      if (!t?.modelRoot) return;
+      const h = t.height || 1.8;
+      contactFill(t.modelRoot, { x: t.pos.x, y: (t.pos.y || gy) + h * 0.55, z: t.pos.z + 0.15 }, { radius: h * 0.66,
+        strength: (heavy ? 0.75 : 0.58) * (small ? 0.85 : 1), color: heavy ? [1, 0.62, 0.32] : [1, 0.8, 0.55],
+        hold: heavy ? 0.042 : 0.036, life: heavy ? 0.06 : 0.05, white: heavy ? 1.25 : 0.95, whiteLife: 0.035 });
+    };
+
     if (kind === 'light') {
-      // Four authored directional wedge poses with open streaks and travelling metal.
-      const angle=swA+Math.PI*.5;
-      const size=contactSize(vfx,t,q,angle,false);
-      vfx.fire.emit({ clip: 'slash', pos: [q.x, q.y, q.z], size,
-        skew: 0, rot: angle, life: .132, core: 6, radiance: 1.15, erosion: .04, grow: 0, growY: 0 });
+      // Hard 4-point cross-star (+ short diagonals): two long spikes across the swing, a forward nib along it.
+      const R = 74 * bodyK, j = () => r.range(-0.07, 0.07);
+      const spikes = [
+        { a: T + j(), len: R, w: 0.31 * R, ink: 0.58 }, { a: T + Math.PI + j(), len: R * 0.88, w: 0.3 * R, ink: 0.58 },
+        { a: swA + j(), len: R * 0.66, w: 0.25 * R, ink: 0.58 }, { a: swA + Math.PI + j(), len: R * 0.42, w: 0.21 * R, ink: 0.58 },
+        { a: T + 0.72 + j(), len: R * 0.46, w: 0.15 * R, ink: 0.55 }, { a: T - 0.78 + j(), len: R * 0.4, w: 0.14 * R, ink: 0.55 },
+        { a: T + Math.PI + 0.7 + j(), len: R * 0.44, w: 0.15 * R, ink: 0.55 }, { a: T + Math.PI - 0.74 + j(), len: R * 0.38, w: 0.14 * R, ink: 0.55 },
+      ];
+      const probe = impactStar(vfx, q, spikes, { px, guards, cx, cy, body: [1.3, 0.36, 0.03], cool: [0.8, 0.07, 0.01], life: 0.07, hold: 0.045, heat: 0.5 });
+      coreGlow(vfx, q, { size: 0.3 * R * px, color: '#fff4d8', tail: '#ffb040', intensity: 1.2, life: 0.06, hold: 0.04, core: 0.5 });
+      vfx.starProbe?.({ kind, moveId: o.moveId, centre: [cx, cy], R, spikes: probe, guards });
       sparkSpray(vfx, q, sw, { n: 9, speed: [6, 13], cone: .55, life: [.09, .18], size: [.025, .006],
         color: ['#ffd976', pal.tail], intensity: 1.1, gravity: 8, floor: gy + .02, stretch: .020 });
-      contactFill(t?.modelRoot, {x:p.x,y:(t?.pos.y || gy)+(t?.height || 1.8)*.60,z:p.z+.22},{strength:small ? .42 : 1.65,radius:small ? .42 : .88,life:.095});
+      bodyPop(false);
       const arm=o.attacker?.model?.sockets?.R;
       if(arm) contactFill(o.attacker.modelRoot,arm.getWorldPosition(new THREE.Vector3()),{radius:.60,strength:.50,life:.065});
       // A surface-level light reaches the torso and weapon arm; one existing pool slot is reused.
@@ -269,20 +326,37 @@ export default {
 
     // Real heavy moves carry knockdown; retain their weight-specific contact at +0.
     if (kind === 'heavy' || kind === 'knockdown') {
-      // Authored blunt burst and broken painted shock rim, with ground dust.
-      vfx.fire.emit({ clip: 'blunt', pos: [q.x, q.y, q.z], size: contactSize(vfx,t,q,swA+Math.PI*.5,true), life: .165,
-        skew: 0, core: 7, radiance: 1.15, erosion: .025, grow: 0, growY: 0, rot: swA+Math.PI*.5 });
+      // Heavy = its own choreography: a ragged 9-point explosion star 1.5x the light one, a forward fan along the
+      // swing, an expanding white shock ring (33-130 ms) and a ground flash + crack under the victim.
+      const finisher = o.moveId === 'close_finisher';
+      const R = 112 * bodyK * (finisher ? 1.06 : 1), j = () => r.range(-0.09, 0.09);
+      const LEN = [1, 0.56, 0.84, 0.5, 0.94, 0.6, 0.8, 0.48, 0.9];
+      const spikes = LEN.map((l, i) => ({ a: T + i * (Math.PI * 2 / LEN.length) + j(), len: R * l * r.range(0.92, 1.05), w: R * (0.17 + l * 0.12), ink: 0.52 }));
+      spikes.push({ a: swA - 0.3 + j(), len: R * 1.02, w: R * 0.22 }, { a: swA + 0.28 + j(), len: R * 0.92, w: R * 0.2 });
+      const probe = impactStar(vfx, q, spikes, { px, guards, cx, cy, body: [1.4, 0.3, 0.035], cool: [0.75, 0.05, 0.01], life: 0.08, hold: 0.05 });
+      coreGlow(vfx, q, { size: 0.45 * R * px, color: '#fff6e2', tail: '#ff9a30', intensity: 1.4, life: 0.08, hold: 0.05, core: 0.55 });
+      // Shock ring: grows to the nearest bystander's head/torso at most.
+      let ringR = R * 1.2;
+      for (const g of guards) ringR = Math.min(ringR, rectDistance(cx, cy, g) - 2);
+      // 'ripple' with no echoes = one clean ring and no fbm (the 'ring' shape pays fbm over its whole quad)
+      if (ringR > R * 0.35) vfx.shape.emit({ shape: 'ripple', pos: [q.x, q.y, q.z + 0.02], size: [ringR * 2 * px, ringR * 2 * px],
+        life: 0.11, delay: 0.025, color: [[2.6, 2.2, 1.55, 1], [1.5, 0.38, 0.07, 0]], occ: 0.45, ease: 'out',
+        p0: [0.34, 0.09, 0.1, 0], p1: [0.9, 0.03, 0.1, 0] });
+      vfx.starProbe?.({ kind, moveId: o.moveId, centre: [cx, cy], R, ringR: Math.round(ringR), spikes: probe, guards });
       sparkSpray(vfx, q, sw, { n: 14, speed: [8, 15], cone: 0.7, life: [0.12, 0.3], color: [pal.hot, pal.tail], intensity: 2.088, gravity: 11, floor: gy + 0.02 });
-      contactFill(t?.modelRoot,{x:p.x,y:(t?.pos.y || gy)+(t?.height || 1.8)*.60,z:p.z+.2},{strength:small ? .30 : .85,radius:small ? .40 : .9,life:.080,heavy:!small});
+      bodyPop(true);
       const arm=o.attacker?.model?.sockets?.R;
       if(arm) contactFill(o.attacker.modelRoot,arm.getWorldPosition(new THREE.Vector3()),{radius:.68,strength:.65,life:.075});
-      groundRing(vfx, gx, gy, gz, { radius: .80, color: ['#a68b69', '#65513d'], intensity: .34, life: .065, thick: [.14, .065], breakup: .90 });
-      vfx.shape.emit({ shape: 'glow', mode: 'plane', pos: [gx, gy + .035, gz], size: [3.2, 2.8], life: .065, color: ['#ffc063', '#f47d20'], intensity: 1.5, p0: [2.6, .2] });
       if (nearGround) {
+        // ground flash + short glowing crack under the struck body
+        // (short lives: these planes cover more pixels than the star; perf A/B r16)
+        vfx.shape.emit({ shape: 'glow', mode: 'plane', pos: [gx, gy + .035, gz], size: [2.6, 2.1], life: .065, color: ['#ffc063', '#f47d20'], intensity: 1.8, p0: [2.2, .35] });
+        crackDecal(vfx, gx, gy, gz, { radius: 0.6, glow: '#ff9a38', glowIntensity: 1.8, life: 0.2 });
+        groundRing(vfx, gx, gy, gz, { radius: .9, color: ['#a68b69', '#65513d'], intensity: .34, life: .08, thick: [.14, .065], breakup: .90 });
         dustRing(vfx, gx, gy, gz, { radius: .82, alpha: .55, life: .30, n: 6, band: false, size: [.15,.35] });
       }
       embers(vfx, q, { n: 5, dir, color: [pal.hot, pal.tail] });
-      vfx.light({x:p.x,y:gy+.65,z:p.z+.18}, { color: '#ffd478', intensity: small ? 1.8 : 6, distance: small ? 1.1 : 2.6, life: .05 });
+      vfx.light({x:p.x,y:gy+.65,z:p.z+.18}, { color: '#ffd478', intensity: small ? 2.6 : 6, distance: small ? 1.3 : 2.6, life: .06 });
       accent(0.55);
       return;
     }

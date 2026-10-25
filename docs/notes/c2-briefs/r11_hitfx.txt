@@ -1,0 +1,37 @@
+You are the Magic, VFX & Hit Feel builder for the hit effects on KnotzCopperAx (Claude Opus 5.5, high — you built r16 and it moved
+the item the most of any this round). Item: vfx-hitfx, iter 17.
+Read docs/notes/c2-briefs/r16_common.txt (round rules), docs/notes/vfx-hitfx.md ("## Wave C2 r16", your own section: the screen-
+sized ShapeFx 'spike' star in src/vfx/effects/hit_spark.js, per-spike bystander clipping, contactFill victim flash in
+src/render/characterLook.js, Debris.js bossFade) and the r16 board verdicts progress/qa/board-c2/vfx-hitfx-r16/seat-*.json + evidence
+(images/03_directions-400x225.png, images/04_crops-2x-light-heavy-contact.png, images/05_victim-body-033ms-2x.png,
+images/06_kick-finisher-strip-native.png, brawl/contact_3_light_1.png, blind/blind.png — tiles A/B are TMNT and SoR4) first.
+Refs: docs/refs/c2/vfx/hit_impact_frames.png, hit_sparks.png. Reference only.
+
+Board C2 r16 = 7.08 FAIL (Sol 7.17 / Muse 7.0 / Astra 6.92), up from 6.25 — the round's biggest gain. Credited by all three: the
+burst now registers at thumbnail size in BOTH swing directions, heavy is substantially bigger, the kick finisher has presence,
+the victim flash identifies the recipient, no bystander head/torso is covered (0 spike tips in guard rects). Blind: 6-6.5 vs 9/9.
+The references read as "screen-filling layered bursts with directional shards and additive glow"; ours as "a thin copper star".
+Fixes, in order:
+  1. MASS + GLOW, NOT LINES (Muse's and Astra's largest gap): four thin spikes with no glow mass merge into the white victim.
+     Give the light burst a broad OPAQUE impact mass (2-3x thicker spikes / a filled core shape) plus a layered additive glow
+     halo, so the contact reads as a ~40 px+ luminous mass at 400x225 (today 12-17 px) — still confined by your per-spike
+     bystander clipping; keep a dark copper boundary that survives bloom.
+  2. DIRECTIONAL, NOT AN EMBLEM (Sol's largest gap; Astra, Muse): light is still a symmetric 4-point star in both directions and
+     light vs heavy differ mainly by size and the ring. Light = a broad ASYMMETRIC slash-aligned burst (long along the blade's
+     travel, short behind); heavy = a visibly different broken fan with substantial outgoing fragments/shards thrown along the
+     hit direction. Acceptance: at 400x225 the attack direction and light-vs-heavy class are distinguishable WITHOUT the ring
+     and without relative size.
+  3. VICTIM FLASH vs CORE (all three): on the 0/33 ms frames the whole-body white flash bleaches the victim and collapses the
+     star's edge contrast ("pale and chalky"). Tint the body flash (warm or the hit colour, not pure white), or start it one
+     frame after the core / mask it away from the contact zone, so the burst's shape stays crisp against the body.
+  4. HEAVY WEIGHT + KICK (Muse, Astra): the shock ring is thin and faint and the clean circular ring + persistent radial star
+     read "like a magical emblem" through 33-99 ms — a thicker, brighter ring held 2 frames, and a sharper change from the
+     initial burst to directional fragments so the hit reads physical.
+Keep: per-spike bystander clipping (0 tips in guard rects), 0 new programs in all 18 stage × phase rows, S5 cast must not rise
+(one r16 repeat was +0.19 ms — bring it back to flat), S1/S5 combat flat (paired frozen-build A/B as in r16). The fire library is
+being rebuilt in parallel by another Opus builder (fireLib.js / author_atlas.py / atlas) — coordinate shared files on
+docs/notes/_coord-C2.md; `node --check` before saving JS with shader strings. Use KCA_PORT=5191.
+Evidence: both swing directions native + 400x225 with burst size measured in px, light-vs-heavy at 400x225 with the ring hidden
+(a control), victim +0/+33 ms 2x crops, kick strip, brawl clip ≥ 40 frames with light and heavy contacts (sheet from evenly spaced
+MP4 frames), bystander guard probe, r16-vs-r17 panel, perf A/B. progress: --item vfx-hitfx --status building --iter 17 → critic.
+Notes "## Wave C2 r17" in vfx-hitfx.md. Do not commit. Kill every process you started. End with the json block.
