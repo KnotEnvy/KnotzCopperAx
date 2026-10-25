@@ -867,22 +867,31 @@
       "c2-board-viper-r8-astra": {
         "who": "astra seat",
         "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-viper-r8-astra",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-board-viper-r8-sol": {
         "who": "sol seat",
         "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-viper-r8-sol",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-board-viper-r8-muse": {
         "who": "muse seat",
         "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-viper-r8-muse",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-commit-r15e": {
         "who": "Haiku committer",
         "commit": "7087c17",
         "status": "DONE"
+      },
+      "c2-commit-r15f": {
+        "who": "Haiku committer",
+        "commit": "49585c0",
+        "status": "DONE"
+      },
+      "c2-commit-r15g": {
+        "who": "Haiku committer",
+        "status": "RUNNING"
       }
     },
     "devservers": {
@@ -1005,6 +1014,19 @@
         },
         "verdict": "FAIL",
         "gap": "Varkhul idle/walk silhouette column; Morvane floor spark not captured; hand below braziers; fur/plume lumpy; s4 intro dark"
+      },
+      "enemies-art-3": {
+        "round": 8,
+        "median": 7.58,
+        "prev": 7.08,
+        "seats": {
+          "muse": "8.0 PASS",
+          "astra": 7.58,
+          "sol": 7.25
+        },
+        "verdict": "FAIL",
+        "passes": 1,
+        "gap": "crest = panelled helmet + snake stalk (taper hood into neck); hood too bright in game"
       }
     },
     "next_briefs": {
@@ -1014,7 +1036,8 @@
       "magic-vfx": "docs/notes/c2-briefs/r8_earth.txt (Sol high, iter 15)",
       "hero-weapons": "docs/notes/c2-briefs/r9_heroes_weapons.txt (Astra high while the swap holds, else Fable high; iter 9)",
       "hero-seraphine": "docs/notes/c2-briefs/r6_heroes_seraphine.txt (Astra high while the swap holds, else Fable high; iter 13)",
-      "bosses": "docs/notes/c2-briefs/r6_bosses.txt (Argon high if quota back, else Opus high; iter 16) + r5_boss_assets.txt (Opus high, Enemy Art C)"
+      "bosses": "docs/notes/c2-briefs/r6_bosses.txt (Argon high if quota back, else Opus high; iter 16) + r5_boss_assets.txt (Opus high, Enemy Art C)",
+      "enemies-art-3": "docs/notes/c2-briefs/r9_enemy_viper.txt (Opus high, iter 9)"
     }
   }
 }

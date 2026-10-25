@@ -10,18 +10,12 @@
   "kilt": 1700,
   "fangs": 396,
   "pony": 898,
-  "cape_captain": 784,
-  "cape_half": 738,
-  "crest": 1786,
-  "crest_captain": 1786,
-  "mantle_L": 540,
-  "mantle_R": 540,
-  "plate_L": 260,
-  "plate_R": 260
+  "crest": 1981,
+  "mantle_L": 540
  },
  "tiers": {
   "jade": {
-   "tris": 13876,
+   "tris": 14071,
    "stretch_qa": {
     "arms_down": {
      "bad": 0,
@@ -40,9 +34,9 @@
     },
     "kick": {
      "bad": 0,
-     "soft": 24,
+     "soft": 23,
      "pairs": {
-      "kilt_B_2 <-> kilt_B_2": 11,
+      "kilt_B_2 <-> kilt_B_2": 10,
       "hips <-> thigh_L": 7,
       "kilt_F_2 <-> kilt_F_2": 6
      }
@@ -62,21 +56,21 @@
     },
     "split": {
      "bad": 0,
-     "soft": 39,
+     "soft": 36,
      "pairs": {
-      "kilt_B_2 <-> kilt_B_2": 23,
-      "kilt_F_2 <-> kilt_F_2": 13,
+      "kilt_B_2 <-> kilt_B_2": 21,
+      "kilt_F_2 <-> kilt_F_2": 12,
       "hips <-> thigh_L": 2,
       "hips <-> thigh_R": 1
      }
     }
    },
-   "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/viper_c2r7_rel/models/enemy_viper_jade.glb",
-   "glb_mb": 3.177244,
-   "seconds": 268.68553042411804
+   "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/viper_c2r8_rel_jade/models/enemy_viper_jade.glb",
+   "glb_mb": 3.207092,
+   "seconds": 279.930273771286
   },
   "crimson": {
-   "tris": 14396,
+   "tris": 14591,
    "stretch_qa": {
     "arms_down": {
      "bad": 0,
@@ -95,9 +89,9 @@
     },
     "kick": {
      "bad": 0,
-     "soft": 24,
+     "soft": 23,
      "pairs": {
-      "kilt_B_2 <-> kilt_B_2": 11,
+      "kilt_B_2 <-> kilt_B_2": 10,
       "hips <-> thigh_L": 7,
       "kilt_F_2 <-> kilt_F_2": 6
      }
@@ -117,21 +111,21 @@
     },
     "split": {
      "bad": 0,
-     "soft": 39,
+     "soft": 36,
      "pairs": {
-      "kilt_B_2 <-> kilt_B_2": 23,
-      "kilt_F_2 <-> kilt_F_2": 13,
+      "kilt_B_2 <-> kilt_B_2": 21,
+      "kilt_F_2 <-> kilt_F_2": 12,
       "hips <-> thigh_L": 2,
       "hips <-> thigh_R": 1
      }
     }
    },
-   "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/viper_c2r7_rel/models/enemy_viper_crimson.glb",
-   "glb_mb": 3.072364,
-   "seconds": 303.3430173397064
+   "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/viper_c2r8_rel_crimson/models/enemy_viper_crimson.glb",
+   "glb_mb": 3.241388,
+   "seconds": 288.0608823299408
   },
   "dusk": {
-   "tris": 14074,
+   "tris": 14267,
    "stretch_qa": {
     "arms_down": {
      "bad": 0,
@@ -150,9 +144,9 @@
     },
     "kick": {
      "bad": 0,
-     "soft": 24,
+     "soft": 23,
      "pairs": {
-      "kilt_B_2 <-> kilt_B_2": 11,
+      "kilt_B_2 <-> kilt_B_2": 10,
       "hips <-> thigh_L": 7,
       "kilt_F_2 <-> kilt_F_2": 6
      }
@@ -172,21 +166,21 @@
     },
     "split": {
      "bad": 0,
-     "soft": 39,
+     "soft": 36,
      "pairs": {
-      "kilt_B_2 <-> kilt_B_2": 23,
-      "kilt_F_2 <-> kilt_F_2": 13,
+      "kilt_B_2 <-> kilt_B_2": 21,
+      "kilt_F_2 <-> kilt_F_2": 12,
       "hips <-> thigh_L": 2,
       "hips <-> thigh_R": 1
      }
     }
    },
-   "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/viper_c2r7_rel/models/enemy_viper_dusk.glb",
-   "glb_mb": 3.000484,
-   "seconds": 269.44952940940857
+   "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/viper_c2r8_rel_dusk/models/enemy_viper_dusk.glb",
+   "glb_mb": 3.056616,
+   "seconds": 265.93361139297485
   },
   "captain": {
-   "tris": 15720,
+   "tris": 15877,
    "stretch_qa": {
     "arms_down": {
      "bad": 0,
@@ -205,9 +199,9 @@
     },
     "kick": {
      "bad": 0,
-     "soft": 24,
+     "soft": 23,
      "pairs": {
-      "kilt_B_2 <-> kilt_B_2": 11,
+      "kilt_B_2 <-> kilt_B_2": 10,
       "hips <-> thigh_L": 7,
       "kilt_F_2 <-> kilt_F_2": 6
      }
@@ -227,18 +221,18 @@
     },
     "split": {
      "bad": 0,
-     "soft": 39,
+     "soft": 36,
      "pairs": {
-      "kilt_B_2 <-> kilt_B_2": 23,
-      "kilt_F_2 <-> kilt_F_2": 13,
+      "kilt_B_2 <-> kilt_B_2": 21,
+      "kilt_F_2 <-> kilt_F_2": 12,
       "hips <-> thigh_L": 2,
       "hips <-> thigh_R": 1
      }
     }
    },
-   "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/viper_c2r7_rel_cap/models/enemy_viper_captain.glb",
-   "glb_mb": 3.573776,
-   "seconds": 433.57260632514954
+   "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/viper_c2r8_rel_captain/models/enemy_viper_captain.glb",
+   "glb_mb": 3.62336,
+   "seconds": 336.467223405838
   }
  },
  "kilt": {
@@ -310,47 +304,17 @@
    "nonmanifold_edges": 0,
    "flipped_edges": 0,
    "degenerate_faces": 0,
-   "signed_volume_m3": 0.00125,
-   "validate_repaired": false
-  },
-  "cape_captain": {
-   "components": 1,
-   "smallest_component_verts": 384,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.00191,
-   "validate_repaired": false
-  },
-  "cape_half": {
-   "components": 2,
-   "smallest_component_verts": 39,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.00143,
+   "signed_volume_m3": 0.00113,
    "validate_repaired": false
   },
   "crest": {
    "components": 1,
-   "smallest_component_verts": 900,
-   "boundary_edges": 28,
-   "nonmanifold_edges": 12,
+   "smallest_component_verts": 1002,
+   "boundary_edges": 38,
+   "nonmanifold_edges": 17,
    "flipped_edges": 0,
    "degenerate_faces": 0,
-   "signed_volume_m3": 0.0026,
-   "validate_repaired": false
-  },
-  "crest_captain": {
-   "components": 1,
-   "smallest_component_verts": 900,
-   "boundary_edges": 28,
-   "nonmanifold_edges": 12,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.0026,
+   "signed_volume_m3": 0.00373,
    "validate_repaired": false
   },
   "mantle_L": {
@@ -362,41 +326,19 @@
    "degenerate_faces": 0,
    "signed_volume_m3": 0.00086,
    "validate_repaired": false
-  },
-  "mantle_R": {
-   "components": 1,
-   "smallest_component_verts": 266,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.00111,
-   "validate_repaired": false
-  },
-  "plate_L": {
-   "components": 1,
-   "smallest_component_verts": 132,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.00019,
-   "validate_repaired": false
-  },
-  "plate_R": {
-   "components": 1,
-   "smallest_component_verts": 132,
-   "boundary_edges": 0,
-   "nonmanifold_edges": 0,
-   "flipped_edges": 0,
-   "degenerate_faces": 0,
-   "signed_volume_m3": 0.00019,
-   "validate_repaired": false
   }
  },
  "uv_refolded": 868,
- "uv_fill_jade": 0.4325398476731206,
- "uv_fill_crimson": 0.4198210087404341,
- "uv_fill_dusk": 0.4738380518832016,
- "note": "C2 r7 release: jade/crimson/dusk from viper_c2r7_rel, captain from viper_c2r7_rel_cap (harness timeout split)"
+ "uv_fill_jade": 0.43730690024575913,
+ "seconds": 562.5553207397461,
+ "seconds_per_tier": {
+  "jade": 562.5553207397461,
+  "crimson": 522.3874542713165,
+  "dusk": 543.9472749233246,
+  "captain": 632.468535900116
+ },
+ "uv_fill_crimson": 0.4286507520491156,
+ "uv_fill_dusk": 0.42451573028633355,
+ "uv_fill_captain": 0.3975473718952091,
+ "note": "C2 r8 release: one tier per Blender run (--tiers X), same source (progress/shots/enemies-art-3/c2r8/dev/build_enemy_viper.release.py); reports merged"
 }

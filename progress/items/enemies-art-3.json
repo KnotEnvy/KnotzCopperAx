@@ -3,12 +3,13 @@
   "title": "Enemies art 3: Ogre Brute + Viper Maiden",
   "wave": "B",
   "status": "critic",
-  "iter": 7,
-  "score": 7.08,
+  "iter": 8,
+  "score": 7.58,
   "verdict": "FAIL",
-  "gap": "Board C2 r7 (Sol 7.17 / Astra 7.0 / Muse 6.67), best yet: blunt head + thick neck + captain halo gone + cape motion credited; UNANIMOUS: at 1x game camera the crest collapses (hooked headdress / 10 px stalk), dusk dark-on-dark, captain head tiny; broaden the hood + value separation -> r8_enemy_viper.txt",
-  "note": "Crest serpent rebuilt as a cobra (thick ? neck, blunt head, dark dorsal, dark hood inner face, captain spikes removed); release x4 validate OK; cape swing clip; S2 8.52 ms",
+  "gap": "crest = tall panelled helmet + narrow snake stalk, not one cobra hood (taper hood into neck); hood too bright in game (value ladder); captain≈jade hue; faces/arms rigid",
+  "note": "r8: deep back-leaning cobra hood (broad spade in profile, ribs, mid tier value + bright rim), cobra rising from its tip, hair/hood/cobra = 3 value masses; capes thicker + fold shading; kilt diagonal tears fixed",
   "shots": [
+    "progress/shots/enemies-art-3/c2r8/rel/r7_vs_r8.png",
     "progress/shots/enemies-art-3/c2r7/rel/r6_vs_r7.png",
     "progress/shots/enemies-art-3/c2r6/rel/ingame/stage2/lineup.png",
     "progress/shots/enemies-art-3/c2r1/final/ingame/stage2/lineup.png",
@@ -22,6 +23,7 @@
     "progress/shots/enemies-art-3/critic-r1/m_ogre.png"
   ],
   "clips": [
+    "progress/shots/enemies-art-3/c2r8/rel/fight_s2/clip.mp4",
     "progress/shots/enemies-art-3/c2r7/rel/cape/cape_crops_clip.mp4",
     "progress/shots/enemies-art-3/c2r6/rel/fight_s2/clip.mp4"
   ],
@@ -73,8 +75,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r7 (Sol 7.17 / Astra 7.0 / Muse 6.67), best yet: blunt head + thick neck + captain halo gone + cape motion credited; UNANIMOUS: at 1x game camera the crest collapses (hooked headdress / 10 px stalk), dusk dark-on-dark, captain head tiny; broaden the hood + value separation -> r8_enemy_viper.txt",
       "shot": "progress/shots/enemies-art-3/c2r7/rel/r6_vs_r7.png"
+    },
+    {
+      "t": "2026-10-25T03:05:09.616Z",
+      "iter": 8,
+      "score": 7.58,
+      "verdict": "FAIL",
+      "gap": "crest = tall panelled helmet + narrow snake stalk, not one cobra hood (taper hood into neck); hood too bright in game (value ladder); captain≈jade hue; faces/arms rigid",
+      "shot": "progress/shots/enemies-art-3/c2r8/rel/r7_vs_r8.png"
     }
   ],
   "created": "2026-09-26T15:13:12.929Z",
-  "updated": "2026-10-24T15:05:32.602Z"
+  "updated": "2026-10-25T03:05:09.616Z"
 }

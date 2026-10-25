@@ -1,0 +1,48 @@
+{
+  "item": "enemies-art-3",
+  "round": 8,
+  "images": [
+    {
+      "path": "blind/blind.png",
+      "what": "Blind pair: one game-camera frame and two reference images, tiles labelled A, B, C in random order, HUD cropped from the game frame."
+    },
+    {
+      "path": "lineup/stage2/lineup.png",
+      "what": "In-game stage 2 lineup at the game camera, 1600x900 with 1P HUD: four viper tiers (jade, crimson, dusk, captain) spawned in a row in front of P1 (Brann), taken 0.7 s after the spawn settles."
+    },
+    {
+      "path": "lineup/stage1/lineup.png",
+      "what": "In-game stage 1 lineup at the game camera, 1600x900 with 1P HUD: the same four viper tiers spawned in a row in front of P1 (Brann), taken 0.7 s after the spawn settles."
+    },
+    {
+      "path": "crops/s2_crests.png",
+      "what": "Stage 2 lineup viper heads, per tier left to right jade, crimson, dusk, captain: top row 1x true size, middle row 4x nearest-neighbour colour, bottom row 4x nearest-neighbour greyscale. Crop centred on each head bone from the stage 2 lineup."
+    },
+    {
+      "path": "crops/s1_crests.png",
+      "what": "Stage 1 lineup viper heads, per tier left to right jade, crimson, dusk, captain: top row 1x true size, middle row 4x nearest-neighbour colour, bottom row 4x nearest-neighbour greyscale. Crop centred on each head bone from the stage 1 lineup."
+    },
+    {
+      "path": "crops/s2_jade_dusk_2x.png",
+      "what": "Nearest-neighbour 2x crops of the viper head and crest at the game camera from the stage 2 lineup, colour: jade (left), dusk (right)."
+    },
+    {
+      "path": "viewer/grid_y90.png",
+      "what": "Model viewer, showcase close camera, idle, yaw 90 spin 0 (side-on), 2x2 at 800x450 per tile: jade (top left), crimson (top right), dusk (bottom left), captain (bottom right)."
+    },
+    {
+      "path": "viewer/grid_y35.png",
+      "what": "Model viewer, showcase close camera, idle, yaw 35 spin 0 (three-quarter), 2x2 at 800x450 per tile: jade (top left), crimson (top right), dusk (bottom left), captain (bottom right)."
+    }
+  ],
+  "clips": [
+    {
+      "path": "fight_s2/clip.mp4",
+      "clipcheck": "freeze 0 · spike 3 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "All captures fresh this round at 1600x900 on the shared dev server (127.0.0.1:5190), RTX 5070 (ANGLE D3D12) in every report.json, pageErrors and consoleErrors empty in every run. Not in images (8-image cap), all in this dir: lineup/stage{1,2}/lineup_grey50.png (50 % scale greyscale lineups), fight_s2/sheet.png (150-frame fight contact sheet, 4 viper tiers beside Brann and a bot), walk_jade/sheet.png (jade walk, yaw 70, 33 ms steps). Lineups: viper tiers only (4 vipers + stage actors), lineup shot 1 and 2 in each stage folder with a per-tier HEADS log. Crest crops: 96 px window centred on the head bone (y offset -34 px), 1x / 4x nearest / 4x grey. Fight clip: stage 2, warm 8000 ms, 60 frames at 33 ms; clipcheck spikes at 0.20 s, 0.89 s and 1.09 s were not frame-inspected; the contact sheet shows hit reactions and falls, no model pops. Viewer: showcase cam=close, yaw 90 and yaw 35, spin 0; the yaw 90 and yaw 35 frames differ for all four tiers (distinct md5). In the yaw 90 grid all four tiers read side-on. Known framing: the captain's whip-spear crosses the right edge of its tile in the yaw 90 view. Back view not captured this round. Blind pair: built with two references (modern polish and Golden Axe), HUD cropped from the game tile. Duplicate check: the blind tile's region was compared against every image in images[] and clips' sheets/frames; no raw-pixel match, and the closest pack image by 64x32 greyscale mean difference is 40.8/255. Builder's notes mention KCA_PORT 5192 captures; this run used only the shared :5190 server per the brief. The crest contact sheets were built with a sharp port of the builder's crest_crops.py (PIL is not installed here); the layout is the same."
+}

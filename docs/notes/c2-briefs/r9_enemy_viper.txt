@@ -1,0 +1,34 @@
+You are Enemy Art agent A (Claude Opus 5.5, high) on KnotzCopperAx. Item: enemies-art-3 (Viper Maiden), iter 9.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes
+(docs/notes/enemies-art-3.md "Wave C2 r8") and the r8 board verdicts progress/qa/board-c2/enemies-art-3-r8/seat-*.json + evidence
+(crops/s1_crests.png, crops/s2_crests.png, crops/s2_jade_dusk_2x.png, viewer/grid_y90.png, viewer/grid_y35.png,
+lineup/stage1/lineup.png, lineup/stage2/lineup.png, walk_jade/sheet.png, blind/blind.png) first. Refs:
+docs/refs/c2/enemies/viper_profile_silhouette.png, viper_maiden_v2.png. Reference only.
+
+Board C2 r8 = 7.58 FAIL (Muse 8.0 PASS / Astra 7.58 / Sol 7.25) — best yet (+0.5) and the FIRST PASS seat of the round: Muse
+scored every axis 8 and put the blind tile equal to the modern reference. Readability 8, fidelity 8 from all three. Credited by
+all three: broad coloured hood masses separate from the black hair, readable snake heads, dusk separates from stage 1 — "the
+edge-only hood problem is substantially reduced" (Sol); "serpent-fighter identity now reads promptly" (Astra). Keep all of
+that. Fixes, in order:
+  1. ONE INTEGRATED COBRA HOOD (Astra's and Sol's largest gap): the crest reads as "a tall panelled helmet topped by a narrow
+     snake stalk" — the bright hood lobes stop below an exposed neck that emerges abruptly (crops/s1_crests.png,
+     s2_crests.png, viewer/grid_y90.png). Keep the side width, but taper the flared hood CONTINUOUSLY up along the serpent's
+     neck toward its head (the hood IS the snake's spread neck), strengthen the head-to-neck silhouette, and show the fan
+     structure through broad shading (ribs, a darker centre, lighter flare edges). Fixed = one coherent flared cobra
+     silhouette at native 1600x900 on both stages for all four tiers, the human face still the focal point.
+  2. HOOD VALUE IN GAME (Muse's largest gap): stage light lifts the hood above its painted mid value — jade reads bright mint,
+     dusk's steel hood is that tier's brightest mass. Drop the hood albedo ~15 % and/or cut its specular response so in a 1x
+     game-camera greyscale the hood sits firmly between the hair (darkest) and the rim/cuirass highlights, all four tiers,
+     both stages.
+  3. CAPTAIN vs JADE HUE (Muse): push the captain hood toward blue-green (or deepen jade) so they separate without relying on
+     the gold rim.
+  4. FACES AND ARMS (Astra, Sol): identical wide-eyed expressions and rigid mouths across tiers; smooth, weakly articulated
+     exposed arms beside detailed scale armour — vary expression per tier (a narrowed-eye captain, a sneer), add forearm/
+     elbow definition.
+  (The forward-carried whip-spear in the walk is the Heroes & Animation team's — keep it posted on _coord-C2.md.)
+Release: ONE release at the end via tools/blender-run.mjs, one tier per run in a monitored background task with a long timeout
+(a tier takes 9-11 min); captures wait while your bake runs (GPU turn-taking rule). Keep: tri budgets (≤ 16k), anchors, 0
+stretched triangles, stage-2 combat must not rise (A/B on the same session), 0 new programs. Use KCA_PORT=5192. Evidence:
+uncropped stage-1/stage-2 lineups (all four tiers) + greyscale, 1x and 4x crest crops per tier + a 1x greyscale crest row,
+viewer yaw 35 / 90 (verified rotated, heads fully in frame), fight clip, r8-vs-r9 panel. progress: --item enemies-art-3
+--status building --iter 9 → critic. Notes "## Wave C2 r9". Do not commit. Kill every process you started. End with the json block.

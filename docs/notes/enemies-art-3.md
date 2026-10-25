@@ -471,3 +471,66 @@ Evidence root progress/shots/enemies-art-3/c2r7/ (dev/ = slot-free previews + bu
   Known: jade's near hood flare still shows the light rim as a thin cream line in profile; dusk on the stage-1 burnt
   wall is dark-on-dark (rim only); the captain's cobra head is smaller-looking against busy backgrounds; the spear
   walk swing is with Heroes & Animation (coord request).
+
+## Wave C2 r8 (Opus 5.5 high, Enemy Art agent A, round 15) — board C2 r7 7.08: crest = "tall hooked headdress / 10 px stalk" at 1x; hood must dominate
+Refs: docs/refs/c2/enemies/viper_profile_silhouette.png (big hood behind/above the head, neck out of its top), viper_maiden_v2.png.
+Evidence root progress/shots/enemies-art-3/c2r8/ (dev/ = vdiag previews + build logs, scen/ = scenarios + crop tool).
+- [c2r8 ckpt 0] diagnosis (dev/d0_jade.png): the r6/r7 hood was a FORWARD-facing cup; the game camera sees the vipers
+  near profile, i.e. the cup's edge: ~6 px of hood behind the skull at 1x. 1 H unit = 0.873 m (head_h 0.214 / 0.245).
+- [c2r8 ckpt 1] HOOD rebuilt as a DEEP cup LEANING BACK (HOOD_TILT -12, C (0,.095,.085), R (.2,.19,.24)): from the side its
+  outer face is a broad leaf/spade behind and above the head (front edge behind the ear, a front-top chamfer into the
+  tip, the lower back edge swept in to the nape); from the front it is still the flared frame. The SERPENT now rears
+  INSIDE the cup and leaves through the hood's top tip (SERPENT_IN), so in profile the hood narrows into the neck like a
+  cobra's own hood; head bigger (SERPENT_KH 1.35, captain 1.5; r7 1.15). Ponytail: no hole any more, it drops out under
+  the hood's open bottom (PONY_DROP) -- hair and hood are separate masses. Iterations dev/d1..d7 (d3 = a bad back-top cut
+  that left two wings; d4 a box; d5 the neck-through-the-tip fix; d7 = raised hood + ribs).
+- [c2r8 ckpt 2] VALUES: new 'hood' paint (per-tier MID colour: jade 70,128,82 / crimson 160,54,40 / dusk cool steel
+  92,88,122 / captain teal 46,112,86) + 'rim' paint on the trim rim and the serpent brows (hood_rim per tier, captain
+  gold); serpent = continuous dark dorsal ('outer' 1.0 on the whole body + head), pale only in a small throat patch +
+  chin (belly 0.6 with an 'outer' sub). Hood bands moved to the INNER face; outer face = one mid mass, darker toward its
+  back centre, with 3 dark RIBS per side fanning down from the neck (HOOD_RIBS). Three value masses: black hair, mid hood,
+  dark cobra. Crest budget 2000 (captain 1900).
+- [c2r8 ckpt 3] CAPES: shell 3.2 -> 5.2 mm, a rolled hem band (8.5 mm), fuller fold ridges, painted fold shading
+  (p_viper_cape: lit ridge crests 'foldhi', dark valleys 'folddk', darker hem 'hemdk'). dev/cape1_captain.png.
+- [c2r8 ckpt 4] KILT TEARS found + fixed: scen/kiltdiag.mjs (in-game edge probe, read-only) on the r7 GLBs
+  (kiltdiag_r7.log): the stretched pairs sit exactly on the chain DIAGONAL at the back-left under the belt (Blender
+  ~(0.165, 0.118, 0.89)), 6 cm at rest -> 27 cm, vertices pure kilt_B_1 next to pure kilt_L_1: skin.restrict_adjacent
+  (default in skin.skin) keeps only the dominant chain per vertex and undoes charkit.kilt_angular_blend. Fix: local
+  viper_skin_kilt (restrict=False; only kilt/hips/thigh bones allowed). charkit untouched; FYI posted to enemies-art-1.
+- [c2r8 ckpt 5] fast1 (progress/tmp/viper_c2r8_fast1, 808 s): validate ALL OK x4, stretch bad 0; jade 14065 / crimson 14585
+  / dusk 14261 / captain 15868 tris. Promoted TEMP to public (r7 backup progress/tmp/viper_r7_public_backup). Lineups
+  (KCA_PORT 5192) fast1/stage{1,2}: RTX 5070, 0 errors, skinCheck 0 stretched on EVERY enemy x3 per stage. Crops
+  fast1/s{1,2}_crests.png: cobra on top reads at 1x on all tiers, dusk separates on the stage-1 wall; but the hood wrapped
+  to the jaw = 'bonnet/helmet' and read pale -> ckpt 1/2 d7 changes (raised hood, ribs, darker hood colours) -> fast2.
+- [c2r8 ckpt 6] fast2 (progress/tmp/viper_c2r8_fast2, 833 s; raised hood, ribs, darker hoods): validate ALL OK x4, stretch
+  bad 0; jade 14059 / crimson 14579 / dusk 14255 / captain 15865. Lineups fast2/stage{1,2} (KCA_PORT 5192): RTX 5070,
+  0 errors, skinCheck 0 stretched on every enemy x3 per stage (the r7 dusk kilt pair is gone). fast2/s{1,2}_crests.png:
+  hood behind/above the head with the ribs fanning from the neck, dark cobra on top, black hair below on all four tiers.
+  Viewer fast2/close/{captain,dusk}_y{90,35}: hood + cobra in frame, cape hangs. Last change before the release: dusk
+  hood 92,88,122 -> 80,76,108 (read pale lavender in game). Release source = dev/build_enemy_viper.release.py
+  (md5 4d657e22...).
+- [c2r8 RELEASE] ONE release source (dev/build_enemy_viper.release.py, md5 4d657e22..., unchanged after the bake), one
+  tier per blender-run (--tiers X), each run in the background with a 2 h harness timeout (the r7 30-min kill came from
+  the default background limit; a release tier is 9-11 min, longer than the 10-min foreground cap). Logs
+  dev/viper_rel_<tier>.log, outdirs progress/tmp/viper_c2r8_rel_<tier>:
+    jade 563 s, 14071 tris | crimson 522 s, 14591 | dusk 544 s, 14267 | captain 632 s, 15877 (all <= 16k).
+  stretch QA bad 0 on all 7 poses x 4 tiers (soft kick 23 / crouch 9 / split 36). validate-glb ALL OK x4. Promoted:
+  public/assets/models/enemy_viper{,_jade,_crimson,_dusk,_captain}.glb (enemy_viper = jade) + textures
+  enemy_viper_*_{albedo,normal,orm}.png; blender/out/viper_report.json = the 4 reports merged (note field).
+- [c2r8 EVIDENCE] (all KCA_PORT 5192, RTX 5070, 0 page/console errors) progress/shots/enemies-art-3/c2r8/rel/:
+  ingame/stage{1,2}/lineup.png (+ lineup2) uncropped 1600x900 lineups, all four tiers; ingame/s{1,2}_grey.png greyscale;
+  ingame/s{1,2}_crests.png = per tier 1x true size / 4x / 4x grey (crop centred on the head bone, scen/crest_crops.py):
+  every tier = black hair / mid hood with a bright rim + fanned ribs / dark cobra rising from the hood tip, on both
+  stages (dusk's steel hood separates on the stage-1 burnt wall). r7_vs_r8.png = board r7 crops vs r8 (colour + grey)
+  + both uncropped stage-2 lineups. close/<tier>_y{90,35}/shot.png + viewer_y90.png / viewer_y35.png (crest fully in
+  frame, rotated). skinCheck on every enemy 3x per stage: 0 stretched. kiltdiag (scen/kiltdiag.mjs, 6 vipers fighting,
+  90 samples): bad 0 and NO cross-chain kilt_?_1 pair in the top 40 (r7: 7 bad, 27 rows, max 0.27 m).
+  Fight clip fight_s2/{clip.mp4,sheet.png} (4 tiers beside Brann + bot, 150 frames): clipcheck freeze 0 / flash 0 /
+  blank 0, spikes 0.63 s and 3.8 s = hit flashes + camera follow (fight_s2/spikes_18-21_115-118.png, no model pop).
+  Perf rel/perf + rel/perf2 (perfbench --dev --stages 2 --phases combat, parts): 0.98 ms est = 9.38 ms ≈1650 Ti,
+  139 calls, 610k tris, 0 new programs; actors (all heroes + enemies) 17.9 % ≈ 0.18 ms. Not an A/B (assets come from the
+  shared public/ in both builds), but the shared tree measured 0.99 / 1.02 ms with the r7 vipers at 11:33 / 13:08
+  (enemies-art-1 c2r9 before, r14 gate) -- r7's own 0.89 was an earlier tree state; no viper regression.
+  Known: the hood is lit lighter in game than its albedo (jade mint, dusk steel-blue) -- intended mid value, but it is
+  the brightest mass on dusk; the captain's hood is teal close to jade's hue (gold rim + black cobra separate it); the
+  spear walk follow-through is still with Heroes & Animation (re-posted).
