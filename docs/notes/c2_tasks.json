@@ -1351,7 +1351,8 @@
       "c2-r16b-weapons": {
         "who": "Sonnet high — r10_heroes_weapons.txt",
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16b-weapons",
-        "status": "RUNNING"
+        "status": "DONE",
+        "result": "i10 critic: Seraphine crescent trails, ax key-side highlight + face gradient (p90 .56), Grudgebrand hammer-mark rebake, Dusk select retune; finished silently 15:36"
       },
       "c2-r16b-seraphine": {
         "who": "Opus high — r7_heroes_seraphine.txt",
@@ -1447,16 +1448,46 @@
         "port": 5193
       },
       "c2-board-firelib-r13-astra": {
-        "status": "RUNNING",
+        "status": "DONE",
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-firelib-r13-astra"
       },
       "c2-board-firelib-r13-sol": {
-        "status": "RUNNING",
+        "status": "DONE",
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-firelib-r13-sol"
       },
       "c2-board-firelib-r13-muse": {
-        "status": "RUNNING",
+        "status": "DONE",
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-firelib-r13-muse"
+      },
+      "c2-pack-hero-weapons-r10": {
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-pack-hero-weapons-r10"
+      },
+      "c2-commit-r16k": {
+        "status": "DONE",
+        "result": "COMMITTED 69d6639 (28 files) AI r15 + fire r13 build/pack"
+      },
+      "c2-r16e-fire": {
+        "who": "Opus 5.5 high — r14_fire.txt",
+        "status": "RUNNING",
+        "port": 5191,
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16e-fire"
+      },
+      "c2-board-weapons-r10-opus": {
+        "status": "RUNNING",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-weapons-r10-opus"
+      },
+      "c2-board-weapons-r10-sol": {
+        "status": "RUNNING",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-weapons-r10-sol"
+      },
+      "c2-board-weapons-r10-muse": {
+        "status": "RUNNING",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-weapons-r10-muse"
+      },
+      "c2-commit-r16l": {
+        "status": "RUNNING",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-commit-r16l"
       }
     },
     "results": {
@@ -1580,7 +1611,8 @@
           }
         }
       ],
-      "enemies-ai-r15": "6.5 FAIL (astra 6.42 / sol 6.5 / muse 6.5) — Opus plateau, swap to Sol"
+      "enemies-ai-r15": "6.5 FAIL (astra 6.42 / sol 6.5 / muse 6.5) — Opus plateau, swap to Sol",
+      "shared-fire-library-r13": "7.0 FAIL (sol 7.17 / astra 7.0 / muse 6.67), up from 6.75 x3: still smooth tapered panels at game scale; flat pale value; camp fence -> r14_fire.txt (Opus continues)"
     },
     "next_briefs": {
       "shared-fire-library": "docs/notes/c2-briefs/r13_fire.txt (Opus continues — shading pass on procedural flames)",

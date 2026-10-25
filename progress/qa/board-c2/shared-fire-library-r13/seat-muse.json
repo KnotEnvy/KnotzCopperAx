@@ -1,0 +1,33 @@
+{
+  "seat": "muse",
+  "item": "shared-fire-library",
+  "round": 13,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6,
+    "lighting_render": 7,
+    "readability": 8,
+    "juice_feel": 6,
+    "fidelity_to_brief": 7,
+    "innovation": 6
+  },
+  "avg": 6.67,
+  "blind_tiles": {
+    "A": {
+      "score": 9
+    },
+    "B": {
+      "score": 8
+    },
+    "C": {
+      "score": 6
+    }
+  },
+  "blind_result": "ours is C: below A (SMITE 2) and B (Absolum). Note: directory listing exposed key.json before viewing; scored from pixels.",
+  "largest_gap": "Close-up flames still smooth solid hard-edged ribbons: camp 2x tall triangular tongues with unbroken opaque orange fill, hard needle tips, pale pink-pastel fringe; roof 2x uniform wavy fill with no holes, granulation or torn edges. Fixed = notched noise-eroded edges, transparent holes inside flame bodies, a deep yellow-white base core falling off to orange-red tips.",
+  "secondary_notes": [
+    "Ignition still a lumpy orange clump with no radiating tongue structure; fireball +0 full engulf, no distinct burst.",
+    "Pastel pink wash left of the campfire.",
+    "Roof smoke a flat grey blob; a copper crescent shock arc over the fireball victim at +33-132 ms confuses the fire read."
+  ]
+}

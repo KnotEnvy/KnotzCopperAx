@@ -3,12 +3,13 @@
   "title": "Hero weapons: Grudgebrand, Dawn & Dusk, Copper Ax (Blender)",
   "wave": "C2",
   "status": "critic",
-  "iter": 9,
+  "iter": 10,
   "score": 7.17,
   "verdict": "FAIL",
   "gap": "Seraphine trails = flat salmon cards; Copper Ax streak even peach rim, flat faces, thin at 1x; Grudgebrand uniform charcoal face",
-  "note": "r16: Copper Ax hotspot diagnosed (r8 footprint a 4-8 px speck on one edge + flat gate closed f31-36) and fixed: whole-blade three-value 0/75 -> 30/75, bright 1.9 -> 8.7 %, 0 clipped white, red body dark; Brann trail card = greatsword ribbon, soft profile in Trails.js; Dusk in play hue 250.6 -> 262.8 deg; select Brann bevel + ax channel walls. No bake; perf A/B S1 7.28/7.28 S5 8.91/8.91, select 9.12 ms",
+  "note": "r10: Seraphine soft Dawn-gold/Dusk-violet crescent trails; Copper Ax key-side highlight + face gradient (3-value 39/75); Grudgebrand forged hammer-mark roughness (1 release); Dusk select violet; perf S1 7.37/7.37 S5 9.00/8.91, select 9.21 ms",
   "shots": [
+    "progress/shots/hero-weapons/c2r10/evidence/seraphine-trails-r9-vs-r10.png",
     "progress/shots/hero-weapons/c2r9/ax-r8-vs-r9-2x.png",
     "progress/shots/hero-weapons/c2r9/ax-12-unflashed-2x.png",
     "progress/shots/hero-weapons/c2r9/select-weapons-2x.png",
@@ -117,5 +118,5 @@
   ],
   "created": "2026-10-23T03:32:50.490Z",
   "owner": "Heroes & Animation",
-  "updated": "2026-10-25T14:38:07.748Z"
+  "updated": "2026-10-25T15:36:34.711Z"
 }

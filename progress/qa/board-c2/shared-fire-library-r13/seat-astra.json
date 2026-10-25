@@ -1,0 +1,33 @@
+{
+  "seat": "astra",
+  "item": "shared-fire-library",
+  "round": 13,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6.5,
+    "lighting_render": 7,
+    "readability": 8,
+    "juice_feel": 7,
+    "fidelity_to_brief": 7.5,
+    "innovation": 6
+  },
+  "avg": 7.0,
+  "blind_tiles": {
+    "A": {
+      "score": 9
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 6.5
+    }
+  },
+  "blind_result": "Ours is C, below both A (SMITE 2) and B (Absolum).",
+  "largest_gap": "Flames still read as overlapping smooth tapered sheets rather than turbulent combustion: a fence of elongated peach-orange tongues around the camp pot, a countable row across the roof opening; long continuous edges and broad opaque interiors dominate despite small notches. Break them into irregular branching lobes with substantial moving gaps and detached fragments visible at 1600x900; fixed = connected changing fire masses, not leaf-shaped strips.",
+  "secondary_notes": [
+    "Progress credited: roof heights/bends change, fireball flames shorten and follow the falling torso, coal bed exposed.",
+    "Ignition: rounded orange flare at +0 ms with little value separation from +99 ms - give a brief compact hot core and directional breakup.",
+    "roof clipcheck spike at 1.32 s unattributed."
+  ]
+}

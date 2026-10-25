@@ -2,12 +2,12 @@
   "id": "shared-fire-library",
   "title": "Shared authored fire library",
   "wave": "C2",
-  "status": "critic",
-  "iter": 13,
-  "score": 6.75,
+  "status": "building",
+  "iter": 14,
+  "score": 7,
   "verdict": "FAIL",
-  "gap": "procedural flames still smooth outlined banded ribbons (sticker look): need eroded/perforated/granular/split tips; static roof; upright flames on falling body; white ignition blob; coals hidden",
-  "note": "Opus r13: procedural fire rendering pass — no outline/bands, eroded licks, holes, granular cores, split tips; body fire along falling body; local roof light; camp coals raised; perf flat/better",
+  "gap": "flames still smooth tapered panels at game scale; flat pale-peach value, no hot base/transparent tips; camp = fence of equal tongues; ignition core",
+  "note": "r14: AgX-aware value ladder, alpha follows temperature, game-scale erosion/forks/fragments, compact camp, ignition core",
   "shots": [
     "progress/shots/shared-fire-library/r13/r12-vs-r13-roof-2x.png",
     "progress/shots/shared-fire-library/r12/roof/roof-game.png",
@@ -153,8 +153,16 @@
       "verdict": "FAIL",
       "gap": "procedural flames still smooth outlined banded ribbons (sticker look): need eroded/perforated/granular/split tips; static roof; upright flames on falling body; white ignition blob; coals hidden",
       "shot": "progress/shots/shared-fire-library/r12/roof/roof-game.png"
+    },
+    {
+      "t": "2026-10-25T16:18:23.141Z",
+      "iter": 13,
+      "score": 7,
+      "verdict": "FAIL",
+      "gap": "flames still smooth tapered panels at game scale; flat pale-peach value, no hot base/transparent tips; camp = fence of equal tongues; ignition core",
+      "shot": "progress/shots/shared-fire-library/r13/r12-vs-r13-roof-2x.png"
     }
   ],
   "created": "2026-10-23T03:32:36.466Z",
-  "updated": "2026-10-25T16:00:00.297Z"
+  "updated": "2026-10-25T16:25:26.421Z"
 }

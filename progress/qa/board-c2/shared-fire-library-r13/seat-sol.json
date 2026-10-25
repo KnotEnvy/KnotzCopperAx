@@ -1,0 +1,33 @@
+{
+  "seat": "sol",
+  "item": "shared-fire-library",
+  "round": 13,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7,
+    "lighting_render": 7,
+    "readability": 8,
+    "juice_feel": 7,
+    "fidelity_to_brief": 7.5,
+    "innovation": 6.5
+  },
+  "avg": 7.17,
+  "blind_tiles": {
+    "A": {
+      "score": 9
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 7
+    }
+  },
+  "blind_result": "Ours is C, below both A (SMITE 2) and B (Absolum).",
+  "largest_gap": "The shared flame silhouette still reads as stretched, smooth sheets: camp tall spear-like tongues around the tripod, roof broad curled ribbons with largely uninterrupted interiors; forms vary in motion but keep the sheet identity. Increase visible mid-body erosion, openings and tip separation at game-camera scale; fixed = camp and roof visibly break into irregular, rising, short-lived licks rather than persistent tapered panels.",
+  "secondary_notes": [
+    "fireball +165-297 ms flames lean and shorten with the falling torso; shaped orange ignition instead of a white mass (credited).",
+    "camp: visible coals, warm grounding, readable smoke; left flame pale peach and solid.",
+    "roof seated in the damaged roof, but flame sheets separate from mostly dark adjacent thatch - material not actively burning."
+  ]
+}

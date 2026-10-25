@@ -95,7 +95,16 @@ export function applySelectWeaponEnv(game, heroes, { intensity = 1.0 } = {}) {
           // The raised READY pose and the r15 chosen-hand key otherwise put Dusk's
           // whole flat at its reflection ceiling. Keep its violet-steel body value
           // in the same family as play; the independent edge hotspot retains its peak.
-          if (w.getObjectByName('weapon_dusk')) m.color.setRGB(0.12, 0.105, 0.16);
+          if (w.getObjectByName('weapon_dusk')) {
+            // C2 r10 (board r9: select Dusk still pale lavender-grey / blue-white at the tip vs the richer violet in play): a more violet
+            // body (green down, blue up; select reads brighter than play at the same colour, so luminance is set ~20% under the r8 value) and a violet-tinted glint (chroma share .32 -> .8), select only.
+            m.color.setRGB(0.10, 0.055, 0.17);
+            if (m.userData.kcaWeaponShape) {
+              const sh = [...m.userData.kcaWeaponShape]; sh[2] = 0.8;
+              m.userData.kcaWeaponShape = sh;
+              if (m.userData.kcaWeaponShapeU) m.userData.kcaWeaponShapeU.value.fromArray(sh);
+            }
+          }
           if (raisedSteel && m.userData.kcaWeaponGlint) {
             const glint = [...m.userData.kcaWeaponGlint];
             // A grazing bevel needs higher source radiance in this frontal pose;

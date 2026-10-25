@@ -1,0 +1,40 @@
+You are the builder of the shared fire library on KnotzCopperAx (Claude Opus 5.5, high — you built iter 12 (procedural method)
+and iter 13 (shading pass)). Item: shared-fire-library, iter 14.
+Read docs/notes/c2-briefs/r16_common.txt (round rules), docs/notes/shared-fire-library.md ("## Wave C2 r13", your section) and the
+r13 board verdicts progress/qa/board-c2/shared-fire-library-r13/seat-*.json + evidence (camp/camp-game.png, camp/camp-flames-2x.png,
+camp/camp-clip-sheet-12.png, roof/roof-game.png, roof/roof-hole-2x.png, roof/roof-clip-sheet-12.png, stage/stage-fire-2x-0-99ms.png,
+fireball/fireball-impact-sheet-19.png, seat-sol/camp-motion.png, seat-sol/roof-motion.png, blind/blind.png — tile B is the Absolum
+campfire) first. Ref: docs/refs/c2/vfx/fire_library.png.
+
+Board r13 = 7.0 FAIL (Sol 7.17 / Astra 7.0 / Muse 6.67) — the first gain after three rounds at 6.75; readability 8 from all three.
+Credited: flames lean and shorten with the falling torso (fireball +165-297 ms), the ignition is a shaped orange flare (no white
+blob), the coal bed shows, roof flame heights/bends now change, smoke reads. One complaint from all three, in the same words:
+"stretched smooth sheets / tapered panels / leaf-shaped strips / smooth solid hard-edged ribbons" — your erosion, holes and torn tips
+exist but are too small to survive at 1600x900, so each flame is still one opaque tapered panel with a long continuous edge.
+ORCHESTRATOR LOOK (camp-flames-2x, roof-hole-2x): (a) the VALUE RANGE is the problem as much as the shape — every flame is the same
+pale salmon-peach from root to tip, nearly opaque, with no hot yellow-white base and no dark-red transparent tips, so the flames
+read as flat cut paper; (b) the camp fire is a FENCE of ~10 tall equal tongues standing in a ring around the tripod, taller than
+the pot, instead of one compact fire mass under the pot; (c) roof flames are vertical strips laid side by side. Fixes, in order:
+  1. VALUE / OPACITY STRUCTURE (Muse, and the root of the "cut paper" read): a hot yellow-white core concentrated at the base and
+     in short streaks, falling off through saturated orange to deep red tips that go TRANSPARENT (alpha follows temperature;
+     additive or premultiplied soft edges, so overlapping flames brighten where they overlap instead of stacking opaque panels).
+     No pale peach/pastel fringe anywhere (the camp left side reads pastel pink). Acceptance: a greyscale of the camp 2x crop shows
+     a bright base and dark fading tips, not one flat mid-value fill.
+  2. BREAK THE PANELS AT GAME SCALE (all three): erosion/hole/tip-separation features sized to stay visible at 1x — gaps several
+     pixels wide at the game camera, flames that FORK into 2-3 sub-tongues mid-body, tips that detach into fragments that rise
+     and fade within ~150-300 ms, and fewer, varied-height tongues merged into connected masses (no row/fence of equal tongues).
+     Acceptance: at 1600x900 the camp and roof read as connected, changing fire masses; no individually countable leaf strips.
+  3. CAMP SHAPE: one compact fire under the pot — the tallest flames lick around the pot's sides and a little above, not a ring of
+     spears taller than the tripod; brightest at the coals. Roof: flames rooted in the burning thatch with glow licking the
+     adjacent thatch edges (Sol: "flame sheets separate from mostly dark thatch"), smoke with some volume (Muse: flat grey blob).
+  4. IGNITION (Astra, Muse): +0 ms = a brief compact hot core (higher value than the sustained burn) with a directional breakup
+     of tongues radiating from the contact, then settling into body fire by +99 ms. The fireball +0 frame needs a distinct burst.
+     (Muse saw a copper crescent arc over the fireball victim at +33-132 ms — if that is a weapon trail/hit fx, not fire, note it.)
+Keep: the procedural method, body-aligned flames on falling victims, roof seating, attachment, 0 new programs, GPU A/B within noise
+(S1 combat flat vs r13), S5 cast flat. Hit fx (frozen at 7.58) owns hit_spark/ShapeFx/Debris — do not touch. Stage 1 is frozen
+(fire/anchors/glow only). The earth builder (Fable) shares src/vfx — coordinate on _coord-C2.md. `node --check` shader JS.
+Use KCA_PORT=5191. Evidence: camp still + clip (sheet from evenly spaced MP4 frames) + 2x crop + a GREYSCALE copy of the 2x crop,
+roof still (HUD hidden) + clip ≥ 40 frames + 2x crop, STAGE-mode fire hit strip + 2x at +0/+99 ms, fireball strip, r13-vs-r14
+panels at 1x AND 2x, perf A/B, clips + clipcheck. progress: --item shared-fire-library --status building --iter 14 → critic. Notes
+"## Wave C2 r14". Do not commit. Kill every process you started. End your final message with the json block (don't end a turn while
+background jobs are pending without saying so).
