@@ -1,0 +1,33 @@
+{
+  "seat": "opus",
+  "item": "hero-weapons",
+  "round": 10,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7.5,
+    "lighting_render": 7.5,
+    "readability": 7,
+    "juice_feel": 7,
+    "fidelity_to_brief": 7.5,
+    "innovation": 6.5
+  },
+  "avg": 7.17,
+  "blind_tiles": {
+    "A": {
+      "score": 9
+    },
+    "B": {
+      "score": 8
+    },
+    "C": {
+      "score": 5
+    }
+  },
+  "blind_result": "Ours (C) below A (SoR4) and B (Smite 2).",
+  "largest_gap": "Dusk's (violet, left-hand) trail is still a hard-edged opaque saturated violet card: stage1-seraphine f20/f21 a solid violet flag with a straight hard leading edge, only the far tip fades; at f21 a second lavender card wraps around her hip and passes through torso and sash (reads as cloth). Dawn's gold trail fades properly. Fixed = Dusk additive/alpha crescent, brightest along the blade path, fading across its width (no hard outer edge, alpha < ~0.5 except a core line), outside her body or depth-faded where it crosses, gone by ~4 frames.",
+  "secondary_notes": [
+    "Copper Ax gradient visible (f33-38) and rim mostly on the cutting edge, but at 1x the head is still a small maroon/peach shape with the teal runes as its loudest feature (p90 .635).",
+    "Grudgebrand hammer-mark breakup visible; clean follow-through reads steel but f31-33 goes even pale grey-white along its length, little dark-side contrast.",
+    "Pack: 'L hand' wind-up f9 shows Dawn not Dusk; Dusk select still paler/bluer than play."
+  ]
+}

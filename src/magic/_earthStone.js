@@ -51,7 +51,7 @@ export function stoneMaterial(color, glow, veins, protect, basalt = false) {
     emissive: new THREE.Color(glow), emissiveMap: basalt ? null : veins, emissiveIntensity: 0,
     transparent: false, depthWrite: true });
   const heatGain = mat.userData.stoneHeatGain = { value: 1 };
-  const stoneFill = mat.userData.stoneFill = { value: .27 };
+  const stoneFill = mat.userData.stoneFill = { value: .24 };
   mat.onBeforeCompile = (shader) => {
     // Low rock-coloured fill preserves shaded stone during the spell's cinematic world-darkening.
     if (!basalt) shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>',
@@ -92,7 +92,8 @@ export function stoneMaterial(color, glow, veins, protect, basalt = false) {
       shader.fragmentShader = 'uniform float uStoneGain; uniform float uStoneFill; varying float vStoneHeat; varying float vStoneBounce; varying float vStoneEnergy; varying float vStoneFall;\n' + shader.fragmentShader;
       shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float heat = max(max(0.,vStoneHeat), stoneCavity.b) * vStoneEnergy;
-        float mineral = clamp(texture2D(map, vMapUv).r * 1.8, .35, 1.);
+        // r17: the pigment is darker (cool basalt); keep the magma modulation in its own range.
+        float mineral = .60 + .40 * smoothstep(.03, .20, texture2D(map, vMapUv).r);
         float facet = .50 + .50 * max(0., dot(normalize(normal), normalize(vec3(-.4,.7,1.))));
         // A recessed basin carries a narrow ivory kernel, orange shoulders and dark red crust.
         // Heat is authored lower toward the crown; only base pockets reach the ivory range.
@@ -107,29 +108,32 @@ export function stoneMaterial(color, glow, veins, protect, basalt = false) {
         vec3 broken = mix(vec3(.25,.009,.001),vec3(1.15,.18,.012),smoothstep(.10,.65,coal));
         // Fresh cap heat remains below the old full-face bloom wash.
         totalEmissiveRadiance += broken * coal * mineral * min(uStoneGain,1.);
-        totalEmissiveRadiance += vec3(.70,.16,.02) * pow(vStoneBounce,1.35) * vStoneEnergy * mineral * uStoneGain;
+        // r17: warm spill cut back (it washed the r16 faces pink-tan); it stays a narrow halo beside the channels.
+        totalEmissiveRadiance += vec3(.46,.11,.014) * pow(vStoneBounce,1.5) * vStoneEnergy * mineral * uStoneGain;
         // Rock-coloured ambient fill keeps falling shaded facets readable against the ground.
         totalEmissiveRadiance += diffuseColor.rgb * (uStoneFill + .18*step(.0001,vStoneFall)*exp(-vStoneFall*2.));
         // Cool dusk-sky response: lit top facets and a faint rim so the form reads without the magma.
         vec3 skyUp = normalize((viewMatrix * vec4(0.,1.,0.,0.)).xyz);
         float facing = max(0., dot(normalize(normal), skyUp));
         float rim = pow(1. - max(0., dot(normalize(normal), normalize(vViewPosition))), 3.);
-        totalEmissiveRadiance += (vec3(.055,.070,.100) * facing + vec3(.022,.032,.055) * rim) * (1. - min(1., heat * 3.)) * mineral;
+        // r17: rim halved - a 4 cm chamfer seen edge-on printed a bright dashed line along the silhouette.
+        totalEmissiveRadiance += (vec3(.040,.050,.074) * facing + vec3(.010,.014,.024) * rim) * (1. - min(1., heat * 3.)) * mineral;
       `);
     }
     if (basalt) shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       // Basalt pigment retains its dark value under the stage-2 gold boss key.
       // r16: the stone must sit in scene light (board: unlit faces collapsed to black). Keep the gold key from
       // washing it out, but let key/fill shape the prism faces.
-      reflectedLight.indirectDiffuse *= vec3(.50,.47,.44);
-      reflectedLight.directDiffuse = min(reflectedLight.directDiffuse, diffuseColor.rgb * 1.15);
+      // r17: cool charcoal basalt - the ambient keeps a blue cast and the key never lifts a face above its pigment.
+      reflectedLight.indirectDiffuse *= vec3(.40,.43,.50);
+      reflectedLight.directDiffuse = min(reflectedLight.directDiffuse, diffuseColor.rgb * 1.05);
       // Rough basalt must not inherit a pale gold specular board from the boss/caster key.
       reflectedLight.directSpecular = min(reflectedLight.directSpecular, diffuseColor.rgb * vec3(.06,.055,.05));
       reflectedLight.indirectSpecular = min(reflectedLight.indirectSpecular, diffuseColor.rgb * vec3(.025,.023,.02));
     `);
 
   };
-  mat.customProgramCacheKey = () => `earth_stone_c2_r16_${protect ? 'protected' : 'solid'}_${basalt ? 'basalt' : 'rock'}`;
+  mat.customProgramCacheKey = () => `earth_stone_c2_r17_${protect ? 'protected' : 'solid'}_${basalt ? 'basalt' : 'rock'}`;
   return mat;
 }
 

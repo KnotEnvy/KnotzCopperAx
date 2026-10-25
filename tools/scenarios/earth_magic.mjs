@@ -108,8 +108,11 @@ export default async (api) => {
     const score = samples.at(-1).rocks.filter(r => r.kind === 'magic_column').reduce((n, r) => n + r.heights.reduce((sum,h,i)=>sum+(r.collapse[i]>0?0:h),0), 0);
     const heat = samples.at(-1).rocks.reduce((n, r) => n + r.energy.reduce((a, e) => a + e, 0), 0);
     if (heat > hottest) { hottest = heat; hotSample = i; await api.shot('peak'); }
-    if (score > 0 && score > bestHold) { bestHold = score; peakSample = i; await api.shot('hold');
-      if (process.env.EARTH_UNLIT === '1' && !unlitShot && i>=24) {
+    if (score > 0 && score > bestHold) { bestHold = score; peakSample = i; await api.shot('hold'); }
+    // r17: the unlit silhouette pair is taken during the peak hold itself (>= 90 % of the best hold score), not only
+    // when a later frame sets a new best.
+    if (process.env.EARTH_UNLIT === '1' && !unlitShot && i>=22 && score > 0 && score >= bestHold * .9) {
+      {
         unlitShot=true;
         await api.shot('silhouette-lit');
         const gains=await api.evalGame(()=>{const a=[];window.__KCA.game.vfx.group.traverse(m=>{if(m.material?.userData.stoneHeatGain){a.push([m.uuid,m.material.userData.stoneHeatGain.value]);m.material.userData.stoneHeatGain.value=0;}});window.__KCA.game.renderer.render(0);return a;});

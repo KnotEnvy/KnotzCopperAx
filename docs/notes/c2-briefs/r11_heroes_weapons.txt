@@ -1,0 +1,46 @@
+You are the Heroes & Animation builder for the hero weapons on KnotzCopperAx (Claude Opus 5.5, high — NEW to this item; owner
+direction: swap the model when an item stops improving. Previous builders: GPT-6 Astra, Claude Fable, Claude Sonnet r9-r10: 7.0 →
+7.17 → 7.25). Item: hero-weapons, iter 11. Work it yourself step by step (no sub-agents).
+Read docs/notes/c2-briefs/r16_common.txt (round rules), docs/notes/hero-weapons.md (the "Wave C2" sections, especially r8-r10: the
+hue-locked metal term in src/render/characterLook.js axe/sword branches, the Copper Ax edge streak + face gradient, weaponEnv.js
+select tint, Trails.js crescent styles, blender/build_weapon_*.py, the probes tools/scenarios/weapon_read_metal.mjs,
+weapon_read_probe.mjs (LHH_CLEAN=1), tools/value_range.mjs) and the r10 board verdicts
+progress/qa/board-c2/hero-weapons-r10/seat-*.json + evidence (images/gorrim-ax-strip-12-1x-2x.png, images/seraphine-trails-2x-f20-27.png,
+seat-opus/ser_trail_4x_f19-22.png, stage1-seraphine/frame_0020.png + 0021, images/grudgebrand-flatface-2x-f22.png,
+images/brann-clean-heavy-followthrough-2x-f29-36.png, images/dusk-select-vs-play-2x.png, images/select-weapons-2x.png,
+stage1-*/value_range_*.json, blind/blind.png) first. Refs: docs/refs/c2/heroes/hero_weapon_materials.png, hero_weapons_closeups.png.
+
+Board C2 r10 = 7.25 FAIL (Sol 7.5 / Opus 7.17 / Muse 7.17); juice 8. Credited: Grudgebrand's hammer-mark breakup and bright
+bevel / dark fuller, the clean follow-through reads as steel; the Dawn (gold) trail is a soft fading streak; the Copper Ax faces
+now have a gradient. Blind: 5-6 vs 8-9 (SoR4, SMITE 2). Fixes, in order:
+  1. THE COPPER AX — the title relic (Sol's and Muse's largest gap; it has stumped three builders): "peach-painted panels with pale
+     perimeter edging", "an even pale rim around the whole bit perimeter — a cel outline", p90 .635, the teal runes the loudest
+     feature at 1x. ORCHESTRATOR LOOK (gorrim-ax-strip 2x): the key-side bit is a nearly uniform pale SALMON-PINK (desaturated,
+     high value, no dark shadow side), the far bit dark maroon, a thin pale band traces both perimeters, and the bright turquoise
+     knotwork out-contrasts the metal. Real polished copper at game scale = SATURATED orange-copper body (not pink/salmon) with a
+     wide value range: deep brown-red in the shadow half of each face, a concentrated warm yellow-white specular streak that
+     slides ACROSS the face as the head turns (anisotropic / a hot spot that moves with the view-light half vector), and a bright
+     line only on the key-side cutting edge (no rim on the back/inner edges). Rune channels as dark recessed verdigris (lower
+     value, less saturated) so they read as inlay, not glowing decals. Diagnose WHY the face goes pale-flat first (is the hue-lock
+     term or a fresnel/rim/env term lifting the whole face? is the roughness too high so the spec smears into a wash? does the
+     ORM/albedo itself carry a pale band?) — check by isolating terms with debug uniforms, and fix the cause. Acceptance on an
+     unflashed 12-frame strip at 1x: the head reads as polished copper (orange, dark shadow side, a moving hot streak), the
+     perimeter outline gone, runes subordinate; value_range p90 ≥ 0.65 with ≥ 25 % of blade pixels in a dark third, no clipped white.
+  2. DUSK'S TRAIL (Opus's largest gap; Muse): the violet left-hand trail is still a hard-edged opaque violet card at f20-f21 ("a
+     violet cloth flag") with a straight hard leading edge, and a second lavender card wraps around her hip THROUGH the torso and
+     sash. Make Dusk's style match Dawn's soft crescent (alpha falloff across the width, no hard outer edge, core line only),
+     depth-faded/suppressed where it passes through her body, gone by ~4 frames. Check why the two sabres differ (separate style
+     params? the left-hand anchor path? a second emitter?).
+  3. Grudgebrand clean follow-through: f31-f33 goes an even pale grey-white along the whole length — keep the dark-side contrast
+     through the follow-through (Opus). Dusk in-band has no light-to-dark range (three-value 0/56) and select still ~20 %
+     brighter/milkier than play (Muse, Sol): bring select toward play and give Dusk a dark side.
+Keep: anchors/nodes/hit volumes, Grudgebrand surface + Dawn trail, 0 new programs, S1/S5 combat ≈ r10, select ≤ 9.64 ms ≈1650 Ti.
+Coordinate characterLook.js / Trails.js / weaponEnv.js edits on _coord-C2.md (the fire builder works in src/vfx; hit fx is frozen
+— don't touch its contactFill). `node --check` every JS file with shader template strings before saving (a stray backtick in
+Trails.js took down all VFX earlier this round). If a Blender bake is needed: fast previews, ONE release via tools/blender-run.mjs
+(captures wait while your bake runs). Use KCA_PORT=5190. Evidence: 12-frame unflashed Copper Ax strip at 1x + 2x (FIRST) with a
+debug-term isolation panel (before/after of the cause you found), Seraphine trail strip 2x showing BOTH sabres at f19-f24 (label
+which sabre is which), Brann clean follow-through 2x, Dusk select-vs-play, select both-READY 2x crops, r10-vs-r11 panels,
+value_range JSON for all four blades, clips + clipcheck, perf A/B. progress: --item hero-weapons --status building --iter 11 →
+critic. Notes "## Wave C2 r11". Do not commit. Kill every process you started. End with the json block (don't end a turn while
+background jobs are pending without saying so).

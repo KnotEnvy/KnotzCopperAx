@@ -7,7 +7,7 @@
 import { Color } from 'three';
 import { spellKit } from '../SpellKit.js';
 import { rockField, preloadTitanFist, preloadBasalt } from '../meshes.js';
-import { groundRing, dustRing, debris, crackDecal, dustPuffs, embers, coreGlow } from '../../vfx/effects/_lib.js';
+import { groundRing, dustRing, crackDecal, dustPuffs, embers, coreGlow } from '../../vfx/effects/_lib.js';
 
 const VEIN = '#ffad42';
 let columnSerial = 0;
@@ -40,16 +40,18 @@ function stoneFragments(S, x, y, z, ground, n = 6, size = 0.24, split = true) {
   }
 }
 
-function spikeCluster(S, x, z, { n = 5, h = 1.3, delay = 0, hold = 1.0 } = {}) {
+function spikeCluster(S, x, z, { n = 5, h = 1.3, delay = 0, hold = 1.0, pool = false } = {}) {
   const f = rockField(S.vfx, 'spike', { glow: VEIN }), r = S.r, y = S.gy(x, z);
   f.glow(3.6);
   for (let i = 0; i < n; i++) {
-    const a = (i / n) * 6.28 + r.range(-0.3, 0.3), d = i === 0 ? 0 : r.range(0.25, 0.6);
-    const sc = h * (i === 0 ? 1.15 : r.range(0.55, 0.9));
-    f.add({ pos: { x: x + Math.cos(a) * d, y, z: z + Math.sin(a) * d * 0.7 }, scale: [sc * 1.35, sc, sc * 1.35], tilt: [Math.sin(a) * 0.35 * (i ? 1 : 0.2), -Math.cos(a) * 0.35 * (i ? 1 : 0.2)], rise: 0.09, hold: hold + r.range(0, 0.2), sink: 0.45, delay: delay + i * 0.02 });
+    const a = (i / n) * 6.28 + r.range(-0.3, 0.3), d = i === 0 ? 0 : r.range(0.28, 0.66);
+    const sc = h * (i === 0 ? 1.15 : r.range(0.55, 0.92));
+    // r17: broad bases (scale x/z 1.75) so the tier-1 shards have presence next to L2-L4.
+    f.add({ pos: { x: x + Math.cos(a) * d, y, z: z + Math.sin(a) * d * 0.7 }, scale: [sc * 1.75, sc, sc * 1.75], tilt: [Math.sin(a) * 0.35 * (i ? 1 : 0.2), -Math.cos(a) * 0.35 * (i ? 1 : 0.2)], rise: 0.09, hold: hold + r.range(0, 0.2), sink: 0.45, delay: delay + i * 0.02 });
   }
   S.vfx.delay(delay, () => {
-    crackDecal(S.vfx, x, y, z, { radius: 1.0, glow: S.pal.tail, glowIntensity: 1.8, life: 1.8 });
+    if (pool) S.vfx.shape.emit({ shape: 'glow', mode: 'plane', pos: [x, y + .045, z], size: [2.6, 2.0], life: hold + .35, color: ['#ff9a28', '#b2440d'], alpha: [.7, .25], intensity: 2.2, p0: [2.3, .2] });
+    crackDecal(S.vfx, x, y, z, { radius: pool ? 1.4 : 1.0, glow: S.pal.tail, glowIntensity: 1.8, life: 1.8 });
     earthDust(S, x, y + .04, z, 2, .8);
     stoneFragments(S, x, y + .1, z, y, 4, .14, false);
     groundRing(S.vfx, x, y, z, { radius: 1.3, color: [S.pal.hot, S.pal.tail], intensity: 0.7, life: 0.3 });
@@ -132,7 +134,7 @@ function boulder(S, target, { delay = 0, size = 0.7, from = null, onLand } = {})
       // Ground contact: a warm pool under the hot rock (r16: boulders read as floating smooth lumps).
       vfx.shape.emit({ shape: 'glow', mode: 'plane', pos: [target.x, gy + .045, target.z], size: [2.4 + size, 1.9 + size * .6],
         life: .9, color: ['#ff9a28', '#b2440d'], alpha: [.6, .2], intensity: 1.6, p0: [2.3, .2] });
-      debris(vfx, target.x, gy, target.z, { n: 12, speed: [2, 5], up: [3, 7], size: [0.07, 0.18] });
+      stoneFragments(S, target.x, gy + .12, target.z, gy, 7, .17, false);   // r17: faceted chunks only (no round pebbles)
       coreGlow(vfx, { x: target.x, y: gy + 0.5, z: target.z + 0.3 }, { size: 1.6, color: '#ffd080', tail: '#ff7020', intensity: 1.6, life: 0.14, core: 0.2 });
       S.g.cameraRig && S.g.cameraRig.shake(0.22 + size * 0.1);
       if (onLand) onLand();
@@ -156,7 +158,7 @@ async function tremorShards(S) {
     const d = Math.abs(e.pos.x - h.pos.x) + Math.abs(e.pos.z - h.pos.z);
     const secs = 0.12 + d / 16;
     S.fx.crackRun({ x: h.pos.x + S.F * 0.6, z: h.pos.z }, { x: e.pos.x, z: e.pos.z }, { secs, onArrive: () => {
-      spikeCluster(S, e.pos.x, e.pos.z, { n: 5, h: 1.25, hold: 0.6 });
+      spikeCluster(S, e.pos.x, e.pos.z, { n: 6, h: 1.5, hold: 0.7, pool: true });
       S.strike(e, 1, { final: true, launch: 6, hitstop: 7 });
     } });
   }
@@ -247,18 +249,18 @@ async function mountainsWrath(S) {
   for (let i = 0; i < 4; i++) { S.fx.quake(0.18 + i * 0.07, { dust: 5 }); await S.wait(8); }
   // the fist descends: slow reveal from the sky, then a violent slam
   const fist = rockField(vfx, 'fist', { glow: '#ffc060' });
-  fist.glow(1.0);
+  fist.glow(1.35);
   g.magic?.spellLight({ pos: { x: cx - .5, y: gy + .1, z: cz + .4 }, facing: 1 }, '#ffd0a0', 32);
-  const SC = 2.6, y0 = gy + 9, yHit = gy + 0.05;
+  const SC = 3.35, y0 = gy + 9.5, yHit = gy + 0.05;   // r17: ~3.3 hero heights of hand (was 2.6)
   const T_REVEAL = 0.72, T_SLAM = 0.13, tick0 = g.tick;
   // r16: three-quarter view from the thumb side so the clenched hand (knuckle row, thumb across the fingers) reads.
-  fist.add({ pos: { x: cx, y: y0, z: cz + 0.2 }, scale: [SC, SC * 0.85, SC], yaw: -0.85 * S.F, tilt: [0.06, 0.03 * S.F], rise: 0.001, hold: T_REVEAL + T_SLAM + 0.9, sink: 0.7, sinkDepth: SC * 3.4,
+  fist.add({ pos: { x: cx, y: y0, z: cz + 0.2 }, scale: [SC, SC * 0.85, SC], yaw: -0.85 * S.F, tilt: [0.06, 0.03 * S.F], rise: 0.001, hold: T_REVEAL + T_SLAM + 0.9, sink: 0.7, sinkDepth: SC * 3.2,
     update: (it) => {
       // driven by the SIM clock (the impact is scheduled on sim ticks; the render clock lags under slow-mo, which
       // made the fist arrive AFTER its own impact in r1 → read as a tower rising out of the spikes)
       const a = (g.tick - tick0) / 60;
-      if (a < T_REVEAL) { const k = Math.min(1, a / .52); it.y = y0 - (y0 - (gy + 2.8)) * (1 - (1 - k) ** 2); }
-      else if (a < T_REVEAL + T_SLAM) { const k = (a - T_REVEAL) / T_SLAM; it.y = gy + 2.8 - (gy + 2.8 - yHit) * k * k; }
+      if (a < T_REVEAL) { const k = Math.min(1, a / .52); it.y = y0 - (y0 - (gy + 3.2)) * (1 - (1 - k) ** 2); }
+      else if (a < T_REVEAL + T_SLAM) { const k = (a - T_REVEAL) / T_SLAM; it.y = gy + 3.2 - (gy + 3.2 - yHit) * k * k; }
       else it.y = yHit;
     } });
   // falling-debris streaks around the descending fist
@@ -270,25 +272,36 @@ async function mountainsWrath(S) {
   g.bus.emit('magic:earthFistImpact',{tick:g.tick,x:cx,y:gy,z:cz});
   const P = { x: cx, y: gy + 0.8, z: cz + 0.4 };
   g.slowmo(0.25, 0.35, { out: 0.35 });
-  S.g.renderer && S.g.renderer.post && S.g.renderer.post.pulse({ flash: 0.5, flashColor: '#ffe8a0', ca: 0.008, duration: 0.45 });
+  S.g.renderer && S.g.renderer.post && S.g.renderer.post.pulse({ flash: 0.5, flashColor: '#ffe8a0', ca: 0.010, duration: 0.45 });
+  // r17: a screen-wide response you can see in a strip: the camera drops and rolls with the slam (drama override on
+  // top of the intro framing), the world dips darker right after the flash, and the ground answers at fist scale.
+  const slam = g.cameraRig?.drama({ height: 4.6, lookHeight: 1.9, roll: 1.6 * S.F, in: .04, hold: .12, out: .5, priority: 5 });
+  if (slam) g.after(14, () => slam.release());
+  const dip = g.magic?.darkHold(.64); if (dip) g.after(16, dip);
   // Ground-crack flash: one broad warm plane under the fist, gone in half a second (no new draw kinds).
-  vfx.shape.emit({ shape: 'glow', mode: 'plane', pos: [cx, gy + .05, cz], size: [9.5, 5.5], life: .55, color: ['#ffd27a', '#c0481a'], alpha: [.95, 0], intensity: 2.6, p0: [2.3, .2] });
-  embers(vfx, { x: cx, y: gy + .4, z: cz + .6 }, { n: 36, dir: 0, speed: [-5, 5], up: [3, 9], color: ['#fff6cb', '#ff8a21'], intensity: 4, gravity: 6 });
+  vfx.shape.emit({ shape: 'glow', mode: 'plane', pos: [cx, gy + .05, cz], size: [13, 7], life: .6, color: ['#ffd27a', '#c0481a'], alpha: [.95, 0], intensity: 2.8, p0: [2.3, .2] });
+  embers(vfx, { x: cx, y: gy + .4, z: cz + .6 }, { n: 48, dir: 0, speed: [-7, 7], up: [3, 11], color: ['#fff6cb', '#ff8a21'], intensity: 4, gravity: 6 });
+  // Upheaved ground slabs: a ring of flat faceted chips tilts up around the hand, then settles (same chip draw).
+  { const slabs = rockField(vfx, 'chip', { glow: VEIN }); slabs.glow(.65);
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * 6.28 + S.r.range(-.2, .2), R = S.r.range(3.6, 5.2), sx = cx + Math.cos(a) * R * 1.25, sz = cz + Math.sin(a) * R * .42;
+      slabs.add({ pos: { x: sx, y: S.gy(sx, sz) - .05, z: sz }, scale: [S.r.range(1.1, 1.7), S.r.range(.28, .42), S.r.range(.7, 1.1)], yaw: a + 1.57, tilt: [Math.sin(a) * .5, -Math.cos(a) * .5], rise: .07, hold: S.r.range(.5, .8), sink: .55, delay: .02 + R * .012 });
+    } }
   g.cameraRig && g.cameraRig.shake(1.0);
-  g.cameraRig && g.cameraRig.punch(0.12, 14);
+  g.cameraRig && g.cameraRig.punch(0.16, 14);
   // Aftershock persists beyond the single impact tick (camera trauma otherwise decays too early in slow motion).
-  for (const [ticks, strength] of [[5,.72],[11,.55],[18,.38]]) g.after(ticks,()=>g.cameraRig?.shake(strength));
+  for (const [ticks, strength] of [[5,.85],[11,.65],[18,.48],[26,.32]]) g.after(ticks,()=>g.cameraRig?.shake(strength));
   S.fx.pop({ x: P.x, y: gy + 0.4, z: P.z + 1.4 }, 1.1);
-  vfx.light({ x: cx - 1.2, y: gy + 2.2, z: cz + 3.2 }, { color: '#ffc27a', intensity: 14, distance: 7.5, life: 1.4 });   // key-light the knuckles and thumb (r16: the fist sat in shadow at impact)
-  fist.glow(1.25);
+  vfx.light({ x: cx - 1.2, y: gy + 2.6, z: cz + 3.6 }, { color: '#ffc27a', intensity: 16, distance: 9, life: 1.4 });   // key-light the knuckles and thumb (r16: the fist sat in shadow at impact)
+  fist.glow(1.6);
   vfx.shape.emit({ shape: 'flare', pos: [P.x, P.y, P.z + 0.5], size: [5.5, .65], life: 0.13, color: ['#fff0b0', S.pal.mid], intensity: 1.8, p0: [0.06, 0.12] });
-  for (let k = 0; k < 3; k++) groundRing(vfx, cx, gy, cz, { radius: 5 + k * 3, color: [S.pal.hot, S.pal.tail], intensity: 1.1 - k * 0.25, life: 0.5 + k * 0.15, delay: k * 0.07 });
-  crackDecal(vfx, cx, gy, cz, { radius: 5.5, glow: S.pal.mid, glowIntensity: 2.4, life: 3 });
-  earthDust(S,cx,gy+.06,cz,10,1.8,true);
-  earthDust(S,cx,gy+.05,cz+1.9,8,1.6,true);
-  dustRing(vfx, cx, gy, cz, { radius: 6, alpha: 0.9, life: 1.6, n: 28, size: [0.6, 1.8], stretchX: 1.5 });
-  stoneFragments(S, cx, gy + .3, cz, gy, 16, .42, false);
-  debris(vfx, cx, gy, cz, { n: 36, speed: [3, 10], up: [5, 12], size: [0.08, 0.26] });
+  for (let k = 0; k < 3; k++) groundRing(vfx, cx, gy, cz, { radius: 6 + k * 3.5, color: [S.pal.hot, S.pal.tail], intensity: 1.2 - k * 0.25, life: 0.5 + k * 0.15, delay: k * 0.07 });
+  crackDecal(vfx, cx, gy, cz, { radius: 8, glow: S.pal.mid, glowIntensity: 2.6, life: 3 });
+  earthDust(S,cx,gy+.06,cz,12,2.0,true);
+  earthDust(S,cx,gy+.05,cz+1.9,10,1.8,true);
+  dustRing(vfx, cx, gy, cz, { radius: 8.5, alpha: 0.9, life: 1.7, n: 40, size: [0.7, 2.0], stretchX: 1.5 });
+  stoneFragments(S, cx, gy + .3, cz, gy, 24, .5, false);
+  stoneFragments(S, cx, gy + .25, cz + .8, gy, 14, .22, false);   // r17: faceted grit replaces the round debris pebbles
   // shockwave of spikes rippling outward
   for (let ring = 2; ring <= 4; ring++) {   // ring 1 skipped: nothing hides the fist itself
     const n = 3 + ring * 3;

@@ -1,0 +1,33 @@
+{
+  "seat": "muse",
+  "item": "hero-weapons",
+  "round": 10,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7,
+    "lighting_render": 7,
+    "readability": 7,
+    "juice_feel": 8,
+    "fidelity_to_brief": 7,
+    "innovation": 7
+  },
+  "avg": 7.17,
+  "blind_tiles": {
+    "A": {
+      "score": 9
+    },
+    "B": {
+      "score": 8
+    },
+    "C": {
+      "score": 5
+    }
+  },
+  "blind_result": "ours (C) below A and B",
+  "largest_gap": "Copper Ax still carries an even pale rim around the whole bit perimeter and maroon faces at game camera: 1x f27-38 a small dark maroon shape with a cel outline; 2x f36-38 pale band uniform around both bits; p90 .635, bright 19%. Fixed = travelling specular on the key-side cutting edge only, faces with a true light-to-dark gradient and a dark shadow side.",
+  "secondary_notes": [
+    "Dusk in-band three-value 0/56, bright 0%; select ~20% brighter/paler than play.",
+    "Dusk wedge f20-21 still a straight-edged triangular card at 2x.",
+    "Contact frames swallow all blades under hit-flash sprites."
+  ]
+}

@@ -191,9 +191,10 @@ export async function preloadBasalt(vfx) {
   geos.slice(0, 3).forEach((g, variant) => rockField(vfx, 'column', { variant }).geometry(g.clone()));
   // Lower-cost pointed chipped rocks for the many T1/T4 fault spikes; full columns remain hero assets.
   const shard = geos[3].clone(), sp = shard.attributes.position;
+  // r17: broad-based shards (board: thin dark splinters with low presence); the chip's glowing crack runs up them.
   for (let i=0;i<sp.count;i++) {
-    const taper=Math.max(.12,1-sp.getY(i)*.95);
-    sp.setXYZ(i,sp.getX(i)*taper*.70,sp.getY(i)*1.9,sp.getZ(i)*taper*.70);
+    const y=sp.getY(i), taper=Math.max(.10,1-y*.92)*(1+.35*Math.max(0,1-y*2.2));
+    sp.setXYZ(i,sp.getX(i)*taper*.82,y*1.9,sp.getZ(i)*taper*.82);
   }
   shard.computeVertexNormals(); shard.computeBoundingBox(); shard.computeBoundingSphere();
   rockField(vfx, 'spike').geometry(shard);
@@ -202,8 +203,9 @@ export async function preloadBasalt(vfx) {
   const chip = geos[3].clone(); chip.translate(0, -.40, 0); rockField(vfx, 'chip').geometry(chip);
 }
 const CAPS = { spike: 96, column: 40, boulder: 40, chip: 320, fist: 2 };
-// r16: basalt base value raised a step so faces read under scene light (board r15: unlit crop collapsed to black).
-const TINT = { spike: '#67686b', column: '#6f6b66', boulder: '#6a6661', chip: '#726c64', fist: '#7f7b75' };
+// r17: one cool blue-black basalt for the whole family (board r16: tan columns next to blue-grey fist/debris, faces
+// close to the ground value). The baked per-face value steps carry the facet read; the magma is the brightest element.
+const TINT = { spike: '#5a5e66', column: '#5b5f67', boulder: '#5a5e66', chip: '#5e626a', fist: '#656973' };
 
 const fields = new WeakMap();
 
@@ -221,7 +223,7 @@ export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
   const tex = veinTexture();
   const protect = kind === 'column' || kind === 'spike';
   const mat = stoneMaterial(TINT[kind], glow, tex, protect, basalt);
-  if (kind === 'fist') mat.userData.stoneFill.value = .50; // r16: .72 flattened the planes into a pale blob
+  if (kind === 'fist') mat.userData.stoneFill.value = .44; // r16: .72 flattened the planes into a pale blob; r17 darker still
   const cap = CAPS[kind];
   const collapse = new THREE.InstancedBufferAttribute(new Float32Array(cap * 2), 2).setUsage(THREE.DynamicDrawUsage);
   const energy = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1).setUsage(THREE.DynamicDrawUsage);

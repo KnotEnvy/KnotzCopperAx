@@ -1,0 +1,33 @@
+{
+  "seat": "sol",
+  "item": "hero-weapons",
+  "round": 10,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7,
+    "lighting_render": 7,
+    "readability": 8,
+    "juice_feel": 8,
+    "fidelity_to_brief": 8,
+    "innovation": 7
+  },
+  "avg": 7.5,
+  "blind_tiles": {
+    "A": {
+      "score": 9
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 6
+    }
+  },
+  "blind_result": "Ours is C, below A (SoR4) and B (Smite 2).",
+  "largest_gap": "Copper Ax still reads as peach-painted panels with pale perimeter edging rather than worked polished copper: f32-38 upper bit broadly pastel, lower bit dark red; no localized reflection crossing the copper. Adjust face roughness/normal response and highlight distribution so a concentrated bright streak visibly travels across a darker copper face at native size, without bleaching the bit or outlining its perimeter.",
+  "secondary_notes": [
+    "Seraphine trails soft gold/violet falloff (credited).",
+    "Grudgebrand surface breakup + bright bevel/dark fuller convincing; clean recovery established.",
+    "Dusk select broader, milkier highlight than play."
+  ]
+}

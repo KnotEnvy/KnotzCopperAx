@@ -1357,7 +1357,8 @@
       "c2-r16b-seraphine": {
         "who": "Opus high — r7_heroes_seraphine.txt",
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16b-seraphine",
-        "status": "RUNNING"
+        "status": "DONE",
+        "result": "i14 critic: hair re-layer + strand atlas, circlet fit, mouth forward + Cupid's bow, neck 88 mm, quilted leggings, contrapposto select; 29832 tris; finished silently 16:25"
       },
       "c2-commit-r16f": {
         "commit": "b845575",
@@ -1407,7 +1408,8 @@
       "c2-r16c-earth": {
         "who": "Fable high — r10_earth.txt",
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16c-earth",
-        "status": "RUNNING"
+        "status": "DONE",
+        "result": "i17 critic: blue-black faceted basalt, fractured crowns, articulated fist + screen impact, broad L1; hold 6.93 ms"
       },
       "c2-commit-r16i": {
         "commit": "d20bcf4",
@@ -1474,20 +1476,35 @@
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16e-fire"
       },
       "c2-board-weapons-r10-opus": {
-        "status": "RUNNING",
+        "status": "DONE",
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-weapons-r10-opus"
       },
       "c2-board-weapons-r10-sol": {
-        "status": "RUNNING",
+        "status": "DONE",
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-weapons-r10-sol"
       },
       "c2-board-weapons-r10-muse": {
-        "status": "RUNNING",
+        "status": "DONE",
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-board-weapons-r10-muse"
       },
       "c2-commit-r16l": {
+        "status": "DONE",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-commit-r16l",
+        "result": "COMMITTED 13fbde9 (20 files) weapons r10 + fire r13 board"
+      },
+      "c2-pack-hero-seraphine-r14": {
         "status": "RUNNING",
-        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-commit-r16l"
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-pack-hero-seraphine-r14"
+      },
+      "c2-r16c-weapons": {
+        "who": "Opus 5.5 high (swap from Sonnet) — r11_heroes_weapons.txt",
+        "status": "RUNNING",
+        "port": 5190,
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16c-weapons"
+      },
+      "c2-pack-magic-vfx-r17": {
+        "status": "RUNNING",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-pack-magic-vfx-r17"
       }
     },
     "results": {
@@ -1612,7 +1629,8 @@
         }
       ],
       "enemies-ai-r15": "6.5 FAIL (astra 6.42 / sol 6.5 / muse 6.5) — Opus plateau, swap to Sol",
-      "shared-fire-library-r13": "7.0 FAIL (sol 7.17 / astra 7.0 / muse 6.67), up from 6.75 x3: still smooth tapered panels at game scale; flat pale value; camp fence -> r14_fire.txt (Opus continues)"
+      "shared-fire-library-r13": "7.0 FAIL (sol 7.17 / astra 7.0 / muse 6.67), up from 6.75 x3: still smooth tapered panels at game scale; flat pale value; camp fence -> r14_fire.txt (Opus continues)",
+      "hero-weapons-r10": "7.25 FAIL (sol 7.5 / opus 7.17 / muse 7.17), from 7.17: Copper Ax pale salmon + perimeter rim (sol, muse), Dusk trail hard card (opus) -> swap to Opus, r11_heroes_weapons.txt"
     },
     "next_briefs": {
       "shared-fire-library": "docs/notes/c2-briefs/r13_fire.txt (Opus continues — shading pass on procedural flames)",

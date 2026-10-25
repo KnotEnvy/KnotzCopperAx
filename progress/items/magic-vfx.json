@@ -3,12 +3,13 @@
   "title": "Magic spells + VFX",
   "wave": "B",
   "status": "critic",
-  "iter": 16,
+  "iter": 17,
   "score": 7.17,
   "verdict": "FAIL",
   "gap": "pale tan columns ~ground value read as bollards (need dark basalt + face value steps); manufactured obelisks (straight edges/slots); fist reads as boulder/mitten; weak L1; round pebbles",
-  "note": "r16: continuous hex prisms + lit stone + connected fist + faceted debris + boss flanks; canon 4/8/16/24, boss occ 0, frozen-pair hold 6.95 ms, 18 A/B rows 0 new programs",
+  "note": "r17: dark faceted basalt (per-face value steps, chamfers, cool pigment), fractured leaning/snapped/split prisms with pooled forks over the edge, articulated colossal fist + impact drop/dip/slabs, glowing broad L1 shards, faceted-only debris; canon 4/8/16/24, boss occ 0, frozen-pair hold 6.83→6.93 ms, 18 A/B rows 0 new programs (S5 combat/cast +~1 % flagged)",
   "shots": [
+    "progress/shots/magic-vfx/c2r17/stage1-1p/hold.png",
     "progress/shots/magic-vfx/c2r16/stage1-1p/hold.png",
     "progress/shots/magic-vfx/c2r15/stage1-1p/hold.png",
     "progress/shots/magic-vfx/c2r14/stage1-2p/hold.png",
@@ -170,5 +171,5 @@
     }
   ],
   "created": "2026-09-24T12:09:13.068Z",
-  "updated": "2026-10-25T15:30:17.346Z"
+  "updated": "2026-10-25T16:34:50.914Z"
 }
