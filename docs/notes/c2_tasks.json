@@ -943,6 +943,11 @@
         "who": "Haiku committer",
         "commit": "135bc0b",
         "status": "DONE"
+      },
+      "c2-commit-r15close": {
+        "who": "Haiku committer",
+        "commit": "37388ea",
+        "status": "DONE"
       }
     },
     "devservers": {
@@ -959,11 +964,11 @@
     },
     "close_checklist": [
       "stop dev servers 5191-5193 (DONE)",
-      "playtest gate (running)",
-      "AI board",
-      "commit AI + gate",
-      "publish main",
-      "RESUME.md"
+      "playtest gate (PASS)",
+      "AI board (DONE)",
+      "commit AI + gate (DONE)",
+      "publish main (DONE 2f4273a)",
+      "RESUME.md (DONE)"
     ],
     "notes": [
       "stage-2 shell rim covering the sea in captures is the existing heave design (same in r14 gate), not a regression",
@@ -1125,6 +1130,11 @@
       "note": "2P attempt 1: 4 harness softlocks at stage-5 903-916 s = the 900 s STAGE_CAP rule firing (playthrough.mjs line 162), not a stuck game; co-op stages slower (S4 794-864 s vs r14 761). Strict 1P game over at S5.",
       "perf": "max S5 combat 11.30 ms ≈1650 Ti, none over 12; boss phases 8.62-10.73 (busy-session 12.4-12.8 readings were machine load); 1 new program in S3 boss (vfxStoneMetalSurface3, Debris.js) -> r10_fire_hitfx",
       "summary": "progress/qa/c2-r15-gate/summary.md"
+    },
+    "published": {
+      "main": "2f4273a",
+      "from": "37388ea",
+      "prev": "bd8172e"
     }
   }
 }

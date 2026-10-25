@@ -2,7 +2,7 @@
 
 Round 15 is finished. All 12 builders landed (11 items; bosses had a gameplay and an asset builder), every item was judged by
 the 3-seat board (none passed; six improved, one held flat, four slipped) and committed in nine checkpoints (9b0ded4,
-abd8190, 77c24dc, 6ea55b5, 7087c17, 49585c0, 840cb4b, 396c699, 135bc0b). The Viper got the round's first PASS seat (Muse, 8.0 on
+abd8190, 77c24dc, 6ea55b5, 7087c17, 49585c0, 840cb4b, 396c699, 135bc0b) plus the close 37388ea, and published to GitHub `main` (2f4273a, game files only). The Viper got the round's first PASS seat (Muse, 8.0 on
 every axis). Playtest gate PASS: full 1P and 2P Chapter 1 complete, 0 page/console/game errors; perf all ≤ 12 ms. Owner changes
 this round: the Fable→Astra swap stayed; up to 4 dev servers (5191-5193 were shut down at round end); captures now WAIT while
 Blender uses the GPU (instead of raising TdrDelay). Argon was still out of quota at launch; Opus built AI/bosses. Nothing is running.
