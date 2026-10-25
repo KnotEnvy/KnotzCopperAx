@@ -1,0 +1,39 @@
+You are the builder of Seraphine on KnotzCopperAx (Claude Opus 5.5, high — you built iter 13 and fixed the face's root cause).
+Item: hero-seraphine, iter 14. Work it yourself step by step (no sub-agents).
+Read docs/notes/c2-briefs/r16_common.txt (round rules), docs/notes/hero-seraphine.md ("Wave C2 r6 (iter 13)", your section:
+per-region budgets, symmetric polygonize, sealed oral bag, seraphine_mesh_clean.py) and the r13 board verdicts
+progress/qa/board-c2/hero-seraphine-r13/seat-*.json + evidence (crops/head_views_2x.png — verified true yaw 0/35/90/180 —
+crops/mouth_chin_4x.png, crops/ingame_face_views.png, select/select_both_ready_2x.png, stage_idle/mp4_sheet.png,
+stage_attack/mp4_sheet.png, ingame/shot.png, blind/blind.png) first. Refs: docs/refs/c2/heroes/seraphine_head.png,
+seraphine_hair_circlet.png, seraphine_hair_back.png. Reference only.
+
+Board C2 r13 = 6.67 FAIL (Astra 6.83 / Sol 6.67 / Muse 6.67), up from 6.17; fidelity 8 from all three. Credited: "visible facial
+repair — rounded lip volume, a defined mouth line, readable profile lips, smoother chin/neck; the pasted-band look no longer
+dominates" (Astra); "the mouth now has lip volume and the chin projects in profile" (Sol); the braid and gold cuff convincing.
+Blind: 6 vs 9 (SMITE 2) and below/above the Golden Axe sprite. Fixes, in order:
+  1. HAIR LOCK JUNCTIONS (Sol's and Astra's largest gap): the scalp hair still breaks into stacked solid strips with black gaps
+     and sawtooth overlap edges — sawtooth terminations above the ear at yaw 90, dark horizontal gaps across the back at yaw 180,
+     a stiff detached side-lock in front of the ear (Muse). Rebuild the lock intersections with continuous coverage (fill the
+     dark trenches under the overlaps — an under-mass/root card or a hair-shell layer in the hair colour), taper lock ends into
+     deliberate strand groups (no triangular notches, no stair-stepped alpha cuts), re-seat the side lock. Keep the matte shading
+     and the braid. Acceptance: verified yaw 90 and 180 views show clean flowing lock boundaries with no exposed dark slots.
+  2. MOUTH FINISH (Muse's largest gap; Sol, Astra secondary): at 4x the upper lip is a dark bleeding smear with asymmetric corners,
+     the lower lip a swollen blob with no Cupid's bow or vermilion border, angular corner creases, an abrupt shelf under the
+     lower lip, a dented mentolabial fold; profile = a protruding mouth over a weak chin. Fixed = modelled upper/lower lip
+     volumes with a Cupid's bow, a crisp closed mouth line, symmetric soft commissures, muted rose confined to the vermilion
+     (no bleed), a smooth mentolabial transition and a chin that balances the mouth in profile. Soften the broad under-lip
+     shadow; a less rigid eye expression (lids/brow) if budget allows.
+  3. NECK / SHOULDERS (Muse): still a wide columnar neck with lumpy clavicles and a harsh throat shadow fusing jaw to chest at
+     yaw 0/35 — slimmer, more feminine neck, smooth trapezius slope, clavicles as soft forms.
+  4. LEGGINGS + POSE (all three, secondary): flat plain leggings and minimally articulated feet; dark legs merge with the ground at
+     the game camera; a stiff, broadly planted select pose — add leggings material detail/value separation (a lighter wrap, seams,
+     boot cuffs), and a contrapposto select pose (coordinate the select pose with the UI owner on _coord-C2.md; UI is frozen at
+     7.67, so only her own pose clip).
+  5. Small: circlet still lifts off the skull at the temples; a faint rim-light line on the nose at yaw 0.
+Keep: ≤ 30k tris, 0 inverted triangles, rig/anchors, the face topology you built (face budget, symmetry), hair shading + braid,
+S1 combat ≈ r13, 0 new programs. ONE release at the end via tools/blender-run.mjs (captures wait while your bake runs). Use
+KCA_PORT=5192. Evidence: verified true-yaw head views (0/35/90/180) at 2x, a 4x mouth/chin crop + a 4x hair-junction crop at yaw
+90 and 180, in-game face camera, stage-1 still + idle/attack clips (sheets from evenly spaced MP4 frames), select 2x crop,
+r13-vs-r14 panel, perf A/B. progress: --item hero-seraphine --status building --iter 14 → critic. Notes "## Wave C2 r7 (iter 14)".
+Do not commit. Kill every process you started. End your final message with the json block (don't end a turn while background
+jobs are pending without saying so).

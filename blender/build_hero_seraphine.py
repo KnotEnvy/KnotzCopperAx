@@ -75,6 +75,12 @@ HEAD_MM = 0.8             # base-mesh head grid resolution (mm) -- every build +
 VENV_PY = os.path.expanduser("~/kca-assets/venv/bin/python")   # numpy+scipy for seraphine_basemesh.py fit
 HAIR_CHAIN = 5
 FACE_DENSITY = 3.0
+NECK_FRONT = (-0.006, -0.006, 0.044, 0.040)   # r6: front neck volume (y base, y top, r base, r top)
+CLAVICLE = ((0.017, 1.463), (0.040, 1.466), (0.066, 1.474), (0.092, 1.486), (0.115, 1.497))   # r6 (x, z) right side
+SCM_R = 0.0085            # r6: lib sternocleidomastoid capsule radius 13.5 -> 8.5 mm (tubes on the upper chest)
+FACE_RELIEF = (1.0, 0.25, 1.0)   # r6: face_normal_relief scale for nose / lips / cheeks+jaw (r12 = 1, 1, 1)
+#   fast3: nose 0.5 printed a pale streak down the side of the nose -> back to 1.0; ears added (pale helix rim)
+MOUTH_HALF_W = 0.0215     # r6: measured half-width of the fitted mouth crease (seraphine_basemesh mouth_w 0.95)
 KILT_CHAIN = 3
 KILT_P = dict(top_z=0.985, hem_z=0.72, r_top=0.158, r_hem=0.2, squash=0.8)
 TAIL_Z = (0.50, 0.58)          # sash tail ends (left hip), kilt_L chain reaches the lower one
@@ -283,6 +289,25 @@ def sera_head(S, L):
     S.add(RoundCone(L["neck"] + V(0, 0.014, -0.03), V(0, 0.046, NECK_CUT + 0.035), 0.050, 0.035, squash=(1.05, 0.95)),
           0.028)
     S.add(Ellipsoid(L["neck"] + V(0, -0.030, -0.050), V(0.040, 0.022, 0.034)), 0.040)      # suprasternal fill (C2 r3: wider, softer)
+    # r6 (iter 13, board r12 "pinched sternum crease, deep pits, faceted neck"): the slim column leans back, so the
+    # throat sat ~70 mm behind the chest top. A front neck volume brings the throat forward (~-35 mm at the jaw,
+    # ~-50 mm at the base) and rolls it into the chest; the lib's Brann-sized sternocleidomastoid tubes are slimmed.
+    S.add(RoundCone(V(0, NECK_FRONT[0], 1.452), V(0, NECK_FRONT[1], 1.532), NECK_FRONT[2], NECK_FRONT[3],
+                    squash=(0.92, 1.0)), 0.030)
+    for op in S.ops:
+        pr = op.prim
+        if op.kind == "add" and isinstance(pr, RoundCone) and abs(pr.ra - 0.0135) < 1e-9 and abs(pr.rb - 0.0135) < 1e-9:
+            pr.ra = pr.rb = SCM_R
+        if op.kind == "add" and isinstance(pr, Sphere) and abs(pr.r - 0.0095) < 1e-9:     # lib larynx: female, subtle
+            pr.r = 0.0005
+    # clavicles: a soft S-curved ridge from the sternal notch to the shoulder, ~1.5 mm proud (reference: defined
+    # collarbones; board r12 "lumpy collarbones" came from the tube ends, not from bones)
+    for sx in (1, -1):
+        raw = np.array([V(sx * x, -0.3, z) for x, z in CLAVICLE])
+        P = anatomy.surface_hit(S, raw, V(0, 1, 0))
+        Nn = S.grad(P)
+        rr = np.array([0.0040, 0.0046, 0.0046, 0.0042, 0.0038])
+        S.add(Chain(list(P - Nn * (rr - 0.0016)[:, None]), list(rr)), 0.009)
     # ---- the fitted base-mesh head + neck, cut at the weld plane (inside the column), soft weld
     head = Inter(grid, HalfSpace(V(0, 0, NECK_CUT), V(0, 0, -1)), k=0.006)     # keep z > NECK_CUT
     S.add(Bounded(head, grid.lo, grid.hi), 0.016)                              # C2 r3: softer weld (throat crease)
@@ -335,15 +360,28 @@ def face_paint(S, L, H, hi):
     eyes = hi["eyes"]
     ec = eyes[0]
     s = H.s
-    mw = min(float(lm.get("mouth_half_w", 0.026)), 0.0265)
+    # r6 (iter 13): the paint is fitted to the SCULPTED mouth. The fitted crease ends at |x| ~ 21.5 mm (measured on
+    # head_fit: crease depth > 0.6 mm up to x = 20-22 mm); the old 26.5 mm paint ran ~5 mm past each corner = the
+    # board's "flat pale band pasted across the lower face" with flecks at its ends. Upper vermilion up to its
+    # border ridge (+6 mm, cupid's-bow peaks +7 mm at |x| = 5 mm, the fit's upper_h), lower down to -8.5 mm, both
+    # tapering into the corners.
+    mw = MOUTH_HALF_W
     def vermilion(X,Y,Z):
-        u = np.clip(np.abs(X) / mw, 0, 1)
-        corner = np.sqrt(np.clip(1-u*u,0,1))
-        top = (.0028 + .0028*np.exp(-((np.abs(X)-.006)/.005)**2)) * corner
-        bottom = -.0080 * corner
+        ax = np.abs(X)
+        u = np.clip(ax / mw, 0, 1)
+        corner = np.clip(1 - u * u, 0, 1) ** 0.6
+        top = (.0056 + .0011*np.exp(-((ax-.005)/.0032)**2) - .0005*np.exp(-(ax/.0018)**2)) * corner
+        bottom = -.0085 * corner ** 0.85
         z = Z - lip[2]
-        return np.maximum.reduce(np.broadcast_arrays(z-top, bottom-z, np.abs(X)-mw, Y-(lip[1]+.013)))
-    S.paint(Func(vermilion, lip-.06,lip+.06), "lips",soft=.0011)
+        return np.maximum.reduce(np.broadcast_arrays(z-top, bottom-z, ax-mw, Y-(lip[1]+.010)))
+    S.paint(Func(vermilion, lip-.06,lip+.06), "lips",soft=.0009)
+    # closed mouth line: a thin dark crease from corner to corner (skin-range dark, not black), slightly down-turned
+    # at the corners only by the sculpt; radii taper so the corners do not end in dots
+    xs = np.linspace(-mw * 0.97, mw * 0.97, 25)
+    raw = np.array([V(x, lip[1] - 0.03, lip[2]) for x in xs])
+    P = anatomy.surface_hit(S, raw, V(0, 1, 0))
+    rr = 0.00035 + 0.00035 * np.clip(1 - (xs / mw) ** 2, 0, 1)
+    S.paint(Chain(list(P), list(rr)), "mouthline", soft=0.0008)
     S.paint(Union(Sphere(V(0.046, ec[1] - 0.004, ec[2] - 0.030), 0.019), Sphere(V(-0.046, ec[1] - 0.004, ec[2] - 0.030), 0.019),
                   Sphere(lm["nose_tip"] + V(0, 0.004, 0), 0.009), Sphere(lm["ear_R"], 0.03), Sphere(lm["ear_L"], 0.03)),
             "blush", soft=0.025, value=0.18)
@@ -975,7 +1013,7 @@ def hair_attrs(ob, meta, uv=False):
 #   >  near-black-brown leather leggings / straps / boots ~10-14%.  Bronze/gold = bright warm metal accents.
 PAL = dict(
     skin=shaders.srgb(226, 152, 112), skin_warm=shaders.srgb(222, 112, 92), skin_cool=shaders.srgb(150, 110, 100),
-    lips=shaders.srgb(166, 66, 62), scar=shaders.srgb(230, 170, 150), skin_rough=0.58,
+    lips=shaders.srgb(150, 62, 60), scar=shaders.srgb(230, 170, 150), skin_rough=0.58,
     tattoo=shaders.srgb(178, 50, 34),
     iris=shaders.srgb(150, 94, 38), sclera=shaders.srgb(232, 226, 218),   # C2 r2: amber-brown iris (reference), not green
     hair=shaders.srgb(130, 40, 10), hair_tip=shaders.srgb(188, 86, 30), hair_hi=shaders.srgb(240, 160, 90),
@@ -1089,13 +1127,20 @@ def p_skin(c, pal):
     lash = c.paint("lash")
     if lash.any():
         rgb = shaders.mix(rgb, shaders.srgb(22, 12, 10), np.clip(lash * 1.2, 0, 0.95))
+    lips = c.paint("lips")
+    if lips.any():       # r6: satin, not glossy (the lib's -0.14 roughness lit the lips as a pale band); a clear
+        rough = rough + 0.10 * lips     # muted-rose vermilion (fast2: the lib's 0.75 mix read as bare skin in-game)
+        rgb = shaders.mix(rgb, pal["lips"], np.clip(0.55 * lips, 0, 0.55))
+    ml = c.paint("mouthline")
+    if ml.any():         # r6: closed mouth line, deep warm red-brown (stays in the skin/lip colour range)
+        rgb = shaders.mix(rgb, shaders.srgb(96, 40, 36), np.clip(ml * 0.75, 0, 0.75))
     return rgb, rough, metal, emit
 
 
 def p_scalp(c, pal):
     # The scalp cap is on the BODY ('hair'), not the lock mesh ('mane'). The old
     # under-mass treatment never reached it and its painted sheen read as bare skin.
-    rgb = np.tile(shaders.srgb(64, 23, 10), (c.n, 1))
+    rgb = np.tile(shaders.srgb(92, 32, 12), (c.n, 1))     # r6: 64,23,10 -> hair-in-shadow (gaps read as black slits)
     rgb *= (0.92 + 0.08 * c.noise(50.0, 2, 17))[:, None]
     return shaders.out(c.n, rgb, 1.0)
 
@@ -1520,9 +1565,42 @@ def build(args):
 
     def in_head(P):
         return np.all((P >= hb0) & (P <= hb1), axis=1)
-    h_lo = 0.0030 if not fast else 0.0045          # r5: 3.6 -> 3.0 mm (eye/lip edges on the game mesh)
-    body_lo = pipeline.lowpoly(S, "body_lo", h_lo, args.body_tris, regions=[(in_head, args.head_tris)],
+    h_lo = 0.0030          # r5: 3.6 -> 3.0 mm; r6 (iter 13): fast builds too, so fast previews show the real face
+    # r6 (iter 13): the old [(head, 9900)] region was followed by ONE whole-mesh decimate (759k -> 14.9k tris) that
+    # cut the head back to ~650 tris (the face ~260: wedge jaw, pasted mouth band, skewed chin). Every region now
+    # gets its own budget and the regions sum to the body target, so the closing decimate is a no-op.
+    # The polygonize box is mirror-symmetric in x (lattice symmetric about x = 0) so the symmetric decimate can pair
+    # the face's vertices.
+    eye_z = float(info["head"]["lm"]["eye_R"][2])
+    blo, bhi = S.bounds()
+    xh = math.ceil(max(abs(blo[0]), abs(bhi[0])) / h_lo) * h_lo
+    blo, bhi = V(-xh, blo[1], blo[2]), V(xh, bhi[1], bhi[2])
+
+    def in_face(P):                 # face, ears, jaw, nape: everything of the head below the hair mass
+        return in_head(P) & (P[:, 2] < eye_z + 0.060)
+
+    def in_scalp(P):                # under the groom (hair underlays cover it)
+        return in_head(P) & (P[:, 2] >= eye_z + 0.060)
+
+    def in_neck(P):                 # neck column, clavicles, upper chest (board r12: faceted neck/clavicle)
+        return ~in_head(P) & (np.abs(P[:, 0]) < 0.17) & (P[:, 2] > 1.36)
+
+    def in_rest(P):
+        return ~in_head(P) & ~in_neck(P)
+    rest = args.body_tris - args.head_tris - args.scalp_tris - args.neck_tris
+    body_lo = pipeline.lowpoly(S, "body_lo", h_lo, args.body_tris, blo, bhi,
+                               regions=[(in_rest, rest), (in_neck, args.neck_tris), (in_scalp, args.scalp_tris),
+                                        # faces straddling two regions stay dense after the per-region passes
+                                        # (fast1: 18.2k before the closing decimate cut the face 3000 -> 2260):
+                                        # one more pass over everything but the face, then the face last
+                                        (lambda P: ~in_face(P), rest + args.neck_tris + args.scalp_tris),
+                                        (in_face, args.head_tris)],
                                clean=lambda o: report.__setitem__("islands_dropped", drop_islands(o, h_lo)))
+    Pb = meshutil.get_verts(body_lo)
+    Cb = Pb[np.array([p.vertices[:] for p in body_lo.data.polygons])].mean(1)
+    report["region_tris"] = {k: int(fn(Cb).sum()) for k, fn in (("face", in_face), ("scalp", in_scalp),
+                                                                 ("neck", in_neck), ("rest", in_rest))}
+    pipeline.log(f"body_lo region tris: {report['region_tris']}")
     hands_lo = {}
     for s in ("L", "R"):
         w = L["wrist_" + s]
@@ -1696,6 +1774,27 @@ def build(args):
     # The sculpt's open lip crease needs a dark oral backstop. Keep it in the
     # existing body primitive and bind it rigidly to head; no extra draw or map.
     import subprocess
+    # r6: drop the symmetric decimate's mirror-plane fin triangles + the sealed ear-canal bubbles (index buffer only)
+    clean_out = out + ".clean.glb"
+    cleaned = json.loads(subprocess.check_output(
+        [VENV_PY, os.path.join(HERE, "seraphine_mesh_clean.py"), out, clean_out], text=True))
+    os.replace(clean_out, out)
+    report["mesh_clean"] = cleaned
+    if "totalTriangles" in cleaned:
+        report["tris_total"] = cleaned["totalTriangles"]
+    pipeline.log(f"mesh clean: {cleaned}")
+    if not args.mouth_finish:       # r6: the dense face has a closed, sculpted mouth; the r12 patch is opt-in
+        report["glb"] = out
+        report["glb_mb"] = os.path.getsize(out) / 1e6
+        report["seconds"] = time.time() - T0
+        pipeline.write_json(os.path.join(HERE, "out", "seraphine_report.json"), report)
+        pipeline.log(f"DONE {ASSET} in {report['seconds']:.0f}s -> {out} ({report['glb_mb']:.1f} MB, "
+                     f"{report['tris_total']} tris)")
+        if not args.no_weapon:
+            import build_weapon_dawn_dusk
+            importlib.reload(build_weapon_dawn_dusk)
+            build_weapon_dawn_dusk.build(args)
+        return
     mouth_out = out + ".mouth.glb"
     mouth = json.loads(subprocess.check_output(
         [VENV_PY, os.path.join(HERE, "seraphine_mouth_finish.py"), out, mouth_out, OUT_TEX], text=True))
@@ -1728,12 +1827,19 @@ def face_normal_relief(normal_map, body_lo, lm):
     def mask(c, r):
         d = np.linalg.norm((P - c) / np.array(r), axis=1)
         return 1 - shaders.smooth01(d, .65, 1.0)
-    strength = np.maximum(.82 * mask(nose, (.027, .025, .021)), .48 * mask(lip, (.034, .020, .018)))
+    # r6 (iter 13): the face is ~3000 tris now (was ~260), so the baked high/low difference is small; keep a light
+    # flattening only (the old .82/.48/.90 masks also erased the lip border and mouth crease)
+    # fast2: cheeks/jaw still need the full correction (the 35-degree cheek blotch returned at 0.35); the lips and
+    # nose keep most of their baked relief (lip border, mouth crease, alae)
+    kn, kl, kc = FACE_RELIEF
+    strength = np.maximum(.82 * kn * mask(nose, (.027, .025, .021)), .48 * kl * mask(lip, (.034, .020, .018)))
     chin = np.asarray(lm["chin"])
-    strength = np.maximum(strength, .90 * mask(chin + V(0,.005,.005), (.075,.085,.030)))
+    strength = np.maximum(strength, .90 * kc * mask(chin + V(0,.005,.005), (.075,.085,.030)))
     for key,sx in (("eye_R",1),("eye_L",-1)):
         cheek = np.asarray(lm[key]) + V(sx*.017,.010,-.037)
-        strength = np.maximum(strength, .90 * mask(cheek, (.035,.048,.041)))
+        strength = np.maximum(strength, .90 * kc * mask(cheek, (.035,.048,.041)))
+    for key in ("ear_R", "ear_L"):
+        strength = np.maximum(strength, .70 * mask(np.asarray(lm[key]), (.022, .026, .034)))
     uv = np.empty((len(me.loops), 2), np.float32)
     me.uv_layers.active.data.foreach_get("uv", uv.ravel())
     lv = np.empty(len(me.loops), np.int32)
@@ -1806,12 +1912,16 @@ def parse():
     ap.add_argument("--stage", default="all")
     ap.add_argument("--device", default="AUTO")
     ap.add_argument("--skin", default="sdf")
-    ap.add_argument("--body-tris", type=int, default=14900)     # r5: preserve face density; pay for the explicit groom/braid
-    ap.add_argument("--head-tris", type=int, default=9900)
-    ap.add_argument("--hand-tris", type=int, default=1150)
-    ap.add_argument("--kilt-tris", type=int, default=3000)
+    # r6 (iter 13): per-region budgets that really survive (face 260 -> ~3000 tris); paid by hands/kilt + body rest
+    ap.add_argument("--body-tris", type=int, default=15600)
+    ap.add_argument("--head-tris", type=int, default=3000)      # face + ears + jaw + nape (below the hair mass)
+    ap.add_argument("--scalp-tris", type=int, default=450)      # under the groom
+    ap.add_argument("--neck-tris", type=int, default=2100)      # neck, clavicles, upper chest
+    ap.add_argument("--hand-tris", type=int, default=1000)
+    ap.add_argument("--kilt-tris", type=int, default=2600)
     ap.add_argument("--hair-tris", type=int, default=700)      # bake support + tail; head support is dropped after baking
     ap.add_argument("--save-blend", action="store_true")
+    ap.add_argument("--mouth-finish", action="store_true")     # r6: r12's oral backstop/normal patch (off)
     ap.add_argument("--no-cards", action="store_true")     # C2 r3: skip the alpha hair cards (A/B)
     return ap.parse_args(argv)
 

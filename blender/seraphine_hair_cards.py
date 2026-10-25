@@ -124,10 +124,12 @@ def _strip(kind, rng, H=ATLAS_RES, W=STRIP_W, pal=None):
     # solid backing: opaque body of the lock, ragged lower edge + ragged lateral edges
     nz = _noise1(W, 2.5, rng)
     nz2 = _noise1(H, 6.0, rng)
-    b_edge = b_end + 0.10 * nz[None, :] + 0.03 * nz2[:, None]
-    backing = np.clip(1 - (v - b_edge) / b_fade, 0, 1) ** 1.2
+    # r6 (board r12 "sawtooth overlap boundaries / ragged shelves"): the lock body ends along a gentle line
+    # (±4 % instead of ±10 % of the length) and hands over to strands over a longer fade
+    b_edge = b_end + 0.04 * nz[None, :] + 0.015 * nz2[:, None]
+    backing = np.clip(1 - (v - b_edge) / (b_fade * 1.5), 0, 1) ** 1.2
     lat = np.minimum(cols, W - cols)
-    e = e_fade * (1 + 0.12 * nz2[:, None])      # torn lateral edges
+    e = e_fade * (1 + 0.05 * nz2[:, None])      # lateral edges (r6: less torn, 0.12 -> 0.05)
     backing = backing * np.clip(lat / np.maximum(e, 1.0), 0, 1) ** 0.8
     # r13: the root end dissolves into strands over the first ~6 % (ragged), so a card root on skin is not a cut edge
     root_in = np.clip((v - 0.004 - 0.02 * (0.5 + 0.5 * nz[None, :])) / 0.055, 0, 1) ** 0.7
@@ -137,21 +139,23 @@ def _strip(kind, rng, H=ATLAS_RES, W=STRIP_W, pal=None):
     # backing colour: darker, streaked (so even the solid body shows strand direction)
     st = 0.5 + 0.5 * np.sin(cols * 0.9 + 3.0 * nz[None, :] * 4.0 + v * 7.0)
     st2 = 0.5 + 0.5 * np.sin(cols * 2.3 + 1.3 + v * 3.0)
-    bcol = (dark * 0.55 + base * 0.45)[None, None, :] * (0.72 + 0.22 * st + 0.08 * st2)[..., None]
+    # r6 (iter 13, board r12 "lock texture reads as carved wood grain"): finer, lower-contrast backing streaks
+    bcol = (dark * 0.45 + base * 0.55)[None, None, :] * (0.82 + 0.10 * st + 0.06 * st2)[..., None]
     cov_n = np.clip(cov_acc, 0, 1)
     scol = col_acc / np.maximum(cov_acc, 1e-6)[..., None]
     alpha = np.maximum(backing, alpha_s)
     w_s = np.clip(cov_n, 0, 1)
     rgb = scol * w_s[..., None] + bcol * (1 - w_s)[..., None]
     # along-length shading: roots in shadow, a painted sheen band a third of the way down, tips a touch warmer
-    shade = 0.62 + 0.38 * np.clip(v / 0.22, 0, 1) ** 0.8
+    shade = 0.80 + 0.20 * np.clip(v / 0.22, 0, 1) ** 0.8      # r6: 0.62 -> 0.80 (lock roots laid over other locks
+                                                                # printed dark shelves / "black seams")
     band = np.exp(-((v - rng.uniform(.23,.67) - 0.05 * nz[None, :]) / .085) ** 2) * (0.35 + 0.65 * st)
     rgb = rgb * shade[..., None]
     rgb = rgb + (hi - rgb) * (0.055 * band)[..., None]
     rgb = rgb + (hi * 0.8 - rgb) * (0.025 * np.clip((v - 0.8) / 0.2, 0, 1))[..., None]
     # dilate colour under zero alpha (mip bleed): fall back to the backing colour
     rgb = np.where(alpha[..., None] > 0.02, rgb, bcol * shade[..., None])
-    height = height + 0.8 * backing * (0.5 + 0.5 * st)
+    height = height + 0.35 * backing * (0.5 + 0.5 * st)      # r6: 0.8 -> 0.35 (wood-grain grooves)
     return alpha, rgb, height, cov_n
 
 
@@ -198,13 +202,15 @@ def make_atlas(out_dir=TEX_DIR, res=ATLAS_RES, seed=3, pal=None, prefix="seraphi
     hs = (hs + np.roll(hs, 1, 0) + np.roll(hs, -1, 0) + np.roll(hs, 1, 1) + np.roll(hs, -1, 1)) / 5.0
     dhx = (np.roll(hs, -1, 1) - np.roll(hs, 1, 1)) * 0.5
     dhy = (np.roll(hs, -1, 0) - np.roll(hs, 1, 0)) * 0.5
-    k = 0.9
+    k = 0.6                                                     # r6: 0.9 -> 0.6 (finer, shallower strand relief)
     nx, ny, nz = -dhx * k, dhy * k, np.ones_like(hs)
     nl = np.sqrt(nx * nx + ny * ny + nz * nz)
     nrm = np.stack([nx / nl, ny / nl, nz / nl], -1) * 0.5 + 0.5
     v = (np.arange(res) / (res - 1.0))[:, None]
     edge = np.sin(np.pi * ((np.arange(res)[None, :] % W + .5) / W)) ** .25
-    occ = (0.76 + 0.24 * np.clip(v / 0.15, 0, 1)) * (0.66 + 0.34 * edge) * (0.90 + 0.10 * cov)
+    # r6: the per-card lateral occlusion (0.66 at every card edge) and root occlusion drew a dark line wherever two
+    # locks overlap (board r12: "deep black seams above the ear and across the back"); keep only a hint
+    occ = (0.88 + 0.12 * np.clip(v / 0.15, 0, 1)) * (0.86 + 0.14 * edge) * (0.92 + 0.08 * cov)
     rough = 0.93 + 0.035 * (1 - cov) + 0.03 * np.sin(np.arange(res)[None, :] * 0.37 + v * 9.0)
     metal = np.zeros_like(occ)
     rough = np.where(gold_patch, 0.47 + 0.04 * np.sin(np.arange(res)[None, :] * 0.61 + v * 23.0), rough)
@@ -558,17 +564,19 @@ def band_geom(dist_fn, med, s=1.0, groom=None):
     for p in ring:
         d = _norm(p - hc)
         up = _norm(np.array([0, 0, 1.0]) - d * d[2])
-        for z, lift in ((-0.0028, 0.0014), (0.0028, 0.0014), (0.0023, 0.0030), (-0.0023, 0.0030)):
+        # r6: inner edge 0.5 mm / outer face 1.9 mm over the fitted hair surface (was 1.4 / 3.0 over the outermost lock)
+        for z, lift in ((-0.0028, 0.0005), (0.0028, 0.0005), (0.0023, 0.0019), (-0.0023, 0.0019)):
             ray = _norm(p + up * z * s - hc)
             V.append(ray)
             lifts.append(lift * s)
             NN.append(_norm(ray + up * (0.35 if z > 0 else -0.35)))
-            UV.append(((u0 + u1) / 2, v0 + (v1-v0) * (0.25 if lift < 0.002 else 0.75)))
+            UV.append(((u0 + u1) / 2, v0 + (v1-v0) * (0.25 if lift < 0.0012 else 0.75)))
     for i in range(len(ring)):
         for j in range(4):
             Q.append((4*i+j, 4*i+(j+1)%4, 4*((i+1)%len(ring))+(j+1)%4, 4*((i+1)%len(ring))+j))
     rays = np.array(V)
     radii = scalp_ray(dist_fn, hc, rays)
+    hit_lists = [[] for _ in range(len(rays))]
     if groom:
         vertices,quads,_,_,_,tri = card_mesh(groom)
         triangles=np.concatenate([quads[:,[0,1,2]],quads[:,[0,2,3]],tri])
@@ -583,10 +591,26 @@ def band_geom(dist_fn, med, s=1.0, groom=None):
             v=(qv@ray)*inv
             t=np.einsum('ij,ij->i',E2,qv)*inv
             hit=(np.abs(det)>1e-10)&(u>=0)&(v>=0)&(u+v<=1)&(t>0)&(t<.3)
-            if hit.any():radii[j]=max(radii[j],float(t[hit].max()))
+            if hit.any():hit_lists[j]=list(t[hit])
+    # r6 (iter 13, board r12: "flat ring standing off the hair, past the skull outline at 90/180, wavy at the
+    # temples"): the outermost hit per ray follows stray lock tips. Use ONE radius per ring station (outer of its 4
+    # rays), clamp it to a running median of its neighbours (+0.6 mm) so single locks cannot push it out, then smooth
+    # it lightly; locks that stand proud of that envelope simply lie over the band (seated, not floating).
+    # r6 (fast2 audit: band 2-5 mm above the general hair, riding single proud locks): per ring station, the 80th
+    # percentile of the groom hits of its 4 rays (the hair surface the band presses into), never below the scalp
     shaped = radii.reshape(-1,4)
-    shaped = np.maximum.reduce([shaped, np.roll(shaped,1,axis=0), np.roll(shaped,-1,axis=0)])
-    radii = shaped.ravel()
+    st = shaped.max(1)
+    for i in range(len(st)):
+        hh = [h for j in range(4) for h in hit_lists[4*i+j]]
+        if hh:
+            st[i] = max(st[i], float(np.percentile(hh, 80)))   # fast3: 70 left the band broken by locks at 180
+    n_st = len(st)
+    win = np.stack([np.roll(st, k) for k in range(-6, 7)])
+    med = np.median(win, axis=0)
+    st = np.minimum(st, med + 0.0006 * s)
+    for _ in range(3):
+        st = 0.25 * np.roll(st, 1) + 0.5 * st + 0.25 * np.roll(st, -1)
+    radii = np.repeat(st, 4)
     V = hc + rays * (radii + np.array(lifts))[:, None]
     return dict(kind="medallion", verts=V, normal=np.array(NN), uv=np.array(UV),
                 quads=np.array(Q), tris=np.empty((0, 3), np.int64))

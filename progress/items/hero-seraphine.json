@@ -3,12 +3,13 @@
   "title": "Hero: Seraphine Vey (Blender)",
   "wave": "B",
   "status": "critic",
-  "iter": 12,
-  "score": 6.17,
+  "iter": 13,
+  "score": 6.67,
   "verdict": "FAIL",
-  "gap": "face: flat pasted lips with corner flecks, asymmetric/recessed jaw-chin; hair lock overlap sawtooth + black seams; circlet floats off skull; faceted clavicle/neck",
-  "note": "Matte locks, strand braid/gold cuffs, fitted circlet, face/pose refinement; 29818 tris; all capture/rig checks clean; fresh S1/S5 GPU AB max10.44ms, 0 new programs. Close-up lock/lip/neck limits and CPU53.3ms open.",
+  "gap": "hair lock junctions sawtooth + dark slots at yaw 90/180; mouth finish (no Cupids bow, corner creases, lip shelf); masculine neck; flat leggings/stiff pose",
+  "note": "Face rebuilt: real per-region budget (face 268 -> 2680 tris), mirror-symmetric head, sealed mouth bag, sculpted lips/chin, fitted lip paint; smooth neck + clavicles; circlet seated; hair atlas seams lighter; perf neutral (max 11.01 ms)",
   "shots": [
+    "progress/shots/hero-seraphine/c2/r6rel/crops/head_views_2x.png",
     "progress/shots/hero-seraphine/c2/r5rel/crops/r11_vs_r12.png",
     "progress/shots/hero-seraphine/c2/r4rel/heads/yaw35.png",
     "progress/shots/hero-seraphine/c2/r3rel/face_35/shot.png",
@@ -27,6 +28,7 @@
     "progress/shots/critic/hero-seraphine-r1/v_34/shot.png"
   ],
   "clips": [
+    "progress/shots/hero-seraphine/c2/r6rel/stage_attack/clip.mp4",
     "progress/shots/hero-seraphine/c2/r5rel/heads/clip.mp4",
     "progress/shots/hero-seraphine/c2/r4rel/turn/clip.mp4",
     "progress/shots/hero-seraphine/c2/r3rel/spin_face/clip.mp4",
@@ -115,8 +117,16 @@
       "verdict": "FAIL",
       "gap": "face: flat pasted lips with corner flecks, asymmetric/recessed jaw-chin; hair lock overlap sawtooth + black seams; circlet floats off skull; faceted clavicle/neck",
       "shot": "progress/shots/hero-seraphine/c2/r5rel/crops/r11_vs_r12.png"
+    },
+    {
+      "t": "2026-10-25T14:39:56.341Z",
+      "iter": 13,
+      "score": 6.67,
+      "verdict": "FAIL",
+      "gap": "hair lock junctions sawtooth + dark slots at yaw 90/180; mouth finish (no Cupids bow, corner creases, lip shelf); masculine neck; flat leggings/stiff pose",
+      "shot": "progress/shots/hero-seraphine/c2/r6rel/crops/head_views_2x.png"
     }
   ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-10-25T03:01:12.639Z"
+  "updated": "2026-10-25T14:39:56.341Z"
 }

@@ -1340,18 +1340,28 @@
         "status": "DONE"
       },
       "c2-board-seraphine-r13-astra": {
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-board-seraphine-r13-sol": {
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-board-seraphine-r13-muse": {
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-r16b-weapons": {
         "who": "Sonnet high — r10_heroes_weapons.txt",
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16b-weapons",
         "status": "RUNNING"
+      },
+      "c2-r16b-seraphine": {
+        "who": "Opus high — r7_heroes_seraphine.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16b-seraphine",
+        "status": "RUNNING"
+      },
+      "c2-commit-r16f": {
+        "commit": "b845575",
+        "status": "DONE",
+        "note": "Trails.js held back (Sonnet editing)"
       }
     },
     "results": {
@@ -1430,6 +1440,19 @@
             "opus": 6.83
           }
         }
+      ],
+      "hero-seraphine": [
+        {
+          "iter": 13,
+          "model": "Opus",
+          "median": 6.67,
+          "prev": 6.17,
+          "seats": {
+            "astra": 6.83,
+            "sol": 6.67,
+            "muse": 6.67
+          }
+        }
       ]
     },
     "next_briefs": {
@@ -1437,7 +1460,8 @@
       "magic-vfx": "docs/notes/c2-briefs/r9_earth.txt (Fable — swap from Astra)",
       "ui-flow": "REACHED 7.5 — frozen; backlog in docs/notes/c2-briefs/r8_ui_backlog.txt",
       "vfx-hitfx": "docs/notes/c2-briefs/r11_hitfx.txt (Opus continues)",
-      "hero-weapons": "docs/notes/c2-briefs/r10_heroes_weapons.txt (Sonnet continues)"
+      "hero-weapons": "docs/notes/c2-briefs/r10_heroes_weapons.txt (Sonnet continues)",
+      "hero-seraphine": "docs/notes/c2-briefs/r7_heroes_seraphine.txt (Opus continues)"
     },
     "notes": [
       "hands r16: select_hands_perf.mjs fixed — hands really cost 1.58 ms (old ≈0 invalid); select 9.68 vs 9.64 cap; UI builder asked to win back ≥0.05 ms",

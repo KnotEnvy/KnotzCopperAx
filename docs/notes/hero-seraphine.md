@@ -589,3 +589,62 @@ not a model defect, but consider a rim light in tools/viewer.html for future her
 - FINAL PERF (463identical frozen runtime/world files, only GLBdiff; 12rows×16clean samples; all0errors/0newprograms): ≈1650Ti candidate/base S1combat8.71/8.62,cast8.14/8.24,boss8.24/8.24; S5combat10.34/10.34,cast10.06/10.06,boss10.44/10.44ms. All6ratio95%CIs include1 (S1combat1.006[.995,1.008]; S5cast1.002[.998,1.011]); no significant GPU regression, max10.44<12ms. S1 world baseline is now8.62, not the older8.04historical value. Candidate CPUmax57.1raw/53.3norm exceeds50; baseline normmax363.8. No globalCPU/perfPASS claim. Fresh source/world snapshot and all926paired frozen-file hashes verified after run.
 - Final limitation/next board focus: broad crown/side lock overlap boundaries still read as cut shapes close up; neck/clavicle normals still facet; tiny lip-corner flecks remain despite conservative finish. A subsequent targeted lip topology rebuild and lock boundary refinement are preferable to more isolated normal splitting. French/free braid and gold tie now match strand colour/roughness without the r11 pale slits; golden disc keeps shaded metal response. No new reference request; used all3provided Seraphine refs.
 - All owned captures/perf/Blender exited; mandatory process audit saved r5rel/process_audit.txt and no Seraphine job remains. No server/display/git mutation; no subagents. Source/asset SHA manifest checked with0drift. Hand-off to critic12.
+
+## Wave C2 r6 (iter 13) — Claude Opus 5.5 (takes over from GPT-6 Astra / Fable)
+Board r12 6.17 FAIL; brief order: lower face → hair lock edges → circlet → neck/clavicle. Snapshot of the r12 sources + GLB
++ head grid in progress/tmp/c2r6/seraphine/before/. Scratch/evidence tools in progress/tmp/c2r6/seraphine/.
+- [checkpoint 1 — root cause of the face] The shipped r12 face was ~270 triangles (head box 648; audit_r12.png). The
+  builder decimated the head region to 9900 but then ran ONE whole-mesh decimate 759k -> 14.9k tris, which cut the
+  head again by ~15x. Every board complaint about the lower face (wedge jaw, skewed chin, "flat pale band" mouth,
+  corner flecks) follows from that plus an asymmetric polygonize lattice (mirror error 4 mm mean, 11 mm p95).
+  Fix in build_hero_seraphine.py: per-region budgets that survive (rest / neck+clavicles / scalp / non-face catch-all
+  / face LAST, closing decimate ~no-op), x-symmetric polygonize box. Face 268 -> 2899 tris, mirror error 0.002 mm.
+  Paid by hands 1150->1000, kilt 3000->2600, body rest ~11.9k->9.7k (body_lo 15600 total; GLB 29819 <= 30000).
+  Fast builds now also mesh at 3.0 mm (the face is what fast previews are for).
+- Head fit (seraphine_basemesh.py, numpy only): symmetric SDF lattice + field mirror average (sym), chin projection
+  (pog_fwd 5.8 mm: chin was 8.4 mm behind the lower lip, now ~4.8), fuller lower lip, upper vermilion border ridge,
+  mouth 5% narrower, jaw_in 4 -> 2.5 mm. mouth_seal: the CC0 head has a deep oral bag behind the lips; the r12
+  lip-closing sealed it with a ~1.6 mm membrane that the 3 mm game mesh re-opened (fast1: inward cavity triangles
+  3-14 mm behind the lip front = the corner flecks). The enclosed bag (360k cells) is now solid; fast2 audit: every
+  lip-line ray hits the front, no cavity triangles. The r12 mouth patch (seraphine_mouth_finish.py) is now opt-in
+  (--mouth-finish), not needed.
+- Lip paint fitted to the sculpt: the r12 vermilion was 53 mm wide vs a 43 mm crease (5 mm past each corner = the
+  pasted band); now MOUTH_HALF_W 21.5 mm, tapered corners, cupid's bow, + a thin "mouthline" channel; lips satin
+  (+0.10 roughness), muted rose. face_normal_relief scaled per feature (nose .5 / lips .25 / cheeks+jaw 1.0).
+- Neck (fix 4) via a numpy SDF probe (sdf_probe.py / sdf_slice.py, bpy stubbed, no Blender slot): the slim column
+  leans back, so the throat sat ~70 mm behind the chest top between two Brann-sized SCM tubes (13.5 mm) ending on
+  the upper chest = "pinched sternum crease / deep pits". Front neck volume (NECK_FRONT), SCM 8.5 mm, lib larynx
+  removed, soft clavicle ridges (CLAVICLE). Slices show a smooth chin->throat->chest profile.
+- Circlet (fix 3): band_geom fitted each ray to the OUTERMOST groom hit + 1.4/3.0 mm lift + rolling max; audit of
+  fast2 (band_audit.py) showed the band 2-5 mm above the hair. Now one radius per ring station = 70th percentile of
+  its groom hits, median clamp + smoothing, lift 0.5/1.9 mm.
+- Hair atlas (fix 2): root/edge occlusion and root albedo shade that drew dark lines wherever locks overlap are much
+  lighter; finer, lower-contrast backing streaks and shallower strand normals (wood grain); lock bodies end along a
+  gentler line with a longer strand fade (sawtooth shelves).
+- [checkpoint 2 — fast builds] fast1 (decimation + symmetry): face 2257 tris, mirror 0.002 mm, but cavity triangles at
+  the lip corners -> mouth_seal. fast2: clean closed mouth, chin; lips colourless, 35-degree cheek blotch back (relief
+  0.35 too low), band still 2-5 mm proud. fast3: neck fix, lip colour, per-feature relief, band refit: neck tubes/pit
+  gone, cheeks clean, band seated. fast4 tried buccal cheek hollows (2 mm) -> dark cheek blotches in-game; reverted
+  (cheek_hollow 0), kept jaw_in 3.2 mm. Nose relief back to 1.0 (0.5 printed a pale streak), ears added (0.7).
+- [checkpoint 3 — release] ONE release (no weapon rebuild): 286 s, peak 6.0 GB. Post-export seraphine_mesh_clean.py
+  (new, called by the builder; numpy, index buffer only) drops 5 mirror-plane "fin" triangles left by the symmetric
+  decimate (10 open edges -> 0) and two sealed ear-canal bubbles inside the head (200 tris). Final GLB
+  29616 tris / 4.01 MB, SHA256 49cf5afaff04c532795392a8fcb6ed45706e9b290a4d3a871d025dbfc72931c5, promoted to
+  public/assets/models/hero_seraphine.glb. validate-glb ALL PASS (42 joints, 6 textures, weights OK); hair winding 0
+  inward; body flipped_edges 0; stretch QA bad 0 in all 7 poses. Face 2680 tris (r12: 268), symmetric to 0.01 mm.
+- Evidence (progress/shots/hero-seraphine/c2/r6rel): heads/ (verified true yaw 0/35/90/180, 2x), crops/head_views_2x.png,
+  crops/r12_vs_r13.png, crops/mouth_chin_4x.png, crops/ingame_face_views.png, turn/ (61 frames, clipcheck spike 6 =
+  sword crossing the lens, as r12), ingame/shot.png, stage_idle/ (clip 0 flags), stage_attack/ (spike 11 = hit
+  impacts, same as r12 release), select/select_both_ready_2x.png. All captures RTX 5070, 0 page/console errors.
+- Known limits / next: hair lock ends still show ragged alpha-cut edges at 90/180 (lighter than r12, no black slits);
+  the band reads slightly proud at yaw 90 where side locks bulge; a faint rim-light line on the nose silhouette at yaw
+  0 (renderer rim, present in r12); leggings flat (fix 5 not attempted); select pose unchanged (UI coordination).
+- [checkpoint 4 — perf A/B, same session] perfbench --dist public/_bench/seraphine-r13-cand (hard-linked copy of the
+  frozen r12 bench target, ONLY seraphine.glb swapped) vs public/_bench/seraphine-r12-final-mouth; stages 1,5 x
+  combat/cast/boss, brann+seraphine, 16 GPU samples. cand/base ratio [95% CI]: S1 combat 0.992 [0.986,0.998], cast
+  0.993 [0.986,1.002], boss 0.993 [0.988,0.998]; S5 combat 1.004 [0.992,1.013], cast 1.002 [0.999,1.009], boss 0.997
+  [0.941,1.065]. ≈1650 Ti max 11.01 ms (S5 boss); S1 combat 8.62 (r12 base 8.71); draw calls identical; 0 new programs.
+  Report: progress/shots/hero-seraphine/c2/r6rel/perf. Asset-only change -> no renderer/shader/VFX edits.
+- Files: blender/build_hero_seraphine.py, blender/seraphine_basemesh.py, blender/seraphine_hair_cards.py,
+  blender/seraphine_mesh_clean.py (new), public/assets/models/hero_seraphine.glb (+ the builder's texture PNGs in
+  public/assets/textures). seraphine_mouth_finish.py unchanged (now opt-in). No shared lib/tool edits. Hand-off to critic.
