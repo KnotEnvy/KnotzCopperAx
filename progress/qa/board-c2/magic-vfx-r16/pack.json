@@ -1,0 +1,89 @@
+{
+  "item": "magic-vfx",
+  "round": 16,
+  "images": [
+    {
+      "path": "stage1-1p/hold.png",
+      "what": "Stage 1, Brann 1P (/?mode=stage&stage=1&p1=brann&bot=1&seed=1), L2 Stone Pillars cast at the hold moment (scenario peak sample 28, tick 304, 9 columns), game camera, 1600x900, HUD visible"
+    },
+    {
+      "path": "stage1-2p/hold.png",
+      "what": "Stage 1, Brann and Seraphine 2P, L2 Stone Pillars cast at the hold moment (tick 304, 8 columns), game camera, 1600x900, HUD visible"
+    },
+    {
+      "path": "boss/hold.png",
+      "what": "Stage 2 screen 3 boss fight (Brann and Seraphine 2P), L2 Stone Pillars cast at the hold moment (tick 718, 8 columns), game camera, 1600x900, HUD visible"
+    },
+    {
+      "path": "tiers/L1-L4_peak_2x2.png",
+      "what": "Stage 1 1P game-camera peak frames for L1 spikes, L2 pillars, L3 boulders and L4 fist casts, one frame each, 2x2 layout (800x450 tiles)"
+    },
+    {
+      "path": "fist/L4_impact.png",
+      "what": "Stage 1 1P L4 earth fist cast at the first impact frame, game camera with the impact inset card, 1600x900"
+    },
+    {
+      "path": "crops-2x-stage1-1p-hold.png",
+      "what": "2x nearest crops from stage1-1p/hold.png, left to right: column-top-crown, column-face-magma-cracks, base-debris-dust"
+    },
+    {
+      "path": "crops-2x-stage1-1p-unlit-face.png",
+      "what": "2x nearest crops from stage1-1p/silhouette-unlit.png (magma heat gain set to 0 for this render; hold sample at or after frame 24, first new best; the run's peak sample is 28), left to right: unlit-face, unlit-crown"
+    },
+    {
+      "path": "blind/blind.png",
+      "what": "Blind comparison triptych: three tiles labelled A, B, C, HUD cropped, game-camera earth cast frame and two modern-polish references"
+    }
+  ],
+  "clips": [
+    {
+      "path": "stage1-1p/clip.mp4",
+      "clipcheck": "freeze 0 · spike 8 · flash 0 · blank 0"
+    },
+    {
+      "path": "stage1-2p/clip.mp4",
+      "clipcheck": "freeze 0 · spike 10 · flash 0 · blank 0"
+    },
+    {
+      "path": "boss/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "fist/clip.mp4",
+      "clipcheck": "freeze 0 · spike 4 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "earth strike probe (stage 1 1P)",
+      "path": "stage1-1p/strike-probe.json",
+      "headline": "column contact/strike/launch check pass: true (2 columns)"
+    },
+    {
+      "name": "earth strike probe (stage 1 2P)",
+      "path": "stage1-2p/strike-probe.json",
+      "headline": "column contact/strike/launch check pass: true (3 columns)"
+    },
+    {
+      "name": "earth strike probe (boss, stage 2)",
+      "path": "boss/strike-probe.json",
+      "headline": "column contact/strike/launch check pass: true (10 breaches); boss magicOcc at peak 0"
+    },
+    {
+      "name": "tier validation (L1-L4, stage 1 1P)",
+      "path": "tiers/all-tiers.json",
+      "headline": "pass true for L1-L4; damage totals 4/8/16/24 per tier; 0 errors; 0 bad programs"
+    },
+    {
+      "name": "L4 fist impact and damage",
+      "path": "fist/fist.json",
+      "headline": "pass true; 24 damage per target; central distinct colours 9209 (readback pass); last top Y -0.98"
+    }
+  ],
+  "errors": [
+    "stage1-2p first run rejected: 7 striped frames from earth_0048 (GPU readback garbage, Windows GPU reset during capture); kept at stage1-2p-tdr-rejected1/, rerun once (clean, 0 striped/black, no errors) in stage1-2p/",
+    "No pageErrors or consoleErrors in any accepted run; all reports gpu = ANGLE D3D12 NVIDIA GeForce RTX 5070, OpenGL 4.6; gpuEvents empty",
+    "Clipcheck spikes in the 1P and 2P clips (0.50–0.76 s) fall on the eruption and launch frames of the cast itself, not on dropped frames"
+  ],
+  "key": "blind/key.json"
+}

@@ -51,7 +51,7 @@ export function stoneMaterial(color, glow, veins, protect, basalt = false) {
     emissive: new THREE.Color(glow), emissiveMap: basalt ? null : veins, emissiveIntensity: 0,
     transparent: false, depthWrite: true });
   const heatGain = mat.userData.stoneHeatGain = { value: 1 };
-  const stoneFill = mat.userData.stoneFill = { value: .24 };
+  const stoneFill = mat.userData.stoneFill = { value: .27 };
   mat.onBeforeCompile = (shader) => {
     // Low rock-coloured fill preserves shaded stone during the spell's cinematic world-darkening.
     if (!basalt) shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>',
@@ -96,8 +96,8 @@ export function stoneMaterial(color, glow, veins, protect, basalt = false) {
         float facet = .50 + .50 * max(0., dot(normalize(normal), normalize(vec3(-.4,.7,1.))));
         // A recessed basin carries a narrow ivory kernel, orange shoulders and dark red crust.
         // Heat is authored lower toward the crown; only base pockets reach the ivory range.
-        vec3 magma = mix(vec3(.10,.001,.0001), vec3(2.8,.16,.003), smoothstep(.08,.48,heat));
-        magma = mix(magma, vec3(9.,2.2,.12), smoothstep(.48,.84,heat));
+        vec3 magma = mix(vec3(.10,.001,.0001), vec3(3.4,.22,.004), smoothstep(.08,.44,heat));
+        magma = mix(magma, vec3(10.,2.6,.14), smoothstep(.44,.82,heat));
         magma = mix(magma, vec3(16.,9.,3.), smoothstep(.86,.99,heat));
         totalEmissiveRadiance = magma * heat * uStoneGain * mineral * facet;
         // Negative heat marks interior cross-sections. Cold cavity walls remain dark while intact;
@@ -107,22 +107,29 @@ export function stoneMaterial(color, glow, veins, protect, basalt = false) {
         vec3 broken = mix(vec3(.25,.009,.001),vec3(1.15,.18,.012),smoothstep(.10,.65,coal));
         // Fresh cap heat remains below the old full-face bloom wash.
         totalEmissiveRadiance += broken * coal * mineral * min(uStoneGain,1.);
-        totalEmissiveRadiance += vec3(.55,.12,.015) * pow(vStoneBounce,1.35) * vStoneEnergy * mineral * uStoneGain;
+        totalEmissiveRadiance += vec3(.70,.16,.02) * pow(vStoneBounce,1.35) * vStoneEnergy * mineral * uStoneGain;
         // Rock-coloured ambient fill keeps falling shaded facets readable against the ground.
         totalEmissiveRadiance += diffuseColor.rgb * (uStoneFill + .18*step(.0001,vStoneFall)*exp(-vStoneFall*2.));
+        // Cool dusk-sky response: lit top facets and a faint rim so the form reads without the magma.
+        vec3 skyUp = normalize((viewMatrix * vec4(0.,1.,0.,0.)).xyz);
+        float facing = max(0., dot(normalize(normal), skyUp));
+        float rim = pow(1. - max(0., dot(normalize(normal), normalize(vViewPosition))), 3.);
+        totalEmissiveRadiance += (vec3(.055,.070,.100) * facing + vec3(.022,.032,.055) * rim) * (1. - min(1., heat * 3.)) * mineral;
       `);
     }
     if (basalt) shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       // Basalt pigment retains its dark value under the stage-2 gold boss key.
-      reflectedLight.indirectDiffuse *= vec3(.33,.30,.27);
-      reflectedLight.directDiffuse = min(reflectedLight.directDiffuse, diffuseColor.rgb * .65);
+      // r16: the stone must sit in scene light (board: unlit faces collapsed to black). Keep the gold key from
+      // washing it out, but let key/fill shape the prism faces.
+      reflectedLight.indirectDiffuse *= vec3(.50,.47,.44);
+      reflectedLight.directDiffuse = min(reflectedLight.directDiffuse, diffuseColor.rgb * 1.15);
       // Rough basalt must not inherit a pale gold specular board from the boss/caster key.
       reflectedLight.directSpecular = min(reflectedLight.directSpecular, diffuseColor.rgb * vec3(.06,.055,.05));
       reflectedLight.indirectSpecular = min(reflectedLight.indirectSpecular, diffuseColor.rgb * vec3(.025,.023,.02));
     `);
 
   };
-  mat.customProgramCacheKey = () => `earth_stone_c2_r15_${protect ? 'protected' : 'solid'}_${basalt ? 'basalt' : 'rock'}`;
+  mat.customProgramCacheKey = () => `earth_stone_c2_r16_${protect ? 'protected' : 'solid'}_${basalt ? 'basalt' : 'rock'}`;
   return mat;
 }
 

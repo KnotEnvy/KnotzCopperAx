@@ -3,12 +3,13 @@
   "title": "Magic spells + VFX",
   "wave": "B",
   "status": "critic",
-  "iter": 15,
-  "score": 7,
+  "iter": 16,
+  "score": 7.17,
   "verdict": "FAIL",
-  "gap": "prisms still have even horizontal seams (stacked crates), rectangular sections; stone unreadable without magma; L4 fist box+capsules; cuboid debris; no boss presence",
-  "note": "Astra: clustered hex basalt, metric 2K grain, curled fist and perimeter ejecta; canon/boss pass, hold6.956ms, finalS5cast10.15ms equal, 0new programs; CPU gate open",
+  "gap": "pale tan columns ~ground value read as bollards (need dark basalt + face value steps); manufactured obelisks (straight edges/slots); fist reads as boulder/mitten; weak L1; round pebbles",
+  "note": "r16: continuous hex prisms + lit stone + connected fist + faceted debris + boss flanks; canon 4/8/16/24, boss occ 0, frozen-pair hold 6.95 ms, 18 A/B rows 0 new programs",
   "shots": [
+    "progress/shots/magic-vfx/c2r16/stage1-1p/hold.png",
     "progress/shots/magic-vfx/c2r15/stage1-1p/hold.png",
     "progress/shots/magic-vfx/c2r14/stage1-2p/hold.png",
     "progress/shots/magic-vfx/c2r14/preview8-tiers/L2_peak.png",
@@ -49,6 +50,7 @@
     "progress/shots/magic-vfx/hits1/sheet_a.png"
   ],
   "clips": [
+    "progress/shots/magic-vfx/c2r16/stage1-1p/clip.mp4",
     "progress/shots/magic-vfx/c2r15/fist-final/clip.mp4",
     "progress/shots/magic-vfx/c2r14/fist-final/clip.mp4",
     "progress/shots/magic-vfx/c2r13/fist-release/clip.mp4",
@@ -59,8 +61,7 @@
     "progress/shots/magic-vfx/c2r1b/cast-release/clip.mp4",
     "progress/shots/magic-vfx/c2r1/cast-release/clip.mp4",
     "progress/shots/magic-vfx/r7/cast-grain/clip.mp4",
-    "progress/shots/magic-vfx/r6/cast-final/clip.mp4",
-    "progress/shots/magic-vfx/r5/storm-final/clip.mp4"
+    "progress/shots/magic-vfx/r6/cast-final/clip.mp4"
   ],
   "history": [
     {
@@ -158,8 +159,16 @@
       "verdict": "FAIL",
       "gap": "prisms still have even horizontal seams (stacked crates), rectangular sections; stone unreadable without magma; L4 fist box+capsules; cuboid debris; no boss presence",
       "shot": "progress/shots/magic-vfx/c2r15/stage1-1p/hold.png"
+    },
+    {
+      "t": "2026-10-25T15:30:17.346Z",
+      "iter": 16,
+      "score": 7.17,
+      "verdict": "FAIL",
+      "gap": "pale tan columns ~ground value read as bollards (need dark basalt + face value steps); manufactured obelisks (straight edges/slots); fist reads as boulder/mitten; weak L1; round pebbles",
+      "shot": "progress/shots/magic-vfx/c2r16/stage1-1p/hold.png"
     }
   ],
   "created": "2026-09-24T12:09:13.068Z",
-  "updated": "2026-10-25T12:56:52.918Z"
+  "updated": "2026-10-25T15:30:17.346Z"
 }

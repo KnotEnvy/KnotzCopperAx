@@ -1,0 +1,39 @@
+You are the builder of Brann's EARTH magic on KnotzCopperAx (Claude Fable 5.1, high — you built iter 16). Item: magic-vfx, iter 17.
+Read docs/notes/c2-briefs/r16_common.txt (round rules), docs/notes/magic-vfx.md ("## Wave C2 r16", your section) and the r16 board
+verdicts progress/qa/board-c2/magic-vfx-r16/seat-*.json + evidence (stage1-1p/hold.png, stage1-2p/hold.png, boss/hold.png,
+crops-2x-stage1-1p-hold.png, crops-2x-stage1-1p-unlit-face.png, tiers/L1-L4_peak_2x2.png, fist/L4_impact.png,
+fist/clip-sheet-evenly-spaced.png, blind/blind.png) first. Refs: docs/refs/c2/vfx/earth_basalt_fracture_closeup.png,
+earth_stone_pillars.png. Reference only.
+
+Board C2 r16 = 7.17 FAIL (Sol 7.58 / Muse 7.2 / Opus 7.0), up from 7.0; readability 8 from all three. Credited by all three: the
+stacked-crate seams are gone (continuous shafts), the unlit stone reads as stone, the spell now frames the boss with zero
+occlusion, the fist is one connected mass. Blind: 6-7 vs 8-9. Fixes, in order:
+  1. DARK BASALT WITH READABLE FACETS (Opus's largest gap): every L2 column is the same pale pink-tan with a uniform fine speckle
+     ("sandstone or cork", "bollards"), close in value to the snowy ground, and adjacent hex faces get nearly the same light so
+     the shafts read as rounded cylinders — faceting only shows at 2x; the magma slits sit on a mid-value surface. You overshot
+     your r15 fix. Fixed = lit faces clearly DARKER than the ground (cool charcoal / blue-black basalt — the same material as
+     the fist, L1 spikes, L3 boulders and debris, which already are blue-grey: one spell family, one stone), adjacent faces
+     differing by a visible value step (≥ ~15 % luminance, a crisp bevel highlight on the key-side edges), so the hex
+     silhouette and crown facets read in the full 1600x900 frame; the magma then becomes the brightest element on the column.
+     Keep the unlit-face readability (rim/sky term) — just at a lower base value.
+  2. FRACTURED, NOT MANUFACTURED (Sol's largest gap; Opus, Muse): "repeated manufactured obelisks — long parallel edges, similarly
+     bevelled crowns, nearly straight luminous slots"; every column carries the same single vertical slit and the branch is
+     invisible at the game camera. Give the dominant columns visibly asymmetric broken profiles (leaning, snapped or
+     split crowns of varied heights, a tilted break plane, chipped edges), broader irregular fracture junctions where the magma
+     pools and forks (legible taper + branch at the game camera), and vary the channel motif per column. Acceptance: the
+     clusters read as fractured geological masses at the game camera BEFORE the orange identifies them.
+  3. L4 FIST (Muse's largest gap; Opus, Sol): "a falling boulder / lumpy mitten / stone glove": finger lobes merged with no
+     shadow gaps, a soft knuckle row, a rounded pill forearm, ~2.5 hero heights, no visible screen-wide quake. Fixed = a
+     silhouette that reads as a FIST at the game camera: a hard knuckle row, curled fingers separated by occluded gaps, a
+     thumb crossing over, a tapered wrist and a faceted fractured forearm (same dark basalt + magma cracks that light the mass),
+     noticeably more colossal, and an impact with a screen-wide response (camera shake/exposure dip you can see in the strip,
+     a ground crack + debris burst scaled to the fist).
+  4. TIER LADDER + DEBRIS (Muse): L1 Tremor Shards are thin dark splinters with low presence — widen their bases and add crack
+     glow so L1 → L4 steps up; base debris still includes smooth round pebbles — irregular faceted chunks only.
+Keep: L2 hold ≤ 7 ms ≈1650 Ti (r16 6.95 frozen pair; 7.16 live), S5 cast flat, 0 new programs, boss clearance (0 occlusion),
+contact counts 4/8/16/24. Blender: fast previews, ONE release at the end via tools/blender-run.mjs (captures wait while your
+bake runs). Use KCA_PORT=5191. Fire (Opus) and hit fx share src/vfx — coordinate on _coord-C2.md; `node --check` JS.
+Evidence: 1P + 2P holds, boss hold, 2x crown/face crops incl. an UNLIT face at the PEAK hold, a greyscale copy of the 1P hold
+(column value vs ground), collapse +100/+200/+300 ms, L1-L4 peak sheet, L4 fist clip + impact still, r15-vs-r16-vs-r17 panel,
+clips + clipcheck, perfbench A/B. progress: --item magic-vfx --status building --iter 17 → critic. Notes "## Wave C2 r17".
+Do not commit. Kill every process you started. End your final message with the json block.

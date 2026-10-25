@@ -97,8 +97,8 @@ function column(S, target, { h = 3.7, hold = .76, variant = 0, scenic = false, l
         });
       }
       // Ground-projected soft radiance persists through hold, independent of the small real light pool.
-      if (!scenic) S.vfx.shape.emit({ shape: 'glow', mode: 'plane', pos: [x, y + .045, z], size: [2.8, 2.2],
-        life: hold + .3, color: ['#ff9a28', '#b2440d'], alpha: [.65, .28], intensity: 1.9, p0: [2.3, .2] });
+      if (!scenic) S.vfx.shape.emit({ shape: 'glow', mode: 'plane', pos: [x, y + .045, z], size: [3.3, 2.5],
+        life: hold + .3, color: ['#ff9a28', '#b2440d'], alpha: [.75, .32], intensity: 2.4, p0: [2.3, .2] });
       embers(S.vfx, { x, y: y + .3, z }, { n: 9, dir: 0, speed: [-1, 1], up: [2, 5], color: ['#fff6cb', '#ff9a21'], intensity: 4 });
     },
     onCrumble: () => {
@@ -109,6 +109,8 @@ function column(S, target, { h = 3.7, hold = .76, variant = 0, scenic = false, l
       // Warm translucent billows reveal the glowing break faces; staggered lifetimes avoid a dark curtain.
       earthDust(S, rockX, y + .08, rockZ, scenic ? 3 : 8, scenic ? .9 : 1.25, true);
       if (!scenic) earthDust(S, rockX, y + h * .35, rockZ, 3, 1.1, true);
+      // Ember burst from the opened break faces (r16: collapse debris needs a dust/ember burst, not only chunks).
+      embers(S.vfx, { x: rockX, y: y + h * .4, z: rockZ }, { n: scenic ? 6 : 12, dir: 0, speed: [-2.5, 2.5], up: [1.5, 4.5], color: ['#fff0c0', '#ff7a1c'], intensity: 3.5 });
       rockField(S.vfx, 'chip', { glow: VEIN })._tick(0);
       S.g.bus.emit('magic:earthCrumble', { column: id, tick: S.g.tick, x, y, z, height: h });
     } });
@@ -117,7 +119,7 @@ function column(S, target, { h = 3.7, hold = .76, variant = 0, scenic = false, l
 
 function boulder(S, target, { delay = 0, size = 0.7, from = null, onLand } = {}) {
   const f = rockField(S.vfx, 'boulder', { glow: '#ffb040' }), r = S.r, vfx = S.vfx;
-  f.glow(2.2);
+  f.glow(2.8);
   const gy = S.gy(target.x, target.z);
   const secs = 0.42;
   const o = from || { x: target.x - S.F * r.range(1.5, 3.5), y: gy + 11, z: target.z - 0.6 };
@@ -127,6 +129,9 @@ function boulder(S, target, { delay = 0, size = 0.7, from = null, onLand } = {})
       crackDecal(vfx, target.x, gy, target.z, { radius: 1.2 + size * 0.5, glow: '#ff9030', glowIntensity: 1.8, life: 1.6 });
       groundRing(vfx, target.x, gy, target.z, { radius: 2 + size, color: [S.pal.hot, S.pal.tail], intensity: 0.8, life: 0.35 });
       dustRing(vfx, target.x, gy, target.z, { radius: 1.6 + size, alpha: 0.85, life: 1.1 });
+      // Ground contact: a warm pool under the hot rock (r16: boulders read as floating smooth lumps).
+      vfx.shape.emit({ shape: 'glow', mode: 'plane', pos: [target.x, gy + .045, target.z], size: [2.4 + size, 1.9 + size * .6],
+        life: .9, color: ['#ff9a28', '#b2440d'], alpha: [.6, .2], intensity: 1.6, p0: [2.3, .2] });
       debris(vfx, target.x, gy, target.z, { n: 12, speed: [2, 5], up: [3, 7], size: [0.07, 0.18] });
       coreGlow(vfx, { x: target.x, y: gy + 0.5, z: target.z + 0.3 }, { size: 1.6, color: '#ffd080', tail: '#ff7020', intensity: 1.6, life: 0.14, core: 0.2 });
       S.g.cameraRig && S.g.cameraRig.shake(0.22 + size * 0.1);
@@ -184,9 +189,13 @@ async function stonePillars(S) {
     }
   }
   if (bosses.length) {
+    // Boss presence (r16): tall scenic basalt flanks the boss on both sides and rises behind it. Everything stays
+    // behind the fighters in depth, and the opaque sightline guard still owns placement/retirement.
     const rg=S.g.cameraRig?.visibleRange();
-    const edge=rg ? Math.max(rg.xMin+1.4, Math.min(...bosses.map(b=>b.pos.x))-3.3) : h.pos.x-3;
-    S.g.after(12,()=>column(S,{pos:{x:edge,y:gy,z:h.pos.z-1.8},height:0},{h:2.6,hold:1.0,variant:2,scenic:true}));
+    const bMin=Math.min(...bosses.map(b=>b.pos.x)), bMax=Math.max(...bosses.map(b=>b.pos.x)), bz=bosses[0].pos.z;
+    const left=rg ? Math.max(rg.xMin+1.4, bMin-3.3) : h.pos.x-3, right=rg ? Math.min(rg.xMax-1.4, bMax+3.3) : bMax+3.3;
+    const flanks=[[left,2.6,2,12],[right,2.3,0,16],[(bMin+bMax)/2-S.F*1.1,3.2,1,20]];
+    flanks.forEach(([x,hh,variant,delay],i)=>S.g.after(delay,()=>column(S,{pos:{x,y:gy,z:(i===2?bz-2.6:h.pos.z-1.8)},height:0},{h:hh,hold:1.0,variant,scenic:true,lean:i===2?0:(i?-.08:.08)})));
   }
   foes.forEach((e, i) => {
     const t = Math.min(.3, Math.abs(e.pos.x - h.pos.x) / speed);
@@ -230,7 +239,7 @@ async function boulderRain(S) {
 
 async function mountainsWrath(S) {
   const g = S.g, h = S.hero, vfx = S.vfx;
-  await S.intro({ charge: 34, dark: .40, light: 1.2, dist: 20, height: 6.2, lookHeight: 2.7 });
+  await S.intro({ charge: 34, dark: .50, light: 1.2, dist: 20, height: 6.2, lookHeight: 2.7 });
   const foes = S.alive();
   const cx = foes.length ? foes.reduce((a, e) => a + e.pos.x, 0) / foes.length : h.pos.x + S.F * 4;
   const cz = 0, gy = S.gy(cx, cz);
@@ -242,7 +251,8 @@ async function mountainsWrath(S) {
   g.magic?.spellLight({ pos: { x: cx - .5, y: gy + .1, z: cz + .4 }, facing: 1 }, '#ffd0a0', 32);
   const SC = 2.6, y0 = gy + 9, yHit = gy + 0.05;
   const T_REVEAL = 0.72, T_SLAM = 0.13, tick0 = g.tick;
-  fist.add({ pos: { x: cx, y: y0, z: cz + 0.2 }, scale: [SC, SC * 0.85, SC], yaw: -0.30 * S.F, tilt: [0.03, 0.025 * S.F], rise: 0.001, hold: T_REVEAL + T_SLAM + 0.9, sink: 0.7, sinkDepth: SC * 3.4,
+  // r16: three-quarter view from the thumb side so the clenched hand (knuckle row, thumb across the fingers) reads.
+  fist.add({ pos: { x: cx, y: y0, z: cz + 0.2 }, scale: [SC, SC * 0.85, SC], yaw: -0.85 * S.F, tilt: [0.06, 0.03 * S.F], rise: 0.001, hold: T_REVEAL + T_SLAM + 0.9, sink: 0.7, sinkDepth: SC * 3.4,
     update: (it) => {
       // driven by the SIM clock (the impact is scheduled on sim ticks; the render clock lags under slow-mo, which
       // made the fist arrive AFTER its own impact in r1 → read as a tower rising out of the spikes)
@@ -260,13 +270,16 @@ async function mountainsWrath(S) {
   g.bus.emit('magic:earthFistImpact',{tick:g.tick,x:cx,y:gy,z:cz});
   const P = { x: cx, y: gy + 0.8, z: cz + 0.4 };
   g.slowmo(0.25, 0.35, { out: 0.35 });
-  S.g.renderer && S.g.renderer.post && S.g.renderer.post.pulse({ flash: 0.3, flashColor: '#ffe8a0', ca: 0.006, duration: 0.4 });
+  S.g.renderer && S.g.renderer.post && S.g.renderer.post.pulse({ flash: 0.5, flashColor: '#ffe8a0', ca: 0.008, duration: 0.45 });
+  // Ground-crack flash: one broad warm plane under the fist, gone in half a second (no new draw kinds).
+  vfx.shape.emit({ shape: 'glow', mode: 'plane', pos: [cx, gy + .05, cz], size: [9.5, 5.5], life: .55, color: ['#ffd27a', '#c0481a'], alpha: [.95, 0], intensity: 2.6, p0: [2.3, .2] });
+  embers(vfx, { x: cx, y: gy + .4, z: cz + .6 }, { n: 36, dir: 0, speed: [-5, 5], up: [3, 9], color: ['#fff6cb', '#ff8a21'], intensity: 4, gravity: 6 });
   g.cameraRig && g.cameraRig.shake(1.0);
   g.cameraRig && g.cameraRig.punch(0.12, 14);
   // Aftershock persists beyond the single impact tick (camera trauma otherwise decays too early in slow motion).
   for (const [ticks, strength] of [[5,.72],[11,.55],[18,.38]]) g.after(ticks,()=>g.cameraRig?.shake(strength));
   S.fx.pop({ x: P.x, y: gy + 0.4, z: P.z + 1.4 }, 1.1);
-  vfx.light({ x: cx, y: gy + 1.4, z: cz + 2.4 }, { color: '#ffc27a', intensity: 6, distance: 2.6, life: 1.3 });   // key-light the knuckles
+  vfx.light({ x: cx - 1.2, y: gy + 2.2, z: cz + 3.2 }, { color: '#ffc27a', intensity: 14, distance: 7.5, life: 1.4 });   // key-light the knuckles and thumb (r16: the fist sat in shadow at impact)
   fist.glow(1.25);
   vfx.shape.emit({ shape: 'flare', pos: [P.x, P.y, P.z + 0.5], size: [5.5, .65], life: 0.13, color: ['#fff0b0', S.pal.mid], intensity: 1.8, p0: [0.06, 0.12] });
   for (let k = 0; k < 3; k++) groundRing(vfx, cx, gy, cz, { radius: 5 + k * 3, color: [S.pal.hot, S.pal.tail], intensity: 1.1 - k * 0.25, life: 0.5 + k * 0.15, delay: k * 0.07 });
@@ -275,7 +288,7 @@ async function mountainsWrath(S) {
   earthDust(S,cx,gy+.05,cz+1.9,8,1.6,true);
   dustRing(vfx, cx, gy, cz, { radius: 6, alpha: 0.9, life: 1.6, n: 28, size: [0.6, 1.8], stretchX: 1.5 });
   stoneFragments(S, cx, gy + .3, cz, gy, 16, .42, false);
-  debris(vfx, cx, gy, cz, { n: 24, speed: [3, 9], up: [5, 11], size: [0.08, 0.26] });
+  debris(vfx, cx, gy, cz, { n: 36, speed: [3, 10], up: [5, 12], size: [0.08, 0.26] });
   // shockwave of spikes rippling outward
   for (let ring = 2; ring <= 4; ring++) {   // ring 1 skipped: nothing hides the fist itself
     const n = 3 + ring * 3;

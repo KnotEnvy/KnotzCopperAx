@@ -1371,7 +1371,7 @@
         "status": "DONE (stage-mode hit included)"
       },
       "c2-pack-magic-vfx-r16": {
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-pack-vfx-hitfx-r17": {
         "status": "RUNNING"
@@ -1388,6 +1388,24 @@
       "c2-r16d-fire": {
         "who": "Opus high — r13_fire.txt",
         "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16d-fire",
+        "status": "RUNNING"
+      },
+      "c2-commit-r16h": {
+        "commit": "f57da9a",
+        "status": "DONE"
+      },
+      "c2-board-earth-r16-opus": {
+        "status": "DONE"
+      },
+      "c2-board-earth-r16-sol": {
+        "status": "DONE"
+      },
+      "c2-board-earth-r16-muse": {
+        "status": "DONE"
+      },
+      "c2-r16c-earth": {
+        "who": "Fable high — r10_earth.txt",
+        "taskId": "node:delegated-task:command%3Amcp%3A6216d523-711e-40b1-b8e1-c8817ac775a7%3Adelegate-task%3Ac2-r16c-earth",
         "status": "RUNNING"
       }
     },
@@ -1435,6 +1453,16 @@
             "sol": 7.33,
             "opus": 7.08,
             "muse": 5.67
+          }
+        },
+        {
+          "iter": 16,
+          "model": "Fable",
+          "median": 7.17,
+          "seats": {
+            "sol": 7.58,
+            "muse": 7.2,
+            "opus": 7
           }
         }
       ],
@@ -1494,7 +1522,7 @@
     },
     "next_briefs": {
       "shared-fire-library": "docs/notes/c2-briefs/r13_fire.txt (Opus continues — shading pass on procedural flames)",
-      "magic-vfx": "docs/notes/c2-briefs/r9_earth.txt (Fable — swap from Astra)",
+      "magic-vfx": "docs/notes/c2-briefs/r10_earth.txt (Fable continues)",
       "ui-flow": "REACHED 7.5 — frozen; backlog in docs/notes/c2-briefs/r8_ui_backlog.txt",
       "vfx-hitfx": "docs/notes/c2-briefs/r11_hitfx.txt (Opus continues)",
       "hero-weapons": "docs/notes/c2-briefs/r10_heroes_weapons.txt (Sonnet continues)",

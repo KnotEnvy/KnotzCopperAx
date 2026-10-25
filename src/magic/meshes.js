@@ -202,7 +202,8 @@ export async function preloadBasalt(vfx) {
   const chip = geos[3].clone(); chip.translate(0, -.40, 0); rockField(vfx, 'chip').geometry(chip);
 }
 const CAPS = { spike: 96, column: 40, boulder: 40, chip: 320, fist: 2 };
-const TINT = { spike: '#737477', column: '#7c7974', boulder: '#7a7772', chip: '#827b70', fist: '#898780' };
+// r16: basalt base value raised a step so faces read under scene light (board r15: unlit crop collapsed to black).
+const TINT = { spike: '#67686b', column: '#6f6b66', boulder: '#6a6661', chip: '#726c64', fist: '#7f7b75' };
 
 const fields = new WeakMap();
 
@@ -220,7 +221,7 @@ export function rockField(vfx, kind, { glow = '#ffad42', variant = 0 } = {}) {
   const tex = veinTexture();
   const protect = kind === 'column' || kind === 'spike';
   const mat = stoneMaterial(TINT[kind], glow, tex, protect, basalt);
-  if (kind === 'fist') mat.userData.stoneFill.value = .72;
+  if (kind === 'fist') mat.userData.stoneFill.value = .50; // r16: .72 flattened the planes into a pale blob
   const cap = CAPS[kind];
   const collapse = new THREE.InstancedBufferAttribute(new Float32Array(cap * 2), 2).setUsage(THREE.DynamicDrawUsage);
   const energy = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1).setUsage(THREE.DynamicDrawUsage);
