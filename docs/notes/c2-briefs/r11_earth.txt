@@ -1,0 +1,44 @@
+You are the builder of Brann's EARTH magic on KnotzCopperAx (Claude Opus 5.5, high — NEW to this item; owner direction: swap the
+model when an item stops improving. Previous builders: GPT-6.1 Sol r1-r14 (best 7.33), GPT-6 Astra r15 (7.0), Claude Fable r16-r17
+(7.17 → 7.08)). Item: magic-vfx, iter 18. Work it yourself step by step (no sub-agents).
+Read docs/notes/c2-briefs/r16_common.txt (round rules), docs/notes/magic-vfx.md ("## Wave C2 r16" and "## Wave C2 r17": the basalt
+set baked by blender/build_vfx_earth_basalt.py, the runtime in src/magic/_earthStone.js, meshes.js, spells/brann.js, scenarios
+tools/scenarios/earth_magic.mjs / earth_tiers.mjs / earth_fist.mjs, the perf pair method, boss clearance rules) and the r17 board
+verdicts progress/qa/board-c2/magic-vfx-r17/seat-*.json + evidence (stage1-1p/hold.png, stage1-1p/hold-greyscale.png,
+stage1-2p/hold.png, boss/hold.png, crops-2x-stage1-1p-hold-and-unlit-peak.png, tiers/L1-L4_peak_2x2.png, fist/L4_impact.png,
+fist/clip-sheet-evenly-spaced.png, blind/blind.png) first. Refs: docs/refs/c2/vfx/earth_basalt_fracture_closeup.png,
+earth_stone_pillars.png. Reference only.
+
+Board C2 r17 = 7.08 FAIL (Sol 7.33 / Opus 7.17 / Muse 6.83). Credited: dark blue stone separates from the ground in greyscale,
+unlit faces keep definition, angular debris, L1 broad-based shards with presence, L3 basalt boulders with veins, staggered
+eruption / launch / collapse, boss silhouettes preserved. Blind: 5.5-7 vs 8-9. ORCHESTRATOR LOOK (tiers/L1-L4_peak_2x2.png):
+L1 shards and L3 boulders ARE the cool slate-blue stone with branching glowing cracks — they look right. L2 columns (the
+showcase) are a DIFFERENT material at the game camera: maroon-brown faces with long straight vertical orange slits = charred
+wooden posts. L4 is a big lumpy block with a zigzag glow glyph on it — not a hand. Fixes, in order:
+  1. L2 COLUMNS = THE SAME STONE AS L1/L3 (Opus, Muse): face pixels on the lit hold read (56,17,19), (73,28,25), (41,15,31) —
+     blue ≤ red on every face, while the unlit crops are slate blue. Find what warms them (own magma spill/emissive bleeding over
+     the whole face? vertex-colour multiply? the stage-1 warm grade/fog, or a different material/shader path than L1/L3's?) by
+     isolating terms; fix so non-slit lit faces keep blue ≥ red (cool grey-blue against the warm ground) — sample the same pixels
+     as acceptance. Ideally L2 shares L1/L3's material path.
+  2. CRACKS, NOT SLITS (all three): every column carries long straight luminous slots parallel to its edges; long uninterrupted
+     parallel edges and similarly sliced crowns read as manufactured. Use the L1/L3 crack language: jagged forking crack networks
+     with ≥ 1 horizontal or diagonal joint per shaft, larger asymmetric spalls/chunks missing that visibly interrupt the
+     silhouette, crowns of clearly different heights and break angles. Acceptance: a 1-second "stone or wood?" read at the game
+     camera says stone before the orange identifies it.
+  3. L4 FIST (Muse's and Sol's largest gap): "two stacked rounded boulders with a zigzag crack decal", "a heap of faceted low-poly
+     lumps", thumb merged, no wrist. It must read as a CLENCHED HAND at the 800x450 tile, even without emission: four stepped
+     knuckles in a row with dark gaps between curled finger planes, an opposing thumb wrapped across the front, a clearly narrower
+     wrist into a forearm, oriented so the knuckles face the camera/down-lane (consider a 3/4 view toward the camera). Drop the
+     zigzag glyph; light it with cracks along the knuckle/finger gaps. Impact payoff visible in the still: a ground crack + slabs
+     scaled to the fist. A stone titan fist from a low 3/4 angle is the target read (Fable asked for this ref — use your judgement).
+  4. Boss (Opus): columns small and hidden behind the melee pile — keep zero occlusion of fighters but give the boss cast at least
+     one prominent column cluster in clear view.
+Keep: L1/L3 look, contact counts 4/8/16/24, boss occlusion 0, L2 hold ≤ 7 ms ≈1650 Ti (r17 6.93 frozen pair), S5 cast/combat not
+above r17, 0 new programs. Blender: fast previews, ONE release at the end via tools/blender-run.mjs (max 3 Blenders machine-wide;
+captures wait while your bake runs). Use KCA_PORT=5191 (the fire builder (also Opus) shares :5191 and src/vfx — coordinate on
+_coord-C2.md; you own src/magic and the earth bake). `node --check` JS. Evidence: 1P + 2P holds, boss hold, greyscale 1P hold,
+a face-pixel colour table (same face points r17 vs r18), 2x crown/face crops incl. an unlit face at the peak, L1-L4 peak sheet,
+fist impact still + an unlit fist silhouette + clip sheet from evenly spaced MP4 frames, collapse +100/+200/+300 ms,
+r17-vs-r18 panel, clips + clipcheck, perfbench A/B. progress: --item magic-vfx --status building --iter 18 → critic. Notes
+"## Wave C2 r18". Do not commit. Kill every process you started. End your final message with the json block (don't end a turn while
+background jobs are pending without saying so).

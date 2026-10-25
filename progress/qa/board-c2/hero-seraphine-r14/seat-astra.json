@@ -1,0 +1,33 @@
+{
+  "seat": "astra",
+  "item": "hero-seraphine",
+  "round": 14,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6,
+    "lighting_render": 7,
+    "readability": 7,
+    "juice_feel": 6,
+    "fidelity_to_brief": 8,
+    "innovation": 6
+  },
+  "avg": 6.67,
+  "blind_tiles": {
+    "A": {
+      "score": 7
+    },
+    "B": {
+      "score": 6
+    },
+    "C": {
+      "score": 9
+    }
+  },
+  "blind_result": "Ours is B: below Golden Axe A and modern C.",
+  "largest_gap": "Scalp hair still stacked horizontal shells rather than hair gathered into a braid: yaw 90 broad dark seam with rectangular notches above the ear; yaw 180 blunt overlapping bands terminating against the plait; visible at 2x too. Rebuild scalp-to-braid flow with curved converging strand groups and continuous overlaps; verify yaw 35/90/180 no rectangular card ends or shelf-like seams, hair visibly feeds into the braid.",
+  "secondary_notes": [
+    "Cupid's bow and mouth line discernible, but the lower lip casts a hard angular shadow onto an isolated rounded chin pad; pale chin patch in-game.",
+    "Select: some hip asymmetry and leather texture, but upright torso, little leg loading, neutral expression - strengthen supporting leg, relaxed knee, opposing shoulder tilt.",
+    "Brown thighs lose separation against the stage at gameplay distance - clearer lower-body value pattern."
+  ]
+}

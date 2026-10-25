@@ -1,0 +1,33 @@
+{
+  "seat": "sol",
+  "item": "hero-seraphine",
+  "round": 14,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6,
+    "lighting_render": 7,
+    "readability": 8,
+    "juice_feel": 6,
+    "fidelity_to_brief": 8,
+    "innovation": 5
+  },
+  "avg": 6.67,
+  "blind_tiles": {
+    "A": {
+      "score": 7
+    },
+    "B": {
+      "score": 6
+    },
+    "C": {
+      "score": 9
+    }
+  },
+  "blind_result": "ours is B, below Golden Axe A and modern C.",
+  "largest_gap": "Scalp hair still stacked horizontal shells rather than locks flowing into the braid: stepped rectangular seams above the ear (yaw 90), broad transverse bands terminating against the plait (yaw 180). Rebuild with continuous swept lock groups and tapered overlaps; verify yaw 35/90/180 no block-shaped seam interrupts the strand flow.",
+  "secondary_notes": [
+    "Lower lip casts a heavy shelf-like shadow onto a separately rounded chin pad - blend lip-to-chin, verify in showcase and stage light.",
+    "Select: upright torso, squared shoulders, broadly separated feet - restrained, mannequin-like.",
+    "Gameplay readability and teal/crimson separation confirmed."
+  ]
+}

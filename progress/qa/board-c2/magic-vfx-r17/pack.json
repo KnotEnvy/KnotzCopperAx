@@ -1,0 +1,94 @@
+{
+  "item": "magic-vfx",
+  "round": 17,
+  "images": [
+    {
+      "path": "stage1-1p/hold.png",
+      "what": "Stage 1, Brann 1P (/?mode=stage&stage=1&p1=brann&bot=1&seed=1), L2 Stone Pillars cast at the full-eruption hold (scenario peak sample 28, tick 304, 9 of 9 columns fully opaque), game camera, 1600x900, HUD visible. Earth-magic pillars, not stage props."
+    },
+    {
+      "path": "stage1-2p/hold.png",
+      "what": "Stage 1, Brann and Seraphine 2P (/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&seed=1), L2 Stone Pillars cast at the full-eruption hold (tick 304, 8 of 8 columns fully opaque), game camera, 1600x900, HUD visible. Earth-magic pillars, not stage props."
+    },
+    {
+      "path": "boss/hold.png",
+      "what": "Stage 2 screen 3 boss fight (Brann and Seraphine 2P, EARTH_BOSS scenario), L2 Stone Pillars cast at the full-eruption hold (tick 725, 6 columns, magic occluder count 0 at peak), game camera, 1600x900, HUD visible. Earth-magic pillars, not stage props."
+    },
+    {
+      "path": "stage1-1p/hold-greyscale.png",
+      "what": "Greyscale copy (sharp greyscale, no other change) of stage1-1p/hold.png, the same stage 1 1P full-eruption hold."
+    },
+    {
+      "path": "crops-2x-stage1-1p-hold-and-unlit-peak.png",
+      "what": "2x nearest crops. Top row, from stage1-1p/hold.png (game camera): column-top-crown, column-face-magma-cracks, base-debris-dust. Bottom row, from stage1-1p-detail/silhouette-unlit.png taken during the peak hold (debug render with the magma heat gain set to 0; first sample from frame 22 on at or above 90 % of the running best, run peak sample 28): unlit-face, unlit-crown (the crown tile also catches a knocked-back fighter's legs)."
+    },
+    {
+      "path": "tiers/L1-L4_peak_2x2.png",
+      "what": "Stage 1 1P game-camera peak frames from the earth_tiers sweep, one frame each for L1 Tremor Shards, L2 Stone Pillars, L3 boulders and L4 fist, 2x2 layout (800x450 tiles)."
+    },
+    {
+      "path": "fist/L4_impact.png",
+      "what": "Stage 1 1P L4 earth fist cast at the first impact frame (earth_fist scenario), game camera with the impact inset card, 1600x900."
+    },
+    {
+      "path": "blind/blind.png",
+      "what": "Blind comparison: three HUD-cropped tiles with neutral letters in random order. One game-camera earth-cast tile and two modern-polish references (Absolum magic beam; SMITE 2 lightning magic). Tiles scaled to equal height."
+    }
+  ],
+  "clips": [
+    {
+      "path": "stage1-1p/clip.mp4",
+      "clipcheck": "freeze 0 · spike 9 · flash 0 · blank 0"
+    },
+    {
+      "path": "stage1-2p/clip.mp4",
+      "clipcheck": "freeze 0 · spike 10 · flash 0 · blank 0"
+    },
+    {
+      "path": "boss/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "fist/clip.mp4",
+      "clipcheck": "freeze 0 · spike 5 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "earth strike probe (stage 1 1P)",
+      "path": "stage1-1p/earth.json",
+      "headline": "column contact/strike/launch pass true; peak 9 of 9 columns fully opaque"
+    },
+    {
+      "name": "earth strike probe (stage 1 2P)",
+      "path": "stage1-2p/earth.json",
+      "headline": "column contact/strike/launch pass true; peak 8 of 8 columns fully opaque"
+    },
+    {
+      "name": "earth strike probe (boss, stage 2)",
+      "path": "boss/earth.json",
+      "headline": "column contact/strike/launch pass true; peak 6 of 6 columns fully opaque; magic occluder count 0 at peak"
+    },
+    {
+      "name": "tier validation (L1-L4, stage 1 1P)",
+      "path": "tiers/all-tiers.json",
+      "headline": "pass true for L1-L4; damage totals 4/8/16/24 per tier; 0 errors; 0 bad programs"
+    },
+    {
+      "name": "L4 fist impact and damage",
+      "path": "fist/fist.json",
+      "headline": "pass true; 24 damage per target; central distinct colours 9187 (readback pass)"
+    }
+  ],
+  "errors": [
+    "stage1-1p-detail first run rejected: 23 striped and 9 black frames from earth_0037 on (GPU readback garbage, GPU reset during capture; pageErrors recorded). Kept at stage1-1p-detail-tdr-rejected1/ (its stills and JSON remain; its per-frame dumps were deleted with the others). Rerun once: clean, 0 striped/black, no errors, gpu RTX 5070. The accepted run is stage1-1p-detail/; its silhouette-unlit, silhouette-lit, channel-bloom on/off and crumble-plus-100/200/300ms files are the debug shots (they are not used as gameplay evidence beyond the crops and collapse triptych).",
+    "No pageErrors or consoleErrors in any accepted run; every report.json gpu = ANGLE D3D12 NVIDIA GeForce RTX 5070; gpuEvents empty; readback 0 striped / 0 black in each accepted run.",
+    "Clips are encoded at 1280x720 by the capture tool; the stills are 1600x900.",
+    "Clipcheck spikes in the 1P and 2P clips (0.63-0.76 s, frames 19-23) fall on the eruption and launch beats of the cast, not on dropped frames; the boss clip has none; the fist spikes (2.31-2.38 s and 3.89-3.93 s) were flagged by clipcheck and not reviewed frame by frame in this pass.",
+    "Per-frame PNG dumps (earth_NNNN / fist_NNNN / frame_NNNN) were deleted from the pack directories after the uniqueness check (they duplicated the MP4 frames); the clips, stills, sheets and JSON remain.",
+    "Blind tile: the 'ours' tile is a HUD-cropped (y >= 215 of 1600x900) game-camera frame from a separate capture kept outside the pack (progress/tmp), not any frame in this pack. Checked: against all 54 full-frame 1600x900 PNGs in the pack (closest mean absolute difference 40.8 of 255 over the cropped region) and against every decoded frame of the four clips (closest 40.0 of 255, scaled to the 1280x720 clip). Neither check found a match. The clip sheets and tier sheet are not 1600x900 and were checked by eye only. key.json was written by blindpair and not opened.",
+    "Boss hold shows 6 columns (r16 had 8): bot variance on this run, not a regression signal by itself. Brann's columns keep 0 magic occluders at the boss peak."
+  ],
+  "key": "blind/key.json",
+  "notes": "Round 17 fresh captures, all on :5190, all RTX 5070. Scenario captures used builder scenarios tools/scenarios/earth_magic.mjs (1P, 2P, boss with EARTH_BOSS=1 and EARTH_CLIP=1), earth_tiers.mjs (L1-L4 peaks) and earth_fist.mjs (L4 clip with impact). The 1P and 2P holds were the scenario's peak sample 28 (tick 304). The boss hold was peak sample 19 (tick 725). The EARTH_GUARD test stone was not used. Motion clips: 60 frames at 33 ms from cast start after a 330 ms pre-roll; fist 150 frames at 33 ms. Clip sheets (stage1-1p, stage1-2p, boss, fist; clip-sheet-evenly-spaced.png in each dir) use evenly spaced MP4 frames (every 5th / every 12th), and the collapse triptych is stage1-1p-detail/collapse-plus-100-200-300ms.png (frames at the 100/200/300 ms crumble offsets); these are in the pack directory but not in images[] because of the 8-image cap. Probes JSON files are alongside each capture. The blind comparison used two modern-polish references from refs/modern (absolum_magic-beam.jpg, smite2_3d-hero-lightning-magic.jpg). No Blender, server or display was started or stopped; capture slots were used one at a time in the foreground; the scratch scripts and the blind-source run live outside the pack in progress/tmp."
+}

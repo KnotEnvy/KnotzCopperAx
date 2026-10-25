@@ -1,0 +1,33 @@
+{
+  "seat": "muse",
+  "item": "hero-seraphine",
+  "round": 14,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6,
+    "lighting_render": 7,
+    "readability": 7,
+    "juice_feel": 6,
+    "fidelity_to_brief": 7,
+    "innovation": 6
+  },
+  "avg": 6.5,
+  "blind_tiles": {
+    "A": {
+      "score": 4
+    },
+    "B": {
+      "score": 6
+    },
+    "C": {
+      "score": 9
+    }
+  },
+  "blind_result": "ours (B) above retro ref (A), below modern ref (C)",
+  "largest_gap": "Scalp/side hair still stacked solid card bands with stepped sawtooth silhouettes and dark slots at the temple/above-ear junction; the circlet clips through hair in broken gapped segments at yaw 90/180. Fixed = tapered continuous strand-group silhouettes flowing back into the plait, circlet seated cleanly over the hair.",
+  "secondary_notes": [
+    "Mouth/chin: upper lip thin dark smear, no Cupid's bow peaks; lower lip wide pale blob; chin a separate rounded pad under a shelf crease and cast shadow; profile lips flat, chin recessed.",
+    "War-paint stripe hard tape-like bands with blunt ends.",
+    "Select pose still stiff, legs straight together; quilted leggings unreadable at select distance."
+  ]
+}

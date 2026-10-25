@@ -1,0 +1,26 @@
+{
+  "item": "hero-seraphine",
+  "round": 14,
+  "images": [
+    {"path": "progress/qa/board-c2/hero-seraphine-r14/blind/blind.png", "what": "Blind comparison: tiles A/B/C in random order composed by tools/blindpair.mjs. Two tiles are references (modern 3D hero lineup, Golden Axe select player); one tile is a candidate in-game frame with the top HUD strip cropped out. Key not opened by the runner."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r14/crops/head_views_2x.png", "what": "2x nearest crops of the head from the showcase face camera (cam=face, spin=0, 1600x900, Seraphine idle), 2x2 grid: yaw 0 (front), yaw 35 (3/4), yaw 90 (profile), yaw 180 (back). Body yaw read back from the game: 0.000 / 35.000 / 90.000 / 180.000 (heads/yaw_verification.json)."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r14/crops/hair_junction_yaw90_4x.png", "what": "4x nearest crop of the temple, side lock and ear junction from heads/yaw90.png (showcase face camera, yaw 90, profile)."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r14/crops/hair_junction_yaw180_4x.png", "what": "4x nearest crop of the nape and braid junction from heads/yaw180.png (showcase face camera, yaw 180, back)."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r14/crops/mouth_chin_4x.png", "what": "4x nearest crop of the mouth and chin from heads/yaw0.png (showcase face camera, yaw 0, front)."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r14/crops/ingame_face_views.png", "what": "Native-scale head crops from the in-game stage-1 face cameras (tools/scenarios/seraphine_face.mjs, p1=seraphine, warm 3500 ms, enemies removed), 2x2 grid labelled face_front, face_34, close_cam, close_34. Hero idle."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r14/select/select_both_ready_2x.png", "what": "2x nearest crop of Seraphine from the character select screen with both players READY (1P Brann, 2P Seraphine), 1600x900, crop box from the posed screen bounds (select/select_proof.json). Full frame at select/select_both_ready.png."},
+    {"path": "progress/qa/board-c2/hero-seraphine-r14/stage_attack/mp4_sheet.png", "what": "In-game stage 1 game camera (p1=seraphine, bot on, pots off, seed 1), warm 8000 ms, 60 frames at 33 ms; 12 evenly spaced frames from stage_attack/clip.mp4 (frames 0, 5, 11 ... 59). HUD visible."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/hero-seraphine-r14/stage_idle/clip.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/hero-seraphine-r14/stage_attack/clip.mp4", "clipcheck": "freeze 0 · spike 3 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/hero-seraphine-r14/turn/clip.mp4", "clipcheck": "freeze 0 · spike 4 · flash 0 · blank 0"}
+  ],
+  "probes": [
+    {"name": "head_yaw_verification", "path": "progress/qa/board-c2/hero-seraphine-r14/heads/yaw_verification.json", "headline": "Requested vs read-back body yaw for the four head views: 0 to 0.000, 35 to 35.000, 90 to 90.000, 180 to 180.000."},
+    {"name": "turn_yaw_verification", "path": "progress/qa/board-c2/hero-seraphine-r14/turn/turn_yaws.json", "headline": "61 frames stepping yaw 0 to 180 in 3-degree steps; every frame read back from the game (capture would fail above 0.01 degrees)."},
+    {"name": "idle_skin_check", "path": "progress/qa/board-c2/hero-seraphine-r14/stage_idle/idle_skin.json", "headline": "Posed skin check over 8 mesh entries (hair 9528 tris, body 20304 tris): 0 stretched vertices, 0 bone pairs."}
+  ],
+  "errors": [],
+  "key": "blind/key.json"
+}

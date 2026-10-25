@@ -2,12 +2,12 @@
   "id": "magic-vfx",
   "title": "Magic spells + VFX",
   "wave": "B",
-  "status": "critic",
-  "iter": 17,
-  "score": 7.17,
+  "status": "building",
+  "iter": 18,
+  "score": 7.08,
   "verdict": "FAIL",
-  "gap": "pale tan columns ~ground value read as bollards (need dark basalt + face value steps); manufactured obelisks (straight edges/slots); fist reads as boulder/mitten; weak L1; round pebbles",
-  "note": "r17: dark faceted basalt (per-face value steps, chamfers, cool pigment), fractured leaning/snapped/split prisms with pooled forks over the edge, articulated colossal fist + impact drop/dip/slabs, glowing broad L1 shards, faceted-only debris; canon 4/8/16/24, boss occ 0, frozen-pair hold 6.83→6.93 ms, 18 A/B rows 0 new programs (S5 combat/cast +~1 % flagged)",
+  "gap": "L2 columns render maroon-brown (wood posts) unlike L1/L3 blue stone; straight slits not cracks; L4 fist = stacked boulders + zigzag glyph; boss columns hidden",
+  "note": "Opus 5.5 takeover: L2 stone colour, crack networks, hand-read fist, boss cluster",
   "shots": [
     "progress/shots/magic-vfx/c2r17/stage1-1p/hold.png",
     "progress/shots/magic-vfx/c2r16/stage1-1p/hold.png",
@@ -168,8 +168,16 @@
       "verdict": "FAIL",
       "gap": "pale tan columns ~ground value read as bollards (need dark basalt + face value steps); manufactured obelisks (straight edges/slots); fist reads as boulder/mitten; weak L1; round pebbles",
       "shot": "progress/shots/magic-vfx/c2r16/stage1-1p/hold.png"
+    },
+    {
+      "t": "2026-10-25T17:09:10.532Z",
+      "iter": 17,
+      "score": 7.08,
+      "verdict": "FAIL",
+      "gap": "L2 columns render maroon-brown (wood posts) unlike L1/L3 blue stone; straight slits not cracks; L4 fist = stacked boulders + zigzag glyph; boss columns hidden",
+      "shot": "progress/shots/magic-vfx/c2r17/stage1-1p/hold.png"
     }
   ],
   "created": "2026-09-24T12:09:13.068Z",
-  "updated": "2026-10-25T16:34:50.914Z"
+  "updated": "2026-10-25T17:11:14.503Z"
 }

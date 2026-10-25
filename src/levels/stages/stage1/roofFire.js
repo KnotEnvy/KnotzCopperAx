@@ -52,10 +52,11 @@ export function emitHutFire(pool, hut) {
     const c=roofAnchors.reduce((v,f)=>v.add(f.p),new THREE.Vector3()).multiplyScalar(1/roofAnchors.length);
     const spread=Math.max(...roofAnchors.map(f=>Math.abs(f.p.x-c.x)));
     const base=(hut.group.position.x*.173)%1;
-    // r13: five narrower tongues (same total area) so the hole burns as one broken mass, not three sheets.
-    for(const [k,[dx,h,w]] of [[-.28,1.65,.66],[.32,1.8,.70],[0,2.5,.86],[-.55,2.0,.76],[.58,2.1,.78]].entries()) {
+    // r14: four overlapping tongues of clearly unequal height (r13's five read as strips side by side); each
+    // forks into 2-3 sub-tongues in procFire, so the hole burns as one connected, changing mass.
+    for(const [k,[dx,h,w,dy]] of [[0,2.85,1.30,-.55],[-.42,1.95,1.10,-.30],[.40,2.25,1.08,-.70],[.74,1.55,.88,-.20]].entries()) {
       const x=c.x+dx*Math.min(1.2,spread),ph=(base+k*.29)%1;
-      pool.emit({clip:'blaze',loop:true,pos:[x,c.y-.55+h*.5,c.z-.25-.06*k],size:[w,h],life:1,phase:ph,seed:(ph*3.1+.07)%1,
+      pool.emit({clip:'blaze',loop:true,pos:[x,c.y+dy+h*.5,c.z-.25-.06*k],size:[w,h],life:1,phase:ph,seed:(ph*3.1+.07)%1,
         core:.7,radiance:1.3,alpha:.95,mirror:k%2?-1:1,tint:'#ffc8a4'});
     }
   }
@@ -72,7 +73,8 @@ export function emitHutFire(pool, hut) {
       if(d<distance) {distance=d;nearest={pos:q.clone(),normal:surface.normal};}
     }
     if(!nearest || distance>(f.maxDistance ?? .8)**2) continue;
-    const phase=(f.seed ?? i*.317)%1,width=Math.max(.6,f.w*1.35),height=Math.max(1.0,f.h*1.7);
+    // r14: taller cards - the game-scale erosion leaves ~60 % of a card burning (r13 ~85 %).
+    const phase=(f.seed ?? i*.317)%1,width=Math.max(.62,f.w*1.40),height=Math.max(1.25,f.h*2.1);
     pool.emitRoofEdge({pos:nearest.pos.toArray(),normal:nearest.normal.toArray(),fuel:false,
       height,width,phase,life:.70+phase*.55});
     // r12 volume: unequal satellite tongues along the same burning edge, each re-seated on
@@ -109,9 +111,10 @@ export function emitHutFire(pool, hut) {
     }
     fuel.patches++;
   }
+  // r14: radiance patches brighter (.42 -> .58) so light licks the thatch edges next to the flames.
   for(const g of glows) pool.emit({clip:'glow',loop:true,additive:true,surface:g.normal,
     pos:g.pos.addScaledVector(new THREE.Vector3(...g.normal),.05).add(new THREE.Vector3(0,.10,0)).toArray(),
-    size:[Math.max(1.3,g.width*2.4),Math.max(1.0,g.width*1.7)],life:1,phase:g.phase,alpha:.42,tint:'#ffb070',core:0,seed:(g.phase*5.3+.11)%1});
+    size:[Math.max(1.3,g.width*2.4),Math.max(1.0,g.width*1.7)],life:1,phase:g.phase,alpha:.58,tint:'#ffb070',core:0,seed:(g.phase*5.3+.11)%1});
 }
 
 export function finishHutFuel(pool) {

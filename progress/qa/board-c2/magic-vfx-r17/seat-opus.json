@@ -1,0 +1,33 @@
+{
+  "seat": "opus",
+  "item": "magic-vfx",
+  "round": 17,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7,
+    "lighting_render": 7,
+    "readability": 7.5,
+    "juice_feel": 7.5,
+    "fidelity_to_brief": 7,
+    "innovation": 7
+  },
+  "avg": 7.17,
+  "blind_tiles": {
+    "A": {
+      "score": 5.5
+    },
+    "B": {
+      "score": 8
+    },
+    "C": {
+      "score": 8.5
+    }
+  },
+  "blind_result": "ours below both references (A=ours 5.5 vs Absolum 8, SMITE 2 8.5)",
+  "largest_gap": "At the game camera the 'cool blue-black basalt' renders warm maroon-brown: face pixels in stage1-1p/hold.png (56,17,19), (73,28,25), (41,15,31), (49,15,25) - blue <= red on every face, while the unlit crops are slate blue. Plus magma slits are long straight lines parallel to the shaft edges. Together: charred wooden posts/planks in a burning village, not volcanic stone. Fixed = lit hold non-slit face pixels keep blue >= red (cool grey-blue vs warm ground) so own-glow spill and scene grade no longer drown the base; channels break into jagged forking crack networks with >= 1 horizontal/diagonal joint per shaft.",
+  "secondary_notes": [
+    "L4 fist bigger and connected but knuckles a heap of faceted low-poly flat-shaded lumps; forearm zigzag glow reads as a lightning sigil; impact still shows no ground-crack/slab payoff.",
+    "Tier ladder: L1 shards have presence, L3 boulders good dark basalt; L2's warm-brown columns are the odd one out.",
+    "Boss: columns small, mostly hidden behind the melee pile, read as pier posts; spell barely registers."
+  ]
+}

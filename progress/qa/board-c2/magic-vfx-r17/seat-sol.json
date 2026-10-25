@@ -1,0 +1,33 @@
+{
+  "seat": "sol",
+  "item": "magic-vfx",
+  "round": 17,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7,
+    "lighting_render": 8,
+    "readability": 8,
+    "juice_feel": 7,
+    "fidelity_to_brief": 7,
+    "innovation": 7
+  },
+  "avg": 7.33,
+  "blind_tiles": {
+    "A": {
+      "score": 7
+    },
+    "B": {
+      "score": 9
+    },
+    "C": {
+      "score": 9
+    }
+  },
+  "blind_result": "Ours is A, below B (Absolum) and C (SMITE 2).",
+  "largest_gap": "The L4 titan fist still reads as two bulky faceted rock masses rather than a clenched hand attached to a forearm; glowing zigzags do not resolve four curled fingers, the thumb merges into the lower silhouette. Reshape and orient so four stepped knuckles, curled finger planes, an opposing thumb and a narrower wrist are identifiable at the gameplay camera, including without emission.",
+  "secondary_notes": [
+    "L2 still manufactured: long uninterrupted parallel edges, similarly sliced crowns, predominantly vertical luminous slots - larger asymmetric spalls and branching fractures that interrupt the shafts at gameplay distance.",
+    "Improvement credited: dark blue stone separates from the ground in greyscale, unlit crops keep face definition, debris angular, L1 broad-based shards.",
+    "Fist clip: bulky hovering mass over modest ground disturbance."
+  ]
+}

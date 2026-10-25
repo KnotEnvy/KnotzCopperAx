@@ -417,6 +417,12 @@ toward their root when the followed node drops). For procedural clips `erosion` 
 first. The pool keeps its own time uniform (advanced by `update(dt)`). Keep all screen-derivative ops at the top of the
 fragment `main()` (not inside the proc/atlas branch): ANGLE/D3D otherwise flattens the branch and every fire/smoke pixel
 pays for both paths (measured +1.5% S1 combat).
+r14: procedural flames/ignition carry their own colour: `tint`, `radiance` and the hot-kernel emission no longer apply to
+`blaze`/`burn`/`ignite` (they still apply to atlas clips and to `glow`); `core` scales the HDR of the top stop. The ramp is
+authored against the AgX post (bright linear orange displays as peach): saturated colour lives at low/mid value, only the
+core is bright; cool red parts occlude less than they emit (output alpha x temperature). Offline check: `tools/lib-agx-r14.mjs`
+(JS port of three's AgXToneMapping). New emit option `keepTint` (looping smoke keeps its tint instead of the 82 % lerp to
+white; used for a fire-lit smoke underside).
 
 C2 fire r11: `rooted` applies base shading/fade without silently enlarging the sprite or creating coal cards.
 `emitRoofEdge({pos, normal:[nx,ny,nz], height, width, phase, life, fuel:true})` returns `{tongue,bed}`;

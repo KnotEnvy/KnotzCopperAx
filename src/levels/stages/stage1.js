@@ -106,6 +106,11 @@ export default {
       for (const s of r.smoke) villageFire.emit({clip:'smoke',pos:[s.p.x,s.p.y-.12,s.p.z-.65],
         size:[1.65,1.6],life:5.3,loop:true,phase:h.seed*.137,core:0,alpha:.22,
         tint:'#a38c70',rot:.12,soft:.12,floor:s.p.y-1.0});
+      // r14: smoke volume - a fire-lit warm underside under each plume (value step from lit belly to dark top).
+      // Only on the fully burning huts (perf: S1 combat).
+      if (h.burning >= 1) for (const s of r.smoke) villageFire.emit({clip:'smoke',pos:[s.p.x+.12,s.p.y+1.05,s.p.z+.06],
+        size:[1.9,1.9],life:3.7,loop:true,phase:h.x*.29+.4,core:0,alpha:.46,keepTint:true,
+        tint:'#a85a38',rot:.05,soft:.25,floor:s.p.y-.3});
       emitHutFire(villageFire, r);
       for (const g of r.glows) fx.glow(g.p.toArray(), { size: g.s, color: g.c, intensity: g.I });
       for (const s of r.sparks) fx.sparks(s.p.toArray(), { count: s.rate, radius: 1.6, rise: 2.6 });

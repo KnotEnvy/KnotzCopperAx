@@ -1,0 +1,39 @@
+You are the builder of Seraphine on KnotzCopperAx (GPT-6.1 Sol, high — NEW to this item; owner direction: swap the model when an
+item stops improving. Previous builders: Claude Fable, GPT-6 Astra (r4-r5, 6.0-6.17), Claude Opus (r6 6.67, r7 6.67 flat)).
+Item: hero-seraphine, iter 15. Work context-lean (grep / sed ranges; checkpoint notes in docs/notes/hero-seraphine.md).
+Read docs/notes/c2-briefs/r16_common.txt (round rules), docs/notes/hero-seraphine.md (the "Wave C2" sections r3-r7: the base-mesh
+head, the hair-card system blender/seraphine_hair_cards.py over a matte under-mass, the face budget + symmetric polygonize, Opus's
+r7 CPU tools for splicing a hair mesh into the GLB and ray-casting card crossings — reuse them) and the r14 board verdicts
+progress/qa/board-c2/hero-seraphine-r14/seat-*.json + evidence (crops/head_views_2x.png, crops/hair_junction_yaw90_4x.png,
+crops/hair_junction_yaw180_4x.png, crops/mouth_chin_4x.png, crops/ingame_face_views.png, select/select_both_ready_2x.png,
+blind/blind.png) first. Refs: docs/refs/c2/heroes/seraphine_head.png, seraphine_hair_back.png, seraphine_hair_circlet.png.
+
+Board C2 r14 = 6.67 FAIL (Astra 6.67 / Sol 6.67 / Muse 6.5) — flat vs r13; fidelity 8, readability 7-8. Blind: 6 vs 9 (modern
+lineup). Credited: a discernible Cupid's bow and mouth line, braid + gold cuff + circlet + sash + scale armour, teal/crimson
+separation at gameplay distance. Fixes, in order:
+  1. THE HAIR FLOW (all three seats' largest gap, unchanged since r9 "segmented shell hair"): "stacked horizontal shells rather
+     than hair gathered into a braid" — at yaw 90 a broad dark seam with rectangular notches above the ear, at yaw 180 broad
+     transverse bands that terminate bluntly against the plait, the circlet clipping through the hair in broken segments. The
+     current layout runs the locks AROUND the head in horizontal tiers; the reference (seraphine_hair_back.png) has the hair
+     SWEPT BACK from the hairline and temples in curved, CONVERGING strand groups that feed into the French plait at the crown/nape.
+     METHOD IS YOUR CALL — the card approach has plateaued under three builders. A recommended option: a sculpted stylised hair
+     MASS (one continuous shell following the skull, no exposed card ends) whose surface carries flow-aligned grooves/clumps that
+     converge into the braid (geometry or a flow-aligned normal/albedo map), with anisotropic strand highlights along the flow
+     direction, and only a few tapered cards for the hairline wisps and the silhouette edge. Whatever you choose, acceptance at
+     verified yaw 35/90/180: no rectangular card ends, no shelf-like dark seams, the lock flow visibly sweeps back and enters the
+     braid; the circlet sits ON the hair with no pass-through dashes.
+  2. LIP-TO-CHIN (all three): the lower lip casts a hard angular shelf shadow onto an isolated rounded chin pad (a pale chin patch
+     in-game). Blend the lower-lip → mentolabial → chin transition (geometry first, then the AO/albedo), verify under showcase AND
+     stage lighting. Keep the Cupid's bow and mouth line.
+  3. SELECT POSE + LOWER BODY (all three, secondary): still upright, squared shoulders, little leg loading — a clear contrapposto
+     (supporting leg under the hip, relaxed knee forward, opposing shoulder tilt, slight head turn) in her own select clip only
+     (src/anim/clips/hero_seraphine.js; UI is frozen — note on _coord-C2.md); brown thighs merge with the stage at gameplay distance
+     — a clearer lower-body value pattern (lighter leggings or contrasting boots/wraps).
+  4. Small: war-paint stripe as tape-like bands with blunt ends → brushed, tapered edges.
+Keep: ≤ 30k tris, 0 inverted triangles, rig/anchors and skinning (stretch 0 in the 7 poses), the face topology (budget, symmetry),
+braid + cuff, S1 combat ≈ r14, 0 new programs. Blender: fast previews + Opus's CPU splice tools for iteration; ONE release at the
+end via tools/blender-run.mjs (max 3 Blenders machine-wide; captures wait while your bake runs). Use KCA_PORT=5192. Evidence:
+verified true-yaw head views (0/35/90/180) at 2x, 4x hair crops at yaw 90 and 180, a 4x mouth/chin crop in showcase AND stage
+light, in-game face camera, stage-1 still + idle/attack clips (sheets from evenly spaced MP4 frames; hair must not pop/flicker),
+select both-READY 2x crop, r14-vs-r15 panel, perf A/B. progress: --item hero-seraphine --status building --iter 15 → critic.
+Notes "## Wave C2 r8 (iter 15)". Do not commit. Kill every process you started. End your final message with the json block.

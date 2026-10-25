@@ -1,0 +1,33 @@
+{
+  "seat": "muse",
+  "item": "magic-vfx",
+  "round": 17,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 7,
+    "lighting_render": 7,
+    "readability": 6,
+    "juice_feel": 7,
+    "fidelity_to_brief": 7,
+    "innovation": 7
+  },
+  "avg": 6.83,
+  "blind_tiles": {
+    "A": {
+      "score": 7
+    },
+    "B": {
+      "score": 8
+    },
+    "C": {
+      "score": 8
+    }
+  },
+  "blind_result": "ours (A) below both references",
+  "largest_gap": "L4 still does not read as a fist at the game camera: two stacked rounded boulders with a glowing zigzag crack decal, no separated fingers, opposed thumb or tapered wrist in silhouette; fixed when four gapped finger masses + thumb + wrist read as a hand at the 800x450 tile.",
+  "secondary_notes": [
+    "L2 lit faces wash coppery-orange at game distance and lose the dark-basalt read proven only in the unlit crops; the magma owns the value structure.",
+    "Magma channels still single straight vertical slits per column with repeating near-parallel edges.",
+    "L1 shards read as low faceted mounds/ice lumps, least presence of the four tiers."
+  ]
+}
