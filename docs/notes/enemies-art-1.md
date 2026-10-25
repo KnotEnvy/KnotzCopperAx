@@ -522,3 +522,54 @@ Board C2 r8 FAIL 7.33 (Sol 7.5 / Muse 7.33 / Fable 7.25). Fixes in brief order (
   12) — more needs either a lighter straw body or a lower iron floor (characterLook key); (c) rust jerkin reads
   peach-orange in the neutral viewer (it was lifted for the ladder; reads orange in game); (d) the bright spiked
   mace head is unchanged (weapon_mace_spiked.glb); (e) per-tier idle request to Animation still open.
+
+## Wave C2 r10 (Opus 5.5, Enemy Art agent B) — big two-value faces, head turn, gunmetal mace, rust/violet saturation, tapered mantle
+Board C2 r9 FAIL 7.42 (Sol 7.5 / Astra 7.42 / Muse 7.0), unanimous gap: faces vanish at the game camera. Round 15 rules
+(r15_common.txt). Brief r10_enemy_marauder.txt, fixes in order:
+- [1] HEAD TURN: Combat/AI (r4_ai item 6) landed `cheatYaw: def.cheatYaw` in Enemy.js this round; I set
+  `cheatYaw: 0.45` at the marauder type level in src/enemies/types/marauder.js (all tiers, visual only; Actor default 0.32).
+  Thieves unchanged (default).
+- [2] FACES = THREE BIG SHAPES (build_enemy_marauder.py brute_face + p_raider_skin): the cheek war-paint swipes are gone;
+  NEW paint channels 'faceplane' (cheeks / nose / chin + a forehead strip, soft 2.8 cm edge; tier `face_pale` +
+  `face_pale_amt` 0.5 straw / 0.6 rust+violet / 0.64 iron; jaw stubble suppressed on it) and 'eyeband' (ONE soot band per
+  eye wrapping to the temple, joined by a thinner bridge, outer ends raised 11 deg = scowl; `EYE_BAND`; tier-tinted
+  `eyeband`: straw charcoal / rust dried blood / violet dark woad / iron black; the white eye almonds stay inside it; no
+  face-lift / socket fill over it in _face_lit). MOUTH BAR: `MOUTH_BAR` r x2.0, w x1.22, corners 5 mm lower, colour 34,14,12.
+  IRON helm: brim front z 0.03 -> 0.046 (`IRON_BRIM_Z`), cheek plates REMOVED (they were the black rectangle on the cheek in
+  the r9 face strip); RUST helm brim 0.03 -> 0.04. Iterated slot-free with c2r10/facepaint.py (ray-marched head + helm, the
+  build's real painters, a 30 px game-scale copy; ~30 s/tier): fp_r9.png (before) -> fp_v1..v3.png.
+- [3] MATERIALS: spiked mace (build_weapon_mace.py) = worn gunmetal via new palette keys (steel_edge 132,136,146 @0.45,
+  roughness 0.5 + 0.18 hammered variation, metal 0.75; club/mace/flanged keep the old defaults, not rebuilt) + NEW --outdir
+  staging flag. Rust: same luminance (Y 0.34), saturation 0.76 -> 0.97 (cloth 250,120,40 / jerkin 252,120,40, worn 248,160,90);
+  harness lighter (96,68,48) because the 0.45 turn shows more chest strap (S1 rust torso 33.7 at cheat 0.32 vs 29.8 at 0.45
+  on the same fast GLBs). Violet: same luminance, cloth 100,56,150 (sat 0.44), woad 110,86,174 (sat 0.23 -> 0.37). Mantle:
+  `MANTLE_CLUMP` root r x0.78, tip r 9.5 -> 5 mm, blend k 0.012 -> 0.008, length x1.15, count x1.2, + 'furroot' paint
+  (dark root on every clump). Straw a step lighter (vest 250,236,178, skin 200,152,122).
+- [4] posture: shared body (one sculpt for all tiers) -> no per-rank proportions this round; renewed the per-tier idle /
+  posture request to Animation on _coord-C2 (straw slouch ... iron upright/heavy).
+- Builds (one Blender job at a time): marauder fast x2 (1171 / 1153 s), RELEASE all 4 tiers (2009 s,
+  progress/tmp/marauder_c2r10_rel), spiked mace fast (30 s) + release (34 s, progress/tmp/mace_c2r10_rel). Thieves: no
+  source change -> not rebuilt. Promoted via c2r10/promote.sh. Tris unchanged (straw 11379 / rust 14227 / violet 15795 /
+  iron 15215; mace 2400). NB the r9 notes' violet 14121 was a typo: r9 shipped 15825 (mantle LO 2600 -> 2570 now).
+### r10 RESULTS (release, RTX 5070, :5192, 0 page errors / 0 GPU events in every capture)
+  Torso ladder (straw / rust / violet / iron, %; steps):
+  | S1 r9 (cheat .32) | 44.5 / 34.3 / 21.5 / 9.9 | 10.2 / 12.8 / 11.6 |
+  | S1 r10            | 43.6 / 30.4 / 19.8 / 7.5 | 13.2 / 10.6 / 12.3 |
+  | S2 r9 (cheat .32) | 45.8 / 35.0 / 21.4 / 9.0 | 10.8 / 13.6 / 12.4 |
+  | S2 r10            | 45.2 / 33.3 / 19.3 / 7.9 | 11.9 / 14.0 / 11.4 |
+  One step (S1 rust->violet 10.6) stays under 11: the 0.45 turn reads more of rust's chest straps (control capture
+  fast1_c032). r9 had two sub-11 steps on the same fresh baseline. Iron is now the darkest by 2 more points.
+  validate-glb: ALL OK x6 (4 tiers + untiered + spiked mace). Stretch QA bad 0 every pose / tier; showcase skin sweeps
+  53 clips x 4 tiers with-stretch 0; frozen lineups skinCheck 0. Fight clip final/fight_s1/clip.mp4: freeze 0 / flash 0 /
+  blank 0, 9 spikes = combo hits / knockdowns. Perf (perfbench --dev, high, combat, ≈1650 Ti ms, same session) before
+  (r9 assets) -> after (r10): S1 8.62 -> 8.71 (est 0.90 -> 0.91 ms, noise), S2 9.38 -> 9.38; calls 176 / 139 same, tris
+  flat, 0 new programs.
+  Evidence c2r10/final/: faces_gamecam_r9_vs_r10_6x.png (game-camera face strip S1+S2, 6x nearest), faces_gamecam_r10_4x.png,
+  faces_gamecam_r9_vs_r10_1x.png, s1|s2_lineup_r9_vs_r10_1x(_grey).png (unscaled 1600x900 crops), materials_r9_vs_r10.png
+  (mace / violet mantle / rust), viewer_colour_grey.png, viewer_faces.png, fight_s1/{clip.mp4,sheet.png}, skin_marauder_*;
+  full captures cap/{r9,fast1,fast1_c032,fast2,rel}/{faces_s*,s*} (lineup2, grey, luminance json); perf/{before,after}.
+  Scripts: facepaint.py (slot-free painted head preview), cap.sh, faces.mjs / lineup.mjs (KCA_CHEAT, KCA_WEAPONDIR),
+  facestrip(_s).mjs, viewer.sh, perf.sh, promote.sh.
+  OPEN: (a) the S1 rust->violet step is 10.6, under the 11 target; (b) in the neutral viewer rust is still a light
+  orange: at the luminance the ladder needs (Y 0.34) it can't get deeper, so only saturation moved; (c) front-on in the viewer the
+  pale face plane reads as a stylised mask. It is tuned for the 20-25 px game view. (d) per-rank posture is with Animation.

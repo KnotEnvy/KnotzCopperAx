@@ -1,0 +1,10 @@
+{
+  "spiked": {
+    "asset": "weapon_mace_spiked",
+    "tris": 2400,
+    "res": 1024,
+    "tip": 0.7829999999999999,
+    "seconds": 33.745476961135864,
+    "device": "CUDA"
+  }
+}

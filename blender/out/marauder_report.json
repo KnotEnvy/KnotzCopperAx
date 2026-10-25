@@ -22,7 +22,7 @@
     "pauldron_steel_R": 760,
     "rerebrace_L": 358,
     "rerebrace_R": 358,
-    "mantle": 2600,
+    "mantle": 2570,
     "harness": 892,
     "kneecop_L": 180,
     "kneecop_R": 180
@@ -100,9 +100,9 @@
           }
         }
       },
-      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/marauder_c2r9_rel/models/enemy_marauder_straw.glb",
-      "glb_mb": 1.4629,
-      "seconds": 171.41153264045715
+      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/marauder_c2r10_rel/models/enemy_marauder_straw.glb",
+      "glb_mb": 1.455904,
+      "seconds": 162.0779209136963
     },
     "rust": {
       "tris": 14227,
@@ -176,12 +176,12 @@
           }
         }
       },
-      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/marauder_c2r9_rel/models/enemy_marauder_rust.glb",
-      "glb_mb": 2.153952,
-      "seconds": 358.4558308124542
+      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/marauder_c2r10_rel/models/enemy_marauder_rust.glb",
+      "glb_mb": 2.149596,
+      "seconds": 369.2218225002289
     },
     "violet": {
-      "tris": 15825,
+      "tris": 15795,
       "stretch_qa": {
         "arms_down": {
           "bad": 0,
@@ -190,7 +190,7 @@
         },
         "reach": {
           "bad": 0,
-          "soft": 20,
+          "soft": 21,
           "pairs": {
             "clavicle_R <-> spine": 4,
             "clavicle_L <-> spine": 4,
@@ -202,7 +202,7 @@
         },
         "overhead": {
           "bad": 0,
-          "soft": 14,
+          "soft": 15,
           "pairs": {
             "clavicle_L <-> spine": 4,
             "chest <-> chest": 3,
@@ -234,10 +234,10 @@
         },
         "twist": {
           "bad": 0,
-          "soft": 8,
+          "soft": 6,
           "pairs": {
-            "clavicle_R <-> head": 4,
             "clavicle_L <-> head": 3,
+            "clavicle_R <-> head": 2,
             "clavicle_R <-> spine": 1
           }
         },
@@ -252,9 +252,9 @@
           }
         }
       },
-      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/marauder_c2r9_rel/models/enemy_marauder_violet.glb",
-      "glb_mb": 2.133604,
-      "seconds": 278.3828115463257
+      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/marauder_c2r10_rel/models/enemy_marauder_violet.glb",
+      "glb_mb": 2.180996,
+      "seconds": 236.35002374649048
     },
     "iron": {
       "tris": 15215,
@@ -331,9 +331,9 @@
       "extras": {
         "kcaRimScale": 1.35
       },
-      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/marauder_c2r9_rel_iron/models/enemy_marauder_iron.glb",
-      "glb_mb": 2.729392,
-      "seconds": 414.90527606010437
+      "glb": "/home/knotz2/code/KnotzCopperAx/progress/tmp/marauder_c2r10_rel/models/enemy_marauder_iron.glb",
+      "glb_mb": 2.366796,
+      "seconds": 424.36854314804077
     }
   },
   "kilt": {
@@ -403,7 +403,7 @@
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00444,
+      "signed_volume_m3": 0.00426,
       "validate_repaired": false
     },
     "helm_skull": {
@@ -423,7 +423,7 @@
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00572,
+      "signed_volume_m3": 0.00535,
       "validate_repaired": false
     },
     "jerkin": {
@@ -453,7 +453,7 @@
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.01096,
+      "signed_volume_m3": 0.01099,
       "validate_repaired": false
     },
     "chains": {
@@ -528,12 +528,12 @@
     },
     "mantle": {
       "components": 2,
-      "smallest_component_verts": 473,
+      "smallest_component_verts": 409,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.0068,
+      "signed_volume_m3": 0.00604,
       "validate_repaired": false
     },
     "harness": {
@@ -594,9 +594,9 @@
     ]
   },
   "uv_refolded": 263,
-  "uv_fill": 0.32448521581321826,
+  "uv_fill": 0.3144615387740956,
   "uv_degenerate_fixed": {
-    "body": 26,
+    "body": 27,
     "hand_L": 1,
     "hand_R": 0,
     "kilt": 0,
@@ -619,8 +619,5 @@
     "kneecop_L": 0,
     "kneecop_R": 0
   },
-  "seconds": {
-    "all4": 2059.530229330063,
-    "iron_rerun_crisp_facets": 778.2296011447906
-  }
+  "seconds": 2008.700385093689
 }

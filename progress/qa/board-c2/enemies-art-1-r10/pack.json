@@ -1,0 +1,48 @@
+{
+  "item": "enemies-art-1",
+  "round": 10,
+  "images": [
+    {
+      "path": "s1_lineup_pair.png",
+      "what": "Stage 1 in-game lineup at the game camera, fresh capture on the RTX 5070, 1600x900, frozen idle pose: four marauder tiers (straw, rust, violet, iron) and two pot thieves (blue, green) in a two-row line in front of P1. Left: colour. Right: 50% greyscale copy of the same frame."
+    },
+    {
+      "path": "s2_lineup_pair.png",
+      "what": "Stage 2 in-game lineup at the game camera, fresh capture on the RTX 5070, 1600x900, frozen idle pose: the same four marauder tiers and two pot thieves in front of P1. Left: colour. Right: 50% greyscale copy of the same frame."
+    },
+    {
+      "path": "faces_strip_1x_4x_s1.png",
+      "what": "Marauder faces at the game camera, stage 1, fresh capture on the RTX 5070: the four tiers (straw, rust, violet, iron) in one front row facing P1, each head box cut from the frame. Top: 4x nearest-neighbour strip. Bottom: 1x strip at native capture size."
+    },
+    {
+      "path": "detail_crops_2x_s1.png",
+      "what": "Game-camera crops from the stage 1 lineup capture, 2x nearest-neighbour, left to right: violet marauder shoulder and mantle, iron marauder right-hand area with the spiked mace, blue pot thief face."
+    },
+    {
+      "path": "fight_s1/sheet.png",
+      "what": "Contact sheet of the stage 1 fight clip (fight_s1/clip.mp4): 60 frames at 33 ms steps after an 8000 ms warm-up, in-game at the game camera, with the bot-driven hero and marauders on screen."
+    },
+    {
+      "path": "viewer_colour.png",
+      "what": "Model viewer captures (tools/viewer.html, not the game camera), colour, 3 columns by 2 rows: violet marauder three-quarter full body, iron marauder three-quarter full body, blue thief face close-up; violet marauder bust, iron marauder bust, iron marauder cuirass three-quarter bust."
+    },
+    {
+      "path": "viewer_grey.png",
+      "what": "Model viewer captures (tools/viewer.html, not the game camera), greyscale (grey=1 viewer option), left to right: violet marauder three-quarter full body, iron marauder three-quarter full body, iron marauder cuirass three-quarter bust."
+    },
+    {
+      "path": "blind/blind.png",
+      "what": "Blind comparison tiles, three tiles in random order labelled with neutral letters only (A, B, C); no other labels."
+    }
+  ],
+  "clips": [
+    {
+      "path": "fight_s1/clip.mp4",
+      "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json",
+  "notes": "All captures are fresh from the running game on the dev server (127.0.0.1:5190), 1600x900, GPU ANGLE D3D12 NVIDIA GeForce RTX 5070 in every report. Every report.json read: pageErrors, consoleErrors and gpuEvents are empty in all 16 pack captures and in the blind source capture. Build under test is the r10 release (promoted assets in public/assets/models). Marauder visual cheatYaw read back in-page as 0.45 for all four tiers on both stages (thieves 0.32, default); no override applied. Lineups: frozen idle pose (lineup.mjs), 50% greyscale copies by derive.mjs. Face strip: faces.mjs scenario, marauders in the front row, head boxes 44 px centred on the projected head bone; at this camera the heads are about 20 to 25 px tall, so the 1x strip is small by design. Detail crops are cut from the stage 1 lineup frame; the spiked mace is a few pixels at this camera and the 2x crop shows only a dark shaft in the iron marauder's right-hand area, so it is a weak read and is reported as such. Thieves: no separate free-play thief still was taken; both thieves are in the lineup frames at the game camera and the 2x thief face crop comes from the stage 1 lineup. Viewer captures use the viewer's own camera and are labelled as such in what. Clipcheck fight_s1/clip.mp4: 60 frames, 1.95 s, median frame change 1.97; freeze 0, flash 0, blank 0; one spike at 0.92 s (frame 28, change 6.54 = 3.33x median), which is not inspected in this pack and is likely a hit or knockdown frame. Blind check: the blind tile source comes from a separate fight capture kept outside the pack directory (progress/tmp/blindsrc-enemies-art-1-r10/), HUD cropped out before composing with tools/blindpair.mjs and two modern references. Compared as raw RGB: 40 random 96-px row segments of the blind source searched in all 59 PNG files in the pack (captures, crops, composites, viewer, sheet, blind/blind.png excluded from search): 0 hits. Blind tile letters and key are in blind/ (key.json not opened by the runner)."
+}

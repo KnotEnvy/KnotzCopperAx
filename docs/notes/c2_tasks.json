@@ -832,7 +832,7 @@
       "c2-pack-enemies-art-1-r10": {
         "who": "Haiku 5.5 medium",
         "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-pack-enemies-art-1-r10",
-        "status": "RUNNING"
+        "status": "DONE"
       },
       "c2-board-seraphine-r12-opus": {
         "who": "opus seat",
@@ -891,7 +891,23 @@
       },
       "c2-commit-r15g": {
         "who": "Haiku committer",
-        "status": "RUNNING"
+        "commit": "840cb4b",
+        "status": "DONE"
+      },
+      "c2-board-marauder-r10-astra": {
+        "who": "astra seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-marauder-r10-astra",
+        "status": "DONE"
+      },
+      "c2-board-marauder-r10-sol": {
+        "who": "sol seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-marauder-r10-sol",
+        "status": "DONE"
+      },
+      "c2-board-marauder-r10-muse": {
+        "who": "muse seat",
+        "taskId": "node:delegated-task:command%3Amcp%3A5555327d-bd9e-4885-93a5-926d12440af1%3Adelegate-task%3Ac2-board-marauder-r10-muse",
+        "status": "DONE"
       }
     },
     "devservers": {
@@ -1027,6 +1043,18 @@
         "verdict": "FAIL",
         "passes": 1,
         "gap": "crest = panelled helmet + snake stalk (taper hood into neck); hood too bright in game"
+      },
+      "enemies-art-1": {
+        "round": 10,
+        "median": 7.5,
+        "prev": 7.42,
+        "seats": {
+          "sol": 7.57,
+          "astra": 7.5,
+          "muse": 7.33
+        },
+        "verdict": "FAIL",
+        "gap": "faces = painted mask; identical rank silhouettes; mace head unreadable"
       }
     },
     "next_briefs": {
@@ -1037,7 +1065,8 @@
       "hero-weapons": "docs/notes/c2-briefs/r9_heroes_weapons.txt (Astra high while the swap holds, else Fable high; iter 9)",
       "hero-seraphine": "docs/notes/c2-briefs/r6_heroes_seraphine.txt (Astra high while the swap holds, else Fable high; iter 13)",
       "bosses": "docs/notes/c2-briefs/r6_bosses.txt (Argon high if quota back, else Opus high; iter 16) + r5_boss_assets.txt (Opus high, Enemy Art C)",
-      "enemies-art-3": "docs/notes/c2-briefs/r9_enemy_viper.txt (Opus high, iter 9)"
+      "enemies-art-3": "docs/notes/c2-briefs/r9_enemy_viper.txt (Opus high, iter 9)",
+      "enemies-art-1": "docs/notes/c2-briefs/r11_enemy_marauder.txt (Opus high, iter 11)"
     }
   }
 }

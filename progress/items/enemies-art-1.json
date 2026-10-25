@@ -3,12 +3,13 @@
   "title": "Enemies art 1: Pot Thief + Ashen Marauder tiers",
   "wave": "B",
   "status": "critic",
-  "iter": 9,
-  "score": 7.42,
+  "iter": 10,
+  "score": 7.5,
   "verdict": "FAIL",
-  "gap": "Board C2 r9 (Sol 7.5 / Astra 7.42 / Muse 7.0), best yet: faceted iron cuirass + rank ladder + thieves credited; UNANIMOUS faces vanish at game camera (20-25 px near-profile heads, iron eyes black under brim); chrome mace; peach rust / lavender violet in viewer -> r10_enemy_marauder.txt (+ Enemy.js cheatYaw)",
-  "note": "r9: faceted iron cuirass (keel + flat planes), readable faces (eye whites, brow bars, mouth line), tier ladder steps 11-14 (r8 7-9), per-rank trousers, kilt 0 stretched, thief nose fixed; perf flat",
+  "gap": "faces read as one pale painted mask across ranks (sculpt connected flesh planes); identical body silhouette/posture per rank; mace head unreadable; rust orange/violet lavender",
+  "note": "r10: big two-value faces at the game camera (pale cheek plane + one tier-tinted soot brow-and-eye band + thick mouth bar), marauder cheatYaw 0.45, iron brim up + cheek plates off, gunmetal spiked mace, rust/violet saturation at same value, tapered mantle clumps; ladder S1 13.2/10.6/12.3, S2 11.9/14.0/11.4; perf flat",
   "shots": [
+    "progress/shots/enemies-art-1/c2r10/final/faces_gamecam_r9_vs_r10_6x.png",
     "progress/shots/enemies-art-1/c2r9/final/board_gaps_r8_vs_r9.png",
     "progress/shots/enemies-art-1/c2r8/final/board_gaps_r7_vs_r8.png",
     "progress/shots/enemies-art-1/c2r7/final/s2/lineup2.png",
@@ -91,8 +92,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r9 (Sol 7.5 / Astra 7.42 / Muse 7.0), best yet: faceted iron cuirass + rank ladder + thieves credited; UNANIMOUS faces vanish at game camera (20-25 px near-profile heads, iron eyes black under brim); chrome mace; peach rust / lavender violet in viewer -> r10_enemy_marauder.txt (+ Enemy.js cheatYaw)",
       "shot": "progress/shots/enemies-art-1/c2r9/final/board_gaps_r8_vs_r9.png"
+    },
+    {
+      "t": "2026-10-25T03:08:27.340Z",
+      "iter": 10,
+      "score": 7.5,
+      "verdict": "FAIL",
+      "gap": "faces read as one pale painted mask across ranks (sculpt connected flesh planes); identical body silhouette/posture per rank; mace head unreadable; rust orange/violet lavender",
+      "shot": "progress/shots/enemies-art-1/c2r10/final/faces_gamecam_r9_vs_r10_6x.png"
     }
   ],
   "created": "2026-09-24T23:15:21.124Z",
-  "updated": "2026-10-24T16:58:33.829Z"
+  "updated": "2026-10-25T03:08:27.340Z"
 }

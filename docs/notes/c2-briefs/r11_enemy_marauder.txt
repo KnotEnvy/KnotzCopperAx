@@ -1,0 +1,32 @@
+You are Enemy Art agent B (Claude Opus 5.5, high) on KnotzCopperAx. Item: enemies-art-1 (Ashen Marauders + pot thieves), iter 11.
+Read docs/notes/_wave-C2.md (rules, incl. "Git: hands off" and the 2026-10-24 memory/instance rules), your notes
+(docs/notes/enemies-art-1.md "Wave C2 r10") and the r10 board verdicts progress/qa/board-c2/enemies-art-1-r10/seat-*.json + evidence
+(faces_strip_1x_4x_s1.png, viewer_colour.png, viewer_grey.png, s1_lineup_pair.png, s2_lineup_pair.png, detail_crops_2x_s1.png,
+fight_s1/sheet.png, blind/blind.png) first. Refs: docs/refs/c2/enemies/marauder_tiers.png, marauder.png, marauder_iron_dusk.png.
+Reference only.
+
+Board C2 r10 = 7.5 FAIL (Sol 7.57 / Astra 7.5 / Muse 7.33) — best yet (7.42 → 7.5); readability 8, fidelity 8 from all three.
+Credited: the faces are now VISIBLE at the game camera, including iron's (all three); the rank colour ladder and the blue/green
+thieves separate immediately; the faceted iron armour and wear; the thieves' sacks and mischievous faces. Blind: below Torchlight
+III / Absolum (6-7.2 vs 8-9.2). Fixes, in order:
+  1. FACES: FROM PAINTED MASK TO FLESH (Sol's and Astra's largest gap): "a pale mask with a painted eye band rather than
+     integrated facial anatomy" — uniformly pale cheeks/muzzle bordered by conspicuously dark eye shapes, the same rigid mask
+     on all four ranks. KEEP the big contrast shapes that made them readable (strong brow, mouth bar) but rework the cheek,
+     nose and jaw into connected sculpted flesh planes with warmer shadow transitions (no hard mask border), and give each
+     rank its own expression (straw nervous/snarling, rust sneer, violet cold, iron grim). Fixed = a readable hostile scowl
+     at native game size AND a face that no longer looks like an applied mask in the viewer (front and 3/4).
+  2. RANK SILHOUETTES (Muse's largest gap; Sol, Astra secondary): the four ranks overlap identically (same shoulders, arms,
+     kilt, legs) — rank reads by colour alone. Give each rank a distinct silhouette bulk/gear profile (e.g. lean bare-armed
+     straw with a rag hood; rust with a harness and pauldron; violet with a broad shoulder mantle that breaks the outline —
+     today it reads as a collar fringe; bulky cuirassed iron with a heavier helm). Verify by overlaying the four lineup
+     silhouettes: non-identical outlines. Body posture (a compressed, threatening torso/shoulder attitude per rank) is the
+     animation side — post a concrete per-rank posture request on _coord-C2.md (animCharacter) with crops.
+  3. SPIKED MACE AT THE GAME CAMERA (all three): the head is "a few dark pixels of shaft" at 20-25 px head scale — a larger
+     head, a brighter rim/edge highlight and a silhouette break; verify in an unobscured attack pose frame.
+  4. COLOUR: rust still light orange — deepen toward red-brown at the same brightness so the rust→violet greyscale step
+     reaches 11-12 (was 10.6); violet still lavender in neutral light — a richer purple.
+Release: ONE release at the end via tools/blender-run.mjs (captures wait while your bake runs — GPU turn-taking rule). Keep:
+validate ALL OK, 0 stretched, cheatYaw 0.45, tri budgets, stage-1/2 combat must not rise (A/B), 0 new programs. Use KCA_PORT=5192.
+Evidence: stage-1/2 lineups + greyscale + a 4-rank silhouette overlay, face strip 1x/4x at the game camera, viewer front/3-4
+faces, mace in an attack pose (2x), fight clip, r10-vs-r11 panel. progress: --item enemies-art-1 --status building --iter 11
+→ critic. Notes "## Wave C2 r11". Do not commit. Kill every process you started. End with the json block.
