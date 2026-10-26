@@ -1,0 +1,44 @@
+You are a QA runner (Claude Haiku 5.5) building a critic-board EVIDENCE PACK on KnotzCopperAx. Read
+/home/knotz2/code/KnotzCopperAx/docs/notes/_board-C2.md section 1 + "Pack lessons" and docs/notes/_wave-C2.md (resource rules,
+UPDATED 2026-10-24: memory gate, at most 2 captures of your own at a time, close everything you start) first, and follow them
+exactly. You never edit src/, blender/, public/, docs/ or progress/items.
+Use N=/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node for every node command (an "fnm env" error line
+is harmless); dev server http://127.0.0.1:5190 only. Run captures in the FOREGROUND and keep working until pack.json exists.
+Kill only processes you start.
+
+Item: art-pipeline-brann   Round: 3   Pack dir: progress/qa/board-c2/art-pipeline-brann-r3/
+What changed this round (from the builder; context only — capture fresh, never reuse builder images):
+Brann Stormhewn, the barbarian greatsword hero (body, face, hair, outfit; his sword Grudgebrand is judged in a separate item).
+Last board (Wave B2, 6.3): "the mane reads as a slab of dripping black wax". Round 3 (new builder) rebuilt the head and shoulders
+against a head/shoulders reference: a short black beard + moustache, a cream fur mantle over both shoulders, a wider leather
+harness, a reworked mane, a reduced rim light on Brann (it caused a pale outline), and new idle/walk/run upper-body motion: an
+angled two-hand carry, shoulder counter-rotation and an off-arm pump in the run. Release 25,886 tris. Do NOT put reference images
+in the pack (critics judge the game, not the reference). Builder notes: docs/notes/art-pipeline-brann.md "## Wave C2 r17 (iter 3,
+Terra)" — use them for exact URLs/scenarios/timings (Duel scenario, showcase URLs, close camera).
+
+Captures to take (fresh, real game, 1600x900; read every report.json: gpu must be the RTX 5070; list page/console errors):
+  1. Stage 1 game camera: Brann idle + walking + attacking among foes (--warm 8000, --frames 60 --step 33 --mp4; build the sheet
+     from evenly spaced MP4 frames), plus one still where he is clearly visible (legs vs ground visible).
+  2. DUEL mode (the owner wants the ARMS judged here): Brann idle ~3 s → walk left/right → run (double-tap) → fight, using the
+     builder's Duel scenario (notes). MP4 + a 12-frame sheet from evenly spaced MP4 frames, labelled with the state per frame if
+     the scenario reports it.
+  3. Showcase close sheets of the locomotion loops: `/?mode=showcase&what=hero&id=brann&anim=idle|walk|run&nocache`
+     (--frames 24 --step 50 --sheet --mp4). Clipcheck each.
+  4. Head close views (builder's close camera / viewer; VERIFY each view is actually rotated): front (yaw 0), 3/4 (35),
+     TRUE profile (90), TRUE back (180).
+  5. 4x nearest crops: beard/jaw at yaw 0, fur mantle + harness disc at yaw 35, mane at yaw 90 and 180, one silhouette edge
+     (shoulder/arm against the background) at the game camera.
+  6. Select screen with Brann chosen (READY) and a 2x crop of his full body.
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a crop, not
+inside a contact sheet in images[]. Take it from a SEPARATE capture/frame, and before writing pack.json compare it (md5 of the
+cropped region) against every image in images[]; report the check in notes. Keep the blind source capture OUTSIDE the pack
+directory (progress/tmp/blindsrc-art-pipeline-brann-r3/), and never name or describe the blind source frame anywhere in pack.json —
+critics read pack.json. Crop ALL HUD out of the blind tile (health bars, score, combo counter, popups).
+Captures wait while any Blender GPU job runs ("paused: …") — expected; keep waiting. Clip sheets from --scenario captures show only
+frames 0-11: build sheets from evenly spaced MP4 frames. GPU resets (striped frames / gpuEvents) → re-run that capture once and note it.
+Then: clipcheck every clip; a blind pair
+($N tools/blindpair.mjs --ours <a game-camera frame NOT used elsewhere in the pack, HUD cropped out> --ref refs/modern/smite2_3d-stylized-hero-lineup.jpg --ref refs/golden-axe/ga-arc_select-player.png
+--out progress/qa/board-c2/art-pipeline-brann-r3/blind) — do NOT open, read, require or load key.json in any way; pack.json per
+_board-C2.md (≤ 8 images, most important first, include blind/blind.png; clips: the Duel MP4 and the three showcase loops at least;
+`what` = what the capture IS, never a judgement).
+End with ONE fenced json block: {"item":"art-pipeline-brann","round":3,"pack":"<path to pack.json>","images":N,"clips":N,"errors":[".."],"notes":".."}

@@ -48,8 +48,8 @@ BRANN = dict(
 )
 STYLE = dict(muscle=1.30, defin=1.0, fat=0.0, chest=1.06, lats=1.2, traps=1.12, waist=0.93, delts=1.22, arm=1.12,
              forearm=1.14, neck=1.2,
-             brow=1.2, jaw=1.04, scowl=1.05, cheek=1.05, chin=1.1, nose_bump=1.0, squint=1.6, nose_len=0.72,
-             nose_w=1.12, lip=1.3, mouth_w=1.18, eye=1.0)
+             brow=1.4, jaw=1.15, scowl=1.05, cheek=1.05, chin=1.1, nose_bump=1.0, squint=1.7, nose_len=0.72,
+             nose_w=1.12, lip=1.3, mouth_w=1.18, eye=0.82)
 MATERIALS = ["skin", "eye", "nail", "brow", "hair", "leather", "leather_dark", "fur", "bronze", "iron", "cloth", "sole"]
 WRIST_CUT_T = 0.90     # body forearm is cut here (inside the bracer); hands start at HAND_CUT_T
 HAND_CUT_T = 0.84
@@ -83,8 +83,12 @@ def body_sculpt(L, gear_on=True, parts=("torso", "arms", "legs", "head")):
         anatomy.arm_details(S, L, s, STYLE, ai)
     if "head" in parts:
         H = info["head"]["H"]
-        anatomy.eyebrows(S, H, scowl=STYLE["scowl"], thick=1.2)
+        # Fill the inherited lean buccal hollows before the facial hair is applied.
+        for side in (-1, 1):
+            S.add(Ellipsoid(H(side * 0.048, -0.061, -0.068), H.r(0.020, 0.014, 0.022)), 0.012, mat="skin")
+        anatomy.eyebrows(S, H, scowl=STYLE["scowl"], thick=1.25)
         scars_and_paint(S, L, H, info["head"])
+        beard(S, H)
     if not gear_on:
         return S, info
     snap = S.snapshot()
@@ -102,6 +106,7 @@ def body_sculpt(L, gear_on=True, parts=("torso", "arms", "legs", "head")):
         info["belt"] = gear.belt(S, snap, L)
         harness(S, snap, L)
         gear.torc(S, L)
+        mantle(S, L)
     if "head" in parts:
         H = info["head"]["H"]
         ears = [Sphere(H(sx * 0.079, 0.012, -0.03), 0.034 * H.s) for sx in (1, -1)]
@@ -146,8 +151,37 @@ def scar_cut(S, raw, d, r=0.0016, depth=0.00035, paint_r=0.0022):
     P, _ = anatomy.resample(P, step=0.003)
     P = anatomy.surface_hit(S, P - np.asarray(d) * 0.03, d)
     N = S.grad(P)
-    S.sub(Chain(list(P + N * (r - depth)), r), 0.0008)
-    S.paint(Chain(list(P), paint_r), "scar", soft=0.0025)
+    # Healed pale scar: paint only, so cavity/AO cannot turn it into a dark slit.
+    S.paint(Chain(list(P), paint_r), "scar", soft=0.0015)
+
+
+def beard(S, H):
+    """Dark, close-fitting cheek and chin masses plus a short moustache."""
+    snap = S.snapshot()
+    shapes = [Ellipsoid(H(0, -0.074, -0.119), H.r(0.062, 0.060, 0.032))]
+    for side in (-1, 1):
+        shapes.append(Ellipsoid(H(side * 0.050, -0.047, -0.103), H.r(0.028, 0.054, 0.032)))
+        shapes.append(Ellipsoid(H(side * 0.017, -0.100, -0.091), H.r(0.019, 0.012, 0.006)))
+    for shape in shapes:
+        S.add(Inter(Offset(snap, 0.004 * H.s), shape), 0.002, mat="hair")
+
+
+def mantle(S, L):
+    """Layer irregular overlapping fur locks over each shoulder."""
+    rng = np.random.RandomState(37)
+    for side in (-1, 1):
+        c = V(side * 0.215, 0.0, 1.607)
+        S.add(Ellipsoid(c, V(0.125, 0.145, 0.060)), 0.015, mat="fur")
+        for row in range(4):
+            y = -0.12 + row * 0.075
+            for i in range(7):
+                x = side * (0.115 + i * 0.034 + rng.uniform(-0.006, 0.006))
+                z = 1.637 + 0.014 * math.sin(i / 6 * math.pi) + rng.uniform(-0.004, 0.004)
+                length = rng.uniform(0.030, 0.048)
+                w = rng.uniform(0.017, 0.024)
+                pts = [V(x, y, z), V(x + side * 0.016, y - 0.008, z - 0.018),
+                       V(x + side * 0.018, y + 0.025, z - length)]
+                S.add(Chain(pts, [w, w * 0.88, w * 0.4]), 0.003, mat="fur")
 
 
 def harness(S, snap, L):
@@ -157,7 +191,7 @@ def harness(S, snap, L):
         pts = [T(sx * 0.125, -0.3, 1.075), T(sx * 0.07, -0.3, 1.23), T(0, -0.3, 1.365), T(-sx * 0.075, -0.3, 1.47),
                T(-sx * 0.125, -0.12, 1.585), T(-sx * 0.14, 0.0, 1.66), T(-sx * 0.13, 0.1, 1.6),
                T(-sx * 0.075, 0.3, 1.47), T(0, 0.3, 1.37), T(sx * 0.07, 0.3, 1.23), T(sx * 0.125, 0.3, 1.075)]
-        gear.strap(S, snap, pts, width=0.054, thick=0.0085, mat="leather_dark")
+        gear.strap(S, snap, pts, width=0.078, thick=0.0085, mat="leather_dark")
     gear.medallion(S, T(0, -0.3, 1.368), r=0.044)
     gear.medallion(S, T(0, 0.3, 1.37), r=0.034)
     for sx in (1, -1):
@@ -219,7 +253,7 @@ def boot_fur(S, L, side, top=0.45):
 
 # ============================================================================ hair
 # r2: flatter, more numerous clumps hugging the scalp (r1's thick tubes floated off the crown = "rubber tubes")
-MANE = dict(n=78, width=(0.056, 0.086), thick=(0.016, 0.024), clearance=0.40, clear_add=0.008, arc_steps=10,
+MANE = dict(n=12, width=(0.055, 0.075), thick=(0.018, 0.026), clearance=0.55, clear_add=0.018, arc_steps=10,
             fall_steps=22, fall_bend=0.3, wave=0.011, wave_len=0.22)
 
 
@@ -265,6 +299,44 @@ def mane_sculpts(S_body, L, H, seed=11):
     S_lo, _ = hair.clump_sculpt(clumps, mat="mane", materials=["mane"], detail="lo", seed=seed, root_thick=0.4)
     paths = [c["path"] for c in clumps]
     return S_hi, S_lo, meta, paths, ["mane"] * len(paths)
+
+
+def mane_shell_mesh(meta, name):
+    """Individually closed tapered locks; each retains a genuine silhouette edge."""
+    verts, faces = [], []
+    around = 8
+    for m in meta:
+        P, T, side = m["path"], m["tangent"], m["side"]
+        outward = np.cross(T, side)
+        outward /= np.maximum(np.linalg.norm(outward, axis=1, keepdims=True), 1e-9)
+        n = len(P)
+        widths = hair.taper_profile(n, m["width"] * 0.65, m["width"], tip_frac=0.62, root_frac=0.15)
+        depths = hair.taper_profile(n, m["thick"] * 0.5, m["thick"], tip_frac=0.62, root_frac=0.15)
+        start = len(verts)
+        for i in range(n):
+            for j in range(around):
+                a = 2 * math.pi * j / around
+                verts.append(tuple(P[i] + side[i] * (widths[i] * .5 * math.cos(a)) +
+                                   outward[i] * (depths[i] * .5 * math.sin(a))))
+        for i in range(n-1):
+            for j in range(around):
+                a = start+i*around+j; b = start+i*around+(j+1)%around
+                c = b+around; d = a+around
+                faces.extend([(a,b,c), (a,c,d)])
+        root, tip = len(verts), len(verts)+1
+        verts.extend([tuple(P[0]), tuple(P[-1])])
+        for j in range(around):
+            a = start+j; b = start+(j+1)%around
+            c = start+(n-1)*around+j; d = start+(n-1)*around+(j+1)%around
+            faces.extend([(root,b,a), (tip,c,d)])
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.update()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(ob)
+    for poly in me.polygons:
+        poly.use_smooth = True
+    return ob
 
 
 def mane_attrs(ob, meta, uv=False):
@@ -378,7 +450,7 @@ PAL = dict(
     brow=shaders.srgb(20, 16, 16), brow_hi=shaders.srgb(40, 36, 36), brow_hi_amt=0.05, brow_rough=0.86,
     leather=shaders.srgb(38, 26, 20), leather_worn=shaders.srgb(72, 52, 40),
     leather_dark=shaders.srgb(22, 17, 15), leather_dark_worn=shaders.srgb(50, 40, 34),
-    fur=shaders.srgb(84, 76, 66), fur_root=shaders.srgb(30, 26, 24), fur_tip=shaders.srgb(140, 130, 114),
+    fur=shaders.srgb(180, 167, 145), fur_root=shaders.srgb(93, 80, 66), fur_tip=shaders.srgb(226, 216, 195),
     bronze=shaders.srgb(214, 150, 70), bronze_patina=shaders.srgb(70, 136, 112), bronze_patina_amt=0.6,
     iron=shaders.srgb(112, 112, 118), iron_patina=shaders.srgb(96, 60, 40),
     cloth=shaders.srgb(112, 14, 22), sole=shaders.srgb(30, 22, 18),
@@ -569,7 +641,7 @@ def build(args):
             w = L["wrist_" + s]
             hands_hi[s] = pipeline.sculpt_mesh(Sh[s], "hand_hi_" + s, h_hand, w - 0.17, w + 0.17)
         kilt_hi = pipeline.sculpt_mesh(Sk, "kilt_hi", h_kilt)
-        mane_hi = pipeline.sculpt_mesh(Sm_hi, "mane_hi", h_mane)
+        mane_hi = mane_shell_mesh(mane_meta, "mane_hi")
         mane_attrs(mane_hi, mane_meta, uv=True)
     pipeline.log(f"HI meshes {time.time()-t:.1f}s")
 
@@ -587,7 +659,7 @@ def build(args):
         hands_lo[s] = pipeline.lowpoly(Sh[s], "hand_lo_" + s, 0.0018, args.hand_tris, w - 0.17, w + 0.17,
                                        symmetry=False)
     kilt_lo = pipeline.lowpoly(Sk, "kilt_lo", 0.0028, args.kilt_tris)
-    mane_lo = pipeline.lowpoly(Sm_lo, "mane_lo", 0.003, args.mane_tris)
+    mane_lo = mane_shell_mesh(mane_meta, "mane_lo")
     mane_attrs(mane_lo, mane_meta)
     los = [body_lo, hands_lo["L"], hands_lo["R"], kilt_lo, mane_lo]
     his = [body_hi, head_hi, hands_hi["L"], hands_hi["R"], kilt_hi, mane_hi]
@@ -684,7 +756,8 @@ def build(args):
     maps = B.run(passes=[("albedo", "EMIT", spp["albedo"]), ("prm", "EMIT", spp["prm"]),
                          ("ao", "EMIT", spp["ao"]), ("normal", "NORMAL", spp["normal"])])
     pipeline.log(f"bake total {time.time()-t:.1f}s")
-    tex = composite_maps(maps, res)
+    tex_dir = os.path.join(os.path.dirname(os.path.abspath(args.out)), "textures") if args.out else OUT_TEX
+    tex = composite_maps(maps, res, tex_dir)
     report["textures"] = {k: [res, res] for k in tex}
 
     # ---------------------------------------------------------------- final material, join, export
@@ -703,8 +776,10 @@ def build(args):
     qa = skin.stretch_report(body, arm)
     report["stretch_qa"] = qa
     pipeline.log("stretch QA: " + ", ".join(f"{k}: bad {v['bad']} soft {v['soft']}" for k, v in qa.items()))
-    out = os.path.join(OUT_MODELS, "hero_brann.glb")
+    out = args.out or os.path.join(OUT_MODELS, "hero_brann.glb")
     pipeline.export_glb(out, [arm, body], scene_name="hero_brann")
+    # Existing character-look per-material opt-in, without altering shared rendering.
+    patch_rim_scale(out, 0.16)
     report["glb"] = out
     report["glb_mb"] = os.path.getsize(out) / 1e6
     report["seconds"] = time.time() - T0
@@ -719,8 +794,32 @@ def build(args):
         build_weapon_grudgebrand.build(args)
 
 
-def composite_maps(maps, res):
+def patch_rim_scale(path, scale):
+    """Add glTF material extras after export (the shared exporter disables extras)."""
+    import struct
+    with open(path, "rb") as f:
+        data = f.read()
+    magic, version, _ = struct.unpack_from("<4sII", data, 0)
+    n, kind = struct.unpack_from("<I4s", data, 12)
+    assert magic == b"glTF" and version == 2 and kind == b"JSON"
+    doc = json.loads(data[20:20+n].decode("utf8"))
+    for material in doc.get("materials", []):
+        material.setdefault("extras", {})["kcaRimScale"] = scale
+        if "normalTexture" in material:
+            material["normalTexture"]["scale"] = 0.35
+    chunk = json.dumps(doc, separators=(",", ":")).encode("utf8")
+    chunk += b" " * (-len(chunk) % 4)
+    tail = data[20+n:]
+    with open(path, "wb") as f:
+        f.write(struct.pack("<4sII", magic, version, 20+len(chunk)+len(tail)))
+        f.write(struct.pack("<I4s", len(chunk), b"JSON"))
+        f.write(chunk)
+        f.write(tail)
+
+
+def composite_maps(maps, res, output_dir=OUT_TEX):
     """Baked passes -> final atlas images (albedo sRGB with tinted AO/cavity, ORM, normal); dilated seams."""
+    os.makedirs(output_dir, exist_ok=True)
     alb = maps["albedo"]
     cov = alb[..., 3] > 0.5
     ao = maps["ao"]
@@ -740,10 +839,10 @@ def composite_maps(maps, res):
     n3 = pipeline.dilate(n3, cov, 16)
     # Blender images are bottom-up; keep as-is (UVs match Blender convention and the exporter flips nothing)
     tex = {}
-    tex["albedo"] = pipeline.save_png(rgb, os.path.join(OUT_TEX, "brann_albedo.png"), "brann_albedo", "sRGB",
+    tex["albedo"] = pipeline.save_png(rgb, os.path.join(output_dir, "brann_albedo.png"), "brann_albedo", "sRGB",
                                       linear_to_srgb=True)
-    tex["orm"] = pipeline.save_png(orm, os.path.join(OUT_TEX, "brann_orm.png"), "brann_orm", "Non-Color")
-    tex["normal"] = pipeline.save_png(n3, os.path.join(OUT_TEX, "brann_normal.png"), "brann_normal", "Non-Color")
+    tex["orm"] = pipeline.save_png(orm, os.path.join(output_dir, "brann_orm.png"), "brann_orm", "Non-Color")
+    tex["normal"] = pipeline.save_png(n3, os.path.join(output_dir, "brann_normal.png"), "brann_normal", "Non-Color")
     return tex
 
 

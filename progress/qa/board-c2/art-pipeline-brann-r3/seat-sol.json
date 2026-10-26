@@ -1,0 +1,60 @@
+{
+  "seat": "sol",
+  "item": "art-pipeline-brann",
+  "round": 3,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 5.5,
+    "lighting_render": 7,
+    "readability": 7,
+    "juice_feel": 6,
+    "fidelity_to_brief": 6.5,
+    "innovation": 5.5
+  },
+  "avg": 6.25,
+  "blind_tiles": {
+    "A": {
+      "score": 7,
+      "note": "Cohesive pixel silhouettes, clear heroic proportions and readable pose variation; visibly limited material and anatomical detail beside a modern production."
+    },
+    "B": {
+      "score": 6,
+      "note": "The barbarian and angled carry read, but his small, smooth torso, compressed head and blocky clothing look underdeveloped against the elaborate environment."
+    },
+    "C": {
+      "score": 9,
+      "note": "Distinctive silhouettes, expressive faces and carefully layered armour, cloth and skin give the lineup a consistent shipped-production finish."
+    }
+  },
+  "blind_result": "Scores recorded in seat-sol/blind-assessment.json before opening blind/key.json. Ours is B (6), below Golden Axe A (7) and below the modern Smite 2 reference C (9). Modern parity fails.",
+  "largest_gap": "The cream shoulder mantle reads as blunt pellets attached to two dark pads, rather than a thick fur pelt: head_views_4up.png yaw 0/35/90 and crops_4x.png show rounded capsule ends, exposed shoulder strips and sharp grey protrusions; stage1_still.png reduces these to a row of white knobs. Rebuild this mantle as a coherent pelt with overlapping directional tufts, tapered irregular tips and convincing shaded roots. Fixed means recognisable layered fur across both shoulders at the game camera, with no pad-like pellet rows or exposed spikes in the four head views.",
+  "secondary_notes": [
+    "Owner focus: clips/showcase_idle.mp4 and clips/showcase_walk.mp4 keep the face clear, but the bent foreground elbow and wrist remain braced while the upper body bobs. clips/showcase_run.mp4 shows an arm pump, partly lost behind the shoulder. Fresh seat-sol/duel-continuous-fixed/walk-idle-run.png f46-48 and run-to-idle.png f76-82 reveal a rapid downward wrist/carry sweep on state changes; stage the release/regrip with softer shoulder-elbow arcs and checked body/ground clearance. No obvious recurring loop-seam pop or gross arm-through-head penetration was visible at the sampled angles; full clearance is not established.",
+    "The groom remains visibly constructed: head_views_4up.png yaw 90/180 and crops_4x.png show broad smooth mane ribbons separated by deep openings, while the beard is a padded black chin mass with a poorly resolved moustache/mouth. These surfaces still fall short of finished stylized hair.",
+    "select_ready_brann.png contains no visible 3D roster and cannot establish Brann's select appearance. The settled replacement seat-sol/select-check/select_ready_loaded.png does show him, with a readable heroic pose; its report has RTX 5070 rendering and zero page/console errors."
+  ],
+  "evidence": [
+    "progress/qa/board-c2/art-pipeline-brann-r3/blind/blind.png",
+    "progress/qa/board-c2/art-pipeline-brann-r3/seat-sol/blind-assessment.json",
+    "progress/qa/board-c2/art-pipeline-brann-r3/blind/key.json",
+    "progress/qa/board-c2/art-pipeline-brann-r3/duel_sheet_12.png",
+    "progress/qa/board-c2/art-pipeline-brann-r3/stage1_still.png",
+    "progress/qa/board-c2/art-pipeline-brann-r3/stage1_sheet_12.png",
+    "progress/qa/board-c2/art-pipeline-brann-r3/head_views_4up.png",
+    "progress/qa/board-c2/art-pipeline-brann-r3/crops_4x.png",
+    "progress/qa/board-c2/art-pipeline-brann-r3/showcase_loops.png",
+    "progress/qa/board-c2/art-pipeline-brann-r3/select_ready_brann.png",
+    "progress/qa/board-c2/art-pipeline-brann-r3/clips/duel.mp4",
+    "progress/qa/board-c2/art-pipeline-brann-r3/clips/stage1_melee.mp4",
+    "progress/qa/board-c2/art-pipeline-brann-r3/clips/showcase_idle.mp4",
+    "progress/qa/board-c2/art-pipeline-brann-r3/clips/showcase_walk.mp4",
+    "progress/qa/board-c2/art-pipeline-brann-r3/clips/showcase_run.mp4",
+    "progress/qa/board-c2/art-pipeline-brann-r3/seat-sol/duel-continuous-fixed/clip.mp4",
+    "progress/qa/board-c2/art-pipeline-brann-r3/seat-sol/duel-continuous-fixed/walk-idle-run.png",
+    "progress/qa/board-c2/art-pipeline-brann-r3/seat-sol/duel-continuous-fixed/run-to-idle.png",
+    "progress/qa/board-c2/art-pipeline-brann-r3/seat-sol/duel-continuous-fixed/clipcheck.json",
+    "progress/qa/board-c2/art-pipeline-brann-r3/seat-sol/duel-continuous-fixed/report.json",
+    "progress/qa/board-c2/art-pipeline-brann-r3/seat-sol/select-check/select_ready_loaded.png",
+    "progress/qa/board-c2/art-pipeline-brann-r3/seat-sol/select-check/report.json"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "item": "art-pipeline-brann",
+  "round": 3,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r3/blind/blind.png",
+      "what": "Blind side-by-side composite: three tiles labelled with letters only, in random order. Game-camera tile is Stage 1 gameplay at 1600x900 with the HUD (top 220 px) cropped out. References: the modern-polish stylized hero lineup (smite2) and the Golden Axe player select screen."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r3/duel_sheet_12.png",
+      "what": "12 evenly spaced frames from the Duel clip (duel_pinned2, 197 frames at 50 ms, 1280x720 MP4 frames), each labelled with the hero state the game reported at that frame: idle, walk left, walk right, run, light attack. Duel stage, Brann human-driven, wave foes held 9 units ahead during idle and locomotion and released for the light attacks."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r3/stage1_still.png",
+      "what": "Stage 1 game camera, 1600x900 still (frame 11 of the Stage 1 melee clip, idle segment, HUD visible). Brann in the centre with two foes on the left and right, legs and ground visible."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r3/stage1_sheet_12.png",
+      "what": "12 evenly spaced frames across the full 60-frame Stage 1 melee clip (33 ms per frame, 1280x720 MP4 frames), labelled with the scripted segment: idle, walk right, light 1, light 2, light 3, idle end. Foes present; HUD visible."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r3/head_views_4up.png",
+      "what": "Brann head and shoulders, showcase close camera (cam=close, spin=0), 1600x900 stills at yaw 0, 35, 90 and 180 degrees. Each yaw was verified on the actor's body rotation before its shot."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r3/crops_4x.png",
+      "what": "4x nearest-neighbour crops from the close views and the Stage 1 still: beard and jaw (yaw 0), fur mantle and harness (yaw 35), mane (yaw 90), mane (yaw 180), and a shoulder and background silhouette edge at the Stage 1 game camera."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r3/showcase_loops.png",
+      "what": "Showcase close loops of Brann (hero=brann, cam=close, spin=0, 24 frames at 50 ms), three rows: anim=idle, anim=walk, anim=run. Each row is the 12-tile contact sheet from its capture."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r3/select_ready_brann.png",
+      "what": "Character select screen with Brann readied by P1 (READY stamp on the Brann card, 1P flag). Top: full frame scaled to 1000 px wide. Bottom: 2x nearest crop of the Brann card."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r3/clips/duel.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "what": "Duel mode clip, 197 frames at 50 ms: idle 3 s, walk left, walk right, run (double-tap right), four light attack bursts. Stage duel, Brann human-driven."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r3/clips/stage1_melee.mp4",
+      "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0",
+      "what": "Stage 1 game camera clip, 60 frames at 33 ms (warm 8000 ms first): idle, walk right, three light attacks, idle end. Foes present; HUD visible. The clipcheck spike at 1.75 s (frame 53) falls in the idle-end segment, after the third light attack."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r3/clips/showcase_idle.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "what": "Showcase close loop, hero=brann anim=idle cam=close spin=0, 24 frames at 50 ms."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r3/clips/showcase_walk.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "what": "Showcase close loop, hero=brann anim=walk cam=close spin=0, 24 frames at 50 ms."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r3/clips/showcase_run.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "what": "Showcase close loop, hero=brann anim=run cam=close spin=0, 24 frames at 50 ms."
+    }
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json"
+}

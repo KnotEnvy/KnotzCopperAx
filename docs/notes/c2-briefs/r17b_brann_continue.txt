@@ -1,0 +1,46 @@
+CONTINUE: Brann iter 3, session 2 (GPT-6.1 Terra, xhigh). Same brief as before: docs/notes/c2-briefs/r17_brann.txt (re-read its
+RULES and EVIDENCE sections). Your own notes are in docs/notes/art-pipeline-brann.md, "## Wave C2 r17 (iter 3, Terra)", checkpoints 1-7.
+
+WHERE YOU STOPPED: draft edits in blender/build_hero_brann.py (beard, mantle, mane, harness) and a locomotion carry change in
+src/anim/clips/hero_brann.js. No fast/release bake ran; the shipped GLB is still r2. The board cannot judge a draft: THIS SESSION
+MUST END WITH A NEW, VALIDATED hero_brann.glb IN THE GAME (one release bake), unless a hard blocker stops you. If so, say
+exactly what blocked you.
+
+ORCHESTRATOR REVIEW of progress/shots/art-pipeline-brann/r3/preview3/full_upper.png against docs/refs/c2/heroes/brann_head.png:
+  1. FACE: reads gaunt and skeletal (sunken cheeks, bony skull planes, bulging pale eyes, brows as dashed pixel strips). The
+     reference is a heavy, FLESHY, masculine face: full cheeks, thick neck, a broad square jaw, a heavy brow ridge with solid
+     dark brows, eyes deep under the brow (shadowed, not bulging). If this face is the r2 face, the clay light may exaggerate it,
+     but check it in the engine with textures before you bake. Fix the brow strips (voxel too fine for them → solid painted brow
+     shapes or a slightly thicker sculpted brow mass).
+  2. BEARD: a black blob with a hard stepped edge. Target: a short, dense, boxed beard following the jaw, a moustache joining it,
+     a soft broken edge on the cheeks and neck, and strand-group relief.
+  3. FUR MANTLE: a row of pointed tusks/claws. Target: a big ROLLED pelt over each shoulder (thick volume, reaching the deltoid
+     and wrapping to the back), its surface made of many soft overlapping tufts lying DOWN and back, with irregular, feathered
+     edges. No spikes pointing out.
+  4. MANE: still a slab; back view = a sheet with grooves and drippy tendrils. Target: 8-12 big separate locks swept back from
+     the hairline, standing off the skull at the crown, separated by real gaps and shadow, tapering into points past the
+     shoulders.
+  METHOD HINT: the SDF voxel sculpt is the weak point for hair and fur at this scale. Seraphine's newer pipeline uses separate
+  card/shell meshes (blender/seraphine_hair_cards.py, blender/seraphine_scalp_flow.py; notes in docs/notes/hero-seraphine.md
+  "Wave C2"). For Brann, mane locks, beard and fur tufts as separate low-poly shell/card meshes (skinned to head/neck/shoulder
+  bones, alpha-tested or solid tapered shells, their own atlas region with strand/tuft painting) will very likely read better
+  than more SDF clumps. Use your judgement; just don't spend the session iterating on SDF previews again.
+  5. ARMS: the locomotion change is too small to see. Walk still moves only the weapon a few cm. Add real upper-body motion:
+     shoulder/chest counter-rotation against the hips each step (torso yaw ± ~6-8°, slight roll), elbows and the two-hand carry
+     bobbing and swinging with the steps, and an idle with visible breathing in the shoulders and a slow weight shift. In the
+     run, check that the off arm reads as a natural pump (fist travels from hip to chest height) and the trailing blade never
+     clips the leg or kilt. Check loop seams and idle↔walk↔run blends in the Duel recording (state changes visible, no pop).
+  6. WHITE HALO + WHITE FRAGMENTS (from the baseline): diagnose in the engine with the r2 GLB first (try &grey=1, the
+     characterLook rim off, and texture-padding inspection), so the cause is known before the bake.
+
+PLAN: in this order:
+  a. Halo diagnosis (≤ 30 min).
+  b. Hair/beard/fur method.
+  c. One fast build → engine check (showcase + stage camera).
+  d. Fix.
+  e. ONE release.
+  f. validate-glb, skinCheck, perf A/B, the evidence list from the brief (head panel vs reference, turnaround, 4x crops, Duel
+     MP4 + sheets, before/after arms, r2-vs-r3).
+  g. progress → critic.
+Keep a checkpoint line in your notes after every step. Kill every process you started. Do not commit. End with the same json
+block as the brief.

@@ -1,0 +1,111 @@
+You are the Blender + hero builder for BRANN STORMHEWN on KnotzCopperAx (GPT-6.1 Terra, xhigh — a NEW builder on this item).
+Item: art-pipeline-brann, iter 3 (round C2 r17, 2026-10-26). Work context-lean (grep / sed ranges, no whole big files or big JSON
+dumps; write checkpoint lines in your notes as you go so a resumed session can continue).
+
+WHERE WE ARE. The game is built end to end (5 stages, bosses, 1P/2P, Duel). The owner has played the whole game, likes how it
+plays, and now wants the art brought up to the bar one model at a time, starting with Brann. Brann was last rebuilt in Wave B2
+(Sept 2026) and the critic gave 6.3 FAIL. He is now the weakest hero model on screen. The owner wants two things checked closely:
+the MODEL against the reference, and the ARM MOVEMENT in idle, walk and run, tested in Duel mode in the game.
+
+READ FIRST:
+  - docs/ART_PIPELINE.md (the Blender how-to: build commands, validator, viewer, skinCheck).
+  - docs/notes/art-pipeline-brann.md (the previous builder's notes: SDF sculpt pipeline, anatomy.head, hair.groom_swept,
+    kilt springs, known gaps). You inherit this pipeline: blender/build_hero_brann.py + blender/lib/**.
+  - docs/DESIGN.md (Brann row + hero rules).
+  - For a newer hero pipeline that scored higher, skim the latest "Wave C2" sections in docs/notes/hero-seraphine.md and
+    docs/notes/hero-gorrim.md (hair cards, face topology, select grade). Reuse their methods where they help.
+  - progress/items/art-pipeline-brann.json (last critic gaps).
+
+REFERENCES (reference only, never ship them):
+  - docs/refs/c2/heroes/brann_head.png (+ .prompt.txt): the head / shoulders TARGET (front, 3/4, profile). Approved by the owner.
+  - docs/refs/c2/heroes/hero_weapons.png, hero_weapons_in_hand.png, hero_weapons_closeups.png: Grudgebrand and how a
+    two-hander sits in the hands (Brann's grip and carry).
+  - For the body below the shoulders there is no Brann sheet: follow DESIGN.md and the in-hand weapons sheet. Keep his current
+    colour blocking (crimson tartan kilt, dark leather, dark boots, bronze skin), which the earlier board credited.
+  Translate the references into the stylised game asset at game-camera scale first: big volumes, value groups and silhouettes,
+  not photoreal strands.
+
+BASELINE LOOK (orchestrator, captured today on :5190; see progress/tmp/brann_base/{idle,walk,run}/sheet.png, walk_crop.png,
+run_crop.png). Compared with brann_head.png:
+  1. NO BEARD. The reference has a short, dense black beard + moustache framing a square jaw. Ours is clean-shaven.
+  2. NO FUR MANTLE. The reference has a big cream/ivory fur mantle over both shoulders in chunky tufted clumps, and a brown
+     tooled-leather harness: a wide diagonal strap with stitching and rivets, a bronze lion-head disc on the chest and a bronze
+     ring. Ours has thin dark straps with a small disc and a bare upper body.
+  3. MANE. The reference is a thick, long black mane swept back from a widow's-peak hairline, standing off the skull in big
+     separate clumps and falling past the shoulders. Ours is a thin skull-tight cap with a few strands, and WHITE/CREAM
+     FRAGMENTS show inside the hair (alpha-card or atlas-padding bleed).
+  4. WHITE HALO. A cream/white fringe runs along the silhouette edges (shoulders, arms, kilt hem; white patches on the kilt).
+     Find the cause (UV island padding/dilation in the bake, mip bleed from a light atlas background, alpha edges, or the
+     characterLook rim). Fix it on your side if it is the asset; if it is the shared look shader, make the smallest
+     Brann-safe fix and report it.
+  5. FACE. The reference has a heavy brow, a scowl, deep-set eyes, a strong straight nose, a square jaw and two thin pale scars
+     (brow + cheek). Ours reads crude at close range: dark band scars, a flat lower face, painted-looking features.
+  6. TORSO/KILT. Carved slit-like shading on the lats/ribs. Low-res, stretched tartan on the thigh. Skin shows through the kilt
+     side gap when he walks.
+  7. ARMS (owner focus). Idle and walk use the SAME locked upper body: sword held upright in front of the face, the left hand
+     hidden. Walk has no shoulder or arm motion at all. Run trails the blade one-handed with a stiff pumping off arm.
+
+GOALS, in order:
+  A. MODEL = THE REFERENCE from the shoulders up: beard + moustache (sculpted clumps or cards, on the jaw, no floating), fur
+     mantle, leather harness with the bronze lion disc and ring, the thick swept mane standing off the skull in 8-12 large
+     separate locks with tapered tips, and the face (brow, scowl, deep eyes, nose, jaw, thin pale scars). Remove the white
+     fragments and the white halo. It must read at gameplay camera distance (1600x900, stage camera) AND at a select / close
+     camera.
+  B. ARMS in idle / walk / run (src/anim/clips/hero_brann.js locomotion section; the brann entry of src/anim/profiles.js if
+     needed). Idle: a relaxed but ready two-handed carry (sword angled across the body or resting on the shoulder, NOT
+     vertical in front of the face), breathing in the shoulders and a slow weight shift, both hands visible on the grip.
+     Walk: shoulders counter-rotating against the hips, elbows and sword bobbing with each step, weight. Run: a believable
+     heavy-sword run, either a two-handed port across the chest or a one-handed carry with a strong, natural off-arm pump. No
+     arm passing through the torso, kilt, head, mantle or mane; no locked elbows; no pops at the loop seam or on
+     idle↔walk↔run blends. Only change idle, walk and run (and run start/stop transitions if they exist). Keep every combat
+     clip's frame timing and hit frames, which are tied to characters/movesets/brann.js.
+  C. Body polish if there is budget left: the lats/ribs shading, kilt tartan resolution, the kilt side gap.
+
+TESTING IN DUEL MODE (owner request). Check the animations in the real game, not just the viewer:
+  - Duel: `/?mode=stage&stage=duel&p1=brann` on http://127.0.0.1:5190 (if that URL does not start Duel, go through the title
+    menu: DUEL → select Brann; tools/scenarios/flow.mjs shows how the flow is driven). Use a scenario (tools/scenarios/*.mjs
+    style) that has Brann stand idle about 3 s, walk left and right, run (double-tap) across the arena and fight a wave.
+    Record an MP4 and make sheets from evenly spaced frames.
+  - Also: `/?mode=showcase&what=hero&id=brann&anim=idle|walk|run&nocache` close sheets, and `__KCA.debug.skinCheck()`
+    (0 stretched tris target) over idle / walk / run / light_1 / heavy / jump.
+
+RULES:
+  - Owner files for this round: blender/build_hero_brann.py, public/assets/models/hero_brann.glb, public/assets/textures/brann_*,
+    src/anim/clips/hero_brann.js, the brann entry in src/anim/profiles.js, docs/notes/art-pipeline-brann.md. blender/lib/** is
+    SHARED by every other model: only ADDITIVE, opt-in changes (new functions or new parameters with the old default) so no
+    other asset's rebuild would change. Do not touch the weapon GLBs (hero-weapons item), other heroes, enemies, bosses, stages
+    or the shared animation kit (_kit.js, humanoid_base.js, Animator.js, RigPost.js, springs.js) unless a one-line opt-in for
+    Brann is unavoidable; then say so in your notes.
+  - Keep: ≤ 30k tris, the rig bone names and hierarchy (the engine and the mount/ride clips depend on them), the weapon sockets /
+    grip_offhand two-hand IK, kilt spring bones, validate-glb OK, 0 inverted triangles. If you add beard/mane/mantle spring
+    bones, the profile springs table already has hair / beard / cape entries; wire them only for Brann.
+  - Perf: every stage x phase ≤ 12 ms on the ~1650 Ti estimate (docs/PERF.md). Round-16 gate max was S2 combat 11.11 ms. Give a
+    same-session perf A/B (old GLB vs new) on stage 1 combat with Brann (tools/perfbench.mjs).
+  - Machine: Blender ONLY via tools/blender-run.mjs (hard cap 3 Blenders machine-wide; you are the only builder this round, but
+    still run ONE Blender job at a time: fast/preview while iterating, ONE release at the end). Captures ONLY via
+    tools/capture.mjs; browsers ONLY via tools/lib/browser.mjs on the shared Xvfb :99. Captures wait while a Blender GPU job
+    runs (locks.mjs); do not bypass the memory gate or the GPU lock. Use the dev server http://127.0.0.1:5190 (KCA_PORT=5190);
+    never start or stop a dev server. Node: /home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (plain
+    `node` can print an fnm error; the error is harmless if the command runs).
+  - GPU resets (Windows TDR) can corrupt a capture (striped frames, gpuEvents in report.json): re-run it once and note it.
+  - Git: hands off (no checkout/restore/stash/reset/clean/commit).
+
+EVIDENCE (save under progress/shots/art-pipeline-brann/r3/, and list every path in your final json):
+  - side-by-side panel: brann_head.png vs your head at front / 3/4 / profile at 2x (true yaw 0 / 35 / 90), same framing.
+  - full-body turnaround (viewer, 0/90/180/270) + a greyscale panel showing ≥ 4 value groups.
+  - close crops at 4x: beard/jaw, fur mantle + harness disc, mane at profile and back, silhouette edge (proof the white halo
+    is gone).
+  - stage-1 gameplay still at 1600x900 with Brann among foes (stage camera).
+  - DUEL MP4 + sheet (idle → walk → run → fight) and showcase sheets for idle / walk / run (12 evenly spaced frames each),
+    plus a before/after arm panel: baseline progress/tmp/brann_base/*/sheet.png vs new.
+  - skinCheck table (idle / walk / run / light_1 / heavy / jump / taunt), validate-glb output, tri count, perf A/B.
+  - an r2-vs-r3 panel (old vs new at the same views).
+  List the references you used in refs_used.
+
+FINISH: notes section "## Wave C2 r17 (iter 3, Terra)" in docs/notes/art-pipeline-brann.md (what changed, why, what's left);
+`node tools/progress.mjs --item art-pipeline-brann --status building --iter 3` when you start and
+`node tools/progress.mjs --item art-pipeline-brann --status critic --iter 3 --note "..." --shot <best still>` when done. Kill
+every process you started (`ps -o pid,etime,args -u knotz2 | grep -E "capture|blender|chrom|perfbench"`). Do not commit.
+End your final message with ONE fenced json block:
+{"item":"art-pipeline-brann","iter":3,"builder":"gpt-6.1-terra","changed_files":[...],"tris":n,"validate":"OK|FAIL",
+ "skincheck":{...},"perf_ab":{...},"evidence":[...],"refs_used":[...],"duel_tested":true|false,"known_issues":[...]}

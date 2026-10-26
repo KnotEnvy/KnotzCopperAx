@@ -3,12 +3,13 @@
   "title": "Art pipeline + Hero: Brann (Blender)",
   "wave": "A",
   "status": "critic",
-  "iter": 2,
-  "score": 6.3,
+  "iter": 3,
+  "score": 6.17,
   "verdict": "FAIL",
-  "gap": "The mane reads as a slab of dripping black wax, not hair: vertical carved grooves with dark alpha-gap holes between clumps, a flat uniform glossy sheen, and no strand tapering or volume break at the crown (confirmed in fresh back-view capture progress/shots/critic/art-pipeline-brann-r2/crop_backhair.png). Rebuild the mane clumps with tapered strand silhouettes, close the inter-clump gaps, and vary roughness/AO between clumps so it reads as groomed hair instead of melted wax at both game distance and close-up.",
-  "note": "resumed after cutoff: relaunching release build#2 (darker kilt, saturated bronze skin, face nose/lips, rough blue-black mane)",
+  "gap": "Board C2 r17 (Terra build; Muse 6.3 / Sol 6.25 / Opus 5.5) FINAL for this pass (no gain over 6.3 -> one round per owner rule). Largest gaps: fur mantle = popcorn/pellet lumps on dark pads, bare deltoid with a white blotch in side view (want one continuous shaggy pelt draping 1/3 down the upper arm); mane = flat ribbon locks on a skullcap with glossy wax sheen; beard = black slab hiding the mouth, no moustache; faceted face, faint scars. Arms: idle<->walk clean, run off-arm pump reads, but idle/walk lock both arms (upper body glides) and idle<->run whips the blade through vertical in ~120 ms, tip through the floor/front leg - needs an authored carry-swap arc or transition clip.",
+  "note": "GLB contract OK, 25886 tris; sampled skinCheck nonzero, exporter mesh warning and reference fidelity gaps remain; review r3 evidence.",
   "shots": [
+    "progress/shots/art-pipeline-brann/r3/release_views/yaw_35.png",
     "progress/shots/critic/art-pipeline-brann-r2/v_34/shot.png",
     "progress/shots/art-pipeline-brann/r2c/sheet_viewer.png",
     "progress/shots/critic-brann/r1/three-quarter/shot.png",
@@ -34,8 +35,16 @@
       "verdict": "FAIL",
       "gap": "The mane reads as a slab of dripping black wax, not hair: vertical carved grooves with dark alpha-gap holes between clumps, a flat uniform glossy sheen, and no strand tapering or volume break at the crown (confirmed in fresh back-view capture progress/shots/critic/art-pipeline-brann-r2/crop_backhair.png). Rebuild the mane clumps with tapered strand silhouettes, close the inter-clump gaps, and vary roughness/AO between clumps so it reads as groomed hair instead of melted wax at both game distance and close-up.",
       "shot": "progress/shots/critic/art-pipeline-brann-r2/v_34/shot.png"
+    },
+    {
+      "t": "2026-10-26T22:02:35.068Z",
+      "iter": 3,
+      "score": 6.17,
+      "verdict": "FAIL",
+      "gap": "Board C2 r17 (Terra build; Muse 6.3 / Sol 6.25 / Opus 5.5) FINAL for this pass (no gain over 6.3 -> one round per owner rule). Largest gaps: fur mantle = popcorn/pellet lumps on dark pads, bare deltoid with a white blotch in side view (want one continuous shaggy pelt draping 1/3 down the upper arm); mane = flat ribbon locks on a skullcap with glossy wax sheen; beard = black slab hiding the mouth, no moustache; faceted face, faint scars. Arms: idle<->walk clean, run off-arm pump reads, but idle/walk lock both arms (upper body glides) and idle<->run whips the blade through vertical in ~120 ms, tip through the floor/front leg - needs an authored carry-swap arc or transition clip.",
+      "shot": "progress/shots/art-pipeline-brann/r3/release_views/yaw_35.png"
     }
   ],
   "created": "2026-09-23T00:01:31.177Z",
-  "updated": "2026-09-24T06:53:18.943Z"
+  "updated": "2026-10-26T22:02:35.068Z"
 }

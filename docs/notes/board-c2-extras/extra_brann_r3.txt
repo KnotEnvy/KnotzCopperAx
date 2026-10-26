@@ -1,0 +1,16 @@
+WHAT THIS ITEM IS: Brann Stormhewn, the barbarian greatsword hero (body, face, hair, outfit, and his LOCOMOTION upper-body motion;
+his sword Grudgebrand is judged in a separate item), judged at the game camera, in Duel mode, on the select screen and in
+close-ups. History: 4.3 (Wave A r1, one tan value), 6.3 (Wave B2 r2, colour blocking credited; "the mane reads as a slab of
+dripping black wax"). Not worked since; the rest of the game moved on around him. This round (C2 r17, a NEW builder) rebuilt
+the head and shoulders against an owner-approved head/shoulders concept: a short black beard + moustache framing a square
+jaw, a big cream fur mantle over both shoulders, a brown leather harness with a bronze disc, a thick swept-back black mane in
+big locks, a heavy scowling face with two thin pale scars. It also reduced the pale rim outline on Brann and changed idle /
+walk / run: an angled two-hand carry instead of the sword held upright in front of his face, shoulder counter-rotation in the
+walk, an off-arm pump in the run. Release 25,886 tris, perf unchanged (stage 1 combat 6.99 ms est. 1650 Ti before and after).
+Builder's own caveats: the face, beard, mantle and mane do not yet fully match the concept; small skin-stretch counts in walk /
+run / heavy / jump (skinCheck); the run off arm is partly hidden behind the shoulder.
+OWNER FOCUS (give it real weight in juice_feel and readability): the ARM MOVEMENT in idle, walk and run, judged in the Duel
+clip and the showcase loops: do the arms and shoulders move naturally with the steps and breath, with no clipping through the
+torso, kilt, mantle or head, no locked elbows, and no pops at loop seams or idle↔walk↔run changes? Then judge the model: at
+the game camera first (does he read as a finished, appealing barbarian hero?), then the head views and close-ups. Name the
+largest gap so the next builder can act on it (what, where, what "fixed" looks like).
