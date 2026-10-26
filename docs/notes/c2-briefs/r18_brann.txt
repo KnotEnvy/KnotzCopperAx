@@ -1,0 +1,59 @@
+You are the Blender + hero builder for BRANN STORMHEWN on KnotzCopperAx (GPT-6.1 Sol, xhigh). Item: art-pipeline-brann, iter 4.
+Read docs/notes/c2-briefs/r18_common.txt first (round rules, 75k budget, machine rules, json block). Your dev server: KCA_PORT=5191.
+Work context-lean (grep / sed ranges; checkpoint lines in your notes as you go).
+
+OWNER DIRECTION (verbatim intent): "Revert back to the old Brann … I like the original character more than this bearded version,
+the fur pauldrons could stay." So:
+  - The ORIGINAL Brann (Wave B2 r2) is back in the game: public/assets/models/hero_brann.glb (27,256 tris), textures
+    public/assets/textures/brann_*, and blender/build_hero_brann.py are restored to that version. Keep HIS IDENTITY: CLEAN-SHAVEN
+    face (NO beard, NO moustache), the long black mane, bronze skin, the crimson tartan kilt, the dark leather harness, the wolf-fur
+    boot tops, the overall proportions and colour blocking. Make THAT character look really good.
+  - ADD FUR PAULDRONS on both shoulders (the one thing the owner liked from the rejected r3 build by another model, commit
+    bba7261). r3's version was criticised as "popcorn/pellet lumps on dark pads" with bare deltoid and a white blotch on the skin
+    in side view. Build them properly: a thick, continuous shaggy pelt capping each shoulder and draping over the outer deltoid
+    about a third of the way down the upper arm, made of overlapping, tapered, directional tufts lying down and back, an
+    irregular feathered edge, shaded roots; skinned to clavicle/upper arm so arm swings and the sword carry never push through
+    it; no white texels on the skin. Must read in SIDE VIEW (the belt-scroll camera sees him side-on most of the time).
+    You may reuse r3 code as a starting point: `git show bba7261:blender/build_hero_brann.py` (also has patch_rim_scale, which
+    writes material extras kcaRimScale so the engine rim light is scaled down for Brann; r3 found the shared rim light caused
+    the pale outline/halo on his silhouette and a cream cap on the dark mane).
+
+WHAT TO IMPROVE (you now have up to 75,000 tris; Brann r2 uses 27k):
+  1. MANE: the long-standing gap since Wave A: "a slab of dripping black wax": vertical carved grooves, glossy uniform sheen, no
+     taper or crown volume. Target: 8-12 big separate locks swept back from the hairline, standing off the skull at the crown,
+     real gaps/shadow between locks, tapering into points past the shoulders, strand-group detail inside each lock, matte-to-
+     satin roughness variation, no pale rim cap. Use the mane and hairline of docs/refs/c2/heroes/brann_head.png for VOLUME and
+     LOCK SHAPES only. The SDF voxel sculpt was the weak point for hair/fur in both previous attempts: Seraphine's newer card/shell
+     approach (blender/seraphine_hair_cards.py, blender/seraphine_scalp_flow.py, docs/notes/hero-seraphine.md "Wave C2") is the
+     method to consider. You built Seraphine's r15-r17 hair yourself.
+  2. FACE: keep the original face's identity (clean-shaven, heavy brow, square jaw) but use the budget for clean, smooth forms at
+     close range: no facets, a strong nose, deep-set eyes under the brow, two thin pale scars (brow + cheek) that read, solid brows.
+     brann_head.png is a good guide for the brow/eye/nose/jaw PLANES; ignore its beard.
+  3. BODY: smooth deforming shoulders/elbows/knees, hands with real fingers on the grip, harness straps with thickness and
+     stitching, crisper kilt tartan (no stretching on the thigh, no skin showing through the kilt side gap in walk), and fix the
+     carved slit-like shading on the lats/ribs.
+  4. HALO + WHITE FRAGMENTS: the old model shows a cream fringe along the silhouette and white specks in the hair at the game
+     camera (see progress/tmp/brann_base/walk_crop.png, run_crop.png). Fix both (rim scale via kcaRimScale + texture padding /
+     alpha edges); prove it with a 4x silhouette crop at the stage camera.
+  5. ARMS / LOCOMOTION (owner focus from the last round; test in DUEL: `/?mode=stage&stage=duel&p1=brann`). Current
+     src/anim/clips/hero_brann.js keeps the r3 angled two-hand carry. The last board found: idle and walk keep both arms locked in
+     the carry so the upper body glides; the idle↔run blend whips the greatsword through vertical in ~120 ms with the TIP THROUGH
+     THE FLOOR and across the front leg (both directions). Fix: idle with breathing in the shoulders and a slow weight shift, walk
+     with shoulder counter-rotation and elbows/carry moving with the steps, and an authored carry-swap arc (blade up and back over
+     the shoulder) or a short transition so the tip stays above the ground and outside the legs. Check that the new pauldrons and
+     mane don't clip in idle/walk/run/attacks. Keep every combat clip's frame timing and hit frames (tied to
+     characters/movesets/brann.js).
+
+FILES YOU OWN: blender/build_hero_brann.py (+ new blender/brann_*.py helpers if you like), public/assets/models/hero_brann.glb,
+public/assets/textures/brann_*, src/anim/clips/hero_brann.js, the brann entry of src/anim/profiles.js, docs/notes/art-pipeline-brann.md.
+Not the weapon GLB (weapon_grudgebrand is the weapons item).
+
+EVIDENCE (progress/shots/art-pipeline-brann/r4/): full-body turnaround (0/90/180/270) old vs new; head front/3-4/profile/back old vs
+new at 2x; 4x crops: pauldron side view, mane profile + back, face, silhouette edge at the stage camera; stage-1 gameplay still
+1600x900 among foes; select screen with Brann; Duel MP4 + 12-frame sheet from evenly spaced frames (idle → walk → run → stop →
+attack), with a frame-by-frame (≥ 30 fps) strip of the idle→run and run→idle transitions; skinCheck table (idle/walk/run/light_1/
+heavy/jump/taunt/knockdown); validate-glb; tris per part; perf A/B (r18_common). If your tools include image generation, you MAY
+make ONE full-body concept sheet of this clean-shaven Brann with fur pauldrons first (save docs/refs/c2/heroes/brann_r18_*.png +
+.prompt.txt; reference only, never shipped) and list it in refs_used.
+progress: `--item art-pipeline-brann --status building --iter 4` at start, `--status critic --iter 4 ...` at the end. Notes section
+"## Wave C2 r18 (owner round, Sol)". Do not commit. Kill every process you started. End with the json block from r18_common.txt.

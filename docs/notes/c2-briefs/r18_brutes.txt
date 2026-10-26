@@ -1,0 +1,52 @@
+You are the Blender + boss builder for THE BRUTE BROTHERS (GOR the Anvil + MOG the Butcher, the stage-1 boss pair) on KnotzCopperAx
+(GPT-6.1 Sol, xhigh). Item: bosses (Brute Brothers only), owner round. Read docs/notes/c2-briefs/r18_common.txt first (round rules,
+75k budget, machine rules, json block). Your dev server: KCA_PORT=5193. Work context-lean; checkpoint lines in your notes.
+
+CURRENT STATE: blender/build_boss_brutes.py (built Wave B17; notes in docs/notes/bosses.md, search "build_boss_brutes" and the
+"S3 checkpoint" lines) → public/assets/models/boss_brute_gor.glb (17.1k tris) + boss_brute_mog.glb (17.9k tris), textures
+public/assets/textures/boss_brute_*; hammers boss_brute_hammer_gor/mog.glb (3,000 tris each, blender/build_boss_weapons.py
+--only hammer_gor,hammer_mog). Gameplay: src/enemies/types/boss_brute.js (tiers gor/mog, heights 3.1/3.0 m, hurtbox),
+encounter src/enemies/bosses/brute_brothers.js, stance/idle/walk src/anim/clips/boss_brute.js (falls through to ogre clips).
+Showcase: `/?mode=showcase&what=boss&id=brute_brothers` (also &scene=fight, &anim=); stage-1 boss: see bosses.md for the URL
+(stage 1, boss screen).
+
+ORCHESTRATOR LOOK TODAY (progress/tmp/brute_base/shot.png, showcase): at this angle the brutes read as a HEADLESS heap of brown
+leather and straps. The deep hunch sinks the head below the shoulder line: only a horned helm sits on top, and no face, jaw or tusks
+are visible. Skin is barely seen under bands of brown wraps, so everything sits in one brown value. The hands and feet are small
+and simple (a known "fingerless stub" note in bosses.md), and there is a pale rim halo along the edges. Mog behind is the same
+brown mass.
+
+TARGET: docs/refs/c2/enemies/ogre_brutes.png (+ .prompt.txt): two huge, fat, powerful ogres with
+  - a BIG readable ogre head pushed forward: heavy brow, small fierce eyes, a broad nose, an underbite with tusks;
+  - lots of bare, mottled, warty skin: GOR olive-green, MOG red with pale war-paint swirls/stripes;
+  - a pot belly, massive shoulders and forearms, big hands with real thick fingers on the haft;
+  - a dark leather harness crossing the chest with iron rings, a wide belt with a bronze boss, a shaggy fur loincloth with torn
+    hide flaps, spiked iron bracers, rag-wrapped shins and bare toes;
+  - huge iron-banded STONE-block hammers.
+Keep each brother's identity (bosses.md / boss_brute.js header: GOR = jade/green, horned helm, twin pauldrons; MOG = blood-red,
+crested half-helm, skull-trophy pauldron, chained forearm). Helms and pauldrons may stay only if the FACE stays clearly readable
+at the stage camera and in the boss intro. Otherwise shrink or drop them in favour of the reference read. The two brothers must
+read as different at a glance (colour, silhouette, gear).
+Use the 75k budget where it shows: head/face/tusks, hands, the belly/arm forms, fur and hide edges, chunky gear. The hammers may
+go up to 8,000 tris each (pass --tris 8000 to validate-glb for them; weapon atlases 1024-2048).
+
+ANIMATION / POSTURE: the hunch in src/anim/clips/boss_brute.js (idle/walk stance) buries the head. Adjust the stance so the head
+juts forward clearly above/ahead of the shoulders, keeping the heavy, apish read and every attack's timing (ogre moves:
+ground-pound, grab-and-toss, dash). Check that the new bulk doesn't clip through the hammer, and that grips still hold.
+
+KEEP: the rig contract both GLBs use (validate-glb PASS), heights/hurtbox in boss_brute.js (or update them consistently if the
+silhouette grows), the boss intro/card and encounter code untouched (except values tied to the model's size), stage-1 boss perf
+≤ 12 ms (2P boss fight = 2 heroes + 2 brutes on screen; give a perf A/B on stage 1 boss).
+
+FILES YOU OWN: blender/build_boss_brutes.py (+ new helpers), the hammer_gor/hammer_mog paths of blender/build_boss_weapons.py (no
+other weapons), public/assets/models/boss_brute_*.glb, public/assets/textures/boss_brute_*, src/anim/clips/boss_brute.js,
+src/enemies/types/boss_brute.js (size/hurtbox values only), docs/notes/bosses.md (your section). Other bosses, the regular Ogre
+Brute enemy (types/ogre.js, its GLB) and the ogre clips are not yours.
+
+EVIDENCE (progress/shots/bosses/r18-brutes/): old vs new: showcase lineup front / 3-4 / side / back; head close-up 2x of each brother;
+4x crops: face + tusks, hands on the haft, fur loincloth, hammer head; stage-1 boss fight still at 1600x900 with a hero (and the
+boss intro card frame); a 60-frame boss-fight clip (MP4 + sheet from evenly spaced frames) showing walk, ground-pound and a grab;
+skinCheck over idle/walk/attacks; validate-glb for all four GLBs; tris per part; perf A/B (r18_common).
+progress: `--item bosses --status building --note "Brute Brothers owner round (Sol)"` at start; at the end `--status critic --note
+"..." --shot <best still>` (no iter/score change). Notes section "## Wave C2 r18 (owner round, Sol) — Brute Brothers" in
+docs/notes/bosses.md. Do not commit. Kill every process you started. End with the json block from r18_common.txt.

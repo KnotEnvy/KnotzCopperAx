@@ -1,0 +1,48 @@
+You are the Blender + hero builder for SERAPHINE VEY on KnotzCopperAx (GPT-6.1 Sol, xhigh; you built her iter 15-17). Item:
+hero-seraphine, iter 18. Read docs/notes/c2-briefs/r18_common.txt first (round rules, 75k budget, machine rules, json block). Your
+dev server: KCA_PORT=5192. Work context-lean; checkpoint lines in your notes. Your own notes: docs/notes/hero-seraphine.md
+("Wave C2 r9 (iter 16)" and "Wave C2 r10 (iter 17)"), your pipeline: blender/build_hero_seraphine.py, seraphine_basemesh.py,
+seraphine_hair_cards.py, seraphine_scalp_flow.py, seraphine_mesh_clean.py, seraphine_mouth_finish.py.
+
+WHAT CHANGED: the hero triangle budget went from 30k to 75k (you shipped 29,888 and had to trade scalp sampling against the
+braid). The owner is the critic this round (no board) and wants her to look really good in the game. She should read as an
+appealing, lithe sabre-dancer heroine at the stage camera, on the select screen and in close-ups.
+
+THE LAST BOARD (C2 r17 = 6.67; Astra 6.83 / Muse 6.67 / Opus 6.5), what is still wrong:
+  1. FACE (Opus's largest gap; Astra/Muse agree it is weak): "small flat-lidded eyes with no lash/lid line, broad flat nose with
+     a dark nostril smudge, heavy square jaw and chin pad, no cheekbone highlight, thin flat mouth; war paint a pink plaster".
+     Target: stylised-heroine proportions: larger, slightly tilted eyes with a dark lid/lash line and a catchlight, a defined
+     cheekbone, a narrower jaw and chin, a refined nose with no dark smudge, shaped lips, the war-paint stripe with a painted
+     (textured, slightly broken) edge. Fix the uneven shading: abrupt dark 3/4 cheek and clavicle shading, the mouth-corner
+     shadow, the nose-base shading. Keep her face topology/rig working (expressions, if any).
+  2. HAIR (Astra's and Muse's largest gap): still "stacked solid lobes" — the front reads as a ribbed "pumpkin helmet",
+     broad slab edges and black triangular recesses above/behind the ear, a dark hard underside; at yaw 90 a thin pointed
+     overlap strand. Target: one flowing hairstyle front/profile/back: major locks with tapered curved overlaps and shallow
+     junctions, a soft feathered hairline, no shelf edges, no black wedges. With 75k you can afford real lock geometry and
+     more scalp sampling.
+  3. BRAID: below the (now smooth) cuff the braid renders as chunky faceted blocks at yaw 180. Make it a smooth, rounded,
+     plaited braid with enough segments. BUG to verify and fix: in an in-game face-camera frame the braid stuck out horizontally
+     along her outstretched arm (progress/qa/board-c2/hero-seraphine-r17/ingame_face/face_front.png) — check braid skin
+     weights (no arm influence) and the hair-spring limits/collision.
+  4. BODY / SELECT: she still reads stocky: thick upper arms, broad thighs, bulky greaves, wide shoulders, a small head, short
+     legs. Target: lithe dancer proportions (slimmer arms and thighs, slightly longer legs, lighter greaves, head a touch
+     larger), with the scale-leather torso reading as scales. Keep the select pose (hand on hip, S-curve) and her flat wrapped
+     boots. If you change proportions, keep the rig contract and re-check every gameplay clip (stretch, clipping, sabre grips).
+REFERENCES (reference only, never shipped): docs/refs/c2/heroes/seraphine_r17_head_turnaround.png, seraphine_r17_profile_hair_
+closeup.png (ignore its pointed V circlet: keep ONE small sun-disc), seraphine_r17_select_pose.png (ignore heeled boots),
+seraphine_face_expression.png, seraphine_full.png. If your tools include image generation and a better FACE reference would help,
+you MAY make one face sheet (front / 3/4 / profile, stylised heroine, same costume and circlet) saved as
+docs/refs/c2/heroes/seraphine_r18_face.png + .prompt.txt, and list it in refs_used.
+
+FILES YOU OWN: your Seraphine blender scripts above, public/assets/models/hero_seraphine.glb (check the actual filename in
+src manifest), public/assets/textures/seraphine_*, src/anim/clips/hero_seraphine.js (only if a proportion change needs a clip
+fix), the seraphine entry of src/anim/profiles.js, SELECT_GRADE.seraphine in src/ui/select3d.js, docs/notes/hero-seraphine.md.
+Not the sabres (weapons item), not other heroes.
+
+EVIDENCE (progress/shots/hero-seraphine/r18/): old vs new panels: full-body turnaround (0/90/180/270), head front/3-4/profile/back
+at 2x, 4x face crop (eyes/nose/mouth), 4x hair front + profile + braid at yaw 180, select screen both READY with a 2x crop of her,
+stage-1 still 1600x900, in-game face camera, a Duel clip (`/?mode=stage&stage=duel&p1=seraphine`: idle → walk → run → attacks;
+watch the braid) with a 12-frame sheet from evenly spaced frames; skinCheck table over her gameplay clips; validate-glb; tris per
+part; perf A/B (r18_common).
+progress: `--item hero-seraphine --status building --iter 18` at start, `--status critic --iter 18 ...` at the end. Notes section
+"## Wave C2 r18 (owner round, Sol)". Do not commit. Kill every process you started. End with the json block from r18_common.txt.

@@ -1,0 +1,47 @@
+OWNER MODEL ROUND (C2 r18, 2026-10-26). Applies to every builder this round. Read this, then your item brief.
+
+STATE. The game is built end to end, and the owner has played all 5 stages: the gameplay is solid and close to Golden Axe. The
+work now is making the key CHARACTER MODELS look really good. Gorrim is considered good. This round three models are rebuilt in
+parallel, each by GPT-6.1 Sol (xhigh): Brann, Seraphine and the Brute Brothers (stage-1 boss pair Gor + Mog).
+NO CRITIC BOARD this round: the OWNER is the critic and will playtest when the models are done. Build for how it looks and
+moves in the real game (stage camera, select screen, close/boss cameras), not for a rubric. When you finish, the orchestrator
+looks at your evidence, then hands the game to the owner.
+
+NEW TRIANGLE BUDGET (owner): heroes and bosses may use up to 75,000 triangles (tools/validate-glb.mjs now allows 75k for hero_*
+and boss_* character GLBs; docs/ART_PIPELINE.md §2). Use it where it makes the model look better (faces, hands, hair, fur,
+silhouette edges, hard-surface gear, smooth deforming joints), not as uniform density. Atlases stay 2048² (albedo + normal +
+ORM) unless you can show a clear win and stay inside the VRAM budget; say so in your notes if you change it.
+PERF STILL RULES: every stage x phase ≤ 12 ms on the ~1650 Ti estimate (docs/PERF.md; round-16 gate max S2 combat 11.11 ms).
+More triangles means more skinning and shadow work: give a same-session perf A/B (old GLB vs new) with tools/perfbench.mjs on
+the scenes where your model appears (heroes: stage 1 combat 2P with both heroes; Brutes: stage 1 boss). The 2P stage-1 boss
+fight can show Brann + Seraphine + both Brutes at once: whoever finishes LAST runs that combined A/B and reports it.
+
+MACHINE (WSL2, 47 GB RAM, RTX 5070, shared by 3 builders):
+- Blender ONLY via tools/blender-run.mjs; hard cap 3 Blenders machine-wide = one per builder. Run ONE Blender job of your own at
+  a time: fast/preview while iterating, ONE release at the end. The memory gate (tools/lib/memgate.mjs) queues jobs FIFO;
+  "waiting for memory"/"queued" is the gate working: wait, never bypass it.
+- Captures ONLY via tools/capture.mjs; browsers ONLY via tools/lib/browser.mjs on the shared Xvfb :99. At most 2 captures of
+  your own at a time. Captures WAIT while any Blender GPU job runs (tools/lib/locks.mjs) and vice versa. Do not kill a waiting
+  capture or set KCA_GPU_SHARE. CPU-only Blender renders (KCA_CYCLES_DEVICE=CPU) are exempt.
+- GPU resets (Windows TDR) can corrupt captures (striped frames, gpuEvents in report.json): re-run once and note it.
+- Dev servers: one per builder, same working tree, all hot-reload. Never start or stop a server yourself. Prefix tool commands
+  with KCA_PORT=<port> (or --host http://127.0.0.1:<port>):
+    :5191 Brann · :5192 Seraphine · :5193 Brute Brothers · :5190 spare/QA
+  If yours is down, post on docs/notes/_coord-C2.md and use :5190.
+- Do NOT pile builds into public/_bench: the dev servers load every file under public/ at startup (89 old bench builds made
+  each server hold 8.7 GB, so they were moved out today). Delete your own perfbench output folders under public/_bench when your
+  A/B is done.
+- Node: /home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (plain `node` may print a harmless fnm error).
+- When you finish: `ps -o pid,etime,args -u knotz2 | grep -E "capture|blender|chrom|perfbench"` and stop anything of yours.
+
+FILE OWNERSHIP: only your item's files (see your brief). blender/lib/** is SHARED by every model: only ADDITIVE, opt-in changes
+(new functions, or new parameters whose old default keeps every other asset's rebuild identical). Shared engine code (src/anim
+kit, Animator, RigPost, springs, characterLook, renderer) only with a minimal opt-in for your character, noted in your notes.
+Keep the rig contract (bone names/hierarchy, sockets, grip nodes, spring chains) so every existing clip, the mounts/ride clips
+and gameplay keep working; validate-glb must PASS.
+
+Git: hands off (no checkout/restore/stash/reset/clean/commit). Finish with your notes section ("## Wave C2 r18 (owner round,
+Sol)") in your item's notes file, a coordination line in docs/notes/_coord-C2.md, `node tools/progress.mjs --item <id> --status
+critic --iter N --note "..." --shot <best still>`, and end with ONE fenced json block:
+{"item":"..","builder":"gpt-6.1-sol","changed_files":[..],"tris":{..},"validate":"OK|FAIL","skincheck":{..},"perf_ab":{..},
+ "evidence":[..],"refs_used":[..],"known_issues":[..],"owner_playtest_tips":"where/how to see it in the game"}
