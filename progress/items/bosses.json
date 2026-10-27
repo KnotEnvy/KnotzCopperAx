@@ -7,8 +7,9 @@
   "score": 7.58,
   "verdict": "FAIL",
   "gap": "Varkhul idle/walk silhouette = column (arms/torso/cape merge); Morvane floor spark not seen in fight capture; hand flame below braziers; Varkhul fur/plume lumpy; s4 intro near-black",
-  "note": "Intros x3/stage + intro-to-fight: all corruption = logged Windows TDR (11/12 during Blender CUDA); soft fireBurst Morvane hand + spark trail; two-beat boss idles; S5 boss A/B 1.00",
+  "note": "Brute Brothers r18 owner build: readable faces, bare green/red skin, fingers, stone hammers; 4 GLBs PASS; 320 skin checks zero; S1 boss 11.78 ms",
   "shots": [
+    "progress/shots/bosses/r18-brutes/stage1/natural-fight.png",
     "progress/shots/bosses/c2r15/look/hand_spark_r14_vs_r15_2x.png",
     "progress/shots/bosses/c2r14/fights/s5/sheet.png",
     "progress/shots/bosses/c2r13/v4/gap_panel.png",
@@ -35,6 +36,7 @@
     "progress/shots/bosses/r3/stage5/sheet.png"
   ],
   "clips": [
+    "progress/shots/bosses/r18-brutes/stage1/fight-game-time.mp4",
     "progress/shots/bosses/c2r15/fights/s5/clip.mp4",
     "progress/shots/bosses/c2r14/fights/s5/clip.mp4",
     "progress/shots/bosses/c2r13/v4/intro_s4b/clip.mp4",
@@ -45,8 +47,7 @@
     "progress/shots/bosses/c1r8/final/clip_varkhul/clip.mp4",
     "progress/shots/bosses/critic_r7/fight_s4/clip.mp4",
     "progress/shots/bosses/r9/clip_s5/clip.mp4",
-    "progress/shots/bosses/critic_r6/fight_s5/clip.mp4",
-    "progress/shots/bosses/r8/p2b/grid.png"
+    "progress/shots/bosses/critic_r6/fight_s5/clip.mp4"
   ],
   "history": [
     {
@@ -163,5 +164,5 @@
     }
   ],
   "created": "2026-09-26T15:13:12.732Z",
-  "updated": "2026-10-25T03:03:35.661Z"
+  "updated": "2026-10-26T23:45:59.573Z"
 }

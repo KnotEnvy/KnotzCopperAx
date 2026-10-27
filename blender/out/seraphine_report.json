@@ -4,61 +4,61 @@
   "fast": false,
   "res": 2048,
   "parts": {
-    "body_lo": 15595,
-    "hand_lo_L": 1000,
-    "hand_lo_R": 1000,
-    "kilt_lo": 2568,
+    "body_lo": 29995,
+    "hand_lo_L": 1600,
+    "hand_lo_R": 1600,
+    "kilt_lo": 3564,
     "hair_lo": 140,
-    "hair_cards": 9590
+    "hair_cards": 34950
   },
   "head_source": "Blender Human Base Meshes v1.4.1 (CC0) female realistic head, fitted (seraphine_basemesh.py)",
   "head_grid_mm": 0.8,
-  "islands_dropped": 40,
+  "islands_dropped": 42,
   "region_tris": {
-    "face": 2870,
-    "scalp": 304,
-    "neck": 2672,
-    "rest": 9754
+    "face": 8758,
+    "scalp": 518,
+    "neck": 4649,
+    "rest": 16075
   },
   "geom_qa": {
     "body_lo": {
-      "components": 1,
-      "smallest_component_verts": 7788,
+      "components": 3,
+      "smallest_component_verts": 177,
       "boundary_edges": 10,
       "nonmanifold_edges": 5,
       "flipped_edges": 0,
       "degenerate_faces": 4,
-      "signed_volume_m3": 0.10054,
+      "signed_volume_m3": 0.09868,
       "validate_repaired": false
     },
     "hand_lo_L": {
       "components": 1,
-      "smallest_component_verts": 500,
+      "smallest_component_verts": 800,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.0005,
+      "signed_volume_m3": 0.00049,
       "validate_repaired": false
     },
     "hand_lo_R": {
       "components": 1,
-      "smallest_component_verts": 500,
+      "smallest_component_verts": 800,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.0005,
+      "signed_volume_m3": 0.00049,
       "validate_repaired": false
     },
     "kilt_lo": {
       "components": 3,
-      "smallest_component_verts": 116,
+      "smallest_component_verts": 167,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00262,
+      "signed_volume_m3": 0.00263,
       "validate_repaired": false
     },
     "hair_lo": {
@@ -73,19 +73,19 @@
     },
     "body_hi": {
       "components": 1,
-      "smallest_component_verts": 772382,
-      "boundary_edges": 424,
+      "smallest_component_verts": 761188,
+      "boundary_edges": 430,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
-      "degenerate_faces": 20,
-      "signed_volume_m3": 0.09189,
+      "degenerate_faces": 17,
+      "signed_volume_m3": 0.09004,
       "validate_repaired": false
     }
   },
-  "tris_total": 29888,
-  "uv_refolded": 3478,
-  "uv_fill": 0.4199550384903415,
-  "uv_overlap_after_pack": 228,
+  "tris_total": 71840,
+  "uv_refolded": 4605,
+  "uv_fill": 0.40771456424164837,
+  "uv_overlap_after_pack": 320,
   "textures": {
     "albedo": [
       2048,
@@ -101,10 +101,20 @@
     ]
   },
   "hair_cards": {
-    "tris": 9590,
-    "cards": 32,
-    "verts": 5719,
+    "tris": 34950,
+    "cards": 43,
+    "verts": 19355,
     "inward_triangles": 0,
+    "by_kind": {
+      "scalp_flow": 7168,
+      "swept_lock": 7678,
+      "crown_sweep": 2400,
+      "temple_lock": 1024,
+      "hairline": 224,
+      "braid": 15096,
+      "wrap": 480,
+      "medallion": 880
+    },
     "medallion": true
   },
   "stretch_qa": {
@@ -116,40 +126,43 @@
     },
     "reach": {
       "bad": 0,
-      "soft": 2,
+      "soft": 6,
       "where": null,
       "pairs": {
+        "chest <-> chest": 2,
         "chest <-> clavicle_L": 1,
-        "chest <-> clavicle_R": 1
+        "chest <-> clavicle_R": 1,
+        "clavicle_R <-> clavicle_R": 1,
+        "clavicle_L <-> clavicle_L": 1
       }
     },
     "overhead": {
       "bad": 0,
-      "soft": 0,
+      "soft": 2,
       "where": null,
-      "pairs": {}
+      "pairs": {
+        "clavicle_R <-> clavicle_R": 1,
+        "clavicle_L <-> clavicle_L": 1
+      }
     },
     "kick": {
       "bad": 0,
-      "soft": 16,
+      "soft": 10,
       "where": null,
       "pairs": {
-        "hips <-> thigh_L": 5,
-        "kilt_F_3 <-> thigh_R": 4,
-        "thigh_L <-> thigh_L": 3,
-        "kilt_B_3 <-> thigh_L": 2,
-        "hips <-> hips": 1,
-        "kilt_B_3 <-> thigh_R": 1
+        "hips <-> thigh_L": 3,
+        "kilt_B_3 <-> thigh_L": 3,
+        "kilt_F_3 <-> thigh_R": 2,
+        "kilt_B_3 <-> thigh_R": 2
       }
     },
     "crouch": {
       "bad": 0,
-      "soft": 9,
+      "soft": 6,
       "where": null,
       "pairs": {
-        "hips <-> thigh_R": 4,
-        "thigh_L <-> thigh_L": 3,
-        "hips <-> thigh_L": 2
+        "hips <-> thigh_R": 3,
+        "hips <-> thigh_L": 3
       }
     },
     "twist": {
@@ -160,15 +173,16 @@
     },
     "split": {
       "bad": 0,
-      "soft": 14,
+      "soft": 15,
       "where": null,
       "pairs": {
-        "kilt_F_3 <-> thigh_R": 6,
-        "kilt_B_3 <-> thigh_R": 5,
-        "kilt_B_3 <-> thigh_L": 3
+        "kilt_B_3 <-> thigh_R": 6,
+        "kilt_B_3 <-> thigh_L": 6,
+        "kilt_F_3 <-> thigh_R": 3
       }
     }
   },
+  "proportions": "r18: legs +40mm, shoulders -5.5%, thighs/greaves -12%, head +4%; fitted rest joints",
   "hair_stretch_qa": {
     "arms_down": {
       "bad": 0,
@@ -252,10 +266,11 @@
   "mesh_clean": {
     "fins": 5,
     "bubbleTriangles": 0,
-    "bodyTriangles": 20298,
-    "totalTriangles": 29888
+    "zeroAreaTriangles": 4,
+    "bodyTriangles": 36890,
+    "totalTriangles": 71840
   },
-  "glb": "progress/tmp/c2r10/seraphine/release.glb",
-  "glb_mb": 3.925316,
-  "seconds": 295.8457233905792
+  "glb": "progress/tmp/seraphine-r18/hero_seraphine_release.glb",
+  "glb_mb": 6.040148,
+  "seconds": 312.5713827610016
 }

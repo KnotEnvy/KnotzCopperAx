@@ -1,19 +1,19 @@
 {
   "asset": "boss_brute_hammer_gor",
-  "tris": 3000,
-  "uv_fill": 0.4480008669046526,
+  "tris": 7998,
+  "uv_fill": 0.5003960972728554,
   "geom_qa": {
-    "components": 1,
-    "smallest_component_verts": 1502,
+    "components": 2,
+    "smallest_component_verts": 40,
     "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "flipped_edges": 0,
     "degenerate_faces": 0,
-    "signed_volume_m3": 0.12195,
+    "signed_volume_m3": 0.17704,
     "validate_repaired": false
   },
-  "seconds": 682.5885090827942,
-  "mb": 0.591828,
+  "seconds": 93.03598475456238,
+  "mb": 0.771632,
   "nodes": {
     "grip_main": [
       0.0,
@@ -21,7 +21,7 @@
       0.0
     ],
     "head_tip": [
-      0.30999999999999994,
+      0.37,
       0.0,
       1.1
     ],

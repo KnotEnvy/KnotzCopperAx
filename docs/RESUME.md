@@ -1,4 +1,24 @@
-# Resume point (2026-10-25: Wave C2 round 16 DONE — owner playtest stop point)
+# Resume point (2026-10-26: C2 round 18 owner model round DONE — owner playtest)
+
+Owner direction: per-model art work. Owner is the critic this round (no board). Heroes and bosses may now use up to
+**75,000 triangles** (tools/validate-glb.mjs, docs/ART_PIPELINE.md). Gorrim is considered good.
+- r17 (earlier today): Brann rebuild by GPT-6.1 Terra xhigh, bearded (board 6.17 < 6.3) — REJECTED by the owner
+  ("I like the original character more"); kept in commit bba7261, original Brann restored in afdb9c8.
+- r18 (GPT-6.1 Sol xhigh ×3, ~1.5 h, wrapped up early by the owner):
+  - **Brann**: original clean-shaven Brann + fur pauldrons, card-built mane (white specks gone), 50,934 tris; skinCheck 0
+    in 8 clips. Duel blade-clearance audit skipped at wrap-up: watch idle → double-tap run → stop in Duel.
+  - **Seraphine**: face refinement (nose, jaw, eyes), smoother hair, braid arm-weights 0 + braid spring limit (opt-in
+    `hairLimit` in springs.js), 71,840 tris; proportions about the same.
+  - **Brute Brothers**: rebuilt to the ogre reference: readable faces/tusks, green GOR / red MOG skin, harness, fur
+    loincloth, stone hammers, head-forward stance; 59-60k tris each, hammers 8k.
+  - Perf (est. 1650 Ti): stage-1 2P boss with all new models 11.97 ms vs 12 ms limit (old 10.34) — almost no headroom.
+    Brute GLBs are 14-15 MB (lossless atlases).
+- Try: Duel `/?mode=stage&stage=duel&p1=brann` (or p1=seraphine); Brutes fight
+  `/?mode=stage&stage=1&screen=2&p1=brann&p2=seraphine`; showcase `/?mode=showcase&what=boss&id=brute_brothers`.
+- Dev servers: 5191-5193 shut down; only :5190 runs. public/_bench (89 old bench builds, 16 GB) moved to
+  ~/code/KCA_bench_archive (it made each dev server use 8.7 GB RAM). prune-progress still awaits the owner.
+
+# Previous resume point (2026-10-25: Wave C2 round 16 DONE)
 
 Round 16 is finished and the build is ready for player testing. Owner direction this round: work only on items under 7.5,
 swap the builder when a model stops improving; late in the round the cut-off was lowered to **7.0**, and items still under 7

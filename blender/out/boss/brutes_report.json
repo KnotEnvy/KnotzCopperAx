@@ -1,209 +1,304 @@
 {
-  "device": "OPTIX",
-  "q": "med",
+  "device": "CUDA",
+  "q": "rel",
   "res": 2048,
   "parts": {
-    "body": 10396,
-    "hand_L": 718,
-    "hand_R": 710,
-    "kilt": 1080,
-    "chain_L": 1100,
-    "chestplate": 939,
-    "helm_crest": 1486,
-    "helm_horned": 1484,
-    "pauldron_L": 900,
-    "pauldron_R": 900,
-    "trophy_R": 1500
+    "body": 33808,
+    "hand_L": 5000,
+    "hand_R": 4999,
+    "kilt": 9971,
+    "chain_L": 1800,
+    "helm_crest": 1983,
+    "helm_horned": 2400,
+    "pauldron_L": 1400,
+    "pauldron_R": 1400,
+    "trophy_R": 2400
   },
   "bros": {
     "gor": {
-      "tris": 17127,
+      "tris": 58978,
       "K": 1.6,
+      "far_weights_eased": 698,
       "stretch_qa": {
         "arms_down": {
           "bad": 0,
-          "soft": 28
+          "soft": 31
         },
         "reach": {
-          "bad": 3,
-          "soft": 93
+          "bad": 0,
+          "soft": 233
         },
         "overhead": {
-          "bad": 1,
-          "soft": 87
+          "bad": 0,
+          "soft": 234
         },
         "kick": {
           "bad": 0,
-          "soft": 47
+          "soft": 208
         },
         "crouch": {
           "bad": 0,
-          "soft": 48
+          "soft": 162
         },
         "twist": {
           "bad": 0,
-          "soft": 52
+          "soft": 95
         },
         "split": {
           "bad": 0,
-          "soft": 33
+          "soft": 158
         }
       },
-      "glb_mb": 3.017304,
-      "seconds": 1439.7748715877533
+      "glb_mb": 4.900776,
+      "seconds": 256.0258152484894,
+      "pre_cleanup_tris": 56323,
+      "tris_before_hand_correction": 56179
     },
     "mog": {
-      "tris": 17890,
+      "tris": 59961,
       "K": 1.55,
+      "far_weights_eased": 554,
       "stretch_qa": {
         "arms_down": {
           "bad": 0,
-          "soft": 28
+          "soft": 30
         },
         "reach": {
-          "bad": 3,
-          "soft": 93
+          "bad": 0,
+          "soft": 232
         },
         "overhead": {
-          "bad": 1,
-          "soft": 87
+          "bad": 0,
+          "soft": 234
         },
         "kick": {
           "bad": 0,
-          "soft": 47
+          "soft": 208
         },
         "crouch": {
           "bad": 0,
-          "soft": 48
+          "soft": 162
         },
         "twist": {
           "bad": 0,
-          "soft": 52
+          "soft": 96
         },
         "split": {
           "bad": 0,
-          "soft": 33
+          "soft": 158
         }
       },
-      "glb_mb": 3.301472,
-      "seconds": 1451.2941749095917
+      "glb_mb": 5.33218,
+      "seconds": 236.4733121395111,
+      "pre_cleanup_tris": 57306,
+      "tris_before_hand_correction": 57162
     }
   },
-  "islands_dropped": 13,
+  "islands_dropped": 4,
   "geom_qa": {
     "body": {
-      "components": 2,
+      "components": 7,
       "smallest_component_verts": 19,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
-      "degenerate_faces": 0,
-      "signed_volume_m3": 0.35987,
+      "degenerate_faces": 60,
+      "signed_volume_m3": 0.39188,
       "validate_repaired": false
     },
     "hand_L": {
       "components": 1,
-      "smallest_component_verts": 359,
+      "smallest_component_verts": 1802,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00461,
+      "signed_volume_m3": 0.00821,
       "validate_repaired": false
     },
     "hand_R": {
       "components": 1,
-      "smallest_component_verts": 355,
+      "smallest_component_verts": 1802,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00437,
+      "signed_volume_m3": 0.00821,
       "validate_repaired": false
     },
     "kilt": {
-      "components": 2,
-      "smallest_component_verts": 111,
-      "boundary_edges": 0,
-      "nonmanifold_edges": 0,
+      "components": 5,
+      "smallest_component_verts": 27,
+      "boundary_edges": 2,
+      "nonmanifold_edges": 1,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.01334,
+      "signed_volume_m3": 0.01776,
       "validate_repaired": false
     },
     "chain_L": {
-      "components": 1,
-      "smallest_component_verts": 454,
+      "components": 3,
+      "smallest_component_verts": 35,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.0007,
-      "validate_repaired": false
-    },
-    "chestplate": {
-      "components": 1,
-      "smallest_component_verts": 474,
-      "boundary_edges": 10,
-      "nonmanifold_edges": 4,
-      "flipped_edges": 0,
-      "degenerate_faces": 0,
-      "signed_volume_m3": 0.0029,
+      "signed_volume_m3": 0.00082,
       "validate_repaired": false
     },
     "helm_crest": {
-      "components": 2,
-      "smallest_component_verts": 44,
-      "boundary_edges": 0,
-      "nonmanifold_edges": 0,
+      "components": 1,
+      "smallest_component_verts": 996,
+      "boundary_edges": 34,
+      "nonmanifold_edges": 15,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00146,
+      "signed_volume_m3": 0.00315,
       "validate_repaired": false
     },
     "helm_horned": {
       "components": 1,
-      "smallest_component_verts": 744,
+      "smallest_component_verts": 1198,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00206,
+      "signed_volume_m3": 0.00238,
       "validate_repaired": false
     },
     "pauldron_L": {
       "components": 2,
-      "smallest_component_verts": 53,
+      "smallest_component_verts": 76,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00575,
+      "signed_volume_m3": 0.00599,
       "validate_repaired": false
     },
     "pauldron_R": {
       "components": 2,
-      "smallest_component_verts": 53,
+      "smallest_component_verts": 83,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00577,
+      "signed_volume_m3": 0.00599,
       "validate_repaired": false
     },
     "trophy_R": {
       "components": 2,
-      "smallest_component_verts": 63,
+      "smallest_component_verts": 108,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "flipped_edges": 0,
       "degenerate_faces": 0,
-      "signed_volume_m3": 0.00733,
+      "signed_volume_m3": 0.00755,
       "validate_repaired": false
     }
   },
-  "uv_refolded": 1197,
-  "uv_fill_gor": 0.40259997918869234,
-  "uv_fill_mog": 0.3230115417104531,
-  "seconds": 4943.574979305267
+  "uv_refolded": 1854,
+  "uv_fill_gor": 0.4457604516202723,
+  "uv_fill_mog": 0.3733404845656959,
+  "seconds": 857.8126964569092,
+  "pre_cleanup_parts": {
+    "body": 33952,
+    "hand_L": 3600,
+    "hand_R": 3600,
+    "kilt": 9971,
+    "chain_L": 1800,
+    "helm_crest": 1983,
+    "helm_horned": 2400,
+    "pauldron_L": 1400,
+    "pauldron_R": 1400,
+    "trophy_R": 2400
+  },
+  "post_export_cleanup": {
+    "per_brother": {
+      "collapsed_triangles_removed": 60,
+      "detached_wart_triangles_removed": 84
+    },
+    "vertex_attributes_uv_weights_and_images_preserved": true,
+    "source_guards": "BF.clean_degenerate; wart projection residual and 0.43m reference joint-envelope guard"
+  },
+  "hand_correction": {
+    "cause": "Reversed wrist clipping plane in boss-only helper; corrected to -b",
+    "cpu_only": true,
+    "gpu_rebakes": 0,
+    "single_mesh_material_and_2048_atlas_retained": true,
+    "colour": "Procedural skin/nail vertex paint samples a reserved 16px white/flat-normal cell in same atlas; body vertex colours white",
+    "textures": "Final embedded WEBP now lossless, same 2048 dimensions; external PNGs match the same maps",
+    "qa": "CPU seven-pose bad0; live cycle checks pending"
+  },
+  "live_skincheck": {
+    "gor": {
+      "samples": 160,
+      "max_stretched": 0,
+      "max_grip_error_m": 0,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "heavy",
+        "light_3",
+        "grab",
+        "throw",
+        "run_attack",
+        "knockdown",
+        "getup"
+      ]
+    },
+    "mog": {
+      "samples": 160,
+      "max_stretched": 0,
+      "max_grip_error_m": 0,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "heavy",
+        "light_3",
+        "grab",
+        "throw",
+        "run_attack",
+        "knockdown",
+        "getup"
+      ]
+    }
+  },
+  "fight_skincheck": {
+    "frames": 60,
+    "max_stretched": 0,
+    "clip_samples": {
+      "walk": 40,
+      "light_3": 26,
+      "idle": 40,
+      "grab": 12,
+      "throw": 2
+    },
+    "grabbed_hero_samples": 12,
+    "game_time_video": {
+      "streams": [
+        {
+          "r_frame_rate": "10/1",
+          "duration": "6.000000",
+          "nb_read_frames": "60"
+        }
+      ]
+    }
+  },
+  "export_skin_polish": {
+    "public/assets/models/boss_brute_gor.glb": {
+      "collarVerticesReblended": 474,
+      "bodySmoothingPasses": 10,
+      "peltVerticesOnOwnSpringPanel": 4926,
+      "geometryUVImagesRigUntouched": true
+    },
+    "public/assets/models/boss_brute_mog.glb": {
+      "collarVerticesReblended": 474,
+      "bodySmoothingPasses": 10,
+      "peltVerticesOnOwnSpringPanel": 4926,
+      "geometryUVImagesRigUntouched": true
+    }
+  }
 }

@@ -3,12 +3,13 @@
   "title": "Hero: Seraphine Vey (Blender)",
   "wave": "B",
   "status": "critic",
-  "iter": 17,
+  "iter": 18,
   "score": 6.67,
   "verdict": "FAIL",
   "gap": "FINAL r16 (ref round): hair coverage credited; face not yet appealing heroine (eyes/jaw/nose), front hair pumpkin ribs, faceted braid below cuff, stocky select; possible braid-along-arm skin/spring bug in face cam",
-  "note": "Final r17 reference groom/temple coverage, fitted cuff and sun, S-curve select; 29888 tris, rig/topology/39 clips preserved, 236 clean readbacks, A/B max10.82ms zero new programs; board pending.",
+  "note": "Owner r18 validated release71840tris;59clips/354skin samples stretched0; braid fixed18deg. S1combat9.29ms; fresh combined11.97ms measured Brann71908 (later Brann50934 outside scope). Essential evidence complete; owner playtest ready.",
   "shots": [
+    "progress/shots/hero-seraphine/r18/panels/heads_old_new.png",
     "progress/shots/hero-seraphine/c2/r10rel/ingame/shot.png",
     "progress/shots/hero-seraphine/c2/r9rel/crops/r15_vs_r16.png",
     "progress/shots/hero-seraphine/c2/r8rel/crops/head_views_2x.png",
@@ -175,5 +176,5 @@
     }
   ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-10-25T19:56:58.561Z"
+  "updated": "2026-10-27T00:10:47.857Z"
 }

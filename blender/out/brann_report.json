@@ -1,17 +1,33 @@
 {
   "asset": "hero_brann",
-  "device": "OPTIX",
+  "device": "CUDA",
   "fast": false,
   "res": 2048,
   "parts": {
-    "body_lo": 16400,
-    "hand_lo_L": 1150,
-    "hand_lo_R": 1150,
-    "kilt_lo": 3000,
-    "mane_lo": 5600
+    "body_lo": 21999,
+    "hand_lo_L": 2400,
+    "hand_lo_R": 2400,
+    "kilt_lo": 3919,
+    "mane_lo": 10216,
+    "pauldron_lo_L": 5000,
+    "pauldron_lo_R": 5000
   },
-  "tris_total": 27300,
-  "uv_fill": 0.42243498744190544,
+  "tris_total": 50934,
+  "groom_shared_uv": {
+    "mane": [
+      0.845,
+      0.025,
+      0.985,
+      0.62
+    ],
+    "pelt": [
+      0.845,
+      0.65,
+      0.985,
+      0.975
+    ]
+  },
+  "uv_fill": 0.29594446507928324,
   "textures": {
     "albedo": [
       2048,
@@ -26,6 +42,43 @@
       2048
     ]
   },
+  "export_parts": {
+    "body_lo": {
+      "input": 21999,
+      "export": 21999,
+      "removed": 0
+    },
+    "hand_lo_L": {
+      "input": 2400,
+      "export": 2400,
+      "removed": 0
+    },
+    "hand_lo_R": {
+      "input": 2400,
+      "export": 2400,
+      "removed": 0
+    },
+    "kilt_lo": {
+      "input": 3919,
+      "export": 3919,
+      "removed": 0
+    },
+    "mane_lo": {
+      "input": 10216,
+      "export": 10216,
+      "removed": 0
+    },
+    "pauldron_lo_L": {
+      "input": 5000,
+      "export": 5000,
+      "removed": 0
+    },
+    "pauldron_lo_R": {
+      "input": 5000,
+      "export": 5000,
+      "removed": 0
+    }
+  },
   "stretch_qa": {
     "arms_down": {
       "bad": 0,
@@ -35,84 +88,107 @@
     },
     "reach": {
       "bad": 0,
-      "soft": 22,
+      "soft": 89,
       "where": null,
       "pairs": {
-        "chest <-> spine": 8,
+        "upperarm_L <-> upperarm_L": 32,
+        "upperarm_R <-> upperarm_R": 19,
+        "clavicle_L <-> upperarm_L": 15,
+        "clavicle_R <-> upperarm_R": 15,
         "chest <-> upperarm_R": 3,
-        "spine <-> spine": 2,
-        "chest <-> clavicle_L": 2,
-        "chest <-> upperarm_L": 2,
-        "spine <-> upperarm_L": 1
+        "chest <-> upperarm_L": 2
       }
     },
     "overhead": {
       "bad": 0,
-      "soft": 16,
+      "soft": 8,
       "where": null,
       "pairs": {
-        "chest <-> upperarm_R": 5,
-        "chest <-> chest": 4,
-        "chest <-> upperarm_L": 2,
-        "spine <-> spine": 1,
-        "clavicle_R <-> neck": 1,
-        "chest <-> clavicle_L": 1
+        "chest <-> upperarm_R": 2,
+        "chest <-> chest": 1,
+        "clavicle_L <-> neck": 1,
+        "clavicle_R <-> clavicle_R": 1,
+        "chest <-> upperarm_L": 1,
+        "clavicle_R <-> neck": 1
       }
     },
     "kick": {
-      "bad": 2,
-      "soft": 48,
-      "where": [
-        0.018,
-        0.259,
-        0.596
-      ],
+      "bad": 0,
+      "soft": 14,
+      "where": null,
       "pairs": {
-        "hips <-> thigh_L": 9,
-        "kilt_F_3 <-> thigh_R": 7,
-        "kilt_B_3 <-> thigh_L": 6,
-        "hips <-> hips": 5,
-        "kilt_B_3 <-> thigh_R": 5,
-        "kilt_F_3 <-> thigh_L": 5
+        "thigh_L <-> thigh_L": 6,
+        "hips <-> thigh_L": 5,
+        "kilt_F_3 <-> kilt_F_3": 1,
+        "kilt_B_3 <-> thigh_L": 1,
+        "kilt_B_1 <-> kilt_B_1": 1
       }
     },
     "crouch": {
       "bad": 0,
-      "soft": 27,
+      "soft": 20,
       "where": null,
       "pairs": {
-        "hips <-> thigh_R": 10,
-        "hips <-> thigh_L": 9,
-        "hips <-> hips": 4,
-        "thigh_L <-> thigh_L": 2,
-        "thigh_R <-> thigh_R": 2
+        "hips <-> thigh_R": 8,
+        "thigh_L <-> thigh_L": 4,
+        "hips <-> thigh_L": 4,
+        "kilt_B_3 <-> thigh_L": 1,
+        "kilt_B_1 <-> kilt_R_1": 1,
+        "hips <-> hips": 1
       }
     },
     "twist": {
       "bad": 0,
-      "soft": 0,
+      "soft": 27,
       "where": null,
-      "pairs": {}
+      "pairs": {
+        "clavicle_R <-> head": 24,
+        "clavicle_R <-> neck": 3
+      }
     },
     "split": {
-      "bad": 3,
-      "soft": 47,
-      "where": [
-        0.016,
-        0.099,
-        0.59
-      ],
+      "bad": 0,
+      "soft": 12,
+      "where": null,
       "pairs": {
-        "kilt_F_3 <-> thigh_R": 9,
-        "kilt_B_3 <-> thigh_L": 6,
-        "kilt_F_3 <-> kilt_F_3": 5,
-        "kilt_B_3 <-> thigh_R": 5,
-        "kilt_F_3 <-> thigh_L": 5,
-        "kilt_B_3 <-> kilt_B_3": 5
+        "thigh_L <-> thigh_L": 3,
+        "hips <-> thigh_L": 2,
+        "kilt_F_3 <-> thigh_R": 2,
+        "kilt_B_3 <-> thigh_R": 2,
+        "thigh_R <-> thigh_R": 1,
+        "kilt_F_3 <-> kilt_F_3": 1
       }
     }
   },
-  "glb": "D:\\JavaScript Games\\KnotzCopperAx\\public\\assets\\models\\hero_brann.glb",
-  "glb_mb": 3.261912,
-  "seconds": 1731.2881815433502
+  "glb": "/home/knotz2/code/KnotzCopperAx/public/assets/models/hero_brann.glb",
+  "glb_mb": 4.307936,
+  "seconds": 315.49716901779175,
+  "parts_before_budget": {
+    "body_lo": 34000,
+    "hand_lo_L": 2400,
+    "hand_lo_R": 2400,
+    "kilt_lo": 5200,
+    "mane_lo": 10216,
+    "pauldron_lo_L": 9488,
+    "pauldron_lo_R": 9488
+  },
+  "game_budget": {
+    "body_lo": {
+      "before": 33997,
+      "after": 21999,
+      "target": 22000
+    },
+    "pauldron_lo_L": {
+      "before": 9488,
+      "after": 5000,
+      "target": 5000
+    },
+    "pauldron_lo_R": {
+      "before": 9488,
+      "after": 5000,
+      "target": 5000
+    }
+  },
+  "tris_before_budget": 71908,
+  "cpu_budget_seconds": 1.836435317993164
 }
