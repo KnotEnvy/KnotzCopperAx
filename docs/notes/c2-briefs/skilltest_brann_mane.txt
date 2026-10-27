@@ -1,0 +1,52 @@
+SKILL TEST: rebuild BRANN'S MANE with the new kca-model-builder skill (GPT-6.1 Sol, xhigh). Item: art-pipeline-brann, iter 5
+(skill test). Project root /home/knotz2/code/KnotzCopperAx. TIME CAP: about 75 minutes. The owner dislikes long runs, so plan
+for one fast build + one release.
+
+WHY: the orchestrator wrote a new skill, .claude/skills/kca-model-builder/ (SKILL.md + references/ + scripts/qa_model.py), from
+what 18 rounds taught us plus a blueprint → script → automated-QA loop. The owner wants to know if it makes builds BETTER
+before we organise a team of agents around it. You are the test. Follow the skill exactly (it's the point), and report
+honestly where it helped and where it got in the way.
+
+READ: .claude/skills/kca-model-builder/SKILL.md, then every file in its references/ folder. Then docs/notes/art-pipeline-brann.md
+"## Wave C2 r18 (owner round, Sol)" (you or another Sol session built the current mane with blender/brann_groom.py), and
+docs/refs/c2/heroes/brann_head.png (the mane VOLUME and lock shapes only; Brann stays clean-shaven).
+
+BASELINE (current r18 Brann, measured by the skill's QA today): progress/qa/model/hero_brann/ (qa.json, sheet_head.png,
+sheet_clay.png, sheet_tex.png, uv_padding.png). The mane reads as glossy flat RIBBON strips of near-equal width hanging
+straight down. No crown volume (it sits flat on the skull like a cap with a top ridge). Little separation or taper. Uniform
+sheen. The QA also found 906 floating debris bits (single triangles 4-6 mm off the body around the lower kilt, height
+fraction 0.2-0.3), 2 degenerate faces, and UV padding violations (14.7k px @1024), the likely cause of pale fringes.
+
+TASK, following the skill's loop:
+  1. BLUEPRINT: docs/notes/blueprints/hero_brann_mane.md from the skill's template: the target read, the identity keeps,
+     the mane parts (crown volume, the 8-12 locks with different widths, how they overlap, root burial, tips), per-part
+     budgets (the mane has ~10k tris now; you may use up to ~16k), the material/roughness plan (matte-to-satin variation,
+     strand-group detail, kcaRimScale), the spring chains (hair_*), and the risks (pauldrons, sword carry, run).
+  2. SCRIPT: change blender/brann_groom.py / blender/build_hero_brann.py per the skill's build-script rules (CONFIG diffs,
+     one function per part). Leave the body, face, kilt and pauldrons unchanged except to remove the floating debris and
+     degenerate faces (the skill's QA must show 0 debris) and to fix the UV padding / bake dilation.
+  3. QA LOOP: build with --out to a scratch dir first (do NOT overwrite public/ until the release passes), run
+     scripts/qa_model.py on the scratch GLB, look at sheet_head / sheet_clay, fix, repeat. Keep every QA run in
+     progress/qa/model/hero_brann_skilltest/<n>/.
+  4. ONE release → validate-glb → qa_model.py on the release GLB.
+  5. ENGINE CHECKS (engine-checks.md): showcase close head sheet, skinCheck over the 8 clips, a Duel strip (idle → run →
+     stop), the stage-1 still, and perf A/B on the stage-1 2P boss scene at BOTH tiers: Low (--quality low, 1920x1080,
+     ≈1650 Ti column ≤ 12 ms) and High (--quality high --size 2560x1440, raw RTX 5070 column ≤ 12 ms). Delete your
+     public/_bench outputs afterwards.
+  6. PROMOTE only if the new mane is clearly better in the head sheet AND in the game, with QA no worse. Otherwise leave the
+     r18 GLB in public/ and keep yours in the scratch dir. Either way write the comparison.
+
+DELIVERABLES: progress/shots/art-pipeline-brann/r5-skilltest/: a side-by-side of the baseline vs new sheet_head.png +
+sheet_clay.png, an in-game close head panel old vs new, the Duel strip, a QA delta table (baseline vs new: tris, floating
+parts/debris, padding px, degenerate, inconsistent normals), the perf table at both tiers, and SKILL_FEEDBACK.md: what in the
+skill helped, what was wrong, missing or slow, and concrete edits you'd make to SKILL.md, references or qa_model.py (you
+may fix an outright bug in qa_model.py; list it).
+RULES: Blender only through tools/blender-run.mjs (one job at a time), captures only through tools/capture.mjs (≤ 2), dev server
+http://127.0.0.1:5190 (never start/stop servers), git hands off, own files only (Brann's builder files, hero_brann.glb, brann_*
+textures, docs/notes/art-pipeline-brann.md, docs/notes/blueprints/, the skill's scripts/ for bug fixes). Node:
+/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node. Notes section "## Skill test (iter 5, Sol)" in
+docs/notes/art-pipeline-brann.md; progress `--item art-pipeline-brann --status critic --iter 5 --note "skill test ..."`. Kill
+every process you start. End with ONE fenced json block:
+{"item":"art-pipeline-brann","iter":5,"builder":"gpt-6.1-sol","promoted":true|false,"qa_baseline":{..},"qa_new":{..},
+ "tris":{..},"skincheck":{..},"perf":{"low":{..},"high":{..}},"evidence":[..],"skill_verdict":"better|same|worse + why",
+ "skill_feedback":"path"}

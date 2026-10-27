@@ -1,0 +1,69 @@
+PROMO VIDEOS for KnotzCopperAx: a launch TRAILER + a 5-part DEV LOG video diary (GPT-6.1 Terra, high). Owner request, 2026-10-26.
+Owner's words: "build us a 2 to 3 min recap video that we can use to promote our build on X and facebook. We should incorporate
+things from these old captures and benchmarks and just let it go wild trying to create the best trailer it can. … a dev log video
+diary that is 5 parts, each part should be a full series and be at least 2-3 mins long. These dev logs should show the evolution
+of our game and how we've managed to get this far in our build by iterating and taking our time working with the LLM's and
+managing their expectations. It should tell a story with each Dev log and really try to bring the watchers into the film."
+You have creative freedom. Make it the best you can.
+
+THE GAME. KnotzCopperAx (project root /home/knotz2/code/KnotzCopperAx) is a 3D fantasy beat-'em-up in Three.js, a spiritual
+successor to Sega's Golden Axe (1989). It has three heroes (Brann Stormhewn, a barbarian with a greatsword; Seraphine Vey, a
+sabre dancer; Gorrim Knotbeard, a dwarf with the Copper Ax), 5 stages (Ashen Wilds, Shellback Crossing on a giant turtle, Eagle
+Island, the fortress, Varkhul's throne), bosses (the Brute Brothers, the Captains, the Wyrm Rider, Varkhul, Morvane), mounts,
+earth/fire magic, 1P/2P co-op and a Duel gauntlet. The owner just played it end to end: "Our gameplay is really solid and has a
+very close feel to the original Golden Ax."
+THE STORY. It was built since 2026-09-22 almost entirely by AI agents, with one human owner directing. An orchestrator model
+plans waves and rounds and delegates to builder models (Claude Opus/Sonnet/Haiku/Fable, GPT-6/6.1 Sol/Astra/Terra/Luna,
+Gemini Argon, Muse Spark), all on a home PC (WSL2 + RTX 5070). Every art piece goes through a three-model critic board that
+scores it against Streets of Rage 4 / Trine 5 with a blind comparison. Items iterate round after round (e.g. Seraphine 6.17 →
+6.67, hit effects 6.25 → 7.58, earth magic, fire). Models get swapped when one stops improving. Concept reference images
+are made with image generation. There is a GTX 1650 Ti 12 ms performance budget, and a resource fight over Blender slots,
+memory gates, GPU turn-taking and Windows GPU resets. The owner playtests at stop points and re-steers. Example: the owner
+rejected a bearded Brann rebuild today because they liked the original character more. Then came today's 75k-triangle model
+round (Brann with fur pauldrons, Seraphine, the rebuilt Brute Brothers). The humans-and-LLMs angle is the heart of the dev logs:
+patience, iteration, managing expectations, what went wrong and how it was fixed.
+
+SOURCE MATERIAL (read-only; NEVER delete, move or modify any of it, and do not run tools/prune-progress.mjs):
+  - git history: `git -C /home/knotz2/code/KnotzCopperAx log --reverse --format='%ad %h %s' --date=short` (109 commits, the
+    timeline); docs/RESUME.md (round summaries + results tables); docs/notes/c2_tasks.json (round task log); docs/notes/*.md
+    (per-item build diaries with checkpoints, failures and fixes); docs/DESIGN.md; docs/notes/_board-C2.md; docs/CRITIC_PROTOCOL.md.
+  - progress/shots/ (97 GB of captures from every wave: stills, contact sheets, MP4 clips), progress/qa/board-c1|c2/ (critic
+    evidence packs, seat verdict JSON with scores and quotes, blind comparison tiles), progress/items/*.json (score history per
+    item: a ready-made "score climbing over time" dataset), progress/log.json, progress/tmp/ (older scratch captures).
+  - /home/knotz2/code/KCA_bench_archive (16 GB of old perfbench production builds of past commits, 89 of them). Each is a full
+    game build: you can open old versions of the game to film then-vs-now (perfbench serves them by intercepting
+    /_bench/<name>/ in the browser; see tools/perfbench.mjs). Don't copy them back into public/.
+  - docs/refs/ (concept reference sheets and their prompts) and refs/ (Golden Axe + modern reference images): fine for
+    "inspiration vs result" moments; label them as references.
+  - You can capture NEW footage of the current game at http://127.0.0.1:5190 with tools/capture.mjs (--mp4, --frames, --step,
+    --scenario tools/scenarios/*.mjs; attract demo, bot play `&bot=1`, showcase `/?mode=showcase&what=hero|boss|enemy|stage…`,
+    stages `/?mode=stage&stage=N&p1=brann&p2=seraphine&bot=1`, Duel `stage=duel`). The game has procedural music and SFX
+    (src/audio; tools/audio-render.mjs renders audio offline) you can use for the soundtrack. ffmpeg (libx264, h264_nvenc,
+    aac) is in /home/knotz2/.local/bin. If your tools include image generation, you may make title cards / thumbnails. Use
+    narration only if you can produce it locally; otherwise tell the story with bold on-screen text, captions and pacing.
+
+DELIVERABLES (output folder /home/knotz2/code/KCA_promo/, OUTSIDE the repo; keep your scripts, edit lists and intermediates there):
+  1. TRAILER: 2-3 min, 1920x1080, H.264 + AAC, high energy, hero shots, bosses, magic, co-op, a "built by AI agents" hook,
+     end card (title, "KnotzCopperAx", where to follow). ALSO social cuts: an X-ready cut ≤ 2:20 (X's limit for standard
+     accounts) in 16:9, and a 1080x1350 (4:5) or 1080x1920 (9:16) feed version for Facebook/X mobile.
+  2. DEV LOG SERIES, 5 episodes, each ≥ 2-3 min, each a complete story with its own arc (hook, struggle, turn, payoff,
+     tease for the next episode), as one series that shows the game's evolution in chronological order. Suggested arc (change it
+     if the material tells a better story): Ep1 the idea and the scaffold (a Golden Axe successor built by AI agents; first
+     engine, first grey boxes) · Ep2 the art pipeline and first heroes (Blender SDF sculpting by LLMs, the 4.3 "beige blob"
+     Brann, faces, hair that looked like wax) · Ep3 the critic board (three models judging blind, scores climbing, model swaps,
+     reference images) · Ep4 the machine and the gameplay (perf budget, GPU resets, AI crowds that ganged up, bosses, co-op,
+     the full Chapter 1 playthrough) · Ep5 the owner in the loop (playtests, re-steering, rejecting the bearded Brann, the 75k
+     model round, what's next). Show REAL before/after footage and real numbers and quotes from the critic JSON and notes.
+     Be honest about failures: that is the story.
+  3. For each video: a thumbnail (1280x720), a ready-to-post caption for X and one for Facebook (hashtags), and an .srt
+     subtitle file if there is on-screen narration text.
+  4. /home/knotz2/code/KCA_promo/README.md: list of files, durations, what each episode covers, sources used.
+
+RULES. Don't edit src/, public/, blender/, docs/ or progress/items (read-only project; you may write scratch under progress/tmp/
+promo_terra/ if a tool needs repo-relative paths). Never start or stop the dev server (use :5190). Browsers only via
+tools/lib/browser.mjs / capture.mjs (shared Xvfb :99); at most 2 captures at a time. No Blender. GPU resets (striped frames,
+gpuEvents in report.json) can corrupt a capture: re-run once. Keep CPU/RAM reasonable (encode with h264_nvenc or libx264 -preset
+medium; don't run more than 2 ffmpeg encodes at once). Node: /home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node
+(a harmless fnm error line may print). Git: hands off (no commits). Kill every process you start. Work in checkpoints (write
+progress lines into /home/knotz2/code/KCA_promo/PROGRESS.md) so a resumed session can continue. When finished, reply with a short
+summary: the file list with durations and how to watch them.
