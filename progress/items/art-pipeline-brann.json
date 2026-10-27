@@ -3,12 +3,13 @@
   "title": "Art pipeline + Hero: Brann (Blender)",
   "wave": "A",
   "status": "critic",
-  "iter": 6,
-  "score": 6.27,
+  "iter": 7,
+  "score": 6.5,
   "verdict": "FAIL",
-  "gap": "Board C2 r19 TEAM pilot (Muse 6.17 / Sol 6.6 / Opus 5.83) = median 6.17, equal to r17; the team-built Brann is in the game (face iter5, new harness/disc/rings/bracers, r18 mane + pelts, clean geometry, new idle/walk/run). Credited: safe run start/stop (no floor/leg sweep), visible off-arm pump, readability 7. Gaps: kilt under-layer shows cream/white through the tartan when the thighs lift (old, Opus largest); mane = flat ribbon cards / striped grey cap from behind (Sol largest); idle/walk arms still locked to the carry (Muse largest); fur = grey scale/pinecone lumps; mask-like face with a painted-line mouth; pale triangle on the right flank; run off-arm chicken-wing.",
-  "note": "skill test: unpromoted; mane volume improved but petal roots/rear gaps miss visual gate. QA debris 0; skin 8x24 all0; Low 9.00ms est1650, High 1.35ms RTX5070. r18 stays public. Feedback and comparisons in r5-skilltest.",
+  "gap": "Board C2 r20 quick-fix (Muse 6.5 / Sol 6.75 / Opus 6.0) = 6.5, Brann's best (r19 6.27). Credited by all: kilt under-layer gone in walk/run, walk carry swings with the shoulders, bent-elbow run pump, clean blade path. Largest gaps: FACE = smooth mask (line mouth, slit eyes, flat cheeks, dark notch in front of the right ear) (Opus + Sol); mane = flat black ribbon cards from behind + grey striped scalp cap at game camera (Muse); select READY pose: raised sword arm collapses at the shoulder, pauldron folds under it; fur = grey stone lumps; kilt still moves as a rigid drum with the thigh exiting a front slit; thin cream rim fringe on leg/boot edges; off fist crowded into the belly.",
+  "note": "Sol r20 model promoted f455df44: kilt/flank fixed, matte groom, body rim .3; 54488 tris, validate PASS, QA no FAIL, all-mesh skin 0, Low 9.38 ms / High 1.39 ms. Evidence progress/shots/art-pipeline-brann/r20-fix/README.md",
   "shots": [
+    "progress/shots/art-pipeline-brann/r20-fix/panels/kilt_moment.png",
     "progress/shots/art-pipeline-brann/r5-skilltest/engine-head-comparison.png",
     "progress/shots/art-pipeline-brann/r5-skilltest/head-comparison.png",
     "progress/shots/art-pipeline-brann/r4/final-stage/stage.png",
@@ -19,6 +20,7 @@
     "progress/shots/orchestrator/a4/shot.png"
   ],
   "clips": [
+    "progress/shots/art-pipeline-brann/r20-fix/engine/candidate/duel/clip.mp4",
     "progress/shots/art-pipeline-brann/r5-skilltest/duel-final/clip.mp4",
     "progress/shots/critic/art-pipeline-brann-r2/anim_walk/clip.mp4",
     "progress/shots/critic-brann/r1/anim_light_1/clip.mp4"
@@ -63,8 +65,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r19 TEAM pilot (Muse 6.17 / Sol 6.6 / Opus 5.83) = median 6.17, equal to r17; the team-built Brann is in the game (face iter5, new harness/disc/rings/bracers, r18 mane + pelts, clean geometry, new idle/walk/run). Credited: safe run start/stop (no floor/leg sweep), visible off-arm pump, readability 7. Gaps: kilt under-layer shows cream/white through the tartan when the thighs lift (old, Opus largest); mane = flat ribbon cards / striped grey cap from behind (Sol largest); idle/walk arms still locked to the carry (Muse largest); fur = grey scale/pinecone lumps; mask-like face with a painted-line mouth; pale triangle on the right flank; run off-arm chicken-wing.",
       "shot": "progress/shots/art-pipeline-brann/r5-skilltest/engine-head-comparison.png"
+    },
+    {
+      "t": "2026-10-27T12:45:24.029Z",
+      "iter": 7,
+      "score": 6.5,
+      "verdict": "FAIL",
+      "gap": "Board C2 r20 quick-fix (Muse 6.5 / Sol 6.75 / Opus 6.0) = 6.5, Brann's best (r19 6.27). Credited by all: kilt under-layer gone in walk/run, walk carry swings with the shoulders, bent-elbow run pump, clean blade path. Largest gaps: FACE = smooth mask (line mouth, slit eyes, flat cheeks, dark notch in front of the right ear) (Opus + Sol); mane = flat black ribbon cards from behind + grey striped scalp cap at game camera (Muse); select READY pose: raised sword arm collapses at the shoulder, pauldron folds under it; fur = grey stone lumps; kilt still moves as a rigid drum with the thigh exiting a front slit; thin cream rim fringe on leg/boot edges; off fist crowded into the belly.",
+      "shot": "progress/shots/art-pipeline-brann/r20-fix/panels/kilt_moment.png"
     }
   ],
   "created": "2026-09-23T00:01:31.177Z",
-  "updated": "2026-10-27T05:17:34.190Z"
+  "updated": "2026-10-27T12:45:24.029Z"
 }

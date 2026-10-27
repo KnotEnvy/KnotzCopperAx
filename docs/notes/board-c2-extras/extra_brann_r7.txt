@@ -1,0 +1,16 @@
+WHAT THIS ITEM IS: Brann Stormhewn, the barbarian greatsword hero (body, face, hair, outfit, and his LOCOMOTION upper-body motion;
+his sword Grudgebrand is judged in a separate item), judged at the game camera, in Duel mode, on the select screen and in
+close-ups. History: 4.3 → 6.3 (Wave B2) → 6.17 (C2 r17, rejected bearded rebuild) → 6.27 (C2 r19, team-built: new face, harness,
+disc, rings, bracers, clean geometry, safer run carry). The r19 board's largest gaps were: the kilt's cream/white under-layer
+showing through the tartan whenever a thigh lifted (Opus), the mane's ribbon cards / grey striped cap from behind (Sol), and idle
+and walk arms locked to the carry so the upper body glided (Muse); plus scale-like fur, a mask-like face, a pale flank triangle and
+a run off-arm "chicken wing". This round is a QUICK FIX round (no new big parts): a dark kilt interior and re-weighted kilt panels
+(pelvis / spring bones, light thigh influence), the flank triangle removed, the body rim light lowered (0.5 → 0.3), a matte mane
+texture with less rim, broken-up fur texture with darker roots, and reworked idle / walk / run (the carry now swings and rolls
+with the shoulders in the walk, a breathing + regrip idle, a sword-arm bob and a bent-elbow off-arm pump near the ribs in the
+run; the blade still stays above the floor and outside the legs in every transition). The owner's note: hair and fur only need
+to look decent; the rest of the model matters most to the player. Perf unchanged (Low 9.4 ms est. 1650 Ti, High 1.4 ms).
+Builder caveats: the hair-card and tuft SHAPES are unchanged (texture only); a dark recess in front of the right ear remains; the
+off fist sits close to the belly in the idle/walk carry.
+JUDGE: game camera first, then the Duel clip and showcase loops for the ARM MOVEMENT and the KILT in walk/run side views, then
+the head views and close-ups. Name the largest gap so the next builder can act on it.

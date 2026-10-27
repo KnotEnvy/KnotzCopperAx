@@ -1,0 +1,39 @@
+BRANN QUICK FIX ROUND: RIG & ANIMATION (Claude Opus 5.5, xhigh). Item: art-pipeline-brann, iter 7. Project root
+/home/knotz2/code/KnotzCopperAx. TIME CAP ~60 min. Read docs/notes/c2-briefs/team_common.txt (rules; ignore its role/port table),
+the skill .claude/skills/kca-model-builder/references/engine-checks.md, the previous anim notes in docs/notes/art-pipeline-brann.md
+("## Team pilot (r19)" → rig & anim; your earlier session wrote them), and the board verdicts
+progress/qa/board-c2/art-pipeline-brann-r6/seat-*.json (+ seat-opus/ and seat-sol/ captures they cite).
+
+STATE: r19 shipped new idle/walk/run in src/anim/clips/hero_brann.js (breathing carry + regrip, more counter-rotation, raised
+run carry, off-arm pump behind the back). The blade gate passes (progress/tmp/brann_team/anim/blade_gate.mjs). The board still
+says:
+  - Spark (largest gap): "idle and walk still lock both arms to the two-hand carry: the idle and walk rows are near-identical
+    frame to frame, no visible shoulder counter-rotation or off-arm swing while the legs move, so the upper body glides."
+    The r19 changes were too SUBTLE to read at the showcase close camera or the stage camera.
+  - Opus: "the run sword arm is nearly locked one-handed at the belly; the off arm swings from a straight-arm punch at
+    shoulder height to a high chicken-wing elbow behind the back, which reads as a second shoulder hump behind the
+    pauldron. Want a bent-elbow (~90°) pump near the ribs and a sword-arm bob on each footfall."
+  - Sol: "the run's rear fist grazes the fur waistband" (seat-sol/run-opposite/frame_0048.png).
+OWNER FOCUS from the start: the arm movement in idle, walk and run, tested in Duel.
+
+FIXES:
+  1. WALK: make the upper body clearly ALIVE at game distance: obvious shoulder/chest counter-rotation against the hips (bigger
+     than r19, ~10-14° yaw), a chest roll, the two-hand carry swinging and bobbing with the steps (the blade tip should visibly
+     travel), and the off hand loosening/sliding a little on the grip on the passing pose. The walk must look distinct from idle
+     in every frame of a 12-frame sheet. No clipping through torso, kilt, pauldrons or head.
+  2. IDLE: a readable breathing cycle in the shoulders and chest plus a slow weight shift; one clear regrip or a small carry
+     shift per loop; not identical to the walk.
+  3. RUN: the sword arm bobs on each footfall (not locked at the belly). The off arm pumps with a bent elbow (~80-100°) from
+     beside the hip to about chest height, staying near the ribs (no straight-arm punch, no high chicken-wing behind the back,
+     no fist through the fur waistband).
+  4. Keep the blade gate passing (tip above the floor and outside the legs in every idle↔walk↔run transition frame, blade speed
+     limit) and every combat clip's timing untouched (only idle, walk, run change). skinCheck 0 over the 8 clips.
+A model fixer (Sol) is changing the GLB at the same time (kilt weights, textures). Don't touch blender/, public/ or the GLB.
+Test on the live public GLB; if it changes mid-session, re-run your final checks on the new one.
+VERIFY in DUEL (/?mode=stage&stage=duel&p1=brann, KCA_PORT=5190) and the showcase loops (&cam=close&spin=0): before/after 12-frame
+sheets for idle / walk / run at yaw 90 and 35 from evenly spaced MP4 frames, a stage-camera walk strip, the blade gate json, and
+skinCheck.
+EVIDENCE: progress/shots/art-pipeline-brann/r20-fix/anim/. Notes: "## Quick fix round (r20)" → "### Anim (Opus)" in
+docs/notes/art-pipeline-brann.md (create the section if the model fixer hasn't yet; append, don't overwrite). Do not commit. Kill
+every process you start. End with ONE fenced json block:
+{"role":"anim-fix","clips_changed":[..],"blade_gate":{..},"skincheck_max":{..},"evidence":[..],"open_issues":[..]}

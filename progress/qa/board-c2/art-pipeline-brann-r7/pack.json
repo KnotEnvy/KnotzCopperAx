@@ -1,0 +1,89 @@
+{
+  "item": "art-pipeline-brann",
+  "round": 7,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r7/duel_sheet_12.png",
+      "what": "Duel mode (stage=duel, p1=brann, human-driven, god mode, foes held away during locomotion): 12 evenly spaced frames from the Duel clip (363 frames at 33 ms, 1280x720 MP4 frames). Each frame is labelled with the scripted segment and the hero FSM state the game reported at that frame. Sequence: idle 3 s, walk left, walk right, double-tap run right, stop, idle, light attacks 1-3, heavy attack, idle end."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r7/kilt_side_walk_run.png",
+      "what": "Side view at yaw 90 (showcase, what=hero, id=brann, cam=full, verified world yaw 90 in the scene graph): top row 8 evenly spaced frames across one full walk loop (18 frames, 0.6 s), bottom row 8 evenly spaced frames across one full run loop (17 frames, 0.56 s). 1600x900 stills cropped to the figure's waist-to-knee region, labelled with frame index."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r7/stage1_still_and_sheet.png",
+      "what": "Stage 1 game camera (mode=stage, stage=1, p1=brann, bot=1, warm 8000 ms). Top: 1600x900 still of frame 10 (idle segment), HUD visible. Bottom: 12 evenly spaced frames from the Stage 1 clip (94 frames at 33 ms, 1280x720 MP4 frames), labelled with the scripted segment: idle, walk_right, walk_stop, light_1, light_2, light_3, idle_end. Foes present."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r7/showcase_loops.png",
+      "what": "Showcase close loops of Brann (mode=showcase, what=hero, id=brann, cam=close, spin=0, nocache), three rows: anim=idle, anim=walk, anim=run. Each row is 12 evenly spaced frames from its 24-frame clip at 50 ms per frame (1280x720 MP4 frames). The small caption at the bottom-left of each frame is the showcase label."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r7/head_views_4up.png",
+      "what": "Brann head and shoulders at the showcase close camera (cam=close, anim=idle, spin=0), 1600x900 stills at yaw 0, 35, 90 and 180 degrees, in that order, cropped to the head and shoulders. Each yaw was read back from the scene graph before its still was saved (see probe head_yaw_verify)."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r7/crops_4x.png",
+      "what": "4x nearest-neighbour crops from full-resolution stills: beard and jaw (showcase close camera, yaw 0); fur mantle and harness disc (showcase close camera, yaw 35); mane (showcase close camera, yaw 90); mane (showcase close camera, yaw 180); sword arm and shoulder silhouette against the Stage 1 hut (Stage 1 game camera, frame 10)."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r7/select_ready_brann.png",
+      "what": "Character select screen (title flow, P1 selects Brann and presses READY): left, the full frame scaled to 1000 px wide; right, a 2x nearest crop of Brann's full figure from sword tip to feet. The 1P card shows READY on Brann; the 2P card shows READY on Seraphine."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r7/blind/blind.png",
+      "what": "Blind side-by-side composite: three tiles labelled with letters only, in random order. The game-camera tile is Stage 1 gameplay at 1600x900 with the HUD (top 220 px) cropped out. References: the modern-polish stylized hero lineup (smite2) and the Golden Axe player select screen."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r7/clips/duel.mp4",
+      "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0",
+      "what": "Duel mode clip, 363 frames at 33 ms (30 fps), stage=duel, Brann human-driven: idle, walk left, walk right, double-tap run right, stop, idle, light attacks 1-3, heavy attack, idle end. The one spike at 10.82 s (frame 328) is the heavy attack contact frame."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r7/clips/stage1_melee.mp4",
+      "clipcheck": "freeze 0 · spike 6 · flash 0 · blank 0",
+      "what": "Stage 1 game camera clip, 94 frames at 33 ms, warm 8000 ms first: idle, walk right, walk stop, three light attacks, idle end. Foes present; HUD visible. The spikes at 2.0-2.97 s fall in the light attack segments."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r7/clips/showcase_idle.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "what": "Showcase close loop, hero=brann anim=idle cam=close spin=0, 24 frames at 50 ms."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r7/clips/showcase_walk.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "what": "Showcase close loop, hero=brann anim=walk cam=close spin=0, 24 frames at 50 ms."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r7/clips/showcase_run.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "what": "Showcase close loop, hero=brann anim=run cam=close spin=0, 24 frames at 50 ms."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r7/clips/kilt_walk_yaw90.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "what": "Showcase side view, hero=brann anim=walk cam=full yaw=90, one full loop (18 frames at 33 ms)."
+    },
+    {
+      "path": "progress/qa/board-c2/art-pipeline-brann-r7/clips/kilt_run_yaw90.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "what": "Showcase side view, hero=brann anim=run cam=full yaw=90, one full loop (17 frames at 33 ms)."
+    }
+  ],
+  "probes": [
+    {
+      "name": "duel_states",
+      "path": "progress/qa/board-c2/art-pipeline-brann-r7/probes/duel_states.json",
+      "headline": "Per-frame Duel log: scripted segment, hero FSM state and animator clip for each of the 363 Duel frames"
+    },
+    {
+      "name": "head_yaw_verify",
+      "path": "progress/qa/board-c2/art-pipeline-brann-r7/probes/head_yaw_verify.json",
+      "headline": "Requested yaw vs scene-graph world yaw for the four close-camera stills (0, 35, 90, 180)"
+    }
+  ],
+  "errors": [],
+  "key": "blind/key.json"
+}

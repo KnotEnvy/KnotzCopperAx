@@ -1,0 +1,49 @@
+BRANN QUICK FIX ROUND: MODEL FIXER (GPT-6.1 Sol, xhigh; Blender). Item: art-pipeline-brann, iter 7. Project root
+/home/knotz2/code/KnotzCopperAx. TIME CAP ~60 min, ONE release. Read docs/notes/c2-briefs/team_common.txt (rules; ignore its
+role/port table), follow the skill .claude/skills/kca-model-builder/ (SKILL.md "Part edits" path), and read the board verdicts
+progress/qa/board-c2/art-pipeline-brann-r6/seat-*.json (+ the seat-opus/ captures they cite).
+
+STATE: the team pilot (r19) shipped public/assets/models/hero_brann.glb (SHA256 0b96643273b711fc24bde1a3a275c9831a930d0b8dc972afd8366f154e9ec1e0,
+54,488 tris), built with blender/build_hero_brann_team.py + brann_team.py (+ brann_face.py, brann_gear.py, brann_texture.py) from the
+r18 donor with per-part choices (release_b: --skip-parts for hair + pelts). Board 6.27. OWNER: "do the quick fix round … we do not
+need to go overboard on hair and fur… as long as they look decent, the rest of the model will matter most." Fix the cheap,
+visible defects. No new big parts.
+
+FIXES, in order:
+  1. KILT CLIPPING (Opus's largest gap): in walk and run a cream/white UNDER-LAYER shows through/behind the tartan whenever a
+     thigh lifts, and at full stride white holes appear in the tartan surface (seat-opus/walk_yaw90_f8_kilt_3x.png,
+     run_yaw270_f12_kilt_3x.png, duel_run_zoom_f166-177.png). Diagnose first: an inner/back-face layer or a fur lining with a light
+     texture, an atlas region bleeding white, thigh skin poking through, or missing back faces. Fix it so NO cream/white pixels
+     show inside or behind the tartan across the walk and run loops at yaw 90/270 and in a Duel run: hide or darken the under-layer
+     to the tartan's dark tone, make the inside of the kilt dark tartan, and re-weight the kilt panels mostly to the pelvis /
+     kilt_* spring bones with light thigh influence, so the front and back panels part between the legs instead of stretching over
+     the raised thigh (ART_PIPELINE §6 weighting rules, character-lessons "Skinning"). skinCheck must stay 0.
+  2. PALE FLANK TRIANGLE: a pale white triangle on the right flank/lower back in every side view (seat-opus/run_yaw90_f0_flank_2x.png,
+     head_views_2x2 yaw 90). Find it (texture bleed, stray card, UV island) and remove it.
+  3. FACE RIM LINE: the body rim scale is 0.5 (texture artist's choice). The board saw a pale rim line along the face silhouette
+     at close range. Lower the rim where it shows on the face/head (per-material kcaRimScale applies to the whole body material:
+     try 0.3, or separate the face onto its own material ONLY if cheap) without bringing back the dark-body read. Verify at the
+     close and stage cameras.
+  4. HAIR + FUR = "DECENT", not new: (a) mane: kill the "grey striped cap" read from behind at the stage camera (Opus) and the
+     glossy wax sheen (Muse): raise roughness, darken/soften the card stripe texture and edge highlights, lower the groom
+     kcaRimScale if the rim causes the grey; hide any visible card/cap seams (Muse: dashed stitch seams at yaw 180). (b) fur
+     (pauldrons, kilt belt, boot tops): reads as grey scale/pinecone lumps; break up the regular scale pattern in the texture,
+     add value variation and darker roots so it reads more like fur at game distance. Texture/material changes only, no new
+     geometry.
+  5. If time allows: the dark patch in front of the right ear (shading/texture), and the off-arm rear fist grazing the fur
+     waistband in the run (tell the anim agent in your notes rather than moving geometry).
+KEEP: everything else, including the face iter5 shape, the gear overlays, the rig contract, tris ≤ 75k, validate PASS, qa_model with
+no FAIL, skinCheck 0 over the 8 clips, and perf at both tiers (Low ≤ 12 ms est. 1650 Ti, High 1440p ≤ 12 ms RTX 5070; currently
+9.38 / 1.38). The anim agent is changing src/anim/clips/hero_brann.js at the same time: don't touch it.
+WORKFLOW: snapshot the shipped GLB as the donor/baseline under progress/tmp/brann_fix/ first. Fix in your own scratch builds (extend
+build_hero_brann_team.py / brann_texture.py minimally, or a small blender/brann_fix.py applied on top of the shipped GLB). ONE
+release → validate-glb → qa_model.py → engine checks (stage 1600x900 incl. a facing-left frame, Duel walk/run side strips at ≥ 30
+fps, close head 0/90/180) → perf A/B → promote to public/ only if every fix is visible and nothing regressed (keep a backup of
+the current public GLB). Dev server KCA_PORT=5191.
+EVIDENCE: progress/shots/art-pipeline-brann/r20-fix/: before/after panels for each fix (kilt in walk/run side strips, flank,
+face rim, mane from behind at the stage camera, fur at the stage camera), QA json, validate, skinCheck, perf.
+Notes section "## Quick fix round (r20)" → "### Model (Sol)" in docs/notes/art-pipeline-brann.md. progress: --item
+art-pipeline-brann --status building --iter 7 at start; at the end --status critic --iter 7 --note "...". Do not commit. Kill every
+process you start. End with ONE fenced json block:
+{"role":"model-fix","promoted":true|false,"sha256":"..","fixes":{"kilt":"..","flank":"..","face_rim":"..","mane":"..","fur":".."},
+ "tris":n,"validate":"..","qa":"..","skincheck_max":n,"perf":{"low":..,"high":..},"evidence":"..","open_issues":[..]}

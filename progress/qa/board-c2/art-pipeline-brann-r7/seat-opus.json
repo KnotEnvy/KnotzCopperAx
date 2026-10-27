@@ -1,0 +1,53 @@
+{
+  "seat": "opus",
+  "item": "art-pipeline-brann",
+  "round": 7,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 5.5,
+    "lighting_render": 6,
+    "readability": 6.5,
+    "juice_feel": 6.5,
+    "fidelity_to_brief": 6.5,
+    "innovation": 5
+  },
+  "avg": 6.0,
+  "blind_tiles": {
+    "A": {"score": 5, "note": "1989 pixel-art select screen: iconic, very readable sprites and silhouettes, but flat and dated by 2026 polish standards."},
+    "B": {"score": 5.5, "note": "3D belt-scroll dusk village with good haze and embers; the kilted swordsman reads by his red tartan and bright blade, but the figures are small, low-contrast and plasticky on a large empty dirt plane."},
+    "C": {"score": 9, "note": "AAA stylized hero lineup: rich layered materials, sculpted faces, strong silhouettes and colour blocking."}
+  },
+  "blind_result": "B is ours: above the Golden Axe select screen (A), well below the modern Smite 2 reference (C). That fails the PASS rule.",
+  "largest_gap": "The face is still a mannequin mask, and it is now the weakest part of the model that players see. At the face camera (seat-opus/cap_face_yaw20/shot.png), the close stills (head_views_4up.png yaw 0/35/90) and the 4x jaw crop (crops_4x.png), the mouth is one dark line with no lips, the eyes are dark slits with no lids or whites, the nose bridge melts into the brow, the cheeks are flat, the jaw is a blocky shelf with a pinched chin, and there is a dark smear in front of the right ear. On the select screen (select_ready_brann.png, 2x crop) it reads as a blank doll face. Fixed means: re-sculpt and normal-bake the head with a brow ridge that throws a shadow, distinct upper and lower lip volumes, eyelids with a visible iris and eye white, cheekbone and nasolabial planes, and the ear recess filled. At cam=face yaw 20 and on the select 2x crop, the face should read as a scowling Frazetta barbarian, not a smooth mask.",
+  "secondary_notes": [
+    "Select-screen READY pose: the raised sword arm collapses at the shoulder. The upper arm balloons into a blob and that side's fur pauldron folds under the arm (select_ready_brann.png right crop; seat-opus/select_arm_kilt.png). Fix the deltoid and pauldron weights so the pauldron lifts with the shoulder.",
+    "Hair and fur are still below 'decent'. From behind, the mane is pure-black flat ribbon cards with hard straight-cut ends (crops_4x.png yaw 180). At game camera the grey buzz-cut scalp shows as a blue-grey striped cap (crops_4x.png Stage 1 crop; seat-opus/stage1_brann_3x.png), and the mane sits behind the scalp like a separate headdress (cap_face_yaw20). The waist and boot fur still read as grey stone lumps (seat-opus/my_walk_yaw35_kilt.png).",
+    "Credited: no cream under-layer shows in the side walk/run (kilt_side_walk_run.png) or the Duel walk/run (seat-opus/duel_walkR_montage.png, duel_run_montage.png). The walk carry now swings (showcase_loops.png walk row), and the run off-arm pumps bent near the ribs (showcase_run frame 8). Still open: the kilt moves as a rigid drum, and the forward thigh exits through a front slit with no panel push (my_walk_yaw35_kilt.png f5-f11). In my front-3/4 run there is a thin cream rim fringe on the leg and boot silhouettes (seat-opus/my_run_kilt_f8_11_2x.png), and a dithered crosshatch on shadowed skin at close range. Pack note: the Stage 1 clip has bot=1, and the bot dodge-rolls during walk_right (frames 22-28), so that clip does not show a game-camera walk."
+  ],
+  "evidence": [
+    "progress/qa/board-c2/art-pipeline-brann-r7/blind/blind.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/blind/key.json",
+    "progress/qa/board-c2/art-pipeline-brann-r7/stage1_still_and_sheet.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/duel_sheet_12.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/kilt_side_walk_run.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/showcase_loops.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/head_views_4up.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/crops_4x.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/select_ready_brann.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/clips/duel.mp4",
+    "progress/qa/board-c2/art-pipeline-brann-r7/clips/stage1_melee.mp4",
+    "progress/qa/board-c2/art-pipeline-brann-r7/clips/showcase_run.mp4",
+    "progress/qa/board-c2/art-pipeline-brann-r7/probes/duel_states.json",
+    "progress/qa/board-c2/art-pipeline-brann-r7/seat-opus/cap_face_yaw20/shot.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/seat-opus/cap_run_yawm35/clip.mp4",
+    "progress/qa/board-c2/art-pipeline-brann-r7/seat-opus/cap_walk_yaw35/clip.mp4",
+    "progress/qa/board-c2/art-pipeline-brann-r7/seat-opus/my_walk_yaw35_kilt.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/seat-opus/my_run_kilt_f8_11_2x.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/seat-opus/duel_walkR_montage.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/seat-opus/duel_run_montage.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/seat-opus/duel_idle_montage.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/seat-opus/select_arm_kilt.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/seat-opus/stage1_brann_3x.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/seat-opus/s1_walk_montage.png"
+  ]
+}

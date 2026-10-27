@@ -18,18 +18,35 @@ const g = (f, extra = {}) => ({ f, ...GUARD, ...extra });
 // ----------------------------------------------------------------------------------------------- locomotion
 // Locomotion carry is separate from GUARD so combat poses and hit frames stay unchanged.
 const CARRY = W([0.42, -0.32, 0.24], dir(-55, 22), [0, 0.2, 1]);
-// r19 (anim): the carry breathes and bobs with the body instead of gliding. Walk = chest/pelvis counter-rotation, the
-// carry dropping a beat after each footfall with the elbows yielding, blade tip lagging. Run keeps r18's raised outside
-// carry (one hand; certified frame by frame by progress/tmp/brann_team/anim/blade_gate.mjs) with a bigger off-arm pump.
+// r19 (anim): the carry breathes and bobs with the body instead of gliding.
+// r20 (anim quick fix): the board still read idle and walk as near-identical with a locked carry. Measured cause: the
+// walk's torso twist lagged the feet by a quarter cycle, and the carry goals live in character axes (posed chest
+// ORIGIN only), so the chest turned under hands that stayed put. The walk now authors its carry in the chest frame
+// (goalSpace 'chest': hands and blade swing and roll with the shoulders), the twist peaks at the heel strikes, and the
+// off hand loosens on the passing poses. Run: the sword hand bobs on every footfall; the off arm pumps hip -> chest
+// with the elbow bent ~90 deg, close to the ribs (no straight punch, no chicken wing, clear of the fur waistband).
 const cyc = (ph, lag) => Math.cos(Math.PI * 4 * (ph - lag));   // two steps per cycle; 1 = just after a footfall
+const RAD = Math.PI / 180;
+const add = (a, b, k = 1) => a.map((x, i) => x + b[i] * k);
+const WALK_LEAN = -9;
 const walk = gait({
-  P: 0.6, v: 3.2, duty: 0.5, cx: 0.4, lift: 0.13, heel: 0.12, bob: 0.028, hipsY: -0.09, hipsX: 0.03, twist: 5, lean: -8,
-  upper: (ph) => {
-    const s = Math.sin(ph * Math.PI * 2);
+  P: 0.6, v: 3.2, duty: 0.5, cx: 0.4, lift: 0.13, heel: 0.12, bob: 0.036, hipsY: -0.09, hipsX: 0.03, twist: 5, lean: WALK_LEAN,
+  upper: (ph, k) => {
+    const c = Math.cos(ph * Math.PI * 2);          // +1 = left heel strike (left foot forward), -1 = right heel strike
+    const sw = Math.sin(ph * Math.PI * 2);         // weight over the left foot (+) / right foot (-)
     const drop = cyc(ph, 0.1), give = Math.max(0, drop);
-    return { pose: torso({ pelvis: -7 * s, yaw: 18 * s, pitch: -8 - 2.5 * cyc(ph, 0.04), roll: 4 * s, pelvisRoll: -3 * s, look: 0.9 }),
-      wpn: W([0.42 + s * 0.05 - give * 0.035, -0.32 - drop * 0.07, 0.24 + s * 0.05 - give * 0.02],
-        dir(-55 + s * 8, 22 - cyc(ph, 0.16) * 6), [0, 0.2, 1]), grip: 1 };
+    const pass = Math.max(0, -cyc(ph, 0.26));      // passing poses
+    // chest-frame carry (= the r19 carry un-pitched by the lean), swinging with the shoulders, tip lagging
+    const at = [0.46 - give * 0.04 + pass * 0.02, -0.26 - drop * 0.08, 0.24 + c * 0.035];
+    const bl = dir(-58 - c * 7, 26 - cyc(ph, 0.16) * 8);
+    return {
+      pose: torso({ pelvis: -8 * c, yaw: 22 * c, pitch: WALK_LEAN - 3 * cyc(ph, 0.04), roll: 6 * sw, pelvisRoll: -4 * sw, look: 0.9 }),
+      hips: [k.hips[0], k.hips[1], -0.026 * sw],
+      wpn: W(at, bl, [0, 0.2, 1]),
+      // off hand: baked fist just off the handle (below, toward the body); the runtime grip lock pulls it back on, so
+      // where the grip weight dips (passing poses) the hand visibly loosens and slides, then re-seats at the footfall
+      handL: add(add(at, bl, -0.4), [0.03, -0.06, -0.05]), grip: 1 - 0.25 * pass,
+    };
   },
 });
 const run = gait({
@@ -37,15 +54,16 @@ const run = gait({
   flight: 0.1, strike: 6, pushOff: 38,
   upper: (ph) => {
     const s = Math.sin(ph * Math.PI * 2);
-    const drop = cyc(ph, 0.08), give = Math.max(0, drop);
+    const drop = cyc(ph, 0.06), give = Math.max(0, drop);
+    // off-arm pump in the chest frame: upper arm swings -25 deg (back, fist beside the hip) .. +40 deg (forward, fist
+    // at chest height), elbow 85-95 deg, small abduction so the arm stays by the ribs
+    const a = 7.5 + 32.5 * s, e = 84 - 4 * s;
     return {
       // Raised outside carry stays in the idle/walk hemisphere throughout a crossfade (Hero.js fades idle→run in 0.1 s:
-      // a trailing carry would swing ~150 deg through the front leg in that time). The carry bounces a beat after
-      // each footfall and the right elbow yields.
-      wpn: W([0.34 + s * 0.055 - give * 0.03, -0.27 - drop * 0.055, 0.36 - give * 0.02], dir(-58 + s * 5, 28 + s * 3 - cyc(ph, 0.14) * 5), [0, 0.2, 1]), grip: 0,
-      // Off-arm pump, big fore/aft in the side camera's plane, abducted to clear the pelt; elbow ~90 deg, fist leading.
-      // Backstroke takes the fist behind the back (the r18 arm only swung hip → chest, hidden by the torso in profile).
-      pose: arm('L', { upper: [s > 0 ? 1.0 * s : 1.35 * s, -0.62 + 0.22 * Math.max(0, s), -0.55], fore: [0.42 + 0.42 * s, -0.32 + 0.62 * s, -0.28] }),
+      // a trailing carry would swing ~150 deg through the front leg in that time). r20: the sword hand drops on every
+      // footfall and recovers (bob ~6 cm), swings fore/aft with the stride, blade tip lagging.
+      wpn: W([0.35 + s * 0.06 - give * 0.04, -0.23 - drop * 0.1, 0.36 - give * 0.03], dir(-58 + s * 6, 28 + s * 3 - cyc(ph, 0.12) * 7), [0, 0.2, 1]), grip: 0,
+      pose: arm('L', { upper: [Math.sin(a * RAD), -Math.cos(a * RAD), -(0.3 - 0.05 * s)], fore: [Math.sin((a + e) * RAD), -Math.cos((a + e) * RAD), -(0.1 - 0.04 * s)] }),
     };
   },
 });
@@ -56,19 +74,23 @@ export default {
     // riding: greatsword carried one-handed, blade up; a big one-armed overhead hack from the saddle
     ...rideSet({ carry: W([0.34, -0.1, 0.44], dir(10, 62), [0, 0, 1]), up: W([-0.05, 0.9, 0.36], dir(170, 40), [0, 0, 1]), hit: W([0.78, 0.0, 0.34], dir(10, -30), [0, 0, 1]), follow: W([0.6, -0.42, 0.3], dir(0, -62), [0, 0, 1]) }),
     idle: {
-      // r19: inhale lifts the carry, exhale lets the elbows give, then a small regrip (loosen, re-seat, settle).
+      // r20: a readable breath (inhale lifts chest, shoulders and carry; exhale sags), a slow weight shift right -> left
+      // -> right with pelvis roll, and one clear regrip per loop: the off hand slips off the handle, the heavy blade is
+      // hitched up, the hand re-seats and the carry settles.
       frames: 150, loop: true, plant: 1, breathe: 1, tags: ['idle'],
       keys: [
-        g(0, { wpn: CARRY, pose: torso({ pelvis: -12, yaw: 4, pitch: -5, roll: -1, look: 0.9 }) }),
-        g(40, { pose: torso({ pelvis: -15, yaw: 8, pitch: -2, roll: 2, look: 0.9 }), hips: [0.016, -0.068, 0.018], wpn: W([0.43, -0.26, 0.235], dir(-53, 26), [0, 0.2, 1]) }),
-        g(78, { pose: torso({ pelvis: -16, yaw: 8, pitch: -8, roll: 3, look: 0.9 }), hips: [0.02, -0.084, 0.022], wpn: W([0.405, -0.345, 0.25], dir(-56, 19), [0, 0.2, 1]) }),
-        g(102, { pose: torso({ pelvis: -11, yaw: 3, pitch: -6, roll: -3, look: 0.9, hy: 4 }), hips: [-0.016, -0.092, -0.018], wpn: W([0.395, -0.36, 0.27], dir(-61, 15), [0, 0.35, 1]) }),
-        g(113, { ease: 'out', pose: torso({ pelvis: -12, yaw: 4, pitch: -4, roll: -2, look: 0.9, hy: 3 }), hips: [-0.012, -0.086, -0.014], wpn: W([0.43, -0.29, 0.23], dir(-52, 25), [0, 0.15, 1]) }),
-        g(128, { pose: torso({ pelvis: -12, yaw: 4, pitch: -5, roll: -1.5, look: 0.9, hy: 1 }), hips: [-0.004, -0.08, -0.004], wpn: W([0.42, -0.315, 0.24], dir(-55, 22.5), [0, 0.2, 1]) }),
-        g(150, { wpn: CARRY }),
+        g(0, { wpn: CARRY, pose: torso({ pelvis: -12, yaw: 4, pitch: -6, roll: -5.5, pelvisRoll: 2.5, look: 0.9 }), hips: [0, -0.1, 0.036] }),
+        g(45, { pose: torso({ pelvis: -15, yaw: 8, pitch: 1, roll: 0, pelvisRoll: 0.5, look: 0.9, hp: -2 }), hips: [0.012, -0.08, 0.008], wpn: W([0.44, -0.2, 0.235], dir(-52, 29), [0, 0.2, 1]) }),
+        g(84, { pose: torso({ pelvis: -17, yaw: 9, pitch: -10, roll: 6.5, pelvisRoll: -3, look: 0.9 }), hips: [0.016, -0.108, -0.04], wpn: W([0.4, -0.37, 0.25], dir(-57, 17), [0, 0.2, 1]) }),
+        { f: 100, ...GUARD, pose: torso({ pelvis: -14, yaw: 6, pitch: -9, roll: 2, pelvisRoll: -2, look: 0.9, hy: 3 }), hips: [0.008, -0.104, -0.03],
+          wpn: W([0.39, -0.38, 0.27], dir(-62, 15), [0, 0.3, 1]), handL: [0.23, -0.6, 0.49], grip: 0.5 },
+        { f: 112, ease: 'out', ...GUARD, pose: torso({ pelvis: -12, yaw: 5, pitch: -1, roll: -1, pelvisRoll: -1, look: 0.9, hy: 2, hp: -3 }), hips: [0.004, -0.086, -0.016],
+          wpn: W([0.45, -0.22, 0.22], dir(-50, 31), [0, 0.15, 1]), handL: [0.22, -0.44, 0.46], grip: 0.75 },
+        g(124, { pose: torso({ pelvis: -12, yaw: 4, pitch: -4, roll: -2, pelvisRoll: 1, look: 0.9, hy: 1 }), hips: [0, -0.094, 0.012], wpn: W([0.43, -0.3, 0.235], dir(-54, 23.5), [0, 0.2, 1]) }),
+        g(150, { wpn: CARRY, pose: torso({ pelvis: -12, yaw: 4, pitch: -6, roll: -5.5, pelvisRoll: 2.5, look: 0.9 }), hips: [0, -0.1, 0.036] }),
       ],
     },
-    walk: { duration: 0.6, loop: true, keys: walk, events: [{ n: 0.02, name: 'footstep', foot: 'L' }, { n: 0.52, name: 'footstep', foot: 'R' }] },
+    walk: { duration: 0.6, loop: true, goalSpace: 'chest', keys: walk, events: [{ n: 0.02, name: 'footstep', foot: 'L' }, { n: 0.52, name: 'footstep', foot: 'R' }] },
     run: { duration: 0.56, loop: true, grip: 0, keys: run, events: [{ n: 0.02, name: 'footstep', foot: 'L' }, { n: 0.52, name: 'footstep', foot: 'R' }] },
 
     // ------------------------------------------------------------------------------------------- the string

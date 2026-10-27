@@ -1,5 +1,11 @@
 # hero_brann — master blueprint (C2 r19, Brann team pilot; lead = Claude Opus 5.5)
 
+## Quick fix round r20 — model (Sol)
+
+Target: preserve the shipped r19 silhouette and face, remove pale kilt interiors and flank artifact, and calm hair/fur highlights at the 1600×900 stage camera. Donor: `progress/tmp/brann_fix/baseline/hero_brann.glb` (SHA256 `0b96643273b711fc24bde1a3a275c9831a930d0b8dc972afd8366f154e9ec1e0`), with its embedded maps extracted beside it.
+
+Part edit plan: retain every position, triangle, socket and bone; adjust kilt weights toward hips/adjacent existing kilt chains with light same-side thigh influence. Correct diagnosed kilt/flank shading or UV faults locally; use material/texture changes only for the existing mane, shoulder pelts, waistband and boot fur. Budget remains 54,488 tris, hard cap 75,000. Preserve face iter5, gear overlays and the animation agent's files. Risks: thigh penetration after reweighting, a darker body after rim reduction, and fur losing separation from skin. Gates: release validator PASS, qa_model no FAIL, all-mesh skinCheck 0 across 8×24 poses, walk/run side loops and Duel at 30 fps, close head 0/90/180, stage facing both ways, and frozen Low/High performance A/B.
+
 Skill: `.claude/skills/kca-model-builder/` (SKILL.md + all references). Parts interface code: `blender/brann_team.py`
 (shared, lead-owned) + `blender/build_hero_brann_team.py` (previews + integration). Briefs: `docs/notes/c2-briefs/team_brann_*.txt`.
 The r18 builder (`blender/build_hero_brann.py` + `blender/brann_groom.py`) stays the default rebuild path; nothing here changes it.

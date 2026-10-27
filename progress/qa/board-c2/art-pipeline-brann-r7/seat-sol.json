@@ -1,0 +1,56 @@
+{
+  "seat": "sol",
+  "item": "art-pipeline-brann",
+  "round": 7,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6,
+    "lighting_render": 6.5,
+    "readability": 7.5,
+    "juice_feel": 7,
+    "fidelity_to_brief": 7.5,
+    "innovation": 6
+  },
+  "avg": 6.75,
+  "blind_tiles": {
+    "A": {
+      "score": 7,
+      "note": "blind/blind.png tile A: cohesive, deliberately shaded sprite anatomy and distinct hero poses; limited resolution, but the silhouettes and character identities read cleanly."
+    },
+    "B": {
+      "score": 6.5,
+      "note": "blind/blind.png tile B: the red-kilt swordsman reads immediately and sits in an atmospheric scene, but smooth body planes and repetitive shoulder/hair strips lack refined character finish."
+    },
+    "C": {
+      "score": 9,
+      "note": "blind/blind.png tile C: strongly authored hero silhouettes, expressive faces, and clear skin/leather/metal separation maintain detail without losing the large forms."
+    }
+  },
+  "blind_result": "After recording tile scores, blind/key.json identifies B as ours (6.5): below Golden Axe player select, A (7), and below the modern Smite 2 lineup, C (9). Modern-reference parity is not met.",
+  "largest_gap": "head_views_4up.png, verified yaw 35/90, and crops_4x.png: the cheek immediately ahead of the ear caves into a deep triangular dark notch, making Brann's face read as a hollow mask. Rebuild this cheek-to-ear/jaw transition into continuous skin volume. Fixed means the same lit 35/90 close-ups show a readable cheek without the black wedge.",
+  "secondary_notes": [
+    "kilt_side_walk_run.png and seat-sol/duel-transition-detail.png: sampled poses show no cream kilt flash and keep the blade clear of the floor/legs. showcase_loops.png shows walk carry roll and a run off-arm pump. These visible fixes justify the modest score increase.",
+    "head_views_4up.png yaw 90/180 and crops_4x.png: the darker mane still resolves into broad opaque strips, and the shoulder fur resembles overlapping feathers. The pelt remains a grey ribbed cap at the game camera (stage1_still_and_sheet.png).",
+    "showcase_loops.png idle/walk: breathing and carry movement are visible, but the off fist stays crowded into the belly and the chest/neck remain comparatively rigid, limiting natural settling and pose appeal."
+  ],
+  "evidence": [
+    "progress/qa/board-c2/art-pipeline-brann-r7/pack.json",
+    "progress/qa/board-c2/art-pipeline-brann-r7/stage1_still_and_sheet.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/duel_sheet_12.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/kilt_side_walk_run.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/showcase_loops.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/head_views_4up.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/crops_4x.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/select_ready_brann.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/blind/blind.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/seat-sol/blind-assessment-before-key.json",
+    "progress/qa/board-c2/art-pipeline-brann-r7/blind/key.json",
+    "progress/qa/board-c2/art-pipeline-brann-r7/clips/duel.mp4",
+    "progress/qa/board-c2/art-pipeline-brann-r7/clips/showcase_run.mp4",
+    "progress/qa/board-c2/art-pipeline-brann-r7/probes/duel_states.json",
+    "progress/qa/board-c2/art-pipeline-brann-r7/probes/head_yaw_verify.json",
+    "progress/qa/board-c2/art-pipeline-brann-r7/seat-sol/duel-f000.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/seat-sol/run-arm-extremes.png",
+    "progress/qa/board-c2/art-pipeline-brann-r7/seat-sol/duel-transition-detail.png"
+  ]
+}
