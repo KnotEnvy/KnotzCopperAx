@@ -1,5 +1,11 @@
 # hero_brann — master blueprint (C2 r19, Brann team pilot; lead = Claude Opus 5.5)
 
+## Last quick fix round r21 — model (Sol)
+
+Target: a scowling, clean-shaven face with shaped upper/full lower lips, visible lids/iris/quiet sclera, continuous cheek-to-ear volume, and a supported raised shoulder in select READY. Snapshot: `progress/tmp/brann_fix2/baseline/hero_brann.glb`, SHA256 `f455df441ff7e789fe3141e9304c3409855d870475eb465995c16307ba02cd49` plus all embedded maps.
+
+Part plan: Tier B adaptive, conforming subdivision of the existing face around eyes/mouth only (face ≤8k tris; original chart boundary stays connected with an explicit welded seam audit). Sculpt lip rolls, lid rims, brow/nose/cheek/chin planes and fill the lateral cheek recess with continuous existing head volume. Repaint the same face tile in support of these forms; scars remain anatomical LEFT brow / RIGHT cheek. Deltoid weights use only chest/clavicle/upperarm anatomical neighbours; pelts use predominantly clavicle with partial upperarm and a chest root. Scalp gets dark black-brown albedo, matte ORM and quiet normals, without geometry edits. Everything else, especially the r20 kilt/flank corrections, rig, sockets, weapon and animation sources, is retained. Budget ≤75k overall. Gates: exact untouched-part audit, unchanged seam topology, validator PASS, qa_model no FAIL, all-mesh skinCheck 0 over 8×24 samples plus victory (and select_ready if present), face cameras 0/20/35/90, actual both-READY select 2× A/B, stage still/scalp, same frozen Low/High perf A/B. One release, promotion only after clear face/shoulder improvement and no regression.
+
 ## Quick fix round r20 — model (Sol)
 
 Target: preserve the shipped r19 silhouette and face, remove pale kilt interiors and flank artifact, and calm hair/fur highlights at the 1600×900 stage camera. Donor: `progress/tmp/brann_fix/baseline/hero_brann.glb` (SHA256 `0b96643273b711fc24bde1a3a275c9831a930d0b8dc972afd8366f154e9ec1e0`), with its embedded maps extracted beside it.

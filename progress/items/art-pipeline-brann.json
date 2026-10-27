@@ -3,12 +3,13 @@
   "title": "Art pipeline + Hero: Brann (Blender)",
   "wave": "A",
   "status": "critic",
-  "iter": 7,
+  "iter": 8,
   "score": 6.5,
   "verdict": "FAIL",
   "gap": "Board C2 r20 quick-fix (Muse 6.5 / Sol 6.75 / Opus 6.0) = 6.5, Brann's best (r19 6.27). Credited by all: kilt under-layer gone in walk/run, walk carry swings with the shoulders, bent-elbow run pump, clean blade path. Largest gaps: FACE = smooth mask (line mouth, slit eyes, flat cheeks, dark notch in front of the right ear) (Opus + Sol); mane = flat black ribbon cards from behind + grey striped scalp cap at game camera (Muse); select READY pose: raised sword arm collapses at the shoulder, pauldron folds under it; fur = grey stone lumps; kilt still moves as a rigid drum with the thigh exiting a front slit; thin cream rim fringe on leg/boot edges; off fist crowded into the belly.",
-  "note": "Sol r20 model promoted f455df44: kilt/flank fixed, matte groom, body rim .3; 54488 tris, validate PASS, QA no FAIL, all-mesh skin 0, Low 9.38 ms / High 1.39 ms. Evidence progress/shots/art-pipeline-brann/r20-fix/README.md",
+  "note": "r21 Model promoted 243ac15b: Tier B face/ear fill, matched shoulder weights, dark scalp, trim/padding. 56,488 tris; validate PASS; QA no FAIL; skin 0 over 10x24x5; perf Low 9.48 / High 1.37 ms. Evidence r21-fix/README.md.",
   "shots": [
+    "progress/shots/art-pipeline-brann/r21-fix/before_after_face.png",
     "progress/shots/art-pipeline-brann/r20-fix/panels/kilt_moment.png",
     "progress/shots/art-pipeline-brann/r5-skilltest/engine-head-comparison.png",
     "progress/shots/art-pipeline-brann/r5-skilltest/head-comparison.png",
@@ -76,5 +77,5 @@
     }
   ],
   "created": "2026-09-23T00:01:31.177Z",
-  "updated": "2026-10-27T12:45:24.029Z"
+  "updated": "2026-10-27T14:03:49.435Z"
 }

@@ -1,0 +1,44 @@
+BRANN LAST QUICK FIX ROUND (r21): MODEL FIXER (GPT-6.1 Sol, xhigh; Blender). Item: art-pipeline-brann, iter 8. Project root
+/home/knotz2/code/KnotzCopperAx. TIME CAP ~60-75 min, ONE release. Read docs/notes/c2-briefs/team_common.txt (rules; ignore its
+role/port table), the skill .claude/skills/kca-model-builder/ (SKILL.md "Part edits"), your predecessor's notes in
+docs/notes/art-pipeline-brann.md ("## Quick fix round (r20)" → Model, and "## Team pilot (r19)" → Face & head), and the r20 board
+verdicts progress/qa/board-c2/art-pipeline-brann-r7/seat-*.json (+ the seat-opus/ and seat-sol/ captures they cite).
+STATE: public/assets/models/hero_brann.glb SHA256 f455df441ff7e789fe3141e9304c3409855d870475eb465995c16307ba02cd49 (54,488 tris),
+built with blender/build_hero_brann_team.py + brann_team.py / brann_face.py / brann_gear.py / brann_texture.py (+ the r20 fix
+steps). Board 6.5, Brann's best. OWNER: one last quick fix round; then the team moves on to other models. The face is now the top gap.
+
+FIXES, in order:
+  1. FACE (Opus's largest gap; Sol's too): "a smooth mannequin mask: the mouth is one dark line with no lips, slit eyes with no
+     lids or whites, the nose bridge melts into the brow, flat cheeks, a blocky jaw shelf with a pinched chin, and a dark smear in
+     front of the right ear" (seat-opus/cap_face_yaw20/shot.png, head_views_4up.png, crops_4x.png, select_ready_brann.png).
+     Sol: "the cheek just ahead of the ear caves into a deep triangular dark notch, so the face reads as a hollow mask".
+     Target: docs/refs/c2/heroes/brann_r19_face_closeup.png (clean-shaven; scars on his LEFT brow + RIGHT cheek per the written
+     spec): a brow ridge that throws a shadow, DISTINCT upper and lower lip volumes (a shaped upper lip, a fuller lower lip with a
+     shadow under it), eyelids with a visible iris and a little eye white, cheekbone + nasolabial planes, a firmer chin, and the
+     ear recess FILLED with continuous cheek volume (no black wedge at yaw 35/90). You may use face Tier B (a new, denser face
+     mesh up to ~8k tris, watertight seam audit) if Tier A can't make lips and lids. Paint the face tile to support the forms
+     (lip tone, lid line, cheekbone light, under-cheekbone shadow). The face must read as a scowling barbarian at the face camera
+     (cam=face) and on the select-screen 2x crop.
+  2. SELECT READY SHOULDER: in the READY pose (the select screen plays 'victory' for Brann, or 'select_ready' if the anim agent
+     adds one) "the raised sword arm collapses at the shoulder: the upper arm balloons into a blob and that side's fur pauldron
+     folds under the arm" (select_ready_brann.png; seat-opus/select_arm_kilt.png). Fix the deltoid/shoulder weights (clavicle /
+     upperarm blend) so the shoulder keeps its volume when the arm is raised, and weight the pauldron mostly to the clavicle/
+     upper chest with partial upperarm influence so it lifts and tilts with the shoulder instead of folding under. skinCheck 0.
+  3. Cheap "decent hair" item: at the game camera the shaved scalp under the mane reads as a grey/blue-grey STRIPED CAP (crops_4x
+     Stage 1 crop). Darken the scalp texture under and around the cards to the mane's black-brown and lower its rim/spec so the
+     mane reads as one dark mass. Texture only.
+  4. If time allows: the thin cream rim fringe along the leg and boot silhouettes in a front-3/4 run (seat-opus/my_run_kilt_f8_11_2x.png;
+     likely atlas padding / mip bleed on those charts: dilate), and the fur trims (kilt belt, boot tops) reading as grey stones
+     (darker roots, value breakup; texture only).
+KEEP: everything else (kilt fix, flank fix, gear, rig contract), tris ≤ 75k, validate PASS, qa_model no FAIL, skinCheck 0 over the 8
+clips plus victory, perf at both tiers (Low ≤ 12 ms est. 1650 Ti; High 1440p ≤ 12 ms RTX 5070; now 9.38 / 1.39). The anim agent works on
+src/anim/clips/hero_brann.js at the same time: don't touch it.
+WORKFLOW: snapshot the shipped GLB under progress/tmp/brann_fix2/ first; scratch builds; ONE release → validate → qa_model → engine
+checks (cam=face yaw 0/20/35/90, select both READY 2x crop, stage still) → perf A/B → promote only if the face and shoulder are clearly
+better and nothing regressed (back up the current public GLB). Dev server KCA_PORT=5191.
+EVIDENCE: progress/shots/art-pipeline-brann/r21-fix/: before/after face panel (cam=face 0/20/35/90), select READY 2x before/after,
+scalp at the stage camera, QA, validate, skinCheck, perf. Notes: "## Last quick fix round (r21)" → "### Model (Sol)". progress:
+--item art-pipeline-brann --status building --iter 8 at start; --status critic --iter 8 --note "..." at the end. Do not commit. Kill
+every process you start. End with ONE fenced json block:
+{"role":"model-fix2","promoted":true|false,"sha256":"..","face_tier":"A|B","fixes":{"face":"..","ear_notch":"..","select_shoulder":"..","scalp":"..","extras":".."},
+ "tris":n,"validate":"..","qa":"..","skincheck_max":n,"perf":{"low":..,"high":..},"evidence":"..","open_issues":[..]}

@@ -1,0 +1,25 @@
+BRANN LAST QUICK FIX ROUND (r21): RIG & ANIMATION (Claude Opus 5.5, xhigh). Item: art-pipeline-brann, iter 8. Project root
+/home/knotz2/code/KnotzCopperAx. TIME CAP ~45-60 min. Read docs/notes/c2-briefs/team_common.txt (rules), your predecessor's notes in
+docs/notes/art-pipeline-brann.md ("## Quick fix round (r20)" → Anim), and the r20 board verdicts
+progress/qa/board-c2/art-pipeline-brann-r7/seat-*.json. Only src/anim/clips/hero_brann.js is yours (the brann entry of
+src/anim/profiles.js if needed). A model fixer (Sol) changes the GLB at the same time; don't touch blender/, public/ or the GLB.
+FIXES:
+  1. SELECT READY POSE: src/ui/select3d.js plays 'select_ready' if the character has it, else 'victory'. Brann has no select_ready,
+     so 'victory' plays, and the board saw "the raised sword arm collapse at the shoulder; the upper arm balloons and the pauldron
+     folds under it" (select_ready_brann.png, seat-opus/select_arm_kilt.png). Author a Brann 'select_ready' clip (a short heroic
+     READY beat that settles into a hold): e.g. a two-handed greatsword raised and planted, or the blade swung up onto the
+     shoulder with a scowl. The shoulder must stay below ~100-110° of abduction so the deltoid and pauldron don't collapse (the
+     model fixer also improves the weights). Look at the select camera (select both READY, 2x crop of Brann) and check that the
+     pose reads strong and the sword stays inside the frame. Keep 'victory' as is unless it shows the same collapse in gameplay;
+     if so, soften its raise the same way.
+  2. OFF FIST CROWDED INTO THE BELLY (Sol, Opus): in the idle and walk carry the off fist sits ~0.3-0.8 cm from the belly. Move
+     the two-hand grip ~6-10 cm forward/out from the torso (both hands, blade angle kept) so there is visible air between the fists
+     and the abdomen, without breaking the walk swing or the blade gate.
+  3. Optional, small: Sol noted "the chest/neck remain comparatively rigid" in idle/walk. Add a little neck/head counter-motion
+     (look settles against the chest twist) if it doesn't fight the face camera.
+KEEP: the blade gate passing (progress/tmp/brann_team/anim/blade_gate.mjs), only idle / walk / select_ready (and victory if
+needed) change, every combat clip's timing untouched, skinCheck 0 over the 8 clips + victory + select_ready.
+VERIFY: select screen both READY (2x crop of Brann) before/after, showcase idle/walk sheets at yaw 35/90, Duel walk strip, blade
+gate json, skinCheck. Dev server KCA_PORT=5190. EVIDENCE: progress/shots/art-pipeline-brann/r21-fix/anim/. Notes: "## Last quick
+fix round (r21)" → "### Anim (Opus)" (append). Do not commit. Kill every process you start. End with ONE fenced json block:
+{"role":"anim-fix2","clips_changed":[..],"blade_gate":{..},"skincheck_max":{..},"evidence":[..],"open_issues":[..]}
