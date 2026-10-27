@@ -1,0 +1,68 @@
+BRANN TEAM (C2 r19 pilot): COMMON RULES. Every team_brann_*.txt brief refers here. Project root /home/knotz2/code/KnotzCopperAx.
+
+READ FIRST (all roles): .claude/skills/kca-model-builder/SKILL.md and ALL of references/ (blueprint-template, build-script-rules,
+character-lessons, engine-checks, qa-guide); the master blueprint docs/notes/blueprints/hero_brann.md (your section + "Parts
+interface" + "Acceptance gates"); docs/refs/c2/heroes/brann_r19_README.md and the sheets your brief names. The skill's process
+is mandatory: blueprint section → script → Blender QA loop → engine checks → hand-off.
+
+TOOLS
+- Node: /home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (call it by this path; the "fnm env" error line
+  that every shell prints is harmless). Below, NODE = that path.
+- Blender ONLY through `NODE tools/blender-run.mjs --what "<label>" --owner brann-team-<role> --mem-mb <MB> [--log <file>] -- -b
+  --factory-startup -P <script> -- <args>`. Never call blender directly; never bypass "waiting"/"queued". ONE Blender job of your
+  own at a time. Machine cap = 3 Blenders = the three Blender specialists. `NODE tools/blender-run.mjs --status` shows the slots.
+- Model QA: `NODE tools/blender-run.mjs --what "qa brann <role> <iter>" --owner brann-team-<role> --mem-mb 6000 -- -b --factory-startup
+  -P .claude/skills/kca-model-builder/scripts/qa_model.py -- --glb <glb> --out progress/qa/model/hero_brann_team/<role>/<iter>`.
+  LOOK at sheet_head.png / sheet_clay.png / sheet_tex.png / uv_padding.png every time. Baseline for comparison (r18, same tool):
+  progress/qa/model/hero_brann_skilltest/0-baseline/.
+- Captures ONLY through `NODE tools/capture.mjs --host http://127.0.0.1:<your port> ...` (shared Xvfb, real GPU; at most 2 of your own
+  at a time; they wait while a Blender GPU job runs, that is normal). Load a scratch GLB in the game WITHOUT touching public/ with a
+  scenario that routes the model URL, as progress/tmp/brann_skilltest/engine.mjs does:
+    await api.page.route('**/assets/models/hero_brann.glb*', r => r.fulfill({ body: fs.readFileSync(GLB), contentType: 'model/gltf-binary' }));
+  then page.goto the showcase/stage URL (see engine-checks.md). Stage/Duel open with title cards: wait until they clear.
+- No-slot numpy: Blender's bundled python ~/.local/opt/blender-5.2.1-linux-x64/5.2/python/bin/python3.13 -I (has numpy, no PIL).
+  `... python3.13 -I blender/brann_team.py --check-part progress/tmp/brann_team/parts/<role>` audits your outputs in < 1 s.
+- Dev servers (the orchestrator started them; NEVER start/stop/restart a server): :5190 QA + anim, :5191 face, :5192 hair,
+  :5193 gear. They all serve the same working tree: src/ edits by the anim role show up everywhere.
+
+THE PARTS INTERFACE (blender/brann_team.py; owner = lead; import it, never edit it; report bugs in your notes and work around
+them in your own module if blocking)
+- Donor = r18 GLB + master maps in progress/tmp/brann_team/donor/ (read-only; SHA-checked by brann_team.Donor()). Region per
+  triangle: body, face, scalp, head_other, hand_L, hand_R, kilt, mane, pelt_L, pelt_R (donor.json has counts, UV boxes, z ranges).
+  Load the donor with brann_team.Donor() (numpy), NOT by importing the GLB mesh (the importer may reorder/merge).
+  For an armature in Blender: brann_team.import_armature(). Blender frame: Z up, faces -Y, Brann's LEFT = +X.
+- Your outputs go ONLY to progress/tmp/brann_team/parts/<role>/ (part .npz/.json via save_part, face edits via save_edits,
+  tiles/<tile>_{albedo,orm,normal}.png at the exact tile px size in brann_team.CONFIG['tiles']; local UVs 0..1 in your tile).
+  Scratch builds/logs go to progress/tmp/brann_team/<role>/. Weights for new geometry: brann_team.transfer_weights (nearest
+  donor surface) with a bone allow-list, then your own smoothing.
+- Preview = `-P blender/build_hero_brann_team.py -- --preview-role <role> --out progress/tmp/brann_team/<role>/preview/<iter>`
+  (donor + only your outputs; per-tile preview materials). QA that GLB with qa_model.py, then look at it in the engine.
+- Write your parts in a deterministic module of your own (CONFIG dict at the top, one function per part, seeded randoms,
+  `--preview` writes parts + runs fast; print "[brann-<role>] stage X done in Ns" lines). Your module writes parts; the preview
+  script assembles. You may READ/copy patterns from blender/brann_groom.py, blender/seraphine_hair_cards.py,
+  progress/tmp/brann_skilltest/scripts/*.py and blender/lib/** — but never edit them (shared lib: additive opt-in only, and
+  only if your brief allows it; note every such change).
+
+STATUS + REVIEW LOOP (with the QA critic, Muse Spark)
+- After each preview + qa_model run, write progress/tmp/brann_team/<role>/status.json:
+  {"role":"..","iter":N,"glb":"..","qa":"progress/qa/model/hero_brann_team/<role>/<iter>","ready_for_review":true,
+   "what_changed":"..","self_check":"..","ts":"<ISO time>"}
+- The critic writes notes to progress/tmp/brann_team/qa/<role>_iter<N>.md. Read the newest one before your next change. Don't
+  wait more than ~5 min for notes; keep working and fold them in when they land. The critic's FAIL on the rejection gallery
+  (petals, tubes, pellets, facets, wrong scar side, beard/stubble...) is binding for your part.
+
+NOTES (checkpoints) in docs/notes/art-pipeline-brann.md under "## Team pilot (r19)" → your sub-heading "### <Role> (<model>)".
+The heading and all sub-headings already exist (lead, 2026-10-26). Add your lines directly under YOUR sub-heading: re-read the
+file right before every write, insert with one small exact-match edit (never rewrite the file or other roles' lines). One "[checkpoint N]" line per meaningful step:
+what changed, why, QA numbers, evidence paths, open issues. Honest: say what is NOT done.
+
+HARD RULES
+- Don't edit files outside your brief's ownership list. Don't touch public/ (only the integration lead promotes), src/ (only the
+  anim role, its two files), the r18 builders (blender/build_hero_brann.py, blender/brann_groom.py), the weapon, other roles' parts.
+- Rig contract: no new bones, no renamed bones, A-pose, sockets unchanged. Identity keeps (blueprint) win over every reference.
+- Git: hands off (no add/commit/stash/checkout/reset).
+- Perf: never run perfbench in the build phase (the lead does it at integration). If you ever create public/_bench outputs,
+  delete them before you finish.
+- Kill your own processes at the end (Blender jobs, captures, node scripts). Never kill other agents' processes.
+- Time cap in your brief is hard: at the cap, stop iterating, leave the best iteration as your parts/<role>/ output, write the
+  final checkpoint, and end with your json block. A finished smaller improvement beats an unfinished big one.

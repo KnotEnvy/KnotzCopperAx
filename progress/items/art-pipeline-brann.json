@@ -3,10 +3,10 @@
   "title": "Art pipeline + Hero: Brann (Blender)",
   "wave": "A",
   "status": "critic",
-  "iter": 5,
-  "score": 6.17,
+  "iter": 6,
+  "score": 6.27,
   "verdict": "FAIL",
-  "gap": "Board C2 r17 (Terra build; Muse 6.3 / Sol 6.25 / Opus 5.5) FINAL for this pass (no gain over 6.3 -> one round per owner rule). Largest gaps: fur mantle = popcorn/pellet lumps on dark pads, bare deltoid with a white blotch in side view (want one continuous shaggy pelt draping 1/3 down the upper arm); mane = flat ribbon locks on a skullcap with glossy wax sheen; beard = black slab hiding the mouth, no moustache; faceted face, faint scars. Arms: idle<->walk clean, run off-arm pump reads, but idle/walk lock both arms (upper body glides) and idle<->run whips the blade through vertical in ~120 ms, tip through the floor/front leg - needs an authored carry-swap arc or transition clip.",
+  "gap": "Board C2 r19 TEAM pilot (Muse 6.17 / Sol 6.6 / Opus 5.83) = median 6.17, equal to r17; the team-built Brann is in the game (face iter5, new harness/disc/rings/bracers, r18 mane + pelts, clean geometry, new idle/walk/run). Credited: safe run start/stop (no floor/leg sweep), visible off-arm pump, readability 7. Gaps: kilt under-layer shows cream/white through the tartan when the thighs lift (old, Opus largest); mane = flat ribbon cards / striped grey cap from behind (Sol largest); idle/walk arms still locked to the carry (Muse largest); fur = grey scale/pinecone lumps; mask-like face with a painted-line mouth; pale triangle on the right flank; run off-arm chicken-wing.",
   "note": "skill test: unpromoted; mane volume improved but petal roots/rear gaps miss visual gate. QA debris 0; skin 8x24 all0; Low 9.00ms est1650, High 1.35ms RTX5070. r18 stays public. Feedback and comparisons in r5-skilltest.",
   "shots": [
     "progress/shots/art-pipeline-brann/r5-skilltest/engine-head-comparison.png",
@@ -47,8 +47,24 @@
       "verdict": "FAIL",
       "gap": "Board C2 r17 (Terra build; Muse 6.3 / Sol 6.25 / Opus 5.5) FINAL for this pass (no gain over 6.3 -> one round per owner rule). Largest gaps: fur mantle = popcorn/pellet lumps on dark pads, bare deltoid with a white blotch in side view (want one continuous shaggy pelt draping 1/3 down the upper arm); mane = flat ribbon locks on a skullcap with glossy wax sheen; beard = black slab hiding the mouth, no moustache; faceted face, faint scars. Arms: idle<->walk clean, run off-arm pump reads, but idle/walk lock both arms (upper body glides) and idle<->run whips the blade through vertical in ~120 ms, tip through the floor/front leg - needs an authored carry-swap arc or transition clip.",
       "shot": "progress/shots/art-pipeline-brann/r3/release_views/yaw_35.png"
+    },
+    {
+      "t": "2026-10-27T05:17:25.904Z",
+      "iter": 6,
+      "score": 6.17,
+      "verdict": "FAIL",
+      "gap": "Board C2 r19 TEAM pilot (Muse 6.17 / Sol 6.6 / Opus 5.83) = median 6.17, equal to r17; the team-built Brann is in the game (face iter5, new harness/disc/rings/bracers, r18 mane + pelts, clean geometry, new idle/walk/run). Credited: safe run start/stop (no floor/leg sweep), visible off-arm pump, readability 7. Gaps: kilt under-layer shows cream/white through the tartan when the thighs lift (old, Opus largest); mane = flat ribbon cards / striped grey cap from behind (Sol largest); idle/walk arms still locked to the carry (Muse largest); fur = grey scale/pinecone lumps; mask-like face with a painted-line mouth; pale triangle on the right flank; run off-arm chicken-wing.",
+      "shot": "progress/shots/art-pipeline-brann/r5-skilltest/engine-head-comparison.png"
+    },
+    {
+      "t": "2026-10-27T05:17:34.190Z",
+      "iter": 6,
+      "score": 6.27,
+      "verdict": "FAIL",
+      "gap": "Board C2 r19 TEAM pilot (Muse 6.17 / Sol 6.6 / Opus 5.83) = median 6.17, equal to r17; the team-built Brann is in the game (face iter5, new harness/disc/rings/bracers, r18 mane + pelts, clean geometry, new idle/walk/run). Credited: safe run start/stop (no floor/leg sweep), visible off-arm pump, readability 7. Gaps: kilt under-layer shows cream/white through the tartan when the thighs lift (old, Opus largest); mane = flat ribbon cards / striped grey cap from behind (Sol largest); idle/walk arms still locked to the carry (Muse largest); fur = grey scale/pinecone lumps; mask-like face with a painted-line mouth; pale triangle on the right flank; run off-arm chicken-wing.",
+      "shot": "progress/shots/art-pipeline-brann/r5-skilltest/engine-head-comparison.png"
     }
   ],
   "created": "2026-09-23T00:01:31.177Z",
-  "updated": "2026-10-27T02:02:43.001Z"
+  "updated": "2026-10-27T05:17:34.190Z"
 }

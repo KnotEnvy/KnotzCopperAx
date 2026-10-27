@@ -1,0 +1,28 @@
+BRANN TEAM: ORCHESTRATOR ADDENDUM FOR INTEGRATION (2026-10-27). Read after team_brann_integrate.txt / team_brann_texture.txt.
+
+PART RESULTS (builders' json + QA critic + orchestrator review):
+  - ANIM phase A: PASS (QA re-ran the blade gate). Already live in src/anim/clips/hero_brann.js. Phase B (springs + skinCheck
+    + blade gate on the integrated GLB) is run by the lead after the release (the anim agent has finished; the lead does it or
+    asks the orchestrator).
+  - FACE: Tier A. QA PASS on iter4. The orchestrator asked for iter5 (mouth/lips, readable eyes, heavy brow ridge, nose
+    planes, crisper paint). Use the iter the face specialist names as final (its last json / notes): iter5 if it says it's
+    clearly better, else iter4. Parts in progress/tmp/brann_team/parts/face/.
+  - HAIR: NOT shipping. Iter4 failed the visual gate (cap/headband, tusk front locks, slab back); the specialist, the QA critic
+    and the orchestrator agree. KEEP THE DONOR (r18) MANE. Don't drop the donor mane region; the hair part is unused.
+  - GEAR: harness + disc + shoulder rings + bracers: QA "better" → include. PELTS: QA "better" in form/coverage, but they read
+    too WHITE at the stage camera (authored L* 67, wrong direction) and show white alpha splinters and swirl stripes close
+    up. TEXTURE ARTIST: grade the pelt fur in YOUR composite to a grey-brown wolf value (target L* ≈ 50-58 at the stage
+    camera, matching docs/refs/c2/heroes/brann_r19_pauldrons_closeup.png), break up the swirl, and hide or clip the white
+    splinter fringe (alpha cutoff / tint the card edges). Then the lead A/Bs the pelts in the engine (stage camera 1600x900 +
+    close side view) against the r18 pauldrons and ships whichever is clearly better; if not clear, keep r18's.
+
+PER-PART CHOICE IS ALLOWED: the final GLB may mix new and donor parts. Each new part must beat its r18 counterpart at the
+stage camera AND the close camera. Record each choice + evidence in the final table.
+
+SEQUENCE: the texture artist and the lead start together. The texture artist writes blender/brann_texture.py (pack_sheets)
+first and posts a "pack_sheets ready" checkpoint in docs/notes/art-pipeline-brann.md; meanwhile the lead prepares the assembly
+(donor cleanup of the 10-tri belt floater, 970 debris and 2 degenerates; face edits; gear overlays), then runs --integrate
+(fast) → texture review → ONE release → validate + qa_model + engine + skinCheck + blade gate + perf at both tiers (Low 1080p ≈1650
+Ti ≤ 12 ms, High 1440p RTX 5070 ≤ 12 ms) → promote only if the integrated model is clearly better than r18. The two share
+Blender slots (3 free): one job each at a time. Dev servers: texture :5191, lead :5192.
+TIME CAP: ~60 min for both. Then the orchestrator runs the critic board on the promoted model.

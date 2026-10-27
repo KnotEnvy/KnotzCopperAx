@@ -1,0 +1,18 @@
+WHAT THIS ITEM IS: Brann Stormhewn, the barbarian greatsword hero (body, face, hair, outfit, and his LOCOMOTION upper-body motion;
+his sword Grudgebrand is judged in a separate item), judged at the game camera, in Duel mode, on the select screen and in
+close-ups. History: 4.3 (Wave A, one tan value) → 6.3 (Wave B2: colour blocking credited, mane "a slab of dripping black wax")
+→ 6.17 (C2 r17: a bearded rebuild by another builder; the owner rejected it and the original clean-shaven Brann came back).
+Since then: r18 added fur pauldrons and a card-built mane at a 75k triangle budget. This round (r19) was built by a TEAM of agents
+with a new model-building skill: a reworked clean-shaven face (much higher face texture density, reshaped brow, nose and mouth;
+scars on his left brow and right cheek), a new leather harness with a bronze disc, shoulder rings and bronze bracers, cleaner
+geometry (stray debris and degenerate faces removed), a separate hair/fur material, and new idle/walk/run upper-body motion
+(a breathing two-hand carry with a regrip, stronger shoulder counter-rotation in the walk, an off-arm pump that swings behind the
+back in the run; the run start/stop no longer swings the blade through the floor or the front leg). The mane and the fur
+pauldrons are r18's (the team's new versions did not beat them). 54,488 tris; perf unchanged within noise (Low 9.4 ms est. 1650
+Ti, High 1440p 1.4 ms RTX 5070 on the stage-1 2P boss).
+Builder caveats: a pale rim line along the face outline at the close camera; a dark shaded patch in front of the right ear (old);
+the off arm is on the far side of the body in profile; the mane is still the r18 card mane.
+JUDGE: the game camera first (does he read as a finished, appealing barbarian hero?), then the Duel clip and showcase loops
+for the ARM MOVEMENT (the owner's focus: natural arms and shoulders in idle/walk/run, no clipping through torso, kilt,
+pauldrons, head or floor, no pops at loop seams or idle↔walk↔run changes), then the head views and close-ups. Name the largest
+gap so the next builder can act on it (what, where, what "fixed" looks like).

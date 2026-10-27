@@ -1,0 +1,65 @@
+BRANN TEAM: HAIR (MANE) SPECIALIST (GPT-6.1 Sol, high; Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_common.txt first (tools, parts interface, status loop, notes, hard rules). Follow the skill
+.claude/skills/kca-model-builder/ (SKILL.md + all references; character-lessons.md §Hair is the core). Dev server :5192.
+TIME CAP: 75 min from start (checkpoint at 60 min: decide what ships).
+
+GOAL. Brann's mane has failed every board ("carved black wax", "ribbon/tentacle locks", "skullcap/headband"). r18 = straight equal
+curtains; the skill test (iter 5, Sol) = fuller crown but petals at the roots, thick side arches, big rear gaps, and it was NOT
+promoted. Study both: progress/shots/art-pipeline-brann/r5-skilltest/head-comparison.png + SKILL_FEEDBACK.md. Target:
+docs/refs/c2/heroes/brann_r19_mane_turnaround.png (VOLUME: raised crown, swept-back roots, flattened layered locks, long tapered
+ends, full back coverage; the hair is BLACK matte-to-satin, the warm edge highlights are lighting; ignore the scars).
+Also the face/pauldron sheets for how the mane meets the face and drapes over the pelts.
+
+WHAT CHANGES THIS TIME (method, not just parameters; the lessons say: if two builders fail the same way, change the method)
+1. A separate GROOM SHEET (decision D1 in the blueprint): your tile "mane" is 1264 x 2048 px on a 2048 groom sheet (vs ~287 px wide
+   lanes before). Use a shared high-res strand texture: 4-6 lanes of ≥ 160 px, many locks stacking on the same lane (stacking is
+   expected on the groom sheet), lane choice + a per-lock UV offset give variety; roughness .55-.90 varies per lane/lock.
+2. TWO LAYERS: (a) an opaque UNDER-VOLUME (scalp-hugging shell + nape mass, dark, matte; hides every gap; not visible as a cap
+   because the outer layer covers it everywhere) and (b) 10-14 visible PRIMARY lock groups as lens-section shells (edges ≤ 2 mm,
+   spine 6-14 mm; never round tubes), widths varied ≥ 3:1, lengths varied, layered short-over-long like feathers, roots wide and
+   buried ≥ 5 mm in the under-volume/scalp, starting BEHIND the hairline and sweeping back (no petals: a root must merge into the
+   surface, never present a rounded rim to the camera).
+3. Broken tips: thin MASK fringe cards (alpha, part meta "alpha": true) on the OUTER layer only — tapered strand clumps at tips
+   and along a few lock edges so the silhouette breaks up. Cores stay opaque. Cutoff .45 (CONFIG['sheets']['groom']).
+If you are unsure between options, build both as CONFIG switches and let the critic choose from the head sheets.
+
+YOU OWN (blueprint parts row "mane"; form targets "Mane")
+- new file blender/brann_mane.py (your module), progress/tmp/brann_team/parts/hair/**, progress/tmp/brann_team/hair/**,
+  progress/qa/model/hero_brann_team/hair/**, progress/shots/art-pipeline-brann/r19-team/hair/**, your notes sub-heading.
+- You may copy code patterns (Shells, lock sweeps, lane UVs, strand tiles) from progress/tmp/brann_skilltest/scripts/brann_groom.py,
+  blender/brann_groom.py and blender/seraphine_hair_cards.py (cards, MASK material, scalp rays) into YOUR module.
+- Must NOT touch: anything else; not the face (another specialist edits it in parallel; they keep the scalp within 2 mm of the
+  donor), not the pelts, not src/anim/profiles.js (the anim role tunes springs; tell them what you need in your notes).
+
+INTERFACE (blender/brann_team.py)
+- Build on the DONOR head: Donor() regions scalp/face/head_other give the skull; HeadFrame-like landmarks can be derived from them
+  (or reuse lib.anatomy.HeadFrame(rig.landmarks(build_hero_brann.BRANN)) as the skill test did). Hairline = the face/scalp seam.
+- Output: parts/hair/mane.npz/.json via save_part(..., tile="mane", meta={"role":"hair","replaces":["mane"],"alpha":<bool>,...}).
+  If you use cards + opaque shells, ship TWO parts (e.g. "mane" opaque, "mane_fringe" alpha) with the same tile; only one of them
+  lists replaces ["mane"]. Tiles: parts/hair/tiles/mane_{albedo,orm,normal}.png at 1264x2048 (albedo RGBA if any alpha).
+- Weights: head + hair_1, hair_2, hair_3 ONLY (blend down the length like brann_groom.bind_mane; the under-volume and the first
+  ~40 mm of every root = head 1.0). No neck/chest/arm weights.
+- Budget ≤ 16,000 tris (r18 mane 10,216). Spend them on silhouette and tips, not on hidden inner faces.
+- Preview: build_hero_brann_team.py --preview-role hair (donor body/face/pelts + your mane on the groom-tile material, kcaRimScale
+  .14). `python3.13 -I blender/brann_team.py --check-part progress/tmp/brann_team/parts/hair` must be ok.
+
+FORM TARGETS (blueprint "Mane"; measure and write the numbers in your notes): crown lift 15-30 mm at the crown, 0-4 mm at the
+hairline; 10-14 primary groups, width ratio ≥ 3:1; back locks to z ≈ 1.36-1.42; two front locks frame the face to the collarbone
+and clear the pelts ≥ 15 mm at rest; no scalp / under-volume visible in front, 3-4, profile, back; ≥ 64 px strand detail across
+a lane. REJECTION TEST (binding; character-lessons failed-shell gallery): petals at the roots, tubes/tentacles, hollow crown arches,
+scalp cap, equal straight curtains/ribbons, rear gaps, black wedges at junctions, pale rim cap on the crown.
+
+QA YOU MUST PASS before calling an iteration done: --check-part ok; qa_model.py on your preview: no FAIL, 0 floating parts/debris
+in the mane (roots touch: ≤ 3 mm), no inverted parts; sheet_head 4 views pass the rejection test; engine showcase close (yaw 0 /
+90 / 180) + idle and run (hair motion: no lock through the pelts, shoulders or face; hair springs still sane) + stage 1600x900
+silhouette reads as "thick black swept mane". Plan: first preview within 25 min; 2-4 CONFIG iterations with the critic.
+
+CHECKPOINTS: docs/notes/art-pipeline-brann.md → "## Team pilot (r19)" → "### Hair / mane (GPT-6.1 Sol)". Evidence (r18 vs yours
+head 4-up at 2x, clay, engine close yaw 0/90/180, run strip, stage crop) in progress/shots/art-pipeline-brann/r19-team/hair/.
+Tell the anim role in your notes if the mane needs different spring gain / hairLimit.
+
+END with ONE fenced json block:
+{"role":"hair","outputs":["progress/tmp/brann_team/parts/hair/.."],"preview_glb":"..","iters":N,"tris":{"mane":N,"fringe":N},
+ "locks":N,"width_ratio":N,"crown_lift_mm":[min,max],"alpha_cards":true|false,"qa":"PASS|WARN (..)",
+ "rejection_test":"pass|fail (which)","spring_request":"..|none","better_than_r18":"yes|no|unsure (why)","evidence":[".."],
+ "open_issues":[".."],"processes_killed":true}

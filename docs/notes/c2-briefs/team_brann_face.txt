@@ -1,0 +1,69 @@
+BRANN TEAM: FACE & HEAD SPECIALIST (GPT-6.1 Sol, high; Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_common.txt first (tools, parts interface, status loop, notes, hard rules). Follow the skill
+.claude/skills/kca-model-builder/ (SKILL.md + all references; character-lessons.md §Faces especially). Dev server :5191.
+TIME CAP: 75 min from start (checkpoint at 60 min: decide what ships).
+
+GOAL. Brann's face is the weakest part of r18 (r17 board: "faceted cheek/jaw, googly misaligned eyes, blobby nose, scars barely
+visible"). Make it read as the heavy-browed, deep-eyed, square-jawed, clean-shaven face of docs/refs/c2/heroes/brann_r19_face_closeup.png
+(FACIAL PLANES ONLY) at three distances: stage camera, select/intro, and the 2x head sheet. Look at the r18 head first:
+progress/qa/model/hero_brann_skilltest/0-baseline/sheet_head.png (bulging round eyes, open protruding lips, facets, painted hatch brows).
+MEASURED CAUSE: the r18 face UV chart is only 1.05x the body texel density (409 vs 391 px/m; ≈110x110 px of the 2048 atlas). You
+get your own 576x576 px face tile ("face" in brann_team.CONFIG['tiles']) = about 4x the r18 density.
+
+SCARS (owner identity, the reference sheet has them WRONG; follow this text): one thin pale scar SPLITS HIS LEFT EYEBROW (Brann's
+left = Blender +X = viewer-RIGHT in a front view), ≈25 mm, near-vertical, crossing the brow's middle third; one crosses HIS RIGHT
+CHEEK (Blender -X = viewer-LEFT), ≈40 mm diagonal from below the outer eye corner toward the nose-mouth line. 2-3 mm wide, pale
+(L* +10-15 over the skin), soft broken edges, painted (no groove geometry). No other marks. CLEAN-SHAVEN: no beard, moustache or
+stubble paint; don't read chin shading in the sheet as hair.
+
+YOU OWN (blueprint docs/notes/blueprints/hero_brann.md: parts rows "scalp + head seams/ears", "face", "eyes / lids / brow mass";
+form targets "Face")
+- new file blender/brann_face.py (your module), progress/tmp/brann_team/parts/face/**, progress/tmp/brann_team/face/**,
+  progress/qa/model/hero_brann_team/face/**, progress/shots/art-pipeline-brann/r19-team/face/**, your notes sub-heading.
+- Must NOT touch: anything else (see team_common). Never move the mane, pelts, body below the neck.
+
+INTERFACE (blender/brann_team.py)
+- TIER A (default; do this first): EDITS on donor triangles, same topology and weights → parts/face/edits.npz via save_edits:
+  * move donor vertices of regions face/head_other (+ scalp ≤ 2 mm) to reshape: push eyeballs back / bring the brow ridge and
+    upper lids forward (deep-set), straighten and narrow the nose, close and flatten the lips, square the jaw, fill the cheeks.
+    Move by welded position (Donor.pos_id): every split copy of a vertex moves identically. Positions used by body/neck/mane/pelt
+    triangles are pinned (audit_edits enforces it). Use smooth falloff fields (radial basis / Laplacian) not per-vertex noise.
+  * re-UV the 5,136 face triangles into your local face tile (0..1; fill ≥ 60 %, ≥ 6 px gutter at 576 px) and give them
+    smooth corner normals (this is the facet fix: recompute from your moved positions, smooth across cheek/jaw/forehead, keep
+    creases at lids/lips/nostrils). Seam triangles that touch moved vertices outside fidx get their normals recomputed at
+    integration; keep the seam smooth anyway.
+  * paint/bake the face tile: parts/face/tiles/face_{albedo,orm,normal}.png at 576x576. Start from the donor face texture
+    transferred to the new UVs (sample the donor atlas at the old UVs), then repaint: solid shaped brows 6-9 mm, darker lid lines
+    and upper-lid shadow, dark-brown iris + off-white sclera (L* 70-78), lips a little darker/redder than skin, warm cheek/nose
+    variation, the two scars. Match the donor skin at the chart boundary (ΔL* ≤ 3: sample the donor albedo along the seam and
+    blend inward). Optional detail normal (pores/wrinkle at brow) at low strength; no bake spikes.
+- OPTIONAL extras (Tier A+): small closed meshes for eyeballs/lids/brow mass as a part "face_extra" (save_part, tile "face",
+  replaces []) buried ≥ 2 mm in the socket, ≤ 1,000 tris, weights head only.
+- TIER B (only if Tier A is done and QA'd with time left, ≥ 25 min): replace region "face" with a new denser face mesh
+  "face_mesh" (≤ 8,000 tris, replaces ["face"]) whose open boundary matches the donor hole EXACTLY (same welded positions;
+  brann_team.audit_seam must report new_open_edges 0) and whose weights equal the donor's at the boundary. If the seam audit
+  fails, ship Tier A.
+- Check: `python3.13 -I blender/brann_team.py --check-part progress/tmp/brann_team/parts/face` → ok true (it runs audit_edits).
+- Preview: build_hero_brann_team.py --preview-role face (donor + your edits/parts). The mane in the preview is r18's: judge the
+  face, not the hair. The hair specialist builds on the DONOR scalp, so don't move the scalp > 2 mm.
+
+FORM TARGETS (blueprint "Face"; measure in sheet_head front/3-4/profile at the r18 camera and write the numbers in your notes):
+eyeball front ≥ 4 mm behind the brow front in profile; brow ridge ≥ 6 mm past the upper lid; eye opening ≤ 9 x 28-32 mm, level
+(Δ ≤ 1 mm); nose straight, no dark nostril holes; mouth closed, width ≈ pupil distance; jaw width ≥ 0.85 x cheekbone width; flat
+chin 30-40 mm; no cheek hollow > 3 mm; 95th-percentile dihedral between adjacent face triangles ≤ 12° outside creases (compute it
+in your module and print it); face texel density ≥ 3.5x body (qa_model texel_density_px_per_m per material); scars correct side.
+
+QA YOU MUST PASS before calling an iteration done: --check-part ok; qa_model.py on your preview: no FAIL, no new floating parts or
+debris near the head, no inconsistent normals on the face; sheet_head clearly better than r18 at all four views; engine close
+camera (/?mode=showcase&what=hero&id=brann&cam=close&spin=0, yaw 0 / 35 / 90 via __KCA.showcase.setYaw) and the select READY screen
+show a heavy brow + shadowed eyes, no plastic gloss, no seam line, no rim halo on the face. Plan: 1 Tier-A preview within 25 min,
+2-4 small CONFIG iterations, then Tier A+/B only if time.
+
+CHECKPOINTS: docs/notes/art-pipeline-brann.md → "## Team pilot (r19)" → "### Face & head (GPT-6.1 Sol)". Evidence (before/after
+head 4-up at 2x, engine close cam yaw 0/35/90, select, measurements) in progress/shots/art-pipeline-brann/r19-team/face/.
+
+END with ONE fenced json block:
+{"role":"face","tier":"A|A+|B","outputs":["progress/tmp/brann_team/parts/face/.."],"preview_glb":"..","iters":N,
+ "tris":{"face":N,"face_extra":N},"face_density_x_body":N,"dihedral_p95_deg":N,"audit":"ok|..","qa":"PASS|WARN (..)",
+ "scars":"left brow + right cheek, verified in <file>","better_than_r18":"yes|no|unsure (why)","evidence":[".."],
+ "open_issues":[".."],"processes_killed":true}

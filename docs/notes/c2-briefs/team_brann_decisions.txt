@@ -1,0 +1,17 @@
+BRANN TEAM: ORCHESTRATOR DECISIONS on the lead's plan (2026-10-26). Every team member reads this after their brief.
+D1  APPROVED: a second GROOM material for the mane + fur (its own 2048 sheet, alpha-tested/MASK fringe cards, its own
+    kcaRimScale), following Seraphine's hair-sheet pattern. +1 draw call is fine: High has huge headroom and Low is at 9.0 ms.
+    If the validator or the engine rejects a multi-material Brann, the QA critic flags it as a BLOCKER at once; then fix the
+    validator/loader opt-in rather than drop the plan, if the fix is small.
+D2  APPROVED: the texture artist may change the BODY kcaRimScale away from r18's whole-body 0.14. Decide by an in-engine
+    A/B (default vs 0.5 vs 0.14) at the stage camera and close camera: no pale halo on the silhouette, and the body still
+    reads with a rim.
+D3  CONFIRMED: Face Tier A (reshape existing vertices + the new 576 px face tile) first. Tier B (a new face mesh up to 8k
+    tris) only if Tier A is done and checked with ≥ 25 min left and the watertight seam audit passes.
+D4  RUN CARRY: the anim role decides with the per-frame blade gate. Preference: the reference sheet's one-hand trailing carry
+    with a strong off-arm pump (docs/refs/c2/heroes/brann_r19_poses.png) if it passes the gate; otherwise the raised carry.
+    The idle↔run transition must keep the blade tip above the floor and outside the legs in every frame.
+D5  AGREED: face, hair, gear, anim and QA start now; the texture artist and the lead's integration session start after the
+    three builders finish.
+D6  AGREED: hands and kilt stay donor this round.
+Dev servers: :5190 QA/critic + anim, :5191 face, :5192 hair, :5193 gear (started by the orchestrator).

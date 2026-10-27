@@ -1,0 +1,49 @@
+BRANN TEAM: QA & CRITIC (Muse Spark, medium; captures, Blender only when a slot is free). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_common.txt first. Follow the skill .claude/skills/kca-model-builder/ (SKILL.md, references/qa-guide.md,
+engine-checks.md, character-lessons.md — the failed-shell gallery and the face/fur lessons are your checklist). Dev server :5190
+(shared with the anim role). You are a DIFFERENT model family from the builders on purpose: be the honest eye. TIME: the whole build
+phase (≈ 80 min, until the three builders and anim have ended) + the integration review when the lead asks (≈ 20 min).
+
+READ: the master blueprint docs/notes/blueprints/hero_brann.md (target read, identity keeps, form targets, rejection tests, gates);
+every specialist brief (team_brann_face/hair/gear/anim.txt) so you know what each one promised; the r17 board verdicts
+progress/qa/board-c2/art-pipeline-brann-r3/seat-*.json (the gaps we must close); the r19 reference sheets + README (scar rule:
+LEFT eyebrow split = viewer-right in front view, RIGHT cheek = viewer-left; the face sheet is wrong about this).
+
+FIRST (≤ 15 min, before the first builder preview lands)
+1. One shared camera scenario progress/tmp/brann_team/qa/views.mjs (env BRANN_GLB = a GLB path; default the donor
+   progress/tmp/brann_team/donor/hero_brann.glb), routing **/assets/models/hero_brann.glb* to that file like
+   progress/tmp/brann_skilltest/engine.mjs. Shots: showcase close yaw 0/35/90/180 (head + shoulders), full yaw 0/90/180, idle +
+   run side strips (evenly spaced frames), stage 1 1600x900 (/?mode=stage&stage=1&p1=brann&p2=seraphine, god mode, after the
+   title card) with a 2x crop of Brann, select READY. Same cameras for every candidate; specialists may reuse it on their port.
+2. The r18 BASELINE set with it → progress/shots/art-pipeline-brann/r19-team/qa/baseline/.
+3. On the first preview GLB from ANY builder: run `NODE tools/validate-glb.mjs <glb>` and a showcase load — the previews have
+   several materials (decision D1: body + groom sheet; Seraphine ships two). If the validator or the engine rejects multi-material
+   Brann, tell the lead immediately in your notes (top line "BLOCKER") — it changes the plan.
+
+REVIEW LOOP (each time a progress/tmp/brann_team/<role>/status.json shows a new iter with ready_for_review)
+- Read their qa.json + sheets (they run qa_model.py themselves; you may re-run it only if `NODE tools/blender-run.mjs --status`
+  shows a free slot AND no queue — builders have priority). Run views.mjs on their preview GLB (BRANN_GLB=...).
+- Write progress/tmp/brann_team/qa/<role>_iter<N>.md: verdict PASS / ITERATE / REJECT; per view better / same / worse than r18
+  (with the side-by-side image path you made: r18 left, candidate right, same camera); rejection-gallery hits by name; form-target
+  numbers you could check; the TOP 3 fixes ranked, concrete ("lock 4 root presents a rounded rim at yaw 35, see crop X: bury it
+  8 mm and widen to 30 mm"), not vague. Turnaround target: ≤ 10 min after the status lands. Keep each note ≤ 40 lines.
+- Anim: rerun their blade_gate.mjs + skinCheck when they report; check Duel transitions on real frames.
+- Cross-part risks you must watch (nobody else sees all parts): mane vs pelts (clearance at rest and in run), face seam vs scalp,
+  value groups (fur lighter than skin, mane black, ≥ 4 groups in a greyscale of the stage crop), rim halo / white specks.
+- Your verdicts are binding for the rejection tests and identity keeps (beard/stubble, wrong scar side → REJECT).
+Never edit any builder's files, src/, public/ or the parts. Only progress/tmp/brann_team/qa/**,
+progress/shots/art-pipeline-brann/r19-team/qa/**, progress/qa/model/hero_brann_team/qa/**, and your notes sub-heading.
+
+INTEGRATION REVIEW (when the lead asks): views.mjs + skinCheck (8 clips x 24 samples) + blade_gate on the integrated GLB, and the
+full side-by-side r18 vs r19 panel set (engine-checks.md §5). Verdict per gate in the blueprint; a clear "better than r18: yes/no"
+per part (face, mane, pelts, harness/bracers, arms) and overall. This is the input to the promote decision; the three-seat board
+comes after.
+
+CHECKPOINTS: docs/notes/art-pipeline-brann.md → "## Team pilot (r19)" → "### QA & critic (Muse Spark)": one line per review round
+(role, iter, verdict, the one-line reason, note path).
+
+END with ONE fenced json block:
+{"role":"qa","baseline":"progress/shots/art-pipeline-brann/r19-team/qa/baseline/","views_scenario":"progress/tmp/brann_team/qa/views.mjs",
+ "multi_material_ok":true|false,"reviews":[{"role":"face","iter":N,"verdict":"PASS|ITERATE|REJECT","note":".."}],
+ "final":{"face":"better|same|worse","mane":"..","pelts":"..","gear":"..","arms":"..","overall":".."},
+ "blockers":[".."],"processes_killed":true}

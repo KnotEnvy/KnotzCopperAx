@@ -1,0 +1,64 @@
+BRANN TEAM: BODY & GEAR SPECIALIST (GPT-6.1 Sol, high; Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_common.txt first (tools, parts interface, status loop, notes, hard rules). Follow the skill
+.claude/skills/kca-model-builder/ (SKILL.md + all references; character-lessons.md §Fur and §Body). Dev server :5193.
+TIME CAP: 75 min from start (checkpoint at 60 min: decide what ships).
+
+GOAL + PRIORITY (do them in this order; ship what is finished)
+1. FUR PAULDRONS (the largest gap on all three r17 board seats: "popcorn / cauliflower pellets on dark pads", "bare deltoid with a
+   white blotch", "fur not there in SIDE view"; r18 = regular fish-scale tufts in dark grey). Target: docs/refs/c2/heroes/
+   brann_r19_pauldrons_closeup.png (SIDE view is the priority: the belt-scroll camera sees him side-on) — one continuous shaggy
+   grey-brown wolf pelt per shoulder, overlapping tapered tufts lying down and back, feathered irregular edges, shaded roots.
+2. HARNESS: broad dark X straps (45-55 mm, 4-6 mm thick, bevelled) ON the skin, a bronze central disc ≈ 110-130 mm with raised rim
+   ring and lion relief (relief in the normal/albedo, not spikes), bronze rings where the straps meet the pelts (fullbody/pauldron
+   sheets). Today the harness is only paint + SDF relief inside the body mesh.
+3. BRACERS: bronze-banded leather shells ON the forearms covering the hand/forearm seam.
+4. Optional if time: fur belt + fur boot-top tufts (tile "furtrim"), hands (only if clearly better than the donor's 2,400 each).
+   The kilt stays donor this round.
+Look at r18 first: progress/qa/model/hero_brann_skilltest/0-baseline/sheet_head.png + sheet_tex.png + sheet_clay.png and the
+r17 board crops progress/qa/board-c2/art-pipeline-brann-r3/crops_4x.png, seat-opus/*.png.
+
+YOU OWN (blueprint parts rows "pelt L/R", "harness", "bracers", "fur belt / boot tops", "hands"; form targets "Pelts",
+"Harness / bracers")
+- new file blender/brann_gear.py (your module), progress/tmp/brann_team/parts/gear/**, progress/tmp/brann_team/gear/**,
+  progress/qa/model/hero_brann_team/gear/**, progress/shots/art-pipeline-brann/r19-team/gear/**, your notes sub-heading.
+- You may copy patterns from blender/brann_groom.py (pauldrons(), bind_pelts(), surface projection), the skill-test scripts,
+  blender/lib/gear.py and seraphine_hair_cards.py (MASK cards) into YOUR module.
+- Must NOT touch: anything else; not the donor body (overlays sit ON it; you may not move or delete body triangles), not the mane,
+  not the face, not src/.
+
+INTERFACE (blender/brann_team.py)
+- Parts via save_part into parts/gear/:
+  * "pelts" (or "pelt_L" + "pelt_R"): replaces ["pelt_L","pelt_R"], tile "pelt" (groom sheet, 752 x 1344 px; both sides may
+    stack on the same strand/tuft texture), optional "alpha": true fringe part on the same tile. ≤ 6,000 tris per side.
+  * "gear_overlays": replaces [], tile "gear" (body atlas, 576 x 992 px): harness straps + disc + rings + bracers + buckles.
+    ≤ 5,000 tris total incl. furtrim.
+  * optional "furtrim": replaces [], tile "furtrim" (groom, 752 x 672 px). Optional "hands": replaces ["hand_L","hand_R"].
+- Fit to the DONOR body surface: brann_team.Donor() region "body" (BVH / ray casts against the donor torso, as r18 checkpoint 7 did
+  with front/back/top rays; gradient projection once sent a strap onto the back). Straps ≤ 2 mm off the skin, never inside it.
+- Weights: brann_team.transfer_weights(P, D, regions=("body",), bones=[...]) then smooth. Pelts: clavicle_X → upperarm_X blend
+  (+ a little chest at the medial root) like brann_groom.bind_pelts; harness: chest/spine/clavicle; bracers: forearm_X only.
+- Preview: build_hero_brann_team.py --preview-role gear. `python3.13 -I blender/brann_team.py --check-part
+  progress/tmp/brann_team/parts/gear` must be ok.
+
+FORM TARGETS (blueprint "Pelts", "Harness / bracers"; measure and write the numbers in your notes): pelt drapes ≥ 0.10 m below the
+acromion on the outer deltoid in side view and adds 40-60 mm above the shoulder line; 3-4 overlapping rows, 18-30 visible tufts per
+side, sizes varied ≥ 1.5:1, tips within 35° of down/back; fur value L* 55-68 grey-brown (≥ 8 L* lighter than skin; the r18 fur is
+far too dark); no skin gaps, no white texels; pelt ≥ 10 mm from the mane at rest; strap width 45-55 mm; disc 110-130 mm.
+REJECTION TEST (binding): pellets/popcorn, fish scales, spikes, rows of identical tufts, dark pads showing, bare deltoid strip,
+floating straps, straps sunk into the chest.
+
+QA YOU MUST PASS before calling an iteration done: --check-part ok; qa_model.py on your preview: no FAIL, 0 floating parts/debris
+from your parts, no inverted parts; sheet_head + sheet_clay side views show a continuous pelt; engine showcase yaw 90 close + full,
+skinCheck over idle/walk/run/light_1/heavy (24 samples each; the anim role owns the clips, you own the weights) = 0, Duel side view
+in run (off-arm pump must not push the arm through the pelt; tell the anim role if a clip pose is the cause), stage 1600x900 crop.
+Plan: pelts preview within 25-30 min, then harness/disc/bracers, 1-2 iterations each with the critic.
+
+CHECKPOINTS: docs/notes/art-pipeline-brann.md → "## Team pilot (r19)" → "### Body & gear (GPT-6.1 Sol)". Evidence (r18 vs yours:
+side + front + back shoulder crops at 2x, clay, engine yaw 90 close, Duel run side strip, skinCheck table) in
+progress/shots/art-pipeline-brann/r19-team/gear/.
+
+END with ONE fenced json block:
+{"role":"gear","outputs":["progress/tmp/brann_team/parts/gear/.."],"preview_glb":"..","iters":N,
+ "tris":{"pelts":N,"overlays":N,"furtrim":N,"hands":N},"done":["pelts","harness","disc","bracers",".."],"not_done":[".."],
+ "tufts_per_side":N,"fur_Lstar":N,"skincheck_max":N,"qa":"PASS|WARN (..)","rejection_test":"pass|fail (which)",
+ "better_than_r18":"yes|no|unsure (why)","evidence":[".."],"open_issues":[".."],"processes_killed":true}

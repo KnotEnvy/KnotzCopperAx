@@ -1,0 +1,68 @@
+BRANN TEAM: MODEL LEAD, PHASE 1 = PLAN (Claude Opus 5.5, medium). Project root /home/knotz2/code/KnotzCopperAx.
+
+THE PILOT. The owner approved a new way to build models: a per-model TEAM of agents, each owning one aspect, all following the
+new skill .claude/skills/kca-model-builder/ (read SKILL.md and ALL of references/ first). Brann is the pilot. Goal (owner):
+"see if this new skill can help us beat some of these old scores we haven't been able to budge." Brann's board history: 4.3
+(Wave A) → 6.3 (Wave B2) → 6.17 (C2 r17, a bearded rebuild the owner rejected). The current shipped Brann is r18 (Sol):
+the original clean-shaven Brann + fur pauldrons + a card mane, 50,934 tris (public/assets/models/hero_brann.glb, SHA256
+2ab804c32cb6dc2a27a8a185dc54c8337a60e895315d8c1fff03846f24cefbac). The owner liked r18 ("these models do look a lot
+better"), and it has not been through a board. The team's result goes to the same three-seat critic board at the end.
+Graphics target: HIGH tier = RTX 4080 class. Heroes may use up to 75,000 triangles. The 2P boss scene has huge High headroom
+(1440p 1.35 ms on the RTX 5070), and Low (1650 Ti, ≤ 12 ms; now 9.0 ms) must stay within budget.
+
+READ (context-lean): the skill; docs/notes/art-pipeline-brann.md (sections "Wave C2 r17 (iter 3, Terra)", "Wave C2 r18 (owner
+round, Sol)", "Skill test (iter 5, Sol)" and the orchestrator note after it); the skill-test evidence
+progress/shots/art-pipeline-brann/r5-skilltest/ (SKILL_FEEDBACK.md, head-comparison.png, qa-delta.md); the r17 board
+verdicts progress/qa/board-c2/art-pipeline-brann-r3/seat-*.json (largest gaps: fur pellets, ribbon/wax mane, faceted face,
+locked idle/walk arms, idle↔run blade whip through the floor); the QA of the shipped r18 GLB progress/qa/model/hero_brann_skilltest/0-baseline/
+(qa.json + sheets); and the new reference sheets docs/refs/c2/heroes/brann_r19_*.png + brann_r19_README.md (made for this
+team, reviewed by the orchestrator).
+
+THE TEAM (the orchestrator launches each one from the brief you write; owner rule: Blender builders on HIGH, everyone else MEDIUM):
+  - FACE & HEAD specialist: GPT-6.1 Sol, high (Blender).
+  - HAIR (mane) specialist: GPT-6.1 Sol, high (Blender).
+  - BODY & GEAR specialist (fur pauldrons, harness + disc, bracers, hands, kilt, boots): GPT-6.1 Sol, high (Blender).
+  - TEXTURE & MATERIAL artist (atlas layout, padding/dilation, value groups, roughness, kcaRimScale, the bake at
+    integration): GPT-6.1 Sol, medium (Blender only in the integration phase).
+  - RIG & ANIMATION (skin weights of new parts, hair/fur springs in src/anim/profiles.js, idle/walk/run arms and the
+    idle↔run carry fix in src/anim/clips/hero_brann.js, Duel checks): Claude Opus 5.5, medium. The clip work needs no Blender
+    and can start at once.
+  - QA & CRITIC (runs qa_model.py + engine checks after each loop, gives each specialist notes on their part; a different
+    model family from the builders): Muse Spark, medium.
+  - LEAD (you): plan now. A later lead session integrates (merges the parts, runs the ONE release with the texture artist,
+    final QA). Write the plan so that session can do it from the files alone.
+MACHINE LIMITS: 3 Blender slots machine-wide (tools/blender-run.mjs) = the three Blender specialists in parallel, one job
+each at a time; captures wait while a Blender GPU job runs (locks.mjs). Dev servers: :5190 (QA/critic, anim), :5191 face,
+:5192 hair, :5193 gear (the orchestrator starts them). TIME BUDGET: the owner dislikes runs over ~1.5-2 h, so plan the build
+phase for ~60-75 min per specialist, then integration + QA (~30 min), then the board.
+
+YOUR JOB NOW (plan only; you may write the integration-script skeleton, no Blender runs):
+  1. MASTER BLUEPRINT: docs/notes/blueprints/hero_brann.md, from the skill's character template: target read, identity
+     keeps (clean-shaven etc.), references (what each brann_r19 sheet is for), previous failures, a parts table with an
+     OWNER role per part, per-part triangle budgets (total ≤ 75k, spend it where the stage camera and close-ups see it),
+     form targets (measurable, incl. the mane targets), value groups, sockets/springs, risks + checks, and the acceptance
+     gates (QA no FAIL; skinCheck 0 over 8 clips; perf Low ≤ 12 ms est. 1650 Ti and High 1440p ≤ 12 ms RTX 5070 on the
+     stage-1 2P boss scene; identity keeps; clearly better than r18 in head/clay sheets and in the game).
+  2. THE PARTS INTERFACE (the hard part; get it right): how three specialists change ONE skinned character in parallel without
+     touching each other's files, and how the lead merges them. Start from the part-edit mode the skill test built (scripts
+     saved in progress/tmp/brann_skilltest/scripts/: build_hero_brann.py --base-glb/--base-textures/--out, brann_groom.py).
+     Decide and write down: the donor (r18 GLB + master textures, snapshot to progress/tmp/brann_team/donor/), each
+     specialist's own module (e.g. blender/brann_face.py, blender/brann_groom.py, blender/brann_gear.py), what each one
+     outputs (a part file at the donor's rig and scale, with weights, e.g. progress/tmp/brann_team/parts/<part>.glb or .blend),
+     how the face edits the head WITHOUT changing topology/weights elsewhere (e.g. vertex displacement of the head region +
+     face texture), which region of the donor each part replaces, UV/atlas regions per part (so the texture artist can pack and
+     bake once), and the merge order. Write blender/build_hero_brann_team.py (integration skeleton, clearly marked TODO where
+     specialists plug in) only if it helps them start; it must not change the default r18 build path.
+  3. SPECIALIST BRIEFS: one file each in docs/notes/c2-briefs/: team_brann_face.txt, team_brann_hair.txt, team_brann_gear.txt,
+     team_brann_texture.txt (integration phase), team_brann_anim.txt (starts now), team_brann_qa.txt (QA/critic loop), and
+     team_brann_integrate.txt (the lead's phase 2). Each brief: role + model, the skill to follow, the blueprint section they own,
+     the files they own (and must not touch), their inputs/outputs in the parts interface, form targets + references for
+     their part, the QA they must pass, the checkpoint lines to write in docs/notes/art-pipeline-brann.md ("## Team pilot
+     (r19)" with a sub-heading per role), their dev-server port, the time cap, and the json block to end with. Common rules
+     (Blender only via blender-run, captures only via capture.mjs, no server start/stop, git hands off, kill your processes,
+     delete own public/_bench outputs, Node path /home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node)
+     go in docs/notes/c2-briefs/team_common.txt, which every brief references.
+  4. Reply with a short summary: the interface in five lines, the files written, and anything the orchestrator must decide.
+Don't run Blender, captures or perfbench. Don't edit src/, public/ or existing builder scripts (except adding the new
+skeleton). Git: hands off. End with ONE fenced json block:
+{"blueprint":"..","briefs":[".."],"interface":"..","skeleton":"..|none","decisions_needed":[".."]}

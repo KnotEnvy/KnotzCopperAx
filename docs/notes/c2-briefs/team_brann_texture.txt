@@ -1,0 +1,55 @@
+BRANN TEAM: TEXTURE & MATERIAL ARTIST (GPT-6.1 Sol, medium; Blender only in the integration phase). Project root
+/home/knotz2/code/KnotzCopperAx. Read docs/notes/c2-briefs/team_common.txt first. Follow the skill .claude/skills/kca-model-builder/
+(SKILL.md, references/build-script-rules.md §Materials/UVs/bake, qa-guide.md §UV padding, character-lessons.md §Rendering).
+WHEN: the integration lead launches you after the three builders have shipped their parts (or hit their caps). Dev server :5191
+(the face specialist has finished by then). TIME CAP: 40 min. ONE release bake.
+
+GOAL. Turn the donor + parts into the final two sheets, cleanly: no halos, no specks, no seam lines, value groups that read at the
+stage camera. The builders authored their tiles; you own layout, transfer, dilation, padding, roughness balance, the per-material
+engine hints and the single release.
+
+YOU OWN: new file blender/brann_texture.py with
+  pack_sheets(D, arm, objs, fast, release) -> {"objects": [...], "materials": {name: {"rim":x,"alpha":"MASK"|None,"cutoff":c}},
+                                               "report": {...}}
+called by blender/build_hero_brann_team.py --integrate (lead-owned; it delegates to you; read its pack_sheets docstring). Plus
+progress/tmp/brann_team/texture/**, progress/qa/model/hero_brann_team/texture/**, progress/shots/art-pipeline-brann/r19-team/texture/**,
+your notes sub-heading. Must NOT touch: part files/tiles of other roles (read them; if a tile is wrong, write it in your notes and
+fix it in YOUR composite, e.g. a colour grade), brann_team.py / build_hero_brann_team.py (ask the lead), src/, public/.
+
+INPUTS: the assembled objects from build_hero_brann_team.assemble (donor surface on the donor atlas UVs; face-tile triangles and every
+part on LOCAL tile UVs with per-tile preview materials); tiles in progress/tmp/brann_team/parts/<role>/tiles/; donor maps in
+progress/tmp/brann_team/donor/; layout = brann_team.CONFIG['tiles'] (you may move a box; never shrink one without its owner's ok).
+
+STEPS
+1. BODY ATLAS (M_hero_brann, 2048, opaque): repack the retained donor surface charts TRANSLATION-ONLY into the "surface" box
+   (0-1424 x 0-2048 px; r18 surface charts cover only ~24 % of the sheet, so they fit with room). The hidden scalp chart may be
+   scaled to 0.5x. Transfer the donor bake into the new chart positions (proven code:
+   progress/tmp/brann_skilltest/scripts/brann_groom.py repair_atlas_padding: old->new bilinear resample, then dilate). Paste the
+   "face" and "gear" tiles into their boxes (and "spare" if used). Chart insets ≥ 6 px, dilation ≥ 12 px at 2048.
+2. GROOM SHEET (M_hero_brann_groom, 2048): paste "mane", "pelt", "furtrim". RGBA albedo: alpha only where parts declared
+   "alpha": true (fringe cards); everything else alpha 1. Dilate RGB under alpha-0 texels too (mip bleed makes halos on cards).
+3. UVs: rewrite every object's UVs to sheet coords (brann_team.tile_to_sheet_uv) and join per material into hero_brann_mesh
+   (body) + hero_brann_groom (groom), one skin, same armature. Corner normals and weights copied, never recomputed.
+4. Material hints (glTF extras, written by build_hero_brann_team.patch_extras from your "materials" dict): groom kcaRimScale
+   .10-.16 (r18 mane needed ≈ .14-.16), MASK cutoff .45 (try .35-.5 in the engine); body kcaRimScale: r18 ran .14 on the WHOLE
+   body to hide the mane halo — now that hair/fur are separate, A/B the body at the engine default vs .5 vs .14 in the engine
+   (stage + close cam) and pick what reads best without pale fringes. Normal strength per material (.68 was r18).
+5. Optional grounding (only if ≤ 10 min left before the release): a low-sample Cycles AO bake of the ASSEMBLED character into the
+   body atlas (pelts, harness, bracers and mane darken the skin where they touch) multiplied softly into albedo/ORM.R. GPU bake
+   through blender-run only.
+6. --fast (1024) once, QA it, then ONE --release (2048).
+
+CHECKS (write numbers in your notes): qa_model.py on the integrated GLB: uv.sheets padding on the BODY sheet ≤ 200 px @1024 (r18:
+3,341; skill test: 2,475), overlap on the body sheet ≈ 0 (stacking only on the groom sheet), coverage per sheet; texel density per
+material (face ≥ 3.5x body); value groups from a greyscale of the engine stage crop (blueprint "Value groups": ≥ 4 separated,
+fur ≥ 8 L* lighter than skin, mane black); no white specks / pale fringe at 2x crop of shoulders, crown and face seam in the engine;
+validate-glb all PASS (textures power of two, ≤ 2048, webp).
+
+CHECKPOINTS: docs/notes/art-pipeline-brann.md → "## Team pilot (r19)" → "### Texture & material (GPT-6.1 Sol)". Evidence: both sheets
+(albedo/orm/normal) + uv_padding.png + rim A/B crops in progress/shots/art-pipeline-brann/r19-team/texture/.
+
+END with ONE fenced json block:
+{"role":"texture","module":"blender/brann_texture.py","fast_glb":"..","release_glb":"..","sheets":{"body":[2048,2048],
+ "groom":[2048,2048]},"padding_px_1024":{"body":N,"groom":N},"overlap_px_1024":{"body":N,"groom":N},"face_density_x_body":N,
+ "rim":{"body":x,"groom":x},"mask_cutoff":x,"ao_grounding":true|false,"value_groups":"..","qa":"PASS|WARN (..)",
+ "validate":"PASS|..","evidence":[".."],"open_issues":[".."],"processes_killed":true}

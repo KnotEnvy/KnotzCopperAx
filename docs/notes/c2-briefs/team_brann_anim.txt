@@ -1,0 +1,56 @@
+BRANN TEAM: RIG & ANIMATION (Claude Opus 5.5, medium; no Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_common.txt first (tools, status loop, notes, hard rules). Follow the skill
+.claude/skills/kca-model-builder/ (SKILL.md, references/engine-checks.md, character-lessons.md §Skinning) and docs/ARCHITECTURE.md
+§2-§3 (rig + animation contract). Dev server :5190 (shared with the QA critic). START NOW (you need no parts).
+TIME CAP: 75 min for phase A; phase B (spring/clearance pass on the integrated GLB) ≈ 15 min when the integration lead asks.
+
+GOAL (owner focus "arms"; r17 board, all three seats; progress/qa/board-c2/art-pipeline-brann-r3/seat-*.json)
+1. IDLE + WALK: the arms are locked in the carry and the upper body glides (walk weapon offset only ≈ ±0.065 arm lengths). Give
+   them life that reads at the stage camera: breathing lift of the carry, shoulder/elbow give, a subtle regrip settle in idle;
+   in walk, opposing shoulder/hip rotation (counter-rotation, subtle: brann_r19_poses.png #2), the carry bobbing with each step,
+   elbows yielding. Both hands stay on the grip (grip lock) in idle/walk.
+2. IDLE↔RUN↔IDLE: the blade must never whip through vertical, go below the floor, or cross the front leg during the crossfades
+   (r17 Opus seat measured tip below the floor in 100-150 ms; r18 replaced the trailing carry with a raised outside carry but
+   no frame-by-frame clearance was ever certified). Either keep r18's raised carry and make the transition provably clean, or
+   adopt the reference's one-hand trailing carry (brann_r19_poses.png #3) WITH an authored carry-swap arc; you decide, but the
+   gate below decides.
+3. RUN: the off-arm pump must READ from the side camera (it hides behind the shoulder today): larger fore/aft swing in the
+   camera plane, a fist (no fingers splayed), and it must clear the new, bigger pelt (the gear role makes the pelt drape ≥ 0.10 m
+   below the acromion).
+4. Phase B (later): springs for the new mane (profiles.js brann.springs: hair gain, stiff, and `hairLimit` like Seraphine's) so
+   locks don't pass through the pelts/shoulders/face in idle/walk/run/attacks; re-run skinCheck + Duel on the integrated GLB.
+
+YOU OWN: src/anim/clips/hero_brann.js (idle, walk, run definitions + any new Brann-only locomotion transition data the Animator
+already supports), the `brann:` entry of src/anim/profiles.js, your scenarios/scratch in progress/tmp/brann_team/anim/**,
+progress/shots/art-pipeline-brann/r19-team/anim/**, your notes sub-heading.
+Must NOT touch: any other clip (the 37 non-locomotion Brann clips, hit frames and timing: characters/movesets/brann.js depends on
+them), any other character's profile, src/anim/*.js engine code (Animator, springs, kit) unless a change is strictly additive
+and opt-in with the old default unchanged — and then note it and tell the lead. The model files and parts are not yours.
+SHARED DEV SERVERS: every server serves this working tree with live reload, so a half-written clip file breaks everyone's captures.
+Write each change in ONE atomic write (write a temp file, then rename over the target) and keep the file valid at all times.
+
+CONTRACT CHECKS (do them yourself)
+- Clip contract: all 40 Brann clips parse; only idle/walk/run (+ your new transition data) differ; the other clips are
+  byte-equivalent as parsed definitions (r18 did this check: docs/notes/art-pipeline-brann.md "Wave C2 r18" checkpoint 2;
+  tools/clipcheck.mjs may help).
+- skinCheck = 0 stretched over idle, walk, run, light_1, heavy, jump_up, taunt, knockdown, 24 samples each, on the CURRENT public
+  GLB (r18) now, and again in phase B on the integrated GLB (route it like progress/tmp/brann_skilltest/engine.mjs).
+- BLADE GATE (new, write it as a reusable scenario progress/tmp/brann_team/anim/blade_gate.mjs so the lead/critic can rerun it):
+  Duel (/?mode=stage&stage=duel&p1=brann&mute&capture=1&drs=0; wait for the title card; god mode; hold the enemy away during
+  locomotion as the skill-test duel-final.mjs does): idle 1 s → double-tap run 1.2 s → stop → idle 1 s → walk → run → stop,
+  sampled EVERY frame at ≥ 30 fps (step ≤ 33 ms game time). Per frame record the blade tip and pommel world positions (weapon
+  blade_tip node / grip nodes; find them in the scene graph) and the hero's foot/shin positions. PASS = tip height > 0.05 m every
+  frame, the blade segment never crosses the front shin capsule, and max tip angular speed across a transition ≤ 720°/s (no whip).
+  Write per-frame JSON + a strip of evenly spaced frames ACROSS each transition (not the capture's first-12-frame sheet).
+- Showcase sheets idle/walk/run (side yaw 90 and 35) at 1600x900 for before/after; stage 1 1600x900 crop.
+
+CHECKPOINTS: docs/notes/art-pipeline-brann.md → "## Team pilot (r19)" → "### Rig & animation (Claude Opus 5.5)". Evidence in
+progress/shots/art-pipeline-brann/r19-team/anim/ (before/after strips, blade_gate JSON, skinCheck table, clip-contract result).
+Write status.json + get critic notes like the builders (team_common STATUS loop; role "anim").
+
+END with ONE fenced json block:
+{"role":"anim","files_changed":["src/anim/clips/hero_brann.js",".."],"clips_changed":["idle","walk","run",".."],
+ "clip_contract":"ok|..","carry":"raised|trailing (+arc)","blade_gate":{"pass":true|false,"min_tip_m":N,"max_tip_deg_s":N,
+ "front_shin_crossings":N,"json":".."},"skincheck_max":{"idle":0,"walk":0,"run":0,"light_1":0,"heavy":0,"jump_up":0,"taunt":0,
+ "knockdown":0},"springs":"unchanged|..","phase_b":"pending|done (..)","evidence":[".."],"open_issues":[".."],
+ "processes_killed":true}

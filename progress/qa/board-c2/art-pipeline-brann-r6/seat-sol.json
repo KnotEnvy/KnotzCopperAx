@@ -1,0 +1,59 @@
+{
+  "seat": "sol",
+  "item": "art-pipeline-brann",
+  "round": 6,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 5.8,
+    "lighting_render": 6.6,
+    "readability": 7.4,
+    "juice_feel": 6.8,
+    "fidelity_to_brief": 7.2,
+    "innovation": 5.8
+  },
+  "avg": 6.6,
+  "blind_tiles": {
+    "A": {
+      "score": 8.7,
+      "note": "Distinct heroic silhouettes, integrated costume layers and controlled skin/metal/fabric response make the lineup feel authored and finished (blind/blind.png, tile A)."
+    },
+    "B": {
+      "score": 7.4,
+      "note": "Clear muscular silhouettes and economical highlights give the figures strong arcade identity; the limited sprite detail is visibly dated (blind/blind.png, tile B)."
+    },
+    "C": {
+      "score": 6,
+      "note": "The central swordsman reads immediately, but beadlike shoulder detail, smooth exposed arm and stripe-like hair simplify into a less cohesive hero than the other tiles (blind/blind.png, tile C)."
+    }
+  },
+  "blind_result": "Scores were recorded before opening blind/key.json: ours C (6.0) is below modern Smite 2 reference A (8.7) and Golden Axe reference B (7.4). Modern parity is not met.",
+  "largest_gap": "Rebuild the mane. In head_views_2x2.png at verified yaw 90/180 and crops_4x.png, broad, smooth, similarly spaced black ribbons expose hard edges and cap transitions; the striped treatment also survives at the game camera in stage1_still.png. Replace these with layered, overlapping, tapered lock masses, varied strand breakup and restrained highlights. Fixed means a dense, coherent black mane from front, profile and rear, without the rubber-strip silhouette or exposed card/cap seams at close and select cameras.",
+  "secondary_notes": [
+    "Shoulder fur reads as repeated leaf/scale plates over a dark dome, rather than a shaggy pelt; the exposed base is especially clear in seat-sol/run-opposite/frame_0048.png and head_views_2x2.png. Give it irregular overlapping tufts and a continuous fur silhouette.",
+    "The face remains masklike: angular cheek hollows and dark eye sockets dominate, while I cannot clearly resolve the promised scars at the supplied close-view size (head_views_2x2.png, crops_4x.png). Refine facial planes and scar contrast.",
+    "The score increase credits the visible arm pump and safer carry: Duel f159-222 shows no former floor sweep, and the extra opposite-side run is continuous. Its rear fist grazes the fur waistband (seat-sol/run-opposite/frame_0048.png). That capture reports no page/console errors and clipcheck freeze/spike/flash/blank all zero."
+  ],
+  "evidence": [
+    "progress/qa/board-c2/art-pipeline-brann-r6/stage1_still.png",
+    "progress/qa/board-c2/art-pipeline-brann-r6/duel_sheet_12.png",
+    "progress/qa/board-c2/art-pipeline-brann-r6/stage1_sheet_12.png",
+    "progress/qa/board-c2/art-pipeline-brann-r6/showcase_loops.png",
+    "progress/qa/board-c2/art-pipeline-brann-r6/head_views_2x2.png",
+    "progress/qa/board-c2/art-pipeline-brann-r6/crops_4x.png",
+    "progress/qa/board-c2/art-pipeline-brann-r6/select_ready_brann.png",
+    "progress/qa/board-c2/art-pipeline-brann-r6/blind/blind.png",
+    "progress/qa/board-c2/art-pipeline-brann-r6/blind/key.json",
+    "progress/qa/board-c2/art-pipeline-brann-r6/clips/duel.mp4",
+    "progress/qa/board-c2/art-pipeline-brann-r6/clips/showcase_run.mp4",
+    "progress/qa/board-c2/art-pipeline-brann-r6/probes/duel_states.json",
+    "progress/qa/board-c2/art-pipeline-brann-r6/probes/head_yaw_verify.json",
+    "progress/qa/board-c2/art-pipeline-brann-r6/seat-sol/duel_run_start_detail.png",
+    "progress/qa/board-c2/art-pipeline-brann-r6/seat-sol/duel_run_stop_detail.png",
+    "progress/qa/board-c2/art-pipeline-brann-r6/seat-sol/duel_idle_walk_detail.png",
+    "progress/qa/board-c2/art-pipeline-brann-r6/seat-sol/showcase_run_all_frames.png",
+    "progress/qa/board-c2/art-pipeline-brann-r6/seat-sol/run-opposite/sheet.png",
+    "progress/qa/board-c2/art-pipeline-brann-r6/seat-sol/run-opposite/frame_0048.png",
+    "progress/qa/board-c2/art-pipeline-brann-r6/seat-sol/run-opposite/clip.mp4",
+    "progress/qa/board-c2/art-pipeline-brann-r6/seat-sol/run-opposite/report.json"
+  ]
+}

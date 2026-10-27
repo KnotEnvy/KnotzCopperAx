@@ -1,0 +1,50 @@
+BRANN TEAM: REFERENCE ARTIST (GPT-6.1 Sol, medium; image generation). Project root /home/knotz2/code/KnotzCopperAx.
+You are the first step of a new per-model agent team rebuilding the hero BRANN STORMHEWN. Your reference sheets are what the
+face, hair, gear and animation specialists will build against. Read docs/refs/README.md (rules) and the Brann row of
+docs/DESIGN.md first. Use your image generation tool. Save each image as a PNG plus a .prompt.txt with the exact prompt,
+under docs/refs/c2/heroes/. These images are reference only and never shipped.
+
+WHO BRANN IS (owner-approved identity; do NOT change it): a barbarian swordsman, mid-30s, bronze skin, heavy heroic build
+(broad shoulders, V-taper, big arms), CLEAN-SHAVEN (NO beard, NO moustache, NO stubble), heavy brow, deep-set intense eyes, a
+strong straight nose, a square jaw, two thin pale battle scars (one splitting the left eyebrow, one across the right cheek), a
+long thick BLACK mane swept back from the forehead and falling past the shoulders. He wears: a dark brown leather X-harness
+across a bare chest with a round bronze disc at the centre, big FUR PAULDRONS on both shoulders (a thick shaggy grey-brown
+wolf pelt capping each shoulder and draping about a third of the way down the upper arm, made of layered tapered tufts lying
+down and back), bronze bracers, a crimson TARTAN kilt with a fur-trimmed belt, wolf-fur boot tops and dark leather boots. His
+weapon is Grudgebrand, a huge two-handed greatsword (broad steel blade with a fuller, bronze crossguard with a ram motif,
+leather grip). The owner rejected a bearded version: keep him clean-shaven in every image.
+Current in-game look for identity (view these): progress/shots/art-pipeline-brann/r4/comparison.png (top rows = original look)
+and docs/refs/c2/heroes/brann_head.png (face planes and mane VOLUME only; IGNORE its beard). If your image tool accepts an input
+image, use them as references.
+
+STYLE (every image): stylised painted-myth fantasy (Frazetta / Vallejo box-art energy) translated into a modern stylised-PBR 3D
+game character render, the quality of Absolum, Streets of Rage 4 and Trine 5. Chunky readable silhouette, big clear shapes,
+hand-painted material detail. Plain neutral grey background, even studio light plus a warm rim light, no text, no logos, no
+watermark. Game-asset friendly: hair as big sculpted lock groups (not photoreal strands), fur as sculpted tuft groups.
+
+MAKE THESE 5 SHEETS (each a single wide image, views side by side, the same character in every view):
+  1. brann_r19_fullbody_turnaround.png: full body, A-pose-ish relaxed stance, FRONT / THREE-QUARTER / SIDE PROFILE / BACK,
+     no weapon (so the body and costume read).
+  2. brann_r19_mane_turnaround.png: head and shoulders, the HAIR is the subject: FRONT / THREE-QUARTER / PROFILE / BACK. The
+     mane stands off the skull at the crown (volume, not a skin-tight cap), swept back from a slight widow's-peak hairline, built
+     from 8-12 big locks of clearly DIFFERENT widths (about 3:1) and lengths, lens-shaped in section (thin edges, thicker
+     spine), layered short-over-long, tapering into points past the shoulders, real shadowed gaps between locks, the scalp
+     covered completely from every view, matte-to-satin (not glossy) black. Must NOT show: rounded petal shapes at the roots,
+     round tube/tentacle locks, equal straight parallel ribbons or curtains, hollow arches, a visible scalp cap.
+  3. brann_r19_face_closeup.png: the clean-shaven FACE: FRONT / THREE-QUARTER / PROFILE, neutral-determined expression; full
+     (not gaunt) cheeks, heavy brow ridge with solid dark brows, deep-set shadowed eyes (not bulging), strong straight nose, square
+     jaw and chin, defined but not exaggerated lips, the two thin pale scars clearly visible.
+  4. brann_r19_pauldrons_closeup.png: the FUR PAULDRONS on his shoulders: FRONT, SIDE (the most important view: the game camera
+     sees him side-on) and BACK, showing a continuous pelt volume, overlapping tapered tufts lying down and back, feathered
+     irregular edges, how it sits ON the deltoid with the harness strap passing under/over it. Must NOT show: spikes, rows of
+     identical pellets or scales, bare skin gaps.
+  5. brann_r19_poses.png: Brann WITH Grudgebrand, four poses side by side: IDLE (relaxed ready, two-handed carry with the sword
+     angled across the body, not held vertically in front of the face), WALK (mid-stride, shoulders counter-rotating against
+     the hips, the carry bobbing), RUN (heavy-sword run: a one-handed trailing carry with a strong natural off-arm pump, or a
+     two-handed port across the chest), and a GUARD stance. Arm and elbow positions must be clear: this is the animator's
+     reference.
+
+Generate, LOOK at each result, and regenerate (up to 2 retries per sheet) if it shows a beard/stubble, wrong colours, a
+different character between views, the "must NOT" shapes, or text. When done, write docs/refs/c2/heroes/brann_r19_README.md
+listing each sheet, what it is FOR, and anything in it the builders should IGNORE. Don't edit any other file. Don't commit.
+End with ONE fenced json block: {"refs":[{"path":"..","for":"..","ignore":".."}],"rejected":N,"notes":".."}

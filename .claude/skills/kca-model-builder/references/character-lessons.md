@@ -17,6 +17,12 @@ hero-seraphine.md, hero-gorrim.md, bosses.md, critic boards in progress/qa/board
   width hanging parallel; big rear gaps showing the under-shell. Good locks are lens-shaped in section (thin edges,
   thicker spine), vary in width ~3:1 and in length, root wide and buried, layer short-over-long, and cover the scalp
   completely from every view.
+- Team pilot r19 (2026-10-26): a 4th procedural attempt (12 analytic shell locks + alpha fringe, 15.5k tris, measurable
+  targets met: width ratio 4.8, crown lift 21-29 mm) STILL failed the visual gate: cap/headband base, tusk-like front locks,
+  slab back, exposed support. Meeting numbers does not make good hair. Next method to try: guide CURVES along the
+  reference's flow (Blender hair curves / bezier guides from the brann_r19_mane_turnaround silhouette, clumped and
+  interpolated), meshed into flat strand CARDS (tapered ribbons, several per lock, layered) with an alpha strand texture on
+  the groom sheet, i.e. the standard game hair-card workflow. Not more analytic shells.
 - Texture budget for hair: 12 lanes in a 14 %-wide strip of a 2048 atlas leaves ~24 texels per lock, too few for strand
   detail. Use a shared high-resolution strand strip (or a separate card sheet) and vary roughness per lock another way
   (vertex colour or a per-lock ORM offset).
