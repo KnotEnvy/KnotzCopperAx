@@ -1,0 +1,34 @@
+SKELETON + KNIGHT TEAM: ORCHESTRATOR ADDENDUM FOR INTEGRATION (2026-10-27). Read after team_skelknight_integrate.txt /
+team_skelknight_texture.txt.
+
+PART RESULTS:
+  - KNIGHT (Sol high): blender/build_enemy_knight_team.py + build_weapon_halberd_team.py; scratch RELEASE in
+    progress/tmp/skelknight_team/knight/knight/out/release. Tris silver 15,138 / red 15,138 / gold 15,136, halberd 2,800;
+    shoulder span 0.99/1.05/1.08 m, crest ladder 0.08/0.16/0.24 m, tabard 0.34 m wide; hollow helm kept; floating parts 0;
+    skinCheck 0. Open: atlas coverage 35.6 % (target ≥ 55 %), one tiny degenerate triangle on silver, pale inner-tabard
+    highlights and small crest bake flecks. Orchestrator look (lineup s1): clearly better than Sept: chunky dark steel,
+    wide colour tabards, readable ranks.
+  - SKELETON (Sol high): blender/build_enemy_skeleton_team.py + build_weapon_sword_bone_team.py; FAST builds (not a release) in
+    progress/tmp/skelknight_team/skeleton/skeleton/out/2. Tris white 11,266 / purple 13,744, sword 1,800; limbs 1.45× Sept
+    radius, skull 0.255 m wide; skinCheck 0. Open, BLOCKING promotion: dark UV SMEARING on the jaw, ribs and wrists (visual);
+    the purple tier has 15 non-manifold edges; coverage white 40.6 % / purple 53.5 %. Orchestrator look: chunkier, white vs
+    violet clearly separate, horned elite reads.
+  - TEXTURE phase A (Sol medium): blender/skelknight_palettes.py calibrated (SHA 6f1195..); 5/5 tiers named at 50 % on stages 1
+    and 2 on the graded Sept donors; NO albedo-floor override needed (D1 unused). Strict gaps left: stage-2 violet value,
+    Lt. cloth value/hue, gold value, stage-1 General purple chroma. Phase B (rebakes on the new meshes, UV checks, palette
+    freeze) is now.
+  - ANIM phase A (Opus medium): done; final halberd gate pass. Phase B (skinCheck + gates on the integrated GLBs) is run by
+    the lead after the release.
+  - QA critic baseline: progress/tmp/skelknight_team/qa/baseline.md (blind 50 % = 3/5 on Sept). The critic session ended
+    before candidates existed; the orchestrator relaunches a QA/critic integration review after your release.
+
+PRIORITIES FOR INTEGRATION (in order): (1) fix the skeleton UV smearing (re-unwrap / repack the affected charts, or bake fix)
+and the 15 non-manifold edges on purple, then run the skeleton RELEASE; (2) texture phase B on both families with the
+calibrated palette and the coverage targets (≥ 55 % where reasonable; don't pad at the cost of texel quality), dilation,
+kcaRimScale (phase A: skeleton 0.5, knight 0.25); (3) the knight's degenerate triangle + pale inner-tabard highlights + crest
+flecks; (4) validate + qa_model (no FAIL) + skinCheck 0 + the shuffled 50 % lineup (tools/scenarios/team/enemy_lineup.mjs;
+all 5 tiers name themselves on stages 1 and 2) + perf at both tiers on the heaviest horde scene; (5) promote per tier only if
+better than Sept, with SHA records (skelknight_team.promote).
+SEQUENCE: lead and texture artist start together (same pattern as Brann: the texture artist posts "phase B ready" checkpoints
+in docs/notes/enemies-art-2.md). Blender: one job each at a time (3 slots). Dev servers: texture :5193, lead :5191 (and :5192
+free). TIME CAP ~60-75 min for both. Then the orchestrator runs the QA review + critic board.

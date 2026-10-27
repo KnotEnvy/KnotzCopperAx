@@ -1,0 +1,14 @@
+WHAT THIS ITEM IS: two enemy families judged together: the GRAVE SKELETON (horde; white = basic grunt, purple = elite that uses the
+full hero moveset) and the HOLLOW KNIGHT (tank; plate armour + halberd; silver = Lt., red = Col., gold = Gen.), plus their weapons
+(bone sword + shield, halberd). Judged at the game camera among the heroes, in the 5-tier lineup at stage light, and in close-ups.
+History: 6.42 (Sept 2026, Wave B13); largest gap then: "at the stage-1 dusk the silver Lt. knight and the purple skeleton both read
+as the same pale lavender-white; tiers must name themselves at a glance at 50 % downscale". This round (C2 r22) is a TEAM rebuild
+with a new model-building skill: chunkier skeleton bones and skull, a deep-violet elite with a horned helm, breastplate and pauldrons;
+knights with heavier dark-steel plate, a wide rank-colour tabard (pale blue / crimson / purple with gilded pauldrons), a crest that
+grows with rank, empty helms with eye glints; a calibrated tier palette; no floating plates; skin weights clean. Triangles stay
+horde-friendly (skeleton 11-14k, knight ~15k); perf unchanged (Low 9.48 ms est. 1650 Ti, High 1.37 ms RTX 5070).
+Builder caveats: the knight plate is plainer (flatter, less ornate) than the September version; some strict colour targets are
+missed (Lt. tabard value, crimson and gold a little dark); the purple skeleton drifts toward lavender under stage 3/4 light.
+JUDGE: first, can you NAME all five tiers at a glance in the lineup (the shuffled order is not given to you; say which is which
+before reading builder notes) and at the game camera; then craft, appeal and readability of each family as horde/tank enemies next
+to the heroes; then close-ups. Name the largest gap so the next builder can act on it.

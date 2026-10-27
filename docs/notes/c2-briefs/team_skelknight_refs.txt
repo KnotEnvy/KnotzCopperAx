@@ -1,0 +1,41 @@
+SKELETON + KNIGHT TEAM: REFERENCE ARTIST (GPT-6.1 Sol, medium; image generation). Project root /home/knotz2/code/KnotzCopperAx.
+You are the first step of a per-model agent team rebuilding two enemy families (item enemies-art-2, board 6.42, last built
+Sept 2026). Your sheets are what the specialists build against. Read docs/refs/README.md (rules), docs/DESIGN.md (the Grave
+Skeleton and Hollow Knight rows, the "Elite ranks" line), docs/notes/enemies-art-2.md (current design) and the existing boss sheet
+docs/refs/c2/bosses/hollow_knight_captain.png (+ .prompt.txt) for family resemblance (the captain is the boss version: the
+regular knights must look like his troops, not like him). Use your image generation tool; save PNG + .prompt.txt under
+docs/refs/c2/enemies/. Reference only, never shipped.
+
+THE ENEMIES:
+  - GRAVE SKELETON (horde; rises from the ground in dark stages; sword + shield; blocks; crumbles into bones). Two tiers:
+    WHITE = basic grunt: aged ivory bone, chunky stylised proportions (thick bones, big skull, readable ribcage with a dark void
+    behind the ribs), small ember-orange eye pinpoints, a torn rag loincloth, a bone sword and a battered round shield.
+    PURPLE = elite (uses the full hero moveset at double damage): bones stained DEEP VIOLET / purple-black (a big colour mass,
+    not just trim), a horned helm, a breastplate scrap, two pauldrons, violet eye glow. The two tiers must be told apart at a
+    glance at game distance, by value and colour, not by small trim.
+  - HOLLOW KNIGHT (tank; plate armour + halberd; guards frontal light attacks; can't run). Undead: an EMPTY dark helm with two
+    faint cold eye glints; no visible face or skin. Three tiers, from the copper-corrosion ranks: SILVER = Lt. (blackened /
+    gunmetal steel cuirass with a DARK value mass, a pale-blue tabard), RED = Col. (dark steel with a deep crimson tabard and red
+    enamel trim), GOLD = Gen. (dark steel with gilded trim, a royal-purple or black tabard, a taller crest). Each tier must read
+    differently at a glance at game distance (value + colour mass), and the silver Lt. must NOT read as pale/white (the old
+    board's top complaint: the silver knight and the purple skeleton both read as the same pale lavender-white under the
+    stage-1 dusk light).
+STYLE (every image): stylised painted-myth fantasy (Frazetta / Vallejo energy) as a modern stylised-PBR 3D game render, the
+quality of Absolum, Streets of Rage 4 and Trine 5. Chunky readable silhouettes, big clear shapes and value groups, hand-painted
+material detail. Plain neutral grey background, even studio light plus a warm rim light, no text/logos/watermark.
+
+MAKE THESE 5 SHEETS (each one wide image, views side by side):
+  1. grave_skeleton_tiers_turnaround.png: WHITE skeleton FRONT / 3-4 / SIDE / BACK, then PURPLE skeleton FRONT / 3-4 (or two
+     rows), with sword and shield.
+  2. hollow_knight_tiers_turnaround.png: the three knights side by side (SILVER Lt., RED Col., GOLD Gen.), FRONT and 3-4 each,
+     with halberds.
+  3. enemy_lineup_game_scale.png: ALL FIVE (white skeleton, purple skeleton, silver, red and gold knight) standing in a row,
+     small, seen from a raised 3/4 side game camera at DUSK (warm orange-violet light, like a burning village), so each reads
+     by silhouette + value + colour at a glance. This is the key sheet.
+  4. skeleton_closeups.png: the skull (front + 3/4), ribcage with the dark void, a hand gripping the bone sword, the shield face.
+  5. hollow_knight_closeups.png: the empty helm with eye glints (front + 3/4 + side), a pauldron, a gauntlet on the halberd,
+     the halberd head.
+Generate, LOOK at each result and regenerate (up to 2 retries per sheet) if the tiers don't separate at game scale, the silver
+knight reads white, a face or skin shows inside a knight helm, or text appears. Then write docs/refs/c2/enemies/
+skelknight_r1_README.md listing each sheet, what it is FOR, and what to IGNORE. Don't edit other files; don't commit.
+End with ONE fenced json block: {"refs":[{"path":"..","for":"..","ignore":".."}],"rejected":N,"notes":".."}

@@ -1,0 +1,56 @@
+SKELETON + KNIGHT TEAM: SKELETON SPECIALIST (GPT-6.1 Sol, high; Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_skelknight_common.txt first (tools, parts interface, status loop, notes, hard rules). Follow the
+skill .claude/skills/kca-model-builder/ (SKILL.md + all references). Dev server :5191. TIME CAP: 75 min from start (at 60 min:
+decide what ships; leave 10 min for the hand-off build + notes).
+
+GOAL: both Grave Skeleton tiers (WHITE basic, PURPLE elite) + the bone sword, rebuilt to the r1 references so that at the stage
+camera they read as two different enemies: a CHUNKY bright ivory skeleton over a black rib void, and the same body stained
+deep violet with helm, breastplate scrap and two spiked pauldrons. Blueprint sections you own: "Parts — SKELETON" (all rows
+marked [skeleton]), "Parts — WEAPONS" weapon_sword_bone, "Form targets" skeleton, skeleton rows of "Budgets".
+LOOK FIRST: Sept sheets progress/qa/model/enemies_skelknight/0-baseline/enemy_skeleton_{white,purple}/sheet_tex.png + sheet_clay.png
+(spindly bones, mauve purple, loincloth floating 6.4 mm, atlas coverage 21 %), the baseline lineup
+progress/shots/enemies-art-2/r22-team/baseline/lineup/lineup_combo.png, refs docs/refs/c2/enemies/grave_skeleton_tiers_turnaround.png,
+skeleton_closeups.png, enemy_lineup_game_scale.png. Old notes docs/notes/enemies-art-2.md (part_weights(), void core, Torus axis fix).
+
+PRIORITY (ship in this order)
+1. Measure first (≤ 15 min): fork the script, run ONE `--fast --tiers white --out <scratch>` build and record the seconds per stage
+   (SDF→HI, LO, weights, UV, bake, export) in a checkpoint. The Sept release took ~1.5 h on the old machine; the lead needs the
+   real number on this machine (RTX 5070, CUDA) to plan integration. If a fast tier takes > 12 min, tell the lead in your notes.
+2. BASE BODY: thick bones (radius ≥ 1.4× Sept SKEL limb radii), skull width ≥ 0.20 m with heavy brow bar, deep sockets and toothy
+   grin; 5 FAT ribs (≥ 22 mm) over a CONTINUOUS black void core (no see-through between ribs at any yaw), two-bone forearms/shins,
+   knobbly joints, bony feet, leather wrist wraps, belt with ring, brown rag loincloth to mid-thigh touching the belt (≤ 2 mm).
+3. TIER DRESSINGS: purple = horned dark helm sitting ON the skull, breastplate scrap ON the ribs, spiked pauldrons L+R (rust-crust
+   iron, never a chrome ball); both tiers: round wood+iron shield on forearm_L (Sept rigid bind). White may drop the Sept
+   pauldron_L (refs show none) if it reads cleaner.
+4. ATLAS + PALETTE: 1024² (blueprint Global / decision D2), coverage ≥ 55 %, skull chart 2×; palette via
+   skelknight_team.tier_pal("skeleton", tier, PAL). The violet is the TEXTURE artist's job; your job is that the bone mass is
+   LARGE and one material key ("bone") so their colour lands everywhere.
+5. BONE SWORD fork: broad porous ivory BONE blade (≥ 1.5× the Sept width at game scale, notched edge, holes in the normal map),
+   knuckle pommel, wrapped grip; grip_main at origin, blade along +Y, ≤ 2,000 tris.
+
+YOU OWN: blender/build_enemy_skeleton_team.py, blender/build_weapon_sword_bone_team.py (new forks), progress/tmp/skelknight_team/
+skeleton/**, progress/qa/model/enemies_skelknight/skeleton/**, progress/shots/enemies-art-2/r22-team/skeleton/**, your notes
+sub-heading. Must NOT touch: the Sept scripts, blender/skelknight_team.py, blender/skelknight_palettes.py (texture's), the knight's
+files, src/, public/.
+
+OUTPUTS: progress/tmp/skelknight_team/skeleton/skeleton/out/<iter>/{enemy_skeleton_white,enemy_skeleton_purple,weapon_sword_bone}.glb
+(+ report json), status.json per iteration. The final iteration's dir is what integration re-builds with `--release`; add a `--release` flag (= the Sept
+default full build; the Sept scripts only have --fast) and make sure `--release --out <dir>` works and is deterministic (seeded) — integration will run exactly that.
+
+QA YOU MUST PASS before an iteration counts: qa_model.py on both tiers + sword: no FAIL (floating parts 0 — the loincloth and gear
+must touch), WARNs explained; --check-glb ok (white ≤ 12,000, purple ≤ 14,500, sword ≤ 2,000; ≤ 2 materials; bone list = Sept);
+sheet_clay shows the form targets (write the measured radii, skull width, rib thickness); engine on :5191: lineup scenario with
+SK_GLB_DIR = your out dir (SK_STAGES=1,2) and showcase 3-4 per tier; skinCheck 0 over idle, walk, light_1, light_2, light_3, heavy,
+run_attack, jump_attack, death_stab, guard, blocked, knockdown, getup (24 samples each, both tiers; `SK_CLIPS=1` gives a quick
+pass, do the full list once on your final iteration). The Blender-side stretch QA in the build must report 0 bad.
+Plan: base body clay + fast build within ~35 min, dressings + sword by ~60 min, 1-2 critic loops.
+
+CHECKPOINTS: docs/notes/enemies-art-2.md → "## Team round (r22)" → "### Skeleton (GPT-6.1 Sol)". Evidence (Sept vs yours, same
+camera: sheet_tex/sheet_clay pairs, lineup crops stage 1 + 2 and their _50, skinCheck table) in progress/shots/enemies-art-2/r22-team/skeleton/.
+
+END with ONE fenced json block:
+{"role":"skeleton","script":"blender/build_enemy_skeleton_team.py","sword_script":"blender/build_weapon_sword_bone_team.py",
+ "final_dir":"..","iters":N,"build_seconds":{"fast_tier":N,"release_est":N},"tris":{"white":N,"purple":N,"sword":N},
+ "form":{"limb_radius_x_sept":N,"skull_w_m":N,"rib_mm":N},"atlas":"1024|2048","coverage":N,"qa":"PASS|WARN (..)",
+ "skincheck_max":N,"lineup":"<dir>","better_than_sept":"yes|no|unsure (why)","new_palette_keys":[".."],
+ "open_issues":[".."],"processes_killed":true}

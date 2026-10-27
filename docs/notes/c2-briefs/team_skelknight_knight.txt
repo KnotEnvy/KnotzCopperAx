@@ -1,0 +1,58 @@
+SKELETON + KNIGHT TEAM: KNIGHT SPECIALIST (GPT-6.1 Sol, high; Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_skelknight_common.txt first (tools, parts interface, status loop, notes, hard rules). Follow the
+skill .claude/skills/kca-model-builder/ (SKILL.md + all references). Dev server :5192. TIME CAP: 75 min from start (at 60 min:
+decide what ships; leave 10 min for the hand-off build + notes).
+
+GOAL: the three Hollow Knight ranks (SILVER = Lt., RED = Col., GOLD = Gen.) + the halberd, rebuilt to the r1 references: a broad
+HOLLOW wall of blackened layered plate with bright worn edges, an empty black helm with two cold glints, a long rank-coloured
+TABARD down the front (the big colour mass), segmented pauldrons, and a crest whose height climbs with rank. Blueprint sections
+you own: "Parts — KNIGHT" (all [knight] rows), "Parts — WEAPONS" weapon_halberd, "Form targets" knight, knight rows of "Budgets".
+LOOK FIRST: Sept sheets progress/qa/model/enemies_skelknight/0-baseline/enemy_knight_{silver,red,gold}/sheet_tex.png + sheet_clay.png
+(blue-grey plate, narrow tabard strip, small crest; 16-18 plate shells FLOATING 5-6 mm off a hidden anatomy body), the baseline
+lineup progress/shots/enemies-art-2/r22-team/baseline/lineup/lineup_combo.png, refs docs/refs/c2/enemies/hollow_knight_tiers_turnaround.png,
+hollow_knight_closeups.png, enemy_lineup_game_scale.png (+ IGNORE list in skelknight_r1_README.md: no cape, no tower shield, no
+star medallions; regular troops look like the Captain's troops, not like him: docs/refs/c2/bosses/hollow_knight_captain.png).
+
+PRIORITY (ship in this order)
+1. Measure first (≤ 15 min): fork the script, run ONE `--fast --tiers silver --out <scratch>` build; record the seconds per stage
+   in a checkpoint (the Sept knight release took ~2 h for 3 tiers on the old machine). If a fast tier takes > 12 min, tell the lead.
+2. HOLLOW BODY: replace the hidden anatomy body with a thin dark MAIL under-suit (it is the only "body"; visible at the joints) and
+   seat every plate ON it (≤ 3 mm: qa_model floating parts = 0). Spend the saved triangles on plate layering: cuirass with medial
+   ridge + rolled rims, gorget, faulds, layered pauldrons (3-4 lames), couters, vambraces, gauntlets with fingers on the haft,
+   cuisses, fan poleyns, greaves, sabatons. Keep the Sept part_weights / transfer approach; build stretch QA 0 bad.
+3. HELM: rounded great helm (ref bell shape), vertical slot opening into a BLACK void with two faint cold glints deep inside
+   (glow material), no face/skull/skin visible from front, 3-4 or side; crest ridge + plume: height above the helm 0.08 / 0.16 /
+   0.24 m (Lt / Col / Gen).
+4. TABARD: front + back panels (kilt_F/B chains, charkit.skin_kilt), top seated on the cuirass ≤ 2 mm, 0.30-0.36 m wide, torn hem
+   0.30-0.45 m above the floor, belt over it. One material key "cloth" (+ "cloth_trim") so the texture artist's rank colour fills it.
+5. RANK DRESSINGS (TIERS): pauldron scale 1.1 / 1.3 / 1.45, Col. flanges, Gen. spikes + crown ridge on the helm; trim/enamel keys
+   as in the Sept painter (enamel_mask) so red pauldrons / gilded rims follow the palette. Shoulder span incl. pauldrons ≥ 0.78 /
+   0.84 / 0.90 m. Check pauldrons vs helm in light_3 (chop) and heavy (sweep).
+6. ATLAS 1024² (decision D2), coverage ≥ 55 %, helm chart 2×; palette via skelknight_team.tier_pal("knight", tier, PAL).
+7. HALBERD fork: crescent axe blade + top spike + back hook, langets, leather-wrapped haft, dark steel head with bright edges;
+   grip nodes as Sept (grip_main at origin; the butt below origin is the known validate exception), ≤ 3,000 tris.
+
+YOU OWN: blender/build_enemy_knight_team.py, blender/build_weapon_halberd_team.py (new forks), progress/tmp/skelknight_team/knight/**,
+progress/qa/model/enemies_skelknight/knight/**, progress/shots/enemies-art-2/r22-team/knight/**, your notes sub-heading.
+Must NOT touch: the Sept scripts (incl. build_boss_armor.py / boss captain assets), blender/skelknight_team.py,
+blender/skelknight_palettes.py (texture's), the skeleton's files, src/, public/.
+
+OUTPUTS: progress/tmp/skelknight_team/knight/knight/out/<iter>/{enemy_knight_silver,enemy_knight_red,enemy_knight_gold,weapon_halberd}.glb
+(+ report json), status.json per iteration. Add a `--release` flag (= the Sept default full build; the Sept scripts only have --fast) and make sure `--release --out <dir>` works and is deterministic: integration runs exactly that.
+
+QA YOU MUST PASS before an iteration counts: qa_model.py on all tiers + halberd: no FAIL (floating parts 0), WARNs explained;
+--check-glb ok (silver ≤ 16,000, red ≤ 16,500, gold ≤ 17,500, halberd ≤ 3,000; ≤ 2 materials; bone list = Sept); sheet_head shows an
+EMPTY helm (only the void + glints); measured form targets in your notes; engine on :5192: lineup scenario with SK_GLB_DIR = your
+out dir (SK_STAGES=1,2), showcase 3-4 + side per tier, and skinCheck 0 over idle, walk, light_1, light_3, heavy, run_attack, guard,
+blocked, knockdown, getup (24 samples each, all tiers; the tabard vs greaves in walk and heavy is the main risk).
+Plan: hollow body + plate clay + fast build within ~35 min, helm/tabard/ranks by ~60 min, 1-2 critic loops.
+
+CHECKPOINTS: docs/notes/enemies-art-2.md → "## Team round (r22)" → "### Knight (GPT-6.1 Sol)". Evidence (Sept vs yours, same camera:
+sheet_tex/sheet_clay/sheet_head pairs, lineup crops stage 1 + 2 and _50, skinCheck table) in progress/shots/enemies-art-2/r22-team/knight/.
+
+END with ONE fenced json block:
+{"role":"knight","script":"blender/build_enemy_knight_team.py","halberd_script":"blender/build_weapon_halberd_team.py",
+ "final_dir":"..","iters":N,"build_seconds":{"fast_tier":N,"release_est":N},"tris":{"silver":N,"red":N,"gold":N,"halberd":N},
+ "form":{"shoulder_span_m":[N,N,N],"crest_m":[N,N,N],"tabard_w_m":N,"hem_m":N},"hollow_helm":"yes|no","atlas":"1024|2048",
+ "coverage":N,"qa":"PASS|WARN (..)","skincheck_max":N,"lineup":"<dir>","better_than_sept":"yes|no|unsure (why)",
+ "new_palette_keys":[".."],"open_issues":[".."],"processes_killed":true}

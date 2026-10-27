@@ -1,0 +1,70 @@
+SKELETON + KNIGHT TEAM (C2 r22, item enemies-art-2): COMMON RULES. Every team_skelknight_*.txt brief refers here.
+Project root /home/knotz2/code/KnotzCopperAx.
+
+READ FIRST (all roles): .claude/skills/kca-model-builder/SKILL.md and ALL of references/ (blueprint-template, build-script-rules,
+character-lessons, engine-checks, qa-guide); the master blueprint docs/notes/blueprints/enemies_skelknight.md (your section +
+"Tier value / colour table" + "Parts interface" + "Acceptance gates"); docs/refs/c2/enemies/skelknight_r1_README.md and the
+sheets your brief names (enemy_lineup_game_scale.png is the key one for everybody). The skill's process is mandatory:
+blueprint section → script → Blender QA loop → engine checks → hand-off. Then read team_skelknight_decisions.txt if it exists
+(the orchestrator's answers to the lead's open questions; it overrides this file).
+
+TOOLS
+- Node: /home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (call it by this path; the "fnm env" error line
+  every shell prints is harmless). Below, NODE = that path.
+- Blender ONLY through `NODE tools/blender-run.mjs --what "<label>" --owner skelknight-<role> --mem-mb <MB> [--log <file>] -- -b
+  --factory-startup -P <script> -- <args>`. Never call blender directly; never bypass "waiting"/"queued". ONE Blender job of your
+  own at a time. Machine cap = 3 Blenders (skeleton + knight specialists + one QA/qa_model slot). `--status` shows the slots.
+- Model QA: `NODE tools/blender-run.mjs --what "qa <asset> <role> <iter>" --owner skelknight-<role> --mem-mb 4000 -- -b
+  --factory-startup -P .claude/skills/kca-model-builder/scripts/qa_model.py -- --glb <glb> --out
+  progress/qa/model/enemies_skelknight/<role>/<iter>/<asset> --max-tris <cap>`. LOOK at sheet_tex / sheet_clay / sheet_head /
+  uv_padding every time. BASELINE (Sept GLBs, same tool): progress/qa/model/enemies_skelknight/0-baseline/<asset>/.
+- No-slot checks (Blender's bundled python, numpy, no PIL): PY=~/.local/opt/blender-5.2.1-linux-x64/5.2/python/bin/python3.13 -I
+  `$PY blender/skelknight_team.py --check-glb <glb> --family skeleton|knight` → cap, ≤ 2 materials, kcaRimScale, bone list = Sept.
+- Captures ONLY through `NODE tools/capture.mjs --host http://127.0.0.1:<your port> ...` (shared Xvfb, real GPU; at most 2 of your own;
+  they wait while a Blender GPU job runs, that is normal). Load scratch GLBs WITHOUT touching public/ by routing the model URL:
+  * LINEUP (all five tiers, stage 1 + stage 2, crops, 50 % downscale, per-figure L*/hue/chroma, optional skinCheck):
+    `SK_GLB_DIR=<dir with any of enemy_skeleton_white.glb, enemy_skeleton_purple.glb, enemy_knight_{silver,red,gold}.glb,
+    weapon_sword_bone.glb, weapon_halberd.glb> [SK_STAGES=1,2] [SK_ORDER=3,0,4,1,2] [SK_CLIPS=1] NODE tools/capture.mjs --host
+    http://127.0.0.1:<port> --url "/?mode=title&mute" --scenario tools/scenarios/team/enemy_lineup.mjs --out <dir>`
+    (files missing from SK_GLB_DIR fall back to public/). Baseline: progress/shots/enemies-art-2/r22-team/baseline/lineup/.
+  * SHOWCASE: `/?mode=showcase&what=enemy&id=skeleton|knight&tier=<tier>&anim=<clip>&nocache` (route
+    **/assets/models/<asset>.glb* in a scenario like tools/scenarios/team/views.mjs does for Brann).
+  * skinCheck: `__KCA.debug.skinCheck(<actor id>)` after posing (target 'enemies' works in a stage; ids from debug.actors()).
+- Dev servers (the orchestrator started them; NEVER start/stop/restart one): :5190 QA + anim, :5191 skeleton, :5192 knight,
+  :5193 texture. They all serve the same working tree: src/ edits by the anim role show up everywhere.
+
+THE PARTS INTERFACE (blueprint "Parts interface"; owner = lead; import, never edit; report bugs in your notes)
+- Decision: REBUILD by FORKING the Sept SDF builders. Each family has ONE builder: skeleton specialist forks
+  blender/build_enemy_skeleton.py → blender/build_enemy_skeleton_team.py and build_weapon_sword_bone.py →
+  build_weapon_sword_bone_team.py; knight specialist forks build_enemy_knight.py → build_enemy_knight_team.py and
+  build_weapon_halberd.py → build_weapon_halberd_team.py. The Sept scripts stay byte-identical (their default writes go to
+  public/); forks write ONLY under progress/tmp/skelknight_team/ (call skelknight_team.guard_out on every output path).
+- ONE BASE + TIER DRESSINGS: body sculpt → LO → weights → UV pack once per family; tiers differ only by TIERS (gear lists, gear
+  boxes reserved in the atlas) and palette. Same rig/weights/base triangles in every tier.
+- PALETTE: builders replace their local `tier_pal()` with `skelknight_team.tier_pal("<family>", tier, defaults=PAL)` (defaults
+  = your PAL dict incl. keys for new parts). Values in blender/skelknight_palettes.py belong to the TEXTURE artist (they tune
+  them live; your next build picks them up). Need a new colour key? Add it to your PAL defaults and tell the texture artist.
+- Shared lib (blender/lib/**): read/copy freely; edits only additive + opt-in with the old default unchanged, noted in your notes.
+- After export: `skelknight_team.patch_extras(glb, skelknight_team.rim_scales(family, tier))`, then --check-glb.
+
+STATUS + REVIEW LOOP (with the QA critic, Muse Spark)
+- After each preview/fast build + qa_model run: `skelknight_team.write_status(family, role, iter, glb_dir, qa_dir, what_changed,
+  self_check)` → progress/tmp/skelknight_team/<family>/<role>/status.json (ready_for_review true).
+- The critic writes notes to progress/tmp/skelknight_team/qa/<role>_iter<N>.md. Read the newest before your next change. Don't
+  wait more than ~5 min for notes; keep working and fold them in when they land. The critic's REJECT on an identity keep
+  (face/skin in a knight helm, cape/tower shield on a trooper, lavender instead of violet, pale Lt.) is binding.
+
+NOTES (checkpoints) in docs/notes/enemies-art-2.md under "## Team round (r22)" → your sub-heading "### <Role> (<model>)" (the lead
+created them). Re-read the file right before every write and insert with ONE small exact-match edit under YOUR sub-heading
+(never rewrite the file or other roles' lines). One "[r22 ckpt N]" line per meaningful step: what changed, why, QA numbers,
+evidence paths, open issues. Say what is NOT done.
+
+HARD RULES
+- Don't edit files outside your brief's ownership list. Don't touch public/ (only the integration lead promotes), src/ (only the
+  anim role, its files), the Sept builders, other roles' files.
+- Rig contract: no new/renamed bones, A-pose, sockets/grip nodes unchanged, heights per the blueprint.
+- Git: hands off (no add/commit/stash/checkout/reset).
+- Perf: no perfbench in the build phase (the integration lead does it). If you ever create public/_bench outputs, delete them.
+- Kill your own processes at the end (Blender jobs, captures, node scripts). Never kill other agents' processes.
+- Time cap is hard: at the cap stop iterating, leave your best iteration as your output, write the final checkpoint, end with your
+  json block. A finished smaller improvement beats an unfinished big one.

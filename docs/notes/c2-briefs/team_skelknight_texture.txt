@@ -1,0 +1,56 @@
+SKELETON + KNIGHT TEAM: TEXTURE & MATERIAL / TIER ARTIST (GPT-6.1 Sol, medium). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_skelknight_common.txt first. Follow the skill .claude/skills/kca-model-builder/ (SKILL.md,
+build-script-rules.md §Materials/UVs/bake, qa-guide.md §UV padding, character-lessons.md §Rendering). Dev server :5193.
+WHEN: phase A starts NOW, in parallel with the builders (no Blender). Phase B = integration, with the lead (Blender: one slot).
+TIME CAP: phase A 70 min; phase B ≈ 40 min when the lead asks.
+
+GOAL: the CORE GAP of this item. The five tiers must name themselves at a glance at the stage camera under every stage's light,
+also at 50 % downscale: ivory skeleton / DEEP VIOLET skeleton / dark-steel knight with pale-blue tabard / crimson / gold + purple.
+Board r2: on stage 1 the Lt. knight and the purple skeleton both read pale lavender-white. Baseline today:
+progress/shots/enemies-art-2/r22-team/baseline/lineup/ (lineup_combo.png, s1_luma.json, s2_luma.json): the two skeletons are the
+same pale bone; knights read mid blue steel. You own the blueprint section "Tier value / colour table" and the palette data.
+
+ENGINE FACT (read src/render/lightingPresets.js l.35 and src/render/characterLook.js l.60-95; don't edit them): stage 1's
+character key has albedoFloor 0.3 (linear luma), albedoLiftMax 4, metalAmbient 2.1: every albedo darker than 0.3 luma is lifted
+toward 0.3 (max ×4) and metal F0 is floored toward 0.42 luma (max ×3). Mid-values (linear 0.075-0.3) all land on 0.3 = the r2
+collapse. Values that survive: very dark + saturated (≤ ~0.035 linear luma shows as ≤ ~0.14) and bright (> 0.3, unchanged).
+Stage 2 (misty-lake) has its own preset: check it too. Hue survives the lift (it scales RGB together).
+
+PHASE A (no Blender; the builders' geometry is not ready yet — calibrate on the Sept GLBs)
+1. CALIBRATION (≤ 25 min): write a small node + sharp tool in progress/tmp/skelknight_team/texture/ that copies a Sept donor GLB
+   (progress/tmp/skelknight_team/lead/donor/) and replaces its embedded albedo with (a) FLAT swatches (one colour over the whole
+   figure; ORM flat: metal 0 or 0.8, rough 0.5) and (b) graded versions of the real albedo (hue/value/chroma remaps by colour
+   range). Put them in SK_GLB_DIR dirs and run the lineup scenario on :5193 (SK_STAGES=1,2). Output: a table authored sRGB/linear
+   luma/metal → screen L*, hue, chroma on stage 1 and stage 2 (≥ 8 swatches: darks 20-60 sRGB in violet, neutral, blue, crimson;
+   metal on/off). Write it to progress/shots/enemies-art-2/r22-team/texture/calibration.md. This tells everyone what to author.
+2. PALETTE (blender/skelknight_palettes.py, YOU OWN IT; keep the module importable at all times: write a temp file then rename):
+   tune SKELETON_* / KNIGHT_* values and TARGETS from the calibration so each tier's dominant mass lands inside the blueprint
+   table on BOTH stages: white bone L* 68-84 warm; purple bone L* 24-40 hue 285-325 C ≥ 25; knight steel L* 18-34 neutral with
+   bright edges, Lt. tabard pale blue L* 45-62; Col. crimson L* 28-45 C ≥ 40; Gen. purple tabard + gold trim L* 60-78. Check the
+   graded-donor lineups at 50 % (lineup_combo_50.png): can YOU name all five?
+3. When the builders' first fast builds land (their status.json under progress/tmp/skelknight_team/<family>/<role>/), run the
+   lineup on THEIR GLBs and tell them in your notes if a mass is too small to carry the colour (e.g. tabard narrower than 0.30 m,
+   purple bone hidden by gear). New palette keys they add appear in their PAL defaults; override them here when needed.
+4. RIM: the in-game rim adds a pale fringe on dark masses. Decide kcaRimScale per family (RIM dict) by an engine A/B on the graded
+   donors (1.0 vs 0.5 vs 0.25) at the stage camera: a dark knight must keep a readable silhouette edge but no pale halo.
+5. If, after the calibration, a target is UNREACHABLE by albedo alone (e.g. the Lt. steel can't get below L* 40 on stage 1 even at
+   sRGB 20 with metal 0), write a "BLOCKER floor" line in your notes with the numbers: the lead/orchestrator then decide on the
+   opt-in per-material floor extra (blueprint risk table, decision D1). Don't edit src/ yourself.
+
+PHASE B (integration, with the lead): freeze the palette (record its sha256 in your notes), help the lead run both forks with
+`--release --out progress/tmp/skelknight_team/release/` (one Blender job each; you take one family), check UV padding/coverage
+on the release (uv_padding.png, uv.sheets: padding ≤ 50 px @1024 on the body sheet, coverage ≥ 55 %), patch_extras with your RIM,
+and run the final lineup + the blind 50 % test input (SK_ORDER shuffled) for the critic.
+
+YOU OWN: blender/skelknight_palettes.py, progress/tmp/skelknight_team/texture/**, progress/shots/enemies-art-2/r22-team/texture/**,
+progress/qa/model/enemies_skelknight/texture/**, your notes sub-heading. Must NOT touch: the builders' scripts/outputs (read them),
+blender/skelknight_team.py (ask the lead), src/, public/.
+
+CHECKPOINTS: docs/notes/enemies-art-2.md → "## Team round (r22)" → "### Texture & tier colour (GPT-6.1 Sol)". Evidence:
+calibration.md, graded-donor lineups (stage 1 + 2, _50), rim A/B crops, final lineup in progress/shots/enemies-art-2/r22-team/texture/.
+
+END with ONE fenced json block:
+{"role":"texture","palette":"blender/skelknight_palettes.py","palette_sha256":"..","calibration":"..","rim":{"skeleton":x,"knight":x},
+ "targets_met":{"s1":{"white":true,"purple":true,"silver":true,"red":true,"gold":true},"s2":{"..":true}},
+ "measured":{"s1":{"white":[L,h,C],"..":[]},"s2":{}},"named_at_50":"5/5|..","floor_blocker":"none|..",
+ "evidence":[".."],"open_issues":[".."],"processes_killed":true}

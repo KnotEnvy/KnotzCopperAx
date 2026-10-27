@@ -1,0 +1,71 @@
+{
+  "seat": "sol",
+  "item": "enemies-art-2",
+  "round": 3,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6.5,
+    "lighting_render": 7,
+    "readability": 8,
+    "juice_feel": 6.5,
+    "fidelity_to_brief": 7.5,
+    "innovation": 6.5
+  },
+  "avg": 7.0,
+  "blind_tiles": {
+    "A": {
+      "score": 8.0,
+      "note": "Crisp, economical pixel silhouettes and coherent palette make each fighter distinct; limited surface rendering reflects the arcade aesthetic."
+    },
+    "B": {
+      "score": 9.0,
+      "note": "Strong silhouette variety, layered bespoke armour, controlled material highlights and rich surface detail give the cast a finished production quality."
+    },
+    "C": {
+      "score": 6.5,
+      "note": "Atmospheric stage and clear combat spacing, but tubular skeletal anatomy and broad simple armour surfaces are visibly less crafted than tile B."
+    }
+  },
+  "blind_result": "Scores recorded before opening blind/key.json: C is ours (6.5), below modern reference B (9.0, SMITE 2 lineup) and Golden Axe reference A (8.0). Modern-reference parity fails independently of the capture errors.",
+  "largest_gap": "Fresh stage verification logged net::ERR_NETWORK_CHANGED and failed dynamic imports for MagicSystem.js, heroBot.js and MountSystem.js in progress/qa/board-c2/enemies-art-2-r3/seat-sol/fresh-lineup/report.json. The critic protocol requires any error to be the automatic-FAIL gap. Diagnose the network/import interruption and restore reliable service loading; fixed means a fresh stage-1/stage-2 verification with consoleErrors and pageErrors both empty. Preserve this failing report. The supplied reports and fresh knight-heavy report are clean; this evidence does not establish an enemy-art defect or its root cause.",
+  "secondary_notes": [
+    "Blind lineup identification, left to right in both rows: silver Lieutenant, gold General, white basic Skeleton, red Colonel, purple elite Skeleton. The supplied images/lineup_combo_stage1_stage2_50pct.png and my seat-sol/fresh-lineup/lineup_combo_50.png support that reading: dark steel/cyan, gold/purple, ivory, crimson and violet remain distinct. This visible resolution of the previous dusk colour collapse supports the increase from 6.42 to 7.0.",
+    "Largest visual gap: knight shoulder armour reads as thick yellow tubes with blunt open ends and shallow grooves, especially in images/showcase_knight_gold_front_34_side.png and seat-sol/fresh-knight-heavy/frame_0000.png. Replace these with shaped shoulder caps, separately overlapping lames, rolled edges and controlled gold reflections. Verify convincing forged plate from front/45/90 degrees and at stage-camera size; retain the successful rank colours.",
+    "The horned skull, ribs, shield and hollow eye-lit helm communicate the two families (showcase images and images/crops_4x_purple_skull_ribcage_gold_helm.png), but uniform long-bone forms and restrained body movement keep appeal below the modern reference. The light/heavy clips show readable weapon arcs without demonstrating substantial tank weight. Rechecked all supplied clips: no freeze/flash/blank flags; stage2_fight_60f.mp4 frame 58 shows hit sparks, combo increment and camera movement, so its spike is consistent with impact rather than proven corruption. My fresh knight-heavy clip also has zero flags."
+  ],
+  "evidence": [
+    "docs/notes/_board-C2.md#2-critic-each-seat",
+    "docs/CRITIC_PROTOCOL.md",
+    "docs/DESIGN.md",
+    "progress/qa/board-c2/enemies-art-2-r3/pack.json",
+    "progress/qa/board-c2/enemies-art-2-r3/blind/blind.png",
+    "progress/qa/board-c2/enemies-art-2-r3/blind/key.json",
+    "progress/qa/board-c2/enemies-art-2-r3/seat-sol/blind-before-key.json",
+    "progress/qa/board-c2/enemies-art-2-r3/images/lineup_combo_stage1_stage2.png",
+    "progress/qa/board-c2/enemies-art-2-r3/images/lineup_combo_stage1_stage2_50pct.png",
+    "progress/qa/board-c2/enemies-art-2-r3/images/stage2_fight_still_1600x900.png",
+    "progress/qa/board-c2/enemies-art-2-r3/images/stage2_fight_sheet_12of60.png",
+    "progress/qa/board-c2/enemies-art-2-r3/images/showcase_skeleton_purple_front_34_side.png",
+    "progress/qa/board-c2/enemies-art-2-r3/images/showcase_knight_gold_front_34_side.png",
+    "progress/qa/board-c2/enemies-art-2-r3/images/crops_4x_purple_skull_ribcage_gold_helm.png",
+    "progress/qa/board-c2/enemies-art-2-r3/clips/stage2_fight_60f.mp4",
+    "progress/qa/board-c2/enemies-art-2-r3/clips/showcase_knight_gold_heavy_60f.mp4",
+    "progress/qa/board-c2/enemies-art-2-r3/clips/showcase_skeleton_purple_light_1_40f.mp4",
+    "progress/qa/board-c2/enemies-art-2-r3/reports",
+    "progress/qa/board-c2/enemies-art-2-r3/seat-sol/fresh-lineup/s1.png",
+    "progress/qa/board-c2/enemies-art-2-r3/seat-sol/fresh-lineup/s2.png",
+    "progress/qa/board-c2/enemies-art-2-r3/seat-sol/fresh-lineup/lineup_combo_50.png",
+    "progress/qa/board-c2/enemies-art-2-r3/seat-sol/fresh-lineup/report.json",
+    "progress/qa/board-c2/enemies-art-2-r3/seat-sol/fresh-knight-heavy/frame_0000.png",
+    "progress/qa/board-c2/enemies-art-2-r3/seat-sol/fresh-knight-heavy/sheet.png",
+    "progress/qa/board-c2/enemies-art-2-r3/seat-sol/fresh-knight-heavy/clip.mp4",
+    "progress/qa/board-c2/enemies-art-2-r3/seat-sol/fresh-knight-heavy/report.json",
+    "progress/qa/board-c2/enemies-art-2-r3/seat-sol/fresh-knight-heavy/clipcheck.json",
+    "progress/qa/board-c2/enemies-art-2-r3/seat-sol/motion-inspection/stage2_fight_60f/frame-57.png",
+    "progress/qa/board-c2/enemies-art-2-r3/seat-sol/motion-inspection/stage2_fight_60f/frame-58.png",
+    "progress/qa/board-c2/enemies-art-2-r3/seat-sol/motion-inspection/stage2_fight_60f/frame-59.png",
+    "progress/qa/board-c2/enemies-art-2-r3/seat-sol/motion-inspection/stage2_fight_60f/clipcheck.json",
+    "progress/qa/board-c2/enemies-art-2-r3/seat-sol/motion-inspection/showcase_knight_gold_heavy_60f/clipcheck.json",
+    "progress/qa/board-c2/enemies-art-2-r3/seat-sol/motion-inspection/showcase_skeleton_purple_light_1_40f/clipcheck.json"
+  ]
+}

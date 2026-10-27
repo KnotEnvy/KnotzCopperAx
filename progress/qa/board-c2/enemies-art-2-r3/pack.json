@@ -1,0 +1,28 @@
+{
+  "item": "enemies-art-2",
+  "round": 3,
+  "images": [
+    {"path": "progress/qa/board-c2/enemies-art-2-r3/blind/blind.png", "what": "Blind side-by-side composite: three tiles labelled with letters only, equal height; references are shipped stills (modern-polish hero lineup, Golden Axe arc select)."},
+    {"path": "progress/qa/board-c2/enemies-art-2-r3/images/lineup_combo_stage1_stage2.png", "what": "Real game, 1600x900 stage camera, five-tier enemy lineup (white and purple grave skeleton, silver, red and gold Hollow Knight) spawned in a row to the hero's right and frozen; stage 1 crop above stage 2 crop, full resolution. Row order is not stated here."},
+    {"path": "progress/qa/board-c2/enemies-art-2-r3/images/lineup_combo_stage1_stage2_50pct.png", "what": "The same stage 1 and stage 2 lineup crops as the previous image, downscaled to 50 % (both crops stacked)."},
+    {"path": "progress/qa/board-c2/enemies-art-2-r3/images/stage2_fight_still_1600x900.png", "what": "Real stage mode, stage 2, 1P bot Brann at the game camera, 1600x900, a still taken 400 ms after a red Hollow Knight, a white skeleton and a purple skeleton (rising) were spawned in front of the hero; HUD visible; after --warm 8000 ms and the stage title card cleared."},
+    {"path": "progress/qa/board-c2/enemies-art-2-r3/images/stage2_fight_sheet_12of60.png", "what": "Contact sheet of 12 evenly spaced frames from the 60-frame stage 2 run at 33 ms steps (same spawn as the still above); HUD visible in every tile."},
+    {"path": "progress/qa/board-c2/enemies-art-2-r3/images/showcase_skeleton_purple_front_34_side.png", "what": "Showcase, grave skeleton purple tier, idle, close camera at yaw 0 / 45 / 90 degrees (front, three-quarter, side), 800x450 per tile."},
+    {"path": "progress/qa/board-c2/enemies-art-2-r3/images/showcase_knight_gold_front_34_side.png", "what": "Showcase, Hollow Knight gold tier, idle, close camera at yaw 0 / 45 / 90 degrees (front, three-quarter, side), 800x450 per tile."},
+    {"path": "progress/qa/board-c2/enemies-art-2-r3/images/crops_4x_purple_skull_ribcage_gold_helm.png", "what": "Nearest-neighbour 4x crops from the front showcase frames: purple skeleton skull (left), purple skeleton ribcage (centre), gold Hollow Knight empty helm (right)."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/enemies-art-2-r3/clips/stage2_fight_60f.mp4", "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/enemies-art-2-r3/clips/showcase_knight_gold_heavy_60f.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/enemies-art-2-r3/clips/showcase_skeleton_purple_light_1_40f.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"}
+  ],
+  "probes": [],
+  "errors": [
+    "No page or console errors in any fresh capture; every report.json read shows gpu ANGLE D3D12 NVIDIA GeForce RTX 5070 (copies in reports/).",
+    "clipcheck flags one spike in stage2_fight_60f.mp4 at 1.91 s (frame 58, change 3.5x the median) at the end of the run; not inspected further and not rerun.",
+    "No GPU resets, context losses or readback failures recorded in the reports.",
+    "Stage 2 fight clip is encoded 1280x720 by the capture encoder; its still and sheet are 1600x900 / 2578x1092."
+  ],
+  "key": "blind/key.json",
+  "notes": "Blind check: the HUD-cropped blind tile was hashed (md5 of the file and of its decoded pixels) and compared with all 7 other images in images[]; no match. Region-level comparison inside the contact sheets was not run. The pack contains no docs/refs images. Motion clips: the knight clip is the showcase heavy attack loop, the skeleton clip is the showcase light_1 attack loop; no guard or rise clip was captured as a standalone clip (a skeleton rise appears inside stage2_fight_60f.mp4). Showcase close views use cam=close at yaw 0/45/90."
+}

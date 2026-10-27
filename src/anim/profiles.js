@@ -42,6 +42,24 @@ export const PROFILES = {
     springs: { hair: 0.68, hairLimit: 18, stiff: 1.45 },
   },
   marauder: { blade: { R: 0.62, pommel: 0.12 }, weight: 1.1 },
+  // enemies-art-2 r22 (anim): weapon_halberd.glb tip y 1.50, butt -0.65, grip_offhand -0.34 (two-handed holds in
+  // clips/enemy_knight.js); the long tabard (kilt_F/B to mid-shin) swings slower and less so it stays off the legs.
+  knight: {
+    grip: { twoHand: true, off: -0.34, flip: 'auto' },
+    blade: { R: 1.5, pommel: 0.65 },
+    weight: 1.35,
+    breathe: 0.8,
+    look: { yaw: 30, pitch: 14 },
+    springs: { kilt: 0.6, stiff: 1.35 },
+  },
+  // weapon_sword_bone.glb tip y 0.79; light frame, the short rag loincloth flaps a bit more.
+  skeleton: {
+    blade: { R: 0.8, pommel: 0.15 },
+    weight: 0.8,
+    breathe: 0.5,
+    look: { yaw: 44, pitch: 20 },
+    springs: { kilt: 1.15 },
+  },
   dummy: { weight: 1.3, breathe: 0 },
 };
 

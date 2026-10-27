@@ -1,0 +1,52 @@
+SKELETON + KNIGHT TEAM: RIG & ANIMATION (Claude Opus 5.5, medium; no Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_skelknight_common.txt first. Follow the skill .claude/skills/kca-model-builder/ (SKILL.md,
+references/engine-checks.md, character-lessons.md §Skinning) and docs/ARCHITECTURE.md §2-§3 (rig + animation contract).
+Dev server :5190 (shared with the QA critic). START NOW. TIME CAP: 60 min for phase A; phase B (weights/springs pass on the
+release GLBs) ≈ 15 min when the integration lead asks.
+
+CONTEXT: both families use the generic humanoid clip set (src/anim/clips/humanoid_base.js) with DEFAULT_PROFILE (no `skeleton:` /
+`knight:` entry in src/anim/profiles.js). The knight carries a 2.15 m halberd like a one-handed sword (blade R 0.8), which reads
+wrong; the Captains already have a polearm stance (src/anim/clips/boss_captain.js, character 'boss_captain'; types/boss_captain.js
+shows how a type selects its own anim character id; enemy_viper*.js + types/viper.js show tier variants).
+
+GOAL (ship in this order)
+1. KNIGHT HALBERD STANCE (biggest win): a knight-only clip set (new file, e.g. src/anim/clips/enemy_knight.js, wired the way
+   boss_captain / viper do it) for idle/guard and walk: halberd held upright or angled forward-up in both hands (or planted
+   sentinel-style like the Captains' &captainshield=0 guard), measured heavy march (can't run), free arm swing only if one-handed.
+   Attacks (heavy = sweep, run_attack = thrust, light_3 = chop, light_1 = counter) keep their frame timing from knight.js
+   (startup/active/recovery are gameplay: don't change knight.js); only poses may change, and only if cheap and clearly better.
+   Profile entry `knight:` (grip twoHand/off, blade R for the 2.15 m halberd: measure weapon_halberd.glb blade_tip/grip nodes,
+   weight, springs kilt gain for the long tabard).
+2. SKELETON: a `skeleton:` profile entry (blade R for weapon_sword_bone, lighter weight, springs kilt for the rag). Optional, only if
+   cheap: a jittery undead idle (head tilt, loose jaw/arm sway) in a skeleton clip file.
+3. RISE / CRUMBLE (only if cheap and the Animator already supports a clip for these states; see src/enemies/Enemy.js 'rise' and
+   'bones' states, owned by enemies-ai: don't edit Enemy.js): note what exists and what a future round would need.
+4. Phase B: on the release GLBs (progress/tmp/skelknight_team/release/), skinCheck + spring check (tabard/loincloth never through
+   the legs in walk, heavy, run_attack, light_3; pauldrons clear of the helm) and fix profile springs if needed.
+
+YOU OWN: new clip files src/anim/clips/enemy_knight.js (+ enemy_skeleton.js if you do 2b), the `knight:` and `skeleton:` entries in
+src/anim/profiles.js, the anim-id wiring field in src/enemies/types/knight.js / skeleton.js (ONE field: `animCharacter:` as in types/boss_captain.js; touch
+nothing else in those files: behaviour/moves/ai/stats belong to enemies-ai), progress/tmp/skelknight_team/anim/**,
+progress/shots/enemies-art-2/r22-team/anim/**, your notes sub-heading. Must NOT touch: other characters' clips/profiles, src/anim
+engine code (Animator, springs, _kit) unless strictly additive + opt-in with the old default unchanged (note it, tell the lead),
+model files.
+SHARED DEV SERVERS: every server serves this working tree with live reload; write each src change in ONE atomic write (temp file +
+rename) and keep it valid at all times.
+
+CONTRACT CHECKS (do them yourself; current Sept GLBs now, release GLBs in phase B)
+- Clip contract: tools/scenarios/team/clip_contract.mjs pattern — every other character's clips unchanged as parsed definitions; the
+  knight's move timing in knight.js untouched.
+- skinCheck 0 over the blueprint gate-3 clip lists (24 samples each, all tiers), via showcase
+  (/?mode=showcase&what=enemy&id=knight&tier=gold&anim=<clip>) or the lineup scenario with SK_CLIPS=1.
+- HALBERD GATE (reusable: progress/tmp/skelknight_team/anim/halberd_gate.mjs): in a stage with god mode, a knight walking and
+  attacking: the halberd butt/head never pass through the floor or the knight's own legs/helm, sampled every frame at ≥ 30 fps
+  across idle→walk→idle and each attack; per-frame JSON + an evenly spaced strip across each transition.
+- Side + 3-4 sheets (tools/scenarios/team/sheets.mjs pattern) of knight idle/walk/heavy before/after; stage 2 1600x900 crop.
+
+CHECKPOINTS: docs/notes/enemies-art-2.md → "## Team round (r22)" → "### Rig & animation (Claude Opus 5.5)". Write status.json
+(family "anim") + get critic notes like the builders.
+
+END with ONE fenced json block:
+{"role":"anim","files_changed":[".."],"anim_ids":{"knight":"..","skeleton":".."},"clips_changed":[".."],"clip_contract":"ok|..",
+ "halberd_gate":{"pass":true,"floor_crossings":0,"self_crossings":0,"json":".."},"skincheck_max":{"skeleton":0,"knight":0},
+ "rise_crumble":"..","phase_b":"pending|done (..)","evidence":[".."],"open_issues":[".."],"processes_killed":true}

@@ -1,0 +1,14 @@
+SKELETON + KNIGHT TEAM: ORCHESTRATOR DECISIONS on the lead's plan (2026-10-27). Every team member reads this after their brief.
+D1 APPROVED AS A FALLBACK: try colour alone first (very dark, saturated albedo calibrated in the engine). If the texture
+   artist shows, with stage-1 captures, that the albedo floor in characterLook.js still collapses the tiers, it may add an
+   ADDITIVE, opt-in per-material extra (e.g. kcaAlbedoFloor) in src/render/characterLook.js with the default unchanged for every
+   other asset, plus a same-session perf A/B (no new shader programs). Note it in the notes.
+D2 APPROVED: 1024² atlases per enemy tier.
+D3 APPROVED: caps of skeleton 12k white / 14.5k purple, knight 16k / 16.5k / 17.5k, bone sword 2k, halberd 3k.
+D4 AGREED: each builder times one --fast build in the first 15 min and posts the number as a checkpoint. If a release takes
+   more than ~40 min, tell the orchestrator in the notes so the integration window can be planned.
+D5 AGREED: skeleton, knight, texture (phase A calibration on the Sept GLBs), anim and QA start now; the lead's integration
+   session starts after the builders end.
+D6 APPROVED: the anim role may add src/anim/clips/enemy_knight.js (+ skeleton clips if needed), profiles entries, and one
+   animCharacter field in src/enemies/types/knight.js / skeleton.js, with no move-timing changes.
+Dev servers: :5190 QA + anim, :5191 skeleton, :5192 knight, :5193 texture.

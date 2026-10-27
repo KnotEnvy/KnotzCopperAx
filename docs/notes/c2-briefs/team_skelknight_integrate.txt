@@ -1,0 +1,51 @@
+SKELETON + KNIGHT TEAM: MODEL LEAD, PHASE 2 = INTEGRATE (Claude Opus 5.5, medium; Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_skelknight_common.txt, team_skelknight_decisions.txt (if present) and the master blueprint
+docs/notes/blueprints/enemies_skelknight.md (all of it: you own it). Follow the skill .claude/skills/kca-model-builder/ (stages 4-6).
+Dev server :5190 (shared with anim + critic); the texture artist uses :5193. WHEN: after the skeleton and knight specialists have
+ended (or hit their caps), texture phase A and anim phase A are done. TIME CAP: ≈ 50 min, then hand the board pack to the orchestrator.
+
+INPUTS (files only; this session may not have the planning context)
+- Interface code (yours): blender/skelknight_team.py (tested `--selftest` at planning time; fix bugs the specialists reported in
+  their notes first). Palette: blender/skelknight_palettes.py (texture's). Forks: blender/build_enemy_skeleton_team.py,
+  build_weapon_sword_bone_team.py, build_enemy_knight_team.py, build_weapon_halberd_team.py (the builders').
+- Builder outputs: progress/tmp/skelknight_team/<family>/<role>/out/<iter>/ + their json blocks / notes in docs/notes/enemies-art-2.md
+  "## Team round (r22)"; critic notes progress/tmp/skelknight_team/qa/*.md; texture calibration progress/shots/enemies-art-2/r22-team/texture/.
+- Donor (Sept, read-only): progress/tmp/skelknight_team/lead/donor/ (+ donor.sha256). Baseline evidence:
+  progress/shots/enemies-art-2/r22-team/baseline/ (lineup + perf_low), progress/qa/model/enemies_skelknight/0-baseline/.
+
+STEPS
+1. Freeze: palette sha256 (texture), each fork's final iteration (builder json "final_dir"). A family whose final iteration failed QA
+   (FAIL in qa_model, skinCheck > 0, critic REJECT) is EXCLUDED: its Sept GLBs stay live (note it).
+2. ONE release per family, in parallel (2 Blender slots; you run one, the texture artist the other):
+   `-P blender/build_enemy_<family>_team.py -- --release --out progress/tmp/skelknight_team/release/` (+ the weapon fork). Then
+   skelknight_team.patch_extras(rim_scales) per tier, `$PY blender/skelknight_team.py --check-glb`, `NODE tools/validate-glb.mjs`,
+   qa_model.py per GLB (progress/qa/model/enemies_skelknight/release/<asset>).
+3. Engine: lineup scenario (SK_GLB_DIR = release dir, stages 1 + 2, then 3/4/5 for a look under every light; SK_CLIPS=1), showcase
+   3-4 + side per tier, full skinCheck lists (blueprint gate 3), the anim role's halberd gate + phase B (ask them / the orchestrator).
+4. PERF, same session, model-only A/B (Sept donor vs release GLBs, every other file identical; pattern: progress/tmp/brann_skilltest/
+   perf-build.mjs + progress/shots/art-pipeline-brann/r5-skilltest/perf.md): perfbench --stages 2,3,4,5 --phases combat,boss at
+   Low 1920x1080 (gate ≤ 12 ms ≈1650 Ti; baseline max 9.48 stage 4 boss, combat max 8.14 stage 5) and High 2560x1440 (gate ≤ 12 ms
+   raw RTX 5070). Report calls, tris, skinned meshes. Bundles OUTSIDE public/; delete any public/_bench outputs you made.
+5. Critic integration review (team_skelknight_qa.txt) incl. the BLIND 50 % naming on stage 1 + 2.
+6. PROMOTION GATE (blueprint "Acceptance gates" 1-7) PER TIER: promote only the GLBs that pass all gates and are clearly better than
+   Sept in the sheets AND in the game: `skelknight_team.promote(release_dir, [names], note)` (keeps backups + SHA records, refreshes
+   the aliases enemy_skeleton.glb / enemy_knight.glb). Prefer moving a family's tiers together (a new white next to a Sept purple
+   may break the tier contrast: check the lineup with the mixed set before promoting a partial family). Weapons go with their
+   family. Otherwise keep Sept live and report which gate failed. No commits (the orchestrator commits at checkpoints).
+7. Evidence + board pack: progress/shots/enemies-art-2/r22-team/final/ — Sept vs new lineup stage 1 + 2 (+ _50, + blind order),
+   per-tier sheet_tex/sheet_clay pairs, showcase 3-4, halberd gate summary, skinCheck tables, validate + check-glb output, tris per
+   tier, perf A/B tables (both tiers), value/colour table measured vs target. Update progress/items/enemies-art-2.json "note"/"shots"
+   only if the orchestrator asks. Write progress/shots/enemies-art-2/r22-team/SKILL_FEEDBACK.md: did the fork-and-palette interface
+   work for two families? what in the briefs/skill should change (concrete edits)? time per role vs cap; bake seconds per tier.
+
+CHECKPOINTS: docs/notes/enemies-art-2.md → "## Team round (r22)" → "### Lead integration (Claude Opus 5.5)". Kill your own processes;
+process audit in progress/tmp/skelknight_team/lead/process-audit.json.
+
+END with ONE fenced json block:
+{"role":"lead-integrate","release_dir":"progress/tmp/skelknight_team/release/","palette_sha256":"..",
+ "tris":{"white":N,"purple":N,"silver":N,"red":N,"gold":N,"sword":N,"halberd":N},"qa":"PASS|WARN (..)","validate":"PASS|..",
+ "skincheck_max":N,"halberd_gate":"pass|fail","value_table":{"s1":"N/5 in range","s2":"N/5 in range"},"blind_50":"N/5",
+ "perf":{"low_1650_max_ms":[sept,new],"high_5070_max_ms":[sept,new],"calls":[sept,new]},
+ "promoted":{"white":true,"purple":true,"silver":true,"red":true,"gold":true,"sword":true,"halberd":true},"sha256":{},
+ "gates":{"1":"..","2":"..","3":"..","4":"..","5":"..","6":"..","7":".."},"why":"..",
+ "evidence":"progress/shots/enemies-art-2/r22-team/final/","skill_feedback":"..","processes_killed":true}

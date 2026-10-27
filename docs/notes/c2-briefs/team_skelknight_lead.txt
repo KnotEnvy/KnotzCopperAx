@@ -1,0 +1,55 @@
+SKELETON + KNIGHT TEAM: MODEL LEAD, PHASE 1 = PLAN (Claude Opus 5.5, medium). Project root /home/knotz2/code/KnotzCopperAx.
+
+CONTEXT. The owner's new way to build models is a per-model TEAM of agents following the skill .claude/skills/kca-model-builder/
+(read SKILL.md and ALL of references/ first). The pilot (Brann) took him from 6.17 to 6.5 in three rounds. Read its lessons in
+docs/RESUME.md (top section), the skill's character-lessons.md, and how the Brann team was organised: docs/notes/blueprints/hero_brann.md,
+docs/notes/c2-briefs/team_common.txt, team_brann_*.txt, team_brann_decisions.txt, team_brann_integrate_addendum.txt. Reuse what
+worked: one parts plan, a shared part-edit interface (blender/brann_team.py + build_hero_brann_team.py are the pattern), a QA critic
+looping with each builder, per-part promotion only when better, and reusable checks in tools/scenarios/team/.
+OWNER PLAN: work the 3D models one at a time, LOWEST board score first. This team's item is enemies-art-2 (board 6.42, last built
+Sept 2026): the GRAVE SKELETON (white = basic, purple = elite) and the HOLLOW KNIGHT (silver = Lt., red = Col., gold = Gen.).
+Owner rules: Blender builders on HIGH reasoning, everyone else MEDIUM (fix rounds use xhigh). Hair/fur-like details only need to
+look decent; the rest of the model matters most. Perf tiers: Low = GTX 1650 Ti ≤ 12 ms per stage × phase (est.), High = RTX 4080
+class (1440p ≤ 12 ms on the RTX 5070). Enemies come in hordes (several skeletons and knights on screen in stages 2-5), so their
+triangle budget matters more than a hero's: decide per-tier budgets with that in mind (docs/ART_PIPELINE.md §2: human enemy ≤ 18k;
+the validator allows 30k for non-hero/boss GLBs). Measure the heaviest skeleton/knight scene.
+
+READ (context-lean): docs/notes/enemies-art-2.md (the original builder's notes: SDF bones with part_weights(), the dark void core,
+the knight's plate shells over an anatomy body, tiers as separate GLBs via tiers.<t>.asset + manifest, the embedded skeleton shield,
+weapons weapon_sword_bone.glb / weapon_halberd.glb), the last board verdict progress/items/enemies-art-2.json (largest gap: at the
+stage-1 dusk the silver Lt. knight and the purple skeleton both read as the same pale lavender-white; tiers must name themselves
+at 50 % downscale), DESIGN.md rows for both, src/enemies/types/skeleton.js + knight.js (tiers, visual fields), the builder scripts
+blender/build_enemy_skeleton.py / build_enemy_knight.py / build_weapon_sword_bone.py / build_weapon_halberd.py, and the NEW
+reference sheets (approved by the orchestrator): docs/refs/c2/enemies/grave_skeleton_tiers_turnaround.png,
+hollow_knight_tiers_turnaround.png, enemy_lineup_game_scale.png (the key one), skeleton_closeups.png, hollow_knight_closeups.png
++ skelknight_r1_README.md. Run the skill's qa_model.py on the current GLBs (one Blender slot, through tools/blender-run.mjs) and
+take a stage-1 / stage-2 lineup capture of all five tiers as the BASELINE.
+
+THE TEAM you plan for (the orchestrator launches each one from your briefs):
+  - SKELETON specialist: GPT-6.1 Sol, high (Blender): both skeleton tiers + bone sword + shield.
+  - KNIGHT specialist: GPT-6.1 Sol, high (Blender): knight body/armour/helm, the three tiers + halberd.
+  - TEXTURE & MATERIAL / TIER artist: GPT-6.1 Sol, medium: the value + colour masses that make the five tiers read at the
+    stage camera under each stage's light (the core gap), atlas, padding, rim scale; Blender in the integration phase.
+  - RIG & ANIMATION: Claude Opus 5.5, medium: weights of new parts, the knight's halberd stance/guard and the skeleton's
+    rise-from-ground / crumble reads if cheap; uses src/anim + tools/scenarios/team/.
+  - QA & CRITIC: Muse Spark, medium: qa_model.py + engine checks after each builder loop, notes per part.
+  - LEAD (you): plan now; a later lead session integrates and promotes.
+Machine: 3 Blender slots (tools/blender-run.mjs; captures wait while a Blender GPU job runs). Dev servers: :5190 QA + anim, :5191
+skeleton, :5192 knight, :5193 texture (the orchestrator starts them). TIME: plan the build phase at ~60-75 min per specialist.
+
+YOUR JOB NOW (plan only; no Blender except the baseline QA run):
+  1. MASTER BLUEPRINT docs/notes/blueprints/enemies_skelknight.md (skill template): target read per tier (one sentence each,
+     stage camera), identity keeps, references, previous failures, parts tables per family with OWNER role, per-tier triangle
+     budgets (horde-aware), form targets, the TIER VALUE/COLOUR TABLE (target L* and hue per tier under stage-1 dusk and stage-2
+     mist light, a 50 %-downscale lineup test), sockets (weapons), springs (tabard/loincloth chains), risks + checks, acceptance
+     gates (QA no FAIL, skinCheck 0 over the enemies' clips, perf both tiers on the heaviest horde scene, tiers read at 50 %,
+     clearly better than now).
+  2. THE PARTS INTERFACE: how the two families build in parallel and how tiers share parts (one base mesh + tier dressings is
+     likely best). Decide whether to rebuild from scratch (the old SDF scripts) or part-edit the current GLBs; write it down. A
+     shared module like blender/skelknight_team.py only if it helps; never change other assets' default builds.
+  3. SPECIALIST BRIEFS in docs/notes/c2-briefs/: team_skelknight_common.txt, _skeleton.txt, _knight.txt, _texture.txt, _anim.txt,
+     _qa.txt, _integrate.txt, same structure as the Brann team briefs (role + model, skill, owned files, inputs/outputs, form targets,
+     QA gates, checkpoint lines in docs/notes/enemies-art-2.md under "## Team round (r22)", dev port, time cap, json block).
+  4. Reply with a short summary: the interface in five lines, the files written, decisions needed from the orchestrator.
+Don't edit src/, public/ or existing builder scripts in this phase. Git: hands off. End with ONE fenced json block:
+{"blueprint":"..","briefs":[".."],"interface":"..","baseline":"..","decisions_needed":[".."]}

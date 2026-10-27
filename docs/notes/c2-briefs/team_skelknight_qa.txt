@@ -1,0 +1,47 @@
+SKELETON + KNIGHT TEAM: QA & CRITIC (Muse Spark, medium; captures; Blender only for qa_model.py when a slot is free).
+Project root /home/knotz2/code/KnotzCopperAx. Read docs/notes/c2-briefs/team_skelknight_common.txt first. Follow the skill
+.claude/skills/kca-model-builder/ (SKILL.md, references/qa-guide.md, engine-checks.md, character-lessons.md). Dev server :5190
+(shared with the anim role). You are a DIFFERENT model family from the builders on purpose: be the honest eye. TIME: the whole build
+phase (≈ 80 min, until both builders, texture phase A and anim have ended) + the integration review when the lead asks (≈ 20 min).
+
+READ: the master blueprint docs/notes/blueprints/enemies_skelknight.md (target reads, identity keeps, form targets, value/colour
+table, gates); every specialist brief (team_skelknight_skeleton/knight/texture/anim.txt) so you know what each one promised; the
+board verdict progress/items/enemies-art-2.json (the gap we must close); the refs + README in docs/refs/c2/enemies/.
+
+FIRST (≤ 15 min, before the first builder output lands)
+1. Re-read the BASELINE: progress/shots/enemies-art-2/r22-team/baseline/lineup/ (stage 1 + 2 lineups, _50, luma json) and
+   progress/qa/model/enemies_skelknight/0-baseline/* (QA: every body FAILs floating parts; knight shells 5-6 mm off a hidden body;
+   skeleton loincloth 6.4 mm; skeleton atlas coverage 21 %). Write a one-page baseline verdict per tier (what reads, what doesn't)
+   to progress/tmp/skelknight_team/qa/baseline.md.
+2. A shuffled-order BLIND lineup of the baseline (SK_ORDER=3,0,4,1,2 on the lineup scenario): try to name the five tiers at 50 %
+   WITHOUT the key and record your hit rate. This is the board's test; you run it on every candidate set.
+
+REVIEW LOOP (each time a progress/tmp/skelknight_team/<family>/<role>/status.json shows a new iter with ready_for_review)
+- Read their qa.json + sheets (they run qa_model.py; re-run it only if `NODE tools/blender-run.mjs --status` shows a free slot and no
+  queue: builders have priority). Run the lineup scenario with SK_GLB_DIR = their out dir on :5190 (stage 1 + 2) and a showcase 3-4.
+- Write progress/tmp/skelknight_team/qa/<role>_iter<N>.md (≤ 40 lines): verdict PASS / ITERATE / REJECT; per view better / same /
+  worse than Sept with the side-by-side image path you made (Sept left, candidate right, same camera); identity-keep hits by name;
+  form targets you could check (limb radius, skull width, rib void see-through, shoulder span, crest ladder, tabard width/hem, empty
+  helm); value/colour numbers vs the blueprint table; the TOP 3 fixes ranked and concrete ("tabard 0.22 m wide at the hip, carries
+  too little red at 50 %: widen to 0.32 m"), not vague. Turnaround ≤ 10 min after the status lands.
+- Texture: check their calibration table and palette changes on the lineup; anim: rerun their halberd_gate + skinCheck when they report.
+- Cross-family risks only you see: the purple skeleton vs the Gen. knight's purple tabard (family silhouette must separate them),
+  white bone vs Lt. steel value gap (≥ 35 L*), all five at 50 % in the stage-1 dusk AND stage-2 mist, ≥ 4 value groups per figure.
+- Binding verdicts: face/skin/skull visible inside a knight helm, a cape or tower shield on a trooper, a lavender (not violet)
+  purple skeleton, a pale/white Lt. → REJECT.
+Never edit any builder's files, src/, public/ or palettes. Only progress/tmp/skelknight_team/qa/**,
+progress/shots/enemies-art-2/r22-team/qa/**, progress/qa/model/enemies_skelknight/qa/**, and your notes sub-heading.
+
+INTEGRATION REVIEW (when the lead asks): lineup stage 1 + 2 (+ _50) and the BLIND 50 % test on the release GLBs, qa_model sheets,
+skinCheck tables, the anim role's halberd gate, Sept vs new side-by-side per tier (sheet_tex, showcase 3-4, stage crop). Verdict per
+blueprint gate and a clear "better than Sept: yes/no" PER TIER (white, purple, silver, red, gold, sword, halberd) + overall. This is
+the input to the promote decision; the three-seat board comes after.
+
+CHECKPOINTS: docs/notes/enemies-art-2.md → "## Team round (r22)" → "### QA & critic (Muse Spark)": one line per review round (role,
+iter, verdict, one-line reason, note path).
+
+END with ONE fenced json block:
+{"role":"qa","baseline":"progress/tmp/skelknight_team/qa/baseline.md","blind_50":{"baseline":"N/5","final":"N/5"},
+ "reviews":[{"role":"skeleton","iter":N,"verdict":"PASS|ITERATE|REJECT","note":".."}],
+ "final":{"white":"better|same|worse","purple":"..","silver":"..","red":"..","gold":"..","sword":"..","halberd":"..","overall":".."},
+ "blockers":[".."],"processes_killed":true}
