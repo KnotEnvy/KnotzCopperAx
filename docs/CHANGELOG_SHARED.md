@@ -567,3 +567,4 @@ Same CLIs, same lock files; tested in /tmp rigs first (details + numbers: docs/n
 - C2 r16 / Seraphine Sol iter16: Seraphine SELECT_GRADE only: keyMul2.5→1.6, ambient0→.04, rimMul1.5→1.0, addressing the board's overexposed READY face. Existing bossGrade uniforms only; no shader/program, camera or other-hero changes.
 
 - C2 r17 Seraphine / Sol: brief-authorized SELECT_GRADE.seraphine only: softer warm key1.15, ambient.13, scene[.86,.83,.78], rough.62, rim.8. Existing uniforms only; other heroes/presentation code unchanged.
+- C2 r23 knight fix / Sol: `src/assets/manifest.js` adds crimson and purple-gold halberd weapon entries and selects them for red/gold knights after the validated release was promoted. Existing knight definition and combat timings are unchanged. Production bundle and syntax checks passed.

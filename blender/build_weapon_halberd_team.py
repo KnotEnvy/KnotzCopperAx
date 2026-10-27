@@ -150,6 +150,17 @@ def p_halberd_steel(c, pal):
     return shaders.out(c.n, rgb, np.clip(rough, 0.25, 0.9), metal)
 
 
+def p_pennant(c,pal):
+    rgb=np.tile(pal["cloth"],(c.n,1))*(.94+.08*c.noise(45,2,233))[:,None]
+    if pal["rank"]=="gold":
+        # Purple field with a gold fly/hem and an embroidered chevron. Same original geometry and grips.
+        P=c.P
+        border=(P[:,0]<-.171)|(P[:,2]<AXE_Z-.378)
+        chevron=np.abs(P[:,2]-(AXE_Z-.30)-.45*np.abs(P[:,0]+.10))<.006
+        rgb=np.where((border|chevron)[:,None],pal["cloth_trim"],rgb)
+    return shaders.out(c.n,rgb,.78,0.)
+
+
 def main():
     global OUT_MODELS, OUT_TEX
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -157,17 +168,26 @@ def main():
     modes = ap.add_mutually_exclusive_group()
     modes.add_argument("--fast", action="store_true")
     modes.add_argument("--release", action="store_true")
+    ap.add_argument("--tiers", default="silver,red,gold")
     ap.add_argument("--out", default=TEAM.out_dir("knight", "knight", "out", "iter1"))
     a = ap.parse_args(argv)
     OUT_MODELS = TEAM.guard_out(os.path.abspath(a.out))
     OUT_TEX = TEAM.guard_out(os.path.join(OUT_MODELS, "textures"))
     os.makedirs(OUT_MODELS, exist_ok=True)
     os.makedirs(OUT_TEX, exist_ok=True)
-    meshutil.clear_scene()
-    S = halberd_sculpt()
-    rep = bake_weapon(S, "weapon_halberd", V(-0.24, -0.04, BUTT - 0.05), V(0.36, 0.04, TOP + 0.02), CONFIG["tris"], TEAM.tier_pal("knight", "silver", defaults=PAL),
-                  {"grip_main": V(0, 0, 0), "grip_offhand": V(0, 0, -0.34), "head_tip": V(0.2, 0, AXE_Z),
-                   "blade_tip": V(0, 0, TOP)}, fast=a.fast, painters={"steel": p_halberd_steel}, h_hi=0.0009 if a.fast else 0.0006, density=1.0)
+    reports={}
+    for tier in a.tiers.split(","):
+        meshutil.clear_scene()
+        S = halberd_sculpt()
+        pal=TEAM.tier_pal("knight",tier,defaults=PAL)
+        pal["rank"]=tier
+        name="weapon_halberd" if tier=="silver" else "weapon_halberd_"+tier
+        reports[tier]=bake_weapon(S,name,V(-0.24,-0.04,BUTT-.05),V(.36,.04,TOP+.02),CONFIG["tris"],pal,
+                {"grip_main":V(0,0,0),"grip_offhand":V(0,0,-.34),"head_tip":V(.2,0,AXE_Z),
+                 "blade_tip":V(0,0,TOP)},fast=a.fast,painters={"steel":p_halberd_steel,"cloth":p_pennant},
+                 h_hi=.0009 if a.fast else .0006,density=1.0)
+    pipeline.write_json(TEAM.guard_out(os.path.join(OUT_MODELS,"halberd_report.json")),reports)
+
 
 
 if __name__ == "__main__":

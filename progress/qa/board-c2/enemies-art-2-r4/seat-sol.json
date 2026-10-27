@@ -1,0 +1,59 @@
+{
+  "seat": "sol",
+  "item": "enemies-art-2",
+  "round": 4,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6.5,
+    "lighting_render": 7,
+    "readability": 8.5,
+    "juice_feel": 6.5,
+    "fidelity_to_brief": 7.5,
+    "innovation": 6
+  },
+  "avg": 7,
+  "blind_tiles": {
+    "A": {
+      "score": 8,
+      "note": "Cohesive pixel-art palette, decisive silhouettes and immediately legible archetypes; deliberately limited surface detail (blind/blind.png, tile A)."
+    },
+    "B": {
+      "score": 6.5,
+      "note": "Combatants separate from the ruined village, but simplified armour/bones and sparse character detail lag the environment at game distance (blind/blind.png, tile B)."
+    },
+    "C": {
+      "score": 9,
+      "note": "Distinctive silhouettes, layered costume construction and convincing metal response across a cohesive fantasy lineup (blind/blind.png, tile C)."
+    }
+  },
+  "blind_result": "Scores recorded before opening blind/key.json: ours is B (6.5), below Golden Axe A (8) and modern Smite 2 reference C (9). Modern-reference parity fails.",
+  "largest_gap": "The Grave Skeleton's bone finish still reads as smooth moulded plastic, most clearly on the purple skull and uniformly rounded ribs in images/showcase_skeleton_purple_front_34_side.png and images/crops_4x_skull_ribcage_helm_pauldron_halberd_head.png. Give those bone surfaces visible porous/chipped detail, varied roughness and localized cavity staining while preserving the purple tier. Fixed means the skull and ribcage read as aged, cursed bone rather than purple plastic in both the close-up and the stage-camera lineup.",
+  "secondary_notes": [
+    "Blind lineup naming, left to right in both stage crops at 50%: silver Lt., gold Gen., white basic skeleton, red Col., purple elite skeleton. Families and ranks separate immediately (images/lineup_combo_stage1_stage2_50pct.png).",
+    "Credit for visible craft improvements: overlapping knight plates and metallic gold shoulders, plus a fullered skeleton sword and bossed/rimmed shield. These support the higher score, although the knight helm retains broad, boxy side panels (images/showcase_knight_gold_front_34_side.png; images/showcase_skeleton_purple_front_34_side.png).",
+    "Halberd-head finish remains unverified from the low-resolution crop; the pack also supplies no stage-3/4 colour evidence (images/crops_4x_skull_ribcage_helm_pauldron_halberd_head.png; pack.json)."
+  ],
+  "evidence": [
+    "progress/qa/board-c2/enemies-art-2-r4/blind/blind.png",
+    "progress/qa/board-c2/enemies-art-2-r4/blind/key.json",
+    "progress/qa/board-c2/enemies-art-2-r4/images/lineup_combo_stage1_stage2.png",
+    "progress/qa/board-c2/enemies-art-2-r4/images/lineup_combo_stage1_stage2_50pct.png",
+    "progress/qa/board-c2/enemies-art-2-r4/images/stage2_fight_still_1600x900.png",
+    "progress/qa/board-c2/enemies-art-2-r4/images/stage2_fight_sheet_12of60.png",
+    "progress/qa/board-c2/enemies-art-2-r4/images/showcase_skeleton_purple_front_34_side.png",
+    "progress/qa/board-c2/enemies-art-2-r4/images/showcase_knight_gold_front_34_side.png",
+    "progress/qa/board-c2/enemies-art-2-r4/images/crops_4x_skull_ribcage_helm_pauldron_halberd_head.png",
+    "progress/qa/board-c2/enemies-art-2-r4/clips/stage2_fight_60f.mp4",
+    "progress/qa/board-c2/enemies-art-2-r4/clips/showcase_skeleton_purple_light_1_60f.mp4",
+    "progress/qa/board-c2/enemies-art-2-r4/clips/showcase_knight_gold_heavy_60f.mp4",
+    "progress/qa/board-c2/enemies-art-2-r4/clips/showcase_knight_gold_blocked_60f.mp4",
+    "progress/qa/board-c2/enemies-art-2-r4/seat-sol/stage2_fight_60f/flagged-neighbours.png",
+    "progress/qa/board-c2/enemies-art-2-r4/seat-sol/showcase_knight_gold_blocked_60f/flagged-neighbours.png",
+    "progress/qa/board-c2/enemies-art-2-r4/reports/lineup.json",
+    "progress/qa/board-c2/enemies-art-2-r4/reports/show_knight_gold.json",
+    "progress/qa/board-c2/enemies-art-2-r4/reports/show_knight_gold_full.json",
+    "progress/qa/board-c2/enemies-art-2-r4/reports/show_knight_gold_guard.json",
+    "progress/qa/board-c2/enemies-art-2-r4/reports/show_skeleton_purple.json",
+    "progress/qa/board-c2/enemies-art-2-r4/reports/stage2_fight.json"
+  ]
+}

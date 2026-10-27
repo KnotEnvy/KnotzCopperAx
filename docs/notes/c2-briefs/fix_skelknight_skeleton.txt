@@ -1,0 +1,44 @@
+SKELETON + KNIGHT FIX ROUND (r23): SKELETON FIXER (GPT-6.1 Sol, xhigh; Blender). Item: enemies-art-2, iter 4. Project root
+/home/knotz2/code/KnotzCopperAx. TIME CAP ~75 min, ONE release of the skeleton family + bone sword (+ shield, embedded).
+Read docs/notes/c2-briefs/team_skelknight_common.txt (rules; your dev server is :5192, not the table's), the skill
+.claude/skills/kca-model-builder/, docs/notes/blueprints/enemies_skelknight.md, the team notes in docs/notes/enemies-art-2.md
+"## Team round (r22)" (skeleton specialist + lead integration: repair_smear(), the skeleton release), and the r22 board verdicts
+progress/qa/board-c2/enemies-art-2-r3/seat-*.json (+ seat-opus/ captures).
+STATE: shipped public/assets/models/enemy_skeleton_{white,purple}.glb (+ alias enemy_skeleton.glb = white) and weapon_sword_bone.glb, from
+blender/build_enemy_skeleton_team.py + build_weapon_sword_bone_team.py (release set progress/tmp/skelknight_team/release/; September
+backups in progress/tmp/skelknight_team/lead/promoted_backup/). Board 6.5; the white vs purple tiers now read apart (keep that!).
+THE GAPS (board):
+  - Opus: "the skeleton's limbs are smooth single tubes (no radius/ulna or tibia/fibula pair, no elbow/knee condyles), the feet
+    are flat paddles, and the bone is flat chalk-white with almost no AO or grime; at the game camera the white grunt reads as a
+    white figure in tights more than as bones." Sol: "tubular skeletal anatomy, uniform long-bone forms".
+  - Muse/Opus: "the bone sword is a plain unmodulated off-white slab / flat pocked plank; the shield a flat brown disc."
+  - Opus: "tan/brown halos trace the purple skull, eye-socket and rib edges; stray purple splotches on the brown breastplate behind
+    the ribs; the teeth are a smeared low-res strip" (crops_4x).
+  - Opus: "the purple elite drifts to mauve (hue ~351) in stage-3 daylight".
+FIXES, in order:
+  1. ANATOMY: paired forearm (radius + ulna) and shin (tibia + fibula) bones with a visible gap, elbow and knee condyles (knobby
+     joint ends), a pelvis with iliac wings, readable hands (finger bones) on the grip, and real FEET (tarsals + toe bones, not
+     paddles), staying chunky/stylised (the refs docs/refs/c2/enemies/grave_skeleton_tiers_turnaround.png + skeleton_closeups.png).
+     Stay inside the caps (12k white / 14.5k purple; you're at 11.25k / 13.7k): spend on joints/feet/hands, simplify elsewhere.
+     Keep part_weights() skinning clean (skinCheck 0) and the dark ribcage void.
+  2. BONE MATERIAL: AO in the joints and crevices, grime/age variation, a slightly warmer ivory with value breakup so it reads as
+     bone at the game camera, not chalk; the purple elite as stained deep-violet bone with darker crevices.
+  3. TEXTURE BLEED: fix the tan halos around the purple skull/eye sockets/ribs and the purple splotches on the breastplate (UV
+     padding/dilation per material region, or separate the charts); a crisp teeth strip (enough texels).
+  4. WEAPONS: the bone sword gets a fuller, a bevelled edge, a wrapped grip and a pommel; the shield gets a raised boss, a rim
+     band, planks/rivets and edge wear (embedded shield on forearm_L: keep its weighting).
+  5. STAGE-3 MAUVE: the purple elite drifts to mauve under stage-3 daylight; adjust ONLY the skeleton entries in
+     blender/skelknight_palettes.py (one write; the knight fixer edits knight entries at the same time) so it stays violet
+     (hue 285-325) on stages 1-4.
+KEEP: white vs purple separation and the 5-tier read (the shuffled 50 % lineup must still name all 5 on stages 1-2; check 3-4), no
+floating parts, skinCheck 0 over the skeleton clips (incl. rise / crumble if present), validate PASS, qa_model no FAIL, caps, perf at
+both tiers. Use the team helpers (skelknight_team.py: caps, check_glb, patch_extras, promote per tier with SHA records). Don't touch
+the knight files.
+WORKFLOW: scratch builds under progress/tmp/skelknight_team/skeleton/fix/ → ONE release → validate + qa_model + skinCheck + lineup
+(tools/scenarios/team/enemy_lineup.mjs, stages 1-4) + showcase front/45/90 per tier + 4x skull/ribcage/feet/sword/shield crops +
+perf A/B → promote per tier only if clearly better than r22 (keep a backup). Dev server KCA_PORT=5192.
+EVIDENCE: progress/shots/enemies-art-2/r23-fix/skeleton/. Notes: "## Fix round (r23)" → "### Skeleton (Sol)" in
+docs/notes/enemies-art-2.md (append; the knight fixer writes its own sub-heading). Do not commit. Kill every process you start.
+End with ONE fenced json block:
+{"role":"skeleton-fix","promoted":{"white":..,"purple":..,"sword":..},"sha256":{..},"tris":{..},"fixes":{"anatomy":"..","material":"..","bleed":"..","weapons":"..","stage3":".."},
+ "validate":"..","qa":"..","skincheck_max":n,"lineup_50":"..","perf":{"low":..,"high":..},"evidence":"..","open_issues":[..]}

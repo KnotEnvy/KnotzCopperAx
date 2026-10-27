@@ -87,6 +87,27 @@ affordable; skinning cost scales with vertex count, so the caps stay near ART_PI
 | pauldrons L/R spiked [skeleton, purple] | upperarm/clavicle rigid | ON shoulder, 0 gap | SDF flattened dome + 2-3 spikes (no chrome ball: rust crust) | 2×500 | iron |
 | colour masses [texture] | — | — | skelknight_palettes.py SKELETON_* | — | see value table |
 
+## Skeleton repair design (r23, Sol)
+Target: ivory and deep-violet skeletons with separated long-bone pairs, lobed joint ends and five-toed feet at the stage camera.
+The r23 skeleton brief supersedes the r22 uniform shaft-radius target: keep large epiphyses, narrow the shafts and open the gaps.
+
+| changed part | parent / attachment | construction / budget |
+|---|---|---|
+| forearms / shins | existing forearm / shin tags, joined at joint ends | bowed separated radius-ulna and tibia-fibula; 25–28 mm authored midshaft gaps |
+| humeri / femora / joints | upperarm / thigh tags, condyles overlap shafts | tapered chains with paired condyle lobes, budget within shared body 8,500 incl. skull 2,600 |
+| ilia | hips, crest penetrates ilium wing | proud butterfly crests, within body |
+| feet | foot / toe tags, metatarsals touch tarsal cluster | heel + talus + navicular, five arched rays and knuckled phalanges, within body |
+| hands | hand / forearm only, existing grip positions | skeletal metacarpals and 3 phalanges per finger + thumb, 650 each |
+| rag / shield | kilt chains / forearm_L rigid | rag 550; shield 1,450: exposed boss, thicker rim and raised rivets over recessed plank grooves |
+| elite gear | unchanged bone parents and attachments | helm 1,000, pauldrons 420 each, plate 550 |
+| bone sword | existing grip_main / blade_tip | thicker diamond bevel, true recessed fuller, spiral leather wrap and lobed pommel, 1,980 |
+
+Bone painter adds broad joint staining and age breakup; deep-violet shadows use chromatic AO. UVs separate material regions,
+retain repair_smear(), give teeth 5× density and skull 2.6×, pack with 5 px gutters, and fill gutters from nearest covered texel
+instead of a global brown mean. Same-camera rim .5/.15/0 tests identify the remaining tan contours as the warm engine rim:
+purple body/glow rim extras become 0, white body retains .5 (glow 0). Stage-3 compensation changes skeleton palette entries only. Gates: white ≤12k, purple ≤14.5k,
+sword ≤2k, same 33-bone rig, no QA FAIL/floating parts, skinCheck 0, stages 1–4 naming and violet hue, model-only perf A/B.
+
 ## Parts — KNIGHT
 | part | bone(s) | attach rule | method | tris Lt/Col/Gen | material / value |
 |---|---|---|---|---|---|
@@ -204,3 +225,21 @@ geometry worth keeping vertex-for-vertex, and each family has ONE builder, so no
    parallel, 2 Blender slots) with the frozen palette → patch_extras → check_glb → validate → qa_model → engine → perf →
    promote per tier.
 Donor snapshot (Sept, read-only, for A/B and rig checks): progress/tmp/skelknight_team/lead/donor/ (+ donor.sha256).
+
+
+## Fix round r23 — knight forged plate (Sol)
+Target: the existing five rank masses, with domed articulated shoulder caps, overlapping bevelled plate on the limbs,
+a ridged cuirass and flared fauld; the empty great helm has a brow and shaped cheek plates. References remain
+`hollow_knight_tiers_turnaround.png` and `hollow_knight_closeups.png`; no face/cape/shield or rig changes.
+
+| changed part | parent / attachment | construction | triangle allocation |
+|---|---|---|---|
+| cuirass, fauld, cuisses, greaves, couters, poleyns | existing tagged body / ≥5 mm union into mail | shaped SDF plates, stepped overlapping sections, 6–8 mm edge rolls, projected rivets | body 9000 |
+| shoulder cap + two lames per side | rigid upperarm / cap penetrates shoulder, successive lames overlap | oriented domed cap and tapered articulated plates; forged bright rolled edges | 1050 silver / 1150 red / 1350 gold each |
+| great helm | head / shell and void backing connected, gorget contact | faceted bell, brow ridge, cheek plates and black eye opening; engraved rim rivets | 2300 / 2400 / 2600 |
+| hands / tabard | original forearm+hand and kilt chains | existing geometry and weighting; tabard brighter pale blue for stage 4 | 2×520 / 1400 |
+| halberd pennants | existing unchanged weapon nodes | one geometry with separate pale blue, crimson, purple-gold baked variants | ≤3000 each |
+
+Caps remain 16000/16500/17500; two final atlas materials including glow, 1024 maps, existing UV distortion repair.
+Reject floating parts, skin stretch, tubular shoulder cut ends, yellow diffuse gold, merged ranks, or a clipped weapon head.
+Evidence: same-camera r22/model-only baseline, stages 1–4 with shuffled 50% row, showcase 0/45/90 and 4× helm/shoulder/halberd crops.

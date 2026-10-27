@@ -1,0 +1,43 @@
+SKELETON + KNIGHT FIX ROUND (r23): KNIGHT FIXER (GPT-6.1 Sol, xhigh; Blender). Item: enemies-art-2, iter 4. Project root
+/home/knotz2/code/KnotzCopperAx. TIME CAP ~75 min, ONE release of the knight family + halberd.
+Read docs/notes/c2-briefs/team_skelknight_common.txt (rules; your dev server is :5191, not the table's), the skill
+.claude/skills/kca-model-builder/, docs/notes/blueprints/enemies_skelknight.md, the team notes in docs/notes/enemies-art-2.md
+"## Team round (r22)" (knight specialist + lead integration: repair_smear, releases), and the r22 board verdicts
+progress/qa/board-c2/enemies-art-2-r3/seat-*.json (+ seat-opus/ and seat-sol/ captures).
+STATE: shipped knights public/assets/models/enemy_knight_{silver,red,gold}.glb (+ alias enemy_knight.glb = silver) and
+weapon_halberd.glb, from blender/build_enemy_knight_team.py + build_weapon_halberd_team.py (release set progress/tmp/skelknight_team/release/;
+September backups in progress/tmp/skelknight_team/lead/promoted_backup/). Board 6.5; all five tiers now read apart (keep that!).
+THE GAP (all three seats, largest): "Hollow Knight plate is plain toy geometry: a smooth grey lozenge cuirass, thighs/greaves/forearms
+as dark-grey cylinders with vertical ribbing that read as corrugated drainpipes, a smooth bucket helm, and the Gen.'s 'gilded'
+pauldrons like crumpled yellow card / thick yellow tubes with blunt open ends."
+FIXES, in order:
+  1. FORGED, LAYERED PLATE: overlapping LAMES on the pauldrons (2-3 per pauldron), cuisses and greaves; a SHAPED cuirass with a medial
+     ridge and a flared fauld (skirt lames over the hips); fanned couters (elbows) and poleyns (knees); BEVELLED edges with a
+     bright edge trim that catches the stage key light (rolled edges); rivets / an engraved band at the cuirass edge and helm rim;
+     replace the vertical drainpipe ribbing. The helm: a shaped great-helm (brow ridge, cheek plates, a visor slit with the
+     existing eye-glint void) instead of a smooth bucket. Look at docs/refs/c2/enemies/hollow_knight_tiers_turnaround.png and
+     hollow_knight_closeups.png for the plate language. Use the triangle cap (16k / 16.5k / 17.5k; you're at ~15.1k) on edges
+     and lames, not flat areas.
+  2. METALLIC GOLD for the Gen.: true metal (metallic ≈ 1, warm albedo, roughness variation) so it shows a warm specular highlight
+     with dark-to-bright falloff, not a yellow paper albedo; same treatment for the gilded trims on the other tiers if any.
+  3. TIER PENNANTS: every halberd pennant is the same pale blue. Give each tier its own pennant colour (Lt. pale blue / Col.
+     crimson / Gen. purple-gold): either per-tier halberd variants or a pennant colour driven by the knight tier (the manifest
+     supports a weapon per asset: tiers.<t>.asset + manifest weapon entry; check src/enemies/types/knight.js + the manifest).
+  4. LIGHTING READS (palette): the Lt.'s pale-blue tabard nearly vanishes under the stage-4 blue night light (Opus's
+     seat-opus/lineup34). Raise the tabard's value/saturation so it still reads in stage 4 without breaking stages 1-2. The
+     palette lives in blender/skelknight_palettes.py: change only the knight entries and note it (the skeleton fixer edits the
+     skeleton entries at the same time; keep your edits to your keys, and make them in one write).
+  5. FRAMING: the halberd head was never in frame in the showcase. Make sure your evidence includes a halberd-head close crop.
+KEEP: tier colour separation (the shuffled 50 % lineup must still name all 5 on stages 1-2, and check 3-4 too), hollow helms, no
+floating plates, skinCheck 0 (all knight clips incl. guard/heavy), the halberd gate, validate PASS, qa_model no FAIL, caps, perf at both
+tiers (Low ≤ 12 ms est. 1650 Ti; High 1440p ≤ 12 ms RTX 5070; now 9.48 / 1.37). Use the team helpers (skelknight_team.py: caps,
+check_glb, patch_extras, promote per tier with SHA records). Don't touch the skeleton files.
+WORKFLOW: scratch builds under progress/tmp/skelknight_team/knight/fix/ → ONE release → validate + qa_model + skinCheck + lineup
+(tools/scenarios/team/enemy_lineup.mjs, stages 1-4) + showcase front/45/90 per tier + 4x pauldron/helm/halberd crops + perf A/B →
+promote per tier only if clearly better than r22 (keep a backup). Dev server KCA_PORT=5191.
+EVIDENCE: progress/shots/enemies-art-2/r23-fix/knight/ (before/after per tier, crops, lineup, perf). Notes: "## Fix round (r23)" →
+"### Knight (Sol)" in docs/notes/enemies-art-2.md. progress: --item enemies-art-2 --status building --iter 4 at start (only if the
+skeleton fixer hasn't), --status critic at the end is the orchestrator's job. Do not commit. Kill every process you start.
+End with ONE fenced json block:
+{"role":"knight-fix","promoted":{"silver":..,"red":..,"gold":..,"halberd":..},"sha256":{..},"tris":{..},"fixes":{"plate":"..","helm":"..","gold":"..","pennants":"..","lt_stage4":".."},
+ "validate":"..","qa":"..","skincheck_max":n,"lineup_50":"..","perf":{"low":..,"high":..},"evidence":"..","open_issues":[..]}

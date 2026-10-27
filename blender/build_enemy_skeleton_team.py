@@ -1,4 +1,4 @@
-"""C2 r22 Skeleton team fork: chunky ivory/violet Grave Skeletons, unchanged Sept rig.
+"""C2 r23 Skeleton repair: paired bones, lobed joints, skeletal hands/feet, unchanged Sept rig.
 
 Run only through tools/blender-run.mjs. Modes: --preview full|head, --fast,
 --release (Sept full sculpt resolution and bake samples; decision D2 keeps atlas at 1024).
@@ -40,7 +40,8 @@ DEV = os.path.join(ROOT, "progress", "shots", "enemies-art-2", "r22-team", "skel
 ASSET = "enemy_skeleton"
 
 # Proportions (Blender, metres); height matches src/enemies/types/skeleton.js (1.8). Big skull (1/6.7 of height).
-CONFIG = dict(seed=22, limb_scale=1.45, skull_width_scale=1.15, rib_radius=0.018, atlas=1024)
+CONFIG = dict(seed=23, limb_scale=1.45, skull_width_scale=1.15, rib_radius=0.017, atlas=1024,
+              uv_margin=5, shaft_radius=0.025, forearm_gap=0.028, shin_gap=0.025, purple_rim=0.0)
 SKEL = dict(
     height=1.8, head_h=0.27,
     shoulder_x=0.205, shoulder_z=1.42, clav_in_x=0.024,
@@ -72,13 +73,17 @@ TIERS = {
 def forearm_bones(S, L, side, mat="bone"):
     """Radius + ulna: two bowed bones with a real gap, joined at the elbow / wrist knobs."""
     el, wr, b, Lf = BM.forearm_frame(L, side)
-    t = L["hand_t_" + side]
-    t = norm(t - b * float(np.dot(t, b)))
-    for sg, r0, r1 in ((1, 0.021 * CONFIG["limb_scale"], 0.019 * CONFIG["limb_scale"]),
-                       (-1, 0.019 * CONFIG["limb_scale"], 0.016 * CONFIG["limb_scale"])):
-        pts = [el + t * sg * 0.01, el + b * Lf * 0.5 + t * sg * 0.038, wr + t * sg * 0.018]
-        S.add(Chain(pts, [r0, (r0 + r1) / 2, r1]), 0.006, mat=mat)
-    S.add(Ellipsoid(wr - b * 0.008, V(0.037, 0.037, 0.034)), 0.008, mat=mat)
+    # Project the separation into the frontal plane: the old pair overlapped in the game camera.
+    sx = 1 if side == "L" else -1
+    t = norm(V(sx, -0.18, 0) - b * float(np.dot(V(sx, -0.18, 0), b)))
+    for sg, r0, rm, r1 in ((1, 0.024, 0.0165, 0.021), (-1, 0.022, 0.014, 0.018)):
+        pts = [el + b * 0.014 + t * sg * 0.014,
+               el + b * Lf * 0.34 + t * sg * 0.032,
+               el + b * Lf * 0.63 + t * sg * 0.034,
+               wr + t * sg * 0.015]
+        S.add(Chain(pts, [r0, rm, rm * 0.94, r1]), 0.0025, mat=mat)
+        S.add(Sphere(pts[0], r0 * 1.16), 0.0025, mat=mat)
+    S.add(Ellipsoid(wr - b * 0.008, V(0.031, 0.029, 0.027)), 0.004, mat=mat)
 
 
 class Tagger:
@@ -164,14 +169,14 @@ def skull(S, L):
           mat="bone")
     S.add(Ellipsoid(H(0, -0.098, -0.165), H.r(0.034, 0.02, 0.018)), 0.012, mat="bone")
     # teeth rows (upper bigger, a gap-toothed grin): rounded boxes along the dental arcs
-    for row, z, hh, n in ((0, -0.108, 0.013, 8), (1, -0.134, 0.011, 8)):
+    for row, z, hh, n in ((0, -0.108, 0.0095, 8), (1, -0.134, 0.0085, 8)):
         for i in range(n):
             if row == 0 and i == 5:
                 continue                                   # missing tooth (character)
             a = (i + 0.5) / n * 1.9 - 0.95
             c = H(math.sin(a) * 0.048, -0.066 - math.cos(a) * 0.04, z)
             yaw = math.degrees(a)
-            S.add(RoundBox(c, H.r(0.0068, 0.0055, hh), rot(0, 0, yaw), r=0.004 * s), 0.002, mat="teeth")
+            S.add(RoundBox(c, H.r(0.0053, 0.0060, hh), rot(0, 0, yaw), r=0.0025 * s), 0.0008, mat="teeth")
     # eye sockets: deep, angled (scowl) -- cut with the void material
     eyes = []
     for sx in (1, -1):
@@ -260,6 +265,8 @@ def pelvis(S, L):
         # ilium wings (butterfly), angled out-forward
         S.add(Ellipsoid(V(sx * 0.098, 0.012, 1.0), V(0.07, 0.02, 0.06), rot(0, 0, sx * 38) @ rot(0, sx * -12, 0)),
               0.012, mat="bone")
+        S.add(Chain([V(sx * 0.052, 0.020, 1.022), V(sx * 0.116, 0.003, 1.060),
+                     V(sx * 0.160, -0.025, 1.022)], [0.018, 0.021, 0.018]), 0.003, mat="bone")
         S.add(Sphere(L["hip_" + sx_side(sx)] + V(sx * 0.006, 0, 0.004), 0.036), 0.012, mat="bone")   # acetabulum
         S.add(Chain([V(sx * 0.1, 0.0, 0.95), V(sx * 0.07, -0.04, 0.9), V(sx * 0.02, -0.052, 0.885)], 0.017), 0.01,
               mat="bone")                                                                          # pubic arch
@@ -272,8 +279,11 @@ def arm(S, L, side, T):
     sh, el = L["shoulder_" + side], L["elbow_" + side]
     S.add(Sphere(sh, 0.059), 0.01, mat="bone")
     a = norm(el - sh)
-    S.add(RoundCone(sh + a * 0.03, el - a * 0.03, 0.033 * CONFIG["limb_scale"], 0.027 * CONFIG["limb_scale"]), 0.012, mat="bone")
-    S.add(Ellipsoid(el - a * 0.012, V(0.055, 0.046, 0.046), basis(a)[:, [1, 2, 0]]), 0.01, mat="bone")   # epicondyles
+    S.add(Chain([sh + a * 0.035, sh + a * 0.12, el - a * 0.055, el - a * 0.015],
+                [0.040, 0.027, 0.024, 0.036]), 0.005, mat="bone")
+    cross = norm(V(sx, 0, 0) - a * float(np.dot(V(sx, 0, 0), a)))
+    for sg in (-1, 1):
+        S.add(Sphere(el - a * 0.009 + cross * sg * 0.025, 0.027), 0.003, mat="bone")
     T("upperarm_" + side)
     S.add(Sphere(el + a * 0.004 + V(0, 0.02, 0), 0.024), 0.008, mat="bone")                            # olecranon
     forearm_bones(S, L, side)
@@ -286,32 +296,39 @@ def leg(S, L, side, T):
     tro = hp + V(sx * 0.04, 0.004, -0.03)
     S.add(Sphere(tro, 0.036), 0.012, mat="bone")                                                         # trochanter
     S.add(Capsule(hp, tro, 0.029), 0.01, mat="bone")                                                    # femoral neck
-    S.add(RoundCone(tro + V(-sx * 0.01, 0, -0.03), kn + V(0, 0, 0.04), 0.039 * CONFIG["limb_scale"], 0.032 * CONFIG["limb_scale"]), 0.014, mat="bone")  # femur
-    S.add(Ellipsoid(kn + V(0, 0.006, 0.018), V(0.062, 0.050, 0.042)), 0.012, mat="bone")                 # condyles
-    S.add(Ellipsoid(kn + V(0, -0.04, 0.008), V(0.027, 0.013, 0.03)), 0.008, mat="bone")               # patella
+    S.add(Chain([tro + V(-sx * 0.01, 0, -0.03), (tro + kn) * 0.5 + V(-sx * 0.008, 0, 0),
+                 kn + V(0, 0, 0.055), kn + V(0, 0, 0.02)], [0.043, 0.030, 0.028, 0.040]), 0.005, mat="bone")
+    for sg in (-1, 1):
+        S.add(Ellipsoid(kn + V(sg * 0.028, 0.006, 0.018), V(0.032, 0.039, 0.034)), 0.003, mat="bone")
+    S.add(Ellipsoid(kn + V(0, -0.037, 0.004), V(0.028, 0.018, 0.031)), 0.003, mat="bone")
     T("thigh_" + side)
-    S.add(Ellipsoid(kn + V(0, 0.0, -0.022), V(0.058, 0.047, 0.034)), 0.01, mat="bone")                   # tibial head
-    S.add(RoundCone(kn + V(0, -0.006, -0.03), an + V(0, -0.004, 0.035), 0.032 * CONFIG["limb_scale"], 0.024 * CONFIG["limb_scale"]), 0.01, mat="bone")  # tibia
-    fib = [kn + V(sx * 0.034, 0.016, -0.03), (kn + an) / 2 + V(sx * 0.067, 0.030, 0), an + V(sx * 0.034, 0.014, 0.03)]
-    S.add(Chain(fib, [0.02175, 0.0203, 0.0203]), 0.006, mat="bone")                                         # fibula
+    S.add(Ellipsoid(kn + V(0, 0.0, -0.024), V(0.050, 0.039, 0.024)), 0.004, mat="bone")
+    S.add(Chain([kn + V(-sx * 0.008, -0.006, -0.03), (kn + an) / 2 + V(-sx * 0.011, -0.006, 0),
+                 an + V(-sx * 0.005, -0.004, 0.033)], [0.031, 0.024, 0.027]), 0.003, mat="bone")
+    fib = [kn + V(sx * 0.034, 0.014, -0.03), (kn + an) / 2 + V(sx * 0.057, 0.018, 0),
+           an + V(sx * 0.030, 0.012, 0.025)]
+    S.add(Chain(fib, [0.018, 0.0135, 0.018]), 0.002, mat="bone")
     for dx in (0.028, -0.024):
-        S.add(Sphere(an + V(sx * dx, 0.004, 0.008), 0.018), 0.008, mat="bone")                          # malleoli
+        S.add(Sphere(an + V(sx * dx, 0.004, 0.008), 0.020), 0.003, mat="bone")
     T("shin_" + side)
-    # bony foot
+    # Distinct heel, talus, navicular and five arched metatarsals; gaps persist to the toe tips.
     ball, toe = L["ball_" + side], L["toe_" + side]
-    S.add(Ellipsoid(an + V(0, 0.03, -0.045), V(0.026, 0.038, 0.03)), 0.012, mat="bone")                 # heel
-    S.add(RoundCone(an + V(0, 0.0, -0.02), ball + V(0, 0.02, 0.012), 0.028, 0.022, squash=(1.0, 1.6),
-                    ref=(0, 0, 1)), 0.012, mat="bone")                                                  # tarsals
+    S.add(Ellipsoid(an + V(0, 0.030, -0.044), V(0.032, 0.043, 0.035)), 0.004, mat="bone")
+    S.add(Ellipsoid(an + V(0, -0.016, -0.016), V(0.037, 0.036, 0.028)), 0.003, mat="bone")
+    mid = (an + ball) / 2 + V(0, 0.008, 0.002)
+    S.add(Ellipsoid(mid, V(0.038, 0.026, 0.023)), 0.004, mat="bone")
     T("foot_" + side)
-    for i, dx in enumerate((-0.024, -0.004, 0.016, 0.032)):
-        b0 = ball + V(sx * dx, 0.02, 0.006)
-        b1 = ball + V(sx * dx * 1.1, -0.012, -0.006)
-        tp = b1 + V(sx * dx * 0.15, -0.045 + 0.006 * i, -0.004)
-        r = 0.012 - 0.0015 * i
-        S.add(Capsule(b0, b1, r * 0.9), 0.004, mat="bone")
+    for i, dx in enumerate((-0.042, -0.017, 0.008, 0.031, 0.051)):
+        r = 0.0125 - 0.00135 * i
+        b0 = mid + V(sx * dx * 0.52, -0.012, -0.002)
+        b1 = ball + V(sx * dx, -0.006 + i * 0.006, 0.006)
+        S.add(Chain([b0, (b0 + b1) / 2 + V(0, 0, 0.004), b1], [r, r * 0.70, r]), 0.0015, mat="bone")
+        S.add(Sphere(b1, r * 1.15), 0.0015, mat="bone")
         T("foot_" + side)
-        S.add(Sphere(b1, r * 1.05), 0.003, mat="bone")
-        S.add(RoundCone(b1, tp, r * 0.95, r * 0.8), 0.004, mat="bone")
+        tp = b1 + V(sx * dx * 0.08, -0.061 + 0.0055 * i, -0.007)
+        joint = b1 * 0.48 + tp * 0.52
+        S.add(Chain([b1, joint, tp], [r * 0.88, r * 0.77, r * 0.68]), 0.0013, mat="bone")
+        S.add(Sphere(joint, r * 0.95), 0.0015, mat="bone")
         T("toe_" + side)
 
 
@@ -336,8 +353,8 @@ def wrist_wrap(S, L, side):
     el, wr, b, length = BM.forearm_frame(L, side)
     for t in (0.70, 0.77, 0.84):
         c = el + b * length * t
-        band = Inter(Shell(Ellipsoid(c, V(0.047, 0.037, 0.018), basis(b)[:, [1, 2, 0]]), 0.009),
-                     Slab(c, b, 0.012))
+        band = Inter(Ellipsoid(c, V(0.044, 0.034, 0.014), basis(b)[:, [1, 2, 0]]),
+                     Slab(c, b, 0.011))
         S.add(band, 0.005, mat="leather")
 
 
@@ -370,14 +387,22 @@ def body_sculpt(L):
 def hand_sculpt(L, side):
     S = Sculpt(materials=MATERIALS, default_mat="bone")
     forearm_bones(S, L, side)
-    anatomy.hand(S, L, side, "grip" if side == "R" else "relaxed", {}, grip_r=GRIP_R)
-    # knuckle knobs (bony read) along the metacarpal heads
+    guide = Sculpt(materials=MATERIALS, default_mat="bone")
+    info = anatomy.hand(guide, L, side, "grip" if side == "R" else "relaxed", {}, grip_r=GRIP_R)
     W = L["wrist_" + side]
     h, t, n = L["hand_h_" + side], L["hand_t_" + side], L["hand_n_" + side]
-    sc = L["P"]["hand"] / 0.2
-    for i in range(4):
-        p = W + h * (0.09 * sc) + t * ((0.026 - 0.017 * i) * sc) - n * 0.008
-        S.add(Sphere(p, 0.0105), 0.004, mat="bone")
+    S.add(Ellipsoid(W + h * 0.014, V(0.026, 0.030, 0.019), np.stack([h, t, n], axis=1)), 0.004, mat="bone")
+    for i, pts in enumerate(info["fingers"].values()):
+        base = W + h * 0.022 + t * ((0.027 - i * 0.018) * 0.50)
+        S.add(Chain([base, pts[0]], [0.011, 0.009]), 0.002, mat="bone")
+        for j in range(3):
+            r = (0.0085 - i * 0.0004) * (1 - j * 0.1)
+            S.add(RoundCone(pts[j], pts[j+1], r, r * 0.82), 0.0014, mat="bone")
+            S.add(Sphere(pts[j], r * 1.20), 0.0014, mat="bone")
+    pts = info["thumb"]
+    S.add(Chain(pts, [0.012, 0.0105, 0.009, 0.007]), 0.002, mat="bone")
+    for pt in pts[1:3]:
+        S.add(Sphere(pt, 0.011), 0.002, mat="bone")
     el, wr, b, Lf = BM.forearm_frame(L, side)
     S.inter(HalfSpace(el + b * Lf * HAND_CUT_T, -b))
     return S
@@ -425,24 +450,24 @@ def shield(L, tier):
     S.add(Bounded(planks, c - 0.3, c + 0.3), 0.0, mat="wood")
     u = norm(np.cross(dors, b))
     for i in range(-2, 3):                                   # plank grooves (soft, wide: no sub-voxel slots)
-        S.sub(Inter(Slab(c + u * (i * 0.084 + 0.042), u, 0.0028), Sphere(c, R - 0.02), Shell(dome_s, 0.0035)), 0.004)
+        S.sub(Inter(Slab(c + u * (i * 0.084 + 0.042), u, 0.004), Sphere(c, R - 0.023), Shell(dome_s, 0.009)), 0.002)
     MT = basis(dors)[:, [1, 2, 0]]
-    S.add(Torus(c + dors * 0.003, R - 0.004, 0.016, MT, squash=0.7), 0.004, mat="iron")                  # rim
+    S.add(Torus(c + dors * 0.010, R - 0.010, 0.019, MT, squash=0.7), 0.004, mat="iron")                  # rim
     for sb in (-0.1, 0.1):                                                                                # bands
-        S.add(Inter(Slab(c + b * sb, b, 0.017), Sphere(c, R - 0.005), Offset(disc, 0.004), k=0.002), 0.003,
+        S.add(Inter(Slab(c + b * sb, b, 0.017), Sphere(c, R - 0.005), Offset(disc, 0.010), k=0.002), 0.003,
               mat="iron")
-    boss = Inter(Sphere(c + dors * 0.0, 0.07), HalfSpace(c + dors * 0.024, -dors), k=0.004)
+    boss = Inter(Sphere(c + dors * 0.028, 0.074), HalfSpace(c + dors * 0.030, -dors), k=0.004)
     S.add(boss, 0.01, mat="iron")
-    S.add(Torus(c + dors * 0.026, 0.066, 0.009, MT), 0.004, mat="iron")
+    S.add(Torus(c + dors * 0.034, 0.073, 0.010, MT), 0.004, mat="iron")
     if tier == "purple":                                     # spiked boss + more studs
         S.add(RoundCone(c + dors * 0.06, c + dors * 0.13, 0.024, 0.003), 0.006, mat="iron")
     for j in range(16):
         a = j / 16 * 2 * math.pi
         d = u * math.cos(a) + b * math.sin(a)
-        S.add(Sphere(c + d * (R - 0.004) + dors * 0.012, 0.0085), 0.002, mat="iron")
+        S.add(Sphere(c + d * (R - 0.010) + dors * 0.024, 0.011), 0.002, mat="iron")
     for sb in (-0.1, 0.1):
         for sgn in (-1, 1):
-            S.add(Sphere(c + b * sb + u * sgn * 0.15 + dors * 0.022, 0.008), 0.002, mat="iron")
+            S.add(Sphere(c + b * sb + u * sgn * 0.15 + dors * 0.032, 0.010), 0.002, mat="iron")
     # battle damage: a bite hacked out of the rim + gouges
     bite = c + (u * math.cos(2.2) + b * math.sin(2.2)) * (R + 0.01)
     S.sub(Ellipsoid(bite, V(0.05, 0.05, 0.05)), 0.008, mat="wood")
@@ -523,7 +548,7 @@ def helm(L, H):
 def breastplate(L):
     """(purple) Broken rusted breastplate over the left ribs, strapped over the right shoulder (rigid chest)."""
     S = Sculpt(materials=GEAR_MATS, default_mat="iron")
-    env = Ellipsoid(V(0, 0.008, 1.245), V(0.165, 0.118, 0.16))
+    env = Ellipsoid(V(0, -0.012, 1.245), V(0.174, 0.148, 0.24))
     reg = Inter(Shell(env, 0.006), HalfSpace(V(0, -0.02, 0), V(0, 1, 0)), HalfSpace(V(-0.035, 0, 0), V(-1, 0, 0)),
                 HalfSpace(V(0, 0, 1.36), V(0, 0, 1)), HalfSpace(V(0, 0, 1.12), V(0, 0, -1)),
                 HalfSpace(V(0.17, 0, 1.12), norm(V(0.6, 0, -0.8))), k=0.006)
@@ -534,6 +559,8 @@ def breastplate(L):
     for z in (1.33, 1.2):
         for x in (0.02, 0.1):
             S.add(Sphere(trace_in(S, V(x, 0.0, z), V(0, -1, 0), r=0.3), 0.006), 0.001, mat="iron")
+    # Buried standoff pin contacts an upper rib and roots the proud plate without purple surface intersections.
+    S.add(Capsule(V(0.05, -0.10, 1.29), V(0.05, -0.155, 1.29), 0.009), 0.003, mat="iron")
     strap = [V(0.0, -0.14, 1.33), V(-0.08, -0.12, 1.4), V(-0.14, -0.04, 1.455), V(-0.14, 0.06, 1.44),
              V(-0.09, 0.13, 1.35)]
     S.add(Chain(strap, 0.009, squash=(0.5, 1.0), ref=(0, 0, 1)), 0.004, mat="leather")
@@ -541,11 +568,11 @@ def breastplate(L):
 
 
 GEAR = {  # name -> (builder(L, H, tier), bone, tris)
-    "shield": (lambda L, H, t: shield(L, t), "forearm_L", 1100),
+    "shield": (lambda L, H, t: shield(L, t), "forearm_L", 1450),
     "pauldron_L": (lambda L, H, t: pauldron(L, "L", t), "upperarm_L", 420),
     "pauldron_R": (lambda L, H, t: pauldron(L, "R", t), "upperarm_R", 420),
-    "helm": (lambda L, H, t: helm(L, H), "head", 1100),
-    "breastplate": (lambda L, H, t: breastplate(L), "chest", 600),
+    "helm": (lambda L, H, t: helm(L, H), "head", 1000),
+    "breastplate": (lambda L, H, t: breastplate(L), "chest", 550),
 }
 
 
@@ -597,7 +624,12 @@ def p_bone(c, pal, key="bone"):
     rgb = shaders.mix(rgb, pal["bone_grime"], blotch)
     soil = (1.0 - shaders.smooth01(c.P[:, 2], 0.1, 0.75)) * (0.35 + 0.35 * shaders.smooth01(n2, 0.1, 0.7))
     rgb = shaders.mix(rgb, pal.get("bone_soil", pal["bone_grime"]), soil)
-    rgb = shaders.mix(rgb, pal["bone_dark"], shaders.smooth01(c.cav, 0.02, 0.4) * 0.92)
+    joints = [c.L[k] for k in c.L if k.startswith(("elbow_", "knee_", "ankle_", "wrist_"))]
+    if joints:
+        d = np.min([np.linalg.norm(c.P - j, axis=1) for j in joints], axis=0)
+        joint = (1 - shaders.smooth01(d, 0.018, 0.066)) * (0.40 + 0.15 * n2)
+        rgb = shaders.mix(rgb, pal["bone_dark"], joint)
+    rgb = shaders.mix(rgb, pal["bone_dark"], shaders.smooth01(c.cav, 0.02, 0.4) * 0.88)
     rgb = shaders.mix(rgb, np.minimum(pal[key] * 1.25, 1), 0.4 * c.ridge)
     crack = shaders.smooth01(np.abs(c.noise(22.0, 2, 103)), 0.0, 0.035)
     rgb = shaders.mix(rgb, pal["bone_dark"], (1 - crack) * 0.35 * shaders.smooth01(n2, 0.2, 0.6))
@@ -655,7 +687,7 @@ def tier_pal(tier):
 
 
 def bone_charts(ob, arm, density=1.0):
-    """Anatomical charts without the Sept sampled-overlap refolding that creates tiny UV shards.
+    """Separate bone/material charts; dense teeth and skull UVs, followed by the r22 distortion repair.
 
     Final qa_model raster checks and textured sheets are the acceptance check for these charts.
     """
@@ -667,17 +699,24 @@ def bone_charts(ob, arm, density=1.0):
     f = dominant[lv[np.stack([ls, ls + 1, ls + 2], axis=1)]]
     labels = np.where(f[:, 1] == f[:, 2], f[:, 1], f[:, 0])
     labels = pipeline.clean_labels(labels, pipeline.face_adjacency(ob), iters=3)
-    cfg = charkit.uv_regions(arm, names)
-    for nm, c in zip(names, [cfg[i] for i in range(len(names))]):
-        c["density"] = density
-        if nm == "head":
-            c.update(density=2.0, ref=V(0, 1, 0), halves=False)
-    pipeline.region_unwrap(ob, labels, cfg)
-    UV_REPAIR[ob.name] = repair_smear(ob, labels, {k: c.get("density", 1.0) for k, c in cfg.items()})
+    # LO meshes do not carry sculpt materials. Sample them explicitly; treating polygon.material_index
+    # as sculpt material was the first fast diagnostic's mistake (all indices were zero).
+    materials, material_names = LOW_FACE_MATS[ob.name]
+    labels = labels * 32 + materials
+    densities = {}
+    for r in np.unique(labels):
+        name, mat = names[r // 32], material_names[r % 32]
+        d = 5.0 if mat == "teeth" else 2.6 if name == "head" else density
+        mask = labels == r
+        pipeline.smart_project_faces(ob, mask, angle=72.0)
+        pipeline.normalize_density(ob, mask, d)
+        densities[int(r)] = d
+    UV_REPAIR[ob.name] = repair_smear(ob, labels, densities)
     return len(np.unique(pipeline.uv_islands(ob)[0]))
 
 
 UV_REPAIR = {}
+LOW_FACE_MATS = {}
 
 
 def split_nonmanifold(ob):
@@ -740,14 +779,78 @@ def repair_smear(ob, labels, dens, iters=2):
         vb[lv[bad[lf]]] = True
         grow = np.zeros(len(labels), bool)
         np.logical_or.at(grow, lf, vb[lv])
-        pipeline.smart_project_faces(ob, grow, angle=55.0)
         for r in np.unique(labels[grow]):
             m = grow & (labels == r)
+            pipeline.smart_project_faces(ob, m, angle=55.0)
             pipeline.normalize_density(ob, m, dens.get(int(r), 1.0))
     smax, smin, sgn = face_uv_jacobian(ob)
     out["anisotropy_p99"] = float(np.percentile(smax / np.maximum(smin, 1e-12), 99))
     pipeline.log(f"repair_smear {ob.name}: bad faces per pass {out['bad']}, aniso p99 {out['anisotropy_p99']:.2f}")
     return out
+
+
+def nearest_gutters(img, cov):
+    """Jump-flood nearest covered texel, including distant mip gutters; never average tan and violet charts."""
+    H, W = cov.shape
+    yy, xx = np.indices((H, W), dtype=np.int32)
+    sy = np.where(cov, yy, -100000)
+    sx = np.where(cov, xx, -100000)
+    best = (sy - yy).astype(np.float64)**2 + (sx - xx).astype(np.float64)**2
+    step = 1 << (max(H, W).bit_length() - 1)
+    while step:
+        for dy, dx in ((0, 1),(0, -1),(1, 0),(-1, 0),(1, 1),(1, -1),(-1, 1),(-1, -1)):
+            cy, cx = np.roll(sy, (dy*step, dx*step), (0,1)), np.roll(sx, (dy*step, dx*step), (0,1))
+            valid = cy >= 0
+            if dy > 0: valid[:step] = False
+            if dy < 0: valid[-step:] = False
+            if dx > 0: valid[:, :step] = False
+            if dx < 0: valid[:, -step:] = False
+            dist = (cy-yy).astype(np.float64)**2 + (cx-xx).astype(np.float64)**2
+            take = valid & (dist < best)
+            sy[take], sx[take], best[take] = cy[take], cx[take], dist[take]
+        step //= 2
+    return img[np.maximum(sy,0), np.maximum(sx,0)]
+
+
+def composite_bone_maps(maps, out, prefix, pal):
+    """Neutral/chromatic AO avoids warm brown shadows on violet; full nearest-chart dilation prevents halos."""
+    cov = maps["albedo"][...,3] > 0.5
+    a = maps["albedo"][...,:3].copy()
+    ao_s, ao_l = np.clip(maps["ao"][...,0],0,1), np.clip(maps["ao"][...,1],0,1)
+    occl = np.clip(1 - 0.85*(1-ao_s) - 0.50*(1-ao_l), 0, 1)[...,None]
+    tint = np.array(pal.get("bone_ao_tint", (0.46,0.39,0.29)))
+    a *= tint + (1-tint)*occl
+    orm = np.stack([np.clip(0.25+0.75*ao_l*(0.45+0.55*ao_s),0,1),
+                    np.clip(maps["prm"][...,0],.04,1),np.clip(maps["prm"][...,1],0,1)],axis=-1)
+    tex = {}
+    for key, arr, space in (("albedo", a, "sRGB"),("orm",orm,"Non-Color"),("normal",maps["normal"][...,:3],"Non-Color")):
+        padded = nearest_gutters(arr, cov)
+        tex[key] = pipeline.save_png(padded, os.path.join(out,prefix+"_"+key+".png"),prefix+"_"+key,space,
+                                     linear_to_srgb=(key=="albedo"))
+    return tex
+
+
+def semantic_atlas(parts, meshes, sculpts, res):
+    """Scratch-only bone/iron/cloth labels for foreground colour measurement in the real stage render."""
+    img = np.zeros((res,res,3),np.float32)
+    kinds = {"bone":1,"teeth":1,"skin":1,"nail":1,"iron":2,"horn":2,"cloth":4,"wood":3,"leather":3}
+    for key in parts:
+        ob = meshes[key]
+        ls, lt, lv, uv, lf = pipeline.loop_arrays(ob)
+        for fi, poly in enumerate(ob.data.polygons):
+            code = kinds.get(LOW_FACE_MATS[ob.name][1][LOW_FACE_MATS[ob.name][0][fi]],0)
+            tri = uv[ls[fi]:ls[fi]+3] * res
+            lo = np.maximum(np.floor(tri.min(0)-1).astype(int),0)
+            hi = np.minimum(np.ceil(tri.max(0)+1).astype(int),res-1)
+            xx,yy=np.meshgrid(np.arange(lo[0],hi[0]+1)+.5,np.arange(lo[1],hi[1]+1)+.5)
+            d=tri[1]-tri[0];e=tri[2]-tri[0];det=d[0]*e[1]-d[1]*e[0]
+            if abs(det)<1e-12: continue
+            u=((xx-tri[0,0])*e[1]-(yy-tri[0,1])*e[0])/det
+            v=(d[0]*(yy-tri[0,1])-d[1]*(xx-tri[0,0]))/det
+            mask=(u>=0)&(v>=0)&(u+v<=1)
+            tile=img[lo[1]:hi[1]+1,lo[0]:hi[0]+1]
+            tile[mask]=[float(bool(code & bit)) for bit in (1,2,4)]
+    return img
 
 
 def glow_material(name, rgb, strength):
@@ -890,9 +993,10 @@ def build(args):
     cloth_points = meshutil.get_verts(los["kilt"])
     report["measured_cloth_bounds_m"] = [cloth_points.min(0).tolist(), cloth_points.max(0).tolist()]
     report["ankle_stance_width_m"] = 2 * (SKEL["stance_x"] + 0.004)
-    report["limb_radii_m"] = dict(upperarm=[0.033 * CONFIG["limb_scale"], 0.027 * CONFIG["limb_scale"]],
-                                  femur=[0.039 * CONFIG["limb_scale"], 0.032 * CONFIG["limb_scale"]],
-                                  tibia=[0.032 * CONFIG["limb_scale"], 0.024 * CONFIG["limb_scale"]])
+    report["limb_radii_m"] = dict(upperarm=[0.040, 0.027, 0.024, 0.036],
+                                  femur=[0.043, 0.030, 0.028, 0.040], tibia=[0.031, 0.024, 0.027],
+                                  fibula=[0.018, 0.0135, 0.018],
+                                  radius=[0.024, 0.0165, 0.021], ulna=[0.022, 0.014, 0.018])
     for k, o in los.items():
         report["parts"][k] = meshutil.tri_count(o)
     report["timings"]["lo"] = time.time() - t
@@ -928,7 +1032,12 @@ def build(args):
 
     t = time.time()
     order = common + list(G)
-    report["uv_method"] = "anatomical charts, no sampled refolding"
+    sculpt_of = {"body": S, "hand_L": Sh["L"], "hand_R": Sh["R"], "kilt": Sk}
+    sculpt_of.update({k: v[0] for k, v in G.items()})
+    for k in order:
+        fm, _ = pipeline.eval_attrs_mat_only(sculpt_of[k], pipeline.face_centers(los[k]))
+        LOW_FACE_MATS[los[k].name] = (fm, sculpt_of[k].materials)
+    report["uv_method"] = "semantic bone/material smart charts 72deg, teeth 5x, repair_smear, 5px nearest gutters"
     report["uv_islands"] = {k: bone_charts(los[k], arm) for k in order}
     # The CLOSEST_UDIM packer must receive all charts in the same source tile.
     uv_all = np.concatenate([pipeline.loop_arrays(los[k])[3] for k in order])
@@ -938,7 +1047,7 @@ def build(args):
         pipeline.set_loop_uv(los[k], 0.02 + 0.95 * (pipeline.loop_arrays(los[k])[3] - uv_min) / uv_span)
     report["uv_refolded"] = 0
     report["uv_repair"] = UV_REPAIR
-    report["uv_fill"] = pipeline.pack_atlas_shape([los[k] for k in order], margin_px=4, res=res)
+    report["uv_fill"] = pipeline.pack_atlas_shape([los[k] for k in order], margin_px=CONFIG["uv_margin"], res=res)
     report["timings"]["uv"] = time.time() - t
     pipeline.log(f"UV atlas {time.time()-t:.1f}s")
 
@@ -955,6 +1064,7 @@ def build(args):
     for tier in tiers:
         tt = time.time()
         pal = tier_pal(tier)
+        report.setdefault("palette_snapshot", {})[tier] = pal
         parts = tier_parts(tier)
         for k in parts:
             for o in his[k]:
@@ -969,7 +1079,7 @@ def build(args):
         report["timings"]["bake_" + tier] = time.time() - bake_start
         export_start = time.time()
         prefix = f"{ASSET}_{tier}"
-        tex = charkit.composite_maps(maps, OUT_TEX, prefix, dil=12)
+        tex = composite_bone_maps(maps, OUT_TEX, prefix, pal)
         mat = pipeline.final_material("M_" + prefix, tex["albedo"], tex["normal"], tex["orm"])
         gmat = glow_material("M_" + prefix + "_glow", pal["glow"], pal["glow_strength"])
         dups = []
@@ -993,8 +1103,17 @@ def build(args):
         rep["stretch_qa"] = {k: dict(bad=q["bad"], soft=q["soft"], pairs=q["pairs"]) for k, q in qa.items()}
         pipeline.log(f"[{tier}] stretch QA: " + ", ".join(f"{k}: bad {q['bad']} soft {q['soft']}" for k, q in qa.items()))
         out = os.path.join(OUT_MODELS, prefix + ".glb")
+        labels = semantic_atlas(parts, los, sculpt_of, res)
+        pipeline.save_png(labels, out + ".labels.png", prefix + "_labels", "Non-Color")
         pipeline.export_glb(out, [arm, body], scene_name=prefix)
-        team.patch_extras(out, team.rim_scales("skeleton", tier))
+        rim = team.rim_scales("skeleton", tier)
+        if tier == "purple":
+            # r23 same-camera .5/.15/0 A/B: the tan skull/socket/rib halos are the warm pixel rim,
+            # not baked pigment. Keep scene/key reflections; remove this additive outline on violet bone.
+            for spec in rim.values(): spec["rim"] = CONFIG["purple_rim"]
+        rim["M_" + prefix + "_glow"] = {"rim": 0.0}
+        team.patch_extras(out, rim)
+        rep["rim_extras"] = rim
         rep["contract"] = team.check_glb(out, "skeleton", tier)
         report["timings"]["export_" + tier] = time.time() - export_start
         rep["glb"] = out
@@ -1006,7 +1125,8 @@ def build(args):
         report["tiers"][tier] = rep
         pipeline.log(f"[{tier}] DONE {out} ({rep['glb_mb']:.1f} MB, {rep['tris']} tris) {rep['seconds']:.0f}s")
         pipeline.write_json(team.guard_out(os.path.join(OUT_MODELS, "skeleton_report.json")), report)
-    report["form"] = dict(limb_radius_x_sept=CONFIG["limb_scale"], skull_width_m=2 * 0.098 * H.s * CONFIG["skull_width_scale"], rib_mm=2 * (CONFIG["rib_radius"] - 0.001) * 1000)
+    report["form"] = dict(long_bones="tapered shafts, paired forearms/shins, lobed joint ends", toes_per_foot=5,
+                          skull_width_m=2 * 0.098 * H.s * CONFIG["skull_width_scale"], rib_mm=2 * (CONFIG["rib_radius"] - 0.001) * 1000)
     report["seconds"] = time.time() - T0
     pipeline.write_json(team.guard_out(os.path.join(OUT_MODELS, "skeleton_report.json")), report)
     pipeline.log(f"DONE {ASSET} {tiers} in {report['seconds']:.0f}s")
@@ -1026,9 +1146,9 @@ def parse():
     ap.add_argument("--device", default="AUTO")
     ap.add_argument("--skin", default="sdf")
     ap.add_argument("--body-tris", type=int, default=8500)
-    ap.add_argument("--head-tris", type=int, default=2300)
-    ap.add_argument("--hand-tris", type=int, default=500)
-    ap.add_argument("--kilt-tris", type=int, default=700)
+    ap.add_argument("--head-tris", type=int, default=2600)
+    ap.add_argument("--hand-tris", type=int, default=650)
+    ap.add_argument("--kilt-tris", type=int, default=550)
     return ap.parse_args(argv)
 
 

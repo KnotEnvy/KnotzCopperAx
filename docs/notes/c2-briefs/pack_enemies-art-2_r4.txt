@@ -1,0 +1,38 @@
+You are a QA runner (Claude Haiku 5.5) building a critic-board EVIDENCE PACK on KnotzCopperAx. Read
+/home/knotz2/code/KnotzCopperAx/docs/notes/_board-C2.md section 1 + "Pack lessons" and docs/notes/_wave-C2.md (resource rules: memory
+gate, at most 2 captures of your own at a time, close everything you start) first, and follow them exactly. You never edit src/,
+blender/, public/, docs/ or progress/items. Use N=/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node for every
+node command (an "fnm env" error line is harmless); dev server http://127.0.0.1:5190 only. Run captures in the FOREGROUND and keep
+working until pack.json exists. Kill only processes you start.
+
+Item: enemies-art-2   Round: 4   Pack dir: progress/qa/board-c2/enemies-art-2-r4/
+What changed (context only — capture fresh, never reuse builder images): a FIX round (xhigh builders) on top of the r22 team
+rebuild of the GRAVE SKELETON (white / purple) and HOLLOW KNIGHT (silver / red / gold) and their weapons. Knights: forged, layered plate
+(domed pauldrons with overlapping lames, transverse limb plates, a shaped cuirass and fauld, elbow/knee fans, rolled edges and rivets),
+a shaped great-helm with the eye-glint void, metallic gold on the Gen., tier-coloured halberd pennants. Skeletons: separated bone pairs,
+knobby joints, pelvis crests, finger bones, real feet, aged ivory with joint grime, a darker violet elite, a sword with fuller/bevel/grip
+and a shield with boss/rim/planks; the texture bleed on the purple skull was fixed. The r22 board (6.5) credited the tier read (all
+five named blind at 50 %) and said the knight plate was plain toy geometry. Do NOT put reference images in the pack. Builder notes:
+docs/notes/enemies-art-2.md "## Fix round (r23)".
+EXTRA vs r3: include a HALBERD-HEAD close crop (the head was never in frame last time) and a 4x crop of a knight pauldron.
+
+Captures to take (fresh, real game, 1600x900; read every report.json: gpu must be the RTX 5070; list page/console errors):
+  1. The 5-tier LINEUP on stage 1 and stage 2 with tools/scenarios/team/enemy_lineup.mjs (read its header for the URL/env; use a
+     SHUFFLED order via SK_ORDER and do not reveal the order in pack.json `what`), plus a 50 % downscale of each.
+  2. Stage gameplay at the game camera with skeletons and knights fighting the heroes (stage 2 has skeletons rising and the
+     Hollow Knight Captains; find a screen with knights and skeletons from src/levels/stages/*.js or the builder notes):
+     a still + a 60-frame MP4 (sheet from evenly spaced frames), --warm 8000, wait for the stage title card to clear.
+  3. Showcase close views of each family (`/?mode=showcase&what=enemy&id=skeleton&tier=purple`, `id=knight&tier=gold` etc.;
+     check the showcase code for the exact params): front / 3-4 / side for one skeleton and one knight tier, plus 4x crops of the
+     skull + ribcage and the empty knight helm.
+  4. A knight attack/guard clip and a skeleton rise or attack clip if the scenario supports it (clipcheck them).
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a crop, not
+inside a contact sheet in images[]. Take it from a SEPARATE capture/frame, compare it (md5 of the cropped region) against every image
+in images[], report the check in notes. Keep the blind source capture OUTSIDE the pack directory
+(progress/tmp/blindsrc-enemies-art-2-r4/), never name or describe it in pack.json. Crop ALL HUD out of the blind tile.
+Captures wait while any Blender GPU job runs ("paused: …") — expected; keep waiting. GPU resets → re-run once and note it.
+Then: clipcheck every clip; a blind pair
+($N tools/blindpair.mjs --ours <a game-camera frame NOT used elsewhere, HUD cropped out> --ref refs/modern/smite2_3d-stylized-hero-lineup.jpg --ref refs/golden-axe/ga-arc_select-player.png
+--out progress/qa/board-c2/enemies-art-2-r4/blind) — do NOT open, read, require or load key.json; pack.json per _board-C2.md (≤ 8 images,
+most important first, include blind/blind.png; `what` = what the capture IS, never a judgement).
+End with ONE fenced json block: {"item":"enemies-art-2","round":4,"pack":"<path to pack.json>","images":N,"clips":N,"errors":[".."],"notes":".."}

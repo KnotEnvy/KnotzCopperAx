@@ -1,4 +1,4 @@
-"""Hollow Knight team fork (r22): scratch-only hollow plate ranks, 1024 atlas.
+"""Hollow Knight team fork (r22 + r23 forged-plate fix): scratch-only hollow plate ranks, 1024 atlas.
 
 Usage (through tools/blender-run.mjs): --fast|--release --tiers silver,red,gold --out <scratch-dir>.
 One mail/body/hand/tabard base is generated and weighted once; rank gear and palette dress it.
@@ -51,10 +51,10 @@ KNIGHT = dict(
 STYLE = dict(muscle=1.2, defin=0.4, fat=0.6, chest=1.18, lats=1.12, traps=1.3, waist=1.1, delts=1.25, arm=1.15,
              forearm=1.25, neck=1.3)
 MATERIALS = ["skin", "eye", "nail", "brow", "steel", "trim", "cloth", "cloth_trim", "leather", "leather_dark",
-             "bronze", "iron", "void"]
-GEAR_MATS = ["steel", "trim", "void", "plume", "leather", "cloth"]
+             "bronze", "iron", "void", "edge"]
+GEAR_MATS = ["steel", "trim", "void", "plume", "leather", "cloth", "edge"]
 KINDS = {"skin": "mail", "steel": "iron", "trim": "bronze", "cloth_trim": "cloth", "void": "leather",
-         "plume": "cloth", "eye": "leather", "nail": "iron", "brow": "leather"}
+         "edge": "iron", "plume": "cloth", "eye": "leather", "nail": "iron", "brow": "leather"}
 WRIST_CUT_T = 0.88
 HAND_CUT_T = 0.8
 GRIP_R = 0.03
@@ -67,7 +67,7 @@ TIERS = {
     "red": ["helm_red", "pauldron_red_L", "pauldron_red_R"],
     "gold": ["helm_gold", "pauldron_gold_L", "pauldron_gold_R"],
 }
-CONFIG = dict(seed=22, atlas=1024, tabard_half_width=0.17, tabard_hem=0.36,
+CONFIG = dict(seed=23, atlas=1024, tabard_half_width=0.17, tabard_hem=0.36,
               mail_radius_arm=0.069, mail_radius_forearm=0.057, mail_radius_thigh=0.083,
               mail_radius_shin=0.058, pauldron_radius=0.15,
               crest_height=dict(silver=0.08, red=0.16, gold=0.24))
@@ -132,6 +132,24 @@ def limb_region(snap, t, a, b, pad0=0.0, pad1=0.0, r=0.2):
                  k=0.004)
 
 
+def add_limb_lames(S, snap, a, b, start, end, thick, count=3):
+    axis=norm(b-a); length=float(np.linalg.norm(b-a)); span=(end-start)*length/count
+    for i in range(count):
+        c=a+axis*(start*length+(i+.5)*span)
+        t=thick-.004*i
+        # Upper plate overlaps the following smaller plate by 8 mm.
+        section=Inter(Offset(snap,t),Slab(c,axis,span*.5+.006),
+                      Sphere(c,span+.14),k=.002)
+        S.add(Bounded(section,c-.25,c+.25),.001,mat="steel")
+        rim=Inter(Offset(snap,t+.006),Slab(c+axis*(span*.5+.002),axis,.0055),
+                  Sphere(c,span+.14),k=.0015)
+        S.add(Bounded(rim,c-.25,c+.25),.001,mat="edge")
+        # A pair of seated hinge/rivet heads per lame; the projection embeds the roots.
+        for sign in (-1,1):
+            q=S.project(np.array([c+V(sign*.040,-.28,0)]),offset=-.001)[0]
+            S.add(Sphere(q,.0065),.001,mat="trim")
+
+
 def plate(S, snap, L):
     nk = L["neck"]
     NC = BM.neck_cutter(L, r0=0.1)
@@ -147,16 +165,31 @@ def plate(S, snap, L):
         rim = Inter(Offset(snap, 0.04), Diff(Offset(C, 0.014), C), top, HalfSpace(V(0, 0, BELT_Z), V(0, 0, -1)),
                     k=0.002)
         S.add(Bounded(rim, lo, hi), 0.003, mat="trim")
+    # Forged breastplate: a broad angular keel and two flanks, buried in the mail envelope.
+    breast = Inter(RoundBox(V(0, -0.10, 1.39), V(0.214, 0.112, 0.205), r=0.028),
+                   HalfSpace(V(0, -0.235, 1.39), norm(V(0.38, -1, -0.05))),
+                   HalfSpace(V(0, -0.235, 1.39), norm(V(-0.38, -1, -0.05))),
+                   HalfSpace(V(0, 0, 1.17), V(0, 0, -1)),
+                   HalfSpace(V(.165,0,1.18),norm(V(1,0,-.25))),
+                   HalfSpace(V(-.165,0,1.18),norm(V(-1,0,-.25))), k=0.004)
+    S.add(breast, 0.006, mat="steel")
     # medial ridge down the breastplate
     P = S.project(np.array([V(0, -0.4, z) for z in np.linspace(BELT_Z + 0.04, float(nk[2]) - 0.1, 10)]), offset=0.0)
     S.add(Chain(list(P), 0.011, squash=(0.55, 1.0), ref=(1, 0, 0)), 0.012, mat="steel")
+    # A riveted upper band and arm-hole rolls remain visible beside the wide rank tabard.
+    for sx in (-1, 1):
+        pts = S.project(np.array([V(sx*x, -0.4, z) for x,z in
+                        ((.07,1.58),(.13,1.565),(.175,1.53),(.202,1.47),(.205,1.36),(.186,1.24))]), offset=-0.002)
+        S.add(Chain(list(pts), 0.007), 0.0015, mat="edge")
+        for q in pts[1::2]:
+            S.add(Sphere(q+V(0,-0.002,0),0.008),0.001,mat="trim")
     # faulds: 3 stepped hoops below the waist
     for i in range(3):
         z = BELT_Z - 0.05 - 0.05 * i
-        f = Inter(Offset(snap, 0.04 + 0.006 * i), Slab(V(0, 0, z), V(0, 0.15, 1), 0.026), k=0.003)
+        f = Inter(Offset(snap, 0.040 + 0.014 * i), Slab(V(0, 0, z), V(0, 0.15, 1), 0.026), k=0.003)
         S.add(Bounded(f, V(-0.5, -0.4, z - 0.08), V(0.5, 0.4, z + 0.08)), 0.002, mat="steel")
-        S.add(Bounded(Inter(Offset(snap, 0.046 + 0.006 * i), Slab(V(0, 0, z - 0.022), V(0, 0.15, 1), 0.005), k=0.002),
-                      V(-0.5, -0.4, z - 0.08), V(0.5, 0.4, z + 0.08)), 0.002, mat="trim")
+        S.add(Bounded(Inter(Offset(snap, 0.047 + 0.014 * i), Slab(V(0, 0, z - 0.022), V(0, 0.15, 1), 0.007), k=0.002),
+                      V(-0.5, -0.4, z - 0.08), V(0.5, 0.4, z + 0.08)), 0.002, mat="edge")
     # gorget: two lames round the neck, rising into the helm
     for i, (t, z0, z1) in enumerate(((0.03, nk[2] - 0.06, nk[2] + 0.02), (0.022, nk[2] + 0.0, nk[2] + 0.1))):
         g = Inter(Offset(snap, t), Sphere(nk + V(0, 0, 0.04), 0.16), HalfSpace(V(0, 0, float(z0)), V(0, 0, -1)),
@@ -166,9 +199,9 @@ def plate(S, snap, L):
         sx = 1 if s == "L" else -1
         sh, el, wr = L["shoulder_" + s], L["elbow_" + s], L["wrist_" + s]
         # rerebrace + vambrace + couter with a fan wing
-        S.add(Bounded(limb_region(snap, 0.017, sh, el, pad0=-0.08, pad1=-0.05), sh - 0.4, sh + 0.4), 0.002,
+        S.add(Bounded(limb_region(snap, 0.008, sh, el, pad0=-0.08, pad1=-0.05), sh - 0.4, sh + 0.4), 0.002,
               mat="steel")
-        S.add(Bounded(limb_region(snap, 0.016, el, wr, pad0=-0.05, pad1=-0.03), el - 0.4, el + 0.4), 0.002,
+        S.add(Bounded(limb_region(snap, 0.007, el, wr, pad0=-0.05, pad1=-0.03), el - 0.4, el + 0.4), 0.002,
               mat="steel")
         cp = el + V(0, 0.02, 0)
         S.add(Bounded(Inter(Offset(snap, 0.03), Sphere(cp, 0.065), k=0.004), el - 0.12, el + 0.12), 0.004,
@@ -176,13 +209,18 @@ def plate(S, snap, L):
         n_out = norm(V(sx * 0.6, 0.8, 0.0))
         fan = Inter(Slab(cp + n_out * 0.03, n_out, 0.005), Sphere(cp + n_out * 0.02, 0.07), k=0.003)
         S.add(Bounded(fan, el - 0.14, el + 0.14), 0.004, mat="steel")
-        for p0 in (sh, el):
-            pass
+        # Three transverse articulated plates replace the unbroken cylinder on each arm.
+        add_limb_lames(S, snap, sh, el, .22, .77, .022, count=2)
+        add_limb_lames(S, snap, el, wr, .18, .81, .020, count=3)
+        # The couter fan is a flattened forged leaf, not a circular washer.
+        fan_pts = [el+V(sx*.040,-.025,.045),el+V(sx*.105,-.015,.018),
+                   el+V(sx*.118,.014,-.027),el+V(sx*.052,.025,-.042)]
+        S.add(Chain(fan_pts,[.014,.012,.010,.016],squash=(.42,1),ref=(0,1,0)),.004,mat="edge")
         # legs: cuisse, poleyn + fan, greave, sabaton
         hp, kn, an = L["hip_" + s], L["knee_" + s], L["ankle_" + s]
-        S.add(Bounded(limb_region(snap, 0.018, hp, kn, pad0=-0.04, pad1=-0.06), hp - 0.45, hp + 0.45), 0.002,
+        S.add(Bounded(limb_region(snap, 0.008, hp, kn, pad0=-0.04, pad1=-0.06), hp - 0.45, hp + 0.45), 0.002,
               mat="steel")
-        S.add(Bounded(limb_region(snap, 0.017, kn, an, pad0=-0.06, pad1=0.02), kn - 0.5, kn + 0.5), 0.002,
+        S.add(Bounded(limb_region(snap, 0.007, kn, an, pad0=-0.06, pad1=0.02), kn - 0.5, kn + 0.5), 0.002,
               mat="steel")
         pc = kn + V(0, -0.045, 0.0)
         S.add(Bounded(Inter(Offset(snap, 0.032), Sphere(pc, 0.075), HalfSpace(V(0, float(kn[1]) + 0.01, 0), V(0, 1, 0)),
@@ -192,6 +230,12 @@ def plate(S, snap, L):
         S.add(Bounded(wing, kn - 0.14, kn + 0.14), 0.004, mat="steel")
         S.add(Bounded(Inter(Offset(snap, 0.022), Sphere(pc + V(0, -0.02, 0), 0.04), k=0.003), kn - 0.14, kn + 0.14),
               0.003, mat="trim")
+        add_limb_lames(S, snap, hp, kn, .18, .76, .024, count=3)
+        add_limb_lames(S, snap, kn, an, .18, .83, .023, count=3)
+        # Fan-shaped knee wing, with a rolled outward-pointing edge.
+        fan_pts = [kn+V(sx*.045,-.070,.045),kn+V(sx*.105,-.050,.018),
+                   kn+V(sx*.123,-.025,-.020),kn+V(sx*.055,-.045,-.053)]
+        S.add(Chain(fan_pts,[.014,.012,.010,.016],squash=(.42,1),ref=(0,1,0)),.003,mat="edge")
         foot_reg = Inter(Offset(snap, 0.014), HalfSpace(V(0, 0, 0.14), V(0, 0, 1)),
                          Sphere(an + V(0, -0.08, -0.04), 0.24), k=0.004)
         S.add(Bounded(foot_reg, an - 0.3, an + 0.3), 0.002, mat="steel")
@@ -284,17 +328,25 @@ def hand_sculpt(L, side):
 
 # ============================================================================ rigid gear (per tier)
 def helm_shape(H):
-    s = H.s
-    return Union(Ellipsoid(H(0, 0.006, 0.012), H.r(0.118, 0.134, 0.135)),
-                 Ellipsoid(H(0, -0.03, -0.1), H.r(0.108, 0.118, 0.1)),
-                 Ellipsoid(H(0, 0.01, -0.17), H.r(0.13, 0.14, 0.07)), k=0.04)
+    # Faceted bell: planar cheek flanks and a domed crown, with an outward flare below.
+    bell=Union(RoundBox(H(0,.005,-.075),H.r(.122,.128,.158),r=.055),
+               Ellipsoid(H(0,.012,.012),H.r(.119,.133,.128)),
+               RoundBox(H(0,.009,-.190),H.r(.133,.141,.045),r=.028),k=.010)
+    return Inter(bell,HalfSpace(H(.125,-.075,0),norm(V(.85,-.30,0))),
+                 HalfSpace(H(-.125,-.075,0),norm(V(-.85,-.30,0))),k=.004)
 
 
 def helm(L, H, tier):
-    """Rounded bell great helm around an empty black interior, with two recessed cold glints."""
+    """Forged great helm with brow, cheek plates, riveted rim and a black hollow visor."""
     S = Sculpt(materials=GEAR_MATS, default_mat="steel")
     base = helm_shape(H)
     S.add(base, 0.0, mat="steel")
+    # Raised brow and paired cheek planes are forged into the bell before the hollow opening is cut.
+    for sx in (-1,1):
+        cheek=RoundBox(H(sx*.095,-.085,-.128),H.r(.038,.036,.098),r=.025)
+        S.add(cheek,.005,mat="steel")
+        brow=[H(0,-.135,.043),H(sx*.052,-.141,.024),H(sx*.095,-.123,-.002)]
+        S.add(Chain(brow,[.012,.011,.009]),.003,mat="edge")
     # A long, broad vertical opening with arched upper corners. No physical head is built anywhere.
     opening = Union(RoundBox(H(0, -0.16, -0.115), H.r(0.074, 0.12, 0.105), r=0.012),
                     Ellipsoid(H(0, -0.16, -0.035), H.r(0.083, 0.12, 0.066)), k=0.008)
@@ -307,9 +359,17 @@ def helm(L, H, tier):
                H(sx * 0.077, -0.132, -0.02), H(sx * 0.047, -0.13, 0.027), H(0, -0.13, 0.036)]
         # Project the rim onto the carved bell, then bury it to eliminate hovering trim.
         pts = S.project(np.array(rim), offset=-0.002)
-        S.add(Chain(list(pts), 0.006), 0.003, mat="trim")
+        S.add(Chain(list(pts), 0.008), 0.002, mat="edge")
+        for x,z in ((.112,-.176),(.116,-.119),(.111,-.060),(.096,.008)):
+            q=S.project(np.array([H(sx*x,-.28,z)]),offset=-.002)[0]
+            S.add(Sphere(q,.0065),.001,mat="trim")
     S.add(Inter(Offset(base, 0.004), Slab(H(0, 0, -0.218), V(0, 0, 1), 0.009),
                 Diff(Offset(base, 0.005), Offset(base, -0.009)), k=0.001), 0.002, mat="trim")
+    # A double engraved band at the rim, both bright and dark, visible at 4x.
+    for z in (-.201,-.224):
+        band=Inter(Offset(base,.006),Slab(H(0,0,z),V(0,0,1),.0035),
+                   Diff(Offset(base,.008),Offset(base,-.012)),k=.001)
+        S.add(band,.001,mat="edge")
     S.inter(HalfSpace(H(0, 0, -0.235), V(0, 0, -1)))
     # Thin sagittal crest, rooted in the crown; exact height ladder is measured from the bell crown.
     zc = float(H(0, 0, 0.149)[2])
@@ -333,51 +393,48 @@ def helm(L, H, tier):
 
 
 def pauldron(snapA, L, side, tier):
-    """Layered steel pauldron (rigid upperarm) sized by rank; haute-piece flange (Col./Gen.), spikes (Gen.)."""
-    size, flange, spikes = PAULDRON[tier]
-    S = Sculpt(materials=GEAR_MATS, default_mat="steel")
-    sx = 1 if side == "L" else -1
-    sh, el = L["shoulder_" + side], L["elbow_" + side]
-    a = norm(el - sh)
-    up = norm(V(0, 0, 1) - a * float(np.dot(V(0, 0, 1), a)))
-    cap = sh + a * 0.05 + up * 0.03
-    R = 0.15 * size
-    t = 0.038 + 0.10 * (size - 1.0)
-    lo, hi = cap - 0.3, cap + 0.3
-    plane = HalfSpace(sh - up * 0.04, -up)
-    inner = HalfSpace(V(float(sh[0]) - sx * 0.085, 0, 0), V(-sx, 0, 0))
-    body = Inter(Offset(snapA, t), Sphere(cap, R), plane, inner, k=0.003)
-    S.add(Bounded(body, lo, hi), 0.0, mat="steel")
-    rim = Inter(Offset(snapA, t + 0.004), Diff(Sphere(cap, R + 0.004), Sphere(cap, R - 0.012)), plane,
-                inner, k=0.002)
-    S.add(Bounded(rim, lo, hi), 0.002, mat="trim")
+    """A shaped shoulder cap over two descending lames; all roots overlap the mail/preceding plate."""
+    size, flange, spikes=PAULDRON[tier]
+    S=Sculpt(materials=GEAR_MATS,default_mat="steel")
+    sx=1 if side=="L" else -1
+    sh,el=L["shoulder_"+side],L["elbow_"+side]
+    a=norm(el-sh)
+    up=norm(V(0,0,1)-a*float(np.dot(V(0,0,1),a)))
+    cross=norm(np.cross(a,up))
+    M=np.column_stack([cross,up,a])
+    # Rounded shoulder roof, broad front/back but not an open barrel at the elbow.
+    capc=sh+a*.028+up*.010
+    R=.117+.030*(size-1)
+    roof=Inter(Ellipsoid(capc,V(R*.98,R*.90,.135),M),
+               HalfSpace(sh-up*.028,-up),HalfSpace(sh-a*.075,-a),k=.003)
+    S.add(roof,.0,mat="steel")
+    # Each lame is a tapered, domed closed volume with a crisp lower cut and a rolled edge.
     for i in range(3):
-        c = sh + a * (0.11 + 0.05 * i)
-        tt = t + 0.004 + 0.003 * i
-        lame = Inter(Offset(snapA, tt), Slab(c, a, 0.026), Sphere(cap, R + 0.04), plane, k=0.003)
-        S.add(Bounded(lame, lo, hi), 0.0015, mat="steel")
-        edge = Inter(Offset(snapA, tt + 0.003), Slab(c + a * 0.024, a, 0.004), Sphere(cap, R + 0.04), plane,
-                     k=0.002)
-        S.add(Bounded(edge, lo, hi), 0.001, mat="trim")
+        t0=-.025+i*.073
+        t1=t0+.112
+        c=sh+a*((t0+t1)*.5)+up*.006
+        r=R-.012*i
+        dome=Ellipsoid(sh+a*(t0+.012)+up*.003,V(r,r*.86,.140),M)
+        reg=Inter(dome,Slab(c,a,(t1-t0)*.5),HalfSpace(sh-up*.038,-up),k=.002)
+        S.add(Bounded(reg,sh-.31,sh+.31),.001,mat="steel")
+        rim=Inter(Offset(dome,.0055),Slab(sh+a*(t1-.003)+up*.006,a,.006),
+                  HalfSpace(sh-up*.037,-up),k=.0015)
+        S.add(Bounded(rim,sh-.31,sh+.31),.001,mat="edge")
+        # Rivet heads follow the domed shoulder instead of floating around a giant sphere.
+        for theta in (-.75,.75):
+            d=norm(up*math.cos(theta)+cross*math.sin(theta))
+            p=trace_in(S,sh+a*(t0+.055),d)
+            S.add(Sphere(p-d*.002,.0075),.001,mat="trim")
     if flange:
-        fc = V(float(sh[0]) - sx * 0.035, float(sh[1]) + 0.0, float(sh[2]) + 0.05)
-        fl = Inter(Slab(fc, norm(V(sx, 0, -0.25)), 0.006), Sphere(fc + V(sx * 0.02, 0, -0.03), 0.1 * size),
-                   HalfSpace(fc - V(0, 0, 0.03), V(0, 0, -1)), k=0.003)
-        S.add(Bounded(fl, lo, hi), 0.004, mat="steel")
-        S.add(Bounded(Inter(Slab(fc, norm(V(sx, 0, -0.25)), 0.008), Diff(Sphere(fc + V(sx * 0.02, 0, -0.03), 0.1 * size),
-                                                                           Sphere(fc + V(sx * 0.02, 0, -0.03), 0.09 * size)),
-                            HalfSpace(fc - V(0, 0, 0.03), V(0, 0, -1)), k=0.002), lo, hi), 0.002, mat="trim")
-    for j in range(7):
-        ang = -1.0 + j * (2.0 / 6)
-        side_v = norm(np.cross(a, up)) * sx
-        d = norm(up * math.cos(ang) * 0.9 + side_v * math.sin(ang) * 0.9 + a * 0.15)
-        p = trace_in(S, sh + a * 0.05, d)
-        S.add(Sphere(p, 0.0065), 0.001, mat="trim")
+        # Low raised haute-piece stays rooted in the cap; no thick hollow tube cut ends.
+        p0=sh-a*.023+up*.075
+        p1=p0+up*(.035 if tier=="red" else .048)
+        S.add(RoundCone(p0,p1,.052,.036,squash=(.22,1),ref=a),.008,mat="steel")
     if spikes:
-        for j, (da, du) in enumerate(((0.02, 0.9), (0.1, 0.7))):
-            d = norm(up * du + a * da + V(sx * 0.35, 0, 0))
-            p = trace_in(S, sh + a * 0.04, d)
-            S.add(RoundCone(p - d * 0.006, p + d * (0.07 - 0.015 * j), 0.016, 0.0022), 0.004, mat="steel")
+        for da in (.0,.075):
+            d=norm(up+V(sx*.25,0,0))
+            p=trace_in(S,sh+a*da,d)
+            S.add(RoundCone(p-d*.010,p+d*.045,.014,.002),.003,mat="trim")
     return S
 
 
@@ -403,16 +460,13 @@ def build_gear(S_body, L, H, names, h=0.0035):
     return out, eyes
 
 
-GEAR_TRIS = {"helm": 2200, "pauldron": 950}
+GEAR_TRIS = {"helm": dict(silver=2300,red=2400,gold=2600), "pauldron": dict(silver=1050,red=1150,gold=1350)}
 
 
 # ============================================================================ palette + painters
-# Value ladder r2 (critic r1: plate read chalk-white = same value as skeleton bone under the stage 1 dusk key).
-# Plate is now mid-dark BLUED / blackened steel (albedo luma ~36%, metal 0.85, rough ~0.45) whose read comes from
-# the bright edge wear on ridges/rims (~75%) against dark cavities (~12%) -- real reflection contrast, never a pale
-# wash. Each rank owns a LARGE colour mass (pauldrons + cuirass + upper faulds; Gen. also the helm):
-#   Lt. = oxidised silver-blue plate, Col. = crimson enamel (glossy dielectric, chipped to steel on edges),
-#   Gen. = gilded plate. Trim: iron / brass / gold. Tabard slate / crimson / black-violet. Visor void ~3%.
+# Dark steel has narrow rolled-edge highlights. Rank colour is carried by the broad cloth tabard,
+# pauldron enamel (silver steel / Colonel crimson / General metallic gold), and tier-specific metal trim.
+# skelknight_palettes.py overrides these fallback defaults; the baked report records the actual palette.
 PAL = dict(
     skin=shaders.srgb(40, 40, 46), skin_rough=0.6,
     steel=shaders.srgb(78, 84, 98), steel_edge=shaders.srgb(188, 194, 206),
@@ -442,8 +496,7 @@ TIER_PAL = {
 
 
 def enamel_mask(c, pal):
-    """Which steel verts carry the rank colour: pauldron parts, the cuirass + upper faulds on the body (not arms,
-    not the gorget / legs), the helm for the Gen."""
+    """Only the pauldrons carry rank enamel/gilding; body and hollow helm stay dark steel."""
     part = c.x.get("part", "")
     if part.startswith("pauldron"):
         return np.ones(c.n, bool)
@@ -476,9 +529,9 @@ def p_plate(c, pal):
         e = shaders.mix(e, ed, shaders.smooth01(c.cav, 0.03, 0.45) * 0.85)
         e = shaders.mix(e, np.minimum(en * 1.25 + 0.04, 1), 0.35 * c.ridge)
         chip = np.clip(shaders.smooth01(c.ridge, 0.45, 0.85) + 0.6 * shaders.smooth01(n2, 0.7, 0.85) * c.ridge, 0, 1)
-        e = shaders.mix(e, edge, chip * 0.9)                                   # chipped to bare steel on the edges
+        e = shaders.mix(e, edge if pal.get("rank")!="gold" else pal["trim"], chip * 0.65)                                   # chipped to bare steel on the edges
         er = pal["enamel_rough"] + 0.08 * n1 + 0.15 * c.cav
-        em = pal["enamel_metal"] * (1 - chip) + 0.85 * chip
+        em = pal["enamel_metal"] * (1 - chip) + (1.0 if pal.get("rank")=="gold" else .85) * chip
         rgb = np.where(m[:, None], e, rgb)
         rough = np.where(m, er, rough)
         metal = np.where(m, em, metal)
@@ -513,13 +566,20 @@ def p_void(c, pal):
     return shaders.out(c.n, rgb, 0.9)
 
 
-PAINTERS = {"steel": p_plate, "skin": p_mail, "eye": p_mail, "nail": p_mail, "brow": p_mail,
+def p_edge(c,pal):
+    # Rolled steel / gilded edge. Bright narrow geometry provides highlights without pale broad plate.
+    base=pal["trim"] if pal.get("rank") in ("red","gold") else pal["steel_edge"]
+    rgb=np.tile(base,(c.n,1))*(.96+.06*c.noise(55,2,231))[:,None]
+    return shaders.out(c.n,rgb,np.clip(.23+.07*c.noise(22,2,232)+.10*c.cav,.18,.43),.98)
+
+
+PAINTERS = {"edge": p_edge, "steel": p_plate, "skin": p_mail, "eye": p_mail, "nail": p_mail, "brow": p_mail,
             "trim": lambda c, pal: shaders.p_metal(c, pal, "trim"), "void": p_void, "plume": p_plume,
             "cloth": lambda c, pal: BM.p_rag(c, pal, "cloth"), "cloth_trim": lambda c, pal: BM.p_rag(c, pal, "cloth_trim")}
 
 
 def tier_pal(tier):
-    return TEAM.tier_pal("knight", tier, defaults=PAL)
+    return dict(TEAM.tier_pal("knight", tier, defaults=PAL), rank=tier)
 
 
 # ============================================================================ previews
@@ -527,7 +587,7 @@ MAT_COLORS = {"skin": (0.1, 0.1, 0.11), "eye": (0.1, 0.1, 0.1), "nail": (0.1, 0.
               "steel": (0.62, 0.64, 0.68), "trim": (0.6, 0.45, 0.2), "cloth": (0.12, 0.15, 0.3),
               "cloth_trim": (0.6, 0.5, 0.2), "leather": (0.2, 0.13, 0.08), "leather_dark": (0.08, 0.06, 0.05),
               "bronze": (0.6, 0.45, 0.2), "iron": (0.3, 0.3, 0.32), "void": (0.01, 0.01, 0.01),
-              "plume": (0.6, 0.08, 0.08), "glow": (0.6, 0.9, 1.0)}
+              "edge": (.8,.8,.75), "plume": (0.6, 0.08, 0.08), "glow": (0.6, 0.9, 1.0)}
 
 
 def preview_main(args):
@@ -744,7 +804,7 @@ def build(args):
     los["kilt"] = pipeline.lowpoly(Sk, "kilt_lo", 0.003, args.kilt_tris)
     for nm, (Sg, _) in G.items():
         sym = nm.startswith("helm")
-        los[nm] = pipeline.lowpoly(Sg, nm + "_lo", 0.0026, GEAR_TRIS[nm.split("_")[0]], *gear_bounds(nm, L),
+        los[nm] = pipeline.lowpoly(Sg, nm + "_lo", 0.0026, GEAR_TRIS[nm.split("_")[0]][nm.split("_")[1]], *gear_bounds(nm, L),
                                    symmetry=sym, clean=lambda o: charkit.drop_islands(o, 0.0026, min_verts=30))
     glow_lo = pipeline.lowpoly(Sglow, "glow_lo", 0.0015, 100, symmetry=False)
     for o in los.values():
@@ -903,7 +963,7 @@ def release_qa(args):
     outcomes = {}
     for asset in assets:
         glb = TEAM.guard_out(os.path.join(OUT_MODELS,asset+".glb"))
-        qa_out = TEAM.guard_out(os.path.join(TEAM.QA_DIR,"knight","release",asset))
+        qa_out = TEAM.guard_out(os.path.join(TEAM.QA_DIR,"knight","r23-fix",asset))
         sys.argv = ["qa_model.py","--","--glb",glb,"--out",qa_out,
                     "--max-tris",str(TEAM.BUDGETS[asset]),"--tex","1024"]
         try:
@@ -930,9 +990,9 @@ def parse():
     ap.add_argument("--tiers", default=None)
     ap.add_argument("--device", default="AUTO")
     ap.add_argument("--skin", default="sdf")
-    ap.add_argument("--body-tris", type=int, default=8400)
+    ap.add_argument("--body-tris", type=int, default=9000)
     ap.add_argument("--hand-tris", type=int, default=520)
-    ap.add_argument("--kilt-tris", type=int, default=1500)
+    ap.add_argument("--kilt-tris", type=int, default=1400)
     return ap.parse_args(argv)
 
 

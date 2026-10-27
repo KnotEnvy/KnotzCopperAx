@@ -25,8 +25,9 @@ def srgb(r, g, b):
 # ------------------------------------------------------------------------------------------------ SKELETON
 SKELETON_BASE = dict(
     # white = basic grunt: warm aged ivory, the BRIGHTEST mass of the five tiers; black void behind the ribs
-    bone=srgb(255, 250, 230), bone_dark=srgb(195, 180, 145), bone_grime=srgb(248, 238, 212), bone_soil=srgb(235, 218, 185),
-    teeth=srgb(255, 245, 214), void=srgb(10, 8, 9), void_glow=srgb(60, 22, 10),
+    bone=srgb(250, 241, 215), bone_dark=srgb(135, 111, 77), bone_grime=srgb(220, 200, 161), bone_soil=srgb(181, 154, 114),
+    bone_ao_tint=(0.46, 0.39, 0.29),
+    teeth=srgb(255, 246, 217), void=srgb(10, 8, 9), void_glow=srgb(60, 22, 10),
     iron=srgb(92, 88, 84), iron_patina=srgb(120, 66, 34), iron_patina_amt=0.8,
     leather=srgb(60, 40, 26), leather_worn=srgb(112, 84, 58),
     cloth=srgb(88, 56, 34),                 # ref: brown torn rags (r2 was dusty red)
@@ -37,9 +38,10 @@ SKELETON_BASE = dict(
 SKELETON_TIERS = {
     "white": {},
     "purple": dict(
-        # Elite: DEEP VIOLET end to end. Saturated mid albedo is needed with the actual zero-floor stage key.
-        bone=srgb(140, 70, 180), bone_dark=srgb(48, 16, 65), bone_grime=srgb(116, 50, 154), bone_soil=srgb(100, 38, 140),
-        teeth=srgb(150, 74, 190), void=srgb(10, 4, 16), void_glow=srgb(80, 20, 130),
+        # r23: blue-violet pigment compensates warm stage-3 daylight; chromatic AO preserves violet crevices.
+        bone=srgb(104, 50, 218), bone_dark=srgb(30, 12, 77), bone_grime=srgb(80, 30, 174), bone_soil=srgb(60, 22, 138),
+        bone_ao_tint=(0.37, 0.33, 0.67),
+        teeth=srgb(118, 58, 230), void=srgb(10, 4, 16), void_glow=srgb(80, 20, 130),
         iron=srgb(64, 58, 70), iron_patina=srgb(92, 52, 36), iron_patina_amt=0.6,   # rusty dark helm / pauldrons / breastplate
         cloth=srgb(92, 22, 138), leather=srgb(38, 26, 32),
         wood=srgb(70, 46, 30), wood_dark=srgb(34, 22, 14),
@@ -60,7 +62,7 @@ KNIGHT_BASE = dict(
     void=srgb(4, 5, 8), void_glow=srgb(20, 60, 90),
     glow=(0.55, 0.9, 1.0), glow_strength=3.0,               # two faint cold eye glints
     # rank colour: the TABARD is the big mass (front + back panels), enamel/trim second
-    cloth=srgb(105, 225, 255), cloth_trim=srgb(174, 188, 190),   # Lt.: pale-blue tabard on dark steel
+    cloth=srgb(164, 244, 255), cloth_trim=srgb(174, 188, 190),   # Lt.: pale-blue tabard on dark steel
     plume=srgb(54, 96, 174),
     enamel=srgb(128, 132, 116), enamel_dark=srgb(52, 50, 48), enamel_metal=0.8, enamel_rough=0.42, enamel_helm=False,
 )
@@ -73,11 +75,12 @@ KNIGHT_TIERS = {
     ),
     "gold": dict(   # Gen. Oxide: dark steel + gilded trim/pauldron rims + royal-purple tabard, tallest crest
         cloth=srgb(160, 102, 205), cloth_trim=srgb(255, 220, 100), plume=srgb(154, 62, 202),
-        trim=srgb(255, 220, 100), trim_patina=srgb(164, 120, 44), trim_patina_amt=0.10,
-        enamel=srgb(255, 235, 120), enamel_dark=srgb(250, 215, 95), enamel_metal=0.03, enamel_rough=0.38, enamel_helm=True,
+        trim=srgb(255, 207, 97), trim_patina=srgb(116, 73, 24), trim_patina_amt=0.06,
+        enamel=srgb(245, 183, 66), enamel_dark=srgb(95, 56, 18), enamel_metal=1.0, enamel_rough=0.27, enamel_helm=True,
     ),
 }
 
+# r23 knight-only fix: brighter Lt. pale blue; Gen. gold is metallic 1.0, warm with dark cavity falloff.
 # Phase B r22: palette D FROZEN 2026-10-27. Skeleton data unchanged from candidate C.
 # Knight data use the actual-mesh C/D probe; strict targets remain subject to semantic release measurements.
 # Per-material in-game rim scale (glTF extras kcaRimScale; 1 = engine default). Tuned by in-engine A/B.

@@ -15,6 +15,7 @@ Workbench renders (no Cycles), and needs a Blender slot through `tools/blender-r
 | degenerate faces | WARN | zero-area faces | dissolve degenerate |
 | UVs inside 0-1 | WARN | faces with UVs outside the tile (fine only for intentionally tiling materials) | repack |
 | UV overlap | WARN | pixels covered by two different islands on the SAME texture sheet | mirrored/stacked islands are OK on purpose (hair-card strand sheets); otherwise repack |
+| UV distortion | WARN | faces whose texel density is < ¼ or > 4× the median (crushed / over-stretched) or whose UV winding is opposite to their island (folded); ≥ 2 % = WARN. These print as dark SMEARS in the bake and padding/overlap don't see them (skeleton r22: 36 % bad before repair_smear(), 1 % after) | re-unwrap the bad faces at the right density (see repair_smear in build_enemy_skeleton_team.py); hair/fur card sheets with stacked or mirrored cards trip it on purpose |
 | UV padding | WARN | island pixels closer than 4 px (@ --tex) to a different island, per sheet | more margin in the pack + bake dilation (halo/speck fix) |
 
 `uv.sheets` splits coverage, overlap and padding per texture sheet (materials sharing one Base Color image share a sheet).

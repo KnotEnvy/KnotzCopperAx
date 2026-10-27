@@ -209,6 +209,7 @@ def uv_report(obs, tex, pad_px, out_png):
     scale = res / tex
     rpad = max(1, int(round(pad_px * scale)))
     sheets = {}          # texture sheet -> (island_map, overlap counter); materials sharing one image share a sheet
+    distort = []         # (texel density ratio sqrt(uv/3d), uv winding sign, island, 3d area) per face (UV distortion check)
     def sheet_of(mat):
         if mat is None:
             return "(none)"
@@ -267,7 +268,10 @@ def uv_report(obs, tex, pad_px, out_png):
             if any(u.x < -1e-4 or u.x > 1.0001 or u.y < -1e-4 or u.y > 1.0001 for u in uvs):
                 out_of_range += 1
             a3 = f.calc_area()
-            a2 = abs((uvs[1] - uvs[0]).cross(uvs[2] - uvs[0])) * 0.5
+            cr = (uvs[1] - uvs[0]).cross(uvs[2] - uvs[0])
+            a2 = abs(cr) * 0.5
+            if a3 > 1e-10:
+                distort.append((math.sqrt(a2 / a3), 1 if cr > 0 else (-1 if cr < 0 else 0), isl, a3))
             mat = me.materials[f.material_index] if me.materials and f.material_index < len(me.materials) else None
             mname = mat.name if mat else "(none)"
             skey = sheet_of(mat)
@@ -332,7 +336,22 @@ def uv_report(obs, tex, pad_px, out_png):
         im.file_format = "PNG"
         im.save()
         bpy.data.images.remove(im)
-    return {"uv_islands": gid, "faces_out_of_0_1": out_of_range, "sheets": per_sheet,
+    # UV DISTORTION: crushed / over-stretched faces (density far from the median) and folded faces (UV winding opposite to
+    # the majority of their island). These print as dark smears in the bake (skeleton r22) and padding/overlap miss them.
+    crushed = stretched = folded = 0
+    if distort:
+        dens_all = np.array([x[0] for x in distort])
+        med = float(np.median(dens_all[dens_all > 0])) if (dens_all > 0).any() else 0.0
+        if med > 0:
+            crushed = int((dens_all < 0.25 * med).sum())
+            stretched = int((dens_all > 4.0 * med).sum())
+        maj = {}
+        for _, sg, isl, ar in distort:
+            maj[isl] = maj.get(isl, 0.0) + sg * ar
+        folded = sum(1 for _, sg, isl, ar in distort if sg != 0 and maj.get(isl, 0) != 0 and (sg > 0) != (maj[isl] > 0))
+    uv_distortion = {"faces": len(distort), "crushed_lt_quarter_median": crushed, "stretched_gt_4x_median": stretched,
+                     "folded": folded, "bad_fraction": round((crushed + stretched + folded) / max(1, len(distort)), 4)}
+    return {"uv_islands": gid, "faces_out_of_0_1": out_of_range, "sheets": per_sheet, "uv_distortion": uv_distortion,
             "overlap_px_1024": over_all, "padding_violation_px_1024": viol_all,
             "padding_rule_px": pad_px, "texel_density_px_per_m": density}
 
@@ -476,6 +495,9 @@ def main():
     if uv:
         chk("UVs inside 0-1", "WARN", uv["faces_out_of_0_1"] == 0, f"{uv['faces_out_of_0_1']} faces outside")
         chk("UV overlap", "WARN", uv["overlap_px_1024"] < 50, f"{uv['overlap_px_1024']} px @1024 (mirrored/stacked islands are OK if intended)")
+        ud = uv.get("uv_distortion", {})
+        chk("UV distortion", "WARN", ud.get("bad_fraction", 0) < 0.02,
+            f"{ud.get('crushed_lt_quarter_median',0)} crushed / {ud.get('stretched_gt_4x_median',0)} stretched / {ud.get('folded',0)} folded of {ud.get('faces',0)} faces (smears in the bake; hair-card sheets can be intentional)")
         chk("UV padding", "WARN", uv["padding_violation_px_1024"] < 200,
             f"{uv['padding_violation_px_1024']} px @1024 closer than {a.pad_px}px @{a.tex} (mip bleed → halos)")
 

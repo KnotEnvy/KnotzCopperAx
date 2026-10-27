@@ -29,7 +29,7 @@ from lib.sdf import (V, norm, rot, basis, Sculpt, Sphere, Ellipsoid, Capsule, Ch
 ROOT = os.path.dirname(HERE)
 OUT_MODELS = team.out_dir("skeleton", "skeleton", "out", "1")
 OUT_TEX = os.path.join(OUT_MODELS, "textures")
-CONFIG = dict(seed=223, blade_width=0.11, tris=1800, atlas=1024)
+CONFIG = dict(seed=223, blade_width=0.11, tris=1980, atlas=1024)
 MATS = ["bone", "iron", "leather", "wood", "bronze", "cloth"]
 KINDS = {"bone": "nail", "wood": "leather", "cloth": "cloth"}
 
@@ -56,8 +56,11 @@ def sword_sculpt():
     """Broad, asymmetric grave-bone blade; pits bake into its normal map, never a steel blade."""
     S = Sculpt(materials=MATS, default_mat="bone")
     z0, z1 = 0.035, 0.72
-    blade, tip = lens_blade(z0, z1, CONFIG["blade_width"] / 2, 0.040, 0.012, 0.13)
+    blade, tip = lens_blade(z0, z1, CONFIG["blade_width"] / 2, 0.040, 0.020, 0.13)
     S.add(blade, 0.0, mat="bone")
+    # Broad recessed fuller on both flats: shallow enough to retain a continuous central web.
+    for sy in (-1, 1):
+        S.sub(RoundBox(V(0, sy * 0.020, 0.405), V(0.017, 0.009, 0.270), r=0.012), 0.002, mat="bone")
     # Notched cutting edges break the silhouette at the stage camera.
     for sx, z, r in ((1, 0.24, 0.013), (1, 0.47, 0.010), (-1, 0.35, 0.016), (-1, 0.61, 0.012)):
         w = 0.055 + (0.040 - 0.055) * (z - z0) / (z1 - z0)
@@ -68,7 +71,7 @@ def sword_sculpt():
         for i in range(26):
             z = float(rng.uniform(0.10, 0.73))
             x = float(rng.uniform(-0.026, 0.026))
-            y = sy * (0.012 - abs(x) * 0.13 + 0.001)
+            y = sy * (0.020 - abs(x) * 0.22 + 0.001)
             r = float(rng.uniform(0.0025, 0.0065))
             S.sub(Ellipsoid(V(x, y, z), V(r, r * 0.8, r * 1.5)), 0.0012, mat="bone")
     # Knuckle guard, continuous bone tang and wrapped leather grip.
@@ -79,7 +82,7 @@ def sword_sculpt():
     S.add(RoundCone(V(0, 0, 0.010), V(0, 0, -0.094), 0.017, 0.018), 0.003, mat="leather")
     pts = [V(math.cos(a) * 0.018, math.sin(a) * 0.018, 0.009 - a / (2 * math.pi) * 0.021)
            for a in np.linspace(0, 2 * math.pi * 5, 100)]
-    S.add(Chain(pts, 0.0035, margin=0.01), 0.002, mat="leather")
+    S.add(Chain(pts, 0.0048, margin=0.01), 0.0015, mat="leather")
     S.add(Ellipsoid(V(0, 0, -0.116), V(0.029, 0.023, 0.026)), 0.007, mat="bone")
     for sx in (-1, 1):
         S.add(Sphere(V(sx * 0.020, 0, -0.123), 0.018), 0.005, mat="bone")
@@ -119,6 +122,10 @@ def p_wood(c, pal):
 def p_bone(c, pal):
     n = c.noise(18.0, 3, 211)
     rgb = np.tile(pal["bone"], (c.n, 1)) * (0.96 + 0.05 * n)[:, None]
+    # Centre fuller ages darker; bevels remain clean ivory, with elongated mineral streaks.
+    fuller = (1-shaders.smooth01(np.abs(c.P[:,0]), .012, .026)) * shaders.smooth01(c.P[:,2], .08,.17) * (1-shaders.smooth01(c.P[:,2],.62,.73))
+    streak = 0.5 + 0.5*np.sin(c.P[:,0]*430 + c.noise(8,2,212)*3)
+    rgb = shaders.mix(rgb, pal["bone_grime"], fuller*.42 + streak*.12)
     rgb = shaders.mix(rgb, pal["bone_grime"], shaders.smooth01(c.cav, 0.02, 0.45) * 0.75)
     rgb = shaders.mix(rgb, pal["bone_dark"], shaders.smooth01(c.cav, 0.3, 0.75) * 0.45)
     return shaders.out(c.n, rgb, np.clip(0.68 - 0.1 * c.ridge, 0.5, 0.85))

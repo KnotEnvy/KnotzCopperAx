@@ -3,10 +3,10 @@
   "title": "Enemies art 2: Grave Skeleton + Hollow Knight",
   "wave": "B",
   "status": "critic",
-  "iter": 3,
-  "score": 6.5,
+  "iter": 4,
+  "score": 7,
   "verdict": "FAIL",
-  "gap": "Board C2 r22 TEAM rebuild (Muse 6.5 / Sol 7.0 / Opus 6.25) = 6.5 (Sept 6.42). FIXED: all three seats named all 5 tiers blind at 50 % on stages 1-2 (Opus also 3-4); readability 8. Largest gap (all three): Hollow Knight plate = plain toy geometry (smooth grey cuirass, ribbed drainpipe limbs, bucket helm, Gen. gold pauldrons like flat yellow card/tubes) -> forged layered plate: overlapping lames, shaped cuirass with ridge + fauld, couters/poleyns, bevelled bright edge trim, true metallic gold. Also: skeleton limbs = single smooth tubes + paddle feet, chalk-flat bone (no AO/grime); flat plank sword + plain shield; tan halo bleed around purple skull/ribs + purple splotches on the breastplate; one pale-blue pennant on every halberd; Lt. tabard fades under stage-4 blue night; purple -> mauve in stage-3 daylight; halberd head never framed.",
+  "gap": "Board C2 r23 xhigh fix (Muse 7.5 / Sol 7.0 / Opus 6.0) = 7.0 (r22 6.5, Sept 6.42). All seats named the 5 tiers blind at 50 % (readability 8.5). Credited: forged layered knight plate + metallic gold shoulders, fullered sword, bossed shield, skeleton rise. Gaps: skeleton bone = smooth moulded plastic (no porous/chipped detail, cavity staining) and the purple elite reads blue-violet (HSV hue ~245, wants 265-285) with armour bits collapsing to black at game camera (Opus); knight cuirass + helm dome still smooth shells with boxy helm side panels, gold reads ochre in-game; elite carries the white tier's ivory sword; halberd head never framed in showcase (camera); knight heavy has little torso weight.",
   "note": "r2: blued steel + rank enamel masses (silver-blue / crimson / gilded), warm ochre bone; stage 1 + stage 2 in-game lineups, 0 errors, 0 stretched",
   "shots": [
     "progress/shots/enemies-art-2/critic-r2/lineup_combo.png",
@@ -49,8 +49,16 @@
       "verdict": "FAIL",
       "gap": "Board C2 r22 TEAM rebuild (Muse 6.5 / Sol 7.0 / Opus 6.25) = 6.5 (Sept 6.42). FIXED: all three seats named all 5 tiers blind at 50 % on stages 1-2 (Opus also 3-4); readability 8. Largest gap (all three): Hollow Knight plate = plain toy geometry (smooth grey cuirass, ribbed drainpipe limbs, bucket helm, Gen. gold pauldrons like flat yellow card/tubes) -> forged layered plate: overlapping lames, shaped cuirass with ridge + fauld, couters/poleyns, bevelled bright edge trim, true metallic gold. Also: skeleton limbs = single smooth tubes + paddle feet, chalk-flat bone (no AO/grime); flat plank sword + plain shield; tan halo bleed around purple skull/ribs + purple splotches on the breastplate; one pale-blue pennant on every halberd; Lt. tabard fades under stage-4 blue night; purple -> mauve in stage-3 daylight; halberd head never framed.",
       "shot": "progress/shots/enemies-art-2/critic-r2/lineup_combo.png"
+    },
+    {
+      "t": "2026-10-27T21:30:31.116Z",
+      "iter": 4,
+      "score": 7,
+      "verdict": "FAIL",
+      "gap": "Board C2 r23 xhigh fix (Muse 7.5 / Sol 7.0 / Opus 6.0) = 7.0 (r22 6.5, Sept 6.42). All seats named the 5 tiers blind at 50 % (readability 8.5). Credited: forged layered knight plate + metallic gold shoulders, fullered sword, bossed shield, skeleton rise. Gaps: skeleton bone = smooth moulded plastic (no porous/chipped detail, cavity staining) and the purple elite reads blue-violet (HSV hue ~245, wants 265-285) with armour bits collapsing to black at game camera (Opus); knight cuirass + helm dome still smooth shells with boxy helm side panels, gold reads ochre in-game; elite carries the white tier's ivory sword; halberd head never framed in showcase (camera); knight heavy has little torso weight.",
+      "shot": "progress/shots/enemies-art-2/critic-r2/lineup_combo.png"
     }
   ],
   "created": "2026-09-26T00:01:31.435Z",
-  "updated": "2026-10-27T17:19:41.605Z"
+  "updated": "2026-10-27T21:30:31.116Z"
 }
