@@ -1,4 +1,29 @@
-# Resume point (2026-10-26: C2 round 18 owner model round DONE — owner playtest)
+# Resume point (2026-10-27: Brann team rounds DONE; next = per-model teams on the lowest-scored models)
+
+- **New method:** `.claude/skills/kca-model-builder/`. Steps: blueprint → parametric script → `scripts/qa_model.py` →
+  one release → in-engine checks. Per-model agent team: reference artist (Sol image gen), lead (Opus), face / hair /
+  gear Blender specialists (Sol), texture (Sol), rig + anim (Opus), QA critic (Spark). Shared part-edit interface:
+  `blender/brann_team.py` + `build_hero_brann_team.py`. Reusable scenarios: `tools/scenarios/team/` (blade_gate, views,
+  clip_contract, sheets, select).
+- **Brann:** board 6.17 (r17) → 6.27 (r19 team pilot) → **6.5** (r20 quick fix). The r21 fix adds a Tier-B face with
+  lips, lids and eyes, a filled ear notch, a dark scalp and a select_ready pose. Not boarded.
+  - Build chain: team build (donor + parts in progress/tmp/brann_team) → blender/brann_fix.py (r20) →
+    blender/brann_fix2.py (r21). Each step reads its baseline from progress/tmp/brann_fix*/baseline; keep those folders.
+  - Lesson: the team + skill wins on geometry, gear, animation safety and face texel density. Hair and fur written as
+    code failed 4×. Owner: hair/fur only need to look decent; the rest of the model matters most.
+- **Owner rules (2026-10-26/27):**
+  - Heroes and bosses get up to 75k tris.
+  - Perf tiers: Low = GTX 1650 Ti ≤ 12 ms (achieved; now 9.5); High = RTX 4080 class (1440p ≤ 12 ms on the 5070; now 1.4).
+  - Fix rounds use xhigh models.
+  - Next: work the 3D models one at a time, LOWEST score first. Models ≥ 7.5 wait for a special one-on-one round with the
+    owner.
+  - Queue: enemies-art-2 Skeleton + Hollow Knight 6.42 → Seraphine 6.67 (r18 rebuild not yet boarded) → Gorrim 6.8 (owner
+    says he's good: ask) → mounts 7.42. Stage environments (5.0-6.08) are also low: ask the owner whether to include them.
+- **Published:** GitHub main 9d9a464 (master b0488b3).
+- **Cleanup 2026-10-27:** prune-progress --keep-days 1 applied (157 GB) and the 14 GB bench archive deleted; disk 18 %.
+  Brann's build inputs and the scenario scripts were preserved.
+
+# Previous resume point (2026-10-26: C2 round 18 owner model round DONE)
 
 Owner direction: per-model art work. Owner is the critic this round (no board). Heroes and bosses may now use up to
 **75,000 triangles** (tools/validate-glb.mjs, docs/ART_PIPELINE.md). Gorrim is considered good.
