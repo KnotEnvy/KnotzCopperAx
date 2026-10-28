@@ -1,0 +1,36 @@
+SERAPHINE SELECT-SCREEN ANIMATION FIX (Claude Opus 5.5, xhigh). Project root /home/knotz2/code/KnotzCopperAx. Dev server :5190.
+OWNER (after playtesting the r30 Amazon Seraphine, 2026-10-28): "she looks amazingly better and is what we are looking for; the only
+thing: she doesn't have her selection screen animation — she's already in her selected pose before being selected, and once selected
+doesn't move." This is the LAST item before the owner calls all hero models good to go. Keep the scope to the select screen.
+CAUSE (verified by the orchestrator): src/anim/clips/hero_seraphine.js sets BOTH `select_stand` and `select_ready` to the same
+SELECT_PRESENTATION (the raised-Dawn contrapposto, a 120-frame loop). src/ui/select3d.js plays `select_stand` while she is
+unselected/hovered (standClip) and `select_ready` (restart) on READY (confirm), so nothing changes on selection. Compare Brann
+(src/anim/clips/hero_brann.js): select_stand = a presentation stance loop; select_ready = a 90-frame one-shot heroic beat (gather low →
+heave the blade up → settle in a high guard; loop:false, the last key holds with breathing). Gorrim has no select_ready (→ 'victory').
+DO:
+ 1. select_stand = an UNSELECTED ready stance that is clearly NOT the raised pose: the r29 poses sheet's IDLE (docs/refs/c2/heroes/
+    seraphine_r29_poses.png panel 1: contrapposto, weight on one hip, both sabres low and ready), looping with life (weight sway,
+    breathing, wrist play) — reuse/adapt IDLE_KEYS, but present the blades to the select camera (it sits ~20° off her forward axis,
+    char-space dir ≈ [0.92, 0.19, 0.35]; an edge-on blade reads as a needle: turn the flats toward the camera).
+ 2. select_ready = a one-shot SELECTION BEAT (~1.0-1.5 s) from that stance into the sheet's SELECT pose (panel 4, the current SEL():
+    Dawn raised over the crown, Dusk low): e.g. a quick gather/coil, Dawn swept up in a confident arc (a wrist flourish / twirl of
+    Dusk is welcome), plant into the raised pose with a small overshoot and settle; the hair and loincloth springs should react.
+    loop:false; follow Brann's select_ready conventions (plant, breathe, grip/guard flags, ease).
+ 3. KEEP HER MOVING AFTER SELECTION: the animator has no clip chaining (one-shots clamp on their last key). Add an ADDITIVE hook in
+    src/ui/select3d.js: when a hero's `select_ready` has finished (animator cur.name === 'select_ready' && cur.done, or the 'end'
+    event Animator._emit fires), play `select_hold` IF that hero's clip set defines it (fade ~0.3 s); heroes without `select_hold`
+    behave exactly as now. Define Seraphine's `select_hold` = the raised-pose loop (SELECT_PRESENTATION or a livelier version:
+    breathing, a slow weight shift, Dawn's wrist play, a head turn) so she stays alive while she waits. Make sure cancel/deselect
+    (idle(idx) → standClip) and taunt still work, and that both players' select heroes behave (1P and 2P slots).
+ 4. Do not change any other clip of hers (verify the clip contract: only select_stand / select_ready changed + select_hold added) or
+    any other hero's bakes/behaviour (Brann and Gorrim byte-identical clip contracts; their select flow unchanged).
+GATES: skinCheck 0 on the three select clips (both meshes); no blade through her body, head, hair or legs across stand → ready → hold
+and during the crossfades (run the select job of progress/tmp/seraphine_r30/anim/cap_r30.sh or blender/seraphine_r30/cap_r30.sh, or
+blade_gate-style probes on these clips); the select screen in the real game: capture (1600x900, both players) the hovered stand
+(~3 s), the READY transition as a strip at ≥ 30 fps, and ~5 s after READY (she keeps moving), for Seraphine as 1P and as 2P, plus a
+check that Brann and Gorrim's select still look the same. 0 page/console errors.
+EVIDENCE progress/shots/hero-seraphine/select-anim/ (stand sheet, ready strip, hold sheet, 1P/2P, before/after). Notes: docs/notes/
+hero-seraphine.md new section "## Select-screen animation (r31)". Node: /home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/
+bin/node (an "fnm env" error line is harmless). Git: hands off (the orchestrator commits). Kill every process you start. TIME CAP ~60 min.
+End with ONE fenced json block:
+{"role":"select-anim","clips_changed":[".."],"clips_added":[".."],"select3d_hook":"..","gates":{"skin":n,"blades":"..","console_errors":n},"others_unchanged":"..","evidence":"..","open_issues":[..]}

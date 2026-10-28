@@ -185,6 +185,66 @@ const SELECT_PRESENTATION = {
   frames: 120, loop: true, plant: 1, guard: 0, breathe: 0.8, tags: ['idle'],
   keys: [{ f: 0, ...SEL(0) }, { f: 60, ease: 'inOut', ...SEL(1) }, { f: 120, ease: 'inOut', ...SEL(0) }],
 };
+// C2 r31 (owner playtest of r30: "she's already in her selected pose before being selected, and once selected doesn't move"):
+// three select clips instead of one shared loop. src/ui/select3d.js plays select_stand while she is unselected / hovered,
+// select_ready (one-shot) on READY, then select_hold (loop) once select_ready has finished.
+// CAM = the select camera's direction in character space (~20 deg to her right, a little above): flats face it (an edge-on
+// sabre reads as a needle on this set).
+const CAM = [0.92, 0.19, 0.35];
+// select_stand = the r29 poses sheet panel 1 (IDLE): the idle's contrapposto (weight on the right hip, both sabres LOW and
+// READY, gate-proven hand/blade lines) as a slower 3 s loop, the head turned toward the camera, the flats rolled to the camera
+// (Dusk's flat a little less, so its curve still bows away from the front thigh) with a slow wrist roll that catches the light.
+const STAND_KEYS = Array.from({ length: 37 }, (_, i) => {
+  const u = i / 36, a = TAU * u, s1 = Math.sin(a), c1 = Math.cos(a), c2 = Math.cos(2 * a), s2 = Math.sin(2 * a);
+  return {
+    f: i * 5,
+    pose: { ...torso({ pelvis: -18 + 2 * c1, yaw: 6 + 2 * s1, pitch: -3 + 0.8 * c2, roll: 4 - 1.5 * s1, pelvisRoll: -7 + 1.5 * s1, look: 0.95, hy: -9 + 3 * Math.sin(a + 0.8), hr: -2.5 + s1, hp: 3 }),
+      clavicle_R: [-0.8 * (1 + s1), 2 * s1, 0], clavicle_L: [0.8 * (1 - s1), 2 * s1, 0], ...ELBOW_DOWN },
+    hips: [0.01 + 0.006 * c1, -0.005 - 0.004 * (1 - Math.cos(4 * a)), 0.05 + 0.008 * s1],
+    ...(i === 0 ? IDLE_FEET : {}),
+    wpn: W([0.22 + 0.02 * s1, -0.78 + 0.012 * c2, 0.46], dir(62 + 9 * Math.sin(a + 0.6), -48 + 5 * Math.sin(2 * a + 1)), [CAM[0], CAM[1] + 0.25 * s2, CAM[2]]),
+    wpnL: WL([0.22 - 0.02 * s1, -0.78 + 0.01 * c2, -0.48], dir(-72 - 8 * Math.sin(a + 1.4), -48 + 5 * Math.sin(2 * a + 2)), [0.95, 0.15 - 0.25 * Math.sin(2 * a + 1.2), -0.05]),
+  };
+});
+// select_hold = the raised SELECT pose (SEL, panel 4) kept alive while she waits: two breaths per 4 s loop (SEL's own b), a slow
+// weight shift between the hips with the chest countering, Dawn's wrist play over the crown (+-5 deg, a slow flat roll that
+// glints), Dusk's tip circling a little, and a slow head turn toward / away from the camera. Same body line as SEL at every key.
+const SELH = (u) => {
+  const a = TAU * u, s1 = Math.sin(a), b = 0.5 * (1 - Math.cos(2 * a));
+  const k = SEL(b);
+  return {
+    ...k,
+    pose: { ...k.pose, ...torso({ pelvis: -10 - b, yaw: 6 + b - 1.5 * s1, pitch: -4 - b * 0.6, roll: -4 - 1.2 * s1, pelvisRoll: 6 + 1.5 * s1, look: 0.7, hy: -14 + 6 * Math.sin(a + 1), hp: 4 - b, hr: 2 + 1.5 * s1 }) },
+    hips: [0.0, -0.03 - b * 0.004, -0.04 + 0.012 * s1],
+    wpn: W([0.05 + 0.012 * s1, 0.98 + b * 0.01, 0.22], dir(-100 - b * 3 + 5 * Math.sin(2 * a + 0.5), 35 + b + 3 * Math.sin(a)), [0.9, 0.2 + 0.12 * Math.sin(2 * a), 0.35]),
+    // Dusk 6 deg further out than SEL (hand 1.7 cm out): SEL's own Dusk passes ~1.5-2 cm from the left thigh skin, so its circle
+    // only swings outward of that line (r31 probe: min 1.5 cm -> see notes)
+    wpnL: WL([0.12, -0.76 - b * 0.005, -0.49], dir(-36 + b * 2 + 3 * Math.sin(2 * a + 2), -50 + b + 2 * Math.sin(a + 1)), [0.9, 0.2, -0.3]),
+  };
+};
+const HOLD_KEYS = Array.from({ length: 13 }, (_, i) => ({ f: i * 20, ...SELH(i / 12) }));
+// select_ready = the SELECTION BEAT (1.4 s, one-shot) from the stand into SEL: a quick coil (knees give, chin down, the chest
+// winds right, Dawn's wrist cocks back by the hip, Dusk snaps up to a forward guard) -> Dawn swept up the right side in one arc
+// (forward-out, vertical beside the head, then laid LEFT over the crown) while Dusk fans up and back down the left side in the
+// camera plane and the right foot steps out to the select stance -> plant with an overshoot (hips dip, Dawn past its line) ->
+// rebound -> settle on select_hold's first key (no pop into the hold). Feet: plant off for the step, back on at the plant.
+const READY_KEYS = [
+  { f: 0, ...STAND_KEYS[0], plant: 1 },
+  { f: 10, pose: { ...torso({ pelvis: -20, yaw: -6, pitch: -9, roll: 2, pelvisRoll: -5, look: 0.8, hy: -10, hp: -6 }), clavicle_R: [-2, -3, 0], clavicle_L: [1, 2, 0], ...ELBOW_DOWN },
+    hips: [0.01, -0.065, 0.04], ...IDLE_FEET, plant: 1,
+    wpn: W([0.12, -0.62, 0.42], dir(120, -40), CAM), wpnL: WL([0.38, -0.5, -0.36], dir(-90, 0), [0.95, 0.15, 0]) },
+  { f: 19, pose: { ...torso({ pelvis: -14, yaw: 2, pitch: -2, roll: 0, pelvisRoll: 0, look: 0.8, hy: -12, hp: 0 }), clavicle_R: [-6, 4, 0], clavicle_L: [2, 0, 0], ...arm('R', { upper: [0.4, 0.2, 0.8] }), ...arm('L', { upper: [0.1, -0.7, -0.6] }) },
+    hips: [0.0, -0.025, 0.0], ...feet([0.07, 0.0, -0.03, 0, 18], [-0.02, 0.05, 0.06, 0, 5]), plant: 0,
+    wpn: W([0.55, -0.1, 0.5], dir(30, 25), CAM), wpnL: WL([0.32, -0.38, -0.44], dir(-80, 60), [0.95, 0.15, 0.1]) },
+  { f: 28, pose: { ...torso({ pelvis: -10, yaw: 7, pitch: 2, roll: -3, pelvisRoll: 4, look: 0.75, hy: -14, hp: 6 }), clavicle_R: [-9, 5, 0], clavicle_L: [2, 0, 0], ...arm('R', { upper: [0.2, 0.7, 0.65] }), ...arm('L', { upper: [0.1, -0.9, -0.4] }) },
+    hips: [0.0, -0.01, -0.03], ...feet([0.0, 0.0, -0.02, 0, 20], [0.08, 0.012, 0.1, 0, 4]), plant: 0,
+    wpn: W([0.36, 0.6, 0.5], dir(0, 78), CAM), wpnL: WL([0.18, -0.55, -0.5], dir(-110, 10), [0.95, 0.15, -0.1]) },
+  { f: 38, ease: 'outCubic', ...SEL(3), hips: [0.0, -0.058, -0.045], ...feet([0.0, 0, -0.02, 0, 20], [0.08, 0, 0.1, 0, 4]), plant: 1,
+    wpn: W([0.05, 1.02, 0.22], dir(-112, 32), [0.9, 0.2, 0.35]), wpnL: WL([0.12, -0.78, -0.5], dir(-42, -47), [0.9, 0.2, -0.3]) },
+  { f: 52, ease: 'inOut', ...SEL(-0.6), hips: [0.0, -0.024, -0.038], wpn: W([0.05, 0.975, 0.22], dir(-96, 37), [0.9, 0.2, 0.35]), wpnL: WL([0.12, -0.757, -0.49], dir(-34, -50), [0.9, 0.2, -0.3]) },
+  { f: 66, ease: 'inOut', ...SELH(0), hips: [0.0, -0.034, -0.04] },
+  { f: 84, ease: 'inOut', ...SELH(0) },
+];
 
 export default {
   rig: 'humanoid', character: 'seraphine', priority: 10,
@@ -583,8 +643,13 @@ export default {
     // select_stand (C2 r2, hero-weapons; src/ui/select3d.js plays it when it exists, else idle): the select camera is
     // ~20 deg off her forward axis (char-space dir ≈ [0.92, 0.19, 0.35]); Dawn raised on the right, Dusk low on the left,
     // both flats to the camera so the gold / violet PAIR reads.
-    select_stand: SELECT_PRESENTATION,
-    select_ready: SELECT_PRESENTATION,
+    // C2 r31: three clips (owner: "already in her selected pose before being selected, and once selected doesn't move"):
+    // select_stand = the sheet's IDLE stance (sabres low and ready, flats to this camera); select_ready = the one-shot
+    // selection beat into the raised pose (select3d.js plays it on READY); select_hold = the raised pose kept alive, played by
+    // select3d.js once select_ready has finished (heroes without select_hold keep their clamped last key).
+    select_stand: { frames: 180, loop: true, plant: 1, breathe: 0.7, tags: ['idle'], keys: STAND_KEYS },
+    select_ready: { frames: 84, loop: false, plant: 1, guard: 0, breathe: 0.8, keys: READY_KEYS },
+    select_hold: { frames: 240, loop: true, plant: 1, guard: 0, breathe: 0.8, tags: ['idle'], keys: HOLD_KEYS },
     // magic: blades crossed low, then flung up into a burning V (castPeak)
     magic_cast: {
       frames: 50,

@@ -1,3 +1,17 @@
+# Resume point (2026-10-28 evening: Seraphine "Amazon" ACCEPTED by the owner → all hero models good to go; WAIT for owner)
+
+- **Seraphine r29 "Amazon" rebuild + r30 Opus xhigh fix + r31 select-screen animation:** owner after playtesting: "she looks
+  amazingly better and is what we are looking for". Live hero_seraphine.glb d5270819 (68,712 tris). New Red Sonja / Tyris Flare
+  reference sheets docs/refs/c2/heroes/seraphine_r29_*; build blender/build_hero_seraphine_r29.py + seraphine_r29_*.py (+ r30 scripts
+  archived in blender/seraphine_r30/, parts in progress/tmp/seraphine_r29|r30 — keep those folders). Boards (4 seats: Sonnet/Haiku/
+  Terra/Sol high): r24 6.13 → r25 6.13 (armour/harness/boots credited; face mouth/chin/neck + striped mane remain the critics' gaps;
+  back loincloth notch and bronze ≈ skin value at the game camera are cheap follow-ups). Select screen: select_stand = sheet idle loop,
+  select_ready = 1.4 s beat into the raised-Dawn pose, select_hold loop after it (additive hook in src/ui/select3d.js; Brann/Gorrim
+  unchanged).
+- **Hero/enemy boards now:** Gorrim 7.08, Skeleton + Hollow Knight 7.0, Brann 6.5, Seraphine 6.13 (owner-accepted).
+- **NEXT: wait for the owner's instructions** before moving on to scenes and environments (stage envs 5.0-6.08 have old boards).
+- Not pushed to GitHub yet (publish at session end: `node tools/publish-github.mjs --commit --push`). Dev server :5190 up.
+
 # Resume point (2026-10-28 11:45: Seraphine r29 "Amazon" rebuild PROMOTED → owner playtest / Opus xhigh face fix round)
 
 - **Seraphine r29 (hero-seraphine, special owner round):** NEW body from the CC0 female base mesh on the r28 armature (parts-only

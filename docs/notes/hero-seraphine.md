@@ -1413,3 +1413,46 @@ One fix iteration on r29 (board r24 6.13). Briefs docs/notes/c2-briefs/amazon_fi
   your r29 fallback re-stamp is correct); I re-validate on the release body. Preview (numpy-patched r29 GLB, not for release)
   anim/glb/r29_grip2.glb ec1ac8aa…: skinCheck 0 on 58 clips (g1), hands r29 | r30 progress/shots/hero-seraphine/r30-fix/anim/
   hands_sbs_*.png. Gate script copy: progress/tmp/seraphine_r30/anim/cap_r30.sh (cap_r29.sh jobs + `hands`; output r30-fix/anim/<tag>).
+
+## Select-screen animation (r31)
+Owner playtest of r30 (2026-10-28): "she doesn't have her selection screen animation — she's already in her selected pose before
+being selected, and once selected doesn't move." Cause: `select_stand` and `select_ready` were the same SELECT_PRESENTATION loop.
+Fix (Opus 5.5, select screen only):
+- **select_stand** (180 f loop, `STAND_KEYS`): the r29 poses sheet panel 1 IDLE stance: IDLE_KEYS' contrapposto, hand and blade lines,
+  over 3 s instead of 2 s, head turned toward the select camera (hy −9 ± 3), flats rolled to the camera (`CAM` = [0.92, 0.19, 0.35];
+  Dusk a little less), wrist play ±9/±8°, slow flat roll. guard default (as idle).
+- **select_ready** (84 f = 1.4 s one-shot, `READY_KEYS`, guard 0, plant per key): f0 = the stand → f10 coil (knees give, chin
+  down, chest winds right, Dawn's wrist cocked back by the hip, Dusk snaps to a forward guard) → f19 Dawn swept forward-out, Dusk
+  fans up the left side in the camera plane, right foot lifts (plant 0) → f28 Dawn vertical beside the head, Dusk back out → f38
+  plant (`outCubic`, plant 1): SEL(3) with an overshoot (hips dip −0.058, Dawn past its line at az −112) → f52 rebound → f66/f84
+  settle on `select_hold`'s first key (no pop into the hold). Springs stay on (meta springs 1), so the mane and loincloth
+  respond to the step and the plant (not measured separately).
+- **select_hold** (240 f loop, `HOLD_KEYS` = SELH(u)): SEL kept alive: two breaths per loop (SEL's b), a weight shift between the hips
+  with the chest countering, Dawn's wrist play over the crown (±5° az, ±3° el, flat roll), Dusk's tip circling, a slow head turn.
+  Dusk sits 6° further out than SEL (hand 1.7 cm out): see the probe below.
+- **src/ui/select3d.js** (additive, in `update(dt)`): a hero whose animator is on `select_ready` with `cur.done` AND whose clip set
+  has `select_hold` plays `select_hold` (fade 0.3). Brann (select_ready clamps) and Gorrim (no select_ready → victory) never match.
+  idle(idx) (BACK) and taunt(idx) are unchanged and take over from the hold (the hook only looks for a finished `select_ready`).
+- Clip contract vs r30 (`progress/tmp/seraphine_r31/anim/hero_seraphine.r30.js`): changed select_stand, select_ready; added
+  select_hold; 39 same. hero_brann.js / hero_gorrim.js byte-identical (sha 6e00230b… / 6fc932b1…).
+GATES (dev :5190, public GLB):
+- skinCheck (`skin_all.mjs`, CLIPS = the three, 24 samples, body + hair meshes): **0** on all three (select-anim/skin2/skin.json).
+- Blade vs body (new probe: each sabre's CURVED centre line from its own mesh vs every CPU-skinned body + groom vertex, holding
+  hand/forearm excluded; `progress/tmp/seraphine_r31/anim/select_trans_probe.mjs`, showcase, 60 Hz, real fades: stand at 3 phases →
+  ready (fade .12) → hold (fade .3) → stand (fade .12), + BACK mid-beat at .2/.4/.55 s; 678 frames): frames < 1.5 cm = **0**.
+  Minima: ready Dawn 2.75 cm (right thigh, at the coil) / Dusk 3.75 cm; hold Dawn 7.3 cm (hair, over the crown) / Dusk 3.0 cm
+  (left thigh); cancel 6.0 / 5.0; mid-beat cancel 5.1 / 9.0 (select-anim/trans3/trans.json). Iteration 1 had Dusk 1.4 cm from the
+  left thigh at the plant and in the hold (SEL's own Dusk line is ~1.5–2 cm from the thigh skin) and Dawn 2.1 cm from the mane at
+  f28 → Dusk 6° out + hand 1.7 cm out in the plant/hold, Dawn's f28 hand further out with the blade straight up.
+- Real game (title → select, 1600×900, `select_anim.mjs`, PH=A = Seraphine 1P with 2P joined/unlocked on Gorrim; PH=BO = Gorrim
+  READY/BACK as 2P, Brann READY/BACK as 1P, then Seraphine 2P with 1P unlocked on Brann; two sessions because the 30 s select timer
+  auto-readies): clips per phase stand → ready → hold (hold entered exactly at 1.4 s after READY, both slots), taunt plays over the
+  hold, BACK → select_stand; Brann READY = select_ready (done, clamped, no hold), Gorrim READY = victory, both as before. Same probe
+  in-game (33–200 ms samples): min 2.7 cm, 0 frames < 1.5 cm. **0 page / console errors** in every run.
+EVIDENCE progress/shots/hero-seraphine/select-anim/: before_after_1P_hovered.png (r30 raised while only hovered | r31 low stance),
+  before_after_1P_ready_end.png, before_after_1P_hold_5s.png, after_1P_stand_sheet.png, after_1P_ready_strip_30fps.png (+ .mp4),
+  after_1P_hold_sheet.png, after_1P_cancel_strip.png, after_1P_taunt_strip.png, after_2P_{stand,hold}_sheet.png,
+  after_2P_ready_strip_30fps.png, after_{brann,gorrim}_ready_sheet.png, before_after_{brann,gorrim}_ready.png, full frames in
+  after_A/ after_BO/ (+ anim.json per-frame clip/time/blade rows, summary.json), clip_contract.json. The r30 "before" run (before/)
+  kept only its full frames: its crops used a wrong box and its 2P phase was cut (HMR reload + the 30 s timer).
+  Sheets: `node progress/tmp/seraphine_r31/anim/make_sheets.mjs <before> <after> <out>`.
