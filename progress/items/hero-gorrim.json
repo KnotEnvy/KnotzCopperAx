@@ -3,10 +3,10 @@
   "title": "Hero: Gorrim Knotbeard (Blender)",
   "wave": "B",
   "status": "critic",
-  "iter": 4,
-  "score": 6.8,
+  "iter": 5,
+  "score": 7.08,
   "verdict": "FAIL",
-  "gap": "Face mouth region: a flat near-black horizontal slot/plate spans the full width between nose base and moustache top (nw_face-front), and the beard below reads as a lumpy clay blob with no strand/lock flow, so at portrait range the face reads as a nose sitting on a mail slot on a sponge. Replace the slot with a warm-shaded moustache root/upper-lip overlap and give the beard carded lock groups with strand-direction normals.",
+  "gap": "Board C2 r25 TEAM rebuild (Muse 7.17 / Sol 7.17 / Opus 6.58). Credited: black mouth slot gone (lower lip), beard locks + 3 braided plaits with brass rings, helm + nose guard, unobscured head (axe carry), forward-leaning run, strong select silhouette. Gaps: BRACERS = hollow barrels (keg L, donut R, empty cuff cavities, no taper) (Sol largest); FUR MANTLE = smooth lumpy blanket, wet smeared horizontal texture, flat grey mail disc per shoulder -> dark blob + grey ball at Duel/stage cameras (Opus largest); MOUTH at portrait range: moustache = two smooth cones/plastic leaves over a shadow cleft (Muse largest); beard one flat orange, no root-to-tip value; faceted cheeks/brow, woven micro-pattern, pale slivers at eye corner/nose; mail skirt pale grey on stage 1; walk/run lock the upper body + axe; low contrast vs the orange Duel arena.",
   "note": "r4: 2 separate brows, bare glabella, dorsum ridge + alar/nasofacial creases, deeper canthus/supraorbital groove, bigger open eyes, cool shadow skin painter",
   "shots": [
     "progress/shots/hero-gorrim/r4critic/v_-35/shot.png",
@@ -49,8 +49,16 @@
       "verdict": "FAIL",
       "gap": "Face mouth region: a flat near-black horizontal slot/plate spans the full width between nose base and moustache top (nw_face-front), and the beard below reads as a lumpy clay blob with no strand/lock flow, so at portrait range the face reads as a nose sitting on a mail slot on a sponge. Replace the slot with a warm-shaded moustache root/upper-lip overlap and give the beard carded lock groups with strand-direction normals.",
       "shot": "progress/shots/hero-gorrim/r4critic/v_-35/shot.png"
+    },
+    {
+      "t": "2026-10-28T03:06:57.581Z",
+      "iter": 5,
+      "score": 7.08,
+      "verdict": "FAIL",
+      "gap": "Board C2 r25 TEAM rebuild (Muse 7.17 / Sol 7.17 / Opus 6.58). Credited: black mouth slot gone (lower lip), beard locks + 3 braided plaits with brass rings, helm + nose guard, unobscured head (axe carry), forward-leaning run, strong select silhouette. Gaps: BRACERS = hollow barrels (keg L, donut R, empty cuff cavities, no taper) (Sol largest); FUR MANTLE = smooth lumpy blanket, wet smeared horizontal texture, flat grey mail disc per shoulder -> dark blob + grey ball at Duel/stage cameras (Opus largest); MOUTH at portrait range: moustache = two smooth cones/plastic leaves over a shadow cleft (Muse largest); beard one flat orange, no root-to-tip value; faceted cheeks/brow, woven micro-pattern, pale slivers at eye corner/nose; mail skirt pale grey on stage 1; walk/run lock the upper body + axe; low contrast vs the orange Duel arena.",
+      "shot": "progress/shots/hero-gorrim/r4critic/v_-35/shot.png"
     }
   ],
   "created": "2026-09-24T18:14:45.615Z",
-  "updated": "2026-09-26T08:54:03.011Z"
+  "updated": "2026-10-28T03:06:57.581Z"
 }

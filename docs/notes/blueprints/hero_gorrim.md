@@ -46,6 +46,28 @@ GLOBAL: height 1.434 m (horn tips), body 1.38 · facing +Z glTF (−Y Blender) �
 (NO new bones this round) · BUDGET: hard cap 75,000; team cap 68,000; PLAN ≈ 62,000 (perf headroom: Low 1650 Ti is at 9.5 ms).
 Sheets: body 2048 (`M_hero_gorrim`) + gear 2048 (`M_hero_gorrim_gear`) + groom 2048 MASK (`M_hero_gorrim_groom`) — decision D1.
 
+## Fix round r26 targets (model / release owner: Sol)
+
+Retain r25 identity, rig, sockets and all unrelated parts. Snapshot r25 before edits. Work within existing part/tile interfaces;
+one integrated release after scratch review, restore donor export attributes before the kilt weight patch, then atomic promotion.
+
+| part | attachment / method | budget | r26 visible target |
+|---|---|---|---|
+| bracers | forearm/hand; closed tapered fitted shell, brass bands, panel seams/rivets | 2,400 | wrist closely fitted; no dark barrel cavity; proximal armour stays substantial |
+| coif + mantle trim | head/neck/chest/clavicle; reduced mail drape plus BVH-rooted directional tapered tufts and fitted shoulder iron | 3,000 | broken fur edge at yaw90/180, matte roots/tips, shoulder steel tucked under fur |
+| moustache / lips | head; overlapping varied flattened guide locks rooted over upper lip | beard14,000 / lips1,200 | visible warm lip rolls, no central cleft or smooth paired cones |
+| face / values | welded smooth face normals, clean skin pigment; world-space directional mantle repaint and oiled mail | existing triangles | no skin weave/pale nose slivers; dark steel skirt with fold AO; root-to-tip copper variation |
+
+Gates: total ≤68k, validate PASS, qa_model no FAIL, all-mesh skinCheck0, axe_gate PASS, matched stage/select/Duel/close views,
+same-session r25/r26 model-only perf A/B at both tiers. Evidence: progress/shots/hero-gorrim/r26-fix/.
+
+Selected r26 construction:55 outward-facing feathered fur cards share the existing armour tile; the gear sheet now uses MASK
+(body opaque, groom MASK; still3materials). Cuff wrist/elbow radius0.553, opening34mm. Retain authored eye/lid normals;
+soften cheek shading only. All40-clip testing additionally repairs one inherited left-pelt seam position's weights in death_stab.
+
+R26 release VISUAL HOLD (unpromoted): tighter cuffs expose donor bulges/panel intersections; fur cards remain broad patches;
+portrait face/eye shading regresses at35°. Keep r25 public. The current r26 source/parts are an unapproved scratch candidate.
+
 ## Parts interface (decision: PART-EDIT on the Sept donor, Brann r19 pattern)
 Why not a fork rebuild (skeleton/knight pattern): the owner likes Gorrim; the Sept SDF builder takes 30-66 min per release
 and its weaknesses are LOCAL (beard, face, helm, missing jerkin/bracers/belt detail), while the body, rig, weights, kilt

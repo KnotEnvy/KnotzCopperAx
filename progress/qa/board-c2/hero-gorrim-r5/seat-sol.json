@@ -1,0 +1,60 @@
+{
+  "seat": "sol",
+  "item": "hero-gorrim",
+  "round": 5,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6.5,
+    "lighting_render": 7,
+    "readability": 8,
+    "juice_feel": 7,
+    "fidelity_to_brief": 8,
+    "innovation": 6.5
+  },
+  "avg": 7.17,
+  "blind_tiles": {
+    "A": {
+      "score": 6.5,
+      "note": "Readable squat dwarf silhouette, but the brown armour masses and pale shoulder patches have weak material separation; the character looks assembled rather than fully resolved. Evidence: blind/blind.png, tile A."
+    },
+    "B": {
+      "score": 9,
+      "note": "Cohesive character designs with crisp material response, expressive poses and controlled detail across the lineup. Evidence: blind/blind.png, tile B."
+    },
+    "C": {
+      "score": 7.5,
+      "note": "Clear, appealing sprite silhouettes and deliberate colour grouping communicate the three archetypes immediately, despite limited shading detail. Evidence: blind/blind.png, tile C."
+    }
+  },
+  "blind_result": "Scores recorded before opening blind/key.json. A is ours: 6.5, below the modern SMITE 2 lineup B at 9.0 and below the Golden Axe select reference C at 7.5. Modern-reference parity is not met.",
+  "largest_gap": "The bracers read as hollow barrels surrounding thin wrists, with oversized circular openings and almost no elbow-to-wrist taper. They dominate the carried-arm silhouette in images/duel_arms_2x_crops.png and the select crop in images/select_both_ready_gorrim_2x.png; images/head_views_yaw0-35-90-180.png, yaw 0/35, exposes the empty cuff cavities. Reprofile each bracer around a tapered forearm and fit its wrist opening closely to the hand while retaining the intended massive armour silhouette. Fixed means the select and Duel carry poses read as armoured forearms gripping the haft, with no conspicuous empty barrel opening.",
+  "secondary_notes": [
+    "The improvement over the previous 6.8 is visible: images/crops_4x_nearest.png shows a warm lip line replacing the black slot and directional beard locks with three plaits; images/duel_arms_2x_crops.png shows an unobscured head and a distinct forward-leaning run.",
+    "The fur mantle remains a swollen, smooth-edged mass with smeared directional texture across its side and back, rather than convincing clumped fur: images/head_views_yaw0-35-90-180.png, yaw 90/180, and images/crops_4x_nearest.png.",
+    "The beard locks are readable but remain uniformly orange and hard-edged, especially the smooth moustache tips; add root-to-tip value and roughness variation so they read as hair rather than carved orange strips. Evidence: images/head_views_yaw0-35-90-180.png, yaw 0/35, and images/crops_4x_nearest.png."
+  ],
+  "evidence": [
+    "progress/qa/board-c2/hero-gorrim-r5/images/stage1_game_camera_still.png",
+    "progress/qa/board-c2/hero-gorrim-r5/images/duel_mp4_12frames.png",
+    "progress/qa/board-c2/hero-gorrim-r5/images/duel_arms_2x_crops.png",
+    "progress/qa/board-c2/hero-gorrim-r5/images/stage1_mp4_12frames.png",
+    "progress/qa/board-c2/hero-gorrim-r5/images/select_both_ready_gorrim_2x.png",
+    "progress/qa/board-c2/hero-gorrim-r5/images/head_views_yaw0-35-90-180.png",
+    "progress/qa/board-c2/hero-gorrim-r5/images/crops_4x_nearest.png",
+    "progress/qa/board-c2/hero-gorrim-r5/blind/blind.png",
+    "progress/qa/board-c2/hero-gorrim-r5/blind/key.json",
+    "progress/qa/board-c2/hero-gorrim-r5/clips/duel_motion.mp4",
+    "progress/qa/board-c2/hero-gorrim-r5/clips/stage1_motion.mp4",
+    "progress/qa/board-c2/hero-gorrim-r5/clips/showcase_idle.mp4",
+    "progress/qa/board-c2/hero-gorrim-r5/clips/showcase_walk.mp4",
+    "progress/qa/board-c2/hero-gorrim-r5/clips/showcase_run.mp4",
+    "progress/qa/board-c2/hero-gorrim-r5/seat-sol/review-r5/showcase_idle_8frames.png",
+    "progress/qa/board-c2/hero-gorrim-r5/seat-sol/review-r5/showcase_walk_8frames.png",
+    "progress/qa/board-c2/hero-gorrim-r5/seat-sol/review-r5/showcase_run_8frames.png",
+    "progress/qa/board-c2/hero-gorrim-r5/seat-sol/review-r5/clipchecks/duel_motion/clipcheck.json",
+    "progress/qa/board-c2/hero-gorrim-r5/seat-sol/review-r5/clipchecks/stage1_motion/clipcheck.json",
+    "progress/qa/board-c2/hero-gorrim-r5/seat-sol/review-r5/clipchecks/showcase_idle/clipcheck.json",
+    "progress/qa/board-c2/hero-gorrim-r5/seat-sol/review-r5/clipchecks/showcase_walk/clipcheck.json",
+    "progress/qa/board-c2/hero-gorrim-r5/seat-sol/review-r5/clipchecks/showcase_run/clipcheck.json"
+  ]
+}

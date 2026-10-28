@@ -40,32 +40,51 @@ const CARRY = (dx = 0, dy = 0, az = 0, el = 0) => W([0.62 + dx, -0.34 + dy, -0.0
 const ST_IDLE = feet([0.12, 0, -0.1, 0, 14], [-0.12, 0, 0.13, 0, 26]);   // wide, nearly square squat, left foot a touch ahead
 const IDLE = { pose: torso({ pelvis: -8, yaw: 5, pitch: -7, look: 0.9 }), hips: [0, -0.21, 0], ...ST_IDLE, wpn: CARRY(), grip: 1 };
 // Run trail (pose #3): both hands at the right hip, the haft pointing back-out so the head trails low at his right-back.
-// az 115 (not straight back): the idle/walk carry is az 80 and the run fade is 0.1 s, so the haft turns ~35 deg, no whip.
-const TRAIL = (dy = 0, az = 0) => W([0.46, -0.36 + dy, 0.08], dir(112 + az, -4), [0.15, 1, 0]);
+// az 112 (not straight back): the idle/walk carry is az 80 and the run fade is 0.1 s, so the haft turns ~35 deg, no whip.
+const TRAIL = (dx = 0, dy = 0, az = 0, el = 0) => W([0.46 + dx, -0.36 + dy, 0.08], dir(112 + az, -4 + el), [0.15, 1, 0]);
+// r26: weapon goals are char-space (they do not turn with the chest), so a locomotion carry that should ride the
+// shoulders is turned here: yaw a whole goal (grip point about the chest, haft, bit) by a degrees (+ = to his LEFT).
+const TAU = Math.PI * 2;
+const yawV = (v, a) => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); return [v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c]; };
+const yawW = (w, a) => ({ at: yawV(w.at, a), blade: yawV(w.blade, a), edge: yawV(w.edge, a) });
 
 // ----------------------------------------------------------------------------------------------- locomotion
 // Short legs: quicker cadence. v in hip-heights/s at clip speed 1 (walk 2.72 m/s, hip 0.62 m, animator ×1.19).
-// r25: rolling, heavy walk — bigger side-to-side weight shift and counter-twist, the low carry dipping just after each
-// footfall and yawing with the shoulders (elbows give). Foot timing (P, v, duty, cx) unchanged.
+// r26 WALK — heavy dwarf roll (board r5: "upper body and axe locked while only the legs cycle"). The pelvis swings its
+// leading hip forward at each contact and the shoulders counter-rotate against it; the body settles onto every footfall
+// (low point just after contact, leaning into it), rocks over the stance foot (hips shift, pelvis drops on the swing
+// side, the chest tips toward the planted leg), and the two-hand carry rides the shoulders: the axe head swings
+// fore/aft with them a beat late and dips after each footfall. Foot timing (P, v, duty, cx) unchanged since r25.
+const WK = { pelvis: 12, chest: 10, roll: 4.5, pRoll: 3, bob: 0.06, sway: 0.065, lean: -10 };
 const walk = gait({
   P: 0.5, v: 3.7, duty: 0.52, cx: 0.4, lift: 0.14, heel: 0.12, bob: 0.042, hipsY: -0.13, hipsX: 0.03, twist: 10, lean: -8,
   width: 0.07, toeOut: 14, sway: 0.055,
   upper: (ph) => {
-    const s = Math.sin(ph * Math.PI * 2), b = -Math.cos(4 * Math.PI * (ph - 0.1));   // b = -1 just after each contact
-    return { wpn: CARRY(0.02 * s, -0.02 + 0.035 * b, 6 * s, 3 * b), grip: 1 };
+    const c = Math.cos(TAU * ph), s = Math.sin(TAU * ph);
+    const d = Math.cos(2 * TAU * (ph - 0.09));    // +1 = the settle just after each contact (L at 0, R at 0.5)
+    const dl = Math.cos(2 * TAU * (ph - 0.14));   // the heavy head dips a beat later
+    const pose = torso({ pelvis: -WK.pelvis * c, yaw: (WK.pelvis + WK.chest) * c, pitch: WK.lean - 3 * d, roll: -(WK.pRoll + WK.roll) * s, pelvisRoll: WK.pRoll * s, look: 0.9 });
+    const hips = [0.03, -0.13 - WK.bob * d, -WK.sway * s];
+    const sh = WK.chest * Math.cos(TAU * (ph - 0.06));   // shoulder line, lagged: the axe follows the shoulders
+    return { pose, hips, wpn: yawW(CARRY(0, -0.02 - 0.035 * dl, 0, 2 - 6 * dl + 3 * s), 1.1 * sh - 2.5), grip: 1 };   // biased back: the forward swing stays off the face
   },
 });
-// r25: HEADBUTT DASH (pose #3) — torso pitched hard, the head only half counter-rotated (helm leads; more neck bend
-// stretches the neck/spine skin, as Sept run_attack shows), both hands on the haft at
-// the right hip with the head trailing low behind, bobbing with the stride. Foot timing unchanged.
-const RUN_TW = 9, RUN_LEAN = -42;
+// r26 RUN — HEADBUTT DASH (pose #3): pelvis tipped and the torso pitched hard (helm leads; the head only half
+// counter-rotated, more neck bend stretches the collar), a deep drop onto each stance and a nod into the push-off;
+// both hands stay on the haft at the right hip and PUMP with the stride — the grip drives forward/back with the
+// counter-rotating shoulders while the trailing head swings and bounces a beat late. Foot timing unchanged.
+const RN = { pelvis: 10, chest: 9, lean: -46, pPitch: -6 };
 const run = gait({
-  P: 0.42, v: 9.6, duty: 0.26, cx: 0.46, lift: 0.34, heel: 0.1, bob: 0.05, hipsY: -0.17, hipsX: 0.12, twist: RUN_TW, lean: RUN_LEAN,
+  P: 0.42, v: 9.6, duty: 0.26, cx: 0.46, lift: 0.34, heel: 0.1, bob: 0.075, hipsY: -0.17, hipsX: 0.12, twist: 9, lean: RN.lean,
   flight: 0.1, strike: 6, pushOff: 38, width: 0.06, toeOut: 12,
   upper: (ph) => {
-    const s = Math.sin(ph * Math.PI * 2), b = Math.cos(4 * Math.PI * ph);
-    const T = torso({ pelvis: -RUN_TW * s, yaw: RUN_TW * 1.35 * s, pitch: RUN_LEAN, look: 0.45, hp: -8 });
-    return { pose: { neck: T.neck, head: T.head }, wpn: TRAIL(0.03 * b, 4 * s), grip: 1 };
+    const c = Math.cos(TAU * ph), s = Math.sin(TAU * ph);
+    const d = Math.cos(2 * TAU * (ph - 0.13));    // +1 = mid-stance (the kit's run hips are lowest here)
+    const dl = Math.cos(2 * TAU * (ph - 0.2));
+    const pose = torso({ pelvis: -RN.pelvis * c, yaw: (RN.pelvis + RN.chest) * c, pitch: RN.lean - 4 * d, pelvisPitch: RN.pPitch, roll: -3 * s, look: 0.45, hp: -8 });
+    const sh = RN.chest * Math.cos(TAU * (ph - 0.04));
+    const pump = Math.cos(TAU * (ph - 0.04));      // +1 = right shoulder forward: hands drive forward
+    return { pose, wpn: yawW(TRAIL(0.07 * pump, 0.03 - 0.04 * dl, -4 * pump, 7 - 7 * dl), 1.2 * sh), grip: 1 };
   },
 });
 

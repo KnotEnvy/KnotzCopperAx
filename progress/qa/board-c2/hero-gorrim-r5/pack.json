@@ -1,0 +1,24 @@
+{
+  "item": "hero-gorrim",
+  "round": 5,
+  "images": [
+    {"path": "progress/qa/board-c2/hero-gorrim-r5/images/duel_mp4_12frames.png", "what": "Duel mode, stage=duel, p1=gorrim, 1600x900 game camera: 12 evenly spaced frames of the duel MP4 (378 frames, 33 ms steps). Scenario phases: idle, walk right, walk left, double-tap run right, stop, light attacks, after fight. HUD visible."},
+    {"path": "progress/qa/board-c2/hero-gorrim-r5/images/duel_arms_2x_crops.png", "what": "Duel mode, same capture as the previous image: 2x nearest crops of Gorrim from four frames (idle, walk right, run right, light attack). Arms and axe on the duel camera."},
+    {"path": "progress/qa/board-c2/hero-gorrim-r5/images/stage1_mp4_12frames.png", "what": "Stage 1 game camera, p1=gorrim, bot partner, warm 8000 ms, 240 frames at 33 ms: 12 evenly spaced frames. Phases: idle, walk right, light attacks among foes, after attacks. HUD visible."},
+    {"path": "progress/qa/board-c2/hero-gorrim-r5/images/stage1_game_camera_still.png", "what": "Stage 1 game camera still, 1600x900, stage=1 p1=gorrim p2=brann, god mode, after stage banner cleared. Gorrim standing beside Brann with legs and ground visible."},
+    {"path": "progress/qa/board-c2/hero-gorrim-r5/images/head_views_yaw0-35-90-180.png", "what": "Showcase head close camera (hero_views close shots, showcase setYaw), four views labelled yaw 0, 35, 90, 180. Each view checked as rotated: the figure turns between frames."},
+    {"path": "progress/qa/board-c2/hero-gorrim-r5/images/crops_4x_nearest.png", "what": "Nearest-neighbour 4x crops from the head close views: beard/jaw at yaw 0; fur mantle and harness disc at yaw 35; fur mantle at yaw 90 and 180; silhouette edge of the shoulder/helm against the background from the stage 1 game camera."},
+    {"path": "progress/qa/board-c2/hero-gorrim-r5/images/select_both_ready_gorrim_2x.png", "what": "Select screen (title mode, select flow), full 1600x900 frame with Brann and Gorrim both READY, followed by a 2x crop of Gorrim's full body."},
+    {"path": "progress/qa/board-c2/hero-gorrim-r5/blind/blind.png", "what": "Blind comparison composite: tiles A-C, order randomised, labels neutral."}
+  ],
+  "clips": [
+    {"path": "progress/qa/board-c2/hero-gorrim-r5/clips/duel_motion.mp4", "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/hero-gorrim-r5/clips/stage1_motion.mp4", "clipcheck": "freeze 0 · spike 20 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/hero-gorrim-r5/clips/showcase_idle.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/hero-gorrim-r5/clips/showcase_walk.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"},
+    {"path": "progress/qa/board-c2/hero-gorrim-r5/clips/showcase_run.mp4", "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"}
+  ],
+  "probes": [],
+  "errors": [],
+  "key": "blind/key.json"
+}

@@ -1,0 +1,13 @@
+WHAT THIS ITEM IS: Gorrim Knotbeard, the dwarf axeman hero (body, face, beard, armour and locomotion; the Copper Ax weapon is judged in a
+separate item), judged at the game camera, in Duel, on the select screen and in close-ups. History: 6.0 (Wave B6) → 6.8 (Wave B12, Sept
+2026). The last critic's largest gap: "face mouth region: a flat near-black horizontal slot spans between nose base and moustache top,
+and the beard reads as a lumpy clay blob with no strand/lock flow, so at portrait range the face reads as a nose sitting on a mail slot
+on a sponge." The owner likes Gorrim's look. This round (C2 r25) is a TEAM rebuild with the model-building skill: a readable mouth with
+visible lips, a 14-lock beard in three braided plaits with brass knot rings, brows; a riveted iron/brass horned helm with a nose guard; a
+leather jerkin with cross straps over the mail; knotwork bracers, a chain coif, fur trims; real fingers on the haft, a knotwork belt
+disc, leather tassets, boot wraps; three texture sheets; a warm select grade; new idle/walk/run/select/victory (a low heavy carry; the
+axe no longer covers his face; a two-hand headbutt run). 58,189 tris (Sept 26.9k); perf Low 9.0 ms est. 1650 Ti, High 1.26 ms.
+Builder caveats: the moustache tips are smooth points; the bracers read barrel-like at 3/4 close range; the mail skirt reads light grey
+on stage 1.
+JUDGE: the game camera first (does he read as a finished, appealing dwarf hero next to the others?), then the select screen and Duel
+(axe carry, beard motion, headbutt run), then the head views and close-ups. Name the largest gap so the next builder can act on it.

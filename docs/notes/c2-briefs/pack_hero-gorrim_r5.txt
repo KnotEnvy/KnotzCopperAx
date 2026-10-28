@@ -1,0 +1,48 @@
+You are a QA runner (Claude Haiku 5.5) building a critic-board EVIDENCE PACK on KnotzCopperAx. Read
+/home/knotz2/code/KnotzCopperAx/docs/notes/_board-C2.md section 1 + "Pack lessons" and docs/notes/_wave-C2.md (resource rules,
+UPDATED 2026-10-24: memory gate, at most 2 captures of your own at a time, close everything you start) first, and follow them
+exactly. You never edit src/, blender/, public/, docs/ or progress/items.
+Use N=/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node for every node command (an "fnm env" error line
+is harmless); dev server http://127.0.0.1:5190 only. Run captures in the FOREGROUND and keep working until pack.json exists.
+Kill only processes you start.
+
+Item: hero-gorrim   Round: 5   Pack dir: progress/qa/board-c2/hero-gorrim-r5/
+What changed this round (context only — capture fresh, never reuse builder images):
+GORRIM KNOTBEARD, the dwarf axeman hero (body, face, beard, armour, locomotion; the Copper Ax weapon is judged in a separate item). Built by
+a TEAM of agents with the model-building skill: a readable mouth (the old black slot gone), a 14-lock beard with three braided plaits and
+brass rings, brows; a riveted iron/brass horned helm with a nose guard; a leather jerkin with cross straps over the mail (the torso was
+one grey mail mass); knotwork bracers, a coif and fur trims; fingers on the haft, a knotwork belt disc, leather tassets, boot wraps; a
+warm select-screen grade; new idle/walk/run/select/victory where the axe no longer covers his face. Do NOT put reference images in the
+pack. Builder notes: docs/notes/hero-gorrim.md "## Team round (r25)" (lead integration) — tools/scenarios/team/hero_views.mjs takes a hero
+id; the Duel is /?mode=stage&stage=duel&p1=gorrim.
+
+PACK FIXES vs the last Gorrim pack: (a) the select-screen capture was a black void last time — wait until the 3D select scene has
+rendered (check report/frames, retry) and crop Gorrim's figure (both READY); (b) capture the Duel idle→run→stop at ≥ 30 fps (watch the beard plaits and the axe); (c) wait for stage title
+cards to clear before judging frames.
+
+Captures to take (fresh, real game, 1600x900; read every report.json: gpu must be the RTX 5070; list page/console errors):
+  1. Stage 1 game camera: Gorrim idle + walking + attacking among foes (--warm 8000, --frames 60 --step 33 --mp4; build the sheet
+     from evenly spaced MP4 frames), plus one still where he is clearly visible (legs vs ground visible).
+  2. DUEL mode (the owner wants the ARMS judged here): Gorrim idle ~3 s → walk left/right → run (double-tap) → fight, using the
+     builder's Duel scenario (notes). MP4 + a 12-frame sheet from evenly spaced MP4 frames, labelled with the state per frame if
+     the scenario reports it.
+  3. Showcase close sheets of the locomotion loops: `/?mode=showcase&what=hero&id=gorrim&anim=idle|walk|run&nocache`
+     (--frames 24 --step 50 --sheet --mp4). Clipcheck each.
+  4. Head close views (builder's close camera / viewer; VERIFY each view is actually rotated): front (yaw 0), 3/4 (35),
+     TRUE profile (90), TRUE back (180).
+  5. 4x nearest crops: beard/jaw at yaw 0, fur mantle + harness disc at yaw 35, mane at yaw 90 and 180, one silhouette edge
+     (shoulder/arm against the background) at the game camera.
+  6. Select screen with Gorrim chosen (READY) and a 2x crop of his full body.
+BLIND TILE RULE (hard): the blind 'ours' source frame must NOT appear anywhere else in the pack — not as a still, not as a crop, not
+inside a contact sheet in images[]. Take it from a SEPARATE capture/frame, and before writing pack.json compare it (md5 of the
+cropped region) against every image in images[]; report the check in notes. Keep the blind source capture OUTSIDE the pack
+directory (progress/tmp/blindsrc-hero-gorrim-r5/), and never name or describe the blind source frame anywhere in pack.json —
+critics read pack.json. Crop ALL HUD out of the blind tile (health bars, score, combo counter, popups).
+Captures wait while any Blender GPU job runs ("paused: …") — expected; keep waiting. Clip sheets from --scenario captures show only
+frames 0-11: build sheets from evenly spaced MP4 frames. GPU resets (striped frames / gpuEvents) → re-run that capture once and note it.
+Then: clipcheck every clip; a blind pair
+($N tools/blindpair.mjs --ours <a game-camera frame NOT used elsewhere in the pack, HUD cropped out> --ref refs/modern/smite2_3d-stylized-hero-lineup.jpg --ref refs/golden-axe/ga-arc_select-player.png
+--out progress/qa/board-c2/hero-gorrim-r5/blind) — do NOT open, read, require or load key.json in any way; pack.json per
+_board-C2.md (≤ 8 images, most important first, include blind/blind.png; clips: the Duel MP4 and the three showcase loops at least;
+`what` = what the capture IS, never a judgement).
+End with ONE fenced json block: {"item":"hero-gorrim","round":5,"pack":"<path to pack.json>","images":N,"clips":N,"errors":[".."],"notes":".."}

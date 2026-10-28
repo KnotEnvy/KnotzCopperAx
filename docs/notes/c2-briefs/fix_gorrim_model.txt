@@ -1,0 +1,30 @@
+GORRIM FIX ROUND (r26g): MODEL FIXER + RELEASE OWNER (GPT-6.1 Sol, xhigh; Blender). Item: hero-gorrim, iter 6. Project root
+/home/knotz2/code/KnotzCopperAx. TIME CAP ~75 min, ONE release. Read docs/notes/c2-briefs/team_gorrim_common.txt (rules; dev server :5193),
+the skill .claude/skills/kca-model-builder/, docs/notes/blueprints/hero_gorrim.md, the team notes in docs/notes/hero-gorrim.md "## Team round
+(r25)" (all roles + lead integration: export restore + ordered kilt patch, --no-pack, atomic promote), and the r5 board verdicts
+progress/qa/board-c2/hero-gorrim-r5/seat-*.json (+ seat-opus/ crops). References: docs/refs/c2/heroes/gorrim_r24_*.png.
+STATE: shipped hero_gorrim.glb = r25 (SHA dee7af89…, committed d6ae49e), built by blender/build_hero_gorrim_team.py from parts/face,
+parts/armour, parts/body + blender/gorrim_texture.py (3 sheets). Board 7.08 (Muse 7.17 / Sol 7.17 / Opus 6.58).
+FIXES (the three seats' largest gaps):
+  1. BRACERS (Sol): "hollow barrels around thin wrists: oversized circular openings, almost no elbow-to-wrist taper, a keg on the left, a
+     donut on the right with its dark inside showing". Reprofile around a TAPERED forearm, fit the wrist opening closely to the hand, cap
+     the inner end, keep a massive armoured read; add panel breaks, rivets, edge wear (Muse). parts/armour (blender/gorrim_armour.py).
+  2. FUR MANTLE + SHOULDER MAIL (Opus): "a smooth lumpy blanket with wet, smeared horizontal streaks; a flat pale-grey chainmail disc on each
+     shoulder; at the Duel/stage cameras a dark blob topped by a grey ball". Break the mantle outline into clumped tufts (cards or shells,
+     decent not photoreal), fur texture flowing down and outward with dark roots and light tips, no horizontal smear, no wet sheen (roughness
+     up); replace the shoulder mail disc with a riveted iron pauldron, or tone the mail to the iron palette with the ring scale ~1/3 and
+     real thickness tucked under the fur (Muse: "flat printed disc with a hard sticker edge").
+  3. MOUSTACHE + MOUTH + BEARD SHADING (Muse): "the moustache is two smooth solid cones / plastic leaves meeting in a shadow cleft; no warm
+     upper-lip overlap". Moustache as overlapping lock groups whose roots overlap the upper lip (warm skin visible), the lips' volume reading
+     at portrait range; beard ROOT-TO-TIP value + roughness variation (not one flat orange). Also: soften the faceted cheek/brow planes
+     (smooth normals), remove the woven micro-pattern on skin and the pale slivers at the inner eye corner / beside the nose (Opus).
+  4. VALUES: darken the mail skirt/tassets toward oiled steel with AO in the folds (pale grey on stage 1); check his value vs the orange Duel
+     arena (a little more rim/value separation if cheap).
+KEEP: identity, the face mouth fix, skinCheck 0 (all clips), the axe gate, validate PASS, qa_model no FAIL, tris ≤ 68k cap (75k hard),
+perf both tiers. The anim fixer changes src/anim/clips/hero_gorrim.js at the same time: don't touch it.
+WORKFLOW: snapshot the shipped GLB, scratch previews per part, ONE integrated release (export restore + kilt patch order!) → validate +
+qa_model + all-mesh skinCheck + axe gate (tools/scenarios/team/axe_gate.mjs) + hero_views (stage/select/Duel/close) + perf A/B → promote via
+atomic copy (backup + SHA) only if clearly better than r25. EVIDENCE progress/shots/hero-gorrim/r26-fix/. Notes "## Fix round (r26)" →
+"### Model (Sol)". Do not commit. Kill every process you start. End with ONE fenced json block:
+{"role":"gorrim-model-fix","promoted":true|false,"sha256":"..","tris":n,"fixes":{"bracers":"..","mantle":"..","moustache":"..","values":".."},
+ "validate":"..","qa":"..","skincheck_max":n,"axe_gate":"..","perf":{"low":..,"high":..},"evidence":"..","open_issues":[..]}

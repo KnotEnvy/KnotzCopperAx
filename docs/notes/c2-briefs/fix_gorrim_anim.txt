@@ -1,0 +1,12 @@
+GORRIM FIX ROUND (r26g): RIG & ANIMATION (Claude Opus 5.5, xhigh). Item: hero-gorrim, iter 6. Project root /home/knotz2/code/KnotzCopperAx.
+TIME CAP ~45 min. Read docs/notes/c2-briefs/team_gorrim_common.txt (rules; dev server :5190), your r25 notes in docs/notes/hero-gorrim.md
+"## Team round (r25)" → Rig & animation (axe gate tools/scenarios/team/axe_gate.mjs), and the r5 board verdicts
+progress/qa/board-c2/hero-gorrim-r5/seat-*.json. Only src/anim/clips/hero_gorrim.js (+ the gorrim profile entry) are yours; the model fixer
+changes the GLB at the same time (re-check on its release when it lands).
+GAP (Opus): "walk and run lock the upper body and axe while only the legs cycle, with little bob or lean". FIX: WALK = a heavy dwarf roll:
+shoulder/chest counter-rotation against the hips, a vertical bob on each footfall, the axe head swinging/dipping with the steps; RUN
+(headbutt dash) = more forward lean and bob, the axe pumping with the stride (two hands kept); IDLE = keep the breath + regrip.
+KEEP the axe gate (head above the floor, no shin/head crossings, ≤ 720 °/s across idle↔walk↔run), the face clear of the axe at close/select,
+combat timing (only idle/walk/run), skinCheck 0. EVIDENCE progress/shots/hero-gorrim/r26-fix/anim/ (walk/run sheets before/after at yaw 35/90,
+Duel strip, gate json). Notes "## Fix round (r26)" → "### Anim (Opus)". Do not commit. Kill every process you start. End with ONE fenced
+json block: {"role":"gorrim-anim-fix","clips_changed":[..],"axe_gate":{..},"skincheck_max":{..},"evidence":[..],"open_issues":[..]}
