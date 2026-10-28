@@ -1,0 +1,76 @@
+{
+  "item": "hero-seraphine",
+  "round": 25,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r25/blind/blind.png",
+      "what": "blind comparison composite: three tiles A-C in randomized order, labels stripped; the game-camera tile is a Stage 1 frame with the HUD band cropped off; the other tiles are reference images"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r25/duel/duel_motion_sheet_labelled.png",
+      "what": "Duel stage 1600x900 (Seraphine = 1P, enemies parked out of reach), 354 frames at 33 ms from the MP4; 12 evenly spaced frames labelled with the scripted state: idle (3 s), walk left, walk right, run right (tap and hold), stop, idle, light attacks 1-3, run right, flying kick, idle after kick"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r25/stage1_motion/stage1_motion_sheet_labelled.png",
+      "what": "Stage 1 game camera 1600x900 (Seraphine = 1P, Brann = 2P, HUD visible), 60 frames at 33 ms from the MP4 after an 8000 ms warm-up; 12 evenly spaced frames labelled with the scripted state: idle, walk right, light attacks 1-3 among foes"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r25/crops/face_yaw0_4x.png",
+      "what": "4x nearest-neighbour crop of the face at yaw 0 (showcase idle, head close camera 1600x900): brows, eyes, paint, nose, lips, jaw"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r25/crops/face_profile_yaw90_4x.png",
+      "what": "4x nearest-neighbour crop of the head and neck at yaw 90 (showcase idle, head close camera 1600x900; true profile, see views_md5.json): nose, lips, chin, jaw, neck"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r25/crops/fullbody_4view_2x.png",
+      "what": "2x nearest-neighbour crops of the full figure from the showcase full camera 1600x900 at yaw 0, 35, 90 and 180, left to right (each view md5 in views_md5.json)"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r25/crops/bikini_straps_pauldron_yaw35_3x.png",
+      "what": "3x nearest-neighbour crop of the bikini top, straps and right-shoulder pauldron, showcase idle at yaw 35 (head close camera 1600x900)"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r25/hero_views/select_both_ready_2x.png",
+      "what": "2x crop of Seraphine from the title select screen 1600x900 (Brann 1P and Seraphine 2P both READY, no toast visible; full frame hero_views/select_both_ready.png)"
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r25/duel/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r25/stage1_motion/clip.mp4",
+      "clipcheck": "freeze 0 · spike 2 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r25/showcase_idle/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r25/showcase_walk/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r25/showcase_run/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "view_rotation_md5",
+      "path": "progress/qa/board-c2/hero-seraphine-r25/views_md5.json",
+      "headline": "12 still views (head close at yaw 0/35/90/180; full camera at 0/35/90/180; hips 0/180; boot 0/180), each with its own md5; all 12 differ. Turntable node readback not used."
+    }
+  ],
+  "errors": [
+    "No pageErrors or consoleErrors in any of the 11 captures; every report.json lists the RTX 5070 renderer at start and end; no GPU resets (gpuEvents empty; readback striped 0 / black 0).",
+    "stage1_motion clipcheck: 2 spikes at 1.06-1.09 s (frames 32-33), at the start of light attack 1. Not inspected frame by frame.",
+    "Stage loader warnings (THREE.GLTFLoader \"Missing min/max properties for accessor POSITION\", Canvas2D willReadFrequently) appear in report warnings, not page errors.",
+    "Scripted captures (stage1_motion 60 frames, duel 354 frames) use god mode; the duel uses enemies parked 11 m away.",
+    "Blind source check: the source frame was captured separately (outside this pack dir) at timings no pack capture uses. Raw-pixel md5 of its full frame and of its HUD-cropped region were compared against all 58 PNG/JPG files in the pack dir (blind/ excluded): no match.",
+    "Served GLB: public/assets/models/hero_seraphine.glb sha256 d5270819451d1563f400e53f3d9fcd0880c7bca9ef580bdbfa85169b20f2c3ae (hero_views/glb.json)."
+  ],
+  "key": "blind/key.json"
+}

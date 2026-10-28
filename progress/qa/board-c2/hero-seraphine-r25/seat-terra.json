@@ -1,0 +1,37 @@
+{
+  "seat": "terra",
+  "item": "hero-seraphine",
+  "round": 25,
+  "verdict": "FAIL",
+  "scores": {"craft": 6, "lighting_render": 6.5, "readability": 6.5, "juice_feel": 6, "fidelity_to_brief": 6.5, "innovation": 5},
+  "avg": 6.08,
+  "blind_tiles": {
+    "A": {"score": 9, "note": "Cohesive, richly detailed characters with crisp materials and distinctive silhouettes."},
+    "B": {"score": 6, "note": "Atmospheric stage, but small figures have soft, weakly separated costume detail and less refined forms."},
+    "C": {"score": 7, "note": "Bold, clear retro character silhouettes and palette; deliberately limited pixel detail."}
+  },
+  "blind_result": "Ours is B: below modern reference A and below Golden Axe reference C.",
+  "largest_gap": "The face still lacks the intended confident, beautiful heroine appeal: in crops/face_yaw0_4x.png the mouth forms an uneven, anxious slit and the nose reads as a dark hooked shape, while crops/face_profile_yaw90_4x.png shows a heavy, abrupt jaw-to-neck transition. Resculpt and texture the face as one coherent head, with a clean nose, naturally closed symmetrical lips, and a smoother jaw and neck silhouette; verify front, three-quarter and true profile close-ups and select screen at normal size.",
+  "secondary_notes": [
+    "The mane remains composed of rigid, finely striped panels with conspicuous loop-like crown gaps; make the crown and locks read as continuous flowing hair (crops/hair_mane_yaw180_4x.png, crops/hair_mane_braid_yaw90_4x.png).",
+    "The back loincloth visibly intersects the scale brief, leaving a large irregular bite in the panel; keep the cloth outside the armour throughout idle and motion (crops/brief_belt_loincloth_yaw180_3x.png).",
+    "The bronze bikini, red panels and strong thighs establish the requested Amazon direction, and the close harness now reads as connected; at stage distance the armour and skin still merge into a small warm shape (crops/bikini_straps_pauldron_yaw35_3x.png, crops/stage1_seraphine_2x.png)."
+  ],
+  "evidence": [
+    "progress/qa/board-c2/hero-seraphine-r25/blind/blind.png",
+    "progress/qa/board-c2/hero-seraphine-r25/blind/key.json",
+    "progress/qa/board-c2/hero-seraphine-r25/stage1_motion/stage1_motion_sheet_labelled.png",
+    "progress/qa/board-c2/hero-seraphine-r25/duel/duel_motion_sheet_labelled.png",
+    "progress/qa/board-c2/hero-seraphine-r25/hero_views/select_both_ready_2x.png",
+    "progress/qa/board-c2/hero-seraphine-r25/crops/face_yaw0_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r25/crops/face_profile_yaw90_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r25/crops/fullbody_4view_2x.png",
+    "progress/qa/board-c2/hero-seraphine-r25/crops/hair_mane_yaw180_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r25/crops/hair_mane_braid_yaw90_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r25/crops/brief_belt_loincloth_yaw180_3x.png",
+    "progress/qa/board-c2/hero-seraphine-r25/crops/bikini_straps_pauldron_yaw35_3x.png",
+    "progress/qa/board-c2/hero-seraphine-r25/crops/stage1_seraphine_2x.png",
+    "progress/qa/board-c2/hero-seraphine-r25/showcase_walk/sheet.png",
+    "progress/qa/board-c2/hero-seraphine-r25/showcase_run/sheet.png"
+  ]
+}

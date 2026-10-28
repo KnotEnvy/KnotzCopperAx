@@ -1,0 +1,59 @@
+{
+  "seat": "sol",
+  "item": "hero-seraphine",
+  "round": 25,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6,
+    "lighting_render": 6.5,
+    "readability": 7,
+    "juice_feel": 6.5,
+    "fidelity_to_brief": 7.5,
+    "innovation": 6.5
+  },
+  "avg": 6.67,
+  "blind_tiles": {
+    "A": {
+      "score": 8.5,
+      "note": "Cohesive, detailed character designs with strong silhouettes and convincing material separation."
+    },
+    "B": {
+      "score": 6.5,
+      "note": "Readable stage, but the heroine has weak detail and armour definition at game distance."
+    },
+    "C": {
+      "score": 7.5,
+      "note": "Clear, economical pixel-art silhouettes and decisive costume colours."
+    }
+  },
+  "blind_result": "Scores recorded before opening blind/key.json. Ours is B (6.5), below the modern Smite 2 reference A (8.5) and below the Golden Axe reference C (7.5). Modern-reference parity fails.",
+  "largest_gap": "The mouth-to-chin construction still gives Seraphine a strained mannequin expression. crops/face_yaw0_4x.png shows an uneven, visibly parted lip seam and a pronounced shelf beneath the lower lip; crops/face_profile_yaw90_4x.png shows the rounded chin dropping into a heavy jaw ledge. This remains apparent in hero_views/close_35.png and weakens the select-screen appeal. Resculpt the lips, mouth corners and chin as continuous anatomical planes: a clean closed resting seam, supported corners, a shallow under-lip transition and a coherent chin-to-jaw contour. Verify a confident neutral expression at yaw 0/35/90 and at the actual select-screen size.",
+  "secondary_notes": [
+    "The mane still reads as broad corrugated sheets, with black separations at the crown and between rear locks (crops/hair_mane_braid_yaw90_4x.png; crops/hair_mane_yaw180_4x.png). Overlap the roots over a continuous cap and vary lock width, strand flow and taper.",
+    "At the game camera, bronze cups and briefs approach the skin's warm value, reducing costume definition; the upper arms also retain a light silhouette beside the strong thighs (seat-sol/stage-fresh/shot.png; crops/stage1_seraphine_2x.png). Establish clearer armour/skin separation at native resolution.",
+    "The modest increase over the prior sol 6.58 credits the visibly continuous harness and pauldron connection, rounded scale pattern, and defined boot toes/soles (crops/bikini_straps_pauldron_yaw35_3x.png; lower_views/boot_0.png). The athletic hourglass and crimson panels deliver the Amazon direction, and the fresh run preserves a clear high-knee silhouette (seat-sol/run-fresh/sheet.png)."
+  ],
+  "evidence": [
+    "progress/qa/board-c2/hero-seraphine-r25/blind/blind.png",
+    "progress/qa/board-c2/hero-seraphine-r25/blind/key.json",
+    "progress/qa/board-c2/hero-seraphine-r25/seat-sol/stage-fresh/shot.png",
+    "progress/qa/board-c2/hero-seraphine-r25/duel/duel_motion_sheet_labelled.png",
+    "progress/qa/board-c2/hero-seraphine-r25/stage1_motion/stage1_motion_sheet_labelled.png",
+    "progress/qa/board-c2/hero-seraphine-r25/hero_views/select_both_ready_2x.png",
+    "progress/qa/board-c2/hero-seraphine-r25/hero_views/close_35.png",
+    "progress/qa/board-c2/hero-seraphine-r25/crops/face_yaw0_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r25/crops/face_profile_yaw90_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r25/crops/fullbody_4view_2x.png",
+    "progress/qa/board-c2/hero-seraphine-r25/crops/hair_mane_braid_yaw90_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r25/crops/hair_mane_yaw180_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r25/crops/bikini_straps_pauldron_yaw35_3x.png",
+    "progress/qa/board-c2/hero-seraphine-r25/lower_views/boot_0.png",
+    "progress/qa/board-c2/hero-seraphine-r25/crops/stage1_seraphine_2x.png",
+    "progress/qa/board-c2/hero-seraphine-r25/seat-sol/run-fresh/sheet.png",
+    "progress/qa/board-c2/hero-seraphine-r25/seat-sol/run-fresh/report.json: RTX 5070; no pageErrors/consoleErrors or GPU/readback faults.",
+    "progress/qa/board-c2/hero-seraphine-r25/seat-sol/run-fresh/clipcheck.json: 45 frames; freeze 0, spike 0, flash 0, blank 0.",
+    "progress/qa/board-c2/hero-seraphine-r25/seat-sol/stage-fresh/report.json: RTX 5070; no pageErrors/consoleErrors or GPU/readback faults; POSITION accessor warnings.",
+    "progress/qa/board-c2/hero-seraphine-r25/seat-sol/stage-spikes-frames30-35.png: the supplied Stage 1 spikes coincide with a bright contact effect, not a blank frame.",
+    "progress/qa/board-c2/hero-seraphine-r25/views_md5.json"
+  ]
+}
