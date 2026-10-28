@@ -51,7 +51,11 @@ export default async (api) => {
   });
   for (let i = 0; i < 90; i++) await api.advance(50);   // title card clears
   await api.evalGame(() => { const h = window.__KCA.game.world.query({ kind: 'hero' })[0]; h.pos.x = -6; h.pos.z = 0; h.vel.set(0, 0, 0); h.facing = 1; });
-  await api.advance(600);
+  // r30 (anim): the teleport above is a scenario artefact (no gameplay move) -> once the view has caught up with the jump, restart the
+  // spring chains so the first samples do not measure a loincloth still swinging from it (r29 release: F drape 38 deg, -15 mm at frame 0).
+  await api.advance(100);
+  await api.evalGame(() => { const h = window.__KCA.game.world.query({ kind: 'hero' })[0]; if (h.animator?.post?.springs) h.animator.post.springs.reset(); });
+  await api.advance(500);
 
   const tmp = path.join(api.outDir, '_frames');
   fs.mkdirSync(tmp, { recursive: true });

@@ -1,0 +1,84 @@
+{
+  "item": "hero-seraphine",
+  "round": 24,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r24/blind/blind.png",
+      "what": "blind comparison composite: three tiles A-C in randomized order, labels stripped; HUD band removed from the game-camera tile; the other tiles are reference images"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r24/duel/duel_motion_sheet_labelled.png",
+      "what": "Duel stage 1600x900 (Seraphine = 1P, enemies parked out of reach), 326 frames at 33 ms from the MP4; 12 evenly spaced frames labelled with the scripted state: idle (3 s), walk left, walk right, run right (double-tap), stop, idle, light attacks 1-3"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r24/stage1_motion/stage1_motion_sheet_labelled.png",
+      "what": "Stage 1 game camera 1600x900 (Seraphine = 1P, Brann = 2P, HUD visible), 184 frames at 33 ms from the MP4 after an 8000 ms warm-up; 12 evenly spaced frames labelled with the scripted state: idle, walk right, walk left, light attacks 1-3 among foes, idle"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r24/crops/bikini_straps_pauldron_yaw35_3x.png",
+      "what": "3x nearest-neighbour crop of the bikini top, straps and right-shoulder pauldron, showcase idle at yaw 35 (close camera 1600x900)"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r24/crops/face_profile_yaw90_4x.png",
+      "what": "4x nearest-neighbour crop of the head and neck at yaw 90 (showcase idle, head close camera 1600x900; rotation confirmed by image comparison): nose, lips, chin, jaw, neck"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r24/crops/face_yaw0_4x.png",
+      "what": "4x nearest-neighbour crop of the face at yaw 0 (showcase idle, head close camera 1600x900): brows, eyes, paint, nose, lips, jaw"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r24/crops/fullbody_4view_2x.png",
+      "what": "2x nearest-neighbour crops of the full figure from the showcase full camera 1600x900 at yaw 0, 35, 90 and 180 left to right (each view's rotation confirmed by image comparison)"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r24/crops/hair_mane_braid_yaw90_4x.png",
+      "what": "4x nearest-neighbour crop of the hair mane and braid at yaw 90 (showcase idle, head close camera 1600x900)"
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r24/duel/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r24/stage1_motion/clip.mp4",
+      "clipcheck": "freeze 0 · spike 27 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r24/showcase_idle/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r24/showcase_walk/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r24/showcase_run/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "view_rotation_stills",
+      "path": "progress/qa/board-c2/hero-seraphine-r24/views/views.json",
+      "headline": "eight showcase stills (head close and full camera at yaw 0/35/90/180), each with its own md5; all eight differ. The turntable node readback was not used"
+    },
+    {
+      "name": "lower_body_view_stills",
+      "path": "progress/qa/board-c2/hero-seraphine-r24/lower_views/views.json",
+      "headline": "three showcase stills: hips at yaw 0 and 180, boot at yaw 0; md5 per still"
+    }
+  ],
+  "errors": [
+    "No pageErrors or consoleErrors in any capture; every report.json lists the RTX 5070 renderer at start and end; no GPU resets (gpuEvents empty, readback striped 0 / black 0).",
+    "stage1_motion clipcheck: 27 spikes (no freezes, flashes or blanks). Clusters at 0.79-0.85 s, 1.42 s, 2.08-2.28 s, 2.74-2.77 s, 3.76 s and 5.91-5.94 s, spread across the walk and attack segments and foe movement. Not inspected frame by frame.",
+    "Blind source check: the HUD-cropped separate stage capture (1600x785, cropped from y=115) was compared by raw-pixel md5 and file md5 against all 39 PNG/JPG files in the pack dir (blind/ excluded), including full-frame region matches on every 1600x900 file. No match. The blind source lives outside the pack dir.",
+    "Not in images[] (8-image cap), but present in the pack dir: crops/brief_belt_loincloth_yaw0_3x.png, crops/brief_belt_loincloth_yaw180_3x.png (the armoured brief, belt and crimson loincloth), crops/boot_yaw0_3x.png, crops/hair_mane_yaw180_4x.png, crops/silhouette_edge_stage1_idle_4x.png (shoulder and arm against the background, from a stage 1 idle frame), crops/legs_stage_2x.png (2x of the stage 1 still; a sword trail crosses the thigh), crops/bikini_straps_pauldron_yaw0_3x.png, crops/fullbody_yaw*_2x.png (single views), hero_views/stage1.png, hero_views/select_both_ready.png and select_both_ready_2x.png (Brann 1P and Seraphine 2P both READY, no toast), views/, lower_views/, showcase_*/sheet.png, and the per-view close and full stills.",
+    "Deviations from the brief: the stage 1 and Duel captures are scripted (184 and 326 frames) rather than --frames 60, so the attack segments fit; the bikini top at yaw 35 is 3x (not 4x); the head and lower-body close cameras are the builder's hero_views framing, with the hip and boot camera added for this pack.",
+    "Rotation check: the showcase turntable node (modelRoot.rotation.y) reads 0 at every yaw, so the readback in views.json is not evidence. Rotation was confirmed by viewing the stills: yaw 0 front, 35 three-quarter, 90 true profile, 180 back, with the md5 of each still distinct.",
+    "The stage 1 still in hero_views/ is mid-attack with a sword trail and impact flash; the clean silhouette crop therefore comes from a motion frame at idle.",
+    "Stage loader warnings (THREE.GLTFLoader 'Missing min/max properties for accessor POSITION') appear in the stage reports as warnings, not page errors.",
+    "Served GLB: public/assets/models/hero_seraphine.glb, sha256 80183bb938fc89cea56c4bf2ae454721c6323d83c473770b346f55f98f0e3a3e (hero_views/glb.json)."
+  ],
+  "key": "blind/key.json"
+}

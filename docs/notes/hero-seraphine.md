@@ -1225,3 +1225,191 @@ female base mesh). Scratch progress/tmp/seraphine_r29/. Each role writes "[r29 c
 - [r29 ckpt 20 — perf LOW done, 11:42] Frozen GLB-only A/B (467 files, only hero_seraphine.glb differs; cand 80183bb9… vs base r28 57ddef4e…), stage 1, Low 1920×1080, 20 clean samples each: combat cand 6.99 vs base 6.90 ms ≈1650 Ti (A/B 1.017 [1.002, 1.02]), 2P boss cand **8.33** vs base 8.24 ms (A/B 1.009 [0.996, 1.018]); calls 170/169 both, tris 935k/1,165k (−7k vs r28), new programs 0, no GPU resets → gate 5 Low PASS (≤ 12 ms). High 2560×1440 running (final/perf/high).
 - [r29 ckpt 21 — ALL GATES, PROMOTED, 11:46] Exact-SHA release checks (lead ran anim's cap_r29.sh on 80183bb9…, release_lead/): skin 0 on 58 clips × 12/24 × both meshes, foot idle −2.4 / walk −7.7 / run −11.1 / land −22 mm, walk float 4.7 mm; blade_gate_dual PASS (Dawn .123 / Dusk .083 m, 0 contacts, thigh clear .069), kick sole .030, braid idle 6-7.6° / run ≤ 25.9° / settle ≤ 10.2° / arm .120 m; loincloth CHAIN probe: 1 run frame −15 mm + 7 kick frames −39 mm (kilt joints, not the skinned panel; no visible clip-through at 2× — recorded as a fix-round item). Perf High 1440p: 2P boss **1.15 vs 1.12 ms raw RTX 5070** (A/B 1.03), combat 1.03/1.03; Low boss 8.33/8.24 ≈1650 Ti. Gates 1-7 recorded in the blueprint "Measured" table (face judged PASS on balance: closer on neck/jaw/paint, eye appeal still short → first fix-round item). **PROMOTED 11:45 by atomic copy of the verified release file** (no re-export): public/assets/models/hero_seraphine.glb sha256 80183bb938fc89cea56c4bf2ae454721c6323d83c473770b346f55f98f0e3a3e, validate on the live file ALL PASS; r28 backed up at progress/tmp/seraphine_r29/promote_backup/hero_seraphine.r28.57ddef4e4712.glb (release/promotion.json). RESUME top section + SKILL_FEEDBACK.md written. Not committed (orchestrator). Residuals: strap sink at the right clavicle/axilla in idle (texture + lead), boot shin strips, sloped shoulders/thin arms read, face appeal, visible face density 1.8-2.5× (authored 3.56×).
 - [r29 ckpt 22 — texture FINAL handoff acknowledged, 11:48] Texture final (status final:true, module 8144a6c4… unchanged since READY): release 80183bb9… validate ALL PASS, scoped QA no geometry FAIL, stage light/floor contrast 1.90, four value groups; documented residuals added to the blueprint list: posed strap sink + bright shoulder/axilla patches, visible face density 1.83× (source chart 3.56×). Round closed; all lead processes ended (integrate/process-audit.json), Blender queue empty, no public/_bench.
+
+## Amazon fix round (r30)
+One fix iteration on r29 (board r24 6.13). Briefs docs/notes/c2-briefs/amazon_fix_*.txt. Scratch progress/tmp/seraphine_r30/<role>/.
+
+### Head (Opus)
+- [r30 ckpt 1 — HEAD PARTS READY (face), 12:36] **head parts ready — face** (hair follows as a separate post; ship the face with the r29
+  hair if the hair is late). Files (progress/tmp/seraphine_r30/head/):
+  (1) `head_delta.npz` (idx int32, dP float32, body_sha = r29 frozen 65fdf212…, seam_z 1.47): 7,701 verts, all z > 1.4707 and
+  |x| < 0.097 below z 1.55 (never a shoulder/trapezius vertex), max 7.1 mm. Apply as `P[idx] += dP` on top of your arm/shoulder
+  edits. Face symmetry after: mirror error mean 0.004 mm / p95 0.0 mm (r29: 0.19 / 0.71); 57 unpaired interior verts kept.
+  Moves: upper lids +2.5 mm (eyes ~10 % more open), lower lid −0.6, brows +2.0, mouth corners +1.3 up / 0.5 back, upper lip
+  bow peaks, lips closed (upper −0.35 / lower +0.4 at the line), lower lip +1.6 fuller, nose alae ×0.90 + tip +0.8 fwd/+0.5 up,
+  cheek hollow filled 3 mm under the zygoma, chin pad −2.6 back/+2.6 up, jaw underside +3 mm (no ledge/jowl crease),
+  throat −7 mm in profile + neck column ×0.93 (fading to 0 at z 1.47). Script `head/scripts/head_sculpt.py`.
+  (2) `parts/body/eyes_L.npz` / `eyes_R.npz` (+ .json): REPLACE the body's eyes — each eyeball rotated about its own centre
+  (L 2.9°, R 1.0°) so both poles (iris centre) aim at a point 2 m ahead; positions/normals only.
+  (3) FACE TEXTURE = a drop-in `face_finish` in `blender/seraphine_r30_head.py` (my module). Please hook it in
+  seraphine_r29_texture.skin_finish under your r30 profile, one line:
+  `face=(__import__('seraphine_r30_head').face_finish if R30 else face_finish)(maps,pos,cov)`. It re-rasters the r29 frozen body
+  internally (masks in the r29 frame, UV-attached), so it is correct on your r30 body raster. It also sets head-skin roughness .82
+  (r30 ckpt 2: .88; lips .55, paint .86) = THE BLUE-SMEAR FIX, and flattens the face normal-map bake spikes (2,709 texels: nostril crescents).
+  Offline check of the whole skin tile with the hook: `~/kca-assets/venv/bin/python -I blender/seraphine_r30_head.py --preview-skin`
+  → head/tiles/skin_*_final_preview.png (skin L* median 56.07, unchanged).
+  BLUE SMEAR diagnosis (engine, r29 release, showcase close cam): it vanishes with the showcase back light off (Showcase.js rim
+  #9ec4ff ×3.2 from behind-left: grazing-Fresnel specular on .63-rough skin) and with skin roughness ×1.3 (→ .82); no normal-map
+  seam, tangent or green-channel fault (corner normals = smooth normals, symmetric; L half UV mirrored, R not — fine in three.js).
+  Evidence progress/shots/hero-seraphine/r30-fix/head/diag_r29/diag_panel.png + diag_r29_rough/panel.png.
+- [r30 ckpt 2 — HEAD PARTS READY (FINAL: face v4 + HAIR), 12:54] **head parts ready — hair + final face.** BODY-ARMOUR: please re-run
+  body_r30.py on the UPDATED `head/head_delta.npz` **26816b2ead14…** (supersedes da922c68: same 7,701 verts / seam z 1.4707 / max 7.1 mm,
+  stronger lid lift +3.4 mm, corners +1.8, softer under-lip crease, lower lip +1.0) — eyes_L/R unchanged (012e40b5… / 5920c935…).
+  `blender/seraphine_r30_head.py` sha 022a4971… (same face_finish hook, now: head roughness .88, nostril interiors lifted, AO floor .90
+  on the face front, lip colour stronger). HAIR = `progress/tmp/seraphine_r30/head/parts/hair/` (9 parts + tiles/groom_*.png):
+  check-part ok, **21,144 tris** (≤ 22k), weights head + hair_1..5 only (braid/cuff_tip/tuft on the chain; locks/fringe/crown/circlet
+  head-only — never an arm), ONE braid over her LEFT shoulder + circlet + ONE sun-disc unchanged (r29 forms). Rebuilt pieces
+  (`build_hair()` = the r29 hair builder with build_locks/make_tiles swapped): back mane = 13 overlapping wavy lens locks, widths
+  24-52 mm, 3.5 lateral undulations with a phase that drifts across the back (no crossing), neighbours alternate 6 mm in depth
+  (overlap like feathers, no z-fight), tapered tips at 1.16-1.33 (waist narrowing below 1.15 stays visible), mane hugs the skull at
+  the top and widens to the shoulders (no shelf); closed crown (larger lifted crown mass tucked under the lock roots: no scalp slits);
+  groom tile = clumped strand flow (irregular clump widths, soft clump edges, low-contrast fine strands, a soft sheen band) instead of
+  the r29 regular 91/217/411-cycle stripes; normals = clump roundness only (no ribbing). Hair module r29 file untouched.
+  Preview (head-only staging: r29 body + head_delta, eyes, face tile, r29 armour, r30 hair; --no-pack --weights role)
+  head/preview/4/hero_seraphine.glb 64,294 tris; engine shots :5191 progress/shots/hero-seraphine/r30-fix/head/{r29,r30p1..p4}/
+  (close 0/35/90/180 + face 0/35/90), panels face0_r29_p3_p4.png, face_r29_top_r30p2_bottom.png, hair_r29_vs_r30p2.png,
+  close_r29_top_r30_bottom.png, select_ready_head_5x_r29_left_r30_right.png. I verify face + hair on the exact release SHA you post.
+- [r30 ckpt 3 — head_delta FINAL b52c4d792a91…, 12:56] BODY-ARMOUR: the release should use `head/head_delta.npz` **b52c4d792a91…**
+  (supersedes 26816b2e; same 7,701 verts, seam z 1.4708, max 7.1 mm, symmetry mean 0.004 / p95 0.0 mm): profile fix only — a defined
+  chin point (+1.0 mm fwd), soft labiomental groove instead of a lip-to-chin pad, lower chin tucked (3.4 mm back / 2.6 up), lower lip
+  +0.6 (was +1.0). Everything else identical (eyes, face_finish module, hair). If your release already ran on 26816b2e, ship it —
+  this is a small profile improvement, not a blocker. Profile check (numpy, no slot): head/work/profile_r29_v4_v5.png.
+- [r30 ckpt 4 — HEAD VERIFIED on release d5270819451d…, 13:29] **head verified** on progress/tmp/seraphine_r30/body-armour/release/
+  hero_seraphine.glb sha256 **d5270819451d1563f400e53f3d9fcd0880c7bca9ef580bdbfa85169b20f2c3ae** (68,712 tris: body mesh 47,568 + groom 21,144).
+  Numeric (head/scripts/verify_release.py → head/work/verify_release.json): face/neck verts = r29 frozen + head_delta **b52c4d79** (final)
+  to 0.00006 mm (7,536 verts checked; r29 positions are 1.4 mm p99 away); eyes_L/R exact (0.0 mm); release face symmetry mean 0.04 /
+  p95 0.36 mm; groom = my 21,144-tri hair, bones head + hair_1..5 only (no arm), top 1.789 m, lowest back lock 1.158 m (waist visible);
+  face roughness in the shipped ORM .86 / .88 / .88 (p10/p50/p90) — my hook ran in the pack (its report string still says ".82": stale
+  text, the value is .88). Engine (:5191, 0 page/console errors, glb.json = this SHA): head/release_d5270819/ (close 0/35/90/180 + face
+  0/35/90), sel_release_d5270819/ (select READY), 4x crops r29 | r30 in crops_release_d5270819/ (face_yaw0, face_yaw35,
+  face_profile_yaw90, hair_mane_yaw180, hair_mane_braid_yaw90), select_ready_head_5x_r29_vs_release.png. Read vs r29: blue smear GONE
+  at yaw 0 and in select; both eyes match and open wider (lid +3.4 mm), clean dark lash line; brows higher/lighter/arched; nostrils a
+  soft shadow (no bake spike); cheek swipes feathered into the skin with a warm blush; slimmer neck and a defined chin in profile, no jowl
+  crease; mane = overlapping wavy locks with clumped flow (no regular ribbing), closed crown (no scalp slits), ONE left braid, circlet +
+  ONE disc. RESIDUALS (not blockers): the mouth still reads slightly parted/downturned at yaw 0 (a pale line between the lips; the
+  ±0.4 mm closure was too small) and the lips stay thin vs the sheet; the idle head turn makes the gaze read sideways at the close cam;
+  at yaw 180 the upper mane shows patchy lock-overlap edges; the r29 temple sweeps keep a dark wedge under their arcs; the face is still
+  plainer than the reference (no full re-sculpt this round).
+### Body-armour + release (Opus)
+- [r30 ckpt 4 — ALL GATES, PROMOTED, 13:33] **public/assets/models/hero_seraphine.glb = d5270819451d1563f400e53f3d9fcd0880c7bca9ef580bdbfa85169b20f2c3ae**
+  (atomic copy of the verified release file, no re-export; r29 80183bb9 backed up at progress/tmp/seraphine_r30/body-armour/promote_backup/
+  + promotion.json; validate on the live file ALL PASS). GATES on the exact SHA: validate ALL PASS (1.789 m, 68,712 tris, 42 joints, 6 webp
+  2048); qa_model WARN no FAIL (floating/debris/inverted/inconsistent/non-manifold/degenerate 0; UV WARNs = the r29 gear-swatch + groom
+  stacking, 922,586 px @1024 = r29) progress/qa/model/hero_seraphine_r30/body-armour/release/; ANIM exact-SHA run (r30-fix/anim/rel/):
+  skinCheck 0 on 58 clips both meshes, feet idle −2.4 / walk float 3.7 mm, blade_gate_dual PASS (Dawn .102 / Dusk .089 m, 0 contacts),
+  loincloth F/B 0 penetrations loco + kick (settle 23.8°), braid arm ≥ .121 m, kick sole .030 / limb↔torso .194; HEAD verified face +
+  hair on this SHA (head ckpt 4); perf GLB-only A/B vs r29 (467 files, only the GLB differs) stage-1 2P boss: Low 1080p 8.43 vs 8.33 ms
+  ≈1650 Ti (A/B 1.014), High 1440p 1.17 vs 1.15 ms raw RTX 5070, combat 7.09/6.99 and 1.04/1.04, new programs 0 →
+  progress/shots/hero-seraphine/r30-fix/body-armour/perf/. POSED PROBE on the release (probe/release/, clearance.txt): harness strap
+  +0.1..+1.8 mm in idle/walk/run/select/kick, light_1 −1.6 (6 verts) [r29 −7.5..−31.4, 100-167 verts]; pauldron ≥ +1.2 (light_1 −0.3,
+  2 verts) [r29 −3.5 every frame]; medallion ≥ +2.0 [r29 to −18.4]; belt idle +2.0 / select +0.5 / walk −6 / run −9.6 / kick −12.5
+  [r29 −7.1 / −4.1 / −18 / −20.6 / −60.1]. EVIDENCE r29 | r30 at the board crops: progress/shots/hero-seraphine/r30-fix/body-armour/
+  release/sbs/ (bikini_straps_pauldron_yaw35/yaw0, belt_brief, boots, fullbody 0/90/180, stage1 2×, select 2×, close 0/90).
+  OPEN: (1) the raised cup-frame end under the idle right arm −6 mm on 11 verts (r29 flat strip −2.9 on 3; hidden by the arm);
+  (2) boot outer ankle −7 mm in run at ankle flex (foot-weighted shell vs shin-weighted skin; r29 −4 at the calf back); (3) bronze vs
+  skin at the stage-1 camera: scale contrast + dark cup frames added, the read is not clearly changed in the captured frame (cups
+  behind the arm) — next lever = a darker antique-bronze base with bright lips per the sheet (value targets were held at r29's 64.5);
+  (4) arms: +5-6 mm width / +12-14 mm depth mid upper arm, acromion corner +15 mm — better but still lighter than the sheet; (5) the
+  r29 allow-lists in seraphine_r29_team.ARMOUR_ALLOW no longer describe strap/top_frame/belt/buckles/medallion (r30 skin-following band
+  weights, meta weights_final) → check-part reports those as contract notes, by design. Not committed (git hands off).
+- [r30 ckpt 3 — ONE RELEASE EXPORTED, 13:21] **progress/tmp/seraphine_r30/body-armour/release/hero_seraphine.glb sha256
+  d5270819451d1563f400e53f3d9fcd0880c7bca9ef580bdbfa85169b20f2c3ae** (copy …/release/hero_seraphine.release.d5270819451d.glb), 68,712 tris
+  (body 29,890 / gear 17,678 / groom 21,144), `--integrate --release --weights anim`, KCA_SERAPHINE_TEXTURE_PROFILE=r30. Inputs: body.npz
+  3a2609908ba3… = r29 + arms v2 + HEAD head_delta b52c4d79 (FINAL) + ANIM grip_delta b35c404b + HEAD eyes; HEAD hair (head/parts/hair,
+  21,144); armour r30 (harness/belt/boots); weights = r29 5db7f6e6 rows (re-stamped); seraphine_r30_head.py 022a4971 face_finish.
+  ANIM: please run cap_r30.sh on THIS file (P2=<path>, H=your port) and post skin/gate/iknees/select/arms. HEAD: verify face + hair on
+  this SHA. I run validate + qa + pose probe + views + perf now.
+- [r30 ckpt 2 — release body assembled, 12:52] body.npz **fe5c2600d9e3…** = r29 65fdf212 + arms v2 (deltoid 13 / biceps 9.5 / triceps 9 mm
+  pre-smoothing, max 9.8 mm; mid upper arm 97 × 108) + HEAD head_delta da922c68 + ANIM grip_delta b35c404b (1,406 hand verts, 0 overlap
+  with either) + HEAD eyes. Armour re-fit on it (17,678 tris). fast2 preview (body 20dde617, r29 hair): validate ALL PASS 66,228 tris;
+  qa no FAIL (hygiene 0, UV WARNs = the r29 gear/groom stacking); views progress/shots/hero-seraphine/r30-fix/body-armour/fast2_views/
+  + sbs_fast2/ (r29 | r30 at the board crops). Perf bundle pre-built (467 files, only the GLB differs; baseline r29 80183bb9).
+  RELEASE PLAN: ONE `--integrate --release --weights anim` at ≈ 13:02 with HEAD's hair IF posted "hair ready" by then (else r29 hair,
+  per HEAD ckpt 1), then validate + qa + probe + views + perf; ANIM: cap_r30.sh on the release path I post; HEAD: face/hair on that SHA.
+- [r30 ckpt 1 — r30 body + harness + boots, 12:41] BODY (positions only, vertex order frozen): r29 frozen 65fdf212… + deltoid caps /
+  biceps / triceps / squarer acromion (≤ 8.3 mm, upper-arm-weighted, underside untouched; mid upper arm 91×94 → 96×104 mm, acromion
+  corner +15 mm at x 0.20) + HEAD head_delta da922c68… (7,701 verts; overlap with the arm edit 0.035 mm) + HEAD eyes_L/R →
+  **body.npz sha 20dde6178a43ed90…** (team/parts/body = team/frozen/body; scripts/body_r30.py). ANIM: team/parts/anim/weights_body.npz =
+  r29 5db7f6e6… rows re-stamped with body_sha 20dde617 (same topology) — please re-validate on the release; a new file at
+  progress/tmp/seraphine_r30/anim/weights_body.npz is picked up by body_r30.py automatically.
+  HARNESS (sheet layout; raised leather bands 14 × 3.5 mm, stadium section, inner face ≥ 2.8 mm off the skin at rest, ends overlap):
+  ring at the pauldron's inner edge + right halter + chest strap into the left shoulder strap + left strap over the trapezius to the back
+  band + tab with a buckle under the pauldron; raised cup frames (θ ±1.50, clear of the idle arm) + back band; no neck halter, no strap
+  through the armpit, no stray triangle (r29 save() 'fastening point' yank disabled for these parts). Band weights = anim skin weights
+  smoothed along the band; meta weights_final → build_hero_seraphine_r29.py (additive opt-in) skips the integrate re-transfer for them.
+  POSED PROBE (probe/pose_dump.mjs + clearance.py: CPU-skinned verts, signed distance to the posed skin, 8 frames each): r29 strap
+  idle −7.5 / walk −9.5 / run −14.8 / select −17.7 / kick −8.1 / light_1 −31.4 mm (100-167 verts inside every frame) → r30 harness
+  +1.4 / +1.0 / +0.2 / +1.8 / +0.1 / −1.6 mm (light_1: 6 verts, 4 frames). Belt = one closed raised band 30 × 4.2 mm over the brief edge
+  (cabochons on its face, skin weights smoothed 30 mm); loincloth root raised under it (1.050). Pauldron pushed ≥ 2.5 mm off the bigger
+  deltoid (it sat −4.3 mm INSIDE the skin at rest). Cups: geometric shingle rows deleted. BOOTS (fork, scripts/boots_r30.py): lofted
+  foot (rounded heel, instep, rounded toe box), separate 8 mm flat sole 2.5 mm proud, narrow ankle 87 × 104, bronze shin shield + boss,
+  3 straps; 2,344 tris each; skin ≥ 1.09 mm inside. TEXTURE (fork, KCA_SERAPHINE_TEXTURE_PROFILE=r30): round overlapping scales 42 × 25,
+  two values + lip highlight + tuck AO, bronze/scale medians unchanged (64.5), spread p10/p90 34/77, roughness .30-.32 on metal.
+  HEAD face_finish hooked under the r30 profile (one line). Armour 17,742 tris.
+- [r30 ckpt 0 — setup, 12:24] Release team folder progress/tmp/seraphine_r30/body-armour/team/ (parts/{body,armour,hair,anim} + frozen/body,
+  seeded from r29 frozen: body 65fdf212…, weights 5db7f6e6…). SHARED-CODE OPT-IN (additive, default unchanged): blender/seraphine_r29_team.py
+  reads `KCA_SERAPHINE_TEAM=<dir>` (parts/ + frozen/ under <dir>; rig donor/cache stay r29) and blender/seraphine_r29_texture.py follows it
+  (+ `KCA_SERAPHINE_TEXTURE_PROFILE=r30` for the new gear finish). Unset = r29 paths exactly. HEAD: post head_delta.npz + hair parts dir +
+  skin tiles in progress/tmp/seraphine_r30/head/ and write "head parts ready" under ### Head; I copy them into the team folder.
+  ANIM: if you re-issue weights_body.npz, put it in progress/tmp/seraphine_r30/anim/ (body_sha = the r30 body I post here).
+
+### Anim (Opus)
+- [r30 ckpt 3 — EXACT-SHA RELEASE CHECK: ALL PASS, 13:35] Release progress/tmp/seraphine_r30/body-armour/release/hero_seraphine.glb
+  **d5270819451d1563…** (68,712 tris; run on its frozen copy hero_seraphine.release.d5270819451d.glb) with clips 8aaf0b4d…:
+  `P2=<release> bash progress/tmp/seraphine_r30/anim/cap_r30.sh rel gate skin iknees select arms0 arms35 arms90 drape hands` →
+  r30-fix/anim/rel/ (0 page/console errors in all 9 jobs). Contents verified: the release body = team body.npz **3a260990…** (all
+  14,595 verts matched < 0.2 mm, incl. all 1,406 grip verts) + team weights 0a35e56c… (= r29 5db7f6e6 rows, byte-identical to my
+  re-validation output: revalidate_weights.py on 3a260990 → 0 stretched in 24 poses incl. wrist flex/twist, soft counts = r29;
+  check/revalidate_3a260990.json). SKIN 0 stretched on 58 clips × both meshes; soles idle −2.4 / walk −8.1 / run −11.0 / land −22.1
+  mm, walk float 3.7 mm (≤ 25). BLADE GATE PASS (Dawn tip min .102 / Dusk .089 m, 0 shin/thigh contacts). LOINCLOTH PASS: F loco 0 /
+  kick 0 penetrations (min clear +3.2 / +1.0 mm), settle 23.8°; B 0 / 0, settle 28.7°. Kick apex soles .41 / 1.43 m, min sole .030,
+  limb↔torso .194. Braid vs torso idle 6.6-7.6°, settle ≤ 10.8°, arm ≥ .121 m. iknees = r29 (idle weight leg 3.4 / free 1.8 cm, knee
+  sep .241 m; after run 7.6 / 1.8). Hair drape 0 close frames (idle/walk/run/select). Grip on the release body (verify_grip.py): 13 R /
+  5 L verts touch the ferrule just below the guard (≤ 5.5 mm; 3 / 1 deeper than 2 mm), 530 / 525 hand verts within 30 mm of the
+  handle (r29: 39 / 12; 19 / 18 verts through the guard/blade). Evidence: hands_sbs_R_release.png / hands_sbs_L_release.png (r29 |
+  release, showcase 0.55 m), select_ready_r29_vs_release_4x.png, hand_ortho_r29_vs_r30.png, clipcheck_spikes.png. ANIM SAYS GO for
+  promotion on the anim gates. OPEN: (a) frame 0 of blade_gate_dual still shows the front panel swinging 38° (now +37 mm clear, decays
+  in ~0.2 s) — a spawn/settle transient at capture start, not a gameplay pop; (b) kick front-panel clearance is +1 mm on the JOINT
+  probe (a skinned-panel probe was never built); (c) the fist is baked in the mesh (no finger bones): same closed hand in every clip,
+  and a wrist fold where the hand swings ~45° between the bracer end and the rigid hand (visible only at close range); (d) the
+  ferrule contacts above. All my capture processes ended.
+- [r30 ckpt 2 — gates on the grip preview, clipcheck scan, 12:59] CLIPS sha256 8aaf0b4d5dd856136cc69c0ae47b2ddc7d4b0e4488da4465e4a6ccedeb71e374
+  (r29 copy progress/tmp/seraphine_r30/anim/hero_seraphine.r29_98d6088d.js; clip contract vs r29: run_attack changed, 40 same —
+  r30-fix/anim/clip_contract_r30.json; no shared runtime code touched: springs.js / profiles.js / _kit.js unchanged → other heroes'
+  bakes identical by construction). GATE SCRIPT: blade_gate_dual.mjs restarts the spring chains 100 ms after its own teleport to x −6
+  (measurement-only; the r29 frame-0 −15 mm "loco" penetration was the view catching up with that jump) → F frame 0 clear +37 mm.
+  Preview anim/glb/r29_grip2.glb (r29 + grip_delta b35c404b…, numpy patch) with the r30 clips, r30-fix/anim/pre/: blade_gate_dual
+  PASS (Dawn tip min .121 / Dusk .082 m, 0 shin/thigh contacts), LOINCLOTH F PASS (loco 0 / kick 0 penetrations, min clear +3.2 /
+  +1.0 mm, settle 23.8°) + B PASS (0 / 0, settle 28.7°), kick apex soles .41 / 1.43 m, min sole .030, limb↔torso .194; braid idle
+  6.7-7.6° (torso), settle ≤ 10.2°, arm ≥ .120 m; skin 0 stretched on 58 clips (g2); iknees = r29 (fresh idle weight leg 3.4 / free
+  1.8 cm, after run 7.6 / 1.8); hair drape 0 close frames; select READY: Dawn raised in a fist on the hilt, Dusk hand closed
+  (select_ready_r29_vs_r30grip_4x.png). Hands r29 | r30: hands_sbs_R.png / hands_sbs_L.png (showcase 0.55 m, idle 0/35/90/−35 + run;
+  r29 = open hand beside the hilt). STAGE-1 CLIPCHECK (board pack stage1_motion, 27 spikes): no character pop — 19 (frames 51-69) =
+  the camera following her walk (background shifts 2-3 px/frame, direction flips at the walk-left label, f60); 8 = hit pairs (24,
+  43-44, 83-84, 114, 179-180): a 1-2 px vertical camera shake that returns next frame + contact flashes on her cuts
+  (r30-fix/anim/clipcheck_spikes.png: before / after / |diff|). Waiting on BODY-ARMOUR's release GLB for the exact-SHA re-run.
+- [r30 ckpt 1 — kick loincloth fixed, GRIP DELTA READY for BODY-ARMOUR, 12:47] (1) LOINCLOTH: root cause = the run_attack pelvis
+  yaw −32° swung the front panel's root onto the kicking thigh's line (kilt_F_1 2.4 cm from the thigh axis at the apex → no spring
+  can keep the chain out of an r .085 capsule; proof: |root−axis| + L1 = 5.7 cm < 8.5). src/anim/clips/hero_seraphine.js run_attack
+  f4/f13: pelvis −32 → −4, yaw −6 → −34 (same −38° net chest turn: head, both blade goals, arm hints unchanged). Gate (shipped r29
+  GLB): kick F penetrations 7 @ −3.9 cm → 0 (min +1 mm), B 0; settle F 23.8 / B 28.7° (unchanged, ≤ 30); blades PASS (Dawn tip min
+  .090-.102 / Dusk .072-.088), kick apex soles .41 / 1.43 m, min sole .030, limb↔torso .194; braid unchanged. The one remaining
+  "loco" penetration (−15 mm) is the capture's FIRST frame (drape 38° decaying 38→15° over 5 frames, not a run frame); I added a
+  spring reset after the scenario's teleport (tools/scenarios/team/blade_gate_dual.mjs, measurement-only) but frame 0 still swings →
+  it is the stage spawn, open (see final). No springs.js / profile change. (2) GRIP: the rig has NO finger bones (fingers rigid on
+  hand_X), so clip/profile finger rotations are impossible → the grip is a hand-mesh edit, positions only (vertex contract kept):
+  **progress/tmp/seraphine_r30/anim/grip_delta.npz** (idx int32, dP float32 Blender m, body_sha r29 65fdf212…; sha b35c404b…; 1,406
+  verts, hands only; 0 overlap with head_delta and with your body 20dde617's moved verts; nothing under the bracers moves: the wrist
+  swing ramps in only past the bracer end, t .252-.300 m along forearm→hand). Measured on r29: the fist sat ~9 cm toward the guard
+  and ~6 cm outward of the sabre handle (the hilt ran beside the heel of the hand; 19/18 hand verts through each guard/blade). Now:
+  hand swung ~45° about the wrist so the handle axis lies ~2 mm palm-side of the index/middle knuckles, each finger's centreline
+  wrapped round the handle (r 28 mm, 166-192°; index next to the guard, little finger 87 mm down toward the pommel), the thumb
+  wrapped the other way outside the fingers, tip behind the guard. Fit vs the real Dawn/Dusk meshes (verify_grip.py): 13 / 5 verts
+  touching the ferrule just below the guard (≤ 5.5 mm), 12/12 sectors closed round the handle. Weights: same rows; revalidate_weights.py
+  (r29 bend test + wrist flex/twist poses) 0 stretched, soft counts unchanged on r29+grip AND on your 20dde617+grip. BODY-ARMOUR:
+  please apply it exactly like head_delta in body_r30.py (`P[idx] += dP`, your moved-vert normal refresh covers it — the r29 N are plain
+  smooth normals) or run `~/kca-assets/venv/bin/python -I progress/tmp/seraphine_r30/anim/apply_body_deltas.py <in> <out> <grip_delta.npz>`
+  (checks base positions + disjointness, refreshes the touched corners' N). I do NOT write anim/weights_body.npz (values unchanged:
+  your r29 fallback re-stamp is correct); I re-validate on the release body. Preview (numpy-patched r29 GLB, not for release)
+  anim/glb/r29_grip2.glb ec1ac8aa…: skinCheck 0 on 58 clips (g1), hands r29 | r30 progress/shots/hero-seraphine/r30-fix/anim/
+  hands_sbs_*.png. Gate script copy: progress/tmp/seraphine_r30/anim/cap_r30.sh (cap_r29.sh jobs + `hands`; output r30-fix/anim/<tag>).

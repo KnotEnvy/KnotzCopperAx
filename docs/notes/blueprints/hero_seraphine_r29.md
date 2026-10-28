@@ -203,3 +203,15 @@ GEO-body_female_realistic.npz`, cage + CC2) and deform it. Head + body are ONE m
    (r28 round-trip); `--integrate [--fast|--release] [--weights anim]` → ONE release → validate → qa → engine → perf → `--promote`.
 7. Tiles (px, origin bottom-left; LOCAL UVs 0..1 per tile): skin (body) 0-1280 × 0-2048 · gear (body) 1280-2048 × 0-2048 ·
    groom (groom) 0-2048 × 0-2048. Each role ships `tiles/<tile>_{albedo,orm,normal}.png` at the tile size (groom albedo RGBA).
+
+### Measured — r30 fix round (release sha256 d5270819451d1563f400e53f3d9fcd0880c7bca9ef580bdbfa85169b20f2c3ae, PROMOTED 2026-10-28 13:32)
+| gate | result |
+|---|---|
+| 1 qa_model | WARN no FAIL; hygiene all 0; UV WARNs = r29 gear/groom stacking (unchanged) |
+| 2 validate | ALL PASS: 1.789 m, 68,712 tris (body 29,890 / gear 17,678 / groom 21,144), 42 joints, 6 webp 2048 |
+| 3 skinCheck | 0 stretched, 58 clips × both meshes (ANIM exact-SHA run) |
+| 4 anim gates | blade_gate_dual PASS, loincloth 0 penetrations loco + kick, braid ≥ .121 m off the arms, kick sole .030 |
+| 5 perf | 2P boss Low 8.43 vs 8.33 ms ≈1650 Ti; High 1.17 vs 1.15 ms raw RTX 5070 (A/B 1.014); PASS |
+| 6 keeps | one braid (left), one disc, flat soles, Dawn right / Dusk left, auburn hair, crimson cloth, teal cabochons only |
+| 7 reads | harness rebuilt to the sheet (ring + chest strap + left shoulder strap + tab/buckle; posed probe clean); round overlapping scales; closed raised belt; shaped boots with sole/heel/ankle; arms/shoulders fuller; face/hair per HEAD (verified) |
+Residuals: cup-frame end under the idle arm, boot ankle flex in run, bronze vs skin at the stage camera, arms still lighter than the sheet.

@@ -1,0 +1,28 @@
+SERAPHINE r30 FIX: HEAD FIXER = FACE + HAIR (Claude Opus 5.5, xhigh; Blender). Read docs/notes/c2-briefs/amazon_fix_common.txt FIRST.
+Dev server :5191.
+1. FACE (every seat; the biggest appeal gap; owner: "she should look beautiful"; target docs/refs/c2/heroes/seraphine_r29_face_closeup.png):
+   seats saw "eyes mismatched and looking in different directions, heavy upper lids, small eyes under heavy brows; a dark flat nostril
+   blob; a crooked, thin, pinched or slack mouth with downturned corners; a lumpy chin pad / heavy chin ledge with a jowl crease and a
+   thick neck in profile; a deep cheek hollow; a pale-BLUE specular smear down the left brow, nose bridge and cheek; vacant, uneven gaze"
+   (crops/face_yaw0_4x.png, face_profile_yaw90_4x.png, views/head_yaw35.png, hero_views/select_both_ready_2x.png). FIX:
+   (a) diagnose the blue smear first (normal map seam/inverted green, a tangent-space mismatch, the cornea/eye material, or the
+       ORM/specular) and remove it;
+   (b) make the face SYMMETRIC (mirror the better half about x = 0 for the face vertices; eyes, irises and catchlights mirrored too) and
+       give both eyes the same, forward gaze (iris centred, both eyeballs aimed at a point ~2 m ahead);
+   (c) eyes ~10 % more open (lift the upper lids, a clean dark lash line, lower lash shadow), lighter brows sitting higher and arched;
+   (d) a refined nose with a defined tip and nostril WINGS (no dark blob: small soft nostrils);
+   (e) full, shaped lips: a defined upper lip with a cupid's bow, a fuller lower lip, CLOSED and level or slightly lifted corners (a
+       confident heroine), a lit lower lip with a soft shadow below;
+   (f) a feminine defined jaw and chin (remove the chin ledge/jowl crease), soften the cheek hollow into a high cheekbone, slim the neck
+       column in profile (free vertices above the seam);
+   (g) war-paint swipes blended into the skin; warm skin tone with soft blush/contour; keep the circlet.
+   Ship as head_delta.npz (vertex-indexed, positions only) + the face region of the skin tile; measure and post symmetry error (mm) and
+   the r29→r30 4x crops at yaw 0/35/90 + select 5x.
+2. HAIR (every seat: "broad corrugated striped slabs / straight grooved panels with dark separations, gaps at the crown, a shell-like
+   cap; vertical striped ribbing on the scalp"): rebuild the mane as OVERLAPPING ROUNDED WAVY LOCKS (varied widths, 3-6 big undulations
+   down the back, tapered tips), a CLOSED crown (no scalp gaps), a soft hairline, a strand texture with clumped flow (no parallel
+   corrugation), keep the ONE braid over her LEFT shoulder and the circlet; ≤ 22k tris; owner: hair only has to look DECENT. Weights
+   head + hair chain rules as in r29 (never an arm).
+Coordinate with BODY-ARMOUR (release owner): post "head parts ready" (head_delta.npz + face tile + parts/hair) in your notes; after the
+release, verify the face and hair on the EXACT release SHA and post "head verified" or the defect. End with ONE fenced json block:
+{"role":"head-fix","face":{"blue_smear":"..","symmetry_mm":n,"eyes":"..","nose":"..","lips":"..","jaw_neck":".."},"hair":{"tris":n,"crown_gaps":0,"..":".."},"evidence":"..","open_issues":[..]}

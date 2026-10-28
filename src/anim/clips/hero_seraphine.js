@@ -504,9 +504,13 @@ export default {
         // the hip: foot rel (.85, +.31) hip-heights = an over-reached, straight leg; r28 pointed 24 deg below the hip), the torso
         // opens back (pitch +10) with the chin tucked, the left shin stays tucked under. Dusk (left) is flung HIGH forward-up over
         // the head, Dawn (right) swept back-up behind her; the move's ticks (4 / 9 / 16) are unchanged.
-        { f: 4, ease: 'outCubic', pose: { ...torso({ pelvis: -32, yaw: -6, pitch: 10, look: 1, hp: -6 }), ...arm('L', { upper: [0.3, 0.9, -0.35] }) }, hips: [-0.06, 0.04, 0], ...feet([-0.12, 0.4, -0.06, -24, 10], [0.79, 1.27, 0.0, 70, 0]),
+        // C2 r30 (anim fix; loincloth): the pelvis turns LESS into the kick (-32 -> -4) and the spine/chest take the rest (yaw -6 ->
+        // -34: the same -38 deg net chest turn, so the head, both blade goals and the arms are unchanged). At -32 the pelvis yaw swung
+        // the front loincloth's root onto the kicking thigh's line (kilt_F_1 2.4 cm from the thigh axis at the apex: no spring could
+        // keep the panel out of the leg, 7 frames at -3.9 cm); squarer hips keep the right hip beside the panel.
+        { f: 4, ease: 'outCubic', pose: { ...torso({ pelvis: -4, yaw: -34, pitch: 10, look: 1, hp: -6 }), ...arm('L', { upper: [0.3, 0.9, -0.35] }) }, hips: [-0.06, 0.04, 0], ...feet([-0.12, 0.4, -0.06, -24, 10], [0.79, 1.27, 0.0, 70, 0]),
           wpn: W([-0.34, 0.3, 0.5], dir(170, 34), [0, 0.3, 1]), wpnL: WL([0.3, 0.8, -0.36], dir(-18, 62), [0, 0.3, -1]) },
-        { f: 13, pose: { ...torso({ pelvis: -32, yaw: -6, pitch: 8, look: 1, hp: -6 }), ...arm('L', { upper: [0.3, 0.9, -0.35] }) }, hips: [-0.06, 0.02, 0], ...feet([-0.1, 0.38, -0.06, -20, 10], [0.76, 1.22, 0.0, 66, 0]) },
+        { f: 13, pose: { ...torso({ pelvis: -4, yaw: -34, pitch: 8, look: 1, hp: -6 }), ...arm('L', { upper: [0.3, 0.9, -0.35] }) }, hips: [-0.06, 0.02, 0], ...feet([-0.1, 0.38, -0.06, -20, 10], [0.76, 1.22, 0.0, 66, 0]) },
         { f: 17, ease: 'in', pose: torso({ pelvis: -20, pitch: -30, look: 0.8 }), hips: [0.06, -0.32, 0], ...feet([0.34, 0, -0.04, 0, 4], [-0.26, 0.02, 0.08, -8, 40]),
           wpn: W([0.5, -0.34, 0.5], dir(30, -52), [0, 0.3, 1]), wpnL: WL([0.5, -0.34, -0.5], dir(-30, -52), [0, 0.3, -1]) },
         { f: 22, ease: 'out', pose: torso({ pelvis: -22, pitch: -18 }), hips: [0.03, -0.2, 0], wpn: W([0.44, -0.16, 0.5], dir(50, -24), [0, 0.3, 1]), wpnL: WL([0.44, -0.16, -0.5], dir(-50, -24), [0, 0.3, -1]) },

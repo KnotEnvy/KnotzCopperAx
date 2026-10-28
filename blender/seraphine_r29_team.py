@@ -41,10 +41,13 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import seraphine_team as T0  # noqa: E402  (r24 interface: GLB parsing + retarget maths, imported read-only)
 
-TEAM = os.path.join(ROOT, "progress", "tmp", "seraphine_r29")
+TEAM_R29 = os.path.join(ROOT, "progress", "tmp", "seraphine_r29")
+# r30 fix round (opt-in): KCA_SERAPHINE_TEAM=<dir> reads/writes parts/ + frozen/ under <dir> (the release owner's assembled
+# team folder). Unset = the r29 folder exactly as before. The rig donor and rig cache always stay in the r29 folder.
+TEAM = os.path.abspath(os.environ["KCA_SERAPHINE_TEAM"]) if os.environ.get("KCA_SERAPHINE_TEAM") else TEAM_R29
 PARTS_DIR = os.path.join(TEAM, "parts")
-RIG_DIR = os.path.join(TEAM, "rig")
-DONOR_GLB = os.path.join(TEAM, "backup", "hero_seraphine.r28.57ddef4e4712.glb")
+RIG_DIR = os.path.join(TEAM_R29, "rig")
+DONOR_GLB = os.path.join(TEAM_R29, "backup", "hero_seraphine.r28.57ddef4e4712.glb")
 DONOR_SHA = "57ddef4e4712c85f7fd5b46f0401b7675c7f9f0eca896613ddc7afb7bf930d1f"   # r28 live GLB (RESUME.md)
 PART_FORMAT = "kca-part-v1"
 MESH_NAMES = {"body": "hero_seraphine_mesh", "groom": "hero_seraphine_hair"}

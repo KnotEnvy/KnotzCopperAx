@@ -1,0 +1,33 @@
+SERAPHINE r29 "AMAZON" — FIX ROUND (r30), COMMON RULES. Project root /home/knotz2/code/KnotzCopperAx. ONE fix iteration, then the owner
+playtests. Fixers: Claude Opus 5.5 xhigh (owner's choice) × 3: HEAD (face + hair), BODY-ARMOUR + RELEASE OWNER, ANIM.
+STATE: the r29 Amazon rebuild is live: public/assets/models/hero_seraphine.glb SHA 80183bb9… (committed 2260d16), ~61k tris, built by
+blender/build_hero_seraphine_r29.py (--integrate --weights anim --release --promote) from parts in progress/tmp/seraphine_r29/parts/
+{body,armour,hair,anim}/ (frozen copies in progress/tmp/seraphine_r29/frozen/), modules blender/seraphine_r29_{team,body,armour,hair,
+texture}.py. READ: docs/notes/blueprints/hero_seraphine_r29.md (targets, parts interface, gates, "Measured" + residuals),
+docs/notes/hero-seraphine.md "## Amazon rebuild (r29)" (every role's notes: what worked, the weights/vertex-index contract, springs
+opt-ins, the release checks), docs/notes/c2-briefs/amazon_seraphine_common.txt, the skill .claude/skills/kca-model-builder/ (SKILL.md
+"Part edits"; character-lessons.md §Faces/§Hair/§Body gear/§Skinning). References: docs/refs/c2/heroes/seraphine_r29_*.png (OWNER:
+"keep her looking like the reference", incl. its muscle definition; braid over her LEFT shoulder, pauldron on her RIGHT).
+BOARD r24 = 6.13 (4 seats, high: sonnet 6.08 / haiku 5.83 / sol 6.58 / terra 6.17); verdicts progress/qa/board-c2/hero-seraphine-r24/
+seat-*.json; the pack's crops in that folder (crops/, views/, hero_views/). Credited by all: the hourglass body, thighs, bronze bikini,
+crimson panels = the requested Amazon direction (KEEP). Consensus gaps → owners:
+  FACE (all 4 seats; HEAD) · STRAPS/harness (sol + terra largest gap, sonnet, haiku; BODY-ARMOUR) · MANE as corrugated striped slabs
+  with crown gaps (all 4; HEAD) · thin arms + sloped shoulders (sonnet, sol; BODY-ARMOUR) · cups like stacked teeth, floating belt
+  ribbon, unattached pauldron, tube boots, bronze lost at the game camera (sonnet; BODY-ARMOUR) · loincloth chain through the kicking
+  thigh, loose sabre grip (blueprint residuals; ANIM).
+VERTEX CONTRACT: the body mesh topology and vertex order are FROZEN (anim's weights_body.npz is vertex-indexed on body sha 65fdf212…).
+Fixers may MOVE vertices (positions only), never add/remove/reorder body vertices. If positions change, record the new body sha;
+anim re-validates the weights (they stay valid for the same topology) and re-runs skinCheck.
+BODY.NPZ OWNERSHIP: BODY-ARMOUR owns body.npz. HEAD ships its face edit as a vertex-indexed displacement file
+progress/tmp/seraphine_r30/head/head_delta.npz (keys idx, dP; head/face vertices above the neck seam only) + its face/skin tile edits;
+BODY-ARMOUR applies head_delta on top of its own arm/shoulder edits in ONE body.npz for the release. Hair parts: HEAD owns parts/hair.
+Work in progress/tmp/seraphine_r30/<role>/ (copy what you change from seraphine_r29; never edit frozen/ in place).
+GATES for the ONE release (BODY-ARMOUR runs it): validate-glb PASS; qa_model no FAIL; skinCheck 0 on all clips both meshes; anim's
+cap_r29.sh (gate skin iknees select arms0 arms35 arms90 drape) PASS; perf A/B Low ≤ 12 ms est. 1650 Ti and High 1440p ≤ 12 ms RTX 5070;
+tris ≤ 75k; HEAD verifies the face/hair on the exact release SHA; promote via atomic copy (backup r29 80183bb9 + SHA) only if clearly
+better than r29 on the board's points and nothing regressed.
+NOTES: docs/notes/hero-seraphine.md "## Amazon fix round (r30)" → "### Head (Opus)" / "### Body-armour + release (Opus)" / "### Anim (Opus)";
+checkpoint lines "[r30 ckpt N — …]". Evidence progress/shots/hero-seraphine/r30-fix/<role>/ (r29 vs r30 side by side at the board's
+crops). Max 3 Blenders via tools/blender-run.mjs (one each for HEAD and BODY-ARMOUR; ANIM only when free). Node:
+/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (an "fnm env" error line is harmless). Git: hands off. Kill
+every process you start. TIME CAP ~90 min (release + gates included for BODY-ARMOUR).

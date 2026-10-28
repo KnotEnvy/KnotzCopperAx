@@ -215,7 +215,9 @@ def assemble(R, roles):
                 W, bones = anim_w["W"], anim_w["bones"]
             elif role in ("armour", "hair") and body_anim is not None:
                 used = [b for b, wsum in zip(bones, np.asarray(W).sum(0)) if wsum > 0]
-                if not any(b.startswith(("kilt_", "hair_")) for b in used):
+                # r30 opt-in: parts whose meta says weights_final (raised bands built from the anim-weighted body with
+                # along-band smoothing) keep their own weights; absent = r29 behaviour.
+                if not any(b.startswith(("kilt_", "hair_")) for b in used) and not p["meta"].get("weights_final"):
                     base = name.split("__")[0]
                     allow = T.ARMOUR_ALLOW.get(base) if role == "armour" else ("head",)
                     Wfull, bfull = T.transfer_weights(np.asarray(p["P"], np.float64), body_anim, allow=None)

@@ -1,0 +1,35 @@
+{
+ "seats": [
+  {
+   "seat": "haiku",
+   "verdict": "FAIL",
+   "avg": 5.83
+  },
+  {
+   "seat": "sol",
+   "verdict": "FAIL",
+   "avg": 6.58
+  },
+  {
+   "seat": "sonnet",
+   "verdict": "FAIL",
+   "avg": 6.08
+  },
+  {
+   "seat": "terra",
+   "verdict": "FAIL",
+   "avg": 6.17
+  }
+ ],
+ "scores": {
+  "craft": 5.5,
+  "lighting_render": 6.5,
+  "readability": 6.75,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6.75,
+  "innovation": 5.25
+ },
+ "avg": 6.13,
+ "passes": 0,
+ "verdict": "FAIL"
+}

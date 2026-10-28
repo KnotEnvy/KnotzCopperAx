@@ -1,0 +1,23 @@
+SERAPHINE r30 FIX: BODY-ARMOUR FIXER + RELEASE OWNER (Claude Opus 5.5, xhigh; Blender). Read docs/notes/c2-briefs/amazon_fix_common.txt
+FIRST. Dev server :5192.
+1. STRAPS / HARNESS (largest gap for sol and terra; sonnet, haiku): "the right shoulder and chest straps break into disconnected dark
+   fragments and visibly disappear into the clavicle and armpit in idle; flat decals with jagged torn edges; a stray triangle on the
+   shoulder; the pauldron has no strap that reads as attached" (crops/bikini_straps_pauldron_yaw0_3x.png, _yaw35_3x.png,
+   views/head_yaw35.png — visible without enlargement). FIX: rebuild the halter + the diagonal strap as CONTINUOUS raised bands with
+   real thickness (≈ 3-4 mm) and rounded edges, a clean standoff from the skin (≥ 2 mm at rest) and enough clearance at the clavicle/
+   armpit that they stay outside the skin through idle, locomotion and the raised-arm select pose (weights from the body surface but
+   rigid enough along the band; verify with skinCheck-style penetration probes or close captures in those clips); a visible strap that
+   attaches the pauldron (buckle/ring); delete the stray triangle.
+2. ARMS + SHOULDERS (sonnet, sol): "sloping shoulders and thin upper arms underbalance the lower body" — add deltoid caps and upper-arm
+   mass (biceps/triceps) toward the sheet, squarer shoulder line, keep the hourglass; positions only (vertex contract); re-fit the
+   pauldron and bracers to it.
+3. ARMOUR CRAFT (sonnet): bikini cups as a continuous shell with overlapping round scales (not "stacked tooth rows" / ragged
+   shingles); the belt ribbon attached (no float) and clean belt/loincloth edges; BOOTS shaped like the sheet (calf taper, ankle, a
+   defined rounded foot with a sole edge — not "blobby tubes with featureless wedge feet"); the bronze must still read at the stage-1
+   game camera (sonnet: "she reads as bare skin and red hair; the bronze armour is lost") — rim/value contrast on the metal, not a
+   brighter albedo (r27 lesson).
+4. RELEASE: when HEAD posts "head parts ready", apply head_delta.npz onto your body.npz, run ONE --integrate --weights anim --release with
+   the texture pack (seraphine_r29_texture.py pack_sheets; extend it for the new tiles), then every gate in the common brief (anim
+   re-runs cap_r29.sh on the release; ask HEAD to verify the face/hair on the exact SHA), and promote only if clearly better than r29.
+End with ONE fenced json block:
+{"role":"body-armour+release","promoted":true|false,"sha256":"..","tris":n,"fixes":{"straps":"..","arms":"..","cups":"..","belt":"..","boots":"..","bronze_read":".."},"validate":"..","qa":"..","skincheck_max":n,"perf":{"low":..,"high":..},"evidence":"..","open_issues":[..]}

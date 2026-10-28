@@ -1,0 +1,64 @@
+{
+  "seat": "sol",
+  "item": "hero-seraphine",
+  "round": 24,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 5.5,
+    "lighting_render": 6.5,
+    "readability": 7,
+    "juice_feel": 6.5,
+    "fidelity_to_brief": 7.5,
+    "innovation": 6.5
+  },
+  "avg": 6.58,
+  "blind_tiles": {
+    "A": {
+      "score": 8.5,
+      "note": "Cohesive character silhouettes, detailed materials, and confident poses."
+    },
+    "B": {
+      "score": 7.5,
+      "note": "Clear, expressive pixel characters with limited anatomical detail."
+    },
+    "C": {
+      "score": 6,
+      "note": "The heroine's pale, narrow silhouette has weak separation between hair, arms, and torso at gameplay distance."
+    }
+  },
+  "blind_result": "Scores recorded before opening blind/key.json. Ours is C (6.0), below modern SMITE 2 reference A (8.5) and Golden Axe reference B (7.5); modern-reference parity fails.",
+  "largest_gap": "The upper-body harness visibly intersects the body instead of forming continuous fitted straps. In crops/bikini_straps_pauldron_yaw0_3x.png and bikini_straps_pauldron_yaw35_3x.png, the right clavicle/armpit strap disappears into skin and reappears as disconnected brown triangles; views/head_yaw35.png shows this without enlargement. Rebuild and reweight the harness as continuous straps with thickness and clearance around the shoulder, clavicle and cup attachments. Fixed means uninterrupted strap edges outside the skin at yaw 0/35/90, including idle, locomotion and the raised-arm select pose. These visible intersections independently fail craft.",
+  "secondary_notes": [
+    "The hips, strong thighs, bronze bikini and crimson panels establish the requested Amazon direction and justify the modest increase over the supplied previous 6.33. However, sloping shoulders and thin upper arms still underbalance that lower body; add deltoid and upper-arm mass while preserving the hourglass silhouette (crops/fullbody_4view_2x.png; crops/silhouette_edge_stage1_idle_4x.png).",
+    "The face lacks a confident heroine expression: heavy upper lids, a slack partly open mouth and a deep cheek hollow weaken select-screen appeal. Refine eyelid fit, mouth closure and cheek transitions (crops/face_yaw0_4x.png; views/head_yaw35.png; hero_views/select_both_ready_2x.png).",
+    "The auburn mane reads as broad corrugated slabs, with exposed gaps at the crown, rather than loose wavy hair. Build overlapping rounded locks with a closed crown and varied flow; retain the identifiable left braid (crops/hair_mane_yaw180_4x.png; crops/hair_mane_braid_yaw90_4x.png)."
+  ],
+  "evidence": [
+    "progress/qa/board-c2/hero-seraphine-r24/blind/blind.png",
+    "progress/qa/board-c2/hero-seraphine-r24/blind/key.json",
+    "progress/qa/board-c2/hero-seraphine-r24/stage1_motion/stage1_motion_sheet_labelled.png — red hair and crimson panels identify her, but the small upper-body silhouette loses strength and she becomes obscured in the central melee.",
+    "progress/qa/board-c2/hero-seraphine-r24/duel/duel_motion_sheet_labelled.png — isolated idle, walk, run and attack silhouettes remain understandable.",
+    "progress/qa/board-c2/hero-seraphine-r24/hero_views/select_both_ready.png",
+    "progress/qa/board-c2/hero-seraphine-r24/hero_views/select_both_ready_2x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/crops/fullbody_4view_2x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/crops/silhouette_edge_stage1_idle_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/crops/bikini_straps_pauldron_yaw0_3x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/crops/bikini_straps_pauldron_yaw35_3x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/views/head_yaw35.png",
+    "progress/qa/board-c2/hero-seraphine-r24/crops/face_yaw0_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/crops/face_profile_yaw90_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/crops/hair_mane_yaw180_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/crops/hair_mane_braid_yaw90_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/crops/brief_belt_loincloth_yaw0_3x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/crops/brief_belt_loincloth_yaw180_3x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/crops/boot_yaw0_3x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/showcase_idle/sheet.png",
+    "progress/qa/board-c2/hero-seraphine-r24/showcase_walk/sheet.png",
+    "progress/qa/board-c2/hero-seraphine-r24/showcase_run/sheet.png — energetic high knees, but the presentation still falls short of the reference's pose and character appeal.",
+    "progress/qa/board-c2/hero-seraphine-r24/views/views.json — actual front, three-quarter, profile and back images inspected; zero rotation readback was not treated as proof.",
+    "progress/qa/board-c2/hero-seraphine-r24/lower_views/views.json",
+    "progress/qa/board-c2/hero-seraphine-r24/stage1_motion/report.json — no pageErrors or consoleErrors; RTX 5070 at start/end; no black or striped readbacks. Other seven capture reports inspected with the same error/GPU result.",
+    "progress/qa/board-c2/hero-seraphine-r24/stage1_motion/clipcheck.json — 27 change spikes; zero freezes, flashes or blanks. Duel and all three showcase clipcheck reports have zero issues.",
+    "progress/qa/board-c2/hero-seraphine-r24/seat-sol/stage1_spike_context.png — inspected all 27 flagged frames and adjacent frames from stage1_motion/clip.mp4; visible hits and movement do not establish a character-model pop."
+  ]
+}

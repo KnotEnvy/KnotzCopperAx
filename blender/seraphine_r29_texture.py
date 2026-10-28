@@ -19,8 +19,11 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import seraphine_r29_team as T
 
+TEAMDIR = Path(T.TEAM)      # r30 opt-in: KCA_SERAPHINE_TEAM (seraphine_r29_team); unset = progress/tmp/seraphine_r29
+R30 = os.environ.get("KCA_SERAPHINE_TEXTURE_PROFILE") == "r30"   # opt-in r30 gear finish (round scales, bronze rim read)
+
 CONFIG = {
-    "out": str(ROOT / "progress/tmp/seraphine_r29/texture"),
+    "out": str(TEAMDIR / "texture"),
     "res": 2048, "body_rim": .75, "groom_rim": .025,
     "dilation": 16, "groom_dilation": 20,
     "normal_gain": 2.15, "abdomen_normal_gain": 2.65,
@@ -81,7 +84,7 @@ def grade_value(rgb, mask, target):
 
 def load_maps(role, tile):
     from PIL import Image
-    directory = ROOT / "progress/tmp/seraphine_r29"
+    directory = TEAMDIR
     directory /= "frozen/body/tiles" if role == "body" else f"parts/{role}/tiles"
     paths = {k: directory / f"{tile}_{k}.png" for k in ("albedo", "orm", "normal")}
     maps = {k: np.asarray(Image.open(p).convert("RGBA"), np.float32)[::-1].copy()/255
@@ -143,7 +146,7 @@ def face_finish(maps, pos, cov):
     x,y,z=pos.transpose(2,0,1); ax=np.abs(x)
     alb=linear(maps["albedo"][...,:3]); orm=maps["orm"]
     # Semantic lips/eyelids keep pigment on the actual anatomy, including side view.
-    base=body.load_base(); p=np.load(ROOT/"progress/tmp/seraphine_r29/frozen/body/body.npz")["P"]
+    base=body.load_base(); p=np.load(TEAMDIR/"frozen/body/body.npz")["P"]
     dist,idx=cKDTree(p[:len(base["P"])]).query(pos[cov],k=4)
     weights=1/np.maximum(dist,.0001); weights/=weights.sum(1,keepdims=True)
     def semantic(ids):
@@ -212,7 +215,7 @@ def face_finish(maps, pos, cov):
 
 
 def skin_finish(maps):
-    frozen=ROOT/"progress/tmp/seraphine_r29/frozen/body/body.npz"
+    frozen=TEAMDIR/"frozen/body/body.npz"
     z=np.load(frozen); part={k:z[k] for k in ("P","F","UV","N")}
     pos,nor,cov,tangent,bitangent=raster(part)
     x,y,h=pos.transpose(2,0,1)
@@ -248,7 +251,7 @@ def skin_finish(maps):
     cavity=np.clip(1-ao,0,.30)*body
     maps["albedo"][...,:3]=srgb(linear(maps["albedo"][...,:3])*(1-CONFIG["cavity_tone"]*cavity[...,None]-sculpt_cavity[...,None]*.55))
     maps["orm"][...,1]=maps["orm"][...,1]*(1-body)+CONFIG["skin_roughness"]*body
-    face=face_finish(maps,pos,cov)
+    face=(__import__('seraphine_r30_head').face_finish if R30 else face_finish)(maps,pos,cov)   # r30 HEAD face finish (opt-in)
     # Eyeball islands remain in place. Warm whites, softened limbus, real catchlight.
     for x0 in (1008,1144):
         a=maps["albedo"][8:72,x0:x0+128,:3]
@@ -316,6 +319,123 @@ def gear_finish(maps):
     return maps,report
 
 
+# ---- r30 fix round (opt-in KCA_SERAPHINE_TEXTURE_PROFILE=r30): the r29 gear_finish above stays the default.
+CONFIG_R30 = {
+    # Imbricated fish scales. U = torso angle over 2*pi (cups ~0.92 m round, brief ~1.05 m), V = 280/300 mm of height.
+    # 42 columns ~ 22-25 mm wide; 25 rows ~ 11-12 mm pitch; a lower arc of one pitch => visible scale ~ 22-24 mm tall.
+    "scale_columns": 42, "scale_rows": 25, "scale_circ_mm": 960., "scale_height_mm": 280.,
+    "scale_rough": {"belly": .32, "tuck": .48, "lip": .27},
+    "metal_rough": {"bronze": .32, "gold": .30},
+    "metal_contrast": .55,           # bronze/gold: linear luminance (Y/Ymed)**contrast extra spread, median regraded after
+    "bevel": {"u": .035, "v": .05},  # bronze patch: thin bright bevel at the plate edges (bracers/shin plates/pauldron rim)
+}
+
+
+def scale_cover(X_, Y_, k, cols):
+    """Row-k scale nearest to (X_, Y_) in column/row units: returns (dx, dy, j) normalised to the arc radius."""
+    off = .5 * (k % 2)
+    j = np.floor(X_ - off)
+    cx = j + .5 + off
+    return (X_ - cx) / .5, (Y_ - k), j
+
+
+def scale_tile(U, V, cols, rows, px_mm_u, px_mm_v):
+    """Albedo tone, height (mm), AO, roughness for round overlapping scales; rows hang downward, upper rows on top."""
+    from scipy.ndimage import gaussian_filter
+    Xc = U * cols
+    Yr = (1 - V) * rows                    # row units, increasing downward (toward the hem)
+    k0 = np.floor(Yr)
+    # The covering scale: row k0's lower arc if inside it, else row k0+1 (its hidden top runs under row k0).
+    dx0, dy0, j0 = scale_cover(Xc, Yr, k0, cols)
+    in0 = dx0 ** 2 + dy0 ** 2 <= 1
+    k = np.where(in0, k0, k0 + 1)
+    dx, dy, j = scale_cover(Xc, Yr, k, cols)
+    q = np.sqrt(dx ** 2 + np.maximum(dy, 0) ** 2)
+    e = np.clip(1 - q, 0, 1)                         # distance to own lower arc (arc radii)
+    # Tuck: distance below the covering arcs of the row above (k-1); 0 right under their lip.
+    dxa, dya, _ = scale_cover(Xc, Yr, k - 1, cols)
+    qa = np.sqrt(dxa ** 2 + np.maximum(dya, 0) ** 2)
+    tuck = np.clip(qa - 1, 0, None)
+    frac = tuck / np.maximum(tuck + e, 1e-6)        # 0 = tucked top, 1 = own lip
+    r_mm = .5 * CONFIG_R30["scale_circ_mm"] / cols  # arc radius in mm (~11.4)
+    e_mm, tuck_mm = e * r_mm, tuck * r_mm
+    rng = np.sin(j * 12.9898 + k * 78.233) * 43758.5453
+    jitter = (rng - np.floor(rng)) - .5               # per-scale -0.5..0.5
+    # Two values per scale: darker tucked top, lit domed belly; bright thin lip; narrow dark occlusion under the lip above.
+    tone = .42 + .42 * smooth(frac / .85) + .06 * (1 - dx ** 2) + .07 * jitter
+    lip = np.exp(-((e_mm - 1.1) / .7) ** 2)
+    tone += .34 * lip
+    occ = np.exp(-(tuck_mm / 1.5) ** 2)
+    tone *= 1 - .60 * occ
+    tone = .88 * np.tanh(tone / .88)                  # soft knee: the graded lips stay below channel clipping
+    # Height (mm): tilted plate (tuck low -> lip high), cross dome, rounded lip edge; drops onto the scale below.
+    h = .95 * smooth(frac) + .35 * (1 - dx ** 2) - .45 * (1 - smooth(e_mm / .9))
+    h = gaussian_filter(h, (1.3, .7))
+    gy, gx = np.gradient(h)                           # per pixel: axis0 = +V rows, axis1 = +U cols
+    n = unit(np.stack([-gx * px_mm_u, -gy * px_mm_v, np.ones_like(gx)], -1))
+    ao = np.clip(1 - .48 * occ - .14 * (1 - smooth(frac / .6)), .45, 1)
+    sr = CONFIG_R30["scale_rough"]
+    rough = sr["belly"] + (sr["tuck"] - sr["belly"]) * np.maximum(occ, 1 - smooth(frac / .5)) * .9 - (sr["belly"] - sr["lip"]) * lip
+    return tone, n, ao, np.clip(rough, .2, .6)
+
+
+def gear_finish_r30(maps):
+    """r30 (opt-in KCA_SERAPHINE_TEXTURE_PROFILE=r30): round imbricated scales, metal value contrast + plate bevels,
+    lower metal roughness. Same patches/UVs, same value targets (medians regraded to gear_targets)."""
+    h, w = maps["albedo"].shape[:2]; yy, xx = np.mgrid[:h, :w]
+    u = (xx + .5) / w; v = (yy + .5) / h; report = {"profile": "r30"}
+    for name, (a, b, c, d) in CONFIG["patches"].items():
+        mask = (u >= a - .004) & (u <= c + .004) & (v >= b - .004) & (v <= d + .004)
+        U = (u - a) / (c - a); V = (v - b) / (d - b)
+        if name == "scale":
+            cols, rows = CONFIG_R30["scale_columns"], CONFIG_R30["scale_rows"]
+            px_mm_u = (c - a) * w / CONFIG_R30["scale_circ_mm"]
+            px_mm_v = (d - b) * h / CONFIG_R30["scale_height_mm"]
+            tone, n, ao, rough = scale_tile(U, V, cols, rows, px_mm_u, px_mm_v)
+            report["scale_Lstar_r29_p10_p50_p90"] = [float(np.percentile(lstar(maps["albedo"][..., :3][mask]), p)) for p in (10, 50, 90)]
+            maps["albedo"][mask, :3] = (np.array([.67, .48, .255]) * tone[..., None])[mask]
+            maps["normal"][mask, :3] = ((n + 1) / 2)[mask]
+            maps["orm"][..., 0][mask] = ao[mask]
+            maps["orm"][..., 1][mask] = rough[mask]
+            report["scale_grid"] = {"columns": cols, "rows": rows, "px_per_mm_u": round(px_mm_u, 3), "px_per_mm_v": round(px_mm_v, 3)}
+        elif name in ("bronze", "gold"):
+            alb = maps["albedo"][..., :3]
+            lin = linear(alb[mask]); Y = lin @ np.array([.2126, .7152, .0722]); Ym = float(np.median(Y))
+            lin = lin * ((np.maximum(Y, 1e-5) / Ym) ** CONFIG_R30["metal_contrast"])[:, None]
+            alb[mask] = np.clip(srgb(lin), 0, 1)
+            if name == "bronze":
+                bu, bv = CONFIG_R30["bevel"]["u"], CONFIG_R30["bevel"]["v"]
+                du = np.minimum(U, 1 - U) / bu; dv = (1 - V) / bv      # 0 at the plate edge (U sides, V=1 rim)
+                band = np.clip(np.minimum(du, dv), 0, None)
+                bright = np.exp(-((band - .45) / .3) ** 2) * mask
+                dark = np.exp(-((band - 1.25) / .25) ** 2) * mask
+                g = 1 + .55 * bright - .30 * dark
+                alb[...] = np.clip(srgb(linear(alb) * g[..., None]), 0, 1) * mask[..., None] + alb * (~mask)[..., None]
+                # Bevel normal: tilt toward the edge so the rim catches the stage rim light.
+                su = np.where(U < .5, -1, 1) * (du < dv) * np.exp(-(du / .9) ** 2)
+                sv = (dv <= du) * np.exp(-(dv / .9) ** 2)
+                nn = maps["normal"][..., :3] * 2 - 1
+                nn = unit(nn + np.stack([su * .8, sv * .8, np.zeros_like(su)], -1))
+                maps["normal"][mask, :3] = ((nn + 1) / 2)[mask]
+                report["bronze_bevel"] = CONFIG_R30["bevel"]
+            maps["orm"][..., 1][mask] = CONFIG_R30["metal_rough"][name]
+        target = CONFIG["gear_targets"].get(name, CONFIG["gear_targets"]["bronze"])
+        grade_value(maps["albedo"][..., :3], mask, target)
+        if name in ("scale", "bronze", "gold"):
+            maps["orm"][..., 2][mask] = .9
+        L = lstar(maps["albedo"][..., :3][mask])
+        report[name + "_Lstar_median"] = float(np.median(L))
+        if name in ("scale", "bronze"):
+            report[name + "_Lstar_p10_p90"] = [float(np.percentile(L, 10)), float(np.percentile(L, 90))]
+    cov = np.zeros((h, w), bool)
+    for a, b, c, d in CONFIG["patches"].values():
+        cov |= (u >= a) & (u <= c) & (v >= b) & (v <= d)
+    report["filled_px"] = dilate(maps, cov, CONFIG["dilation"])
+    report["intentional_stacked_swatches"] = True
+    report["dilation_px"] = CONFIG["dilation"]
+    return maps, report
+
+
 def groom_finish(maps):
     a=maps["albedo"]; hair=(maps["orm"][...,2]<.3)&(a[...,3]>.1)
     grade_value(a[...,:3],hair,35)
@@ -333,7 +453,7 @@ def prepare(out, fast=False):
     from PIL import Image
     out=Path(out); out.mkdir(parents=True,exist_ok=True)
     sources={}; tiles={}; report={"tiles":{},"source_hashes":{},"sheets":{}}
-    for role,tile,finish in (("body","skin",skin_finish),("armour","gear",gear_finish),("hair","groom",groom_finish)):
+    for role,tile,finish in (("body","skin",skin_finish),("armour","gear",gear_finish_r30 if R30 else gear_finish),("hair","groom",groom_finish)):
         m,h=load_maps(role,tile); sources.update(h)
         m,report["tiles"][tile]=finish(m);tiles[tile]=m
         log(tile+" graded/dilated")
@@ -390,7 +510,7 @@ def pack_sheets(groups,objs,arm,fast=False,release=False):
         return {str(key):{k:hashlib.sha256(np.ascontiguousarray(g[k]).tobytes()).hexdigest()
                 for k in ("P","F","N","W","UV")} for key,g in groups.items()}
     before=hashes()
-    if sha(ROOT/"progress/tmp/seraphine_r29/parts/body/body.npz")!=sha(ROOT/"progress/tmp/seraphine_r29/frozen/body/body.npz"):
+    if sha(TEAMDIR/"parts/body/body.npz")!=sha(TEAMDIR/"frozen/body/body.npz"):
         raise RuntimeError("Live body differs from frozen body; lead must reconcile")
     cmd=[str(Path.home()/"kca-assets/venv/bin/python"),"-I",str(Path(__file__)),"--prepare",str(out)]
     if fast and not release:cmd.append("--fast")
@@ -406,7 +526,7 @@ def pack_sheets(groups,objs,arm,fast=False,release=False):
             face=(centres[:,2]>1.53)&(centres[:,1]<-.055)
             body=(centres[:,2]>.1)&(centres[:,2]<1.45)
             report["spatial_face_density_x_body"]=density(b,U,face)/density(b,U,body)
-            measures=json.loads((ROOT/"progress/tmp/seraphine_r29/frozen/body/body_ckpt.json").read_text())["measures"]
+            measures=json.loads((TEAMDIR/"frozen/body/body_ckpt.json").read_text())["measures"]
             report["face_density_x_body"]=measures["px_per_m_face"]/measures["px_per_m_body"]
             report["face_density_method"]="authored face-chart versus body-chart area density; tile pixel density preserved by sheet translation"
             np.savez_compressed(out/"skin_uv_audit.npz",P=b["P"],F=b["F"],UV=U)

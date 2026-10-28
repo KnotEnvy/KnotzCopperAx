@@ -1,0 +1,28 @@
+WHAT THIS ITEM IS: Seraphine Vey, the agile sabre-dancer heroine (body, face, hair, outfit, locomotion; her sabres are judged in a
+separate item), judged at the game camera, in Duel, on the select screen and in close-ups. History: 6.17-6.67 through r17; a team
+rebuild r24 (6.5) and four xhigh fix rounds r25-r28 (6.17 → 6.33 → 6.33 → 6.33) on a lithe "blade-dancer" design. The OWNER rejected
+that design ("she looks like Olive Oyl… she should look like RED SONJA", closer to the classic Golden Axe Amazon Tyris Flare) and ordered
+a full rebuild on NEW reference sheets: a beautiful, curvy-athletic heroine (heroic hourglass: full bust, narrow waist, round hips and
+glutes, long strong legs, visible muscle definition) in bronze SCALE-MAIL BIKINI ARMOUR. Owner: "keep her looking like the reference".
+THIS ROUND (r29, "Amazon"): a new body + head (CC0 Blender Human Base Meshes female body fitted to the existing rig; 8.3 heads,
+waist/hip 0.51), bikini cups + armoured brief + belt with teal studs, crimson loincloth panels front and back on springs, ONE bronze
+pauldron on her right shoulder with a strap, bronze bracers, fur-topped flat knee boots, a loose auburn-red mane with ONE braid over her
+LEFT shoulder, the sun-disc circlet, feathered war paint, a new skin/face texture; new idle (weight on one hip), select (Dawn raised),
+run and flying-kick poses. ~61k tris; perf unchanged (Low 8.33 ms est. 1650 Ti 2P boss, High 1.15 ms RTX 5070).
+Then the r24 board (4 seats, high) = 6.13 (sonnet 6.08 / haiku 5.83 / sol 6.58 / terra 6.17): all credited the hourglass body, thighs,
+bronze bikini and crimson panels as the requested Amazon direction; gaps: the FACE (mismatched eye direction, heavy lids, a dark nostril
+blob, a thin crooked downturned mouth, a heavy chin ledge and thick neck in profile, a pale-blue specular smear), STRAPS breaking into
+fragments and sinking into the right clavicle/armpit, a MANE of corrugated striped slabs with crown gaps, thin arms and sloped shoulders,
+cups like stacked teeth, a floating belt ribbon, an unattached pauldron, tube boots. THIS ROUND (r30) is ONE Opus xhigh fix round on those:
+a rebuilt harness (raised 14 × 3.5 mm leather bands ≥ 2.8 mm off the skin, a ring at the pauldron and a buckled tab tying it on; a posed
+probe shows the straps outside the skin in idle/walk/run/select/kick, r29 sank up to 31 mm), round overlapping scale cups with dark
+leather frames, a closed raised belt, boots with heel/instep/toe and a separate flat sole, deltoid caps and fuller upper arms, a
+symmetric face (level eyes opened, fuller closed lips, refined nose, forward chin, slimmer neck, the blue smear removed), a rebuilt
+mane with a closed crown, a closed grip on both sabre hilts, the loincloth off the kicking thigh. 68,712 tris; perf unchanged (Low 8.43
+ms est. 1650 Ti, High 1.17 ms RTX 5070).
+Builder caveats: the face is still plainer than the sheet; arms fuller but lighter than the sheet; the bronze vs skin read at the stage
+camera is not clearly improved; the new cup frame end presses into the skin under the idle right arm (hidden by the arm); the boot's
+outer ankle dips ~7 mm into the skin at peak flex in the run.
+JUDGE: the game camera first (does she read as a beautiful, strong Red Sonja-style heroine that fits a 2026 Golden Axe successor?),
+then the select screen and Duel (pose, body, armour, hair, braid, loincloth), then the close-ups (face, body, armour, hands). Name the
+largest gap so the next builder can act on it (what, where, what "fixed" looks like).

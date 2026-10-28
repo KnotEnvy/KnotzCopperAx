@@ -1,0 +1,35 @@
+{
+  "seat": "terra",
+  "item": "hero-seraphine",
+  "round": 24,
+  "verdict": "FAIL",
+  "scores": {"craft": 5.5, "lighting_render": 7, "readability": 6.5, "juice_feel": 6, "fidelity_to_brief": 7, "innovation": 5},
+  "avg": 6.17,
+  "blind_tiles": {
+    "A": {"score": 9, "note": "Distinct, confident silhouettes, layered material detail and unified polished lighting make a compelling fantasy lineup."},
+    "B": {"score": 6.5, "note": "Bold, recognizable pixel silhouettes and a memorable graphic composition, though surface and lighting detail are limited."},
+    "C": {"score": 6, "note": "Atmospheric scene, but the small figures have subdued silhouettes and comparatively simple, indistinct character detail."}
+  },
+  "blind_result": "Ours is C: below modern reference A and below Golden Axe reference B in this blind polish ranking.",
+  "largest_gap": "The right shoulder and chest straps break into disconnected dark fragments and visibly disappear into the clavicle and armpit in idle (crops/bikini_straps_pauldron_yaw0_3x.png and yaw35_3x.png). Refit and skin the strap as a continuous, slightly raised band from the pauldron across the chest, with clean attachment and no intersections throughout idle and select; verify both angles and motion.",
+  "secondary_notes": [
+    "The face has a vacant, uneven gaze and a stiff thin mouth, weakening the intended heroic appeal in select and close-up (crops/face_yaw0_4x.png; hero_views/select_both_ready_2x.png).",
+    "The mane reads as broad, straight grooved panels with dark separations, rather than the full flowing locks of the requested heroine (crops/hair_mane_yaw180_4x.png; crops/hair_mane_braid_yaw90_4x.png).",
+    "At Stage 1 combat distance the hero can be obscured by Brann and foes; the pack reports 27 motion spikes but their causes are not established (stage1_motion/stage1_motion_sheet_labelled.png; pack.json)."
+  ],
+  "evidence": [
+    "progress/qa/board-c2/hero-seraphine-r24/blind/blind.png",
+    "progress/qa/board-c2/hero-seraphine-r24/blind/key.json",
+    "progress/qa/board-c2/hero-seraphine-r24/duel/duel_motion_sheet_labelled.png",
+    "progress/qa/board-c2/hero-seraphine-r24/stage1_motion/stage1_motion_sheet_labelled.png",
+    "progress/qa/board-c2/hero-seraphine-r24/hero_views/select_both_ready_2x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/crops/fullbody_4view_2x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/crops/bikini_straps_pauldron_yaw0_3x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/crops/bikini_straps_pauldron_yaw35_3x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/crops/face_yaw0_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/crops/face_profile_yaw90_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/crops/hair_mane_yaw180_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r24/showcase_run/sheet.png",
+    "progress/qa/board-c2/hero-seraphine-r24/pack.json"
+  ]
+}

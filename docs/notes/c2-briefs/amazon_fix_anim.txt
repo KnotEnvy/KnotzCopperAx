@@ -1,0 +1,14 @@
+SERAPHINE r30 FIX: ANIM FIXER (Claude Opus 5.5, xhigh). Read docs/notes/c2-briefs/amazon_fix_common.txt FIRST, and the r29 anim notes
+(phase A/B: clips sha 98d6088d…, weights_body.npz 5db7f6e6…, springs opt-ins <fam>HangSpace / <fam>Stiff/Damp/Air, cap_r29.sh). Dev
+server :5190.
+1. LOINCLOTH IN THE KICK + RUN: the kilt_F chain passes through the kicking thigh for 7 frames (-3.9 cm) and one run frame (-1.5 cm).
+   Fix with a kick-time kilt gain fade / a per-clip spring override, a thigh-repel limit in the spring, or (with BODY-ARMOUR) a panel
+   split; keep the loincloth settle ≤ 30° and its swing alive.
+2. SABRE GRIP: the hands hold the sabres loosely ("fingers bent ~75°, thumb straight"); close the grip around the hilts (finger and
+   thumb rotations in the clips/profile for every sabre-holding pose), no fingers through the hilt.
+3. If BODY-ARMOUR changes arm/shoulder positions or HEAD changes the face, re-validate weights_body.npz on the new body sha (same
+   topology) and re-run skinCheck; extend the weights only if the straps/pauldron need rigid bands (coordinate).
+4. Re-run cap_r29.sh (gate skin iknees select arms0 arms35 arms90 drape) on BODY-ARMOUR's release GLB when it exists and post the
+   result; also scan the stage-1 capture's 27 clipcheck spikes once (are any of them a character pop?).
+Don't change other heroes' bakes (verify their clip contracts byte-identical if you touch shared code). End with ONE fenced json block:
+{"role":"anim-fix","clips_changed":[".."],"loincloth":"..","grip":"..","gate":{"pass":true|false},"skincheck_max":n,"release_check":"..","evidence":"..","open_issues":[..]}
