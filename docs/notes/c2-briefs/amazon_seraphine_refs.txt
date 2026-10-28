@@ -1,0 +1,39 @@
+SERAPHINE "AMAZON" REBUILD (special owner round r29): REFERENCE ARTIST (GPT-6 Astra, high; image generation). Project root
+/home/knotz2/code/KnotzCopperAx. First step of a new per-model team rebuilding the hero SERAPHINE VEY (item hero-seraphine, board 6.33
+after four fix rounds). If you have NO image generation tool, stop at once and say so in your json (notes) — do not fake images.
+OWNER DIRECTION (2026-10-28, verbatim intent): "I don't really like this Seraphine model… the last one was better in the body proportions.
+She should look beautiful… nice legs, a nice butt and breasts. Try again with a new reference image, closer to the original hero from the
+classic with the correct proportions — right now she looks like Olive Oyl, she should look more like RED SONJA."
+So: the classic Golden Axe Amazon TYRIS FLARE (refs/golden-axe/ga-arc_intro-hero-bios.png middle panel, ga-arc_s3_tyris-magic-eruption.jpg,
+ga-arc_s1_amazon-chickenleg.jpg) and Red Sonja: a strong, beautiful, curvy-athletic warrior woman with a heroic HOURGLASS figure
+(full bust, narrow waist, round hips and glutes, long strong shapely legs, toned arms and abdomen, broad-ish athletic shoulders) — powerful
+and graceful, NOT thin/lanky. Game-appropriate heroic fantasy art in the Frazetta / Vallejo / Boris tradition: confident, not lewd; the
+armour fully covers chest and hips.
+KEEP SERAPHINE'S IDENTITY (docs/DESIGN.md hero table): ~1.76 m; long AUBURN-RED hair (Red Sonja red), worn loose and voluminous with ONE
+thick braid/plait over the shoulder or down the back (your choice; it must read in silhouette); gold circlet with ONE small sun-disc at
+the brow; red-ochre war paint swipes on the cheekbones; twin curved sabres Dawn (warm gold-bronze) and Dusk (dark violet steel); FIRE
+magic; crimson sash. Palette: auburn-red hair, warm tanned skin, BRONZE/ANTIQUE-GOLD scale mail, dark leather, crimson cloth, small teal
+enamel accents (her old teal becomes accent, not a tank top).
+COSTUME (Red Sonja / Tyris lineage): a SCALE-MAIL BIKINI-ARMOUR top (bronze scales on a fitted leather cup frame, a centre medallion with
+the sun-disc), a scale-mail armoured brief with a belt and a short crimson loincloth/sash panel front and back that swings, a single leather
+or bronze PAULDRON on the sword shoulder with a strap, bronze bracers/gauntlets, knee-high leather boots with fur tops (Tyris) or scale
+greaves, flat soles (NO heels). Optional: a short crimson cape fragment or arm ribbon. Simple, bold, readable shapes that survive a small
+game camera; hand-painted PBR material detail.
+STYLE (every image): stylised painted-myth fantasy as a modern stylised-PBR 3D game character render, the quality of Absolum, Streets of
+Rage 4 and Trine 5; big clear shapes and value groups; plain neutral grey background, even studio light + warm rim light; no text, logos or
+watermark; hair as big sculpted lock groups (not photoreal strands).
+MAKE 4 SHEETS (wide images; the SAME character in every view; save PNG + .prompt.txt under docs/refs/c2/heroes/ as seraphine_r29_*.png):
+  1. seraphine_r29_fullbody_turnaround.png: FRONT / 3-4 / SIDE / BACK, relaxed heroic A-pose-ish stance, no weapons. THE BODY + COSTUME
+     MASTER: the modeller sculpts proportions from this (head ≈ 1/8 of the height, long legs, hourglass, glutes and bust readable in
+     the side and back views). Make the side view a TRUE profile.
+  2. seraphine_r29_face_closeup.png: FRONT / 3-4 / PROFILE: a beautiful, strong heroine face: almond eyes with a dark lash line and
+     catchlights, arched brows, high cheekbones, a refined straight nose with a defined tip and nostril wings, full shaped lips, a
+     feminine defined jaw and chin, a slim neck; soft feathered war-paint swipes; the circlet; hair framing the face.
+  3. seraphine_r29_hair_costume_details.png: hair from 3-4 and BACK (volume, the braid, the hairline), the bikini-armour top and brief
+     (scale layout, straps, medallion, belt, loincloth), the pauldron, a bracer and a boot: the builders' detail sheet.
+  4. seraphine_r29_poses.png: with both sabres: IDLE (weight on one hip, sabres low, ready), RUN (leaning forward), a high FLYING KICK
+     and the SELECT pose (confident contrapposto, one sabre raised): the animator's reference.
+Generate, LOOK at each, regenerate (≤ 3 retries per sheet) if she reads thin/lanky or bulky/masculine, the face isn't beautiful, heels
+appear, the armour doesn't cover chest and hips, the hair is a tight cap, or text appears. Write docs/refs/c2/heroes/seraphine_r29_README.md
+(what each sheet is FOR / what to IGNORE). Don't edit other files; don't commit. End with ONE fenced json block:
+{"refs":[{"path":"..","for":"..","ignore":".."}],"rejected":N,"notes":".."}

@@ -1,4 +1,19 @@
-# Resume point (2026-10-28: per-model TEAM rounds DONE for the 3D models → owner playtest)
+# Resume point (2026-10-28 11:45: Seraphine r29 "Amazon" rebuild PROMOTED → owner playtest / Opus xhigh face fix round)
+
+- **Seraphine r29 (hero-seraphine, special owner round):** NEW body from the CC0 female base mesh on the r28 armature (parts-only
+  interface `blender/seraphine_r29_team.py` + `build_hero_seraphine_r29.py`; roles: body/face, armour, hair, anim, texture; lead =
+  review). LIVE: `public/assets/models/hero_seraphine.glb` sha256 **80183bb938fc89cea56c4bf2ae454721c6323d83c473770b346f55f98f0e3a3e**
+  (61,746 tris, 42 joints, 2 materials, 2048 sheets; r28 57ddef4e backed up in progress/tmp/seraphine_r29/promote_backup/). All seven
+  acceptance gates recorded in docs/notes/blueprints/hero_seraphine_r29.md "Measured"; evidence progress/shots/hero-seraphine/
+  r29-amazon/final/ (turnaround/head/4× crops/stage+select r28 vs r29 vs sheet, measure_table.txt, QA sheets, perf). Perf: 2P boss
+  Low 8.33 ms ≈1650 Ti, High 1.15 ms raw RTX 5070. Clips: src/anim/clips/hero_seraphine.js (idle/run/run_attack/select/walk heel) +
+  springs.js opt-ins (hairHangSpace, <fam>Stiff/Damp/Air) + profile. NOT committed yet (orchestrator commits).
+- **Fix round next (Opus xhigh, face first):** eye appeal (upper lid covering 20-25 % of the iris, lash/lip pigment, nose tip, cheek
+  plane), sloped shoulders / thin arms read, strap sink at the right clavicle, boot shin strips, loincloth kilt tune for the kick,
+  visible face texel density. Skill feedback: progress/shots/hero-seraphine/r29-amazon/SKILL_FEEDBACK.md (costume weights must be
+  derived from the FINAL body weights at integration — the r29 build script now does this).
+
+# Previous resume point (2026-10-28: per-model TEAM rounds DONE for the 3D models → owner playtest)
 
 - **Owner mandate (2026-10-27):** give every 3D model the team treatment + xhigh fix rounds until no score is under 6.5-7; commit
   as we go; publish to GitHub at the end. Ended 2026-10-28 when the owner chose to playtest (Seraphine plateaued).

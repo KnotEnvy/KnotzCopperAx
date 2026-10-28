@@ -1,0 +1,73 @@
+SERAPHINE r29 AMAZON: BODY & FACE SCULPTOR (Claude Fable 5.1, high; Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/amazon_seraphine_common.txt first (tools, parts interface, status loop, notes, hard rules), then the master
+blueprint docs/notes/blueprints/hero_seraphine_r29.md (PROPORTION TARGETS, Parts rows body/eyes, Form targets Body + Face, Parts
+interface §2). Skill .claude/skills/kca-model-builder/ (character-lessons.md §Faces, §Body, §Skinning). Dev server :5191.
+TIME CAP: 90 min from start. CHECKPOINTS THAT OTHERS WAIT FOR: B1 ≤ 25 min (proportions + joints frozen), B2 ≈ 60 min (body FROZEN).
+YOU START FIRST and alone on Blender: run `build_hero_seraphine_r29.py --smoke` as your first Blender job (common rules).
+
+GOAL. ONE watertight skin mesh (head + neck + torso + limbs + hands + feet) that matches the r29 turnaround's physique EXACTLY (owner:
+hourglass, full bust, narrow waist, round hips and glutes, long strong legs, defined abs, strong quads and calves, toned deltoids and
+arms — as drawn; do not soften or slim), with clean skin topology/normals everywhere (most of it is visible), real eyes, and a beautiful
+strong face from the r29 face sheet, on the r28 armature.
+
+METHOD (decided; blueprint "Parts interface")
+1. BASE: the CC0 Blender Human Base Meshes female realistic body, already exported to ~/kca-assets/human-base-meshes/export/
+   GEO-body_female_realistic.npz (cage 10,582 verts / 10,590 quads, A-pose, 1.64 m; CC level 2 169k verts; face sets). Rules:
+   docs/ASSET_SOURCES.md (mesh data only, never run scripts from the .blend; nothing from the bundle ships as-is). If you need the
+   .blend again use `seraphine_basemesh.py export` through blender-run (factory startup).
+2. FIT TO THE RIG (numpy, no slot): `R = seraphine_r29_team.Rig()`; write parts/body/retarget.json FIRST (blueprint targets: clavicle len
+   ≈ 1.2-1.25 → upperarm span 340-360 mm; thigh len ≈ 1.07 + shin len ≈ 0.93 → knee z 0.51-0.53 with foot z 0.075-0.085; neck/head so
+   crown→chin = 205-220 mm and chin z ≈ 1.52; hips z stays 0.981; height 1.76-1.78 body) and check it with
+   `PY blender/seraphine_r29_team.py --retarget-report parts/body/retarget.json`. Then warp the base body onto `R.joints`: global scale,
+   then per-limb affine/skinned warp (pattern: seraphine_team.retarget_maps + blend_points with provisional base-mesh weights) so every
+   joint sits inside its limb on the joint axis (elbow, knee, wrist, ankle), arms at the r28 A-pose angle (38°), palms down, soles flat
+   on z = 0, feet pointing −Y.
+3. SCULPT THE PROPORTIONS (numpy proportional edits, seraphine_basemesh.py style, driven by a CONFIG of measured targets): bust (width
+   325-335, depth 230-245, cups projecting 45-55 mm), underbust 260-275, waist 210-222 × 175-195 at z ≈ 1.15, hips 380-395 at the joint /
+   420-440 at the widest thighs, glute depth 205-220, thighs 200-210 / 165-175 / 130-140, knees 125-135, calves 150-160 × 160-175,
+   biceps 90-100, forearms 70-80, neck 95-105, deltoids 460-480 overall. Verify with measure_glb.py on each preview (the blueprint
+   table: ± 10 mm). Then the MUSCLE DEFINITION on a hi-res copy (CC level 1-2 of your cage): rectus blocks + linea alba, obliques and
+   the iliac furrow, deltoid caps, biceps/triceps split, quads teardrop + vastus lateralis sweep, gastrocnemius heads, spinal furrow and
+   scapulae; feminine, as drawn (no striations, no veins). Bake normal + AO from the hi-res onto the game mesh.
+4. TOPOLOGY/BUDGET: game mesh = the fitted cage (≈ 21k tris) with the head subdivided once (head ≥ 8k tris; total body ≤ 29k) — hands
+   and feet at cage level with real fingers and a slightly curled grip-ready pose (socket_hand_X sits in the palm as in r28). Clean
+   normals (qa 0 inconsistent / 0 non-manifold), no floating bits. Eyes: separate eyeballs (16×12) + lid rims, seated ≥ 0.5 mm inside the
+   lids, never floating (the r18 FAIL): `eyes_L`, `eyes_R` parts. Optional `teeth`.
+5. FACE (r29 face sheet; blueprint Form targets Face): sculpt the base head's features: larger almond eyes with a dark upper lash
+   line and catchlight (painted), arched brows, high cheekbones, straight refined nose with a defined tip and alar wings (NO nostril
+   smudge), full shaped lips (cupid's bow, lit lower roll), feminine defined jaw and chin ahead of the lips, SLIM neck (95-105 mm).
+   Reuse the deformation ideas in seraphine_basemesh.py PARAMS (eye_scale, canthus_lift, cheek_out, chin, jaw_in, nose_w, lips,
+   neck_slim). Judge at three distances: sheet_head, engine close 0/35/90, select READY 5×.
+6. UNWRAP + TILE: your tile is "skin" (1280×2048): face chart ≥ 3× the body density (≥ 2,400 px/m), hands 1.3×, no micro-islands, UV
+   distortion < 2 %, margins ≥ 6 px. Ship tiles/skin_{albedo,orm,normal}.png: albedo = warm tan skin L* 56-64 with soft tonal breakup
+   (no plaster, no painted abs — definition comes from the baked normal/AO), brows, lash line, lips, iris + catchlight, the two feathered
+   ochre-red cheek swipes (L* 40-50, matte, broken edges, never pink); orm = rough .55-.7 skin, AO baked; normal = the hi-res bake.
+   The texture artist regrades later; make it readable now.
+7. WEIGHTS (initial): `transfer_weights` from the r28 body (`R.donor_mesh('body')`: P, Wn, R.bones) + Laplacian smoothing, legs
+   separated at the knees, crotch → hips, hands → hand_X, head/neck blend over 40 mm. The ANIM role owns the final weights after B2.
+
+CHECKPOINTS (others key off them; write both the notes line and parts/body/body_ckpt.json {"ckpt": N, "body_sha": "<sha256 of
+body.npz>", "retarget_sha": "..", "ts": ".."}):
+- B1 (≤ 25 min): retarget.json FROZEN + body.npz with the proportions blocked (joints inside limbs, measure_glb within ± 15 mm of the
+  targets), smoke ok, first preview GLB (`--preview-role body`) + qa + measure_glb numbers. From here the silhouette moves ≤ 3 mm
+  (except the face) and the cranium ≤ 2 mm: armour and hair fit to it.
+- B2 (≈ 60 min): face + eyes + skin bake ready, measure_glb within ± 10 mm, qa no FAIL, validate PASS (`--height 1.78 --height-tol
+  0.03`), engine close 0/35/90 + full 0/90/180 + select READY on :5191, quick skinCheck (idle, walk, run, light_1, heavy, jump_up, 24
+  samples, both meshes) = 0 → "body FROZEN": the lead copies parts/body to progress/tmp/seraphine_r29/frozen/body/.
+- Until the cap: polish inside the frozen envelope (face texture, normals, hands) as variants `body__v2` only if the lead asks.
+
+YOU OWN: blender/seraphine_r29_body.py (your module: fit, sculpt CONFIG, bake, unwrap, weights, part export), progress/tmp/
+seraphine_r29/parts/body/** (body, eyes_L/R, teeth, retarget.json, tiles/, body_ckpt.json), progress/tmp/seraphine_r29/body/**,
+progress/qa/model/hero_seraphine_r29/body/**, progress/shots/hero-seraphine/r29-amazon/body/**, your notes sub-heading.
+Must NOT touch: armour/hair parts, src/, public/, the weapons, the interface files (except a noted small --smoke fix).
+
+QA BEFORE AN ITERATION IS DONE: --check-part ok (soles z 0, height, names, weights); qa_model no FAIL, 0 floating, 0 inverted, body
+normals 0/0; measure_glb table in the checkpoint; sheet_clay 0/35/90/180 at 2× next to the sheet's front/side (make the side-by-side:
+progress/shots/hero-seraphine/r29-amazon/body/sbs_<iter>.png); validate PASS; engine (hero_views.mjs on :5191, SKIP=duel,stage until
+B2) full_0/90/180 + close + select READY; skinCheck as above.
+
+END with ONE fenced json block:
+{"role":"body","ckpt":2,"outputs":["progress/tmp/seraphine_r29/parts/body/.."],"preview_glb":"..","body_sha":"..","iters":N,
+ "measures":{"height":N,"heads":N,"waist_w":N,"hip_w_max":N,"bust_w":N,"bust_d":N,"glute_d":N,"thigh_mid_w":N,"calf_w":N,"neck_w":N,
+ "shoulder_span":N,"knee_z":N},"tris":{"body":N,"eyes":N},"face":"..","skincheck_max":N,"qa":"PASS|WARN (..)","validate":"PASS|..",
+ "closer_to_sheet_than_r28":"yes|no|unsure (why)","evidence":[".."],"open_issues":[".."],"processes_killed":true}

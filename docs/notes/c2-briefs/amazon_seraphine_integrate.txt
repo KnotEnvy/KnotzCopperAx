@@ -1,0 +1,61 @@
+SERAPHINE r29 AMAZON: MODEL LEAD, PHASE 2 = REVIEW + INTEGRATE + RELEASE (Claude Fable 5.1, high; Blender). Project root
+/home/knotz2/code/KnotzCopperAx. Read docs/notes/c2-briefs/amazon_seraphine_common.txt and the master blueprint docs/notes/blueprints/
+hero_seraphine_r29.md (all of it: you own it; especially PROPORTION TARGETS, Risks, Acceptance gates, Parts interface). Skill stages 3-6.
+Dev server :5190 (shared with anim). WHEN: the orchestrator launches you when the body role posts B1 (you review the builders from then
+on) — or, if launched later, after body/armour/hair ended and anim phase A is done. TIME CAP ≈ 90 min for the review loop + ≈ 60 min for
+the release together with the texture artist, then hand the pack to the orchestrator. There is NO critic this round: you are the review.
+
+INPUTS (files only; this session may not have the planning context)
+- Interface (yours): blender/seraphine_r29_team.py (numpy: Rig, parts I/O, retarget, transfer_weights, --check-part/--budget/--probe) and
+  blender/build_hero_seraphine_r29.py (bpy: --smoke/--preview-role/--integrate/--weights anim/--promote). The bpy half had its first
+  runs in the body role's smoke/previews: read their notes for bugs/workarounds and fix your files FIRST.
+- Parts: progress/tmp/seraphine_r29/parts/{body,armour,hair,anim}/ (+ tiles/, body retarget.json, body_ckpt.json). Roles' json blocks /
+  notes in docs/notes/hero-seraphine.md "## Amazon rebuild (r29)"; anim results in its notes; texture module blender/seraphine_r29_texture.py.
+- Baselines: r28 live GLB (SHA 57ddef4e…; copy progress/tmp/seraphine_r29/backup/), the r29 sheets, the plan panel
+  progress/tmp/seraphine_r29/plan/baseline_r18_r24_r28_vs_r29ref.png, measure_glb.py (plan/).
+
+REVIEW LOOP (while the builders run; progress/tmp/seraphine_r29/review/<role>_iter<N>.md: BETTER / ITERATE / REJECT + the reason)
+- Poll parts/*/ and <role>/status.json every few minutes. For each ready iteration: LOOK at the qa sheets + engine shots next to the
+  r29 sheets and r28; run measure_glb.py on body previews (PROPORTION TARGETS ± 10 mm); check the identity keeps and the owner's
+  physique direction (match the sheet; reject softened/slimmed bodies AND bodybuilder striations beyond the sheet; reject anything lewd);
+  check the rejection galleries (hair, face, heels, coverage). Be concrete: name the metric or the crop.
+- B1: confirm retarget.json + body_ckpt (joints inside limbs; anim's guard results) and tell armour/hair/anim to go. B2: freeze the
+  body → copy parts/body to progress/tmp/seraphine_r29/frozen/body/ with sha256s (frozen.json); from then the body changes only by
+  your explicit request. Decide the FACE fallback at B2 (blueprint Risks): only if the new face is clearly worse than r28 at close
+  0/35 + select, instruct the body role to weld the r28 head (R.donor_mesh('body') head region) on a neck collar.
+
+INTEGRATION STEPS
+1. Freeze: --check-part ok for body, armour, hair (a failing part is EXCLUDED and noted; hair ships new or not at all); armour/hair re-run
+  on the frozen body (their sha in their json); `--budget` ≤ 70k plan (cap 75k; cuts from the owning CONFIG, never blind decimation).
+  Copy all frozen parts + 1 sha list to progress/tmp/seraphine_r29/frozen/.
+2. Integrate with preview materials: `--integrate --no-pack --weights anim --out progress/tmp/seraphine_r29/integrate/a` (role weights if
+  anim's file is not ready) → qa_model → hero_views on :5190 → cross-part checks: armour ON the skin (no z-fighting, no skin through the
+  cups/brief at yaw 35/90/180), fur/boot soles flat, circlet on the hair, braid on the chest, loincloth roots under the belt, eyes seated,
+  mane vs the waist at yaw 180. Ask anim for phase B on integrate/a (skinCheck all clips, foot, blade gate, kick, springs).
+3. Launch the TEXTURE artist (amazon_seraphine_texture.txt; ask the orchestrator in your reply/notes); `--integrate --fast` with pack_sheets.
+4. ONE release: `--integrate --release --weights anim --out progress/tmp/seraphine_r29/release`. Then validate-glb (--height 1.78
+  --height-tol 0.03), qa_model (…/integrate/release), engine: hero_views (close/full/strips/stage/duel/select), anim's release check
+  command on the exact SHA (skin all clips, foot probe, blade_gate_dual, kick, braid/loincloth, knees), select READY 5×.
+5. PERF (same session, frozen GLB-only A/B r28 vs r29, every other asset identical; pattern progress/tmp/seraphine_team/r28/perf-build.mjs
+  + docs/notes/hero-seraphine.md r28 release notes): stage-1 2P boss (Brann + Seraphine + 2 Brutes), Low 1920x1080 (≈1650 Ti ≤ 12 ms) and
+  High 2560x1440 (raw RTX 5070 ≤ 12 ms). Bundles OUTSIDE public/; delete any public/_bench you made.
+6. PROMOTION GATE (blueprint "Acceptance gates" 1-7). If all pass and r29 is clearly closer to the sheets than r28 on body, face and
+  armour (hair decent): `--promote` (atomic copy; backup to progress/tmp/seraphine_r29/promote_backup/; record the new SHA256). Otherwise
+  keep r28 live, keep the candidate in scratch, report the failing gate. No commits (the orchestrator commits).
+7. Evidence + owner pack: progress/shots/hero-seraphine/r29-amazon/final/ — r28 vs r29 vs the r29 sheet: full turnaround 0/90/180/270,
+  head 4-up 2×, QA sheets, 4× crops (face, bust/top, waist/abs, hips/brief/loincloth, legs/boots, pauldron, braid), stage still, Duel
+  strip, select READY 2×/5×, measure_glb table (targets vs r28 vs r29), skinCheck table, anim gates, validate output, tris per part, perf
+  table. Short progress/shots/hero-seraphine/r29-amazon/SKILL_FEEDBACK.md: did the base-mesh body + parts-only interface work; what to
+  change in the interface/briefs/skill; time per role vs cap. Update docs/RESUME.md top section (r29 result, SHA, what is live) and the
+  blueprint "Acceptance gates" with the measured results.
+
+CHECKPOINTS: docs/notes/hero-seraphine.md → "## Amazon rebuild (r29)" → "### Lead review + integration (Claude Fable 5.1)". Kill your own
+processes; process audit in progress/tmp/seraphine_r29/integrate/process-audit.json. Shut-down of the dev servers is the orchestrator's.
+
+END with ONE fenced json block:
+{"role":"lead-integrate","parts_used":{"body":"..","armour":"..","hair":"..","weights":"anim|role"},"parts_excluded":[".."],
+ "face_fallback":false|true,"release_glb":"..","sha256":"..","tris":{"total":N,"by_role":{}},"measures_vs_targets":{"waist_w":[t,v],
+ "hip_w_max":[t,v],"bust_d":[t,v],"glute_d":[t,v],"heads":[t,v],"shoulder_span":[t,v]},"qa":"PASS|WARN (..)","validate":"PASS|..",
+ "skincheck_max":N,"anim_gates":"pass|fail (..)","perf":{"low_1650_ms":[r28,r29],"high_5070_ms":[r28,r29]},"gates":{"1":"..","2":"..",
+ "3":"..","4":"..","5":"..","6":"..","7":".."},"promoted":true|false,"why":"..","evidence":"progress/shots/hero-seraphine/r29-amazon/final/",
+ "skill_feedback":"..","processes_killed":true}

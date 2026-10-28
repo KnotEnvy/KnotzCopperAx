@@ -1,0 +1,88 @@
+SERAPHINE "AMAZON" REBUILD (r29, item hero-seraphine): COMMON RULES. Every amazon_seraphine_*.txt brief refers here.
+Project root /home/knotz2/code/KnotzCopperAx. Round owner: the orchestrator (commits, launches). Lead: Claude Fable 5.1.
+
+WHY. The owner rejected r28 (board 6.33 after four fix rounds): "Olive Oyl … she should look more like RED SONJA … nice legs, a nice butt
+and breasts … closer to the original hero from the classic". Target = the classic Golden Axe Amazon Tyris Flare + Red Sonja, as drawn on
+the NEW r29 sheets. OWNER (2026-10-28): "keep her looking like the reference" — match the sheets' physique EXACTLY, including the muscle
+definition (defined abs, strong quads/calves, toned deltoids/arms) with the hourglass, full bust, round hips/glutes and long legs. Do not
+soften or slim her away from the sheet. Game-appropriate heroic fantasy: confident, not lewd; the armour covers chest and hips.
+
+READ FIRST (all roles): .claude/skills/kca-model-builder/SKILL.md + ALL references/ (blueprint-template, build-script-rules,
+character-lessons, engine-checks, qa-guide); the MASTER BLUEPRINT docs/notes/blueprints/hero_seraphine_r29.md (your rows in "Parts",
+your "Form targets", the PROPORTION TARGETS table, "Parts interface", "Risks", "Acceptance gates"); docs/refs/c2/heroes/
+seraphine_r29_README.md + the four seraphine_r29_*.png sheets (LOOK at them; the gridded crop
+progress/tmp/seraphine_r29/plan/ref_grid_front_side.png has z in mm); the baseline panel progress/tmp/seraphine_r29/plan/
+baseline_r18_r24_r28_vs_r29ref.png. Then docs/notes/hero-seraphine.md "## Amazon rebuild (r29)" (checkpoints of the other roles) and the
+r24-r28 lessons listed in the blueprint "Previous failures". The skill process is mandatory: blueprint section → script → Blender QA
+loop → engine checks → hand-off.
+
+TOOLS
+- NODE = /home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (the "fnm env" error line is harmless).
+  PY = ~/kca-assets/venv/bin/python -I (numpy + scipy + PIL; NO Blender slot) or ~/.local/opt/blender-5.2.1-linux-x64/5.2/python/bin/
+  python3.13 -I (numpy only). Use PY for everything that is not bpy.
+- Blender ONLY through `NODE tools/blender-run.mjs --what "<label>" --owner seraphine-r29-<role> --mem-mb <MB> [--log <file>] -- -b
+  --factory-startup -P <script> -- <args>`. Never call blender directly; never bypass "waiting"/"queued". ONE Blender job of your own at
+  a time; machine cap = 3 slots shared by body, armour and hair (anim + lead only use a slot when no builder is queued). Keep jobs short.
+  `NODE tools/blender-run.mjs --status`. CPU-only jobs: `KCA_CYCLES_DEVICE=CPU` (exempt from the GPU turn-taking with captures).
+- Model QA: `NODE tools/blender-run.mjs --what "qa seraphine r29 <role> <iter>" --owner seraphine-r29-<role> --mem-mb 6000 -- -b
+  --factory-startup -P .claude/skills/kca-model-builder/scripts/qa_model.py -- --glb <glb> --out progress/qa/model/hero_seraphine_r29/
+  <role>/<iter> [--max-tris 75000]`. LOOK at sheet_head / sheet_clay / sheet_tex / uv_padding every time.
+- Validate: `NODE tools/validate-glb.mjs <glb> --height 1.78 --height-tol 0.03`.
+- Proportions (no slot): `PY progress/tmp/seraphine_r29/plan/measure_glb.py <glb> [<glb>..]` prints the blueprint's metrics side by side
+  (costume included; arm diameters are z-slices, read them with care).
+- Captures ONLY through `NODE tools/capture.mjs --host http://127.0.0.1:<your port> ...` (shared Xvfb, real GPU; ≤ 2 of your own at a
+  time; they wait while a Blender GPU job runs). Hero camera set (routes the GLB URL, public/ untouched):
+    HERO=seraphine HERO_GLB=<your .glb> [SKIP=stage,duel,select] NODE tools/capture.mjs --host http://127.0.0.1:<port>
+      --url "/?mode=title&mute&capture=1&drs=0" --scenario tools/scenarios/team/hero_views.mjs --out <dir>
+  (close_{0,35,90,180}, full_{0,90,180}, idle/walk/run strips, stage1 + 2x, duel_strip, select + 2x; glb.json records the SHA).
+  Anim gates: tools/scenarios/team/blade_gate_dual.mjs, progress/tmp/seraphine_team/anim/skin_all.mjs, …/anim/r27/cap3.sh (read first).
+- Dev servers (orchestrator-started; NEVER start/stop/restart one): :5190 lead + anim, :5191 body/face, :5192 armour/hair, :5193 texture.
+  They serve the same working tree: src/ edits by the anim role show up everywhere.
+
+THE PARTS INTERFACE (blender/seraphine_r29_team.py + blender/build_hero_seraphine_r29.py; owner = lead; import, never edit)
+- There is NO donor mesh. `R = seraphine_r29_team.Rig()` = the r28 armature (42 joints, names, parents, rolls) with `R.joints0` (r28 rest
+  joints) and `R.joints` (FINAL rest joints = r28 moved by parts/body/retarget.json when it exists). Everyone authors in the FINAL frame:
+  Blender frame (Z up, she faces -Y, her LEFT = +X), metres, A-pose, soles on z = 0. Read joints from `R.joints`, never hard-code.
+- Every visible triangle is a PART: `save_part(dir, name, P=, F=, UV=, N=, W=, bones=, tile=, meta={"role","mesh","notes"[, "alpha"]})`
+  → progress/tmp/seraphine_r29/parts/<role>/<name>.npz/.json. Names per role in OWNERS (variants: `<name>__v2`). UVs are LOCAL to your
+  tile (0..1); you also ship tiles/<tile>_{albedo,orm,normal}.png at the tile size (CONFIG["tiles"]: skin 1280x2048, gear 768x2048,
+  groom 2048x2048 RGBA albedo). Weights: your own bone list; ≤ 4 influences, sum 1; no sockets.
+- The body: `B = load_body()` (P, F, UV, N, W, bones, ckpt). Armour/hair/anim key off `parts/body/body_ckpt.json` ("ckpt": 1 = proportions
+  frozen, 2 = body FROZEN) and the sha in it; re-run your script on the frozen body before you declare final.
+- Weights for new geometry: `transfer_weights(P, B, allow=ARMOUR_ALLOW[part])` (nearest body vertices, restricted bones, top-4).
+  Hair = head + hair_1..5 only (`--check-part` enforces it).
+- Check: `PY blender/seraphine_r29_team.py --check-part progress/tmp/seraphine_r29/parts/<role>` → "ok": true (format, names, tile,
+  bones, weight sums, allow-lists, coarse float test vs the body, tile PNGs present, role budget). `--budget` = all roles vs the plan.
+- Preview (Blender): `-P blender/build_hero_seraphine_r29.py -- --preview-role <role> [--no-body] --out progress/tmp/seraphine_r29/
+  <role>/preview/<iter>` → hero_seraphine.glb (body + your parts, tile PNG preview materials). The bpy half was written WITHOUT a
+  Blender run: the FIRST builder to need Blender (body) runs `--smoke --out progress/tmp/seraphine_r29/smoke` (r28 round-trip, ~1-2 min)
+  and posts "[r29 ckpt] smoke ok: 65,395 tris, 42 joints, 2 materials" or the traceback; a small bpy fix may be made in the shared
+  build script by that builder with a clear note (lead confirms at integration).
+- You may READ/copy patterns from blender/seraphine_basemesh.py (base-mesh export + proportional deform + SDF), seraphine_team.py,
+  seraphine_body/face/groom/texture.py, brann_team.py, brann_texture.py, build_enemy_skeleton_team.py (repair_smear), blender/lib/** —
+  never edit them (shared lib: additive opt-in only, noted).
+
+STATUS + REVIEW LOOP (the LEAD reviews; there is no critic this round)
+- After each preview + qa run write progress/tmp/seraphine_r29/<role>/status.json:
+  {"role":"..","iter":N,"glb":"..","qa":"progress/qa/model/hero_seraphine_r29/<role>/<iter>","shots":"..","ready_for_review":true,
+   "what_changed":"..","self_check":"..","final":false,"ts":"<ISO time>"}  ("final": true on the last).
+- The lead writes progress/tmp/seraphine_r29/review/<role>_iter<N>.md (BETTER / ITERATE / REJECT + what). Read the newest before your
+  next change; don't wait > 5 min for it. A REJECT on an identity keep, the owner's physique direction (slimmed/softened away from the
+  sheet, bodybuilder striations beyond the sheet, lewd), or a rejection-gallery item (ribs, wedges, shelf, cap hair, heels, V circlet,
+  pink plaster paint, nostril smudge, second braid, uncovered chest/seat) is binding.
+
+NOTES (checkpoints) in docs/notes/hero-seraphine.md under "## Amazon rebuild (r29)" → your sub-heading "### <Role> (<model>)" (the lead
+created them). Re-read the file right before every write and insert with ONE small exact-match edit under YOUR sub-heading (never
+rewrite the file or other roles' lines). One "[r29 ckpt N]" line per meaningful step: what changed, why, numbers (QA, measure_glb,
+tris), evidence paths, open issues. Say what is NOT done.
+
+HARD RULES
+- Don't edit files outside your brief's ownership list. Don't touch public/ (only the integration lead promotes), src/ (only the anim
+  role, its named entries), the r18/r24 builder scripts, seraphine_r29_team.py (lead), the weapons, other roles' parts.
+- Rig contract: no new/renamed bones, rolls/hierarchy unchanged, A-pose, sockets by name; joint offsets ONLY via the body role's
+  retarget.json (frozen at B1). Identity keeps (blueprint) and the owner's physique direction win over everything.
+- Git: hands off (no add/commit/stash/checkout/reset). The orchestrator commits.
+- Perf: no perfbench in the build phase (lead). Never leave public/_bench outputs.
+- Kill your own processes at the end (Blender jobs, captures, node scripts). Never kill other agents' processes.
+- Time cap is hard (75-90 min per brief): at the cap stop iterating, leave your best iteration in parts/<role>/, write the final
+  checkpoint + status ("final": true), end with your json block. A finished smaller improvement beats an unfinished big one.

@@ -1,0 +1,59 @@
+SERAPHINE r29 AMAZON: RIG & ANIMATION (Claude Fable 5.1, high; Blender only for a retarget preview when no builder is queued).
+Project root /home/knotz2/code/KnotzCopperAx. Read docs/notes/c2-briefs/amazon_seraphine_common.txt first, then the master blueprint
+docs/notes/blueprints/hero_seraphine_r29.md (Global, Sockets/springs, Risks, Acceptance gates 3-4), the skill (engine-checks.md,
+character-lessons.md §Skinning, §Braids), docs/ARCHITECTURE.md §2-§3, and your predecessors' notes in docs/notes/hero-seraphine.md
+("### Rig & animation" r24 and "### Anim (Opus)" r25-r28: the per-bone retarget, the leg-IK knee pole (bent knee over a turned-out
+foot caves in), the ELBOW_DOWN pole hint, the stop-whip diagnosis, braid springs hair .7 / hairLimit 15 / stiff 1.45 / hairHang .6 /
+hairHangBack 10, the ~11 mm idle sole sink, cap3.sh / skin_all.mjs / blade_gate_dual.mjs / idle_knees.mjs). Dev server :5190 (shared
+with the lead). START NOW. TIME CAP: phase A 90 min (with the builders); phase B ≈ 25 min on the integrated GLB when the lead asks.
+
+WHAT CHANGES FOR YOU THIS ROUND: a NEW body mesh on the r28 armature with MOVED joint offsets (body role's parts/body/retarget.json:
+wider shoulders ≈ +60 mm span, lower knee ≈ −35 mm, neck/head scale; hips unchanged); new volumes (full bust, round hips/glutes, a
+loincloth front + back on kilt_F/B, a braid over the LEFT shoulder in FRONT (pauldron on the RIGHT), a big mane behind). Clips are rotations and still play;
+everything positional can drift: grips/sockets, blade tips vs floor and legs, the flying kick, foot contact, the select framing, the
+springs. Combat timing and moveset boxes are NOT yours (report drift, don't change).
+
+GOALS (ordered)
+1. EARLY (before B1, on the r28 GLB): the r29 POSES sheet → clips: IDLE with the weight on one hip (contrapposto, sabres low and ready,
+   feminine confident), WALK/RUN with intent (run lean, trailing blades; keep the ELBOW_DOWN hint so blends are swivels), SELECT
+   (select_stand / select_ready: confident contrapposto, Dawn raised, Dusk low, blades clear of the face/legs), the FLYING KICK
+   (run_attack) reading as the sheet's high kick if it fits the move ticks. Keep the r26/r27 knee rule (front foot flat, bent knee over
+   it; turned-out foot only when the leg is straight). All 61 clips must keep passing the gates. Every src change = ONE atomic write
+   (temp file + rename); keep the file valid (shared dev servers hot-reload).
+2. CONTRACT GUARD on B1 (the body role posts retarget.json + a body preview GLB): on that GLB, skinCheck over ALL clips (skin_all.mjs,
+   both meshes, 24 samples), foot probe (sole sink ≤ 11 mm, float ≤ 25 mm in grounded clips), blade_gate_dual (both sabres vs legs/body
+   across idle↔walk↔run↔stop; kick clear), socket positions vs the sabre lengths (Dawn/Dusk tip y .936), select framing. Report per
+   retarget version; if a joint move breaks a gate, propose the fix to the body role in your notes (they own retarget.json until B1,
+   the lead after).
+3. FINAL BODY WEIGHTS after B2 (body FROZEN): you OWN the body's skin weights. Build parts/anim/weights_body.npz {W (verts, k), bones,
+   body_sha} on the frozen body.npz (vertex-indexed): per-part bone sets with local masks, anatomical neighbours only, legs separated at
+   the knees, crotch → hips, bust → chest (no clavicle candy-wrap), glutes → hips/thigh blend, shoulders without candy-wrap, hands →
+   hand_X, head/neck blend ≤ 40 mm. `--integrate --weights anim` uses it. Gate: skinCheck 0 on every clip × 24 samples × both meshes.
+4. SPRINGS (src/anim/profiles.js `seraphine:` entry): the braid now hangs in FRONT over the LEFT shoulder: re-tune hair/hairLimit/stiff/
+   hairHang/hairHangBack so it rests on the chest at idle, swings with run/attacks, settles ≤ 30° within 0.5 s after stops/flips, never
+   crosses an arm or the face; the loincloth panels on kilt_F/B (new weights from the armour role): no thigh penetration in run/kick
+   (drape probe), settle after stops. kilt_L/R: unused (0 weights) — make sure nothing references them.
+5. PHASE B (lead asks): the full set on the integrated release GLB: skinCheck all clips, foot probe, blade gate, kick, braid + loincloth
+   angles, knees probe, select READY 2×/5×, Duel strip ≥ 30 fps idle→run→stop, facing flips. Post the exact check command line for the
+   release owner (cap3.sh pattern) under your sub-heading as soon as the clips are frozen (file sha256 in the line).
+
+YOU OWN: src/anim/clips/hero_seraphine.js (all Seraphine clips), the `seraphine:` entry of src/anim/profiles.js, progress/tmp/
+seraphine_r29/parts/anim/** (weights_body.npz), progress/tmp/seraphine_r29/anim/**, progress/shots/hero-seraphine/r29-amazon/anim/**,
+tools/scenarios/team/blade_gate_dual.mjs (yours from r24; extend for the loincloth drape), your notes sub-heading "### Rig & animation
+(Claude Fable 5.1)". r28 copies for the contract: make progress/tmp/seraphine_r29/anim/hero_seraphine.r28.js + profiles.r28.js first.
+Must NOT touch: other characters' clips/profiles, src/anim/*.js engine code (additive opt-in only, noted, told to the lead), movesets,
+the model parts (weights_body.npz is the only mesh-side output), the retarget (propose, don't edit).
+
+CONTRACT CHECKS (yourself): clip contract (tools/scenarios/team/clip_contract.mjs: old = the r28 copy, new = src) → only intended clips
+differ; per-frame JSON + evenly spaced strips ACROSS transitions (not the first 12 frames); showcase sheets at yaw 35/90 for idle/walk/run.
+
+CHECKPOINTS: docs/notes/hero-seraphine.md → "## Amazon rebuild (r29)" → "### Rig & animation (Claude Fable 5.1)". Evidence (skinCheck
+tables per GLB, foot/blade/kick/braid/loincloth JSON + strips, select before/after 2x, pose sheets vs seraphine_r29_poses.png) in
+progress/shots/hero-seraphine/r29-amazon/anim/. Write status.json like the builders (role "anim").
+
+END with ONE fenced json block:
+{"role":"anim","files_changed":[".."],"clips_changed":[".."],"clip_contract":"ok|..","retarget_versions_checked":[".."],
+ "weights_body":{"path":"..","body_sha":"..","skincheck_max":N},"skincheck_max":{"<glb>":{"all_clips":N}},"foot_probe":{"sink_mm":N,
+ "float_mm":N},"blade_gate":{"pass":true|false,"min_tip_m":N,"json":".."},"kick":"ok|..","braid":{"gain":x,"hairLimit":x,"stiff":x,
+ "hang":x,"settle_deg_0_5s":N,"max_side_deg":N},"loincloth":"ok|..","select":"changed|unchanged","idle":"changed|unchanged",
+ "phase_b":"pending|done (..)","release_check_cmd":"..","evidence":[".."],"open_issues":[".."],"processes_killed":true}

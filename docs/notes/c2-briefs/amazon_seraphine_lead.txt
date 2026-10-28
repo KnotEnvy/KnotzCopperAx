@@ -1,0 +1,67 @@
+SERAPHINE "AMAZON" REBUILD (special owner round r29): MODEL LEAD, PHASE 1 = PLAN (Claude Fable 5.1, high). Project root
+/home/knotz2/code/KnotzCopperAx.
+WHY THIS ROUND. The owner rejected the current Seraphine (r28, board 6.33 after four fix rounds): "I don't really like this Seraphine
+model… the last one was better in the body proportions. She should look beautiful… nice legs, a nice butt and breasts… closer to the
+original hero from the classic with the correct proportions — right now she looks like Olive Oyl, she should look more like RED SONJA."
+Target: the classic Golden Axe Amazon Tyris Flare + Red Sonja: a strong, beautiful, curvy-athletic heroine with a heroic HOURGLASS
+figure (full bust, narrow waist, round hips and glutes, long strong shapely legs, toned arms/abdomen) in SCALE-MAIL BIKINI ARMOUR
+that covers chest and hips, game-appropriate heroic fantasy (confident, not lewd). A lot of SKIN now shows: body surface quality
+(abdomen, navel, thighs, knees, arms, back, shoulders) matters as much as the face.
+NEW REFERENCES (made for this round; the orchestrator reviewed them): docs/refs/c2/heroes/seraphine_r29_*.png + seraphine_r29_README.md
+(fullbody turnaround = the body + costume master, face closeup, hair/costume details, poses). Classic: refs/golden-axe/
+ga-arc_intro-hero-bios.png (Tyris, middle), ga-arc_s3_tyris-magic-eruption.jpg, ga-arc_s1_amazon-chickenleg.jpg.
+ORCHESTRATOR REVIEW OF THE r29 SHEETS: APPROVED AS DRAWN. OWNER (2026-10-28): "keep her looking like the reference" — match the
+sheets' physique exactly, INCLUDING the muscle definition (defined abs, strong quads/calves, toned deltoids/arms) together with the
+hourglass, full bust, round hips/glutes and long legs. Do not soften or slim the body away from the sheet. Put this in the body targets of
+the blueprint and the body/face and texture briefs.
+Also from the sheets: the LOOSE wavy mane over the back + one braid over the LEFT shoulder (pauldron on the right) is a big hair volume; per the owner it only has
+to look decent: plan it as a few big sculpted lock masses + a card fringe layer, not strands; it must not hide the body silhouette from
+the back at the game camera more than the sheet does.
+READ FIRST: the skill .claude/skills/kca-model-builder/ (SKILL.md + ALL references/, incl. character-lessons.md and qa-guide.md);
+docs/RESUME.md (top two sections); docs/notes/blueprints/hero_seraphine.md (the r24 plan) and docs/notes/hero-seraphine.md (what the
+r24 team and the r25-r28 fixers learned: the per-bone retarget.json for proportions, eyes once hidden inverted inside the skull, the
+pinned head/neck seam, the face Tier A/B work, the leg-IK knee pole that caves bent knees in, the braid spring + hairLimit, the r27
+"never brighten an albedo to win floor contrast" lesson); the shared interface blender/seraphine_team.py + build_hero_seraphine_team.py.
+Prior GLBs for comparison: progress/tmp/seraphine_team/integrate/promoted_backup/hero_seraphine.r18.glb (pre-team r18; possibly the
+"last one with better proportions"), progress/tmp/seraphine_team/promote_backup/hero_seraphine.r24/r25/r26/r27*.glb, current r28 =
+public/assets/models/hero_seraphine.glb (copy in progress/tmp/seraphine_r29/backup/). Render r18 vs r24 vs r28 vs the r29 ref
+side by side (qa_model sheets or a quick workbench render) to ground the proportion targets in numbers.
+OWNER RULES: heroes ≤ 75,000 tris; perf Low = GTX 1650 Ti ≤ 12 ms est., High = RTX 4080 class (1440p ≤ 12 ms on the RTX 5070); hair only
+needs to look decent (the body, face and armour matter most); flat soles; keep the rig contract (bone names/hierarchy, sockets) so the
+61 clips keep working; commit is the orchestrator's job (git hands off).
+THE TEAM (owner-chosen models; the orchestrator launches each from your briefs; Blender cap = 3 slots; dev servers :5190 lead/anim,
+:5191 body/face, :5192 armour/hair, :5193 texture):
+  - BODY & FACE SCULPTOR: Claude Fable 5.1, high (Blender): the new hourglass body (proportions, bust, waist, hips, glutes, legs,
+    arms, hands, feet), clean skin topology/normals for exposed skin, and a beautiful face (r29 face sheet) on a watertight head/neck.
+  - ARMOUR & HAIR BUILDER: GPT-6 Astra, high (Blender): the scale-mail bikini top + armoured brief + belt, crimson loincloth panels
+    (springs), the pauldron + strap, bracers, fur-topped knee boots, circlet; voluminous auburn-red hair with ONE thick braid ("decent").
+  - TEXTURE & MATERIAL: GPT-6 Astra, high (Blender; integration phase): skin (warm tan with tonal breakup, no plaster), bronze scales,
+    leather, crimson cloth, war paint, eyes; atlas, padding/dilation, UV distortion < 2 %, rim scale; value groups that read at the
+    stage camera and on the select screen.
+  - RIG & ANIMATION: Claude Fable 5.1, high: re-skin the new body/armour (weights, no candy-wrap at hips/shoulders/knees), springs for
+    loincloth/braid/hair, the r29 poses sheet (idle weight on one hip, run, flying kick, select contrapposto), feminine confident
+    motion in idle/walk/run, every gameplay clip working (blade_gate_dual, skinCheck 0, knees over toes, Duel at ≥ 30 fps).
+  - LEAD (you): plan now; a later lead session (also you/Fable) integrates the parts, runs ONE release and promotes.
+  There is no separate QA critic this round: each builder runs qa_model.py + engine checks on its own scratch builds, and the lead
+  reviews each part before integration.
+YOUR JOB NOW (plan only; no Blender except baseline renders/QA, one slot via tools/blender-run.mjs):
+  1. MASTER BLUEPRINT docs/notes/blueprints/hero_seraphine_r29.md (skill template): target read in one sentence (stage camera,
+     select screen, close-up); identity keeps; references; previous failures (Olive Oyl proportions, doll-mask face, tank-top torso,
+     cap hair, pastel trousers); measured PROPORTION TARGETS from the r29 sheet (head heights, shoulder/bust/waist/hip/thigh widths
+     front and side, leg length, glute and bust depth in profile) vs r18/r24/r28; parts table with OWNER role and tri budgets
+     (≤ 75k total); form targets; value/colour groups; sockets (sabres) and springs; risks + checks; acceptance gates (qa_model no
+     FAIL, validate PASS, skinCheck 0 on all clips, blade gate, perf both tiers, the select/stage/close reads match the ref).
+  2. THE PARTS INTERFACE: rebuild the body from a better base (decide: reshape the current body with a proportion retarget + sculpt,
+     a new body mesh fitted to the existing armature, or another CC0 base — check docs/ASSET_SOURCES.md rules) vs part-edit; how the
+     armour/hair parts attach and stay in sync with body changes (shrink-wrap/offset from the body surface, a frozen body checkpoint
+     before armour fits); who owns rest-pose/bone changes (body sculptor proposes, anim owns the rig). Extend the existing
+     seraphine_team.py/build_hero_seraphine_team.py or fork new files (e.g. blender/seraphine_r29_*.py); never change other assets'
+     default builds.
+  3. SPECIALIST BRIEFS in docs/notes/c2-briefs/: amazon_seraphine_common.txt, _body_face.txt, _armour_hair.txt, _texture.txt,
+     _anim.txt, _integrate.txt (role + model, skill, owned files, inputs/outputs, form targets + refs, QA gates, checkpoint lines in
+     docs/notes/hero-seraphine.md under "## Amazon rebuild (r29)", dev port, time cap ~75-90 min, json block). Sequence them: body
+     checkpoint first (armour fits to it), texture after the parts freeze, anim weights after the body freezes (it can start on the
+     poses/clip edits early).
+  4. Reply briefly: the interface in five lines, files written, decisions for the orchestrator.
+Don't edit src/, public/ or existing builder scripts in this phase. Git: hands off. End with ONE fenced json block:
+{"blueprint":"..","briefs":[".."],"interface":"..","baseline":"..","decisions_needed":[".."]}

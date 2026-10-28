@@ -1,0 +1,63 @@
+SERAPHINE r29 AMAZON: ARMOUR & HAIR BUILDER (GPT-6 Astra, high; Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/amazon_seraphine_common.txt first, then the master blueprint docs/notes/blueprints/hero_seraphine_r29.md
+(Parts rows top … circlet, Form targets Armour + Hair, Risks). Skill .claude/skills/kca-model-builder/ (character-lessons.md §Hair, §Body
+gear, build-script-rules.md). Dev server :5192. TIME CAP: 90 min from your start. START: when the body role posts "[r29 ckpt] B1"
+(parts/body/body_ckpt.json "ckpt" ≥ 1). Until then (≤ 15 min of prep, no Blender): read, write your CONFIG and the script skeleton,
+study the detail sheet. Two roles in one session: do ARMOUR first (the body, face and armour matter most), hair after; the hair only
+has to look DECENT (owner).
+
+GOAL. The scale-mail bikini armour, gear and boots from seraphine_r29_hair_costume_details.png + the turnaround, fitted ON the new body
+(never inside it), fully covering chest and hips; and a voluminous auburn-red mane with ONE thick braid over the LEFT shoulder (her left = +X; the pauldron is on her RIGHT; per the sheets).
+
+ARMOUR PARTS (names fixed by OWNERS["armour"]; tile "gear" 768×2048; weights via transfer_weights(P, B, allow=ARMOUR_ALLOW[part]))
+- top + top_frame + medallion: scale cups on a fitted leather cup frame (opaque backing), halter strap round the neck + a back strap, a
+  central sun medallion; built by offsetting the body's bust surface 1-3 mm (shrink-wrap/offset from B.P, solidify), scales = baked
+  relief (two values per scale, 18-22 mm) + 2-3 geometric rows at the free edge. ≤ 3.5k. No under-cup skin at yaw 35/90.
+- brief + belt: scale armoured brief covering the seat and hips from the belt line (z ≈ 1.06) to the crotch, belt with the round buckle
+  plate + 4-6 teal cabochons; offset from the hips/glutes 1-3 mm. ≤ 3.5k.
+- loincloth_F / loincloth_B: two-sided crimson panels from under the belt to mid-thigh (z ≈ 0.60), 6-8 rows, tattered hem (geometry,
+  no alpha), weighted to hips + kilt_F_1..3 / kilt_B_1..3 (springs); must clear the thighs in run (anim's drape probe). ≤ 1.2k.
+- pauldron + strap: ONE engraved bronze dome on the RIGHT deltoid (her right = −X), continuous rim, strap across the chest to the left
+  hip; sits 0-2 mm on the deltoid, clears the arm in idle/walk/run (yaw 90 run sheet). ≤ 2k.
+- bracer_L / bracer_R: bevelled bronze bracers on leather, from the wrist to 2/3 up the forearm, the hand free. ≤ 1.2k each.
+- boot_L / boot_R (+ fur_X): knee-high dark leather boots, fur top 40-55 mm tall (card ring, opaque tufts), four even straps, bronze
+  shin plate, FLAT continuous sole on z = 0 (no heel block: reject on sight), the shaft ≥ 1 mm outside the skin. ≤ 2.4k each.
+Attach rule for everything: ON the body (≤ 3 mm gap, never inside; qa floating 0); parts re-fit by re-running your script on the FROZEN
+body (`load_body(frozen=True)`) before you declare final (one command; your script is a function of body.npz).
+
+HAIR PARTS (OWNERS["hair"]; tile "groom" 2048², RGBA albedo; weights head + hair_1..5 ONLY)
+- under_volume: a dark smooth shell 2-4 mm off the cranium, hidden. ≤ 2.5k.
+- locks (+ locks_back): 6-10 BIG sculpted lock masses (crown lift 12-25 mm, temples to the ear top, the mane behind the shoulders to
+  mid-back z ≈ 1.10 with 3-6 big undulations in silhouette), lens sections, roots buried ≥ 4 mm in the shell, alpha edges in the
+  texture. The mane may cover the shoulder blades but NOT the waist narrowing below z ≈ 1.15 at the stage camera (yaw 180). ≤ 11k.
+- fringe: MASK cards for the hairline, face-framing wisps and the mane's edge (seraphine_hair_cards.card_material pattern). ≤ 2.5k.
+- braid: ONE thick plait from the LEFT temple mass, over the LEFT shoulder, lying on the LEFT chest to z ≈ 1.05; 3 strands of ROUND
+  lobes (≥ 16 sides, pitch 60-80 mm, radius 28 → 14 mm); weights head (root 40 mm) + hair_1..5; never an arm. cuff_nape/cuff_tip/tuft
+  ON the braid. ≤ 4.6k together.
+- circlet + sun_disc: 6 mm gold band on the hair/forehead 0-2 mm, ONE disc 22-26 mm at the brow (no V). ≤ 0.9k.
+REJECT on sight (sheet_head 4 views): ribs, shelf edges, black wedges, exposed shell, one straight crown→ear edge, cap read, petals,
+tubes, a second braid, the braid behind the back (it is in FRONT this round).
+
+YOU OWN: blender/seraphine_r29_armour.py + blender/seraphine_r29_hair.py (your modules), progress/tmp/seraphine_r29/parts/armour/** and
+parts/hair/** (parts + tiles), progress/tmp/seraphine_r29/{armour,hair}/**, progress/qa/model/hero_seraphine_r29/{armour,hair}/**,
+progress/shots/hero-seraphine/r29-amazon/{armour,hair}/**, your notes sub-headings "### Armour (GPT-6 Astra)" and "### Hair (GPT-6 Astra)".
+Must NOT touch: the body parts, src/, public/, the weapons, the interface files.
+
+TILES: gear_albedo/orm/normal.png (768×2048): bronze L* 55-65 metallic (two values per scale, dark gaps), dark leather L* 18-30,
+crimson L* 28-36, fur cream L* 70-78, teal enamel L* 38-45, gold L* 60-70; roughness: scales .35-.5, leather .7, cloth .85, fur .9.
+groom_albedo (RGBA)/orm/normal.png: auburn-red L* 30-40 strand groups, highlights ≤ 52, alpha for fringe/edge cards, a small gold
+metal patch for circlet/cuffs. The texture artist regrades later; never ship white specks (dilate under alpha ≥ 16 px).
+
+QA BEFORE AN ITERATION IS DONE: --check-part ok for the role; qa_model on `--preview-role armour` / `--preview-role hair` (body +
+your parts): no FAIL, 0 floating/inverted from your parts, sheets inspected; validate PASS; engine on :5192 (hero_views.mjs) close
+0/35/90/180 + full + run strip (pauldron/arm, loincloth/thighs, braid/arm); budget ≤ 16k armour, ≤ 22k hair (`--budget`).
+Order: armour preview 1 (≈ 30 min after B1) → armour final → hair preview → hair final → re-run both on the FROZEN body → final.
+
+CHECKPOINTS: docs/notes/hero-seraphine.md → "## Amazon rebuild (r29)" → your sub-headings. "[r29 ckpt N] armour preview k: …" / "hair …".
+Evidence (sheet crops next to the detail sheet, engine close/full/run) in progress/shots/hero-seraphine/r29-amazon/{armour,hair}/.
+
+END with ONE fenced json block:
+{"role":"armour+hair","outputs":{"armour":[".."],"hair":[".."]},"preview_glbs":{"armour":"..","hair":".."},"body_sha_used":"..",
+ "tris":{"armour":N,"hair":N},"done":["top","brief","belt","loincloth","pauldron","bracers","boots","locks","fringe","braid","circlet"],
+ "not_done":[".."],"floating":0,"qa":"PASS|WARN (..)","validate":"PASS|..","coverage":"chest+seat ok|..","braid":"left-front, one",
+ "evidence":[".."],"open_issues":[".."],"processes_killed":true}

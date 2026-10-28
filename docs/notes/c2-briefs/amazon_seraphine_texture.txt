@@ -1,0 +1,58 @@
+SERAPHINE r29 AMAZON: TEXTURE & MATERIAL ARTIST (GPT-6 Astra, high; Blender in the integration phase). Project root
+/home/knotz2/code/KnotzCopperAx. Read docs/notes/c2-briefs/amazon_seraphine_common.txt first, then the master blueprint
+docs/notes/blueprints/hero_seraphine_r29.md (Form targets Texture, Value groups, Parts interface §5/§7, Acceptance gates 1-2).
+Skill: build-script-rules.md §Materials/UVs/bake, qa-guide.md §UV padding/distortion, character-lessons.md §Rendering.
+WHEN: the lead launches you after the body is FROZEN and armour + hair have shipped (or hit their caps). Dev server :5193.
+TIME CAP: 75 min. ONE release bake (shared with the lead: whoever runs it, once).
+
+GOAL. Turn the three role tiles into the two final 2048 sheets: a warm tanned SKIN that reads as skin at the stage camera and in
+close-up (most of the model is skin now), bronze scales that read as scales, dark leather, saturated crimson cloth, war paint that is
+pigment, eyes with life; no halos/specks/seams; ≥ 4 value groups; the r27 lesson: never brighten an albedo to win floor contrast.
+OWNER physique direction: the skin shows the sheet's muscle definition through the body role's baked normal/AO — do not paint it away
+with flat skin, and do not add painted shading beyond the sheet (tonal breakup yes, drawn-on abs no).
+
+YOU OWN: new file blender/seraphine_r29_texture.py with
+  pack_sheets(groups, objs, arm, fast, release) -> {"objects": [body_ob, groom_ob], "materials": {name: {"rim": x|None,
+      "alpha": "MASK"|None, "cutoff": c, "specular": s|None, "extras": {...}}}, "report": {...}}
+called by blender/build_hero_seraphine_r29.py --integrate (lead-owned; read assemble()/build_objects(): `groups` maps
+(mesh, tile, alpha, role) -> arrays in the final frame, UVs LOCAL to the tile; `objs` are the preview objects in the same order).
+Return ONE body object (material M_hero_seraphine) + ONE groom object (M_hero_seraphine_hair), named hero_seraphine_mesh /
+hero_seraphine_hair, bound to `arm`, normals/weights COPIED never recomputed, UVs remapped tile → sheet (skin 0-1280, gear 1280-2048,
+groom whole). Pattern: blender/seraphine_texture.py (r24-r28 compositor: uv_groups, layout_rects, join_buffers, density from
+brann_texture) — copy what you need into your module; do not import its r28-specific hooks (headfix).
+Plus: the `seraphine:` entry of SELECT_GRADE in src/ui/select3d.js (only if the new face needs the select light; one atomic write,
+before/after noted) and progress/tmp/seraphine_r29/texture/**, progress/qa/model/hero_seraphine_r29/texture/**,
+progress/shots/hero-seraphine/r29-amazon/texture/**, your notes sub-heading "### Texture (GPT-6 Astra)".
+Must NOT touch: the roles' parts/tiles (fix in YOUR composite: grade, repaint masks; say so), the interface files, public/.
+
+STEPS
+1. COMPOSITE: skin tile → sheet box (0..1280), gear tile → (1280..2048), groom tile → whole groom sheet; translation only; dilation ≥ 12
+   px at 2048 (≥ 16 px under alpha-0 on the groom sheet: mip halos); check padding ≥ 4 px, overlap 0, UV distortion < 2 % on the body
+   sheet (qa_model `uv.sheets` + the body-only uv_report pattern in progress/tmp/seraphine_team/texture/qa_texture.py).
+2. SKIN: warm tan L* 56-64 with tonal breakup (cooler shadows under the bust/ribs, warmer cheeks/shoulders/knees, slightly darker
+   shins/forearms), subtle subsurface warmth in the ORM (roughness .5-.65, no plastic), the body role's baked normal/AO kept; navel,
+   knees, elbows, knuckles read at close; no plaster, no six-pack paint (the normal map carries it). Skin vs bronze ≥ 8 L* and hue apart;
+   skin vs stage floor ≥ 1.6 luminance ratio via the body rim (A/B kcaRimScale .5 / .75 / .97 at the stage + close) — never via albedo.
+3. SCALES/GEAR: two clear values per scale (lit edge / darker body), dark gaps; bronze L* 55-65 metallic (metal .9, rough .35-.5);
+   leather L* 18-30 rough .7; crimson L* 28-36 saturated (AgX desaturates: author saturated); fur cream L* 70-78 rough .9; teal
+   cabochons L* 38-45 with a highlight; gold L* 60-70. Check at the stage 2× crop that the scale rows read as scales.
+4. FACE + PAINT: eyes (sclera L* 78-84 warm white, amber/hazel iris, catchlight), brows, lash line, lips (lit lower roll); the two
+   feathered ochre-red swipes per cheek L* 40-50, matte, broken edges, never pink, never brighter than the skin. Grade in your composite
+   if the body role's tile drifts; no repaint of their forms.
+5. GROOM SHEET: auburn-red L* 30-40 strand groups, highlights ≤ 52, matte-to-satin variation; keep KHR specular .06, kcaRimScale .025,
+   kcaMetalTint/kcaMetalEnv extras (CONFIG["sheets"]["groom"]); alpha cutoff .4.
+6. `--integrate --fast` once (1024 sheets) → QA + engine (stage 1600×900 greyscale check ≥ 4 groups, select READY, close 0/35/90) →
+   the ONE `--integrate --release` (2048) with the lead.
+
+CHECKS (numbers in your notes): qa_model on the integrated GLB: body-sheet overlap 0, padding 0, UV distortion < 2 %, coverage per
+sheet; face ≥ 3× body texel density; value groups from a greyscale of the stage crop; no white specks/pale fringe at 2× crops of the
+shoulders, braid, cup edges, boot fur; validate-glb all PASS (webp, power of two, ≤ 2048).
+
+CHECKPOINTS: docs/notes/hero-seraphine.md → "## Amazon rebuild (r29)" → "### Texture (GPT-6 Astra)" ("pack_sheets ready" line when the
+lead can run --integrate). Evidence: both sheets, uv_padding.png, scale/skin crops, rim A/B in progress/shots/hero-seraphine/r29-amazon/texture/.
+
+END with ONE fenced json block:
+{"role":"texture","module":"blender/seraphine_r29_texture.py","fast_glb":"..","release_glb":"..","sheets":{"body":[2048,2048],
+ "groom":[2048,2048]},"padding_px":{"body":N,"groom":N},"overlap_px":{"body":N},"uv_distortion_body_pct":N,"face_density_x_body":N,
+ "rim":{"body":x,"groom":x},"select_grade":"unchanged|changed (..)","value_groups":"..","skin_vs_floor":N,"qa":"PASS|WARN (..)",
+ "validate":"PASS|..","evidence":[".."],"open_issues":[".."],"processes_killed":true}

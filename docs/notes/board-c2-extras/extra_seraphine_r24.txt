@@ -1,0 +1,18 @@
+WHAT THIS ITEM IS: Seraphine Vey, the agile sabre-dancer heroine (body, face, hair, outfit, locomotion; her sabres are judged in a
+separate item), judged at the game camera, in Duel, on the select screen and in close-ups. History: 6.17-6.67 through r17; a team
+rebuild r24 (6.5) and four xhigh fix rounds r25-r28 (6.17 → 6.33 → 6.33 → 6.33) on a lithe "blade-dancer" design. The OWNER rejected
+that design ("she looks like Olive Oyl… she should look like RED SONJA", closer to the classic Golden Axe Amazon Tyris Flare) and ordered
+a full rebuild on NEW reference sheets: a beautiful, curvy-athletic heroine (heroic hourglass: full bust, narrow waist, round hips and
+glutes, long strong legs, visible muscle definition) in bronze SCALE-MAIL BIKINI ARMOUR. Owner: "keep her looking like the reference".
+THIS ROUND (r29, "Amazon"): a new body + head (CC0 Blender Human Base Meshes female body fitted to the existing rig; 8.3 heads,
+waist/hip 0.51), bikini cups + armoured brief + belt with teal studs, crimson loincloth panels front and back on springs, ONE bronze
+pauldron on her right shoulder with a strap, bronze bracers, fur-topped flat knee boots, a loose auburn-red mane with ONE braid over her
+LEFT shoulder, the sun-disc circlet, feathered war paint, a new skin/face texture; new idle (weight on one hip), select (Dawn raised),
+run and flying-kick poses. ~61k tris; perf unchanged (Low 8.33 ms est. 1650 Ti 2P boss, High 1.15 ms RTX 5070).
+Builder caveats: the face is still short of the sheet's appeal (eyes/expression); visible face texel density 1.8-2.5x the body; sloped
+shoulders and thin arms vs the sheet; the mane is broad panels more than wavy volume; strap sinks into the skin at the right
+clavicle/armpit in the idle; the loincloth spring joints pass the thigh in the flying kick (no visible clip at 2x); hands hold the
+sabres loosely; land sole sink -22 mm (inherited).
+JUDGE: the game camera first (does she read as a beautiful, strong Red Sonja-style heroine that fits a 2026 Golden Axe successor?),
+then the select screen and Duel (pose, body, armour, hair, braid, loincloth), then the close-ups (face, body, armour). Name the largest
+gap so the next builder can act on it (what, where, what "fixed" looks like).
