@@ -13,7 +13,11 @@ import { rideSet } from './_ride.js';
 
 const WL = W;
 // ----------------------------------------------------------------------------------------------- stances
-const ST = feet([0.2, 0.03, -0.02, -10, 4], [-0.2, 0.02, 0.06, -8, 36]);           // on the balls of the feet
+// C2 r27 (anim fix3; board r21 Opus: "the Duel guard crouch still pulls the knees inward", d_0261 = light_2's recovery): the leg
+// IK bends every knee toward her forward (bake pole ~8 deg out, runtime plant = straight forward), so a BENT knee over a foot
+// turned out 36 deg caved in (probe r27/idle_knees.mjs). Guard feet: front foot nearly straight (knee over the toes), wider,
+// back foot turned out less (36 -> 10) and set further back so its knee bends less. Strike keys keep their own feet.
+const ST = feet([0.2, 0.03, -0.04, -10, 0], [-0.28, 0.02, 0.08, -8, 10]);           // on the balls of the feet
 const ST_W = feet([0.3, 0, -0.04, 0, 4], [-0.28, 0.02, 0.08, -10, 40]);
 const G_T = torso({ pelvis: -24, yaw: 8, pitch: -9, look: 0.95 });
 const G_R = W([0.55, 0.04, 0.24], dir(-8, 20), [0, 0.3, 1]);
@@ -121,17 +125,24 @@ const SEL = (b) => ({
 // but breathes like a dancer: the weight sways between the feet (hips z) with the pelvis dropping on the free side, the
 // chest counter-rolls and turns a little, the head counter-tilts, the clavicles follow, a light 1 Hz bounce on the balls
 // of the feet, and both wrists play (Dawn's tip circles ±12 deg, Dusk's ±7 deg, out of phase). 24 samples, Catmull-Rom.
-const IDLE_FEET = feet([0.15, 0, -0.02, 0, 6], [-0.15, 0.03, 0.04, -7, 28]);   // r24: back foot dy .018 → .03
+// C2 r27: idle feet = the same knee-over-toe logic as select_stand (r26): the front (left) foot flat and nearly straight with the
+// knee bent over the toes, the back (right) leg long on the ball of a foot turned out 8 deg (r26: 28 deg with an 18 cm knee bend =
+// the knee 31 deg inside its toe line), both feet a little wider; hips forward over the front foot.
+const IDLE_FEET = feet([0.17, 0, -0.05, 0, 0], [-0.34, 0.035, 0.08, -9, 8]);
 const IDLE_KEYS = Array.from({ length: 25 }, (_, i) => {
   const u = i / 24, a = TAU * u, s1 = Math.sin(a), c1 = Math.cos(a), c2 = Math.cos(2 * a);
   return {
     f: i * 5,
     pose: { ...torso({ pelvis: -20 + 2 * c1, yaw: 8 + 3 * s1, pitch: -4 + 0.8 * c2, roll: 2 + 2.5 * s1, pelvisRoll: -3 * s1, look: 0.95, hr: -1.2 * s1 }),
       clavicle_R: [-0.8 * (1 + s1), 2.5 * s1, 0], clavicle_L: [0.8 * (1 - s1), 2.5 * s1, 0] },
-    hips: [0.015 + 0.008 * c1, -0.045 - 0.004 * (1 - Math.cos(4 * a)), 0.012 * s1],
+    hips: [0.04 + 0.008 * c1, -0.045 - 0.004 * (1 - Math.cos(4 * a)), 0.012 * s1],
     ...(i === 0 ? IDLE_FEET : {}),
-    wpn: W([0.38 + 0.02 * s1, -0.1 + 0.012 * c2, 0.3], dir(8 + 12 * Math.sin(a + 0.6), 25 + 6 * Math.sin(2 * a + 1)), [0, 0.3, 1]),
-    wpnL: WL([0.26 - 0.02 * s1, -0.32 + 0.01 * c2, -0.32], dir(-26 - 7 * Math.sin(a + 1.4), -24 + 4 * Math.sin(2 * a + 2)), [0, 0.3, -1]),
+    // C2 r27 (board r21 Opus: "the showcase idle sets her hands on her hips while holding drawn sabres"): a sabre-ready carry.
+    // Both hands low, forward of the hips and out past them (arms long, elbows soft), the blades angled forward-out and a little
+    // down, wrists relaxed and playing (Dawn's tip circles +-10 deg, Dusk's +-7 deg, out of phase). Close to the walk carry, so
+    // idle <-> walk blends stay short.
+    wpn: W([0.42 + 0.02 * s1, -0.72 + 0.012 * c2, 0.42], dir(46 + 10 * Math.sin(a + 0.6), -10 + 5 * Math.sin(2 * a + 1)), [0, 0.3, 1]),
+    wpnL: WL([0.38 - 0.02 * s1, -0.76 + 0.01 * c2, -0.44], dir(-50 - 7 * Math.sin(a + 1.4), -16 + 4 * Math.sin(2 * a + 2)), [0, 0.3, -1]),
   };
 });
 const SELECT_PRESENTATION = {

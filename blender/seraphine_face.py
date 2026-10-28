@@ -1,4 +1,4 @@
-"""r26 face fix: explicit profile landmarks, lip rolls and mandibular angle.
+"""r27 head finish: preserved r26 form, continuous jaw/neck skin and lip light.
 
 Run with ~/kca-assets/venv/bin/python blender/seraphine_face.py [--preview|--fast|--release].
 No Blender needed here; preview assembly / QA use the team builder through blender-run.
@@ -380,14 +380,29 @@ def paint_face(base, pos, valid):
     upper=mouth*smooth(line-.0002,line+.0003,z)*(1-smooth(line+top-.0003,line+top+.0003,z))
     lower=mouth*(1-smooth(line-.0003,line+.0002,z))*smooth(line-low-.0004,line-low+.0002,z)
     layer((145,65,53),upper*.94);layer((178,88,71),lower*.94)
-    layer((220,146,118),.45*np.exp(-((z-line+.0035)/.0014)**2)*np.exp(-(u/.65)**4)*lower)
+    layer((226,152,121),.62*np.exp(-((z-line+.0035)/.0016)**2)*np.exp(-(u/.65)**4)*lower)
     layer((194,109,86),.24*np.exp(-((z-line-.0038)/.0012)**2)*np.exp(-(u/.66)**4)*upper)
     layer((100,53,42),.75*np.exp(-((z-line)/.00045)**2)*mouth)
     # Small separated warm nostrils and corners, never one black nose smudge.
     for side in (-1,1):
-        layer((132,75,52),.55*bell(pos,(side*.0085,-.100,1.6312),(.0023,.030,.0012)))
+        layer((91,48,32),.82*bell(pos,(side*.0085,-.100,1.6312),(.0020,.030,.0010)))
         layer((103,53,43),.56*bell(pos,(side*.022,-.078,1.606),(.0024,.030,.0014)))
     layer((204,144,104),.13*bell(pos,(0,-.091,1.649),(.004,.030,.014)))
+    # A common spatial field replaces the donor AO at the chart boundary.
+    # Unlike the facial pigment, this must NOT fade to the old boundary pixels.
+    from seraphine_head_fix3 import apply_skin
+    temp_orm=np.zeros((col.size//3,3))+[1,.8,0]
+    temp_normal=np.zeros_like(temp_orm)+[.5,.5,1]
+    apply_skin(pos.reshape(-1,3),col.reshape(-1,3),temp_orm,temp_normal,frame='donor')
+    # Fine warm root pigment softens the front edge without a row of rigid tips.
+    from seraphine_groom import hairline
+    delta=pos-np.array([0,.021,1.685])
+    az=np.degrees(np.arctan2(delta[...,0],-delta[...,1]))
+    el=np.degrees(np.arctan2(delta[...,2],np.linalg.norm(delta[...,:2],axis=-1)))
+    hair=smooth(-1.8,.4,el-hairline(az))*(1-smooth(58,76,abs(az)))
+    strands=.40+.60*(.5+.5*np.sin(az*3.3+el*.18))
+    a=hair*strands*.60*valid
+    col=col*(1-a[...,None])+np.array([128,58,33])/255*a[...,None]
     return np.clip(col,0,1), {"skin_rgb":(skin*255).round(2).tolist()}
 
 def dihedral(P,F,pid):
@@ -505,7 +520,7 @@ def build():
         Image.fromarray(np.uint8(np.clip(a[::-1]*255+.5,0,255))).save(os.path.join(PART,"tiles",f"face_{kind}.png"))
     NC=normals(P,B.F,B.pos_id)
     T.save_edits(PART,vidx=moved,P_new=P[moved],fidx=fidx,UV=UV,N=boundary_normals(B,P,fidx,NC),tile="face",
-                 meta={"role":"face","round":26,"method":"Tier A welded head; explicit post-fairing bridge/tip/alar profile, cupid bow/lower roll, forward chin/gonion and free upper neck; geometric normals; crisp red ochre; accepted painted eyes"})
+                 meta={"role":"face","round":27,"method":"r26 head positions/profile unchanged; continuous jaw/neck skin field, paired small nostrils, lower lip highlight and feathered hair roots; integrated neck/nose normals via seraphine_head_fix3"})
     T.save_part(PART,"eyes",P=np.zeros((0,3)),F=np.zeros((0,3),int),UV=np.zeros((0,3,2)),N=np.zeros((0,3,3)),
                 W=np.zeros((0,1)),bones=["head"],tile="face",meta={"role":"face","mesh":"body","replaces":["eyes"],"notes":"Remove the two inverted floating hidden donor spheres; eyes painted on closed head surface."})
     q=P[B.F[fidx]];area=np.linalg.norm(np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]),axis=1).sum()*.5
@@ -522,7 +537,7 @@ def build():
     report["measures"]=form_measurements(B,P)
     body_edits_path=os.path.join(T.PARTS_DIR,"body","edits.npz")
     report["seam_body_edits_sha256"]=T.sha256(body_edits_path) if os.path.exists(body_edits_path) else None
-    report["seam_max_delta_Lstar"]=float(np.abs(lab_l(base)-lab_l(painted))[valid&(distance_transform_edt(valid)<=1.5)].max())
+    report["legacy_boundary_repaint_max_delta_Lstar"]=float(np.abs(lab_l(base)-lab_l(painted))[valid&(distance_transform_edt(valid)<=1.5)].max())
     T.save_json(os.path.join(OUT,"measurements.json"),report)
     print(json.dumps(report,indent=2));T.check_part(PART)
 

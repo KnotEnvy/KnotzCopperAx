@@ -1,4 +1,4 @@
-"""r26 costume overlay. Run ONLY through blender-run.mjs; writes owned parts.
+"""r27 costume overlay. Run ONLY through blender-run.mjs; writes owned parts.
 
 Rebuilds body from its r24 authoring module, then adds a fitted shoulder saddle,
 crimson side/back drape and longer sash. Retarget and plait stay unchanged.
@@ -16,10 +16,10 @@ import seraphine_team as T
 import seraphine_body as B
 import seraphine_groom as G
 
-CONFIG = {"seed": 26, "out": os.path.join(T.PARTS_DIR, "body"),
+CONFIG = {"seed": 27, "out": os.path.join(T.PARTS_DIR, "body"),
           "shoulder_relax": 10, "shoulder_mix": .72,
           "plate_sections": 10, "plate_angles": 20,
-          "drape_sections": 12, "drape_angles": 20,
+          "drape_sections": 10, "drape_angles": 18,
           "tail_shortening": -.32}
 
 
@@ -28,6 +28,24 @@ def save(name, P, F, U, W, D, note, replaces=()):
     return T.save_part(CONFIG['out'],name,P=P,F=F,UV=U[F],N=G.normals(P,F)[F],
                        W=np.asarray(W),bones=D.bones,tile='outfit',
                        meta={'role':'body','mesh':'body','replaces':list(replaces),'notes':note})
+
+
+def fitted_weights(points,D,surface,regions,allowed):
+    """Nearest edited donor triangle, retaining its real deformation field."""
+    M=D.mesh['body'];faces=M.F[M.faces(*regions)]
+    tree=BVHTree.FromPolygons(surface.tolist(),faces.tolist(),all_triangles=True)
+    W=np.zeros((len(points),len(D.bones)))
+    for i,p in enumerate(points):
+        hit,normal,index,distance=tree.find_nearest(tuple(p))
+        if hit is None:raise RuntimeError('fitted surface transfer missed')
+        a,b,c=surface[faces[index]];ab=b-a;ac=c-a;v=np.asarray(hit)-a
+        d00=ab@ab;d01=ab@ac;d11=ac@ac;den=max(d00*d11-d01*d01,1e-20)
+        u=(d11*(v@ab)-d01*(v@ac))/den;t=(d00*(v@ac)-d01*(v@ab))/den
+        bary=np.maximum([1-u-t,u,t],0);bary/=sum(bary)
+        W[i]=bary@M.Wn[faces[index]]
+    W[:,~np.array([b in allowed for b in D.bones])]=0
+    assert (W.sum(1)>1e-8).all()
+    return W/np.maximum(W.sum(1,keepdims=True),1e-12)
 
 
 def fair_torso_edges(D):
@@ -157,10 +175,11 @@ def drape_weights(P,D,az):
     return W
 
 
-def right_shoulder_strap(D,P):
-    """Cover the old ragged right harness with a smooth fitted leather band."""
+def right_shoulder_strap(D,P,side="R"):
+    """A narrow smooth leather shoulder harness, fitted to the edited body."""
+    prefix="right" if side=="R" else "left"
     M=D.mesh['body'];E=T.load_edits(CONFIG['out'])
-    sh=D.joints['upperarm_R'];axis=G.norm(D.joints['forearm_R']-sh)
+    sh=D.joints['upperarm_'+side];axis=G.norm(D.joints['forearm_'+side]-sh)
     up=G.norm(np.array([0.,0,1])-axis*axis[2]);front=G.norm(np.cross(axis,up))
     if front[1]>0:front=-front
     ts=np.linspace(-.052,-.012,5);phis=np.radians(np.linspace(-118,118,25))
@@ -182,7 +201,7 @@ def right_shoulder_strap(D,P):
     y=np.clip((ang-phis[0])/(phis[-1]-phis[0])*24,0,23.999)
     i,j=x.astype(int),y.astype(int);u,v=x-i,y-j
     target=(1-u)*(1-v)*fit[i,j]+u*(1-v)*fit[i+1,j]+(1-u)*v*fit[i,j+1]+u*v*fit[i+1,j+1]
-    owned=np.zeros(len(P),bool);owned[M.verts_of('torso','arm_R')]=True
+    owned=np.zeros(len(P),bool);owned[M.verts_of('torso','arm_'+side)]=True
     sel=owned&(along>ts[0])&(along<ts[-1])&(ang>phis[0])&(ang<phis[-1])
     sel&=~np.isin(M.pos_id,D.pinned_positions('body'))
     P-=rad/np.maximum(rr[:,None],1e-12)*np.maximum(rr-target+.0002,0)[:,None]*sel[:,None]
@@ -197,13 +216,14 @@ def right_shoulder_strap(D,P):
     pp=np.array([sh+axis*t+d*(fit[i,j]+.0015) for i,t in enumerate(ts) for j,d in enumerate(dirs)])
     ff=G.grid_faces(len(ts),len(phis));r=pp[ff].mean(1)-sh;ff=G.orient(pp,ff,G.norm(r-(r@axis)[:,None]*axis))
     uv=np.stack(np.meshgrid(np.linspace(.53,.88,len(phis)),np.linspace(.902,.918,len(ts))),axis=-1).reshape(-1,2)
-    W=B.transfer_surface_weights(pp,D,['torso','arm_R'],['chest','clavicle_R','upperarm_R'])
-    save('right_leather_harness',pp,ff,uv,W,D,'Clean40mm russet right shoulder harness, fitted to smoothed donor surface.')
-    for side in (0,-1):
-        path=pp.reshape(len(ts),len(phis),3)[side]
+    allowed=['spine','chest','neck','clavicle_'+side,'upperarm_'+side,'forearm_'+side]
+    W=fitted_weights(pp,D,P,['torso','arm_'+side],allowed)
+    save(prefix+'_leather_harness',pp,ff,uv,W,D,'Clean40mm russet right shoulder harness, fitted to smoothed donor surface.')
+    for edge_side in (0,-1):
+        path=pp.reshape(len(ts),len(phis),3)[edge_side]
         rp,rf=G.tube(path,.0013,6,True)
-        rw=B.transfer_surface_weights(rp,D,['torso','arm_R'],['chest','clavicle_R','upperarm_R'])
-        save('right_harness_trim_'+str(abs(side)),rp,rf,np.tile((.5,.957),(len(rp),1)),rw,D,'Continuous bronze stitch/rolled edge fitted on the clean right leather harness.')
+        rw=fitted_weights(rp,D,P,['torso','arm_'+side],allowed)
+        save(prefix+'_harness_trim_'+str(abs(edge_side)),rp,rf,np.tile((.5,.957),(len(rp),1)),rw,D,'Continuous bronze stitch/rolled edge fitted on the clean right leather harness.')
     return P
 
 
@@ -215,7 +235,7 @@ def hip_drape(D,P):
         for a in aa:
             # A shallow rear/side waist layer clears the pumping thighs; the
             # long separate sash tails carry the larger moving silhouette.
-            ang=np.radians(a);hem=.920+.015*np.cos(ang+.4)
+            ang=np.radians(a);hem=.920+.018*np.cos(ang+.4)+.013*np.sin(ang*3+.7)
             z=1.058+(hem-1.058)*t
             d=np.array([np.sin(ang),-np.cos(ang),0.])
             c=np.array([0.,.010,z])
@@ -225,7 +245,7 @@ def hip_drape(D,P):
             hit=tree.ray_cast(tuple(c+d*.35),tuple(-d),.36)
             r=float(np.dot(np.array(hit[0])-c,d)) if hit[0] is not None else .153
             # Gentle folds, buried waist root, free hem outside legs.
-            r+=.0015+.025*np.sin(t*np.pi/2)+.005*np.sin(ang*6+t*1.7)*np.sin(t*np.pi)
+            r+=.0015+.025*np.sin(t*np.pi/2)+.009*np.sin(ang*7+t*1.7)*np.sin(t*np.pi)
             pp.append(c+r*d);uu.append([.05+.4*(a-aa[0])/(aa[-1]-aa[0]),.902+.017*t]);az.append(a)
     pp=np.array(pp);az=np.array(az);ff=G.grid_faces(len(tt),len(aa))
     ff=G.orient(pp,ff,G.norm(np.c_[pp[ff].mean(1)[:,:2]-[0,.01],np.zeros(len(ff))]))
@@ -262,61 +282,104 @@ def vest_shell(D,P):
     pp=[]
     for i,t in enumerate(tt):
         for j,a in enumerate(aa):
-            ang=np.radians(a);r=min(fit[i,j]+.0044,.165/max(abs(np.sin(ang)),1e-3))
-            if i==0:r-=.0025
-            if i==len(tt)-1:r-=.0010
+            ang=np.radians(a);r=min(fit[i,j]+.0065,.165/max(abs(np.sin(ang)),1e-3))
+            if i==0:r-=.0050
+            if i==len(tt)-1:r-=.0020
             pp.append([r*np.sin(ang),.012-r*np.cos(ang),zz[i,j]])
     pp=np.array(pp);ff=G.grid_faces(len(tt),len(aa),True)
     centre=pp[ff].mean(1);hint=G.norm(np.c_[centre[:,:2]-[0,.012],np.zeros(len(ff))]);ff=G.orient(pp,ff,hint)
-    W=B.transfer_surface_weights(pp,D,['torso'],['hips','spine','chest','neck','clavicle_L','clavicle_R','upperarm_L','upperarm_R'])
+    W=fitted_weights(pp,D,P,['torso'],['hips','spine','chest','neck','head','clavicle_L','clavicle_R','upperarm_L','upperarm_R','forearm_L','forearm_R'])
     T.save_part(CONFIG['out'],'r26_vest_shell',P=pp,F=ff,UV=np.tile([.3,.3],(len(ff),3,1)),N=G.normals(pp,ff)[ff],W=W,bones=D.bones,tile='donor_body',meta={'role':'body','mesh':'body','replaces':[],
                 'notes':'r26 continuous fitted vest bridges donor arm-root cavities; buried waist, fitted top bevel, spatial teal scales and clean russet/bronze collar.'})
+    # Rolled neckline is rooted on the shell, with exactly its skin weights.
+    # Four sides make a small bevel, not another large armour part.
+    path=pp.reshape(len(tt),len(aa),3)[-1]
+    tangent=G.norm(np.roll(path,-1,axis=0)-np.roll(path,1,axis=0))
+    a=G.norm(np.cross(tangent,np.array([0.,0,1.])))
+    b=G.norm(np.cross(tangent,a));angle=np.arange(4)*np.pi/2
+    ring=path[:,None,:]+.0022*(a[:,None,:]*np.cos(angle)[None,:,None]+b[:,None,:]*np.sin(angle)[None,:,None])
+    rp=np.concatenate([ring,ring[:1]],axis=0).reshape(-1,3)
+    rf=G.grid_faces(len(path)+1,4,True)
+    if np.einsum('ij,ij->i',rp[rf[:,0]],np.cross(rp[rf[:,1]],rp[rf[:,2]])).sum()<0:rf=rf[:,[0,2,1]]
+    rw=np.repeat(np.vstack([W.reshape(len(tt),len(aa),-1)[-1],W.reshape(len(tt),len(aa),-1)[-1,0]]),4,axis=0)
+    save('r27_vest_rolled_edge',rp,rf,np.tile((.5,.957),(len(rp),1)),rw,D,'r27 fitted bronze neckline bevel; same weights as shell edge, no floating trim.')
 
 
 def extend_sash(D):
     M=D.mesh['body'];fi=M.faces('sash_tails');vi,inv=np.unique(M.F[fi],return_inverse=True)
     P=M.P[vi].copy();bend=1-B.smoothstep(.95,1.015,P[:,2])
     P[:,2]+=(1.015-P[:,2])*CONFIG['tail_shortening']*bend
+    # Retain the original topology/root and introduce shallow cloth folds.
+    z=P[:,2];t=np.clip((1.015-z)/.66,0,1)
+    across=(P[:,1]-.025)/.045
+    P[:,0]+=.007*np.sin(across*2.4+t*1.2)*np.sin(np.pi*t)
+    # Stagger the lower edge, avoiding the old straight rectangular cut.
+    tip=B.smoothstep(.80,1,t)
+    P[:,2]+=.022*np.sin(across*1.6+.4)*tip
     full=M.P.copy();full[vi]=P
     allowed=[b for b in D.bones if b=='hips' or b.startswith('kilt_')]
     W=B.transfer_surface_weights(P,D,['sash_tails'],allowed)
     T.save_part(CONFIG['out'],'sash_mid_thigh',P=P,F=inv.reshape(-1,3),UV=M.UV[fi],N=B.smooth_normals(M,full)[fi],
                 W=W,bones=D.bones,tile='donor_body',meta={'role':'body','mesh':'body','replaces':['sash_tails'],
-                'notes':'r26 longer crimson tails: near knee, original buried roots, existing hips+kilt chain weights.'})
+                'notes':'r27 folded crimson tails with angled lower edges and retained closed thickness; original buried roots and hips+kilt chain weights.'})
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--preview-out',default=os.path.join(T.TEAM,'r26','preview1'))
+    parser.add_argument('--preview-out',default=os.path.join(T.TEAM,'r27','preview1'))
     parser.add_argument('--qa-out')
     argv=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
     args=parser.parse_args(argv);preview_out=args.preview_out
     iteration=os.path.basename(os.path.normpath(preview_out)).replace('preview','')
-    qa_out=args.qa_out or os.path.join(T.ROOT,'progress','shots','hero-seraphine','r26-fix','costume',iteration,'qa')
+    qa_out=args.qa_out or os.path.join(T.ROOT,'progress','shots','hero-seraphine','r27-fix','costume',iteration,'qa')
     # Keep PNG generation in numpy; no imaging library or external image assets.
-    D=T.Donor();B.build_outfit(D,CONFIG['out']);fair_torso_edges(D);P=right_shoulder_strap(D,shoulder(D));vest_shell(D,P);hip_drape(D,P);extend_sash(D)
+    D=T.Donor();B.build_outfit(D,CONFIG['out']);fair_torso_edges(D)
+    P=shoulder(D)
+    # The old teal arm saddle visibly fought the fused skin in engine poses.
+    # Keep its fairing, replace the sleeve with two narrow leather harnesses.
+    for name in ('shoulder_saddle','shoulder_bronze_rim','shoulder_strap'):
+        for ext in ('npz','json'):
+            path=os.path.join(CONFIG['out'],name+'.'+ext)
+            if os.path.exists(path):os.remove(path)
+    P=right_shoulder_strap(D,P,'R');P=right_shoulder_strap(D,P,'L')
+    vest_shell(D,P);hip_drape(D,P);extend_sash(D)
     from brann_texture import read_png
     for kind in ('albedo','orm','normal'):
         path=os.path.join(CONFIG['out'],'tiles','outfit_'+kind+'.png')
         arr=read_png(path)[...,:3]*255;h,w=arr.shape[:2];y,x=np.mgrid[0:h,0:w];v=(y+.5)/h;u=(x+.5)/w
         if kind=='albedo':
-            # Warm brown base/ochre wraps gain value separation from brown arena floors.
-            base=v<.895;arr[base]=arr[base]*.28+[123,92,59]
+            # Value ladder: plum leggings > dark leather boots; broad pale
+            # cross-wraps / bronze cuffs and a near-black flat sole.
+            base=v<.895
+            theta=np.where(u<.5,(u-.18)/.29,(u-.68)/.29)
+            z=np.clip((v-.035)/.86,0,1)*.565
+            grain=2*np.sin(theta*23)+1.5*np.sin(z*105)
+            arr[base]=np.array([58,31,23])+grain[base,None]
+            phase1=(z/.145+theta*.95)%1
+            phase2=(z/.145-theta*.95+.15)%1
+            wraps=base&(z>.105)&(z<.445)&((phase1<.18)|(phase2<.18))
+            arr[wraps]=[169,139,96]
+            arr[base&(z>.445)&(z<.475)]=[155,105,45]
+            arr[base&(z>.475)]=[94,57,36]
+            arr[base&(z<.035)]=[29,20,19]
+            toe=base&(z>.055)&(z<.092)
+            arr[toe]=[138,105,65]
             arr[(v>.898)&(v<.921)]=[164,20,43]
             arr[(v>.921)&(v<.936)]=[31,92,80]
             arr[(v>.898)&(v<.921)&(u>.50)]=[100,54,27]
         elif kind=='orm':
+            base=v<.895
+            arr[base]=[255,210,0]
+            z=np.clip((v-.035)/.86,0,1)*.565
+            arr[base&(z>.445)&(z<.475)]=[255,158,115]
             arr[(v>.898)&(v<.921)]=[255,182,0]
             arr[(v>.921)&(v<.936)]=[255,155,15]
         B.write_png(path,arr[::-1])
     E=T.load_edits(CONFIG['out']);audit=T.audit_edits(D,E,'body')
-    T.save_json(os.path.join(T.TEAM,'r26','costume_audit.json'),audit)
+    T.save_json(os.path.join(T.TEAM,'r27','costume_audit.json'),audit)
     assert audit['ok'],audit
-    print('[seraphine-r26] costume part ready for preview '+json.dumps(audit),flush=True)
-    # Hair changes share this short slot; the unchanged plait is rebuilt
-    # deterministically. This is a FAST preview, never the round's release.
-    sys.argv=[__file__,'--','--fast']
-    G.main()
+    print('[seraphine-r27] costume part ready for preview '+json.dumps(audit),flush=True)
+    # Head/hair are owned by the parallel head fixer and never rebuilt here.
     import build_hero_seraphine_team as assembler
     sys.argv=[__file__,'--','--integrate','--fast','--out',preview_out]
     assembler.main()

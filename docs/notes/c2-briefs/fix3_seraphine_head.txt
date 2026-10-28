@@ -1,0 +1,33 @@
+SERAPHINE FIX ROUND 3 (r27): HEAD FIXER = NECK/JAW SKIN SEAM + NOSE SHADOW + HAIR CROWN (GPT-6.1 Sol, xhigh; Blender). Item:
+hero-seraphine, iter 22. Project root /home/knotz2/code/KnotzCopperAx. TIME CAP ~75 min. Read docs/notes/c2-briefs/team_seraphine_common.txt
+(rules; dev server :5191), the skill .claude/skills/kca-model-builder/, docs/notes/hero-seraphine.md ("## Team round (r24)", "## Fix round
+(r25)", "## Fix round 2 (r26)" face + crown notes), and the r21 board verdicts progress/qa/board-c2/hero-seraphine-r21/seat-*.json (+ the
+seat-opus/ and seat-sol/ crops; views/profile_face_2x.png, views/close_0.png, views/head_views_panel.png, crops4x/crops_4x_grid.png).
+References: docs/refs/c2/heroes/seraphine_r24_face_closeup.png, seraphine_r24_hair_turnaround.png.
+STATE: shipped hero_seraphine.glb = r26 (SHA b87b7447…, committed 85672d1), 70,238 tris, built by blender/build_hero_seraphine_team.py
+with parts/face (seraphine_face.py), parts/hair (seraphine_groom.py), parts/body + seraphine_costume_fix.py, seraphine_texture.py.
+Board r21 = 6.33 (muse 6.33 / opus 6.0 / sol 6.75); the bar is 6.5-7. The r26 profile (nose, chin ahead of lips) was CREDITED by all
+three seats: keep that 3D form exactly.
+GAPS YOU OWN:
+ (1) JAW→NECK SKIN SEAM (Sol's largest gap; Opus, Spark): "a near-black horizontal patch beneath the ear and a jagged pale/tan boundary
+     down the side of the neck (profile_face_2x); a stepped pale rim under the jaw at yaw 0/35; blocky lighter skin patches on the neck".
+     Diagnose first (separate face vs torso UV charts with a different bake/tone, split normals at the pinned head/neck seam, AO bake
+     darkening, a texel-density jump). Fix so the jaw flows into ONE continuous neck: matched skin tone across the face/body chart
+     boundary (blend band), smooth/welded normals across the seam (custom normals transfer if needed), a soft anatomical shadow under the
+     jaw instead of a black patch. Verify at close yaw 0/35/90/180.
+ (2) DARK BLOTCH UNDER THE NOSE (Opus, Sol, Spark): "a large dark oval beneath the nose reads as a hole or bruise". Make it a small
+     defined nostril pair with a soft, light under-nose shadow; keep the nose projection.
+ (3) HAIR CROWN still a cap (Spark's largest gap; Opus, Sol): "broad smooth slabs split by dark inter-slab grooves, a hard shelf/wedge
+     above the ear, a straight bowl-cut front hairline, a jagged sawtooth hairline over the ear". Fix: lighten/close the dark slits
+     (fill the gaps with an under-layer of hair colour, not black), break the silhouette edge with overlapping tapered clump tips, a soft
+     feathered front hairline (a few wisps / a hairline gradient in the skin texture), and a clean swept line over the ear (no sawtooth).
+     Owner rule: hair needs to look DECENT, not perfect. Keep the circlet and the braid.
+ (4) If cheap: lips with a little volume (lit lower-lip top, shadow below) instead of a thin flat stripe.
+COORDINATE: the costume fixer (release owner, docs/notes/c2-briefs/fix3_seraphine_costume.txt) owns seraphine_texture.py, parts/body and
+the release. You own parts/face + parts/hair (seraphine_face.py, seraphine_groom.py) and the face/neck/hair regions of the texture: put
+your texture work in functions in your files (or a small blender/seraphine_head_fix3.py) that the release calls, and write the exact
+call in your notes. Post "head parts ready" in docs/notes/hero-seraphine.md under "## Fix round 3 (r27)" → "### Head (Sol)"; after the
+release, verify the head in it (close 0/35/90/180 + select 5x) and post "head verified" or the defect. Use at most ONE Blender slot.
+KEEP skinCheck 0, validate PASS, qa_model no FAIL, tris ≤ 75k. EVIDENCE progress/shots/hero-seraphine/r27-fix/head/ (r26 vs r27 at yaw
+0/35/90/180 + 3x crops of the neck seam, under-nose and crown). Do not commit. Kill every process you start. End with ONE fenced json block:
+{"role":"head-fix","fixes":{"neck_seam":"..","nose_shadow":"..","crown":"..","lips":".."},"tris":{"head":n,"hair":n},"evidence":"..","open_issues":[..]}

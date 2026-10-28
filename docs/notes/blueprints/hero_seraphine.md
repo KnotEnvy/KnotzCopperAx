@@ -189,3 +189,17 @@ Target: swept auburn clumps flowing into the braid with a covered nape, clean ve
 - Leggings: smooth warm tan leather without inherited grid, darker contrasting wraps; body rim .8 starting target; stage camera leg/floor luminance ratio >=1.6.
 - Sash: preserve buried roots and hips/kilt weights, extend r25 ends by ~212mm with saturated crimson; prove all-clip skin0 and blade/drape clearance.
 - One packed release after face frozen, validate/QA, all meshes/all clips, stage/select/Duel and frozen GLB-only Low1080/High1440 perf A/B; atomic promotion only on clear improvement.
+
+## Fix round 3 (r27) — head continuity (Sol)
+Keep r26 head positions/profile, circlet and braid exactly. Face/neck use one spatial skin field across charts; welded geometric normals regularised across the shared neck ring; soften the nose underside normals without changing projection. Crown: close dark gaps with a fitted warm under-layer, swept tapered edges and finer hairline fringe. Existing head 7,701 tris, groom <=34k, total <=75k. Verify packed preview QA/no FAIL, skin0 and exact release close0/35/90/180 + select5x.
+
+## Fix round 3 (r27) — costume (Sol)
+Target stage read: plum scale-leather leggings clearly away from warm skin; pale cross-wraps over dark-brown flat knee boots, bronze cuffs/dark soles; a clean bronze-bound teal vest and folded crimson sash. r27 brief supersedes the earlier tan/brown value target. Retarget, sole silhouette, rig and weapons unchanged.
+
+| part | attach / method | budget | check |
+|---|---|---|---|
+| leggings / boots | donor topology and weights; plum leggings, leather boots with broad pale crossing straps, bronze cuff and dark sole via deterministic texture | 0 new | stage hue difference >=40deg OR luminance ratio>=1.6; leg/floor >=1.6, Duel value bands |
+| vest | fitted vest with rolled bronze neckline; replace poking teal arm saddle with narrow brown shoulder harnesses; transfer from edited surface; donor-frame texture masks remove arm scraps | <=300 new | smooth bevel, no pale flecks/teal arm scraps; full0/90/180 and stage |
+| sash | same hips/kilt weights and attached roots, shallow irregular folds with angled hem/tail | existing +<=300 | no flat rectangular tail; all clips skin0 and required drape gate |
+
+Body-owned total <=30k; hero<=75k; one packed release after head parts ready, QA noFAIL/bodyUV<2%, validatePASS, all clips/all meshes skin0, blade/drape/knees gates, Low1080/High1440 frozen model A/B, exact release head verification.

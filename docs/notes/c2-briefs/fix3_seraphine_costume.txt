@@ -1,0 +1,34 @@
+SERAPHINE FIX ROUND 3 (r27): COSTUME FIXER + RELEASE OWNER (GPT-6.1 Sol, xhigh; Blender). Item: hero-seraphine, iter 22. Project root
+/home/knotz2/code/KnotzCopperAx. TIME CAP ~80 min. Read docs/notes/c2-briefs/team_seraphine_common.txt (rules; dev server :5192), the
+skill .claude/skills/kca-model-builder/, docs/notes/hero-seraphine.md ("## Team round (r24)", "## Fix round (r25)", "## Fix round 2 (r26)"
+release notes), and the r21 board verdicts progress/qa/board-c2/hero-seraphine-r21/seat-*.json (+ seat-opus/ crops: stage1_fresh/,
+stage1_fresh_seraphine_3x.png, full0_body_2x.png, full180_body_2x.png). References: docs/refs/c2/heroes/seraphine_r24_fullbody_turnaround.png.
+STATE: shipped hero_seraphine.glb = r26 (SHA b87b7447…, committed 85672d1), 70,238 tris. Board r21 = 6.33 (muse 6.33 / opus 6.0 /
+sol 6.75); bar 6.5-7. r26 credited: the lithe body, the run/select liveliness, leg/floor contrast 2.27.
+GAPS YOU OWN:
+ (1) LOWER BODY READS AS BARE LEGS (Opus's largest gap; Sol): "trousers, knee wraps and boots are one continuous skin-coloured tan:
+     thigh RGB 199/139/102 vs forearm skin 240/167/132 = same hue at 0.83x brightness; from the waist down she looks bare-legged in stocking
+     feet; on the select screen a teal T-shirt and khakis". Fix: leggings in a COSTUME colour clearly away from skin AND floor (e.g. deep
+     oxblood/burgundy or dark-teal scale-leather; hue ≥ 40° from the skin or ≥ 1.6x luminance difference), lighter cross-wrap bands at
+     shin and knee, dark-brown knee BOOTS with a bronze cuff and a dark sole as a third value band. Keep the leg/floor separation (rim
+     0.82 helps): measure on a stage-1 still (legging vs forearm skin hue/luminance, legging vs floor contrast ≥ 1.6, boots a separate
+     value band) and on the Duel floor.
+ (2) RAGGED VEST / COLLAR EDGE (Spark, Sol): "a ragged torn overlap edge with white flecks at the collarbone; jagged skin-to-vest
+     junction; isolated teal patches on the upper arm". Clean bevelled edges where the vest meets the skin, no white flecks, no stray
+     teal patches on the arms.
+ (3) PLAIN PRINTED TOP + FLAT SASH (Opus, Spark): "the scale pattern is a flat print, the vest overlay invisible at the game camera; the
+     crimson sash a flat red rectangle with a straight-cut tail and no folds; at the game camera only a red speck at the hip". Give the
+     top readable value breakup at game distance (a darker edge trim / bronze-trimmed borders, stronger scale relief), and the sash
+     folds/thickness, a shaped (angled or fringed) tail end and a bolder read from the stage camera. Cheap texture/material and small
+     geometry only; no new big parts.
+YOU OWN THE RELEASE: the head fixer (fix3_seraphine_head.txt; parts/face, parts/hair, face/neck/hair texture regions) posts "head parts
+ready" in docs/notes/hero-seraphine.md "## Fix round 3 (r27)". Then run ONE --integrate --release with their calls + your texture pack;
+validate + qa_model + all-mesh skinCheck (all clips) + the anim checks (`H=http://127.0.0.1:5192 P2=<release glb>
+progress/tmp/seraphine_team/anim/r26/cap2.sh <tag> gate_p2 skin_p2 drape_p2 knees`) + stage/select/Duel captures + perf A/B at both tiers;
+ask the head fixer to verify the head; promote via the atomic copy (backup + SHA) only if clearly better than r26. An anim fixer edits
+src/anim/clips/hero_seraphine.js at the same time (don't touch it; re-run its gate on the release). Use at most ONE Blender slot (a Gorrim
+fixer may hold another).
+EVIDENCE progress/shots/hero-seraphine/r27-fix/ (r26 vs r27 at the stage camera, select 2x, Duel, full 0/90/180; the leg measurements).
+Notes under "## Fix round 3 (r27)" → "### Costume + release (Sol)". Do not commit. Kill every process you start. End with ONE fenced json block:
+{"role":"costume+release","promoted":true|false,"sha256":"..","tris":n,"fixes":{"legs":"..","vest_edge":"..","top_sash":".."},
+ "legs_vs_skin":{"hue_deg":n,"lum_ratio":n},"leg_floor_contrast":n,"validate":"..","qa":"..","skincheck_max":n,"perf":{"low":..,"high":..},"evidence":"..","open_issues":[..]}

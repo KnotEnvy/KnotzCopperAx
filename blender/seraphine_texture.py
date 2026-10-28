@@ -1,4 +1,4 @@
-"""Seraphine atlas compositor, including r26 smooth tan leggings, controlled rim and vest edge cleanup.
+"""Seraphine atlas compositor: r27 costume palette, fitted borders and head hooks.
 
 Inputs and authored role tiles are read-only.
 
@@ -13,15 +13,32 @@ import seraphine_team as T
 from brann_texture import (uv_groups, layout_rects, read_png, blank_maps,
                            join_buffers, density)
 
-CONFIG = {'res': 2048, 'surface_width': 1360, 'gutter': 12,
+CONFIG = {'res': 2048, 'surface_width': 1360, 'gutter': 10,
           'body_density': 750., 'body_rim': .82, 'groom_rim': .025,
           'cutoff': .4, 'specular': .06, 'dilation': 12,
-          'out': os.path.join(T.TEAM, 'texture')}
+          'out': os.environ.get('KCA_SERAPHINE_TEXTURE_OUT',
+                               os.path.join(T.TEAM,'texture','job_'+str(os.getpid())))}
 
 
 _LEG_IDS = None
 _TORSO_IDS = None
 _KILT_IDS = None
+_RETARGET = None
+
+
+def material_points(b):
+    """Evaluate costume masks in the same donor frame as fitted geometry.
+
+    The previous compositor tested already-retargeted points against donor-frame
+    cutoffs; this painted isolated teal pieces on the upper arms and collar.
+    Invert the exact per-vertex blended affine map, without changing any buffer.
+    """
+    if _RETARGET is None:return b['P']
+    matrices,offsets,dz=_RETARGET
+    W=b['W']/np.maximum(b['W'].sum(1,keepdims=True),1e-12)
+    A=np.einsum('nb,bij->nij',W,matrices)
+    q=b['P']-W@offsets-np.array([0,0,dz])
+    return np.linalg.solve(A,q[...,None])[...,0]
 
 def rectangles(boxes,pad=12):
     free=[(0,0,1360,2048),(1392,16,640,352)];placed={}
@@ -184,44 +201,50 @@ def scale_field(P):
     # A rolled lip and gently convex leather face, with a shallow dark gap.
     lip=np.exp(-((phase-.13)/.085)**2)
     gap=np.exp(-(np.minimum(phase,1-phase)/.045)**2)
-    height=.0015*lip+.0005*np.sin(phase*np.pi)-.00035*gap
+    height=.0025*lip+.0008*np.sin(phase*np.pi)-.0005*gap
     return height,lip,gap,row,np.floor(u)
 
 
-def scale_colour(P, A, O, N, tangent=None, bitangent=None, leg_weight=None, torso_weight=None, kilt_weight=None):
-    """r25: material contrast and real tangent-space relief; preserve skin/straps."""
+def scale_colour(P, A, O, N, tangent=None, bitangent=None, leg_weight=None, torso_weight=None, kilt_weight=None, fitted_vest=False):
+    """r27: costume contrast and tangent-space scale relief; fitted rest masks."""
     rgb=A[:,:3]
     m=(A[:,3]>.25)&(P[:,2]>1.05)&(P[:,2]<1.52)
     edge=None
     if torso_weight is not None:
         az=np.arctan2(P[:,0],-(P[:,1]-.012))
         edge=1.490+.030*np.sin(az)**2
-        vest=(P[:,2]>1.085)&(P[:,2]<edge)&(np.abs(P[:,0])<.171)
+        vest=((P[:,2]>1.085)&(P[:,2]<edge)&(np.abs(P[:,0])<.143))|np.full(len(P),fitted_vest,dtype=bool)
         # Old teal/gold scraps outside the new fitted vest belong to exposed
         # skin. Classify in space/skin weights, independent of packed UV charts.
         skin=~vest&(P[:,2]>1.25)&(P[:,2]<1.60)&(np.abs(P[:,0])<.30)
         A[skin,:3]=[.755,.525,.365];O[skin,0]=1;O[skin,1]=.80;O[skin,2]=0
         N[skin,:3]=[.5,.5,1.]
         m=vest
-    # Warm leggings are a separate value group from dark brown arena floors.
-    legs=(P[:,2]>.535)&(P[:,2]<1.045)&(np.abs(P[:,0])<.24)
+    # Plum leather is visibly a costume colour, separate from orange skin.
+    legs=(P[:,2]>.565)&(P[:,2]<1.045)&(np.abs(P[:,0])<.24)
     is_red=(rgb[:,0]>rgb[:,1]*1.85)&(rgb[:,0]>rgb[:,2]*1.55)
     leather=legs&((kilt_weight<.05) if kilt_weight is not None else ~is_red)
-    # Smooth authored tan replaces the inherited crosshatched donor bake.
     tone=.94+.035*np.sin(P[leather,2]*19)+.018*np.sin(P[leather,0]*31)
-    A[leather,:3]=tone[:,None]*[.68,.49,.30]
+    A[leather,:3]=tone[:,None]*[.70,.52,.90]
     N[leather,:3]=[.5,.5,1.]
-    O[leather,0]=1;O[leather,1]=.72
-    crimson=(rgb[:,0]>rgb[:,1]*1.85)&(rgb[:,0]>rgb[:,2]*1.55)&(P[:,2]<1.12)
+    O[leather,0]=1;O[leather,1]=.78;O[leather,2]=0
+    # Match the .565m cut used by the authored lower-leg UV tile. Faces that
+    # cross that chart boundary must share the same boot colour on BOTH sides.
+    boot=(P[:,2]>.475)&(P[:,2]<=.565)&(np.abs(P[:,0])<.24)
+    if kilt_weight is not None:boot&=kilt_weight<.05
+    if leg_weight is not None:boot&=leg_weight>.2
+    A[boot,:3]=[94/255,57/255,36/255];O[boot,:3]=[1,.82,0];N[boot,:3]=[.5,.5,1]
+    crimson=(rgb[:,0]>rgb[:,1]*1.85)&(rgb[:,0]>rgb[:,2]*1.55)&(P[:,2]<1.12)&~leather
     if crimson.any():
         shade=np.clip(rgb[crimson,0]/.6,.60,1.15)
-        A[crimson,:3]=shade[:,None]*[.76,.055,.115]
+        folds=.87+.13*np.sin(P[crimson,1]*180+P[crimson,2]*19)
+        A[crimson,:3]=(shade*folds)[:,None]*[.76,.055,.115]
         O[crimson,0]=1;O[crimson,1]=.72
     if not m.any():return
     Q=P[m];height,lip,gap,row,colid=scale_field(Q)
-    col=np.tile([.095,.325,.265],(len(Q),1))
-    col+=lip[:,None]*[.13,.19,.13]
-    col*=1-.70*gap[:,None]
+    col=np.tile([.065,.265,.225],(len(Q),1))
+    col+=lip[:,None]*[.16,.26,.20]
+    col*=1-.78*gap[:,None]
     col*=(1+.09*np.sin(row*17+colid*13))[:,None]
     A[m,:3]=col;O[m,0]=1-.17*gap;O[m,1]=.67-.12*lip;O[m,2]=.07
     if tangent is not None and bitangent is not None:
@@ -232,7 +255,7 @@ def scale_colour(P, A, O, N, tangent=None, bitangent=None, leg_weight=None, tors
         v/=np.maximum(np.linalg.norm(v,axis=1,keepdims=True),1e-8)
         N[m,:3]=v*.5+.5
     if edge is not None:
-        collar=m&(P[:,2]>edge-.008)
+        collar=m&((P[:,2]>edge-.014)|(P[:,2]<1.103))
         A[collar,:3]=[.25,.125,.062];O[collar,:3]=[1,.75,0];N[collar,:3]=[.5,.5,1.]
         stitch=collar&(P[:,2]>edge-.0018)
         A[stitch,:3]=[.59,.385,.16];O[stitch,:3]=[1,.60,.35]
@@ -241,6 +264,8 @@ def scale_colour(P, A, O, N, tangent=None, bitangent=None, leg_weight=None, tors
 def transfer(b, new, source, target, scales=True):
     """Bilinear old→new triangle transfer, then nearest covered-texel gutters."""
     h,w=target['albedo'].shape[:2];extent=np.array([w,h])
+    MP=material_points(b) if scales else b['P']
+    if scales:import seraphine_head_fix3 as headfix
     legw=b['W'][:,_LEG_IDS].sum(1) if _LEG_IDS is not None else None
     torsow=b['W'][:,_TORSO_IDS].sum(1) if _TORSO_IDS is not None else None
     kiltw=b['W'][:,_KILT_IDS].sum(1) if _KILT_IDS is not None else None
@@ -268,13 +293,20 @@ def transfer(b, new, source, target, scales=True):
             # Every subpixel micro-chart gets a source-colour seed for mips.
             xy=np.clip(np.floor(pt.mean(0)).astype(int),0,extent-1)
             samples={k:sample(A,old.mean(0)[None]) for k,A in source.items()}
-            if scales:scale_colour(b['P'][b['F'][i]].mean(0)[None],samples['albedo'],samples['orm'],samples['normal'],tangent,bitangent,np.array([legw[b['F'][i]].mean()]) if legw is not None else None,np.array([torsow[b['F'][i]].mean()]) if torsow is not None else None,np.array([kiltw[b['F'][i]].mean()]) if kiltw is not None else None)
+            if scales:
+                # Fitted shell opts into costume paint via its constant source UV marker.
+                fitted=bool(np.max(np.abs(old-[.3,.3]))<1e-7)
+                scale_colour(MP[b['F'][i]].mean(0)[None],samples['albedo'],samples['orm'],samples['normal'],tangent,bitangent,np.array([legw[b['F'][i]].mean()]) if legw is not None else None,np.array([torsow[b['F'][i]].mean()]) if torsow is not None else None,np.array([kiltw[b['F'][i]].mean()]) if kiltw is not None else None,fitted_vest=fitted)
+                headfix.apply_skin(b['P'][b['F'][i]].mean(0)[None],samples['albedo'],samples['orm'],samples['normal'],frame='retarget')
             for k,A in samples.items():target[k][xy[1],xy[0]]=A[0]
             cov[xy[1],xy[0]]=True
             continue
         W=np.stack([1-w1[mask]-w2[mask],w1[mask],w2[mask]],1)
         samples={k:sample(A,W@old) for k,A in source.items()}
-        if scales:scale_colour(W@b['P'][b['F'][i]],samples['albedo'],samples['orm'],samples['normal'],tangent,bitangent,W@legw[b['F'][i]] if legw is not None else None,W@torsow[b['F'][i]] if torsow is not None else None,W@kiltw[b['F'][i]] if kiltw is not None else None)
+        if scales:
+            fitted=bool(np.max(np.abs(old-[.3,.3]))<1e-7)
+            scale_colour(W@MP[b['F'][i]],samples['albedo'],samples['orm'],samples['normal'],tangent,bitangent,W@legw[b['F'][i]] if legw is not None else None,W@torsow[b['F'][i]] if torsow is not None else None,W@kiltw[b['F'][i]] if kiltw is not None else None,fitted_vest=fitted)
+            headfix.apply_skin(W@b['P'][b['F'][i]],samples['albedo'],samples['orm'],samples['normal'],frame='retarget')
         # Repaired tangent frames differ: neutral inherited normal detail rather
         # than rotating donor grooves into false shadows. Scales author new detail.
         for k,A in samples.items():target[k][lo[1]:hi[1]+1,lo[0]:hi[0]+1][mask]=A
@@ -327,7 +359,14 @@ np.savez(sys.argv[2],**a)
 
 def pack_sheets(D, groups, objs, arm, fast=False, release=False):
     import bpy
-    global _LEG_IDS, _TORSO_IDS, _KILT_IDS
+    global _LEG_IDS, _TORSO_IDS, _KILT_IDS, _RETARGET
+    import seraphine_head_fix3 as headfix
+    headfix.smooth_head_normals(groups,D)
+    spec=T.load_retarget(os.path.join(T.PARTS_DIR,'body','retarget.json'))
+    maps=T.retarget_maps(D,spec)
+    _RETARGET=(np.array([maps[n]['A'] for n in D.bones]),
+               np.array([maps[n]['new']-maps[n]['A']@maps[n]['old'] for n in D.bones]),
+               T.ground_offset(D,maps) if spec.get('ground',True) else 0.)
     _LEG_IDS=[i for i,n in enumerate(D.bones) if n.startswith(("thigh_","shin_"))]
     _TORSO_IDS=[i for i,n in enumerate(D.bones) if n in ("spine","chest")]
     _KILT_IDS=[i for i,n in enumerate(D.bones) if n.startswith("kilt_")]
@@ -383,7 +422,7 @@ def pack_sheets(D, groups, objs, arm, fast=False, release=False):
     skin=(rgb[...,0]>.52)&(rgb[...,1]>rgb[...,2]*1.13)&(rgb[...,0]>rgb[...,1]*1.12)
     report['albedo_value_groups']={'teal_Lstar_median':float(np.median(L[teal])) if teal.any() else None,
         'skin_Lstar_median':float(np.median(L[skin])) if skin.any() else None,
-        'intent':'brown wraps/straps, crimson sash, auburn groom, teal vest, warm skin, bronze metal'}
+        'intent':'plum leggings, dark leather boots, pale cross-wraps, crimson sash, auburn groom, teal vest, warm skin, bronze metal'}
     if groom is None:raise RuntimeError('no groom sheet supplied')
     groom=nearest_fill(groom,groom['albedo'][...,3]>.01,out,alpha=True)
     report['face_density_x_body']=density(face)/max(density(surface),1e-9)

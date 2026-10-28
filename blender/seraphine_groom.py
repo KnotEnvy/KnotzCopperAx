@@ -1,4 +1,4 @@
-"""r26 groom: fine swept tapered clumps, directional strands and covered nape.
+"""r27 groom: soft swept hairline and warm closed crown seams; braid retained.
 
 Run through tools/blender-run.mjs -- -b --factory-startup -P blender/seraphine_groom.py -- --preview
 Then build_hero_seraphine_team.py --preview-role hair. Never writes public/ or alters the donor.
@@ -24,8 +24,8 @@ CONFIG = {
     "shell_clearance": .0032,
     "shell_crown": .008,
     "shell_azimuths": 80,
-    "lock_spine": .0062,
-    "lock_sections": 18,
+    "lock_spine": .0045,
+    "lock_sections": 19,
     "lock_sides": 8,
     "braid_sections": 88,
     "braid_sides": 20,
@@ -62,7 +62,10 @@ def smooth_interp(t, knots, values):
 
 
 def hairline(az):
-    return np.interp(np.abs(az),[0,20,40,60,85,105,140,180],[26,23,7,-10,-18,-30,-48,-57])
+    # Smooth the swept temple contour; no angular steps above the ear.
+    a=np.abs(np.asarray(az))
+    base=smooth_interp(a,[0,20,40,60,85,105,140,180],[26,23,7,-10,-18,-30,-48,-57])
+    return base+.65*np.sin(np.asarray(az)*.13)*np.exp(-(a/58)**4)
 
 
 class Cranium:
@@ -168,7 +171,7 @@ def build_under_volume(C,D):
     el=boundary[None,:]+(90-boundary[None,:])*v[:,None]
     ds=direction(az[None,:],el)
     lower=np.clip((el-30)/30,0,1)
-    P=C.surface(ds,-.0022*lower)
+    P=C.surface(ds,-.0005*lower)
     # The lower edge grows from skin. It is concealed by the feather fringe.
     P[0]=C.surface(ds[0],-CONFIG["shell_clearance"]+.0015)
     # The smoothed radial skull can undershoot near the temple/nape. Fit the
@@ -257,10 +260,10 @@ def build_locks(C,D):
         elevation=np.degrees(np.arcsin(radial[...,2]))
         # Preserve the lifted crest, soften only the lower shelf above the ear.
         shelf=np.clip((18-elevation)/30,0,1)
-        h-=np.maximum(h,0)*.42*shelf
+        h-=np.maximum(h,0)*.72*shelf
         edge=np.clip((elevation-hairline(azimuth)+1)/6,0,1)
         edge=edge*edge*(3-2*edge)
-        h-=.008*(1-edge)
+        h-=.011*(1-edge)
         P=raw+radial*h[...,None]
         F=grid_faces(len(t),len(angles),True)
         # Close roots and tips with buried fans, preserving the outward winding.
@@ -276,6 +279,34 @@ def build_locks(C,D):
         U=np.vstack((U.reshape(-1,2),lane_uv(np.array([0,1]),.5,k%4)))
         pp.append(Pf);ff.append(F+count);uu.append(U);count+=len(Pf)
     return save("locks",np.vstack(pp),np.vstack(ff),np.vstack(uu),D,["locks"],0,"52 tapered thin swept clumps, varied lengths and diagonal nape gathers; buried roots, no padded plates")
+
+
+def close_crown_seams(C,D):
+    """Bring warm support just under the swept envelope, closing black slits."""
+    from mathutils.bvhtree import BVHTree
+    locks=T.load_part(CONFIG['out'],'locks')
+    tree=BVHTree.FromPolygons(locks['P'].tolist(),locks['F'].tolist(),all_triangles=True)
+    part=T.load_part(CONFIG['out'],'under_volume');P=part['P'].copy()
+    for i,p in enumerate(P):
+        d=norm(p-C.c);a=float(np.degrees(np.arctan2(d[0],-d[1])))
+        e=float(np.degrees(np.arcsin(d[2])))
+        fade=np.clip((e-float(hairline(a))-3)/7,0,1)
+        if fade<=0:continue
+        targets=[];centre_hit=None
+        for da,de in [(0,0),(-2,0),(2,0),(0,-2),(0,2)]:
+            ray=direction(a+da,np.clip(e+de,-89,90))
+            hit=tree.ray_cast(tuple(C.c+ray*.25),tuple(-ray),.25)
+            if hit[0] is not None:
+                radius=float(np.linalg.norm(np.array(hit[0])-C.c));targets.append(radius)
+                if da==0 and de==0:centre_hit=radius
+        if targets:
+            current=float(np.linalg.norm(p-C.c))
+            envelope=max(targets)-.0012
+            if centre_hit is not None:envelope=min(envelope,centre_hit-.0012)
+            radius=max(current,min(current+.0035,envelope))
+            P[i]=C.c+d*(current+(radius-current)*fade)
+    T.save_part(CONFIG['out'],'under_volume',P=P,F=part['F'],UV=part['UV'],N=normals(P,part['F'])[part['F']],
+                W=part['W'],bones=part['bones'],tile='groom',meta=part['meta'])
 
 
 def braid_centre(z):
@@ -379,17 +410,29 @@ def build_metal(C,D):
 
 def build_fringe(C,D):
     pp=[];ff=[];uu=[]
-    angles=np.linspace(-180,180,97)[:-1]
+    angles=np.linspace(-180,180,73)[:-1]
     for k,a in enumerate(angles):
         e=float(hairline(a));t=np.linspace(0,1,5)
         # Irregular tapered hairline follows the ear and extends into the nape.
-        ds=direction(a+5*(1-t),e+5-(7+.9*np.sin(k*2.1))*t)
+        length=7+.5*np.sin(k*1.73) if abs(a)<65 else 5.5
+        ds=direction(a+7*(1-t),e+6-length*t)
         centre=C.surface(ds,-.0006)
         side=norm(np.cross(np.gradient(centre,axis=0),ds))
-        p=centre[:,None,:]+side[:,None,:]*np.array([-.0028,.0028])[None,:,None]*(1-.92*t)[:,None,None]
+        p=centre[:,None,:]+side[:,None,:]*np.array([-.0023,.0023])[None,:,None]*(1-.98*t)[:,None,None]
         f=grid_faces(5,2);p=p.reshape(-1,3);f=orient(p,f,norm(p[f].mean(1)-C.c))
         u=np.stack((np.broadcast_to(np.array([.77,.85])[None,:],(5,2)),np.broadcast_to((.25+.5*t)[:,None],(5,2))),axis=-1)
         pp.append(p);ff.append(f+k*10);uu.append(u.reshape(-1,2))
+    # A few curved fine tips break the crown outline; they grow through the
+    # fitted under-layer and taper to a point, rather than making broad strips.
+    count=sum(len(p) for p in pp)
+    for a,e in [(-100,77),(-55,83),(-20,86),(35,82),(70,76),(115,66)]:
+        t=np.linspace(0,1,5);ds=direction(a+17*t,e-9*t)
+        centre=C.surface(ds,-.002+.009*np.sin(t*np.pi/2)**.8)
+        side=norm(np.cross(np.gradient(centre,axis=0),ds))
+        p=centre[:,None,:]+side[:,None,:]*np.array([-.0012,.0012])[None,:,None]*(1-.99*t)[:,None,None]
+        f=grid_faces(5,2);p=p.reshape(-1,3);f=orient(p,f,norm(p[f].mean(1)-C.c))
+        u=np.stack((np.broadcast_to(np.array([.77,.85])[None,:],(5,2)),np.broadcast_to((.25+.5*t)[:,None],(5,2))),axis=-1)
+        pp.append(p);ff.append(f+count);uu.append(u.reshape(-1,2));count+=len(p)
     return save("fringe",np.vstack(pp),np.vstack(ff),np.vstack(uu),D,["wisps"],0)
 
 
@@ -405,11 +448,11 @@ def make_tiles():
     col=np.array(CONFIG["hair_rgb"])[None,None,:]*broad[...,None]*roots[...,None]*strand[...,None]*clump[...,None]
     support=(x>.50)&(x<.625)
     lower_gain=1+.18*np.clip((y-.45)/.55,0,1)
-    col[support]*=lower_gain[support,None]
+    col[support]*=lower_gain[support,None]*1.18
     alb=np.concatenate((np.clip(col,0,255),np.full((res,res,1),255)),axis=-1)
     orm=np.zeros((res,res,3));orm[...,0]=255;orm[...,1]=255*(CONFIG["roughness"]+.07*np.sin(x*8*np.pi+y*5))
     normal=np.zeros((res,res,3));normal[:]=(128,128,255)
-    normal[...,0]+=9*np.cos(lane*2*np.pi*17+.4*np.sin(y*8+lane*7))
+    normal[...,0]+=4*np.cos(lane*2*np.pi*17+.4*np.sin(y*8+lane*7))
     normal[...,1]+=1.5*np.cos(y*8+lane*7)
     # Fringe alpha occupies lane 6/7 above the gold patch; roots remain opaque.
     fringe=(x>.75)&(y>.18)
@@ -430,11 +473,18 @@ def main():
     argv=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else sys.argv[1:]
     ap=argparse.ArgumentParser();ap.add_argument("--preview",action="store_true");ap.add_argument("--fast",action="store_true")
     ap.add_argument("--release",action="store_true");ap.add_argument("--out",default=CONFIG["out"])
+    ap.add_argument("--head-only",action="store_true",help="retain r26 braid, tuft, circlet and cuffs byte-for-byte")
     args=ap.parse_args(argv);CONFIG["out"]=os.path.abspath(args.out)
     start=time.time();D=T.Donor();C=Cranium(D)
     print('[seraphine-groom] donor cranium sampled',flush=True)
-    make_tiles();results=[build_under_volume(C,D),build_locks(C,D),build_braid(C,D),build_tip(C,D)]
-    results.extend(build_metal(C,D));results.append(build_fringe(C,D))
+    make_tiles();results=[build_under_volume(C,D),build_locks(C,D)]
+    close_crown_seams(C,D)
+    if not args.head_only:
+        results.extend([build_braid(C,D),build_tip(C,D)])
+        results.extend(build_metal(C,D))
+    results.append(build_fringe(C,D))
+    if args.head_only:
+        results=[T.load_part(CONFIG['out'],n)['meta'] for n in T.list_parts(CONFIG['out'])]
     locks=T.load_part(CONFIG["out"],"locks")["P"]
     n=CONFIG["lock_sections"]+1;m=CONFIG["lock_sides"]
     spines=np.concatenate([locks[k*(n*m+2):k*(n*m+2)+n*m].reshape(n,m,3)[:,m//4] for k in range(len(lock_guides()))])

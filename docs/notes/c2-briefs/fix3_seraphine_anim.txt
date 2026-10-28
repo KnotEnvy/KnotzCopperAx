@@ -1,0 +1,18 @@
+SERAPHINE FIX ROUND 3 (r27): ANIM FIXER (Claude Opus 5.5, xhigh). Item: hero-seraphine, iter 22. Project root
+/home/knotz2/code/KnotzCopperAx. TIME CAP ~50 min. Read docs/notes/c2-briefs/team_seraphine_common.txt (rules; dev server :5190 shared
+for captures), docs/notes/hero-seraphine.md ("### Anim (Opus)" notes of r25 and r26: the knee probe select_knees.mjs, cap2.sh, the
+stop-whip diagnosis), and the r21 board verdicts progress/qa/board-c2/hero-seraphine-r21/seat-*.json (+ seat-opus/duel_crops_2x.png).
+STATE: shipped GLB r26 (b87b7447…); src/anim/clips/hero_seraphine.js as committed in 85672d1. Board r21 = 6.33.
+GAPS YOU OWN (src/anim/clips/hero_seraphine.js only; profile untouched unless essential):
+ (1) "The Duel guard crouch still pulls the knees inward (duel d_0000/d_0261)" (Opus): the idle/guard stance knee-in. Apply the same
+     knee-over-toe logic you used for select_stand in r26 to the idle/guard (knee over a turned-out foot, measured with the knee probe).
+ (2) "The showcase idle sets her hands on her hips while holding drawn sabres" (Opus): give the idle a sabre-ready carry (blades low and
+     forward/out, wrists relaxed) that blends safely into walk/run/attacks.
+ (3) Only if (1)-(2) pass the gates with time to spare: the walk's winged elbows (r26 open issue) using a blend-safe approach across
+     idle + walk + run together.
+GATES on the shipped GLB and then on the costume fixer's release GLB when it exists (they will re-run your cap2.sh): blade_gate_dual
+PASS (no blade through thighs/shins/torso/head), all-mesh skinCheck 0 on every clip, knees probe improved, braid/sash clearances kept,
+no new pops at idle↔walk↔run (Duel strip at ≥ 30 fps). Evidence progress/shots/hero-seraphine/r27-fix/anim/ (before/after Duel guard
+crops, showcase idle, knee json, gate/skin json). Notes under "## Fix round 3 (r27)" → "### Anim (Opus)". Do not commit. Kill every
+process you start. End with ONE fenced json block:
+{"role":"anim-fix","clips_changed":[".."],"gate":{"pass":true|false,..},"skincheck_max":n,"knees":{..},"evidence":"..","open_issues":[..]}

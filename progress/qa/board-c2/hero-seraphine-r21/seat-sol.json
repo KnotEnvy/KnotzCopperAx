@@ -1,0 +1,55 @@
+{
+  "seat": "sol",
+  "item": "hero-seraphine",
+  "round": 21,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6,
+    "lighting_render": 6.5,
+    "readability": 7.5,
+    "juice_feel": 7,
+    "fidelity_to_brief": 7.5,
+    "innovation": 6
+  },
+  "avg": 6.75,
+  "blind_tiles": {
+    "A": {
+      "score": 7,
+      "note": "blind/blind.png tile A: economical, coherent pixel silhouettes and clear costume accents; flat shading and repeated poses limit the modern polish."
+    },
+    "B": {
+      "score": 9,
+      "note": "blind/blind.png tile B: distinctive silhouettes, convincing anatomy, articulated materials and confident face/costume design across the lineup."
+    },
+    "C": {
+      "score": 6.5,
+      "note": "blind/blind.png tile C: the slim female silhouette and teal top read, but the face and costume hierarchy collapse into a small generic figure under the detailed environment."
+    }
+  },
+  "blind_result": "Scores recorded before opening blind/key.json. Ours is C (6.5), below Golden Axe's select screen A (7.0) and below the modern Smite 2 hero lineup B (9.0). Modern-reference parity fails.",
+  "largest_gap": "The jaw-to-neck surface transition visibly breaks the heroine's anatomy: views/profile_face_2x.png shows a near-black horizontal patch beneath the ear and a jagged pale/tan boundary down the side of the neck; views/head_views_panel.png yaw 0/35 shows a stepped pale rim under the jaw. Repair the skin surface, normals and texture transition so the jaw flows into one continuous neck with a clean anatomical shadow gradient, verified at yaw 0/35/90/180 under the existing lighting.",
+  "secondary_notes": [
+    "Hair remains a rigid cap: crops4x/crops_4x_grid.png crown yaw 90/180 shows broad flat panels and deep straight seams despite fine strand lines. Break these into overlapping swept clumps with tapered ends.",
+    "Facial projection improves in views/profile_face_2x.png, but views/close_0.png still has a large dark oval beneath the nose and thin, expressionless lips; select_both_ready_2x.png loses facial definition. Resolve nasal shading and facial appeal.",
+    "Costume finish remains weak: views/close_0.png shows ragged collar/shoulder boundaries and isolated teal patches on the upper arm; views/full_90.png and select_both_ready_2x.png merge trousers, wraps and boots into one tan material."
+  ],
+  "evidence": [
+    "progress/qa/board-c2/hero-seraphine-r21/blind/blind.png",
+    "progress/qa/board-c2/hero-seraphine-r21/blind/key.json",
+    "progress/qa/board-c2/hero-seraphine-r21/stage1_game/sheet_labelled.png — teal torso, crimson sash and lithe silhouette read promptly; lighter legs separate from the floor, but costume detail remains weak at game distance.",
+    "progress/qa/board-c2/hero-seraphine-r21/stage_still/stage1.png — body remains distinguishable in the brawl; this frame is hitstun rather than a clean neutral pose.",
+    "progress/qa/board-c2/hero-seraphine-r21/duel/sheet_labelled.png",
+    "progress/qa/board-c2/hero-seraphine-r21/seat-sol/duel_motion_detail.png — frame excerpts from duel/clip.mp4 at 3.3–8.9 s show readable walking and attack poses.",
+    "progress/qa/board-c2/hero-seraphine-r21/showcase_loops_sheet.png — visible run arm swing, leg extension and trailing sash earn motion credit; the walk retains spread elbows and an upright torso.",
+    "progress/qa/board-c2/hero-seraphine-r21/views/select_both_ready_2x.png — raised guard and slim proportions read; facial detail is too small to judge fine texture.",
+    "progress/qa/board-c2/hero-seraphine-r21/views/head_views_panel.png",
+    "progress/qa/board-c2/hero-seraphine-r21/views/profile_face_2x.png — nose, lips and chin now have distinct profile projections; neck discontinuities remain conspicuous.",
+    "progress/qa/board-c2/hero-seraphine-r21/crops4x/crops_4x_grid.png",
+    "progress/qa/board-c2/hero-seraphine-r21/views/close_0.png",
+    "progress/qa/board-c2/hero-seraphine-r21/views/full_90.png",
+    "progress/qa/board-c2/hero-seraphine-r21/views/full_180.png — braid and long sash establish the brief, but the costume lacks the modern reference's material hierarchy.",
+    "progress/qa/board-c2/hero-seraphine-r21/pack.json — no probes supplied; reviewed all nine listed/additional images.",
+    "progress/qa/board-c2/hero-seraphine-r21/stage1_game/report.json; duel/report.json; showcase_idle/report.json; showcase_walk/report.json; showcase_run/report.json; views/report.json; stage_still/report.json — RTX 5070 captures, empty pageErrors/consoleErrors, no recorded context loss or black readbacks.",
+    "progress/qa/board-c2/hero-seraphine-r21/stage1_game/clipcheck.json; duel/clipcheck.json; showcase_idle/clipcheck.json; showcase_walk/clipcheck.json; showcase_run/clipcheck.json — supplied checks each report freeze 0, spike 0, flash 0, blank 0."
+  ]
+}
