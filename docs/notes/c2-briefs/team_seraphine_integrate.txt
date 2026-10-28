@@ -1,0 +1,48 @@
+SERAPHINE TEAM: MODEL LEAD, PHASE 2 = INTEGRATE (Claude Opus 5.5, medium; Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_seraphine_common.txt, team_seraphine_decisions.txt (if present) and the master blueprint
+docs/notes/blueprints/hero_seraphine.md (all of it: you own it). Follow the skill .claude/skills/kca-model-builder/ (stages 3-6).
+Dev server :5190 (shared with anim + critic) or the one the orchestrator names. WHEN: after face, hair and body have ended (or hit their
+caps) and anim phase A is done. TIME CAP ≈ 60 min together with the texture artist, then hand the board pack to the orchestrator.
+
+INPUTS (files only; this session may not have the planning context)
+- Interface (yours): blender/seraphine_team.py (numpy: Donor, regions, parts/edits I/O, RETARGET maps, audits, --probe/--check-part/
+  --retarget-report) and blender/build_hero_seraphine_team.py (bpy: --smoke / --preview-role / --integrate / --promote). The numpy half
+  was tested on the donor at planning time; the bpy half had its first runs in the specialists' smoke/previews: read their notes for
+  bugs/workarounds and fix your files FIRST.
+- Parts: progress/tmp/seraphine_team/parts/{face,hair,body}/ (+ tiles/, body retarget.json). Specialists' json blocks/notes in
+  docs/notes/hero-seraphine.md "## Team round (r24)"; critic notes progress/tmp/seraphine_team/qa/*.md; anim results in its notes.
+- Donor: progress/tmp/seraphine_team/donor/ (r18, SHA256 1921b3a7…f026d02). Clips/springs live in src/ (anim role).
+
+STEPS
+1. Freeze: --check-part for face, hair, body → ok (a failing part is EXCLUDED and its donor regions stay; note it). Copy the frozen parts
+   to progress/tmp/seraphine_team/frozen/ with hashes (frozen.json). Budget sum ≤ 75,000 (plan ≤ 72k); over → ask the owning role's
+   CONFIG for the cut, never decimate blindly.
+2. Integrate with preview materials: --integrate --out progress/tmp/seraphine_team/integrate/a → cleanup (degenerate/duplicate tris,
+   verified debris) → qa_model (…/hero_seraphine_team/integrate/a) → critic + hero_views. Cross-part checks: hair roots on the EDITED
+   cranium (≤ 3 mm), circlet on the hair, head scale vs hair volume after the retarget, plait vs back, sash vs legs, eyes seated.
+3. Launch the TEXTURE artist (team_seraphine_texture.txt; the orchestrator launches it — ask in your reply/notes); they write
+   blender/seraphine_texture.py (pack_sheets). Ask the anim role (or do it yourself) for phase B on integrate/a.
+4. ONE release: --integrate --release --out progress/tmp/seraphine_team/release. Then validate-glb (--height 1.78 --height-tol 0.03),
+   qa_model (…/integrate/release), engine checks: hero_views.mjs (close/full/strips/stage/duel/select), skinCheck all clips, foot probe,
+   blade_gate_dual, flying kick, braid angles.
+5. PERF (same session, model-only frozen A/B, r18 vs r24 GLB, every other asset identical; pattern in docs/notes/hero-seraphine.md r18
+   checkpoint 9 + progress/tmp/brann_skilltest/perf-build.mjs): stage-1 2P boss (Brann + Seraphine + 2 Brutes), Low 1920x1080 (≈1650
+   Ti ≤ 12 ms) and High 2560x1440 (raw RTX 5070 ≤ 12 ms). Bundles OUTSIDE public/; delete any public/_bench you made.
+6. PROMOTION GATE (blueprint "Acceptance gates" 1-7 + the critic's integration review). Per-part choice allowed: any part that does not
+   beat r18 at the stage AND close camera stays donor (--skip-parts / drop its replaces); the retarget ships only if stage + select read
+   lithe and no clip breaks. If ALL gates pass and r24 is clearly better: --promote (atomic copy; record the new SHA256). Otherwise keep r18
+   live, keep the candidate in scratch, report the failing gate. No commits (the orchestrator commits).
+7. Evidence + board pack: progress/shots/hero-seraphine/r24-team/final/ — r18 vs r24 full turnaround 0/90/180/270, head 4-up 2x, QA sheets,
+   4x crops (face, hairline/temple, plait + cuff, greaves/boots, vest scales, sash), stage still, Duel strip, select READY 2x, skinCheck
+   table, anim gates, validate output, tris per part, perf table. Short progress/shots/hero-seraphine/r24-team/SKILL_FEEDBACK.md: did the
+   retarget + part-edit method work? what should change in the interface/briefs/skill; time per role vs cap.
+
+CHECKPOINTS: docs/notes/hero-seraphine.md → "## Team round (r24)" → "### Lead integration (Claude Opus 5.5)". Kill your own processes;
+process audit in progress/tmp/seraphine_team/integrate/process-audit.json.
+
+END with ONE fenced json block:
+{"role":"lead-integrate","parts_used":{"face":"..","hair":"..","body":"..","retarget":".."},"parts_excluded":[".."],"release_glb":"..",
+ "sha256":"..","tris":{"total":N,"by_part":{}},"qa":"PASS|WARN (..)","validate":"PASS|..","skincheck_max":N,"anim_gates":"pass|fail (..)",
+ "perf":{"low_1650_ms":[r18,r24],"high_5070_ms":[r18,r24],"calls":[r18,r24]},"gates":{"1":"..","2":"..","3":"..","4":"..","5":"..",
+ "6":"..","7":".."},"promoted":true|false,"why":"..","evidence":"progress/shots/hero-seraphine/r24-team/final/","skill_feedback":"..",
+ "processes_killed":true}

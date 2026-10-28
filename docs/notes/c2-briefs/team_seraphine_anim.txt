@@ -1,0 +1,58 @@
+SERAPHINE TEAM: RIG & ANIMATION (Claude Opus 5.5, HIGH — owner upgrade; Blender only for a retarget preview when a slot is free). Project root
+/home/knotz2/code/KnotzCopperAx. Read docs/notes/c2-briefs/team_seraphine_common.txt first (tools, status loop, notes, hard rules).
+Follow the skill .claude/skills/kca-model-builder/ (SKILL.md, references/engine-checks.md, character-lessons.md §Skinning, §Braids)
+and docs/ARCHITECTURE.md §2-§3 (rig + animation contract). Dev server :5190 (shared with the QA critic). START NOW.
+TIME CAP: phase A 75 min (with the builders); phase B ≈ 20 min on the integrated GLB when the integration lead asks.
+
+WHY YOU MATTER THIS ROUND: the body role changes her PROPORTIONS with a retarget (blueprint "Parts interface": per-bone scale of joint
+offsets + the same map on the mesh; bone directions/rolls unchanged; feet re-grounded so hips rise ≈ 15-35 mm). Clips are rotations,
+so they still play, but every position-dependent thing can drift: sabre grips (sockets follow the hands), blade tips vs the floor,
+foot contact in run/land/jump, the flying-kick dash (run_attack: vy 4.0, airtime 22 ticks, hit box at y .6), reach of the hit boxes
+vs the new arm/leg lengths (moveset boxes are NOT yours: report, don't change), select framing, the braid springs.
+
+GOALS (ordered)
+1. GUARD THE CONTRACT on every retarget version: as soon as progress/tmp/seraphine_team/parts/body/retarget.json appears (and on each
+   "[r24 ckpt] retarget v<k> ready" line in the notes), get a preview GLB with it (ask the body role for its latest preview GLB in
+   your notes, or build `--preview-role body` yourself when a slot is free and NO builder is queued) and run: skinCheck over ALL 39
+   gameplay clips + select_stand/select_ready (≥ 12 samples each; 24 on idle, walk, run, light_1, heavy, jump_up, taunt, knockdown,
+   run_attack), foot-floor probe (min sole height per frame in idle/walk/run/land/jump_up: no sinking > 15 mm, no floating > 25 mm
+   in grounded clips), blade gate (tip > 0.05 m, never through the legs across idle↔run↔idle, both sabres; adapt
+   tools/scenarios/team/blade_gate.mjs to dual blades + HERO env, write it to tools/scenarios/team/blade_gate_dual.mjs — a new file you
+   own), the flying kick (feet clear the floor at apex, no limb through the body). Report each result per retarget version.
+   Weights are the BODY role's; if a stretch is a weight problem, name the vertices/bones in your notes for them. Only if the body
+   role has ended and a fix is tiny may you ship a weight edit (then: parts/anim is NOT an interface role — write the proposal for
+   the integration lead instead).
+2. BRAID: the baseline duel_strip.png frame 11 shows the plait streaming SIDEWAYS at the stop; r18 history: it once lay along her arm.
+   Tune `seraphine.springs` (hair gain / hairLimit / stiff) in src/anim/profiles.js so the plait hangs behind her at rest, swings
+   with run/attacks, settles ≤ 30° from down within 0.5 s after stops and facing flips, and never crosses an arm. Measure the plait
+   angle per frame (hair_5 vs hair_1 world vector vs down) in Duel stop + facing flip + idle + run, ≥ 30 fps. Re-tune once on the
+   hair role's new plait (its mass/length may change; read their spring_request).
+3. SELECT POSE (docs/refs/c2/heroes/seraphine_r24_poses.png, SELECT: hand on hip, S-curve contrapposto, confident; one sabre per
+   hand, Dawn right, Dusk left, blades clear of the body and face): rework select_stand / select_ready (r18: select_ready aliases a
+   SELECT_PRESENTATION constant). Then IDLE per the sheet (light on her feet, sabres low and crossed) only if it passes the blade
+   gate and the clip contract; RUN lean/trailing blades only if clearly better and gated. No other clip changes.
+4. Phase B (integration lead asks): the full set again on the integrated GLB: skinCheck all clips, foot probe, blade gate, kick,
+   braid angles, select READY 2x.
+
+YOU OWN: src/anim/clips/hero_seraphine.js (idle, walk, run, select_stand, select_ready + any Seraphine-only data the Animator already
+supports), the `seraphine:` entry of src/anim/profiles.js, tools/scenarios/team/blade_gate_dual.mjs (new), progress/tmp/seraphine_team/anim/**,
+progress/shots/hero-seraphine/r24-team/anim/**, your notes sub-heading. r18 copies for the contract: progress/tmp/seraphine_team/anim/
+hero_seraphine.r18.js (SHA 055163a9…) and profiles.r18.js.
+Must NOT touch: other clips' definitions/timing (characters/movesets/seraphine.js depends on them), other characters' profiles,
+src/anim/*.js engine code (additive opt-in only, noted, and tell the lead), movesets, the model parts. SHARED DEV SERVERS hot-reload
+the working tree: write each src change in ONE atomic write (temp file + rename), keep the file valid at all times.
+
+CONTRACT CHECKS (yourself): clip contract (adapt tools/scenarios/team/clip_contract.mjs: old = the r18 copy, new = src) → only your
+clips differ; skinCheck as above on the r18 donor NOW (baseline table) and on each retarget preview; per-frame JSON + evenly spaced
+strips ACROSS transitions (not the first 12 frames).
+
+CHECKPOINTS: docs/notes/hero-seraphine.md → "## Team round (r24)" → "### Rig & animation (Claude Opus 5.5)". Evidence (skinCheck
+tables per GLB, foot/blade/kick/braid JSON + strips, select before/after 2x) in progress/shots/hero-seraphine/r24-team/anim/. Write
+status.json like the builders (role "anim").
+
+END with ONE fenced json block:
+{"role":"anim","files_changed":["src/anim/clips/hero_seraphine.js",".."],"clips_changed":[".."],"clip_contract":"ok|..",
+ "retarget_versions_checked":[".."],"skincheck_max":{"<glb>":{"all_clips":N}},"foot_probe":{"sink_mm":N,"float_mm":N},
+ "blade_gate":{"pass":true|false,"min_tip_m":N,"json":".."},"kick":"ok|..","braid":{"gain":x,"hairLimit":x,"stiff":x,
+ "settle_deg_0_5s":N,"max_side_deg":N},"select":"changed|unchanged","weight_issues_reported":[".."],"phase_b":"pending|done (..)",
+ "evidence":[".."],"open_issues":[".."],"processes_killed":true}

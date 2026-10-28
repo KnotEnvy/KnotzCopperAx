@@ -1,0 +1,57 @@
+{
+  "seat": "sol",
+  "item": "hero-seraphine",
+  "round": 20,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6.5,
+    "lighting_render": 7,
+    "readability": 7.5,
+    "juice_feel": 7,
+    "fidelity_to_brief": 8,
+    "innovation": 6.5
+  },
+  "avg": 7.08,
+  "blind_tiles": {
+    "A": {
+      "score": 9,
+      "note": "blind/blind.png tile A: confident character silhouettes, layered costume shapes and controlled metal/cloth/skin response look finished at roster distance."
+    },
+    "B": {
+      "score": 8,
+      "note": "blind/blind.png tile B: cohesive, deliberate sprite shading and distinct heroic proportions communicate immediately; limited detail is consistent with the pixel-art treatment."
+    },
+    "C": {
+      "score": 6.5,
+      "note": "blind/blind.png tile C: slim legs and the teal/crimson grouping read clearly, but the plain torso, smooth trousers and small indistinct head lack the authored costume and face finish of A."
+    }
+  },
+  "blind_result": "Scores recorded in seat-sol/blind-scores.json before opening blind/key.json. Ours is C (6.5), below modern reference A, SMITE 2 (9), and below Golden Axe reference B (8). Modern-reference parity fails.",
+  "largest_gap": "The auburn crown still reads as a segmented solid cap: head_views_yaw.png yaw 90/180 and crops_4x.png show broad smooth overlapping slabs terminating in a dark horizontal shelf above the ear/nape; select/select_both_ready_2x.png retains that cap silhouette. Rework those crown locks into tapered, scalp-following swept clumps with finer directional strand breakup and a graduated hairline. Fixed means profile/back views read as gathered hair flowing into the braid, with no projecting shelf or padded plate edges, and the select head no longer resembles a fitted helmet.",
+  "secondary_notes": [
+    "Visible gains justify the increase over the previous 6.5: head_views_yaw.png shows a more continuous cheek/chin skin value; crops_4x.png shows actual scale relief; select/select_both_ready_2x.png has a raised guard; showcase_run/sheet.png shows alternating arm positions. The frontal nose still concentrates into one dark spot and the lips remain thin, flat bands (crops_4x.png).",
+    "stage1/stage1_still.png preserves the lithe silhouette and teal/crimson identification, but the small sash tails and largely uninterrupted brown trousers leave the costume less authored than blind tile A; those trousers still lose separation against the Duel floor (duel_sheet_mp4.png).",
+    "The braid hangs behind the body and run poses have more variation, although the upright walk torso and repeated elbows-out carriage still feel mechanical (showcase_walk/sheet.png, showcase_run/sheet.png). Capture reports have no page/console errors; stage1/clipcheck.json's lone spike is frame 59's visible hit flash in stage1_sheet_mp4.png, not evidence of a blank frame."
+  ],
+  "evidence": [
+    "progress/qa/board-c2/hero-seraphine-r20/blind/blind.png",
+    "progress/qa/board-c2/hero-seraphine-r20/seat-sol/blind-scores.json",
+    "progress/qa/board-c2/hero-seraphine-r20/blind/key.json",
+    "progress/qa/board-c2/hero-seraphine-r20/stage1/stage1_still.png",
+    "progress/qa/board-c2/hero-seraphine-r20/stage1_sheet_mp4.png",
+    "progress/qa/board-c2/hero-seraphine-r20/duel_sheet_mp4.png",
+    "progress/qa/board-c2/hero-seraphine-r20/head_views_yaw.png",
+    "progress/qa/board-c2/hero-seraphine-r20/crops_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r20/select/select_both_ready_2x.png",
+    "progress/qa/board-c2/hero-seraphine-r20/showcase_idle/sheet.png",
+    "progress/qa/board-c2/hero-seraphine-r20/showcase_walk/sheet.png",
+    "progress/qa/board-c2/hero-seraphine-r20/showcase_run/sheet.png",
+    "progress/qa/board-c2/hero-seraphine-r20/stage1/clipcheck.json",
+    "progress/qa/board-c2/hero-seraphine-r20/stage1/report.json",
+    "progress/qa/board-c2/hero-seraphine-r20/duel/report.json",
+    "progress/qa/board-c2/hero-seraphine-r20/showcase_idle/report.json",
+    "progress/qa/board-c2/hero-seraphine-r20/showcase_walk/report.json",
+    "progress/qa/board-c2/hero-seraphine-r20/showcase_run/report.json",
+    "progress/qa/board-c2/hero-seraphine-r20/select/report.json"
+  ]
+}

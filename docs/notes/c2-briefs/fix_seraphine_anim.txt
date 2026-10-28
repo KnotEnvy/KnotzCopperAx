@@ -1,0 +1,18 @@
+SERAPHINE FIX ROUND (r25): RIG & ANIMATION (Claude Opus 5.5, xhigh). Item: hero-seraphine, iter 20. Project root
+/home/knotz2/code/KnotzCopperAx. TIME CAP ~60 min. Read docs/notes/c2-briefs/team_seraphine_common.txt (rules; dev server :5190), your
+r24 notes in docs/notes/hero-seraphine.md "## Team round (r24)" → rig & anim (you added select poses, the braid hang opt-in, the dual blade
+gate tools/scenarios/team/blade_gate_dual.mjs), and the r19 board verdicts progress/qa/board-c2/hero-seraphine-r19/seat-*.json.
+Reference: docs/refs/c2/heroes/seraphine_r24_poses.png. Only src/anim/clips/hero_seraphine.js + the seraphine entry of
+src/anim/profiles.js are yours (two model fixers change the GLB at the same time; test on the live GLB and re-check on the final one).
+GAPS: Opus: "the select pose is passive and sway-backed, pelvis forward and sabres hanging low, next to Brann's raised greatsword"; "in
+the showcase run one fist stays locked at the hip and the gold sabre is held stiff and level; the arms never pump". Sol: "the held
+upper-body pose and select lean remain mannequin-like: add purposeful shoulder, chest and head counter-motion so the gait and ready
+pose sell a dancer's balance".
+FIXES: (1) SELECT READY + STAND: an active, confident dancer-warrior pose (weight forward on the balls of the feet, a sabre raised or
+crossed in a flourish, chin level, no sway-back), clearly reading next to Brann's raised greatsword; keep the sabres inside the frame;
+(2) RUN: real arm pumping with both sabres trailing/leading in rhythm (no fist locked at the hip), shoulder/chest counter-rotation
+against the hips; (3) WALK + IDLE: dancer's balance: shoulder/chest/head counter-motion, a light bounce, wrist play on the sabres.
+KEEP: the dual blade gate (tips above the floor, no blade through a leg), the braid hang/settle, every combat clip's timing, skinCheck 0.
+EVIDENCE: progress/shots/hero-seraphine/r25-fix/anim/ (select both READY 2x before/after, showcase walk/run sheets before/after, Duel
+strip, gate json). Notes: "## Fix round (r25)" → "### Anim (Opus)". Do not commit. Kill every process you start. End with ONE fenced json block:
+{"role":"anim-fix","clips_changed":[..],"blade_gate":{..},"skincheck_max":{..},"evidence":[..],"open_issues":[..]}

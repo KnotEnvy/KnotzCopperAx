@@ -1,0 +1,66 @@
+SERAPHINE TEAM: HAIR & BRAID SPECIALIST (GPT-6.1 Sol, high; Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_seraphine_common.txt first (tools, parts interface, status loop, notes, hard rules). Follow the skill
+.claude/skills/kca-model-builder/ (SKILL.md + all references; character-lessons.md §Hair is the core). Dev server :5192.
+TIME CAP: 75 min from start (checkpoint at 60 min: decide what ships).
+
+GOAL (owner: hair only needs to look DECENT; spend the effort on clean forms, not strand detail). The r17 board: ribbed "pumpkin
+helmet", shelf edges, black triangular wedges above/behind the ear, a hard straight crown→ear edge, a faceted block braid below the
+cuff. r18 (not boarded) went to diagonal crown sweeps + a 12-sided plait: look at the baseline sheet_head.png and close_0/35/90/180.png
+(locks still read as parallel ribbed bands; the plait reads as a twisted rope; the back of the head is a smooth helmet). Target:
+docs/refs/c2/heroes/seraphine_r24_hair_turnaround.png: big swept overlapping lock groups of DIFFERENT widths with volume off the skull,
+a soft feathered hairline, temples covered to the ears, everything gathered into ONE thick, smooth, ROUND 3-strand plait with a smooth
+gold cuff near the nape, tip at mid-back. Also the face and fullbody sheets for how the hair frames the face and where the plait hangs.
+
+YOU OWN (blueprint rows "scalp_shell + locks + wisps", "braid", "metal", "braid_tip"; form targets "Hair")
+- new file blender/seraphine_groom.py (your module), progress/tmp/seraphine_team/parts/hair/**, progress/tmp/seraphine_team/hair/**,
+  progress/qa/model/hero_seraphine_team/hair/**, progress/shots/hero-seraphine/r24-team/hair/**, your notes sub-heading.
+- You may copy code from blender/seraphine_hair_cards.py, seraphine_scalp_flow.py (r18 groom: scalp grids, lock sweeps, plait,
+  cuffs, circlet, card_material, MASK cards), blender/brann_mane.py and blender/lib/hair.py into YOUR module. Never edit them.
+- Must NOT touch: the face/head mesh (the face specialist edits it in parallel and keeps the cranium within 2 mm of the donor), the
+  body, src/ (the anim role owns springs; write requests in your notes).
+
+INTERFACE (blender/seraphine_team.py)
+- The whole GROOM mesh is yours: regions scalp_shell (7,168), locks (14,390), wisps (224), braid (11,808: 3 strands), metal (1,360:
+  circlet + sun-disc + 2 cuffs), plus braid_tip (140, in the BODY mesh). Ship parts with meta "mesh": "groom" (braid_tip may be
+  replaced by geometry in your groom part: list "braid_tip" in replaces). Build on the DONOR cranium (D.mesh["body"] region "head";
+  D.cranium_vertices()) and the donor joints (D.joints head, hair_1..5).
+- METHOD (change the method, not just parameters): (a) an opaque UNDER-VOLUME shell over the cranium (dark auburn, matte; hides every
+  gap; 2-6 mm off the skull, more at the crown), (b) 10-16 primary LOCK GROUPS as lens-section shells (thin edges ≤ 2 mm, spine
+  6-14 mm), widths varied ≥ 3:1, overlapping like feathers, roots wide and buried ≥ 4 mm, sweeping from a soft hairline back and
+  down to the plait root — vary their paths so NO regular parallel grooves appear, (c) thin MASK fringe cards only on the hairline
+  and a few outer lock edges, (d) the plait: 3 strands of ROUND smooth lobes (≥ 16 sides, smooth normals, no flat facets at yaw
+  90/180), pitch 60-80 mm, radius tapering ~30 → 16 mm, a small tapered tuft below the bottom cuff; (e) metal: the r18 circlet with
+  ONE small round sun-disc and the two cuffs — reuse the donor metal triangles if they still sit ON your new surfaces (0-2 mm; the
+  circlet must not sink into or float over the hair), else rebuild them (≥ 32-sided cuffs, smooth gold).
+- Texture: the WHOLE hair sheet is your tile "groom" (2048x2048; parts/hair/tiles/groom_{albedo,orm,normal}.png, albedo RGBA). Use a
+  few broad strand lanes (≥ 160 px) and per-lock UV offsets; low-frequency colour variation (auburn L* 30-40, warm highlights ≤ 50,
+  darker roots) — a painted look, not fine grooves; roughness .55-.85 varied; keep the metal patch for the circlet/cuffs.
+  Stacked/mirrored card UVs are fine on this sheet (QA overlap/distortion WARNs there are expected; say so).
+- Weights: head + hair_1..5 ONLY (no neck/chest/arm/clavicle: the braid-along-arm bug; --check-part fails otherwise). Scalp, locks,
+  circlet and the first ~40 mm of the plait = head 1.0; the plait blends down hair_1..5 like the r18 skin_all hair_post (rest points
+  in D.joints). Bottom cuff rigid to its bone.
+- Budget: whole groom ≤ 34,000 tris (donor 34,950). Spend on silhouette, the plait's roundness and lock edges.
+- Preview: build_hero_seraphine_team.py --preview-role hair --out progress/tmp/seraphine_team/hair/preview/<iter> (+ once per iteration
+  with --retarget on, after the body role ships retarget.json: the head grows 4-7 %). `--check-part .../parts/hair` must be ok.
+
+FORM TARGETS (blueprint "Hair"; measure and write the numbers in your notes): crown lift 10-25 mm, hairline 0-4 mm; temples covered
+to the ear top; 10-16 lock groups, width ratio ≥ 3:1; plait ≥ 16 sides, pitch 60-80 mm, tip z ≈ 1.05-1.15 m (donor frame); cuff ON the
+braid; circlet ON the hair with one sun-disc at the brow.
+REJECTION TEST (binding; character-lessons failed-shell gallery + board): ribs (regular parallel grooves), shelf edges, black wedges at
+junctions or above/behind the ear, a straight crown→ear edge, cap/helmet read, petals, tubes, exposed under-shell, faceted/blocky
+plait, rope-twist plait instead of 3 lobed strands, V circlet, pale rim cap on the crown.
+
+QA BEFORE AN ITERATION IS DONE: --check-part ok; qa_model.py on your preview: no FAIL, 0 floating parts/debris in the groom (roots
+touch ≤ 3 mm), no inverted parts; sheet_head 4 views pass the rejection test; engine (hero_views.mjs on :5192, SKIP=stage,select)
+close_0/35/90/180 + idle/run strips + duel_strip: the plait hangs behind her, no lock through the shoulders/face, no sideways plait at
+the stop. Plan: first preview ≤ 30 min (under-volume + locks + plait); 2-3 iterations with the critic.
+
+CHECKPOINTS: docs/notes/hero-seraphine.md → "## Team round (r24)" → "### Hair & braid (GPT-6.1 Sol)". Evidence (baseline vs yours:
+head 4-up 2x, clay, engine close 0/90/180, duel strip, plait 4x crop) in progress/shots/hero-seraphine/r24-team/hair/. Tell the anim
+role in your notes if the plait needs different spring gain / hairLimit (mass/length changed).
+
+END with ONE fenced json block:
+{"role":"hair","outputs":["progress/tmp/seraphine_team/parts/hair/.."],"preview_glb":"..","iters":N,"tris":{"groom":N,"plait":N,
+ "metal":N},"locks":N,"width_ratio":N,"crown_lift_mm":[min,max],"plait_sides":N,"donor_metal_reused":true|false,"qa":"PASS|WARN (..)",
+ "rejection_test":"pass|fail (which)","spring_request":"..|none","better_than_r18":"yes|no|unsure (why)","evidence":[".."],
+ "open_issues":[".."],"processes_killed":true}

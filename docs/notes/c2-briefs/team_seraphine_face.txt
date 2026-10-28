@@ -1,0 +1,65 @@
+SERAPHINE TEAM: FACE & HEAD SPECIALIST (GPT-6.1 Sol, high; Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_seraphine_common.txt first (tools, parts interface, status loop, notes, hard rules). Follow the skill
+.claude/skills/kca-model-builder/ (SKILL.md + all references; character-lessons.md §Faces). Dev server :5191.
+TIME CAP: 75 min from start (checkpoint at 60 min: decide what ships).
+
+GOAL. Make Seraphine's face APPEALING: the r17 board's largest gap ("small flat-lidded eyes with no lid/lash line, broad flat nose with
+a dark nostril smudge, heavy square jaw and chin pad, no cheekbone highlight, thin flat mouth, war paint a pink plaster", plus uneven
+face shading: a broad dark cheek patch). Target: docs/refs/c2/heroes/seraphine_r24_face_closeup.png (construction only: larger tilted
+eyes with a dark lid/lash line + catchlight, defined cheekbones, narrower jaw/chin, refined straight nose, shaped full lips, confident
+determined look, thin matte ochre-red stripe with broken edges). Judge at three distances: stage camera, select READY, 2x head sheet.
+Look first: baseline sheet_head.png, close_0/35/90.png, select_both_ready_2x.png, and the r18 notes in docs/notes/hero-seraphine.md
+("Wave C2 r18": almond eyes, narrowed lower face, face_normal_wrap custom normals, paint toward rust).
+KNOWN DONOR FAULT YOU OWN: region "eyes" = two 354-tri closed spheres at x ±17 mm sitting ~6 cm BEHIND the face inside the skull,
+inverted and floating → the baseline qa_model FAILs twice on them. Replace them (part "eyes", replaces ["eyes"]) with real eyeballs
+(+ optional lid rims) seated in the sockets (buried ≥ 1 mm, 0 floating, outward normals), or ship an empty replacement and paint the
+eyes in the face tile. Either way the FAIL must be gone.
+
+YOU OWN (blueprint rows "head", "eyes"; form targets "Face")
+- new file blender/seraphine_face.py (your module), progress/tmp/seraphine_team/parts/face/**, progress/tmp/seraphine_team/face/**,
+  progress/qa/model/hero_seraphine_team/face/**, progress/shots/hero-seraphine/r24-team/face/**, your notes sub-heading.
+- Must NOT touch: anything else. Not the groom (circlet, hair), not the neck/body below the head/neck seam (pinned), not src/.
+
+INTERFACE (blender/seraphine_team.py)
+- EDITS (save_edits) on region "head" (7,701 tris: face, ears, nape, cranium): move donor vertices by welded position (every split copy
+  moves identically) with smooth falloff fields (RBF / Laplacian), never per-vertex noise. The head/neck seam is pinned; the CRANIUM
+  under the groom (D.cranium_vertices(), 1,842 verts) may move ≤ 2 mm so the hair specialist can build on the donor scalp in parallel.
+  Max move 20 mm.
+- Re-UV the FACE (front of the head incl. lids/lips/nose; ears optional) into tile "face" (640x704 px, LOCAL 0..1, fill ≥ 60 %,
+  ≥ 6 px gutters) with fidx/UV/N, and give those triangles smooth corner normals (recompute from your positions; keep creases only at
+  lids/lips/nostrils; this replaces r18's face_normal_wrap patch and must remove the dark cheek patch). Face density target ≥ 3.5x
+  body (≥ 2,450 px/m; donor head ≈ 1,316 = 1.9x).
+- Tiles: parts/face/tiles/face_{albedo,orm,normal}.png at 640x704. Start from the donor face texture resampled through your new UVs
+  (donor atlas donor/seraphine_albedo.webp at the old UVs), then repaint: dark upper lid/lash line + soft lower lid, warm iris with
+  a dark limbal ring + a small catchlight, quiet sclera (L* 75-82), shaped brows, lips a little darker/redder than the skin with a
+  lighter lower-lip highlight, cheekbone warmth, NO dark nostril smudge, the war-paint stripe (blueprint: ochre-red L* 40-50, matte
+  roughness ≥ .7, 14-20 mm tall across the nose bridge and cheekbones, dry-brush broken edges; NOT pink plaster). Match the donor skin
+  at the chart boundary (ΔL* ≤ 3: sample the donor albedo along the seam and blend inward).
+- Optional part "eyes" (mesh body, tile face or spare; weights head only; ≤ 1,500 tris).
+- The body role scales the head 4-7 % (uniform) with the retarget: author in the donor frame; preview once per iteration with
+  --retarget on too. If the body role has not shipped retarget.json yet, judge without it.
+- Check: `$PY blender/seraphine_team.py --check-part progress/tmp/seraphine_team/parts/face` → ok. Preview:
+  build_hero_seraphine_team.py --preview-role face --out progress/tmp/seraphine_team/face/preview/<iter>. The groom in the preview is
+  r18's: judge the face, not the hair.
+
+FORM TARGETS (blueprint "Face"; measure in sheet_head front/3-4/profile and in your module; write the numbers in your notes): eye
+opening 26-30 x 10-13 mm, outer corner 3-6° up, level Δ ≤ 1 mm; jaw at the angle ≤ 0.80 x cheekbone width, chin front 18-26 mm, no
+chin pad; straight nose, alar width ≤ inner-canthus distance, nostrils not dark at yaw 0; lips vermilion 4-6 / 6-9 mm, mouth 44-50 mm,
+closed; p95 dihedral between adjacent face triangles ≤ 12° outside lid/lip/nostril creases; face density ≥ 3.5x body; paint per the
+blueprint.
+REJECTION (binding): small flat-lidded eyes, goggle/bulging eyes, dark nostril smudge, square jaw / chin pad, thin flat mouth, pink
+plaster paint, broad dark cheek patch, visible seam line, plastic gloss.
+
+QA BEFORE AN ITERATION IS DONE: --check-part ok; qa_model.py on your preview: no FAIL (eyes fixed), no new floating parts near the head,
+no inconsistent normals on the face; sheet_head clearly better than the baseline at front/3-4/profile; engine (hero_views.mjs with
+SKIP=stage,duel on :5191) close_0/35/90 + select_both_ready_2x: appealing face, lid lines read, no seam, no dark cheek patch, no rim
+halo. Plan: first preview ≤ 25 min (eyes fix + reshape + re-UV + paint v1), 2-4 small CONFIG iterations with the critic.
+
+CHECKPOINTS: docs/notes/hero-seraphine.md → "## Team round (r24)" → "### Face & head (GPT-6.1 Sol)". Evidence (baseline vs yours: head
+4-up 2x, engine close 0/35/90, select 2x, measurements) in progress/shots/hero-seraphine/r24-team/face/.
+
+END with ONE fenced json block:
+{"role":"face","outputs":["progress/tmp/seraphine_team/parts/face/.."],"preview_glb":"..","iters":N,"tris":{"head":N,"eyes":N},
+ "eyes_fail_fixed":true|false,"face_density_x_body":N,"dihedral_p95_deg":N,"measures":{"eye_w_mm":N,"eye_h_mm":N,"tilt_deg":N,
+ "jaw_over_cheek":N,"mouth_w_mm":N},"audit":"ok|..","qa":"PASS|WARN (..)","better_than_r18":"yes|no|unsure (why)",
+ "evidence":[".."],"open_issues":[".."],"processes_killed":true}

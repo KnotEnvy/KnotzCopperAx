@@ -1,0 +1,55 @@
+SERAPHINE TEAM: TEXTURE & MATERIAL ARTIST (GPT-6.1 Sol, medium; Blender in the integration phase). Project root
+/home/knotz2/code/KnotzCopperAx. Read docs/notes/c2-briefs/team_seraphine_common.txt first. Follow the skill
+.claude/skills/kca-model-builder/ (SKILL.md, build-script-rules.md §Materials/UVs/bake, qa-guide.md §UV padding + §UV distortion,
+character-lessons.md §Rendering).
+WHEN: the integration lead launches you after the three builders have shipped (or hit their caps). Dev server :5191. TIME CAP: 45 min.
+ONE release bake (shared with the lead: whoever runs it, once).
+
+GOAL. Turn donor + parts into the two final sheets cleanly: no halos/specks/seams, value groups that read at the stage camera, scales
+that read as scales, and a war paint that is pigment, not plaster.
+
+YOU OWN: new file blender/seraphine_texture.py with
+  pack_sheets(D, groups, objs, arm, fast, release) -> {"objects": [...], "materials": {name: {"rim": x|None, "alpha": "MASK"|None,
+      "cutoff": c, "specular": s|None, "extras": {...}}}, "report": {...}}
+called by blender/build_hero_seraphine_team.py --integrate (lead-owned; read assemble()/build_objects(): `groups` maps
+(mesh, tile, alpha, role) -> arrays already RETARGETED, UVs = donor sheet UVs for "donor_*" tiles, LOCAL tile UVs otherwise; `objs`
+are the preview objects, same order). Return ONE body object (material M_hero_seraphine) + ONE groom object (M_hero_seraphine_hair),
+named hero_seraphine_mesh / hero_seraphine_hair, bound to `arm`, normals/weights copied never recomputed.
+Plus the `seraphine:` entry of SELECT_GRADE in src/ui/select3d.js (only if the new face needs the select light; one atomic write,
+note the before/after) and progress/tmp/seraphine_team/texture/**, progress/qa/model/hero_seraphine_team/texture/**,
+progress/shots/hero-seraphine/r24-team/texture/**, your notes sub-heading. Must NOT touch other roles' parts/tiles (fix problems in
+YOUR composite, e.g. a grade, and say so), the interface files (ask the lead), public/.
+
+STEPS
+1. BODY ATLAS (2048, opaque): the donor body sheet has 40 % coverage but hundreds of micro-islands along the top/right edges and
+   qa UV distortion 1,983 crushed / 13,191 stretched / 1,201 folded faces (baseline qa.json). Repack the retained donor charts
+   TRANSLATION-ONLY into the "surface" box (0-1360 x 0-2048), merging/re-unwrapping the micro-islands and the worst distorted charts
+   (pattern: repair_smear in blender/build_enemy_skeleton_team.py; transfer the donor bake old→new by bilinear resample, then
+   dilate: proven code in progress/tmp/brann_skilltest/scripts/brann_groom.py repair_atlas_padding and blender/brann_texture.py).
+   Paste the "face" (face role) and "outfit" (body role) tiles; "spare" is yours. Insets ≥ 6 px, dilation ≥ 12 px at 2048.
+2. SCALES: the vest's scale rows are too fine for the stage camera (r17/r18: "scales flatten at select"). Re-composite the scale
+   pattern in the albedo/normal/ORM of the vest charts at ~2x the r18 scale size with two clear values per scale (lit edge / darker
+   body), teal L* 38-48 overall; keep the leather straps/rims brown. Use a mask from the donor material layout (scale = teal hue in the
+   donor albedo) — no geometry.
+3. WAR PAINT + FACE: check the face tile at the stage camera and select: ochre-red L* 40-50, matte, broken edges, never pink. Grade in
+   your composite if the face role's tile drifts; no repaint of their forms.
+4. GROOM SHEET (2048, MASK .4): the hair role's groom tile = the whole sheet; dilate RGB under alpha-0 texels (≥ 16 px; mip halos on
+   cards), check the metal patch, keep KHR specular .06 and kcaRimScale ≈ .025 unless an engine A/B (stage + close) says otherwise.
+5. Materials/extras: body kcaRimScale: A/B engine default vs .5 at the stage + close camera, pick what reads without pale fringes;
+   keep the donor's kcaMeta extras on the hair material.
+6. --integrate --fast once (1024 sheets), QA it, then the ONE --release (2048).
+
+CHECKS (numbers in your notes): qa_model on the integrated GLB: body-sheet overlap ≈ 0, padding ≤ 200 px @1024, UV distortion < 2 % of
+body-sheet faces, coverage per sheet; texel density face ≥ 3.5x body; value groups from a greyscale of the stage-1 crop (blueprint:
+≥ 4 groups, teal vs skin ≥ 12 L*, hair vs sash separated by hue); no white specks/pale fringe at 2x crops of shoulders, braid, face
+seam; validate-glb all PASS (webp, power of two, ≤ 2048).
+
+CHECKPOINTS: docs/notes/hero-seraphine.md → "## Team round (r24)" → "### Texture & material (GPT-6.1 Sol)" ("pack_sheets ready" line
+when the lead can run --integrate with it). Evidence: both sheets (albedo/orm/normal), uv_padding.png, scale before/after crops, rim A/B
+in progress/shots/hero-seraphine/r24-team/texture/.
+
+END with ONE fenced json block:
+{"role":"texture","module":"blender/seraphine_texture.py","fast_glb":"..","release_glb":"..","sheets":{"body":[2048,2048],
+ "groom":[2048,2048]},"padding_px_1024":{"body":N,"groom":N},"overlap_px_1024":{"body":N},"uv_distortion_body_pct":N,
+ "face_density_x_body":N,"rim":{"body":x,"groom":x},"select_grade":"unchanged|changed (..)","value_groups":"..","qa":"PASS|WARN (..)",
+ "validate":"PASS|..","evidence":[".."],"open_issues":[".."],"processes_killed":true}

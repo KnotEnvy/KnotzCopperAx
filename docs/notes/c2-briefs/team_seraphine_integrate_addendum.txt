@@ -1,0 +1,26 @@
+SERAPHINE TEAM: ORCHESTRATOR ADDENDUM FOR INTEGRATION (2026-10-27). Read after team_seraphine_integrate.txt / team_seraphine_texture.txt.
+PART RESULTS (all builders ended; QA critic signed off each part):
+  - BODY (Sol high): blender/seraphine_body.py, parts/body/ + retarget.json (v1): legs 0.865→0.899 m, thighs 0.185→0.161, calves
+    0.150→0.103, shoulders 0.314→0.286, head ×1.07, height 1.79 m; slim greaves, flat boots, tasset skirt dropped, pauldron shrunk,
+    sash, bronze knee discs; preview 5; skinCheck 0; validate PASS (69,296 tris). QA "PASS". Hands kept donor.
+  - FACE (Sol high): blender/seraphine_face.py, parts/face/ (preview 4-retarget): eyes FIXED (hidden inverted eyeballs replaced), face
+    tile 640x704 at 4.17× body density, eye 29×10.8 mm, tilt 5°, narrower jaw; skinCheck 0. QA "PASS, SHIP IT". Orchestrator note: the
+    face reads a little soft/blurry and the lips thin; acceptable now, the xhigh fix round can sharpen it.
+  - HAIR (Sol high): blender/seraphine_groom.py, parts/hair/ (preview 3-retarget): 16 locks, width ratio 4, crown lift 10-17 mm, a 20-sided
+    plait, new metal (circlet/cuffs); 32.7k groom tris; QA "PASS, SHIP IT". Note: the shared exporter changes donor normals ≤ 0.0093 and
+    weights ≤ 0.001 (positions/UVs exact).
+  - ANIM (Opus high): phase A done: idle/run/select_stand/select_ready changed; profiles.js seraphine entry; an ADDITIVE OPT-IN
+    `<fam>Hang/<fam>HangBack` in src/anim/springs.js (default unchanged for every other character): the LEAD must review and
+    acknowledge it in the notes; braid settles ≤ 20.7° (r18 29.9°); blade gate pass (min tip 7 cm); skinCheck 0 over 58 clips on both
+    meshes with retarget v1. Phase B (re-check on the integrated GLB): the lead runs the one-command recipe in the anim notes
+    (ckpt 3) after the release, or asks the orchestrator.
+PRIORITIES: (1) integrate donor + body (retarget v1) + face edits + hair groom; the donor eye FAIL must be gone; (2) texture: pack the
+face tile into the final 2048 atlas, fix the inherited body UV distortion/normals where cheap, padding/dilation, value groups, rim
+scale, SELECT_GRADE.seraphine if the select face needs it (D6); (3) ONE release → validate + qa_model (no FAIL) + skinCheck 0 (both
+meshes, all clips) + anim phase B (blade gate, braid settle) + stage/select/Duel captures + perf at both tiers (stage-1 2P boss) →
+promote only if clearly better than r18 (backup + SHA record).
+TRIS: stay ≤ 75k (body regions ~25.8k + new parts ~1k + head 7.7k + groom 32.7k + plait 10.7k + metal 1.9k ≈ 80k?): CHECK the total;
+if it exceeds 75k, cut groom/plait density first (hair only needs to look decent), not the face or hands.
+SEQUENCE: lead and texture artist start together (texture posts "phase ready" checkpoints in docs/notes/hero-seraphine.md). BLENDER
+SLOTS are shared with the Gorrim team (armour + face builders are running): expect "queued" waits; one Blender job each at a time.
+Dev servers: lead :5192, texture :5190 (shared with QA). TIME CAP ~60-75 min.

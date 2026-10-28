@@ -1,0 +1,34 @@
+SERAPHINE TEAM: REFERENCE ARTIST (GPT-6.1 Sol, medium; image generation). Project root /home/knotz2/code/KnotzCopperAx.
+First step of the per-model agent team rebuilding the hero SERAPHINE VEY (item hero-seraphine, board 6.67). Read docs/refs/README.md,
+docs/DESIGN.md (the hero table: 1.76 m, lithe agile blade-dancer; auburn braid, scale-leather armour, crimson sash, gold circlet with
+ONE small sun-disc at the brow, war paint; twin curved sabres Dawn (warm gold-bronze) & Dusk (dark violet steel); FIRE magic), and
+the existing sheets docs/refs/c2/heroes/seraphine_*.png (r17 head turnaround / profile hair closeup / select pose are the latest; the
+face expression and full sheets are older). Save PNG + .prompt.txt under docs/refs/c2/heroes/ as seraphine_r24_*.png. Reference
+only, never shipped. Keep her FLAT WRAPPED BOOTS (no heels) and the single sun-disc circlet (no pointed V circlet).
+THE BOARD'S GAPS to target (the last boards, 6.5-6.83): an unappealing face ("small flat-lidded eyes, broad flat nose, heavy square
+jaw, thin flat mouth, war paint like pink plaster"), hair as a ribbed "pumpkin helmet" with shelf edges and black wedges, a faceted
+braid, and a STOCKY figure ("thick upper arms, broad thighs, bulky greaves, wide shoulders, small head, short legs"). She must read as
+an appealing, lithe, athletic heroine (dancer-warrior), in the same painted-myth game style as Brann's new sheets
+(docs/refs/c2/heroes/brann_r19_*.png, for style match).
+STYLE: stylised painted-myth fantasy (Frazetta / Vallejo energy) as a modern stylised-PBR 3D game character render, quality of Absolum,
+Streets of Rage 4 and Trine 5. Chunky readable shapes, big clear value groups, hand-painted material detail. Plain neutral grey
+background, studio light + warm rim, no text/logos/watermark. Hair as big sculpted lock groups (not photoreal strands).
+MAKE 4 SHEETS (each one wide image, the same character in every view):
+  1. seraphine_r24_fullbody_turnaround.png: FRONT / 3-4 / SIDE / BACK, relaxed A-pose-ish stance, no weapons: LITHE athletic
+     proportions (long legs, slim arms and thighs, narrow waist, head not small), teal-green scale-leather torso armour, mid-brown
+     leather leggings, crimson sash with hanging ends, light wrapped greaves, flat wrapped boots, the long auburn braid down the back.
+  2. seraphine_r24_face_closeup.png: FRONT / 3-4 / PROFILE: an appealing stylised heroine face: larger slightly tilted eyes with a
+     dark lid/lash line and a catchlight, defined cheekbones, a narrower jaw and chin, a refined straight nose, shaped full lips, a
+     confident determined expression; a painted ochre/red war-paint stripe across the cheekbones with a soft broken edge; the gold
+     circlet with ONE small sun-disc at the brow.
+  3. seraphine_r24_hair_turnaround.png: head + shoulders, the HAIR is the subject, FRONT / 3-4 / PROFILE / BACK: auburn hair swept
+     back from a soft feathered hairline in large overlapping locks of different widths with volume off the skull (not a skin-tight
+     cap), temples covered to the ears, gathered into ONE thick, smooth, rounded plaited braid (big round plait segments, a smooth
+     gold cuff near the nape) falling to mid-back. Must NOT show: ribbed parallel "pumpkin" grooves, shelf edges, black wedges, a hard
+     straight edge from crown to ear, faceted/blocky braid segments.
+  4. seraphine_r24_poses.png: with both sabres: IDLE (light on her feet, sabres low and crossed), RUN (leaning forward, sabres
+     trailing), a high FLYING KICK, and the SELECT pose (hand on hip, S-curve contrapposto, confident). Arms, wrists and sabre angles
+     clear: the animator's reference.
+Generate, LOOK at each, regenerate (≤ 2 retries per sheet) if she reads stocky, the face isn't appealing, heels appear, the circlet is
+a V, the hair shows ribs/wedges, or text appears. Write docs/refs/c2/heroes/seraphine_r24_README.md (what each sheet is FOR / what to
+IGNORE). Don't edit other files; don't commit. End with ONE fenced json block: {"refs":[{"path":"..","for":"..","ignore":".."}],"rejected":N,"notes":".."}

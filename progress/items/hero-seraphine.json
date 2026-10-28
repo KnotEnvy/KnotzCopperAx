@@ -3,12 +3,13 @@
   "title": "Hero: Seraphine Vey (Blender)",
   "wave": "B",
   "status": "critic",
-  "iter": 18,
-  "score": 6.67,
+  "iter": 20,
+  "score": 6.17,
   "verdict": "FAIL",
-  "gap": "FINAL r16 (ref round): hair coverage credited; face not yet appealing heroine (eyes/jaw/nose), front hair pumpkin ribs, faceted braid below cuff, stocky select; possible braid-along-arm skin/spring bug in face cam",
-  "note": "Owner r18 validated release71840tris;59clips/354skin samples stretched0; braid fixed18deg. S1combat9.29ms; fresh combined11.97ms measured Brann71908 (later Brann50934 outside scope). Essential evidence complete; owner playtest ready.",
+  "gap": "Board C2 r25 xhigh fix (Muse 5.67 / Sol 7.08 / Opus 6.17) = 6.17 (r24 6.5). Credited: even lower face (muzzle gone), scale relief, active select guard, pumping run arms, round braid, good eyes. Gaps: FACE 3D FORM = flat mask: in profile the nose barely projects past the cheek, no chin point/jaw angle, jaw slopes into the neck; front: blob nose, flat stripe lips, war paint like dirt; select = pale blank face. HAIR crown = segmented skullcap / dark shelf above the ear. LEGS ~1.25x floor luminance, wraps = floor value, no rim light. Ragged chest-piece edges at the armpit/side + white scrap; fishnet-like grid on leggings; knock-kneed select pose; short sash tails.",
+  "note": "PROMOTED r25 fd62370ce3db4c303ce16b770cf526816af4110845dafe7d746326f852e93eec at01:59UTC; 69190tris, validatePASS,QA noFAIL,58clips/bothmeshes skin0,blade+drapePASS,face approved. GPU Low boss8.24ms est1650Ti/High1.17ms raw5070. Backup and evidence r25-fix/release/index.json. Pending board; displayed6.5/FAIL is priorr19 board result.",
   "shots": [
+    "progress/shots/hero-seraphine/r25-fix/release/views/candidate/select_both_ready_2x.png",
     "progress/shots/hero-seraphine/r18/panels/heads_old_new.png",
     "progress/shots/hero-seraphine/c2/r10rel/ingame/shot.png",
     "progress/shots/hero-seraphine/c2/r9rel/crops/r15_vs_r16.png",
@@ -173,8 +174,24 @@
       "verdict": "FAIL",
       "gap": "FINAL r16 (ref round): hair coverage credited; face not yet appealing heroine (eyes/jaw/nose), front hair pumpkin ribs, faceted braid below cuff, stocky select; possible braid-along-arm skin/spring bug in face cam",
       "shot": "progress/shots/hero-seraphine/c2/r10rel/ingame/shot.png"
+    },
+    {
+      "t": "2026-10-28T00:48:52.706Z",
+      "iter": 19,
+      "score": 6.5,
+      "verdict": "FAIL",
+      "gap": "Board C2 r24 TEAM rebuild (Muse 6.5 / Sol 7.17 / Opus 6.33) = 6.5 (r17 6.67). Credited: lithe proportions read (long slim legs, light boots), real almond eyes, round clean plait, braid hangs (never along the arm). Largest gap (all three): LOWER FACE = dark muzzle/mask: nose = one smudge (no bridge/nostrils/wings), lips a flat painted stripe, hard vertical light/dark split down the chin centre, lower cheek near-black vs lit upper cheek; select screen = pale blank face with dark muzzle. Also: plainest costume of the 3 heroes (matte teal tank + brown trousers; printed scale lines; crumpled pauldron strap; circlet wire vanishes) -> one layered saturated hero shape (sash tails, trim catching rim); crown = padded shells with dark lower shelf; passive sway-backed select pose; showcase run arms locked (no pump); dark trousers merge into the Duel floor (needs value/rim separation).",
+      "shot": "progress/shots/hero-seraphine/r18/panels/heads_old_new.png"
+    },
+    {
+      "t": "2026-10-28T02:19:43.173Z",
+      "iter": 20,
+      "score": 6.17,
+      "verdict": "FAIL",
+      "gap": "Board C2 r25 xhigh fix (Muse 5.67 / Sol 7.08 / Opus 6.17) = 6.17 (r24 6.5). Credited: even lower face (muzzle gone), scale relief, active select guard, pumping run arms, round braid, good eyes. Gaps: FACE 3D FORM = flat mask: in profile the nose barely projects past the cheek, no chin point/jaw angle, jaw slopes into the neck; front: blob nose, flat stripe lips, war paint like dirt; select = pale blank face. HAIR crown = segmented skullcap / dark shelf above the ear. LEGS ~1.25x floor luminance, wraps = floor value, no rim light. Ragged chest-piece edges at the armpit/side + white scrap; fishnet-like grid on leggings; knock-kneed select pose; short sash tails.",
+      "shot": "progress/shots/hero-seraphine/r25-fix/release/views/candidate/select_both_ready_2x.png"
     }
   ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-10-27T00:10:47.857Z"
+  "updated": "2026-10-28T02:19:43.173Z"
 }

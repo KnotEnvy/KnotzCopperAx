@@ -1,0 +1,29 @@
+SERAPHINE FIX ROUND (r25): COSTUME + HAIR FIXER and RELEASE OWNER (GPT-6.1 Sol, xhigh; Blender). Item: hero-seraphine, iter 20.
+Project root /home/knotz2/code/KnotzCopperAx. TIME CAP ~75 min. Read docs/notes/c2-briefs/team_seraphine_common.txt (rules; your dev
+server is :5192), the skill .claude/skills/kca-model-builder/, docs/notes/blueprints/hero_seraphine.md, the team notes in
+docs/notes/hero-seraphine.md "## Team round (r24)" (body, hair, texture, lead integration), and the r19 board verdicts
+progress/qa/board-c2/hero-seraphine-r19/seat-*.json. References: docs/refs/c2/heroes/seraphine_r24_fullbody_turnaround.png,
+seraphine_r24_hair_turnaround.png.
+STATE: as in fix_seraphine_face.txt (shipped r24 release SHA 3740a80d…, built by blender/build_hero_seraphine_team.py). Board 6.5.
+THE GAPS: (a) Opus: "the costume is the plainest of the three heroes on the select screen: a matte teal tank top, brown trousers and
+leg wraps read modern and generic, not Frazetta scale-leather; the scales are printed scallop lines; the pauldron strap is a crumpled
+brown sheet; the gold circlet is a wire that vanishes below close-up range. She needs one layered, saturated hero shape (sash tails, a
+hip or back layer, trim that catches the rim light)." Spark: "vest scales big but washed/low-contrast; the pauldron leading edge
+torn/jagged with dark smudging". (b) Opus: "in Duel the dark trousers and wraps merge into the brown arena; only the sabres and vest
+read". (c) Spark/Sol: "the crown still reads as padded shells / lobed pumpkin with a dark lower shelf".
+FIXES: (1) SCALE-LEATHER that reads: real relief (normal map) and value contrast in the scales (dark gaps, lit edges), a clean
+bevelled pauldron with a proper strap (no crumpled sheet, no jagged dark edge); (2) ONE LAYERED SATURATED HERO SHAPE: longer crimson
+sash tails that swing (kilt/cape spring chains if available), a hip or back layer, bronze/gold trim that catches the rim light; (3) the
+circlet thicker so the band and sun-disc read at select/stage distance; (4) VALUE SEPARATION: lighten/warm the leggings or add a rim/trim
+so the legs separate from brown floors (check stage 1 + Duel); (5) HAIR (decent only): soften the dark lower shelf of the crown (AO /
+under-layer value), break the padded-shell read with tapered lock overlaps where cheap. Parts: parts/body (+ retarget unchanged) and
+parts/hair; texture via blender/seraphine_texture.py.
+KEEP: lithe proportions (retarget v1), identity, skinCheck 0, validate PASS, qa_model no FAIL, tris ≤ 75k, perf both tiers. The face
+fixer works on parts/face at the same time: don't touch it.
+YOU OWN THE RELEASE: when both of you post "part ready" in docs/notes/hero-seraphine.md "## Fix round (r25)", run ONE
+--integrate --release (with the texture pack), validate + qa_model + skinCheck (both meshes, all clips) + stage/select/Duel captures +
+perf A/B at both tiers; ask the face fixer to verify the face; promote via the lead's atomic copy (backup + SHA) only if clearly better
+than r24. EVIDENCE: progress/shots/hero-seraphine/r25-fix/costume/ and /release/. Do not commit. Kill every process you start.
+End with ONE fenced json block:
+{"role":"costume-fix+release","promoted":true|false,"sha256":"..","tris":n,"fixes":{"scales":"..","hero_shape":"..","circlet":"..","value_sep":"..","hair":".."},
+ "validate":"..","qa":"..","skincheck_max":n,"perf":{"low":..,"high":..},"evidence":"..","open_issues":[..]}

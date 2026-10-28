@@ -1,0 +1,13 @@
+SERAPHINE TEAM: ORCHESTRATOR DECISIONS on the lead's plan (2026-10-27). Every team member reads this after their brief.
+D1 APPROVED: SHRINK / pull in the left pauldron (not remove), as the body role's LAST item, only with a clean seam (audit), so the
+   shoulders read narrower per the r24 sheet.
+D2 APPROVED: DROP the tasset skirt (r24 look; not a DESIGN identity item); the crimson sash ends hang over the leggings.
+D3 The FIRST builder to need Blender (face) runs `blender/build_hero_seraphine_team.py --smoke` first, fixes or reports interface
+   bugs in the notes (the lead's interface files may be fixed by that builder with a clear note if the fix is small), then proceeds.
+D4 The Seraphine team gets all three Blender slots during its build phase (face, hair, body); the Gorrim team waits. One Blender job
+   per builder at a time.
+D5 CONFIRMED: anim scope = idle / walk / run / select_stand / select_ready + Seraphine's spring settings + the new
+   tools/scenarios/team/blade_gate_dual.mjs; the anim role is Claude Opus 5.5 at HIGH (owner upgrade). Combat timing unchanged.
+D6 APPROVED: the texture artist may edit SELECT_GRADE.seraphine in src/ui/select3d.js if the new face needs the select light.
+QA critic: POLL for builder status/preview files and keep reviewing until all three builders end (don't stop when nothing is ready).
+Dev servers: :5190 QA + anim, :5191 face, :5192 hair, :5193 body.

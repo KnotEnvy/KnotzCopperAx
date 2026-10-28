@@ -1,0 +1,87 @@
+SERAPHINE TEAM (C2 r24, item hero-seraphine): COMMON RULES. Every team_seraphine_*.txt brief refers here.
+Project root /home/knotz2/code/KnotzCopperAx.
+
+READ FIRST (all roles): .claude/skills/kca-model-builder/SKILL.md and ALL of references/ (blueprint-template, build-script-rules,
+character-lessons, engine-checks, qa-guide — note qa_model.py's UV distortion check); the master blueprint
+docs/notes/blueprints/hero_seraphine.md (your rows in "Parts", your "Form targets", "Parts interface", "Acceptance gates");
+docs/refs/c2/heroes/seraphine_r24_README.md and the sheets your brief names. Then team_seraphine_decisions.txt if it exists (the
+orchestrator's answers to the lead's open questions; it overrides this file). The skill's process is mandatory: blueprint section →
+script → Blender QA loop → engine checks → hand-off.
+BASELINE (r18 = donor, everyone compares against it): qa_model progress/qa/model/hero_seraphine_team/0-baseline/ (sheet_head,
+sheet_clay, sheet_tex, uv_padding, qa.json: FAIL = the hidden eyeballs) and engine shots progress/shots/hero-seraphine/r24-team/baseline/
+(close_0/35/90/180, full_0/90/180, idle/walk/run side strips, stage1 + 2x crop, duel_strip, select_stand / select_both_ready + 2x).
+The r17 board verdicts: progress/qa/board-c2/hero-seraphine-r17/seat-*.json.
+
+TOOLS
+- Node: /home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (call it by this path; the "fnm env" error line every
+  shell prints is harmless). Below, NODE = that path. PY = ~/.local/opt/blender-5.2.1-linux-x64/5.2/python/bin/python3.13 -I
+  (Blender's bundled python: numpy, no PIL, no Blender slot).
+- Blender ONLY through `NODE tools/blender-run.mjs --what "<label>" --owner seraphine-team-<role> --mem-mb <MB> [--log <file>] -- -b
+  --factory-startup -P <script> -- <args>`. Never call blender directly; never bypass "waiting"/"queued". ONE Blender job of your own at
+  a time. Machine cap = 3 Blenders, shared with the GORRIM team running at the same time: SERAPHINE BUILDERS GO FIRST on the slots
+  (orchestrator rule); still, keep jobs short (previews, not releases) and never hold a slot idle. `NODE tools/blender-run.mjs --status`.
+- Model QA: `NODE tools/blender-run.mjs --what "qa seraphine <role> <iter>" --owner seraphine-team-<role> --mem-mb 6000 -- -b
+  --factory-startup -P .claude/skills/kca-model-builder/scripts/qa_model.py -- --glb <glb> --out
+  progress/qa/model/hero_seraphine_team/<role>/<iter>`. LOOK at sheet_head / sheet_clay / sheet_tex / uv_padding every time.
+- Captures ONLY through `NODE tools/capture.mjs --host http://127.0.0.1:<your port> ...` (shared Xvfb, real GPU; ≤ 2 of your own at a
+  time; they wait while a Blender GPU job runs, that is normal). The shared camera set (no public/ edits; routes the GLB URL):
+    HERO=seraphine HERO_GLB=<your .glb> [SKIP=stage,duel,select] NODE tools/capture.mjs --host http://127.0.0.1:<port>
+      --url "/?mode=title&mute&capture=1&drs=0" --scenario tools/scenarios/team/hero_views.mjs --out <dir>
+  (close_{0,35,90,180}, full_{0,90,180}, idle/walk/run strips, stage1 + 2x, duel_strip, select + 2x; glb.json records the SHA). Same
+  cameras as the baseline: make side-by-sides (baseline left, yours right). Other scenarios in tools/scenarios/team/ (views, sheets,
+  clip_contract, blade_gate, select) are Brann-era; read them before reuse.
+- Dev servers (the orchestrator started them; NEVER start/stop/restart one): :5190 QA + anim, :5191 face, :5192 hair, :5193 body. They
+  all serve the same working tree: src/ edits by the anim role show up everywhere.
+
+THE PARTS INTERFACE (blender/seraphine_team.py + blender/build_hero_seraphine_team.py; owner = lead; import, never edit)
+- DONOR = r18 GLB + extracted maps in progress/tmp/seraphine_team/donor/ (read-only; SHA-checked). `D = seraphine_team.Donor()` gives
+  D.mesh["body"] / D.mesh["groom"] (P, F, UV per corner, N per corner, Wn dense weights over D.bones, pos_id welded ids, comp,
+  region per triangle), D.joints (rest heads), D.parent. Regions + counts + boxes: donor/donor.json. Blender frame (Z up, she faces
+  -Y, her LEFT = +X), metres, DONOR rest pose. Do NOT import the donor mesh with the glTF importer to edit it (order changes);
+  for an armature in Blender use build_hero_seraphine_team.import_armature().
+- OUTPUTS go ONLY to progress/tmp/seraphine_team/parts/<role>/: parts via save_part (meta "mesh": "body"|"groom", "replaces": [regions you
+  own]), edits via save_edits (face/body roles: moved body-mesh vertices + optional re-UV into your tile), the body role's
+  retarget.json, tiles/<tile>_{albedo,orm,normal}.png at the exact tile px size (CONFIG['tiles']). Scratch: progress/tmp/seraphine_team/<role>/.
+- Check: `$PY blender/seraphine_team.py --check-part progress/tmp/seraphine_team/parts/<role>` → "ok": true (format, owned regions,
+  budget, bones, hair weights, edit audit, retarget sanity).
+- Preview: `-P blender/build_hero_seraphine_team.py -- --preview-role <role> [--retarget on|off] --out
+  progress/tmp/seraphine_team/<role>/preview/<iter>` → hero_seraphine.glb (donor + only your outputs; local tiles get preview
+  materials). The bpy half was written without a Blender run: the FIRST builder to start runs `--smoke --out
+  progress/tmp/seraphine_team/smoke` (donor round-trip, ~1-2 min) and posts the result as a checkpoint ("smoke ok: tris 71,840,
+  42 joints, 2 materials" or the traceback). If it breaks, fix the bug in a COPY of the function inside your own module, note it, and
+  the lead fixes the shared file at integration.
+- RETARGET (body role owns parts/body/retarget.json): integration maps every vertex — donor AND your parts, through their skin
+  weights — and every rest joint with the same per-bone scale map, then re-grounds the feet. Face and hair author in the DONOR frame;
+  the head moves/scales rigidly with the head bone. Face + hair: preview once per iteration with --retarget on as well, to judge her
+  at the new proportions. `$PY blender/seraphine_team.py --retarget-report <json>` prints heights, widths, joint moves.
+- Weights for new geometry: nearest donor surface (copy brann_team.transfer_weights' approach into your module) with a bone allow-list;
+  hair = head + hair_1..5 only (the braid-along-arm bug; --check-part enforces it).
+- You may READ/copy patterns from blender/build_hero_seraphine.py, seraphine_*.py, brann_team.py, brann_face.py, brann_mane.py,
+  brann_gear.py, brann_fix*.py, build_enemy_skeleton_team.py (repair_smear) and blender/lib/** — never edit them (shared lib: additive
+  opt-in only and only if your brief allows; note every such change).
+
+STATUS + REVIEW LOOP (with the QA critic, Muse Spark)
+- After each preview + qa_model run write progress/tmp/seraphine_team/<role>/status.json:
+  {"role":"..","iter":N,"glb":"..","qa":"progress/qa/model/hero_seraphine_team/<role>/<iter>","shots":"..","ready_for_review":true,
+   "what_changed":"..","self_check":"..","final":false,"ts":"<ISO time>"}  (set "final": true on your last one).
+- The critic writes progress/tmp/seraphine_team/qa/<role>_iter<N>.md. Read the newest before your next change; don't wait > 5 min for
+  it. The critic's REJECT on an identity keep or a rejection-gallery item (ribs, wedges, shelf, faceted plait, heels, V circlet,
+  pink plaster paint, stocky read) is binding for your part.
+
+NOTES (checkpoints) in docs/notes/hero-seraphine.md under "## Team round (r24)" → your sub-heading "### <Role> (<model>)" (the lead
+created them). Re-read the file right before every write and insert with ONE small exact-match edit under YOUR sub-heading (never
+rewrite the file or other roles' lines). One "[r24 ckpt N]" line per meaningful step: what changed, why, QA numbers, evidence paths,
+open issues. Say what is NOT done.
+
+HARD RULES
+- Don't edit files outside your brief's ownership list. Don't touch public/ (only the integration lead promotes), src/ (only the anim
+  role and the texture artist, their named entries), the r18 builder scripts, seraphine_team.py / build_hero_seraphine_team.py,
+  the weapons (weapon_dawn/dusk), other roles' parts.
+- Rig contract: no new/renamed bones, bone directions/rolls unchanged, A-pose, sockets by name. Identity keeps (blueprint) win over
+  every reference.
+- Git: hands off (no add/commit/stash/checkout/reset).
+- Perf: no perfbench in the build phase (the integration lead does it). If you ever create public/_bench outputs, delete them.
+- Kill your own processes at the end (Blender jobs, captures, node scripts). Never kill other agents' processes (the Gorrim team runs
+  in parallel; its owners are gorrim-team-*).
+- Time cap is hard: at the cap stop iterating, leave your best iteration as your parts/<role>/ output, write the final checkpoint and
+  status ("final": true), end with your json block. A finished smaller improvement beats an unfinished big one.

@@ -1,0 +1,50 @@
+{
+  "seat": "sol",
+  "item": "hero-seraphine",
+  "round": 19,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6.5,
+    "lighting_render": 7,
+    "readability": 8,
+    "juice_feel": 7,
+    "fidelity_to_brief": 8,
+    "innovation": 6.5
+  },
+  "avg": 7.17,
+  "blind_tiles": {
+    "A": {
+      "score": 6.5,
+      "note": "blind/blind.png: readable dual-blade silhouette and coherent teal/crimson palette, but the small face, smooth hair mass and weak material detail look underfinished."
+    },
+    "B": {
+      "score": 7.5,
+      "note": "blind/blind.png: clear, expressive pixel silhouettes with economical anatomy and confident colour separation; detail is limited by the visibly retro presentation."
+    },
+    "C": {
+      "score": 9,
+      "note": "blind/blind.png: distinct character silhouettes, expressive anatomy and carefully differentiated materials and ornament give the lineup a convincing finished identity."
+    }
+  },
+  "blind_result": "Scores recorded before opening blind/key.json. Ours is A (6.5), below Golden Axe's select reference B (7.5) and below the modern SMITE 2 hero lineup C (9.0); modern-reference parity fails.",
+  "largest_gap": "The lower face still reads as an unfinished mask. In head_views_yaw.png (yaw 0/35/90) and crops_4x.png (face tile), shallow nose, mouth and chin forms are overwhelmed by a hard shadow division from nose to chin; the profile barely establishes the lips. Rework the lower-face planes and shading until the nose tip, separated lips and chin read clearly under the same key light, without the beard-like dark band, then verify that expression remains readable in views/select_both_ready_2x.png.",
+  "secondary_notes": [
+    "Credit for the higher score: stage1/stage1_still.png and views/select_both_ready_2x.png show long, slim legs and lighter boots; head_views_yaw.png shows visible almond eyes, a narrower jaw and a rounded braid. The lithe blade-dancer brief now reads.",
+    "crops_4x.png (profile/back hair tiles): the crown still resembles broad padded shells, with a conspicuous dark lower shelf. Give the swept locks tapered overlaps and more directional surface breakup.",
+    "views/select_both_ready_2x.png and showcase_walk/sheet.png / showcase_run/sheet.png: the held upper-body pose and select lean remain mannequin-like. Add purposeful shoulder, chest and head counter-motion so the gait and ready pose sell a dancer's balance."
+  ],
+  "evidence": [
+    "progress/qa/board-c2/hero-seraphine-r19/blind/blind.png",
+    "progress/qa/board-c2/hero-seraphine-r19/blind/key.json",
+    "progress/qa/board-c2/hero-seraphine-r19/stage1/stage1_still.png",
+    "progress/qa/board-c2/hero-seraphine-r19/stage1_sheet_mp4.png",
+    "progress/qa/board-c2/hero-seraphine-r19/duel_sheet_mp4.png",
+    "progress/qa/board-c2/hero-seraphine-r19/head_views_yaw.png",
+    "progress/qa/board-c2/hero-seraphine-r19/crops_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r19/views/select_both_ready_2x.png",
+    "progress/qa/board-c2/hero-seraphine-r19/showcase_idle/sheet.png",
+    "progress/qa/board-c2/hero-seraphine-r19/showcase_walk/sheet.png",
+    "progress/qa/board-c2/hero-seraphine-r19/showcase_run/sheet.png",
+    "progress/qa/board-c2/hero-seraphine-r19/seat-sol/stage1-spike-f58-f59.png"
+  ]
+}

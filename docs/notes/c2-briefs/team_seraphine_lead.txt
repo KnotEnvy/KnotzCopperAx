@@ -1,0 +1,49 @@
+SERAPHINE TEAM: MODEL LEAD, PHASE 1 = PLAN (Claude Opus 5.5, medium). Project root /home/knotz2/code/KnotzCopperAx.
+CONTEXT. Third use of the owner's per-model TEAM method with the skill .claude/skills/kca-model-builder/ (read SKILL.md and ALL of
+references/ first; note qa_model.py's new UV distortion check). Results so far: Brann 6.17 → 6.5; Skeleton + Hollow Knight 6.42 → 7.0
+(team build, then an xhigh fix round). Reuse what worked: read docs/RESUME.md (top), docs/notes/blueprints/hero_brann.md and
+enemies_skelknight.md, the Brann team briefs (docs/notes/c2-briefs/team_brann_*.txt, team_common.txt, team_brann_decisions.txt,
+team_brann_integrate_addendum.txt) and the skeleton/knight ones (team_skelknight_*.txt), plus the shared interface patterns
+(blender/brann_team.py + build_hero_brann_team.py = part-edit on a donor GLB; blender/skelknight_team.py = rebuild forks + promote
+with SHA records) and the reusable checks in tools/scenarios/team/.
+OWNER MANDATE: every model gets the team build, then an xhigh fix round, until nothing scores under ~6.5-7. Blender builders and the rig & animation role on HIGH,
+everyone else MEDIUM (fix rounds xhigh). Hair/fur only need to look decent; the rest of the model matters most. Heroes may use up to
+75,000 tris. Perf: Low = GTX 1650 Ti ≤ 12 ms (est.), High = RTX 4080 class (1440p ≤ 12 ms on the RTX 5070). Commit as we go (the
+orchestrator commits); don't push.
+THE ITEM: hero-seraphine (board 6.67 at r17; the r18 rebuild by Sol at 71,840 tris, with a refined face, smoother hair, braid arm
+weights 0 and an opt-in hairLimit spring, has NOT been boarded). Files: blender/build_hero_seraphine.py, seraphine_basemesh.py (CC0
+Blender Human Base Mesh head), seraphine_hair_cards.py, seraphine_scalp_flow.py, seraphine_mesh_clean.py, seraphine_mouth_finish.py;
+public/assets/models/hero_seraphine.glb (check the actual name in src/assets/manifest.js); notes docs/notes/hero-seraphine.md (all
+"Wave C2" sections). The r17 board verdicts progress/qa/board-c2/hero-seraphine-r17/seat-*.json: face not appealing (small
+flat-lidded eyes, broad flat nose with a dark nostril smudge, heavy square jaw/chin, thin flat mouth, pink-plaster war paint), hair a
+ribbed "pumpkin helmet" with shelf edges and black wedges, a faceted braid below the cuff, a STOCKY figure (thick upper arms, broad
+thighs, bulky greaves, wide shoulders, small head, short legs), a possible braid-along-arm bug, uneven face shading.
+NEW REFERENCE SHEETS (made for this team; the orchestrator reviews them before you start): docs/refs/c2/heroes/seraphine_r24_*.png
++ seraphine_r24_README.md (fullbody turnaround, face closeup, hair turnaround, poses). Also the r17 sheets.
+BASELINE first: run qa_model.py on the shipped GLB (one Blender slot via tools/blender-run.mjs), capture the select screen (both READY,
+2x crop), a stage-1 still, the close head views 0/35/90/180 and a Duel idle/run strip, so the team and the board have a before.
+THE TEAM you plan for (the orchestrator launches each from your briefs):
+  - FACE & HEAD specialist: GPT-6.1 Sol, high (Blender).
+  - HAIR & BRAID specialist: GPT-6.1 Sol, high (Blender): "decent" hair: no ribs/wedges/shelves, a smooth round braid.
+  - BODY & OUTFIT specialist: GPT-6.1 Sol, high (Blender): LITHE proportions (the board's stocky complaint), scale-leather armour
+    reading as scales, leggings, sash, greaves, flat wrapped boots, hands on the sabres.
+  - TEXTURE & MATERIAL: GPT-6.1 Sol, medium (integration phase): atlas, padding/dilation, UV distortion, value groups, rim scale,
+    war paint, SELECT_GRADE.seraphine in src/ui/select3d.js if the face needs the select light.
+  - RIG & ANIMATION: Claude Opus 5.5, HIGH (owner upgrade): re-weight after proportion changes, every gameplay clip still works (sabre grips,
+    the flying-kick dash, the braid spring + hairLimit, no braid-along-arm), select pose (the r24 poses sheet), Duel checks.
+  - QA & CRITIC: Muse Spark, medium (it ended early last time because nothing was ready; tell it to POLL for builder status files and
+    keep reviewing until the builders finish).
+  - LEAD (you): plan now; a later lead session integrates and promotes.
+Changing PROPORTIONS changes the rig rest pose: plan how (scale the body in the donor with matching bone moves, re-skin, keep bone
+names/hierarchy and the clips working) and who owns it (body specialist + anim). Machine: 3 Blender slots. Dev servers: :5190 QA +
+anim, :5191 face, :5192 hair, :5193 body (the orchestrator starts them). TIME: ~60-75 min per specialist build phase.
+YOUR JOB NOW (plan only; no Blender except the baseline QA run): (1) master blueprint docs/notes/blueprints/hero_seraphine.md (skill
+template: target read, identity keeps, references, previous failures, parts table with OWNER role, tri budgets ≤ 75k, form targets,
+value groups, sockets/springs, risks + checks, acceptance gates); (2) the PARTS INTERFACE (part-edit on the r18 donor like Brann's, or
+a fork rebuild like the skeleton/knight; decide and write it down; a shared module only if it helps; never change other assets'
+default builds); (3) SPECIALIST BRIEFS in docs/notes/c2-briefs/: team_seraphine_common.txt, _face.txt, _hair.txt, _body.txt,
+_texture.txt, _anim.txt, _qa.txt, _integrate.txt (same structure as the Brann/skeleton briefs: role + model, skill, owned files,
+inputs/outputs, form targets + refs, QA gates, checkpoint lines in docs/notes/hero-seraphine.md under "## Team round (r24)", dev
+port, time cap, json block); (4) a short reply: the interface in five lines, files written, decisions needed. Don't edit src/,
+public/ or existing builder scripts in this phase. Git: hands off. End with ONE fenced json block:
+{"blueprint":"..","briefs":[".."],"interface":"..","baseline":"..","decisions_needed":[".."]}

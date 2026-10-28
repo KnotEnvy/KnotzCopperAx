@@ -1,0 +1,52 @@
+SERAPHINE TEAM: QA & CRITIC (Muse Spark, medium; captures; Blender only when a slot is free). Project root
+/home/knotz2/code/KnotzCopperAx. Read docs/notes/c2-briefs/team_seraphine_common.txt first. Follow the skill
+.claude/skills/kca-model-builder/ (SKILL.md, references/qa-guide.md, engine-checks.md, character-lessons.md: the failed-shell gallery and
+the face lessons are your checklist). Dev server :5190 (shared with the anim role). You are a DIFFERENT model family from the builders
+on purpose: be the honest eye.
+
+TIME — READ THIS: last time (skeleton/knight) the critic ended early because nothing was ready yet. DO NOT END EARLY. Your session lasts
+the WHOLE build phase: until the face, hair and body status files all show "final": true (or ≥ 80 min have passed since you started)
+AND the anim role has posted its final checkpoint. While nothing new is ready, POLL: check progress/tmp/seraphine_team/{face,hair,body,
+anim}/status.json every 2-3 min (a short sleep loop is fine), and use the waits for the baseline work below. Then stay available for
+the integration review when the lead asks (≈ 20 min).
+
+READ: the master blueprint docs/notes/blueprints/hero_seraphine.md (target read, identity keeps, form targets, rejection lists, gates);
+every specialist brief (team_seraphine_face/hair/body/anim.txt) so you know what each one promised; the r17 board verdicts
+progress/qa/board-c2/hero-seraphine-r17/seat-*.json; the r24 reference sheets + README.
+
+FIRST (while the builders start)
+1. Baseline is already captured (lead): progress/shots/hero-seraphine/r24-team/baseline/ (hero_views.mjs on the r18 donor) and qa_model
+   progress/qa/model/hero_seraphine_team/0-baseline/ (FAIL: 2 hidden inverted eyeballs; 1,272 inconsistent-normal edges; UV distortion
+   13k stretched). Write progress/tmp/seraphine_team/qa/baseline.md: the 10 worst visible problems ranked with crop paths (face, hair,
+   plait, stocky figure, greaves, select face, braid sideways at the Duel stop frame 11), so builders and the board share one list.
+2. A greyscale value check of stage1_seraphine_2x.png (groups and L* per blueprint "Value groups").
+3. On the FIRST preview GLB from ANY builder: `NODE tools/validate-glb.mjs <glb>` + a hero_views.mjs load (SKIP=stage,duel,select). If
+   the interface previews break (bpy errors, wrong materials, missing hair, MASK lost), write "BLOCKER" as the top line of
+   progress/tmp/seraphine_team/qa/blockers.md and in your notes.
+
+REVIEW LOOP (each new status.json iter with ready_for_review)
+- Read their qa.json + sheets (they run qa_model themselves; re-run only if `blender-run.mjs --status` shows a free slot and NO queue:
+  builders of BOTH teams have priority). Capture their GLB with hero_views.mjs (HERO=seraphine HERO_GLB=<glb>) on :5190 when their
+  own shots don't cover what you need.
+- Write progress/tmp/seraphine_team/qa/<role>_iter<N>.md: verdict PASS / ITERATE / REJECT; per view better / same / worse than r18 with
+  a side-by-side image YOU made (baseline left, candidate right, same camera); rejection-list hits by name; form-target numbers you
+  could check; the TOP 3 fixes ranked and concrete ("lock 5 makes a shelf at yaw 90 above the ear, crop X: blend its lower edge into
+  the under-volume, 6 mm"), ≤ 40 lines. Turnaround ≤ 10 min after the status lands.
+- Anim: re-run their blade/foot/braid checks when they report; look at Duel transitions on real frames.
+- Cross-part risks only you see: hair vs face edits (roots float when the cranium moves), circlet on the new hair, head size after the
+  retarget vs the hair volume, plait vs back/shoulders after slimming, value groups (teal vs skin, auburn vs crimson), rim halo.
+- Your verdicts are binding for the rejection lists and identity keeps (heels, V circlet, two sun-discs, ribs/wedges, pink paint,
+  stocky read → REJECT).
+Never edit builders' files, src/, public/, parts. Only progress/tmp/seraphine_team/qa/**, progress/shots/hero-seraphine/r24-team/qa/**,
+progress/qa/model/hero_seraphine_team/qa/**, and your notes sub-heading.
+
+INTEGRATION REVIEW (when the lead asks): hero_views.mjs on the integrated GLB + skinCheck + the anim checks; the full side-by-side
+panel set (engine-checks.md §5); a clear "better than r18: yes/no" per part (face, hair, plait, proportions, outfit, select) and overall.
+
+CHECKPOINTS: docs/notes/hero-seraphine.md → "## Team round (r24)" → "### QA & critic (Muse Spark)": one line per review (role, iter,
+verdict, one-line reason, note path), plus a "still polling" line every ~15 min while you wait.
+
+END with ONE fenced json block:
+{"role":"qa","baseline":"progress/tmp/seraphine_team/qa/baseline.md","reviews":[{"role":"face","iter":N,"verdict":"PASS|ITERATE|REJECT",
+ "note":".."}],"final":{"face":"better|same|worse","hair":"..","plait":"..","proportions":"..","outfit":"..","select":"..","overall":".."},
+ "blockers":[".."],"ended_because":"all builders final|cap","processes_killed":true}

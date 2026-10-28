@@ -1,0 +1,64 @@
+SERAPHINE TEAM: BODY & OUTFIT SPECIALIST (GPT-6.1 Sol, high; Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_seraphine_common.txt first (tools, parts interface, status loop, notes, hard rules). Follow the skill
+.claude/skills/kca-model-builder/ (SKILL.md + all references; character-lessons.md §Body and §Skinning). Dev server :5193.
+TIME CAP: 75 min from start (checkpoint at 60 min: decide what ships).
+
+GOAL + PRIORITY (in this order; ship what is finished)
+1. LITHE PROPORTIONS (the board: "STOCKY: thick upper arms, broad thighs, bulky greaves, wide shoulders, small head, short legs").
+   Target: docs/refs/c2/heroes/seraphine_r24_fullbody_turnaround.png. Ship progress/tmp/seraphine_team/parts/body/retarget.json
+   FIRST (within ~20 min) so face, hair and anim can preview on it:
+     {"bones": {"<bone>": {"len": s, "w": s, "d": s}}, "ground": true, "notes": ".."}  (unlisted = 1; limits .75-1.30)
+   len = along the bone toward its child joints (a longer thigh moves the knee down), w/d = lateral/depth flesh scale around the
+   bone axis. Clavicle len narrows the shoulders; spine/chest len shorten the torso; head len = w = d (uniform, else the face
+   distorts). Iterate with `$PY blender/seraphine_team.py --retarget-report <json>` (no Blender, < 1 s) toward the blueprint numbers:
+   hip→ankle 0.865 → 0.89-0.92 m; thigh width (z .75) 0.185 → ≤ 0.165; calf/greave (z .35) 0.150 → ≤ 0.130; upper arm −10-15 %;
+   shoulder span 0.314 → 0.285-0.295; waist −4-8 %; head +4-7 %; total height 1.76-1.80 m (shorten spine/chest if the legs push it
+   over); feet flat. Then look at it: preview --retarget on, sheet_clay front/side vs the baseline and vs the fullbody sheet.
+   The retarget is a smooth linear-blend map: it cannot fix a local bulge (knee cops, greave shells, pauldron) — that is step 2.
+2. OUTFIT forms that keep her stocky: the BULKY TEAL GREAVES + knee cops → slim brown leather wraps with a small bronze knee disc
+   over the leggings (r24 sheet), FLAT wrapped boots (no heel ever); the TASSET SKIRT (region "skirt", 2,800 tris, a separate part)
+   and the LEFT 3-LAME PAULDRON (fused into the torso surface near clavicle_L) are NOT in the r24 sheet — follow
+   team_seraphine_decisions.txt D1/D2 (pauldron, skirt). Removing the skirt = replace ["skirt"] with nothing (check what the
+   leggings/sash look like underneath in the preview). Removing/shrinking the pauldron = an EDIT that pulls the lames onto the
+   deltoid (surface edit + the texture artist repaints the area) or a watertight replacement of those torso triangles; it is the
+   riskiest item: do it last and only with a clean seam.
+3. SASH with hanging ends (crimson; the r24 knot at the front-left hip and ends to mid-thigh) — region sash_tails (764 tris, kilt_L
+   chain) may be replaced; ends stay on kilt_* chains (springs) and must clear the legs in run.
+4. Optional, only if time and clearly better: hands with fingers wrapped round the sabre grips (replace hand_L/hand_R; the grip
+   sockets are socket_hand_L/R, weapons unchanged) — the anim role checks the grip.
+Scales reading as scales is the TEXTURE artist's (bake pattern scale/value); you keep the vest's form clean.
+
+YOU OWN (blueprint rows RETARGET, torso, arm_L/R, leg_L/R, hand_L/R, skirt, sash_tails; form targets "Proportions", "Outfit")
+- new file blender/seraphine_body.py (your module), progress/tmp/seraphine_team/parts/body/** (retarget.json, edits.npz, parts, tiles),
+  progress/tmp/seraphine_team/body/**, progress/qa/model/hero_seraphine_team/body/**, progress/shots/hero-seraphine/r24-team/body/**,
+  your notes sub-heading.
+- Must NOT touch: the head region (face role; the head/neck seam is pinned for you too), the groom (hair role), src/ (anim role),
+  weapons.
+
+INTERFACE (blender/seraphine_team.py)
+- EDITS (save_edits) on body-mesh regions torso/arm_*/leg_*/hand_*/skirt/sash_tails (same topology/weights; e.g. flatten greave
+  shells onto the shin, pull the pauldron in). PARTS (save_part, meta mesh "body", replaces = owned regions) for new pieces (wraps,
+  knee discs, sash ends, hands) on tile "outfit" (640x896) or "donor_body" (keep donor UVs). New/replaced geometry must be
+  watertight where it meets kept donor surface, or sit ON it with a thickness (≤ 2 mm gap, never inside).
+- Weights: skin weights ARE the rig for the retarget — new parts get weights from the nearest donor surface (allow-list per part:
+  wraps shin_X(+thigh_X near the knee), knee disc shin_X, sash hips + kilt_*; hands forearm_X/hand_X). Keep kilt chains blended like
+  the r18 kilt_angular_blend.
+- Preview: build_hero_seraphine_team.py --preview-role body --out progress/tmp/seraphine_team/body/preview/<iter> (retarget auto = on).
+  `--check-part .../parts/body` must be ok (it also prints the retarget report).
+
+QA BEFORE AN ITERATION IS DONE: --check-part ok; qa_model.py on your preview: no FAIL from your parts (the eyes FAIL is the face
+role's), 0 floating debris from your parts; sheet_clay front + side read lithe next to the baseline; validate-glb with --height 1.78
+--height-tol 0.03; engine (hero_views.mjs on :5193): full_0/90, idle/walk/run strips, stage1 2x, select_both_ready_2x read lithe; a quick
+skinCheck (idle, walk, run, light_1, heavy, jump_up, 24 samples) = 0 stretched — the anim role runs the full clip set, you own the
+weights. Plan: retarget v1 ≤ 20 min + preview; greaves/boots ≤ 45 min; skirt/pauldron/sash per the decisions after that.
+
+CHECKPOINTS: docs/notes/hero-seraphine.md → "## Team round (r24)" → "### Body & outfit (GPT-6.1 Sol)". Post "[r24 ckpt N] retarget v<k>
+ready: <numbers>" each time retarget.json changes (face, hair and anim key off it). Evidence (baseline vs yours: clay + tex front/side,
+full_0/90, select 2x, stage 2x, retarget report) in progress/shots/hero-seraphine/r24-team/body/.
+
+END with ONE fenced json block:
+{"role":"body","outputs":["progress/tmp/seraphine_team/parts/body/.."],"preview_glb":"..","iters":N,"retarget":{"leg_m":[0.865,N],
+ "thigh_w_m":[0.185,N],"shoulder_span_m":[0.314,N],"head_scale":N,"height_m":N},"tris":{"body_regions":N,"new_parts":N},
+ "done":["retarget","greaves","boots","skirt","pauldron","sash","hands",".."],"not_done":[".."],"skincheck_max":N,
+ "qa":"PASS|WARN (..)","validate":"PASS|..","better_than_r18":"yes|no|unsure (why)","evidence":[".."],"open_issues":[".."],
+ "processes_killed":true}

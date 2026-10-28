@@ -1,0 +1,28 @@
+SERAPHINE FIX ROUND (r25): FACE FIXER (GPT-6.1 Sol, xhigh; Blender). Item: hero-seraphine, iter 20. Project root
+/home/knotz2/code/KnotzCopperAx. TIME CAP ~75 min. Read docs/notes/c2-briefs/team_seraphine_common.txt (rules; your dev server is
+:5191), the skill .claude/skills/kca-model-builder/, docs/notes/blueprints/hero_seraphine.md, the team notes in docs/notes/hero-seraphine.md
+"## Team round (r24)" (face role + lead integration), and the r19 board verdicts progress/qa/board-c2/hero-seraphine-r19/seat-*.json
+(+ seat-opus/ crops). Reference: docs/refs/c2/heroes/seraphine_r24_face_closeup.png.
+STATE: shipped public/assets/models/hero_seraphine.glb = the r24 team release (SHA 3740a80d…; r18 backup in
+progress/tmp/seraphine_team/integrate/promoted_backup/). Built by blender/build_hero_seraphine_team.py (part-edit on the r18 donor:
+parts/face, parts/hair, parts/body + retarget.json v1; texture via blender/seraphine_texture.py). Board 6.5.
+THE GAP (all three seats, largest): the LOWER FACE (nose to chin) reads as a dark muzzle/mask: "the nose has no bridge, wings or
+nostrils (one dark smudge); the lips are a flat painted stripe with no volume; the shading drops from a lit upper cheek (~RGB 154,92,63)
+to a near-black lower cheek (~52,17,8) with a hard vertical light/dark split down the chin centre; at the select screen she becomes a
+pale blank face with a dark muzzle." Spark: also "an opaque plaster-like war-paint stripe" and "outside the close crop the eyes and lid
+line vanish (blank oval)".
+FIXES: (1) SCULPT the lower face in your face part (blender/seraphine_face.py; Tier A edits or a denser face mesh with a watertight
+seam audit): a nose bridge, nose wings and nostrils, upper + lower lips with real volume and shadowed corners, a smooth chin with NO
+centre crease (check normals: the hard vertical split is almost certainly a normal/crease or a UV seam down the chin midline: find and
+fix it), a gradual light-to-shadow falloff; target lower-face skin within ~15 % of the forehead brightness at yaw 0 and 35. (2) The face
+tile: blended war-paint pigment following the facial planes (soft broken edges, not an opaque plaster stripe), lip tone, a lid/lash line
+and iris/catchlight that survive at the select distance (raise their contrast/size modestly), cheekbone light. (3) If the select screen
+still flattens her face after (1)-(2), adjust SELECT_GRADE.seraphine in src/ui/select3d.js (owner-approved for this item).
+KEEP: identity (r24 refs), the eyes fix, the rest of the model, skinCheck 0 (all clips, both meshes), validate PASS, qa_model no FAIL,
+tris ≤ 75k, perf both tiers. Another fixer (costume + hair) works at the same time on parts/body + parts/hair: don't touch those.
+WORKFLOW: scratch previews (--preview-role face) → QA + engine close views 0/35/90 + select both READY 5x face crop → ONE integrated
+release together with the costume fixer: COORDINATE through docs/notes/hero-seraphine.md "## Fix round (r25)" — the costume fixer
+runs the final --integrate --release after both of you post "part ready"; you then verify the face in the release. Promote via the
+lead's atomic-copy recipe (backup + SHA) only if the release is clearly better than r24. EVIDENCE: progress/shots/hero-seraphine/r25-fix/face/.
+Do not commit. Kill every process you start. End with ONE fenced json block:
+{"role":"face-fix","part":"..","tris":{..},"lower_face_vs_forehead_pct":n,"chin_crease":"fixed|..","evidence":"..","open_issues":[..]}

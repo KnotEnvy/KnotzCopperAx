@@ -29,40 +29,98 @@ const TUCK_LEGS = pose(leg('L', { thigh: [0.9, -0.3, -0.12], shin: [-0.5, -0.9, 
   leg('R', { thigh: [0.75, -0.55, 0.12], shin: [-0.6, -0.8, 0.1], toe: [0.4, -0.9, 0] }));
 
 // ----------------------------------------------------------------------------------------------- locomotion
+// C2 r25 (anim fix; board r19 Sol: "held upper body ... mannequin-like"): dancer's balance. The arms swing
+// contralateral to the legs (right hand forward as the left foot lands, ph 0) instead of a quarter cycle late; the chest
+// counter-rotates against the pelvis (net shoulders ~7 deg the other way) while the head holds the line (look .9) and
+// counter-tilts the shoulder roll; clavicles ride forward/back with each arm; a light bounce (bob + chest pitch twice a
+// cycle); the sabres' wrists lag the hands (follow-through), so the blades flick instead of hanging rigid.
+const TAU = Math.PI * 2;
 const walk = gait({
-  P: 0.56, v: 3.85, duty: 0.48, cx: 0.38, lift: 0.12, heel: 0.12, bob: 0.03, hipsY: -0.08, twist: 10, lean: -7, width: 0.0,
+  P: 0.56, v: 3.85, duty: 0.48, cx: 0.38, lift: 0.12, heel: 0.12, bob: 0.036, hipsY: -0.08, twist: 10, lean: -7, width: 0.0,
   upper: (ph) => {
-    const s = Math.sin(ph * Math.PI * 2);
+    const a = TAU * ph, c = Math.cos(a), w = Math.cos(a - 0.9), s = Math.sin(TAU * (ph - 0.24)), c2 = Math.cos(2 * a);
+    const y = -0.5 + 0.03 * c * c;
     return {
-      wpn: W([0.28 + s * 0.1, -0.5, 0.42], dir(30 + s * 10, -30), [0, 0.3, 1]),
-      wpnL: WL([0.28 - s * 0.1, -0.5, -0.42], dir(-30 + s * 10, -30), [0, 0.3, -1]),
+      pose: { ...torso({ pelvis: -8 * c, yaw: 15 * c, pitch: -7 - 1.5 * c2, roll: 3 * s, pelvisRoll: -3 * s, look: 0.9, hr: -1.5 * s }),
+        clavicle_R: [-1 - c, 6 * c, 0], clavicle_L: [1 - c, 6 * c, 0] },
+      wpn: W([0.28 + 0.13 * c, y, 0.42], dir(30 + 12 * w, -30 + 7 * w), [0, 0.3, 1]),
+      wpnL: WL([0.28 - 0.13 * c, y, -0.42], dir(-30 + 12 * w, -30 - 7 * w), [0, 0.3, -1]),
     };
   },
 });
-const run = gait({
+// C2 r24 (anim): push-off toe lift. The gait pitches the foot toes-down (pushOff) faster than it raises the ankle, so the
+// boot tip sank up to 33 mm into the floor (foot probe, r18). Raise the ankle so the boot pivots on its tip instead.
+const TOE_L = 0.21;
+// Blade sweep for the run pump: c = 1 leading → c = 0 the mid direction → c = -1 trailing (quadratic blend, normalised).
+const sweep = (lead, mid, trail, c) => {
+  const a = ((1 + c) * (1 + c)) / 4, m = (1 - c * c) / 2, b = ((1 - c) * (1 - c)) / 4;
+  const v = [0, 1, 2].map((i) => a * lead[i] + m * mid[i] + b * trail[i]), l = Math.hypot(...v) || 1;
+  return v.map((x) => x / l);
+};
+const toeLift = (f) => (f && f[3] < 0 ? [f[0], Math.max(f[1], TOE_L * Math.sin((-f[3] * Math.PI) / 180)), ...f.slice(2)] : f);
+const lifted = (keys) => keys.map((k) => ({ ...k, footL: toeLift(k.footL), footR: toeLift(k.footR) }));
+const runKeys = lifted(gait({
   P: 0.5, v: 8.84, duty: 0.22, cx: 0.44, lift: 0.36, heel: 0.1, bob: 0.05, hipsY: -0.1, hipsX: 0.08, twist: 9, lean: -24,
   flight: 0.15, strike: 4, pushOff: 42, width: 0.0,
   upper: (ph) => {
-    const s = Math.sin(ph * Math.PI * 2);
-    return {  // blades trailing: the dancer's sprint
-      wpn: W([-0.3 - s * 0.06, -0.34, 0.42], dir(172, -8 + s * 4), [0, 0.3, 1]),
-      wpnL: WL([-0.3 + s * 0.06, -0.34, -0.42], dir(-172, -8 - s * 4), [0, 0.3, -1]),
+    // C2 r25 (anim fix; board r19 Opus: "one fist stays locked at the hip and the gold sabre is held stiff and level;
+    // the arms never pump"): both arms PUMP contralateral to the legs (right hand forward as the left foot lands), the
+    // leading sabre angled forward-up, the trailing one back-up; between them each blade sweeps up and OUT over the
+    // shoulder line (never down: tips stay high, nothing crosses the legs or the hip drape), its wrist lagging the hand.
+    // The pelvis turns with the forward leg and the chest counter-rotates (net shoulders ~9 deg the other way), the
+    // clavicles push forward with each arm, the chest dips at every contact; the head holds the line (look .88).
+    const a = TAU * (ph + 0.03), c = Math.cos(a), cb = Math.cos(a - 0.4), s = Math.sin(TAU * (ph - 0.11));
+    const hand = (k) => [0.02 + 0.4 * k, -0.17 + 0.12 * k - 0.06 * (1 - k * k), 0.45 - 0.02 * k + 0.03 * (1 - k * k)];
+    const R = hand(c), L = hand(-c);
+    return {
+      pose: { ...torso({ pelvis: -10 * c, yaw: 19 * c, pitch: -24 - 2 * Math.cos(2 * a), roll: 3.5 * s, pelvisRoll: -3 * s, look: 0.88 }),
+        clavicle_R: [-1.5 * (1 + c), 7 * c, 0], clavicle_L: [1.5 * (1 - c), 7 * c, 0] },
+      wpn: W(R, sweep(dir(24, 38), [0, 0.7, 0.72], dir(158, 30), cb), [0, 0.3, 1]),
+      wpnL: WL([L[0], L[1], -L[2]], sweep(dir(-24, 38), [0, 0.7, -0.72], dir(-158, 30), -cb), [0, 0.3, -1]),
     };
   },
-});
+}));
+// C2 r25: the loop STARTS at ph 0.25 (both blades mid-sweep, up and out = nearest the idle hold). Hero.js plays 'run'
+// from t 0 with a 0.1 s fade; from ph 0 the idle->run blend slerped Dusk the long way round (~130 deg in one frame,
+// gate whip 4,400 deg/s). Footstep events shift with it (L lands at n 0.77, R at 0.27).
+const RUN_START = 4;   // of 16 samples
+const run = runKeys.map((_, i) => ({ ...runKeys[(i + RUN_START) % runKeys.length], t: (i * 0.5) / runKeys.length }));
 
 // Seraphine owns both hover and READY presentation; confirmation must retain the body line.
+// C2 r25 (anim fix; board r19 Opus: "the select pose is passive and sway-backed, pelvis forward and sabres hanging low,
+// next to Brann's raised greatsword"): an ACTIVE dancer's guard. Weight forward over the balls of the feet (front heel
+// up, hips a touch forward, chest leaning in -6 instead of the r24 S-curve that pushed the pelvis out), chin level,
+// head turned toward the select camera (~20 deg to her right). Dawn (right) RAISED high above the right shoulder, blade
+// flaring up and out-back over the shoulder line (flat to the camera); Dusk (left) extended low and forward in guard,
+// pointing down-forward-left. One diagonal line from the raised gold sabre to the low violet one, both inside the frame.
+const SEL = (b) => ({
+  pose: { ...torso({ pelvis: -16 - b, yaw: 12 + b, pitch: -6 - b * 0.6, roll: 4, pelvisRoll: -6, look: 0.7, hy: -14, hp: 2.5 }),
+    clavicle_R: [-7 - b, 0, 0] },
+  hips: [0.03, -0.095 - b * 0.004, 0.02],
+  ...feet([0.2, 0.09, -0.03, -26, 8], [-0.17, 0.035, 0.06, -10, 30]),
+  wpn: W([0.16, 0.92 + b * 0.01, 0.4], dir(95 - b * 3, 48 + b), [0.9, 0.2, 0.35]),
+  wpnL: WL([0.44, -0.4 - b * 0.005, -0.28], dir(-38 + b * 2, -26 + b), [0.9, 0.2, -0.3]),
+});
+// C2 r25 (anim fix; board r19 Sol: counter-motion): the guard idle keeps r24's grips, feet and blade lines (gate-proven)
+// but breathes like a dancer: the weight sways between the feet (hips z) with the pelvis dropping on the free side, the
+// chest counter-rolls and turns a little, the head counter-tilts, the clavicles follow, a light 1 Hz bounce on the balls
+// of the feet, and both wrists play (Dawn's tip circles ±12 deg, Dusk's ±7 deg, out of phase). 24 samples, Catmull-Rom.
+const IDLE_FEET = feet([0.15, 0, -0.02, 0, 6], [-0.15, 0.03, 0.04, -7, 28]);   // r24: back foot dy .018 → .03
+const IDLE_KEYS = Array.from({ length: 25 }, (_, i) => {
+  const u = i / 24, a = TAU * u, s1 = Math.sin(a), c1 = Math.cos(a), c2 = Math.cos(2 * a);
+  return {
+    f: i * 5,
+    pose: { ...torso({ pelvis: -20 + 2 * c1, yaw: 8 + 3 * s1, pitch: -4 + 0.8 * c2, roll: 2 + 2.5 * s1, pelvisRoll: -3 * s1, look: 0.95, hr: -1.2 * s1 }),
+      clavicle_R: [-0.8 * (1 + s1), 2.5 * s1, 0], clavicle_L: [0.8 * (1 - s1), 2.5 * s1, 0] },
+    hips: [0.015 + 0.008 * c1, -0.045 - 0.004 * (1 - Math.cos(4 * a)), 0.012 * s1],
+    ...(i === 0 ? IDLE_FEET : {}),
+    wpn: W([0.38 + 0.02 * s1, -0.1 + 0.012 * c2, 0.3], dir(8 + 12 * Math.sin(a + 0.6), 25 + 6 * Math.sin(2 * a + 1)), [0, 0.3, 1]),
+    wpnL: WL([0.26 - 0.02 * s1, -0.32 + 0.01 * c2, -0.32], dir(-26 - 7 * Math.sin(a + 1.4), -24 + 4 * Math.sin(2 * a + 2)), [0, 0.3, -1]),
+  };
+});
 const SELECT_PRESENTATION = {
-  // C2 r10 (Seraphine iter 17): hip over the support foot, counter-rotated shoulders and bent off arm; weight over the
-  // right (back) leg with that hip up, the left knee relaxed forward/in on a raised heel, shoulders counter-tilted,
-  // head turned; Dawn lowered clear of the torso, Dusk held at the hip. The static presentation clears the body,
-  // so disable the gameplay blade guard, which otherwise rotates the low sabre up beside her face.
   frames: 120, loop: true, plant: 1, guard: 0, breathe: 0.8, tags: ['idle'],
-  keys: [
-    { f: 0, pose: { ...torso({ pelvis: -24, yaw: 29, pitch: -3, roll: 31, pelvisRoll: -20, look: 0.55, hy: -26, hp: 3, hr: -4 }), upperarm_L: [48, 0, -15] }, hips: [-0.015, -0.045, 0.18], ...feet([0.24, 0.10, 0.12, -35, 5], [-0.025, 0, -0.012, 0, 12]), wpn: W([0.14, -0.58, 0.53], dir(34, -58), [0.92, 0.19, 0.35]), wpnL: WL([0.12, -0.25, -0.36], dir(-90, -38), [0.92, 0.19, 0.35]) },
-    { f: 60, pose: { ...torso({ pelvis: -24, yaw: 30, pitch: -2, roll: 30, pelvisRoll: -20, look: 0.55, hy: -26, hp: 3, hr: -4 }), upperarm_L: [48, 0, -15] }, hips: [-0.015, -0.049, 0.18], ...feet([0.24, 0.10, 0.12, -35, 5], [-0.025, 0, -0.012, 0, 12]), wpn: W([0.14, -0.57, 0.53], dir(35, -57), [0.92, 0.19, 0.35]), wpnL: WL([0.13, -0.26, -0.36], dir(-90, -39), [0.92, 0.19, 0.35]) },
-    { f: 120, pose: { ...torso({ pelvis: -24, yaw: 29, pitch: -3, roll: 31, pelvisRoll: -20, look: 0.55, hy: -26, hp: 3, hr: -4 }), upperarm_L: [48, 0, -15] }, hips: [-0.015, -0.045, 0.18], ...feet([0.24, 0.10, 0.12, -35, 5], [-0.025, 0, -0.012, 0, 12]), wpn: W([0.14, -0.58, 0.53], dir(34, -58), [0.92, 0.19, 0.35]), wpnL: WL([0.12, -0.25, -0.36], dir(-90, -38), [0.92, 0.19, 0.35]) },
-  ],
+  keys: [{ f: 0, ...SEL(0) }, { f: 60, ease: 'inOut', ...SEL(1) }, { f: 120, ease: 'inOut', ...SEL(0) }],
 };
 
 export default {
@@ -70,22 +128,11 @@ export default {
   clips: {
     // riding: Dawn raised, Dusk held low along the flank (no reins — knees steer); a falling cut from the saddle
     ...rideSet({ carry: W([0.46, -0.02, 0.36], dir(10, 40), [0, 0.3, 1]), carryL: W([0.3, -0.36, -0.42], dir(160, -30), [0, 0.3, -1]), up: W([0.0, 0.86, 0.36], dir(170, 40), [0, 0, 1]), hit: W([0.8, 0.02, 0.3], dir(10, -24), [0, 0, 1]), follow: W([0.56, -0.42, -0.1], dir(-40, -50), [0, 0, 1]) }),
-    idle: {  // relaxed asymmetric guard; weight settles over a supporting leg
-      frames: 120, loop: true, plant: 1, breathe: 0.65, tags: ['idle'],
-      keys: [
-        { f: 0, pose: torso({ pelvis: -20, yaw: 8, pitch: -4, roll: 2, look: 0.95 }), hips: [0.015, -0.045, 0],
-          ...feet([0.15, 0, -0.02, 0, 6], [-0.15, 0.018, 0.04, -7, 28]),
-          wpn: W([0.38, -0.10, 0.30], dir(8, 25), [0, 0.3, 1]), wpnL: WL([0.26, -0.32, -0.32], dir(-26, -24), [0, 0.3, -1]) },
-        { f: 40, ease: 'inOut', pose: torso({ pelvis: -18, yaw: 10, pitch: -3, roll: 1, look: 0.95 }), hips: [0.025, -0.035, 0],
-          wpn: W([0.40, -0.08, 0.30], dir(10, 27), [0, 0.3, 1]) },
-        { f: 80, ease: 'inOut', pose: torso({ pelvis: -22, yaw: 7, pitch: -5, roll: 2, look: 0.95 }), hips: [0.005, -0.047, 0],
-          wpn: W([0.37, -0.11, 0.31], dir(7, 24), [0, 0.3, 1]), wpnL: WL([0.28, -0.30, -0.32], dir(-24, -22), [0, 0.3, -1]) },
-        { f: 120, ease: 'inOut', pose: torso({ pelvis: -20, yaw: 8, pitch: -4, roll: 2, look: 0.95 }), hips: [0.015, -0.045, 0],
-          wpn: W([0.38, -0.10, 0.30], dir(8, 25), [0, 0.3, 1]), wpnL: WL([0.26, -0.32, -0.32], dir(-26, -24), [0, 0.3, -1]) },
-      ],
+    idle: {  // relaxed asymmetric guard; weight settles over a supporting leg (C2 r25: IDLE_KEYS, dancer's balance)
+      frames: 120, loop: true, plant: 1, breathe: 0.65, tags: ['idle'], keys: IDLE_KEYS,
     },
     walk: { duration: 0.56, loop: true, keys: walk, events: [{ n: 0.02, name: 'footstep', foot: 'L' }, { n: 0.52, name: 'footstep', foot: 'R' }] },
-    run: { duration: 0.5, loop: true, keys: run, events: [{ n: 0.02, name: 'footstep', foot: 'L' }, { n: 0.52, name: 'footstep', foot: 'R' }] },
+    run: { duration: 0.5, loop: true, keys: run, events: [{ n: 0.27, name: 'footstep', foot: 'R' }, { n: 0.77, name: 'footstep', foot: 'L' }] },
 
     // ------------------------------------------------------------------------------------------- string
     // light_1: Dawn (right) flat forehand cut right → left (4 / 3 / 12)
