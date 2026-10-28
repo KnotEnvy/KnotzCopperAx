@@ -1,0 +1,27 @@
+SERAPHINE FIX ROUND 4 (r28): HEAD FIXER = FACE APPEAL (paint, eyes, brows, lips, jaw/neck at 3/4) + crown slits (GPT-6.1 Sol, xhigh;
+Blender). Item: hero-seraphine, iter 23. Project root /home/knotz2/code/KnotzCopperAx. TIME CAP ~75 min. Read
+docs/notes/c2-briefs/team_seraphine_common.txt (rules; dev server :5191), the skill .claude/skills/kca-model-builder/,
+docs/notes/hero-seraphine.md ("## Fix round 2 (r26)" face, "## Fix round 3 (r27)" head notes), and the r22 board verdicts
+progress/qa/board-c2/hero-seraphine-r22/seat-*.json (+ seat-opus/face_yawm25/shot.png, seat-sol/fresh-close/shot.png,
+crops4x/crops_grid.png, views/head_views_panel.png). Reference: docs/refs/c2/heroes/seraphine_r24_face_closeup.png.
+STATE: shipped r27 (SHA ce305edb…, committed 67a927e). Boards 6.17 → 6.33 → 6.33; bar 6.5. KEEP (credited): the r26 profile (nose,
+chin ahead of the lips), the r27 unified neck seam and nostrils.
+GAPS YOU OWN (Spark's largest gap; Opus):
+ (1) "FACE CLOSE-UP STILL A DOLL MASK: war paint is three opaque pink bars with hard pixel edges stamped across the cheeks and nose bridge;
+     eyes have yellowed sclerae with no catchlights under slab brows; mouth a thin downturned line with no lip volume" (Spark) and "plaster-
+     flat skin with no tonal breakup, a heavy square lower jaw and a thick column neck at 3/4" (Opus). Fixes: war paint as translucent,
+     feather-edged red-ochre streaks that FOLLOW the cheekbones (two tapered swipes under the eyes, multiply-blended into the skin, no
+     rectangle, nothing across the nose bridge unless it tapers); WHITE (slightly warm) sclerae and a specular catchlight (small bright
+     highlight in the iris/cornea texture or a glossier cornea material) with a weighted upper lid line/lashes shadow; brows thinner and
+     arched (shaped hair strokes, not slabs); lips with defined corners, a slight upturn or neutral line, a lit lower-lip top and a soft
+     shadow beneath; skin tonal breakup (warm cheeks/nose/ears, cooler jaw, subtle freckles or pores at low contrast); at 3/4 soften the
+     square lower jaw and slim the neck column (free head vertices only; keep the pinned seam and the profile measures).
+ (2) Crown, cheap only: remove the dark pinwheel swirl at the back and the remaining dark slits/sawtooth over the ear (texture/under-layer
+     colour). The owner says hair only needs to look decent.
+COORDINATE: the costume fixer (fix4_seraphine_costume.txt) owns seraphine_texture.py, parts/body and the release. You own parts/face +
+parts/hair and the face/hair texture regions (functions in your files or blender/seraphine_head_fix4.py the release calls; write the exact
+call in your notes). Post "head parts ready" under "## Fix round 4 (r28)" → "### Head (Sol)"; after the release, verify the head on the
+EXACT final SHA (close 0/35/90/180 + select 5x) and post "head verified" or the defect. Use at most ONE Blender slot.
+KEEP skinCheck 0, validate PASS, qa_model no FAIL, tris ≤ 75k. EVIDENCE progress/shots/hero-seraphine/r28-fix/head/ (r27 vs r28 4x front
+face, 3/4, profile, back crown). Do not commit. Kill every process you start. End with ONE fenced json block:
+{"role":"head-fix","fixes":{"paint":"..","eyes":"..","brows":"..","lips":"..","jaw_neck":"..","crown":".."},"tris":{"head":n},"evidence":"..","open_issues":[..]}

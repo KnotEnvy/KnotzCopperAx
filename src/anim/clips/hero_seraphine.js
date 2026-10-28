@@ -8,7 +8,7 @@
 // Dawn flat-to-camera over the attack frames 0.32 -> 0.95. Spin keys (blades out along chest +-Z while the pelvis turns
 // through 360 deg) use a chest-FORWARD flat ([1, 0, 0]): when the turning chest brings a blade into the screen plane, its flat
 // faces the camera (an up-flat there was a 7-10 px edge-on line at light_3's own contact frames).
-import { dir, W, torso, pose, gait, leg, feet } from './_kit.js';
+import { dir, W, torso, pose, gait, leg, feet, arm } from './_kit.js';
 import { rideSet } from './_ride.js';
 
 const WL = W;
@@ -45,16 +45,32 @@ const TAU = Math.PI * 2;
 // walk-tap -> idle -> run blend swing Dawn through the right thigh for a frame, gate r26 it1); (c) less repetition: the loop is TWO strides (1.12 s)
 // and the wrist play, hand height and blade lift vary on a half-rate wave, different per sabre (Dawn and Dusk no longer
 // mirror each other), so no two consecutive steps carry the blades the same way. Legs are the same gait twice.
+// C2 r28 (anim fix4; board r22 Sol: "walk keeps the elbows winged and wrists near the hips"): the arm IK bends each elbow
+// toward 0.4 x a fixed out-down-back default + 0.6 x the FK upper-arm direction, and with the upper arm left at the A-pose
+// (40 deg out) that pole points ~80% OUTWARD: winged elbows (walk upper arms 50 deg out of her side plane, elbows .22 m out).
+// ELBOW(bR, bL) = an FK upper-arm hint (chest frame, z = outward for that side) that only seeds the pole; the IK still owns
+// the arm. ONE shared configuration in idle + walk + run (r26 tried it in the walk alone: the walk-tap -> idle -> run blend
+// between two different elbow configurations swung Dawn through the thigh), so locomotion blends stay a pure elbow swivel.
+const ELBOW = (bR, bL = bR) => ({ ...arm('R', { upper: bR }), ...arm('L', { upper: [bL[0], bL[1], -bL[2]] }) });
+const EL_DOWN = [-0.45, -1, -0.08];   // elbows down and a little back, close to the ribs
+const ELBOW_DOWN = ELBOW(EL_DOWN);
+// run: the hint follows the pump (k = 1 hand forward: elbow down under the shoulder; k = -1 hand back: elbow back, up and out).
+// A little more outward than EL_DOWN all through the pump: the plait swings ~15 deg sideways in the run and a fully tucked elbow
+// passed 9 cm from it (gate it2/it3 braid-arm .093 m; r27 .137 m with the elbows winged .33 m out).
+const elRun = (k) => { const u = (1 + k) / 2; return [-0.85 + 0.45 * u, -0.45 - 0.55 * u, 0.35 - 0.2 * u]; };
 const WALK_P = 0.56;
+// C2 r28: hands forward of the hips and in (z .38 -> .3, x .3 -> .42 arm lengths), elbows down by the ribs; Dawn's tip
+// forward-out and DOWN (az 32 -> 14, a real downward angle) so from the side the gold blade leaves the body ahead of the front
+// thigh instead of lying across it (board r22 Opus: "in walk and idle the gold sabre lies flat across the front thigh").
 const walkUpper = (cyc) => (ph) => {
   const a = TAU * ph, c = Math.cos(a), w = Math.cos(a - 0.9), s = Math.sin(TAU * (ph - 0.24)), c2 = Math.cos(2 * a);
   const hv = Math.PI * (ph + cyc), vR = Math.sin(hv), vL = Math.cos(hv + 0.8);   // one slow wave per two strides
-  const yR = -0.47 + 0.03 * c * c + 0.025 * vR, yL = -0.5 + 0.03 * c * c + 0.025 * vL;
+  const yR = -0.5 + 0.03 * c * c + 0.025 * vR, yL = -0.52 + 0.03 * c * c + 0.025 * vL;
   return {
     pose: { ...torso({ pelvis: -8 * c, yaw: 15 * c, pitch: -11 - 1.5 * c2, roll: 3 * s, pelvisRoll: -3 * s, look: 0.9, hr: -1.5 * s }),
-      clavicle_R: [-1 - c, 6 * c, 0], clavicle_L: [1 - c, 6 * c, 0] },
-    wpn: W([0.3 + 0.13 * c, yR, 0.38], dir(32 + (9 + 5 * vR) * w + 4 * vL, -28 + (6 + 3 * vR) * w), [0, 0.3, 1]),
-    wpnL: WL([0.3 - 0.11 * c, yL, -0.38], dir(-32 + (8 + 5 * vL) * w - 4 * vR, -31 - (6 + 3 * vL) * w), [0, 0.3, -1]),
+      clavicle_R: [-1 - c, 6 * c, 0], clavicle_L: [1 - c, 6 * c, 0], ...ELBOW_DOWN },
+    wpn: W([0.42 + 0.12 * c, yR, 0.3], dir(14 + (6 + 3 * vR) * w + 3 * vL, -30 + (5 + 3 * vR) * w), [0, 0.3, 1]),
+    wpnL: WL([0.42 - 0.1 * c, yL, -0.3], dir(-26 + (6 + 4 * vL) * w - 3 * vR, -28 - (5 + 3 * vL) * w), [0, 0.3, -1]),
   };
 };
 const walkGait = (cyc) => gait({
@@ -88,7 +104,7 @@ const runKeys = lifted(gait({
     const R = hand(c), L = hand(-c);
     return {
       pose: { ...torso({ pelvis: -10 * c, yaw: 19 * c, pitch: -24 - 2 * Math.cos(2 * a), roll: 3.5 * s, pelvisRoll: -3 * s, look: 0.88 }),
-        clavicle_R: [-1.5 * (1 + c), 7 * c, 0], clavicle_L: [1.5 * (1 - c), 7 * c, 0] },
+        clavicle_R: [-1.5 * (1 + c), 7 * c, 0], clavicle_L: [1.5 * (1 - c), 7 * c, 0], ...ELBOW(elRun(c), elRun(-c)) },
       wpn: W(R, sweep(dir(24, 38), [0, 0.7, 0.72], dir(158, 30), cb), [0, 0.3, 1]),
       wpnL: WL([L[0], L[1], -L[2]], sweep(dir(-24, 38), [0, 0.7, -0.72], dir(-158, 30), -cb), [0, 0.3, -1]),
     };
@@ -134,15 +150,17 @@ const IDLE_KEYS = Array.from({ length: 25 }, (_, i) => {
   return {
     f: i * 5,
     pose: { ...torso({ pelvis: -20 + 2 * c1, yaw: 8 + 3 * s1, pitch: -4 + 0.8 * c2, roll: 2 + 2.5 * s1, pelvisRoll: -3 * s1, look: 0.95, hr: -1.2 * s1 }),
-      clavicle_R: [-0.8 * (1 + s1), 2.5 * s1, 0], clavicle_L: [0.8 * (1 - s1), 2.5 * s1, 0] },
+      clavicle_R: [-0.8 * (1 + s1), 2.5 * s1, 0], clavicle_L: [0.8 * (1 - s1), 2.5 * s1, 0], ...ELBOW_DOWN },
     hips: [0.04 + 0.008 * c1, -0.045 - 0.004 * (1 - Math.cos(4 * a)), 0.012 * s1],
     ...(i === 0 ? IDLE_FEET : {}),
     // C2 r27 (board r21 Opus: "the showcase idle sets her hands on her hips while holding drawn sabres"): a sabre-ready carry.
     // Both hands low, forward of the hips and out past them (arms long, elbows soft), the blades angled forward-out and a little
     // down, wrists relaxed and playing (Dawn's tip circles +-10 deg, Dusk's +-7 deg, out of phase). Close to the walk carry, so
     // idle <-> walk blends stay short.
-    wpn: W([0.42 + 0.02 * s1, -0.72 + 0.012 * c2, 0.42], dir(46 + 10 * Math.sin(a + 0.6), -10 + 5 * Math.sin(2 * a + 1)), [0, 0.3, 1]),
-    wpnL: WL([0.38 - 0.02 * s1, -0.76 + 0.01 * c2, -0.44], dir(-50 - 7 * Math.sin(a + 1.4), -16 + 4 * Math.sin(2 * a + 2)), [0, 0.3, -1]),
+    // C2 r28: hands further forward (x .42 -> .52), a little higher and in, elbows down and soft (ELBOW_DOWN, shared with walk/run); Dawn's tip forward-out
+    // and down (dir(46,-10) -> dir(14,-30): from the side the gold blade now leaves the body ahead of the front thigh).
+    wpn: W([0.52 + 0.02 * s1, -0.61 + 0.012 * c2, 0.34], dir(14 + 8 * Math.sin(a + 0.6), -30 + 4 * Math.sin(2 * a + 1)), [0, 0.3, 1]),
+    wpnL: WL([0.48 - 0.02 * s1, -0.65 + 0.01 * c2, -0.42], dir(-48 - 7 * Math.sin(a + 1.4), -16 + 4 * Math.sin(2 * a + 2)), [0, 0.3, -1]),
   };
 });
 const SELECT_PRESENTATION = {

@@ -1,0 +1,55 @@
+WHAT THIS ITEM IS: Seraphine Vey, the agile sabre-dancer hero (body, face, hair, outfit, locomotion; her sabres are judged in a
+separate item), judged at the game camera, in Duel, on the select screen and in close-ups. History: ≤ 6.17 through r12; 6.67 (r13,
+r14); 6.5 (r15); 6.58 (r16); 6.67 (r17, final round on concept refs). The r17 board said: the face is not an appealing heroine face
+(small flat-lidded eyes, broad flat nose, heavy square jaw, thin flat mouth, pink-plaster war paint); the hair a ribbed "pumpkin
+helmet" with shelf edges and black wedges; a faceted braid; a STOCKY figure (thick upper arms, broad thighs, bulky greaves, wide
+shoulders, small head, short legs); a braid that once flew along her arm. (The team later found her eyeballs had been hidden inside
+the skull, inside-out.) This round (C2 r24) is a TEAM rebuild with the model-building skill: lithe proportions by a per-bone retarget
+(longer legs, slimmer thighs/calves, narrower shoulders, head ×1.07), slim leather wraps + flat boots instead of the teal greaves, the
+tasset skirt dropped, a smaller pauldron; a reworked face with real almond eyes and a lid line, a narrower jaw, ~3.7× face texture
+density; new hair (16 swept locks, a round 20-sided plait, a new circlet with one sun-disc); a braid that hangs and trails; a new
+select pose; clean geometry (no inverted/hidden parts, body UV distortion 1.7 %). 66,226 tris (r18 71,840); perf unchanged (Low 9.58
+ms est. 1650 Ti, High 1.38 ms RTX 5070).
+Then the r19 board = 6.5: the lithe body read (credited by all), but the LOWER FACE read as a dark muzzle (flat nose, painted lips, a
+hard chin crease), the costume was the plainest of the three heroes (printed scales, crumpled pauldron strap, vanishing circlet), the
+crown read as padded shells, the select pose was passive and sway-backed, the run arms never pumped, and the dark trousers merged
+into brown floors. THIS ROUND (r25) is an xhigh FIX round on exactly those: lower-face skin now ~89 % of the forehead brightness, the
+chin crease fixed, a sculpted nose, blended war paint; scale-leather with tangent-space relief, dark gaps and bright edges, a fitted
+pauldron and harness; long crimson sash tails on springs, a short hip/back layer, bronze trim; a doubled circlet band with a bigger
+sun-disc; warmer leggings + lighter wraps; softened crown shelf; an active select guard with Dawn raised, an arm-pumping run with chest
+counter-rotation, a livelier walk/idle. 69,190 tris; perf unchanged.
+Then the r20 board = 6.17 (muse 5.67 / opus 6.17 / sol 7.08): the lower-face darkness was credited as fixed, but the FACE read as
+a flat mask in profile (nose barely projecting, no chin point or jaw corner, jaw sloping into a thick neck; nose one soft smudge
+front-on), and the CROWN read as a segmented solid cap of broad slabs ending in a dark shelf above the ear/nape. THIS ROUND (r26) is
+a second xhigh FIX round on exactly those: face form (nose projection 32.8 mm with a straight bridge and tip, the chin now 2.3 mm
+ahead of the lips where it was 4 mm behind, jaw corner/upper-neck break, neck 0.75 of the jaw width); the crown rebuilt as 52 tapered
+swept clumps with directional strands and a covered nape; smooth warm-tan leggings (leg/floor contrast 1.40 -> 2.27), body rim 0.82, a
+fitted vest over the ragged armpit edges, stray texture flecks repainted, sash tails 212 mm longer; select pose without the knock-knee
+(front knee bent over a turned-out foot), walk chest more forward with a two-stride loop. 70,238 tris; perf unchanged (Low 8.24 ms
+est. 1650 Ti, High 1.16 ms RTX 5070).
+Then the r21 board = 6.33 (muse 6.33 / opus 6.0 / sol 6.75): the profile nose/chin was credited by all three; gaps: from the waist
+down one continuous skin-coloured tan (bare legs in stocking feet; "a teal T-shirt and khakis" on the select screen); a jaw-to-neck
+texture seam (black patch under the ear, a jagged pale/tan boundary); a dark blotch under the nose; the crown a slab cap with dark slits
+and a sawtooth hairline over the ear; a ragged vest/collar edge with white flecks and teal patches on the arms; a flat printed top; a
+flat rectangle sash; the Duel guard knees caving in; an idle with hands on hips while holding drawn sabres. THIS ROUND (r27) is a third
+xhigh FIX round on exactly those: violet leggings (hue ~65° from the skin) with pale cross-wraps and dark boots with bronze cuffs and dark
+soles (leg/floor contrast 3.25 on stage 1, 1.86 on the Duel floor); a unified jaw-to-neck skin tone with welded normals; a small nostril
+pair with soft shading; a warm under-layer closing the crown slits, a cleaner ear sweep, feathered roots and a few wisps; a rolled bronze
+neckline, fitted shoulder harnesses, the teal arm patches removed; stronger scale relief and trim; a folded crimson sash with angled
+tails; idle/guard feet re-planted so the knees sit over the toes (back knee -31° → -4 to -10° inside the toe line); an idle with the
+sabres held low and forward. 70,662 tris; perf unchanged (Low 8.33 ms est. 1650 Ti boss, High 1.14 ms RTX 5070).
+Then the r22 board = 6.33 (muse 6.33 / opus 6.0 / sol 6.75): legs as clothing, the neck seam and nose blotch credited; gaps:
+baggy, glossy PASTEL-LILAC capri trousers ("teal tank top and lilac pyjama pants"), unfinished vest openings (a floating bronze neckline
+over a jagged skin edge, a skin notch at the armhole, pale ragged strap flaps), a doll-mask face (hard pink paint bars, yellowed sclerae
+with no catchlights, slab brows, a thin mouth, heavy jaw/thick neck at 3/4), cow-print boot wraps, winged walk elbows, the gold sabre
+flat across the thigh. THIS ROUND (r28) is a fourth xhigh FIX round on exactly those: fitted matte dark-amethyst leather leggings with
+bronze piping (darker than the skin; leg/floor separation from the rim and piping: 3.47 stage 1, 2.89 Duel), dark knee boots with four
+evenly spaced buckled straps; the vest rebuilt as a fitted shell with continuous bindings and the covered body surfaces removed; a solid
+dark-leather shoulder guard; feathered multiply-blended ochre cheek swipes (no nose-bridge bar), warm-white sclerae with catchlights and
+weighted upper lids, thinner arched brows, lips with defined corners and a lit lower roll, subtle freckles, a slimmer jaw/neck at 3/4
+(profile kept); the crown swirl removed; idle/walk/run elbows tucked to the ribs (walk upper arm 50° → 15° out) and the gold sabre
+angled forward-down. 65,395 tris; perf unchanged (Low 8.43 ms est. 1650 Ti boss, High 1.18 ms RTX 5070).
+Builder caveats: broad crown forms with thin contact slits; select-screen face detail small; minor elbow seams at close range; in the
+3/4 front view the gold sabre still crosses in front of the legs; a short blade whip at some state changes.
+JUDGE: the game camera first (does she read as an appealing, lithe, finished heroine?), then the select screen and Duel (pose, arms,
+braid, sabres, legs), then the head views and close-ups. Name the largest gap so the next builder can act on it.

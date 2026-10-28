@@ -3,10 +3,10 @@
   "title": "Hero: Seraphine Vey (Blender)",
   "wave": "B",
   "status": "critic",
-  "iter": 21,
+  "iter": 22,
   "score": 6.33,
   "verdict": "FAIL",
-  "gap": "Board r21 (2nd xhigh fix r26): muse 6.33 / opus 6.0 / sol 6.75. Gaps: legs/wraps/boots one skin-tan (bare-leg mannequin read); jaw-neck texture seam (black patch under ear, jagged pale/tan boundary); dark blotch under nose; crown still a slab cap with dark slits + sawtooth hairline; ragged vest/collar edge; plain printed teal top; sash a flat rectangle.",
+  "gap": "Board r22 (3rd xhigh fix r27): muse 6.33 / opus 6.0 / sol 6.75. Legs/neck seam/nose blotch credited. Gaps: pastel-lilac baggy capri trousers (pyjama read, brightest mass, off-palette); vest collar/armhole openings unfinished (floating bronze neckline, skin notch, ragged pale strap flaps); face a doll mask (hard pink paint bars, yellow sclerae no catchlights, slab brows, thin mouth, heavy jaw/thick neck at 3/4); crown cap; walk elbows winged; boot wraps cow-print; sabre flat across thigh.",
   "note": "PROMOTED r25 fd62370ce3db4c303ce16b770cf526816af4110845dafe7d746326f852e93eec at01:59UTC; 69190tris, validatePASS,QA noFAIL,58clips/bothmeshes skin0,blade+drapePASS,face approved. GPU Low boss8.24ms est1650Ti/High1.17ms raw5070. Backup and evidence r25-fix/release/index.json. Pending board; displayed6.5/FAIL is priorr19 board result.",
   "shots": [
     "progress/shots/hero-seraphine/r25-fix/release/views/candidate/select_both_ready_2x.png",
@@ -198,8 +198,16 @@
       "verdict": "FAIL",
       "gap": "Board r21 (2nd xhigh fix r26): muse 6.33 / opus 6.0 / sol 6.75. Gaps: legs/wraps/boots one skin-tan (bare-leg mannequin read); jaw-neck texture seam (black patch under ear, jagged pale/tan boundary); dark blotch under nose; crown still a slab cap with dark slits + sawtooth hairline; ragged vest/collar edge; plain printed teal top; sash a flat rectangle.",
       "shot": "progress/shots/hero-seraphine/r25-fix/release/views/candidate/select_both_ready_2x.png"
+    },
+    {
+      "t": "2026-10-28T05:45:29.614Z",
+      "iter": 22,
+      "score": 6.33,
+      "verdict": "FAIL",
+      "gap": "Board r22 (3rd xhigh fix r27): muse 6.33 / opus 6.0 / sol 6.75. Legs/neck seam/nose blotch credited. Gaps: pastel-lilac baggy capri trousers (pyjama read, brightest mass, off-palette); vest collar/armhole openings unfinished (floating bronze neckline, skin notch, ragged pale strap flaps); face a doll mask (hard pink paint bars, yellow sclerae no catchlights, slab brows, thin mouth, heavy jaw/thick neck at 3/4); crown cap; walk elbows winged; boot wraps cow-print; sabre flat across thigh.",
+      "shot": "progress/shots/hero-seraphine/r25-fix/release/views/candidate/select_both_ready_2x.png"
     }
   ],
   "created": "2026-09-24T12:09:12.919Z",
-  "updated": "2026-10-28T04:02:35.379Z"
+  "updated": "2026-10-28T05:45:29.614Z"
 }

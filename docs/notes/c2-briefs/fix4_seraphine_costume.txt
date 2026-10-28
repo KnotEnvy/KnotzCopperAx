@@ -1,0 +1,38 @@
+SERAPHINE FIX ROUND 4 (r28): COSTUME FIXER + RELEASE OWNER (GPT-6.1 Sol, xhigh; Blender). Item: hero-seraphine, iter 23. Project root
+/home/knotz2/code/KnotzCopperAx. TIME CAP ~80 min. Read docs/notes/c2-briefs/team_seraphine_common.txt (rules; dev server :5192), the
+skill .claude/skills/kca-model-builder/, docs/notes/hero-seraphine.md ("## Fix round 3 (r27)" costume/release notes: how you built and
+released r27), and the r22 board verdicts progress/qa/board-c2/hero-seraphine-r22/seat-*.json (+ seat-opus/ s1_f15_sera_3x.png,
+close_yawm40/, my_crops.png; seat-sol/fresh-close/shot.png; views/select_both_ready_2x.png, views/full_0.png).
+References: docs/refs/c2/heroes/seraphine_r24_fullbody_turnaround.png.
+STATE: shipped hero_seraphine.glb = r27 (SHA ce305edb…, committed 67a927e), 70,662 tris. Boards: r20 6.17 → r21 6.33 → r22 6.33 (muse
+6.33 / opus 6.0 / sol 6.75); bar 6.5. Credited in r22: legs now clothing (not skin), neck seam and nose blotch gone, run energy.
+GAPS YOU OWN:
+ (1) PASTEL-LILAC PYJAMA TROUSERS (Opus's largest gap; Spark): "baggy, glossy pastel-lilac capri trousers with cloth folds, the brightest
+     and largest mass on her; reads as 'teal tank top and lilac pyjama pants'; outside the painted-myth dusk palette". The r27 post-export
+     palette correction RAISED the legging albedo to [.70,.52,.69] to win Duel floor contrast: that caused the pastel. DO NOT win contrast
+     by lightening. Fix: FITTED leather leggings that follow the thigh/knee/calf (slim the baggy geometry below the hip, no capri-hem flare,
+     a clean taper into the boot), in a saturated MID-DARK jewel tone (deep wine/oxblood or amethyst leather: value between the boots and the
+     skin, never pastel, low gloss), with stitched panel seams or bronze piping down the outer leg. Tuck them into knee-high dark boots with
+     crisp buckled straps; replace the blotchy wraps that read as COW PRINT front-on with clean, evenly spaced straps. Keep separation from
+     the floor with hue, the body rim (kcaRimScale) and bright trim/piping, not lightness. VERIFY on the select 2x crop and a stage-1 still:
+     leg mean luminance BELOW the skin; the crimson sash the strongest warm accent at the hip; leg/floor contrast ≥ ~1.6 on stage 1 AND the
+     settled Duel floor (if Duel falls short, raise the rim/piping, not the albedo).
+ (2) VEST OPENINGS UNFINISHED (Sol's largest gap; Opus): "the bronze neckline floats in front of a jagged skin/underlayer boundary, the
+     armhole ends in a flesh-coloured triangular notch, a broken shoulder outline (select 2x); shoulder straps read as pale translucent
+     flaps with ragged gold edges; lilac polygons poke out under the vest hem". Fix: rebuild the collar and both armholes as a continuous
+     fitted binding attached to the vest (no gap to the body), HIDE/DELETE the covered body or old under-layer surface beneath it (no
+     jagged skin edge, no notch), replace the pale flaps with a solid dark-leather strap or a small fitted leather shoulder guard on the
+     sabre arm (gives some shoulder mass; keep it lithe), and make the vest hem cover the legging top cleanly. Verify at yaw 0/35/90 and
+     through idle/run (skinCheck + close captures).
+ (3) Hair only if trivially cheap: nothing required (the owner says hair just has to look decent).
+COORDINATE: the head fixer (fix4_seraphine_head.txt; parts/face, face + hair texture regions) posts "head parts ready" in
+docs/notes/hero-seraphine.md "## Fix round 4 (r28)". Then run ONE --integrate --release with their calls + your parts/texture;
+validate + qa_model + all-mesh skinCheck (all clips) + the anim checks (the anim fixer posts the script path under "### Anim (Opus)" in
+the r28 section; until then `H=http://127.0.0.1:5192 P2=<release glb> progress/tmp/seraphine_team/anim/r27/cap3.sh <tag> gate_p2 skin_p2
+drape_p2 iknees showidle`) + stage/select/Duel captures + perf A/B at both tiers; ask the head fixer to verify the head on the EXACT final
+SHA; promote via the atomic copy (backup + SHA) only if clearly better than r27. Use at most ONE Blender slot.
+EVIDENCE progress/shots/hero-seraphine/r28-fix/ (r27 vs r28 at the stage camera, select 2x, Duel, full 0/90/180, close 0/35/90 of the
+vest openings; the leg measurements). Notes under "## Fix round 4 (r28)" → "### Costume + release (Sol)". Do not commit. Kill every
+process you start. End with ONE fenced json block:
+{"role":"costume+release","promoted":true|false,"sha256":"..","tris":n,"fixes":{"legs":"..","boots":"..","vest_openings":"..","shoulder":".."},
+ "legs":{"lum_vs_skin":n,"floor_contrast_stage1":n,"floor_contrast_duel":n},"validate":"..","qa":"..","skincheck_max":n,"perf":{"low":..,"high":..},"evidence":"..","open_issues":[..]}

@@ -1,4 +1,4 @@
-"""r27 groom: soft swept hairline and warm closed crown seams; braid retained.
+"""r28 groom: warm crown support, restrained strand contrast; braid retained.
 
 Run through tools/blender-run.mjs -- -b --factory-startup -P blender/seraphine_groom.py -- --preview
 Then build_hero_seraphine_team.py --preview-role hair. Never writes public/ or alters the donor.
@@ -163,6 +163,14 @@ def lane_uv(t, x, lane):
     return np.stack(((lane+.12+.76*x)/8, .18+.78*t),axis=-1)
 
 
+def support_uv(P):
+    """Planar strand flow avoids a radial UV pinwheel at the rear crown."""
+    P=np.asarray(P)
+    across=np.clip(.5+P[...,0]/.20,0,1)
+    along=np.clip((P[...,2]-1.565)/.24,0,1)
+    return lane_uv(along,across,4)
+
+
 def build_under_volume(C,D):
     n=CONFIG["shell_azimuths"]
     az=np.linspace(-180,180,n+1)[:-1]
@@ -184,15 +192,12 @@ def build_under_volume(C,D):
                 margin=.0015 if i==0 else .0035
                 radius=max(float(np.linalg.norm(P[i,j]-C.c)),float(hit[3])+margin)
                 P[i,j]=C.c+d*radius
-    # Strand field combs front-to-back across the scalp instead of vertical cap bands.
-    flow=np.arccos(np.clip(-ds[...,1],-1,1))/np.pi
-    lateral=(np.arctan2(ds[...,0],ds[...,2])+np.pi)/(2*np.pi)
-    U=lane_uv(flow,lateral,4)
-    P=P.reshape(-1,3); U=U.reshape(-1,2)
+    P=P.reshape(-1,3)
     F=grid_faces(24,n,True)
-    top=len(P);P=np.vstack((P,C.surface(direction(0,90))));U=np.vstack((U,(.55,.96)))
+    top=len(P);P=np.vstack((P,C.surface(direction(0,90))))
     F=np.vstack((F,[(23*n+j,23*n+(j+1)%n,top) for j in range(n)]))
     F=orient(P,F,norm(P[F].mean(1)-C.c))
+    U=support_uv(P)
     return save("under_volume",P,F,U,D,["scalp_shell"],0,"Opaque matte cranium cover; invisible support between lens locks")
 
 
@@ -305,7 +310,7 @@ def close_crown_seams(C,D):
             if centre_hit is not None:envelope=min(envelope,centre_hit-.0012)
             radius=max(current,min(current+.0035,envelope))
             P[i]=C.c+d*(current+(radius-current)*fade)
-    T.save_part(CONFIG['out'],'under_volume',P=P,F=part['F'],UV=part['UV'],N=normals(P,part['F'])[part['F']],
+    T.save_part(CONFIG['out'],'under_volume',P=P,F=part['F'],UV=support_uv(P)[part['F']],N=normals(P,part['F'])[part['F']],
                 W=part['W'],bones=part['bones'],tile='groom',meta=part['meta'])
 
 
@@ -443,17 +448,22 @@ def make_tiles():
     lane=(x*8)%1
     broad=.96+.07*np.sin(lane*2*np.pi+.5)*np.sin(y*np.pi)+.035*np.cos(y*7+x*12)
     roots=1.0-.09*y
-    strand=.88+.14*np.sin(lane*2*np.pi*17+.40*np.sin(y*8+lane*7))+.06*np.sin(lane*2*np.pi*39+y*3)
+    strand=.96+.065*np.sin(lane*2*np.pi*17+.40*np.sin(y*8+lane*7))+.025*np.sin(lane*2*np.pi*39+y*3)
     clump=.95+.055*np.cos(lane*2*np.pi*3+y*2)
     col=np.array(CONFIG["hair_rgb"])[None,None,:]*broad[...,None]*roots[...,None]*strand[...,None]*clump[...,None]
     support=(x>.50)&(x<.625)
-    lower_gain=1+.18*np.clip((y-.45)/.55,0,1)
-    col[support]*=lower_gain[support,None]*1.18
+    # r28: the radial support UV fan amplified the strand sine into a rear
+    # pinwheel. The support now has planar UVs, fine directional texture, and
+    # the same mean auburn value as the locks rather than a bright bare stripe.
+    support_tone = .97+.045*np.sin(lane*2*np.pi*17+y*.9)+.018*np.sin(lane*2*np.pi*39+y)
+    col[support] = (np.array([124., 56., 32.])[None,None,:]*support_tone[...,None])[support]
     alb=np.concatenate((np.clip(col,0,255),np.full((res,res,1),255)),axis=-1)
     orm=np.zeros((res,res,3));orm[...,0]=255;orm[...,1]=255*(CONFIG["roughness"]+.07*np.sin(x*8*np.pi+y*5))
     normal=np.zeros((res,res,3));normal[:]=(128,128,255)
     normal[...,0]+=4*np.cos(lane*2*np.pi*17+.4*np.sin(y*8+lane*7))
     normal[...,1]+=1.5*np.cos(y*8+lane*7)
+    normal[support,0] = (128+2*np.cos(lane*2*np.pi*17+y*.9))[support]
+    normal[support,1] = 128
     # Fringe alpha occupies lane 6/7 above the gold patch; roots remain opaque.
     fringe=(x>.75)&(y>.18)
     local=np.clip((x-.77)/.08,0,1)

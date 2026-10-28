@@ -14,7 +14,7 @@ from brann_texture import (uv_groups, layout_rects, read_png, blank_maps,
                            join_buffers, density)
 
 CONFIG = {'res': 2048, 'surface_width': 1360, 'gutter': 10,
-          'body_density': 750., 'body_rim': .82, 'groom_rim': .025,
+          'body_density': 750., 'body_rim': .97, 'groom_rim': .025,
           'cutoff': .4, 'specular': .06, 'dilation': 12,
           'out': os.environ.get('KCA_SERAPHINE_TEXTURE_OUT',
                                os.path.join(T.TEAM,'texture','job_'+str(os.getpid())))}
@@ -24,6 +24,7 @@ _LEG_IDS = None
 _TORSO_IDS = None
 _KILT_IDS = None
 _RETARGET = None
+_COSTUME_DONOR = None
 
 
 def material_points(b):
@@ -205,41 +206,69 @@ def scale_field(P):
     return height,lip,gap,row,np.floor(u)
 
 
-def scale_colour(P, A, O, N, tangent=None, bitangent=None, leg_weight=None, torso_weight=None, kilt_weight=None, fitted_vest=False):
+def scale_colour(P, A, O, N, tangent=None, bitangent=None, leg_weight=None, torso_weight=None, kilt_weight=None, fitted_vest=False, force_skin=False):
     """r27: costume contrast and tangent-space scale relief; fitted rest masks."""
     rgb=A[:,:3]
     m=(A[:,3]>.25)&(P[:,2]>1.05)&(P[:,2]<1.52)
     edge=None
     if torso_weight is not None:
         az=np.arctan2(P[:,0],-(P[:,1]-.012))
-        edge=1.490+.030*np.sin(az)**2
-        vest=((P[:,2]>1.085)&(P[:,2]<edge)&(np.abs(P[:,0])<.143))|np.full(len(P),fitted_vest,dtype=bool)
+        edge=1.487+.106*np.clip((np.abs(P[:,0])-.06)/.077,0,1)
+        from seraphine_costume_fix4 import garment_distance
+        vest=((garment_distance(P,_COSTUME_DONOR)>=-1e-7)|np.full(len(P),fitted_vest,dtype=bool))&~np.full(len(P),force_skin,dtype=bool)
         # Old teal/gold scraps outside the new fitted vest belong to exposed
         # skin. Classify in space/skin weights, independent of packed UV charts.
-        skin=~vest&(P[:,2]>1.25)&(P[:,2]<1.60)&(np.abs(P[:,0])<.30)
+        skin=~vest&(P[:,2]>1.18)&(P[:,2]<1.60)&(np.abs(P[:,0])<.39)
         A[skin,:3]=[.755,.525,.365];O[skin,0]=1;O[skin,1]=.80;O[skin,2]=0
         N[skin,:3]=[.5,.5,1.]
         m=vest
-    # Plum leather is visibly a costume colour, separate from orange skin.
-    legs=(P[:,2]>.565)&(P[:,2]<1.045)&(np.abs(P[:,0])<.24)
+    # r28 saturated mid-dark amethyst leather. Hue and trim carry floor
+    # separation; never lift the broad leg albedo toward pastel again.
+    legs=(P[:,2]>.565)&(P[:,2]<1.073)&(np.abs(P[:,0])<.26)
     is_red=(rgb[:,0]>rgb[:,1]*1.85)&(rgb[:,0]>rgb[:,2]*1.55)
     leather=legs&((kilt_weight<.05) if kilt_weight is not None else ~is_red)
-    tone=.94+.035*np.sin(P[leather,2]*19)+.018*np.sin(P[leather,0]*31)
-    A[leather,:3]=tone[:,None]*[.70,.52,.90]
+    tone=.97+.018*np.sin(P[leather,2]*19)+.012*np.sin(P[leather,0]*31)
+    A[leather,:3]=tone[:,None]*[.275,.065,.32]
     N[leather,:3]=[.5,.5,1.]
-    O[leather,0]=1;O[leather,1]=.78;O[leather,2]=0
-    # Match the .565m cut used by the authored lower-leg UV tile. Faces that
-    # cross that chart boundary must share the same boot colour on BOTH sides.
-    boot=(P[:,2]>.475)&(P[:,2]<=.565)&(np.abs(P[:,0])<.24)
+    O[leather,:3]=[1,.87,0]
+    boot=(P[:,2]>.035)&(P[:,2]<=.565)&(np.abs(P[:,0])<.26)
     if kilt_weight is not None:boot&=kilt_weight<.05
     if leg_weight is not None:boot&=leg_weight>.2
-    A[boot,:3]=[94/255,57/255,36/255];O[boot,:3]=[1,.82,0];N[boot,:3]=[.5,.5,1]
+    A[boot,:3]=[.145,.083,.062];O[boot,:3]=[1,.86,0];N[boot,:3]=[.5,.5,1]
+    # Four crisp, evenly spaced leather straps, with small bronze buckles at
+    # the forward outer quarter. No crossing diagonal cow-print pattern.
+    strap=np.zeros(len(P),bool)
+    for height in (.15,.255,.36,.465):strap|=np.abs(P[:,2]-height)<.012
+    strap&=boot
+    A[strap,:3]=[.34,.215,.115];O[strap,:3]=[1,.82,0]
+    cx=np.where(P[:,0]>0,.097,-.097)
+    theta=np.arctan2(np.abs(P[:,0]-cx),-(P[:,1]-.006))
+    buckle=strap&(np.abs(theta-.62)<.25)
+    # Thin rectangular buckle frame leaves the central dark leather visible.
+    by=np.min(np.abs(P[:,2,None]-np.array([.15,.255,.36,.465])[None]),axis=1)
+    frame=buckle&((by>.008)|(np.abs(theta-.62)>.17))
+    A[frame,:3]=[.63,.405,.17];O[frame,:3]=[1,.58,.5]
+    sole=(P[:,2]<=.035)&(np.abs(P[:,0])<.26)
+    A[sole,:3]=[.075,.048,.045];O[sole,:3]=[1,.92,0]
+    waist=(P[:,2]>1.035)&(P[:,2]<1.105)&(np.abs(P[:,0])<.24)
+    if kilt_weight is not None:waist&=kilt_weight<.05
+    A[waist,:3]=[.32,.027,.056];O[waist,:3]=[1,.86,0];N[waist,:3]=[.5,.5,1]
     crimson=(rgb[:,0]>rgb[:,1]*1.85)&(rgb[:,0]>rgb[:,2]*1.55)&(P[:,2]<1.12)&~leather
     if crimson.any():
         shade=np.clip(rgb[crimson,0]/.6,.60,1.15)
         folds=.87+.13*np.sin(P[crimson,1]*180+P[crimson,2]*19)
         A[crimson,:3]=(shade*folds)[:,None]*[.76,.055,.115]
         O[crimson,0]=1;O[crimson,1]=.72
+    if force_skin == 1:
+        for side in ('L','R'):
+            sh=_COSTUME_DONOR.joints['upperarm_'+side]
+            axis=_COSTUME_DONOR.joints['forearm_'+side]-sh;axis=axis/np.linalg.norm(axis)
+            along=(P-sh)@axis
+            own=(P[:,0]>0) if side=='L' else (P[:,0]<0)
+            guard=own&(along<.042)&(along>-.11) if side=='R' else own&(along>-.035)&(along<.005)
+            A[guard,:3]=[.16,.066,.029];O[guard,:3]=[1,.90,0];N[guard,:3]=[.5,.5,1]
+            seam=guard&(np.abs(along-(.039 if side=='R' else .002))<.002)
+            A[seam,:3]=[.58,.36,.13];O[seam,:3]=[1,.68,.25]
     if not m.any():return
     Q=P[m];height,lip,gap,row,colid=scale_field(Q)
     col=np.tile([.065,.265,.225],(len(Q),1))
@@ -259,6 +288,9 @@ def scale_colour(P, A, O, N, tangent=None, bitangent=None, leg_weight=None, tors
         A[collar,:3]=[.25,.125,.062];O[collar,:3]=[1,.75,0];N[collar,:3]=[.5,.5,1.]
         stitch=collar&(P[:,2]>edge-.0018)
         A[stitch,:3]=[.59,.385,.16];O[stitch,:3]=[1,.60,.35]
+        shoulder=m&(np.abs(P[:,0])>.112)&(P[:,2]>1.485)
+        A[shoulder,:3]=[.18,.085,.043];O[shoulder,:3]=[1,.86,0];N[shoulder,:3]=[.5,.5,1.]
+
 
 
 def transfer(b, new, source, target, scales=True):
@@ -296,7 +328,7 @@ def transfer(b, new, source, target, scales=True):
             if scales:
                 # Fitted shell opts into costume paint via its constant source UV marker.
                 fitted=bool(np.max(np.abs(old-[.3,.3]))<1e-7)
-                scale_colour(MP[b['F'][i]].mean(0)[None],samples['albedo'],samples['orm'],samples['normal'],tangent,bitangent,np.array([legw[b['F'][i]].mean()]) if legw is not None else None,np.array([torsow[b['F'][i]].mean()]) if torsow is not None else None,np.array([kiltw[b['F'][i]].mean()]) if kiltw is not None else None,fitted_vest=fitted)
+                scale_colour(MP[b['F'][i]].mean(0)[None],samples['albedo'],samples['orm'],samples['normal'],tangent,bitangent,np.array([legw[b['F'][i]].mean()]) if legw is not None else None,np.array([torsow[b['F'][i]].mean()]) if torsow is not None else None,np.array([kiltw[b['F'][i]].mean()]) if kiltw is not None else None,fitted_vest=fitted,force_skin=(2 if np.max(np.abs(old-[.26,.26]))<1e-7 else bool(min(np.max(np.abs(old-[.28,.28])),np.max(np.abs(old-[.27,.27])))<1e-7)))
                 headfix.apply_skin(b['P'][b['F'][i]].mean(0)[None],samples['albedo'],samples['orm'],samples['normal'],frame='retarget')
             for k,A in samples.items():target[k][xy[1],xy[0]]=A[0]
             cov[xy[1],xy[0]]=True
@@ -305,7 +337,7 @@ def transfer(b, new, source, target, scales=True):
         samples={k:sample(A,W@old) for k,A in source.items()}
         if scales:
             fitted=bool(np.max(np.abs(old-[.3,.3]))<1e-7)
-            scale_colour(W@MP[b['F'][i]],samples['albedo'],samples['orm'],samples['normal'],tangent,bitangent,W@legw[b['F'][i]] if legw is not None else None,W@torsow[b['F'][i]] if torsow is not None else None,W@kiltw[b['F'][i]] if kiltw is not None else None,fitted_vest=fitted)
+            scale_colour(W@MP[b['F'][i]],samples['albedo'],samples['orm'],samples['normal'],tangent,bitangent,W@legw[b['F'][i]] if legw is not None else None,W@torsow[b['F'][i]] if torsow is not None else None,W@kiltw[b['F'][i]] if kiltw is not None else None,fitted_vest=fitted,force_skin=(2 if np.max(np.abs(old-[.26,.26]))<1e-7 else bool(min(np.max(np.abs(old-[.28,.28])),np.max(np.abs(old-[.27,.27])))<1e-7)))
             headfix.apply_skin(W@b['P'][b['F'][i]],samples['albedo'],samples['orm'],samples['normal'],frame='retarget')
         # Repaired tangent frames differ: neutral inherited normal detail rather
         # than rotating donor grooves into false shadows. Scales author new detail.
@@ -359,7 +391,8 @@ np.savez(sys.argv[2],**a)
 
 def pack_sheets(D, groups, objs, arm, fast=False, release=False):
     import bpy
-    global _LEG_IDS, _TORSO_IDS, _KILT_IDS, _RETARGET
+    global _LEG_IDS, _TORSO_IDS, _KILT_IDS, _RETARGET, _COSTUME_DONOR
+    _COSTUME_DONOR=D
     import seraphine_head_fix3 as headfix
     headfix.smooth_head_normals(groups,D)
     spec=T.load_retarget(os.path.join(T.PARTS_DIR,'body','retarget.json'))
@@ -422,7 +455,7 @@ def pack_sheets(D, groups, objs, arm, fast=False, release=False):
     skin=(rgb[...,0]>.52)&(rgb[...,1]>rgb[...,2]*1.13)&(rgb[...,0]>rgb[...,1]*1.12)
     report['albedo_value_groups']={'teal_Lstar_median':float(np.median(L[teal])) if teal.any() else None,
         'skin_Lstar_median':float(np.median(L[skin])) if skin.any() else None,
-        'intent':'plum leggings, dark leather boots, pale cross-wraps, crimson sash, auburn groom, teal vest, warm skin, bronze metal'}
+        'intent':'fitted dark amethyst leggings, bronze piping, dark flat boots with even buckled straps, crimson sash, auburn groom, bound teal vest, warm skin'}
     if groom is None:raise RuntimeError('no groom sheet supplied')
     groom=nearest_fill(groom,groom['albedo'][...,3]>.01,out,alpha=True)
     report['face_density_x_body']=density(face)/max(density(surface),1e-9)

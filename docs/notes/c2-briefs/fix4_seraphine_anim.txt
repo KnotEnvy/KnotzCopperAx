@@ -1,0 +1,20 @@
+SERAPHINE FIX ROUND 4 (r28): ANIM FIXER (Claude Opus 5.5, xhigh). Item: hero-seraphine, iter 23. Project root
+/home/knotz2/code/KnotzCopperAx. TIME CAP ~60 min. Read docs/notes/c2-briefs/team_seraphine_common.txt (rules; dev server :5190 for
+captures), docs/notes/hero-seraphine.md ("### Anim (Opus)" notes of r25, r26 and r27: the probes, cap3.sh, the winged-elbow diagnosis
+= the IK solver's default ~37° outward pole; the stop-whip diagnosis), and the r22 board verdicts
+progress/qa/board-c2/hero-seraphine-r22/seat-*.json (+ showcase_walk/sheet.png, showcase_idle/sheet.png, seat-sol/fresh-run/).
+STATE: shipped GLB r27 (ce305edb…); src/anim/clips/hero_seraphine.js as committed in 67a927e. Board r22 = 6.33.
+GAPS YOU OWN (src/anim/clips/hero_seraphine.js; the profile/clipBaker only if essential and safe for other heroes):
+ (1) WALK WINGED ELBOWS (Sol; carried since r26): "walk keeps the elbows winged and wrists near the hips, weakening the blade-dancer feel".
+     Use the blend-safe approach from your r26 notes: one shared arm configuration (the FK upper-arm hint / elbow pole) across idle + walk +
+     run together so blends don't detour, OR a per-profile arm-pole option if that is cleaner (keep other heroes' bakes unchanged: verify
+     their clip contracts are byte-identical). Target: elbows close to the body, wrists forward of the hips, blades held with intent.
+ (2) GOLD SABRE FLAT ACROSS THE THIGH (Opus; your r27 caveat): "in walk and idle the gold sabre lies flat across the front thigh and merges
+     into the trousers". Angle Dawn so its blade reads as a separate shape (tip forward-out and down, edge-on away from the thigh) in the
+     side Duel and showcase views.
+GATES on the shipped GLB, then on the costume fixer's release GLB (post your check script path under "## Fix round 4 (r28)" → "### Anim
+(Opus)" as soon as the clips are frozen; the release owner re-runs it): blade_gate_dual PASS, all-mesh skinCheck 0 on every clip, knees
+probe not worse than r27, braid/sash clearances kept (drape), no new pops at idle↔walk↔run (Duel strip at ≥ 30 fps). Evidence
+progress/shots/hero-seraphine/r28-fix/anim/ (before/after walk sheets at yaw 35/90, Duel crops, gate/skin json). Do not commit. Kill every
+process you start. End with ONE fenced json block:
+{"role":"anim-fix","clips_changed":[".."],"gate":{"pass":true|false,..},"skincheck_max":n,"elbows":{..},"evidence":"..","open_issues":[..]}

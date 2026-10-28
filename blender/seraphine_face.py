@@ -1,4 +1,4 @@
-"""r27 head finish: preserved r26 form, continuous jaw/neck skin and lip light.
+"""r28 face appeal: feathered pigment, living eyes/lips, slim free jaw/neck.
 
 Run with ~/kca-assets/venv/bin/python blender/seraphine_face.py [--preview|--fast|--release].
 No Blender needed here; preview assembly / QA use the team builder through blender-run.
@@ -194,7 +194,8 @@ def build_head(D):
     delta=Q[cr]-P[cr];scale=np.minimum(1,.0018/np.maximum(np.linalg.norm(delta,axis=1),1e-12))
     Q[cr]=P[cr]+delta*scale[:,None]
     Q = sculpt_profile(P, Q, editable, cr, edges, counts)
-    new = Q[inv]
+    from seraphine_head_fix4 import reshape_head
+    new = reshape_head(D, B, Q[inv])
     moved = np.flatnonzero(np.linalg.norm(new-B.P,axis=1)>1e-8)
     return new, moved
 
@@ -301,109 +302,8 @@ def resample_chart(B, P):
     return fidx,UV,col,pos,valid
 
 def paint_face(base, pos, valid):
-    cfg=CONFIG;x,y,z=pos.transpose(2,0,1); ax=abs(x)
-    col=base.copy(); edge=distance_transform_edt(valid)
-    # Sample donor's unpainted forehead/cheek skin, avoiding dark baked features.
-    skin_samples=base[valid&(ax>.022)&(ax<.048)&(z>1.687)&(z<1.704)]
-    skin=np.median(skin_samples,axis=0) if len(skin_samples) else np.array(cfg["skin_rgb"])/255
-    print("skin sample sRGB",skin*255,flush=True)
-    clean=np.zeros_like(base)+skin
-    clean += (.012*np.cos(x*43)+.007*np.sin(z*176))[...,None]*np.array([1,.8,.6])
-    warmth=bell(pos,(0,-.07,1.64),(.075,.09,.045))
-    clean += warmth[...,None]*np.array([.009,-.002,-.006])
-    bounce=(1-smooth(1.624,1.653,z))*smooth(1.560,1.582,z)*(1-smooth(.034,.064,ax))
-    clean+=bounce[...,None]*skin*cfg["lower_skin_lift"]
-    blend=smooth(0,22,edge)*cfg["skin_repaint"]
-    # Fade to exact donor pixels on chart boundary, including near the nape and hairline.
-    col=col*(1-blend[...,None])+clean*blend[...,None]
-    def layer(rgb,alpha):
-        nonlocal col
-        a=np.clip(alpha,0,1)*valid*blend
-        c=np.asarray(rgb)/255.
-        if c.ndim==1:col=col*(1-a[...,None])+c*a[...,None]
-        else:col=col*(1-a[...,None])+c*a[...,None]
-    for side in (-1,1):
-        # Eye socket wash, subdued lower lid, almond sclera, iris and upper lash.
-        dx=side*x-cfg["eye_x"]; dz=z-cfg["eye_z"]-dx*math.tan(math.radians(cfg["eye_tilt"]))
-        u=dx/(cfg["eye_w"]*.5); curve=np.maximum(0,1-u*u)**.68
-        upper=cfg["eye_h"]*.56*curve; lower=-cfg["eye_h"]*.44*curve
-        span=(1-smooth(.98,1.06,abs(u)))
-        layer((120,83,65), .22*np.exp(-((dz-.007)/.006)**2)*np.exp(-(u/1.1)**4))
-        eye=span*smooth(lower-.0005,lower+.0003,dz)*(1-smooth(upper-.0003,upper+.0005,dz))
-        layer((196,192,175),eye)
-        layer((148,133,112),eye*.22*np.exp(-((dz-upper+.0010)/.0020)**2))
-        ir=np.sqrt((dx+.0005)**2+(dz-.0017)**2)
-        iris=1-smooth(.0060,.0065,ir)
-        layer((61,43,25),iris*eye)
-        layer((137,96,44),(1-smooth(.0051,.0057,ir))*eye)
-        angle=np.arctan2(dz-.0017,dx+.0005)
-        layer((181,131,63),(.18+.14*np.sin(angle*19))*iris*eye)
-        layer((26,24,21),(1-smooth(.0022,.0025,ir))*eye)
-        catch=np.exp(-(((dx+.0020)/(cfg["catchlight_mm"]*.001))**2+((dz-.0030)/(cfg["catchlight_mm"]*.001))**2)*2)
-        layer((245,234,209),catch*eye*.92)
-        layer((111,75,57),np.exp(-((dz-lower+.0004)/.00065)**2)*span*.6)
-        lash=np.exp(-((dz-upper-.0002)/(cfg["lash_mm"]*.001))**2)*span
-        wing=np.exp(-((dz-(.0016+.30*(dx-.012)))/.0008)**2)*smooth(.010,.014,dx)*(1-smooth(.015,.018,dx))
-        layer((48,31,26),np.maximum(lash,wing)*.98)
-        # Tapered arch, broader medially, taper outward.
-        browz=cfg["eye_z"]+.0125+.0032*np.exp(-((u-.35)/.70)**2)-.0010*np.maximum(u-.45,0)+.0010*u
-        thick=.0023*(1-.65*smooth(-.25,1.15,u))
-        brow=(1-smooth(thick*.8,thick+ .0005,abs(z-browz)))*(1-smooth(1.,1.2,abs(u)))
-        layer((68,42,30),brow*.97)
-    # Crisp cheekbone strokes with a separate bridge stroke. Saturated red ochre
-    # stays visible at select size; tiny dry gaps avoid an opaque plaster band.
-    mid=cfg["paint_z"]+.0040*smooth(.020,.060,ax)
-    rng=np.random.default_rng(cfg["seed"])
-    coarse=gaussian_filter(rng.normal(size=valid.shape),sigma=(2.3,5.4))
-    coarse/=max(float(coarse.std()),1e-9)
-    fine=gaussian_filter(rng.normal(size=valid.shape),sigma=(.5,1.6))
-    fine/=max(float(fine.std()),1e-9)
-    brush=.00022*np.clip(coarse,-2,2)+.00018*np.sin(x*390+1.2)
-    half=.0060*(1-.35*smooth(.040,.064,ax))
-    cheek=1-smooth(half+brush-.00018,half+brush+.00028,abs(z-mid))
-    cheek*=smooth(.0135,.0160,ax)*(1-smooth(.055,.063,ax))
-    bridge=(1-smooth(.008,.0145,ax))*(1-smooth(.0030,.0036,abs(z-1.651)))
-    stripe=np.maximum(cheek,bridge)
-    dry=np.clip(.97+.025*fine,.85,1)
-    pigment=col*.05+np.asarray(cfg["paint_crisp_rgb"])/255*.95
-    opacity=stripe*dry*cfg["paint_crisp_opacity"]
-    a=np.clip(opacity,0,1)*valid*blend
-    col=col*(1-a[...,None])+pigment*a[...,None]
-    # Warm high cheekbone rather than a carved or dark buccal plane.
-    for side in (-1,1):
-        layer((212,151,113),.22*bell(pos,(side*.046,-.061,1.654),(.016,.035,.008)))
-    # Closed lips: shaped Cupid's bow, full lower vermilion and restrained highlight.
-    u=x/(cfg["mouth_w"]*.5); t=np.maximum(0,1-u*u); line=cfg["mouth_z"]+.0005*u*u
-    top=cfg["lip_upper"]*t**.8+.0010*np.exp(-((ax-.0065)/.0038)**2)-.0007*np.exp(-(x/.0035)**2)
-    low=cfg["lip_lower"]*t**.72
-    mouth=(1-smooth(.97,1.04,abs(u)))
-    upper=mouth*smooth(line-.0002,line+.0003,z)*(1-smooth(line+top-.0003,line+top+.0003,z))
-    lower=mouth*(1-smooth(line-.0003,line+.0002,z))*smooth(line-low-.0004,line-low+.0002,z)
-    layer((145,65,53),upper*.94);layer((178,88,71),lower*.94)
-    layer((226,152,121),.62*np.exp(-((z-line+.0035)/.0016)**2)*np.exp(-(u/.65)**4)*lower)
-    layer((194,109,86),.24*np.exp(-((z-line-.0038)/.0012)**2)*np.exp(-(u/.66)**4)*upper)
-    layer((100,53,42),.75*np.exp(-((z-line)/.00045)**2)*mouth)
-    # Small separated warm nostrils and corners, never one black nose smudge.
-    for side in (-1,1):
-        layer((91,48,32),.82*bell(pos,(side*.0085,-.100,1.6312),(.0020,.030,.0010)))
-        layer((103,53,43),.56*bell(pos,(side*.022,-.078,1.606),(.0024,.030,.0014)))
-    layer((204,144,104),.13*bell(pos,(0,-.091,1.649),(.004,.030,.014)))
-    # A common spatial field replaces the donor AO at the chart boundary.
-    # Unlike the facial pigment, this must NOT fade to the old boundary pixels.
-    from seraphine_head_fix3 import apply_skin
-    temp_orm=np.zeros((col.size//3,3))+[1,.8,0]
-    temp_normal=np.zeros_like(temp_orm)+[.5,.5,1]
-    apply_skin(pos.reshape(-1,3),col.reshape(-1,3),temp_orm,temp_normal,frame='donor')
-    # Fine warm root pigment softens the front edge without a row of rigid tips.
-    from seraphine_groom import hairline
-    delta=pos-np.array([0,.021,1.685])
-    az=np.degrees(np.arctan2(delta[...,0],-delta[...,1]))
-    el=np.degrees(np.arctan2(delta[...,2],np.linalg.norm(delta[...,:2],axis=-1)))
-    hair=smooth(-1.8,.4,el-hairline(az))*(1-smooth(58,76,abs(az)))
-    strands=.40+.60*(.5+.5*np.sin(az*3.3+el*.18))
-    a=hair*strands*.60*valid
-    col=col*(1-a[...,None])+np.array([128,58,33])/255*a[...,None]
-    return np.clip(col,0,1), {"skin_rgb":(skin*255).round(2).tolist()}
+    from seraphine_head_fix4 import paint_face as finish
+    return finish(base, pos, valid, CONFIG)
 
 def dihedral(P,F,pid):
     v=pid[F];q=P[F];n=np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]);n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-12)
@@ -465,7 +365,7 @@ def form_measurements(B, P):
             "width_method":"head-surface X extent: jaw z1.581..1.601/y<-.015; cheek z1.638..1.658/y<-.020",
             "mouth_w_mm":CONFIG["mouth_w"]*1000,"lip_upper_mm":CONFIG["lip_upper"]*1000,"lip_lower_mm":CONFIG["lip_lower"]*1000,
             "paint_h_mm":CONFIG["paint_h"]*1000,"paint_target_Lstar":float(lab_l(np.array(CONFIG["paint_rgb"])/255)),
-            "sclera_target_Lstar":float(lab_l(np.array([196,192,175])/255)),"paint_roughness":.8}
+            "sclera_target_Lstar":float(lab_l(np.array([247,246,239])/255)),"paint_roughness":.8}
     q=P[B.F[B.faces("head")]]
     a,b,c=q[:,0][:,[0,2]],q[:,1][:,[0,2]],q[:,2][:,[0,2]]
     det=(b[:,0]-a[:,0])*(c[:,1]-a[:,1])-(b[:,1]-a[:,1])*(c[:,0]-a[:,0])
@@ -520,7 +420,7 @@ def build():
         Image.fromarray(np.uint8(np.clip(a[::-1]*255+.5,0,255))).save(os.path.join(PART,"tiles",f"face_{kind}.png"))
     NC=normals(P,B.F,B.pos_id)
     T.save_edits(PART,vidx=moved,P_new=P[moved],fidx=fidx,UV=UV,N=boundary_normals(B,P,fidx,NC),tile="face",
-                 meta={"role":"face","round":27,"method":"r26 head positions/profile unchanged; continuous jaw/neck skin field, paired small nostrils, lower lip highlight and feathered hair roots; integrated neck/nose normals via seraphine_head_fix3"})
+                 meta={"role":"face","round":28,"method":"r26 central profile retained; X-only free side-jaw/neck taper; translucent cheek swipes, warm-white sclera/catchlights, fine brow hairs, lit lip rolls; r27 continuous seam and nostrils retained"})
     T.save_part(PART,"eyes",P=np.zeros((0,3)),F=np.zeros((0,3),int),UV=np.zeros((0,3,2)),N=np.zeros((0,3,3)),
                 W=np.zeros((0,1)),bones=["head"],tile="face",meta={"role":"face","mesh":"body","replaces":["eyes"],"notes":"Remove the two inverted floating hidden donor spheres; eyes painted on closed head surface."})
     q=P[B.F[fidx]];area=np.linalg.norm(np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]),axis=1).sum()*.5

@@ -1,0 +1,62 @@
+{
+  "seat": "sol",
+  "item": "hero-seraphine",
+  "round": 22,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6,
+    "lighting_render": 7,
+    "readability": 7.5,
+    "juice_feel": 7,
+    "fidelity_to_brief": 7,
+    "innovation": 6
+  },
+  "avg": 6.75,
+  "blind_tiles": {
+    "A": {
+      "score": 7,
+      "note": "Clear character silhouettes and a coherent palette, with limited form and material detail."
+    },
+    "B": {
+      "score": 6.5,
+      "note": "Readable fighters, but the small figures have simpler costume shapes and weaker character presence."
+    },
+    "C": {
+      "score": 9,
+      "note": "Distinctive silhouettes, layered costumes, and convincing material separation."
+    }
+  },
+  "blind_result": "Scores recorded before opening blind/key.json: ours is B (6.5), below Golden Axe A (7) and below the modern SMITE 2 reference C (9).",
+  "largest_gap": "The vest-to-body opening remains visibly unfinished. In progress/qa/board-c2/hero-seraphine-r22/seat-sol/fresh-close/shot.png, the bronze neckline floats in front of a jagged skin/underlayer boundary, and the armhole terminates in a flesh-coloured triangular notch; the broken shoulder outline also appears in progress/qa/board-c2/hero-seraphine-r22/views/select_both_ready_2x.png. Rebuild this opening with continuous fitted binding and conceal the covered body beneath it. Fixed means clean, attached collar and armhole contours at yaw 0/35/90 and through idle/run, without wedges, gaps or floating trim.",
+  "secondary_notes": [
+    "Credit: violet leggings, pale wraps and dark boots now separate clothing from skin and floor; the lithe silhouette reads clearly (progress/qa/board-c2/hero-seraphine-r22/legs/legs_panel.png; seat-sol/fresh-stage/frame_0000.png).",
+    "The crown still reads as hard overlapping panels, with dark slits and a sawtooth border above the ear (progress/qa/board-c2/hero-seraphine-r22/crops4x/crops_grid.png; seat-sol/fresh-close/shot.png).",
+    "Run now has arm pump and trailing braid/sash, but walk keeps the elbows winged and wrists near the hips, weakening the blade-dancer feel (progress/qa/board-c2/hero-seraphine-r22/seat-sol/fresh-run/clip.mp4; showcase_walk/clip.mp4)."
+  ],
+  "evidence": [
+    "progress/qa/board-c2/hero-seraphine-r22/blind/blind.png",
+    "progress/qa/board-c2/hero-seraphine-r22/blind/key.json",
+    "progress/qa/board-c2/hero-seraphine-r22/stage1_game/stage1_sheet_labelled.png",
+    "progress/qa/board-c2/hero-seraphine-r22/legs/legs_panel.png",
+    "progress/qa/board-c2/hero-seraphine-r22/duel/duel_sheet_labelled.png",
+    "progress/qa/board-c2/hero-seraphine-r22/views/select_both_ready_2x.png",
+    "progress/qa/board-c2/hero-seraphine-r22/views/head_views_panel.png",
+    "progress/qa/board-c2/hero-seraphine-r22/crops4x/crops_grid.png",
+    "progress/qa/board-c2/hero-seraphine-r22/duel/clip.mp4",
+    "progress/qa/board-c2/hero-seraphine-r22/stage1_game/clip.mp4",
+    "progress/qa/board-c2/hero-seraphine-r22/showcase_idle/clip.mp4",
+    "progress/qa/board-c2/hero-seraphine-r22/showcase_walk/clip.mp4",
+    "progress/qa/board-c2/hero-seraphine-r22/showcase_run/clip.mp4",
+    "progress/qa/board-c2/hero-seraphine-r22/seat-sol/fresh-stage/frame_0000.png",
+    "progress/qa/board-c2/hero-seraphine-r22/seat-sol/fresh-stage/sheet.png",
+    "progress/qa/board-c2/hero-seraphine-r22/seat-sol/fresh-stage/spike-window.png",
+    "progress/qa/board-c2/hero-seraphine-r22/seat-sol/fresh-stage/clipcheck.json",
+    "progress/qa/board-c2/hero-seraphine-r22/seat-sol/fresh-stage/report.json",
+    "progress/qa/board-c2/hero-seraphine-r22/seat-sol/fresh-run/clip.mp4",
+    "progress/qa/board-c2/hero-seraphine-r22/seat-sol/fresh-run/sheet.png",
+    "progress/qa/board-c2/hero-seraphine-r22/seat-sol/fresh-run/clipcheck.json",
+    "progress/qa/board-c2/hero-seraphine-r22/seat-sol/fresh-run/report.json",
+    "progress/qa/board-c2/hero-seraphine-r22/seat-sol/fresh-close/shot.png",
+    "progress/qa/board-c2/hero-seraphine-r22/seat-sol/fresh-close/report.json"
+  ]
+}
