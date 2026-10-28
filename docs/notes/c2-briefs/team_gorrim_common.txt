@@ -1,0 +1,78 @@
+GORRIM TEAM (C2 r25, item hero-gorrim): COMMON RULES. Every team_gorrim_*.txt brief refers here. Project root /home/knotz2/code/KnotzCopperAx.
+
+READ FIRST (all roles): .claude/skills/kca-model-builder/SKILL.md and ALL of references/ (blueprint-template, build-script-rules,
+character-lessons, engine-checks, qa-guide — note qa_model.py's UV DISTORTION check); the master blueprint
+docs/notes/blueprints/hero_gorrim.md (your rows + "Parts interface" + "Form targets" + "Value groups" + "Acceptance gates");
+docs/refs/c2/heroes/gorrim_r24_README.md and the sheets your brief names; docs/notes/hero-gorrim.md (Sept history + the critics).
+Then team_gorrim_decisions.txt if it exists (the orchestrator's answers; it overrides this file). The skill's process is
+mandatory: blueprint rows → script → Blender QA loop → engine checks → hand-off.
+
+BEFORE / AFTER (same cameras for everybody): baseline QA progress/qa/model/hero_gorrim_team/0-baseline/ (sheet_head, sheet_tex,
+sheet_clay, uv_padding, qa.json); baseline engine set progress/shots/hero-gorrim/r25-team/baseline/ (close_0/35/90/180, full_*,
+strip_idle/walk/run, stage1_gorrim_2x, duel_strip, select_both_ready_2x). Make your "after" with the same tools below.
+
+TOOLS
+- Node: /home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (call it by this path; the "fnm env" error line
+  every shell prints is harmless). Below NODE = that path; PY = ~/.local/opt/blender-5.2.1-linux-x64/5.2/python/bin/python3.13 -I
+  (Blender's bundled python: numpy, no PIL, no slot needed).
+- Blender ONLY through `NODE tools/blender-run.mjs --what "<label>" --owner gorrim-<role> --mem-mb <MB> [--log <file>] -- -b
+  --factory-startup -P <script> -- <args>`. Never call blender directly; never bypass "waiting"/"queued". ONE Blender job of your
+  own at a time. Machine cap = 3 Blenders = the three Blender specialists. `NODE tools/blender-run.mjs --status` shows the slots.
+- Model QA: `NODE tools/blender-run.mjs --what "qa gorrim <role> <iter>" --owner gorrim-<role> --mem-mb 6000 -- -b --factory-startup
+  -P .claude/skills/kca-model-builder/scripts/qa_model.py -- --glb <glb> --out progress/qa/model/hero_gorrim_team/<role>/<iter>`.
+  LOOK at sheet_head / sheet_clay / sheet_tex / uv_padding every time.
+- Captures ONLY through `NODE tools/capture.mjs --host http://127.0.0.1:<your port> ...` (shared Xvfb, real GPU; ≤ 2 of your own;
+  they wait while a Blender GPU job runs — normal). The team camera set (routes a scratch GLB, public/ untouched):
+    HERO=gorrim HERO_GLB=<your preview glb> [SKIP=duel,select,...] NODE tools/capture.mjs --host http://127.0.0.1:<port>
+      --url "/?mode=title&mute&capture=1&drs=0" --scenario tools/scenarios/team/hero_views.mjs --out <dir>
+  (≈ 3.5 min for everything; SKIP=strips,duel,select gives the close/full/stage stills in ≈ 1 min.) Close cam yaw 0/35/90/180 is the
+  face/beard/helm judge; select_both_ready_2x.png and stage1_gorrim_2x.png are the game judges.
+  skinCheck: in a showcase page `__KCA.showcase.play('<clip>')` then `__KCA.debug.skinCheck()` (24 samples per clip).
+- Dev servers (the orchestrator started them; NEVER start/stop/restart one): :5190 QA + anim, :5191 face, :5192 armour,
+  :5193 body (and texture later). They all serve the same working tree: src/ edits by the anim role show up everywhere.
+
+THE PARTS INTERFACE (blueprint "Parts interface"; code blender/gorrim_team.py + blender/build_hero_gorrim_team.py; owner = lead;
+IMPORT, never edit; report bugs in your notes and work around them in your own module if blocking)
+- Donor = the Sept GLB + maps in progress/tmp/gorrim_team/donor/ (read-only; SHA-checked). Load it with gorrim_team.Donor() (numpy,
+  stable order), NOT by importing the GLB mesh. Regions per triangle (frozen, see donor/regions.png): body, mantle, helm, face,
+  head_other, hand_L, hand_R, kilt, beard, brows. Blender frame: Z up, faces −Y, Gorrim's LEFT = +X. Armature in Blender:
+  gorrim_team.import_armature(gorrim_team.DONOR_GLB).
+- Outputs ONLY in progress/tmp/gorrim_team/parts/<role>/ (save_part / save_edits; tiles/<tile>_{albedo,orm,normal}.png at the exact
+  tile px size in gorrim_team.CONFIG['tiles']; local UVs 0..1 in your tile). Scratch builds/logs in progress/tmp/gorrim_team/<role>/.
+  Part names, tiles and replaceable regions per role are fixed in gorrim_team.PART_ROLES / TILE_OWNER / OWNERS.
+- Weights for new geometry: gorrim_team.transfer_weights(P, D, regions=(...), bones=[allow-list]) then your own smoothing.
+- Fit overlays to the DONOR surface with BVH ray casts (front/back/side rays, as Brann's gear role did); gradient projection once
+  sent a strap onto the back. ≤ 2 mm off the surface, never inside it. Roots of cards ≥ 3 mm inside the surface they grow from.
+- Check: `PY blender/gorrim_team.py --check-part progress/tmp/gorrim_team/parts/<role>` → ok true (format, ownership, tile files,
+  budget, bones; plus edits / Tier-B seam / helm cover audits).
+- Preview: `-P blender/build_hero_gorrim_team.py -- --preview-role <role> --out progress/tmp/gorrim_team/<role>/preview/<iter>`
+  (donor + only your parts; per-tile preview materials). QA that GLB with qa_model.py, then look at it in the engine.
+  The assembler was forked from Brann's at planning time WITHOUT a Blender run: the first preview is its smoke test. If it breaks,
+  note the traceback in your notes, patch a local copy under progress/tmp/gorrim_team/<role>/ and keep going; the lead fixes the file.
+- Write your parts in a deterministic module of your own (CONFIG dict at the top, one function per part, seeded randoms; print
+  "[gorrim-<role>] stage X done in Ns"). Copy patterns freely from blender/brann_face.py, brann_gear.py, brann_fix2.py,
+  seraphine_hair_cards.py, build_hero_gorrim.py (beard_design / helm), blender/lib/** — never edit them (shared lib: additive opt-in
+  only, and only if your brief allows it; note every such change).
+
+STATUS + REVIEW LOOP (with the QA critic, Muse Spark)
+- After each preview + qa_model run: gorrim_team.write_status(role, iter, glb, qa_dir, what_changed, self_check)
+  → progress/tmp/gorrim_team/<role>/status.json (ready_for_review true). Also when you stop: final=true in what_changed.
+- The critic writes progress/tmp/gorrim_team/qa/<role>_iter<N>.md. Read the newest before your next change. Don't wait more than
+  ~5 min; keep working and fold notes in when they land. The critic's REJECT on an identity keep or a rejection-gallery hit
+  (mouth slot, clay-blob beard, tubes/curtains, eyes hidden by the helm, beard on the haft) is binding for your part.
+
+NOTES (checkpoints) in docs/notes/hero-gorrim.md under "## Team round (r25)" → your sub-heading "### <Role> (<model>)" (the lead
+created them). Re-read the file right before every write and insert with ONE small exact-match edit under YOUR sub-heading (never
+rewrite the file or other roles' lines). One "[r25 ckpt N]" line per meaningful step: what changed, why, QA numbers, evidence paths,
+open issues. Say what is NOT done. Evidence (before/after, same camera) in progress/shots/hero-gorrim/r25-team/<role>/.
+
+HARD RULES
+- Don't edit files outside your brief's ownership list. Don't touch public/ (only the integration lead promotes), src/ (only the
+  anim role, its files), blender/build_hero_gorrim.py, blender/build_weapon_copper_ax.py, weapon_copperax.glb, other roles' files,
+  gorrim_team.py / build_hero_gorrim_team.py (lead).
+- Rig contract: no new or renamed bones, A-pose, sockets/grip nodes unchanged. Identity keeps (blueprint) win over every reference.
+- Git: hands off (no add/commit/stash/checkout/reset). The orchestrator commits.
+- Perf: no perfbench in the build phase (the integration lead does it). If you ever create public/_bench outputs, delete them.
+- Kill your own processes at the end (Blender jobs, captures, node scripts). Never kill other agents' processes.
+- Time cap is hard: at the cap stop iterating, leave your best iteration as your parts/<role>/ output, write the final checkpoint,
+  end with your json block. A finished smaller improvement beats an unfinished big one.

@@ -1,0 +1,58 @@
+GORRIM TEAM: RIG & ANIMATION (Claude Opus 5.5, HIGH — owner upgrade; no Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_gorrim_common.txt first (tools, status loop, notes, hard rules). Follow the skill
+.claude/skills/kca-model-builder/ (SKILL.md, references/engine-checks.md, character-lessons.md §Skinning) and docs/ARCHITECTURE.md
+§2-§3 (rig + animation contract). Dev server :5190 (shared with the QA critic). START with the builders (phase A needs no parts).
+TIME CAP: phase A 75 min; phase B (re-weight review, springs, clearance on the integrated GLB) ≈ 20 min when the lead asks.
+
+GOAL (owner: "the rest of the model matters most"; reference docs/refs/c2/heroes/gorrim_r24_poses.png)
+1. IDLE: low, heavy two-hand carry like pose #1 — haft across the body at hip/belt height, axe head out to his side and LOW, knees
+   bent, weight sunk, a slow breathing lift and a regrip settle. The axe must stay clear of the face at every frame and every select/
+   showcase camera (baseline close_0.png: the blade covers his face; select READY: the axe is raised overhead beside the head).
+2. WALK: rolling, heavy steps (pose #2): visible side-to-side weight shift, counter-rotation shoulders/hips, the carry bobbing with
+   each step, elbows yielding; both hands on the haft (grip lock).
+3. RUN = HEADBUTT DASH read (pose #3): head DOWN and forward (helm leading), torso pitched, short legs driving, axe trailing low and
+   back in both hands. It must read from the side camera. If the dash move uses its own clip (characters/movesets/gorrim.js:
+   run_attack / back_attack / dodge_roll), check which one is the headbutt and make its anticipation read too; don't change timings.
+4. SELECT_STAND / VICTORY presentation: a squat proud stance with the axe low or resting on a shoulder, face fully visible (select
+   both-READY uses `victory` on READY, `select_stand` before; tools/scenarios/team/select.mjs checks the clip name).
+5. TRANSITIONS idle↔walk↔run↔idle: no axe whip through the body/face/legs, head of the axe never below the floor. Adapt
+   tools/scenarios/team/blade_gate.mjs (Brann's) for the Copper Ax: weapon node + its head node (find them in the scene graph;
+   profiles.js gorrim.blade R 0.72 / pommel 0.46), write a Gorrim copy as tools/scenarios/team/axe_gate.mjs (yours): PASS = axe head
+   > 0.05 m above the floor every frame, the haft/head never inside the shin capsules or the head sphere, max angular speed ≤ 720°/s
+   across transitions; per-frame JSON + strips across each transition.
+6. Phase B: re-weight review on the integrated GLB (beard plaits, jerkin, tassets, bracers, new hands follow the right bones; tell the
+   owning role/lead about weight bugs), springs: profiles.js gorrim.springs { beard 0.8, stiff 1.2 } → tune for the heavier plaits;
+   add a beard limit (like Seraphine's `hairLimit`, additive + opt-in, default unchanged for others) only if the plaits swing into the
+   haft or through the jerkin. skinCheck + axe_gate + Duel on the integrated GLB.
+
+YOU OWN: src/anim/clips/hero_gorrim.js — idle, walk, run, select_stand, victory (+ any Gorrim-only transition data the Animator
+already supports; the headbutt clip only if step 3 needs it, poses only, no timing), the `gorrim:` entry of src/anim/profiles.js,
+tools/scenarios/team/axe_gate.mjs (new), progress/tmp/gorrim_team/anim/**, progress/shots/hero-gorrim/r25-team/anim/**, your notes
+sub-heading. Must NOT touch: any other clip's hit frames/timing (characters/movesets/gorrim.js depends on them), other characters'
+clips/profiles, src/anim/*.js engine code (unless strictly additive + opt-in with the old default unchanged — note it, tell the lead),
+model files and parts.
+SHARED DEV SERVERS: every server serves this working tree with live reload; a half-written clip file breaks everyone's captures.
+Write each change in ONE atomic write (temp file, then rename) and keep the file valid at all times.
+
+CONTRACT CHECKS (do them yourself)
+- Clip contract: `NODE tools/scenarios/team/clip_contract.mjs progress/tmp/gorrim_team/anim/hero_gorrim.sept.js
+  src/anim/clips/hero_gorrim.js` (the lead saved the Sept copies hero_gorrim.sept.js + profiles.sept.js there): all 36 Gorrim clips
+  parse; only your declared clips differ; the rest byte-equivalent as parsed definitions.
+- skinCheck = 0 stretched over idle, walk, run, light_1, light_3, heavy, kick, run_attack, jump_up, taunt, victory, select_stand
+  (24 samples each) on the CURRENT public GLB now, and again in phase B on the integrated GLB (route it like hero_views.mjs).
+- axe_gate PASS (above). Duel: /?mode=stage&stage=duel&p1=gorrim (hero_views.mjs duel section is the camera).
+- Before/after side sheets idle/walk/run at yaw 90 and 35 (tools/scenarios/team/sheets.mjs pattern; make a Gorrim copy in your tmp
+  dir), stage 1 1600x900 crop, select both READY 2x.
+
+STATUS: write progress/tmp/gorrim_team/anim/status.json like the builders (role "anim") after each meaningful change; read the critic's
+progress/tmp/gorrim_team/qa/anim_iter<N>.md.
+
+CHECKPOINTS: docs/notes/hero-gorrim.md → "## Team round (r25)" → "### Rig & animation (Claude Opus 5.5)". Evidence in
+progress/shots/hero-gorrim/r25-team/anim/ (before/after strips, axe_gate JSON, skinCheck table, clip-contract result, select 2x).
+
+END with ONE fenced json block:
+{"role":"anim","files_changed":["src/anim/clips/hero_gorrim.js",".."],"clips_changed":["idle","walk","run",".."],
+ "clip_contract":"ok|..","axe_gate":{"pass":true,"min_head_m":N,"max_deg_s":N,"body_crossings":N,"json":".."},
+ "face_clear_in_idle_select":"yes|no","skincheck_max":{"idle":0,"walk":0,"run":0,"light_1":0,"light_3":0,"heavy":0,"kick":0,
+ "run_attack":0,"jump_up":0,"taunt":0,"victory":0,"select_stand":0},"springs":"unchanged|..","phase_b":"pending|done (..)",
+ "evidence":[".."],"open_issues":[".."],"processes_killed":true}

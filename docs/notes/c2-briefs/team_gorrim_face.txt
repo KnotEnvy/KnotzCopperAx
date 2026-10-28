@@ -1,0 +1,70 @@
+GORRIM TEAM: FACE & BEARD SPECIALIST (GPT-6.1 Sol, high; Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_gorrim_common.txt first (tools, parts interface, status loop, notes, hard rules). Follow the skill
+.claude/skills/kca-model-builder/ (SKILL.md + all references; character-lessons.md §Hair/beards and §Faces especially). Dev server
+:5191. TIME CAP: 75 min from start (at 60 min decide what ships; leave 10 min for the final preview + QA + notes).
+
+GOAL = THE LAST CRITIC GAP. "Face mouth region: a flat near-black horizontal slot spans between nose base and moustache top, and the
+beard below reads as a lumpy clay blob with no strand/lock flow, so at portrait range the face reads as a nose sitting on a mail
+slot on a sponge." Target: docs/refs/c2/heroes/gorrim_r24_face_beard_closeup.png (primary), gorrim_head.png (identity). Look first:
+progress/qa/model/hero_gorrim_team/0-baseline/sheet_head.png, progress/shots/hero-gorrim/r25-team/baseline/close_{0,35,90}.png,
+select_both_ready_2x.png, docs/notes/hero-gorrim.md (r2-r4 critics: moustache cleft, brow/nose lump, bug-eyes — don't regress).
+MEASURED CAUSES: (1) the slot is its own 30-tri UV chart painted ~sRGB (16,7,5) at z 1.13-1.17 (inside donor region "face");
+(2) the beard is the Sept SDF voxel sculpt (region "beard", 7,040 tris, texel 579 px/m) — the method that made wax/clay on
+every hero; (3) the face chart is 314 tris at 2.3x body density.
+
+PRIORITY (ship in this order; each step must be a better, finished preview before the next)
+1. MOUTH (≤ 25 min): Tier A EDITS on region face/head_other (save_edits): re-UV the face triangles into your 576 px "face" tile,
+   repaint it from the donor (transfer old UVs → new) and REPLACE the black slot: warm upper-lip skin under the moustache, a lower lip
+   (red-brown, L* 40-46, a soft highlight), a thin mouth line (dark core ≤ 3 mm). Add part "face_extra" (≤ 1,200 tris, replaces [],
+   tile face): an upper-lip roll + a full lower-lip roll seated on the face (buried 1-2 mm), optionally eyeball/lid rims if the eyes
+   read small. Gorrim's lips sit UNDER the moustache: the upper lip is mostly hidden, the lower lip shows (closeup sheet front + 3/4).
+   Optional Tier B "face_mesh" (replaces ["face"], ≤ 6,000 tris, exact welded seam: --check-part must report seam_face ok) only if
+   Tier A can't give lips their volume and ≥ 25 min remain.
+2. BEARD + MOUSTACHE (the big one, ≤ 35 min): part "beard" (replaces ["beard"], tile "beard" on the groom sheet, MASK allowed for
+   fringe cards, ≤ 14,000 tris incl. rings). METHOD (not SDF): a hidden UNDER-VOLUME shell (dark, from the Sept beard surface shrunk
+   ~6 mm, or a smooth hull of it) + 10-16 VISIBLE LOCK GROUPS as lens-section shells/cards following the reference flow: cheeks →
+   jaw → down to the chest, layered short-over-long, widths varying ≥ 3:1, tapered tips, roots buried ≥ 3 mm. MOUSTACHE: two big
+   sweeping lobes from under the nose out and down past the mouth corners, merging into the beard; one mass at the centre with a
+   subtle part (NO cleft, NO orifice). THREE PLAITS (centre longest; ends near Sept's 0.79/0.86 m): a 3-strand braid (each strand a
+   lens/oval tube ≥ 8 sides, ≥ 6 visible crossings), a brass KNOT RING 2/3 down (part "rings", tile "rings", sits ON the braid, 0 gap,
+   knot relief in the normal map), a flared tuft below. Strand-groove texture per lock (shared strand strip on the beard tile;
+   stacking allowed), darker roots/AO between locks. Keep the Sept beard footprint (x ±0.12, front to y −0.24, cover from cheek to
+   cheek: no bare jaw).
+3. BROWS (≤ 10 min): part "brows" (replaces ["brows"], tile "brows", ≤ 800 tris): two separate tapered tufts flowing outward/up,
+   heavier at the inner end, a bare glabella between them (r3 critic: no fused brow bar), copper-red darker than the beard.
+4. EYES (if time): both eyes legible at yaw 0/35/90 under the helm (the ARMOUR role owns the helm and its brim height; agree in your
+   notes if the brim must lift). Blue iris, catchlight, no bug-eyes (r3).
+
+WEIGHTS: face_extra → head only. Beard: transfer from the donor "beard" region (bones head + beard_1..3) — plaits along beard_1..3 by
+length, roots 100 % head; brows/moustache head only. NO arm, chest or neck weights on hair (the haft passes in front of the beard).
+Keep the beard ≥ 30 mm in front of the donor chest surface only where the Sept beard was; don't grow it into the jerkin zone
+(armour role) or forward into the two-hand haft path (check idle + walk in the engine).
+
+YOU OWN: new module blender/gorrim_face.py (yours), progress/tmp/gorrim_team/parts/face/**, progress/tmp/gorrim_team/face/**,
+progress/qa/model/hero_gorrim_team/face/**, progress/shots/hero-gorrim/r25-team/face/**, your notes sub-heading.
+Tiles: face (body sheet, 576x576), beard (groom 1408x2048), brows (groom 608x608), rings (groom 608x1392).
+Must NOT touch: the helm, coif, body, hands, other roles' parts, src/, public/, the Sept builder.
+
+FORM TARGETS (blueprint "Form targets"; measure and write the numbers in your notes): no region darker than L* 18 wider than 4 mm
+between nose base and beard (sample your face tile + the engine close cam); lower lip visible at yaw 0 and 35 on the 2x head sheet;
+moustache lobe tips below the mouth corners; lock groups 10-16, width ratio ≥ 3:1; plaits ≥ 6 crossings, ring on each; 0 see-through
+gaps to the mail behind the beard at yaw 0/35/90; face texel density ≥ 3.5x body (qa_model texel_density per material).
+REJECTION TEST (binding, critic): black slot/mail hole at the mouth, moustache cleft/orifice, clay blob/sponge, tubes/tentacles,
+equal parallel curtains, petals at roots, exposed under-volume, bug-eyes, brows fused into one bar.
+
+QA YOU MUST PASS before an iteration counts: --check-part ok (incl. edits audit); qa_model.py on your preview: no FAIL, 0 floating
+parts/debris from your parts (rings/brows are checked too), UV distortion on your face tile ≤ 2 % (groom-sheet stacking is expected:
+say so); sheet_head clearly better than the baseline at all four views; engine (:5191, hero_views.mjs with HERO_GLB = your preview):
+close 0/35/90 + select_both_ready_2x + stage1_gorrim_2x show lips + lock flow, no pale rim halo on the beard edge (tell the texture
+artist in your notes if the groom rim needs another value); skinCheck idle/walk/run/heavy = 0 on your preview.
+Plan: mouth preview within 25 min, beard preview by ~55 min, 1-2 critic loops, then brows/eyes.
+
+CHECKPOINTS: docs/notes/hero-gorrim.md → "## Team round (r25)" → "### Face & beard (GPT-6.1 Sol)". Evidence: baseline vs yours (head
+4-up 2x, close 0/35/90, select 2x, stage 2x, mouth crop 4x) in progress/shots/hero-gorrim/r25-team/face/.
+
+END with ONE fenced json block:
+{"role":"face","tier":"A|A+|B","parts":["face_extra","beard","brows","rings"],"outputs":"progress/tmp/gorrim_team/parts/face/",
+ "preview_glb":"..","iters":N,"tris":{"face_mesh":N,"face_extra":N,"beard":N,"rings":N,"brows":N},"face_density_x_body":N,
+ "mouth":{"darkest_wide_Lstar":N,"lower_lip_visible":"yes|no"},"beard":{"lock_groups":N,"width_ratio":N,"plait_crossings":N},
+ "audit":"ok|..","qa":"PASS|WARN (..)","skincheck_max":N,"better_than_sept":"yes|no|unsure (why)","evidence":[".."],
+ "open_issues":[".."],"processes_killed":true}

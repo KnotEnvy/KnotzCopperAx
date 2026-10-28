@@ -568,3 +568,5 @@ Same CLIs, same lock files; tested in /tmp rigs first (details + numbers: docs/n
 
 - C2 r17 Seraphine / Sol: brief-authorized SELECT_GRADE.seraphine only: softer warm key1.15, ambient.13, scene[.86,.83,.78], rough.62, rim.8. Existing uniforms only; other heroes/presentation code unchanged.
 - C2 r23 knight fix / Sol: `src/assets/manifest.js` adds crimson and purple-gold halberd weapon entries and selects them for red/gold knights after the validated release was promoted. Existing knight definition and combat timings are unchanged. Production bundle and syntax checks passed.
+
+- 2026-10-27 — Seraphine r25 face fixer (owner-approved brief): only SELECT_GRADE.seraphine in src/ui/select3d.js: keyMul1.15→1.05, warm-neutral ambient.13→.25, desat.07→.03. Candidate3 READY face retains heavy lower-face shadow; test softer fill with sculpt4 and recheck integrated release. No other hero/renderer/shader defaults changed.

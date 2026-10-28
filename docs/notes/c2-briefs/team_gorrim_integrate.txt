@@ -1,0 +1,51 @@
+GORRIM TEAM: MODEL LEAD, PHASE 2 = INTEGRATE (Claude Opus 5.5, medium; Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_gorrim_common.txt and the master blueprint docs/notes/blueprints/hero_gorrim.md (all of it: you own
+it). Follow the skill .claude/skills/kca-model-builder/ (stages 3-6). Dev server :5192 (texture artist :5193; anim + critic :5190).
+WHEN: after the face, armour and body specialists have ended (or hit their caps) and anim phase A is done. TIME CAP ≈ 60 min together
+with the texture artist (owner dislikes runs over ~1.5-2 h in total), then hand the board pack to the orchestrator.
+
+INPUTS (files only; this session may not have the planning context)
+- Interface code (yours): blender/gorrim_team.py (numpy half tested at planning: --probe, --check-part, audit_cover/audit_seam on
+  dummies) and blender/build_hero_gorrim_team.py (forked from build_hero_brann_team.py at planning time WITHOUT a Blender run; the
+  specialists' first previews were its smoke test). Read their notes for bugs/workarounds and fix them in YOUR files first.
+- Parts: progress/tmp/gorrim_team/parts/{face,armour,body}/ (+ tiles/). Specialists' json blocks / notes in docs/notes/hero-gorrim.md
+  "## Team round (r25)". Critic notes progress/tmp/gorrim_team/qa/*.md. Texture calibration + rim values in the texture notes.
+- Donor progress/tmp/gorrim_team/donor/ (Sept, SHA256 5a44850e…a4ee7). Anim clips are live in src/ (anim role).
+
+STEPS
+1. Freeze: `PY blender/gorrim_team.py --check-part progress/tmp/gorrim_team/parts/<role>` for face, armour, body → ok (a failing part
+   is EXCLUDED and its donor region stays; note it). Copy frozen parts to progress/tmp/gorrim_team/frozen/ with hashes (frozen.json).
+   Tri sum ≤ 68,000 (plan ≈ 62k); over → ask the owning role's CONFIG for the cut, don't decimate blindly.
+2. Update CONFIG['sheets'] rims from the texture calibration (one atomic write of gorrim_team.py while nobody runs a job).
+3. Integrate with preview materials: `--integrate --out progress/tmp/gorrim_team/integrate/a` → qa_model.py
+   (progress/qa/model/hero_gorrim_team/integrate/a) → critic views. Cross-part checks only you + the critic see: beard vs jerkin at
+   the chest, beard vs coif, helm brim vs brows/eyes, bracers vs new hands, tassets vs belt, all overlays vs each other (no z-fight).
+4. Texture phase B (texture artist, blender/gorrim_texture.py): --integrate --fast → review → the ONE release by the texture artist:
+   `--integrate --release --out progress/tmp/gorrim_team/release`. Meanwhile ask the anim role (or do it yourself if it has ended) for
+   phase B on integrate/a: weights review, springs, skinCheck, axe_gate.
+5. Release checks: `NODE tools/validate-glb.mjs <glb>`, qa_model.py (…/integrate/release), engine (hero_views.mjs full set, skinCheck
+   12 clips x 24, axe_gate, Duel, select both READY, stage 1).
+6. PERF (same session, model-only frozen A/B, Sept vs r25 GLB, everything else identical; pattern progress/tmp/brann_skilltest/
+   perf-build.mjs + progress/shots/art-pipeline-brann/r5-skilltest/perf.md): stage-1 2P boss (Brann + Gorrim + 2 Brutes), Low 1920x1080
+   (gate ≤ 12 ms on the ≈1650 Ti column) and High 2560x1440 (gate ≤ 12 ms raw RTX 5070 column). Report draw calls + new programs.
+   Bundles OUTSIDE public/; delete any public/_bench outputs you made.
+7. PROMOTION GATE (blueprint "Acceptance gates" 1-7, with the critic's integration review): per-part choice allowed (a new part ships
+   only if it beats the donor at stage AND close camera; use --skip-parts for A/B builds). Only if ALL gates pass and r25 is clearly
+   better than Sept in the game: `--integrate --release --promote` path (copies the GLB to public/assets/models/hero_gorrim.glb and
+   records its SHA256 in gorrim_team_report.json). The Sept public textures (public/assets/textures/gorrim_*.png) are not used by the
+   GLB (embedded webp) — leave them. Otherwise keep Sept live, keep the candidate in scratch, report exactly which gate failed.
+   No commits (the orchestrator commits).
+8. Evidence + board pack: progress/shots/hero-gorrim/r25-team/final/ — Sept vs r25 turnaround, head 4-up 2x, QA sheets, 4x crops of
+   mouth / beard / helm / jerkin / bracers / hands / belt, stage still, Duel strip, select 2x, skinCheck table, axe_gate summary,
+   validate output, tris per part, perf A/B table. Short progress/shots/hero-gorrim/r25-team/SKILL_FEEDBACK.md (did the team method +
+   part-edit interface work for a "keep identity, read better" hero? concrete edits to the skill/briefs; time per role vs cap).
+
+CHECKPOINTS: docs/notes/hero-gorrim.md → "## Team round (r25)" → "### Lead (Claude Opus 5.5)". Kill your own processes; process audit
+in progress/tmp/gorrim_team/integrate/process-audit.json.
+
+END with ONE fenced json block:
+{"role":"lead-integrate","parts_used":{"face":[".."],"armour":[".."],"body":[".."]},"parts_excluded":[".."],"release_glb":"..",
+ "sha256":"..","tris":{"total":N,"by_part":{}},"qa":"PASS|WARN (..)","validate":"PASS|..","skincheck_max":N,"axe_gate":"pass|fail",
+ "perf":{"low_1650_ms":[sept,r25],"high_5070_ms":[sept,r25],"calls":[sept,r25]},"gates":{"1":"..","2":"..","3":"..","4":"..",
+ "5":"..","6":"..","7":".."},"promoted":true,"why":"..","evidence":"progress/shots/hero-gorrim/r25-team/final/",
+ "skill_feedback":"..","processes_killed":true}

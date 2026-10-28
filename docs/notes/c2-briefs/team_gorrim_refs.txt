@@ -1,0 +1,26 @@
+GORRIM TEAM: REFERENCE ARTIST (GPT-6.1 Sol, medium; image generation). Project root /home/knotz2/code/KnotzCopperAx.
+First step of the per-model agent team rebuilding the hero GORRIM KNOTBEARD (item hero-gorrim, board 6.8, last worked Sept 2026). Read
+docs/refs/README.md, docs/DESIGN.md (hero table: dwarf axeman, power/grapples, 1.38 m, AS WIDE AS TALL; copper-red braided beard with
+brass knots, horned iron helm, chainmail, massive bracers; the COPPER AX, a double-bit copper-and-rune greataxe with glowing teal rune
+engravings; STORM magic; his dash is a headbutt), docs/notes/hero-gorrim.md (current design + the last critic gap: "face mouth region a
+flat near-black slot between nose base and moustache; the beard reads as a lumpy clay blob with no strand/lock flow"), and the existing
+sheets docs/refs/c2/heroes/gorrim_head.png (+ prompt) and hero_weapons*.png (the Copper Ax). The owner likes Gorrim's current look:
+keep his identity, make it read better. Save PNG + .prompt.txt under docs/refs/c2/heroes/ as gorrim_r24_*.png. Reference only.
+STYLE: same as Brann's new sheets (docs/refs/c2/heroes/brann_r19_*.png): stylised painted-myth fantasy as a modern stylised-PBR 3D game
+character render (Absolum, Streets of Rage 4, Trine 5), chunky readable shapes, big value groups, hand-painted material detail, plain
+neutral grey background, studio light + warm rim, no text/logos/watermark. Beard as big sculpted braided lock groups with brass knot
+rings (not photoreal strands).
+MAKE 4 SHEETS:
+  1. gorrim_r24_fullbody_turnaround.png: FRONT / 3-4 / SIDE / BACK, no weapon: a squat, barrel-chested dwarf as wide as tall, horned iron
+     helm with riveted bands and a nose guard, chainmail coif + hauberk under a leather jerkin, massive bracers, a wide belt with a
+     knotwork buckle, short thick legs in wrapped boots; the huge copper-red beard in THREE thick braided plaits with brass knot rings.
+  2. gorrim_r24_face_beard_closeup.png: FRONT / 3-4 / PROFILE: weathered ruddy face, a big nose, deep-set bright eyes under bushy brows,
+     a full moustache that flows INTO the beard with a readable MOUTH (lips visible between moustache and beard, no flat black slot),
+     the beard built from big braided lock groups with clear strand flow, brass knot rings on the plaits.
+  3. gorrim_r24_helm_axe_closeup.png: the horned helm (front/side), a bracer, and the Copper Ax head in his hands (copper with teal rune
+     glow, brass knotwork bands on the haft).
+  4. gorrim_r24_poses.png: with the Copper Ax: IDLE (axe held two-handed, low and heavy), WALK (rolling, heavy steps), RUN/HEADBUTT
+     dash (head down, charging), and a big overhead axe chop. Arms and axe angles clear: the animator's reference.
+Generate, LOOK, regenerate (≤ 2 retries) if he reads tall/thin, the mouth is a black slot, the beard is a blob, or text appears. Write
+docs/refs/c2/heroes/gorrim_r24_README.md. Don't edit other files; don't commit.
+End with ONE fenced json block: {"refs":[{"path":"..","for":"..","ignore":".."}],"rejected":N,"notes":".."}

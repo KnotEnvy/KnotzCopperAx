@@ -1,0 +1,59 @@
+GORRIM TEAM: TEXTURE & MATERIAL ARTIST (GPT-6.1 Sol, medium; Blender in phase B). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_gorrim_common.txt first. Follow the skill .claude/skills/kca-model-builder/ (SKILL.md,
+build-script-rules.md §Materials/UVs/bake, qa-guide.md §UV padding + §UV distortion, character-lessons.md §Rendering).
+Dev server :5193 (shared with the body role in phase A; you need captures only). TIME CAP: phase A 40 min (starts with the builders,
+no Blender); phase B ≈ 45 min when the integration lead starts (you own the ONE release bake).
+
+GOAL. Gorrim must read in the GAME, not only in Blender: the r4 critic and the r25 baseline show mail and fur washed near-white on
+stage 1, a flat pale blue-grey figure on the select screen (select_both_ready_2x.png), a pale rim line around the beard at stage
+distance (stage1_gorrim_2x.png), dark-green bracers. Target value groups (blueprint "Value groups"): skin L* 50-58 warm · beard
+copper-red L* 38-48, the brightest COLOUR mass · leather L* 20-30 · mail L* 35-45 dark steel · brass/horn small bright accents.
+
+PHASE A (no Blender; calibrate on the donor, in parallel with the builders)
+1. CALIBRATION (≤ 25 min): copy the donor GLB (progress/tmp/gorrim_team/donor/hero_gorrim.glb) into progress/tmp/gorrim_team/texture/
+   and write graded variants with a small node + sharp tool: replace the embedded albedo (and ORM metal/rough) with graded versions
+   of the real albedo (remap by colour range: mail greys, fur browns, beard reds, skin) and flat swatches. Route each with
+   hero_views.mjs (HERO_GLB=..., SKIP=showcase,strips,duel) on :5193 and measure screen L*/hue/chroma of the mail, beard, skin, fur
+   in stage1_gorrim_2x.png and select_both_ready_2x.png. Read src/render/characterLook.js + src/render/lightingPresets.js (stage-1
+   albedoFloor/metalAmbient lift dark mids: see the skeleton/knight calibration progress/shots/enemies-art-2/r22-team/texture/
+   calibration.md) — don't edit them. Output: progress/shots/hero-gorrim/r25-team/texture/calibration.md (authored sRGB → screen L*
+   per material on stage 1 + select) = what every builder should author. Post the table path in a checkpoint so the builders see it.
+2. RIM: A/B kcaRimScale on the donor (engine default vs 0.6 vs 0.3; groom 0.18 vs 0.1) at stage camera + select + close cam: no pale
+   fringe on the beard / helm edge, the silhouette still separates from the background. Record the choice; CONFIG['sheets'] holds the
+   lead's first guess (body .6, gear .6, groom .18) — tell the lead your values in your notes (the lead edits gorrim_team.py).
+3. SELECT_GRADE (only if needed, only Gorrim's entry): src/ui/select3d.js SELECT_GRADE.gorrim = { key '#ffe6cc', keyMul 1.18, amb
+   ['#7f93c8', 0.09], rimMul 1.8 } — that blue ambient + 1.8 rim is a suspect for the pale blue-grey select read. Only after the
+   calibration, one atomic write (temp file + rename), Gorrim's line only, before/after select_both_ready_2x in your notes.
+4. When builders post status.json (progress/tmp/gorrim_team/<role>/status.json), look at their previews in the engine and write
+   value/colour notes to them in your notes sub-heading (e.g. "jerkin L* 41 at stage 1: author 30 % darker").
+
+PHASE B (integration, with the lead; blender/gorrim_texture.py is YOURS)
+pack_sheets(D, arm, objs, fast, release) -> {"objects": [...], "materials": {name: {"rim","alpha","cutoff"}}, "report": {...}},
+called by blender/build_hero_gorrim_team.py --integrate (read its pack_sheets docstring). Start from blender/brann_texture.py (proven:
+translation-only repack, bilinear donor bake transfer, dilation, restore_export_donor) — copy, don't import-edit it.
+1. BODY sheet (M_hero_gorrim, opaque): retained donor charts TRANSLATION-ONLY into tile "surface" (dropped helm/face/beard/brows/
+   hands charts free room; donor coverage 45.5 %), transfer the donor bake into the new positions, paste "face" + "hands" (+ "spare"),
+   chart insets ≥ 6 px, dilation ≥ 12 px. Apply the calibrated grade to donor regions in YOUR composite (mail darker, fur browner,
+   bracer green → leather brown) — region masks from gorrim_team.Donor().region.
+2. GEAR sheet (M_hero_gorrim_gear, opaque, metal in ORM): paste helm, armour, jerkin, lower.
+3. GROOM sheet (M_hero_gorrim_groom, MASK cutoff 0.35-0.5 tested in the engine): beard, brows, rings; RGB dilated under alpha-0 texels.
+4. UVs → sheet coords (gorrim_team.tile_to_sheet_uv), join per material, one skin; corner normals/weights copied, never recomputed.
+5. Run `--integrate --fast` once (1024), QA it, then the ONE `--integrate --release --out progress/tmp/gorrim_team/release`. Nobody
+   else runs a release (r22 lesson: two releases of one asset cost a bake twice).
+CHECKS (numbers in notes): qa_model on the release: body/gear padding ≤ 200 px @1024, overlap ≈ 0 on body/gear (stacking only on
+groom), UV distortion ≤ 2 % on body/gear, coverage per sheet, face density ≥ 3.5x body; validate-glb PASS (webp, power of two,
+≤ 2048, 3 materials accepted); the stage-crop greyscale shows ≥ 4 value groups; no pale fringe at 2x on beard, helm, horn edges.
+
+YOU OWN: blender/gorrim_texture.py, progress/tmp/gorrim_team/texture/**, progress/tmp/gorrim_team/release/** (the release run),
+progress/qa/model/hero_gorrim_team/texture/**, progress/shots/hero-gorrim/r25-team/texture/**, Gorrim's SELECT_GRADE line in
+src/ui/select3d.js (phase A step 3 only), your notes sub-heading. Must NOT touch: builders' modules/parts/tiles (fix a wrong tile in
+YOUR composite and say so), gorrim_team.py / build_hero_gorrim_team.py (ask the lead), other src/, public/.
+
+CHECKPOINTS: docs/notes/hero-gorrim.md → "## Team round (r25)" → "### Texture & material (GPT-6.1 Sol)". Post "calibration ready" and
+"pack_sheets ready" lines when they land.
+
+END with ONE fenced json block:
+{"role":"texture","module":"blender/gorrim_texture.py","calibration":"..","rim":{"body":x,"gear":x,"groom":x},"mask_cutoff":x,
+ "select_grade":"unchanged|changed (..)","fast_glb":"..","release_glb":"..","padding_px_1024":{"body":N,"gear":N},
+ "uv_distortion_pct":{"body":N,"gear":N},"coverage":{"body":N,"gear":N,"groom":N},"face_density_x_body":N,
+ "value_groups":"..","qa":"PASS|WARN (..)","validate":"PASS|..","evidence":[".."],"open_issues":[".."],"processes_killed":true}

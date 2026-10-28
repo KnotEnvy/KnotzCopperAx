@@ -1,0 +1,12 @@
+GORRIM TEAM: ORCHESTRATOR DECISIONS on the lead's plan (2026-10-27). Every team member reads this after their brief.
+D1 APPROVED: three materials/sheets (body + gear + groom MASK, 2048 each; +2 draw calls). High has huge headroom and Low is at 9.5 ms;
+   the perf A/B on the stage-1 2P boss scene must still pass both tiers. Fallback (fold gear into body) only if a tier fails.
+D2 APPROVED: the BODY role is in (hands with real fingers on the haft, belt + knotwork disc, leather panels/tassets over the mail
+   skirt, boot wraps, and the missing LEATHER JERKIN over the mail torso from the reference); proportions kept.
+D3 APPROVED: plan ~62k tris, team cap 68k, hard cap 75k.
+D4 APPROVED: no new bones; the plaits share beard_1..3 (spring tuning only).
+D5 APPROVED: the texture artist may edit only SELECT_GRADE.gorrim in src/ui/select3d.js after calibration, and owns the single release bake.
+D6 APPROVED: the anim role (Claude Opus 5.5, HIGH) may add an additive, opt-in beard spring limit (default unchanged for other heroes).
+   Also fix the idle axe covering his face at the close/select camera (carry angle), keeping combat timing.
+SCHEDULE: the Seraphine team builds first and holds the 3 Blender slots; the orchestrator launches the Gorrim builders when they finish.
+Dev servers for this team when it starts: :5190 QA + anim, :5191 face, :5192 armour, :5193 body/texture.

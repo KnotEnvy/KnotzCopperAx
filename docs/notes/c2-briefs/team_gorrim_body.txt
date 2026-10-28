@@ -1,0 +1,57 @@
+GORRIM TEAM: BODY & LOWER GEAR SPECIALIST (GPT-6.1 Sol, high; Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_gorrim_common.txt first (tools, parts interface, status loop, notes, hard rules). Follow the skill
+.claude/skills/kca-model-builder/ (SKILL.md + all references; character-lessons.md §Body and §Skinning). Dev server :5193.
+TIME CAP: 75 min from start (at 60 min decide what ships; leave 10 min for the final preview + QA + notes).
+
+PROPORTIONS: KEEP (lead decision). The donor is squat and wide (1.38 m body, 1.43 m with horns, A-pose span 1.42 m, chest ±0.45 m incl.
+upper arms) and the rig, clips and weights depend on it. You do NOT resculpt the body. Your job is the hands and the lower half's gear,
+which today read as mitten fists, a plain black belt with a small square buckle, plain boots and a bare mail skirt
+(baseline progress/qa/model/hero_gorrim_team/0-baseline/sheet_tex.png; progress/shots/hero-gorrim/r25-team/baseline/full_*.png,
+duel_strip.png). Refs: gorrim_r24_fullbody_turnaround.png (belt disc, tassets, boots), gorrim_r24_poses.png (hands on the haft),
+gorrim_r24_helm_axe_closeup.png (fists on the haft).
+
+PRIORITY (ship in this order; each a finished, QA'd preview)
+1. HANDS (≤ 30 min): part "hands" (replaces ["hand_L","hand_R"], tile "hands" on the body sheet, ≤ 5,000 tris both): thick dwarf hands
+   with 4 fingers + thumb CURLED around a 21.5 mm-radius haft (build_hero_gorrim.GRIP_R) whose axis passes through socket_hand_L/R
+   along the bone's grip axis (read the socket transforms from the donor armature; profiles.js gorrim grip twoHand, off −0.34),
+   knuckles, nails, a wrist that tucks ≥ 8 mm into the donor forearm (the armour role's bracer will cover the seam). Fingers must not
+   intersect the haft (≥ 1 mm clear) and must touch it (≤ 4 mm) — measure with a cylinder at the socket. Weights hand_X (+ forearm_X
+   at the wrist blend); no finger bones exist, so the curl is modelled, not rigged. Skin albedo matched to the donor hand (ΔL* ≤ 3).
+2. BELT (≤ 15 min): part "belt" (replaces [], tile "lower" on the gear sheet, ≤ 1,500 tris): a wide leather belt ON the donor belt
+   (z ≈ 0.705, ≤ 2 mm off) with brass studs and a round brass KNOTWORK DISC buckle Ø 110-130 mm (raised rim, knot relief in the normal
+   map, not spikes). Weights hips + spine blend like the donor belt.
+3. TASSETS (≤ 15 min): part "tassets" (replaces [], tile "lower", ≤ 1,500 tris): 3-5 dark leather panels hanging from the belt over
+   the mail skirt front + sides (brass edge studs), ending ~60-80 mm above the skirt hem; weights = the donor kilt chain under each
+   panel (kilt_F/L/R_1..3 via transfer from region "kilt") so they swing with the skirt; check walk, run, kick, heavy.
+4. BOOTS (≤ 15 min): part "boots" (replaces [], tile "lower", ≤ 3,000 tris): cross leather WRAPS on the donor boot shafts, a fur
+   boot-top cuff (tapered tufts lying down, feathered edge — no pellets, no spikes), a brass disc on the outer side; weights shin_X
+   (+ foot_X at the ankle). ON the donor boots (≤ 2 mm), never inside.
+
+YOU OWN: new module blender/gorrim_body.py (yours), progress/tmp/gorrim_team/parts/body/**, progress/tmp/gorrim_team/body/**,
+progress/qa/model/hero_gorrim_team/body/**, progress/shots/hero-gorrim/r25-team/body/**, your notes sub-heading.
+Tiles: hands (body sheet, 576x768), lower (gear sheet, 1024x1024: belt + disc + tassets + boots + fur cuffs).
+Must NOT touch: face, beard, helm, jerkin, bracers, coif (armour role), the donor body/kilt triangles, src/, public/, the Sept builder.
+
+VALUES (first guess; texture calibrates in the engine): leather L* 20-30 warm brown, brass L* 60-70, fur cuff L* 40-50 grey-brown,
+skin = donor. The legs/boots stay the darkest mass under the bright beard.
+
+FORM TARGETS (measure; numbers in notes): finger-to-haft clearance min/max (mm) at both sockets; wrist burial depth; belt offset
+mean/max; disc diameter; tasset hem height above the floor and above the skirt hem; boot-wrap offset; fur cuff tuft count + size
+variation (≥ 1.5:1).
+REJECTION TEST (binding, critic): mittens/fingerless stubs, fingers through the haft, hands floating off the haft, floating straps
+or studs, belt sunk into the body, tassets cutting into the thighs in walk/run, fur pellets/spikes.
+
+QA YOU MUST PASS before an iteration counts: --check-part ok; qa_model.py on your preview: no FAIL, 0 floating parts/debris, UV
+distortion ≤ 2 % on your tiles; engine (:5193, hero_views.mjs, HERO_GLB = your preview): full 0/90/180, duel_strip (hands on the
+haft in idle + run), stage1_gorrim_2x; Duel close look at both hands in idle and light_1; skinCheck 0 over idle, walk, run, light_1,
+light_3, heavy, kick, run_attack, jump_up (24 samples each; tassets vs thighs is the main risk).
+Plan: hands preview within 30 min, then belt + tassets, boots last, 1-2 critic loops.
+
+CHECKPOINTS: docs/notes/hero-gorrim.md → "## Team round (r25)" → "### Body & lower gear (GPT-6.1 Sol)". Evidence (baseline vs yours:
+hands 4x crops on the haft, full turnaround, Duel strip, skinCheck table) in progress/shots/hero-gorrim/r25-team/body/.
+
+END with ONE fenced json block:
+{"role":"body","parts":["hands","belt","tassets","boots"],"outputs":"progress/tmp/gorrim_team/parts/body/","preview_glb":"..","iters":N,
+ "tris":{"hands":N,"belt":N,"tassets":N,"boots":N},"done":[".."],"not_done":[".."],
+ "form":{"finger_haft_mm":[min,max],"disc_mm":N,"belt_offset_mm":[mean,max],"tasset_hem_m":N},"qa":"PASS|WARN (..)",
+ "skincheck_max":N,"better_than_sept":"yes|no|unsure (why)","evidence":[".."],"open_issues":[".."],"processes_killed":true}

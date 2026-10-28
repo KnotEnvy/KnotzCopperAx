@@ -1,0 +1,63 @@
+GORRIM TEAM: HELM & ARMOUR SPECIALIST (GPT-6.1 Sol, high; Blender). Project root /home/knotz2/code/KnotzCopperAx.
+Read docs/notes/c2-briefs/team_gorrim_common.txt first (tools, parts interface, status loop, notes, hard rules). Follow the skill
+.claude/skills/kca-model-builder/ (SKILL.md + all references; build-script-rules.md §Geometry hygiene hard-surface bevels).
+Dev server :5192. TIME CAP: 75 min from start (at 60 min decide what ships; leave 10 min for the final preview + QA + notes).
+
+GOAL: the gear that makes Gorrim read as the r24 reference at the stage camera: a crafted horned helm and a DARK LEATHER JERKIN over
+the mail, massive brass-banded bracers. Today (baseline progress/qa/model/hero_gorrim_team/0-baseline/sheet_tex.png, sheet_head.png
+and progress/shots/hero-gorrim/r25-team/baseline/): the helm is a soft SDF dome with grey ribs and a copper band (no nose guard,
+rivets painted dots); the torso is ONE grey mail mass from neck to knees that the stage light blows out to near-white; bracers read
+dark green. Refs: gorrim_r24_helm_axe_closeup.png (helm + bracer construction), gorrim_r24_fullbody_turnaround.png (jerkin, straps,
+bracers), gorrim_r24_face_beard_closeup.png (helm front, nose guard, coif). IGNORE: back knot disc detail, rivet counts.
+
+PRIORITY (ship in this order; each a finished, QA'd preview)
+1. HELM (≤ 30 min): part "helm" (replaces ["helm"], tile "helm" on the gear sheet, ≤ 7,000 tris). Hard-surface, not SDF: iron dome
+   (slightly faceted spangen segments OK) over the donor head, a brass BROW BAND 30-40 mm with ≥ 14 domed rivets, a front-back + a
+   side-to-side brass CROSS BAND with rivets, a NOSE GUARD 18-25 mm wide down to the nose bridge (stops ≥ 5 mm above the nostrils;
+   never covers the eyes at yaw 0/35), brass horn sockets, ivory HORNS keeping the Sept silhouette (out → up → forward; tapered,
+   ≥ 12 sides near the tip, growth rings in the normal map). BEVEL (MITER_ARC, harden normals) + WEIGHTED_NORMAL. The donor helm
+   region is removed: your helm must COVER the hole rim (--check-part must report cover_helm ok: every rim vertex inside your helm or
+   ≤ 4 mm from it; give the brim an inner skirt that tucks 8-10 mm down inside). Keep the brim ≥ 15 mm above the brow tops (the face
+   role needs the eyes). Weights: head only.
+2. JERKIN (≤ 25 min): part "jerkin" (replaces [], tile "jerkin", ≤ 5,500 tris): a dark brown leather vest ON the donor torso (ray-fit,
+   ≤ 2 mm off, never inside; thickness 6-10 mm with rolled edges): front panels from the collarbones to the belt (z ≈ 0.72), back panel,
+   open arm holes so the mail sleeves show, cross straps + brass studs, a fur trim along the shoulder line where the Sept mantle is
+   (keep the mantle donor; the trim sits on it/merges with it). The BEARD covers the chest centre: the jerkin must read beside and
+   under it (front 3/4 and side views), don't push the beard (face role) out. Weights: transfer from the donor body (chest, spine,
+   clavicle_*; a little upperarm only at the arm-hole edge), smoothed; check run + heavy + kick.
+3. BRACERS (≤ 10 min): part "bracers" (replaces [], tile "armour", ≤ 2,400 tris both): massive leather cylinders ON the forearms
+   (≥ 1.5x the forearm radius, cover the forearm/hand seam), brass top/bottom bands + a brass knotwork panel (relief in the normal map),
+   bevelled edges. Weights forearm_X only (+ hand_X at the wrist edge ≤ 0.3).
+4. COIF (if time): part "coif" (replaces [], tile "armour", ≤ 3,000 tris): a mail drape from under the helm brim over the neck and
+   shoulder tops, under the beard and the jerkin collar (thickness, tiling ring normal, dark steel). Weights head → neck → chest.
+
+YOU OWN: new module blender/gorrim_armour.py (yours), progress/tmp/gorrim_team/parts/armour/**, progress/tmp/gorrim_team/armour/**,
+progress/qa/model/hero_gorrim_team/armour/**, progress/shots/hero-gorrim/r25-team/armour/**, your notes sub-heading.
+Tiles (gear sheet): helm (1024x1024), armour (1024x1024: bracers + coif + fur trim), jerkin (1024x1024).
+Must NOT touch: face, beard, brows, hands, belt, boots, tassets (body role), other roles' parts, src/, public/, the Sept builder.
+
+VALUES (first guess; the texture artist calibrates in the engine): iron L* 30-40 (darker than Sept's grey ribs), brass L* 60-70 warm,
+horn ivory L* 72-80, leather L* 22-30 warm brown, mail (coif) dark steel. Author saturated (AgX desaturates). Rivets/brass edges are
+the bright accents; the big masses stay dark so the copper beard is the brightest colour on the figure.
+
+FORM TARGETS (measure; numbers in notes): nose guard width + bottom height vs the nose bridge; brow band width + rivet count; brim
+height above the brow tops (≥ 15 mm); horn tip positions within 10 mm of Sept (silhouette keep); jerkin offset max/mean from the donor
+surface (≤ 2 mm, 0 inside); jerkin coverage: chest + back dark leather, mail visible on the sleeves + skirt; bracer radius ratio.
+REJECTION TEST (binding, critic): helm hiding the eyes, nose guard over the nostrils, floating rivets/straps, straps sunk into the
+body, jerkin as a second grey mail layer, bracers thinner than the forearm, horn facets at the tip.
+
+QA YOU MUST PASS before an iteration counts: --check-part ok (incl. cover_helm); qa_model.py on your preview: no FAIL, 0 floating
+parts/debris (rivets must touch the band), no inverted parts, UV distortion ≤ 2 % on your tiles; sheet_head + sheet_clay + sheet_tex
+better than baseline; engine (:5192, hero_views.mjs, HERO_GLB = your preview): close 0/35/90, full 0/90, stage1_gorrim_2x,
+select_both_ready_2x; skinCheck 0 over idle, walk, run, light_1, heavy, kick, run_attack (24 samples each).
+Plan: helm preview within 30 min, jerkin by ~55 min, bracers after, 1-2 critic loops.
+
+CHECKPOINTS: docs/notes/hero-gorrim.md → "## Team round (r25)" → "### Helm & armour (GPT-6.1 Sol)". Evidence: baseline vs yours (head
+4-up, turnaround, close 0/35/90, stage 2x, select 2x, skinCheck table) in progress/shots/hero-gorrim/r25-team/armour/.
+
+END with ONE fenced json block:
+{"role":"armour","parts":["helm","jerkin","bracers","coif"],"outputs":"progress/tmp/gorrim_team/parts/armour/","preview_glb":"..",
+ "iters":N,"tris":{"helm":N,"jerkin":N,"bracers":N,"coif":N},"done":[".."],"not_done":[".."],
+ "form":{"nose_guard_mm":[w,gap_above_nostrils],"brim_above_brow_mm":N,"rivets":N,"horn_tip_delta_mm":N,"jerkin_offset_mm":[mean,max]},
+ "cover_audit":"ok|..","qa":"PASS|WARN (..)","skincheck_max":N,"better_than_sept":"yes|no|unsure (why)","evidence":[".."],
+ "open_issues":[".."],"processes_killed":true}

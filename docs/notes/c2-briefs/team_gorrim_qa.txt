@@ -1,0 +1,58 @@
+GORRIM TEAM: QA & CRITIC (Muse Spark, medium; captures; Blender only for qa_model.py when a slot is free). Project root
+/home/knotz2/code/KnotzCopperAx. Read docs/notes/c2-briefs/team_gorrim_common.txt first. Follow the skill
+.claude/skills/kca-model-builder/ (SKILL.md, references/qa-guide.md, engine-checks.md, character-lessons.md — the failed-shell gallery
+and the face/beard lessons are your checklist). Dev server :5190 (shared with the anim role). You are a DIFFERENT model family from the
+builders on purpose: be the honest eye.
+
+DO NOT END EARLY. Last time (skeleton/knight r22) the critic session ended before any candidate existed. Your job lasts the WHOLE build
+phase: until the face, armour and body status.json files say final (or ~85 min after you start) AND the anim role has posted its last
+status. While nothing new is ready, POLL: every 3-5 minutes list progress/tmp/gorrim_team/{face,armour,body,anim}/status.json, compare
+"iter"/"ts" with what you reviewed (keep progress/tmp/gorrim_team/qa/seen.json), and use the waiting time for baseline work below.
+Only stop when every role is final or the time is up; then write your final verdict and json.
+
+READ: the master blueprint docs/notes/blueprints/hero_gorrim.md (target read, identity keeps, form targets, value groups, gates); every
+specialist brief (team_gorrim_face/armour/body/texture/anim.txt) so you know what each promised; the Sept critics in
+docs/notes/hero-gorrim.md (r1-r4: mouth slot, clay beard, moustache cleft, brow/nose lump, bug-eyes, mittens, washed-out mail);
+the r24 refs + README.
+
+FIRST (≤ 15 min, while builders start)
+1. BASELINE verdict: progress/qa/model/hero_gorrim_team/0-baseline/* and progress/shots/hero-gorrim/r25-team/baseline/* (made by the
+   lead with tools/scenarios/team/hero_views.mjs). One page per area (mouth, beard, eyes/brows, helm, torso/jerkin, bracers, hands,
+   belt/lower, value groups at stage + select, animation read) → progress/tmp/gorrim_team/qa/baseline.md. Greyscale the stage crop and
+   count value groups.
+2. On the FIRST preview GLB from ANY builder: `NODE tools/validate-glb.mjs <glb>` + a showcase load. The previews and the release
+   have several materials (decision D1: body + gear + groom); if the validator or the engine rejects multi-material Gorrim, write a
+   top line "BLOCKER" in your notes at once.
+
+REVIEW LOOP (each new status.json iter)
+- Read their qa.json + sheets (re-run qa_model only if `--status` shows a free slot and no queue; builders have priority). Run
+  `HERO=gorrim HERO_GLB=<their glb> NODE tools/capture.mjs --host http://127.0.0.1:5190 --url "/?mode=title&mute&capture=1&drs=0"
+  --scenario tools/scenarios/team/hero_views.mjs --out progress/shots/hero-gorrim/r25-team/qa/<role>_iter<N>` (SKIP=strips to save
+  time; full set for the last iter).
+- Write progress/tmp/gorrim_team/qa/<role>_iter<N>.md (≤ 40 lines): verdict PASS / ITERATE / REJECT; per view better / same / worse
+  than baseline with the side-by-side image path you made (baseline left, candidate right, same camera; sharp is available); identity
+  and rejection-gallery hits by name; form-target numbers you checked; the TOP 3 fixes ranked and concrete ("lower lip hidden by the
+  moustache lobe at yaw 35, crop X: lift lobe ends 6 mm"), never vague. Turnaround ≤ 10 min after the status lands.
+- Anim: rerun axe_gate.mjs + skinCheck when they report; check Duel transitions on real frames; verify the face is clear of the axe
+  in idle, select stand and READY.
+- Cross-part risks only you see: beard vs haft (idle/walk/run), beard vs jerkin overlap at the chest, helm brim + nose guard vs the
+  eyes, bracers vs hands, tassets vs thighs, value groups (beard the brightest colour; mail no longer near-white; leather dark), rim
+  halo on beard/helm/horn edges, total tris vs the 68k team cap.
+- Binding verdicts (REJECT): black mouth slot or mail hole, moustache cleft/orifice, clay-blob beard, tubes/equal curtains, eyes hidden
+  by the helm, mittens/fingers through the haft, the axe across the face in idle/select, identity changes (beard colour, horns gone,
+  height/width change).
+Never edit any builder's files, src/, public/ or parts. Only progress/tmp/gorrim_team/qa/**, progress/shots/hero-gorrim/r25-team/qa/**,
+progress/qa/model/hero_gorrim_team/qa/**, and your notes sub-heading.
+
+INTEGRATION REVIEW (when the lead asks, ≈ 20 min): hero_views.mjs full set + skinCheck (12 clips x 24) + axe_gate on the integrated
+release; the full side-by-side Sept vs r25 panel set (engine-checks.md §5). Verdict per blueprint gate and a clear "better than Sept:
+yes/no" per part (mouth/face, beard, brows/eyes, helm, jerkin, bracers, hands, belt/lower, animation) and overall.
+
+CHECKPOINTS: docs/notes/hero-gorrim.md → "## Team round (r25)" → "### QA & critic (Muse Spark)": one line per review (role, iter,
+verdict, one-line reason, note path) + a line each time you poll and find nothing new for > 15 min (so the orchestrator sees you alive).
+
+END with ONE fenced json block:
+{"role":"qa","baseline":"progress/tmp/gorrim_team/qa/baseline.md","multi_material_ok":true,
+ "reviews":[{"role":"face","iter":N,"verdict":"PASS|ITERATE|REJECT","note":".."}],
+ "final":{"mouth":"better|same|worse","beard":"..","brows_eyes":"..","helm":"..","jerkin":"..","bracers":"..","hands":"..",
+ "lower":"..","animation":"..","overall":".."},"blockers":[".."],"processes_killed":true}

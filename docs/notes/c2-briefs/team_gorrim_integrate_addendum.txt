@@ -1,0 +1,27 @@
+GORRIM TEAM: ORCHESTRATOR ADDENDUM FOR INTEGRATION (2026-10-27). Read after team_gorrim_integrate.txt / team_gorrim_texture.txt.
+PART RESULTS (all builders ended):
+  - ARMOUR (Sol high): parts/armour (preview 6): riveted iron/brass helm + nasal guard + ivory horns (6,915), fitted leather jerkin +
+    cross straps (5,088), 1.52× knotwork bracers (2,320), short coif + shoulder fur trims (1,736); helm cover audit ok; armour skinCheck 0.
+    It also smoke-tested and fixed the interface (notes).
+  - FACE & BEARD (Sol high): parts/face (preview 11): face_extra 960, beard 13,364 (14 lock groups, 3 braided plaits, 8 crossings),
+    brass rings 432, brows 552; mouth readable (darkest wide L* 43.9, lower lip visible). Builder verdict "unsure": the mouth/plaits
+    improve, but the upper beard is broad/angular and the moustache reads as two smooth pointed horns (orchestrator review). DECIDE per
+    part in the engine: ship the new beard/face only if it beats Sept at the stage AND close cameras; keep the donor's otherwise (the
+    mouth fix alone may justify face_extra even if the beard stays donor).
+  - BODY (Sol high): parts/body (preview 9): hands with fingers on the haft (4,864), knotwork belt disc (1,484), five tassets (1,320),
+    boot wraps + fur cuffs (2,920); the KILT weights repaired (combined model 14 meshes × 11 clips skinCheck 0). Integration MUST apply
+    gorrim_body.patch_export_kilt after donor attribute restoration, then verify the packed release.
+  - ANIM (Opus high) phase A: src/anim/clips/hero_gorrim.js idle/walk/run/select_stand/victory rewritten; the axe never covers his
+    face; new tools/scenarios/team/axe_gate.mjs PASS. Open for phase B: (a) a COLLAR neck↔spine stretch at torso pitch ≥ ~40° (run +5;
+    the Sept run_attack has it too): fix the neck/spine weights in the collar/coif/jerkin region during integration; (b) beard spring
+    tuning (springs.js already supports a per-family beardLimit; no engine change); (c) re-run hero_views + axe_gate + all-mesh skinCheck
+    on the integrated GLB. The lead runs phase B or asks the orchestrator.
+  - QA critic (Spark): reviews in progress/tmp/gorrim_team/qa/.
+PRIORITIES: (1) integrate donor + armour + body (+ face/beard per the per-part decision) with patch_export_kilt; (2) texture: three
+sheets (body / gear / groom MASK), padding/dilation, UV distortion, metal reads (iron, brass, copper), value groups, SELECT_GRADE.gorrim
+only if needed (D5), the texture artist owns the single release bake; (3) collar weights; (4) ONE release → validate + qa_model (no
+FAIL) + all-mesh skinCheck 0 over all clips + axe gate + stage/select/Duel captures + perf at both tiers (stage-1 2P boss) → promote
+only if clearly better than Sept (backup + SHA record; promote by an atomic copy of the verified GLB, not a rebuild). Tris: ≤ 68k team cap.
+SEQUENCE: lead + texture artist start together (texture posts "phase ready" checkpoints in docs/notes/hero-gorrim.md "## Team round
+(r25)"). Blender slots are shared with the Seraphine fix round (2 fixers): expect queueing. Dev servers: lead :5193, texture :5190.
+TIME CAP ~60-75 min.
