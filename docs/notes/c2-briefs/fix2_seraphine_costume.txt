@@ -1,0 +1,24 @@
+SERAPHINE FIX ROUND 2 (r26): HAIR-CROWN + COSTUME FIXER and RELEASE OWNER (GPT-6.1 Sol, xhigh; Blender). Item: hero-seraphine, iter 21.
+Project root /home/knotz2/code/KnotzCopperAx. TIME CAP ~75 min. Read docs/notes/c2-briefs/team_seraphine_common.txt (rules; dev server
+:5192), the skill .claude/skills/kca-model-builder/, docs/notes/hero-seraphine.md ("## Team round (r24)" hair/body/texture/lead and "## Fix
+round (r25)" costume fixer), and the r20 board verdicts progress/qa/board-c2/hero-seraphine-r20/seat-*.json (+ seat-opus/ crops).
+References: docs/refs/c2/heroes/seraphine_r24_hair_turnaround.png, seraphine_r24_fullbody_turnaround.png.
+STATE: as in fix2_seraphine_face.txt (shipped r25, SHA fd62370c…; blender/build_hero_seraphine_team.py; parts/hair, parts/body,
+blender/seraphine_costume_fix.py, blender/seraphine_texture.py). Board 6.17.
+GAPS: (1) HAIR CROWN (Sol's largest gap; Opus, Spark): "the auburn crown still reads as a segmented solid cap: broad smooth overlapping
+slabs terminating in a dark horizontal shelf above the ear/nape; the select head resembles a fitted helmet; a bare nape". Fix: rework the
+crown into tapered, scalp-following swept clumps with directional strand breakup, a graduated hairline (no hard edge above the ear), hair
+covering the nape into the braid root; no projecting shelf, no padded plate edges. (2) VALUE / RIM SEPARATION (Opus, Spark, Sol): "thighs
+only ~1.25× the floor luminance, shin wraps = floor value, no rim light; brown on a brown Duel floor". Fix: give the legs a clear value step
+from brown floors (lighter warm-tan leggings with darker wraps, or vice versa, ≥ 1.6× contrast measured at the stage-1 camera) and a
+visible rim on the figure (the kcaRimScale on her body material is 0.5 — raise it where it helps without bringing back halos; per-region
+if needed). (3) CLEANUP: ragged chest-piece edges at the armpit/side with a pale paper-like scrap and green flecks tearing off the straps
+(views/close_35/90): clean bevelled edges, remove the white scrap and the pauldron-harness clipping block (Spark); remove the fishnet-like
+grid pattern on the leggings (texture); LONGER, more visible crimson sash tails (they read as a small dark flap).
+YOU OWN THE RELEASE: when the face fixer posts "face part ready" (docs/notes/hero-seraphine.md "## Fix round 2 (r26)"), run ONE
+--integrate --release with the texture pack; validate + qa_model + all-mesh skinCheck (all clips) + the anim checks
+(`P2=<release glb> progress/tmp/seraphine_team/anim/r25/cap2.sh <tag> gate_p2 skin_p2 drape_p2`) + stage/select/Duel captures + perf A/B at
+both tiers; ask the face fixer to verify the face; promote via the atomic copy (backup + SHA) only if clearly better than r25.
+EVIDENCE progress/shots/hero-seraphine/r26-fix/. Do not commit. Kill every process you start. End with ONE fenced json block:
+{"role":"crown+costume+release","promoted":true|false,"sha256":"..","tris":n,"fixes":{"crown":"..","value_rim":"..","cleanup":"..","sash":".."},
+ "leg_floor_contrast":n,"validate":"..","qa":"..","skincheck_max":n,"perf":{"low":..,"high":..},"evidence":"..","open_issues":[..]}

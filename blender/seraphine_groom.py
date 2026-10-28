@@ -1,4 +1,4 @@
-"""r24 groom, with r25 lower-shelf/taper and readable circlet corrections.
+"""r26 groom: fine swept tapered clumps, directional strands and covered nape.
 
 Run through tools/blender-run.mjs -- -b --factory-startup -P blender/seraphine_groom.py -- --preview
 Then build_hero_seraphine_team.py --preview-role hair. Never writes public/ or alters the donor.
@@ -17,16 +17,16 @@ sys.path.insert(0, HERE)
 import seraphine_team as T
 
 CONFIG = {
-    "seed": 24,
+    "seed": 26,
     "out": os.path.join(T.PARTS_DIR, "hair"),
     "report": os.path.join(T.TEAM, "hair", "groom_report.json"),
     "centre": (0.0, 0.021, 1.685),
-    "shell_clearance": .003,
-    "shell_crown": .0075,
+    "shell_clearance": .0032,
+    "shell_crown": .008,
     "shell_azimuths": 80,
-    "lock_spine": .0105,
-    "lock_sections": 30,
-    "lock_sides": 16,
+    "lock_spine": .0062,
+    "lock_sections": 18,
+    "lock_sides": 8,
     "braid_sections": 88,
     "braid_sides": 20,
     "braid_top": 1.642,
@@ -62,7 +62,7 @@ def smooth_interp(t, knots, values):
 
 
 def hairline(az):
-    return np.interp(np.abs(az),[0,20,40,60,85,105,140,180],[26,23,7,-10,-16,-23,-32,-36])
+    return np.interp(np.abs(az),[0,20,40,60,85,105,140,180],[26,23,7,-10,-18,-30,-48,-57])
 
 
 class Cranium:
@@ -167,10 +167,24 @@ def build_under_volume(C,D):
     v=np.linspace(0,1,25)[:-1]
     el=boundary[None,:]+(90-boundary[None,:])*v[:,None]
     ds=direction(az[None,:],el)
-    P=C.surface(ds)
+    lower=np.clip((el-30)/30,0,1)
+    P=C.surface(ds,-.0022*lower)
     # The lower edge grows from skin. It is concealed by the feather fringe.
-    P[0]=C.surface(ds[0],-CONFIG["shell_clearance"]+.0008)
-    U=lane_uv(np.broadcast_to(v[:,None],el.shape),np.broadcast_to(np.linspace(0,1,n)[None,:],el.shape),4)
+    P[0]=C.surface(ds[0],-CONFIG["shell_clearance"]+.0015)
+    # The smoothed radial skull can undershoot near the temple/nape. Fit the
+    # opaque support to the actual donor surface plus the accepted 1.8mm face
+    # cranium allowance; this prevents skin cutouts between swept clumps.
+    for i in range(P.shape[0]):
+        for j in range(P.shape[1]):
+            d=ds[i,j];hit=C.tree.ray_cast(tuple(C.c),tuple(d),.3)
+            if hit[0] is not None:
+                margin=.0015 if i==0 else .0035
+                radius=max(float(np.linalg.norm(P[i,j]-C.c)),float(hit[3])+margin)
+                P[i,j]=C.c+d*radius
+    # Strand field combs front-to-back across the scalp instead of vertical cap bands.
+    flow=np.arccos(np.clip(-ds[...,1],-1,1))/np.pi
+    lateral=(np.arctan2(ds[...,0],ds[...,2])+np.pi)/(2*np.pi)
+    U=lane_uv(flow,lateral,4)
     P=P.reshape(-1,3); U=U.reshape(-1,2)
     F=grid_faces(24,n,True)
     top=len(P);P=np.vstack((P,C.surface(direction(0,90))));U=np.vstack((U,(.55,.96)))
@@ -180,18 +194,33 @@ def build_under_volume(C,D):
 
 
 def lock_guides():
-    # Hairline -> lifted crest -> nape. Unequal lengths, staggered paths and widths avoid parallel bands.
+    """Swept clump guides: short irregular groups over continuous long gathers."""
     guides=[]
-    for a,e,w,crest,end in [(-52,6,.052,70,160),(-30,20,.072,83,177),(-8,25,.080,84,195),
-                           (20,22,.062,76,182),(42,7,.045,59,165),(60,-8,.026,30,156)]:
-        guides.append(([a,a+20,(155 if a>=0 else -165),end if a>=0 else -end], [e,crest,55,-33],w))
+    primaries=[(-52,6,.052,70,160),(-30,20,.072,83,177),(-8,25,.080,84,178),
+               (20,22,.062,76,177),(42,7,.045,59,168),(60,-8,.026,30,160)]
+    # Split each broad plate into three unequal, closely overlapping swept clumps.
+    for k,(a,e,w,crest,end) in enumerate(primaries):
+        for j,offset in enumerate((-.30,.02,.29)):
+            d=offset*w/.10*50
+            guides.append(([a+d,a+20+d*.6,(-165 if a<0 else 160)+d*.3,
+                            (-end if a<0 else end)+d*.12],
+                           [e+abs(j-1)*1.5,crest-2*j,48-j*5,-49-j*3],w*(.48,.40,.45)[j]))
     for side in (-1,1):
-        for a,e,w,lift,end in [(49,2,.055,20,-31),(73,-13,.051,1,-35),(103,-23,.038,-8,-37),(140,-31,.020,-22,-38)]:
-            guides.append(([side*a,side*(a+22),side*162,side*179],[e,lift,(e+end)/2,end],w))
-    # Short over long: broad diagonal gathers conceal the long crown-lock tails.
-    # They cross the back at different heights rather than making vertical curtains.
-    guides.extend([([105,135,178,186],[55,42,10,-34],.060),
-                   ([-120,-148,-171,-183],[30,15,-8,-36],.045)])
+        for k,(a,e,w,lift,end) in enumerate([(49,2,.040,20,-40),(73,-13,.038,1,-48),
+                                          (103,-25,.032,-13,-54),(140,-44,.024,-36,-59)]):
+            for j in range(2):
+                guides.append(([side*(a+j*5),side*(a+25+j*4),side*(164+j*3),side*178],
+                               [e+j*2,lift+j*2,(e+end)/2,end-j*2],w*(.65 if j==0 else .52)))
+    # Diagonal back gathers end at the braid root, covering the formerly bare nape.
+    for side in (-1,1):
+        for j in range(3):
+            guides.append(([side*(105+j*13),side*(135+j*6),side*171,side*179],
+                           [55-j*21,33-j*16,-8-j*14,-54-j*3],.029-j*.003))
+    # Extra fine forelocks cover the front-facing crown between the longer gathers.
+    for j,a in enumerate(np.linspace(-68,68,12)):
+        side=-1 if a<0 else 1;e=float(hairline(a))+1
+        guides.append(([a,a+side*19,side*(150+j%3*5),side*177],
+                       [e,82-abs(a)*.34,42-j%4*4,-46-j%3*4],.027+.005*np.sin(j*1.7)))
     return guides
 
 
@@ -205,22 +234,22 @@ def build_locks(C,D):
         side=norm(np.cross(tangent,ds))
         angles=np.linspace(0,2*np.pi,CONFIG["lock_sides"],endpoint=False)
         lateral=np.cos(angles)
-        width_t=width*(.86+.14*np.sin(np.pi*t))*(1-.93*t**(7 if k<6 else 4.5))
+        width_t=width*(.78+.22*np.sin(np.pi*t))*(1-.985*t**(2.4+(k%4)*.45))
         # Construct a true lens: broad thin sides, rounded upper spine, 1 mm underside.
         raw=centre[:,None,:]+side[:,None,:]*(lateral[None,:,None]*width_t[:,None,None]/2)
         radial=norm(raw-C.c)
         raw=C.surface(radial,-.0012)
         longitudinal=.05+.95*np.sin(np.pi*t)**.65
-        if k<6:
+        if k<18:
             tail=np.clip((t-.68)/.22,0,1)
             tail=tail*tail*(3-2*tail)
             longitudinal=longitudinal*(1-tail)+.08*tail
         spine=CONFIG["lock_spine"]*(.78+.22*np.sin(k*1.8))
-        section=np.where(np.sin(angles)>0,np.sin(angles)**2,-.001/CONFIG["lock_spine"])
+        section=np.where(np.sin(angles)>0,np.sin(angles)**2,-.00065/CONFIG["lock_spine"])
         h=spine*section[None,:]*longitudinal[:,None]-.004*(np.exp(-t[:,None]*35)+np.exp(-(1-t[:,None])*35))
-        if k<6:
-            h-=.004*tail[:,None]
-        if k>=14:
+        if k<18:
+            h-=.0015*tail[:,None]
+        if k>=34:
             h+=.002*np.sin(np.pi*t)[:,None]
         # Broad roots stay buried where their lateral edge crosses the soft hairline.
         # Without this envelope wide forelocks make an opaque saw-tooth fringe on bare skin.
@@ -246,7 +275,7 @@ def build_locks(C,D):
         U=lane_uv(t[:,None],np.broadcast_to((lateral[None,:]+1)/2,P.shape[:2]),k%4)
         U=np.vstack((U.reshape(-1,2),lane_uv(np.array([0,1]),.5,k%4)))
         pp.append(Pf);ff.append(F+count);uu.append(U);count+=len(Pf)
-    return save("locks",np.vstack(pp),np.vstack(ff),np.vstack(uu),D,["locks"],0,"16 unequal guide-swept lens locks, short-over-long rear gathers, buried edges and roots")
+    return save("locks",np.vstack(pp),np.vstack(ff),np.vstack(uu),D,["locks"],0,"52 tapered thin swept clumps, varied lengths and diagonal nape gathers; buried roots, no padded plates")
 
 
 def braid_centre(z):
@@ -350,13 +379,14 @@ def build_metal(C,D):
 
 def build_fringe(C,D):
     pp=[];ff=[];uu=[]
-    for k,a in enumerate(np.linspace(-75,75,26)):
-        e=np.interp(abs(a),[0,20,40,60,85],[26,23,7,-10,-16])
-        t=np.linspace(0,1,5)
-        ds=direction(a+5*(1-t),e+4-5.5*t)
-        centre=C.surface(ds,-.001)
+    angles=np.linspace(-180,180,97)[:-1]
+    for k,a in enumerate(angles):
+        e=float(hairline(a));t=np.linspace(0,1,5)
+        # Irregular tapered hairline follows the ear and extends into the nape.
+        ds=direction(a+5*(1-t),e+5-(7+.9*np.sin(k*2.1))*t)
+        centre=C.surface(ds,-.0006)
         side=norm(np.cross(np.gradient(centre,axis=0),ds))
-        p=centre[:,None,:]+side[:,None,:]*np.array([-.002,.002])[None,:,None]*(1-.8*t)[:,None,None]
+        p=centre[:,None,:]+side[:,None,:]*np.array([-.0028,.0028])[None,:,None]*(1-.92*t)[:,None,None]
         f=grid_faces(5,2);p=p.reshape(-1,3);f=orient(p,f,norm(p[f].mean(1)-C.c))
         u=np.stack((np.broadcast_to(np.array([.77,.85])[None,:],(5,2)),np.broadcast_to((.25+.5*t)[:,None],(5,2))),axis=-1)
         pp.append(p);ff.append(f+k*10);uu.append(u.reshape(-1,2))
@@ -370,13 +400,17 @@ def make_tiles():
     lane=(x*8)%1
     broad=.96+.07*np.sin(lane*2*np.pi+.5)*np.sin(y*np.pi)+.035*np.cos(y*7+x*12)
     roots=1.0-.09*y
-    col=np.array(CONFIG["hair_rgb"])[None,None,:]*broad[...,None]*roots[...,None]
+    strand=.88+.14*np.sin(lane*2*np.pi*17+.40*np.sin(y*8+lane*7))+.06*np.sin(lane*2*np.pi*39+y*3)
+    clump=.95+.055*np.cos(lane*2*np.pi*3+y*2)
+    col=np.array(CONFIG["hair_rgb"])[None,None,:]*broad[...,None]*roots[...,None]*strand[...,None]*clump[...,None]
     support=(x>.50)&(x<.625)
     lower_gain=1+.18*np.clip((y-.45)/.55,0,1)
     col[support]*=lower_gain[support,None]
     alb=np.concatenate((np.clip(col,0,255),np.full((res,res,1),255)),axis=-1)
     orm=np.zeros((res,res,3));orm[...,0]=255;orm[...,1]=255*(CONFIG["roughness"]+.07*np.sin(x*8*np.pi+y*5))
     normal=np.zeros((res,res,3));normal[:]=(128,128,255)
+    normal[...,0]+=9*np.cos(lane*2*np.pi*17+.4*np.sin(y*8+lane*7))
+    normal[...,1]+=1.5*np.cos(y*8+lane*7)
     # Fringe alpha occupies lane 6/7 above the gold patch; roots remain opaque.
     fringe=(x>.75)&(y>.18)
     local=np.clip((x-.77)/.08,0,1)

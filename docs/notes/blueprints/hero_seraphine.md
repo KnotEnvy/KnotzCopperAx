@@ -157,6 +157,18 @@ mesh + joints works (`dancer_points`); here it becomes a data file owned by the 
    translation-only repack), face 1392-2032 × 1328-2032 (640×704), outfit 1392-2032 × 400-1296 (640×896), spare
    1392-2032 × 16-368; groom: the whole hair sheet (hair role). `donor_body`/`donor_groom` = keep donor UVs.
 
+## Fix round 2 (r26) — face form (GPT-6.1 Sol, xhigh)
+Target: the same painted heroine and eyes, with a readable bridge/tip, shaped lips, forward chin and jaw corner in profile. Start Tier A on the 7,701-triangle welded head; retain donor weights, pinned neck boundary and scalp <=2mm. Shape the nose/lips/chin after broad fairing so it cannot erase relief. Neck-to-jaw target <=.75 at the upper neck; request body coordination if the pinned boundary limits this. No geometry outside the head region.
+
+| part | attach / construction | budget | verification |
+|---|---|---|---|
+| nose | continuous head surface, straight bridge into separate tip/alar lobes, shallow paired nostrils | existing | tip >=20mm ahead of under-eye cheek plane, rest-pose surface probes |
+| lips/chin | post-fairing cupid's bow, upper/lower rolls; chin broad 20-26mm, forward of lip envelope | existing | profile chin-minus-lip projection >0; light above lower roll, shadow below |
+| jaw | smooth angular mandibular border behind chin, neck narrowed below gonion without moving seam | existing | front neck/jaw <=.75; profile jaw corner and submental break |
+| paint/eyes | preserve accepted almond eyes/lashes; thin crisp saturated red-ochre cheek strokes | no new tris | same-camera close0/35/90 and select5x; preserve even lower-skin lighting |
+
+Tier B fallback: locally denser head <=10k tris, same donor weights by nearest surface and a watertight seam audit. Total cap75k. Face owns parts/face and seraphine_face.py only; release owner packs/promotes once after frozen face readiness. Require check-part, Blender measurement/audit, QA no FAIL, validate PASS on packed release and skinCheck0.
+
 ## Fix round (r25) — costume/hair construction targets (GPT-6.1 Sol)
 Target read: lithe teal scale-leather blade-dancer with a saturated crimson hip drape and longer moving sash ends, warm leg values, a clean bronze-edged shoulder plate and a visible round-disc circlet. Retarget v1 and face ownership unchanged.
 
@@ -169,3 +181,11 @@ Target read: lithe teal scale-leather blade-dancer with a saturated crimson hip 
 | crown / circlet | head, buried roots; braid unchanged | thinner overlapping lock spines, softened under-layer value; band diameter6mm/disc24mm | <=300 | auburn / gold |
 
 Reject if pauldron looks torn, sash intersects legs, circlet becomes V-shaped, hair has new black wedges, proportions broaden, or QA/skin/perf regress. Total target <=70k (hard75k), two2048 materials; require release validate, house QA sheets, all-clip both-mesh skin0, stage/select/Duel A/B vs shipped r24 and both perf tiers.
+
+## Fix round 2 (r26) — crown and costume targets (GPT-6.1 Sol)
+Target: swept auburn clumps flowing into the braid with a covered nape, clean vest edges, long crimson sash ends and warm tan legs visibly separated from brown floors.
+- Crown: replace padded broad locks with 52 thin swept, tapered clumps in varied primary groups (head weights, roots buried); directional strand albedo/normal, varied lengths, lower nape hairline; retain the rounded plait and one round disc. Budget <=34k groom.
+- Vest/harness: fair ragged donor folds within owned torso/arm vertices, keep pinned neck seam; fit smooth leather edge strips over armpit/side opening, no pale scraps or green flecks. Budget <=31k body.
+- Leggings: smooth warm tan leather without inherited grid, darker contrasting wraps; body rim .8 starting target; stage camera leg/floor luminance ratio >=1.6.
+- Sash: preserve buried roots and hips/kilt weights, extend r25 ends by ~212mm with saturated crimson; prove all-clip skin0 and blade/drape clearance.
+- One packed release after face frozen, validate/QA, all meshes/all clips, stage/select/Duel and frozen GLB-only Low1080/High1440 perf A/B; atomic promotion only on clear improvement.

@@ -1,0 +1,34 @@
+WHAT THIS ITEM IS: Seraphine Vey, the agile sabre-dancer hero (body, face, hair, outfit, locomotion; her sabres are judged in a
+separate item), judged at the game camera, in Duel, on the select screen and in close-ups. History: ≤ 6.17 through r12; 6.67 (r13,
+r14); 6.5 (r15); 6.58 (r16); 6.67 (r17, final round on concept refs). The r17 board said: the face is not an appealing heroine face
+(small flat-lidded eyes, broad flat nose, heavy square jaw, thin flat mouth, pink-plaster war paint); the hair a ribbed "pumpkin
+helmet" with shelf edges and black wedges; a faceted braid; a STOCKY figure (thick upper arms, broad thighs, bulky greaves, wide
+shoulders, small head, short legs); a braid that once flew along her arm. (The team later found her eyeballs had been hidden inside
+the skull, inside-out.) This round (C2 r24) is a TEAM rebuild with the model-building skill: lithe proportions by a per-bone retarget
+(longer legs, slimmer thighs/calves, narrower shoulders, head ×1.07), slim leather wraps + flat boots instead of the teal greaves, the
+tasset skirt dropped, a smaller pauldron; a reworked face with real almond eyes and a lid line, a narrower jaw, ~3.7× face texture
+density; new hair (16 swept locks, a round 20-sided plait, a new circlet with one sun-disc); a braid that hangs and trails; a new
+select pose; clean geometry (no inverted/hidden parts, body UV distortion 1.7 %). 66,226 tris (r18 71,840); perf unchanged (Low 9.58
+ms est. 1650 Ti, High 1.38 ms RTX 5070).
+Then the r19 board = 6.5: the lithe body read (credited by all), but the LOWER FACE read as a dark muzzle (flat nose, painted lips, a
+hard chin crease), the costume was the plainest of the three heroes (printed scales, crumpled pauldron strap, vanishing circlet), the
+crown read as padded shells, the select pose was passive and sway-backed, the run arms never pumped, and the dark trousers merged
+into brown floors. THIS ROUND (r25) is an xhigh FIX round on exactly those: lower-face skin now ~89 % of the forehead brightness, the
+chin crease fixed, a sculpted nose, blended war paint; scale-leather with tangent-space relief, dark gaps and bright edges, a fitted
+pauldron and harness; long crimson sash tails on springs, a short hip/back layer, bronze trim; a doubled circlet band with a bigger
+sun-disc; warmer leggings + lighter wraps; softened crown shelf; an active select guard with Dawn raised, an arm-pumping run with chest
+counter-rotation, a livelier walk/idle. 69,190 tris; perf unchanged.
+Then the r20 board = 6.17 (muse 5.67 / opus 6.17 / sol 7.08): the lower-face darkness was credited as fixed, but the FACE read as
+a flat mask in profile (nose barely projecting, no chin point or jaw corner, jaw sloping into a thick neck; nose one soft smudge
+front-on), and the CROWN read as a segmented solid cap of broad slabs ending in a dark shelf above the ear/nape. THIS ROUND (r26) is
+a second xhigh FIX round on exactly those: face form (nose projection 32.8 mm with a straight bridge and tip, the chin now 2.3 mm
+ahead of the lips where it was 4 mm behind, jaw corner/upper-neck break, neck 0.75 of the jaw width); the crown rebuilt as 52 tapered
+swept clumps with directional strands and a covered nape; smooth warm-tan leggings (leg/floor contrast 1.40 -> 2.27), body rim 0.82, a
+fitted vest over the ragged armpit edges, stray texture flecks repainted, sash tails 212 mm longer; select pose without the knock-knee
+(front knee bent over a turned-out foot), walk chest more forward with a two-stride loop. 70,238 tris; perf unchanged (Low 8.24 ms
+est. 1650 Ti, High 1.16 ms RTX 5070).
+Builder caveats: a soft shadow on the front of the nose; patchy shade on the rear neck; select-screen face detail small; the crown
+silhouette is still compact; small vest overlap marks in close views; the waist band is partly covered in select views; walk elbows
+still a little winged; a sabre tip whips for 2-3 frames when she stops running (engine blend, unchanged).
+JUDGE: the game camera first (does she read as an appealing, lithe, finished heroine?), then the select screen and Duel (pose, arms,
+braid, sabres), then the head views (especially the TRUE profile) and close-ups. Name the largest gap so the next builder can act on it.

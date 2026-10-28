@@ -1,0 +1,14 @@
+SERAPHINE FIX ROUND 2 (r26): RIG & ANIMATION (Claude Opus 5.5, xhigh). Item: hero-seraphine, iter 21. Project root
+/home/knotz2/code/KnotzCopperAx. TIME CAP ~45 min. Read docs/notes/c2-briefs/team_seraphine_common.txt (rules; dev server :5190), your
+r25 notes in docs/notes/hero-seraphine.md "## Fix round (r25)" → Anim, and the r20 board verdicts progress/qa/board-c2/hero-seraphine-r20/
+seat-*.json. Only src/anim/clips/hero_seraphine.js (+ the seraphine entry in profiles.js) are yours; two model fixers change the GLB.
+GAPS: Opus: "the select pose is knock-kneed (knees together, feet splayed; seat-opus/select_hips_3x.png), so it reads awkward rather
+than as a dancer's guard". Sol: "the upright walk torso and repeated elbows-out carriage still feel mechanical". r25 open issue: a sabre
+tip whips up to ~3,600°/s for 2-3 frames at run→idle stops.
+FIXES: (1) SELECT stand + ready: knees tracking over the toes (no knock-knee), a grounded dancer's stance (front foot turned out, hips
+square to the stance), keep Dawn raised; (2) WALK: a slight forward torso engagement, elbows closer to the body, less repetition (vary
+the wrist play); (3) if cheap inside your clips, reduce the stop whip (e.g. end the run arm pump nearer the guard pose so the 0.1 s fade
+travels less). KEEP the dual blade gate, braid settle, combat timing, skinCheck 0. Re-check on the release GLB when it exists (the
+release owner also runs your cap2.sh). EVIDENCE progress/shots/hero-seraphine/r26-fix/anim/. Notes "## Fix round 2 (r26)" → "### Anim
+(Opus)". Do not commit. Kill every process you start. End with ONE fenced json block:
+{"role":"anim-fix2","clips_changed":[..],"blade_gate":{..},"stop_whip_deg_s":n,"skincheck_max":{..},"evidence":[..],"open_issues":[..]}

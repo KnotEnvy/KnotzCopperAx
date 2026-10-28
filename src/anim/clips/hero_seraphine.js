@@ -35,19 +35,29 @@ const TUCK_LEGS = pose(leg('L', { thigh: [0.9, -0.3, -0.12], shin: [-0.5, -0.9, 
 // counter-tilts the shoulder roll; clavicles ride forward/back with each arm; a light bounce (bob + chest pitch twice a
 // cycle); the sabres' wrists lag the hands (follow-through), so the blades flick instead of hanging rigid.
 const TAU = Math.PI * 2;
-const walk = gait({
-  P: 0.56, v: 3.85, duty: 0.48, cx: 0.38, lift: 0.12, heel: 0.12, bob: 0.036, hipsY: -0.08, twist: 10, lean: -7, width: 0.0,
-  upper: (ph) => {
-    const a = TAU * ph, c = Math.cos(a), w = Math.cos(a - 0.9), s = Math.sin(TAU * (ph - 0.24)), c2 = Math.cos(2 * a);
-    const y = -0.5 + 0.03 * c * c;
-    return {
-      pose: { ...torso({ pelvis: -8 * c, yaw: 15 * c, pitch: -7 - 1.5 * c2, roll: 3 * s, pelvisRoll: -3 * s, look: 0.9, hr: -1.5 * s }),
-        clavicle_R: [-1 - c, 6 * c, 0], clavicle_L: [1 - c, 6 * c, 0] },
-      wpn: W([0.28 + 0.13 * c, y, 0.42], dir(30 + 12 * w, -30 + 7 * w), [0, 0.3, 1]),
-      wpnL: WL([0.28 - 0.13 * c, y, -0.42], dir(-30 + 12 * w, -30 - 7 * w), [0, 0.3, -1]),
-    };
-  },
+// C2 r26 (anim fix2; board r20 Sol: "the upright walk torso and repeated elbows-out carriage still feel mechanical"):
+// (a) the chest engages forward (pitch -7 -> -11; the head keeps the line, look .9); (b) elbows in: the hands ride closer
+// to the body (z .42 -> .38 arm lengths; an FK upper-arm elbow hint was tried and dropped: its joint configuration made the
+// walk-tap -> idle -> run blend swing Dawn through the right thigh for a frame, gate r26 it1); (c) less repetition: the loop is TWO strides (1.12 s)
+// and the wrist play, hand height and blade lift vary on a half-rate wave, different per sabre (Dawn and Dusk no longer
+// mirror each other), so no two consecutive steps carry the blades the same way. Legs are the same gait twice.
+const WALK_P = 0.56;
+const walkUpper = (cyc) => (ph) => {
+  const a = TAU * ph, c = Math.cos(a), w = Math.cos(a - 0.9), s = Math.sin(TAU * (ph - 0.24)), c2 = Math.cos(2 * a);
+  const hv = Math.PI * (ph + cyc), vR = Math.sin(hv), vL = Math.cos(hv + 0.8);   // one slow wave per two strides
+  const yR = -0.47 + 0.03 * c * c + 0.025 * vR, yL = -0.5 + 0.03 * c * c + 0.025 * vL;
+  return {
+    pose: { ...torso({ pelvis: -8 * c, yaw: 15 * c, pitch: -11 - 1.5 * c2, roll: 3 * s, pelvisRoll: -3 * s, look: 0.9, hr: -1.5 * s }),
+      clavicle_R: [-1 - c, 6 * c, 0], clavicle_L: [1 - c, 6 * c, 0] },
+    wpn: W([0.3 + 0.13 * c, yR, 0.38], dir(32 + (9 + 5 * vR) * w + 4 * vL, -28 + (6 + 3 * vR) * w), [0, 0.3, 1]),
+    wpnL: WL([0.3 - 0.11 * c, yL, -0.38], dir(-32 + (8 + 5 * vL) * w - 4 * vR, -31 - (6 + 3 * vL) * w), [0, 0.3, -1]),
+  };
+};
+const walkGait = (cyc) => gait({
+  P: WALK_P, v: 3.85, duty: 0.48, cx: 0.38, lift: 0.12, heel: 0.12, bob: 0.036, hipsY: -0.08, twist: 10, lean: -11, width: 0.0,
+  upper: walkUpper(cyc),
 });
+const walk = [...walkGait(0), ...walkGait(1).map((k) => ({ ...k, t: k.t + WALK_P }))];
 // C2 r24 (anim): push-off toe lift. The gait pitches the foot toes-down (pushOff) faster than it raises the ankle, so the
 // boot tip sank up to 33 mm into the floor (foot probe, r18). Raise the ankle so the boot pivots on its tip instead.
 const TOE_L = 0.21;
@@ -93,11 +103,17 @@ const run = runKeys.map((_, i) => ({ ...runKeys[(i + RUN_START) % runKeys.length
 // head turned toward the select camera (~20 deg to her right). Dawn (right) RAISED high above the right shoulder, blade
 // flaring up and out-back over the shoulder line (flat to the camera); Dusk (left) extended low and forward in guard,
 // pointing down-forward-left. One diagonal line from the raised gold sabre to the low violet one, both inside the frame.
+// C2 r26 (anim fix2; board r20 Opus: "the select pose is knock-kneed (knees together, feet splayed)"): the knees solve
+// toward her forward (bake + runtime plant pole), so a BENT knee over a turned-out foot caved in (r25: back knee 33 deg
+// inside its toe line, select_knees.mjs). Now a grounded dancer's stance: the front (left) foot FLAT and turned out 16
+// deg with its knee bent over the toes, the back (right) leg long (near-straight knee) on the ball of a turned-out foot,
+// hips forward over the front foot and squarer (pelvis -16 -> -8; the chest keeps its net turn, so the raised Dawn and
+// the low Dusk keep their r25 lines).
 const SEL = (b) => ({
-  pose: { ...torso({ pelvis: -16 - b, yaw: 12 + b, pitch: -6 - b * 0.6, roll: 4, pelvisRoll: -6, look: 0.7, hy: -14, hp: 2.5 }),
+  pose: { ...torso({ pelvis: -8 - b, yaw: 4 + b, pitch: -6 - b * 0.6, roll: 4, pelvisRoll: -4, look: 0.7, hy: -14, hp: 2.5 }),
     clavicle_R: [-7 - b, 0, 0] },
-  hips: [0.03, -0.095 - b * 0.004, 0.02],
-  ...feet([0.2, 0.09, -0.03, -26, 8], [-0.17, 0.035, 0.06, -10, 30]),
+  hips: [0.06, -0.07 - b * 0.004, -0.01],
+  ...feet([0.2, 0, -0.03, 0, 16], [-0.3, 0.03, 0.08, -8, 30]),
   wpn: W([0.16, 0.92 + b * 0.01, 0.4], dir(95 - b * 3, 48 + b), [0.9, 0.2, 0.35]),
   wpnL: WL([0.44, -0.4 - b * 0.005, -0.28], dir(-38 + b * 2, -26 + b), [0.9, 0.2, -0.3]),
 });
@@ -131,7 +147,7 @@ export default {
     idle: {  // relaxed asymmetric guard; weight settles over a supporting leg (C2 r25: IDLE_KEYS, dancer's balance)
       frames: 120, loop: true, plant: 1, breathe: 0.65, tags: ['idle'], keys: IDLE_KEYS,
     },
-    walk: { duration: 0.56, loop: true, keys: walk, events: [{ n: 0.02, name: 'footstep', foot: 'L' }, { n: 0.52, name: 'footstep', foot: 'R' }] },
+    walk: { duration: 2 * WALK_P, loop: true, keys: walk, events: [{ n: 0.01, name: 'footstep', foot: 'L' }, { n: 0.26, name: 'footstep', foot: 'R' }, { n: 0.51, name: 'footstep', foot: 'L' }, { n: 0.76, name: 'footstep', foot: 'R' }] },
     run: { duration: 0.5, loop: true, keys: run, events: [{ n: 0.27, name: 'footstep', foot: 'R' }, { n: 0.77, name: 'footstep', foot: 'L' }] },
 
     // ------------------------------------------------------------------------------------------- string

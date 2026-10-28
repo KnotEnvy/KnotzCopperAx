@@ -1,0 +1,23 @@
+SERAPHINE FIX ROUND 2 (r26): FACE 3D-FORM FIXER (GPT-6.1 Sol, xhigh; Blender). Item: hero-seraphine, iter 21. Project root
+/home/knotz2/code/KnotzCopperAx. TIME CAP ~75 min. Read docs/notes/c2-briefs/team_seraphine_common.txt (rules; dev server :5191), the
+skill .claude/skills/kca-model-builder/, docs/notes/hero-seraphine.md ("## Team round (r24)" face role, "## Fix round (r25)" face fixer:
+you or another session made the r25 face), and the r20 board verdicts progress/qa/board-c2/hero-seraphine-r20/seat-*.json (+ seat-opus/
+crops: face0_3x.png, select_face_8x.png, views/close_90.png). Reference: docs/refs/c2/heroes/seraphine_r24_face_closeup.png (PROFILE view!).
+STATE: shipped hero_seraphine.glb = r25 (SHA fd62370c…, committed b18423d), built by blender/build_hero_seraphine_team.py with
+parts/face (blender/seraphine_face.py). Board 6.17. The r25 fix removed the dark muzzle (credited by Opus and Sol). WHAT STILL FAILS is
+the 3D FORM (Opus, largest gap): "in profile the face is nearly a flat plane: the nose barely projects past the cheek, there is no chin
+point or jaw corner, and the jaw slopes straight into a thick neck. Front-on, the nose is a soft blob with one dark nostril smudge, the
+lips are a flat pink stripe with no volume, the war paint is a muddy brown band smeared like dirt. On the select screen and at the game
+camera it reads as a pale blank face." Spark and Sol agree on the nose/lips.
+TARGETS (measure them in Blender on the rest pose and report them): at yaw 90 the nose TIP projects ≥ 16-20 mm past the cheek plane
+(under the eye) with a clear bridge and a defined tip; a CHIN point projecting forward of the lips; a visible JAW ANGLE (gonion)
+under/behind the ear that separates the jaw from the neck (neck width at the jaw ≤ ~75 % of the jaw width front-on); nostril wings;
+an upper lip with a cupid's bow and a fuller lower lip with a lit top and a shadow below (volume, not paint); war paint as crisp
+saturated red-ochre shapes (e.g. streaks under the eyes / across the cheekbones) that still read in the select 2x crop, not a muddy band.
+Use face Tier B (a new, denser face mesh with a watertight seam audit; budget up to ~9-10k head tris; total ≤ 75k) if Tier A edits on the
+existing head can't make the profile. Keep the eyes (good per all seats), the identity, and the even lower-face lighting.
+COORDINATE: a costume/hair fixer (release owner) works in parallel on parts/body + parts/hair; post "face part ready" in
+docs/notes/hero-seraphine.md "## Fix round 2 (r26)"; it runs the single release; then verify the face in it (close 0/35/90 + select 5x).
+KEEP skinCheck 0, validate PASS, qa_model no FAIL. EVIDENCE progress/shots/hero-seraphine/r26-fix/face/ (r25 vs r26 at yaw 0/35/90,
+select 5x, the measurements). Do not commit. Kill every process you start. End with ONE fenced json block:
+{"role":"face-form-fix","tier":"A|B","measures":{"nose_proj_mm":n,"chin_proj_mm":n,"neck_over_jaw":n},"tris":{..},"evidence":"..","open_issues":[..]}

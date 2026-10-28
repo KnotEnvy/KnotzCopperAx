@@ -1,4 +1,4 @@
-"""Seraphine atlas compositor, including r25 scale relief and costume value work.
+"""Seraphine atlas compositor, including r26 smooth tan leggings, controlled rim and vest edge cleanup.
 
 Inputs and authored role tiles are read-only.
 
@@ -14,10 +14,14 @@ from brann_texture import (uv_groups, layout_rects, read_png, blank_maps,
                            join_buffers, density)
 
 CONFIG = {'res': 2048, 'surface_width': 1360, 'gutter': 12,
-          'body_density': 750., 'body_rim': .5, 'groom_rim': .025,
+          'body_density': 750., 'body_rim': .82, 'groom_rim': .025,
           'cutoff': .4, 'specular': .06, 'dilation': 12,
           'out': os.path.join(T.TEAM, 'texture')}
 
+
+_LEG_IDS = None
+_TORSO_IDS = None
+_KILT_IDS = None
 
 def rectangles(boxes,pad=12):
     free=[(0,0,1360,2048),(1392,16,640,352)];placed={}
@@ -159,7 +163,8 @@ dist=distance_transform_edt(~teal)
 # with dark triangular flecks. Fill only small neighbours of the teal material;
 # broad russet harness charts remain outside this radius.
 dark=(np.max(rgb,axis=2)<.23)&(dist<=5.0)
-mask=(teal|dark).astype(np.float32)+.5*((~teal)&(~dark)&gold&(dist<=4.0))
+pale=(np.min(rgb,axis=2)>.50)&(dist<=6.0)
+mask=(teal|dark|pale).astype(np.float32)+.5*((~teal)&(~dark)&(~pale)&gold&(dist<=4.0))
 np.save(sys.argv[2],mask)
 """
     subprocess.run([os.path.expanduser('~/kca-assets/venv/bin/python'),'-c',code,src,dst],check=True)
@@ -183,19 +188,34 @@ def scale_field(P):
     return height,lip,gap,row,np.floor(u)
 
 
-def scale_colour(P, A, O, N, tangent=None, bitangent=None):
+def scale_colour(P, A, O, N, tangent=None, bitangent=None, leg_weight=None, torso_weight=None, kilt_weight=None):
     """r25: material contrast and real tangent-space relief; preserve skin/straps."""
     rgb=A[:,:3]
-    m=((A[:,3]>.75)|((A[:,3]>.25)&(np.abs(P[:,0])<.145)))&(P[:,2]>1.05)&(P[:,2]<1.52)
+    m=(A[:,3]>.25)&(P[:,2]>1.05)&(P[:,2]<1.52)
+    edge=None
+    if torso_weight is not None:
+        az=np.arctan2(P[:,0],-(P[:,1]-.012))
+        edge=1.490+.030*np.sin(az)**2
+        vest=(P[:,2]>1.085)&(P[:,2]<edge)&(np.abs(P[:,0])<.171)
+        # Old teal/gold scraps outside the new fitted vest belong to exposed
+        # skin. Classify in space/skin weights, independent of packed UV charts.
+        skin=~vest&(P[:,2]>1.25)&(P[:,2]<1.60)&(np.abs(P[:,0])<.30)
+        A[skin,:3]=[.755,.525,.365];O[skin,0]=1;O[skin,1]=.80;O[skin,2]=0
+        N[skin,:3]=[.5,.5,1.]
+        m=vest
     # Warm leggings are a separate value group from dark brown arena floors.
     legs=(P[:,2]>.535)&(P[:,2]<1.045)&(np.abs(P[:,0])<.24)
-    leather=legs&(rgb[:,0]>rgb[:,1]*1.10)&(rgb[:,0]<rgb[:,1]*2.6)&(rgb[:,1]>rgb[:,2]*1.05)
-    A[leather,:3]=np.clip(rgb[leather]*1.20+[.055,.035,.018],0,1)
+    is_red=(rgb[:,0]>rgb[:,1]*1.85)&(rgb[:,0]>rgb[:,2]*1.55)
+    leather=legs&((kilt_weight<.05) if kilt_weight is not None else ~is_red)
+    # Smooth authored tan replaces the inherited crosshatched donor bake.
+    tone=.94+.035*np.sin(P[leather,2]*19)+.018*np.sin(P[leather,0]*31)
+    A[leather,:3]=tone[:,None]*[.68,.49,.30]
+    N[leather,:3]=[.5,.5,1.]
     O[leather,0]=1;O[leather,1]=.72
     crimson=(rgb[:,0]>rgb[:,1]*1.85)&(rgb[:,0]>rgb[:,2]*1.55)&(P[:,2]<1.12)
     if crimson.any():
         shade=np.clip(rgb[crimson,0]/.6,.60,1.15)
-        A[crimson,:3]=shade[:,None]*[.64,.065,.14]
+        A[crimson,:3]=shade[:,None]*[.76,.055,.115]
         O[crimson,0]=1;O[crimson,1]=.72
     if not m.any():return
     Q=P[m];height,lip,gap,row,colid=scale_field(Q)
@@ -211,11 +231,19 @@ def scale_colour(P, A, O, N, tangent=None, bitangent=None):
         v=np.stack([-dx,-dy,np.ones(len(Q))],1)
         v/=np.maximum(np.linalg.norm(v,axis=1,keepdims=True),1e-8)
         N[m,:3]=v*.5+.5
+    if edge is not None:
+        collar=m&(P[:,2]>edge-.008)
+        A[collar,:3]=[.25,.125,.062];O[collar,:3]=[1,.75,0];N[collar,:3]=[.5,.5,1.]
+        stitch=collar&(P[:,2]>edge-.0018)
+        A[stitch,:3]=[.59,.385,.16];O[stitch,:3]=[1,.60,.35]
 
 
 def transfer(b, new, source, target, scales=True):
     """Bilinear old→new triangle transfer, then nearest covered-texel gutters."""
     h,w=target['albedo'].shape[:2];extent=np.array([w,h])
+    legw=b['W'][:,_LEG_IDS].sum(1) if _LEG_IDS is not None else None
+    torsow=b['W'][:,_TORSO_IDS].sum(1) if _TORSO_IDS is not None else None
+    kiltw=b['W'][:,_KILT_IDS].sum(1) if _KILT_IDS is not None else None
     cov=np.zeros((h,w),bool)
     for i,(old,uv) in enumerate(zip(b['UV'],new)):
         pt=uv*extent
@@ -240,13 +268,13 @@ def transfer(b, new, source, target, scales=True):
             # Every subpixel micro-chart gets a source-colour seed for mips.
             xy=np.clip(np.floor(pt.mean(0)).astype(int),0,extent-1)
             samples={k:sample(A,old.mean(0)[None]) for k,A in source.items()}
-            if scales:scale_colour(b['P'][b['F'][i]].mean(0)[None],samples['albedo'],samples['orm'],samples['normal'],tangent,bitangent)
+            if scales:scale_colour(b['P'][b['F'][i]].mean(0)[None],samples['albedo'],samples['orm'],samples['normal'],tangent,bitangent,np.array([legw[b['F'][i]].mean()]) if legw is not None else None,np.array([torsow[b['F'][i]].mean()]) if torsow is not None else None,np.array([kiltw[b['F'][i]].mean()]) if kiltw is not None else None)
             for k,A in samples.items():target[k][xy[1],xy[0]]=A[0]
             cov[xy[1],xy[0]]=True
             continue
         W=np.stack([1-w1[mask]-w2[mask],w1[mask],w2[mask]],1)
         samples={k:sample(A,W@old) for k,A in source.items()}
-        if scales:scale_colour(W@b['P'][b['F'][i]],samples['albedo'],samples['orm'],samples['normal'],tangent,bitangent)
+        if scales:scale_colour(W@b['P'][b['F'][i]],samples['albedo'],samples['orm'],samples['normal'],tangent,bitangent,W@legw[b['F'][i]] if legw is not None else None,W@torsow[b['F'][i]] if torsow is not None else None,W@kiltw[b['F'][i]] if kiltw is not None else None)
         # Repaired tangent frames differ: neutral inherited normal detail rather
         # than rotating donor grooves into false shadows. Scales author new detail.
         for k,A in samples.items():target[k][lo[1]:hi[1]+1,lo[0]:hi[0]+1][mask]=A
@@ -299,6 +327,10 @@ np.savez(sys.argv[2],**a)
 
 def pack_sheets(D, groups, objs, arm, fast=False, release=False):
     import bpy
+    global _LEG_IDS, _TORSO_IDS, _KILT_IDS
+    _LEG_IDS=[i for i,n in enumerate(D.bones) if n.startswith(("thigh_","shin_"))]
+    _TORSO_IDS=[i for i,n in enumerate(D.bones) if n in ("spine","chest")]
+    _KILT_IDS=[i for i,n in enumerate(D.bones) if n.startswith("kilt_")]
     from lib import pipeline
     from build_hero_seraphine_team import material_for
     source_hashes={str(key):{k:hashlib.sha256(np.ascontiguousarray(b[k]).tobytes()).hexdigest() for k in ('P','F','N','W')} for key,b in groups.items()}
