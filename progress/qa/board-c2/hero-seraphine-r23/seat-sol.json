@@ -1,0 +1,65 @@
+{
+  "seat": "sol",
+  "item": "hero-seraphine",
+  "round": 23,
+  "verdict": "FAIL",
+  "scores": {
+    "craft": 6.5,
+    "lighting_render": 7,
+    "readability": 7.5,
+    "juice_feel": 6.5,
+    "fidelity_to_brief": 7.5,
+    "innovation": 6.5
+  },
+  "avg": 6.92,
+  "blind_tiles": {
+    "A": {
+      "score": 6.5,
+      "note": "Readable lithe heroine and clear weapon silhouette, but simple garment masses, sparse material detail and mannequin-like body posing fall short of finished modern fantasy character art."
+    },
+    "B": {
+      "score": 9.0,
+      "note": "Strong individual silhouettes, sculpted anatomical and costume forms, rich material separation and deliberate facial/pose character across the cast."
+    },
+    "C": {
+      "score": 7.5,
+      "note": "Limited-resolution sprites still deliver clean heroic poses, cohesive colour blocking and immediate character identities; rendering detail is visibly dated."
+    }
+  },
+  "blind_result": "Scores recorded before opening blind/key.json: ours is A (6.5), below modern Smite 2 reference B (9.0) and Golden Axe reference C (7.5). Modern-reference parity fails.",
+  "largest_gap": "The hair crown still reads as a pieced hard cap: large smooth orange panels interrupt the strand flow, with deep dark wedge seams and abrupt raised lock edges at 35/90/180 degrees (views/yaw35_2x.png; crops/hair_crown_yaw90_4x.png; crops/hair_crown_yaw180_4x.png). Rebuild the crown with continuous swept strand flow into the braid and tapered overlapping locks; verify these angles show neither exposed flat cap patches nor black trenches between clumps.",
+  "secondary_notes": [
+    "The modest increase over prior sol 6.75 credits fitted leggings, dark strapped boots and tucked elbows in seat-sol/fresh-stage1/stage1_fresh.png and sheet.png; eye highlights, softer paint and cleaner vest bindings are visible in crops/face_yaw0_4x.png and crops/vest_shoulder_yaw35_3x.png.",
+    "At game/select scale, the scale relief collapses into horizontal stripes on a simple teal tank silhouette; stronger leather construction and overlapping armour edges should survive that distance (stage1_still/shot.png; select/select_both_ready_2x.png; crops/vest_shoulder_yaw0_3x.png).",
+    "Duel entry briefly floats both boots before settling (duel/clip.mp4, first approximately 0.1 s; seat-sol/duel_start_context.png). QA rerun reports nine Stage 1 change spikes rather than the pack summary’s two; flags alone were not treated as animation bugs (seat-sol/inspection-notes.json)."
+  ],
+  "evidence": [
+    "progress/qa/board-c2/hero-seraphine-r23/blind/blind.png",
+    "progress/qa/board-c2/hero-seraphine-r23/seat-sol/blind-assessment.json",
+    "progress/qa/board-c2/hero-seraphine-r23/blind/key.json",
+    "progress/qa/board-c2/hero-seraphine-r23/stage1_motion/stage1_motion_sheet_labelled.png",
+    "progress/qa/board-c2/hero-seraphine-r23/stage1_still/shot.png",
+    "progress/qa/board-c2/hero-seraphine-r23/duel/duel_motion_sheet_labelled.png",
+    "progress/qa/board-c2/hero-seraphine-r23/duel/clip.mp4",
+    "progress/qa/board-c2/hero-seraphine-r23/crops/face_yaw0_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r23/crops/face_profile_yaw90_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r23/crops/vest_shoulder_yaw35_3x.png",
+    "progress/qa/board-c2/hero-seraphine-r23/crops/vest_shoulder_yaw0_3x.png",
+    "progress/qa/board-c2/hero-seraphine-r23/crops/legs_stage_2x.png",
+    "progress/qa/board-c2/hero-seraphine-r23/crops/hair_crown_yaw90_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r23/crops/hair_crown_yaw180_4x.png",
+    "progress/qa/board-c2/hero-seraphine-r23/views/yaw35_2x.png",
+    "progress/qa/board-c2/hero-seraphine-r23/views/yaw_verification.json",
+    "progress/qa/board-c2/hero-seraphine-r23/select/select_both_ready_2x.png",
+    "progress/qa/board-c2/hero-seraphine-r23/showcase_idle/sheet.png",
+    "progress/qa/board-c2/hero-seraphine-r23/showcase_walk/sheet.png",
+    "progress/qa/board-c2/hero-seraphine-r23/showcase_run/sheet.png",
+    "progress/qa/board-c2/hero-seraphine-r23/seat-sol/fresh-stage1/stage1_fresh.png",
+    "progress/qa/board-c2/hero-seraphine-r23/seat-sol/fresh-stage1/sheet.png",
+    "progress/qa/board-c2/hero-seraphine-r23/seat-sol/fresh-stage1/report.json",
+    "progress/qa/board-c2/hero-seraphine-r23/seat-sol/fresh-stage1/clipcheck.json",
+    "progress/qa/board-c2/hero-seraphine-r23/seat-sol/duel_start_context.png",
+    "progress/qa/board-c2/hero-seraphine-r23/seat-sol/stage1_spike_context.png",
+    "progress/qa/board-c2/hero-seraphine-r23/seat-sol/inspection-notes.json"
+  ]
+}

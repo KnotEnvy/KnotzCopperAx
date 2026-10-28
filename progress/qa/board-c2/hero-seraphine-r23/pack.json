@@ -1,0 +1,75 @@
+{
+  "item": "hero-seraphine",
+  "round": 23,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r23/blind/blind.png",
+      "what": "blind comparison composite: three tiles A-C in randomized order, labels stripped; HUD band removed from the game-camera tile; the other tiles are reference images"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r23/stage1_motion/stage1_motion_sheet_labelled.png",
+      "what": "Stage 1 game camera 1600x900, 89 frames at 33 ms (Seraphine = 1P, Brann = 2P, HUD visible), 12 evenly spaced frames labelled with the scripted state: idle, walk right, walk left, light attacks 1-3 among foes"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r23/duel/duel_motion_sheet_labelled.png",
+      "what": "Duel stage 1600x900, Seraphine = 1P, 306 frames at 33 ms (30 fps); 12 evenly spaced frames labelled with the scripted state: idle (~3 s), walk left, walk right, run right, stop, light attacks 1-3"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r23/crops/face_yaw0_4x.png",
+      "what": "4x nearest-neighbour crop of the face at yaw 0 (showcase idle, close camera 1600x900): paint, eyes, brows, lips, jaw"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r23/crops/face_profile_yaw90_4x.png",
+      "what": "4x nearest-neighbour crop of the true profile head at yaw 90 (verified by body rotation, close camera 1600x900): nose, lips, chin, jaw, neck"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r23/crops/vest_shoulder_yaw35_3x.png",
+      "what": "3x nearest-neighbour crop of the vest, collar, armholes and shoulder guard at yaw 35 (verified rotation, close camera 1600x900)"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r23/crops/legs_stage_2x.png",
+      "what": "2x nearest-neighbour crop of Seraphine's legs and boots at the Stage 1 game camera (still frame, 1600x900)"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r23/select/select_both_ready_2x.png",
+      "what": "select screen with both players READY (Brann 1P, Seraphine 2P), 2x crop of Seraphine's figure"
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r23/duel/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r23/stage1_motion/clip.mp4",
+      "clipcheck": "freeze 0 · spike 2 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r23/showcase_idle/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r23/showcase_walk/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hero-seraphine-r23/showcase_run/clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "head_yaw_verification",
+      "path": "progress/qa/board-c2/hero-seraphine-r23/views/yaw_verification.json",
+      "headline": "showcase body rotation read back after setYaw: requested 0/35/90/180 degrees, actual values equal the requested values"
+    }
+  ],
+  "errors": [
+    "No page or console errors in any capture (all report.json pageErrors and consoleErrors empty); every capture reports the RTX 5070 renderer.",
+    "stage1_motion clipcheck: two spikes (1.45 s frame 44 at 8.04 = 3.64x median; 2.41 s frame 73 at 6.73 = 3.04x median); both fall on the light-attack frames.",
+    "Blind source check: the HUD-cropped source frame was compared by raw-pixel md5 and file md5 against all 434 PNG/JPG files in the pack dir (blind/ excluded); no match. The blind source lives outside the pack dir.",
+    "Not listed in images[] because of the 8-image cap, but present in the pack dir: crops/hair_crown_yaw90_4x.png, crops/hair_crown_yaw180_4x.png, crops/vest_shoulder_yaw0_3x.png, crops/legs_duel_2x.png, crops/silhouette_edge_4x.png, stage1_still/shot.png, showcase_*/sheet.png, and the per-view close and full shots under views/.",
+    "Stage loader warnings (THREE.GLTFLoader 'Missing min/max properties for accessor POSITION') are present in the stage reports as warnings, not page errors."
+  ],
+  "key": "blind/key.json"
+}

@@ -1,4 +1,30 @@
-# Resume point (2026-10-27: Brann team rounds DONE; next = per-model teams on the lowest-scored models)
+# Resume point (2026-10-28: per-model TEAM rounds DONE for the 3D models → owner playtest)
+
+- **Owner mandate (2026-10-27):** give every 3D model the team treatment + xhigh fix rounds until no score is under 6.5-7; commit
+  as we go; publish to GitHub at the end. Ended 2026-10-28 when the owner chose to playtest (Seraphine plateaued).
+- **Final boards (3-seat median: Opus / Spark / Sol, all xhigh):**
+  | model | board | history | live GLB |
+  |---|---|---|---|
+  | Gorrim (hero-gorrim) | **7.08** | 6.8 → 7.08 (r25 team) | r25 dee7af89 + r26 walk/run anim |
+  | Skeleton + Hollow Knight (enemies-art-2) | **7.0** | 6.42 → 6.5 (r22 team) → 7.0 (r23 fix) | r23 |
+  | Brann (art-pipeline-brann) | **6.5** | 6.17 → 6.27 → 6.5; r21 not boarded | r21 243ac15b |
+  | Seraphine (hero-seraphine) | **6.33** | 6.5 (r24 team) → 6.17 → 6.33 → 6.33 → 6.33 | r28 57ddef4e (65,395 tris) |
+  | mounts | 7.42 | not reworked (above the bar) | — |
+- **Seraphine plateau:** four xhigh fix rounds (r25-r28) each fixed what the critics named (muzzle, profile, neck seam, legs as
+  clothing, pastel trousers → amethyst leather, vest bindings, eyes), but the median stayed 6.33; each seat now names a different
+  gap: front face (nostril dots, thin slit mouth, nose-jaw crease, wide neck), the shoulder guard is a flat painted patch (tank-top
+  read at game distance), the crown is a pieced hard cap. She goes to the owner's one-on-one round. Briefs:
+  docs/notes/c2-briefs/fix{,2,3,4}_seraphine_*.txt; verdicts progress/qa/board-c2/hero-seraphine-r20..r23/.
+- **Gorrim r26:** the model fixer's release failed its own visual gate (bracer intersections, patchy mantle) → not promoted; its
+  blender edits are saved in progress/tmp/gorrim_team/r26_rejected/blender_r26_rejected.patch (reverted in the tree).
+- **Lessons:** never brighten a costume albedo to win floor contrast (the r27 pastel trousers): use rim, piping, hue. Let the
+  release owner run the anim fixer's newest check script on the exact final SHA. Committers sometimes swap the Co-Authored-By
+  trailer: check `git log -1` and amend.
+- **Open engine items:** Seraphine stop-whip (Animator/RigPost blend) and ~11 mm idle sole sink; Brann victory arm raise; showcase
+  camera framing of the halberd head; Seraphine Duel entry floats the boots for ~0.1 s.
+- **Not yet re-scored (old boards):** stage environments 5.0-6.08, anim-movesets 6.08, enemies-ai 6.33, bonus-camp 6.67.
+
+# Previous resume point (2026-10-27: Brann team rounds DONE; next = per-model teams on the lowest-scored models)
 
 - **New method:** `.claude/skills/kca-model-builder/`. Steps: blueprint → parametric script → `scripts/qa_model.py` →
   one release → in-engine checks. Per-model agent team: reference artist (Sol image gen), lead (Opus), face / hair /
