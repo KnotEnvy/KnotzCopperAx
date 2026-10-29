@@ -1,0 +1,7 @@
+Luna medium, Stage3 r3 critic evidence batch A. No children. Your earlier whole-seat attempts stopped without inspecting evidence; this bounded task is to inspect and record ONLY four images, not deliver the full vote. Do the actual image tool calls now. This is the same seat; no additional vote.
+First view /home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/blind/blind.png and write tile polish scores1–10/one-line observations to seat-luna/blind-verdict-batch.txt BEFORE opening key or other image. Preserve prior notes, do not read them.
+Then open blind/key.json, followed by these three images under the same pack root:
+images/allscreens-1P-2P.png
+images/material-crops-native-2x.png
+extras/fullframes/s0-1P-f18.png
+Record concrete visual observations and paths in seat-luna/evidence-a.md, including blind mapping. No score for the whole item yet. Do not read other seat files/board.json, builder docs or STATE. No source/git/server/capture changes. Only seat-luna/ writable. Use your image viewing tool; don't substitute file metadata for viewing. Finish these four image inspections and the notes, then return paths; if a tool fails, report its actual error.

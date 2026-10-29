@@ -1,0 +1,19 @@
+ROLE Haiku5.5medium checkpoint committer, nochildren. Read docs/notes/c2-briefs/committer.md. OVERRIDE: commit on CURRENT environments-r32; do not switch to master. No push/switch/worktree/master/main/publish-github.mjs, no source/server changes.
+Stage ONLY:
+progress/items/stage3-env.json
+docs/notes/env-r32/STATE.md
+docs/notes/env-r32/stage3-board1.md
+docs/notes/c2-briefs/env_r32_stage3-env_pack_r3.txt
+docs/notes/c2-briefs/env_r32_stage3-env_r3_critic_extra.txt
+docs/notes/c2-briefs/env_r32_stage3-env_r3_sonnet.txt
+docs/notes/c2-briefs/env_r32_stage3-env_r3_opus.txt
+docs/notes/c2-briefs/env_r32_stage3-env_r3_sol.txt
+docs/notes/c2-briefs/env_r32_stage3-env_r3_terra.txt
+docs/notes/c2-briefs/env_r32_stage3-env_r3_luna.txt
+docs/notes/c2-briefs/env_r32_stage3-env_r3_incomplete_seat_retry.txt
+docs/notes/c2-briefs/env_r32_stage3-env_r3_luna_evidence_a.txt
+docs/notes/c2-briefs/env_r32_stage3-env_r3_luna_absolute.txt
+docs/notes/c2-briefs/commit_env_r32_stage3_board1.txt
+docs/notes/c2-briefs/env_r32_stage3-env_commit_board1.txt
+Exclude ALL Stage5 fixes/sources/notes/scripts/briefs and unrelated files. No force-add ignored progress/qa or progress/tmp artifacts; local board.json records owner exception, authored synthesis preserves it in git. Do not alter scores or evidence. If unrelated staged paths exist, report without erasing.
+Check exact staged paths and no file>50MB. Commit using git commit -F docs/notes/c2-briefs/commit_env_r32_stage3_board1.txt verbatim. Last line exactly once Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>. Verify gitlog/branch/trailer after commit; amend only thisnewcommit using samefile if altered. Return fullSHA/stat/paths and intentionalexclusions.

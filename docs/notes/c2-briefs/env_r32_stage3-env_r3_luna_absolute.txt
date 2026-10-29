@@ -1,0 +1,40 @@
+Luna medium: complete your Stage3 r3 seat using absolute paths below. No children. The alleged missing image EXISTS: parent verified and viewed it. Prior task searched progress/tmp, but the pack is progress/qa. Do not search scratch or use relative image paths. Use image viewing tool with each absolute path verbatim.
+Your blind step already completed in seat-luna/blind-verdict-batch.txt before key. Preserve it and use those scores; no need for another blind draw. Read only that own note and blind/key.json, never other seat files/board.json or builder docs.
+Open every image below, recording concise path-based observations in seat-luna/evidence-complete.md. This is the remaining evidence step for the same seat. If a path errors, verify that exact absolute path using filesystem and retry; report actual tool error without declaring nonexistent files based on relative lookup.
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/images/allscreens-1P-2P.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/images/wyrm-rider-1P-2P-fullspan.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/images/material-crops-native-2x.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/images/before-after.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/images/setpieces-arch-keep-ringout.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/images/half-size-colour-grayscale.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/images/low-quality-framing.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/fullframes/arch.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/fullframes/boss-1P-bite.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/fullframes/boss-1P-fireball.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/fullframes/boss-2P-fireball.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/fullframes/boss-2P-knockoff.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/fullframes/keep.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/fullframes/low-s0-1P.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/fullframes/low-s3-2P.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/fullframes/ringout.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/fullframes/s0-1P-f18.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/fullframes/s0-2P-f18.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/fullframes/s1-1P-f18.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/fullframes/s1-2P-f18.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/fullframes/s2-1P-f18.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/fullframes/s2-2P-f18.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/fullframes/s3-1P-f18.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/fullframes/s3-2P-f18.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/sheets/melee60-flag-window-f40-48.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/sheets/melee60-fullspan.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/sheets/tour-screen0-1P.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/sheets/tour-screen0-2P.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/sheets/tour-screen1-1P.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/sheets/tour-screen1-2P.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/sheets/tour-screen2-1P.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/sheets/tour-screen2-2P.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/sheets/tour-screen3-1P.png
+/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r3/extras/sheets/tour-screen3-2P.png
+Then read docs/CRITIC_PROTOCOL.md and Stage3 spec in docs/DESIGN.md from repo root. Score craft,lighting_render,readability,juice_feel,fidelity_to_brief,innovation1–10. PASS only if all axes>=8 and ours>=modern blind ref. Judge environment not actor asset craft. No albedo brightening recommendations. Motion sampled sheets cannot prove continuous smoothness. Low gate reused8.71ms allstages, HighStage3max1.14ms, no new perf needed. Return ONE concrete largestgap and <=3secondarynotes with paths.
+Save final JSON using python3 tools/board/save_seat.py stage3-env-r3 luna with cwd /home/knotz2/code/KnotzCopperAx and JSONstdin. Schema {seat:"luna",item:"stage3-env",round:3,verdict:"PASS|FAIL",scores:{sixaxes},avg:number,blind_tiles:{A:{score,note},B:{score,note},C:{score,note}},blind_result:string,largest_gap:string,secondary_notes:[],evidence:[]}.
+Only own seat-luna/ and seat-luna.json writable. No git/source/server/captures. Finish remaining evidence and vote, not an acknowledgement. Return identical fencedJSON and confirm actual image coverage. Do not fabricate coverage.

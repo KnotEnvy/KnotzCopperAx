@@ -2,13 +2,14 @@
   "id": "stage3-env",
   "title": "Stage 3: Eaglespine Skies",
   "wave": "B",
-  "status": "critic",
-  "iter": 2,
-  "score": 5.75,
+  "status": "fix",
+  "iter": 3,
+  "score": 6.38,
   "verdict": "FAIL",
-  "gap": "The whole frame is one beige-tan value band: cream marauders, cream/tan deck feathers, and peach fog sky share the same hue and value, so in the clip the melee reads as beige mush at thumbnail size and the eagle does not separate from the sky. Grade the stage for contrast: a deeper, cooler sky (blue-violet above the cloud sea, cold rim from above), darker saturated umber deck with a clearly lit spine lane, and a warm key rim on the fighters, so fighters, bird and sky sit on three distinct value planes",
-  "note": "r1: eagle-back arena (fixed framing; head/beak right, far wing + splayed primaries behind belt, near wing lower frame), procedural layered feathers w/ wingbeat bend + flutter + foot ruffle, Blender neck/head/jaw, cloud sea shells + puffs + spires + streaks, arch bank set piece, keep finale, rump ring-outs, drop-in arrivals",
+  "gap": "The eagle deck, wing and foreground flank read as repeated rigid brown shingles rather than organic plumage. Vary curved tapering feather groups, overlaps and anatomical transitions; add restrained vane/shaft response and contact occlusion while preserving dark pigments, the lit spine lane, warning lip and gameplay. Verify organic silhouettes and readable fighters at the full 1600x900 camera without brightening albedos.",
+  "note": "r1: eagle-back arena (fixed framing; head/beak right, far wing + splayed primaries behind belt, near wing lower frame), procedural layered feathers w/ wingbeat bend + flutter + foot ruffle, Blender neck/head/jaw, cloud sea shells + puffs + spires + streaks, arch bank set piece, keep finale, rump ring-outs, drop-in arrivals; env-r32 first build: cool sky/spires, darker feather deck, preserved 92 warning-lip cards. Board r3 uses four completed medium seats by owner override (Luna incomplete four times); 0/4 PASS, threshold3. One Fable/Astra fix next; final r4 Luna gets one lean attempt, otherwise same four seats.",
   "shots": [
+    "progress/qa/board-c2/stage3-env-r3/extras/fullframes/s0-1P-f18.png",
     "progress/shots/stage3-env/critic-r2/s0/shot.png",
     "progress/shots/stage3-env/r2/clip/s0_1.png",
     "progress/shots/stage3-env/critic-r1/fin2/fight_16.png",
@@ -36,8 +37,16 @@
       "verdict": "FAIL",
       "gap": "The whole frame is one beige-tan value band: cream marauders, cream/tan deck feathers, and peach fog sky share the same hue and value, so in the clip the melee reads as beige mush at thumbnail size and the eagle does not separate from the sky. Grade the stage for contrast: a deeper, cooler sky (blue-violet above the cloud sea, cold rim from above), darker saturated umber deck with a clearly lit spine lane, and a warm key rim on the fighters, so fighters, bird and sky sit on three distinct value planes",
       "shot": "progress/shots/stage3-env/critic-r2/s0/shot.png"
+    },
+    {
+      "t": "2026-10-29T02:52:26.442Z",
+      "iter": 3,
+      "score": 6.38,
+      "verdict": "FAIL",
+      "gap": "The eagle deck, wing and foreground flank read as repeated rigid brown shingles rather than organic plumage. Vary curved tapering feather groups, overlaps and anatomical transitions; add restrained vane/shaft response and contact occlusion while preserving dark pigments, the lit spine lane, warning lip and gameplay. Verify organic silhouettes and readable fighters at the full 1600x900 camera without brightening albedos.",
+      "shot": "progress/qa/board-c2/stage3-env-r3/extras/fullframes/s0-1P-f18.png"
     }
   ],
   "created": "2026-09-26T08:57:31.381Z",
-  "updated": "2026-09-26T11:52:35.978Z"
+  "updated": "2026-10-29T02:52:26.442Z"
 }
