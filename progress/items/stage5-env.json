@@ -3,18 +3,21 @@
   "title": "Stage 5: Throne of Coils",
   "wave": "B",
   "status": "critic",
-  "iter": 1,
-  "score": 5,
+  "iter": 2,
+  "score": 6,
   "verdict": "FAIL",
-  "gap": "The floor reads as a glowing green toy grid: every sett-border seam is an emissive neon line of equal brightness, so the floor is the brightest, busiest plane in the frame and flattens the three value planes (upper walls/back hall fall to near-black). Replace the emissive seams with recessed, dark, grimy grout (only occasional cracks catching witchfire near braziers) and move the light budget up onto the throne, serpent pillars and captives so the hall's architecture reads in the default belt framing.",
-  "note": "r2: 3 screens (gallery+door burst, statue gallery w/ statues-come-alive + abyss ring-out, throne arena w/ relic, captives, phase-2 crack pits); 0 errors; dc 80-119, tris 0.55-0.76M, realtime fps 42",
+  "gap": "r32 five-seat board r2 (0/5 PASS): serpent pillars/hoods and throne read as smooth inflated toy forms with weak carved-stone relief and wear (primary consensus Sonnet/Sol/Terra). Add camera-legible hood plates, articulated jaws/coil relief, localized chipped edges and roughness variation without brighter albedos. Recurring secondary gaps: near-black crate/urn props (Opus/Sonnet/Terra), flat uniform floor/wall surfaces. Dark grout and restrained reflections are visibly improved; do not restore neon seams. Luna's bright-seam claim conflicts with current evidence.",
+  "note": "Environments r32 first build promoted/committed d58a7801. Five-seat board per-axis-median avg 6.00; individual-average median 6.17. One allowed fix and final board r3 remain. Low all-stage max8.81ms estimate; Stage5 High max1.23ms raw.",
   "shots": [
+    "progress/qa/board-c2/stage5-env-r2/stills/s0-2P.png",
+    "progress/qa/board-c2/stage5-env-r2/stills/s2-2P.png",
     "progress/shots/stage5-env/critic-r1/s2/shot.png",
     "progress/shots/stage5-env/r2/tour/s0/s0_0.png",
     "progress/shots/stage5-env/r2/tour/s1/s1_0.png",
     "progress/shots/stage5-env/r2/tour/s2/s2_0.png"
   ],
   "clips": [
+    "progress/qa/board-c2/stage5-env-r2/clips/boss-2P.mp4",
     "progress/shots/stage5-env/critic-r1/clip/clip.mp4",
     "progress/shots/stage5-env/r2/statueclip/clip.mp4",
     "progress/shots/stage5-env/r2/crackclip/clip.mp4",
@@ -28,8 +31,16 @@
       "verdict": "FAIL",
       "gap": "The floor reads as a glowing green toy grid: every sett-border seam is an emissive neon line of equal brightness, so the floor is the brightest, busiest plane in the frame and flattens the three value planes (upper walls/back hall fall to near-black). Replace the emissive seams with recessed, dark, grimy grout (only occasional cracks catching witchfire near braziers) and move the light budget up onto the throne, serpent pillars and captives so the hall's architecture reads in the default belt framing.",
       "shot": "progress/shots/stage5-env/critic-r1/s2/shot.png"
+    },
+    {
+      "t": "2026-10-29T00:54:55.317Z",
+      "iter": 2,
+      "score": 6,
+      "verdict": "FAIL",
+      "gap": "r32 five-seat board r2 (0/5 PASS): serpent pillars/hoods and throne read as smooth inflated toy forms with weak carved-stone relief and wear (primary consensus Sonnet/Sol/Terra). Add camera-legible hood plates, articulated jaws/coil relief, localized chipped edges and roughness variation without brighter albedos. Recurring secondary gaps: near-black crate/urn props (Opus/Sonnet/Terra), flat uniform floor/wall surfaces. Dark grout and restrained reflections are visibly improved; do not restore neon seams. Luna's bright-seam claim conflicts with current evidence.",
+      "shot": "progress/qa/board-c2/stage5-env-r2/stills/s0-2P.png"
     }
   ],
   "created": "2026-09-26T15:13:12.537Z",
-  "updated": "2026-09-26T17:08:36.376Z"
+  "updated": "2026-10-29T00:54:55.317Z"
 }

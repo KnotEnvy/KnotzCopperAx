@@ -5,8 +5,8 @@ Started 2026-10-28. GitHub publish of master 44926e0f run separately by Luna 6 (
 
 | # | item | old board | stage (a-f) | board 1 | final | notes |
 |---|---|---|---|---|---|---|
-| 1 | stage5-env | 5.00 | c: PROMOTED, verified; checkpoint commit queued | | | Next fresh pack + boardr2,onefix,boardr3 |
-| 2 | stage3-env | 5.75 | c: Sol candidate reviewed; Opus scene active | | | Combined integration/perf pending; boards r3/r4 |
+| 1 | stage5-env | 5.00 | d: all5votes,boardrecorded;checkpoint queued | 6.00 FAIL | | 0/5PASS;onefix then finalr3 |
+| 2 | stage3-env | 5.75 | c: both candidates reviewed; integration queued | | | Mandatory spire albedo correction; boards r3/r4 |
 | 3 | stage4-env | 5.83 | — | | | |
 | 4 | stage2-env | 6.08 | — | | | |
 | 5 | bonus-camp | 6.67 | — | | | |
@@ -39,7 +39,7 @@ Reference thread: [r32 Stage 5 and Stage 3 generated references — Sol](t3-thre
 - Reference brief written: docs/notes/c2-briefs/env_r32_stage5-env_refs.txt. Sol xhigh owns ONLY docs/refs/c2/envs/{stage5-env,stage3-env}/r32/**. Reference production can proceed from completed current captures while baseline perf finishes; no build starts until baseline and reference review complete.
 
 ## Releases, boards, commits
-None yet. Existing HEAD 44926e0ffa41f49c6cc2ff491ae78b796928a97d (runner verified). No asset promotion or board score changes.
+Stage5 first build promoted and committed d58a78012c1de663bb7a584fe3411883639dcd47 on environments-r32; parent verified gitlog exactsingleOpustrailer and file scope,28files/1760insertions/34deletions. StartHEAD44926e0ffa41f49c6cc2ff491ae78b796928a97d. No board scores changed yet. Stage3WIP excluded; never pushed.
 
 ## Reference review / build launch checkpoint
 - Haiku runner completed final report (thread ordinal3 read). Ownership released. Baseline Low all20 stage×phase rows <=8.62ms approx1650Ti,20 clean samples; Stage5 max8.33,Stage3 max7.85. High Stage5 max1.17ms,Stage3 max1.12 rawRTX5070. Stage5 reveal fetch error clean rerun1.05 replaces bad row. No public/_bench outputs or owned processes remain per handoff.
@@ -64,7 +64,7 @@ Launches recorded. Await asynchronous handoffs; no polling. Next on first result
 | Role | Exact target | taskId | Status / ownership |
 |---|---|---|---|
 | feather forms/material | codex gpt-6.1-sol reasoningEffort=xhigh | node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A2f1d2047-fde0-400a-984f-4c8fcba90fad | complete,reviewed; candidate retained scratch,ownership released |
-| sky/light and later release | claudeAgent claude-opus-5-5 effort=xhigh fastMode=false | node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A637e4559-fd56-4639-88e4-66f084e3c894 | running; stage3.js/sky.js/fxcolour/notes/ownscratch; baselineboss first |
+| sky/light and later release | claudeAgent claude-opus-5-5 effort=xhigh fastMode=false | node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A637e4559-fd56-4639-88e4-66f084e3c894 | COMPLETE, final handoff read; ownership released |
 
 [r32 Stage3 feather forms — Sol](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A2f1d2047-fde0-400a-984f-4c8fcba90fad)
 
@@ -89,7 +89,43 @@ TaskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%
 
 TaskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A9e5ffa9a-55fa-429c-91e4-f291ce897a29; claudeAgent claude-haiku-5-5 effort=medium; RUNNING. Git mutation only scoped checkpoint on environments-r32 with exact authored trailer. No Stage3files. Prior Stage5 integration task COMPLETE (promoted); prior running-language in historical launch record is superseded. Parent verifies gitlog on completion; next freshboardpack.
 
+## Stage5 board r2 pack child
+[r32 Stage5 board r2 evidence pack — Haiku](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Aaaac2e5f-b4af-4d3f-8683-c5582ef345b3)
+
+TaskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Aaaac2e5f-b4af-4d3f-8683-c5582ef345b3; claudeAgent claude-haiku-5-5 effort=medium; RUNNING. Owns progress/qa/board-c2/stage5-env-r2/** and progress/tmp/env-r32-stage5-pack-r2/** only. Fresh evidence postcommitd58a7801. No code/score/git edits. Nextcompletion packaudit then5criticseats.
+
+## Stage3 integration child
+[r32 Stage3 combined integration and release — Opus](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A81b3b1b5-0709-4c79-9c59-8d61aab01eaf)
+
+TaskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A81b3b1b5-0709-4c79-9c59-8d61aab01eaf; claudeAgent claude-opus-5-5 effort=xhigh fastMode=false; RUNNING. Exclusive Stage3 fourJS/notes/integration scratch/captures. Required no-albedo-lift correction; frozen allstageperf includes committedStage5. No shared/publicGLB/Stage5 writes. Await finalhandoff,no polling.
+
+## Stage5 board r2 critic seats (launched)
+- sonnet: claudeAgent/claude-sonnet-5-5, options {"effort":"medium"}; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A6d01a3ee-7f8d-407d-8f90-62d5bdab32bb; RUNNING. [r32 Stage5 board r2 — sonnet](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A6d01a3ee-7f8d-407d-8f90-62d5bdab32bb)
+- opus: claudeAgent/claude-opus-5-5, options {"effort":"medium","fastMode":false}; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A52b08e65-1e96-4421-acbe-49d6f1416e0a; RUNNING. [r32 Stage5 board r2 — opus](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A52b08e65-1e96-4421-acbe-49d6f1416e0a)
+- sol: codex/gpt-6.1-sol, options {"reasoningEffort":"medium"}; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Ad24d45d8-35b7-474b-b1b4-cbfdb1079536; RUNNING. [r32 Stage5 board r2 — sol](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Ad24d45d8-35b7-474b-b1b4-cbfdb1079536)
+- terra: codex/gpt-6.1-terra, options {"reasoningEffort":"medium"}; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A8c5c28fa-43d7-42e7-ae29-32a06b63eac0; RUNNING. [r32 Stage5 board r2 — terra](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A8c5c28fa-43d7-42e7-ae29-32a06b63eac0)
+- luna: codex/gpt-6-luna, options {"reasoningEffort":"medium"}; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A2b54f550-b26b-44bc-8727-e45c2fe21ba5; RUNNING. [r32 Stage5 board r2 — luna](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A2b54f550-b26b-44bc-8727-e45c2fe21ba5)
+
+All five seats started independently. Each owns ONLY its seat folder/JSON. Stage5 pack remains fixed. Await completion wakes, never poll. After ALL5validvotes: run board_median, count PASS>=3 explicitly, update item/history, commit boardcheckpoint, split onefix between Fable5.1xhigh and Astraxhigh with disjointownership.
+
+## Stage5 board checkpoint child
+[r32 Stage5 board r2 checkpoint — Haiku](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A350da392-8ac9-4e3d-9e92-619d750ed0ba)
+
+TaskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A350da392-8ac9-4e3d-9e92-619d750ed0ba; claudeAgent claude-haiku-5-5 effort=medium; RUNNING. Only scoped board checkpoint Gitwrites on environments-r32. All5critics COMPLETE; historical launch RUNNING entries superseded. Oncompletion verifylog then launch Fable/Astra onefix with disjointbriefs.
+
 ## Decisions and open problems
+- ALL5Stage5boardr2 seats COMPLETE. SolFAIL6.17 primaryinflatedtube/bluntmaskmonuments confirms3seatprimarysurface/formconsensus withSonnet/Terra. Ranboard_median:axes5/6/7/6/7/5,avg6.00,passes0,FAIL; enforced>=3PASS rule. Seat-average median6.17 documented separately; scoreofrecorduses tool's per-axis-medianavg6.00. Updated progress/items/stage5-env.json/history/shotlinks. No rawvote changed; Luna stale-brightgrout premise flagged.
+- Board synthesis stage5-board1.md prepared. Onefix planned Fable5.1xhigh scratch3modulecarving + Astraxhigh stage-localmaterials/props/light, Astra solelaterreleaseowner. Boardcheckpoint must land before fix tasks; prepared exacttrailer message and scopedHaikucommitterbrief. Stage3integration stillactive, max2scenes. No further build/fix work starts in this turn until checkpoint completes.
+- Boardr2 Terra COMPLETE, savedJSON validated and blind verdict exists. FAIL5.33 axes4/6/7/5/6/4. Primary smooth tubular blunt serpent statues/toyread; needs carvedstone/anatomicalrelief/edgewear atbeltcamera, no albedo lift. Secondary smoothwalls/throne and blackcrate; currentdarkgrout confirmed. 4of5received; Sol remaining. No boardmedian/itemscore yet; all votes retained unchanged.
+- Boardr2 Opus+Luna seats COMPLETE, JSON/seatidentity/axes validated,blind-verdict files checked. OpusFAIL5.0 primaryblackmidlanecrate,secondaryflatfloor/plasticforms/focalsetpieces. LunaFAILreported6.3 primaryupperwalllight/brightfloorseams; the latter premise contradicts current darkgrout images and otherseat observations, so keep vote unchanged but flag unsupported visual claim for consensus synthesis. Opus tempJSON in/tmp outside assignedseat scope was disclosed+deleted; no other modification reported. 3of5votes received; waitSol/Terra before median/score/fixscope; don't reveal findings to runningseats.
+- Boardr2 Sonnet seat COMPLETE, JSONvalidated and blind-verdict exists. FAIL; axes6/6/7/6/7/6,reportedavg6.3(arithmetic6.333...). Largestgap flat smooth wall/floor/serpent/throne surfaces, weakmaterialvariation; secondarynearblackprops/abyss. Blindbelowmodern. Motion judged fromsheets explicitly. 1of5votes received; no boardmedian/progressscore/fixscope yet. Otherseats remainindependent; no messages revealing this result.
+- Stage5 packrunner COMPLETE; pack/evidenceindex inspected,runner-report actually in scratch (not pack). Parent viewed blind(no key),screens/material/motionsheets; fixed blind metadata that disclosed source screen/time, corrected reused perf ratio typo, added three flagged-action-window sheets extracted from original clips. Kept all clipcheck flags and failedattempt disclosures. 6mainimages each<9MB,9clips,5probes,fullresolution extras. Dedicated blind source unique per62frameRGBA audit,not reused. Pack approved for independent critique.
+- :5190 reported down at pack end but restored before parent intervention (listenerPID936499); HTTP200 verified. Parent did not restart/stop it. Stage3 integration continuation currently rerunning capturebatch,retainsownership; no gateacceptance yet.
+- Five generated critic prompts prepared via critic_prompt.mjs with ownerfive-seat overrides and ALSO IN PACK line. Strict blind-first saved verdict before key/otherimages; independent scores, no provenance/otherseat reads; save_seat.py exactseat. No critic has begun yet. Next launch exactmodelsmedium.
+- Stage3 FINAL scene handoff received/read; thread complete, live2source hashes match, feather/eagle/GLB donor hashes unchanged. Viewed WyrmRider/all-screen2P panels: cool sky/stone and actor read improved, pale lane remains for Sol. Actual boss baseline closed before edits; arch/keep checked. Lowpreviewmax7.85/Highmax1.12; allstage gate pending. Network/GPU failures retained. Handoff oldHEAD44926 is historical; current checkpointd58a7801.
+- REQUIRED correction found by parent: sky.js spire albedo bands expressly '+20% so nearspires staylighter', contrary owner rule. Reject boost for release. Integration must keep changed stone band/arch/moss linear luminance <= donor and use light/hue/haze; numeric audit and corrected notes mandatory. Other integration checks: double rim attenuation, head/body transition, wingrows. No board fix consumed.
+- Stage3 integration brief env_r32_stage3-env_integrate.txt prepared: combine4JS, requiredalbedofix, frozen gates, allstageLow with promotedStage5 in BOTH arms baseline=d58a7801, HighStage3, promoteonlyPASS. NoGLB/shared/Stage5 edits. Stage5 boardpack continues; max2scenes.
+- Stage5 checkpointcommitter COMPLETE. Parent verified commitd58a78012c1de663bb7a584fe3411883639dcd47,exactrequiredtraileronce,currentbranch and28allowedpaths. Stage3allfiles intentionally unstaged. Preparedboardpack brief now authorized for fresh capture. Next pack audit then generate5independentmediumseat prompts and launch exactassignedmodels; all5votes needed,majorityPASS>=3,boardtool old>=2line overridden.
 - Stage5 FINALintegration handoff received and read; integration task complete,ownership released. PROMOTED normal-path supplemental e4d8b5645cf33d94d202c27b29f560ee5a3f415c3aeeac334edced67d6cda286; donor9744a71bf38fc9ff85b34442ee71a33c9f1dc91dd200b7a07c599623ef9d944b unchanged. Orchestrator verified both live hashes,all10Stage5sources match frozenfinal manifest,reviewed loaderdiff/thronecrop/Morvanephase2panel/live-smoke reports. Note release-source-manifest live columns are PREinstall; final columns match now-live code.
 - Release evidence27validcaptures,2livesmokes,0errors/HDRNaNInf; failedserverdown runs retained. Perf48rows,20clean samples/row,0errors; allstageLowmax8.81ms,Stage5Low7.47/8.14/8.04/8.62,High1.09/1.19/1.20/1.23. Stages1–4 HEAD frozen,unfinishedStage3 excluded; Stage3integration must repeat combinedgate. Memory+1.254MBtransfer,+.329MBdrawngeometry,+2.84MBcachedArrayBuffer measured. Known smoothforms/broadwarmthroneedge/darkniches/nearblackprops go to board,not hidden.
 - Scoped checkpoint message and Haikucommitter brief prepared,including3reproducibilityscripts,Stage5docs/refs and roundstate/baseline. Exclude allStage3 WIP and ignoredprogress. Exact required trailer authored. Aftercommit verify gitlog then launch prepared freshboardr2pack. No newscene yet:Stage3stillinflight plusStage5board counts2.
