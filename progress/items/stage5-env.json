@@ -3,12 +3,13 @@
   "title": "Stage 5: Throne of Coils",
   "wave": "B",
   "status": "critic",
-  "iter": 2,
-  "score": 6,
+  "iter": 3,
+  "score": 6.83,
   "verdict": "FAIL",
-  "gap": "r32 five-seat board r2 (0/5 PASS): serpent pillars/hoods and throne read as smooth inflated toy forms with weak carved-stone relief and wear (primary consensus Sonnet/Sol/Terra). Add camera-legible hood plates, articulated jaws/coil relief, localized chipped edges and roughness variation without brighter albedos. Recurring secondary gaps: near-black crate/urn props (Opus/Sonnet/Terra), flat uniform floor/wall surfaces. Dark grout and restrained reflections are visibly improved; do not restore neon seams. Luna's bright-seam claim conflicts with current evidence.",
-  "note": "Environments r32 first build promoted/committed d58a7801. Five-seat board per-axis-median avg 6.00; individual-average median 6.17. One allowed fix and final board r3 remain. Low all-stage max8.81ms estimate; Stage5 High max1.23ms raw.",
+  "gap": "Final r32 board r3: carved serpent pillars and throne still read as coarse block faces, angular strips and broad coils rather than resolved monumental stone relief. All five primary gaps name focal sculptural craft. Repeated floor/wall bays and dark niches remain secondary. Actors and phase2 pits read well; crate/urn materials are improved. Single allowed fix exhausted; no further Stage5 iteration this round.",
+  "note": "Environment r32 Stage5 round COMPLETE: old5.00, firstboard6.00, final6.83FAIL (0/5 PASS, threshold3). One fix promoted at5a066d72; no second fix. FinalLowallstage max9.29ms approximate1650Ti,Stage5Highviewport1440max1.37ms raw5070; actual nativebuffer verification remains with round final combined check. Supplementb5e9f4c6; donor9744a71b unchanged. All5namedmediumcritics includingLuna completed.",
   "shots": [
+    "progress/qa/board-c2/stage5-env-r3/images/screens_1P-2P.jpg",
     "progress/qa/board-c2/stage5-env-r2/stills/s0-2P.png",
     "progress/qa/board-c2/stage5-env-r2/stills/s2-2P.png",
     "progress/shots/stage5-env/critic-r1/s2/shot.png",
@@ -17,6 +18,7 @@
     "progress/shots/stage5-env/r2/tour/s2/s2_0.png"
   ],
   "clips": [
+    "progress/qa/board-c2/stage5-env-r3/clips/boss-2P.mp4",
     "progress/qa/board-c2/stage5-env-r2/clips/boss-2P.mp4",
     "progress/shots/stage5-env/critic-r1/clip/clip.mp4",
     "progress/shots/stage5-env/r2/statueclip/clip.mp4",
@@ -39,8 +41,16 @@
       "verdict": "FAIL",
       "gap": "r32 five-seat board r2 (0/5 PASS): serpent pillars/hoods and throne read as smooth inflated toy forms with weak carved-stone relief and wear (primary consensus Sonnet/Sol/Terra). Add camera-legible hood plates, articulated jaws/coil relief, localized chipped edges and roughness variation without brighter albedos. Recurring secondary gaps: near-black crate/urn props (Opus/Sonnet/Terra), flat uniform floor/wall surfaces. Dark grout and restrained reflections are visibly improved; do not restore neon seams. Luna's bright-seam claim conflicts with current evidence.",
       "shot": "progress/qa/board-c2/stage5-env-r2/stills/s0-2P.png"
+    },
+    {
+      "t": "2026-10-29T04:22:27.913Z",
+      "iter": 3,
+      "score": 6.83,
+      "verdict": "FAIL",
+      "gap": "Final r32 board r3: carved serpent pillars and throne still read as coarse block faces, angular strips and broad coils rather than resolved monumental stone relief. All five primary gaps name focal sculptural craft. Repeated floor/wall bays and dark niches remain secondary. Actors and phase2 pits read well; crate/urn materials are improved. Single allowed fix exhausted; no further Stage5 iteration this round.",
+      "shot": "progress/qa/board-c2/stage5-env-r3/images/screens_1P-2P.jpg"
     }
   ],
   "created": "2026-09-26T15:13:12.537Z",
-  "updated": "2026-10-29T00:54:55.317Z"
+  "updated": "2026-10-29T04:22:27.913Z"
 }

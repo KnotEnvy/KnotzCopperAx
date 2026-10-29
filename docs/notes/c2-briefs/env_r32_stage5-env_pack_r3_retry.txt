@@ -1,0 +1,12 @@
+Haiku5.5medium, complete Stage5 finalboardr3 evidence pack. No children. Execute docs/notes/c2-briefs/env_r32_stage5-env_pack_r3.txt with this clarification:
+OWNERSHIP LIMITS APPLY TO WRITES, NOT READS. You ARE authorized and REQUIRED to read tools/capture.mjs, integration HANDOFF.md and existing scenarios/tools read-only, then copy/adapt them into your owned scratch. The first brief already instructed this. No owner permission needed. Do not stop because work exceeds a short pass; execute the complete sequential capture/pack task and return actualpack/report.
+Exact readable paths:
+/home/knotz2/code/KnotzCopperAx/tools/capture.mjs
+/home/knotz2/code/KnotzCopperAx/progress/tmp/env-r32-stage5-fix-integration/HANDOFF.md
+/home/knotz2/code/KnotzCopperAx/progress/tmp/env-r32-stage5-fix-integration/scenarios/live_matrix.mjs
+/home/knotz2/code/KnotzCopperAx/progress/tmp/env-r32-stage5-fix-integration/scenarios/matrix.mjs
+/home/knotz2/code/KnotzCopperAx/progress/tmp/env-r32-stage5-fix-integration/tools/capture-matrix.sh
+You may read any relevant repository implementation/scenario/documentation to learn interfaces; only blind/key.json and criticvotes are forbidden reads. Never write another task's files. Outputs only your pack/scratch paths.
+Do not run capture.mjs --help (unsupported; executes default capture). Read its usage source instead. The prior accidental progress/tmp/capture/shot.png is not boardevidence; leave shareddefaultcapture folder untouched and record the incident. A single owned capture using a slot did not violate max1own concurrency.
+Before starting, create owned scratch and pack dirs, copy scenario(s) to scratch, set explicit --out ownedpath for EVERYcapture, verify live mode/no assetoverride. Build fresh real evidence and pack/index/private runnerreport as briefed. Onecaptureatatime. OtherStage3tasks active; never kill theirprocesses orserver/display.
+No source/git/serverstop/children. Finish actual work, not another permission request or restatement of scope. If a genuine toolfailure occurs, retainlog, repair routine harness issues in scratch and retryinvalidcaptures; report concreteunresolvederror only if no progress possible.
