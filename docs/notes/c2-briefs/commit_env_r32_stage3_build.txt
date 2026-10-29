@@ -1,0 +1,5 @@
+Improve Eaglespine sky depth and feather value separation
+
+Combine the cool sky and stone lighting pass with darker layered feathers, preserving the warning lip, gameplay and eagle model. Remove the rejected spire albedo boost and record the combined visual, runtime and performance gates.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

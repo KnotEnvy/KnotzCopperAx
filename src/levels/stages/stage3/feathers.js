@@ -1,7 +1,7 @@
 // Stage 3 — feather kit: a painted feather atlas (canvas), a merged-feather geometry builder and the feather material
 // (vertex-shader wingbeat bend, wind flutter, footstep ruffle). Every layer of the eagle (back, sides, wings, tail) is ONE
 // merged BufferGeometry of real feather cards (curved, cupped, tip-lifted, overlapping shingle-wise), so the plumage
-// reads as layered feathers with real edges catching the golden-hour rim — never a fur texture on a flat plane.
+// reads as a coherent umber mantle with selected satin ridges, directional vanes and quiet overlapping edges.
 //
 //   featherAtlas() → CanvasTexture (4×2 slots: contour, covert, greater covert, secondary, primary, tail, gold hackle, edge)
 //   buildFeathers(list, { nv }) → BufferGeometry   list item: { p, d, n, len, wid, type, tint, flut, lift, cup, arch, twist }
@@ -12,22 +12,31 @@ import { patchStandard } from '../../../render/shaderlib.js';
 export const FT = { contour: 0, covert: 1, greater: 2, secondary: 3, primary: 4, tail: 5, gold: 6, edge: 7 };
 
 // ---------------------------------------------------------------- atlas
-const SLOT_W = 256, SLOT_H = 512;
-const SPECS = [
-  // base (hidden, overlapped), mid, tip, fringe, shaft, bars, shape, width
-  { base: '#1c120a', mid: '#4a2e18', tip: '#7a5230', fringe: '#c89a5a', shaft: '#2a1a0e', bars: 0, shape: 'round', w: 0.46 },     // contour
-  { base: '#1a1009', mid: '#50331c', tip: '#835a34', fringe: '#d8b078', shaft: '#2a1a0e', bars: 0, shape: 'round', w: 0.44 },     // covert
-  { base: '#160d07', mid: '#3e2614', tip: '#6a4626', fringe: '#b88a52', shaft: '#241408', bars: 0, shape: 'round', w: 0.4 },      // greater covert
-  { base: '#231a14', mid: '#3a2c22', tip: '#2a1e16', fringe: '#6a5646', shaft: '#1a120c', bars: 5, barC: '#5e5048', shape: 'long', w: 0.36 },   // secondary
-  { base: '#1a1410', mid: '#241a14', tip: '#120c08', fringe: '#3e3028', shaft: '#0e0a06', bars: 0, shape: 'primary', w: 0.3 },   // primary
-  { base: '#2a2018', mid: '#4a3c30', tip: '#1e140c', fringe: '#8a7866', shaft: '#1a120a', bars: 4, barC: '#8c8276', shape: 'tail', w: 0.4 },    // tail
-  { base: '#5a3814', mid: '#b07a30', tip: '#e8b860', fringe: '#ffe0a0', shaft: '#7a5020', bars: 0, shape: 'lance', w: 0.4 },    // gold hackle
-  { base: '#4a3420', mid: '#9a7248', tip: '#e0c08c', fringe: '#fff0d0', shaft: '#6a4a2a', bars: 0, shape: 'round', w: 0.46 },    // edge (ring-out lip)
-];
+// r32: palette values are pigments, not rendered L*. Stage lighting supplies the lit spine.
+// The only pale slot is the actual ring-out warning lip; no body-lane substitute.
+const CONFIG = {
+  seed: 12345, slotWidth: 256, slotHeight: 512,
+  fringeWidth: 2.0, fringeAlpha: 0.3, lipFringeWidth: 4.0, lipFringeAlpha: 0.62,
+  barbCount: 150, splitCount: 4, taper: 0.08, asymmetry: 0.07, sweep: 0.025,
+  roughRoot: 0.88, roughTip: 0.79, roughVariation: 0.02,
+  rim: '#c8ab82', rimI: 0.13, sheen: 0.08, envMapIntensity: 0.45,
+  specs: [
+    // base (buried), mid, tip, narrow fringe, shaft, bars, silhouette, width
+    { base: '#20170f', mid: '#49321f', tip: '#66482e', fringe: '#795c40', shaft: '#302419', bars: 0, shape: 'round', w: 0.46 },
+    { base: '#1e160f', mid: '#493420', tip: '#694b31', fringe: '#7c5f41', shaft: '#32271b', bars: 0, shape: 'round', w: 0.44 },
+    { base: '#1b130d', mid: '#3e2c1c', tip: '#59402b', fringe: '#6e533b', shaft: '#2c2016', bars: 0, shape: 'round', w: 0.4 },
+    { base: '#211a14', mid: '#392d23', tip: '#2a2018', fringe: '#514031', shaft: '#211a13', bars: 5, barC: '#51463a', shape: 'long', w: 0.36 },
+    { base: '#1c1611', mid: '#282019', tip: '#17120e', fringe: '#3b3026', shaft: '#19130f', bars: 0, shape: 'primary', w: 0.3 },
+    { base: '#281f17', mid: '#443629', tip: '#241a12', fringe: '#65523e', shaft: '#281e15', bars: 4, barC: '#695b49', shape: 'tail', w: 0.4 },
+    { base: '#372511', mid: '#72502c', tip: '#926b3c', fringe: '#a37d4a', shaft: '#49351f', bars: 0, shape: 'lance', w: 0.4 },
+    { base: '#4a3420', mid: '#9a7248', tip: '#e0c08c', fringe: '#fff0d0', shaft: '#6a4a2a', bars: 0, shape: 'round', w: 0.46 },
+  ],
+};
+const SLOT_W = CONFIG.slotWidth, SLOT_H = CONFIG.slotHeight, SPECS = CONFIG.specs;
 
 function halfW(shape, t, W) {
   switch (shape) {
-    case 'round': return t < 0.42 ? W * (0.6 + 0.4 * t / 0.42) : W * Math.sqrt(Math.max(0, 1 - ((t - 0.42) / 0.58) ** 2.2));
+    case 'round': return t < 0.36 ? W * (0.68 + 0.32 * t / 0.36) : W * Math.pow(Math.max(0, 1 - ((t - 0.36) / 0.64) ** 1.6), 0.65);
     case 'lance': return W * Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.92 + 0.04)), 0.85) * (1 - 0.25 * t);
     case 'long': return t < 0.85 ? W * (0.75 + 0.25 * Math.min(1, t / 0.3)) : W * Math.sqrt(Math.max(0, 1 - ((t - 0.85) / 0.15) ** 2));
     case 'tail': return t < 0.86 ? W * (0.8 + 0.2 * Math.min(1, t / 0.25)) : W * Math.sqrt(Math.max(0, 1 - ((t - 0.86) / 0.14) ** 2));
@@ -38,6 +47,9 @@ function halfW(shape, t, W) {
 function drawFeather(g, x0, y0, spec, rnd) {
   const W = SLOT_W * spec.w, cx = x0 + SLOT_W / 2, H = SLOT_H * 0.97, yb = y0 + SLOT_H - 4;
   const Y = (t) => yb - t * H;
+  // One gently curved rachis with unequal vanes, rather than a symmetric shovel tip.
+  const bend = (rnd() - 0.5) * W * 0.16;
+  const C = (t) => cx + bend * t * t;
   const N = 48;
   const left = [], right = [];
   for (let i = 0; i <= N; i++) {
@@ -48,8 +60,8 @@ function drawFeather(g, x0, y0, spec, rnd) {
       const tip = t > 0.9 ? Math.sqrt(Math.max(0, 1 - ((t - 0.9) / 0.1) ** 2)) : 1;
       hl = W * 0.34 * (0.7 + 0.3 * Math.min(1, t / 0.2)) * tip;
       hr = W * (t < 0.5 ? 0.9 + 0.1 * Math.min(1, t / 0.2) : 1 - 0.55 * Math.min(1, (t - 0.5) / 0.12)) * tip * (t > 0.62 ? 0.8 : 1);
-    } else { hl = hr = halfW(spec.shape, t, W); }
-    left.push([cx - hl, Y(t)]); right.push([cx + hr, Y(t)]);
+    } else { const hw = halfW(spec.shape, t, W); hl = hw * (1 - 0.045 * t); hr = hw * (1 + 0.025 * t); }
+    left.push([C(t) - hl, Y(t)]); right.push([C(t) + hr, Y(t)]);
   }
   g.save();
   g.beginPath();
@@ -63,7 +75,7 @@ function drawFeather(g, x0, y0, spec, rnd) {
   g.fillStyle = gr; g.fillRect(x0, y0, SLOT_W, SLOT_H);
   // bars (chevrons following the barb angle)
   if (spec.bars) {
-    g.strokeStyle = spec.barC; g.globalAlpha = 0.5;
+    g.strokeStyle = spec.barC; g.globalAlpha = 0.28;
     for (let b = 0; b < spec.bars; b++) {
       const t = 0.22 + b * (0.62 / spec.bars);
       g.lineWidth = SLOT_H * 0.03 * (0.8 + 0.4 * rnd());
@@ -72,17 +84,20 @@ function drawFeather(g, x0, y0, spec, rnd) {
     g.globalAlpha = 1;
   }
   // barbs: fine lines angled from the rachis toward the tip, alternating light/dark
-  for (let i = 0; i < 150; i++) {
+  for (let i = 0; i < CONFIG.barbCount; i++) {
     const t = rnd() * 0.97;
     const side = rnd() < 0.5 ? -1 : 1;
     const len = W * (0.9 + 0.3 * rnd());
     const light = rnd() < 0.5;
-    g.strokeStyle = light ? 'rgba(255,236,200,0.10)' : 'rgba(0,0,0,0.16)';
+    g.strokeStyle = light ? 'rgba(171,142,104,0.11)' : 'rgba(10,8,6,0.16)';
     g.lineWidth = 1 + rnd() * 1.5;
-    g.beginPath(); g.moveTo(cx, Y(t)); g.lineTo(cx + side * len, Y(t + 0.07 + 0.03 * rnd())); g.stroke();
+    g.beginPath(); g.moveTo(C(t), Y(t)); g.quadraticCurveTo(C(t) + side * len * 0.5, Y(t + 0.025), C(t) + side * len, Y(t + 0.07 + 0.03 * rnd())); g.stroke();
   }
-  // pale fringe along the exposed tip edge
-  g.strokeStyle = spec.fringe; g.lineWidth = 11; g.globalAlpha = 0.85;
+  // A thin broken-value edge, not a pale outline around every overlapping card.
+  const lip = spec === SPECS[FT.edge];
+  g.strokeStyle = spec.fringe;
+  g.lineWidth = lip ? CONFIG.lipFringeWidth : CONFIG.fringeWidth;
+  g.globalAlpha = lip ? CONFIG.lipFringeAlpha : CONFIG.fringeAlpha;
   g.beginPath();
   let started = false;
   for (let i = 0; i <= N; i++) { const t = i / N; if (t < 0.55) continue; const p = left[i]; if (!started) { g.moveTo(p[0], p[1]); started = true; } else g.lineTo(p[0], p[1]); }
@@ -91,21 +106,21 @@ function drawFeather(g, x0, y0, spec, rnd) {
   g.globalAlpha = 1;
   // vane splits (the edge breaks that make a feather read as a feather)
   g.globalCompositeOperation = 'destination-out';
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < CONFIG.splitCount; i++) {
     const t = 0.35 + rnd() * 0.55, side = rnd() < 0.5 ? -1 : 1;
-    const hw = side < 0 ? cx - left[Math.round(t * N)][0] : right[Math.round(t * N)][0] - cx;
-    g.lineWidth = 3 + rnd() * 3;
-    g.beginPath(); g.moveTo(cx + side * hw * 1.05, Y(t + 0.035)); g.lineTo(cx + side * hw * (0.55 + 0.2 * rnd()), Y(t)); g.stroke();
+    const hw = side < 0 ? C(t) - left[Math.round(t * N)][0] : right[Math.round(t * N)][0] - C(t);
+    g.lineWidth = 1.5 + rnd() * 1.5;
+    g.beginPath(); g.moveTo(C(t) + side * hw * 1.05, Y(t + 0.025)); g.lineTo(C(t) + side * hw * (0.78 + 0.1 * rnd()), Y(t)); g.stroke();
   }
   g.globalCompositeOperation = 'source-over';
   // darker overlap shadow near the base + rachis
   const sh = g.createLinearGradient(0, yb, 0, yb - H * 0.5);
-  sh.addColorStop(0, 'rgba(0,0,0,0.55)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+  sh.addColorStop(0, 'rgba(0,0,0,0.4)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = sh; g.fillRect(x0, yb - H * 0.5, SLOT_W, H * 0.5);
   g.strokeStyle = spec.shaft; g.lineCap = 'round';
   for (let i = 0; i < 3; i++) {
-    g.lineWidth = 6 - i * 2;
-    g.beginPath(); g.moveTo(cx, yb); g.quadraticCurveTo(cx + W * 0.04, Y(0.5), cx, Y(0.95 - i * 0.1)); g.stroke();
+    g.lineWidth = 3.0 - i * 0.8;
+    g.beginPath(); g.moveTo(C(0), yb); g.quadraticCurveTo(cx, Y(0.5), C(0.95 - i * 0.1), Y(0.95 - i * 0.1)); g.stroke();
   }
   g.restore();
 }
@@ -116,7 +131,7 @@ export function featherAtlas() {
   const cv = document.createElement('canvas');
   cv.width = SLOT_W * 4; cv.height = SLOT_H * 2;
   const g = cv.getContext('2d');
-  let s = 12345;
+  let s = CONFIG.seed;
   const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   SPECS.forEach((spec, i) => drawFeather(g, (i % 4) * SLOT_W, Math.floor(i / 4) * SLOT_H, spec, rnd));
   atlas = new THREE.CanvasTexture(cv);
@@ -150,15 +165,25 @@ export function buildFeathers(list, { nv = 5, nu = 3 } = {}) {
     if (f.twist) { _N.applyAxisAngle(_T, f.twist); _B.applyAxisAngle(_T, f.twist); }
     const slot = f.type || 0, sc = slot % 4, sr = Math.floor(slot / 4);
     const u0 = sc / 4, v0 = (1 - sr) / 2;
-    const lift = f.lift ?? 0.1, cup = f.cup ?? 0.25, arch = f.arch ?? 0.03, rand = f.rand ?? Math.random();
+    const lift = f.lift ?? 0.1, cup = f.cup ?? 0.25, arch = f.arch ?? 0.03;
+    const rand = f.rand ?? (((Math.imul(k + 1, 2654435761) ^ CONFIG.seed) >>> 0) / 4294967296);
+    const asym = (rand - 0.5) * CONFIG.asymmetry, sweep = f.sweep ?? (rand - 0.5) * CONFIG.sweep;
     const tint = f.tint || [1, 1, 1];
     for (let j = 0; j < nv; j++) {
       const v = j / (nv - 1);
       for (let i = 0; i < nu; i++) {
         const u = i / (nu - 1), a = u * 2 - 1;
         const h = -cup * a * a * f.wid * 0.35 + lift * v * v * f.len + arch * Math.sin(Math.PI * v) * f.len;
-        _P.fromArray(f.p).addScaledVector(_T, v * f.len).addScaledVector(_B, a * f.wid * 0.5).addScaledVector(_N, h);
-        _Q.copy(_N).addScaledVector(_B, cup * a * 0.7).addScaledVector(_T, -lift * 2 * v).normalize();
+        // Mild tapered, swept cards retain a broad buried root. Alpha supplies the fine vane outline.
+        const vane = 1 - CONFIG.taper * v * v;
+        const across = a * f.wid * 0.5 * vane * (1 + a * asym) + sweep * f.len * v * v;
+        _P.fromArray(f.p).addScaledVector(_T, v * f.len).addScaledVector(_B, across).addScaledVector(_N, h);
+        // Analytic normal includes cup, arch, taper and sweep (same nu/nv as donor).
+        const wa = f.wid * 0.5 * vane * (1 + 2 * a * asym);
+        const wv = -a * f.wid * CONFIG.taper * v * (1 + a * asym) + 2 * sweep * f.len * v;
+        const ha = -cup * a * f.wid * 0.7;
+        const hv = (2 * lift * v + Math.PI * arch * Math.cos(Math.PI * v)) * f.len;
+        _Q.copy(_N).addScaledVector(_B, -ha / wa).addScaledVector(_T, (ha * wv / wa - hv) / f.len).normalize();
         pos.set([_P.x, _P.y, _P.z], o * 3); nor.set([_Q.x, _Q.y, _Q.z], o * 3);
         uv.set([u0 + u * 0.25, v0 + (0.004 + v * 0.992) * 0.5], o * 2);
         col.set(tint, o * 3);
@@ -207,8 +232,8 @@ float s3WingAng(float s) {
 }
 `;
 
-export function featherMaterial({ wing = false, feet = false, key = 'kcaS3Feather', map = featherAtlas(), rim = '#ffd89a', rimI = 0.55, sheen = 0.25 } = {}) {
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, map, vertexColors: true, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.78, metalness: 0, envMapIntensity: 0.6 });
+export function featherMaterial({ wing = false, feet = false, key = 'kcaS3Feather', map = featherAtlas(), rim = CONFIG.rim, rimI = CONFIG.rimI, sheen = CONFIG.sheen } = {}) {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, map, vertexColors: true, alphaTest: 0.42, side: THREE.DoubleSide, roughness: CONFIG.roughRoot, metalness: 0, envMapIntensity: CONFIG.envMapIntensity });
   const U = {
     uWing: { value: new THREE.Vector4(0, 0, 0, 20) },
     uWing2: { value: new THREE.Vector4(0, 0.9, 0, 0) },
@@ -251,14 +276,16 @@ export function featherMaterial({ wing = false, feet = false, key = 'kcaS3Feathe
     }`,
     fragHead: 'varying float vS3v; varying float vS3r; uniform vec4 uS3Rim;',
     albedo: 'diffuseColor.rgb *= 0.9 + 0.2 * vS3r;',
-    rough: `roughnessFactor = mix(0.86, 0.55, smoothstep(0.4, 1.0, vS3v));`,
+    rough: `roughnessFactor = mix(${CONFIG.roughRoot.toFixed(3)}, ${CONFIG.roughTip.toFixed(3)}, smoothstep(0.3, 1.0, vS3v)) + (vS3r - 0.5) * ${CONFIG.roughVariation.toFixed(3)};`,
     fragEnd: /* glsl */`
     {
       vec3 nn = normalize(normal); vec3 vv = normalize(vViewPosition);
       float ndv = abs(dot(nn, vv));
-      // keratin sheen + warm rim on exposed tips: the layered edges catch the low sun
-      outgoingLight += uS3Rim.rgb * uS3Rim.a * pow(1.0 - ndv, 3.0) * (0.3 + 0.7 * vS3v) * (0.4 + diffuseColor.r * 2.0);
-      outgoingLight += uS3Rim.rgb * ${sheen.toFixed(3)} * pow(1.0 - ndv, 1.5) * smoothstep(0.55, 1.0, vS3v) * diffuseColor.rgb;
+      // Quiet satin on sun-facing vanes only; pigment bounds the response, with no additive albedo floor.
+      float sun = smoothstep(-0.05, 0.6, dot(normalize(vKN), normalize(vec3(-0.42, 0.3, -0.9))));
+      float tip = smoothstep(0.35, 1.0, vS3v);
+      outgoingLight += uS3Rim.rgb * uS3Rim.a * pow(1.0 - ndv, 3.0) * tip * sun * diffuseColor.rgb;
+      outgoingLight += uS3Rim.rgb * ${sheen.toFixed(3)} * pow(1.0 - ndv, 1.5) * tip * sun * diffuseColor.rgb;
     }`,
   });
   m.userData.U = U;

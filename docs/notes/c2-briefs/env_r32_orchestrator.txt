@@ -1,3 +1,7 @@
+OWNER UPDATE (2026-10-28, later): the round ENDS after Stage 3. Finish Stage 5 (fix → promote → final board r3) and
+Stage 3 (release → board r3 → one fix → final board r4), then commit, clean up and report. Do NOT start Stage 4,
+Stage 2 or the bonus camp (they wait for a later session).
+
 KCA ENVIRONMENTS ROUND r32 — ORCHESTRATOR BRIEF (GPT-6 Astra, high)
 =====================================================================
 

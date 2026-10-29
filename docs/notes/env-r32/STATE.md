@@ -1,153 +1,135 @@
-# Environments round r32 — state (orchestrator: GPT-6 Astra high)
+# Environments round r32 — current state
 
-Branch: environments-r32 (from master 44926e0f). Brief: docs/notes/c2-briefs/env_r32_orchestrator.txt.
-Started 2026-10-28. GitHub publish of master 44926e0f run separately by Luna 6 (Opus handles it).
+Orchestrator: GPT-6 Astra high. Repo /home/knotz2/code/KnotzCopperAx, CURRENT branch environments-r32.
+Governing owner brief: docs/notes/c2-briefs/env_r32_orchestrator.txt.
+OWNER SCOPE UPDATE (2026-10-28, relayed by Opus): this round ENDS after Stage3. Finish Stage5 current onefix/integration/finalboardr3 and Stage3 integration/boardr3/onefix/finalboardr4. Do not start Stage4,Stage2 or bonus: no baseline,refs,briefs or children. This update supersedes the original queue scope.
+Full earlier step/child ledger preserved in STATE-history-before-stage5-fix.md (same folder).
+Capabilities were already queried for this thread; all exact requested seats available. Do not re-query absent error/provider change.
 
-| # | item | old board | stage (a-f) | board 1 | final | notes |
-|---|---|---|---|---|---|---|
-| 1 | stage5-env | 5.00 | d: all5votes,boardrecorded;checkpoint queued | 6.00 FAIL | | 0/5PASS;onefix then finalr3 |
-| 2 | stage3-env | 5.75 | c: both candidates reviewed; integration queued | | | Mandatory spire albedo correction; boards r3/r4 |
-| 3 | stage4-env | 5.83 | — | | | |
-| 4 | stage2-env | 6.08 | — | | | |
-| 5 | bonus-camp | 6.67 | — | | | |
+## Queue and round limits
 
-## Orchestration log
-- 2026-10-28: Read full owner brief, model-builder skill and blueprint/build/engine references, art pipeline and architecture. Verified branch environments-r32; initial changes only supplied brief and STATE.md. Confirmed all specified models/options available via orchestrator_capabilities (already called for this thread).
-- Applying environment team workflow; no builds until fresh baseline and approved generated references. At most two scenes active. No additional servers started. Owner :5190 must stay up.
-- Baseline task prepared: docs/notes/c2-briefs/env_r32_stage5-env_baseline.txt. Luna 6 medium owns baseline evidence for Stage5 then Stage3 and baseline-report.md; orchestrator exclusively owns STATE.md. Includes all-stage Low gate baseline and High for active scenes, immutable baseline build/assets for A/B without git worktrees.
+| Order | Item | Old board | Current step | Board 1 | Final |
+|---|---|---:|---|---:|---:|
+| 1 | stage5-env | 5.00 | e: single fix in progress | 6.00 FAIL, item r2 | pending r3 |
+| 2 | stage3-env | 5.75 | c: promoted, reviewed; scoped checkpoint being assigned | pending r3 | pending r4 |
+| 3 | stage4-env | 5.83 | not started (owner stopped the round after Stage 3) | — | — |
+| 4 | stage2-env | 6.08 | not started (owner stopped the round after Stage 3) | — | — |
+| 5 | bonus-camp | 6.67 | not started (owner stopped the round after Stage 3) | — | — |
 
-## Children
-| Role | Model/options | taskId | State | Ownership |
-|---|---|---|---|---|
-| initial baseline runner | codex gpt-6-luna reasoningEffort=medium | node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A7a52495b-5a3a-4a24-af19-0964c1867803 | completed, task incomplete; no artifacts | ownership released |
-| replacement baseline runner | claudeAgent claude-haiku-5-5 effort=medium | node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A1ab23768-1ca3-4ab5-9630-0b1f902945fa | complete | ownership released; report inspected |
+At most two scenes in flight: Stage5 + Stage3. Exactly one build/board/fix/final-board per scene; no second fix even below target. Stage5 is NOW using its one permitted fix.
 
-Child thread: [r32 Stage 5 then Stage 3 baseline — Luna](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A7a52495b-5a3a-4a24-af19-0964c1867803)
+## Active children and exclusive ownership
 
-Initial runner completion inspected via t3_thread_read: stopped after setup, no external blocker reported, no captures/perf/report files found. Reassigned to the other expressly authorized runner (Haiku 5.5 medium); revised brief adds execution and immutable build guidance. No implementation work started. No polling.
+### Stage5 geometry fixer
+[r32 Stage5 single fix — Fable carved forms](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A8d6697a5-5b66-4c3d-ba9c-0532292d4295)
 
-Replacement thread: [r32 baseline evidence retry — Haiku](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A1ab23768-1ca3-4ab5-9630-0b1f902945fa)
+- taskId: node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A8d6697a5-5b66-4c3d-ba9c-0532292d4295
+- target: claudeAgent / claude-fable-5-1 / effort=xhigh.
+- Status RUNNING. Brief docs/notes/c2-briefs/env_r32_stage5-env_fable_fix.txt.
+- Owns NEW blender/fix_env_stage5_r32.py, optional blender/env_stage5_r32_fix_forms.py, progress/tmp/env-r32-stage5-fix-forms/** and progress/qa/model/stage5-env-r32/fix/**.
+- Scratch-only carved pillar/pillar_lo/throne supplemental; no public/scene changes. One final fix release export, caps18k/7k/20k, total45k. Preserve masks/pivots/dais/column support; no albedo lift. Returns independent HANDOFF.
 
-Reference artist task: node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Ac5510fbd-bf6a-43a1-a4ba-9751d94c7f62; model codex gpt-6.1-sol reasoningEffort=xhigh; complete,6references approved; ownership released.
-Reference thread: [r32 Stage 5 and Stage 3 generated references — Sol](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Ac5510fbd-bf6a-43a1-a4ba-9751d94c7f62)
+### Stage5 material/prop fixer and designated later release owner
+[r32 Stage5 single fix — Astra materials and props](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A3cdd470c-dcc7-4bce-967c-fd62f93902d2)
 
-## Current evidence / next work
-- Haiku's first completion notice was an intermediate background-command handoff. Read child thread: it resumed on capture completion, verified all 14 captures, then launched perf. Retain this runner and its ownership; do not duplicate it. Its completion notifier will resume report work.
-- Orchestrator verified all 14 report.json files: ok=true, pageErrors=[], consoleErrors=[], game errors=[]. Baseline source/asset snapshots and dist-base exist in progress/tmp/env-r32-baseline. Perf script is running Low stages1-5 then High stages5,3. No perf verdict yet.
-- Visually inspected gallery, throne fight and Stage3 2P PNGs. Stage5 floor now has dark seams in many areas but broad repeated green-white reflection pools dominate; upper hall remains nearly black. Stage3 retains beige/peach sky-deck-fighter grouping and repeated shingle-like feathers. These fresh findings supersede an unqualified repetition of historical gaps.
-- Boss-area shots exist but bosses are not clearly shown in sampled frames; runner must document coverage limits; final gates need actual boss-fight evidence. Tour and full-span motion strips/material crops still require report audit.
-- Reference brief written: docs/notes/c2-briefs/env_r32_stage5-env_refs.txt. Sol xhigh owns ONLY docs/refs/c2/envs/{stage5-env,stage3-env}/r32/**. Reference production can proceed from completed current captures while baseline perf finishes; no build starts until baseline and reference review complete.
+- taskId: node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A3cdd470c-dcc7-4bce-967c-fd62f93902d2
+- target: codex / gpt-6-astra / reasoningEffort=xhigh.
+- Status COMPLETE; independent HANDOFF reviewed, ownership released for later integration. Brief docs/notes/c2-briefs/env_r32_stage5-env_astra_fix.txt.
+- Owns Stage5 JS folder + stage5.js, stage5 notes, progress/tmp/env-r32-stage5-fix-scene/** and progress/shots/stage5-env/env-r32-fix-preview/**.
+- Fix prep only on existing supplement: diagnose black props, stage-local materials/light/wear. No shared props/render changes or public GLB writes. Preserve loot/smash/actors. Returns independent HANDOFF.
+- After BOTH fix candidates complete, NEW exclusive Astra integration task combines/gates/promotes. Do not overlap owners or let initial task wait/poll Fable.
 
-## Releases, boards, commits
-Stage5 first build promoted and committed d58a78012c1de663bb7a584fe3411883639dcd47 on environments-r32; parent verified gitlog exactsingleOpustrailer and file scope,28files/1760insertions/34deletions. StartHEAD44926e0ffa41f49c6cc2ff491ae78b796928a97d. No board scores changed yet. Stage3WIP excluded; never pushed.
-
-## Reference review / build launch checkpoint
-- Haiku runner completed final report (thread ordinal3 read). Ownership released. Baseline Low all20 stage×phase rows <=8.62ms approx1650Ti,20 clean samples; Stage5 max8.33,Stage3 max7.85. High Stage5 max1.17ms,Stage3 max1.12 rawRTX5070. Stage5 reveal fetch error clean rerun1.05 replaces bad row. No public/_bench outputs or owned processes remain per handoff.
-- Sol reference task completed. All6 PNGs inspected and APPROVED with qualifications recorded in both reference READMEs: dark intrinsic stone, less golden coverage on feathers, no generated actor/camera changes. Source refs ownership released.
-- Stage5 blueprint and separate Opus/Sol briefs written. Opus is sole integration/release owner; initial two tasks return independently, no publicGLB promotion or commit. Sol owns new isolated builder + scratch kit/QA only. Opus owns Stage5 JS/notes + scene scratch/captures. Opus must capture actual Morvane baseline before edits. Separate combined integration task after both handoffs.
-- Stage3 has approved refs, current perf and per-screen baseline; blueprint and actual-boss supplement still pending. No Stage3 implementation started; maintain max2 scenes in flight.
-- Baseline report repeats stale emissive-seam diagnosis; orchestrator fresh finding (reflection pools) governs. A/B baseline dist alone fetches live assets: final integration must prove isolated old/new asset routing without live swaps.
-
-## Active first-build children
-| Role | Exact target | taskId | Status / ownership |
-|---|---|---|---|
-| Stage5 geometry | codex gpt-6.1-sol reasoningEffort=xhigh | node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A491c8dfe-53bc-4783-85ba-7acf7b1e0bb2 | complete; inspected handoff,3changedmodulesPASS,wholekitFAIL; scratch retained |
-| Stage5 scene / later release owner | claudeAgent claude-opus-5-5 effort=xhigh fastMode=false | node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A68635616-d937-41ae-8506-61683e380daa | complete,finalhandoff reviewed; scene ownership released for new integration task |
-
-[r32 Stage5 pillar and throne kit — Sol](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A491c8dfe-53bc-4783-85ba-7acf7b1e0bb2)
-
-[r32 Stage5 scene and lighting — Opus](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A68635616-d937-41ae-8506-61683e380daa)
-
-Launches recorded. Await asynchronous handoffs; no polling. Next on first result: inspect artifacts and update state; combined integration only after both finish. Then checkpoint runner commit, five-seat board r2, one fix, final board r3. Stage3 blueprint may be prepared at next wake.
-
-## Stage3 first-build children (launched)
-| Role | Exact target | taskId | Status / ownership |
-|---|---|---|---|
-| feather forms/material | codex gpt-6.1-sol reasoningEffort=xhigh | node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A2f1d2047-fde0-400a-984f-4c8fcba90fad | complete,reviewed; candidate retained scratch,ownership released |
-| sky/light and later release | claudeAgent claude-opus-5-5 effort=xhigh fastMode=false | node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A637e4559-fd56-4639-88e4-66f084e3c894 | COMPLETE, final handoff read; ownership released |
-
-[r32 Stage3 feather forms — Sol](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A2f1d2047-fde0-400a-984f-4c8fcba90fad)
-
-[r32 Stage3 sky and lighting — Opus](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A637e4559-fd56-4639-88e4-66f084e3c894)
-
-Both launches recorded. No polling. No overlap with Stage5 owner. Three builders active total.
-
-## Supplemental package child
-Sol codex gpt-6.1-sol reasoningEffort=xhigh; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A4fa7adf2-5fc4-4947-a9c4-af722e883510; COMPLETE, reviewed hash/QA/clay evidence. Packaging helper and scratch/QA ownership released. No geometry rebuild or live asset edits.
-
-[r32 Stage5 clean forms package and QA — Sol](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A4fa7adf2-5fc4-4947-a9c4-af722e883510)
-
-Launch recorded; next wake handles this or scene-owner completions. No polling.
-
-## Stage5 integration child
-[r32 Stage5 combined integration and release — Opus](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A6cb896d5-8e5c-48ef-be78-d837239d1955)
-
-TaskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A6cb896d5-8e5c-48ef-be78-d837239d1955; claudeAgent claude-opus-5-5 effort=xhigh fastMode=false; RUNNING. Sole owner Stage5 JS/notes,new public env_stage5_forms_r32.glb after gates,ownintegration scratch/captures. Original builders completed. No shared source ownership needed. Current next event: integration completion -> inspect promoted evidence -> runnercheckpoint -> boardr2 pack/fiveseats. No polling.
-
-## Stage5 checkpoint committer
-[r32 Stage5 build checkpoint commit — Haiku](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A9e5ffa9a-55fa-429c-91e4-f291ce897a29)
-
-TaskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A9e5ffa9a-55fa-429c-91e4-f291ce897a29; claudeAgent claude-haiku-5-5 effort=medium; RUNNING. Git mutation only scoped checkpoint on environments-r32 with exact authored trailer. No Stage3files. Prior Stage5 integration task COMPLETE (promoted); prior running-language in historical launch record is superseded. Parent verifies gitlog on completion; next freshboardpack.
-
-## Stage5 board r2 pack child
-[r32 Stage5 board r2 evidence pack — Haiku](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Aaaac2e5f-b4af-4d3f-8683-c5582ef345b3)
-
-TaskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Aaaac2e5f-b4af-4d3f-8683-c5582ef345b3; claudeAgent claude-haiku-5-5 effort=medium; RUNNING. Owns progress/qa/board-c2/stage5-env-r2/** and progress/tmp/env-r32-stage5-pack-r2/** only. Fresh evidence postcommitd58a7801. No code/score/git edits. Nextcompletion packaudit then5criticseats.
-
-## Stage3 integration child
+### Stage3 combined integration owner
 [r32 Stage3 combined integration and release — Opus](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A81b3b1b5-0709-4c79-9c59-8d61aab01eaf)
 
-TaskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A81b3b1b5-0709-4c79-9c59-8d61aab01eaf; claudeAgent claude-opus-5-5 effort=xhigh fastMode=false; RUNNING. Exclusive Stage3 fourJS/notes/integration scratch/captures. Required no-albedo-lift correction; frozen allstageperf includes committedStage5. No shared/publicGLB/Stage5 writes. Await finalhandoff,no polling.
+- taskId: node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A81b3b1b5-0709-4c79-9c59-8d61aab01eaf
+- target claudeAgent / claude-opus-5-5 / effort=xhigh,fastMode=false.
+- COMPLETE / PROMOTED. Independent parent hash checks match all four frozen final sources; release evidence and representative all-screen/boss panels reviewed. Ownership released; checkpoint runner next, then fresh board r3 pack.
+- Brief docs/notes/c2-briefs/env_r32_stage3-env_integrate.txt. Owns Stage3 four JS files(stage3.js,sky,eagle,feathers), notes, integration scratch/captures ONLY.
+- Mandatory remove scene builder's prohibited +20% spire albedo boost; audit all changed stone band/arch/moss linear luminance <= donor. Lighting/hue/haze must provide separation.
+- Combine Sol scratch feathers with scene; reconcile double rim attenuation; preserve all gameplay/head GLB.
+- Frozen all-stage Low A/B includes promoted Stage5 in BOTH arms, base d58a7801 (later fc7e49a6 changes docs only). Stage5 fixer edits must NOT contaminate frozen candidate. Stage3 can promote only after gates; no commit.
 
-## Stage5 board r2 critic seats (launched)
-- sonnet: claudeAgent/claude-sonnet-5-5, options {"effort":"medium"}; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A6d01a3ee-7f8d-407d-8f90-62d5bdab32bb; RUNNING. [r32 Stage5 board r2 — sonnet](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A6d01a3ee-7f8d-407d-8f90-62d5bdab32bb)
-- opus: claudeAgent/claude-opus-5-5, options {"effort":"medium","fastMode":false}; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A52b08e65-1e96-4421-acbe-49d6f1416e0a; RUNNING. [r32 Stage5 board r2 — opus](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A52b08e65-1e96-4421-acbe-49d6f1416e0a)
-- sol: codex/gpt-6.1-sol, options {"reasoningEffort":"medium"}; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Ad24d45d8-35b7-474b-b1b4-cbfdb1079536; RUNNING. [r32 Stage5 board r2 — sol](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Ad24d45d8-35b7-474b-b1b4-cbfdb1079536)
-- terra: codex/gpt-6.1-terra, options {"reasoningEffort":"medium"}; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A8c5c28fa-43d7-42e7-ae29-32a06b63eac0; RUNNING. [r32 Stage5 board r2 — terra](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A8c5c28fa-43d7-42e7-ae29-32a06b63eac0)
-- luna: codex/gpt-6-luna, options {"reasoningEffort":"medium"}; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A2b54f550-b26b-44bc-8727-e45c2fe21ba5; RUNNING. [r32 Stage5 board r2 — luna](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A2b54f550-b26b-44bc-8727-e45c2fe21ba5)
+### Stage3 checkpoint runner
+[r32 Stage3 build checkpoint commit — Haiku](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A0414b73f-01ce-48b9-9d38-22c385df16d4)
+- taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A0414b73f-01ce-48b9-9d38-22c385df16d4
+- RUNNING, claudeAgent/claude-haiku-5-5, effort=medium. Brief env_r32_stage3-env_commit_build.txt. Git index/new checkpoint only; Stage5 WIP excluded.
 
-All five seats started independently. Each owns ONLY its seat folder/JSON. Stage5 pack remains fixed. Await completion wakes, never poll. After ALL5validvotes: run board_median, count PASS>=3 explicitly, update item/history, commit boardcheckpoint, split onefix between Fable5.1xhigh and Astraxhigh with disjointownership.
+All other children COMPLETE. Exact task IDs/models/results preserved in historical ledger. No children polled; intermediate completion messages may mean shell work continues and the same child will resume automatically.
 
-## Stage5 board checkpoint child
-[r32 Stage5 board r2 checkpoint — Haiku](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A350da392-8ac9-4e3d-9e92-619d750ed0ba)
+## Verified commits and live asset state
 
-TaskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A350da392-8ac9-4e3d-9e92-619d750ed0ba; claudeAgent claude-haiku-5-5 effort=medium; RUNNING. Only scoped board checkpoint Gitwrites on environments-r32. All5critics COMPLETE; historical launch RUNNING entries superseded. Oncompletion verifylog then launch Fable/Astra onefix with disjointbriefs.
+- Start HEAD44926e0ffa41f49c6cc2ff491ae78b796928a97d.
+- Stage5 first-build checkpoint d58a78012c1de663bb7a584fe3411883639dcd47 (28files,1760insertions,34deletions).
+- Stage5 board1 checkpoint fc7e49a65ca7efd48980369127bc19329714aba2 (11files,327insertions,10deletions).
+- Parent verified both git logs, scopes, branch and exact single last-line trailer:
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+- No push or branch switch. Stage3 work intentionally uncommitted.
+- Live Stage5 supplement public/assets/models/env_stage5_forms_r32.glb:
+  e4d8b5645cf33d94d202c27b29f560ee5a3f415c3aeeac334edced67d6cda286.
+- Original donor public/assets/models/env_stage5_kit.glb unchanged:
+  9744a71bf38fc9ff85b34442ee71a33c9f1dc91dd200b7a07c599623ef9d944b.
+- Stage3 eagle GLB unchanged:
+  7b9235f4d5b7dc4a8c2d89e89e071b1b69ca0870aa298ceb2dd0673010d9aac0.
 
-## Decisions and open problems
-- ALL5Stage5boardr2 seats COMPLETE. SolFAIL6.17 primaryinflatedtube/bluntmaskmonuments confirms3seatprimarysurface/formconsensus withSonnet/Terra. Ranboard_median:axes5/6/7/6/7/5,avg6.00,passes0,FAIL; enforced>=3PASS rule. Seat-average median6.17 documented separately; scoreofrecorduses tool's per-axis-medianavg6.00. Updated progress/items/stage5-env.json/history/shotlinks. No rawvote changed; Luna stale-brightgrout premise flagged.
-- Board synthesis stage5-board1.md prepared. Onefix planned Fable5.1xhigh scratch3modulecarving + Astraxhigh stage-localmaterials/props/light, Astra solelaterreleaseowner. Boardcheckpoint must land before fix tasks; prepared exacttrailer message and scopedHaikucommitterbrief. Stage3integration stillactive, max2scenes. No further build/fix work starts in this turn until checkpoint completes.
-- Boardr2 Terra COMPLETE, savedJSON validated and blind verdict exists. FAIL5.33 axes4/6/7/5/6/4. Primary smooth tubular blunt serpent statues/toyread; needs carvedstone/anatomicalrelief/edgewear atbeltcamera, no albedo lift. Secondary smoothwalls/throne and blackcrate; currentdarkgrout confirmed. 4of5received; Sol remaining. No boardmedian/itemscore yet; all votes retained unchanged.
-- Boardr2 Opus+Luna seats COMPLETE, JSON/seatidentity/axes validated,blind-verdict files checked. OpusFAIL5.0 primaryblackmidlanecrate,secondaryflatfloor/plasticforms/focalsetpieces. LunaFAILreported6.3 primaryupperwalllight/brightfloorseams; the latter premise contradicts current darkgrout images and otherseat observations, so keep vote unchanged but flag unsupported visual claim for consensus synthesis. Opus tempJSON in/tmp outside assignedseat scope was disclosed+deleted; no other modification reported. 3of5votes received; waitSol/Terra before median/score/fixscope; don't reveal findings to runningseats.
-- Boardr2 Sonnet seat COMPLETE, JSONvalidated and blind-verdict exists. FAIL; axes6/6/7/6/7/6,reportedavg6.3(arithmetic6.333...). Largestgap flat smooth wall/floor/serpent/throne surfaces, weakmaterialvariation; secondarynearblackprops/abyss. Blindbelowmodern. Motion judged fromsheets explicitly. 1of5votes received; no boardmedian/progressscore/fixscope yet. Otherseats remainindependent; no messages revealing this result.
-- Stage5 packrunner COMPLETE; pack/evidenceindex inspected,runner-report actually in scratch (not pack). Parent viewed blind(no key),screens/material/motionsheets; fixed blind metadata that disclosed source screen/time, corrected reused perf ratio typo, added three flagged-action-window sheets extracted from original clips. Kept all clipcheck flags and failedattempt disclosures. 6mainimages each<9MB,9clips,5probes,fullresolution extras. Dedicated blind source unique per62frameRGBA audit,not reused. Pack approved for independent critique.
-- :5190 reported down at pack end but restored before parent intervention (listenerPID936499); HTTP200 verified. Parent did not restart/stop it. Stage3 integration continuation currently rerunning capturebatch,retainsownership; no gateacceptance yet.
-- Five generated critic prompts prepared via critic_prompt.mjs with ownerfive-seat overrides and ALSO IN PACK line. Strict blind-first saved verdict before key/otherimages; independent scores, no provenance/otherseat reads; save_seat.py exactseat. No critic has begun yet. Next launch exactmodelsmedium.
-- Stage3 FINAL scene handoff received/read; thread complete, live2source hashes match, feather/eagle/GLB donor hashes unchanged. Viewed WyrmRider/all-screen2P panels: cool sky/stone and actor read improved, pale lane remains for Sol. Actual boss baseline closed before edits; arch/keep checked. Lowpreviewmax7.85/Highmax1.12; allstage gate pending. Network/GPU failures retained. Handoff oldHEAD44926 is historical; current checkpointd58a7801.
-- REQUIRED correction found by parent: sky.js spire albedo bands expressly '+20% so nearspires staylighter', contrary owner rule. Reject boost for release. Integration must keep changed stone band/arch/moss linear luminance <= donor and use light/hue/haze; numeric audit and corrected notes mandatory. Other integration checks: double rim attenuation, head/body transition, wingrows. No board fix consumed.
-- Stage3 integration brief env_r32_stage3-env_integrate.txt prepared: combine4JS, requiredalbedofix, frozen gates, allstageLow with promotedStage5 in BOTH arms baseline=d58a7801, HighStage3, promoteonlyPASS. NoGLB/shared/Stage5 edits. Stage5 boardpack continues; max2scenes.
-- Stage5 checkpointcommitter COMPLETE. Parent verified commitd58a78012c1de663bb7a584fe3411883639dcd47,exactrequiredtraileronce,currentbranch and28allowedpaths. Stage3allfiles intentionally unstaged. Preparedboardpack brief now authorized for fresh capture. Next pack audit then generate5independentmediumseat prompts and launch exactassignedmodels; all5votes needed,majorityPASS>=3,boardtool old>=2line overridden.
-- Stage5 FINALintegration handoff received and read; integration task complete,ownership released. PROMOTED normal-path supplemental e4d8b5645cf33d94d202c27b29f560ee5a3f415c3aeeac334edced67d6cda286; donor9744a71bf38fc9ff85b34442ee71a33c9f1dc91dd200b7a07c599623ef9d944b unchanged. Orchestrator verified both live hashes,all10Stage5sources match frozenfinal manifest,reviewed loaderdiff/thronecrop/Morvanephase2panel/live-smoke reports. Note release-source-manifest live columns are PREinstall; final columns match now-live code.
-- Release evidence27validcaptures,2livesmokes,0errors/HDRNaNInf; failedserverdown runs retained. Perf48rows,20clean samples/row,0errors; allstageLowmax8.81ms,Stage5Low7.47/8.14/8.04/8.62,High1.09/1.19/1.20/1.23. Stages1–4 HEAD frozen,unfinishedStage3 excluded; Stage3integration must repeat combinedgate. Memory+1.254MBtransfer,+.329MBdrawngeometry,+2.84MBcachedArrayBuffer measured. Known smoothforms/broadwarmthroneedge/darkniches/nearblackprops go to board,not hidden.
-- Scoped checkpoint message and Haikucommitter brief prepared,including3reproducibilityscripts,Stage5docs/refs and roundstate/baseline. Exclude allStage3 WIP and ignoredprogress. Exact required trailer authored. Aftercommit verify gitlog then launch prepared freshboardr2pack. No newscene yet:Stage3stillinflight plusStage5board counts2.
-- Latest Stage3 continuation: targeted Highreveal rerun and Lowcombat repeat underway. Preserve first runs and repeat evidence; arch/keep captures and finalHANDOFF follow. Original scene ownership retained; no integration launch or finalgatePASS assumed. Await automatic completion,no polling.
-- Stage3 latest continuation read through position317: child reports Lowallphases<=12ms,20cleansamples,no new programs, but combat A/B differs12% with suspected frame-content mismatch. Planned single Lowcombat repeat addresses that concrete concern; preserve both results. High1440p running; arch/keep captures needed because original warm-up missed their short appearances. Final notes/HANDOFF pending. No additional delegation/polling.
-- Latest Stage3 scene continuation: LowperfA/B sampling; High1440pA/B,arch/keep set-piece checks,notes and HANDOFF remain. Scene preparation still owned by original Opus task. No complete perf verdict or release authorization yet; Sol feather candidate remains scratch. Await completion wake,no polling or overlapping integration.
-- Latest Stage5 integration continuation: package hashes and all11checks for combined/pillar/pillar_lo/throne reconfirmed PASS from existing reports without redundant Blender. Combined perfA/B now running; result and finalhandoff pending. Same integration owner continues on command-completion wake; no polling,no promotion assumed,no new task needed yet.
-- Stage5 integration latest intermediate notice: child reports Low visual read retained; final baseline reruns finishing, then panels/perfA/B. No promotion assumed. In response prepared docs/notes/c2-briefs/env_r32_stage5-env_pack_r2.txt for later Haiku runner; NOTlaunched until verified release and checkpointcommit. Read pack template/board procedures and identified shipped interior refs. Pack must be independent fresh evidence,HUDfreeunique blindfirst,all3screens1P/2P+actualboss/materials/fullspanmotion;<=8mainimages with supplementary index.
-- Stage5 integration intermediate completion:27 gate capture runs underway (child estimate25–35minutes). Same integration owner retains ownership; next child steps error/source audit then perfA/B. No final gatePASS or promotion inferred from notice. Await automatic continuation/completion; no polling or duplicate release task.
-- Latest Stage3 Opus continuation notice: final10serial capture set running again; child reports:5190 exited on its own around19:29local and was restored, not intentionally stopped. Record infrastructure interruption separately from scene errors. Capture review,perfA/B and finalhandoff still pending; no promotion/gatePASS inferred. Same original task retains ownership and resumes on command completion; no duplicate task or polling.
-- Stage3 Opus intermediate completion received: ten serial capture runs underway (child estimates35minutes). Task retains Stage3 scene ownership and will resume before/after review,perfA/B and finalhandoff on command completion. Sol feather candidate stays scratch until this final scene handoff and exclusive integration. No new Stage3 owner, no polling, no gate acceptance from this notice.
-- Latest checkpoint: supplemental SHAe4d8b5645cf33d94d202c27b29f560ee5a3f415c3aeeac334edced67d6cda286 independently verified,1254080bytes/35942tris. Raw combined+3module QA PASS0WARN0FAIL, payloads exact, deterministic. Clean route now validated; whole replacement remains rejected. Integration must prove runtime/visual/perf.
-- Stage5 Opus FINALhandoff received+thread read ordinal3complete. Orchestrator viewed gallery and actualboss A/B panels: floor glare removed, wall/hood readable though flatter than ref, warm actors retained. Reviewed perf raw summaries: Lowmax8.62,Highmax1.23,20clean samples. ActualMorvane baseline phase1/2 closed before edits. Child finiteHDR0NaN/Inf/gameplay timeline match documented. Candidate accepted for combined integration only. Original scene task complete, no overlap.
-- Service incident recorded: Opus found:5190 absent on initial start and restored detached project Vite (PID851416 then), left running. External Xvfb interruption rerun clean. No additional server/owner shutdown claimed.
-- New integration brief env_r32_stage5-env_integrate.txt authorizes sole Opus owner to overlay supplement, validate frozen candidate, run combined gates, atomically promote asset+loader ONLYafterPASS; no commits. AssetLoader convention avoids shared manifest source edits. Stage3 continues independently.
-- Stage5 Opus ordinal2 intermediate completion received: preview reviewed by child, final shader half-vector hardening rechecked; child reports zero scene errors and zero NaN/Inf in hazard/cast scan. Stage5 Low1080p then High1440p A/B is running on final candidate dist. Pending child work: perf results, Low visual check, notes and HANDOFF.md. These are child reports, not yet orchestrator release verification. Original scene task retains ownership and should resume on its command completion; no new owner or polling.
-- Latest wake: Stage3 Sol complete and reviewed (stage3-feather-review.md). Ready for combined review only: procedural count49,640tris/7draws unchanged; geometry/API/determinism + final capture checksPASS. Far-wing rows and pale head/body transition remain; actual combined timing not measured. Do not apply until Opus scene task ends and new exclusive integration task starts.
-- Stage3 Sol disclosed full doctor diagnostic invoked direct Blender version/device probes outside wrapper. Verified tool source/log; no asset changes. Recorded as process violation, not authorized exception. Ban full doctor in future briefs; all Blender via wrapper. No repair of shared tool during concurrent work.
-- Stage5 Opus completion notice was an INTERMEDIATE preview-job handoff: read thread at this notification, it had resumed ordinal2 and was still running. Preserve owner; no duplicate integration task. Sixscreen/twoactualboss/twoHDR preview pass in progress per child; perf+handoff still expected. Do not poll.
-- Prepared Stage5 supplemental packaging task for Sol: read-only finalized3module payload extraction, no rebuild, no live edits. Owns only new packaging helper/scratch/QA, disjoint from both Opus scene workers. Combined/per-module raw QA mandatory before release eligibility.
-- Latest checkpoint: Sol Stage5 handoff inspected, hashes verified, pillar/throne vertex views inspected. Whole-kit FAIL is genuine inherited defect; no waiver. Integration route in stage5-kit-review.md packages ONLY3 already finalized clean modules into supplementary GLB, original kit remains byte-identical. New package needs actual QA+visual+perf before promotion. Opus current scene task still active; do not start overlapping integration owner.
-- Stage3 blueprint and separate disjoint builder briefs written. Sol scratch-only feathers/eagle JS; Opus live stage3.js/sky/fxcolour + own notes/captures, baseline actual Wyrm Rider first. No GLB rebuild for Stage3. Launch both, then end for async completion.
-- Historical boards remain scores of record until boards1/2. No assets promoted or commits made. The earlier Current evidence / next work paragraphs are chronological baseline-stage history, superseded by these latest decisions.
-- Every child must work alone, use its exact assigned model/options, and never push/switch branches. Commits only by runners after checkpoint with required Opus trailer.
-- Async completion wakes this thread; never poll. Next: handle Stage5 Opus handoff, then exclusive integration/QA/promotion, commit/board; handle Stage3 candidates similarly. Up to2scenes in flight.
+## Stage5 release and board evidence
+
+First release HANDOFF progress/tmp/env-r32-stage5-integration/HANDOFF.md; evidence index progress/shots/stage5-env/env-r32-release/README.md.
+Clean3module supplement35942tris/1254080bytes passed combined and per-module QA with0WARN/FAIL; original donor14modules retain inherited defects and are NOT certified clean. Full replacement candidate was rejected; supplement avoids republishing those defects.
+Runtime overlays3named modules, same draws/instance counts; hashes of actual browser response verified. All10Stage5sources matched frozen final manifest after install. Manifest's old live column is pre-install; final column is correct.
+27 valid gate captures+2live smokes,0page/console/game/GPU errors,0NaN/Inf under pits/surge/tier3spell; actualMorvane1P/2Pphase1/2 and pit timelines match baseline.
+Release Lowallstage max8.81ms approximate1650Ti; Stage5 7.47/8.14/8.04/8.62. HighStage5 1.09/1.19/1.20/1.23ms raw5070.48rows,20clean samples each. Stages1–4 HEAD frozen; Stage3 unfinished excluded.
+Memory +1.254MB transfer,+.329MB drawn geometry,+2.84MB cachedArrayBuffers.
+
+Board pack progress/qa/board-c2/stage5-env-r2/pack.json:6mainimages,9clips,5probes,fullresolution extras. Runner report in progress/tmp/env-r32-stage5-pack-r2/runner-report.json.
+Parent removed blind source-identifying screen/time metadata before criticism, corrected perf ratio typo, extracted3flagged motion sheets. Blind key unopened by pack runner; each seat saved blind verdict before key. Original failed attempts/clipcheck flags remain. Clip spikes coincide with sampled action/FX/camera changes, not automatically dismissed.
+All5seats complete: sonnet6.3FAIL,opus5.0FAIL,sol6.17FAIL,terra5.33FAIL,luna6.3FAIL.
+board_median axes5/6/7/6/7/5 -> avg6.00;0PASS,threshold3. Individual-seat-average median6.17 recorded separately. Progress item/history uses board tool avg6.00, no raw votes changed.
+Synthesis docs/notes/env-r32/stage5-board1.md; fix blueprint docs/notes/blueprints/stage5-env_r32_fix.md.
+Primary consensus3seats: smooth inflated serpent/throne forms, weak carved stone craft. Secondary3+: flat floor/wall materials and black crate/urns. Luna's bright-seam claim contradicts current dark grout; do not restore neon floor. Keep actor readability and pit cues.
+
+## Stage5 fix scene candidate (reviewed; not combined/promoted)
+
+HANDOFF progress/tmp/env-r32-stage5-fix-scene/HANDOFF.md. Canonical candidate/ and frozen/final4 only. Parent verified all4candidate/live hashes:
+- stage5.js e9e764adbd038afb83e1c0f2bdca3acd78eff75dbde41afab623dd49f1b9ef39
+- floor.js 5d07a81dd326c2ef6233ff56534abc3ac270933a9ade0eebde2ee15d36c64872
+- shading.js b83851b3dac5bc63f231fc15e94fcae330a9bdd6e0d7696c3c1e6381daa3907f
+- props.js NEW 056d00d8b33169e6ed1f578cc70c2b34e777ccb179873b2f4650ec4a3cbe30e2
+
+Prop rootcause: valid textured multi-part meshes bypassed both hall shader and actor key; weak stockPBR crushed by existing contrast. New stage-local clone materials get neutral key; original maps/colours/PBR/cache retained. Parent read props.js and gate-summary, viewed crate/floor/wall panels. Crate now legibly wood/braces/iron. Lifecycle5sharedclones reused across12spawns, restored/disposed on teardown; attacks deliver2pots fromcrate and1pot fromurn. No sharedcode or gameplay changes. New stone terms darken albedo only; normals/roughness/light reveal wear. Wall closeup has visible mottling: inspect atgamecamera on Fableforms during integration, avoid noisy/checker read.
+
+13scenario final4matrix,all3screens1P/2P+actualboss+Low+HDR;0errors/GPU/striping,identical gameplay states/phase timing. HDR180frames0NaN/Inf,0bloomcapviolations. Stage5 preview perf Low8.04/8.71/8.62/9.19ms and High1.24/1.27/1.29/1.31ms,20clean samples,0errors/newprograms. NOTcombinedallstagegate. Existing supplemental/donor hashes unchanged and independently verified.
+
+Await Fablegeometry completion before NEWexclusiveAstra integration. No secondfix round, no promotion/commit yet. Scope ends after Stage3 perowner.
+
+## Stage3 preparation evidence
+
+Blueprint docs/notes/blueprints/stage3-env_r32.md; refs approved with less golden highlight coverage.
+Scene HANDOFF progress/tmp/env-r32-stage3-scene/HANDOFF.md: actualWyrmRider baseline before edits, all4screens1P/2P, arch/keep. Lowpreviewmax7.85ms,Highmax1.12ms. Repeated Lowcombat12% mismatch resolved with documented repeats; network/GPU failedruns retained.
+Sol feather HANDOFF progress/tmp/env-r32-stage3-feathers/HANDOFF.md; candidate.patch applies2files only. Candidate feathers hash1fc63e22f8981ca609bb7eb490e6fcd6650a3549f6fd764f760fe9e32378fcaa; eagle456d3850ce82796f2c85a4e1e93a7385c5ef679b71c348b750ef35bb43e19e28.
+Procedural49640tris/7draws unchanged; geometry/API/determinism/capture checks pass. True92hazardlipcards retained;334cream lane cards changed to normalcontour.
+
+Combined release accepted. HANDOFF progress/tmp/env-r32-stage3-integration/HANDOFF.md; release-source-manifest.txt verified against live four JS sources:
+- stage3.js 2326b4b720ad316475fc53010d80be154c7dc12bbcd8fc43688117ff0645d029
+- sky.js c5e9b148828697e5b9b826b5185d88b3116b2fd27e6022df5f4254247b507a07
+- feathers.js 1fc63e22f8981ca609bb7eb490e6fcd6650a3549f6fd764f760fe9e32378fcaa
+- eagle.js 456d3850ce82796f2c85a4e1e93a7385c5ef679b71c348b750ef35bb43e19e28
+
+Mandatory spire albedo correction PASS: cool palette at .960–.966 donor linear luminance, original moss blend .8, no audited vertex/blended pixel brighter than donor. Removed double feather rim attenuation. Lane lifted with scene lighting, actor key balanced; head tint darkens only; GLB unchanged.
+34valid gate captures across old/final arms plus clean live smoke, every screen1P/2P, actual Wyrm Rider, arch/keep/ringout/Low; rejected network/Xvfb attempts retained. Panel labels corrected against clip ordering. Low all-stage worst8.71ms; Stage3 7.66/7.85/7.18/6.90ms. HighStage3 1.11/1.14/1.08/.97ms.20clean samples per row,0errors/newprograms. Targeted Lowboss repeat +2.1% cost acknowledged. Both frozen arms include Stage5 first release; active Stage5 fix excluded.
+Panels progress/shots/stage3-env/env-r32-release/panels/screens_2P_before_after.png and wyrm_rider_1P_pose-matched.png reviewed. Cool sky/dark umber deck separation holds; far-wing slats, neck rings, faint keep and occasional dark near flank remain board candidates. No Stage3 fix used yet.
+Scoped commit brief env_r32_stage3-env_commit_build.txt includes only Stage3 release/planning/refs plus owner scope amendment and state ledger; ALL Stage5 WIP excluded.
+
+## Resources, incidents and next actions
+
+- :5190 must stay up; repeatedly died externally during this round. Stage5/Stage3 owners restored it when absent. Latest parent HTTP200 and listenerPID936499; parent did not restart/stop it. No :5191–5193 servers started.
+- Failed captures from network churn, GPU reset and server loss retained and rerun clean. Don't hide them or rerun valid gates just for better numbers.
+- Stage3 Sol mistakenly ran full doctor.mjs, which directly invoked Blender version/Cycles probes. Verified no asset changes; process violation recorded in stage3-feather-review.md. BAN full doctor in subsequent briefs.
+- All Blender only tools/blender-run.mjs,max3global/1own/explicitmemory. Captures only tools/capture.mjs. Never stop shared Xvfb. Node /home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node.
+- No albedo brightening; no accepted heroes/enemies/bosses/mounts/weapons/clips/material edits. Shared edits additive opt-in only and require explicit ownership; currently no shared files assigned.
+- On next completion: inspect actual artifacts, update this state. Stage3promotion -> verify -> runnercheckpoint -> freshboardr3pack ->5mediumcritics -> oneFable/Astrafix -> finalr4.
+- Stage5fix handoffs -> exclusiveAstraintegration -> combinedgates ->promote ->runnercheckpoint ->freshfinalboardr3 ->score/progress/commit ->moveon regardless score.
+- OWNER STOP BOUNDARY: do not launch or prepare any Stage4/Stage2/bonus work. None has been started; no applicable child needs cancellation.
+- After BOTH Stage5finalr3 and Stage3finalr4 scores: update progress/items and usual checkpointcommits, ensure no children still running, stop any owned:5191–5193servers (none started so far), keep:5190up, then finalreport. Percompletedscene report oldboard→board1→finalboard,changes,before/afterpanels,liveSHAs,commits,Low/Highperf and open gaps. Stage4/Stage2/bonus remain explicitly notstarted.
+- Runners commit on CURRENT environments-r32 using authored message ending exactOpustrailer. Neverpush/switch/master/main/publish-github.
+- Async delegate completion wakes this thread. End turns after dispatch; no task_status/sleep/watchers/Monitor polling. New reviews/rechecks use newdelegate, not threadsend. No owner decision pending.

@@ -1,0 +1,26 @@
+ROLE Haiku 5.5 medium checkpoint committer. No children. Read docs/notes/c2-briefs/committer.md.
+OVERRIDE: commit on the CURRENT branch environments-r32; do not switch to master. No push, branch switch, worktree, master/main changes or publish-github.mjs. No implementation edits or server changes.
+
+Stage EXACTLY these paths:
+src/levels/stages/stage3.js
+src/levels/stages/stage3/sky.js
+src/levels/stages/stage3/feathers.js
+src/levels/stages/stage3/eagle.js
+docs/notes/stage3-env.md
+docs/notes/blueprints/stage3-env_r32.md
+docs/notes/c2-briefs/env_r32_stage3-env_opus_build.txt
+docs/notes/c2-briefs/env_r32_stage3-env_sol_build.txt
+docs/notes/c2-briefs/env_r32_stage3-env_integrate.txt
+docs/notes/c2-briefs/commit_env_r32_stage3_build.txt
+docs/notes/c2-briefs/env_r32_stage3-env_commit_build.txt
+docs/notes/c2-briefs/env_r32_orchestrator.txt
+docs/notes/env-r32/STATE.md
+docs/notes/env-r32/STATE-history-before-stage5-fix.md
+docs/notes/env-r32/stage3-feather-review.md
+docs/refs/c2/envs/stage3-env/r32/
+
+The owner scope amendment and archived ledger are intentionally included. Stage3 release hashes are independently verified by orchestrator; integration HANDOFF is progress/tmp/env-r32-stage3-integration/HANDOFF.md if needed.
+Exclude ALL Stage5 source, notes, fix briefs, fix blueprint and Blender scripts; they belong to the active single fix. Do not stage public GLBs (none changed for Stage3). Exclude progress/items (board not run yet), progress/qa, progress/tmp, captures, logs and unrelated files. Do not force-add ignored artifacts.
+If unrelated paths are already staged, report without erasing them. Check exact staged paths and no file above 50MB.
+Commit with git commit -F docs/notes/c2-briefs/commit_env_r32_stage3_build.txt unmodified. Required final line exactly once: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Verify git log -1, branch and trailer afterwards; amend only this new commit with the same message file if altered. Report full SHA, paths/stat and intentional exclusions. No board score changes.
