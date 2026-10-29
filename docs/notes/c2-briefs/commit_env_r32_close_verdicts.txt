@@ -1,0 +1,8 @@
+C2 r32 environments: Stage 5 + Stage 3 board verdicts, RESUME for the owner
+
+Board verdict files for the four environment boards of round r32 (board.json, pack.json, seat-*.json; images stay local):
+stage5-env r2 (6.00) and r3 (6.83, 5 seats), stage3-env r3 (6.38) and r4 (6.54, 4 seats; Luna seat excluded after repeated
+stops). RESUME.md top section: round results, open gaps, Stage 4 / Stage 2 / bonus camp not started (owner stopped after
+Stage 3), merge + publish steps for the session end.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

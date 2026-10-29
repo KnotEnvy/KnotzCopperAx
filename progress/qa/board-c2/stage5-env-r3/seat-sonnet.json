@@ -1,0 +1,47 @@
+{
+ "seat": "sonnet",
+ "item": "stage5-env",
+ "round": 3,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.67,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "dark teal-lit hall, chunky toy-like throne/pillar, flat dark floor, good green brazier mood"
+  },
+  "B": {
+   "score": 6,
+   "note": "SNES pixel-art throne room, cohesive and readable but dated"
+  },
+  "C": {
+   "score": 9,
+   "note": "modern AAA gilded hall, warm volumetric light, rich layered materials"
+  }
+ },
+ "blind_result": "Key: A=ours, B=Golden Axe ref, C=Trine 5 ref. Ours roughly equal to B in polish, clearly below modern reference C.",
+ "largest_gap": "Throne and serpent pillars still read as low-poly faceted/blocky toy forms with near-black albedo and little carved-stone relief: throne (material_crops_native-2x.jpg row 2) is a dark slab with flat tan strap boxes and cube-headed arms; pillar hood/coil (row 1) are smooth bevelled blocks with only a few hairline edges and no hood plates, scale texture or chips legible at gameplay camera (screens_1P-2P.jpg screen 2 col 3). Fixed = at gameplay zoom the throne back/arms and pillar hoods show distinct carved relief (scales, jaw teeth, cracked edges) with localized roughness variation, and the throne has a lit silhouette against the wall without brighter albedo.",
+ "secondary_notes": [
+  "Floor and walls remain a uniform dark blue-grey grid with weak per-tile variation; the whole frame is a very dark, low-value green/blue (low_and_halfsize_gray.jpg), so the room has little depth or material contrast compared with tile C.",
+  "Crate and urn are improved (urn reads, crate has planks) but crate stays dark and flat (material_crops row 5); wall door niche is a near-black slab.",
+  "Flag windows s1-1P f28-f34 and s1-2P f19-f27 show spikes are FX bursts/knockdowns, no popping seen, but 4fps sampling cannot prove continuity; real progress vs previous release (before_after_screen2.jpg) is real but incremental."
+ ],
+ "evidence": [
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage5-env-r3/blind/blind.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage5-env-r3/images/screens_1P-2P.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage5-env-r3/images/morvane_boss_1P-2P.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage5-env-r3/images/material_crops_native-2x.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage5-env-r3/images/before_after_screen2.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage5-env-r3/images/full_span_motion_sheets.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage5-env-r3/images/low_and_halfsize_gray.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage5-env-r3/extras/flagwindows/s1-1P-tour_flagged-windows.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage5-env-r3/extras/flagwindows/s1-2P-tour_flagged-windows.png"
+ ]
+}

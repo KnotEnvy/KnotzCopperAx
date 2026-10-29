@@ -1,0 +1,50 @@
+{
+ "seat": "opus",
+ "item": "stage5-env",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 4,
+  "lighting_render": 5,
+  "readability": 6,
+  "juice_feel": 5,
+  "fidelity_to_brief": 6,
+  "innovation": 4
+ },
+ "avg": 5.0,
+ "blind_tiles": {
+  "A": {
+   "score": 7,
+   "note": "16-bit pixel throne room: dense hand-pixelled stone, hanging captives, throne, bone litter; cohesive identity and clear value planes for its era."
+  },
+  "B": {
+   "score": 9,
+   "note": "Modern 2.5D throne hall: warm volumetric light, deep layered architecture, ornate dais, strong focal hierarchy and actor separation."
+  },
+  "C": {
+   "score": 4,
+   "note": "Teal/green serpent-pillar hall with witchfire braziers and banners; identity is there but materials read flat/plasticky, big empty square-tile floor, low contrast, and a floating pure-black cube by the hero is a placeholder tell."
+  }
+ },
+ "blind_result": "Ours = C (key.json). Below A (Golden Axe throne room, 4 vs 7) and well below B (Trine 5 castle hall, 4 vs 9). Fails the blind gate.",
+ "largest_gap": "A solid, untextured pure-black cube (~80x80 px at 1600x900) stands on the floor mid-lane in front of the centre serpent pillar on screen 1 (stills/s1-2P.png ~x770-855,y525-610; also images/screens_1P-2P.jpg screen 1 both rows, blind tile C, and every frame of sheets/s1-1P/s1-2P-tour-flagged-window.png). It has no shading, edge or material and reads as a missing-texture/placeholder prop: an automatic craft fail. Fixed = that object is either removed or replaced by a lit, textured prop (e.g. stone/bronze reliquary or breakable crate with visible bevels, grime and witchfire rim light) so no frame of any screen contains a flat black silhouette box.",
+ "secondary_notes": [
+  "Round-1 gap partly fixed: neon emissive grout is gone (images/before_after_screen2.jpg) but the floor is now a uniform blue-grey slab grid with dark lines and no wear, cracks, staining or bevel variation (crops/floor_grout_reflection_2x-nearest.png); the lower ~40% of every frame is empty, low-detail plane, and the abyss edge on screen 1 is a hard ledge of floating blocks.",
+  "Materials are smooth, low-frequency plastic: serpent coils and hood have no scale/carving detail, throne is a dark slab with one gold X-relief, upper walls are flat blue blocks (crops/serpent_hood_coil, throne_relief, upper_wall_niche 2x). Value hierarchy is better (throne lit with warm key, banners read) but overall the hall is a mid-blue haze with no deep blacks or warm/cool contrast near the play lane; actors read but sit small against a busy-free, lifeless floor.",
+  "Design calls for the stolen Copper Ax relic glowing on the altar and captives chained above the arena; the captives are tiny banner-sized figures at the top edge and no relic altar reads as a focal setpiece in the default framing (images/screens_1P-2P.jpg screen 2; images/morvane_boss_1P-2P.jpg). Phase-2 pit cracks (green-rim pools) are the strongest setpiece moment. Motion: judged from sheets only; flagged spikes coincide with hits/FX, no environment popping seen."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "images/screens_1P-2P.jpg",
+  "images/morvane_boss_1P-2P.jpg",
+  "images/material_crops_native-2x.jpg",
+  "images/before_after_screen2.jpg",
+  "images/full_span_motion_sheets.jpg",
+  "stills/s1-2P.png",
+  "sheets/s1-1P-tour-flagged-window.png",
+  "sheets/s1-2P-tour-flagged-window.png",
+  "sheets/s2-2P-melee33-flagged-window.png",
+  "seat-opus/blind-verdict.txt"
+ ]
+}

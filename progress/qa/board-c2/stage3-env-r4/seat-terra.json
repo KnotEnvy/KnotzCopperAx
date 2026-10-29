@@ -1,0 +1,47 @@
+{
+ "seat": "terra",
+ "item": "stage3-env",
+ "round": 4,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 7
+ },
+ "avg": 6.5,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Cohesive vivid pixel art, layered depth and clear action."
+  },
+  "B": {
+   "score": 7,
+   "note": "Readable classic sprites but repetitive flat ground."
+  },
+  "C": {
+   "score": 6,
+   "note": "Ambitious scale, but rigid repeated feather shapes and muted depth."
+  }
+ },
+ "blind_result": "Ours C below modern reference A and Golden Axe reference B.",
+ "largest_gap": "The eagle deck, wing and foreground flank still form rigid, evenly repeated shingle rows; reshape into varied curved, tapering feather groups with anatomical overlaps and subtle shaft and contact detail, verifiable at 1600x900 while preserving the dark pigments and readable lane. (images/01-allscreens-1P-2P-fullframe-overview.png; images/03-material-crops-native-2x.png)",
+ "secondary_notes": [
+  "The boss and fighters remain generally legible, though silhouettes overlap in the crowded boss phases (images/02-wyrm-rider-1P-2P-phases.png).",
+  "The corrected arch full frame shows a dark cloud-like surface with little legible stone detail; the keep base is partly occluded and sampled frames do not establish continuous motion (extras/fullframes/arch-1P-row17.png; images/04-arch-keep-ringout-setpieces.png).",
+  "The previous comparison is not matched; no change magnitude is claimed (images/05-prev-r3-vs-fresh-final-nonmatched.png)."
+ ],
+ "evidence": [
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r4/blind/blind.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r4/blind/key.json",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r4/images/01-allscreens-1P-2P-fullframe-overview.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r4/images/02-wyrm-rider-1P-2P-phases.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r4/images/03-material-crops-native-2x.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r4/images/04-arch-keep-ringout-setpieces.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r4/images/05-prev-r3-vs-fresh-final-nonmatched.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r4/images/06-low-halfgrey-fullspan-motion.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage3-env-r4/extras/fullframes/arch-1P-row17.png"
+ ]
+}

@@ -1,0 +1,50 @@
+{
+  "seats": [
+    {
+      "seat": "opus",
+      "verdict": "FAIL",
+      "avg": 5.5
+    },
+    {
+      "seat": "sol",
+      "verdict": "FAIL",
+      "avg": 6.92
+    },
+    {
+      "seat": "sonnet",
+      "verdict": "FAIL",
+      "avg": 6.67
+    },
+    {
+      "seat": "terra",
+      "verdict": "FAIL",
+      "avg": 6.25
+    }
+  ],
+  "scores": {
+    "craft": 5.75,
+    "lighting_render": 6.5,
+    "readability": 7,
+    "juice_feel": 6.25,
+    "fidelity_to_brief": 6.5,
+    "innovation": 6.25
+  },
+  "avg": 6.38,
+  "passes": 0,
+  "verdict": "FAIL",
+  "passes_required": 3,
+  "aggregation": "Per-axis median across four completed seats, averaging the middle two values; avg is the rounded mean of these six axis medians, as board_median.mjs.",
+  "median_seat_avg": 6.46,
+  "missing_seats": [
+    {
+      "seat": "luna",
+      "reason": "Stopped incomplete four times: initial blind-only attempt, full retry without review, bounded batch stopping on incorrect relative path lookup, and verified-absolute-path completion stopping after the first evidence image. No valid final vote. Owner authorized using four completed seats; no substitute critic."
+    }
+  ],
+  "owner_override": {
+    "authority": "Opus for owner, user message after Luna failures",
+    "round3": "Use sonnet, opus, sol, terra. PASS requires3of4. Record missing Luna. No Astra critic: orchestrator family and Stage3 fixer are not independent.",
+    "round4": "Try Luna ONCE with a fresh lean task and fewer images, save verdict early. If incomplete, use same four seats again and report omission.",
+    "scope": "Stage3 boards only; Stage5 final board remains original five-seat assignment."
+  }
+}

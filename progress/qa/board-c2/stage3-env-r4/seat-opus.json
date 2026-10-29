@@ -1,0 +1,47 @@
+{
+ "seat": "opus",
+ "item": "stage3-env",
+ "round": 4,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.33,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Polished modern pixel-art sky stage; crisp layered city/cloud depth, clear sprites."
+  },
+  "B": {
+   "score": 6,
+   "note": "Classic arcade eagle-back; bold rough feather texture, iconic but dated low-res."
+  },
+  "C": {
+   "score": 6,
+   "note": "3D eagle-back with good scale and sky depth, but deck reads as uniform repeated brown shingle rows; fighters small, low contrast."
+  }
+ },
+ "blind_result": "Ours (C) is below the modern reference A (6 vs 9) and equal to the Golden Axe reference B (6 vs 6). Blind PASS condition not met.",
+ "largest_gap": "The eagle's deck, near flank and wing coverts still read as regular stacked rows of identical rigid flat-shaded leaf cards (images/03 near-flank and spine-lane crops; every row of images/01; images/05 bottom shows only mild change from r3). Fixed looks like: feather groups that vary in size and curvature along the body (small contour feathers at neck/shoulder grading to long coverts then primaries), staggered rather than grid-aligned overlap, a soft contact shadow under each feather tip and a restrained shaft/vane highlight, so the 1600x900 default frame reads as plumage, not shingles, without brightening albedos.",
+ "secondary_notes": [
+  "Wing primaries are straight, uniform-width spikes fanned like a comb (images/03 far-wing crop; images/01) - they need taper, curvature and separation into a readable wing silhouette.",
+  "Set pieces are weak: the arch at full frame reads as a soft dark smoky column with star specks and no visible carved stone, edge or mass (extras/fullframes/arch-1P-row17.png); the keep base is a flat untextured slab with plain cylinder towers and emissive rectangles (images/03 keep-base crop).",
+  "Mid-deck has little value structure: fighters stand on equal-frequency brown noise and the lit lane barely separates (images/06 grayscale panels); actors read through silhouette, not ground contrast. Boss phases and ring-out stay readable (images/02, images/04)."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "images/01-allscreens-1P-2P-fullframe-overview.png",
+  "images/02-wyrm-rider-1P-2P-phases.png",
+  "images/03-material-crops-native-2x.png",
+  "images/04-arch-keep-ringout-setpieces.png",
+  "images/05-prev-r3-vs-fresh-final-nonmatched.png",
+  "images/06-low-halfgrey-fullspan-motion.png",
+  "extras/fullframes/arch-1P-row17.png"
+ ]
+}

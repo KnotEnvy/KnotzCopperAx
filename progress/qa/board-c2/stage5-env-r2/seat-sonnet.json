@@ -1,0 +1,48 @@
+{
+ "seat": "sonnet",
+ "item": "stage5-env",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.3,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "Golden Axe 16-bit throne hall; strong period identity, low-res"
+  },
+  "B": {
+   "score": 9,
+   "note": "Trine-style lavish hall; rich value planes, warm focal light, hero-readable"
+  },
+  "C": {
+   "score": 6,
+   "note": "Ours: dark teal hall, serpent pillars with green braziers; flat surfaces, black cube prop, busy tiled floor, little depth"
+  }
+ },
+ "blind_result": "Ours (C) is below reference B (Trine 5, 9 vs 6) and roughly equal to A (Golden Axe arcade, 6 vs 6) - not at least equal to the modern reference, so the blind gate fails.",
+ "largest_gap": "Surfaces remain flat, low-detail blue-grey planes with no material storytelling: floor slabs (material_crops_native-2x.jpg row 1) and wall blocks (row 2) are smooth gradient fills with only dark seam lines, no grime/chips/wear/specular variation, and serpent coils and throne (rows 3-4) are smooth blobs with minimal relief. The neon-grid fix over-corrected into an even dim wash (images/screens_1P-2P.jpg), so the hall lacks the layered light and texture needed to approach Trine 5 (blind B). Fixed = per-slab tonal variation, chipped edges, grime in grout, normal/roughness detail and pooled witchfire/throne light on the floor, without brightening albedos.",
+ "secondary_notes": [
+  "Untextured pure-black cube/box props (screens_1P-2P.jpg s1 and s0; flagged window sheets) and black pots read as missing-asset placeholders - programmer-art tell.",
+  "Throne and serpent pillar are strong silhouettes and the before/after (before_after_screen2.jpg) shows clear improvement: the emissive seam grid is gone and the throne now anchors the frame; but the abyss edge and lower third of screen 1 are a near-black void.",
+  "Actors stay readable against the dark hall in boss and tour sheets; boss pit/phase FX are juicy, though the screen 2 floor rune circles are very faint. Motion judged only from sheets, not video; clipcheck spikes coincide with FX bursts."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "images/screens_1P-2P.jpg",
+  "images/material_crops_native-2x.jpg",
+  "images/before_after_screen2.jpg",
+  "images/morvane_boss_1P-2P.jpg",
+  "images/full_span_motion_sheets.jpg",
+  "sheets/s1-2P-tour-flagged-window.png",
+  "sheets/s2-2P-melee33-flagged-window.png",
+  "sheets/s1-1P-tour-flagged-window.png"
+ ]
+}

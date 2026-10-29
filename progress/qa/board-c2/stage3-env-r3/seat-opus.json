@@ -1,0 +1,74 @@
+{
+ "seat": "opus",
+ "item": "stage3-env",
+ "round": 3,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5,
+  "lighting_render": 6,
+  "readability": 6,
+  "juice_feel": 5,
+  "fidelity_to_brief": 6,
+  "innovation": 5
+ },
+ "avg": 5.5,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Crisp modern pixel-art sky level: clear sky/city/cloud value planes, characters pop instantly, confident staging."
+  },
+  "B": {
+   "score": 5,
+   "note": "3D eagle-back deck with a strong setpiece idea and dark deck vs cool sky, but the feathers are a monotone tiled scale pattern, the eagle head is a ribbed clay sausage with a flat cartoon eye, and the sky and spires are soft featureless grey."
+  },
+  "C": {
+   "score": 6,
+   "note": "Classic Golden Axe sprite eagle back: dated low-res, muddy olive texture, but authored hand-painted surface and clean sprite silhouettes."
+  }
+ },
+ "blind_result": "Ours is B: below reference A (5 vs 9) and below reference C (5 vs 6).",
+ "largest_gap": "The deck and wing feather surface, which covers about 60% of every belt frame, is one repeated card in one umber value. There is no per-feather hue or value variation, no shaft or barb detail, no sheen, and no occlusion between overlapping rows. Seen in images/material-crops-native-2x.png (spine lane, near flank) and every extras/fullframes/s*-f18.png. At game distance it reads as a tiled roof-shingle texture, not a living eagle, and the far-wing rows show stair-stepped card edges at 2x. Fixed looks like this: the same material crops show feather-to-feather variance (about \u00b110% value, warm/cool shift along each feather), a dark occlusion line under each overlapping row, a visible shaft highlight, and a clearly lit spine lane down the deck. All of it done by darkening and occlusion, not by brightening albedos, and the far-wing edges are anti-aliased.",
+ "secondary_notes": [
+  "The arch set piece is untextured, flat-shaded faceted low-poly rock (big tan triangles at left of extras/fullframes/arch.png and the frames 15-19 tiles in images/setpieces-arch-keep-ringout.png). This is a programmer-art tell on the stage's signature set piece.",
+  "The eagle neck is stacked smooth rings like a worm, with a flat cream disc eye and no feathered silhouette break against the sky (extras/fullframes/s0-1P-f18.png, ringout.png). The spires are smooth grey blobs with no stone strata, and no wind streaks or banking are visible in any sampled sheet. Motion was judged only from sampled frames; I could not watch continuous video.",
+  "The value split improved over BEFORE (images/before-after.png: the cool blue-grey sky now separates from the dark deck, and purple and skeleton foes pop in images/half-size-colour-grayscale.png). But fighters have no warm rim light, and cream marauders still sit close to the lit deck midtones in grayscale. The pack has no Low-quality ms figure, so the \u226412 ms gate could not be verified from the pack."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "images/allscreens-1P-2P.png",
+  "images/wyrm-rider-1P-2P-fullspan.png",
+  "images/material-crops-native-2x.png",
+  "images/before-after.png",
+  "images/setpieces-arch-keep-ringout.png",
+  "images/half-size-colour-grayscale.png",
+  "images/low-quality-framing.png",
+  "extras/fullframes/arch.png",
+  "extras/fullframes/keep.png",
+  "extras/fullframes/ringout.png",
+  "extras/fullframes/boss-2P-knockoff.png",
+  "extras/fullframes/s0-1P-f18.png",
+  "extras/fullframes/s0-2P-f18.png",
+  "extras/fullframes/s1-1P-f18.png",
+  "extras/fullframes/s1-2P-f18.png",
+  "extras/fullframes/s2-1P-f18.png",
+  "extras/fullframes/s2-2P-f18.png",
+  "extras/fullframes/s3-1P-f18.png",
+  "extras/fullframes/s3-2P-f18.png",
+  "extras/fullframes/boss-1P-bite.png",
+  "extras/fullframes/boss-1P-fireball.png",
+  "extras/fullframes/boss-2P-fireball.png",
+  "extras/fullframes/low-s3-2P.png",
+  "extras/sheets/melee60-fullspan.png",
+  "extras/sheets/melee60-flag-window-f40-48.png",
+  "extras/sheets/tour-screen0-1P.png",
+  "extras/sheets/tour-screen0-2P.png",
+  "extras/sheets/tour-screen1-1P.png",
+  "extras/sheets/tour-screen1-2P.png",
+  "extras/sheets/tour-screen2-1P.png",
+  "extras/sheets/tour-screen2-2P.png",
+  "extras/sheets/tour-screen3-1P.png",
+  "extras/sheets/tour-screen3-2P.png",
+  "seat-opus/blind-verdict.txt"
+ ]
+}

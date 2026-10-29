@@ -1,0 +1,46 @@
+{
+  "seats": [
+    {
+      "seat": "opus",
+      "verdict": "FAIL",
+      "avg": 6.33
+    },
+    {
+      "seat": "sol",
+      "verdict": "FAIL",
+      "avg": 6.8
+    },
+    {
+      "seat": "sonnet",
+      "verdict": "FAIL",
+      "avg": 6.67
+    },
+    {
+      "seat": "terra",
+      "verdict": "FAIL",
+      "avg": 6.5
+    }
+  ],
+  "scores": {
+    "craft": 6,
+    "lighting_render": 6.25,
+    "readability": 7,
+    "juice_feel": 6.25,
+    "fidelity_to_brief": 7,
+    "innovation": 6.75
+  },
+  "avg": 6.54,
+  "passes": 0,
+  "verdict": "FAIL",
+  "passes_required": 3,
+  "missing_seats": [
+    {
+      "seat": "luna",
+      "attempts": 1,
+      "reason": "One owner-authorized lean r4 attempt saved a partial6.33FAIL but stopped after an incorrect missing-image lookup without reviewing required Low/grayscale/fullspan image06. Actual file exists. Incomplete verdict preserved under seat-luna/incomplete-verdict.json and excluded under owner fallback; no retry or replacement."
+    }
+  ],
+  "owner_override": "Use same four seats as Stage3r3 if the one lean Luna attempt stops again; PASS3of4; no Astra critic.",
+  "aggregation": "board_median per-axis median of four (middle two averaged), then mean of six medians.",
+  "round_status": "Final score of record; one fix exhausted. Round ends after Stage3."
+}

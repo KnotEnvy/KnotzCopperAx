@@ -1,3 +1,29 @@
+# Resume point (2026-10-29: environments round r32 DONE for Stage 5 + Stage 3 on branch environments-r32; WAIT for owner)
+
+- **Owner direction (2026-10-28):** environments that underperform, kca-model-builder skill + team approach. Orchestrator GPT-6
+  Astra high (delegated; launched its own children). Builders Opus 5.5 xhigh + Sol 6.1 xhigh; critics Sonnet 5.5 / Opus 5.5 /
+  Sol 6.1 / Terra 6.1 / Luna 6, all medium; fixers Fable 5.1 xhigh + Astra xhigh. At most ONE round per scene (build → board →
+  one fix → final board). Owner then stopped the round after Stage 3.
+- **Results:**
+  | scene | old board | board 1 | final | Low ≈1650 Ti | High 1440p (5070) |
+  |---|---|---|---|---|---|
+  | Stage 5 Throne of Coils (stage5-env) | 5.00 | 6.00 (r2) | **6.83** (r3, 5 seats) | 9.19 ms | 1.89 ms |
+  | Stage 3 Eaglespine Skies (stage3-env) | 5.75 | 6.38 (r3) | **6.54** (r4, 4 seats) | 8.24 ms | 1.77 ms |
+  All-stage Low max 9.19 ms (< 12). Stage 3's boards used 4 seats: Luna 6 medium stopped 4× on r3 and failed its one lean r4
+  retry, so it was excluded on both boards (no Astra substitute: not independent). Start-vs-final panels:
+  progress/shots/env-r32-summary/stage{5,3}_round_before_after.png. Full report: docs/notes/env-r32/FINAL.md (state, hashes,
+  checkpoints in docs/notes/env-r32/STATE.md).
+- **What changed:** Stage 5 — neon floor seams → dark grout + rough stone, light moved onto the hall/throne/pillars, carved
+  serpent modules (supplement GLB env_stage5_forms_r32.glb b5e9f4c6…; donor env_stage5_kit.glb unchanged), readable crates/urns.
+  Stage 3 — cool sky and cloud depth, darker grouped feathers with a lit spine lane, weathered arch, keep with a connected
+  foundation (JS only; eagle GLB unchanged).
+- **Open gaps (critics):** Stage 5 blocky sculpture/strap-like throne relief, repeated slabs and bays, dark niches, 14 donor
+  modules keep inherited QA defects. Stage 3 rigid repeated feather rows (comb-like wing), ringed neck, simple keep/arch forms.
+- **Not started (owner stopped after Stage 3):** Stage 4 (5.83), Stage 2 (6.08), bonus camp (6.67).
+- **Git:** branch environments-r32 = master 44926e0f + 9 commits (not merged, not pushed). GitHub main 87c7404d = master 44926e0f
+  (published by Luna 6 at the round start). At session end: fast-forward master to environments-r32, then
+  `node tools/publish-github.mjs --commit --push`. Dev server :5190 up; :5191-5193 down.
+
 # Resume point (2026-10-28 evening: Seraphine "Amazon" ACCEPTED by the owner → all hero models good to go; WAIT for owner)
 
 - **Seraphine r29 "Amazon" rebuild + r30 Opus xhigh fix + r31 select-screen animation:** owner after playtesting: "she looks

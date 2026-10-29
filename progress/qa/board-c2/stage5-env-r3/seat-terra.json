@@ -1,0 +1,50 @@
+{
+ "seat": "terra",
+ "item": "stage5-env",
+ "round": 3,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.83,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "Cohesive dark throne room, but chunky smooth forms and repetitive floor lack fine material definition."
+  },
+  "B": {
+   "score": 7,
+   "note": "Detailed coherent pixel architecture, though subdued and repetitive."
+  },
+  "C": {
+   "score": 9,
+   "note": "Rich architectural layering, atmospheric light and convincing material detail."
+  }
+ },
+ "blind_result": "Ours A below B and below modern reference C.",
+ "largest_gap": "The repeated serpent pillars in images/screens_1P-2P.jpg and images/material_crops_native-2x.jpg still read as blocky heads and broad plain coils rather than monumental carved serpents. Define a recognizable jaw and hood, layered scale relief and localized stone wear that remain legible at gameplay distance.",
+ "secondary_notes": [
+  "Throne relief is sparse and its large dark back reads as a flat panel (images/material_crops_native-2x.jpg).",
+  "The floor and walls repeat broad uniform panels, limiting richness (images/screens_1P-2P.jpg).",
+  "Flagged screen 1 windows show combat and effects changing across samples, but do not resolve the spike flags or establish continuous smoothness (extras/flagwindows/)."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "images/screens_1P-2P.jpg",
+  "images/morvane_boss_1P-2P.jpg",
+  "images/material_crops_native-2x.jpg",
+  "images/before_after_screen2.jpg",
+  "images/full_span_motion_sheets.jpg",
+  "images/low_and_halfsize_gray.jpg",
+  "pack.json",
+  "extras/flagwindows/s1-1P-tour_flagged-windows.png",
+  "extras/flagwindows/s1-2P-tour_flagged-windows.png",
+  "extras/crops/pillar_hood_coil_2x-nearest.png"
+ ]
+}

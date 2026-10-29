@@ -1,0 +1,54 @@
+{
+ "seat": "sol",
+ "item": "stage3-env",
+ "round": 3,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 7.5,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 8,
+  "innovation": 6.5
+ },
+ "avg": 6.92,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Crisp authored pixel silhouettes, confident colour separation and cohesive airborne action composition."
+  },
+  "B": {
+   "score": 6,
+   "note": "Distinct cool sky and warm bird, but repeated thick feather slabs and smooth toy-like head give a procedural, unfinished material impression; actors read against deck."
+  },
+  "C": {
+   "score": 7,
+   "note": "Cohesive textured pixel environment with clear action silhouettes, though limited depth and sparse ground detail by modern standards."
+  }
+ },
+ "blind_result": "Ours is B (6), below modern reference A (9) and original reference C (7). Blind scores saved before key access in seat-sol/blind-verdict.txt.",
+ "largest_gap": "The eagle's wing and foreground flank read as repeated rigid brown shingles rather than organic plumage (images/material-crops-native-2x.png; extras/fullframes/s0-1P-f18.png). Replace the uniform broad slabs with tapered, curved feather groups following wing anatomy, varied overlap and restrained barb detail, preserving the dark deck values. Fixed means the full 1600x900 camera reads a continuous feathered animal rather than a tiled platform, without brightening albedos.",
+ "secondary_notes": [
+  "The cooler sky and darker deck visibly improve separation versus the nonmatched historical and fresh donor frames (images/before-after.png). Fullframes and half-size grayscale show usable actor scale and silhouettes; dense 2P overlap still reduces clarity (extras/fullframes/s2-2P-f18.png; images/half-size-colour-grayscale.png).",
+  "Setpiece identity remains weak: the arch is an overtly faceted brown mass and the keep finale sheet lacks a clear architectural destination (extras/fullframes/arch.png; images/setpieces-arch-keep-ringout.png). Wing banking and ring-out support the eagle-stage brief, but motion is judged only from sampled tour/boss/setpiece sheets. 1P provides fireball/bite evidence; rider knock-off is evidenced only in 2P.",
+  "The melee spike remains flagged: frame 46 introduces an orange burst, without an obvious environment discontinuity in frames 40-48; continuous smoothness cannot be certified (extras/sheets/melee60-flag-window-f40-48.png). Reused performance evidence meets the <=12 ms Low gate, including Stage 3 repeat worst 7.95 ms; runtime/performance reports earn no craft credit (evidence-index.json; progress/tmp/env-r32-stage3-integration/evidence/perf-tables.md)."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "seat-sol/blind-verdict.txt",
+  "images/allscreens-1P-2P.png",
+  "images/wyrm-rider-1P-2P-fullspan.png",
+  "images/material-crops-native-2x.png",
+  "images/before-after.png",
+  "images/setpieces-arch-keep-ringout.png",
+  "images/half-size-colour-grayscale.png",
+  "images/low-quality-framing.png",
+  "extras/fullframes/ (all 17 frames inspected)",
+  "extras/stills/ (all 12 stills inspected)",
+  "extras/sheets/ (all eight tour sheets and both melee sheets inspected)",
+  "evidence-index.json",
+  "pack.json",
+  "progress/tmp/env-r32-stage3-integration/evidence/perf-tables.md"
+ ]
+}

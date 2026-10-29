@@ -1,0 +1,50 @@
+{
+ "seat": "luna",
+ "item": "stage5-env",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.3,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "Deliberate readable pixel-art throne room, but limited resolution and material depth trail modern 3D polish."
+  },
+  "B": {
+   "score": 9,
+   "note": "Rich cinematic hall with layered architecture and lighting; highly polished, though haze softens details."
+  },
+  "C": {
+   "score": 5,
+   "note": "Serpent hall theme reads, but dark block surfaces, repetition and sparse illumination feel unfinished."
+  }
+ },
+ "blind_result": "Ours (C) ranked below both references: A and B.",
+ "largest_gap": "The default belt view leaves the upper walls and serpent pillars nearly black while bright, uniform floor seams dominate; lift selective warm and green bounce onto the throne and pillar reliefs and keep the grout dark, so the hall's focal architecture reads before the floor. Visible across images/screens_1P-2P.jpg and images/material_crops_native-2x.jpg.",
+ "secondary_notes": [
+  "Captives are present but tiny and low contrast against their banners in images/screens_1P-2P.jpg.",
+  "Boss forms and phase shift read, but the throne silhouette and Morvane compete weakly in images/morvane_boss_1P-2P.jpg.",
+  "Full-span sheets show action and changing pit states; sampled sheets cannot establish timing details between frames."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "images/screens_1P-2P.jpg",
+  "images/morvane_boss_1P-2P.jpg",
+  "images/material_crops_native-2x.jpg",
+  "images/before_after_screen2.jpg",
+  "images/full_span_motion_sheets.jpg",
+  "sheets/s1-1P-tour-flagged-window.png",
+  "sheets/s1-2P-tour-flagged-window.png",
+  "sheets/s2-2P-melee33-flagged-window.png",
+  "probes/boss_probe_1P.json",
+  "probes/live_probe_screen2_2P.json"
+ ]
+}

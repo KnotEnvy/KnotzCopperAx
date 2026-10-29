@@ -1,0 +1,43 @@
+{
+  "seats": [
+    {
+      "seat": "luna",
+      "verdict": "FAIL",
+      "avg": 6.3
+    },
+    {
+      "seat": "opus",
+      "verdict": "FAIL",
+      "avg": 5
+    },
+    {
+      "seat": "sol",
+      "verdict": "FAIL",
+      "avg": 6.17
+    },
+    {
+      "seat": "sonnet",
+      "verdict": "FAIL",
+      "avg": 6.3
+    },
+    {
+      "seat": "terra",
+      "verdict": "FAIL",
+      "avg": 5.33
+    }
+  ],
+  "scores": {
+    "craft": 5,
+    "lighting_render": 6,
+    "readability": 7,
+    "juice_feel": 6,
+    "fidelity_to_brief": 7,
+    "innovation": 5
+  },
+  "avg": 6,
+  "passes": 0,
+  "verdict": "FAIL",
+  "required_passes": 3,
+  "seat_average_median": 6.17,
+  "method": "Per-axis medians and their mean (board_median.mjs avg); five-seat PASS requires >=3. Individual seat-average median supplied separately."
+}

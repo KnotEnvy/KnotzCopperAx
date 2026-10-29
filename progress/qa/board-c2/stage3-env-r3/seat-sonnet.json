@@ -1,0 +1,48 @@
+{
+ "seat": "sonnet",
+ "item": "stage3-env",
+ "round": 3,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6.5,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 6.5,
+  "innovation": 7
+ },
+ "avg": 6.67,
+ "blind_tiles": {
+  "A": {
+   "score": 8.5,
+   "note": "Crisp modern pixel art, clear sky/fighter value planes, rich detail"
+  },
+  "B": {
+   "score": 6,
+   "note": "3D eagle deck: cooler sky now separates, but deck/bird/feathers are one brown mass with repetitive scales and plank-stair wing"
+  },
+  "C": {
+   "score": 5.5,
+   "note": "16-bit Golden Axe era frame, low-res and flat but clean and readable"
+  }
+ },
+ "blind_result": "Key: B was ours. Below reference A (modern pixel-art), above/roughly equal to reference C (16-bit Golden Axe-era). Not at least equal to the modern reference, so blind gate fails.",
+ "largest_gap": "The eagle itself is the weakest craft element: in extras/fullframes/s0-1P-f18.png and images/material-crops-native-2x.png the near wing is a stack of flat horizontal plank strips with hard stair-stepped edges, the neck reads as a segmented worm tube, and the whole deck is one repeated scale tile in a single saturated umber with no lit spine lane or large-scale value variation. Fixed = wing as curved, tapering overlapping feather shells with soft edges and varied length/colour, a distinctly lit central lane, and deck scale tiling broken by large-scale light/dark patches so it no longer reads as one brown wall.",
+ "secondary_notes": [
+  "Sky/fighter separation clearly improved vs images/before-after.png BEFORE (cool blue-grey sea and spires now offset fighters), but deck-to-fighter value gap is still modest in images/half-size-colour-grayscale.png where deck, bird and wing sit in one dark grey band.",
+  "Arch low-poly faceted rock on left in extras/fullframes/arch.png looks like untextured primitive geometry next to the feather deck; keep pillars with lava cracks (keep.png, s0-2P-f18.png) are the strongest identity moments.",
+  "Wyrm Rider frames (boss-1P-fireball.png, boss-2P-knockoff.png) read well with warm red mount against cool sky; Low quality framing (low-s3-2P.png) matches live. Melee flagged window f40-48 shows only an orange burst, no visible visual hitch; motion judged from sampled frames only (12/60, 9 window frames), not continuous video."
+ ],
+ "evidence": [
+  "blind/blind.png + key.json (B=ours)",
+  "images/allscreens-1P-2P.png",
+  "images/wyrm-rider-1P-2P-fullspan.png",
+  "images/material-crops-native-2x.png",
+  "images/before-after.png",
+  "images/setpieces-arch-keep-ringout.png",
+  "images/half-size-colour-grayscale.png",
+  "images/low-quality-framing.png",
+  "extras/fullframes/ all 8 screen frames + boss-1P-fireball, boss-2P-knockoff, arch, keep, ringout, low-s3-2P",
+  "extras/sheets/ all 8 tour sheets + melee60-fullspan + melee60-flag-window-f40-48"
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "seat": "opus",
+ "item": "stage5-env",
+ "round": 3,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 5
+ },
+ "avg": 5.83,
+ "blind_tiles": {
+  "A": {
+   "score": 5,
+   "note": "Dark 3D throne hall; serpent pillar, green braziers and floor rings read, but surfaces flat/uniform, throne blocky and toy-like, large empty dark floor."
+  },
+  "B": {
+   "score": 6,
+   "note": "16-bit Golden Axe throne room; dense hand-drawn stone detail, clear staging, dated but cohesive."
+  },
+  "C": {
+   "score": 9,
+   "note": "Modern AAA-indie hall: warm volumetric light, ornate gilded architecture, strong depth layering and silhouettes."
+  }
+ },
+ "blind_result": "Ours (A) is below modern reference C (Trine 5) and slightly below Golden Axe reference B on crafted detail density; blind PASS condition not met.",
+ "largest_gap": "Serpent pillars and Throne of Coils have traded the r2 'inflated' look for coarse low-poly faceting that still does not read as carved stone. extras/crops/pillar_hood_coil_2x-nearest.png: hood now has ridge lines and the coil has chip notches, but the coil silhouette is a chain of flat-shaded polygon segments with hard angular breaks and uniform dark value, and the head is a box with square eye blocks. extras/crops/throne_head_relief_arms_2x-nearest.png: back panel is a flat near-black slab, the X straps are jagged tan planks, and the arm serpent heads are plain cubes with two green dots \u2014 no jaw, brow or bevelled stone mass. Fixed = in the same native/2x crops the coil reads as a smoothly-turned body with incised scale bands following its curvature, the throne arm heads have modelled jaws/brows with bevelled, edge-worn planes, and the back panel shows carved relief/value breakup via roughness and normal detail rather than brighter albedo.",
+ "secondary_notes": [
+  "Foreground floor (bottom ~25% of every frame in images/screens_1P-2P.jpg and images/low_and_halfsize_gray.jpg) is large uniform dark slabs with faint mottling; needs per-slab wear/roughness variation or foreground dressing so it stops reading as empty.",
+  "Wood crate (extras/crops/wood_crate, screens_1P-2P screen 1) still near-black brown with little plank/edge definition; painted urn is clearly improved and readable.",
+  "Flag windows (extras/flagwindows/s1-1P-tour, s1-2P-tour) show the clipcheck spikes coincide with hit FX, knockdowns and super flashes, no visible breakage; s1-2P f20\u2013f27 thumbnails show a differently framed/green-lit bottom strip during the super, which 4 fps sampling cannot resolve. Readability is acceptable: grayscale separates actors and phase-2 pits are legible (images/morvane_boss_1P-2P.jpg)."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "images/screens_1P-2P.jpg",
+  "images/material_crops_native-2x.jpg",
+  "images/morvane_boss_1P-2P.jpg",
+  "images/before_after_screen2.jpg (not pixel matched)",
+  "images/full_span_motion_sheets.jpg (4 fps sampling; cannot certify continuity)",
+  "images/low_and_halfsize_gray.jpg",
+  "extras/flagwindows/s1-1P-tour_flagged-windows.png",
+  "extras/flagwindows/s1-2P-tour_flagged-windows.png",
+  "extras/crops/pillar_hood_coil_2x-nearest.png",
+  "extras/crops/throne_head_relief_arms_2x-nearest.png",
+  "probes/reused_gates.json (reused perf, no craft credit)"
+ ]
+}

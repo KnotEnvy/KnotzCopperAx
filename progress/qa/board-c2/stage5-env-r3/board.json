@@ -1,0 +1,44 @@
+{
+  "seats": [
+    {
+      "seat": "luna",
+      "verdict": "FAIL",
+      "avg": 6.83
+    },
+    {
+      "seat": "opus",
+      "verdict": "FAIL",
+      "avg": 5.83
+    },
+    {
+      "seat": "sol",
+      "verdict": "FAIL",
+      "avg": 6.83
+    },
+    {
+      "seat": "sonnet",
+      "verdict": "FAIL",
+      "avg": 6.67
+    },
+    {
+      "seat": "terra",
+      "verdict": "FAIL",
+      "avg": 6.83
+    }
+  ],
+  "scores": {
+    "craft": 6,
+    "lighting_render": 7,
+    "readability": 8,
+    "juice_feel": 7,
+    "fidelity_to_brief": 7,
+    "innovation": 6
+  },
+  "avg": 6.83,
+  "passes": 0,
+  "verdict": "FAIL",
+  "passes_required": 3,
+  "aggregation": "Mean of per-axis medians from five independent medium seats, as board_median.mjs; original raw votes unchanged.",
+  "median_seat_avg": 6.83,
+  "round_status": "Final board for the single allowed env-r32 fix; no further Stage5 fix this round."
+}

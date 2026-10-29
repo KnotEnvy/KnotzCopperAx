@@ -1,0 +1,53 @@
+{
+ "seat": "sol",
+ "item": "stage5-env",
+ "round": 3,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 6,
+  "fidelity_to_brief": 8,
+  "innovation": 6
+ },
+ "avg": 6.83,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "Coherent dark serpent throne room and clear playing plane, but broad smooth stone, repeated slab grid and simplified chunky ornament leave a visibly constructed game-set impression."
+  },
+  "B": {
+   "score": 7,
+   "note": "Rich, consistent pixel texture and architectural relief with strong authored character; constrained palette flattens actor separation slightly."
+  },
+  "C": {
+   "score": 9,
+   "note": "Elaborate sculptural architecture, convincing material hierarchy and warm atmospheric depth; rich scene staging with readable central action."
+  }
+ },
+ "blind_result": "Ours A below Golden Axe B and below modern Trine 5 C; blind notes saved before key.",
+ "largest_gap": "The focal throne ornament reads as coarse angular strips and block faces rather than resolved carved serpent relief (images/material_crops_native-2x.jpg, throne row; images/screens_1P-2P.jpg, screen 2). Shape continuous articulated serpent bodies, recognizable jaws and intentional recessed carving, with localized edge wear; fixed means the throne reads as sculpted regalia at the gameplay camera without relying on brighter albedo.",
+ "secondary_notes": [
+  "images/before_after_screen2.jpg shows more angular hood/jaw structure and throne relief than the previous release, but is not pixel matched; urn and crate are readable in images/material_crops_native-2x.jpg.",
+  "images/screens_1P-2P.jpg and images/low_and_halfsize_gray.jpg support clear actor separation and restrained dark grout; repeated wall bays and slab grid still limit environmental richness.",
+  "Both extras/flagwindows PNGs show action/FX changes while room geometry remains recognizable; spike flags remain unresolved, and sampled sheets cannot certify continuous smoothness. Performance is reused (Low max 9.29ms/High max 1.37ms), with no craft credit."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/stage5-env-r3/blind/blind.png",
+  "progress/qa/board-c2/stage5-env-r3/blind/key.json",
+  "progress/qa/board-c2/stage5-env-r3/seat-sol/blind-verdict.txt",
+  "progress/qa/board-c2/stage5-env-r3/images/screens_1P-2P.jpg",
+  "progress/qa/board-c2/stage5-env-r3/images/morvane_boss_1P-2P.jpg",
+  "progress/qa/board-c2/stage5-env-r3/images/material_crops_native-2x.jpg",
+  "progress/qa/board-c2/stage5-env-r3/images/before_after_screen2.jpg",
+  "progress/qa/board-c2/stage5-env-r3/images/full_span_motion_sheets.jpg",
+  "progress/qa/board-c2/stage5-env-r3/images/low_and_halfsize_gray.jpg",
+  "progress/qa/board-c2/stage5-env-r3/pack.json",
+  "progress/qa/board-c2/stage5-env-r3/extras/flagwindows/s1-1P-tour_flagged-windows.png",
+  "progress/qa/board-c2/stage5-env-r3/extras/flagwindows/s1-2P-tour_flagged-windows.png",
+  "progress/qa/board-c2/stage5-env-r3/extras/crops/throne_head_relief_arms_native.png",
+  "progress/qa/board-c2/stage5-env-r3/extras/crops/pillar_hood_coil_native.png",
+  "progress/qa/board-c2/stage5-env-r3/extras/fullframes/live-default-s2-2P_6250ms.png"
+ ]
+}

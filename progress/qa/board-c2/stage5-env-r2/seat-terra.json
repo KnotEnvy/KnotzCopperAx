@@ -1,0 +1,51 @@
+{
+ "seat": "terra",
+ "item": "stage5-env",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 4,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 5,
+  "fidelity_to_brief": 6,
+  "innovation": 4
+ },
+ "avg": 5.33,
+ "blind_tiles": {
+  "A": {
+   "score": 7,
+   "note": "Cohesive ornate pixel architecture, though repetitive and muted."
+  },
+  "B": {
+   "score": 9,
+   "note": "Richly layered, dramatic architecture and lighting with strong focal hierarchy."
+  },
+  "C": {
+   "score": 4,
+   "note": "Repetitive smooth pillar forms and flat dark surfaces feel unfinished; black cube interrupts the scene."
+  }
+ },
+ "blind_result": "Ours C is below Golden Axe A and below modern Trine 5 B.",
+ "largest_gap": "The repeated serpent pillars are smooth, tubular, nearly featureless forms with blunt faces, so the hall's defining colossal statues read as oversized toys in stills/s0-2P.png and crops/serpent_hood_coil_2x-nearest.png. Give the hood, head and coils a convincing carved stone surface, anatomical relief and deliberate edge wear that remain legible at the default camera without brightening albedos; verify across both gallery and throne framing.",
+ "secondary_notes": [
+  "images/before_after_screen2.jpg shows dark grout and a more visible upper hall compared with the historical nonmatched frame, but the walls and throne remain broadly smooth and sparse (images/material_crops_native-2x.jpg).",
+  "A black square object interrupts the arena in stills/s1-2P.png; investigate its rendering and ensure it reads as an intended prop at game distance.",
+  "The sampled full-span and flagged-window sheets show action and effects at the spike windows, but cannot establish continuous motion or rule out brief pops; see sheets/s1-1P-tour-flagged-window.png, sheets/s1-2P-tour-flagged-window.png and sheets/s2-2P-melee33-flagged-window.png."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/stage5-env-r2/blind/blind.png",
+  "progress/qa/board-c2/stage5-env-r2/blind/key.json",
+  "progress/qa/board-c2/stage5-env-r2/images/screens_1P-2P.jpg",
+  "progress/qa/board-c2/stage5-env-r2/images/morvane_boss_1P-2P.jpg",
+  "progress/qa/board-c2/stage5-env-r2/images/material_crops_native-2x.jpg",
+  "progress/qa/board-c2/stage5-env-r2/images/before_after_screen2.jpg",
+  "progress/qa/board-c2/stage5-env-r2/images/full_span_motion_sheets.jpg",
+  "progress/qa/board-c2/stage5-env-r2/stills/s0-2P.png",
+  "progress/qa/board-c2/stage5-env-r2/stills/s1-2P.png",
+  "progress/qa/board-c2/stage5-env-r2/crops/serpent_hood_coil_2x-nearest.png",
+  "progress/qa/board-c2/stage5-env-r2/sheets/s1-1P-tour-flagged-window.png",
+  "progress/qa/board-c2/stage5-env-r2/sheets/s1-2P-tour-flagged-window.png",
+  "progress/qa/board-c2/stage5-env-r2/sheets/s2-2P-melee33-flagged-window.png"
+ ]
+}

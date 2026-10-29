@@ -1,0 +1,126 @@
+{
+  "item": "stage3-env",
+  "round": 3,
+  "images": [
+    {
+      "path": "blind/blind.png",
+      "what": "Blind comparison: three tiles labelled A-C in randomised order, compared with two shipped reference images. HUD and title text trimmed from every tile. Key withheld until judged: blind/key.json."
+    },
+    {
+      "path": "images/allscreens-1P-2P.png",
+      "what": "Live Stage 3 tours at 1600x900, default belt camera, RTX 5070: screens 0-3 as rows, 1P block above 2P block; frames 6, 18 and 30 of 36 at 250 ms steps after a 6 s warm. Heroes per screen are printed in the header. Each tile is the window y 215-800 of the frame."
+    },
+    {
+      "path": "images/wyrm-rider-1P-2P-fullspan.png",
+      "what": "Wyrm Rider boss runs, 1P (Brann) above 2P (Seraphine + Gorrim): 16 frames evenly spaced over the full 95-frame run (frames 0-14 intro, 15-94 fight, 200 ms steps). Labels give frame, phase, time and the rider state and move from the run's own log (probes/boss-1P-identity.json, probes/boss-2P-identity.json)."
+    },
+    {
+      "path": "images/material-crops-native-2x.png",
+      "what": "Six crops cut from one live 1600x900 still (screen 0, Brann 1P, 6.25 s), each at native size and at 2x nearest-neighbour: spine-lane feather layering, grazing far-wing rows, near flank and primaries, neck and head-body join, cloud band, distant stone."
+    },
+    {
+      "path": "images/before-after.png",
+      "what": "Three stacked windows of the same screen and hero: HISTORICAL old-board shot (progress/shots/stage3-env/critic-r2/s0/shot.png, an earlier build and pose, labelled NOT matched); BEFORE: fresh capture of the pre-round donor build (frozen d58a7801 dist); AFTER: fresh capture of the live Stage 3 build. Screen 0, Brann 1P, 6.25 s. No pixel-match is claimed."
+    },
+    {
+      "path": "images/setpieces-arch-keep-ringout.png",
+      "what": "Set pieces on the live build: arch sweep (screen 2, Seraphine 1P, frames 13-35 of 36 at 250 ms); keep finale (screen 3, Brann 1P, frames 7-23 of 24 at 500 ms, after the stage finale hook); ring-out at the camera-side warning lip (screen 3, Brann 1P, frames 8-29 at 100 ms; a viper foe is knocked over the lip at 3.05 s)."
+    },
+    {
+      "path": "images/half-size-colour-grayscale.png",
+      "what": "Half-size (800 px wide) window frames, colour and grayscale side by side: screen 0 Brann 1P frame 10; screen 2 Brann+Gorrim frame 18; screen 3 Seraphine+Gorrim frame 22."
+    },
+    {
+      "path": "images/low-quality-framing.png",
+      "what": "Low quality (quality=low) stills at 6.25 s, live build: screen 0 Brann 1P (top) and screen 3 Seraphine+Gorrim 2P (bottom)."
+    }
+  ],
+  "clips": [
+    {
+      "path": "clips/tour-screen0-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/tour-screen0-2P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/tour-screen1-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/tour-screen1-2P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/tour-screen2-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/tour-screen2-2P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/tour-screen3-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/tour-screen3-2P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/melee60-screen0-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 1 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/wyrm-rider-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/wyrm-rider-2P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/arch-sweep-screen2-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/keep-finale-screen3-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/ringout-screen3-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "stage3-runtime-identity",
+      "path": "probes/stage3-runtime-identity.json",
+      "headline": "Runtime identity per run: stage3 at ready and at end; live arm eagle GLB response 7b9235f4 with 92 pale deck cards and rim 0.13; base arm 426 cards and rim 0.55; no page, console or game errors; no unlinked programs."
+    },
+    {
+      "name": "boss-1P-identity",
+      "path": "probes/boss-1P-identity.json",
+      "headline": "Wyrm Rider 1P run log: bossIntro at 12.68 s; rider beast_fireball attacks from frame 3; beast_bite at frame 76 (25.75 s); no knock-off event in the 19 s span."
+    },
+    {
+      "name": "boss-2P-identity",
+      "path": "probes/boss-2P-identity.json",
+      "headline": "Wyrm Rider 2P run log: bossIntro at 44.58 s; beast_fireball from frame 19; wyrm_leap move at 46.08 s; mounts:riderOff at 53.25 s with the rider unhorsed and knocked down from frame 55."
+    },
+    {
+      "name": "ringout-foot-ruffle",
+      "path": "probes/ringout-foot-ruffle.json",
+      "headline": "Ring-out run: viper foe ring-out event at 3.05 s; foot-ruffle uniform active in 30 of 30 sampled frames."
+    }
+  ],
+  "errors": [
+    "Capture retry: the ring-out run's first attempt failed (browser closed during setup). The dev server and shared display were found down right after that attempt; the server was restored and the ring-out run was rerun clean. The failed attempt is not in the pack.",
+    "Clipcheck flag kept: melee60-screen0-1P spike at 1.52 s (frame 46, 3.07x the median change). An orange burst effect appears at that frame; the clip has no freeze, flash or blank flags.",
+    "Console warnings, not errors, in affected live and base runs: THREE.GLTFLoader 'Missing min/max properties for accessor POSITION' (4 in affected runs; some runs log none). No page or console errors, no game errors, no GPU resets, no striped or black readbacks.",
+    "Limit: the HISTORICAL shot is from an earlier build and pose and is labelled nonmatched. The BEFORE/AFTER pair is fresh but not pixel-matched.",
+    "Limit: the 1P Wyrm Rider run covers 19 s and logs no knock-off; the knock-off frames come from the 2P run only."
+  ],
+  "key": "blind/key.json"
+}

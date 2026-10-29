@@ -1,0 +1,47 @@
+{
+ "seat": "sonnet",
+ "item": "stage3-env",
+ "round": 4,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6.5,
+  "readability": 7,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 7,
+  "innovation": 7
+ },
+ "avg": 6.67,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Polished modern pixel-art sky stage with clean silhouettes and clouds"
+  },
+  "B": {
+   "score": 6,
+   "note": "Golden Axe arcade reference; dated but coherent and readable"
+  },
+  "C": {
+   "score": 5,
+   "note": "Ours: 3D eagle back, repetitive brown feather shingles, clay-like head, small fighters, monochrome palette"
+  }
+ },
+ "blind_result": "Key: A=TMNT modern reference, B=Golden Axe reference, C=ours. Ours is below the modern reference (A) and roughly comparable to or slightly above B in 3D depth but not in polish coherence; fails the blind gate.",
+ "largest_gap": "The eagle deck, wing and flank are still near-uniform repeated brown feather shingles in stepped, ruler-straight rows (images/01 all four rows, images/03 spine lane and near flank crops, extras/fullframes/arch-1P-row17.png). Wing reads as stacked slats/stairs, with no curved tapering feather groups, no anatomical transitions between coverts, secondaries and primaries, and little vane/shaft response. The head and neck are a different, smooth sculpted material. Fixed means: distinct feather groups of varying size and curvature, the wing silhouette reading as an organic taper rather than a stair-stepped wedge, visible shaft/vane value variation and contact occlusion, and a deck-to-flank-to-neck material transition, all verified at 1600x900 without brightening albedos.",
+ "secondary_notes": [
+  "Keep base in images/03 crop 6 is flat grey-violet primitive slab/cylinders with emissive rectangles; reads as programmer art next to the feathers.",
+  "Arch stone in extras/fullframes/arch-1P-row17.png is a dark muddy brown cloud-like mass with a faint streaked texture, so it does not read as carved stone; the arch sweep frames (images/04 row 1) show it popping into view as a brown blob.",
+  "Fighters stay readable (images/06 grayscale half-size, images/01), though the deck is monochrome orange-brown close to hero skin tones in Brann/Seraphine rows; Wyrm Rider frames (images/02) are small and busy but legible."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "images/01-allscreens-1P-2P-fullframe-overview.png",
+  "images/02-wyrm-rider-1P-2P-phases.png",
+  "images/03-material-crops-native-2x.png",
+  "images/04-arch-keep-ringout-setpieces.png",
+  "images/05-prev-r3-vs-fresh-final-nonmatched.png",
+  "images/06-low-halfgrey-fullspan-motion.png",
+  "extras/fullframes/arch-1P-row17.png"
+ ]
+}

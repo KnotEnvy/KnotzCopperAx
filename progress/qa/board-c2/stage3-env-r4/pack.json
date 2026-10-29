@@ -1,0 +1,140 @@
+{
+  "item": "stage3-env",
+  "round": 4,
+  "images": [
+    {
+      "path": "blind/blind.png",
+      "what": "Blind comparison: three tiles labelled A-C in randomised order, compared with two shipped reference images. HUD and banner trimmed from the in-game tile; the Golden Axe reference HUD is cropped; the modern reference has no HUD. Key withheld until judged: blind/key.json."
+    },
+    {
+      "path": "images/01-allscreens-1P-2P-fullframe-overview.png",
+      "what": "Live Stage 3 default-belt camera, 1600x900, full frames (HUD included), 2 columns (1P left, 2P right), rows for screens 0-3. Tour frame 18 of 36 (250 ms steps after a 6 s warm). Heroes per row in the labels."
+    },
+    {
+      "path": "images/02-wyrm-rider-1P-2P-phases.png",
+      "what": "Live Wyrm Rider runs. 1P (Brann) top row, 2P (Seraphine + Gorrim) bottom row, six frames each from the 95-frame runs at 200 ms steps. Labels give the frame index, intro (I) or fight (F), rider state and clip or move id, and game time, read from each run boss_frames log. The 1P run has no knockoff; the 2P run shows the rider unhorsed (frame 69)."
+    },
+    {
+      "path": "images/03-material-crops-native-2x.png",
+      "what": "Six crops from live 1600x900 frames at 2x nearest: far wing rows and primaries, spine lane overlap, neck and head join, near flank (fresh still, screen 0 Brann 1P, 6.25 s), arch stone (arch sweep frame 17 of 48) and keep base (keep finale frame 21 of 28). The arch-stone crop is mostly dark cloud behind the arch."
+    },
+    {
+      "path": "images/04-arch-keep-ringout-setpieces.png",
+      "what": "Set pieces on the live build: arch sweep 1P (Seraphine, frames 10, 14, 18, 22 of 48 at 250 ms); keep finale 1P (Brann, frames 6, 13, 21, 26 of 28 at 500 ms, after the stage keep hook); ring-out 1P (Brann, frames 1, 4, 8, 12 of 30 at 100 ms; the viper is on the camera-side lip and drops off it)."
+    },
+    {
+      "path": "images/05-prev-r3-vs-fresh-final-nonmatched.png",
+      "what": "Top: a frame from the previous round pack (screen 0 Brann 1P, tour frame 18 of 36). Bottom: a fresh live frame of the same screen, hero and index. Not pixel-matched: the frames come from separate captures with different timing."
+    },
+    {
+      "path": "images/06-low-halfgrey-fullspan-motion.png",
+      "what": "Top: Low quality stills (screen 0 Brann 1P; screen 3 Seraphine+Gorrim 2P) at 6.25 s. Middle: half-size (800 px) grayscale of tour frame 18 for the same two runs. Bottom: six evenly spaced frames across the full 36-frame screen 3 2P tour (frames 1, 8, 15, 22, 29, 36)."
+    }
+  ],
+  "clips": [
+    {
+      "path": "clips/arch-sweep-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/arch-sweep-2P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/keep-finale-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/melee60-s0-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/ringout-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/tour-s0-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/tour-s0-2P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/tour-s1-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/tour-s1-2P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/tour-s2-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/tour-s2-2P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/tour-s3-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/tour-s3-2P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/wyrm-rider-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/wyrm-rider-2P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "wyrm-rider-1P-frames",
+      "path": "probes/wyrm-rider-1P-frames.json",
+      "headline": "1P run, 95 frames at 200 ms (15 intro, 80 fight). Boss events: screech 5 s, bossIntro 12.68 s, screech 26.4 s; move ids wyrm_poke/wyrm_backflip; clips beast_fireball and beast_bite seen in rider state. No knockoff in this 1P run (not required; disclosed)."
+    },
+    {
+      "name": "wyrm-rider-2P-frames",
+      "path": "probes/wyrm-rider-2P-frames.json",
+      "headline": "2P run, 95 frames at 200 ms. Events: bossIntro 39.03 s, mounts:riderOff 50.17 s (rider unhorsed, knockdown, getup, stagger, hitstun, poke, remount rows 69-94). Boss moves wyrm_poke/wyrm_backflip logged."
+    },
+    {
+      "name": "arch-sweep-1P-setpiece",
+      "path": "probes/arch-sweep-1P-setpiece.json",
+      "headline": "Arch sweep probe, 48 frames at 250 ms, live Stage 3 1P; arch onPass counts and keep identity per row; 48 raw HDR samples finite, none invalid."
+    },
+    {
+      "name": "keep-finale-1P-setpiece",
+      "path": "probes/keep-finale-1P-setpiece.json",
+      "headline": "Keep finale probe after toKeep, 28 frames at 500 ms; keep identity serpentKeep, 28 meshes, 1649 vertices, all in frame at the keep finale; 28 raw HDR samples finite."
+    },
+    {
+      "name": "ringout-1P-frames",
+      "path": "probes/ringout-1P-frames.json",
+      "headline": "Ring-out probe, grounded viper knocked at x -5 onto the camera-side lip at 3.05 s; foe state dead frames 1-12, removed at frame 13; foot-ruffle uniform present in 30/30 frames."
+    },
+    {
+      "name": "stage3-runtime-identity",
+      "path": "probes/stage3-runtime-identity.json",
+      "headline": "Four runtime source files and three GLBs checked against the promoted manifest (disk hashes; GLBs fetched over HTTP from :5190 public path). Live captures ran on the RTX 5070 with no asset or distribution override."
+    },
+    {
+      "name": "reused-final-gates",
+      "path": "probes/reused-final-gates.json",
+      "headline": "REUSED combined release: Lowallstages worst9.19ms (Stage3max8.24); native2560x1440High Stage3max1.77ms/Stage5max1.89ms. CPU/atlas PASS; no freshperf run."
+    }
+  ],
+  "errors": [
+    "Two capture setup/timing or hero-label attempts retained outside pack and replaced; ring-out composite frame-pick bug corrected.",
+    "The arch material crop is mispositioned; judge the visible stone in extras/fullframes/arch-1P-row17.png. Keep foundation is partly occluded in these game-camera frames.",
+    "Boss1P has no knockoff; Boss2P unhorsed from frame69. Comparison with priorr3 is not pixel-matched.",
+    "Motion is sampled: tours/arch250ms, boss200ms, keep500ms, ring100ms, melee33ms. Some MP4s encode sampled frames faster than game time (arch48frames1.55s, boss95frames3.1s, keep28frames.89s); judge event timing from labelled sheets/probes, not playbackduration. All raw clipcheck counts are zero, not a continuous-motion guarantee."
+  ],
+  "key": "blind/key.json"
+}

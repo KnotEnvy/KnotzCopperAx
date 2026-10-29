@@ -1,0 +1,102 @@
+{
+  "item": "stage5-env",
+  "round": 2,
+  "images": [
+    {
+      "path": "blind/blind.png",
+      "what": "Blind three-tile comparison, neutral labels A, B, C, shuffled order; HUD-free tiles at equal height."
+    },
+    {
+      "path": "images/screens_1P-2P.jpg",
+      "what": "Fresh 1600x900 stage-mode stills, 0.75 scale, grid of 2 rows x 3 columns. Row 1 = 1P runs, row 2 = 2P runs; columns = screen 0, screen 1, screen 2. Heroes per run: screen 0 1P Brann, 2P Brann + Seraphine; screen 1 1P Gorrim, 2P Gorrim + Seraphine; screen 2 1P Seraphine, 2P Brann + Gorrim. Captured at 6250 ms warm, seed 1, bots on, default belt camera. Gallery statues, serpent pillars, abyss floor and throne are in frame."
+    },
+    {
+      "path": "images/morvane_boss_1P-2P.jpg",
+      "what": "Fresh 1600x900 stills from the Morvane boss scenario at screen 2, 0.5 scale, 2 rows x 3 columns. Row 1 = 1P (Seraphine), row 2 = 2P (Brann + Gorrim). Columns: phase 1 still (about 12 s), phase-shift frame (triggered by bot hits), phase 2 with pit states at 2. Boss identity confirmed in boss_probe (typeId boss_morvane, Morvane Deathcoil)."
+    },
+    {
+      "path": "images/material_crops_native-2x.jpg",
+      "what": "Five material crops from fresh stills, each row showing the native-pixel crop at left and a 2x nearest-neighbour enlargement at right. Rows: dark floor, grout and reflection (screen 2 2P still); upper wall and recessed niche (screen 1 2P still); serpent hood and coil on pillar (screen 2 2P still); throne back and relief (screen 2 2P still); captive hanging on chain beside banner (screen 2 2P still). Simple dark surfaces are included without selecting light or effect-covered frames."
+    },
+    {
+      "path": "images/before_after_screen2.jpg",
+      "what": "Before/after panel. Left: historical screen 2 frame from the earlier board round-1 pack for this item (2026-09-26 build, different timing, not matched to the fresh frame). Right: fresh screen 2 2P still from the current live build at 6250 ms warm. The two frames are not pixel-matched and not captured at the same game time."
+    },
+    {
+      "path": "images/full_span_motion_sheets.jpg",
+      "what": "Full-span contact sheets, stacked. Top: screen 2 2P tour, 36 frames at 250 ms over 8.75 s, 12 evenly spaced tiles. Middle: Morvane 1P, 48 frames at 250 ms, 12 evenly spaced tiles across the whole scenario span (intro, phase 1, phase shift, phase 2 and pits). Bottom: Morvane 2P, same scenario span. Heroes Brann, Gorrim and Seraphine are visible across these sheets."
+    }
+  ],
+  "clips": [
+    {
+      "path": "clips/s0-1P-tour.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/s0-2P-tour.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/s1-1P-tour.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 2 (7.00 s, 7.25 s) \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/s1-2P-tour.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 4 (4.75 s, 5.00 s, 6.50 s, 6.75 s) \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/s2-1P-tour.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/s2-2P-tour.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/s2-2P-melee33.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 4 (1.19 s, 1.22 s, 1.25 s, 1.29 s) \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/boss-1P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "clips/boss-2P.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "boss_probe_1P",
+      "path": "probes/boss_probe_1P.json",
+      "headline": "Morvane 1P (Seraphine, screen 2, fresh): actor typeId boss_morvane (Morvane Deathcoil) hp 302. Events bossIntro 7.85 s, boss:phaseShift 20.65 s, bossPhase 23.57 s. HP 302 to 286 to 151 to 129. Pits 2/2/2 at the end."
+    },
+    {
+      "name": "boss_probe_2P",
+      "path": "probes/boss_probe_2P.json",
+      "headline": "Morvane 2P (Brann + Gorrim, screen 2, fresh): actor typeId boss_morvane (Morvane Deathcoil) hp 636. Events bossIntro 8.25 s, boss:phaseShift 18.37 s, bossPhase 21.28 s. HP 636 to 590 to 318 to 217. Pits 2/2/2 at the end."
+    },
+    {
+      "name": "live_probe_screen0_2P",
+      "path": "probes/live_probe_screen0_2P.json",
+      "headline": "Live default path on the dev server (no routing parameter), screen 0 2P, fresh: kit.source.forms status glb, url /assets/models/env_stage5_forms_r32.glb, replaced pillar, pillar_lo, throne (tris 14112, 6862, 14968), ignored none. Network: forms 200 sha256 e4d8b564, donor env_stage5_kit 200 sha256 9744a71b. Census per module: pillar 6 objects/11 instances, pillar_lo 2/2, throne 1/1. Errors none."
+    },
+    {
+      "name": "live_probe_screen2_2P",
+      "path": "probes/live_probe_screen2_2P.json",
+      "headline": "Live default path, screen 2 2P, fresh: same routing as screen 0 (forms glb e4d8b564 replaces pillar, pillar_lo, throne; donor 9744a71b unchanged). Draw calls 93, triangles 683414, errors none."
+    },
+    {
+      "name": "perf_reused_release_measurement",
+      "path": "progress/tmp/env-r32-stage5-integration/perf-low/summary.md",
+      "headline": "REUSED release measurement, not re-run here: Low 1920x1080 about 1650 Ti estimate, stages 1 to 5 all phases, max 8.81 ms (Stage 4 boss, identical code in both arms), gate 12 ms PASS. Stage 5 candidate vs base ratios 1.023 to 1.041. High 2560x1440 RTX 5070 Stage 5 1.09 to 1.23 ms."
+    }
+  ],
+  "errors": [
+    "Capture attempts that failed and were retried clean, kept on disk outside the pack: (1) Stage 5 screen 0 1P still, module import failed (ERR_NETWORK_CHANGED), stage fell back to test level; (2) Morvane 1P boss run, same module import failure, boss probe not produced; (3) blind source run, browser closed during ready. None of the retried captures reported page, console or game errors.",
+    "Console warning in all stage-mode captures: THREE.GLTFLoader 'Missing min/max properties for accessor POSITION' (inherited donor kit warning, also present in the previous build). No page errors, no game errors, no GPU events, no striped or black readbacks in any capture in this pack.",
+    "Original clipcheck spike flags retained. Supplemental flagged-window sheets were extracted for direct visual inspection; flags coincide with action/FX and camera changes in these sampled frames, and are not automatically classified as bugs or dismissed. No freeze, flash or blank flags."
+  ],
+  "key": "blind/key.json",
+  "notes": "Fresh captures from the live dev server, RTX 5070 (ANGLE D3D12), 1600x900, seed 1 for ordinary evidence captures. Supplemental forms GLB routing verified in live probes. Inherited donor kit QA defects remain outside the supplement and are not claimed clean. No pixel-match claim is made for the before/after panel."
+}

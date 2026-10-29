@@ -1,0 +1,51 @@
+{
+ "seat": "terra",
+ "item": "stage3-env",
+ "round": 3,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5.5,
+  "lighting_render": 6.5,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6.5,
+  "innovation": 6
+ },
+ "avg": 6.25,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Cohesive, vibrant pixel art with clear action and atmospheric depth."
+  },
+  "B": {
+   "score": 6,
+   "note": "Recognizable giant bird and depth, but repetitive coarse feathers and subdued lighting look less finished."
+  },
+  "C": {
+   "score": 7,
+   "note": "Readable figures and textured ground, though sparse composition and low-resolution rendering limit polish."
+  }
+ },
+ "blind_result": "Ours B is below reference A and below reference C.",
+ "largest_gap": "The eagle's wing and deck read as mechanically repeated, blunt feather slabs rather than an organic flying creature: extras/fullframes/s0-1P-f18.png and images/material-crops-native-2x.png expose uniform rows and hard gaps. Vary feather silhouette, taper, overlap and transitions across wing and body so the full-frame silhouette reads as a continuous articulated eagle, without brightening albedos.",
+ "secondary_notes": [
+  "images/before-after.png shows a cooler sky and darker deck that separate the fighter and bird more clearly than the fresh donor; the comparisons are not pixel matched, and the historical image is nonmatched.",
+  "images/setpieces-arch-keep-ringout.png and extras/fullframes/keep.png do not clearly communicate a keep arrival in the sampled finale; probes/ringout-foot-ruffle.json records a ring-out.",
+  "Motion judgments are limited to sampled sheets, not continuous playback. extras/sheets/melee60-flag-window-f40-48.png shows an orange burst at flagged frame 46; pack.json reports a 3.07x spike, not a cleared flag. Reused Low worst 8.71 ms is under the 12 ms gate."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/stage3-env-r3/blind/blind.png",
+  "progress/qa/board-c2/stage3-env-r3/blind/key.json",
+  "progress/qa/board-c2/stage3-env-r3/images/allscreens-1P-2P.png",
+  "progress/qa/board-c2/stage3-env-r3/images/material-crops-native-2x.png",
+  "progress/qa/board-c2/stage3-env-r3/images/before-after.png",
+  "progress/qa/board-c2/stage3-env-r3/images/half-size-colour-grayscale.png",
+  "progress/qa/board-c2/stage3-env-r3/images/wyrm-rider-1P-2P-fullspan.png",
+  "progress/qa/board-c2/stage3-env-r3/images/setpieces-arch-keep-ringout.png",
+  "progress/qa/board-c2/stage3-env-r3/images/low-quality-framing.png",
+  "progress/qa/board-c2/stage3-env-r3/extras/fullframes/",
+  "progress/qa/board-c2/stage3-env-r3/extras/sheets/",
+  "progress/qa/board-c2/stage3-env-r3/pack.json",
+  "progress/qa/board-c2/stage3-env-r3/probes/ringout-foot-ruffle.json"
+ ]
+}

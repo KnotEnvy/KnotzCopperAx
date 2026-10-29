@@ -1,0 +1,49 @@
+{
+ "seat": "luna",
+ "item": "stage5-env",
+ "round": 3,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.83,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "Dark 3D throne room with clear staging, but smooth broad forms and low material detail."
+  },
+  "B": {
+   "score": 6,
+   "note": "Readable Golden Axe pixel art with texture character, though limited detail and dated rendering."
+  },
+  "C": {
+   "score": 9,
+   "note": "Polished ornate hall, rich warm lighting, and strong dramatic composition."
+  }
+ },
+ "blind_result": "Ours was tile A: roughly equal to Golden Axe B at first glance, below modern reference C.",
+ "largest_gap": "Serpent pillars and throne still read as smooth, inflated toy-like masses at gameplay distance; add camera-legible hood plates, jaw and coil relief, and localized chipped stone edges with roughness variation. The pillar hood/coil and throne relief crops in images/material_crops_native-2x.jpg show the remaining simplification.",
+ "secondary_notes": [
+  "Crate and urn props remain very dark and low contrast in images/material_crops_native-2x.jpg.",
+  "Floor and wall surfaces repeat broad uniform blocks; grout/reflections are restrained, but variation remains limited.",
+  "Screen 1 tours retain spike flags at the listed times; flagged windows show sampled combat/action only and cannot establish continuous smoothness."
+ ],
+ "evidence": [
+  "images/screens_1P-2P.jpg",
+  "images/morvane_boss_1P-2P.jpg",
+  "images/material_crops_native-2x.jpg",
+  "images/before_after_screen2.jpg (nonmatched previous-release comparison)",
+  "images/full_span_motion_sheets.jpg",
+  "images/low_and_halfsize_gray.jpg",
+  "extras/flagwindows/s1-1P-tour_flagged-windows.png",
+  "extras/flagwindows/s1-2P-tour_flagged-windows.png",
+  "probes/boss_probe_1P.json",
+  "probes/boss_probe_2P.json",
+  "probes/reused_gates.json (reused performance only; no craft credit)"
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "seat": "sol",
+ "item": "stage5-env",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5,
+  "lighting_render": 6,
+  "readability": 8,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 5
+ },
+ "avg": 6.17,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "Cohesive detailed pixel masonry and clear throne silhouette, but coarse repeated paving and limited depth/value separation."
+  },
+  "B": {
+   "score": 9,
+   "note": "Rich architectural layering, controlled warm atmospheric depth, strong material detailing and expressive action silhouettes."
+  },
+  "C": {
+   "score": 5,
+   "note": "Readable actors and dark tiled belt, but smooth inflated serpent shapes, repeated block walls, sparse surface detail and isolated green lamps give a basic game-kit appearance."
+  }
+ },
+ "blind_result": "Blind verdict saved before opening key: ours C (5) below Golden Axe A (6) and below modern Trine 5 B (9).",
+ "largest_gap": "The colossal serpent pillars dominating screens 0-2 read as smooth inflated tubes and blunt masks rather than crafted obsidian monuments (stills/s0-1P.png; crops/serpent_hood_coil_native.png). Give the existing statues sharply defined carved hood plates, articulated jaws and deliberate scale relief with localized chipped edges and roughness variation; verify that carved planes and stone wear read at the default belt camera without brighter albedos, while heroes retain their present separation.",
+ "secondary_notes": [
+  "The previous neon-floor gap is visibly corrected: dark recessed seams and restrained reflections in crops/floor_grout_reflection_native.png leave the actors clear; images/before_after_screen2.jpg also shows more legible upper architecture, but its historical frame is nonmatched. Lighting remains broad and shallow across repeated wall bays (stills/s1-2P.png).",
+  "The throne has a clear focal placement but soft head ornaments and sparse loop relief still read as basic smooth forms; the relic is nearly edge-on in the default screen-2 still (crops/throne_relief_native.png; stills/s2-2P.png). Witchfire, captives and phase-2 pits convey the specified identity (stills/boss-1P_p2-pits.png), without reaching modern-reference craft.",
+  "Motion judged only from all full-span sheets and three flagged-window sheets, not video playback. Actors remain distinguishable against the environment, and phase-2 holes have clear luminous boundaries. Flagged samples show action/FX and camera changes; they neither establish nor exclude a timing defect (sheets/s1-1P-tour-flagged-window.png; sheets/s1-2P-tour-flagged-window.png; sheets/s2-2P-melee33-flagged-window.png)."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "seat-sol/blind-verdict.txt",
+  "images/screens_1P-2P.jpg",
+  "images/morvane_boss_1P-2P.jpg",
+  "images/material_crops_native-2x.jpg",
+  "images/before_after_screen2.jpg",
+  "images/full_span_motion_sheets.jpg",
+  "stills/s0-1P.png",
+  "stills/s0-2P.png",
+  "stills/s1-1P.png",
+  "stills/s1-2P.png",
+  "stills/s2-1P.png",
+  "stills/s2-2P.png",
+  "stills/boss-1P_p1-still.png",
+  "stills/boss-1P_p2-shift.png",
+  "stills/boss-1P_p2-pits.png",
+  "stills/boss-2P_p1-still.png",
+  "stills/boss-2P_p2-shift.png",
+  "stills/boss-2P_p2-pits.png",
+  "crops/serpent_hood_coil_native.png",
+  "crops/serpent_hood_coil_2x-nearest.png",
+  "crops/throne_relief_native.png",
+  "crops/throne_relief_2x-nearest.png",
+  "crops/upper_wall_niche_native.png",
+  "crops/upper_wall_niche_2x-nearest.png",
+  "crops/floor_grout_reflection_native.png",
+  "crops/floor_grout_reflection_2x-nearest.png",
+  "crops/captive_chain_support_native.png",
+  "crops/captive_chain_support_2x-nearest.png",
+  "sheets/s0-1P-tour_sheet.png",
+  "sheets/s0-2P-tour_sheet.png",
+  "sheets/s1-1P-tour_sheet.png",
+  "sheets/s1-2P-tour_sheet.png",
+  "sheets/s2-1P-tour_sheet.png",
+  "sheets/s2-2P-tour_sheet.png",
+  "sheets/s2-2P-melee33_sheet.png",
+  "sheets/boss-1P_sheet.png",
+  "sheets/boss-2P_sheet.png",
+  "sheets/s1-1P-tour-flagged-window.png",
+  "sheets/s1-2P-tour-flagged-window.png",
+  "sheets/s2-2P-melee33-flagged-window.png"
+ ]
+}
