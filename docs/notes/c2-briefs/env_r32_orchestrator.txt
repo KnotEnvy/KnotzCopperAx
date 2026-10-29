@@ -1,0 +1,150 @@
+KCA ENVIRONMENTS ROUND r32 — ORCHESTRATOR BRIEF (GPT-6 Astra, high)
+=====================================================================
+
+You are the ORCHESTRATOR of this round. You plan, write briefs, delegate, review evidence and decide. The builders,
+critics, fixers and runners do the hands-on work. Do small checks yourself (read files, view captures, run the board
+tools), but do not build scenes yourself. Opus 5.5 (the session lead) launched you; your final report goes back to Opus,
+who talks to the owner.
+
+Repo: /home/knotz2/code/KnotzCopperAx. Git branch: environments-r32 (already checked out; see GIT below).
+Node: N=/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (a harmless "fnm env" error may print).
+
+OWNER'S WORDS (2026-10-28, verbatim)
+"Lets now shift our direction to the environments that are under preforming. We want to still use our new 3d skill and
+apply the same teams approach that's described in the skill. We will use whichever models are best for their pieces and
+will use Astra high as our orchestrator this round and our first builds will be done by opus and sol xhigh's, critics
+Sonnet 5.5, Opus 5.5, Sol 6.1, Terra 6.1, and luna 6, all 5 models on medium effort. Our fixers this time will be Fable
+xhigh and Astra xhigh to give those final touches that really make things AAA. We will do no more than 1 round for each
+under preforming scene before moving on to our next focus area."
+The owner just accepted all hero models after a playtest. The bar the owner has used all session: no board score under
+6.5-7.
+
+SCENE QUEUE (lowest board first; all boards are a month old, so re-baseline each scene before planning)
+| # | item id      | scene                         | board | last board's largest gap (full text in progress/items/<id>.json) |
+| 1 | stage5-env   | Stage 5: Throne of Coils      | 5.00  | floor = glowing green neon grid (emissive seams), brightest plane; upper walls/back hall near-black; move light onto throne, serpent pillars, captives |
+| 2 | stage3-env   | Stage 3: Eaglespine Skies     | 5.75  | one beige-tan value band (cream marauders, tan feather deck, peach fog sky); needs 3 value planes: cooler deeper sky, darker umber deck with a lit spine lane, warm key rim on fighters |
+| 3 | stage4-env   | Stage 4: Serpent Keep Gates   | 5.83  | toy-block LEGO masonry: one brick size, saturated terracotta, crisp bevels; needs coursed ashlar, mixed blocks, recessed mortar, rain-dark wetness gradient, grime, cold grey stone warmed by torches |
+| 4 | stage2-env   | Stage 2: Shellback Crossing   | 6.08  | keratin growth bands read as tree rings / bullseyes / topo map; rectangular texture patch by the neck; then water foam/wake at the rim and a denser lived-in village lashed to the shell |
+| 5 | bonus-camp   | Thieves' Night camp (bonus)   | 6.67  | zero-thickness black wedge tents, slab bedrolls with barcode texture, box woodpile, square rock chips from kicks, oversized pots; tally row sits in the 2P column only |
+Items 1-4 are the core of the round. Do item 5 too if the first four finish (it is a scene and is under 7).
+Code: src/levels/stages/stage{2,3,4,5}.js + folders, src/levels/stages/bonus*, src/levels/EnvKit.js, LevelDirector.js;
+kits public/assets/models/env_stage{2_tortoise,3_eagle,4_kit,5_kit}.glb; notes docs/notes/<id>.md; spec docs/DESIGN.md
+(Golden Axe DNA: turtle village, eagle back, serpent keep, the throne hall). Stage 1 (lookdev-stage1, 7.58) is the
+house quality reference for environments: docs/notes/lookdev-stage1.md shows what worked.
+
+METHOD — the kca-model-builder skill + the team approach
+Read .claude/skills/kca-model-builder/SKILL.md and its references (blueprint-template.md has a gear/prop variant;
+engine-checks.md has capture URLs and perf tiers), docs/ART_PIPELINE.md and docs/ARCHITECTURE.md. Apply the skill's loop
+to environments:
+ 1. Blueprint first: docs/notes/blueprints/<id>_r32.md. Name the target read at the stage camera (1600x900, belt framing,
+    1P and 2P, fighters + foes): value planes (sky / far set / mid architecture / walkable lane / fighters), the hero set
+    pieces, the material groups, the lighting and grade plan, per-piece triangle and draw-call budget, LOD/low path, and
+    the failure modes from the earlier boards (progress/items/<id>.json history + docs/notes/<id>.md).
+ 2. Reference/key-art target: a Sol builder makes concept sheets with image generation (e.g. a paint-over of the scene at
+    the real stage camera framing with fighters in it, plus material close-ups). Save them under docs/refs/c2/envs/<id>/.
+    You review and approve them before the build starts. They are targets only; they never ship.
+ 3. Parametric, deterministic builds. Blender kit pieces follow build-script-rules.md and go through qa_model.py
+    (tools/blender-run.mjs only); scene code stays in the stage's JS files. One release per scene build step.
+ 4. Gates before promote: validate-glb on changed GLBs, qa_model.py clean, 0 console errors, stage tour + fight
+    captures at 1600x900 (1P and 2P, every screen of the stage, the boss screen if it has one), heroes and foes still read
+    in the first second, perf A/B against the base (see PERF). Promote atomically: back up the old asset(s), record the
+    sha256 before and after in the notes.
+ 5. Hand-off: a section in docs/notes/<id>.md (what changed, why, numbers, before/after panel paths, known issues).
+The team per scene (what the earlier per-model rounds used): reference artist → lead plan (blueprint + a parts/ownership
+interface + one brief per builder) → builders in parallel with disjoint file ownership → one integrator/release owner →
+gates → promote → board pack (runner) → critic seats → board median → fix round → final board. You are the lead
+planner. Pick one builder per scene as the integrator/release owner.
+
+TEAM — exact delegate_task targets (always pass these options)
+ Builders (first builds):
+  - Opus 5.5 xhigh: {"providerInstanceId":"claudeAgent","model":"claude-opus-5-5","options":{"effort":"xhigh","fastMode":false}}
+  - Sol 6.1 xhigh:  {"providerInstanceId":"codex","model":"gpt-6.1-sol","options":{"reasoningEffort":"xhigh"}}
+  Assign by strength. Suggested split (adjust per scene): Sol → reference sheets (image generation), Blender kit
+  geometry, texture/material bakes; Opus → stage JS scene composition, materials/shaders, lighting, fog and grade,
+  gameplay-safe layout (lanes, ring-outs, hazards), perf, integration and the single release. Several Opus or Sol
+  agents per scene are fine when the pieces are independent.
+ Critics (board seats, ALL medium; seat names in brackets):
+  - [sonnet] {"providerInstanceId":"claudeAgent","model":"claude-sonnet-5-5","options":{"effort":"medium"}}
+  - [opus]   {"providerInstanceId":"claudeAgent","model":"claude-opus-5-5","options":{"effort":"medium","fastMode":false}}
+  - [sol]    {"providerInstanceId":"codex","model":"gpt-6.1-sol","options":{"reasoningEffort":"medium"}}
+  - [terra]  {"providerInstanceId":"codex","model":"gpt-6.1-terra","options":{"reasoningEffort":"medium"}}
+  - [luna]   {"providerInstanceId":"codex","model":"gpt-6-luna","options":{"reasoningEffort":"medium"}}
+ Fixers (the one fix round per scene, "final touches that really make things AAA"):
+  - Fable 5.1 xhigh: {"providerInstanceId":"claudeAgent","model":"claude-fable-5-1","options":{"effort":"xhigh"}}
+  - Astra xhigh:     {"providerInstanceId":"codex","model":"gpt-6-astra","options":{"reasoningEffort":"xhigh"}}
+  Split each scene's fix list between them by strength with disjoint file ownership and ONE release owner.
+ Runners (board packs, commits, literal QA): Haiku 5.5 medium
+  {"providerInstanceId":"claudeAgent","model":"claude-haiku-5-5","options":{"effort":"medium"}} or Luna 6 medium.
+ Children start fresh: put everything they need in a brief file (docs/notes/c2-briefs/env_r32_<id>_<role>.txt) and
+ point the task at it. Tell children not to start subagents of their own. Use async delegate_task, then end your turn;
+ T3 wakes you when each child finishes. Never poll with sleep/loops.
+
+ONE ROUND PER SCENE (hard cap: no second fix round, even if the score stays under 6.5)
+ a. Re-baseline: current stage captures (tour + fight, 1P/2P, 1600x900) and a perf baseline on the current tree.
+ b. Refs + blueprint + builder briefs (you), refs reviewed.
+ c. First build (Opus + Sol xhigh) → gates → promote → commit.
+ d. Board 1: a runner builds the pack; 5 seats in parallel; board median → progress/items/<id>.json → commit.
+ e. Fix round (Fable + Astra xhigh) on the board's consensus gaps (the gaps 3+ seats name first) → gates → promote → commit.
+ f. Board 2 (same 5 seats) = the score of record → progress/items → commit. Move on.
+ Pipelining is fine: up to 2 scenes in flight at once (e.g. scene B builds while scene A is on the board), as long as
+ file ownership is disjoint and the resource limits hold.
+
+BOARD MECHANICS
+ - Folder: progress/qa/board-c2/<id>-r<N>/ (pack.json there). Round numbers continue each item's own iter:
+   stage5-env r2 then r3; stage3-env r3/r4; stage4-env r2/r3; stage2-env r9/r10; bonus-camp r11/r12.
+ - Pack brief pattern: docs/notes/c2-briefs/pack_lookdev-stage1_r16.txt (environment pack). Blind tiles must crop
+   the HUD out, and the blind "ours" frame must not appear elsewhere in the pack. Include before (old board shot) vs
+   after panels, 1P and 2P fight stills at 1600x900, every screen, close crops of the materials the old gap named,
+   and clips (critics judge motion from strips/sheets; no model here can watch video).
+ - Seat prompt: `$N tools/board/critic_prompt.mjs <id> <N> <seat> <extraFile>` prints it. For this 5-seat board pipe
+   it through: sed -e 's/three-model critic board/five-model critic board (this environments round)/' \
+   -e 's/the other two seats judge/the other four seats judge/'. If the pack has extra crops, add an
+   "ALSO IN THE PACK FOLDER: ..." line before the "Clips:" line. Seats save with
+   `python3 tools/board/save_seat.py <id>-r<N> <seat>` (JSON on stdin). Then `$N tools/board/board_median.mjs <dir>`.
+ - board_median's PASS line uses ">= 2 seats"; with 5 seats count PASS as 3 or more seats yourself. Score of record =
+   the median avg.
+ - Update progress/items/<id>.json after each board (critic_prompt reads the previous score from it): see how the
+   lookdev-stage1 history entries look and keep the same shape.
+
+RESOURCE LIMITS AND HOUSE RULES
+ - Blender only through tools/blender-run.mjs (max 3 at once across everyone, memory gate, GPU turn-taking). Captures
+   only through tools/capture.mjs (shared Xvfb); captures wait while Blender uses the GPU.
+ - Dev servers: :5190 is the owner's playtest server and serves this working tree. It must stay up: no agent may stop
+   it. Up to 3 more (:5191-5193) for agents if needed, started with
+   `setsid nohup $N node_modules/.bin/vite --port <p> --strictPort --host 127.0.0.1`, and shut down at the end.
+ - PERF (hard gate): Low = GTX 1650 Ti, every stage × phase ≤ 12 ms on the ≈1650 Ti estimate (must stay true; use a
+   low path/LOD if new detail pushes it over). High = RTX 4080 class (2560x1440 ≤ 12 ms GPU raw on the RTX 5070).
+   Same-session A/B with perfbench (engine-checks.md §4). Delete your public/_bench outputs (they bloat the dev server).
+ - Contrast lesson: never brighten an albedo to win readability. Use value planning, grade, rim light, hue and
+   saturation separation instead.
+ - Do not change heroes, enemies, bosses, mounts, weapons or their clips/materials (owner-accepted or frozen). Stage
+   lighting must keep every character reading well; check the heroes at the stage camera on every scene.
+ - Shared code (src/render/**, src/anim/**, blender/lib/**, tools/lib/**): additive and opt-in only, old defaults
+   unchanged; note every such change. Edit shared tools in one atomic write while agents run.
+ - Hair/fur only need to look decent (owner); spend effort on the big reads.
+ - Don't let your briefs mix ownership: two agents must never edit the same file at the same time.
+
+GIT (this round lives on branch environments-r32)
+ - Commit at checkpoints (after each promote, each board, each fix) through a runner using
+   docs/notes/c2-briefs/committer.md, with this OVERRIDE in every commit task: "commit on the CURRENT branch
+   environments-r32; do not switch to master". You write the message file (docs/notes/c2-briefs/commit_env_r32_*.txt);
+   it must end with exactly this line, passed through unmodified:
+   Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+   Check `git log -1` after each commit; amend with `git commit --amend -F <file>` if the trailer changed.
+ - Never push, never switch branches, never touch master or main, never run tools/publish-github.mjs. Opus merges
+   (fast-forward) and publishes at the end of the session.
+
+RATE LIMITS
+ A Claude child that fails with "Claude API rate limit reached" usually resumes itself: check task_status; if
+ hasPendingChildRuns is true, wait instead of relaunching (a duplicate means two release owners). Codex children are
+ unaffected by Claude limits.
+
+STATE FILE (keep it current so a successor can take over if your context runs out)
+ docs/notes/env-r32/STATE.md: queue and per-scene stage (a-f), each child's role, model and taskId, promoted SHAs,
+ board scores, commits, decisions and open problems. Update it after every step.
+
+WHEN YOU FINISH (or hit something only the owner can decide)
+ End with a short report: per scene, old board → board 1 → final board, what changed in one or two lines, the
+ before/after panel path, live asset SHAs, commits on environments-r32, open gaps, perf numbers (Low/High); then
+ anything that needs an owner decision. Shut down any :5191-5193 servers you or your children started, keep :5190 up,
+ and make sure no children are still running.

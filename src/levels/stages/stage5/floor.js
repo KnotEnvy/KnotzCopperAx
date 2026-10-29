@@ -1,5 +1,6 @@
-// Stage 5 floor: polished black-green obsidian slabs (2.4 m) framed by a border of small basalt setts (mixed scale),
-// recessed seams with grime, fine glassy veins + conchoidal chips; witchfire and the relic mirror in the glass.
+// Stage 5 floor: worn black-green obsidian slabs (2.4 m) framed by a border of small basalt setts (mixed scale),
+// recessed seams with grime, fine glassy veins + conchoidal chips; env r32: rough worn surface (no mirror pools), a few
+// worn-polish patches keep short soft reflections of the witchfire.
 // The arena carries a bronze-inlaid coiled-serpent roundel; the gallery's near edge has COLLAPSED into a green-lit
 // abyss (ring-outs); three arena CRACK ZONES glow and open into pits on demand (Morvane phase 2).
 import * as THREE from 'three';
@@ -89,20 +90,25 @@ nW.xz += (vec2(s5n(p * 11.0), s5n(p * 11.0 + 3.3)) - 0.5) * (inSlab > 0.5 ? 0.02
 s5N = normalize(nW);
 normal = normalize((viewMatrix * vec4(s5N, 0.0)).xyz);
 diffuseColor.rgb = alb;
-s5Wet = inSlab > 0.5 ? 1.0 - dust * 0.6 : 0.15;
+// env r32: WORN ROUGH obsidian. The near-mirror slabs (rough 0.06, mirror 0.9) turned the stage back light and the
+// witchfire into repeated green-white glare pools, one per tilted slab. Slabs are now rough 0.72-0.86 with sparse
+// irregular worn-polish patches (down to ~0.5) that keep a few short broken reflections near the braziers.
+float wear = smoothstep(0.6, 0.84, s5fbm(p * 0.55 + h3 * 6.0)) * (1.0 - dust);
+s5Wet = inSlab > 0.5 ? (0.2 + 0.45 * wear) * (1.0 - dust * 0.6) : 0.1;
 // border setts: irregular — per-sett polish (some glassy like the slabs, most matte) under patchy grime, so the border
 // band melts into the slabs in places instead of drawing an even dark grid line around every slab
 float settPol = smoothstep(0.35, 0.95, s5h(sid + 7.1)) * (1.0 - smoothstep(0.3, 0.7, dust));
 // Dust + chips can exceed the polish budget; keep mirror weights nonnegative (pow(0, negative) is undefined).
-s5Mirror = inSlab > 0.5 ? max(0.9 - dust * 0.7 - chip * 0.6, 0.0) * (1.0 - seam) : settPol * 0.55 * (1.0 - seam);
-roughnessFactor = inSlab > 0.5 ? mix(0.06, 0.5, dust) + chip * 0.3  : 0.88;
+s5Mirror = inSlab > 0.5 ? max(0.3 * wear - dust * 0.2 - chip * 0.6, 0.0) * (1.0 - seam) : settPol * 0.08 * (1.0 - seam);
+roughnessFactor = inSlab > 0.5 ? clamp(mix(0.74, 0.86, dust) - 0.24 * wear + chip * 0.06, 0.5, 0.92) : 0.84;
 // perf-1650 look fix: every slab's bevel (normals tilted toward the seam) mirrored the green witchfire into a thin
 // bright line and the rough sett border caught a broad sheen → the floor read as a neon grid. Bevels keep a quarter of
 // the direct specular, the matte setts a third; the slab faces are unchanged.
-s5SpecK = inSlab > 0.5 ? mix(1.0, 0.22, bev) : 0.1;   // setts: the green fire sheen on the rough border WAS the grid
+s5SpecK = inSlab > 0.5 ? mix(1.0, 0.22, bev) : 0.5;   // env r32: 0.1 → 0.5: the setts share the (now broad, rough) sheen so the border is no dark grid either   // setts: the green fire sheen on the rough border WAS the grid
 s5Mirror *= 1.0 - 0.95 * bev * inSlab;
-s5Mirror *= 1.0 - 0.8 * margin; s5SpecK *= 1.0 - 0.8 * margin;
-alb *= 1.0 - 0.45 * margin; diffuseColor.rgb = alb;
+// env r32: margin cut 0.8/0.45 → 0.3/0.25 — against the now evenly sheened slabs the old cut drew a wide dark grid
+s5Mirror *= 1.0 - 0.8 * margin; s5SpecK *= 1.0 - 0.3 * margin;
+alb *= 1.0 - 0.25 * margin; diffuseColor.rgb = alb;
 metalnessFactor = inlay * 0.3;
 if (inlay > 0.5) { roughnessFactor = 0.6; s5Mirror = 0.0; s5Wet = 0.2; }
 s5Emit = vec3(0.25, 1.0, 0.45) * crackGlow * (1.6 + 0.6 * sin(s5Time * 5.0 + p.x));
@@ -128,7 +134,7 @@ void main() {
 export function buildFloor(ctx, kit) {
   const { group } = ctx;
   const mat = patchMaterial(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0 }), {
-    key: 'floor', surface: FLOOR_SURFACE, extraPars: FLOOR_PARS,
+    key: 'floor', surface: FLOOR_SURFACE, extraPars: FLOOR_PARS, laneK: 1,   // env r32: broad cool lane sheen (shading.js s5Lane)
     uniforms: { ...PITS, s5Gallery: { value: new THREE.Vector4(GALLERY.x0, GALLERY.x1, EDGE_Z, (ARENA.x0 + ARENA.x1) / 2) } },
   });
   const geo = new THREE.PlaneGeometry(130, 26, 1, 1); geo.rotateX(-Math.PI / 2); geo.translate(30, 0, -1);

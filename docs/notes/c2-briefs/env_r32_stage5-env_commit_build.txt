@@ -1,0 +1,32 @@
+ROLE Haiku5.5 medium checkpoint committer. Work alone,no subagents. Read docs/notes/c2-briefs/committer.md, but this explicit OVERRIDE supersedes its branch instruction: commit on the CURRENT branch environments-r32; do not switch to master. Never push, switch branches, touch master/main, create a worktree or run publish-github.mjs. Do not edit implementation or touch servers/processes. Stage3 is actively owned elsewhere; exclude it completely.
+Verify current branch environments-r32. Commit using EXACT message file docs/notes/c2-briefs/commit_env_r32_stage5_build.txt via git commit -F; preserve final trailer unmodified: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>. Do not add assistant-specific trailers. If hooks alter trailer, inspect and amend ONLY this just-created checkpoint with same file.
+
+Stage exactly these paths (no broad gitadd):
+public/assets/models/env_stage5_forms_r32.glb
+src/levels/stages/stage5.js
+src/levels/stages/stage5/floor.js
+src/levels/stages/stage5/hall.js
+src/levels/stages/stage5/kit.js
+src/levels/stages/stage5/shading.js
+docs/notes/stage5-env.md
+blender/build_env_stage5_r32.py
+blender/env_stage5_r32_forms.py
+blender/package_env_stage5_r32.py
+docs/notes/blueprints/stage5-env_r32.md
+docs/notes/c2-briefs/env_r32_orchestrator.txt
+docs/notes/c2-briefs/env_r32_stage5-env_baseline.txt
+docs/notes/c2-briefs/env_r32_stage5-env_refs.txt
+docs/notes/c2-briefs/env_r32_stage5-env_sol_build.txt
+docs/notes/c2-briefs/env_r32_stage5-env_opus_build.txt
+docs/notes/c2-briefs/env_r32_stage5-env_package.txt
+docs/notes/c2-briefs/env_r32_stage5-env_integrate.txt
+docs/notes/c2-briefs/env_r32_stage5-env_pack_r2.txt
+docs/notes/c2-briefs/env_r32_stage5-env_commit_build.txt
+docs/notes/c2-briefs/commit_env_r32_stage5_build.txt
+docs/notes/env-r32/STATE.md
+docs/notes/env-r32/baseline-report.md
+docs/notes/env-r32/stage5-kit-review.md
+docs/refs/c2/envs/stage5-env/r32/
+
+Exclude everything else, particularly ALL Stage3 files/notes/blueprint/refs/briefs, progress/**, node_modules, logs, full rejected kit, scratch files. No force-add of ignored progress evidence. No gitignore edits. The3Blender scripts are authorized reproducibility sources for shipped forms; include them. If preexisting staged work lies outside allowed list, don't include or erase it; report blocker instead.
+Validate staged paths and size<=50MBperfile,no secrets/scratch. Recently-modified protection: Stage5 source owners finished,so files explicitly listed are approved; do not stage new unknown files just because recent. STATE.md is parent-owned; read/stage only,never edit. Commit then read git log-1 verifying exact last trailer and branch; report fullSHA,files/insertions/deletions and intentionally unstaged paths. Final JSON per reusable committer brief. No board pack work in this task.

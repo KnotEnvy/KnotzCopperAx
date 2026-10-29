@@ -1,0 +1,7 @@
+Improve Throne of Coils lighting and serpent architecture for environments r32
+
+Replace overpowering floor glare with rough charcoal surfaces and shaped architectural lighting. Load three QA-clean pillar and throne modules from a supplemental asset while preserving the donor kit and gameplay.
+
+Validate every screen and Morvane phases at 1P/2P, finite HDR output, asset hashes and instance counts. Same-session all-stage Low gate peaks at 8.81 ms estimated GTX 1650 Ti; Stage 5 High 1440p peaks at 1.23 ms raw RTX 5070. Stage 3 work is excluded from this checkpoint.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
