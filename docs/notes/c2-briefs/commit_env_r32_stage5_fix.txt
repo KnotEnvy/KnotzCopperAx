@@ -1,0 +1,5 @@
+Finish Stage 5 carved forms, stone materials and prop lighting
+
+Promote the gated three-module carved supplement with stage-local stone wear and readable breakable props. Balance the throne key for the new relief and record combined all-stage Low, High, boss, HDR and live-loading checks.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

@@ -10,13 +10,13 @@ Capabilities were already queried for this thread; all exact requested seats ava
 
 | Order | Item | Old board | Current step | Board 1 | Final |
 |---|---|---:|---|---:|---:|
-| 1 | stage5-env | 5.00 | e: final-fix Astra integration running | 6.00 FAIL, item r2 | pending r3 |
-| 2 | stage3-env | 5.75 | d: four-seat board accepted by owner; checkpoint being assigned | 6.38 FAIL, item r3 | pending r4 |
+| 1 | stage5-env | 5.00 | e: final fix promoted/reviewed; checkpoint being assigned | 6.00 FAIL, item r2 | pending r3 |
+| 2 | stage3-env | 5.75 | e: single Fable/Astra fix running; Fable capture continuation | 6.38 FAIL, item r3 | pending r4 |
 | 3 | stage4-env | 5.83 | not started (owner stopped the round after Stage 3) | — | — |
 | 4 | stage2-env | 6.08 | not started (owner stopped the round after Stage 3) | — | — |
 | 5 | bonus-camp | 6.67 | not started (owner stopped the round after Stage 3) | — | — |
 
-At most two scenes in flight: Stage5 + Stage3. Exactly one build/board/fix/final-board per scene; no second fix even below target. Stage5 is NOW using its one permitted fix.
+At most two scenes in flight: Stage5 + Stage3. Exactly one build/board/fix/final-board per scene; no second fix even below target. BOTH Stage5 and Stage3 are NOW using their one permitted fix.
 
 ## Active children and exclusive ownership
 
@@ -42,7 +42,7 @@ At most two scenes in flight: Stage5 + Stage3. Exactly one build/board/fix/final
 ### Stage5 final-fix integration owner
 [r32 Stage5 final fix integration and release — Astra](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Aae8f6362-39ee-47a6-93d7-21a159340ffb)
 - taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Aae8f6362-39ee-47a6-93d7-21a159340ffb
-- RUNNING codex/gpt-6-astra reasoningEffort=xhigh. Brief env_r32_stage5-env_fix_integrate.txt.
+- COMPLETE/PROMOTED codex/gpt-6-astra reasoningEffort=xhigh. Brief env_r32_stage5-env_fix_integrate.txt. Parent reviewed HANDOFF, live manifest/default-path smoke and final throne/crate/grayscale panels; all live hashes verified, HTTP200.
 - Exclusive Stage5 sources/notes and fix-integration scratch/fix-release shots; exact supplemental public replacement only on PASS. No geometry rebuild/shared edits/git. Frozen baseline2d7c4dd1 includes promotedStage3 in botharms. Fullcombined Lowallstage +HighStage5 gates, then gatedpromotion and default-path live smoke.
 
 ### Stage3 combined integration owner
@@ -90,7 +90,7 @@ All other children COMPLETE. Exact task IDs/models/results preserved in historic
 - Parent verified both git logs, scopes, branch and exact single last-line trailer:
   Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 - Stage3 first-build checkpoint 2d7c4dd1c8ea171733bbf0f1c82bb74e0e38742e (19files,826insertions,232deletions); parent verified full log/trailer and scope. Owner stop amendment included.
-- No push or branch switch. Stage5 single-fix work intentionally uncommitted.
+- Stage3 board checkpoint a1914bae466c9ad005176a79aa1be481dc16c123 (15files,473insertions,15deletions), exact full single Opus trailer independently verified; no amendment needed. No push or branch switch. Stage5 single-fix work intentionally uncommitted.
 - Live Stage5 supplement public/assets/models/env_stage5_forms_r32.glb:
   e4d8b5645cf33d94d202c27b29f560ee5a3f415c3aeeac334edced67d6cda286.
 - Original donor public/assets/models/env_stage5_kit.glb unchanged:
@@ -176,7 +176,26 @@ Four primary gaps converge on repeated rigid eagle feather slabs/shingles; Fable
 
 ### Stage3 board checkpoint runner
 [r32 Stage3 board r3 checkpoint — Haiku](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Aea5eb22c-b350-4e95-aa22-c453ce176ac1)
-- RUNNING claudeAgent/claude-haiku-5-5 medium; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Aea5eb22c-b350-4e95-aa22-c453ce176ac1. Exact authored Stage3board/item/state/briefs only, Stage5 WIP excluded. Brief env_r32_stage3-env_commit_board1.txt.
+- COMPLETE claudeAgent/claude-haiku-5-5 medium; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Aea5eb22c-b350-4e95-aa22-c453ce176ac1. Commit a1914bae, exact Opus trailer verified. Stage5 WIP excluded. Brief env_r32_stage3-env_commit_board1.txt.
+
+### Stage3 one-fix planning
+[r32 Stage3 single fix — Fable feather craft](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A4db3f74b-f877-42cf-8bbd-3b7d9db21d84)
+- RUNNING / automatic continuation claudeAgent/claude-fable-5-1,xhigh; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A4db3f74b-f877-42cf-8bbd-3b7d9db21d84. Latest notice waits on it3 stills; this is NOT a completed candidate/handoff. Same owner retained, no duplicate/replacement or polling. Ownership per named brief; return independently.
+[r32 Stage3 single fix — Astra lighting and setpieces](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A105146e8-7fd1-47f7-89bb-ffa5b5dd9dac)
+- RUNNING codex/gpt-6-astra,xhigh; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A105146e8-7fd1-47f7-89bb-ffa5b5dd9dac. Ownership per named brief; return independently.
+
+Blueprint docs/notes/blueprints/stage3-env_r32_fix.md and two independent fixer briefs prepared after verified boardcheckpoint. Fable owns scratch feathers/eagle geometry+atlas/material; Astra owns scratch stage3.js/sky light/arch/keep. Neither edits live sources, public/headGLB or partner files. Preserve92lipcards,collision/motion/API; procedural budget<=54604tris/7draws/1atlas; skytris<=base+5%/draws+2. No albedo lift. Independent previews and Stage3perf, then NEWexclusiveAstraintegration for combinedallstagegates/promotion. AllStage5 work untouched; no extra scenes.
+
+## Stage5 final-fix promoted release
+[r32 Stage5 final fix checkpoint — Haiku](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A5a29ae79-e345-4aca-93dc-174c4db4050c)
+- RUNNING claudeAgent/claude-haiku-5-5 medium; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A5a29ae79-e345-4aca-93dc-174c4db4050c. Scopedcheckpoint only, brief env_r32_stage5-env_commit_fix.txt.
+HANDOFF progress/tmp/env-r32-stage5-fix-integration/HANDOFF.md; exactrelease2 supplement now LIVE b5e9f4c612b3a4a712f6c22a4a07321687f518b661f0bdc314465275638d5496 (2115092bytes,40542tris). Original9744a71bdonor unchanged. Prepared source hashes unchanged except shading.js now6e202f6b31d6ed028a8edcd430c470aad41b332500557244b6f92e4bc2e738eb: throne key4.4→3.6,edgegain.75→.55. No albedo changes.14file live/source/doc manifest independently verified by parent.
+28combinedcaptures (14perarm),all3screens1P2P/actualMorvane/Low/HDR/memory,zeroacceptederrors/GPUinvalidreadbacks;2default-pathlive smoke prove b5e9f4c6 and moduletris15712/6862/17968, expectedprops. BossHP/phase/pittimelines match,180HDRframesperarm zeroNaN/Inf. Prop realattack/drop/lifecycle tests reused exactunchangedpropshash. Packageexactbyte4QA PASS reused, noBlender.
+Frozenbaseline2d7c4dd1 contains Stage3 firstrelease BOTHarms; final differs only4Stage5JS+supplement. Same-session Lowallstages max9.29ms; Stage5 8.04/8.62/8.62/9.29. HighStage5 1.17/1.27/1.37/1.32ms.>=20cleansamples/arm,zeroerrors. Stage5cost~6–8%; Stage3boss2.2% variation has mismatchedhero poses/FX withidenticalsources, notStage5cost. Invalidstartup/hashmatcher runs retriedonly; valid24rows retained.
+Memorydelta vsfirstrelease: supplement+861012B,drawngeometry+861000B,cachedgeometry+861000B,wholepageforcedGCbacking+2589672B; no newdraws/textures/instances/programs. Cache retention disclosed.
+Panels progress/shots/stage5-env/env-r32-fix-release/panels/{throne,crate,all-screens-halfsize-gray}.png parentreviewed. Readablewoodcrate,carvedfacets andretainedactorseparation; blockyfaces/armorlikeplates/mottledwallwear/darkniches/largeslabrhythm remain forfinalboard. No furtherfixround authorized. Need checkpoint thenfreshfinalboardr3pack andsamefivecritics.
+Resourceincidentdriverresets/rejectedruns preserved; :5190 currentlyHTTP200, latestreportedVitePID1031119 startedbyanotherowner. No additionalservers orownedprocesses left byintegrator.
+Stage3 Fable latestnotice now it4stills pending (supersedes it3notice); sameautomaticcontinuationowner, notcompletecandidate/no replacement.
 
 ## Resources, incidents and next actions
 

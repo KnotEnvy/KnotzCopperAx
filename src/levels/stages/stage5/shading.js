@@ -31,14 +31,14 @@ export const S5 = {
   // env r32: warm THRONE KEY — the relic's gold falling from above-behind: it rims the hood, arms, seat and dais tops
   // and leaves the throne's front a dark carved mass. Position + intensity; the focus sphere (centre, radius) confines it
   // to the throne so the warm focal never spreads over the hall or the lane.
-  s5Key: { value: new THREE.Vector4(51.2, 10.0, -7.4, 4.4) },     // integration: 3.4 → 4.4 with the steeper response below
+  s5Key: { value: new THREE.Vector4(51.2, 10.0, -7.4, 3.6) },     // final carved forms: restrained gold on relief and arms
   s5KeyCol: { value: new THREE.Color('#ffae5c') },
   s5KeyFocus: { value: new THREE.Vector4(52, 3.4, -6.8, 5.4) },
   // env r32 integration (r32 throne forms): throne key response — x, y wrap (n·L·x + y), z exponent, w edge Blinn gain.
   // The scene pass used a soft wrap (.85, .15, 1, .14): on the new smooth hood-back it lit the whole front an even clay
   // brown. Now only up-facing tops and relief edges catch the gold and the carved front stays a dark mass (ref).
   // s5KeyArch = share of the cool architecture rake kept inside the throne focus sphere (.45: dark throne vs lit apse)
-  s5KeyShape: { value: new THREE.Vector4(1.0, 0.0, 2.0, 0.75) },
+  s5KeyShape: { value: new THREE.Vector4(1.0, 0.0, 2.0, 0.55) },
   s5KeyArch: { value: 0.45 },
 };
 { const a = S5.s5Arch.value, l = Math.hypot(a.x, a.y, a.z) || 1; a.set(a.x / l, a.y / l, a.z / l, a.w); }
@@ -48,6 +48,30 @@ float s5h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); 
 float s5n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(s5h(i), s5h(i + vec2(1, 0)), f.x), mix(s5h(i + vec2(0, 1)), s5h(i + vec2(1, 1)), f.x), f.y); }
 float s5fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * s5n(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }
+// Value + analytic slope: stone relief at centimetre/decimetre scale, without extra texture fetches or screen-space
+// derivatives across masks/discards. Broad clefts carry the read; the small second octave only breaks their edges.
+vec3 s5ng(vec2 p) {
+  vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f), du = 6.0 * f * (1.0 - f);
+  float a = s5h(i), b = s5h(i + vec2(1, 0)), c = s5h(i + vec2(0, 1)), d = s5h(i + vec2(1, 1));
+  return vec3(mix(mix(a, b, u.x), mix(c, d, u.x), u.y),
+    du.x * mix(b - a, d - c, u.y), du.y * mix(c - a, d - b, u.x));
+}
+// Irregular cleft edges, distance to the nearest cell bisector + its analytic slope. Only sparse portions are used;
+// this is broken stone, never a second visible tile grid. Fixed loop bounds keep the Low path predictable.
+vec3 s5cleft(vec2 p) {
+  vec2 cell = floor(p), f = fract(p), r1 = vec2(0.0), r2 = vec2(0.0);
+  float d1 = 100.0, d2 = 100.0;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 c = vec2(float(x), float(y)), id = cell + c;
+    vec2 r = c + 0.15 + 0.7 * vec2(s5h(id), s5h(id + 19.7)) - f;
+    float d = dot(r, r);
+    if (d < d1) { d2 = d1; r2 = r1; d1 = d; r1 = r; }
+    else if (d < d2) { d2 = d; r2 = r; }
+  }
+  vec2 delta = r1 - r2;
+  float inv = inversesqrt(max(dot(delta, delta), 1e-6));
+  return vec3(max(0.0, (d2 - d1) * 0.5 * inv), delta * inv);
+}
 `;
 
 const VERT_PARS = 'varying vec3 vS5World;\n';
@@ -77,6 +101,7 @@ float s5Wet = 0.0;       // 0..1 glossy
 float s5Mirror = 0.0;    // 0..1 mirror-like (polished obsidian)
 vec3 s5Emit = vec3(0.0);
 float s5SpecK = 1.0;     // scales ALL direct specular (three's lights + the fire loop); 1 = unchanged
+float s5Stone = 0.0;     // only stone masks opt into the shaped architectural source (cloth/skin/metal unchanged)
 ${surface}
 roughnessFactor = clamp(roughnessFactor, 0.04, 1.0);
 `;
@@ -126,15 +151,21 @@ const FRAG_LIGHT = /* glsl */`
   if (s5ArchK > 0.0) {
     float aK = s5Arch.w * s5ArchK * mix(s5ArchBand.z, 1.0, smoothstep(s5ArchBand.x, s5ArchBand.y, vS5World.y)) * mix(1.0, s5KeyArch, kfoc);
     float aw = clamp(dot(s5N, s5Arch.xyz) * 0.6 + 0.4, 0.0, 1.0);
-    aD += s5ArchCol * aK * aw;
-    aS += s5ArchCol * aK * aw * s5AreaF;
+    float stoneD = pow(max(dot(s5N, s5Arch.xyz), 0.0), 1.35);
+    float stoneS = pow(max(dot(s5N, s5SafeN(s5Arch.xyz + s5V)), 0.0), mix(18.0, 4.0, roughnessFactor));
+    aD += s5ArchCol * aK * mix(aw, 0.12 + 0.88 * stoneD, s5Stone);
+    aS += s5ArchCol * aK * mix(aw, stoneS * (1.5 - 0.65 * roughnessFactor), s5Stone) * s5AreaF;
   }
   // env r32: the same cool source seen in the LANE (opt-in s5LaneK: the floor) — a soft broad sheen on the worn obsidian
   // between the colonnade and the near edge, fading out toward the wall and the foreground; seams keep their cut
   if (s5LaneK > 0.0) {
     float lz = vS5World.z - s5Lane.y;
     float lb = smoothstep(s5Lane.z + s5Lane.w, s5Lane.z, abs(lz));
-    aS += s5ArchCol * (s5Lane.x * s5LaneK * lb) * s5AreaF * s5SpecK;
+    // The previous constant F0 wash erased roughness and normal relief at belt distance. A broad reflected source
+    // now follows slab slope and wear; it cannot outline grout because its existing specular cuts still apply.
+    vec3 laneH = s5SafeN(s5SafeN(vec3(-0.4, 0.95, -0.3)) + s5V);
+    float laneShape = pow(max(dot(s5N, laneH), 0.0), mix(15.0, 3.0, roughnessFactor));
+    aS += s5ArchCol * (s5Lane.x * s5LaneK * lb) * s5AreaF * s5SpecK * laneShape * (1.65 - roughnessFactor * 0.65);
   }
   // env r32: warm throne key (opt-in s5KeyK), confined by the focus sphere: shaped throne relief + worn warm edges
   if (s5KeyK > 0.0) {
@@ -204,6 +235,26 @@ if (m < 0.12) {                                                        // basalt
 } else {                                                               // glow
   s5Emit = diffuseColor.rgb * s5Glow * (0.85 + 0.15 * sin(s5Time * 3.0 + vS5World.x));
   roughnessFactor = 0.6;
+}
+// Basalt and obsidian only: broad fractured stone planes, restrained roughness pockets and dark contact grit.
+// RGB/COLOR_0 is never raised, and categorical alpha remains the sole material selector.
+if (m < 0.12 || (m >= 0.62 && m < 0.88)) {
+  s5Stone = 0.65;
+  // Horizontal ledge/dais tops need XZ mapping: the wall's XY projection would collapse to a one-dimensional stripe.
+  bool stoneTop = abs(s5N.y) > 0.75;
+  vec2 stoneUV = stoneTop ? vS5World.xz : wp;
+  mat2 turn = mat2(0.8, -0.6, 0.6, 0.8);
+  vec3 bed = s5ng(stoneUV * 3.6 + 5.7), grit = s5ng(turn * stoneUV * 10.5 + 21.3);
+  vec3 cleft = s5cleft(stoneUV * 1.7 + 12.1);
+  float broken = smoothstep(0.46, 0.65, blotch);
+  float cut = (1.0 - smoothstep(0.006, 0.028, cleft.x)) * broken;
+  vec2 slope = bed.yz * 0.025 + transpose(turn) * grit.yz * 0.085;
+  slope += cleft.yz * (1.0 - smoothstep(0.015, 0.085, cleft.x)) * broken * 0.11;
+  vec3 grad = stoneTop ? vec3(slope.x, 0.0, slope.y) : vec3(slope.x, slope.y, slope.x * 0.7);
+  s5N = s5SafeN(s5N - (grad - s5N * dot(grad, s5N)));
+  normal = normalize((viewMatrix * vec4(s5N, 0.0)).xyz);
+  roughnessFactor = clamp(roughnessFactor + (bed.x - 0.45) * 0.12 + foot * 0.04 + cut * 0.12, 0.46, 0.96);
+  diffuseColor.rgb *= (1.0 - 0.1 * smoothstep(0.65, 0.9, grit.x) * foot) * (1.0 - 0.22 * cut);
 }
 `;
 

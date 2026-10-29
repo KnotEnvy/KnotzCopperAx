@@ -19,6 +19,7 @@ import { createMotes } from './stage5/motes.js';
 import { createRingOuts } from './stage5/ringout.js';
 import { createSetPieces } from './stage5/setpieces.js';
 import { updateFires } from './stage5/shading.js';
+import { lightBreakables } from './stage5/props.js';
 import { GALLERY, EDGE_Z, THRONE, RELIC, BONES, CAPTIVES, CRACKS, ARENA, DOORS } from './stage5/layout.js';
 
 const FRAMING = { fov: 34, distance: 14, height: 3.2, lookHeight: 1.9 };
@@ -85,6 +86,7 @@ export default {
     const relicLight = new THREE.PointLight('#ffaa48', 0, 14, 2); relicLight.position.set(RELIC.x, RELIC.y - 1, RELIC.z + 3); group.add(relicLight);
 
     const scope = game.bus.scope();
+    const propLight = lightBreakables(game);
     scope.on(EV.WAVE_START, (ev) => {
       if (!ev) return;
       if (ev.screen === 0 && ev.wave === 2) game.after(10, () => sp.burstDoor(0));
@@ -119,7 +121,7 @@ export default {
       groundAt: () => 0,
       dispose() {
         if (cam && cam.resetFraming) cam.resetFraming();
-        scope.dispose(); ring.dispose(); sp.dispose();
+        scope.dispose(); propLight.dispose(); ring.dispose(); sp.dispose();
         if (active === env) active = null;
       },
     };

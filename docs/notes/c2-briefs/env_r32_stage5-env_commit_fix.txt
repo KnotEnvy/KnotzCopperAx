@@ -1,0 +1,20 @@
+ROLE Haiku5.5medium checkpointcommitter,nochildren. Read docs/notes/c2-briefs/committer.md. OVERRIDE commit on CURRENT environments-r32; do not switch to master. No push/switch/worktree/master/main/publish-github.mjs or source/server edits.
+Stage ONLY:
+src/levels/stages/stage5.js
+src/levels/stages/stage5/floor.js
+src/levels/stages/stage5/shading.js
+src/levels/stages/stage5/props.js
+public/assets/models/env_stage5_forms_r32.glb
+docs/notes/stage5-env.md
+blender/fix_env_stage5_r32.py
+blender/env_stage5_r32_fix_forms.py
+docs/notes/blueprints/stage5-env_r32_fix.md
+docs/notes/c2-briefs/env_r32_stage5-env_fable_fix.txt
+docs/notes/c2-briefs/env_r32_stage5-env_astra_fix.txt
+docs/notes/c2-briefs/env_r32_stage5-env_fix_integrate.txt
+docs/notes/c2-briefs/commit_env_r32_stage5_fix.txt
+docs/notes/c2-briefs/env_r32_stage5-env_commit_fix.txt
+docs/notes/env-r32/STATE.md
+Exclude ALL Stage3fix briefs/blueprint/candidates and unrelated source/artifacts; do not stage progress/items or progress/qa/tmp/shots. Donor env_stage5_kit.glb unchanged and excluded. No force-add ignored artifacts. No broad git add. If unrelated paths staged, report without erasing.
+Promotion verified by parent against release-live-manifest.json: supplement b5e9f4c612b3a4a712f6c22a4a07321687f518b661f0bdc314465275638d5496, shading6e202f6b...; HANDOFF progress/tmp/env-r32-stage5-fix-integration/HANDOFF.md. No new tests needed.
+Check exact stagedpaths/no file>50MB. git commit -F docs/notes/c2-briefs/commit_env_r32_stage5_fix.txt unmodified. Lastline exactly once Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>. Verify gitlog/branch/fulltrailer afterwards; amend only thisnewcommit withsamefile if altered. Report fullSHA/stat/paths and exclusions. No score or source changes.
