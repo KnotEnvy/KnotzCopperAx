@@ -1,0 +1,18 @@
+ROLE Haiku5.5medium finalclosingcommitter,nochildren. Read committer.md. OVERRIDE CURRENTenvironments-r32, nevermaster/main/push/switch/worktree/publish-github.mjs. No source/serverchanges.
+StageEXACTLY:
+progress/items/stage3-env.json
+docs/notes/env-r32/STATE.md
+docs/notes/env-r32/FINAL.md
+docs/notes/env-r32/scorechart.html
+docs/notes/c2-briefs/env_r32_stage3-env_pack_r4.txt
+docs/notes/c2-briefs/env_r32_stage3-env_r4_critic_extra.txt
+docs/notes/c2-briefs/env_r32_stage3-env_r4_sonnet.txt
+docs/notes/c2-briefs/env_r32_stage3-env_r4_opus.txt
+docs/notes/c2-briefs/env_r32_stage3-env_r4_sol.txt
+docs/notes/c2-briefs/env_r32_stage3-env_r4_terra.txt
+docs/notes/c2-briefs/env_r32_stage3-env_r4_luna.txt
+docs/notes/c2-briefs/commit_env_r32_close.txt
+docs/notes/c2-briefs/env_r32_close_commit.txt
+Do notstageprogress/qa/tmp/shots orotherunrelatedfiles. No force-add. Itemfinal6.54FAIL4seats perowner, don'trescore/alterreport. Allruntimegatesclosed/nativeHighverified, no newtestsrequired. Ifunrelatedstagedfilesexistreportwithouterasing. Checkexactpaths/no>50MB.
+Commit git commit -F docs/notes/c2-briefs/commit_env_r32_close.txt verbatim, exactlastlineonce Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>. Verifylog/branch/trailer; amendonlythiscommitwithsamefileifaltered. ReportfullSHA/stat/status. DoNOTaskaboutchangingattribution orbranch: explicitownerinstructionsalreadyresolved.
+Read-onlyclosingchecks: :5190HTTP200 andlistener, no5191–5193listeners; no ownedcapture/perfbench/blender-runjobs. KeepownerVite/sharedXvfb/unrelatedservicesup. Nochildren. ReturnactualfinalchecksandcommitSHA so parentcanverifyandhandback.

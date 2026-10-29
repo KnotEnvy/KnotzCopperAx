@@ -2,13 +2,14 @@
   "id": "stage3-env",
   "title": "Stage 3: Eaglespine Skies",
   "wave": "B",
-  "status": "fix",
-  "iter": 3,
-  "score": 6.38,
+  "status": "critic",
+  "iter": 4,
+  "score": 6.54,
   "verdict": "FAIL",
-  "gap": "The eagle deck, wing and foreground flank read as repeated rigid brown shingles rather than organic plumage. Vary curved tapering feather groups, overlaps and anatomical transitions; add restrained vane/shaft response and contact occlusion while preserving dark pigments, the lit spine lane, warning lip and gameplay. Verify organic silhouettes and readable fighters at the full 1600x900 camera without brightening albedos.",
-  "note": "r1: eagle-back arena (fixed framing; head/beak right, far wing + splayed primaries behind belt, near wing lower frame), procedural layered feathers w/ wingbeat bend + flutter + foot ruffle, Blender neck/head/jaw, cloud sea shells + puffs + spires + streaks, arch bank set piece, keep finale, rump ring-outs, drop-in arrivals; env-r32 first build: cool sky/spires, darker feather deck, preserved 92 warning-lip cards. Board r3 uses four completed medium seats by owner override (Luna incomplete four times); 0/4 PASS, threshold3. One Fable/Astra fix next; final r4 Luna gets one lean attempt, otherwise same four seats.",
+  "gap": "Final r32 board r4: all four completed seats still see rigid repeated feather shingles, straight stepped wing rows and weak anatomical transitions at gameplay distance. The ringed neck, simple keep foundation/towers and softly mottled arch remain secondary craft gaps. Actors remain readable and technical gates pass. Single fix exhausted; round complete, no further scene work.",
+  "note": "Environment r32 COMPLETE: old5.75, boardr3 6.38, finalr4 6.54FAIL. Same fourmediumseats Sonnet/Opus/Sol/Terra byownerfallback,0/4PASS,threshold3. Luna fourincomplete r3attempts; exactlyonelean r4attempt savedpartialvote but skippedrequiredLow/grayscale, excludedandpreserved. Onefixpromoted935ae1e0. FinalLowStage3max8.24ms/allstage9.19ms, nativeHighStage3max1.77ms/Stage5max1.89ms. No secondfix.",
   "shots": [
+    "progress/qa/board-c2/stage3-env-r4/images/01-allscreens-1P-2P-fullframe-overview.png",
     "progress/qa/board-c2/stage3-env-r3/extras/fullframes/s0-1P-f18.png",
     "progress/shots/stage3-env/critic-r2/s0/shot.png",
     "progress/shots/stage3-env/r2/clip/s0_1.png",
@@ -45,8 +46,16 @@
       "verdict": "FAIL",
       "gap": "The eagle deck, wing and foreground flank read as repeated rigid brown shingles rather than organic plumage. Vary curved tapering feather groups, overlaps and anatomical transitions; add restrained vane/shaft response and contact occlusion while preserving dark pigments, the lit spine lane, warning lip and gameplay. Verify organic silhouettes and readable fighters at the full 1600x900 camera without brightening albedos.",
       "shot": "progress/qa/board-c2/stage3-env-r3/extras/fullframes/s0-1P-f18.png"
+    },
+    {
+      "t": "2026-10-29T07:05:58.343Z",
+      "iter": 4,
+      "score": 6.54,
+      "verdict": "FAIL",
+      "gap": "Final r32 board r4: all four completed seats still see rigid repeated feather shingles, straight stepped wing rows and weak anatomical transitions at gameplay distance. The ringed neck, simple keep foundation/towers and softly mottled arch remain secondary craft gaps. Actors remain readable and technical gates pass. Single fix exhausted; round complete, no further scene work.",
+      "shot": "progress/qa/board-c2/stage3-env-r4/images/01-allscreens-1P-2P-fullframe-overview.png"
     }
   ],
   "created": "2026-09-26T08:57:31.381Z",
-  "updated": "2026-10-29T02:52:26.442Z"
+  "updated": "2026-10-29T07:05:58.343Z"
 }
