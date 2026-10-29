@@ -7,7 +7,7 @@
   "score": 6.83,
   "verdict": "FAIL",
   "gap": "Final r32 board r3: carved serpent pillars and throne still read as coarse block faces, angular strips and broad coils rather than resolved monumental stone relief. All five primary gaps name focal sculptural craft. Repeated floor/wall bays and dark niches remain secondary. Actors and phase2 pits read well; crate/urn materials are improved. Single allowed fix exhausted; no further Stage5 iteration this round.",
-  "note": "Environment r32 Stage5 round COMPLETE: old5.00, firstboard6.00, final6.83FAIL (0/5 PASS, threshold3). One fix promoted at5a066d72; no second fix. FinalLowallstage max9.29ms approximate1650Ti,Stage5Highviewport1440max1.37ms raw5070; actual nativebuffer verification remains with round final combined check. Supplementb5e9f4c6; donor9744a71b unchanged. All5namedmediumcritics includingLuna completed.",
+  "note": "Environment r32 Stage5 round COMPLETE: old5.00, firstboard6.00, final6.83FAIL (0/5 PASS, threshold3). One fix promoted at5a066d72; no second fix. Finalcombined Lowallstage max9.19ms approximate1650Ti; Stage5 native2560x1440Highmax1.89ms raw5070 verified with Stage3finalfix. Earlier1.37ms measured1967x1106buffer and is superseded fornativeHighgate. Supplementb5e9f4c6; donor9744a71b unchanged. All5namedmediumcritics includingLuna completed.",
   "shots": [
     "progress/qa/board-c2/stage5-env-r3/images/screens_1P-2P.jpg",
     "progress/qa/board-c2/stage5-env-r2/stills/s0-2P.png",

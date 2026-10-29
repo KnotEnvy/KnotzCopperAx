@@ -10,8 +10,8 @@ Capabilities were already queried for this thread; all exact requested seats ava
 
 | Order | Item | Old board | Current step | Board 1 | Final |
 |---|---|---:|---|---:|---:|
-| 1 | stage5-env | 5.00 | f: final board complete; final checkpoint being assigned | 6.00 FAIL, item r2 | 6.83 FAIL, r3 |
-| 2 | stage3-env | 5.75 | e: single Fable/Astra fix running; Fable capture continuation | 6.38 FAIL, item r3 | pending r4 |
+| 1 | stage5-env | 5.00 | f: COMPLETE, final board checkpoint verified | 6.00 FAIL, item r2 | 6.83 FAIL, r3 |
+| 2 | stage3-env | 5.75 | e: finalfix promoted/reviewed; checkpoint being assigned | 6.38 FAIL, item r3 | pending r4 |
 | 3 | stage4-env | 5.83 | not started (owner stopped the round after Stage 3) | — | — |
 | 4 | stage2-env | 6.08 | not started (owner stopped the round after Stage 3) | — | — |
 | 5 | bonus-camp | 6.67 | not started (owner stopped the round after Stage 3) | — | — |
@@ -180,7 +180,7 @@ Four primary gaps converge on repeated rigid eagle feather slabs/shingles; Fable
 
 ### Stage3 one-fix planning
 [r32 Stage3 single fix — Fable feather craft](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A4db3f74b-f877-42cf-8bbd-3b7d9db21d84)
-- RUNNING / automatic continuation claudeAgent/claude-fable-5-1,xhigh; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A4db3f74b-f877-42cf-8bbd-3b7d9db21d84. Latest notice waits on it3 stills; this is NOT a completed candidate/handoff. Same owner retained, no duplicate/replacement or polling. Ownership per named brief; return independently.
+- COMPLETE claudeAgent/claude-fable-5-1,xhigh; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A4db3f74b-f877-42cf-8bbd-3b7d9db21d84. FinalHANDOFFreceived/reviewed; ownershipreleased forintegration. Ownership per named brief; return independently.
 [r32 Stage3 single fix — Astra lighting and setpieces](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A105146e8-7fd1-47f7-89bb-ffa5b5dd9dac)
 - COMPLETE codex/gpt-6-astra,xhigh; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A105146e8-7fd1-47f7-89bb-ffa5b5dd9dac. ScratchHANDOFF reviewed; ownership released for laterexclusiveintegration, no livepromotion.
 
@@ -195,7 +195,7 @@ Frozenbaseline2d7c4dd1 contains Stage3 firstrelease BOTHarms; final differs only
 Memorydelta vsfirstrelease: supplement+861012B,drawngeometry+861000B,cachedgeometry+861000B,wholepageforcedGCbacking+2589672B; no newdraws/textures/instances/programs. Cache retention disclosed.
 Panels progress/shots/stage5-env/env-r32-fix-release/panels/{throne,crate,all-screens-halfsize-gray}.png parentreviewed. Readablewoodcrate,carvedfacets andretainedactorseparation; blockyfaces/armorlikeplates/mottledwallwear/darkniches/largeslabrhythm remain forfinalboard. No furtherfixround authorized. Need checkpoint thenfreshfinalboardr3pack andsamefivecritics.
 Resourceincidentdriverresets/rejectedruns preserved; :5190 currentlyHTTP200, latestreportedVitePID1031119 startedbyanotherowner. No additionalservers orownedprocesses left byintegrator.
-Stage3 Fable latestnotice: final evidence batch (tours,boss,poses,Low,ring,arch) still draining; perfA/B,atlas audit andpanels follow. HANDOFF currently DRAFT withplaceholders, not accepted. Earlierreported liveStage3sources/headGLB untouched and scratchpatch382added/87removedlines. Sameautomaticcontinuationowner; no completedcandidate/promotion inferred, no replacement or polling.
+Stage3 Fable latestnotice: only High1440p perf run remains pending; after its notification child will fill Hightable in HANDOFF, perform finalhash/processchecks and deliver finalhandoff. Earlier draftnotyetaccepted; no completedcandidate/promotion inferred. Sameautomaticcontinuationowner, no replacement or polling. Next exclusiveintegration must check actualHighdrawingbuffer rather than viewport only.
 
 ### Stage5 final-board r3 pack
 [r32 Stage5 final board r3 evidence pack — Haiku](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Af95cae2e-2e5a-48f1-8aaa-4e3037d0e14c)
@@ -230,7 +230,7 @@ Received and validated Sol/Terra/Luna finalJSON: each6.83FAIL, correctidentity/a
 
 ### Stage5 final-board checkpoint
 [r32 Stage5 final board checkpoint — Haiku](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Aaae7de38-27cc-42a8-8fe7-4cee31739a73)
-- RUNNING claudeAgent/claude-haiku-5-5 medium; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Aaae7de38-27cc-42a8-8fe7-4cee31739a73. Exactboard/item/state/briefs only. FinalStage5score6.83FAIL,roundclosed; validationnativeHighquestionremainsforfinalcombinedgate,notnewfix.
+- COMPLETE claudeAgent/claude-haiku-5-5 medium; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Aaae7de38-27cc-42a8-8fe7-4cee31739a73. Commitc88cac23f64ea4478f63b84627f3c62e97c9e3d7,13files375insertions9deletions. Parent independentlyverified exactfullsingleOpustrailer; no amendment/followupneeded. EvidenceQA stayslocalperusualscope,Stage3fixdocsleftunstaged. FinalStage5score6.83FAIL,roundclosed; validationnativeHighquestionremainsforfinalcombinedgate,notnewfix.
 
 ## Resources, incidents and next actions
 
@@ -245,3 +245,18 @@ Received and validated Sol/Terra/Luna finalJSON: each6.83FAIL, correctidentity/a
 - After BOTH Stage5finalr3 and Stage3finalr4 scores: update progress/items and usual checkpointcommits, ensure no children still running, stop any owned:5191–5193servers (none started so far), keep:5190up, then finalreport. Percompletedscene report oldboard→board1→finalboard,changes,before/afterpanels,liveSHAs,commits,Low/Highperf and open gaps. Stage4/Stage2/bonus remain explicitly notstarted.
 - Runners commit on CURRENT environments-r32 using authored message ending exactOpustrailer. Neverpush/switch/master/main/publish-github.
 - Async delegate completion wakes this thread. End turns after dispatch; no task_status/sleep/watchers/Monitor polling. New reviews/rechecks use newdelegate, not threadsend. No owner decision pending.
+
+## Stage3 feather candidate reviewed and integration decision
+[r32 Stage3 final fix integration and release — Astra](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A960bebdc-e9db-40a7-8086-3d02e72d095c)
+- COMPLETE/PROMOTED codex/gpt-6-astra xhigh; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3A960bebdc-e9db-40a7-8086-3d02e72d095c. SoleStage3integration/promotionowner, brief env_r32_stage3-env_fix_integrate.txt.
+FinalHANDOFF progress/tmp/env-r32-stage3-fix-feathers/HANDOFF.md. Parentverified64024a08feathers/1ad8fa06eaglehashes, viewed screens_2P_before_after/material_crops_s0_1P.49456tris/7draws,92lipcardsbyteidentical,hull/membrane/motion/ground/API preserved,coverage99.88%belt.31validcaptureszeroerrors,95/95bossposesmatched. PreviewLowmax8.14ms,Highviewportmax1.20ms,~7%realshadercost; finalnativeHighgatepending. Largerovalfeathers/tractflow/detailvisible,layeredgrazingwingremains. Lane2–5L*darker; combinewithscene light.
+AtlasliteralFAILslot2max+.2%/lip7p95+.4%stochasticbarbplacement despiteunchangedpigments/darkermeans MUSTbeclosedwithminimaldarkening/deterministiclipplacement inintegration; noauditwaiver. No newartbuild. Bothcandidates acceptedforcombination, notpromoted. Newbrief env_r32_stage3-env_fix_integrate.txt assigns4Stage3JS+notes/scratch, requiredkeepbaseconnectionrefinement, atlasgateclosure, Lowallstages andnativeHighStage3+Stage5validation. Baselinec88cac23 includesFINALStage5b5e9f4c6inbotharms; neveroldStage5frozenfixerbase. Stage5code/geometryunchanged.
+
+## Stage3 finalfix promoted and reviewed
+[r32 Stage3 final fix checkpoint — Haiku](t3-thread://v1/thread:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Ae17c2911-1c98-4bbf-80a5-e6cb4b75d7d3)
+- RUNNING claudeAgent/claude-haiku-5-5 medium; taskId node:delegated-task:command%3Amcp%3Abbdbb598-8b72-4671-869b-674fbeae347d%3Adelegate-task%3Ae17c2911-1c98-4bbf-80a5-e6cb4b75d7d3; scopedcheckpoint brief env_r32_stage3-env_commit_fix.txt.
+HANDOFF progress/tmp/env-r32-stage3-fix-integration/HANDOFF.md; canonical frozen/release/dist-release only. Parentverifiedall4livecandidatehashes and3assetshashes;:5190HTTP200. Stage3.js4e122601...,sky1289da7b...,feathers28c052e3...,eagle1ad8fa06...; fullhashesrelease-source-manifest.json. HeadGLB7b9235f4 unchanged; Stage5b5e9f4c6+donor9744a71bunchanged.
+Keep existingcragrotation/scale nowconnectsall5towers; parentviewed keep-foundation-refinement andscreens_2P_before_after. Simplecone/cragformsremainvisiblebutdetachedtowerfeetresolved. AtlasunmodifiedauditnowPASS: greaterbarbalpha.09→.08,lipapprovedRNG/lightbarbalpha.11→.10; allunroundedmean/max/p95boundsclosed,approvedfringe+92lipcardbuffersunchanged. No bitmapidentityclaim.
+CombinedCPU49456tris/7draws/1atlas/92lipcards/hull/motion/APIunchanged.38acceptedruns1270healthcheckedPNGs/234finitepreguardHDRsamples/zeroacceptederrors;8tourendstates+2boss95poses+setpieces/ringoutmatch.3live defaultpathsmokesPASS.64perfphaserows92checkpoints20clean1840samples,0newprograms,all32fixturepairsmatch. Lowallstageworst9.19ms; Stage3Low8.24/8.04/7.85/6.90,arch7.57,keep8.24.
+NATIVE HIGH CLOSURE: actual2560x1440buffersverified. Stage3High1.77/1.71/1.61/1.44,arch1.67,keep1.68; Stage5High1.70/1.82/1.86/1.89. EarlierStage5Highwas1967x1106,so1.89native replaces1.37viewportforfinalreport. No Stage5source/scorechange. Fourinitialinspectorcacheevictionobservererrors retained/classified, actualruntime/timingvalid; novalidrunrepeated.
+Source/notes scopedcheckpoint next, thenfreshStage3finalr4pack andcriticseats. LunaONCElean/fewerimages/earlysave; ifincompleteuseowner-authorizedsame4seatsPASS3of4. No secondfixafterr4. All priorbuilders/integrators/critics/runners complete; newcommitteronlyactiveonceassigned.

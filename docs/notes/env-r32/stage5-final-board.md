@@ -11,3 +11,5 @@ Pack progress/qa/board-c2/stage5-env-r3/pack.json,7mainimages/9clips withfullfra
 CombinedreleaseLowallstage max9.29ms approximate1650Ti; Stage5Low8.04/8.62/8.62/9.29. HighStage5viewport2560x1440raw5070:1.17/1.27/1.37/1.32. ActualHighdrawingbuffer must be checked during finalcombinedroundvalidation because Stage3scene seat discovered globalpixelbudget cap; do not describeviewport-onlyevidence as native1440 without verifying. This is validation closure, not anotherfix.
 
 Live supplementb5e9f4c612b3a4a712f6c22a4a07321687f518b661f0bdc314465275638d5496; donor9744a71bf38fc9ff85b34442ee71a33c9f1dc91dd200b7a07c599623ef9d944b unchanged. Before/after panels progress/shots/stage5-env/env-r32-fix-release/panels/{throne,crate,stone-floor,stone-wall}.png.
+
+NativeHighvalidation CLOSED by Stage3finalintegration: earlierStage5Highactualbuffer1967x1106 confirmed. Final native2560x1440Stage5 reveal/combat/cast/boss1.70/1.82/1.86/1.89ms raw5070,allPASS; finalLowStage5max9.19ms. No Stage5source/asset/scorechanges. Evidence progress/tmp/env-r32-stage3-fix-integration/evidence/perf-summary.json.

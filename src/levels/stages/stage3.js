@@ -87,14 +87,16 @@ export default {
   // actor-only key carries the fighters (restrained warm, more directional). The grade splits WARM darks / neutral
   // lights: the umber eagle sits in the shadow-mid band and keeps its chroma while the (unlit, already cool) sky stays
   // cool. No new lights, passes or albedo lifts.
+  // r32 single fix: a broader, higher neutral-warm key lights upward spine normals; existing fill/hemi
+  // retain dark flank detail. Pigments, feather rim/sheen and actor-only light response remain untouched.
   lighting: {
     base: 'sky-high',
     sky: { zenith: '#1a3060', top: '#4c6ea6', horizon: '#7a90b4', horizonSun: '#a0aaba', bottom: '#5a6a86', sunDir: SUN_DIR, sunColor: '#f0d0a0',
       sunDisc: '#fff2dc', sunDiscIntensity: 5, sunSize: 0.022, sunGlow: 0.4, hazeHeight: 0.2,
       clouds: { cover: 0.42, color: '#5a6a8a', lit: '#d8d4cc', scale: 1.1, speed: 0.01, opacity: 0.6, band: [-0.02, 0.04, 0.32, 0.7], stretch: [0.25, 1] } },
-    sun: { color: '#ffd2a4', intensity: 3.2, dir: [-0.5, 0.66, 0.56], shadow: true, radius: 3, frustum: [-16, 16, 12, -12] },
-    fill: { color: '#a8a0ac', intensity: 0.3, dir: [0.7, 0.35, 0.6] },
-    hemi: { sky: '#a29a94', ground: '#4e3626', intensity: 0.55 },
+    sun: { color: '#ffe2c4', intensity: 5.0, dir: [-0.38, 0.88, 0.28], shadow: true, radius: 3, frustum: [-16, 16, 12, -12] },
+    fill: { color: '#a8a0ac', intensity: 0.45, dir: [0.7, 0.35, 0.6] },
+    hemi: { sky: '#a29a94', ground: '#4e3626', intensity: 0.65 },
     rim: { color: '#eadcc4', intensity: 1.0, dir: [-0.3, 0.45, -1] },
     fog: { color: '#7f90ae', near: 50, far: 1200, sun: { color: '#c8bca8', strength: 0.25, power: 8 },
       depthGrade: { start: 24, end: 220, dim: 0.0, desat: 0.4, tint: '#7f90b4' } },

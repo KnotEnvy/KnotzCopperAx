@@ -1,0 +1,5 @@
+Finish Stage 3 feather craft, lighting and set-piece integration
+
+Promote the combined feather and scene fix with a connected keep foundation and passing atlas bounds. Record unchanged gameplay, all-stage Low gates and native 1440p High validation for Stages 3 and 5.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

@@ -182,3 +182,75 @@ blue-grey); screen-3 frames during some wing/roll moments put the near flank at 
 lip and ring-outs sit at the left frame edge at the fixed stage camera (unchanged design: 92 pale lip cards + lip
 streaks kept); keep stays a faint far silhouette; near arch reads warm-lit grey-brown (its bands are ≤ donor); deck lane
 p50 ~27–31 is at the low end of the 30–45 target; Stage 3 Low boss +~2 % GPU.
+
+
+## r32 single fix — combined release (2026-10-29)
+
+**PROMOTED** at 2026-10-29T05:58:31.850265+00:00. This is the one permitted Stage 3 fix following board r3. Baseline is the exact current checkpoint `c88cac23f64ea4478f63b84627f3c62e97c9e3d7` (source tree `d2ebaf334c8ac9f16f8f92c7d0553ed1c9edb11b`); both frozen arms include final Stage 5 code and supplement `b5e9f4c6…`. Runtime source differs in exactly the four Stage 3 files below. No Git operation, shared/Stage 5/actor/asset edit, or Blender job was performed. Parent owns the checkpoint and fresh final board r4.
+
+The combined fix keeps the prepared oval/tapered vanes, anatomical groups, quieter dark edges, overlap occlusion and restrained normal/roughness detail. Existing sun/fill/hemi provide a higher neutral-warm key (sun intensity 5, fill .45, hemi .65), preserving cool sky and actor contrast. `featherRim:null` remains; there is no second attenuation. Sampled pose-matched lane rectangles gain +0.7 to +6.4 L* at the eight tour frames; these are rectangles containing shadows/FX, not semantic feather masks.
+
+The arch retains its 1,680-triangle topology, gains a closed smooth position/normal seam and local-space weathering/roughness relief. Stone/moss pigments remain bounded by the approved release; new arch weathering multiplies by [.7568,1]. The keep keeps its existing meshes and approach timing. Its existing crag is inverted/scaled to a broad foundation; all five tower feet intersect it. This resolves the detached cylinders exposed by the scene input, with no new geometry/material/draw. The final camera includes all 1,649 architecture vertices.
+
+Atlas literal FAIL is closed without changing the audit. Greater-covert light-barb alpha .09→.08 removes the stochastic maximum overshoot. The lip restores the approved random sequence (6,428 prior RNG draws) and reduces only light-barb alpha .11→.10; fringe and all 92 card buffers remain unchanged. Lip mean is 0.177% darker, maximum unchanged, p95 slightly lower and opaque count remains 87,444. Lip texel identity is **not** claimed. Original audit SHA is unchanged; all eight unrounded mean/max/p95 values are ≤ baseline. Full input/approved/final measurements: `progress/tmp/env-r32-stage3-fix-integration/evidence/atlas-values.md` and `atlas-exact.json`.
+
+| Slot | Approved mean / max / p95 | Promoted mean / max / p95 |
+|---|---|---|
+| 0 | 0.035079508717 / 0.114901249789 / 0.074626395791 | 0.031508621321 / 0.102835452019 / 0.072791045068 |
+| 1 | 0.037149326402 / 0.109037861219 / 0.079945236404 | 0.033499478785 / 0.095307083992 / 0.076066671335 |
+| 2 | 0.027508397174 / 0.088108561060 / 0.059159167694 | 0.025384961336 / 0.080694650073 / 0.055837778670 |
+| 3 | 0.020111469548 / 0.061333186299 / 0.034452779146 | 0.016985506853 / 0.057804450225 / 0.030902119788 |
+| 4 | 0.010353814606 / 0.052124909545 / 0.018987728412 | 0.008778436720 / 0.030902119788 / 0.016293169313 |
+| 5 | 0.023211668468 / 0.079303181034 / 0.044711396365 | 0.019325272482 / 0.066948127357 / 0.039497854248 |
+| 6 | 0.086803340795 / 0.200348006484 / 0.166363386263 | 0.071124398411 / 0.186995325460 / 0.150161227231 |
+| 7 | 0.198164053910 / 0.754273464052 / 0.511430925611 | 0.197813584223 / 0.754273464052 / 0.511029962709 |
+
+
+**Geometry, runtime and visual gates PASS.** 49,456 procedural triangles, 7 merged draws, one 1024²/8-slot atlas; all 92 lip-card buffers byte-identical. Deterministic finite indexed buffers, unit normals, valid UVs/winding, 48 deformation extremes, 5,150 ground samples and 180-frame motion/API checks pass. Hull/membrane/EAGLE/deckY/groundAt and vertex shader remain identical. Body footprint coverage: belt 99.88% (99.93% baseline), visible top 98.15% (98.61%), full hull 98.28% (98.69%). Sky totals remain High 47,548 / Low 32,984 triangles and 41 draws, zero geometry/draw increase. Hot-path update code is byte-identical; new material work is fragment-only.
+
+38 accepted frozen captures contain 1,270 original uncropped 1600×900 PNGs, all checked with the unchanged black/stripe thresholds: zero failures. Includes all four screens × 1P/2P real fights, actual Wyrm Rider, 95 poses per arm/player mode, wing/bank extremes, Low, ring-out/ruffle, arch/keep and top-tier spell HDR stress. All eight tour end states match; both bosses match95/95 poses plus spawn/moves/events; setpiece camera/flight/actor-position/ground traces match. Ring-out at 3.05 s and 30/30 active foot-ruffle samples match.234 pre-guard HDR samples contain zero NaN/Inf or GL errors; shipped guards remain. Accepted captures have0 page/console/game/GPU errors.
+
+**Performance PASS**, unmodified house estimator/calibration, same-session interleaved A/B.64 phase rows / 92 checkpoints / 1,840 clean GPU samples;20 clean per checkpoint, 0 newly compiled programs. All 32 phase-pair actor/hero/tick fixtures match exactly. Low 1920×1080 viewport uses shipped .8 scale (actual 1536×864); native High uses actual 2560×1440 at every checkpoint via the symmetric scratch-only pixel-budget lift. All shader/post/shadow quality remains High. Numbers are GPU budgets, not wall-clock FPS.
+
+Low ≈1650 Ti milliseconds:
+
+| Stage | Reveal | Combat | Cast | Boss |
+|---|---:|---:|---:|---:|
+| 1 | 5.84 | 7.18 | 6.90 | 8.24 |
+| 2 | 6.61 | 8.24 | 7.85 | 8.52 |
+| 3 | 8.24 | 8.04 | 7.85 | 6.90 |
+| 4 | 6.70 | 7.66 | 8.71 | 8.71 |
+| 5 | 8.04 | 8.71 | 8.62 | 9.19 |
+
+Native High and supplemental Stage 3 phases, milliseconds:
+
+| Phase | Stage 3 Low ≈1650 Ti | Stage 3 native High RTX5070 | Stage 5 native High RTX5070 |
+|---|---:|---:|---:|
+| reveal | 8.24 | 1.77 | 1.70 |
+| combat | 8.04 | 1.71 | 1.82 |
+| cast | 7.85 | 1.61 | 1.86 |
+| boss | 6.90 | 1.44 | 1.89 |
+| arch | 7.57 | 1.67 | — |
+| keep | 8.24 | 1.68 | — |
+
+
+Worst Low 9.19 ms; native High Stage 3 1.77 ms, Stage 5 1.89 ms, all ≤12 ms. Stage 3 Low reveal has a real +7.0% shader cost (95%CI1.065–1.077) with equal 70 calls and 184 fewer triangles; boss 79→107 calls includes the newly visible keep. Low supplemental arch/keep use a fresh Stage 3 fixture; native High supplements follow the standard boss phase. Every actual census and bootstrap 95% CI is retained in `evidence/perf-*/perfbench.json`. No valid timing was repeated. Earlier Stage 5 High raw census was 1967×1106; this run closes its native 1440p validation, with unchanged final Stage 5 assets/code in both arms.
+
+**Evidence and incidents.** `progress/shots/stage3-env/env-r32-fix-release/README.md` indexes 57 panels, original captures, CPU/shader/atlas proof, raw timings and hashes. Key panels: `panels/screens_1P_before_after.png`, `screens_2P_before_after.png`, `s2-2P-arch-full.png`, `s3-2P-keep-full.png`, `keep-foundation-refinement.png`, material crops, half-size grayscale and full-span strips. The foundation panel explicitly compares the independent scene input to the integrated candidate; main A/B panels use c88cac23.
+
+Two Chromium `ERR_NETWORK_CHANGED` captures were invalid and retained/retried; completed clean sub-runs were preserved. Scratch transport now fetches the same normal public HTTP URLs and hashes their actual response bodies. The first Low report retains four QA observer diagnostics (two Chrome inspector-cache body evictions per Stage 1 arm); these are not page/console/game/GPU errors and the valid timings were retained. Later observer collection hashes the HTTP body before inspector eviction. No estimator, calibration or production tool changed. `evidence/capture-provenance.json` maps retained sub-runs to their original aggregate reports.
+
+**Promotion and remaining gaps.** Original four live files and notes were backed up; the four gated files were installed by atomic temporary-file rename with CRLF retained. Three fresh default-path live captures pass: Stage 3 1P/2P confirms 49,456-triangle identity, sun 5, 915 arch UV vertices, the crag transform, a 1024 atlas and unchanged head GLB; Stage 5 confirms exact final supplement/donor hashes. Protected runtime/tools/public hashes show only the four authorized Stage 3 changes. Port 5190 remains PID 1031119/HTTP 200; no extra server or owned GPU process remains, no public/_bench output was created.
+
+Grazing wing layers/deck repetition, the existing ringed neck, and simple keep/stone forms remain visible. The prepared feather fix's maximum body ruffle is .3866m versus~.25m, with no collapse/spikes and unchanged physical ground. Full-span strips sample the intervals rather than every 60 Hz instant. Final artistic score remains the parent's fresh r4 board; no second fix is authorized.
+
+| Runtime source | Before SHA-256 | Promoted SHA-256 |
+|---|---|---|
+| `src/levels/stages/stage3.js` | `2326b4b720ad316475fc53010d80be154c7dc12bbcd8fc43688117ff0645d029` | `4e1226018c0f8eba93e83600c26db4c19b72bba77980a067510a107c74babb87` |
+| `src/levels/stages/stage3/sky.js` | `c5e9b148828697e5b9b826b5185d88b3116b2fd27e6022df5f4254247b507a07` | `1289da7b57be6e539d4c528fd7aa9053ca8df0e09117d813ccfe30a56719e926` |
+| `src/levels/stages/stage3/feathers.js` | `1fc63e22f8981ca609bb7eb490e6fcd6650a3549f6fd764f760fe9e32378fcaa` | `28c052e3c0f23105e456151b6328f6bfbfe93bc7db04106ce2ed211f09250a1c` |
+| `src/levels/stages/stage3/eagle.js` | `456d3850ce82796f2c85a4e1e93a7385c5ef679b71c348b750ef35bb43e19e28` | `1ad8fa06b20023527af0a32cc495553ea27f73806803bfb1aad902cf96e252cd` |
+
+- `public/assets/models/env_stage3_eagle.glb`: `7b9235f4d5b7dc4a8c2d89e89e071b1b69ca0870aa298ceb2dd0673010d9aac0` (unchanged).
+- `public/assets/models/env_stage5_forms_r32.glb`: `b5e9f4c612b3a4a712f6c22a4a07321687f518b661f0bdc314465275638d5496` (unchanged).
+- `public/assets/models/env_stage5_kit.glb`: `9744a71bf38fc9ff85b34442ee71a33c9f1dc91dd200b7a07c599623ef9d944b` (unchanged).
