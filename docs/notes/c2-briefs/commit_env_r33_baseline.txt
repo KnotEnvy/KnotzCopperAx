@@ -1,0 +1,6 @@
+Record environments r33 brief and validated Stage 4/2 baselines
+
+Preserve fresh scene evidence indices, baseline hashes, Low checks and native
+1440p High validation before reference approval and environment builds.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

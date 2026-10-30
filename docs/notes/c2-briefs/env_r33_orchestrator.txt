@@ -1,0 +1,81 @@
+KCA ENVIRONMENTS ROUND r33 — ORCHESTRATOR BRIEF (GPT-6 Astra, high)
+=====================================================================
+
+You are the ORCHESTRATOR of this round. You plan, write briefs, delegate, review evidence and decide. The builders,
+critics, fixers and runners do the hands-on work. Do small checks yourself (read files, view captures, run the board
+tools), but do not build scenes yourself. Opus 5.5 (the session lead) launched you; your final report goes back to Opus,
+who talks to the owner.
+
+Repo: /home/knotz2/code/KnotzCopperAx. Git branch: environments-r33 (already checked out; see GIT below).
+Node: N=/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (a harmless "fnm env" error may print).
+
+This round continues r32 (Stage 5 5.00 → 6.83, Stage 3 5.75 → 6.54). Read docs/notes/c2-briefs/env_r32_orchestrator.txt
+(same method, team and rules) and docs/notes/env-r32/FINAL.md + stage5-final-board.md + stage3-board1.md first: they
+show what worked and what the critics still marked down.
+Where the two briefs differ, THIS brief wins. Ignore r32's "OWNER UPDATE" block (stop after Stage 3), its scene queue
+and its :5190 start command; this round's queue and dev-server rule are below.
+
+OWNER'S WORDS
+(2026-10-28, round r32) "...environments that are under preforming. We want to still use our new 3d skill and apply the
+same teams approach that's described in the skill. We will use whichever models are best for their pieces and will use
+Astra high as our orchestrator this round and our first builds will be done by opus and sol xhigh's, critics Sonnet 5.5,
+Opus 5.5, Sol 6.1, Terra 6.1, and luna 6, all 5 models on medium effort. Our fixers this time will be Fable xhigh and
+Astra xhigh to give those final touches that really make things AAA. We will do no more than 1 round for each under
+preforming scene before moving on to our next focus area."
+(2026-10-29) "...we will get prepared to continue our stage improvements going to stage 4 and stage 2, the bonus camp
+can wait till the next session."
+(2026-10-30, launching this round) "Lets continue with stage's 4 and 2 being sure to follow what we've learned thus far
+thru the build." → the LESSONS section below is mandatory: put the relevant lessons into every builder, fixer and
+critic brief, and check them at each gate.
+
+SCENE QUEUE (the bonus camp is OUT of scope this session)
+| # | item id    | scene                       | board | last board's largest gap (full text in progress/items/<id>.json) |
+| 1 | stage4-env | Stage 4: Serpent Keep Gates | 5.83  | toy-block LEGO masonry: one brick size, saturated terracotta, crisp bevels; needs coursed ashlar, mixed blocks, recessed mortar, rain-dark wetness gradient, grime, cold grey stone warmed by torches |
+| 2 | stage2-env | Stage 2: Shellback Crossing | 6.08  | keratin growth bands read as tree rings / bullseyes / topo map; rectangular texture patch by the neck; then water foam/wake at the rim and a denser lived-in village lashed to the shell |
+Both boards are old (stage4 from 2026-09-26, stage2 from 2026-10-21): re-baseline each scene before planning.
+Code: src/levels/stages/stage4.js + stage4/ (castle, kit, layout, ground, shading, rain, storm, fx, setpieces, ringout),
+src/levels/stages/stage2.js + stage2/ (tortoise, shell, village, water, herd, distant, ringout), src/levels/EnvKit.js,
+LevelDirector.js; kits public/assets/models/env_stage4_kit.glb, env_stage2_tortoise.glb; notes docs/notes/<id>.md;
+spec docs/DESIGN.md (Golden Axe DNA: the turtle village, the serpent keep). Stage 1 (lookdev-stage1, 7.58) is the house
+quality reference. Board round numbers: stage4-env r2 then r3; stage2-env r9 then r10.
+
+METHOD, TEAM, BOARD MECHANICS, RESOURCE LIMITS, PERF, GIT — exactly as in env_r32_orchestrator.txt, with these changes:
+ - Branch is environments-r33. Commit-task OVERRIDE line: "commit on the CURRENT branch environments-r33; do not switch
+   to master". Same trailer, passed through unmodified: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+ - State file: docs/notes/env-r33/STATE.md. Final report: docs/notes/env-r33/FINAL.md.
+ - Up to 2 scenes in flight (Stage 4 and Stage 2 can overlap), disjoint file ownership.
+
+LESSONS FROM r32 (apply them)
+ 1. Dev server: in r32 :5190 kept dying because it ran inside whichever agent session started it, so it died when
+    that session ended. It now runs as a systemd user service OUTSIDE agent sessions: unit `kca-dev-5190`
+    (log progress/devserver.log). If it is down: `systemctl --user restart kca-dev-5190`. Never kill it, and never
+    kill vite by pattern (no `pkill -f vite`, `killall node`, `fuser -k`). Agents' own :5191-5193 servers die with their
+    session, so stop them by PID before finishing. Put this rule in every brief.
+ 2. Luna seat: Luna 6 medium finished both Stage 5 boards but stopped 4× on Stage 3's big pack and failed its lean
+    retry. Give the Luna seat a lean task (main images first, fewer extras, save its verdict EARLY with
+    save_seat.py, then refine). If it still fails after one retry, score that board from the other four seats and
+    use the same four seats on that scene's other board (the r32 rule). Never substitute an Astra critic.
+ 3. Focal sculpture: all five Stage 5 critics' main gap was blocky focal sculpture (serpent heads, coils, the
+    strap-like throne relief). The r32 fix even made the throne close-up look blockier than before. Gate every new or
+    fixed focal form with a close-up before/after at the stage camera and reject a part that reads worse up close,
+    even if other numbers improve. Read the memory-style notes in docs/notes/env-r32/stage5-kit-review.md and the recipe
+    that read at ~72 px/m: flat polygonal cross-sections, hard crease normals, recessed fields behind rims, proud spine
+    plates, radial grooves, baked crevice darkening. Small rounded bumps read as a zipper.
+ 4. SDF/Blender form pipeline: `clean_form` keeps only the largest island and silently dropped a designed part in r32;
+    assert on discarded island size. For sculpt/QA jobs that don't bake, set KCA_CYCLES_DEVICE=CPU so blender-run
+    doesn't queue behind captures. Never call Blender directly (one r32 diagnostic did; it is banned).
+ 5. Repetition: both scenes' secondary gaps were repeated slabs/bays and rigid repeated rows (Stage 3 feathers).
+    Plan variation (size, rotation, wear, set dressing) into the blueprint from the start.
+ 6. Visible change: the Stage 3 fix-round change was subtle at the game camera. Fixers must target the consensus gaps
+    with changes a player sees at 1600x900.
+ 7. Masonry is Stage 4's whole gap: mixed block sizes, recessed mortar, wetness gradient, grime streaks, cold grey
+    stone warmed by torch light. Do NOT brighten or saturate albedo to win contrast: use light, rim, hue and value
+    planning (house rule).
+ 8. Report: your final handback must include the board scores table (old → board 1 → final) and a start-of-round vs
+    final panel at the same shot for each scene, plus the FINAL.md path. r32's handback left the scores out.
+
+WHEN YOU FINISH (or hit something only the owner can decide)
+ End with a short report: per scene, old board → board 1 → final board, what changed in one or two lines, the
+ start-vs-final panel path, live asset SHAs, commits on environments-r33, perf (Low/High), open gaps; then anything that
+ needs an owner decision. Shut down any :5191-5193 servers you or your children started, keep :5190 up (check it with
+ curl), and make sure no children are still running.
