@@ -62,3 +62,38 @@ public/assets/models/env_stage4_*.glb, public/assets/textures/env_stage4_*.
   lightning). Release record: `progress/tmp/env-r33-first-integration/Stage4-release.md`.
 - Known gaps for board r2: smooth stone faces up close (no fine relief), donor cobra (zipper coil, ellipsoid hood),
   stepped tower/wall junction at the courtyard entrance, Brann GLTF accessor warnings.
+
+
+## env-r33 single-fix Stage4 integration (2026-10-30, Astra) — promoted once
+- Combined the accepted Fable masonry asset/shader and Astra floor, pedestal and crate/urn materials. Broken face
+  planes, selected arris loss and darker joint beds replace the first build's flat panels. The floor/plinth specular
+  grid is quieter, and stage-local light response reveals existing crate/urn construction. No brighter albedo, global
+  grade or actor-light change. Cobra geometry remains the donor; close masonry faces remain visibly angular.
+- Exact supplement `271dbf6f39c1debd7bb33305ffff134276bb990f548f2d1d3ae9b15bd8706694`: 106,068/121,153 triangles,
+  nine module caps/frames/bounds/masks preserved; four Low payloads byte-identical to first build. Donor `d00e4884…`,
+  kit/manifest, original donor builder, kit_fork and donor-stats unchanged. Existing exact-asset validator and nine-module
+  QA reused: package WARN, three inherited rear intersections, no FAIL. Rehomed recipe reproduces the exact SHA in one
+  CPU wrapper preview; zero additional release exports and no scratch/parity dependencies in the versioned builder.
+- Inherited moat HDR raw FAIL reproduced in the combined input: 5/8 samples, 1–3 over-cap pixels, peak 7036, no NaN/Inf.
+  Material isolation identifies `s4:water`. Local moat roughness 0.03→0.12 (same distance term) resolves subpixel GGX
+  spikes without changing light/exposure, pigment, animated normals, or analytic reflection. Identical-time eight-sample
+  final scan: 0 over-cap, peak 313.75, no NaN/Inf. Original failures remain archived; extended final matrix peak 413.75,
+  zero over-cap/non-finite samples. No global HDR clamp.
+- Runtime: 11 final windows: five screens ×1P/2P, all heroes, actual Varkhul 1P/2P, plus Low courtyard. All ten High
+  windows match start-of-round and first-build camera, frame-zero timing and sampled gameplay states. Calm means the
+  normal non-flash storm state with authored rain retained; explicit lightning and sampled motion included. Zero new
+  page/console errors. Gate/door/bridge, boulder, ground/ringout, real crate/urn smash/loot, material-cache disposal and
+  Stage4 reload contracts pass. Scene geometry/placements and actor/shared source contracts preserved.
+- Immutable same-session A/B, correct per-arm source and all 251 asset bytes: Low all stages ×4 phases max
+  9.67 ms ≈1650 Ti (first-build Stage4 9.10, all-stage baseline 9.19); native High
+  2560×1440 max 1.95 ms raw RTX5070 (1.96 ms calibrated idle; base raw 1.85). Both ≤12 ms.
+  At least 20 clean GPU samples/checkpoint, zero new programs/errors. Stage4 boss A/B cost +5.8% Low, +4.8% High;
+  fewer triangles do not imply faster rendering. CPU >50 ms slices remain in both arms (raw records retained).
+- Evidence: `progress/tmp/env-r33-stage4-fix-integration/HANDOFF.md`, `release/gates.json`, `release/release-verdict.json`, `release/live-sha256.txt`;
+  captures `progress/shots/stage4-env/env-r33-fix-release/INDEX.md`. Start/final and first/final panels:
+  `progress/tmp/env-r33-stage4-fix-integration/evidence/panels/s4-scr2-2P-brann-gorrim-start-final.png` and `…-first-final.png` (colour/grayscale), with
+  native crops and matched close wall/floor/crate/urn/pedestal comparisons.
+- Known limits: angular masonry faces, unchanged coarse donor cobra, some wet puddle/torch highlights, stepped wall/tower
+  junction, inherited Brann accessor warnings, historical unused donor gatehouse QA FAIL. Motion is sampled, not certified
+  continuous. Board of record: old 5.83 → first 6.46 FAIL → final r3 pending parent runner/four critics. No second fix after
+  that board. Stage2 untouched; no git writes in this integration task.

@@ -6,7 +6,7 @@ over a continuous recessed mortar bed, exact donor module frames / glTF bounds /
 .75 slate). The game loads it beside the donor kit (public/assets/models/env_stage4_kit.glb, built by
 blender/build_env_stage4_kit.py, untouched) and src/levels/stages/stage4/kit.js overlays these names; every other module
 (serpent statue, gargoyle, sigil, brazier, doors, portcullis) still comes from the donor GLB.
-Built by Sol 6.1 (env-r33 first build), rehomed here by the r33 integration (paths/guards only; geometry code as released).
+First build by Sol 6.1; single masonry fix by Fable 5.1. Rehomed by exclusive r33 Stage4 integration.
 
 Parts: blender/env_stage4_r33/kit_fork.py (fork of the donor builder: shared Builder / lathe / makers),
        blender/env_stage4_r33/masonry.py (CONFIG: seeds, length families, budgets, palette; installs the ashlar makers),
@@ -28,7 +28,8 @@ PKG=BLENDER/'env_stage4_r33'
 ROOT=BLENDER.parent
 DONOR_GLB=ROOT/'public'/'assets'/'models'/'env_stage4_kit.glb'
 DONOR_SHA='d00e4884f20282fe182fc311f9802ad96b7994972f67621d3c3044950a1e3eb6'
-RELEASE_SHA='08fe6cb2065061e18bdc88c2e72fb5e5b9d99b12da9f8e244a3771bfd5c89e1b'
+FIRST_BUILD_SHA='08fe6cb2065061e18bdc88c2e72fb5e5b9d99b12da9f8e244a3771bfd5c89e1b'
+RELEASE_SHA='271dbf6f39c1debd7bb33305ffff134276bb990f548f2d1d3ae9b15bd8706694'
 sys.path.insert(0,str(PKG))
 from masonry import CONFIG, install
 
@@ -131,11 +132,18 @@ def main():
             'tower_spire':lambda:ns['round_tower']('tower_spire',spire=True,seed=CONFIG['module_seeds']['tower_spire']),
             'gatehouse':lambda:ns['gatehouse']('gatehouse',seed=CONFIG['module_seeds']['gatehouse'])}
     donor=json.loads((PKG/'donor-stats.json').read_text())
-    obs=[];report={}
+    obs=[];report={};fixstats={}
     for key in a.only.split(','):
         ob=makers[key]();ob.name=key;ob.data.name=key
         hygiene(ob);fit_envelope(ob,donor['modules'][key]);obs.append(ob)
         report[key]={'tris':ns['meshutil'].tri_count(ob),'budget':CONFIG['budgets'][key]}
+        fs_=ns.get('FIX_STATS')
+        fixstats[key]=json.loads(json.dumps(fs_)) if fs_ else None
+        if fs_:
+            for stat in fs_:
+                if isinstance(fs_[stat], dict):
+                    for family in fs_[stat]:fs_[stat][family]=0
+                else:fs_[stat]=0
         assert report[key]['tris']<=CONFIG['budgets'][key]*1.05,report[key]
         if key in CONFIG['lod_targets']:
             # Dedicated Low construction preserves seats/roots; collapse of tiny
@@ -175,7 +183,7 @@ def main():
         export_yup=True,export_apply=False,export_texcoords=False,export_normals=True,
         export_materials='NONE',export_animations=False,export_vertex_color='ACTIVE',
         export_extras=False)
-    report={'mode':mode,'config':CONFIG,'modules':report,'donor_sha256':DONOR_SHA,'r33_release_sha256':RELEASE_SHA,
+    report={'mode':mode,'config':CONFIG,'modules':report,'fix_stats':fixstats,'first_build_sha256':FIRST_BUILD_SHA,'donor_sha256':DONOR_SHA,'r33_release_sha256':RELEASE_SHA,
             'seconds':time.time()-t,'discarded_clean_form_islands':[],
             'clean_form_calls':0,'cleanup_audit':CLEAN_AUDIT,'sha256':hashlib.sha256(out.read_bytes()).hexdigest()}
     out.with_suffix('.build.json').write_text(json.dumps(report,indent=2)+'\n')

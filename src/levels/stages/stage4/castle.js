@@ -11,6 +11,32 @@ const MOAT_BASE = -4.8;             // outer wall modules stand in the moat (wal
 const GATE_BASE = -0.8;
 const PI = Math.PI;
 
+// A separate material on the existing serpent instances only. The local-height mask covers the
+// donor's stepped plinth (top at y=1); the hood/head/neck/coil and every other kit draw keep their
+// original response. Compose with kitMaterial rather than copying its weather/mask implementation.
+function pedestalMaterial() {
+  const m = kitMaterial({ glow: 0.6 });
+  const compile = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.onBeforeCompile = (sh, renderer) => {
+    compile.call(m, sh, renderer);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vS4PlinthY;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvS4PlinthY = position.y;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vS4PlinthY;')
+      .replace('#include <lights_physical_fragment>', `
+        float s4Plinth = 1.0 - smoothstep(0.99, 1.045, vS4PlinthY);
+        float s4PlinthWear = s4n(vS4World.xz * 1.7 + 23.0);
+        roughnessFactor = mix(roughnessFactor, max(roughnessFactor, 0.76 + 0.12 * s4PlinthWear), s4Plinth);
+        s4WetM *= 1.0 - 0.42 * s4Plinth;
+        s4Mirror *= 1.0 - 0.7 * s4Plinth;
+        #include <lights_physical_fragment>`);
+  };
+  m.customProgramCacheKey = () => key + ':plinth-r33-satin';
+  return m;
+}
+
+
 // ---------------------------------------------------------------------------------------------- adder banner
 function bannerTexture() {
   const W = 256, H = 704;
@@ -125,7 +151,7 @@ export async function buildCastle(ctx, kit, { low = false } = {}) {
     { x: 48.4, y: 0, z: -5.4, s: 1.0, ry: 0.25 }, { x: 55.6, y: 0, z: -5.4, s: 1.0, ry: -0.25 },
     { x: INNER_X - 5.6, y: 0, z: -5.2, s: 1.4, ry: 0.2 }, { x: INNER_X + 5.6, y: 0, z: -5.2, s: 1.4, ry: -0.2 },
     { x: 14, y: 0, z: -2.9, s: 0.85, ry: 0.1 },
-  ]);
+  ], { material: pedestalMaterial() });
   const garg = [
     { x: 12, y: 3.0, z: WALL_Z - 0.05 }, { x: 22.5, y: 4.4, z: WALL_Z - 0.05 }, { x: 33.5, y: 4.4, z: WALL_Z - 0.05 },
     { x: 44, y: 5.2, z: WALL_Z - 0.05 }, { x: 60, y: 5.2, z: WALL_Z - 0.05 }, { x: 99, y: 5.2, z: WALL_Z - 0.05 },

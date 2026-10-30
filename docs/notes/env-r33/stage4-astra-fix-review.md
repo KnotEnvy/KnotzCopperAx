@@ -1,0 +1,9 @@
+# Stage4 Astra fix candidate review
+
+Parent read the handoff and raw gate record, then viewed matched native courtyard, close crate and close pedestal comparisons. Accept these four source candidates for combined integration evaluation: quieter floor/plinth specular and readable authored crate construction are visible. Cobra geometry remains donor; no new sculpt or model QA claim. Local material treatment preserves existing prop geometry, HP, loot and break behavior according to the supplied tests.
+
+Candidate files/hashes: castle.js d7079b216826cbdb5865d0a9ec8b16cb3be084f3ec93165602e18fe0db964a8a; ground.js4e547a1f39d503edd9428295e2cf18d01803429465837f5a5dff74016e3fb5f5; new props.js95fbc9ab66629db8459eae6f622b06af47026137e6e1612098670475091cb9f1; stage4.js44800cf08f6f7535d8f05ee2870f6ae9609996bd354a096cba1b7cda5819d00c. All under progress/tmp/env-r33-stage4-astra-fix/candidate; no live promotion.
+
+Unresolved raw gate must remain explicit: moat HDR bloom cap fails5/8 baseline AND candidate samples,1–3pixels, max7036, no NaN/Inf and no worse candidate count/peak. Other sampled locations pass. This is neither a new regression nor a blanket all-gates PASS. Integrator must verify with combined shaders and trace the local source; resolve within authorized stage-local integration if possible without hiding results, changing actors/shared defaults or broad relighting. If still inherited, preserve failure and scope honestly; never silently waive it. Full Low/nativeHigh and every-screen runtime gates remain unrun for this candidate.
+
+Check Fable's patchMaterial/kit hooks against the pedestal composition and prop cold/pool uniforms at merge. The paired visual evidence uses a same-instant material swap with shader/prepass preparation; its corrected proofs supersede earlier mismatched windows. Keep those failures archived. No extra fixer round; next step is combined integration after Fable's handoff.

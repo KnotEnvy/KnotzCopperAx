@@ -1,0 +1,10 @@
+Finish the Stage 4 fix with stone relief and quieter wet highlights
+
+Add broken stone face planes and joint weathering, reduce floor and pedestal
+glare, and light the existing crate and urn construction locally. Resolve
+moat highlight instability through its water roughness without changing actors.
+
+Validated combined stage contracts, native close views, all-stage Low and
+native 1440p High performance. Retain the original cobra and documented QA warnings.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
