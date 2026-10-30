@@ -1,0 +1,54 @@
+{
+ "seat": "sonnet",
+ "item": "stage4-env",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.5,
+  "lighting_render": 7,
+  "readability": 7.5,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.75,
+ "provisional": false,
+ "coverage_complete": true,
+ "coverage_note": "Coverage completion of the original Sonnet seat, not a new vote or blind trial. Blind tile scores are the original before-reveal judgement (blind-notes.txt: A=9, B=7, C=5.5; the incomplete JSON had rounded C to 6). Scores revised upward slightly after seeing Low/grey, motion sheets, before/after and full-size frames. Limits: motion judged only from sampled strips (no continuity inferred); no video viewed, so clip flags (spikes/flashes on melee and scr0/scr2/scr3 clips) are not confirmed or dismissed; mp4 clips not opened; perf probe is a reused release measurement, not re-run; Low is a 5070 render-setting comparison, not a 1650 Ti capture.",
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Lush painterly Trine-like hall, rich depth and material variety"
+  },
+  "B": {
+   "score": 7,
+   "note": "Golden Axe 16-bit; coherent stone, authentic, charming"
+  },
+  "C": {
+   "score": 5.5,
+   "note": "Blue rain keep, tiled floor/blocky walls, flat dark wall, readable but toy-ish, bloom blotch right"
+  }
+ },
+ "blind_result": "Ours (C) was clearly below reference A and below B on cohesion/appeal; not equal to the modern reference.",
+ "largest_gap": "Wall and floor surfaces are still a single flat grey-blue plane with little relief or wear: wall courses vary in size now but have no projecting plinth/buttresses/pilasters on most screens, staining and runoff streaks are barely visible, and the central gate arch (screens 2 and 4) is a flat black void with no portcullis or inner structure (material_crops gate-arch; evidence/fullframes/s4-scr4-2P-seraphine-gorrim-boss.png). Fixed = layered wall architecture with real depth, visible wet-darkening gradient and grime at game scale, a readable gate with voussoirs, portcullis and interior depth, and a floor that is worn stone rather than uniform glossy tile.",
+ "secondary_notes": [
+  "Screen 1 (evidence/fullframes/s4-scr1-1P-gorrim.png) is the strongest frame: crenellated cornice, gargoyles, hanging chains and voussoir arch give real architectural read; the other screens lack this layering.",
+  "Floor is a glossy blue tile grid with strong specular blotches that dominates frames (lowgrey_compare.jpg, boss fullframe); grey version shows fighters still separate cleanly, so readability holds.",
+  "Black cuboid crates/wall slots read as unlit placeholders, and the unchanged cobra donor statue is a soft brown blob beside crisp masonry (material_crops cobra); Low tier looks near-identical to High (lowgrey_compare.jpg) and perf probe reports Low max 9.10 ms vs 12 ms gate."
+ ],
+ "evidence": [
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage4-env-r2/blind/blind.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage4-env-r2/images/screens_1P-2P.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage4-env-r2/images/varkhul_boss_1P-2P.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage4-env-r2/images/material_crops_native-2x.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage4-env-r2/images/before_after_screen2.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage4-env-r2/images/full_span_motion_sheets.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage4-env-r2/images/lowgrey_compare.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage4-env-r2/images/matched_baseline_frame0.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage4-env-r2/evidence/fullframes/s4-scr1-1P-gorrim.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage4-env-r2/evidence/fullframes/s4-scr2-2P-brann-gorrim.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage4-env-r2/evidence/fullframes/s4-scr4-1P-brann-boss.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage4-env-r2/evidence/fullframes/s4-scr4-2P-seraphine-gorrim-boss.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage4-env-r2/probes/release_perf_reused.json"
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "seats": [
+  {
+   "seat": "opus",
+   "verdict": "FAIL",
+   "avg": 6
+  },
+  {
+   "seat": "sol",
+   "verdict": "FAIL",
+   "avg": 6.4167
+  },
+  {
+   "seat": "sonnet",
+   "verdict": "FAIL",
+   "avg": 6.5
+  },
+  {
+   "seat": "terra",
+   "verdict": "FAIL",
+   "avg": 6.17
+  }
+ ],
+ "scores": {
+  "craft": 5.25,
+  "lighting_render": 6.25,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6.75,
+  "innovation": 6
+ },
+ "avg": 6.21,
+ "passes": 0,
+ "verdict": "FAIL",
+ "required_passes": 3,
+ "eligible_seats": [
+  "sonnet",
+  "opus",
+  "sol",
+  "terra"
+ ],
+ "excluded_seats": {
+  "luna": "Initial attempt and one fresh lean retry failed blind-first saving and produced no complete verdict. Same four seats for final r10."
+ },
+ "scoring": "Mean of six per-axis medians via board_median.mjs, raw votes unchanged."
+}

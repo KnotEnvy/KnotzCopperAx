@@ -1,0 +1,54 @@
+{
+ "seat": "terra",
+ "item": "stage4-env",
+ "round": 3,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 5
+ },
+ "avg": 6,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Rich layered hall with cohesive ornament and dramatic focal lighting."
+  },
+  "B": {
+   "score": 7,
+   "note": "Distinct readable pixel art with convincing varied stone texture."
+  },
+  "C": {
+   "score": 6,
+   "note": "Atmospheric rain and architecture, but smooth repeated stone and harsh floor reflections look synthetic."
+  }
+ },
+ "blind_result": "C (ours) below A (modern Trine 5) and B (Golden Axe).",
+ "largest_gap": "The courtyard wall masonry reads as smooth manufactured blocks, especially around the screen 2 arch; add irregular stone-scale relief and weathering that remains visible both at 1600x900 and in the close wall view.",
+ "secondary_notes": [
+  "Bright wet-floor patches and foreground brazier compete with fighters in the screen 2 full frame.",
+  "Cobra coils and dark plinths have simple glossy forms in the boss frame and native crop.",
+  "Low and grayscale preserve the scene layout, but dark fighters have limited separation against the wall."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/stage4-env-r3/blind/blind.png",
+  "progress/qa/board-c2/stage4-env-r3/blind/key.json",
+  "progress/qa/board-c2/stage4-env-r3/images/screens_1P-2P.jpg",
+  "progress/qa/board-c2/stage4-env-r3/images/varkhul_boss_1P-2P.jpg",
+  "progress/qa/board-c2/stage4-env-r3/images/material_crops_native-2x.jpg",
+  "progress/qa/board-c2/stage4-env-r3/images/before_after_screen2.jpg",
+  "progress/qa/board-c2/stage4-env-r3/images/full_span_motion_sheets.jpg",
+  "progress/qa/board-c2/stage4-env-r3/images/lowgrey_compare.jpg",
+  "progress/qa/board-c2/stage4-env-r3/images/focused_fullgame_pair.jpg",
+  "progress/qa/board-c2/stage4-env-r3/evidence/fullframes/s4-scr2-2P-brann-gorrim_frame_0000.png",
+  "progress/qa/board-c2/stage4-env-r3/evidence/fullframes/s4-scr4-1P-brann-boss_frame_0060.png",
+  "progress/qa/board-c2/stage4-env-r3/probes/release_perf_reused.json",
+  "progress/qa/board-c2/stage4-env-r3/evidence-index.json",
+  "Motion sheets are sampled and boss windows are time-lapse; continuity and clip flags were not independently assessed. Performance is reused, single-target evidence: Low estimated max 9.67 ms; High 5070 raw p10 max 1.95 ms, not a CPU smoothness claim. Before/after panels are not timing matched."
+ ],
+ "coverage_complete": true,
+ "provisional": false
+}

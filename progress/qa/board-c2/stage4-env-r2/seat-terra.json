@@ -1,0 +1,50 @@
+{
+ "seat": "terra",
+ "item": "stage4-env",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 5
+ },
+ "avg": 6,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Ornate coherent hall, rich depth and focal staging."
+  },
+  "B": {
+   "score": 7,
+   "note": "Cohesive pixel art and readable figures, limited depth and material detail."
+  },
+  "C": {
+   "score": 6,
+   "note": "Atmospheric rain and fire, but repetitive rectangular wall and shiny tiled floor feel procedural."
+  }
+ },
+ "blind_result": "Ours C below modern reference A and below reference B.",
+ "largest_gap": "In evidence/fullframes/s4-scr2-2P-brann-gorrim.png and images/material_crops_native-2x.jpg, the dominant walls remain smooth, uniformly coursed rectangular blocks with little visible stone surface character. Rework the wall kit with convincingly weathered stone faces, varied course dimensions and irregular recessed joints, with runoff and wear visible at 1600x900, so the fortress reads as aged masonry rather than assembled blocks.",
+ "secondary_notes": [
+  "The colder, less orange wall in images/matched_baseline_frame0.jpg improves the storm palette, but its smooth faces still limit craft.",
+  "The cobra hood and coil in images/material_crops_native-2x.jpg are smooth rounded masses, weakening the focal serpent sculpture.",
+  "Fighters are generally legible, though floor glare and foreground flames compete with them in images/lowgrey_compare.jpg; sampled images/full_span_motion_sheets.jpg cannot establish motion continuity."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "images/screens_1P-2P.jpg",
+  "images/varkhul_boss_1P-2P.jpg",
+  "images/material_crops_native-2x.jpg",
+  "images/before_after_screen2.jpg",
+  "images/full_span_motion_sheets.jpg",
+  "images/lowgrey_compare.jpg",
+  "images/matched_baseline_frame0.jpg",
+  "evidence/fullframes/s4-scr2-2P-brann-gorrim.png",
+  "evidence/fullframes/s4-scr4-1P-brann-boss.png",
+  "probes/release_perf_reused.json"
+ ]
+}

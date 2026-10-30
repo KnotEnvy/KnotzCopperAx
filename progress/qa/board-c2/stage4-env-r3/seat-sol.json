@@ -1,0 +1,71 @@
+{
+ "seat": "sol",
+ "item": "stage4-env",
+ "round": 3,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5.5,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.5,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Rich layered architecture, sculpted ornament and coherent warm atmospheric hierarchy."
+  },
+  "B": {
+   "score": 7,
+   "note": "Cohesive readable pixel craft and distinctive sea fortress silhouettes, limited depth by historical style."
+  },
+  "C": {
+   "score": 6,
+   "note": "Readable fighters and cool fortress setting, but uniform beveled masonry and glaring wet floor feel synthetic."
+  }
+ },
+ "blind_result": "C is ours (6), below modern Trine 5 A (9) and Golden Axe B (7).",
+ "largest_gap": "Wall masonry still reads as smooth manufactured panels: broad flat triangular faces, regular bevel highlights and shallow graphic cracks dominate the courtyard and gate at 1600x900 (evidence/fullframes/s4-scr2-2P-brann-gorrim_frame_0000.png; close-wall_scr2-2P-brann-gorrim-camera.png). Acceptance would require visibly irregular stone face relief, broken edges and localized erosion/moisture roughness that read as stone both close and at gameplay distance; brighter albedo alone would not satisfy this.",
+ "secondary_notes": [
+  "Floor wetness produces large white highlight patches and repeated ring detail that compete with fighters, including in grayscale; actor silhouettes remain identifiable (images/lowgrey_compare.jpg; gameplay fullframe).",
+  "Cobra coils remain smooth swollen bands above nearly black box plinths, weak focal sculpture beside the otherwise legible Varkhul silhouette (boss fullframe; close-pedestal fullframe).",
+  "Rain, warm torches, arches, gargoyles, banners and deep gate openings establish the storm keep; the five-screen overview repeats the same wall/floor vocabulary and lacks the modern reference architectural richness (images/screens_1P-2P.jpg; blind/blind.png)."
+ ],
+ "coverage_complete": true,
+ "provisional": false,
+ "coverage_limits": [
+  "Reviewed all eight main images including blind, native/2x material details, original-size gameplay and boss frames, two original-size close views, Low/grayscale and sampled melee/boss/calm/lightning sheets. No MP4 playback or continuous-motion certification; boss windows are timelapse. Clipcheck flags in pack.json are inspection leads, not proven bugs. Juice score assesses environment appeal and sampled weather only.",
+  "Performance record is reused: estimated 1650 Ti Low maximum 9.67 ms passes the 12 ms GPU gate at 1536x864; High native 5070 raw p10 maximum 1.95 ms. No fresh performance run, A/B CI or smooth CPU claim. Brief discloses CPU slices up to 135.2 ms.",
+  "Capture index reports zero page/console errors and GPU events, with inherited POSITION accessor warnings. Identity probe lacks hashes for the close-camera run, so close-view identity is pack-attributed rather than independently confirmed. Reused QA is WARN with three inherited rear intersections; HDR corrected record preserves historical failures.",
+  "Before/after is not timing matched beyond frame index; no behavioral or numerical lighting inference. Drawbridge operation, lieutenant tactics and full traversal are not certified by sampled evidence."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/stage4-env-r3/blind/blind.png",
+  "progress/qa/board-c2/stage4-env-r3/blind/key.json",
+  "progress/qa/board-c2/stage4-env-r3/evidence-index.json",
+  "progress/qa/board-c2/stage4-env-r3/pack.json",
+  "progress/qa/board-c2/stage4-env-r3/images/screens_1P-2P.jpg",
+  "progress/qa/board-c2/stage4-env-r3/images/varkhul_boss_1P-2P.jpg",
+  "progress/qa/board-c2/stage4-env-r3/images/material_crops_native-2x.jpg",
+  "progress/qa/board-c2/stage4-env-r3/images/before_after_screen2.jpg",
+  "progress/qa/board-c2/stage4-env-r3/images/full_span_motion_sheets.jpg",
+  "progress/qa/board-c2/stage4-env-r3/images/lowgrey_compare.jpg",
+  "progress/qa/board-c2/stage4-env-r3/images/focused_fullgame_pair.jpg",
+  "progress/qa/board-c2/stage4-env-r3/evidence/fullframes/s4-scr2-2P-brann-gorrim_frame_0000.png",
+  "progress/qa/board-c2/stage4-env-r3/evidence/fullframes/s4-scr4-1P-brann-boss_frame_0060.png",
+  "progress/qa/board-c2/stage4-env-r3/evidence/fullframes/close-wall_scr2-2P-brann-gorrim-camera.png",
+  "progress/qa/board-c2/stage4-env-r3/evidence/fullframes/close-pedestal_scr2-2P-brann-gorrim-camera.png",
+  "progress/qa/board-c2/stage4-env-r3/probes/identity.json",
+  "progress/qa/board-c2/stage4-env-r3/probes/boss_identity_1P.json",
+  "progress/qa/board-c2/stage4-env-r3/probes/boss_identity_2P.json",
+  "progress/qa/board-c2/stage4-env-r3/probes/weather_calm_lightning.json",
+  "progress/qa/board-c2/stage4-env-r3/probes/baseline_frame0_match.json",
+  "progress/qa/board-c2/stage4-env-r3/probes/release_perf_reused.json",
+  "progress/qa/board-c2/stage4-env-r3/probes/release_gates_reused.json",
+  "progress/qa/board-c2/stage4-env-r3/probes/hdr_reused.json",
+  "progress/qa/board-c2/stage4-env-r3/probes/qa_provenance_reused.json",
+  "progress/qa/board-c2/stage4-env-r3/evidence/capture-index.json"
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "seat": "opus",
+ "item": "stage4-env",
+ "round": 3,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5,
+  "lighting_render": 6,
+  "readability": 6,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 5
+ },
+ "avg": 5.67,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Rich warm ornate hall, layered depth, strong material identity (gilt, drapery, marble), heavy but readable action; AAA-indie finish."
+  },
+  "B": {
+   "score": 6,
+   "note": "Retro 16-bit pixel castle by the sea; clean authored stone tiles and silhouettes, strong era DNA but dated resolution/lighting."
+  },
+  "C": {
+   "score": 5,
+   "note": "Dark blue rainy keep courtyard: large flat walls/stairs with low stone relief, uniform grid floor with a big blown specular patch; fighters readable but scene sparse and synthetic."
+  }
+ },
+ "blind_result": "Ours = C (key.json). Blind scores written first (seat-opus/blind-notes.json). Ours (5) below the modern Trine 5 reference A (9) and below the Golden Axe Castle Tower reference B (6).",
+ "largest_gap": "Wall masonry still reads as manufactured CG blocks: in evidence/fullframes/close-wall_scr2-2P-brann-gorrim-camera.png every stone is a flat-coloured slab with a pyramid-shaped faceted bevel (four flat triangles meeting in the middle) and no surface texture, chipping, pitting, moss, grime or colour shift between stones. At game distance (evidence/fullframes/s4-scr2-2P-brann-gorrim_frame_0000.png, s4-scr3-1P-brann_frame_0000.png) the walls become an even grey-brown brick grid. Fixed means: stone-scale albedo and roughness variation plus normal or height detail (pits, chipped corners, rounded worn edges instead of faceted pyramids, rain streaks and dark wet grime at the base of each course), with each stone's tone differing visibly at 1600x900, so that the close-wall camera reads as weathered rock and not as bevelled plastic tiles.",
+ "secondary_notes": [
+  "Wet floor specular breaks into hard-edged, tile-stepped rectangles of near-white glare with blocky lighter squares in the dark areas (evidence/fullframes/close-floor_scr2-2P-brann-gorrim-camera.png, s4-scr3-1P-brann_frame_0000.png right side). It reads as a masked artifact rather than a continuous puddle sheen, and it competes with the fighters' feet. The repeated rain-ring and stamped glyph decals sit on a uniform grid.",
+  "Donor cobra statues are smooth untextured black blobs on plain box plinths (material_crops cobra row; close-wall frame foreground), and the black box props are still crude. The large foreground brazier in screen 2 covers part of the play lane (s4-scr2-2P frame 0).",
+  "Brief coverage: thunderstorm, rain, lightning (probe peak 5.44), torches, banners and small gargoyles are present. In the frames I reviewed, the drawbridge and portcullis do not read clearly: the gate is a dark arch void (scr4 boss frame 60). Varkhul is well staged, and boss frames are readable."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "seat-opus/blind-notes.json",
+  "images/screens_1P-2P.jpg",
+  "images/varkhul_boss_1P-2P.jpg",
+  "images/material_crops_native-2x.jpg",
+  "images/before_after_screen2.jpg",
+  "images/full_span_motion_sheets.jpg",
+  "images/lowgrey_compare.jpg",
+  "images/focused_fullgame_pair.jpg",
+  "evidence/fullframes/s4-scr2-2P-brann-gorrim_frame_0000.png",
+  "evidence/fullframes/s4-scr4-2P-seraphine-gorrim-boss_frame_0060.png",
+  "evidence/fullframes/s4-scr3-1P-brann_frame_0000.png",
+  "evidence/fullframes/s4-low-scr2-2P-brann-gorrim_frame_0000.png",
+  "evidence/fullframes/close-wall_scr2-2P-brann-gorrim-camera.png",
+  "evidence/fullframes/close-floor_scr2-2P-brann-gorrim-camera.png",
+  "evidence/sheets/s4-melee33-2P-brann-gorrim_sheet.png",
+  "clips/s4-melee33-2P-brann-gorrim.mp4 (frames 53-57 extracted to seat-opus/clipframes/melee_53-57.png: frame-55 flag is a whole-scene brightening consistent with a lightning flash, not a pop)",
+  "clips/s4-scr4-1P-brann-boss.mp4 (frames 96-100 extracted to seat-opus/clipframes/scr4_1P_96-100.png: hit/knockdown with brightening, no artifact)",
+  "probes/identity.json",
+  "probes/boss_identity_1P.json",
+  "probes/boss_identity_2P.json",
+  "probes/weather_calm_lightning.json",
+  "probes/baseline_frame0_match.json",
+  "probes/release_perf_reused.json",
+  "probes/release_gates_reused.json",
+  "probes/hdr_reused.json",
+  "probes/qa_provenance_reused.json",
+  "evidence/capture-index.json"
+ ],
+ "coverage_complete": true,
+ "provisional": false,
+ "coverage_limits": "Motion is judged only from sampled sheets and two short extracted frame strips, not continuous playback. The boss windows are 250 ms time-lapses. The other five clips were not played frame by frame. Perf, gates, HDR and model QA are REUSED records that were not re-run; the Low 9.67 ms is a 1650 Ti estimate and the 135 ms CPU slices are unresolved. Low colour is a 5070 render setting. No extra captures were taken."
+}

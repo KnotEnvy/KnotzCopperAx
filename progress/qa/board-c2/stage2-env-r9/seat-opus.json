@@ -1,0 +1,53 @@
+{
+ "seat": "opus",
+ "item": "stage2-env",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 6
+ },
+ "avg": 6.0,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Lush painterly 3D vista (Trine-class): layered blossom trees, ornate temple, rich foliage and atmospheric depth; shipped polish."
+  },
+  "B": {
+   "score": 5,
+   "note": "Giant turtle-ferry with huts and fighters; good idea, but the shell deck is big soft concentric ovals like wood grain or a topo map, flat dull grey-olive light, lumpy neck, empty grey backdrop; fighters small but readable."
+  },
+  "C": {
+   "score": 6,
+   "note": "Classic 16-bit sprite beat-em-up: crisp readable sprites, simple flat ground and backdrop; dated but coherent."
+  }
+ },
+ "blind_result": "Ours = B (key.json). Below A (modern reference, 5 vs 9) and below C (retro reference, 5 vs 6). Not at least equal to the modern reference -> FAIL.",
+ "largest_gap": "The r8 shell gap is still unfixed: the walkable deck and flank still show large soft concentric tan/olive OVAL bullseyes (fullframes/s2-scr0-2P-brann-seraphine.png around x=200-600,y=540-640 and x=850-1150,y=500-620; s2-scr3-2P boss frame floor at x=150-450,y=560-680; material_crops shell/village-right crops). They read as sawn tree rings or a topo map, not tortoise keratin, and fill the area behind every fighter. Fixed means: each scute is a readable polygon with growth ridges that follow its outline and pack tightly toward the seams, a darker smooth centre with fine striation and a soft horn sheen, raised seam grooves the light can catch, and no ring pattern bigger than about a quarter of a scute at 1600x900. Confirm with the same scr0/scr3 frames.",
+ "secondary_notes": [
+  "Rim foam (material_crops rim crop; evidence/crops/stage2_rim_s2-scr0-2P-brann-seraphine_native.png) is a uniform cloudy noise tiling over the whole foreground water with no wake shape hugging the scalloped edge. Also, a flat tan, sharp-edged patch sits under the water at fullframe scr0 x=830-1130,y=740-790. Foam should be a bright broken band along the shell contact line that fades out into the water.",
+  "The tortoise neck/head (neck-side crop) is lumpy noise-sculpt with stair-stepped silhouette edges and a flat dark albedo. Its scale-plate structure does not read, and it dominates the upper third of every frame, including the boss view.",
+  "Village is denser than r8 (new lean-to and racks in before_after_screen2 and matched_baseline scr2/scr3), but it still sits at the back edge. Huts share one thatch texture, and nothing lashed or mossy breaks up the open deck lane. Low and greyscale (lowgrey_compare.jpg) keep fighter separation fine. Perf is fine: reused probe Low max 8.62 ms against the 12 ms gate. Clip spike flags in scr2-2P line up with Gorrim's earth-pillar spell and camera advance in the sheet; I did not judge motion continuity from sampled strips."
+ ],
+ "evidence": [
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage2-env-r9/blind/blind.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage2-env-r9/blind/key.json",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage2-env-r9/images/screens_1P-2P.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage2-env-r9/images/captains_boss_1P-2P.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage2-env-r9/images/material_crops_native-2x.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage2-env-r9/images/before_after_screen2.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage2-env-r9/images/full_span_motion_sheets.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage2-env-r9/images/lowgrey_compare.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage2-env-r9/images/matched_baseline_frame0.jpg",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage2-env-r9/evidence/fullframes/s2-scr0-2P-brann-seraphine.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage2-env-r9/evidence/fullframes/s2-scr3-2P-seraphine-gorrim-boss.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage2-env-r9/evidence/crops/stage2_rim_s2-scr0-2P-brann-seraphine_native.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage2-env-r9/evidence/sheets/s2-scr2-2P-brann-gorrim_sheet.png",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage2-env-r9/probes/release_perf_reused.json",
+  "/home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage2-env-r9/probes/boss_identity_2P.json"
+ ]
+}

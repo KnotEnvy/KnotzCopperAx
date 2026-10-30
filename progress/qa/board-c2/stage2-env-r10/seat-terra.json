@@ -1,0 +1,58 @@
+{
+ "seat": "terra",
+ "item": "stage2-env",
+ "round": 10,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.33,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "Cohesive pixel figures and terrain, with sparse depth."
+  },
+  "B": {
+   "score": 6,
+   "note": "Strong creature scale, but muted repetitive shell and rough forms."
+  },
+  "C": {
+   "score": 9,
+   "note": "Rich layered scene with refined materials and lighting."
+  }
+ },
+ "blind_result": "Ours B equals A and is below modern reference C.",
+ "largest_gap": "The shell's large foreground and flank scutes read as smooth, uniformly grooved panels rather than organic keratin (images/material_crops_native-left_2x-right.jpg; evidence/fullframes/ff-1P-scr2-seraphine.png). Give each plate irregular, polygon-following broken growth lines, subtle horn striation and darker centres, and verify the material at both native detail and gameplay scale.",
+ "secondary_notes": [
+  "The head is lumpy and the neck resolves into broad repeated folds (images/material_crops_native-left_2x-right.jpg).",
+  "Village structures and roof surfaces repeat across the stage (images/screens_1P-2P_overview.jpg).",
+  "The dark shell edge has weak visible water contact (evidence/fullframes/ff-1P-scr2-seraphine.png)."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "pack.json",
+  "evidence-index.json",
+  "images/screens_1P-2P_overview.jpg",
+  "images/captains_boss_1P-2P.jpg",
+  "images/material_crops_native-left_2x-right.jpg",
+  "images/beforeafter_screen2_1P.jpg",
+  "images/motion_full_span_12frames_3windows.jpg",
+  "images/lowgrey_compare.jpg",
+  "images/focused_gamepair_2P.jpg",
+  "evidence/fullframes/ff-1P-scr2-seraphine.png",
+  "evidence/fullframes/ff-1P-scr3-boss-brann-after-intro.png",
+  "probes/perf_combined_low_all_stage.json",
+  "docs/DESIGN.md",
+  "docs/CRITIC_PROTOCOL.md",
+  "docs/notes/_board-C2.md"
+ ],
+ "coverage_complete": true,
+ "provisional": false,
+ "limitations": "Motion sheet and boss windows are sampled and do not establish continuity; clips were not viewed. Low estimate is single-target, not A/B; stage 2 boss estimate 8.62 ms, all-stage maximum 9.67 ms, CPU slices reach 135.2 ms. Before/after frames are not timing matched."
+}

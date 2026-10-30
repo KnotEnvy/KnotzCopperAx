@@ -1,0 +1,54 @@
+{
+ "seat": "opus",
+ "item": "stage4-env",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 6,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 5
+ },
+ "avg": 6.0,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Lavish warm throne hall, layered depth, ornate dressing, strong hero/boss silhouettes; busy but shipped-grade polish."
+  },
+  "B": {
+   "score": 6,
+   "note": "Classic 16-bit sprite stage; clean readable pixel art, flat sky, dated."
+  },
+  "C": {
+   "score": 6,
+   "note": "Night rain keep: torches and wet-floor glints give mood, but walls read as a flat grey brick grid, upper half dark and empty, fighters small and dim on a blocky repetitive floor."
+  }
+ },
+ "blind_result": "Ours = C. Below A (modern reference, 6 vs 9); roughly equal to B (16-bit original, 6 vs 6). Not equal to the modern reference, so the PASS rule fails.",
+ "largest_gap": "Keep wall stone is still clean and uniform at game scale. Round 2 desaturated it to cold grey and mixed block sizes (before_after_screen2.jpg right; fullframes/s4-scr2-2P-brann-gorrim.png), but every block has the same flat, even value. Mortar is a thin dark line with no recess shadow, and there is no rain-darkened gradient from the top down, no grime or runoff streaks under ledges and sconces, no moss or chipped edges (crops/stage4_wall_s4-scr0-1P-brann_2x.png; material_crops wall-course-mortar). The walls fill about half of every frame and still look like a dry, freshly built set rather than a storm-soaked keep. Fixed looks like this: at 1600x900, wall faces show per-block value variation of at least about 15%, dark vertical streaks under every sconce, banner and ledge, a wetter, darker, more specular band that gets stronger toward the top and at the footing, and mortar joints that read as recessed shadow lines in the greyscale tile of lowgrey_compare.jpg.",
+ "secondary_notes": [
+  "Flat black, untextured box props read as placeholder primitives: the crate by Brann in fullframes/s4-scr2-2P-brann-gorrim.png (~x430,y540), the posts at ~x130,y400 and the tower base in fullframes/s4-scr0-1P-brann.png (~x1330,y540). Give them material and form, or remove them.",
+  "Floor flagstones are one repeated slab size under a bright, saturated blue specular sheet that washes out the right half of most frames (fullframes/s4-scr3-2P-seraphine-gorrim.png, s4-scr2). The small glyph decals read as noise, and Gorrim's grey armour sinks into the blue floor, which hurts fighter readability. Break up the tiling and cap or tint the specular.",
+  "Brief items are thin: no drawbridge or portcullis reads in the sampled screens, and the upper half of screen 3 and the boss arena is an empty dark void (s4-scr3 full frame, varkhul_boss_1P-2P.jpg). Lightning is present: the full-frame brighten in the last melee strip tile matches the clip flash flags. Motion continuity cannot be judged from sampled strips."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/stage4-env-r2/blind/blind.png",
+  "progress/qa/board-c2/stage4-env-r2/blind/key.json",
+  "progress/qa/board-c2/stage4-env-r2/images/screens_1P-2P.jpg",
+  "progress/qa/board-c2/stage4-env-r2/images/material_crops_native-2x.jpg",
+  "progress/qa/board-c2/stage4-env-r2/images/before_after_screen2.jpg",
+  "progress/qa/board-c2/stage4-env-r2/images/lowgrey_compare.jpg",
+  "progress/qa/board-c2/stage4-env-r2/images/varkhul_boss_1P-2P.jpg",
+  "progress/qa/board-c2/stage4-env-r2/images/full_span_motion_sheets.jpg",
+  "progress/qa/board-c2/stage4-env-r2/images/matched_baseline_frame0.jpg",
+  "progress/qa/board-c2/stage4-env-r2/evidence/fullframes/s4-scr2-2P-brann-gorrim.png",
+  "progress/qa/board-c2/stage4-env-r2/evidence/fullframes/s4-scr4-1P-brann-boss.png",
+  "progress/qa/board-c2/stage4-env-r2/evidence/fullframes/s4-scr0-1P-brann.png",
+  "progress/qa/board-c2/stage4-env-r2/evidence/fullframes/s4-scr3-2P-seraphine-gorrim.png",
+  "progress/qa/board-c2/stage4-env-r2/evidence/crops/stage4_wall_s4-scr0-1P-brann_2x.png",
+  "progress/qa/board-c2/stage4-env-r2/probes/release_perf_reused.json",
+  "progress/qa/board-c2/stage4-env-r2/probes/baseline_frame0_match.json"
+ ]
+}

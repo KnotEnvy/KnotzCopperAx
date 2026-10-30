@@ -1,0 +1,169 @@
+{
+  "item": "stage4-env",
+  "round": 2,
+  "images": [
+    {
+      "path": "blind/blind.png",
+      "what": "Blind comparison with neutral shuffled labels; HUD and counters cropped from all tiles."
+    },
+    {
+      "path": "images/screens_1P-2P.jpg",
+      "what": "Fresh 1600x900 live-build stills, 0.3 scale, frame 0 of each run: row 1 = 1P runs, row 2 = 2P runs; columns = screens 0 to 4 (Brann, Gorrim, Seraphine across the set). Varkhul is visible in the screen 4 tiles."
+    },
+    {
+      "path": "images/varkhul_boss_1P-2P.jpg",
+      "what": "Fresh boss-window stills at 0.33 scale: row 1 = 1P run, row 2 = 2P run; columns = frames 0, 60, 90 of the 120-frame window (250 ms steps; frame indices, not clock labels). Actor identity is in the boss probes (boss_varkhul)."
+    },
+    {
+      "path": "images/material_crops_native-2x.jpg",
+      "what": "Six material crops from fresh frame 0 stills, each shown at native pixels (left) and 2x nearest-neighbour (right): wall and mortar, dampfoot and runoff, gate arch, cobra hood and coil (unchanged donor statue), actor against wall, and a wall torch. The gate arch is a dark area by design. No crop is selected for light or effect coverage."
+    },
+    {
+      "path": "images/before_after_screen2.jpg",
+      "what": "Before/after panel. Left: historical round-1 critic screen-2 frame (2026-09-26 build, calm), not timing-matched. Right: fresh 1600x900 live-build still, screen 2 2P, frame 0. Not pixel-matched, not captured at the same game time."
+    },
+    {
+      "path": "images/full_span_motion_sheets.jpg",
+      "what": "Full-span strips, 12 evenly spaced frames across each 60-frame, 33 ms window: melee (screen 2 2P), Varkhul 1P, Varkhul 2P. Stacked top to bottom. These are frames, not motion judgments."
+    },
+    {
+      "path": "images/lowgrey_compare.jpg",
+      "what": "Per run, three tiles: High colour, Low (quality=low URL flag) colour, and High greyscale of the same frame 0. One row per run pair. Low is a render-setting comparison on the RTX 5070, not a GTX 1650 Ti measurement."
+    },
+    {
+      "path": "images/matched_baseline_frame0.jpg",
+      "what": "Pairs: start-of-round baseline frame 0 (left column) then fresh frame 0 (right column) for three runs, same URL and scenario settings. Pixel stats are in probes/baseline_frame0_match.json."
+    }
+  ],
+  "clips": [
+    {
+      "path": "clips/s4-boss33-1P-brann.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "run": "s4-boss33-1P-brann"
+    },
+    {
+      "path": "clips/s4-boss33-2P-seraphine-gorrim.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "run": "s4-boss33-2P-seraphine-gorrim"
+    },
+    {
+      "path": "clips/s4-low-scr0-2P-brann-seraphine.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "run": "s4-low-scr0-2P-brann-seraphine"
+    },
+    {
+      "path": "clips/s4-low-scr1-2P-gorrim-seraphine.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "run": "s4-low-scr1-2P-gorrim-seraphine"
+    },
+    {
+      "path": "clips/s4-low-scr2-2P-brann-gorrim.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 1 · blank 0 · flagged: flash 1.75s (frames 7-7)",
+      "run": "s4-low-scr2-2P-brann-gorrim"
+    },
+    {
+      "path": "clips/s4-low-scr3-2P-seraphine-gorrim.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "run": "s4-low-scr3-2P-seraphine-gorrim"
+    },
+    {
+      "path": "clips/s4-low-scr4-2P-seraphine-gorrim-boss.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "run": "s4-low-scr4-2P-seraphine-gorrim-boss"
+    },
+    {
+      "path": "clips/s4-melee33-2P-brann-gorrim.mp4",
+      "clipcheck": "freeze 0 · spike 7 · flash 1 · blank 0 · flagged: spike 1.29s (frames 39-39); spike 1.45s (frames 44-44); spike 1.75s (frames 53-53); spike 1.78s (frames 54-54); spike 1.82s (frames 55-55); flash 1.82s (frames 55-55); spike 1.88s (frames 57-57); spike 1.95s (frames 59-59)",
+      "run": "s4-melee33-2P-brann-gorrim"
+    },
+    {
+      "path": "clips/s4-scr0-1P-brann.mp4",
+      "clipcheck": "freeze 0 · spike 2 · flash 1 · blank 0 · flagged: spike 1.75s (frames 7-7); flash 1.75s (frames 7-7); spike 5.25s (frames 21-21)",
+      "run": "s4-scr0-1P-brann"
+    },
+    {
+      "path": "clips/s4-scr0-2P-brann-seraphine.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 1 · blank 0 · flagged: flash 1.75s (frames 7-7)",
+      "run": "s4-scr0-2P-brann-seraphine"
+    },
+    {
+      "path": "clips/s4-scr1-1P-gorrim.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "run": "s4-scr1-1P-gorrim"
+    },
+    {
+      "path": "clips/s4-scr1-2P-gorrim-seraphine.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "run": "s4-scr1-2P-gorrim-seraphine"
+    },
+    {
+      "path": "clips/s4-scr2-1P-seraphine.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 1 · blank 0 · flagged: flash 1.75s (frames 7-7)",
+      "run": "s4-scr2-1P-seraphine"
+    },
+    {
+      "path": "clips/s4-scr2-2P-brann-gorrim.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 1 · blank 0 · flagged: flash 1.75s (frames 7-7)",
+      "run": "s4-scr2-2P-brann-gorrim"
+    },
+    {
+      "path": "clips/s4-scr3-1P-brann.mp4",
+      "clipcheck": "freeze 0 · spike 1 · flash 0 · blank 0 · flagged: spike 1.75s (frames 7-7)",
+      "run": "s4-scr3-1P-brann"
+    },
+    {
+      "path": "clips/s4-scr3-2P-seraphine-gorrim.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "run": "s4-scr3-2P-seraphine-gorrim"
+    },
+    {
+      "path": "clips/s4-scr4-1P-brann-boss.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+      "run": "s4-scr4-1P-brann-boss"
+    },
+    {
+      "path": "clips/s4-scr4-2P-seraphine-gorrim-boss.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 2 · blank 0 · flagged: flash 9.5s (frames 38-38); flash 20.75s (frames 83-83)",
+      "run": "s4-scr4-2P-seraphine-gorrim-boss"
+    }
+  ],
+  "probes": [
+    {
+      "name": "boss_identity_1P",
+      "path": "probes/boss_identity_1P.json",
+      "headline": "Varkhul 1P fresh window, run s4-scr4-1P-brann-boss: actor typeId boss_varkhul seen in the boss window (229 grunt-clear advances before spawn). Asset sha256 read from the live loader in this run (see p.identity)."
+    },
+    {
+      "name": "boss_identity_2P",
+      "path": "probes/boss_identity_2P.json",
+      "headline": "Varkhul 2P fresh window, run s4-scr4-2P-seraphine-gorrim-boss: actor typeId boss_varkhul seen in the boss window (167 grunt-clear advances before spawn). Asset sha256 read from the live loader in this run (see p.identity)."
+    },
+    {
+      "name": "release_perf_reused",
+      "path": "probes/release_perf_reused.json",
+      "headline": "REUSED release probe: Low (GTX 1650 Ti tier) max 9.10 ms (base 8.62); native High raw max 1.87 ms (base 1.77); High uses actual 2560x1440 and Low uses the shipped 1536x864 buffer in a 1920x1080 viewport. All-stage Low max 9.19 ms (Stage 5, unchanged) against the 12 ms gate."
+    },
+    {
+      "name": "baseline_frame0_match",
+      "path": "probes/baseline_frame0_match.json",
+      "headline": "Pixels differ from the start-of-round baseline in every compared run (not identical), as expected for the changed scene art; the behavioural match (positions, HP, FSM, camera over sampled windows) is the separate state gate: s4-scr0-2P-brann-seraphine 8.958 · s4-scr2-2P-brann-gorrim 13.465 · s4-scr4-2P-seraphine-gorrim-boss 9.8911."
+    },
+    {
+      "name": "fresh_capture_index",
+      "path": "evidence/capture-index.json",
+      "headline": "18 fresh runs on the live root, RTX 5070, 1600x900, seed 1; page/console/GPU errors: 0."
+    }
+  ],
+  "errors": [],
+  "notes": [
+    "Fresh captures: 18 runs on the live root, tools/capture.mjs only, RTX 5070, 1600x900, seed 1, bots on. Warm-up 8000 ms; 36 frames at 250 ms (screens), 120 frames at 250 ms (boss windows), 60 frames at 33 ms (motion). Capture index in evidence/capture-index.json.",
+    "Built from commit 5ad7f4f0076612ce7f4e05e7d72fe925afdf3719. Captures are fresh, not copied from the builder's release folder. Identity: the live loader reports the shipped supplement and donor hashes in each run (details.json identity).",
+    "Stage 4 identity: env_stage4_kit d00e4884, env_stage4_r33_structure 08fe6cb2 (both match the live manifest). Inherited warning associated with Brann runs; source asset not identified: THREE.GLTFLoader \"Missing min/max properties for accessor POSITION\" appears in Brann runs as before.",
+    "Errors: none. No page, console, or GPU events in any fresh run. The only warnings are the inherited GLTFLoader lines.",
+    "Clip flags are reported as-is in each clip entry. Clipcheck does not judge motion quality, and the flagged frames were not classified as bugs.",
+    "Stage 4 known gaps as shipped: stone faces smooth up close; donor cobra coil and hood unchanged; stepped tower and wall junction; Brann GLTF warnings inherited.",
+    "Reused, not re-run: release perf (Low and native High) and the behavioural state gates, labelled in probes/release_perf_reused.json.",
+    "Blind source: one extra fresh frame from a separate run that is not used in any other image. Its crop has a pixel-hash uniqueness check against every fresh frame (see runner-report.json)."
+  ],
+  "key": "blind/key.json"
+}

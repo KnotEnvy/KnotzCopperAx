@@ -1,0 +1,58 @@
+{
+ "seat": "sol",
+ "item": "stage2-env",
+ "round": 10,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5.5,
+  "lighting_render": 6.5,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 6.6667,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "Clear pixel silhouettes and coherent terrain, but sparse environmental depth and detail."
+  },
+  "B": {
+   "score": 6,
+   "note": "Ambitious creature village with cohesive muted light; broad smooth panels and swollen neck forms look unfinished."
+  },
+  "C": {
+   "score": 9,
+   "note": "Layered architecture, foliage, controlled colour and fine surface detail create a highly finished focal scene."
+  }
+ },
+ "blind_result": "Ours B (6) equal to reference A (6), below modern reference C (9).",
+ "largest_gap": "The walkable shell and rising flank read as smooth manufactured panels with parallel seam tracks rather than ancient keratin scutes (images/material_crops_native-left_2x-right.jpg; evidence/fullframes/ff-1P-scr2-seraphine.png). Establish polygon-following broken edge growth, fine horn striation and restrained sheen around quieter centres; these cues must remain legible at 1600x900 without restoring concentric bullseyes.",
+ "secondary_notes": [
+  "The focal head has swollen soft lumps and the neck has uniform heavy diagonal ribs with an abrupt smooth collar transition; the close view remains visibly unfinished (material crops and full-sized screen 2 frame).",
+  "Village structures have useful porch depth and readable roof texture, but the screens repeat the same hut silhouette and broad brown surface family; the shell rim has a dark hard underside with little local foam contact (overview, material crops, full-sized screen 2).",
+  "Fighters are quickly locatable in the sparse gameplay frame; overlapping Captains and heroes reduce silhouette separation in the full-sized 2P boss frame. Low preserves the composition, while grayscale reveals a compressed midtone stage (lowgrey_compare.jpg)."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/stage2-env-r10/blind/blind.png",
+  "progress/qa/board-c2/stage2-env-r10/blind/key.json",
+  "progress/qa/board-c2/stage2-env-r10/pack.json",
+  "progress/qa/board-c2/stage2-env-r10/evidence-index.json",
+  "progress/qa/board-c2/stage2-env-r10/images/screens_1P-2P_overview.jpg",
+  "progress/qa/board-c2/stage2-env-r10/images/captains_boss_1P-2P.jpg",
+  "progress/qa/board-c2/stage2-env-r10/images/material_crops_native-left_2x-right.jpg",
+  "progress/qa/board-c2/stage2-env-r10/images/beforeafter_screen2_1P.jpg",
+  "progress/qa/board-c2/stage2-env-r10/images/motion_full_span_12frames_3windows.jpg",
+  "progress/qa/board-c2/stage2-env-r10/images/lowgrey_compare.jpg",
+  "progress/qa/board-c2/stage2-env-r10/images/focused_gamepair_2P.jpg",
+  "progress/qa/board-c2/stage2-env-r10/evidence/fullframes/ff-1P-scr2-seraphine.png",
+  "progress/qa/board-c2/stage2-env-r10/evidence/fullframes/ff-2P-scr3-boss-seraphine-gorrim-after-intro.png",
+  "progress/qa/board-c2/stage2-env-r10/probes/perf_combined_low_all_stage.json",
+  "progress/qa/board-c2/stage2-env-r10/probes/perf_combined_low_perfbench.json"
+ ],
+ "coverage_complete": true,
+ "provisional": false,
+ "motion_limitations": "Reviewed the full-span motion sheet and boss windows only; MP4 clips were not played. Sampled poses and reported zero clipcheck flags do not establish continuous neck sway, water motion, impact timing or absence of popping. juice_feel reflects environmental appeal and sampled presentation, not certified motion continuity.",
+ "performance_assessment": "Read combined Low summary and raw Stage 2 run records: 20 rows pass estimated <=12ms GPU gate; maximum 9.67ms, Stage 2 boss 8.62ms at 1536x864 buffer in 1920x1080 viewport. Estimation from RTX 5070 is not direct 1650 Ti measurement, A/B evidence or smooth-CPU proof. Raw Stage 2 combat slices reach 135.2ms. Native High 1.88ms is labelled reused in pack, not independently remeasured.",
+ "review_scope": "Final independent evidence review only; no repair authorization or second fix. All eight main images including blind viewed, representative gameplay and boss fullframes viewed at native dimensions, native detail, Low/grayscale, motion sheets and performance probe reviewed. Before/after panels are not timing matched; no behavioral or numeric lighting inference made."
+}

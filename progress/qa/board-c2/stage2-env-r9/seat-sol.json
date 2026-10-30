@@ -1,0 +1,60 @@
+{
+ "seat": "sol",
+ "item": "stage2-env",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5.5,
+  "lighting_render": 6.5,
+  "readability": 7.5,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.4167,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Lush layered foliage, architectural ornament and coherent pastel lighting; rich material separation and composed depth."
+  },
+  "B": {
+   "score": 6,
+   "note": "Distinct giant turtle and playable deck, but broad soft concentric shell markings and sparse hut dressing feel unfinished; subdued muddy palette."
+  },
+  "C": {
+   "score": 7,
+   "note": "Crisp economical pixel silhouettes and terrain texture; sparse scene but coherent intentional retro art direction."
+  }
+ },
+ "blind_result": "B is ours: 6, below modern reference A (9) and retro reference C (7). Blind notes saved before revealing key.",
+ "largest_gap": "The shell deck and flank read as soft painted concentric bullseyes rather than horn scutes (images/screens_1P-2P.jpg; evidence/fullframes/s2-scr0-2P-brann-seraphine.png). Replace the oval bands with polygon-following ridges concentrated near scute seams, darker smooth centres, fine directional striation and controlled horn sheen. Verify distinct keratin plates at 1600x900 and in native crops, with continuous flank mapping rather than abrupt rectangular-looking material boundaries.",
+ "secondary_notes": [
+  "Village huts have textured roofs and useful raised porches, but repeated hut/lantern arrangements and sparse habitation dressing leave long empty stretches; add visibly lashed storage, cloth and working platforms behind the combat lane (images/material_crops_native-2x.jpg; images/screens_1P-2P.jpg).",
+  "Low preserves composition and fighter separation; grayscale remains legible, although dark Gorrim and overlapping Captains compress silhouettes. Mist depth works, but olive-brown materials share too much response; foreground foam has hard cut-out boundaries and exposed tan islands (images/lowgrey_compare.jpg; both inspected fullframes).",
+  "Motion sheets show pose changes and modest environmental variation, not proven continuous sway. Extracted flagged neighborhoods show hit flashes, lightning and earth spell debris rather than established environment popping; spell geometry earns no architectural credit (seat-sol/flags-*.jpg). Reused perf passes its reported budget: approximate 1650 Ti Low 8.62 ms at shipped Low scale, native High raw 1.88 ms; these are not fresh timing measurements or proof of smooth playback (probes/release_perf_reused.json)."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "seat-sol/blind-notes.json",
+  "images/screens_1P-2P.jpg",
+  "images/captains_boss_1P-2P.jpg",
+  "images/material_crops_native-2x.jpg",
+  "images/before_after_screen2.jpg",
+  "images/full_span_motion_sheets.jpg",
+  "images/lowgrey_compare.jpg",
+  "images/matched_baseline_frame0.jpg",
+  "evidence/fullframes/s2-scr0-2P-brann-seraphine.png",
+  "evidence/fullframes/s2-scr3-2P-seraphine-gorrim-boss.png",
+  "seat-sol/flags-s2-boss33-1P-brann-38.jpg",
+  "seat-sol/flags-s2-motion33-scr0-1P-brann-17.jpg",
+  "seat-sol/flags-s2-low-scr1-2P-gorrim-seraphine-31.jpg",
+  "seat-sol/flags-s2-low-scr2-2P-brann-gorrim-14.jpg",
+  "seat-sol/flags-s2-low-scr2-2P-brann-gorrim-23.jpg",
+  "probes/boss_identity_1P.json",
+  "probes/boss_identity_2P.json",
+  "probes/release_perf_reused.json",
+  "probes/baseline_frame0_match.json",
+  "evidence/capture-index.json"
+ ]
+}

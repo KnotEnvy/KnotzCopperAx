@@ -1,0 +1,148 @@
+{
+ "item": "stage4-env",
+ "round": 3,
+ "images": [
+  {
+   "path": "blind/blind.png",
+   "what": "Blind tile, three equal-height tiles with neutral letters A, B, C in random order. Tile order is not informative. One tile is a fresh Stage 4 frame (separate run, 1P Seraphine, screen 3, frame 0) cropped to 1600x700 at y=200 so the HUD band is out. Two references: modern Trine 5 castle hall, and a Golden Axe Castle Tower Sea reference with top and bottom 40 px trimmed."
+  },
+  {
+   "path": "images/screens_1P-2P.jpg",
+   "what": "Fresh 1600x900 live-build frame 0 of each run, scaled to 480x270. Row 1 = 1P runs, row 2 = 2P runs; columns = screens 0 to 4 (Brann, Gorrim, Seraphine across the set). Varkhul is visible in the screen 4 tiles. Combo/HUD text is present in these uncropped tiles (not blind)."
+  },
+  {
+   "path": "images/varkhul_boss_1P-2P.jpg",
+   "what": "Fresh boss-window frames at 400x225: row 1 = 1P run, row 2 = 2P run; columns = frames 0, 30, 60, 90 of the 120-frame window (250 ms steps; frame indices, not clock labels). The actor is Iron Chancellor Varkhul; frames 30 to 90 show him on screen after the intro."
+  },
+  {
+   "path": "images/material_crops_native-2x.jpg",
+   "what": "Seven crops, each row showing native pixels (left) and 2x nearest-neighbour (right): wall face with course joints and weathering (close view); stair-tower flank stone (screen 3 1P frame 0); courtyard floor with wet sheen and rain rings (HUD cropped); crate with sword overlapping; urn on the wet floor; donor cobra coil on plinth (unchanged donor geometry); gate arch with Varkhul and Brann (boss frame 60). Crops come from fresh captures and close camera views in the same stage lighting."
+  },
+  {
+   "path": "images/before_after_screen2.jpg",
+   "what": "Before/after frame 0 for screen 2 2P, same URL. Left: start-of-r33 baseline capture. Right: fresh r3 capture. Not timing-matched beyond frame index: actor positions and lighting differ between the two."
+  },
+  {
+   "path": "images/full_span_motion_sheets.jpg",
+   "what": "Full-span sheets, 12 evenly spaced frames across each 60-frame, 33 ms window (every 5th frame): melee (2P Brann and Gorrim, screen 2), actual boss Varkhul (1P, screen 4), calm (storm hold, rain on; no flash, storm light 0 throughout), and lightning (forced strike before frame 6). Sampled frames, not motion judgements."
+  },
+  {
+   "path": "images/lowgrey_compare.jpg",
+   "what": "One row per frame 0 of screen 2 2P: High colour (1600x900 viewport), Low colour (quality=low, 1280x720 render, 1600x900 viewport), and High greyscale of the same frame. Low is a render-setting comparison on the RTX 5070, not a GTX 1650 Ti measurement."
+  },
+  {
+   "path": "images/focused_fullgame_pair.jpg",
+   "what": "Two uncropped 1600x900 fresh frames side by side: left = boss window 1P frame 60 (Varkhul after the intro, Brann); right = screen 2 2P frame 0 (Brann and Gorrim). Full HUD visible (not blind)."
+  }
+ ],
+ "clips": [
+  {
+   "path": "clips/s4-melee33-2P-brann-gorrim.mp4",
+   "clipcheck": "freeze 0 · spike 1 · flash 1 · blank 0 · flagged: spike 1.82s (frame 55, 5.55× median change); flash 1.82s (frame 55, +31.7 mean luma)",
+   "run": "s4-melee33-2P-brann-gorrim"
+  },
+  {
+   "path": "clips/s4-boss33-1P-brann.mp4",
+   "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+   "run": "s4-boss33-1P-brann"
+  },
+  {
+   "path": "clips/s4-boss33-2P-seraphine-gorrim.mp4",
+   "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0",
+   "run": "s4-boss33-2P-seraphine-gorrim"
+  },
+  {
+   "path": "clips/s4-calm33-2P-brann-gorrim.mp4",
+   "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0 · storm light intensity 0 in all 60 frames; rain on",
+   "run": "s4-calm33-2P-brann-gorrim"
+  },
+  {
+   "path": "clips/s4-lightning33-2P-brann-gorrim.mp4",
+   "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0 · clipcheck reports no flash, but a forced strike before frame 6 raised mean luma 57→90 over frames 4–8 (gradual); storm light peak 5.44 at frame 8",
+   "run": "s4-lightning33-2P-brann-gorrim"
+  },
+  {
+   "path": "clips/s4-scr4-1P-brann-boss.mp4",
+   "clipcheck": "freeze 0 · spike 0 · flash 1 · blank 0 · flagged: flash 24.5s (frame 98)",
+   "run": "s4-scr4-1P-brann-boss"
+  },
+  {
+   "path": "clips/s4-scr4-2P-seraphine-gorrim-boss.mp4",
+   "clipcheck": "freeze 0 · spike 0 · flash 2 · blank 0 · flagged: flash 9.5s (frame 38); flash 20.75s (frame 83)",
+   "run": "s4-scr4-2P-seraphine-gorrim-boss"
+  }
+ ],
+ "probes": [
+  {
+   "name": "identity",
+   "path": "probes/identity.json",
+   "headline": "Fresh r3 runs (RTX 5070, 1600x900 High, seed 1, bots on): env_stage4_r33_structure 271dbf6f… and env_stage4_kit d00e4884… loaded in every run from the live root; identity read from the live loader in each run."
+  },
+  {
+   "name": "boss_identity_1P",
+   "path": "probes/boss_identity_1P.json",
+   "headline": "Varkhul 1P run s4-scr4-1P-brann-boss: boss spawned in the fresh window, typeId seen in samples."
+  },
+  {
+   "name": "boss_identity_2P",
+   "path": "probes/boss_identity_2P.json",
+   "headline": "Varkhul 2P run s4-scr4-2P-seraphine-gorrim-boss: boss spawned in the fresh window, typeId seen in samples."
+  },
+  {
+   "name": "weather_calm_lightning",
+   "path": "probes/weather_calm_lightning.json",
+   "headline": "Per-frame storm light for the calm run (0 in all 60 frames, rain on) and the lightning run (forced strike before frame 6; peak 5.44)."
+  },
+  {
+   "name": "baseline_frame0_match",
+   "path": "probes/baseline_frame0_match.json",
+   "headline": "Start-of-r33 baseline vs fresh r3 frame 0 for three runs: pixels differ (changed art), not identical; not timing-matched beyond frame index."
+  },
+  {
+   "name": "release_perf_reused",
+   "path": "probes/release_perf_reused.json",
+   "headline": "REUSED release probe, not re-run: Low all-stage max 9.67 ms (1650 Ti estimate); Stage 4 High native raw p10 max 1.95 ms on 5070. Both are estimates or reused measurements."
+  },
+  {
+   "name": "release_gates_reused",
+   "path": "probes/release_gates_reused.json",
+   "headline": "REUSED release gate record (required captures and page/console checks), not re-run."
+  },
+  {
+   "name": "hdr_reused",
+   "path": "probes/hdr_reused.json",
+   "headline": "REUSED HDR record: final corrected scan 0/8 over cap, peak 313.75, extended max 413.75; historical FAILs preserved."
+  },
+  {
+   "name": "qa_provenance_reused",
+   "path": "probes/qa_provenance_reused.json",
+   "headline": "REUSED model QA provenance: raw result WARN (three inherited rear intersections), not a raw PASS."
+  },
+  {
+   "name": "fresh_capture_index",
+   "path": "evidence/capture-index.json",
+   "headline": "18 fresh runs on the live root with tools/capture.mjs; page errors 0, console errors 0, GPU events 0."
+  }
+ ],
+ "errors": [
+  "Inherited THREE.GLTFLoader \"Missing min/max properties for accessor POSITION\" warnings appear in Brann runs (4 per run). Source asset not identified; not asserted as a kit cause.",
+  "Clip flags reported as-is: melee 2P spike and flash at 1.82s (frame 55); Varkhul 1P flash at 24.5s (frame 98); Varkhul 2P flashes at 9.5s (frame 38) and 20.75s (frame 83). Not classified as bugs.",
+  "Lightning clip: clipcheck reports flash 0, but mean luma rises 57→90 over frames 4–8 after the forced strike (gradual). Disclosed; storm light peak 5.44.",
+  "Boss windows are 120 frames at 250 ms game-time steps, shown at 30 fps: a time-lapse of game state, not real-time motion.",
+  "Motion evidence is sampled (60 frames at 33 ms per run), not continuous-motion certification.",
+  "Baseline before/after is not timing-matched beyond frame index; actor positions differ.",
+  "Close views use scenario cameras in stage lighting with the HUD visible; they are not blind tiles.",
+  "Reused release records (performance, gates, HDR, model QA) were not re-run; labelled REUSED in probes.",
+  "Model QA raw result is WARN (three inherited rear intersections), not a raw PASS. Donor gatehouse QA historical FAIL remains outside the replaced payload.",
+  "Historical HDR FAILs (5/8 samples, peak 7036) are preserved. The fixed final scan is 0/8 over cap, but this is not a claim that the original raw failure is gone.",
+  "Donor cobra coil and hood geometry remain unchanged."
+ ],
+ "key": "blind/key.json",
+ "notes": [
+  "Fresh captures only: tools/capture.mjs on the live root :5190, RTX 5070, 1600x900, seed 1, bots on, warm 8000 ms. Builder release images were not used as fresh.",
+  "Live identity in each fresh run: env_stage4_r33_structure 271dbf6f…, env_stage4_kit d00e4884….",
+  "Resolution captions: High stills use a 1600x900 viewport. The High perf arm renders native 2560x1440. Low still at a 1600x900 viewport renders 1280x720. Low perf (1920x1080 viewport) renders 1536x864. Both perf numbers ran on a 5070; the GTX 1650 Ti figure is an estimate only.",
+  "Blind source is one separate fresh run that is not used in any other pack image; its exact-pixel hash is checked against every fresh frame (see the private audit kept outside the pack).",
+  "No board score, critic verdict or score update is included in this pack."
+ ]
+}

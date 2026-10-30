@@ -1,0 +1,57 @@
+{
+ "seat": "sol",
+ "item": "stage4-env",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 7.5,
+  "innovation": 6
+ },
+ "avg": 6.6667,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Rich carved architecture, layered warm depth and an ornate focal arena with confident material hierarchy."
+  },
+  "B": {
+   "score": 6,
+   "note": "Clear classic pixel silhouettes and textured stone but sparse flat depth and repeated architecture."
+  },
+  "C": {
+   "score": 6.5,
+   "note": "Effective wet blue stone and warm fire contrast, but ruler-straight repeated courses and sparse gate facade feel modular and synthetic."
+  }
+ },
+ "blind_result": "Ours C (6.5) is below modern reference A (9), above classic reference B (6). Scores were saved in seat-sol/blind-notes.json before opening key.json. Modern-reference parity fails.",
+ "largest_gap": "The fortress wall still reads as smooth manufactured panels rather than storm-worn ashlar: screen-2 full frame and native wall-course-mortar crop show broad featureless faces, straight bevels and repeated horizontal bands. Cold colour, larger mixed courses and recessed joints visibly improve the historical orange kit (images/before_after_screen2.jpg), but surface identity remains synthetic. Add stone-scale broken planes, restrained chipped arrises, directional mineral/runoff staining and spatially varied roughness tied to exposed faces and joints; verify the wall reads as weathered masonry at 1600x900 and in native crops without brightening its albedo.",
+ "secondary_notes": [
+  "The focal cobra remains a glossy stacked coil with a thin slotted neck and minimally articulated hood; rebuild the hood, neck transition and overlapping coil mass as carved stone or cast bronze with intentional surface treatment (images/material_crops_native-2x.jpg; evidence/crops/stage4_cobra_s4-scr2-2P-brann-gorrim_native.png; full-size boss frame).",
+  "Warm torch pools, blue storm depth and wet floor reflections establish the brief, but pedestal edges and foreground floor glare are stronger accents than some combat silhouettes. Reduce those local specular peaks and refine face roughness; Low/grayscale preserves the layout but also exposes the competing bright floor (images/lowgrey_compare.jpg; evidence/fullframes/s4-scr4-2P-seraphine-gorrim-boss.png).",
+  "Motion judgment is limited to sampled sheets and extracted flagged frames, not continuous playback. Melee flags coincide with actor/VFX changes and a scene-wide brightening consistent with lightning; Low frame 7 similarly brightens the scene. These samples do not establish a rendering bug or motion continuity. Reused performance reports Low max 9.10 ms and native High raw max 1.87 ms; these are different resolutions and hardware tiers, not fresh measurements (probes/release_perf_reused.json)."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "seat-sol/blind-notes.json",
+  "images/screens_1P-2P.jpg",
+  "images/varkhul_boss_1P-2P.jpg",
+  "images/material_crops_native-2x.jpg",
+  "images/before_after_screen2.jpg",
+  "images/full_span_motion_sheets.jpg",
+  "images/lowgrey_compare.jpg",
+  "images/matched_baseline_frame0.jpg",
+  "evidence/fullframes/s4-scr2-2P-brann-gorrim.png",
+  "evidence/fullframes/s4-scr4-2P-seraphine-gorrim-boss.png",
+  "evidence/crops/stage4_wall-course-mortar_s4-scr2-2P-brann-gorrim_native.png",
+  "evidence/crops/stage4_cobra_s4-scr2-2P-brann-gorrim_native.png",
+  "seat-sol/melee-flags.png",
+  "seat-sol/low-flash.png",
+  "clips/s4-melee33-2P-brann-gorrim.mp4",
+  "clips/s4-low-scr2-2P-brann-gorrim.mp4",
+  "probes/release_perf_reused.json"
+ ]
+}

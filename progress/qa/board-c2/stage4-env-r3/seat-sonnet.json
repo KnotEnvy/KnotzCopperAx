@@ -1,0 +1,53 @@
+{
+ "seat": "sonnet",
+ "item": "stage4-env",
+ "round": 3,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.5,
+  "lighting_render": 7.0,
+  "readability": 7.0,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 7.0,
+  "innovation": 6.5
+ },
+ "avg": 6.75,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Trine 5 hall: rich warm light, ornate depth, strong actor separation."
+  },
+  "B": {
+   "score": 6,
+   "note": "Golden Axe pixel art: charming, readable stone courses, dated."
+  },
+  "C": {
+   "score": 5.5,
+   "note": "Ours: cold blue wet hall, soft smooth stone, big flat floor, small fighters."
+  }
+ },
+ "blind_result": "Key: A=Trine reference, B=Golden Axe reference, C=ours. Ours is clearly BELOW the modern Trine reference and slightly below the Golden Axe tile in material richness.",
+ "largest_gap": "The environment still reads as smooth, soft-bevelled, synthetic stone with little micro-relief, chipping or weathering, and the unchanged donor props (cobra coil on black plinth, crate, urn) look primitive. Seen in evidence/fullframes/s4-scr3-1P-brann_frame_0000.png (large flat blue floor with repeated rain-ring decals and blown-out puddle highlights) and images/material_crops_native-2x.jpg (wall, cobra rows). Fixed looks like: varied broken or chipped courses and stair edges, a floor with real tonal variation and damage, and sculpted cobra and plinth silhouettes. Close material read must hold at 1600x900 against the Trine reference.",
+ "secondary_notes": [
+  "Floor is a large uniformly cold-blue field with a hot white puddle that competes with fighters (fullframes scr3, lowgrey_compare.jpg).",
+  "Boss frame (fullframes/s4-scr4-2P-seraphine-gorrim-boss_frame_0060.png): Varkhul is readable and strong, but the cobra statues and black plinths are blobby.",
+  "Motion evidence is sampled sheets only, not continuity; Low is a render-setting comparison; perf is REUSED (Low max 9.67 ms, reused not re-run). Perf passes, but it does not change the art verdict."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "images/screens_1P-2P.jpg",
+  "images/varkhul_boss_1P-2P.jpg",
+  "images/material_crops_native-2x.jpg",
+  "images/before_after_screen2.jpg",
+  "images/full_span_motion_sheets.jpg",
+  "images/lowgrey_compare.jpg",
+  "images/focused_fullgame_pair.jpg",
+  "evidence/fullframes/s4-scr3-1P-brann_frame_0000.png",
+  "evidence/fullframes/s4-scr4-2P-seraphine-gorrim-boss_frame_0060.png",
+  "probes/release_perf_reused.json",
+  "Clips and their flags not opened; only the sampled sheets were viewed, so motion continuity is not established."
+ ],
+ "coverage_complete": true,
+ "provisional": false
+}

@@ -1,0 +1,53 @@
+{
+ "seat": "sonnet",
+ "item": "stage2-env",
+ "round": 10,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6.5,
+  "lighting_render": 6.5,
+  "readability": 7,
+  "juice_feel": 6.5,
+  "fidelity_to_brief": 7,
+  "innovation": 7
+ },
+ "avg": 6.75,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "Golden Axe pixel art; clean and readable, cracked-earth floor, dated and sparse."
+  },
+  "B": {
+   "score": 6,
+   "note": "Moody 3D scene with giant shell/head and huts; atmospheric but muted olive palette, smooth plated shell, low fighter contrast, less finish than C."
+  },
+  "C": {
+   "score": 9,
+   "note": "Trine-like modern scene; rich colour, depth, crisp props, strong polish."
+  }
+ },
+ "blind_result": "Key: A=reference (Golden Axe), B=OURS, C=reference (modern Trine). Ours roughly equal to the retro reference, clearly below the modern reference, so the blind condition is NOT met.",
+ "largest_gap": "The shell deck is a large, near-monochrome olive-brown surface. Faint hex scute outlines and fine striations now replace the bullseyes, but they read as low-contrast embossed pattern with no horn translucency, sheen variation or depth (ff-1P-scr2-seraphine.png, beforeafter_screen2_1P.jpg). The rim is a hard black wavy cut-out against water with no foam or contact (material crops 'rim foam'). Fixed means: scutes with visible bevelled edges, per-scute tone variation and controlled sheen; a rim with foam and a soft contact shadow; a palette that separates the shell from fighters and huts at 1600x900.",
+ "secondary_notes": [
+  "Head and neck are lumpy and noisy but dark and flat-lit; the collar base shows only smeared ridges (material_crops neck/collar).",
+  "Village huts have good depth and materials, but the shingle roof shows stair-step aliasing and the huts repeat across screens (screens_1P-2P_overview.jpg).",
+  "Boss frames read well and fighters pop against the dark shell, but the boss arena is a flat tan floor (ff-1P-scr3-boss-brann-after-intro.png)."
+ ],
+ "evidence": [
+  "blind/blind.png (viewed before blind/key.json)",
+  "images/screens_1P-2P_overview.jpg",
+  "images/captains_boss_1P-2P.jpg",
+  "images/material_crops_native-left_2x-right.jpg",
+  "images/beforeafter_screen2_1P.jpg",
+  "images/motion_full_span_12frames_3windows.jpg (frames only; no motion continuity judged)",
+  "images/lowgrey_compare.jpg",
+  "images/focused_gamepair_2P.jpg",
+  "evidence/fullframes/ff-1P-scr2-seraphine.png",
+  "evidence/fullframes/ff-1P-scr3-boss-brann-after-intro.png",
+  "probes/perf_combined_low_all_stage.json (head only; Low est 1650Ti max 9.67ms per pack, within 12ms gate; not independently re-aggregated)",
+  "probes/boss_identity_1P.json (head only)",
+  "Not viewed: the three mp4 clips (motion continuity unverified), the other fullframes, and the other probe files; I did not take extra captures."
+ ],
+ "coverage_complete": true,
+ "provisional": false
+}

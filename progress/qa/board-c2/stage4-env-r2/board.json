@@ -1,0 +1,46 @@
+{
+ "seats": [
+  {
+   "seat": "opus",
+   "verdict": "FAIL",
+   "avg": 6
+  },
+  {
+   "seat": "sol",
+   "verdict": "FAIL",
+   "avg": 6.6667
+  },
+  {
+   "seat": "sonnet",
+   "verdict": "FAIL",
+   "avg": 6.75
+  },
+  {
+   "seat": "terra",
+   "verdict": "FAIL",
+   "avg": 6
+  }
+ ],
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 6.25,
+  "fidelity_to_brief": 7,
+  "innovation": 5.5
+ },
+ "avg": 6.46,
+ "passes": 0,
+ "verdict": "FAIL",
+ "required_passes": 3,
+ "eligible_seats": [
+  "sonnet",
+  "opus",
+  "sol",
+  "terra"
+ ],
+ "excluded_seats": {
+  "luna": "Incomplete initial lean task and one lean retry; same four seats required for final Stage4 board."
+ },
+ "scoring": "Per-axis medians then mean of six axes, board_median.mjs. Raw completed votes unchanged."
+}

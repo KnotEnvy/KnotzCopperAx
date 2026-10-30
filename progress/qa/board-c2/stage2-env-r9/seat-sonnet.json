@@ -1,0 +1,49 @@
+{
+ "seat": "sonnet",
+ "item": "stage2-env",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6.5,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6.5,
+  "innovation": 7
+ },
+ "avg": 6.5,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Trine-like lush, cohesive painterly lighting and dense detail"
+  },
+  "B": {
+   "score": 6,
+   "note": "Giant-turtle deck, readable lane, but flat oval growth rings on deck and shell, muddy olive palette"
+  },
+  "C": {
+   "score": 6,
+   "note": "Golden Axe pixel art, authentic but flat"
+  }
+ },
+ "blind_result": "Ours (B) was below A (Trine-class reference) and roughly equal to C (Golden Axe pixel art). Not at least equal to the modern reference, so the blind gate fails.",
+ "largest_gap": "The deck (evidence/fullframes/s2-scr0-2P-brann-seraphine.png, s2-scr3-2P-seraphine-gorrim-boss.png) and shell flank are still dominated by big soft concentric oval rings that read as sawn wood or a topo map, not keratin scutes. The previous gap was not fixed. Fixed looks like: polygonal scute plates with seam grooves, packed ridges toward the seams, darker centres with fine striation and a horn sheen, and no repeating bullseye on the walkable lane.",
+ "secondary_notes": [
+  "Rim foam (material_crops, rim foam) is a soft cloudy noise texture, not a wake line or foam at the shell edge. No shoreline interaction is visible in full_span_motion_sheets.",
+  "Neck and head crop (material_crops, neck-side) is a dark blobby mass with faceted stepping, which is poor close form. Flank texture is smeared diagonal streaks.",
+  "Village is better: varied huts, lashed rails and a net rack in the boss frame. Thatch is repetitive, with stretched streaks at 2x. Fighters read well against the deck (lowgrey_compare greyscale), and Low is indistinguishable from High. Perf is fine: Low max 8.62 ms against the 12 ms gate (probes/release_perf_reused.json). Motion continuity is not judged from sampled strips."
+ ],
+ "evidence": [
+  "blind/blind.png then key.json (B = ours)",
+  "images/screens_1P-2P.jpg",
+  "images/captains_boss_1P-2P.jpg",
+  "images/material_crops_native-2x.jpg",
+  "images/before_after_screen2.jpg",
+  "images/full_span_motion_sheets.jpg",
+  "images/lowgrey_compare.jpg",
+  "images/matched_baseline_frame0.jpg",
+  "evidence/fullframes/s2-scr0-2P-brann-seraphine.png",
+  "evidence/fullframes/s2-scr3-2P-seraphine-gorrim-boss.png",
+  "probes/release_perf_reused.json"
+ ]
+}

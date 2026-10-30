@@ -1,0 +1,57 @@
+{
+ "seat": "opus",
+ "item": "stage2-env",
+ "round": 10,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5,
+  "lighting_render": 6,
+  "readability": 6,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 6
+ },
+ "avg": 5.83,
+ "blind_tiles": {
+  "A": {
+   "score": 7,
+   "note": "Classic pixel-art arcade frame: coherent, readable cracked-earth ground and crisp sprites, but dated and sparse backdrop."
+  },
+  "B": {
+   "score": 5,
+   "note": "3D turtle-back village: good concept and warm lamps, but muted brown-green murk, flat smooth shell plates with soft panel lines, plain giant head, fighters low contrast against the deck."
+  },
+  "C": {
+   "score": 9,
+   "note": "Lush painterly cherry-blossom temple: rich layered depth, saturated controlled palette, dense detailed foliage and architecture; modern AAA-indie polish."
+  }
+ },
+ "blind_result": "Ours = B (5). Below reference A (7, Golden Axe arcade) and below modern reference C (9). Blind gate fails.",
+ "largest_gap": "The playable shell deck (the stage's floor, ~45% of every 1600x900 frame) now reads as a near-uniform drab olive-tan sheet with faint parallel scratch hatching and soft seam lines (ff-1P-scr2-seraphine.png, beforeafter_screen2_1P.jpg right, focused_gamepair_2P.jpg right), so the bullseyes are gone but no keratin scute identity replaced them: scutes are barely legible, with no tonal step between plates, no darker growth-ring borders and no horn sheen. A fix would show each scute as a distinct raised polygon with a darker recessed seam, value variation between plates and controlled horn sheen in the deck area at 1600x900 and in High greyscale (lowgrey_compare.jpg), without returning to concentric rings.",
+ "secondary_notes": [
+  "Front shell rim meets the water along a hard black scalloped seam with almost no contact foam or wetness (material_crops rim foam; ff-1P-scr2 bottom edge), so it reads as a cutout over a water plane.",
+  "Tortoise head is a lumpy dark blob with a matte rubbery surface; the close crop (material_crops neck/head) shows noise-like bumps instead of scale structure, and its black value merges with the boss silhouettes in boss frames (ff-1P-scr3-boss).",
+  "The village repeats the same thatched-hut kit and lamp posts across screens 0-2 (screens_1P-2P_overview.jpg). Lighting is a flat grey-teal fog wash with little key/rim separation, so fighters sit in low contrast on the mid-value deck (lowgrey_compare greyscale)."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "evidence-index.json",
+  "images/screens_1P-2P_overview.jpg",
+  "images/captains_boss_1P-2P.jpg",
+  "images/material_crops_native-left_2x-right.jpg",
+  "images/beforeafter_screen2_1P.jpg",
+  "images/motion_full_span_12frames_3windows.jpg",
+  "images/lowgrey_compare.jpg",
+  "images/focused_gamepair_2P.jpg",
+  "evidence/fullframes/ff-1P-scr2-seraphine.png (full 1600x900 gameplay)",
+  "evidence/fullframes/ff-1P-scr3-boss-brann-after-intro.png (full 1600x900 boss)",
+  "clips/s2-motion33-scr2-1P-seraphine.mp4 (15-frame every-4th sheet extracted to seat-opus/clipframes and viewed; no freeze/pop seen, slow camera sway visible; not a full-rate motion review)",
+  "probes/perf_combined_low_all_stage.json (Stage2 Low est 1650Ti max 8.62 ms boss, all rows <12 ms, no new programs; Stage2 combat JS slice max 135.2 ms)",
+  "probes/boss_identity_1P.json",
+  "probes/served_assets_after_captures.json"
+ ],
+ "coverage_complete": true,
+ "provisional": false,
+ "coverage_limits": "Motion judged from sampled stills, the 12-frame strip and a 15-frame sheet of one clip only; no full-rate playback, so motion continuity is not established. Boss clip sheet extracted but not viewed; scr0 clip, 2P fullframes, perf raw samples and frozen_tree probe not opened. Low is an RTX 5070 render-setting comparison, not 1650 Ti hardware."
+}

@@ -1,0 +1,50 @@
+{
+ "seat": "terra",
+ "item": "stage2-env",
+ "round": 9,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 5,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.17,
+ "blind_tiles": {
+  "A": {
+   "score": 9,
+   "note": "Rich cohesive scene, detailed foliage and atmospheric depth."
+  },
+  "B": {
+   "score": 6,
+   "note": "Distinct giant creature and readable action, but repeated flat rings and sparse set dressing reduce polish."
+  },
+  "C": {
+   "score": 5,
+   "note": "Clear sprites and lane, but sparse flat repetitive landscape."
+  }
+ },
+ "blind_result": "Ours B below modern reference A; above reference C.",
+ "largest_gap": "The shell across the fight lane and flank reads as repeated soft tree-ring bullseyes rather than scutes (evidence/fullframes/s2-scr0-2P-brann-seraphine.png; images/material_crops_native-2x.jpg). Replace the broad concentric ovals with individually shaped polygon-following keratin ridges concentrated near seams, darker smoother centres and fine horn striation that reads at 1600x900.",
+ "secondary_notes": [
+  "The village repeats sparse huts and simple rails; add varied, visibly lashed lived-in structures without cluttering the lane (images/screens_1P-2P.jpg).",
+  "Low and grayscale preserve the lane but some dark fighters merge with the floor in clustered fights (images/lowgrey_compare.jpg; evidence/fullframes/s2-scr3-2P-seraphine-gorrim-boss.png).",
+  "Motion sheets show sampled poses only; continuity and flagged clip moments were not independently verified. Reused performance probe reports 8.62 ms Low and 1.88 ms High, with different resolutions (probes/release_perf_reused.json)."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "images/screens_1P-2P.jpg",
+  "images/captains_boss_1P-2P.jpg",
+  "images/material_crops_native-2x.jpg",
+  "images/before_after_screen2.jpg",
+  "images/full_span_motion_sheets.jpg",
+  "images/lowgrey_compare.jpg",
+  "images/matched_baseline_frame0.jpg",
+  "evidence/fullframes/s2-scr0-2P-brann-seraphine.png",
+  "evidence/fullframes/s2-scr3-2P-seraphine-gorrim-boss.png",
+  "probes/release_perf_reused.json"
+ ]
+}

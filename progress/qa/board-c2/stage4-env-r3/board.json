@@ -1,0 +1,38 @@
+{
+ "seats": [
+  {
+   "seat": "opus",
+   "verdict": "FAIL",
+   "avg": 5.67
+  },
+  {
+   "seat": "sol",
+   "verdict": "FAIL",
+   "avg": 6.5
+  },
+  {
+   "seat": "sonnet",
+   "verdict": "FAIL",
+   "avg": 6.75
+  },
+  {
+   "seat": "terra",
+   "verdict": "FAIL",
+   "avg": 6
+  }
+ ],
+ "scores": {
+  "craft": 5.25,
+  "lighting_render": 6.5,
+  "readability": 7,
+  "juice_feel": 6.25,
+  "fidelity_to_brief": 7,
+  "innovation": 5.5
+ },
+ "avg": 6.25,
+ "passes": 0,
+ "verdict": "FAIL",
+ "required_passes": 3,
+ "seat_count": 4,
+ "luna_exception": "Initial and one retry failed; same four seats as Board1; no Astra substitution."
+}

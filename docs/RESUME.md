@@ -1,3 +1,28 @@
+# Resume point (2026-10-30: environments round r33 DONE for Stage 4 + Stage 2 on branch environments-r33; WAIT for owner)
+
+- **Round r33** (same team as r32: Astra high orchestrator; Opus + Sol xhigh builders; Sonnet/Opus/Sol/Terra medium critics —
+  Luna 6 failed its seat + one lean retry on BOTH scenes, so both scenes used 4 seats; Fable + Astra xhigh fixers). One round
+  per scene. Report docs/notes/env-r33/FINAL.md (scores, hashes, evidence), state docs/notes/env-r33/STATE.md.
+  | scene | old board | board 1 | final | Low ≈1650 Ti | High 1440p (5070) |
+  |---|---|---|---|---|---|
+  | Stage 4 Serpent Keep Gates (stage4-env) | 5.83 | 6.46 (r2) | **6.25** (r3) | 9.67 ms | 1.95 ms |
+  | Stage 2 Shellback Crossing (stage2-env) | 6.08 | 6.21 (r9) | **6.42** (r10) | 8.62 ms | 1.88 ms |
+  All 5 stages × 4 phases ≤ 12 ms Low (max 9.67 ms, Stage 4 boss).
+- **Stage 4:** LEGO terracotta bricks → cold grey mixed-size ashlar with recessed joints, torch-warmed; new structural GLB
+  271dbf6f… (donor kit d00e4884… unchanged). The fix round (stone relief, quieter wet highlights) scored 0.21 BELOW board 1:
+  critics see manufactured-looking stone, harsh wet-floor highlights, coarse cobra statues/plinths.
+- **Stage 2:** bullseye keratin rings → edge-grown bands, varied lashed village, rim foam. The hood/collar geometry failed the
+  close-up gate and was withheld (material-only fix shipped). Critics: plain panel-like scutes (shell now reads flat/dull),
+  hard water-contact edge, repeated village surfaces, rough head/neck, original collar panel.
+- Panels: progress/tmp/env-r33-stage4-fix-integration/evidence/panels/s4-scr2-2P-brann-gorrim-start-final.png and
+  progress/shots/stage2-env/env-r33-fix-release/panels/s2-scr0-1P-brann-start-vs-final.png.
+- **Dev server:** :5190 now runs as the systemd user service `kca-dev-5190` (`systemctl --user restart kca-dev-5190`); it used
+  to die with whichever agent session started it.
+- **Next candidates:** bonus camp (6.67) next session; Luna 6 should leave the critic board (failed 3 of 4 scenes).
+- **Git:** environments-r33 = master b3d34c84 + 11 commits; not merged, not pushed (GitHub main a13dc9d2 = master b3d34c84).
+  To close: `git fetch . environments-r33:master`, `git switch master`, `git branch -d environments-r33`, then
+  `node tools/publish-github.mjs --commit --push`.
+
 # Resume point (2026-10-29: environments round r32 DONE for Stage 5 + Stage 3 on branch environments-r32; WAIT for owner)
 
 - **Owner direction (2026-10-28):** environments that underperform, kca-model-builder skill + team approach. Orchestrator GPT-6
