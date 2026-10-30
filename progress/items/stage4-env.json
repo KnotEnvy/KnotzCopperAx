@@ -3,12 +3,13 @@
   "title": "Stage 4: Serpent Keep Gates",
   "wave": "B",
   "status": "critic",
-  "iter": 2,
-  "score": 6.46,
+  "iter": 3,
+  "score": 6.25,
   "verdict": "FAIL",
-  "gap": "Board r2, four completed medium seats (Sonnet6.75, Opus6.0, Sol6.6667, Terra6.0), median6.46 FAIL: all four name smooth manufactured-looking wall masonry with weak visible stone-scale relief/weathering at 1600x900. Secondary consensus: glossy repeated floor competes with fighters; unchanged cobra and black box props remain crude. Mixed courses/cold palette improved, but material identity remains synthetic. Luna incomplete after one retry; same four seats for final r3.",
-  "note": "r33 first build promoted/committed 5ad7f4f0; Low max9.10ms, native1440p High1.87ms. One authorized Fable/Astra fix remains.",
+  "gap": "Final r3 four-seat board 6.25 FAIL (0/4 PASS): all four still identify smooth manufactured wall stone at gameplay and close scales. Wet-floor glare and repeated tiles compete with fighters; retained cobra/plinth sculpture remains coarse. Broken stone planes, local weathering and prop lighting did not close the material-identity gap.",
+  "note": "r33 complete: old5.83 -> Board1 6.46 -> final6.25. Single fix committed e1b2dd3d; no second fix. Combined-final all-stage Low max9.67ms approx1650Ti; Stage4 native1440p High1.95ms raw5070. CPU spikes remain disclosed.",
   "shots": [
+    "progress/qa/board-c2/stage4-env-r3/evidence/fullframes/s4-scr2-2P-brann-gorrim_frame_0000.png",
     "progress/qa/board-c2/stage4-env-r2/evidence/fullframes/s4-scr2-2P-brann-gorrim.png",
     "progress/shots/stage4-env/crit1/s2/calm.png",
     "progress/shots/stage4-env/r1/tour/s0/s0_0.png",
@@ -38,8 +39,16 @@
       "verdict": "FAIL",
       "gap": "Board r2, four completed medium seats (Sonnet6.75, Opus6.0, Sol6.6667, Terra6.0), median6.46 FAIL: all four name smooth manufactured-looking wall masonry with weak visible stone-scale relief/weathering at 1600x900. Secondary consensus: glossy repeated floor competes with fighters; unchanged cobra and black box props remain crude. Mixed courses/cold palette improved, but material identity remains synthetic. Luna incomplete after one retry; same four seats for final r3.",
       "shot": "progress/qa/board-c2/stage4-env-r2/evidence/fullframes/s4-scr2-2P-brann-gorrim.png"
+    },
+    {
+      "t": "2026-10-30T20:44:27.031121Z",
+      "iter": 3,
+      "score": 6.25,
+      "verdict": "FAIL",
+      "gap": "Final r3 four-seat board 6.25 FAIL (0/4 PASS): all four still identify smooth manufactured wall stone at gameplay and close scales. Wet-floor glare and repeated tiles compete with fighters; retained cobra/plinth sculpture remains coarse. Broken stone planes, local weathering and prop lighting did not close the material-identity gap.",
+      "shot": "progress/qa/board-c2/stage4-env-r3/evidence/fullframes/s4-scr2-2P-brann-gorrim_frame_0000.png"
     }
   ],
   "created": "2026-09-26T11:38:28.978Z",
-  "updated": "2026-10-30T18:07:34.527883Z"
+  "updated": "2026-10-30T20:44:27.031121Z"
 }

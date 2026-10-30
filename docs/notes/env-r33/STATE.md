@@ -1,16 +1,35 @@
 # Environments r33 — orchestration state
 
+## Final dispatch batch — remaining Stage2 votes and Stage4 checkpoint
+- sol RUNNING. TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A11703e32-4abe-4bcf-88ba-051ee52935da
+  Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A11703e32-4abe-4bcf-88ba-051ee52935da>
+- terra RUNNING. TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A437321b6-e5f3-4249-9e70-e99873dd1441
+  Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A437321b6-e5f3-4249-9e70-e99873dd1441>
+- stage4_committer RUNNING. TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3Abb35ed27-eeda-4eb9-a822-923c18e50830
+  Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3Abb35ed27-eeda-4eb9-a822-923c18e50830>
+Exactly3children, no others pending. On completion verify Stage4commit, aggregate Stage2 only after bothremainingvotes, then finaldocs/checkpoint/cleanup. No further scene implementation.
+
+
+## Final critic dispatch batch1
+- Stage4r3 sonnet medium COMPLETE:6.75FAIL, mean and requiredcoverage verified. TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A88b50e83-802b-4772-a362-65dacf95a041
+  Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A88b50e83-802b-4772-a362-65dacf95a041>
+- Stage4r3 opus medium COMPLETE:5.67FAIL; mean/coverage verified. TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A803799f0-160e-4759-84c4-3ff948dbb585
+  Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A803799f0-160e-4759-84c4-3ff948dbb585>
+- Stage4r3 sol medium COMPLETE:6.50FAIL; mean/coverage verified. TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3Acf64e6a6-4586-4575-aaa8-588bf3f0fa40
+  Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3Acf64e6a6-4586-4575-aaa8-588bf3f0fa40>
+Stage4 Terra COMPLETE:6.00FAIL; Stage2r10 Sonnet/Opus RUNNING, Sol/Terra QUEUED. Launch as completion notifications free slots; max3 children, no polling. Both finalpack runners complete. No second fixes.
+
+
 ## Authoritative current summary (supersedes historical dispatch notes below)
 
-- Branch environments-r33. Never push/switch/main/master/publish. Commits only through runners, exact Opus5.5 trailer.
-- Stage4: old5.83 → Board1r2 6.46FAIL. SINGLE FIX PROMOTED at2026-10-30T19:51:37Z. Parent verified13livehashes and finalgame/close/water panels; supplement271dbf6f…6694, fiveStage4sourcefiles and reproduciblebuilder updated. Lowallstage/Stage4max9.67ms; HighnativeStage4raw1.95ms. MoatHDR resolved by localwaterroughness. No further implementation/fix allowed; runner checkpoint+freshfinalr3pack RUNNING, task5b0dac19-dd16-4a95-ab60-436d85e24646. Finalscore pending.
-- Stage2: old6.08 → Board1r9 6.21FAIL. SINGLE FIX PROMOTED2026-10-30T20:04:37Z: Fable material shell dea1b6b3…5186e plus original tortoise geometry/worldSc argument70b33274…e48ba8. Astra geometry WITHHELD after close gate; collar unresolved. Parent verified7livehashes and native/close selection. ScopedLow8.62ms/Highnative1.88ms; firstbuildStage4 frozen in its perf arms, so finalcombinedLow still REQUIRED. Runner checkpoint/combinedLow/freshfinalr10 RUNNING taskc938d82a-7252-4f79-8b45-84815a4eb09d; no further fix.
-- Both scenes exhausted Luna's initial+one retry. Final boards use SAME FOUR medium seats: Sonnet, Opus, Sol, Terra. No Luna retry and never Astra critic. PASS threshold3/4; score is mean of six per-axis medians from board_median.mjs.
-- Exactly one fix per scene has been promoted; no implementation remains. No second fix after final boards. Optional cobra rebuild was not attempted; donor sculpture remains. Original rejected Stage2 first-build candidates never ship.
-- Active children: Stage4 checkpoint/finalpack runner; Stage2 integrator COMPLETE, Stage2 checkpoint/combinedLow/finalpack runner RUNNING taskc938d82a-7252-4f79-8b45-84815a4eb09d. No polling/duplicates. Runner must not stage Stage2's concurrent files. Stage4 integration completed; all fixer handoffs complete.
-- Next: verify Stage4 runner commit/pack then finalfourcritics; complete Stage2 runnercheckpoint/combinedLow/finalr10pack/fourcritics. If snapshots didn'tcontain bothfinalscenes, close combinedallstageLow once bothpromoted. No further fix rounds. Preserve start-finalpanels and finalrawHDR/QA disclosures forFINAL.
-- All first-build live hashes remain in progress/tmp/env-r33-first-integration/release/live-sha256.txt until authorized integrator promotion. User server5190 is systemd kca-dev-5190; keep up, restart only systemctl. No auxiliary servers started. Captures onlycapture.mjs, Blender onlywrapper max3/CPU nonbakes/discard-island asserts. No frozen actor edits or brighter albedo.
-- Final report still required: docs/notes/env-r33/FINAL.md, old→board1→final table, same-shot start-vs-final panel per scene, liveSHAs/commits/Low+High/open gaps and clean processes. No owner decision pending.
+- Branch environments-r33; never push/switch/main/master/publish. All checkpoints through runners with exact Opus5.5 trailer.
+- Stage4: old5.83 → Board1r2 6.46FAIL → finalr3 **6.25FAIL** (0/4PASS, medianaxes5.25/6.5/7/6.25/7/5.5). One fix promoted and committed e1b2dd3dcfec89d192f99bd4cf1e9a295c045abc. Final fresh18-run pack COMPLETE at progress/qa/board-c2/stage4-env-r3. Parent verified commit/trailer, paths/sizes, viewed blind/material/gameframe. No key read. Known smooth/angular stone, coarse retained cobra and glare remain for independent critics.
+- Stage2: old6.08 → Board1r9 6.21FAIL → finalr10 PENDING. Material-only fix promoted and committed8e4620cbff39bfbf19cf5e02c1e0b57401df055a. Original collar geometry retained, Astra geometry withheld. Fresh13-run pack COMPLETE at progress/qa/board-c2/stage2-env-r10; parent verified commit/trailer, paths/sizes, viewed blind/material/bossframe. No key read.
+- BOTH-FINAL-SCENES LOW CLOSURE PASS: immutablefinaltree797f0bdb, all20stage×phase rows,20samples each,max9.67ms approximate1650Ti(Stage4boss), Stage2max8.62; zero newprograms. RawperfSHA independently verified. ActualLowbuffer1536x864/1920x1080viewport. Single-target, no A/B CIs. Seven CPU slices>50ms, max135.2ms remain disclosed. NativeHigh scoped finalStage4raw1.95ms,Stage2raw1.88ms,actual2560x1440.
+- Both runners COMPLETE, no implementation children remain. Stage4 finalfour complete; Stage2 Sonnet6.75/Opus5.83FAIL accepted, Sol/Terra dispatching. Stage4 finalboard checkpoint dispatching; max3children. Same FOUR medium seats per scene: Sonnet/Opus/Sol/Terra. Luna exhausted initial+one retry on both; no further Luna and never Astra critic. PASS requires3/4; scores mean six per-axis medians.
+- One fix per scene is exhausted. No more implementation regardless finalscores. No frozenactor edits or albedo brightening. Stage4moatHDR corrected locally; rawhistory/modelQA WARN preserved. Stage2 originalcollar and foam/village limitations remain.
+- Next: all8finalseats, independently verify saved votes and requiredcoverage, aggregate each board and updateitems/docs, runnercheckpoints. Then FINAL.md with old→board1→final table and same-shot start/final panels, hashes/commits/perf/open gaps and cleanup. No owner decision pending.
+- Server5190 systemd kca-dev-5190 stays up; restartonlysystemctl. No patternkill, no auxiliaries. Capturesonlycapture.mjs, Blenderonlywrapper max3/CPU nonbake/discardislandassert. No polling children; completion notifications resume work.
 
 Historical record follows; older RUNNING/queued notes are superseded by this summary and later task records.
 
@@ -204,3 +223,25 @@ Stage2r9 COMPLETE6.21FAIL, peraxismedians5.25/6.25/7/6/6.75/6,0PASS/4 (required3
   TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3Ac938d82a-7252-4f79-8b45-84815a4eb09d
   Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3Ac938d82a-7252-4f79-8b45-84815a4eb09d>
   Owns Stage2 exactcheckpoint, immutablebothfinalscenes allstageLow closure, freshr10pack. Stage4 finalpack runner still active independently. This task record may follow runner commit and belongs in next checkpoint if so.
+
+2026-10-30 Stage4 final-pack interim notifications: lightning run15/18 and then Low run completed exit0; latest child report says close views and blind source remain. Replayed Low notification is not a new run. These are interim capture updates, not a completed pack or board authorization. Existing runner retains ownership and automatic continuation; no duplicate dispatch, no polling, finalr3 critics remain pending actual validated HANDOFF/pack. Stage2 final runner continues independently.
+2026-10-30 Stage4 final-pack interim continuation: close run17/18 exited0. Only blind-source capture remains, then pack composition/validation and actual handoff. Notification is not pack completion; existing runner retains ownership, finalr3 critics still pending. No replacement or polling. Stage2 runner remains independently assigned combinedLow and r10 pack.
+
+## Final evidence packs and combined Low accepted
+2026-10-30: Read both completed runner threads/handoffs. Stage4 commit e1b2dd3d and Stage2 commit8e4620cb exacttrailers independently checked. Stage2 commit was by assigned Haiku checkpoint runner, not integrator (Stage4 runner mislabeled role). Both pack image/clip/probe paths exist,8mainimages each under9MB; parent viewed cleanblindtiles withoutkeys plus materialcrops and representativefullframes. Stage4 timingmismatch/250ms boss timelapse/gradual lightning disclosed; Stage2 stillframes0–2 lackfoes but melee/bosscoverage includesfoes. Rawcombinedperfhash and20validrows verified; finalcombinedLow gateclosed. Finalfour-seat briefs generated forr3/r10. Dispatch three Stage4critics first, then Terra and Stage2seats as slotsfree.
+
+2026-10-30 Stage4r3 Sonnet final COMPLETE and accepted:6.75FAIL; axes6.5/7/7/6.5/7/6.5, all8mainimages+fullgame/fullboss+perf listed, motion limits explicit. Largestgap smoothsyntheticstone with floor/props secondary; no vote edited. Parent independently recomputedmean and coverage flags. Final aggregate waits other3seats.
+- Stage4r3 Terra medium RUNNING (freed Sonnet slot); Opus and Sol still active,3children total.
+  TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A738efe49-7e66-48cb-ac2d-6d54bd7b61d6
+  Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A738efe49-7e66-48cb-ac2d-6d54bd7b61d6>
+Next freedslots launch Stage2 finalr10 Sonnet/Opus/Sol/Terra from alreadygenerated briefs. No secondfix.
+
+2026-10-30 finalvotes: Stage4 Sol6.50FAIL and Terra6.00FAIL accepted after threadread and independent mean/coverage checks. Both cite smoothmanufacturedmasonry; floor glare/cobra secondary, sampled-motion limitations explicit. No vote changes. Stage4 Opus remains pending, so no finalaggregate yet.
+Active children now THREE: Stage4 Opus, Stage2 Sonnet, Stage2 Opus. Stage2 Sol/Terra queued; launch on next completion, no polling.
+- Stage2r10 Sonnet medium RUNNING. TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A2bb0981d-f78a-4c1c-8592-03ede726fc45
+  Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A2bb0981d-f78a-4c1c-8592-03ede726fc45>
+- Stage2r10 Opus medium RUNNING. TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3Af27e18b6-a05b-444e-ba3b-ef23e184e71f
+  Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3Af27e18b6-a05b-444e-ba3b-ef23e184e71f>
+
+## Stage4 final board closed; Stage2 final seats progress
+2026-10-30: Stage4 Opus5.67FAIL validated (rounding34/6); complete4seat aggregate6.25FAIL from board_median and independentcalculation. Owner3/4PASS rule recorded,actual0. Item iter3/history and stage4-final-board.md updated; no rawvote edits, no secondfix. Stage2 Sonnet6.75FAIL and Opus5.83FAIL validated requiredcoverage/means; Sonnet perfhead-only reading explicit, packmaximum cited rather than independentlyreaggregated. Stage2 finalscore waitsSol/Terra. Dispatching both plus Stage4finalboard committer,3children.

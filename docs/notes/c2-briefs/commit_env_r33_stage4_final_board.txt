@@ -1,0 +1,5 @@
+Record Stage 4 final board at 6.25 and close its r33 iteration
+
+Preserve the four independent final votes and unresolved stone, floor and cobra gaps. Record the completed single fix and passing combined Low gate without claiming the visual target was met.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
