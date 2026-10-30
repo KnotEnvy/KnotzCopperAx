@@ -1,0 +1,36 @@
+KCA HIGH-DETAIL r34 — TERRA IMAGE-GENERATION CHECK (GPT-6.1 Terra, high) — quick, about 15 minutes
+=================================================================================================
+
+You are joining the KnotzCopperAx high-detail program as the REFERENCE ARTIST. Before you get real work, the
+orchestrator (Claude Opus 5.5) needs a quick check of what your image tools can do. Keep it short. Do not start
+subagents. Do not edit any file outside docs/refs/c2/hd/_check/.
+
+Repo: /home/knotz2/code/KnotzCopperAx (a Three.js belt-scroller, a Golden Axe successor; three heroes: Brann, a
+kilted barbarian with a greatsword; Seraphine, a blade dancer; Gorrim, a dwarf with a copper axe).
+The images you make are internal TARGETS for 3D artists. They are never shipped. Read docs/refs/README.md (2 minutes).
+
+THE CHECK (two images, both saved to docs/refs/c2/hd/_check/)
+1. Text-to-image. Make ONE 16:9 image: a material close-up board for Stage 1 "Ashen Wilds" (a burned village at
+   blood-red dusk) at HIGH detail: charred thatch straw with ember-lit edges, split and burned timber beams, a rutted
+   muddy dirt road with puddles and ash, and a few fire-cracked field stones. Painterly-realistic game concept art,
+   even lighting with a warm dusk key, no text, no labels, no logos, no watermark.
+   Save as docs/refs/c2/hd/_check/t2i_stage1_materials.png and the exact prompt as t2i_stage1_materials.prompt.txt.
+2. Image-conditioned paint-over (the real job later). Use this game frame as the INPUT image:
+   /home/knotz2/code/KnotzCopperAx/progress/shots/lookdev-stage1/c2r16/final/views/screen-1.png
+   (1600x900, Stage 1 at the game camera, Brann and Gorrim on the road, a burning hut behind them, HUD at the top).
+   Ask for a HIGH-DETAIL paint-over of the SAME shot: the same camera, horizon, composition, the same hut, palisade,
+   trees and road positions, the same two characters in the same places and poses; only the surfaces and set dressing
+   gain detail (thatch straw clumps, charred timber grain, deep wheel ruts with standing water, scattered debris,
+   denser burnt grass, smoke depth). Remove the HUD. No text.
+   Save as docs/refs/c2/hd/_check/paintover_stage1_screen1.png + paintover_stage1_screen1.prompt.txt.
+   If your tool cannot take an input image, say so plainly and skip this item (do NOT fake it with text-only).
+
+THEN LOOK at both outputs yourself (open the PNGs) and check them honestly: for the paint-over, does the composition
+actually match the input frame (camera, horizon line, hut position, character positions)? Measure what you can (image
+size; a rough side-by-side comparison of where the hut and the two heroes sit).
+
+REPORT (end with ONE fenced json block):
+{"t2i":"ok|failed","paintover":"ok|no-input-image|failed","tool":"<exact tool name you used>",
+ "input_image_supported":true|false,"output_size":"WxH","seconds_per_image":N,
+ "composition_match":"<one honest sentence: how closely the paint-over follows the input frame>",
+ "files":["..."],"limits":"<anything the orchestrator should know: max size, aspect ratios, refusals, edits/masks>"}

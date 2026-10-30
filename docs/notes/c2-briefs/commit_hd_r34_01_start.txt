@@ -1,0 +1,7 @@
+Start the high-detail stages program (r34) with its briefs and state
+
+Add the orchestrator brief for the owner-approved high-detail team, the round state file, and the step 0 briefs: the
+engine foundation (per-tier assets, lazy HD loading, High-only render hooks, Low-unchanged proof), the Options and
+loading UX, and Terra's image-generation check.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

@@ -1,0 +1,152 @@
+KCA HIGH-DETAIL r34 — STEP 0: ENGINE FOUNDATION (Claude Opus 5.5, xhigh)
+=========================================================================
+
+You build the engine path that lets every stage ship a HIGH-detail version of its look, loaded only on the High
+preset, while the Low preset stays exactly as it is today. You are a child of the high-detail orchestrator (Claude
+Opus 5.5). Do the work yourself: do NOT start subagents. Another child (Sonnet 5.5, brief
+docs/notes/c2-briefs/hd_r34_foundation_ux.txt) builds the Options row and the loading-progress UI IN PARALLEL against
+the contract below; you must not edit src/ui/**, and it must not edit your files.
+
+Repo: /home/knotz2/code/KnotzCopperAx, branch hd-stages-r34 (already checked out; never switch branches, never
+commit, never push: the orchestrator commits). Node:
+N=/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (a harmless "fnm env" error may print).
+Base commit for every A/B: 0609b503 (master, = the shipped game today).
+
+READ FIRST (in this order, skim where marked)
+- docs/notes/c2-briefs/hd_r34_orchestrator.md (the program brief: goal, constraints, lessons).
+- docs/ARCHITECTURE.md §0 (concurrent-agent rules), §4, §8; docs/PERF.md §0-§3 (perfbench, the ≈1650 Ti column).
+- src/core/config.js (QUALITY presets, params), src/game/Settings.js (DEFAULTS.quality = 'high'), src/core/Game.js
+  (game.quality), src/assets/AssetLoader.js (url(), gltf() cache, textureCap, fitTextures, releaseGpu),
+  src/assets/manifest.js, src/assets/prewarm.js (prefetchStage at the map interlude, prewarmStage + warmCurtain),
+  src/game/StageRunner.js, src/game/Flow.js (where prefetch starts), src/levels/LevelDirector.js (load → mod.build(ctx)),
+  src/render/Renderer.js (pixelRatio(): pixelBudget, renderScale, DRS), src/render/Lighting.js (shadow map, env).
+- How stages load their kits today: src/levels/stages/stage1/kit.js (env_stage1_kit.glb + a sibling .json fetched by
+  URL), stage2/tortoise.js, stage3/eagle.js, stage4/kit.js (donor + r33 structure overlay), stage5/kit.js (donor +
+  forms GLB with an &s5forms override).
+- .claude/skills/kca-model-builder/SKILL.md + references/engine-checks.md (capture URLs, perf tiers).
+
+THE GOAL (what "done" means for step 0)
+One stage (Stage 1) can load a High-detail variant on High, with Low untouched, proven by an A/B. Plus the tooling and
+docs the stage teams need to build every HD stage after this without touching the engine again.
+
+THE TIER CONTRACT (fixed by the orchestrator; the UX child builds against it — implement it exactly, or if something
+must change, write the change at the top of docs/notes/hd-r34/foundation.md and say so in your final JSON)
+1. Settings: add `detail: 'high'` to src/game/Settings.js DEFAULTS (values 'high' | 'low'). Changing it applies on
+   reload, like quality (the UX child does the Options row and the reload).
+2. Effective tier, computed once at boot in src/core/config.js and exposed as `game.detail` ('high' | 'low'):
+   URL `&detail=high|low` wins; otherwise 'high' only when `params.quality === 'high'` AND the saved
+   settings.detail !== 'low'; otherwise 'low'. **quality=low ALWAYS gives detail 'low'** (even with &detail=high:
+   Low never loads HD). Capture mode (&capture=1) ignores saved settings like quality does: default 'high' on High.
+   Also expose it in `ctx.detail` (LevelDirector build ctx), `__KCA.info().detail` and `params.detail`.
+3. Per-asset HD variants are OPT-IN in the manifest (no probe fetches for assets without a variant): e.g.
+   `env_stage1_kit: { hd: '/assets/models/env_stage1_kit.hd.glb' }` (or a separate additive src/assets/manifest.hd.js
+   if you judge that cleaner for the per-stage teams; document the choice). On detail 'high', `assets.gltf(id)`,
+   `instance(id)` and `url(id)` resolve to the HD file; if the HD file is missing or fails to parse, fall back to the
+   Low file with ONE warnOnce (not a console error — every gate requires 0 console errors). On detail 'low' the code
+   path, URLs and bytes must be exactly today's. Give stages a way to fetch tier-matched sidecars (stage1 fetches
+   env_stage1_kit.json by URL) and HD-only extra assets (set-dressing GLBs that exist only on High).
+4. Lazy per-stage loading + progress: HD files load only for the stage being played, only on High. Start fetching at
+   the map interlude (prefetchStage) so the wait hides behind the map/curtain. Count bytes with a streamed fetch
+   (Content-Length when present). Emit on game.bus `assets:progress` with payload
+   `{ stage, tier: 'high', phase: 'start'|'progress'|'done'|'error', loaded, total, items: [{ id, loaded, total }] }`
+   (throttled to ≤ 10/s), and keep a pollable `game.assets.progress` = `{ active, stage, loaded, total, items }`.
+   NEVER emit or show anything on detail 'low'. Stage start must wait for the HD files (behind the existing curtain);
+   the UX child draws the bar over the curtain. The curtain has a 60 s failsafe (prewarm.js keepCurtain): keep it
+   alive while HD bytes are still arriving, and on a stalled/failed HD load fall back to Low files rather than hang.
+5. Memory: when a new stage starts, the previous stage's HD-only GLBs are fully evicted (geometry + textures disposed,
+   cache entries dropped, ImageBitmaps closed) so a 5-stage run on High does not pile up HD VRAM/RAM. The existing
+   releaseGpu() behaviour for Low must be unchanged.
+6. High-only render features, OPT-IN per stage: a stage module may declare e.g. `hd: { render: {...} }` (your design;
+   document it) applied only when game.detail === 'high'. Provide the hook plus what is cheap and robust, for example:
+   per-stage shadow map size / shadow camera fit, texture anisotropy 16 for HD materials, a higher env-map resolution,
+   and evaluate one ambient-occlusion option (postprocessing's SSAO/N8AO-style pass if it fits our post chain; if not,
+   say why). Every feature default OFF; stage teams switch them on and measure. Low must not even construct them.
+
+ENGINE DECISIONS YOU MUST MAKE (and measure; write the reasoning in docs/notes/hd-r34/foundation.md)
+A. Native resolution on High. Today High's pixelBudget caps the drawing buffer at about 1080p (an earlier round
+   found a "2560x1440" High run actually drew 1967x1106). The High gate is 2560x1440 native on the RTX 5070 ≤ 12 ms
+   (stages measure about 1.8-1.95 ms today). Decide whether High should render native 1440p (likely: raise High's
+   pixelBudget to cover 2560x1440, keep DRS as the safety net), check what that does at 1920x1080 with DPR 1.25/1.5,
+   and measure. Low's budget and renderScale stay byte-identical.
+B. Texture/geometry compression for HD assets: HD textures at 2K-4K cost ~22-85 MB of VRAM each as RGBA8+mips.
+   Evaluate KTX2 (Basis UASTC/ETC1S via three's KTX2Loader + the transcoder that ships with three) and meshopt
+   geometry (three's MeshoptDecoder) for HD files ONLY: is an encoder available offline here (npm package or a
+   local binary; installing a dev dependency is OK if you note it), what are the size/VRAM/quality/load-time numbers on
+   one real texture set, and does it survive our fitTextures path. Time-box this to about an hour. Adopt it only if it
+   works end to end; otherwise document the decision and the recommended HD texture sizes. Builders need this answer
+   BEFORE they export HD assets, so it goes in the docs either way.
+C. The default-quality question: default is 'high', so a weak-GPU first-time player will get High (and HD downloads).
+   Do NOT change the default. Write 3-5 lines of options (e.g. a first-run GPU check that suggests Low) for the owner.
+
+TOOLING (reusable by the QA runner for every stage release; put new tools under tools/hd/)
+T1. Low-unchanged proof, `tools/hd/lowproof.mjs --base 0609b503 [--stages 1,2,3,4,5] --out <dir>`:
+    (a) asset ledger: for each stage on quality=low (capture=1, fixed seed), every request under /assets/ with the
+        sha256 of the bytes served; diff against the same ledger from the base build. Must be identical.
+    (b) static check: every file the base build's Low ledger lists is byte-identical in the working tree.
+    (c) Low captures: 1600x900, quality=low, 1P and 2P, two fixed moments per stage (screen 0 after the card clears,
+        one combat moment), base build vs working tree, pixel diff (tools/imgdiff.mjs or similar) with a strict
+        threshold you justify after measuring the base-vs-base noise floor first.
+    (d) Low perf: perfbench --quality low on every stage × phase, A/B vs the base build, all rows ≤ 12 ms ≈1650 Ti.
+    Build the base with a git worktree/archive of 0609b503 into public/_bench/hd-base-0609b503 (perfbench already
+    knows --baseline <git ref | dist dir>); delete public/_bench outputs when done (they bloat the dev server's memory).
+    Output: a JSON + a short markdown verdict (PASS/FAIL per check).
+T2. High gate, `tools/hd/highgate.mjs [--stages ..] --out <dir>` (or documented perfbench flags): quality=high,
+    detail=high, 2560x1440, ASSERT the actual drawing-buffer size, raw RTX 5070 GPU ms per stage × phase (≤ 12 ms),
+    plus per stage: HD download bytes vs Low, cold load time (stage request → __KCA.ready), VRAM estimate (texture +
+    geometry bytes you tally from the live scene; renderer.info counts), JS heap. Also a detail=low arm on High so a
+    stage team can see what its HD assets cost.
+
+THE STAGE 1 PROOF (exit check)
+- Make a real HD fixture for Stage 1, e.g. a copy of env_stage1_kit with a visible, harmless difference (a tint or a
+  2x texture re-encode, your choice), loaded through the real HD path. It must NOT change what players see: keep it
+  behind a URL switch (e.g. &hdfixture=1) or out of the live manifest, and say in the hand-off how to remove it.
+  Prove: (1) on High + fixture the HD file is fetched and drawn (capture shows the difference; __KCA.info().detail ===
+  'high'; progress events fire; the curtain waits), (2) on High with the HD file missing/corrupt → Low file + one
+  warning, 0 console errors, (3) on Low (with and without &detail=high) the ledger shows ZERO .hd fetches and T1 passes
+  in full, (4) the High gate T2 runs on Stage 1 at native 2560x1440 ≤ 12 ms, (5) a 5-stage High run (or a stage1 →
+  stage2 transition) shows the eviction working (HD memory does not accumulate).
+- Low A/B must pass on ALL FIVE stages, not just Stage 1 (your loader/config changes touch every stage).
+
+DOCS (the stage teams read these cold)
+- docs/notes/hd-r34/foundation.md: the contract as built (APIs with signatures, manifest format, file naming
+  `<id>.hd.glb`, sidecars, HD-only assets, the hd.render options, progress events), the decisions A-C with numbers,
+  the tool commands with an example output, the fixture switch, known limits.
+- docs/ART_PIPELINE.md: a short "High-detail tier" section (naming, texture sizes/format, export recipe, budgets).
+- .claude/skills/kca-model-builder/references/engine-checks.md: add the HD gate commands (additive).
+- docs/ARCHITECTURE.md §8: one paragraph on per-tier assets. docs/CHANGELOG_SHARED.md: note every shared-file edit.
+
+OWNERSHIP (edit ONLY these; everything else is read-only for you)
+src/core/config.js, src/core/Game.js (only if needed for game.detail), src/core/testhooks.js (info().detail, additive),
+src/game/Settings.js (the detail key only), src/game/StageRunner.js, src/game/Flow.js (only the prefetch call if
+needed), src/assets/** (loader, manifest, prewarm), src/levels/LevelDirector.js (ctx.detail, additive),
+src/render/** (additive, opt-in, old defaults unchanged), tools/hd/** (new), tools/perfbench*.mjs/.page.js (additive
+flags only), the docs listed above, docs/notes/hd-r34/foundation*.md, scratch under progress/tmp/hd-r34-foundation/,
+fixture files you create. NOT yours: src/ui/** (UX child), src/levels/stages/** (stage teams later; for the Stage 1
+proof, prefer a fixture that needs no stage edit; if Stage 1's kit.js must learn the tier-matched sidecar, make that
+ONE small additive edit and note it), heroes/enemies/bosses/mounts/weapons and their files.
+
+HOUSE RULES (mandatory)
+1. Dev server :5190 is the systemd user service `kca-dev-5190` and serves this working tree. Never kill it, never kill
+   vite/node by pattern (no pkill -f vite, killall node, fuser -k). If it is down: `systemctl --user restart
+   kca-dev-5190`. If you need a second server, use :5191 (`setsid nohup $N node_modules/.bin/vite --port 5191
+   --strictPort --host 127.0.0.1 > progress/tmp/hd-r34-foundation/vite5191.log 2>&1 &`), record its PID and stop it by
+   PID before you finish.
+2. Every save is live on :5190 (the owner may be playtesting): never leave the build broken; for shared files
+   (src/render/**, src/assets/AssetLoader.js, src/core/config.js) prepare the full new file, `node --check` it, then
+   write it in ONE write (a temp file + mv, or one Edit). Additive, opt-in, old defaults unchanged.
+3. Captures only via tools/capture.mjs; browsers only via tools/lib/browser.mjs launchBrowser() (shared Xvfb, real
+   GPU; a SwiftShader renderer is an error). At most 2 of your own captures at a time. Blender: you should not need it;
+   if you do, only via tools/blender-run.mjs with KCA_CYCLES_DEVICE=CPU, never directly.
+4. Perf: Low = every stage × phase ≤ 12 ms on the ≈1650 Ti estimate (8.6-9.7 ms today) and must not regress;
+   High = 2560x1440 native ≤ 12 ms raw RTX 5070. Always same-session A/B. Delete your public/_bench outputs at the end.
+5. Never brighten/saturate albedo; don't touch heroes, enemies, bosses, mounts, weapons, their clips or materials.
+6. Close every process you start (browsers, servers) by PID. Check `free -g` before heavy runs.
+7. Checkpoint notes: write docs/notes/hd-r34/foundation.md early and update it after each milestone, so a successor can
+   continue if your session is cut off.
+
+FINAL REPORT (end with ONE fenced json block)
+{"status":"done|partial|blocked","contract_changes":"none|<what>","files_changed":["..."],
+ "low_proof":{"ledger":"PASS|FAIL","static":"PASS|FAIL","captures":"PASS|FAIL (max diff …)","perf_low_max_ms":N,"report":"<path>"},
+ "high_gate":{"stage1_native_px":"WxH","gpu_ms_max":N,"hd_bytes":N,"load_ms":N,"vram_mb":N,"report":"<path>"},
+ "decisions":{"native_1440":"…","compression":"…","default_quality_options":"…"},
+ "fixture":"<how it is switched on / how to remove>","docs":["..."],"processes_left":"none","notes":"…"}

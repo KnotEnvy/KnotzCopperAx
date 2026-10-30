@@ -1,0 +1,73 @@
+KCA HIGH-DETAIL r34 — STEP 0: OPTIONS "STAGE DETAIL" + HD LOADING UX (Claude Sonnet 5.5, high)
+==============================================================================================
+
+The game (KnotzCopperAx, a Three.js belt-scroller, Golden Axe successor) is getting a HIGH-detail version of every
+stage, loaded only on the High graphics preset. HD stages are bigger downloads, so the player needs (1) a setting to
+opt out of HD stages while keeping High graphics, and (2) a clean loading-progress indicator while an HD stage loads.
+You are a child of the high-detail orchestrator (Claude Opus 5.5). Do the work yourself: do NOT start subagents.
+
+Repo: /home/knotz2/code/KnotzCopperAx, branch hd-stages-r34 (already checked out; never switch branches, never
+commit, never push). Node: N=/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (a harmless
+"fnm env" error may print).
+
+A PARALLEL ENGINE CHILD (Opus 5.5, brief docs/notes/c2-briefs/hd_r34_foundation_engine.txt — read its "TIER
+CONTRACT" section) builds the engine side at the same time. You build ONLY the UI, against this contract:
+- Settings (src/game/Settings.js, engine-owned): a new key `detail: 'high' | 'low'` (default 'high'). Read it with
+  Settings.get().detail and write it with Settings.set({ detail }, game). Until the engine child adds the default,
+  treat a missing value as 'high'.
+- Effective tier at runtime: `game.detail` ('high' | 'low'). It is 'high' only when quality is High AND
+  settings.detail !== 'low' (URL &detail= overrides). On Low graphics it is always 'low'.
+- Changing detail applies on reload, exactly like the Graphics row does today (options.js close(): it sets
+  ?quality= and location.replace). Use the same mechanism for &detail=, and not in capture mode.
+- Progress: game.bus event `assets:progress` with payload
+  `{ stage, tier: 'high', phase: 'start'|'progress'|'done'|'error', loaded, total, items: [{ id, loaded, total }] }`
+  (≤ 10/s), plus a pollable `game.assets.progress` = `{ active, stage, loaded, total, items }`. Bytes; total may be 0
+  when unknown. It is only ever emitted on detail 'high'. The stage-load black curtain is
+  `#kca-warm-curtain` (src/assets/prewarm.js warmCurtain, z-index 40, engine-owned): the HD wait happens behind it.
+
+WHAT TO BUILD
+1. Options row (src/ui/screens/options.js): a "Stage detail" row right under "Graphics", values High / Standard
+   (setting values 'high' / 'low'). When Graphics is Low the row shows "Standard" greyed (not changeable), because Low
+   never loads HD. Show " · on reload" when it differs from the start value, like the Graphics row. Keyboard and
+   gamepad navigation must keep working (▴▾ rows, ◂▸ change, HEAVY/START back). Keep the existing visual style
+   (forge lettering, panel, seg widgets); read src/ui/widgets.js and the existing CSS first.
+2. HD loading indicator: a new small module (e.g. src/ui/hdLoading.js) mounted by the UI service, listening to
+   `assets:progress`. Over the black curtain (z-index above 40), bottom-centre: a thin bronze progress bar with a
+   short label such as "Loading high-detail stage" and "42 / 118 MB" (or an indeterminate shimmer when total is 0).
+   Show it only if loading lasts > 400 ms (no flash on a warm cache); fade out on 'done'; on 'error' show nothing
+   alarming (the engine falls back to standard assets). It must never appear on detail 'low' and never during
+   gameplay (only while the curtain is up / during the map interlude if the engine prefetches there).
+3. A dev/test hook so you can verify without real HD assets (the engine child may not have finished): e.g.
+   `__KCA.debug.fakeHdProgress(ms)` or a URL switch &fakehd=1 that emits a synthetic progress sequence. Off by default,
+   no effect in normal play. Note it in your hand-off so QA can reuse it.
+4. Match the game's UI language (the title/options/select screens). Text must be legible at 1600x900 and 2560x1440.
+
+VERIFY
+- Captures only via tools/capture.mjs (shared Xvfb, real GPU), at most 2 at a time; read the printed pageErrors and
+  consoleErrors (must be 0). Options screen: /?mode=showcase&what=ui&id=options (check the URL pattern in
+  docs/ARCHITECTURE.md §5 and src/showcase/kinds/), on quality=high and quality=low. Loading bar: drive your fake
+  progress during a stage load (/?mode=stage&stage=1&p1=brann&quality=high) and grab frames while it shows.
+- LOW MUST NOT CHANGE: on quality=low nothing you add may render, mount visible DOM, or change timing. Check a
+  quality=low stage capture shows no new DOM element (document.querySelector of your element is null or display:none)
+  and 0 errors.
+- Panels for the orchestrator: options (High and Low), loading bar at ~30 % and ~90 % at 1600x900 and 2560x1440.
+  Save under progress/shots/hd-r34/ux/.
+
+OWNERSHIP: src/ui/** only (options.js, your new module, the UI service file that mounts it, CSS you need), plus your
+notes docs/notes/hd-r34/ux.md and scratch under progress/tmp/hd-r34-ux/. NOT yours: src/game/Settings.js,
+src/assets/**, src/core/**, src/render/**, src/levels/** (engine child or stage teams). If you need something from
+the engine side that the contract lacks, write it under "NEEDS FROM ENGINE" in docs/notes/hd-r34/ux.md and in your
+final JSON; do not edit their files.
+
+HOUSE RULES (mandatory)
+1. Dev server :5190 is the systemd user service `kca-dev-5190` and serves this working tree (the owner may be
+   playtesting). Never kill it, never kill vite/node by pattern. If it is down: `systemctl --user restart
+   kca-dev-5190`. Don't start other servers.
+2. Every save is live: never leave the build broken (node --check your files; one write per file change).
+3. Don't touch heroes, enemies, bosses, mounts, weapons, stage scene code, or anything outside your ownership.
+4. Close every browser/process you start, by PID.
+
+FINAL REPORT (end with ONE fenced json block)
+{"status":"done|partial|blocked","files_changed":["..."],"test_hook":"<how to fake progress>",
+ "low_check":"<evidence that Low shows/mounts nothing>","panels":["..."],"console_errors":0,
+ "needs_from_engine":"none|<what>","notes":"…"}
