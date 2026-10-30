@@ -1,0 +1,13 @@
+# Stage4 r33 Board1 — iteration r2
+
+Score of record **6.46 FAIL**. Four completed medium seats: Sonnet6.75, Opus6.00, Sol6.6667, Terra6.00. Per-axis medians are craft6, lighting7, readability7, juice6.25, fidelity7, innovation5.5. Mean of these medians is6.46 using board_median.mjs. PASS requires3/4; actual0. Raw votes unchanged.
+
+Luna completed neither the original lean task nor its one allowed lean retry. Blind-only original preserved in seat-luna/incomplete-blind-only.json, excluded from aggregation. Per r33 brief, Stage4 finalr3 uses the SAME four seats; no further Luna retry or Astra critic. Sonnet's first incomplete vote is archived, replaced only after completing missing Low/grayscale/motion/perf evidence. Its before-reveal blind notes record5.5 for ours; initial JSON rounded to6. The final seat retains the original notes and explicitly discloses the coverage completion. All six-axis means independently verified.
+
+Primary consensus4/4: walls read as smooth manufactured blocks/panels, with insufficient visible stone-scale relief, wear and directional weathering at1600x900. Mixed courses and cold-grey palette are credited. Fix priorities should target actual stone identity, irregular planes/arrises, visible recessed joints and coherent runoff/roughness, without albedo lifting or all-over grain.
+
+Secondary: floor specular/repeated slab grid competes with actors4/4; unchanged cobra coarse3/4; black box props2/4; gate/upper-architecture depth2/4. Some statements that plinths/portcullis do not exist overreach the images: those features exist in source and selected frames, but may be obscured/open or not read at game distance. Preserve raw votes and treat this as a visible-depth/read issue, not permission to rebuild gameplay gates. Do not blindly apply a numeric15% per-block brightness prescription; use restrained value/roughness/form variation under the no-albedo-brightening rule.
+
+Pack progress/qa/board-c2/stage4-env-r2/pack.json. Parent removed remaining blind combo counter, regenerated before any seats started, checked592sources0exactmatches and added10uncropped1600x900 representative frames. Key never read by parent/runner. Motion sampled, not certified continuous; flags retained. Low gate9.10msapprox1650Ti, Highnative1440p1.87msraw5070, reused valid release measurements. Brann-associated warnings not identified as environment-kit defects.
+
+Next: runner commit of item/notes/briefs, then ONE Fable5.1xhigh + Astraxhigh fix with disjoint ownership, single release owner and close-up rejection gate. No second fix after finalr3 regardless of score. Stage4 remains live at first-build commit5ad7f4f0 pending that fix.

@@ -1,0 +1,17 @@
+ROLE Luna6 medium, ONE permitted lean retry of Stage4 round2 Luna seat. No subagents. Work in /home/knotz2/code/KnotzCopperAx. Original task stopped after blind + overview, with no six-axis verdict. Its blind-only JSON is preserved under progress/qa/board-c2/stage4-env-r2/seat-luna/incomplete-blind-only.json. This retry is the same seat; preserve those original blind scores and acknowledge they were already revealed. Do not invent another blind trial or read other seats.
+
+Read docs/CRITIC_PROTOCOL.md and the Stage4 design specification. Then these exact paths, under /home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/stage4-env-r2/:
+1. seat-luna/incomplete-blind-only.json (own prior scores only).
+2. evidence/fullframes/s4-scr2-2P-brann-gorrim.png (full-size game view).
+3. images/material_crops_native-2x.jpg.
+4. images/varkhul_boss_1P-2P.jpg.
+At this point SAVE an evidence-based provisional six-axis vote with python3 tools/board/save_seat.py stage4-env-r2 luna (JSON stdin). Mark provisional:true, list remaining evidence. Do not stop at blind-only JSON again.
+5. images/lowgrey_compare.jpg.
+6. images/full_span_motion_sheets.jpg (motion judged from samples only).
+7. images/before_after_screen2.jpg and images/matched_baseline_frame0.jpg.
+8. probes/release_perf_reused.json; pack.json for clip flags and scope, and revisit images/screens_1P-2P.jpg as needed.
+Then UPDATE your saved vote to provisional:false, coverage_complete:true. Use full absolute paths; all files exist. No need to open dozens of extra sheets or videos. Do not skip required material/boss/Low/grayscale/motion review. Use tools to view the images, not filenames as evidence. Final evidence array includes only reviewed files. Preserve the original raw blind-only file.
+
+Required JSON: seat:luna,item:stage4-env,round:2,verdict:PASS|FAIL,scores:{craft,lighting_render,readability,juice_feel,fidelity_to_brief,innovation},avg (mean of six axes),blind_tiles (preserved),blind_result,largest_gap (one actionable visible issue),secondary_notes (max3),evidence,provisional:false,coverage_complete:true. PASS requires every axis≥8 and blind modern parity. No score is requested or suggested. Recompute mean and verify saved final JSON once. Return its path and concise result.
+
+Judge current shipped appearance and visible variation at1600x900, focal form close-up, material identity and fighter readability. No albedo-brightening reward, no inferred continuous motion. Low probe is reused approximate1650Ti, High native1440p raw5070; Low images are preset captures on5070. Ignore older seat swaps: five owner seats medium; never Astra critic. No implementation, git, source/assets/docs/progress-item edits, new servers, Blender or captures needed. Keep5190 systemd kca-dev-5190 up; never kill/pattern-kill. No other seat or board.json reads. If genuinely unable to complete, save partial with exact missing evidence; parent then uses four seats for both Stage4 boards. Do not ask for another retry.
