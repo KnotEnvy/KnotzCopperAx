@@ -29,11 +29,11 @@ Stage4 Terra COMPLETE:6.00FAIL; Stage2r10 Sonnet/Opus RUNNING, Sol/Terra QUEUED.
 ## Authoritative current summary (supersedes historical dispatch notes below)
 
 - Both scenes finished their one authorized fix and final four-seat board. Stage4 old5.83 → Board1 6.46 → FINAL6.25FAIL. Stage2 old6.08 → Board1 6.21 → FINAL6.42FAIL. Both0/4PASS. Sonnet/Opus/Sol/Terra medium; Luna exhausted initial+one retry per scene. No Astra critic and no secondfix.
-- Stage4 live fix e1b2dd3d, finalboard checkpointed4e344b. Stage2 live fix8e4620cb, finalboard checkpoint closingrunner pending. Branch environments-r33; allcommits throughrunners/exactOpustrailer. Never push/switch/main/master/publish.
+- Stage4 live fix e1b2dd3d, finalboard checkpointed4e344b. Stage2 live fix8e4620cb, finalboard checkpoint964d83507797551351f56dc2488cf240fca7503d (Opus5.5 trailer verified). Branch environments-r33; allcommits throughrunners/exactOpustrailer. Never push/switch/main/master/publish.
 - Bothfinalscenes immutableLow all20rowsPASS,max9.67ms approximate1650Ti,Stage2max8.62,20samples/row,zero newprograms. Buffer1536x864/1920x1080viewport. NativeHigh scopedStage4raw1.95ms,Stage2raw1.88ms at2560x1440. CPUspikesmax135.2ms remain; no continuousmotion/CPU-smoothness claim.
 - Live13Stage4+7Stage2hashes reverified aftercritics. Stage4 supplement271dbf6f…6694; Stage2 originalGLB unchanged, finalmaterialdea1b6b3…5186e on originalgeometry/worldSctortoise70b33274…e48ba8. Rejected Astrahood withheld; originalcollar unresolved. Smoothstone/glare/cobra and plainkeratin/weakcontact/village gaps remain.
 - All build/integration/runner/critic children COMPLETE. Cleanup audit found onlyparentactive,5190systemdactiveHTTP200,no5191–5193listeners,no capture/perf/Blenderjobs. Emptypublic/_bench removed. SharedXvfb/5190 retained.
-- FINAL.md and report.html prepared with scoretable/chart, matchedstart/finalpanels, commits/hashes/perf/open gaps. Closingrunner will make Stage2finalboard checkpoint, insertitsSHA inreport, then finalreport/STATEcommit and closurechecks. No ownerdecision pending. Aftercompletion parentverify/report; no more implementation.
+- FINAL.md and report.html prepared with scoretable/chart, matchedstart/finalpanels, commits/hashes/perf/open gaps. Closing runner completed: Stage2 finalboard checkpoint 964d83507797551351f56dc2488cf240fca7503d inserted into FINAL; final report/STATE commit and closure checks are recorded in the closure record below. No ownerdecision pending. No further implementation; the round is closed at 6.25 and 6.42 FAIL.
 
 Historical record follows; older RUNNING/queued notes are superseded by this summary and later task records.
 
@@ -256,3 +256,6 @@ Active children now THREE: Stage4 Opus, Stage2 Sonnet, Stage2 Opus. Stage2 Sol/T
 
 ## Both final boards complete / closing report
 2026-10-30: Stage2Sol6.6667FAIL verified, all4validvotes aggregate6.42FAIL via boardtool plus independentmedians. Item iter10/history and stage2-final-board.md updated. Stage4final6.25FAIL alreadycommitteded4e344b. No secondfix. Parent rechecked20liveSHA entries,combinedperfrawhash,5190activeHTTP200,noauxlisteners,no capture/perf/Blenderjobs,noactiver33children. Emptypublic/_bench removed. FINAL.md and report.html prepared; closingrunner will commitStage2finalboard then report/closure. Allimplementation/critique complete; onlyclosingrunner pending.
+
+## Closing record (final)
+2026-10-30: Both scenes complete; no further work in this round. Stage4 final 6.25 FAIL (commit ed4e344bb2b63d9b9592323aa118e5b11b1053a3). Stage2 final 6.42 FAIL (commit 964d83507797551351f56dc2488cf240fca7503d, exact Opus5.5 trailer). All checks: Stage4 release hashes and 13 live entries and Stage2 7 live entries match disk; no source drift since fix commits; final PNG panels and report.html exist; kca-dev-5190 active HTTP 200; no 5191–5193 listeners; no capture/perf/Blender processes; public/_bench absent; branch environments-r33. The closing runner is the last closing task; no other child is pending. Final report commit is recorded in the closure handoff at progress/tmp/env-r33-closure/HANDOFF.md.
