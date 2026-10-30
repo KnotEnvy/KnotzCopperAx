@@ -1,0 +1,13 @@
+# r33 scene candidate review
+
+Parent read both complete Opus handoffs and inspected the courtyard 2P comparison, final Stage2 screen0 co-op comparison, awning-hut crop and eight-frame rim strip. Both candidates remain scratch inputs; integration is separately assigned.
+
+Stage4: accept scene shading for combined evaluation with the structural supplement. Cold-grey wall grouping and localized torch warmth improve the orange baseline while lane and actors retain their response. Re-measure drip edges and rebalance shader weather against new baked basal vertex colour. No new sculpt; compare retained cobra appearance too. Validate visible albedo under the combined shader, not only vertex statistics. Full combined stage and perf gates remain.
+
+Stage2: village silhouette/support variation is useful, and removing the inherited duplicate rope draw is within owned scope. Retain the original shell/tortoise, excluding both rejected Sol pairs. Foam is NOT visually accepted as-is: the strip shows broad angular white streaks/sheets with flat interiors. Give integration one bounded adjustment in the existing water path for fragmented porous contact patches and restrained wakes; if still worse, retain donor water and dependent stage code. No further shell build before Board1. Report these exclusions plainly.
+
+Captain 1P late-window trajectory difference must be checked with default boss fading enabled. Scenery can affect existing camera-derived bounds; exact bot trajectories need not match if the difference is demonstrably benign. Require actual default-path combat/phase behavior, unchanged actor HP/FSM/collision contracts and bounded camera behavior. Shared boss code remains read-only. A local documented scenery fade opt-out may be appropriate only for rear-only meshes; never globally disable fading or alter bosses to force equality.
+
+Preview caveat: Opus warns about public/_bench fallback; both Sol handoffs already found it and verified their final byte-routed captures. Use verified final evidence, not rejected routing attempts. Combined integration must verify loaded build/asset identity per arm. Existing Opus perf helper routes baseline assets to both arms; change scratch routing for the Stage4 supplement. Final all-stage Low and both native-1440p High checks are still required.
+
+Single exclusive Opus integration task covers both scenes to avoid concurrent source promotion and competing benchmark runs. Separate per-scene release manifests/checkpoint path lists permit separate runner commits afterward. No further builder or fixer is active. Current next step is integrate, gate and promote only passing parts; board1 follows commits, then the sole Fable/Astra fix.

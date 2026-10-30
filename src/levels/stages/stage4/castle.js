@@ -3,7 +3,7 @@
 // statues and gargoyles. Returns handles for the set pieces (setpieces.js).
 import * as THREE from 'three';
 import { createFireKit } from '../../../render/fire.js';
-import { patchMaterial, kitMaterial } from './shading.js';
+import { patchMaterial, kitMaterial, setWeatherSources } from './shading.js';
 import { WATER_Y, WALL_Z, WIDE_X, FAR_WALL_Z, GATE_X, COURT_X, STAIRS, INNER_X } from './layout.js';
 
 const OZ = WALL_Z - 1.5;            // module origin z so facade fronts land on WALL_Z
@@ -173,6 +173,13 @@ export async function buildCastle(ctx, kit, { low = false } = {}) {
     fx.flame([x, y + 0.35, WALL_Z + 0.52], { height: 0.75, width: 0.42, intensity: 5, soot: false });
     torches.push({ x, y: y + 0.6, z: WALL_Z + 0.9, i: 2.4, seed: x * 1.3 });
   }
+  // env-r33 static kit weathering sources: soot plumes above every wall sconce and the four braziers standing by the
+  // back walls; wet stains below the gargoyle spouts (the living one included: its stain stays when it leaps away)
+  setWeatherSources({
+    soot: [...sconces.map(([x, y]) => ({ x, y: y + 0.62, z: WALL_Z + 0.52, k: 1 })),
+      ...[[45.5, -5.4], [58.5, -5.4], [INNER_X - 3.4, -5.6], [INNER_X + 3.4, -5.6]].map(([x, z]) => ({ x, y: 2.75, z, k: 0.8 }))],
+    drips: [...garg, { x: 56.5, y: 5.2, z: WALL_Z - 0.05 }].map((g) => ({ x: g.x, y: g.y + 0.15, z: g.z, k: 0.85 })),
+  });
   // windows glowing in the far keep (tiny warm glows) + far fires
   for (const [x, y, z, s] of [[-8, 14, FK - 21, 2.4], [-8, 20, FK - 21, 1.8], [-32, 11, FK - 27, 1.8], [18, 12, FK - 25, 1.8], [8, 4.5, FK + 1.4, 1.2], [-24, 4.5, FK + 1.2, 1.2], [-8, 1.5, FK + 1.6, 2.2]]) fx.glow([x, y, z], { size: s, color: '#ff9a40', intensity: 0.9, flicker: 0.3 });
   const fire = fx.build(); if (fire) group.add(fire);

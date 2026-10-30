@@ -1,0 +1,9 @@
+Improve Stage 4 masonry and rain-soaked stone lighting
+
+Add nine structural kit replacements with varied courses and recessed mortar,
+integrate cold-grey architecture lighting and static weathering, and preserve
+the original sculpture, actors and gameplay. Record r33 design and build reviews.
+
+Validated matched stage captures and all-stage Low/native High performance.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

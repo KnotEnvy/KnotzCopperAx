@@ -1,0 +1,303 @@
+{
+  "schema_version": 1,
+  "scene": "stage4-env",
+  "round": "r33",
+  "date": "2026-10-30",
+  "purpose": "Internal design reference targets only; never ship generated pixels.",
+  "approval": "Pending orchestrator review. This manifest does not approve building or promotion.",
+  "artist": "Sol 6.1 xhigh",
+  "generation_backend": "Built-in image_gen__imagegen; no explicit image-model override or CLI fallback.",
+  "rationale": "Cold grey mixed coursed ashlar with recessed mortar, quiet broad faces, causal damp/runoff and localized torch warmth; conditional cobra planes/jaw/coil refinement only after actual close-up gates.",
+  "source_evidence": [
+    {
+      "path": "progress/shots/stage4-env/env-r33-baseline/s4-scr2-2P-brann-gorrim/frame_0000.png",
+      "bytes": 1980672,
+      "sha256": "4caafc4bb8010378693e86e48ae7bb0394f427b7bbc7ef2b3afe336d1a67b726",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "path": "progress/shots/stage4-env/env-r33-baseline/s4-scr4-1P-brann-boss/frame_0000.png",
+      "bytes": 1930505,
+      "sha256": "a7c4b722eb6aca3c7d9e943ca2bf2f8dd88d11f5cdaf98b4f9b61d47227aa353",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "path": "progress/shots/stage4-env/env-r33-baseline/s4-scr0-1P-brann/frame_0000.png",
+      "bytes": 1734987,
+      "sha256": "259205d7db7fcac449475c2574a209d718c8dec308e46eb574356897bff03af4",
+      "width": 1600,
+      "height": 900
+    }
+  ],
+  "capture_details": {
+    "path": "progress/shots/stage4-env/env-r33-baseline/s4-scr2-2P-brann-gorrim/details.json",
+    "bytes": 6784,
+    "sha256": "2983a5f3cb025dc1af5c9e3b370e6322c52ad8e1a4784a9aa505e3ffc51fca91"
+  },
+  "frame_0000_sample": {
+    "f": 0,
+    "tick": 495,
+    "cam": {
+      "pos": [
+        47.665,
+        3.4,
+        13.975
+      ],
+      "quat": [
+        -0.06038,
+        0,
+        0,
+        0.99818
+      ],
+      "fov": 34,
+      "near": 0.1,
+      "far": 600,
+      "aspect": 1.7777777777777777
+    },
+    "heroes": [
+      {
+        "id": "brann",
+        "pos": [
+          43.062,
+          0,
+          -1.369
+        ],
+        "hp": 48,
+        "alive": true
+      },
+      {
+        "id": "gorrim",
+        "pos": [
+          46.859,
+          0,
+          0.688
+        ],
+        "hp": 48,
+        "alive": true
+      }
+    ]
+  },
+  "generations": [
+    {
+      "id": "game-camera-target-v1",
+      "tool": "image_gen__imagegen",
+      "mode": "built_in",
+      "transparent_background": false,
+      "prompt": {
+        "path": "docs/refs/c2/envs/stage4-env/r33/prompts/game-camera-target-v1.txt",
+        "bytes": 3320,
+        "sha256": "282ce8b1e6fbb486c68850234d7a25fd2b2bb065b6890a695d786e24ff08b99f"
+      },
+      "input_images": [
+        {
+          "role": "edit_target",
+          "path": "progress/shots/stage4-env/env-r33-baseline/s4-scr2-2P-brann-gorrim/frame_0000.png",
+          "bytes": 1980672,
+          "sha256": "4caafc4bb8010378693e86e48ae7bb0394f427b7bbc7ef2b3afe336d1a67b726",
+          "width": 1600,
+          "height": 900
+        }
+      ],
+      "original_generated_path": "/home/knotz2/.codex/generated_images/01a18ce0-493d-75b0-aeec-6551e76fa4d0/exec-234a419e-4c24-4667-9755-a21f5b34a1e4.png",
+      "output": {
+        "path": "docs/refs/c2/envs/stage4-env/r33/game-camera-target-v1.png",
+        "bytes": 2977322,
+        "sha256": "2c8f99161e593cdfd2357c2ab2e615f146f2ca6f4ed397354af786bef9f5cbdd",
+        "width": 1672,
+        "height": 941
+      },
+      "selection": "superseded",
+      "selection_reason": "Cold-grey direction useful; face grain and course regularity remain."
+    },
+    {
+      "id": "material-focal-sheet-v1",
+      "tool": "image_gen__imagegen",
+      "mode": "built_in",
+      "transparent_background": false,
+      "prompt": {
+        "path": "docs/refs/c2/envs/stage4-env/r33/prompts/material-focal-sheet-v1.txt",
+        "bytes": 3245,
+        "sha256": "3f375b089632e2365364ff8d26bb8e77f1a82a25a632f76969f16716340ca3bc"
+      },
+      "input_images": [
+        {
+          "role": "context_reference",
+          "path": "progress/shots/stage4-env/env-r33-baseline/s4-scr2-2P-brann-gorrim/frame_0000.png",
+          "bytes": 1980672,
+          "sha256": "4caafc4bb8010378693e86e48ae7bb0394f427b7bbc7ef2b3afe336d1a67b726",
+          "width": 1600,
+          "height": 900
+        },
+        {
+          "role": "focal_form_reference",
+          "path": "progress/shots/stage4-env/env-r33-baseline/s4-scr4-1P-brann-boss/frame_0000.png",
+          "bytes": 1930505,
+          "sha256": "a7c4b722eb6aca3c7d9e943ca2bf2f8dd88d11f5cdaf98b4f9b61d47227aa353",
+          "width": 1600,
+          "height": 900
+        }
+      ],
+      "original_generated_path": "/home/knotz2/.codex/generated_images/01a18ce0-493d-75b0-aeec-6551e76fa4d0/exec-b44004ab-a4f3-46dd-bdbb-807bdb1539ad.png",
+      "output": {
+        "path": "docs/refs/c2/envs/stage4-env/r33/material-focal-sheet-v1.png",
+        "bytes": 2493332,
+        "sha256": "234751c21c375bcbb0fb51818710932a7888498f7be3c6db98dbc1e0aecd6457",
+        "width": 1672,
+        "height": 941
+      },
+      "selection": "rejected",
+      "selection_reason": "Repeated rounded cobra neck/back pads recreate zipper read."
+    },
+    {
+      "id": "game-camera-target-v2",
+      "tool": "image_gen__imagegen",
+      "mode": "built_in",
+      "transparent_background": false,
+      "prompt": {
+        "path": "docs/refs/c2/envs/stage4-env/r33/prompts/game-camera-target-v2.txt",
+        "bytes": 1573,
+        "sha256": "b664a10fbc9272865153bee13f973c074792b63f791d358f90dedc32fc685f8c"
+      },
+      "input_images": [
+        {
+          "role": "edit_target",
+          "path": "docs/refs/c2/envs/stage4-env/r33/game-camera-target-v1.png",
+          "bytes": 2977322,
+          "sha256": "2c8f99161e593cdfd2357c2ab2e615f146f2ca6f4ed397354af786bef9f5cbdd",
+          "width": 1672,
+          "height": 941
+        }
+      ],
+      "original_generated_path": "/home/knotz2/.codex/generated_images/01a18ce0-493d-75b0-aeec-6551e76fa4d0/exec-857e0e7d-04f7-4560-b185-5da5d63cd0c3.png",
+      "output": {
+        "path": "docs/refs/c2/envs/stage4-env/r33/game-camera-target-v2.png",
+        "bytes": 2791443,
+        "sha256": "57ad475e45def9395acda674653c3170d0ec5cd2751900d74abb01ccfe79e6a0",
+        "width": 1672,
+        "height": 941
+      },
+      "selection": "rejected",
+      "selection_reason": "Curly/squiggly face and floor noise became worse."
+    },
+    {
+      "id": "material-focal-sheet-v2",
+      "tool": "image_gen__imagegen",
+      "mode": "built_in",
+      "transparent_background": false,
+      "prompt": {
+        "path": "docs/refs/c2/envs/stage4-env/r33/prompts/material-focal-sheet-v2.txt",
+        "bytes": 1834,
+        "sha256": "ee6135776a8a5643d653f2dff6a3f91eaa48b8d46ab417ef6640f9caef4de90a"
+      },
+      "input_images": [
+        {
+          "role": "edit_target",
+          "path": "docs/refs/c2/envs/stage4-env/r33/material-focal-sheet-v1.png",
+          "bytes": 2493332,
+          "sha256": "234751c21c375bcbb0fb51818710932a7888498f7be3c6db98dbc1e0aecd6457",
+          "width": 1672,
+          "height": 941
+        }
+      ],
+      "original_generated_path": "/home/knotz2/.codex/generated_images/01a18ce0-493d-75b0-aeec-6551e76fa4d0/exec-69c57975-15f3-4efe-af41-91054c058d7a.png",
+      "output": {
+        "path": "docs/refs/c2/envs/stage4-env/r33/material-focal-sheet-v2.png",
+        "bytes": 2365381,
+        "sha256": "797f0c08a3ea20193a1453136896d095164ba02d0df9563aec3cc81d3ea3f579",
+        "width": 1672,
+        "height": 941
+      },
+      "selection": "preferred",
+      "selection_reason": "Broad hood rims, jaw planes and sparse back plates replace rounded zipper pads; carving remains a conditional direction."
+    },
+    {
+      "id": "game-camera-target-v3",
+      "tool": "image_gen__imagegen",
+      "mode": "built_in",
+      "transparent_background": false,
+      "prompt": {
+        "path": "docs/refs/c2/envs/stage4-env/r33/prompts/game-camera-target-v3.txt",
+        "bytes": 1542,
+        "sha256": "ba09241b9393e6974e6974f65afa772386f2a255d60fde836c095943462ff6f5"
+      },
+      "input_images": [
+        {
+          "role": "edit_target",
+          "path": "progress/shots/stage4-env/env-r33-baseline/s4-scr2-2P-brann-gorrim/frame_0000.png",
+          "bytes": 1980672,
+          "sha256": "4caafc4bb8010378693e86e48ae7bb0394f427b7bbc7ef2b3afe336d1a67b726",
+          "width": 1600,
+          "height": 900
+        },
+        {
+          "role": "material_reference_only",
+          "path": "docs/refs/c2/envs/stage4-env/r33/material-focal-sheet-v2.png",
+          "bytes": 2365381,
+          "sha256": "797f0c08a3ea20193a1453136896d095164ba02d0df9563aec3cc81d3ea3f579",
+          "width": 1672,
+          "height": 941
+        }
+      ],
+      "original_generated_path": "/home/knotz2/.codex/generated_images/01a18ce0-493d-75b0-aeec-6551e76fa4d0/exec-254b45c2-fae4-4a8b-897e-49cd2deeeade.png",
+      "output": {
+        "path": "docs/refs/c2/envs/stage4-env/r33/game-camera-target-v3.png",
+        "bytes": 2586431,
+        "sha256": "9015ded4848fc1cbd2c6edf476798ce824dced3a42b703399500ff788e23ddaa",
+        "width": 1672,
+        "height": 941
+      },
+      "selection": "preferred",
+      "selection_reason": "Quiet broader faces and more varied bond; original composition and actors remain authoritative."
+    }
+  ],
+  "preferred_deliverables": [
+    {
+      "output": {
+        "path": "docs/refs/c2/envs/stage4-env/r33/game-camera-target-1600x900.png",
+        "bytes": 2346114,
+        "sha256": "ee2be222110dbdf7a9b2b46f43225748151476e986c905afbfcdc6f16c90acc6",
+        "width": 1600,
+        "height": 900
+      },
+      "selected_generation": "game-camera-target-v3.png",
+      "preparation": "FFmpeg scale=1600:900:flags=lanczos, one frame, no crop or creative retouching"
+    },
+    {
+      "output": {
+        "path": "docs/refs/c2/envs/stage4-env/r33/material-focal-sheet-1600x900.png",
+        "bytes": 2206016,
+        "sha256": "0e5db1653e55d06f278646845f593e3e60d0748c80e9ae85e9a6afe2cf774b05",
+        "width": 1600,
+        "height": 900
+      },
+      "selected_generation": "material-focal-sheet-v2.png",
+      "preparation": "FFmpeg scale=1600:900:flags=lanczos, one frame, no crop or creative retouching"
+    }
+  ],
+  "limitations": [
+    "Generated paintovers have small registration/HUD/actor/prop repaint differences. Original captures and entity/camera data are placement/anatomy authority.",
+    "No generated pixels are production textures. No new head or combat asset is authorized.",
+    "Close sheet grain/faceting is an upper limit; use camera target for practical frequency.",
+    "Runtime quality, geometry QA, all-screen actor read and performance remain later builder gates."
+  ],
+  "handoff": "docs/notes/env-r33/reference-handoff.md",
+  "additional_evidence": [
+    {
+      "path": "docs/refs/c2/envs/stage4-env/r33/evidence/baseline-cobra-native-crop.png",
+      "bytes": 142026,
+      "sha256": "0350e47a908fd09b37e9d8dd3e63e70917066fff4c220096113fc1145bb04947",
+      "width": 230,
+      "height": 435,
+      "source": "progress/shots/stage4-env/env-r33-baseline/s4-scr4-1P-brann-boss/frame_0000.png",
+      "crop_xywh": [
+        960,
+        112,
+        230,
+        435
+      ],
+      "resampled": false
+    }
+  ]
+}

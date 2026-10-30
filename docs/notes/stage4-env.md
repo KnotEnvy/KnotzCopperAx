@@ -44,3 +44,21 @@ public/assets/models/env_stage4_*.glb, public/assets/textures/env_stage4_*.
   towers); upper stair gate out of frame so boulders appear from the frame top (fine, but a telegraph marker would
   help); moon-key specular still bright on wet flagstones in places; gargoyle SDF reads a bit like a lump at distance;
   boss 'iron_chancellor_varkhul' does not exist yet (bossHook on screen 4, env.sp.openInner()).
+
+## env-r33 first-build release (2026-10-30, integration Opus 5.5) — promoted
+- Masonry: `public/assets/models/env_stage4_r33_structure.glb` (08fe6cb2…, Sol 6.1) overlays the nine structural modules
+  (wall, wall_door, tower, tower_spire, gatehouse + `_lo`) on the unchanged donor kit (d00e4884…) in `stage4/kit.js`
+  (parallel load, all-or-nothing name/mask check, only replaced runtime clones disposed). Mixed 0.60/1.08/1.80 m coursed
+  ashlar, recessed mortar, tight arrises; 110 450 tris vs 121 153. Builder: `blender/build_env_stage4_r33_structure.py` +
+  `blender/env_stage4_r33/` (README = reproduction; donor builder untouched).
+- Shading (`stage4/shading.js`, `castle.js`): cold grey stone, tight amber torch pools, cold sky fill, static causal
+  weathering (damp courses, runoff under re-measured drip edges + gargoyle spouts, soot over fixtures, grimy ledges);
+  integration added matte up-facing architecture stone (killed a dashed white course-top glint from the moon/rim lights) and
+  a darken-only stone-group mineral variation. Floor, lane, statues, props, lights, grade, actors unchanged.
+- Numbers: walls 32–44 luma r/b 2.2–2.9 (terracotta) → 51–58 luma r/b ≈1.0–1.3; lane identical. 12/12 matched windows
+  identical to baseline (every sample + end), 0 errors; draws equal, −47…−94 k tris. Low ≈1650 Ti max 9.10 ms (base 8.62),
+  all-stage max 9.19; native 2560×1440 High max 1.87 ms raw (base 1.77).
+- Evidence: `progress/shots/stage4-env/env-r33-build-release/INDEX.md` (start|final panels colour+gray, native crops,
+  lightning). Release record: `progress/tmp/env-r33-first-integration/Stage4-release.md`.
+- Known gaps for board r2: smooth stone faces up close (no fine relief), donor cobra (zipper coil, ellipsoid hood),
+  stepped tower/wall junction at the courtyard entrance, Brann GLTF accessor warnings.

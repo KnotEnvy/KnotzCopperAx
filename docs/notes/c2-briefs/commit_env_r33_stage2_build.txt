@@ -1,0 +1,9 @@
+Add varied lashed village structures and contact foam to Stage 2
+
+Vary hut silhouettes and supported dressing, remove duplicate rope draws,
+and add fragmented foam at the scalloped rim. Retain the original shell and
+neck after rejecting the first-build replacements at the close-up gate.
+
+Validated matched Captains windows and all-stage Low/native High performance.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
