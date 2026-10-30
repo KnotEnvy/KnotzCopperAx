@@ -1,0 +1,5 @@
+Replace Stage 2 bullseyes with edge-grown keratin bands
+
+Ship the material fix on the original hood and collar geometry. Retain the shared world-space shell field and withhold the proposed geometry after its close-up visual gate failed. Record scoped runtime, capture and performance evidence; final combined-scenes Low closure and r10 remain separate.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
