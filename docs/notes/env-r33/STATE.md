@@ -38,7 +38,7 @@ Both completions wake orchestrator; end turn without polling.
 | Scene | Old | Board 1 | Final | Release |
 |---|---:|---|---|---|
 | stage4-env | 5.83 | 6.46 FAIL r2, four seats | pending r3, same four seats | promoted, committed 5ad7f4f0 |
-| stage2-env | 6.08 | pack in progress r9 | pending r10 | promoted, committed 240ac1e6 |
+| stage2-env | 6.08 | 6.21 FAIL r9, four seats | pending r10, same four seats | promoted, committed 240ac1e6 |
 First checkpoint 31c2725d9e301e536f66dc2c1560d2bec1b97575 includes r33 orchestrator brief, task docs, baseline report and state. No promoted SHAs yet. No owner decision pending. Start asset hashes: Stage4 d00e4884f20282fe182fc311f9802ad96b7994972f67621d3c3044950a1e3eb6; Stage2 5e73059ac65895f296b84799585f71918b07a408f7b9bc3d1143d8b89b3512cd. Snapshot/build progress/tmp/env-r33-baseline (live sources unchanged). Initial HEAD b3d34c84d638681e84ef34782ad7052d476b04ef.
 
 ## Next
@@ -108,3 +108,41 @@ Stage2 shell bullseyes and neck-side patch are primarily procedural: shell.js ow
 Stage4 r2 COMPLETE6.46FAIL via board_median, medians6/7/7/6.25/7/5.5,0PASS of4 (required3). EligibleSonnet6.75,Opus6.0,Sol6.6667,Terra6.0. Luna firstlean+oneleanretry incomplete: excluded, SAME FOUR seats for finalr3, no moreLuna/Astra substitution. Partial saved under seat-luna/incomplete-blind-only.json. All4valid JSONs validated; progress/items/stage4-env.json updated with r2history, docs/notes/env-r33/stage4-board1.md records consensus and factual caveats. Primary4/4 smooth synthetic masonry; secondary floor glare4/4, cobra3/4, blackprops2/4. OneFable/Astra fix remains after checkpoint.
 Stage4 Sol task00bd84ed-5e80-4f70-a945-a3f762539ce1 COMPLETE; Terra7dc91c4b-0762-4243-b97f-adfde7f96ddd COMPLETE; Luna retry9a8d2d4a-5977-4596-8d0d-40b81bcd2aed COMPLETE INCOMPLETE. Full task/link records appended below. No Stage4critic remains active.
 Now launch Stage4 board checkpoint committer plus Stage2r9 Sonnet andOpus medium (3slots). Pending Stage2 Luna initial, Sol, Terra. Stage2 retains its own permitted Luna attempt+one retry; Stage4 exception does not automatically apply. On completed committer, verify exact trailer then plan/dispatch Stage4fix within available slots. No fix has started.
+
+## Latest task records
+- Stage2 r9 sol medium COMPLETED valid FAIL6.4167. TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3Aa494d800-e5f1-4346-8826-18a0a33dee5b
+  Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3Aa494d800-e5f1-4346-8826-18a0a33dee5b>
+- Stage2 r9 terra medium COMPLETED valid FAIL6.17. TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A9741fedc-b862-4501-8e16-fd3672169232
+  Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A9741fedc-b862-4501-8e16-fd3672169232>
+- Stage2 r9 luna medium COMPLETED INVALID no vote. TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A457b8b4a-0424-4315-839f-331093a2649d
+  Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A457b8b4a-0424-4315-839f-331093a2649d>
+
+- r33_s4_r2_sol: COMPLETED valid
+  TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A00bd84ed-5e80-4f70-a945-a3f762539ce1
+  Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A00bd84ed-5e80-4f70-a945-a3f762539ce1>
+
+- r33_s4_r2_terra: COMPLETED valid
+  TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A7dc91c4b-0762-4243-b97f-adfde7f96ddd
+  Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A7dc91c4b-0762-4243-b97f-adfde7f96ddd>
+
+- r33_s4_r2_luna_retry: COMPLETED incomplete; retry exhausted
+  TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A9a8d2d4a-5977-4596-8d0d-40b81bcd2aed
+  Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A9a8d2d4a-5977-4596-8d0d-40b81bcd2aed>
+
+- r33_s4_board_commit: COMPLETED verified f0ed0938
+  TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A7c6b1dc6-cafe-48e1-9720-da6d7f66c3e9
+  Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A7c6b1dc6-cafe-48e1-9720-da6d7f66c3e9>
+
+- r33_s2_sonnet: COMPLETED valid FAIL6.5
+  TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A4d7ff6fb-fa55-4d4e-96c9-3d5ed50eb9c9
+  Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A4d7ff6fb-fa55-4d4e-96c9-3d5ed50eb9c9>
+
+- r33_s2_opus: COMPLETED valid FAIL6.0
+  TaskId: node:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A28f08299-38f4-4baf-93e9-b28ccb43d957
+  Link: <t3-thread://v2/dd9d199e-852d-44e3-a2d3-62d31f3a5af2/thread:delegated-task:command%3Amcp%3Ae4396503-8ba9-45eb-960b-e17e575c6954%3Adelegate-task%3A28f08299-38f4-4baf-93e9-b28ccb43d957>
+
+Stage4 board checkpoint f0ed09383c46e9056a2e06d23e43f636f5895a90 independently verified exact Opus trailer; parent task-record append occurred after commit and remains unstaged, to include nextcheckpoint (no amend needed). Stage4 ready for oneFable/Astra fix. Stage2 Sonnet6.5/Opus6.0 complete, allmainimages plus fullframes/Lowgrey/motion/perf covered and means verified. Both primarygap retained bullseyes. Remaining Stage2 Sol/Terra/Luna now launching together, medium; no other activechildren. No Stage2 board score yet.
+
+## Current status — both first boards complete, Stage4 fix running
+Stage4 firstboard6.46FAIL checkpointf0ed0938 verified. Approved fix blueprint docs/notes/blueprints/stage4-env_r33_fix.md. The SINGLE fix has STARTED: Fable5.1xhigh primary wallstone, scratch env-r33-stage4-fable-fix (shading.js/kit.js and optional structuralbuilder/GLB); Astraxhigh floor/props/optional isolatedcobra, scratch env-r33-stage4-astra-fix (stage4.js/ground.js/castle.js). Disjoint ownership, no live writes; later exclusiveAstra integration. Close-up improvement required, no secondfix afterfinalr3. Originalcritic evidence and firstbuild backups preserved.
+Stage2r9 COMPLETE6.21FAIL, peraxismedians5.25/6.25/7/6/6.75/6,0PASS/4 (required3). ValidSonnet6.5,Opus6.0,Sol6.4167,Terra6.17. Luna initial andONEfreshretry both violated blind-first sequence/nofinalvote; retry claimed missingseatfolder then revealedkey, no furtherattempt. SAME FOUR seats for finalr10, noAstra critic. Parent read completion threads, validated fourfiles/means and updated progressitem/history. Consensus4/4 retained bullseyes; material+neck/collar is primary fix target. Stage2 fix notstarted; boardcheckpoint runner next, then twofixers when slotsallow. No ownerdecision needed.
