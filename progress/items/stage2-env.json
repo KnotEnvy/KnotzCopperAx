@@ -3,12 +3,13 @@
   "title": "Stage 2: Shellback Crossing",
   "wave": "B",
   "status": "critic",
-  "iter": 9,
-  "score": 6.21,
+  "iter": 10,
+  "score": 6.42,
   "verdict": "FAIL",
-  "gap": "r33 Board r9 four completed medium seats (Sonnet6.5, Opus6.0, Sol6.4167, Terra6.17), median6.21 FAIL: unanimous retained shell bullseyes/tree-ring bands rather than keratin scutes; requires polygon-following broken edge growth, quieter darker centres, fine horn striation and controlled sheen. Secondary neck/collar panel and lumpy close form, weak visible rim contact and repeated village surfaces. First-build shell replacements were withheld; village/foam shipped. Luna failed initial+one retry; same four seats for final r10.",
-  "note": "r33 first release240ac1e6: varied lashed village and corrected foam, donor shell retained. Low8.62ms/nativeHigh1.88ms. One authorized Fable/Astra fix remains.",
+  "gap": "Final r10 four-seat board6.42FAIL (0/4PASS): all four see smooth/plain manufactured shell panels despite removal of bullseyes. Keratin identity, original collar, head/neck finish, weak water contact and village repetition remain. Astra hood geometry was withheld after close-up rejection; no secondfix.",
+  "note": "r33 complete: old6.08 -> Board1 6.21 -> final6.42. Single material fix committed8e4620cb on originalgeometry; no secondfix. CombinedallstageLow9.67ms max,Stage2Low8.62/nativeHigh1.88ms; CPUspikes disclosed.",
   "shots": [
+    "progress/qa/board-c2/stage2-env-r10/evidence/fullframes/ff-1P-scr2-seraphine.png",
     "progress/qa/board-c2/stage2-env-r9/evidence/fullframes/s2-scr0-2P-brann-seraphine.png",
     "progress/qa/board-c1/stage2-env-r8/fight/fight-still.png",
     "progress/shots/stage2-env/r8/final/fight/fight-still.png",
@@ -116,8 +117,16 @@
       "verdict": "FAIL",
       "gap": "r33 Board r9 four completed medium seats (Sonnet6.5, Opus6.0, Sol6.4167, Terra6.17), median6.21 FAIL: unanimous retained shell bullseyes/tree-ring bands rather than keratin scutes; requires polygon-following broken edge growth, quieter darker centres, fine horn striation and controlled sheen. Secondary neck/collar panel and lumpy close form, weak visible rim contact and repeated village surfaces. First-build shell replacements were withheld; village/foam shipped. Luna failed initial+one retry; same four seats for final r10.",
       "shot": "progress/qa/board-c2/stage2-env-r9/evidence/fullframes/s2-scr0-2P-brann-seraphine.png"
+    },
+    {
+      "t": "2026-10-30T20:49:27.621760Z",
+      "iter": 10,
+      "score": 6.42,
+      "verdict": "FAIL",
+      "gap": "Final r10 four-seat board6.42FAIL (0/4PASS): all four see smooth/plain manufactured shell panels despite removal of bullseyes. Keratin identity, original collar, head/neck finish, weak water contact and village repetition remain. Astra hood geometry was withheld after close-up rejection; no secondfix.",
+      "shot": "progress/qa/board-c2/stage2-env-r10/evidence/fullframes/ff-1P-scr2-seraphine.png"
     }
   ],
   "created": "2026-09-25T07:47:54.055Z",
-  "updated": "2026-10-30T18:17:17.143065Z"
+  "updated": "2026-10-30T20:49:27.621760Z"
 }
