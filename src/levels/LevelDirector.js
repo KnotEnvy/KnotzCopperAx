@@ -5,7 +5,8 @@
 // Stage module (src/levels/stages/<id>.js, default export):
 //   { id, name, subtitle, number, zBand: [zMin, zMax], extents: [xMin, xMax], lighting: {...Lighting preset},
 //     playerStart: { x, z }, music?: 'cue', ambience?: {...},
-//     build(ctx) → Promise<{ update?(dt, t), dispose?(), groundAt?(x,z) }>   ctx: { game, THREE, group, kit, rng, quality, stage, params }
+//     build(ctx) → Promise<{ update?(dt, t), dispose?(), groundAt?(x,z) }>   ctx: { game, THREE, group, kit, rng, quality, stage, params, detail }
+//     hd?: { render: {...} }   HD r34: High-detail-only render options (render/hdRender.js), applied only when ctx.detail === 'high'
 //     screens: [ { x: [x0, x1], lock: true, trigger?: m, waves: [ { spawns: [SpawnDef], delay?: ticks } ], onEnter?(ctx), onClear?(ctx) } ],
 //     autoClear?: seconds (stages without screens, e.g. the bonus camp, clear after this long), next?: 'bonus' }
 //   SpawnDef: { type: 'marauder', side: 'right'|'left', x?: absolute, z: 0, delay: ticks, tier?, enter: true, hp?, opts? }
@@ -63,7 +64,7 @@ export class LevelDirector {
     g.world.groundAt = () => 0;
     if (g.cameraRig) { g.cameraRig.zMid = (zMin + zMax) / 2; g.cameraRig.setLimits(g.world.extents.xMin, g.world.extents.xMax); g.cameraRig.clearLock(); }
     g.renderer.lighting.apply(mod.lighting || {});
-    const ctx = { game: g, THREE, group: g.renderer.envGroup, kit, rng: g.rng.fork(), quality: g.quality, stage: mod, params: g.params };
+    const ctx = { game: g, THREE, group: g.renderer.envGroup, kit, rng: g.rng.fork(), quality: g.quality, stage: mod, params: g.params, detail: g.detail || 'low' };
     try { this.env = (await mod.build(ctx)) || {}; } catch (e) { reportError(`stage:${id}.build`, e); this.env = {}; }
     if (this.env.groundAt) g.world.groundAt = this.env.groundAt;
     // Preload every enemy type the script references so spawns are synchronous-ish and deterministic.

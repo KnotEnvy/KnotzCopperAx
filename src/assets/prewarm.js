@@ -14,6 +14,9 @@
 //                                  are never disposed, so the linked programs stay cached for the real spawns), and
 //                                  the curtain fades out. Also waits (capped) for the audio pre-render to finish.
 //   warmCurtain(game, on)          the fade-from-black curtain (also usable by other transitions).
+//   keepCurtain(game)              push the curtain's 60 s failsafe back while a load is still progressing (HD r34).
+// HD r34: prefetchStage also starts the stage's HIGH-DETAIL files (assets.loadStageHd; detail 'high' only, a no-op on Low)
+// so their download hides behind the map interlude; startStage waits for them behind the curtain (game/StageRunner.js).
 // URL &prewarm=0 disables it (A/B perf probes). Every step is capped and error-tolerant: a failed warm never blocks
 // a stage.
 import * as THREE from 'three';
@@ -158,6 +161,9 @@ export function prebakeClips(game, actors, { idle = false, sliceMs = 8 } = {}) {
 
 /** Kick off loading + warm-actor building for a stage (idempotent). */
 export function prefetchStage(game, stage) {
+  // HD r34: High-detail files first (before mod.prefetch, which may ask for the stage's GLBs). Evict the previous stage's
+  // HD files only once its env is gone (map interlude: yes; the tally over a cleared stage still draws it: no).
+  if (game.detail === 'high' && game.assets && game.assets.loadStageHd) { try { game.assets.loadStageHd(stageId(stage), { evict: !(game.levels && game.levels.stage) }); } catch (e) { reportError('prewarm.hd', e); } }
   if (game.params && game.params.get && game.params.get('prewarm') === '0') return Promise.resolve(null);
   const id = stageId(stage);
   if (!cache.has(id)) cache.set(id, build(game, id).catch((e) => { reportError('prewarm.build', e); return { id, actors: [], ms: 0 }; }));
@@ -187,8 +193,9 @@ export function warmCurtain(game, on, fadeMs = 380) {
   }
 }
 
-/** perf C1: the prewarm is still making progress — push the curtain's 60 s failsafe back (it must only fire on a stuck load). */
-function keepCurtain(game) {
+/** perf C1: the prewarm is still making progress — push the curtain's 60 s failsafe back (it must only fire on a stuck load).
+ *  HD r34: exported — StageRunner calls it on every 'assets:progress' while the stage's HD files arrive. */
+export function keepCurtain(game) {
   if (!curtainEl || curtainEl.style.opacity === '0') return;
   clearTimeout(curtainFailsafe);
   curtainFailsafe = setTimeout(() => warmCurtain(game, false), 60000);

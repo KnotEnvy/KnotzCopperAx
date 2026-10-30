@@ -40,6 +40,22 @@ Node: `/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/nod
   appears; the stage-1 2P boss (2 heroes + 2 Brutes) is the heaviest character scene. Delete your public/_bench outputs
   afterwards (they bloat every dev server's memory).
 
+## 4.1 High-detail tier gates (HD r34; docs/notes/hd-r34/foundation.md)
+HD files load only on `quality=high` with detail 'high' (captures default to it; `&detail=low` = the Low assets on
+High), only for the stage being played. Name every HD file `<assetId>.hd.glb` (+ `.hd.json` sidecars) and register it
+in your stage's block of `src/assets/manifestHd.js`.
+- Look: `/?mode=stage&stage=N&p1=brann&p2=seraphine&bot=1&quality=high` (HD) vs `…&detail=low` (Low assets on High) vs
+  `…&quality=low`, at 1600x900 AND `--size 2560x1440`. `__KCA.info().hd.current.items[*].status` must read `hd` (a silent
+  fallback reads `low` and prints ONE "high-detail … unavailable" console warning).
+  `tools/hd/scenarios/hd_probe.mjs` (`HDP_SHOTS=4500,9000`) writes shots + a hd_probe.json of the tier state.
+- **Low-unchanged proof (every release):** `node tools/hd/lowproof.mjs --base <last released sha> --out <dir>` → asset
+  ledger (same Low files + bytes, zero `.hd.` fetches on Low), static bytes, Low captures vs base, Low perfbench A/B.
+  All four must PASS.
+- **High gate:** `node tools/hd/highgate.mjs --stages N --checks load,perf --out <dir>` → drawing buffer asserted at
+  2560x1440, HD stage × phase ≤ 12 ms on the RAW RTX 5070 column, HD MB vs Low, cold load, VRAM estimate, JS heap.
+  `--checks fallback,evict` (Stage 1 fixture) re-proves the fallback and eviction paths after loader changes.
+- Texture/geometry format for HD files: see docs/ART_PIPELINE.md "High-detail tier".
+
 ## 5. Evidence panels (for the owner/board)
 old vs new: full-body turnaround (0/90/180/270), head front/3-4/profile/back at 2×, the QA sheets, 4× crops of the parts
 you changed, stage still, Duel/boss clip + sheet, skinCheck table, validate output, tris per part, perf A/B.

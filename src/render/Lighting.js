@@ -90,6 +90,8 @@ export class Lighting {
     scene.add(this.sky.mesh);
     this.pmrem = new THREE.PMREMGenerator(renderer);
     this.envRT = null;
+    /** HD r34 (render/hdRender.js, High-detail stages only): PMREM size override; null = quality.envResolution. */
+    this.envSize = null;
     this.focus = new THREE.Vector3();
     this.preset = null;
     this.look = {};
@@ -137,7 +139,7 @@ export class Lighting {
     ground.rotation.x = -Math.PI / 2; ground.position.y = -8;
     envScene.add(ground);
     if (this.envRT) this.envRT.dispose();
-    this.envRT = this.pmrem.fromScene(envScene, 0.02, 0.1, 1000, { size: this.quality.envResolution });
+    this.envRT = this.pmrem.fromScene(envScene, 0.02, 0.1, 1000, { size: this.envSize || this.quality.envResolution });
     this.scene.environment = this.envRT.texture;
     this.scene.environmentIntensity = intensity;
     ground.geometry.dispose(); ground.material.dispose();
@@ -159,7 +161,7 @@ export class Lighting {
     const sh = this.sun.shadow; sh.autoUpdate = false;
     if ((this.shadowEvery || 1) <= 1 || this._frame % this.shadowEvery === 0) sh.needsUpdate = true;
     // Texel snapping: quantize the focus along the light's view plane.
-    const size = this.quality.shadowMapSize;
+    const size = this.sun.shadow.mapSize.x || this.quality.shadowMapSize; // HD r34: = quality.shadowMapSize unless a High-detail stage resized it
     const cam = this.sun.shadow.camera;
     const texel = (cam.right - cam.left) / size;
     const fx = Math.round(focus.x / texel) * texel, fz = Math.round(focus.z / texel) * texel;

@@ -322,6 +322,7 @@ const CSS = `${FONT_FACES}
 .kca-orow.sel::before { content: ''; position: absolute; left: -2px; top: 8px; bottom: 8px; width: 3px; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
 .kca-orow .v { display: flex; align-items: center; gap: 14px; justify-content: flex-end; font-size: 16px; letter-spacing: .2em; font-variant: small-caps; color: #f4e6c8; }
 .kca-orow .v .arr { color: #8a6a44; font-size: 13px; } .kca-orow.sel .v .arr { color: var(--gold); }
+.kca-orow.locked .k, .kca-orow.locked .v { color: #7a6648; } .kca-orow.locked .v .arr { visibility: hidden; } .kca-orow.locked.sel .k { color: #a8926c; text-shadow: none; }
 .kca-seg { display: flex; gap: 3px; } .kca-seg i { width: 16px; height: 16px; transform: skewX(-16deg); background: #241810; border: 1px solid #4a3020; }
 .kca-seg i.on { background: linear-gradient(#ffe8b0, #e0903a 60%, #8a3a0a); border-color: #1a0a02; }
 .kca-controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 20px; padding: 12px 18px 4px; font-size: 12.5px; letter-spacing: .12em; color: #c8ae84; border-top: 1px solid rgba(200,150,90,.25); margin-top: 6px; }

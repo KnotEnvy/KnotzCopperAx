@@ -123,6 +123,16 @@ src/showcase/               showcase framework (Showcase.js ctx helpers) + kinds
 ## 8. Performance budget — two tiers (owner, 2026-10-26)
 - **Low = GTX 1650 Ti** (`quality=low`, 1080p): every stage × phase ≤ 12 ms on the ≈1650 Ti estimate (docs/PERF.md). Achieved; it must stay true.
 - **High = RTX 4080-class baseline** (`quality=high`): graphics and VFX may now aim much higher. Until a 4080 calibration exists, High at 2560×1440 must hold ≤ 12 ms GPU on the dev box's RTX 5070 (≈ 70-75 % of a 4080), i.e. 60 fps on the target with margin. Heroes and bosses may use up to 75k triangles; anything that would push Low over budget needs a Low path (LOD, fewer particles, cheaper shader).
+- **Per-tier assets (HD r34, docs/notes/hd-r34/foundation.md):** each stage may ship a High-detail version of its
+  look, used only when `game.detail === 'high'` (quality High and Options "Stage detail" not Standard; `&detail=`
+  overrides; quality Low always forces 'low'). HD files are `<assetId>.hd.glb` (+ `.hd.json` sidecars) registered per
+  stage in `src/assets/manifestHd.js`: variants of existing ids (same names/frames, so stage code is unchanged) or
+  HD-only extras. They download lazily for the stage being played (from the map interlude, the stage waits behind its
+  curtain; `assets:progress` events), fall back to the Low files with one warning on any failure, and are fully evicted
+  when another stage starts. Stage modules may opt in to High-only render options (`hd: { render: { shadow,
+  anisotropy, envResolution } }`, render/hdRender.js). On Low none of it is constructed: same code path, URLs and
+  bytes (`tools/hd/lowproof.mjs` proves it per release); High is gated by `tools/hd/highgate.mjs` (2560x1440 native
+  drawing buffer, ≤ 12 ms raw RTX 5070). Since r34 High's pixel budget covers native 2560x1440 (was ~1080p).
 The numbers below were the original single-tier budget (1650 Ti at 1080p "High"); they now apply to **Low**:
 ≤ 400 draw calls, ≤ 1.5 M triangles on screen, ≤ 1 shadow-casting directional light (plus fake shadows or blobs for extras), and a post chain ≤ 4 ms. Use instancing for foliage, debris, and particles. Merge static environment geometry per screen. Texture budget ≤ 2K per hero atlas. The `quality=low` preset disables SSAO-like effects, reduces the shadow map, and halves particles.
 

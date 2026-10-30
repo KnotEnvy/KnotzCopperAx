@@ -1,0 +1,15 @@
+Add the high-detail tier foundation, Options detail row and Stage 1 plan
+
+Engine: a detail tier (game.detail, ctx.detail) that loads per-stage HD files from src/assets/manifestHd.js only on
+High, downloads them at the map, waits behind the curtain with progress events, falls back to Low with one warning,
+and evicts them when the next stage starts. Stages can opt in to High-only render options (hd.render). High now draws
+native 2560x1440; HD files use KTX2 textures and meshopt geometry. Tools: tools/hd/lowproof.mjs (Low ledger, static
+bytes, captures, perf: PASS on all five stages vs 0609b503) and tools/hd/highgate.mjs (native 1440p gate, load, VRAM,
+fallback, eviction: PASS on the Stage 1 fixture).
+
+UI: a "Stage detail" Options row and an HD loading bar over the stage curtain (never on Low).
+
+Stage 1 pilot: baseline notes, approved Terra reference art (docs/refs/c2/hd/stage1/ with REVIEW.md), the blueprint
+and the builder briefs.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

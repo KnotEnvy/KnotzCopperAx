@@ -1,5 +1,5 @@
-// Options: master / music / sfx volume (0–10), difficulty (Squire · Warrior · Legend), graphics quality (applies on
-// reload), controls reference (keyboard 1P/2P + gamepad). Gamepad/keyboard: ▴▾ row, ◂▸ change, HEAVY/START = back.
+// Options: master / music / sfx volume (0–10), difficulty (Squire · Warrior · Legend), graphics quality + stage detail
+// (High-detail stages, High graphics only; both apply on reload), controls reference (keyboard 1P/2P + gamepad). Gamepad/keyboard: ▴▾ row, ◂▸ change, HEAVY/START = back.
 // Values persist via game/Settings.js (localStorage, wrapped). opts: { onClose() }
 import { forge } from '../lettering.js';
 import { h, panel, seg, sfx, BACK } from '../widgets.js';
@@ -11,6 +11,8 @@ const ROWS = [
   { id: 'sfx', k: 'Sound effects', type: 'vol' },
   { id: 'difficulty', k: 'Difficulty', type: 'enum', values: ['easy', 'normal', 'hard'], label: (v) => Settings.DIFFICULTY[v].label },
   { id: 'quality', k: 'Graphics', type: 'enum', values: ['high', 'low'], label: (v) => (v === 'high' ? 'High' : 'Low') },
+  // r34: High-detail stages are a separate (bigger) download; Low graphics never loads them, so the row locks to Standard there.
+  { id: 'detail', k: 'Stage detail', type: 'enum', values: ['high', 'low'], label: (v) => (v === 'low' ? 'Standard' : 'High'), locked: (s) => s.quality === 'low' },
   { id: 'back', k: 'Back', type: 'back' },
 ];
 
@@ -20,6 +22,8 @@ export default {
     const game = ui.game;
     const s0 = Settings.get();
     const startQuality = s0.quality;
+    const detailOf = (s) => (s.quality === 'low' || s.detail === 'low' ? 'low' : 'high'); // saved effective tier (a missing value = 'high')
+    const startDetail = detailOf(s0);
     const el = h('<div class="kca-opts"><div class="kca-dim"></div></div>');
     const p = panel(`<div class="hd">${forge('OPTIONS', { metal: 'gold', track: 20, glint: 3 })}</div><div class="rows"></div>
       <div class="kca-controls"><h4>Controls</h4>
@@ -35,21 +39,33 @@ export default {
         const v = rowEls[i].querySelector('.v');
         rowEls[i].classList.toggle('sel', i === sel);
         if (r.type === 'vol') v.innerHTML = `<span class="arr">◂</span>${seg(s[r.id])}<span class="arr">▸</span>`;
-        else if (r.type === 'enum') v.innerHTML = `<span class="arr">◂</span><span>${r.label(s[r.id])}${r.id === 'quality' && s.quality !== startQuality ? ' · on reload' : ''}</span><span class="arr">▸</span>`;
+        else if (r.type === 'enum') {
+          const lock = !!(r.locked && r.locked(s));
+          const val = r.id === 'detail' ? (lock ? 'low' : s.detail === 'low' ? 'low' : 'high') : s[r.id];
+          const note = (r.id === 'quality' && s.quality !== startQuality) || (r.id === 'detail' && detailOf(s) !== startDetail) ? ' · on reload' : '';
+          rowEls[i].classList.toggle('locked', lock);
+          v.innerHTML = `<span class="arr">◂</span><span>${r.label(val)}${note}</span><span class="arr">▸</span>`;
+        }
         else v.innerHTML = '';
       });
     };
     const close = () => {
       const s = Settings.get();
-      if (s.quality !== startQuality && !(game.params && game.params.capture)) {
-        try { const u = new URL(location.href); u.searchParams.set('quality', s.quality); location.replace(u.toString()); return; } catch { /* ignore */ }
+      if ((s.quality !== startQuality || detailOf(s) !== startDetail) && !(game.params && game.params.capture)) {
+        try {
+          const u = new URL(location.href);
+          u.searchParams.set('quality', s.quality);
+          if (detailOf(s) !== startDetail) u.searchParams.set('detail', detailOf(s));
+          location.replace(u.toString()); return;
+        } catch { /* ignore */ }
       }
       if (opts.onClose) opts.onClose();
     };
     const change = (dir) => {
       const r = ROWS[sel], s = Settings.get();
+      if (r.locked && r.locked(s)) { sfx(ui, 'back'); return; }
       if (r.type === 'vol') Settings.set({ [r.id]: Math.max(0, Math.min(10, s[r.id] + dir)) }, game);
-      else if (r.type === 'enum') { const i = r.values.indexOf(s[r.id]); Settings.set({ [r.id]: r.values[(i + dir + r.values.length) % r.values.length] }, game); }
+      else if (r.type === 'enum') { const i = Math.max(0, r.values.indexOf(s[r.id] ?? r.values[0])); Settings.set({ [r.id]: r.values[(i + dir + r.values.length) % r.values.length] }, game); }
       else return;
       sfx(ui, 'move'); paint();
     };

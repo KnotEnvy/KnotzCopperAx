@@ -10,6 +10,7 @@ import { Hud } from './Hud.js';
 import { injectStyles } from './styles.js';
 import { forge } from './lettering.js';
 import { rule } from './art.js';
+import { HdLoading } from './hdLoading.js';
 
 export class UI {
   constructor(game, container) {
@@ -39,6 +40,7 @@ export class UI {
     this._go.innerHTML = `<span class="word">${forge('GO', { metal: 'gold', track: 10, glint: 1.6 })}</span><span class="arrows">${chev}${chev}${chev}</span>`;
     this.fxLayer.appendChild(this._go);
     this._scope = game.bus.scope();
+    this.hdLoading = new HdLoading(game); // r34: HD stage load bar over the curtain (High detail only; mounts nothing on Low)
   }
 
   async show(id, opts = {}) {

@@ -5,9 +5,12 @@
 //   snapshotCarry(game) / session.players[i].carry = { pots, hp }: arcade carry-over between stages (DESIGN §7/§10:
 //   magic pots and life carry into the next stage and the camp; beasts do not). Flow snapshots at every stage
 //   clear; startStage applies it to the new heroes (hp floored at two life bars). Cleared by session.reset/join.
+//   HD r34 (docs/notes/hd-r34/foundation.md), detail 'high' only: startStage activates the stage's High-detail asset set
+//   (evicting the previous stage's), waits for it behind the curtain (waitStageHd), and applies the stage module's
+//   opt-in `hd.render` options (render/hdRender.js). On Low none of this runs.
 import { createHero, loadHeroDef } from '../characters/spawnHero.js';
 import { reportError } from '../core/log.js';
-import { prewarmStage, warmCurtain } from '../assets/prewarm.js';
+import { prewarmStage, warmCurtain, keepCurtain } from '../assets/prewarm.js';
 import { applyStageTuning } from './Settings.js';
 
 /** Clear actors, effects, timers and env (keeps services). */
@@ -103,12 +106,38 @@ export async function releaseAssetGpu(game, players = []) {
   } catch (e) { reportError('stage.releaseGpu', e); return null; }
 }
 
+/**
+ * HD r34: on detail 'high', make the stage's High-detail set active (fully evicting the previous stage's HD files) and
+ * wait for it — behind the curtain, whose 60 s failsafe is pushed back while bytes keep arriving. A missing / stalled /
+ * broken HD file falls back to the Low file inside the loader, so this always resolves. No-op on Low.
+ */
+export async function waitStageHd(game, stage) {
+  if (game.detail !== 'high' || !game.assets || !game.assets.loadStageHd) return null;
+  const v = String(stage ?? '1'), id = /^\d+$/.test(v) ? `stage${v}` : v;
+  let off = null;
+  try {
+    const p = game.assets.loadStageHd(id, { evict: true });
+    if (!p) return null;
+    off = game.bus ? game.bus.on('assets:progress', () => keepCurtain(game)) : null;
+    return await p;
+  } catch (e) { reportError('stage.hd', e); return null; } finally { if (off) off(); }
+}
+
+/** HD r34: High-detail-only render options of the stage module (render/hdRender.js; never imported on Low). */
+async function hdRender(game, fn, mod) {
+  if (game.detail !== 'high') return;
+  try { const H = await import('../render/hdRender.js'); H[fn](game, mod); } catch (e) { reportError('stage.hdRender', e); }
+}
+
 export async function startStage(game, { stage = '1', players = [], screen = 0, script = true, card = true, carry = false } = {}) {
   resetStage(game);
   if (script) warmCurtain(game, true); // black until prewarmStage has compiled/uploaded the stage (fades out there)
   await releaseAssetGpu(game, players);
+  if (script) await waitStageHd(game, stage); // HD r34 (High only)
+  await hdRender(game, 'resetHdRender'); // HD r34: undo the previous stage's hd.render before this stage's lighting
   const mod = await game.levels.load(stage, { script });
   try { applyStageTuning(game, mod); } catch (e) { reportError('stage.tuning', e); }
+  if (script) await hdRender(game, 'applyHdRender', mod); // HD r34: this stage's opt-in hd.render (after build, before prewarm)
   const start = mod.playerStart || { x: 2, z: 0 };
   const screens = mod.screens || [];
   const sx = screens[screen] ? screens[screen].x[0] + (start.x - (screens[0] ? screens[0].x[0] : 0)) : start.x;

@@ -7,6 +7,12 @@
 //   await assets.character(def)               rigged humanoid for a hero/enemy def:
 //        { root, rig:'humanoid', source, rigInfo, sockets: { R, L }, weapon, weaponL, hipHeight }
 //   assets.exists(id)                         Promise<boolean>
+// HD r34 (docs/notes/hd-r34/foundation.md): on game.detail === 'high' only, ids in the ACTIVE stage's set of
+// src/assets/manifestHd.js resolve to their High-detail files (src/assets/hdTier.js; Low falls back on any failure):
+//   assets.loadStageHd(stage, { evict })      Promise<summary> | null   activate + load a stage's HD set
+//   assets.sidecar(id, ext) / sidecarUrl(id, ext)   tier-matched sidecar (e.g. env_stage1_kit.json ↔ .hd.json)
+//   assets.lowUrl(id) · assets.detail · assets.progress { active, stage, loaded, total, items } · assets.hdInfo()
+// On detail 'low' none of it is constructed: same code path, URLs and bytes as before.
 // A Blender GLB appearing at /assets/models/hero_brann.glb is picked up automatically on the next load.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -16,6 +22,7 @@ import { buildHumanoid, proportionsFor, REQUIRED_BONES } from './placeholderRig.
 import { buildWeapon } from './placeholderWeapons.js';
 import { RigInfo, attachToSocket } from '../anim/retarget.js';
 import { reportError, warnOnce } from '../core/log.js';
+import { HdTier, hdOnlyIds } from './hdTier.js';
 
 export class AssetLoader {
   constructor(game) {
@@ -28,23 +35,39 @@ export class AssetLoader {
     this.bust = game && game.params && game.params.raw.has('nocache') ? `?v=${Date.now()}` : '';
     /** &placeholder=1 forces procedural characters (readable gameplay captures while a GLB is mid-production). */
     this.forcePlaceholder = !!(game && game.params && game.params.bool && game.params.bool('placeholder'));
+    /** HD r34: stage-detail tier ('high' | 'low', core/config.js). The HD tier itself is constructed on 'high' ONLY. */
+    this.detail = game && game.detail === 'high' ? 'high' : 'low';
+    /** HD r34: pollable HD load progress (bytes; total 0 = unknown). Only ever changes on detail 'high'. */
+    this.progress = { active: false, stage: null, loaded: 0, total: 0, items: [] };
+    this.hd = null;
+    if (this.detail === 'high') { try { this.hd = new HdTier(this); } catch (e) { warnOnce('hd:tier', `high-detail tier unavailable: ${e && e.message}`); } }
+    this._hdOnly = this.hd ? null : hdOnlyIds(); // Low: HD-only extras resolve null without a fetch
   }
 
-  url(id) { const m = this.manifest[id]; return (m && m.url) || `/assets/models/${id}.glb`; }
+  url(id) { if (this.hd) { const u = this.hd.url(id); if (u) return u; } return this.lowUrl(id); }
+  /** HD r34: the Low-tier url of an asset id (= url(id) before HD r34). */
+  lowUrl(id) { const m = this.manifest[id]; return (m && m.url) || `/assets/models/${id}.glb`; }
 
   /** Fetch + validate + parse a GLB. Missing files (Vite serves index.html → no 'glTF' magic) resolve null. */
   gltf(id) {
     if (!id) return Promise.resolve(null);
+    if (this.hd) { const p = this.hd.gltf(id); if (p) return p; } // HD r34: active-stage HD files (High only)
+    else if (this._hdOnly && this._hdOnly.has(id)) return Promise.resolve(null);
+    return this._gltfLow(id);
+  }
+
+  /** The Low-tier GLB path (unchanged by HD r34; also the fallback of a failed HD variant). */
+  _gltfLow(id) {
     if (this.cache.has(id)) return this.cache.get(id);
     const p = (async () => {
       try {
-        const res = await fetch(this.url(id) + this.bust, { cache: 'no-cache' });
+        const res = await fetch(this.lowUrl(id) + this.bust, { cache: 'no-cache' });
         if (!res.ok) return null;
         const buf = await res.arrayBuffer();
         if (buf.byteLength < 12) return null;
         const magic = new Uint32Array(buf, 0, 1)[0];
         if (magic !== 0x46546c67) return null; // 'glTF'
-        const base = this.url(id).replace(/[^/]*$/, '');
+        const base = this.lowUrl(id).replace(/[^/]*$/, '');
         const gltf = await this.loader.parseAsync(buf, base);
         await fitTextures(gltf, textureCap(id, this.game && this.game.quality), id);
         prepSkinnedBounds(gltf.scene);
@@ -60,6 +83,58 @@ export class AssetLoader {
   }
 
   exists(id) { return this.gltf(id).then((g) => !!g); }
+
+  /** HD r34: activate + load a stage's High-detail set (evict: free other stages' HD files first). null on Low or for a
+   *  stage without HD files. Progress: game.bus 'assets:progress' + this.progress. */
+  loadStageHd(stage, opts) { return this.hd ? this.hd.stage(stage, opts) : null; }
+
+  /** HD r34: tier-matched sidecar url, valid once gltf(id) has settled: the HD sidecar when the HD variant loaded,
+   *  else the Low one beside the Low GLB (/assets/models/<id>.<ext>). */
+  sidecarUrl(id, ext = 'json') { const u = this.hd ? this.hd.sidecarUrl(id, ext) : null; return u || this.lowUrl(id).replace(/\.glb$/i, '') + '.' + ext; }
+
+  /** HD r34: tier-matched sidecar contents (parsed JSON for *json, else ArrayBuffer); waits for the GLB's tier. */
+  async sidecar(id, ext = 'json') {
+    const json = /json$/i.test(ext);
+    if (this.hd) {
+      await this.gltf(id);
+      const b = this.hd.sidecarBytes(id, ext);
+      if (b) return json ? JSON.parse(new TextDecoder().decode(b)) : b;
+    }
+    const r = await fetch(this.sidecarUrl(id, ext));
+    if (!r.ok) throw new Error(`${id}.${ext}: ${r.status}`);
+    return json ? r.json() : r.arrayBuffer();
+  }
+
+  /** HD r34: what the HD tier loaded / fell back to / evicted (null on Low). */
+  hdInfo() { return this.hd ? this.hd.info() : null; }
+
+  /** HD r34: parse a fetched HD GLB with the same texture cap + skinned-bounds prep as the Low path. */
+  async _parseHd(buf, e) {
+    const L = await this._hdGltfLoader(buf);
+    const gltf = await L.parseAsync(buf, e.url.replace(/[^/]*$/, ''));
+    await fitTextures(gltf, e.maxTexture || textureCap(e.id, this.game && this.game.quality), e.id + '.hd');
+    prepSkinnedBounds(gltf.scene);
+    gltf.kcaTier = 'hd';
+    return gltf;
+  }
+
+  /** HD r34: GLTFLoader for an HD file — the plain one, or (only when the file uses them, imported lazily on High) one with
+   *  KTX2 (KHR_texture_basisu → BC7 on desktop; three's transcoder) and meshopt (EXT_meshopt_compression) decoders. */
+  async _hdGltfLoader(buf) {
+    let used = [];
+    try { const jl = new DataView(buf).getUint32(12, true); used = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))).extensionsUsed || []; } catch (e) { /* parse reports it */ }
+    if (!used.includes('KHR_texture_basisu') && !used.includes('EXT_meshopt_compression')) return this.loader;
+    if (!this._hdLoader) {
+      this._hdLoader = (async () => {
+        const [{ KTX2Loader }, { MeshoptDecoder }] = await Promise.all([import('three/addons/loaders/KTX2Loader.js'), import('three/addons/libs/meshopt_decoder.module.js')]);
+        const L = new GLTFLoader(), k = new KTX2Loader();
+        if (this.game && this.game.renderer && this.game.renderer.webgl) k.detectSupport(this.game.renderer.webgl);
+        L.setKTX2Loader(k); L.setMeshoptDecoder(MeshoptDecoder);
+        return L;
+      })();
+    }
+    return this._hdLoader;
+  }
 
   /**
    * Free the GPU copies of the cached GLBs' textures (perf-1650 r4). The cache keeps every GLB for the session (so a
@@ -99,7 +174,7 @@ export class AssetLoader {
       const root = skeletonClone(g.scene);
       if (cloneMaterials) cloneMats(root);
       root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-      return { root, animations: g.animations || [], source: 'glb', gltf: g };
+      return { root, animations: g.animations || [], source: 'glb', gltf: g, tier: g.kcaTier || 'low' };
     }
     const root = fallback ? fallback() : new THREE.Group();
     return { root, animations: [], source: 'placeholder' };
@@ -221,7 +296,8 @@ async function fitTextures(gltf, cap, id) {
   const texs = new Set();
   gltf.scene.traverse((o) => { for (const m of o.material ? [].concat(o.material) : []) for (const k in m) { const t = m[k]; if (t && t.isTexture) texs.add(t); } });
   const bySource = new Map();
-  for (const t of texs) { const im = t.image; if (!im || !(im.width > cap || im.height > cap)) continue; if (!bySource.has(t.source)) bySource.set(t.source, []); bySource.get(t.source).push(t); }
+  // HD r34: GPU-compressed (KTX2) textures ship at their final size (never in Low files)
+  for (const t of texs) { const im = t.image; if (!im || t.isCompressedTexture || !(im.width > cap || im.height > cap)) continue; if (!bySource.has(t.source)) bySource.set(t.source, []); bySource.get(t.source).push(t); }
   await Promise.all([...bySource.entries()].map(async ([src, ts]) => {
     const im = src.data, k = cap / Math.max(im.width, im.height);
     try {

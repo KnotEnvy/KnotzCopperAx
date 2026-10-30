@@ -1,0 +1,71 @@
+KCA HIGH-DETAIL r34 — STAGE 1 REFERENCE ART (GPT-6.1 Terra, high)
+=================================================================
+
+You are the REFERENCE ARTIST of the KnotzCopperAx high-detail program. Your image check passed (your tool
+image_gen__imagegen takes an input image, so you can paint over real game frames). Now make the HIGH-DETAIL target
+art for Stage 1 "Ashen Wilds". The 3D team (Blender sculptors, kit/texture builders, a scene composer) will build the
+High-detail tier of the stage to match these targets; the orchestrator (Claude Opus 5.5) reviews every image first.
+Do not start subagents. Only write under docs/refs/c2/hd/stage1/.
+
+Repo: /home/knotz2/code/KnotzCopperAx. Read docs/refs/README.md (rules: reference only, never shipped) and look at
+your own check images in docs/refs/c2/hd/_check/ (what worked and what went wrong, below).
+
+THE STAGE (from docs/DESIGN.md and src/levels/stages/stage1.js; read the header comment): a burned village outskirts at
+blood-red dusk: painted dusk sky, far ridges with a burning keep and smoke columns, a ruined palisade and watchtower,
+smouldering thatched huts (some burning, some gutted), gnarled dead trees, wind-swept burnt grass, boulders, fences, a
+wrecked cart, crows, drifting embers and ash, and a rutted/puddled dirt road along the playable lane. The heroes are
+Brann (kilted barbarian, greatsword) and Gorrim (dwarf, copper axe). Golden Axe successor, painterly-realistic.
+
+WHAT THE HIGH-DETAIL VERSION MUST FIX (the critics' open gaps on today's Low version, board 7.58):
+the lane reads as ruler-straight parallel stripes with the SAME layout on all 3 screens; ruts are flat paint, not
+troughs; ash lies in flat bands; the mud has a cobble-cell pattern; stones are faceted boxy blocks; earlier boards also
+named regular thatch courses, flat hut-hole interiors, sparse grass and flat debris cards.
+The HD targets must show: ruts as real troughs with raised lips and wandering, unequal paths that differ per screen;
+ash in natural drifts against obstacles; fractured field stones in 3+ sizes with soot and moss low; thatch with
+irregular, clumped, sagging courses and charred edges; hut interiors with depth (rafters, char, glow); dense varied
+burnt grass; real 3D debris (planks, pots, tools).
+
+LESSONS FROM YOUR CHECK (mandatory in every prompt)
+- Fire ONLY where the input frame already has it (the burning hut roofs and the far keep). Do NOT set the ground,
+  the palisade or the background on fire. No new landmarks (no new castles, towers or buildings).
+- Mud is matte. Puddles are few, small and dim, reflecting the sky softly; NO mirror-like glare or bright specular
+  streaks (a previous stage lost points for wet glare).
+- Keep the frame's value plan: dusk sky brightest, far set hazy, mid huts darker, the walkable lane a mid value with
+  readable relief, the heroes separated by rim light. Do not brighten or saturate surfaces to make them pop.
+- Keep the heroes exactly as they are (same design, place and pose). Never redesign them. No text, HUD, logos,
+  watermark or borders.
+
+INPUT FRAMES (made by the QA runner; open them before prompting). Same heroes/poses on every screen by design.
+  progress/shots/hd-stage1/baseline/high-1600/s0-2P-brann-gorrim.png  screen 0: the big burning hut centre (roof hole
+     with flames), palisade + dead trees behind, a burning hut at the far left edge, a crate/urn/barrels and the
+     wrecked cart on the right, the watchtower legs at the right edge, foreground burnt grass.
+  progress/shots/hd-stage1/baseline/high-1600/s1-2P-brann-gorrim.png  screen 1: a gutted hut (bare A-frame rafters,
+     wattle panels, stones and sacks at its base) on the left, a burning hut on the right, a barrel, debris front.
+  progress/shots/hd-stage1/baseline/high-1600/s2-2P-brann-gorrim.png  screen 2 (boss screen): a burning hut centre
+     with fence rails, a crate pile right, a hut at the right edge, a smoking stump left.
+  IGNORE progress/shots/hd-stage1/baseline/close/*.png (the cameras ended up inside the objects; not usable).
+  Read docs/notes/hd-r34/stage1-baseline.md if it exists (QA notes on what is in each frame).
+
+DELIVERABLES (docs/refs/c2/hd/stage1/; at most 2 attempts per item; keep only the better one unless both are useful)
+1. game-camera/s0.png, s1.png, s2.png — paint-overs of the three 2P frames at HIGH detail: same camera, horizon, set
+   piece positions and characters; surfaces and set dressing gain detail per the list above.
+2. centrepieces/<name>.png — for each centrepiece, first crop it from the game-camera frame at 2x (python/PIL or
+   any local tool; save the crop as centrepieces/<name>.input.png), then paint over that crop as a finished
+   HIGH-detail game asset at the SAME angle and silhouette (carved, chipped, weathered; broad readable planes with crisp
+   edges and dark crevices, not noisy bumps). Names and sources: hut-burning (s0 centre hut incl. roof hole and its
+   stone foundation), hut-gutted (s1 left), hut-burning-b (s2 centre with the fence rails), palisade (a stretch of
+   stakes behind the s0 hut), cart-props (s0 right: crate, urn, barrels, cart wheel), ground (a strip of the s0 lane
+   with ruts, ash and verge grass, from the lower third of the frame).
+3. materials/board.png — ONE 16:9 board with 6 square tiles, flat even light, a 10 cm scale feel: charred thatch,
+   split/burnt timber, wattle-and-daub wall, fractured field stone with soot/moss, rutted road mud with ash drifts and a
+   small dim puddle, burnt grass tuft. Texture-artist reference (no perspective scenery).
+4. For every image: <name>.prompt.txt (the exact prompt), and provenance.json listing each output with its input frame
+   path + sha256, the prompt file, attempts, and one line on how well it matches the input composition.
+
+THEN LOOK at every output yourself before you finish: does it keep the input composition? does it break any rule above
+(fire spread, new landmarks, glare, redesigned heroes, text)? Regenerate once if it does; if it still does, keep it
+but say so in provenance.json under "known_issues".
+
+FINAL REPORT (end with ONE fenced json block):
+{"status":"done|partial","files":["..."],"attempts":N,"known_issues":["..."],
+ "best_three":["<the three images you think the 3D team should study first>"],"notes":"…"}

@@ -1,0 +1,61 @@
+KCA HIGH-DETAIL r34 — STAGE 1 BUILDER C: THE LANE + DEAD TREES (GPT-6.1 Sol, xhigh)
+==================================================================================
+
+You build the ground and the dead trees for the Stage 1 "Ashen Wilds" HIGH-detail tier (the pilot of the high-detail
+program). The lane is the single biggest thing on screen and the Low version's main board gap. Three other children
+work in parallel with disjoint files: A (Sol max: huts), B (Sol xhigh: stones, props, palisade), D (Opus 5.5 xhigh:
+composition, integration, the single release). You never edit src/ or public/: D integrates and promotes.
+
+READ FIRST: docs/notes/c2-briefs/hd_r34_common_rules.txt (MANDATORY) · docs/notes/blueprints/stage1_hd.md (you are
+part C) · docs/refs/c2/hd/stage1/REVIEW.md + images (ground, game-camera s0-s2 (s1 has the wandering ruts we want),
+materials/board) · docs/notes/hd-r34/stage1-baseline.md + stills progress/shots/hd-stage1/baseline/high-1600/ and the
+close view progress/shots/hd-stage1/baseline/close/stones.png (it shows the HEXAGONAL mud cells that must not exist) ·
+the Low lane (read-only, never modify): tools/author-stage1-lane.py (the authored 96x24 m field, 42.67 texels/m, two
+4096x1024 maps), src/levels/stages/stage1/terrain.js (terrainH, ROAD, the terrain mesh + its shader),
+roadDetail.js, groundZones.js, surfaceFinish.js · src/levels/stages/stage1/trees.js (treeGeometry, plantTrees, the
+mid/far placement in stage1.js) · docs/notes/lookdev-stage1.md (r14-r16 ground history) · the kca-model-builder skill ·
+docs/ART_PIPELINE.md "High-detail tier".
+
+THE GAP YOU CLOSE: on Low the lane reads as ruler-straight parallel stripes with the SAME layout on all 3 screens; ruts
+are flat paint, not troughs; ash lies in flat pale bands; the mud has a cobble/hex cell pattern up close.
+
+DELIVERABLE 1 — env_stage1_hdx_lane.hd.glb (+ optional env_stage1_hdx_lane.hd.json with metadata)
+- A NEW authored field (successor script tools/author-stage1-lane-hd.py, numpy/Pillow like the donor; deterministic)
+  over the same world window as the donor (x -20..76, z -16..8; check terrain.js) at ≥ 2× the donor texel density on
+  the belt (z -3..+3): height, albedo (with cavity AO, no direct light), normal, roughness, ash, wetness.
+- Ruts that read as TROUGHS with raised lips, and a layout that differs per screen (screen 0 x -3..16, screen 1 16..36,
+  screen 2 36..56): two cart tracks that wander, merge, split and fade; a single-wheel track; a crossing footpath with
+  boot prints; a stretch where the ruts break up into churned mud near a hut. Never parallel ruler lines; never the same
+  layout twice. Keep the lane centre quiet enough for the fighters to read (detail lives in the ruts and the margins).
+- Ash in natural drifts: lee sides of huts/stones/posts (use the Low positions from stage1.js HUTS and the rock lists),
+  wind tails, thin dust in the trough bottoms; no flat bands, no pale carpet.
+- Clay crust with irregular cracks and clods; NO cell/hex/cobble pattern at any scale (check at 2x zoom).
+- 2-3 small DIM puddles per screen in rut lows: dark, sky-tinted, slightly lower roughness only inside the puddle, matte
+  surroundings. No mirror glare.
+- The mesh: a dense displaced lane mesh built from the field (2-3 cm spacing on the belt, coarser toward the verges
+  and the far field), its height = terrainH(x, z) from terrain.js + your authored relief, with the relief limited to
+  -8..+5 cm on the walkable belt (z -2.6..2.6) so feet stay on groundAt (gameplay is unchanged); outside the belt you may
+  go deeper (verge ditches, heaped ash, -20..+15 cm). Origin = world origin, metres, +Y up (D adds it to the scene
+  unmoved). ≤ 400k triangles; maps ≤ 8192x2048 each (texture format per ART_PIPELINE "High-detail tier"). Material:
+  standard PBR (map + normalMap + roughness/AO; say exactly which channels hold what). D decides how it meets the
+  Low terrain mesh (it may hide the Low terrain under the belt on High); keep the outer edge of your mesh feathered
+  (the last 0.5 m blends to terrainH exactly) so the seam can be hidden.
+DELIVERABLE 2 — env_stage1_hdx_trees.hd.glb: 4 near dead trees `tree_hd_0..3` (6.5-9.5 m like trees.js; gnarled trunk
+with FLAT POLYGONAL cross-sections, split/burnt branch stubs, bark normal + charred base) and 2 far variants
+`tree_far_hd_0..1` (≤ 8k tris). Near ≤ 30k tris each. Origin at the trunk base, +Y up. One atlas.
+
+GATES (yours): validate-glb + qa_model.py on both GLBs (no FAIL; WARNs explained); island assert; a field audit (a
+numeric check that relief on the belt stays within -8..+5 cm of terrainH, and a 2x crop proving no cell pattern); top-
+down and game-camera previews of each screen's lane (render the field with the stage camera from the baseline
+details.json; Blender or a numpy/Pillow preview are both fine); when the `&hdtry` switch exists (see
+docs/notes/hd-r34/foundation.md), an in-engine look on High. Close-up gate for the lane (rule 5): Low vs HD at the
+game camera + a 2x crop of the ruts per screen. Panels → progress/shots/hd-stage1/C/.
+
+Ownership: tools/author-stage1-lane-hd.py, blender/build_env_stage1_hdx_lane.py and blender/build_env_stage1_hdx_trees.py
+(+ helpers blender/stage1_hd_ground_*.py), scratch progress/tmp/hd-s1-ground/, your notes, your panels.
+
+NOTES + HAND-OFF: docs/notes/hd-r34/stage1-C-ground.md (checkpoints; the per-screen rut plan; material channels; how
+to place it). Final JSON (ONE fenced block):
+{"status":"done|partial","release":["…lane.hd.glb","…trees.hd.glb"],"sha256":{…},"tris":{…},"textures":["…"],"mb":N,
+ "belt_relief_cm":[min,max],"cell_pattern":"none (evidence …)","qa":"…","closeup_panels":["…"],
+ "refs_used":[…],"refs_wanted":[…],"processes_left":"none","notes":"…"}

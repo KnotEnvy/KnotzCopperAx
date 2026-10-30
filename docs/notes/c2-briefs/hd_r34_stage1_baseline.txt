@@ -1,0 +1,71 @@
+KCA HIGH-DETAIL r34 — STAGE 1 BASELINE (QA runner: Claude Haiku 5.5, high)
+==========================================================================
+
+You are the technical QA runner for the KnotzCopperAx high-detail program. Stage 1 "Ashen Wilds" (a burned village at
+blood-red dusk; Low-tier board score 7.58) is the pilot for a new HIGH-detail version. Before anyone designs it, the
+orchestrator needs a clean "before" record of Stage 1 as it is today: captures, a parts inventory, and perf numbers.
+You only MEASURE and CAPTURE. You never edit src/, blender/, public/, tools/ or anything under docs/ except your one
+notes file. Do not start subagents. Kill only processes you start.
+
+Repo: /home/knotz2/code/KnotzCopperAx (branch hd-stages-r34; never switch branches, never commit).
+Node: N=/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (a harmless "fnm env" error may print).
+Dev server: http://127.0.0.1:5190 only (systemd user service `kca-dev-5190`). NEVER kill it or kill vite/node by pattern.
+If it is down: `systemctl --user restart kca-dev-5190`. Do not start other servers.
+Read first: docs/ARCHITECTURE.md §0 rules 5-8, §5 (URL modes), §6 (test hooks), §7 (capture tool);
+.claude/skills/kca-model-builder/references/engine-checks.md; docs/PERF.md §1-§2.
+
+IMPORTANT: an engine agent is editing loader/config files live on :5190 right now (they must not change how Stage 1
+looks). If a capture shows page/console errors or a broken scene from a file you don't own, wait 60 s and retry (up to 3
+times); record what happened. Record `git -C <repo> rev-parse HEAD` and `git status --short | wc -l` with your results.
+
+OUTPUT ROOT: progress/shots/hd-stage1/baseline/  (use EXACTLY these sub-folder names; later briefs point at them)
+
+1. GAME-CAMERA STILLS (tools/capture.mjs only; at most 2 captures at a time; read every report: gpu must be the RTX 5070,
+   0 page errors, 0 console errors). Use seed=3, pots=0, bot=1 and a fixed warm so each moment is reproducible later:
+   URL pattern  /?mode=stage&stage=1&p1=brann[&p2=gorrim]&bot=1&pots=0&seed=3&screen=<K>&quality=<q>
+   For K in 0, 1, 2 (screen 2 is the boss screen; take the still once the boss is on screen if it appears within the
+   warm, otherwise the plain screen) and --warm 6000 (after the stage card clears; if the card is still visible, use
+   --warm 8000 for all and say so):
+   a. high-1600/s<K>-1P-brann.png and high-1600/s<K>-2P-brann-gorrim.png   (--size 1600x900, quality=high)
+   b. low-1600/s<K>-1P-brann.png and low-1600/s<K>-2P-brann-gorrim.png     (--size 1600x900, quality=low)
+   c. high-1440/s<K>-2P-brann-gorrim.png                                   (--size 2560x1440, quality=high)
+   Copy/rename the capture's frame to these names; keep each capture's report.json next to it as <name>.report.json.
+   Also write each frame's camera and hero positions if the capture tool records them (details.json).
+2. MELEE CLIP: 2P on screen 0, quality=high, 1600x900, --warm 6000 --frames 60 --step 33 --sheet --mp4 → melee/.
+3. CLOSE VIEWS (these become the centrepiece before/after shots later): write a small capture scenario (your own file
+   under progress/tmp/hd-stage1-baseline/) that, after the scene is ready, points the game camera at the set pieces
+   from about 4-6 m away at stage-camera height and pitch, and grabs a 1600x900 still of each:
+   close/hut-burning.png (the main burning hut with the roof hole), close/hut-gutted.png, close/watchtower.png (the
+   wooden tower at the right edge of screen 0, if present), close/palisade.png, close/stones.png (a foundation-stone
+   cluster), close/cart.png (the wrecked cart), close/road.png (the lane: ruts + ash, looking down ~35°), close/tree.png.
+   Find the set pieces' positions in src/levels/stages/stage1.js (HUTS table) and stage1/*.js (read-only). Look at
+   progress/qa/board-c2/lookdev-stage1-r13/views.mjs for the evalGame/camera pattern (its imported base file no longer
+   exists; write your own). If the camera rig fights you, disable it for the scenario only (e.g. set the camera directly
+   each frame inside your evalGame); never edit game files. Record each camera position/target in close/cameras.json.
+4. PARTS INVENTORY (inventory.json + a readable table in the notes):
+   a. env_stage1_kit.glb (public/assets/models/): parse the GLB JSON chunk with a small node script: every mesh name,
+      triangle count, material, and every image's pixel size and byte size; total bytes. Also summarise
+      env_stage1_kit.json (its top-level keys, what it describes).
+   b. The live scene on High and on Low at screen 0: traverse game.renderer.envGroup; for each top-level child and each
+      mesh: name, triangles (instanced count × per-instance), draw calls, material type/name, texture sizes, and
+      whether it comes from the GLB or from procedural JS (procedural if the name is not in the GLB). Plus
+      __KCA.info() drawCalls/triangles/textures/programs per screen (0, 1, 2) on both presets.
+5. PERF BASELINE (perfbench; same tree; no A/B needed):
+   $N tools/perfbench.mjs --stages 1 --quality low --out progress/shots/hd-stage1/baseline/perf-low
+   $N tools/perfbench.mjs --stages 1 --quality high --size 2560x1440 --out progress/shots/hd-stage1/baseline/perf-high1440
+   Record per phase: the ≈1650 Ti ms (Low) and the raw RTX 5070 ms (High), and the ACTUAL drawing-buffer size of the
+   High run (an earlier round found "2560x1440" really drew 1967x1106; say which it is). If perfbench refuses a flag,
+   check `$N tools/perfbench.mjs --help` / docs/PERF.md and adapt; note what you ran. Delete any public/_bench output
+   you create.
+6. NOTES: docs/notes/hd-r34/stage1-baseline.md — the exact commands, HEAD sha, a table of every output file, the
+   inventory table (GLB parts and procedural parts with triangles and draw calls), per-screen stats (High/Low), perf
+   numbers, and anything odd you saw (errors, retries, GPU resets). Then LOOK at your stills (open the PNGs) and add
+   2-3 lines per screen on what is in the frame (huts, palisade, trees, road, sky, fire) so a planner can read them cold.
+
+RESOURCE RULES: check `free -g` before perf runs. Captures wait while Blender uses the GPU (that's normal). Close every
+browser you start. Clean up: no public/_bench left by you, no stray processes.
+
+FINAL REPORT (end with ONE fenced json block):
+{"status":"done|partial","head":"<sha>","stills":N,"close_views":N,"errors":[".."],"perf":{"low_max_ms_1650":N,
+ "high1440_max_ms_5070":N,"high_actual_buffer":"WxH"},"glb":{"meshes":N,"tris":N,"textures":["WxH …"],"mb":N},
+ "notes":"docs/notes/hd-r34/stage1-baseline.md","retries":"…"}

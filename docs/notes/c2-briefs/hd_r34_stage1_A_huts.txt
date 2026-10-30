@@ -1,0 +1,76 @@
+KCA HIGH-DETAIL r34 — STAGE 1 BUILDER A: THE HUTS (centrepiece sculptor, GPT-6.1 Sol, max)
+==========================================================================================
+
+You are the centrepiece sculptor for the Stage 1 "Ashen Wilds" HIGH-detail tier (the pilot of the high-detail
+program). You build the High version of the village huts: the stage's hero set pieces. Three other children work in
+parallel with disjoint files: B (Sol xhigh: stones, wood props, palisade + watchtower), C (Sol xhigh: lane + dead
+trees), D (Opus 5.5 xhigh: scene composition, integration and the single release). You never edit src/ or public/:
+D integrates and promotes your release.
+
+READ FIRST (in order): docs/notes/c2-briefs/hd_r34_common_rules.txt (MANDATORY rules) · docs/notes/blueprints/stage1_hd.md
+(the plan; you are part A) · docs/refs/c2/hd/stage1/REVIEW.md + the images it lists (hut-burning, hut-gutted,
+hut-burning-b, game-camera s0-s2, materials/board) · docs/notes/hd-r34/stage1-baseline.md + the baseline stills
+progress/shots/hd-stage1/baseline/high-1600/*.png · the DONOR build blender/build_env_stage1_kit.py +
+blender/stage1_straw.py (read-only: learn the frames, names, COLOR_0 encoding and sidecar format; do NOT modify them) ·
+how the game consumes the kit: src/levels/stages/stage1/kit.js (COLOR_0 RGBA; alpha = ember weight; a vertex may glow
+only where red > green × 1.1 on opaque wood ("fracture face"), straw uses alpha directly; flames/smoke anchors per hut
+seed from the sidecar warm the nearby vertices) and src/levels/stages/stage1/huts.js `buildBakedHut` + the HUTS table in
+src/levels/stages/stage1.js (seeds, burning/gutted/collapse/holes per hut) · docs/notes/lookdev-stage1.md (the r10-r16
+board history: what the critics marked down on these huts) · .claude/skills/kca-model-builder/SKILL.md +
+references/build-script-rules.md + qa-guide.md · docs/ART_PIPELINE.md "High-detail tier" (texture format/sizes).
+
+WHAT YOU DELIVER: the HD VARIANT of `env_stage1_kit`:
+  progress/tmp/hd-s1-huts/release/env_stage1_kit.hd.glb  + env_stage1_kit.hd.json (sidecar)
+- SAME contract as the Low kit so kit.js works unchanged: meshes `hut_3, hut_5, hut_7, hut_11, hut_13, hut_17, hut_19`,
+  `straw_3, straw_7, straw_11, straw_13, straw_19`, `stone_0, stone_1, stone_2`; the same per-hut local frames/origins
+  (huts.js places them by seed); COLOR_0 RGBA with the same meaning; two materials (opaque baked + alpha straw) with
+  map + normalMap (kit.js builds a Lambert from them; if you want ORM/roughness, ADD it and say so: D can switch the
+  High material to Standard). Sidecar: the same keys as env_stage1_kit.json (version, huts[seed].flames/smoke/door/
+  walls/damage, stoneBake, triangles…) with flames/smoke anchors RE-DERIVED on your new geometry (flames sit on the
+  burnt hole rims; smoke above the holes). Bump "version"/"revision" so it is identifiable.
+- Build script: a NEW file blender/build_env_stage1_kit_hd.py (+ helpers blender/stage1_hd_*.py if useful), one CONFIG
+  dict, deterministic, --preview/--fast/--release, output to progress/tmp/hd-s1-huts/. You may import from the donor
+  scripts and blender/lib (read-only) but never edit them.
+
+THE FORMS (the refs show the target; the lessons decide the construction)
+- Timber (posts, plates, rafters, battens, door frames): barked logs and split timbers with FLAT POLYGONAL
+  cross-sections (6-9 sides, slightly irregular), hard crease normals, split/checked and charred ends, pegged and lashed
+  joints, a sag or bow on long members, a fallen or hanging rafter on damaged huts. Not round tubes, not boxes.
+- Walls: wattle panels (woven withies with real gaps) and daub with broken-off patches showing laths; burnt lower edges.
+- Foundations: fractured field stones in 3+ sizes with split faces, gaps, burial, soot rising and moss low (use
+  hut-gutted.png's stones, NOT hut-burning.png's cubes).
+- Thatch: layered SAGGING clumps with IRREGULAR courses (vary course height, overlap, bundle size, droop at the eaves),
+  geometry for the clump mass + alpha fringe cards for the edges; charred, collapsed edges around holes; unburnt thatch
+  varies from tan to grey-brown (weathering), never one uniform tan. Do NOT copy hut-burning.png's even shingle tiers.
+- Holes: you must see INTO them at the game camera: charred battens/rafters crossing the opening, a dark interior with
+  depth, glowing ember rims only on fracture faces (COLOR_0 rule), no flat black void, no clean cut-out.
+- Variety: each hut keeps its HUTS identity (burning/gutted/collapse/hole side) but no two share a door, lattice or
+  roof silhouette.
+- Bake AO/cavity into the albedo like the donor (crevice darkening is what reads at game distance). Value: match the
+  donor's albedo statistics (never brighter); fire light comes from the game.
+
+BUDGET: ≤ 60k triangles per hut including its straw (≤ 420k total; report per mesh); stones ≤ 1.5k each; one hut atlas
+4096² (albedo + normal; + ORM if added) and one straw sheet ≤ 2048x1024 (alpha); file ≤ 60 MB; texture format per
+docs/ART_PIPELINE.md "High-detail tier" (KTX2 if the foundation adopted it). Priority if time runs short: hut_3 (screen
+0 centre), hut_5 (screen 1 left, gutted), hut_7 (screen 1 right), hut_11 (screen 2 centre), then hut_13, hut_19, hut_17.
+A hut you could not improve may stay the donor geometry (copied unchanged into the HD file); say which.
+
+GATES (yours, before you hand off)
+1. qa_model.py on the release GLB (no FAIL; every WARN explained) and validate-glb (prop/env rules); look at the
+   sheets. Island assert in your script (rule 3).
+2. Contract audit (script): every Low mesh name present, same frames (compare each hut's origin and bounding box with
+   the Low kit), COLOR_0 RGBA present, sidecar keys present, anchors inside/at the new hole rims.
+3. In-engine: when the `&hdtry` test switch exists (see docs/notes/hd-r34/foundation.md; D or the foundation adds it),
+   load your candidate from progress/tmp/... on High at the game camera and compare with Low at the same shots
+   (progress/shots/hd-stage1/baseline/high-1600/s0-s2). Until then, judge with Blender renders at the stage camera
+   framing (camera from progress/shots/hd-stage1/baseline/high-1600/*.details.json).
+4. CENTREPIECE CLOSE-UP GATE (rule 5): for hut_3, hut_5, hut_7, hut_11: Low vs HD at the stage camera moved along its
+   view ray (object ≈ 60 % of frame height), same light. Reject any hut that reads worse; keep the donor for it.
+   Panels → progress/shots/hd-stage1/A/.
+
+NOTES + HAND-OFF: docs/notes/hd-r34/stage1-A-huts.md (checkpoint after every milestone: blueprint table per hut with
+tris and method, previews, QA, gate panels, known issues). Final JSON (ONE fenced block):
+{"status":"done|partial","release":["progress/tmp/hd-s1-huts/release/env_stage1_kit.hd.glb","…hd.json"],"sha256":{…},
+ "tris_per_mesh":{…},"textures":["…"],"mb":N,"huts_improved":["hut_3",…],"huts_donor":[…],"contract_audit":"PASS|FAIL",
+ "qa":"PASS|WARN (…)","closeup_panels":["…"],"material_note":"lambert-compatible|needs Standard+ORM",
+ "refs_used":[…],"refs_wanted":[…],"processes_left":"none","notes":"…"}

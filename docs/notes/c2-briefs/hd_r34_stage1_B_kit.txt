@@ -1,0 +1,51 @@
+KCA HIGH-DETAIL r34 — STAGE 1 BUILDER B: STONES, WOOD PROPS, PALISADE + WATCHTOWER (GPT-6.1 Sol, xhigh)
+===================================================================================================
+
+You build three HD-ONLY kit files for the Stage 1 "Ashen Wilds" HIGH-detail tier (the pilot of the high-detail
+program). On High they replace the stage's procedural stones, wood props and palisade; on Low nothing changes. Three
+other children work in parallel with disjoint files: A (Sol max: the huts), C (Sol xhigh: lane + dead trees), D
+(Opus 5.5 xhigh: composition, integration, the single release). You never edit src/ or public/: D places your pieces
+in the scene and promotes your release.
+
+READ FIRST: docs/notes/c2-briefs/hd_r34_common_rules.txt (MANDATORY) · docs/notes/blueprints/stage1_hd.md (you are
+part B) · docs/refs/c2/hd/stage1/REVIEW.md + images (cart-props, palisade, hut-gutted's stones, game-camera s0-s2,
+materials/board) · docs/notes/hd-r34/stage1-baseline.md + the stills in progress/shots/hd-stage1/baseline/high-1600/ ·
+the procedural code you are replacing on High (read-only): src/levels/stages/stage1/props.js (scatterRocks: the 3 kit
+stones `stone_0..2` instanced with scale/yaw/burial; buildWoodProps: crates, barrels, cart, fences, planks, broken
+pots), src/levels/stages/stage1/palisade.js (stakes, rails, breaches, stumps, fallen logs, the half-collapsed burning
+watchtower at x ≈ 31) and the rock lists in src/levels/stages/stage1.js (sizes 0.035-3 m) · docs/notes/lookdev-stage1.md
+(critics: stones faceted/boxy/toy-like "loaves"; props dark plain boxes; debris flat cards) · the kca-model-builder
+skill + references · docs/ART_PIPELINE.md "High-detail tier".
+
+WHAT YOU DELIVER (progress/tmp/hd-s1-kit/release/), each with a placement contract in your notes:
+1. env_stage1_hdx_stones.hd.glb — 8 fractured field-stone variants `stone_hd_0..7` (from fist-size to boulder; split
+   faces with hard creases, chipped edges, flat-ish bedding faces, a few weathered rounded ones; soot/moss low via vertex
+   colour or atlas) + 4 gravel/chip variants `chip_hd_0..3`. Origin at the ground contact centre, +Y up, ~1 m nominal
+   size (D scales them like the procedural rocks), ≤ 3k tris per stone, ≤ 300 per chip. One atlas.
+2. env_stage1_hdx_props.hd.glb — `cart` (broken wagon, spoked wheels, one wheel off), `barrel_a/b` upright with staves
+   + hoops, `barrel_broken` on its side with sprung staves, `crate_a/b/c` (planks, diagonal braces, one split lid),
+   `fence_rail_a/b/c` (split rails + posts, one burnt short), `planks_pile`, `sack_a/b`, `tool_rake`, `tool_spade`,
+   `pot_shards` (a broken-pot cluster), `beam_fallen_a/b` (charred). Origin at ground contact, metres, +Y up, facing +Z.
+   ≤ 150k tris total, one 4096 atlas. These are SET DRESSING ONLY: the gameplay breakables (urn/crate/barrel in
+   src/levels/props/) are out of scope, so make your crates/barrels distinguishable from them (darker, older, broken).
+3. env_stage1_hdx_palisade.hd.glb — 6 stake variants `stake_0..5` (split/pointed/broken/charred tops, bark, a nail or
+   lashing, ±height via D's scale), `rail_a/b` (long split rails), `breach_debris` (fallen stakes + stump), and the
+   `watchtower` (half-collapsed and burning like the procedural one: legs, cross-braces, platform, broken railing,
+   ladder; keep its footprint/height within ±10 % of palisade.js's tower so D can drop it in place; mark flame anchor
+   empties `fx_flame_0..N` where fire should sit). Stakes ≤ 1.5k tris each, tower ≤ 40k, one atlas.
+Construction: flat polygonal cross-sections (not round tubes), hard crease normals, broad planes, chipped/split ends,
+baked AO/cavity in the albedo, charred gradients toward burnt ends. Match the donor's value range (never brighter).
+
+GATES (yours): qa_model.py on each GLB (no FAIL; WARNs explained) + validate-glb; island assert; look at the sheets;
+a contact sheet of every piece (front/3-4) under the stage's dusk light; when the `&hdtry` test switch exists (see
+docs/notes/hd-r34/foundation.md), an in-engine look on High. Close-up gate for the watchtower, the cart and the stones
+(rule 5): HD vs the procedural Low version at the stage camera moved along its view ray. Panels → progress/shots/hd-stage1/B/.
+
+Build scripts: NEW files blender/build_env_stage1_hdx_kit.py (+ helpers blender/stage1_hd_kit_*.py), one CONFIG,
+deterministic, --preview/--fast/--release. Never edit other scripts or blender/lib.
+
+NOTES + HAND-OFF: docs/notes/hd-r34/stage1-B-kit.md (checkpoints; a placement-contract table: node name → what, size,
+origin, suggested placement and variation; tris per node). Final JSON (ONE fenced block):
+{"status":"done|partial","release":["…stones.hd.glb","…props.hd.glb","…palisade.hd.glb"],"sha256":{…},"tris":{…},
+ "textures":["…"],"mb":N,"qa":"…","closeup_panels":["…"],"placement_contract":"docs/notes/hd-r34/stage1-B-kit.md#…",
+ "refs_used":[…],"refs_wanted":[…],"processes_left":"none","notes":"…"}

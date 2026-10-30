@@ -1,0 +1,46 @@
+KCA HIGH-DETAIL r34 — RULES FOR EVERY BUILDER / FIXER / QA CHILD (mandatory; your brief points here)
+==================================================================================================
+
+Repo /home/knotz2/code/KnotzCopperAx, branch hd-stages-r34 (never switch branches, never commit, never push; the
+orchestrator commits). Node: N=/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (a harmless
+"fnm env" error may print). Do NOT start subagents. Stay inside your brief's file ownership.
+
+THE PROGRAM: every stage gets a HIGH-detail tier loaded only on the High preset; the current assets are the Low tier and
+must stay byte-identical. Engine contract: docs/notes/hd-r34/foundation.md (READ §1-§3: `ctx.detail`, HD manifest
+src/assets/manifestHd.js, file naming `<assetId>.hd.glb` (+ `.hd.json` sidecars), variants vs HD-only extras,
+`assets.sidecar()`, `hd.render` options, eviction rules) and docs/ART_PIPELINE.md "High-detail tier" (texture format,
+sizes, export recipe). Method: .claude/skills/kca-model-builder/SKILL.md + references (blueprint → parametric build →
+qa_model.py → release → in-engine checks).
+
+1. DEV SERVER: :5190 is the systemd user service `kca-dev-5190` and serves this working tree (the owner may be
+   playtesting). Never kill it, never kill vite/node by pattern (no pkill -f vite, killall node, fuser -k). If down:
+   `systemctl --user restart kca-dev-5190`. Every save is live: never leave the build broken.
+2. BLENDER only via `node tools/blender-run.mjs` (max 3 Blenders machine-wide, memory gate, GPU turn-taking with
+   captures; ONE Blender job of your own at a time). Never call blender directly, never run tools/doctor.mjs
+   diagnostics that invoke Blender. Set `KCA_CYCLES_DEVICE=CPU` for every job that does not bake (sculpt, export, QA) so
+   it does not queue behind captures. Use --preview/--fast while iterating and ONE release build at the end.
+3. clean_form / island cleanup keeps only the largest island and once SILENTLY dropped a designed part that still passed
+   QA. Assert on discarded islands (count and vertex size) in your script and fail loudly.
+4. CAPTURES only via tools/capture.mjs (shared Xvfb, real GPU; a SwiftShader renderer is an error), at most 2 of your
+   own at a time. Read every report: 0 page errors, 0 console errors. Check `__KCA.info().hd.current.items[*].status`
+   reads 'hd' for your files (a silent fallback reads 'low' plus ONE warning).
+5. CENTREPIECE GATE: every new or rebuilt focal form gets a close-up before/after at the stage camera (the camera moved
+   along its own view ray, same yaw/pitch, object ≈ 60 % of frame height, same light). Reject a form that reads worse
+   up close than the Low one, even if other numbers improve. What read at about 72 px/m: flat polygonal cross-sections
+   (not round tubes), hard crease normals, recessed fields behind rims, proud plates, radial grooves, baked crevice
+   darkening. Small rounded bumps read as a zipper. Broad planes with hard edges + baked occlusion beat noise.
+6. VARIATION from the start: sizes, rotation, lean, wear, burial, set dressing per screen. Repeated slabs/rows/clusters
+   were marked down on every stage. Changes must be visible at game size (1600x900).
+7. VALUE: never brighten or saturate an albedo to win contrast; use light, rim, hue and value planning. Keep mud/stone
+   matte; no mirror puddles or wet glare (it cost Stage 4 points). Fire only at authored sources.
+8. FROZEN: heroes, enemies, bosses, mounts, weapons, their clips and materials; gameplay (collision, groundAt, lanes,
+   props' loot/HP, wave scripts); shared code (src/render/**, src/anim/**, src/vfx/**, blender/lib/**, tools/lib/**)
+   except an additive, opt-in change your brief explicitly allows (one atomic write; note it in docs/CHANGELOG_SHARED.md).
+   Low scripts/assets (the files the Low tier ships, and their build scripts) are never modified.
+9. PERF: Low ≤ 12 ms ≈1650 Ti every stage × phase (unchanged by definition: prove with tools/hd/lowproof.mjs at release).
+   High: native 2560x1440 ≤ 12 ms raw RTX 5070 (tools/hd/highgate.mjs). Stage budgets are in the blueprint. Delete any
+   public/_bench output you create. Check `free -g` before heavy runs.
+10. HYGIENE: close every process you start (browsers, servers, monitors) by PID. Scratch under progress/tmp/<your dir>/.
+    Write checkpoint notes after every milestone in your notes file, so a successor can continue if you are cut off.
+11. REFERENCES: docs/refs/c2/hd/<stage>/ + its REVIEW.md (what to use and what to IGNORE in each image). Reference only;
+    never ship or project those pixels. Report `refs_used` and `refs_wanted` in your final JSON.

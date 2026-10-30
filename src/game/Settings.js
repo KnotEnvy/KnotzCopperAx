@@ -1,8 +1,9 @@
 // Settings: player options persisted in localStorage (wrapped; falls back to defaults) and applied to services.
-//   settings.get() → { master, music, sfx (0..10), difficulty: easy|normal|hard, quality: high|low }
+//   settings.get() → { master, music, sfx (0..10), difficulty: easy|normal|hard, quality: high|low, detail: high|low }
+//   detail (HD r34): High-detail stage assets on the High preset ('low' = standard assets); applies on reload (core/config.js)
 //   settings.set(patch, game) persists + applies        settings.apply(game) at boot
 const KEY = 'kca.settings.v1';
-export const DEFAULTS = { master: 8, music: 6, sfx: 9, difficulty: 'normal', quality: 'high' };
+export const DEFAULTS = { master: 8, music: 6, sfx: 9, difficulty: 'normal', quality: 'high', detail: 'high' };
 export const DIFFICULTY = {
   // enemies/players = team damage scale; attackers = how many enemies may commit to one hero at once (attack tokens,
   // DESIGN §4); hold = ticks a token is held before it must be passed on (longer = more sustained pressure).

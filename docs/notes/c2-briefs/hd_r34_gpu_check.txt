@@ -1,0 +1,64 @@
+KCA HIGH-DETAIL r34 — STEP 0c: FIRST-LAUNCH SLOW-GPU CHECK (Claude Sonnet 5.5, high)
+===================================================================================
+
+OWNER (2026-10-30): "we should probably have a check for slow gpu's - otherwise load on high."
+Context: the default graphics preset is High (src/game/Settings.js DEFAULTS.quality = 'high'). High is getting
+High-detail stage assets (bigger downloads, more VRAM; see docs/notes/hd-r34/foundation.md). A first-time player on a
+weak GPU (the owner's GTX 1650 Ti laptop class, integrated graphics, software rendering) should start on Low; everyone
+else starts on High. You are a child of the high-detail orchestrator (Claude Opus 5.5). Do the work yourself: do NOT
+start subagents.
+
+Repo: /home/knotz2/code/KnotzCopperAx, branch hd-stages-r34 (never switch branches, never commit, never push).
+Node: N=/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (a harmless "fnm env" error may print).
+Read first: docs/notes/hd-r34/foundation.md (the tier contract as built: quality, detail, game.detail),
+docs/notes/hd-r34/ux.md (the Options "Stage detail" row), src/core/config.js (savedQuality(), parseParams: quality is
+decided at module load, before the renderer exists), src/game/Settings.js, src/ui/screens/options.js, docs/PERF.md §0
+(how the 1650 Ti is the Low target).
+
+WHAT TO BUILD
+1. Classifier, a new module (e.g. src/core/gpuTier.js): `classifyGpu(rendererString) → { tier: 'low'|'high', reason }`.
+   Get the string synchronously with a throwaway canvas + WebGL2 context and WEBGL_debug_renderer_info
+   (UNMASKED_RENDERER_WEBGL; Chrome wraps it as "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 Ti ..., D3D11)"), then release
+   that context (WEBGL_lose_context). Low when: software renderers (SwiftShader, llvmpipe, Microsoft Basic Render,
+   "Software"); integrated GPUs (Intel HD/UHD/Iris/Iris Xe/Arc integrated naming, AMD "Radeon(TM) Graphics"/Vega iGPUs,
+   Mali/Adreno); NVIDIA GTX 9xx/10xx/16xx, MX-series, GT-series; AMD RX 4xx/5xx/5500/6400/6500 and older. High
+   otherwise, including unknown strings (owner: "otherwise load on high"). Use your judgement for Apple GPUs and write
+   the reasoning down. No WebGL2 at all → Low.
+2. First launch only: when there is NO saved quality yet, no &quality URL param, and not capture mode (&capture=1 must
+   stay deterministic: High as today), run the check once, save the result as the quality setting with
+   `qualitySource: 'auto'` (and the reason) so it never re-runs on later boots. Choosing Graphics in Options sets
+   qualitySource 'user'. Saved user choices always win. A URL test switch `&gpucheck=<renderer string>` (or `&gpucheck=1`
+   to force a re-run) lets QA simulate any GPU without touching localStorage permanently (document it).
+3. Options: next to the Graphics value show a small "(auto)" while qualitySource is 'auto'. Keep the existing style.
+4. Runtime backup (secondary, keep it small): on High, if the renderer's dynamic resolution (src/render/Renderer.js
+   DRS) sits at its floor for about 20 s of gameplay in the first stage played, show ONE non-blocking hint (styled like
+   the game's UI, a few seconds, never during a boss intro): "Running slow? Try Graphics: Low in Options." Never
+   auto-switch or reload mid-game. Show it at most once per install (saved flag). If DRS state is not reachable from
+   the UI without touching render code, read it through an existing public field; do NOT edit src/render/**.
+
+LOW AND CAPTURES MUST NOT CHANGE
+- Capture mode and any URL with &quality= skip the check entirely: same code path, same timing as today.
+- The Low render path, assets and settings shape for existing users stay as they are (a user who already saved
+  quality='low' or 'high' sees no change).
+- 0 console errors; the throwaway context must not leak (check `__KCA.info()` / no extra canvases left in the DOM).
+
+VERIFY
+- A table of 20+ real renderer strings → tier (include the GTX 1650 Ti string above, RTX 5070/4060/3060, GTX 1060/1080,
+  RX 580/6600/7800, Intel UHD 620 / Iris Xe, AMD Radeon(TM) Graphics, Apple M1/M2/M3 Pro, SwiftShader, llvmpipe), as
+  a small node test you can rerun (tools/hd/gpucheck.test.mjs) plus the table in your notes.
+- In the browser (tools/capture.mjs only, shared Xvfb, real GPU): this machine's RTX 5070 → High; &gpucheck with the
+  1650 Ti string on a fresh profile → Low and "(auto)" in Options; a saved user choice is respected.
+- Panels: Options with "(auto)", and the slow hint, under progress/shots/hd-r34/gpucheck/.
+
+OWNERSHIP: src/core/gpuTier.js (new), src/core/config.js (savedQuality / first-run hook only, one atomic write),
+src/game/Settings.js (qualitySource key only), src/ui/screens/options.js and one new small src/ui module for the hint,
+tools/hd/gpucheck.test.mjs, docs/notes/hd-r34/gpucheck.md, a line in docs/CHANGELOG_SHARED.md. Nothing else.
+
+HOUSE RULES: :5190 is the systemd service `kca-dev-5190`; never kill it or kill vite/node by pattern (restart with
+`systemctl --user restart kca-dev-5190` if down). Every save is live: never leave the build broken; `node --check`
+before writing; one write per shared file. Close every browser you start, by PID. Don't touch heroes, enemies, bosses,
+stage scene code or render code.
+
+FINAL REPORT (end with ONE fenced json block):
+{"status":"done|partial","files_changed":["..."],"classifier_table":"<path>","fresh_5070":"high","fresh_1650ti":"low",
+ "user_choice_respected":true,"capture_mode_unchanged":true,"slow_hint":"<how it triggers>","console_errors":0,"notes":"…"}

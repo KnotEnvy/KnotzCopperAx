@@ -6,7 +6,7 @@
 //   game.renderer (render/Renderer) · game.scene · game.cameraRig · game.camera · game.world · game.bus
 //   game.input · game.rng · game.fxRng · game.assets · game.anim (ClipLibrary) · game.combat · game.vfx
 //   game.magic · game.audio · game.ui · game.levels (LevelDirector) · game.session · game.flow · game.ai
-//   game.mounts · game.params · game.quality
+//   game.mounts · game.params · game.quality · game.detail ('high' | 'low': HD r34 stage-detail tier, core/config.js)
 //
 // Systems: game.addSystem({ name, order, update(dt), frozenUpdate?(dt), render?(alpha, frameDt), freezable? })
 //   order: bots −10 · input 0 · timers 5 · ai 10 · world 20 · mounts 25 · combat 30 · combo 35 · level 40 · magic 45
@@ -26,6 +26,8 @@ export class Game {
     this.container = container;
     this.params = params;
     this.quality = QUALITY;
+    /** HD r34: effective stage-detail tier for this page ('high' only on quality=high; see core/config.js). */
+    this.detail = params && params.detail === 'high' && QUALITY.name === 'high' ? 'high' : 'low';
     this.tick = 0;
     this.time = 0;          // sim seconds
     this.realTime = 0;      // unscaled seconds since boot (UI, time fx)

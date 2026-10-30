@@ -1,0 +1,170 @@
+{
+  "generator": "image_gen__imagegen",
+  "reference_only": true,
+  "outputs": [
+    {
+      "output": "game-camera/s0.png",
+      "input_frame": "progress/shots/hd-stage1/baseline/high-1600/s0-2P-brann-gorrim.png",
+      "input_sha256": "210560120123386e29a173cdfd0a06eb56c9b59040aade16a322a482c8d1900d",
+      "prompt_file": "game-camera/s0.prompt.txt",
+      "attempts": 2,
+      "selected_attempt": 1,
+      "other_prompt_files": [
+        "game-camera/s0.attempt2.prompt.txt"
+      ],
+      "composition": "Main huts, heroes and foreground props retain the broad arrangement; fine details drift.",
+      "known_issues": [
+        "Heroes are not pixel-identical to input; face and costume details drift.",
+        "Ruts remain broadly parallel; distant structures and details change."
+      ]
+    },
+    {
+      "output": "game-camera/s1.png",
+      "input_frame": "progress/shots/hd-stage1/baseline/high-1600/s1-2P-brann-gorrim.png",
+      "input_sha256": "39eb74f4991add8c44f0745669bc2816c5bf94645e7de1f5bf7cddc941b1cda5",
+      "prompt_file": "game-camera/s1.prompt.txt",
+      "attempts": 2,
+      "selected_attempt": 1,
+      "other_prompt_files": [
+        "game-camera/s1.attempt2.prompt.txt"
+      ],
+      "composition": "Main huts, heroes and foreground props retain the broad arrangement; fine details drift.",
+      "known_issues": [
+        "Heroes are not pixel-identical to input; face and costume details drift.",
+        "Ruts remain broadly parallel; distant structures and details change."
+      ]
+    },
+    {
+      "output": "game-camera/s2.png",
+      "input_frame": "progress/shots/hd-stage1/baseline/high-1600/s2-2P-brann-gorrim.png",
+      "input_sha256": "9150ac2f1e2516028a702d967316118eb146ed943cfc8c69c8899c8ea341de95",
+      "prompt_file": "game-camera/s2.prompt.txt",
+      "attempts": 2,
+      "selected_attempt": 1,
+      "other_prompt_files": [
+        "game-camera/s2.attempt2.prompt.txt"
+      ],
+      "composition": "Main huts, heroes and foreground props retain the broad arrangement; fine details drift.",
+      "known_issues": [
+        "Heroes are not pixel-identical to input; face and costume details drift.",
+        "Ruts remain broadly parallel; distant structures and details change."
+      ]
+    },
+    {
+      "output": "centrepieces/hut-burning.png",
+      "input_frame": "docs/refs/c2/hd/stage1/centrepieces/hut-burning.input.png",
+      "input_sha256": "26c1e77642f27fe5f97505dc465ed816f976c49401d28a62c68500a7cc0616c2",
+      "source_game_camera": "game-camera/s0.png",
+      "original_frame": "progress/shots/hd-stage1/baseline/high-1600/s0-2P-brann-gorrim.png",
+      "original_frame_sha256": "210560120123386e29a173cdfd0a06eb56c9b59040aade16a322a482c8d1900d",
+      "prompt_file": "centrepieces/hut-burning.prompt.txt",
+      "attempts": 2,
+      "selected_attempt": 2,
+      "other_prompt_files": [
+        "centrepieces/hut-burning.attempt1.prompt.txt"
+      ],
+      "composition": "Same crop and principal subject arrangement; local forms vary.",
+      "known_issues": [
+        "Minor roof and stone shape drift; sword fragment altered."
+      ]
+    },
+    {
+      "output": "centrepieces/hut-gutted.png",
+      "input_frame": "docs/refs/c2/hd/stage1/centrepieces/hut-gutted.input.png",
+      "input_sha256": "09ef8beea3a4834aeead9d31c2fe4775025d5694306573e06835b2422f8b56b6",
+      "source_game_camera": "game-camera/s1.png",
+      "original_frame": "progress/shots/hd-stage1/baseline/high-1600/s1-2P-brann-gorrim.png",
+      "original_frame_sha256": "39eb74f4991add8c44f0745669bc2816c5bf94645e7de1f5bf7cddc941b1cda5",
+      "prompt_file": "centrepieces/hut-gutted.prompt.txt",
+      "attempts": 2,
+      "selected_attempt": 2,
+      "other_prompt_files": [
+        "centrepieces/hut-gutted.attempt1.prompt.txt"
+      ],
+      "composition": "Same crop and principal subject arrangement; local forms vary.",
+      "known_issues": [
+        "Partial hero details change and the original interior glow is removed."
+      ]
+    },
+    {
+      "output": "centrepieces/hut-burning-b.png",
+      "input_frame": "docs/refs/c2/hd/stage1/centrepieces/hut-burning-b.input.png",
+      "input_sha256": "cebdcfbef697eb5e00f04928cbe38664c79e929fbeb2f3f5f160804d4a4ee9cf",
+      "source_game_camera": "game-camera/s2.png",
+      "original_frame": "progress/shots/hd-stage1/baseline/high-1600/s2-2P-brann-gorrim.png",
+      "original_frame_sha256": "9150ac2f1e2516028a702d967316118eb146ed943cfc8c69c8899c8ea341de95",
+      "prompt_file": "centrepieces/hut-burning-b.prompt.txt",
+      "attempts": 2,
+      "selected_attempt": 2,
+      "other_prompt_files": [
+        "centrepieces/hut-burning-b.attempt1.prompt.txt"
+      ],
+      "composition": "Same crop and principal subject arrangement; local forms vary.",
+      "known_issues": [
+        "Partial hero details drift; hut roof and flame shapes change."
+      ]
+    },
+    {
+      "output": "centrepieces/palisade.png",
+      "input_frame": "docs/refs/c2/hd/stage1/centrepieces/palisade.input.png",
+      "input_sha256": "de0aa6d154b1d8712507c08a15c14d7b8af9025449ad2b1aa279fe65817c3d5c",
+      "source_game_camera": "game-camera/s0.png",
+      "original_frame": "progress/shots/hd-stage1/baseline/high-1600/s0-2P-brann-gorrim.png",
+      "original_frame_sha256": "210560120123386e29a173cdfd0a06eb56c9b59040aade16a322a482c8d1900d",
+      "prompt_file": "centrepieces/palisade.prompt.txt",
+      "attempts": 2,
+      "selected_attempt": 2,
+      "other_prompt_files": [
+        "centrepieces/palisade.attempt1.prompt.txt"
+      ],
+      "composition": "Same crop and principal subject arrangement; local forms vary.",
+      "known_issues": [
+        "Stake arrangement changes and orange background glow remains at far left."
+      ]
+    },
+    {
+      "output": "centrepieces/cart-props.png",
+      "input_frame": "docs/refs/c2/hd/stage1/centrepieces/cart-props.input.png",
+      "input_sha256": "9dc8a3693edf7ae31fda11946cacaf866eb8d1119aeb30dd3ffdfa7979adf7e6",
+      "source_game_camera": "game-camera/s0.png",
+      "original_frame": "progress/shots/hd-stage1/baseline/high-1600/s0-2P-brann-gorrim.png",
+      "original_frame_sha256": "210560120123386e29a173cdfd0a06eb56c9b59040aade16a322a482c8d1900d",
+      "prompt_file": "centrepieces/cart-props.prompt.txt",
+      "attempts": 1,
+      "selected_attempt": 1,
+      "other_prompt_files": [],
+      "composition": "Same crop and principal subject arrangement; local forms vary.",
+      "known_issues": [
+        "Some crate and wheel details differ from crop."
+      ]
+    },
+    {
+      "output": "centrepieces/ground.png",
+      "input_frame": "docs/refs/c2/hd/stage1/centrepieces/ground.input.png",
+      "input_sha256": "6eb3916c3949fffa435940abf053b12db089ad3d625632cd85a0429f29ec62f4",
+      "source_game_camera": "game-camera/s0.png",
+      "original_frame": "progress/shots/hd-stage1/baseline/high-1600/s0-2P-brann-gorrim.png",
+      "original_frame_sha256": "210560120123386e29a173cdfd0a06eb56c9b59040aade16a322a482c8d1900d",
+      "prompt_file": "centrepieces/ground.prompt.txt",
+      "attempts": 1,
+      "selected_attempt": 1,
+      "other_prompt_files": [],
+      "composition": "Same crop and principal subject arrangement; local forms vary.",
+      "known_issues": [
+        "Ruts remain nearly parallel; partial feet and stones differ slightly."
+      ]
+    },
+    {
+      "output": "materials/board.png",
+      "input_frame": null,
+      "input_sha256": null,
+      "prompt_file": "materials/board.prompt.txt",
+      "attempts": 1,
+      "selected_attempt": 1,
+      "composition": "Generated 3 by 2 material board; no input frame.",
+      "known_issues": [
+        "Mud tile includes subtle wet highlights and grass tile has some perspective."
+      ]
+    }
+  ]
+}
