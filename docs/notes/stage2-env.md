@@ -245,3 +245,19 @@ $N --check src/levels/stages/stage2.js
 - Shared-renderer follow-up: GPU remains9.29ms≈1650Ti,12clean,0new gameplay programs. The first supplemental `shared-final` diagnostic imported the unversioned characterLook URL while Vite had timestamped the live module, so it measured/mutated a second unused uniform singleton (key0,scene1); its environment A/B and cleanup probe are INVALID/superseded. Production stage2 import is correct. Fixed only the private `verify.mjs` to import the actual resource URL already loaded by the page; rerun=`shared-final-verified`. The original `stage2-after` probe had key1.2/scene.15 and was valid. Enemy Art's unchanged lineup script still logs the unversioned module; use the wrapper's `verification.json.setup` for the authoritative runtime uniforms.
 
 - Shared-renderer final VERIFIED: `shared-final-verified` uses the actual timestamped uniform singleton. Scene(.15,.15,.15,0),121programs/0unlinked; dispose and real stage1 transition restore(1,1,1,0),0errors. New torso values straw35.6/rust23.7/violet18.6/iron32.5/blue17.4/green21.8% (vs same S1 reference; max3.3pp). All three environment crops are byte-identical,0.0% mean change (`environment-crops.json`); no claim of full-page byte identity including UI/outside-ROI content. Fresh `perf-shared-final`:9.29ms≈1650Ti,12clean,0newprograms,147calls/604k,8.94passPx; JSmax113ms. Fresh isolated build passes. Shared-final source hashes unchanged at completion; all owned processes exited. The original measurement table remains the isolated before/after, with this supplemental run showing compatibility with Heroes' concurrent close-camera rim change. Exact recheck commands are the final verification/perf commands above with output directories `shared-final-verified` and `perf-shared-final`.
+
+## env-r33 first-build release (2026-10-30, integration Opus 5.5) — promoted (village + corrected water; donor shell)
+- Village (`stage2/village.js`): four supported, lashed hut families at the rear/side (drying frame, thatched lean-to, plank
+  awning deck, net rack), spreader feet + lashings on every stilt/post; duplicate rope draw removed. +17.3 k tris / +2 draws
+  High, +9.2 k / +2 Low.
+- Water (`stage2/water.js`, `stage2.js`): the first build's foam was rejected (angular white sheets: broad saturated births +
+  a per-vertex crest term thresholded across 2.4 m triangles). One bounded correction: porous, domain-warped cellular foam
+  that hugs the real scalloped lip only in active surge stretches, thin fragmented strands that die within ~1.5 m, ≤ 0.8 mix,
+  no crest term, never emissive.
+- Shell/neck: donor `shell.js` / `tortoise.js` retained (both Sol pairs rejected). Bullseye rings and the rectangular
+  neck-side patch REMAIN — known gap for board r9 / the single fix.
+- Numbers: 10/10 matched windows identical to baseline (every sample + end, both Captains windows with default boss fade),
+  0 errors. Low ≈1650 Ti max 8.62 ms (base 8.52); native High max 1.88 ms raw (base 1.86). The first build's late 1P Captains
+  difference is a timing-selected bistable end state (an unmodified build flips to it under a different harness); see
+  `progress/tmp/env-r33-first-integration/Stage2-release.md` §3.
+- Evidence: `progress/shots/stage2-env/env-r33-build-release/INDEX.md` (panels, crops, foam strips START|FIRST BUILD|FINAL).

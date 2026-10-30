@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "scene": "stage2-env",
+  "round": "r33",
+  "date": "2026-10-30",
+  "purpose": "Internal design reference targets only; never ship generated pixels.",
+  "approval": "Pending orchestrator review. This manifest does not approve building or promotion.",
+  "artist": "Sol 6.1 xhigh",
+  "generation_backend": "Built-in image_gen__imagegen; no explicit image-model override or CLI fallback.",
+  "rationale": "Continuous dark horn scutes with quiet centres and broken edge-directed growth, no radial bullseyes/neck rectangle; practical supported background village variation and intermittent foam at actual shell-water contact.",
+  "source_evidence": [
+    {
+      "path": "progress/shots/stage2-env/env-r33-baseline/s2-scr2-1P-seraphine/frame_0000.png",
+      "bytes": 1870179,
+      "sha256": "8c07428edcfdf18f875a9da3b98f701755fc2fe094d8550ba5af79f229d8983a",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "path": "progress/shots/stage2-env/env-r33-baseline/s2-scr0-1P-brann/frame_0000.png",
+      "bytes": 1918919,
+      "sha256": "01077e0d7e028c69e843dc6b1ba2e6788baa29fd7c9bffcaace7328bb07d9ede",
+      "width": 1600,
+      "height": 900
+    }
+  ],
+  "capture_details": {
+    "path": "progress/shots/stage2-env/env-r33-baseline/s2-scr2-1P-seraphine/details.json",
+    "bytes": 5454,
+    "sha256": "34dd86dc5a9dc2f7155bdd8bf8ddfe0275eb7d64140f7b0b387e9d92d0c6d991"
+  },
+  "frame_0000_sample": {
+    "f": 0,
+    "tick": 495,
+    "cam": {
+      "pos": [
+        40.761,
+        4.1,
+        14.931
+      ],
+      "quat": [
+        -0.08571,
+        0,
+        0,
+        0.99632
+      ],
+      "fov": 32,
+      "near": 0.1,
+      "far": 600,
+      "aspect": 1.7777777777777777
+    },
+    "heroes": [
+      {
+        "id": "seraphine",
+        "pos": [
+          38.266,
+          0,
+          0.605
+        ],
+        "hp": 48,
+        "alive": true
+      }
+    ]
+  },
+  "generations": [
+    {
+      "id": "game-camera-target-v1",
+      "tool": "image_gen__imagegen",
+      "mode": "built_in",
+      "transparent_background": false,
+      "prompt": {
+        "path": "docs/refs/c2/envs/stage2-env/r33/prompts/game-camera-target-v1.txt",
+        "bytes": 3626,
+        "sha256": "d5f8beaf8fef6615a10b1ca6fdd4d60ba0e2fa885ab04b31670934edc47134c3"
+      },
+      "input_images": [
+        {
+          "role": "edit_target",
+          "path": "progress/shots/stage2-env/env-r33-baseline/s2-scr2-1P-seraphine/frame_0000.png",
+          "bytes": 1870179,
+          "sha256": "8c07428edcfdf18f875a9da3b98f701755fc2fe094d8550ba5af79f229d8983a",
+          "width": 1600,
+          "height": 900
+        },
+        {
+          "role": "supporting_context_only",
+          "path": "progress/shots/stage2-env/env-r33-baseline/s2-scr0-1P-brann/frame_0000.png",
+          "bytes": 1918919,
+          "sha256": "01077e0d7e028c69e843dc6b1ba2e6788baa29fd7c9bffcaace7328bb07d9ede",
+          "width": 1600,
+          "height": 900
+        }
+      ],
+      "original_generated_path": "/home/knotz2/.codex/generated_images/01a18ce0-493d-75b0-aeec-6551e76fa4d0/exec-1b128277-56db-4105-8757-df8b77512e2c.png",
+      "output": {
+        "path": "docs/refs/c2/envs/stage2-env/r33/game-camera-target-v1.png",
+        "bytes": 2462356,
+        "sha256": "9a06602cf94f0c9e5d5ea0fb5674c393a8cbdddbcbeb9e8aaac69cce5986e967",
+        "width": 1672,
+        "height": 941
+      },
+      "selection": "superseded",
+      "selection_reason": "Rings removed and village improved; centres noisy and foreground foam missing."
+    },
+    {
+      "id": "material-focal-sheet-v1",
+      "tool": "image_gen__imagegen",
+      "mode": "built_in",
+      "transparent_background": false,
+      "prompt": {
+        "path": "docs/refs/c2/envs/stage2-env/r33/prompts/material-focal-sheet-v1.txt",
+        "bytes": 3764,
+        "sha256": "4b71bd3ccb6ff362e741637208f04061007e6354c778e9f7f115f596dc98b0e3"
+      },
+      "input_images": [
+        {
+          "role": "material_context_reference",
+          "path": "progress/shots/stage2-env/env-r33-baseline/s2-scr2-1P-seraphine/frame_0000.png",
+          "bytes": 1870179,
+          "sha256": "8c07428edcfdf18f875a9da3b98f701755fc2fe094d8550ba5af79f229d8983a",
+          "width": 1600,
+          "height": 900
+        },
+        {
+          "role": "village_water_reference",
+          "path": "progress/shots/stage2-env/env-r33-baseline/s2-scr0-1P-brann/frame_0000.png",
+          "bytes": 1918919,
+          "sha256": "01077e0d7e028c69e843dc6b1ba2e6788baa29fd7c9bffcaace7328bb07d9ede",
+          "width": 1600,
+          "height": 900
+        }
+      ],
+      "original_generated_path": "/home/knotz2/.codex/generated_images/01a18ce0-493d-75b0-aeec-6551e76fa4d0/exec-3cec8f97-8f72-487b-92ef-4d4199967e55.png",
+      "output": {
+        "path": "docs/refs/c2/envs/stage2-env/r33/material-focal-sheet-v1.png",
+        "bytes": 2740746,
+        "sha256": "94f70d04cbc4ebdb5453e40576f832927f9dc79a391320a30cb1fa837345455c",
+        "width": 1672,
+        "height": 940
+      },
+      "selection": "rejected",
+      "selection_reason": "Bullseyes leaked into insets and village panel; foam too continuous."
+    },
+    {
+      "id": "game-camera-target-v2",
+      "tool": "image_gen__imagegen",
+      "mode": "built_in",
+      "transparent_background": false,
+      "prompt": {
+        "path": "docs/refs/c2/envs/stage2-env/r33/prompts/game-camera-target-v2.txt",
+        "bytes": 1979,
+        "sha256": "fbaa122ffcc820f0739f9034279aa6d7e5a500abdd63dd37b63aca5b2370d383"
+      },
+      "input_images": [
+        {
+          "role": "edit_target",
+          "path": "docs/refs/c2/envs/stage2-env/r33/game-camera-target-v1.png",
+          "bytes": 2462356,
+          "sha256": "9a06602cf94f0c9e5d5ea0fb5674c393a8cbdddbcbeb9e8aaac69cce5986e967",
+          "width": 1672,
+          "height": 941
+        }
+      ],
+      "original_generated_path": "/home/knotz2/.codex/generated_images/01a18ce0-493d-75b0-aeec-6551e76fa4d0/exec-9dd12cd7-1197-43ec-9556-50cd8c2df5a7.png",
+      "output": {
+        "path": "docs/refs/c2/envs/stage2-env/r33/game-camera-target-v2.png",
+        "bytes": 2266252,
+        "sha256": "406fe16ef236a4b6cbd8e124e0b70bc2e5d469379d07814c2dd707229c999c9d",
+        "width": 1672,
+        "height": 941
+      },
+      "selection": "superseded",
+      "selection_reason": "Foreground foam still missing; broad centres still too grainy."
+    },
+    {
+      "id": "material-focal-sheet-v2",
+      "tool": "image_gen__imagegen",
+      "mode": "built_in",
+      "transparent_background": false,
+      "prompt": {
+        "path": "docs/refs/c2/envs/stage2-env/r33/prompts/material-focal-sheet-v2.txt",
+        "bytes": 1659,
+        "sha256": "fb7eabaa4e43481cafbab99b4684f1e408ba230cb2d8e600887d3fd5760b4cd5"
+      },
+      "input_images": [
+        {
+          "role": "edit_target",
+          "path": "docs/refs/c2/envs/stage2-env/r33/material-focal-sheet-v1.png",
+          "bytes": 2740746,
+          "sha256": "94f70d04cbc4ebdb5453e40576f832927f9dc79a391320a30cb1fa837345455c",
+          "width": 1672,
+          "height": 940
+        }
+      ],
+      "original_generated_path": "/home/knotz2/.codex/generated_images/01a18ce0-493d-75b0-aeec-6551e76fa4d0/exec-a2aca503-b448-4bd0-8e2f-b6fe063383a1.png",
+      "output": {
+        "path": "docs/refs/c2/envs/stage2-env/r33/material-focal-sheet-v2.png",
+        "bytes": 2595022,
+        "sha256": "c6ebf4917aeb068dd209d603d510309dffa0e9d3163c55139190d44e3811f607",
+        "width": 1672,
+        "height": 940
+      },
+      "selection": "preferred",
+      "selection_reason": "Residual bullseyes corrected throughout panels/insets; broken contact foam and supported lashings."
+    },
+    {
+      "id": "game-camera-target-v3",
+      "tool": "image_gen__imagegen",
+      "mode": "built_in",
+      "transparent_background": false,
+      "prompt": {
+        "path": "docs/refs/c2/envs/stage2-env/r33/prompts/game-camera-target-v3.txt",
+        "bytes": 1883,
+        "sha256": "21facf13252b907602a019050b1df99c5bfa32d8b23c93110401189676846b22"
+      },
+      "input_images": [
+        {
+          "role": "edit_target",
+          "path": "docs/refs/c2/envs/stage2-env/r33/game-camera-target-v1.png",
+          "bytes": 2462356,
+          "sha256": "9a06602cf94f0c9e5d5ea0fb5674c393a8cbdddbcbeb9e8aaac69cce5986e967",
+          "width": 1672,
+          "height": 941
+        }
+      ],
+      "original_generated_path": "/home/knotz2/.codex/generated_images/01a18ce0-493d-75b0-aeec-6551e76fa4d0/exec-52aceff9-03f2-46b2-aa8d-ebdae0fe7725.png",
+      "output": {
+        "path": "docs/refs/c2/envs/stage2-env/r33/game-camera-target-v3.png",
+        "bytes": 2218062,
+        "sha256": "762a5f08909da5058f12cc29c5dcbfcdc90268614be9638d6821aecaa114c4c2",
+        "width": 1672,
+        "height": 941
+      },
+      "selection": "preferred",
+      "selection_reason": "Smoother dark horn centres and visible disconnected foam islands at true foreground lip."
+    }
+  ],
+  "preferred_deliverables": [
+    {
+      "output": {
+        "path": "docs/refs/c2/envs/stage2-env/r33/game-camera-target-1600x900.png",
+        "bytes": 1982323,
+        "sha256": "859ec7ce0af3cecdaf280f2bb26360c3f86973f5f6d622dec4b31ba6b4c8201f",
+        "width": 1600,
+        "height": 900
+      },
+      "selected_generation": "game-camera-target-v3.png",
+      "preparation": "FFmpeg scale=1600:900:flags=lanczos, one frame, no crop or creative retouching"
+    },
+    {
+      "output": {
+        "path": "docs/refs/c2/envs/stage2-env/r33/material-focal-sheet-1600x900.png",
+        "bytes": 2300328,
+        "sha256": "986eda8ca3b284551820742eccdd89d7a10808a6f4b70180231bfdcc0e0e2f3f",
+        "width": 1600,
+        "height": 900
+      },
+      "selected_generation": "material-focal-sheet-v2.png",
+      "preparation": "FFmpeg scale=1600:900:flags=lanczos, one frame, no crop or creative retouching"
+    }
+  ],
+  "limitations": [
+    "Generated paintovers have small registration/HUD/actor/prop repaint differences. Original captures and entity/camera data are placement/anatomy authority.",
+    "No generated pixels are production textures. No new head or combat asset is authorized.",
+    "Close sheet grain/faceting is an upper limit; use camera target for practical frequency.",
+    "Runtime quality, geometry QA, all-screen actor read and performance remain later builder gates."
+  ],
+  "handoff": "docs/notes/env-r33/reference-handoff.md"
+}
