@@ -1,0 +1,9 @@
+Close the high-detail r34 round after Stage 1
+
+The owner closed the round after Stage 1: the branch goes into master and the dev server is shut down. STATE.md records
+the close-out, and docs/RESUME.md gets the r34 resume point with the Stage 1 scores, the merge, and the command that
+re-creates the dev-server unit. It also records why the character select screen showed only red: Vite's dependency
+cache was deleted under the running server, so the 3D select set failed to import until a restart rebuilt it. No game
+code changed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

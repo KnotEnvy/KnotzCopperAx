@@ -1,3 +1,26 @@
+# Resume point (2026-10-31: high-detail stages r34 — Stage 1 FINISHED and MERGED to master; server stopped; WAIT for owner)
+
+- **Round r34** (High-detail tier: a High-only asset version per stage, loaded only on the High preset; Low byte-identical).
+  Orchestrator Opus 5.5 xhigh; builders Sol 6.1 max/xhigh, Fable 5.1 xhigh, Opus 5.5 xhigh; five-seat board (Sonnet, Opus,
+  Sol, Terra, Haiku). Report docs/notes/hd-r34/FINAL.md, state docs/notes/hd-r34/STATE.md.
+  | item | old board | board 1 | final | Low ≈1650 Ti | High 1440p (5070) |
+  |---|---|---|---|---|---|
+  | Stage 1 Ashen Wilds, High tier (hd-stage1) | 7.58 (Low, 3 seats) | 6.83 (0/5) | **6.83** (0/5) | 9.29 ms (unchanged) | 2.24 ms |
+  Every seat prefers High to Low side by side; what is left is frame-level (ground value bands, crushed shadows, mauve haze,
+  fighter separation on s0/s2). Start-vs-final panels: progress/shots/hd-stage1/F3/panels/three-way-s{0,1,2}-2P.png.
+  Foundation also shipped: tier API + manifestHd, &hdtry/&hdrender, opt-in High AO (off), first-launch slow-GPU check.
+- **Git:** hd-stages-r34 fast-forwarded into master and deleted (2026-10-31). Not pushed; GitHub main not republished
+  (`node tools/publish-github.mjs --commit --push` when wanted).
+- **Dev server stopped** (owner request). `kca-dev-5190` is a transient unit, so it is gone until re-created:
+  `systemd-run --user --unit=kca-dev-5190 -p Restart=on-failure -p WorkingDirectory=/home/knotz2/code/KnotzCopperAx
+  -p StandardOutput=append:/home/knotz2/code/KnotzCopperAx/progress/devserver.log
+  -p StandardError=append:/home/knotz2/code/KnotzCopperAx/progress/devserver.log
+  /home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node node_modules/.bin/vite --port 5190 --strictPort --host 0.0.0.0`
+- **Red character-select screen (2026-10-31):** Vite's dep cache node_modules/.vite/deps had been deleted under the running
+  server → select3d.js failed to import → only the red loading backdrop showed. A server restart rebuilds the cache.
+- **Next:** Stage 5 (then 3, 2, 4) only on the owner's go — plan each stage's frame-level look in the blueprint and check it
+  before builds. progress/tmp holds 39 GB of ignored scratch (r32/r33/hero rounds + r34); not deleted.
+
 # Resume point (2026-10-30: environments round r33 DONE for Stage 4 + Stage 2 on branch environments-r33; WAIT for owner)
 
 - **Round r33** (same team as r32: Astra high orchestrator; Opus + Sol xhigh builders; Sonnet/Opus/Sol/Terra medium critics —

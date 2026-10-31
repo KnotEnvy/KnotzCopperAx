@@ -20,8 +20,8 @@ the lowproof perf re-run and go straight to promote; its AO arm had already fini
 | 0 | Engine foundation + Options/loading UX | **DONE — exit approved 2026-10-30** | lowproof PASS 5 stages (81 files same bytes, 0 .hd on Low, Low max 9.58 ms); highgate PASS (fixture, native 2560x1440, 1.57 ms); native 1440p adopted (all 20 rows ≤ 1.96 ms); KTX2+meshopt for HD files; reports progress/tmp/hd-r34-foundation/{lowproof,highgate}/ |
 | 0b | Terra image-generation check | **PASS** | image_gen__imagegen; text-to-image + input-image paint-over both work; 1672x941, ~40 s/image. Files docs/refs/c2/hd/_check/ |
 | 0c | First-launch slow-GPU check (owner asked 2026-10-30) | **DONE — approved** (orchestrator fix: GTX 1070/1080 (Ti) + Titan X/Xp → High; 67/67 tests) | brief hd_r34_gpu_check.txt, Sonnet 5.5 high |
-| 1 | Stage 1 pilot (`hd-stage1`, Low item lookdev-stage1 7.58) | **FINISHED 2026-10-31 — final board r2 FAIL 0/5, median 6.83 (r1 6.83). WAITING FOR OWNER REVIEW** (docs/notes/hd-r34/FINAL.md, stage1-board2.md) | live on High: 979774fb + fix 2c016f73 |
-| 2 | Stage 5 (`hd-stage5`, Low 6.83) | **ON HOLD — owner review after Stage 1** | |
+| 1 | Stage 1 pilot (`hd-stage1`, Low item lookdev-stage1 7.58) | **FINISHED 2026-10-31 — final board r2 FAIL 0/5, median 6.83 (r1 6.83). MERGED to master on the owner's request (2026-10-31)** (docs/notes/hd-r34/FINAL.md, stage1-board2.md) | live on High: 979774fb + fix 2c016f73 |
+| 2 | Stage 5 (`hd-stage5`, Low 6.83) | **ON HOLD — needs the owner's explicit go** | |
 | 3 | Stage 3 (`hd-stage3`, Low 6.54) | queued | |
 | 4 | Stage 2 (`hd-stage2`, Low 6.42) | queued | |
 | 5 | Stage 4 (`hd-stage4`, Low 6.25) | queued | |
@@ -100,6 +100,8 @@ Progress item progress/items/hd-stage1.json created (status building, iter 0).
 - 0f0f8375 checkpoint 4: Stage 1 D1 layer (src/levels/stages/stage1/hd*.js), builders' scripts + notes, review verdicts, D2 brief
 - 979774fb checkpoint 5: Stage 1 HIGH-detail release (7 HD files 145.9 MB, manifestHd stage1 block, D2 code incl. hdMargins.js, notes, board prep briefs, rule 13)
 - 2c016f73 checkpoint 6: Stage 1 fix release (F1 lane, F2 hut_5, F3 lighting hdLook.js), board 1 records + seat JSONs, fix briefs
+- 49ee07ef checkpoint 7: Stage 1 final board r2 records, stage1-board2.md, FINAL.md (Stage 1 finished; waiting for owner)
+- checkpoint 8: close-out (this STATE update), then hd-stages-r34 fast-forwarded into master and deleted (owner 2026-10-31)
 
 - Terra paint-over lessons for real ref briefs: it over-dramatises (set the whole background on fire, added a burning
   castle) and makes puddles glary. Prompts must pin fire to the authored sources, forbid new landmarks, keep mud matte
@@ -113,6 +115,16 @@ Progress item progress/items/hd-stage1.json created (status building, iter 0).
 - Pre-existing (not HD): each stage cycle adds ~50 GPU textures on Low assets too (renderer.clearEnv likely does not
   dispose textures). Low path is frozen this program: report to the owner as a future perf item, do not fix here.
 - `dashboard/` (untracked, created 18:03) is not from this program: never stage it.
+
+## Close-out (2026-10-31, owner: "Stage select screen is all red … stop the server and any left over process, merge and clean up")
+- Red select screen: NOT a game bug. Vite's dependency cache `node_modules/.vite/deps` was deleted at 18:38 by something
+  outside the running :5190 server (no log line; none of this program's tools touch it). The server kept serving imports
+  of the old cache → 504 "Outdated Optimize Dep" → `src/ui/select3d.js` failed to import → the character select showed
+  only its red loading backdrop. `systemctl --user restart kca-dev-5190` rebuilt the cache; the select set, heroes and
+  braziers render again, 0 console errors (progress/tmp/red-select/{broken,fixed2}/). Fix if it recurs: restart the server.
+- hd-stages-r34 fast-forwarded into master (merge base 0609b503); branch deleted. Not pushed / not published to GitHub.
+- :5190 stopped (transient unit, so it is gone until re-created; command in docs/RESUME.md), capture Xvfb stopped.
+  progress/tmp (39 GB of ignored scratch, mostly r32/r33/hero rounds) left in place.
 
 ## Open problems / owner questions
 - RESOLVED (owner 2026-10-30): "we should probably have a check for slow gpu's - otherwise load on high" → step 0c.
