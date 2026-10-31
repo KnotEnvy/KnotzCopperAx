@@ -1,0 +1,12 @@
+Build the Stage 1 high-detail layer and approve its assets
+
+D1 composition: Stage 1 loads a High-only layer (src/levels/stages/stage1/hd*.js) that places the approved HD huts,
+stones, props, watchtower and lane where the procedural Low pieces stood, adds per-screen dressing and grass, and fits a
+4096 shadow map to the view. Every branch falls back to the unchanged Low statement when an HD file is missing.
+Low-unchanged proof passes on all five stages; High Stage 1 with the candidate files runs 1.73-2.11 ms at native
+2560x1440 on the RTX 5070.
+
+Builders: reviewed pass-2 scripts and notes for the huts (Sol max), the kit (Sol xhigh) and the lane (Sol xhigh), with
+the orchestrator's verdicts in docs/notes/hd-r34/stage1-review.md. The HD files themselves are promoted in the release.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

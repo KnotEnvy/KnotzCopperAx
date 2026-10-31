@@ -60,10 +60,22 @@ export default {
       depthGrade: { dim: 0.12, desat: 0.6 },
     },
   },
+  // HD r34: High-detail-only render options (src/render/hdRender.js imports them only on detail 'high'; Low never
+  // reads this). Measured on Stage 1 at native 2560x1440 (docs/notes/hd-r34/stage1-D-composition.md): 4096 sun shadow
+  // with the frustum fitted to what the camera sees out to the hut rows (light space; the default [-17, 17, 15, -11]
+  // wasted 10 m on the left and missed the far-right roofs) +0.05-0.09 ms; anisotropy 16 and env 512 ±0.01 ms.
+  hd: { render: {
+    shadow: { mapSize: 4096, frustum: [-8, 21.5, 21, -5.2] },
+    anisotropy: 16,
+    envResolution: 512,
+  } },
   async build(ctx) {
     const { game, group } = ctx;
     const q = ctx.quality || {};
     const rng = rngFrom(1234);
+    // HD r34: the High-detail scene layer (stage1/hd.js), imported and built ONLY on detail 'high'. Every `hd` branch
+    // below falls back to the Low statement when the HD piece is missing; on Low `hd` is null and nothing else changes.
+    const hd = ctx.detail === 'high' ? await import('./stage1/hd.js').then((m) => m.stage1Hd(ctx)) : null;
     const villageKit = await loadStage1Kit(game);
     if (game.cameraRig && game.cameraRig.setFraming) game.cameraRig.setFraming(FRAMING);
 
@@ -122,7 +134,7 @@ export default {
       lightSpots.push(...r.lights);
     }
     const roofFuel = finishHutFuel(villageFire); if (roofFuel) group.add(roofFuel);
-    buildPalisade(ctx, mats, fx, lightSpots);
+    if (!(hd && hd.palisade(fx, lightSpots))) buildPalisade(ctx, mats, fx, lightSpots);
 
     // ---- dead trees (mid-ground frame the belt; far ones stand on the hills behind the palisade)
     const nearHut = (x, z, r) => HUTS.some((h) => Math.hypot(h.x - x, h.z - z) < r);
@@ -138,8 +150,10 @@ export default {
       const x = -70 + rng.next() * 200, z = -26 - rng.next() * 55;
       far.push({ v: Math.floor(rng.next() * 2), x, y: terrainH(x, z) - 0.2, z, s: 0.8 + rng.next() * 0.7, yaw: rng.next() * 6.28, tilt: (rng.next() - 0.5) * 0.15 });
     }
+    if (hd && hd.trees(mid, far)) { for (const g of [...tv, ...farTv]) g.dispose(); } else {
     plantTrees(ctx, mats.bark, tv, mid, 'deadTrees');
     for (const im of plantTrees(ctx, mats.bark, farTv, far, 'farTrees')) im.castShadow = false; // outside the shadow frustum anyway
+    }
 
     // ---- boulders
     const rocks = [];
@@ -178,9 +192,11 @@ export default {
       }
     }
     await buildTerrain(ctx, HUTS, rocks);
-    scatterRocks(ctx, mats.rock, rocks, villageKit);
-    buildWoodProps(ctx, mats, fx, rocks, HUTS);
+    if (hd) hd.lane(HUTS);
+    if (!(hd && hd.stones(rocks))) scatterRocks(ctx, mats.rock, rocks, villageKit);
+    if (!(hd && hd.props(mats, fx, rocks, HUTS))) buildWoodProps(ctx, mats, fx, rocks, HUTS);
     buildForeground(ctx);
+    if (hd) hd.dressing(villageKit, mats);
 
     // ---- grass: dense field behind the belt, sparse tufts on the verges, a foreground band at the frame bottom
     const roadHalf = ROAD.halfWidth - 0.4;
@@ -195,6 +211,7 @@ export default {
     };
     // r2 value re-key: ash-dusted, desaturated grass on the belt verges; a darker, cooler foreground band that frames
     // the bottom of the screen; the warmer straw colour survives only in the mid-ground field behind the belt.
+    if (hd) hd.grass(HUTS, q); else {
     group.add(createGrass(rng, { x0: -34, x1: 96, z0: -17, z1: 3.4, density: 3.0, densityFn: density, y: terrainH, quality: q, height: [0.3, 0.72], width: 0.065, blades: 5, distinctForms: true, wind: 0.28,
       base: '#141418', tip: '#6e6c5c', dry: '#80725e', tints: ['#ffffff', '#e4e2dc', '#ece0cc', '#c8ccc0', '#b0aa9a', '#9a98a0'] }));
     // r3: the foreground band is thinned + lowered (it was ~20% of the frame of dark blades): sparse low tufts in
@@ -206,6 +223,7 @@ export default {
       base: '#18191d', tip: '#8d8870', dry: '#9c8965', tints: ['#ffffff', '#d3ccae', '#a5aaa3', '#bd9673', '#717c75'] }));
     group.add(createGrass(rng, { x0: -60, x1: 130, z0: -44, z1: -17, density: 0.9, chunk: 32, densityFn: (x, z) => (Math.abs(z - PALISADE_Z(x)) < 1 ? 0 : 0.9), y: terrainH, quality: q, height: [0.6, 1.2], blades: 7, width: 0.075, receiveShadow: false,
       base: '#2a261c', tip: '#8a7644', dry: '#a08a5a' }));
+    }
 
     // ---- fire, smoke, sparks, far fires
     for (const child of group.children) if (child.name === 'grass') finishStubble(child);

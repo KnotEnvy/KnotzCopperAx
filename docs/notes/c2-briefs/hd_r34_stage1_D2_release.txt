@@ -1,0 +1,77 @@
+KCA HIGH-DETAIL r34 — STAGE 1 D2: INTEGRATION, GATES AND THE SINGLE RELEASE (Claude Opus 5.5, xhigh)
+=================================================================================================
+
+You are the single release owner for the Stage 1 "Ashen Wilds" HIGH-detail tier (the pilot of the high-detail
+program). D1 (the composer, also Opus) built the High-tier scene code and the placement layer; the three Blender
+builders delivered reviewed files. You integrate the approved files, finish the composition items the orchestrator's
+review lists, run every gate, promote atomically, and hand off a release ready for the critic board. Do the work
+yourself: do NOT start subagents.
+
+READ FIRST: docs/notes/c2-briefs/hd_r34_common_rules.txt (MANDATORY) · docs/notes/blueprints/stage1_hd.md ·
+docs/notes/hd-r34/stage1-review.md (THE ORCHESTRATOR'S VERDICT PER DELIVERABLE: approved / conditional / keep Low,
+and the composition items you must do) · docs/notes/hd-r34/stage1-D-composition.md (D1's hand-off: what is wired, how
+each file is consumed, hd.render values, its lowproof/perf) · docs/notes/hd-r34/foundation.md (tier API, &hdtry,
+hd.render incl. ao, tools) · the builders' notes docs/notes/hd-r34/stage1-{A-huts,B-kit,C-ground}.md (pass 2
+sections: file paths, node names, placement contracts, C2's two requests to you) · the baseline
+docs/notes/hd-r34/stage1-baseline.md + progress/shots/hd-stage1/baseline/ · refs docs/refs/c2/hd/stage1/REVIEW.md.
+
+1. INTEGRATE the approved candidates (load them with &hdtry while you work; never edit the builders' files):
+   huts variant (A2, per stage1-review.md; huts it marks donor stay donor), stones + props + watchtower (B2), the
+   palisade stakes only if they beat the Low palisade at the game camera on all 3 screens (conditional item), the lane
+   (C2) with C2's two requests (remove the interior polygon offset causing crown dashes; castShadow on the lane);
+   trees stay Low. Stones: add soot/moss/earth tint toward the ground and in crevices (vertex colour or material), no
+   albedo lift.
+1b. VALUE PLAN (orchestrator review of D1's panels, MUST fix before promote): with the final files, screen 0 reads
+   darker and emptier than Low: the lower ~40 % of the frame becomes one dark brown band (D1 measured the near verge at
+   31 luma vs Low's 46). Restore the near verge and frame-bottom luminance to within ~15 % of Low on every screen, 1P and
+   2P (measure the same pixel boxes, Low vs HD, and record the table). Allowed tools: High-only fill/bounce light on the
+   ground (fire spill, a soft ground fill), fog/grade on High, and matching the lane's VERGE albedo statistics to the
+   Low verge statistics (restoring Low's established values, never above them; the belt soil stays as C2 tuned it).
+   The fighters must keep their read. Show Low / D1 / D2 at the baseline shots for all three screens.
+2. COMPOSITION ITEMS from the review: break the nearly straight rut read at the grazing camera with clods, chips, B2's
+   small stones and verge grass encroaching on the margins (grouped, per-screen different, lane centre quiet); add a
+   stage-local tiling clay-crust detail normal/roughness at close range on the lane (no albedo lift); keep every
+   prop off the walkable lane centre. Decide hd.render.ao for Stage 1 with highgate + a 1600x900 visual A/B (fighters
+   must keep their read; ≤ 1.5 ms); keep the other hd.render values D1 measured unless your gates say otherwise.
+3. GATES (all before promote; evidence under progress/shots/hd-stage1/D2/ and progress/tmp/hd-s1-release/):
+   - validate-glb + tools/hd/hdcheck.mjs on every HD file you ship; 0 page/console errors everywhere; every shipped
+     item reads status 'hd' in __KCA.info().hd.
+   - captures: 1P (brann) and 2P (brann + gorrim) on all 3 screens at 1600x900 on High and on Low, plus a 2560x1440 High
+     set; the boss screen with the bosses; all three heroes appear somewhere in the set (seraphine too) and read in
+     the first second; a short melee clip (sheet) on High.
+   - close-ups (rule 5): Low vs HD for hut_3, hut_5, hut_7, hut_11, the watchtower, the cart, a stone cluster and the
+     lane on each screen, at the stage camera moved along its view ray.
+   - tools/hd/highgate.mjs --stages 1 --checks load,perf,fallback,evict (native 2560x1440 ≤ 12 ms raw RTX 5070; the
+     blueprint's target is ≤ 6 ms: report it), HD MB vs Low, cold load, VRAM; and tools/hd/lowproof.mjs --base <HEAD at
+     your start> on ALL 5 stages, all 4 checks (the slow-GPU check and engine follow-up landed since the last full
+     proof: this run covers them too). Use --tag so you never share _bench dirs with anyone.
+4. PROMOTE (only after every gate passes): copy the shipped HD files to public/assets/models/ with their final names
+   (env_stage1_kit.hd.glb + env_stage1_kit.hd.json, env_stage1_hdx_stones.hd.glb, env_stage1_hdx_props.hd.glb,
+   env_stage1_hdx_palisade.hd.glb, env_stage1_hdx_lane.hd.glb (+ its sidecar if it has one)), then add the stage1 block
+   to src/assets/manifestHd.js in ONE write (with `bytes` hints). Back up manifestHd.js first; record sha256 of every
+   shipped file in progress/tmp/hd-s1-release/live-sha256.txt. Then verify LIVE (no &hdtry): status 'hd' for all,
+   0 errors, and re-run the Low ledger check (tools/hd/lowproof.mjs --checks ledger,static) on the live state.
+5. PANELS for the owner and the board: start-vs-final at the baseline shots (progress/shots/hd-stage1/baseline/high-1600/
+   s0/s1/s2-2P-brann-gorrim.png vs the same URL/warm on the promoted build) side by side, plus one 2560x1440 final per
+   screen. progress/shots/hd-stage1/D2/panels/.
+6. HAND-OFF: a "D2 release" section in docs/notes/hd-r34/stage1-D-composition.md: what shipped (file → sha), what stayed
+   Low and why, the hd.render values (AO on/off with numbers), every gate result with paths, the panels, known issues
+   the board may see. Update progress: `node tools/progress.mjs --item hd-stage1 --title "HD Stage 1: Ashen Wilds (High
+   tier)" --wave hd-r34 --status critic --iter 1 --note "<one line>" --shot <final s0 panel>`.
+
+OWNERSHIP: src/levels/stages/stage1.js + src/levels/stages/stage1/** (High branches only; the Low path stays literally
+the same), src/assets/manifestHd.js (the stage1 block only), public/assets/models/env_stage1_*.hd.* (new files only;
+never touch a Low file), scratch progress/tmp/hd-s1-release/, panels, your notes section. If an engine bug blocks you,
+write it under "NEEDS FROM ENGINE" in your notes and stop that item; do not edit src/assets/hdTier.js or src/render/**.
+
+FINAL JSON (ONE fenced block): {"status":"released|blocked","shipped":{"<file>":"<sha256>"},"kept_low":[…],
+"hd_render":{…},"gates":{"lowproof_all5":"PASS|FAIL (<path>)","highgate_s1":{"max_ms_1440":N,"hd_mb":N,"load_ms":N,
+"vram_mb":N,"report":"<path>"},"console_errors":0,"status_hd":true},"panels":{"start_vs_final":[…],"close_ups":[…],
+"high1440":[…]},"commits":"none (orchestrator commits)","processes_left":"none","notes":"…"}
+
+ADDENDUM (orchestrator, after D1's report): D1's hand-off section in docs/notes/hd-r34/stage1-D-composition.md has the
+manifest block for promotion (incl. the lane's maxTexture 8192) and an integration checklist: follow it. Do NOT promote
+env_stage1_hdx_trees (trees stay Low). The HD download is 145.9 MB against the 150 MB budget: any growth needs a
+texture-format decision (ETC1S colour/ORM after a close-up check) rather than a budget overrun. D1 kept hd.render.ao OFF
+(+0.8 ms, darkens the dusk foreground and the fighters): keep it off unless your value-plan work makes a gentle setting
+(e.g. radius 0.5, intensity 1.5) clearly better at 1600x900 without dimming the fighters.

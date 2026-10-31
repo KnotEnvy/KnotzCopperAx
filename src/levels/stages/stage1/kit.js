@@ -6,12 +6,16 @@ import { shared } from '../../../render/shaderlib.js';
 export async function loadStage1Kit(game) {
   const [asset, metadata] = await Promise.all([
     game.assets.instance('env_stage1_kit', { cloneMaterials: false }),
+    // HD r34 (High only): the tier-matched sidecar (.hd.json when the HD kit variant loaded, else the Low .json).
+    game.detail === 'high' ? game.assets.sidecar('env_stage1_kit', 'json') :
     fetch('/assets/models/env_stage1_kit.json').then(r => {
       if (!r.ok) throw new Error(`stage1 kit metadata: ${r.status}`);
       return r.json();
     }),
   ]);
   if (asset.source !== 'glb') throw new Error('Blender stage1 kit is missing');
+  // HD r34 (High only): an HD kit that ships ORM maps keeps its Standard material (same hooks below); else Lambert.
+  const hdPbr = (m) => asset.tier === 'hd' && !!(m.roughnessMap || m.metalnessMap || m.aoMap);
   const geometries = {};
   let material, strawMaterial;
   asset.root.updateMatrixWorld(true);
@@ -22,7 +26,7 @@ export async function loadStage1Kit(game) {
     if (!selected) {
       // These porous reed/carbon/mineral surfaces have no authored polished
       // component. Keep baked normals and direct lights, skip the metal BRDF.
-      selected = new URLSearchParams(location.search).get('s1PbrVillage') === '1'
+      selected = hdPbr(o.material) || new URLSearchParams(location.search).get('s1PbrVillage') === '1'
         ? o.material.clone()
         : new THREE.MeshLambertMaterial({color:o.material.color, map:o.material.map,
           normalMap:o.material.normalMap, normalScale:o.material.normalScale});
