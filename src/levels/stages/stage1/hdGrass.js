@@ -20,7 +20,8 @@ export function buildGrassHd(ctx, huts, q) {
   // clump is several tufts of different heights, not a uniform mat. `lo`/`hi` set the cover.
   const clump = (x, z, sc, seed, lo = 0.47, hi = 0.57) => smooth(lo, hi, fbm2(x * sc, z * sc * 1.3, seed, 3)) * (0.6 + 0.4 * fbm2(x * sc * 3.1, z * sc * 3.4, seed + 7, 2));
   const out = [];
-  const add = (o) => { const g = createGrass(rng, { y: terrainH, quality: q, distinctForms: true, ...o }); out.push(g); ctx.group.add(g); return g; };
+  const y = ctx.hdGround || terrainH; // D2: roots on the HD lane surface where it exists (lips / troughs), else terrainH
+  const add = (o) => { const g = createGrass(rng, { y, quality: q, distinctForms: true, ...o }); out.push(g); ctx.group.add(g); return g; };
 
   // 1. field behind the belt: dense clumps + bare patches (+ a few strays), cut back near the huts (stubble = layer 3)
   add({ x0: -34, x1: 96, z0: -17, z1: -3.4, density: 7.5, height: [0.32, 0.82], width: 0.065, blades: 5, wind: 0.28,

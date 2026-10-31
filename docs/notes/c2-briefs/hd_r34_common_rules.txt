@@ -49,3 +49,7 @@ qa_model.py → release → in-engine checks).
     like the Low tier at the game camera. Every HD piece must beat its Low version in a side-by-side close-up AND at the
     game camera. Always add contact sheets under a neutral grey studio light at higher exposure (dusk-only sheets are too
     dark to judge surface detail). No two variants may be identical.
+13. NO NEEDLESS PERF TESTS (owner, 2026-10-31): run each required perf gate ONCE. If the first results have a wide
+    margin (e.g. High 2 ms vs the 12 ms gate), do not add extra perf arms, timing re-runs or repeat A/Bs; decide visual
+    options (AO etc.) from a visual A/B plus the known cost. Low perf A/B only when shared/engine code changed since the
+    last passing Low perf run; otherwise lowproof ledger + static + captures are the Low proof.

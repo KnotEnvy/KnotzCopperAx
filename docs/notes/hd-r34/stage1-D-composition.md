@@ -199,3 +199,185 @@ read them (do not declare `sidecars` for the extras: they would become all-or-no
   chunked per 48 m: 276-335 calls (≤ 400). Watch VRAM: with B pass 2 the perf census reads 1.32-1.47 GB (budget
   1.5 GB) — if the final files push past it, B's roughness/metal maps are the first candidates for ETC1S / 2048.
   Load: HD job 1.98 s (local), curtain waited, cold load 102 s vs 94 s (WSL shader compiles dominate).
+
+---
+
+## D2 release (Opus 5.5 xhigh) — integration, value plan, gates, promote
+
+Brief: docs/notes/c2-briefs/hd_r34_stage1_D2_release.txt (+ ADDENDUM). Lowproof base = HEAD at start **0f0f8375**.
+Scratch progress/tmp/hd-s1-release/, panels progress/shots/hd-stage1/D2/. Frozen candidate copies (sha-checked against
+stage1-review.md) in progress/tmp/hd-s1-release/cand/ (cand-sha256.txt); every `&hdtry` capture of mine loads those.
+
+### D2 checkpoint log
+- **C1 (start)** read brief/addendum, rules, review verdicts, D1 hand-off, foundation, A2/B2/C2 notes, blueprint, refs.
+  Candidates hashed = approved shas (A2 kit 1ce7e4b1 + json 6db65fce, B2 stones 7464066e / props 7d700443 / palisade
+  c2498691, C2 lane 8208a597). D1-state reference set (Low tier vs D1 HD, s0-s2 1P/2P, 1600x900 High, HEAD code)
+  captured BEFORE any edit → raw/ref-{low,d1}-*. Offline: verge albedo stats (albedostats.mjs: HD verge mean = 0.54-0.65
+  × Low verge, belt 0.92-0.95 ×), rut map from C2's height master (rutmap.png / ruts.json: wheel pair at z ≈ −1.0 and
+  +1.3, centre z −0.4..+0.7).
+- **C2 (code in)** High-only edits (D1 files backed up in progress/tmp/hd-s1-release/backup-d1/): hdLane.js (verge soil
+  restore per screen + clay-crust detail + `ground(x,z)` lane-height raster + tunables in `game.hdStage1.tune`),
+  hdPlace.js (stoneMaterial tone pass, warm instance tones, stones/props seated on the lane surface, palisade split:
+  `buildPalisadeLowWallHd` = Low wall verbatim + B tower), hdMargins.js (new: rut-margin groups), hd.js (wiring,
+  `&s1hdPal=hd|low` test switch), hdDressing/hdGrass (lane ground). stage1.js: one High-branch argument (`mats` to
+  hd.palisade). tune1 (s0-s2 2P, uniform variants, raw/t1-*): near verge 31.3/28.9/34.3 → 41.8/38.8/40.3 (Low
+  46.1/42.9/46.1 = 0.91/0.90/0.87); bottom box overshot (26.5/29.9/25.7 vs Low 22.9/22.3/21.7) → bottom gains cut to
+  [1.2, 1.0, 1.1]; fill light not needed (0.6 → 56 luma, far above Low); lane castShadow: no visible trough change.
+  validate-glb: compressed files FAIL only "texture sizes" (the tool reads KTX2 as 0x0); the builders' decoded copies of
+  the same bytes PASS all (checks/validate-decoded-*.txt); hdcheck PASS ×4, lane = the 3 authorised 8192×2048 FAILs.
+- **C3 (decisions)** t2/t3 batches (same code per batch; a half-run t2 was stopped when code changed under it).
+  - **Palisade: Low wall + B2 watchtower** (`PALISADE = 'low'`, `&s1hdPal=hd` = the alternative). B2's stakes placed
+    as D1 did read as a sparse picket fence; placed densely (spacing .30-.37, Ø ×1.25, height ±25 %, lean ±6°) they
+    become a hazy blocky mass in the fog; the Low wall keeps crisp pointed tops with sky gaps on all 3 screens.
+    Panels progress/shots/hd-stage1/D2/compare/palisade-s{0,1,2}.png (+ -d1placement). Side effect: −17..−22 draws.
+  - **AO off.** Gentle r0.5 i1.5 (raw/ao3-*): near verge −2.5..−4.5 luma, frame bottom −2.3..−3.7, fighters −1.3..−2.5
+    luma, +27 draw calls; no clear grounding gain at 1600x900 (compare/ao-gentle-vs-off-s0.png). Perf recorded in the
+    High gate.
+  - **Value plan v3:** near band z 2.6-4.3 (ramp 2.6-3.1, bottom from 4.0-4.6), near gains = exactly the Low verge
+    albedo mean [2.36, 2.23, 1.96], bottom [1.15, 1.0, 1.05] (Low keeps a darker framing band at the bottom), back
+    0.97 × Low [1.89, 1.73, 2.03]. Fill light removed (unused).
+  - **Margins v2.1:** 34 anchors (s0 12 / s1 10 / s2 12, different kind mix per screen: s0 clod-heavy, s2 grass-heavy),
+    clusters turned across the lip (a spill, not a bead line), lighter clay clods, 22 crust slabs at the broken
+    shoulders, grass tongues (density 50, .16-.58 m) over the lips; centre z −0.35..0.7 empty.
+- **C4 (close-ups, lane shadow)** closeup.mjs = the stage camera moved along its own view ray (look + t·(0, 2.3, 13.8)),
+  object ≈ 60 % of frame height, actors hidden in every arm; occluders hidden equally in both arms where needed (hut_7
+  in front of the tower, grass in front of the stone piles); back stone pile moved to x 47 (no fence in front).
+  **Lane castShadow stays OFF**: same frame, castShadow on vs off differs by 4.8 % of pixels (mean |Δ| 3.0) while two
+  OFF frames 16 ms apart differ by 6.7 % (mean 4.0) — fire/ember/grass motion dominates; no trough self-shadow
+  visible (closeups/lane-s1-castshadow.png). Margin clods first read as light faceted gems at 1:1 (albedo ≈ 2× C's
+  soil) → soil-median clay (#48433c, linear ≈ .06), detail-1 jittered lumps. Crust cracks read at 1:1 on the dry
+  mid-lane (thin, branching, terminating; damp troughs stay smooth).
+- **C5 (gate captures + lowproof a-c)** gate set raw/g1-* (pre-promote, &hdtry = frozen candidates) filed under
+  progress/shots/hd-stage1/D2/{high-1600,low-1600,high-1440,heroes,boss,melee}/ + close-ups closeups/ (raw/c2-*): 26
+  captures + the melee sheet, every one 0 page / 0 console errors on the RTX 5070; every High frame 5/5 items 'hd'; boss
+  shot = the Brute Brothers (perfbench's boss driver, boss.mjs). Placement audit (tune.mjs): margin pieces in the quiet
+  centre 0; B props inside |z − .1| < 2.9: two planks piles at z 2.78 / 2.89 (x 65.3 / −8.6, off every camera, outside
+  the walkable band 2.6). Lowproof vs 0f0f8375 (progress/tmp/hd-s1-release/lowproof/): (a) ledger PASS 10/10, 81 files,
+  0 `.hd.` fetches, 0 High-only modules on Low; (b) static PASS 81/81; (c) captures PASS (Stage 3 9 s = the known
+  non-deterministic moment, judged by the tool's base-divergence rule). **(d) perf did not run**: the base worktree's
+  production build fails since 12a689bf because src/render/hdRender.js imports n8ao by RELATIVE PATH
+  (`../../node_modules/n8ao/…`) and lowproof's worktree has no node_modules (bare ids resolve up the tree, the path does
+  not). D1's / the follow-up's proofs used base fa0363c3 (before that import), so they never hit it. Work-around (no
+  tool edit): a node_modules symlink inside lowproof's scratch worktree, then `--checks perf` into the same report.
+  For the orchestrator: tools/hd/lowproof.mjs should link the repo node_modules into its worktree for bases ≥ 12a689bf.
+- **C6 (High gate, scope cut, promote)** highgate Stage 1 with the frozen candidates (progress/tmp/hd-s1-release/
+  highgate/highgate.md; the first attempt was killed by my runner's 30-min background limit after its load arm —
+  highgate-killed.log — and re-run whole): load / perf / fallback / evict **PASS**, max 2.09 ms raw 5070 at native
+  2560x1440. AO cost arm (highgate-ao/): 2.39 / 2.74 / 2.78 / 2.78 ms (+0.67..+0.80 ms, +30 calls, +137 MB VRAM) — AO
+  stays OFF. Orchestrator (owner request, 2026-10-31): no further perf runs; lowproof (d) re-run SKIPPED (Low proven by
+  ledger + static + captures; D1's lowproof-final perf A/B already covered 12a689bf; D2's edits are High-only); base
+  worktree progress/tmp/hd/wt-0f0f8375 removed (symlink first, `git worktree remove --force`, prune); public/_bench
+  empty. PROMOTED: 7 files copied from cand/ (sha-checked, live-sha256.txt == cand-sha256.txt), manifestHd.js stage1
+  block in one write (backup progress/tmp/hd-s1-release/manifestHd.js.bak). Live verification running.
+- **C7 (live)** live set raw/live-s{0,1,2}-2P (no &hdtry): 5/5 'hd' from /assets/models/, 0 errors; lowproof
+  ledger + static on the live state PASS (progress/tmp/hd-s1-release/lowproof-live/); its base worktree removed again.
+  Panels written; hand-off below.
+
+### D2 RELEASE — hand-off for the critic board
+
+**Status: RELEASED** (promoted to the live manifest; every gate below PASS; lowproof (d) perf skipped per the owner /
+orchestrator, 2026-10-31). Lowproof base 0f0f8375 (HEAD at D2 start). References used: docs/refs/c2/hd/stage1/
+game-camera/s0-s2 + centrepieces/ground.png + palisade.png per REVIEW.md (value plan, rut margins, stake language); none wanted.
+
+#### What shipped (public/assets/models/, sha256 in progress/tmp/hd-s1-release/live-sha256.txt)
+| file | bytes | sha256 | role on High |
+|---|---|---|---|
+| env_stage1_kit.hd.glb | 45,582,764 | 1ce7e4b1c56b0a40ca6f2479e5271fde82e4f1ee0f569d8cc1a79f9a96a9f70b | A2 huts VARIANT (all 7 huts + straw) |
+| env_stage1_kit.hd.json | 424,685 | 6db65fceb80a14645d2ef2b4123065e81c53fbce8e1bfcb434f22cc7c9278baf | its tier-matched sidecar |
+| env_stage1_hdx_stones.hd.glb | 20,835,872 | 7464066e04eac0ac4e6fbf6ed89ae545bcc514942db990c8c96ce2c35c8dacb4 | B2 stones + chips (every Low rock + the margin groups' chips) |
+| env_stage1_hdx_props.hd.glb | 22,132,964 | 7d700443a0bf777504549acd5cdd23635d476343016902759f172a352e424341 | B2 cart, barrels, crates, fences, planks, sacks, tools, shards, beams |
+| env_stage1_hdx_palisade.hd.glb | 15,916,652 | c24986911782664c65e9e9449d2c81c3c06edc6cd0c79708fac06258ba2e5f08 | B2 **watchtower only** (its stakes / rails / breach nodes load but are not placed) |
+| env_stage1_hdx_lane.hd.glb | 48,114,328 | 8208a59719341f6f744abebe29d97c5c0f37fa033792b33ed6ea3e8a49532006 | C2 lane (8192×2048 KTX2, manifest maxTexture 8192) |
+| env_stage1_hdx_lane.hd.json | 3,814 | 6e3924d56b03b910e2231bc7b30fadfd18900db66b2718d54331ff57f2ba32ff | C2's informational sidecar (not declared, never fetched) |
+
+HD download 145.9 MiB (153.0 MB) of the 150 MiB budget — unchanged from D1 (no new textures shipped; the crust detail and
+heat bake are generated at load). Manifest: src/assets/manifestHd.js `stage1` block (one write; backup
+progress/tmp/hd-s1-release/manifestHd.js.bak), `bytes` hints = file bytes (kit = glb + json).
+
+#### What stayed Low on High, and why
+- **Dead trees** (C2 self-rejected; review: KEEP LOW) — env_stage1_hdx_trees not promoted.
+- **Palisade stake wall** (review: CONDITIONAL) — the Low procedural wall stays, B2's watchtower replaces the Low tower.
+  At the game camera on all three screens the Low wall keeps crisp pointed tops with sky gaps; B2's stakes as D1 placed
+  them read as a sparse picket fence, and placed densely (spacing .30-.37 m, Ø ×1.25, height ±25 %, lean ±6°) they
+  merge into a hazy blocky mass in the fog. Panels D2/compare/palisade-s{0,1,2}.png. `&s1hdPal=hd` shows the HD wall.
+  The wall is buildPalisade()'s stake loop verbatim (same rngFrom(31) sequence) in hdPlace.buildPalisadeLowWallHd.
+
+#### What D2 changed (High only; Low path literally unchanged — stage1.js diff = one argument in an `hd &&` branch)
+1. **Value plan** (hdLane.js `VALUE`, lane material): C2's verge soil was 0.54-0.65 × the Low verge albedo mean (the Low
+   verge carried a pale ash carpet). Near verge (z 2.6-4.3) gets a per-screen soil gain that gives exactly the Low near-
+   verge albedo mean [2.36, 2.23, 1.96]; the frame-bottom band keeps Low's darker framing [1.15, 1.0, 1.05]; back verge
+   0.97 × Low [1.89, 1.73, 2.03]; pale ash texels (linear luminance > .07-.14 knee) keep C2's value; the belt soil is C2's.
+   Solved offline on the two albedo maps (progress/tmp/hd-s1-release/vergegain.mjs, albedostats.mjs). No light, fog or
+   grade change; fill light tried (+0.6 → 56 luma, far above Low) and dropped.
+2. **Clay crust** (lane material): a stage-local periodic 512² detail (uniform-width branching / terminating cracks + plate
+   shoulders + grit; no cell pattern), two rotated scales (1.37 m / 0.61 m), normal + roughness + crack shade only on the
+   DRY clay (masked by C2's roughness: damp troughs and pools stay smooth; pale ash stays soft), full strength < 5 m,
+   0.5 beyond 24 m. Never an albedo lift.
+3. **Rut margins** (new hdMargins.js): 34 authored anchors (s0 12 clod-heavy, s1 10, s2 12 grass-heavy) on the OUTER rut
+   lips from C2's height master — clods spilling across the lip (330, two jittered-lump variants in C2's soil tone), 22
+   tilted crust slabs at broken shoulders, 133 B2 chips / small stones (joined to B2's stone sets: no extra draws), 21 verge-
+   grass tongues reaching over the lips; centre between the ruts (z -0.35..0.7) empty, ≥ 1.3 m from C2's puddles and the
+   gameplay breakables. Visual only.
+4. **Stones** (hdPlace.stoneMaterial): earth / soot toward the ground contact and soot / moss in crevices (COLOR_0 contact
+   AO), warm per-instance tones, all multiplicative ≤ 1 — the cool bluish read is gone, no lift.
+5. **Seating**: stones, props, dressing and grass sit on the real lane surface (`ground(x,z)`: the lane mesh rasterised to a
+   4 cm grid once, 97 % coverage of x -20..76 / z -9..8.5; terrainH elsewhere) instead of terrainH (= 0 on the belt).
+
+#### hd.render (Stage 1, unchanged from D1)
+`{ shadow: { mapSize: 4096, frustum: [-8, 21.5, 21, -5.2] }, anisotropy: 16, envResolution: 512 }` — **AO OFF**. Gentle
+AO (r0.5 i1.5) A/B at 1600x900 (raw/ao3-*, compare/ao-gentle-vs-off-s0.png): near verge −2.5..−4.5 luma, bottom −2.3..−3.7,
+fighters −1.3..−2.5 luma, +27 draws, no clear grounding gain; perf in the High gate below.
+Lane castShadow stays OFF (C2's request tested): same frame on vs off = 4.8 % pixels changed (mean |Δ| 3.0), below the
+frame-to-frame motion of two OFF frames (6.7 %, 4.0) — closeups/lane-s1-castshadow.png. The polygon offset stays removed (D1).
+
+#### Value plan — same pixel boxes, sRGB luma, 1600x900 High, Low tier / D1 / **D2** (D2 ÷ Low)
+Boxes (regions.mjs = D1's): nearVerge y 700-820, bottom y 820-900, lower40 y 540-900, backVerge y 420-540, belt y 560-690.
+Low = `&detail=low` on High, D1 = HEAD 0f0f8375 with the frozen candidates, D2 = the release (raw/ref-*, raw/g1-*).
+
+| screen | near verge | frame bottom | lower 40 % | back verge | belt (C2's soil) |
+|---|---|---|---|---|---|
+| s0 1P | 46.1 / 31.4 / **42.1** (0.91) | 22.9 / 21.2 / **22.7** (0.99) | 40.2 / 32.2 / **36.0** (0.90) | 37.2 / 28.4 / **31.2** (0.84) | 39.7 / 36.3 / **35.7** (0.90) |
+| s0 2P | 46.1 / 31.3 / **42.0** (0.91) | 22.9 / 21.2 / **22.7** (0.99) | 40.2 / 32.2 / **36.0** (0.90) | 37.9 / 28.8 / **31.5** (0.83) | 39.4 / 36.3 / **35.7** (0.91) |
+| s1 1P | 42.9 / 28.9 / **39.1** (0.91) | 22.3 / 25.4 / **25.1** (1.13) | 39.1 / 33.2 / **36.7** (0.94) | 48.3 / 41.5 / **46.1** (0.95) | 41.5 / 37.7 / **37.2** (0.90) |
+| s1 2P | 42.9 / 28.9 / **39.1** (0.91) | 22.3 / 25.4 / **25.1** (1.13) | 39.1 / 33.3 / **36.6** (0.94) | 48.4 / 41.0 / **45.8** (0.95) | 41.3 / 37.6 / **37.0** (0.90) |
+| s2 1P | 46.1 / 34.3 / **40.5** (0.88) | 21.7 / 21.5 / **21.5** (0.99) | 38.5 / 31.8 / **34.2** (0.89) | 36.2 / 27.1 / **31.3** (0.86) | 38.8 / 33.6 / **33.6** (0.87) |
+| s2 2P | 46.1 / 34.3 / **40.5** (0.88) | 21.7 / 21.5 / **21.5** (0.99) | 38.3 / 31.7 / **34.1** (0.89) | 36.7 / 28.0 / **32.3** (0.88) | 38.4 / 33.3 / **33.3** (0.87) |
+
+Near verge, frame bottom and the lower 40 % are within 15 % of Low on every screen, 1P and 2P (D1: near verge 0.67-0.74).
+The back verge (hut forecourts, not in the brief's target) stays 0.83-0.95; the belt is C2's tuning (0.87-0.91).
+Fighters (heroread.mjs, same hero boxes in all arms, s0-s2 2P): in-box contrast (RMS) Low 44.4/38.4 · 43.4/33.4 · 45.2/39.4
+→ D2 43.7/39.6 · 44.7/35.2 · 44.5/38.5; separation from the surround |in − ring| ≥ Low's on every hero.
+Panels: progress/shots/hd-stage1/D2/panels/value-s{0,1,2}-{1P,2P}.png (Low | D1 | D2).
+
+#### Gates (all PASS before promote unless noted)
+| gate | result | evidence |
+|---|---|---|
+| validate-glb | compressed files: only "texture sizes" FAILs (the tool reads KTX2 as 0x0); decoded copies of the same bytes PASS all 5 | progress/tmp/hd-s1-release/checks/validate-*.txt, validate-decoded-*.txt |
+| hdcheck | PASS ×4; lane = the 3 authorised 8192×2048 size FAILs (blueprint exception, C2's c2-hdcheck-brief-exception.json) | checks/hdcheck-*.txt |
+| captures (gate set, &hdtry = the shipped bytes) | 26 captures + melee sheet: 0 page / 0 console errors, RTX 5070, every High frame 5/5 'hd'; 1P/2P s0-s2 High + Low preset, 2560x1440 2P s0-s2, Seraphine 1P s0-s2, the Brute Brothers (s2 2P High + Low tier), melee sheet High s0 2P | progress/shots/hd-stage1/D2/{high-1600,low-1600,high-1440,heroes,boss,melee}/ |
+| close-ups (rule 5) | Low vs HD: hut_3, hut_5, hut_7, hut_11, watchtower, cart, stones (near verge pile + back pile), lane s0/s1/s2, rut margins s0/s1/s2 | progress/shots/hd-stage1/D2/closeups/ |
+| highgate Stage 1 | load / perf / fallback / evict **PASS**: raw 5070 at native 2560x1440 reveal 1.72 · combat 1.98 · cast 1.98 · boss **2.09 ms** (Low assets 1.22-1.58; blueprint target ≤ 6 ms met), 264-333 calls, 2.74-3.09 M tris, VRAM 1034-1184 MB, HD 145.9 MB vs Low assets 130 MB, cold load 111.5 s vs 77.8 s (HD job 2.06 s; both arms dominated by WSL shader compiles), fallback missing/corrupt/stall → Low + ONE warning + 0 errors, eviction 349 MB freed per visit, 0 live HD bitmaps | progress/tmp/hd-s1-release/highgate/highgate.md |
+| AO arm (record only) | gentle r0.5 i1.5: 2.39 / 2.74 / 2.78 / 2.78 ms (+0.67..+0.80), +30 calls, +137 MB → OFF | progress/tmp/hd-s1-release/highgate-ao/highgate.md |
+| lowproof all 5 vs 0f0f8375 | (a) ledger PASS 10/10, 81 files, 0 `.hd.` fetches, 0 High-only modules on Low · (b) static PASS 81/81 · (c) captures PASS · (d) perf SKIPPED per owner/orchestrator (Low proven by a-c; D1's lowproof-final perf covered 12a689bf; D2's edits are High-only) | progress/tmp/hd-s1-release/lowproof/lowproof.md |
+| LIVE (after promote, no &hdtry) | s0-s2 2P High: 5/5 'hd' from /assets/models/*.hd.glb, 0 page / 0 console errors, only the 4 pre-existing GLTFLoader min/max warnings (also on Low; a 5th, `toNonIndexed` on my slab geometry, was removed after the set — no-op call, confirmation capture raw/live2-s0-2P: 4 warnings, 0 errors, 5/5 'hd'); lowproof ledger + static on the live state **PASS** (10/10 runs same paths + bytes, 0 `.hd.` fetches, 0 High-only modules on Low; 81/81 files) | progress/shots/hd-stage1/D2/live/, progress/tmp/hd-s1-release/lowproof-live/lowproof.md |
+
+#### Panels
+- start vs final (baseline/high-1600 s0-s2 2P vs the promoted build, same URL/warm): progress/shots/hd-stage1/D2/panels/start-vs-final-s{0,1,2}.png
+- one 2560x1440 final per screen: panels/final-1440-s{0,1,2}.png (gate frames: the shipped bytes via &hdtry, final code)
+- value plan Low | D1 | D2: panels/value-s{0,1,2}-{1P,2P}.png · decisions: D2/compare/ (palisade-s{0,1,2}, ao-gentle-vs-off-s0,
+  margins-s0-low-d1-d2, stones-tone-s1-2x, crust-tile-preview, rutmap-c2-height)
+
+#### Known issues the board may see
+- The rut pair still runs mostly along x at the grazing camera (C2's geometry); the margin groups interrupt the lips, they do
+  not re-route the ruts. The quiet centre between the ruts is intentionally empty.
+- Restored verge soil is mauve-grey (C2's neutral pigment under the dusk light), not Low's warm brown with pale ash carpet.
+- The back verge / hut forecourts stay darker than Low (0.83-0.95) — the brief's targets were the near verge and bottom.
+- Two B2 planks piles sit at z 2.78 / 2.89 (x 65.3 / −8.6): off every camera, outside the walkable band (2.6).
+- The palisade GLB (15.9 MB) ships for the watchtower only; a tower-only export would save ~13 MB of the 150 MB budget.
+- Watchtower close-up hides hut_7 (in front of it) in both arms; hut_7's roof flames are separate fire cards and remain.
+- Cold load on this WSL box is ~111 s (shader compiles), far over the blueprint's 10 s; the HD download/parse job is 2.1 s.
+
+#### NEEDS FROM ENGINE / tools (not blocking)
+- tools/hd/lowproof.mjs (d) perf cannot build a base ≥ 12a689bf: its git worktree has no node_modules and
+  src/render/hdRender.js imports n8ao by relative path (`../../node_modules/n8ao/dist/N8AO.js`). Fix: link the repo's
+  node_modules into the worktree (or import n8ao via an alias that resolves from the repo root).

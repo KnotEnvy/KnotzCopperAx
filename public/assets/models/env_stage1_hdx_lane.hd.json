@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "revision": "hd-r34-C2-ground-rework",
+  "node": "lane_hd",
+  "units": "metres",
+  "up": "+Y",
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "worldWindow": {
+    "x": [
+      -20,
+      76
+    ],
+    "z": [
+      -16,
+      8
+    ]
+  },
+  "placement": "add at world origin without transform",
+  "maps": {
+    "albedo": "sRGB pigment + cavity AO; no direct illumination",
+    "normal": "linear OpenGL tangent RGB; residual fine relief",
+    "orm": "linear R cavity AO, G roughness (dry ~.94, damp trough .62-.70, pools >=.57), B metal=0",
+    "ash_wetness": "linear R ash, G puddles/wetness, B unused (master only)",
+    "height": "float32 metres; u16 maps -0.20..+0.15m"
+  },
+  "uv": "U=(x+20)/96; V=1-(z+16)/24; image top row is world z=-16",
+  "beltReliefCm": [
+    -7.90000057220459,
+    4.900000095367432
+  ],
+  "edgeFeatherMetres": 0.5,
+  "terrainIntegration": "Low terrain must be removed beneath this sheet, including trough lows; polygon clip the covered window rather than overlaying it",
+  "triangles": 328624,
+  "fieldAudit": "field-audit.json",
+  "material": "standard PBR; opaque; metal=0; no emissive; matte surrounds and seven dim pools",
+  "shipping": {
+    "codec": "KTX2 UASTC + zstd, 14 mip levels",
+    "geometry": "EXT_meshopt_compression, no position quantization",
+    "glb_sha256": "8208a59719341f6f744abebe29d97c5c0f37fa033792b33ed6ea3e8a49532006",
+    "glb_bytes": 48114328
+  },
+  "rework": {
+    "pass": 2,
+    "pass1Backup": "progress/tmp/hd-s1-ground/release-pass1/",
+    "trees": "keep-low",
+    "sourceField": "progress/tmp/hd-s1-ground/c2-field-visible-pools/",
+    "ashCoveragePct": {
+      "0": 16.12715429803647,
+      "1": 17.94069992664017,
+      "2": 17.162003738791544
+    },
+    "rutHalfDepthWidthCm": [
+      22.2,
+      27.8
+    ],
+    "poolCounts": [
+      2,
+      3,
+      2
+    ],
+    "waterLevelCm": -5.6,
+    "soilLumaRatiosVsLow": {
+      "s0": 1.085626579673527,
+      "s1": 1.0491649950058697,
+      "s2": 0.9303365120347125
+    },
+    "integrationNote": "D whole-sheet polygonOffset causes thin dark crown dashes; remove it or confine bias to feather ring. Canonical evidence preserves current D settings. Enable lane castShadow for actual key self-shadow and use anisotropy 16; no light change required.",
+    "waterStations": [
+      {
+        "screen": 1,
+        "x": 24.701175689697266,
+        "z": -1.4008227586746216,
+        "area_m2": 0.3214874267578125,
+        "diameter_m": [
+          0.73828125,
+          0.5625
+        ]
+      },
+      {
+        "screen": 0,
+        "x": 1.097851276397705,
+        "z": -1.2967453002929688,
+        "area_m2": 0.3121490478515625,
+        "diameter_m": [
+          0.71484375,
+          0.57421875
+        ]
+      },
+      {
+        "screen": 2,
+        "x": 39.19562530517578,
+        "z": -1.1670552492141724,
+        "area_m2": 0.3126983642578125,
+        "diameter_m": [
+          0.75,
+          0.5390625
+        ]
+      },
+      {
+        "screen": 1,
+        "x": 18.795330047607422,
+        "z": 0.7958267331123352,
+        "area_m2": 0.302947998046875,
+        "diameter_m": [
+          0.75,
+          0.5390625
+        ]
+      },
+      {
+        "screen": 2,
+        "x": 47.29343795776367,
+        "z": 1.7838122844696045,
+        "area_m2": 0.3091278076171875,
+        "diameter_m": [
+          0.703125,
+          0.5625
+        ]
+      },
+      {
+        "screen": 0,
+        "x": 8.387697219848633,
+        "z": 1.8368749618530273,
+        "area_m2": 0.3021240234375,
+        "diameter_m": [
+          0.6796875,
+          0.55078125
+        ]
+      },
+      {
+        "screen": 1,
+        "x": 28.30915069580078,
+        "z": 1.8899930715560913,
+        "area_m2": 0.299652099609375,
+        "diameter_m": [
+          0.71484375,
+          0.5390625
+        ]
+      }
+    ]
+  }
+}

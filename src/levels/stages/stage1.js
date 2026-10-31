@@ -134,7 +134,7 @@ export default {
       lightSpots.push(...r.lights);
     }
     const roofFuel = finishHutFuel(villageFire); if (roofFuel) group.add(roofFuel);
-    if (!(hd && hd.palisade(fx, lightSpots))) buildPalisade(ctx, mats, fx, lightSpots);
+    if (!(hd && hd.palisade(fx, lightSpots, mats))) buildPalisade(ctx, mats, fx, lightSpots);
 
     // ---- dead trees (mid-ground frame the belt; far ones stand on the hills behind the palisade)
     const nearHut = (x, z, r) => HUTS.some((h) => Math.hypot(h.x - x, h.z - z) < r);

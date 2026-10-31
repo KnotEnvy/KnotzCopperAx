@@ -82,8 +82,9 @@ function shardsGeometry(rng) {
 }
 
 /** Build the per-screen clusters. propsKit / stonesKit: HdPieces or null; kit: the Low village kit (stones fallback). */
-export function buildDressingHd(ctx, { propsKit = null, stonesKit = null, kit, mats }) {
+export function buildDressingHd(ctx, { propsKit = null, stonesKit = null, kit, mats, stoneMat = null }) {
   const rng = rngFrom(4441);
+  const gnd = ctx.hdGround || terrainH; // D2: the HD lane surface where it exists
   const list = [], stoneList = [], wood = [], clay = [];
   const report = { hd: 0, procedural: 0, skipped: 0 };
   const stoneNames = stonesKit ? stonesKit.names(/^stone_hd_\d+$/) : [];
@@ -95,9 +96,9 @@ export function buildDressingHd(ctx, { propsKit = null, stonesKit = null, kit, m
         if (stoneNames.length) {
           const pc = stonesKit.piece(stoneNames[Math.floor(rng.next() * stoneNames.length)]);
           const k = (2 * s) / Math.max(pc.size.x, pc.size.z, 0.1);
-          stoneList.push({ name: pc.name, m: placeMatrix(x, terrainH(x, z) - pc.box.max.y * k * 0.12, z, yaw, k, tx, (rng.next() - 0.5) * 0.12) });
+          stoneList.push({ name: pc.name, m: placeMatrix(x, gnd(x, z) - pc.box.max.y * k * 0.12, z, yaw, k, tx, (rng.next() - 0.5) * 0.12) });
           report.hd++;
-        } else { stoneList.push({ low: Math.floor(rng.next() * 3), m: placeMatrix(x, terrainH(x, z) - s * 0.2, z, yaw, [s * (0.8 + rng.next() * 0.5), s * (0.6 + rng.next() * 0.4), s], tx, 0) }); report.procedural++; }
+        } else { stoneList.push({ low: Math.floor(rng.next() * 3), m: placeMatrix(x, gnd(x, z) - s * 0.2, z, yaw, [s * (0.8 + rng.next() * 0.5), s * (0.6 + rng.next() * 0.4), s], tx, 0) }); report.procedural++; }
         continue;
       }
       const dy = mode === 'stack' ? lastTop : 0;
@@ -105,11 +106,11 @@ export function buildDressingHd(ctx, { propsKit = null, stonesKit = null, kit, m
       if (pc) {
         // 'flat': B's tools stand upright (root at the tine/blade contact): lay them on the ground, thin side up
         const fx = mode === 'flat' ? -Math.PI / 2 + (rng.next() - 0.5) * 0.06 : tx, fy = mode === 'flat' ? Math.min(pc.size.x, pc.size.z) * 0.5 : 0;
-        list.push({ name, m: placeMatrix(x, terrainH(x, z) + dy + fy, z, yaw, s, fx, tz) });
+        list.push({ name, m: placeMatrix(x, gnd(x, z) + dy + fy, z, yaw, s, fx, tz) });
         lastTop = pc.box.max.y * s; report.hd++;
         continue;
       }
-      const m = placeMatrix(x, terrainH(x, z) + dy, z, yaw, s, tx, tz);
+      const m = placeMatrix(x, gnd(x, z) + dy, z, yaw, s, tx, tz);
       if (name === 'pot_shards') { clay.push(shardsGeometry(rng).applyMatrix4(m)); report.procedural++; continue; }
       const g = fallbackGeometry(name, rng);
       if (g) { wood.push(g.applyMatrix4(m)); report.procedural++; } else report.skipped++;
@@ -118,7 +119,7 @@ export function buildDressingHd(ctx, { propsKit = null, stonesKit = null, kit, m
   const out = [];
   // chunked per screen (24 m) so the other screens' clusters are frustum-culled (main and shadow pass)
   if (propsKit && list.length) out.push(...instanceAll(ctx.group, propsKit, list, { name: 'dressingHd', chunk: 24 }));
-  if (stonesKit && stoneList.length) out.push(...instanceAll(ctx.group, stonesKit, stoneList.filter((s) => s.name), { name: 'dressingStones', chunk: 24 }));
+  if (stonesKit && stoneList.length) out.push(...instanceAll(ctx.group, stonesKit, stoneList.filter((s) => s.name), { name: 'dressingStones', chunk: 24, material: stoneMat || undefined }));
   const lowStones = stoneList.filter((s) => s.low != null);
   if (lowStones.length && kit) {
     for (let v = 0; v < 3; v++) {

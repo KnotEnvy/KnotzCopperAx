@@ -1,0 +1,68 @@
+KCA HIGH-DETAIL r34 — BOARD PACK: hd-stage1 round 1 (QA evidence runner, Claude Haiku 5.5, medium)
+=================================================================================================
+
+You build the evidence pack that FIVE independent critic seats will judge. The item is the new HIGH-detail tier of
+Stage 1 "Ashen Wilds" (item hd-stage1, round 1). The Low tier of the same stage is a separate, older item
+(lookdev-stage1, 7.58) and must look exactly as it did; the pack shows Low next to High so critics can see both.
+Work alone: do NOT start subagents. Never write builder/model names or quality judgements into the pack.
+
+Repo /home/knotz2/code/KnotzCopperAx, branch hd-stages-r34 (never switch branches, never commit or push).
+Node: N=/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (a harmless "fnm env" error may print).
+READ FIRST: docs/notes/_board-C2.md section 1 + "Pack lessons" (the rules for every pack, incl. the blind-tile rules);
+docs/notes/c2-briefs/hd_r34_common_rules.txt rules 1, 4, 10; D2's release hand-off ("D2 release" section of
+docs/notes/hd-r34/stage1-D-composition.md: shipped files + sha256, gate reports, panels, known issues).
+
+OWN ONLY progress/qa/board-c2/hd-stage1-r1/** and progress/tmp/hd-s1-pack-r1/**. No edits to src/, public/, docs/,
+blender/, tools/, progress/items/. Captures only via tools/capture.mjs, at most 2 of your own at a time. :5190 is the
+systemd service kca-dev-5190: never kill it or kill vite/node by pattern; if it is down, `systemctl --user restart
+kca-dev-5190`. Close every browser you start.
+
+IDENTITY CHECK FIRST: verify the live HD files in public/assets/models/env_stage1_*.hd.* match the sha256 list in
+progress/tmp/hd-s1-release/live-sha256.txt, and that the High captures report every Stage 1 HD item as status 'hd'
+(`__KCA.info().hd.current.items`). No &hdtry, &hdfixture or &detail override in any High capture. Report drift and stop.
+
+CAPTURES (fresh, real game; read every report: gpu = RTX 5070, list page/console errors; warm past the stage card)
+1. High 1600x900 (quality=high, default detail), screens 0, 1, 2: 1P brann and 2P brann+gorrim, seed=3, bot=1, pots=0,
+   --warm 6000 (the same URLs/warm as progress/shots/hd-stage1/baseline/high-1600/ so start-vs-final matches); one 2P run
+   with seraphine as P1 on screen 1 (all three heroes must appear in the pack).
+2. The boss screen with the Brute Brothers on screen (High, 2P): a still and a 60-frame 33 ms clip (--sheet --mp4).
+3. A High melee clip on screen 0 (2P, --warm 8000, --frames 60 --step 33 --sheet --mp4).
+4. High 2560x1440 (--size 2560x1440), 2P, screens 0-2.
+5. Low TIER 1600x900 at the same High render quality (quality=high&detail=low: the old assets as a High-preset player
+   saw them before this program), 2P, screens 0-2, same URLs/warm as the High set. Label these "Low tier".
+6. Close crops at 2x nearest from fresh High frames: the screen-0 burning hut (roof hole + thatch + foundation), the
+   screen-1 gutted hut and burning hut, the watchtower, the cart/props group, a stone cluster, the lane ruts + ash on
+   each screen; and the SAME regions from the Low frames for comparison.
+7. clipcheck (tools/clipcheck.mjs) on every clip; keep the summaries.
+8. BLIND: a SEPARATE fresh High 1600x900 capture (different moment from every pack still; HUD and stage card cropped
+   out) as ours, with refs/modern/trine5_dusk-fires.jpg and refs/golden-axe/roda_burning-village.png
+   ($N tools/blindpair.mjs --ours <crop> --ref … --ref … --out progress/qa/board-c2/hd-stage1-r1/blind). Keep the blind
+   source outside the pack (progress/tmp/hd-s1-pack-r1/blindsrc/). NEVER open, read or load blind/key.json. Verify
+   (md5 of the cropped region) that the blind source frame appears nowhere else in the pack; record the check in your
+   private runner report only.
+
+PANELS / IMAGES (pack.json images, ≤ 8, each ≤ 9 MB, most important first; `what` = what the capture IS, no judgement)
+  1. blind/blind.png
+  2. High overview: screens 0-2 × 1P/2P at 1600x900 (one sheet, full frames with HUD)
+  3. Start vs final: the baseline High frames (progress/shots/hd-stage1/baseline/high-1600/s{0,1,2}-2P-brann-gorrim.png,
+     label "before the high-detail tier") beside your fresh High frames at the same URL/warm (label "high-detail tier")
+  4. Low vs High at the same shots, screens 0-2 (2P): label clearly which is Low and which is High
+  5. Close-up sheet: High crops with the matching Low crops (huts, watchtower, props, stones, lane)
+  6. 2560x1440 High, screens 0-2 (downscale the sheet if needed to stay ≤ 9 MB; keep the full-size frames as extras)
+  7. Boss screen still + boss clip sheet
+  8. Melee clip sheet (full span, evenly spaced frames)
+  Extras (indexed in evidence-index.json, paths relative to the pack root): every full-size frame, every crop, the seraphine
+  run, clip MP4s and sheets.
+PROBES (REUSED, labelled as reused release measurements; do NOT run any perf or timing yourself): High gate (native
+2560x1440 raw RTX 5070 ms per phase, draws, triangles, VRAM, HD MB, cold load) from
+progress/tmp/hd-s1-release/highgate/highgate.md; Low-unchanged proof = ledger + static + captures from
+progress/tmp/hd-s1-release/lowproof/lowproof.md and the live re-check progress/tmp/hd-s1-release/lowproof-live/lowproof.md,
+plus the Low perf A/B from the previous release step progress/tmp/hd-s1-compose/lowproof-final/lowproof.md (max 9.29 ms
+≈1650 Ti; the D2 changes are High-only, so Low perf was not re-run). Copy their markdown into probes/ and summarise each
+in a one-line headline.
+
+DELIVER progress/qa/board-c2/hd-stage1-r1/pack.json ({item:"hd-stage1",round:1,images:[{path,what}],clips:[{path,
+clipcheck}],probes:[{name,path,headline}],errors:[],key:"blind/key.json"}), evidence-index.json, and a private
+progress/tmp/hd-s1-pack-r1/runner-report.json (identity hashes, capture matrix, errors, retries, clip flags, blind
+uniqueness check, cleanup). End with ONE fenced json block: {"item":"hd-stage1","round":1,"pack":"<path>","images":N,
+"clips":N,"identity":"PASS|FAIL","errors":[…],"notes":"…"}

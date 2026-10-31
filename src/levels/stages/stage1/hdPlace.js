@@ -16,8 +16,45 @@ const lowestTop = (pc) => Math.max(0.05, pc.box.max.y);
 // Low kit stones are ~2 m across at s = 1 with the origin at their centre, sunk 0.16·s (≈ 57 % buried). HD stones sit
 // on their ground-contact origin: match the Low footprint (2·s across), keep B's proportions within a small stretch, and
 // seat them a little (deeper for the rubble islands, whose Low burial was .18-.45).
-const STONE_TONES = ['#ffffff', '#ebe6de', '#dfe2dc', '#d6cfc6', '#e6dccd', '#cfd2cf'].map((c) => new THREE.Color(c));
-export function placeStonesHd(ctx, kit, rocks) {
+// D2: B's cool grey mineral read bluish under the dusk light (review): the per-instance tones are all warm now (≤ 1,
+// multiplicative), and stoneMaterial() adds soot / earth toward the ground and soot / moss in the crevices.
+const STONE_TONES = ['#f4ede2', '#e8dfd2', '#ded6c9', '#d6cbbd', '#e9ddcb', '#d4ccc0'].map((c) => new THREE.Color(c));
+
+/** D2: High-only tone pass on B's stone atlas material (clone): earth / soot toward the ground contact (piece-local
+ *  height: B's stones are 1 m nominal with the origin at ground contact) and soot / moss in the crevices (B's COLOR_0
+ *  contact AO), per-instance mix. Every factor is ≤ 1: a hue/value shift by darkening, never an albedo lift. */
+export function stoneMaterial(src) {
+  const mat = src.clone();
+  mat.name = (src.name || 'stones') + '|s1HdTone';
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = 'varying float vS1Y; varying float vS1Ao; varying float vS1Seed;\n' + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vS1Y = position.y;
+      #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
+        vS1Ao = dot(color.rgb, vec3(.3333));
+      #else
+        vS1Ao = 1.0;
+      #endif
+      #ifdef USE_INSTANCING
+        vS1Seed = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
+      #else
+        vS1Seed = .5;
+      #endif`);
+    shader.fragmentShader = 'varying float vS1Y; varying float vS1Ao; varying float vS1Seed;\n' + shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      {
+        float ground = 1.0 - smoothstep(.04, .30, vS1Y);
+        float L = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));
+        float crevice = max(1.0 - smoothstep(.40, .85, vS1Ao), 1.0 - smoothstep(.012, .05, L));
+        vec3 earth = mix(vec3(.80, .69, .56), vec3(.60, .56, .52), step(.55, vS1Seed));   // clay earth | soot
+        vec3 moss = mix(vec3(.62, .58, .54), vec3(.74, .78, .52), step(.62, fract(vS1Seed * 7.13))); // soot | moss
+        diffuseColor.rgb *= vec3(1.0, .975, .93) * mix(vec3(1.0), earth, ground * .85) * mix(vec3(1.0), moss, crevice * .65);
+      }`);
+  };
+  mat.customProgramCacheKey = () => 's1HdStoneTone-r34d2|' + (src.customProgramCacheKey ? src.customProgramCacheKey() : '');
+  return mat;
+}
+
+export function placeStonesHd(ctx, kit, rocks, o = {}) {
+  const gnd = o.ground || terrainH;
   const big = pieces(kit, /^stone_hd_\d+$/);
   if (!big.length) return null;
   const chipP = pieces(kit, /^chip_hd_\d+$/), chips = chipP.length ? chipP : big;
@@ -27,7 +64,8 @@ export function placeStonesHd(ctx, kit, rocks) {
     const chip = p.s < 0.18, pool = chip ? chips : big;
     const pc = pool[Math.floor(rng.next() * pool.length)];
     const w = Math.max(pc.size.x, pc.size.z) || 1, h = lowestTop(pc);
-    const g = terrainH(p.x, p.z), buried = (g - p.y) / p.s;
+    // burial from the Low list (built on terrainH); seat on the real ground (D2: the HD lane surface where it exists)
+    const buried = p.buried ?? (terrainH(p.x, p.z) - p.y) / p.s, g = gnd(p.x, p.z);
     const k = (2.0 * p.s) / w;
     const lowCrown = p.s * Math.max(0.2, 1.08 * (p.sy || 1) - 0.16 + 0.12); // visible Low crown (+ a little: HD stones read taller)
     // B's contract: match the footprint, keep the designed proportions (only a mild stretch toward the Low crown),
@@ -45,7 +83,7 @@ export function placeStonesHd(ctx, kit, rocks) {
     const L = lists.get(key); L.m.push(m); L.c.push(c);
   }
   const out = [];
-  for (const L of lists.values()) out.push(...instancePiece(ctx.group, L.pc, L.m, { colors: L.c, castShadow: !L.chip && !L.far, name: L.chip ? 'gravel' : 'rocks' })); // not x-chunked: chunks only add (shadow) draws
+  for (const L of lists.values()) out.push(...instancePiece(ctx.group, L.pc, L.m, { colors: L.c, castShadow: !L.chip && !L.far, name: L.chip ? 'gravel' : 'rocks', material: o.material })); // not x-chunked: chunks only add (shadow) draws
   return out;
 }
 
@@ -100,9 +138,11 @@ export function buildPalisadeHd(ctx, kit, fx, lightSpots) {
   while (x < 112) {
     const segLen = 7 + rng.next() * 9, x1 = Math.min(112, x + segLen);
     const hBase = 3.1 + rng.next() * 1.0, segLean = (rng.next() - 0.5) * 0.06;
-    for (let sx = x; sx < x1; sx += 0.36 + rng.next() * 0.1) {
+    // D2 (review: "densely, height ±25 %, lean ±6°"): tighter and thicker than D1's first placement, which read as a
+    // sparse picket fence next to the Low wall at the game camera
+    for (let sx = x; sx < x1; sx += 0.3 + rng.next() * 0.07) {
       const z = PALISADE_Z(sx) + (rng.next() - 0.5) * 0.14;
-      stake(sx, z, hBase + (rng.next() - 0.5) * 1.0 + Math.sin(sx * 0.9) * 0.25, 0.12 + rng.next() * 0.07, segLean + (rng.next() - 0.5) * 0.12);
+      stake(sx, z, hBase * (1 + (rng.next() - 0.5) * 0.5) + Math.sin(sx * 0.9) * 0.2, 0.15 + rng.next() * 0.08, segLean + (rng.next() - 0.5) * 0.15);
     }
     if (rails.length) for (const ry of [1.0, 2.5]) {
       const pc = rails[Math.floor(rng.next() * rails.length)];
@@ -127,7 +167,13 @@ export function buildPalisadeHd(ctx, kit, fx, lightSpots) {
     }
     x = g1;
   }
-  // ---- watchtower at the Low spot (x 31), fire from its fx_flame_* empties
+  placeTowerHd(kit, tower, fx, lightSpots, rng, list);
+  // Like the Low palisade: no shadow casting (the key falls behind the wall; a 150 m caster set costs every frame).
+  return instanceAll(ctx.group, kit, list, { castShadow: false, name: 'palisade', chunk: 32 }); // ≈ 2 of 5 stretches in view
+}
+
+// ---- watchtower at the Low spot (x 31), fire from its fx_flame_* empties
+function placeTowerHd(kit, tower, fx, lightSpots, rng, list) {
   const tx = 31, tz = PALISADE_Z(31) + 0.9, ty = terrainH(tx, tz);
   const tm = placeMatrix(tx, ty, tz, 0, 1);
   list.push({ name: tower.name, m: tm });
@@ -141,8 +187,67 @@ export function buildPalisadeHd(ctx, kit, fx, lightSpots) {
   fx.smoke([tx, ty + plat + 1.5, tz], { puffs: 16, rise: 16, size: [1.7, 8.8], opacity: 0.7, life: 11, drift: 0.9, warm: 0.7 });
   fx.sparks([tx, ty + plat + 0.6, tz], { count: 40, rise: 3.5, spread: 1.6, radius: 1.6 });
   lightSpots.push(V3(tx, ty + plat + 0.8, tz + 2));
-  // Like the Low palisade: no shadow casting (the key falls behind the wall; a 150 m caster set costs every frame).
-  return instanceAll(ctx.group, kit, list, { castShadow: false, name: 'palisade', chunk: 32 }); // ≈ 2 of 5 stretches in view
+}
+
+// D2 (review: B's stakes are CONDITIONAL, the tower ships either way): the Low procedural stake wall with B's watchtower.
+// The wall below is buildPalisade()'s stake / rail / breach loop verbatim (same rngFrom(31) sequence → the same wall as
+// Low); the Low tower that follows it there is replaced by B's (own rng). Low's palisade.js itself is not touched.
+export function buildPalisadeLowWallHd(ctx, kit, mats, fx, lightSpots) {
+  const tower = kit.piece('watchtower');
+  if (!tower) return null;
+  const rng = rngFrom(31);
+  const wood = [];
+  const stake = (x, z, h, r, o = {}) => {
+    const y0 = terrainH(x, z) - 0.3;
+    const lx = (rng.next() - 0.5) * 0.08 + (o.lean || 0), lz = (rng.next() - 0.5) * 0.06;
+    const top = V3(x + lx * h, y0 + h, z + lz * h);
+    const broken = o.broken ?? (rng.next() < 0.1 || Math.sin(x * 1.4) + Math.sin(x * .6) > .9);
+    if (broken) top.y -= h * (.12 + .2 * Math.abs(Math.sin(x * 1.7)));
+    const charTop = o.char ?? (0.25 + rng.next() * 0.35);
+    wood.push(timber(V3(x, y0, z), top, {
+      r, r2: r * 0.9, rng, sides: 6, seg: 3, bow: 0.012, jitter: 0.14,
+      sharpen: broken ? 0 : 0.3 + rng.next() * 0.15, broken: broken ? 0.18 : 0,
+      mask: (t) => [Math.min(1, charTop + t * t * (broken ? 0.9 : 0.5)), broken ? t * t : 0, 0, 1],
+    }));
+    return { top, broken };
+  };
+  let x = -46;
+  while (x < 112) {
+    const segLen = 7 + rng.next() * 9;
+    const x1 = Math.min(112, x + segLen);
+    const hBase = 3.2 + rng.next() * 0.8;
+    for (let sx = x; sx < x1; sx += 0.36 + rng.next() * 0.08) {
+      const z = PALISADE_Z(sx) + (rng.next() - 0.5) * 0.12;
+      stake(sx, z, hBase + (rng.next() - 0.5) * 0.9 + Math.sin(sx * 0.9) * 0.2, 0.12 + rng.next() * 0.07, { lean: (rng.next() - 0.5) * 0.06 });
+    }
+    for (const ry of [1.0, 2.5]) {
+      const za = PALISADE_Z(x) - 0.28, zb = PALISADE_Z(x1) - 0.28;
+      wood.push(timber(V3(x, terrainH(x, za) + ry, za), V3(x1, terrainH(x1, zb) + ry, zb), { r: 0.08, rng, seg: 5, bow: 0.01, mask: () => [0.3, 0, 0, 1] }));
+    }
+    const gap = 2.5 + rng.next() * 4.5;
+    const g0 = x1, g1 = x1 + gap;
+    for (let sx = g0 + 0.2; sx < g1 - 0.2; sx += 0.5 + rng.next() * 0.4) {
+      const z = PALISADE_Z(sx);
+      if (rng.next() < 0.7) {
+        const s = stake(sx, z, 0.5 + rng.next() * 1.1, 0.14 + rng.next() * 0.05, { broken: true, char: 0.7 });
+        if (rng.next() < 0.35) fx.smoke([s.top.x, s.top.y, s.top.z], { puffs: 6, rise: 4, size: [0.5, 2], opacity: 0.3, life: 5, warm: 0.4 });
+        if (rng.next() < 0.3) fx.flame([s.top.x, s.top.y - 0.05, s.top.z], { height: 0.5 + rng.next() * 0.4, intensity: 3.5 });
+      }
+    }
+    for (let i = 0; i < 2 + Math.floor(rng.next() * 3); i++) {
+      const fxp = g0 + rng.next() * gap, z = PALISADE_Z(fxp) + 0.6 + rng.next() * 2.2;
+      const len = 2 + rng.next() * 2.2, ang = (rng.next() - 0.5) * 1.6;
+      const a = V3(fxp, terrainH(fxp, z) + 0.12, z), b = a.clone().add(V3(Math.cos(ang) * len, 0.05 + rng.next() * 0.4, Math.sin(ang) * len));
+      wood.push(timber(a, b, { r: 0.15, rng, seg: 3, sharpen: rng.next() < 0.5 ? 0.3 : 0, mask: (t) => [0.6 + t * 0.3, rng.next() < 0.3 ? 0.8 : 0, 0, 1] }));
+    }
+    x = g1;
+  }
+  const m = new THREE.Mesh(merge(wood), mats.wood);
+  m.castShadow = false; m.receiveShadow = true; m.name = 'palisade';
+  ctx.group.add(m);
+  const list = [];
+  placeTowerHd(kit, tower, fx, lightSpots, rngFrom(3109), list);
+  return [m, ...instanceAll(ctx.group, kit, list, { castShadow: false, name: 'palisade' })];
 }
 
 // ---------------------------------------------------------------- wood props (buildWoodProps' stations)
@@ -156,7 +261,8 @@ export function buildWoodPropsHd(ctx, kit, mats, fx, rocks = [], huts = []) {
   const pick = (rng, names) => { const ok = names.filter(has); return ok[Math.floor(rng.next() * ok.length)]; };
   const rng = rngFrom(5309);
   const list = [], wood = [];
-  const put = (name, x, z, yaw = 0, s = 1, tiltX = 0, tiltZ = 0, dy = 0) => { if (has(name)) list.push({ name, m: placeMatrix(x, terrainH(x, z) + dy, z, yaw, s, tiltX, tiltZ) }); };
+  const gnd = ctx.hdGround || terrainH; // D2: the HD lane surface where it exists
+  const put = (name, x, z, yaw = 0, s = 1, tiltX = 0, tiltZ = 0, dy = 0) => { if (has(name)) list.push({ name, m: placeMatrix(x, gnd(x, z) + dy, z, yaw, s, tiltX, tiltZ) }); };
   // fences behind the belt (Low runs: x -18..2, 9..15, 33..45, 58..76) in broken runs
   const fenceRun = (x0, x1, z) => {
     const w = Math.max(0.8, kit.piece('fence_rail_a').size.x);
@@ -183,8 +289,8 @@ export function buildWoodPropsHd(ctx, kit, mats, fx, rocks = [], huts = []) {
   // burnt stumps (a couple smoulder) — procedural, like Low
   for (const [x, z, sm] of [[-6, -5.5, 1], [21, -4.4, 0], [38, -5.2, 1], [52, 4.2, 0], [29, 4.8, 1]]) {
     const r = 0.25 + rng.next() * 0.15, h = 0.4 + rng.next() * 0.5;
-    wood.push(timber(V3(x, terrainH(x, z) - 0.1, z), V3(x + 0.05, terrainH(x, z) + h, z), { r, r2: r * 0.9, rng, sides: 7, seg: 3, broken: 0.15, mask: (t) => [0.6 + t * 0.4, t > 0.8 ? 0.9 : 0, 0, 1] }));
-    if (sm) fx.smoke([x, terrainH(x, z) + h + 0.1, z], { puffs: 7, rise: 3.5, size: [0.4, 1.8], opacity: 0.3, life: 5, warm: 0.5 });
+    wood.push(timber(V3(x, gnd(x, z) - 0.1, z), V3(x + 0.05, gnd(x, z) + h, z), { r, r2: r * 0.9, rng, sides: 7, seg: 3, broken: 0.15, mask: (t) => [0.6 + t * 0.4, t > 0.8 ? 0.9 : 0, 0, 1] }));
+    if (sm) fx.smoke([x, gnd(x, z) + h + 0.1, z], { puffs: 7, rise: 3.5, size: [0.4, 1.8], opacity: 0.3, life: 5, warm: 0.5 });
   }
   // collapsed rafters anchoring the near-verge firelight pools (groundFirelight's verge sources)
   for (const x of [-12, -2.5, 12.5, 25, 39, 53, 69, 84]) {
@@ -206,7 +312,7 @@ export function buildWoodPropsHd(ctx, kit, mats, fx, rocks = [], huts = []) {
     if (rng.next() < 0.6) put('planks_pile', cx + 0.5 + (rng.next() - 0.5) * 0.8, cz + (rng.next() - 0.5) * 0.4, rng.next() * 6.28, 0.6 + rng.next() * 0.25);
     for (let i = 0; i < 12; i++) {
       const x = cx + 0.6 + (rng.next() - 0.5) * 0.5, z = cz + (rng.next() - 0.5) * 0.3;
-      wood.push(timber(V3(x, terrainH(x, z) + 0.025, z), V3(x + 0.3 + rng.next() * 0.35, terrainH(x, z) + 0.04, z + (rng.next() - 0.5) * 0.3), { r: 0.009, rng, seg: 1, sides: 3, mask: () => [0.55, 0, 0, 1] }));
+      wood.push(timber(V3(x, gnd(x, z) + 0.025, z), V3(x + 0.3 + rng.next() * 0.35, gnd(x, z) + 0.04, z + (rng.next() - 0.5) * 0.3), { r: 0.009, rng, seg: 1, sides: 3, mask: () => [0.55, 0, 0, 1] }));
     }
   }
   for (let i = 0; i < 150; i++) {
@@ -214,7 +320,7 @@ export function buildWoodPropsHd(ctx, kit, mats, fx, rocks = [], huts = []) {
     if (rng.next() > groundZones(x, z).ash * 0.9) continue;
     const angle = rng.next() * 1.2 - 0.6;
     for (let j = 0; j < 5; j++) {
-      const px = x + (rng.next() - 0.5) * 0.22, pz = z + (rng.next() - 0.5) * 0.16, y = terrainH(px, pz) + 0.018, len = 0.16 + rng.next() * 0.35;
+      const px = x + (rng.next() - 0.5) * 0.22, pz = z + (rng.next() - 0.5) * 0.16, y = gnd(px, pz) + 0.018, len = 0.16 + rng.next() * 0.35;
       wood.push(timber(V3(px, y, pz), V3(px + len * Math.cos(angle), y + 0.012, pz + len * Math.sin(angle)), { r: 0.009, rng, seg: 1, sides: 3, mask: () => [0.68, 0, 0, 1] }));
     }
   }

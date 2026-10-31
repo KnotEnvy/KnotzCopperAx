@@ -9,15 +9,27 @@
 // lacks the pieces it needs (the caller then builds the procedural Low version exactly as on Low). Set dressing and
 // grass always run on High (they have procedural fallbacks of their own). The report lands in game.hdStage1.
 import { loadStage1Hd } from './hdKit.js';
-import { placeStonesHd, placeTreesHd, buildPalisadeHd, buildWoodPropsHd } from './hdPlace.js';
+import { placeStonesHd, placeTreesHd, buildPalisadeHd, buildPalisadeLowWallHd, buildWoodPropsHd, stoneMaterial } from './hdPlace.js';
 import { addLaneHd } from './hdLane.js';
 import { buildDressingHd } from './hdDressing.js';
 import { buildGrassHd } from './hdGrass.js';
+import { buildMarginsHd } from './hdMargins.js';
+
+// D2 palisade decision (review: B's stakes CONDITIONAL, the HD watchtower ships either way): 'low' = the Low procedural
+// wall + B's tower (SHIPPED: at the game camera on all three screens the Low wall keeps crisp pointed tops with sky gaps,
+// B's stakes go hazy and blocky in the fog even when placed densely — D2 notes, panels progress/shots/hd-stage1/D2/
+// palisade-*.png); 'hd' = B's stakes, rails and breaches + tower. Test switch (High only): &s1hdPal=hd|low.
+const PALISADE = 'low';
 
 const count = (r) => (Array.isArray(r) ? r.length : r ? 1 : 0);
 
 export async function stage1Hd(ctx) {
   const parts = await loadStage1Hd(ctx);
+  const palMode = new URLSearchParams(location.search).get('s1hdPal') || PALISADE;
+  // one toned clone of B's stone atlas material for every stone / chip of this build (never cached across builds)
+  let stoneMat = null;
+  if (parts.stones) { const pc = parts.stones.piece(parts.stones.names(/^stone_hd_\d+$/)[0] || ''); if (pc) stoneMat = stoneMaterial(pc.parts[0].material); }
+  ctx.hdGround = null; // set by lane(): the HD lane surface height (dressing sits on the real lips / troughs)
   const used = {};
   const rep = { files: parts.report, used };
   if (ctx.game) ctx.game.hdStage1 = rep;
@@ -25,12 +37,22 @@ export async function stage1Hd(ctx) {
   return {
     parts,
     report: rep,
-    palisade: (fx, lightSpots) => parts.palisade && run('palisade', () => buildPalisadeHd(ctx, parts.palisade, fx, lightSpots)),
+    palisade: (fx, lightSpots, mats) => parts.palisade && run('palisade', () => (palMode === 'low' && mats
+      ? buildPalisadeLowWallHd(ctx, parts.palisade, mats, fx, lightSpots) : buildPalisadeHd(ctx, parts.palisade, fx, lightSpots))),
     trees: (mid, far) => parts.trees && run('trees', () => placeTreesHd(ctx, parts.trees, mid, far)),
-    stones: (rocks) => parts.stones && run('stones', () => placeStonesHd(ctx, parts.stones, rocks)),
+    stones: (rocks) => {
+      // D2 rut-margin groups (needs the HD lane): clods + grass always, their chips / small stones join B's stone sets
+      const mg = ctx.hdGround ? buildMarginsHd(ctx, { ground: ctx.hdGround, q: ctx.quality || {} }) : null;
+      if (mg) used.margins = mg.report;
+      return parts.stones && run('stones', () => placeStonesHd(ctx, parts.stones, mg && parts.stones ? rocks.concat(mg.rocks) : rocks, { ground: ctx.hdGround, material: stoneMat }));
+    },
     props: (mats, fx, rocks, huts) => parts.props && run('props', () => buildWoodPropsHd(ctx, parts.props, mats, fx, rocks, huts)),
-    lane: (huts) => parts.lane && run('lane', () => addLaneHd(ctx, parts.lane, huts)),
-    dressing: (kit, mats) => { const r = buildDressingHd(ctx, { propsKit: parts.props, stonesKit: parts.stones, kit, mats }); used.dressing = r.report; return r; },
+    lane: (huts) => parts.lane && run('lane', () => {
+      const r = addLaneHd(ctx, parts.lane, huts);
+      if (r) { ctx.hdGround = r.ground; rep.tune = r.uniforms; rep.groundCoverage = +r.ground.coverage.toFixed(3); }
+      return r;
+    }),
+    dressing: (kit, mats) => { const r = buildDressingHd(ctx, { propsKit: parts.props, stonesKit: parts.stones, kit, mats, stoneMat }); used.dressing = r.report; return r; },
     grass: (huts, q) => { const r = buildGrassHd(ctx, huts, q); used.grass = `${r.length} layers`; return r; },
   };
 }

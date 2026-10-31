@@ -1,0 +1,14 @@
+Release the Stage 1 high-detail tier
+
+Stage 1 "Ashen Wilds" now has a High-detail version, loaded only on the High preset: rebuilt huts, fractured stones,
+wood props, a watchtower and a rutted lane (seven files, 145.9 MB, KTX2 + meshopt), registered in the stage1 block of
+src/assets/manifestHd.js. The dead trees and the palisade stake wall stay Low because the Low versions read better.
+
+D2 restored the near-verge brightness to Low's level (0.88-0.91 x Low, was 0.67-0.74) and added rut-margin clods, chips
+and grass (src/levels/stages/stage1/hdMargins.js), a clay-crust detail map and soot/moss tint on the stones. AO stays off.
+
+Gates: High Stage 1 runs at most 2.09 ms at native 2560x1440 on the RTX 5070; fallback and eviction pass. The Low path
+is unchanged on all five stages (same asset ledger, same bytes, matching captures). Low perf was not re-run: the changes
+are High-only, and the previous step measured 9.29 ms on the 1650 Ti scale.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
