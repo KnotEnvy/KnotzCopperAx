@@ -1,0 +1,83 @@
+KCA HIGH-DETAIL r34 — STAGE 1 FIX ROUND, F3: LIGHT, MATERIALS, COMPOSITION + THE FIX RELEASE (Claude Opus 5.5, xhigh)
+=====================================================================================================================
+
+The Stage 1 High-detail tier (release 979774fb, live on High) went to a five-seat critic board and FAILED: 0/5 PASS,
+median 6.83 (craft 7, lighting 7, readability 7, juice 7, brief 7, innovation 6); blind below Trine 5 on every seat.
+Every seat says High clearly beats Low side by side; what holds the score down is listed in
+docs/notes/hd-r34/stage1-board1.md. This is the stage's ONE fix round, then a final board with the same seats.
+You are the fixer for lighting, materials and composition AND the single release owner of the fix. Two Fable children
+work in parallel on sculpted forms: F1 re-sculpts the lane's rut network and ash (candidate under
+progress/tmp/hd-s1-fix/lane/release/), F2 reworks the gutted hut hut_5 in the kit GLB (candidate under
+progress/tmp/hd-s1-fix/huts/release/). Do the work yourself: do NOT start subagents.
+
+READ FIRST: docs/notes/c2-briefs/hd_r34_common_rules.txt (MANDATORY, rules 1-13; rule 13 = run each perf gate ONCE) ·
+docs/notes/hd-r34/stage1-board1.md · all five seat verdicts progress/qa/board-c2/hd-stage1-r1/seat-*.json and the
+frames they cite (frames/h1600-s1-2P.png, frames/h1440-s0-2P.png, images/03-…09-…, closeups/) · the blind reference
+refs/modern/trine5_dusk-fires.jpg (what "rich volumetric light, depth" means to the seats; ignore its daylight plaza
+content) · D2's release section in docs/notes/hd-r34/stage1-D-composition.md (what shipped, value plan, hd.render values,
+gates, tools/scripts in progress/tmp/hd-s1-release/: capture helpers, closeup.mjs, regionstats, panels) ·
+docs/notes/hd-r34/foundation.md (tier API, &hdtry, &hdrender, hd.render, ao) · the F1 and F2 briefs
+(docs/notes/c2-briefs/hd_r34_stage1_F1_lane_fix.txt, _F2_hut5_fix.txt) so you know what they deliver.
+
+TWO PARTS. Do PART A now and end your turn with the PART A report. I (the orchestrator) will send you PART B's go in
+this same thread when F1 and F2 have delivered (you keep your context).
+
+PART A — light, materials, composition on the CURRENT live assets (High-only code; Low path literally unchanged):
+1. FIGHTER SEPARATION (opus/sonnet seats): Brann/Gorrim/Seraphine read mid-brown on mid-brown ground with no rim. Add
+   High-only separation by LIGHT and value planning — e.g. a back/rim light from the fire side, a cool sky rim, firelit
+   ground pools that put a lighter/warmer field behind the feet — never by touching hero/enemy/boss materials, models or
+   clips, and never by brightening an albedo. Measure fighter-vs-local-background contrast (same boxes, D2's region
+   tool) Low tier / live High / yours on all three screens, 1P and 2P, plus the boss screen.
+2. FIRE LIGHT AND DEPTH (sonnet/opus/sol): the set reads dark and flat-purple next to Trine 5. Make the fires light their
+   surroundings: warm spill on the lane and verges near each burning hut/campfire, reflected fire inside the hut
+   openings (interior bounce so interiors are not near-black; F2 adds hut_5 interior anchors you can use later), smoke
+   columns lit from below, and some volumetric depth (light shafts/glow through smoke or haze layering warm-near /
+   cool-far) instead of one flat purple haze. Dusk mood stays; no wet glare (Stage 4 lost points to it); keep the value
+   plan D2 restored (near verge and the lower 40 % within ~15 % of Low on every screen; re-measure and table it).
+3. WATCHTOWER BASE FIRE (haiku): the stacked flat sprite flames read as cards at 1600x900 — make that fire read as
+   fire (layered/rotated/animated cards, glow, embers, light) or reduce the card read; same for any other card fire the
+   frames show.
+4. MATERIAL IDENTITY (sonnet/sol): dark cart, fence, props and hut surfaces lose wood/clay/iron identity at dusk. Use
+   light, roughness/normal response and spec on edges (no albedo lift) so materials separate.
+5. Keep what works: per-screen dressing, rut margins, clay crust, stone tint, AO off unless a gentle setting now clearly
+   helps (its cost is known: +0.67-0.80 ms). High-only render features: additive and opt-in in src/render/hdRender.js
+   is allowed (it is never imported on Low; one atomic write per file; record it); never src/assets/hdTier.js; never
+   anything Low loads.
+PART A evidence: 1600x900 High 1P/2P all 3 screens + boss screen, live (979774fb state) vs yours, same URLs/warm as
+progress/shots/hd-stage1/baseline/high-1600/; the contrast and value tables; panels progress/shots/hd-stage1/F3/A/.
+No perf runs in part A (rule 13). PART A REPORT (one fenced json): {"part":"A","changes":[…],"files":[…],
+"fighter_contrast":{…},"value_plan":{…},"panels":[…],"open_questions":[…],"processes_left":"none"}.
+
+PART B — integrate, gate once, promote (on my go): load F1's lane and F2's kit candidates with &hdtry; ship each only if
+it beats the live file at the game camera AND close up (rule 5) with your part-A light; otherwise keep the live file
+and say why. Retune light for the new forms. HD download ≤ 150 MB (if the candidates push it over, decide a texture
+format change after a close-up check, or keep the live file). Gates ONCE (rule 13): validate-glb + hdcheck on new
+files; 0 page/console errors; status 'hd' for every item; captures 1P/2P all 3 screens at 1600x900 on High and the Low
+tier (quality=high&detail=low), a 2560x1440 High set, the boss screen, a short melee clip sheet; close-ups (hut_3,
+hut_5, hut_7, hut_11, watchtower, cart, a stone cluster, lane on each screen) Low | board-1 release | fix;
+tools/hd/highgate.mjs --stages 1 --checks load,perf,fallback,evict (one run); tools/hd/lowproof.mjs --base <HEAD at your
+part-B start> --stages 1,2,3,4,5 --checks ledger,static,captures (no perf unless you changed code Low loads). Then
+promote atomically (backup, new files to public/assets/models/ with the same final names, stage1 manifestHd block in
+ONE write with bytes hints, progress/tmp/hd-s1-fix/live-sha256.txt), verify live (no &hdtry: status 'hd', 0 errors)
+and re-run lowproof --checks ledger,static on the live state. Panels for the owner and the final board in
+progress/shots/hd-stage1/F3/panels/: for s0/s1/s2 2P a three-way strip baseline (progress/shots/hd-stage1/baseline/
+high-1600/s{0,1,2}-2P-brann-gorrim.png) | board-1 release | fix release at the same URL/warm, plus one 2560x1440 per
+screen. Hand-off: a "F3 fix release" section in docs/notes/hd-r34/stage1-fix.md (what shipped → sha, what stayed and
+why, hd.render values, every gate with paths, known issues), and
+`node tools/progress.mjs --item hd-stage1 --status critic --iter 2 --note "<one line>" --shot <fix s0 panel>`.
+
+OWNERSHIP: src/levels/stages/stage1.js + src/levels/stages/stage1/** (High branches only; the Low path stays literally
+the same), src/render/hdRender.js (additive, opt-in, High-only), src/assets/manifestHd.js (stage1 block only),
+public/assets/models/env_stage1_*.hd.* (at promote only), scratch progress/tmp/hd-s1-fix/ (not F1/F2's lane/ and huts/
+subfolders), panels progress/shots/hd-stage1/F3/, your section of docs/notes/hd-r34/stage1-fix.md (append only; F1/F2
+append theirs). Never: hero/enemy/boss/mount/weapon models, clips or materials; F1/F2's scripts and candidates (read
+only); git. House rules: :5190 is the systemd user service kca-dev-5190 — never kill it or kill vite/node by pattern; if
+it is down `systemctl --user restart kca-dev-5190`; stop your own processes by PID; set an explicit long timeout on
+long background jobs (D2 lost a gate run to the 30-minute default). Captures only via tools/capture.mjs (at most 2 of
+yours at a time); no Blender. Node: /home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (a
+harmless "fnm env" error prints on every shell command; run commands separately if a chained one fails because of it).
+
+PART B FINAL JSON (ONE fenced block): {"status":"released|blocked","shipped":{"<file>":"<sha256>"},"kept_live":[…],
+"hd_render":{…},"gates":{"lowproof_all5":"…","highgate_s1":{"max_ms_1440":N,"hd_mb":N,"load_ms":N,"vram_mb":N,
+"report":"…"},"console_errors":0,"status_hd":true},"fighter_contrast":{…},"value_plan":{…},"panels":{"three_way":[…],
+"close_ups":[…],"high1440":[…]},"commits":"none (orchestrator commits)","processes_left":"none","notes":"…"}

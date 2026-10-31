@@ -3,17 +3,27 @@
   "title": "HD Stage 1: Ashen Wilds (High tier)",
   "wave": "hd-r34",
   "status": "critic",
-  "iter": 1,
-  "score": null,
-  "verdict": null,
-  "gap": "",
-  "note": "D2 released: A2 huts, B2 stones/props/tower, C2 lane live on High (Low wall + Low trees kept); verge value restored to 0.88-0.94x Low; rut margins, clay crust, toned stones; highgate 2.09 ms max @1440p; Low ledger/static/captures PASS",
+  "iter": 2,
+  "score": 6.83,
+  "verdict": "FAIL",
+  "gap": "lane: rut lips read as 2 pale straight lines edge to edge at the same height on all 3 screens; ash = flat pale decals; fighters low contrast; gutted hut reads as scaffolding",
+  "note": "F3 fix release live on High: F1 lane (per-screen ruts, no berms) + F2 hut_5 ruin + F3 light (fire rim, hearth light/bounce, smoke bellies, halos, ash lift); fighter edge-merge down on every screen + boss; highgate 2.24 ms max @1440p, HD 144.3 MiB; Low ledger/static/captures PASS",
   "shots": [
+    "progress/shots/hd-stage1/F3/panels/three-way-s0-2P.png",
     "progress/shots/hd-stage1/D2/panels/start-vs-final-s0.png",
     "progress/shots/hd-stage1/baseline/high-1600/s0-2P-brann-gorrim.png"
   ],
   "clips": [],
-  "history": [],
+  "history": [
+    {
+      "t": "2026-10-31T05:19:55.956Z",
+      "iter": 1,
+      "score": 6.83,
+      "verdict": "FAIL",
+      "gap": "lane: rut lips read as 2 pale straight lines edge to edge at the same height on all 3 screens; ash = flat pale decals; fighters low contrast; gutted hut reads as scaffolding",
+      "shot": "progress/shots/hd-stage1/D2/panels/start-vs-final-s0.png"
+    }
+  ],
   "created": "2026-10-30T23:06:03.747Z",
-  "updated": "2026-10-31T04:49:00.971Z"
+  "updated": "2026-10-31T09:31:47.448Z"
 }

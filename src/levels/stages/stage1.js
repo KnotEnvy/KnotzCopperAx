@@ -262,6 +262,7 @@ export default {
       const fxX = cam ? cam.focus.x : 0;
       lt += dt;
       villageFire.update(dt);
+      if (hd) hd.update(dt, t, fxX); // HD r34 F3: High-only hearth-light pool (stage1/hdLook.js); Low: hd is null
       // nearest two fire spots to the camera focus
       const sorted = lightSpots.slice().sort((a, b) => Math.abs(a.x - fxX) - Math.abs(b.x - fxX));
       lights.forEach((l, i) => {

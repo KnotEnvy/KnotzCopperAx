@@ -500,7 +500,7 @@ def main():
     log('surface normal/cavity bakes complete', time.time()-t0)
     baseline = json.load(open(CONFIG['contract']))
     metadata = copy.deepcopy(json.load(open(CONFIG['donor_meta'])))
-    metadata.update(version=4, revision='HD-r34-A2-pitched-thatch-fieldstone', fast=not args.release)
+    metadata.update(version=5, revision='HD-r34-F2-hut5-gutted-rework', fast=not args.release)
     metadata['stoneBake'] = {'normal':'original HD surface-height tangent bake', 'ao':'surface cavity albedo + structural vertex occlusion', 'atlasSize':CONFIG['atlas'] if args.release else CONFIG['preview_atlas']}
     metadata['hd'] = {'material':'lambert-compatible', 'islandsDiscarded':0, 'verticesDiscarded':0, 'surfaceStudies':surface_report, 'parts':{}, 'frameFit':{}, 'rimSamples':{}}
     hd = []
@@ -510,17 +510,24 @@ def main():
         seed = s[0]
         B, C = Mesh(f'hut_{seed}', CONFIG, random.Random(CONFIG['seed']+seed*17)), Mesh(f'straw_{seed}', CONFIG, random.Random(seed+77))
         rim = []
-        for name, fn in [('foundation', build_foundation), ('timber', build_frame), ('walls', build_walls), ('chimney', build_chimney)]:
+        hut5 = None
+        if seed == 5:
+            # F2 (fix round): the screen-1 gutted hut is rebuilt in its own module (broken truss, surviving
+            # daub mass, interior). Every other hut keeps the A2 builders below and its own RNG stream.
+            from stage1_hd_hut5_fix import build_hut5
+            hut5 = build_hut5(B, s, CONFIG, build_foundation)
+        else:
+            for name, fn in [('foundation', build_foundation), ('timber', build_frame), ('walls', build_walls), ('chimney', build_chimney)]:
+                before = len(B.f)
+                fn(B, s)
+                B.mark(name, before)
             before = len(B.f)
-            fn(B, s)
-            B.mark(name, before)
-        before = len(B.f)
-        build_roof(B, C, s, rim)
-        B.mark('thatch_mass', before)
-        # A few grounded timber lengths at varied angles, touching the footing.
-        for i in range(4):
-            x = B.rng.uniform(-s[1]/2+.2, s[1]/2-.2)
-            B.timber((x, -s[2]/2+.03, .015), (x+B.rng.uniform(-.55, .55), -s[2]/2-B.rng.uniform(.65, 1.40), -.03), .065, .59, broken=True, cap_heat=.09)
+            build_roof(B, C, s, rim)
+            B.mark('thatch_mass', before)
+            # A few grounded timber lengths at varied angles, touching the footing.
+            for i in range(4):
+                x = B.rng.uniform(-s[1]/2+.2, s[1]/2-.2)
+                B.timber((x, -s[2]/2+.03, .015), (x+B.rng.uniform(-.55, .55), -s[2]/2-B.rng.uniform(.65, 1.40), -.03), .065, .59, broken=True, cap_heat=.09)
         objects = [B.finish(mat)]
         if C.f:
             objects.append(C.finish(straw))
@@ -531,11 +538,19 @@ def main():
             'max_translation_m':max(p['max_translation_m'] for p in seating), 'discarded_islands':0, 'discarded_vertices':0}
         metadata['hd']['fragmentSeating'][str(seed)]['physical_reed_roots'] = roots
         rim = snap_rim_to_reeds(objects[1] if C.f else None, rim)
+        if hut5:
+            # F2: the flame anchors are the fracture ends of the hearth debris inside the door (pre-fit here).
+            rim = list(hut5['pit_fractures'])
         rim, fractures, fit = fit_frame(objects, seed, baseline, rim, B.fractures)
         # Recheck in the final placement frame, and then project the rim to the
         # final reeds. No component or vertex is removed by contact repair.
         final_seating = seat_small_fragments(objects)
         metadata['hd']['fragmentSeating'][str(seed)]['final_frame'] = final_seating
+        if hut5:
+            # F2: after the last normal recalculation, no closed hut_5 island may have negative volume.
+            from stage1_hd_hut5_fix import fix_inverted
+            metadata['hd']['fragmentSeating'][str(seed)]['inverted_islands_flipped'] = fix_inverted(objects[0])
+            log('hut_5 inverted islands flipped', metadata['hd']['fragmentSeating'][str(seed)]['inverted_islands_flipped'])
         rim = snap_rim_to_reeds(objects[1] if C.f else None, rim)
         metadata['hd']['contactAO'][str(seed)] = bake_contact_ao(objects[0])
         hd += objects
@@ -554,6 +569,11 @@ def main():
         hm['flames'] = [y_up(p) for p in anchors]
         smoke_groups = ([p for p in anchors if p[0] < 0], [p for p in anchors if p[0] >= 0]) if seed == 11 else (anchors,)
         hm['smoke'] = [y_up(tuple(np.mean(group, axis=0)+np.array((0, .05, .55)))) for group in smoke_groups if group]
+        if hut5:
+            # F2: extra anchors for the release owner's interior fire light (Y-up, hut-local, same frame as flames).
+            xf = lambda p: tuple(np.asarray(p, dtype=float)*np.asarray(fit['scale'])+np.asarray(fit['translation_baked']))
+            for key, value in hut5['anchors'].items():
+                hm[key] = [y_up(xf(p)) for p in value] if isinstance(value, list) else y_up(xf(value))
         metadata['hd']['parts'][str(seed)] = B.parts
         metadata['hd']['frameFit'][str(seed)] = fit
         metadata['hd']['rimSamples'][str(seed)] = [y_up(p) for p in rim]

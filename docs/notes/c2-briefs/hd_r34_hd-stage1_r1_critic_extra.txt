@@ -13,7 +13,7 @@ BLIND FIRST: before any other evidence image, view ONLY blind/blind.png. Create 
 (progress/qa/board-c2/hd-stage1-r1/seat-<seat>/) and write your tile scores and one-line notes to blind-notes.json,
 verify the file exists, and only THEN continue. {{KEY_RULE}}
 REQUIRED COVERAGE: all eight main images; at least one full-size 1600x900 gameplay frame and one 2560x1440 frame from
-the extras; the close-up sheet (High vs Low crops); the Low vs High panel; the boss and melee sheets; both probes. Use
+the extras; the close-up sheet (Low | High pairs; image 06); the Low vs High panel; the boss and melee sheets; the probes. Use
 evidence-index.json. Cite only files you actually opened. Sampled strips do not prove continuous motion; clip flags are
 leads, not automatic bugs.
 LESSONS (apply them): detail must read at 1600x900 game size, not only in crops; judge focal forms both close and in game

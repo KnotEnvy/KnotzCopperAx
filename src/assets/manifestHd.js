@@ -19,14 +19,14 @@
 // are used and ONE console warning is printed (never a console error). Every HD file name contains `.hd.` so the
 // Low-unchanged proof (tools/hd/lowproof.mjs) can assert that Low never requests one.
 export default {
-  // Stage 1 "Ashen Wilds" HIGH-detail tier (hd-r34, D2 release; docs/notes/hd-r34/stage1-D-composition.md "D2 release").
-  // HD download 145.9 MiB (budget 150). The palisade file ships for its watchtower only: D2 keeps the Low procedural
-  // stake wall on High (it reads better at the game camera). env_stage1_hdx_trees is NOT promoted (Low trees stay).
+  // Stage 1 "Ashen Wilds" HIGH-detail tier (hd-r34; D2 release, then the F3 fix release: F1 lane build 3 + F2 hut_5 rework;
+  // docs/notes/hd-r34/stage1-fix.md "F3 fix release"). HD download 144.3 MiB (budget 150). The palisade file ships for its
+  // watchtower only (the Low procedural stake wall stays on High). env_stage1_hdx_trees is NOT promoted (Low trees stay).
   stage1: {
-    env_stage1_kit: { hd: true, sidecars: ['json'], bytes: 46007449 },    // A2 huts VARIANT: .hd.glb + .hd.json sidecar
+    env_stage1_kit: { hd: true, sidecars: ['json'], bytes: 46204078 },    // A2 huts + F2 hut_5 VARIANT: .hd.glb + .hd.json
     env_stage1_hdx_stones: { only: true, bytes: 20835872 },               // B2 fractured field stones + chips
     env_stage1_hdx_props: { only: true, bytes: 22132964 },                // B2 cart, barrels, crates, sacks, tools, …
     env_stage1_hdx_palisade: { only: true, bytes: 15916652 },             // B2 watchtower (+ stakes/rails, unused)
-    env_stage1_hdx_lane: { only: true, maxTexture: 8192, bytes: 48114328 }, // C2 lane: 8192×2048 KTX2 maps (never resized)
+    env_stage1_hdx_lane: { only: true, maxTexture: 8192, bytes: 46185532 }, // F1 lane build 3: 8192×2048 KTX2 maps (never resized)
   },
 };

@@ -20,6 +20,7 @@
 import * as THREE from 'three';
 import { fbm2, smooth } from './geo.js';
 import { terrainH } from './terrain.js';
+import { LOOK } from './hdLook.js';
 
 const SINK = 0.45; // m: below the lane's deepest authored relief (≤ 20 cm off the belt)
 
@@ -33,19 +34,32 @@ export const VALUE = {
   knee: [0.07, 0.14],      // linear albedo luminance: texels above keep their value (C's pale ash)
   mix: [1, 1],             // share of the restore applied: [near + bottom, back]
   crust: [1.0, 5, 24, 0.5], // strength, full-strength distance, fade distance (m), strength left beyond the fade
+  // F3 part B (F1 lane, build 3): its ash pigment is 0.66 × board-1's (median linear .120 vs .183, p99 .171 vs .229) and
+  // covers 3 % instead of 6.7 % of the visible lane, so the lower frame read as one flat brown field. Ash texels (pigment
+  // above the ash knee) get a gain, capped at board-1's ash p99 — restored, never above (orchestrator, part B go). Only
+  // for F1's lane geometry (LANE_F1) in the F3 look; any other lane file: gain 1. [gain, knee0, knee1, cap]
+  ash: [1.0, 0.08, 0.11, 0.229], ashF1: [1.45, 0.08, 0.11, 0.229],
+  // back-verge gain step (wK, z -3.35 → -2.55): under the burnt-grass verge it printed one straight same-height tonal edge
+  // on s2 (F1); the F3 look moves the step ±0.45 m along x and widens it. [amount, 0 = board-1 straight step]
+  backFeather: 0.45,
+  heat: [0.90, 0.78, 0.28, 0.90], // hut fire bounce: gain (belt + forecourts), belt share, reflectance floor, gain on the near
+                                  // verge / frame bottom (z > 4.2) — board-1 release; F3 look: LOOK.laneHeat
 };
 
-function heatTexture(huts) {
+// verge = the smouldering-rafter pools: board-1 bakes them at z 6.0 (rz 3.1: mostly the frame-bottom band, like Low's
+// firelight.js); the F3 look puts them where hdPlace lays those rafters (z 3.95-4.75, the near verge) with a tighter spread.
+export const VERGE_POOLS = { live: { z: 6.0, rx: 2.7, rz: 3.1, k: 0.52, mask: [2.6, 4.0] }, f3: { z: 4.4, rx: 2.5, rz: 1.5, k: 0.62, mask: [2.4, 3.2] } };
+function heatTexture(huts, verge = VERGE_POOLS.live) {
   const w = 512, h = 128, data = new Uint8Array(w * h * 4);
   const sources = huts.map((o) => [o.x, o.z + 4, 4.8, 9.5, o.burning]);
-  for (const x of [-12, -2.5, 12.5, 25, 39, 53, 69, 84]) sources.push([x, 6.0, 2.7, 3.1, 0.52, true]);
+  for (const x of [-12, -2.5, 12.5, 25, 39, 53, 69, 84]) sources.push([x, verge.z, verge.rx, verge.rz, verge.k, true]);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const x = -40 + ((i + 0.5) / w) * 150, z = -28 + ((j + 0.5) / h) * 46;
     const broad = fbm2(x * 0.34, z * 0.4, 81, 3);
     let heat = 0;
     for (const [sx, sz, rx, rz, strength, vergeOnly] of sources) {
       const d = ((x - sx) / rx) ** 2 + ((z - sz) / rz) ** 2;
-      heat += Math.exp(-d * 1.2) * strength * (vergeOnly ? smooth(2.6, 4.0, z) : 1);
+      heat += Math.exp(-d * 1.2) * strength * (vergeOnly ? smooth(verge.mask[0], verge.mask[1], z) : 1);
     }
     const edge = Math.min(1, Math.max(0, (z + 28) / 6), Math.max(0, (18 - z) / 5));
     const k = (j * w + i) * 4;
@@ -128,7 +142,7 @@ function laneMaterial(src, heat, crust, U) {
     Object.assign(shader.uniforms, U);
     shader.vertexShader = 'varying vec3 vS1HdW;\n' + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvS1HdW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     shader.fragmentShader = `uniform sampler2D s1HdHeat; uniform sampler2D s1HdCrust; varying vec3 vS1HdW;
-uniform vec3 s1HdGainN; uniform vec3 s1HdGainB; uniform vec3 s1HdGainK; uniform vec4 s1HdVal; uniform vec4 s1HdCrustK;
+uniform vec3 s1HdGainN; uniform vec3 s1HdGainB; uniform vec3 s1HdGainK; uniform vec4 s1HdVal; uniform vec4 s1HdCrustK; uniform vec4 s1HdHeatK; uniform vec4 s1HdAsh; uniform float s1HdBackF;
 float s1HdX(vec3 g, float x) { float t = clamp((x - 4.1) / 19.5, 0.0, 2.0); return t < 1.0 ? mix(g.x, g.y, t) : mix(g.y, g.z, t - 1.0); }
 vec2 s1HdSlope; float s1HdCrustW;
 ` + shader.fragmentShader
@@ -137,11 +151,20 @@ vec2 s1HdSlope; float s1HdCrustW;
         // D2 value plan: restore the Low verge albedo mean on the verges (per screen), pale ash keeps its value.
         float z = vS1HdW.z, L = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));
         float wB = smoothstep(4.0, 4.6, z), wN = smoothstep(2.6, 3.1, z) * (1.0 - wB);
-        float wK = (1.0 - smoothstep(-3.35, -2.55, z)) * smoothstep(-6.2, -4.8, z);
+        // F3: the back-verge step wanders ±s1HdBackF m along x and is wider (0 = the board-1 straight step)
+        float bw = s1HdBackF * (0.6 * sin(vS1HdW.x * 0.83 + 1.3) + 0.4 * sin(vS1HdW.x * 2.17 + 4.1));
+        float wK = (1.0 - smoothstep(-3.35 + bw - s1HdBackF * 0.5, -2.55 + bw + s1HdBackF * 0.5, z)) * smoothstep(-6.2, -4.8, z);
         float g = 1.0 + (s1HdX(s1HdGainN, vS1HdW.x) - 1.0) * wN * s1HdVal.x + (s1HdX(s1HdGainB, vS1HdW.x) - 1.0) * wB * s1HdVal.x
                 + (s1HdX(s1HdGainK, vS1HdW.x) - 1.0) * wK * s1HdVal.y;
         g = mix(g, 1.0, smoothstep(s1HdVal.z, s1HdVal.w, L));
         diffuseColor.rgb *= max(1.0, g);
+        // F3: F1-lane ash restored toward board-1's pigment (capped at its p99, never above; gain 1 = off)
+        float aw = smoothstep(s1HdAsh.y, s1HdAsh.z, L);
+        if (s1HdAsh.x > 1.0 && aw > 0.0) {
+          float La = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));
+          float ga = min(mix(1.0, s1HdAsh.x, aw), max(1.0, s1HdAsh.w / max(La, 1e-4)));
+          diffuseColor.rgb *= ga;
+        }
       }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
       {
@@ -166,14 +189,17 @@ vec2 s1HdSlope; float s1HdCrustW;
         // Same warm bounce as the Low ground (firelight.js): hut pools across the road, belt kept in its value range.
         float heat = texture2D(s1HdHeat, (vS1HdW.xz + vec2(40.0, 28.0)) / vec2(150.0, 46.0)).r;
         float nearGround = 1.0 - smoothstep(8.0, 20.0, -vS1HdW.z);
-        float beltBalance = mix(.78, 1.0, smoothstep(2.2, 3.6, abs(vS1HdW.z)));
+        float beltBalance = mix(s1HdHeatK.y, 1.0, smoothstep(2.2, 3.6, abs(vS1HdW.z)));
         // Low scales the bounce by the lane pigment (lum × 3.2, ≈ .25-.4 on its mud). C's clay is darker (mean linear
         // .046) by design (no pale ash carpet); a floor keeps the same hut light on it instead of losing the pools.
-        float refl = max(dot(diffuseColor.rgb, vec3(.2126, .7152, .0722)) * 3.2, .28);
-        totalEmissiveRadiance += vec3(0.48, 0.205, 0.075) * heat * heat * .90 * beltBalance * nearGround * refl;
+        // F3: gain / belt share / floor are uniforms (board-1: .90 / .78 / .28). The F3 look lights the belt under the feet
+        // and the hut forecourts; the near verge and the frame-bottom band keep the board-1 gain (w): D2's value plan.
+        float refl = max(dot(diffuseColor.rgb, vec3(.2126, .7152, .0722)) * 3.2, s1HdHeatK.z);
+        float heatGain = mix(s1HdHeatK.x, s1HdHeatK.w, smoothstep(2.8, 4.2, vS1HdW.z));
+        totalEmissiveRadiance += vec3(0.48, 0.205, 0.075) * heat * heat * heatGain * beltBalance * nearGround * refl;
       }`);
   };
-  mat.customProgramCacheKey = () => 's1HdLane-r34d2|' + (src.customProgramCacheKey ? src.customProgramCacheKey() : '');
+  mat.customProgramCacheKey = () => 's1HdLane-r34f3b|' + (src.customProgramCacheKey ? src.customProgramCacheKey() : '');
   mat.addEventListener('dispose', () => { heat.dispose(); crust.dispose(); });
   return mat;
 }
@@ -219,17 +245,25 @@ function heightGrid(meshes) {
   return ground;
 }
 
+// F1 lane build 3 (sidecar revision hd-r34-F1-lane-resculpt): 322,208 triangles / 223,707 vertices (C2's: 328,624 / 312,243)
+const isLaneF1 = (g) => !!g && !!g.index && g.index.count === 966624 && g.getAttribute('position').count === 223707;
+
 /** Add the HD lane; returns { meshes, footprint, ground, uniforms } or null when the file has no mesh. */
 export function addLaneHd(ctx, kit, huts) {
   const meshes = [];
   kit.root.traverse((o) => { if (o.isMesh) meshes.push(o); });
   if (!meshes.length) return null;
-  const heat = heatTexture(huts), crust = crustTexture();
+  const f3 = !!(ctx.hdLook && ctx.hdLook.on);
+  const heat = heatTexture(huts, f3 ? VERGE_POOLS.f3 : VERGE_POOLS.live), crust = crustTexture();
+  const f1 = meshes.length === 1 && isLaneF1(meshes[0].geometry);
   const V = VALUE, U = {
     s1HdGainN: { value: new THREE.Vector3(...V.near) }, s1HdGainB: { value: new THREE.Vector3(...V.bottom) },
     s1HdGainK: { value: new THREE.Vector3(...V.back) },
     s1HdVal: { value: new THREE.Vector4(V.mix[0], V.mix[1], V.knee[0], V.knee[1]) },
     s1HdCrustK: { value: new THREE.Vector4(...V.crust) },
+    s1HdHeatK: { value: new THREE.Vector4(...(f3 ? LOOK.laneHeat : V.heat)) },
+    s1HdAsh: { value: new THREE.Vector4(...(f3 && f1 ? V.ashF1 : V.ash)) },
+    s1HdBackF: { value: f3 ? V.backFeather : 0 },
   };
   const box = new THREE.Box3();
   kit.root.updateMatrixWorld(true);
@@ -257,5 +291,5 @@ export function addLaneHd(ctx, kit, huts) {
     terrain.userData.hdSunk = n;
   }
   const ground = heightGrid(meshes);
-  return { meshes, footprint: [box.min.x, box.max.x, box.min.z, box.max.z], ground, uniforms: U };
+  return { meshes, footprint: [box.min.x, box.max.x, box.min.z, box.max.z], ground, uniforms: U, laneF1: f1 };
 }

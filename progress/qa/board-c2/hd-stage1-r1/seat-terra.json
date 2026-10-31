@@ -1,0 +1,53 @@
+{
+ "seat": "terra",
+ "item": "hd-stage1",
+ "round": 1,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.67,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "Atmospheric but dark, repetitive lane and coarse structures."
+  },
+  "B": {
+   "score": 9,
+   "note": "Rich layered architecture and cohesive light."
+  },
+  "C": {
+   "score": 8,
+   "note": "Expressive coherent pixel art with strong contrast."
+  }
+ },
+ "blind_result": "A is ours; below B (modern reference) and below C (Golden Axe reference).",
+ "largest_gap": "Across screens 0\u20132 the lane remains two conspicuous nearly parallel raised edges, giving the ground a repeated artificial stripe layout at gameplay size. Break up and vary the tracks across each screen with irregularly worn, convincingly recessed troughs and integrated ash and mud; verify at 1600x900 in images/03-high-overview.jpg and frames/h1600-s1-2P.png.",
+ "secondary_notes": [
+  "images/05-low-vs-high.jpg and images/06-close-up-low-vs-high.jpg show denser grass, more varied dressing and less cobbled mud; displaced margins add depth, but the bands still dominate and ash reads smooth.",
+  "images/06-close-up-low-vs-high.jpg shows improved hut structure and stones, but regular roof courses and dark, shallow-looking openings persist; some High stones remain blocky and debris reads as simple pieces.",
+  "Fighters are visible in frames/h1600-s1-2P.png, though dark forms merge in the crowded boss still in images/08-boss-still-and-clip.jpg. Reused probes/highgate.md reports 2.09 ms maximum; Low release capture and ledger pass, while live captures and perf were not rerun."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "images/03-high-overview.jpg",
+  "images/04-start-vs-final.jpg",
+  "images/05-low-vs-high.jpg",
+  "images/06-close-up-low-vs-high.jpg",
+  "images/07-high-2560x1440.jpg",
+  "images/08-boss-still-and-clip.jpg",
+  "images/09-melee-clip-sheet.png",
+  "frames/h1600-s1-2P.png",
+  "frames/h1440-s1-2P.png",
+  "probes/highgate.md",
+  "probes/lowproof-release.md",
+  "probes/lowproof-live.md",
+  "probes/lowproof-d1-perf-ab.md"
+ ]
+}

@@ -1,0 +1,20 @@
+Fix the Stage 1 high-detail lane, gutted hut and lighting after board 1
+
+Board 1 failed the Stage 1 High tier 0/5 (median 6.83). Every seat preferred it to Low, but four named the lane: its ruts
+read as two pale straight lines across every screen. This is the stage's one fix round.
+
+Lane (Fable): per-screen rut paths (a fork on screen 0, a diagonal track ending in churn on screen 1, a braid on screen 2),
+cut troughs instead of raised berms, warm ash with soft edges. The longest pale line fell from 53-93 % of the frame width
+to 27-51 %.
+
+Gutted hut hut_5 (Fable): a sagging, snapped truss, surviving daub walls, slumped thatch and a hearth interior; the other
+six huts are byte-identical.
+
+Lighting (Opus, src/levels/stages/stage1/hdLook.js): a warm actor rim and back light, hearth lights in the huts, fire
+bounce on the lane, lit smoke, a stronger watchtower fire and a sky sheen on props. Fighters blend into the background
+less on every screen.
+
+Gates: High Stage 1 runs at most 2.24 ms at native 2560x1440 on the RTX 5070; the HD download is 144.3 MiB. Low is
+unchanged on all five stages (same asset ledger, same bytes, matching captures).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

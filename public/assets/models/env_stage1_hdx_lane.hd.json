@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "hd-r34-C2-ground-rework",
+  "revision": "hd-r34-F1-lane-resculpt",
   "node": "lane_hd",
   "units": "metres",
   "up": "+Y",
@@ -34,112 +34,221 @@
   ],
   "edgeFeatherMetres": 0.5,
   "terrainIntegration": "Low terrain must be removed beneath this sheet, including trough lows; polygon clip the covered window rather than overlaying it",
-  "triangles": 328624,
+  "triangles": 322208,
   "fieldAudit": "field-audit.json",
   "material": "standard PBR; opaque; metal=0; no emissive; matte surrounds and seven dim pools",
+  "fix": {
+    "round": "F1 (board r1: lane read as two straight pale lines)",
+    "rutNetwork": "per-screen hand-authored paths: s0 cart pair front\u2192back that forks around a puddle; s1 diagonal pair ending in churn at the gutted hut + a single crossing; s2 two pairs braiding (X), one ending in churn",
+    "tracks": [
+      {
+        "name": "A/far",
+        "length_m": 25.746574283704135,
+        "depth_m": 0.076,
+        "age": 1.0,
+        "ends": [
+          "edge",
+          "fade"
+        ]
+      },
+      {
+        "name": "A/near",
+        "length_m": 25.413132470431886,
+        "depth_m": 0.06231999999999999,
+        "age": 1.0,
+        "ends": [
+          "edge",
+          "fade"
+        ]
+      },
+      {
+        "name": "A2/far",
+        "length_m": 12.44894241005842,
+        "depth_m": 0.061200000000000004,
+        "age": 0.78,
+        "ends": [
+          "fade",
+          "fade"
+        ]
+      },
+      {
+        "name": "A2/near",
+        "length_m": 12.356963624453815,
+        "depth_m": 0.068,
+        "age": 0.78,
+        "ends": [
+          "fade",
+          "fade"
+        ]
+      },
+      {
+        "name": "C/far",
+        "length_m": 17.354597999229092,
+        "depth_m": 0.06552,
+        "age": 1.0,
+        "ends": [
+          "churn",
+          "fade"
+        ]
+      },
+      {
+        "name": "C/near",
+        "length_m": 18.158883826813938,
+        "depth_m": 0.078,
+        "age": 1.0,
+        "ends": [
+          "churn",
+          "fade"
+        ]
+      },
+      {
+        "name": "D",
+        "length_m": 15.296318749149302,
+        "depth_m": 0.048,
+        "age": 0.85,
+        "ends": [
+          "fade",
+          "fade"
+        ]
+      },
+      {
+        "name": "E/far",
+        "length_m": 23.62762092057206,
+        "depth_m": 0.078,
+        "age": 1.0,
+        "ends": [
+          "fade",
+          "fade"
+        ]
+      },
+      {
+        "name": "E/near",
+        "length_m": 23.74591260367659,
+        "depth_m": 0.06552,
+        "age": 1.0,
+        "ends": [
+          "fade",
+          "fade"
+        ]
+      },
+      {
+        "name": "F/far",
+        "length_m": 14.612543216047559,
+        "depth_m": 0.057600000000000005,
+        "age": 0.7,
+        "ends": [
+          "fade",
+          "churn"
+        ]
+      },
+      {
+        "name": "F/near",
+        "length_m": 13.54297469410984,
+        "depth_m": 0.064,
+        "age": 0.7,
+        "ends": [
+          "fade",
+          "churn"
+        ]
+      }
+    ],
+    "puddles": [
+      {
+        "x": 0.9972525876297405,
+        "z": -0.7368519144939056,
+        "screen": 0,
+        "authored_diameter_m": [
+          0.8,
+          0.6
+        ]
+      },
+      {
+        "x": 8.6,
+        "z": -0.78,
+        "screen": 0,
+        "authored_diameter_m": [
+          0.88,
+          0.64
+        ]
+      },
+      {
+        "x": 20.296999580036847,
+        "z": -2.207877241026823,
+        "screen": 1,
+        "authored_diameter_m": [
+          0.78,
+          0.6
+        ]
+      },
+      {
+        "x": 26.903424118356188,
+        "z": -1.4277768671700002,
+        "screen": 1,
+        "authored_diameter_m": [
+          0.8,
+          0.6
+        ]
+      },
+      {
+        "x": 27.102664048976195,
+        "z": 2.570382337924064,
+        "screen": 1,
+        "authored_diameter_m": [
+          0.8,
+          0.6
+        ]
+      },
+      {
+        "x": 39.399760103426715,
+        "z": 0.9310113080207139,
+        "screen": 2,
+        "authored_diameter_m": [
+          0.8,
+          0.6
+        ]
+      },
+      {
+        "x": 47.39916321409588,
+        "z": 2.76168308017828,
+        "screen": 2,
+        "authored_diameter_m": [
+          0.8,
+          0.6
+        ]
+      }
+    ],
+    "churn": [
+      [
+        17.55,
+        -3.05,
+        1.05,
+        0.75,
+        -0.55
+      ],
+      [
+        48.35,
+        2.5,
+        0.9,
+        0.6,
+        1.05
+      ]
+    ],
+    "ashMeanLinearLuma": 0.1226149036738226,
+    "ashCoveragePct": {
+      "0": 4.562026554623717,
+      "1": 6.660307055737635,
+      "2": 5.330814401740545
+    }
+  },
   "shipping": {
     "codec": "KTX2 UASTC + zstd, 14 mip levels",
     "geometry": "EXT_meshopt_compression, no position quantization",
-    "glb_sha256": "8208a59719341f6f744abebe29d97c5c0f37fa033792b33ed6ea3e8a49532006",
-    "glb_bytes": 48114328
+    "glb_sha256": "12a74183ebe81445b410ca63e9cb360e9ed0e9c953c4fe2615d7d421deb64d24",
+    "glb_bytes": 46185532
   },
   "rework": {
-    "pass": 2,
-    "pass1Backup": "progress/tmp/hd-s1-ground/release-pass1/",
-    "trees": "keep-low",
-    "sourceField": "progress/tmp/hd-s1-ground/c2-field-visible-pools/",
-    "ashCoveragePct": {
-      "0": 16.12715429803647,
-      "1": 17.94069992664017,
-      "2": 17.162003738791544
-    },
-    "rutHalfDepthWidthCm": [
-      22.2,
-      27.8
-    ],
-    "poolCounts": [
-      2,
-      3,
-      2
-    ],
-    "waterLevelCm": -5.6,
-    "soilLumaRatiosVsLow": {
-      "s0": 1.085626579673527,
-      "s1": 1.0491649950058697,
-      "s2": 0.9303365120347125
-    },
-    "integrationNote": "D whole-sheet polygonOffset causes thin dark crown dashes; remove it or confine bias to feather ring. Canonical evidence preserves current D settings. Enable lane castShadow for actual key self-shadow and use anisotropy 16; no light change required.",
-    "waterStations": [
-      {
-        "screen": 1,
-        "x": 24.701175689697266,
-        "z": -1.4008227586746216,
-        "area_m2": 0.3214874267578125,
-        "diameter_m": [
-          0.73828125,
-          0.5625
-        ]
-      },
-      {
-        "screen": 0,
-        "x": 1.097851276397705,
-        "z": -1.2967453002929688,
-        "area_m2": 0.3121490478515625,
-        "diameter_m": [
-          0.71484375,
-          0.57421875
-        ]
-      },
-      {
-        "screen": 2,
-        "x": 39.19562530517578,
-        "z": -1.1670552492141724,
-        "area_m2": 0.3126983642578125,
-        "diameter_m": [
-          0.75,
-          0.5390625
-        ]
-      },
-      {
-        "screen": 1,
-        "x": 18.795330047607422,
-        "z": 0.7958267331123352,
-        "area_m2": 0.302947998046875,
-        "diameter_m": [
-          0.75,
-          0.5390625
-        ]
-      },
-      {
-        "screen": 2,
-        "x": 47.29343795776367,
-        "z": 1.7838122844696045,
-        "area_m2": 0.3091278076171875,
-        "diameter_m": [
-          0.703125,
-          0.5625
-        ]
-      },
-      {
-        "screen": 0,
-        "x": 8.387697219848633,
-        "z": 1.8368749618530273,
-        "area_m2": 0.3021240234375,
-        "diameter_m": [
-          0.6796875,
-          0.55078125
-        ]
-      },
-      {
-        "screen": 1,
-        "x": 28.30915069580078,
-        "z": 1.8899930715560913,
-        "area_m2": 0.299652099609375,
-        "diameter_m": [
-          0.71484375,
-          0.5390625
-        ]
-      }
-    ]
+    "pass_": "F1 lane re-sculpt (fix round after board r1)",
+    "sourceField": "progress/tmp/hd-s1-fix/lane/field/",
+    "previousRelease": "8208a59719341f6f744abebe29d97c5c0f37fa033792b33ed6ea3e8a49532006"
   }
 }

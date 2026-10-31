@@ -167,13 +167,16 @@ export function buildPalisadeHd(ctx, kit, fx, lightSpots) {
     }
     x = g1;
   }
-  placeTowerHd(kit, tower, fx, lightSpots, rng, list);
+  placeTowerHd(kit, tower, fx, lightSpots, rng, list, ctx.hdLook);
   // Like the Low palisade: no shadow casting (the key falls behind the wall; a 150 m caster set costs every frame).
   return instanceAll(ctx.group, kit, list, { castShadow: false, name: 'palisade', chunk: 32 }); // ≈ 2 of 5 stretches in view
 }
 
 // ---- watchtower at the Low spot (x 31), fire from its fx_flame_* empties
-function placeTowerHd(kit, tower, fx, lightSpots, rng, list) {
+// F3 look (board r1, haiku: "the fire reads as stacked flat cards"): around every platform anchor two shorter tongues of
+// unequal height (own rng: the board-1 tongues keep their sequence), a hotter low glow on the deck, a second, faster ember
+// stream, and a hearth-light spot (hdLook.js pool) so the fire lights its own posts, ladder and deck.
+function placeTowerHd(kit, tower, fx, lightSpots, rng, list, look = null) {
   const tx = 31, tz = PALISADE_Z(31) + 0.9, ty = terrainH(tx, tz);
   const tm = placeMatrix(tx, ty, tz, 0, 1);
   list.push({ name: tower.name, m: tm });
@@ -187,6 +190,15 @@ function placeTowerHd(kit, tower, fx, lightSpots, rng, list) {
   fx.smoke([tx, ty + plat + 1.5, tz], { puffs: 16, rise: 16, size: [1.7, 8.8], opacity: 0.7, life: 11, drift: 0.9, warm: 0.7 });
   fx.sparks([tx, ty + plat + 0.6, tz], { count: 40, rise: 3.5, spread: 1.6, radius: 1.6 });
   lightSpots.push(V3(tx, ty + plat + 0.8, tz + 2));
+  if (look && look.on) {
+    const r2 = rngFrom(3119), src = anchors.length ? anchors : [V3(tx, ty + plat + 0.05, tz)];
+    for (const a of src) for (let k = 0; k < 2; k++) {
+      fx.flame([a.x + (r2.next() - 0.5) * 0.8, a.y - 0.04, a.z + (r2.next() - 0.5) * 0.5], { height: 0.55 + r2.next() * 0.75, intensity: 3.2, seed: r2.next() });
+    }
+    fx.glow([tx, ty + plat + 0.45, tz + 0.3], { size: 4.2, color: '#ff8a3a', intensity: 0.42, flicker: 0.22 });
+    fx.sparks([tx, ty + plat + 1.0, tz], { count: 34, rise: 6, spread: 2.4, radius: 1.3, life: 3.4, size: 0.055 });
+    look.spots.push({ p: V3(tx, ty + plat + 0.35, tz + 0.9), I: 1.25, range: 8.5, seed: 31 });
+  }
 }
 
 // D2 (review: B's stakes are CONDITIONAL, the tower ships either way): the Low procedural stake wall with B's watchtower.
@@ -246,7 +258,7 @@ export function buildPalisadeLowWallHd(ctx, kit, mats, fx, lightSpots) {
   m.castShadow = false; m.receiveShadow = true; m.name = 'palisade';
   ctx.group.add(m);
   const list = [];
-  placeTowerHd(kit, tower, fx, lightSpots, rngFrom(3109), list);
+  placeTowerHd(kit, tower, fx, lightSpots, rngFrom(3109), list, ctx.hdLook);
   return [m, ...instanceAll(ctx.group, kit, list, { castShadow: false, name: 'palisade' })];
 }
 

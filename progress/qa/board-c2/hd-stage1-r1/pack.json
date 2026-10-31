@@ -1,0 +1,72 @@
+{
+  "item": "hd-stage1",
+  "round": 1,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r1/blind/blind.png",
+      "what": "Blind set: three labelled tiles A-C in random order. Tiles are one in-game frame (Stage 1, High 1600x900 capture, HUD band cropped off) and two reference images. Answer key in blind/key.json."
+    },
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r1/images/03-high-overview.jpg",
+      "what": "High 1600x900 full frames with HUD: Stage 1 screens 0, 1, 2 in 1P (Brann) and 2P (Brann + Gorrim) at the stage camera, warm 6000 ms, seed 3, bot 1; last row: screen 1 2P Seraphine (P1) + Gorrim."
+    },
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r1/images/04-start-vs-final.jpg",
+      "what": "Left: baseline frames of the High preset before the high-detail tier (progress/shots/hd-stage1/baseline/high-1600, screens 0-2, 2P). Right: fresh High 1600x900 frames of the current build, same URLs and warm."
+    },
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r1/images/05-low-vs-high.jpg",
+      "what": "Same shots, screens 0-2, 2P, 1600x900. Left = LOW tier (quality=high with detail=low: the old assets as a High-preset player saw them). Right = HIGH tier (quality=high, default detail)."
+    },
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r1/images/06-close-up-low-vs-high.jpg",
+      "what": "Close-up pairs, Low tier (left of each pair) vs High tier (right): the stage camera moved along its own view ray toward hut_3, hut_5, hut_7, hut_11, the watchtower, the cart, a near and a back stone cluster, the screen-1 lane and the screen-1 rut margin; captured at the release step with files byte-identical to the live ones (full-size pairs incl. lane-s0/s2 and margin-s0/s2 in closeups/)"
+    },
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r1/images/07-high-2560x1440.jpg",
+      "what": "HIGH tier at 2560x1440 (--size 2560x1440), 2P Brann + Gorrim, screens 0-2, shown at 800 px wide. Full-size frames are in frames/."
+    },
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r1/images/08-boss-still-and-clip.jpg",
+      "what": "HIGH 1600x900, screen 2, 2P: the Brute Brothers (boss_brute x2) on screen, still (boss driver, 4 s into the fight) above a 60-frame 33 ms clip contact sheet."
+    },
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r1/images/09-melee-clip-sheet.png",
+      "what": "HIGH 1600x900, screen 0, 2P Brann + Gorrim, bot 1, warm 8000 ms: 60 frames at 33 ms game time, contact sheet of the kept frames spanning the whole clip."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r1/clips/boss-high-s2-2P-clip.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 0 \u00b7 flash 0 \u00b7 blank 0"
+    },
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r1/clips/melee-high-s0-2P-clip.mp4",
+      "clipcheck": "freeze 0 \u00b7 spike 2 \u00b7 flash 0 \u00b7 blank 0 (spikes at 0.83 s and 1.45 s, frames 25 and 44)"
+    }
+  ],
+  "probes": [
+    {
+      "name": "High gate (native 2560x1440, raw RTX 5070)",
+      "path": "progress/qa/board-c2/hd-stage1-r1/probes/highgate.md",
+      "headline": "Reused release measurement: load PASS, perf PASS, max 2.09 ms (boss) at native 2560x1440, 264-333 draw calls, 2.74-3.09 M triangles, VRAM 1034-1184 MB, HD download 145.9 MB, cold load 111.5 s vs 77.8 s on Low assets."
+    },
+    {
+      "name": "Low-unchanged proof, release (vs 0f0f8375)",
+      "path": "progress/qa/board-c2/hd-stage1-r1/probes/lowproof-release.md",
+      "headline": "Reused release measurement: ledger PASS (10 runs, 81 files, 0 .hd. fetches), static PASS 81/81, captures PASS; perf NOT run (skipped by the owner/orchestrator; D2 edits are High-only)."
+    },
+    {
+      "name": "Low-unchanged proof, live re-check",
+      "path": "progress/qa/board-c2/hd-stage1-r1/probes/lowproof-live.md",
+      "headline": "Reused release measurement on the live state: ledger PASS (10/10 runs, same paths and bytes, 0 .hd. fetches) and static PASS 81/81; captures and perf not run in this re-check."
+    },
+    {
+      "name": "Low perf A/B from the previous release step",
+      "path": "progress/qa/board-c2/hd-stage1-r1/probes/lowproof-d1-perf-ab.md",
+      "headline": "Reused earlier probe (D1 step, not this release): Low perf PASS, max 9.29 ms \u22481650 Ti over 20 rows. Its captures row reads FAIL from ONE capture only (Stage 3 2P at 9 s: the bot cast a spell at a different moment; the base build itself diverges there); the Stage 3 re-run PASSED (max share 0.044 vs floor 0.119), and the release run's captures PASS."
+    }
+  ],
+  "errors": [],
+  "key": "blind/key.json"
+}

@@ -1,0 +1,73 @@
+KCA HIGH-DETAIL r34 — STAGE 1 FIX ROUND, F1: RE-SCULPT THE LANE'S RUT NETWORK (Claude Fable 5.1, xhigh)
+=====================================================================================================
+
+The Stage 1 High-detail tier went to a five-seat critic board and failed (0/5, median 6.83). Four of five seats named
+the LANE as the largest gap, and the fifth mentions it. You own the one fix of the lane's sculpted forms. Two other
+children work at the same time: F2 (Fable, the gutted hut hut_5 in the kit GLB) and F3 (Opus, lighting/materials/
+composition and the single release owner, who integrates your candidate). Do the work yourself: do NOT start subagents.
+
+READ FIRST: docs/notes/c2-briefs/hd_r34_common_rules.txt (MANDATORY, rules 1-13; rule 13 = no needless perf tests) ·
+docs/notes/hd-r34/stage1-board1.md (the board result and the cause analysis) · the seat verdicts
+progress/qa/board-c2/hd-stage1-r1/seat-{opus,terra,haiku,sonnet}.json (largest_gap) · the frames they cite:
+progress/qa/board-c2/hd-stage1-r1/frames/h1600-s1-2P.png, frames/h1440-s0-2P.png, images/03-high-overview.jpg,
+closeups/lane-s1.png · C2's lane notes docs/notes/hd-r34/stage1-C-ground.md ("Pass 2" sections and "Pass 2 final
+handoff": contract, reproduce recipe) · the lane tool tools/author-stage1-lane-hd.py and blender/build_env_stage1_hdx_lane.py
+(+ blender/stage1_hd_ground_*.py) · how the game consumes the lane: src/levels/stages/stage1/hdLane.js, hdMargins.js
+(read only; F3 owns them) · refs docs/refs/c2/hd/stage1/REVIEW.md (+ centrepieces/ground.png, game-camera/s0-s2.png).
+
+WHAT THE CRITICS SEE (consensus): at the grazing 1600x900 game camera the ruts read as two pale, nearly straight lines
+that cross the whole frame at the same screen height on all three screens ("ruler-straight bands", "raised pale
+berms", "same layout on s0 and s2"). The ash patches read as flat pale-lilac decals with crisp edges (one seat: "snow").
+CAUSE (orchestrator check): route() keeps both wheel tracks within about ±0.5 m of z = -1.2 / +1.4 over the whole lane;
+the grazing camera compresses that to a few pixels, so every screen shows the same two horizontal lines. The proud
+shoulders (+4.8 cm "clay plates") and the lip dust/ash catch the dusk sky light as continuous pale lines.
+
+DO (forms first; keep everything that already works: trough depth, damp floors, puddles, clods, no cobble cells):
+1. RE-ROUTE per screen so each screen has its own layout that reads at the game camera: large z excursions (metres, not
+   centimetres) inside the walkable lane; tracks that curve, cross, merge, braid and fade out; at least one screen where
+   a pair splits around an obstacle or puddle, one where a single track crosses diagonally, one where a track ends
+   (mud churn, a stuck-wheel hollow) rather than running off-frame. No two screens may show the same pattern. Keep the
+   lane centre where fighters stand quiet enough to read feet (no deep cuts there; relief within C2's belt contract).
+2. SUNKEN, NOT RAISED: troughs must read as cuts in the ground — dark damp floor, a lit FAR wall, a shadowed NEAR wall —
+   with low, broken shoulders (no continuous proud berm). Remove the continuous lip dust/ash line; any pale lip is short
+   and intermittent.
+3. ASH WITH BODY: ash drifts are warm/neutral grey with soot specks and darker fringes (not lilac-white), soft feathered
+   edges broken by clods and ruts, a slight mound (1-3 cm) in the lee of objects, thinner where wheels ran. Ash luma must
+   NOT rise above the current file (never brighten an albedo, rule 7); shifting it warmer and breaking it up is the fix.
+4. Keep the verge soil statistics the release tuned (D2 matched the verge to the Low verge mean in hdLane.js; keep the
+   material channels hdLane.js reads so that still works) and keep pools dim (no wet glare).
+
+CONTRACT (unchanged unless you write the reason in your notes and tell F3): same node name, world window, origin, units,
+sidecar schema/keys (env_stage1_hdx_lane.hd.json), material channel layout, Lambert/Standard choice, KTX2 UASTC via
+`node tools/hd/ktx2glb.mjs`, meshopt, the three authorised 8192x2048 maps. Budget: the file stays ≤ 48.5 MB (the HD
+download is 145.9 of 150 MB; F3 may free ~13 MB elsewhere, but do not count on it) and within C2's triangle budget.
+
+GATES (yours, before hand-off):
+- Measurable read at the game camera, every screen, 1600x900 High 2P (same URLs/warm as
+  progress/shots/hd-stage1/baseline/high-1600/): no pale or raised line crosses more than ~35 % of the frame width
+  unbroken; the dominant rut's screen-y at frame centre differs by ≥ 60 px between at least two screens; a mask image per
+  screen showing the bright-lip pixels before (live) vs after. Test in the real game with
+  `&hdtry=env_stage1_hdx_lane:only+json=/progress/tmp/hd-s1-fix/lane/release/env_stage1_hdx_lane.hd.glb` (the json is
+  the matching sidecar next to it; check foundation.md for the exact &hdtry syntax). F3 changes lighting while you work:
+  judge forms, not the final light.
+- Close-up gate (rule 5): lane close-ups on all three screens, live vs yours, at the stage camera moved along its view
+  ray (D2's recipe: progress/tmp/hd-s1-release/closeup.mjs or its notes). Reject your own version where it reads worse.
+- Neutral studio-light contact sheet (rule 12); validate-glb + tools/hd/hdcheck.mjs; island assert; 0 page/console
+  errors; status 'hd' with &hdtry. No perf runs (rule 13): F3 runs the single High gate.
+Blender only via tools/blender-run.mjs (at most ONE Blender of yours at a time, KCA_CYCLES_DEVICE=CPU for non-bake
+jobs); captures only via tools/capture.mjs (at most 2 of yours at a time). Iterate on the numpy field first (the
+author tool has a fast mode) before full Blender builds.
+
+OWNERSHIP: tools/author-stage1-lane-hd.py, blender/build_env_stage1_hdx_lane.py, blender/stage1_hd_ground_*.py (back up
+the originals to progress/tmp/hd-s1-fix/lane/backup/ first), scratch + candidate progress/tmp/hd-s1-fix/lane/ (release
+files in progress/tmp/hd-s1-fix/lane/release/), panels progress/shots/hd-stage1/F1/, and a "F1 lane" section in
+docs/notes/hd-r34/stage1-fix.md (create the file if missing; append only your own section; checkpoints as you go).
+Never touch src/, public/, the live files, other builders' scripts, or git. House rules: :5190 is the systemd user
+service kca-dev-5190 — never kill it or kill vite/node by pattern; if it is down `systemctl --user restart
+kca-dev-5190`; stop your own processes by PID. Node: /home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node
+(a harmless "fnm env" error prints on every shell command; run commands separately if a chained one fails because of it).
+
+FINAL JSON (ONE fenced block): {"status":"delivered|blocked","candidate":{"glb":"<path>","glb_sha256":"…","json":"<path>",
+"json_sha256":"…","mb":N,"tris":N},"contract_changes":[…],"read_metrics":{"s0":{"longest_bright_line_pct":N,
+"rut_y_centre_px":N},"s1":{…},"s2":{…},"before":{…}},"ash_luma_vs_live":N,"panels":{"game_camera":[…],"closeups":[…],
+"studio_sheet":"…","lip_masks":[…]},"self_rejected":[…],"processes_left":"none","notes":"…"}

@@ -1,0 +1,57 @@
+{
+ "seat": "haiku",
+ "item": "hd-stage1",
+ "round": 1,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 5,
+  "fidelity_to_brief": 6,
+  "innovation": 5
+ },
+ "avg": 6.0,
+ "blind_tiles": {
+  "A": {
+   "score": 7,
+   "note": "3D timber huts with fire glow, rutted dirt lane, foreground fighter with sword; haze and ash read, lane surface is flat and the huts are simple."
+  },
+  "B": {
+   "score": 8,
+   "note": "Modern 3D town square with lighting, depth haze, bloom and clean silhouettes; no programmer-art tells."
+  },
+  "C": {
+   "score": 6,
+   "note": "2D pixel-sprite beat-'em-up frame; readable at game size, low-res sprite art, not a 3D reference for this tier."
+  }
+ },
+ "blind_result": "not opened (orchestrator maps)",
+ "largest_gap": "The High tier's lane still reads as ruler-straight horizontal bands. In frames/h1600-s1-2P.png and closeups/lane-s1.png the ruts are shallow paint-like stripes running edge to edge, with no visible trough depth, edge shadowing or breakup, and the same band layout repeats on screens 0 and 2 (images/03-high-overview.jpg). Fixed means ruts with real cut depth and shadow, debris and ash drifts along the lane, and a different rut layout on each of the three screens; check the 1600x900 full frames of all three screens.",
+ "secondary_notes": [
+  "Watchtower (closeups/watchtower.png) now has a lattice frame and ladder, a clear step up from the Low posts, but the fire at its base is stacked flat sprite flames that read as cards at 1600x900.",
+  "Ash patches in the lane stay flat, pale matte shapes (closeups/lane-s1.png right half, frames/h1440-s1-2P.png lower lane), so the ash-band complaint from the Low gap is not fully fixed.",
+  "clipcheck flags spikes at 0.83 s and 1.45 s in clips/melee-high-s0-2P-clip.mp4 (pack.json). These are leads only; I did not open the mp4 and did not verify them."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hd-stage1-r1/blind/blind.png",
+  "progress/qa/board-c2/hd-stage1-r1/images/03-high-overview.jpg",
+  "progress/qa/board-c2/hd-stage1-r1/images/04-start-vs-final.jpg",
+  "progress/qa/board-c2/hd-stage1-r1/images/05-low-vs-high.jpg",
+  "progress/qa/board-c2/hd-stage1-r1/images/06-close-up-low-vs-high.jpg",
+  "progress/qa/board-c2/hd-stage1-r1/images/07-high-2560x1440.jpg",
+  "progress/qa/board-c2/hd-stage1-r1/images/08-boss-still-and-clip.jpg",
+  "progress/qa/board-c2/hd-stage1-r1/images/09-melee-clip-sheet.png",
+  "progress/qa/board-c2/hd-stage1-r1/frames/h1600-s1-2P.png",
+  "progress/qa/board-c2/hd-stage1-r1/frames/h1440-s1-2P.png",
+  "progress/qa/board-c2/hd-stage1-r1/closeups/lane-s1.png",
+  "progress/qa/board-c2/hd-stage1-r1/closeups/watchtower.png",
+  "progress/qa/board-c2/hd-stage1-r1/probes/highgate.md",
+  "progress/qa/board-c2/hd-stage1-r1/probes/lowproof-d1-perf-ab.md",
+  "progress/qa/board-c2/hd-stage1-r1/pack.json",
+  "progress/qa/board-c2/hd-stage1-r1/evidence-index.json",
+  "progress/qa/board-c2/hd-stage1-r1/seat-haiku/blind-notes.json",
+  "docs/CRITIC_PROTOCOL.md",
+  "docs/notes/_board-C2.md"
+ ]
+}

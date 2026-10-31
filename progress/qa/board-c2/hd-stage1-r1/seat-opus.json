@@ -1,0 +1,53 @@
+{
+ "seat": "opus",
+ "item": "hd-stage1",
+ "round": 1,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.83,
+ "blind_tiles": {
+  "A": {
+   "score": 6,
+   "note": "burning-village brawler frame; good fire light and fence/hut silhouettes, but the ground is a flat muddy band with dull rut stripes, low-contrast fighters, sparse small mid-ground props"
+  },
+  "B": {
+   "score": 9,
+   "note": "cinematic plaza: rich volumetric light, dense architecture, foliage and flowers, strong depth"
+  },
+  "C": {
+   "score": 7,
+   "note": "16-bit Golden Axe pixel art: crisp readable fighters, dense textured cobbles and thatch; dated but fully authored"
+  }
+ },
+ "blind_result": "Ours (A) below the modern reference B (Trine 5, 6 vs 9) and below the Golden Axe reference C (6 vs 7). Blind parity not met.",
+ "largest_gap": "The lane still reads as two full-width, ruler-straight horizontal strips with the same layout on all three screens: in frames/h1600-s1-2P.png and frames/h1440-s0-2P.png the 'ruts' are now raised pale ridges (berms) running edge to edge at the same screen height on screens 0-2 (images/03-high-overview.jpg, 07-high-2560x1440.jpg), and the ash/frost bands are flat pale decals with crisp edges, not drifts. Fixed = ruts that are sunken troughs (dark floor, lit far lip) which curve, braid, fade out and change position/spacing per screen; ash that has thickness and breaks up on the troughs and props; no single horizontal line that crosses the full 1600 px frame unbroken on any screen.",
+ "secondary_notes": [
+  "Real gains over Low (images/05-low-vs-high.jpg, 06-close-up-low-vs-high.jpg): thatch is now strand-built with charred holes instead of regular courses; hut_5 interior has a fire pit, charred beams and debris instead of a flat floor; stones are smooth boulders instead of facets; per-screen fences, crates, barrel and cart differ. Grass is denser at the front but the mid-lane where fighters stand is still bare brown with sparse tufts.",
+  "Fighter contrast stays weak: Brann and Gorrim are mid-brown on mid-brown ground with no rim light separating them (frames/h1600-s1-2P.png, images/09-melee-clip-sheet.png); the boss sheet (images/08) reads fine only because the Brute Brothers are saturated green/red.",
+  "Perf is wide (2.09 ms max at native 2560x1440, probes/highgate.md), but cold load goes from 77.8 s to 111.5 s on the dev server \u2014 worth checking on the production build. Low-unchanged proof passes (probes/lowproof-live.md)."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hd-stage1-r1/blind/blind.png",
+  "progress/qa/board-c2/hd-stage1-r1/blind/key.json",
+  "progress/qa/board-c2/hd-stage1-r1/images/03-high-overview.jpg",
+  "progress/qa/board-c2/hd-stage1-r1/images/04-start-vs-final.jpg",
+  "progress/qa/board-c2/hd-stage1-r1/images/05-low-vs-high.jpg",
+  "progress/qa/board-c2/hd-stage1-r1/images/06-close-up-low-vs-high.jpg",
+  "progress/qa/board-c2/hd-stage1-r1/images/07-high-2560x1440.jpg",
+  "progress/qa/board-c2/hd-stage1-r1/images/08-boss-still-and-clip.jpg",
+  "progress/qa/board-c2/hd-stage1-r1/images/09-melee-clip-sheet.png",
+  "progress/qa/board-c2/hd-stage1-r1/frames/h1600-s1-2P.png",
+  "progress/qa/board-c2/hd-stage1-r1/frames/h1440-s0-2P.png",
+  "progress/qa/board-c2/hd-stage1-r1/closeups/lane-s1.png",
+  "progress/qa/board-c2/hd-stage1-r1/closeups/hut_3.png",
+  "progress/qa/board-c2/hd-stage1-r1/probes/highgate.md",
+  "progress/qa/board-c2/hd-stage1-r1/probes/lowproof-live.md"
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "seat": "sol",
+ "item": "hd-stage1",
+ "round": 1,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7.5,
+  "readability": 8,
+  "juice_feel": 7.5,
+  "fidelity_to_brief": 8,
+  "innovation": 7
+ },
+ "avg": 7.5,
+ "blind_tiles": {
+  "A": {
+   "score": 7,
+   "note": "Atmospheric burning village but skeletal repetitive roof framing and striped bare lane weaken finish."
+  },
+  "B": {
+   "score": 9,
+   "note": "Rich layered architecture, coherent materials and strong sculptural focal composition."
+  },
+  "C": {
+   "score": 8,
+   "note": "Crisp expressive pixel silhouettes and cohesive hand-authored environmental texture."
+  }
+ },
+ "blind_result": "A is ours: below B (Trine 5 modern reference) and below C (Golden Axe reference). Blind notes saved before opening key.json.",
+ "largest_gap": "The focal huts still read as dark construction scaffolding: screen 1 has a near-black regular triangular roof grid and thin lattice walls, while the burning hut exposes little readable interior mass (frames/h1600-s1-2P.png; closeups/hut_3.png; closeups/hut_5.png). Break the regular beam grid with convincing charred fractures and surviving wall masses, add readable interior surfaces and local reflected fire illumination; fixed means visibly inhabited ruined buildings with distinct wood, masonry and interior depth at 1600x900, rather than silhouettes of frames.",
+ "secondary_notes": [
+  "images/04-start-vs-final.jpg, images/05-low-vs-high.jpg and closeups/lane-s1.png show real improvement: fewer stripes, displaced trough margins, less cobble-like mud, denser grass and volumetric debris. Across screens 0-2 the two pale lane margins remain strongly parallel; ash still reads as broad smooth pale coverage. closeups/stones-near.png improves fractured volume but retains angular block silhouettes; regular thatch courses persist in closeups/hut_3.png.",
+  "frames/h1440-s0-2P.png and images/06-close-up-low-vs-high.jpg show cart, fence and hut shadow surfaces merging into black, hiding material detail; fighter silhouettes remain promptly readable in the ordinary gameplay frames. images/08-boss-still-and-clip.jpg has substantial crowd overlap. images/09-melee-clip-sheet.png establishes changing poses, not continuous-motion smoothness; pack spike flags alone do not establish a defect.",
+  "Reused probes/highgate.md passes native 2560x1440 GPU timing at max 2.09 ms, with zero load errors, but records 145.9 MB HD and 111.5 s cold load. probes/lowproof-release.md passes ledger/static/captures; probes/lowproof-live.md rechecks ledger/static only. probes/lowproof-d1-perf-ab.md reports earlier Low perf max 9.29 ms and the historical capture failure; current Low performance was not rerun. These do not prove CPU smoothness."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hd-stage1-r1/blind/blind.png",
+  "progress/qa/board-c2/hd-stage1-r1/blind/key.json",
+  "progress/qa/board-c2/hd-stage1-r1/images/03-high-overview.jpg",
+  "progress/qa/board-c2/hd-stage1-r1/images/04-start-vs-final.jpg",
+  "progress/qa/board-c2/hd-stage1-r1/images/05-low-vs-high.jpg",
+  "progress/qa/board-c2/hd-stage1-r1/images/06-close-up-low-vs-high.jpg",
+  "progress/qa/board-c2/hd-stage1-r1/images/07-high-2560x1440.jpg",
+  "progress/qa/board-c2/hd-stage1-r1/images/08-boss-still-and-clip.jpg",
+  "progress/qa/board-c2/hd-stage1-r1/images/09-melee-clip-sheet.png",
+  "progress/qa/board-c2/hd-stage1-r1/frames/h1600-s1-2P.png",
+  "progress/qa/board-c2/hd-stage1-r1/frames/h1440-s0-2P.png",
+  "progress/qa/board-c2/hd-stage1-r1/closeups/hut_3.png",
+  "progress/qa/board-c2/hd-stage1-r1/closeups/hut_5.png",
+  "progress/qa/board-c2/hd-stage1-r1/closeups/lane-s1.png",
+  "progress/qa/board-c2/hd-stage1-r1/closeups/stones-near.png",
+  "progress/qa/board-c2/hd-stage1-r1/probes/highgate.md",
+  "progress/qa/board-c2/hd-stage1-r1/probes/lowproof-release.md",
+  "progress/qa/board-c2/hd-stage1-r1/probes/lowproof-live.md",
+  "progress/qa/board-c2/hd-stage1-r1/probes/lowproof-d1-perf-ab.md"
+ ]
+}

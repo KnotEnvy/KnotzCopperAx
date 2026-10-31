@@ -14,12 +14,17 @@ import { addLaneHd } from './hdLane.js';
 import { buildDressingHd } from './hdDressing.js';
 import { buildGrassHd } from './hdGrass.js';
 import { buildMarginsHd } from './hdMargins.js';
+import { buildLookHd, lookMode } from './hdLook.js';
 
 // D2 palisade decision (review: B's stakes CONDITIONAL, the HD watchtower ships either way): 'low' = the Low procedural
 // wall + B's tower (SHIPPED: at the game camera on all three screens the Low wall keeps crisp pointed tops with sky gaps,
 // B's stakes go hazy and blocky in the fog even when placed densely — D2 notes, panels progress/shots/hd-stage1/D2/
 // palisade-*.png); 'hd' = B's stakes, rails and breaches + tower. Test switch (High only): &s1hdPal=hd|low.
 const PALISADE = 'low';
+
+// F3 (fix round) light / fire / haze layer (hdLook.js): 'f3' = shipped, 'live' = the board-1 release look (test switch
+// &s1hdLook=live|f3). ctx.hdLook tells hdLane / hdPlace which look to build; the look itself is built in dressing() (it
+// needs the village kit's sidecar anchors) and updated every frame through update().
 
 const count = (r) => (Array.isArray(r) ? r.length : r ? 1 : 0);
 
@@ -30,8 +35,11 @@ export async function stage1Hd(ctx) {
   let stoneMat = null;
   if (parts.stones) { const pc = parts.stones.piece(parts.stones.names(/^stone_hd_\d+$/)[0] || ''); if (pc) stoneMat = stoneMaterial(pc.parts[0].material); }
   ctx.hdGround = null; // set by lane(): the HD lane surface height (dressing sits on the real lips / troughs)
+  const lookName = lookMode();
+  ctx.hdLook = { mode: lookName, on: lookName !== 'live', spots: [] }; // spots: extra hearth-light spots (the watchtower)
+  let huts = null, look = null;
   const used = {};
-  const rep = { files: parts.report, used };
+  const rep = { files: parts.report, used, look: { mode: lookName } };
   if (ctx.game) ctx.game.hdStage1 = rep;
   const run = (key, fn) => { const r = fn(); used[key] = r ? `hd (${count(r.meshes || r)} meshes)` : 'procedural'; return r; };
   return {
@@ -46,13 +54,18 @@ export async function stage1Hd(ctx) {
       if (mg) used.margins = mg.report;
       return parts.stones && run('stones', () => placeStonesHd(ctx, parts.stones, mg && parts.stones ? rocks.concat(mg.rocks) : rocks, { ground: ctx.hdGround, material: stoneMat }));
     },
-    props: (mats, fx, rocks, huts) => parts.props && run('props', () => buildWoodPropsHd(ctx, parts.props, mats, fx, rocks, huts)),
-    lane: (huts) => parts.lane && run('lane', () => {
-      const r = addLaneHd(ctx, parts.lane, huts);
+    props: (mats, fx, rocks, h) => { huts = h; return parts.props && run('props', () => buildWoodPropsHd(ctx, parts.props, mats, fx, rocks, h)); },
+    lane: (h) => { huts = h; return parts.lane && run('lane', () => {
+      const r = addLaneHd(ctx, parts.lane, h);
       if (r) { ctx.hdGround = r.ground; rep.tune = r.uniforms; rep.groundCoverage = +r.ground.coverage.toFixed(3); }
       return r;
-    }),
-    dressing: (kit, mats) => { const r = buildDressingHd(ctx, { propsKit: parts.props, stonesKit: parts.stones, kit, mats, stoneMat }); used.dressing = r.report; return r; },
+    }); },
+    dressing: (kit, mats) => {
+      const r = buildDressingHd(ctx, { propsKit: parts.props, stonesKit: parts.stones, kit, mats, stoneMat }); used.dressing = r.report;
+      if (ctx.hdLook.on && huts) { look = buildLookHd(ctx, { huts, kit, extraSpots: ctx.hdLook.spots }); if (look) rep.look = look.report; }
+      return r;
+    },
+    update: (dt, t, focusX) => { if (look) look.update(dt, t, focusX); },
     grass: (huts, q) => { const r = buildGrassHd(ctx, huts, q); used.grass = `${r.length} layers`; return r; },
   };
 }

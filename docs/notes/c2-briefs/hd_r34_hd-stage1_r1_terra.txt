@@ -1,0 +1,60 @@
+You are a seat on the five-model critic board (high-detail round) for **KnotzCopperAx**, a 2026-quality 3D fantasy beat-'em-up in Three.js (spiritual successor to Sega's Golden Axe; quality bar: Streets of Rage 4, Absolum, Trine 5 — shipped modern polish plus Golden Axe DNA). You did NOT build this item and you don't know which model did. Judge harshly and independently; the other four seats judge the same evidence without seeing your answer.
+
+ITEM: hd-stage1, round 1. Title: HD Stage 1: Ashen Wilds (High tier).
+This is a NEW item (the High tier). The Low tier of this stage (item lookdev-stage1) last scored 7.58 (FAIL). Its largest gap was: "lane = ruler-straight parallel stripes, same layout on all 3 screens; ruts flat paint not troughs; ash bands flat; mud cobble cells; stones faceted"
+WHAT YOU ARE JUDGING: the new HIGH-DETAIL tier of Stage 1 "Ashen Wilds" (item hd-stage1). It is what players with the
+High graphics preset see: High-only meshes (rebuilt huts, fractured stones, wood props, a watchtower, a displaced rutted
+lane), per-screen set dressing, denser grass and High-only render settings, at native 2560x1440. The Low tier is a
+separate item and must look exactly as it did; the pack shows it next to High only for comparison and to prove it is
+unchanged. Judge the HIGH tier against the quality bar. The Low tier of this stage last scored 7.58 (FAIL) with the gap:
+"lane = ruler-straight parallel stripes, same layout on all 3 screens; ruts flat paint not troughs; ash bands flat; mud
+cobble cells; stones faceted". Earlier Low boards also named regular thatch courses, flat hut-hole interiors, sparse
+grass and flat debris. Say whether the High tier fixes those, and what still falls short.
+FIVE-SEAT BOARD: Sonnet 5.5, Opus 5.5, GPT-6.1 Sol, GPT-6.1 Terra (all medium) and Haiku 5.5 (high). PASS needs 3+ seats
+with every axis ≥ 8 and blind parity. No subagents. Judge current shipped polish, not effort. Do not open builder or
+runner hand-offs, other seats' files or board results.
+BLIND FIRST: before any other evidence image, view ONLY blind/blind.png. Create your seat folder
+(progress/qa/board-c2/hd-stage1-r1/seat-<seat>/) and write your tile scores and one-line notes to blind-notes.json,
+verify the file exists, and only THEN continue. Only after blind-notes.json exists, open blind/key.json, state whether ours was below/equal/above each reference, and continue.
+REQUIRED COVERAGE: all eight main images; at least one full-size 1600x900 gameplay frame and one 2560x1440 frame from
+the extras; the close-up sheet (Low | High pairs; image 06); the Low vs High panel; the boss and melee sheets; the probes. Use
+evidence-index.json. Cite only files you actually opened. Sampled strips do not prove continuous motion; clip flags are
+leads, not automatic bugs.
+LESSONS (apply them): detail must read at 1600x900 game size, not only in crops; judge focal forms both close and in game
+(a form that reads worse up close than the Low version is a defect); evaluate material identity, depth, repetition across
+the three screens, surface detail and fighter contrast. Do not reward brighter albedo as a contrast fix; watch wet or
+specular glare. Hero spell effects are not environment geometry. Crop labels are pointers: locate the feature in the full
+frames when a crop misses.
+PERF: High gate = native 2560x1440 ≤ 12 ms raw RTX 5070 per phase; Low gate = ≤ 12 ms ≈1650 Ti. Both probes are reused
+release measurements (labelled); they are not CPU-smoothness claims.
+HOUSE: no edits outside your own seat folder; no git, Blender, servers or doctor; :5190 is the systemd service
+kca-dev-5190 (never kill it or kill vite/node by pattern). Extra captures only via tools/capture.mjs and only if
+essential. Save your verdict with `python3 tools/board/save_seat.py hd-stage1-r1 <seat>` (JSON on stdin) as soon as it
+is complete, then end your turn.
+
+Project root /home/knotz2/code/KnotzCopperAx. For any node command use the absolute path /home/knotz2/.local/share/fnm/aliases/default/bin/node (plain node can fail with an fnm error). Read docs/notes/_board-C2.md (section 2), docs/CRITIC_PROTOCOL.md (rubric, anti-leniency, PASS rule) and the item's spec in docs/DESIGN.md. Evidence pack: /home/knotz2/code/KnotzCopperAx/progress/qa/board-c2/hd-stage1-r1/pack.json. View every image (Read/open them). You may take extra captures (node tools/capture.mjs against http://127.0.0.1:5190 only; save under progress/qa/board-c2/hd-stage1-r1/seat-terra/; kill only processes you start; never edit src/, blender/, public/, docs/ or progress/items; do not run tools/progress.mjs or Blender; do NOT open other seats' seat-*.json files, seat-*/ folders or board.json — judge independently). Images:
+progress/qa/board-c2/hd-stage1-r1/blind/blind.png: Blind set: three labelled tiles A-C in random order. Tiles are one in-game frame (Stage 1, High 1600x900 capture, HUD band cropped off) and two reference images. Answer key in blind/key.json.
+progress/qa/board-c2/hd-stage1-r1/images/03-high-overview.jpg: High 1600x900 full frames with HUD: Stage 1 screens 0, 1, 2 in 1P (Brann) and 2P (Brann + Gorrim) at the stage camera, warm 6000 ms, seed 3, bot 1; last row: screen 1 2P Seraphine (P1) + Gorrim.
+progress/qa/board-c2/hd-stage1-r1/images/04-start-vs-final.jpg: Left: baseline frames of the High preset before the high-detail tier (progress/shots/hd-stage1/baseline/high-1600, screens 0-2, 2P). Right: fresh High 1600x900 frames of the current build, same URLs and warm.
+progress/qa/board-c2/hd-stage1-r1/images/05-low-vs-high.jpg: Same shots, screens 0-2, 2P, 1600x900. Left = LOW tier (quality=high with detail=low: the old assets as a High-preset player saw them). Right = HIGH tier (quality=high, default detail).
+progress/qa/board-c2/hd-stage1-r1/images/06-close-up-low-vs-high.jpg: Close-up pairs, Low tier (left of each pair) vs High tier (right): the stage camera moved along its own view ray toward hut_3, hut_5, hut_7, hut_11, the watchtower, the cart, a near and a back stone cluster, the screen-1 lane and the screen-1 rut margin; captured at the release step with files byte-identical to the live ones (full-size pairs incl. lane-s0/s2 and margin-s0/s2 in closeups/)
+progress/qa/board-c2/hd-stage1-r1/images/07-high-2560x1440.jpg: HIGH tier at 2560x1440 (--size 2560x1440), 2P Brann + Gorrim, screens 0-2, shown at 800 px wide. Full-size frames are in frames/.
+progress/qa/board-c2/hd-stage1-r1/images/08-boss-still-and-clip.jpg: HIGH 1600x900, screen 2, 2P: the Brute Brothers (boss_brute x2) on screen, still (boss driver, 4 s into the fight) above a 60-frame 33 ms clip contact sheet.
+progress/qa/board-c2/hd-stage1-r1/images/09-melee-clip-sheet.png: HIGH 1600x900, screen 0, 2P Brann + Gorrim, bot 1, warm 8000 ms: 60 frames at 33 ms game time, contact sheet of the kept frames spanning the whole clip.
+Clips: progress/qa/board-c2/hd-stage1-r1/clips/boss-high-s2-2P-clip.mp4 — clipcheck: freeze 0 · spike 0 · flash 0 · blank 0
+progress/qa/board-c2/hd-stage1-r1/clips/melee-high-s0-2P-clip.mp4 — clipcheck: freeze 0 · spike 2 · flash 0 · blank 0 (spikes at 0.83 s and 1.45 s, frames 25 and 44)
+Probes: High gate (native 2560x1440, raw RTX 5070): Reused release measurement: load PASS, perf PASS, max 2.09 ms (boss) at native 2560x1440, 264-333 draw calls, 2.74-3.09 M triangles, VRAM 1034-1184 MB, HD download 145.9 MB, cold load 111.5 s vs 77.8 s on Low assets. (progress/qa/board-c2/hd-stage1-r1/probes/highgate.md)
+Low-unchanged proof, release (vs 0f0f8375): Reused release measurement: ledger PASS (10 runs, 81 files, 0 .hd. fetches), static PASS 81/81, captures PASS; perf NOT run (skipped by the owner/orchestrator; D2 edits are High-only). (progress/qa/board-c2/hd-stage1-r1/probes/lowproof-release.md)
+Low-unchanged proof, live re-check: Reused release measurement on the live state: ledger PASS (10/10 runs, same paths and bytes, 0 .hd. fetches) and static PASS 81/81; captures and perf not run in this re-check. (progress/qa/board-c2/hd-stage1-r1/probes/lowproof-live.md)
+Low perf A/B from the previous release step: Reused earlier probe (D1 step, not this release): Low perf PASS, max 9.29 ms ≈1650 Ti over 20 rows. Its captures row reads FAIL from ONE capture only (Stage 3 2P at 9 s: the bot cast a spell at a different moment; the base build itself diverges there); the Stage 3 re-run PASSED (max share 0.044 vs floor 0.119), and the release run's captures PASS. (progress/qa/board-c2/hd-stage1-r1/probes/lowproof-d1-perf-ab.md)
+Pack notes: (none)
+
+RUBRIC (1–10 each; 10 = shipped AAA-indie quality like Streets of Rage 4 or Trine 5 for this category): craft, lighting_render, readability, juice_feel (for static art: pose/appeal), fidelity_to_brief (DESIGN spec + Golden Axe DNA), innovation. PASS only if EVERY axis ≥ 8 AND the blind comparison puts ours at least equal to the modern reference. Programmer-art tells (flat untextured materials, primitive soup, default grey lighting, z-fighting, floating feet, popping, placeholder text, stretched UVs) = automatic craft FAIL. If you can't tell what is going on in a gameplay frame within 1 second, readability ≤ 5. Don't grade on effort or "for a browser game".
+BLIND COMPARISON: the blind image has tiles A, B, C… — one is ours, the others are references. Score each tile 1–10 for polish with a one-line note BEFORE knowing which is ours. Only after writing your tile scores, open blind/key.json and state whether ours was below/equal/above each reference.
+Ground every claim in a specific image/clip/probe path.
+Name ONE largest gap: a single concrete, actionable, verifiable problem (what is wrong, where, and what "fixed" looks like). Up to 3 short secondary notes.
+
+Return ONE fenced ```json block:
+{"seat":"terra","item":"hd-stage1","round":1,"verdict":"PASS|FAIL","scores":{"craft":n,"lighting_render":n,"readability":n,"juice_feel":n,"fidelity_to_brief":n,"innovation":n},"avg":n,"blind_tiles":{"A":{"score":n,"note":"..."}},"blind_result":"...","largest_gap":"...","secondary_notes":["..."],"evidence":["..."]}
+
+Run every command from the repo root (/home/knotz2/code/KnotzCopperAx); save your verdict with: cd /home/knotz2/code/KnotzCopperAx && python3 tools/board/save_seat.py hd-stage1-r1 terra <<'JSON' ... JSON

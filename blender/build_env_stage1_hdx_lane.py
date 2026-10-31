@@ -1,4 +1,4 @@
-"""Builder C's world-aligned High-only lane, exported only to owned scratch."""
+"""Builder C's world-aligned High-only lane (F1 fix round: re-sculpted rut network), exported only to owned scratch."""
 from pathlib import Path
 import json
 import sys
@@ -36,22 +36,26 @@ def main():
     a=args('HD r34 ground');a.out.mkdir(parents=True,exist_ok=True);reset();t=time.time()
     ob,report=build_lane(a);print('[lane-hd] geometry/assertions complete',flush=True)
     path=a.out/'env_stage1_hdx_lane.hd.glb';export([ob],path)
-    side=dict(version=1,revision='hd-r34-C2-ground-rework',node='lane_hd',units='metres',up='+Y',origin=[0,0,0],
+    side=dict(version=1,revision='hd-r34-F1-lane-resculpt',node='lane_hd',units='metres',up='+Y',origin=[0,0,0],
               worldWindow=dict(x=[-20,76],z=[-16,8]),placement='add at world origin without transform',
               maps=report['field']['maps'],uv=report['field']['uv'],
               beltReliefCm=report['field']['belt_relief_cm'],edgeFeatherMetres=.5,
               terrainIntegration='Low terrain must be removed beneath this sheet, including trough lows; polygon clip the covered window rather than overlaying it',
               triangles=report['triangles'],fieldAudit='field-audit.json',
-              material='standard PBR; opaque; metal=0; no emissive; matte surrounds and seven dim pools')
+              material='standard PBR; opaque; metal=0; no emissive; matte surrounds and seven dim pools',
+              fix=dict(round='F1 (board r1: lane read as two straight pale lines)',
+                       rutNetwork='per-screen hand-authored paths: s0 cart pair front→back that forks around a puddle; s1 diagonal pair ending in churn at the gutted hut + a single crossing; s2 two pairs braiding (X), one ending in churn',
+                       tracks=report['field'].get('tracks'),puddles=report['field'].get('puddles'),churn=report['field'].get('churn'),
+                       ashMeanLinearLuma=report['field'].get('ash_mean_linear_luma'),ashCoveragePct=report['field'].get('ash_coverage_pct')))
     dump(a.out/'env_stage1_hdx_lane.hd.json',side)
     report['seconds']=time.time()-t;report['path']=str(path);dump(a.out/'lane-build-report.json',report)
     if a.renders:
-        panels=ROOT/'progress/shots/hd-stage1/C2';panels.mkdir(parents=True,exist_ok=True)
+        panels=ROOT/'progress/shots/hd-stage1/F1';panels.mkdir(parents=True,exist_ok=True)
         for s in range(3):
             d=json.loads((ROOT/f'progress/shots/hd-stage1/baseline/high-1600/s{s}-2P-brann-gorrim.details.json').read_text())['camera']
             conv=lambda p:(p[0],-p[2],p[1])
             workbench_render(panels/f'lane-s{s}-game-camera.png',conv(d['position']),conv(d['lookAt']),d['fov'])
-            cx=[5.2,23.5,44.5][s]
+            cx=[5.2,21.0,44.4][s]
             studio_render(panels/f'lane-s{s}-neutral-studio.png',(cx,-8,9),(cx,0,0),ortho=11)
     print('[lane-hd] done',report['triangles'],str(path),flush=True)
 

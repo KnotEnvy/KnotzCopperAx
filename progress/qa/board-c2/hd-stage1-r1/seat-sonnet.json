@@ -1,0 +1,50 @@
+{
+ "seat": "sonnet",
+ "item": "hd-stage1",
+ "round": 1,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.8,
+ "blind_tiles": {
+  "A": {
+   "score": 7,
+   "note": "Stylized burning village, warm firelight, decent depth, but muddy low-contrast ground and sparse flat props"
+  },
+  "B": {
+   "score": 9.5,
+   "note": "Cinematic plaza, rich volumetric light, dense detail"
+  },
+  "C": {
+   "score": 7,
+   "note": "Golden Axe pixel art, charming and readable, dated tech"
+  }
+ },
+ "blind_result": "Key: A=ours, B=Trine 5 reference, C=Golden Axe reference. Ours was clearly below B (Trine 5) and about equal to or slightly above C. Blind parity with the modern reference fails.",
+ "largest_gap": "Ground plane is still the weak surface: lane in images/03-high-overview.jpg and frames/h1600-s1-2P.png is a murky brown-purple field with thin pale ridge lines, small snow-white patches and sparse grass. It has little readable depth or material identity (no wet mud, packed ash or cobble variation) and sits in near-black, so it looks like a dark texture sheet next to Trine 5. Fixed = lane and margins with visible rut troughs lit by firelight, distinct wet/dry/ash materials, and fighter-contrast rim light, readable at 1600x900.",
+ "secondary_notes": [
+  "High clearly improves on Low (images/05-low-vs-high.jpg): ruler-straight stripes gone, lane varies per screen, rebuilt huts, denser grass, fences and props. Thatch in frames/h1440-s0-2P.png still reads as streaky card strips with stretched texture.",
+  "Set is dark overall; hut interiors and the rear are near-black and the haze is flat purple, with little volumetric light compared with the Trine 5 tile. Props such as the barrel and crates are plain.",
+  "Boss (images/08) and melee (images/09) are readable. Fighters hold contrast against the ground but are small in the frame. Perf fine: highgate.md PASS, max 2.09 ms, but cold load is 111 s."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "images/03-high-overview.jpg",
+  "images/04-start-vs-final.jpg",
+  "images/05-low-vs-high.jpg",
+  "images/06-close-up-low-vs-high.jpg",
+  "images/07-high-2560x1440.jpg",
+  "images/08-boss-still-and-clip.jpg",
+  "images/09-melee-clip-sheet.png",
+  "frames/h1600-s1-2P.png",
+  "frames/h1440-s0-2P.png",
+  "probes/highgate.md (head only)"
+ ]
+}

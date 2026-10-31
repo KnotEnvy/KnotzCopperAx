@@ -1,0 +1,62 @@
+KCA HIGH-DETAIL r34 — STAGE 1 FIX ROUND, F2: THE GUTTED HUT hut_5 (Claude Fable 5.1, xhigh)
+==========================================================================================
+
+The Stage 1 High-detail tier went to a five-seat critic board and failed (0/5, median 6.83). The Sol seat's largest
+gap, echoed by Terra and Sonnet on the huts, is the screen-1 gutted hut (hut_5): "Focal huts still read as dark
+construction scaffolding. Screen 1 presents regular triangular roof framing and thin lattice walls; burning interiors
+lack readable mass. Break the beam grid with charred fractures and surviving wall sections, add interior surfaces."
+You own that one fix in the HD kit GLB. Two other children work at the same time: F1 (Fable, the lane) and F3 (Opus,
+lighting/materials/composition and the single release owner, who integrates your candidate and adds interior fire
+light). Do the work yourself: do NOT start subagents.
+
+READ FIRST: docs/notes/c2-briefs/hd_r34_common_rules.txt (MANDATORY, rules 1-13) · docs/notes/hd-r34/stage1-board1.md ·
+progress/qa/board-c2/hd-stage1-r1/seat-sol.json, seat-terra.json, seat-sonnet.json · the evidence they cite:
+progress/qa/board-c2/hd-stage1-r1/frames/h1600-s1-2P.png (hut_5 is the open timber frame on the left of screen 1),
+closeups/hut_5.png (Low | High close-up pair) · builder A's notes docs/notes/hd-r34/stage1-A-huts.md (contract, names,
+sidecar anchors, budgets, the A2 "Pass 2" sections, the release recipe through tools/blender-run.mjs) and its sources
+blender/build_env_stage1_kit_hd.py + blender/stage1_hd_*.py (A owned: stage1_hd_mesh.py, _surfaces.py, _audit.py,
+_qa.py, _codec.py, _huts_rework.py, _huts_review.py, _hut_mips.py) · refs docs/refs/c2/hd/stage1/REVIEW.md and
+centrepieces/hut-gutted.png (fractured, mossy, charred; follow the use/ignore table).
+
+DO (hut_5 only; every other hut stays geometry-identical to the live file):
+1. BREAK THE GRID: the truss reads as a regular repeated A-frame lattice. Make the fire's damage tell: some rafters
+   burnt through to charred stubs with alligatored ends, one or two fallen or hanging at an angle, a sagging ridge, uneven
+   member thickness, gaps where the roof went; no two bays alike. Keep the silhouette recognisable as a hut frame.
+2. SURVIVING MASS: surviving wall sections — daubed wattle panels with broken, burnt edges, a scorched corner post with
+   remaining clay, a slumped section of thatch still hanging from a rafter — so the walls are not thin even lattices.
+3. INTERIOR SURFACES: a floor with collapsed debris (fallen thatch heap, charred beams, ash bed around the existing fire
+   pit) and a back wall the eye can read, so the opening has depth instead of near-black. Leave anchors/hooks F3 can use
+   for interior fire light (add them to the sidecar the way A2 records anchors; tell F3 the names).
+4. The 72 px/m recipe (rule 5 / lesson 2): flat polygonal cross-sections, hard crease normals, baked crevice/char
+   darkening; small rounded bumps read as a zipper. No albedo lift (rule 7): char reads by value and form.
+
+CONTRACT: same 15 names/frames/COLOR_0, sidecar keys (re-derive hut_5 anchors if rims move; keep the fx anchors that the
+stage uses), two Lambert-compatible materials, hut_5 ≤ 60k tris including straw, KTX2 + meshopt exactly as A2's
+release recipe. The kit file may grow by at most ~2 MB (HD download 145.9 of 150 MB). Verify the other six huts are
+unchanged (per-node vertex hash or the A2 audit) and say so.
+
+GATES (yours, before hand-off): close-up Low | live HD | yours for hut_5 at the stage camera moved along its view ray
+(object ≈ 60 % of frame height; D2's recipe in progress/tmp/hd-s1-release/closeup.mjs or its notes); the three
+game-camera screens at 1600x900 2P (the baseline URLs/warm in progress/shots/hd-stage1/baseline/high-1600/), live vs
+yours, tested in the real game with `&hdtry=env_stage1_kit:hd+json=/progress/tmp/hd-s1-fix/huts/release/env_stage1_kit.hd.glb`
+(json = the matching sidecar next to it; check docs/notes/hd-r34/foundation.md for the exact syntax); a neutral
+studio-light sheet (rule 12); contract audit PASS; qa_model.py no FAIL; island assert; validate-glb + hdcheck; 0
+page/console errors; status 'hd'. Reject your own version if hut_5 reads worse than live at the game camera or close
+up. F3 changes lighting meanwhile: judge forms, not the final light. No perf runs (rule 13).
+Blender only via tools/blender-run.mjs (at most ONE Blender of yours at a time; KCA_CYCLES_DEVICE=CPU for non-bake
+jobs); captures only via tools/capture.mjs (at most 2 of yours at a time).
+
+OWNERSHIP: blender/build_env_stage1_kit_hd.py + the A-owned blender/stage1_hd_*.py files listed above (back up the
+originals to progress/tmp/hd-s1-fix/huts/backup/ first; new hut_5 code may go in a new blender/stage1_hd_hut5_fix.py),
+scratch + candidate progress/tmp/hd-s1-fix/huts/ (release files in progress/tmp/hd-s1-fix/huts/release/), panels
+progress/shots/hd-stage1/F2/, and a "F2 hut_5" section in docs/notes/hd-r34/stage1-fix.md (create the file if missing;
+append only your own section; another child appends its own). Never touch src/, public/, the live files, the lane or
+kit-B scripts (stage1_hd_ground_*, stage1_hd_kit_*), or git. House rules: :5190 is the systemd user service
+kca-dev-5190 — never kill it or kill vite/node by pattern; if it is down `systemctl --user restart kca-dev-5190`; stop
+your own processes by PID. Node: /home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (a harmless
+"fnm env" error prints on every shell command; run commands separately if a chained one fails because of it).
+
+FINAL JSON (ONE fenced block): {"status":"delivered|blocked|self-rejected","candidate":{"glb":"<path>","glb_sha256":"…",
+"json":"<path>","json_sha256":"…","mb":N,"hut5_tris":N},"other_huts_unchanged":true|false,"new_anchors":[…],
+"panels":{"closeup":"…","game_camera":[…],"studio_sheet":"…"},"qa":{"contract":"PASS|FAIL","qa_model":"…",
+"validate":"…","hdcheck":"…"},"processes_left":"none","notes":"…"}
