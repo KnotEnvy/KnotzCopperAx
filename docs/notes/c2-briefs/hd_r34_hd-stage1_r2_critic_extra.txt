@@ -1,0 +1,31 @@
+WHAT YOU ARE JUDGING: the HIGH-DETAIL tier of Stage 1 "Ashen Wilds" (item hd-stage1), FINAL board (round 2) after its
+one fix round. It is what players with the High graphics preset see: High-only meshes (rebuilt huts, fractured stones,
+wood props, a watchtower, a displaced rutted lane), per-screen set dressing, denser grass and High-only lighting, at
+native 2560x1440. The Low tier is a separate item and must look exactly as it did; the pack shows it next to High only
+for comparison and to prove it is unchanged. Judge the HIGH tier against the quality bar.
+ROUND 1 of this item (five seats) scored 6.83 (FAIL, 0/5). Its consensus gaps: (1) the lane read as two pale, nearly
+straight rut lines crossing every screen at the same height, ruts as raised berms, ash as flat pale decals; (2) the set
+read dark with flat purple haze, fighters blending into the brown ground, near-black hut interiors; (3) the screen-1
+gutted hut read as regular scaffolding. The fix round re-sculpted the lane, rebuilt the gutted hut and relit the stage.
+Say whether each gap is closed, and what still falls short. (The Low tier last scored 7.58 on an older three-seat board.)
+FIVE-SEAT BOARD: Sonnet 5.5, Opus 5.5, GPT-6.1 Sol, GPT-6.1 Terra (all medium) and Haiku 5.5 (high). PASS needs 3+ seats
+with every axis ≥ 8 and blind parity. No subagents. Judge current shipped polish, not effort. Do not open builder or
+runner hand-offs, other seats' files or board results (including round 1's).
+BLIND FIRST: before any other evidence image, view ONLY blind/blind.png. Create your seat folder
+(progress/qa/board-c2/hd-stage1-r2/seat-<seat>/) and write your tile scores and one-line notes to blind-notes.json,
+verify the file exists, and only THEN continue. {{KEY_RULE}}
+REQUIRED COVERAGE: all eight main images; at least one full-size 1600x900 gameplay frame and one 2560x1440 frame from
+the extras; the close-up sheet (Low | board 1 | fix triples; image 05); the start / board 1 / final panel (image 03); the Low vs High panel; the boss and melee sheets; the probes. Use
+evidence-index.json. Cite only files you actually opened. Sampled strips do not prove continuous motion; clip flags are
+leads, not automatic bugs.
+LESSONS (apply them): detail must read at 1600x900 game size, not only in crops; judge focal forms both close and in game
+(a form that reads worse up close than the Low version is a defect); evaluate material identity, depth, repetition across
+the three screens, surface detail and fighter contrast. Do not reward brighter albedo as a contrast fix; watch wet or
+specular glare. Hero spell effects are not environment geometry. Crop labels are pointers: locate the feature in the full
+frames when a crop misses.
+PERF: High gate = native 2560x1440 ≤ 12 ms raw RTX 5070 per phase; Low gate = ≤ 12 ms ≈1650 Ti. Both probes are reused
+release measurements (labelled); they are not CPU-smoothness claims.
+HOUSE: no edits outside your own seat folder; no git, Blender, servers or doctor; :5190 is the systemd service
+kca-dev-5190 (never kill it or kill vite/node by pattern). Extra captures only via tools/capture.mjs and only if
+essential. Save your verdict with `python3 tools/board/save_seat.py hd-stage1-r2 <seat>` (JSON on stdin) as soon as it
+is complete, then end your turn.

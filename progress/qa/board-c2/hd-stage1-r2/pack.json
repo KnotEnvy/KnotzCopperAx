@@ -1,0 +1,77 @@
+{
+  "item": "hd-stage1",
+  "round": 2,
+  "images": [
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r2/blind/blind.png",
+      "what": "Blind set: three labelled tiles A-C in random order. Tiles are one in-game frame (Stage 1, fresh High 1600x900 capture, HUD band and stage card cropped off) and two reference images. Answer key in blind/key.json."
+    },
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r2/images/02-high-overview.jpg",
+      "what": "High 1600x900 full frames with HUD: Stage 1 screens 0, 1, 2 in 1P (Brann) and 2P (Brann + Gorrim) at the stage camera, warm 6000 ms, seed 3, bot 1, pots 0; last row: screen 1 2P Seraphine (P1) + Gorrim."
+    },
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r2/images/03-start-vs-board1-vs-final.jpg",
+      "what": "One row per screen (s0, s1, s2), all 2P Brann + Gorrim at 1600x900, same URLs and warm 6000 ms. Columns: \"before the high-detail tier\" (progress/shots/hd-stage1/baseline/high-1600), \"high-detail tier, board 1\" (the round-1 High frame at the same URL and warm), \"high-detail tier, after the fix\" (fresh High frame of this round)."
+    },
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r2/images/04-low-vs-high.jpg",
+      "what": "Same shots, screens 0-2, 2P, 1600x900. Left column = LOW tier (quality=high&detail=low: the old assets as a High-preset player saw them). Right column = HIGH tier (quality=high, default detail)."
+    },
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r2/images/05-closeup-sheet.jpg",
+      "what": "Close-up triples (Low tier | board-1 release | fix release), the stage camera moved along its view ray, 2 triples per row: hut_3 + hut_5, hut_7 + hut_11, watchtower + cart, stones-near + lane-s0, lane-s1 + lane-s2. Files are the release close-ups (progress/shots/hd-stage1/F3/panels/closeups), byte-identical to the live ones."
+    },
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r2/images/06-high-2560x1440.jpg",
+      "what": "HIGH tier at 2560x1440 (--size 2560x1440), 2P Brann + Gorrim, screens 0-2, shown at 800 px wide. Full-size frames are in frames/h1440-s0-2P.png, frames/h1440-s1-2P.png, frames/h1440-s2-2P.png."
+    },
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r2/images/07-boss-still-and-clip.jpg",
+      "what": "HIGH 1600x900, screen 2, 2P: the Brute Brothers (boss_brute x2) on screen, still (boss driver, 4 s after intro) above a 60-frame 33 ms clip contact sheet."
+    },
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r2/images/08-melee-clip-sheet.png",
+      "what": "HIGH 1600x900, screen 0, 2P Brann + Gorrim, bot 1, warm 8000 ms: 60 frames at 33 ms game time, contact sheet of the frames spanning the whole clip."
+    }
+  ],
+  "clips": [
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r2/clips/boss-high-s2-2P-clip.mp4",
+      "clipcheck": "freeze 0 · spike 0 · flash 0 · blank 0 (60 frames, 1.95 s)"
+    },
+    {
+      "path": "progress/qa/board-c2/hd-stage1-r2/clips/melee-high-s0-2P-clip.mp4",
+      "clipcheck": "freeze 0 · spike 2 · flash 0 · blank 0 (spikes at 0.83 s and 1.45 s, frames 25 and 44; 60 frames, 1.95 s)"
+    }
+  ],
+  "probes": [
+    {
+      "name": "High gate (native 2560x1440, raw RTX 5070) — reused release measurement",
+      "path": "progress/qa/board-c2/hd-stage1-r2/probes/highgate.md",
+      "headline": "Reused release measurement (not run here): load PASS, perf PASS (max 2.24 ms at native 2560x1440, boss), evict PASS. The fallback \"stall\" arm reads FAIL only because the tool expects exactly 1 HD warning while the live set has 5 HD files and the stall warns once per file (5 warnings, 0 errors)."
+    },
+    {
+      "name": "Low-unchanged proof, release (vs 979774fb) — reused",
+      "path": "progress/qa/board-c2/hd-stage1-r2/probes/lowproof-release.md",
+      "headline": "Reused release measurement: ledger PASS 10/10 (81 files, 0 .hd. fetches, 0 High-only modules on Low), static PASS 81/81, captures PASS (0 errors); perf not run (no code Low loads changed)."
+    },
+    {
+      "name": "Low-unchanged proof, live re-check — reused",
+      "path": "progress/qa/board-c2/hd-stage1-r2/probes/lowproof-live.md",
+      "headline": "Reused measurement on the live state: static PASS 81/81; ledger 9/10 SAME, one DIFF on the base arm only (ERR_NETWORK_CHANGED, two ogre GLBs not fetched on the base page, Stage 1 1P). The Stage 1 re-run is in the next probe. Captures and perf not run."
+    },
+    {
+      "name": "Low-unchanged proof, live Stage 1 re-run — reused",
+      "path": "progress/qa/board-c2/hd-stage1-r2/probes/lowproof-live-s1.md",
+      "headline": "Reused re-run of Stage 1 on the live state: ledger PASS 2/2 (43 files, 0 .hd. fetches, 0 High-only modules), static PASS 43/43. Not a perf gate; no captures."
+    },
+    {
+      "name": "Low perf A/B from the previous release step (D1) — reused, corrected note",
+      "path": "progress/qa/board-c2/hd-stage1-r2/probes/lowproof-d1-perf-ab.md",
+      "headline": "Reused earlier probe (D1 step, not this release): Low perf PASS, max 9.29 ms ≈1650 Ti over 20 rows. Its captures row reads FAIL from ONE capture only (Stage 3 2P at 9 s: the bot cast at a different moment); the Stage 3 re-run PASSED (max share 0.044 vs floor 0.119) and this release's captures PASS."
+    }
+  ],
+  "errors": [],
+  "key": "progress/qa/board-c2/hd-stage1-r2/blind/key.json"
+}

@@ -1,0 +1,61 @@
+{
+ "seat": "haiku",
+ "item": "hd-stage1",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 6,
+  "lighting_render": 6,
+  "readability": 7,
+  "juice_feel": 6,
+  "fidelity_to_brief": 6,
+  "innovation": 5
+ },
+ "avg": 6.0,
+ "blind_tiles": {
+  "A": {
+   "score": 5,
+   "note": "Dim 3D scene: two fighters on a flat pale-brown ground with burning timber huts behind; ground and lane read flat, and the fighters are small against the set."
+  },
+  "B": {
+   "score": 6,
+   "note": "Retro 16-bit pixel-art fight with a Push Button prompt; clear silhouettes, but a classic sprite reference rather than a modern-polish target."
+  },
+  "C": {
+   "score": 9,
+   "note": "Modern lit 3D plaza: warm key light, atmospheric depth, rich material detail on buildings and fountain; the polish benchmark in this set."
+  }
+ },
+ "blind_result": "not opened (orchestrator maps)",
+ "largest_gap": "The round-1 purple haze is unfixed: on all three screens the mid-ground (palisade, far huts, back plane) sits in a mauve fog veil, so the stage reads cold violet rather than the spec's blood-red dusk (DESIGN.md:84). Visible in images/02-high-overview.jpg (screens 0-2), images/03 after-fix column, images/06-high-2560x1440.jpg. Fixed = the palisade and far-hut band in frames/h1600-s0-2P.png and frames/h1600-s2-2P.png shift from violet to dusky red-orange with value separation from the ground, while the sky keeps its red.",
+ "secondary_notes": [
+  "Round-1 gaps: (1) lane berms: mostly closed, the High lane in images/04-low-vs-high.jpg drops the full-width pale rut bands, but crops/high-s0-lane-ruts-ash.png still shows straight parallel bands at screen bottom and the lane-s1/s2 close-ups are still banded. (2) dark set: partly closed, fighters separate better, but the cart in images/05-closeup-sheet.jpg (board-1 and fix) and the hut interiors go near-black. (3) gutted hut: improved, with a lit hearth and a broken wall plane in images/04 and closeups/hut_5.png, but crops/high-s1-gutted-hut.png still reads as an open rafter lattice with no roof plane.",
+  "Gutted hut (screen 1): add a charred thatch or roof plane over the rafters so the silhouette reads as a burned house, not scaffolding; checkable by the crop above at 1600 game size.",
+  "Melee clip clipcheck spikes at 0.83 s (frame 25) and 1.45 s (frame 44), 4.2x and 3.2x median change, are unverified leads: clips/melee-high-s0-2P-clipcheck.json and images/08-melee-clip-sheet.png (12 of 60 frames) cannot show whether they are real pops or hit frames. Boss clip is clean (clips/boss-high-s2-2P-clipcheck.json, 0 spikes)."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hd-stage1-r2/blind/blind.png",
+  "progress/qa/board-c2/hd-stage1-r2/images/02-high-overview.jpg",
+  "progress/qa/board-c2/hd-stage1-r2/images/03-start-vs-board1-vs-final.jpg",
+  "progress/qa/board-c2/hd-stage1-r2/images/04-low-vs-high.jpg",
+  "progress/qa/board-c2/hd-stage1-r2/images/05-closeup-sheet.jpg",
+  "progress/qa/board-c2/hd-stage1-r2/images/06-high-2560x1440.jpg",
+  "progress/qa/board-c2/hd-stage1-r2/images/07-boss-still-and-clip.jpg",
+  "progress/qa/board-c2/hd-stage1-r2/images/08-melee-clip-sheet.png",
+  "progress/qa/board-c2/hd-stage1-r2/crops/high-s1-gutted-hut.png",
+  "progress/qa/board-c2/hd-stage1-r2/crops/high-s0-lane-ruts-ash.png",
+  "progress/qa/board-c2/hd-stage1-r2/clips/melee-high-s0-2P-clipcheck.json",
+  "progress/qa/board-c2/hd-stage1-r2/clips/boss-high-s2-2P-clipcheck.json",
+  "progress/qa/board-c2/hd-stage1-r2/probes/highgate.md",
+  "progress/qa/board-c2/hd-stage1-r2/probes/lowproof-release.md",
+  "progress/qa/board-c2/hd-stage1-r2/probes/lowproof-live.md",
+  "progress/qa/board-c2/hd-stage1-r2/probes/lowproof-live-s1.md",
+  "progress/qa/board-c2/hd-stage1-r2/probes/lowproof-d1-perf-ab.md",
+  "progress/qa/board-c2/hd-stage1-r2/pack.json",
+  "progress/qa/board-c2/hd-stage1-r2/evidence-index.json",
+  "progress/qa/board-c2/hd-stage1-r2/seat-haiku/blind-notes.json",
+  "docs/DESIGN.md:84",
+  "docs/CRITIC_PROTOCOL.md",
+  "docs/notes/_board-C2.md"
+ ]
+}

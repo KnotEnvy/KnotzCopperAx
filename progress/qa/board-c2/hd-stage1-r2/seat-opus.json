@@ -1,0 +1,57 @@
+{
+ "seat": "opus",
+ "item": "hd-stage1",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.83,
+ "blind_tiles": {
+  "A": {
+   "score": 6.5,
+   "note": "3D burning village, good warm/purple mood and fire, but muddy brown ground, fighters low-contrast, debris clutter; mid-tier indie"
+  },
+  "B": {
+   "score": 7,
+   "note": "Classic pixel Golden Axe village: strong silhouettes, crisp readability, iconic fire; dated but coherent"
+  },
+  "C": {
+   "score": 9,
+   "note": "Painterly modern fantasy plaza, layered lighting, depth and material identity; AAA-indie polish"
+  }
+ },
+ "blind_result": "Ours = A (6.5): below the Golden Axe reference B (7) and well below the Trine 5 reference C (9). Blind parity not met.",
+ "largest_gap": "Gap 1 (lane) is only partly closed: in frames/h1600-s0-2P.png and crops/high-s0-lane-ruts-ash.png the ruts still read as long raised ridges (lit crest, shadowed side) running horizontally across the whole play band, and the same lane band, pale ash slabs and foreground grass row repeat at the same screen height on s0/s1/s2 (images/02, 06). Fixed looks like: ruts as depressions (dark wet trough with lit far lip, no lit crest on the near side), broken or curving lane paths that change per screen, and ash that has soft edges and lies in the ruts rather than as pale flat patches; verify in the 1600x900 2P frames at stage camera.",
+ "secondary_notes": [
+  "Gap 2 (dark set / fighter contrast) mostly but not fully closed: hut interiors now glow and the haze has warmth, but Gorrim's grey-brown armour still sits on brown mid-value ground with little rim light (frames/h1600-s0-2P.png, frames/h1440-s1-2P.png); a stronger warm/cool rim or ground value drop under fighters is needed.",
+  "Gap 3 (gutted hut) closed: closeups/hut_5.png fix release shows a fallen roof plane, broken rafters, charred walls and internal fire; it reads as a collapsed burned hut, not scaffolding. Still a hard black silhouette at game size (frames/h1440-s1-2P.png).",
+  "High is a clear step up from Low (images/04) and perf has huge margin (probes/highgate.md: 2.24 ms max at 2560x1440). Low unchanged per probes/lowproof-release.md and lowproof-live-s1.md; the live ledger DIFF is a base-arm network error. Melee clip spikes at frames 25/44 coincide with hits in images/08 (not bugs)."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "images/02-high-overview.jpg",
+  "images/03-start-vs-board1-vs-final.jpg",
+  "images/04-low-vs-high.jpg",
+  "images/05-closeup-sheet.jpg",
+  "images/06-high-2560x1440.jpg",
+  "images/07-boss-still-and-clip.jpg",
+  "images/08-melee-clip-sheet.png",
+  "frames/h1600-s0-2P.png",
+  "frames/h1440-s1-2P.png",
+  "closeups/hut_5.png",
+  "crops/high-s0-lane-ruts-ash.png",
+  "probes/highgate.md",
+  "probes/lowproof-release.md",
+  "probes/lowproof-live.md",
+  "probes/lowproof-live-s1.md",
+  "probes/lowproof-d1-perf-ab.md",
+  "clips/melee-high-s0-2P-clipcheck.json"
+ ]
+}

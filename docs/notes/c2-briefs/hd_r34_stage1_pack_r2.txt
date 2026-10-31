@@ -1,0 +1,79 @@
+KCA HIGH-DETAIL r34 — BOARD PACK: hd-stage1 round 2 (FINAL board after the one fix round) (QA evidence runner, Claude Haiku 5.5, medium)
+=================================================================================================
+
+You build the evidence pack that FIVE independent critic seats will judge. The item is the new HIGH-detail tier of
+Stage 1 "Ashen Wilds" (item hd-stage1, round 2). The Low tier of the same stage is a separate, older item
+(lookdev-stage1, 7.58) and must look exactly as it did; the pack shows Low next to High so critics can see both.
+Work alone: do NOT start subagents. Never write builder/model names or quality judgements into the pack.
+
+Repo /home/knotz2/code/KnotzCopperAx, branch hd-stages-r34 (never switch branches, never commit or push).
+Node: N=/home/knotz2/.local/share/fnm/node-versions/v24.21.0/installation/bin/node (a harmless "fnm env" error may print).
+READ FIRST: docs/notes/_board-C2.md section 1 + "Pack lessons" (the rules for every pack, incl. the blind-tile rules);
+docs/notes/c2-briefs/hd_r34_common_rules.txt rules 1, 4, 10; the fix release hand-off ("F3 FIX RELEASE" section of
+docs/notes/hd-r34/stage1-fix.md: shipped files + sha256, gate reports, panels, known issues) and the round-1 pack
+progress/qa/board-c2/hd-stage1-r1/pack.json (same structure; reuse its scripts/recipes from progress/tmp/hd-s1-pack-r1/).
+
+OWN ONLY progress/qa/board-c2/hd-stage1-r2/** and progress/tmp/hd-s1-pack-r2/**. No edits to src/, public/, docs/,
+blender/, tools/, progress/items/. Captures only via tools/capture.mjs, at most 2 of your own at a time. :5190 is the
+systemd service kca-dev-5190: never kill it or kill vite/node by pattern; if it is down, `systemctl --user restart
+kca-dev-5190`. Close every browser you start.
+
+IDENTITY CHECK FIRST: verify the live HD files in public/assets/models/env_stage1_*.hd.* match the sha256 list in
+progress/tmp/hd-s1-fix/live-sha256.txt, and that the High captures report every Stage 1 HD item as status 'hd'
+(`__KCA.info().hd.current.items`). No &hdtry, &hdfixture or &detail override in any High capture. Report drift and stop.
+
+CAPTURES (fresh, real game; read every report: gpu = RTX 5070, list page/console errors; warm past the stage card)
+1. High 1600x900 (quality=high, default detail), screens 0, 1, 2: 1P brann and 2P brann+gorrim, seed=3, bot=1, pots=0,
+   --warm 6000 (the same URLs/warm as progress/shots/hd-stage1/baseline/high-1600/ so start-vs-final matches); one 2P run
+   with seraphine as P1 on screen 1 (all three heroes must appear in the pack).
+2. The boss screen with the Brute Brothers on screen (High, 2P): a still and a 60-frame 33 ms clip (--sheet --mp4).
+3. A High melee clip on screen 0 (2P, --warm 8000, --frames 60 --step 33 --sheet --mp4).
+4. High 2560x1440 (--size 2560x1440), 2P, screens 0-2.
+5. Low TIER 1600x900 at the same High render quality (quality=high&detail=low: the old assets as a High-preset player
+   saw them before this program), 2P, screens 0-2, same URLs/warm as the High set. Label these "Low tier".
+6. Close crops at 2x nearest from fresh High frames: the screen-0 burning hut (roof hole + thatch + foundation), the
+   screen-1 gutted hut and burning hut, the watchtower, the cart/props group, a stone cluster, the lane ruts + ash on
+   each screen; and the SAME regions from the Low frames for comparison.
+7. clipcheck (tools/clipcheck.mjs) on every clip; keep the summaries.
+8. BLIND: a SEPARATE fresh High 1600x900 capture (different moment from every pack still; HUD and stage card cropped
+   out) as ours, with refs/modern/trine5_dusk-fires.jpg and refs/golden-axe/roda_burning-village.png
+   ($N tools/blindpair.mjs --ours <crop> --ref … --ref … --out progress/qa/board-c2/hd-stage1-r2/blind). Keep the blind
+   source outside the pack (progress/tmp/hd-s1-pack-r2/blindsrc/). NEVER open, read or load blind/key.json. Verify
+   (md5 of the cropped region) that the blind source frame appears nowhere else in the pack; record the check in your
+   private runner report only.
+
+PANELS / IMAGES (pack.json images, ≤ 8, each ≤ 9 MB, most important first; `what` = what the capture IS, no judgement)
+  1. blind/blind.png
+  2. High overview: screens 0-2 × 1P/2P at 1600x900 (one sheet, full frames with HUD)
+  3. Start vs board 1 vs final: per screen s0-s2 (2P) the baseline High frame (progress/shots/hd-stage1/baseline/high-1600/
+     s{0,1,2}-2P-brann-gorrim.png, label "before the high-detail tier"), the round-1 High frame at the same URL/warm
+     (progress/qa/board-c2/hd-stage1-r1/frames/, label "high-detail tier, board 1") and your fresh High frame (label
+     "high-detail tier, after the fix")
+  4. Low vs High at the same shots, screens 0-2 (2P): label clearly which is Low and which is High
+  5. Close-up sheet: build it from the release's close-up triples progress/shots/hd-stage1/F3/panels/closeups/*.png
+     (Low | board 1 | fix, the stage camera moved along its view ray; files byte-identical to the live ones): hut_3, hut_5,
+     hut_7, hut_11, watchtower, cart, stones-near, lane-s0, lane-s1, lane-s2 in one sheet (2 columns, ≤ 9 MB); copy all 11
+     triples into closeups/ as extras. Your own 2x crops (item 6 of CAPTURES) go in as extras only, with correct labels:
+     check every crop shows the object its name says (round 1 swapped two hut labels and cropped sky for the tower).
+  6. 2560x1440 High, screens 0-2 (downscale the sheet if needed to stay ≤ 9 MB; keep the full-size frames as extras)
+  7. Boss screen still + boss clip sheet
+  8. Melee clip sheet (full span, evenly spaced frames)
+  Extras (indexed in evidence-index.json, paths relative to the pack root): every full-size frame, every crop, the seraphine
+  run, clip MP4s and sheets.
+PROBES (REUSED, labelled as reused release measurements; do NOT run any perf or timing yourself): High gate from
+progress/tmp/hd-s1-fix/f3/highgate/highgate.md (load PASS, perf PASS max 2.24 ms at native 2560x1440, evict PASS; its
+fallback 'stall' arm reads FAIL only because the tool expects exactly 1 warning while the live set now has 5 HD files and
+the stall test warns once per file as the contract says — 0 errors; say exactly that in the headline); Low-unchanged
+proof = progress/tmp/hd-s1-fix/f3/lowproof/lowproof.md (ledger 10/10, static 81/81, captures PASS, all 5 stages vs
+979774fb; perf not run: no code Low loads changed) and the live re-check progress/tmp/hd-s1-fix/f3/lowproof-live/lowproof.md
++ lowproof-live-s1/lowproof.md (static 81/81; ledger 9/10 with one base-side network blip on Stage 1 1P, Stage 1 re-run
+PASS); the Low perf A/B from the previous release step progress/tmp/hd-s1-compose/lowproof-final/lowproof.md (max 9.29 ms
+≈1650 Ti; its captures FAIL row is the known Stage 3 9 s bot-timing moment, re-run PASS — use the corrected headline and
+note from progress/qa/board-c2/hd-stage1-r1/pack.json / probes/lowproof-d1-perf-ab.md). Copy their markdown into probes/
+and summarise each in a one-line headline.
+
+DELIVER progress/qa/board-c2/hd-stage1-r2/pack.json ({item:"hd-stage1",round:2,images:[{path,what}],clips:[{path,
+clipcheck}],probes:[{name,path,headline}],errors:[],key:"blind/key.json"}), evidence-index.json, and a private
+progress/tmp/hd-s1-pack-r2/runner-report.json (identity hashes, capture matrix, errors, retries, clip flags, blind
+uniqueness check, cleanup). End with ONE fenced json block: {"item":"hd-stage1","round":2,"pack":"<path>","images":N,
+"clips":N,"identity":"PASS|FAIL","errors":[…],"notes":"…"}

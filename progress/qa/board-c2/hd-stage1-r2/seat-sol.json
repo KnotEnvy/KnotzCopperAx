@@ -1,0 +1,57 @@
+{
+ "seat": "sol",
+ "item": "hd-stage1",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 8,
+  "juice_feel": 7.5,
+  "fidelity_to_brief": 8,
+  "innovation": 6.5
+ },
+ "avg": 7.33,
+ "blind_tiles": {
+  "A": {
+   "score": 7,
+   "note": "Evocative burning village and readable silhouettes, but coarse muddy terrain and repetitive exposed timber reduce finish."
+  },
+  "B": {
+   "score": 8,
+   "note": "Strong pixel-art material separation and immediate combat clarity, with limited depth inherent to its era."
+  },
+  "C": {
+   "score": 9.5,
+   "note": "Rich architectural detail, coherent atmospheric depth, carefully layered color and convincing materials."
+  }
+ },
+ "blind_result": "Ours A below Golden Axe B and below modern Trine 5 C; modern parity fails.",
+ "largest_gap": "Environment shadow values erase material identity: the central hut walls and right cart in frames/h1440-s0-2P.png and foreground fractured stones in closeups/stones-near.png collapse into near-black masses. Rebalance indirect fill and material response so charred wood grain, stone fracture planes and cart construction remain distinguishable at 1600x900 without lifting ash albedo or adding wet glare.",
+ "secondary_notes": [
+  "Lane gap partly closed: images/03-start-vs-board1-vs-final.jpg and closeups/lane-s1.png replace the paired pale straight stripes with irregular churned relief; pale ash still reads as broad smooth surface patches, and the lane remains a recurring horizontal band across all three screens.",
+  "Lighting gap partly closed: frames/h1600-s1-2P.png shows clear fighter silhouettes and warm local illumination, but the purple background remains broadly uniform and dark environmental masses persist. Scaffolding gap substantially closed: images/05-closeup-sheet.jpg and closeups/hut_5.png show broken roof remnants, surviving plaster walls and asymmetrical damage that read as a gutted dwelling at game distance.",
+  "images/07-boss-still-and-clip.jpg and images/08-melee-clip-sheet.png retain readable combat against the set; sampled sheets cannot establish continuous motion or confirm spike bugs. Reused probes support High GPU max 2.24 ms and earlier Low max 9.29 ms, not CPU smoothness. High fallback FAIL is the five-versus-one warning assertion with zero errors; release Low captures pass, and the live Stage 1 ledger rerun resolves the earlier missing-fetch discrepancy."
+ ],
+ "evidence": [
+  "progress/qa/board-c2/hd-stage1-r2/blind/blind.png",
+  "progress/qa/board-c2/hd-stage1-r2/blind/key.json",
+  "progress/qa/board-c2/hd-stage1-r2/images/02-high-overview.jpg",
+  "progress/qa/board-c2/hd-stage1-r2/images/03-start-vs-board1-vs-final.jpg",
+  "progress/qa/board-c2/hd-stage1-r2/images/04-low-vs-high.jpg",
+  "progress/qa/board-c2/hd-stage1-r2/images/05-closeup-sheet.jpg",
+  "progress/qa/board-c2/hd-stage1-r2/images/06-high-2560x1440.jpg",
+  "progress/qa/board-c2/hd-stage1-r2/images/07-boss-still-and-clip.jpg",
+  "progress/qa/board-c2/hd-stage1-r2/images/08-melee-clip-sheet.png",
+  "progress/qa/board-c2/hd-stage1-r2/frames/h1600-s1-2P.png",
+  "progress/qa/board-c2/hd-stage1-r2/frames/h1440-s0-2P.png",
+  "progress/qa/board-c2/hd-stage1-r2/closeups/hut_5.png",
+  "progress/qa/board-c2/hd-stage1-r2/closeups/lane-s1.png",
+  "progress/qa/board-c2/hd-stage1-r2/closeups/stones-near.png",
+  "progress/qa/board-c2/hd-stage1-r2/probes/highgate.md",
+  "progress/qa/board-c2/hd-stage1-r2/probes/lowproof-release.md",
+  "progress/qa/board-c2/hd-stage1-r2/probes/lowproof-live.md",
+  "progress/qa/board-c2/hd-stage1-r2/probes/lowproof-live-s1.md",
+  "progress/qa/board-c2/hd-stage1-r2/probes/lowproof-d1-perf-ab.md"
+ ]
+}

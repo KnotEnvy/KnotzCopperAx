@@ -1,0 +1,49 @@
+{
+ "seat": "sonnet",
+ "item": "hd-stage1",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 7,
+  "innovation": 6
+ },
+ "avg": 6.8,
+ "blind_tiles": {
+  "A": {
+   "score": 7,
+   "note": "Painterly burning huts, warm fire glow, readable fighters; ground muddy and sparse"
+  },
+  "B": {
+   "score": 6,
+   "note": "16-bit Golden Axe sprites, charming and readable but dated"
+  },
+  "C": {
+   "score": 9,
+   "note": "Polished concept-style plaza, rich light and depth, not gameplay"
+  }
+ },
+ "blind_result": "Ours (A) was above B (Golden Axe 16-bit reference) and below C (Trine 5 dusk-fires), so parity with the modern reference fails.",
+ "largest_gap": "The ground plane still reads as a muddy brown decal with scattered pebbles and pale snow patches: the displaced rutted lane is better than board 1 (ruts now wander, straight twin lines gone, images/03 and frames/h1440-s1-2P.png) but it is low-contrast, low-frequency and the same dull brown on all three screens. It lacks rim light from the fires, wet or puddle response and a distinct trodden path. Fixed looks like a lane with visible rut depth catching firelight, varied materials (mud, ash, cobble) and fighters separated from the ground by rim light.",
+ "secondary_notes": [
+  "Screen-1 gutted hut now reads as a burnt shell with a glowing interior, a clear improvement, but the near-black timber still looks blocky in images/05 close-ups.",
+  "Fighter contrast improved by fire pools on screen 1, but on screens 0 and 2 Brann and Gorrim still sit brown-on-brown at 1600x900 (images/02, 08); sky and haze remain flat purple/pink gradients.",
+  "Three screens share one hut/fence/grass kit and a uniform orange tuft field. Perf gates passed in probes/highgate.md (load, perf, evict PASS)."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "images/02-high-overview.jpg",
+  "images/03-start-vs-board1-vs-final.jpg",
+  "images/04-low-vs-high.jpg",
+  "images/05-closeup-sheet.jpg",
+  "images/06-high-2560x1440.jpg",
+  "frames/h1440-s1-2P.png",
+  "images/07-boss-still-and-clip.jpg",
+  "images/08-melee-clip-sheet.png",
+  "probes/highgate.md"
+ ]
+}

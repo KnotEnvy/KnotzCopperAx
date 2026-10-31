@@ -1,0 +1,54 @@
+{
+ "seat": "terra",
+ "item": "hd-stage1",
+ "round": 2,
+ "verdict": "FAIL",
+ "scores": {
+  "craft": 7,
+  "lighting_render": 7,
+  "readability": 7,
+  "juice_feel": 7,
+  "fidelity_to_brief": 8,
+  "innovation": 6
+ },
+ "avg": 7,
+ "blind_tiles": {
+  "A": {
+   "score": 7,
+   "note": "Atmospheric ruined village but dark, repetitive silhouettes and muddy ground."
+  },
+  "B": {
+   "score": 7,
+   "note": "Strong readable pixel characters and lively fire, with dated visual density."
+  },
+  "C": {
+   "score": 9,
+   "note": "Rich cohesive lighting, depth, materials and composed architecture."
+  }
+ },
+ "blind_result": "Ours A equals classic reference B and is below modern reference C.",
+ "largest_gap": "The screen 1 gutted hut still reads as a regular black roof truss at game size, with overly even beams and little legible charred surface; break up the silhouette and add discernible burnt roof and wall remnants so it reads as a collapsed dwelling at 1600x900 (frames/h1600-s1-2P.png; images/05-closeup-sheet.jpg).",
+ "secondary_notes": [
+  "Lane gap partially closed: ruts are darker and more irregular but still form parallel raised-looking bands across screens, with flat pale ash patches (images/03-start-vs-board1-vs-final.jpg; images/05-closeup-sheet.jpg).",
+  "Lighting gap partially closed: fire illuminates interiors better, but near-black beams and purple haze remain, and Gorrim loses separation against the dark lane during melee (images/08-melee-clip-sheet.png; frames/h1440-s1-2P.png).",
+  "Reused high GPU gate peaks at 2.24 ms; fallback stall reports five warnings and fails its exact-count check. Low release proof passes captures and static checks; the live Stage 1 ledger rerun passes, and older Low perf peaks at 9.29 ms (probes/highgate.md; probes/lowproof-release.md; probes/lowproof-live.md; probes/lowproof-live-s1.md; probes/lowproof-d1-perf-ab.md)."
+ ],
+ "evidence": [
+  "blind/blind.png",
+  "blind/key.json",
+  "images/02-high-overview.jpg",
+  "images/03-start-vs-board1-vs-final.jpg",
+  "images/04-low-vs-high.jpg",
+  "images/05-closeup-sheet.jpg",
+  "images/06-high-2560x1440.jpg",
+  "images/07-boss-still-and-clip.jpg",
+  "images/08-melee-clip-sheet.png",
+  "frames/h1600-s1-2P.png",
+  "frames/h1440-s1-2P.png",
+  "probes/highgate.md",
+  "probes/lowproof-release.md",
+  "probes/lowproof-live.md",
+  "probes/lowproof-live-s1.md",
+  "probes/lowproof-d1-perf-ab.md"
+ ]
+}
