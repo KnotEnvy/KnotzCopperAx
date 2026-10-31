@@ -5,13 +5,16 @@
 //   node tools/hd/lowproof.mjs --base 0609b503 [--stages 1,2,3,4,5] --out <dir>
 //        [--checks ledger,static,captures,perf] [--players 1,2] [--perf-samples 12] [--perf-phases reveal,combat,cast,boss]
 //        [--wt <worktree dir>] [--keep] (keep the base server + builds for a rerun) [--no-noise] (skip the base-vs-base floor)
+//        [--tag <name>] (bench dirs hd-base-<sha>-<name> / hd-cand-<name>: two agents' runs never share a build dir)
 //
 // Checks (each PASS/FAIL in <out>/lowproof.json + lowproof.md):
 //  (a) ledger   every response under /assets/ (and any URL containing ".hd.") with the sha256 of the bytes served, per
 //               stage × 1P/2P on ?mode=stage&quality=low&capture=1&bot=1 (fixed seed), after __KCA.ready + 4 s of game
 //               time. BASE = a second dev server (:5191, tools/hd/vite.base.config.mjs) on a git worktree of --base, so it
 //               serves the base's own public/ files; CAND = the shared :5190 server (working tree). Two cand arms: plain,
-//               and "&detail=high&hdfixture=1" (Low must ignore both). PASS = same path set, same bytes, zero ".hd." fetches.
+//               and LOW_IGNORES ("&detail=high&hdfixture=1&hdtry=…&hdrender=ao:1": Low must ignore every High-detail switch).
+//               PASS = same path set, same bytes, zero ".hd." fetches, and no High-only code module (HIGH_CODE: hdRender.js,
+//               n8ao, the KTX2 / meshopt decoders) requested by a Low page.
 //  (b) static   every file in the base ledger: git blob of <base>:public/<path> == working-tree file (git hash-object).
 //  (c) captures tools/capture.mjs (shared slots, real GPU), 1600x900, quality=low, 1P + 2P, shots at 4.5 s (screen 0
 //               after the stage card) and 9 s (bot combat). First base vs base (noise floor), then base vs cand. PASS =
@@ -43,6 +46,10 @@ const N = process.execPath;
 const CAND_HOST = 'http://127.0.0.1:5190', BASE_PORT = Number(opt['base-port'] || 5191), BASE_HOST = `http://127.0.0.1:${BASE_PORT}`;
 const HEROES = ['brann', 'seraphine'];
 const SHOTS = [4500, 9000];
+/** The "Low ignores" arm: every High-detail dev/test switch at once (fixture variant, an &hdtry candidate, AO). */
+const LOW_IGNORES = '&detail=high&hdfixture=1&hdtry=env_stage1_kit=/progress/tmp/hd-r34-fixture/env_stage1_kit.hd.glb&hdrender=ao:1';
+/** Modules only a High-detail page may load (a Low page requesting one = FAIL). */
+const HIGH_CODE = /\/render\/hdRender\.js|\/n8ao\/|KTX2Loader|meshopt_decoder/i;
 fs.mkdirSync(OUT, { recursive: true });
 const log = (...a) => console.log('[lowproof]', ...a);
 const sh = (cmd, cwd = ROOT) => execSync(cmd, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
@@ -87,9 +94,10 @@ async function ledgerRun(browser, host, stage, np, extra) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
   await ctx.route(/\/@vite\/client(\?.*)?$/, (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: 'export const createHotContext=()=>({accept(){},dispose(){},prune(){},on(){},off(){},send(){},invalidate(){},data:{}});export const updateStyle=(id,css)=>{let s=document.querySelector(`style[data-vite-dev-id="${id}"]`);if(!s){s=document.createElement("style");s.setAttribute("data-vite-dev-id",id);document.head.appendChild(s);}s.textContent=css;};export const removeStyle=(id)=>{const s=document.querySelector(`style[data-vite-dev-id="${id}"]`);if(s)s.remove();};export const injectQuery=(u)=>u;export class ErrorOverlay{};' }));
   const page = await ctx.newPage();
-  const rows = [], hd = [], errs = [], jobs = [];
+  const rows = [], hd = [], errs = [], jobs = [], code = [];
   page.on('response', (r) => {
     let u; try { u = new URL(r.url()); } catch { return; }
+    if (HIGH_CODE.test(u.pathname)) code.push(u.pathname);
     const isHd = /\.hd\./i.test(u.pathname) && !/^\/(src|node_modules|@vite|@fs|@id)\//.test(u.pathname); // asset files only (not source modules)
     if (!u.pathname.startsWith('/assets/') && !isHd) return;
     if (isHd) hd.push(u.pathname);
@@ -106,7 +114,7 @@ async function ledgerRun(browser, host, stage, np, extra) {
   await Promise.all(jobs);
   const info = await page.evaluate(() => { const i = window.__KCA.info(); return { detail: i.detail, quality: i.quality, hd: i.hd, errors: i.errors }; }).catch(() => null);
   await ctx.close();
-  return { rows, hd, errs, info, ms: Date.now() - t0 };
+  return { rows, hd, errs, info, code, ms: Date.now() - t0 };
 }
 const ledgerMap = (rows) => { const m = new Map(); for (const r of rows) { if (r.status !== 200 && r.status !== 304) continue; const k = r.path; const v = m.get(k) || { shas: new Set(), n: 0, bytes: 0 }; if (r.sha && r.status === 200) v.shas.add(r.sha); v.n++; v.bytes = Math.max(v.bytes, r.bytes || 0); m.set(k, v); } return m; };
 function diffLedgers(a, b) {
@@ -121,7 +129,7 @@ async function checkLedger() {
   const res = { runs: [], pass: true, baseFiles: new Set() };
   try {
     for (const stage of STAGES) for (const np of PLAYERS) {
-      const arms = [['base', BASE_HOST, ''], ['cand', CAND_HOST, ''], ['cand+hd', CAND_HOST, '&detail=high&hdfixture=1']];
+      const arms = [['base', BASE_HOST, ''], ['cand', CAND_HOST, ''], ['cand+hd', CAND_HOST, LOW_IGNORES]];
       const got = {};
       for (const [arm, host, extra] of arms) {
         let r = null;
@@ -135,14 +143,15 @@ async function checkLedger() {
         const C = got[arm] && ledgerMap(got[arm].rows);
         const d = B && C ? diffLedgers(B, C) : null;
         const hd = got[arm] ? got[arm].hd : ['(load failed)'];
-        const ok = !!(d && !d.onlyBase.length && !d.onlyCand.length && !d.changed.length && !hd.length && got[arm].info && got[arm].info.detail === 'low');
-        row[arm] = { ok, files: C ? C.size : 0, diff: d, hdFetches: hd, detail: got[arm] && got[arm].info && got[arm].info.detail, hdInfo: got[arm] && got[arm].info && got[arm].info.hd, errors: got[arm] ? got[arm].errs.slice(0, 5) : ['load failed'], ms: got[arm] && got[arm].ms };
+        const code = got[arm] ? [...new Set(got[arm].code)] : [];
+        const ok = !!(d && !d.onlyBase.length && !d.onlyCand.length && !d.changed.length && !hd.length && !code.length && got[arm].info && got[arm].info.detail === 'low');
+        row[arm] = { ok, files: C ? C.size : 0, diff: d, hdFetches: hd, highCode: code, detail: got[arm] && got[arm].info && got[arm].info.detail, hdInfo: got[arm] && got[arm].info && got[arm].info.hd, errors: got[arm] ? got[arm].errs.slice(0, 5) : ['load failed'], ms: got[arm] && got[arm].ms };
         if (!ok) res.pass = false;
       }
       row.base = { files: B ? B.size : 0, bytes: B ? [...B.values()].reduce((s, v) => s + v.bytes, 0) : 0, errors: got.base ? got.base.errs.slice(0, 5) : ['load failed'] };
       if (!B) res.pass = false;
       res.runs.push(row);
-      log(`  ledger s${stage} ${np}P: base ${row.base.files} files · cand ${row.cand.ok ? 'SAME' : 'DIFF'} · cand+detail=high ${row['cand+hd'].ok ? 'SAME' : 'DIFF'} (hd fetches ${row['cand+hd'].hdFetches.length})`);
+      log(`  ledger s${stage} ${np}P: base ${row.base.files} files · cand ${row.cand.ok ? 'SAME' : 'DIFF'} · cand+HD switches ${row['cand+hd'].ok ? 'SAME' : 'DIFF'} (hd fetches ${row['cand+hd'].hdFetches.length}, High-only code ${row['cand+hd'].highCode.length + row.cand.highCode.length})`);
       report.checks.ledger = { pass: res.pass, runs: res.runs }; save();
     }
   } finally { await browser.close().catch(() => {}); rel(); }
@@ -246,7 +255,8 @@ function buildTo(srcRoot, outDir) {
   if (r.status !== 0) throw new Error('build failed: ' + (r.stderr || r.stdout).slice(-1500));
 }
 async function checkPerf() {
-  const bdir = path.join(ROOT, 'public/_bench', `hd-base-${SHA}`), cdir = path.join(ROOT, 'public/_bench', 'hd-cand');
+  const tag = opt.tag && opt.tag !== true ? '-' + String(opt.tag).replace(/[^\w-]/g, '') : '';
+  const bdir = path.join(ROOT, 'public/_bench', `hd-base-${SHA}${tag}`), cdir = path.join(ROOT, 'public/_bench', `hd-cand${tag}`);
   buildTo(WT, bdir); buildTo(ROOT, cdir);
   const pout = path.join(OUT, 'perf');
   const args = [path.join(ROOT, 'tools/perfbench.mjs'), '--quality', 'low', '--stages', STAGES.join(','), '--phases', String(opt['perf-phases'] || 'reveal,combat,cast,boss'), '--dist', cdir, '--baseline', bdir, '--samples', String(opt['perf-samples'] || 12), '--no-alloc', '--out', pout];
@@ -272,11 +282,11 @@ function markdown() {
   const c = report.checks, v = (x) => (!x ? 'not run' : x.pass ? '**PASS**' : '**FAIL**');
   const L = [`# Low-unchanged proof — base ${SHA} vs working tree (${report.git}+dirty) · ${report.date}`, '',
     `| check | verdict | detail |`, `|---|---|---|`,
-    `| (a) asset ledger | ${v(c.ledger)} | ${c.ledger ? `${c.ledger.runs.length} stage×players runs, ${(c.ledger.baseFiles || []).length} distinct files; arms cand + cand&detail=high&hdfixture=1; .hd. fetches on Low: ${c.ledger.runs.reduce((s, r) => s + ((r.cand && r.cand.hdFetches.length) || 0) + ((r['cand+hd'] && r['cand+hd'].hdFetches.length) || 0), 0)}` : ''} |`,
+    `| (a) asset ledger | ${v(c.ledger)} | ${c.ledger ? `${c.ledger.runs.length} stage×players runs, ${(c.ledger.baseFiles || []).length} distinct files; arms cand + cand${LOW_IGNORES}; .hd. fetches on Low: ${c.ledger.runs.reduce((s, r) => s + ((r.cand && r.cand.hdFetches.length) || 0) + ((r['cand+hd'] && r['cand+hd'].hdFetches.length) || 0), 0)}; High-only code modules on Low: ${c.ledger.runs.reduce((s, r) => s + ((r.cand && r.cand.highCode ? r.cand.highCode.length : 0)) + ((r['cand+hd'] && r['cand+hd'].highCode ? r['cand+hd'].highCode.length : 0)), 0)}` : ''} |`,
     `| (b) static bytes | ${v(c.static)} | ${c.static ? `${c.static.checked} files, ${c.static.mismatched.length} changed` : ''} |`,
     `| (c) Low captures | ${v(c.captures)} | ${c.captures ? `per-stage base-vs-base floor (max share ${c.captures.floor.overShare} / mean ${c.captures.floor.meanAbs}); cand max share ${c.captures.maxDiff.overShare} / mean ${c.captures.maxDiff.meanAbs} / max|Δ| ${c.captures.maxDiff.max}` : ''} |`,
     `| (d) Low perf | ${v(c.perf)} | ${c.perf ? `max ${c.perf.maxMs} ms ≈1650 Ti over ${c.perf.rows.length} rows` : ''} |`, ''];
-  if (c.ledger) { L.push('## Ledger', '', '| stage | P | base files | cand | cand&detail=high&hdfixture=1 |', '|---|---|---|---|---|'); for (const r of c.ledger.runs) L.push(`| ${r.stage} | ${r.players} | ${r.base.files} (${(r.base.bytes / 1048576).toFixed(1)} MB) | ${r.cand.ok ? 'same' : 'DIFF ' + JSON.stringify(r.cand.diff)} | ${r['cand+hd'].ok ? 'same' : 'DIFF ' + JSON.stringify(r['cand+hd'].diff) + ' hd:' + r['cand+hd'].hdFetches.join(' ')} |`); L.push(''); }
+  if (c.ledger) { L.push('## Ledger', '', '| stage | P | base files | cand | cand + all HD switches (Low ignores) |', '|---|---|---|---|---|'); for (const r of c.ledger.runs) L.push(`| ${r.stage} | ${r.players} | ${r.base.files} (${(r.base.bytes / 1048576).toFixed(1)} MB) | ${r.cand.ok ? 'same' : 'DIFF ' + JSON.stringify(r.cand.diff)} | ${r['cand+hd'].ok ? 'same' : 'DIFF ' + JSON.stringify(r['cand+hd'].diff) + ' hd:' + r['cand+hd'].hdFetches.join(' ') + ' code:' + (r['cand+hd'].highCode || []).join(' ')} |`); L.push(''); }
   if (c.captures) { L.push('## Captures (max-channel |Δ| > 8 share / mean |Δ| / max |Δ|)', '', `Threshold: ${c.captures.threshold}.`, '', '| stage | P | t ms | base vs base | base vs cand | stage limit (share / mean) | ok |', '|---|---|---|---|---|---|---|'); for (const p of c.captures.pairs) L.push(`| ${p.stage} | ${p.players} | ${p.ms} | ${p.noise ? `${p.noise.overShare} / ${p.noise.meanAbs} / ${p.noise.max}` : '-'} | ${p.diff && !p.diff.error ? `${p.diff.overShare} / ${p.diff.meanAbs} / ${p.diff.max}` : (p.diff && p.diff.error)} | ${p.limit ? `${+p.limit.overShare.toFixed(5)} / ${+p.limit.meanAbs.toFixed(3)}` : '-'} | ${p.ok ? 'yes' : 'NO'}${p.diverged ? ' (base runs diverged; cand vs ' + (p.diff && p.diff.vs || 'base') + ')' : ''} |`); if (c.captures.errors.length) L.push('', 'Capture errors: ' + JSON.stringify(c.captures.errors)); L.push(''); }
   if (c.perf) { L.push('## Perf (≈1650 Ti ms, quality=low 1920x1080)', '', `Rule: ${c.perf.rule}. perfbench summary: ${c.perf.summary}`, '', '| stage | phase | base | cand | A/B [95% CI] | method |', '|---|---|---|---|---|---|'); for (const r of c.perf.rows) L.push(`| ${r.stage} | ${r.phase} | ${r.baseMs} | ${r.candMs} | ${r.ab ? `${r.ab.ratio} [${r.ab.lo}, ${r.ab.hi}]` : '-'} | ${r.method}${r.error ? ' ERR ' + r.error : ''} |`); }
   return L.join('\n') + '\n';

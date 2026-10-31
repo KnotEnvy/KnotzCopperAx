@@ -44,7 +44,9 @@ export default {
           const val = r.id === 'detail' ? (lock ? 'low' : s.detail === 'low' ? 'low' : 'high') : s[r.id];
           const note = (r.id === 'quality' && s.quality !== startQuality) || (r.id === 'detail' && detailOf(s) !== startDetail) ? ' · on reload' : '';
           rowEls[i].classList.toggle('locked', lock);
-          v.innerHTML = `<span class="arr">◂</span><span>${r.label(val)}${note}</span><span class="arr">▸</span>`;
+          // r34: Graphics chosen by the first-launch slow-GPU check says so until the player picks one (qualitySource 'user')
+          const auto = r.id === 'quality' && s.qualitySource === 'auto' ? ` <span class="auto" title="${String(s.qualityReason || 'chosen for your graphics card').replace(/"/g, '')}" style="font-size:.78em;opacity:.7;letter-spacing:.12em">(auto)</span>` : '';
+          v.innerHTML = `<span class="arr">◂</span><span>${r.label(val)}${auto}${note}</span><span class="arr">▸</span>`;
         }
         else v.innerHTML = '';
       });
@@ -65,7 +67,7 @@ export default {
       const r = ROWS[sel], s = Settings.get();
       if (r.locked && r.locked(s)) { sfx(ui, 'back'); return; }
       if (r.type === 'vol') Settings.set({ [r.id]: Math.max(0, Math.min(10, s[r.id] + dir)) }, game);
-      else if (r.type === 'enum') { const i = Math.max(0, r.values.indexOf(s[r.id] ?? r.values[0])); Settings.set({ [r.id]: r.values[(i + dir + r.values.length) % r.values.length] }, game); }
+      else if (r.type === 'enum') { const i = Math.max(0, r.values.indexOf(s[r.id] ?? r.values[0])); Settings.set({ [r.id]: r.values[(i + dir + r.values.length) % r.values.length], ...(r.id === 'quality' ? { qualitySource: 'user' } : {}) }, game); }
       else return;
       sfx(ui, 'move'); paint();
     };

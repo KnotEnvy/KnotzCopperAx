@@ -1,0 +1,18 @@
+{
+  "id": "hd-stage1",
+  "title": "HD Stage 1: Ashen Wilds (High tier)",
+  "wave": "hd-r34",
+  "status": "building",
+  "iter": 0,
+  "score": null,
+  "verdict": null,
+  "gap": "",
+  "note": "High-detail tier pilot. Builders: A huts (Sol max), B stones/props/palisade (Sol xhigh), C lane+trees (Sol xhigh), D composition/release (Opus xhigh). Low item lookdev-stage1 7.58 stays unchanged.",
+  "shots": [
+    "progress/shots/hd-stage1/baseline/high-1600/s0-2P-brann-gorrim.png"
+  ],
+  "clips": [],
+  "history": [],
+  "created": "2026-10-30T23:06:03.747Z",
+  "updated": "2026-10-30T23:06:03.747Z"
+}

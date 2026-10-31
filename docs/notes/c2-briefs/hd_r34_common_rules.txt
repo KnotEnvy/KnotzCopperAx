@@ -44,3 +44,8 @@ qa_model.py → release → in-engine checks).
     Write checkpoint notes after every milestone in your notes file, so a successor can continue if you are cut off.
 11. REFERENCES: docs/refs/c2/hd/<stage>/ + its REVIEW.md (what to use and what to IGNORE in each image). Reference only;
     never ship or project those pixels. Report `refs_used` and `refs_wanted` in your final JSON.
+12. DETAIL IS THE JOB (lesson from Stage 1 kit pass 1, rejected): budgets are targets for VISIBLE detail, not caps to
+    stay far below. Pass 1 used ~11 % of its triangle budget, made stones that looked like wood-grained lumps, and read
+    like the Low tier at the game camera. Every HD piece must beat its Low version in a side-by-side close-up AND at the
+    game camera. Always add contact sheets under a neutral grey studio light at higher exposure (dusk-only sheets are too
+    dark to judge surface detail). No two variants may be identical.

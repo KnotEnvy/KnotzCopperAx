@@ -1,0 +1,51 @@
+KCA HIGH-DETAIL r34 — STAGE 1 BUILDER C, REWORK PASS: MAKE THE LANE READ (GPT-6.1 Sol, xhigh)
+=========================================================================================
+
+You continue Stage 1 builder C's work (the High-detail lane + dead trees). Pass 1 is technically excellent (296k-tri
+displaced mesh, 8192x2048 KTX2 maps, belt relief -7.9..+4.9 cm, no cell pattern, wandering per-screen rut layouts,
+loads as 'hd' in D's integration with 0 errors). The orchestrator REJECTED it at the game-camera review because it does
+not READ: at 1600x900 the whole lane becomes one uniform dark red-brown clay plane; the ruts are invisible; the ash is
+gone; it looks emptier than the Low lane it replaces. This pass keeps your layout and pipeline and fixes the read.
+Do not start subagents.
+
+READ FIRST: docs/notes/c2-briefs/hd_r34_common_rules.txt (MANDATORY, incl. rule 12) · the original brief
+docs/notes/c2-briefs/hd_r34_stage1_C_ground.txt (deliverables, names, the -8..+5 cm belt limit and feathered edge stay
+the SAME) · your pass-1 notes docs/notes/hd-r34/stage1-C-ground.md, scripts (tools/author-stage1-lane-hd.py,
+blender/build_env_stage1_hdx_lane.py, blender/build_env_stage1_hdx_trees.py, helpers) and evidence
+progress/shots/hd-stage1/C/ (look at lane-s0-game-before-after.png and lane-s1-close-before-after.png side by side with
+lane-s1-top.png: the layout is there, the read is not) · targets docs/refs/c2/hd/stage1/REVIEW.md, game-camera/s1.png
+(its ruts), centrepieces/ground.png (troughs, lips, clods, ash at edges), materials/board.png (the mud tile).
+
+FINDINGS → WHAT TO CHANGE
+1. RUTS MUST BE VISIBLE in a 1600x900 game-camera still without zooming. Today they are ~10 cm dark hairlines. Make
+   wheel troughs 18-28 cm wide with walls steep enough to self-shadow under the stage key light, raised lips +3..+5 cm,
+   baked cavity darkening in the trough bottoms (albedo AO + ORM AO), damper/darker trough floors (roughness ~0.55-0.7
+   in the troughs vs ~0.9 on the crown, no glare), and dust/ash caught on the lips. Keep your wandering, merging,
+   per-screen layouts, the crossing single track and the boot prints.
+2. VALUE STRUCTURE: bring ash back as a MATERIAL in natural shapes: lee drifts behind huts/stones/posts (use the Low
+   positions), broken tongue-shaped windrows along the verges, thin pale dust on rut lips and crowns. Aim for roughly
+   15-25 % pale ash coverage across the belt (Low had too much, in flat bands; pass 1 has ~0). Ash is a pale material,
+   allowed; a uniform lift of the soil is not.
+3. SOIL TONE: in the game the HD soil reads darker and redder than the Low soil. Measure the belt at the game camera
+   (same pixel boxes, Low vs HD, screens 0-2): the HD soil median luminance (excluding ash) within ±10 % of the Low
+   soil, hue toward the neutral brown-grey clay of materials/board.png. Use the albedo + roughness to get there, not
+   emissive or light changes (lighting is D's).
+4. MARGIN DETAIL: clods, pebbles and reed/char debris on the margins and in the verge (relief + albedo), denser toward
+   the verges, sparse in the lane centre. Avoid uniform scratch noise; group it.
+5. PUDDLES: visible at the game camera: 2-3 per screen, 40-80 cm, in rut lows, dim and sky-tinted; matte surroundings.
+6. TREES (second priority, after the lane): pass 1's trees (3.5-4.4k tris) read the same as the Low trees. Either
+   rebuild them to clearly beat Low (gnarled trunks with flat-faceted sections, bark plates, split/burnt stubs, distinct
+   silhouettes, 12-30k tris near) or tell the orchestrator they should stay Low; no middle ground.
+
+EVIDENCE (progress/shots/hd-stage1/C2/)
+- 1600x900 game-camera stills, screens 0-2, 1P, Low vs pass 1 vs pass 2 at the baseline cameras, loaded via &hdtry
+  with D's current placement (see docs/notes/hd-r34/stage1-D-composition.md for how D1 wires the lane). The ruts and ash
+  must be identifiable in these without zooming; say per screen what a player sees.
+- The luminance/hue measurement table for finding 3.
+- Top-down previews per screen and 2x rut crops, as before.
+Back up pass 1 to progress/tmp/hd-s1-ground/release-pass1/ first, then overwrite progress/tmp/hd-s1-ground/release/
+(same names). Same KTX2/meshopt recipe, QA (validate-glb, qa_model.py no FAIL), belt audit (-8..+5 cm), feathered edge.
+Append a "Pass 2" section to docs/notes/hd-r34/stage1-C-ground.md (checkpoints).
+
+FINAL JSON (ONE fenced block): pass-1 fields plus "pass1_backup", "belt_relief_cm", "ash_coverage_pct",
+"soil_luma_vs_low":{…}, "game_camera":["…"], "trees":"rebuilt|keep-low", "notes".

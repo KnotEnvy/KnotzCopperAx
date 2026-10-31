@@ -126,7 +126,7 @@ export async function waitStageHd(game, stage) {
 /** HD r34: High-detail-only render options of the stage module (render/hdRender.js; never imported on Low). */
 async function hdRender(game, fn, mod) {
   if (game.detail !== 'high') return;
-  try { const H = await import('../render/hdRender.js'); H[fn](game, mod); } catch (e) { reportError('stage.hdRender', e); }
+  try { const H = await import('../render/hdRender.js'); await H[fn](game, mod); } catch (e) { reportError('stage.hdRender', e); } // applyHdRender is async (lazy AO import)
 }
 
 export async function startStage(game, { stage = '1', players = [], screen = 0, script = true, card = true, carry = false } = {}) {

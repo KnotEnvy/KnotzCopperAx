@@ -3,7 +3,7 @@
 //
 //   node tools/hd/highgate.mjs [--stages 1] [--out <dir>] [--extra "&hdfixture=1"] [--size 2560x1440]
 //        [--checks load,perf,fallback,evict] [--samples 12] [--phases reveal,combat,cast,boss] [--host http://127.0.0.1:5190]
-//        [--arms hd,low] (load arms) [--keep] (keep public/_bench/hd-cand)
+//        [--arms hd,low] (load arms) [--keep] (keep public/_bench/hd-cand) [--tag <name>] (build dir hd-cand-<name>)
 //
 //  load      per stage, two arms on the shared dev server: HD (&detail=high + --extra) and the Low assets on High
 //            (&detail=low): cold load ms (navigation → __KCA.ready), HD job ms, bytes under /assets/ + every ".hd." file,
@@ -185,8 +185,9 @@ async function checkEvict(browser) {
 
 // ------------------------------------------------------------------ perf
 async function checkPerf() {
-  const cdir = path.join(ROOT, 'public/_bench', 'hd-cand');
-  log('  build → public/_bench/hd-cand');
+  const tag = opt.tag && opt.tag !== true ? '-' + String(opt.tag).replace(/[^\w-]/g, '') : '';
+  const cdir = path.join(ROOT, 'public/_bench', `hd-cand${tag}`);
+  log(`  build → public/_bench/hd-cand${tag}`);
   const b = spawnSync(N, [path.join(ROOT, 'node_modules/vite/bin/vite.js'), 'build', '--config', path.join(ROOT, 'tools/perfbench.vite.mjs')], { cwd: ROOT, env: { ...process.env, PB_OUT: cdir, PB_MINIFY: '1' }, encoding: 'utf8' });
   if (b.status !== 0) { report.checks.perf = { pass: false, error: 'build failed: ' + (b.stderr || b.stdout).slice(-800) }; save(); return; }
   const pout = path.join(OUT, 'perf');
@@ -207,7 +208,7 @@ async function checkPerf() {
   const pass = !!rows.length && rows.every((x) => !x.error && x.hdMs != null && x.hdMs <= 12 && x.dbOk);
   report.checks.perf = { pass, maxMs, rows, summary: path.relative(ROOT, path.join(pout, 'summary.md')), rule: 'HD arm ≤ 12 ms on the raw RTX 5070 column (estIdleMs) in every stage × phase at a drawing buffer of exactly --size' };
   log(`  perf: ${rows.length} rows, HD max ${maxMs} ms raw 5070 → ${pass ? 'PASS' : 'FAIL'}`);
-  if (!opt.keep) { fs.rmSync(cdir, { recursive: true, force: true }); log('  removed public/_bench/hd-cand'); }
+  if (!opt.keep) { fs.rmSync(cdir, { recursive: true, force: true }); log(`  removed public/_bench/hd-cand${tag}`); }
   save();
 }
 

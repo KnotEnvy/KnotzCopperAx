@@ -54,7 +54,20 @@ in your stage's block of `src/assets/manifestHd.js`.
 - **High gate:** `node tools/hd/highgate.mjs --stages N --checks load,perf --out <dir>` → drawing buffer asserted at
   2560x1440, HD stage × phase ≤ 12 ms on the RAW RTX 5070 column, HD MB vs Low, cold load, VRAM estimate, JS heap.
   `--checks fallback,evict` (Stage 1 fixture) re-proves the fallback and eviction paths after loader changes.
-- Texture/geometry format for HD files: see docs/ART_PIPELINE.md "High-detail tier".
+- Texture/geometry format for HD files: see docs/ART_PIPELINE.md "High-detail tier". ONE command does the export:
+  `node tools/hd/ktx2glb.mjs <in>.glb progress/tmp/<you>/<assetId>.hd.glb` (KTX2 per texture role → meshopt without
+  quantization → self-check); the self-check alone: `node tools/hd/hdcheck.mjs <file>.hd.glb` (size, texture codecs /
+  sRGB / mips, every named Low node + transform + vertex attribute present; exit 1 on FAIL).
+- **Candidates before release (`&hdtry`, High only — Low ignores it and fetches nothing):** load a scratch HD file through
+  the real loader without touching `public/` or the manifest:
+  `/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&quality=high&hdtry=env_stage1_kit=/progress/tmp/<you>/env_stage1_kit.hd.glb`
+  (`:only` for an HD-only extra, `+json` for a variant that brings `<file>.hd.json`; several entries joined by `;`). It
+  registers for the page's `&stage=` and goes through the same progress / fallback / eviction path. Pass = hd_probe.json
+  `hd.current.items[]` status `hd` for your id (also `__KCA.info().hd.try`), 0 errors, ONE `[KCA] hdtry …` console.info.
+  Works with the gates too: `highgate.mjs --extra "&hdtry=…"`.
+- **Runtime AO (`hd.render.ao`, High only, off unless the stage sets it):** A/B it with `&hdrender=ao:1` (defaults) or
+  `ao.radius:1.5,ao.intensity:3,ao.actors:1,ao.glow:0`; `ao:0` turns a stage's AO off. Fighters keep 35 % of the AO
+  (`ao.actors`), glowing pixels skip it. Bake AO / cavity into HD textures regardless (foundation.md §3, §4 D).
 
 ## 5. Evidence panels (for the owner/board)
 old vs new: full-body turnaround (0/90/180/270), head front/3-4/profile/back at 2×, the QA sheets, 4× crops of the parts

@@ -4,6 +4,10 @@
 //   ?mode=title (default) | ?mode=stage&stage=1&p1=brann[&p2=gorrim][&bot=1][&seed=N][&screen=K]
 //   ?mode=showcase&what=<kind>&id=<id>[&anim=<clip>][&cam=<preset>][&tier=N]
 //   &capture=1 (manual clock, hidden cursor) · &quality=low|high · &detail=high|low · &debug=1 (hitbox overlay + error toasts)
+//   &gpucheck=<renderer string> | 1 (HD r34 QA): run the first-launch slow-GPU check now, pretending the GPU is <string> (1 = the real
+//     one); it overrides an AUTO-chosen quality but never a saved user choice. &slowhint=<s> shortens the slow-GPU hint's 20 s trigger.
+
+import { firstRunQuality, gpuCheckResult } from './gpuTier.js';
 
 /** Simulation tick rate. Combat frame data is authored in these ticks. */
 export const TICK_HZ = 60;
@@ -13,9 +17,16 @@ export const GRAVITY = 22;
 /** Classic belt-scroller depth tolerance for melee (|Δz| ≤ this). */
 export const DEPTH_TOL = 0.45;
 
-/** Graphics quality saved by the Options menu (game/Settings.js, localStorage 'kca.settings.v1'), else 'high'. */
-function savedQuality() {
-  try { const s = JSON.parse(localStorage.getItem('kca.settings.v1') || 'null'); return s && s.quality === 'low' ? 'low' : 'high'; } catch { return 'high'; }
+/** Graphics quality saved by the Options menu (game/Settings.js, localStorage 'kca.settings.v1'). HD r34: with nothing saved
+ *  (a first launch) the slow-GPU check decides once and saves it (qualitySource 'auto', core/gpuTier.js); a saved choice always
+ *  wins. Only reached without &quality and outside capture mode, so those stay deterministic and never run the check. */
+function savedQuality(gpucheck) {
+  try {
+    const s = JSON.parse(localStorage.getItem('kca.settings.v1') || 'null');
+    const saved = s && (s.quality === 'low' || s.quality === 'high') ? s.quality : null;
+    if (saved && !(gpucheck && s.qualitySource === 'auto')) return saved;
+    return firstRunQuality(gpucheck, s);
+  } catch { return 'high'; }
 }
 
 /** HD r34: stage detail saved by the Options menu ('high' | 'low'; Settings.detail), else 'high'. */
@@ -30,7 +41,8 @@ function parseParams(search) {
   const bool = (k) => q.has(k) && q.get(k) !== '0' && q.get(k) !== 'false';
   const capture = bool('capture');
   // &quality wins; otherwise the Options menu choice saved by game/Settings.js (captures ignore it: deterministic)
-  const quality = get('quality', capture ? 'high' : savedQuality()) === 'low' ? 'low' : 'high';
+  const gc = q.has('gpucheck') && q.get('gpucheck') !== '' && q.get('gpucheck') !== '0' ? q.get('gpucheck') : null;
+  const quality = (q.has('quality') ? q.get('quality') : capture ? 'high' : savedQuality(gc)) === 'low' ? 'low' : 'high';
   // HD r34 tier contract (docs/notes/hd-r34/foundation.md): quality=low ALWAYS gives 'low' (Low never loads HD); else
   // &detail=high|low wins; else the saved Settings.detail (captures ignore it, like quality) → 'high' unless it is 'low'.
   const dq = get('detail', null);
@@ -53,6 +65,8 @@ function parseParams(search) {
     tier: num('tier', 1),
     capture,
     quality,
+    /** HD r34: what the first-launch slow-GPU check decided on THIS page load ({ tier, reason, renderer, simulated }), else null. */
+    gpuCheck: gpuCheckResult(),
     /** HD r34: effective stage-detail tier ('high' | 'low'), fixed for the page (game.detail mirrors it). */
     detail,
     debug: bool('debug'),
@@ -64,6 +78,12 @@ function parseParams(search) {
 }
 
 export const params = parseParams(typeof location !== 'undefined' ? location.search : '');
+
+// HD r34: on High, outside captures, a small watcher offers a one-time "try Graphics: Low" hint if the dynamic resolution
+// stays at its floor (ui/slowHint.js). Never imported on Low or in capture mode.
+if (typeof window !== 'undefined' && params.quality === 'high' && !params.capture) {
+  import('../ui/slowHint.js').then((m) => m.installSlowHint()).catch(() => {});
+}
 
 /** Quality presets. Render/VFX read these; `quality=low` halves particles and shadow resolution. */
 export const QUALITY = {

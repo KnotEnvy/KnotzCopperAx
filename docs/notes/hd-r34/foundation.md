@@ -12,6 +12,13 @@ would trip the "Low never fetches `.hd.`" rule in dev), and the progress payload
 on all five stages; High gate PASS. Reports: `progress/tmp/hd-r34-foundation/lowproof/lowproof.md`,
 `progress/tmp/hd-r34-foundation/highgate/highgate.md`; panels: `progress/shots/hd-r34/foundation/`. Checkpoint log at the end.
 
+**Follow-up (2026-10-30, brief hd_r34_foundation_followup.txt):** HD encoders are devDependencies and ONE command exports
+an HD file (`tools/hd/ktx2glb.mjs` + self-check `tools/hd/hdcheck.mjs`, docs/ART_PIPELINE.md §9); `&hdtry` loads
+candidate HD files from scratch (§2.4); runtime AO is offered as the opt-in `hd.render.ao` (n8ao, High only, off unless a
+stage sets it: +0.71-0.85 ms at native 1440p on Stage 1, §3 / §4 D); the ~50-textures-per-stage-cycle growth is recorded
+as a pre-existing Low issue (§9). Reports: `progress/tmp/hd-r34-followup/{lowproof,highgate,highgate-ao}/`; AO panels
+`progress/shots/hd-r34/ao/`.
+
 ---
 
 ## 1. The tier
@@ -97,6 +104,33 @@ evicts (disposes) them and closes their ImageBitmaps.
   Low cache and `releaseGpu()` (perf-1650) are unchanged; HD entries live outside `loader.loaded`, so `releaseGpu` on
   High behaves as before for Low-tier assets.
 
+### 2.4 Testing candidates — `&hdtry` (dev/test switch, High only)
+Load CANDIDATE HD files from scratch (`progress/tmp/<you>/…`; the dev server serves the repo root) without touching
+`public/` or `manifestHd.js`. They register for the page's `&stage=` (default 1) **on top of** that stage's manifest block
+and go through the same loader / progress events / curtain / fallback / eviction path as shipped files.
+```
+&hdtry=<assetId>[:<kind>][+<ext>…]=<same-origin url of a .hd.glb>[;<next entry>…]
+   kind  hd (default) = VARIANT of a Low asset · only = HD-only extra (<stage>_hdx_<name>)
+   +json the variant brings a sidecar at <url without .glb>.json (all-or-nothing with the GLB); without +ext a variant
+         inherits its manifestHd entry's sidecars (none when the id is not registered yet). A '+' typed in the URL arrives
+         as a space — both spellings work.
+```
+Examples (Stage 1):
+- variant: `/?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&quality=high&hdtry=env_stage1_kit=/progress/tmp/hd-s1-kit/env_stage1_kit.hd.glb`
+- variant + sidecar: `…&hdtry=env_stage1_kit:hd+json=/progress/tmp/hd-s1-kit/env_stage1_kit.hd.glb` (needs `env_stage1_kit.hd.json` beside it)
+- HD-only extra: `…&hdtry=env_stage1_hdx_carts:only=/progress/tmp/hd-s1-props/env_stage1_hdx_carts.hd.glb` (drawn only where
+  the stage code asks for that id on High)
+- several: `…&hdtry=env_stage1_kit=/p/a/env_stage1_kit.hd.glb;env_stage1_hdx_carts:only=/p/b/env_stage1_hdx_carts.hd.glb`
+- with the gates: `highgate.mjs --stages 1 --extra "&hdtry=env_stage1_kit=/progress/tmp/…/env_stage1_kit.hd.glb"`.
+
+What it prints: ONE `console.info` per page when the set settles — `[KCA] hdtry stage1: env_stage1_kit (variant) ← <url>:
+loaded, 13.7 MB in 357 ms` (or `low (<reason>)` after the loader's usual ONE "high-detail … unavailable" warning). State:
+`__KCA.info().hd.try` (id, kind, url, sidecars, status) and `hd.current.items[]`. A malformed entry (cross-origin url, no
+`.hd.` in the file name, bad kind) is ignored with ONE `[KCA] hdtry: ignored …` warning. On Low the tier is never
+constructed: nothing is parsed or fetched (the lowproof ledger's "Low ignores" arm carries an `&hdtry` entry). Verified:
+variant, variant+json and `:only` all `hd`, missing file → `low` + one warning, 0 console errors
+(`progress/tmp/hd-r34-followup/hdtry{-kit,3}/`, `infocheck.mjs`). Code: `parseHdTry` / `hdSets` in `src/assets/hdTier.js`.
+
 ## 3. High-only render options (`hd.render`, opt-in per stage module)
 ```js
 export default { /* stage module */ lighting: { ... },
@@ -104,6 +138,10 @@ export default { /* stage module */ lighting: { ... },
     shadow: { mapSize: 4096, frustum: [l, r, t, b], radius, bias, normalBias },  // sun shadow (High default 2048)
     anisotropy: 16,       // every env texture (renderer.envGroup) → min(n, GPU max)
     envResolution: 512,   // PMREM environment size (High default 256; max 1024)
+    ao: true,             // screen-space AO with the defaults below, or an object (any subset):
+    // ao: { radius: 1, intensity: 3, distanceFalloff: 1, halfRes: true, color: 0x000000, quality: 'Medium',
+    //       actors: 0.35,   // share of the AO the fighters keep (1 = full AO on them)
+    //       glow: true },   // pixels brighter than 0.9 × the stage's bloom threshold fade out of the AO (number = own start)
   } },
 };
 ```
@@ -115,8 +153,25 @@ size, env and texture uploads happen behind the curtain). Every option is off un
 Measure every option with the High gate (§5) before keeping it. Test switch (High only, merges over the stage's own
 options): `&hdrender=shadow.mapSize:4096,anisotropy:16,envResolution:512,shadow.frustum:-20|20|16|-12` — e.g.
 `highgate.mjs --extra "&hdrender=shadow.mapSize:4096"` A/Bs an option before it is written into the stage module.
+AO keys: `ao:1` (defaults), `ao.radius:1.5,ao.intensity:3,ao.halfRes:0,ao.quality:2` (0-4 = Performance…Ultra),
+`ao.actors:1` (no fighter cap), `ao.glow:0` (no glow skip), `ao:0` (turn a stage's AO off). `applyHdRender` is async now
+(the n8ao module is imported lazily the first time a stage uses AO) and `startStage` awaits it, so the pass and its
+programs exist before the prewarm.
 
-**Ambient occlusion — evaluated, not offered yet:** see §4 D.
+**Ambient occlusion (`ao`) — how it works:** n8ao's `N8AOPostPass` (npm `n8ao` 2.0.1, MIT) is inserted right after the
+RenderPass; postprocessing then gives the composer a depth texture (and blits the scene depth into a stable copy each
+frame). It reads the depth the real colour pass wrote and rebuilds normals from it, so **alpha-tested cutouts and
+vertex-animated foliage occlude exactly as drawn** (Stage 1's straw / grass blades show as blade shapes in the AO buffer,
+panel `stage1_ao_buffer_view.png`) — no override material, no second scene render, no per-material program. Its
+transparency mode is OFF (it would draw every transparent object twice and link a new compositor variant the first time a
+VFX appears). Two KCA additions patched into its compositor once, before the prewarm: **fighters** (hero / enemy / boss /
+mount actors: vertical capsules from 8 cm above the feet to above the head, refreshed every frame, ≤ 16) keep only
+`actors` (35 %) of the AO — the contact shading on the ground at their feet stays — because full AO dulled skin and cloth
+("mud", panel `stage1_ao_fighters_2x.png`, r2/i4 uncapped); and **glowing pixels** (fire, sparks, magic: above 0.9 × the
+stage's bloom threshold, gone at 1.8 ×) skip the AO, since the AO pass runs after the transparent VFX were drawn into the
+same HDR buffer. Fog fades it like the scene (n8ao reads `scene.fog`). Removed (pass disposed, composer depth texture
+deleted, depth renderbuffer back) by `resetHdRender` at the next `startStage`. **Bake AO / cavity into the HD textures
+anyway**: the runtime AO is contact / gap shading at ~1 m scale, not a replacement for baked crevice darkening.
 
 ## 4. Decisions (with numbers)
 
@@ -206,7 +261,36 @@ downloads. Options, cheapest first:
    graphics, standard assets, no big downloads).
 4. Ship `detail: 'low'` as the default and let players opt in to HD (cheapest, but most players would never see HD).
 
-### D. Ambient occlusion — evaluated, not offered in step 0
+### D. Ambient occlusion — OFFERED as the opt-in `hd.render.ao` (follow-up; off unless a stage sets it)
+**Follow-up result (n8ao 2.0.1, Stage 1, `&hdrender=ao:1` = the defaults, half-res):** perfbench on one production build
+at native 2560x1440, interleaved A/B where the arms differ ONLY by AO (both `&detail=high&hdfixture=1`, both with D1's
+in-progress Stage 1 `hd.render` + HD dressing from the shared tree), raw RTX 5070 ms (`progress/tmp/hd-r34-followup/aoab/`):
+
+| phase | no AO | AO | Δ ms | ratio [95 % CI] | new programs |
+|---|---|---|---|---|---|
+| reveal | 1.30 | 2.01 | +0.71 | 1.543 [1.540, 1.549] | 0 |
+| combat | 1.59 | 2.38 | +0.79 | 1.504 [1.500, 1.517] | 0 |
+| cast | 1.52 | 2.37 | +0.85 | 1.567 [1.556, 1.578] | 0 |
+| boss | 1.67 | 2.41 | +0.74 | 1.446 [1.443, 1.455] | 0 |
+
+(An earlier High gate run, AO arm vs `&detail=low`, `progress/tmp/hd-r34-followup/highgate-ao/`, gave +0.71 / +0.82 /
++0.86 / +0.75 ms — the same.) **≤ 0.85 ms (cap 1.5 ms)**, 0 programs linked during play (its 7 programs link in the prewarm's post-chain frames), render
+targets +137 MB (census RT 180 → 317 MB: the composer's three float depth textures + n8ao's half-res AO / denoise /
+accumulation targets and a full-res output target). Production build: n8ao is its own 158 KB lazy chunk, referenced only by
+the High-only `hdRender` chunk. Look (1600x900 same-frame variants, `progress/shots/hd-r34/ao/`): radius 0.5 / intensity 2
+was barely visible (mean |Δ| 2.6); **radius 1 / intensity 3** grounds props, hut bases, fence posts and the fighters' feet
+and deepens the gaps under the thatch without touching the fire; radius 2 / intensity 4 starts to dirty the walls. Fighters
+with the 35 % cap read the same as AO-off at every setting. Stage modules decide (Stage 1 D1/D2: `hd: { render: { ao: true } }`
+after their own A/B at the stage camera).
+
+Dev server: `n8ao` is imported by PATH (`../../node_modules/n8ao/dist/N8AO.js`), not as the bare id: a bare id the running
+:5190 has not pre-bundled makes Vite re-optimise and FULL-RELOAD every open page — and since `npm i` changed
+package-lock.json, ANY future re-optimisation on the running server reloads open pages once (Vite compares the lockfile
+hash on every re-run; checked in vite 8.3.0 `runOptimizer`). By path, nothing is re-optimised (the deps metadata stayed
+untouched since the server started) and its own `three` / `postprocessing` imports resolve to the app's single pre-bundled
+copies. The next restart of :5190 re-optimises once (lockfile changed) — expected.
+
+The step-0 evaluation that led here:
 - **postprocessing's SSAOEffect** (already a dependency) needs a NormalPass: a second full scene render with
   MeshNormalMaterial as an override material. That doubles the opaque draw calls (stage scenes are 150-400 calls), and
   the override ignores our custom vertex shaders (wind on foliage, the stages' patched materials) and alphaTest cutouts
@@ -233,8 +317,10 @@ node tools/hd/lowproof.mjs --base <base sha> [--stages 1,2,3,4,5] --out <dir> [-
   `public/` bytes; stops that server (by PID) when done unless `--keep`.
 - (a) **ledger**: every response under `/assets/` (and any asset URL containing `.hd.`) with the sha256 of the bytes
   served, stage × 1P/2P, `quality=low&capture=1&bot=1`, after ready + 4 s. Arms: base (:5191), cand (:5190), and cand
-  with `&detail=high&hdfixture=1` (Low must ignore both). PASS = same path set, same bytes, zero `.hd.` fetches,
-  `info().detail === 'low'`.
+  with every High-detail switch (`&detail=high&hdfixture=1&hdtry=env_stage1_kit=…&hdrender=ao:1`: Low must ignore them
+  all). PASS = same path set, same bytes, zero `.hd.` fetches, no High-only code module requested by a Low page
+  (`hdRender.js`, `n8ao`, the KTX2 / meshopt decoders), `info().detail === 'low'`. `--base-port <n>` / `--tag <name>`
+  (bench dirs `hd-base-<sha>-<name>`, `hd-cand-<name>`) keep two agents' runs apart; highgate has `--tag` too.
 - (b) **static**: every file of the base ledger, `git rev-parse <base>:public/<path>` == `git hash-object` of the
   working-tree file.
 - (c) **captures**: 1600x900 Low, 1P + 2P, shots at 4.5 s (screen 0 after the card) and 9 s (bot combat); base vs base
@@ -265,7 +351,9 @@ node tools/hd/highgate.mjs [--stages 1] [--out <dir>] [--extra "&hdfixture=1"] [
   is closed. PASS = no HD textures and no live HD bitmaps on non-HD stages, HD back on stage 1, no growth across visits.
 - Output: `<dir>/highgate.json` + `highgate.md`.
 
-Other tools: `tools/hd/make_fixture.mjs` (the Stage 1 fixture, §6), `tools/hd/scenarios/hd_probe.mjs` (capture
+Other tools: `tools/hd/ktx2glb.mjs` (ONE command: Blender GLB → KTX2 per texture role → gltfpack meshopt `-noq` → self-check;
+docs/ART_PIPELINE.md §9), `tools/hd/hdcheck.mjs` (HD file self-check: size, texture codecs / sRGB / mips, named Low nodes +
+transforms + vertex attributes present, the `&hdtry` line to load it), `tools/hd/make_fixture.mjs` (the Stage 1 fixture, §6), `tools/hd/scenarios/hd_probe.mjs` (capture
 scenario: shots at `HDP_SHOTS` game-ms + hd_probe.json with the tier state, progress events, drawing buffer, kit tint),
 `tools/perfbench.mjs --dpr <n>` (new additive flag: page deviceScaleFactor).
 
@@ -292,10 +380,7 @@ scenario: shots at `HDP_SHOTS` game-ms + hd_probe.json with the tier state, prog
 | 4 | High gate on Stage 1 at native 2560x1440 ≤ 12 ms | drawing buffer asserted 2560x1440; HD 1.21 / 1.49 / 1.42 / 1.57 ms (reveal/combat/cast/boss) raw RTX 5070, HD/Low-assets 0.99-1.00; HD download 60 MB vs Low kit 19 MB; VRAM est 768 vs 640 MB; heap 49 MB |
 | 5 | Eviction: HD memory does not accumulate | stage 1 → 2 → 1 → 2: on stage 2 the tier holds 0 HD textures, all HD ImageBitmaps closed (0/4, 0/8), 184 MB freed per visit; GL texture / heap growth identical to the same run on Low assets (+50 textures, +2.6 MB) |
 
-**Pre-existing finding (not HD; for the orchestrator):** a stage 1 → 2 → 1 → 2 cycle on Low assets grows three's GPU
-texture count by ~50 per cycle (213 → 263 on the second stage-2 visit) — likely per-build procedural/env textures that
-`renderer.clearEnv()` does not dispose (it disposes geometry and materials, not textures). Worth a perf-owner look for long
-sessions; it is identical with and without HD.
+**Pre-existing finding (not HD):** GPU texture growth per stage cycle on Low assets — see §9.
 
 ## 8. Known limits
 - The tier is fixed per page: changing Graphics or Stage detail applies on reload (as the brief specifies).
@@ -308,10 +393,27 @@ sessions; it is identical with and without HD.
   name); KTX2 textures are never downscaled by the texture cap (author them at their final size).
 - A stage module must not keep HD materials/textures/geometry in module-level caches across loads (eviction disposes
   them and closes their ImageBitmaps).
-- `&hdfixture` and `&hdrender` are dev/test switches (High only); the Stage 1 fixture files are gitignored.
+- `&hdfixture`, `&hdtry` and `&hdrender` are dev/test switches (High only); the Stage 1 fixture files are gitignored.
+- `hd.render` options (AO included) of the last stage stay active on the title screen until the next `startStage` resets
+  them (the title backdrop does not go through `startStage`); High only, never on Low.
+- AO: at most 16 fighters get the cap (the rest receive full AO); a knocked-down fighter is only partly inside its vertical
+  capsule. Transparent surfaces that do not write depth (smoke, dust) are shaded by the AO of what is behind them.
 - Load timings on this dev box are dominated by WSL2 shader compiles (60-90 s per stage page); the HD download itself
   is ~0.5 s for 60 MB from the local server. Real-network players see the bar for longer; the map interlude hides most
   of it in arcade play.
+
+## 9. Known issues (pre-existing — not HD, not fixed here: the Low path is frozen this program)
+- **~50 GPU textures added per stage cycle (Low assets too).** One page, stage 1 → 2 → 1 → 2 through `flow.go('stage')`:
+  three's `renderer.info.memory.textures` grows by ~50 per cycle (213 → 263 between the two stage-2 visits in the step-0
+  High gate, +50 on the HD arm AND +50 on the `&detail=low` arm; JS heap +2.6 MB); the follow-up High gate repeats the
+  measurement: again 168 → 213 → 218 → 263 GL textures over s1 → s2 → s1 → s2 on BOTH arms (HD fixture and
+  `&detail=low`), heap +2.9 / +2.7 MB (`progress/tmp/hd-r34-followup/highgate/highgate.md`). It is identical with and without HD, so it is not the HD tier (whose evicted
+  textures are disposed and their ImageBitmaps closed: 0 HD textures and 0/8 live HD bitmaps on stage 2). Likely cause:
+  per-build procedural / canvas / data textures (ground masks, decals, sky gradients, fire atlases) that
+  `Renderer.clearEnv()` never disposes — it disposes geometry and materials, not the textures they reference. Effect:
+  a long arcade session slowly grows VRAM (≈ +50 textures per stage visit). Orchestrator decision (2026-10-30): record,
+  do not fix in this program; a perf-owner item for later (dispose env textures in `clearEnv`, guarded by
+  `userData.sharedTexture` for textures that are cached across builds).
 
 ---
 
@@ -336,3 +438,35 @@ sessions; it is identical with and without HD.
   report PASS (load, perf, fallback, evict). Cleanup: :5191 stopped, base worktree removed, public/_bench empty.
 - Note for whoever edits src/core/config.js next (the 0c GPU-check child): this step's edits there are final
   (`savedDetail`, the `quality`/`detail` consts in parseParams, High pixelBudget); build on top of them.
+
+## Follow-up checkpoint log (brief hd_r34_foundation_followup.txt, Claude Opus 5.5 xhigh)
+- 19:20 (a) DONE: `npm i -D --save-exact ktx2-encoder@0.5.4 gltfpack@1.3.0` + `npm i --save-exact n8ao@2.0.1` (package.json pinned,
+  lockfile +43 lines, no other package changed). tools/hd/ktx2glb.mjs = ONE command (KTX2 per role → gltfpack meshopt
+  -noq → self-check), new tools/hd/hdcheck.mjs; docs/ART_PIPELINE.md §9 rewritten (copy-paste command, self-check, &hdtry).
+  Stage 1 Low kit → 13.7 MB HD file in 47 s, hdcheck PASS. Scratch: progress/tmp/hd-r34-followup/.
+- 19:30 &hdtry live (src/assets/hdTier.js parseHdTry + hdSets merge + one console.info + info().hd.try); capture of the kit
+  candidate: status hd, 14.4 MB in 362 ms, 0 errors. lowproof ledger arm now carries &hdtry + &hdrender=ao:1 and fails on
+  High-only code modules fetched by a Low page.
+- 19:35 AO: src/render/hdRender.js `hd.render.ao` (n8ao imported by path → no Vite re-optimise / reload; dep metadata
+  untouched), StageRunner awaits applyHdRender. Next: A/B captures + highgate perf.
+- 20:40 hdtry `+` fix (a '+' typed in a URL query arrives as a space; parseHdTry accepts both); variant+json and :only
+  both 'hd', missing → low + 1 warning + 1 info, Low ignores (infocheck.mjs). AO A/B: radius 0.5/i2 barely visible →
+  defaults radius 1 / intensity 3; full AO dulled the fighters → compositor patch (fighters keep 35 %, glow skip).
+  highgate-ao perf PASS: +0.71/+0.82/+0.86/+0.75 ms (reveal/combat/cast/boss) at native 1440p, 0 new programs, RT +137 MB.
+  Panels progress/shots/hd-r34/ao/. Docs: foundation §2.4/§3/§4 D/§9, ART_PIPELINE §9, engine-checks §4.1, CHANGELOG_SHARED.
+- 21:00 final gates running: lowproof (base fa0363c3, :5192, --tag fu) → progress/tmp/hd-r34-followup/lowproof/;
+  highgate load/fallback/evict PASS (progress/tmp/hd-r34-followup/highgate/), its perf runs after lowproof's perf.
+  Cleanup due at the end: `git worktree remove progress/tmp/hd/wt-fa0363c3`, public/_bench/*-fu gone, :5192 stopped.
+- 21:50 FINAL. lowproof vs fa0363c3 (progress/tmp/hd-r34-followup/lowproof/): (a) ledger PASS 10 runs, 81 files same
+  bytes, 0 `.hd.` fetches, 0 High-only modules on Low (arm with &hdfixture + &hdtry + &hdrender=ao:1); (b) static PASS
+  81/81; (d) Low perf PASS max 9.38 ms ≈1650 Ti over 20 rows. (c) captures: 18/20 pairs in limits; the 2 misses were both
+  Stage 3 at 9 s (1P 0.0989 vs limit 0.0988; 2P 0.28 share: the giant eagle's head and the cloud layer in a different
+  animation phase, same lighting) — nothing in the working tree touches Stage 3; re-run of Stage 3
+  (lowproof-s3/) PASS, and there the two BASE runs themselves diverged at 9 s (0.89 / 0.63 share): a non-deterministic
+  moment in the base. highgate Stage 1 + fixture (highgate/): load / perf / fallback / evict PASS, HD max 1.67 ms raw 5070
+  at 2560x1440 (now includes D1's in-progress Stage 1 hd.render + dressing: HD/Low 1.05-1.07, VRAM 864-1014 MB), 0 new
+  programs; evict +50 GL textures on both arms (§9). Clean AO A/B (aoab/): +0.71-0.85 ms. Cleanup done: worktree
+  progress/tmp/hd/wt-fa0363c3 removed, :5192 stopped, public/_bench has no -fu dirs, no browsers left.
+- Dev-server observations (brief item c): no Vite re-optimise and no dep-change reload happened (deps metadata 18:15
+  untouched); each of my saves to an engine module (hdTier.js ×2, hdRender.js ×2, StageRunner.js ×1) caused Vite's normal
+  HMR full reload in open pages that do not stub HMR (the owner's tab), as any engine edit does; captures stub HMR.

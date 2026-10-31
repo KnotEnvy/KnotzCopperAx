@@ -1,7 +1,7 @@
 // HD r34: the HIGH-DETAIL asset tier (docs/notes/hd-r34/foundation.md). Constructed by AssetLoader ONLY when
 // game.detail === 'high'; on Low this class never exists and the loader's code path, URLs and bytes are unchanged.
 //
-//   per-stage sets from src/assets/manifestHd.js (+ the &hdfixture test switch below)
+//   per-stage sets from src/assets/manifestHd.js (+ the &hdfixture and &hdtry test switches below)
 //   loader.loadStageHd(stage, { evict })   activate a stage's set: evict other stages' HD files (when evict), fetch every
 //                                          HD file of the set (streamed, byte-counted), parse it; resolves when all are
 //                                          settled. Progress: game.bus 'assets:progress' (≤ 10/s) + loader.progress.
@@ -9,6 +9,9 @@
 //   loader.sidecar(id, ext) / sidecarUrl(id, ext)   tier-matched sidecar files
 // Failure policy: a missing (404 / SPA html), stalled (no bytes for `&hdstall=` ms, default 15000) or unparsable HD file →
 // the Low files + ONE warnOnce per asset; HD-only extras resolve null. Never a console error.
+// &hdtry=<assetId>[:hd|only][+<ext>…]=<same-origin url>[;…] (dev/test, High only): load CANDIDATE HD files (e.g. under
+// /progress/tmp/<you>/ — the dev server serves the repo root) for the page's &stage= stage, on top of manifestHd.js and
+// through the same loader / progress / fallback / eviction path; ONE console.info names what it loaded. See parseHdTry.
 import manifestHd from './manifestHd.js';
 import { warnOnce } from '../core/log.js';
 
@@ -24,11 +27,44 @@ export const FIXTURE = {
 export const fixtureUrl = (k) => FIXTURE[k] || (/^[a-z0-9]{2,16}$/.test(String(k)) ? `/progress/tmp/hd-r34-fixture/env_stage1_kit.${k}.hd.glb` : FIXTURE[1]);
 const sid = (s) => { const v = String(s ?? ''); return /^\d+$/.test(v) ? `stage${v}` : v; };
 
+/**
+ * &hdtry value → { items: [{ id, kind: 'hd'|'only', url, sidecars: [ext] | null }], bad: [part] }.
+ *   <assetId>[:<kind>][+<ext>…]=<url>, entries separated by ';'. kind `hd` (default) = VARIANT of a Low asset, `only` =
+ *   HD-only extra. `+json` declares a sidecar at <url without .glb>.json (all-or-nothing with the GLB, like the
+ *   manifest's `sidecars`); a variant without `+ext` inherits its manifestHd entry's sidecars (none when unregistered).
+ *   The url must be same-origin and name a `.hd.` GLB (relative urls resolve from the site root). A '+' typed in a URL
+ *   query arrives as a space (URLSearchParams), so `hd json` is read as `hd+json`.
+ */
+export function parseHdTry(v, origin = typeof location !== 'undefined' && location.origin && location.origin !== 'null' ? location.origin : 'http://localhost') {
+  const items = [], bad = [];
+  for (const part of String(v || '').split(';').map((x) => x.trim()).filter(Boolean)) {
+    const i = part.indexOf('=');
+    const m = i > 0 ? /^([A-Za-z0-9_-]+)(?::(hd|only))?((?:\+[A-Za-z0-9]+)*)$/.exec(part.slice(0, i).trim().replace(/\s+/g, '+')) : null;
+    let url = null;
+    if (m) { try { const u = new URL(part.slice(i + 1).trim(), origin + '/'); if (u.origin === origin && /\.hd\.[^/]*glb$/i.test(u.pathname) && /\.glb$/i.test(u.pathname)) url = u.pathname; } catch (e) { /* bad url */ } }
+    if (!m || !url) { bad.push(part); continue; }
+    const ext = m[3] ? m[3].split('+').filter(Boolean).map((x) => x.toLowerCase()) : [];
+    items.push({ id: m[1], kind: m[2] === 'only' ? 'only' : 'hd', url, sidecars: ext.length ? ext : null });
+  }
+  return { items, bad };
+}
+
 /** Normalised sets: Map stageId → Map assetId → { id, stage, kind: 'variant'|'only', url, sidecars: { ext: url }, maxTexture, bytes } */
 export function hdSets(manifest = manifestHd, params = null) {
   const src = { ...(manifest || {}) };
   const fx = params && params.get ? params.get('hdfixture') : null;
   if (fx && fx !== '0') src.stage1 = { ...(src.stage1 || {}), env_stage1_kit: { ...((src.stage1 || {}).env_stage1_kit || {}), hd: fixtureUrl(fx), sidecars: [], fixture: fx } };
+  const tv = params && params.get ? params.get('hdtry') : null;
+  if (tv) { // &hdtry: candidate files for the page's stage, over its manifest block
+    const st = sid(params.stage || params.get('stage') || '1');
+    const key = Object.keys(src).find((k) => sid(k) === st) || st;
+    const blk = { ...(src[key] || {}) };
+    for (const t of parseHdTry(tv).items) {
+      const prev = blk[t.id] && typeof blk[t.id] === 'object' ? blk[t.id] : {};
+      blk[t.id] = t.kind === 'only' ? { only: t.url, maxTexture: prev.maxTexture, try: true } : { hd: t.url, sidecars: t.sidecars || (prev.only ? [] : prev.sidecars) || [], maxTexture: prev.maxTexture, try: true };
+    }
+    src[key] = blk;
+  }
   const out = new Map();
   for (const [stage, set] of Object.entries(src)) {
     if (!set || typeof set !== 'object') continue;
@@ -40,7 +76,7 @@ export function hdSets(manifest = manifestHd, params = null) {
       const url = typeof v === 'string' ? v : `${HD_DIR}${id}.hd.glb`;
       const sidecars = {};
       for (const ext of e.sidecars || []) sidecars[ext] = (e.sidecarUrls && e.sidecarUrls[ext]) || url.replace(/\.glb$/i, '') + '.' + ext;
-      m.set(id, { id, stage: sid(stage), kind: only ? 'only' : 'variant', url, sidecars, maxTexture: e.maxTexture || null, bytes: e.bytes || 0, fixture: e.fixture || null });
+      m.set(id, { id, stage: sid(stage), kind: only ? 'only' : 'variant', url, sidecars, maxTexture: e.maxTexture || null, bytes: e.bytes || 0, fixture: e.fixture || null, try: !!e.try });
     }
     if (m.size) out.set(sid(stage), m);
   }
@@ -143,6 +179,9 @@ export class HdTier {
     const st = P && P.num ? P.num('hdstall', 15000) : 15000;
     this.stallMs = st > 0 ? st : 15000;
     this._emitAt = 0; this._emitTimer = 0; this._job = null;
+    this._tryInfo = false;
+    const tv = P && P.get ? P.get('hdtry') : null;
+    if (tv) { const { bad } = parseHdTry(tv); if (bad.length) warnOnce('hdtry:bad', `hdtry: ignored "${bad.join('; ')}" — syntax <assetId>[:hd|only][+json]=<same-origin url of a .hd.glb>[;…]`); }
   }
 
   entry(id) { const s = this.active ? this.sets.get(this.active) : null; return (s && s.get(id)) || null; }
@@ -222,6 +261,11 @@ export class HdTier {
         this._tick(true, failed ? 'error' : 'done');
         this._job = null;
       }
+      const tried = recs.filter((r) => r.e.try);
+      if (tried.length && !this._tryInfo) { // &hdtry: ONE info line per page (a fallback also printed its one warning)
+        this._tryInfo = true;
+        console.info(`[KCA] hdtry ${id}: ` + tried.map((r) => `${r.e.id} (${r.e.kind === 'only' ? 'HD-only' : 'variant'}${Object.keys(r.e.sidecars).length ? ' + ' + Object.keys(r.e.sidecars).join(' + ') : ''}) ← ${r.e.url}: ${r.status === 'hd' ? `loaded, ${(r.bytes / 1048576).toFixed(1)} MB in ${r.ms} ms` : `${r.status} (${r.err || 'not loaded'})`}`).join(' · '));
+      }
       return this.summary(id);
     });
     this.jobs.set(id, p);
@@ -281,6 +325,8 @@ export class HdTier {
   }
 
   info() {
-    return { active: this.active, stages: [...this.sets.keys()], current: this.active ? this.summary(this.active) : null, timing: this.timing || null, loaded: [...this.recs.values()].filter((r) => r.status === 'hd').map((r) => r.e.id), evicted: { ...this.evicted }, stallMs: this.stallMs };
+    const tried = [];
+    for (const set of this.sets.values()) for (const e of set.values()) if (e.try) { const r = this.recs.get(e.id); tried.push({ stage: e.stage, id: e.id, kind: e.kind, url: e.url, sidecars: Object.keys(e.sidecars), status: r && r.e === e ? r.status : 'idle' }); }
+    return { active: this.active, stages: [...this.sets.keys()], current: this.active ? this.summary(this.active) : null, timing: this.timing || null, loaded: [...this.recs.values()].filter((r) => r.status === 'hd').map((r) => r.e.id), evicted: { ...this.evicted }, stallMs: this.stallMs, try: tried };
   }
 }

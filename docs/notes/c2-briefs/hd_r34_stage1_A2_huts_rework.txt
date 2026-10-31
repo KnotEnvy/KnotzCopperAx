@@ -1,0 +1,45 @@
+KCA HIGH-DETAIL r34 — STAGE 1 BUILDER A, REWORK PASS: THE HUTS (GPT-6.1 Sol, max)
+==================================================================================
+
+You continue Stage 1 builder A's work (the High-detail huts, env_stage1_kit.hd.glb + .hd.json). Pass 1 is technically
+excellent (contract audit PASS, 15 names/frames/COLOR_0 kept, anchors on new rims, QA no FAIL, loads as 'hd', 0 errors)
+and it added real structure: pegged split timber, woven wattle panels, rafters and battens visible inside the holes,
+a broken chimney, hut_7's diagonal collapse. The orchestrator's close-up review found it is NOT yet a clear upgrade over
+Low at the game camera, and hut_3 (the screen 0 centrepiece) regressed. This pass fixes that. Do not start subagents.
+
+READ FIRST: docs/notes/c2-briefs/hd_r34_common_rules.txt (MANDATORY, incl. rules 5 and 12) · the original brief
+docs/notes/c2-briefs/hd_r34_stage1_A_huts.txt (contract, budgets, names, sidecar: unchanged) · your pass-1 notes
+docs/notes/hd-r34/stage1-A-huts.md, scripts (blender/build_env_stage1_kit_hd.py + blender/stage1_hd_*.py) and evidence:
+progress/shots/hd-stage1/A/panels/{hut_3,hut_5,hut_7,hut_11}-close-low-vs-hd.png, s0/s1/s2-low-vs-hd.png and
+blender-panels/hut_3-low-vs-hd.png · targets: docs/refs/c2/hd/stage1/REVIEW.md, centrepieces/hut-burning.png (hole
+interior, ragged edges), hut-gutted.png (its fractured mossy stones), hut-burning-b.png, materials/board.png (thatch tile).
+
+FINDINGS → WHAT TO CHANGE (keep everything else)
+1. ROOF SILHOUETTE (hut_3 rejected as is; check every thatched hut): the Low roofs read as pitched/hipped roofs with
+   sloping shoulders and a flared, sagging eave overhang. Pass 1's hut_3 roof reads as a near-vertical wall of straw with
+   a flat ragged top (a box). The HD roof must keep at least the donor's roof envelope and pitch: visible sloping planes,
+   eaves that overhang the wall and droop, rounded shoulders at the hips. Detail is added ON that silhouette (layered
+   courses, sag, clumps, torn edges), never by replacing it with vertical straw curtains. Measure it: overlay the Low and
+   HD outlines at the stage camera per hut; report the roof-pitch angle and eave overhang per hut, Low vs HD.
+2. THATCH READ: at the game camera the HD thatch is darker and flatter than Low; it lost the tan fibre highlights and
+   course shadows that made the Low straw read (the board credited Low's straw cards). Keep the fibre-card fringe and its
+   highlights, make the courses read as stepped layers with shadowed undersides, add sag and weathering variation (tan
+   → grey-brown, damp dark patches, moss on the shaded pitch). Measure the roof luminance in-engine at the game camera,
+   Low vs HD (same pixel boxes): the unburnt thatch median must be within ±10 % of Low (not darker), and the course
+   shadows must add contrast, not lower the mean. No albedo lift beyond the donor's statistics.
+3. FOUNDATIONS: several huts show a tidy row of similar rounded grey stones (the r11 board called that "identical
+   loaves in a sandbag row"). Use 3+ sizes, irregular spacing, gaps, some sunk, one or two fallen out, a few flat
+   slabs, soot rising and moss low; the language of hut-gutted.png's stones. Different arrangement per hut.
+4. KEEP: hole interiors (battens, rafters, depth, ember rims on fracture faces), pegged timber, wattle, hut_5's and
+   hut_7's structure, the contract, the sidecar anchors (re-derive if rims move), budgets (≤ 60k per hut incl. straw).
+5. GATE (rule 5, strict): for EVERY hut, a close-up Low vs pass 1 vs pass 2 at the stage camera moved along its view ray
+   (object ≈ 60 % of frame height), plus the three game-camera screens Low vs pass 2. A hut that is not clearly better
+   than Low in both views ships as the donor geometry (copied unchanged) and you say so. Neutral studio-light sheets too
+   (rule 12).
+
+Back up pass 1 to progress/tmp/hd-s1-huts/release-pass1/ first; overwrite progress/tmp/hd-s1-huts/release/ (same names).
+Same KTX2/meshopt export, QA (qa_model.py no FAIL, contract audit PASS, island assert), in-engine check via &hdtry.
+Append a "Pass 2" section to docs/notes/hd-r34/stage1-A-huts.md (checkpoints). Panels → progress/shots/hd-stage1/A2/.
+
+FINAL JSON (ONE fenced block): pass-1 fields plus "pass1_backup", "roof_pitch_deg":{hut:[low,hd]},
+"eave_overhang_m":{hut:[low,hd]}, "thatch_luma_vs_low":{…}, "huts_donor":[…], "closeup_panels":[…], "game_camera":[…].

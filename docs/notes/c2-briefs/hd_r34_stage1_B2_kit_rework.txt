@@ -1,0 +1,55 @@
+KCA HIGH-DETAIL r34 — STAGE 1 BUILDER B, REWORK PASS (GPT-6.1 Sol, xhigh)
+=======================================================================
+
+You continue the work of Stage 1 builder B (stones, wood props, palisade + watchtower for the High-detail tier). The
+first pass shipped clean, valid files (QA PASS, KTX2 + meshopt, all three load as 'hd' in the game) but the orchestrator
+REJECTED it at the close-up review as not high-detail enough. This pass raises the detail. Do not start subagents.
+
+READ FIRST: docs/notes/c2-briefs/hd_r34_common_rules.txt (MANDATORY) · the original brief
+docs/notes/c2-briefs/hd_r34_stage1_B_kit.txt (deliverables, names, origins, placement contract stay the SAME) · the
+first pass's notes docs/notes/hd-r34/stage1-B-kit.md and its scripts blender/build_env_stage1_hdx_kit.py +
+blender/stage1_hd_kit_*.py (yours to change now) · the first-pass evidence: progress/shots/hd-stage1/B/release/
+{stones,props,palisade}-contact.png, progress/shots/hd-stage1/B/{stones,cart,watchtower}-closeup.png,
+progress/shots/hd-stage1/B/engine-release/stage-high-s0.png · the targets: docs/refs/c2/hd/stage1/REVIEW.md,
+centrepieces/palisade.png, cart-props.png, hut-gutted.png (its stones), materials/board.png (stone, timber tiles).
+
+ORCHESTRATOR REVIEW OF PASS 1 (what to fix)
+The first pass used about 38k triangles of the ~350k the blueprint allows, and it reads like the Low tier at the game
+camera. "High detail" here means real geometric and surface detail you can see at 1600x900 and in a close-up, not more
+triangles for their own sake. Specific findings:
+1. STONES (rejected at the close-up gate; they read WORSE than Low): 660-904-tri smooth faceted lumps with a uniform
+   brown that looks like wood grain, no fracture planes, chips, soot or moss; stone_hd_1 and stone_hd_3 show vertical
+   streak artifacts (UV/atlas strip bleed). Rebuild: 2-3k tris each; 3-6 large PLANE-CUT fracture faces with crisp
+   arrises; small chips along the arrises; 2 variants with bedding layers (strata grooves); 1-2 weathered rounded ones;
+   a flat bedding face for the ground. Mineral albedo: grey-brown with speckle and lichen, moss low on the
+   ground-contact band and top/north faces, soot staining; NO wood grain. Chips 200-300 tris, same language.
+2. STAKES (6): thin smooth 380-580-tri spikes that barely differ. Rebuild to 1.2-1.5k each with DISTINCT silhouettes:
+   axe-faceted points (4-6 cut facets), two split/shattered tops, one charred to coal at the top, one short broken stake;
+   peeling bark strips over split wood, a lashing or nail on some; char gradient toward burnt tops.
+3. RAILS: 108-tri boxes → split rails with bark and irregular cross-sections, 400-800 tris, 2 variants + 1 broken.
+4. WATCHTOWER (layout accepted, keep footprint/height and fx_flame_* empties): add a plank deck with gaps and one missing
+   plank, a railing with a broken section, rope lashings at joints, charred legs on the burning side, a collapsed roof
+   truss; 15-30k tris.
+5. PROPS: crate_b is identical to crate_a → different board layout/size and a missing board; sacks are smooth blobs →
+   folds, a tied neck, one split sack spilling grain/ash (≥ 2k tris each); beam_fallen_a/b are 124-tri boxes → charred
+   with split/checked ends and a char gradient (1.5-2.5k); the cart is small and plain → side boards with gaps, axle,
+   iron tyres, a broken board, a fallen wheel beside it (8-15k); barrels show a vertical seam line → fix; rust and wear
+   on hoops.
+6. TEXTURES: charring gradients toward burnt ends, dirt/moss at every ground contact, edge wear, soot; no uniform brown
+   fill. Keep values at or below the Low pieces (no albedo lift); variation comes from hue/roughness/cavity, not brightness.
+
+EVIDENCE YOU MUST PRODUCE (so the orchestrator can judge it without guessing)
+- Contact sheets of every piece under TWO lights: the dusk stage light (as before) AND a neutral grey studio light at
+  higher exposure (the dusk sheets were too dark to judge surface detail). progress/shots/hd-stage1/B2/.
+- Close-up gate panels (rule 5) for stones, cart, watchtower and a palisade stretch: Low vs pass 1 vs pass 2, same
+  stage camera. Reject your own piece if pass 2 is not clearly better than both.
+- A 1600x900 game-camera still of screen 0 and screen 1 on High with your files loaded via &hdtry (see
+  docs/notes/hd-r34/foundation.md "Testing candidates"); do not place props in the walkable lane centre in your test
+  placement (pass 1's test put a tool upright in the lane).
+Same release paths and names as pass 1 (overwrite progress/tmp/hd-s1-kit/release/ after backing pass 1 up to
+progress/tmp/hd-s1-kit/release-pass1/), same KTX2/meshopt export recipe, QA (qa_model.py no FAIL, validate-glb, island
+assert), and the same hand-off format. Append a "Pass 2" section to docs/notes/hd-r34/stage1-B-kit.md (checkpoint after
+each milestone) and update its placement-contract table if anything changed.
+
+FINAL JSON (ONE fenced block): same fields as pass 1 plus "pass1_backup", "tris_per_node":{…},
+"neutral_sheets":["…"], "closeup_panels":["…"], "game_camera":["…"].

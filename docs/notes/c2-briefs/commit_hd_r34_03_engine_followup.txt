@@ -1,0 +1,15 @@
+Add HD candidate testing, opt-in High AO and the first-launch GPU check
+
+Engine follow-up: &hdtry loads candidate HD files from scratch through the normal loader path (High only; Low ignores
+it), the KTX2/meshopt encoders are pinned dev dependencies behind one export command with a self-check
+(tools/hd/ktx2glb.mjs, tools/hd/hdcheck.mjs), and hd.render.ao adds an opt-in, High-only depth AO pass (n8ao, about
+0.8 ms at native 1440p, fighters keep 35 %, glow skips it). Low-unchanged proof and the Stage 1 High gate pass.
+
+First-launch GPU check (owner request): with nothing saved, slow GPUs (1650 Ti class and below, integrated, software)
+start on Low and everything else on High; Options shows "(auto)"; a one-time hint suggests Low if High keeps hitting
+the dynamic-resolution floor. Saved choices, &quality= and captures are untouched. GTX 1070/1080 (Ti) count as High.
+
+Stage 1 pilot: review verdicts per deliverable, rework briefs for the huts, kit and lane, and the approved kit pass 2
+notes.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

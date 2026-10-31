@@ -3,7 +3,8 @@
 //   detail (HD r34): High-detail stage assets on the High preset ('low' = standard assets); applies on reload (core/config.js)
 //   settings.set(patch, game) persists + applies        settings.apply(game) at boot
 const KEY = 'kca.settings.v1';
-export const DEFAULTS = { master: 8, music: 6, sfx: 9, difficulty: 'normal', quality: 'high', detail: 'high' };
+//   qualitySource (HD r34): 'auto' = chosen by the first-launch slow-GPU check (core/gpuTier.js), 'user' = picked in Options / saved before the check existed
+export const DEFAULTS = { master: 8, music: 6, sfx: 9, difficulty: 'normal', quality: 'high', detail: 'high', qualitySource: 'user' };
 export const DIFFICULTY = {
   // enemies/players = team damage scale; attackers = how many enemies may commit to one hero at once (attack tokens,
   // DESIGN §4); hold = ticks a token is held before it must be passed on (longer = more sustained pressure).
