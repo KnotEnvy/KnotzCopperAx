@@ -114,7 +114,7 @@ function makeContext(game, params) {
     every(seconds, fn) { timers.push({ every: seconds, t: 0, fn }); },
     after(seconds, fn) { timers.push({ at: seconds, t: 0, fn }); },
     label(text) {
-      if (!labelEl) { labelEl = document.createElement('div'); labelEl.style.cssText = 'position:fixed;left:18px;bottom:14px;font:13px/1.4 "Palatino Linotype",Georgia,serif;letter-spacing:.2em;color:#e8d4b0;opacity:.75;text-transform:uppercase;pointer-events:none;z-index:6;text-shadow:0 2px 3px #000'; document.body.appendChild(labelEl); }
+      if (!labelEl) { labelEl = document.createElement('div'); labelEl.className = 'kca-showcase-label'; labelEl.style.cssText = 'position:fixed;left:18px;bottom:14px;font:13px/1.4 "Palatino Linotype",Georgia,serif;letter-spacing:.2em;color:#e8d4b0;opacity:.75;text-transform:uppercase;pointer-events:none;z-index:6;text-shadow:0 2px 3px #000'; document.body.appendChild(labelEl); }
       labelEl.textContent = text;
     },
     expose(obj) { window.__KCA.register('showcase', obj); },

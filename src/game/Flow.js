@@ -13,6 +13,7 @@ import { reportError } from '../core/log.js';
 import { RunStats } from './RunStats.js';
 import { prefetchStage } from '../assets/prewarm.js';
 import * as Settings from './Settings.js';
+import { FILM } from '../film/flags.js';
 
 /** Arcade order: action stages with a Thieves' Night camp after stages 1–4 (DESIGN §10). */
 export const ARCADE_SEQUENCE = ['1', 'bonus', '2', 'bonus', '3', 'bonus', '4', 'bonus', '5'];
@@ -97,6 +98,7 @@ export class Flow {
   /** Stage cleared → tally (action stages) → next entry of the arcade sequence. */
   onStageClear() {
     if (this.state !== 'stage') return;
+    if (FILM.on && FILM.keepClear) return; // film/trailer-v1 H10: a boss defeat stays in gameplay (no tally / transition)
     const g = this.game;
     const stageId = this.data && this.data.stage;
     if (this.seqIndex >= 0) try { snapshotCarry(g); } catch (e) { reportError('flow.carry', e); }

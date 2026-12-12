@@ -17,6 +17,7 @@ import { buildMixer, duckParam } from './mixer.js';
 import { seeded, hashStr } from './dsp.js';
 import { MusicDirector } from './MusicDirector.js';
 import { targetDb } from './levels.js';
+import { FILM, filmAudio, filmPanActor } from '../film/flags.js';
 
 const ALIAS = { swing: 'whoosh_fist', thud: 'land', bodyfall: 'body_fall', magic_cast: 'magic_rise' };
 const WHOOSH = {
@@ -159,6 +160,7 @@ export class AudioEngine {
   play(id, o = {}) {
     let name = ALIAS[id] || id;
     if (name === 'ui_move' && (o.pitch ?? 1) < 0.8) { name = 'ui_back'; o = { ...o, pitch: 1 }; } // widgets.sfx 'back'
+    if (FILM.audiolog) filmAudio('sfx', name, o); // film/trailer-v1 H7 (before the mute check: captures are muted)
     this.stats.events++;
     if (!this.running || this.muted) { this.stats.skipped++; this.stats.skipLocked = (this.stats.skipLocked || 0) + 1; return null; }
     const fn = this.sounds.get(name);
@@ -234,6 +236,7 @@ export class AudioEngine {
   /** Per-creature voice name: roar_<typeId> when the bank has one, else the generic roar. */
   creatureRoar(actor) { const n = actor && actor.typeId ? `roar_${actor.typeId}` : ''; return n && this.sounds && this.sounds.has(n) ? n : 'roar'; }
   panFor(actor) {
+    if (FILM.audiolog) filmPanActor(actor); // film H7: logged play()s in this tick carry this actor's position
     const cam = this.game.cameraRig;
     if (!cam || !actor || !actor.pos || !cam.visibleRange) return 0;
     try {
@@ -266,6 +269,8 @@ export class AudioEngine {
   /** Per-actor voice cooldown so heroes don't grunt on every hit. */
   vocal(actor, kind, { chance = 1, cool = 0.5, volume = 1, delay = 0 } = {}) {
     const v = this.voiceOf(actor);
+    // film/trailer-v1 H7: the request is logged with its chance + cooldown (the edit rolls them; a muted take never does)
+    if (FILM.audiolog && v) filmAudio('vocal', `vo_${v}_${kind}`, { chance, cool, volume, delay }, actor);
     if (!v || !this.running) return;
     if (Math.random() > chance) return;
     const now = this.ctx.currentTime, key = actor.id ?? actor;

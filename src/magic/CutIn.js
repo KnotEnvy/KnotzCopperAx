@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { PALETTES } from '../vfx/palette.js';
 import { lookForActors } from '../render/characterLook.js';
+import { FILM, filmHitstop } from '../film/flags.js';
 
 const W = 1024, H = 292;
 const _hb = new THREE.Vector3();
@@ -124,6 +125,8 @@ export class CutIn {
 
   show(target, { element = 'fire', seconds = 1.0, side = 1, zoom = 1 } = {}) {
     if (!target || !this.game.renderer || !this.game.renderer.webgl) return;
+    // film/trailer-v1 H14: &cutin=0 keeps the panel off but the victim's cut-in freeze, so the sim matches a panel take
+    if (FILM.on && !FILM.cutin) { target.hitstop = Math.max(target.hitstop || 0, filmHitstop(16)); return; }
     this._attach();
     const pal = PALETTES[element] || PALETTES.fire;
     this.material.uniforms.uEdge.value.set(pal.mid);
@@ -133,7 +136,7 @@ export class CutIn {
     const bones = target.model && target.model.rigInfo && target.model.rigInfo.bones;
     this.active = { target, element, head: bones && bones.get('head') ? bones.get('head').node : null, t: 0, seconds, side, zoom };
     // freeze the victim mid-reaction for the close-up beat (the Golden Axe "burning face" hold)
-    target.hitstop = Math.max(target.hitstop || 0, 16);
+    target.hitstop = Math.max(target.hitstop || 0, filmHitstop(16)); // film H5 (identity off-film)
     // Earth impact can KO/remove or blink the subject before the next render. Capture its
     // current posed face now, while it is still present, and hold that exact reaction.
     if (element === 'earth') { this.update(0); if (this.active) this.active.snapshot = true; }
