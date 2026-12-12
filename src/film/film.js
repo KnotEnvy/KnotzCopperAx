@@ -5,7 +5,7 @@
 //   film.shadowFrustum([l, r, t, b] | null, { mapSize })                                         H1 sun shadow box
 //   film.hud(mask | '0' | 'card' | 'hud,join' …)                                                H2 clean feed (CSS visibility)
 //   film.hitstop(scale)                                                                          H5
-//   film.grab.arm(url) / film.grab.disarm() / await film.grab.flush(frameNo)                      H6 canvas readback
+//   await film.grab.arm(wsUrl) / await film.grab.flush(frameNo) / await film.grab.drain() / film.grab.disarm()   H6 readback
 //   film.audioLog({ clear = true })                                                              H7 cue log since last call
 //   film.probe({ bones = true })                                                                 H9 per-frame truth
 //   film.reseed(n)                                                                               H4 restart Math.random
@@ -172,30 +172,59 @@ export async function installFilm(game) {
 
   // ------------------------------------------------------------------------------------------ H6 readback
   // Reads the canvas (WebGL default framebuffer, RGBA, bottom-up rows) in the same task as the draw (Game.renderFrame →
-  // filmAfterRender), then flush() POSTs the bytes to the rig's local frame server. Canvas only = the DOM HUD is never in
-  // it; use the rig's page mode for a shot that needs DOM (the boss card).
-  const G = { url: null, armed: false, ready: false, buf: null, w: 0, h: 0, tick: -1, ms: 0 };
+  // filmAfterRender), then flush() sends it to the rig's local frame server as one binary WebSocket message: 16-byte
+  // header (u32 'KCAF', frameNo, w, h) + the pixels. send() copies the bytes, so the next readPixels may reuse the
+  // buffer; up to `inflight` frames are in transit before flush() waits for the server's 'ok <f>' acks (flow control).
+  // Canvas only = the DOM HUD is never in it; use the rig's page mode for a shot that needs DOM (the boss card).
+  // (fetch POST ran at ~10 MB/s in this Chrome: 845 ms per 1080p frame; the WebSocket path is ~10x faster.)
+  const G = { url: null, armed: false, ready: false, frame: null, buf: null, w: 0, h: 0, tick: -1, ms: 0, ws: null, inflight: 0, max: 3, waiters: [], acked: -1, err: null };
   game.filmAfterRender = () => {
     if (!G.armed) return;
     const R = game.renderer; const W = R && R.webgl; if (!W) return;
     const t0 = performance.now();
     const gl = W.getContext();
     const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
-    if (!G.buf || G.buf.length !== w * h * 4) G.buf = new Uint8Array(w * h * 4);
+    if (!G.buf || G.w !== w || G.h !== h) { G.frame = new Uint8Array(16 + w * h * 4); G.buf = G.frame.subarray(16); }
     W.setRenderTarget(null);
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, G.buf);
     G.w = w; G.h = h; G.ready = true; G.tick = game.tick; G.ms = performance.now() - t0;
   };
+  const wake = () => { while (G.waiters.length && G.inflight < G.max) G.waiters.shift()(); };
   film.grab = {
-    arm(url) { G.url = url; G.armed = true; G.ready = false; return true; },
-    disarm() { G.armed = false; G.ready = false; return true; },
-    /** POST the last read frame to `${url}/${frameNo}`; resolves { ok, w, h, readMs, postMs }. */
+    /** url: ws://127.0.0.1:<port> (the rig's frame server). opts.inflight: frames in transit before flush waits. */
+    arm(url, opts = {}) {
+      G.url = url; G.armed = true; G.ready = false; G.inflight = 0; G.err = null; G.acked = -1; G.max = opts.inflight || 3;
+      return new Promise((res, rej) => {
+        const ws = new WebSocket(url); ws.binaryType = 'arraybuffer';
+        ws.onopen = () => { G.ws = ws; res(true); };
+        ws.onerror = () => { G.err = 'websocket error'; rej(new Error('film.grab: cannot open ' + url)); };
+        ws.onclose = () => { G.ws = null; G.inflight = 0; wake(); };
+        ws.onmessage = (e) => {
+          const m = String(e.data);
+          if (m.startsWith('err')) G.err = m;
+          else G.acked = Math.max(G.acked, Number(m.slice(3)));
+          G.inflight = Math.max(0, G.inflight - 1); wake();
+        };
+      });
+    },
+    disarm() { G.armed = false; G.ready = false; if (G.ws) { try { G.ws.close(); } catch (e) { /* */ } } G.ws = null; return true; },
+    /** Send the last read frame as output frame `frameNo`; resolves { ok, w, h, readMs, sendMs, inflight } once sent. */
     async flush(frameNo) {
+      if (G.err) return { ok: false, why: G.err };
       if (!G.ready) return { ok: false, why: 'no frame read since the last flush' };
+      if (!G.ws) return { ok: false, why: 'not armed / socket closed' };
       const t0 = performance.now();
-      const res = await fetch(`${G.url}/${frameNo}?w=${G.w}&h=${G.h}`, { method: 'POST', body: G.buf });
-      G.ready = false;
-      return { ok: res.ok, w: G.w, h: G.h, readMs: Math.round(G.ms * 10) / 10, postMs: Math.round((performance.now() - t0) * 10) / 10 };
+      while (G.inflight >= G.max) await new Promise((r) => G.waiters.push(r)); // eslint-disable-line no-await-in-loop
+      const hdr = new Uint32Array(G.frame.buffer, 0, 4);
+      hdr[0] = 0x4641434b; hdr[1] = frameNo; hdr[2] = G.w; hdr[3] = G.h;
+      G.ws.send(G.frame); G.inflight++; G.ready = false;
+      return { ok: true, w: G.w, h: G.h, readMs: Math.round(G.ms * 10) / 10, sendMs: Math.round((performance.now() - t0) * 10) / 10, inflight: G.inflight };
+    },
+    /** Wait until every sent frame is acknowledged; resolves { acked, err }. */
+    async drain(timeoutMs = 60000) {
+      const t0 = performance.now();
+      while (G.inflight > 0 && G.ws && performance.now() - t0 < timeoutMs) await new Promise((r) => setTimeout(r, 20)); // eslint-disable-line no-await-in-loop
+      return { acked: G.acked, inflight: G.inflight, err: G.err };
     },
     /** Base64 of the last frame (fallback transport when no frame server is reachable). */
     base64() {
