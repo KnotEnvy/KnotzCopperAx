@@ -30,3 +30,7 @@ blender/out/viper_head_sdf_*.npz
 blender/out/viper_head_*/
 tmp/
 progress/qa/model/
+
+# film/trailer-v1
+/node_modules
+.vite-film/

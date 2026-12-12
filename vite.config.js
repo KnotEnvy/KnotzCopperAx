@@ -1,6 +1,9 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  // film/trailer-v1: own dep cache, so this server (:5191) never rewrites the master server's node_modules/.vite
+  // (node_modules is a symlink to the master tree's).
+  cacheDir: '.vite-film',
   server: {
     port: 5190,
     strictPort: true,
