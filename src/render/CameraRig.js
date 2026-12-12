@@ -207,6 +207,10 @@ export class CameraRig {
     if (!FILM.on || !f || !f.pos || !f.look) return false;
     const cam = this.camera;
     if (this._filmNear0 === undefined) this._filmNear0 = cam.near;
+    // The gameplay transform this frame would have had: restored after the draw (restoreGameCam), because a few sim
+    // reads use the camera (bosses pick their side from camera z), so the simulation never sees the director camera.
+    const g = this._gameCam || (this._gameCam = { pos: new THREE.Vector3(), quat: new THREE.Quaternion(), fov: 0, near: 0, set: false });
+    g.pos.copy(cam.position); g.quat.copy(cam.quaternion); g.fov = cam.fov; g.near = cam.near; g.set = true;
     cam.position.set(f.pos[0], f.pos[1], f.pos[2]);
     cam.up.set(0, 1, 0);
     this._lookAt.set(f.look[0], f.look[1], f.look[2]);
@@ -215,6 +219,7 @@ export class CameraRig {
     const fov = f.fov ?? cam.fov, near = f.near ?? this._filmNear0;
     if (cam.fov !== fov || cam.near !== near) { cam.fov = fov; cam.near = near; cam.updateProjectionMatrix(); }
     cam.updateMatrixWorld(true);
+    (this.filmCamera || (this.filmCamera = new THREE.PerspectiveCamera())).copy(cam); // what this frame was drawn with (probe)
     const lighting = this.game.renderer && this.game.renderer.lighting;
     if (lighting) {
       const fo = f.focus || f.look;
@@ -224,9 +229,21 @@ export class CameraRig {
     return true;
   }
 
+  /** film/trailer-v1 H1: after the draw, put the gameplay transform back on the camera (Game.renderFrame → film). */
+  restoreGameCam() {
+    const g = this._gameCam;
+    if (!g || !g.set) return;
+    const cam = this.camera;
+    cam.position.copy(g.pos); cam.quaternion.copy(g.quat);
+    if (cam.fov !== g.fov || cam.near !== g.near) { cam.fov = g.fov; cam.near = g.near; cam.updateProjectionMatrix(); }
+    cam.updateMatrixWorld(true);
+    g.set = false;
+  }
+
   /** film/trailer-v1 H1: clear the director camera (back to the game camera; near plane restored). */
   clearFilmCam() {
     this.filmCam = null;
+    this.filmCamera = null;
     if (this._filmNear0 !== undefined && this.camera.near !== this._filmNear0) { this.camera.near = this._filmNear0; this.camera.updateProjectionMatrix(); }
   }
 

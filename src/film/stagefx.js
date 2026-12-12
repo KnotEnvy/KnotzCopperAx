@@ -1,4 +1,333 @@
-// film/trailer-v1 — stage-side film hooks (H11 props, H12 cast/walkTo, H13 lights, H15 launch, H16 ending camp).
+// film/trailer-v1 — stage-side film hooks (installed by film.js only with &film=1). Contract: capture/RIG.md.
+//
+//   H13 film.light(name, value, rampTicks = 0, opts) / film.lights()       stage 5 named light groups
+//         'relicShaft'  the gold shaft over the altar + its point light + the relic's two glow cards + the analytic relic
+//                       light on the floor/throne (S5.s5Relic). 0 = the Ax is a dark shape. Multiplier, default 1.
+//         'relicRunes'  the relic's own emission ('#ff9a3a' x 0.55, dim) revealed along its length: value = how far the
+//                       lit region has run (0..1); opts.dir 'down' (default: from the top of the hanging Ax, its haft
+//                       and pommel spike, down to the head) or 'up' (head first); opts.gain scales it (default 1;
+//                       4-10 reads as molten), opts.soft = edge width in m (default 0.18). Options stick until changed.
+//         'witchfire'   every brazier (flames, glow cards, heat haze, the analytic pools and the two green point
+//                       lights); 'witchfire/3' or opts.index = one brazier, which then overrides the group value (setting
+//                       'witchfire' again clears the singles). Multiplier, default 1.
+//       Ramps run on simulation ticks (frozen during hitstop, slowed by the step); value applies from the next render.
+//   H16 film.ending('camp', opts) → Promise           the ending's own camp vignette (ending.js B2) with no captions or fade
+//   H11 film.prop({ id, url, pos, rot, scale, visible, shadows }) → Promise<{ id, box }>   GLB into the env group
+//       film.propSet(id, { pos, rot, scale, visible }) · film.propHeat(id, heat | { logo, line, strike, radius }, opts)
+//       film.fx(kind, pos, opts)                      the game's own VFX: 'embers' | 'hitspark' | 'sparks' | any effect id
+//   H12 film.cast({ heroes, spots }) → Promise<ids>  scripted heroes (the ending's spawnHeroes)
+//       film.walkTo(actor, x, z, opts) · film.pose(actor, clip, fade)   (levels/stages/bonus/camp.js)
+//   H15 film.launch(actor, { to, apex, ticks, clip, then, after })   scripted ballistic arc (the kicked thief → the logo)
+import * as THREE from 'three';
+import { HERO_IDS } from '../core/config.js';
+import { createHero } from '../characters/spawnHero.js';
+import { installScriptStates, pose, walkTo } from '../levels/stages/bonus/camp.js';
+import { S5, updateFires } from '../levels/stages/stage5/shading.js';
+import { prepareLogo, setLogoHeat, heatLight } from './kca_logo_heat.js';
+import { reportError } from '../core/log.js';
+
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
 export function installStageFx(game, film) {
-  void game; void film;
+  const simT = () => game.tick + (game.alpha || 0);
+
+  // ======================================================================================== H13 stage 5 light groups
+  const ramps = new Map(); // key → { from, to, t0, ticks }
+  const cur = (key, def = 1) => {
+    const r = ramps.get(key); if (!r) return def;
+    const u = r.ticks > 0 ? clamp01((simT() - r.t0) / r.ticks) : 1;
+    return r.from + (r.to - r.from) * u;
+  };
+  let S = null; // stage-5 handles, found once per env
+  const C_RELIC = new THREE.Color('#ffaa48'), C_GREEN = new THREE.Color('#48ff84');
+  const find5 = () => {
+    const env = game.levels && game.levels.env;
+    const hall = env && env.hall;
+    if (!hall || !hall.fires || !hall.relic) return null;
+    if (S && S.env === env) return S;
+    const relic = hall.relic, root = relic.parent || game.scene;
+    const s = { env, hall, relic, root, shaft: null, relicLight: null, green: [], inst: [], relicGlows: [], runeMats: null, set: new WeakMap() };
+    root.traverse((o) => {
+      if (o.isMesh && o.material && o.material.isShaderMaterial && o.material.uniforms && o.material.uniforms.s5Time && o.geometry && o.geometry.type === 'CylinderGeometry') s.shaft = o;
+      if (o.isPointLight) { if (o.color.equals(C_RELIC)) s.relicLight = o; else if (o.color.equals(C_GREEN)) s.green.push(o); }
+    });
+    // the hall's fire kit (flames / glow cards / heat haze are instanced): map each instance to its brazier or the relic
+    const kits = []; root.traverse((o) => { if (o.name === 'fireKit') kits.push(o); });
+    const m = new THREE.Matrix4(), p = new THREE.Vector3();
+    const rp = relic.position;
+    for (const kit of kits) for (const im of kit.children) {
+      if (!im.isInstancedMesh) continue;
+      const attr = im.geometry.getAttribute(im.name === 'fireGlow' ? 'iG' : 'iSeed');
+      if (!attr || !['flames', 'fireGlow', 'fireHeat'].includes(im.name)) continue;
+      const glow = im.name === 'fireGlow';
+      const map = [];
+      for (let i = 0; i < im.count; i++) {
+        im.getMatrixAt(i, m); p.setFromMatrixPosition(m);
+        let owner = -2;
+        hall.fires.forEach((T, k) => { if (Math.abs(p.x - T.x) < 0.3 && Math.abs(p.z - T.z) < 0.3 && p.y > 0.3 && p.y < 4.5) owner = k; });
+        if (owner < 0 && Math.abs(p.x - rp.x) < 0.3 && Math.abs(p.z - rp.z) < 0.6 && Math.abs(p.y - rp.y) < 0.8) owner = -1;
+        if (owner === -2) continue;
+        const a = attr.array;
+        map.push({ i, owner, base: glow ? [a[i * 4], a[i * 4 + 1], a[i * 4 + 2]] : [a[i * 4 + 1]] });
+      }
+      if (map.length) s.inst.push({ im, attr, glow, map, last: null });
+    }
+    S = s;
+    return s;
+  };
+  // an intensity the game rewrites every tick (lights, uniforms): scale the game's value, never our own
+  const scaled = (obj, key, k) => {
+    const st = S.set.get(obj) || {}; const v = obj[key];
+    if (st.v === undefined || v !== st.v) st.base = v;  // the game wrote a fresh value since our last write
+    obj[key] = st.base * k; st.v = obj[key]; S.set.set(obj, st);
+  };
+  const patchShaft = (s) => {
+    const mat = s.shaft && s.shaft.material;
+    if (!mat || mat.uniforms.uFilmK) return;
+    mat.uniforms.uFilmK = { value: 1 };
+    mat.fragmentShader = mat.fragmentShader.replace('uniform float s5Time;', 'uniform float s5Time; uniform float uFilmK;').replace('* a * 0.22, 1.0)', '* a * 0.22 * uFilmK, 1.0)');
+    mat.needsUpdate = true;
+  };
+  const patchRunes = (s) => {
+    if (s.runeMats) return;
+    s.runeMats = [];
+    const u = { uRuneFront: { value: 1e4 }, uRuneSoft: { value: 0.18 }, uRuneGain: { value: 1 }, uRuneDir: { value: 1 } };
+    s.runeU = u;
+    s.relic.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      for (const mat of Array.isArray(o.material) ? o.material : [o.material]) {
+        if (!mat.emissive || s.runeMats.includes(mat)) continue;
+        const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey;
+        mat.onBeforeCompile = (sh, r) => {
+          if (prev) prev.call(mat, sh, r);
+          Object.assign(sh.uniforms, u);
+          sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFilmWY;')
+            .replace('#include <project_vertex>', '#include <project_vertex>\nvFilmWY = (modelMatrix * vec4(transformed, 1.0)).y;');
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFilmWY;\nuniform float uRuneFront, uRuneSoft, uRuneGain, uRuneDir;')
+            .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= uRuneGain * smoothstep(-uRuneSoft, uRuneSoft, uRuneDir * (vFilmWY - uRuneFront));');
+        };
+        mat.customProgramCacheKey = () => (prevKey ? prevKey.call(mat) : '') + '|filmRunes';
+        mat.needsUpdate = true;
+        s.runeMats.push(mat);
+      }
+    });
+    s.runeBox = new THREE.Box3();
+  };
+  const LIGHTS = ['relicShaft', 'relicRunes', 'witchfire'];
+  film.light = (name, value, rampTicks = 0, opts = {}) => {
+    const s = find5();
+    if (!s) return { ok: false, why: 'film.light: stage 5 env not loaded (H13 is stage 5 only)' };
+    let key = String(name), idx = opts.index;
+    const mm = /^witchfire[/[](\d+)\]?$/.exec(key); if (mm) idx = Number(mm[1]);
+    if (key.startsWith('witchfire')) key = idx !== undefined && idx !== null ? `witchfire/${idx}` : 'witchfire';
+    if (!LIGHTS.includes(key) && !key.startsWith('witchfire/')) return { ok: false, why: `unknown light '${name}' (${LIGHTS.join(', ')}, witchfire/<i>)` };
+    if (key === 'relicShaft') patchShaft(s);
+    if (key === 'relicRunes') {
+      patchRunes(s);
+      if (opts.gain !== undefined) s.runeU.uRuneGain.value = opts.gain;
+      if (opts.soft !== undefined) s.runeU.uRuneSoft.value = opts.soft;
+      if (opts.dir !== undefined) s.runeU.uRuneDir.value = opts.dir === 'up' ? -1 : 1;
+    }
+    if (key === 'witchfire') for (const k of [...ramps.keys()]) if (k.startsWith('witchfire/')) ramps.delete(k); // the group overrides singles
+    ramps.set(key, { from: cur(key, 1), to: Number(value), t0: simT(), ticks: Math.max(0, rampTicks | 0) });
+    return { ok: true, key, from: ramps.get(key).from, to: Number(value), ticks: rampTicks | 0, fires: s.hall.fires.length };
+  };
+  film.lights = () => {
+    const s = find5();
+    return s ? { stage5: true, fires: s.hall.fires.length, values: Object.fromEntries([...ramps.keys()].map((k) => [k, +cur(k).toFixed(4)])), shaft: !!s.shaft, relicLight: !!s.relicLight, green: s.green.length, instances: s.inst.map((x) => [x.im.name, x.map.length]) } : { stage5: false };
+  };
+  const applyLights = () => {
+    if (!ramps.size) return;
+    const s = find5(); if (!s) return;
+    const shaftK = cur('relicShaft', 1), all = cur('witchfire', 1);
+    const fireK = s.hall.fires.map((_, k) => (ramps.has(`witchfire/${k}`) ? cur(`witchfire/${k}`, 1) : all)); // a single brazier overrides the group
+    // shaft, relic light, analytic relic light
+    if (s.shaft && s.shaft.material.uniforms.uFilmK) { s.shaft.material.uniforms.uFilmK.value = shaftK; s.shaft.visible = shaftK > 1e-4; }
+    if (s.relicLight) scaled(s.relicLight, 'intensity', shaftK);
+    if (S5.s5Relic && S5.s5Relic.value) scaled(S5.s5Relic.value, 'w', shaftK);
+    // runes: the lit region grows from the blade tip (top) down to the haft
+    if (s.runeMats && ramps.has('relicRunes')) {
+      s.runeBox.setFromObject(s.relic);
+      const v = clamp01(cur('relicRunes', 1)), soft = s.runeU.uRuneSoft.value, hi = s.runeBox.max.y + soft, lo = s.runeBox.min.y - soft;
+      s.runeU.uRuneFront.value = s.runeU.uRuneDir.value > 0 ? hi + (lo - hi) * v : lo + (hi - lo) * v;
+    }
+    // braziers: the analytic pools (T.on) re-evaluated now, the instanced flames / glows / haze, the green lights
+    s.hall.fires.forEach((T, k) => { T.on = fireK[k]; });
+    try { const f = game.cameraRig && game.cameraRig.focus; updateFires(s.hall.fires, S5.s5Time.value, f ? f.x : 0); } catch (e) { /* visual only */ }
+    for (const L of s.green) {
+      const k = s.hall.fires.findIndex((T) => Math.abs(T.x - L.position.x) < 0.01 && Math.abs(T.z + 0.8 - L.position.z) < 0.01);
+      scaled(L, 'intensity', k >= 0 ? fireK[k] : all);
+    }
+    for (const g of s.inst) {
+      const a = g.attr.array; let dirty = false;
+      for (const e of g.map) {
+        const k = e.owner === -1 ? shaftK : fireK[e.owner];
+        if (g.glow) { for (let c = 0; c < 3; c++) { const v = e.base[c] * k; if (a[e.i * 4 + c] !== v) { a[e.i * 4 + c] = v; dirty = true; } } }
+        else { const v = e.base[0] * k; if (a[e.i * 4 + 1] !== v) { a[e.i * 4 + 1] = v; dirty = true; } }
+      }
+      if (dirty) g.attr.needsUpdate = true;
+    }
+  };
+
+  // ======================================================================================== H11 props + heat + fx
+  const props = new Map(); // id → { root, heat, light, url }
+  const _v = new THREE.Vector3();
+  const place = (o, { pos, rot, scale, visible } = {}) => {
+    if (pos) o.position.set(pos[0], pos[1], pos[2]);
+    if (rot) o.rotation.set(rot[0] || 0, rot[1] || 0, rot[2] || 0);
+    if (scale !== undefined) { if (Array.isArray(scale)) o.scale.set(scale[0], scale[1], scale[2]); else o.scale.setScalar(scale); }
+    if (visible !== undefined) o.visible = !!visible;
+    o.updateMatrixWorld(true);
+  };
+  film.prop = (o) => {
+    const id = o.id || 'prop';
+    const url = o.url || o.glb || (id === 'logo' ? '/film/kca_logo.glb' : null);
+    if (!url) return Promise.reject(new Error('film.prop: url'));
+    const loader = game.assets && game.assets.loader;
+    const p = (async () => {
+      const gl = await loader.loadAsync(url);
+      const root = gl.scene; root.name = `filmProp_${id}`;
+      if (o.shadows) root.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+      place(root, { pos: o.pos || [0, 0, 0], rot: o.rot, scale: o.scale ?? 1, visible: o.visible ?? true });
+      const parent = (game.renderer && game.renderer.envGroup) || game.scene;
+      if (props.has(id)) { const old = props.get(id); old.root.removeFromParent(); if (old.light) old.light.removeFromParent(); }
+      parent.add(root);
+      // the heat light exists from the start (intensity 0), so no program recompiles when the logo first heats up
+      const light = new THREE.PointLight(0xffffff, 0, 0, 2); parent.add(light);
+      const rec = { root, url, heat: null, light, lightOffset: o.lightOffset || [0, 0, 1.5] };
+      props.set(id, rec);
+      light.position.copy(root.localToWorld(_v.set(...rec.lightOffset)));
+      const box = new THREE.Box3().setFromObject(root);
+      return { id, url, box: [box.min.toArray().map((v) => +v.toFixed(3)), box.max.toArray().map((v) => +v.toFixed(3))] };
+    })();
+    return game.track ? game.track(p) : p;
+  };
+  film.propSet = (id, o) => {
+    const r = props.get(id); if (!r) return false;
+    place(r.root, o);
+    if (r.light) r.light.position.copy(r.root.localToWorld(_v.set(...r.lightOffset)));
+    return true;
+  };
+  /** heat: number (whole logo) or { logo, line, strike:[x,y,z] (GLB space), radius }; opts.light=false: no point light. */
+  film.propHeat = (id, heat, opts = {}) => {
+    const r = props.get(id); if (!r) return false;
+    if (!r.heat) r.heat = prepareLogo(r.root, THREE, { spread: opts.spread ?? true });
+    const h = typeof heat === 'number' ? { logo: heat } : (heat || {});
+    setLogoHeat(r.heat, h);
+    if (r.light) {
+      const k = Math.max(h.logo || 0, (h.line || 0) * 0.6);
+      if (opts.light === false || k <= 0) r.light.intensity = 0;
+      else { const L = heatLight(k); r.light.color.setRGB(L.color[0], L.color[1], L.color[2]); r.light.intensity = L.intensity * (opts.lightGain ?? 1); }
+    }
+    return true;
+  };
+  film.propInfo = () => [...props.entries()].map(([id, r]) => ({ id, url: r.url, visible: r.root.visible, pos: r.root.position.toArray(), heat: !!r.heat }));
+  const FX = { embers: 'fx_embers', hitspark: 'hit_spark', sparks: 'hit_spark', shockwave: 'fx_shockwave', smoke: 'fx_smoke', flame: 'fx_flame' };
+  /** The game's own effects at a point: film.fx('embers', [x,y,z], { count, radius, rise }), film.fx('hitspark', p, { level, dir }). */
+  film.fx = (kind, pos, opts = {}) => {
+    const v = game.vfx; if (!v || !v.spawn) return false;
+    const P = { x: pos[0], y: pos[1], z: pos[2] };
+    const id = FX[kind] || kind;
+    const o = id === 'hit_spark' ? { point: P, pos: P, dir: 1, level: kind === 'sparks' ? 'light' : 'heavy', damage: 10, ...opts } : { pos: P, point: P, ...opts };
+    v.spawn(id, o);
+    return true;
+  };
+
+  // ======================================================================================== H12 cast / walkTo / pose
+  const actorOf = (q) => {
+    if (q && typeof q === 'object' && q.pos) return q;
+    const A = game.world.actors;
+    if (q === 'p1' || q === 'p2') return A.find((a) => a.kind === 'hero' && a.playerIndex === (q === 'p1' ? 0 : 1)) || null;
+    return A.find((a) => a.id === q) || null;
+  };
+  film.cast = async ({ heroes = HERO_IDS, spots = [] } = {}) => {
+    const out = [];
+    for (let i = 0; i < heroes.length && i < spots.length; i++) {
+      const s = spots[i];
+      try {
+        const pr = createHero(game, heroes[i], { x: s.x, z: s.z, playerIndex: Math.min(i, 1), facing: s.facing || 1 });
+        const h = await (game.track ? game.track(pr) : pr);
+        h.boundsMode = 'none'; h.godMode = true; h.hurtable = false;
+        game.world.add(h);
+        installScriptStates(h);
+        pose(h, s.clip || 'idle', 0.01);
+        out.push(h.id);
+      } catch (e) { reportError('film.cast', e); }
+    }
+    return out;
+  };
+  film.walkTo = (q, x, z, opts = {}) => { const a = actorOf(q); if (!a) return false; if (a.brain !== undefined && opts.brain !== true) a.brain = null; a.boundsMode = 'none'; walkTo(a, x, z, opts); return true; };
+  film.pose = (q, clip, fade = 0.25) => { const a = actorOf(q); if (!a) return false; pose(a, clip, fade); return true; };
+
+  // ======================================================================================== H15 scripted launch
+  /** film.launch(actor, { to:[x,y,z], apex (m above the higher end), ticks, clip, spin (turns), then: 'hold'|'hide'|'drop', after:[vx,vy,vz] }) */
+  film.launch = (q, o = {}) => {
+    const a = actorOf(q); if (!a || !o.to) return false;
+    const from = [a.pos.x, a.pos.y, a.pos.z], to = o.to, ticks = Math.max(1, o.ticks || 60);
+    const top = Math.max(from[1], to[1]) + (o.apex ?? 2);
+    // one parabola (constant 'gravity') through y0 at u=0, its apex `top` at u=us and y1 at u=1: y = top - K (u - us)^2
+    const y0 = from[1], y1 = to[1];
+    const s0 = Math.sqrt(Math.max(1e-6, top - y0)), s1 = Math.sqrt(Math.max(1e-6, top - y1));
+    const us = s0 / (s0 + s1), K = (top - y0) / (us * us);
+    const arc = (u) => [from[0] + (to[0] - from[0]) * u, top - K * (u - us) * (u - us), from[2] + (to[2] - from[2]) * u];
+    installScriptStates(a);
+    const t0 = game.tick;
+    a.fsm.define({
+      filmLaunch: {
+        enter(x) { x.skipPhysics = true; x.boundsMode = 'none'; x.solid = false; x.hurtable = false; x.brain = null; x.grounded = false; x.play(o.clip || 'knockdown', { restart: true, fade: 0.05, fallback: ['knockdown', 'hit_high', 'idle'] }); },
+        update(x) {
+          const u = Math.min(1, (game.tick - t0 + 1) / ticks); // first scripted tick = 1/ticks; arrives on tick `ticks`
+          const p = arc(u); x.pos.set(p[0], p[1], p[2]);
+          if (o.spin && x.body) x.body.rotation.x = u * o.spin * Math.PI * 2;
+          if (u >= 1) {
+            if (o.then === 'hide') { x.view.visible = false; return undefined; }
+            if (o.then === 'drop') { x.skipPhysics = false; x.gravityScale = 1; const v = o.after || [0, 0, 0]; x.vel.set(v[0], v[1], v[2]); return 'filmFall'; }
+          }
+          return undefined;
+        },
+        exit(x) { if (x.body) x.body.rotation.x = 0; },
+      },
+      filmFall: {
+        update(x) { if (x.landedThisTick || x.grounded) { x.solid = true; x.play('down_loop', { fade: 0.1, fallback: ['knockdown', 'idle'] }); return 'campSleep'; } return undefined; },
+      },
+    });
+    a.fsm.go('filmLaunch');
+    return { ok: true, id: a.id, from, to, ticks, apexAt: +us.toFixed(3) };
+  };
+
+  // ======================================================================================== H16 the ending's camp vignette
+  film.ending = async (which = 'camp', opts = {}) => {
+    if (which !== 'camp') throw new Error(`film.ending: only 'camp' (B2) is wired, not '${which}'`);
+    const g = game, cam = g.cameraRig;
+    // park the flow in an inert state (title/attract/stage logic stops; the title screen hides through its own exit)
+    if (g.flow) { if (!g.flow.states.film) g.flow.define({ film: { enter() {}, update() {} } }); await g.flow.go('film'); }
+    if (g.ui && g.ui.hideAll) try { g.ui.hideAll(); } catch (e) { /* */ }
+    // ending.js clearScene('bonus')
+    if (g.bots) g.bots.dispose();
+    g.world.clear();
+    if (g.vfx) g.vfx.clear();
+    if (g.ai && g.ai.reset) g.ai.reset();
+    const p = g.levels.load('bonus', { script: false });
+    await (g.track ? g.track(p) : p);
+    if (cam) { cam.manual = true; cam.clearDrama(); cam.clearLock(); cam.trauma = 0; }
+    if (g.ui && g.ui.hud) g.ui.hud.show(false);
+    // B2: two by the fire, one asleep, the restored Ax standing watch with its own warm light
+    const heroes = opts.heroes || HERO_IDS;
+    const ids = await film.cast({ heroes, spots: opts.spots || [{ x: -1.7, z: 0.35, facing: 1 }, { x: 1.8, z: 0.4, facing: -1 }, { x: 2.8, z: 0.6, facing: -1, clip: 'down_loop' }] });
+    let ax = null;
+    try {
+      const res = await g.assets.instance('weapon_copperax');
+      if (res && res.root && res.source !== 'placeholder') {
+        ax = res.root; ax.position.set(-1.25, 0.28, -2.1); ax.rotation.set(0, 0.5, -0.12); ax.scale.setScalar(1.3); g.renderer.envGroup.add(ax);
+        const l = new THREE.PointLight('#ffb45a', 5, 5, 2); l.position.set(-1.25, 1.2, -1.6); g.renderer.envGroup.add(l);
+        const t0 = g.time;
+        g.addSystem({ name: 'film-camp-ax', order: 86, update() { l.intensity = 5 + Math.sin((g.time - t0) * 2) * 1.2; } });
+      }
+    } catch (e) { reportError('film.ending.ax', e); }
+    // the vignette's own first camera (ending.js shot(): from [0.4, 3.0, 11.5] looking at [0, 1.2, -1], fov 32)
+    if (opts.cam !== false) film.cam({ pos: [0.4, 3.0, 11.5], look: [0, 1.2, -1], fov: 32, focus: [0, 0, 0] });
+    return { heroes: ids, ax: !!ax, env: g.levels.info ? g.levels.info() : null };
+  };
+
+  game.addSystem({ name: 'film-stagefx', order: 89, freezable: false, render() { try { applyLights(); } catch (e) { reportError('film.light', e); } } });
 }

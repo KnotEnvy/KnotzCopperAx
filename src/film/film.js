@@ -117,15 +117,17 @@ export async function installFilm(game) {
     return n;
   };
   const _v = new THREE.Vector3();
+  /** The camera the last frame was drawn with (the director camera when one is set; the gameplay one otherwise). */
+  const drawCam = () => (rig && rig.filmCam && rig.filmCamera) || game.camera;
   const project = (x, y, z) => {
-    const cam = game.camera, R = game.renderer;
+    const cam = drawCam(), R = game.renderer;
     _v.set(x, y, z).project(cam);
     const W = R ? R.width : innerWidth, H = R ? R.height : innerHeight;
     return [Math.round((_v.x * 0.5 + 0.5) * W * 10) / 10, Math.round((-_v.y * 0.5 + 0.5) * H * 10) / 10, _v.z < 1 ? 1 : 0];
   };
   film.project = (p) => project(p[0], p[1], p[2]);
   film.probe = ({ bones = true, events = true } = {}) => {
-    const cam = game.camera;
+    const cam = drawCam();
     if (cam) { cam.updateMatrixWorld(true); }
     const out = {
       tick: game.tick, frozen: game.frozenTicks || 0, time: r3(game.time), real: r3(game.realTime), timeScale: game.timeScale, freeze: game.freeze,
@@ -179,7 +181,9 @@ export async function installFilm(game) {
   // (fetch POST ran at ~10 MB/s in this Chrome: 845 ms per 1080p frame; the WebSocket path is ~10x faster.)
   const G = { url: null, armed: false, ready: false, frame: null, buf: null, w: 0, h: 0, tick: -1, ms: 0, ws: null, inflight: 0, max: 3, waiters: [], acked: -1, err: null };
   game.filmAfterRender = () => {
-    if (!G.armed) return;
+    try { if (G.armed) readFrame(); } finally { if (rig && rig.restoreGameCam) rig.restoreGameCam(); } // H1: sim sees the gameplay camera
+  };
+  const readFrame = () => {
     const R = game.renderer; const W = R && R.webgl; if (!W) return;
     const t0 = performance.now();
     const gl = W.getContext();
