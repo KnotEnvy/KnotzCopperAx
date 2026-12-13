@@ -1,5 +1,8 @@
 # KnotzCopperAx — Reference Library
 
+> The images themselves are third-party screenshots (Sega and other studios). They stay local and on the D backup
+> (`D:\Projects\CopperAx\private-refs`) and are git-ignored, so they never reach the public repository.
+
 These are real screenshots, official art and live real-time captures that critics use for blind comparisons (`tools/blindpair.mjs`).
 
 > **Internal comparison only.** Every image here belongs to its rights holder (SEGA, Dotemu/Lizardcube/Guard Crush, Supamonks, Tribute, Frozenbyte, Modus/Secret Base, Supergiant, Stoic, Echtra, Sloclap, Tango, Playground, Hi-Rez, Valve). Never ship, publish, bundle, texture-trace or commit them into `public/`. The page and asset pipeline must never reference `refs/`.

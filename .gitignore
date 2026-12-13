@@ -41,3 +41,7 @@ progress/tmp_*.log
 # film/trailer-v1
 /node_modules
 .vite-film/
+
+# Third-party game screenshots: local reference only, never in the public repo (backup: D:\Projects\CopperAx\private-refs)
+refs/golden-axe/
+refs/modern/
