@@ -5,12 +5,36 @@ export const FIRE_CLIPS = Object.freeze({ flame: 0, fireBurst: 1, smoke: 2, embe
   // r12 procedural combustion (same program): rows >= 8 are evaluated in the shader, the fraction carries a per-instance seed.
   blaze: 8, burn: 9, ignite: 10, glow: 11 });
 const PROC = 8;
+const ATLAS_URL = '/assets/vfx/fire-hit-atlas.png';
 let atlas, ready;
+/**
+ * Load the atlas once. catch-up r35: a failed fetch used to reject this cached promise, which failed VfxSystem.preload()
+ * and swapped the WHOLE vfx service for the null one for the session. Now: up to 3 attempts (0.4 s / 1.2 s backoff), then
+ * resolve anyway with a 1×1 transparent image — the authored atlas rows draw nothing, the procedural rows (>= PROC:
+ * blaze/burn/ignite/glow) and every other effect keep working. atlas.userData.failed says it happened.
+ */
 export function preloadFireLibrary() {
   if (!ready) {
-    ready = new Promise((resolve, reject) => {
-      atlas = new THREE.TextureLoader().load('/assets/vfx/fire-hit-atlas.png', resolve, undefined, reject);
-    });
+    atlas = new THREE.Texture();
+    ready = (async () => {
+      const loader = new THREE.TextureLoader(); // (the node contract tools stub TextureLoader.prototype.load)
+      for (let i = 0; i < 3; i++) {
+        if (i) await new Promise((r) => setTimeout(r, i === 1 ? 400 : 1200));
+        try {
+          // a retry bypasses the HTTP cache (Chromium may have cached the failed answer)
+          const t = await new Promise((res, rej) => loader.load(i ? `${ATLAS_URL}?retry=${i}` : ATLAS_URL, res, undefined, rej));
+          if (t && t.image) { atlas.image = t.image; atlas.needsUpdate = true; }
+          return atlas;
+        } catch (e) { /* next attempt */ }
+      }
+      console.warn('[KCA] vfx: fire atlas ' + ATLAS_URL + ' failed to load 3 times — continuing without it (procedural fire still works)');
+      if (typeof document !== 'undefined') { // transparent 1×1: premultiplied (0,0,0,0) adds nothing
+        const c = document.createElement('canvas'); c.width = c.height = 1;
+        atlas.image = c; atlas.needsUpdate = true;
+      }
+      atlas.userData.failed = true;
+      return atlas;
+    })();
     atlas.colorSpace = THREE.SRGBColorSpace;
     atlas.generateMipmaps = true; // padded cells + bounded gradients keep mip footprints inside each clip
     atlas.wrapS = atlas.wrapT = THREE.ClampToEdgeWrapping;

@@ -56,14 +56,17 @@ export class AssetLoader {
     return this._gltfLow(id);
   }
 
-  /** The Low-tier GLB path (unchanged by HD r34; also the fallback of a failed HD variant). */
+  /** The Low-tier GLB path (unchanged by HD r34; also the fallback of a failed HD variant).
+   *  catch-up r35: a NETWORK failure (fetch threw, 5xx / 408 / 429, body cut off) is retried twice (0.5 s, 1.5 s) and, if it
+   *  still fails, NOT cached — the next gltf(id) (next stage, a continue) tries again instead of a placeholder for the
+   *  session. A real miss (404, the SPA's index.html, not a GLB) or a parse failure stays cached as null like before. */
   _gltfLow(id) {
     if (this.cache.has(id)) return this.cache.get(id);
     const p = (async () => {
       try {
-        const res = await fetch(this.lowUrl(id) + this.bust, { cache: 'no-cache' });
-        if (!res.ok) return null;
-        const buf = await res.arrayBuffer();
+        const buf = await fetchRetry(this.lowUrl(id) + this.bust, id);
+        if (buf === TRANSIENT) { if (this.cache.get(id) === p) this.cache.delete(id); return null; }
+        if (!buf) return null;
         if (buf.byteLength < 12) return null;
         const magic = new Uint32Array(buf, 0, 1)[0];
         if (magic !== 0x46546c67) return null; // 'glTF'
@@ -254,6 +257,27 @@ export class AssetLoader {
   }
 }
 
+// ------------------------------------------------------------------ catch-up r35: fetch retries
+const TRANSIENT = Symbol('transient');
+const RETRY_MS = [500, 1500];
+const transientStatus = (s) => s >= 500 || s === 408 || s === 429;
+/** GET → ArrayBuffer; null for a definite miss (404 etc. / an HTML page); TRANSIENT when every attempt hit a network error. */
+async function fetchRetry(url, id) {
+  for (let i = 0; ; i++) {
+    let why = null;
+    try {
+      const res = await fetch(url, { cache: 'no-cache' });
+      if (res.ok) {
+        if (/text\/html/i.test(res.headers.get('content-type') || '')) return null; // Vite / host SPA fallback: file missing
+        try { return await res.arrayBuffer(); } catch (e) { why = e; } // body cut off mid-download
+      } else if (!transientStatus(res.status)) return null;
+      else why = new Error(`HTTP ${res.status}`);
+    } catch (e) { why = e; } // offline, DNS, connection reset
+    if (i >= RETRY_MS.length) { warnOnce(`asset-net:${id}`, `${id}: network error after ${i + 1} tries (${(why && why.message) || why}) — will retry on the next load`); return TRANSIENT; }
+    await new Promise((r) => setTimeout(r, RETRY_MS[i]));
+  }
+}
+
 // ------------------------------------------------------------------ perf-1650: texture budget
 // Blender exports 2048² albedo/normal/ORM atlases for every character and 1024² for weapons: ~64 MB of VRAM per
 // enemy/tier GLB (RGBA8 + mips) and ~1 GB per stage on a 4 GB GTX 1650 Ti, with multi-second driver stalls once VRAM
@@ -280,15 +304,23 @@ function resizeWorker() {
   if (_tw !== null) return _tw || null;
   try {
     _tw = new Worker(new URL('./texResize.worker.js', import.meta.url), { type: 'module' });
-    _tw.onmessage = (e) => { const j = _twJobs.get(e.data.id); if (!j) return; _twJobs.delete(e.data.id); if (e.data.out) j.res(e.data.out); else j.rej(Object.assign(new Error(e.data.error || 'resize failed'), { bmp: e.data.bmp })); };
-    _tw.onerror = () => { for (const j of _twJobs.values()) j.rej(new Error('worker error')); _twJobs.clear(); _tw = false; };
+    _tw.onmessage = (e) => { const j = _twJobs.get(e.data.id); if (!j) { if (e.data.out) e.data.out.close(); return; } _twJobs.delete(e.data.id); clearTimeout(j.timer); if (e.data.out) j.res(e.data.out); else j.rej(new Error(e.data.error || 'resize failed')); };
+    _tw.onerror = () => { for (const j of _twJobs.values()) { clearTimeout(j.timer); j.rej(new Error('worker error')); } _twJobs.clear(); try { _tw.terminate(); } catch (e) { /* gone */ } _tw = false; };
   } catch (e) { _tw = false; }
   return _tw || null;
 }
 function resizeOff(im, w, h) {
   const W = typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap ? resizeWorker() : null;
   if (!W) return createImageBitmap(im, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-  return new Promise((res, rej) => { const id = ++_twSeq; _twJobs.set(id, { res, rej }); W.postMessage({ id, bmp: im, w, h }, [im]); });
+  // catch-up r35: the bitmap is COPIED to the worker, not transferred — a transferred original was detached (0×0) for good
+  // when the worker crashed, leaving a texture with no pixels. The caller closes the original once the resized one is back.
+  // A worker that never answers (hung) cannot hold the GLB forever either: after 30 s the original is kept.
+  return new Promise((res, rej) => {
+    const id = ++_twSeq;
+    const timer = setTimeout(() => { if (_twJobs.delete(id)) rej(new Error('resize worker timed out')); }, 30000);
+    _twJobs.set(id, { res, rej, timer });
+    try { W.postMessage({ id, bmp: im, w, h }); } catch (e) { clearTimeout(timer); _twJobs.delete(id); rej(e); }
+  });
 }
 
 async function fitTextures(gltf, cap, id) {
@@ -301,11 +333,10 @@ async function fitTextures(gltf, cap, id) {
   await Promise.all([...bySource.entries()].map(async ([src, ts]) => {
     const im = src.data, k = cap / Math.max(im.width, im.height);
     try {
-      const off = typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap && resizeWorker();
       const bmp = await resizeOff(im, Math.max(1, Math.round(im.width * k)), Math.max(1, Math.round(im.height * k)));
       src.data = bmp; src.needsUpdate = true;
-      if (!off && im.close) im.close(); // (the worker path transferred + closed the original)
-    } catch (e) { if (e && e.bmp) src.data = e.bmp; warnOnce(`texfit:${id}`, `texture downscale failed for ${id}: ${e && e.message}`); }
+      if (im.close) im.close(); // the worker got a copy (catch-up r35), so the original is still ours to free
+    } catch (e) { warnOnce(`texfit:${id}`, `texture downscale failed for ${id}: ${e && e.message}`); } // src.data = the intact original
   }));
 }
 

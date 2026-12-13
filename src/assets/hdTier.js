@@ -98,7 +98,7 @@ export async function fetchCounted(url, { stallMs = 15000, onBytes = null } = {}
   try {
     arm();
     const res = await fetch(url, { cache: 'no-cache', signal: ac ? ac.signal : undefined });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { transient: res.status >= 500 || res.status === 408 || res.status === 429 });
     if (/text\/html/i.test(res.headers.get('content-type') || '')) throw new Error('missing (server answered with a page)');
     const total = Number(res.headers.get('content-length')) || 0;
     if (onBytes) onBytes(0, total);
@@ -119,9 +119,21 @@ export async function fetchCounted(url, { stallMs = 15000, onBytes = null } = {}
     for (const c of chunks) { all.set(c, o); o += c.byteLength; }
     return all.buffer;
   } catch (e) {
-    if (e && e.name === 'AbortError') throw new Error(`stalled (no bytes for ${stallMs} ms)`);
+    if (e && e.name === 'AbortError') throw Object.assign(new Error(`stalled (no bytes for ${stallMs} ms)`), { transient: true, stalled: true });
+    if (e && e.transient === undefined && /^(TypeError|NetworkError)$/.test(e.name || '')) e.transient = true; // offline / reset / body cut off
     throw e;
   } finally { clearTimeout(timer); }
+}
+
+/** catch-up r35: fetchCounted with 2 retries (0.5 s, 1.5 s) for network errors (not 404 / HTML pages; not a stall, which
+ *  already waited `stallMs`). The final error keeps `.transient` so the caller does not cache the failure. */
+export async function fetchCountedRetry(url, opts) {
+  for (let i = 0; ; i++) {
+    try { return await fetchCounted(url, opts); } catch (e) {
+      if (!(e && e.transient) || e.stalled || i >= 2) throw e;
+      await new Promise((r) => setTimeout(r, i ? 1500 : 500));
+    }
+  }
 }
 
 /** GPU bytes of a texture: compressed mip chain (KTX2 → BC7 etc.) or RGBA8 (+ mips). */
@@ -223,7 +235,7 @@ export class HdTier {
     };
     try {
       const bust = this.loader.bust || '';
-      const bufs = await Promise.all(files.map(([, url], i) => fetchCounted(url + bust, { stallMs: this.stallMs, onBytes: (n, t) => { parts[i].loaded = n; parts[i].total = t; upd(); } })));
+      const bufs = await Promise.all(files.map(([, url], i) => fetchCountedRetry(url + bust, { stallMs: this.stallMs, onBytes: (n, t) => { parts[i].loaded = n; parts[i].total = t; upd(); } })));
       const glb = bufs[0];
       if (glb.byteLength < 12 || new Uint32Array(glb, 0, 1)[0] !== 0x46546c67) throw new Error('not a GLB');
       for (let i = 1; i < files.length; i++) r.side.set(files[i][0], bufs[i]);
@@ -234,6 +246,7 @@ export class HdTier {
       return true;
     } catch (err) {
       r.err = String((err && err.message) || err).slice(0, 200);
+      r.transient = !!(err && err.transient); // catch-up r35: retried on the set's next activation (stage())
       r.ms = Math.round(performance.now() - r.t0);
       if (r.status !== 'evicted') warnOnce(`hd:${e.id}`, `high-detail ${e.kind === 'only' ? 'extra' : 'variant'} ${e.id} unavailable (${e.url}: ${r.err}) — ${e.kind === 'only' ? 'skipped' : 'using the standard asset'}`);
       return false;
@@ -247,6 +260,9 @@ export class HdTier {
     this.active = id;
     const set = this.sets.get(id);
     if (!set || !set.size) return null;
+    // catch-up r35: HD files that fell back to Low on a NETWORK error are not kept as 'low' for the session — the set's
+    // next activation (the stage start after its prefetch, a later visit) fetches them again
+    for (const e of set.values()) { const r = this.recs.get(e.id); if (r && r.e === e && r.status === 'low' && r.transient) { this.recs.delete(e.id); this.jobs.delete(id); } }
     if (this.jobs.has(id)) return this.jobs.get(id);
     const recs = [...set.values()].map((e) => this.load(e));
     const job = { stage: id, recs, t0: performance.now() };

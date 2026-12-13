@@ -469,7 +469,8 @@ export async function prewarmStage(game, { stage, card = null } = {}) {
   // was first rasterised when the HUD appeared at the stage-1 fight start (traced: a 373 ms CrGpuMain
   // RendererRasterWorker flush + a 211 ms one = the 1.0 + 0.6 s realtime-bench gaps, stage 1 only — once per page).
   // HUD portraits (ui/portraits.js) render each hero's head once per page with a synchronous float readback — a
-  // GPU flush + its own fog-less program variants. Do it now, behind the curtain, instead of 0.5 s into the stage.
+  // GPU flush (catch-up r35: portraits now use the stage frame's own programs, same lights and fog, so this costs one render +
+  // the readback, no extra compiles). Do it now, behind the curtain, instead of 0.5 s into the stage.
   try {
     const hud = g.ui && g.ui.hud;
     if (hud && hud.portraits && hud.setPortrait) {

@@ -4,6 +4,7 @@
 // DirectionalLight that lights everything, the wet-surface sky sheen s4Flash, exposure kick, delayed thunder).
 import * as THREE from 'three';
 import { S4 } from './shading.js';
+import { flashScale } from '../../../render/comfort.js';
 
 const SKY_V = /* glsl */`
 varying vec3 vW;
@@ -152,16 +153,19 @@ export function createStorm(ctx, { low = false, skyZ = -280 } = {}) {
         if (v === null) st.seq = null; else f = v * st.seq.power;
       }
       st.flash = f;
-      S4.s4Flash.value = f;
-      skyU.uFlash.value = f;
-      skyU.uBolt.value.w = f * 1.2;
+      // comfort (catch-up r35, render/comfort.js): Options 'flash' scales the screen-wide flash (sky, wet sheen, the flash
+      // light, the exposure kick); st.flash (set-piece cues) and the bolt ribbon itself stay as authored
+      const fs = f * flashScale();
+      S4.s4Flash.value = fs;
+      skyU.uFlash.value = fs;
+      skyU.uBolt.value.w = fs * 1.2;
       boltMat.uniforms.uI.value = Math.min(1, f * 1.4);
       bolt.visible = f > 0.05;
-      light.intensity = f * (low ? 5 : 6);
+      light.intensity = fs * (low ? 5 : 6);
       const cam = game.cameraRig;
       if (cam && cam.focus) { tgt.position.set(cam.focus.x, 0, 0); light.position.set(cam.focus.x - 14, 60, -18); }
       const r = game.renderer;
-      if (r) r.exposureMul = 1 + f * 0.25;
+      if (r) r.exposureMul = 1 + fs * 0.25;
     },
     /** Hold off the random strikes (set pieces script their own). */
     quiet(s) { st.hold = s; },

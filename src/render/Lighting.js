@@ -145,6 +145,15 @@ export class Lighting {
     ground.geometry.dispose(); ground.material.dispose();
   }
 
+  /** catch-up r35: after a WebGL context restore the PMREM render target is a blank texture (render-target contents do
+   *  not survive a loss), so every PBR surface lost its sky reflection: render it again from the current sky. */
+  rebuildEnv() {
+    if (!this.envRT) return;
+    const cur = this.scene.environment, own = cur === this.envRT.texture, k = this.scene.environmentIntensity;
+    this.buildEnv(k ?? 0.5);
+    if (!own) this.scene.environment = cur; // someone swapped in their own environment: keep it (ours is ready again)
+  }
+
   /** Called every render with the camera focus + camera; keeps the sun's shadow frustum on the action. */
   update(focus, camera) {
     this.focus.copy(focus);

@@ -11,6 +11,71 @@
   #app { position: fixed; inset: 0; }
   #game-canvas { display: block; }
 </style>
+<script>
+// Boot guard (catch-up r35). A classic inline script, so it works even when the game's module graph never loads (offline,
+// a missing chunk, a syntax error in a static import) and main.js cannot report anything itself.
+//   window.__kcaBoot.fail(kind, detail)   kind 'webgl' | 'load' | 'generic': plain-language panel + Reload button +
+//                                         collapsible technical detail. main.js calls it; so does this script on its own
+//                                         when the main module fails to load or throws before main.js started.
+// It sits in <head> ahead of the module script (Vite's build moves the entry script into <head>).
+//   window.__kcaBoot.started / .done      set by main.js (module evaluating / game ready): uncaught errors after `done`
+//                                         are the game's own business (core/log.js, &debug toasts) and are ignored here.
+// Uncaught errors while booting are collected (shown in the technical detail if the boot then fails); outside capture
+// mode a quiet toast appears if one of them leaves the boot stuck for 20 s.
+(function () {
+  var B = window.__kcaBoot = { started: false, done: false, errors: [], shown: false };
+  var MSG = {
+    webgl: ['This game needs WebGL 2', 'Your browser could not start WebGL 2 with hardware acceleration, which KnotzCopperAx needs to draw its 3D world. Turn on hardware acceleration (Chrome / Edge: Settings \u2192 System \u2192 \u201cUse graphics acceleration when available\u201d, then restart the browser), update your graphics driver, or try a current Chrome, Edge or Firefox.'],
+    load: ['The game files did not load', 'Part of the game could not be downloaded. Check your internet connection and reload the page.'],
+    generic: ['Something went wrong while starting', 'KnotzCopperAx hit an error while loading. Reloading the page usually fixes it. If it keeps happening, the technical detail below helps us find the cause.'],
+  };
+  function text(tag, css, t) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (t != null) e.textContent = t; return e; }
+  B.fail = function (kind, detail) {
+    if (B.shown) return; B.shown = true;
+    var m = MSG[kind] || MSG.generic;
+    var box = text('div', 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:radial-gradient(#1c1410,#050302);font:15px/1.55 Georgia,serif;color:#e9dcc0;cursor:auto');
+    box.id = 'kca-boot-fail'; box.setAttribute('role', 'alertdialog');
+    var card = text('div', 'max-width:560px;margin:24px;padding:28px 32px;border:1px solid #6b4a2c;background:rgba(20,14,10,.92);box-shadow:0 10px 40px #000');
+    card.appendChild(text('div', 'font-size:22px;letter-spacing:.06em;color:#f3c98a;margin-bottom:10px', m[0]));
+    card.appendChild(text('p', 'margin:0 0 18px', m[1]));
+    var btn = text('button', 'font:600 14px Georgia,serif;letter-spacing:.1em;padding:8px 22px;color:#1a120c;background:#c8763e;border:0;cursor:pointer', 'RELOAD');
+    btn.onclick = function () { location.reload(); };
+    card.appendChild(btn);
+    var all = [detail].concat(B.errors).filter(Boolean).join('\n\n');
+    if (all) {
+      var det = text('details', 'margin-top:18px;font-size:12px;color:#b9a88c');
+      det.appendChild(text('summary', 'cursor:pointer', 'Technical details'));
+      det.appendChild(text('pre', 'white-space:pre-wrap;max-height:40vh;overflow:auto;font:11px/1.45 monospace;margin:8px 0 0', all.slice(0, 6000)));
+      card.appendChild(det);
+    }
+    box.appendChild(card);
+    (document.body || document.documentElement).appendChild(box);
+    try { btn.focus(); } catch (e) { /* ignore */ }
+  };
+  function stack(e) { return e ? String((e.stack && e.stack.indexOf(e.message) >= 0 ? e.stack : (e.message || e) + (e.stack ? '\n' + e.stack : ''))) : ''; }
+  function note(msg) {
+    if (B.done) return;
+    B.errors.push(String(msg).slice(0, 1500)); if (B.errors.length > 8) B.errors.shift();
+    if (!B.started) { B.fail('load', msg); return; } // the main module never ran: nothing else will ever report this
+    if (/[?&]capture=1/.test(location.search) || B.toastTimer) return;
+    B.toastTimer = setTimeout(function () {
+      if (B.done || B.shown) return;
+      var t = text('div', 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:2147482000;padding:10px 18px;background:rgba(20,14,10,.92);border:1px solid #6b4a2c;font:14px Georgia,serif;color:#e9dcc0;cursor:pointer', 'Still loading after an error \u2014 if nothing happens, reload the page.');
+      t.id = 'kca-boot-toast'; t.onclick = function () { t.remove(); };
+      document.body.appendChild(t);
+    }, 20000);
+  }
+  window.addEventListener('error', function (e) { if (e && (e.error || e.message)) note(e.error ? stack(e.error) : e.message + (e.filename ? ' (' + e.filename + ':' + e.lineno + ')' : '')); });
+  window.addEventListener('unhandledrejection', function (e) { note('Unhandled rejection: ' + stack(e && e.reason)); });
+  // a module script that fails to DOWNLOAD fires 'error' on its element (no bubbling: capture phase); and as a backstop,
+  // module scripts run before 'load', so a page that loaded without main.js starting never will (5 s grace)
+  window.addEventListener('error', function (e) {
+    var t = e && e.target;
+    if (t && t.tagName === 'SCRIPT' && t.type === 'module' && !B.started) B.fail('load', 'Could not load ' + (t.src || 'the main game script') + ' (network error or missing file).');
+  }, true);
+  window.addEventListener('load', function () { setTimeout(function () { if (!B.started) B.fail('load', 'The main game script never started.'); }, 5000); });
+})();
+</script>
 </head>
 <body>
 <div id="app"></div>

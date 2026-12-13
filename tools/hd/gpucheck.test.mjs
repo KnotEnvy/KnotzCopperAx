@@ -110,10 +110,12 @@ firstRunQuality('Intel(R) UHD Graphics 620', JSON.parse(store.get(KEY)));
 saved = JSON.parse(store.get(KEY));
 check('other saved options survive the first-run write', saved.master === 3 && saved.difficulty === 'hard' && saved.quality === 'low');
 
-// the real probe has no DOM in node: no WebGL2 -> low, saved with the reason
+// the real probe has no DOM in node: no WebGL2 -> low, NOT saved (catch-up r35: a failed probe may be a transient context
+// loss, so the next launch probes again); the reason is still reported through gpuCheckResult()
 store.clear();
 globalThis.document = { createElement: () => ({ getContext: () => null, width: 0, height: 0 }) };
-check('no WebGL2 -> low', firstRunQuality(null, null) === 'low' && /WebGL2/.test(JSON.parse(store.get(KEY)).qualityReason));
+check('no WebGL2 -> low, not persisted', firstRunQuality(null, null) === 'low' && store.get(KEY) === undefined
+  && /WebGL2/.test(gpuCheckResult().reason) && gpuCheckResult().persisted === false);
 delete globalThis.document;
 
 console.log(fail ? `\n${fail} FAILED` : '\nALL PASS');

@@ -87,7 +87,7 @@ export function probeRenderer() {
 /**
  * Decide the quality for a boot with no saved choice (or a forced re-run) and remember it: the result is merged into the
  * saved settings as quality + qualitySource 'auto' + qualityReason + gpuRenderer, so later boots read it like any saved
- * quality and the check never runs again. `gpucheck` = null (real GPU), '1' (force a re-run on the real GPU) or a
+ * quality and the check never runs again (unless the probe got no WebGL2 context: that result is not saved). `gpucheck` = null (real GPU), '1' (force a re-run on the real GPU) or a
  * renderer string to simulate (QA). `saved` = the parsed settings object (or null).
  */
 export function firstRunQuality(gpucheck, saved) {
@@ -95,6 +95,9 @@ export function firstRunQuality(gpucheck, saved) {
   const probe = sim != null ? { webgl2: true, renderer: sim } : probeRenderer();
   const res = probe.webgl2 ? classifyGpu(probe.renderer) : { tier: 'low', reason: 'no WebGL2 context' };
   last = { tier: res.tier, reason: res.reason, renderer: probe.renderer, simulated: sim != null };
+  // catch-up r35: a failed probe is often transient (GPU process restarting, context limit, a driver hiccup at launch).
+  // Saving its 'low' would pin Graphics: Low for good, so it is used for this boot only and the check runs again next boot.
+  if (!probe.webgl2) { last.persisted = false; return res.tier; }
   try {
     const base = saved && typeof saved === 'object' ? saved : {};
     localStorage.setItem(KEY, JSON.stringify({ ...base, quality: res.tier, qualitySource: 'auto', qualityReason: res.reason, gpuRenderer: probe.renderer.slice(0, 160) }));

@@ -17,6 +17,7 @@
 //        framing blends in over `blend` seconds (framing may be mutated each tick); clearMode blends back to base.
 import * as THREE from 'three';
 import { clamp, damp, lerp, noise1, DEG } from '../core/math.js';
+import { shakeScale } from './comfort.js';
 
 // Framing: heroes ≈ 26% of screen height (SoR4/GA-arcade scale) with the whole ~5 m depth band in view.
 const BASE = { fov: 32, distance: 13.2, height: 4.5, lookHeight: 1.2, yaw: 0, roll: 0, lead: 0.9 };
@@ -174,14 +175,16 @@ export class CameraRig {
       }
     }
     // Punch: fast in, eased out.
+    // Comfort (catch-up r35, render/comfort.js): Options 'shake' scales the punch-zoom and the trauma shake (0 = neither).
+    const comfort = shakeScale();
     const pu = this._punch;
-    if (pu.t < pu.dur) { const k = pu.t / pu.dur; const s = k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8; p.distance *= 1 - pu.amount * s * s; }
+    if (pu.t < pu.dur && comfort > 0) { const k = pu.t / pu.dur; const s = k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8; p.distance *= 1 - pu.amount * comfort * s * s; }
     const yaw = p.yaw * DEG;
     const cam = this.camera;
     cam.position.set(fx + Math.sin(yaw) * p.distance, p.height + fy, fz + Math.cos(yaw) * p.distance);
     this._lookAt.set(fx, p.lookHeight + fy, fz);
     // Trauma shake (continuous noise sampled on real time, so hitstop freezes don't freeze the shake).
-    const t = this.game.realTime * 18, s = this.trauma * this.trauma;
+    const t = this.game.realTime * 18, s = this.trauma * this.trauma * comfort;
     if (s > 0.0001) {
       cam.position.x += noise1(t) * this.maxShake.x * s;
       cam.position.y += noise1(t + 37.1) * this.maxShake.y * s;

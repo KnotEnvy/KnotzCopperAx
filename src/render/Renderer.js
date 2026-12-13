@@ -143,6 +143,10 @@ export class Renderer {
     // the game side: pause, a status line, and relinking every program in the background before drawing again.
     // renderer.context = { state: 'ok' | 'lost' | 'restoring', losses, restores, restoreMs } (tools/scenarios/context_loss.mjs)
     this.context = { state: 'ok', losses: 0, restores: 0, restoreMs: 0 };
+    /** catch-up r35: callbacks re-rendering GPU-only content after a restore (render-target contents are lost with the
+     *  context: the PMREM environment, render/weaponEnv.js). add a fn → returns a remove function. */
+    this.restoreHooks = new Set();
+    this.onContextRestored = (fn) => { this.restoreHooks.add(fn); return () => this.restoreHooks.delete(fn); };
     webgl.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this._onContextLost(); }, false);
     webgl.domElement.addEventListener('webglcontextrestored', () => { this._onContextRestored(); }, false);
 
@@ -302,6 +306,10 @@ export class Renderer {
       if (this.guard && this.guard.reset) this.guard.reset(); // every program is gone: nothing is "prepared" any more
       if (this.prepass) this.prepass._fast = null; // perf-1650 C2: its readiness fast path too
       W.shadowMap.needsUpdate = true;
+      // catch-up r35: render targets come back EMPTY — the scene's PMREM environment (every PBR surface's sky reflection)
+      // and the hooks' own baked targets (select-set weapon env) are rendered again before the relink
+      try { if (this.lighting && this.lighting.rebuildEnv) this.lighting.rebuildEnv(); } catch (e) { console.warn('[render] env rebuild after restore failed: ' + (e && e.message)); }
+      for (const fn of [...this.restoreHooks]) { try { fn(); } catch (e) { console.warn('[render] restore hook failed: ' + (e && e.message)); } }
       // relink every program the scene uses NOW, in the background (KHR_parallel_shader_compile), while frames are
       // skipped — instead of ~100 synchronous links on the first restored frame. Compiled for the HDR target the
       // scene is really drawn into. A stuck driver never holds the game: 60 s cap.

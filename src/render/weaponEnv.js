@@ -59,7 +59,7 @@ export function applySelectWeaponEnv(game, heroes, { intensity = 1.0 } = {}) {
   // A/B (r6 resume): `&wenv=<x>` scales the weapon env intensity (1 = shipped value; 0 = off above)
   const wq = typeof location !== 'undefined' && /[?&]wenv=([\d.]+)/.exec(location.search);
   if (wq && +wq[1] > 0) intensity *= +wq[1];
-  const rt = buildSelectWeaponEnv(R.webgl || R.renderer, R.lighting);
+  let rt = buildSelectWeaponEnv(R.webgl || R.renderer, R.lighting);
   const mats = [];
   for (const h of heroes || []) {
     const model = h && h.model;
@@ -129,7 +129,16 @@ export function applySelectWeaponEnv(game, heroes, { intensity = 1.0 } = {}) {
       });
     }
   }
+  // catch-up r35: a WebGL context restore leaves the PMREM target blank (flat black weapons): bake it again and re-point
+  // the materials (Renderer._onContextRestored runs this before relinking)
+  const offRestore = R.onContextRestored ? R.onContextRestored(() => {
+    const old = rt;
+    rt = buildSelectWeaponEnv(R.webgl || R.renderer, R.lighting);
+    for (const m of mats) { if (m.envMap === old.texture) { m.envMap = rt.texture; m.needsUpdate = true; } }
+    old.dispose();
+  }) : null;
   return () => {
+    if (offRestore) offRestore();
     for (const m of mats) { if (m.envMap === rt.texture) { m.envMap = null; m.needsUpdate = true; } }
     rt.dispose();
   };
