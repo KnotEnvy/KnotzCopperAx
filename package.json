@@ -7,7 +7,10 @@
     "build": "vite build",
     "preview": "vite preview --port 4173",
     "capture": "node tools/capture.mjs",
-    "progress": "node tools/progress.mjs"
+    "progress": "node tools/progress.mjs",
+    "test": "node tools/test/run.mjs",
+    "test:unit": "node --test \"tools/test/unit/*.test.mjs\" tools/hd/gpucheck.test.mjs",
+    "test:smoke": "node tools/test/smoke.mjs"
   },
   "keywords": [],
   "author": "",

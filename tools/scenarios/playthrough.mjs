@@ -115,6 +115,9 @@ export default async (api) => {
     if (st !== lastState) { log('flow → ' + st); lastState = st; }
     if (st === 'stage') {
       const sid = await E(() => { const i = window.__KCA.info(); return i.stage && i.stage.id; });
+      // catch-up r35: flow can read 'stage' while levels.stage is still null (HD loading curtain): wait for the id
+      if (!sid) { if (!R._nullSid) log('WAIT flow=stage but levels.stage is null (stage still loading)'); R._nullSid = (R._nullSid || 0) + 1; await adv(250); continue; }
+      if (R._nullSid) { log(`stage id known after ${R._nullSid} x 250 ms polls`); R.nullSidPolls = (R.nullSidPolls || []).concat(R._nullSid); R._nullSid = 0; }
       if (!cur || cur.sid !== sid) {
         await finishStage();
         // attach the hero bot to every human hero (their pads, not their session flag)
@@ -222,6 +225,13 @@ export default async (api) => {
   R.wallSeconds = Math.round((Date.now() - R.wallStart) / 1000);
   R.run = await E(() => { const r = window.__KCA.game.stats && window.__KCA.game.stats.run; return r ? JSON.parse(JSON.stringify(r, (k, v) => (v && typeof v === 'object' && v.isObject3D) ? undefined : v)) : null; }).catch(() => null);
   R.finalErrors = await E(() => window.__KCA.info().errors || []);
+  // catch-up r35: a run that reached the ranking is not a pass if the game logged errors (e.g. boss modules that failed to
+  // import on a network flap: every stage then clears with no boss) or a numbered action stage never had a boss intro
+  if (R.result === 'complete') {
+    const noBoss = R.stages.filter((s) => /^(stage)?\d+$/.test(String(s.id)) && !(s.events && s.events.bossIntro)).map((s) => s.id);
+    if (noBoss.length) R.stagesWithoutBoss = noBoss;
+    if ((R.finalErrors && R.finalErrors.length) || noBoss.length) { R.result = 'complete-with-errors'; log(`RESULT downgraded: ${(R.finalErrors || []).length} errors, stages without a boss ${JSON.stringify(noBoss)}`); }
+  }
   writeOut();
   api.log('RESULT ' + JSON.stringify({ result: R.result, stages: R.stages.map((s) => [s.id, s.simSeconds, s.deaths, s.continuesUsed, s.softlocks, s.perf && s.perf.fps, s.perf && s.perf.drawCalls]), softlocks: R.softlocks.length, sim: R.simSeconds, wall: R.wallSeconds, gpuLosses: R.gpuLosses || 0, unrequestedPauses: R.unrequestedPauses || 0 }));
 };
