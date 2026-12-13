@@ -1,9 +1,0 @@
-03:05.031  render           | Saved: 'D:\JavaScript Games\KnotzCopperAx\progress\shots\art-pipeline-brann\dev\_tile0.png'
-03:06.922  render           | Saved: 'D:\JavaScript Games\KnotzCopperAx\progress\shots\art-pipeline-brann\dev\_tile1.png'
-03:09.562  render           | Saved: 'D:\JavaScript Games\KnotzCopperAx\progress\shots\art-pipeline-brann\dev\_tile2.png'
-[sdf] polygonize h=0.80mm grid=(np.int64(360), np.int64(409), np.int64(522)) chunks=576 inside=104 coarse=5.5s fine=112.0s mesh=0.8s -> 689468 verts 689466 quads 0 tris
-[preview] wrote D:\JavaScript Games\KnotzCopperAx\progress\shots\art-pipeline-brann\dev\face.png
-[brann] preview face done in 140.8s
-Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
-
-Blender quit

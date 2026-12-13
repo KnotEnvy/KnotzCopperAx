@@ -1,0 +1,27 @@
+# Line endings: LF everywhere in the repo (the project moved from Windows to WSL2; mixed CRLF made false diffs).
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+# Binary assets
+*.glb binary
+*.gltf binary
+*.bin binary
+*.ktx2 binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.exr binary
+*.hdr binary
+*.npz binary
+*.npy binary
+*.blend binary
+*.mp4 binary
+*.webm binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.zip binary
