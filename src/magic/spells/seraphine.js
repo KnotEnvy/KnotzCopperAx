@@ -7,6 +7,7 @@
 //   T6 Phoenix Sun      a vast phoenix forms in the sky and dives; the screen goes white-gold (cut-in)
 // Damage stays canon (SpellKit ledger: exactly ctx.damage per foe per cast).
 import { spellKit } from '../SpellKit.js';
+import { FILM } from '../../film/flags.js';
 import { emblem, EMBLEM_COLORS } from '../emblems.js';
 import { groundRing, embers, smoke, crackDecal, coreGlow } from '../../vfx/effects/_lib.js';
 
@@ -215,6 +216,9 @@ async function phoenixSun(S) {
     const k = Math.min(1, (age - FORM) / DIVE);
     return { x: cx, y: 5.4 - 4.6 * k * k, z: -1.2 + 1.2 * k };
   };
+  // film/trailer-v1 E5 (&phoenix=lit only): the bird's own warm lights (pre-created at boot) ride body(age)
+  const PL = FILM.phoenix === 'lit' ? FILM.phoenixLights : null;
+  if (PL) PL.form(vfx, body, FORM, DIVE);
   // the bird itself is a defined heraldic silhouette (ink-rimmed toon flame), the feathers are licks around it
   emblem(vfx, 'phoenix', { size: [9.5, 9.5], life: FORM + DIVE + 0.04, rise: 0.4, burn: 0.08, intensity: 1.3, wob: 0.6, colors: EMBLEM_COLORS.fire,
     follow: (age) => { const p = body(age), dive = age > FORM, k = dive ? Math.min(1, (age - FORM) / DIVE) : 0;
@@ -246,6 +250,7 @@ async function phoenixSun(S) {
   g.slowmo(0.25, 0.4, { out: 0.4 });
   g.cameraRig && g.cameraRig.shake(1.0);
   g.cameraRig && g.cameraRig.punch(0.1, 14);
+  if (PL) PL.sun(vfx, cx, gy);
   // PAYOFF: a flame-corona SUN with the phoenix emblem rising out of it: hard silhouettes, ink rims, toon bands
   // (the r1 additive orb + core glow + 0.85 flash flattened this exact frame to a white smear)
   emblem(vfx, 'sun', { pos: { x: cx, y: gy + 2.4, z: -0.6 }, size: [8.5, 8.5], grow: 0.35, life: 0.9, rise: 0.1, burn: 0.55, intensity: 1.2, colors: EMBLEM_COLORS.fireDeep, rot: 0 });

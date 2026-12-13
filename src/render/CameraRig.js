@@ -18,6 +18,7 @@
 import * as THREE from 'three';
 import { clamp, damp, lerp, noise1, DEG } from '../core/math.js';
 import { shakeScale } from './comfort.js';
+import { FILM } from '../film/flags.js';
 
 // Framing: heroes ≈ 26% of screen height (SoR4/GA-arcade scale) with the whole ~5 m depth band in view.
 const BASE = { fov: 32, distance: 13.2, height: 4.5, lookHeight: 1.2, yaw: 0, roll: 0, lead: 0.9 };
@@ -157,6 +158,7 @@ export class CameraRig {
   /** Render: interpolate, blend dramas, apply shake. */
   render(alpha) {
     if (this.manual) {
+      if (this.filmCam && this._applyFilmCam()) return; // film/trailer-v1 H1: director camera
       // Showcase/orbit cams position the camera themselves; keep the sun + sky centred on manualFocus.
       const lighting = this.game.renderer && this.game.renderer.lighting;
       if (lighting) lighting.update(this.manualFocus || this.focus, this.camera);
@@ -194,8 +196,58 @@ export class CameraRig {
     const roll = p.roll * DEG + (s > 0.0001 ? noise1(t + 71.7) * this.maxShake.roll * s : 0);
     if (roll) cam.rotateZ(roll);
     if (cam.fov !== p.fov) { cam.fov = p.fov; cam.updateProjectionMatrix(); }
+    // film/trailer-v1 H1: the director camera replaces only the final transform; focus, current framing and
+    // world.screen keep their gameplay values (spawns, clamps and spells read those), so the sim is camera-independent.
+    if (this.filmCam && this._applyFilmCam()) return;
     const lighting = this.game.renderer && this.game.renderer.lighting;
     if (lighting) lighting.update(this._lookAt, cam);
+  }
+
+  /** film/trailer-v1 H1 (only with &film=1): place the camera from this.filmCam = { pos, look, fov, roll (deg), near,
+   *  focus } and keep the sun's shadow frustum + sky on `focus` (default: look). Returns false when not applicable. */
+  _applyFilmCam() {
+    const f = this.filmCam;
+    if (!FILM.on || !f || !f.pos || !f.look) return false;
+    const cam = this.camera;
+    if (this._filmNear0 === undefined) this._filmNear0 = cam.near;
+    // The gameplay transform this frame would have had: restored after the draw (restoreGameCam), because a few sim
+    // reads use the camera (bosses pick their side from camera z), so the simulation never sees the director camera.
+    const g = this._gameCam || (this._gameCam = { pos: new THREE.Vector3(), quat: new THREE.Quaternion(), fov: 0, near: 0, set: false });
+    g.pos.copy(cam.position); g.quat.copy(cam.quaternion); g.fov = cam.fov; g.near = cam.near; g.set = true;
+    cam.position.set(f.pos[0], f.pos[1], f.pos[2]);
+    cam.up.set(0, 1, 0);
+    this._lookAt.set(f.look[0], f.look[1], f.look[2]);
+    cam.lookAt(this._lookAt);
+    if (f.roll) cam.rotateZ(f.roll * DEG);
+    const fov = f.fov ?? cam.fov, near = f.near ?? this._filmNear0;
+    if (cam.fov !== fov || cam.near !== near) { cam.fov = fov; cam.near = near; cam.updateProjectionMatrix(); }
+    cam.updateMatrixWorld(true);
+    (this.filmCamera || (this.filmCamera = new THREE.PerspectiveCamera())).copy(cam); // what this frame was drawn with (probe)
+    const lighting = this.game.renderer && this.game.renderer.lighting;
+    if (lighting) {
+      const fo = f.focus || f.look;
+      this._filmFocus = this._filmFocus || new THREE.Vector3();
+      lighting.update(this._filmFocus.set(fo[0], fo[1] ?? 0, fo[2]), cam);
+    }
+    return true;
+  }
+
+  /** film/trailer-v1 H1: after the draw, put the gameplay transform back on the camera (Game.renderFrame → film). */
+  restoreGameCam() {
+    const g = this._gameCam;
+    if (!g || !g.set) return;
+    const cam = this.camera;
+    cam.position.copy(g.pos); cam.quaternion.copy(g.quat);
+    if (cam.fov !== g.fov || cam.near !== g.near) { cam.fov = g.fov; cam.near = g.near; cam.updateProjectionMatrix(); }
+    cam.updateMatrixWorld(true);
+    g.set = false;
+  }
+
+  /** film/trailer-v1 H1: clear the director camera (back to the game camera; near plane restored). */
+  clearFilmCam() {
+    this.filmCam = null;
+    this.filmCamera = null;
+    if (this._filmNear0 !== undefined && this.camera.near !== this._filmNear0) { this.camera.near = this._filmNear0; this.camera.updateProjectionMatrix(); }
   }
 
   worldToScreen(v, out = { x: 0, y: 0, visible: false }) {

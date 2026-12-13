@@ -8,6 +8,7 @@
 import { overlaps, overlapCenter } from '../core/aabb.js';
 import { EV } from '../core/EventBus.js';
 import { reportError } from '../core/log.js';
+import { filmHitstop } from '../film/flags.js';
 
 export class CombatSystem {
   constructor(game) {
@@ -87,7 +88,7 @@ export class CombatSystem {
     let ok = false;
     try { ok = t.receiveHit(ev); } catch (e) { reportError(`combat.receiveHit:${t.typeId}`, e); }
     if (!ok) return false;
-    const hs = ev.blocked ? Math.ceil(ev.hitstop * 0.6) : ev.hitstop;
+    const hs = filmHitstop(ev.blocked ? Math.ceil(ev.hitstop * 0.6) : ev.hitstop); // film H5 (identity off-film)
     if (ev.attacker && hs > 0) ev.attacker.hitstop = Math.max(ev.attacker.hitstop, hs);
     if (hs > 0) { t.hitstop = Math.max(t.hitstop, hs + 1); t.hitstopShake = ev.level === 'heavy' ? 0.06 : 0.04; }
     this.game.bus.emit(EV.HIT, ev);

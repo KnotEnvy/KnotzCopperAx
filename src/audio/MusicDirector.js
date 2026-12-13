@@ -7,6 +7,7 @@
 import { registries } from '../core/registries.js';
 import { reportError } from '../core/log.js';
 import { Sequencer } from './music/_seq.js';
+import { FILM, filmAudio } from '../film/flags.js';
 
 const STAGE_CUE = { stage1: ['stage1', 0], stage2: ['stage2', 0], stage3: ['stage1', 2], stage4: ['stage2', -2], stage5: ['stage1', 0], duel: ['stage1', 0], test: ['stage1', 0], bonus: ['camp', 0], camp: ['camp', 0] };
 const FLOW_CUE = { title: 'title', attract: 'title', select: 'title', hall: 'title', map: 'camp', ranking: 'camp', highscore: 'camp', ending: 'clear' };
@@ -31,6 +32,7 @@ export class MusicDirector {
   }
 
   play(id, opts = {}) {
+    if (FILM.audiolog) filmAudio('music', id, opts); // film/trailer-v1 H7
     if (!this.ctx) { this.pending = { id, opts }; return false; }
     if (this.current === id && this.seq && !this.seq.done && !opts.restart && (opts.transpose ?? 0) === (this._tp ?? 0)) return true;
     const cue = this.cues.get(id);
@@ -49,12 +51,12 @@ export class MusicDirector {
     } catch (e) { reportError(`music:${id}`, e); return false; }
   }
 
-  stop(fade = 1.5) { if (this.seq) this.seq.stop(fade); this.seq = null; this.current = null; }
+  stop(fade = 1.5) { if (FILM.audiolog) filmAudio('musicState', 'stop', { fade }); if (this.seq) this.seq.stop(fade); this.seq = null; this.current = null; }
 
   effectiveLevel() { return this.manual ?? (this.boss ? 3 : this.level); }
   setIntensity(n) { this.manual = n === null || n === undefined ? null : Math.max(0, Math.min(3, n)); }
-  setBoss(on) { this.boss = !!on; }
-  bump(level) { this._bump = Math.max(this._bump, level); this._bumpT = 8; }
+  setBoss(on) { if (FILM.audiolog && this.boss !== !!on) filmAudio('musicState', 'boss', !!on); this.boss = !!on; }
+  bump(level) { if (FILM.audiolog) filmAudio('musicState', 'bump', level); this._bump = Math.max(this._bump, level); this._bumpT = 8; }
   combo(n) { this._combo = n; this._comboT = 3; }
 
   forStage(stageId) {

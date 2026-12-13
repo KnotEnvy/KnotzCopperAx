@@ -16,6 +16,27 @@ import { contactFill } from '../../render/characterLook.js';
 import { bodyContact, frontContact } from '../contact.js';
 import { hitKind, hitPalette, PALETTES } from '../palette.js';
 import { coreGlow, impactBurst, sparkSpray, speedLines, groundRing, dustRing, dustPuffs, embers, flare, crackDecal } from './_lib.js';
+import { FILM } from '../../film/flags.js';
+
+// film/trailer-v1 E1 (only with &film=1): the star frame on the camera the frame is DRAWN with (the director camera,
+// set before the advance, H1), and &sparkscale. Off-film (and with &sparkguard=game) DRAW stays null and every line
+// below behaves exactly as shipped.
+const _filmCam = new THREE.PerspectiveCamera();
+const _filmBasis = { right: new THREE.Vector3(), up: new THREE.Vector3(), fwd: new THREE.Vector3() };
+let DRAW = null; // { cam, basis } while one hit_spark.spawn runs in film draw mode
+function filmDrawFrame(game) {
+  if (!FILM.on || FILM.sparkguard !== 'draw') return null;
+  const rig = game.cameraRig, f = rig && rig.filmCam, gc = game.camera;
+  if (!f || !f.pos || !f.look || !gc) return null;
+  const c = _filmCam;
+  c.fov = f.fov ?? gc.fov; c.near = f.near ?? gc.near; c.far = gc.far; c.aspect = gc.aspect; c.updateProjectionMatrix();
+  c.position.set(f.pos[0], f.pos[1], f.pos[2]); c.up.set(0, 1, 0); c.lookAt(f.look[0], f.look[1], f.look[2]);
+  if (f.roll) c.rotateZ(f.roll * Math.PI / 180);
+  c.updateMatrixWorld(true);
+  const e = c.matrixWorld.elements;
+  _filmBasis.right.set(e[0], e[1], e[2]).normalize(); _filmBasis.up.set(e[4], e[5], e[6]).normalize(); _filmBasis.fwd.set(-e[8], -e[9], -e[10]).normalize();
+  return { cam: c, basis: _filmBasis };
+}
 
 // Per-VFX-system weak target keys: despawned actors are not retained, and a new world starts fresh.
 const contactWindows = new WeakMap();
@@ -58,7 +79,7 @@ function swing(vfx, o, kind) {
 
 /** Camera-plane unit direction at angle a (radians, 0 = screen right). */
 function camDir(vfx, a, out = _v) {
-  const c = vfx.camBasis();
+  const c = DRAW ? DRAW.basis : vfx.camBasis();
   return out.set(c.right.x * Math.cos(a) + c.up.x * Math.sin(a), c.right.y * Math.cos(a) + c.up.y * Math.sin(a), c.right.z * Math.cos(a) + c.up.z * Math.sin(a));
 }
 
@@ -260,6 +281,13 @@ const ELEMENT_FX = {
 export default {
   id: 'hit_spark',
   spawn(vfx, o = {}) {
+    if (!FILM.on) return spawnSpark(vfx, o);
+    DRAW = filmDrawFrame(vfx.game);
+    try { return spawnSpark(vfx, o); } finally { DRAW = null; }
+  },
+};
+
+function spawnSpark(vfx, o = {}) {
     const r = vfx.rng;
     const hitPoint = bodyContact(o);
     const kind = hitKind(o);
@@ -279,7 +307,7 @@ export default {
     const p = thrownContact && t?.pos ? { x: t.pos.x, y: kind === 'throw' ? gy + 0.4 : t.pos.y + (t.height || 1.8) * 0.55, z: t.pos.z } : hitPoint;
     const gx = t ? t.pos.x : p.x, gz = t ? t.pos.z : p.z;
     const sw = swing(vfx, o, kind);
-    const basis = vfx.camBasis();
+    const basis = DRAW ? DRAW.basis : vfx.camBasis();
     const swA = Math.atan2(sw.dot(basis.up), sw.dot(basis.right));
     _dir.set(dir, 0.15, 0).normalize();
     // Push the effect a touch toward the camera so it sits in front of the victim's silhouette.
@@ -288,13 +316,14 @@ export default {
     // Optional read-only evidence hook; no actor retention in production.
     vfx.contactProbe?.({ target: t, moveId: o.moveId, point: p, flash: q, kind });
     // Every unblocked body contact, including enemy knockdowns on heroes, has the same short core.
-    if (kind !== 'block') coreGlow(vfx, q, { size: .18, color: '#fffef2', tail: pal.mid, intensity: 1.2, life: .045, core: .04 });
+    const SK = FILM.on ? FILM.sparkscale : 1; // film E1 &sparkscale (1 off-film)
+    if (kind !== 'block') coreGlow(vfx, q, { size: .18 * SK, color: '#fffef2', tail: pal.mid, intensity: 1.2, life: .045, core: .04 });
     // Size from the camera projection, with a world-space ceiling for close inspection.
     // 68px quad yields about 60px of opaque silhouette at 1600x900, before bloom.
     const camera = vfx.game.camera;
     const depth = camera ? _v.set(q.x, q.y, q.z).sub(camera.position).dot(cb.fwd) : 18;
-    const px = camera ? 2 * Math.max(1, depth) * Math.tan(camera.fov * Math.PI / 360) / 900 : 0.015;
-    const diameter = Math.min(1.3, Math.max(0.72, px * 68));
+    let px = camera ? 2 * Math.max(1, depth) * Math.tan(camera.fov * Math.PI / 360) / 900 : 0.015;
+    const diameter = Math.min(1.3, Math.max(0.72, px * 68)) * SK;
     if (kind !== 'block' && !(boss && payoff) && (compact || !['light', 'heavy', 'knockdown', 'magic'].includes(kind))) vfx.shapeLit.emit({ shape: 'contact', pos: [q.x, q.y, q.z + 0.025],
       size: [diameter * (compact ? (repeat ? 0.32 : 0.52) : kind === 'light' ? 1 : 1.18), diameter * (compact ? (repeat ? 0.32 : 0.52) : kind === 'light' ? 1 : 1.18)], rot: swA + 0.12,
       p0: [compact ? 1 : 0, 0, 0, 0],
@@ -363,7 +392,15 @@ export default {
     const nearGround = p.y - gy < 2.4;
 
     // C2 r16 screen-space star frame (shared by light / heavy / finisher).
-    const cam = vfx.game.camera;
+    // film E1: in draw mode the star frame (centre, guards, victim, px) is the director camera's; RK keeps the star's
+    // WORLD size what the gameplay camera's px gave it (× &sparkscale), so k = 1 matches v2's size.
+    let RK = SK;
+    if (DRAW && camera) {
+      const dc = DRAW.cam, dd = _v.set(q.x, q.y, q.z).sub(dc.position).dot(DRAW.basis.fwd);
+      const pxD = 2 * Math.max(0.5, dd) * Math.tan(dc.fov * Math.PI / 360) / 900;
+      RK = SK * px / pxD; px = pxD;
+    }
+    const cam = DRAW ? DRAW.cam : vfx.game.camera;
     const [cx, cy] = cam ? toScreen(cam, q.x, q.y, q.z) : [800, 450];
     const guards = cam ? guardRects(vfx, t, cam) : [];
     const victimRect = cam && t ? actorRect(t, cam) : null;
@@ -382,7 +419,7 @@ export default {
     if (kind === 'light') {
       // C2 r17 LIGHT = a slash-aligned comet burst: one fat blade thrown along the blade's travel, a lopsided forward
       // fan, short stubs behind, a gold glow mass and three small inked fragments flying on along the cut.
-      const R = 78 * bodyK, j = () => r.range(-0.06, 0.06), side = r.next() < 0.5 ? 1 : -1;
+      const R = 78 * bodyK * RK, j = () => r.range(-0.06, 0.06), side = r.next() < 0.5 ? 1 : -1;
       const spikes = [
         { a: swA + j(), len: R * 2.05, w: R * 0.8, taper: 0.72, spine: 0.45, wt: 3 },
         { a: swA + side * 0.42 + j(), len: R * 1.35, w: R * 0.48, taper: 0.8, spine: 0.36 },
@@ -439,7 +476,7 @@ export default {
       // the two longest snapped off into fragments, heavy inked chunks flying out, a red glow mass and a thick
       // elliptical shock held over two frames. The fan dies by ~85 ms and the fragments carry the read after it.
       const finisher = o.moveId === 'close_finisher';
-      const R = 116 * bodyK * (finisher ? 1.06 : 1), j = () => r.range(-0.08, 0.08);
+      const R = 116 * bodyK * (finisher ? 1.06 : 1) * RK, j = () => r.range(-0.08, 0.08);
       const LEN = [0.7, 1.25, 0.78, 1.42, 0.66, 1.15, 0.72], N = LEN.length, SPREAD = 1.15;
       const HB = [1.2, 0.17, 0.015], HC = [0.55, 0.03, 0.006];
       const spikes = LEN.map((l, i) => ({ a: swA + (i / (N - 1) - 0.5) * 2 * SPREAD + j(), len: R * l * r.range(0.92, 1.06),
@@ -515,5 +552,4 @@ export default {
     }
     vfx.light(q, { color: pal.mid, intensity: 2.9, distance: 2.4, life: 0.14 });
     accent(0.6);
-  },
-};
+}

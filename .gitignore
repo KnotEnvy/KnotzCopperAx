@@ -37,3 +37,7 @@ blender/out/**/*.log
 /grid.png
 progress/tmp-*.png
 progress/tmp_*.log
+
+# film/trailer-v1
+/node_modules
+.vite-film/

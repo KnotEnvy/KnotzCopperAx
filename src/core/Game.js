@@ -20,6 +20,7 @@ import { InputManager } from './Input.js';
 import { World } from './World.js';
 import { RNG } from './rng.js';
 import { reportError } from './log.js';
+import { filmHitstop } from '../film/flags.js';
 
 export class Game {
   constructor({ container, params = urlParams } = {}) {
@@ -89,7 +90,7 @@ export class Game {
 
   // ------------------------------------------------------------ time control
   /** Global hitstop: freeze the simulation (except input/camera/vfx systems) for N ticks. */
-  hitstop(ticks) { this.freeze = Math.max(this.freeze, ticks | 0); }
+  hitstop(ticks) { this.freeze = Math.max(this.freeze, filmHitstop(ticks) | 0); } // film H5: × &hitstop scale (identity off-film)
 
   /**
    * Slow motion: ramp timeScale to `scale`, hold for `hold` real seconds, ramp back over `out` seconds.
@@ -167,6 +168,8 @@ export class Game {
     if (this.renderer) {
       try { this.renderer.render(frameDt); } catch (e) { reportError('renderer', e); }
     }
+    // film/trailer-v1 H6: read the frame back in the same task as the draw (null off-film)
+    if (this.filmAfterRender) { try { this.filmAfterRender(); } catch (e) { reportError('film.afterRender', e); } }
     this._fps.frames++;
   }
 

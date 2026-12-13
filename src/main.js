@@ -9,6 +9,7 @@
 // Every subsystem service is imported LAZILY through safeImport, so a broken file owned by one specialist
 // (vfx, audio, ui, magic, mounts, ai…) logs an error and is replaced by a null service instead of taking the
 // whole game down. Core (src/core/**) is imported statically; it is the only hard dependency.
+import './film/seed.js'; // film/trailer-v1 H4: MUST stay the first import (seeds Math.random before any module body runs; no-op off-film)
 import { params } from './core/config.js';
 import { Game } from './core/Game.js';
 import { installTestHooks, markReady } from './core/testhooks.js';
@@ -17,6 +18,7 @@ import { reportError, onError, getErrors } from './core/log.js';
 import { NULL_SERVICES } from './core/services.js';
 import { installDebugDraw } from './core/debugDraw.js';
 import { probeRenderer } from './core/gpuTier.js';
+import { FILM } from './film/flags.js';
 
 // catch-up r35: the boot guard in index.html (window.__kcaBoot) owns the player-facing error panel; from here on the
 // module graph has loaded, so an uncaught error no longer means "the game files did not load".
@@ -108,6 +110,7 @@ async function boot() {
   game.flow = await service(game, 'flow', () => import('./game/Flow.js'), (m) => new m.Flow(game));
   await service(game, 'pickups', () => import('./game/Pickup.js'), (m) => m.installPickups(game));
   if (DEBUG_HOOKS) await service(game, 'debugHooks', () => import('./game/debugHooks.js'), (m) => m.installDebugHooks(game));
+  if (FILM.on && DEBUG_HOOKS) await service(game, 'film', () => import('./film/film.js'), (m) => m.installFilm(game)); // film/trailer-v1 (&film=1 only; automation, so behind the debug-hook gate too)
   installDebugDraw(game);
   if (params.debug) onError((e) => game.ui && game.ui.toast && game.ui.toast(e.msg.slice(0, 160), 4));
 

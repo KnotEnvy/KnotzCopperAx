@@ -379,7 +379,8 @@ export class Renderer {
     this.webgl.info.reset();
     const pf = this.perf;
     if (pf) pf.frameBegin();
-    if (this.post && this.postEnabled) this.post.render(frameDt);
+    if (this.filmRender && this.filmRender(frameDt)) { /* film/trailer-v1 E4: a matte pass drew the frame (null off-film) */ }
+    else if (this.post && this.postEnabled) this.post.render(frameDt);
     else this.webgl.render(this.scene, this.camera);
     if (pf) pf.frameEnd();
     this._rwPrev = performance.now() - _rw0;

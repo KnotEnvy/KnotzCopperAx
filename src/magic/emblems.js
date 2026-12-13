@@ -10,6 +10,8 @@
 //          anchor:'bottom'|'center', follow(age, o) → {x,y,z,rot,sx,sy}?, flipX, delay, wob, flick }) → mesh
 //   warmEmblems(game)  draw one invisible emblem for a frame so the shader compiles at load, not on the first cast
 import * as THREE from 'three';
+import { FILM } from '../film/flags.js';
+import { filmDrawCam } from '../film/drawcam.js';
 
 const MASKS = {};
 const TAU = Math.PI * 2;
@@ -202,7 +204,8 @@ export function emblem(vfx, kind, o = {}) {
     const place = (age) => {
       const f = o.follow ? o.follow(age) : null;
       mesh.position.set(f && f.x != null ? f.x : p.x, f && f.y != null ? f.y : p.y, f && f.z != null ? f.z : p.z);
-      if (cam) mesh.quaternion.copy(cam.quaternion);
+      const dc = FILM.emblemDraw ? filmDrawCam(vfx.game) : null; // film E5: face the director camera (null off-film)
+      if (dc) mesh.quaternion.copy(dc.quaternion); else if (cam) mesh.quaternion.copy(cam.quaternion);
       const r = (f && f.rot) || o.rot || 0;
       if (r) mesh.rotateZ(r);
       const k = rise > 0 ? Math.min(1, age / rise) : 1, over = 1 + Math.sin(Math.min(1, k) * Math.PI) * 0.12;
