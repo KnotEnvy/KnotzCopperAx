@@ -12,6 +12,9 @@
 //                       'witchfire' again clears the singles). Multiplier, default 1.
 //       Ramps run on simulation ticks (frozen during hitstop, slowed by the step); value applies from the next render.
 //   H16 film.ending('camp', opts) → Promise           the ending's own camp vignette (ending.js B2) with no captions or fade
+//       E2  opts.sleep 'all': the three heroes asleep on the camp's bedrolls in the camp's own campSleep state; a thief's
+//           'ai:steal' wakes only the robbed hero through the game's getup (opts.wake 'robbed' | 'all' | 'none').
+//           opts.logo (url or prop opts) loads the title lockup as prop 'logo'. film.thief(opts) spawns a camp thief.
 //   H11 film.prop({ id, url, pos, rot, scale, visible, shadows }) → Promise<{ id, box }>   GLB into the env group
 //       film.propSet(id, { pos, rot, scale, visible }) · film.propHeat(id, heat | { logo, line, strike, radius }, opts)
 //       film.fx(kind, pos, opts)                      the game's own VFX: 'embers' | 'hitspark' | 'sparks' | any effect id
@@ -21,7 +24,8 @@
 import * as THREE from 'three';
 import { HERO_IDS } from '../core/config.js';
 import { createHero } from '../characters/spawnHero.js';
-import { installScriptStates, pose, walkTo } from '../levels/stages/bonus/camp.js';
+import { installScriptStates, pose, walkTo, CAMP_RUN } from '../levels/stages/bonus/camp.js';
+import { CAMP } from '../levels/stages/bonus/env.js';
 import { S5, updateFires } from '../levels/stages/stage5/shading.js';
 import { prepareLogo, setLogoHeat, heatLight } from './kca_logo_heat.js';
 import { reportError } from '../core/log.js';
@@ -245,12 +249,14 @@ export function installStageFx(game, film) {
     for (let i = 0; i < heroes.length && i < spots.length; i++) {
       const s = spots[i];
       try {
-        const pr = createHero(game, heroes[i], { x: s.x, z: s.z, playerIndex: Math.min(i, 1), facing: s.facing || 1 });
+        const pr = createHero(game, heroes[i], { x: s.x, z: s.z, playerIndex: s.player ?? Math.min(i, 1), facing: s.facing || 1 });
         const h = await (game.track ? game.track(pr) : pr);
         h.boundsMode = 'none'; h.godMode = true; h.hurtable = false;
         game.world.add(h);
         installScriptStates(h);
-        pose(h, s.clip || 'idle', 0.01);
+        if (s.pots !== undefined && h.addPots) h.addPots((s.pots | 0) - (h.pots || 0));
+        if (s.sleep) h.fsm.go('campSleep'); // E2: the camp's own sleep (down_loop held at its lying end; getup on _campWake)
+        else pose(h, s.clip || 'idle', 0.01);
         out.push(h.id);
       } catch (e) { reportError('film.cast', e); }
     }
@@ -258,6 +264,18 @@ export function installStageFx(game, film) {
   };
   film.walkTo = (q, x, z, opts = {}) => { const a = actorOf(q); if (!a) return false; if (a.brain !== undefined && opts.brain !== true) a.brain = null; a.boundsMode = 'none'; walkTo(a, x, z, opts); return true; };
   film.pose = (q, clip, fade = 0.25) => { const a = actorOf(q); if (!a) return false; pose(a, clip, fade); return true; };
+
+  /** E2: a camp thief (the camp script's spawnThief): film.thief({ x, z, side, steal, sack, tier, camp, markSide, facing })
+   *  → Promise<id>. camp: true (default) = the camp panic-run loops (CAMP_RUN); steal n = sneak to the hero with the most
+   *  pots and pinch them ('ai:steal'). Spawn it in stage() (async; the enemy assets load). */
+  film.thief = async (o = {}) => {
+    const E = await import('../enemies/spawnEnemy.js');
+    const side = o.side ?? (Math.sign(o.x ?? -1) || -1);
+    const pr = E.spawnEnemy(game, 'thief', { x: o.x ?? side * 9, z: o.z ?? 0.4, facing: o.facing ?? -side, tier: o.tier || 'blue',
+      steal: o.steal ?? 2, sack: o.sack ?? 1, camp: o.camp === false ? undefined : (o.camp && typeof o.camp === 'object' ? o.camp : CAMP_RUN), markSide: o.markSide });
+    const e = await (game.track ? game.track(pr) : pr);
+    return e ? e.id : null;
+  };
 
   // ======================================================================================== H15 scripted launch
   /** film.launch(actor, { to:[x,y,z], apex (m above the higher end), ticks, clip, spin (turns), then: 'hold'|'hide'|'drop', after:[vx,vy,vz] }) */
@@ -312,8 +330,27 @@ export function installStageFx(game, film) {
     if (cam) { cam.manual = true; cam.clearDrama(); cam.clearLock(); cam.trauma = 0; }
     if (g.ui && g.ui.hud) g.ui.hud.show(false);
     // B2: two by the fire, one asleep, the restored Ax standing watch with its own warm light
+    // E2 sleep 'all': all three on the camp's bedrolls (the camp's setupHeroes placement), asleep; Gorrim is player 1
+    // and holds the pots (the thief's mark), the other two are player 2 and stay asleep (campSleep ignores input)
     const heroes = opts.heroes || HERO_IDS;
-    const ids = await film.cast({ heroes, spots: opts.spots || [{ x: -1.7, z: 0.35, facing: 1 }, { x: 1.8, z: 0.4, facing: -1 }, { x: 2.8, z: 0.6, facing: -1, clip: 'down_loop' }] });
+    const sleepAll = opts.sleep === 'all';
+    const P1 = opts.player1 || 'gorrim';
+    const BED = { gorrim: 0, brann: 1, seraphine: 2, ...(opts.beds || {}) }; // v2's thief take: p1 Gorrim on bed 0, p2 Brann bed 1
+    const bedSpots = heroes.map((id, k) => { const b = CAMP.beds[BED[id] ?? k] || CAMP.beds[0];
+      return { x: b.x + (b.facing > 0 ? 0.25 : -0.25), z: b.z, facing: b.facing, sleep: true, player: id === P1 ? 0 : 1, pots: id === P1 ? (opts.pots ?? 3) : 0 }; });
+    const spots = opts.spots ? opts.spots.map((s) => (sleepAll ? { sleep: true, ...s } : s)) : sleepAll ? bedSpots
+      : [{ x: -1.7, z: 0.35, facing: 1 }, { x: 1.8, z: 0.4, facing: -1 }, { x: 2.8, z: 0.6, facing: -1, clip: 'down_loop' }];
+    const ids = await film.cast({ heroes, spots });
+    const byHero = Object.fromEntries(heroes.map((h, i) => [h, ids[i] ?? null]));
+    if (sleepAll && opts.wake !== 'none') {
+      // the camp script's rule (camp.js ai:steal → wake after 26 ticks), narrowed to the robbed hero unless wake 'all'
+      const delay = opts.wakeDelay ?? 26;
+      game.bus.on('ai:steal', (ev) => {
+        if (!ev || !ev.hero || game.flow.state !== 'film') return;
+        const who = opts.wake === 'all' ? game.world.query({ kind: 'hero' }) : [ev.hero];
+        game.after(delay, () => { for (const h of who) if (h.fsm && h.fsm.is('campSleep')) h._campWake = true; });
+      });
+    }
     let ax = null;
     try {
       const res = await g.assets.instance('weapon_copperax');
@@ -326,7 +363,14 @@ export function installStageFx(game, film) {
     } catch (e) { reportError('film.ending.ax', e); }
     // the vignette's own first camera (ending.js shot(): from [0.4, 3.0, 11.5] looking at [0, 1.2, -1], fov 32)
     if (opts.cam !== false) film.cam({ pos: [0.4, 3.0, 11.5], look: [0, 1.2, -1], fov: 32, focus: [0, 0, 0] });
-    return { heroes: ids, ax: !!ax, env: g.levels.info ? g.levels.info() : null };
+    // E2: the title lockup as prop 'logo' (url string, or prop opts; default placement = the v2 end-card anchor)
+    let logo = null;
+    if (opts.logo) {
+      const L = typeof opts.logo === 'string' ? { url: opts.logo } : opts.logo;
+      logo = await film.prop({ id: 'logo', pos: [0, 25.5, -28.9], rot: [0.45, 0.21, 0], scale: 1.13, shadows: false, ...L });
+      if (L.heat !== false) film.propHeat('logo', 0);
+    }
+    return { heroes: ids, byHero, ax: !!ax, logo, env: g.levels.info ? g.levels.info() : null };
   };
 
   game.addSystem({ name: 'film-stagefx', order: 89, freezable: false, render() { try { applyLights(); } catch (e) { reportError('film.light', e); } } });

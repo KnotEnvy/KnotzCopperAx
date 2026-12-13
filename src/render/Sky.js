@@ -9,6 +9,7 @@
 //                         band: [h0, h1, h2, h3] (elevation fade-in h0→h1, fade-out h2→h3), stretch: [x, z] } }
 import * as THREE from 'three';
 import { shared, noiseTexture } from './shaderlib.js';
+import { FILM } from '../film/flags.js';
 
 const VERT = /* glsl */`
 varying vec3 vDir;
@@ -22,7 +23,7 @@ void main() {
 const FRAG = /* glsl */`
 uniform vec3 zenith; uniform vec3 top; uniform vec3 horizon; uniform vec3 horizonSun; uniform vec3 bottom;
 uniform vec3 sunDir; uniform vec3 sunColor; uniform vec3 sunDisc; uniform float sunSize; uniform float sunGlow; uniform float hazeHeight;
-uniform float intensity; uniform float stars;
+uniform float intensity; uniform float stars; uniform float softStars;
 uniform vec3 cloudColor; uniform vec3 cloudLit; uniform float cloudCover; uniform float cloudScale; uniform float cloudSpeed;
 uniform float cloudOpacity; uniform vec4 cloudBand; uniform vec2 cloudStretch;
 uniform sampler2D kNoise; uniform float kTime;
@@ -61,9 +62,18 @@ void main() {
   float limb = smoothstep(cos(sunSize), cos(sunSize * 0.2), s);
   col += sunDisc * disc * (0.6 + 0.4 * limb) * vis;
   if (stars > 0.0 && h > 0.0) {
-    vec2 g = floor(vec2(atan(d.z, d.x) * 180.0, h * 260.0));
+    vec2 q = vec2(atan(d.z, d.x) * 180.0, h * 260.0);
+    vec2 g = floor(q);
     float r = fract(sin(dot(g, vec2(12.9898, 78.233))) * 43758.5453);
-    col += vec3(0.9, 0.95, 1.0) * step(0.9965, r) * stars * smoothstep(0.05, 0.4, h) * (0.5 + 0.5 * sin(kTime * 2.0 + r * 60.0));
+    float m = step(0.9965, r);
+    // film/trailer-v1 E2 (&film=1, &softstars default on): a star is a soft round dot ~2.5 px across at a jittered
+    // point inside its cell, instead of the whole cell (which a long lens draws as a flat grey square)
+    if (softStars > 0.5 && m > 0.0) {
+      vec2 c = vec2(0.3 + 0.4 * fract(r * 173.0), 0.3 + 0.4 * fract(r * 311.0));
+      vec2 px = (fract(q) - c) / max(fwidth(q), vec2(1e-5));
+      m *= 2.0 * (1.0 - smoothstep(0.7, 2.1, length(px))); // x2: a point carries the light of the cell it replaces
+    }
+    col += vec3(0.9, 0.95, 1.0) * m * stars * smoothstep(0.05, 0.4, h) * (0.5 + 0.5 * sin(kTime * 2.0 + r * 60.0));
   }
   col = max(col * intensity, vec3(0.0));
   gl_FragColor = vec4(min(col, vec3(64.0)), 1.0);
@@ -79,6 +89,7 @@ export class Sky {
       sunDir: { value: new THREE.Vector3(-0.4, 0.25, -1).normalize() },
       sunColor: col('#ffb070'), sunDisc: { value: new THREE.Color(8, 5.5, 3) },
       sunSize: { value: 0.035 }, sunGlow: { value: 1 }, hazeHeight: { value: 0.55 }, intensity: { value: 1 }, stars: { value: 0 },
+      softStars: { value: FILM.on && FILM.softstars ? 1 : 0 }, // film E2 (0 off-film: the shipped grid stars)
       cloudColor: col(DEFAULT_CLOUDS.color), cloudLit: col(DEFAULT_CLOUDS.lit), cloudCover: { value: 0 }, cloudScale: { value: 1 },
       cloudSpeed: { value: 0.004 }, cloudOpacity: { value: 0.9 }, cloudBand: { value: new THREE.Vector4(...DEFAULT_CLOUDS.band) },
       cloudStretch: { value: new THREE.Vector2(...DEFAULT_CLOUDS.stretch) },
