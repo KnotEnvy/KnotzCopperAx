@@ -78,7 +78,7 @@ actor.fsm.define({ myState: { enter(a, data, prev), update(a, dt) → nextName?,
 
 ```js
 const inp = game.input.players[0];
-inp.isDown('light') · inp.pressed('jump') (edge this tick) · inp.consume('light') (8-tick buffer) · inp.heldTicks('heavy')
+inp.isDown('light') · inp.pressed('jump') (edge this tick) · inp.consume('light') (8-tick buffer)
 inp.moveX() / inp.moveZ() (−1..1, up = far = −Z) · inp.runDir (±1 after a double-tap)
 game.input.assign(1, ['pad0'])          per-player device assignment
 game.input.virtual(1).press('light', ticks) / .hold('right', true)   bots and scripts

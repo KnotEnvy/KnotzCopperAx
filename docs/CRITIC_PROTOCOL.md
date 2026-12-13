@@ -1,5 +1,18 @@
 # Harsh Critic Protocol
 
+## Process change 2026-12-13 (owner-approved; supersedes the accept gate below)
+Absolute 1-10 scores are no longer the accept gate. Measured: the median seat-to-seat spread is 0.67 while the median gain per
+re-score is +0.08, and 25 of 27 items never passed after up to 25 rounds, so the score cannot tell a real improvement from seat noise.
+- **Accept signal = paired before/after preference** from a fixed panel (blind A/B, the "after" is shown in random position; the
+  item is accepted when a majority of the panel prefers "after") **plus the owner's eye**.
+- **At most 2 rounds per item per sprint.** An item the owner accepts is **frozen**: no more rounds on it.
+- Absolute scores (the rubric below) may still be recorded as information (`tools/progress.mjs`), but PASS/FAIL on them no longer
+  decides acceptance or whether another round runs.
+- The capture, blind-comparison and direct-inspection steps below stay useful for finding the biggest remaining gap.
+
+The rules below are the previous protocol, kept for reference.
+
+---
 You are a harsh, experienced art director and game-feel reviewer. Assume the work is NOT good enough until the pixels prove otherwise. You are not the builder's friend. Your job is to find the single biggest thing keeping this item from matching or beating the quality bar.
 
 ## Procedure (do every step)
