@@ -1,17 +1,17 @@
-# Resume point (state as of 2026-10-31; catch-up sprint r35 started 2026-12-13)
+# Resume point (2026-12-13: catch-up sprint r35 done and merged; next = owner playtest)
 
 Older resume points (r16-r33, round-16 results, playtest gate, known issues, resource and GitHub rules) are archived verbatim in
 docs/notes/archive/RESUME-history.md. Stable rules for agents are in the root CLAUDE.md.
 
-## Current state (2026-10-31, high-detail stages r34, Stage 1 finished and merged)
+## Current state (2026-12-13, after the catch-up sprint r35)
 
-- **Git:** `master` = 6ec26afd (HD r34 Stage 1 fast-forwarded in, branch hd-stages-r34 deleted). **Not pushed.** GitHub `main` is still
-  8659851b (publish with `node tools/publish-github.mjs`, dry run, then `--commit --push`, only when the owner wants).
-  The catch-up sprint works on branch `catchup-r35` (base 10a11f8f, line endings normalised to LF).
-- **Film / trailer:** branch `film/trailer-v1` lives in the separate checkout /home/knotz2/code/KCA_film (not in this repo's
-  master). It carries the trailer commits (core capture hooks behind `&film=1`, stage 5 light groups, camp vignette, E1-E5:
-  sparkscale, v3 camp, ending part A, logo matte, phoenix firelight; head c8864b90). The v3 final for YouTube is in
-  KCA_promo/trailer-v1.
+- **Git:** one branch, `master` = baaa4578 (r35 sprint + film/trailer-v1 merged; branches catchup-r35 and film/trailer-v1
+  and the KCA_film worktree removed). GitHub `main` = d057aae1, published from baaa4578 on 2026-12-13
+  (`node tools/publish-github.mjs`, dry run, then `--commit --push`, only when the owner wants). History was slimmed with
+  git filter-repo on 2026-12-13, so every hash before then changed (map: docs/notes/archive/commit-map-2026-12-13.txt; the old
+  history is in the D backup bundle). .git is 3.2 GB (was 14 GB).
+- **Film / trailer:** the trailer capture hooks are in master and stay dormant without `&film=1` (src/film/*). The v3 final for
+  YouTube is in KCA_promo/trailer-v1. The film-only Vite cache is used only when node_modules is a symlink (a film worktree).
 - **Round r34** (High-detail tier: a High-only asset version per stage, loaded only on the High preset; Low byte-identical).
   Orchestrator Opus 5.5 xhigh; builders Sol 6.1 max/xhigh, Fable 5.1 xhigh, Opus 5.5 xhigh; five-seat board (Sonnet, Opus,
   Sol, Terra, Haiku). Report docs/notes/hd-r34/FINAL.md, state docs/notes/hd-r34/STATE.md.
@@ -55,7 +55,7 @@ P1 keyboard: WASD move · J light · K heavy · L jump · I magic · U dodge · 
 P2 keyboard: Arrows · Numpad1 light · Numpad2 heavy · Numpad3 jump · Numpad5 magic · Numpad0 dodge · NumpadEnter start.
 Quality: `&quality=low|high` (Low is the 1650 Ti target; High loads the HD assets). `&capture=1` is the deterministic manual-clock mode.
 
-## Catch-up r35 (2026-12-13): playtest-readiness sprint on branch catchup-r35
+## Catch-up r35 (2026-12-13): playtest-readiness sprint (merged to master)
 
 - **Why:** a review after a 6-week break found that the game runs end to end but had playtest-blocking bugs, no test
   net, no current backup and an art-score loop that had plateaued. The owner approved this plan: back up, fix, test, then a human playtest.
