@@ -20,6 +20,10 @@
 //   &matte=logo|lockup|line|letters|rgb  E4  matte pass: the logo prop flat white, everything else black, no post / bloom /
 //                                tone curve; opaque bodies occlude by depth, transparent effects in front darken it.
 //                                Runtime: __KCA.film.matte(mode | null). See film/stagefx.js filmMatte.
+//   &phoenix=lit             E5  Phoenix Sun carries two warm point lights (created at boot, intensity 0) that follow the
+//                                bird and flash at the sun; &phoenixgain=<k> scales them. Implies &emblemcam=draw.
+//   &emblemcam=draw|game     E5  magic emblems (phoenix, sun, drake, pillars) face the director camera (draw) instead of
+//                                the gameplay camera (game, shipped). Default: draw with &phoenix=lit, else game.
 //   &softstars=0             E2  opt OUT of soft round sky stars (default with film=1: a ~2.5 px soft dot per star
 //                                cell; the shipped sky fills the whole cell, which a long lens draws as a grey square)
 import { params } from '../core/config.js';
@@ -51,6 +55,9 @@ export const FILM = {
   sparkscale: on ? Math.max(0, num('sparkscale', 1)) : 1,
   softstars: on && q.get('softstars') !== '0',
   matte: on && q.get('matte') ? q.get('matte') : null,
+  phoenix: on && q.get('phoenix') === 'lit' ? 'lit' : null,
+  phoenixGain: on ? num('phoenixgain', 1) : 1,
+  emblemDraw: on && (q.get('emblemcam') === 'draw' || (q.get('phoenix') === 'lit' && q.get('emblemcam') !== 'game')),
   sparkguard: on ? (q.get('sparkguard') === 'game' ? 'game' : 'draw') : 'game',
   /** H7: cue log (cleared by __KCA.film.audioLog({ clear: true })). */
   audio: [],

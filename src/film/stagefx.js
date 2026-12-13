@@ -530,5 +530,36 @@ export function installStageFx(game, film) {
   };
   if (game.renderer) game.renderer.filmRender = matteRender;
 
+  // ======================================================================================== E5 the lit phoenix
+  // Two warm PointLights (#ffb060, range 40 m, inverse-square) created HERE at boot with intensity 0 (so no lit program ever recompiles
+  // mid-take), driven by Phoenix Sun through FILM.phoenixLights: during the form/dive they ride the bird's body(age)
+  // (one at the body, one 2.5 m under it and 3 m toward the audience, so the flagstones and the rain catch it) and ramp
+  // with its growth; at the sun they jump to the corona and flash, then fade over 1.1 s. Driven by vfx emitters (the
+  // bird's own render clock); flicker is a fixed sum of sines (no random draws at all).
+  if (FILM.phoenix === 'lit') {
+    const L = [0, 1].map((i) => { const l = new THREE.PointLight('#ffb060', 0, 40, 2); l.name = `filmPhoenixLight${i}`; l.castShadow = false; game.scene.add(l); return l; });
+    const G = () => FILM.phoenixGain;
+    const flick = (t) => 0.9 + 0.06 * Math.sin(t * 23.1) + 0.04 * Math.sin(t * 37.7 + 1.3);
+    FILM.phoenixLights = {
+      lights: L,
+      form(vfx, body, FORM, DIVE) {
+        vfx.emitter(FORM + DIVE, (u, dt, age) => {
+          const p = body(age), grow = Math.min(1, age / 0.45), dive = age > FORM ? Math.min(1, (age - FORM) / DIVE) : 0;
+          L[0].position.set(p.x, p.y, p.z + 0.3); L[1].position.set(p.x, p.y - 2.5, p.z + 3.0);
+          const I = 160 * G() * grow * grow * (1 + 0.5 * dive) * flick(age);
+          L[0].intensity = I; L[1].intensity = I * 0.55;
+        });
+      },
+      sun(vfx, x, gy) {
+        L[0].position.set(x, gy + 2.4, -0.3); L[1].position.set(x, gy + 1.2, 2.2);
+        vfx.emitter(1.1, (u, dt, age) => {
+          const k = age < 0.06 ? 1.3 : 1.3 * Math.pow(1 - u, 2);
+          L[0].intensity = 110 * G() * k * flick(age); L[1].intensity = 45 * G() * k * flick(age);
+          if (u >= 1) { L[0].intensity = 0; L[1].intensity = 0; }
+        });
+      },
+    };
+  }
+
   game.addSystem({ name: 'film-stagefx', order: 89, freezable: false, render() { try { applyLights(); } catch (e) { reportError('film.light', e); } } });
 }
