@@ -153,7 +153,8 @@ export class Game {
         else if (s.frozenUpdate) s.frozenUpdate(DT);
       } catch (e) { reportError(`system:${s.name}`, e); }
     }
-    if (frozen) { this.freeze--; this.frozenTicks = (this.frozenTicks || 0) + 1; }
+    // max(0): a system may end the freeze mid-step (Flow.resume sets freeze = 0 from the UI) - never leave it negative.
+    if (frozen) { this.freeze = Math.max(0, this.freeze - 1); this.frozenTicks = (this.frozenTicks || 0) + 1; }
     else { this.tick++; this.time += DT; }
   }
 
