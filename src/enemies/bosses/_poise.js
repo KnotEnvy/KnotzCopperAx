@@ -21,6 +21,7 @@
 import { EV } from '../../core/EventBus.js';
 import * as THREE from 'three';
 import { reportError } from '../../core/log.js';
+import { activeHeroCount } from '../../game/GameSession.js';
 
 const DEF = {
   max: 64,               // poise points (× (1 + coop) per extra hero)
@@ -42,7 +43,7 @@ const DEF = {
 const merge = (c) => ({ ...DEF, ...c, add: { ...DEF.add, ...(c.add || {}) }, flinch: { ...DEF.flinch, ...(c.flinch || {}) }, stagger: { ...DEF.stagger, ...(c.stagger || {}) } });
 const FLOOR_STATES = ['knockdown', 'down', 'getup', 'thrown', 'grabbed', 'unhorsed'];   // unhorsed: wyrm_rider.js knock-off
 
-function heroCount(game) { let n = 0; for (const h of game.world.query({ kind: 'hero' })) if (h.alive !== false && !h.removed) n++; return Math.max(1, n); }
+function heroCount(game) { return Math.max(1, activeHeroCount(game)); }   // catch-up r35: the shared head count (GameSession.js)
 
 /** Attach the poise system to a boss body. wrap: true → hook receiveHit / update on the instance (group members). */
 export function initPoise(a, cfg = {}, { wrap = false } = {}) {

@@ -4,10 +4,13 @@
 // and the defeat beat itself (hitstop, slow-mo, KO flash + CA pulse, drama zoom) on the last member's KO.
 //   const g = groupBoss(game, { name, title, typeId, members: [actors], element, camera })
 //   g.proxy (→ EV.BOSS_INTRO { boss: proxy }) · g.token · g.intro({ focus, ticks, onBeat(t) }) → Promise · g.dispose()
+// catch-up r35: the group ends with the stage too (_teardown.js: scope, spacing system and the finale token are released
+// at resetStage), and a group that spawned NO members releases its token at once (there will never be a last KO).
 import { EV } from '../../core/EventBus.js';
 import { reportError } from '../../core/log.js';
 import { bossCam, cardClear } from './_camera.js';
 import { arenaSpacing } from './_spacing.js';
+import { onStageReset } from './_teardown.js';
 
 let groupSeq = 0;
 export function groupBoss(game, { name, title, typeId, members = [], element = 'earth', camera = null }) {
@@ -72,6 +75,11 @@ export function groupBoss(game, { name, title, typeId, members = [], element = '
       const moved = arenaSpacing(game, B, []); if (moved) { const S = proxy._spacing || (proxy._spacing = { pushes: 0, m: 0 }); S.pushes++; S.m += moved; } } catch (e) { reportError('boss.groupSpacing', e); stopSpacing(); }
   } });
   const add = (a) => { if (a && !list.includes(a)) { hookMember(a); list.push(a); } };
+  // stage teardown (quit / stage change mid-fight): nothing of the group outlives the stage
+  const offReset = onStageReset(game, () => { done = true; token.alive = false; scope.dispose(); stopSpacing(); });
+  // No members (every spawn of the encounter failed): no KO will ever play the defeat beat, so the token must not hold
+  // the boss wave open (it stayed alive forever → softlock; LevelDirector's boss watchdog is the second line).
+  if (!list.length) { done = true; token.alive = false; stopSpacing(); reportError('groupBoss', new Error(`'${typeId}' encounter has no members: finale token released`)); }
   scope.on(EV.KO, ({ actor, by }) => {
     if (done || !list.includes(actor)) return;
     if (list.some((a) => a !== actor && a.alive && !a.removed)) {
@@ -80,7 +88,7 @@ export function groupBoss(game, { name, title, typeId, members = [], element = '
       return;
     }
     done = true;
-    defeatBeat(game, actor, by, element).then(() => { token.alive = false; game.bus.emit('boss:finaleDone', { boss: proxy }); scope.dispose(); });
+    defeatBeat(game, actor, by, element).then(() => { token.alive = false; game.bus.emit('boss:finaleDone', { boss: proxy }); scope.dispose(); offReset(); });
   });
   return {
     proxy, token, members: list, add, ensureCam,
@@ -94,6 +102,7 @@ export function groupBoss(game, { name, title, typeId, members = [], element = '
       return p;
     },
     async intro({ focus, ticks = 150, distance = 11, height = 3.2, lookHeight = 1.4, announceAt = 60, onBeat, frameAll = true } = {}) {
+      if (!list.length) return;   // nobody to reveal (token already released above): no camera, no card, no magic lock
       ensureCam();
       let cam = null;
       introRunning = true;
@@ -144,13 +153,14 @@ export function groupBoss(game, { name, title, typeId, members = [], element = '
       }
       if (!proxy._announced) proxy.announce();
     },
-    dispose() { scope.dispose(); stopSpacing(); },
+    dispose() { scope.dispose(); stopSpacing(); offReset(); },
   };
 }
 
 /** C2 r12: while a boss intro plays, magic is locked (MagicSystem.lock(); counted releases) — the boss is invulnerable
  *  then, so a cast only wasted pots, and a bot's spell blanketed the stage-1 reveal (board r11; ai/heroBot.js reads
- *  magic.locked). `&introlock=0` disables. */
+ *  magic.locked). `&introlock=0` disables. catch-up r35: a quit mid-intro never reaches the intro's finally (its
+ *  game.wait is dropped by clearTimers) — MagicSystem.reset() (resetStage) drops the locks and this stack with them. */
 export function introLock(game, d) {
   const M = game && game.magic;
   if (!M || typeof M.lock !== 'function' || (typeof location !== 'undefined' && /[?&]introlock=0/.test(location.search))) return;

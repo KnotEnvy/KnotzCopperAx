@@ -194,7 +194,7 @@ export default {
         }
         // drop-in arrivals: foes leap down onto the back from above the frame
         if (a.kind === 'enemy' && a.spawnOpts && a.spawnOpts.s3drop && !a._s3arr) {
-          a._s3arr = 1; a.pos.y = 8.5 + Math.random() * 1.5; a.vel.y = -3; a.grounded = false;
+          a._s3arr = 1; a.pos.y = 8.5 + game.rng.range(0, 1.5); a.vel.y = -3; a.grounded = false;   // gameplay (landing tick): seeded sim RNG
           try { if (a.fsm && a.fsm.go) a.fsm.go('fall'); } catch (e) { /* state optional */ }
         } else if (a._s3arr === 1 && a.grounded) {
           a._s3arr = 2;
@@ -213,7 +213,7 @@ export default {
       if (cam && cam.camera) motes.update(cam.camera, cam.focus, game.renderer ? game.renderer.height : 900);
       // screeches every ~15-22 s
       st.screechIn -= dt;
-      if (st.screechIn <= 0) { screech(0.78 + Math.random() * 0.1); st.screechIn = 15 + Math.random() * 8; }
+      if (st.screechIn <= 0) { const fr = game.fxRng || game.rng; screech(0.78 + fr.range(0, 0.1)); st.screechIn = 15 + fr.range(0, 8); }   // cosmetic: fx RNG
     };
     update(0);
     const env = {

@@ -1,7 +1,12 @@
 // StageRunner: tear down whatever is running and start a stage with the session's players.
 //   await startStage(game, { stage: '1', players: [{ player: 0, heroId: 'brann', bot: true, magic: 0 }], screen: 0 })
 //   await spawnPlayerHero(game, { player: 1, heroId: 'gorrim' }, { dropIn: true })   mid-stage join
-//   resetStage(game)   clear actors/effects/timers/env but keep services (showcases call this too)
+//   resetStage(game)   clear actors/effects/timers/env but keep services (showcases call this too). catch-up r35: it also
+//     ends everything a stage can leave HELD — spell casts (game.magic.reset(): dark hold, spell light, camera drama,
+//     cut-in, magic locks), the slow-mo ramp (game._timeFx) and the stage-scoped teardown list (game._stageTeardown:
+//     boss encounters register their systems / bus hooks there, enemies/bosses/_teardown.js). game.clearTimers() drops
+//     the game.wait() those were sitting on, so none of them would ever release itself after a Pause → Quit.
+//   startStage skips players who are OUT (or still on their CONTINUE? countdown): they no longer get a free hero.
 //   snapshotCarry(game) / session.players[i].carry = { pots, hp }: arcade carry-over between stages (DESIGN §7/§10:
 //   magic pots and life carry into the next stage and the camp; beasts do not). Flow snapshots at every stage
 //   clear; startStage applies it to the new heroes (hp floored at two life bars). Cleared by session.reset/join.
@@ -13,13 +18,27 @@ import { reportError } from '../core/log.js';
 import { prewarmStage, warmCurtain, keepCurtain } from '../assets/prewarm.js';
 import { applyStageTuning } from './Settings.js';
 
+/** Run and empty the stage-scoped teardown list (see header). */
+function runStageTeardown(game) {
+  const list = game._stageTeardown;
+  if (!list || !list.size) return;
+  game._stageTeardown = null;
+  for (const fn of list) { try { fn(); } catch (e) { reportError('stage.teardown', e); } }
+}
+
 /** Clear actors, effects, timers and env (keeps services). */
 export function resetStage(game) {
   if (game.bots) game.bots.dispose();
+  runStageTeardown(game); // before world.clear(): boss systems / hooks stop while their actors are still attached
   game.world.clear();
   if (game.vfx) game.vfx.clear();
   if (game.ai) game.ai.reset();
   game.clearTimers();
+  // Spells in flight: their pending ctx.wait died with the timers, so S.outro (the only release of the dark hold, spell
+  // light and camera drama) would never run — and a boss intro's magic lock would never be given back.
+  if (game.magic) { try { if (game.magic.reset) game.magic.reset(); else if (game.magic.cancelAll) game.magic.cancelAll(); } catch (e) { reportError('stage.magicReset', e); } }
+  // Slow-mo: timeScale = 1 below is not enough while a ramp is still queued (Game._updateTimeFx would resume it).
+  if (game._timeFx) { const f = game._timeFx; game._timeFx = null; try { f.resolve(); } catch (e) { /* resolver only */ } }
   if (game.ui) { game.ui.clearStage(); game.ui.hideAll(); if (game.ui.hud) game.ui.hud.show(false); }
   if (game.levels) game.levels.dispose();
   if (game.cameraRig) { game.cameraRig.clearDrama(); game.cameraRig.clearLock(); game.cameraRig.manual = false; game.cameraRig.trauma = 0; game.cameraRig.follow([]); }
@@ -142,10 +161,17 @@ export async function startStage(game, { stage = '1', players = [], screen = 0, 
   const screens = mod.screens || [];
   const sx = screens[screen] ? screens[screen].x[0] + (start.x - (screens[0] ? screens[0].x[0] : 0)) : start.x;
   const heroes = [];
-  for (const p of players) {
+  // catch-up r35: a player who is OUT (no credits left) — or still on his CONTINUE? countdown — is not handed a free
+  // hero by the next stage (every flow.picks entry used to be spawned). His stale actor from the previous stage is
+  // forgotten; a countdown taken later drops a fresh hero in (GameSession.respawn). join() / session.reset() clear `out`.
+  const sess = game.session;
+  const sitsOut = (p) => { const sp = sess && sess.players[p.player]; return !!(sp && sp.active && (sp.out || sp.continueTimer >= 0)); };
+  const roster = players.some((p) => !sitsOut(p)) ? players.filter((p) => !sitsOut(p)) : players; // never start with nobody
+  for (const p of players) if (!roster.includes(p) && sess && sess.players[p.player]) sess.players[p.player].actor = null;
+  for (const p of roster) {
     try {
       // two heroes enter side by side and on different depth lanes (a 1.2 / 1.0 offset stacked them into one silhouette)
-      const two = players.length > 1, band = game.world.band || { zMin: -3, zMax: 3 };
+      const two = roster.length > 1, band = game.world.band || { zMin: -3, zMax: 3 };
       const lane = two ? (p.player ? 1.1 : -1.1) : 0;
       const h = await spawnPlayerHero(game, p, { x: sx + (two ? (p.player ? 1.3 : -1.3) : 0), z: Math.max(band.zMin + 0.4, Math.min(band.zMax - 0.4, (start.z || 0) + lane)) });
       if (carry) applyCarry(game, h, p.player);

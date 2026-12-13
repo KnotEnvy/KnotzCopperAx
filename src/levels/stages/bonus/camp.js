@@ -117,7 +117,7 @@ export function createCamp(game, env) {
     S.pending++; // before the await: the hunt's "all thieves dealt with" check must not see a gap
     const mod = await loadE(); if (!mod || S.ended) { S.pending--; return; }
     const cam = game.cameraRig;
-    const zz = z ?? (Math.random() * 3 - 1.5);
+    const zz = z ?? game.rng.range(-1.5, 1.5);   // gameplay (where a thief runs in): the seeded sim RNG, not Math.random
     const vr = cam && cam.visibleRange ? cam.visibleRange(zz) : { xMin: -9, xMax: 9 };
     const x = side > 0 ? vr.xMax + 1.2 : vr.xMin - 1.2;
     try {
@@ -319,6 +319,9 @@ export function createCamp(game, env) {
     hud.pop('NO MAGIC', above(h, 1.25), 'lose');
     if (game.audio && game.audio.play) game.audio.play('ui_back', { bus: 'ui', volume: 0.5 });
   };
+  // catch-up r35: a stage clear that did not come from finish() (LevelDirector's autoClear backstop, a debug clear)
+  // still runs the camp's own release — heroes freed, magic lock and VFX hook given back, HUD hidden.
+  scope.on(EV.STAGE_CLEAR, () => finish());
   scope.on(EV.STAGE_START, () => {
     const hs = setupHeroes();
     // Thieves' Night is a kicking game: casts are held for the whole camp (and a press shows the cue)

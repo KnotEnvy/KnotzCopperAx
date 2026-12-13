@@ -7,6 +7,7 @@ import { Boss } from '../bosses/_Boss.js';
 import { varkhulScript } from '../bosses/_varkhul.js';
 import brainMod from '../../ai/bosses/varkhul.js';
 import { soloMercy } from '../bosses/_poise.js';
+import { activeHeroCount } from '../../game/GameSession.js';
 
 const HEAVY = { level: 'heavy', hitstop: 11, shake: 0.45 };
 
@@ -66,7 +67,7 @@ export default {
     const model = await game.assets.character({ ...def, asset: def.asset });
     const script = varkhulScript();
     const b = new Boss(game, def, model, { ...opts, script });
-    const heroes = game.world.query({ kind: 'hero' }).length;
+    const heroes = activeHeroCount(game);
     if (opts.hp === undefined && heroes > 1) { b.maxHp = Math.round(b.maxHp * (1 + def.coopScale * (heroes - 1))); b.hp = b.maxHp; }
     if (opts.hp === undefined && heroes <= 1) { b.maxHp = Math.round(b.maxHp * 0.85); b.hp = b.maxHp; }   // r7 solo mercy (poise: he is no longer interrupted; the shield-wall phase made lone-hero fights 110-185 s)
     soloMercy(b, 0.72);

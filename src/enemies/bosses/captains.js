@@ -7,6 +7,7 @@ import { bossRim } from './_look.js';
 import { initPoise, soloMercy } from './_poise.js';
 import * as THREE from 'three';
 import { reportError } from '../../core/log.js';
+import { activeHeroCount } from '../../game/GameSession.js';
 
 const BEAT_OFF = typeof location !== 'undefined' && /[?&]captainbeat=0/.test(location.search);
 const _bx = new THREE.Box3();
@@ -44,7 +45,7 @@ export default {
   async encounter(game, ctx = {}) {
     const x = ctx.x ?? 0;
     const vis = game.cameraRig && game.cameraRig.visibleRange ? game.cameraRig.visibleRange(0) : { xMin: x - 9, xMax: x + 9 };
-    const two = game.world.query({ kind: 'hero' }).length > 1;
+    const two = activeHeroCount(game) > 1;
     const cx = (vis.xMin + vis.xMax) / 2;
     const spec = [
       { tier: 'patina', elite: 3, x: cx + 3.8, to: cx + 2.4, z: 0.8, facing: -1 },

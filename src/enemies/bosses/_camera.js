@@ -9,6 +9,7 @@
 //   const cam = bossCam(game, { lead, members, arena: [x0, x1], wallLeft = .35, wallRight = .65 }) · cam.stop()
 import { clamp, damp, lerp } from '../../core/math.js';
 import { fadeOccluders } from './_occluders.js';
+import { onStageReset } from './_teardown.js';
 import * as THREE from 'three';
 
 const INNER = 0.44, EDGE = 0.88, BIAS = 0.08, LEADPULL = 0.65;
@@ -199,8 +200,12 @@ export function bossCam(game, { lead, members, arena, wallLeft = 0.35, wallRight
       if (occ) { occ.stop(); if (game.removeSystem) game.removeSystem('boss.occluders'); }
       rig.clearMode(mode);
       if (game._bossCam === api) game._bossCam = null;
+      offReset();
     },
   };
+  // catch-up r35: a quit mid-fight left this mode, its bus hooks and the occluder fader running (gone() never saw the
+  // cleared actors as removed) — stop with the stage
+  const offReset = onStageReset(game, () => api.stop());
   // the fader runs as its own system: intro / drama cameras override this mode's desired() but must fade too
   if (occ && game.addSystem) game.addSystem({
     name: 'boss.occluders', order: 95,

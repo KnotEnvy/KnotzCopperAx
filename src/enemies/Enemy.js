@@ -24,6 +24,10 @@
 //   - def.reassemble: lethal non-magic hits crumble the enemy into a bone pile ('bones'); an OTG hit or magic on
 //     the pile destroys it for good, otherwise it reforms ('ai:reassemble') with part of its HP.
 //   - Elite ranks (opts.elite 1..4 or def.elite): HP/damage up + a floating name tag (Sgt. Tarnish … Gen. Oxide).
+//   - Fallback brain (catch-up r35): a behaviour that throws in update() — or fails to load / create (spawnEnemy) — is
+//     replaced by fallbackBrain(): walk to the nearest hero and swing a basic move on a fixed cooldown. Before, the foe
+//     stood as an unkillable-looking statue for the rest of the wave. A brain set to null on purpose (showcases, posed
+//     captures) stays null.
 import * as THREE from 'three';
 import { Combatant } from '../combat/Combatant.js';
 import { DEPTH_TOL } from '../core/config.js';
@@ -48,6 +52,44 @@ const TELE = {
   unblockable: { color: '#ff2414', ticks: 12, strength: 1.7, spark: '#ff4028' },
   grab: { color: '#d8a0ff', ticks: 10, strength: 1.6, spark: '#e0b0ff' },
 };
+
+/**
+ * Minimal stand-in brain (see header). No director slot, no tokens, no RNG (so it never shifts the seeded sim stream):
+ * approach the nearest hero's row, stop at reach, start the type's plainest ground move every `cooldown` ticks.
+ * Passive types (loot thieves: no moves, cannot be killed) run for the nearer stage end instead, where the level
+ * director's strand check removes them. `fallback: true` marks it (Enemy.update never replaces a fallback twice).
+ */
+export function fallbackBrain(e, game, { cooldown = 80 } = {}) {
+  const def = e.def || {}, ai = def.ai || {}, moves = e.moves || {};
+  const allowed = Array.isArray(ai.moveset) && ai.moveset.length ? ai.moveset.filter((id) => moves[id]) : Object.keys(moves);
+  const plain = (id) => { const m = moves[id]; return m && m.hits && m.hits.length && !m.air && !m.grab && !m.unblockable && !m.shockwave; };
+  const pool = allowed.filter(plain);
+  const pick = (pool.length ? pool : allowed.filter((id) => moves[id] && moves[id].hits && !moves[id].air))
+    .sort((a, b) => (moves[a].startup || 0) - (moves[b].startup || 0))[0] || null;
+  const reach = ai.attackRange ?? 1.25, depth = ai.depthTol ?? 0.36;
+  let cool = 40;
+  return {
+    fallback: true,
+    update() {
+      const t = game.world.nearest(e, { kind: 'hero' });
+      if (!t) { e.stopMoving(); return; }
+      e.target = t;
+      if (def.passive) {   // flee: straight for the nearer end of the stage
+        const ex = game.world.extents, left = Math.abs(e.pos.x - ex.xMin) < Math.abs(ex.xMax - e.pos.x);
+        e.moveTo(Number.isFinite(left ? ex.xMin : ex.xMax) ? (left ? ex.xMin : ex.xMax) : e.pos.x + (left ? -20 : 20), e.pos.z, 1.3);
+        return;
+      }
+      if (cool > 0) cool--;
+      const dx = t.pos.x - e.pos.x, dz = t.pos.z - e.pos.z;
+      if (Math.abs(dx) <= reach && Math.abs(dz) <= depth) {
+        e.stopMoving(); e.faceToward(t);
+        if (pick && cool <= 0 && e.attackWith(pick, t)) cool = cooldown;
+        return;
+      }
+      e.moveTo(t.pos.x - (Math.sign(dx) || -e.facing) * reach * 0.8, t.pos.z);
+    },
+  };
+}
 
 export class Enemy extends Combatant {
   constructor(game, def, model, opts = {}) {
@@ -242,7 +284,13 @@ export class Enemy extends Combatant {
     if (this.braced > 0) this.braced--;
     if (this.controllable) { if (++this.calm > 20) this.stunChain = 0; } else if (this.fsm.is('attack')) this.calm++;
     if (this.brain && this.controllable) {
-      try { this.brain.update(dt); } catch (e) { this.brain = null; reportError(`ai:${this.typeId}`, e); }
+      try { this.brain.update(dt); } catch (e) {
+        // a throwing brain used to leave a statue (brain = null): stand in the minimal one — once (a throwing fallback ends it)
+        const was = this.brain;
+        this.brain = null;
+        reportError(`ai:${this.typeId}`, e);
+        if (!was.fallback) { try { this.brain = fallbackBrain(this, this.game); } catch (e2) { reportError(`ai:${this.typeId}.fallback`, e2); } }
+      }
     }
     super.update(dt);
     // Telegraph at the move's wind-up frame.

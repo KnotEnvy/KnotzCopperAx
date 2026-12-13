@@ -8,19 +8,33 @@
 //     build(ctx) → Promise<{ update?(dt, t), dispose?(), groundAt?(x,z) }>   ctx: { game, THREE, group, kit, rng, quality, stage, params, detail }
 //     hd?: { render: {...} }   HD r34: High-detail-only render options (render/hdRender.js), applied only when ctx.detail === 'high'
 //     screens: [ { x: [x0, x1], lock: true, trigger?: m, waves: [ { spawns: [SpawnDef], delay?: ticks } ], onEnter?(ctx), onClear?(ctx) } ],
-//     autoClear?: seconds (stages without screens, e.g. the bonus camp, clear after this long), next?: 'bonus' }
+//     autoClear?: seconds (stages without screens clear after this long; with autoClearBackstop: true it is a
+//     failsafe behind the stage's own script — the bonus camp — and firing is reported), next?: 'bonus' }
 //   SpawnDef: { type: 'marauder', side: 'right'|'left', x?: absolute, z: 0, delay: ticks, tier?, enter: true, hp?, opts? }
 //             { mount: 'cluckhorn', ... } spawns a beast; { pickup: 'pot', x, z } drops an item.
 //             { prop: 'crate'|'urn'|'barrel', x, z, loot: 'pot'|'food'|[...]|null } places a breakable (src/levels/props).
 //             { type: 'skeleton', x, z, rise: true } = rises from the ground at x (no walk-in).
 //             coop: true → only spawned with 2+ heroes (co-op scaling); solo: true → only with 1 hero.
 //   stage.props = [{ prop, x, z, loot }] are placed when the stage loads (visible before their screen).
+// Softlock failsafes (catch-up r35; watchWave(), sim time, silent in normal play):
+//   - boss watchdog: a boss wave's finale token with no live wave actor beside it is force-released after FINALE_MAX s
+//     (a finale that never ends) or NO_BOSS_MAX s when the wave never had a live actor (the encounter spawned nobody);
+//   - wave stall: live wave actors that have all stood in idle / walk / enter / pause with no attack started, no damage
+//     taken and no change in their number for STALL_NUDGE s (while a hero is alive) are clamped into the play frame and
+//     freed of the crowd director's attack veto / stale tokens ('level:stallNudge'); after a further STALL_CAP s without
+//     progress the wave is resolved (actors removed) with a reportError. Posed waves (a foe whose brain was taken
+//     away on purpose, dummies) and passive thieves are never judged.
 import * as THREE from 'three';
 import { registries } from '../core/registries.js';
 import { EV } from '../core/EventBus.js';
 import { reportError } from '../core/log.js';
 import { safeImport } from '../core/safeImport.js';
 import * as kit from './EnvKit.js';
+import { activeHeroCount } from '../game/GameSession.js';
+
+const FINALE_MAX = 30, NO_BOSS_MAX = 6;       // s (sim): boss watchdog
+const STALL_NUDGE = 12, STALL_CAP = 45;       // s (sim): wave stall failsafe
+const STALL_STATES = ['idle', 'walk', 'enter', 'pause'];
 
 // Enemies are imported lazily so a broken enemies/** file only breaks spawns, not stage environments.
 let enemiesMod = null;
@@ -45,6 +59,7 @@ export class LevelDirector {
     this.waveActors = new Set();
     this.t = 0;
     this.scriptEnabled = true;
+    this._watch = null;    // per-wave failsafe state (watchWave)
   }
 
   get screens() { return (this.stage && this.stage.screens) || []; }
@@ -106,7 +121,8 @@ export class LevelDirector {
     return null;
   }
 
-  heroCount() { return this.game.world.query({ kind: 'hero', alive: false }).length; }
+  /** Players in the fight (GameSession.activeHeroCount: heroes in the world minus OUT players' bodies). */
+  heroCount() { return activeHeroCount(this.game); }
 
   start(screen = 0) {
     if (!this.stage) return;
@@ -114,7 +130,11 @@ export class LevelDirector {
     this.game.bus.emit(EV.STAGE_START, { stageId: this.stage.id });
     if (this.scriptEnabled && !this.screens.length && this.stage.autoClear) {
       const stage = this.stage;
-      this.game.after(this.game.ticks(stage.autoClear), () => { if (this.stage === stage && this.phase === 'idle') this.stageClear(); });
+      this.game.after(this.game.ticks(stage.autoClear), () => {
+        if (this.stage !== stage || this.phase !== 'idle') return;
+        if (stage.autoClearBackstop) reportError('level.autoClear', new Error(`${stage.id}: stage script did not clear within ${stage.autoClear} s — cleared by the backstop`));
+        this.stageClear();
+      });
     }
     if (!this.scriptEnabled || !this.screens.length) { this.phase = 'idle'; return; }
     this.enterScreen(Math.min(screen, this.screens.length - 1));
@@ -135,6 +155,7 @@ export class LevelDirector {
   nextWave() {
     const s = this.screens[this.screenIndex];
     this.waveIndex++;
+    this._watch = null;
     const waves = s.waves || [];
     if (this.waveIndex >= waves.length) {
       const hook = this.bossKit && this.bossSpawned && !this.bossSpawned.has(this.screenIndex) && this.bossKit.resolveHook(this.game, this.stage, this.screenIndex);
@@ -275,11 +296,84 @@ export class LevelDirector {
         alive++;
       }
       if (alive === 0) this.nextWave();
+      else this.watchWave(dt);
     } else if (this.phase === 'go') {
       const heroes = this.game.world.query({ kind: 'hero' });
       const next = this.screens[this.screenIndex + 1];
       if (next && heroes.some((h) => h.pos.x > next.x[0] + (next.trigger ?? 4))) this.enterScreen(this.screenIndex + 1);
     }
+  }
+
+  /** Softlock failsafes for the running wave (see header). Called every fight tick with nothing pending and ≥ 1 entry alive. */
+  watchWave(dt) {
+    const g = this.game;
+    const W = this._watch || (this._watch = { had: false, orphan: 0, stall: 0, nudgeAt: STALL_NUDGE, hp: -1, n: -1, nudges: 0 });
+    const tokens = [], live = [];
+    for (const a of this.waveActors) {
+      if (!a.alive || a.removed || (a.def && a.def.passive)) continue;
+      if (a.pos && a.fsm) live.push(a); else tokens.push(a);   // finale tokens are plain { alive, removed } records
+    }
+    // ---- boss watchdog: a finale token that nobody is left to release
+    if (tokens.length && !live.length) {
+      W.orphan += dt;
+      if (W.orphan > (W.had ? FINALE_MAX : NO_BOSS_MAX)) {
+        for (const t of tokens) t.alive = false;
+        reportError('level.bossWatchdog', new Error(`${this.stage.id} screen ${this.screenIndex}: finale token ${W.had ? `still held ${FINALE_MAX} s after the last boss actor fell` : `alive ${NO_BOSS_MAX} s with no boss actor`} — released`));
+        g.bus.emit('level:bossWatchdog', { screen: this.screenIndex, had: W.had });
+      }
+      return;
+    }
+    W.orphan = 0;
+    if (!live.length) return;
+    W.had = true;
+    // ---- wave stall
+    let hp = 0, busy = false, posed = false;
+    for (const a of live) {
+      hp += a.hp || 0;
+      if (!a.brain || a.typeId === 'dummy') posed = true;
+      if (a.attack || a.mountedOn || !a.fsm.is(...STALL_STATES)) busy = true;
+    }
+    const heroUp = g.world.query({ kind: 'hero' }).some((h) => !(h.fsm && h.fsm.is('dead')));
+    if (busy || posed || !heroUp || hp !== W.hp || live.length !== W.n) {
+      W.hp = hp; W.n = live.length; W.stall = 0; W.nudgeAt = STALL_NUDGE;
+      return;
+    }
+    W.stall += dt;
+    if (W.stall >= STALL_NUDGE + STALL_CAP) {
+      reportError('level.stall', new Error(`${this.stage.id} screen ${this.screenIndex} wave ${this.waveIndex}: ${live.length} foe(s) idle for ${Math.round(W.stall)} s (${live.map((a) => `${a.typeId}@${a.pos.x.toFixed(1)},${a.pos.z.toFixed(1)}`).join(' ')}) — wave resolved`));
+      for (const a of live) { try { a.alive = false; a.remove(); } catch (e) { reportError('level.stall', e); } }
+      for (const t of tokens) t.alive = false;
+      g.bus.emit('level:stallResolved', { screen: this.screenIndex, wave: this.waveIndex, count: live.length });
+      return;
+    }
+    if (W.stall >= W.nudgeAt) {
+      W.nudgeAt += STALL_NUDGE; W.nudges++;
+      this.nudgeStalled(live);
+    }
+  }
+
+  /** Stall nudge: put idle foes where they can fight — inside the play frame (camera lock ∩ visible range, 1.6 m in:
+   *  past the director's strike line) and the depth band — and lift what may be holding their attack back. */
+  nudgeStalled(live) {
+    const g = this.game, cam = g.cameraRig, band = g.world.band, ex = g.world.extents;
+    for (const a of live) {
+      const vis = cam && cam.visibleRange ? cam.visibleRange(a.pos.z) : null;
+      let x0 = ex.xMin, x1 = ex.xMax;
+      if (cam && cam.lock) { x0 = Math.max(x0, cam.lock.xMin); x1 = Math.min(x1, cam.lock.xMax); }
+      if (vis && Number.isFinite(vis.xMin)) { x0 = Math.max(x0, vis.xMin); x1 = Math.min(x1, vis.xMax); }
+      x0 += 1.6; x1 -= 1.6;
+      if (Number.isFinite(x0) && Number.isFinite(x1) && x0 < x1) {
+        const x = Math.max(x0, Math.min(x1, a.pos.x)), z = Math.max(band.zMin + 0.2, Math.min(band.zMax - 0.2, a.pos.z));
+        if (x !== a.pos.x || z !== a.pos.z) { a.pos.x = x; a.pos.z = z; a.vel.x = 0; a.vel.z = 0; if (a.prevPos) a.prevPos.copy(a.pos); }
+      }
+      if (a.fsm.is('enter')) a.fsm.go('idle');   // a walk-in that never arrived
+      // crowd director (public per-foe state): overdue = attack priority; aiRoundFail = pinned-side veto exemption;
+      // aiStallFree = until this tick no attackVeto at all (CrowdDirector.attackVeto)
+      a.aiOverdue = true; a.aiRoundFail = g.tick; a.aiStallFree = g.tick + 600;
+    }
+    // nobody has swung for STALL_NUDGE s, so no attack token is in honest use: drop them all (a stale holder starves the rest)
+    if (g.ai && g.ai.tokens && g.ai.tokens.clear) { try { g.ai.tokens.clear(); } catch (e) { reportError('level.stall', e); } }
+    g.bus.emit('level:stallNudge', { screen: this.screenIndex, wave: this.waveIndex, count: live.length });
   }
 
   info() {
@@ -293,6 +387,7 @@ export class LevelDirector {
     this.phase = 'none';
     this.waveActors.clear();
     this.pendingSpawns = 0;
+    this._watch = null;
     if (this.game.renderer) this.game.renderer.clearEnv();
   }
 }

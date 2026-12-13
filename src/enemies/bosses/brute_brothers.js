@@ -7,6 +7,8 @@ import { spawnEnemy } from '../spawnEnemy.js';
 import { groupBoss } from './_group.js';
 import { bossLook, bossRim } from './_look.js';
 import { initPoise, soloMercy } from './_poise.js';
+import { onStageReset } from './_teardown.js';
+import { activeHeroCount } from '../../game/GameSession.js';
 
 const NAME = 'The Brute Brothers', TITLE = 'Butchers of the Ashen Wilds';
 
@@ -20,7 +22,7 @@ export default {
     const x = ctx.x ?? 0;
     const vis = game.cameraRig && game.cameraRig.visibleRange ? game.cameraRig.visibleRange(0) : { xMin: x - 9, xMax: x + 9 };
     const hs = game.world.query({ kind: 'hero' });
-    const two = hs.length > 1;
+    const two = activeHeroCount(game) > 1;
     const hx = hs.length ? hs.reduce((s, h) => s + h.pos.x, 0) / hs.length : x - 4;
     const targetX = Math.min(x, hx + 4.6);
     // C2 r12 (board r11: "the Brute Brothers overlap each other in the intro"): a staggered pair — GOR in the front lane
@@ -43,7 +45,8 @@ export default {
     // A lone hero keeps the alternating pair (independent brothers cost the solo probe 2.1 lives vs 1.2).
     const sc = game.bus.scope();
     sc.on('boss:memberDown', ({ actor }) => { const o = members.find((m) => m !== actor && m.alive && !m.removed); if (o && o.brain && o.brain.enrage) o.brain.enrage(); });
-    sc.on('boss:finaleDone', () => sc.dispose());
+    const offReset = onStageReset(game, () => sc.dispose());   // catch-up r35: a quit mid-fight never sees finaleDone
+    sc.on('boss:finaleDone', () => { sc.dispose(); offReset(); });
     const G = groupBoss(game, { name: NAME, title: TITLE, typeId: 'ogre', members, element: 'earth' });
     return {
       lead: G.proxy, actors: members, tokens: [G.token], group: G,

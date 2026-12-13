@@ -64,7 +64,7 @@ export function spellKit(ctx, hero, { element, maxTier }) {
     /** Cast pose + charge-up. charge = sim ticks of gathering before the release beat. */
     async intro({ charge = 18 + tier * 5, dark = 0.3 + tier * 0.08, dist = 14 + tier * 1.15, height = 5.2 + tier * 0.45, fov = 34, light = 1, lookHeight = 1.5 } = {}) {
       drama = ctx.drama({ distance: dist, height, fov, lookHeight, focus: hero, in: 0.4, hold: null, out: 0.7 });
-      releaseDark = magic ? magic.darkHold(Math.min(0.62, dark)) : null;
+      releaseDark = ctx.darkHold ? ctx.darkHold(Math.min(0.62, dark)) : magic ? magic.darkHold(Math.min(0.62, dark)) : null;   // via ctx: the cast owns the hold (MagicSystem._release)
       if (magic) magic.spellLight(hero, pal.mid, light * (8 + tier * 3));
       S.fx.sigil(hero, charge / 60);
       S.fx.gather(hero, charge / 60);

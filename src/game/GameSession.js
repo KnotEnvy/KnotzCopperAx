@@ -2,6 +2,7 @@
 //   session.join(i, heroId, { bot }) · session.addScore(i, pts, reason) · session.info()
 //   session.autoContinue = true      bots/captures continue automatically (never GAME OVER)
 //   session.dropIn = true            an inactive player pressing START during a stage joins with a free hero
+//   activeHeroCount(game)            THE co-op head count (spawn filtering, co-op HP, boss HP): see the function
 // Listens to bus events for scoring and life loss; respawns heroes; runs the "CONTINUE? 9…0" countdown in the
 // dead player's HUD slot while the partner keeps playing; ends the game when everyone is out.
 import { EV } from '../core/EventBus.js';
@@ -15,6 +16,26 @@ export const EXTENDS = [15000, 35000, 60000, 90000, 125000];
 export const CONTINUE_SECONDS = 10;
 /** The digit shown for a countdown timer: 9 … 0 over CONTINUE_SECONDS. */
 export const continueDigit = (t) => Math.max(0, Math.min(9, Math.ceil(t) - 1));
+
+/**
+ * How many players are in the fight: the one number behind co-op spawn filtering (LevelDirector `coop` / `solo`
+ * spawns), co-op HP scaling (spawnEnemy) and boss HP / solo mercy (bosses). = the heroes in the world, standing or
+ * down (a hero waiting for his respawn or on his CONTINUE? countdown still counts: the crowd must not flip to solo
+ * tuning for the moment he is away), minus those whose session player is OUT (his body stays in the world for the
+ * rest of the stage). catch-up r35: the three sites used to disagree — LevelDirector counted the bodies of out
+ * players (co-op waves for a lone survivor), spawnEnemy and the bosses only the heroes alive on that tick.
+ * Works without a session (showcases): every hero in the world counts.
+ */
+export function activeHeroCount(game) {
+  const sess = game && game.session, players = sess && sess.players;
+  let n = 0;
+  for (const h of game.world.query({ kind: 'hero', alive: false })) {
+    const p = players && h.playerIndex != null ? players[h.playerIndex] : null;
+    if (p && p.active && p.out) continue;
+    n++;
+  }
+  return n;
+}
 
 export class GameSession {
   constructor(game) {
@@ -82,7 +103,12 @@ export class GameSession {
 
   respawn(i) {
     const p = this.players[i], hero = p.actor;
-    if (!hero) return;
+    // catch-up r35: no hero of his in this world (the stage started while he was on his CONTINUE? countdown, so
+    // StageRunner did not spawn one) → the continue drops a fresh hero in instead of doing nothing.
+    if (!hero || !this.game.world.byId.has(hero.id)) {
+      if (p.active && !p.out && p.heroId) this.game.track(this._dropIn(i, p.heroId));
+      return;
+    }
     const cam = this.game.cameraRig;
     const x = cam ? cam.focus.x - 1.5 : hero.pos.x;
     hero.respawn({ x, z: 0, fromSky: true });
@@ -116,13 +142,19 @@ export class GameSession {
     }
   }
 
-  async _dropIn(i) {
-    const taken = this.players.filter((q) => q.active).map((q) => q.heroId);
-    const heroId = HERO_IDS.find((h) => !taken.includes(h)) || HERO_IDS[0];
-    this.join(i, heroId);
+  /** Drop a hero in mid-stage: a new player (no `rejoin`: picks a free hero and joins), or an active player whose
+   *  hero is not in this world (`rejoin` = his hero id; no join(), so score / lives / carry are kept). */
+  async _dropIn(i, rejoin = null) {
+    let heroId = rejoin;
+    if (!heroId) {
+      const taken = this.players.filter((q) => q.active).map((q) => q.heroId);
+      heroId = HERO_IDS.find((h) => !taken.includes(h)) || HERO_IDS[0];
+      this.join(i, heroId);
+    }
     try {
       const { spawnPlayerHero } = await import('./StageRunner.js');
-      await spawnPlayerHero(this.game, { player: i, heroId, bot: false }, { dropIn: true });
+      const hero = await spawnPlayerHero(this.game, { player: i, heroId, bot: rejoin ? this.players[i].bot : false }, { dropIn: true });
+      if (rejoin && hero) this.game.bus.emit(EV.RESPAWN, { player: i, hero });
     } catch (e) { reportError('session.dropIn', e); }
   }
 
