@@ -11,6 +11,9 @@ import { capturePortrait } from './portraits.js';
 
 export const HP_PER_BAR = 16;
 const RANK_METAL = { D: 'bronze', C: 'bronze', B: 'copper', A: 'gold', S: 'ember', KNOT: 'gold' };
+// catch-up r35: the pale-gold '2P PRESS START' had ~1.3:1 contrast over the bright Stage 3 sky: a dark plate + heavier
+// shadow behind it (inline: the prompt's base rule lives in styles.js, this only adds the backing).
+const JOIN_BACK = 'padding:3px 8px 3px 12px;border-radius:3px;background:rgba(12,7,3,.68);box-shadow:0 0 10px 2px rgba(12,7,3,.45);text-shadow:0 1px 2px #000,0 0 4px #000';
 const POT = `<span class="kca-pot"><span class="f">${pot({ full: true })}</span><span class="e">${pot({ full: false })}</span></span>`;
 
 export class Hud {
@@ -33,6 +36,9 @@ export class Hud {
     this.stageKey = null;
     this.boss = { el: h(`<div class="kca-bosshp"><div class="nm"></div><div class="bar"><i class="g"></i><i class="f"></i></div><div class="pz"><i></i></div></div>`), actor: null, hp: 0, ghost: 0, fade: 1 };
     this.el.appendChild(this.boss.el);
+    // catch-up r35: element refs + last written values (no querySelector / style write per frame when nothing changed)
+    Object.assign(this.boss, { fEl: this.boss.el.querySelector('.f'), gEl: this.boss.el.querySelector('.g'), pzEl: this.boss.el.querySelector('.pz'), fS: '', gS: '', pzS: '' });
+    this._fb = { list: null, n: -1, heroes: [] };   // showcase fallback: heroes, re-queried only when world.actors changes
     this.portraits = new Map(); // heroId → dataURL (set by ui/portraits.js)
     const bus = this.game.bus;
     this.scope = bus.scope();
@@ -62,14 +68,14 @@ export class Hud {
         <div class="kca-life"></div>
         <div class="kca-row"><div class="kca-tiers"></div><div class="kca-score">0</div></div>
         <div class="kca-continue"><span class="d"></span><span class="txt"><span class="l">${forge('CONTINUE?', { metal: 'ivory', track: 10 })}</span><span class="h">PRESS START</span></span></div></div>
-      <div class="kca-join">${i ? '2P' : '1P'} PRESS START</div></div>`);
+      <div class="kca-join" style="${JOIN_BACK}">${i ? '2P' : '1P'} PRESS START</div></div>`);
     this.el.appendChild(d);
     return {
       el: d, medal: d.querySelector('.kca-medal'), face: d.querySelector('.face'), name: d.querySelector('.nm'), life: d.querySelector('.kca-life'),
       tiers: d.querySelector('.kca-tiers'), lives: d.querySelector('.kca-lives'), score: d.querySelector('.kca-score'),
-      cont: d.querySelector('.kca-continue'), contN: d.querySelector('.kca-continue .d'),
+      cont: d.querySelector('.kca-continue'), contN: d.querySelector('.kca-continue .d'), join: d.querySelector('.kca-join'),
       blocks: [], potEls: [], tierEls: [],
-      state: { hero: null, hp: -1, ghost: -1, bars: -1, pots: -1, lives: -1, score: -1, cont: -2, sel: 0, selT: 0, portrait: null },
+      state: { hero: null, mode: 'join', hp: -1, ghost: -1, bars: -1, pots: -1, lives: -1, score: -1, cont: -2, sel: 0, selT: 0, portrait: null },
     };
   }
 
@@ -110,9 +116,14 @@ export class Hud {
     const s = this.game.session;
     if (s && s.players[i] && s.players[i].active) {
       const p = s.players[i];
-      return { hero: p.actor, lives: p.lives, score: p.score, cont: p.continueTimer ?? -1, out: p.out };
+      return { hero: p.actor, heroId: p.heroId, lives: p.lives, score: p.score, cont: p.continueTimer ?? -1, out: p.out };
     }
-    const hr = this.game.world.query({ kind: 'hero', alive: false }).find((x) => x.playerIndex === i);
+    // catch-up r35: no world.query per frame for an inactive panel — World swaps its actors array on removal and pushes
+    // on spawn, so (array, length) changing is exactly when the hero list can have changed
+    const w = this.game.world, L = w && w.actors, fb = this._fb;
+    if (!L) return null;
+    if (fb.list !== L || fb.n !== L.length) { fb.list = L; fb.n = L.length; fb.heroes = w.query({ kind: 'hero', alive: false }); }
+    const hr = fb.heroes.find((x) => x.playerIndex === i && !x.removed);
     if (hr) return { hero: hr, lives: 3, score: 0, cont: -1 };
     return null;
   }
@@ -122,7 +133,7 @@ export class Hud {
     const n = Math.max(1, Math.ceil(maxHp / HP_PER_BAR));
     P.life.innerHTML = Array.from({ length: n }, () => '<div class="kca-block"><i class="ghost"></i><i class="fill"></i></div>').join('');
     const w = n > 4 ? Math.max(34, Math.floor(300 / n)) : 94;
-    P.blocks = [...P.life.children].map((b) => { b.style.width = `${w}px`; return { ghost: b.children[0], fill: b.children[1], el: b }; });
+    P.blocks = [...P.life.children].map((b) => { b.style.width = `${w}px`; return { ghost: b.children[0], fill: b.children[1], el: b, f: '', g: '', e: null }; });
     P.state.bars = n;
   }
 
@@ -149,16 +160,45 @@ export class Hud {
     P.face.innerHTML = url ? `<img src="${url}" alt="">` : crest(id, { size: 56 });
   }
 
+  /** Lives, score and the CONTINUE? digit (shared by a live panel and a hero-less countdown panel). */
+  _stats(P, st, d, i) {
+    if (d.lives !== st.lives) { const n = Math.max(0, d.lives); P.lives.innerHTML = Array.from({ length: Math.max(3, n) }, (_, k) => `<i class="${k < n ? '' : 'gone'}"></i>`).join(''); st.lives = d.lives; }
+    if (d.score !== st.score) {
+      P.score.textContent = String(Math.floor(d.score)).padStart(7, '0');
+      if (st.score >= 0) { P.score.classList.remove('bump'); void P.score.offsetWidth; P.score.classList.add('bump'); }
+      st.score = d.score;
+    }
+    const cont = d.cont >= 0 ? Math.max(0, Math.min(9, Math.ceil(d.cont) - 1)) : -1; // 9 … 0
+    if (cont !== st.cont) {
+      P.cont.classList.toggle('on', cont >= 0); P.el.classList.toggle('cont', cont >= 0); if (this.combos[i]) this.combos[i].el.classList.toggle('muted', cont >= 0);
+      if (cont >= 0) { P.contN.innerHTML = forge(String(cont), { metal: cont <= 3 ? 'ember' : 'gold', track: 0 }); }
+      st.cont = cont;
+    }
+  }
+
   render(dt) {
     for (let i = 0; i < 2; i++) {
       const P = this.panels[i], st = P.state, d = this._playerData(i);
       if (!d || !d.hero) {
-        if (st.hero !== null) { P.el.classList.add('empty'); st.hero = null; P.cont.classList.remove('on'); P.el.classList.remove('cont'); }
+        // catch-up r35: an ACTIVE session player can have no hero (StageRunner.startStage drops the actor of a player who is
+        // OUT or carries a CONTINUE? countdown into the next stage). The join prompt is only for inactive players: a running
+        // countdown keeps its digit (START drops a fresh hero in), an OUT player reads GAME OVER (START does nothing for him).
+        const mode = !d ? 'join' : d.cont >= 0 ? 'cont' : d.out ? 'out' : 'join';
+        if (st.hero !== null || st.mode !== mode) {
+          st.hero = null; st.mode = mode; st.cont = -2; st.lives = -1;
+          P.el.classList.toggle('empty', mode !== 'cont');
+          P.el.classList.toggle('out', mode === 'out');
+          P.join.textContent = mode === 'out' ? `${i ? '2P' : '1P'} GAME OVER` : `${i ? '2P' : '1P'} PRESS START`;
+          P.cont.classList.remove('on'); P.el.classList.remove('cont');
+          if (this.combos[i]) this.combos[i].el.classList.remove('muted');
+          if (mode === 'cont' && d.heroId) { P.name.innerHTML = forge(String(d.heroId).toUpperCase(), { metal: i ? 'p2' : 'p1', track: 12 }); this._face(P, { typeId: d.heroId }); }
+        }
+        if (mode === 'cont') this._stats(P, st, d, i);
         continue;
       }
       const hr = d.hero;
       if (st.hero !== hr) {
-        st.hero = hr; P.el.classList.remove('empty');
+        st.hero = hr; st.mode = 'hero'; P.el.classList.remove('empty', 'out');
         const ui = (hr.def && hr.def.ui) || {};
         P.el.style.setProperty('--pc', ui.color || '#c8874a');
         const nm = (hr.def && hr.def.name ? hr.def.name.split(' ')[0] : hr.typeId).toUpperCase();
@@ -187,10 +227,10 @@ export class Hud {
       for (let b = 0; b < P.blocks.length; b++) {
         const lo = b * HP_PER_BAR;
         const f = Math.max(0, Math.min(1, (st.hp - lo) / HP_PER_BAR)), g = Math.max(0, Math.min(1, (st.ghost - lo) / HP_PER_BAR));
-        const B = P.blocks[b];
-        B.fill.style.transform = `scaleX(${f.toFixed(3)})`;
-        B.ghost.style.transform = `scaleX(${g.toFixed(3)})`;
-        B.el.classList.toggle('empty', g <= 0);
+        const B = P.blocks[b], fs = f.toFixed(3), gs = g.toFixed(3), em = g <= 0;   // DOM writes only on a quantised change
+        if (fs !== B.f) { B.f = fs; B.fill.style.transform = `scaleX(${fs})`; }
+        if (gs !== B.g) { B.g = gs; B.ghost.style.transform = `scaleX(${gs})`; }
+        if (em !== B.e) { B.e = em; B.el.classList.toggle('empty', em); }
       }
       P.life.classList.toggle('low', hp > 0 && hp <= HP_PER_BAR * 0.5);
       if (healing) P.life.classList.add('heal'); else if (Math.abs(hp - st.hp) < 0.3) P.life.classList.remove('heal');
@@ -202,18 +242,7 @@ export class Hud {
         P.tierEls.forEach((t, k) => { t.classList.toggle('ready', k < tier); t.classList.toggle('sel', st.sel === k + 1); });
         st.pots = hr.pots;
       }
-      if (d.lives !== st.lives) { const n = Math.max(0, d.lives); P.lives.innerHTML = Array.from({ length: Math.max(3, n) }, (_, k) => `<i class="${k < n ? '' : 'gone'}"></i>`).join(''); st.lives = d.lives; }
-      if (d.score !== st.score) {
-        P.score.textContent = String(Math.floor(d.score)).padStart(7, '0');
-        if (st.score >= 0) { P.score.classList.remove('bump'); void P.score.offsetWidth; P.score.classList.add('bump'); }
-        st.score = d.score;
-      }
-      const cont = d.cont >= 0 ? Math.max(0, Math.min(9, Math.ceil(d.cont) - 1)) : -1; // 9 … 0
-      if (cont !== st.cont) {
-        P.cont.classList.toggle('on', cont >= 0); P.el.classList.toggle('cont', cont >= 0); if (this.combos[i]) this.combos[i].el.classList.toggle('muted', cont >= 0);
-        if (cont >= 0) { P.contN.innerHTML = forge(String(cont), { metal: cont <= 3 ? 'ember' : 'gold', track: 0 }); }
-        st.cont = cont;
-      }
+      this._stats(P, st, d, i);
     }
     for (const c of this.combos) {
       if (c.t > 0) { c.t -= dt; c.bar.style.transform = `scaleX(${Math.max(0, Math.min(1, c.t / 2.5)).toFixed(3)})`; if (c.t <= 0) { c.el.classList.remove('on'); c.rank = null; } }
@@ -223,10 +252,15 @@ export class Hud {
       if (B.fade < 0.5) this._bossFade(dt);
       const mx = B.actor.maxHp || 1, hp = Math.max(0, B.actor.hp);
       B.hp += (hp - B.hp) * Math.min(1, dt * 12); B.ghost = B.ghost > B.hp ? Math.max(B.hp, B.ghost - dt * mx * 0.25) : B.hp;
-      B.el.querySelector('.f').style.transform = `scaleX(${(B.hp / mx).toFixed(3)})`;
-      B.el.querySelector('.g').style.transform = `scaleX(${(B.ghost / mx).toFixed(3)})`;
-      const pz = B.actor.poise, zp = B.el.querySelector('.pz');   // bosses r7: poise sliver (gold → white; grey while break-immune, pulsing in a stagger)
-      if (pz) { zp.classList.add('on'); zp.classList.toggle('lock', pz.immune > 0); zp.classList.toggle('brk', pz.stagger > 0); zp.firstChild.style.transform = `scaleX(${pz.frac.toFixed(3)})`; } else zp.classList.remove('on');
+      const fs = (B.hp / mx).toFixed(3), gs = (B.ghost / mx).toFixed(3);
+      if (fs !== B.fS) { B.fS = fs; B.fEl.style.transform = `scaleX(${fs})`; }
+      if (gs !== B.gS) { B.gS = gs; B.gEl.style.transform = `scaleX(${gs})`; }
+      const pz = B.actor.poise, zp = B.pzEl;   // bosses r7: poise sliver (gold → white; grey while break-immune, pulsing in a stagger)
+      const ps = pz ? `${pz.immune > 0 ? 1 : 0}${pz.stagger > 0 ? 1 : 0}${pz.frac.toFixed(3)}` : '-';
+      if (ps !== B.pzS) {
+        B.pzS = ps;
+        if (pz) { zp.classList.add('on'); zp.classList.toggle('lock', pz.immune > 0); zp.classList.toggle('brk', pz.stagger > 0); zp.firstChild.style.transform = `scaleX(${pz.frac.toFixed(3)})`; } else zp.classList.remove('on');
+      }
       if (B.actor.removed || (hp <= 0 && B.ghost <= 0.01)) { B.actor = null; B.el.classList.remove('on'); }
     }
   }

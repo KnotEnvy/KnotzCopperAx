@@ -10,8 +10,9 @@
 //     tiers?: { rust: { hp, palette, speed, ai } }, create?(game, opts, ctx) → Actor (fully custom types),
 //     preload?(game) }
 import { registries } from '../core/registries.js';
-import { Enemy } from './Enemy.js';
+import { Enemy, fallbackBrain } from './Enemy.js';
 import { reportError } from '../core/log.js';
+import { activeHeroCount } from '../game/GameSession.js';
 
 export async function preloadEnemy(game, id) {
   const def = await registries.enemies.load(id);
@@ -57,12 +58,17 @@ export async function spawnEnemy(game, id, opts = {}) {
   if (!actor) return null;
   // Co-op scaling: +60% HP per extra hero for spawns without an explicit hp (stage waves), so a 2-player crowd
   // lives long enough to push back. def.coopHp overrides the factor (0 = none, bosses set their own).
-  const heroes = game.world.query({ kind: 'hero' }).length;
+  const heroes = activeHeroCount(game);   // catch-up r35: one head count for spawns / HP / bosses (GameSession.js)
   const coop = def.coopHp ?? (actor.kind === 'boss' ? 0 : 0.6);
   if (opts.hp === undefined && heroes > 1 && coop > 0) { actor.maxHp = Math.round(actor.maxHp * (1 + coop * (heroes - 1))); actor.hp = actor.maxHp; }
   if (def.behaviour && !actor.brain) {
     const beh = await registries.behaviours.load(def.behaviour);
     if (beh) { try { actor.brain = beh.create(actor, game, def.ai || {}); } catch (e) { reportError(`behaviour:${def.behaviour}`, e); } }
+    // catch-up r35: no brain (load failed: reported by the registry; or create threw) left a statue holding its wave
+    // open — give it the minimal one
+    if (!actor.brain && typeof actor.moveTo === 'function' && typeof actor.attackWith === 'function') {
+      try { actor.brain = fallbackBrain(actor, game); } catch (e) { reportError(`enemy:${id}.fallbackBrain`, e); }
+    }
   }
   if (opts.add !== false) game.world.add(actor);
   return actor;

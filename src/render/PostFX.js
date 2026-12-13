@@ -16,6 +16,7 @@ import {
   EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode,
   VignetteEffect, SMAAEffect, SMAAPreset, Effect, EffectAttribute, BlendFunction, ChromaticAberrationEffect,
 } from 'postprocessing';
+import { flashScale } from './comfort.js';
 
 // perf C1 — NaN/Inf guard at the post-chain inputs. ONE non-finite pixel in the HDR buffer (0/0 in a custom VFX shader,
 // a degenerate normal, an additive stack past half-float's 65504 = +Inf) reached the bloom mip chain, whose 6×4-texel
@@ -370,7 +371,7 @@ export class PostFX {
     // Defensive clamp: CA offset is in UV units — anything past ~0.012 smears the whole frame into RGB ghosts
     // (boss pulses once passed 0.35–0.8). Flash/desat are 0..1 mixes.
     ca = Math.min(Math.max(+ca || 0, 0), 0.012);
-    flash = Math.min(Math.max(+flash || 0, 0), 1);
+    flash = Math.min(Math.max(+flash || 0, 0), 1) * flashScale(); // comfort (catch-up r35): Options 'flash' (render/comfort.js)
     desat = Math.min(Math.max(+desat || 0, 0), 1);
     this._pulse = { ca, flash, desat, duration: Math.max(+duration || 0, 0.01), t: 0 };
     if (flashColor) { _fc.set(flashColor); this.grade.uniforms.get('flashColor').value.set(_fc.r ** (1 / 2.2), _fc.g ** (1 / 2.2), _fc.b ** (1 / 2.2)); }

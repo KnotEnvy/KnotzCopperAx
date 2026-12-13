@@ -14,6 +14,7 @@ import { reportError } from '../../core/log.js';
 import { canvasTexture, normalFromNoise } from '../../assets/proceduralTextures.js';
 import { applyCharacterLook } from '../../render/characterLook.js';
 import { bossRim, bossGrade, bossLook } from './_look.js';
+import { FILM } from '../../film/flags.js';
 
 const WITCH = { core: '#eaffe4', hot: '#8dff9a', mid: '#2ad05a', tail: '#0a5a24', dark: '#07120a' };
 export const ELEMENT_COLORS = {
@@ -226,9 +227,9 @@ export function eruption(fx, boss, pos, o = {}) {
   const delay = o.delay ?? 54, r = o.radius ?? 1.25, col = o.colors || WITCH;
   const p = { x: pos.x, z: pos.z };
   if (v) {
-    v.shape.emit({ shape: 'ring', mode: 'plane', pos: [p.x, 0.03, p.z], size: [r * 2.2, r * 2.2], life: delay / 60, color: [col.hot, col.mid], intensity: 3.2, grow: [1.25, 0.95], alpha: [0.2, 1] });
+    if (FILM.rings) v.shape.emit({ shape: 'ring', mode: 'plane', pos: [p.x, 0.03, p.z], size: [r * 2.2, r * 2.2], life: delay / 60, color: [col.hot, col.mid], intensity: 3.2, grow: [1.25, 0.95], alpha: [0.2, 1] }); // film H8: &rings=0 hides the telegraph ring
     v.shape.emit({ shape: 'crack', mode: 'plane', pos: [p.x, 0.028, p.z], size: [r * 1.8, r * 1.8], life: delay / 60 + 0.8, color: [col.hot, col.tail || col.mid], intensity: 2.4, alpha: [0.3, 1] });
-    v.shape.emit({ shape: 'glow', mode: 'plane', pos: [p.x, 0.02, p.z], size: [r * 2.4, r * 2.4], life: delay / 60, color: [col.mid, col.mid], intensity: 1.2, alpha: [0.1, 0.8] });
+    if (FILM.rings) v.shape.emit({ shape: 'glow', mode: 'plane', pos: [p.x, 0.02, p.z], size: [r * 2.4, r * 2.4], life: delay / 60, color: [col.mid, col.mid], intensity: 1.2, alpha: [0.1, 0.8] });
   }
   game.bus.emit('ai:telegraph', { actor: boss, moveId: 'boss_eruption', kind: 'unblockable', pos: { x: p.x, y: 0, z: p.z }, activeIn: delay });
   fx.later(delay, () => {

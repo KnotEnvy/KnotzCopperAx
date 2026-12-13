@@ -27,10 +27,10 @@ export default async (api) => {
   await shotOv('01_title');
   await press(1, 'start', 600);
   ok('PRESS START opens the mode menu', await E(() => !document.querySelector('.kca-menuwrap.hidden') && document.querySelector('.kca-mi.sel').dataset.id === 'arcade'));
-  await press(1, 'down'); await press(1, 'down');
+  await press(1, 'down');
   const sel2 = await E(() => document.querySelector('.kca-mi.sel').dataset.id);
-  await press(1, 'up'); await press(1, 'up');
-  ok('menu navigates (down ×2 = options)', sel2 === 'options', sel2);
+  await press(1, 'up');
+  ok('menu navigates (down ×1 = options, DUEL disabled and skipped)', sel2 === 'options', sel2);
   await shotOv('02_menu');
   await press(1, 'light', 400);
   ok('ARCADE → character select', await until(async () => (await flow()) === 'select' && (await has('.kca-screen-select .kca-hcard'))), await flow());

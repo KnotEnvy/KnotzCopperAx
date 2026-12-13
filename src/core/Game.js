@@ -6,7 +6,7 @@
 //   game.renderer (render/Renderer) · game.scene · game.cameraRig · game.camera · game.world · game.bus
 //   game.input · game.rng · game.fxRng · game.assets · game.anim (ClipLibrary) · game.combat · game.vfx
 //   game.magic · game.audio · game.ui · game.levels (LevelDirector) · game.session · game.flow · game.ai
-//   game.mounts · game.params · game.quality
+//   game.mounts · game.params · game.quality · game.detail ('high' | 'low': HD r34 stage-detail tier, core/config.js)
 //
 // Systems: game.addSystem({ name, order, update(dt), frozenUpdate?(dt), render?(alpha, frameDt), freezable? })
 //   order: bots −10 · input 0 · timers 5 · ai 10 · world 20 · mounts 25 · combat 30 · combo 35 · level 40 · magic 45
@@ -20,12 +20,15 @@ import { InputManager } from './Input.js';
 import { World } from './World.js';
 import { RNG } from './rng.js';
 import { reportError } from './log.js';
+import { filmHitstop } from '../film/flags.js';
 
 export class Game {
   constructor({ container, params = urlParams } = {}) {
     this.container = container;
     this.params = params;
     this.quality = QUALITY;
+    /** HD r34: effective stage-detail tier for this page ('high' only on quality=high; see core/config.js). */
+    this.detail = params && params.detail === 'high' && QUALITY.name === 'high' ? 'high' : 'low';
     this.tick = 0;
     this.time = 0;          // sim seconds
     this.realTime = 0;      // unscaled seconds since boot (UI, time fx)
@@ -87,7 +90,7 @@ export class Game {
 
   // ------------------------------------------------------------ time control
   /** Global hitstop: freeze the simulation (except input/camera/vfx systems) for N ticks. */
-  hitstop(ticks) { this.freeze = Math.max(this.freeze, ticks | 0); }
+  hitstop(ticks) { this.freeze = Math.max(this.freeze, filmHitstop(ticks) | 0); } // film H5: × &hitstop scale (identity off-film)
 
   /**
    * Slow motion: ramp timeScale to `scale`, hold for `hold` real seconds, ramp back over `out` seconds.
@@ -151,7 +154,8 @@ export class Game {
         else if (s.frozenUpdate) s.frozenUpdate(DT);
       } catch (e) { reportError(`system:${s.name}`, e); }
     }
-    if (frozen) { this.freeze--; this.frozenTicks = (this.frozenTicks || 0) + 1; }
+    // max(0): a system may end the freeze mid-step (Flow.resume sets freeze = 0 from the UI) - never leave it negative.
+    if (frozen) { this.freeze = Math.max(0, this.freeze - 1); this.frozenTicks = (this.frozenTicks || 0) + 1; }
     else { this.tick++; this.time += DT; }
   }
 
@@ -164,6 +168,8 @@ export class Game {
     if (this.renderer) {
       try { this.renderer.render(frameDt); } catch (e) { reportError('renderer', e); }
     }
+    // film/trailer-v1 H6: read the frame back in the same task as the draw (null off-film)
+    if (this.filmAfterRender) { try { this.filmAfterRender(); } catch (e) { reportError('film.afterRender', e); } }
     this._fps.frames++;
   }
 

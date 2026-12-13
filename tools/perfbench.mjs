@@ -29,7 +29,8 @@
 //   --parts [all|a,b] --parts-phases combat,cast (GPU cost split by hiding parts) · --part-samples 10 ·
 //   --od-parts earlyZ (overdraw with a part toggled) · --clean 1.3 (clean-window threshold × calIdle) ·
 //   --max-attempts N (GPU samples tried per checkpoint, default 4 × --samples) · --host <origin> (shared server,
-//   default http://127.0.0.1:5190) · --retry 1 (re-open pages + retry a phase after a page / GPU-process crash)
+//   default http://127.0.0.1:5190) · --retry 1 (re-open pages + retry a phase after a page / GPU-process crash) ·
+//   --dpr 1.5 (HD r34: page deviceScaleFactor, e.g. a 150 %-scaled 1080p screen; census.drawingBuffer shows the result)
 import { launchBrowser } from './lib/browser.mjs';
 import { KCA_HOST } from './lib/platform.mjs';
 import fs from 'node:fs';
@@ -149,10 +150,10 @@ Write-Output $n`;
   const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { encoding: 'utf8' });
   return Number(String(r.stdout || '').trim().split(/\s+/).pop()) || 0;
 }
-const results = { meta: { date: new Date().toISOString(), git: sh('git rev-parse --short HEAD'), dirty: !!sh('git status --porcelain --untracked-files=no src'), size: [VW, VH], samples: SAMPLES, frames: FRAMES, players: PLAYERS, targets: targets.map((t) => ({ label: t.label, rev: t.rev })) }, runs: [] };
+const results = { meta: { date: new Date().toISOString(), git: sh('git rev-parse --short HEAD'), dirty: !!sh('git status --porcelain --untracked-files=no src'), size: [VW, VH], dpr: Number(opt.dpr || 1), samples: SAMPLES, frames: FRAMES, players: PLAYERS, targets: targets.map((t) => ({ label: t.label, rev: t.rev })) }, runs: [] };
 
 async function openPage(t, stage, quality) {
-  const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: Number(opt.dpr || 1) });
   await routeBench(ctx);
   const page = await ctx.newPage();
   const errs = [];

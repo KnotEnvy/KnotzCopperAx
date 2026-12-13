@@ -48,7 +48,8 @@ export async function spawnBossWave(game, director, hook) {
       for (const a of enc.actors || []) { a.inStage = true; director.waveActors.add(a); if (a.token) director.waveActors.add(a.token); }
       for (const t of enc.tokens || []) director.waveActors.add(t);
       if (enc.begin) enc.begin();
-      startCam(game, enc.lead || (enc.actors || [])[0], ax, enc.group ? () => enc.group.members : null, enc.camera);
+      // catch-up r35: an encounter with no members has nothing to frame (its token is already released, _group.js)
+      if ((enc.actors || []).length) startCam(game, enc.lead || (enc.actors || [])[0], ax, enc.group ? () => enc.group.members : null, enc.camera);
       return enc;
     }
     const b = await mod.create(game, ctx);

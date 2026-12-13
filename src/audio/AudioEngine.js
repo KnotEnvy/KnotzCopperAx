@@ -1,7 +1,9 @@
 // AudioEngine (game.audio): WebAudio mixer + synthesized SFX banks (src/audio/banks/<id>.js) + adaptive music (src/audio/music).
 //
 //   audio.play(id, { volume=1, pitch=1, pan=0, bus, tier, delay })  → voice | null   (safe no-op until unlocked / when muted)
-//   audio.unlock()     first user gesture (keydown/pointerdown/touch/gamepad); never throws, even if resume() is refused
+//   audio.unlock()     first user gesture (keydown/pointerdown/pointerup/click/touchstart/touchend/gamepad button); never throws, even if resume() is refused
+//                      (a context that stays 'suspended' is retried on every later gesture and on gamepad button edges - gamepad-only players)
+//   The context is also suspended while the tab is hidden (document visibility) and resumed on return (not in &capture=1).
 //   audio.buses        { master, sfx, voice, ui, music, musicDuck, ... } (Settings writes master/music/sfx .gain.value)
 //   audio.duck(amount, seconds)   sidechain-style music dip (big hits, magic, pause)
 //   audio.panFor(actor) screen-x pan −1..1           audio.music  MusicDirector: play(cueId), setIntensity(0..3), setBoss(bool)
@@ -17,6 +19,7 @@ import { buildMixer, duckParam } from './mixer.js';
 import { seeded, hashStr } from './dsp.js';
 import { MusicDirector } from './MusicDirector.js';
 import { targetDb } from './levels.js';
+import { FILM, filmAudio, filmPanActor } from '../film/flags.js';
 
 const ALIAS = { swing: 'whoosh_fist', thud: 'land', bodyfall: 'body_fall', magic_cast: 'magic_rise' };
 const WHOOSH = {
@@ -50,7 +53,16 @@ export class AudioEngine {
     this.stats = { played: 0, skipped: 0, live: 0, buffered: 0, stolen: 0, byName: {}, events: 0, prerendered: 0 };
     this.music = new MusicDirector(this);
     this._unlockFn = () => this.unlock();
-    for (const ev of ['keydown', 'pointerdown', 'touchstart']) window.addEventListener(ev, this._unlockFn, { passive: true });
+    // r35: pointerup / touchend / click count as gestures too (some browsers only grant activation on the release, and a muted-then-clicked
+    // page must retry resume()); unlock() is idempotent and cheap once the context runs.
+    for (const ev of ['keydown', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'click']) window.addEventListener(ev, this._unlockFn, { passive: true });
+    // r35: pause the audio clock while the tab is in the background (music + voices would otherwise keep playing / burning CPU unseen).
+    this._hidden = false; this._padHeld = false;
+    if (typeof document !== 'undefined' && !(game.params && game.params.capture)) {
+      this._visFn = () => this._onVisibility();
+      document.addEventListener('visibilitychange', this._visFn);
+      this._hidden = !!document.hidden;
+    }
     this._wire();
     try {
       const K = window.__KCA;
@@ -85,7 +97,7 @@ export class AudioEngine {
         this._prerender();
         this.music.attach(this.ctx, this.buses);
       }
-      if (this.ctx.state === 'suspended' && this.volume.master > 0.001) {
+      if (this.ctx.state === 'suspended' && this.volume.master > 0.001 && !this._hidden) {
         const p = this.ctx.resume();
         if (p && p.catch) p.catch(() => { /* autoplay refused: stays suspended, next gesture retries */ });
       }
@@ -94,6 +106,19 @@ export class AudioEngine {
 
   get running() { return !!(this.ctx && this.ctx.state === 'running'); }
   get muted() { return !this.enabled || this.volume.master <= 0.001; }
+
+  /** Tab hidden → suspend the context (music and voices freeze in place); visible again → resume (a gesture is not needed: it already ran). */
+  _onVisibility() {
+    this._hidden = !!document.hidden;
+    if (!this.ctx) return;
+    try {
+      if (this._hidden && this.ctx.state === 'running') { this._autoSuspended = true; this.ctx.suspend().catch(() => {}); }
+      else if (!this._hidden && this.ctx.state === 'suspended' && this._autoSuspended && !this.muted) {
+        this._autoSuspended = false;
+        const p = this.ctx.resume(); if (p && p.catch) p.catch(() => {});
+      }
+    } catch { /* */ }
+  }
 
   /** Render one sound offline (mono, PRE_SR) → AudioBuffer. */
   static async renderOne(fn, name, v = 0, opts = {}) {
@@ -159,6 +184,7 @@ export class AudioEngine {
   play(id, o = {}) {
     let name = ALIAS[id] || id;
     if (name === 'ui_move' && (o.pitch ?? 1) < 0.8) { name = 'ui_back'; o = { ...o, pitch: 1 }; } // widgets.sfx 'back'
+    if (FILM.audiolog) filmAudio('sfx', name, o); // film/trailer-v1 H7 (before the mute check: captures are muted)
     this.stats.events++;
     if (!this.running || this.muted) { this.stats.skipped++; this.stats.skipLocked = (this.stats.skipLocked || 0) + 1; return null; }
     const fn = this.sounds.get(name);
@@ -234,6 +260,7 @@ export class AudioEngine {
   /** Per-creature voice name: roar_<typeId> when the bank has one, else the generic roar. */
   creatureRoar(actor) { const n = actor && actor.typeId ? `roar_${actor.typeId}` : ''; return n && this.sounds && this.sounds.has(n) ? n : 'roar'; }
   panFor(actor) {
+    if (FILM.audiolog) filmPanActor(actor); // film H7: logged play()s in this tick carry this actor's position
     const cam = this.game.cameraRig;
     if (!cam || !actor || !actor.pos || !cam.visibleRange) return 0;
     try {
@@ -266,6 +293,8 @@ export class AudioEngine {
   /** Per-actor voice cooldown so heroes don't grunt on every hit. */
   vocal(actor, kind, { chance = 1, cool = 0.5, volume = 1, delay = 0 } = {}) {
     const v = this.voiceOf(actor);
+    // film/trailer-v1 H7: the request is logged with its chance + cooldown (the edit rolls them; a muted take never does)
+    if (FILM.audiolog && v) filmAudio('vocal', `vo_${v}_${kind}`, { chance, cool, volume, delay }, actor);
     if (!v || !this.running) return;
     if (Math.random() > chance) return;
     const now = this.ctx.currentTime, key = actor.id ?? actor;
@@ -380,19 +409,30 @@ export class AudioEngine {
     bus.on(EV.FLOW_STATE, (e) => this.music.forFlow(e.to, e.data));
   }
 
+  /** Rising edge of any gamepad button since the last call (Gamepad API input is not a DOM gesture, so nothing else would tell us). */
+  _padEdge() {
+    let down = false;
+    try {
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      for (const p of pads) if (p && p.connected !== false && p.buttons.some((b) => b.pressed)) { down = true; break; }
+    } catch { /* */ }
+    const edge = down && !this._padHeld;
+    this._padHeld = down;
+    return edge;
+  }
+
   update() {
-    if (!this.ctx) {
-      // Gamepad input is not a DOM gesture: try to unlock once a pad button is down (works where autoplay allows).
-      if (this.enabled && navigator.getGamepads && (this._padPoll = (this._padPoll || 0) + 1) % 20 === 0) {
-        try { for (const p of navigator.getGamepads()) if (p && p.buttons.some((b) => b.pressed)) { this.unlock(); break; } } catch { /* */ }
-      }
-      return;
+    // r35 (gamepad-only players stayed silent forever): poll the pads every frame while there is no context OR the context is not running,
+    // and (re)try unlock()/resume() on every button edge. The old code polled only until the context existed, so a context created by a pad
+    // press but left 'suspended' by the autoplay policy was never retried (only keydown/pointerdown did).
+    if (!this.ctx || (this.ctx.state !== 'running' && !this._autoSuspended)) {
+      if (this.enabled && !this._hidden && this._padEdge()) this.unlock();
+      if (!this.ctx) return;
     }
     // Zero cost when muted: suspend the context entirely; resume when the master slider comes back up.
     try {
-      if (this.muted && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
-      else if (!this.muted && this.ctx.state === 'suspended' && this._wasMuted) { const p = this.ctx.resume(); if (p && p.catch) p.catch(() => {}); }
-      this._wasMuted = this.muted;
+      if (this.muted && this.ctx.state === 'running') { this._autoSuspended = true; this.ctx.suspend().catch(() => {}); }
+      else if (!this.muted && !this._hidden && this.ctx.state === 'suspended' && this._autoSuspended) { this._autoSuspended = false; const p = this.ctx.resume(); if (p && p.catch) p.catch(() => {}); }
     } catch { /* */ }
     if (this.running) {
       this.music.update();

@@ -11,6 +11,7 @@ import { Boss } from '../bosses/_Boss.js';
 import { morvaneScript } from '../bosses/_morvane.js';
 import brainMod from '../../ai/bosses/morvane.js';
 import { soloMercy } from '../bosses/_poise.js';
+import { activeHeroCount } from '../../game/GameSession.js';
 
 const HEAVY = { level: 'heavy', hitstop: 12, shake: 0.5 };
 
@@ -88,7 +89,7 @@ export default {
     const model = await game.assets.character({ ...def, asset: def.asset });
     const script = morvaneScript();
     const b = new Boss(game, def, model, { ...opts, script });
-    const heroes = game.world.query({ kind: 'hero' }).length;
+    const heroes = activeHeroCount(game);
     if (opts.hp === undefined && heroes > 1) { b.maxHp = Math.round(b.maxHp * (1 + def.coopScale * (heroes - 1))); b.hp = b.maxHp; }
     if (opts.hp === undefined && heroes <= 1) { b.maxHp = Math.round(b.maxHp * 0.92); b.hp = b.maxHp; }   // r7 solo mercy (poise: he is no longer interrupted)
     soloMercy(b, 0.76);

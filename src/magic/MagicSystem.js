@@ -19,6 +19,12 @@
 // Scripted beats (bonus-camp r4): game.magic.lock() → unlock()  (casts are no-ops while held: no MAGIC_CAST, no VFX)
 //   game.magic.cancelAll()  aborts every running cast / Knot Surge at its next wait (MAGIC_END still fires), releases
 //   their camera dramas, dark holds, spell light, cut-in and slow-mo, and scrubs all spell VFX (incl. rock fields).
+// Lifecycle (catch-up r35): every cast keeps a record of the camera dramas / dark holds it took through its ctx, and
+//   _run releases them in a finally — a spell that throws (or is cancelled) mid-choreography can no longer leave the
+//   world dimmed, the caster lit or the camera pulled back (the release used to live only in SpellKit's S.outro).
+//   game.magic.reset()  stage teardown (StageRunner.resetStage): cancelAll + forget the casts whose pending ctx.wait was
+//   dropped by game.clearTimers() (they never resume) + drop every lock() (their owners died with the stage; an
+//   unlock() from before the reset is a no-op afterwards, so it cannot eat a later stage's lock).
 import { registries } from '../core/registries.js';
 import { EV } from '../core/EventBus.js';
 import { reportError } from '../core/log.js';
@@ -52,7 +58,9 @@ export class MagicSystem {
     this._recent = [];   // [{ hero, tick }] for the 2P Knot Surge window
     this._gen = 0;       // bumped by cancelAll(): a cast's ctx.wait() from an older generation aborts the choreography
     this._locks = 0;
+    this._lockGen = 0;   // bumped by reset(): unlock() closures from an older generation are dead
     this._dramas = new Set();
+    this._casts = new Set();   // running casts: { hero, tier, dramas: Set, darks: [release] } (see _run / _release)
     this.surges = 0;
     // Preload a hero's spell book the moment the hero exists (tracked, so __KCA.advance waits for it).
     game.bus.on(EV.SPAWN, ({ actor } = {}) => {
@@ -91,7 +99,7 @@ export class MagicSystem {
     }));
   }
 
-  ctx(hero = null, tier = 0) {
+  ctx(hero = null, tier = 0, cast = null) {
     const g = this.game;
     const dmg = tierDamage(tier);
     // Canon magic damage: bypass the attacker/difficulty scale (makeEvent multiplies by it), keep target defence.
@@ -120,11 +128,12 @@ export class MagicSystem {
         if (!g.cameraRig) return { release() {} };
         const d = g.cameraRig.drama(opts), rel = d.release;
         this._dramas.add(d);
-        d.release = () => { this._dramas.delete(d); rel(); };
+        if (cast) cast.dramas.add(d);
+        d.release = () => { this._dramas.delete(d); if (cast) cast.dramas.delete(d); rel(); };
         return d;
       },
       darken: (amount = 0.45, seconds = 1) => { this._dark = { t: 0, dur: seconds, amount }; },
-      darkHold: (amount) => this.darkHold(amount),
+      darkHold: (amount) => { const rel = this.darkHold(amount); if (cast) cast.darks.push(rel); return rel; },
       slowmo: (scale, hold) => g.slowmo(scale, hold),
       shake: (t) => g.cameraRig && g.cameraRig.shake(t),
       flash: ({ color = '#ffffff', strength = (tier === 4 ? 0.6 : 0.4), duration = 0.3 } = {}) => g.renderer && g.renderer.post && g.renderer.post.pulse({ flash: strength, flashColor: color, duration }),
@@ -146,8 +155,22 @@ export class MagicSystem {
   }
 
   /** Block casts (scripted beats: camp wrap/tally). Returns unlock(); nested holds stack. */
-  lock() { this._locks++; let done = false; return () => { if (!done) { done = true; this._locks = Math.max(0, this._locks - 1); } }; }
+  lock() {
+    this._locks++;
+    const gen = this._lockGen;
+    let done = false;
+    return () => { if (!done) { done = true; if (gen === this._lockGen) this._locks = Math.max(0, this._locks - 1); } };
+  }
   get locked() { return this._locks > 0; }
+
+  /** Stage teardown (see header): nothing a cast or a scripted beat held survives into the next stage. */
+  reset() {
+    this.cancelAll();
+    this._casts.clear();
+    this.active = null;
+    this._locks = 0; this._lockGen++;
+    this._bossIntroRel = null;   // enemies/bosses/_group.js introLock() stack (its releases are dead with the generation)
+  }
 
   /** Abort every running cast/Knot Surge and scrub what they left on screen (see header). */
   cancelAll() {
@@ -156,6 +179,7 @@ export class MagicSystem {
     this._recent = [];
     for (const d of [...this._dramas]) d.release();
     this._dramas.clear();
+    for (const c of this._casts) { c.dramas.clear(); c.darks.length = 0; }
     this._dark = { t: 0, dur: 0, amount: 0 };
     if (g.renderer) g.renderer.exposureMul = 1;
     this._light.target = 0; this._light.cur = 0; this._light.hero = null; this.light.intensity = 0;
@@ -187,11 +211,26 @@ export class MagicSystem {
     const t = Math.min(tier, book ? book.maxTier || tier : tier);
     this.game.bus.emit(EV.MAGIC_CAST, { hero, tier: t, spell: def.spell, damage: tierDamage(t) });
     this.active = { hero, tier: t };
+    const cast = { hero, tier: t, dramas: new Set(), darks: [] };
+    this._casts.add(cast);
     try {
-      if (book && book.cast) await book.cast(this.ctx(hero, t), hero, t);
+      if (book && book.cast) await book.cast(this.ctx(hero, t, cast), hero, t);
     } catch (e) { if (e !== CANCEL) reportError(`spell:${def.spell}`, e); }
+    finally { this._release(cast); }
     this.active = null;
     this.game.bus.emit(EV.MAGIC_END, { hero, tier: t });
+  }
+
+  /** End of a cast, however it ended: give back whatever it still holds. After a normal S.outro() all of this is a
+   *  no-op (releases are idempotent); after a throw it is the only thing that brings the light back up. Timed effects
+   *  (slow-mo, cut-in, ctx.darken) end on their own clocks and are left alone. */
+  _release(cast) {
+    if (!this._casts.delete(cast)) return;   // reset() already dropped it
+    for (const d of [...cast.dramas]) { try { d.release(); } catch (e) { reportError('magic.release', e); } }
+    for (const rel of cast.darks) { try { rel(); } catch (e) { reportError('magic.release', e); } }
+    cast.darks.length = 0;
+    // spell light: this caster's, or (last cast out) whatever a set piece parked it on
+    if (this._light.target > 0 && (this._light.hero === cast.hero || !this._casts.size)) this._light.target = 0;
   }
 
   update() {}

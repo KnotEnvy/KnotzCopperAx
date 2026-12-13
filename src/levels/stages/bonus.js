@@ -103,6 +103,11 @@ export default {
     return out;
   },
   screens: [],
-  // no autoClear: the camp script clears the stage itself after the tally (camp.js finish())
+  // The camp script clears the stage itself after the tally (camp.js finish(): ≤ ~45 s — sleep ≤ 14, hunt 20, wrap ≤ 3.5,
+  // tally 5.2; the quiet camp ~10 s). catch-up r35: autoClear is only the backstop 120 s past that — if the script
+  // ever stalls (a thrown update, a lost timer) the run moves on instead of sitting at the fire forever. LevelDirector
+  // reports it (autoClearBackstop) and camp.js runs its finish() bookkeeping on the stageClear it emits.
+  autoClear: 165,
+  autoClearBackstop: true,
   next: 'next',
 };

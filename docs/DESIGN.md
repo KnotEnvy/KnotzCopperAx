@@ -1,5 +1,9 @@
 # KnotzCopperAx — Game Design Bible
 
+> **Shipping scope (2026-12-13).** The shippable game is **Chapter 1**: 5 stages + 4 Thieves' Night camps, 3 heroes (Brann, Seraphine,
+> Gorrim), 5 bosses. Post-playtest backlog (designed here, not part of the shipping scope): Duel mode, Chapter 2 and later,
+> relay throw / Partner Launch, prisoners, the messenger scene, Tusker placement.
+
 A 3D side-scrolling fantasy beat-'em-up in Three.js. It's a spiritual successor to Sega's *Golden Axe* (1989 arcade, plus the Mega Drive port and *Revenge of Death Adder*). It keeps everything those games had and brings it up to 2026 production values. Every agent builds against this document. If you change a design decision, update this file in the same edit.
 
 ## 1. Pillars

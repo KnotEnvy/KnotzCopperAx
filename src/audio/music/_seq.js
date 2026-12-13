@@ -112,13 +112,21 @@ export class Sequencer {
     this.rng = seeded(hashStr(song.id || 'song'));
     const G = (song.gain ?? 1) * MUSIC_TRIM;
     this.out = ctx.createGain(); this.out.gain.value = G; this.out.connect(dest);
-    if (opts.fadeIn) { this.out.gain.setValueAtTime(0.0001, this.t0); this.out.gain.linearRampToValueAtTime(G, this.t0 + opts.fadeIn); }
+    // catch-up r35: the reverb sends tap the tracks BEFORE `out`, so fading `out` on stop() / fadeIn left the old cue's wet signal at full level
+    // (an audible wash of the old song under the new one). Every send now goes through this per-sequencer wet gain (unity, so the mix is
+    // unchanged while playing) that is faded together with `out`.
+    this.wet = verbSend ? ctx.createGain() : null;
+    if (this.wet) { this.wet.gain.value = 1; this.wet.connect(verbSend); }
+    if (opts.fadeIn) {
+      this.out.gain.setValueAtTime(0.0001, this.t0); this.out.gain.linearRampToValueAtTime(G, this.t0 + opts.fadeIn);
+      if (this.wet) { this.wet.gain.setValueAtTime(0.0001, this.t0); this.wet.gain.linearRampToValueAtTime(1, this.t0 + opts.fadeIn); }
+    }
     this.tracks = song.tracks.map((tr) => {
       const g = ctx.createGain(); g.gain.value = tr.gain ?? 0.8;
       let node = g;
       if (tr.pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = tr.pan; g.connect(p); node = p; }
       node.connect(this.out);
-      if (tr.verb && verbSend) { const s = ctx.createGain(); s.gain.value = tr.verb; node.connect(s); s.connect(verbSend); }
+      if (tr.verb && this.wet) { const s = ctx.createGain(); s.gain.value = tr.verb; node.connect(s); s.connect(this.wet); }
       return { ...tr, g, fn: INST[tr.inst] };
     });
     this.level = 0; this.lastLevel = 0; this.done = false; this.notes = 0;
@@ -169,10 +177,13 @@ export class Sequencer {
 
   stop(fade = 1) {
     const t = this.ctx.currentTime;
-    try { this.out.gain.cancelScheduledValues(t); this.out.gain.setValueAtTime(this.out.gain.value, t); this.out.gain.linearRampToValueAtTime(0.0001, t + fade); } catch { /* */ }
+    for (const gn of [this.out, this.wet]) {
+      if (!gn) continue;
+      try { gn.gain.cancelScheduledValues(t); gn.gain.setValueAtTime(gn.gain.value, t); gn.gain.linearRampToValueAtTime(0.0001, t + fade); } catch { /* */ }
+    }
     this.done = true;
-    const o = this.out;
-    if (typeof setTimeout === 'function') setTimeout(() => { try { o.disconnect(); } catch { /* */ } }, (fade + 3.5) * 1000);
+    const o = this.out, w = this.wet;
+    if (typeof setTimeout === 'function') setTimeout(() => { try { o.disconnect(); if (w) w.disconnect(); } catch { /* */ } }, (fade + 3.5) * 1000);
   }
 }
 

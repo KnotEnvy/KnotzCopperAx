@@ -3,6 +3,10 @@
 //   stage 1) → stage(1) → tally → bonus camp → map → stage(2) → … → stage(5) → tally → ending → ranking → highscore
 //   → title;  gameover (all players out) → ranking → highscore → title;  duel (select → gauntlet);  hall (view scores).
 //   Pause: START during a stage (flow.pause()/resume()) freezes the sim via game.freeze and shows ui 'pause'.
+//   Auto-pause (catch-up r35): window blur / tab hidden / gamepad unplugged during a stage pauses too (Settings
+//   pauseOnBlur, default on; never in capture mode or under automation unless &autopause=1). It never auto-resumes.
+//   Resume and every state change drop pending input edges (input.clearEdges) so the START / confirm press that closed
+//   a menu does not re-pause or attack on the first live tick.
 // Each state is { enter(flow, data), exit?(flow), update?(flow, dt) }. Extend/replace states with flow.define({...}).
 // Also installs game.stats (RunStats) and applies saved Settings (volume, difficulty).
 import { EV } from '../core/EventBus.js';
@@ -13,6 +17,7 @@ import { reportError } from '../core/log.js';
 import { RunStats } from './RunStats.js';
 import { prefetchStage } from '../assets/prewarm.js';
 import * as Settings from './Settings.js';
+import { FILM } from '../film/flags.js';
 
 /** Arcade order: action stages with a Thieves' Night camp after stages 1–4 (DESIGN §10). */
 export const ARCADE_SEQUENCE = ['1', 'bonus', '2', 'bonus', '3', 'bonus', '4', 'bonus', '5'];
@@ -49,6 +54,41 @@ export class Flow {
       const b = e.boss || {}; const d = b.def || {};
       if (game.ui && game.ui.bossCard) game.ui.bossCard((d.name || b.name || 'BOSS').toUpperCase(), d.title || d.epithet || b.title || '');
     });
+    this._entered = false;
+    this._installAutoPause();
+  }
+
+  /** Window blur / tab hidden / gamepad disconnect → pause (see header). Captures stay deterministic: never installed
+   *  with &capture=1, nor when the page is automated (navigator.webdriver: realtime tool runs) unless &autopause=1. */
+  _installAutoPause() {
+    const g = this.game, raw = g.params && g.params.raw;
+    if (typeof window === 'undefined' || g.params.capture) return;
+    const force = raw && raw.get && raw.get('autopause');
+    if (force === '0') return;
+    if (force !== '1' && typeof navigator !== 'undefined' && navigator.webdriver) return;
+    const onBlur = () => this.autoPause('blur');
+    const onVis = () => { if (document.hidden) this.autoPause('hidden'); };
+    const onPad = () => this.autoPause('gamepad');
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('gamepaddisconnected', onPad);
+    this._autoPauseOff = () => {
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('gamepaddisconnected', onPad);
+    };
+  }
+
+  /** Pause for a lost window / pad if a human is playing a loaded stage and Settings.pauseOnBlur allows it. */
+  autoPause(reason = 'blur') {
+    const g = this.game;
+    if (this.state !== 'stage' || this.paused || !this._entered || g.params.capture) return false;
+    let s = null; try { s = Settings.get(); } catch { s = null; }
+    if (s && s.pauseOnBlur === false) return false;
+    const human = g.session && g.session.players.find((p) => p.active && !p.bot);
+    if (!human) return false;
+    this.pause(human.index).catch((e) => reportError(`flow.autoPause:${reason}`, e));
+    return true;
   }
 
   define(states) { Object.assign(this.states, states); }
@@ -60,13 +100,18 @@ export class Flow {
     if (!s) { reportError('flow', new Error(`unknown flow state '${name}'`)); return; }
     if (this.paused) this.resume();
     try { if (this.states[prev] && this.states[prev].exit) this.states[prev].exit(this, name); } catch (e) { reportError(`flow:${prev}.exit`, e); }
+    // The press that confirmed the previous screen must not carry into the next one (buffered attack, re-pause).
+    if (this.game.input && this.game.input.clearEdges) this.game.input.clearEdges();
     this.state = name;
     this.data = data;
     this.stateTime = 0;
+    const gen = this._goGen = (this._goGen || 0) + 1;
+    this._entered = false;
     this.game.bus.emit(EV.FLOW_STATE, { from: prev, to: name, data });
     // Tracked so __KCA.advance() (manual clock) waits for async stage loads before stepping.
     const p = (async () => { try { await (s.enter && s.enter(this, data)); } catch (e) { reportError(`flow:${name}.enter`, e); } })();
     await this.game.track(p);
+    if (this._goGen === gen) this._entered = true;
   }
 
   // ------------------------------------------------------------------ pause
@@ -92,11 +137,15 @@ export class Flow {
     const g = this.game;
     g.ui.hide('options'); g.ui.hide('pause');
     if (g.freeze >= PAUSE_FREEZE - 1e6) g.freeze = 0;
+    // Input keeps sampling while frozen with game.tick standing still, so the START / confirm that resumed is stamped
+    // with the tick play continues on: drop it, or pressed('start') re-pauses and a buffered 'light' attacks.
+    if (g.input && g.input.clearEdges) g.input.clearEdges();
   }
 
   /** Stage cleared → tally (action stages) → next entry of the arcade sequence. */
   onStageClear() {
     if (this.state !== 'stage') return;
+    if (FILM.on && FILM.keepClear) return; // film/trailer-v1 H10: a boss defeat stays in gameplay (no tally / transition)
     const g = this.game;
     const stageId = this.data && this.data.stage;
     if (this.seqIndex >= 0) try { snapshotCarry(g); } catch (e) { reportError('flow.carry', e); }
@@ -132,7 +181,7 @@ export class Flow {
     }
   }
 
-  dispose() { this.scope.dispose(); }
+  dispose() { this.scope.dispose(); if (this._autoPauseOff) this._autoPauseOff(); }
 }
 
 /** Title backdrop: stage-1 environment with a slow wide camera drift. */

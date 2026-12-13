@@ -218,8 +218,23 @@ export class CrowdDirector {
   /** c1r10 may a waiter go round its hero (depth detour behind / in front of the fight) to balance the sides? solo only by default. */
   round() { return this.roundOk ?? ((this._nh || 1) === 1 && !this.v9Pack && !this.noRoundSolo); }
 
-  heroes() { return this.game.world.query({ kind: 'hero' }).filter((h) => h.alive && !(h.fsm && h.fsm.is('dead'))); }
-  engaged() { return this.game.world.query({ team: 'enemies' }).filter((e) => e.alive && e.brain && !(e.def && e.def.passive) && e.kind !== 'boss'); }
+  // r35 memo: update() and space() ask for heroes() / engaged() dozens of times per tick; inside one of those passes nothing
+  // spawns, dies or is removed, so the lists are built once per pass (_memo is set only for the duration of the pass and
+  // dropped after it). Calls from behaviours (between passes, while hits land) always query fresh. Callers never mutate them.
+  heroes() {
+    const m = this._memo;
+    if (m && m.h) return m.h;
+    const r = this.game.world.query({ kind: 'hero' }).filter((h) => h.alive && !(h.fsm && h.fsm.is('dead')));
+    if (m) m.h = r;
+    return r;
+  }
+  engaged() {
+    const m = this._memo;
+    if (m && m.e) return m.e;
+    const r = this.game.world.query({ team: 'enemies' }).filter((e) => e.alive && e.brain && !(e.def && e.def.passive) && e.kind !== 'boss');
+    if (m) m.e = r;
+    return r;
+  }
 
   pressure(t) { return t ? this._pressure.get(t.id) || 0 : 0; }
   aggression(e, t, base = 0.6) { return Math.min(1.25, base * this.cfg.aggro * (1 + Math.min(0.5, this.pressure(t) / 40))); }
@@ -446,6 +461,10 @@ export class CrowdDirector {
   }
 
   update() {
+    this._memo = {};
+    try { this._update(); } finally { this._memo = null; }
+  }
+  _update() {
     const g = this.game;
     const hd = Math.exp(-1 / (60 * HEAT_TAU));
     for (const [k, v] of this._heat) { const n = v * hd; if (n < 0.2) this._heat.delete(k); else this._heat.set(k, n); }
@@ -472,6 +491,10 @@ export class CrowdDirector {
    *  not to walk straight back into it. director.noSpace = true turns it off (A/B). */
   space() {
     if (this.noSpace) return;
+    this._memo = {};
+    try { this._space(); } finally { this._memo = null; }
+  }
+  _space() {
     const g = this.game, c = g.cameraRig && g.cameraRig.camera;
     if (!c) return;
     const k = (z) => this.sk(z);
@@ -670,6 +693,7 @@ export class CrowdDirector {
   /** C2 r1 (Enemy.attackWith hook): may e start a move on t from where it stands? Not with its body centre < STRIKE_IN m
    *  inside the frame (half cut off), and not from the OUTER side of a hero pinned at the frame edge. Bosses exempt. */
   attackVeto(e, t, chain = false) {
+    if (e && e.aiStallFree > this.game.tick) return false;   // catch-up r35: LevelDirector's stall nudge lifts the veto for 600 ticks
     if (this.noVeto || !e || e.kind === 'boss' || !e.brain || !e.brain.P) return false;
     const vr = viewRange(this.game, e.pos.z), sIn = this.v11Veto ? STRIKE_IN : STRIKE_IN2;
     if (e.pos.x < vr.xMin + sIn || e.pos.x > vr.xMax - sIn) { this.stats.vetoEdge = (this.stats.vetoEdge || 0) + 1; if (chain) this.stats.vetoChain = (this.stats.vetoChain || 0) + 1; return true; }

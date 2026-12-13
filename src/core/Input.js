@@ -21,6 +21,11 @@ export const PADMAP = { 2: 'light', 3: 'heavy', 0: 'jump', 1: 'dodge', 5: 'magic
 
 // ---------------------------------------------------------------- devices
 const keysDown = new Set();
+// Catch-up r35: keys pressed since the last input sample. A tap whose keydown AND keyup both land between two sim ticks
+// (frame hitch, slow tab) still reads as down for one sample, so it yields exactly one press edge instead of vanishing.
+// Cleared by InputManager.update once every player has sampled.
+const keysLatched = new Set();
+export function clearKeyLatch() { keysLatched.clear(); }
 let keyboardAttached = false;
 function attachKeyboard() {
   if (keyboardAttached || typeof window === 'undefined') return;
@@ -29,16 +34,17 @@ function attachKeyboard() {
   window.addEventListener('keydown', (e) => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     keysDown.add(e.code);
+    if (!e.repeat) keysLatched.add(e.code);
     if (block.has(e.code)) e.preventDefault();
   });
   window.addEventListener('keyup', (e) => keysDown.delete(e.code));
-  window.addEventListener('blur', () => keysDown.clear());
+  window.addEventListener('blur', () => { keysDown.clear(); keysLatched.clear(); });
 }
 
 export class KeyboardDevice {
   constructor(id, map) { this.id = id; this.kind = 'keyboard'; this.map = map; attachKeyboard(); }
   sample(out) {
-    for (const code in this.map) if (keysDown.has(code)) out[this.map[code]] = true;
+    for (const code in this.map) if (keysDown.has(code) || keysLatched.has(code)) out[this.map[code]] = true;
   }
   active() { for (const code in this.map) if (keysDown.has(code)) return true; return false; }
 }
@@ -110,6 +116,7 @@ export class PlayerInput {
     this.tick = 0;
     this.runDir = 0;
     this._lastTapDir = 0; this._lastTapTick = -9999;
+    this._rawL = false; this._rawR = false;   // raw (pre-SOCD) left/right of the previous sample: double-tap counts raw presses only
   }
 
   update(tick) {
@@ -121,17 +128,31 @@ export class PlayerInput {
       this.virtual.sample(cur);
     }
     this.virtual.tick();
+    // A tap only counts toward a run when the key itself went down this sample: with the cancel below, holding Left and
+    // tapping Right makes Left re-appear (a post-cancel edge) on every Right release, and two quick Right taps would
+    // otherwise read as a Left double-tap.
+    const rawL = !!cur.left, rawR = !!cur.right, tapL = rawL && !this._rawL, tapR = rawR && !this._rawR;
+    this._rawL = rawL; this._rawR = rawR;
+    // Opposite directions cancel (SOCD neutral) BEFORE edges are taken (catch-up r35): edges and prev[] both use the
+    // post-cancel state, so holding Left, pressing Right and letting go of Left gives one Right edge (no ghost edge on
+    // every overlap tick, no run without a real double-tap).
+    if (cur.left && cur.right) cur.left = cur.right = false;
+    if (cur.up && cur.down) cur.up = cur.down = false;
+    // Edges are per SAMPLE. The input system also runs during global freezes (hitstop, pause) while `tick` stands
+    // still, so a press made then is stamped with the frozen tick and pressed() stays true until the first live tick
+    // has seen it (freezable gameplay gets the edge exactly once); double-tap only counts the sample the edge happened.
+    let edgeL = false, edgeR = false;
     for (const a of ACTIONS) {
       this.prev[a] = this.down[a];
       this.down[a] = !!cur[a];
-      if (this.down[a] && !this.prev[a]) this.pressTick[a] = tick;
+      if (this.down[a] && !this.prev[a]) {
+        this.pressTick[a] = tick;
+        if (a === 'left') edgeL = tapL; else if (a === 'right') edgeR = tapR;
+      }
     }
-    // Opposite directions cancel.
-    if (this.down.left && this.down.right) { this.down.left = this.down.right = false; }
-    if (this.down.up && this.down.down) { this.down.up = this.down.down = false; }
-    // Double-tap run detection on left/right press edges.
-    for (const [a, dir] of [['left', -1], ['right', 1]]) {
-      if (this.pressTick[a] === tick) {
+    // Double-tap run detection on left/right press edges that are real key presses (tapL / tapR above).
+    for (const [edge, dir] of [[edgeL, -1], [edgeR, 1]]) {
+      if (edge) {
         if (this._lastTapDir === dir && tick - this._lastTapTick <= DOUBLE_TAP_TICKS) this.runDir = dir;
         this._lastTapDir = dir; this._lastTapTick = tick;
       }
@@ -143,7 +164,6 @@ export class PlayerInput {
   isDown(a) { return this.down[a]; }
   /** Press edge on this exact tick. */
   pressed(a) { return this.pressTick[a] === this.tick; }
-  released(a) { return !this.down[a] && this.prev[a]; }
   /** Pressed within the buffer window and not yet consumed. */
   buffered(a, window = BUFFER_TICKS) {
     const t = this.pressTick[a];
@@ -155,13 +175,17 @@ export class PlayerInput {
     this.consumedTick[a] = this.pressTick[a];
     return true;
   }
-  /** Ticks the action has been held (0 if up). */
-  heldTicks(a) { return this.down[a] ? this.tick - this.pressTick[a] + 1 : 0; }
   clearBuffer() { for (const a of ACTIONS) this.consumedTick[a] = this.pressTick[a]; }
+  /** Forget every press edge so far (pressed() false, nothing buffered, double-tap reset). Held keys stay held and
+   *  need a release + new press to edge again. Flow calls this on resume / state change so the START or confirm that
+   *  closed a menu is not replayed into gameplay on the first live tick (catch-up r35). */
+  clearEdges() {
+    for (const a of ACTIONS) { this.pressTick[a] = -9999; this.consumedTick[a] = -9999; }
+    this._lastTapDir = 0; this._lastTapTick = -9999; this.runDir = 0;
+  }
   moveX() { return (this.down.right ? 1 : 0) - (this.down.left ? 1 : 0); }
   /** −1 = up (far, −Z), +1 = down (near, +Z). */
   moveZ() { return (this.down.down ? 1 : 0) - (this.down.up ? 1 : 0); }
-  anyPressed(list = ['light', 'jump', 'start', 'heavy', 'magic']) { return list.some((a) => this.pressed(a)); }
 }
 
 // ---------------------------------------------------------------- manager
@@ -199,8 +223,9 @@ export class InputManager {
   update(tick) {
     this.tick = tick;
     for (const p of this.players) p.update(tick);
+    clearKeyLatch();
   }
 
-  /** Which physical device is currently active (for drop-in join on select screens). */
-  activeDevices() { return [...this.devices.values()].filter((d) => d.active && d.active()).map((d) => d.id); }
+  /** Drop all pending press edges / buffers of every player (see PlayerInput.clearEdges). */
+  clearEdges() { for (const p of this.players) p.clearEdges(); }
 }

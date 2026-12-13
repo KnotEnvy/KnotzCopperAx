@@ -281,3 +281,62 @@ own list; clips for creatures use the same character-space axis convention (+X f
   skeleton = `anatomy` bone SDFs only (no skin mass), paint bone ivory vs rusted iron for value separation.
 - **Mounts** (chicken-leg / blue dragon / red dragon): §5.1 creature rig (`beast_biped` / `beast_quad` + `wings`); the rider socket is `socket_saddle`.
 
+## 9. High-detail tier (HD r34 — read before exporting any HD asset)
+The engine contract is docs/notes/hd-r34/foundation.md. Short version for builders:
+- **What it is:** each stage can ship a High-detail version of its look, loaded only on the High preset with "Stage
+  detail: High" (the default), only for the stage being played. **The current files are the Low tier and never change**
+  (every HD release runs `tools/hd/lowproof.mjs`).
+- **Naming:** `public/assets/models/<assetId>.hd.glb` — the HD VARIANT of an existing asset keeps its id and must keep the
+  Low file's node / mesh names, object frames and custom vertex attributes (COLOR_0 masks etc.): the stage loader code
+  reads them by name and is not changed. Sidecars: `<assetId>.hd.json` beside it. Set dressing that exists only on High:
+  a new id `<stage>_hdx_<name>` → `<stage>_hdx_<name>.hd.glb`. Every HD file name contains `.hd.`.
+- **Register** it in YOUR stage's block of `src/assets/manifestHd.js` (`{ hd: true, sidecars: ['json'] }` or
+  `{ only: true }`; optional `bytes` = file size for the progress bar). Nothing else in the engine changes.
+- **Textures:** author at the size the stage camera needs at 2560x1440 — 2048² for kit atlases and mid-ground pieces,
+  4096² only for big hero surfaces / centrepieces that fill a large share of the screen (sizes a multiple of 4; the
+  loader never downscales KTX2 textures — export them at their final size). They ship as **KTX2 (Basis)**, which
+  transcodes to BC7 on desktop GPUs = 1 byte/texel (+⅓ mips): a 4096² texture costs 22 MB of VRAM instead of 89 MB as
+  RGBA8. **UASTC + zstd** (the default) keeps fine detail (download ≈ PNG); **ETC1S** cuts the download ÷6-8 but blocks
+  fine detail — use it only for low-frequency colour / ORM / masks after the close-up gate passes. Normal maps: always
+  UASTC. Bake AO / cavity into the HD textures (any runtime AO a stage turns on adds contact shading; it does not replace
+  the bake).
+- **Geometry:** meshopt compression **without quantization** (stage kits call `applyMatrix4` on geometry; int16-quantized
+  positions break that). The command below does it (`gltfpack -cc -noq -kn -km -ke -kv`: keeps node names, materials,
+  extras and every vertex attribute).
+- **EXPORT — ONE COMMAND** (offline; the encoders are repo devDependencies — `ktx2-encoder` 0.5.4, `gltfpack` 1.3.0; run
+  `npm install` once if `node_modules/ktx2-encoder` is missing). Blender exports the GLB with PNG textures as today, then:
+  ```
+  node tools/hd/ktx2glb.mjs progress/tmp/<you>/<assetId>.glb progress/tmp/<you>/<assetId>.hd.glb
+  #   default: colour, normal and ORM all UASTC+zstd, mipmaps, then meshopt, then the self-check below
+  #   options: --color etc1s   --orm etc1s   (after a close-up check)   --normal uastc (keep)   --rdo (smaller UASTC, slight loss)
+  #            --low <low.glb> (compare against another Low file)   --no-meshopt   --mode mixed (= --color etc1s --orm etc1s)
+  ```
+  Roles come from the materials: colour = baseColor + emissive (sRGB), normal = normalTexture, ORM = metallicRoughness +
+  occlusion (linear); a texture no material slot samples is treated as colour. Example (Stage 1 Low kit, 2 × 2048² +
+  2 × 1024×512): 19.2 MB → **13.7 MB** in 47 s, all UASTC. Encode time: ~15-25 s per 2048², ~75 s per 4096² UASTC, ~20 s
+  per 4096² ETC1S.
+- **SELF-CHECK** (printed by the command; alone: `node tools/hd/hdcheck.mjs <file>.hd.glb [--low <low.glb>]`, exit 1 on
+  FAIL, ~1 s, no browser): file MB vs the Low file; every texture's container / size / mips / codec / sRGB-or-linear by role
+  (WARN: PNG left in, a normal map in ETC1S, a colour map without sRGB, no mips; FAIL: > 4096, quantized positions); and
+  for a variant, every named Low node present with the same transform, vertex attributes and material names (FAIL when
+  one is missing — the stage loader reads them by name). It then prints the `&hdtry` switch and the capture command for
+  the next step.
+- **TRY IT IN THE GAME (`&hdtry`, High only; Low ignores it and fetches nothing):** the dev server serves the repo root,
+  so a file under `progress/tmp/<you>/` loads without touching `public/` or the manifest:
+  ```
+  /?mode=stage&stage=1&p1=brann&p2=seraphine&bot=1&quality=high&hdtry=env_stage1_kit=/progress/tmp/<you>/env_stage1_kit.hd.glb
+  node tools/capture.mjs --url "<that url>" --size 2560x1440 --warm 0 --scenario tools/hd/scenarios/hd_probe.mjs --out progress/tmp/<you>/try1
+  ```
+  Pass = `hd_probe.json` → `hd.current.items[]` reads `status: "hd"` for your id, `report.json` has 0 page / console
+  errors, and the console shows ONE `[KCA] hdtry stage1: … loaded, N MB` info line. A fallback (`status: "low"`, one
+  "high-detail … unavailable" warning naming the reason) means the file is missing, stalled or did not parse. Syntax:
+  `&hdtry=<assetId>[:hd|only][+json]=<url>[;…]` — `:only` for an HD-only extra (`<stage>_hdx_<name>`), `+json` when the
+  variant brings a sidecar `<file>.hd.json` beside it. Details: foundation.md §2.4.
+- **Ship** (the stage's release owner): copy to `public/assets/models/<assetId>.hd.glb` (+ `.hd.json`), register it in
+  YOUR stage's block of `src/assets/manifestHd.js`, re-run `hdcheck`, then the gates (lowproof + highgate).
+- **Measured on the Stage 1 kit (4096² test fixture, 2 big + 2 small textures):** PNG 63.0 MB download / ~181 MB texture
+  VRAM → all-UASTC 42.2 MB / ~46 MB → UASTC normals + ETC1S colour 29.6 MB / ~46 MB → + meshopt 25.7 MB. meshopt alone on
+  the 2K kit: geometry 8.6 → 4.5 MB.
+- **Budgets per stage on High (whole HD set):** download ≤ ~100 MB compressed (the bar shows it, the map hides most
+  of it); census VRAM estimate ≤ 1.5 GB (docs/PERF.md); ≤ 12 ms on the raw RTX 5070 at native 2560x1440 in every phase
+  (`tools/hd/highgate.mjs`). Today's stages measure 1.2-2.0 ms there, so most of the budget is free.

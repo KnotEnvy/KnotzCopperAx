@@ -10,6 +10,9 @@ import { initPoise } from './_poise.js';
 import { spawnEnemy } from '../spawnEnemy.js';
 import { EV } from '../../core/EventBus.js';
 import { GRAVITY } from '../../core/config.js';
+import { reportError } from '../../core/log.js';
+import { onStageReset } from './_teardown.js';
+import { activeHeroCount } from '../../game/GameSession.js';
 
 const NAME = 'The Wyrm Rider', TITLE = 'Captain Sskara of the Cinder Flight';
 export const WYRM_K = 1.3;
@@ -125,11 +128,18 @@ function mountedBoss(game, rider, mount) {
   };
   if (hooks) hooks.unshift(hook);
   const name = 'boss.wyrmRider.' + rider.id;
+  // catch-up r35: also unhooked at stage teardown (a quit mid-fight left the system, the bus listener and — worst — the
+  // combat pre-hit hook alive against a detached rider)
+  const unhook = () => {
+    game.removeSystem(name);
+    offRiderOff();
+    if (hooks) { const i = hooks.indexOf(hook); if (i >= 0) hooks.splice(i, 1); }
+    offReset();
+  };
+  const offReset = onStageReset(game, () => unhook());
   game.addSystem({ name, order: 19, update(dt) {
     if (!rider.alive || rider.removed || mount.removed) {
-      game.removeSystem(name);
-      offRiderOff();
-      if (hooks) { const i = hooks.indexOf(hook); if (i >= 0) hooks.splice(i, 1); }
+      unhook();
       if (!mount.removed && mount.free && mount.flee) mount.flee();
       return;
     }
@@ -177,8 +187,9 @@ function eagleDuck(game, members, k) {
     u = Math.max(0, Math.min(1, u + (live ? 1 / 90 : -1 / 60)));
     const e = u * u * (3 - 2 * u);
     neck.scale.setScalar(s0 * (1 + (k - 1) * e));
-    if (!live && u <= 0) game.removeSystem('boss.eagleDuck');
+    if (!live && u <= 0) { game.removeSystem('boss.eagleDuck'); offReset(); }
   }, dispose() { neck.scale.setScalar(s0); } });
+  const offReset = onStageReset(game, () => game.removeSystem('boss.eagleDuck'));   // catch-up r35: ends with the stage
 }
 
 export default {
@@ -191,7 +202,7 @@ export default {
     const x = ctx.x ?? 0;
     const vis = game.cameraRig && game.cameraRig.visibleRange ? game.cameraRig.visibleRange(0) : { xMin: x - 9, xMax: x + 9 };
     if (ctx.showcase && game.cameraRig && game.cameraRig.setLock) game.cameraRig.setLock(-6.1, 7.9);
-    const two = game.world.query({ kind: 'hero' }).length > 1;
+    const two = activeHeroCount(game) > 1;
     const riderOpts = { elite: 4, tier: 'captain', hp: two ? 1080 : 700 };
     const spawnX = Math.max(-1.5, Math.min(/[?&]bossframe=0/.test(typeof location !== 'undefined' ? location.search : '') ? 1.6 : 0.9, vis.xMax - 2.4));
     let rider = null, mount = null;
@@ -199,6 +210,9 @@ export default {
       try { mount = await game.mounts.spawn('cinderwyrm', { x: spawnX, z: -0.3, facing: -1, rider: 'viper', riderOpts }); rider = mount && mount.rider; } catch (e) { rider = null; }
     }
     if (!rider) rider = await spawnEnemy(game, 'viper', { x: spawnX, z: -0.3, facing: -1, ...riderOpts, enterFrom: { x: Math.min(1.2, x), z: -0.3 } });
+    // catch-up r35: both spawns failed → the encounter has no members; groupBoss releases the finale token at once
+    // (it used to stay alive forever and the stage never cleared)
+    if (!rider) reportError('boss:wyrm_rider', new Error('mounted spawn and on-foot fallback both failed: no rider'));
     if (rider) {
       rider.def = { ...rider.def, throwable: false };   // a boss is never thrown
       // r7 poise (on foot: the saddle keeps its own POISE meter below): armoured, 7-tick flinches, stagger after a real combo

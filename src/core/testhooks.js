@@ -68,6 +68,8 @@ export function installTestHooks() {
         flow: g.flow ? g.flow.state : null,
         session: g.session ? g.session.info() : null,
         quality: g.quality.name,
+        detail: g.detail || 'low', // HD r34 stage-detail tier
+        hd: g.assets && g.assets.hdInfo ? g.assets.hdInfo() : null, // HD r34: what the HD tier loaded / fell back
         errors,
       };
     },

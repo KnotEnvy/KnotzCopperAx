@@ -29,7 +29,7 @@ export default async (api) => {
     if (i % 6 === 0) await api.shot(`cast_${String(i).padStart(2, '0')}`);
   }
   const after = await E(() => window.__KCA.game.world.query({ team: 'enemies' }).map((e) => ({ id: e.id, hp: e.hp })));
-  const hits = await E((t) => window.__KCA.events('hit', t).filter((e) => e.level === 'magic').length, t0);
+  const hits = await E((t) => window.__KCA.events('hit', t).filter((e) => (e.summary && e.summary.level) === 'magic').length, t0);
   const dmg = before.map((b) => { const a = after.find((x) => x.id === b.id); return Math.round((b.hp - (a ? a.hp : 0)) * 100) / 100; });
   const R = { tier, surge: !!surge, enemies: before.length, damage: dmg, magicHits: hits, maxDrawCalls: maxCalls, maxTriangles: maxTris };
   fs.writeFileSync(path.join(api.outDir, 'magic.json'), JSON.stringify(R, null, 1));

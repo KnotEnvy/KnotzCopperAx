@@ -7,9 +7,11 @@ import { knot, braid } from '../art.js';
 import { h, menu, sfx, fmt } from '../widgets.js';
 import { loadScores } from '../../game/HighScores.js';
 
+// DUEL is a foundation stub (one arena, endless marauder waves), so the menu shows it greyed as COMING SOON and not selectable
+// (catch-up r35). Dev can still open it with ?duel=1 on the title (or ?mode=stage&stage=duel straight into the arena).
 const ITEMS = [
   { id: 'arcade', label: 'ARCADE', desc: 'One or two heroes · five stages to the Serpent Throne' },
-  { id: 'duel', label: 'DUEL', desc: 'The Gauntlet · twelve rounds · eight life bars · no magic' },
+  { id: 'duel', label: 'DUEL', desc: 'COMING SOON · The Gauntlet · twelve rounds · eight life bars · no magic', disabled: true },
   { id: 'options', label: 'OPTIONS', desc: 'Volume · difficulty · graphics · controls' },
   { id: 'highscores', label: 'HIGH SCORES', desc: 'The Hall of Legends' },
 ];
@@ -63,7 +65,12 @@ export default {
     const setCredits = () => { cr.textContent = String(Math.min(99, credits)).padStart(2, '0'); };
     if (opts.credits != null) credits = opts.credits;
     setCredits();
-    const m = menu(ITEMS, { ui, desc: true, height: 32, metal: 'ivory', onPick: (id, player) => { if (opts.onSelect) opts.onSelect(id, player); } });
+    const dq = ui.game.params && ui.game.params.get ? ui.game.params.get('duel', null) : null;
+    const duelOn = dq != null && dq !== '0' && dq !== 'false';
+    const items = ITEMS.map((it) => (it.id === 'duel' && duelOn ? { ...it, disabled: false, desc: 'The Gauntlet · dev build (?duel=1)' } : it));
+    const m = menu(items, { ui, desc: true, height: 32, metal: 'ivory', onPick: (id, player) => { if (opts.onSelect) opts.onSelect(id, player); } });
+    const duelRow = m.el.querySelector('.kca-mi[data-id="duel"]');
+    if (duelRow && duelRow.classList.contains('dis')) duelRow.insertAdjacentHTML('beforeend', '<span class="soon">COMING SOON</span>');
     wrap.append(m.el, m.desc);
     let stage = 'press';
     const openMenu = () => { stage = 'menu'; press.classList.add('hidden'); wrap.classList.remove('hidden'); wrap.classList.add('kca-menu-in'); requestAnimationFrame(() => m.place()); };

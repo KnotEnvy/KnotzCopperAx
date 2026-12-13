@@ -116,7 +116,7 @@ export class Mount extends Actor {
   update(dt) {
     super.update(dt);
     if (this.flinch > 0) this.flinch--;
-    if (this.invuln > 0) this.invuln--;
+    // (invuln is counted down by World.update for every actor — a second decrement here halved a beast's hit invulnerability)
     if (this.mode === 'ridden') return; // MountSystem pins us to the rider after the world tick
     const band = this.game.world.band;
     if (this.mode === 'claimed') { this.friction(14, dt); return; }
