@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KnotzCopperAx — the making-of dashboard</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface-1: #fcfcfb; --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
+  --other: #b8b6ae; --good: #0ca30c; --critical: #d03b3b; --mid: #f0efec;
+  --seq100: #cde2fb; --seq250: #86b6ef; --seq400: #3987e5; --seq550: #1c5cab; --seq700: #0d366b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+    --other: #5f5e59; --mid: #383835;
+    --seq100: #0d366b; --seq250: #184f95; --seq400: #256abf; --seq550: #5598e7; --seq700: #b7d3f6;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+  --other: #5f5e59; --mid: #383835;
+  --seq100: #0d366b; --seq250: #184f95; --seq400: #256abf; --seq550: #5598e7; --seq700: #b7d3f6;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.viz-root { background: var(--page); color: var(--text-primary); min-height: 100vh; padding: 28px clamp(12px, 3vw, 40px) 60px; }
+header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+.sub { color: var(--text-secondary); font-size: 14px; }
+.muted { color: var(--text-muted); }
+button.toggle { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); cursor: pointer; }
+nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 22px; position: sticky; top: 0; z-index: 5; background: var(--page); padding: 8px 0; }
+nav a { font-size: 13px; color: var(--text-secondary); text-decoration: none; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-1); }
+nav a:hover { color: var(--text-primary); }
+section { margin: 0 0 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; }
+.lede { color: var(--text-secondary); font-size: 14px; margin: 0 0 14px; max-width: 900px; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.grid.wide { grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 16px 12px; min-width: 0; }
+.card h3 { font-size: 14px; margin: 0 0 2px; }
+.card .note { font-size: 12px; color: var(--text-muted); margin: 0 0 10px; }
+.tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.tile .v { font-size: 30px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; }
+.tile .k { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+.tile .d { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--text-muted); font-size: 11px; font-family: inherit; }
+svg text.lbl { fill: var(--text-secondary); font-size: 12px; }
+svg text.val { fill: var(--text-primary); font-size: 11px; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-secondary); margin: 0 0 8px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+details { margin-top: 8px; }
+summary { font-size: 12px; color: var(--text-muted); cursor: pointer; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; margin-top: 6px; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--grid); }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+th { color: var(--text-secondary); font-weight: 600; }
+.scroll { max-height: 360px; overflow: auto; }
+#tip { position: fixed; pointer-events: none; z-index: 50; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+  box-shadow: 0 6px 24px rgba(0,0,0,.18); border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.45; max-width: 320px; display: none; }
+#tip b { font-weight: 650; }
+.facts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.fact { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: var(--text-secondary); }
+.fact b { color: var(--text-primary); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 13px; }
+.kv div:nth-child(odd) { color: var(--text-muted); }
+.hit { fill: transparent; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<header>
+  <div>
+    <h1>KnotzCopperAx — the making of</h1>
+    <div class="sub" id="span"></div>
+  </div>
+  <button class="toggle" id="theme">Toggle dark / light</button>
+</header>
+<nav>
+  <a href="#overview">Overview</a><a href="#tokens">Tokens &amp; cost</a><a href="#agents">Agents</a><a href="#rhythm">Work rhythm</a>
+  <a href="#code">Code &amp; commits</a><a href="#quality">Quality scores</a><a href="#assets">3D assets</a><a href="#machine">Machine</a><a href="#facts">Fun facts</a>
+</nav>
+
+<section id="overview">
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<section id="tokens">
+  <h2>Tokens &amp; cost</h2>
+  <p class="lede">Every request any model made for this project on this machine. Cost is the <b>API list-price equivalent</b> (what the same tokens would cost on the public API, from T3's price table), not an actual bill. Most "input" is re-read from the prompt cache, which is why it dwarfs everything else.</p>
+  <div class="grid wide">
+    <div class="card"><h3>Tokens by model</h3><p class="note">Input + cache reads + cache writes + output</p><div id="c-tok-model"></div></div>
+    <div class="card"><h3>API-equivalent cost by model</h3><p class="note">US dollars at list price</p><div id="c-cost-model"></div></div>
+  </div>
+  <div class="grid wide" style="margin-top:14px">
+    <div class="card"><h3>Tokens per day, by model family</h3><p class="note">Hover a day for the model breakdown</p><div id="c-daily"></div></div>
+    <div class="card"><h3>Where the tokens go</h3><p class="note">Share of all tokens by kind; cache reads are cheap re-reads of earlier context</p><div id="c-kind"></div></div>
+  </div>
+  <div class="grid wide" style="margin-top:14px">
+    <div class="card"><h3>Effort levels</h3><p class="note">Tokens spent at each reasoning-effort setting (all models)</p><div id="c-effort"></div></div>
+    <div class="card"><h3>Output tokens by model</h3><p class="note">What the models actually wrote (code, briefs, verdicts, reasoning)</p><div id="c-out"></div></div>
+  </div>
+</section>
+
+<section id="agents">
+  <h2>The agent team</h2>
+  <p class="lede">Every thread T3 ran for this project since its new orchestration log began (Oct 20): the lead sessions plus every delegated builder, critic, fixer, committer and runner.</p>
+  <div class="grid wide">
+    <div class="card"><h3>Agent runs by model</h3><p class="note">One run = one task turn; hover for agent-hours</p><div id="c-runs"></div></div>
+    <div class="card"><h3>Agent-hours by model</h3><p class="note">Wall-clock time models spent working on runs</p><div id="c-hours"></div></div>
+  </div>
+  <div class="grid wide" style="margin-top:14px">
+    <div class="card"><h3>What the delegated agents did</h3><p class="note">Role guessed from each task's title</p><div id="c-roles"></div></div>
+    <div class="card"><h3>Who did which job</h3><p class="note">Delegated tasks per role × model (darker = more tasks)</p><div id="c-rolematrix"></div></div>
+  </div>
+  <div class="grid wide" style="margin-top:14px">
+    <div class="card"><h3>Agents working at the same time</h3><p class="note">Peak concurrent runs per 10-minute slot</p><div id="c-conc"></div></div>
+    <div class="card"><h3>Longest single agent runs</h3><p class="note">Delegated runs, wall-clock</p><div id="t-longest" class="scroll"></div></div>
+  </div>
+</section>
+
+<section id="rhythm">
+  <h2>Work rhythm</h2>
+  <p class="lede">When the work happened, from model request timestamps (Eastern time).</p>
+  <div class="grid wide">
+    <div class="card"><h3>Requests by weekday and hour</h3><p class="note">Darker = more model requests in that hour</p><div id="c-heat"></div></div>
+    <div class="card"><h3>Hours per day</h3><p class="note">Agent-hours (delegated) vs lead-session hours; hover for commits</p><div id="c-dayhours"></div></div>
+  </div>
+</section>
+
+<section id="code">
+  <h2>Code &amp; commits</h2>
+  <p class="lede">Git history of the game repo (local master, full history back to the first commit).</p>
+  <div class="grid wide">
+    <div class="card"><h3>Lines added and removed per day</h3><p class="note">Above the line = added, below = removed</p><div id="c-lines"></div></div>
+    <div class="card"><h3>Lines of code by language</h3><p class="note">Tracked files today</p><div id="c-loc"></div></div>
+  </div>
+  <div class="grid wide" style="margin-top:14px">
+    <div class="card"><h3>Game code by area (src/)</h3><p class="note">Lines of JavaScript per engine area</p><div id="c-srcloc"></div></div>
+    <div class="card"><h3>Commit log</h3><p class="note">Newest first</p><div id="t-commits" class="scroll"></div></div>
+  </div>
+</section>
+
+<section id="quality">
+  <h2>Quality scores</h2>
+  <p class="lede">Critic-board scores (1-10 median across blind seats from different model families). PASS needs every axis ≥ 8, a bar nothing has cleared on the art items yet.</p>
+  <div class="grid wide">
+    <div class="card"><h3>First score → latest score, per item</h3><p class="note">Each line runs from the item's first board to its latest</p><div id="c-dumbbell"></div></div>
+    <div class="card"><h3>How harsh is each critic seat?</h3><p class="note">Average score a seat gave, across saved verdicts (more seats = lower number = harsher)</p><div id="c-seats"></div></div>
+  </div>
+</section>
+
+<section id="assets">
+  <h2>3D assets</h2>
+  <p class="lede">Every shipped GLB in public/assets/models: heroes, enemies, bosses, mounts, weapons, stage kits.</p>
+  <div class="grid wide">
+    <div class="card"><h3>Triangles per model (top 20)</h3><p class="note">Heroes and bosses may use up to 75k</p><div id="c-tris"></div></div>
+    <div class="card"><h3>Blender jobs: peak memory</h3><p class="note">Peak RAM of recent Blender jobs (the memory gate's log); each dot is one job</p><div id="c-blender"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>All models</h3><div id="t-assets" class="scroll"></div></div>
+</section>
+
+<section id="machine">
+  <h2>The machine</h2>
+  <div class="grid wide">
+    <div class="card"><h3>Hardware &amp; software</h3><div id="kv-machine" class="kv"></div></div>
+    <div class="card"><h3>Disk footprint</h3><p class="note">Gigabytes</p><div id="c-disk"></div></div>
+  </div>
+  <div class="grid wide" style="margin-top:14px">
+    <div class="card"><h3>Most-used tools</h3><p class="note">Tool calls across all Claude and Codex sessions</p><div id="c-tools"></div></div>
+    <div class="card"><h3>Pipeline commands run</h3><p class="note">Counted from the commands agents ran</p><div id="c-cmds"></div></div>
+  </div>
+</section>
+
+<section id="facts">
+  <h2>Fun facts</h2>
+  <div class="facts" id="factlist"></div>
+</section>
+<p class="muted" style="font-size:12px" id="foot"></p>
+</div>
+<div id="tip"></div>
+<script src="data.js"></script>
+<script>
+(() => {
+const D = window.KCA_DATA;
+const $ = (id) => document.getElementById(id);
+const css = (v) => getComputedStyle(document.querySelector('.viz-root')).getPropertyValue(v).trim();
+const fmt = (n, d = 0) => n == null ? '—' : Number(n).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
+const big = (n) => { if (n == null) return '—'; const a = Math.abs(n);
+  return a >= 1e12 ? (n / 1e12).toFixed(2) + 'T' : a >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : a >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : a >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(Math.round(n)); };
+const money = (n) => '$' + (n >= 1000 ? fmt(n, 0) : fmt(n, 2));
+const day = (ms) => new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+// fixed categorical identity: models keep their color everywhere
+const MODEL_ORDER = ['claude-opus-5-5', 'claude-fable-5-1', 'claude-sonnet-5-5', 'claude-haiku-5-5', 'gpt-6.1-sol', 'gpt-6-astra', 'gpt-6.1-terra', 'gpt-6-luna'];
+const NICE = { 'claude-opus-5-5': 'Opus 5.5', 'claude-fable-5-1': 'Fable 5.1', 'claude-sonnet-5-5': 'Sonnet 5.5', 'claude-haiku-5-5': 'Haiku 5.5',
+  'gpt-6.1-sol': 'GPT-6.1 Sol', 'gpt-6-astra': 'GPT-6 Astra', 'gpt-6.1-terra': 'GPT-6.1 Terra', 'gpt-6-luna': 'GPT-6 Luna', 'muse-spark-1.3-contributor': 'Muse Spark 1.3',
+  'gemini-4-argon-high': 'Gemini 4 Argon', 'gemini-3.8-flash-medium': 'Gemini 3.8 Flash', 'gemini-3.8-flash-high': 'Gemini 3.8 Flash' };
+const name = (m) => NICE[m] || m;
+const mcolor = (m) => { const i = MODEL_ORDER.indexOf(m); return i >= 0 ? `var(--s${i + 1})` : 'var(--other)'; };
+const FAM = ['Claude', 'OpenAI', 'Muse'];
+const fcolor = (f) => ({ Claude: 'var(--s1)', OpenAI: 'var(--s2)', Muse: 'var(--s3)' }[f] || 'var(--other)');
+const family = (m) => m.startsWith('claude') ? 'Claude' : m.startsWith('gpt') ? 'OpenAI' : m.includes('muse') ? 'Muse' : 'Other';
+
+// tooltip
+const tip = $('tip');
+const showTip = (ev, html) => { tip.innerHTML = html; tip.style.display = 'block'; const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY + 14; if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px'; };
+const hideTip = () => { tip.style.display = 'none'; };
+const hover = (node, html) => { node.addEventListener('mousemove', (e) => showTip(e, typeof html === 'function' ? html() : html)); node.addEventListener('mouseleave', hideTip); };
+
+const table = (cols, rows) => `<table><thead><tr>${cols.map((c) => `<th class="${c.n ? 'n' : ''}">${c.h}</th>`).join('')}</tr></thead><tbody>${
+  rows.map((r) => `<tr>${cols.map((c) => `<td class="${c.n ? 'n' : ''}">${c.f ? c.f(r) : esc(r[c.k])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const withTable = (host, cols, rows) => { const d = document.createElement('details'); d.innerHTML = `<summary>Show as table</summary>${table(cols, rows)}`; host.appendChild(d); };
+
+// horizontal bars: rows [{label, value, color?, tip?}]
+function hbars(host, rows, { valueFmt = big, color = 'var(--s1)', w = 560, rowH = 26, labelW = 150 } = {}) {
+  const max = Math.max(...rows.map((r) => r.value), 1), H = rows.length * rowH + 8;
+  const svg = el('svg', { viewBox: `0 0 ${w} ${H}`, role: 'img' }, host);
+  const x0 = labelW, x1 = w - 70;
+  rows.forEach((r, i) => {
+    const y = 4 + i * rowH, bw = Math.max((r.value / max) * (x1 - x0), r.value > 0 ? 2 : 0), bh = Math.min(16, rowH - 8);
+    el('text', { x: x0 - 8, y: y + rowH / 2 + 4, 'text-anchor': 'end', class: 'lbl' }, svg).textContent = r.label;
+    const c = r.color || color;
+    el('path', { d: roundedBar(x0, y + (rowH - bh) / 2, bw, bh), fill: c }, svg);
+    el('text', { x: x0 + bw + 6, y: y + rowH / 2 + 4, class: 'val' }, svg).textContent = valueFmt(r.value);
+    const hit = el('rect', { x: 0, y, width: w, height: rowH, class: 'hit' }, svg);
+    hover(hit, r.tip || `<b>${esc(r.label)}</b><br>${valueFmt(r.value)}`);
+  });
+  el('line', { x1: x0, x2: x0, y1: 0, y2: H, stroke: 'var(--axis)' }, svg);
+  return svg;
+}
+function roundedBar(x, y, w, h) { const r = Math.min(4, w / 2, h / 2); if (w <= 0) return ''; return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`; }
+function roundedCol(x, y, w, h, up = true) { const r = Math.min(4, w / 2, h / 2); if (h <= 0) return '';
+  return up ? `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`
+            : `M${x},${y}V${y + h - r}Q${x},${y + h} ${x + r},${y + h}H${x + w - r}Q${x + w},${y + h} ${x + w},${y + h - r}V${y}Z`; }
+function legend(host, items) { const d = document.createElement('div'); d.className = 'legend'; d.innerHTML = items.map(([l, c]) => `<span style="--c:${c}">${esc(l)}</span>`).join(''); host.appendChild(d); }
+function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+
+// stacked / signed columns over days
+function columns(host, days, series, { valueFmt = big, h = 240, w = 640, signed = false, tipFn } = {}) {
+  const padL = 46, padB = 26, padT = 8, n = days.length;
+  const totals = days.map((_, i) => series.reduce((a, s) => a + Math.max(0, s.values[i]), 0));
+  const negs = days.map((_, i) => series.reduce((a, s) => a + Math.max(0, -s.values[i]), 0));
+  const maxV = niceMax(Math.max(...totals, 1)), maxN = signed ? niceMax(Math.max(...negs, 1)) : 0;
+  const plotH = h - padB - padT, zero = padT + plotH * (maxV / (maxV + maxN));
+  const svg = el('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img' }, host);
+  const bw = Math.min(24, ((w - padL - 8) / n) * 0.72), step = (w - padL - 8) / n;
+  const scale = (plotH) / (maxV + maxN);
+  for (const t of [0, 0.5, 1]) { const y = zero - t * maxV * scale; el('line', { x1: padL, x2: w, y1: y, y2: y, stroke: 'var(--grid)' }, svg);
+    el('text', { x: padL - 6, y: y + 4, 'text-anchor': 'end' }, svg).textContent = valueFmt(t * maxV); }
+  if (signed) { const y = zero + maxN * scale; el('text', { x: padL - 6, y: y, 'text-anchor': 'end' }, svg).textContent = '−' + valueFmt(maxN); }
+  days.forEach((d, i) => {
+    const x = padL + i * step + (step - bw) / 2; let up = zero, dn = zero;
+    series.forEach((s, si) => {
+      const v = s.values[i]; if (!v) return; const hh = Math.abs(v) * scale;
+      const isTop = v > 0 ? series.slice(si + 1).every((t) => t.values[i] <= 0) : series.slice(si + 1).every((t) => t.values[i] >= 0);
+      if (v > 0) { up -= hh; el('path', { d: isTop ? roundedCol(x, up, bw, Math.max(hh - 2, 1)) : `M${x},${up}h${bw}v${Math.max(hh - 2, 1)}h${-bw}Z`, fill: s.color }, svg); }
+      else { el('path', { d: isTop ? roundedCol(x, dn + 2, bw, Math.max(hh - 2, 1), false) : `M${x},${dn + 2}h${bw}v${Math.max(hh - 2, 1)}h${-bw}Z`, fill: s.color }, svg); dn += hh; }
+    });
+    if (n <= 45 && (i % Math.ceil(n / 12) === 0)) el('text', { x: x + bw / 2, y: h - 8, 'text-anchor': 'middle' }, svg).textContent = d.slice(5);
+    const hit = el('rect', { x: padL + i * step, y: 0, width: step, height: h - padB, class: 'hit' }, svg);
+    hover(hit, () => tipFn ? tipFn(i) : `<b>${d}</b><br>` + series.map((s) => `${esc(s.name)}: ${valueFmt(s.values[i])}`).join('<br>'));
+  });
+  el('line', { x1: padL, x2: w, y1: zero, y2: zero, stroke: 'var(--axis)' }, svg);
+  return svg;
+}
+
+// ---------------------------------------------------------------- data prep
+const M = D.models.filter((m) => m.total > 1e6);
+const noPrice = (m) => m.family === 'Muse';
+const tot = (k) => M.reduce((a, m) => a + (m[k] || 0), 0);
+const totalTokens = tot('total'), totalCost = tot('cost'), totalOut = tot('output'), totalReq = tot('requests');
+const A = D.agents;
+const agentHours = A.by_model_effort.reduce((a, r) => a + r.hours, 0);
+const commits = D.git.commits;
+const added = commits.reduce((a, c) => a + c.add, 0), removed = commits.reduce((a, c) => a + c.del, 0);
+const locTotal = Object.values(D.git.loc).reduce((a, b) => a + b, 0);
+const trisTotal = D.assets.reduce((a, x) => a + (x.tris || 0), 0);
+const start = D.span.project_start, last = D.span.last;
+const daysLong = Math.round((last - start) / 864e5) + 1;
+$('span').textContent = `${day(start)} – ${day(last)}, 2026 · ${daysLong} days · data collected ${D.generated.replace('T', ' ')}`;
+
+// ---------------------------------------------------------------- tiles
+const tiles = [
+  [big(totalTokens), 'tokens processed', `${fmt(totalReq)} model requests`],
+  [money(totalCost), 'API list-price equivalent', 'not a bill: subscription use'],
+  [big(totalOut), 'tokens written by models', 'code, briefs, verdicts, reasoning'],
+  [fmt(A.delegated), 'delegated agent tasks', `${fmt(A.runs)} runs in ${fmt(A.threads)} threads`],
+  [fmt(agentHours, 0), 'agent-hours of work', `peak ${A.peak_concurrency} agents at once`],
+  [fmt(commits.length), 'commits', `+${big(added)} / −${big(removed)} lines`],
+  [big(locTotal), 'lines of code + tools', `${fmt(D.git.docs_words)} words of design notes`],
+  [fmt(D.assets.length), '3D models shipped', `${big(trisTotal)} triangles total`],
+  [fmt(D.boards), 'critic boards held', `${fmt(D.seats.reduce((a, s) => a + s.n, 0))} blind verdicts`],
+  [fmt(A.owner_messages), 'messages from the owner', `${fmt(A.owner_words)} words of direction`],
+];
+$('tiles').innerHTML = tiles.map(([v, k, d]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div><div class="d">${d}</div></div>`).join('');
+
+// ---------------------------------------------------------------- tokens
+const byTok = [...M].sort((a, b) => b.total - a.total);
+const modelTip = (m) => `<b>${esc(m.name)}</b> (${m.family})<br>${big(m.total)} tokens · ${fmt(m.requests)} requests<br>input ${big(m.input)} · cache read ${big(m.cache_read)}<br>cache write ${big(m.cache_write)} · output ${big(m.output)}<br>reasoning ${big(m.reasoning)} · ${noPrice(m) ? 'no public price' : money(m.cost)}`;
+hbars($('c-tok-model'), byTok.map((m) => ({ label: m.name, value: m.total, color: mcolor(m.model), tip: modelTip(m) })));
+withTable($('c-tok-model'), [{ h: 'Model', k: 'name' }, { h: 'Requests', n: 1, f: (r) => fmt(r.requests) }, { h: 'Input', n: 1, f: (r) => big(r.input) },
+  { h: 'Cache read', n: 1, f: (r) => big(r.cache_read) }, { h: 'Cache write', n: 1, f: (r) => big(r.cache_write) }, { h: 'Output', n: 1, f: (r) => big(r.output) },
+  { h: 'Reasoning', n: 1, f: (r) => big(r.reasoning) }, { h: 'Cost', n: 1, f: (r) => money(r.cost) }], byTok);
+const byCost = [...M].sort((a, b) => b.cost - a.cost);
+hbars($('c-cost-model'), byCost.map((m) => ({ label: m.name, value: m.cost, color: mcolor(m.model), tip: modelTip(m) })), { valueFmt: money });
+$('c-cost-model').querySelectorAll('text.val').forEach((t, i) => { if (noPrice(byCost[i])) t.textContent = 'no public price'; });
+withTable($('c-cost-model'), [{ h: 'Model', k: 'name' }, { h: 'Cost', n: 1, f: (r) => money(r.cost) }, { h: 'Share', n: 1, f: (r) => fmt(100 * r.cost / totalCost, 1) + '%' }], byCost);
+
+const tokDays = D.daily.filter((d) => Object.keys(d.models).length);
+legend($('c-daily'), FAM.map((f) => [f, fcolor(f)]));
+columns($('c-daily'), tokDays.map((d) => d.day), FAM.map((f) => ({ name: f, color: fcolor(f), values: tokDays.map((d) => Object.entries(d.models).filter(([m]) => family(m) === f).reduce((a, [, v]) => a + v.total, 0)) })),
+  { tipFn: (i) => { const d = tokDays[i]; const rows = Object.entries(d.models).sort((a, b) => b[1].total - a[1].total);
+      return `<b>${d.day}</b><br>` + rows.map(([m, v]) => `${esc(name(m))}: ${big(v.total)} · ${money(v.cost)}`).join('<br>'); } });
+withTable($('c-daily'), [{ h: 'Day', k: 'day' }, { h: 'Tokens', n: 1, f: (r) => big(Object.values(r.models).reduce((a, v) => a + v.total, 0)) },
+  { h: 'Cost', n: 1, f: (r) => money(Object.values(r.models).reduce((a, v) => a + v.cost, 0)) }], tokDays);
+
+const kinds = [['Cache reads', tot('cache_read')], ['Cache writes', tot('cache_write')], ['Fresh input', tot('input')], ['Output', tot('output')]];
+hbars($('c-kind'), kinds.map(([l, v]) => ({ label: l, value: v, tip: `<b>${l}</b><br>${big(v)} tokens · ${fmt(100 * v / totalTokens, 1)}% of all` })), { valueFmt: (v) => `${big(v)} · ${fmt(100 * v / totalTokens, 1)}%`, w: 600 });
+
+const EFF = ['low', 'medium', 'high', 'xhigh', 'max', 'default'];
+const effAgg = {}; D.effort.forEach((e) => { const k = EFF.includes(e.effort) ? e.effort : 'default'; effAgg[k] = (effAgg[k] || 0) + e.total; });
+hbars($('c-effort'), EFF.filter((e) => effAgg[e]).map((e) => ({ label: e === 'default' ? 'not recorded' : e, value: effAgg[e],
+  tip: `<b>${e}</b><br>${big(effAgg[e])} tokens<br>` + D.effort.filter((x) => (EFF.includes(x.effort) ? x.effort : 'default') === e).sort((a, b) => b.total - a.total).slice(0, 6).map((x) => `${esc(name(x.model))}: ${big(x.total)}`).join('<br>') })));
+const byOut = [...M].sort((a, b) => b.output - a.output);
+hbars($('c-out'), byOut.map((m) => ({ label: m.name, value: m.output, color: mcolor(m.model), tip: modelTip(m) })));
+
+// ---------------------------------------------------------------- agents
+const agg = (key) => { const o = {}; A.by_model_effort.forEach((r) => { o[r.model] = (o[r.model] || 0) + r[key]; }); return Object.entries(o).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]); };
+const effTip = (m) => A.by_model_effort.filter((r) => r.model === m).sort((a, b) => b.runs - a.runs).map((r) => `${r.effort}: ${fmt(r.runs)} runs · ${fmt(r.hours, 1)} h`).join('<br>');
+hbars($('c-runs'), agg('runs').map(([m, v]) => ({ label: name(m), value: v, color: mcolor(m), tip: `<b>${esc(name(m))}</b><br>${fmt(v)} runs<br>${effTip(m)}` })), { valueFmt: (v) => fmt(v) });
+hbars($('c-hours'), agg('hours').map(([m, v]) => ({ label: name(m), value: v, color: mcolor(m), tip: `<b>${esc(name(m))}</b><br>${fmt(v, 1)} agent-hours<br>${effTip(m)}` })), { valueFmt: (v) => fmt(v, 0) + ' h' });
+withTable($('c-hours'), [{ h: 'Model', f: (r) => esc(name(r.model)) }, { h: 'Effort', k: 'effort' }, { h: 'Runs', n: 1, f: (r) => fmt(r.runs) }, { h: 'Hours', n: 1, f: (r) => fmt(r.hours, 1) }],
+  [...A.by_model_effort].sort((a, b) => b.hours - a.hours));
+const roles = Object.entries(A.roles).sort((a, b) => b[1] - a[1]);
+hbars($('c-roles'), roles.map(([r, v]) => ({ label: r, value: v, tip: `<b>${r}</b><br>${fmt(v)} tasks<br>` + Object.entries(A.role_models[r] || {}).sort((a, b) => b[1] - a[1]).map(([m, n]) => `${esc(m)}: ${n}`).join('<br>') })), { valueFmt: (v) => fmt(v) });
+// role × model matrix (sequential blue)
+(() => {
+  const host = $('c-rolematrix'); const roleNames = roles.map(([r]) => r);
+  const mset = {}; Object.values(A.role_models).forEach((o) => Object.entries(o).forEach(([m, n]) => { mset[m] = (mset[m] || 0) + n; }));
+  const rev = {}; Object.entries(NICE).forEach(([k, v]) => { rev[v] = k; }); const name = (m) => (NICE[rev[m]] || m).replace(/^GPT-6(\.1)? /, '').replace(/ \d.*$/, '') || m;
+  const ms = Object.entries(mset).sort((a, b) => b[1] - a[1]).map(([m]) => m).slice(0, 9);
+  const cw = 54, ch = 24, lw = 120, top = 70, w = lw + ms.length * cw + 70, h = top + roleNames.length * ch + 4;
+  const svg = el('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img' }, host);
+  const max = Math.max(...roleNames.flatMap((r) => ms.map((m) => (A.role_models[r] || {})[m] || 0)), 1);
+  const steps = ['--seq100', '--seq250', '--seq400', '--seq550', '--seq700'];
+  ms.forEach((m, j) => { const t = el('text', { x: lw + j * cw + cw / 2, y: top - 8, 'text-anchor': 'start', transform: `rotate(-35 ${lw + j * cw + cw / 2} ${top - 8})`, class: 'lbl' }, svg); t.textContent = name(m); });
+  roleNames.forEach((r, i) => {
+    el('text', { x: lw - 8, y: top + i * ch + ch / 2 + 4, 'text-anchor': 'end', class: 'lbl' }, svg).textContent = r;
+    ms.forEach((m, j) => { const v = (A.role_models[r] || {})[m] || 0;
+      const c = v ? `var(${steps[Math.min(4, Math.floor(Math.sqrt(v / max) * 5))]})` : 'var(--mid)';
+      const cell = el('rect', { x: lw + j * cw + 1, y: top + i * ch + 1, width: cw - 2, height: ch - 2, rx: 3, fill: c }, svg);
+      if (v) { const tx = el('text', { x: lw + j * cw + cw / 2, y: top + i * ch + ch / 2 + 4, 'text-anchor': 'middle', class: 'val' }, svg); tx.textContent = v;
+        tx.style.fill = Math.sqrt(v / max) * 5 >= 2 ? '#ffffff' : 'var(--text-primary)'; }
+      hover(cell, `<b>${esc(r)}</b> · ${esc(m)}<br>${v} tasks`); });
+  });
+})();
+// concurrency line
+(() => {
+  const host = $('c-conc'); const pts = A.concurrency; if (!pts.length) return;
+  const w = 640, h = 220, padL = 34, padB = 24, padT = 8;
+  const t0 = pts[0][0], t1 = pts[pts.length - 1][0], maxV = Math.max(...pts.map((p) => p[1]), 1);
+  const X = (t) => padL + ((t - t0) / (t1 - t0 || 1)) * (w - padL - 6), Y = (v) => padT + (1 - v / maxV) * (h - padB - padT);
+  const svg = el('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img' }, host);
+  for (const v of [0, Math.round(maxV / 2), maxV]) { el('line', { x1: padL, x2: w, y1: Y(v), y2: Y(v), stroke: 'var(--grid)' }, svg); el('text', { x: padL - 6, y: Y(v) + 4, 'text-anchor': 'end' }, svg).textContent = v; }
+  const filled = []; let prev = null;
+  pts.forEach(([t, v]) => { if (prev && t - prev[0] > 600000) { filled.push([prev[0] + 600000, 0], [t - 600000, 0]); } filled.push([t, v]); prev = [t, v]; });
+  const d = filled.map(([t, v], i) => `${i ? 'L' : 'M'}${X(t).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+  el('path', { d: d + `L${X(t1)},${Y(0)}L${X(t0)},${Y(0)}Z`, fill: 'var(--s1)', opacity: 0.1 }, svg);
+  el('path', { d, fill: 'none', stroke: 'var(--s1)', 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+  const ticks = 6; for (let i = 0; i <= ticks; i++) { const t = t0 + (t1 - t0) * i / ticks; el('text', { x: X(t), y: h - 6, 'text-anchor': 'middle' }, svg).textContent = day(t); }
+  const pk = pts.reduce((a, b) => (b[1] > a[1] ? b : a));
+  el('circle', { cx: X(pk[0]), cy: Y(pk[1]), r: 5, fill: 'var(--s1)', stroke: 'var(--surface-1)', 'stroke-width': 2 }, svg);
+  el('text', { x: X(pk[0]) + 8, y: Y(pk[1]) + 4, class: 'val' }, svg).textContent = `peak ${pk[1]} · ${day(pk[0])}`;
+  const cross = el('line', { y1: padT, y2: h - padB, stroke: 'var(--axis)', opacity: 0 }, svg);
+  const hit = el('rect', { x: padL, y: 0, width: w - padL, height: h - padB, class: 'hit' }, svg);
+  hit.addEventListener('mousemove', (e) => { const r = svg.getBoundingClientRect(); const t = t0 + ((e.clientX - r.left) / r.width * w - padL) / (w - padL - 6) * (t1 - t0);
+    let best = pts[0]; for (const p of pts) if (Math.abs(p[0] - t) < Math.abs(best[0] - t)) best = p;
+    cross.setAttribute('x1', X(best[0])); cross.setAttribute('x2', X(best[0])); cross.setAttribute('opacity', 1);
+    showTip(e, `<b>${new Date(best[0]).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</b><br>${best[1]} agents running`); });
+  hit.addEventListener('mouseleave', () => { cross.setAttribute('opacity', 0); hideTip(); });
+})();
+$('t-longest').innerHTML = table([{ h: 'Task', k: 'title' }, { h: 'Model', f: (r) => esc(name(r.model)) }, { h: 'Effort', k: 'effort' }, { h: 'Hours', n: 1, f: (r) => fmt(r.hours, 1) }, { h: 'Started', f: (r) => day(r.start) }], A.longest);
+
+// ---------------------------------------------------------------- rhythm
+(() => {
+  const host = $('c-heat'); const grid = {}; let max = 1; D.heat.forEach(([wd, hr, n]) => { grid[wd + ':' + hr] = n; max = Math.max(max, n); });
+  const W = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], cw = 24, ch = 22, lw = 40, top = 6, w = lw + 24 * cw, h = top + 7 * ch + 22;
+  const svg = el('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img' }, host); const steps = ['--seq100', '--seq250', '--seq400', '--seq550', '--seq700'];
+  W.forEach((d, i) => { el('text', { x: lw - 6, y: top + i * ch + ch / 2 + 4, 'text-anchor': 'end', class: 'lbl' }, svg).textContent = d;
+    for (let hr = 0; hr < 24; hr++) { const v = grid[i + ':' + hr] || 0;
+      const r = el('rect', { x: lw + hr * cw + 1, y: top + i * ch + 1, width: cw - 2, height: ch - 2, rx: 3, fill: v ? `var(${steps[Math.min(4, Math.floor(Math.sqrt(v / max) * 5))]})` : 'var(--mid)' }, svg);
+      hover(r, `<b>${d} ${hr}:00–${hr + 1}:00</b><br>${fmt(v)} requests`); } });
+  for (let hr = 0; hr < 24; hr += 3) el('text', { x: lw + hr * cw + cw / 2, y: h - 6, 'text-anchor': 'middle' }, svg).textContent = hr === 0 ? '12a' : hr < 12 ? hr + 'a' : hr === 12 ? '12p' : (hr - 12) + 'p';
+})();
+const hd = D.daily.filter((d) => d.agent_hours || d.lead_hours);
+legend($('c-dayhours'), [['Delegated agents', 'var(--s1)'], ['Lead sessions', 'var(--s2)']]);
+columns($('c-dayhours'), hd.map((d) => d.day), [{ name: 'Delegated agents', color: 'var(--s1)', values: hd.map((d) => d.agent_hours) }, { name: 'Lead sessions', color: 'var(--s2)', values: hd.map((d) => d.lead_hours) }],
+  { valueFmt: (v) => fmt(v, 0) + 'h', tipFn: (i) => `<b>${hd[i].day}</b><br>Agents: ${fmt(hd[i].agent_hours, 1)} h<br>Lead: ${fmt(hd[i].lead_hours, 1)} h<br>Commits: ${hd[i].commits}` });
+
+// ---------------------------------------------------------------- code
+const cd = D.daily.filter((d) => d.commits);
+const linesByDay = {}; commits.forEach((c) => { const k = new Date(c.t).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); linesByDay[k] = linesByDay[k] || { a: 0, d: 0, n: 0 }; linesByDay[k].a += c.add; linesByDay[k].d += c.del; linesByDay[k].n++; });
+const ld = Object.keys(linesByDay).sort();
+legend($('c-lines'), [['Added', 'var(--s1)'], ['Removed', 'var(--s8)']]);
+columns($('c-lines'), ld, [{ name: 'Added', color: 'var(--s1)', values: ld.map((k) => linesByDay[k].a) }, { name: 'Removed', color: 'var(--s8)', values: ld.map((k) => -linesByDay[k].d) }],
+  { signed: true, tipFn: (i) => `<b>${ld[i]}</b><br>${linesByDay[ld[i]].n} commits<br>+${fmt(linesByDay[ld[i]].a)} / −${fmt(linesByDay[ld[i]].d)} lines` });
+const LANG = { js: 'JavaScript', mjs: 'JS modules (tools)', py: 'Python (Blender)', glsl: 'GLSL shaders', html: 'HTML', css: 'CSS', sh: 'Shell' };
+hbars($('c-loc'), Object.entries(D.git.loc).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: LANG[k] || k, value: v })));
+hbars($('c-srcloc'), Object.entries(D.git.src_loc).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v })));
+$('t-commits').innerHTML = table([{ h: 'Date', f: (r) => day(r.t) }, { h: 'Commit', k: 's' }, { h: '+', n: 1, f: (r) => fmt(r.add) }, { h: '−', n: 1, f: (r) => fmt(r.del) }], [...commits].sort((a, b) => b.t - a.t));
+
+// ---------------------------------------------------------------- quality
+(() => {
+  const host = $('c-dumbbell');
+  const its = D.items.filter((i) => i.history.length && i.score != null).map((i) => ({ ...i, first: i.history[0].score, rounds: i.history.length })).sort((a, b) => b.score - a.score);
+  const w = 620, rowH = 22, lw = 230, x0 = lw, x1 = w - 40, h = its.length * rowH + 30;
+  const X = (v) => x0 + ((v - 3) / 6) * (x1 - x0);
+  const svg = el('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img' }, host);
+  for (const v of [3, 4, 5, 6, 7, 8, 9]) { el('line', { x1: X(v), x2: X(v), y1: 0, y2: h - 22, stroke: v === 8 ? 'var(--axis)' : 'var(--grid)' }, svg); el('text', { x: X(v), y: h - 6, 'text-anchor': 'middle' }, svg).textContent = v === 8 ? '8 (PASS bar)' : v; }
+  its.forEach((it, i) => { const y = 6 + i * rowH + rowH / 2;
+    el('text', { x: lw - 8, y: y + 4, 'text-anchor': 'end', class: 'lbl' }, svg).textContent = it.title.replace(/^(Hero|Stage \d): /, '$1: ').slice(0, 34);
+    el('line', { x1: X(it.first), x2: X(it.score), y1: y, y2: y, stroke: 'var(--seq250)', 'stroke-width': 2 }, svg);
+    el('circle', { cx: X(it.first), cy: y, r: 4, fill: 'var(--other)', stroke: 'var(--surface-1)', 'stroke-width': 2 }, svg);
+    el('circle', { cx: X(it.score), cy: y, r: 5, fill: it.status === 'passed' ? 'var(--good)' : 'var(--s1)', stroke: 'var(--surface-1)', 'stroke-width': 2 }, svg);
+    el('text', { x: X(Math.max(it.score, it.first)) + 9, y: y + 4, class: 'val' }, svg).textContent = fmt(it.score, 2);
+    const hit = el('rect', { x: 0, y: y - rowH / 2, width: w, height: rowH, class: 'hit' }, svg);
+    hover(hit, `<b>${esc(it.title)}</b><br>first board ${fmt(it.first, 2)} → latest ${fmt(it.score, 2)}<br>${it.rounds} scored rounds · ${esc(it.status)}`); });
+  legend(host, [['First board', 'var(--other)'], ['Latest board', 'var(--s1)'], ['Passed', 'var(--good)']]);
+  withTable(host, [{ h: 'Item', k: 'title' }, { h: 'First', n: 1, f: (r) => fmt(r.first, 2) }, { h: 'Latest', n: 1, f: (r) => fmt(r.score, 2) }, { h: 'Rounds', n: 1, f: (r) => r.rounds }, { h: 'Status', k: 'status' }], its);
+})();
+const seats = [...D.seats].filter((s) => s.n >= 3).sort((a, b) => a.avg - b.avg);
+hbars($('c-seats'), seats.map((s) => ({ label: s.seat, value: s.avg, tip: `<b>${esc(s.seat)}</b> seat<br>average ${fmt(s.avg, 2)} over ${s.n} verdicts<br>${s.pass} PASS votes` })), { valueFmt: (v) => fmt(v, 2) });
+
+// ---------------------------------------------------------------- assets
+const KIND = { hero: 'var(--s1)', enemy: 'var(--s2)', boss: 'var(--s3)', mount: 'var(--s4)', weapon: 'var(--s5)', env: 'var(--s6)' };
+const tris = D.assets.filter((a) => a.tris).sort((a, b) => b.tris - a.tris).slice(0, 20);
+legend($('c-tris'), Object.entries(KIND).map(([k, c]) => [k, c]).concat([['other', 'var(--other)']]));
+hbars($('c-tris'), tris.map((a) => ({ label: a.name.slice(0, 24), value: a.tris, color: KIND[a.kind] || 'var(--other)', tip: `<b>${esc(a.name)}</b><br>${fmt(a.tris)} triangles · ${a.mb} MB<br>${a.joints || 0} joints · ${a.materials} materials · ${a.images} textures` })), { labelW: 170 });
+$('t-assets').innerHTML = table([{ h: 'Model', k: 'name' }, { h: 'Kind', k: 'kind' }, { h: 'Triangles', n: 1, f: (r) => fmt(r.tris) }, { h: 'Joints', n: 1, f: (r) => fmt(r.joints) }, { h: 'MB', n: 1, f: (r) => fmt(r.mb, 1) }],
+  [...D.assets].sort((a, b) => (b.tris || 0) - (a.tris || 0)));
+(() => {
+  const host = $('c-blender'); const p = D.blender.peaks.filter((x) => x.mb >= 50); if (!p.length) { host.innerHTML = '<p class="note">No Blender peak log found.</p>'; return; }
+  const w = 620, h = 200, padL = 50, padB = 24, maxV = niceMax(Math.max(...p.map((x) => x.mb)));
+  const svg = el('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img' }, host);
+  const Y = (v) => 8 + (1 - v / maxV) * (h - padB - 8), X = (i) => padL + (i + 0.5) * (w - padL) / p.length;
+  for (const v of [0, maxV / 2, maxV]) { el('line', { x1: padL, x2: w, y1: Y(v), y2: Y(v), stroke: 'var(--grid)' }, svg); el('text', { x: padL - 6, y: Y(v) + 4, 'text-anchor': 'end' }, svg).textContent = fmt(v / 1024, 0) + ' GB'; }
+  p.forEach((x, i) => { const c = el('circle', { cx: X(i), cy: Y(x.mb), r: 4, fill: 'var(--s1)', stroke: 'var(--surface-1)', 'stroke-width': 2 }, svg);
+    hover(c, `<b>${esc(x.what || 'Blender job')}</b><br>peak ${fmt(x.mb / 1024, 1)} GB RAM${x.min != null ? ` · ${fmt(x.min, 1)} min` : ''}<br>${x.t ? day(x.t) : ''}`); });
+  el('text', { x: padL, y: h - 6 }, svg).textContent = `${p.length} most recent jobs · median ${fmt([...p].sort((a, b) => a.mb - b.mb)[p.length >> 1].mb / 1024, 1)} GB · max ${fmt(Math.max(...p.map((x) => x.mb)) / 1024, 1)} GB`;
+})();
+
+// ---------------------------------------------------------------- machine
+const mc = D.machine;
+$('kv-machine').innerHTML = [['CPU', `${mc.cpu} (${mc.cores} threads)`], ['GPU', mc.gpu], ['RAM', mc.ram_gb + ' GB'], ['OS', `${mc.os} on WSL2 (kernel ${mc.kernel})`],
+  ['Disk', mc.disk], ['Node', mc.node], ['three.js', mc.three || '—'], ['Blender', mc.blender || '—'], ['Perf targets', 'Low: GTX 1650 Ti ≤ 12 ms · High: RTX 4080 class']]
+  .map(([k, v]) => `<div>${k}</div><div>${esc(v)}</div>`).join('');
+hbars($('c-disk'), Object.entries(D.disk).filter(([, v]) => v != null).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v })), { valueFmt: (v) => fmt(v, 1) + ' GB', labelW: 230, w: 620 });
+hbars($('c-tools'), Object.entries(D.tools.calls).slice(0, 14).map(([k, v]) => ({ label: k.replace(/mcp__t3-code__/, 'T3 ').replace('Claude · ', 'Claude ').replace('Codex · ', 'Codex ').slice(0, 30), value: v })), { labelW: 190, valueFmt: (v) => fmt(v) });
+hbars($('c-cmds'), Object.entries(D.tools.commands).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v })), { labelW: 220, valueFmt: (v) => fmt(v), w: 620 });
+
+// ---------------------------------------------------------------- facts
+const topCost = byCost[0], topTok = byTok[0];
+const cacheShare = tot('cache_read') / totalTokens;
+const longest = A.longest[0];
+const facts = [
+  `<b>${fmt(100 * cacheShare, 1)}%</b> of every token was a cache re-read: the models re-read the project's context far more than they wrote.`,
+  `<b>${esc(topTok.name)}</b> processed the most tokens (${big(topTok.total)}); <b>${esc(topCost.name)}</b> would have cost the most at list price (${money(topCost.cost)}).`,
+  longest ? `The longest single agent run: <b>${esc(longest.title)}</b>, ${fmt(longest.hours, 1)} hours on ${esc(name(longest.model))} ${esc(longest.effort)}.` : '',
+  `At the busiest moment <b>${A.peak_concurrency} agents</b> were working at once (${day(A.peak_at)}).`,
+  `Every owner message turned into about <b>${fmt(A.delegated / Math.max(A.owner_messages, 1), 0)}</b> delegated agent tasks.`,
+  `The models wrote <b>${big(totalOut)}</b> output tokens, roughly ${fmt(totalOut * 0.75 / 90000, 0)} novels' worth of text.`,
+  `<b>${fmt(D.tools.commands['Game captures (capture.mjs)'] || 0)}</b> game captures and <b>${fmt(D.tools.commands['Blender jobs (blender-run)'] || 0)}</b> Blender jobs were launched by agents.`,
+  `<b>${fmt(D.tools.commands['Image views (Read .png)'] || 0)}</b> times a Claude model opened a screenshot to look at the game.`,
+  `${fmt(D.images.ref_sheets)} concept/reference sheets were generated for the art (never shipped, only used as targets).`,
+  `Critic boards: <b>${fmt(D.boards)}</b> blind boards, <b>${fmt(D.seats.reduce((a, s) => a + s.n, 0))}</b> seat verdicts, <b>${fmt(D.seats.reduce((a, s) => a + s.pass, 0))}</b> PASS votes.`,
+];
+$('factlist').innerHTML = facts.filter(Boolean).map((f) => `<div class="fact">${f}</div>`).join('');
+$('foot').textContent = `Sources: ${fmt(D.sessions.claude_files)} Claude transcripts, ${fmt(D.sessions.codex_files)} Codex sessions, ${fmt(D.sessions.muse_sessions)} Muse sessions, T3's orchestration log, git, progress/ and public/assets. Token logs cover ${day(D.span.logs_start)} onward; agent runs and roles come from T3's orchestration log, which began Oct 20. Gemini (Antigravity) seats ran but leave no token log here, and Muse has no public price.`;
+
+// theme toggle
+$('theme').addEventListener('click', () => { const r = document.documentElement; const cur = r.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); r.dataset.theme = cur === 'dark' ? 'light' : 'dark'; });
+})();
+</script>
+</body>
+</html>
