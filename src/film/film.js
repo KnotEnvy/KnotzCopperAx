@@ -13,6 +13,7 @@
 //   film.ending('camp', opts)                                                                    H16 (film/stagefx.js)
 //   film.prop({...}) / film.propHeat(id, v) / film.fx(kind, pos, opts)                           H11 (film/stagefx.js)
 //   film.cast({...}) / film.walkTo(actor, x, z, opts) / film.launch(actor, {...})                H12 / H15 (film/stagefx.js)
+//   film.sparkscale(k) / film.sparkguard('draw'|'game')                                          E1 hit-spark star size + frame
 //   film.info()                                                                                  flags + state
 import * as THREE from 'three';
 import { FILM } from './flags.js';
@@ -80,6 +81,21 @@ export async function installFilm(game) {
 
   // ------------------------------------------------------------------------------------------ H5 hitstop
   film.hitstop = (s) => { FILM.hitstopScale = Math.max(0, Number(s) || 0); return FILM.hitstopScale; };
+
+  // ------------------------------------------------------------------------------------------ E1 hit-spark star
+  film.sparkscale = (k) => { if (k !== undefined) FILM.sparkscale = Math.max(0, Number(k) || 0); return FILM.sparkscale; };
+  film.sparkguard = (m) => { if (m !== undefined) FILM.sparkguard = m === 'game' ? 'game' : 'draw'; return FILM.sparkguard; };
+  // every star the frame drew (hit_spark's starProbe hook), reported in the next probe as `stars` (px in the star
+  // frame's 1600x900 reference: multiply by canvas width / 1600)
+  const starLog = [];
+  if (game.vfx && !game.vfx.starProbe) {
+    game.vfx.starProbe = (s) => {
+      const len = (s.spikes || []).reduce((m, k) => Math.max(m, k.len || 0), 0);
+      starLog.push({ tick: game.tick, kind: s.kind, moveId: s.moveId || null, centre: s.centre.map((v) => Math.round(v)), origin: s.origin, R: Math.round(s.R * 10) / 10,
+        maxLen: len, spikes: (s.spikes || []).length, guards: (s.guards || []).length, draw: FILM.sparkguard === 'draw' && !!(rig && rig.filmCam), k: FILM.sparkscale });
+      if (starLog.length > 200) starLog.splice(0, 100);
+    };
+  }
 
   // ------------------------------------------------------------------------------------------ H4 reseed
   film.reseed = (n) => { const S = window.__KCA_FILMSEED; return S ? S.reseed(n ?? S.seed) : null; };
@@ -168,7 +184,7 @@ export async function installFilm(game) {
       }
       out.actors.push(e);
     }
-    if (events) { out.events = evLog.splice(0); }
+    if (events) { out.events = evLog.splice(0); if (starLog.length) out.stars = starLog.splice(0); }
     return out;
   };
 
@@ -273,7 +289,7 @@ export async function installFilm(game) {
 
   film.info = () => ({
     on: FILM.on, hud: applyHud(), cutin: FILM.cutin, hitstop: FILM.hitstopScale, audiolog: FILM.audiolog, rings: FILM.rings, ripple: FILM.ripple,
-    keepClear: FILM.keepClear, seed: window.__KCA_FILMSEED ? { seed: window.__KCA_FILMSEED.seed, calls: window.__KCA_FILMSEED.calls } : null,
+    keepClear: FILM.keepClear, sparkscale: FILM.sparkscale, sparkguard: FILM.sparkguard, seed: window.__KCA_FILMSEED ? { seed: window.__KCA_FILMSEED.seed, calls: window.__KCA_FILMSEED.calls } : null,
     cam: rig && rig.filmCam ? rig.filmCam : null, grab: { armed: G.armed, url: G.url, w: G.w, h: G.h },
     canvas: game.renderer ? { w: game.renderer.webgl.getContext().drawingBufferWidth, h: game.renderer.webgl.getContext().drawingBufferHeight } : null,
   });

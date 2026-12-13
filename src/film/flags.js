@@ -12,6 +12,13 @@
 //   &rings=0                 H8  boss telegraph ground rings (eruption rune ring + glow) hidden
 //   &ripple=0                H8  the perfect-dodge floor ripple rings hidden (the slow-mo and motes stay)
 //   &filmclear=1             H10 opt OUT of "boss defeat stays in gameplay" (default with film=1: no tally / transition)
+//   &sparkscale=<k>          E1  hit-spark star (light / heavy / finisher), its contact core and flash ring × k in size
+//                                (world size; 1 = shipped). Runtime: __KCA.film.sparkscale(k). Visual only (fxRng).
+//   &sparkguard=game         E1  opt OUT of the draw-camera star frame (default with film=1 and a director camera: the
+//                                star's bystander guard, screen angles and px scale use the camera the frame is drawn
+//                                with). 'game' reproduces the v2 takes' stars exactly.
+//   &softstars=0             E2  opt OUT of soft round sky stars (default with film=1: a ~2.5 px soft dot per star
+//                                cell; the shipped sky fills the whole cell, which a long lens draws as a grey square)
 import { params } from '../core/config.js';
 
 const q = params.raw;
@@ -38,6 +45,9 @@ export const FILM = {
   rings: !(on && q.get('rings') === '0'),
   ripple: !(on && q.get('ripple') === '0'),
   keepClear: on && q.get('filmclear') !== '1',
+  sparkscale: on ? Math.max(0, num('sparkscale', 1)) : 1,
+  softstars: on && q.get('softstars') !== '0',
+  sparkguard: on ? (q.get('sparkguard') === 'game' ? 'game' : 'draw') : 'game',
   /** H7: cue log (cleared by __KCA.film.audioLog({ clear: true })). */
   audio: [],
   game: null,
