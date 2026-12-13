@@ -40,7 +40,7 @@ export default {
     const cols = data.map((d) => `<div class="kca-tcol" data-p="${d.p}"><h5>${forge(`${d.p + 1}P · ${(rec.players[d.p].hero || '').toUpperCase()}`, { metal: d.p ? 'p2' : 'p1', track: 10 })}</h5><div class="kca-tbody"><div class="rws">
       ${d.rows.map((r) => `<div class="kca-trow${r.info ? ' info' : ''}"><span>${r.k}</span><b>${r.bonus ? '+' : ''}${fmt(r.v)}</b></div>`).join('')}
       <div class="kca-trow total"><span>Bonus</span><b class="tot">0</b></div></div>${rateHtml(d)}</div></div>`).join('');
-    const kicker = an ? `STAGE ${an}` : 'STAGE';
+    const kicker = an ? `STAGE ${an}` : rec && /bonus|camp/i.test(String(rec.id)) ? 'CAMP' : 'STAGE'; // camps carry no stage number (r35: no bare 'STAGE')
     const p = panel(`<div class="hd"><div class="k">${forge(kicker, { metal: 'bronze', track: 20 })}</div><div class="m">${forge('STAGE CLEAR', { metal: 'gold', track: 14, glint: 2.6 })}</div></div>${rule({ width: 700 })}
       <div class="kca-tcols" style="grid-template-columns:repeat(${Math.max(1, data.length)},1fr)">${cols}</div>
       <div class="kca-rrule"><div class="saga">${SAGA[an] || SAGA.default}</div><div class="cl">${bestRating}</div></div>`);

@@ -33,6 +33,7 @@ export class UI {
     zoom(); addEventListener('resize', zoom);
     this.hud = new Hud(this, this.hudLayer);
     this.screens = new Map();
+    this._gen = new Map(); this._pend = new Map(); // per-id show() generation + latest in-flight mount promise (see show)
     this._card = null;
     this._go = document.createElement('div');
     this._go.className = 'kca-go';
@@ -43,18 +44,32 @@ export class UI {
     this.hdLoading = new HdLoading(game); // r34: HD stage load bar over the curtain (High detail only; mounts nothing on Low)
   }
 
-  async show(id, opts = {}) {
-    this.hide(id);
+  /** Mount a screen. Calls for the same id are serialised "last call wins" (catch-up r35: two in-flight show(id) used to each create a
+   *  screen and orphan the first; the older call now resolves to the newer call's screen); a hide(id) issued while the module is still
+   *  loading cancels the pending show (resolves null). */
+  show(id, opts = {}) {
+    this.hide(id); // bumps the generation: any earlier in-flight show(id) is now stale
+    const gen = this._gen, my = gen.get(id);
+    const p = this._mount(id, opts, my);
+    this._pend.set(id, p);
+    return p;
+  }
+
+  async _mount(id, opts, my) {
     const mod = await registries.screens.load(id);
     if (!mod) return null;
+    if (this._gen.get(id) !== my) return this._pend.get(id) || null; // superseded by a newer show(id) (its promise) or cancelled by hide(id)
     let inst = null;
-    try { inst = mod.create(this, opts) || {}; } catch (e) { reportError(`ui:${id}`, e); return null; }
+    try { inst = mod.create(this, opts) || {}; } catch (e) { reportError(`ui:${id}`, e); this._pend.delete(id); return null; }
     if (inst.el) { inst.el.classList.add('kca-screen', `kca-screen-${id}`); this.screenLayer.appendChild(inst.el); }
     this.screens.set(id, inst);
+    this._pend.delete(id);
     return inst;
   }
 
   hide(id) {
+    this._gen.set(id, (this._gen.get(id) || 0) + 1); // cancel any show(id) still loading its module
+    this._pend.delete(id);
     const s = this.screens.get(id);
     if (!s) return;
     try { if (s.dispose) s.dispose(); } catch (e) { reportError(`ui:${id}.dispose`, e); }

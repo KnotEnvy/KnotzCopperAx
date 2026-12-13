@@ -9,6 +9,7 @@ import { forge } from '../lettering.js';
 import { knot } from '../art.js';
 import { h, CONFIRM } from '../widgets.js';
 import * as A from '../mapart.js';
+import { maybeShowFirstRun } from './moves.js';
 
 const INK = A.INK;
 export const LOCATIONS = [
@@ -147,7 +148,8 @@ export default {
     let t = 0, finished = false;
     const T0 = 1.0, T1 = 3.6, END = 6.2;
     if (opts.t0) t = Math.min(opts.t0, END - 0.5); // showcase: preview a later moment
-    const done = () => { if (finished) return; finished = true; if (opts.onDone) opts.onDone(); };
+    // r35: the first launch shows the MOVES card here (once, skippable, never in captures) before the first stage starts
+    const done = () => { if (finished) return; finished = true; maybeShowFirstRun(ui, () => { if (opts.onDone) opts.onDone(); }); };
     const step = () => {
       fit();
       const k = Math.max(0, Math.min(1, (t - T0) / (T1 - T0)));

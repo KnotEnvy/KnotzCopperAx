@@ -1,4 +1,4 @@
-// Pause menu (START during a stage): RESUME · OPTIONS · QUIT TO TITLE. The flow freezes the sim (game.freeze) while
+// Pause menu (START during a stage): RESUME · MOVES · OPTIONS · QUIT TO TITLE. The flow freezes the sim (game.freeze) while
 // this is up; UI input still flows (edge-detected on raw device state). opts: { player, onResume(), onOptions(), onQuit() }
 import { forge } from '../lettering.js';
 import { rule } from '../art.js';
@@ -11,6 +11,7 @@ export default {
     let confirmQuit = false;
     const items = [
       { id: 'resume', label: 'RESUME', desc: 'Back to the fight' },
+      { id: 'moves', label: 'MOVES', desc: 'Controls and special moves' },
       { id: 'options', label: 'OPTIONS', desc: 'Volume · difficulty · graphics · controls' },
       { id: 'quit', label: 'QUIT TO TITLE', desc: 'Your legend will be forgotten' },
     ];
@@ -18,6 +19,7 @@ export default {
       ui, desc: true, height: 30,
       onPick: (id) => {
         if (id === 'resume') opts.onResume && opts.onResume();
+        else if (id === 'moves') ui.show('moves', { onClose: () => ui.hide('moves') }); // r35: opens over the pause panel
         else if (id === 'options') opts.onOptions && opts.onOptions();
         else if (id === 'quit') {
           if (!confirmQuit) { confirmQuit = true; m.desc.textContent = 'Press again to abandon the run'; return; }
@@ -32,6 +34,7 @@ export default {
     const c = h('<div class="kca-center"></div>'); c.appendChild(p); el.appendChild(c);
     return {
       el, menu: m,
+      dispose() { ui.hide('moves'); },
       onAction(player, action) {
         if (action === 'start') { opts.onResume && opts.onResume(); return true; }
         return m.onAction(player, action);

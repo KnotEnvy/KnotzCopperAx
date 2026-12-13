@@ -29,6 +29,13 @@ export default {
   create(ui, opts = {}) {
     const game = ui.game;
     const heroes = opts.heroes || [];
+    // Catch-up r35: an empty roster (hero defs failed to load) used to throw TypeErrors every frame (cur[].i = -1 → heroes[-1].name).
+    // Show a toast and go back to the title instead of mounting a broken screen.
+    if (!heroes.length) {
+      ui.toast('NO HEROES AVAILABLE', 2.6, 'top');
+      game.after(30, () => { if (opts.onBack) opts.onBack(); });
+      return { el: h('<div class="kca-select"></div>'), cursors: [], ready: Promise.resolve(), onAction() { return true; } };
+    }
     const el = h(`<div class="kca-select"><div class="hd">${forge('CHOOSE YOUR CHAMPION', { metal: 'copper', track: 14, glint: 3.5 })}${rule({ width: 640 })}</div>
       <div class="timer">TIME<span class="t"></span></div><div class="join2">2P PRESS START</div>
       <div class="kca-cards"></div>
@@ -99,7 +106,7 @@ export default {
           timer -= dt;
           const n = Math.max(0, Math.ceil(timer));
           if (n !== lastT) { lastT = n; tEl.innerHTML = forge(String(n).padStart(2, '0'), { metal: n <= 5 ? 'ember' : 'gold', track: 4 }); }
-          if (timer <= 0) cur.forEach((c, p) => { if (c.joined && !c.locked) { while (lockedBy(c.i, p) >= 0) c.i = (c.i + 1) % heroes.length; lock(p); } });
+          if (timer <= 0) cur.forEach((c, p) => { if (c.joined && !c.locked) { for (let n = 0; n < heroes.length && lockedBy(c.i, p) >= 0; n++) c.i = (c.i + 1) % heroes.length; lock(p); } });
         }
       },
       onAction(player, action) {

@@ -10,9 +10,12 @@
 // URL &fakehd=<ms> starts one ~1.2 s after the UI mounts. Both emit exactly what the engine emits, so Low (no listener) shows nothing.
 const SHOW_AFTER_MS = 400, FADE_MS = 320, STALE_MS = 90000, MB = 1048576;
 const CSS = `
-#kca-hdload { position: fixed; left: 50%; bottom: 9vh; width: calc(min(560px, 56vw / var(--hdz, 1)) * var(--hdz, 1)); transform: translateX(-50%); z-index: 41; pointer-events: none; opacity: 0; transition: opacity ${FADE_MS}ms ease-out;
+#kca-hdload { position: fixed; left: 50%; bottom: 2.4vh; width: calc(min(560px, 56vw / var(--hdz, 1)) * var(--hdz, 1)); transform: translateX(-50%); z-index: 41; pointer-events: none; opacity: 0; transition: opacity ${FADE_MS}ms ease-out;
   font-family: "EB Garamond", "Constantia", "Palatino Linotype", Palatino, Georgia, serif; color: #f4e6c8; text-align: center; text-shadow: 0 2px 3px #000; }
 #kca-hdload.on { opacity: 1; }
+/* r35: dark backing plate so the label stays legible when the bar shows over the bright parchment map (not only over the black curtain) */
+#kca-hdload::before { content: ""; position: absolute; z-index: -1; inset: calc(-14px * var(--hdz, 1)) calc(-26px * var(--hdz, 1)) calc(-12px * var(--hdz, 1)); border-radius: 6px; border: 1px solid rgba(160,110,60,.45);
+  background: linear-gradient(rgba(14,8,4,.9), rgba(8,4,2,.92)); box-shadow: 0 6px 22px rgba(0,0,0,.65), inset 0 0 18px rgba(0,0,0,.6); }
 #kca-hdload .row { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin-bottom: 9px; font-variant: small-caps; letter-spacing: .24em; }
 #kca-hdload .lb { font-size: calc(17px * var(--hdz, 1)); color: #e0c898; } #kca-hdload .mb { font-size: calc(15px * var(--hdz, 1)); color: #cdb48a; font-variant-numeric: tabular-nums; letter-spacing: .14em; }
 #kca-hdload .bar { position: relative; height: calc(6px * var(--hdz, 1)); background: #1c120a; border: 1px solid #4a3020; box-shadow: 0 0 0 1px #0a0502, 0 2px 6px #000; overflow: hidden; }
