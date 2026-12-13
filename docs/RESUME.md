@@ -5,11 +5,10 @@ docs/notes/archive/RESUME-history.md. Stable rules for agents are in the root CL
 
 ## Current state (2026-12-13, after the catch-up sprint r35)
 
-- **Git:** one branch, `master` = baaa4578 (r35 sprint + film/trailer-v1 merged; branches catchup-r35 and film/trailer-v1
-  and the KCA_film worktree removed). GitHub `main` = d057aae1, published from baaa4578 on 2026-12-13
-  (`node tools/publish-github.mjs`, dry run, then `--commit --push`, only when the owner wants). History was slimmed with
-  git filter-repo on 2026-12-13, so every hash before then changed (map: docs/notes/archive/commit-map-2026-12-13.txt; the old
-  history is in the D backup bundle). .git is 3.2 GB (was 14 GB).
+- **Git:** everything is on GitHub: `master` (full history, docs, notes) is pushed to origin/master at every checkpoint (owner,
+  2026-12-13). Remote `main` is the old game-only snapshot lineage from tools/publish-github.mjs. History was slimmed with
+  git filter-repo on 2026-12-13 (old screenshots, then third-party game screenshots in refs/), so every earlier hash changed
+  (map from original ids: docs/notes/archive/commit-map-2026-12-13.txt; old history in the D backup bundle). .git is 3.2 GB.
 - **Film / trailer:** the trailer capture hooks are in master and stay dormant without `&film=1` (src/film/*). The v3 final for
   YouTube is in KCA_promo/trailer-v1. The film-only Vite cache is used only when node_modules is a symlink (a film worktree).
 - **Round r34** (High-detail tier: a High-only asset version per stage, loaded only on the High preset; Low byte-identical).
@@ -61,9 +60,8 @@ Quality: `&quality=low|high` (Low is the 1650 Ti target; High loads the HD asset
   net, no current backup and an art-score loop that had plateaued. The owner approved this plan: back up, fix, test, then a human playtest.
 - **Backup:** `D:\Projects\CopperAx\KnotzCopperAx-full-2026-12-13.bundle` (all branches, verified, sha256 in sha256.txt).
   D is the only backup drive. The project lives on S (WSL vhdx).
-- **Commits:** 10a11f8f (LF line endings, untracked junk), then one per area: input/flow 8a116fdb · stage teardown +
-  watchdogs af591dae · difficulty/settings 0fe3d367 · boot/loading/comfort c1f1ff9f · HUD portraits, Duel greyed,
-  How to play card, comfort options cf634a51 · `npm test` 6d01f5f2 · docs/process 62779858.
+- **Commits:** the r35 commits of 2026-12-13 in `git log` (one per area: input/flow, stage teardown + watchdogs,
+  difficulty/settings, boot/loading/comfort, HUD/Duel/How to play/comfort options, `npm test`, docs/process, film merge).
 - **Verified:** `npm test` PASS (build, 51/51 unit, 9/9 GPU smoke). Bot playthroughs: 1P Brann, 1P Seraphine and 2P
   Brann+Gorrim all complete with 0 softlocks and 0 page errors (about 21 deaths in 1P, as before; 60 fps).
 - **Open:** a human playtest of the full Chapter 1 with keyboard and a real gamepad, which is the next step. Portrait skin reads very
