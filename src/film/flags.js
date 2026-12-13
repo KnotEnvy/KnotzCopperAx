@@ -17,6 +17,9 @@
 //   &sparkguard=game         E1  opt OUT of the draw-camera star frame (default with film=1 and a director camera: the
 //                                star's bystander guard, screen angles and px scale use the camera the frame is drawn
 //                                with). 'game' reproduces the v2 takes' stars exactly.
+//   &matte=logo|lockup|line|letters|rgb  E4  matte pass: the logo prop flat white, everything else black, no post / bloom /
+//                                tone curve; opaque bodies occlude by depth, transparent effects in front darken it.
+//                                Runtime: __KCA.film.matte(mode | null). See film/stagefx.js filmMatte.
 //   &softstars=0             E2  opt OUT of soft round sky stars (default with film=1: a ~2.5 px soft dot per star
 //                                cell; the shipped sky fills the whole cell, which a long lens draws as a grey square)
 import { params } from '../core/config.js';
@@ -47,6 +50,7 @@ export const FILM = {
   keepClear: on && q.get('filmclear') !== '1',
   sparkscale: on ? Math.max(0, num('sparkscale', 1)) : 1,
   softstars: on && q.get('softstars') !== '0',
+  matte: on && q.get('matte') ? q.get('matte') : null,
   sparkguard: on ? (q.get('sparkguard') === 'game' ? 'game' : 'draw') : 'game',
   /** H7: cue log (cleared by __KCA.film.audioLog({ clear: true })). */
   audio: [],

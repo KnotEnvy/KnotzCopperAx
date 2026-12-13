@@ -23,6 +23,7 @@
 //   H12 film.cast({ heroes, spots }) → Promise<ids>  scripted heroes (the ending's spawnHeroes)
 //       film.walkTo(actor, x, z, opts) · film.pose(actor, clip, fade)   (levels/stages/bonus/camp.js)
 //   H15 film.launch(actor, { to, apex, ticks, clip, then, after })   scripted ballistic arc (the kicked thief → the logo)
+//   E4  film.matte(mode | null) / &matte=   logo matte pass (logo | lockup | line | letters | rgb)
 import * as THREE from 'three';
 import { HERO_IDS } from '../core/config.js';
 import { createHero } from '../characters/spawnHero.js';
@@ -31,6 +32,7 @@ import { CAMP } from '../levels/stages/bonus/env.js';
 import { S5, updateFires } from '../levels/stages/stage5/shading.js';
 import { prepareLogo, setLogoHeat, heatLight } from './kca_logo_heat.js';
 import { reportError } from '../core/log.js';
+import { FILM } from './flags.js';
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
@@ -464,6 +466,69 @@ export function installStageFx(game, film) {
       for (const im of seen) im.instanceMatrix.needsUpdate = true;
     },
   });
+
+  // ======================================================================================== E4 logo matte pass
+  // The frame is drawn straight to the canvas (no post chain, bloom, AgX or grade; sRGB output): meshes of the logo prop
+  // flat white (per mode), every other opaque mesh flat black with its depth (a body in front of the letters cuts the
+  // matte), the sky hidden, background black. Transparent effects keep their own shader and draw order but blend as a
+  // darkening: additive ones multiply what is behind them by (1 - their colour), alpha-blended ones by (1 - alpha), so
+  // a spark or ember crossing the letters is a hole as bright as the spark. Opaque points/lines/sprites are hidden.
+  // Modes: logo (the whole prop) · lockup (all but the line beneath) · line (the line beneath only) · letters (the glyph
+  // metals: copper_*, gold_*, knot_*, bronze_side) · rgb (R = lockup, G = line, B = letters, in one pass).
+  const MATTE = { mode: FILM.matte };
+  const matteMat = new Map();
+  const flat = (r, g, b) => { const k = `${r}${g}${b}`; if (!matteMat.has(k)) matteMat.set(k, new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b), fog: false, toneMapped: false })); return matteMat.get(k); };
+  const LETTERS = /^(copper_|gold_|knot_|bronze_side)/;
+  const matteColor = (mode, m) => {
+    const line = !!(m.userData && m.userData.group === 'line'), letter = LETTERS.test(m.name || '');
+    if (mode === 'rgb') return flat(line ? 0 : 1, line ? 1 : 0, letter ? 1 : 0);
+    const on = mode === 'logo' || (mode === 'lockup' && !line) || (mode === 'line' && line) || (mode === 'letters' && letter);
+    return on ? flat(1, 1, 1) : flat(0, 0, 0);
+  };
+  film.matte = (m) => { MATTE.mode = m || null; return MATTE.mode; };
+  const _cc = new THREE.Color();
+  const matteRender = () => {
+    if (!MATTE.mode) return false;
+    const Rr = game.renderer, W = Rr && Rr.webgl, scene = Rr && Rr.scene, cam = Rr && Rr.camera;
+    if (!W || !scene || !cam) return false;
+    const logo = props.get('logo'), logoRoot = logo && logo.root;
+    const inLogo = new Set(); if (logoRoot) logoRoot.traverse((o) => inLogo.add(o));
+    const swapped = [], hidden = [], blends = [], blendSeen = new Set();
+    scene.traverseVisible((o) => {
+      if (!o.material) return;
+      if (o.userData && o.userData.farPlane) { hidden.push(o); return; }                       // the sky dome
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      if (inLogo.has(o)) { swapped.push([o, o.material]); o.material = Array.isArray(o.material) ? mats.map((m) => matteColor(MATTE.mode, m)) : matteColor(MATTE.mode, mats[0]); return; }
+      const m0 = mats[0];
+      const fx = m0.transparent || (m0.blending !== THREE.NormalBlending && m0.blending !== THREE.NoBlending);
+      if (fx) {
+        for (const m of mats) {
+          if (blendSeen.has(m)) continue; blendSeen.add(m);
+          blends.push([m, m.blending, m.blendEquation, m.blendSrc, m.blendDst, m.blendSrcAlpha, m.blendDstAlpha]);
+          const add = m.blending === THREE.AdditiveBlending || (m.blending === THREE.CustomBlending && m.blendDst === THREE.OneFactor);
+          m.blending = THREE.CustomBlending; m.blendEquation = THREE.AddEquation; m.blendSrc = THREE.ZeroFactor;
+          m.blendDst = add ? THREE.OneMinusSrcColorFactor : THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor;
+        }
+        return;
+      }
+      if (!o.isMesh) { hidden.push(o); return; }                                                  // opaque points / lines / sprites
+      if (m0.colorWrite === false) return;                                                       // depth-only proxies keep their depth
+      swapped.push([o, o.material]); o.material = Array.isArray(o.material) ? mats.map(() => flat(0, 0, 0)) : flat(0, 0, 0);
+    });
+    for (const o of hidden) o.visible = false;
+    const bg = scene.background; scene.background = null;
+    W.getClearColor(_cc); const ca = W.getClearAlpha(); W.setClearColor(0x000000, 1);
+    const tm = W.toneMapping; W.toneMapping = THREE.NoToneMapping;
+    try { W.setRenderTarget(null); W.render(scene, cam); }
+    finally {
+      W.toneMapping = tm; W.setClearColor(_cc, ca); scene.background = bg;
+      for (const o of hidden) o.visible = true;
+      for (const [o, m] of swapped) o.material = m;
+      for (const [m, b, e, s1, d1, s2, d2] of blends) { m.blending = b; m.blendEquation = e; m.blendSrc = s1; m.blendDst = d1; m.blendSrcAlpha = s2; m.blendDstAlpha = d2; }
+    }
+    return true;
+  };
+  if (game.renderer) game.renderer.filmRender = matteRender;
 
   game.addSystem({ name: 'film-stagefx', order: 89, freezable: false, render() { try { applyLights(); } catch (e) { reportError('film.light', e); } } });
 }
