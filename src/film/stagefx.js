@@ -12,6 +12,8 @@
 //                       'witchfire' again clears the singles). Multiplier, default 1.
 //       Ramps run on simulation ticks (frozen during hitstop, slowed by the step); value applies from the next render.
 //   H16 film.ending('camp', opts) → Promise           the ending's own camp vignette (ending.js B2) with no captions or fade
+//   E3  film.ending('restore', { startTick, driftTicks, cam, … }) → Promise   ending.js part A (the Ax restored) on the
+//       stepped clock; probe events 'film:relicDrift', 'film:relicArrive', 'film:victory'
 //       E2  opts.sleep 'all': the three heroes asleep on the camp's bedrolls in the camp's own campSleep state; a thief's
 //           'ai:steal' wakes only the robbed hero through the game's getup (opts.wake 'robbed' | 'all' | 'none').
 //           opts.logo (url or prop opts) loads the title lockup as prop 'logo'. film.thief(opts) spawns a camp thief.
@@ -314,21 +316,28 @@ export function installStageFx(game, film) {
   };
 
   // ======================================================================================== H16 the ending's camp vignette
-  film.ending = async (which = 'camp', opts = {}) => {
-    if (which !== 'camp') throw new Error(`film.ending: only 'camp' (B2) is wired, not '${which}'`);
+  /** Park the flow in an inert 'film' state and load a stage without its script (ending.js clearScene). */
+  const parkAndLoad = async (stageId) => {
     const g = game, cam = g.cameraRig;
     // park the flow in an inert state (title/attract/stage logic stops; the title screen hides through its own exit)
     if (g.flow) { if (!g.flow.states.film) g.flow.define({ film: { enter() {}, update() {} } }); await g.flow.go('film'); }
     if (g.ui && g.ui.hideAll) try { g.ui.hideAll(); } catch (e) { /* */ }
-    // ending.js clearScene('bonus')
     if (g.bots) g.bots.dispose();
     g.world.clear();
     if (g.vfx) g.vfx.clear();
     if (g.ai && g.ai.reset) g.ai.reset();
-    const p = g.levels.load('bonus', { script: false });
+    const p = g.levels.load(stageId, { script: false });
     await (g.track ? g.track(p) : p);
     if (cam) { cam.manual = true; cam.clearDrama(); cam.clearLock(); cam.trauma = 0; }
     if (g.ui && g.ui.hud) g.ui.hud.show(false);
+    return g.levels.env || {};
+  };
+
+  film.ending = async (which = 'camp', opts = {}) => {
+    if (which === 'restore') return restoreEnding(opts);
+    if (which !== 'camp') throw new Error(`film.ending: 'camp' (B2) or 'restore' (A), not '${which}'`);
+    const g = game;
+    await parkAndLoad('bonus');
     // B2: two by the fire, one asleep, the restored Ax standing watch with its own warm light
     // E2 sleep 'all': all three on the camp's bedrolls (the camp's setupHeroes placement), asleep; Gorrim is player 1
     // and holds the pots (the thief's mark), the other two are player 2 and stay asleep (campSleep ignores input)
@@ -372,6 +381,89 @@ export function installStageFx(game, film) {
     }
     return { heroes: ids, byHero, ax: !!ax, logo, env: g.levels.info ? g.levels.info() : null };
   };
+
+  // ======================================================================================== E3 the ending's restore (part A)
+  // ending.js part A on the stepped clock, without its captions, captives, fade, bars or camera shake: the stage-5 hall
+  // with no boss, the witchfire out and the gold shaft on; the three heroes at the ending's spots; the Copper Ax drifts
+  // from its altar to [52, 2.9, 1.0] over driftTicks (eased, driven by tick + alpha: smooth in slow motion), the gold
+  // light ramps with it, the ending's burst() fires on the arrival tick (fxRng), victory poses start there, staggered.
+  const R = { on: false };
+  const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const restoreEnding = async (opts = {}) => {
+    const g = game;
+    const env = await parkAndLoad('stage5');
+    const hall = env.hall || {}, relic = hall.relic || (env.arena && env.arena.relic) || null;
+    if (!relic) throw new Error('film.ending(restore): stage 5 hall / relic not found');
+    // (1) the boss is gone (no script, no boss) and the witchfire is out; (2) the gold shaft on
+    film.light('witchfire', opts.witchfire ?? 0, opts.witchfireTicks ?? 0);
+    film.light('relicShaft', opts.shaft ?? 1, 0);
+    // no captives: the queen and consort (and their chains) are hidden unless opts.captives === true
+    if (opts.captives !== true) {
+      for (const c of hall.captives || []) if (c.pivot) c.pivot.visible = false;
+      relic.parent.traverse((o) => { if (o.isInstancedMesh && o.geometry && o.geometry.type === 'TorusGeometry') o.visible = false; });
+    }
+    // (3) the heroes at the ending's spots (ending.js spawnHeroes order: brann, seraphine, gorrim)
+    const heroes = opts.heroes || HERO_IDS;
+    const spots = opts.spots || [{ x: 49.9, z: 0.7, facing: 1 }, { x: 52, z: 1.2, facing: 1 }, { x: 54.1, z: 0.7, facing: -1 }];
+    const ids = await film.cast({ heroes, spots });
+    const byHero = Object.fromEntries(heroes.map((h, i) => [h, ids[i] ?? null]));
+    // the gold light exists from setup (intensity 0): no program recompiles when it ramps
+    const gold = new THREE.PointLight('#ffb55a', 0, 16, 1.8); gold.position.set(relic.position.x, relic.position.y, relic.position.z + 0.8);
+    ((g.renderer && g.renderer.envGroup) || g.scene).add(gold);
+    // the relic's own light and glow cards follow it (they sit at the altar in the hall)
+    const s5 = find5();
+    const glows = [];
+    if (s5) for (const e of s5.inst) for (const it of e.map) if (it.owner === -1) { const m = new THREE.Matrix4(); e.im.getMatrixAt(it.i, m); glows.push({ im: e.im, i: it.i, m }); }
+    const relicLight0 = s5 && s5.relicLight ? s5.relicLight.position.clone() : null;
+    const T = Math.max(1, opts.driftTicks ?? 192);
+    const start = g.tick + Math.max(0, opts.startTick ?? 60);
+    Object.assign(R, { on: true, relic, gold, glows, relicLight0, start, T, p0: null, r0: 0, home: null, arrived: false, ids, byHero,
+      p1: new THREE.Vector3(...(opts.to || [52, 2.9, 1.0])), burstK: opts.burst ?? 1.4, stagger: opts.stagger ?? 6, s5 });
+    if (opts.cam !== false) film.cam(opts.cam && opts.cam.pos ? opts.cam : { pos: [52, 4.6, 17], look: [52, 3.2, -3], fov: 34, focus: [52, 0, 0] });
+    return { heroes: ids, byHero, startTick: start, arriveTick: start + T, driftTicks: T, from: relic.position.toArray().map((v) => +v.toFixed(3)), to: R.p1.toArray() };
+  };
+  /** ending.js burst(): gold ring + glow + sparks (seeded: fxRng instead of Math.random). */
+  const restoreBurst = (x, y, z, big) => {
+    const v = game.vfx, r = game.fxRng; if (!v) return;
+    try {
+      if (v.shape) { v.shape.emit({ shape: 'ring', pos: [x, y, z], size: [2.2 * big, 2.2 * big], life: 0.9, color: ['#fff0c0', '#ff9a30'], intensity: 4, grow: [0.3, 2.2] }); v.shape.emit({ shape: 'glow', pos: [x, y, z], size: [2.4 * big, 2.4 * big], life: 0.7, color: ['#fff6d8', '#ffb050'], intensity: 3 }); }
+      if (v.add) for (let i = 0; i < 26 * big; i++) { const a = r.next() * Math.PI * 2, sp = 1.5 + r.next() * 3; v.add.emit({ pos: [x, y, z], vel: [Math.cos(a) * sp, r.next() * 3 + 0.5, Math.sin(a) * sp * 0.5], life: 0.8 + r.next() * 0.6, size: [0.08, 0.01], color: ['#fff0b0', '#ff8a30'], intensity: 5, drag: 0.6, gravity: -2 }); }
+    } catch (e) { reportError('film.restore.burst', e); }
+  };
+  game.addSystem({
+    name: 'film-restore', order: 88, freezable: false,
+    update() {
+      if (!R.on) return;
+      const g = game;
+      if (!R.p0 && g.tick >= R.start) { R.p0 = R.relic.position.clone(); R.r0 = R.relic.rotation.y; R.home = R.p0.clone(); g.bus.emit('film:relicDrift', { from: R.p0, ticks: R.T }); }
+      if (R.p0 && !R.arrived && g.tick - R.start >= R.T) {
+        R.arrived = true;
+        const p = R.p1;
+        restoreBurst(p.x, p.y, p.z, R.burstK);
+        if (g.audio && g.audio.play) g.audio.play('magic_fire', { volume: 0.6 });
+        g.bus.emit('film:relicArrive', { pos: p, tick: g.tick });
+        R.ids.forEach((id, i) => g.after(i * R.stagger, () => {
+          const h = g.world.actors.find((a) => a.id === id);
+          if (h) { pose(h, 'victory', 0.2); g.bus.emit('film:victory', { actor: h, i }); }
+        }));
+      }
+    },
+    render() {
+      if (!R.on || !R.p0) return;
+      const g = game, t = (g.tick + (g.alpha || 0) - R.start), u = Math.min(1, Math.max(0, t / R.T)), k = easeIO(u), ts = t / 60;
+      const rel = R.relic;
+      rel.position.lerpVectors(R.p0, R.p1, k); rel.position.y += Math.sin(ts * 2.2) * 0.06 * k;
+      rel.rotation.y = R.r0 + ts * 0.5 + (R.T / 60) * (2.0 * k - 0.8 * k * k); // spins up as it tears loose, settles as it lands
+      R.gold.position.set(rel.position.x, rel.position.y, rel.position.z + 0.8);
+      R.gold.intensity = 6 + 34 * k * (0.9 + 0.1 * Math.sin(ts * 9));
+      if (S5.s5Relic && S5.s5Relic.value) { S5.s5Relic.value.x = rel.position.x; S5.s5Relic.value.y = rel.position.y; S5.s5Relic.value.z = rel.position.z + 0.6; }
+      const dx = rel.position.x - R.home.x, dy = rel.position.y - R.home.y, dz = rel.position.z - R.home.z;
+      if (R.s5 && R.s5.relicLight && R.relicLight0) R.s5.relicLight.position.set(R.relicLight0.x + dx, R.relicLight0.y + dy, R.relicLight0.z + dz);
+      const m = new THREE.Matrix4(), seen = new Set();
+      for (const gl of R.glows) { m.copy(gl.m); m.elements[12] += dx; m.elements[13] += dy; m.elements[14] += dz; gl.im.setMatrixAt(gl.i, m); seen.add(gl.im); }
+      for (const im of seen) im.instanceMatrix.needsUpdate = true;
+    },
+  });
 
   game.addSystem({ name: 'film-stagefx', order: 89, freezable: false, render() { try { applyLights(); } catch (e) { reportError('film.light', e); } } });
 }
