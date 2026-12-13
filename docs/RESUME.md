@@ -55,9 +55,22 @@ P1 keyboard: WASD move · J light · K heavy · L jump · I magic · U dodge · 
 P2 keyboard: Arrows · Numpad1 light · Numpad2 heavy · Numpad3 jump · Numpad5 magic · Numpad0 dodge · NumpadEnter start.
 Quality: `&quality=low|high` (Low is the 1650 Ti target; High loads the HD assets). `&capture=1` is the deterministic manual-clock mode.
 
-## Catch-up r35 (2026-12-13) — in progress
+## Catch-up r35 (2026-12-13): playtest-readiness sprint on branch catchup-r35
 
-(The lead fills this in: scope, what each team changed, verification, open items.)
+- **Why:** a review after a 6-week break found that the game runs end to end but had playtest-blocking bugs, no test
+  net, no current backup and an art-score loop that had plateaued. The owner approved this plan: back up, fix, test, then a human playtest.
+- **Backup:** `D:\Projects\CopperAx\KnotzCopperAx-full-2026-12-13.bundle` (all branches, verified, sha256 in sha256.txt).
+  D is the only backup drive. The project lives on S (WSL vhdx).
+- **Commits:** 10a11f8f (LF line endings, untracked junk), then one per area: input/flow 8a116fdb · stage teardown +
+  watchdogs af591dae · difficulty/settings 0fe3d367 · boot/loading/comfort c1f1ff9f · HUD portraits, Duel greyed,
+  How to play card, comfort options cf634a51 · `npm test` 6d01f5f2 · docs/process 62779858.
+- **Verified:** `npm test` PASS (build, 51/51 unit, 9/9 GPU smoke). Bot playthroughs: 1P Brann, 1P Seraphine and 2P
+  Brann+Gorrim all complete with 0 softlocks and 0 page errors (about 21 deaths in 1P, as before; 60 fps).
+- **Open:** a human playtest of the full Chapter 1 with keyboard and a real gamepad, which is the next step. Portrait skin reads very
+  saturated orange (judgement call). The pause-menu cursor lags in captures (wall-clock CSS). playthrough.mjs has a
+  guard for a short null stage id under the HD loading curtain (root cause not investigated). Two difficulty tables
+  disagree on token hold (130/150/170 vs 110/150/190; live values kept). Not started: camera framing, enemy
+  density/stage length, music, HD stages 5/3/2/4 (these need the owner's direction).
 
 ## Team structure (owner-approved; reaffirmed 2026-10-24)
 | Area | Model · effort |
